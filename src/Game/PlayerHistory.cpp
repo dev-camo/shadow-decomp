@@ -4,6 +4,7 @@
 #include "Game/PlayerBase.h"
 #include "Game/PlayerBehavior.h"
 #include "Game/GameState.h"
+#include "Game/PlayerExecuter.h"
 
 namespace Player {
 
@@ -15,7 +16,7 @@ void PlayerHistoryRecord::Save(PlayerBase *player) {
     normal = player->m_normal;
     forward = player->GetForward();
     rotation = player->m_rotation;
-    boost::shared_ptr<Behavior::Behavior> behavior(fn_80074200(player->m_executer));
+    boost::shared_ptr<Behavior::Behavior> behavior(player->m_executer->GetBehavior());
     behaviorName = behavior.get() != 0 ? behavior->m_name : "";
     status = player->m_status;
     touchFlags = player->m_touchFlags;

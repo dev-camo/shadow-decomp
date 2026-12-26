@@ -1,9 +1,9 @@
 /* ElecCircuitColli (class name from RTTI; the gadget's descriptor is "ELEC_CIRCUITCOLLI"): a gadget
  * that creates a box probe with the flags 0x40000 around its character info and, while a character
- * touches the box, passes 0x202 and -1 to the probe's UnkSlot20 unless fn_800B78B0 is true for that
- * character; once nothing touches it, it passes 0x40000 and -1 (behaviour inferred). File name
- * inferred from the class. Method names marked "(name inferred)" are not original. Definitions are
- * in reverse address order (deferred inlining emits functions last-defined first).
+ * touches the box, passes 0x202 and -1 to the probe's UnkSlot20 unless IsPlayerInElectricCircuit is
+ * true for that character; once nothing touches it, it passes 0x40000 and -1 (behaviour inferred).
+ * File name inferred from the class. Method names marked "(name inferred)" are not original.
+ * Definitions are in reverse address order (deferred inlining emits functions last-defined first).
  *
  * The callbacks it hands to the handle target are boost::function objects built with
  * boost::bind(&ElecCircuitColli::method, this, _1); their manager, invoker and copy functions come
@@ -16,7 +16,7 @@
 #include "Game/ElecCircuitColli.h"
 #include "Game/CharInfo.h"
 #include "Game/GadgetTypeInfo.h"
-#include "Game/Player.h"
+#include "Game/PlayerUtility.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/TaskManager.h"
@@ -46,7 +46,7 @@ static void OnHitChar(boost::shared_ptr<CharInfo> hit, void *arg) {
     ElecCircuitColliHitContext *context = static_cast<ElecCircuitColliHitContext *>(arg);
 
     if (hit.get() != 0 && context != 0) {
-        if (!fn_800B78B0(hit)) {
+        if (!IsPlayerInElectricCircuit(hit)) {
             context->m_owner->m_handle->m_probe->UnkSlot20(0x202, -1);
         }
     }

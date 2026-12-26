@@ -7,6 +7,7 @@
 #include "Game/EffectElement.h"
 #include "Game/EffectManagerPJS.h"
 #include "Game/PlayerManage.h"
+#include "Game/PlayerUtility.h"
 #include "Game/UnkActor_800740E4.h"
 #include "Game/UnkManager_80074470.h"
 #include "Game/AudioManager.h"
@@ -59,19 +60,19 @@ class EggMecaModeCtrlUnit_WAIT : public EggMecaCtrlUnit {
     }
     virtual ~EggMecaModeCtrlUnit_WAIT() {}
 
-    /* Does nothing while the player passes fn_800B77A0. Otherwise counts m_timer down to zero and
-     * then picks the next mode by stage (g_gameState.currentStage.stageId): stage 310 in
+    /* Does nothing while the player is dead (IsPlayerDead). Otherwise counts m_timer down to zero
+     * and then picks the next mode by stage (g_gameState.currentStage.stageId): stage 310 in
      * ChooseNextMode310, stage 511 in ChooseNextMode511, and stage 411 here. In stage 411, while
-     * the player is at or above m_params.outOfReachHeight, the boss moves (MODE_MOVE) at a
-     * distance m_targetDistance of m_params.shootDistance or more and otherwise returns to
-     * MODE_WAIT unless it is already there. Below that height, once m_timer is zero, it drops
-     * bombs (MODE_ATK_BOMB) closer than m_params.dashDistance, shoots (MODE_ATK_SHOOT) at
-     * m_params.shootDistance or more when m_ironBallReady is set, and otherwise moves (MODE_MOVE)
-     * at half health or more or jumps (MODE_ATK_JUMP) below. */
+     * the player is at or above m_params.outOfReachHeight, the boss moves (MODE_MOVE) at a distance
+     * m_targetDistance of m_params.shootDistance or more and otherwise returns to MODE_WAIT unless
+     * it is already there. Below that height, once m_timer is zero, it drops bombs (MODE_ATK_BOMB)
+     * closer than m_params.dashDistance, shoots (MODE_ATK_SHOOT) at m_params.shootDistance or more
+     * when m_ironBallReady is set, and otherwise moves (MODE_MOVE) at half health or more or jumps
+     * (MODE_ATK_JUMP) below. */
     virtual bool Update(float arg) {
         boost::weak_ptr<CharInfo> player = PlayerManager::Instance()->GetPlayer(g_player1Id);
         boost::shared_ptr<CharInfo> playerInfo = player.lock();
-        if (playerInfo && fn_800B77A0(playerInfo)) {
+        if (playerInfo && IsPlayerDead(playerInfo)) {
             return false;
         }
         m_timer -= g_gameState.frameTime.characterFrameTime;

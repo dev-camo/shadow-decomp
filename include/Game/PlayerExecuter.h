@@ -27,6 +27,10 @@ class Executer : public Task {
      * returns true. Otherwise keeps the current one and returns false. There has to be a factory
      * (unchecked). */
     bool ChangeBehavior(const Behavior::InitializeArgs &args);
+    /* Returns the current behaviour; it is null before the first ChangeBehavior. */
+    boost::shared_ptr<Behavior::Behavior> GetBehavior() const {
+        return m_behavior;
+    }
     /* True when the current behaviour is the one with this id. */
     bool IsBehavior(Behavior::Type::Id id);
     /* Runs one frame of the player (see the definition). */

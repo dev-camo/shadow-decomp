@@ -12,6 +12,7 @@
 #include "Game/PlayerEffect.h"
 #include "Game/PlayerExecuter.h"
 #include "Game/PlayerMotion.h"
+#include "Game/PlayerUtility.h"
 #include "Game/SoundBase.h"
 #include "Game/fn_802285A0.h"
 #include "Game/fn_8040_vector_types.h"
@@ -232,7 +233,7 @@ void Jump::Update(float dt) {
         }
         break;
     case 3:
-        if (fn_800B7B58(m_player)) {
+        if (IsPlayerFalling(m_player)) {
             m_state++;
             if (m_flags.Test(3)) {
                 m_player->m_executer->ChangeBehavior(InitializeArgs(Type::Fall));
@@ -244,7 +245,7 @@ void Jump::Update(float dt) {
         m_player->m_executer->ChangeBehavior(InitializeArgs(Type::Fall));
         return;
     }
-    if (m_flags.Test(5) && fn_800B7B58(m_player)) {
+    if (m_flags.Test(5) && IsPlayerFalling(m_player)) {
         m_flags.Reset(5);
         m_player->m_status.Reset(PlayerStatus::NoCollision);
     }

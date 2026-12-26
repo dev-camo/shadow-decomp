@@ -173,10 +173,10 @@ CHECK_SIZEOF(BlackBullCtrlUnit_AttackCallbackOther, 0x20);
 /* BlackBullCtrlUnit_GetStatus (class name from RTTI): copies the player's position to the
  * variables' field_0x150 and, unless field_0x122 is set, to the target field_0x138, which follows
  * the player at most m_params.field_0x68 per unit of time (field_0x144 keeps the previous target).
- * It stores two player flags (fn_800B79C0, fn_800B7AD0) in field_0x168 and field_0x169, the flat
- * distance to the target in field_0x15C and the yaws of the target from the origin, of the target
- * from the boss and of the boss from the origin in field_0x160, field_0x164 and field_0x11C
- * (behaviour from the body). */
+ * It stores whether the player grinds or stands on the ground (IsPlayerGrinding, IsPlayerOnGround)
+ * in field_0x168 and field_0x169, the flat distance to the target in field_0x15C and the yaws of
+ * the target from the origin, of the target from the boss and of the boss from the origin in
+ * field_0x160, field_0x164 and field_0x11C (behaviour from the body). */
 class BlackBullCtrlUnit_GetStatus : public BlackBullCtrlUnit {
   public:
     BlackBullCtrlUnit_GetStatus(BlackBullVarParam *param);

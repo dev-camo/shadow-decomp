@@ -25,6 +25,7 @@
 #include "Game/PlayerBase.h"
 #include "Game/PlayerCalc.h"
 #include "Game/PlayerCommands.h"
+#include "Game/PlayerUtility.h"
 #include "Game/SharedConstants.h"
 #include "Game/Target.h"
 #include "Game/Task.h"
@@ -781,7 +782,7 @@ void ThrowBombImpl::Explode() {
     if (!m_exploded) {
         m_exploded = true;
         if (!m_owner.expired()) {
-            fn_801DD040(fn_800B75DC(m_owner), &m_charInfo->m_position, m_explosionType, 7,
+            fn_801DD040(GetExternalOption(m_owner), &m_charInfo->m_position, m_explosionType, 7,
                         m_explosionRadius);
         } else {
             fn_801DD0BC(&m_charInfo->m_position, m_explosionType, 7, m_explosionRadius);

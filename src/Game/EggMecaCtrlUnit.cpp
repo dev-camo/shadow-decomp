@@ -20,12 +20,12 @@
 #include "Game/ClumpUtility.h"
 #include "Game/LandManager.h"
 #include "Game/ClumpAttribute.h"
+#include "Game/PlayerUtility.h"
 #include "Game/fn_80169BB0.h"
 #include "Game/fn_801F8040.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/MotionControl.h"
 #include "Game/MotionCallbackContainer.h"
-#include "Game/Player.h"
 #include "Game/PlayerManage.h"
 #include "Game/SetClumpWorld.h"
 #include "Game/SharedConstants.h"
@@ -93,7 +93,7 @@ bool EggMecaCtrlUnit_GetStatus::Update(float arg) {
         if (!m_eggMecaParam->m_targetFixed) {
             m_eggMecaParam->m_targetPosition = playerInfo->m_position;
         }
-        if (fn_800B7AD0(playerInfo)) {
+        if (IsPlayerOnGround(playerInfo)) {
             m_eggMecaParam->m_playerOnGround = 1;
         } else {
             m_eggMecaParam->m_playerOnGround = 0;

@@ -8,9 +8,9 @@
 #include "Game/EffectManagerPJS.h"
 #include "Game/EnemyDispCommon.h"
 #include "Game/MotionUtility.h"
-#include "Game/Player.h"
 #include "Game/PlayerManage.h"
 #include "Game/BossCtrlUnit.h"
+#include "Game/PlayerUtility.h"
 #include "Game/UnkBossCharaColliImpl_8017956C.h"
 #include "Game/GameState.h"
 #include "Game/StageStatus.h"
@@ -95,12 +95,12 @@ bool BlackBullCtrlUnit_GetStatus::Update(float arg) {
         if (!m_blackBullParam->field_0x122) {
             m_blackBullParam->field_0x138 = playerInfo->m_position;
         }
-        if (fn_800B79C0(playerInfo)) {
+        if (IsPlayerGrinding(playerInfo)) {
             m_blackBullParam->field_0x168 = 1;
         } else {
             m_blackBullParam->field_0x168 = 0;
         }
-        if (fn_800B7AD0(playerInfo)) {
+        if (IsPlayerOnGround(playerInfo)) {
             m_blackBullParam->field_0x169 = 1;
         } else {
             m_blackBullParam->field_0x169 = 0;

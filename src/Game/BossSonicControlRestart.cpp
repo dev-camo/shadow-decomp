@@ -8,7 +8,7 @@
 #include "Game/Npc.h"
 #include "Game/PlayerControl.h"
 #include "Game/PlayerController.h"
-#include "Game/fn_800B8000.h"
+#include "Game/PlayerUtility.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
@@ -35,10 +35,10 @@ namespace {
  * control Restart of Boss Sonic, 0x1C bytes. On entry (Initialize) it sets bit 2 of the NPC's state
  * flags (fn_80073964). While active (Update), once the NPC's fn_80073908() reaches 1.0f it passes
  * npc->m_self, the restart position farthest from m_work->m_target (or s_restartPositions[0] when
- * m_target has expired), and zero rotation to fn_800B8000 (which operates on the character reached
- * through m_self, skips command dispatch if that weak pointer cannot resolve to a
+ * m_target has expired), and zero rotation to WarpCharacter (which operates on the character
+ * reached through m_self, skips command dispatch if that weak pointer cannot resolve to a
  * Player::PlayerBase, and requires a live m_executer behavior object when it does). Regardless of
- * whether fn_800B8000 dispatches, Update then clears bit 2 (fn_8007393C) and requests the control
+ * whether WarpCharacter dispatches, Update then clears bit 2 (fn_8007393C) and requests the control
  * Npc through the NPC's controller (m_controller), ignoring the controller's return value.
  *
  * Preconditions (unchecked in the bytes): m_work is non-null, and m_work->m_npc locks to a live
@@ -52,10 +52,10 @@ class ControlRestart : public ControlBase {
     virtual void Initialize(Player::Control::Type::Id previousId, const InitializeArgs &args);
     /* No-op. */
     virtual void Finalize(Player::Control::Type::Id nextId);
-    /* When npc->fn_80073908() >= 1.0f, calls fn_800B8000(npc->m_self, SelectRestartPosition(), zero
-     * rotation) (skipped internally if m_self does not resolve to a Player::PlayerBase; requires a
-     * live m_executer when it does), then unconditionally clears bit 2 (fn_8007393C) and requests
-     * the control Npc (ignoring the return value). The argument is not read. */
+    /* When npc->fn_80073908() >= 1.0f, calls WarpCharacter(npc->m_self, SelectRestartPosition(),
+     * zero rotation) (skipped internally if m_self does not resolve to a Player::PlayerBase;
+     * requires a live m_executer when it does), then unconditionally clears bit 2 (fn_8007393C) and
+     * requests the control Npc (ignoring the return value). The argument is not read. */
     virtual void Update(float dt);
 
     /* Returns the entry of s_restartPositions with the largest squared distance (DistanceSquared)
@@ -88,7 +88,7 @@ void ControlRestart::Finalize(Player::Control::Type::Id) {}
 void ControlRestart::Update(float) {
     boost::shared_ptr<Npc> npc = m_work->m_npc.lock();
     if (npc->fn_80073908() >= 1.0f) {
-        fn_800B8000(npc->m_self, SelectRestartPosition(), UnkRotation3(0.0f, 0.0f, 0.0f));
+        WarpCharacter(npc->m_self, SelectRestartPosition(), UnkRotation3(0.0f, 0.0f, 0.0f));
         npc->fn_8007393C();
         npc->m_controller->ChangeControl(InitializeArgs(Player::Control::Type::Npc));
     }

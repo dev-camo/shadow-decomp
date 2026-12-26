@@ -13,8 +13,8 @@
 #include "Game/FireRing.h"
 #include "Game/CharInfo.h"
 #include "Game/GadgetTypeInfo.h"
-#include "Game/Player.h"
 #include "Game/AudioManager.h"
+#include "Game/PlayerUtility.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/fn_80136B5C.h"
 #include "Game/ResourceRequest.h"
@@ -122,7 +122,7 @@ void FireRing::UpdateBody(float dt) {
     case 1:
         if (m_passFlags.Test(2)) {
             if (!m_character.expired()) {
-                if (fn_800B7AD0(m_character.lock())) {
+                if (IsPlayerOnGround(m_character.lock())) {
                     m_character.reset();
                     m_passFlags.Clear();
                 }

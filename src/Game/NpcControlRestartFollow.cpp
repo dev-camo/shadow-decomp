@@ -6,14 +6,13 @@
 #include "Game/CharInfo.h"
 #include "Game/GroundRecord.h"
 #include "Game/Npc.h"
-#include "Game/Player.h"
 #include "Game/PlayerBase.h"
 #include "Game/PlayerCalc.h"
 #include "Game/PlayerController.h"
 #include "Game/UnkActor_800740E4.h"
 #include "Game/MissionManager.h"
 #include "Game/UnkWorldProbe_80021FE4.h"
-#include "Game/fn_800B8000.h"
+#include "Game/PlayerUtility.h"
 #include "boost/weak_ptr.hpp"
 #include "layout_check.h"
 
@@ -126,7 +125,7 @@ void NpcRestartFollow::Update(float) {
         }
         Vector3 pos;
         if (fn_8006D3B4(target, &pos)) {
-            fn_800B8000(boost::weak_ptr<CharInfo>(m_player->m_self), pos, target->m_rotation);
+            WarpCharacter(boost::weak_ptr<CharInfo>(m_player->m_self), pos, target->m_rotation);
             m_npc->m_worldUp = target->m_worldUp;
             fn_8006D2B0();
         }

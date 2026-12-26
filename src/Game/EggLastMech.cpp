@@ -29,6 +29,7 @@
 #include "Game/Gadget.h"
 #include "Game/LockonTarget.h"
 #include "Game/PlayerBase.h"
+#include "Game/PlayerUtility.h"
 #include "Game/TGiHPGaugeBoss.h"
 #include "Game/Target.h"
 #include "Game/EnemyRender.h"
@@ -530,10 +531,10 @@ static const int s_shotFrames[6] = {0x13BB, 0x13C5, 0x13BC, 0x13C6, 0x13BD, 0x13
 /* Fires a missile through lbl_8051DDDC from the model frame that index selects. For SLOT_SIDE_BOSS
  * the owner is the boss and the lock-on target is the Target that m_player's m_target returns
  * (GetTarget), when m_player still exists, is a Player::PlayerBase and has that object. For
- * SLOT_SIDE_PLAYER the owner is what fn_800B75DC returns for m_player and the target is the boss's
- * own Target. Nothing is fired when the owner or the target has expired, or when the LockonTarget
- * allocation fails; a fired shot also passes 0x201E to m_effectController->PlaySoundAtMech (without
- * a test) and sound 0x201D to AudioManager::Play. */
+ * SLOT_SIDE_PLAYER the owner is what GetExternalOption returns for m_player and the target is the
+ * boss's own Target. Nothing is fired when the owner or the target has expired, or when the
+ * LockonTarget allocation fails; a fired shot also passes 0x201E to
+ * m_effectController->PlaySoundAtMech (without a test) and sound 0x201D to AudioManager::Play. */
 void EggLastMech::FireMissile(SlotSide side, int index) {
     boost::weak_ptr<CharInfo> owner;
     boost::weak_ptr<Target> target;
@@ -546,7 +547,7 @@ void EggLastMech::FireMissile(SlotSide side, int index) {
             target = playerBase->m_target->GetTarget();
         }
     } else {
-        owner = fn_800B75DC(GetPlayer());
+        owner = GetExternalOption(GetPlayer());
         target = m_target;
     }
 

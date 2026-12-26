@@ -7,18 +7,15 @@
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
 
-/* The two functions of PlayerWatch.cpp that other files call (placeholder names). Both tasks are
+/* The two functions of PlayerWatch.cpp that other files call (names inferred). Both tasks are
  * classes of that file's unnamed namespace, so the result type is their base class (inferred). */
-extern "C" {
-/* Creates the file's Watch task for player under parent and returns it. A virtual function of
- * Player::PlayerShadow (USA (GUPE8P) 0x800AD3F8) passes task root 7 and stores the result in
- * m_watchTask. */
-Task *fn_800B8360(Task *parent, const boost::shared_ptr<Player::Player> &player);
-/* Creates the file's WaitTask for player under parent and returns it. All 14 callers pass their
- * m_watchTask as parent and their m_self, and none of them uses the result. That virtual function
- * passes the task fn_800B8360 returned; the other 13 callers (0x8020F4AC, for example) store the
- * result of fn_80075E30 in m_watchTask. */
-Task *fn_800B8310(Task *parent, const boost::weak_ptr<Player::PlayerBase> &player);
-}
+
+/* Creates the task that takes player out of the list of PlayerManager when it is destroyed.
+ * Player::PlayerShadow's Initialize puts it under task root 7 and stores it in m_watchTask. */
+Task *CreatePlayerWatch(Task *parent, const boost::shared_ptr<Player::Player> &player);
+/* Creates the task that is registered with InitManager until the model of player is loaded, or
+ * until player no longer exists. The Initialize functions of Player::PlayerShadow and of the 13
+ * NPCs call it with their m_watchTask as parent, and none of them uses the result. */
+Task *CreatePlayerWaitTask(Task *parent, const boost::weak_ptr<Player::PlayerBase> &player);
 
 #endif

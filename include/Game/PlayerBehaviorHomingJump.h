@@ -55,7 +55,7 @@ class HomingJump : public Behavior {
     /* Requires Initialize() to have initialized m_state, m_timer, and m_accel before the first
      * call. When m_state == 0, decrements m_timer by dt and either increments m_state (when m_timer
      * < 0.0f) or adds m_accel to m_player->field_0x24 via Vector3::Add. Always calls
-     * m_player->UpdatePosition() and MoveWithCollision(m_player, 0); if fn_800B7B58(m_player)
+     * m_player->UpdatePosition() and MoveWithCollision(m_player, 0); if IsPlayerFalling(m_player)
      * returns true, requests Fall via
      * m_player->m_executer->ChangeBehavior(InitializeArgs(Type::Fall)) and returns; otherwise, if
      * the status bit OnGround is set, requests Landing via

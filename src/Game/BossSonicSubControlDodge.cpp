@@ -6,11 +6,11 @@
 #include "Game/BossSonicControlRestart.h"
 #include "Game/CharInfo.h"
 #include "Game/Npc.h"
-#include "Game/Player.h"
 #include "Game/PlayerBase.h"
 #include "Game/PlayerCommands.h"
 #include "Game/PlayerControlCommands.h"
 #include "Game/PlayerController.h"
+#include "Game/PlayerUtility.h"
 #include "Game/Task.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/shared_ptr.hpp"
@@ -57,17 +57,17 @@ static void EndDodge(const boost::shared_ptr<BossSonicWork> &work) {
     npc->m_status.Reset(PlayerStatus::ParallelMove);
 }
 
-/* Makes the character dodge (StartDodge) and finishes once fn_800B7AD0 (its status bit OnGround) is
- * true again after two updates. While it runs, m_work->m_state.m_locked is set and *m_slot, which
- * its creator passes, holds the task if it was free. Member names are inferred; the slot type and
- * the factory's void result are inferred from ControlAI, which passes its own m_dodge slot and
- * ignores the result. When fn_800B7AD0 is false at the start, the constructor finishes the task at
- * once without setting m_locked or m_frames and without dodging; the destructor still clears
- * m_locked and ParallelMove. Unchecked contract: m_work is never null, and its character (m_npc)
- * must be live wherever it is dereferenced: in the constructor (its controller), in the destructor
- * (EndDodge's Reset) and in StartDodge. Update reads m_frames, which the early-finish path leaves
- * unset, so Update must not run on a task that finished in its constructor. m_slot may be null;
- * when it is not, it must outlive the task. */
+/* Makes the character dodge (StartDodge) and finishes once it stands on the ground again
+ * (IsPlayerOnGround), from the third update on. While it runs, m_work->m_state.m_locked is set and
+ * *m_slot, which its creator passes, holds the task if it was free. Member names are inferred; the
+ * slot type and the factory's void result are inferred from ControlAI, which passes its own m_dodge
+ * slot and ignores the result. When the character is not on the ground at the start, the
+ * constructor finishes the task at once without setting m_locked or m_frames and without dodging;
+ * the destructor still clears m_locked and ParallelMove. Unchecked contract: m_work is never null,
+ * and its character (m_npc) must be live wherever it is dereferenced: in the constructor (its
+ * controller), in the destructor (EndDodge's Reset) and in StartDodge. Update reads m_frames, which
+ * the early-finish path leaves unset, so Update must not run on a task that finished in its
+ * constructor. m_slot may be null; when it is not, it must outlive the task. */
 class SubControlDodge : public Task {
   public:
     SubControlDodge(SubControlDodge **slot, const boost::shared_ptr<BossSonicWork> &work);
@@ -90,7 +90,7 @@ SubControlDodge::SubControlDodge(SubControlDodge **slot,
     if (m_slot != NULL && *m_slot == NULL) {
         *m_slot = this;
     }
-    if (!fn_800B7AD0(npc)) {
+    if (!IsPlayerOnGround(npc)) {
         Finish();
         return;
     }
@@ -115,7 +115,7 @@ void SubControlDodge::Update(float dt) {
         m_frames++;
         break;
     default:
-        if (fn_800B7AD0(npc)) {
+        if (IsPlayerOnGround(npc)) {
             Finish();
         }
         break;

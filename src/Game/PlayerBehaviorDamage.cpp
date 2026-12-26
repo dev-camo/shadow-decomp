@@ -8,6 +8,7 @@
 #include "Game/PlayerCharaColli.h"
 #include "Game/PlayerExecuter.h"
 #include "Game/PlayerMotion.h"
+#include "Game/PlayerUtility.h"
 #include "Game/SoundBase.h"
 #include "Game/fn_80169BB0.h"
 #include "Game/fn_8040_vector_types.h"
@@ -54,7 +55,7 @@ void Damage::Initialize(Type::Id, const InitializeArgs &args) {
         m_player->m_motion->fn_8006CB7C(0x29, 5.0f);
         m_player->m_status.Reset(PlayerStatus::OnGround);
         m_player->field_0x18 = m_player->GetUp() * 100.0f - m_player->GetForward() * 100.0f;
-        fn_800B7D48(m_player, 10);
+        ScatterRings(m_player, 10);
     }
 
     m_player->m_sound->PlaySound(0xF);
@@ -114,7 +115,7 @@ void Damage::fn_8007C9F4() {
             break;
         }
         case 1:
-            if (fn_800B7B58(m_player) || m_player->m_status.Test(PlayerStatus::OnGround)) {
+            if (IsPlayerFalling(m_player) || m_player->m_status.Test(PlayerStatus::OnGround)) {
                 m_player->m_executer->ChangeBehavior(InitializeArgs(Type::Fall));
                 m_subState++;
             }

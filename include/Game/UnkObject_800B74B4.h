@@ -13,8 +13,9 @@ struct UnkRecord_80176C3C {
     /* 0x00 */ s32 field_0x0; /* the number FindRecord looks for */
     /* 0x04 */ const char *field_0x4;
     /* TGiPause loads the pause project "CsdFiles/pause/pauseBoss" when the record of
-     * g_gameState.currentStage.stageId has bit 0x10 or bit 0x4 set; TStageInitalizeTask tests
-     * bit 0x4 (2-player character selection) and bit 0x8 (calls fn_800B7E44 on player 0). */
+     * g_gameState.currentStage.stageId has bit 0x10 or bit 0x4 set; TStageInitalizeTask tests bit
+     * 0x4 (2-player character selection) and bit 0x8 (the first player starts as Super Shadow:
+     * ChangePlayerToSuper). */
     /* 0x08 */ u32 field_0x8;
     /* The stage's own steps, or null (names inferred): when the stage starts, when the player
      * continues, when the player starts over and when the stage ends. The functions of four stages

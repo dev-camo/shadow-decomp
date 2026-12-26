@@ -14,8 +14,8 @@
 #include "Game/GadgetTypeInfo.h"
 #include "Game/PlayerBase.h"
 #include "Game/PlayerCommands.h"
+#include "Game/PlayerUtility.h"
 #include "Game/SharedConstants.h"
-#include "Game/Player.h"
 #include "Game/GameState.h"
 #include "Game/SwitchManager.h"
 #include "Game/ResourceManager.h"
@@ -43,7 +43,7 @@ ElecFan::ElecFan(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
 ElecFan::~ElecFan() {
     boost::shared_ptr<CharInfo> target = m_target.lock();
 
-    if (target.get() != 0 && fn_800B7938(target)) {
+    if (target.get() != 0 && IsPlayerInStream(target)) {
         target->ReceiveCommand(new Player::StreamCommand(false, 4));
     }
 }
@@ -67,13 +67,13 @@ void ElecFan::UpdateBody(float dt) {
 
     boost::shared_ptr<CharInfo> target = m_target.lock();
 
-    if (target.get() != 0 && fn_800B7938(target)) {
+    if (target.get() != 0 && IsPlayerInStream(target)) {
         Vector3 offset = target->m_position - m_charInfo->m_position;
 
         const float horizontalDistanceSquared = offset.x * offset.x + offset.z * offset.z;
 
         if (horizontalDistanceSquared > m_params.radius * m_params.radius ||
-            ((offset.y < 0.0f || m_params.height < offset.y) && fn_800B7AD0(target))) {
+            ((offset.y < 0.0f || m_params.height < offset.y) && IsPlayerOnGround(target))) {
             target->ReceiveCommand(new Player::StreamCommand(false, 4));
             m_target.reset();
         } else if (m_params.height < offset.y) {
@@ -132,7 +132,7 @@ void ElecFan::BlowCharacter() {
                 float dz = target->m_position.z - m_charInfo->m_position.z;
 
                 if (dx * dx + dz * dz <= m_params.radius * m_params.radius) {
-                    if (!fn_800B7938(target)) {
+                    if (!IsPlayerInStream(target)) {
                         target->ReceiveCommand(new ClrVelocityCommand(4));
                         target->ReceiveCommand(new Player::StreamCommand(true, 4));
                     }

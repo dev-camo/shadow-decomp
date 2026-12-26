@@ -68,7 +68,7 @@ class Grind : public Behavior {
      * end), dispatches on m_state (0: plays motion 0x15 and falls through to 1; 1: sends
      * DamageCommand(1.0f, 4) if the rail hurts (Path::KIND_GRIND_DAMAGE), handles
      * landing/jump/switch/attack/throw flags, updates pose and speed; 2: landing recovery until bit
-     * 1 clears; 3: rail-switch arc via fn_800813D8; 4: throw via fn_800B7BCC; 5: melee weapon
+     * 1 clears; 3: rail-switch arc via fn_800813D8; 4: throw via ThrowHeldObject; 5: melee weapon
      * attack), resets the status bit OnGround, updates the player's velocity (when
      * !fn_8000A950(dt)), resets bits 1 to 3 of m_flags, and updates grind spark effect via
      * fn_800A2C28. m_player and referenced sub-tasks must be non-null (unchecked). */

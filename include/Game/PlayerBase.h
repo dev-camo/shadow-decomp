@@ -332,7 +332,7 @@ class PlayerBase : public PlayerObject {
     /* 0x1C8 */ Vector3 m_normal;
     /* 0x1D4 */ Quat m_normalQuat;
     /* 0x1E4 */ Matrix34 m_normalMatrix;
-    /* Nothing sets it. While its bit 1 is set, the player loses no rings (fn_800B7D48) and
+    /* Nothing sets it. While its bit 1 is set, the player loses no rings (ScatterRings) and
      * Player::Shadow::ShadowExecuter's UpdateSuper takes none. */
     /* 0x214 */ UnkBitFlags_80014E04 field_0x214;
     /* The state of the user's pad. Created by the constructor. */
@@ -431,40 +431,5 @@ CHECK_OFFSETOF(PlayerBase, m_radius, 0x274);
 CHECK_OFFSETOF(PlayerBase, m_ground, 0x278);
 
 } // namespace Player
-
-/* Signatures inferred from the original callers and bodies. fn_80074200 returns the
- * executer's current behaviour (Player::Executer::m_behavior, at 0x30). */
-extern "C" boost::shared_ptr<Player::Behavior::Behavior> fn_80074200(Player::Executer *executer);
-/* Functions of Game/fn_800B75DC.cpp (behaviour from their bodies). */
-extern "C" {
-/* Returns the external option of the player (see Player::PlayerOptions) when the character info
- * still exists and is a Player::PlayerBase, otherwise an empty pointer (behaviour from its body;
- * m_options is not tested). The EggLastMech boss uses the result as the owner of its shots. */
-boost::weak_ptr<CharInfo> fn_800B75DC(const boost::weak_ptr<CharInfo> &charInfo);
-/* Returns true when boost::dynamic_pointer_cast of the character info to Player::PlayerObject
- * (0x800B8260) gives a player whose character is below CHARACTER_2P_GUN_PINK, otherwise
- * false (behaviour from its body; the const reference is inferred). */
-bool fn_800B7694(const boost::shared_ptr<CharInfo> &charInfo);
-}
-
-/* Player functions that the state of the Player::Controller task calls (behaviour from their
- * bodies; names unknown, the void results inferred). */
-extern "C" {
-/* False when the status bit OnGround is set; otherwise whether the dot product of the vectors at
- * 0x18 and 0xE8 (Vector3::Dot) is not greater than or equal to 0.0f (behaviour from its body). */
-bool fn_800B7B58(const boost::shared_ptr<Player::PlayerBase> &player);
-/* When player->GetHeldObject() locks a live PickupCharInfo, sends it a ThrowCommand(player->m_self,
- * player->m_worldUp) via ReceiveCommand, clears the held pickup via player->ClearHeldObject(), and
- * plays sound 0x17 on player->m_sound (defined in Game/fn_800B75DC.cpp). player and (when holding a
- * pickup) player->m_sound must be non-null (unchecked). */
-void fn_800B7BCC(const boost::shared_ptr<Player::PlayerBase> &player);
-/* Returns at once when player->field_0x54 is negative. When the status bit Barrier is set, passes
- * player->m_effect to fn_800A28EC instead (which dereferences it and its implementation unchecked);
- * when the status bit Super or bit 1 of field_0x214 is set, or StageStatus::GetPlayer returns null,
- * does nothing. Otherwise caps count at the player's rings, creates a ScatteringRing of count rings
- * at the player's position when count > 0, and passes -count to PlayerStageStatus::AddRings. player
- * must be non-null (unchecked). Defined in Game/fn_800B75DC.cpp. */
-void fn_800B7D48(const boost::shared_ptr<Player::PlayerBase> &player, s32 count);
-}
 
 #endif

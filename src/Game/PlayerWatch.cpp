@@ -69,10 +69,10 @@ void WaitTask::Update(float) {
 
 } // namespace
 
-Task *fn_800B8360(Task *parent, const boost::shared_ptr<Player::Player> &player) {
+Task *CreatePlayerWatch(Task *parent, const boost::shared_ptr<Player::Player> &player) {
     return new Watch(parent, player);
 }
 
-Task *fn_800B8310(Task *parent, const boost::weak_ptr<Player::PlayerBase> &player) {
+Task *CreatePlayerWaitTask(Task *parent, const boost::weak_ptr<Player::PlayerBase> &player) {
     return new WaitTask(parent, player);
 }

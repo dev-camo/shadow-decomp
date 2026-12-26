@@ -4,6 +4,7 @@
 #include "Game/EffectManagerPJS.h"
 #include "Game/Gadget.h"
 #include "Game/PlayerManage.h"
+#include "Game/PlayerUtility.h"
 #include "Game/Singleton.h"
 #include "Game/StageAction.h"
 #include "Game/TStageInitalizeTask.h"
@@ -78,7 +79,7 @@ void RestartAction::fn_8017458C() {
                 boost::weak_ptr<CharInfo> wp = PlayerManager::Instance()->GetPlayer(i);
                 boost::shared_ptr<CharInfo> sp = wp.lock();
                 if (sp) {
-                    fn_800B7EF8(boost::weak_ptr<CharInfo>(sp));
+                    ResetPlayer(boost::weak_ptr<CharInfo>(sp));
                 }
             }
             m_timer = 2;
