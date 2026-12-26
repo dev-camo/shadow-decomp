@@ -55,7 +55,7 @@ CHECK_SIZEOF(UnkStateFunctions_80521ED4, 0x18);
 struct UnkMotionState_804B38A4 {
     /* 0x0 */ int field_0x0;
     /* 0x4 */ int field_0x4;
-    /* 0x8 */ int field_0x8;
+    /* 0x8 */ MotionHand::State handState;
     /* 0xC */ const UnkStateFunctions_80521ED4 *field_0xC;
 };
 CHECK_SIZEOF(UnkMotionState_804B38A4, 0x10);
@@ -104,22 +104,54 @@ static UnkStateFunctions_80521ED4 lbl_8052221C = {0, 0};
 
 /* The motions of the states (placeholder name), indexed by PlayerMotion::State. */
 static const UnkMotionState_804B38A4 lbl_804B38A4[PlayerMotion::STATE_MAX] = {
-    {-1, -1, 2, &lbl_80521EF8},     {-1, -1, 1, &lbl_80521F1C},      {-1, -1, 1, &lbl_80521F40},
-    {-1, -1, 0, &lbl_80521F88},     {-1, -1, 0, &lbl_80521FAC},      {-1, -1, 0, &lbl_80521F64},
-    {0x53, -1, 0, &lbl_80521ED4},   {-1, -1, 0, &lbl_80521FD0},      {0x2A, -1, 0, &lbl_80521ED4},
-    {0x3C, -1, 0, &lbl_80521ED4},   {0x3B, -1, 0, &lbl_80521ED4},    {0x49, -1, 0, &lbl_80521ED4},
-    {-1, -1, 1, &lbl_80522000},     {0x2C, 0x37, 6, &lbl_80521ED4},  {-1, -1, 6, &lbl_80522024},
-    {-1, -1, 8, &lbl_80522048},     {0x98, 0x53, 0, &lbl_80521ED4},  {0x9C, 0x9B, 0, &lbl_80521ED4},
-    {0x9A, 0x99, 0, &lbl_80521ED4}, {0x9E, -1, 0, &lbl_80521ED4},    {0x9D, -1, 0, &lbl_80521ED4},
-    {-1, -1, 0, &lbl_8052206C},     {-1, -1, 0, &lbl_80522090},      {0x65, -1, 0, &lbl_80521ED4},
-    {-1, -1, 0, &lbl_805220B4},     {0x84, -1, 0, &lbl_80521ED4},    {0x42, -1, 0, &lbl_80521ED4},
-    {0x41, -1, 0, &lbl_80521ED4},   {-1, -1, 10, &lbl_805220D8},     {-1, -1, 0, &lbl_805220FC},
-    {0x29, -1, 4, &lbl_80521ED4},   {0x2B, -1, 0, &lbl_80521ED4},    {-1, -1, 0, &lbl_80522120},
-    {0x73, -1, 0, &lbl_80521ED4},   {0x74, -1, 0, &lbl_80521ED4},    {0x78, -1, 0, &lbl_80522144},
-    {0x26, -1, 11, &lbl_80521ED4},  {0x27, 0x28, 12, &lbl_80521ED4}, {0x53, -1, 0, &lbl_80521ED4},
-    {0x51, -1, 0, &lbl_80521ED4},   {0x39, -1, 6, &lbl_80521ED4},    {0x43, -1, 0, &lbl_80522174},
-    {-1, -1, 0, &lbl_80522198},     {-1, -1, 0, &lbl_805221BC},      {-1, -1, 0, &lbl_805221E0},
-    {-1, -1, 0, &lbl_80522204},     {-1, -1, 0, &lbl_8052221C},      {-1, -1, 0, &lbl_8052221C},
+    {-1, -1, MotionHand::STATE_IDLE, &lbl_80521EF8},
+    {-1, -1, MotionHand::STATE_FIST, &lbl_80521F1C},
+    {-1, -1, MotionHand::STATE_FIST, &lbl_80521F40},
+    {-1, -1, MotionHand::STATE_NONE, &lbl_80521F88},
+    {-1, -1, MotionHand::STATE_NONE, &lbl_80521FAC},
+    {-1, -1, MotionHand::STATE_NONE, &lbl_80521F64},
+    {0x53, -1, MotionHand::STATE_NONE, &lbl_80521ED4},
+    {-1, -1, MotionHand::STATE_NONE, &lbl_80521FD0},
+    {0x2A, -1, MotionHand::STATE_NONE, &lbl_80521ED4},
+    {0x3C, -1, MotionHand::STATE_NONE, &lbl_80521ED4},
+    {0x3B, -1, MotionHand::STATE_NONE, &lbl_80521ED4},
+    {0x49, -1, MotionHand::STATE_NONE, &lbl_80521ED4},
+    {-1, -1, MotionHand::STATE_FIST, &lbl_80522000},
+    {0x2C, 0x37, MotionHand::STATE_HANG_START, &lbl_80521ED4},
+    {-1, -1, MotionHand::STATE_HANG_START, &lbl_80522024},
+    {-1, -1, MotionHand::STATE_VERTICAL_HANG_START, &lbl_80522048},
+    {0x98, 0x53, MotionHand::STATE_NONE, &lbl_80521ED4},
+    {0x9C, 0x9B, MotionHand::STATE_NONE, &lbl_80521ED4},
+    {0x9A, 0x99, MotionHand::STATE_NONE, &lbl_80521ED4},
+    {0x9E, -1, MotionHand::STATE_NONE, &lbl_80521ED4},
+    {0x9D, -1, MotionHand::STATE_NONE, &lbl_80521ED4},
+    {-1, -1, MotionHand::STATE_NONE, &lbl_8052206C},
+    {-1, -1, MotionHand::STATE_NONE, &lbl_80522090},
+    {0x65, -1, MotionHand::STATE_NONE, &lbl_80521ED4},
+    {-1, -1, MotionHand::STATE_NONE, &lbl_805220B4},
+    {0x84, -1, MotionHand::STATE_NONE, &lbl_80521ED4},
+    {0x42, -1, MotionHand::STATE_NONE, &lbl_80521ED4},
+    {0x41, -1, MotionHand::STATE_NONE, &lbl_80521ED4},
+    {-1, -1, MotionHand::STATE_TURN_OVER_START, &lbl_805220D8},
+    {-1, -1, MotionHand::STATE_NONE, &lbl_805220FC},
+    {0x29, -1, MotionHand::STATE_ATTACK, &lbl_80521ED4},
+    {0x2B, -1, MotionHand::STATE_NONE, &lbl_80521ED4},
+    {-1, -1, MotionHand::STATE_NONE, &lbl_80522120},
+    {0x73, -1, MotionHand::STATE_NONE, &lbl_80521ED4},
+    {0x74, -1, MotionHand::STATE_NONE, &lbl_80521ED4},
+    {0x78, -1, MotionHand::STATE_NONE, &lbl_80522144},
+    {0x26, -1, MotionHand::STATE_CHAOS_BLAST, &lbl_80521ED4},
+    {0x27, 0x28, MotionHand::STATE_CHAOS_CONTROL_START, &lbl_80521ED4},
+    {0x53, -1, MotionHand::STATE_NONE, &lbl_80521ED4},
+    {0x51, -1, MotionHand::STATE_NONE, &lbl_80521ED4},
+    {0x39, -1, MotionHand::STATE_HANG_START, &lbl_80521ED4},
+    {0x43, -1, MotionHand::STATE_NONE, &lbl_80522174},
+    {-1, -1, MotionHand::STATE_NONE, &lbl_80522198},
+    {-1, -1, MotionHand::STATE_NONE, &lbl_805221BC},
+    {-1, -1, MotionHand::STATE_NONE, &lbl_805221E0},
+    {-1, -1, MotionHand::STATE_NONE, &lbl_80522204},
+    {-1, -1, MotionHand::STATE_NONE, &lbl_8052221C},
+    {-1, -1, MotionHand::STATE_NONE, &lbl_8052221C},
 };
 
 /* The node callbacks that fn_800B44B4 registers with the motion control; they are defined below in
@@ -191,7 +223,7 @@ void ShadowMotion::SetMotion(State state, float blendFrames) {
         m_phase = 0;
         m_owner->m_motionWorkFlags.Clear();
         if (field_0x7E0 != 0) {
-            field_0x7E0->fn_800B0148(entry->field_0x8, m_blendFrames);
+            field_0x7E0->SetMotion(entry->handState, m_blendFrames);
         }
     }
 }
@@ -199,8 +231,8 @@ void ShadowMotion::SetMotion(State state, float blendFrames) {
 void ShadowMotion::CollectClumps(std::vector<void *> &objects) {
     if (m_stateFlags.Test(FLAG_UPDATED)) {
         objects.push_back(m_motionBinding->GetClump());
-        field_0x7E0->fn_800B01C0(objects);
-        field_0x7E4->fn_800B5C0C(objects);
+        field_0x7E0->CollectClumps(objects);
+        field_0x7E4->CollectClumps(objects);
         if (m_motionSub != 0) {
             m_motionSub->CollectClumps(objects);
         }
@@ -214,10 +246,10 @@ void ShadowMotion::Show() {
             objRpClumpForAllAtomicsToRender(m_motionBinding->GetClump());
         }
         if (field_0x7E0 != 0) {
-            field_0x7E0->fn_800B0014();
+            field_0x7E0->Show();
         }
         if (field_0x7E4 != 0) {
-            field_0x7E4->fn_800B5BE8();
+            field_0x7E4->Show();
         }
         if (m_motionSub != 0) {
             m_motionSub->Show();
@@ -235,10 +267,10 @@ void ShadowMotion::Hide() {
             objRpClumpForAllAtomicsToHide(m_motionBinding->GetClump());
         }
         if (field_0x7E0 != 0) {
-            field_0x7E0->fn_800AFFF0();
+            field_0x7E0->Hide();
         }
         if (field_0x7E4 != 0) {
-            field_0x7E4->fn_800B5BC4();
+            field_0x7E4->Hide();
         }
         if (m_motionSub != 0) {
             m_motionSub->Hide();
@@ -251,7 +283,7 @@ void ShadowMotion::Hide() {
 
 void ShadowMotion::SelectHandPair(int pair) {
     if (field_0x7E0 != 0) {
-        field_0x7E0->fn_800B019C(pair);
+        field_0x7E0->SelectPair(pair);
     }
 }
 
@@ -260,7 +292,7 @@ void ShadowMotion::SetExternalMotion(const UnkModelCommand_804CD558 &motion, flo
     m_blendFrames = blendFrames;
     m_requestedMotions[0] = motion.field_0x0;
     if (field_0x7E0 != 0) {
-        field_0x7E0->fn_800B0124(motion, blendFrames);
+        field_0x7E0->SetExternalMotion(motion, blendFrames);
     }
 }
 
@@ -295,13 +327,13 @@ float ShadowMotion::GetIKWeight(Limb limb) {
 
 void ShadowMotion::GetHandPlayWorks(_stMtnPlayWork *&left, _stMtnPlayWork *&right) {
     if (field_0x7E0 != 0) {
-        field_0x7E0->fn_800B0038(left, right);
+        field_0x7E0->GetPlayWorks(left, right);
     }
 }
 
 int ShadowMotion::GetEyelidFrame() {
     if (field_0x7E4 != 0) {
-        return field_0x7E4->fn_800B5B90();
+        return field_0x7E4->GetEyelidFrame();
     }
     return 0;
 }
@@ -357,7 +389,7 @@ void ShadowMotion::fn_800B4804(float dt) {
         ApplyRequestedMotions();
         if (m_requestedFrame >= 0.0f) {
             stMtnRequestCurrentFrame(m_playWork, 0, m_requestedFrame);
-            field_0x7E0->fn_800B00F0(m_requestedFrame);
+            field_0x7E0->SetRequestedFrame(m_requestedFrame);
             m_requestedFrame = -1.0f;
             m_frameSpeed = 0.0f;
         } else {
@@ -383,10 +415,10 @@ void ShadowMotion::fn_800B4804(float dt) {
             (this->*field_0x46C)();
         }
     }
-    field_0x7E0->fn_800B01E4();
-    field_0x7E4->fn_800B5C30();
+    field_0x7E0->UpdateModels();
+    field_0x7E4->UpdateModels();
     if (m_motionSub != 0) {
-        m_motionSub->fn_8034F728();
+        m_motionSub->UpdateModels();
     }
     UpdateHandNodes();
     m_owner->UpdateGround();
@@ -514,7 +546,7 @@ void ShadowMotion::fn_800B4328() {
             default: {
                 MotionTransform *transform = stMtnGetNodeTransform(m_playWork, id);
                 if (transform == 0) {
-                    matrix = field_0x7E0->fn_800B0084(id);
+                    matrix = field_0x7E0->FindNodeMatrix(id);
                     owned = false;
                 } else {
                     matrix = &transform->matrix;
@@ -621,7 +653,7 @@ void ShadowMotion::fn_800B3AAC() {
         } else {
             m_requestedMotions[0] = m_firstMotionId + 0x67;
             if (field_0x7E0 != 0) {
-                field_0x7E0->fn_800B0148(3, 0.0f);
+                field_0x7E0->SetMotion(MotionHand::STATE_IDLE_B, 0.0f);
             }
         }
         m_motionParameter = 0.0f;
@@ -640,7 +672,7 @@ void ShadowMotion::fn_800B38C8() {
     };
     int flag = m_owner->m_status.Test(PlayerStatus::HoldObject) ? 1 : 0;
     float speed = m_motionParameter;
-    int handState;
+    MotionHand::State handState;
     int first;
     int second;
     int range;
@@ -650,18 +682,18 @@ void ShadowMotion::fn_800B38C8() {
         m_speedFactor = 1.0f;
         first = motions[flag][0][0];
         second = motions[flag][0][1];
-        handState = 1;
+        handState = MotionHand::STATE_FIST;
     } else if (speed < 2.0f) {
         range = 2;
         m_blendRatio = speed - 1.0f;
-        handState = 1;
+        handState = MotionHand::STATE_FIST;
         first = motions[flag][1][0];
         m_speedFactor = 1.0f;
         second = motions[flag][1][1];
     } else if (speed < 3.0f) {
         range = 3;
         m_blendRatio = speed - 2.0f;
-        handState = 0;
+        handState = MotionHand::STATE_NONE;
         first = motions[flag][2][0];
         m_speedFactor = 1.0f;
         second = motions[flag][2][1];
@@ -671,7 +703,7 @@ void ShadowMotion::fn_800B38C8() {
         second = motions[flag][3][1];
         m_blendRatio = m_blendRatio < 1.0f ? m_blendRatio : 1.0f;
         range = 4;
-        handState = 0;
+        handState = MotionHand::STATE_NONE;
         m_speedFactor = 1.0f;
     }
     m_requestedMotions[0] = first + (m_firstMotionId - 1);
@@ -689,7 +721,7 @@ void ShadowMotion::fn_800B38C8() {
             SetMotionProgress(fraction);
         }
         if (field_0x7E0 != 0) {
-            field_0x7E0->fn_800B0148(handState, 10.0f);
+            field_0x7E0->SetMotion(handState, 10.0f);
         }
         m_phase = range;
     }

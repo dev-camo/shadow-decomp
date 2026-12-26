@@ -16,8 +16,8 @@ namespace Shadow {
  * through CreateMotionSub and forwards calls to. It shows up to three extra models for the owner,
  * placed at three of the owner's motion nodes (behaviour inferred). Its 0x20-byte implementation
  * object (MotionSub::Impl, constructor USA 0x8034FBFC) is defined in
- * Game/PlayerShadowMotionSub.cpp. Impl, Hide, Show, CollectClumps and CreateMotionSub are inferred
- * names; fn_8034F728 is empty and keeps its placeholder name. */
+ * Game/PlayerShadowMotionSub.cpp. Impl, Hide, Show, CollectClumps, UpdateModels and CreateMotionSub
+ * are inferred names. */
 class MotionSub : public Task {
   public:
     class Impl;
@@ -30,8 +30,9 @@ class MotionSub : public Task {
     void Show();
     /* Appends the models to objects (name inferred). */
     void CollectClumps(std::vector<void *> &objects);
-    /* Empty. */
-    void fn_8034F728();
+    /* Empty. ShadowMotion calls it after the functions of the same name of MotionHand and
+     * MotionEye. */
+    void UpdateModels();
     /* Places the models at their motion nodes (dt is unused). */
     virtual void Update(float dt);
 

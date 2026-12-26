@@ -17,70 +17,78 @@ class PlayerBase;
 namespace Shadow {
 
 struct MotionResources;
-/* The 0x124-byte implementation object owned by MotionHand (0x800B0C3C constructs it; type name
- * unknown). */
-class UnkMotionHandImpl_800B0C3C;
 
-/* Player::Shadow::MotionHand (class name and Task base from RTTI): a task that ShadowMotion creates
- * (0x800B4BA8) and forwards calls to. Method names are placeholders; parameter and return types
- * follow ShadowMotion's calls and the recovered bodies. Preconditions: the owner shared_ptr passed
- * to the constructor must be non-null, and the internal implementation allocation must succeed
- * (all forwarding methods dereference m_impl without a null check). */
+/* The hidden part of MotionHand, defined in Game/PlayerShadowMotionHand.cpp (name inferred). */
+class MotionHandImpl;
+
+/* Player::Shadow::MotionHand (class name and Task base from RTTI): the models of Shadow's hands.
+ * They come in four pairs. The left hand is empty in the first one and has the grip for a gun, a
+ * sword and a bar in the others; the right hand is the same in all of them. The two empty hands
+ * have motions, which go with the state of the body. ShadowMotion creates this task under itself.
+ * The names of the functions are inferred. */
 class MotionHand : public Task {
   public:
+    /* What the empty hands do. The names are inferred, most of them from the names of the motions.
+     * The PS2 release (SLUS-21261) keeps a state in one byte. */
+    enum State {
+        STATE_NONE, /* no motion */
+        STATE_FIST,
+        STATE_IDLE,
+        STATE_IDLE_B,
+        STATE_ATTACK,
+        STATE_HANG,
+        STATE_HANG_START,
+        STATE_VERTICAL_HANG,
+        STATE_VERTICAL_HANG_START,
+        STATE_TURN_OVER,
+        STATE_TURN_OVER_START,
+        STATE_CHAOS_BLAST,
+        STATE_CHAOS_CONTROL_START,
+        STATE_CHAOS_CONTROL,
+        STATE_EXTERNAL, /* motions that SetExternalMotion brought */
+        STATE_MAX       /* also "no state yet" */
+    };
+
     MotionHand(Task *parent, const boost::shared_ptr<PlayerBase> &owner,
                const MotionResources &resources);
 
-    /* Removes the active hand pair's clumps from their RenderWare worlds (behaviour inferred). */
-    void fn_800AFFF0();
-    /* Attaches the active hand pair's clumps to their RenderWare worlds (behaviour inferred). */
-    void fn_800B0014();
-    /* Writes pair 0's left and right play-work pointers into first and second (behaviour from
-     * body). The returned pointers are borrowed from this task's owned play-work storage and remain
-     * valid only while this task and its play works stay alive (slots may be null if resource
-     * loading did not create them). */
-    void fn_800B0038(_stMtnPlayWork *&first, _stMtnPlayWork *&second);
-    /* Returns the first non-null motion node matrix pointer for nodeId across the 5 hand play
-     * works, or null when none matches (behaviour from body; used by ShadowMotion at 0x800B43F0).
-     * The returned pointer is borrowed from the matching play work's transform storage and remains
-     * valid only while that play work stays alive and its storage is valid. */
-    Matrix34 *fn_800B0084(int nodeId);
-    /* Sets the requested frame for the next update step (behaviour from body). Precondition: if
-     * arg0 >= 0.0f, both hands of the active pair must have live (non-null) play works on the next
-     * fn_800B01E4 call, which passes them to stMtnRequestCurrentFrame without null checks (resource
-     * loading can leave play-work slots null). */
-    void fn_800B00F0(float arg0);
-    /* Applies external left/right hand motion IDs from arg0 (truncated to u16; arg1 is unused;
-     * behaviour from body). Precondition: both pair-0 play-work pointers must be live (non-null),
-     * because stMtnRequestSingleMotion and stMtnControlWorkFlag are called on them before later
-     * null tests (resource loading can leave play-work slots null). */
-    void fn_800B0124(const UnkModelCommand_804CD558 &arg0, float arg1);
-    /* Requests hand motion state arg0 with blend duration arg1 when arg0 differs from the target
-     * state (behaviour from body). Precondition: arg0 must be in 0..14 (indexed into the 15-entry
-     * hand motion table without a bounds check). */
-    void fn_800B0148(int arg0, float arg1);
-    /* Selects active hand pair index arg0, updates world attachment and poses, and detaches them
-     * again when owner->IsHidden() returns true (behaviour from body). Preconditions: arg0 must be
-     * in 0..3 (indexed into the 4-entry pair array without a bounds check); when owner->m_motion is
-     * non-null, this runs the same pose update as fn_800B01E4, so for any selected hand without an
-     * animation controller whose clump is non-null, the matrix of the hand's node and the clump's
-     * parent RwFrame must be non-null. */
-    void fn_800B019C(int arg0);
-    /* Appends the active hand pair's non-null clump pointers to objects (behaviour from body). */
-    void fn_800B01C0(std::vector<void *> &objects);
-    /* Steps the active hand pair's animations and advances state on completion (behaviour from
-     * body). Preconditions when active and owner->m_motion is non-null: owner->field_0x60 must
-     * point to at least 2 floats (reads index 1 as frame speed); if a nonnegative frame was
-     * requested via fn_800B00F0, both active hand play-work pointers must be live (non-null) before
-     * stMtnRequestCurrentFrame is called; and for any active hand without an animation controller
-     * whose clump is non-null, the matrix of the hand's node and the clump's parent RwFrame must be
-     * non-null. */
-    void fn_800B01E4();
+    /* Take the selected pair out of its RenderWare world and put it back. */
+    void Hide();
+    void Show();
+
+    /* Gives the motion controls of the empty hands, null where the character has no such model. */
+    void GetPlayWorks(_stMtnPlayWork *&left, _stMtnPlayWork *&right);
+
+    /* Returns the matrix of a node of the hands, or null when they do not have it. */
+    Matrix34 *FindNodeMatrix(int nodeId);
+
+    /* Continues the motions of the hands from this frame in the next update. */
+    void SetRequestedFrame(float frame);
+
+    /* Plays the motions that motion has for the hands in a loop (STATE_EXTERNAL). They start at
+     * once and without blending. */
+    void SetExternalMotion(const UnkModelCommand_804CD558 &motion, float blendFrames);
+
+    /* Changes to state in the next update and blends into its motions during blendFrames. Does
+     * nothing when state is the one that was asked for last. */
+    void SetMotion(State state, float blendFrames);
+
+    /* Shows another pair (0 to 3) at the hands of the body. A hidden player's pair stays out of the
+     * worlds. */
+    void SelectPair(int pair);
+
+    /* Appends the clumps of the selected pair to objects. */
+    void CollectClumps(std::vector<void *> &objects);
+
+    /* Moves the selected pair to the hands of the body and steps its motions. When a motion has
+     * ended, the state that follows it begins in the next call. */
+    void UpdateModels();
 
     virtual ~MotionHand();
+    /* Empty: ShadowMotion calls UpdateModels. */
     virtual void Update(float dt);
 
-    /* 0x28 */ boost::scoped_ptr<UnkMotionHandImpl_800B0C3C> m_impl;
+    /* 0x28 */ boost::scoped_ptr<MotionHandImpl> m_impl;
 
   private:
     /* Copying is disabled: Task's tree links and boost::scoped_ptr cannot be copied. Declared and
