@@ -127,8 +127,8 @@ float fn_8005B8DC(int kind);
 struct UnkWeaponDescription_8005B9D4 {
     /* 0x00 */ const char *name; /* returned by fn_8005BEEC */
     /* Creates the weapon that a character carries: fn_8005BBF4 passes its character-info weak
-     * pointer and uses the returned weapon. The gun description at 0x80541E7C has fn_801F3F58
-     * here, which constructs its weapon with that owner (behaviour inferred). */
+     * pointer and uses the returned weapon. g_eggGunDescription has Weapon::EggGun::Create here,
+     * which constructs its weapon with that owner (behaviour inferred). */
     /* 0x04 */ Weapon::WeaponBase *(*field_0x4)(const boost::weak_ptr<CharInfo> &owner);
     /* 0x08 */ Weapon::Item *(*createItem)(void); /* fn_8005B9D4 creates the kind's item with it */
     /* fn_8005B84C passes its second argument to it; the callers pass a matrix (inferred from the
@@ -155,23 +155,23 @@ extern UnkWeaponDescription_8005B9D4 g_subMachineGunDescription;
 extern UnkWeaponDescription_8005B9D4 g_autoRifleDescription;
 extern UnkWeaponDescription_8005B9D4 g_antiAircraftRifleDescription;
 extern UnkWeaponDescription_8005B9D4 g_vulcanDescription;
-extern UnkWeaponDescription_8005B9D4 lbl_80541E7C;
+extern UnkWeaponDescription_8005B9D4 g_eggGunDescription;
 extern UnkWeaponDescription_8005B9D4 g_lightShotDescription;
 extern UnkWeaponDescription_8005B9D4 g_flashShotDescription;
 extern UnkWeaponDescription_8005B9D4 g_ringShotDescription;
-extern UnkWeaponDescription_8005B9D4 lbl_80559E84;
+extern UnkWeaponDescription_8005B9D4 g_heavyShotDescription;
 extern UnkWeaponDescription_8005B9D4 g_grenadeDescription;
 extern UnkWeaponDescription_8005B9D4 g_bazookaDescription;
 extern UnkWeaponDescription_8005B9D4 g_tankCannonDescription;
 extern UnkWeaponDescription_8005B9D4 g_blackBarrelDescription;
 extern UnkWeaponDescription_8005B9D4 g_bigBarrelDescription;
-extern UnkWeaponDescription_8005B9D4 lbl_80541DCC;
+extern UnkWeaponDescription_8005B9D4 g_eggBazookaDescription;
 extern UnkWeaponDescription_8005B9D4 g_antiTankMissileDescription;
 extern UnkWeaponDescription_8005B9D4 g_rocketLauncher4Description;
 extern UnkWeaponDescription_8005B9D4 g_rocketLauncher8Description;
-extern UnkWeaponDescription_8005B9D4 lbl_8054D0B8;
-extern UnkWeaponDescription_8005B9D4 lbl_8054D10C;
-extern UnkWeaponDescription_8005B9D4 lbl_8054D160;
+extern UnkWeaponDescription_8005B9D4 g_wormShooterDescription;
+extern UnkWeaponDescription_8005B9D4 g_wideWormShooterDescription;
+extern UnkWeaponDescription_8005B9D4 g_bigWormShooterDescription;
 extern UnkWeaponDescription_8005B9D4 g_vacuumPodDescription;
 extern UnkWeaponDescription_8005B9D4 g_laserRifleDescription;
 extern UnkWeaponDescription_8005B9D4 g_splitterDescription;
@@ -180,7 +180,7 @@ extern UnkWeaponDescription_8005B9D4 g_gunBatteryDescription;
 extern UnkWeaponDescription_8005B9D4 g_bkBatteryDescription;
 extern UnkWeaponDescription_8005B9D4 g_SurvivalKnifeDescription;
 extern UnkWeaponDescription_8005B9D4 g_blackSwordDescription;
-extern UnkWeaponDescription_8005B9D4 lbl_80559DD4;
+extern UnkWeaponDescription_8005B9D4 g_darkHammerDescription;
 extern UnkWeaponDescription_8005B9D4 g_EggSpearDescription;
 extern UnkWeaponDescription_8005B9D4 g_Stick0100Description;
 extern UnkWeaponDescription_8005B9D4 g_Stick0200Description;

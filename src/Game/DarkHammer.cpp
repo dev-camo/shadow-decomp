@@ -195,7 +195,7 @@ Item *DarkHammer::CreateItem() {
 
 } // namespace Weapon
 
-GadgetTypeInfo lbl_80559DB0 = {
+GadgetTypeInfo g_darkHammerGadgetTypeInfo = {
     Weapon::DarkHammer::s_name,
     Weapon::DarkHammer::Initialize,
     Weapon::DarkHammer::Finalize,
@@ -210,7 +210,7 @@ GadgetTypeInfo lbl_80559DB0 = {
 };
 
 /* The weapon kind description (layout in WeaponItem.h). */
-UnkWeaponDescription_8005B9D4 lbl_80559DD4 = {
+UnkWeaponDescription_8005B9D4 g_darkHammerDescription = {
     Weapon::DarkHammer::s_name,
     Weapon::DarkHammer::Create,
     Weapon::DarkHammer::CreateItem,

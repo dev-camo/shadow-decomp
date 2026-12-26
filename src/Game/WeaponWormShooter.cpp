@@ -366,7 +366,7 @@ bool WormShooterBase::fn_8005C0DC() {
 } // namespace
 
 /* The gadget type descriptor for "WormShooter" (USA (GUPE8P) 0x8054D094). */
-GadgetTypeInfo lbl_8054D094 = {
+GadgetTypeInfo g_wormShooterGadgetTypeInfo = {
     WormShooterBase::s_name,
     WormShooterBase::Initialize,
     WormShooterBase::Finalize,
@@ -381,7 +381,7 @@ GadgetTypeInfo lbl_8054D094 = {
 };
 
 /* The weapon description of "WormShooter" (layout in WeaponItem.h). */
-UnkWeaponDescription_8005B9D4 lbl_8054D0B8 = {
+UnkWeaponDescription_8005B9D4 g_wormShooterDescription = {
     WormShooterBase::s_name,
     WormShooterBase::Create,
     WormShooterBase::CreateItem,
@@ -397,7 +397,7 @@ UnkWeaponDescription_8005B9D4 lbl_8054D0B8 = {
 };
 
 /* The gadget type descriptor for "WideWormShooter" (USA (GUPE8P) 0x8054D0E8). */
-GadgetTypeInfo lbl_8054D0E8 = {
+GadgetTypeInfo g_wideWormShooterGadgetTypeInfo = {
     WormShooterBase::s_nameWide,
     WormShooterBase::InitializeWide,
     WormShooterBase::FinalizeWide,
@@ -411,8 +411,8 @@ GadgetTypeInfo lbl_8054D0E8 = {
     0,
 };
 
-/* The weapon description of "WideWormShooter" (same workaround as above). */
-UnkWeaponDescription_8005B9D4 lbl_8054D10C = {
+/* The weapon description of "WideWormShooter". */
+UnkWeaponDescription_8005B9D4 g_wideWormShooterDescription = {
     WormShooterBase::s_nameWide,
     WormShooterBase::CreateWide,
     WormShooterBase::CreateItemWide,
@@ -428,7 +428,7 @@ UnkWeaponDescription_8005B9D4 lbl_8054D10C = {
 };
 
 /* The gadget type descriptor for "BigWormShooter" (USA (GUPE8P) 0x8054D13C). */
-GadgetTypeInfo lbl_8054D13C = {
+GadgetTypeInfo g_bigWormShooterGadgetTypeInfo = {
     WormShooterBase::s_nameBig,
     WormShooterBase::InitializeBig,
     WormShooterBase::FinalizeBig,
@@ -442,8 +442,8 @@ GadgetTypeInfo lbl_8054D13C = {
     0,
 };
 
-/* The weapon description of "BigWormShooter" (same workaround as above). */
-UnkWeaponDescription_8005B9D4 lbl_8054D160 = {
+/* The weapon description of "BigWormShooter". */
+UnkWeaponDescription_8005B9D4 g_bigWormShooterDescription = {
     WormShooterBase::s_nameBig,
     WormShooterBase::CreateBig,
     WormShooterBase::CreateItemBig,

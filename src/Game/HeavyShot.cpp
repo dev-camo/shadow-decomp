@@ -151,7 +151,7 @@ Item *HeavyShot::CreateItem() {
 
 } // namespace Weapon
 
-GadgetTypeInfo lbl_80559E60 = {
+GadgetTypeInfo g_heavyShotGadgetTypeInfo = {
     Weapon::HeavyShot::s_name,
     Weapon::HeavyShot::Initialize,
     Weapon::HeavyShot::Finalize,
@@ -166,7 +166,7 @@ GadgetTypeInfo lbl_80559E60 = {
 };
 
 /* The weapon kind description (layout in WeaponItem.h). */
-UnkWeaponDescription_8005B9D4 lbl_80559E84 = {
+UnkWeaponDescription_8005B9D4 g_heavyShotDescription = {
     Weapon::HeavyShot::s_name,
     Weapon::HeavyShot::Create,
     Weapon::HeavyShot::CreateItem,

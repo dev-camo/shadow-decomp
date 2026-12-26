@@ -104,7 +104,7 @@ EggBazooka::~EggBazooka() {}
 
 } // namespace Weapon
 
-GadgetTypeInfo lbl_80541DA8 = {
+GadgetTypeInfo g_eggBazookaGadgetTypeInfo = {
     Weapon::EggBazooka::s_name,
     Weapon::EggBazooka::Initialize,
     Weapon::EggBazooka::Finalize,
@@ -119,7 +119,7 @@ GadgetTypeInfo lbl_80541DA8 = {
 };
 
 /* The weapon kind description (layout in WeaponItem.h). */
-UnkWeaponDescription_8005B9D4 lbl_80541DCC = {
+UnkWeaponDescription_8005B9D4 g_eggBazookaDescription = {
     Weapon::EggBazooka::s_name,
     Weapon::EggBazooka::Create,
     Weapon::EggBazooka::CreateItem,
