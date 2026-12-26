@@ -1,6 +1,6 @@
-/* Player::Behavior::GroundAttack (class name from RTTI): player ground-attack behaviour. File name
- * inferred from the class. Definitions are in reverse address order (deferred inlining emits
- * functions last-defined first). */
+/* Player::Behavior::GroundAttack (class name from RTTI): the player strikes up to three blows on
+ * the ground. File name inferred from the class. Definitions are in reverse address order (deferred
+ * inlining emits functions last-defined first). */
 #include "Game/PlayerBehaviorGroundAttack.h"
 #include "Game/CharCommand.h"
 #include "Game/Player.h"
@@ -43,11 +43,11 @@ void GroundAttack::Initialize(Type::Id, const InitializeArgs &) {
             m_player->m_motion->SetMotion(PlayerMotion::STATE_GROUND_ATTACK_STICK, 0.0f);
             break;
         }
-        m_flags.Set(4);
+        m_flags.Set(FLAG_WITH_WEAPON);
     } else {
         m_player->m_motion->SetMotion(PlayerMotion::STATE_GROUND_ATTACK, 0.0f);
     }
-    m_player->m_motionEventHandler = boost::bind(&GroundAttack::fn_80084108, this, _1);
+    m_player->m_motionEventHandler = boost::bind(&GroundAttack::OnMotionEvent, this, _1);
 }
 
 void GroundAttack::Finalize(Type::Id) {
@@ -62,12 +62,12 @@ void GroundAttack::OnCommand(CharCommand *command) {
     switch (command->m_type) {
     case 0x102:
         if (!m_player->m_status.Test(PlayerStatus::HoldObject)) {
-            m_flags.Set(2);
+            m_flags.Set(FLAG_NEXT_ATTACK);
         }
         command->m_flags |= CharCommand::FLAG_RECEIVED;
         break;
     case 0x103:
-        m_flags.Reset(3);
+        m_flags.Reset(FLAG_SPIN_DASH);
         command->m_flags |= CharCommand::FLAG_RECEIVED;
         break;
     }
@@ -80,9 +80,10 @@ void GroundAttack::Update(float dt) {
     }
     m_player->UpdatePosition();
     MoveWithCollision(m_player, 0);
-    if (m_flags.Test(1)) {
-        if (!m_flags.Test(2)) {
-            if (m_combination == 1 && m_flags.Test(3) && !m_flags.Test(4)) {
+    if (m_flags.Test(FLAG_BLOW_ENDED)) {
+        if (!m_flags.Test(FLAG_NEXT_ATTACK)) {
+            if (m_combination == 1 && m_flags.Test(FLAG_SPIN_DASH) &&
+                !m_flags.Test(FLAG_WITH_WEAPON)) {
                 m_player->m_executer->ChangeBehavior(InitializeArgs(Type::SpinDash));
             } else {
                 m_player->m_executer->ChangeBehavior(InitializeArgsGround(false));
@@ -90,10 +91,10 @@ void GroundAttack::Update(float dt) {
             return;
         }
         m_combination++;
-        m_flags.Reset(2);
-        m_flags.Reset(1);
+        m_flags.Reset(FLAG_NEXT_ATTACK);
+        m_flags.Reset(FLAG_BLOW_ENDED);
     }
-    if (m_flags.Test(4) && !m_player->m_status.Test(PlayerStatus::HasWeapon)) {
+    if (m_flags.Test(FLAG_WITH_WEAPON) && !m_player->m_status.Test(PlayerStatus::HasWeapon)) {
         m_player->m_executer->ChangeBehavior(InitializeArgs(Type::Idle));
         return;
     }
@@ -104,7 +105,7 @@ void GroundAttack::Update(float dt) {
         m_player->m_executer->ChangeBehavior(InitializeArgs(Type::Fall));
         return;
     }
-    if (m_flags.Test(0)) {
+    if (m_flags.Test(FLAG_LAND)) {
         m_player->m_status.Reset(PlayerStatus::OnGround);
         m_player->m_status.Reset(PlayerStatus::Gravity);
         m_player->m_executer->ChangeBehavior(InitializeArgs(Type::Landing));
@@ -116,15 +117,15 @@ void GroundAttack::Update(float dt) {
     }
 }
 
-void GroundAttack::fn_80084108(MotionEventArgs &event) {
+void GroundAttack::OnMotionEvent(MotionEventArgs &event) {
     switch (event.eventId) {
     case 0x5000:
         switch (*static_cast<const int *>(event.payload)) {
         case 1:
-            m_flags.Set(1);
+            m_flags.Set(FLAG_BLOW_ENDED);
             break;
         case 5:
-            m_flags.Set(0);
+            m_flags.Set(FLAG_LAND);
             break;
         }
         break;

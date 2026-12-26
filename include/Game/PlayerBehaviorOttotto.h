@@ -8,37 +8,27 @@
 namespace Player {
 namespace Behavior {
 
-/* Player::Behavior::Ottotto (class name from RTTI, with Player::Behavior::Behavior as its base):
- * the player ledge-teeter ("Ottotto") behaviour (0x20 bytes). Parameter and private member names
- * are inferred. */
+/* Player::Behavior::Ottotto (class name from RTTI): the player sways at the edge of a cliff, 0x20
+ * bytes. "Ottotto" is what one says in Japanese when one almost loses one's balance. The names of
+ * its functions and members are inferred. */
 class Ottotto : public Behavior {
   public:
-    /* Leaves m_mode uninitialized; Initialize() must run before Update(). */
     Ottotto(const boost::shared_ptr<PlayerBase> &player);
     virtual ~Ottotto();
-    /* Always returns true. */
+    /* Always true. */
     virtual bool CanInitialize(Type::Id previousId, const InitializeArgs &args);
-    /* Enters Ottotto: sets the status bits Gravity and OnGround, plays STATE_OTTOTTO (blend 0.0f),
-     * and initializes m_mode = 0 (required before Update() reads it). m_player and
-     * m_player->m_motion must be non-null (unchecked). */
+    /* Plays STATE_OTTOTTO (blend 0.0f). The status bit OnGround is set again, because Ground has
+     * put the player back on the edge. */
     virtual void Initialize(Type::Id previousId, const InitializeArgs &args);
-    /* Exits Ottotto: clears the status bit Gravity. m_player must be non-null (unchecked). */
     virtual void Finalize(Type::Id nextId);
-    /* Requires Initialize() to have initialized m_mode before the first call. When m_mode == 0,
-     * plays sound 0x15 on m_player->m_sound and increments m_mode. Always calls
-     * m_player->UpdatePosition() and MoveWithCollision(m_player, 0); when IsMotionEnd(m_player)
-     * returns true, requests Idle via
-     * m_player->m_executer->ChangeBehavior(InitializeArgs(Type::Idle)) (the executer can decline,
-     * leaving Ottotto active). m_player, m_player->m_sound (when m_mode == 0), and
-     * m_player->m_executer (when IsMotionEnd returns true) must be non-null (unchecked). */
+    /* Plays sound 0x15 in the first frame. Requests Idle at the end of the motion. */
     virtual void Update(float dt);
 
-    /* Allocates an Ottotto for the player and constructs it when allocation succeeds (name
-     * inferred). */
+    /* For the descriptor (see BehaviorDesc). */
     static Behavior *Create(const boost::shared_ptr<PlayerBase> &player);
 
   private:
-    /* 0x1C */ int m_mode;
+    /* 0x1C */ int m_mode; /* 0 in the first frame, then 1 */
 };
 CHECK_SIZEOF(Ottotto, 0x20);
 

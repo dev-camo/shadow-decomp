@@ -1,6 +1,6 @@
-/* Player::Behavior::Sliding (class name from RTTI): sliding behaviour. File name inferred from
- * the class. Definitions are in reverse address order (deferred inlining emits functions
- * last-defined first). */
+/* Player::Behavior::Sliding (class name from RTTI): the player slides along the ground. File name
+ * inferred from the class. Definitions are in reverse address order (deferred inlining emits
+ * functions last-defined first). */
 #include "Game/PlayerBehaviorSliding.h"
 #include "Game/CharCommand.h"
 #include "Game/MetersToUnits.h"
@@ -41,10 +41,10 @@ void Sliding::Initialize(Type::Id, const InitializeArgs &) {
     m_player->m_motion->SetMotion(PlayerMotion::STATE_SLIDING, 10.0f);
     m_player->m_motion->SetMotionParameter(1.0f);
     m_savedRadius = m_player->m_radius;
-    m_mode = 0;
-    m_slowFrames = 0;
+    m_mode = MODE_SLIDE;
+    m_endedFrames = 0;
     m_player->m_sound->PlaySound(9);
-    fn_8008D9B0();
+    StartAttack();
 }
 
 void Sliding::Finalize(Type::Id) {
@@ -52,13 +52,13 @@ void Sliding::Finalize(Type::Id) {
     m_player->m_status.Reset(PlayerStatus::Sliding);
     m_player->m_abilities.Reset(PlayerAbility::Jump);
     m_player->SetRadius(m_savedRadius);
-    fn_8008D960();
+    StopAttack();
 }
 
 void Sliding::OnCommand(CharCommand *command) {
     switch (command->m_type) {
     case 0x104:
-        if (fn_8008D888()) {
+        if (CanStandUp()) {
             Vector3 jumpDir(m_player->GetUp() * 2.0f - m_player->GetForward());
             jumpDir.Normalize();
             m_player->m_executer->ChangeBehavior(InitializeArgsJump(jumpDir));
@@ -66,7 +66,7 @@ void Sliding::OnCommand(CharCommand *command) {
         command->m_flags |= CharCommand::FLAG_RECEIVED;
         break;
     case 0x113:
-        if (!fn_8008D888()) {
+        if (!CanStandUp()) {
             m_player->m_sound->PlaySound(0);
             command->m_flags |= CharCommand::FLAG_RECEIVED;
         }
@@ -76,11 +76,11 @@ void Sliding::OnCommand(CharCommand *command) {
 
 void Sliding::Update(float dt) {
     switch (m_mode) {
-    case 0:
-        fn_8008DA84(dt);
+    case MODE_SLIDE:
+        UpdateSlide(dt);
         break;
-    case 1:
-        fn_8008DA10(dt);
+    case MODE_STAND_UP:
+        UpdateStandUp(dt);
         break;
     }
 
@@ -90,10 +90,10 @@ void Sliding::Update(float dt) {
         m_player->m_abilities.Reset(PlayerAbility::Jump);
     }
 
-    Vector3 perp;
-    Vector3 parallel;
-    fn_8040F990(&parallel, &perp, m_player->field_0x18, m_player->m_normal);
-    if (parallel.LengthSquared() > perp.LengthSquared()) {
+    Vector3 across;
+    Vector3 along;
+    fn_8040F990(&along, &across, m_player->field_0x18, m_player->m_normal);
+    if (along.LengthSquared() > across.LengthSquared()) {
         if (m_player->m_status.Test(PlayerStatus::OnGround)) {
             m_player->m_executer->ChangeBehavior(InitializeArgsGround(false));
         } else {
@@ -102,8 +102,8 @@ void Sliding::Update(float dt) {
     }
 }
 
-void Sliding::fn_8008DA84(float dt) {
-    fn_8008D8C4(true);
+void Sliding::UpdateSlide(float dt) {
+    StepRadius(true);
     if (m_player->m_status.Test(PlayerStatus::HasInput)) {
         UnkRotation3 rot = m_player->m_rotation;
         TurnToMoveDirection(m_player, 2.0f * dt);
@@ -120,40 +120,40 @@ void Sliding::fn_8008DA84(float dt) {
     m_player->UpdatePosition();
     MoveWithCollision(m_player, 0);
     if (IsMotionEnd(m_player)) {
-        m_slowFrames++;
+        m_endedFrames++;
     }
-    if (m_slowFrames > 0 && m_player->field_0x18.LengthSquared() < 22500.0f) {
-        if (fn_8008D888()) {
-            fn_8008D960();
+    if (m_endedFrames > 0 && m_player->field_0x18.LengthSquared() < 150.0f * 150.0f) {
+        if (CanStandUp()) {
+            StopAttack();
             m_player->m_motion->SetMotion(PlayerMotion::STATE_IDLE, 5.0f);
-            m_mode = 1;
+            m_mode = MODE_STAND_UP;
         } else {
             m_player->field_0x18 = m_player->field_0x18.Normalized() * 150.0f;
         }
     }
 }
 
-void Sliding::fn_8008DA10(float) {
-    if (fn_8008D8C4(false)) {
+void Sliding::UpdateStandUp(float) {
+    if (StepRadius(false)) {
         m_player->m_executer->ChangeBehavior(InitializeArgsGround(false));
     }
     m_player->UpdatePosition();
     MoveWithCollision(m_player, 0);
 }
 
-void Sliding::fn_8008D9B0() {
+void Sliding::StartAttack() {
     m_player->m_effect->StartBelt(s_minRadius - MetersToUnits(0.01f));
     m_player->m_status.Set(PlayerStatus::BehaviorAttack);
     m_player->m_attack->Start(Attack::KIND_SLIDING);
 }
 
-void Sliding::fn_8008D960() {
+void Sliding::StopAttack() {
     m_player->m_effect->StopBelt();
     m_player->m_status.Reset(PlayerStatus::BehaviorAttack);
     m_player->m_attack->End();
 }
 
-bool Sliding::fn_8008D8C4(bool lower) {
+bool Sliding::StepRadius(bool lower) {
     bool reached = false;
     float radius = m_player->m_radius;
     if (lower) {
@@ -173,7 +173,7 @@ bool Sliding::fn_8008D8C4(bool lower) {
     return reached;
 }
 
-bool Sliding::fn_8008D888() {
+bool Sliding::CanStandUp() {
     return HasHeadroom(m_player, 2.0f * m_savedRadius - m_player->m_radius);
 }
 

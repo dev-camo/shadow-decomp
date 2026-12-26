@@ -1,6 +1,6 @@
-/* Player::Behavior::Ottotto (class name from RTTI): ledge-teeter behaviour. File name inferred
- * from the class. Definitions are in reverse address order (deferred inlining emits functions
- * last-defined first). */
+/* Player::Behavior::Ottotto (class name from RTTI): the player sways at the edge of a cliff. File
+ * name inferred from the class. Definitions are in reverse address order (deferred inlining emits
+ * functions last-defined first). */
 #include "Game/PlayerBehaviorOttotto.h"
 #include "Game/Player.h"
 #include "Game/PlayerCharaColli.h"
