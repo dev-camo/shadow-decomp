@@ -34,9 +34,9 @@ void StageTriggerEventTask::Update(float dt) {
         }
     } else {
         TPjsEventActionManager *eventManager = UnkObject_801723E0::Instance()->GetManager();
-        if (eventManager != 0 && !eventManager->field_0x34 && !field_0x29 &&
+        if (eventManager != 0 && !eventManager->field_0x34 && !m_fadeStarted &&
             eventManager->m_state == TPjsEventActionManager::STATE_PLAY) {
-            field_0x29 = true;
+            m_fadeStarted = true;
             fn_80173834(0.0f, 1);
         }
     }

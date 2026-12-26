@@ -116,7 +116,7 @@ void NowLoading::Update(float dt) {
 }
 
 CNowLoadingThread::CNowLoadingThread(RwRaster *raster, int stage)
-    : Task(TaskManager::Instance()->GetTaskRoot(0)), m_stage(stage), field_0x34(0) {
+    : Task(TaskManager::Instance()->GetTaskRoot(0)), m_stage(stage), m_destroyTitle(0) {
     m_name = "NowLoadingThread";
     SetUpdateWhilePaused();
     m_camera = RwCameraCreate();
@@ -134,7 +134,7 @@ CNowLoadingThread::~CNowLoadingThread() {
         s_instance->m_thread = NULL;
     }
     if (m_stage >= 0) {
-        if (field_0x34 == 0) {
+        if (m_destroyTitle == 0) {
             UnkObject_80208D4C::Instance()->Close();
         } else {
             UnkObject_80208D4C::Instance()->Destroy();

@@ -349,7 +349,7 @@ bool TPjsEventActionScene::IsSnnFile(const char *name) {
 }
 
 bool TPjsEventActionScene::IsCenFile(const char *name) {
-    if (nFileName::CheckFileExt(name, lbl_805F9CA8)) {
+    if (nFileName::CheckFileExt(name, kCenExtension)) {
         return true;
     }
     return false;

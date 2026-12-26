@@ -15,7 +15,7 @@
 #include "Game/TPjsEventActionData.h"
 #include "Game/UnkManager_80170D8C.h"
 
-const char lbl_805F9CA8[] = ".CEN";
+const char kCenExtension[] = ".CEN";
 
 UnkCenFile_80329514::UnkCenFile_80329514() {
     m_state = 0;
@@ -25,7 +25,7 @@ UnkCenFile_80329514::UnkCenFile_80329514() {
 UnkCenFile_80329514::~UnkCenFile_80329514() {}
 
 bool UnkCenFile_80329514::Load(TOneFile *archive, int index) {
-    if (nFileName::CheckFileExt(archive->GetEntry(index)->name, lbl_805F9CA8)) {
+    if (nFileName::CheckFileExt(archive->GetEntry(index)->name, kCenExtension)) {
         strcpy(m_name, archive->GetEntry(index)->name);
         archive->OneFileLoadData(index, Parse, this);
         m_state = 1;

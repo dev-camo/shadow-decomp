@@ -37,11 +37,11 @@ class CNowLoadingThread : public Task {
     /* Set to 1 by the constructor; nothing in this file reads it (meaning unknown). */
     /* 0x30 */ int field_0x30;
     /* Set to 0 by the constructor; for a stage of 0 or more, the destructor closes the
-     * UnkObject_80208D4C title when it is 0 and destroys it otherwise. The North American Xbox
-     * release also has a function that hides the screen at once (0x59890, called at 0x258C6; the
-     * GameCube releases have no copy). It requests REQUEST_HIDE, sets this member (at 0x28 there)
-     * to 1 and calls NowLoading::Update(0). */
-    /* 0x34 */ int field_0x34;
+     * UnkObject_80208D4C title when it is 0 and destroys it otherwise (name inferred). The North
+     * American Xbox release also has a function that hides the screen at once (0x59890, called at
+     * 0x258C6; the GameCube releases have no copy). It requests REQUEST_HIDE, sets this member
+     * (at 0x28 there) to 1 and calls NowLoading::Update(0). */
+    /* 0x34 */ int m_destroyTitle;
     /* psMicroTimer at the last draw, in microseconds (name inferred). */
     /* 0x38 */ u64 m_lastDrawTime;
 };

@@ -72,9 +72,9 @@ class ResultTask : public Task {
     /* 0xAC */ s32 m_count;
     /* 0xB0 */ float m_timer;
     /* Counts down in state 3; sound 0xE009 plays when it runs out. */
-    /* 0xB4 */ float field_0xB4;
-    /* Counts down in state 4; when it runs out with rank 0, voice 0x24E plays. */
-    /* 0xB8 */ float field_0xB8;
+    /* 0xB4 */ float m_rankSoundTimer;
+    /* Counts down in state 4; when it runs out with rank RANK_A (0), voice 0x24E plays. */
+    /* 0xB8 */ float m_rankVoiceTimer;
     /* 0xBC */ s32 m_timeBonus;
     /* 0xC0 */ boost::shared_ptr<TGiNumberDisplay> m_numbers;
 };
