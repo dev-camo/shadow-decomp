@@ -2,6 +2,8 @@
  * decoder, the converter and the other parts of a player.
  *
  * The name of mwsfcre_IsUseAdxt is inferred. */
+/* cppcheck-suppress-file nullPointerRedundantCheck ; mwPlyCreateSofdec tests a player that is never
+ * NULL, and mwPlyGetHdrInf (sic) tests hdrinf after it has cleared it */
 #include <string.h>
 
 #include "CRI/mwsfd.h"

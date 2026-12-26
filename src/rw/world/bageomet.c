@@ -235,6 +235,8 @@ RpGeometry *RpGeometryUnlock(RpGeometry *geometry) {
     RwTexture *texture;
     RwRaster *raster;
 
+    /* cppcheck-suppress [nullPointerRedundantCheck, ctunullpointer] ; (sic) RpGeometryCreateSpace
+     * can pass a NULL geometry */
     if (geometry->mesh == NULL) {
         buildMesh = _rpBuildMeshCreate(geometry->numTriangles);
         if (buildMesh != NULL) {

@@ -116,7 +116,8 @@ EffectPool::EffectPool(unsigned int payloadSize, int count) {
                 reinterpret_cast<unsigned char *>(entry) + m_blockStride);
             entry = entry->next;
         }
-        // The original does not reject negative counts before this final link write.
+        // The original does not reject counts below 1, which leave previous null here.
+        // cppcheck-suppress nullPointer
         previous->next = 0;
         m_freeTail = previous;
     }

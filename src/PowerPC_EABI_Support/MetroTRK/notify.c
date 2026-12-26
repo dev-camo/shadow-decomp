@@ -10,6 +10,7 @@ DSError TRKDoNotifyStopped(MessageCommandID cmd) {
     if (err == DS_NoError) {
         // Matching workaround: the same test again. A single test changes the code (the original
         // has two consecutive branches on the error). Revisit when the original source is known.
+        // cppcheck-suppress identicalInnerCondition
         if (err == DS_NoError) {
             if (cmd == DSMSG_NotifyStopped) {
                 TRKTargetAddStopInfo(msg);

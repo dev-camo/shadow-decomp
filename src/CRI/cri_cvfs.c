@@ -4,7 +4,9 @@
  *
  * (sic) The functions that take a file name test `dev == NULL` after variousProc, which clears its
  * own dev when there is no device. That does not reach them: their dev is an array, so the test can
- * never be true. cvFsOpen and cvFsGetFileSize compare the array's address with 0. */
+ * never be true. cvFsOpen and cvFsGetFileSize compare the array's address with 0. When there is no
+ * interface, most of these functions report the error and then read the null interface. */
+/* cppcheck-suppress-file nullPointerRedundantCheck ; (sic) see above */
 #include <stdio.h>
 #include <string.h>
 

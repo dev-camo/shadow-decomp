@@ -11,6 +11,7 @@
  *
  * The names that no message has are inferred from the others: adxt_EntryFname, adxt_StartFnameLp,
  * adxt_ExecLscSvr, ADXT_EntryFnameRange, ADXT_StartFnameRangeLp and ADXT_StartAfsLp. */
+/* cppcheck-suppress-file nullPointerRedundantCheck ; (sic) see above */
 #include <stddef.h>
 
 #include "CRI/adx.h"
