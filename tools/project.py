@@ -1527,22 +1527,15 @@ def generate_build_ninja(
         # Generate progress report
         ###
         n.comment("Generate progress report")
-        # objdiff v3.8.3 sums in single precision. The PAL (GUPP8P) game category
-        # reaches 100.00002% when all its code matches. Once upstream fixes the sum,
-        # remove report_fuzzy.py, its command and both dependencies below.
-        report_fuzzy = config.tools_dir / "report_fuzzy.py"
         n.rule(
             name="report",
-            command=(
-                f"{CHAIN}{objdiff} report generate $objdiff_report_args -o $out"
-                f" && $python {report_fuzzy} $out"
-            ),
+            command=f"{objdiff} report generate $objdiff_report_args -o $out",
             description="REPORT",
         )
         n.build(
             outputs=report_path,
             rule="report",
-            implicit=[objdiff, report_fuzzy, "objdiff.json", "all_source"],
+            implicit=[objdiff, "objdiff.json", "all_source"],
             order_only="post-build",
         )
 
@@ -1569,7 +1562,7 @@ def generate_build_ninja(
         n.build(
             outputs=report_baseline_path,
             rule="report",
-            implicit=[objdiff, report_fuzzy, "all_source", "always"],
+            implicit=[objdiff, "all_source", "always"],
             order_only="post-build",
         )
         n.build(
