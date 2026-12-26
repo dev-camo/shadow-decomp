@@ -9,7 +9,8 @@ namespace System {
 namespace Effect {
 
 /* SonicteamUSA::System::Effect::EffectRayUSA (class and base names from RTTI). Update keeps
- * field_0x30's previous value at 0x138 while it holds field_0x30 at 5. */
+ * m_renderGroup's previous value in m_savedRenderGroup (name inferred) while holding m_renderGroup
+ * at 5. */
 class EffectRayUSA : public ::Effect::RW3::EffectRayRW3 {
   public:
     /* Requires a non-null definition when m_flags bit 0 is set after base construction. */
@@ -19,7 +20,7 @@ class EffectRayUSA : public ::Effect::RW3::EffectRayRW3 {
     virtual ~EffectRayUSA();
     virtual void Update(float dt);
 
-    /* 0x138 */ int field_0x138;
+    /* 0x138 */ int m_savedRenderGroup;
 };
 CHECK_SIZEOF(EffectRayUSA, 0x13C);
 

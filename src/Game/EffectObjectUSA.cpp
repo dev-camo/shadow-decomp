@@ -15,7 +15,7 @@ namespace SonicteamUSA {
 namespace System {
 namespace Effect {
 
-/* With launch information from the USA resource loader, sets field_0x30 to 0 and clones m_clump
+/* With launch information from the USA resource loader, sets m_renderGroup to 0 and clones m_clump
  * from the model that the resource file holds under the definition's name and ".dff"; without a
  * model the element is deactivated. Then, with a model, fills m_materialParam from the element
  * colour (channel bytes scaled to 0..1, lightNum = 4, uvAnimTime = 0.0f) and applies it to m_clump.
@@ -35,7 +35,7 @@ EffectObjectUSA::EffectObjectUSA(::Effect::System::UnkEffectElementData4 *defini
         if (infoUSA->field_0x8 != 0) {
             const char *modelName = definition->field_0x3C->field_0x0;
             char fileName[0x28];
-            field_0x30 = 0;
+            m_renderGroup = 0;
             std::strcpy(fileName, modelName);
             std::strcat(fileName, ".dff");
             fn_803B1F68(fileName);

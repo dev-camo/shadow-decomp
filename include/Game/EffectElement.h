@@ -100,8 +100,10 @@ class EffectElement {
     void SetBaseMatrix(const Matrix34 &matrix);
     void SetBaseRotation(const Vector3 &rotation);
 
-    /* 0x04 */ unsigned char field_0x4;
-    /* 0x05 */ signed char field_0x5;
+    /* Nesting depth of active COMMAND_LOOP_START blocks. */
+    /* 0x04 */ unsigned char m_loopDepth;
+    /* Nested loops entered after ELEMENT_STOP_REQUESTED; while nonzero, loop ends skip restart. */
+    /* 0x05 */ signed char m_stoppedLoopDepth;
     /* 0x08 */ unsigned int m_size;
     /* 0x0C */ float m_elapsed;
     /* 0x10 */ float m_timeScale;
@@ -110,7 +112,8 @@ class EffectElement {
     /* 0x1C */ EffectManager *m_manager;
     /* 0x20 */ boost::shared_ptr<EffectElement> m_updatePrev;
     /* 0x28 */ boost::shared_ptr<EffectElement> m_updateNext;
-    /* 0x30 */ int field_0x30;
+    /* Render group tested by EffectManager::Render(int group). */
+    /* 0x30 */ int m_renderGroup;
     /* 0x34 */ boost::shared_ptr<EffectElement> m_renderPrev;
     /* 0x3C */ boost::shared_ptr<EffectElement> m_renderNext;
     /* Not a pointer to const: EffectShimmerRW3::Render reads a byte through it, and GC/2.7 gives

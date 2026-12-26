@@ -21,16 +21,16 @@ EffectLocusUSA::EffectLocusUSA(::Effect::System::UnkEffectElementData7 *definiti
     }
     switch (definition->field_0x3C) {
     case 0:
-        field_0x30 = 2;
+        m_renderGroup = 2;
         break;
     case 1:
-        field_0x30 = 3;
+        m_renderGroup = 3;
         break;
     case 3:
-        field_0x30 = 4;
+        m_renderGroup = 4;
         break;
     case 2:
-        field_0x30 = 3;
+        m_renderGroup = 3;
         break;
     }
 }
@@ -40,12 +40,12 @@ void EffectLocusUSA::Update(float dt) {
     if ((m_flags & 1) != 0 && (m_flags & 4) == 0) {
         if ((m_commandFlags & 2) != 0) {
             if ((m_commandFlags & 4) != 0) {
-                if (field_0x30 != 5) {
-                    field_0x17C = field_0x30;
-                    field_0x30 = 5;
+                if (m_renderGroup != 5) {
+                    m_savedRenderGroup = m_renderGroup;
+                    m_renderGroup = 5;
                 }
-            } else if (field_0x30 == 5) {
-                field_0x30 = field_0x17C;
+            } else if (m_renderGroup == 5) {
+                m_renderGroup = m_savedRenderGroup;
             }
             m_commandFlags &= ~2U;
         }

@@ -13,7 +13,8 @@ namespace System {
 namespace Effect {
 
 /* SonicteamUSA::System::Effect::EffectParticleUSA (class and base names from RTTI). Update keeps
- * field_0x30's previous value at 0x148 while it holds field_0x30 at 5. */
+ * m_renderGroup's previous value in m_savedRenderGroup (name inferred) while holding m_renderGroup
+ * at 5. */
 class EffectParticleUSA : public ::Effect::RW3::EffectParticleRW3 {
   public:
     EffectParticleUSA(::Effect::System::UnkEffectElementData2 *definition,
@@ -22,7 +23,7 @@ class EffectParticleUSA : public ::Effect::RW3::EffectParticleRW3 {
     virtual ~EffectParticleUSA();
     virtual void Update(float dt);
 
-    /* 0x148 */ int field_0x148;
+    /* 0x148 */ int m_savedRenderGroup;
 };
 CHECK_SIZEOF(EffectParticleUSA, 0x14C);
 
@@ -38,8 +39,9 @@ class EffectParticle3DUSA : public ::Effect::RW3::EffectParticle3DRW3 {
     virtual ~EffectParticle3DUSA();
     virtual void Update(float deltaTime);
 
-    /* Saves and restores EffectElement::field_0x30 in Update (0x80027F5C, 0x80027F78). */
-    /* 0x17C */ int field_0x17C;
+    /* Saves and restores EffectElement::m_renderGroup in Update (0x80027F5C, 0x80027F78; name
+     * inferred). */
+    /* 0x17C */ int m_savedRenderGroup;
     /* Per-particle parameter array constructed with MaterialParam (0x80028230-0x80028254)
      * and passed to SetClumpMaterialParam in Update (0x80027F0C). */
     /* 0x180 */ MaterialParam *m_materialParams;
