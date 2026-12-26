@@ -6,7 +6,7 @@
 #include "Game/GadgetModelInfo.h"
 #include "Game/CharaColliAttack.h"
 
-/* Class name from RTTI; member names and virtual entry-point names are inferred. */
+/* Class name from RTTI; member names and method names are inferred. */
 class ElecRollHexa : public Gadget {
   public:
     ElecRollHexa(Task *parent, SetAdapter *owner);
@@ -15,11 +15,18 @@ class ElecRollHexa : public Gadget {
     virtual void ResetFromOwner(SetAdapter *owner);
     /* Allocates the gadget under task root 11 (name inferred). */
     static void Create(SetAdapter *owner);
-    void fn_802673E8(SetAdapter *owner);
-    void fn_80267334();
-    void fn_80267278();
-    void fn_80267264(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
-    void fn_80267164();
+    /* Copies position, rotation and rotate speed from owner (name inferred). */
+    void CopyFromOwner(SetAdapter *owner);
+    /* Places m_model at m_charInfo's position raised by m_heightOffset and yaw rotation (name
+     * inferred). */
+    void UpdateModelMatrix();
+    /* Advances m_timer and updates yaw rotation and vertical bobbing offset (name inferred). */
+    void UpdateMotion();
+    /* Attack callback installed via fn_80096B64(1): sets result 3 and transitions m_state to 1
+     * (name inferred). */
+    void OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
+    /* Plays sound 0x7241 and spawns break debris from model part 1 (name inferred). */
+    void ShowBreakEffect();
     static const char *s_name;
 
     /* 0x30 */ float m_rotateSpeed;
@@ -27,7 +34,7 @@ class ElecRollHexa : public Gadget {
     /* 0x3C */ GadgetModelInfo *m_model;
     /* 0x40 */ float m_timer;
     /* 0x44 */ float m_heightOffset;
-    /* 0x48 */ int field_0x48;
+    /* 0x48 */ int m_state; /* 0 rotating/bobbing, 1 breaking (name inferred) */
     /* Unclassified storage in the original 0x50-byte allocation; no accesses are identified. */
     /* 0x4C */ unsigned char field_0x4C[4];
 };
