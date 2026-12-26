@@ -203,7 +203,7 @@ void Monster::UpdateBody(float dt) {
                 }
             }
 
-            UnkPathManager_8001B494::Instance()->AdvanceAlongPath(m_path.get(), 0, &position, step,
+            UnkPathManager_8001B494::Instance()->AdvanceAlongPath(m_path.get(), step, 0, &position,
                                                                   &m_charInfo->m_rotation, 1);
             m_charInfo->m_velocity = position - m_charInfo->m_position;
             m_charInfo->m_position = position;

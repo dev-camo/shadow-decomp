@@ -248,7 +248,7 @@ UnkPathLink_80017E2C *UnkPathManager_8001B494::RegisterPath(UnkPathPoints_80016A
 }
 
 bool UnkPathManager_8001B494::FindNearestPath(
-    PathCtrl *path, float radius, const Vector3 *pos, const Vector3 *dir, int *outDir,
+    PathCtrl *path, const Vector3 *pos, float radius, const Vector3 *dir, int *outDir,
     bool (*filter)(const UnkPathFilterRecord_8001CDA0 *record), int arg7) {
     boost::shared_ptr<PathData> best;
     float bestFraction = 0.0f;
@@ -385,8 +385,8 @@ bool UnkPathManager_8001B494::FindNearestPath(
     return false;
 }
 
-bool UnkPathManager_8001B494::AdvanceAlongPath(PathCtrl *path, int reversed, Vector3 *position,
-                                               float distance, UnkRotation3 *rotation, u8 flag) {
+bool UnkPathManager_8001B494::AdvanceAlongPath(PathCtrl *path, float distance, int reversed,
+                                               Vector3 *position, UnkRotation3 *rotation, u8 flag) {
     if (path->LockData().get() == 0) {
         *position = lbl_805E07A0;
         *rotation = lbl_805E07B8;

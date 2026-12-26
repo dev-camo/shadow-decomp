@@ -38,7 +38,7 @@ static bool IsAirSaucerPath(const UnkPathFilterRecord_8001CDA0 *record) {
 AirSaucerPathFollower::Impl::Impl() {}
 
 bool AirSaucerPathFollower::Impl::AttachNearest(const Vector3 *position, const Vector3 *direction) {
-    if (UnkPathManager_8001B494::Instance()->FindNearestPath(&m_path, 0.0f, position, direction,
+    if (UnkPathManager_8001B494::Instance()->FindNearestPath(&m_path, position, 0.0f, direction,
                                                              &m_reversed, IsAirSaucerPath, 0)) {
         return Advance(0.0f);
     }
@@ -51,7 +51,7 @@ bool AirSaucerPathFollower::Impl::Advance(float distance) {
         UnkPathManager_8001B494 *pathManager = UnkPathManager_8001B494::Instance();
         UnkRotation3 rot;
         onPath =
-            !pathManager->AdvanceAlongPath(&m_path, m_reversed, &m_position, distance, &rot, 1);
+            !pathManager->AdvanceAlongPath(&m_path, distance, m_reversed, &m_position, &rot, 1);
         UpdateBasis(rot);
     }
     return onPath;

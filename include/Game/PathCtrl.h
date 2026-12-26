@@ -445,8 +445,8 @@ class UnkPathManager_8001B494
      * in that case). The byte type of flag is inferred: it is passed unchanged as arg1 of
      * GetRotation (after the path), which tests only its low byte (clrlwi.), and the callers pass
      * 0, 1 or a loaded byte. */
-    bool AdvanceAlongPath(SonicteamUSA::System::PathCtrl *path, int reversed, Vector3 *position,
-                          float distance, UnkRotation3 *rotation, u8 flag);
+    bool AdvanceAlongPath(SonicteamUSA::System::PathCtrl *path, float distance, int reversed,
+                          Vector3 *position, UnkRotation3 *rotation, u8 flag);
     /* Searches every path of every link record by pos and radius (any distance when radius is 0,
      * which also skips the box tests), puts path on the nearest point, and returns whether one
      * was found. When filter is not null, it is called for each path with a record of the path's
@@ -454,7 +454,7 @@ class UnkPathManager_8001B494
      * dir leaves outDir untouched; with a non-zero dir and non-null outDir, outDir receives 0
      * when Dot(segment, *dir) >= 0 (including perpendicular) and 1 when negative. It is
      * UnkPathLink_80017E2C::FindNearestPoint over every link record, with the filter. */
-    bool FindNearestPath(SonicteamUSA::System::PathCtrl *path, float radius, const Vector3 *pos,
+    bool FindNearestPath(SonicteamUSA::System::PathCtrl *path, const Vector3 *pos, float radius,
                          const Vector3 *dir, int *outDir,
                          bool (*filter)(const UnkPathFilterRecord_8001CDA0 *record), int arg7);
     /* Makes path data for points (freed with them when ownsPoints is set) and adds it to every link

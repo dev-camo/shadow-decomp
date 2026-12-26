@@ -291,7 +291,7 @@ void Coaster::UpdateBody(float dt) {
 
     case 1: {
         bool arrived = UnkPathManager_8001B494::Instance()->AdvanceAlongPath(
-            m_path.get(), m_reversed, &m_charInfo->m_position, m_params.moveSpeed * dt, &m_rotation,
+            m_path.get(), m_params.moveSpeed * dt, m_reversed, &m_charInfo->m_position, &m_rotation,
             1);
 
         BuildMatrices();
@@ -374,7 +374,7 @@ void Coaster::UpdateBody(float dt) {
 
     case 2: {
         bool arrived = UnkPathManager_8001B494::Instance()->AdvanceAlongPath(
-            m_path.get(), m_reversed, &m_charInfo->m_position, m_params.moveSpeed * dt, &m_rotation,
+            m_path.get(), m_params.moveSpeed * dt, m_reversed, &m_charInfo->m_position, &m_rotation,
             s_stage->field_0x11);
 
         BuildMatrices();

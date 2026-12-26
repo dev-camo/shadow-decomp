@@ -126,7 +126,7 @@ bool UnkPathControl_80322450::Update(float dt, boost::weak_ptr<CharInfo> charInf
         m_distance += step;
         m_path.MoveToLinkStart();
         return UnkPathManager_8001B494::Instance()->AdvanceAlongPath(
-            &m_path, 0, &info->m_position, m_distance, &info->m_rotation, 1);
+            &m_path, m_distance, 0, &info->m_position, &info->m_rotation, 1);
     }
     return false;
 }

@@ -26,7 +26,7 @@ static void fn_801B4724(Vector3 *forward, Vector3 *up, const UnkRotation3 &rot) 
 UnkPathFollower_801B42E0::Impl::Impl() {}
 
 bool UnkPathFollower_801B42E0::Impl::AttachNearest(const Vector3 &position) {
-    if (UnkPathManager_8001B494::Instance()->FindNearestPath(&m_path, 0.0f, &position,
+    if (UnkPathManager_8001B494::Instance()->FindNearestPath(&m_path, &position, 0.0f,
                                                              &lbl_805E07A0, 0, fn_801B483C, 0)) {
         return Advance(0.0f);
     }
@@ -45,7 +45,7 @@ bool UnkPathFollower_801B42E0::Impl::Advance(float distance) {
     UnkRotation3 rot;
     bool finished = false;
     if (m_path.IsValid()) {
-        finished = !pathManager->AdvanceAlongPath(&m_path, 0, &m_position, distance, &rot, 1);
+        finished = !pathManager->AdvanceAlongPath(&m_path, distance, 0, &m_position, &rot, 1);
         if (!finished && m_path.IsAtStart()) {
             finished = true;
         }

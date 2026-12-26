@@ -35,8 +35,8 @@ void PathNavigator::SampleNextPoint(Vector3 *outPosition, Vector3 *outDirection)
     float toPath = (pathPosition - m_mech->m_position).Length();
     UnkRotation3 rotation;
     UnkPathManager_8001B494::Instance()->AdvanceAlongPath(
-        &m_path, m_direction, outPosition,
-        toPath + m_mech->m_velocity.Length() * m_mech->fn_8019FFE0(), &rotation, 1);
+        &m_path, toPath + m_mech->m_velocity.Length() * m_mech->fn_8019FFE0(), m_direction,
+        outPosition, &rotation, 1);
     if (outDirection != 0) {
         Matrix34 matrix;
         matrix.SetIdentity();

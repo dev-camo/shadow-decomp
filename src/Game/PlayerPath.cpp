@@ -123,7 +123,7 @@ bool PathImpl::SearchChaosControlPath() {
     UnkPathManager_8001B494 *pathManager = UnkPathManager_8001B494::Instance();
     m_kind = Path::KIND_NONE;
     Vector3 down(0.0f, 0.0f, -1.0f);
-    if (pathManager->FindNearestPath(&m_path, 0.0f, &m_player->m_position, &down, &m_direction,
+    if (pathManager->FindNearestPath(&m_path, &m_player->m_position, 0.0f, &down, &m_direction,
                                      IsChaosControlPath, 0)) {
         if (m_path.IsAtEnd()) {
             return false;
@@ -185,7 +185,7 @@ bool PathImpl::Move(float distance) {
     Vector3 pos;
     UnkRotation3 rot;
     if (m_path.IsValid()) {
-        moved = !pathManager->AdvanceAlongPath(&m_path, m_direction, &pos, distance, &rot,
+        moved = !pathManager->AdvanceAlongPath(&m_path, distance, m_direction, &pos, &rot,
                                                m_blendRotation);
         SetTransform(pos, rot);
     }
@@ -293,7 +293,7 @@ PathImpl::OnBranch(SonicteamUSA::System::BranchCallBackParam &param) {
 
 Path::Kind PathImpl::Search(const SearchParams &params) {
     if (UnkPathManager_8001B494::Instance()->FindNearestPath(
-            &m_path, params.radius, &params.pos, &params.dir, &m_direction, IsPlayerPath, 0)) {
+            &m_path, &params.pos, params.radius, &params.dir, &m_direction, IsPlayerPath, 0)) {
         if (params.acceptAny || !(m_path.IsAtStart() | m_path.IsAtEnd())) {
             Move(0.0f);
             m_path.SetBranchCallback(boost::bind(&PathImpl::OnBranch, this, _1));

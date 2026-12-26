@@ -160,8 +160,8 @@ void FootingMovable::UpdatePath(float dt) {
     float distance = halfLength - halfLength * std::cos(DegreesToRadians(m_angle));
 
     m_path.MoveToLinkStart();
-    UnkPathManager_8001B494::Instance()->AdvanceAlongPath(&m_path, 0, &m_charInfo->m_position,
-                                                          distance, &m_charInfo->m_rotation, 0);
+    UnkPathManager_8001B494::Instance()->AdvanceAlongPath(
+        &m_path, distance, 0, &m_charInfo->m_position, &m_charInfo->m_rotation, 0);
     m_charInfo->m_rotation.x = 0.0f;
     m_charInfo->m_rotation.z = 0.0f;
     UpdateModelMatrix();
@@ -171,7 +171,7 @@ void FootingMovable::UpdateLoopPath(float dt) {
     m_angle += m_params.acc * dt;
     m_path.MoveToLinkStart();
     if (UnkPathManager_8001B494::Instance()->AdvanceAlongPath(
-            &m_path, 0, &m_charInfo->m_position, m_angle, &m_charInfo->m_rotation, 1)) {
+            &m_path, m_angle, 0, &m_charInfo->m_position, &m_charInfo->m_rotation, 1)) {
         m_angle -= m_path.GetLength();
     }
     m_charInfo->m_rotation.x = 0.0f;
@@ -226,8 +226,8 @@ void FootingMovable::UpdatePathSync(float dt) {
     float distance = halfLength - halfLength * std::cos(DegreesToRadians(m_angle));
 
     m_path.MoveToLinkStart();
-    UnkPathManager_8001B494::Instance()->AdvanceAlongPath(&m_path, 0, &m_charInfo->m_position,
-                                                          distance, &m_charInfo->m_rotation, 0);
+    UnkPathManager_8001B494::Instance()->AdvanceAlongPath(
+        &m_path, distance, 0, &m_charInfo->m_position, &m_charInfo->m_rotation, 0);
     m_charInfo->m_rotation.x = 0.0f;
     m_charInfo->m_rotation.z = 0.0f;
     UpdateModelMatrix();

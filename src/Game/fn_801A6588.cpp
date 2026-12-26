@@ -60,7 +60,7 @@ bool Unk801A6844::fn_801A6588(float distance, Vector3 *position, UnkRotation3 *r
             m_path.MoveToLinkEnd();
         }
         result = UnkPathManager_8001B494::Instance()->AdvanceAlongPath(
-            &m_path, field_0x5C, position, distance, rotation, 1);
+            &m_path, distance, field_0x5C, position, rotation, 1);
         if (rotation != 0) {
             Matrix34 matrix;
             matrix.SetIdentity();
