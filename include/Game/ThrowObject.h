@@ -18,10 +18,10 @@ class ThrowObjectImpl;
  * callbacks) that it owns. Method and member names are inferred. */
 class ThrowObject : public Task {
   public:
-    /* Creates the task under task root 11. radius is the radius of the
-     * swept sphere and range the summed step length above which Update calls OnRangeOver. When
-     * owner has not expired and its fn_80078B44 returns true, the attack object is created for
-     * what fn_800B75DC returns for owner, otherwise for owner. */
+    /* Creates the task under task root 11. radius is the radius of the swept sphere and range the
+     * summed step length above which Update calls OnRangeOver. When owner has not expired and its
+     * fn_80078B44 returns true, the attack object is created for what GetExternalOption returns for
+     * owner, otherwise for owner. */
     ThrowObject(const boost::weak_ptr<CharInfo> &owner, const Vector3 &position,
                 const Vector3 &velocity, const Vector3 &acceleration, float radius, float range);
     /* When the effect has not expired, requests its stop and releases it. */

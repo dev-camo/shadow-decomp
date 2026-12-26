@@ -55,14 +55,6 @@ CHECK_OFFSETOF(Player, m_playerId, 0x298);
 extern "C" {
 /* Returns bit 3 of the player's motion work flags (behaviour and signature inferred). */
 bool fn_800A9E1C(const boost::shared_ptr<Player::PlayerBase> &player);
-/* Test the status bit ElectricCircuit (fn_800B78B0), Stream (fn_800B7938), Grind (fn_800B79C0),
- * OnGround (fn_800B7AD0) or ExternalControl (fn_800B7828) of the player that charInfo is, or return
- * false when it is none. */
-bool fn_800B78B0(const boost::shared_ptr<CharInfo> &charInfo);
-bool fn_800B7938(const boost::shared_ptr<CharInfo> &charInfo);
-bool fn_800B79C0(const boost::shared_ptr<CharInfo> &charInfo);
-bool fn_800B7AD0(const boost::shared_ptr<CharInfo> &charInfo);
-bool fn_800B7828(const boost::shared_ptr<CharInfo> &charInfo);
 }
 
 #endif

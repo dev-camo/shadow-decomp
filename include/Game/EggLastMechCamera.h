@@ -65,8 +65,8 @@ class EggLastMechCamera {
     void EndMotion();
     /* True when the Lamborghini camera should be stopped: the player has gone, or the player's
      * squared horizontal distance from the world origin is below m_stopDistanceSquared. Once
-     * stopped, it stays stopped until that squared distance is above m_stopDistanceSquared and
-     * fn_800B7AD0 is true for the player. */
+     * stopped, it stays stopped until that squared distance is above m_stopDistanceSquared and the
+     * player stands on the ground (IsPlayerOnGround). */
     bool ShouldStopFollowCamera();
     /* Per-frame update: advances a playing motion, otherwise stops or restarts the Lamborghini
      * camera as ShouldStopFollowCamera says and updates it. Does nothing while the byte at 0x5A is

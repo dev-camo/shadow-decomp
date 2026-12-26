@@ -16,11 +16,11 @@
 #include "Game/MaterialParam.h"
 #include "Game/LandManager.h"
 #include "Game/ClumpAttribute.h"
+#include "Game/PlayerUtility.h"
 #include "Game/fn_80169BB0.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/MotionControl.h"
 #include "Game/fn_8040_random.h"
-#include "Game/Player.h"
 #include "Game/PlayerManage.h"
 #include "Game/SetClumpWorld.h"
 #include "Game/UnkBossCharaColliImpl_8017956C.h"
@@ -79,7 +79,7 @@ bool BlackDoomCtrlUnit_GetStatus::Update(float arg) {
         if (!m_blackDoomParam->field_0x102) {
             m_blackDoomParam->field_0x124 = playerInfo->m_position;
         }
-        if (fn_800B7AD0(playerInfo)) {
+        if (IsPlayerOnGround(playerInfo)) {
             m_blackDoomParam->field_0x150 = 1;
         } else {
             m_blackDoomParam->field_0x150 = 0;

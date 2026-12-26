@@ -79,7 +79,7 @@ void NpcDoomsEye::Initialize() {
     m_watchTask = fn_80075E30(TaskManager::Instance()->GetTaskRoot(7), npc);
     m_rootTask = new Task(TaskManager::Instance()->GetTaskRoot(13));
     m_rootTask->m_name = s_name;
-    fn_800B8310(m_watchTask, m_self);
+    CreatePlayerWaitTask(m_watchTask, m_self);
 
     PlayerBase::Initialize();
 

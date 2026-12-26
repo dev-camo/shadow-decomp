@@ -12,6 +12,7 @@
 #include "Game/PlayerExecuter.h"
 #include "Game/PlayerHistory.h"
 #include "Game/PlayerMotion.h"
+#include "Game/PlayerUtility.h"
 #include "Game/PlayerWeaponBase.h"
 #include "Game/WeaponBase.h"
 #include "Game/fn_8000A950_near_zero.h"
@@ -243,11 +244,11 @@ void Grind::Update(float dt) {
     case 4:
         fn_8008156C(dt);
         if (m_flags.Test(7)) {
-            fn_800B7BCC(m_player);
+            ThrowHeldObject(m_player);
             m_flags.Reset(7);
         }
         if (fn_800A9E1C(m_player)) {
-            fn_800B7BCC(m_player);
+            ThrowHeldObject(m_player);
             m_state = 0;
         }
         break;

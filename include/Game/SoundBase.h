@@ -63,11 +63,11 @@ class SoundBase : public Task {
      * for stick weapons. Npc: plays entry index of its table's motionSounds list when that entry
      * is used (the index and id offset types and the void return are inferred). */
     virtual void PlayMotionSound(int index, int idOffset) = 0;
-    /* Pure; called from player behaviours, effects, GetItemCommand, Player::Control::UserInput
-     * and fn_800B7BCC. Player::Shadow::Sound's implementation (0x802DB8B4) handles indices 15,
-     * 16 and 17 specially, e.g. index 16 plays serif 1 or 2 without its table entry. Npc: plays
-     * entry index of its table's actionSounds list when that entry is used (the index type and
-     * the void return are inferred). */
+    /* Pure; called from player behaviours, effects, GetItemCommand, Player::Control::UserInput and
+     * ThrowHeldObject. Player::Shadow::Sound's implementation (0x802DB8B4) handles indices 15, 16
+     * and 17 specially, e.g. index 16 plays serif 1 or 2 without its table entry. Npc: plays entry
+     * index of its table's actionSounds list when that entry is used (the index type and the void
+     * return are inferred). */
     virtual void PlaySound(int index) = 0;
     /* Pure. Npc: through PlayLoopFromTable, requests the looped sound of entry index of its
      * table's actionSounds list and returns its handle when that entry is used, otherwise returns

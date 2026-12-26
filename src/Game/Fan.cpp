@@ -3,8 +3,8 @@
  * cylinder or box probe. While the fan runs, every character info its probe touches is sent an
  * AccelerateCommand along the fan's axis scaled by the parameter "power" (for an upward fan, less
  * the higher it is above the fan; none once the fan's own character info has expired), and, when
- * fn_800B7938 is false for the character info nearest to the fan, every character info its probe
- * touches whose word at 0x50 is 1 is sent a ClrVelocityCommand and a Player::StreamCommand
+ * IsPlayerInStream is false for the character info nearest to the fan, every character info its
+ * probe touches whose word at 0x50 is 1 is sent a ClrVelocityCommand and a Player::StreamCommand
  * (m_target keeps the last one) that UpdateBody ends again. Each command is a request: the pointer
  * passed is null when its allocation fails (behaviour inferred). File name inferred from the
  * namespace. Method names marked "(name inferred)" are not original. Definitions are in reverse
@@ -21,8 +21,8 @@
 #include "Game/GadgetTypeInfo.h"
 #include "Game/PlayerBase.h"
 #include "Game/PlayerCommands.h"
+#include "Game/PlayerUtility.h"
 #include "Game/SharedConstants.h"
-#include "Game/Player.h"
 #include "Game/GameState.h"
 #include "Game/SwitchManager.h"
 #include "Game/UnkParamCursor_800CBC20.h"
@@ -138,7 +138,7 @@ Fan::~Fan() {
 
     boost::shared_ptr<CharInfo> target(m_target.lock());
 
-    if (target.get() != 0 && fn_800B7938(target)) {
+    if (target.get() != 0 && IsPlayerInStream(target)) {
         target->ReceiveCommand(new Player::StreamCommand(false, 4));
     }
 }
@@ -162,7 +162,7 @@ void Fan::UpdateBody(float dt) {
     case 1: {
         boost::shared_ptr<CharInfo> target(m_target.lock());
 
-        if (target.get() != 0 && fn_800B7938(target)) {
+        if (target.get() != 0 && IsPlayerInStream(target)) {
             bool release = true;
 
             if (m_params.type == 0) {
@@ -180,7 +180,7 @@ void Fan::UpdateBody(float dt) {
                     }
                 }
 
-                if (!m_state.Test(0) && fn_800B7AD0(target)) {
+                if (!m_state.Test(0) && IsPlayerOnGround(target)) {
                     release = true;
                 }
             } else if (m_params.type == 1) {
@@ -303,7 +303,7 @@ void Fan::OnCollision(ColliDetectArgs &args) {
         boost::shared_ptr<CharInfo> target(
             PlayerManager::Instance()->GetNearestPlayer(&m_charInfo->m_position));
 
-        if (target.get() != 0 && !fn_800B7938(target)) {
+        if (target.get() != 0 && !IsPlayerInStream(target)) {
             UnkHitContext_80103098 context;
 
             context.m_charInfo = m_charInfo;

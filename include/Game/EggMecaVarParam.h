@@ -285,7 +285,8 @@ class EggMecaVarParam : public BossVarParam {
     /* 0x1E4 */ Vector3 m_playerPosition;
     /* 0x1F0 */ float m_targetDistance;
     /* 0x1F4 */ float m_targetAngle;
-    /* Result of fn_800B7AD0(playerInfo) from GetStatus::Update; unread. */
+    /* Whether the player stands on the ground (IsPlayerOnGround), set by GetStatus::Update;
+     * unread. */
     /* 0x1F8 */ u8 m_playerOnGround;
     /* Cumulative damage taken (OnDamage) and combo hit count (GET_ATK/GET_COMBO/WAIT). */
     /* 0x1FC */ float m_totalDamage;

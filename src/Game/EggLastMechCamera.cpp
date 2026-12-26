@@ -6,7 +6,7 @@
 #include "Game/ExternalCameraRequest.h"
 #include "Game/LamborghiniCamera.h"
 #include "Game/MetersToUnits.h"
-#include "Game/Player.h"
+#include "Game/PlayerUtility.h"
 #include "Game/Task.h"
 #include "Game/GameState.h"
 #include "Game/ResourceManager.h"
@@ -158,7 +158,7 @@ bool EggLastMechCamera::ShouldStopFollowCamera() {
             }
             return false;
         }
-        if (position.LengthSquared() > m_stopDistanceSquared && fn_800B7AD0(player)) {
+        if (position.LengthSquared() > m_stopDistanceSquared && IsPlayerOnGround(player)) {
             return false;
         }
         return true;

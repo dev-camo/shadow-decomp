@@ -4,7 +4,7 @@
 #include "Game/TStageInitalizeTask.h"
 #include "Game/TStageKeyNoInput.h"
 #include "Game/Task.h"
-#include "Game/fn_800B8000.h"
+#include "Game/PlayerUtility.h"
 #include "Game/NowLoading.h"
 #include "Game/GameState.h"
 #include "Game/UnkManager_80074470.h"
@@ -28,7 +28,6 @@
 
 extern "C" {
 /* External helper (signature inferred from call site). */
-void fn_800B7E44(s32 playerId);
 }
 
 extern s32 lbl_805EFC20;
@@ -137,7 +136,7 @@ bool TStageInitalizeTask::fn_80176FE8(bool spawnPlayers) {
         }
         const UnkRecord_80176C3C *current = UnkObject_800B74B4::Instance()->FindRecord(-1);
         if (current != 0 && (current->field_0x8 & 8) != 0) {
-            fn_800B7E44(g_player1Id);
+            ChangePlayerToSuper(g_player1Id);
         }
         TBlockManage::s_instances[0]->SetPosition(0);
         return true;
@@ -149,19 +148,19 @@ extern "C" void fn_80176E84(bool useOffset) {
     StageStatus *stageStatus = StageStatus::Instance();
     if (fn_80177D14()->field_0x29 != 0 || g_gameState.sequence.isFlashback) {
         Vector3 pos(-100000.0f, -100000.0f, -100000.0f);
-        fn_800B7F88(g_player1Id, pos, stageStatus->m_savePoints.GetCurrentRotation(g_player1Id));
+        WarpPlayer(g_player1Id, pos, stageStatus->m_savePoints.GetCurrentRotation(g_player1Id));
     } else if (useOffset == true) {
-        fn_800B7F88(g_player1Id, stageStatus->m_savePoints.GetCurrentPosition(g_player1Id),
-                    stageStatus->m_savePoints.GetCurrentRotation(g_player1Id));
+        WarpPlayer(g_player1Id, stageStatus->m_savePoints.GetCurrentPosition(g_player1Id),
+                   stageStatus->m_savePoints.GetCurrentRotation(g_player1Id));
 
         const Vector3 &pos1 =
             stageStatus->m_savePoints.GetCurrentPosition(g_player2Id) + Vector3(10.0f, 0.0f, 0.0f);
-        fn_800B7F88(g_player2Id, pos1, stageStatus->m_savePoints.GetCurrentRotation(g_player2Id));
+        WarpPlayer(g_player2Id, pos1, stageStatus->m_savePoints.GetCurrentRotation(g_player2Id));
     } else {
-        fn_800B7F88(g_player1Id, stageStatus->m_savePoints.GetCurrentPosition(g_player1Id),
-                    stageStatus->m_savePoints.GetCurrentRotation(g_player1Id));
-        fn_800B7F88(g_player2Id, stageStatus->m_savePoints.GetCurrentPosition(g_player2Id),
-                    stageStatus->m_savePoints.GetCurrentRotation(g_player2Id));
+        WarpPlayer(g_player1Id, stageStatus->m_savePoints.GetCurrentPosition(g_player1Id),
+                   stageStatus->m_savePoints.GetCurrentRotation(g_player1Id));
+        WarpPlayer(g_player2Id, stageStatus->m_savePoints.GetCurrentPosition(g_player2Id),
+                   stageStatus->m_savePoints.GetCurrentRotation(g_player2Id));
     }
 }
 

@@ -5,6 +5,7 @@
 #include "Game/Player.h"
 #include "Game/PlayerExecuter.h"
 #include "Game/PlayerMotion.h"
+#include "Game/PlayerUtility.h"
 #include "boost/bind.hpp"
 
 namespace Player {
@@ -49,13 +50,13 @@ void Throw::Update(float) {
     switch (m_state) {
     case 0:
         if (m_flags.Test(0)) {
-            fn_800B7BCC(m_player);
+            ThrowHeldObject(m_player);
             m_state++;
         }
         break;
     }
     if (fn_800A9E1C(m_player)) {
-        fn_800B7BCC(m_player);
+        ThrowHeldObject(m_player);
         m_player->m_executer->ChangeBehavior(InitializeArgs(Type::Idle));
     }
 }

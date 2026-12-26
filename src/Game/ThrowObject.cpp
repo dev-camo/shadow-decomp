@@ -14,6 +14,7 @@
 #include "Game/EffectLauncher.h"
 #include "Game/MetersToUnits.h"
 #include "Game/PlayerBase.h"
+#include "Game/PlayerUtility.h"
 #include "Game/TaskManager.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/UnkWorldProbe_80021FE4.h"
@@ -216,7 +217,7 @@ ThrowObject::ThrowObject(const boost::weak_ptr<CharInfo> &owner, const Vector3 &
     m_impl->SetDirection(velocity);
 
     if (!owner.expired() && owner.lock()->fn_80078B44()) {
-        m_impl->CreateAttack(fn_800B75DC(owner));
+        m_impl->CreateAttack(GetExternalOption(owner));
     } else {
         m_impl->CreateAttack(owner);
     }

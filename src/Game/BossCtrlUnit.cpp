@@ -13,6 +13,7 @@
 #include "Game/MotionControl.h"
 #include "Game/MaterialBlink.h"
 #include "Game/PlayerManage.h"
+#include "Game/PlayerUtility.h"
 #include "Game/SetClumpWorld.h"
 #include "Game/TestEffBelt.h"
 #include "Game/TGiHPGaugeBoss.h"
@@ -285,7 +286,7 @@ BossCtrlUnit_CheckEvent::~BossCtrlUnit_CheckEvent() {}
 bool BossCtrlUnit_CheckEvent::Update(float arg) {
     boost::weak_ptr<CharInfo> player = PlayerManager::Instance()->GetPlayer(g_player1Id);
     boost::shared_ptr<CharInfo> playerInfo = player.lock();
-    if (playerInfo && fn_800B77A0(playerInfo)) {
+    if (playerInfo && IsPlayerDead(playerInfo)) {
         return false;
     }
     if (m_param->field_0x1A != 0) {

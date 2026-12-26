@@ -52,11 +52,11 @@ class Throw : public Behavior {
     virtual void Finalize(Type::Id nextId);
     /* Empty override. */
     virtual void OnCommand(CharCommand *command);
-    /* When m_state == 0 and m_flags bit 0 is set, calls fn_800B7BCC(m_player) and increments
-     * m_state. When fn_800A9E1C(m_player) succeeds, calls fn_800B7BCC(m_player) and requests Idle
-     * via m_player->m_executer->ChangeBehavior (the executer can decline). m_player,
-     * m_player->m_executer (when fn_800A9E1C succeeds), and m_player->m_sound (inside fn_800B7BCC
-     * when a held PickupCharInfo is present) must be non-null (unchecked). */
+    /* When m_state == 0 and m_flags bit 0 is set, calls ThrowHeldObject(m_player) and increments
+     * m_state. When fn_800A9E1C(m_player) succeeds, calls ThrowHeldObject(m_player) and requests
+     * Idle via m_player->m_executer->ChangeBehavior (the executer can decline). m_player,
+     * m_player->m_executer (when fn_800A9E1C succeeds), and m_player->m_sound (inside
+     * ThrowHeldObject when a held PickupCharInfo is present) must be non-null (unchecked). */
     virtual void Update(float dt);
     /* Empty override. */
     virtual void PrintDebug();

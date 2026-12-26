@@ -13,7 +13,7 @@
 #include "Game/GameState.h"
 #include "Game/UnkManager_80074470.h"
 #include "Game/UnkParamCursor_800CBC20.h"
-#include "Game/fn_800B8000.h"
+#include "Game/PlayerUtility.h"
 #include "Game/fn_80076218.h"
 #include "Game/fn_802285A0.h"
 #include "Game/fn_8040_vector_types.h"
@@ -65,10 +65,10 @@ class SetCharacterTask : public Gadget {
     /* Does nothing unless the character info still exists, is a Player::Npc::Npc (dynamic cast) and
      * its fn_80073708 returns false. Then it reads the owner's parameters again (copied only when
      * their size is 8), passes the character info, the owner's position and its rotation to
-     * fn_800B8000, passes "ContactRange(m)", converted from metres, to the character's fn_80073770
-     * and, when g_gameState.currentStage.isBoss is non-zero, also to its fn_80073838. Last it
-     * passes the new command ShowCommand(0, 4) to the character's ReceiveCommand (null when the
-     * allocation fails; the call still happens) (name and behaviour inferred). */
+     * WarpCharacter, passes "ContactRange(m)", converted from metres, to the character's
+     * fn_80073770 and, when g_gameState.currentStage.isBoss is non-zero, also to its fn_80073838.
+     * Last it passes the new command ShowCommand(0, 4) to the character's ReceiveCommand (null when
+     * the allocation fails; the call still happens) (name and behaviour inferred). */
     void PlaceCharacter(const boost::weak_ptr<CharInfo> &charInfo, SetAdapter *owner);
 };
 CHECK_SIZEOF(SetCharacterTask, 0x30);
@@ -135,7 +135,7 @@ void SetCharacterTask::PlaceCharacter(const boost::weak_ptr<CharInfo> &charInfo,
 
         owner->GetPosition(&position);
         owner->GetRotation(&rotation);
-        fn_800B8000(charInfo, position, rotation);
+        WarpCharacter(charInfo, position, rotation);
         npc->fn_80073770(MetersToUnits(params.contactRange));
 
         if (g_gameState.currentStage.isBoss) {

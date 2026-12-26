@@ -66,11 +66,11 @@ void PlayerShadow::Initialize() {
     boost::shared_ptr<PlayerBase> selfBase = m_self.lock();
     boost::shared_ptr<Player> selfPlayer = boost::dynamic_pointer_cast<Player>(selfBase);
 
-    m_watchTask = fn_800B8360(TaskManager::Instance()->GetTaskRoot(7), selfPlayer);
+    m_watchTask = CreatePlayerWatch(TaskManager::Instance()->GetTaskRoot(7), selfPlayer);
     m_rootTask = new Task(TaskManager::Instance()->GetTaskRoot(0xD));
     m_rootTask->m_name = "Shadow";
 
-    fn_800B8310(m_watchTask, m_self);
+    CreatePlayerWaitTask(m_watchTask, m_self);
     PlayerBase::Initialize();
 
     m_target = fn_800B66A0(selfBase);

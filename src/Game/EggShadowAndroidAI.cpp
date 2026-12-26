@@ -15,7 +15,7 @@
 #include "Game/TEnemyAIState.h"
 #include "Game/AudioManager.h"
 #include "Game/fn_8000A950_near_zero.h"
-#include "Game/fn_800B7A48.h"
+#include "Game/PlayerUtility.h"
 #include "Game/fn_8040_random.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/shared_ptr.hpp"
@@ -227,7 +227,7 @@ void EnemyAIState_EggShadowAndroidAI_Jump::Update() {
     }
     if (!m_ai->m_target.expired() &&
         m_ai->m_target.lock()->m_position.y < fn_8017C690(m_ai->m_enemy)->y + 5.0f &&
-        fn_800B7A48(m_ai->m_target.lock())) {
+        IsPlayerInHomingAttack(m_ai->m_target.lock())) {
         m_ai->field_0x28.fn_8019F9F0();
         m_ai->field_0x28.fn_8019F944(EnemyAIState_EggShadowAndroidAI_RejectHoming::Instance());
         return;

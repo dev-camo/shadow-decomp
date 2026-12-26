@@ -2,11 +2,12 @@
  * from the class. Definitions are in reverse address order (deferred inlining emits functions
  * last-defined first). */
 #include "Game/PlayerBehaviorHomingJump.h"
-#include "Game/Player.h"
+#include "Game/PlayerBase.h"
 #include "Game/PlayerAttack.h"
 #include "Game/PlayerCharaColli.h"
 #include "Game/PlayerExecuter.h"
 #include "Game/PlayerMotion.h"
+#include "Game/PlayerUtility.h"
 #include "Game/fn_80169BB0.h"
 
 namespace Player {
@@ -75,7 +76,7 @@ void HomingJump::Update(float dt) {
 
     m_player->UpdatePosition();
     MoveWithCollision(m_player, 0);
-    if (fn_800B7B58(m_player)) {
+    if (IsPlayerFalling(m_player)) {
         m_player->m_executer->ChangeBehavior(InitializeArgs(Type::Fall));
         return;
     }

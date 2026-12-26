@@ -7,8 +7,8 @@
 #include "Game/CharInfo.h"
 #include "Game/Diablon.h"
 #include "Game/Npc.h"
-#include "Game/Player.h"
 #include "Game/PlayerBase.h"
+#include "Game/PlayerUtility.h"
 #include "Game/fn_8040_vector_types.h"
 #include <cmath>
 
@@ -19,7 +19,7 @@ namespace Desire {
 
 /* Fills while CanAttack holds (behaviour from Update; method names inferred). Unchecked contract:
  * m_work and m_work->m_params are never null. The work's character (m_npc) may have expired:
- * fn_800B7AD0 is false for a null pointer, so CanAttack returns before using it. */
+ * IsPlayerOnGround is false for a null pointer, so CanAttack returns before using it. */
 class Attack : public BossSonicDesireBase {
   public:
     explicit Attack(const boost::shared_ptr<BossSonicWork> &work)
@@ -28,10 +28,10 @@ class Attack : public BossSonicDesireBase {
     virtual void Update(float dt);
     virtual void OnSelect();
 
-    /* Returns whether the target can be attacked (name inferred): it has not expired, fn_800B7AD0
-     * holds for Boss Sonic (his status bit OnGround set), the target lies within
-     * m_params->field_0xE0 degrees of the direction Boss Sonic faces (PlayerBase::GetForward) and
-     * no further away than m_params->field_0xDC. */
+    /* Returns whether the target can be attacked (name inferred): it has not expired, Boss Sonic
+     * stands on the ground (IsPlayerOnGround), the target lies within m_params->field_0xE0 degrees
+     * of the direction Boss Sonic faces (PlayerBase::GetForward) and no further away than
+     * m_params->field_0xDC. */
     bool CanAttack();
 };
 CHECK_SIZEOF(Attack, 0x1C);
@@ -60,7 +60,7 @@ bool Attack::CanAttack() {
     }
     boost::shared_ptr<Npc> npc = m_work->m_npc.lock();
     boost::shared_ptr<CharInfo> target = m_work->m_target.lock();
-    if (!fn_800B7AD0(npc)) {
+    if (!IsPlayerOnGround(npc)) {
         return false;
     }
     Vector3 forward(npc->GetForward());

@@ -7,6 +7,7 @@
 #include "Game/CharaColliBase.h"
 #include "Game/PlayerBase.h"
 #include "Game/PlayerCommands.h"
+#include "Game/PlayerUtility.h"
 #include "Game/ResourceOneFileReq.h"
 #include "Game/TVehicleBase.h"
 #include "Game/ResourceManager.h"
@@ -62,7 +63,7 @@ void fn_801C067C(Vehicle::TVehicleBase *vehicle, boost::shared_ptr<CharaColliBas
     if (hits == 0) {
         return;
     }
-    if (!fn_800B7694(vehicle->fn_801B67C4().lock())) {
+    if (!CanPlayerPickUpWeapons(vehicle->fn_801B67C4().lock())) {
         return;
     }
 

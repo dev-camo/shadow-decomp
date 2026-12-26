@@ -4,7 +4,7 @@
 #include "Game/CSD/CTexList.h"
 #include "Game/CSD/csdmProject.h"
 #include "Game/CSD/csdmScene.h"
-#include "Game/PlayerManage.h"
+#include "Game/PlayerUtility.h"
 #include "Game/TGameInfomation.h"
 #include "Game/TPjsEventActionManager.h"
 #include "Game/UnkCharacterId.h"
@@ -63,8 +63,8 @@ Result2PAction::Result2PAction() {
     boost::shared_ptr<CharInfo> p0 = PlayerManager::Instance()->GetPlayerByUser(0).lock();
     boost::shared_ptr<CharInfo> p1 = PlayerManager::Instance()->GetPlayerByUser(1).lock();
     if (p0.get() != 0 && p1.get() != 0) {
-        bool dead0 = fn_800B77A0(p0);
-        bool dead1 = fn_800B77A0(p1);
+        bool dead0 = IsPlayerDead(p0);
+        bool dead1 = IsPlayerDead(p1);
         if (!dead0 && !dead1) {
             s32 rings0 = StageStatus::Instance()->GetPlayer(0)->m_rings.Get();
             s32 rings1 = StageStatus::Instance()->GetPlayer(1)->m_rings.Get();

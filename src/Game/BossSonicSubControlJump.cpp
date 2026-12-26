@@ -4,11 +4,11 @@
 #include "Game/BossSonic.h"
 #include "Game/BossSonicControlRestart.h"
 #include "Game/Npc.h"
-#include "Game/Player.h"
 #include "Game/PlayerBase.h"
 #include "Game/PlayerCommands.h"
 #include "Game/PlayerControlCommands.h"
 #include "Game/PlayerController.h"
+#include "Game/PlayerUtility.h"
 #include "Game/Task.h"
 #include "Game/Target.h"
 #include "boost/shared_ptr.hpp"
@@ -65,7 +65,7 @@ SubControlJump::~SubControlJump() {
 }
 
 /* Waits two updates, then finishes when the character's status bit OnGround is set, or, while the
- * target has not expired and fn_800B7B58 returns true, sends a homing attack at the target and
+ * target has not expired and IsPlayerFalling returns true, sends a homing attack at the target and
  * finishes. */
 void SubControlJump::Update(float dt) {
     boost::shared_ptr<Npc> npc = m_work->m_npc.lock();
@@ -79,7 +79,7 @@ void SubControlJump::Update(float dt) {
             Finish();
             return;
         }
-        if (!m_target.expired() && fn_800B7B58(npc)) {
+        if (!m_target.expired() && IsPlayerFalling(npc)) {
             npc->ReceiveCommand(new HomingAttackCommand(m_target, 4));
             Finish();
             return;

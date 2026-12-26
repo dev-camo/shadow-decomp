@@ -20,7 +20,7 @@
 #include "Game/UnkManager_80074470.h"
 #include "Game/fn_80169BB0.h"
 #include "Game/ResourceManager.h"
-#include "Game/fn_800B8000.h"
+#include "Game/PlayerUtility.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/UnkManager_80109D64.h"
 #include "boost/bind.hpp"
@@ -320,7 +320,7 @@ void Event::PlaceCharacters() {
 
     boost::weak_ptr<CharInfo> character(m_diablon->field_0x78);
     if (!character.expired()) {
-        fn_800B8000(
+        WarpCharacter(
             character,
             Vector3(event.m_characterPosition.x, event.m_characterPosition.y,
                     event.m_characterPosition.z),
@@ -328,7 +328,7 @@ void Event::PlaceCharacters() {
     }
     boost::weak_ptr<CharInfo> target(m_diablon->m_target);
     if (!target.expired()) {
-        fn_800B8000(
+        WarpCharacter(
             target,
             Vector3(event.m_targetPosition.x, event.m_targetPosition.y, event.m_targetPosition.z),
             lbl_805E07B8);

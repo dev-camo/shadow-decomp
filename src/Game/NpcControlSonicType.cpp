@@ -14,7 +14,6 @@
 #include "Game/PlayerCalc.h"
 #include "Game/PlayerEffect.h"
 #include "Game/NpcManage.h"
-#include "Game/Player.h"
 #include "Game/PlayerBase.h"
 #include "Game/PlayerCommands.h"
 #include "Game/PlayerControlCommands.h"
@@ -23,6 +22,7 @@
 #include "Game/PlayerHistory.h"
 #include "Game/PlayerInput.h"
 #include "Game/PlayerTargetBase.h"
+#include "Game/PlayerUtility.h"
 #include "Game/Target.h"
 #include "Game/Task.h"
 #include "Game/GameState.h"
@@ -216,7 +216,7 @@ void AttackJump::Update(float dt) {
             return;
         }
     }
-    if (fn_800B7B58(m_npc)) {
+    if (IsPlayerFalling(m_npc)) {
         if (m_homing) {
             m_npc->ReceiveCommand(new HomingAttackCommand(m_target, 4));
         }

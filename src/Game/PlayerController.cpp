@@ -4,12 +4,13 @@
 #include "Game/PlayerController.h"
 #include "Game/PlayerActingInput.h"
 #include "Game/CharInfo.h"
-#include "Game/Player.h"
+#include "Game/PlayerBase.h"
 #include "Game/PlayerCharaColli.h"
 #include "Game/PlayerCommands.h"
 #include "Game/PlayerControl.h"
 #include "Game/PlayerControlCommands.h"
 #include "Game/PlayerInput.h"
+#include "Game/PlayerUtility.h"
 #include "Game/PlayerWeaponBase.h"
 #include "Game/PlayerPath.h"
 #include "Game/WeaponBase.h"
@@ -214,7 +215,7 @@ void ControllerImpl::UpdateTimers(float delta) {
         m_player->EndIgnoreAccel();
     }
 
-    if (fn_800B7B58(m_player) || m_player->m_status.Test(PlayerStatus::OnGround)) {
+    if (IsPlayerFalling(m_player) || m_player->m_status.Test(PlayerStatus::OnGround)) {
         if (m_player->m_status.Test(PlayerStatus::IgnoreInputUntilFall)) {
             m_player->m_status.Reset(PlayerStatus::IgnoreInputUntilFall);
             m_player->EndIgnoreInput();

@@ -37,9 +37,9 @@ class EggShadowAndroidAI : public EnemyBaseAI {
   public:
     // The constructor (0x8029F218) stores a dynamic_cast to EggShadowAndroid here (name inferred).
     /* 0x74 */ EggShadowAndroid *m_android;
-    /* The character that announced an attack (fn_8019DC9C). The RejectHoming and Jump states
-     * turn the enemy toward it; the Jump state switches to RejectHoming when it is less than 5
-     * above the enemy and fn_800B7A48 accepts it (name inferred). */
+    /* The character that announced an attack (fn_8019DC9C). The RejectHoming and Jump states turn
+     * the enemy toward it; the Jump state switches to RejectHoming when it is less than 5 above the
+     * enemy and is in a homing attack (IsPlayerInHomingAttack; name inferred). */
     /* 0x78 */ boost::weak_ptr<CharInfo> m_target;
 
   private:

@@ -26,7 +26,7 @@
 #include "Game/Singleton.h"
 #include "Game/AudioManager.h"
 #include "Game/UnkWorld_80021B08.h"
-#include "Game/fn_800B8000.h"
+#include "Game/PlayerUtility.h"
 #include "Game/SetManager.h"
 #include "Game/TaskManager.h"
 #include "boost/bind.hpp"
@@ -284,7 +284,7 @@ void ManagerTask::Update(float dt) {
             boost::shared_ptr<Player::Player> user = m_user.lock();
 
             if (user.get() != 0) {
-                fn_800B8000(m_user, m_position, user->m_rotation);
+                WarpCharacter(m_user, m_position, user->m_rotation);
 
                 if (TBlockManage::s_instances[0] != 0) {
                     TBlockManage::s_instances[0]->m_waitFrames = 2;
@@ -322,7 +322,7 @@ void ManagerTask::Update(float dt) {
             m_state = 5;
             m_warpFlags.Set(1);
         } else if (user.get() != 0) {
-            fn_800B8000(m_user, m_position, user->m_rotation);
+            WarpCharacter(m_user, m_position, user->m_rotation);
         }
         break;
     }
@@ -334,7 +334,7 @@ void ManagerTask::Update(float dt) {
     }
 
     if (m_warpFlags.Test(1) && m_warpFlags.Test(0) && !m_user.expired()) {
-        if (fn_800B7AD0(m_user.lock())) {
+        if (IsPlayerOnGround(m_user.lock())) {
             Finish();
         }
     }

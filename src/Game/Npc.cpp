@@ -22,15 +22,9 @@
 #include <cmath>
 #include "layout_check.h"
 
-/* Matching workaround: keeping inline on fn_80074200 and fn_800740E4 keeps them weak and places
- * them at their original positions (USA 0x800740E4 and 0x80074200); without inline they become
- * global and move to the end of .text, reordering 34 pairs of functions. Revisit when their
- * owning classes define them as inline members. */
-extern "C" inline boost::shared_ptr<Player::Behavior::Behavior>
-fn_80074200(Player::Executer *executer) {
-    return executer->m_behavior;
-}
-
+/* Matching workaround: inline keeps fn_800740E4 weak and at its original position (USA (GUPE8P)
+ * 0x800740E4); without it the function becomes global and moves to the end of .text. Revisit when
+ * MissionManager defines it as an inline member. */
 extern "C" inline boost::weak_ptr<Mission::Mission> fn_800740E4(MissionManager *manager, int id) {
     return manager->field_0x8[id];
 }
@@ -95,7 +89,7 @@ Npc::~Npc() {}
 void Npc::fn_80073AD0() {
     float dt = *field_0x60;
     {
-        boost::shared_ptr<Behavior::Behavior> behavior = fn_80074200(m_executer);
+        boost::shared_ptr<Behavior::Behavior> behavior = m_executer->GetBehavior();
         if (IsHidden()) {
             if (!behavior || behavior->m_id != Behavior::Type::Hide) {
                 m_executer->ChangeBehavior(Behavior::InitializeArgs(Behavior::Type::Hide));

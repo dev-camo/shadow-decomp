@@ -21,10 +21,10 @@
 #include "Game/GadgetCharInfo.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/PathCtrl.h"
+#include "Game/PlayerUtility.h"
 #include "Game/SharedConstants.h"
 #include "Game/GadgetCharCollision.h"
 #include "Game/PlayerPath.h"
-#include "Game/Player.h"
 #include "Game/SwitchManager.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/fn_8040_vector_types.h"
@@ -102,7 +102,7 @@ static void OnHitChar(boost::shared_ptr<CharInfo> hit, void *arg) {
             }
         }
 
-        if (fn_800B78B0(hit)) {
+        if (IsPlayerInElectricCircuit(hit)) {
             context->m_owner->field_0x44 = hit;
             return;
         }

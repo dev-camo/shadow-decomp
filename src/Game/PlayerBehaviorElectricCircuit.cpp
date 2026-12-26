@@ -5,10 +5,11 @@
 #include "Game/AngleConversion.h"
 #include "Game/CharCommand.h"
 #include "Game/MetersToUnits.h"
-#include "Game/Player.h"
+#include "Game/PlayerBase.h"
 #include "Game/PlayerEffect.h"
 #include "Game/PlayerExecuter.h"
 #include "Game/PlayerMotion.h"
+#include "Game/PlayerUtility.h"
 #include "Game/fn_80169BB0.h"
 #include "Game/AudioManager.h"
 #include "Game/fn_8000A950_near_zero.h"
@@ -76,7 +77,7 @@ void ElectricCircuit::OnCommand(CharCommand *command) {
             if (m_player->IsDamageFatal()) {
                 m_player->m_executer->ChangeBehavior(InitializeArgs(Type::Dead));
             } else {
-                fn_800B7D48(m_player, 10);
+                ScatterRings(m_player, 10);
                 m_player->SetInvincibleTime(2.0f);
             }
         }

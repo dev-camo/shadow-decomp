@@ -6,11 +6,12 @@
 #include "Game/CharaColliMoveArgs.h"
 #include "Game/GroundRecord.h"
 #include "Game/MetersToUnits.h"
-#include "Game/Player.h"
+#include "Game/PlayerBase.h"
 #include "Game/PlayerCalc.h"
 #include "Game/PlayerCharaColli.h"
 #include "Game/PlayerExecuter.h"
 #include "Game/PlayerMotion.h"
+#include "Game/PlayerUtility.h"
 #include "Game/SoundBase.h"
 #include "Game/fn_80169BB0.h"
 #include "Game/CharaColliMoveRecord.h"
@@ -160,7 +161,7 @@ void EdgeHang::fn_8007F318(float dt) {
         m_subState++;
         break;
     case 1:
-        if (fn_800B7B58(m_player)) {
+        if (IsPlayerFalling(m_player)) {
             m_subState++;
         }
         break;

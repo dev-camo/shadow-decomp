@@ -2,9 +2,9 @@
  * "@unnamed@PlayerActingInput_cpp@::AccelerateInput"). */
 #include "Game/PlayerActingInput.h"
 
-#include "Game/Player.h"
 #include "Game/PlayerBase.h"
 #include "Game/PlayerCommands.h"
+#include "Game/PlayerUtility.h"
 #include "Game/Task.h"
 #include "Game/UnkBitFlags_80014E04.h"
 #include "boost/shared_ptr.hpp"
@@ -13,7 +13,7 @@
 namespace {
 
 /* Task that overrides player input with an AccelerateInputCommand(direction, 4) for up to duration
- * seconds (or until fn_800B7AD0 changes from its state on update step 1), while holding an
+ * seconds (or until IsPlayerOnGround changes from its state on update step 1), while holding an
  * IgnoreInputCommand(2, 1) lock that is released with IgnoreInputCommand(3, 1) on finish/destroy.
  * Class name from RTTI ("@unnamed@PlayerActingInput_cpp@::AccelerateInput"); member and method
  * names inferred. */
@@ -69,18 +69,18 @@ void AccelerateInput::Update(float dt) {
         m_step++;
         break;
     case 1:
-        if (fn_800B7AD0(player)) {
+        if (IsPlayerOnGround(player)) {
             m_stateFlags.Set(0);
         }
         m_step++;
         /* fallthrough */
     default:
         if (m_stateFlags.Test(0)) {
-            if (!fn_800B7AD0(player)) {
+            if (!IsPlayerOnGround(player)) {
                 finished = true;
             }
         } else {
-            if (fn_800B7AD0(player)) {
+            if (IsPlayerOnGround(player)) {
                 finished = true;
             }
         }

@@ -50,8 +50,8 @@ class ElectricCircuit : public Behavior {
      * (unchecked). */
     virtual void Finalize(Type::Id nextId);
     /* Handles command id 7: when the status bits Invincible and InvincibleForTime are both clear,
-     * requests Dead if m_player->IsDamageFatal() is true, otherwise calls fn_800B7D48(m_player, 10)
-     * and m_player->SetInvincibleTime(2.0f); always marks the command as received for id 7. */
+     * requests Dead if m_player->IsDamageFatal() is true, otherwise calls ScatterRings(m_player,
+     * 10) and m_player->SetInvincibleTime(2.0f); always marks the command as received for id 7. */
     virtual void OnCommand(CharCommand *command);
     /* Advances the 3-state ElectricCircuit loop (0: move to 1 and play sound 0x722F; 1: advance
      * along m_path via fn_80076390 and play loop sound 0x7230 while moving, or move to 2 when
