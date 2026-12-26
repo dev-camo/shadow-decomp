@@ -117,7 +117,7 @@ void ResolveProject(Project **project, void *file) {
     }
 
     const FileHeader *header = static_cast<const FileHeader *>(file);
-    if (header->tag != lbl_805859E0) {
+    if (header->tag != g_csdFileHeaderTag) {
         return;
     }
 
@@ -136,7 +136,7 @@ void ResolveProject(Project **project, void *file) {
             if (project != NULL) {
                 *project = reinterpret_cast<Project *>(data + chunk->projectOffset);
             }
-        } else if (chunk->tag == lbl_80585A14) {
+        } else if (chunk->tag == g_csdEndChunkTag) {
             return;
         }
 

@@ -54,15 +54,15 @@ void InitPalette(MotionPalette *palette, const Scene *scene, const FontCollectio
             palette->layers[i].entries[j].layer = &palette->layers[i];
         }
         entryBase += scene->layers[i].elementCount;
-        palette->layers[i].field_0x8 = 0;
+        palette->layers[i].settled = 0;
         palette->layers[i].palette = palette;
     }
 
-    palette->field_0x8 = 0;
+    palette->settled = 0;
     palette->lastFrame = -1.0f;
     palette->lastFrameStep = 1.0f;
     palette->lastParent = NULL;
-    palette->field_0x30 = 0;
+    palette->dirty = 0;
     palette->lastMotion = NULL;
     palette->matrixPool = NULL;
 
@@ -156,7 +156,7 @@ static void BuildQuadEntry(MotionPattern *entry, const Node *element) {
 
     entry->channels.named.pattern = -100000.0f;
     entry->flags = 0;
-    entry->field_0x140 = 0;
+    entry->updated = 0;
 }
 
 /* Shift JIS lead bytes: 0x81-0x9F and 0xE0-0xF5. */
@@ -205,7 +205,7 @@ static void BuildTextEntry(MotionPattern *entry, const Node *element, const Scen
     }
 
     f32 spacing = 0.0f;
-    if (element->field_0x0 >= 1) {
+    if (element->version >= 1) {
         if (entry->charSpacing <= -1000000.0f) {
             spacing = element->charSpacing;
         } else {
@@ -333,7 +333,7 @@ static void BuildTextEntry(MotionPattern *entry, const Node *element, const Scen
     }
 
     entry->textWidth = textWidth;
-    entry->field_0x140 = 0;
+    entry->updated = 0;
     entry->flags &= ~ENTRY_TRANSFORM_SET;
     entry->flags &= ~ENTRY_TINT_CHANNEL;
     entry->flags &= ~ENTRY_ALL_CHANNELS_SET;
@@ -419,9 +419,9 @@ void MarkEntryDirty(MotionPattern *entry) {
         MarkEntryDirty(entry->parent);
     } else {
         MotionPaletteLayer *layer = entry->layer;
-        layer->field_0x8 = 0;
-        layer->palette->field_0x8 = 0;
-        layer->palette->field_0x30 = 1;
+        layer->settled = 0;
+        layer->palette->settled = 0;
+        layer->palette->dirty = 1;
     }
 }
 

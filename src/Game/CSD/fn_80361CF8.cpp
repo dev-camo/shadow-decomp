@@ -11,7 +11,7 @@
 /* That the tags belong to this file is inferred. They lie directly in front of s_pPlatform in USA
  * (GUPE8P) and in the PS2 release (SLUS-21261, 0x893890), where the variables of InitLibraryRW
  * separate them from those of the file before. */
-u32 lbl_805859E0;
+u32 g_csdFileHeaderTag;
 u32 lbl_805859E4;
 u32 lbl_805859E8;
 u32 lbl_805859EC;
@@ -24,7 +24,7 @@ u32 lbl_80585A04;
 u32 lbl_80585A08;
 u32 lbl_80585A0C;
 u32 lbl_80585A10;
-u32 lbl_80585A14;
+u32 g_csdEndChunkTag;
 
 namespace Chao {
 namespace CSD {
