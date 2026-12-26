@@ -57,9 +57,9 @@ class TBGRead : public SonicteamUSA::System::Thread {
      * keeps file, which TBGReadManager opened. Counts the running threads. */
     TBGRead(FileRequest *request, RtFile *file);
     virtual ~TBGRead();
-    /* Waits on fn_8032BAE0's queue when there is one, reads the file into the request's buffer,
-     * stores the number of bytes read in the request and creates the TFileControlAsycManager
-     * task. Returns false: the thread runs one step. */
+    /* Waits on GetDiscErrorThreadQueue's queue when there is one, reads the file into the
+     * request's buffer, stores the number of bytes read in the request and creates the
+     * TFileControlAsycManager task. Returns false: the thread runs one step. */
     virtual bool Step();
     /* Creates the TFileControlAsycManager task that finishes the read on the task thread. */
     void PostNotice();

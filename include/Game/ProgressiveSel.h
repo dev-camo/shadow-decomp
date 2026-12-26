@@ -9,7 +9,7 @@
 
 /* The startup screen that asks whether to show the game in progressive mode (class and file name
  * inferred after PalSel; file Game/ProgressiveSel.cpp). It draws with the disc error screen's font
- * and frame helpers (Game/fn_8032BAE0.h). Not virtual. Method, enum and member names are inferred
+ * and frame helpers (Game/DiscError.h). Not virtual. Method, enum and member names are inferred
  * from behaviour. */
 class ProgressiveSel {
   public:
@@ -64,7 +64,7 @@ class ProgressiveSel {
     /* 0x18 */ float m_alpha;
     /* Set when the question is skipped (see Execute). */
     /* 0x1C */ BOOL m_skipQuestion;
-    /* Set while the disc error screen's drawing setup (fn_8032C190) is in place. */
+    /* Set while the disc error screen's drawing setup (InitDiscErrorDisplay) is in place. */
     /* 0x20 */ BOOL m_screenReady;
 
   private:

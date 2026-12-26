@@ -11,7 +11,7 @@
 
 #include "Game/MemoryFunctions.h"
 #include "Game/RsFramework.h"
-#include "Game/fn_8032BAE0.h"
+#include "Game/DiscError.h"
 #include "Game/gcn.h"
 #include "rw/rtfsyst.h"
 #include "rw/rtgcnfs.h"
@@ -84,8 +84,8 @@ RwBool psInstallFileSystem(void) {
 
     fileSystem = fn_8047B40C(4, s_dvdCache, 0x800, deviceName, fileSystemName);
     if (fileSystem != NULL) {
-        fn_8032CCFC();
-        ((RtGCNFileSystem *)fileSystem)->errorCallBack = fn_8032BD7C;
+        InitDiscErrorThreads();
+        ((RtGCNFileSystem *)fileSystem)->errorCallBack = DiscErrorFileSystemCallback;
         if (!RtFSManagerRegister(fileSystem)) {
             return FALSE;
         }
@@ -93,7 +93,7 @@ RwBool psInstallFileSystem(void) {
     } else {
         return FALSE;
     }
-    fn_8032BAF8();
+    InstallResetPreRetraceCallback();
     return TRUE;
 }
 
@@ -142,7 +142,7 @@ int main(int argc, char **argv) {
 
     while (!RsGlobal.quit) {
         RsEventHandler(RS_EVENT_FRAME, NULL);
-        fn_8032BDEC();
+        CheckDiscError();
     }
 
     RsEventHandler(RS_EVENT_RW_TERMINATE, NULL);

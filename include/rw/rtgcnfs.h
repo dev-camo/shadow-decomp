@@ -29,8 +29,8 @@ CHECK_SIZEOF(RtGCNFile, 0x90);
 typedef struct RtGCNFileSystem {
     /* 0x00 */ RtFileSystem fileSystem;
     /* 0x58 */ RtGCNFile *files; /* maxNbOpenFiles of them */
-    /* Told of device errors. The return type is inferred: the game's callback (fn_8032BD7C)
-     * returns TRUE, and the library ignores the value. */
+    /* Told of device errors. The return type is inferred: the game's callback
+     * (DiscErrorFileSystemCallback) returns TRUE, and the library ignores the value. */
     /* 0x5C */ RwBool (*errorCallBack)(RwInt32 error, void *data);
     /* 0x60 */ void *errorCallBackData;
 } RtGCNFileSystem;

@@ -1,13 +1,14 @@
 /* The disc error screen and the reset button handling, USA (GUPE8P) 0x8032BAE0-0x8032CD30. When
- * the drive reports a state that needs the player, fn_8032BE74 stops the game's sound and movies,
- * loads the IPL font into a borrowed buffer, draws the state's message in the console's language
- * until the disc can be read again, and then restores the buffer and resumes the game. The file
- * name and all names are placeholders (described in Game/fn_8032BAE0.h); definitions are in
- * reverse address order (deferred inlining emits functions last-defined first). Japan (GUPJ8P)
- * has the same 18 functions; PAL (GUPP8P) has no separate fn_8032C0F4, fn_8032CC30 or
- * fn_8032CC84 and picks the message language from the console settings. */
+ * the drive reports a state that needs the player, ShowDiscErrorScreen stops the game's sound and
+ * movies, loads the IPL font into a borrowed buffer, draws the state's message in the console's
+ * language until the disc can be read again, and then restores the buffer and resumes the game.
+ * File, function and global names are inferred from bodies and callers (described in
+ * Game/DiscError.h); definitions are in reverse address order (deferred inlining emits functions
+ * last-defined first). Japan (GUPJ8P) has the same 18 functions; PAL (GUPP8P) has no separate
+ * ShutdownDiscErrorDisplay, PresentDiscErrorFrame or InvalidateDiscErrorCache and picks the
+ * message language from the console settings. */
 
-#include "Game/fn_8032BAE0.h"
+#include "Game/DiscError.h"
 #include "Game/AdvRealStaffRoll.h"
 #include "Game/TMovieManager.h"
 #include "Game/TPauseManager.h"
@@ -32,53 +33,56 @@
 #include <dolphin/pad.h>
 #include <dolphin/vi.h>
 
-void *g_unk805F0B88;
+void *g_effectPoolBuffer;
 /* The ARAM block that keeps the borrowed buffer's contents while the error screen uses it. */
-u32 g_unk805F0B8C;
+u32 g_discErrorAramBlock;
 /* The font buffer's size: the IPL font's size for the console's encoding, rounded up to 32. */
-u32 g_unk805F0B90;
+u32 g_discErrorFontBufferSize;
 /* Set while the font buffer comes from RwMalloc; clear when it borrows other memory. */
-u8 g_unk805F0B94;
+u8 g_discErrorFontAllocated;
 /* The font buffer. */
-void *g_unk805F0B98;
+void *g_discErrorFontBuffer;
 /* The IPL font, loaded into the font buffer. */
-OSFontHeader *g_unk805F0B9C;
+OSFontHeader *g_discErrorFontHeader;
 /* The two external frame buffers and the one drawn next. */
-void *g_unk805F0BA0;
-void *g_unk805F0BA4;
-void *g_unk805F0BA8;
+void *g_discErrorXfb0;
+void *g_discErrorXfb1;
+void *g_discErrorCurrentXfb;
 /* Set while an ARAM transfer of the font buffer runs. The transfer's completion callback clears
  * it, so the loops that wait for it reread it on every pass. */
-volatile u8 g_unk805F0BAC;
+volatile u8 g_discErrorAramBusy;
 /* Set while the error screen is shown. */
-BOOL g_unk805F0BB0;
-/* Set by a drive state that needs the player (no disc, cover open, wrong disc or retry).
- * fn_8032BB78 clears it when the reset button is released, no drive state needs the player and
- * more than 8,000,000 ticks have passed since g_unk805F0BD8. */
-BOOL g_unk805F0BB4;
+BOOL g_discErrorActive;
+/* Set when a drive state needs the player: CheckDiscError and ShowDiscErrorScreen set it for no
+ * disc, cover open, wrong disc or retry, and DiscErrorFileSystemCallback sets it for no disc,
+ * cover open, wrong disc or cover closed. HandleResetButton clears it when the reset button is
+ * released, no drive state needs the player and more than 8 seconds (8,000,000 microseconds) have
+ * passed since g_discErrorLastTime. */
+BOOL g_discErrorOccurred;
 /* Set while the current drive state needs the player. */
-BOOL g_unk805F0BB8;
-/* Woken when the error screen ends: threads waiting for fn_8032BAE0's queue, and threads that
- * met a disc error while the file system's thread shows the screen. */
-OSThreadQueue g_unk805F0BBC;
-OSThreadQueue g_unk805F0BC4;
+BOOL g_discErrorPending;
+/* Woken when the error screen ends: threads waiting for GetDiscErrorThreadQueue's queue, and
+ * threads that met a disc error while the file system's thread shows the screen. */
+OSThreadQueue g_discErrorWaitQueue;
+OSThreadQueue g_discErrorFileThreadQueue;
 /* The thread that set up the file system; disc errors on it show the screen. */
-OSThread *g_unk805F0BCC;
+OSThread *g_discErrorMainThread;
 /* Set once the reset button has been pressed. */
-u8 g_unk805F0BD0;
-/* The pre-retrace callback that fn_8032BAF8 replaced. */
-VIRetraceCallback g_unk805F0BD4;
-/* Refreshed by fn_8032BB78 whenever the reset button is released and g_unk805F0BB4 is clear or a
- * drive state needs the player. */
-u64 g_unk805F0BD8;
+u8 g_resetButtonPressed;
+/* The pre-retrace callback that InstallResetPreRetraceCallback replaced. */
+VIRetraceCallback g_prevPreRetraceCallback;
+/* Refreshed by HandleResetButton whenever the reset button is released and g_discErrorOccurred is
+ * clear or a drive state needs the player. */
+u64 g_discErrorLastTime;
 /* The video mode the messages are centred in. */
-RwVideoMode g_unk80585760;
+RwVideoMode g_discErrorVideoMode;
 
 /* One array per language, in OSGetLanguage's order, each holding the messages for cover open, no
- * disc, wrong disc, unreadable disc and fatal error. They are six separate arrays: fn_8032C5A0
- * addresses each one from the start of .data plus the array's own offset. The text is in the
- * IPL font's Windows-1252 encoding, with octal escapes for the characters outside ASCII. The
- * Japanese messages in fn_8032C5A0 are Shift-JIS byte escapes, shown in UTF-8 comments. */
+ * disc, wrong disc, unreadable disc and fatal error. They are six separate arrays:
+ * DrawDiscErrorMessage addresses each one from the start of .data plus the array's own offset.
+ * The text is in the IPL font's Windows-1252 encoding, with octal escapes for the characters
+ * outside ASCII. The Japanese messages in DrawDiscErrorMessage are Shift-JIS byte escapes, shown
+ * in UTF-8 comments. */
 static const char *s_englishMessages[5] = {
     "The Disc Cover is open.\n"
     "If you want to continue the game,\n"
@@ -208,54 +212,57 @@ const u32 s_stopAllMotors[PAD_MAX_CONTROLLERS] = {
 
 /* The IPL font's size for the console's encoding, rounded up to 32 bytes. */
 static inline void SetFontBufferSize(void) {
-    g_unk805F0B90 =
+    g_discErrorFontBufferSize =
         OSGetFontEncode() == OS_FONT_ENCODE_SJIS ? OS_FONT_SIZE_SJIS : OS_FONT_SIZE_ANSI;
-    g_unk805F0B90 = OSRoundUp32B(g_unk805F0B90);
+    g_discErrorFontBufferSize = OSRoundUp32B(g_discErrorFontBufferSize);
 }
 
-void fn_8032CCFC(void) {
-    g_unk805F0BCC = OSGetCurrentThread();
-    OSInitThreadQueue(&g_unk805F0BBC);
-    OSInitThreadQueue(&g_unk805F0BC4);
+void InitDiscErrorThreads(void) {
+    g_discErrorMainThread = OSGetCurrentThread();
+    OSInitThreadQueue(&g_discErrorWaitQueue);
+    OSInitThreadQueue(&g_discErrorFileThreadQueue);
 }
 
-void fn_8032CCA8(void) {
+void AllocDiscErrorAramBuffer(void) {
     SetFontBufferSize();
-    g_unk805F0B8C = ARAlloc(g_unk805F0B90);
+    g_discErrorAramBlock = ARAlloc(g_discErrorFontBufferSize);
 }
 
-void fn_8032CC84(void) {
+void InvalidateDiscErrorCache(void) {
     GXInvalidateVtxCache();
     GXInvalidateTexAll();
 }
 
-void fn_8032CC30(void) {
-    GXCopyDisp(g_unk805F0BA8, GX_TRUE);
+void PresentDiscErrorFrame(void) {
+    GXCopyDisp(g_discErrorCurrentXfb, GX_TRUE);
     GXDrawDone();
-    VISetNextFrameBuffer(g_unk805F0BA8);
+    VISetNextFrameBuffer(g_discErrorCurrentXfb);
     VIFlush();
     VIWaitForRetrace();
-    g_unk805F0BA8 = g_unk805F0BA8 == g_unk805F0BA0 ? g_unk805F0BA4 : g_unk805F0BA0;
+    g_discErrorCurrentXfb =
+        g_discErrorCurrentXfb == g_discErrorXfb0 ? g_discErrorXfb1 : g_discErrorXfb0;
 }
 
-void fn_8032CB3C(void *image) {
+void LoadDiscErrorFontTexture(void *image) {
     GXTexObj texture;
     Mtx scale;
 
-    GXInitTexObj(&texture, image, g_unk805F0B9C->sheetWidth, g_unk805F0B9C->sheetHeight,
-                 (GXTexFmt)g_unk805F0B9C->sheetFormat, GX_CLAMP, GX_CLAMP, GX_FALSE);
+    GXInitTexObj(&texture, image, g_discErrorFontHeader->sheetWidth,
+                 g_discErrorFontHeader->sheetHeight, (GXTexFmt)g_discErrorFontHeader->sheetFormat,
+                 GX_CLAMP, GX_CLAMP, GX_FALSE);
     GXInitTexObjLOD(&texture, GX_LINEAR, GX_LINEAR, 0.0f, 0.0f, 0.0f, GX_FALSE, GX_FALSE,
                     GX_ANISO_1);
     GXLoadTexObj(&texture, GX_TEXMAP0);
-    PSMTXScale(scale, 1.0f / g_unk805F0B9C->sheetWidth, 1.0f / g_unk805F0B9C->sheetHeight, 1.0f);
+    PSMTXScale(scale, 1.0f / g_discErrorFontHeader->sheetWidth,
+               1.0f / g_discErrorFontHeader->sheetHeight, 1.0f);
     GXLoadTexMtxImm(scale, GX_TEXMTX0, GX_MTX2x4);
     GXSetNumTexGens(1);
     GXSetTexCoordGen(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_TEX0, GX_TEXMTX0);
 }
 
-void fn_8032CA68(s32 x, s32 y, s32 s, s32 t, u32 color) {
-    const s32 width = g_unk805F0B9C->cellWidth;
-    const s32 height = g_unk805F0B9C->cellHeight;
+void DrawDiscErrorGlyph(s32 x, s32 y, s32 s, s32 t, u32 color) {
+    const s32 width = g_discErrorFontHeader->cellWidth;
+    const s32 height = g_discErrorFontHeader->cellHeight;
     const s16 left = x;
     const s16 right = left + width;
     const s16 top = y;
@@ -282,7 +289,7 @@ void fn_8032CA68(s32 x, s32 y, s32 s, s32 t, u32 color) {
     GXEnd();
 }
 
-void fn_8032C8CC(const char *text, u32 color, s32 x, s32 y) {
+void DrawDiscErrorText(const char *text, u32 color, s32 x, s32 y) {
     const char *p = text;
     s32 widest = 0;
     s32 lineWidth = 0;
@@ -295,7 +302,7 @@ void fn_8032C8CC(const char *text, u32 color, s32 x, s32 y) {
     while (*p != '\0') {
         if (*p == ' ') {
             p++;
-            lineWidth += g_unk805F0B9C->width >> 1;
+            lineWidth += g_discErrorFontHeader->width >> 1;
         } else if (*p != '\n') {
             s32 s;
             s32 t;
@@ -310,25 +317,25 @@ void fn_8032C8CC(const char *text, u32 color, s32 x, s32 y) {
             }
             lineWidth = 0;
             p++;
-            height += g_unk805F0B9C->leading;
+            height += g_discErrorFontHeader->leading;
         }
     }
     if (widest < lineWidth) {
         widest = lineWidth;
     }
-    height += g_unk805F0B9C->leading;
+    height += g_discErrorFontHeader->leading;
 
     /* Draw it centred in the video mode. */
-    const s32 centerY = (g_unk80585760.height - height) >> 1;
+    const s32 centerY = (g_discErrorVideoMode.height - height) >> 1;
     penY = centerY + y;
-    const s32 centerX = (g_unk80585760.width - widest) >> 1;
+    const s32 centerX = (g_discErrorVideoMode.width - widest) >> 1;
     left = centerX + x;
     penX = left;
     p = text;
     while (*p != '\0') {
         if (*p == ' ') {
             p++;
-            penX += g_unk805F0B9C->width >> 1;
+            penX += g_discErrorFontHeader->width >> 1;
         } else if (*p != '\n') {
             s32 s;
             s32 t;
@@ -336,18 +343,18 @@ void fn_8032C8CC(const char *text, u32 color, s32 x, s32 y) {
             void *image;
 
             p = OSGetFontTexture(p, &image, &s, &t, &width);
-            fn_8032CB3C(image);
-            fn_8032CA68(penX, penY, s, t, color);
+            LoadDiscErrorFontTexture(image);
+            DrawDiscErrorGlyph(penX, penY, s, t, color);
             penX += width;
         } else {
             penX = left;
             p++;
-            penY += g_unk805F0B9C->leading;
+            penY += g_discErrorFontHeader->leading;
         }
     }
 }
 
-void fn_8032C5A0(s32 status, s32 language) {
+void DrawDiscErrorMessage(s32 status, s32 language) {
     const char *message;
 
     switch (status) {
@@ -446,16 +453,16 @@ void fn_8032C5A0(s32 status, s32 language) {
         break;
     }
 
-    fn_8032CC84();
-    fn_8032C8CC(message, 0xFFFFFFFF, 0, 0);
-    fn_8032CC30();
+    InvalidateDiscErrorCache();
+    DrawDiscErrorText(message, 0xFFFFFFFF, 0, 0);
+    PresentDiscErrorFrame();
 }
 
-void fn_8032C594(u32 request) {
-    g_unk805F0BAC = 0;
+void DiscErrorAramCallback(u32 request) {
+    g_discErrorAramBusy = 0;
 }
 
-s32 fn_8032C190(void) {
+s32 InitDiscErrorDisplay(void) {
     ARQRequest request;
     Mtx44 projection;
     Mtx identity;
@@ -467,36 +474,39 @@ s32 fn_8032C190(void) {
     /* Get the font buffer: from RwMalloc, or else the effect pool's buffer or the top of the
      * arena, whose contents are saved to ARAM first. */
     SetFontBufferSize();
-    g_unk805F0B94 = 1;
-    g_unk805F0B98 = 0;
-    g_unk805F0B98 = RwMalloc(g_unk805F0B90, 0);
-    if (g_unk805F0B98 == 0) {
-        g_unk805F0B94 = 0;
-        if (g_unk805F0B88 != 0) {
-            DCStoreRange(g_unk805F0B88, g_unk805F0B90);
-            g_unk805F0B98 = g_unk805F0B88;
+    g_discErrorFontAllocated = 1;
+    g_discErrorFontBuffer = 0;
+    g_discErrorFontBuffer = RwMalloc(g_discErrorFontBufferSize, 0);
+    if (g_discErrorFontBuffer == 0) {
+        g_discErrorFontAllocated = 0;
+        if (g_effectPoolBuffer != 0) {
+            DCStoreRange(g_effectPoolBuffer, g_discErrorFontBufferSize);
+            g_discErrorFontBuffer = g_effectPoolBuffer;
         } else {
-            g_unk805F0B98 = (void *)(((std::uintptr_t)OSGetArenaHi() - g_unk805F0B90 - 1) & ~0x1F);
+            g_discErrorFontBuffer =
+                (void *)(((std::uintptr_t)OSGetArenaHi() - g_discErrorFontBufferSize - 1) & ~0x1F);
         }
-        g_unk805F0BAC = 1;
+        g_discErrorAramBusy = 1;
         ARQPostRequest(&request, 0, ARQ_TYPE_MRAM_TO_ARAM, ARQ_PRIORITY_HIGH,
-                       (std::uintptr_t)g_unk805F0B98, g_unk805F0B8C, g_unk805F0B90, fn_8032C594);
-        while (g_unk805F0BAC != 0) {
+                       (std::uintptr_t)g_discErrorFontBuffer, g_discErrorAramBlock,
+                       g_discErrorFontBufferSize, DiscErrorAramCallback);
+        while (g_discErrorAramBusy != 0) {
         }
-        DCInvalidateRange(g_unk805F0B98, g_unk805F0B90);
+        DCInvalidateRange(g_discErrorFontBuffer, g_discErrorFontBufferSize);
     }
-    g_unk805F0B9C = (OSFontHeader *)g_unk805F0B98;
-    OSInitFont(g_unk805F0B9C);
+    g_discErrorFontHeader = (OSFontHeader *)g_discErrorFontBuffer;
+    OSInitFont(g_discErrorFontHeader);
 
-    RwGameCubeGetXFBs(&g_unk805F0BA0, &g_unk805F0BA4);
-    g_unk805F0BA8 = g_unk805F0BA4;
-    RwEngineGetVideoModeInfo(&g_unk80585760, RwEngineGetCurrentVideoMode());
+    RwGameCubeGetXFBs(&g_discErrorXfb0, &g_discErrorXfb1);
+    g_discErrorCurrentXfb = g_discErrorXfb1;
+    RwEngineGetVideoModeInfo(&g_discErrorVideoMode, RwEngineGetCurrentVideoMode());
 
     GXColor black = {0, 0, 0, 255};
     static const GXColor white = {255, 255, 255, 255};
 
     /* Draw lit, textured quads in screen coordinates. */
-    C_MTXOrtho(projection, 0.0f, g_unk80585760.height, 0.0f, g_unk80585760.width, 0.0f, -100.0f);
+    C_MTXOrtho(projection, 0.0f, g_discErrorVideoMode.height, 0.0f, g_discErrorVideoMode.width,
+               0.0f, -100.0f);
     GXSetProjection(projection, GX_ORTHOGRAPHIC);
     PSMTXIdentity(identity);
     GXLoadPosMtxImm(identity, GX_PNMTX0);
@@ -524,36 +534,37 @@ s32 fn_8032C190(void) {
     GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_CLR0, GX_CLR_RGBA, GX_RGBA8, 0);
     GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_TEX0, GX_TEX_ST, GX_S16, 0);
     GXSetCullMode(GX_CULL_NONE);
-    GXSetViewport(0.0f, 0.0f, g_unk80585760.width, g_unk80585760.height, 0.0f, 1.0f);
+    GXSetViewport(0.0f, 0.0f, g_discErrorVideoMode.width, g_discErrorVideoMode.height, 0.0f, 1.0f);
 
     /* Clear both frame buffers to black. */
     for (i = 0; i < 2; i++) {
-        fn_8032CC84();
+        InvalidateDiscErrorCache();
         GXSetCopyClear(black, GX_MAX_Z24);
         GXSetColorUpdate(GX_TRUE);
-        fn_8032CC30();
+        PresentDiscErrorFrame();
     }
     return 1;
 }
 
-void fn_8032C0F4(void) {
+void ShutdownDiscErrorDisplay(void) {
     ARQRequest request;
 
-    if (g_unk805F0B94 == 0) {
-        DCInvalidateRange(g_unk805F0B98, g_unk805F0B90);
-        g_unk805F0BAC = 1;
-        ARQPostRequest(&request, 0, ARQ_TYPE_ARAM_TO_MRAM, ARQ_PRIORITY_HIGH, g_unk805F0B8C,
-                       (std::uintptr_t)g_unk805F0B98, g_unk805F0B90, fn_8032C594);
-        while (g_unk805F0BAC != 0) {
+    if (g_discErrorFontAllocated == 0) {
+        DCInvalidateRange(g_discErrorFontBuffer, g_discErrorFontBufferSize);
+        g_discErrorAramBusy = 1;
+        ARQPostRequest(&request, 0, ARQ_TYPE_ARAM_TO_MRAM, ARQ_PRIORITY_HIGH, g_discErrorAramBlock,
+                       (std::uintptr_t)g_discErrorFontBuffer, g_discErrorFontBufferSize,
+                       DiscErrorAramCallback);
+        while (g_discErrorAramBusy != 0) {
         }
-        DCFlushRange(g_unk805F0B98, g_unk805F0B90);
+        DCFlushRange(g_discErrorFontBuffer, g_discErrorFontBufferSize);
     } else {
-        RwFree(g_unk805F0B98);
+        RwFree(g_discErrorFontBuffer);
     }
-    g_unk805F0B94 = 0;
+    g_discErrorFontAllocated = 0;
 }
 
-s32 fn_8032BE74(s32 arg0, s32 arg1) {
+s32 ShowDiscErrorScreen(s32 arg0, s32 arg1) {
     bool waiting = true;
     bool moviePaused = false;
     bool eventPaused = false;
@@ -562,7 +573,7 @@ s32 fn_8032BE74(s32 arg0, s32 arg1) {
     s32 status;
     char music[0x100];
 
-    g_unk805F0BB0 = TRUE;
+    g_discErrorActive = TRUE;
     /* Message set 0 is Japanese; PAL picks the other sets by the console language. */
     if (OSGetFontEncode() == OS_FONT_ENCODE_SJIS) {
         language = 0;
@@ -598,36 +609,36 @@ s32 fn_8032BE74(s32 arg0, s32 arg1) {
     }
 
     /* Show the message until the disc can be read. */
-    fn_8032C190();
+    InitDiscErrorDisplay();
     shownStatus = DVDGetDriveStatus();
     do {
         status = DVDGetDriveStatus();
-        g_unk805F0BB8 = FALSE;
+        g_discErrorPending = FALSE;
         switch (status) {
         default:
             if (DVDCheckDisk()) {
                 waiting = false;
             }
-            fn_8032BB78(false);
+            HandleResetButton(false);
             break;
         case DVD_STATE_NO_DISK:
         case DVD_STATE_COVER_OPEN:
         case DVD_STATE_WRONG_DISK:
         case DVD_STATE_RETRY:
-            g_unk805F0BB4 = TRUE;
-            g_unk805F0BB8 = TRUE;
-            fn_8032BB78(false);
+            g_discErrorOccurred = TRUE;
+            g_discErrorPending = TRUE;
+            HandleResetButton(false);
             /* fall through */
         case DVD_STATE_FATAL_ERROR:
             shownStatus = status;
             break;
         }
-        fn_8032C5A0(shownStatus, language);
+        DrawDiscErrorMessage(shownStatus, language);
     } while (waiting);
 
-    fn_8032C0F4();
-    OSWakeupThread(&g_unk805F0BBC);
-    OSWakeupThread(&g_unk805F0BC4);
+    ShutdownDiscErrorDisplay();
+    OSWakeupThread(&g_discErrorWaitQueue);
+    OSWakeupThread(&g_discErrorFileThreadQueue);
     if (AudioManager::Instance()->m_audio != 0) {
         if (moviePaused) {
             fn_80036244();
@@ -635,7 +646,7 @@ s32 fn_8032BE74(s32 arg0, s32 arg1) {
             AudioManager::Instance()->PlayBGM(music);
         }
     }
-    g_unk805F0BB0 = FALSE;
+    g_discErrorActive = FALSE;
     UpdateFrameTime();
     if (!g_gameState.isPaused) {
         TPauseManager::Instance()->fn_801E3B40(0);
@@ -643,24 +654,24 @@ s32 fn_8032BE74(s32 arg0, s32 arg1) {
     return 1;
 }
 
-void fn_8032BDEC(void) {
+void CheckDiscError(void) {
     s32 status;
 
-    if (g_unk805F0B8C == 0) {
-        fn_8032CCA8();
+    if (g_discErrorAramBlock == 0) {
+        AllocDiscErrorAramBuffer();
     }
     for (;;) {
         status = DVDGetDriveStatus();
-        g_unk805F0BB8 = FALSE;
+        g_discErrorPending = FALSE;
         switch (status) {
         case DVD_STATE_NO_DISK:
         case DVD_STATE_COVER_OPEN:
         case DVD_STATE_WRONG_DISK:
         case DVD_STATE_RETRY:
-            g_unk805F0BB4 = TRUE;
-            g_unk805F0BB8 = TRUE;
+            g_discErrorOccurred = TRUE;
+            g_discErrorPending = TRUE;
         case DVD_STATE_FATAL_ERROR:
-            fn_8032BE74(4, 0);
+            ShowDiscErrorScreen(4, 0);
             break;
         default:
             return;
@@ -668,42 +679,42 @@ void fn_8032BDEC(void) {
     }
 }
 
-int fn_8032BD7C(int error, void *data) {
-    g_unk805F0BB8 = FALSE;
+int DiscErrorFileSystemCallback(int error, void *data) {
+    g_discErrorPending = FALSE;
     switch (error) {
     case DVD_STATE_NO_DISK:
     case DVD_STATE_COVER_OPEN:
     case DVD_STATE_WRONG_DISK:
     case DVD_STATE_COVER_CLOSED:
-        g_unk805F0BB4 = TRUE;
-        g_unk805F0BB8 = TRUE;
+        g_discErrorOccurred = TRUE;
+        g_discErrorPending = TRUE;
     case DVD_STATE_WAITING:
-        if (g_unk805F0BCC == OSGetCurrentThread()) {
-            fn_8032BE74(4, 0);
+        if (g_discErrorMainThread == OSGetCurrentThread()) {
+            ShowDiscErrorScreen(4, 0);
         } else {
-            OSSleepThread(&g_unk805F0BC4);
+            OSSleepThread(&g_discErrorFileThreadQueue);
         }
         break;
     }
     return TRUE;
 }
 
-void fn_8032BB78(bool deferReset) {
+void HandleResetButton(bool deferReset) {
     bool buttonHeld = OSGetResetButtonState();
     bool hotReset = false;
 
     if (!buttonHeld) {
-        if (g_unk805F0BB4 && !g_unk805F0BB8) {
-            if (RsMicroTimer() - g_unk805F0BD8 <= 8000000) {
+        if (g_discErrorOccurred && !g_discErrorPending) {
+            if (RsMicroTimer() - g_discErrorLastTime <= 8000000) {
                 hotReset = true;
             } else {
-                g_unk805F0BB4 = FALSE;
+                g_discErrorOccurred = FALSE;
             }
         } else {
-            g_unk805F0BD8 = RsMicroTimer();
+            g_discErrorLastTime = RsMicroTimer();
         }
 
-        if (g_unk805F0BD0 != 0) {
+        if (g_resetButtonPressed != 0) {
             static u8 blackedOut = 0;
 
             if (blackedOut == 0) {
@@ -727,7 +738,7 @@ void fn_8032BB78(bool deferReset) {
                     AudioManager::Instance()->ReleaseCommonSE();
                     AudioManager::Instance()->Finalize();
                     OSYieldThread();
-                    if (fn_8032BAE0() != 0) {
+                    if (GetDiscErrorThreadQueue() != 0) {
                         OSResetSystem(OS_RESET_HOTRESET, 0, FALSE);
                     }
                     if (TaskManager::Instance()->GetTaskRoot(0) != 0) {
@@ -742,28 +753,28 @@ void fn_8032BB78(bool deferReset) {
             }
         }
     } else {
-        g_unk805F0BD0 = 1;
+        g_resetButtonPressed = 1;
     }
 }
 
-void fn_8032BB24(u32 retraceCount) {
+void ResetPreRetraceCallback(u32 retraceCount) {
     if (OSGetResetButtonState()) {
-        g_unk805F0BD0 = 1;
+        g_resetButtonPressed = 1;
     }
-    if (g_unk805F0BD4 != 0) {
-        g_unk805F0BD4(retraceCount);
+    if (g_prevPreRetraceCallback != 0) {
+        g_prevPreRetraceCallback(retraceCount);
     }
 }
 
-void fn_8032BAF8(void) {
-    g_unk805F0BD4 = VISetPreRetraceCallback(fn_8032BB24);
+void InstallResetPreRetraceCallback(void) {
+    g_prevPreRetraceCallback = VISetPreRetraceCallback(ResetPreRetraceCallback);
 }
 
-OSThreadQueue *fn_8032BAE0(void) {
+OSThreadQueue *GetDiscErrorThreadQueue(void) {
     OSThreadQueue *queue = 0;
 
-    if (g_unk805F0BB0 != FALSE) {
-        queue = &g_unk805F0BBC;
+    if (g_discErrorActive != FALSE) {
+        queue = &g_discErrorWaitQueue;
     }
     return queue;
 }

@@ -11,7 +11,7 @@ int IsPal50Hz(void) {
 #if defined(VERSION_GUPP8P)
 #include "Game/DrawUtility.h"
 #include "Game/RsFramework.h"
-#include "Game/fn_8032BAE0.h"
+#include "Game/DiscError.h"
 #include "Game/fn_8040D8DC.h"
 #include "rw/rtfsyst.h"
 #include <cstdint>
@@ -87,7 +87,7 @@ PalSel::~PalSel() {
 BOOL PalSel::Run() {
     if (Load()) {
         while (Update()) {
-            fn_8032BB78(false);
+            HandleResetButton(false);
             RwRGBA clearColor = {0, 0, 0, 0};
             RwCameraClear(m_camera, &clearColor, rwCAMERACLEARIMAGE);
             if (RwCameraBeginUpdate(m_camera)) {
@@ -329,7 +329,7 @@ void PalSel::SwitchVideoMode(int mode, BOOL standard) {
     if (mode == m_params.mode50Hz && !standard) {
         GXSetDispCopyYScale(GXGetYScaleFactor(renderMode.efbHeight, renderMode.xfbHeight));
     }
-    fn_8032BAF8();
+    InstallResetPreRetraceCallback();
     SISetSamplingRate(0);
 }
 

@@ -6425,7 +6425,7 @@ Game/GunBuilding.cpp:
 	.sbss       start:0x805F1C20 end:0x805F1C30
 	.sdata2     start:0x805FADF8 end:0x805FAE20
 
-Game/fn_8032BAE0.cpp:
+Game/DiscError.cpp:
 	.text       start:0x8032D138 end:0x8032E288
 	.rodata     start:0x8050EE28 end:0x8050FB28
 	.data       start:0x8055E238 end:0x8055E2E8

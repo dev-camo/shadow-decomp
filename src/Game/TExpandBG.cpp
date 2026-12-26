@@ -138,7 +138,7 @@ void TExpandBG::PostNotice() {
 }
 
 bool TExpandBG::Step() {
-    OSThreadQueue *queue = fn_8032BAE0();
+    OSThreadQueue *queue = GetDiscErrorThreadQueue();
     if (queue != NULL) {
         OSSleepThread(queue);
     }

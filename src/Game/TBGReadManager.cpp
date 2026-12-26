@@ -69,7 +69,7 @@ void TBGRead::PostNotice() {
 }
 
 bool TBGRead::Step() {
-    OSThreadQueue *queue = fn_8032BAE0();
+    OSThreadQueue *queue = GetDiscErrorThreadQueue();
     if (queue != NULL) {
         OSSleepThread(queue);
     }
