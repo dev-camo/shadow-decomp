@@ -856,8 +856,8 @@ void DevilDoomCtrlUnit_WingControl::fn_80307888(CharCommand &command) {
 void DevilDoomCtrlUnit_WingControl::OnMotionCallback(_stMtnCallbackParam &param) {
     switch (param.nodeId) {
     case 0x407:
-        fn_80411634(param.matrix, &m_anchor->matrix,
-                    &stMtnGetNodeTransform(m_motions[0], param.nodeId)->matrix);
+        MotionMatrixMultiply(param.matrix, &m_anchor->matrix,
+                             &stMtnGetNodeTransform(m_motions[0], param.nodeId)->matrix);
         m_gauges[0]->SetPosition(Vector3(param.matrix->values[0][3], param.matrix->values[1][3],
                                          param.matrix->values[2][3]));
         MotionMatrixToMatrix34(&m_matrices[0], param.matrix);
@@ -865,12 +865,12 @@ void DevilDoomCtrlUnit_WingControl::OnMotionCallback(_stMtnCallbackParam &param)
     case 0x406:
     case 0x408:
     case 0x409:
-        fn_80411634(param.matrix, &m_anchor->matrix,
-                    &stMtnGetNodeTransform(m_motions[0], param.nodeId)->matrix);
+        MotionMatrixMultiply(param.matrix, &m_anchor->matrix,
+                             &stMtnGetNodeTransform(m_motions[0], param.nodeId)->matrix);
         break;
     case 0x411:
-        fn_80411634(param.matrix, &m_anchor->matrix,
-                    &stMtnGetNodeTransform(m_motions[1], param.nodeId)->matrix);
+        MotionMatrixMultiply(param.matrix, &m_anchor->matrix,
+                             &stMtnGetNodeTransform(m_motions[1], param.nodeId)->matrix);
         m_gauges[1]->SetPosition(Vector3(param.matrix->values[0][3], param.matrix->values[1][3],
                                          param.matrix->values[2][3]));
         MotionMatrixToMatrix34(&m_matrices[1], param.matrix);
@@ -878,8 +878,8 @@ void DevilDoomCtrlUnit_WingControl::OnMotionCallback(_stMtnCallbackParam &param)
     case 0x410:
     case 0x412:
     case 0x413:
-        fn_80411634(param.matrix, &m_anchor->matrix,
-                    &stMtnGetNodeTransform(m_motions[1], param.nodeId)->matrix);
+        MotionMatrixMultiply(param.matrix, &m_anchor->matrix,
+                             &stMtnGetNodeTransform(m_motions[1], param.nodeId)->matrix);
         break;
     }
 }
@@ -1063,8 +1063,8 @@ bool DevilDoomCtrlUnit_BallControl::Update(float arg) {
 /* Composes the anchor node with the matching node of this unit's motion for nodes 0x42E-0x431 of
  * the boss motion (behaviour inferred). */
 void DevilDoomCtrlUnit_BallControl::OnMotionCallback(_stMtnCallbackParam &param) {
-    fn_80411634(param.matrix, &m_anchor->matrix,
-                &stMtnGetNodeTransform(m_motion, param.nodeId)->matrix);
+    MotionMatrixMultiply(param.matrix, &m_anchor->matrix,
+                         &stMtnGetNodeTransform(m_motion, param.nodeId)->matrix);
 }
 
 DevilDoomCtrlUnit_Cloud::DevilDoomCtrlUnit_Cloud(DevilDoomVarParam *param)

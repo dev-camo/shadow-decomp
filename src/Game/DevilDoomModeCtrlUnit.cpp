@@ -240,7 +240,7 @@ bool DevilDoomModeCtrlUnit_ATK_FIRE::Update(float arg) {
                 transform = stMtnGetNodeTransform(m_devilDoomParam->field_0x3C, 1028);
             }
             Vector3 translation;
-            fn_804114D0(&translation, &transform->matrix);
+            MotionMatrixGetTranslation(&translation, &transform->matrix);
             Vector3 position;
             MotionVectorToVector3(&position, &translation);
             position.y = 0.0f;

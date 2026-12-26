@@ -118,7 +118,7 @@ void MotionAramFree(unsigned int aramAddress) {
  * inferred). When after is null the new block starts the list at the area's address instead.
  * Returns the new record, or null when it cannot be allocated. */
 static inline AramBlock *NewAramBlock(AramBlock *after, unsigned int size) {
-    AramBlock *block = fn_80411134(1, sizeof(AramBlock));
+    AramBlock *block = MotionCalloc(1, sizeof(AramBlock));
 
     if (block != 0) {
         if (after != 0) {
@@ -209,7 +209,7 @@ AramBlock *MotionAramRemoveBlock(AramBlock *block, short deleteFlag) {
             block->size = 0;
         }
         if (deleteFlag > 0) {
-            fn_804110FC(block);
+            MotionFree(block);
         }
     }
     return block;

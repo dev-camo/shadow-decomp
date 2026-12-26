@@ -7,27 +7,28 @@
 
 /* The uninitialised globals are laid out last-defined first, so they are listed from the highest
  * address down. */
-ReleaseHook lbl_805F13A0;
-AllocateClearedHook lbl_805F139C;
-AllocateHook lbl_805F1398;
+ReleaseHook g_motionReleaseHook;
+AllocateClearedHook g_motionAllocateClearedHook;
+AllocateHook g_motionAllocateHook;
 
-void fn_804110EC(AllocateHook allocate, AllocateClearedHook allocateCleared, ReleaseHook release) {
-    lbl_805F1398 = allocate;
-    lbl_805F139C = allocateCleared;
-    lbl_805F13A0 = release;
+void MotionSetAllocatorHooks(AllocateHook allocate, AllocateClearedHook allocateCleared,
+                             ReleaseHook release) {
+    g_motionAllocateHook = allocate;
+    g_motionAllocateClearedHook = allocateCleared;
+    g_motionReleaseHook = release;
 }
 
-void fn_804110FC(void *block) {
-    if (lbl_805F13A0 != 0) {
-        lbl_805F13A0(block);
+void MotionFree(void *block) {
+    if (g_motionReleaseHook != 0) {
+        g_motionReleaseHook(block);
     } else {
         free(block);
     }
 }
 
-void *fn_80411134(unsigned long count, unsigned long size) {
-    if (lbl_805F139C != 0) {
-        return lbl_805F139C(count, size);
+void *MotionCalloc(unsigned long count, unsigned long size) {
+    if (g_motionAllocateClearedHook != 0) {
+        return g_motionAllocateClearedHook(count, size);
     }
     return calloc(count, size);
 }

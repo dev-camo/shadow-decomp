@@ -67,7 +67,7 @@ void MotionBlendMatrixRotation(Matrix34 *result, const Matrix34 *a, const Matrix
     MotionMatrixToQuat(&rotationB, b);
     MotionQuatSlerp(&blended, &rotationA, &rotationB, t);
     MotionQuatToMatrix(result, &blended);
-    fn_8041116C(result, result);
+    MotionMatrixNormalizeAxes(result, result);
 }
 
 /* a and b are not pointers to const: the original reads the translation of each row of a and b
@@ -295,7 +295,7 @@ void MotionMirrorEmptyTrack(void *data) {}
 void MotionStepSingleStaticTranslate(void *data) {
     MotionStaticStepData *step = (MotionStaticStepData *)data;
 
-    lbl_805F13A8->GetTop()->Translate(*step->value);
+    g_motionMatrixStack->GetTop()->Translate(*step->value);
 }
 
 /* Rotates the matrix on top of the matrix stack by the three angles of a vector (radians), each
@@ -310,13 +310,13 @@ void MotionStepSingleStaticRotate(void *data) {
     units.z = MOTION_RADIANS_TO_UNITS(rotation->z);
 
     if (units.z != 0) {
-        lbl_805F13A8->GetTop()->RotateZ(MOTION_UNITS_TO_RADIANS(units.z));
+        g_motionMatrixStack->GetTop()->RotateZ(MOTION_UNITS_TO_RADIANS(units.z));
     }
     if (units.y != 0) {
-        lbl_805F13A8->GetTop()->RotateY(MOTION_UNITS_TO_RADIANS(units.y));
+        g_motionMatrixStack->GetTop()->RotateY(MOTION_UNITS_TO_RADIANS(units.y));
     }
     if (units.x != 0) {
-        lbl_805F13A8->GetTop()->RotateX(MOTION_UNITS_TO_RADIANS(units.x));
+        g_motionMatrixStack->GetTop()->RotateX(MOTION_UNITS_TO_RADIANS(units.x));
     }
 }
 
@@ -327,7 +327,7 @@ void MotionStepSingleStaticScale(void *data) {
     MotionStaticStepData *step = (MotionStaticStepData *)data;
 
     if (step->value->x != 1.0f || step->value->y != 1.0f || step->value->z != 1.0f) {
-        lbl_805F13A8->GetTop()->Scale(*step->value);
+        g_motionMatrixStack->GetTop()->Scale(*step->value);
     }
 }
 
@@ -346,7 +346,7 @@ void MotionStepSingleDynamicTranslate(void *data) {
     data = (MotionTransformState **)data + 1;
     Vector3 *offset = MOTION_POINTER(Vector3, data, players->listedIndices[0] * 2);
 
-    lbl_805F13A8->GetTop()->Translate(*offset);
+    g_motionMatrixStack->GetTop()->Translate(*offset);
 }
 
 void MotionStepSingleDynamicRotate(void *data) {
@@ -361,13 +361,13 @@ void MotionStepSingleDynamicRotate(void *data) {
     units.z = MOTION_RADIANS_TO_UNITS(rotation->z);
 
     if (units.z != 0) {
-        lbl_805F13A8->GetTop()->RotateZ(MOTION_UNITS_TO_RADIANS(units.z));
+        g_motionMatrixStack->GetTop()->RotateZ(MOTION_UNITS_TO_RADIANS(units.z));
     }
     if (units.y != 0) {
-        lbl_805F13A8->GetTop()->RotateY(MOTION_UNITS_TO_RADIANS(units.y));
+        g_motionMatrixStack->GetTop()->RotateY(MOTION_UNITS_TO_RADIANS(units.y));
     }
     if (units.x != 0) {
-        lbl_805F13A8->GetTop()->RotateX(MOTION_UNITS_TO_RADIANS(units.x));
+        g_motionMatrixStack->GetTop()->RotateX(MOTION_UNITS_TO_RADIANS(units.x));
     }
 }
 
@@ -379,21 +379,21 @@ void MotionStepSingleDynamicScale(void *data) {
     Vector3 *scale = MOTION_POINTER(Vector3, data, players->listedIndices[0] * 2);
 
     if (scale->x != 1.0f || scale->y != 1.0f || scale->z != 1.0f) {
-        lbl_805F13A8->GetTop()->Scale(*scale);
+        g_motionMatrixStack->GetTop()->Scale(*scale);
     }
 }
 
 void MotionStepBlendMatrixStaticTranslate(void *data) {
     MotionStaticStepData *step = (MotionStaticStepData *)data;
     const Vector3 *offset = step->value;
-    lbl_805F13A8->Push();
+    g_motionMatrixStack->Push();
     for (int i = 0; i < 5; i++) {
-        *lbl_805F13A8->GetTop() = s_matrices[i];
-        lbl_805F13A8->GetTop()->Translate(*offset);
-        s_matrices[i] = *lbl_805F13A8->GetTop();
+        *g_motionMatrixStack->GetTop() = s_matrices[i];
+        g_motionMatrixStack->GetTop()->Translate(*offset);
+        s_matrices[i] = *g_motionMatrixStack->GetTop();
     }
-    lbl_805F13A8->Pop();
-    lbl_805F13A8->GetTop()->Translate(*offset);
+    g_motionMatrixStack->Pop();
+    g_motionMatrixStack->GetTop()->Translate(*offset);
 }
 
 void MotionStepBlendMatrixStaticRotate(void *data) {
@@ -404,29 +404,29 @@ void MotionStepBlendMatrixStaticRotate(void *data) {
     units.y = MOTION_RADIANS_TO_UNITS(rotation->y);
     units.z = MOTION_RADIANS_TO_UNITS(rotation->z);
 
-    lbl_805F13A8->Push();
+    g_motionMatrixStack->Push();
     for (int i = 0; i < 5; i++) {
-        *lbl_805F13A8->GetTop() = s_matrices[i];
+        *g_motionMatrixStack->GetTop() = s_matrices[i];
         if (units.z != 0) {
-            lbl_805F13A8->GetTop()->RotateZ(MOTION_UNITS_TO_RADIANS(units.z));
+            g_motionMatrixStack->GetTop()->RotateZ(MOTION_UNITS_TO_RADIANS(units.z));
         }
         if (units.y != 0) {
-            lbl_805F13A8->GetTop()->RotateY(MOTION_UNITS_TO_RADIANS(units.y));
+            g_motionMatrixStack->GetTop()->RotateY(MOTION_UNITS_TO_RADIANS(units.y));
         }
         if (units.x != 0) {
-            lbl_805F13A8->GetTop()->RotateX(MOTION_UNITS_TO_RADIANS(units.x));
+            g_motionMatrixStack->GetTop()->RotateX(MOTION_UNITS_TO_RADIANS(units.x));
         }
-        s_matrices[i] = *lbl_805F13A8->GetTop();
+        s_matrices[i] = *g_motionMatrixStack->GetTop();
     }
-    lbl_805F13A8->Pop();
+    g_motionMatrixStack->Pop();
     if (units.z != 0) {
-        lbl_805F13A8->GetTop()->RotateZ(MOTION_UNITS_TO_RADIANS(units.z));
+        g_motionMatrixStack->GetTop()->RotateZ(MOTION_UNITS_TO_RADIANS(units.z));
     }
     if (units.y != 0) {
-        lbl_805F13A8->GetTop()->RotateY(MOTION_UNITS_TO_RADIANS(units.y));
+        g_motionMatrixStack->GetTop()->RotateY(MOTION_UNITS_TO_RADIANS(units.y));
     }
     if (units.x != 0) {
-        lbl_805F13A8->GetTop()->RotateX(MOTION_UNITS_TO_RADIANS(units.x));
+        g_motionMatrixStack->GetTop()->RotateX(MOTION_UNITS_TO_RADIANS(units.x));
     }
 }
 
@@ -434,14 +434,14 @@ void MotionStepBlendMatrixStaticScale(void *data) {
     MotionStaticStepData *step = (MotionStaticStepData *)data;
     const Vector3 *scale = step->value;
     if (scale->x != 1.0f || scale->y != 1.0f || scale->z != 1.0f) {
-        lbl_805F13A8->Push();
+        g_motionMatrixStack->Push();
         for (int i = 0; i < 5; i++) {
-            *lbl_805F13A8->GetTop() = s_matrices[i];
-            lbl_805F13A8->GetTop()->Scale(*scale);
-            s_matrices[i] = *lbl_805F13A8->GetTop();
+            *g_motionMatrixStack->GetTop() = s_matrices[i];
+            g_motionMatrixStack->GetTop()->Scale(*scale);
+            s_matrices[i] = *g_motionMatrixStack->GetTop();
         }
-        lbl_805F13A8->Pop();
-        lbl_805F13A8->GetTop()->Scale(*scale);
+        g_motionMatrixStack->Pop();
+        g_motionMatrixStack->GetTop()->Scale(*scale);
     }
 }
 
@@ -482,7 +482,7 @@ void MotionStepBlendMatrixDynamicTranslate(void *data) {
 
 #ifndef SHADOW_MATCHING
     /* See MotionStepBlendDynamicRotate. */
-    fn_804114D0(&result, 0);
+    MotionMatrixGetTranslation(&result, 0);
 #endif
 
     for (i = 0; i < players->count; i++) {
@@ -493,7 +493,7 @@ void MotionStepBlendMatrixDynamicTranslate(void *data) {
         s_isDone[index] = 0;
         s_hasBlended[index] = 0;
     }
-    lbl_805F13A8->Push();
+    g_motionMatrixStack->Push();
     for (i = 0; i < players->count; i++) {
         index = players->listedIndices[i];
         if (index == -1) {
@@ -506,13 +506,13 @@ void MotionStepBlendMatrixDynamicTranslate(void *data) {
             translation.x = state->matrix.values[0][3];
             translation.y = state->matrix.values[1][3];
             translation.z = state->matrix.values[2][3];
-            *lbl_805F13A8->GetTop() = s_matrices[4];
-            lbl_805F13A8->GetTop()->Translate(translation);
-            s_matrices[4] = *lbl_805F13A8->GetTop();
+            *g_motionMatrixStack->GetTop() = s_matrices[4];
+            g_motionMatrixStack->GetTop()->Translate(translation);
+            s_matrices[4] = *g_motionMatrixStack->GetTop();
         }
-        *lbl_805F13A8->GetTop() = s_matrices[i];
-        lbl_805F13A8->GetTop()->Translate(*source);
-        s_matrices[i] = *lbl_805F13A8->GetTop();
+        *g_motionMatrixStack->GetTop() = s_matrices[i];
+        g_motionMatrixStack->GetTop()->Translate(*source);
+        s_matrices[i] = *g_motionMatrixStack->GetTop();
     }
     do {
         for (i = 0, pending = 0; i < players->count; i++) {
@@ -588,12 +588,12 @@ void MotionStepBlendMatrixDynamicTranslate(void *data) {
             }
         }
     } while (pending);
-    lbl_805F13A8->Pop();
-    matrix = *lbl_805F13A8->GetTop();
+    g_motionMatrixStack->Pop();
+    matrix = *g_motionMatrixStack->GetTop();
     matrix.values[0][3] = result.x;
     matrix.values[1][3] = result.y;
     matrix.values[2][3] = result.z;
-    *lbl_805F13A8->GetTop() = matrix;
+    *g_motionMatrixStack->GetTop() = matrix;
 }
 
 void MotionStepBlendMatrixDynamicRotate(void *data) {
@@ -611,7 +611,7 @@ void MotionStepBlendMatrixDynamicRotate(void *data) {
 
 #ifndef SHADOW_MATCHING
     /* See MotionStepBlendDynamicRotate. */
-    result = *lbl_805F13A8->GetTop();
+    result = *g_motionMatrixStack->GetTop();
 #endif
 
     for (i = 0; i < players->count; i++) {
@@ -622,7 +622,7 @@ void MotionStepBlendMatrixDynamicRotate(void *data) {
         s_isDone[index] = 0;
         s_hasBlended[index] = 0;
     }
-    lbl_805F13A8->Push();
+    g_motionMatrixStack->Push();
     for (i = 0; i < players->count; i++) {
         index = players->listedIndices[i];
         if (index == -1) {
@@ -633,25 +633,25 @@ void MotionStepBlendMatrixDynamicRotate(void *data) {
         if ((blend->flags & MOTION_BLEND_FLAG_1) && i == 0) {
             matrix = state->matrix;
             matrix.values[0][3] = matrix.values[1][3] = matrix.values[2][3] = 0.0f;
-            *lbl_805F13A8->GetTop() = s_matrices[4];
-            lbl_805F13A8->GetTop()->Multiply(matrix);
-            s_matrices[4] = *lbl_805F13A8->GetTop();
+            *g_motionMatrixStack->GetTop() = s_matrices[4];
+            g_motionMatrixStack->GetTop()->Multiply(matrix);
+            s_matrices[4] = *g_motionMatrixStack->GetTop();
         }
-        *lbl_805F13A8->GetTop() = s_matrices[i];
+        *g_motionMatrixStack->GetTop() = s_matrices[i];
         MotionAngles units;
         units.x = MOTION_RADIANS_TO_UNITS(rotation->x);
         units.y = MOTION_RADIANS_TO_UNITS(rotation->y);
         units.z = MOTION_RADIANS_TO_UNITS(rotation->z);
         if (units.z != 0) {
-            lbl_805F13A8->GetTop()->RotateZ(MOTION_UNITS_TO_RADIANS(units.z));
+            g_motionMatrixStack->GetTop()->RotateZ(MOTION_UNITS_TO_RADIANS(units.z));
         }
         if (units.y != 0) {
-            lbl_805F13A8->GetTop()->RotateY(MOTION_UNITS_TO_RADIANS(units.y));
+            g_motionMatrixStack->GetTop()->RotateY(MOTION_UNITS_TO_RADIANS(units.y));
         }
         if (units.x != 0) {
-            lbl_805F13A8->GetTop()->RotateX(MOTION_UNITS_TO_RADIANS(units.x));
+            g_motionMatrixStack->GetTop()->RotateX(MOTION_UNITS_TO_RADIANS(units.x));
         }
-        s_matrices[i] = *lbl_805F13A8->GetTop();
+        s_matrices[i] = *g_motionMatrixStack->GetTop();
     }
     do {
         for (i = 0, pending = 0; i < players->count; i++) {
@@ -720,8 +720,8 @@ void MotionStepBlendMatrixDynamicRotate(void *data) {
             }
         }
     } while (pending);
-    lbl_805F13A8->Pop();
-    fn_804113E8(0, &result);
+    g_motionMatrixStack->Pop();
+    MotionMatrixCopyUpper3x3(0, &result);
 }
 
 void MotionStepBlendMatrixDynamicScale(void *data) {
@@ -805,7 +805,7 @@ void MotionStepBlendMatrixDynamicScale(void *data) {
             MotionBlend *blend = MOTION_POINTER(MotionBlend, data, index * 2 + 1);
             if (blend->flags & MOTION_BLEND_FLAG_1) {
                 if (i == 0) {
-                    fn_80411328(&result, &state->matrix);
+                    MotionMatrixGetScale(&result, &state->matrix);
                     previous = &result;
                 }
                 InterpolateVector(destination, value, previous, s_ratios[index]);
@@ -815,18 +815,18 @@ void MotionStepBlendMatrixDynamicScale(void *data) {
         }
     } while (pending);
     if (result.x != 1.0f || result.y != 1.0f || result.z != 1.0f) {
-        lbl_805F13A8->Push();
+        g_motionMatrixStack->Push();
         for (i = 0; i < players->count; i++) {
             index = players->listedIndices[i];
             if (index == -1) {
                 break;
             }
-            *lbl_805F13A8->GetTop() = s_matrices[i];
-            lbl_805F13A8->GetTop()->Scale(result);
-            s_matrices[i] = *lbl_805F13A8->GetTop();
+            *g_motionMatrixStack->GetTop() = s_matrices[i];
+            g_motionMatrixStack->GetTop()->Scale(result);
+            s_matrices[i] = *g_motionMatrixStack->GetTop();
         }
-        lbl_805F13A8->Pop();
-        lbl_805F13A8->GetTop()->Scale(result);
+        g_motionMatrixStack->Pop();
+        g_motionMatrixStack->GetTop()->Scale(result);
     }
 }
 
@@ -920,25 +920,25 @@ void MotionStepBlendMatrixDynamicPreScale(void *data) {
         }
     } while (pending);
     if (result.x != 1.0f || result.y != 1.0f || result.z != 1.0f) {
-        lbl_805F13A8->Push();
+        g_motionMatrixStack->Push();
         for (i = 0; i < players->count; i++) {
             index = players->listedIndices[i];
             if (index == -1) {
                 break;
             }
-            *lbl_805F13A8->GetTop() = s_matrices[i];
-            lbl_805F13A8->GetTop()->Scale(result);
-            s_matrices[i] = *lbl_805F13A8->GetTop();
+            *g_motionMatrixStack->GetTop() = s_matrices[i];
+            g_motionMatrixStack->GetTop()->Scale(result);
+            s_matrices[i] = *g_motionMatrixStack->GetTop();
         }
-        lbl_805F13A8->Pop();
-        lbl_805F13A8->GetTop()->Scale(result);
+        g_motionMatrixStack->Pop();
+        g_motionMatrixStack->GetTop()->Scale(result);
     }
 }
 
 void MotionStepBlendStaticTranslate(void *data) {
     MotionStaticStepData *step = (MotionStaticStepData *)data;
 
-    lbl_805F13A8->GetTop()->Translate(*step->value);
+    g_motionMatrixStack->GetTop()->Translate(*step->value);
 }
 
 /* The same as MotionStepSingleStaticRotate: rotates the matrix on top of the matrix stack by the
@@ -952,13 +952,13 @@ void MotionStepBlendStaticRotate(void *data) {
     units.z = MOTION_RADIANS_TO_UNITS(rotation->z);
 
     if (units.z != 0) {
-        lbl_805F13A8->GetTop()->RotateZ(MOTION_UNITS_TO_RADIANS(units.z));
+        g_motionMatrixStack->GetTop()->RotateZ(MOTION_UNITS_TO_RADIANS(units.z));
     }
     if (units.y != 0) {
-        lbl_805F13A8->GetTop()->RotateY(MOTION_UNITS_TO_RADIANS(units.y));
+        g_motionMatrixStack->GetTop()->RotateY(MOTION_UNITS_TO_RADIANS(units.y));
     }
     if (units.x != 0) {
-        lbl_805F13A8->GetTop()->RotateX(MOTION_UNITS_TO_RADIANS(units.x));
+        g_motionMatrixStack->GetTop()->RotateX(MOTION_UNITS_TO_RADIANS(units.x));
     }
 }
 
@@ -966,7 +966,7 @@ void MotionStepBlendStaticScale(void *data) {
     MotionStaticStepData *step = (MotionStaticStepData *)data;
 
     if (step->value->x != 1.0f || step->value->y != 1.0f || step->value->z != 1.0f) {
-        lbl_805F13A8->GetTop()->Scale(*step->value);
+        g_motionMatrixStack->GetTop()->Scale(*step->value);
     }
 }
 
@@ -1067,7 +1067,7 @@ void MotionStepBlendDynamicTranslate(void *data) {
             }
         }
     } while (pending);
-    lbl_805F13A8->GetTop()->Translate(result);
+    g_motionMatrixStack->GetTop()->Translate(result);
 }
 
 void MotionStepBlendDynamicRotate(void *data) {
@@ -1100,7 +1100,7 @@ void MotionStepBlendDynamicRotate(void *data) {
         s_isDone[index] = 0;
         s_hasBlended[index] = 0;
     }
-    lbl_805F13A8->Push();
+    g_motionMatrixStack->Push();
     do {
         for (i = 0, pending = 0; i < players->count; i++) {
             index = players->listedIndices[i];
@@ -1141,17 +1141,17 @@ void MotionStepBlendDynamicRotate(void *data) {
             units.z = MOTION_RADIANS_TO_UNITS(rotation->z);
             if (s_isWaiting[index] != 0) {
                 if (s_hasBlended[index] == 0) {
-                    lbl_805F13A8->GetTop()->SetIdentity();
+                    g_motionMatrixStack->GetTop()->SetIdentity();
                     if (units.z != 0) {
-                        lbl_805F13A8->GetTop()->RotateZ(MOTION_UNITS_TO_RADIANS(units.z));
+                        g_motionMatrixStack->GetTop()->RotateZ(MOTION_UNITS_TO_RADIANS(units.z));
                     }
                     if (units.y != 0) {
-                        lbl_805F13A8->GetTop()->RotateY(MOTION_UNITS_TO_RADIANS(units.y));
+                        g_motionMatrixStack->GetTop()->RotateY(MOTION_UNITS_TO_RADIANS(units.y));
                     }
                     if (units.x != 0) {
-                        lbl_805F13A8->GetTop()->RotateX(MOTION_UNITS_TO_RADIANS(units.x));
+                        g_motionMatrixStack->GetTop()->RotateX(MOTION_UNITS_TO_RADIANS(units.x));
                     }
-                    s_blendedMatrices[index] = *lbl_805F13A8->GetTop();
+                    s_blendedMatrices[index] = *g_motionMatrixStack->GetTop();
                     s_hasBlended[index] = 1;
                 }
                 continue;
@@ -1170,23 +1170,23 @@ void MotionStepBlendDynamicRotate(void *data) {
             if (s_hasBlended[index] != 0) {
                 value = &s_blendedMatrices[index];
             } else {
-                lbl_805F13A8->GetTop()->SetIdentity();
+                g_motionMatrixStack->GetTop()->SetIdentity();
                 if (units.z != 0) {
-                    lbl_805F13A8->GetTop()->RotateZ(MOTION_UNITS_TO_RADIANS(units.z));
+                    g_motionMatrixStack->GetTop()->RotateZ(MOTION_UNITS_TO_RADIANS(units.z));
                 }
                 if (units.y != 0) {
-                    lbl_805F13A8->GetTop()->RotateY(MOTION_UNITS_TO_RADIANS(units.y));
+                    g_motionMatrixStack->GetTop()->RotateY(MOTION_UNITS_TO_RADIANS(units.y));
                 }
                 if (units.x != 0) {
-                    lbl_805F13A8->GetTop()->RotateX(MOTION_UNITS_TO_RADIANS(units.x));
+                    g_motionMatrixStack->GetTop()->RotateX(MOTION_UNITS_TO_RADIANS(units.x));
                 }
-                current = *lbl_805F13A8->GetTop();
+                current = *g_motionMatrixStack->GetTop();
                 value = &current;
             }
             MotionBlend *blend = MOTION_POINTER(MotionBlend, data, index * 2 + 1);
             if (blend->flags & MOTION_BLEND_FLAG_1) {
                 if (i == 0) {
-                    fn_8041116C(previous, &state->matrix);
+                    MotionMatrixNormalizeAxes(previous, &state->matrix);
                 }
                 MotionBlendMatrixRotation(destination, value, previous, s_ratios[index]);
             } else {
@@ -1194,8 +1194,8 @@ void MotionStepBlendDynamicRotate(void *data) {
             }
         }
     } while (pending);
-    lbl_805F13A8->Pop();
-    lbl_805F13A8->GetTop()->Multiply(result);
+    g_motionMatrixStack->Pop();
+    g_motionMatrixStack->GetTop()->Multiply(result);
 }
 
 void MotionStepBlendDynamicScale(void *data) {
@@ -1279,7 +1279,7 @@ void MotionStepBlendDynamicScale(void *data) {
             MotionBlend *blend = MOTION_POINTER(MotionBlend, data, index * 2 + 1);
             if (blend->flags & MOTION_BLEND_FLAG_1) {
                 if (i == 0) {
-                    fn_80411328(&result, &state->matrix);
+                    MotionMatrixGetScale(&result, &state->matrix);
                     previous = &result;
                 }
                 InterpolateVector(destination, value, previous, s_ratios[index]);
@@ -1289,7 +1289,7 @@ void MotionStepBlendDynamicScale(void *data) {
         }
     } while (pending);
     if (result.x != 1.0f || result.y != 1.0f || result.z != 1.0f) {
-        lbl_805F13A8->GetTop()->Scale(result);
+        g_motionMatrixStack->GetTop()->Scale(result);
     }
 }
 
@@ -1383,7 +1383,7 @@ void MotionStepBlendDynamicPreScale(void *data) {
         }
     } while (pending);
     if (result.x != 1.0f || result.y != 1.0f || result.z != 1.0f) {
-        lbl_805F13A8->GetTop()->Scale(result);
+        g_motionMatrixStack->GetTop()->Scale(result);
     }
 }
 
@@ -2012,7 +2012,7 @@ _stMtnPlayWork *MotionCreatePlayWorkFromPack(PackEntryInfo *info, int playerCoun
                          playerCount * sizeof(int) * 2 + playerCount * sizeof(int) +
                          playerCount * sizeof(int) * 2 + playerCount * sizeof(MotionBlend) +
                          info->nodeCount * sizeof(MotionNodeEntry) * playerCount + nodeBytes;
-    _stMtnPlayWork *control = (_stMtnPlayWork *)fn_80411134(1, bytes);
+    _stMtnPlayWork *control = (_stMtnPlayWork *)MotionCalloc(1, bytes);
     if (control == 0) {
         printf("Cannot get PlayWork.\n");
         return 0;
@@ -2063,24 +2063,24 @@ _stMtnPlayWork *MotionCreatePlayWorkFromPack(PackEntryInfo *info, int playerCoun
         CreateTracks(control->players[i].tracks, root);
     }
     CreateNodes(control, blends, entries, root);
-    lbl_805F13A8->Push();
-    lbl_805F13A8->GetTop()->SetIdentity();
+    g_motionMatrixStack->Push();
+    g_motionMatrixStack->GetTop()->SetIdentity();
     MotionTransform *transform = control->transforms;
     for (i = 0; i < control->transformCount; i++) {
-        transform->matrix = *lbl_805F13A8->GetTop();
-        transform->state.matrix = *lbl_805F13A8->GetTop();
+        transform->matrix = *g_motionMatrixStack->GetTop();
+        transform->state.matrix = *g_motionMatrixStack->GetTop();
         transform++;
     }
-    control->matrix = *lbl_805F13A8->GetTop();
-    control->lastMatrix = *lbl_805F13A8->GetTop();
-    control->unknown30 = *lbl_805F13A8->GetTop();
-    control->unknown60 = *lbl_805F13A8->GetTop();
+    control->matrix = *g_motionMatrixStack->GetTop();
+    control->lastMatrix = *g_motionMatrixStack->GetTop();
+    control->unknown30 = *g_motionMatrixStack->GetTop();
+    control->unknown60 = *g_motionMatrixStack->GetTop();
     for (i = 0; i < playerCount; i++) {
-        control->players[i].unknown30 = *lbl_805F13A8->GetTop();
-        control->players[i].unknown00 = *lbl_805F13A8->GetTop();
-        control->players[i].unknown60 = *lbl_805F13A8->GetTop();
+        control->players[i].unknown30 = *g_motionMatrixStack->GetTop();
+        control->players[i].unknown00 = *g_motionMatrixStack->GetTop();
+        control->players[i].unknown60 = *g_motionMatrixStack->GetTop();
     }
-    lbl_805F13A8->Pop();
+    g_motionMatrixStack->Pop();
     for (i = 0; i < playerCount; i++) {
         MotionResetNodeBlendRatios(control->rootNode, i);
     }
@@ -2125,14 +2125,14 @@ void stMtnDestroyPlayWork(_stMtnPlayWork *control) {
                 fn_80413240(player->motionId);
             }
         }
-        fn_804110FC(control);
+        MotionFree(control);
     }
 }
 
 /* For the tracks of a player in the steps of every node of the tree below (and including) a node:
  * sets the vector of the track of MOTION_NODE_TRACK_400 to 1 and the vectors of the other tracks to
  * rows 0, 1 and 2 of the node's definition (all four values of row 1, the fourth into unknown0C),
- * and runs fn_80413E10 on all their curves. */
+ * and runs MotionKeyCursorClear on all their curves. */
 void MotionResetPlayerTracks(MotionNode *node, int playerIndex) {
     MotionNodeStep *step = node->steps;
     MotionVectorTrack *vector;
@@ -2146,9 +2146,9 @@ void MotionResetPlayerTracks(MotionNode *node, int playerIndex) {
         vector = track->data.vector;
         vector->value.x = vector->value.y = vector->value.z = 1.0f;
         MotionKeyCursor *curves = vector->curves;
-        fn_80413E10(&curves[0]);
-        fn_80413E10(&curves[1]);
-        fn_80413E10(&curves[2]);
+        MotionKeyCursorClear(&curves[0]);
+        MotionKeyCursorClear(&curves[1]);
+        MotionKeyCursorClear(&curves[2]);
         step = step->next;
     }
     if (node->flags & MOTION_NODE_SCALED_TRACK) {
@@ -2157,9 +2157,9 @@ void MotionResetPlayerTracks(MotionNode *node, int playerIndex) {
         scaled = track->data.scaled;
         memcpy(&scaled->value, node->definition->rows[0], sizeof(Vector3));
         MotionKeyCursor *curves = scaled->curves;
-        fn_80413E10(&curves[0]);
-        fn_80413E10(&curves[1]);
-        fn_80413E10(&curves[2]);
+        MotionKeyCursorClear(&curves[0]);
+        MotionKeyCursorClear(&curves[1]);
+        MotionKeyCursorClear(&curves[2]);
     }
     step = step->next;
     if (!(node->flags & MOTION_NODE_TRACK_40) && (node->flags & MOTION_NODE_REFLECTED_TRACK)) {
@@ -2168,9 +2168,9 @@ void MotionResetPlayerTracks(MotionNode *node, int playerIndex) {
         reflected = track->data.reflected;
         memcpy(reflected, node->definition->rows[1], sizeof(node->definition->rows[1]));
         MotionKeyCursor *curves = reflected->curves;
-        fn_80413E10(&curves[0]);
-        fn_80413E10(&curves[1]);
-        fn_80413E10(&curves[2]);
+        MotionKeyCursorClear(&curves[0]);
+        MotionKeyCursorClear(&curves[1]);
+        MotionKeyCursorClear(&curves[2]);
     }
     step = step->next;
     if (node->flags & MOTION_NODE_TRACK_380) {
@@ -2179,9 +2179,9 @@ void MotionResetPlayerTracks(MotionNode *node, int playerIndex) {
         vector = track->data.vector;
         memcpy(&vector->value, node->definition->rows[2], sizeof(Vector3));
         MotionKeyCursor *curves = vector->curves;
-        fn_80413E10(&curves[0]);
-        fn_80413E10(&curves[1]);
-        fn_80413E10(&curves[2]);
+        MotionKeyCursorClear(&curves[0]);
+        MotionKeyCursorClear(&curves[1]);
+        MotionKeyCursorClear(&curves[2]);
     }
     if (node->first != 0) {
         MotionResetPlayerTracks(node->first, playerIndex);
@@ -2210,11 +2210,11 @@ void MotionBindMotionCurves(_stMtnPlayWork *control, PackNode *definition, int p
             vector = track->data.vector;
             curves = vector->curves;
             memcpy(&vector->value, node->definition->rows[2], sizeof(Vector3));
-            fn_80413E38(&curves[0], fn_804124DC(motionId));
+            MotionKeyCursorInit(&curves[0], fn_804124DC(motionId));
             motionId = 0;
-            fn_80413E38(&curves[1], fn_804124DC(motionId));
+            MotionKeyCursorInit(&curves[1], fn_804124DC(motionId));
             motionId = 0;
-            fn_80413E38(&curves[2], fn_804124DC(motionId));
+            MotionKeyCursorInit(&curves[2], fn_804124DC(motionId));
             motionId = 0;
             step = step->next;
         } else {
@@ -2235,15 +2235,15 @@ void MotionBindMotionCurves(_stMtnPlayWork *control, PackNode *definition, int p
             curves = scaled->curves;
             memcpy(&scaled->value, node->definition->rows[0], sizeof(Vector3));
             if (definition->values[1] & 0x1) {
-                fn_80413E38(&curves[0], fn_804124DC(motionId));
+                MotionKeyCursorInit(&curves[0], fn_804124DC(motionId));
                 motionId = 0;
             }
             if (definition->values[1] & 0x2) {
-                fn_80413E38(&curves[1], fn_804124DC(motionId));
+                MotionKeyCursorInit(&curves[1], fn_804124DC(motionId));
                 motionId = 0;
             }
             if (definition->values[1] & 0x4) {
-                fn_80413E38(&curves[2], fn_804124DC(motionId));
+                MotionKeyCursorInit(&curves[2], fn_804124DC(motionId));
                 motionId = 0;
             }
         } else {
@@ -2273,15 +2273,15 @@ void MotionBindMotionCurves(_stMtnPlayWork *control, PackNode *definition, int p
             curves = reflected->curves;
             memcpy(reflected, node->definition->rows[1], sizeof(node->definition->rows[1]));
             if (definition->values[1] & 0x8) {
-                fn_80413E38(&curves[0], fn_804124DC(motionId));
+                MotionKeyCursorInit(&curves[0], fn_804124DC(motionId));
                 motionId = 0;
             }
             if (definition->values[1] & 0x10) {
-                fn_80413E38(&curves[1], fn_804124DC(motionId));
+                MotionKeyCursorInit(&curves[1], fn_804124DC(motionId));
                 motionId = 0;
             }
             if (definition->values[1] & 0x20) {
-                fn_80413E38(&curves[2], fn_804124DC(motionId));
+                MotionKeyCursorInit(&curves[2], fn_804124DC(motionId));
                 motionId = 0;
             }
         } else {
@@ -2310,15 +2310,15 @@ void MotionBindMotionCurves(_stMtnPlayWork *control, PackNode *definition, int p
             curves = vector->curves;
             memcpy(&vector->value, node->definition->rows[2], sizeof(Vector3));
             if (definition->values[1] & 0x80) {
-                fn_80413E38(&curves[0], fn_804124DC(motionId));
+                MotionKeyCursorInit(&curves[0], fn_804124DC(motionId));
                 motionId = 0;
             }
             if (definition->values[1] & 0x100) {
-                fn_80413E38(&curves[1], fn_804124DC(motionId));
+                MotionKeyCursorInit(&curves[1], fn_804124DC(motionId));
                 motionId = 0;
             }
             if (definition->values[1] & 0x200) {
-                fn_80413E38(&curves[2], fn_804124DC(motionId));
+                MotionKeyCursorInit(&curves[2], fn_804124DC(motionId));
                 motionId = 0;
             }
         } else {
@@ -2359,7 +2359,7 @@ int MotionBindMotion(_stMtnPlayWork *control, int playerIndex, unsigned short mo
     }
     control->players[playerIndex].firstFrame = range->startFrame;
     control->players[playerIndex].lastFrame = range->endFrame;
-    fn_8041575C(range);
+    MotionPlaybackSetRange(range);
     id = fn_804123DC(motionId);
     info = fn_804106FC(id);
     if (info == 0) {
@@ -2374,8 +2374,8 @@ int MotionBindMotion(_stMtnPlayWork *control, int playerIndex, unsigned short mo
     return 1;
 }
 
-/* Runs fn_80413B30 on the curves whose position is set, of the tracks of a player in the steps of
- * a node. */
+/* Runs MotionKeyCursorRewind on the curves whose position is set, of the tracks of a player in
+ * the steps of a node. */
 void MotionResetNodeCurves(MotionNode *node, int playerIndex) {
     MotionNodeStep *step = node->steps;
     MotionStepTrack *track;
@@ -2386,13 +2386,13 @@ void MotionResetNodeCurves(MotionNode *node, int playerIndex) {
         track += playerIndex;
         curves = track->data.vector->curves;
         if (curves[0].position != 0) {
-            fn_80413B30(&curves[0]);
+            MotionKeyCursorRewind(&curves[0]);
         }
         if (curves[1].position != 0) {
-            fn_80413B30(&curves[1]);
+            MotionKeyCursorRewind(&curves[1]);
         }
         if (curves[2].position != 0) {
-            fn_80413B30(&curves[2]);
+            MotionKeyCursorRewind(&curves[2]);
         }
         step = step->next;
     }
@@ -2401,13 +2401,13 @@ void MotionResetNodeCurves(MotionNode *node, int playerIndex) {
         track += playerIndex;
         curves = track->data.scaled->curves;
         if (curves[0].position != 0) {
-            fn_80413B30(&curves[0]);
+            MotionKeyCursorRewind(&curves[0]);
         }
         if (curves[1].position != 0) {
-            fn_80413B30(&curves[1]);
+            MotionKeyCursorRewind(&curves[1]);
         }
         if (curves[2].position != 0) {
-            fn_80413B30(&curves[2]);
+            MotionKeyCursorRewind(&curves[2]);
         }
     }
     step = step->next;
@@ -2416,13 +2416,13 @@ void MotionResetNodeCurves(MotionNode *node, int playerIndex) {
         track += playerIndex;
         curves = track->data.reflected->curves;
         if (curves[0].position != 0) {
-            fn_80413B30(&curves[0]);
+            MotionKeyCursorRewind(&curves[0]);
         }
         if (curves[1].position != 0) {
-            fn_80413B30(&curves[1]);
+            MotionKeyCursorRewind(&curves[1]);
         }
         if (curves[2].position != 0) {
-            fn_80413B30(&curves[2]);
+            MotionKeyCursorRewind(&curves[2]);
         }
     }
     step = step->next;
@@ -2431,13 +2431,13 @@ void MotionResetNodeCurves(MotionNode *node, int playerIndex) {
         track += playerIndex;
         curves = track->data.vector->curves;
         if (curves[0].position != 0) {
-            fn_80413B30(&curves[0]);
+            MotionKeyCursorRewind(&curves[0]);
         }
         if (curves[1].position != 0) {
-            fn_80413B30(&curves[1]);
+            MotionKeyCursorRewind(&curves[1]);
         }
         if (curves[2].position != 0) {
-            fn_80413B30(&curves[2]);
+            MotionKeyCursorRewind(&curves[2]);
         }
     }
 }
@@ -2456,7 +2456,7 @@ void MotionResetTreeCurves(MotionNode *node, int playerIndex) {
 /* Hands the range of a player to the curve state and runs MotionResetNodeCurves for every node of
  * the tree. */
 void MotionResetPlayerCurves(_stMtnPlayWork *control, int playerIndex) {
-    fn_8041575C(&control->players[playerIndex].range);
+    MotionPlaybackSetRange(&control->players[playerIndex].range);
     MotionResetTreeCurves(control->rootNode, playerIndex);
 }
 
@@ -2642,10 +2642,10 @@ void MotionCaptureNodeStates(_stMtnPlayWork *control, MotionNode *node) {
     if (node->definition->values[0] == 1 &&
         (node->definition->values[1] & MOTION_NODE_SCALED_TRACK)) {
         useInverse = 1;
-        lbl_805F13A8->Push();
-        lbl_805F13A8->GetTop()->Invert();
-        inverse = *lbl_805F13A8->GetTop();
-        lbl_805F13A8->Pop();
+        g_motionMatrixStack->Push();
+        g_motionMatrixStack->GetTop()->Invert();
+        inverse = *g_motionMatrixStack->GetTop();
+        g_motionMatrixStack->Pop();
     }
     for (int i = 0; i < control->playerList.count; i++) {
         int index = control->playerList.listedIndices[i];
@@ -2661,18 +2661,18 @@ void MotionCaptureNodeStates(_stMtnPlayWork *control, MotionNode *node) {
     }
     if (node->transform != 0) {
         if (!useInverse) {
-            lbl_805F13A8->GetTop()->SetIdentity();
+            g_motionMatrixStack->GetTop()->SetIdentity();
         }
         if (node->flags & MOTION_NODE_TRACK_400) {
             Vector3 *scale = &step->data.state->unknown30.value;
-            lbl_805F13A8->Push();
-            lbl_805F13A8->GetTop()->SetIdentity();
+            g_motionMatrixStack->Push();
+            g_motionMatrixStack->GetTop()->SetIdentity();
             if (step->apply != 0) {
                 step->apply(&step->data);
             }
-            scaleMatrix = *lbl_805F13A8->GetTop();
-            fn_80411328(scale, &scaleMatrix);
-            lbl_805F13A8->Pop();
+            scaleMatrix = *g_motionMatrixStack->GetTop();
+            MotionMatrixGetScale(scale, &scaleMatrix);
+            g_motionMatrixStack->Pop();
             step = step->next;
         } else {
             MotionTransformState *state = step->data.state;
@@ -2686,14 +2686,14 @@ void MotionCaptureNodeStates(_stMtnPlayWork *control, MotionNode *node) {
             }
         }
         if (useInverse) {
-            lbl_805F13A8->Push();
-            matrix = *lbl_805F13A8->GetTop();
-            *lbl_805F13A8->GetTop() = inverse;
-            lbl_805F13A8->GetTop()->Multiply(matrix);
-            node->transform->state.matrix = *lbl_805F13A8->GetTop();
-            lbl_805F13A8->Pop();
+            g_motionMatrixStack->Push();
+            matrix = *g_motionMatrixStack->GetTop();
+            *g_motionMatrixStack->GetTop() = inverse;
+            g_motionMatrixStack->GetTop()->Multiply(matrix);
+            node->transform->state.matrix = *g_motionMatrixStack->GetTop();
+            g_motionMatrixStack->Pop();
         } else {
-            node->transform->state.matrix = *lbl_805F13A8->GetTop();
+            node->transform->state.matrix = *g_motionMatrixStack->GetTop();
         }
     }
     if (node->first != 0) {
@@ -2827,10 +2827,10 @@ void MotionCaptureBlendSnapshot(_stMtnPlayWork *control) {
         }
         s_ratios[index] = control->players[index].blend->ratioSecond;
     }
-    lbl_805F13A8->Push();
-    *lbl_805F13A8->GetTop() = control->unknown30;
+    g_motionMatrixStack->Push();
+    *g_motionMatrixStack->GetTop() = control->unknown30;
     MotionCaptureNodeStates(control, control->rootNode);
-    lbl_805F13A8->Pop();
+    g_motionMatrixStack->Pop();
     control->playerList.count = playerCount;
 }
 
@@ -3095,19 +3095,19 @@ void MotionEvalRootTrack(Vector3 *result, MotionPlayer *player, MotionRange *ran
     MotionKeyCursor *curves = track->curves;
 
     if (range->speed >= 0.0f) {
-        s_evaluateValue = fn_8041525C;
-        s_evaluateSlope = fn_80414FD0;
-        s_evaluateValueAndSlope = fn_80414CBC;
+        s_evaluateValue = MotionKeyCursorEvalValueForward;
+        s_evaluateSlope = MotionKeyCursorEvalSlopeForward;
+        s_evaluateValueAndSlope = MotionKeyCursorEvalBothForward;
     } else if (range->speed < 0.0f) {
-        s_evaluateValue = fn_804149E0;
-        s_evaluateSlope = fn_8041474C;
-        s_evaluateValueAndSlope = fn_80414438;
+        s_evaluateValue = MotionKeyCursorEvalValueBackward;
+        s_evaluateSlope = MotionKeyCursorEvalSlopeBackward;
+        s_evaluateValueAndSlope = MotionKeyCursorEvalBothBackward;
     }
-    fn_8041575C(range);
+    MotionPlaybackSetRange(range);
     *result = track->value;
     if (curves[0].position != 0) {
         if (reset) {
-            fn_80413B30(&curves[0]);
+            MotionKeyCursorRewind(&curves[0]);
         }
         result->x = s_evaluateValue(&curves[0]);
         if (track->scale > 0.0f) {
@@ -3119,7 +3119,7 @@ void MotionEvalRootTrack(Vector3 *result, MotionPlayer *player, MotionRange *ran
     }
     if (curves[1].position != 0) {
         if (reset) {
-            fn_80413B30(&curves[1]);
+            MotionKeyCursorRewind(&curves[1]);
         }
         result->y = s_evaluateValue(&curves[1]);
         if (track->scale > 0.0f) {
@@ -3128,7 +3128,7 @@ void MotionEvalRootTrack(Vector3 *result, MotionPlayer *player, MotionRange *ran
     }
     if (curves[2].position != 0) {
         if (reset) {
-            fn_80413B30(&curves[2]);
+            MotionKeyCursorRewind(&curves[2]);
         }
         result->z = s_evaluateValue(&curves[2]);
         if (track->scale > 0.0f) {
@@ -3162,32 +3162,32 @@ void MotionSyncBlendRootOffset(_stMtnPlayWork *control, int playerIndex) {
                         (other->stateFlags & MOTION_PLAYER_PLACE)) {
                         player->unknownB0.value = other->unknownB0.value;
                     } else {
-                        lbl_805F13A8->Push();
-                        lbl_805F13A8->GetTop()->SetIdentity();
-                        lbl_805F13A8->GetTop()->Translate(other->unknownB0.value);
-                        lbl_805F13A8->GetTop()->Multiply(other->unknown60);
-                        lbl_805F13A8->GetTop()->Translate(other->unknownD0.value);
+                        g_motionMatrixStack->Push();
+                        g_motionMatrixStack->GetTop()->SetIdentity();
+                        g_motionMatrixStack->GetTop()->Translate(other->unknownB0.value);
+                        g_motionMatrixStack->GetTop()->Multiply(other->unknown60);
+                        g_motionMatrixStack->GetTop()->Translate(other->unknownD0.value);
                         offset.x = -player->unknownD0.value.x;
                         offset.y = -player->unknownD0.value.y;
                         offset.z = -player->unknownD0.value.z;
-                        lbl_805F13A8->GetTop()->Translate(offset);
-                        fn_804114D0(&player->unknownB0.value, 0);
-                        lbl_805F13A8->Pop();
+                        g_motionMatrixStack->GetTop()->Translate(offset);
+                        MotionMatrixGetTranslation(&player->unknownB0.value, 0);
+                        g_motionMatrixStack->Pop();
                     }
                     player->unknownC0.value = other->unknownC0.value;
                     player->unknown60 = other->unknown60;
                 } else {
-                    lbl_805F13A8->Push();
-                    *lbl_805F13A8->GetTop() = other->unknown00;
+                    g_motionMatrixStack->Push();
+                    *g_motionMatrixStack->GetTop() = other->unknown00;
                     MotionEvalRootTrack(&offset, other, &other->range, 0);
-                    lbl_805F13A8->GetTop()->Translate(offset);
+                    g_motionMatrixStack->GetTop()->Translate(offset);
                     MotionEvalRootTrack(&player->unknownD0.value, player, &range, 0);
                     offset.x = -player->unknownD0.value.x;
                     offset.y = -player->unknownD0.value.y;
                     offset.z = -player->unknownD0.value.z;
-                    lbl_805F13A8->GetTop()->Translate(offset);
-                    player->unknown00 = *lbl_805F13A8->GetTop();
-                    lbl_805F13A8->Pop();
+                    g_motionMatrixStack->GetTop()->Translate(offset);
+                    player->unknown00 = *g_motionMatrixStack->GetTop();
+                    g_motionMatrixStack->Pop();
                     player->flags &= ~MOTION_PLAYER_FLAG_80000;
                 }
             }
@@ -3503,15 +3503,15 @@ void MotionAdvancePlayers(_stMtnPlayWork *control) {
                             if (!(control->flags & MOTION_CONTROL_Y_MOVE)) {
                                 offset.y = 0.0f;
                             }
-                            lbl_805F13A8->Push();
-                            *lbl_805F13A8->GetTop() = player->unknown00;
+                            g_motionMatrixStack->Push();
+                            *g_motionMatrixStack->GetTop() = player->unknown00;
                             while (range->currentFrame >= range->endFrame) {
                                 range->currentFrame -= range->endFrame - range->startFrame;
                                 player->unknownD0.value = player->unknownD0.value - offset;
-                                lbl_805F13A8->GetTop()->Translate(offset);
+                                g_motionMatrixStack->GetTop()->Translate(offset);
                             }
-                            player->unknown00 = *lbl_805F13A8->GetTop();
-                            lbl_805F13A8->Pop();
+                            player->unknown00 = *g_motionMatrixStack->GetTop();
+                            g_motionMatrixStack->Pop();
                         } else {
                             while (range->currentFrame >= range->endFrame) {
                                 range->currentFrame -= range->endFrame - range->startFrame;
@@ -3533,15 +3533,15 @@ void MotionAdvancePlayers(_stMtnPlayWork *control) {
                             if (!(control->flags & MOTION_CONTROL_Y_MOVE)) {
                                 offset.y = 0.0f;
                             }
-                            lbl_805F13A8->Push();
-                            *lbl_805F13A8->GetTop() = player->unknown00;
+                            g_motionMatrixStack->Push();
+                            *g_motionMatrixStack->GetTop() = player->unknown00;
                             while (range->currentFrame <= range->startFrame) {
                                 range->currentFrame += range->endFrame - range->startFrame;
                                 player->unknownD0.value = player->unknownD0.value - offset;
-                                lbl_805F13A8->GetTop()->Translate(offset);
+                                g_motionMatrixStack->GetTop()->Translate(offset);
                             }
-                            player->unknown00 = *lbl_805F13A8->GetTop();
-                            lbl_805F13A8->Pop();
+                            player->unknown00 = *g_motionMatrixStack->GetTop();
+                            g_motionMatrixStack->Pop();
                         } else {
                             while (range->currentFrame <= range->startFrame) {
                                 range->currentFrame += range->endFrame - range->startFrame;
@@ -3586,22 +3586,22 @@ void MotionEvaluateTracks(_stMtnPlayWork *control) {
         player = &control->players[playerIndex];
         if (player->flags & MOTION_PLAYER_ACTIVE) {
             if (player->range.speed >= 0.0f) {
-                s_evaluateValue = fn_8041525C;
-                s_evaluateSlope = fn_80414FD0;
-                s_evaluateValueAndSlope = fn_80414CBC;
+                s_evaluateValue = MotionKeyCursorEvalValueForward;
+                s_evaluateSlope = MotionKeyCursorEvalSlopeForward;
+                s_evaluateValueAndSlope = MotionKeyCursorEvalBothForward;
             } else if (player->range.speed < 0.0f) {
-                s_evaluateValue = fn_804149E0;
-                s_evaluateSlope = fn_8041474C;
-                s_evaluateValueAndSlope = fn_80414438;
+                s_evaluateValue = MotionKeyCursorEvalValueBackward;
+                s_evaluateSlope = MotionKeyCursorEvalSlopeBackward;
+                s_evaluateValueAndSlope = MotionKeyCursorEvalBothBackward;
             }
 
             if (control->flags & MOTION_CONTROL_WHOLE_FRAMES) {
                 MotionRange range = player->range;
 
                 range.currentFrame = (float)(int)range.currentFrame;
-                fn_8041575C(&range);
+                MotionPlaybackSetRange(&range);
             } else {
-                fn_8041575C(&player->range);
+                MotionPlaybackSetRange(&player->range);
             }
 
             for (track = player->tracks; track != 0; track = track->next) {
@@ -3632,7 +3632,7 @@ void MotionEvaluateNodes(_stMtnPlayWork *control, MotionNode *node) {
 #endif
 
     if (node->second != 0) {
-        lbl_805F13A8->Push();
+        g_motionMatrixStack->Push();
     }
     for (int i = 0; i < control->playerList.count; i++) {
         int index = control->playerList.listedIndices[i];
@@ -3654,16 +3654,16 @@ void MotionEvaluateNodes(_stMtnPlayWork *control, MotionNode *node) {
     if (node->callback != 0) {
         _stMtnCallbackParam data;
         data.nodeId = node->definition->id;
-        data.matrix = lbl_805F13A8->GetTop();
+        data.matrix = g_motionMatrixStack->GetTop();
         data.argument = node->callbackArgument;
         node->callback(&data);
     }
     if (node->transform != 0) {
-        node->transform->matrix = *lbl_805F13A8->GetTop();
+        node->transform->matrix = *g_motionMatrixStack->GetTop();
     }
     if (control->flags & MOTION_CONTROL_CALCMAT_SKIP) {
         if (node->second != 0) {
-            lbl_805F13A8->Pop();
+            g_motionMatrixStack->Pop();
         }
     } else {
         if (node->first != 0) {
@@ -3679,15 +3679,15 @@ void MotionEvaluateNodes(_stMtnPlayWork *control, MotionNode *node) {
             }
         }
         if (node->second != 0) {
-            lbl_805F13A8->Pop();
+            g_motionMatrixStack->Pop();
             MotionEvaluateNodes(control, node->second);
         }
     }
 }
 
 void MotionUpdateTransforms(_stMtnPlayWork *control) {
-    lbl_805F13A8->GetTop()->Translate(control->position.value);
-    lbl_805F13A8->GetTop()->Multiply(control->matrix);
+    g_motionMatrixStack->GetTop()->Translate(control->position.value);
+    g_motionMatrixStack->GetTop()->Multiply(control->matrix);
     if (control->rootNode->definition->values[0] == 1 &&
         (control->rootNode->definition->values[1] & MOTION_NODE_SCALED_TRACK)) {
         int changedPosition = 0;
@@ -3713,7 +3713,7 @@ void MotionUpdateTransforms(_stMtnPlayWork *control) {
                 player->unknownE0.value = track->value;
                 if ((player->flags & MOTION_PLAYER_NOTMOVE) ||
                     (player->stateFlags & MOTION_PLAYER_PLACE)) {
-                    lbl_805F13A8->Push();
+                    g_motionMatrixStack->Push();
                     if (player->flags & MOTION_PLAYER_FLAG_80000) {
                         offset.x = -player->unknownE0.value.x;
                         if (control->flags & MOTION_CONTROL_Y_MOVE) {
@@ -3722,11 +3722,11 @@ void MotionUpdateTransforms(_stMtnPlayWork *control) {
                             offset.y = 0.0f;
                         }
                         offset.z = -player->unknownE0.value.z;
-                        lbl_805F13A8->GetTop()->SetIdentity();
-                        lbl_805F13A8->GetTop()->Translate(player->unknownB0.value);
-                        lbl_805F13A8->GetTop()->Multiply(player->unknown60);
-                        lbl_805F13A8->GetTop()->Translate(offset);
-                        fn_804114D0(&player->unknownB0.value, 0);
+                        g_motionMatrixStack->GetTop()->SetIdentity();
+                        g_motionMatrixStack->GetTop()->Translate(player->unknownB0.value);
+                        g_motionMatrixStack->GetTop()->Multiply(player->unknown60);
+                        g_motionMatrixStack->GetTop()->Translate(offset);
+                        MotionMatrixGetTranslation(&player->unknownB0.value, 0);
                     } else {
                         offset.x = player->unknownD0.value.x - player->unknownE0.value.x;
                         if (control->flags & MOTION_CONTROL_Y_MOVE) {
@@ -3735,15 +3735,15 @@ void MotionUpdateTransforms(_stMtnPlayWork *control) {
                             offset.y = 0.0f;
                         }
                         offset.z = player->unknownD0.value.z - player->unknownE0.value.z;
-                        *lbl_805F13A8->GetTop() = player->unknown00;
-                        lbl_805F13A8->GetTop()->Translate(offset);
-                        player->unknown00 = *lbl_805F13A8->GetTop();
+                        *g_motionMatrixStack->GetTop() = player->unknown00;
+                        g_motionMatrixStack->GetTop()->Translate(offset);
+                        player->unknown00 = *g_motionMatrixStack->GetTop();
                     }
-                    lbl_805F13A8->Pop();
+                    g_motionMatrixStack->Pop();
                 }
             }
         }
-        result = *lbl_805F13A8->GetTop();
+        result = *g_motionMatrixStack->GetTop();
         for (int i = 0; i < control->playerList.count; i++) {
             int index = control->playerList.listedIndices[i];
             if (index == -1) {
@@ -3751,66 +3751,66 @@ void MotionUpdateTransforms(_stMtnPlayWork *control) {
             }
             MotionPlayer *player = &control->players[index];
             if (i == 0 || (player->flags & MOTION_PLAYER_ACTIVE)) {
-                lbl_805F13A8->Push();
+                g_motionMatrixStack->Push();
                 if (player->flags & MOTION_PLAYER_FLAG_80000) {
-                    lbl_805F13A8->GetTop()->SetIdentity();
-                    lbl_805F13A8->GetTop()->Translate(player->unknownB0.value);
-                    lbl_805F13A8->GetTop()->Multiply(player->unknown60);
+                    g_motionMatrixStack->GetTop()->SetIdentity();
+                    g_motionMatrixStack->GetTop()->Translate(player->unknownB0.value);
+                    g_motionMatrixStack->GetTop()->Multiply(player->unknown60);
                 } else {
                     if (changedPosition || changedRotation) {
                         Matrix34 matrix;
                         Matrix34 rotation;
-                        matrix = *lbl_805F13A8->GetTop();
+                        matrix = *g_motionMatrixStack->GetTop();
                         if (changedPosition) {
                             matrix.values[0][3] = control->lastPosition.value.x;
                             matrix.values[1][3] = control->lastPosition.value.y;
                             matrix.values[2][3] = control->lastPosition.value.z;
                         }
                         if (changedRotation) {
-                            lbl_805F13A8->Push();
-                            lbl_805F13A8->GetTop()->SetIdentity();
-                            lbl_805F13A8->GetTop()->Multiply(control->lastMatrix);
-                            rotation = *lbl_805F13A8->GetTop();
-                            lbl_805F13A8->Pop();
-                            fn_804113E8(&matrix, &rotation);
+                            g_motionMatrixStack->Push();
+                            g_motionMatrixStack->GetTop()->SetIdentity();
+                            g_motionMatrixStack->GetTop()->Multiply(control->lastMatrix);
+                            rotation = *g_motionMatrixStack->GetTop();
+                            g_motionMatrixStack->Pop();
+                            MotionMatrixCopyUpper3x3(&matrix, &rotation);
                             player->flags |= MOTION_PLAYER_FLAG_80000;
                             player->flags |= MOTION_PLAYER_FLAG_1000000;
                         }
-                        *lbl_805F13A8->GetTop() = matrix;
+                        *g_motionMatrixStack->GetTop() = matrix;
                     }
-                    lbl_805F13A8->GetTop()->Multiply(player->unknown00);
+                    g_motionMatrixStack->GetTop()->Multiply(player->unknown00);
                 }
-                player->unknown00 = *lbl_805F13A8->GetTop();
+                player->unknown00 = *g_motionMatrixStack->GetTop();
                 result = player->unknown00;
                 s_matrices[i] = result;
-                lbl_805F13A8->Pop();
+                g_motionMatrixStack->Pop();
                 if (i == 0) {
                     if (player->blend->flags & MOTION_BLEND_FLAG_1) {
-                        lbl_805F13A8->Push();
+                        g_motionMatrixStack->Push();
                         if (changedPosition || changedRotation) {
                             Matrix34 matrix;
                             Matrix34 rotation;
-                            matrix = *lbl_805F13A8->GetTop();
+                            matrix = *g_motionMatrixStack->GetTop();
                             if (changedPosition) {
                                 matrix.values[0][3] = control->lastPosition.value.x;
                                 matrix.values[1][3] = control->lastPosition.value.y;
                                 matrix.values[2][3] = control->lastPosition.value.z;
                             }
                             if (changedRotation) {
-                                lbl_805F13A8->Push();
-                                lbl_805F13A8->GetTop()->SetIdentity();
-                                lbl_805F13A8->GetTop()->Multiply(control->lastMatrix);
-                                rotation = *lbl_805F13A8->GetTop();
-                                lbl_805F13A8->Pop();
-                                fn_804113E8(&matrix, &rotation);
+                                g_motionMatrixStack->Push();
+                                g_motionMatrixStack->GetTop()->SetIdentity();
+                                g_motionMatrixStack->GetTop()->Multiply(control->lastMatrix);
+                                rotation = *g_motionMatrixStack->GetTop();
+                                g_motionMatrixStack->Pop();
+                                MotionMatrixCopyUpper3x3(&matrix, &rotation);
                                 control->flags |= 0x10000;
                             }
-                            *lbl_805F13A8->GetTop() = matrix;
+                            *g_motionMatrixStack->GetTop() = matrix;
                         }
-                        lbl_805F13A8->GetTop()->Multiply(control->unknown30);
-                        control->unknown30 = *lbl_805F13A8->GetTop();
+                        g_motionMatrixStack->GetTop()->Multiply(control->unknown30);
+                        control->unknown30 = *g_motionMatrixStack->GetTop();
                         s_matrices[4] = control->unknown30;
-                        lbl_805F13A8->Pop();
+                        g_motionMatrixStack->Pop();
                         MotionBlendMatrix(&result, &result, &control->unknown30,
                                           player->blend->ratioSecond);
                     }
@@ -3820,7 +3820,7 @@ void MotionUpdateTransforms(_stMtnPlayWork *control) {
                 previous = result;
             }
         }
-        *lbl_805F13A8->GetTop() = result;
+        *g_motionMatrixStack->GetTop() = result;
     }
     for (int i = 0; i < control->playerList.count; i++) {
         int index = control->playerList.listedIndices[i];
@@ -3859,11 +3859,11 @@ void MotionFinalizeStep(_stMtnPlayWork *control) {
         control->lastRotation.value = control->rotation.value;
         control->lastMatrix = control->matrix;
     }
-    lbl_805F13A8->Push();
-    lbl_805F13A8->GetTop()->SetIdentity();
-    lbl_805F13A8->GetTop()->Translate(control->position.value);
-    lbl_805F13A8->GetTop()->Multiply(control->matrix);
-    lbl_805F13A8->GetTop()->Invert();
+    g_motionMatrixStack->Push();
+    g_motionMatrixStack->GetTop()->SetIdentity();
+    g_motionMatrixStack->GetTop()->Translate(control->position.value);
+    g_motionMatrixStack->GetTop()->Multiply(control->matrix);
+    g_motionMatrixStack->GetTop()->Invert();
     for (i = 0; i < control->playerList.count; i++) {
         listedIndex = control->playerList.listedIndices[i];
         if (listedIndex == -1) {
@@ -3873,14 +3873,14 @@ void MotionFinalizeStep(_stMtnPlayWork *control) {
         if (i != 0 && !(player->flags & MOTION_PLAYER_ACTIVE)) {
             continue;
         }
-        lbl_805F13A8->Push();
-        lbl_805F13A8->GetTop()->Multiply(player->unknown00);
-        player->unknown00 = *lbl_805F13A8->GetTop();
-        lbl_805F13A8->Pop();
+        g_motionMatrixStack->Push();
+        g_motionMatrixStack->GetTop()->Multiply(player->unknown00);
+        player->unknown00 = *g_motionMatrixStack->GetTop();
+        g_motionMatrixStack->Pop();
         if (player->flags & MOTION_PLAYER_FLAG_1000000) {
             player->unknown30 = player->unknown00;
         } else {
-            fn_804113E8(&player->unknown00, &player->unknown30);
+            MotionMatrixCopyUpper3x3(&player->unknown00, &player->unknown30);
         }
         if (control->rootNode->definition->values[0] == 1 &&
             (control->rootNode->definition->values[1] & MOTION_NODE_SCALED_TRACK)) {
@@ -3897,14 +3897,14 @@ void MotionFinalizeStep(_stMtnPlayWork *control) {
         }
         if (player->blend->flags & MOTION_BLEND_FLAG_1) {
             if (i == 0) {
-                lbl_805F13A8->Push();
-                lbl_805F13A8->GetTop()->Multiply(control->unknown30);
-                control->unknown30 = *lbl_805F13A8->GetTop();
-                lbl_805F13A8->Pop();
+                g_motionMatrixStack->Push();
+                g_motionMatrixStack->GetTop()->Multiply(control->unknown30);
+                control->unknown30 = *g_motionMatrixStack->GetTop();
+                g_motionMatrixStack->Pop();
                 if (control->flags & 0x10000) {
                     control->unknown60 = control->unknown30;
                 } else {
-                    fn_804113E8(&control->unknown30, &control->unknown60);
+                    MotionMatrixCopyUpper3x3(&control->unknown30, &control->unknown60);
                 }
             }
             /* The case without statements is in the original too: the PS2 release compares the type
@@ -3940,21 +3940,21 @@ void MotionFinalizeStep(_stMtnPlayWork *control) {
                 }
                 a = target->unknownF0.value;
                 b = player->unknownF0.value;
-                lbl_805F13A8->Push();
-                *lbl_805F13A8->GetTop() = target->unknown00;
+                g_motionMatrixStack->Push();
+                *g_motionMatrixStack->GetTop() = target->unknown00;
                 offset.x = ratio * (b.x - a.x);
                 offset.y = ratio * (b.y - a.y);
                 offset.z = ratio * (b.z - a.z);
-                lbl_805F13A8->GetTop()->Translate(offset);
-                target->unknown00 = *lbl_805F13A8->GetTop();
-                *lbl_805F13A8->GetTop() = player->unknown00;
+                g_motionMatrixStack->GetTop()->Translate(offset);
+                target->unknown00 = *g_motionMatrixStack->GetTop();
+                *g_motionMatrixStack->GetTop() = player->unknown00;
                 ratio = 1.0f - ratio;
                 offset.x = ratio * (a.x - b.x);
                 offset.y = ratio * (a.y - b.y);
                 offset.z = ratio * (a.z - b.z);
-                lbl_805F13A8->GetTop()->Translate(offset);
-                player->unknown00 = *lbl_805F13A8->GetTop();
-                lbl_805F13A8->Pop();
+                g_motionMatrixStack->GetTop()->Translate(offset);
+                player->unknown00 = *g_motionMatrixStack->GetTop();
+                g_motionMatrixStack->Pop();
                 player->range.speed =
                     (target->range.speed * (player->range.endFrame - player->range.startFrame)) /
                     (target->range.endFrame - target->range.startFrame);
@@ -3973,14 +3973,14 @@ void MotionFinalizeStep(_stMtnPlayWork *control) {
         Vector3 reference;
 
         movement = control->movement.value;
-        fn_8041157C(&movement, 0, &movement);
+        MotionMatrixTransformDirection(&movement, 0, &movement);
         //! @bug The original does not set reference before the last loop, which reads it unset when
         //! the first active player there has a player in unknown0C. Portable builds then leave the
         //! matrix of that player unchanged.
 #ifndef SHADOW_MATCHING
         reference = movement;
 #endif
-        lbl_805F13A8->Push();
+        g_motionMatrixStack->Push();
         MotionPlayerList *players = &control->playerList;
         for (i = 0; i < players->count; i++) {
             index = players->listedIndices[i];
@@ -4025,8 +4025,8 @@ void MotionFinalizeStep(_stMtnPlayWork *control) {
                 }
                 player = &control->players[index];
                 offset = player->unknownF0.value;
-                *lbl_805F13A8->GetTop() = player->unknown00;
-                fn_8041157C(&offset, 0, &offset);
+                *g_motionMatrixStack->GetTop() = player->unknown00;
+                MotionMatrixTransformDirection(&offset, 0, &offset);
                 if (s_isWaiting[index] != 0) {
                     if (s_hasBlended[index] == 0) {
                         s_blendedVectors[index] = offset;
@@ -4072,10 +4072,10 @@ void MotionFinalizeStep(_stMtnPlayWork *control) {
                 continue;
             }
             if (i == 0) {
-                lbl_805F13A8->GetTop()->SetIdentity();
-                lbl_805F13A8->GetTop()->Translate(movement);
-                lbl_805F13A8->GetTop()->Multiply(control->unknown30);
-                control->unknown30 = *lbl_805F13A8->GetTop();
+                g_motionMatrixStack->GetTop()->SetIdentity();
+                g_motionMatrixStack->GetTop()->Translate(movement);
+                g_motionMatrixStack->GetTop()->Multiply(control->unknown30);
+                control->unknown30 = *g_motionMatrixStack->GetTop();
             }
             if (control->playerList.unknown0C[listedIndex] == -1) {
                 reference = s_blendedVectors[listedIndex];
@@ -4083,14 +4083,14 @@ void MotionFinalizeStep(_stMtnPlayWork *control) {
             offset.x = movement.x - reference.x;
             offset.y = movement.y - reference.y;
             offset.z = movement.z - reference.z;
-            lbl_805F13A8->GetTop()->SetIdentity();
-            lbl_805F13A8->GetTop()->Translate(offset);
-            lbl_805F13A8->GetTop()->Multiply(player->unknown00);
-            player->unknown00 = *lbl_805F13A8->GetTop();
+            g_motionMatrixStack->GetTop()->SetIdentity();
+            g_motionMatrixStack->GetTop()->Translate(offset);
+            g_motionMatrixStack->GetTop()->Multiply(player->unknown00);
+            player->unknown00 = *g_motionMatrixStack->GetTop();
         }
-        lbl_805F13A8->Pop();
+        g_motionMatrixStack->Pop();
     }
-    lbl_805F13A8->Pop();
+    g_motionMatrixStack->Pop();
     for (i = 0; i < control->playerList.count; i++) {
         player = &control->players[i];
         player->requestedMotionId = 0;
@@ -4162,19 +4162,19 @@ void stMtnSetPositionAndRotation(_stMtnPlayWork *control, const Vector3 *positio
     }
     control->rotation.value = *rotation;
 
-    lbl_805F13A8->Push();
-    lbl_805F13A8->GetTop()->SetIdentity();
+    g_motionMatrixStack->Push();
+    g_motionMatrixStack->GetTop()->SetIdentity();
     if (rotationOrder != 1) {
-        lbl_805F13A8->GetTop()->RotateZ(rotation->z);
-        lbl_805F13A8->GetTop()->RotateY(rotation->y);
-        lbl_805F13A8->GetTop()->RotateX(rotation->x);
+        g_motionMatrixStack->GetTop()->RotateZ(rotation->z);
+        g_motionMatrixStack->GetTop()->RotateY(rotation->y);
+        g_motionMatrixStack->GetTop()->RotateX(rotation->x);
     } else {
-        lbl_805F13A8->GetTop()->RotateY(rotation->y);
-        lbl_805F13A8->GetTop()->RotateX(rotation->x);
-        lbl_805F13A8->GetTop()->RotateZ(rotation->z);
+        g_motionMatrixStack->GetTop()->RotateY(rotation->y);
+        g_motionMatrixStack->GetTop()->RotateX(rotation->x);
+        g_motionMatrixStack->GetTop()->RotateZ(rotation->z);
     }
-    control->matrix = *lbl_805F13A8->GetTop();
-    lbl_805F13A8->Pop();
+    control->matrix = *g_motionMatrixStack->GetTop();
+    g_motionMatrixStack->Pop();
 }
 
 /* The same as stMtnSetMatrix without setting the position. */
@@ -4969,15 +4969,15 @@ void stMtnUpdatePlayWork(_stMtnPlayWork *control) {
         return;
     }
 
-    lbl_805F13A8->Push();
-    lbl_805F13A8->GetTop()->SetIdentity();
+    g_motionMatrixStack->Push();
+    g_motionMatrixStack->GetTop()->SetIdentity();
     UpdatePlayers(control);
     MotionApplyPlayerRequests(control);
     MotionAdvancePlayers(control);
     MotionEvaluateTracks(control);
     MotionUpdateTransforms(control);
     MotionFinalizeStep(control);
-    lbl_805F13A8->Pop();
+    g_motionMatrixStack->Pop();
 }
 
 /* The transform of the node with an id in the tree of a control, or null. */
@@ -5063,14 +5063,14 @@ void stMtnTranslate(_stMtnPlayWork *control, const Vector3 *offset) {
         transform++;
     }
 
-    fn_80411548(&control->translation.value, &control->translation.value, offset);
+    MotionVectorAdd(&control->translation.value, &control->translation.value, offset);
     definition = control->rootNode->definition;
     if (definition->values[0] == 1 && (definition->values[1] & MOTION_NODE_SCALED_TRACK)) {
-        fn_80411548(&control->rootPosition.value, &control->rootPosition.value, offset);
-        fn_80411548(&control->position.value, &control->position.value, offset);
-        fn_80411548(&control->lastPosition.value, &control->lastPosition.value, offset);
+        MotionVectorAdd(&control->rootPosition.value, &control->rootPosition.value, offset);
+        MotionVectorAdd(&control->position.value, &control->position.value, offset);
+        MotionVectorAdd(&control->lastPosition.value, &control->lastPosition.value, offset);
     } else {
-        fn_80411548(&control->position.value, &control->position.value, offset);
+        MotionVectorAdd(&control->position.value, &control->position.value, offset);
     }
 }
 

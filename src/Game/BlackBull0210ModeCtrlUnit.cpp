@@ -69,8 +69,8 @@ BlackBull0210ModeCtrlUnit_ATK_CLOSERANGE::~BlackBull0210ModeCtrlUnit_ATK_CLOSERA
 bool BlackBull0210ModeCtrlUnit_ATK_CLOSERANGE::Update(float arg) {
     if (m_blackBull0210Param->field_0x184) {
         Vector3 translation;
-        fn_804114D0(&translation,
-                    &stMtnGetNodeTransform(m_blackBull0210Param->field_0x3C, 5030)->matrix);
+        MotionMatrixGetTranslation(
+            &translation, &stMtnGetNodeTransform(m_blackBull0210Param->field_0x3C, 5030)->matrix);
         Vector3 position;
         MotionVectorToVector3(&position, &translation);
         Vector3 velocity(0.0f, -1.0f, 0.0f);
@@ -97,8 +97,8 @@ BlackBull0210ModeCtrlUnit_ATK_WAVERING::~BlackBull0210ModeCtrlUnit_ATK_WAVERING(
 bool BlackBull0210ModeCtrlUnit_ATK_WAVERING::Update(float arg) {
     if (m_blackBull0210Param->field_0x184) {
         Vector3 translation;
-        fn_804114D0(&translation,
-                    &stMtnGetNodeTransform(m_blackBull0210Param->field_0x3C, 5030)->matrix);
+        MotionMatrixGetTranslation(
+            &translation, &stMtnGetNodeTransform(m_blackBull0210Param->field_0x3C, 5030)->matrix);
         Vector3 position;
         MotionVectorToVector3(&position, &translation);
         Vector3 velocity(m_blackBull0210Param->m_charInfo->m_position);
@@ -140,7 +140,7 @@ bool BlackBull0210ModeCtrlUnit_ATK_BREATH::Update(float arg) {
     if (m_blackBull0210Param->field_0x184) {
         MotionTransform *transform = stMtnGetNodeTransform(m_blackBull0210Param->field_0x3C, 5030);
         Vector3 translation;
-        fn_804114D0(&translation, &transform->matrix);
+        MotionMatrixGetTranslation(&translation, &transform->matrix);
         Vector3 position;
         MotionVectorToVector3(&position, &translation);
         Vector3 velocity(transform->matrix.values[0][2], transform->matrix.values[1][2],

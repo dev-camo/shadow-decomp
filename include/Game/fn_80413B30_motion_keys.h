@@ -50,8 +50,8 @@ typedef struct MotionKeyCursor {
 } MotionKeyCursor;
 CHECK_SIZEOF(MotionKeyCursor, 0x40);
 
-/* The playback state that the curve functions read (the 0x20 bytes at 0x805E12C0). fn_8041575C
- * copies the four fields of a range into the first four. */
+/* The playback state that the curve functions read (the 0x20 bytes at 0x805E12C0).
+ * MotionPlaybackSetRange copies the four fields of a range into the first four. */
 typedef struct MotionPlayback {
     /* 0x00 */ float startFrame;
     /* 0x04 */ float endFrame;
@@ -69,23 +69,23 @@ CHECK_SIZEOF(MotionPlayback, 0x20);
 extern "C" {
 #endif
 
-void fn_80413B30(MotionKeyCursor *cursor);
-void fn_80413E10(MotionKeyCursor *cursor);
-void fn_80413E38(MotionKeyCursor *cursor, ResourceBlock *block);
-void fn_80414120(MotionKeyCursor *cursor);
-void fn_804142B0(MotionKeyCursor *cursor);
-void fn_80414438(float *value, float *slope, MotionKeyCursor *cursor);
-float fn_8041474C(MotionKeyCursor *cursor);
-float fn_804149E0(MotionKeyCursor *cursor);
-void fn_80414CBC(float *value, float *slope, MotionKeyCursor *cursor);
-float fn_80414FD0(MotionKeyCursor *cursor);
-float fn_8041525C(MotionKeyCursor *cursor);
-void fn_80415530(float *value, float *slope, MotionKey *from, MotionKey *to, float frame);
-float fn_8041564C(MotionKey *from, MotionKey *to, float frame);
-float fn_804156D8(MotionKey *from, MotionKey *to, float frame);
-/* Copies a range into lbl_805E12C0. */
-void fn_8041575C(MotionRange *range);
-void fn_80415784(void);
+void MotionKeyCursorRewind(MotionKeyCursor *cursor);
+void MotionKeyCursorClear(MotionKeyCursor *cursor);
+void MotionKeyCursorInit(MotionKeyCursor *cursor, ResourceBlock *block);
+void MotionKeyCursorSeekBackward(MotionKeyCursor *cursor);
+void MotionKeyCursorSeekForward(MotionKeyCursor *cursor);
+void MotionKeyCursorEvalBothBackward(float *value, float *slope, MotionKeyCursor *cursor);
+float MotionKeyCursorEvalSlopeBackward(MotionKeyCursor *cursor);
+float MotionKeyCursorEvalValueBackward(MotionKeyCursor *cursor);
+void MotionKeyCursorEvalBothForward(float *value, float *slope, MotionKeyCursor *cursor);
+float MotionKeyCursorEvalSlopeForward(MotionKeyCursor *cursor);
+float MotionKeyCursorEvalValueForward(MotionKeyCursor *cursor);
+void MotionHermiteEvalBoth(float *value, float *slope, MotionKey *from, MotionKey *to, float frame);
+float MotionHermiteEvalSlope(MotionKey *from, MotionKey *to, float frame);
+float MotionHermiteEvalValue(MotionKey *from, MotionKey *to, float frame);
+/* Copies a range into g_motionPlayback. */
+void MotionPlaybackSetRange(MotionRange *range);
+void MotionPlaybackInit(void);
 
 #ifdef __cplusplus
 }
