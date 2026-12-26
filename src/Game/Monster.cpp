@@ -60,7 +60,7 @@ Monster::Monster(Task *parent, SetAdapter *owner)
     m_path->MoveToLinkStart();
 
     m_charInfo = boost::shared_ptr<MonsterCharInfo>(new MonsterCharInfo(this));
-    m_charInfo->SetField0x5C(4);
+    m_charInfo->SetCategory(CharInfo::CATEGORY_GADGET);
     m_charInfo->m_rotateOrder = 1;
 
     /* Matching workaround: the local keeps the path load before the character info load.

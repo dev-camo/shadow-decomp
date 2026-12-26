@@ -29,7 +29,7 @@ namespace ShootingGame {
 
 Score::Score(Task *parent, SetAdapter *owner) : Gadget(parent, owner), m_id(-1) {
     m_name = s_name;
-    m_charInfo = fn_8015CB88(0x49, 4, "Score");
+    m_charInfo = CreateGadgetCharInfo(CharInfo::ID_SCORE, CharInfo::CATEGORY_GADGET, "Score");
     CopyFromOwner(owner);
     m_model = CreateGadgetModelInfo(RESOURCE_STAGE_GADGET, s_modelFile);
 

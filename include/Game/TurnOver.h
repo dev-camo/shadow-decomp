@@ -114,8 +114,8 @@ class TurnOverTask : public Gadget {
      *   with the received one's numbers (a null pointer when the allocation fails). */
     void OnCommand(CharCommand &command);
     /* The first callback passed to fn_80054DD0: stores 1 in param's field_0x30 when the attack
-     * object of param's field_0x8 still exists and its owner still exists and has the value 1 in
-     * its word at 0x5C. */
+     * object of param's field_0x8 and its owner still exist and the owner's category is
+     * CATEGORY_PLAYER. */
     void fn_80125F1C(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* The second callback passed to fn_80054DD0; it does nothing. */
     void fn_80125F18(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);

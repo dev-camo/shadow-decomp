@@ -84,9 +84,9 @@ class Bomb : public Task {
     /* The attack object's first callback (see CreateProbe). When param's field_0x8 has not expired
      * and locks, and that attack object's m_owner has not expired and locks, stores the owner's
      * position minus m_position in field_0x34 and 100 in field_0x4C. Then it returns without
-     * further change when bit 2 of m_mask is set and the owner's word at 0x5C is 4, when bit 1 is
-     * set and the word is 3, or when bit 0 is set and the word is 1 or 6; otherwise it stores 1 in
-     * field_0x30. */
+     * further change when bit 2 of m_mask is set and the owner's category is CATEGORY_GADGET, when
+     * bit 1 is set and it is CATEGORY_ENEMY, or when bit 0 is set and it is CATEGORY_PLAYER or
+     * CATEGORY_VEHICLE; otherwise it stores 1 in field_0x30. */
     void fn_801DD1FC(AttackCallbackParam &param);
     /* The attack object's second callback (see CreateProbe): when param's field_0x54 is 1 and
      * m_attack locks, passes a copy of param's field_0x8 to the attack object's fn_800532F8. */
@@ -97,8 +97,8 @@ class Bomb : public Task {
     /* 0x38 */ Vector3 m_position;
     /* 0x44 */ float m_time; /* the sum of the dt values of the updates */
     /* 0x48 */ int m_type;   /* an index into s_types */
-    /* Tested against the word at 0x5C of the owner of the attack object in the callback
-     * parameter's field_0x8. */
+    /* Tested against the category of the owner of the attack object in the callback parameter's
+     * field_0x8. */
     /* 0x4C */ int m_mask;
 
   private:
@@ -181,15 +181,16 @@ void Bomb::fn_801DD1FC(AttackCallbackParam &param) {
                 param.field_0x34 = owner->m_position - m_position;
                 param.field_0x4C = 100.0f;
 
-                s32 owner_word = owner->field_0x5C;
+                CharInfo::Category category = owner->m_category;
 
-                if ((m_mask & 4) && owner_word == 4) {
+                if ((m_mask & 4) && category == CharInfo::CATEGORY_GADGET) {
                     return;
                 }
-                if ((m_mask & 2) && owner_word == 3) {
+                if ((m_mask & 2) && category == CharInfo::CATEGORY_ENEMY) {
                     return;
                 }
-                if ((m_mask & 1) && (owner_word == 1 || owner_word == 6)) {
+                if ((m_mask & 1) && (category == CharInfo::CATEGORY_PLAYER ||
+                                     category == CharInfo::CATEGORY_VEHICLE)) {
                     return;
                 }
                 param.field_0x30 = 1;

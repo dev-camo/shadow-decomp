@@ -147,7 +147,7 @@ FallBuilding::FallBuilding(FallBuildingHolder *holder, SetAdapter *owner)
     : m_holder(holder), m_config(&s_configs[m_holder->m_params.type]) {
     m_flags.Clear();
 
-    m_charInfo = fn_8015CD90(0x50, 4);
+    m_charInfo = CreateGadgetCharInfo(CharInfo::ID_FALL_BUILDING_HOLDER, CharInfo::CATEGORY_GADGET);
     owner->GetPosition(&m_charInfo->m_position);
     owner->GetRotation(&m_charInfo->m_rotation);
     owner->GetComId(&m_comId);

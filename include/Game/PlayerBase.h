@@ -86,7 +86,7 @@ namespace Player {
  * expand it (0x800AB430-0x800AB44C, 0x800AB5F0-0x800AB60C). */
 class PlayerObject : public CharInfo {
   public:
-    PlayerObject(int arg0) : CharInfo(arg0) {
+    PlayerObject(Id id) : CharInfo(id) {
         m_character = CHARACTER_NONE;
     }
     virtual ~PlayerObject() {}
@@ -99,11 +99,11 @@ class PlayerObject : public CharInfo {
     }
     /* Stores the character (name inferred).
      * Matching workaround: this inline member stands for an unknown original accessor, like
-     * CharInfo::SetField0x5C. The option constructors call the smart pointer's operator-> and
+     * CharInfo::SetCategory. The option constructors call the smart pointer's operator-> and
      * GetCharacter out of line for the value they store here (0x800AB4EC-0x800AB4F8), which this
      * compiler does only for the arguments of an inline call that is a whole statement; a plain
-     * member store expands both in place (each constructor 0x98 bytes against 0x9C). Revisit
-     * when the original accessor is identified. */
+     * member store expands both in place (each constructor 0x98 bytes against 0x9C). Revisit when
+     * the original accessor is identified. */
     void SetCharacter(UnkCharacterId character) {
         m_character = character;
     }
@@ -126,7 +126,7 @@ CHECK_SIZEOF(PlayerObject, 0x68);
  * CharInfo slots and adds the nine slots from Initialize to IsDamageFatal. */
 class PlayerBase : public PlayerObject {
   public:
-    PlayerBase(int arg0, UnkCharacterId character, const char *name);
+    PlayerBase(Category category, UnkCharacterId character, const char *name);
     virtual ~PlayerBase();
     /* 0x800798E8: as in CharInfo, then passes userID on to the options. */
     virtual void SetUserID(int userID);

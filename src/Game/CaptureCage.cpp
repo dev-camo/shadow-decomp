@@ -73,7 +73,8 @@ namespace CaptureCage {
 
 CaptureCage::CaptureCage(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_name = s_name;
-    m_charInfo = fn_8015CB88(0x16, 4, "CaptureCage");
+    m_charInfo =
+        CreateGadgetCharInfo(CharInfo::ID_CAPTURE_CAGE, CharInfo::CATEGORY_GADGET, "CaptureCage");
     CopyFromOwner(owner);
     m_model = CreateGadgetModelInfo(RESOURCE_COMMON_GADGET, s_modelFile);
     m_model->CreateModel(0, 0);
@@ -242,7 +243,7 @@ void CaptureCage::OnCollision(ColliDetectArgs &args) {
     UnkHitContext_800F36E0 context;
 
     context.m_position = m_charInfo->m_position;
-    fn_8015B70C(&args, fn_800F48A8, &context, 3);
+    fn_8015B70C(&args, fn_800F48A8, &context, CharInfo::CATEGORY_ENEMY);
 
     if (context.m_found) {
         m_captured = context.m_nearest;

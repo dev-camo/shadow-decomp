@@ -10,13 +10,13 @@
 
 namespace Player {
 
-/* A character info that holds a shared pointer to a player (class name from RTTI). Its
- * constructor copies the player's word at 0x5C, the characters at 0x3C and the word at 0x64. It
- * passes the commands that it is sent on to the player. Its first three queries return true and
- * the last two return whether the player's word at 0x5C is 1. */
+/* A character info that holds a shared pointer to a player (class name from RTTI). Its constructor
+ * copies the player's category, name and character. It passes the commands that it is sent on to
+ * the player. Its first three queries return true and the last two return whether the player's
+ * category is CATEGORY_PLAYER. */
 class InternalOption : public PlayerObject {
   public:
-    InternalOption(const boost::shared_ptr<PlayerBase> &player, int arg1);
+    InternalOption(const boost::shared_ptr<PlayerBase> &player, Id id);
     virtual ~InternalOption();
     virtual void ReceiveCommand(CharCommand *command);
     virtual void fn_801DC97C(CharCommand *command);
@@ -30,10 +30,10 @@ class InternalOption : public PlayerObject {
         return true;
     }
     virtual bool fn_80078B44() {
-        return m_player->field_0x5C == 1;
+        return m_player->m_category == CharInfo::CATEGORY_PLAYER;
     }
     virtual bool fn_80078B4C() {
-        return m_player->field_0x5C == 1;
+        return m_player->m_category == CharInfo::CATEGORY_PLAYER;
     }
 
     /* 0x68 */ boost::shared_ptr<PlayerBase> m_player; /* name inferred */
@@ -46,7 +46,7 @@ CHECK_SIZEOF(InternalOption, 0x70);
  * returns true. */
 class ExternalOption : public PlayerObject {
   public:
-    ExternalOption(const boost::shared_ptr<PlayerBase> &player, int arg1);
+    ExternalOption(const boost::shared_ptr<PlayerBase> &player, Id id);
     virtual ~ExternalOption();
     virtual void ReceiveCommand(CharCommand *command);
     virtual void fn_801DC97C(CharCommand *command);
@@ -70,9 +70,9 @@ class ExternalOption : public PlayerObject {
 };
 CHECK_SIZEOF(ExternalOption, 0x70);
 
-InternalOption::InternalOption(const boost::shared_ptr<PlayerBase> &player, int arg1)
-    : PlayerObject(arg1), m_player(player) {
-    SetField0x5C(m_player->GetField0x5C());
+InternalOption::InternalOption(const boost::shared_ptr<PlayerBase> &player, Id id)
+    : PlayerObject(id), m_player(player) {
+    SetCategory(m_player->GetCategory());
     SetName(m_player->m_name);
     SetCharacter(m_player->GetCharacter());
 }
@@ -97,9 +97,9 @@ void InternalOption::fn_801DC97C(CharCommand *command) {
     m_player->fn_801DC97C(command);
 }
 
-ExternalOption::ExternalOption(const boost::shared_ptr<PlayerBase> &player, int arg1)
-    : PlayerObject(arg1), m_player(player) {
-    SetField0x5C(m_player->GetField0x5C());
+ExternalOption::ExternalOption(const boost::shared_ptr<PlayerBase> &player, Id id)
+    : PlayerObject(id), m_player(player) {
+    SetCategory(m_player->GetCategory());
     SetName(m_player->m_name);
     SetCharacter(m_player->GetCharacter());
 }
@@ -124,8 +124,10 @@ void ExternalOption::fn_801DC97C(CharCommand *command) {
 }
 
 PlayerOptions::PlayerOptions(const boost::shared_ptr<PlayerBase> &player) : m_player(player) {
-    m_options[OPTION_INTERNAL] = boost::shared_ptr<CharInfo>(new InternalOption(m_player, 2));
-    m_options[OPTION_EXTERNAL] = boost::shared_ptr<CharInfo>(new ExternalOption(m_player, 3));
+    m_options[OPTION_INTERNAL] =
+        boost::shared_ptr<CharInfo>(new InternalOption(m_player, CharInfo::ID_INTERNAL_OPTION));
+    m_options[OPTION_EXTERNAL] =
+        boost::shared_ptr<CharInfo>(new ExternalOption(m_player, CharInfo::ID_EXTERNAL_OPTION));
 }
 
 PlayerOptions::~PlayerOptions() {}

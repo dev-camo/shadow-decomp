@@ -45,8 +45,8 @@ TestNakazawa::TestNakazawa(Task *parent, SetAdapter *owner) : Task(parent) {
     m_name = s_name;
     m_owner = owner;
     m_owner->AttachTask(this);
-    m_charInfo = new CharInfo(5);
-    m_charInfo->SetField0x5C(4);
+    m_charInfo = new CharInfo(CharInfo::ID_SPRING);
+    m_charInfo->SetCategory(CharInfo::CATEGORY_GADGET);
 }
 
 TestNakazawa::~TestNakazawa() {

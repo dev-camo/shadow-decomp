@@ -164,12 +164,12 @@ void fn_80051C34(int kind, const UnkParams_80051D10 &params);
 void fn_80051C80(int kind);
 void fn_80051CC8(int kind);
 /* Build the parameters for a bullet of weapon from the position of matrix with the second
- * constructor above, arg as arg4 and arg2 0 when the weapon's owner locks and its field_0x5C is 1,
- * otherwise 1 (behaviour from their bodies). Both require a non-null live weapon and a valid
- * non-null matrix (both dereference matrix and call weapon->GetOwner() without null checks). The
- * direction is matrix applied to a constant vector (Matrix34::TransformDirection) for fn_80069424,
- * and the normalised difference target - position for fn_80069298. The by-value return, the
- * pointer, const and reference spellings and the parameter names are inferred.
+ * constructor above, arg as arg4 and arg2 0 when the weapon's owner locks and is a player (by its
+ * category), otherwise 1 (behaviour from their bodies). Both require a non-null live weapon and a
+ * valid non-null matrix (both dereference matrix and call weapon->GetOwner() without null checks).
+ * The direction is matrix applied to a constant vector (Matrix34::TransformDirection) for
+ * fn_80069424, and the normalised difference target - position for fn_80069298. The by-value
+ * return, the pointer, const and reference spellings and the parameter names are inferred.
  * Weapon::ChaosSpear::ChaosSpear::fn_8005C0CC computes arg2 with the same rule in its own body, so
  * the three may share an unidentified inline helper. */
 UnkParams_80051D10 fn_80069424(const Weapon::WeaponBase *weapon, Matrix34 *matrix,

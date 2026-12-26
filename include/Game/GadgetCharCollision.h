@@ -9,12 +9,12 @@
 #include <utility>
 #include <vector>
 #include "Game/Callback.h"
+#include "Game/CharInfo.h"
 #include "boost/function.hpp"
 #include "boost/shared_ptr.hpp"
 #include <dolphin/types.h>
 #include "layout_check.h"
 
-class CharInfo;
 class GadgetModelInfo;
 namespace SonicteamUSA {
 namespace System {
@@ -81,9 +81,8 @@ CHECK_SIZEOF(GadgetColliDetectCallback, 0xC);
  * boost::checked_deleter<GadgetCharCollision>> (string at USA (GUPE8P) 0x804C2458, vtable at
  * 0x8052AF24), whose dispose deletes the object through this class's destructor. Each frame,
  * fn_8015BE9C passes the probe's hits to the callbacks (behaviour inferred): while the probe has
- * hits of a character type that is not ignored it calls field_0xC once (setting bit 2 of the
- * flags) and field_0x0 every time, and once the hits are gone it calls field_0x18 and clears
- * bit 2. */
+ * hits of a character info that is not ignored it calls field_0xC once (setting bit 2 of the flags)
+ * and field_0x0 every time, and once the hits are gone it calls field_0x18 and clears bit 2. */
 class GadgetCharCollision {
   public:
     /* Constructs the members, stores probe and clears the flags and the timer (0x8015C228). */
@@ -121,9 +120,9 @@ class GadgetCharCollision {
     /* 0x24 */ boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> m_probe;
     /* 0x2C */ u32 m_flags;
     /* 0x30 */ float field_0x30; /* the time left of the suspension (inferred) */
-    /* The character types whose hits are ignored: each pair holds the values of a character
-     * info's words at 0x5C and 0x50 (fn_8015BDC4 adds one; fn_8015BB28 tests the hits). */
-    /* 0x34 */ std::vector<std::pair<s32, s32> > field_0x34;
+    /* The category and the id of the character infos whose hits are ignored (fn_8015BDC4 adds a
+     * pair; fn_8015BB28 tests the hits). */
+    /* 0x34 */ std::vector<std::pair<CharInfo::Category, CharInfo::Id> > field_0x34;
 };
 CHECK_OFFSETOF(GadgetCharCollision, field_0x18, 0x18);
 CHECK_OFFSETOF(GadgetCharCollision, m_probe, 0x24);
@@ -159,9 +158,9 @@ bool fn_8015BB28(GadgetCharCollision *target,
  * of the flags are clear the probe is read without a null check; the null test in the body is on
  * the probe's hit list, which a live probe always has. */
 void fn_8015BE9C(GadgetCharCollision *target, float dt);
-/* Adds the character type (arg0, arg1) to target's ignored types (behaviour from its body; the Fan
- * gadget passes 1 and 2, the WatchCamera 2 and 1). */
-void fn_8015BDC4(GadgetCharCollision *target, int arg0, int arg1);
+/* Makes target ignore the character infos with this category and id (behaviour from its body): the
+ * Fan gadget ignores the internal option of a player, the WatchCamera the NPCs. */
+void fn_8015BDC4(GadgetCharCollision *target, CharInfo::Category category, CharInfo::Id id);
 /* True when one of the hits of args whose collision object and character info still lock belongs
  * to a character info whose fn_80078B4C reports true (behaviour inferred; the counterpart of
  * fn_8015D2EC in UnkWorld_80021B08.h for the next virtual function, taking the collision
@@ -180,17 +179,16 @@ void fn_8015B004(ColliDetectArgs *args, ColliHitCallback callback, void *context
  * 0x2C) returns true, and only when callback is not null (behaviour inferred from its body; the
  * HEALING_UNIT gadget's blast passes its hit callback to it). */
 void fn_8015B384(ColliDetectArgs *args, ColliHitCallback callback, void *context);
-/* True when one of the hits of args whose collision object and character info still lock belongs
- * to a character info whose word at 0x5C equals arg1 and whose word at 0x50 equals arg2; no
- * virtual filter function is tested (behaviour inferred from its body). The reference and the s32
- * arguments are inferred. */
-bool fn_8015B544(ColliDetectArgs &args, s32 arg1, s32 arg2);
-/* For each hit of args whose collision object and character info still lock, calls callback
- * (when it is not null) with that character info and context if the character info's word at
- * 0x5C equals value; no virtual filter function is tested (behaviour inferred from its body; the
- * CAGE gadget passes 4, and the CAPTURE_CAGE gadget passes 3 (call at 0x800F3570)). The void
- * return and the s32 value are inferred. */
-void fn_8015B70C(ColliDetectArgs *args, ColliHitCallback callback, void *context, s32 value);
+/* True when one of the hits of args whose collision object and character info still lock belongs to
+ * a character info with this category and id; no virtual filter function is tested (behaviour
+ * inferred from its body). The reference is inferred. */
+bool fn_8015B544(ColliDetectArgs &args, CharInfo::Category category, CharInfo::Id id);
+/* For each hit of args whose collision object and character info still lock, calls callback (when
+ * it is not null) with that character info and context if the character info is of this category;
+ * no virtual filter function is tested (behaviour inferred from its body; the CAGE gadget passes
+ * CATEGORY_GADGET and the CAPTURE_CAGE gadget CATEGORY_ENEMY). The void return is inferred. */
+void fn_8015B70C(ColliDetectArgs *args, ColliHitCallback callback, void *context,
+                 CharInfo::Category category);
 }
 
 #endif

@@ -81,8 +81,8 @@ boost::shared_ptr<EggLastMech> EggLastMech::Create(Task *task) {
 }
 
 EggLastMech::EggLastMech(Task *task)
-    : EnemyCharInfo(0xAD), m_stateMachine(0), m_slotManager(0), m_pathNavigator(0), m_camera(0),
-      m_arenaGrid(0), m_effectController(0), m_task(task) {
+    : EnemyCharInfo(ID_EGG_LAST_MECH), m_stateMachine(0), m_slotManager(0), m_pathNavigator(0),
+      m_camera(0), m_arenaGrid(0), m_effectController(0), m_task(task) {
     m_timer.m_time = 0.0f;
     m_timer.m_duration = 0.0f;
     field_0xAC = 700.0f;
@@ -374,12 +374,12 @@ void EggLastMech::InitCollision() {
 
 /* Locks the owner (m_owner) of the attack object that param.field_0x0 locks to (that lock is used
  * without a test). When the owner still exists, sets param.field_0x30 to 1 if field_0x114 > 0 and
- * the owner's field_0x5C is 1, and stores param.field_0x18 minus the owner's position in
- * param.field_0x34; otherwise zeroes param.field_0x34 (Vector3::Clear). */
+ * the owner's category is CATEGORY_PLAYER, and stores param.field_0x18 minus the owner's position
+ * in param.field_0x34; otherwise zeroes param.field_0x34 (Vector3::Clear). */
 void EggLastMech::OnHitBefore(AttackCallbackParam &param) {
     boost::shared_ptr<CharInfo> owner = param.field_0x0.lock()->m_owner.lock();
     if (owner) {
-        if (field_0x114 > 0.0f && owner->field_0x5C == 1) {
+        if (field_0x114 > 0.0f && owner->m_category == CharInfo::CATEGORY_PLAYER) {
             param.field_0x30 = 1;
         }
         param.field_0x34 = param.field_0x18 - owner->m_position;

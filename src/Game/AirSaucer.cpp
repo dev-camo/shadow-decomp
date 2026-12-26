@@ -173,8 +173,9 @@ void AirSaucer::OnCommand(CharCommand *command) {
             if (record != 0 && record->IsValid()) {
                 boost::shared_ptr<CharInfo> character = record->m_charInfo.lock();
 
-                /* Character type 0x37 (meaning unknown) is handed the saucer to use. */
-                if (character->field_0x50 == 0x37) {
+                /* The catapult on which the saucer stands gets a UseCommand that names the
+                 * saucer. */
+                if (character->m_id == CharInfo::ID_CATAPULT_RIDDEN) {
                     character->ReceiveCommand(new UseCommand(GetSelf()));
                     command->m_flags |= CharCommand::FLAG_RECEIVED;
                     break;
@@ -587,7 +588,7 @@ void AirSaucer::fn_801B073C(float dt, const Vector3 *input) {
     if (!fn_801B67C4().expired()) {
         boost::shared_ptr<CharInfo> rider(fn_801B67C4().lock());
 
-        if (rider->field_0x5C == 1) {
+        if (rider->m_category == CharInfo::CATEGORY_PLAYER) {
             Vector3 lookAt = m_position + input->Normalized() * MetersToUnits(30.0f);
 
             rider->ReceiveCommand(new SetLookAtPositionCommand(lookAt, 0.05f));

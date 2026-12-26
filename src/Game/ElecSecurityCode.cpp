@@ -43,7 +43,7 @@ static const float s_spinSpeed = 6.0f * lbl_805FAD38;
 /* The height of the target above the character info for each type (name inferred). */
 static const float s_targetHeights[3] = {15.0f, 10.0f, 6.5f};
 
-/* Character info name passed to fn_8015CB88 (identifier inferred). */
+/* The name of the character info (identifier inferred). */
 static const char s_name[] = "ElecSecurityCode";
 
 /* The part callback (placeholder name; ElecFireWall's fn_801F7778 has the same body): stores the
@@ -71,7 +71,8 @@ ElecSecurityCode::ElecSecurityCode(s32 type, const Vector3 &position,
     m_scale.y = 3.0f;
     m_partAngles[0] = m_partAngles[1] = m_partAngles[2] = 0.0f;
 
-    m_charInfo = fn_8015CB88(0x57, 4, s_name);
+    m_charInfo =
+        CreateGadgetCharInfo(CharInfo::ID_ELEC_SECURITY_CODE, CharInfo::CATEGORY_GADGET, s_name);
     m_charInfo->m_position = position;
     m_charInfo->m_rotation = UnkRotation3(0.0f, 0.0f, 0.0f);
 
@@ -212,8 +213,8 @@ bool ElecSecurityCode::fn_80156C78(float dt) {
 /* The predicate that Move passes to MoveSphereThroughCollision with the character info as the
  * context (placeholder name; behaviour inferred): collision objects that are not the character
  * colliders of a living character info are tested; a character collider is skipped when bit
- * 0x100000 of the record's flags is set, when its owner's word at 0x5C is 1, 2 or 6, or when its
- * owner is the code's own character info. */
+ * 0x100000 of the record's flags is set, when its owner is a player, an NPC or a vehicle (by its
+ * category), or when its owner is the code's own character info. */
 static bool fn_80156BA8(const UnkProbeFilterRecord *record) {
     CharInfo *owner = 0;
     CharaColliBaseCharInfo *collider = dynamic_cast<CharaColliBaseCharInfo *>(record->target);
@@ -229,8 +230,10 @@ static bool fn_80156BA8(const UnkProbeFilterRecord *record) {
         return true;
     }
 
-    if ((record->flags & 0x100000) != 0 || owner->field_0x5C == 1 || owner->field_0x5C == 2 ||
-        owner->field_0x5C == 6 || reinterpret_cast<CharInfo *>(record->context) == owner) {
+    if ((record->flags & 0x100000) != 0 || owner->m_category == CharInfo::CATEGORY_PLAYER ||
+        owner->m_category == CharInfo::CATEGORY_NPC ||
+        owner->m_category == CharInfo::CATEGORY_VEHICLE ||
+        reinterpret_cast<CharInfo *>(record->context) == owner) {
         return false;
     }
     return true;

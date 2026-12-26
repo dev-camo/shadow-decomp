@@ -188,7 +188,7 @@ Coaster::Coaster(Task *parent, SetAdapter *owner)
     m_follower = fn_80009704(0, 0);
     m_follower->m_callback = CameraUpdateCallback(boost::bind(&Coaster::OnPathCallback, this, _1));
 
-    m_charInfo = fn_8015CD90(0x43, 4);
+    m_charInfo = CreateGadgetCharInfo(CharInfo::ID_COASTER, CharInfo::CATEGORY_GADGET);
     m_charInfo->m_rotateOrder = 1;
     m_charInfo->PrepareReceiveCommand();
     m_charInfo->m_commandUnit->m_handler =

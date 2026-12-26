@@ -19,11 +19,11 @@ namespace BKTankController {
 
 /* BKTankController::Controller (class name from RTTI, with Task as its only base): the task that
  * the BK_TANK file creates under task root 9 for its BKTank::SetBKTank (vtable 0x8055C920). The
- * constructor (0x80321E44) builds a character info (fn_8015CD90(0x92, 4)), installs OnCommand as
- * its command handler, keeps the object at 0x30, clears the pointer at 0x38 and the state at
- * 0x3C, sets the wait time at 0x40 to 0 and clears the flags at 0x44. Update and OnCommand are
- * defined in BKTankController.cpp. Member, method and state names are inferred from that code;
- * Update is the name of the Task slot it overrides. */
+ * constructor (0x80321E44) builds a character info (CreateGadgetCharInfo with
+ * ID_BK_TANK_CONTROLLER), installs OnCommand as its command handler, keeps the object at 0x30,
+ * clears the pointer at 0x38 and the state at 0x3C, sets the wait time at 0x40 to 0 and clears the
+ * flags at 0x44. Update and OnCommand are defined in BKTankController.cpp. Member, method and state
+ * names are inferred from that code; Update is the name of the Task slot it overrides. */
 class Controller : public Task {
   public:
     /* Passing object by value is inferred from the caller's copy, which the caller destroys after

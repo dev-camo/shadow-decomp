@@ -45,7 +45,7 @@ static const int s_frameIds[4] = {0x7D2, 0x7D1, 0x7D0, 0x7D3};
 namespace Vehicle {
 
 BatteryArmy::BatteryArmy(int kind) : TVehicleBase(kind), m_state(0), m_shotTimer(0.0f) {
-    field_0x5C = 4;
+    m_category = CATEGORY_GADGET;
     m_damageTimer = 0.0f;
     field_0x1D4 = 0;
     m_cameraFrame = 0;

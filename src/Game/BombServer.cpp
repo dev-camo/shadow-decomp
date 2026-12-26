@@ -28,7 +28,7 @@ const char *BombServer::s_name = "BombServer";
 
 BombServer::BombServer(Task *parent, SetAdapter *owner) : Gadget(parent, owner), m_state(1) {
     m_name = s_name;
-    m_charInfo = fn_8015CD90(0x5D, 4);
+    m_charInfo = CreateGadgetCharInfo(CharInfo::ID_BOMB_SERVER, CharInfo::CATEGORY_GADGET);
     m_charInfo->PrepareReceiveCommand();
     m_charInfo->m_commandUnit->m_handler =
         CharCommandHandler(boost::bind(&BombServer::OnCommand, this, _1));
@@ -70,7 +70,8 @@ void BombServer::UpdateBody(float dt) {
                     /* 0xE and 0x4E are the ids that the Bomb and HealingUnit constructors
                      * (0x800F0BD4, 0x80109484) pass to GadgetCharInfo's: an item already in the
                      * sphere blocks the next round (inferred). */
-                    if (charInfo->field_0x50 == 0x4E || charInfo->field_0x50 == 0xE) {
+                    if (charInfo->m_id == CharInfo::ID_HEALING_UNIT ||
+                        charInfo->m_id == CharInfo::ID_BOMB) {
                         clear = false;
                         break;
                     }

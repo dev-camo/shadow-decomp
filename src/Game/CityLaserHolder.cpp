@@ -144,7 +144,7 @@ CityLaser::CityLaser(CityLaserHolder *holder, SetAdapter *owner)
     m_hits.clear();
     m_hits.reserve(8);
 
-    m_charInfo = fn_8015CD90(0x51, 4);
+    m_charInfo = CreateGadgetCharInfo(CharInfo::ID_CITY_LASER_HOLDER, CharInfo::CATEGORY_GADGET);
     fn_8040E970(&m_charInfo->m_rotation);
     owner->GetPosition(&m_charInfo->m_position);
     owner->GetComId(&m_comId);
@@ -225,16 +225,16 @@ void CityLaser::Update(float dt) {
                             if (known == m_hits.end()) {
                                 m_hits.push_back(boost::weak_ptr<CharaColliBase>(target));
 
-                                /* Set when the target's owner has the word at 0x50 equal to 1
-                                 * (meaning unknown; a different field from the word at 0x5C that
-                                 * the bomb tests); only mode 1 checks it. */
+                                /* Set when the target's owner is a player or an NPC (both have
+                                 * ID_PLAYER; the bomb tests the category instead); only mode 1
+                                 * checks it. */
                                 bool skip = false;
 
                                 if (m_holder->m_params.mode == 1) {
                                     boost::shared_ptr<CharInfo> owner =
                                         WorldSingleton::Instance()->fn_800C4568(target).lock();
 
-                                    if (owner.get() != 0 && owner->field_0x50 == 1) {
+                                    if (owner.get() != 0 && owner->m_id == CharInfo::ID_PLAYER) {
                                         skip = true;
                                     }
                                 }

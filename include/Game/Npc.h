@@ -27,8 +27,8 @@ class NpcImpl;
  * names of the functions are inferred. */
 class Npc : public PlayerBase {
   public:
-    /* id is CharInfo's field_0x50: 2 for the NPCs, 3 for Boss Sonic. */
-    Npc(int id, UnkCharacterId character, const char *name, MissionType type);
+    /* category is CATEGORY_NPC, or CATEGORY_ENEMY for Boss Sonic. */
+    Npc(Category category, UnkCharacterId character, const char *name, MissionType type);
     virtual ~Npc();
     /* The overrides of CharInfo's flags in each NPC's vtable (USA (GUPE8P) 0x800735D0-0x800735F0):
      * the first three return true, the last two false. */

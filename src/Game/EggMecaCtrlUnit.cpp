@@ -595,17 +595,20 @@ EggMecaCtrlUnit_IronBall::~EggMecaCtrlUnit_IronBall() {
     }
 }
 
-/* The sweep filter of IronBall::Update (name inferred): accepts colliders whose owner's character
- * info has field_0x5C 1 or 2, or 4 when slot 10 of the collider gives none of the bits 0x40004
- * (behaviour from the body). */
+/* The sweep filter of IronBall::Update (name inferred): accepts the colliders of players and NPCs,
+ * and those of gadgets when slot 10 of the collider gives none of the bits 0x40004 (behaviour from
+ * the body). */
 static bool IsIronBallTarget(const UnkProbeFilterRecord *record) {
     if (record->target != 0) {
         CharaColliBaseCharInfo *colli = dynamic_cast<CharaColliBaseCharInfo *>(record->target);
         if (colli != 0) {
             boost::shared_ptr<CharInfo> owner = colli->GetOwner().lock();
-            if (owner != 0 && ((u32)(owner->field_0x5C - 1) <= 1 ||
-                               (owner->field_0x5C == 4 && !(colli->UnkSlot10(0) & 0x40004)))) {
-                return true;
+            if (owner != 0) {
+                CharInfo::Category category = owner->m_category;
+                if (category == CharInfo::CATEGORY_PLAYER || category == CharInfo::CATEGORY_NPC ||
+                    (category == CharInfo::CATEGORY_GADGET && !(colli->UnkSlot10(0) & 0x40004))) {
+                    return true;
+                }
             }
         }
     }

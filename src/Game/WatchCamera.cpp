@@ -42,7 +42,7 @@ const char *SetWatchCamera::s_name = "SetWatchCamera";
 
 SetWatchCamera::SetWatchCamera(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_name = s_name;
-    m_charInfo = fn_8015CD90(0x87, 4);
+    m_charInfo = CreateGadgetCharInfo(CharInfo::ID_WATCH_CAMERA, CharInfo::CATEGORY_GADGET);
     ReadOwner(owner);
 
     m_model = CreateGadgetModelInfo(RESOURCE_STAGE_GADGET, "WATCHCAMERA.BIN");
@@ -64,7 +64,7 @@ SetWatchCamera::SetWatchCamera(Task *parent, SetAdapter *owner) : Gadget(parent,
         m_handle = fn_8015B8C4(probe);
         m_handle->field_0x0 =
             GadgetColliDetectCallback(boost::bind(&SetWatchCamera::OnCollision, this, _1));
-        fn_8015BDC4(m_handle.get(), 2, 1);
+        fn_8015BDC4(m_handle.get(), CharInfo::CATEGORY_NPC, CharInfo::ID_PLAYER);
         UpdateProbe();
     }
 

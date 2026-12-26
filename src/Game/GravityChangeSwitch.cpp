@@ -33,7 +33,8 @@ GravityChangeSwitch::GravityChangeSwitch(Task *parent, SetAdapter *owner)
     : Gadget(parent, owner), m_hitFlags(0) {
     m_name = s_name;
     m_effect.reset();
-    m_charInfo = fn_8015CD90(0x66, 4);
+    m_charInfo =
+        CreateGadgetCharInfo(CharInfo::ID_GRAVITY_CHANGE_SWITCH, CharInfo::CATEGORY_GADGET);
     CopyFromOwner(owner);
 
     m_target = fn_801E7128(boost::weak_ptr<CharInfo>(m_charInfo), 0xA400);

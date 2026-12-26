@@ -201,7 +201,7 @@ void EnemyCharaColliModule::fn_801A93EC(AttackCallbackParam &param) {
 
     if (m_enemy->m_status->fn_801A8494()) {
         boost::shared_ptr<CharInfo> other = param.field_0x8.lock()->m_owner.lock();
-        if (other && other->field_0x5C == 1) {
+        if (other && other->m_category == CharInfo::CATEGORY_PLAYER) {
             param.field_0x30 = 1;
         }
     }

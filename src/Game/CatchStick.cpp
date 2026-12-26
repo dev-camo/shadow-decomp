@@ -89,7 +89,7 @@ const char *CatchStick::s_name = "CatchStick";
 
 CatchStick::CatchStick(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_name = s_name;
-    m_charInfo = fn_8015CD90(0x38, 4);
+    m_charInfo = CreateGadgetCharInfo(CharInfo::ID_CATCH_STICK, CharInfo::CATEGORY_GADGET);
     m_charInfo->m_commandUnit = boost::shared_ptr<CharCommandUnit>(new CharCommandUnit);
     m_charInfo->m_commandUnit->m_handler =
         CharCommandHandler(boost::bind(&CatchStick::OnCommand, this, _1));

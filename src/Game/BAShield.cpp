@@ -15,7 +15,7 @@ const char *BAShield::s_name = "BAShield";
 
 BAShield::BAShield(Task *parent, SetAdapter *owner) : Gadget(parent, owner), m_type(0) {
     m_name = s_name;
-    m_charInfo = fn_8015CD90(0x8A, 4);
+    m_charInfo = CreateGadgetCharInfo(CharInfo::ID_BA_SHIELD, CharInfo::CATEGORY_GADGET);
     CopyFromOwner(owner);
     m_modelType = m_type;
     m_model = CreateGadgetModelInfo(RESOURCE_STAGE_GADGET, s_modelFile);

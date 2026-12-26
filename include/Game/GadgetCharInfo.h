@@ -12,9 +12,8 @@ class CharCommandUnit;
  * info of a gadget. */
 class GadgetCharInfo : public CharInfo {
   public:
-    /* Passes arg0 to the CharInfo constructor, default-constructs m_commandUnit, then stores 2 at
-     * 0x30 and 4 at 0x5C (0x8015D1C8). */
-    GadgetCharInfo(int arg0);
+    /* Sets m_rotateOrder to 2 and the category to CATEGORY_GADGET (0x8015D1C8). */
+    GadgetCharInfo(Id id);
     virtual ~GadgetCharInfo();
     /* The override at 0x8015D0E0: passes the command on (SendCommand) when there is a command unit,
      * otherwise deletes it (behaviour inferred from its body). */
@@ -29,20 +28,15 @@ class GadgetCharInfo : public CharInfo {
 };
 CHECK_SIZEOF(GadgetCharInfo, 0x6C);
 
-/* Builds the character info of a gadget named name (behaviour inferred; arguments unknown).
- * Requires successful allocation (unconditionally writes 0x5C) and a non-null name (passed to
- * CharInfo::SetName). */
-extern "C" boost::shared_ptr<GadgetCharInfo> fn_8015CB88(int arg0, int arg1, const char *name);
-
-/* Builds a character info without a name (behaviour inferred; arguments unknown): arg0 is passed to
- * the GadgetCharInfo constructor and arg1 is stored at 0x5C of the new object, as fn_8015CB88 does
- * with its arg1. Requires successful allocation (unconditionally writes 0x5C). */
-extern "C" boost::shared_ptr<GadgetCharInfo> fn_8015CD90(int arg0, int arg1);
-
-/* Builds a character info without a name (behaviour inferred; argument unknown): the body is
- * fn_8015CD90's without its store at 0x5C, so arg0 is passed to the GadgetCharInfo constructor and
- * the shared pointer is returned without a post-allocation dereference. */
-extern "C" boost::shared_ptr<GadgetCharInfo> fn_8015CE20(int arg0);
+/* These create the character info of a gadget (names inferred). All callers of the last two pass
+ * CATEGORY_GADGET, which the constructor sets as well; name must not be null. Those two do not
+ * notice an allocation that fails: they then write the category and the name through a null
+ * pointer. */
+boost::shared_ptr<GadgetCharInfo> CreateGadgetCharInfo(CharInfo::Id id);
+boost::shared_ptr<GadgetCharInfo> CreateGadgetCharInfo(CharInfo::Id id,
+                                                       CharInfo::Category category);
+boost::shared_ptr<GadgetCharInfo> CreateGadgetCharInfo(CharInfo::Id id, CharInfo::Category category,
+                                                       const char *name);
 
 /* Passes target a new Player::GetItemCommand (class name from RTTI) built from arg0, arg1, arg2 and
  * 4, or a null command when the allocation fails (the call is made either way), and returns 1

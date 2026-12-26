@@ -23,7 +23,7 @@ namespace HintController {
 
 HintController::HintController(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_name = s_name;
-    m_charInfo = fn_8015CB88(0, 4, s_name);
+    m_charInfo = CreateGadgetCharInfo(CharInfo::ID_NONE, CharInfo::CATEGORY_GADGET, s_name);
     ReadOwner(owner);
 }
 

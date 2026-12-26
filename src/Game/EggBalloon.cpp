@@ -85,7 +85,8 @@ SetEggBalloon::~SetEggBalloon() {
 }
 
 void SetEggBalloon::Initialize() {
-    m_charInfo = fn_8015CB88(0x3D, 4, "SetEggBalloon");
+    m_charInfo =
+        CreateGadgetCharInfo(CharInfo::ID_EGG_BALLOON, CharInfo::CATEGORY_GADGET, "SetEggBalloon");
 
     m_model = CreateGadgetModelInfo(RESOURCE_STAGE_GADGET, s_fileName);
     m_model->CreateModel(0, 0);

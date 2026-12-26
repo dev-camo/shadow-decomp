@@ -230,7 +230,7 @@ CHECK_SIZEOF(UnkPsychoObjectLink_80323BDC, 0x14);
 class DevilDoomVarParam : public BossVarParam {
   public:
     DevilDoomVarParam() {
-        m_charInfo = boost::shared_ptr<BossCharInfo>(new BossCharInfo(0xAE));
+        m_charInfo = boost::shared_ptr<BossCharInfo>(new BossCharInfo(CharInfo::ID_DEVIL_DOOM));
         field_0x24 = 0.0f;
         field_0x48 = lbl_805E07A0;
         field_0x18C = 1;

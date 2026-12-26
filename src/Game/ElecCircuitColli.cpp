@@ -54,7 +54,8 @@ static void OnHitChar(boost::shared_ptr<CharInfo> hit, void *arg) {
 
 ElecCircuitColli::ElecCircuitColli(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_name = s_name;
-    m_charInfo = fn_8015CB88(0x5A, 4, "ElecCircuitColli");
+    m_charInfo = CreateGadgetCharInfo(CharInfo::ID_ELEC_CIRCUIT_COLLI, CharInfo::CATEGORY_GADGET,
+                                      "ElecCircuitColli");
 
     boost::shared_ptr<CharaColliBase> probe = WorldSingleton::Instance()->fn_800C7C34(
         m_charInfo, lbl_80585778, 0x40000, 10, 0, lbl_805E07A0, lbl_805E07B8, 0);

@@ -183,7 +183,7 @@ namespace Gong {
 
 Gong::Gong(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_name = s_name;
-    m_charInfo = fn_8015CB88(0x4A, 4, "Gong");
+    m_charInfo = CreateGadgetCharInfo(CharInfo::ID_GONG, CharInfo::CATEGORY_GADGET, "Gong");
     ReadOwner(owner);
 
     m_model0 = CreateGadgetModelInfo(RESOURCE_STAGE_GADGET, s_modelFileName);

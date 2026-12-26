@@ -19,7 +19,7 @@ const char *SetMagma::s_name = "SetMagma";
 
 SetMagma::SetMagma(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_name = s_name;
-    m_charInfo = fn_8015CD90(0x7C, 4);
+    m_charInfo = CreateGadgetCharInfo(CharInfo::ID_MAGMA, CharInfo::CATEGORY_GADGET);
     ReadOwner(owner);
 
     m_modelEntry = m_params.model;

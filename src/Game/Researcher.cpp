@@ -32,19 +32,20 @@ static const float s_object2FarDistance = MetersToUnits(20.0f);
 
 const char *Researcher::s_name = "Researcher";
 
-/* Builds the gadget's character info, as fn_8015CD90 builds a plain GadgetCharInfo: arg0 goes to
- * the constructor and arg1 is stored at 0x5C (name inferred). */
-static boost::shared_ptr<GadgetCharInfo> CreateCharInfo(int arg0, int arg1) {
+/* Builds the gadget's character info, as CreateGadgetCharInfo creates a plain GadgetCharInfo (name
+ * inferred). */
+static boost::shared_ptr<GadgetCharInfo> CreateCharInfo(CharInfo::Id id,
+                                                        CharInfo::Category category) {
     boost::shared_ptr<GadgetCharInfo> info =
-        boost::shared_ptr<GadgetCharInfo>(new ResearcherCharInfo(arg0));
+        boost::shared_ptr<GadgetCharInfo>(new ResearcherCharInfo(id));
 
-    info->SetField0x5C(arg1);
+    info->SetCategory(category);
     return info;
 }
 
 Researcher::Researcher(Task *parent, SetAdapter *owner) : Gadget(parent, owner), m_state(0) {
     m_name = s_name;
-    m_charInfo = CreateCharInfo(0x5C, 4);
+    m_charInfo = CreateCharInfo(CharInfo::ID_RESEARCHER, CharInfo::CATEGORY_GADGET);
     m_charInfo->PrepareReceiveCommand();
     m_charInfo->m_commandUnit->m_handler =
         CharCommandHandler(boost::bind(&Researcher::OnCommand, this, _1));

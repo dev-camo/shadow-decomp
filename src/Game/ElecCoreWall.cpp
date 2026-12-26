@@ -64,7 +64,8 @@ static void OnHitChar(boost::shared_ptr<CharInfo> hit, void *arg) {
 
 ElecCoreWall::ElecCoreWall(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_name = s_name;
-    m_charInfo = fn_8015CB88(0x58, 4, "ElecCoreWall");
+    m_charInfo =
+        CreateGadgetCharInfo(CharInfo::ID_ELEC_CIRCUIT, CharInfo::CATEGORY_GADGET, "ElecCoreWall");
 
     /* SetClumpDMorphAnimation hands each .DMA resource to the atomics of the clump of the .DFF file
      * with the same number. */

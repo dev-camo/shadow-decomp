@@ -57,7 +57,8 @@ const char *ElecCube::s_name = "ElecCube";
 ElecCube::ElecCube(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_name = s_name;
     owner->GetParams(&m_scale, sizeof(m_scale));
-    m_charInfo = fn_8015CB88(0x58, 4, "ElecCube");
+    m_charInfo =
+        CreateGadgetCharInfo(CharInfo::ID_ELEC_CIRCUIT, CharInfo::CATEGORY_GADGET, "ElecCube");
     m_model = new GadgetModelInfo(RESOURCE_STAGE_GADGET, "ROLLBLOCK.BIN");
     m_model->CreateModel(0, 0);
     CopyFromOwner(m_owner);

@@ -72,10 +72,10 @@ class UnkLightColliManager_801EEA70
 };
 CHECK_SIZEOF(UnkLightColliManager_801EEA70, 0x40);
 
-/* LightColli (class name from RTTI, with Gadget as its base; the type name is "LIGHT_COLI"): a
- * box, sphere or cylinder that changes the light number of the characters that touch it and can
- * attach an effect to them. Only character infos whose word at 0x5C is 1 and whose word at 0x50
- * is 1 are taken. Method names marked "(name inferred)" and the member names are not original. */
+/* LightColli (class name from RTTI, with Gadget as its base; the type name is "LIGHT_COLI"): a box,
+ * sphere or cylinder that changes the light number of the characters that touch it and can attach
+ * an effect to them. Only players are taken (CATEGORY_PLAYER and ID_PLAYER). Method names marked
+ * "(name inferred)" and the member names are not original. */
 class LightColli : public Gadget {
   public:
     /* The values of the "Type" parameter, named after the labels the parameter editor shows.
@@ -105,8 +105,8 @@ class LightColli : public Gadget {
         /* 0x20 */ float scaleZ; /* the length of a cylinder */
     };
 
-    /* The character info (fn_8015CB88) and its command unit are used at once without a null test,
-     * so both allocations must succeed. */
+    /* The character info (CreateGadgetCharInfo) and its command unit are used at once without a
+     * null test, so both allocations must succeed. */
     LightColli(Task *parent, SetAdapter *owner);
     virtual ~LightColli();
     /* Collects the characters that the probe touches (see the comment at the definition). The hit

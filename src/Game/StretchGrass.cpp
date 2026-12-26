@@ -176,7 +176,7 @@ SetStretchGrass::SetStretchGrass(Task *parent, SetAdapter *owner)
       m_drawState(0) {
     m_name = s_name;
 
-    m_charInfo = fn_8015CD90(0x28, 4);
+    m_charInfo = CreateGadgetCharInfo(CharInfo::ID_STRETCH_GRASS, CharInfo::CATEGORY_GADGET);
     m_charInfo->m_commandUnit = boost::shared_ptr<CharCommandUnit>(new CharCommandUnit);
     m_charInfo->m_commandUnit->m_handler =
         CharCommandHandler(boost::bind(&SetStretchGrass::OnCommand, this, _1));

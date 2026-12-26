@@ -53,7 +53,8 @@ static Vector3 lbl_80583B68(86.5f, 195.0f, 86.5f);
 ElecFireWall::ElecFireWall(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_name = s_name;
     owner->GetParams(&m_params, sizeof(m_params));
-    m_charInfo = fn_8015CB88(0x56, 4, "ElecFireWall");
+    m_charInfo =
+        CreateGadgetCharInfo(CharInfo::ID_ELEC_BARRIER, CharInfo::CATEGORY_GADGET, "ElecFireWall");
     m_model = new GadgetModelInfo(RESOURCE_STAGE_GADGET, "FIREWALL.BIN");
     m_model->CreateModel(0, 0);
     m_model->EnableCollisionSetting("col", m_charInfo);

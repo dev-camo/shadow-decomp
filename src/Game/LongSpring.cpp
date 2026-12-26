@@ -114,7 +114,7 @@ const char *LongSpring::s_name = "LongSpring";
 LongSpring::LongSpring(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_name = s_name;
     owner->GetParams(&m_params, sizeof(m_params));
-    m_charInfo = fn_8015CB88(5, 4, "LongSpring");
+    m_charInfo = CreateGadgetCharInfo(CharInfo::ID_SPRING, CharInfo::CATEGORY_GADGET, "LongSpring");
     m_model = CreateGadgetModelInfo(RESOURCE_COMMON_GADGET, 0xD9);
     m_model->CreateModel(0, 0);
     m_model->EnableCollisionSetting("col", boost::weak_ptr<CharInfo>(m_charInfo));

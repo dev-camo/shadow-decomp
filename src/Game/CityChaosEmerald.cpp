@@ -24,7 +24,7 @@ const char *CityChaosEmerald::s_name = "CityChaosEmerald";
 
 CityChaosEmerald::CityChaosEmerald(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_name = s_name;
-    m_charInfo = fn_8015CD90(0x4F, 4);
+    m_charInfo = CreateGadgetCharInfo(CharInfo::ID_CITY_CHAOS_EMERALD, CharInfo::CATEGORY_GADGET);
 
     m_model = CreateGadgetModelInfo(RESOURCE_STAGE_GADGET, "CITYCHAOSEMERALD.BIN");
     m_model->CreateModel(0, 0);

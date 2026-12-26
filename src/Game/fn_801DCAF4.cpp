@@ -21,7 +21,7 @@ bool fn_801DCD8C(UnkCharInfoTable_800DDF20 *table, boost::shared_ptr<CharInfo> c
     if (slot.node != 0) {
         slot.node->charInfo = charInfo;
         charInfo->m_nodeIndex = slot.index;
-        UnkCharInfoNode_801DCB14 *head = &table->field_0x1000[charInfo->field_0x5C];
+        UnkCharInfoNode_801DCB14 *head = &table->field_0x1000[charInfo->m_category];
         UnkCharInfoNode_801DCB14 *tail = head->prev;
         tail->next = slot.node;
         slot.node->prev = tail;
@@ -43,7 +43,7 @@ void fn_801DCCF4(UnkCharInfoTable_800DDF20 *table, boost::shared_ptr<CharInfo> c
         node->next->prev = node->prev;
     } else {
         node->prev->next = 0;
-        UnkCharInfoNode_801DCB14 *head = &table->field_0x1000[charInfo->field_0x5C];
+        UnkCharInfoNode_801DCB14 *head = &table->field_0x1000[charInfo->m_category];
         head->prev = node->prev;
     }
     node->fn_801DCD6C();
@@ -68,13 +68,13 @@ UnkCharInfoFreeSlot_801DCC28 UnkCharInfoTable_800DDF20::fn_801DCC28(UnkCharInfoN
     return result;
 }
 
-UnkCharInfoNode_801DCB14 *fn_801DCB14(UnkCharInfoTable_800DDF20 *table, int value) {
+UnkCharInfoNode_801DCB14 *fn_801DCB14(UnkCharInfoTable_800DDF20 *table, CharInfo::Id id) {
     UnkCharInfoNode_801DCB14 *node = table->field_0x0;
     int count = 0;
     for (int i = 0; i < 256; ++i, ++node) {
         if (!node->fn_801DCAF4()) {
             boost::shared_ptr<CharInfo> info = node->charInfo.lock();
-            if (value == info->field_0x50) {
+            if (id == info->m_id) {
                 if (count > 0) {
                     table->field_0x1080[count].charInfo = node->charInfo;
                     table->field_0x1080[count].prev = &table->field_0x1080[count - 1];

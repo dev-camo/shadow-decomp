@@ -33,7 +33,7 @@ const char *BreakObj::s_name = "BreakObj";
 BreakObj::BreakObj(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_name = s_name;
     owner->GetParams(&m_kind, sizeof(m_kind));
-    m_charInfo = fn_8015CD90(0x11, 4);
+    m_charInfo = CreateGadgetCharInfo(CharInfo::ID_BREAK_OBJ, CharInfo::CATEGORY_GADGET);
     m_model = new GadgetModelInfo(RESOURCE_COMMON_GADGET, "BREAKOBJ.BIN");
     m_loadedKind = m_kind;
     m_model->CreateModel(m_loadedKind, 0);

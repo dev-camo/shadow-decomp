@@ -9,12 +9,11 @@ class Monster;
 class MonsterControl;
 
 /* MonsterCharInfo (class name from RTTI, with CharInfo and GadgetCharInfo as its bases): the
- * 0x70-byte character info that the Monster gadget's constructor creates with the constructor
- * argument 0x4B and a pointer to the gadget at 0x6C. Only that pointer is mapped. Its methods are
- * defined in Monster.cpp. */
+ * 0x70-byte character info that the Monster gadget's constructor creates, with a pointer to the
+ * gadget at 0x6C. Only that pointer is mapped. Its methods are defined in Monster.cpp. */
 class MonsterCharInfo : public GadgetCharInfo {
   public:
-    MonsterCharInfo(Monster *monster) : GadgetCharInfo(0x4B), m_monster(monster) {}
+    MonsterCharInfo(Monster *monster) : GadgetCharInfo(ID_MONSTER), m_monster(monster) {}
     virtual ~MonsterCharInfo();
 
     /* Passes kind to the monster's OnControl, then calls control's DisableCollision (the

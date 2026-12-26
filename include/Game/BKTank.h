@@ -81,20 +81,21 @@ class SetBKTank : public PathObject {
      * moving and 0x7160 (AudioManager::Play) on starting to move. Stopping an effect here clears
      * its ELEMENT_ACTIVE, and only effects that still exist are changed. */
     virtual void Update(float dt);
-    /* Builds the character info (fn_8015CB88(0x91, 4, "SetBKTank")), adds it to the shared table
-     * (fn_801DCD8C, result unused), sets its word at 0x30 to 1, builds the model and passes 0 to
-     * the model's CreateModel (with 0), SetupMotion, EnableMotionLoop and RequestMotion; it creates
-     * the model's collision 0 for the character info (EnableCollisionSetting) without testing the
-     * result. When that collision (GetCollision) still exists, it calls its UnkSlot20 with 0x100000
-     * and -1; when the attack object that CreateAttack makes for it still exists, it calls its
-     * fn_80054DD0 with 1, 1.0f, 1 and callbacks bound to OnHitBefore and OnHitAfter. Then it
-     * creates a sphere probe of radius 56 around the character info (fn_800C7DEC with 0x100000, 5,
-     * 0 and the zero vector lbl_805E07A0), keeps its handle target in m_handle with bit 1 of its
-     * flags cleared and, when the probe's attack object (fn_800C4374) still exists, calls its
-     * fn_80054DD0 with 0, 1.0f, 1 and the same two callbacks, and installs OnAttack
-     * (fn_80096B64(1)). Last, it places the model, keeps the character info's position in
-     * m_previousPosition, creates m_target, sets the three timers to 0, field_0xA8, m_moving and
-     * field_0xAB to false and m_stationary to true, resets the state and clears the flags. */
+    /* Builds the character info (CreateGadgetCharInfo with ID_BK_TANK and "SetBKTank"), adds it to
+     * the shared table (fn_801DCD8C, result unused), sets its word at 0x30 to 1, builds the model
+     * and passes 0 to the model's CreateModel (with 0), SetupMotion, EnableMotionLoop and
+     * RequestMotion; it creates the model's collision 0 for the character info
+     * (EnableCollisionSetting) without testing the result. When that collision (GetCollision) still
+     * exists, it calls its UnkSlot20 with 0x100000 and -1; when the attack object that CreateAttack
+     * makes for it still exists, it calls its fn_80054DD0 with 1, 1.0f, 1 and callbacks bound to
+     * OnHitBefore and OnHitAfter. Then it creates a sphere probe of radius 56 around the character
+     * info (fn_800C7DEC with 0x100000, 5, 0 and the zero vector lbl_805E07A0), keeps its handle
+     * target in m_handle with bit 1 of its flags cleared and, when the probe's attack object
+     * (fn_800C4374) still exists, calls its fn_80054DD0 with 0, 1.0f, 1 and the same two callbacks,
+     * and installs OnAttack (fn_80096B64(1)). Last, it places the model, keeps the character info's
+     * position in m_previousPosition, creates m_target, sets the three timers to 0, field_0xA8,
+     * m_moving and field_0xAB to false and m_stationary to true, resets the state and clears the
+     * flags. */
     virtual void Initialize();
     /* Removes the character info from the shared table (fn_801DCCF4) and clears
      * ELEMENT_ACTIVE of every effect that still exists. */

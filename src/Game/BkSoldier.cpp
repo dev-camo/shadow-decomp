@@ -148,11 +148,12 @@ Matrix34 fn_8018F870(const UnkRotation3 *rotation, int order) {
 inline Enemy::Enemy(UnkEnemyKind kind)
     : EnemyParamObjBase(&lbl_805EF6E8), EnemyStatusObjBase(&lbl_805EF6EC),
       EnemyDispObjBase(&lbl_80580F78), EnemyMoveObjBase(&lbl_805EF6F0),
-      EnemyCtrlObjBase(&lbl_80580F88), EnemySetObjBase(&lbl_805EF6F4), field_0x1C(kind + 0x99),
-      m_kind(kind), m_resourceKey(static_cast<ResourceKey>(RESOURCE_GUN_SOLDIER + kind)),
+      EnemyCtrlObjBase(&lbl_80580F88), EnemySetObjBase(&lbl_805EF6F4),
+      m_charInfoId(static_cast<CharInfo::Id>(CharInfo::ID_GUN_SOLDIER + kind)), m_kind(kind),
+      m_resourceKey(static_cast<ResourceKey>(RESOURCE_GUN_SOLDIER + kind)),
       field_0x2C(g_gameState.clock.stageFrameCount), field_0x9C(0.0f, 0.0f, 0.0f) {
     m_registrationId = EnemyManager::Instance()->Register(this);
-    m_charInfo = fn_801A0030(field_0x1C);
+    m_charInfo = CreateEnemyCharInfo(m_charInfoId);
     m_charInfo->SetName(fn_8019A8F4(kind));
     field_0x38 = m_charInfo;
     field_0x48.Clear();

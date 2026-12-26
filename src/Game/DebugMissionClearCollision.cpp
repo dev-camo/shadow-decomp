@@ -63,7 +63,8 @@ static float s_turnSpeed = DegreesToRadians(90.0f);
 DebugMissionClearCollision::DebugMissionClearCollision(Task *parent, SetAdapter *owner)
     : Gadget(parent, owner) {
     m_name = s_name;
-    m_charInfo = fn_8015CD90(0x84, 4);
+    m_charInfo =
+        CreateGadgetCharInfo(CharInfo::ID_DEBUG_MISSION_CLEAR_COLLISION, CharInfo::CATEGORY_GADGET);
     CopyFromOwner(owner);
 }
 

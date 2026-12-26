@@ -37,7 +37,7 @@ static const int kArmsModelId = 0xDF;
 namespace SetWeapon {
 
 Arms::Arms(const boost::shared_ptr<Weapon::Item> &item, u32 bit) {
-    m_charInfo = fn_8015CD90(0x34, 4);
+    m_charInfo = CreateGadgetCharInfo(CharInfo::ID_WEAPON, CharInfo::CATEGORY_GADGET);
     m_charInfo->m_commandUnit = boost::shared_ptr<CharCommandUnit>(new CharCommandUnit());
     m_charInfo->m_commandUnit->m_handler =
         CharCommandHandler(boost::bind(&Arms::OnCommand, this, _1));
@@ -174,7 +174,7 @@ void WeaponTask::Update(float dt) {
 SetWeaponTask::SetWeaponTask(Task *parent, SetAdapter *owner)
     : Gadget(parent, owner), m_weaponParam(1) {
     m_name = s_name;
-    m_charInfo = fn_8015CD90(0x34, 4);
+    m_charInfo = CreateGadgetCharInfo(CharInfo::ID_WEAPON, CharInfo::CATEGORY_GADGET);
     ReadOwner(owner);
 
     boost::shared_ptr<Weapon::Item> item = fn_8005B9D4(m_weaponKind, -1);

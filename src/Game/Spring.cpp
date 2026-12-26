@@ -134,7 +134,7 @@ Spring::Spring(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_name = s_name;
     owner->GetParams(&m_params, sizeof(m_params));
 
-    m_charInfo = fn_8015CB88(5, 4, "Spring");
+    m_charInfo = CreateGadgetCharInfo(CharInfo::ID_SPRING, CharInfo::CATEGORY_GADGET, "Spring");
     m_charInfo->m_commandUnit = boost::shared_ptr<CharCommandUnit>(new CharCommandUnit);
     m_charInfo->m_commandUnit->m_handler =
         CharCommandHandler(boost::bind(&Spring::OnCommand, this, _1));

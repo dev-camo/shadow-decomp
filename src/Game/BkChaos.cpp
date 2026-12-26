@@ -94,7 +94,7 @@ const Unk801A35ACEntry s_chibiModelParts[3] = {
  * (PlaceAtRandomPosition); with SHAPE_OYA it starts joined to the owner (STATE_IN_BODY, hidden,
  * collision and target off). */
 BkChibiChaos::BkChibiChaos(BkChaos *owner) : m_owner(owner), m_flags(0) {
-    m_charInfo = fn_801A0030(0xA3);
+    m_charInfo = CreateEnemyCharInfo(CharInfo::ID_BK_CHAOS);
     m_charInfo->fn_8019FD64(CharCommandHandler(boost::bind(&BkChibiChaos::OnCommand, this, _1)));
     /* Matching workaround: using .get()-> loads m_owner before m_charInfo for the
      * Vector3::operator= call, matching the original order. Measured ordinary forms

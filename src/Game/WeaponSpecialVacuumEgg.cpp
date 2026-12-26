@@ -2,12 +2,11 @@
  * "@unnamed@WeaponSpecialVacuumEgg_cpp@::VacuumEgg" and
  * "@unnamed@WeaponSpecialVacuumEgg_cpp@::VacuumEggItem"). Method and member names are inferred
  * where not placeholders. Definitions are in reverse address order (deferred inlining emits
- * functions last-defined first).
- * Requirements (unchecked): VacuumEgg::StartEffect, GetMuzzleMatrix, UpdateScale,
- * OnEndVacuumObject (when owner locks), and Update (when charInfo->field_0x5C == 1) require
- * non-null field_0x1C with valid frame 0/1 matrices; VacuumEggItem::fn_8005BBEC requires non-null
- * m_model; locked m_effect shared_ptrs are dereferenced without a null check after
- * !m_effect.expired(). */
+ * functions last-defined first). Requirements (unchecked): VacuumEgg::StartEffect, GetMuzzleMatrix,
+ * UpdateScale, OnEndVacuumObject (when owner locks), and Update (when the category of charInfo is
+ * CATEGORY_PLAYER) require non-null field_0x1C with valid frame 0/1 matrices;
+ * VacuumEggItem::fn_8005BBEC requires non-null m_model; locked m_effect shared_ptrs are
+ * dereferenced without a null check after !m_effect.expired(). */
 #include "Game/CharInfo.h"
 #include "Game/EffectElement.h"
 #include "Game/MetersToUnits.h"
@@ -181,7 +180,7 @@ void VacuumEgg::Update(float dt) {
             boost::shared_ptr<Target> target = targetWeak.lock();
             boost::shared_ptr<CharInfo> charInfo = target->m_info.lock();
             if (charInfo) {
-                if (charInfo->field_0x5C == 1) {
+                if (charInfo->m_category == CharInfo::CATEGORY_PLAYER) {
                     const Matrix34 *mat = field_0x1C->GetFrameMatrix(0);
                     Vector3 toMuzzle = m_muzzlePos - charInfo->m_position;
                     Vector3 parallel;

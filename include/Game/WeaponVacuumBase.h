@@ -25,7 +25,7 @@ class WeaponVacuumBase : public WeaponBase {
     virtual void fn_8005CFF0(const Vector3 *position, const UnkRotation3 *rotation);
     virtual void Update(float dt);
     /* Begins vacuuming: sets bit 0 of m_flags, and also sets bit 1 when GetOwner() locks to a
-     * CharInfo with field_0x5C != 1 (name inferred). */
+     * CharInfo that is not of CATEGORY_PLAYER (name inferred). */
     virtual void StartVacuum();
     /* Stops vacuuming: clears bits 0 and 1 of m_flags (name inferred). */
     virtual void StopVacuum();
@@ -52,9 +52,9 @@ class WeaponVacuumBase : public WeaponBase {
     /* Returns whether m_heldObject has not expired. */
     bool HasHeldObject();
     /* Searches from one metre behind frame 0 along its +Z axis within radius and a cone (60 degree
-     * half-angle and KeepField0x5C(1) when bit 1 of m_flags is set, else 30 degree half-angle) for
-     * the nearest target with Target::Status::Vacuum, excluding targets matching a live owner's
-     * field_0x54 when that team id is not -1. */
+     * half-angle and KeepCategory(CATEGORY_PLAYER) when bit 1 of m_flags is set, else 30 degree
+     * half-angle) for the nearest target with Target::Status::Vacuum, excluding targets matching a
+     * live owner's field_0x54 when that team id is not -1. */
     boost::weak_ptr<Target> FindVacuumTarget(float radius);
     /* Adds delta to m_vacuumingObjectCount. VacuumObjectTask passes 1 when it starts keeping an
      * object of kind 1 and -1 when it is destroyed. */

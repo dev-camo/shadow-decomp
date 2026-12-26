@@ -36,7 +36,7 @@ GravityChangeZone::GravityChangeZone(Task *parent, SetAdapter *owner)
     : Gadget(parent, owner), m_hitFlags(0) {
     m_name = s_name;
     m_effect.reset();
-    m_charInfo = fn_8015CD90(0x67, 4);
+    m_charInfo = CreateGadgetCharInfo(CharInfo::ID_GRAVITY_CHANGE_ZONE, CharInfo::CATEGORY_GADGET);
     CopyFromOwner(owner);
 
     m_switchModel = CreateGadgetModelInfo(RESOURCE_STAGE_GADGET, "GRAVITYCHANGESWITCH.BIN");

@@ -185,7 +185,7 @@ static const u16 s_idleSounds[2] = {0x7447, 0x745D};
 Chao::Chao(ChaoHolder *holder, SetAdapter *owner)
     : m_holder(holder), m_entry(&s_modelEntries[m_holder->GetParams()->type]), m_touched(false),
       m_motion(0) {
-    m_charInfo = fn_8015CD90(0x3C, 4);
+    m_charInfo = CreateGadgetCharInfo(CharInfo::ID_CHAO_HOLDER, CharInfo::CATEGORY_GADGET);
     owner->GetPosition(&m_center);
     owner->GetRotation(&m_rotation);
     owner->GetComId(&m_comId);

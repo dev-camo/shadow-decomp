@@ -83,8 +83,8 @@ SetPopFooting::SetPopFooting(Task *parent, SetAdapter *owner)
     : Gadget(parent, owner), m_modelIndex(0), m_secBegin(0.0f), m_secWait(0.0f) {
     m_name = s_name;
 
-    m_charInfo = fn_8015CD90(0x7A, 4);
-    m_charInfo2 = fn_8015CD90(0x7A, 4);
+    m_charInfo = CreateGadgetCharInfo(CharInfo::ID_POP_FOOTING, CharInfo::CATEGORY_GADGET);
+    m_charInfo2 = CreateGadgetCharInfo(CharInfo::ID_POP_FOOTING, CharInfo::CATEGORY_GADGET);
     ReadOwner(owner);
 
     m_loadedModelIndex = m_modelIndex;

@@ -31,7 +31,7 @@ const char *Switch::s_name = "Switch";
 
 Switch::Switch(Task *parent, SetAdapter *owner) : Gadget(parent, owner), m_type(0) {
     m_name = s_name;
-    m_charInfo = fn_8015CD90(9, 4);
+    m_charInfo = CreateGadgetCharInfo(CharInfo::ID_SWITCH, CharInfo::CATEGORY_GADGET);
 
     m_model = CreateGadgetModelInfo(RESOURCE_COMMON_GADGET, 0xE1);
     m_model->CreateModel(0, 0);

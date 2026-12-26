@@ -42,7 +42,8 @@ const char *BalloonGenerator::s_name = "ShootingGame::BalloonGenerator";
 Balloon::Balloon(Task *parent, const UnkBalloonParam_8013B2C0 &param) : Task(parent) {
     m_name = s_name;
     m_param = param;
-    m_charInfo = fn_8015CB88(0x47, 4, "ParkBalloon");
+    m_charInfo =
+        CreateGadgetCharInfo(CharInfo::ID_PARK_BALLOON, CharInfo::CATEGORY_GADGET, "ParkBalloon");
     m_charInfo->m_position = m_param.m_position;
     m_model = CreateGadgetModelInfo(RESOURCE_STAGE_GADGET, "SHOOTINGGAMEBALLOON.BIN");
     m_model->CreateModel(m_param.m_kind, 0);
@@ -164,7 +165,8 @@ void Balloon::Create(const UnkBalloonParam_8013B2C0 &param) {
 
 BalloonGenerator::BalloonGenerator(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_name = s_name;
-    m_charInfo = fn_8015CB88(0x48, 4, "ParkBalloonGen");
+    m_charInfo = CreateGadgetCharInfo(CharInfo::ID_PARK_BALLOON_GENERATOR,
+                                      CharInfo::CATEGORY_GADGET, "ParkBalloonGen");
     m_charInfo->PrepareReceiveCommand();
     m_charInfo->m_commandUnit->m_handler =
         CharCommandHandler(boost::bind(&BalloonGenerator::OnCommand, this, _1));

@@ -55,7 +55,7 @@ const char *Meteor::s_name = "Meteor";
 
 Meteor::Meteor(Task *parent, SetAdapter *owner) : Gadget(parent, owner), m_state(0) {
     m_name = s_name;
-    m_charInfo = fn_8015CD90(0x61, 4);
+    m_charInfo = CreateGadgetCharInfo(CharInfo::ID_METEOR, CharInfo::CATEGORY_GADGET);
     ReadOwner(owner);
     m_object = fn_801E72DC(0xA800);
     m_model = CreateGadgetModelInfo(RESOURCE_STAGE_GADGET, "METEOR.BIN");
@@ -289,13 +289,14 @@ void Meteor::OnAttack(AttackCallbackParam &param) {
     }
 }
 
-/* True when the character info's word at 0x5C is 1 and its word at 0x50 is 1, 2 or 3 (behaviour
- * inferred). Meteor does not call it; other files do. It lies between the end of ElecPillar.cpp's
- * code and Meteor's own functions and has no data of its own, so it is placed here as the last
- * definition of this file (the original file boundary at this function is not certain). */
+/* True for a player and for the two options of a player (behaviour inferred). Meteor does not call
+ * it; other files do. It lies between the end of ElecPillar.cpp's code and Meteor's own functions
+ * and has no data of its own, so it is placed here as the last definition of this file (the
+ * original file boundary at this function is not certain). */
 extern "C" bool fn_8021C958(const boost::shared_ptr<CharInfo> &info) {
-    if (info->field_0x5C == 1 &&
-        (info->field_0x50 == 1 || info->field_0x50 == 2 || info->field_0x50 == 3)) {
+    if (info->m_category == CharInfo::CATEGORY_PLAYER &&
+        (info->m_id == CharInfo::ID_PLAYER || info->m_id == CharInfo::ID_INTERNAL_OPTION ||
+         info->m_id == CharInfo::ID_EXTERNAL_OPTION)) {
         return true;
     }
     return false;

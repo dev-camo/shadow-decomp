@@ -32,7 +32,7 @@ class PickupCharInfo : public CharInfo {
     /* The handler at 0x74 (name inferred). */
     typedef boost::function1<void, SetGrabPositionArgs &> SetGrabPositionHandler;
 
-    PickupCharInfo(int arg0);
+    PickupCharInfo(Id id);
     /* Defined elsewhere (0x801E429C). */
     virtual ~PickupCharInfo();
     /* The override at 0x801E424C. */

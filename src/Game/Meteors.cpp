@@ -102,7 +102,7 @@ Meteors::Meteors(Task *task, const Vector3 &position, const UnkRotation3 &rotati
       m_health(1.0f) {
     m_flags.Set(0);
 
-    m_charInfo = fn_8015CD90(0x62, 4);
+    m_charInfo = CreateGadgetCharInfo(CharInfo::ID_METEORS, CharInfo::CATEGORY_GADGET);
     m_charInfo->m_position = position;
     m_charInfo->m_rotation = rotation;
     m_object = fn_801E72DC(0xA800);

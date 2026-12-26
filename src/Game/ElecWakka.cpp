@@ -44,7 +44,8 @@ const char *ElecWakka::s_name = "ElecWakka";
 
 ElecWakka::ElecWakka(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_name = s_name;
-    m_charInfo = fn_8015CB88(0x58, 4, "ElecWakka");
+    m_charInfo =
+        CreateGadgetCharInfo(CharInfo::ID_ELEC_CIRCUIT, CharInfo::CATEGORY_GADGET, "ElecWakka");
     m_model = new GadgetModelInfo(RESOURCE_STAGE_GADGET, "WAKKA.BIN");
     m_model->CreateModel(0, 0);
     CopyFromOwner(m_owner);

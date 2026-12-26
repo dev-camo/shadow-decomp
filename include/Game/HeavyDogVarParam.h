@@ -104,7 +104,7 @@ CHECK_SIZEOF(UnkHeavyDogEntry_8025056C, 0x8);
 class HeavyDogVarParam : public BossVarParam {
   public:
     HeavyDogVarParam() {
-        m_charInfo = boost::shared_ptr<BossCharInfo>(new BossCharInfo(0xA9));
+        m_charInfo = boost::shared_ptr<BossCharInfo>(new BossCharInfo(CharInfo::ID_HEAVY_DOG));
         field_0xE8 = 0.0f;
         field_0x11C = lbl_805E07A0;
         field_0x128 = lbl_805E07A0;

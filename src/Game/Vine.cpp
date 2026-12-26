@@ -94,7 +94,7 @@ const char *Vine::s_name = "Vine";
 
 Vine::Vine(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_name = s_name;
-    m_charInfo = fn_8015CB88(0x29, 4, "Vine");
+    m_charInfo = CreateGadgetCharInfo(CharInfo::ID_VINE, CharInfo::CATEGORY_GADGET, "Vine");
     ReadOwner(owner);
 
     m_models[0] = CreateGadgetModelInfo(RESOURCE_STAGE_GADGET, s_modelFile);
@@ -580,7 +580,8 @@ FireBall::FireBall(Task *parent, const FireBallParam_8014EDBC &param) : Task(par
     m_param = param;
     m_clump = RpClumpClone(static_cast<RpClump *>(
         ResourceManager::Instance()->GetData(RESOURCE_STAGE_GADGET, "JG0000FVINEBALL.DFF")));
-    m_charInfo = fn_8015CB88(0x46, 4, "FireBall");
+    m_charInfo =
+        CreateGadgetCharInfo(CharInfo::ID_FIRE_BALL, CharInfo::CATEGORY_GADGET, "FireBall");
     m_charInfo->m_position = m_param.m_position;
     m_target = fn_8016690C(m_clump);
     m_target->PlayRefExternal(-1);

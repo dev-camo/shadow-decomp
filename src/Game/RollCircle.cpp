@@ -68,7 +68,7 @@ RollCircleSetState::~RollCircleSetState() {
 RollCircleObj::RollCircleObj(SetAdapter *owner, RollCircle *holder, u32 index)
     : m_index(index), m_holder(holder), m_owner(owner) {
     m_angle = index * (DegreesToRadians(360.0f) / m_holder->m_params.objNum);
-    m_charInfo = fn_8015CD90(0x2C, 4);
+    m_charInfo = CreateGadgetCharInfo(CharInfo::ID_ROLL_CIRCLE, CharInfo::CATEGORY_GADGET);
     m_charInfo->m_rotateOrder = 1;
     m_model = CreateGadgetModelInfo(RESOURCE_STAGE_GADGET, "ROLLCIRCLE.BIN");
     m_model->CreateModel(m_holder->m_params.model, 0);

@@ -78,8 +78,8 @@ boost::shared_ptr<Npc> BossSonic::Create(const boost::shared_ptr<CharInfo> &part
     return boss;
 }
 
-BossSonic::BossSonic() : Npc(3, CHARACTER_BOSS_SONIC, s_name, MISSION_HERO) {
-    field_0x5C = 3;
+BossSonic::BossSonic() : Npc(CATEGORY_ENEMY, CHARACTER_BOSS_SONIC, s_name, MISSION_HERO) {
+    m_category = CATEGORY_ENEMY;
     SetRadius(s_radius);
     SetCenterHeight(s_radius);
     SetMaxDistance(s_maxDistance);

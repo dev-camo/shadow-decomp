@@ -107,7 +107,8 @@ const char *SetWarpHole::s_name = "SetWarpHole";
 
 SetWarpHole::SetWarpHole(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_name = s_name;
-    m_charInfo = fn_8015CB88(0x1B, 4, "SetWarpHole");
+    m_charInfo =
+        CreateGadgetCharInfo(CharInfo::ID_WARP_HOLE, CharInfo::CATEGORY_GADGET, "SetWarpHole");
     m_charInfo->PrepareReceiveCommand();
     m_charInfo->m_commandUnit->m_handler =
         CharCommandHandler(boost::bind(&SetWarpHole::OnCommand, this, _1));

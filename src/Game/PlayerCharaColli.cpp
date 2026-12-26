@@ -81,10 +81,12 @@ static bool FilterCallback(const UnkProbeFilterRecord *record) {
             if (colliInfo != NULL) {
                 boost::shared_ptr<CharInfo> info = colliInfo->GetOwner().lock();
                 if (info) {
-                    int group = info->field_0x5C;
-                    if (group == 1 || group == 2) {
-                        int playerGroup = param->player->field_0x5C;
-                        if (playerGroup != group && playerGroup != 3) {
+                    CharInfo::Category category = info->m_category;
+                    if (category == CharInfo::CATEGORY_PLAYER ||
+                        category == CharInfo::CATEGORY_NPC) {
+                        CharInfo::Category playerCategory = param->player->m_category;
+                        if (playerCategory != category &&
+                            playerCategory != CharInfo::CATEGORY_ENEMY) {
                             return false;
                         }
                         if (param->player->m_status.Test(Player::PlayerStatus::Grind)) {
@@ -638,14 +640,14 @@ bool CanStartChaosControl(const Vector3 &position) {
             if (base) {
                 boost::shared_ptr<CharInfo> info = colliWorld->fn_800C4568(base).lock();
                 if (info) {
-                    switch (info->GetField0x50()) {
-                    case 0x6F:
+                    switch (info->GetId()) {
+                    case CharInfo::ID_CHAOS_CONTROL_CANCEL_ON:
                         touchFlags.Set(Player::PlayerTouch::ChaosControlCancelOn);
                         break;
-                    case 0x70:
+                    case CharInfo::ID_CHAOS_CONTROL_CANCEL_OFF:
                         touchFlags.Set(Player::PlayerTouch::ChaosControlCancelOff);
                         break;
-                    case 0x71:
+                    case CharInfo::ID_CHAOS_CONTROL_STOP:
                         touchFlags.Set(Player::PlayerTouch::ChaosControlStop);
                         break;
                     }
@@ -822,22 +824,22 @@ void PlayerCharaColliImpl::Update() {
             boost::weak_ptr<CharaColliBase> colliWeak = it.node->GetTarget();
             boost::shared_ptr<CharInfo> info = world->fn_800C4568(colliWeak).lock();
             if (info && !m_player->m_options->Contains(info)) {
-                switch (info->GetField0x50()) {
-                case 0x6F:
+                switch (info->GetId()) {
+                case CharInfo::ID_CHAOS_CONTROL_CANCEL_ON:
                     m_player->m_touchFlags.Set(PlayerTouch::ChaosControlCancelOn);
                     break;
-                case 0x70:
+                case CharInfo::ID_CHAOS_CONTROL_CANCEL_OFF:
                     m_player->m_touchFlags.Set(PlayerTouch::ChaosControlCancelOff);
                     break;
-                case 0x71:
+                case CharInfo::ID_CHAOS_CONTROL_STOP:
                     m_player->m_touchFlags.Set(PlayerTouch::ChaosControlStop);
                     break;
-                case 0x72:
+                case CharInfo::ID_FLY_END:
                     break;
-                case 0x73:
+                case CharInfo::ID_LAUNCH_CONTINUE:
                     m_player->m_touchFlags.Set(PlayerTouch::LaunchContinue);
                     break;
-                case 0x74:
+                case CharInfo::ID_NO_INPUT:
                     m_player->m_touchFlags.Set(PlayerTouch::NoInput);
                     break;
                 default:
@@ -848,11 +850,11 @@ void PlayerCharaColliImpl::Update() {
                     } else {
                         float distSq = DistanceSquared(info->m_position, m_player->m_position);
                         if (m_touchedCharInfo.expired() || bestDistSq > distSq) {
-                            switch (info->GetField0x50()) {
-                            case 0x1B:
-                            case 0x33:
-                            case 0x34:
-                            case 0x86:
+                            switch (info->GetId()) {
+                            case CharInfo::ID_WARP_HOLE:
+                            case CharInfo::ID_VEHICLE:
+                            case CharInfo::ID_WEAPON:
+                            case CharInfo::ID_DARK_SPIN_ENTRANCE:
                                 m_touchedCharInfo = info;
                                 bestDistSq = distSq;
                                 break;
@@ -904,19 +906,19 @@ void PlayerCharaColliImpl::OnDamage(SonicteamUSA::System::CharaColli::AttackCall
                 param.field_0x54 = 8;
                 return;
             }
-            if (owner->field_0x5C == 2) {
+            if (owner->m_category == CharInfo::CATEGORY_NPC) {
                 param.field_0x54 = 8;
                 return;
             }
-            switch (m_player->GetField0x5C()) {
-            case 2:
-                if (owner->field_0x5C == 1) {
+            switch (m_player->GetCategory()) {
+            case CharInfo::CATEGORY_NPC:
+                if (owner->m_category == CharInfo::CATEGORY_PLAYER) {
                     param.field_0x54 = 8;
                     return;
                 }
                 break;
-            case 3:
-                if (owner->field_0x5C == 3) {
+            case CharInfo::CATEGORY_ENEMY:
+                if (owner->m_category == CharInfo::CATEGORY_ENEMY) {
                     param.field_0x54 = 8;
                     return;
                 }

@@ -16,7 +16,8 @@ const char *ElecSmallCube::s_name = "ElecSmallCube";
 
 ElecSmallCube::ElecSmallCube(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_name = s_name;
-    m_charInfo = fn_8015CB88(0x58, 4, "ElecSmallCube");
+    m_charInfo =
+        CreateGadgetCharInfo(CharInfo::ID_ELEC_CIRCUIT, CharInfo::CATEGORY_GADGET, "ElecSmallCube");
     m_model = new GadgetModelInfo(RESOURCE_STAGE_GADGET, "SMALLROLLCUBE.BIN");
     m_model->CreateModel(0, 0);
     m_model->EnableCollisionSetting("col", m_charInfo);

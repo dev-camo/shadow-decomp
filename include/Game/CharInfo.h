@@ -12,10 +12,194 @@ class CharCommand;
 
 /* CharInfo (class name from RTTI): the 0x64-byte base class of the character infos of gadgets,
  * enemies, bosses and other objects (GadgetCharInfo, EnemyCharInfo, BossCharInfo, ...). The layout
- * comes from its constructor; the names of its members and functions are inferred. The vtable
- * pointer sits at 0x38, after the members declared before the first virtual function. */
+ * comes from its constructor; the names of its members, functions and enumerators are inferred. The
+ * vtable pointer sits at 0x38, after the members declared before the first virtual function. */
 class CharInfo {
   public:
+    /* What sort of object it is. The table of the character infos (UnkCharInfoTable_800DDF20) has a
+     * list for each category. The PS2 release (SLUS-21261) keeps the category and the id in one
+     * byte each (its constructor at 0x2C87C0). */
+    enum Category {
+        CATEGORY_NONE,
+        CATEGORY_PLAYER,
+        CATEGORY_NPC,
+        CATEGORY_ENEMY, /* also the bosses */
+        CATEGORY_GADGET,
+        CATEGORY_VEHICLE = 6
+    };
+
+    /* Which object it is, for the code that looks for one object or treats it in a special way.
+     * Most gadgets have a number of their own. The enumerators are named after the classes that use
+     * them; the numbers that are missing are not used. */
+    enum Id {
+        ID_NONE,   /* HintCollision, HintController and most kinds of SetCollision */
+        ID_PLAYER, /* any Player::PlayerBase, also the NPCs and Boss Sonic */
+        ID_INTERNAL_OPTION,
+        ID_EXTERNAL_OPTION,
+        ID_CONTAINER, /* also BlastBreak, Footing, HintRing and TargetSwitch */
+        ID_SPRING,    /* also ElecCoreProgram, ElecSearchLight, LightColli and TestNakazawa */
+        ID_DASH_PANEL,
+        ID_GOAL_RING,
+        ID_BALLOON,
+        ID_SWITCH,
+        ID_JUMP_BOARD,
+        ID_DASH_RING,
+        ID_SAVE_POINT,
+        ID_BOMB = 0xE,
+        ID_FAN = 0x10,
+        ID_BREAK_OBJ,
+        ID_SECRET_KEY = 0x13,
+        ID_SECRET_DOOR,
+        ID_CAPTURE_CAGE = 0x16,
+        ID_ITEM_BOX,
+        ID_UP_DOWN_REEL,
+        ID_POISON_GAS,
+        ID_FIRE,
+        ID_WARP_HOLE,
+        ID_ENERGY_CORE,
+        ID_ROCKET = 0x1E,
+        ID_FOOTING_MOVABLE = 0x20, /* also ElecFootingRotate and ElecPanel */
+        ID_DAMAGE_BLOCK,
+        ID_DOOR,
+        ID_BREAK_WALL,
+        ID_ELEVATOR,
+        ID_TURN_OVER,
+        ID_RING,
+        ID_WEIGHT,
+        ID_STRETCH_GRASS,
+        ID_VINE,
+        ID_TORNADO,
+        ID_POWER_DEVICE_CAGE,
+        ID_ROLL_CIRCLE,
+        ID_STONE_POLE,
+        ID_FALLING_STONE,
+        ID_STONE_STATUE,
+        ID_EGG_FLEET,
+        ID_EGG_CANNON,
+        ID_POWER_DEVICE_NAKED,
+        ID_VEHICLE,
+        ID_WEAPON, /* a weapon that lies on the ground (Game/SetWeapon.h) */
+        ID_CATAPULT = 0x36,
+        ID_CATAPULT_RIDDEN, /* the catapult while something stands on it that can launch it */
+        ID_CATCH_STICK,     /* also ElecBar */
+        ID_SET_PARTICLE,
+        ID_CAGE,
+        ID_CREAM,
+        ID_CHAO_HOLDER,
+        ID_EGG_BALLOON,
+        ID_COMMAND_COLLISION,
+        ID_EGG_BALLOON_CONTROLLER,
+        ID_SECRET_DISK,
+        ID_CIRCUS_BALL,
+        ID_CIRCUS_POLE,
+        ID_COASTER,
+        ID_THREAT_OBJ_HOLDER,
+        ID_STICK,
+        ID_FIRE_BALL,
+        ID_PARK_BALLOON,
+        ID_PARK_BALLOON_GENERATOR,
+        ID_SCORE,
+        ID_GONG,
+        ID_MONSTER,
+        ID_CANDLE_STICK,
+        ID_GIANT_LANTERN,
+        ID_HEALING_UNIT,
+        ID_CITY_CHAOS_EMERALD,
+        ID_FALL_BUILDING_HOLDER,
+        ID_CITY_LASER_HOLDER,
+        ID_CITY_GADGET,
+        ID_HELICOPTER,
+        ID_CITY_BOMB_BIG,
+        ID_CITY_BOMB_SMALL,
+        ID_ELEC_BARRIER, /* also ElecBlock, ElecBomb and ElecFireWall */
+        ID_ELEC_SECURITY_CODE,
+        ID_ELEC_CIRCUIT,      /* also the walls, pillars and other shapes of the "ELEC" gadgets */
+        ID_ELEC_ACCESS_PANEL, /* also ElecCircuitEntrance/Exit and ElecCristalWallSwitch */
+        ID_ELEC_CIRCUIT_COLLI,
+        ID_BOMBING_WALL,
+        ID_RESEARCHER,
+        ID_BOMB_SERVER,
+        ID_GUN_LIFT,
+        ID_DEFENSE_SYSTEM,
+        ID_DEFENSE_SHIELD,
+        ID_METEOR,
+        ID_METEORS,
+        ID_GRIND_GADGET,
+        ID_ARK_CANNON,
+        ID_SPACE_GADGET,
+        ID_GRAVITY_CHANGE_SWITCH,
+        ID_GRAVITY_CHANGE_ZONE,
+        ID_GRAVITY_CHANGE_COLLISION,
+        ID_GRAVITY_SIGN_BOARD,
+        ID_BACK_DROP,
+        ID_FOOTING_BREAK,
+        ID_FOOTING_BREAK_2, /* the second of FootingBreak's two character infos */
+        ID_FOOTING_ROLL,
+        ID_ARK_LASER,
+        ID_CHAOS_CONTROL_CANCEL_ON, /* this one to ID_NO_INPUT: kinds of SetCollision */
+        ID_CHAOS_CONTROL_CANCEL_OFF,
+        ID_CHAOS_CONTROL_STOP,
+        ID_FLY_END,
+        ID_LAUNCH_CONTINUE,
+        ID_NO_INPUT,
+        ID_FRUIT,
+        ID_BREAKABLE_ORNAMENT,
+        ID_ORNAMENT,
+        ID_SECURITY_LASER,
+        ID_SUPER_COMPUTER,
+        ID_POP_FOOTING,
+        ID_CLOSE_WALL,
+        ID_MAGMA,
+        ID_MAGMA_GUARD,
+        ID_DEFENSE_WALL,
+        ID_ESCAPE_PLANE,
+        ID_ESCAPE_PLANE_CONTROLLER,
+        ID_ESCAPE_PLANE_RAIL,
+        ID_RAIL_SWITCH,
+        ID_DEBUG_MISSION_CLEAR_COLLISION = 0x84,
+        ID_MISSION_CLEAR_COLLISION,
+        ID_DARK_SPIN_ENTRANCE,
+        ID_WATCH_CAMERA,
+        ID_SET_GENERATOR,
+        ID_PARACHUTE,
+        ID_BA_SHIELD,
+        ID_BA_SWITCH, /* also BDHologram */
+        ID_BD_TRUE,
+        ID_BA_GUN_SHIP,
+        ID_BA_MINE,
+        ID_SUCTION_PILLAR = 0x90,
+        ID_BK_TANK,
+        ID_BK_TANK_CONTROLLER,
+        ID_GUN_BUILDING,
+        ID_BREAK_ROAD,
+        ID_FALL_ROAD,
+        ID_SET_SE_LOOP,
+        ID_SET_SE_ONE_SHOT,
+        ID_THROW_BOMB,
+        ID_GUN_SOLDIER, /* the enemies in the order of UnkEnemyKind */
+        ID_GUN_BEETLE,
+        ID_GUN_BIGFOOT,
+        ID_GUN_ROBOT,
+        ID_BK_GIANT,
+        ID_BK_SOLDIER,
+        ID_BK_WING_LARGE,
+        ID_BK_WING_SMALL,
+        ID_BK_WORM,
+        ID_BK_LARVA,
+        ID_BK_CHAOS,
+        ID_BK_NINJA,
+        ID_EGG_PAWN,
+        ID_EGG_PIERROT,
+        ID_EGG_SHADOW_ANDROID,
+        ID_BLACK_BULL, /* the bosses */
+        ID_HEAVY_DOG,
+        ID_BLACK_DOOM,
+        ID_EGG_MECA,
+        ID_DIABLON,
+        ID_EGG_LAST_MECH,
+        ID_DEVIL_DOOM
+    };
+
     /* 0x00 */ Vector3 m_position;
     /* 0x0C */ UnkRotation3 m_rotation; /* radians */
     /* In units per second. ElecFootingRotate, EggCannonBullet, Meteor, Meteors, Monster and
@@ -29,10 +213,8 @@ class CharInfo {
     /* The kind of a weapon that lies on the ground (Game/SetWeapon.h), otherwise 0. */
     /* 0x34 */ int m_weaponKind;
 
-    /* Stores arg0 at 0x50 (behaviour inferred). Callers pass various small constants, for example
-     * 1, 5, 0x33 and 0xAC directly and 0x58 to 0x8C through the gadget character info factories,
-     * which may be ids. */
-    CharInfo(int arg0);
+    /* The category starts as CATEGORY_NONE; the derived classes and the factories set it. */
+    CharInfo(Id id);
     virtual ~CharInfo();
     /* The remaining virtual functions are named after their implementations in CharInfo's vtable
      * (0x8053D540), in slot order, except SetUserID and ReceiveCommand. The purpose of the others
@@ -69,20 +251,20 @@ class CharInfo {
         return false;
     }
 
-    /* Stores value in the word at 0x5C (name inferred).
+    /* Sets the category (name inferred).
      * Matching workaround: this inline member stands for an unknown original accessor. Called
      * through a smart pointer, an inline member leaves the smart pointer's operator-> out of line,
-     * as the character info factories at 0x8015CB88 and 0x8015CD90 and the Researcher's factory do
-     * where they store this word; a plain member store expands the operator in place. Revisit when
-     * the original accessor is identified. */
-    void SetField0x5C(s32 value) {
-        field_0x5C = value;
+     * as CreateGadgetCharInfo (0x8015CB88 and 0x8015CD90) and the Researcher's factory do where
+     * they store the category; a plain member store expands the operator in place. Revisit when the
+     * original accessor is identified. */
+    void SetCategory(Category category) {
+        m_category = category;
     }
-    /* Returns the word at 0x5C (name inferred). The original has one copy, at 0x800AB514 in USA
+    /* Returns the category (name inferred). The original has one copy, at 0x800AB514 in USA
      * (GUPE8P), after the constructor of Player::ExternalOption, the first function in the link
      * that calls it (0x800AB4D4). */
-    s32 GetField0x5C() const {
-        return field_0x5C;
+    Category GetCategory() const {
+        return m_category;
     }
     /* The original has one copy, at 0x80087F84 in USA (GUPE8P), with three callers: 0x80087E64 and
      * 0x800AAEB8 through a shared pointer to a Player::PlayerBase and 0x801B682C through a shared
@@ -92,37 +274,35 @@ class CharInfo {
     ScaledTime *GetFrameTime() const {
         return m_frameTime;
     }
-    /* Matching workaround: as SetField0x5C, this inline member stands for an unknown original
+    /* Matching workaround: as SetCategory, this inline member stands for an unknown original
      * accessor. Player::PlayerOptions::Update calls the operator-> of both smart pointers and
      * GetFrameTime out of line where it copies this pointer (0x800AAEB4-0x800AAEC8), which this
      * compiler does only for the arguments of an inline call that is a whole statement; a plain
      * member store expands them in place (Update has 0xDC bytes then, not 0xE8). Revisit with
-     * SetField0x5C. */
+     * SetCategory. */
     void SetFrameTime(ScaledTime *frameTime) {
         m_frameTime = frameTime;
     }
-    /* Returns the word at 0x50 (name inferred).
-     * Matching workaround: like SetField0x50, this inline member stands for an unknown original
-     * accessor. fn_801C067C switches on this word through a smart pointer: the original calls
-     * the smart pointer's operator-> out of line and reads the word in place (the bl at
-     * 0x801C0794 in the USA release, 0x801C0AF8 in the Japanese one and 0x801C0B34 in the PAL
-     * one, to the operator-> copy at 0x80096434, 0x800966E8 and 0x80096724). The not yet
-     * recovered switches on this word at 0x8009616C, 0x80096268, 0x80097178 and 0x800A0D60 (USA)
-     * call it out of line the same way, as does BirdBase's contact scan (Game/BirdBase.cpp).
-     * Switching on the member itself expands operator-> in place (fn_801C067C is then 3 words
-     * shorter). fn_8015BB28
-     * (Game/GadgetCharCollision.cpp) needs the accessor as well; the other readers of the word
-     * known so far compile the same with either spelling. No out-of-line copy of the accessor is
-     * known. Revisit when the original accessor is identified. */
-    s32 GetField0x50() const {
-        return field_0x50;
+    /* Returns the id (name inferred).
+     * Matching workaround: like SetId, this inline member stands for an unknown original accessor.
+     * fn_801C067C switches on the id through a smart pointer: the original calls the smart
+     * pointer's operator-> out of line and reads the id in place (the bl at 0x801C0794 in the USA
+     * release, 0x801C0AF8 in the Japanese one and 0x801C0B34 in the PAL one, to the operator-> copy
+     * at 0x80096434, 0x800966E8 and 0x80096724). Switching on the member itself expands operator->
+     * in place (fn_801C067C is then 3 words shorter). The same holds for the switches of
+     * Player::PlayerCharaColliImpl::Update (0x8009616C and 0x80096268), CanStartChaosControl
+     * (0x80097178), Player::Control::UserInput (0x800A0D60) and BirdBase::CheckNoInput. The other
+     * readers of the id compile the same with either spelling. No out-of-line copy of the accessor
+     * is known. Revisit when the original accessor is identified. */
+    Id GetId() const {
+        return m_id;
     }
-    /* Stores value in the word at 0x50 (name inferred).
-     * Matching workaround: as SetField0x5C, this inline member stands for an unknown original
+    /* Sets the id (name inferred).
+     * Matching workaround: as SetCategory, this inline member stands for an unknown original
      * accessor; the Catapult gadget's command handler calls the operator-> of its character info
-     * pointer out of line where it stores this word. Revisit with SetField0x5C. */
-    void SetField0x50(s32 value) {
-        field_0x50 = value;
+     * pointer out of line where it stores the id. Revisit with SetCategory. */
+    void SetId(Id id) {
+        m_id = id;
     }
     /* Stores the first 15 characters of name in m_name (0x801DC984). */
     void SetName(const char *name);
@@ -131,14 +311,14 @@ class CharInfo {
      * GadgetPickup::PickupBase. */
     /* 0x3C */ char m_name[0x10];
     /* 0x4C */ u32 field_0x4C; /* cleared by the constructor and never read; see SetName */
-    /* 0x50 */ s32 field_0x50; /* the constructor's arg0 */
+    /* 0x50 */ Id m_id;
     /* The number of the user who plays the character or drives the vehicle, 0 or 1; -1 for all
      * others. It selects the user's pad, camera and PlayerStageStatus. */
     /* 0x54 */ int m_userID;
     /* The index of the object's node in the table of character infos
      * (UnkCharInfoTable_800DDF20::field_0x0); -1 before fn_801DCD8C has added it. */
     /* 0x58 */ int m_nodeIndex;
-    /* 0x5C */ s32 field_0x5C; /* cleared by the constructor */
+    /* 0x5C */ Category m_category;
     /* The length of the frame that counts for the object. The constructor points it at
      * g_gameState.frameTime.character and PlayerShadow's constructor at g_gameState.frameTime.play;
      * a vehicle uses that of its rider. */
@@ -162,7 +342,7 @@ void fn_8015CEA0(const CharInfo *info, Matrix34 *matrix);
 /* Returns value (its body is a single blr). Weapon::ChaosSpear::ChaosSpear passes
  * m_rotateOrder through it to fn_8040FFBC. */
 int fn_801DBD00(int value);
-/* True when the character info's field_0x5C is 1 and its field_0x50 is 1, 2 or 3 (defined in
+/* True for a player (CharInfo::CATEGORY_PLAYER) and for the two options of a player (defined in
  * Meteor.cpp; behaviour from its body). */
 bool fn_8021C958(const boost::shared_ptr<CharInfo> &info);
 }

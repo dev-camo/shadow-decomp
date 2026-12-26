@@ -25,7 +25,7 @@ const char *FootingRoll::s_name = "FootingRoll";
 FootingRoll::FootingRoll(Task *parent, SetAdapter *owner) : Gadget(parent, owner), m_state(0) {
     m_name = s_name;
 
-    m_charInfo = fn_8015CD90(0x6D, 4);
+    m_charInfo = CreateGadgetCharInfo(CharInfo::ID_FOOTING_ROLL, CharInfo::CATEGORY_GADGET);
     m_charInfo->PrepareReceiveCommand();
     m_charInfo->m_commandUnit->m_handler =
         CharCommandHandler(boost::bind(&FootingRoll::OnCommand, this, _1));

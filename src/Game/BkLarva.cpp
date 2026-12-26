@@ -104,7 +104,7 @@ BkLarva::BkLarva(BkLarvaGenerator *generator, int index) : Task(generator), m_ge
     m_index = index;
     m_motionIndex = index % 5;
     m_timer = fn_8040EE90();
-    m_charInfo = fn_801A0030(0xA2);
+    m_charInfo = CreateEnemyCharInfo(CharInfo::ID_BK_LARVA);
     m_charInfo->fn_8019FD64(CharCommandHandler(boost::bind(&BkLarva::fn_8018A6D0, this, _1)));
     m_target = fn_801E7128(boost::weak_ptr<CharInfo>(m_charInfo), 0x20C80);
     m_target->SetFlags(1);
@@ -481,7 +481,7 @@ const char *BkLarvaGenerator::s_name = "BkLarvaGenerator";
 BkLarvaGenerator::BkLarvaGenerator(Task *parent, SetAdapter *owner)
     : SetEnemyBase(parent, owner), field_0x13C(20.0f), m_spawnCount(0), m_soundCount(0) {
     m_name = s_name;
-    m_charInfo = fn_801A0030(0xA2);
+    m_charInfo = CreateEnemyCharInfo(CharInfo::ID_BK_LARVA);
     m_owner->SetCharInfo(m_charInfo);
     m_owner->KeepState();
     m_charInfo->fn_8019FD64(

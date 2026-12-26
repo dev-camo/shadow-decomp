@@ -94,7 +94,7 @@ static GadgetModelPart *RemoveLockPart(GadgetModelPart *part, void *userData) {
 
 SecretDoor::SecretDoor(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_name = s_name;
-    m_charInfo = fn_8015CD90(0x14, 4);
+    m_charInfo = CreateGadgetCharInfo(CharInfo::ID_SECRET_DOOR, CharInfo::CATEGORY_GADGET);
     ReadOwner(owner);
 
     m_model = CreateGadgetModelInfo(RESOURCE_COMMON_GADGET, s_modelFile);

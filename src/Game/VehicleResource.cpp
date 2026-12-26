@@ -72,8 +72,8 @@ void fn_801C067C(Vehicle::TVehicleBase *vehicle, boost::shared_ptr<CharaColliBas
         boost::shared_ptr<CharInfo> charInfo = world->fn_800C4568(target).lock();
 
         if (charInfo.get() != 0) {
-            switch (charInfo->GetField0x50()) {
-            case 0x34:
+            switch (charInfo->GetId()) {
+            case CharInfo::ID_WEAPON:
                 if (fn_8005B81C(charInfo->m_weaponKind)) {
                     charInfo->ReceiveCommand(
                         new UseCommand(boost::weak_ptr<CharInfo>(vehicle->GetSelf())));

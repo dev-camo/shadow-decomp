@@ -60,7 +60,7 @@ Vector3 RotateByCamera(const boost::shared_ptr<Player::PlayerBase> &player, cons
     if (camIdx == -1) {
         camIdx = 0;
     }
-    if (player->field_0x5C == 2) {
+    if (player->m_category == CharInfo::CATEGORY_NPC) {
         camIdx = 0;
     }
     Vector3 dir = mgr->GetDirection(camIdx);

@@ -227,13 +227,13 @@ void ControllerImpl::UpdateTimers(float delta) {
     }
 
     {
-        int type = 0;
+        CharInfo::Id touchedId = CharInfo::ID_NONE;
         boost::shared_ptr<CharInfo> info = m_player->m_charaColli->GetTouchedCharInfo().lock();
         if (info.get() != 0) {
-            type = info->field_0x50;
+            touchedId = info->m_id;
         }
 
-        if (type != 0x34 && m_player->m_pickupWaitTime > 0.0f) {
+        if (touchedId != CharInfo::ID_WEAPON && m_player->m_pickupWaitTime > 0.0f) {
             m_player->m_pickupWaitTime -= delta;
             if (m_player->m_pickupWaitTime <= 0.0f) {
                 m_player->m_pickupWaitTime = 0.0f;

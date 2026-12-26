@@ -24,7 +24,8 @@ const char *ElecKyuu::s_name = "ElecKyuu";
 
 ElecKyuu::ElecKyuu(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_name = s_name;
-    m_charInfo = fn_8015CB88(0x58, 4, "ElecKyuu");
+    m_charInfo =
+        CreateGadgetCharInfo(CharInfo::ID_ELEC_CIRCUIT, CharInfo::CATEGORY_GADGET, "ElecKyuu");
     m_clump = static_cast<RpClump *>(
         ResourceManager::Instance()->GetData(RESOURCE_STAGE_GADGET, "DE0403KYUU1.DFF"));
     m_layer =

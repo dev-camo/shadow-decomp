@@ -36,7 +36,7 @@ const char *Elevator::s_name = "Elevator";
 Elevator::Elevator(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_name = s_name;
 
-    m_charInfo = fn_8015CD90(0x24, 4);
+    m_charInfo = CreateGadgetCharInfo(CharInfo::ID_ELEVATOR, CharInfo::CATEGORY_GADGET);
     m_charInfo->m_commandUnit = boost::shared_ptr<CharCommandUnit>(new CharCommandUnit);
     m_charInfo->m_commandUnit->m_handler =
         CharCommandHandler(boost::bind(&Elevator::OnCommand, this, _1));

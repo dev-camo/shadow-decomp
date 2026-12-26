@@ -103,7 +103,7 @@ CHECK_SIZEOF(UnkBlackDoomAlterEgoSlot, 0x18);
 class BlackDoomVarParam : public BossVarParam {
   public:
     BlackDoomVarParam() {
-        m_charInfo = boost::shared_ptr<BossCharInfo>(new BossCharInfo(0xAA));
+        m_charInfo = boost::shared_ptr<BossCharInfo>(new BossCharInfo(CharInfo::ID_BLACK_DOOM));
         field_0x24 = 0.0f;
         field_0x48 = lbl_805E07A0;
         field_0x150 = 0;

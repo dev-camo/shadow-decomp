@@ -25,7 +25,7 @@ const char *SpaceGadget::s_name = "SpaceGadget";
 
 SpaceGadget::SpaceGadget(Task *parent, SetAdapter *owner) : Gadget(parent, owner), m_state(0) {
     m_name = s_name;
-    m_charInfo = fn_8015CD90(0x65, 4);
+    m_charInfo = CreateGadgetCharInfo(CharInfo::ID_SPACE_GADGET, CharInfo::CATEGORY_GADGET);
     ReadOwner(owner);
     m_model = CreateGadgetModelInfo(RESOURCE_STAGE_GADGET, "SPACEGADGET.BIN");
     SetupModel();

@@ -115,7 +115,7 @@ namespace SetItem {
 ItemBox::ItemBox(int type, float delay) {
     m_type = type;
     m_icon.m_item = m_type;
-    m_charInfo = fn_8015CB88(0x17, 4, "ItemBox");
+    m_charInfo = CreateGadgetCharInfo(CharInfo::ID_ITEM_BOX, CharInfo::CATEGORY_GADGET, "ItemBox");
     m_charInfo->PrepareReceiveCommand();
     m_charInfo->m_commandUnit->m_handler =
         CharCommandHandler(boost::bind(&ItemBox::OnCommand, this, _1));
@@ -361,7 +361,7 @@ void ItemBoxTask::Update(float dt) {
 SetItemBoxTask::SetItemBoxTask(Task *parent, SetAdapter *owner)
     : Gadget(parent, owner), m_itemParam(0) {
     m_name = s_name;
-    m_charInfo = fn_8015CB88(0x17, 4, "ItemBox");
+    m_charInfo = CreateGadgetCharInfo(CharInfo::ID_ITEM_BOX, CharInfo::CATEGORY_GADGET, "ItemBox");
     ReadOwner(owner);
     m_box = boost::shared_ptr<ItemBox>(new ItemBox(m_item, 0.0f));
     UpdateBox();

@@ -38,10 +38,10 @@ bool IsObstacle(const UnkProbeFilterRecord *record) {
         if (charColli != NULL) {
             boost::shared_ptr<CharInfo> info = charColli->GetOwner().lock();
             if (info) {
-                if (info->field_0x5C == 1) {
+                if (info->m_category == CharInfo::CATEGORY_PLAYER) {
                     return false;
                 }
-                if (info->field_0x5C == 2) {
+                if (info->m_category == CharInfo::CATEGORY_NPC) {
                     return false;
                 }
             }

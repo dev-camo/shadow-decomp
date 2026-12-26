@@ -62,7 +62,7 @@ ArkLaser::ArkLaser(Task *parent, SetAdapter *owner) : Gadget(parent, owner), m_s
     m_name = s_name;
     m_effect.reset();
 
-    m_charInfo = fn_8015CD90(0x6E, 4);
+    m_charInfo = CreateGadgetCharInfo(CharInfo::ID_ARK_LASER, CharInfo::CATEGORY_GADGET);
     CopyFromOwner(owner);
     m_model = CreateGadgetModelInfo(RESOURCE_STAGE_GADGET, "ARKLASER.BIN");
 

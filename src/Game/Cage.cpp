@@ -77,7 +77,7 @@ const char *Cage::s_name = "Cage";
 
 Cage::Cage(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_name = s_name;
-    m_charInfo = fn_8015CB88(0x3A, 4, "Cage");
+    m_charInfo = CreateGadgetCharInfo(CharInfo::ID_CAGE, CharInfo::CATEGORY_GADGET, "Cage");
     CopyFromOwner(m_owner);
     m_model = CreateGadgetModelInfo(RESOURCE_COMMON_GADGET, "CASE.BIN");
     m_loadedModel = m_params.model;
@@ -220,13 +220,13 @@ void Cage::OnCollision(ColliDetectArgs &args) {
         UnkHitContext_800F22BC context;
 
         context.m_charInfo = m_charInfo;
-        fn_8015B70C(&args, fn_800F3070, &context, 4);
+        fn_8015B70C(&args, fn_800F3070, &context, CharInfo::CATEGORY_GADGET);
     } else {
         UnkHitContext_800F22BC context;
 
         context.m_charInfo = m_charInfo;
         context.m_command = 1;
-        fn_8015B70C(&args, fn_800F3070, &context, 4);
+        fn_8015B70C(&args, fn_800F3070, &context, CharInfo::CATEGORY_GADGET);
     }
 }
 

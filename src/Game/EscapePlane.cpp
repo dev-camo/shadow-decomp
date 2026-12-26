@@ -57,7 +57,7 @@ SetEscapePlane::~SetEscapePlane() {
 }
 
 void SetEscapePlane::Initialize() {
-    m_charInfo = fn_8015CD90(0x7F, 4);
+    m_charInfo = CreateGadgetCharInfo(CharInfo::ID_ESCAPE_PLANE, CharInfo::CATEGORY_GADGET);
 
     m_model = CreateGadgetModelInfo(RESOURCE_STAGE_GADGET, s_fileName);
     m_model->CreateModel(0, 0);

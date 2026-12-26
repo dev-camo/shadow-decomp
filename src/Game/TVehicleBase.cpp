@@ -154,8 +154,8 @@ void VehicleBaseImpl::fn_801B6CF0() {
 
 /* The VehicleBaseImpl allocation is not checked: every function in this file that goes through
  * field_0x98 dereferences it. */
-TVehicleBase::TVehicleBase(int kind) : CharInfo(0x33), field_0x98(new VehicleBaseImpl(kind)) {
-    field_0x5C = 6;
+TVehicleBase::TVehicleBase(int kind) : CharInfo(ID_VEHICLE), field_0x98(new VehicleBaseImpl(kind)) {
+    m_category = CATEGORY_VEHICLE;
     field_0x74 = 0;
     field_0x78 = 0;
     field_0x7C = 0;

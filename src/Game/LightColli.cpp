@@ -43,7 +43,7 @@ LightColli::LightColli(Task *parent, SetAdapter *owner) : Gadget(parent, owner) 
     m_name = s_name;
     owner->GetParams(&m_params, sizeof(m_params));
 
-    m_charInfo = fn_8015CB88(5, 4, "LightColli");
+    m_charInfo = CreateGadgetCharInfo(CharInfo::ID_SPRING, CharInfo::CATEGORY_GADGET, "LightColli");
     m_charInfo->m_commandUnit = boost::shared_ptr<CharCommandUnit>(new CharCommandUnit);
     m_charInfo->m_commandUnit->m_handler =
         CharCommandHandler(boost::bind(&LightColli::OnCommand, this, _1));
@@ -69,8 +69,8 @@ LightColli::~LightColli() {
 }
 
 /* An AREA gadget (and type 3) forgets its characters first. Then, for each hit of the probe whose
- * collision object and owning character info both still exist, when the character info's word at
- * 0x5C is 1 and its word at 0x50 is 1:
+ * collision object and owning character info both still exist, when the character info is a player
+ * (CATEGORY_PLAYER and ID_PLAYER):
  * - AREA and type 3: adds the character to the set and gives it a default light entry;
  * - SWITCH_ON: takes the character out of every SWITCH_ON gadget, then does the same as AREA;
  * - SWITCH_OFF: takes the character out of every SWITCH_ON gadget. */
@@ -92,7 +92,8 @@ void LightColli::UpdateBody(float) {
             ownerRef = WorldSingleton::Instance()->fn_800C4568(collider);
 
             if (boost::shared_ptr<CharInfo> charInfo = ownerRef.lock()) {
-                if (charInfo->GetField0x5C() == 1 && charInfo->field_0x50 == 1) {
+                if (charInfo->GetCategory() == CharInfo::CATEGORY_PLAYER &&
+                    charInfo->m_id == CharInfo::ID_PLAYER) {
                     switch (m_params.type) {
                     case TYPE_AREA:
                     case TYPE_3:

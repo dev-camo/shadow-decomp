@@ -48,10 +48,10 @@ CHECK_SIZEOF(FeverRingState, 0x34);
 class EggLastMechFeverRing : public Task {
   public:
     /* Builds the Task under parent, sets the task name to s_name, copies param, builds the
-     * character info (fn_8015CD90(0x26, 4)), creates the draw layer "EggLastMechFeverRing" with
-     * OnDraw as its callback and a probe sphere of radius 5 at the ring's position (fn_800C7EA8
-     * with 0x40000, 0xA, 0, an empty owner and lbl_805E07A0), and sets bit 0 of m_flags. The
-     * reference spelling of param is inferred. */
+     * character info (CreateGadgetCharInfo with ID_RING), creates the draw layer
+     * "EggLastMechFeverRing" with OnDraw as its callback and a probe sphere of radius 5 at the
+     * ring's position (fn_800C7EA8 with 0x40000, 0xA, 0, an empty owner and lbl_805E07A0), and sets
+     * bit 0 of m_flags. The reference spelling of param is inferred. */
     EggLastMechFeverRing(Task *parent, const FeverRingState &param);
     /* Releases the probe (fn_800C78B0) when there is one. */
     virtual ~EggLastMechFeverRing();

@@ -163,7 +163,7 @@ void PowerDeviceNaked::Create(SetAdapter *owner) {
 PowerDeviceNaked::PowerDeviceNaked(Task *parent, SetAdapter *owner)
     : Gadget(parent, owner), m_flashTimer(0.0f), m_state(0), m_flags(0) {
     m_name = s_name;
-    m_charInfo = fn_8015CD90(0x32, 4);
+    m_charInfo = CreateGadgetCharInfo(CharInfo::ID_POWER_DEVICE_NAKED, CharInfo::CATEGORY_GADGET);
     m_charInfo->m_rotateOrder = 1;
 
     if (owner->m_adapterState == 0) {

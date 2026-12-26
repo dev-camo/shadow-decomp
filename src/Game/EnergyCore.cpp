@@ -103,7 +103,8 @@ static void fn_801020B0(boost::shared_ptr<CharInfo> hit, void *arg) {
 
 EnergyCore::EnergyCore() {
     m_type = 0;
-    m_charInfo = fn_8015CB88(0x1C, 4, "EnergyCore");
+    m_charInfo =
+        CreateGadgetCharInfo(CharInfo::ID_ENERGY_CORE, CharInfo::CATEGORY_GADGET, "EnergyCore");
 
     boost::shared_ptr<CharaColliBase> probe =
         WorldSingleton::Instance()->fn_800C7DEC(m_charInfo, 10.0f, 0, 10, 0, lbl_805E07A0);

@@ -74,7 +74,7 @@ DefenseSystemSetState::DefenseSystemSetState() {
 DefenseSystem::DefenseSystem(Task *parent, SetAdapter *owner)
     : Gadget(parent, owner), m_setState(0), m_attackFlags(0), m_comId(0), m_angle(0.0f) {
     m_name = s_name;
-    m_charInfo = fn_8015CD90(0x5F, 4);
+    m_charInfo = CreateGadgetCharInfo(CharInfo::ID_DEFENSE_SYSTEM, CharInfo::CATEGORY_GADGET);
     ReadOwner(owner);
 
     m_object = fn_801E7128(m_charInfo, 0xA400);

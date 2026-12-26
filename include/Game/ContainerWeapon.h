@@ -96,7 +96,8 @@ class ContainerWeapon : public GadgetPickup::PickupBase {
         SELECT_WEAPON = 2
     };
 
-    /* Builds the PickupBase with 4, zeroes m_params and calls SetName with "ContainerWeapon". */
+    /* Builds the PickupBase with ID_CONTAINER, zeroes m_params and calls SetName with
+     * "ContainerWeapon". */
     ContainerWeapon();
     virtual ~ContainerWeapon();
 

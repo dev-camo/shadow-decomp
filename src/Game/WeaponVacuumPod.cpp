@@ -147,7 +147,7 @@ void VacuumPod::Update(float dt) {
             boost::shared_ptr<Target> target = targetWeak.lock();
             boost::shared_ptr<CharInfo> charInfo = target->m_info.lock();
             if (charInfo) {
-                if (charInfo->field_0x5C == 1) {
+                if (charInfo->m_category == CharInfo::CATEGORY_PLAYER) {
                     const Matrix34 *mat = field_0x1C->GetFrameMatrix(0);
                     Vector3 toMuzzle = m_muzzlePos - charInfo->m_position;
                     Vector3 parallel;

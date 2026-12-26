@@ -69,9 +69,8 @@ class TargetSearchList {
     /* Removes the targets for which the dot product of the normalised direction from position
      * to the target's point (see fn_801E8DE0) with direction is not greater than limit. */
     void KeepInCone(const Vector3 &position, const Vector3 &direction, float limit);
-    /* Removes the targets whose character info has expired or whose character's word at 0x5C
-     * differs from value. */
-    void KeepField0x5C(s32 value);
+    /* Removes the targets whose character info has expired or is of another category. */
+    void KeepCategory(CharInfo::Category category);
     /* Removes the targets with none of the bits of mask set in m_flags. */
     void KeepFlags(u32 mask);
     /* Removes the targets with any bit of mask set in m_flags. */

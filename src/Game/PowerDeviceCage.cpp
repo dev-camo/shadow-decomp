@@ -70,7 +70,7 @@ void PowerDeviceCage::Create(SetAdapter *owner) {
 PowerDeviceCage::PowerDeviceCage(Task *parent, SetAdapter *owner)
     : Gadget(parent, owner), m_state(0), m_flags(0) {
     m_name = s_name;
-    m_charInfo = fn_8015CD90(0x2B, 4);
+    m_charInfo = CreateGadgetCharInfo(CharInfo::ID_POWER_DEVICE_CAGE, CharInfo::CATEGORY_GADGET);
     ReadOwner(owner);
     m_model = CreateGadgetModelInfo(RESOURCE_STAGE_GADGET, "POWERDEVICECAGE.BIN");
     m_model->CreateModel(m_params.model, 0);

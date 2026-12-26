@@ -93,7 +93,7 @@ static UnkRotation3 s_probeRotation(0.5f * lbl_805FAD38, 0.0f, 0.0f);
 static void OnHitChar(boost::shared_ptr<CharInfo> hit, void *arg) {
     ElecCircuitEntranceHitContext *context = static_cast<ElecCircuitEntranceHitContext *>(arg);
 
-    if (hit.get() != 0 && context != 0 && hit->field_0x50 == 1) {
+    if (hit.get() != 0 && context != 0 && hit->m_id == CharInfo::ID_PLAYER) {
         if (!context->m_owner->field_0x44.expired()) {
             boost::shared_ptr<CharInfo> current(context->m_owner->field_0x44);
 
@@ -131,7 +131,8 @@ static void OnHitChar(boost::shared_ptr<CharInfo> hit, void *arg) {
 
 ElecCircuitEntrance::ElecCircuitEntrance(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_name = s_name;
-    m_charInfo = fn_8015CB88(0x59, 4, "ElecCircuitEntrance");
+    m_charInfo = CreateGadgetCharInfo(CharInfo::ID_ELEC_ACCESS_PANEL, CharInfo::CATEGORY_GADGET,
+                                      "ElecCircuitEntrance");
 
     boost::shared_ptr<CharaColliBase> probe = WorldSingleton::Instance()->fn_800C7A84(
         m_charInfo, 7.5f, 20.0f, 0x40000, 10, 0, lbl_805E07A0, s_probeRotation, 0);

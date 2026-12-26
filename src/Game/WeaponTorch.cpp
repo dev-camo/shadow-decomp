@@ -283,13 +283,13 @@ void Torch::ResetCollision() {
     }
 }
 
-/* Sets the byte at 0x30 of param when the attacked character exists and its word at 0x5C is not
- * 4. */
+/* Sets the byte at 0x30 of param when the attacked character exists and is not a gadget (by its
+ * category). */
 void Torch::OnAttack(AttackCallbackParam &param) {
     boost::shared_ptr<CharaColliAttack> attack(param.field_0x8.lock());
     if (attack.get() != 0) {
         boost::shared_ptr<CharInfo> target(attack->m_owner.lock());
-        if (target.get() != 0 && target->field_0x5C != 4) {
+        if (target.get() != 0 && target->m_category != CharInfo::CATEGORY_GADGET) {
             param.field_0x30 = 1;
         }
     }

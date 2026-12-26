@@ -45,7 +45,7 @@ HintRing::SetHintRing::SetHintRing(Task *parent, SetAdapter *owner) : Gadget(par
     m_name = s_name;
     owner->GetParams(&m_params, sizeof(m_params));
 
-    m_charInfo = fn_8015CD90(4, 4);
+    m_charInfo = CreateGadgetCharInfo(CharInfo::ID_CONTAINER, CharInfo::CATEGORY_GADGET);
 
     m_model = CreateGadgetModelInfo(RESOURCE_COMMON_GADGET, "HINTRING.BIN");
     m_model->CreateModel(0, 0);

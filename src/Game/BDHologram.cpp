@@ -73,7 +73,7 @@ const char *BDHologram::s_name = "BDHologram";
 BDHologram::BDHologram(Task *parent, SetAdapter *owner)
     : Gadget(parent, owner), m_params(s_defaultDistance, 0) {
     m_name = s_name;
-    m_charInfo = fn_8015CD90(0x8B, 4);
+    m_charInfo = CreateGadgetCharInfo(CharInfo::ID_BA_SWITCH, CharInfo::CATEGORY_GADGET);
     CopyFromOwner(owner);
     m_model = CreateGadgetModelInfo(RESOURCE_STAGE_GADGET, s_modelFile);
     m_model->CreateModel(0, 0);

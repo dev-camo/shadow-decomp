@@ -49,7 +49,7 @@ const char *SecretKey::s_name = "SecretKey";
 
 SecretKey::SecretKey(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_name = s_name;
-    m_charInfo = fn_8015CD90(0x13, 4);
+    m_charInfo = CreateGadgetCharInfo(CharInfo::ID_SECRET_KEY, CharInfo::CATEGORY_GADGET);
     m_model = CreateGadgetModelInfo(RESOURCE_COMMON_GADGET, 0xDE);
     m_model->CreateModel(0, 0);
     m_model->EnableCollisionSetting("col", boost::weak_ptr<CharInfo>(m_charInfo));

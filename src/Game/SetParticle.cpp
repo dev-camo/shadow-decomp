@@ -12,7 +12,7 @@ const char *SetParticle::s_name = "SetParticle";
 
 SetParticle::SetParticle(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_name = s_name;
-    m_charInfo = fn_8015CE20(0x39);
+    m_charInfo = CreateGadgetCharInfo(CharInfo::ID_SET_PARTICLE);
     /* The original passes the stored owner (m_owner), not the parameter. */
     CopyFromOwner(m_owner);
 

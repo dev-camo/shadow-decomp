@@ -104,7 +104,7 @@ DashRing::DashRing(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     /* The parameters are read here, before the character info and the model exist, and again by
      * ReadOwner below together with the position and rotation (the reason is not known). */
     owner->GetParams(&m_params, sizeof(m_params));
-    m_charInfo = fn_8015CD90(0xB, 4);
+    m_charInfo = CreateGadgetCharInfo(CharInfo::ID_DASH_RING, CharInfo::CATEGORY_GADGET);
     m_model = CreateGadgetModelInfo(RESOURCE_COMMON_GADGET, 0xD1);
     m_model->CreateModel(0, 0);
     m_model->EnableCollisionSetting("col", boost::weak_ptr<CharInfo>(m_charInfo));

@@ -33,8 +33,8 @@ const char *SetCloseWall::s_name = "SetCloseWall";
 SetCloseWall::SetCloseWall(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_name = s_name;
 
-    m_charInfo[0] = fn_8015CD90(0x7B, 4);
-    m_charInfo[1] = fn_8015CD90(0x7B, 4);
+    m_charInfo[0] = CreateGadgetCharInfo(CharInfo::ID_CLOSE_WALL, CharInfo::CATEGORY_GADGET);
+    m_charInfo[1] = CreateGadgetCharInfo(CharInfo::ID_CLOSE_WALL, CharInfo::CATEGORY_GADGET);
 
     m_charInfo[0]->PrepareReceiveCommand();
     m_charInfo[0]->m_commandUnit->m_handler =

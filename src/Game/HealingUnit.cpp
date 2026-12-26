@@ -42,12 +42,12 @@ struct UnkHitContext_8010750C {
 };
 CHECK_SIZEOF(UnkHitContext_8010750C, 0xC);
 
-HealingUnit::HealingUnit() : PickupBase(0x4E) {
+HealingUnit::HealingUnit() : PickupBase(ID_HEALING_UNIT) {
     SetName("HealingUnit");
 }
 
 HealingUnit::HealingUnit(const boost::weak_ptr<CharInfo> &owner)
-    : PickupBase(0x4E), m_owner(owner) {
+    : PickupBase(ID_HEALING_UNIT), m_owner(owner) {
     SetName("HealingUnit");
 }
 
@@ -65,7 +65,7 @@ void HealingUnit::Initialize(SetAdapter *owner) {
     m_flags.Clear();
     m_sweepFlags.Set(1);
 
-    m_charInfo = boost::shared_ptr<PickupCharInfo>(new PickupCharInfo(0x4E));
+    m_charInfo = boost::shared_ptr<PickupCharInfo>(new PickupCharInfo(ID_HEALING_UNIT));
     m_charInfo->m_commandUnit->m_handler =
         CharCommandHandler(boost::bind(&HealingUnit::OnCommand, this, _1));
     m_charInfo->fn_801E4160(boost::weak_ptr<CharInfo>(m_charInfo), 0x80, 30.0f);
@@ -288,7 +288,8 @@ HealingBlast::HealingBlast(Task *parent, const boost::weak_ptr<CharInfo> &owner,
                            const Vector3 *position, int type, float amount)
     : Task(parent) {
     m_name = s_name;
-    m_charInfo = fn_8015CB88(0x4E, 4, "HealingBlast");
+    m_charInfo =
+        CreateGadgetCharInfo(CharInfo::ID_HEALING_UNIT, CharInfo::CATEGORY_GADGET, "HealingBlast");
     m_charInfo->m_position = *position;
 
     float radius = 0.0f;

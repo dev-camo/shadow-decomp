@@ -62,7 +62,7 @@ static void fn_802F46E4(VacuumCommand *command, const Vector3 *position,
 CityBombSmall::CityBombSmall(Task *parent, SetAdapter *owner)
     : Gadget(parent, owner), m_range(0.0f), m_state(STATE_WAITING) {
     m_name = s_name;
-    m_charInfo = fn_8015CD90(0x55, 4);
+    m_charInfo = CreateGadgetCharInfo(CharInfo::ID_CITY_BOMB_SMALL, CharInfo::CATEGORY_GADGET);
     m_charInfo->PrepareReceiveCommand();
     m_charInfo->m_commandUnit->m_handler =
         CharCommandHandler(boost::bind(&CityBombSmall::OnCommand, this, _1));
@@ -124,7 +124,8 @@ void CityBombSmall::UpdateBody(float dt) {
     switch (m_state) {
     case STATE_WAITING:
         if (g_gameState.currentStage.stageIndex == 8) {
-            UnkCharInfoNode_801DCB14 *node = fn_801DCB14(CharInfoTableSingleton::Instance(), 0x91);
+            UnkCharInfoNode_801DCB14 *node =
+                fn_801DCB14(CharInfoTableSingleton::Instance(), CharInfo::ID_BK_TANK);
 
             if (node != 0) {
                 boost::shared_ptr<CharInfo> charInfo = node->charInfo.lock();

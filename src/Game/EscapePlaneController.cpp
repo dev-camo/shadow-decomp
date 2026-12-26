@@ -231,7 +231,8 @@ namespace EscapePlaneController {
 
 Controller::Controller(Task *parent, boost::shared_ptr<PathObject> object) : Task(parent) {
     m_name = s_name;
-    m_charInfo = fn_8015CD90(0x80, 4);
+    m_charInfo =
+        CreateGadgetCharInfo(CharInfo::ID_ESCAPE_PLANE_CONTROLLER, CharInfo::CATEGORY_GADGET);
     fn_801DCD8C(CharInfoTableSingleton::Instance(), m_charInfo);
     m_charInfo->PrepareReceiveCommand();
     m_charInfo->m_commandUnit->m_handler =

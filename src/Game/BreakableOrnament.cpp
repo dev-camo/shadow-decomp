@@ -39,7 +39,7 @@ BreakableOrnament::BreakableOrnament(Task *parent, SetAdapter *owner, const char
     : Gadget(parent, owner), m_modelIndex(0) {
     m_name = s_name;
     owner->GetParams(&m_modelIndex, sizeof(m_modelIndex));
-    m_charInfo = fn_8015CD90(0x76, 4);
+    m_charInfo = CreateGadgetCharInfo(CharInfo::ID_BREAKABLE_ORNAMENT, CharInfo::CATEGORY_GADGET);
     m_loadedModelIndex = m_modelIndex;
     m_model = CreateGadgetModelInfo(RESOURCE_STAGE_GADGET, fileName);
     m_gadgetData = static_cast<GadgetBuilder::GadgetData *>(

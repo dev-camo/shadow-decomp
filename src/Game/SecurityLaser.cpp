@@ -64,7 +64,7 @@ SetSecurityLaser::SetSecurityLaser(Task *parent, SetAdapter *owner)
     : Gadget(parent, owner), m_modelIndex(0), m_length(s_defaultLength), m_rotTime(0.0f),
       m_rotY(0.0f), m_moveTime(0.0f), m_moveX(0.0f), m_moveY(0.0f), m_moveZ(0.0f), m_type(0) {
     m_name = s_name;
-    m_charInfo = fn_8015CD90(0x78, 4);
+    m_charInfo = CreateGadgetCharInfo(CharInfo::ID_SECURITY_LASER, CharInfo::CATEGORY_GADGET);
     ReadOwner(owner);
 
     m_loadedModelIndex = m_modelIndex;

@@ -54,7 +54,7 @@ BreakWall::BreakWall(Task *parent, SetAdapter *owner) : Gadget(parent, owner), m
     m_name = s_name;
     owner->GetParams(&m_modelIndex, sizeof(m_modelIndex));
 
-    m_charInfo = fn_8015CD90(0x23, 4);
+    m_charInfo = CreateGadgetCharInfo(CharInfo::ID_BREAK_WALL, CharInfo::CATEGORY_GADGET);
     m_charInfo->m_commandUnit = boost::shared_ptr<CharCommandUnit>(new CharCommandUnit);
     m_charInfo->m_commandUnit->m_handler =
         CharCommandHandler(boost::bind(&BreakWall::OnCommand, this, _1));

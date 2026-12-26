@@ -82,22 +82,23 @@ class ContainerSecret : public GadgetPickup::PickupBase {
         SELECT_SECRET = 6
     };
 
-    /* Builds the PickupBase with 4, zeroes m_weapon and calls SetName with "ContainerSecret". */
+    /* Builds the PickupBase with ID_CONTAINER, zeroes m_weapon and calls SetName with
+     * "ContainerSecret". */
     ContainerSecret();
     virtual ~ContainerSecret();
 
     /* As ContainerNormal::SetTransform. */
     virtual void SetTransform(const Vector3 *position, const UnkRotation3 *rotation);
-    /* Clears m_flags and sets bit 1 of m_sweepFlags; builds m_charInfo (PickupCharInfo(4)),
-     * installs OnCommand as its command unit's handler, creates its target (fn_801E4160 with 0x80
-     * and 30), calls its SetName with "ContainerSecret", stores 4 in its word at 0x5C and installs
-     * OnSetGrabPosition as its grab position handler. Then it loads the model from
-     * CONTAINERSECRET.BIN (CreateGadgetModelInfo with RESOURCE_COMMON_GADGET), calls its
-     * CreateModel with MODEL_INDEX and 1 and its EnableCollisionSetting with 0 and m_charInfo and,
-     * when the attack object of the model's part 0 locks, clears its byte at 0x54, sets its byte at
-     * 0x55 and installs OnAttack as its second callback. Last it enters STATE_START and calls
-     * SetTransform with m_charInfo's position and rotation. It does not use owner, and it does not
-     * test the model or m_charInfo for null. */
+    /* Clears m_flags and sets bit 1 of m_sweepFlags; builds m_charInfo (a PickupCharInfo with
+     * ID_CONTAINER), installs OnCommand as its command unit's handler, creates its target
+     * (fn_801E4160 with 0x80 and 30), calls its SetName with "ContainerSecret", sets its category
+     * to CATEGORY_GADGET and installs OnSetGrabPosition as its grab position handler. Then it loads
+     * the model from CONTAINERSECRET.BIN (CreateGadgetModelInfo with RESOURCE_COMMON_GADGET), calls
+     * its CreateModel with MODEL_INDEX and 1 and its EnableCollisionSetting with 0 and m_charInfo
+     * and, when the attack object of the model's part 0 locks, clears its byte at 0x54, sets its
+     * byte at 0x55 and installs OnAttack as its second callback. Last it enters STATE_START and
+     * calls SetTransform with m_charInfo's position and rotation. It does not use owner, and it
+     * does not test the model or m_charInfo for null. */
     virtual void Initialize(SetAdapter *owner);
     /* As ContainerNormal::Update, except STATE_BROKEN: it calls the model's
      * DisableAllCollisionSettings (without testing the model pointer) and SpawnDebris, passes

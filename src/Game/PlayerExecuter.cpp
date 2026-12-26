@@ -140,7 +140,7 @@ void Executer::UpdatePlayer() {
  * - ScoreCommand (0x1C): adds the scores to the player's, and the energies to the hero and the dark
  *   gauge. A player whose m_userID is -1 adds to the scores of player 0.
  * - WaitTalkingCommand (0x132): CallMessageWaitTalking, or CallMessageWaitTalkingNpc for a
- *   character that is not a player (0x5C is not 1). 0.005 is the chance of message 441 (see
+ *   character that is not a player (by its category). 0.005 is the chance of message 441 (see
  *   Game/NpcMessage.h).
  *
  * All but SetAngleCommand and SetTransparentCommand are then marked as received. */
@@ -221,7 +221,7 @@ void Executer::OnCommand(CharCommand *command) {
         break;
     }
     case 0x132:
-        if (m_player->field_0x5C == 1) {
+        if (m_player->m_category == CharInfo::CATEGORY_PLAYER) {
             CallMessageWaitTalking(0.005f);
         } else {
             CallMessageWaitTalkingNpc(m_player, 0.005f);

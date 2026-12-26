@@ -12,9 +12,9 @@
  * for the constructor) are in BlackBull0210.cpp, the first boss file that builds one. */
 class BossCharInfo : public CharInfo {
   public:
-    /* Passes arg0 to CharInfo, stores 3 at 0x5C and creates the command unit. */
-    BossCharInfo(int arg0) : CharInfo(arg0) {
-        field_0x5C = 3;
+    /* Sets the category to CATEGORY_ENEMY and creates the command unit. */
+    BossCharInfo(Id id) : CharInfo(id) {
+        m_category = CATEGORY_ENEMY;
         m_commandUnit = boost::shared_ptr<CharCommandUnit>(new CharCommandUnit());
     }
     virtual ~BossCharInfo() {}

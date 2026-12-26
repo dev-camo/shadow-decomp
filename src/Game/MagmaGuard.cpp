@@ -35,7 +35,7 @@ const char *SetMagmaGuard::s_name = "SetMagmaGuard";
 
 SetMagmaGuard::SetMagmaGuard(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_name = s_name;
-    m_charInfo = fn_8015CD90(0x7D, 4);
+    m_charInfo = CreateGadgetCharInfo(CharInfo::ID_MAGMA_GUARD, CharInfo::CATEGORY_GADGET);
     CopyFromOwner(owner);
     m_model = CreateGadgetModelInfo(RESOURCE_STAGE_GADGET, "MAGMAGUARD.BIN");
     m_model->CreateModel(0, 0);

@@ -39,7 +39,8 @@ fn_8015D570(SonicteamUSA::System::CharaColli::AttackCallbackParam *param) {
 bool fn_8015D4E4(SonicteamUSA::System::CharaColli::AttackCallbackParam *param) {
     boost::shared_ptr<CharInfo> attacker(fn_8015D570(param));
     if (attacker.get() != NULL &&
-        (attacker->field_0x50 == 1 || attacker->field_0x50 == 2 || attacker->field_0x50 == 3)) {
+        (attacker->m_id == CharInfo::ID_PLAYER || attacker->m_id == CharInfo::ID_INTERNAL_OPTION ||
+         attacker->m_id == CharInfo::ID_EXTERNAL_OPTION)) {
         return true;
     }
     return false;
