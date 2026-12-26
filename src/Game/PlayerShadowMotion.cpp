@@ -1648,7 +1648,7 @@ HeadRotation::HeadRotation() {
  * in one update at most half of the way that is left. */
 void HeadRotation::Update(_stMtnCallbackParam *data, float dt) {
     ShadowMotion *motion = static_cast<ShadowMotion *>(data->argument);
-    Vector2 angles(0.0f, 0.0f);
+    UnkRotation2 angles;
     Matrix34 matrix;
     MotionMatrixToMatrix34(&matrix, data->matrix);
     Quat target;
@@ -1673,7 +1673,7 @@ void HeadRotation::Update(_stMtnCallbackParam *data, float dt) {
         target = Quat::FromMatrix(turn);
         rate = 200.0f * (lbl_805FAD38 / 180.0f);
     } else {
-        fn_8040E988(&angles);
+        angles.Clear();
         target.SetIdentity();
         rate = 400.0f * (lbl_805FAD38 / 180.0f);
     }

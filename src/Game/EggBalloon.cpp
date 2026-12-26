@@ -121,7 +121,7 @@ void SetEggBalloon::Initialize() {
     m_flags.Clear();
 
     for (int i = 0; i < 6; i++) {
-        fn_8040E970(&m_angles[i]);
+        m_angles[i].Clear();
     }
 }
 

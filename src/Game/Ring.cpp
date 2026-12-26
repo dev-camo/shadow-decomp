@@ -236,7 +236,7 @@ void Ring::CreateRings(const RingParams &params) {
         for (int i = 0; i < m_count; i++) {
             m_rings[i].m_position.Clear();
             m_rings[i].field_0xC.Clear();
-            fn_8040E970(&m_rings[i].m_rotation);
+            m_rings[i].m_rotation.Clear();
             m_rings[i].m_phase = 0.0f;
             m_rings[i].m_clump = clump;
             m_rings[i].m_ghostClump = ghostClump;

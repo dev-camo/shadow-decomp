@@ -1,7 +1,6 @@
 #ifndef GAME_VECTOR3_H
 #define GAME_VECTOR3_H
 
-#include "Game/Vector2.h"
 #include "layout_check.h"
 
 /* Three floats: a position, a direction or a scale.
@@ -126,6 +125,26 @@ float DistanceSquared(const Vector3 &left, const Vector3 &right);
 
 extern Vector3 lbl_805E07A0; /* zero */
 
+/* Two angles in radians: the pitch (about the x axis) and the yaw (about the y axis) of a direction
+ * (placeholder name; the original type name is unknown).
+ *
+ * This is not Vector2, although both are two floats: the game has two functions that clear two
+ * floats. Vector2's is at 0x8040CC5C in USA (GUPE8P); this one is at 0x8040E988, beside
+ * UnkRotation3's, and its six call sites all clear angles. In one of them,
+ * Player::Shadow::HeadRotation::Update, the value that is cleared also receives fn_8040F760's
+ * result. The zero values are two variables as well: lbl_805F1358 is Vector2's, and lbl_805E07B0
+ * lies beside UnkRotation3's. */
+struct UnkRotation2 {
+    /* Sets both angles to zero, as UnkRotation3's does. That it does is inferred: every value that
+     * Clear is called on has been set to zero before. */
+    UnkRotation2() : x(0.0f), y(0.0f) {}
+    void Clear();
+
+    /* 0x00 */ float x;
+    /* 0x04 */ float y;
+};
+CHECK_SIZEOF(UnkRotation2, 0x8);
+
 /* Three components about the x, y and z axes (placeholder name; the original type name is unknown).
  * Their unit depends on the use: radians in CharInfo::m_rotation, degrees in
  * SetAdapterRecord::rotation (SetAdapter::GetRotation converts them), angular rates in
@@ -141,13 +160,18 @@ struct UnkRotation3 {
      * 0x291AE0 in the PS2 release (SLUS-21261). */
     UnkRotation3() : x(0.0f), y(0.0f), z(0.0f) {}
     UnkRotation3(float x_, float y_, float z_) : x(x_), y(y_), z(z_) {}
-    UnkRotation3(const Vector2 &angles, float z_) : x(angles.x), y(angles.y), z(z_) {}
+    UnkRotation3(const UnkRotation2 &angles, float z_) : x(angles.x), y(angles.y), z(z_) {}
     /* Stores the three components (name inferred), as Vector3::Set does. */
     void Set(float x_, float y_, float z_) {
         x = x_;
         y = y_;
         z = z_;
     }
+    /* A member function, like UnkRotation2's: in the North American Xbox release both take the
+     * object in ecx (0x3272D0 and 0x3272C0). Vector3::Clear and Vector2::Clear are the same two
+     * functions there, because that release's linker folds functions with equal code. The names are
+     * inferred. */
+    void Clear();
 
     /* 0x00 */ float x;
     /* 0x04 */ float y;

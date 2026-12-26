@@ -157,10 +157,10 @@ inline Enemy::Enemy(UnkEnemyKind kind)
     m_charInfo->SetName(fn_8019A8F4(kind));
     field_0x38 = m_charInfo;
     field_0x48.Clear();
-    fn_8040E970(&field_0x60);
+    field_0x60.Clear();
     field_0x54.Clear();
     field_0x6C.Clear();
-    fn_8040E970(&field_0x84);
+    field_0x84.Clear();
     field_0x78.Clear();
     field_0xEC = 0.0f;
     field_0xF0 = 1.0f;
@@ -182,7 +182,7 @@ static void fn_8018F630(_stMtnCallbackParam *data) {
     Matrix34 node;
     MotionMatrixToMatrix34(&node, data->matrix);
     Vector3 position(fn_8040FB08(&node));
-    Vector2 angles(0.0f, 0.0f);
+    UnkRotation2 angles;
     Matrix34 body;
     body = fn_8018F870(fn_8017C684(soldier), ROTATE_ORDER_XYZ);
     if (soldier->m_aimArm && soldier->fn_8018D120()) {
@@ -232,7 +232,7 @@ BkSoldierBase::BkSoldierBase()
     field_0x360 = 0.0f;
     field_0x364 = false;
     field_0x365 = false;
-    fn_8040E970(&m_armAngles);
+    m_armAngles.Clear();
 }
 
 BkSoldierBase::~BkSoldierBase() {

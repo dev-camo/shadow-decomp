@@ -259,7 +259,7 @@ void RollCircle::ReadOwner(SetAdapter *owner) {
     m_offset.Clear();
     m_offset.z -= m_params.radius;
     m_offset = RotateY(m_offset, m_rotation.y);
-    fn_8040E970(&m_objRotation);
+    m_objRotation.Clear();
 }
 
 void RollCircle::CreateState() {

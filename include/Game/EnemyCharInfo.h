@@ -64,7 +64,7 @@ class EnemyCharInfo : public CharInfo {
      * placeholder). */
     bool fn_8029E488(const Vector3 &target, float turnSpeed) {
         Vector3 direction = Vector3(target - m_position);
-        Vector2 angles = fn_8040F760(direction);
+        UnkRotation2 angles = fn_8040F760(direction);
         float speed = (turnSpeed < 0.0f ? field_0xB4 : turnSpeed) * fn_8019FFE0();
         if (angles.x > field_0xB8) {
             angles.x = field_0xB8;

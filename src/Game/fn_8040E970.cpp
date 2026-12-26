@@ -1,9 +1,9 @@
-/* Rotation helpers (file name inferred). The startup routine constructs both zero vectors. */
+/* Rotation helpers (file name inferred). The startup routine constructs both zero rotations. */
 #include "Game/SharedConstants.h"
 #include "Game/fn_8040_vector_types.h"
 #include <cmath>
 
-Vector2 lbl_805E07B0(0.0f, 0.0f);
+UnkRotation2 lbl_805E07B0;
 UnkRotation3 lbl_805E07B8;
 
 extern "C" float fn_8040EA40(float value) {
@@ -27,10 +27,10 @@ float fn_8040E99C(float angle) {
     return wrapped;
 }
 
-void fn_8040E988(Vector2 *vector) {
-    vector->x = vector->y = 0.0f;
+void UnkRotation2::Clear() {
+    x = y = 0.0f;
 }
 
-void fn_8040E970(UnkRotation3 *vector) {
-    vector->x = vector->y = vector->z = 0.0f;
+void UnkRotation3::Clear() {
+    x = y = z = 0.0f;
 }

@@ -93,14 +93,10 @@ void GetRotXYZ(UnkRotation3 *angles, const Matrix34 *matrix);
 
 extern "C" {
 
-/* A zero vector that the startup code at 0x8040EA64 stores (together with a 2D one at 0x805E07B0);
- * the GravityChangeCollision gadget passes it to the box probe factory fn_800C7C34. */
+/* A zero rotation that the startup code at 0x8040EA64 constructs, after one of two angles at
+ * 0x805E07B0; the GravityChangeCollision gadget passes it to the box probe factory fn_800C7C34. */
 extern UnkRotation3 lbl_805E07B8;
 
-/* Zeroes the vector (behaviour inferred). */
-void fn_8040E970(UnkRotation3 *vector);
-/* Sets both components to the float at USA (GUPE8P) 0x8051A4E8, 0.0f (behaviour from its body). */
-void fn_8040E988(Vector2 *vector);
 /* Matrix helpers below 0x80050000 called by game units (descriptions inferred from the callers). */
 /* Stores the matrix's translation (its fourth column) in translation (behaviour from its body).
  * Requires non-null translation and matrix. */
@@ -223,18 +219,18 @@ extern "C" UnkRotation3 fn_8040F364(const Vector3 &forward, const Vector3 &up);
  * call, five a negated vector and one a copy of a transformed point, and load the result slot's
  * address into r3 before the temporary's into r4 (USA (GUPE8P) calls at 0x80087624, 0x800A4128,
  * 0x801ACCEC, 0x801B07A4, 0x802F1D5C and 0x8030542C); the seventh (0x800AC5AC) passes a member. */
-extern "C" Vector2 fn_8040F664(const Vector3 &direction);
+extern "C" UnkRotation2 fn_8040F664(const Vector3 &direction);
 /* Pitch and yaw of a direction by the other convention (see above). The reference is inferred
  * (the code is that of a pointer parameter): the laser bullet's Update (USA (GUPE8P) 0x80220DC4)
  * and fn_8005A228 (0x8005A290) pass a negated vector in place, its temporary in the slot below the
  * expression's result as for an argument bound to a reference; a named vector passed by address
  * takes the slots the other way round (measured on the laser bullet). */
-extern "C" Vector2 fn_8040F760(const Vector3 &direction);
+extern "C" UnkRotation2 fn_8040F760(const Vector3 &direction);
 
 /* The rotation vector (angles.x, angles.y, 0): pitch and yaw with a zero roll (behaviour from its
  * body, USA (GUPE8P) 0x800576CC; the by-value result and the reference are inferred, the code is
  * that of pointer parameters). */
-extern "C" inline UnkRotation3 fn_800576CC(const Vector2 &angles) {
+extern "C" inline UnkRotation3 fn_800576CC(const UnkRotation2 &angles) {
     return UnkRotation3(angles, 0.0f);
 }
 

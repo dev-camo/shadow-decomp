@@ -225,7 +225,7 @@ PierrotBall::PierrotBall(EggPierrot *owner)
     m_state = STATE_START;
     m_hp = 6.0f;
     m_flags.Clear();
-    fn_8040E970(&m_rotation);
+    m_rotation.Clear();
 
     m_collision = WorldSingleton::Instance()->fn_800C7EA8(*fn_8017C690(m_owner), GetRadius(),
                                                           g_unk_805F56D0[0], 4, 0,

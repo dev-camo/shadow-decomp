@@ -224,7 +224,7 @@ void EggLastMechFeverRingGenerator::ThrowRing() {
 
     param.position = m_params.position;
     param.velocity = velocity;
-    fn_8040E970(&param.rotation);
+    param.rotation.Clear();
     param.field_0x24 = 0.0f;
     param.time = 9.0f;
     param.floor = lbl_805F3CB0;

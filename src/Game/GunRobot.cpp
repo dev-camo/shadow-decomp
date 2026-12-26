@@ -82,7 +82,7 @@ void fn_801963D0(_stMtnCallbackParam *data) {
     Matrix34 node;
     MotionMatrixToMatrix34(&node, data->matrix);
     Vector3 position(fn_8040FB08(&node));
-    Vector2 angles(0.0f, 0.0f);
+    UnkRotation2 angles;
     Matrix34 body;
     body = fn_8018F870(fn_8017C684(robot), ROTATE_ORDER_XYZ);
     if (robot->fn_8019531C()) {
@@ -115,13 +115,13 @@ void fn_801963D0(_stMtnCallbackParam *data) {
     Matrix34ToMotionMatrix(data->matrix, &node);
 }
 
-GunRobot::GunRobot() : EnemyWalker(ENEMY_GUN_ROBOT), m_weapon(0), field_0x2E8(0.0f, 0.0f) {
+GunRobot::GunRobot() : EnemyWalker(ENEMY_GUN_ROBOT), m_weapon(0) {
     m_enemy = this;
     fn_8019B4BC(&lbl_805F54C0);
     field_0x2E0 = 0.0f;
     field_0x2E4 = false;
     field_0x2E5 = false;
-    fn_8040E988(&field_0x2E8);
+    field_0x2E8.Clear();
 }
 
 GunRobot::~GunRobot() {

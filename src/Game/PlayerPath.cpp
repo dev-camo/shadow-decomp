@@ -229,7 +229,7 @@ PathImpl::SelectJointByInput(SonicteamUSA::System::UnkJointPathList_80019910 *jo
     if (IsNearZero(inputDir)) {
         inputDir = Vector3(0.0f, 0.0f, 1.0f);
     } else {
-        Vector2 angles = fn_8040F664(m_forward);
+        UnkRotation2 angles = fn_8040F664(m_forward);
         inputDir = RotateX(inputDir, -angles.x);
         inputDir = RotateY(inputDir, -angles.y);
         inputDir.Normalize();

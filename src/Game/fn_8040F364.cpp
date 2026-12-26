@@ -255,8 +255,8 @@ UnkRotation3 fn_8040F7F8(const Vector3 *direction) {
     return rotation;
 }
 
-Vector2 fn_8040F760(const Vector3 &direction) {
-    Vector2 rotation;
+UnkRotation2 fn_8040F760(const Vector3 &direction) {
+    UnkRotation2 rotation;
     float horizontalLength = std::sqrt(direction.x * direction.x + direction.z * direction.z);
     float yaw = std::atan2(-direction.x, -direction.z);
     float pitch = std::atan2(direction.y, horizontalLength);
@@ -265,8 +265,8 @@ Vector2 fn_8040F760(const Vector3 &direction) {
     return rotation;
 }
 
-Vector2 fn_8040F664(const Vector3 &direction) {
-    Vector2 rotation;
+UnkRotation2 fn_8040F664(const Vector3 &direction) {
+    UnkRotation2 rotation;
     float yaw = std::atan2(direction.x, direction.z);
     float pitch;
     float reference;

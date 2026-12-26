@@ -107,7 +107,7 @@ void Barrier::UpdateEffect(float dt) {
 
 void Barrier::UpdateMatrix() {
     m_matrix = Matrix34::Translation(m_position);
-    Vector2 angles = fn_8040F760(m_hitDir);
+    UnkRotation2 angles = fn_8040F760(m_hitDir);
     m_matrix.RotateY(angles.y);
     m_matrix.RotateX(angles.x);
     m_matrix.Scale(m_scale, m_scale, m_scale);

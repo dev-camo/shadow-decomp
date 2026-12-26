@@ -86,7 +86,7 @@ namespace Vehicle {
 AirSaucer::AirSaucer(int kind) : TVehicleBase(kind), m_model(0) {
     field_0xD0.fn_801B4DD0(this);
     m_velocity.Clear();
-    fn_8040E970(&field_0x118);
+    field_0x118.Clear();
     field_0x124.SetIdentity();
     field_0x134.SetIdentity();
     field_0x10C.Clear();
@@ -579,7 +579,7 @@ void AirSaucer::fn_801B073C(float dt, const Vector3 *input) {
         return;
     }
 
-    Vector2 angles = fn_8040F664(-*input);
+    UnkRotation2 angles = fn_8040F664(-*input);
     float turn = dt * DegreesToRadians(250.0f);
     float rate = turn / fn_8000A980(fn_8040E99C(field_0x118.y - angles.y));
     rate *= 1.0f - field_0x154;
