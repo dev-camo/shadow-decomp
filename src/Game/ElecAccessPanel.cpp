@@ -37,14 +37,14 @@ static ColorARGB s_fadeColorEnd(0xFF, 0xFF, 0xFF, 0xFF);
 
 const char *ElecAccessPanel::s_name = "ElecAccessPanel";
 
-/* The part callback (placeholder name): calls objRpClumpForAllAtomicsToRender on the part's clump
- * when userData is not null and objRpClumpForAllAtomicsToHide otherwise (behaviour inferred). */
-static GadgetModelPart *fn_80248AE0(GadgetModelPart *part, void *userData);
+/* The part callback (name inferred): calls objRpClumpForAllAtomicsToRender on the part's clump
+ * when userData is not null and objRpClumpForAllAtomicsToHide otherwise. */
+static GadgetModelPart *SetPartVisibility(GadgetModelPart *part, void *userData);
 
-/* The callback that fn_8015AA84 calls for each character info in the hits (placeholder name).
- * arg is the address of the panel pointer that OnCollision passes. Unless the state of the
- * panel's com id is 1, sets it to 1 and activates the panel (behaviour inferred). */
-static void fn_802496C0(boost::shared_ptr<CharInfo> hit, void *arg) {
+/* The hit callback passed to fn_8015AA84 by OnCollision (name inferred). arg is the address of
+ * the panel pointer that OnCollision passes. Unless the state of the panel's com id is 1, sets it
+ * to 1 and activates the panel. */
+static void OnHitChar(boost::shared_ptr<CharInfo> hit, void *arg) {
     ElecAccessPanel **panel = static_cast<ElecAccessPanel **>(arg);
 
     if (panel != 0) {
@@ -84,7 +84,7 @@ ElecAccessPanel::ElecAccessPanel(Task *parent, SetAdapter *owner) : Gadget(paren
     if (SwitchManager::Instance()->GetState(m_comId) != 1) {
         m_state = 0;
         data->m_state = 0;
-        m_model->ForAllParts(fn_80248AE0, 0);
+        m_model->ForAllParts(SetPartVisibility, 0);
         m_model->EnableCollisionSetting("col", boost::weak_ptr<CharInfo>(m_charInfo));
         m_model->m_collisionCallback =
             ColliDetectCallback(boost::bind(&ElecAccessPanel::OnCollision, this, _1));
@@ -95,7 +95,7 @@ ElecAccessPanel::ElecAccessPanel(Task *parent, SetAdapter *owner) : Gadget(paren
         MaterialState *material = m_model->GetMaterialState("mat");
 
         material->SetColor(0xFF, 0xFF, 0xFF, 0xFF);
-        m_model->ForAllParts(fn_80248AE0, reinterpret_cast<void *>(1));
+        m_model->ForAllParts(SetPartVisibility, reinterpret_cast<void *>(1));
     }
 }
 
@@ -187,7 +187,7 @@ void ElecAccessPanel::ReadOwner(SetAdapter *owner) {
     owner->GetComId(&m_comId);
 }
 
-static GadgetModelPart *fn_80248AE0(GadgetModelPart *part, void *userData) {
+static GadgetModelPart *SetPartVisibility(GadgetModelPart *part, void *userData) {
     if (userData != 0) {
         objRpClumpForAllAtomicsToRender(part->clump);
     } else {
@@ -199,7 +199,7 @@ static GadgetModelPart *fn_80248AE0(GadgetModelPart *part, void *userData) {
 void ElecAccessPanel::Activate() {
     m_state = 1;
     m_timer = 0.0f;
-    m_model->ForAllParts(fn_80248AE0, reinterpret_cast<void *>(1));
+    m_model->ForAllParts(SetPartVisibility, reinterpret_cast<void *>(1));
 
     MaterialState *material = m_model->GetMaterialState("mat");
 
@@ -214,7 +214,7 @@ void ElecAccessPanel::Activate() {
 void ElecAccessPanel::OnCollision(ColliDetectArgs &args) {
     ElecAccessPanel *panel = this;
 
-    fn_8015AA84(&args, fn_802496C0, &panel);
+    fn_8015AA84(&args, OnHitChar, &panel);
 }
 
 void ElecAccessPanel::Initialize() {

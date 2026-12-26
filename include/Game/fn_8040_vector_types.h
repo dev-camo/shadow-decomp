@@ -16,13 +16,13 @@ namespace Geometry {
  * allocates one, runs the default constructor and stores it in a shared pointer whose counter
  * (vtable at USA (GUPE8P) 0x80525328) names the type Sonicteam::System::Geometry::Line. The member
  * names are inferred from the constructor at 0x80020A20, which copies both points, and from the
- * closest-point code in fn_8040F364.cpp; fn_8026DBB8 constructs one and passes it to fn_8040FC3C.
- * The default constructor leaves both points as they are, and the copy constructor and the
- * assignment copy them one after the other with the vector's copy constructor and assignment; all
- * three are called out of line (their copies at 0x80029DA4, 0x80021DE4 and 0x8002CCF0), as the
- * weapon stick does for its array of lines and the debug marker of DebugMissionClearCollision for
- * the lines it copies. The default constructor and the assignment are inline: their kept copies sit
- * in the RangeBox unit next to their first callers. */
+ * closest-point code in fn_8040F364.cpp; ArkLaser::OnHitBefore constructs one and passes it to
+ * fn_8040FC3C. The default constructor leaves both points as they are, and the copy constructor
+ * and the assignment copy them one after the other with the vector's copy constructor and
+ * assignment; all three are called out of line (their copies at 0x80029DA4, 0x80021DE4 and
+ * 0x8002CCF0), as the weapon stick does for its array of lines and the debug marker of
+ * DebugMissionClearCollision for the lines it copies. The default constructor and the assignment
+ * are inline: their kept copies sit in the RangeBox unit next to their first callers. */
 struct Line {
     Line() {}
     Line(const Vector3 &start, const Vector3 &end);

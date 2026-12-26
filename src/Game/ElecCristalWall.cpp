@@ -295,8 +295,8 @@ void ElecCristalWall::Create(SetAdapter *owner) {
 
 static const char *s_typeLabels[2] = {"type< Horizontal >", "type< Vertical   >"};
 
-/* The label callback of the descriptor's first parameter. */
-static const char *fn_801F8C58(UnkParamCursor_800CBC20 *cursor) {
+/* The label callback of the descriptor's first parameter (name inferred). */
+static const char *GetParamLabel(UnkParamCursor_800CBC20 *cursor) {
     switch (cursor->m_index) {
     case 0:
         return s_typeLabels[cursor->m_value];
@@ -306,7 +306,7 @@ static const char *fn_801F8C58(UnkParamCursor_800CBC20 *cursor) {
 }
 
 static GadgetParamInfo s_paramInfo[] = {
-    {1, "", 0, 0, 1, 0.0f, 0.0f, 0.0f, fn_801F8C58, 0},
+    {1, "", 0, 0, 1, 0.0f, 0.0f, 0.0f, GetParamLabel, 0},
     {4, "AppearAngleX", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, fn_800CBC20, 0},
     {4, "AppearAngleY", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, fn_800CBC20, 0},
     {0},

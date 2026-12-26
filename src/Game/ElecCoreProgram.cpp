@@ -37,10 +37,10 @@
 using SonicteamUSA::System::CharaColli::AttackCallbackParam;
 using SonicteamUSA::System::CharaColli::CharaColliAttack;
 
-/* The part callback (placeholder name; ElecFireWall's fn_801F7778 has the same body): stores the
- * frame of the clump of the part whose word at 0x8 equals the searched id and stops the walk once
- * a frame is found (behaviour inferred). */
-static GadgetModelPart *fn_801F6240(GadgetModelPart *part, void *userData) {
+/* The part callback (name inferred; ElecFireWall's fn_801F7778 has the same body): stores the
+ * frame of the clump of the part whose id equals the searched id and stops the walk once a frame
+ * is found. */
+static GadgetModelPart *FindPartFrame(GadgetModelPart *part, void *userData) {
     UnkPartFrameSearch *search = static_cast<UnkPartFrameSearch *>(userData);
 
     if (search != 0 && part->clump != 0 && part->id == search->id) {
@@ -305,7 +305,7 @@ void ElecCoreProgram::RotateParts(float dt) {
         for (int i = 0; i < 5; i++) {
             search.id = i + 3;
             search.frame = 0;
-            m_model->ForAllParts(fn_801F6240, &search);
+            m_model->ForAllParts(FindPartFrame, &search);
             m_partFrames[search.id] = search.frame;
             m_partMatrices[search.id] = search.frame->modelling;
 
@@ -325,13 +325,13 @@ void ElecCoreProgram::UpdateBreakScale() {
 
         search.id = 0;
         search.frame = 0;
-        m_model->ForAllParts(fn_801F6240, &search);
+        m_model->ForAllParts(FindPartFrame, &search);
         m_partFrames[0] = search.frame;
         m_partMatrices[0] = search.frame->modelling;
 
         search.id = 8;
         search.frame = 0;
-        m_model->ForAllParts(fn_801F6240, &search);
+        m_model->ForAllParts(FindPartFrame, &search);
         m_partFrames[8] = search.frame;
         m_partMatrices[8] = search.frame->modelling;
 
