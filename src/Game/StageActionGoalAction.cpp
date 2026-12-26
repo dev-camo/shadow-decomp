@@ -61,7 +61,7 @@ GoalAction::GoalAction() {
     UnkManager_80074470 *mgr = UnkManager_80074470::Instance();
     mgr->field_0x14 = 1;
     AudioManager::Instance()->StopBGM();
-    fn_802050A0();
+    InitGoal();
     m_savedCanSkipEvent = g_gameState.sequence.canSkipEvent;
     g_gameState.sequence.canSkipEvent = false;
     g_gameState.currentStage.isDeathDisabled = true;
@@ -197,33 +197,29 @@ void GoalAction::fn_8017458C() {
                 m_timer = 0;
             } else if (!g_gameState.currentStage.isTwoPlayer) {
                 if (g_gameState.currentStage.isBoss) {
-                    fn_80202688(
-                        Sonicteam::System::Singleton<
-                            UnkManager_80117578,
-                            Sonicteam::System::CreateStatic<UnkManager_80117578> >::Instance(),
-                        3);
+                    Sonicteam::System::Singleton<
+                        UnkManager_80117578,
+                        Sonicteam::System::CreateStatic<UnkManager_80117578> >::Instance()
+                        ->Open(3);
                 } else {
                     switch (m_missionType) {
                     case MISSION_DARK:
-                        fn_80202688(
-                            Sonicteam::System::Singleton<
-                                UnkManager_80117578,
-                                Sonicteam::System::CreateStatic<UnkManager_80117578> >::Instance(),
-                            1);
+                        Sonicteam::System::Singleton<
+                            UnkManager_80117578,
+                            Sonicteam::System::CreateStatic<UnkManager_80117578> >::Instance()
+                            ->Open(1);
                         break;
                     case MISSION_HERO:
-                        fn_80202688(
-                            Sonicteam::System::Singleton<
-                                UnkManager_80117578,
-                                Sonicteam::System::CreateStatic<UnkManager_80117578> >::Instance(),
-                            0);
+                        Sonicteam::System::Singleton<
+                            UnkManager_80117578,
+                            Sonicteam::System::CreateStatic<UnkManager_80117578> >::Instance()
+                            ->Open(0);
                         break;
                     case MISSION_NORMAL:
-                        fn_80202688(
-                            Sonicteam::System::Singleton<
-                                UnkManager_80117578,
-                                Sonicteam::System::CreateStatic<UnkManager_80117578> >::Instance(),
-                            2);
+                        Sonicteam::System::Singleton<
+                            UnkManager_80117578,
+                            Sonicteam::System::CreateStatic<UnkManager_80117578> >::Instance()
+                            ->Open(2);
                         break;
                     }
                 }
@@ -250,9 +246,9 @@ void GoalAction::fn_8017458C() {
         }
         break;
     case 4:
-        if (fn_8020261C(Sonicteam::System::Singleton<
-                        UnkManager_80117578,
-                        Sonicteam::System::CreateStatic<UnkManager_80117578> >::Instance())) {
+        if (Sonicteam::System::Singleton<UnkManager_80117578, Sonicteam::System::CreateStatic<
+                                                                  UnkManager_80117578> >::Instance()
+                ->IsFinished()) {
             static const RwRGBA s_black = {0, 0, 0, 0};
             fn_80204874(&s_black);
             fn_80173878(1.0f, 0, 1);
@@ -282,11 +278,12 @@ void GoalAction::fn_8017458C() {
             if (m_timer == 0) {
                 g_gameState.sequence.canSkipEvent = true;
                 UnkObject_801723E0::Instance()->RequestSkip();
-                fn_80177FA4(Sonicteam::System::Singleton<
-                            UnkManager_80117578,
-                            Sonicteam::System::CreateStatic<UnkManager_80117578> >::Instance());
+                Sonicteam::System::Singleton<
+                    UnkManager_80117578,
+                    Sonicteam::System::CreateStatic<UnkManager_80117578> >::Instance()
+                    ->Close();
             } else if (m_timer > 3 && UnkObject_801723E0::Instance()->field_0x0 == 0) {
-                if (fn_8025DBC0(UnkManager_80178678::Instance(), EVENT_MOVIE_POST_STAGE)) {
+                if (UnkManager_80178678::Instance()->StartEvent(EVENT_MOVIE_POST_STAGE)) {
                     m_state = 8;
                     fn_8017792C(0);
                     UnkManager_80109D64::Instance()->Disable();
@@ -337,7 +334,7 @@ void GoalAction::fn_8017458C() {
             }
             g_gameState.sequence.canSkipEvent = true;
             UnkObject_801723E0::Instance()->RequestSkip();
-            fn_80204D00();
+            SaveResult();
             switch (g_gameState.buildSettings.rom) {
             case ROM_ALPHA:
             case ROM_BETA:
@@ -381,7 +378,7 @@ void GoalAction::fn_8017458C() {
     m_prevTimer = m_timer;
 }
 
-void GoalAction::fn_802050A0() {
+void GoalAction::InitGoal() {
     static const RwRGBA s_white = {255, 255, 255, 255};
     fn_80204874(&s_white);
     fn_802051F8(3.0f);
@@ -413,7 +410,7 @@ void GoalAction::fn_802050A0() {
     g_gameState.currentStage.clearedMission = m_missionType;
 }
 
-void GoalAction::fn_80204D00() {
+void GoalAction::SaveResult() {
     UnkObject_800BB74C *save = UnkObject_800BB74C::Instance();
     if (save == 0) {
         return;

@@ -844,16 +844,15 @@ void ResultTask::ComputeTotal() {
     }
 }
 
-bool fn_80202688(UnkManager_80117578 *manager, int mode) {
-    fn_80177FA4(manager);
-    manager->field_0x0 =
-        new ResultTask(RenderLevelManager::Instance()->GetLevel(RenderLevel_Sprite), mode);
+bool UnkManager_80117578::Open(int type) {
+    Close();
+    m_task = new ResultTask(RenderLevelManager::Instance()->GetLevel(RenderLevel_Sprite), type);
     return true;
 }
 
-bool fn_8020261C(UnkManager_80117578 *manager) {
-    if (manager->field_0x0 != 0) {
-        ResultTask *task = dynamic_cast<ResultTask *>(manager->field_0x0);
+bool UnkManager_80117578::IsFinished() {
+    if (m_task != 0) {
+        ResultTask *task = dynamic_cast<ResultTask *>(m_task);
         if (task != 0) {
             if (task->m_state == 5 || task->m_state == 7) {
                 return true;

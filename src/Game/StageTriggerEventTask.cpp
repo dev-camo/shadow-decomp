@@ -12,7 +12,7 @@
 #include "Game/TaskManager.h"
 #include <cstdio>
 
-/* The path of the last event scene file, built by fn_8025DBC0. */
+/* The path of the last event scene file, built by UnkManager_80178678::StartEvent. */
 static char s_eventPath[0x20];
 
 StageTriggerEventTask::~StageTriggerEventTask() {}
@@ -42,14 +42,14 @@ void StageTriggerEventTask::Update(float dt) {
     }
 }
 
-bool fn_8025DD20() {
+bool UnkManager_80178678::HasPreStageEvent() {
     if (EventMovieManager::Instance()->GetNext(0, EVENT_MOVIE_PRE_STAGE, false)) {
         return true;
     }
     return false;
 }
 
-bool fn_8025DBC0(UnkManager_80178678 *manager, EventMovieKind filter) {
+bool UnkManager_80178678::StartEvent(EventMovieKind filter) {
     EventMovieEntry entry;
     if (EventMovieManager::Instance()->GetNext(&entry, filter, true)) {
         UnkManager_80074470::Instance()->fn_80175EEC(StageAction::Event, false);
@@ -59,7 +59,7 @@ bool fn_8025DBC0(UnkManager_80178678 *manager, EventMovieKind filter) {
             UnkObject_801723E0::Instance()->StartEvent(entry.movie.eventId);
         }
         if (filter != EVENT_MOVIE_POST_STAGE) {
-            if (manager->field_0x0) {
+            if (field_0x0) {
                 new StageTriggerEventTask(TaskManager::Instance()->GetTaskRoot(3), true);
             } else {
                 new StageTriggerEventTask(TaskManager::Instance()->GetTaskRoot(3), false);

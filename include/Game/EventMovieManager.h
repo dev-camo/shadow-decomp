@@ -65,11 +65,4 @@ class EventMovieManager : public Sonicteam::System::Singleton<EventMovieManager>
 };
 CHECK_SIZEOF(EventMovieManager, 0xC);
 
-extern "C" {
-/* Returns whether EventMovieManager::GetNext finds an entry with no output,
- * EVENT_MOVIE_PRE_STAGE, and no pop (USA (GUPE8P) 0x8025DD20; defined in
- * Game/StageTriggerEventTask.cpp). */
-bool fn_8025DD20(void);
-}
-
 #endif

@@ -182,8 +182,7 @@ bool StageManager::stageInitialize() {
     new TStageInitalizeTask(setParent, 1);
     fn_801D2DE8(0);
     fn_801D2DE8(3);
-    UnkManager_80178678::Instance();
-    if (fn_8025DD20()) {
+    if (UnkManager_80178678::Instance()->HasPreStageEvent()) {
         g_gameState.currentStage.isStartEventPending = true;
     }
     if (!field_0x29 && !g_gameState.sequence.isFlashback &&
@@ -278,13 +277,6 @@ bool StageManager::fn_80177FC8() {
     return false;
 }
 
-extern "C" void fn_80177FA4(UnkManager_80117578 *manager) {
-    if (manager->field_0x0 != 0) {
-        manager->field_0x0->Finish();
-        manager->field_0x0 = 0;
-    }
-}
-
 /* The ending step of UnkSlot1: runs the current stage record's end callback, shuts down the stage's
  * systems, releases the stage data and the stage archive and resets the action manager (behaviour
  * from its body). Always returns true. */
@@ -296,7 +288,7 @@ bool StageManager::stageFinalize() {
         record->m_finish();
     }
     ResetStageCollisionEffect();
-    fn_80177FA4(Singleton<UnkManager_80117578, CreateStatic<UnkManager_80117578> >::Instance());
+    Singleton<UnkManager_80117578, CreateStatic<UnkManager_80117578> >::Instance()->Close();
     Singleton<SaveMessageManager, CreateStatic<SaveMessageManager> >::Instance()
         ->ClearMessageDisp();
     UnkManager_80109D64::Instance()->fn_801FAFFC();

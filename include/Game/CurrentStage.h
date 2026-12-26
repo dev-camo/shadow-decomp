@@ -7,7 +7,7 @@
 
 /* The rank of a stage's result, best first: the index of the first of the four thresholds that the
  * total reaches, or RANK_E for none, and the pattern of the "rank_alphabet" node (type and
- * enumerator names inferred). The original has an enum here: GoalAction's fn_80204D00 compares the
+ * enumerator names inferred). The original has an enum here: GoalAction::SaveResult compares the
  * saved rank with the new one in registers that GC/2.7 gives an enum and not an int. */
 enum StageRank { RANK_A, RANK_B, RANK_C, RANK_D, RANK_E };
 

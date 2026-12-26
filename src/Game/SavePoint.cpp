@@ -331,8 +331,8 @@ bool SavePoint::CanSave() {
         return false;
     }
 
-    if (!fn_8020261C(
-            Singleton<UnkManager_80117578, CreateStatic<UnkManager_80117578> >::Instance())) {
+    if (!Singleton<UnkManager_80117578, CreateStatic<UnkManager_80117578> >::Instance()
+             ->IsFinished()) {
         return false;
     }
 
