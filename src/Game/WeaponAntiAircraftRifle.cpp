@@ -123,8 +123,8 @@ float AntiAircraftRifle::ShootAt(const Vector3 &arg, const Vector3 &target) {
 
 void AntiAircraftRifle::PlayShotEffects(const Matrix34 *matrix,
                                         const boost::weak_ptr<CharInfo> &owner) {
-    /* fn_8040FB08 only reads matrix's translation column (USA (GUPE8P) 0x8040FB08). */
-    Vector3 position = fn_8040FB08(const_cast<Matrix34 *>(matrix));
+    /* GetTranslation only reads matrix's translation column (USA (GUPE8P) 0x8040FB08). */
+    Vector3 position = GetTranslation(const_cast<Matrix34 *>(matrix));
     AudioManager::Instance()->Play(0x200B, &position, 0, SE_OPTION_POSITION, 0, 0);
     fn_8005E418(matrix, 0x158, owner);
 }

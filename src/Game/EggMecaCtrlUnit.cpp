@@ -639,8 +639,8 @@ bool EggMecaCtrlUnit_IronBall::Update(float arg) {
                 if (CalcThrowVelocity(&m_eggMecaParam->m_ironBallPosition, &target, &m_velocity,
                                       apex, m_eggMecaParam->m_params.gravity)) {
                     m_acceleration = Vector3(0.0f, -m_eggMecaParam->m_params.gravity, 0.0f);
-                    fn_804103E8(&m_eggMecaParam->m_ironBallPosition, &m_velocity, &m_acceleration,
-                                0.0f, g_gameState.frameTime.character.time);
+                    IntegrateMotion(&m_eggMecaParam->m_ironBallPosition, &m_velocity,
+                                    &m_acceleration, 0.0f, g_gameState.frameTime.character.time);
                     m_effect0 = Effect::PJS::EffectManagerPJS::Instance()->Create(
                         boost::shared_ptr<EffectLaunchInfo>(m_eggMecaParam->field_0x6C), 0x11);
                     boost::shared_ptr<EffectElement> effect = m_effect0.lock();
@@ -725,8 +725,8 @@ bool EggMecaCtrlUnit_IronBall::Update(float arg) {
         break;
     }
     case STATE_THROW:
-        fn_804103E8(&m_eggMecaParam->m_ironBallPosition, &m_velocity, &m_acceleration, 0.0f,
-                    g_gameState.frameTime.character.time);
+        IntegrateMotion(&m_eggMecaParam->m_ironBallPosition, &m_velocity, &m_acceleration, 0.0f,
+                        g_gameState.frameTime.character.time);
         if (m_eggMecaParam->m_ironBallPosition.y <= 0.0f) {
             m_eggMecaParam->m_ironBallPosition.y = 0.0f;
             m_eggMecaParam->m_ctrlUnits->PushBack(
@@ -826,7 +826,7 @@ bool EggMecaCtrlUnit_IronBall::CalcThrowVelocity(const Vector3 *start, const Vec
     float root0;
     float root1;
     float time;
-    if (fn_8003B7AC(&root0, &root1, 0.5f * -gravity, velocity->y, -(target->y - start->y))) {
+    if (SolveQuadratic(&root0, &root1, 0.5f * -gravity, velocity->y, -(target->y - start->y))) {
         time = root0 > root1 ? root0 : root1;
     } else {
         return false;
@@ -1202,7 +1202,7 @@ void EggMecaCtrlUnit_Bomb::OnHitBefore(AttackCallbackParam &param) {
 
 void EggMecaCtrlUnit_Bomb::OnHitAfter(AttackCallbackParam &param) {}
 
-/* The one-dimensional form of fn_804103E8: advances a position and a velocity by duration under
+/* The one-dimensional form of IntegrateMotion: advances a position and a velocity by duration under
  * a constant acceleration and a drag coefficient. */
 void EggMecaCtrlUnit_Bomb::IntegrateDistance(float &position, float &velocity,
                                              const float &acceleration, float drag,

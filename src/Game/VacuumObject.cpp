@@ -97,7 +97,7 @@ void VacuumObjectImpl::Update(float dt) {
         m_offset = RotateY(m_offset, m_spinRate * dt);
         m_velocity = RotateY(m_velocity, m_spinRate * dt);
         Vector3 acceleration = -m_offset.Normalized() * s_pullAccelWithCharInfo;
-        fn_804103E8(&m_offset, &m_velocity, &acceleration, 20.0f, dt);
+        IntegrateMotion(&m_offset, &m_velocity, &acceleration, 20.0f, dt);
         if (m_offset.LengthSquared() < 4.0f) {
             arrived = true;
         }
@@ -107,7 +107,7 @@ void VacuumObjectImpl::Update(float dt) {
         m_velocity = RotateZ(m_velocity, m_spinRate * dt);
         Vector3 acceleration = -(m_offset + Vector3(m_offset.x, m_offset.y, 0.0f)).Normalized() *
                                s_pullAccelWithoutCharInfo;
-        fn_804103E8(&m_offset, &m_velocity, &acceleration, 20.0f, dt);
+        IntegrateMotion(&m_offset, &m_velocity, &acceleration, 20.0f, dt);
         if (m_offset.z < 0.0f) {
             arrived = true;
         }

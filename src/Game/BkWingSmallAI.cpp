@@ -6,6 +6,7 @@
 #include "Game/EnemyParaFunc.h"
 #include "Game/EnemyStatFunc.h"
 #include "Game/FlyerCommonBase.h"
+#include "Game/MinMax.h"
 #include "Game/TEnemyAIState.h"
 #include "Game/fn_8040_vector_types.h"
 #include "layout_check.h"
@@ -145,7 +146,7 @@ void EnemyAIState_BkWingSmallAI_Attack::Update() {
         }
         *fn_80181F0C(m_ai->m_enemy) +=
             m_ai->field_0x90.Normalized() *
-            fn_80181F18(m_ai->field_0x8C->fn_8019166C() * m_ai->GetDeltaTime(), distance);
+            MinFloat(m_ai->field_0x8C->fn_8019166C() * m_ai->GetDeltaTime(), distance);
         break;
     case 1:
         if (m_ai->field_0x60.fn_8019F2E0(&m_ai->field_0x90)) {
@@ -168,7 +169,7 @@ void EnemyAIState_BkWingSmallAI_Attack::Update() {
         }
         *fn_80181F0C(m_ai->m_enemy) +=
             m_ai->field_0x90.Normalized() *
-            fn_80181F18(m_ai->m_enemy->m_parameter->fn_80181F04() * m_ai->GetDeltaTime(), distance);
+            MinFloat(m_ai->m_enemy->m_parameter->fn_80181F04() * m_ai->GetDeltaTime(), distance);
         break;
     }
 }

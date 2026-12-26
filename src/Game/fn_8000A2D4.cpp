@@ -150,5 +150,5 @@ void UnkCameraModePoints_8000AA70::SetAngles(const UnkRotation3 &angles) {
 }
 
 void UnkCameraModePoints_8000AA70::GetRollMatrix(Matrix34 *matrix, const Vector3 &axis) const {
-    fn_800498A0(matrix, axis, -GetRoll());
+    SetAxisAngleMatrix(matrix, axis, -GetRoll());
 }

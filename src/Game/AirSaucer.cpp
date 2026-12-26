@@ -60,10 +60,9 @@ static const UnkWeaponModelPart_8006465C lbl_804CD098[2] = {
 static const int lbl_805F5920[1] = {0x2328};
 static const UnkWeaponModelDesc_8006465C lbl_804CD0C8 = {lbl_804CD098, 2, lbl_805F5920, 1};
 
-/* Turns from towards to by at most maxAngle about their common perpendicular, and returns to
- * itself when the two are parallel (the cross product is shorter than 0.01; behaviour from the
- * body, name a placeholder). The rotation is built from half the angle (fn_8040FD8C with
- * 0.5 * angle). */
+/* Turns from towards to by at most maxAngle about their common perpendicular, and returns to itself
+ * when the two are parallel (the cross product is shorter than 0.01; behaviour from the body, name
+ * a placeholder). The rotation is built from half the angle (AxisAngleToMatrix). */
 static Vector3 fn_801B29C4(const Vector3 &from, const Vector3 &to, float maxAngle) {
     Vector3 axis;
     axis = Cross(from, to);
@@ -77,7 +76,7 @@ static Vector3 fn_801B29C4(const Vector3 &from, const Vector3 &to, float maxAngl
     }
 
     Matrix34 rotation;
-    rotation = fn_8040FD8C(axis.Normalized(), 0.5f * angle);
+    rotation = AxisAngleToMatrix(axis.Normalized(), 0.5f * angle);
     return rotation * from;
 }
 
@@ -277,7 +276,7 @@ void AirSaucer::Update(float dt) {
         }
         break;
     case 2:
-        fn_8040F990(0, &m_velocity, m_velocity, field_0xDC);
+        SplitVector(0, &m_velocity, m_velocity, field_0xDC);
         m_velocity += m_charaColli->m_groundNormal * 100.0f;
         m_charaColli->ClearOnGround();
         AudioManager::Instance()->Play(0x2044, &m_position, 0, SE_OPTION_POSITION);
@@ -285,7 +284,7 @@ void AirSaucer::Update(float dt) {
         /* fall through */
     case 3:
         if (field_0x144.Test(4)) {
-            fn_8040F990(0, &m_velocity, m_velocity, field_0xDC);
+            SplitVector(0, &m_velocity, m_velocity, field_0xDC);
             m_velocity += field_0xDC * 100.0f;
             AudioManager::Instance()->Play(0x2045, &m_position, 0, SE_OPTION_POSITION);
             m_state = 4;
@@ -539,8 +538,8 @@ void AirSaucer::fn_801B0B64(float dt) {
     Vector3 velocityAlong;
     Vector3 accelerationAcross;
     Vector3 accelerationAlong;
-    fn_8040F990(&velocityAlong, &velocityAcross, m_velocity, field_0xDC);
-    fn_8040F990(&accelerationAlong, &accelerationAcross, m_acceleration, field_0xDC);
+    SplitVector(&velocityAlong, &velocityAcross, m_velocity, field_0xDC);
+    SplitVector(&accelerationAlong, &accelerationAcross, m_acceleration, field_0xDC);
     IntegrateDampedMotion(&m_position, &velocityAcross, accelerationAcross, damping, dt);
     IntegrateDampedMotion(&m_position, &velocityAlong, accelerationAlong, verticalDamping, dt);
     m_velocity = velocityAcross + velocityAlong;
@@ -813,7 +812,7 @@ void AirSaucer::fn_801AF7B8(float damage, const Vector3 *position, const Vector3
     }
 
     Vector3 across;
-    fn_8040F990(0, &across, m_velocity.Normalized(), Vector3(0.0f, 1.0f, 0.0f));
+    SplitVector(0, &across, m_velocity.Normalized(), Vector3(0.0f, 1.0f, 0.0f));
     if (across.LengthSquared() < 0.1f) {
         return;
     }

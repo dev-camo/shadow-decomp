@@ -72,7 +72,7 @@ void EnemyTarget::UpdatePositions() {
             Matrix34 *matrix = m_enemy->m_display->fn_8019448C(m_entries[i].field_0x0);
 
             if (matrix != 0) {
-                fn_800CCE38(target.get(), fn_8040FB08(matrix));
+                fn_800CCE38(target.get(), GetTranslation(matrix));
             }
         }
     }

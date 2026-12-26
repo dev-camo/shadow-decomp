@@ -135,7 +135,7 @@ float AutoRifle::ShootAt(const Vector3 &arg, const Vector3 &target) {
 }
 
 void AutoRifle::PlayShotEffects(Matrix34 *muzzle, Matrix34 *second) {
-    Vector3 position = fn_8040FB08(muzzle);
+    Vector3 position = GetTranslation(muzzle);
     AudioManager::Instance()->Play(0x200A, &position, 0, SE_OPTION_POSITION);
     fn_8005E418(muzzle, 0x152, m_owner);
     fn_8005E418(second, 0xD0, m_owner);
@@ -185,7 +185,7 @@ UnkResult_80051B58 Bazooka::fn_8005E014() {
 void Bazooka::PlayShotEffects() {}
 
 void Bazooka::PlayShotEffects(Matrix34 *muzzle) {
-    Vector3 position = fn_8040FB08(muzzle);
+    Vector3 position = GetTranslation(muzzle);
     AudioManager::Instance()->Play(0x2015, &position, 0, SE_OPTION_POSITION);
     fn_8005E418(muzzle, 0xF7, m_owner);
 }

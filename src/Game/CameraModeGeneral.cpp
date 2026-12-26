@@ -18,7 +18,6 @@
 #include "Game/UnkSingleton_8000DCC0.h"
 #include "Game/UnkWorldProbe_80021FE4.h"
 #include "Game/UnkWorld_80021B08.h"
-#include "Game/fn_8004962C.h"
 #include "Game/fn_801C7A20.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/PlayerManager.h"
@@ -74,7 +73,7 @@ void fn_801C4B18(float *across, float *along, const Vector3 *point, const Vector
     Vector3 perpendicular;
     Vector3 parallel;
 
-    fn_8040F990(&parallel, &perpendicular, *point - *center, *axis);
+    SplitVector(&parallel, &perpendicular, *point - *center, *axis);
     *across = perpendicular.Length();
     *along = Dot(parallel, *axis);
 }
@@ -85,7 +84,7 @@ void fn_801C4AA4(float *across, float *along, Vector3 *perpendicular, const Vect
                  const Vector3 *center, const Vector3 *axis) {
     Vector3 parallel;
 
-    fn_8040F990(&parallel, perpendicular, *point - *center, *axis);
+    SplitVector(&parallel, perpendicular, *point - *center, *axis);
     *across = perpendicular->Length();
     *along = Dot(parallel, *axis);
 }
@@ -97,7 +96,7 @@ void fn_801C49E8(Vector3 *point, const Vector3 *center, const Vector3 *axis, flo
     Vector3 offset = *center - *point;
     Vector3 perpendicular;
 
-    fn_8040F990(NULL, &perpendicular, offset, *axis);
+    SplitVector(NULL, &perpendicular, offset, *axis);
     perpendicular.Normalize();
     perpendicular *= -across;
     offset = perpendicular + *axis * along;
@@ -312,8 +311,8 @@ void UnkGeneralState_801C4594::fn_801C3AFC(Vector3 *result,
         Vector3 flatMotion;
         Vector3 flatView;
 
-        fn_8040F990(NULL, &flatMotion, motion, field_0x18->field_0x30);
-        fn_8040F990(NULL, &flatView, view, field_0x18->field_0x30);
+        SplitVector(NULL, &flatMotion, motion, field_0x18->field_0x30);
+        SplitVector(NULL, &flatView, view, field_0x18->field_0x30);
 
         float angle = AngleBetween(&flatMotion, &flatView);
 
@@ -498,7 +497,7 @@ void UnkGeneralState_801C4594::fn_801C36FC(Vector3 *start, float dt) {
         Vector3 offset(*start - field_0xE8);
 
         float angle = DegreesToRadians(dt * (150.0f * field_0x134));
-        Matrix34 rotation(fn_8040FD8C(field_0x18->field_0x30, angle));
+        Matrix34 rotation(AxisAngleToMatrix(field_0x18->field_0x30, angle));
 
         offset = rotation * offset;
         *start = offset + field_0xE8;
@@ -509,7 +508,7 @@ bool UnkGeneralState_801C4594::fn_801C3534(const Vector3 &direction, const Vecto
                                            float limit) {
     Vector3 flat(direction);
 
-    fn_8040F990(NULL, &flat, flat, field_0x18->field_0x30);
+    SplitVector(NULL, &flat, flat, field_0x18->field_0x30);
     flat.Normalize();
     flat *= *field_0x8;
     flat += field_0x18->field_0x30 * *field_0xC;
@@ -555,7 +554,7 @@ bool UnkGeneralState_801C4594::fn_801C33CC() {
     for (float angle = step; angle < lbl_805FAD38; angle += step) {
         for (int i = 0; i < 2; i++) {
             float sign = i == 0 ? 1.0f : -1.0f;
-            Matrix34 rotation(fn_8040FD8C(field_0x18->field_0x30, angle * sign));
+            Matrix34 rotation(AxisAngleToMatrix(field_0x18->field_0x30, angle * sign));
             Vector3 rotated(rotation * reversed);
 
             if (fn_801C3534(rotated, field_0xE8, s_unk805EF8B0)) {
@@ -656,7 +655,7 @@ void UnkGeneralState_801C4594::fn_801C2DC8(float dt) {
         }
     }
     if (field_0xDC.Test(0)) {
-        Matrix34 rotation = fn_80049778(field_0x100, -fn_8000AB90(field_0x10C * dt));
+        Matrix34 rotation = GetAxisAngleMatrix(field_0x100, -fn_8000AB90(field_0x10C * dt));
         Vector3 start(rotation * offset + target->m_cameraTargetPos);
 
         fn_801C4928(&start, &field_0xE8, &field_0x18->field_0x30);
@@ -841,12 +840,12 @@ void UnkGeneralState_801C4594::fn_801C21D8(float) {
              * minimum as a ternary changes seven instructions. The lower limits select the
              * negative bound on ties and unordered comparisons. */
             if (std::fabs(view.x) > field_0x120.x) {
-                limited.x = fn_80181F18(limited.x, field_0x120.x);
+                limited.x = MinFloat(limited.x, field_0x120.x);
                 limited.x = limited.x > -field_0x120.x ? limited.x : -field_0x120.x;
                 yawExcess = view.x - limited.x;
             }
             if (std::fabs(view.y) > field_0x120.y) {
-                limited.y = fn_80181F18(limited.y, field_0x120.y);
+                limited.y = MinFloat(limited.y, field_0x120.y);
                 limited.y = limited.y > -field_0x120.y ? limited.y : -field_0x120.y;
                 pitchExcess = view.y - limited.y;
             }
@@ -856,7 +855,7 @@ void UnkGeneralState_801C4594::fn_801C21D8(float) {
                 float angle = -std::atan(yawExcess / distance);
                 Matrix34 rotation;
 
-                fn_800498A0(&rotation, field_0x74.GetUpAxis(), angle);
+                SetAxisAngleMatrix(&rotation, field_0x74.GetUpAxis(), angle);
                 direction = rotation * direction;
                 field_0x74.SetDirection(direction);
             }
@@ -866,7 +865,7 @@ void UnkGeneralState_801C4594::fn_801C21D8(float) {
                 float angle = std::atan(pitchExcess / distance);
                 Matrix34 rotation;
 
-                fn_800498A0(&rotation, field_0x74.GetSideAxis(), angle);
+                SetAxisAngleMatrix(&rotation, field_0x74.GetSideAxis(), angle);
                 direction = rotation * direction;
                 field_0x74.SetDirection(direction);
             }

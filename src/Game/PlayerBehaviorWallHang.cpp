@@ -14,7 +14,7 @@
 #include "Game/fn_80169BB0.h"
 #include "Game/UnkWorldProbe_80021FE4.h"
 #include "Game/CharaColliMoveRecord.h"
-#include "Game/fn_8004962C.h"
+#include "Game/fn_8040_vector_types.h"
 #include "boost/bind.hpp"
 
 using Sonicteam::System::Geometry::Line;
@@ -252,7 +252,7 @@ Vector3 WallHang::GetJumpDirection() {
             angle = 45.0f * (lbl_805FAD38 / 180.0f);
         }
     }
-    Matrix34 rot = fn_80049778(m_player->m_normal, angle);
+    Matrix34 rot = GetAxisAngleMatrix(m_player->m_normal, angle);
     return rot * m_wallNormal;
 }
 

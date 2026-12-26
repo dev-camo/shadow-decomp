@@ -298,8 +298,8 @@ void ElecSecurityCode::MoveApart(float dt) {
 
 void ElecSecurityCode::Move(float dt) {
     Vector3 start = m_charInfo->m_position;
-    fn_804103E8(&m_charInfo->m_position, &m_charInfo->m_velocity, &m_charInfo->m_acceleration, 3.0f,
-                dt);
+    IntegrateMotion(&m_charInfo->m_position, &m_charInfo->m_velocity, &m_charInfo->m_acceleration,
+                    3.0f, dt);
 
     float radius = 0.0f;
 

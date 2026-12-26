@@ -143,8 +143,8 @@ void BkWormBase::fn_801A84DC() {
     EnemyStatusCommon::fn_801A84DC();
     frame = fn_8019448C(0xBBF);
     weaponType = m_setData.weaponType;
-    SpawnScatteringWeapon(fn_800496F8(*frame), *fn_8017C684(this), Vector3(0.0f, 40.0f, 0.0f),
-                          lbl_804C97C0[weaponType].kind, -1);
+    SpawnScatteringWeapon(GetMatrixTranslation(*frame), *fn_8017C684(this),
+                          Vector3(0.0f, 40.0f, 0.0f), lbl_804C97C0[weaponType].kind, -1);
 }
 
 void BkWormBase::fn_8019B3A8(float dt) {
@@ -245,7 +245,7 @@ void BkWormBase::fn_80192608(Matrix34 *frame, const boost::shared_ptr<Weapon::Lo
                              int kind) {
     if (frame) {
         Vector3 position;
-        fn_8040FAA0(&position, frame);
+        GetTranslation(&position, frame);
         Vector3 direction(0.0f, 0.0f, -1.0f);
         direction = frame->TransformDirection(direction);
         UnkParams_80051D10 params(boost::weak_ptr<CharInfo>(fn_8017D014(m_enemy)), target, 1,

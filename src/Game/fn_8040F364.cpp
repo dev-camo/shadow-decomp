@@ -141,7 +141,7 @@ Matrix34 GetInverseRotatedMatrix(const Matrix34 *matrix, const UnkRotation3 *rot
     return rotated;
 }
 
-Matrix34 fn_8040FD8C(const Vector3 &axis, float angle) {
+Matrix34 AxisAngleToMatrix(const Vector3 &axis, float angle) {
     float x = axis.x;
     float y = axis.y;
     float z = axis.z;
@@ -156,10 +156,7 @@ Matrix34 fn_8040FD8C(const Vector3 &axis, float angle) {
                     z * z * complement + cosine, 0.0f);
 }
 
-/* The closest point of the segment to the point; fraction receives its position along the segment
- * (0 at the start, 1 at the end, outside that range when the point lies beyond an end) unless it
- * is null. A segment too short to have a direction counts as fraction 1. */
-Vector3 fn_8040FC78(float *fraction, const Line *segment, const Vector3 *point) {
+Vector3 GetClosestPointOnSegment(float *fraction, const Line *segment, const Vector3 *point) {
     Vector3 direction(segment->end - segment->start);
     Vector3 toPoint(*point - segment->start);
 
@@ -178,11 +175,11 @@ Vector3 fn_8040FC78(float *fraction, const Line *segment, const Vector3 *point) 
     }
 }
 
-Vector3 fn_8040FC3C(const Line *segment, const Vector3 *point) {
-    return fn_8040FC78(0, segment, point);
+Vector3 GetClosestPointOnSegment(const Line *segment, const Vector3 *point) {
+    return GetClosestPointOnSegment(0, segment, point);
 }
 
-bool fn_8040FB88(const Line *segment, const Vector3 *point) {
+bool IsBetweenSegmentEnds(const Line *segment, const Vector3 *point) {
     Vector3 direction = segment->end - segment->start;
 
     if (Dot(*point - segment->start, direction) < 0.0f) {
@@ -195,23 +192,23 @@ bool fn_8040FB88(const Line *segment, const Vector3 *point) {
     return true;
 }
 
-Vector3 fn_8040FB08(const Matrix34 *matrix) {
+Vector3 GetTranslation(const Matrix34 *matrix) {
     return Vector3(matrix->At(0, 3), matrix->At(1, 3), matrix->At(2, 3));
 }
 
-void fn_8040FAA0(Vector3 *translation, const Matrix34 *matrix) {
+void GetTranslation(Vector3 *translation, const Matrix34 *matrix) {
     translation->x = matrix->At(0, 3);
     translation->y = matrix->At(1, 3);
     translation->z = matrix->At(2, 3);
 }
 
-void fn_8040FA20(Matrix34 *matrix, const Vector3 &translation) {
+void SetTranslation(Matrix34 *matrix, const Vector3 &translation) {
     matrix->At(0, 3) = translation.x;
     matrix->At(1, 3) = translation.y;
     matrix->At(2, 3) = translation.z;
 }
 
-void fn_8040F990(Vector3 *parallel, Vector3 *perpendicular, const Vector3 &vector,
+void SplitVector(Vector3 *parallel, Vector3 *perpendicular, const Vector3 &vector,
                  const Vector3 &onto) {
     float length = Dot(vector, onto);
     Vector3 projection = onto * length;

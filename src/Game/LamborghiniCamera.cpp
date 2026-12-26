@@ -297,7 +297,7 @@ void LamborghiniImpl::UpdatePoints(float dt) {
             m_lookPoint = offset + followPoint;
         } else {
             Vector3 axis = Cross(oldDirection, newDirection).Normalized();
-            Matrix34 turn = fn_8040FD8C(axis, maxTurn);
+            Matrix34 turn = AxisAngleToMatrix(axis, maxTurn);
             Vector3 offset = m_lookPoint - m_followPoint;
             offset = turn * offset;
             m_lookPoint = offset + followPoint;

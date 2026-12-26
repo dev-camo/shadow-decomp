@@ -237,7 +237,7 @@ void Ground::UpdateRun(float dt) {
         float alignment;
         if (Dot(normInput, up) > 0.0f) {
             Vector3 projected;
-            fn_8040F990(0, &projected, normInput, up);
+            SplitVector(0, &projected, normInput, up);
             alignment = std::fabs(Dot(forward, projected.Normalized()));
         } else {
             alignment = std::fabs(Dot(forward, normInput));

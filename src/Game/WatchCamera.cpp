@@ -422,12 +422,12 @@ void Monitor::Update(float dt) {
         Vector3 matrixPosition;
 
         matrix = UnkManager_80009548::Instance()->GetMatrix(0);
-        fn_8040FAA0(&matrixPosition, &matrix);
+        GetTranslation(&matrixPosition, &matrix);
         Vector3 direction = UnkManager_80009548::Instance()->GetEnd(0) - matrixPosition;
         direction.Normalize();
         direction *= distance;
         const Vector3 &modelPosition = matrixPosition + direction;
-        fn_8040FA20(&matrix, modelPosition);
+        SetTranslation(&matrix, modelPosition);
 
         RwCamera *camera = UnkSingleton_8000DCC0::Instance()->field_0x0;
 

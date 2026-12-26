@@ -131,7 +131,7 @@ void Super::UpdateActive(float dt) {
 
     Vector3 offset = m_player->m_lastSetPosition - m_player->m_position;
     Vector3 along;
-    fn_8040F990(&along, 0, offset, m_player->m_normal);
+    SplitVector(&along, 0, offset, m_player->m_normal);
     if (along.LengthSquared() > s_offsetLimit * s_offsetLimit) {
         m_player->m_acceleration += along.Normalized() * 25.0f;
     }

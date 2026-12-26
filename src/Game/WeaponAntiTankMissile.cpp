@@ -52,7 +52,7 @@ class AntiTankMissile : public WeaponLockonBase {
     /* Plays sound 0x201E at frame 0 (requiring a live sound manager from AudioManager::Instance())
      * and spawns effects 0x166 (at frame 2, falling back to frame 0 when index 2 is out of range)
      * and 0x169 (at frame 0) through fn_8005E418. Requires a live field_0x1C model with usable
-     * frame-0 storage (field_0x1C->GetFrameMatrix(0) is dereferenced by fn_8040FB08, and
+     * frame-0 storage (field_0x1C->GetFrameMatrix(0) is dereferenced by GetTranslation, and
      * field_0x1C->GetFrameMatrix(2) returns frame 0's matrix when the model has fewer than three
      * frames). When m_owner is live, fn_8005E418 makes the scale of its CharInfo::m_frameTime the
      * time-scale source of each effect and releases the owner lock before returning; that storage
@@ -133,10 +133,10 @@ void AntiTankMissile::OnLockon() {
 
 void AntiTankMissile::PlayShotEffects() {
     /* Matching workaround: the frame's matrix is a named local so MWCC copies
-     * WeaponModel::GetFrameMatrix's return value through r0 before setting up fn_8040FB08. Revisit
-     * when another form with the same code is found. */
+     * WeaponModel::GetFrameMatrix's return value through r0 before setting up GetTranslation.
+     * Revisit when another form with the same code is found. */
     Matrix34 *matrix = field_0x1C->GetFrameMatrix(0);
-    Vector3 position = fn_8040FB08(matrix);
+    Vector3 position = GetTranslation(matrix);
 
     AudioManager::Instance()->Play(0x201E, &position, 0, SE_OPTION_POSITION, 0, 0);
     fn_8005E418(field_0x1C->GetFrameMatrix(2), 0x166, m_owner);

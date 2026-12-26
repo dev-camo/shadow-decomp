@@ -240,7 +240,7 @@ void CityLaser::Update(float dt) {
                                 }
                                 if (!skip) {
                                     const Vector3 *position = target->GetPosition();
-                                    Vector3 point = fn_8040FC3C(&segment, position);
+                                    Vector3 point = GetClosestPointOnSegment(&segment, position);
                                     Vector3 clamped = *position - point;
                                     if (clamped.Length() > s_hitRadius) {
                                         clamped.Normalize();

@@ -328,7 +328,7 @@ void MotionImpl::PreUpdateDirectionalJump() {
     switch (m_phase) {
     case 0: {
         Vector3 direction;
-        fn_8040F990(0, &direction, m_owner->m_velocity, m_owner->m_up);
+        SplitVector(0, &direction, m_owner->m_velocity, m_owner->m_up);
         direction.Normalize();
         switch (GetRelativeDirection(m_owner, direction)) {
         case DIRECTION_FRONT:

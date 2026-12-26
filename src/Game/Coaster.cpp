@@ -563,7 +563,7 @@ void Coaster::BuildMatrices() {
         Vector3 axis(0.0f, 0.0f, 1.0f);
         axis = m_matrix * axis;
         Matrix34 rotation;
-        fn_800498A0(&rotation, axis, m_roll);
+        SetAxisAngleMatrix(&rotation, axis, m_roll);
         m_matrix = rotation * m_matrix;
         m_matrix2 = rotation * m_matrix2;
     }

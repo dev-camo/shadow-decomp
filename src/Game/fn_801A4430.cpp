@@ -91,7 +91,7 @@ void Unk801A4430::fn_801A469C(Vector3 *vector) {
 
 void Unk801A4430::fn_801A4640(const Vector3 &position, const UnkRotation3 &rotation) {
     Matrix34 matrix = fn_801A4430(rotation);
-    fn_8040FA20(&matrix, position);
+    SetTranslation(&matrix, position);
     fn_801A4604(matrix);
 }
 

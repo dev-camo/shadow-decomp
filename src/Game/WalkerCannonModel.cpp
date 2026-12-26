@@ -133,7 +133,7 @@ CHECK_SIZEOF(WalkerCannonModel::Impl, 0x1C4);
 static Vector3 FindAimDirection(Matrix34 *matrix) {
     Vector3 position;
     Vector3 forward;
-    position = fn_8040FB08(matrix);
+    position = GetTranslation(matrix);
     forward = matrix->TransformDirection(Vector3(0.0f, 0.0f, 1.0f));
     if (forward.y < 0.0f) {
         forward.y = 0.0f;
@@ -201,7 +201,7 @@ static void MuzzleNodeCallback(_stMtnCallbackParam *data) {
     WalkerCannonModel::Impl::BarrelState *barrel =
         static_cast<WalkerCannonModel::Impl::BarrelState *>(data->argument);
     MotionMatrixToMatrix34(&barrel->m_matrix, data->matrix);
-    barrel->m_position = fn_8040FB08(&barrel->m_matrix);
+    barrel->m_position = GetTranslation(&barrel->m_matrix);
     barrel->m_direction = barrel->m_matrix.TransformDirection(Vector3(0.0f, 0.0f, -1.0f));
 }
 
@@ -224,7 +224,7 @@ static void TurretNodeCallback(_stMtnCallbackParam *data) {
     if (!IsNearZero(angle)) {
         float step = Min(s_turnRate * aim->m_dt / angle, 0.5f);
         Vector3 axis = Cross(aim->m_forward, local).Normalized();
-        Matrix34 rotation = fn_8040FD8C(axis, step * angle);
+        Matrix34 rotation = AxisAngleToMatrix(axis, step * angle);
         aim->m_forward = rotation * aim->m_forward;
         aim->m_forward.Normalize();
     } else {

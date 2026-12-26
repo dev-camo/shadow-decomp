@@ -83,7 +83,7 @@ Impl::Impl(Task *parent, const Vector3 &position, const UnkRotation3 &rotation,
      * the start rotation (the +x axis when it is vertical). */
     Matrix34 matrix(GetRotatedMatrix(lbl_805E0720, &m_rotation, ROTATE_ORDER_ZXY));
     Vector3 axis(matrix * Vector3(-1.0f, 0.0f, 0.0f));
-    fn_8040F990(0, &axis, axis, Vector3(0.0f, 1.0f, 0.0f));
+    SplitVector(0, &axis, axis, Vector3(0.0f, 1.0f, 0.0f));
     if (IsNearZero(axis)) {
         axis = Vector3(1.0f, 0.0f, 0.0f);
     } else {

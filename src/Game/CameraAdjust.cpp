@@ -112,7 +112,7 @@ void CameraAdjust::fn_8000ABA8(CameraMode *mode) {
         }
     }
 
-    Matrix34 rotation(fn_8040FD8C(axis, angle * m_positionRate));
+    Matrix34 rotation(AxisAngleToMatrix(axis, angle * m_positionRate));
     field_0x64.SetUp(rotation * from);
 }
 

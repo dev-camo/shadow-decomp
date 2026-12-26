@@ -302,7 +302,7 @@ void Body::UpdateColliders() {
     for (int i = 0; i < 8; i++) {
         if (m_colliders[i].get() != 0) {
             Matrix34 *matrix = GetFrameMatrix(i + 13);
-            Vector3 position = fn_8040FB08(matrix);
+            Vector3 position = GetTranslation(matrix);
             m_colliders[i]->SetPosition(position);
         }
     }

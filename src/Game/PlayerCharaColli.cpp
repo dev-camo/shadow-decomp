@@ -181,11 +181,11 @@ static bool SweepSphere(Vector3 *outNormal, u32 normalMask, u32 includeMask, u32
                         Dot(player->m_velocity, player->m_worldUp) < 0.0f) {
                         float speed = player->m_velocity.Length();
                         if (!IsNearZero(speed)) {
-                            fn_8040F990(NULL, &player->m_velocity, player->m_velocity, hitNormal);
+                            SplitVector(NULL, &player->m_velocity, player->m_velocity, hitNormal);
                             player->m_velocity = player->m_velocity.Normalized() * speed;
                         }
                     } else {
-                        fn_8040F990(NULL, &player->m_velocity, player->m_velocity, hitNormal);
+                        SplitVector(NULL, &player->m_velocity, player->m_velocity, hitNormal);
                     }
                 }
                 sphere.m_center += hitNormal * s_depeneMargin;
@@ -385,7 +385,7 @@ bool FindHangEdge(Vector3 *outPos, Vector3 *outNormal, boost::weak_ptr<CharInfo>
     /* Start higher by the way that the player fell in this frame, so that it does not miss the
      * edge. */
     Vector3 verticalMotion;
-    fn_8040F990(&verticalMotion, NULL, player->m_position - player->m_previousPosition, up);
+    SplitVector(&verticalMotion, NULL, player->m_position - player->m_previousPosition, up);
     seg.start -= verticalMotion;
 
     Vector3 topNormal;

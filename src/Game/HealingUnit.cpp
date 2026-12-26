@@ -239,7 +239,7 @@ void HealingUnit::OnSetGrabPosition(PickupCharInfo::SetGrabPositionArgs &args) {
 }
 
 void HealingUnit::UpdateHeldPosition() {
-    m_charInfo->m_position = fn_800496F8(m_grabMatrix);
+    m_charInfo->m_position = GetMatrixTranslation(m_grabMatrix);
     m_model->SetMatrix(&m_grabMatrix);
     PickupBase::SetTransform(&m_charInfo->m_position, &m_charInfo->m_rotation);
 }
@@ -248,8 +248,8 @@ void HealingUnit::UpdateMotion(float dt) {
     if (m_flags.Test(FLAG_ACCELERATE)) {
         m_charInfo->m_acceleration += field_0x90 * field_0x8C;
     }
-    fn_804103E8(&m_charInfo->m_position, &m_charInfo->m_velocity, &m_charInfo->m_acceleration, 1.0f,
-                dt);
+    IntegrateMotion(&m_charInfo->m_position, &m_charInfo->m_velocity, &m_charInfo->m_acceleration,
+                    1.0f, dt);
 
     if (m_flags.Test(FLAG_SWEEP)) {
         Vector3 movement = m_charInfo->m_position - m_previousPosition;

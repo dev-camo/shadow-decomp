@@ -205,7 +205,7 @@ static Vector3 SteerDirection(const Vector3 &curDir, const Vector3 &targetDir, f
     if (angle < maxAngle) {
         return targetDir.Normalized();
     }
-    Matrix34 rot = fn_8040FD8C(axis, maxAngle);
+    Matrix34 rot = AxisAngleToMatrix(axis, maxAngle);
     return (rot * curDir).Normalized();
 }
 

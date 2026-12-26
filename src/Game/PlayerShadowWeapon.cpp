@@ -379,7 +379,7 @@ void ShadowWeapon::OnIKEvent(IKEventArgs &args) {
     position = RotateY(m_gripOffset, angle + m_owner->m_target->GetSideAngle());
     position = m_owner->m_target->TransformToWorld(position);
     position += m_owner->m_target->TransformToWorld(m_recoil);
-    position += fn_8040FB08(&matrix);
+    position += GetTranslation(&matrix);
     *args.targetPosition = position;
 }
 

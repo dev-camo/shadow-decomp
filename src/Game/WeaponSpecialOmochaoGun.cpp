@@ -132,7 +132,7 @@ void OmochaoGun::fn_8005CF38() {
 
 /* Shoot, ShootAt, RefreshEffect, and PlayShotSound require non-null field_0x1C (successful model
  * allocation in the constructor) and usable frame 0 storage (PlayShotSound also dereferences the
- * frame 0 pointer via fn_8040FB08). */
+ * frame 0 pointer via GetTranslation). */
 float OmochaoGun::Shoot(const Vector3 &arg) {
     UnkParams_80051D10 params = fn_80069424(this, field_0x1C->GetFrameMatrix(0), arg);
     params.field_0x38 = field_0x3C;
@@ -161,10 +161,10 @@ float OmochaoGun::Fire(const UnkParams_80051D10 &params) {
 
 void OmochaoGun::PlayShotSound() {
     /* Matching workaround: named matrix local matches the original's mr r0, r3 / mr r4, r0 before
-     * fn_8040FB08 (same pattern as WeaponSpecialShadowRifle.cpp). Revisit when another form with
+     * GetTranslation (same pattern as WeaponSpecialShadowRifle.cpp). Revisit when another form with
      * the same code is found. */
     Matrix34 *matrix = field_0x1C->GetFrameMatrix(0);
-    Vector3 position = fn_8040FB08(matrix);
+    Vector3 position = GetTranslation(matrix);
     AudioManager::Instance()->Play(0xE029, &position, 0, SE_OPTION_POSITION);
 }
 

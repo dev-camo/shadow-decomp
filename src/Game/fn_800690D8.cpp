@@ -6,7 +6,7 @@
 #include "Game/WeaponBase.h"
 
 UnkParams_80051D10 fn_80069540(const Weapon::WeaponBase *weapon, Matrix34 *matrix) {
-    Vector3 pos(fn_8040FB08(matrix));
+    Vector3 pos(GetTranslation(matrix));
     Vector3 dir(matrix->TransformDirection(Vector3(0.0f, 0.0f, 1.0f)));
     boost::shared_ptr<CharInfo> owner(weapon->GetOwner().lock());
     int side;
@@ -20,7 +20,7 @@ UnkParams_80051D10 fn_80069540(const Weapon::WeaponBase *weapon, Matrix34 *matri
 
 UnkParams_80051D10 fn_80069424(const Weapon::WeaponBase *weapon, Matrix34 *matrix,
                                const Vector3 &arg) {
-    Vector3 pos(fn_8040FB08(matrix));
+    Vector3 pos(GetTranslation(matrix));
     Vector3 dir(matrix->TransformDirection(Vector3(0.0f, 0.0f, 1.0f)));
     boost::shared_ptr<CharInfo> owner(weapon->GetOwner().lock());
     int side;
@@ -40,7 +40,7 @@ UnkParams_80051D10::UnkParams_80051D10(const boost::weak_ptr<CharInfo> &owner, i
 
 UnkParams_80051D10 fn_80069298(const Weapon::WeaponBase *weapon, Matrix34 *matrix,
                                const Vector3 &arg, const Vector3 &target) {
-    Vector3 pos(fn_8040FB08(matrix));
+    Vector3 pos(GetTranslation(matrix));
     Vector3 dir((target - pos).Normalized());
     boost::shared_ptr<CharInfo> owner(weapon->GetOwner().lock());
     int side;
@@ -62,7 +62,7 @@ UnkParams_80051D10::UnkParams_80051D10(const boost::weak_ptr<CharInfo> &owner,
 UnkParams_80051D10 fn_800690E4(const Weapon::WeaponBase *weapon, Matrix34 *matrix,
                                const boost::shared_ptr<Weapon::LockonTarget> &target) {
     Vector3 velocity;
-    Vector3 pos(fn_8040FB08(matrix));
+    Vector3 pos(GetTranslation(matrix));
     Vector3 dir(matrix->TransformDirection(Vector3(0.0f, 0.0f, 1.0f)));
     boost::shared_ptr<CharInfo> owner(weapon->GetOwner().lock());
     int side;

@@ -118,7 +118,7 @@ void EggLastMechFeverRing::Update(float dt) {
     Vector3 horizontal(m_param.velocity);
 
     horizontal.y = 0.0f;
-    fn_804103E8(&m_param.position, &horizontal, &lbl_805E07A0, 0.3f, dt);
+    IntegrateMotion(&m_param.position, &horizontal, &lbl_805E07A0, 0.3f, dt);
 
     Vector3 vertical(lbl_805E07A0);
 
@@ -126,7 +126,7 @@ void EggLastMechFeverRing::Update(float dt) {
 
     Vector3 gravity(0.0f, -100.0f, 0.0f);
 
-    fn_804103E8(&m_param.position, &vertical, &gravity, 0.0f, dt);
+    IntegrateMotion(&m_param.position, &vertical, &gravity, 0.0f, dt);
     m_param.velocity = horizontal + vertical;
 
     if (m_param.position.y < m_param.floor && m_param.velocity.y < 0.0f) {

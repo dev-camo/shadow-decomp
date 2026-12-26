@@ -157,7 +157,7 @@ Vector3 PlayerTarget::Impl::UpdateAimDirection(const Vector3 &targetPos) {
     if (Dot(curDir, desiredDir) < cosLimit) {
         Vector3 axis = Cross(curDir, desiredDir).Normalized();
         Matrix34 rot;
-        rot = fn_8040FD8C(axis, maxAngle);
+        rot = AxisAngleToMatrix(axis, maxAngle);
         desiredDir = rot * curDir;
     }
 

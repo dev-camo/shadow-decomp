@@ -52,7 +52,7 @@ void AirWing::GetPosition(Vector3 *position, UnkRotation3 *rotation) {
     if (m_model != 0) {
         Matrix34 *matrix = m_model->GetFrameMatrix(0);
         if (position != 0) {
-            *position = fn_8040FB08(matrix);
+            *position = GetTranslation(matrix);
         }
         if (rotation != 0) {
             Vector3 up(matrix->TransformDirection(Vector3(0.0f, 1.0f, 0.0f)));

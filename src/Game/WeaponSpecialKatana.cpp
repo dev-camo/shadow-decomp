@@ -187,8 +187,8 @@ void Katana::RequestBullet() {
 }
 
 void Katana::UpdateLine() {
-    Vector3 start = fn_8040FB08(field_0x1C->GetFrameMatrix(0));
-    Vector3 end = fn_8040FB08(field_0x1C->GetFrameMatrix(1));
+    Vector3 start = GetTranslation(field_0x1C->GetFrameMatrix(0));
+    Vector3 end = GetTranslation(field_0x1C->GetFrameMatrix(1));
 
     SetLine(start, end);
 

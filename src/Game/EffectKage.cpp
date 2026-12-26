@@ -158,7 +158,7 @@ void fn_80356400(const Vector3 &position, const Vector3 &direction, float size) 
             Vector3 axis;
             axis = Cross(up, direction);
             float angle = SafeAcos(cosine);
-            matrix *= fn_8040FD8C(axis.Normalized(), angle);
+            matrix *= AxisAngleToMatrix(axis.Normalized(), angle);
         }
         matrix.Scale(size, 0.0f, size);
         s_task->Add(KageEntry(matrix));

@@ -89,8 +89,8 @@ void Move::Update(float dt) {
         }
         break;
     }
-    fn_804103E8(&m_diablon->m_position, &m_diablon->m_velocity, &m_diablon->m_acceleration,
-                m_diablon->m_params->field_0x28, dt);
+    IntegrateMotion(&m_diablon->m_position, &m_diablon->m_velocity, &m_diablon->m_acceleration,
+                    m_diablon->m_params->field_0x28, dt);
     m_diablon->m_acceleration.Clear();
 }
 

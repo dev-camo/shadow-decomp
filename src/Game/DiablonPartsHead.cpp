@@ -58,7 +58,7 @@ void Head::Update(float dt) {
         m_chargeEffect = m_diablon->m_effect->RequestEffect(GetRootMatrix(), m_chargeEffectId);
     }
 
-    Vector3 position = fn_8040FB08(m_targetMatrix);
+    Vector3 position = GetTranslation(m_targetMatrix);
     fn_800CCE38(m_target.get(), position);
 }
 

@@ -118,7 +118,7 @@ void WeaponVacuumBase::Shoot(const Vector3 *velocity) {
 
 boost::weak_ptr<Target> WeaponVacuumBase::FindVacuumTarget(float radius) {
     Matrix34 *matrix = field_0x1C->GetFrameMatrix(0);
-    Vector3 position = fn_8040FB08(matrix);
+    Vector3 position = GetTranslation(matrix);
     Vector3 direction = matrix->TransformDirection(Vector3(0.0f, 0.0f, 1.0f));
 
     /* Searches from one metre behind the model, along its z axis. */

@@ -139,7 +139,7 @@ void ElecPanel::UpdateBody(float dt) {
         case 2: {
             Vector3 start;
             m_owner->GetPosition(&start);
-            fn_804103E8(&m_charInfo->m_position, &m_velocity, &m_acceleration, 0.0f, dt);
+            IntegrateMotion(&m_charInfo->m_position, &m_velocity, &m_acceleration, 0.0f, dt);
             AudioManager::Instance()->Play(0x7237, &m_charInfo->m_position, this,
                                            SE_OPTION_POSITION | SE_OPTION_RENEW, 0, 5);
             if ((m_charInfo->m_position - start).LengthSquared() >= m_moveDistance) {

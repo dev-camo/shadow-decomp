@@ -101,7 +101,7 @@ void EnemyDispCommon::fn_801A128C() {
     Unk801A4430 *motion = m_enemy->m_display->fn_8017CC74();
     Matrix34 *frame;
     if (motion && (frame = motion->fn_801A46E4(m_enemy->m_parameter->fn_80192B58())) != 0) {
-        fn_8040FAA0(&position, frame);
+        GetTranslation(&position, frame);
     } else {
         position = *fn_8017C690(m_enemy);
     }
@@ -128,7 +128,7 @@ void EnemyDispCommon::fn_801A102C() {
             Matrix34 *frame = fn_8019448C(m_enemy->m_parameter->fn_80192B58());
             Vector3 position(*fn_8017C690(m_enemy));
             if (frame) {
-                fn_8040FAA0(&position, frame);
+                GetTranslation(&position, frame);
                 position.y += 0.5f * m_enemy->m_parameter->fn_8019B48C()[1];
             }
             field_0x24->SetPosition(position);

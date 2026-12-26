@@ -316,7 +316,7 @@ float BatteryArmy::Shoot() {
                                   Vector3(0.0f, 0.0f, 0.0f));
 
         fn_80051C34(0x1C, params);
-        fn_8005B84C(0x1C, fn_800635A4(ltm));
+        fn_8005B84C(0x1C, ToMatrix34(ltm));
         fn_80169BB0(fn_801B66EC(), 2);
     }
 

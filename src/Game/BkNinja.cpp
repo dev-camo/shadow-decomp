@@ -114,13 +114,13 @@ static void AimNinjaArm(_stMtnCallbackParam *data) {
     BkNinja *ninja = static_cast<BkNinja *>(data->argument);
     Matrix34 node;
     MotionMatrixToMatrix34(&node, data->matrix);
-    Vector3 position(fn_8040FB08(&node));
+    Vector3 position(GetTranslation(&node));
     UnkRotation2 angles;
     Matrix34 body;
     body = fn_8018F870(fn_8017C684(ninja), ROTATE_ORDER_XYZ);
     if (ninja->IsAttackingTarget()) {
         Vector3 target(ninja->m_control->fn_80196628(-1.0f));
-        fn_8040FA20(&body, position);
+        SetTranslation(&body, position);
         Vector3 local(body.Inverse() * target);
         Vector3 direction(local.Normalized());
         angles = ForwardToAngles(direction);
@@ -144,7 +144,7 @@ static void AimNinjaArm(_stMtnCallbackParam *data) {
     turn.RotateX(ninja->m_armAngles.x);
     turn *= body.Inverse();
     node = turn * node;
-    fn_8040FA20(&node, position);
+    SetTranslation(&node, position);
     Matrix34ToMotionMatrix(data->matrix, &node);
 }
 
@@ -392,7 +392,7 @@ void BkNinja::fn_8019B3A8(float dt) {
     }
     if (m_disappearRatio < 1.0f) {
         Matrix34 *frame = fn_8019448C(fn_80192B58());
-        Vector3 position(fn_8040FB08(frame));
+        Vector3 position(GetTranslation(frame));
         m_disappearMatrix = Matrix34::Translation(position);
         m_disappearMatrix.Scale(1.5f * m_disappearRatio + 1.0f, 1.0f - powf(m_disappearRatio, 0.4f),
                                 1.5f * m_disappearRatio + 1.0f);

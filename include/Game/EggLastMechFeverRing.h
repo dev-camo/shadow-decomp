@@ -65,9 +65,10 @@ class EggLastMechFeverRing : public Task {
      * - Subtracts dt from m_param.time; when it is then < 0 (a NaN time is not), sets Task flag
      *   0x01 and returns.
      * - Moves the position with the horizontal velocity under a drag of 0.3 and with the vertical
-     *   velocity under a gravity of 100 (fn_804103E8 twice) and stores their sum as the velocity.
-     *   When the position's y is then < the floor and the velocity's y is < 0 (both false for NaN),
-     *   sets the position's y to the floor, scales x and z by 1 / e^(0.9 dt) and y by -0.45.
+     *   velocity under a gravity of 100 (IntegrateMotion twice) and stores their sum as the
+     *   velocity. When the position's y is then < the floor and the velocity's y is < 0 (both false
+     *   for NaN), sets the position's y to the floor, scales x and z by 1 / e^(0.9 dt) and y by
+     *   -0.45.
      * - Adds 90 degrees per second times dt (in radians) to the y rotation, and moves the probe
      *   (SetPosition) to the position when it exists. */
     virtual void Update(float dt);

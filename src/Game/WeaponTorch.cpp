@@ -187,8 +187,8 @@ void Torch::EndAttack() {
 /* Sets the stick's line from model frames 0 and 1, moves the trail (forgetting it once
  * fn_8004EAC0 reports it gone), and moves the flame and its collision to the tip (frame 1). */
 void Torch::UpdateLine() {
-    Vector3 start = fn_8040FB08(field_0x1C->GetFrameMatrix(0));
-    Vector3 end = fn_8040FB08(field_0x1C->GetFrameMatrix(1));
+    Vector3 start = GetTranslation(field_0x1C->GetFrameMatrix(0));
+    Vector3 end = GetTranslation(field_0x1C->GetFrameMatrix(1));
 
     SetLine(start, end);
 
@@ -322,7 +322,7 @@ void TorchItem::Update(float dt) {
 /* Moves the flame to model frame 2 (when the model exists). */
 void TorchItem::UpdateEffect() {
     if (m_model != 0) {
-        m_flamePosition = fn_8040FB08(m_model->GetFrameMatrix(2));
+        m_flamePosition = GetTranslation(m_model->GetFrameMatrix(2));
     }
     if (!m_flame.expired()) {
         m_flame.lock()->SetBasePosition(m_flamePosition);

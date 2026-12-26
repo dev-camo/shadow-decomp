@@ -401,13 +401,13 @@ bool HeavyDogCtrlUnit_RocketLauncher::Update(float arg) {
         Matrix34 matrix;
         MotionMatrixToMatrix34(&matrix,
                                &stMtnGetNodeTransform(m_heavyDogParam->field_0x3C, m_node)->matrix);
-        Vector3 position(fn_8040FB08(&matrix));
+        Vector3 position(GetTranslation(&matrix));
         //! @bug QuatToRotation converts for ROTATE_ORDER_ZXY alone and returns zero angles for this
         //! order, so the weapon always starts without the launcher's rotation.
         UnkRotation3 rotation = QuatToRotation(Quat::FromMatrix(matrix), ROTATE_ORDER_XYZ);
         MotionMatrixToMatrix34(&matrix,
                                &stMtnGetNodeTransform(m_heavyDogParam->field_0x3C, 4010)->matrix);
-        Vector3 away(position - fn_8040FB08(&matrix));
+        Vector3 away(position - GetTranslation(&matrix));
         away = away.Normalized() * 20.0f;
         SpawnScatteringWeapon(position, rotation, away, 0x13, m_heavyDogParam->m_params.field_0x58);
         Vector3 effectVector(lbl_805E07A0);
@@ -529,7 +529,7 @@ void HeavyDogCtrlUnit_RocketLauncher::OnDamage(AttackCallbackParam &param) {
 void HeavyDogCtrlUnit_RocketLauncher::OnMotionCallback(_stMtnCallbackParam &param) {
     Matrix34 matrix;
     MotionMatrixToMatrix34(&matrix, param.matrix);
-    Vector3 position(fn_8040FB08(&matrix));
+    Vector3 position(GetTranslation(&matrix));
 
     //! @bug The constructor registers this callback even when it leaves m_index at -1, and the
     //! original then reads before field_0x144 here and below. Builds without SHADOW_MATCHING
@@ -650,7 +650,7 @@ void HeavyDogCtrlUnit_Engine::OnPositionNode(_stMtnCallbackParam &param) {
     if (m_heavyDogParam->field_0x1A) {
         Matrix34 matrix;
         MotionMatrixToMatrix34(&matrix, param.matrix);
-        m_position = fn_8040FB08(&matrix);
+        m_position = GetTranslation(&matrix);
         matrix = lbl_805E0720;
         matrix.Translate(m_position);
         Matrix34ToMotionMatrix(param.matrix, &matrix);
@@ -666,7 +666,7 @@ void HeavyDogCtrlUnit_Engine::OnPositionNode(_stMtnCallbackParam &param) {
 void HeavyDogCtrlUnit_Engine::OnTiltNode(_stMtnCallbackParam &param) {
     Matrix34 matrix;
     MotionMatrixToMatrix34(&matrix, param.matrix);
-    Vector3 nodePosition(fn_8040FB08(&matrix));
+    Vector3 nodePosition(GetTranslation(&matrix));
     Vector3 offset(nodePosition - m_position);
     Vector3 bossAcceleration(m_heavyDogParam->field_0x128);
 

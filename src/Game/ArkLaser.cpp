@@ -268,7 +268,7 @@ void ArkLaser::OnHitBefore(AttackCallbackParam &param) {
     halfAxis = matrix * halfAxis;
 
     Line axis(m_charInfo->m_position + halfAxis, m_charInfo->m_position - halfAxis);
-    Vector3 nearest(fn_8040FC3C(&axis, &param.field_0x18));
+    Vector3 nearest(GetClosestPointOnSegment(&axis, &param.field_0x18));
 
     param.field_0x34 = param.field_0x18 - nearest;
     param.field_0x34.Normalize();

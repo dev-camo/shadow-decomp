@@ -40,14 +40,14 @@ void EnemyWeapon::fn_801AB754(int weaponKind) {
 
 void EnemyWeapon::fn_801AB710(Matrix34 *matrix) {
     if (matrix != 0) {
-        fn_8040FAA0(&m_position, matrix);
+        GetTranslation(&m_position, matrix);
         GetRotZXY(&m_rotation, matrix);
     }
 }
 
 void EnemyWeapon::fn_801AB650(Matrix34 *matrix) {
     if (matrix != 0) {
-        fn_8040FAA0(&m_position, matrix);
+        GetTranslation(&m_position, matrix);
         Vector3 forward(0.0f, 0.0f, -1.0f);
         forward = matrix->TransformDirection(forward);
         Vector3 up(0.0f, -1.0f, 0.0f);
@@ -58,7 +58,7 @@ void EnemyWeapon::fn_801AB650(Matrix34 *matrix) {
 
 void EnemyWeapon::fn_801AB590(Matrix34 *matrix) {
     if (matrix != 0) {
-        fn_8040FAA0(&m_position, matrix);
+        GetTranslation(&m_position, matrix);
         Vector3 forward(0.0f, 0.0f, -1.0f);
         forward = matrix->TransformDirection(forward);
         Vector3 up(0.0f, 1.0f, 0.0f);

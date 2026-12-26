@@ -64,7 +64,7 @@ void SetSeLoop::UpdateBody(float dt) {
                     } else {
                         float fraction;
 
-                        fn_8040FC78(&fraction, &m_segment, &charInfo->m_position);
+                        GetClosestPointOnSegment(&fraction, &m_segment, &charInfo->m_position);
                         fraction = Clamp(fraction, 0.0f, 1.0f);
                         distance = 2.0f * std::fabs(fraction - 0.5f);
                     }

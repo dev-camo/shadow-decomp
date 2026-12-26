@@ -106,9 +106,9 @@ class CharaColliBase {
     virtual float UnkSlot12();
     /* Moves the probe to position (behaviour inferred). The reference is inferred from
      * DevilDoomCtrlUnit_Bit's Update, which loads and tests the probe pointer at USA (GUPE8P)
-     * 0x80326ABC, builds the position with fn_8040FB08 at 0x80326AD0 and calls through the same
-     * register at 0x80326AE8. A named vector adds a copy, and a named reference reloads the
-     * pointer after the call (both measured). */
+     * 0x80326ABC, builds the position with GetTranslation at 0x80326AD0 and calls through the same
+     * register at 0x80326AE8. A named vector adds a copy, and a named reference reloads the pointer
+     * after the call (both measured). */
     virtual void SetPosition(const Vector3 &position) = 0;
     /* Sets the probe's rotation (name inferred from RainEffect, which passes its rotation vector).
      * FallRoad passes the address of a vector built in the call; the bytes do not distinguish a

@@ -390,7 +390,7 @@ bool DevilDoomCtrlUnit_BitGroupControl::Update(float arg) {
     entry->m_matrix.Translate(m_devilDoomParam->m_charInfo->m_position + position);
     entry->m_matrix = entry->m_matrix * rotation;
     entry->m_matrix.Scale(scale);
-    m_worldPosition = fn_8040FB08(&entry->m_matrix);
+    m_worldPosition = GetTranslation(&entry->m_matrix);
     entry->m_blend = blend;
     return false;
 }
@@ -454,7 +454,7 @@ bool DevilDoomCtrlUnit_Bit::Update(float arg) {
                     break;
                 }
                 {
-                    Vector3 toBit(fn_8040FB08(&m_matrix) -
+                    Vector3 toBit(GetTranslation(&m_matrix) -
                                   m_devilDoomParam->m_charInfo->m_position);
                     Vector3 toPlayer(m_devilDoomParam->field_0x1D4 -
                                      m_devilDoomParam->m_charInfo->m_position);
@@ -478,7 +478,7 @@ bool DevilDoomCtrlUnit_Bit::Update(float arg) {
                 break;
             case 3: {
                 /* Fires when the player is on the bit's side of the boss, else holds. */
-                Vector3 toBit(fn_8040FB08(&m_matrix) - m_devilDoomParam->m_charInfo->m_position);
+                Vector3 toBit(GetTranslation(&m_matrix) - m_devilDoomParam->m_charInfo->m_position);
                 Vector3 toPlayer(m_devilDoomParam->field_0x1D4 -
                                  m_devilDoomParam->m_charInfo->m_position);
                 toPlayer.y = 0.0f;
@@ -499,7 +499,7 @@ bool DevilDoomCtrlUnit_Bit::Update(float arg) {
                     break;
                 }
                 {
-                    Vector3 offset(m_devilDoomParam->field_0x1D4 - fn_8040FB08(&m_matrix));
+                    Vector3 offset(m_devilDoomParam->field_0x1D4 - GetTranslation(&m_matrix));
                     if (offset.Length() < m_devilDoomParam->m_params.field_0xAC) {
                         StartCharge();
                         m_state = 3;
@@ -525,7 +525,7 @@ bool DevilDoomCtrlUnit_Bit::Update(float arg) {
             case 1:
             default:
                 /* A fixed laser at where the player was. */
-                m_laserStart = fn_8040FB08(&m_matrix);
+                m_laserStart = GetTranslation(&m_matrix);
                 m_laserTarget -= m_laserStart;
                 m_devilDoomParam->AddCtrlUnit(
                     new DevilDoomCtrlUnit_BitLaser(m_devilDoomParam, m_laserStart, m_laserTarget,
@@ -535,7 +535,7 @@ bool DevilDoomCtrlUnit_Bit::Update(float arg) {
             case 2:
                 /* A laser that points down (up for a group below the boss) and follows the
                  * bit. */
-                m_laserStart = fn_8040FB08(&m_matrix);
+                m_laserStart = GetTranslation(&m_matrix);
                 m_laserTarget = Vector3(0.0f, -1.0f, 0.0f);
                 if (m_devilDoomParam->m_bitGroups[m_group].m_position.y < 0.0f) {
                     m_laserTarget.y = 1.0f;
@@ -550,7 +550,7 @@ bool DevilDoomCtrlUnit_Bit::Update(float arg) {
                 break;
             case 3:
                 /* A fixed laser away from the boss. */
-                m_laserStart = fn_8040FB08(&m_matrix);
+                m_laserStart = GetTranslation(&m_matrix);
                 m_laserTarget = m_laserStart - m_devilDoomParam->m_charInfo->m_position;
                 m_devilDoomParam->AddCtrlUnit(
                     new DevilDoomCtrlUnit_BitLaser(m_devilDoomParam, m_laserStart, m_laserTarget,
@@ -569,7 +569,7 @@ bool DevilDoomCtrlUnit_Bit::Update(float arg) {
         switch (m_devilDoomParam->field_0x628) {
         case 2: {
             /* Ends when the bit is 100 further from the boss than the player. */
-            Vector3 toBit(fn_8040FB08(&m_matrix) - m_devilDoomParam->m_charInfo->m_position);
+            Vector3 toBit(GetTranslation(&m_matrix) - m_devilDoomParam->m_charInfo->m_position);
             Vector3 toPlayer(m_devilDoomParam->field_0x1D4 -
                              m_devilDoomParam->m_charInfo->m_position);
             toPlayer.y = 0.0f;
@@ -623,7 +623,7 @@ bool DevilDoomCtrlUnit_Bit::Update(float arg) {
     if (blend < 0.0001) {
         m_previousPosition = m_position;
         m_previousRotation = m_matrix;
-        fn_8040FA20(&m_previousRotation, lbl_805E07A0);
+        SetTranslation(&m_previousRotation, lbl_805E07A0);
     }
     blend += arg / m_devilDoomParam->m_params.field_0x98;
     if (blend > 1.0f) {
@@ -649,12 +649,12 @@ bool DevilDoomCtrlUnit_Bit::Update(float arg) {
     m_matrix.Translate(m_devilDoomParam->m_bitGroups[m_group].m_matrix * position);
     m_matrix = m_matrix * rotation;
     place->m_blend = blend;
-    m_laserStart = fn_8040FB08(&m_matrix);
+    m_laserStart = GetTranslation(&m_matrix);
     if (m_probe) {
-        m_probe->SetPosition(fn_8040FB08(&m_matrix));
+        m_probe->SetPosition(GetTranslation(&m_matrix));
     }
     if (m_target) {
-        fn_800CCE38(m_target.get(), fn_8040FB08(&m_matrix));
+        fn_800CCE38(m_target.get(), GetTranslation(&m_matrix));
     }
     return false;
 }
@@ -686,8 +686,8 @@ bool DevilDoomCtrlUnit_Bit::Appear() {
     }
 
     UnkWorld_80021B08 *world = WorldSingleton::Instance();
-    m_probe =
-        world->fn_800C7EA8(fn_8040FB08(&m_matrix), 15.0f, 0x80, 4, 0, lbl_805EE698, lbl_805E07A0);
+    m_probe = world->fn_800C7EA8(GetTranslation(&m_matrix), 15.0f, 0x80, 4, 0, lbl_805EE698,
+                                 lbl_805E07A0);
     if (m_probe) {
         m_probe->SetField0x2C(1);
 
@@ -714,7 +714,7 @@ bool DevilDoomCtrlUnit_Bit::Appear() {
         point.x = transform->matrix.values[0][3];
         point.y = transform->matrix.values[1][3];
         point.z = transform->matrix.values[2][3];
-        float distance = (point - fn_8040FB08(&m_matrix)).Length();
+        float distance = (point - GetTranslation(&m_matrix)).Length();
         if (nearest < 0 || distance < nearestDistance) {
             nearestDistance = distance;
             nearest = i;
@@ -793,7 +793,7 @@ void DevilDoomCtrlUnit_Bit::Break() {
                  ->Create(boost::shared_ptr<EffectLaunchInfo>(m_devilDoomParam->field_0x6C), 0)
                  .lock();
     if (effect) {
-        effect->SetBasePosition(fn_8040FB08(&m_matrix));
+        effect->SetBasePosition(GetTranslation(&m_matrix));
         effect->SetTimeScaleSource(&g_gameState.frameTime.character.scale);
     }
     AudioManager::Instance()->Play(0x8132, &m_laserStart, 0, SE_OPTION_POSITION);

@@ -83,7 +83,7 @@ void Walker::GetPosition(Vector3 *position, UnkRotation3 *rotation) {
         Matrix34 *frame = m_model->GetFrameMatrix(1);
 
         if (position != 0) {
-            *position = fn_8040FB08(frame);
+            *position = GetTranslation(frame);
         }
         if (rotation != 0) {
             Vector3 up = frame->TransformDirection(Vector3(0.0f, 1.0f, 0.0f));
@@ -646,12 +646,12 @@ void Walker::fn_801ACE34(float dt) {
 
     Vector3 velocityAcross;
     Vector3 velocityAlong;
-    fn_8040F990(&velocityAlong, &velocityAcross, m_velocity, up);
+    SplitVector(&velocityAlong, &velocityAcross, m_velocity, up);
     Vector3 accelerationAcross;
     Vector3 accelerationAlong;
-    fn_8040F990(&accelerationAlong, &accelerationAcross, m_acceleration, up);
-    fn_804103E8(&m_position, &velocityAcross, &accelerationAcross, field_0xE4, dt);
-    fn_804103E8(&m_position, &velocityAlong, &accelerationAlong, field_0xE8, dt);
+    SplitVector(&accelerationAlong, &accelerationAcross, m_acceleration, up);
+    IntegrateMotion(&m_position, &velocityAcross, &accelerationAcross, field_0xE4, dt);
+    IntegrateMotion(&m_position, &velocityAlong, &accelerationAlong, field_0xE8, dt);
     m_velocity = velocityAcross + velocityAlong;
 }
 

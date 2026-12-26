@@ -79,7 +79,7 @@ bool RangeBox::UnkSlot17(RangeBase *other, UnkProbeHitPart_8001E9E8 *info,
 
 bool RangeBox::UnkSlot10(const Line *segment, UnkProbeHitPart_8001E9E8 *info) {
     float reach = 0.001f + field_0x10;
-    if (fn_8003C660(&field_0x4, segment, NULL) > reach * reach) {
+    if (DistanceSquaredToSegment(&field_0x4, segment, NULL) > reach * reach) {
         return false;
     }
     Line local(m_inverseWorld * segment->start, m_inverseWorld * segment->end);
@@ -276,7 +276,7 @@ bool RangeBox::UnkSlot13(const UnkSphere_80021C04 *sphere, Vector3 *motion,
                          UnkProbeHitPart_8001E9E8 *info) {
     float reach = 0.001f + (sphere->m_radius + field_0x10);
     Line path(sphere->m_center, sphere->m_center + *motion);
-    if (fn_8003C660(&field_0x4, &path, NULL) > reach * reach) {
+    if (DistanceSquaredToSegment(&field_0x4, &path, NULL) > reach * reach) {
         return false;
     }
     Vector3 center = m_inverseWorld * sphere->m_center;
@@ -822,7 +822,7 @@ bool RangeBox::fn_8002A704(const Vector3 *center, UnkProbeHitPart_8001E9E8 *info
             break;
         }
         Vector3 nearest;
-        float distanceSq = fn_8003C660(center, &edge, &nearest);
+        float distanceSq = DistanceSquaredToSegment(center, &edge, &nearest);
         /* Matching workaround: the reach is computed and squared again in this branch. The
          * original multiplies it afresh here (fmuls f0,f31,f31) instead of reusing the square
          * from the first test, which a reuse of the outer reach gives. Revisit if a natural form

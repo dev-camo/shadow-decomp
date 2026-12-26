@@ -109,5 +109,5 @@ GadgetTypeInfo g_elecCircuitExitGadgetTypeInfo = {
  * the first argument. */
 extern "C" Matrix34 fn_802C8068(RwFrame *frame) {
     RwMatrix *ltm = RwFrameGetLTM(frame);
-    return fn_800635A4(ltm);
+    return ToMatrix34(ltm);
 }

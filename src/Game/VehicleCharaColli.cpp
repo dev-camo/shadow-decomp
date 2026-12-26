@@ -146,7 +146,7 @@ static bool SweepSphere(Vector3 *outNormal, Vehicle::TVehicleBase *vehicle, Vect
                 if (Dot(hitNormal, *motion) <= 0.0f) {
                     Vector3 along;
                     Vector3 perpendicular;
-                    fn_8040F990(&along, &perpendicular, *motion, hitNormal);
+                    SplitVector(&along, &perpendicular, *motion, hitNormal);
                     if (vehicle != NULL) {
                         Vehicle::UnkHitArgs_801B6348 args;
                         args.m_result = node;

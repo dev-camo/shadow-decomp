@@ -50,7 +50,7 @@ class ElecSecurityCode {
     /* Places the model at the character info with its yaw and the scale, and moves the target
      * above it (name inferred). */
     void UpdateModelMatrix();
-    /* Advances the character info's position and velocity (fn_804103E8), then moves a sphere of
+    /* Advances the character info's position and velocity (IntegrateMotion), then moves a sphere of
      * the type's radius from the old position to the new one through MoveSphereThroughCollision,
      * with fn_80156BA8 as the predicate (name inferred). */
     void Move(float dt);

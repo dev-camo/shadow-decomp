@@ -58,7 +58,7 @@ void AirBolt::OnLockon() {
 }
 
 void AirBolt::PlayShotSound(Matrix34 *matrix) {
-    Vector3 pos(fn_8040FB08(matrix));
+    Vector3 pos(GetTranslation(matrix));
     AudioManager::Instance()->Play(0x201E, &pos, 0, SE_OPTION_POSITION, 0, 0);
 }
 

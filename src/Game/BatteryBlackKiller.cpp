@@ -319,7 +319,7 @@ float BatteryBlackKiller::Shoot() {
                                   Vector3(0.0f, 0.0f, 0.0f));
 
         fn_80051C34(0x1D, params);
-        fn_8005B84C(0x1D, fn_800635A4(ltm));
+        fn_8005B84C(0x1D, ToMatrix34(ltm));
         fn_80169BB0(fn_801B66EC(), 3);
     }
 

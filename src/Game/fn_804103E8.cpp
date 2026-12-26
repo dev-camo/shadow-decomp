@@ -1,11 +1,8 @@
-/* Motion integration under constant acceleration and linear drag (the unit's original file name
- * is unknown). The function name stays a fn_ placeholder; the description of behaviour is inferred
- * from the code. */
+/* Motion integration under constant acceleration and linear drag (the unit's original file name is
+ * unknown). The function name and the description of behaviour are inferred from the code. */
 #include <cmath>
 
 #include "Game/fn_8040_vector_types.h"
-
-extern "C" {
 
 /* Advances a position and a velocity by duration under a constant acceleration and a drag
  * coefficient. When drag is not positive (drag <= 0) the motion is the plain constant-acceleration
@@ -13,8 +10,8 @@ extern "C" {
  *     x' = x + (a / k) t + (v - a / k) (1 - e^(-k t)) / k
  *     v' = a / k + (v - a / k) e^(-k t)
  * The code computes acceleration * inverseDrag (a / k) again at each of its three uses. */
-void fn_804103E8(Vector3 *position, Vector3 *velocity, const Vector3 *acceleration, float drag,
-                 float duration) {
+void IntegrateMotion(Vector3 *position, Vector3 *velocity, const Vector3 *acceleration, float drag,
+                     float duration) {
     if (drag <= 0.0f) {
         *position = *position + *velocity * duration + *acceleration * duration * duration * 0.5f;
         *velocity = *velocity + *acceleration * duration;
@@ -28,5 +25,4 @@ void fn_804103E8(Vector3 *position, Vector3 *velocity, const Vector3 *accelerati
 
         *velocity = *acceleration * inverseDrag + (*velocity - *acceleration * inverseDrag) * decay;
     }
-}
 }

@@ -61,7 +61,7 @@ RangeBase *CharaColliBody::UnkSlot22(const Line *segment, UnkProbeHitPart_8001E9
         }
     }
 
-    if (fn_8003C660(GetPosition(), segment, 0) > radius * radius) {
+    if (DistanceSquaredToSegment(GetPosition(), segment, 0) > radius * radius) {
         return 0;
     }
 
@@ -85,7 +85,7 @@ RangeBase *CharaColliBody::UnkSlot23(const Line *segment, UnkProbeHitPart_8001E9
         }
     }
 
-    if (fn_8003C660(GetPosition(), segment, 0) > radius * radius) {
+    if (DistanceSquaredToSegment(GetPosition(), segment, 0) > radius * radius) {
         return 0;
     }
 
@@ -138,7 +138,7 @@ RangeBase *CharaColliBody::UnkSlot25(const UnkSphere_80021C04 *sphere, Vector3 *
     /* radius already includes the sphere's radius, which is added a second time here (as in the
      * original). */
     Line path(sphere->m_center, sphere->m_center + *motion);
-    if (fn_8003C660(GetPosition(), &path, 0) >
+    if (DistanceSquaredToSegment(GetPosition(), &path, 0) >
         (radius + sphere->m_radius) * (radius + sphere->m_radius)) {
         return 0;
     }

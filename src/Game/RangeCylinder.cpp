@@ -82,7 +82,7 @@ bool RangeCylinder::UnkSlot17(RangeBase *other, UnkProbeHitPart_8001E9E8 *info,
 
 bool RangeCylinder::UnkSlot10(const Line *segment, UnkProbeHitPart_8001E9E8 *info) {
     float reach = 0.001f + field_0x10;
-    if (fn_8003C660(&field_0x4, segment, NULL) > reach * reach) {
+    if (DistanceSquaredToSegment(&field_0x4, segment, NULL) > reach * reach) {
         return false;
     }
     return fn_800342C4(segment, info);
@@ -106,7 +106,7 @@ bool RangeCylinder::fn_800342C4(const Line *segment, UnkProbeHitPart_8001E9E8 *i
     if (along < 0.0f) {
         Plane cap(m_axis.start, -m_direction);
         Vector3 hit;
-        if (fn_8003BADC(segment, &cap, &hit)) {
+        if (IntersectSegmentPlane(segment, &cap, &hit)) {
             if (DistanceSquared(m_axis.start, hit) < radius * radius) {
                 if (info != NULL) {
                     info->SetPoint(hit);
@@ -124,7 +124,7 @@ bool RangeCylinder::fn_800342C4(const Line *segment, UnkProbeHitPart_8001E9E8 *i
     if (along > Dot(axis, axis)) {
         Plane cap(m_axis.end, m_direction);
         Vector3 hit;
-        if (fn_8003BADC(segment, &cap, &hit)) {
+        if (IntersectSegmentPlane(segment, &cap, &hit)) {
             if (DistanceSquared(m_axis.end, hit) < radius * radius) {
                 if (info != NULL) {
                     info->SetPoint(hit);
@@ -294,8 +294,8 @@ bool RangeCylinder::fn_80033960(const Line *segment, UnkProbeHitPart_8001E9E8 *i
     }
     float root0;
     float root1;
-    if (fn_8003B7AC(&root0, &root1, delta.x * delta.x + delta.y * delta.y, 2.0f * b,
-                    start.x * start.x + start.y * start.y - radius * radius)) {
+    if (SolveQuadratic(&root0, &root1, delta.x * delta.x + delta.y * delta.y, 2.0f * b,
+                       start.x * start.x + start.y * start.y - radius * radius)) {
         if (root0 > 0.0f || root1 > 0.0f) {
             float t;
             if (root0 > 0.0f && root1 > 0.0f) {
@@ -392,8 +392,8 @@ bool RangeCylinder::fn_80033548(const UnkSphere_80021C04 *sphere, Vector3 *motio
     constant *= scale;
 
     float roots[4];
-    if (fn_8003B03C(&roots[0], &roots[1], &roots[2], &roots[3], cubic, quadratic, linear,
-                    constant)) {
+    if (SolveQuartic(&roots[0], &roots[1], &roots[2], &roots[3], cubic, quadratic, linear,
+                     constant)) {
         float t = 100.0f;
         for (int i = 0; i < 4; i++) {
             float candidate = (roots[i] - position.z) / direction.z;
@@ -490,7 +490,7 @@ bool RangeCylinder::UnkSlot13(const UnkSphere_80021C04 *sphere, Vector3 *motion,
                               UnkProbeHitPart_8001E9E8 *info) {
     float reach = 0.001f + (sphere->m_radius + field_0x10);
     Line sweep(sphere->m_center, sphere->m_center + *motion);
-    if (fn_8003C660(&field_0x4, &sweep, NULL) > reach * reach) {
+    if (DistanceSquaredToSegment(&field_0x4, &sweep, NULL) > reach * reach) {
         return false;
     }
     Vector3 start(m_inverseWorld * sphere->m_center);
@@ -541,9 +541,9 @@ bool RangeCylinder::UnkSlot13(const UnkSphere_80021C04 *sphere, Vector3 *motion,
         if (startOutside.LengthSquared() >= outerSquared) {
             float root0;
             float root1;
-            if (fn_8003B7AC(&root0, &root1, delta.x * delta.x + delta.y * delta.y,
-                            2.0f * (start.x * delta.x + start.y * delta.y),
-                            start.x * start.x + start.y * start.y - outerSquared)) {
+            if (SolveQuadratic(&root0, &root1, delta.x * delta.x + delta.y * delta.y,
+                               2.0f * (start.x * delta.x + start.y * delta.y),
+                               start.x * start.x + start.y * start.y - outerSquared)) {
                 if (root0 > 0.0f || root1 > 0.0f) {
                     float t;
                     if (root0 > 0.0f && root1 > 0.0f) {

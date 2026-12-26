@@ -136,7 +136,7 @@ void SlotSwitch::Update() {
     m_model->UpdateModel();
 
     Matrix34 *matrix = m_model->GetNodeMatrix(0x4B0);
-    Vector3 position(fn_8040FB08(matrix));
+    Vector3 position(GetTranslation(matrix));
     Vector3 up(matrix->TransformDirection(Vector3(0.0f, 1.0f, 0.0f)));
     Vector3 forward(matrix->TransformDirection(Vector3(0.0f, 0.0f, -1.0f)));
     UnkRotation3 rotation = ForwardUpToRotationZXY(forward, up);

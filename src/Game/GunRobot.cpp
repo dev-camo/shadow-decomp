@@ -81,13 +81,13 @@ void fn_801963D0(_stMtnCallbackParam *data) {
     GunRobot *robot = static_cast<GunRobot *>(data->argument);
     Matrix34 node;
     MotionMatrixToMatrix34(&node, data->matrix);
-    Vector3 position(fn_8040FB08(&node));
+    Vector3 position(GetTranslation(&node));
     UnkRotation2 angles;
     Matrix34 body;
     body = fn_8018F870(fn_8017C684(robot), ROTATE_ORDER_XYZ);
     if (robot->fn_8019531C()) {
         Vector3 target(robot->m_control->fn_80196628(-1.0f));
-        fn_8040FA20(&body, position);
+        SetTranslation(&body, position);
         Vector3 local(body.Inverse() * target);
         Vector3 direction(local.Normalized());
         angles = ForwardToAngles(direction);
@@ -111,7 +111,7 @@ void fn_801963D0(_stMtnCallbackParam *data) {
     turn.RotateX(robot->field_0x2E8.x);
     turn *= body.Inverse();
     node = turn * node;
-    fn_8040FA20(&node, position);
+    SetTranslation(&node, position);
     Matrix34ToMotionMatrix(data->matrix, &node);
 }
 

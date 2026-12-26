@@ -132,7 +132,7 @@ void UnkEnemyShieldState_801A7478::fn_801A7B40() {
     RwFrame *frame = m_model.fn_801A3750();
     if (frame != 0) {
         Matrix34 mtx = fn_802C8068(frame);
-        m_pos = fn_8040FB08(&mtx);
+        m_pos = GetTranslation(&mtx);
         GetRotZXY(&m_rot, &mtx);
     }
     if (m_owner != 0) {
@@ -146,7 +146,7 @@ bool UnkEnemyShieldState_801A7478::fn_801A7A5C(float dt) {
     accel.x = 0.0f;
     accel.y = -60.0f;
     accel.z = 0.0f;
-    fn_804103E8(&m_pos, &m_vel, &accel, 0.0f, dt);
+    IntegrateMotion(&m_pos, &m_vel, &accel, 0.0f, dt);
     m_rot.y = NormalizeAngle(m_rot.y + dt * (100.0f * (lbl_805FAD38 / 180.0f)));
     m_rot.z = NormalizeAngle(m_rot.z + dt * (30.0f * (lbl_805FAD38 / 180.0f)));
     m_model.fn_801A367C(m_pos, m_rot);

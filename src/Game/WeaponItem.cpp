@@ -39,7 +39,7 @@ void Item::fn_8005F0F4(Vector3 *outPosition, UnkRotation3 *outRotation, const Ve
         Vector3 up;
         up = matrix.TransformDirection(Vector3(0.0f, 1.0f, 0.0f));
         *outRotation = ForwardUpToRotationZXY(forward, up);
-        *outPosition = fn_8040FB08(&matrix);
+        *outPosition = GetTranslation(&matrix);
     } else {
         *outPosition = *inPosition;
         *outRotation = *inRotation;

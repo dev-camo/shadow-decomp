@@ -95,7 +95,7 @@ void AirWingCameraImpl::UpdateCamera() {
     Vector3 diff = *m_targetPosition - pathPos;
     Vector3 parallel;
     Vector3 perpendicular;
-    fn_8040F990(&parallel, &perpendicular, diff, pathUp);
+    SplitVector(&parallel, &perpendicular, diff, pathUp);
 
     float perpFactor = perpendicular.Length() / 250.0f;
     float parallelFactor = parallel.Length() / 250.0f;

@@ -580,7 +580,7 @@ TObjEffCrash3DRChildObj::TObjEffCrash3DRChildObj(Task *parent, const Vector3 *or
         break;
     }
     matrix.Scale(m_scale);
-    matrix *= fn_800635A4(&frame->modelling);
+    matrix *= ToMatrix34(&frame->modelling);
     Vector3 point(0.0f, 0.0f, 0.0f);
     m_position = matrix * point;
     m_rotation = *rotation;

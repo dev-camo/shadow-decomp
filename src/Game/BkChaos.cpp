@@ -204,8 +204,8 @@ void BkChibiChaos::Update(float dt) {
                 m_charInfo->m_acceleration += offset.Normalized() * 10.0f / distance;
             }
         }
-        fn_804103E8(&m_charInfo->m_position, &m_charInfo->m_velocity, &m_charInfo->m_acceleration,
-                    0.1f, dt);
+        IntegrateMotion(&m_charInfo->m_position, &m_charInfo->m_velocity,
+                        &m_charInfo->m_acceleration, 0.1f, dt);
         UnkRotation2 angles = ForwardToAngles(m_charInfo->m_velocity);
         m_charInfo->m_rotation.x = LerpAngle(m_charInfo->m_rotation.x, angles.x, 0.1f);
         m_charInfo->m_rotation.y = LerpAngle(m_charInfo->m_rotation.y, angles.y, 0.1f);
@@ -234,7 +234,7 @@ void BkChibiChaos::Update(float dt) {
         Vector3 toOwner(m_owner->GetBodyPosition() - m_charInfo->m_position);
         Vector3 velocity(toOwner.Normalized() * fn_8018346C(m_owner) / m_owner->GetCombineTime());
         m_charInfo->m_velocity = velocity;
-        fn_804103E8(&m_charInfo->m_position, &m_charInfo->m_velocity, &lbl_805E07A0, 0.1f, dt);
+        IntegrateMotion(&m_charInfo->m_position, &m_charInfo->m_velocity, &lbl_805E07A0, 0.1f, dt);
         UnkRotation2 angles = ForwardToAngles(m_charInfo->m_velocity);
         m_charInfo->m_rotation.x = LerpAngle(m_charInfo->m_rotation.x, angles.x, 0.1f);
         m_charInfo->m_rotation.y = LerpAngle(m_charInfo->m_rotation.y, angles.y, 0.1f);
@@ -263,8 +263,8 @@ void BkChibiChaos::Update(float dt) {
         } else {
             m_charInfo->m_acceleration.Clear();
         }
-        fn_804103E8(&m_charInfo->m_position, &m_charInfo->m_velocity, &m_charInfo->m_acceleration,
-                    0.1f, dt);
+        IntegrateMotion(&m_charInfo->m_position, &m_charInfo->m_velocity,
+                        &m_charInfo->m_acceleration, 0.1f, dt);
         UnkRotation2 angles = ForwardToAngles(m_charInfo->m_velocity);
         m_charInfo->m_rotation.x = LerpAngle(m_charInfo->m_rotation.x, angles.x, 0.1f);
         m_charInfo->m_rotation.y = LerpAngle(m_charInfo->m_rotation.y, angles.y, 0.1f);
@@ -634,8 +634,8 @@ void BkChaos::fn_8019B408(EnemyMotionEventArg &event) {
     EnemyDispCommon::fn_8019B408(event);
     if (m_bodyScale > 0.0f && event.field_0x0 == 0xD000) {
         const int *data = static_cast<const int *>(event.field_0x4);
-        Vector3 first(fn_800496F8(*fn_8019448C(0x177A)));
-        Vector3 second(fn_800496F8(*fn_8019448C(0x1784)));
+        Vector3 first(GetMatrixTranslation(*fn_8019448C(0x177A)));
+        Vector3 second(GetMatrixTranslation(*fn_8019448C(0x1784)));
         Vector3 center((first + second) * 0.5f);
         switch (data[1]) {
         case 1: {
@@ -788,7 +788,7 @@ void BkChaos::ReleaseChibis() {
 Vector3 BkChaos::GetBodyPosition() {
     Matrix34 *matrix = EnemyDispCommon::field_0x14->GetNodeMatrix(0x1773);
     if (matrix != 0) {
-        return fn_800496F8(*matrix);
+        return GetMatrixTranslation(*matrix);
     }
     return lbl_805E07A0;
 }

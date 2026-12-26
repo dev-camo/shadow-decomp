@@ -536,7 +536,7 @@ void NpcSonicType::UpdateState(float dt) {
 void NpcSonicType::UpdateStateWithTarget(float) {
     Vector3 offset(m_point - m_npc->m_position);
     Vector3 horizontal, vertical;
-    fn_8040F990(&vertical, &horizontal, offset, m_npc->GetUp());
+    SplitVector(&vertical, &horizontal, offset, m_npc->GetUp());
     float distance = offset.Length();
     float horizontalDistance = horizontal.Length();
     float verticalDistance = vertical.Length();
@@ -615,7 +615,7 @@ void NpcSonicType::UpdateStateActive(float) {
     switch (m_state) {
     case STATE_WAIT: {
         Vector3 offset(player->m_position - m_npc->m_position);
-        fn_8040F990(NULL, &offset, offset, m_npc->GetUp());
+        SplitVector(NULL, &offset, offset, m_npc->GetUp());
         float distance = offset.Length();
         if (distance > 40.0f) {
             m_state = STATE_MOVE;
@@ -633,7 +633,7 @@ void NpcSonicType::UpdateStateActive(float) {
     case STATE_MOVE: {
         Vector3 offset(m_point - m_npc->m_position);
         Vector3 vertical;
-        fn_8040F990(&vertical, &offset, offset, m_npc->GetUp());
+        SplitVector(&vertical, &offset, offset, m_npc->GetUp());
         float distance = offset.Length();
         if (m_flags.Test(FLAG_MAKE_ROOM)) {
             if (distance < 1.0f) {
@@ -655,7 +655,7 @@ void NpcSonicType::UpdateStateActive(float) {
 
 void NpcSonicType::UpdateStateInactive(float) {
     Vector3 offset(m_point - m_npc->m_position);
-    fn_8040F990(NULL, &offset, offset, m_npc->GetUp());
+    SplitVector(NULL, &offset, offset, m_npc->GetUp());
     float distance = offset.Length();
     switch (m_state) {
     case STATE_WAIT:
@@ -703,7 +703,7 @@ void NpcSonicType::MoveToPoint(float) {
         return;
     }
     Vector3 direction(m_point - m_npc->m_position);
-    fn_8040F990(NULL, &direction, direction, m_npc->GetUp());
+    SplitVector(NULL, &direction, direction, m_npc->GetUp());
     float distance = direction.Length();
     direction.Normalize();
     if (distance < 40.0f) {
@@ -747,7 +747,7 @@ void NpcSonicType::RunWithPlayer(float dt) {
             if (m_npc->m_status.Test(Player::PlayerStatus::OnGround) &&
                 !m_npc->m_touchFlags.Test(Player::PlayerTouch::Loop)) {
                 Vector3 pull(m_point - m_npc->m_position);
-                fn_8040F990(NULL, &pull, pull, m_npc->GetUp());
+                SplitVector(NULL, &pull, pull, m_npc->GetUp());
                 m_npc->ReceiveCommand(new AccelerateCommand(pull * 25.0f, 4));
             }
         }

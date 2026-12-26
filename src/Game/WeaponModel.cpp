@@ -421,7 +421,7 @@ void UnkModel_8006465C::UpdateFrames() {
     }
 }
 
-extern "C" Matrix34 fn_800635A4(const RwMatrix *matrix) {
+Matrix34 ToMatrix34(const RwMatrix *matrix) {
     Matrix34 dst(matrix->right.x, matrix->up.x, matrix->at.x, matrix->pos.x, matrix->right.y,
                  matrix->up.y, matrix->at.y, matrix->pos.y, matrix->right.z, matrix->up.z,
                  matrix->at.z, matrix->pos.z);
@@ -431,7 +431,7 @@ extern "C" Matrix34 fn_800635A4(const RwMatrix *matrix) {
 void UnkModel_8006465C::UpdateMotionNodeCallback(_stMtnCallbackParam *args) {
     Part *part = static_cast<Part *>(args->argument);
     const RwMatrix *ltm = RwFrameGetLTM(part->m_parentFrame);
-    Matrix34 matrix = fn_800635A4(ltm);
+    Matrix34 matrix = ToMatrix34(ltm);
     if (part->m_scale.x != 1.0f || part->m_scale.y != 1.0f || part->m_scale.z != 1.0f) {
         matrix *= Matrix34::Scaling(part->m_scale);
     }

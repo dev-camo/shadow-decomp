@@ -45,7 +45,7 @@ Barrier::~Barrier() {
 }
 
 void Barrier::Update(float dt) {
-    m_position = fn_8040FB08(m_matrixSrc);
+    m_position = GetTranslation(m_matrixSrc);
     m_position.y += s_yOffset;
 
     switch (m_state) {

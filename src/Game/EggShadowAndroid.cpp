@@ -175,7 +175,7 @@ void Belt::Update(float dt) {
     if (m_belt == NULL) {
         Finish();
     } else if (m_belt != NULL) {
-        m_belt->AddPoint(fn_8040FB08(m_owner->fn_8019448C(1)));
+        m_belt->AddPoint(GetTranslation(m_owner->fn_8019448C(1)));
     }
 }
 
@@ -267,7 +267,7 @@ void EggShadowAndroid::fn_8019B3A8(float dt) {
         Vector3 direction(fn_8028F324(this)->Normalized());
         UnkRotation2 angles = ForwardToAngles(direction);
         m_flightEffectMatrix.SetIdentity();
-        m_flightEffectMatrix.Translate(fn_8040FB08(fn_8019448C(1)));
+        m_flightEffectMatrix.Translate(GetTranslation(fn_8019448C(1)));
         m_flightEffectMatrix.Translate(direction * 5.0f);
         m_flightEffectMatrix.RotateY(angles.y);
         m_flightEffectMatrix.RotateX(angles.x);
@@ -335,7 +335,7 @@ void EggShadowAndroid::ShootMissile() {
         Matrix34 *frame = fn_8019448C(m_muzzleIndex * 1000 + 1000);
         if (frame) {
             Vector3 position;
-            fn_8040FAA0(&position, frame);
+            GetTranslation(&position, frame);
             Vector3 direction(0.0f, 0.0f, -1.0f);
             direction = frame->TransformDirection(direction);
             UnkParams_80051D10 params(boost::weak_ptr<CharInfo>(fn_8017D014(m_enemy)),

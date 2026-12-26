@@ -829,7 +829,7 @@ Vector3 TVehicleCarMove::fn_801BD2F4(UnkCarMoveWheel_801BF774 *wheel, const Matr
     if (fn_801B9B18(body, wheel)) {
         push += Vector3(0.0f, param->field_0x34, 0.0f);
         if (!wheel->field_0x24.Test(2) && field_0x2A8.field_0xC == 0) {
-            fn_8040F990(0, &wheel->field_0xC, wheel->field_0xC, right);
+            SplitVector(0, &wheel->field_0xC, wheel->field_0xC, right);
         }
     } else {
         push += Vector3(0.0f, param->field_0x34, 0.0f);
@@ -847,38 +847,38 @@ void TVehicleCarMove::fn_801BD0C8(UnkCarMoveWheel_801BF774 *wheel, const Vector3
                 if (field_0x2A8.field_0xC != 0) {
                     Vector3 velocityAlong;
                     Vector3 velocityAcross;
-                    fn_8040F990(&velocityAlong, &velocityAcross, wheel->field_0xC, *normal);
+                    SplitVector(&velocityAlong, &velocityAcross, wheel->field_0xC, *normal);
                     Vector3 accelerationAlong;
                     Vector3 accelerationAcross;
-                    fn_8040F990(&accelerationAlong, &accelerationAcross, *acceleration, *normal);
-                    fn_804103E8(&wheel->field_0x0, &velocityAlong, &accelerationAlong,
-                                param->field_0x30, dt);
-                    fn_804103E8(&wheel->field_0x0, &velocityAcross, &accelerationAcross,
-                                param->field_0x28, dt);
+                    SplitVector(&accelerationAlong, &accelerationAcross, *acceleration, *normal);
+                    IntegrateMotion(&wheel->field_0x0, &velocityAlong, &accelerationAlong,
+                                    param->field_0x30, dt);
+                    IntegrateMotion(&wheel->field_0x0, &velocityAcross, &accelerationAcross,
+                                    param->field_0x28, dt);
                     wheel->field_0xC = velocityAlong + velocityAcross;
                 } else {
-                    fn_804103E8(&wheel->field_0x0, &wheel->field_0xC, acceleration,
-                                param->field_0x28, dt);
+                    IntegrateMotion(&wheel->field_0x0, &wheel->field_0xC, acceleration,
+                                    param->field_0x28, dt);
                 }
             } else {
-                fn_804103E8(&wheel->field_0x0, &wheel->field_0xC, acceleration,
-                            param->field_0x30 * body->field_0x54.field_0x14 + param->field_0x2C,
-                            dt);
+                IntegrateMotion(&wheel->field_0x0, &wheel->field_0xC, acceleration,
+                                param->field_0x30 * body->field_0x54.field_0x14 + param->field_0x2C,
+                                dt);
             }
         } else {
-            fn_804103E8(&wheel->field_0x0, &wheel->field_0xC, acceleration,
-                        5.0f * param->field_0x30, dt);
+            IntegrateMotion(&wheel->field_0x0, &wheel->field_0xC, acceleration,
+                            5.0f * param->field_0x30, dt);
         }
     } else {
         Vector3 velocityAcross;
         Vector3 velocityAlong;
-        fn_8040F990(&velocityAlong, &velocityAcross, wheel->field_0xC, Vector3(0.0f, -1.0f, 0.0f));
+        SplitVector(&velocityAlong, &velocityAcross, wheel->field_0xC, Vector3(0.0f, -1.0f, 0.0f));
         Vector3 accelerationAcross;
         Vector3 accelerationAlong;
-        fn_8040F990(&accelerationAlong, &accelerationAcross, *acceleration,
+        SplitVector(&accelerationAlong, &accelerationAcross, *acceleration,
                     Vector3(0.0f, -1.0f, 0.0f));
-        fn_804103E8(&wheel->field_0x0, &velocityAcross, &accelerationAcross, 3.75f, dt);
-        fn_804103E8(&wheel->field_0x0, &velocityAlong, &accelerationAlong, 0.6667f, dt);
+        IntegrateMotion(&wheel->field_0x0, &velocityAcross, &accelerationAcross, 3.75f, dt);
+        IntegrateMotion(&wheel->field_0x0, &velocityAlong, &accelerationAlong, 0.6667f, dt);
         wheel->field_0xC = velocityAcross + velocityAlong;
     }
 }
@@ -891,29 +891,30 @@ void TVehicleCarMove::fn_801BCEF4(UnkCarMoveWheel_801BF774 *wheel, const Vector3
         if (fn_801B9B18(body, wheel) && body->field_0x54.field_0x8 == 0) {
             Vector3 velocityAlong;
             Vector3 velocityAcross;
-            fn_8040F990(&velocityAlong, &velocityAcross, wheel->field_0xC, *normal);
+            SplitVector(&velocityAlong, &velocityAcross, wheel->field_0xC, *normal);
             Vector3 accelerationAlong;
             Vector3 accelerationAcross;
-            fn_8040F990(&accelerationAlong, &accelerationAcross, *acceleration, *normal);
-            fn_804103E8(&wheel->field_0x0, &velocityAlong, &accelerationAlong, param->field_0x2C,
-                        dt);
-            fn_804103E8(&wheel->field_0x0, &velocityAcross, &accelerationAcross, param->field_0x28,
-                        dt);
+            SplitVector(&accelerationAlong, &accelerationAcross, *acceleration, *normal);
+            IntegrateMotion(&wheel->field_0x0, &velocityAlong, &accelerationAlong,
+                            param->field_0x2C, dt);
+            IntegrateMotion(&wheel->field_0x0, &velocityAcross, &accelerationAcross,
+                            param->field_0x28, dt);
             wheel->field_0xC = velocityAlong + velocityAcross;
         } else {
-            fn_804103E8(&wheel->field_0x0, &wheel->field_0xC, acceleration,
-                        param->field_0x30 * body->field_0x54.field_0x14 + param->field_0x2C, dt);
+            IntegrateMotion(&wheel->field_0x0, &wheel->field_0xC, acceleration,
+                            param->field_0x30 * body->field_0x54.field_0x14 + param->field_0x2C,
+                            dt);
         }
     } else {
         Vector3 velocityAcross;
         Vector3 velocityAlong;
-        fn_8040F990(&velocityAlong, &velocityAcross, wheel->field_0xC, Vector3(0.0f, -1.0f, 0.0f));
+        SplitVector(&velocityAlong, &velocityAcross, wheel->field_0xC, Vector3(0.0f, -1.0f, 0.0f));
         Vector3 accelerationAcross;
         Vector3 accelerationAlong;
-        fn_8040F990(&accelerationAlong, &accelerationAcross, *acceleration,
+        SplitVector(&accelerationAlong, &accelerationAcross, *acceleration,
                     Vector3(0.0f, -1.0f, 0.0f));
-        fn_804103E8(&wheel->field_0x0, &velocityAcross, &accelerationAcross, 3.75f, dt);
-        fn_804103E8(&wheel->field_0x0, &velocityAlong, &accelerationAlong, 0.6667f, dt);
+        IntegrateMotion(&wheel->field_0x0, &velocityAcross, &accelerationAcross, 3.75f, dt);
+        IntegrateMotion(&wheel->field_0x0, &velocityAlong, &accelerationAlong, 0.6667f, dt);
         wheel->field_0xC = velocityAcross + velocityAlong;
     }
 }
@@ -1170,7 +1171,7 @@ void TVehicleCarMove::fn_801BC0E0(UnkCarMoveWheel_801BF774 *wheel, Vector3 *posi
     fn_801B9BAC(&hitPoint, &wheel->field_0x18, m_car, position, &movement, &wheel->field_0x24, 0,
                 param->field_0x90);
     if (movement.Length() != 0.0f) {
-        fn_8040F990(&wheel->field_0xC, 0, wheel->field_0xC, movement.Normalized());
+        SplitVector(&wheel->field_0xC, 0, wheel->field_0xC, movement.Normalized());
     }
 }
 
@@ -1819,7 +1820,7 @@ static bool fn_801B9CA8(TVehicleBase *vehicle, u32 mask, Vector3 *position, Vect
                     Vector3 along;
                     Vector3 across;
 
-                    fn_8040F990(&along, &across, *movement, normal);
+                    SplitVector(&along, &across, *movement, normal);
                     if (vehicle != 0) {
                         Vehicle::UnkHitArgs_801B6348 args;
                         args.m_result = node;

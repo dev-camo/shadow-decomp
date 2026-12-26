@@ -229,10 +229,10 @@ bool HeavyDog0410ModeCtrlUnit_ESCAPE::Update(float arg) {
             MotionTransform *transform =
                 stMtnGetNodeTransform(m_heavyDog0410Param->field_0x3C, 4500);
             MotionMatrixToMatrix34(&matrix, &transform->matrix);
-            Vector3 nodePosition4500 = fn_8040FB08(&matrix);
+            Vector3 nodePosition4500 = GetTranslation(&matrix);
             transform = stMtnGetNodeTransform(m_heavyDog0410Param->field_0x3C, 4010);
             MotionMatrixToMatrix34(&matrix, &transform->matrix);
-            Vector3 nodePosition4010 = fn_8040FB08(&matrix);
+            Vector3 nodePosition4010 = GetTranslation(&matrix);
             Vector3 minePoint = m_heavyDog0410Param->field_0x194 - nodePosition4010;
             minePoint =
                 minePoint.Normalized() * m_heavyDog0410Param->field_0x1DC + nodePosition4010;

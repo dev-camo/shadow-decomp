@@ -142,7 +142,7 @@ static bool fn_801BFFD8(Vehicle::TVehicleBase *vehicle, u32 mask, Vector3 *posit
                     Vector3 along;
                     Vector3 across;
 
-                    fn_8040F990(&along, &across, *movement, normal);
+                    SplitVector(&along, &across, *movement, normal);
                     if (vehicle != 0) {
                         Vehicle::UnkHitArgs_801B6348 args;
                         args.m_result = node;

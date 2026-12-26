@@ -208,7 +208,7 @@ Matrix34 *EnemyRender::GetNodeMatrix(int nodeId) {
 Vector3 EnemyRender::GetNodePosition(int nodeId) {
     Matrix34 *mat = GetNodeMatrix(nodeId);
     if (mat != NULL) {
-        return fn_8040FB08(mat);
+        return GetTranslation(mat);
     }
     return lbl_805E07A0;
 }

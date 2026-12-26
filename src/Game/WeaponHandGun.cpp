@@ -46,7 +46,7 @@ class HandGun : public WeaponGunBase {
      * sound manager from AudioManager::Instance()), and spawns effects 0x147 (at frame 0) and 0xD1
      * (at frame 1, falling back to frame 0 when index 1 is out of range) through fn_8005E418.
      * Requires a live field_0x1C model with usable frame-0 storage (field_0x1C->GetFrameMatrix(0)
-     * is dereferenced by fn_8040FB08, and field_0x1C->GetFrameMatrix(1) returns frame 0's matrix
+     * is dereferenced by GetTranslation, and field_0x1C->GetFrameMatrix(1) returns frame 0's matrix
      * when the model has fewer than two frames). When m_owner is live, fn_8005E418 makes the scale
      * of its CharInfo::m_frameTime the time-scale source of each effect and releases the owner lock
      * before returning; that storage must remain valid while the effects are updated (an expired
@@ -131,10 +131,10 @@ float HandGun::ShootAt(const Vector3 &arg, const Vector3 &target) {
 void HandGun::PlayShotEffects() {
     field_0x1C->fn_80063258(1);
     /* Matching workaround: the frame's matrix is a named local so MWCC copies
-     * WeaponModel::GetFrameMatrix's return value through r0 before setting up fn_8040FB08. Revisit
-     * when another form with the same code is found. */
+     * WeaponModel::GetFrameMatrix's return value through r0 before setting up GetTranslation.
+     * Revisit when another form with the same code is found. */
     Matrix34 *matrix = field_0x1C->GetFrameMatrix(0);
-    Vector3 position = fn_8040FB08(matrix);
+    Vector3 position = GetTranslation(matrix);
 
     AudioManager::Instance()->Play(0x2008, &position, 0, SE_OPTION_POSITION, 0, 0);
     fn_8005E418(field_0x1C->GetFrameMatrix(0), 0x147, m_owner);
