@@ -81,8 +81,8 @@ static StageBank s_stageBanks[] = {
  * and StopAll. */
 inline void AudioGCNReverb::TurnOff() {
     if (m_active) {
-        fn_8043F1FC();
-        fn_8043F284(2);
+        gcaxSndDisableAuxAEffect();
+        gcaxSndUpdateLockedEx(2);
         field_0x1 = 0;
         field_0x2 = 0;
         m_active = false;
@@ -92,22 +92,22 @@ inline void AudioGCNReverb::TurnOff() {
 /* Sets up the SDK's sound libraries and the sound library with a work area of 0xE1000 bytes. When
  * the library's setup returns 0, it takes the eight players and selects mono output if the
  * console's sound mode is mono (OSGetSoundMode returns 0) and stereo otherwise. The reverb is put
- * on in every case. The work area's allocation is not checked, fn_8043FB24 returns 0 in every
- * case, and the eight fn_8043F6AC results are ignored (it leaves a handle untouched when none is
- * free or the library is not set up), so normal use requires a valid work area and all eight
- * players' handles. */
+ * on in every case. The work area's allocation is not checked, gcaxSndInit returns 0 in every
+ * case, and the eight gcaxSndOpenPlayer results are ignored (it leaves a handle untouched when
+ * none is free or the library is not set up), so normal use requires a valid work area and all
+ * eight players' handles. */
 AudioGCN::AudioGCN() {
     ARInit(s_aramStack, 4);
     ARQInit();
     AIInit(NULL);
     AXInit();
     MIXInit();
-    AXRegisterCallback(fn_8043E394);
+    AXRegisterCallback(gcaxSndAxCallback);
 
     m_work = AllocateMemory(0xE1000, HEAP_ETC);
-    if (fn_8043FB24(m_work, 0, 0) == 0) {
+    if (gcaxSndInit(m_work, 0, 0) == 0) {
         for (s8 i = 0; i < AUDIO_GCN_PLAYERS; i++) {
-            fn_8043F6AC(&m_players[i]);
+            gcaxSndOpenPlayer(&m_players[i]);
         }
 
         if (OSGetSoundMode() == 0) {
@@ -123,7 +123,7 @@ AudioGCN::AudioGCN() {
  * mixer and AX down. */
 AudioGCN::~AudioGCN() {
     m_reverb.TurnOff();
-    fn_8043EBFC();
+    gcaxSndQuit();
     if (m_work != NULL) {
         FreeMemory(m_work);
         m_work = NULL;
@@ -134,9 +134,10 @@ AudioGCN::~AudioGCN() {
 
 /* Reads the bank list file at path and loads its banks into the sound library. Returns false when
  * path is null, when the file cannot be read, when the library gives no load request (it is not
- * set up, or none is free) or when loading the banks (fn_8043F70C) reports an error, and true otherwise: an error from
- * fn_8043F980 only skips the load and is not kept. Once the file has been read, the load request
- * (when one was taken) and the file's buffer are released in every case. */
+ * set up, or none is free) or when loading the banks (gcaxSndLoadBankList) reports an error, and
+ * true otherwise: an error from gcaxSndSetLoadData only skips the load and is not kept. Once the
+ * file has been read, the load request (when one was taken) and the file's buffer are released in
+ * every case. */
 bool AudioGCN::LoadBankFile(const char *path) {
     if (path == NULL) {
         return false;
@@ -150,14 +151,14 @@ bool AudioGCN::LoadBankFile(const char *path) {
     }
 
     /* Unsigned: the original tests it with an unsigned comparison at the end. */
-    u32 error = fn_8043FA20(&load);
+    u32 error = gcaxSndOpenLoad(&load);
     if (error == 0) {
-        if (fn_8043F980(load, (u8 *)file, size, (GcaxCallback)-1, NULL) == 0) {
-            error = fn_8043F70C(load);
+        if (gcaxSndSetLoadData(load, (u8 *)file, size, (GcaxCallback)-1, NULL) == 0) {
+            error = gcaxSndLoadBankList(load);
         }
     }
     if (load != NULL) {
-        fn_8043F8C4(load);
+        gcaxSndCloseLoad(load);
     }
     FreeMemory(file);
 
@@ -244,11 +245,12 @@ void AudioGCN::PlayVoice(s8 bank, s8 song, u8 priority, s8 player, s8 channel, f
     }
 
     if (player >= AUDIO_GCN_FIRST_SEQUENCE_PLAYER) {
-        fn_8043EFF0(m_players[player], bank, song, notePriority);
+        gcaxSndStartSequence(m_players[player], bank, song, notePriority);
     } else {
         GcaxMidiMessage msg;
-        fn_8043F41C(m_players[player], &msg, channel | MIDI_NOTE_ON, AUDIO_GCN_KEY, 127);
-        fn_8043F35C(m_players[player], &msg, notePriority);
+        gcaxSndBuildMidiMessage(m_players[player], &msg, channel | MIDI_NOTE_ON, AUDIO_GCN_KEY,
+                                127);
+        gcaxSndSendMidiMessage(m_players[player], &msg, notePriority);
     }
 }
 
@@ -259,18 +261,19 @@ void AudioGCN::fn_801F2664() {}
 /* Stops a sound: the sequence of players 3 to 7, the note of channel on players 0 to 2. */
 void AudioGCN::StopVoice(s8 player, s8 channel) {
     if (player >= AUDIO_GCN_FIRST_SEQUENCE_PLAYER) {
-        fn_8043EF50(m_players[player]);
+        gcaxSndStopSequence(m_players[player]);
     } else {
         GcaxMidiMessage msg;
-        fn_8043F41C(m_players[player], &msg, channel | MIDI_NOTE_OFF, AUDIO_GCN_KEY, 0);
-        fn_8043F35C(m_players[player], &msg, 0);
+        gcaxSndBuildMidiMessage(m_players[player], &msg, channel | MIDI_NOTE_OFF, AUDIO_GCN_KEY, 0);
+        gcaxSndSendMidiMessage(m_players[player], &msg, 0);
     }
 }
 
-/* Takes the reverb off and then attempts the library's locked frame update (fn_8043F2F0). */
+/* Takes the reverb off and then attempts the library's locked frame update
+ * (gcaxSndUpdateLocked). */
 void AudioGCN::StopAll() {
     m_reverb.TurnOff();
-    fn_8043F2F0();
+    gcaxSndUpdateLocked();
 }
 
 /* Sets a sound's volume. Players 3 to 7 take volume as it is, with a fade time of 0. On players
@@ -279,7 +282,7 @@ void AudioGCN::StopAll() {
  * byte. The sum is held and limited in a 16-bit variable, as the original compares it. */
 void AudioGCN::SetVoiceVolume(s8 volume, s8 player, s8 channel) {
     if (player >= AUDIO_GCN_FIRST_SEQUENCE_PLAYER) {
-        fn_8043ED7C(m_players[player], volume, 0);
+        gcaxSndFadeVolume(m_players[player], volume, 0);
     } else {
         s16 value = volume;
         if (value > 0) {
@@ -294,9 +297,9 @@ void AudioGCN::SetVoiceVolume(s8 volume, s8 player, s8 channel) {
         }
 
         GcaxMidiMessage msg;
-        fn_8043F41C(m_players[player], &msg, channel | MIDI_CONTROL_CHANGE, MIDI_CONTROL_VOLUME,
-                    (s8)value);
-        fn_8043F35C(m_players[player], &msg, 0);
+        gcaxSndBuildMidiMessage(m_players[player], &msg, channel | MIDI_CONTROL_CHANGE,
+                                MIDI_CONTROL_VOLUME, (s8)value);
+        gcaxSndSendMidiMessage(m_players[player], &msg, 0);
     }
 }
 
@@ -315,9 +318,9 @@ void AudioGCN::SetVoicePan(s8 pan, s8 player, s8 channel) {
         }
 
         GcaxMidiMessage msg;
-        fn_8043F41C(m_players[player], &msg, channel | MIDI_CONTROL_CHANGE, MIDI_CONTROL_PAN,
-                    (s8)value);
-        fn_8043F35C(m_players[player], &msg, 0);
+        gcaxSndBuildMidiMessage(m_players[player], &msg, channel | MIDI_CONTROL_CHANGE,
+                                MIDI_CONTROL_PAN, (s8)value);
+        gcaxSndSendMidiMessage(m_players[player], &msg, 0);
     }
 }
 
@@ -333,9 +336,9 @@ void AudioGCN::fn_801F2300(s8 value, s8 player, s8 channel) {
         }
 
         GcaxMidiMessage msg;
-        fn_8043F41C(m_players[player], &msg, channel | MIDI_CONTROL_CHANGE, MIDI_CONTROL_0x3F,
-                    (s8)scaled);
-        fn_8043F35C(m_players[player], &msg, 0);
+        gcaxSndBuildMidiMessage(m_players[player], &msg, channel | MIDI_CONTROL_CHANGE,
+                                MIDI_CONTROL_0x3F, (s8)scaled);
+        gcaxSndSendMidiMessage(m_players[player], &msg, 0);
     }
 }
 
@@ -346,9 +349,9 @@ void AudioGCN::SetVoiceRear(s8 rear, s8 player, s8 channel) {
         s16 data = rear;
 
         GcaxMidiMessage msg;
-        fn_8043F41C(m_players[player], &msg, channel | MIDI_CONTROL_CHANGE, MIDI_CONTROL_0x3E,
-                    data);
-        fn_8043F35C(m_players[player], &msg, 0);
+        gcaxSndBuildMidiMessage(m_players[player], &msg, channel | MIDI_CONTROL_CHANGE,
+                                MIDI_CONTROL_0x3E, data);
+        gcaxSndSendMidiMessage(m_players[player], &msg, 0);
     }
 }
 
@@ -364,8 +367,9 @@ void AudioGCN::ResetVoicePan(s8 player, s8 channel) {
 }
 
 /* Sets a sound's pitch, limited to -0x4000 through 0x3FFF. Players 3 to 7 take it as their pitch
- * shift, with a fade time of 0. Players 0 to 2 get a pitch bend message whose first data byte is the low seven
- * bits of pitch + 0x4000 and whose second is that sum shifted right by eight bits. */
+ * shift, with a fade time of 0. Players 0 to 2 get a pitch bend message whose first data byte is
+ * the low seven bits of pitch + 0x4000 and whose second is that sum shifted right by eight bits.
+ */
 void AudioGCN::SetVoicePitch(s16 pitch, s8 player, s8 channel) {
     if (pitch > 0x3FFF) {
         pitch = 0x3FFF;
@@ -379,12 +383,13 @@ void AudioGCN::SetVoicePitch(s16 pitch, s8 player, s8 channel) {
          * 0x801EF2D8). With pitch itself as the argument the instruction is missing. Revisit when
          * the original type of the argument or of the declared parameter is known. */
         s32 steps = pitch;
-        fn_8043EE74(m_players[player], steps, 0);
+        gcaxSndFadePitch(m_players[player], steps, 0);
     } else {
         s16 bend = pitch + 0x4000;
         GcaxMidiMessage msg;
-        fn_8043F41C(m_players[player], &msg, channel | MIDI_PITCH_BEND, bend & 0x7F, bend >> 8);
-        fn_8043F35C(m_players[player], &msg, 0);
+        gcaxSndBuildMidiMessage(m_players[player], &msg, channel | MIDI_PITCH_BEND, bend & 0x7F,
+                                bend >> 8);
+        gcaxSndSendMidiMessage(m_players[player], &msg, 0);
     }
 }
 
@@ -392,7 +397,7 @@ void AudioGCN::SetVoicePitch(s16 pitch, s8 player, s8 channel) {
  * instead. */
 void AudioGCN::PauseVoice(s8 player, s8 channel) {
     if (player >= AUDIO_GCN_FIRST_SEQUENCE_PLAYER) {
-        fn_8043ECDC(m_players[player]);
+        gcaxSndPausePlayer(m_players[player]);
     } else {
         SetVoiceVolume(-128, player, channel);
     }
@@ -404,7 +409,7 @@ void AudioGCN::fn_801F20F0() {}
  * again. */
 void AudioGCN::ResumeVoice(s8 volume, s8 player, s8 channel) {
     if (player >= AUDIO_GCN_FIRST_SEQUENCE_PLAYER) {
-        fn_8043EC3C(m_players[player]);
+        gcaxSndResumePlayer(m_players[player]);
     } else {
         SetVoiceVolume(volume, player, channel);
     }
@@ -416,14 +421,14 @@ void AudioGCN::fn_801F20A0() {}
  * centres it (ResetVoicePan) and queues the same message 0x79, 0 on the player; the status byte
  * 0x79 carries no channel. */
 void AudioGCN::Reset() {
-    fn_8043F0D4();
+    gcaxSndResetAllChannels();
     for (s8 player = 0; player < AUDIO_GCN_PLAYERS; player++) {
         for (s8 channel = 0; channel < AUDIO_GCN_CHANNELS; channel++) {
             ResetVoicePan(player, channel);
 
             GcaxMidiMessage msg;
-            fn_8043F41C(m_players[player], &msg, 0x79, 0);
-            fn_8043F35C(m_players[player], &msg, 0);
+            gcaxSndBuildMidiMessage(m_players[player], &msg, 0x79, 0);
+            gcaxSndSendMidiMessage(m_players[player], &msg, 0);
         }
     }
 }
@@ -431,11 +436,12 @@ void AudioGCN::Reset() {
 /* Selects the sound that channel of player plays: the bank controller, then a program change. */
 void AudioGCN::SetVoiceTone(s8 player, s8 channel, s8 bank, s8 program) {
     GcaxMidiMessage msg;
-    fn_8043F41C(m_players[player], &msg, channel | MIDI_CONTROL_CHANGE, MIDI_CONTROL_BANK, bank);
-    fn_8043F35C(m_players[player], &msg, 0);
+    gcaxSndBuildMidiMessage(m_players[player], &msg, channel | MIDI_CONTROL_CHANGE,
+                            MIDI_CONTROL_BANK, bank);
+    gcaxSndSendMidiMessage(m_players[player], &msg, 0);
 
-    fn_8043F41C(m_players[player], &msg, channel | MIDI_PROGRAM_CHANGE, program);
-    fn_8043F35C(m_players[player], &msg, 0);
+    gcaxSndBuildMidiMessage(m_players[player], &msg, channel | MIDI_PROGRAM_CHANGE, program);
+    gcaxSndSendMidiMessage(m_players[player], &msg, 0);
 }
 
 /* Selects the output mode: 0 stereo, 1 mono, 2 surround (the mixer and the library's mix stay
@@ -453,18 +459,18 @@ void AudioGCN::ChangeSoundMode(int mode) {
     switch (mode) {
     case 1:
         MIXSetSoundMode(0);
-        fn_8043FAB0(0);
-        fn_8043E430(0);
+        gcaxSndSetMixMode(0);
+        gcaxSndSetSurroundMode(0);
         break;
     case 0:
         MIXSetSoundMode(1);
-        fn_8043FAB0(1);
-        fn_8043E430(0);
+        gcaxSndSetMixMode(1);
+        gcaxSndSetSurroundMode(0);
         break;
     case 2:
         MIXSetSoundMode(1);
-        fn_8043FAB0(1);
-        fn_8043E430(1);
+        gcaxSndSetMixMode(1);
+        gcaxSndSetSurroundMode(1);
         break;
     }
 }
@@ -477,9 +483,9 @@ void AudioGCNReverb::Reset() {
  * attempts a locked frame update. */
 void AudioGCNReverb::TurnOn() {
     if (!m_active) {
-        fn_8043F240(0, 0);
+        gcaxSndEnableAuxAReverb(0, 0);
         Reset();
-        fn_8043F284(2);
+        gcaxSndUpdateLockedEx(2);
         field_0x1 = 0;
         field_0x2 = 0;
         m_active = true;

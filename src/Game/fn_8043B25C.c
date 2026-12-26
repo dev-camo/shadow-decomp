@@ -1135,9 +1135,9 @@ f32 fn_8043B3A0(f32 db) {
     return 1.0f;
 }
 
-/* Sets the default ARAM bank sizes (config[0..15], reserved by fn_8043E6F4 through
+/* Sets the default ARAM bank sizes (config[0..15], reserved by gcaxSndStartup through
  * gcaxSndNewBanks) and the high-quality reverb parameters. It also sets field_0x13A44 (a factor on
- * the sequence frame ticks in fn_8043FF5C) and clears inCallback, so frame updates run with
+ * the sequence frame ticks in gcaxSndSeqUpdate) and clears inCallback, so frame updates run with
  * interrupts disabled. */
 void fn_8043B25C(void) {
     lbl_805F1404->config[0] = 0xE1000;
