@@ -70,9 +70,9 @@ bool ChaosControl::CanInitialize(Type::Id previousId, const InitializeArgs &) {
             m_flags.Set(3);
             return true;
         }
-        if (fn_800ABC68(&m_handle, m_player)) {
+        if (m_path.SearchChaosControlPath(m_player)) {
             Vector3 pos;
-            fn_800ABAE8(&m_handle, &pos, 0, 0);
+            m_path.GetTransform(&pos, 0, 0);
             if (fn_80097050(&pos)) {
                 return true;
             }
@@ -97,7 +97,7 @@ void ChaosControl::Initialize(Type::Id, const InitializeArgs &) {
         m_state = 4;
         fn_801D3888(2);
     } else {
-        fn_800ABAA4(&m_handle, true);
+        m_path.SetRotationBlend(true);
         m_state = 0;
         fn_801D3888(1);
     }
@@ -135,7 +135,7 @@ void ChaosControl::OnCommand(CharCommand *command) {
 }
 
 void ChaosControl::Update(float dt) {
-    if (!m_flags.Test(3) && fn_800ABB48(&m_handle) != 5) {
+    if (!m_flags.Test(3) && m_path.GetKind() != Path::KIND_CHAOS_CONTROL) {
         m_player->m_executer->ChangeBehavior(InitializeArgs(Type::Fall));
         return;
     }
@@ -164,7 +164,7 @@ void ChaosControl::Update(float dt) {
             m_flags.Set(1);
         }
         m_speed += 0.03f * (s_maxSpeed - m_speed);
-        if (!fn_8007646C(&m_handle) || !fn_800ABB14(&m_handle, dt * m_speed)) {
+        if (!m_path.IsValid() || !m_path.Move(dt * m_speed)) {
             m_state = 3;
         }
         break;
@@ -223,7 +223,7 @@ void ChaosControl::fn_8007B9AC(float) {
     Vector3 pos;
     Vector3 forward;
     Vector3 up;
-    fn_800ABAE8(&m_handle, &pos, &forward, &up);
+    m_path.GetTransform(&pos, &forward, &up);
     m_player->m_position = pos;
     m_player->m_rotation = fn_8040F364(forward, up);
 }

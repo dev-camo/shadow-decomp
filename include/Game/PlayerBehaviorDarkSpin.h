@@ -2,7 +2,7 @@
 #define GAME_PLAYERBEHAVIORDARKSPIN_H
 
 #include "Game/PlayerBehavior.h"
-#include "Game/UnkHandle_800ABCE8.h"
+#include "Game/PlayerPath.h"
 #include "Game/AudioLoopHandle.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/shared_ptr.hpp"
@@ -22,14 +22,13 @@ namespace Behavior {
 
 /* Player::Behavior::InitializeArgsDarkSpin (class name from RTTI at 0x804B1BA8, with
  * Player::Behavior::InitializeArgs as its only base): the arguments for DarkSpin, 0x10 bytes.
- * DarkSpin::Initialize reads field_0x8 as the UnkHandle_800ABCE8 to copy. */
+ * DarkSpin::Initialize reads field_0x8 as the Path to copy. */
 class InitializeArgsDarkSpin : public InitializeArgs {
   public:
-    InitializeArgsDarkSpin(const UnkHandle_800ABCE8 &handle)
-        : InitializeArgs(Type::DarkSpin), field_0x8(handle) {}
+    InitializeArgsDarkSpin(const Path &path) : InitializeArgs(Type::DarkSpin), m_path(path) {}
     virtual ~InitializeArgsDarkSpin() {}
 
-    /* 0x8 */ UnkHandle_800ABCE8 field_0x8;
+    /* 0x8 */ Path m_path;
 };
 CHECK_SIZEOF(InitializeArgsDarkSpin, 0x10);
 
@@ -48,13 +47,13 @@ class DarkSpin : public Behavior {
      * Update() reads m_state). m_player and its m_motion (PlayerMotion) and m_sound (SoundBase)
      * must be non-null (unchecked). */
     virtual void Initialize(Type::Id previousId, const InitializeArgs &args);
-    /* Exits DarkSpin: restores player flags/pitch-roll, releases m_handle, stops m_sound and
+    /* Exits DarkSpin: restores player flags/pitch-roll, releases m_path, stops m_sound and
      * m_effect. m_player must be non-null (unchecked). */
     virtual void Finalize(Type::Id nextId);
     /* Empty override. */
     virtual void OnCommand(CharCommand *command);
     /* Requires Initialize() to have initialized m_state before the first call. Advances the 3-state
-     * DarkSpin loop (0: start effect and move to 1; 1: advance along m_handle and move to 2 when
+     * DarkSpin loop (0: start effect and move to 1; 1: advance along m_path and move to 2 when
      * finished; 2: play sound 0x1F, stop m_sound and m_effect, and request Jump via
      * Executer::ChangeBehavior -- if the executer declines, m_state remains 2 and a later Update()
      * can repeat this completion path) and mirrors m_player->IsHidden() onto m_effect's
@@ -72,10 +71,10 @@ class DarkSpin : public Behavior {
     static const char *s_name;
 
   private:
-    /* Advances m_speed toward the target speed, steps m_handle by dt * m_speed, updates player
+    /* Advances m_speed toward the target speed, steps m_path by dt * m_speed, updates player
      * position/rotation via fn_8007D164, and writes player velocity when !fn_8000A950(dt). */
     bool fn_8007D1DC(float dt);
-    /* Samples position/forward/up from m_handle and writes player position and rotation. */
+    /* Samples position/forward/up from m_path and writes player position and rotation. */
     void fn_8007D164(float dt);
     /* Starts effect 0x5E on m_player->m_effect if m_effect is expired. */
     void fn_8007D0FC();
@@ -85,7 +84,7 @@ class DarkSpin : public Behavior {
     /* 0x1C */ AudioLoopHandle m_sound;
     /* 0x38 */ Vector3 m_up;
     /* 0x44 */ Vector3 m_forward;
-    /* 0x50 */ UnkHandle_800ABCE8 m_handle;
+    /* 0x50 */ Path m_path;
     /* 0x58 */ float m_speed;
     /* 0x5C */ int m_state;
     /* 0x60 */ boost::weak_ptr< ::Effect::System::EffectElement> m_effect;

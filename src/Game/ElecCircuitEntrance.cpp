@@ -23,7 +23,7 @@
 #include "Game/PathCtrl.h"
 #include "Game/SharedConstants.h"
 #include "Game/GadgetCharCollision.h"
-#include "Game/UnkHandle_800ABCE8.h"
+#include "Game/PlayerPath.h"
 #include "Game/Player.h"
 #include "Game/SwitchManager.h"
 #include "Game/UnkWorld_80021B08.h"
@@ -107,18 +107,18 @@ static void OnHitChar(boost::shared_ptr<CharInfo> hit, void *arg) {
             return;
         }
 
-        SonicteamUSA::System::PathCtrl path;
-        int result;
+        SonicteamUSA::System::PathCtrl pathCtrl;
+        int direction;
 
-        Vector3 direction = lbl_805E07A0;
-        fn_801F8040(&direction.x, &direction.z, context->m_owner->m_charInfo->m_rotation.y, -1.0f);
+        Vector3 forward = lbl_805E07A0;
+        fn_801F8040(&forward.x, &forward.z, context->m_owner->m_charInfo->m_rotation.y, -1.0f);
 
         if (UnkPathManager_8001B494::Instance()->fn_8001CDA0(
-                &path, 0.0f, &context->m_owner->m_charInfo->m_position, &direction, &result, 0,
+                &pathCtrl, 0.0f, &context->m_owner->m_charInfo->m_position, &forward, &direction, 0,
                 0)) {
-            UnkHandle_800ABCE8 handle(boost::weak_ptr<CharInfo>(hit), &path, result);
+            Player::Path path(boost::weak_ptr<CharInfo>(hit), &pathCtrl, direction);
             Player::ElectricCircuitCommand *command =
-                new Player::ElectricCircuitCommand(handle, 4, false);
+                new Player::ElectricCircuitCommand(path, 4, false);
 
             hit->ReceiveCommand(command);
 

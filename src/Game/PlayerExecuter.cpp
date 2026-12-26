@@ -38,8 +38,8 @@ CHECK_SIZEOF(WaitTalkingCommand, 0x14);
 Executer::Executer(Task *parent, const boost::shared_ptr<PlayerBase> &player)
     : Task(parent), m_player(player) {
     m_player->m_executer = this;
-    field_0x48 = 10.0f;
-    field_0x4C = 0;
+    m_waitTalkingTime = 10.0f;
+    m_waitTalkingCount = 0;
 }
 
 Executer::~Executer() {
@@ -62,7 +62,7 @@ bool Executer::ChangeBehavior(const Behavior::InitializeArgs &args) {
     }
 
     boost::shared_ptr<Behavior::Behavior> behavior = m_factory->Create(args.m_id);
-    field_0x48 = 10.0f;
+    m_waitTalkingTime = 10.0f;
     if (behavior.get() != 0 && behavior->CanInitialize(previousId, args)) {
         if (m_behavior.get() != 0) {
             m_behavior->Finalize(behavior->m_id);
@@ -311,12 +311,12 @@ void Executer::UpdateRotation(float dt) {
 }
 
 /* While the player's word at 0x54 is not -1: unless the ability WaitTalking is set and the idle
- * time of the player's input is not 0, sets field_0x48 to 20. Otherwise it subtracts dt from
- * field_0x48, and once that is no longer positive it sends a new Player::WaitTalkingCommand,
- * increments field_0x4C and sets field_0x48 to 20. The command goes to the player, or, when the
- * selected mission of MissionManager is Dark or Hero and bit 8 of fn_8040EA90(0x7FFF) is clear, to
- * the character that NpcManager::GetNpc returns for the id from NpcManager::GetActiveCharacter when
- * that character still exists. */
+ * time of the player's input is not 0, sets m_waitTalkingTime to 20. Otherwise it subtracts dt from
+ * m_waitTalkingTime, and once that is no longer positive it sends a new Player::WaitTalkingCommand,
+ * increments m_waitTalkingCount and sets m_waitTalkingTime to 20. The command goes to the player,
+ * or, when the selected mission of MissionManager is Dark or Hero and bit 8 of fn_8040EA90(0x7FFF)
+ * is clear, to the character that NpcManager::GetNpc returns for the id from
+ * NpcManager::GetActiveCharacter when that character still exists. */
 void Executer::UpdateWaitTalking(float dt) {
     if (m_player->field_0x54 == -1) {
         return;
@@ -324,12 +324,12 @@ void Executer::UpdateWaitTalking(float dt) {
 
     if (!m_player->m_abilities.Test(PlayerAbility::WaitTalking) ||
         m_player->GetInput()->GetIdleTime() == 0.0f) {
-        field_0x48 = 20.0f;
+        m_waitTalkingTime = 20.0f;
         return;
     }
 
-    field_0x48 -= dt;
-    if (field_0x48 <= 0.0f) {
+    m_waitTalkingTime -= dt;
+    if (m_waitTalkingTime <= 0.0f) {
         MissionType selected = MissionManager::Instance()->m_selected;
         boost::shared_ptr<CharInfo> receiver(m_player);
         switch (selected) {
@@ -346,8 +346,8 @@ void Executer::UpdateWaitTalking(float dt) {
             break;
         }
         receiver->ReceiveCommand(new WaitTalkingCommand());
-        field_0x4C++;
-        field_0x48 = 20.0f;
+        m_waitTalkingCount++;
+        m_waitTalkingTime = 20.0f;
     }
 }
 

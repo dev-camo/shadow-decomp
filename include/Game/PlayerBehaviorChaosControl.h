@@ -5,7 +5,7 @@
 #include "Game/PlayerBehavior.h"
 #include "Game/PlayerMotionEventArgs.h"
 #include "Game/UnkBitFlags_80014E04.h"
-#include "Game/UnkHandle_800ABCE8.h"
+#include "Game/PlayerPath.h"
 #include "Game/fn_80169BB0.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
@@ -37,7 +37,7 @@ class ChaosControl : public Behavior {
     virtual ~ChaosControl();
     /* Returns false if previousId == Type::ChaosControl or the status bit Slow is set. Otherwise,
      * if the status bit NoChaosPower is clear, clears m_flags, sets m_flags bit 3 and returns true
-     * when g_gameState.currentStage.chaosControlSlowsTime is non-zero, or binds m_handle via
+     * when g_gameState.currentStage.chaosControlSlowsTime is non-zero, or binds m_path via
      * fn_800ABC68 and tests its start position via fn_80097050. When rejected after the check of
      * the status bit Slow, plays sound 0x1B on m_player->m_sound and returns false. m_player and
      * m_sound must be non-null (unchecked). */
@@ -47,7 +47,7 @@ class ChaosControl : public Behavior {
      * plays motion 0x25 (blend 0.0f), installs fn_8007BA24 bound to a raw this pointer as
      * m_player->m_motionEventHandler (Finalize() must clear it before ChaosControl is destroyed),
      * zeros m_player->field_0x18 via Vector3::Clear, zeros m_speed and m_timer, and enters state 4
-     * (with fn_801D3888(2)) when m_flags bit 3 is set or configures m_handle via fn_800ABAA4(true)
+     * (with fn_801D3888(2)) when m_flags bit 3 is set or configures m_path via fn_800ABAA4(true)
      * and enters state 0 (with fn_801D3888(1)) otherwise. Also calls fn_800A2D7C(m_effect, 1) and
      * m_player->SetIgnoreCameraTranparent(field_0x54, true). m_player and referenced sub-tasks must
      * be non-null (unchecked). */
@@ -78,13 +78,13 @@ class ChaosControl : public Behavior {
     /* Motion event callback bound to m_player->m_motionEventHandler: sets m_flags bit 2 when
      * event.field_0x0 == 0x5000. */
     void fn_8007BA24(MotionEventArgs &event);
-    /* Samples position, forward and up from m_handle via fn_800ABAE8 and updates
-     * m_player->m_position and m_player->m_rotation (via fn_8040F364). */
+    /* Samples position, forward and up from m_path via fn_800ABAE8 and updates m_player->m_position
+     * and m_player->m_rotation (via fn_8040F364). */
     void fn_8007B9AC(float dt);
 
     /* 0x1C */ int m_state;
     /* 0x20 */ UnkBitFlags_80014E04 m_flags;
-    /* 0x24 */ UnkHandle_800ABCE8 m_handle;
+    /* 0x24 */ Path m_path;
     /* 0x2C */ float m_speed;
     /* 0x30 */ float m_timer;
     /* 0x34 */ boost::weak_ptr<Vibration::RequestHandle> m_effect;

@@ -3,7 +3,7 @@
 
 #include "Game/PlayerBase.h"
 #include "Game/PlayerBehavior.h"
-#include "Game/UnkHandle_800ABCE8.h"
+#include "Game/PlayerPath.h"
 #include "boost/shared_ptr.hpp"
 #include "layout_check.h"
 
@@ -52,7 +52,7 @@ class Ground : public Behavior {
     void fn_80082FF4(float dt);
     void fn_80082F04(float dt);
     int fn_80082DF0(const Vector3 &inputDir);
-    void fn_80082D9C(const UnkHandle_800ABCE8 &path);
+    void fn_80082D9C(const Path &path);
     void fn_80082D4C();
     void fn_80082CC8();
     void fn_80082C48();
@@ -67,7 +67,7 @@ class Ground : public Behavior {
      * input; nothing in this file reads it. The debug display of the E3 2005 prototype (G9SJ8P,
      * 0x8009DCE0) prints it in degrees as "InputDifference" (name inferred from this label). */
     /* 0x34 */ float m_inputDifference;
-    /* 0x38 */ UnkHandle_800ABCE8 m_loopPath;
+    /* 0x38 */ Path m_loopPath;
 };
 CHECK_SIZEOF(Ground, 0x40);
 

@@ -2,7 +2,7 @@
 #define GAME_PLAYERCOMMANDS_H
 
 #include "Game/CharCommand.h"
-#include "Game/UnkHandle_800ABCE8.h"
+#include "Game/PlayerPath.h"
 #include "Game/UnkModelCommand_804CD558.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/weak_ptr.hpp"
@@ -694,12 +694,12 @@ CHECK_SIZEOF(ToSuperCommand, 0x18);
  * constructor (sent by ElecCircuitEntrance). */
 class ElectricCircuitCommand : public PlayerCommand {
   public:
-    ElectricCircuitCommand(const UnkHandle_800ABCE8 &handle, int priority, bool flag)
-        : PlayerCommand(0x131, priority), m_handle(handle), m_flag(flag) {}
+    ElectricCircuitCommand(const Path &path, int priority, bool blendRotation)
+        : PlayerCommand(0x131, priority), m_path(path), m_blendRotation(blendRotation) {}
     virtual void fn_801D9CFC(boost::weak_ptr<CharInfo> receiver); /* 0x80099DB0 */
 
-    /* 0x14 */ UnkHandle_800ABCE8 m_handle;
-    /* 0x1C */ bool m_flag;
+    /* 0x14 */ Path m_path;
+    /* 0x1C */ bool m_blendRotation;
 };
 CHECK_SIZEOF(ElectricCircuitCommand, 0x20);
 

@@ -51,8 +51,7 @@ bool Grind::CanInitialize(Type::Id, const InitializeArgs &args) {
     Vector3 railPos;
     Vector3 railForward;
     Vector3 railUp;
-    fn_800ABAE8(const_cast<UnkHandle_800ABCE8 *>(&grindArgs.m_handle), &railPos, &railForward,
-                &railUp);
+    grindArgs.m_path.GetTransform(&railPos, &railForward, &railUp);
 
     Vector3 toRail(railPos - m_player->m_position);
     if (Dot(railUp, toRail) >= 0.0f) {
@@ -72,14 +71,14 @@ bool Grind::CanInitialize(Type::Id, const InitializeArgs &args) {
 
 void Grind::Initialize(Type::Id, const InitializeArgs &args) {
     const InitializeArgsGrind &grindArgs = static_cast<const InitializeArgsGrind &>(args);
-    fn_80076A58(&m_rail, grindArgs.m_handle);
-    fn_800ABAA4(&m_rail, true);
+    m_rail = grindArgs.m_path;
+    m_rail.SetRotationBlend(true);
     m_speed = m_player->field_0x18.Length();
     m_flags.Clear();
     m_flags.Set(0);
     m_offset.Clear();
     m_up = m_player->GetUp();
-    fn_800ABAE8(&m_rail, 0, &m_forward, 0);
+    m_rail.GetTransform(0, &m_forward, 0);
     m_player->field_0x18 = m_forward * m_speed;
     m_player->m_status.Set(PlayerStatus::Grind);
     m_player->m_status.Set(PlayerStatus::IgnoreSearchPath);
@@ -107,7 +106,7 @@ void Grind::Finalize(Type::Id) {
     m_player->m_status.Reset(PlayerStatus::AimWithBody);
     m_player->m_status.Reset(PlayerStatus::Lean);
     m_player->m_status.Set(PlayerStatus::IgnoreSearchPathUntilLeft);
-    fn_8007684C(&m_rail);
+    m_rail.Reset();
     float zero = DegreesToRadians(0.0f);
     m_player->m_rotation.x = zero;
     m_player->m_rotation.z = zero;
@@ -141,11 +140,11 @@ void Grind::OnCommand(CharCommand *command) {
         command->m_flags |= CharCommand::FLAG_RECEIVED;
         break;
     case 3:
-        if (fn_8007646C(&m_rail)) {
+        if (m_rail.IsValid()) {
             SetAngleCommand *angleCmd = static_cast<SetAngleCommand *>(command);
             m_player->m_rotation = angleCmd->m_angles;
-            fn_800ABB80(&m_rail);
-            fn_800ABAE8(&m_rail, 0, &m_forward, 0);
+            m_rail.AlignToPlayer();
+            m_rail.GetTransform(0, &m_forward, 0);
         }
         command->m_flags |= CharCommand::FLAG_RECEIVED;
         break;
@@ -163,7 +162,7 @@ void Grind::OnCommand(CharCommand *command) {
 }
 
 void Grind::Update(float dt) {
-    if (!fn_8007646C(&m_rail) || !fn_800ABB14(&m_rail, dt * m_speed)) {
+    if (!m_rail.IsValid() || !m_rail.Move(dt * m_speed)) {
         m_player->m_executer->ChangeBehavior(InitializeArgs(Type::Fall));
         fn_8009728C(m_player, 0);
         return;
@@ -176,20 +175,20 @@ void Grind::Update(float dt) {
         m_state = 1;
         /* fall through */
     case 1:
-        if (fn_800ABB48(&m_rail) == 3) {
+        if (m_rail.GetKind() == Path::KIND_GRIND_DAMAGE) {
             m_player->ReceiveCommand(new DamageCommand(1.0f, 4));
         }
         spark = true;
         if (m_flags.Test(1)) {
             m_state = 2;
-            fn_800ABAE8(&m_rail, 0, &m_forward, &m_up);
+            m_rail.GetTransform(0, &m_forward, &m_up);
         } else if (m_flags.Test(2)) {
             if (fn_80081080()) {
                 break;
             }
             Vector3 jumpUp;
-            if (fn_8007646C(&m_rail)) {
-                fn_800ABAE8(&m_rail, 0, 0, &jumpUp);
+            if (m_rail.IsValid()) {
+                m_rail.GetTransform(0, 0, &jumpUp);
             } else {
                 jumpUp = m_player->GetUp();
             }
@@ -280,7 +279,7 @@ void Grind::Update(float dt) {
     fn_800A2C28(m_player->m_effect, spark);
 }
 
-UnkHandle_800ABCE8 Grind::fn_80081788(int *outDir) {
+Path Grind::fn_80081788(int *outDir) {
     if (m_player->m_status.Test(PlayerStatus::HasInput)) {
         Vector3 localDir;
         switch (fn_80093C60(m_player, &m_player->m_inputVector)) {
@@ -297,21 +296,21 @@ UnkHandle_800ABCE8 Grind::fn_80081788(int *outDir) {
             }
             break;
         default:
-            return UnkHandle_800ABCE8();
+            return Path();
         }
 
         Vector3 probePos(
             m_player->m_position +
             m_player->TransformDirection(Vector3(0.0f, -1.0f, 0.0f) * m_player->GetRadius() +
                                          localDir * s_switchSearchDist));
-        UnkHandle_800ABCE8 candidate;
-        int railType = fn_800ABC0C(&candidate, m_player, probePos, m_player->GetForward(),
-                                   s_switchSearchRadius, false);
-        if (railType == 2 || railType == 3) {
+        Path candidate;
+        Path::Kind railKind = candidate.SearchAt(m_player, probePos, m_player->GetForward(),
+                                                 s_switchSearchRadius, false);
+        if (railKind == Path::KIND_GRIND || railKind == Path::KIND_GRIND_DAMAGE) {
             return candidate;
         }
     }
-    return UnkHandle_800ABCE8();
+    return Path();
 }
 
 void Grind::fn_800816F0(MotionEventArgs &args) {
@@ -336,7 +335,7 @@ void Grind::fn_8008156C(float dt) {
     Vector3 railPos;
     Vector3 railForward;
     Vector3 railUp;
-    fn_800ABAE8(&m_rail, &railPos, &railForward, &railUp);
+    m_rail.GetTransform(&railPos, &railForward, &railUp);
     m_offset += m_player->m_rootMove;
     if (m_state != 2) {
         float maxAngle = dt * DegreesToRadians(360.0f);
@@ -354,7 +353,7 @@ void Grind::fn_8008156C(float dt) {
 void Grind::fn_800813D8(float dt) {
     Vector3 railPos;
     Vector3 railUp;
-    fn_800ABAE8(&m_rail, &railPos, &m_forward, &railUp);
+    m_rail.GetTransform(&railPos, &m_forward, &railUp);
     m_switchStartPos += railPos - m_switchTargetPos;
     m_switchTargetPos = railPos;
 
@@ -404,11 +403,11 @@ void Grind::fn_8008121C(float dt) {
 
 bool Grind::fn_80081080() {
     int dir;
-    UnkHandle_800ABCE8 nextRail = fn_80081788(&dir);
-    if (fn_8007646C(&nextRail)) {
-        fn_800ABAE8(&m_rail, &m_switchStartPos, 0, 0);
-        fn_80076A58(&m_rail, nextRail);
-        fn_800ABAE8(&m_rail, &m_switchTargetPos, 0, 0);
+    Path nextRail = fn_80081788(&dir);
+    if (nextRail.IsValid()) {
+        m_rail.GetTransform(&m_switchStartPos, 0, 0);
+        m_rail = nextRail;
+        m_rail.GetTransform(&m_switchTargetPos, 0, 0);
         m_state = 3;
         m_switchTimer = 0.0f;
         m_player->m_motion->fn_8006CB7C(0x16, 2.0f);

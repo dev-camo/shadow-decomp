@@ -19,7 +19,7 @@
 #include "Game/UnkActor_800740E4.h"
 #include "Game/UnkBitFlags_80014E04.h"
 #include "Game/GameState.h"
-#include "Game/UnkHandle_800ABCE8.h"
+#include "Game/PlayerPath.h"
 #include "Game/MissionManager.h"
 #include "Game/StageStatus.h"
 #include "Game/VehicleArrow.h"
@@ -343,8 +343,8 @@ void UserInput::fn_8009FD64(const PlayerInput *input, const Vector3 &moveDir,
 
     if (m_player->m_status.Test(PlayerStatus::HoldObject)) {
         cmdB->press = new ThrowCommand(boost::weak_ptr<PickupCharInfo>(), 2);
-    } else if (fn_800ABB48(m_player->m_controller->GetPathHandle()) == 4) {
-        cmdB->press = new DarkSpinCommand(*m_player->m_controller->GetPathHandle(), 2);
+    } else if (m_player->m_controller->GetPath()->GetKind() == Path::KIND_DARK_SPIN) {
+        cmdB->press = new DarkSpinCommand(*m_player->m_controller->GetPath(), 2);
     } else if (fn_800A14E4(moveDir)) {
         cmdB->press = new LightDashCommand(2);
     } else if (m_player->m_abilities.Test(PlayerAbility::Sliding) && m_player->field_0x5C == 1) {
@@ -494,13 +494,13 @@ void UserInput::fn_8009FD64(const PlayerInput *input, const Vector3 &moveDir,
                 !m_player->m_status.Test(PlayerStatus::HoldObject)) {
                 Vector3 worldDir = fn_80410098(Vector3(0.0f, 0.0f, -1.0f), &nearChar->m_rotation,
                                                nearChar->m_rotateOrder);
-                UnkHandle_800ABCE8 handle;
-                if (fn_800ABC0C(&handle, m_player, m_player->m_position, worldDir, 40.0f, true) ==
-                    4) {
+                Path path;
+                if (path.SearchAt(m_player, m_player->m_position, worldDir, 40.0f, true) ==
+                    Path::KIND_DARK_SPIN) {
                     if (cmdB->press != 0) {
                         delete cmdB->press;
                     }
-                    cmdB->press = new DarkSpinCommand(handle, 2);
+                    cmdB->press = new DarkSpinCommand(path, 2);
                 }
             }
             break;

@@ -35,8 +35,8 @@ bool DarkSpin::CanInitialize(Type::Id, const InitializeArgs &) {
 
 void DarkSpin::Initialize(Type::Id, const InitializeArgs &args) {
     const InitializeArgsDarkSpin &darkSpinArgs = static_cast<const InitializeArgsDarkSpin &>(args);
-    fn_80076A58(&m_handle, darkSpinArgs.field_0x8);
-    fn_800ABAA4(&m_handle, true);
+    m_path = darkSpinArgs.m_path;
+    m_path.SetRotationBlend(true);
     m_speed = m_player->field_0x18.Length();
     m_up = m_player->GetUp();
     m_player->StartIgnoreInput();
@@ -59,7 +59,7 @@ void DarkSpin::Finalize(Type::Id) {
     m_player->m_status.Reset(PlayerStatus::NoChaosPower);
     m_player->m_status.Set(PlayerStatus::IgnoreSearchPathUntilLeft);
     m_player->m_status.Reset(PlayerStatus::KeepRotation);
-    fn_8007684C(&m_handle);
+    m_path.Reset();
     float zeroRad = DegreesToRadians(0.0f);
     m_player->m_rotation.x = zeroRad;
     m_player->m_rotation.z = zeroRad;
@@ -82,8 +82,8 @@ void DarkSpin::Update(float dt) {
         break;
     case 2: {
         Vector3 up;
-        if (fn_8007646C(&m_handle)) {
-            fn_800ABAE8(&m_handle, 0, 0, &up);
+        if (m_path.IsValid()) {
+            m_path.GetTransform(0, 0, &up);
         } else {
             up = m_player->GetUp();
         }
@@ -106,7 +106,7 @@ void DarkSpin::Update(float dt) {
 
 bool DarkSpin::fn_8007D1DC(float dt) {
     m_speed += 0.05f * (s_maxSpeed - m_speed);
-    if (fn_8007646C(&m_handle) && fn_800ABB14(&m_handle, dt * m_speed)) {
+    if (m_path.IsValid() && m_path.Move(dt * m_speed)) {
         fn_8007D164(dt);
     } else {
         return false;
@@ -119,7 +119,7 @@ bool DarkSpin::fn_8007D1DC(float dt) {
 
 void DarkSpin::fn_8007D164(float) {
     Vector3 pos;
-    fn_800ABAE8(&m_handle, &pos, &m_forward, &m_up);
+    m_path.GetTransform(&pos, &m_forward, &m_up);
     m_player->m_position = pos;
     m_player->m_rotation = fn_8040F364(m_forward, m_up);
 }

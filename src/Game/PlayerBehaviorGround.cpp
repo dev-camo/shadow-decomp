@@ -55,7 +55,7 @@ void Ground::OnCommand(CharCommand *command) {
         if (loopCmd != 0) {
             if (m_player->m_touchFlags.Test(PlayerTouch::Loop) &&
                 m_player->m_abilities.Test(PlayerAbility::StickToGround)) {
-                fn_80082D9C(loopCmd->m_handle);
+                fn_80082D9C(loopCmd->m_path);
             }
         }
         command->m_flags |= CharCommand::FLAG_RECEIVED;
@@ -93,7 +93,7 @@ void Ground::Initialize(Type::Id, const InitializeArgs &args) {
     m_player->m_abilities.Set(PlayerAbility::UseWeapon);
     m_player->m_motion->fn_800AA700(true);
     m_player->m_motion->fn_8006CB7C(1, 15.0f);
-    fn_8007684C(&m_loopPath);
+    m_loopPath.Reset();
 }
 
 void Ground::Finalize(Type::Id) {
@@ -199,10 +199,10 @@ void Ground::fn_800831D8(float dt) {
     Vector3 pathPos;
     Vector3 pathFwd;
     Vector3 pathUp;
-    if (fn_8007646C(&m_loopPath)) {
+    if (m_loopPath.IsValid()) {
         if (m_player->m_abilities.Test(PlayerAbility::StickToGround) &&
-            fn_800ABBA4(&m_loopPath, m_player)) {
-            fn_800ABAE8(&m_loopPath, &pathPos, &pathFwd, &pathUp);
+            m_loopPath.MoveToPlayer(m_player)) {
+            m_loopPath.GetTransform(&pathPos, &pathFwd, &pathUp);
             float mag = inputDir.Length();
             inputDir = pathFwd.Normalized() * mag;
         } else {
@@ -259,7 +259,7 @@ void Ground::fn_800831D8(float dt) {
             nextAccel = targetAccel;
         }
 
-        if (fn_8007646C(&m_loopPath)) {
+        if (m_loopPath.IsValid()) {
             m_player->field_0x24 = inputDir * m_player->field_0x24.Length();
             m_player->field_0x18 = inputDir * speed;
             if (m_accel < nextAccel) {
@@ -281,7 +281,7 @@ void Ground::fn_800831D8(float dt) {
     }
     m_player->UpdatePosition();
 
-    if (fn_8007646C(&m_loopPath)) {
+    if (m_loopPath.IsValid()) {
         Vector3 toPath(pathPos - m_player->m_position);
         toPath = toPath.Normalized() * m_player->field_0x18.Length() * dt * 0.1f;
         m_player.operator->()->m_position += toPath;
@@ -289,7 +289,7 @@ void Ground::fn_800831D8(float dt) {
 
     fn_8009728C(m_player, 0);
 
-    if (fn_8007646C(&m_loopPath)) {
+    if (m_loopPath.IsValid()) {
         if (!(inputDir.x * inputDir.x + inputDir.y * inputDir.y + inputDir.z * inputDir.z <
               0.0001f)) {
             fn_80093BA0(m_player, inputDir, 15.0f * dt);
@@ -418,7 +418,7 @@ void Ground::fn_80082F04(float) {
 }
 
 int Ground::fn_80082DF0(const Vector3 &inputDir) {
-    if (fn_8007646C(&m_loopPath)) {
+    if (m_loopPath.IsValid()) {
         return 0;
     }
     if (m_player->m_status.Test(PlayerStatus::IgnoreAccel)) {
@@ -439,16 +439,16 @@ int Ground::fn_80082DF0(const Vector3 &inputDir) {
     return 2;
 }
 
-void Ground::fn_80082D9C(const UnkHandle_800ABCE8 &path) {
+void Ground::fn_80082D9C(const Path &path) {
     m_player->m_status.Set(PlayerStatus::IgnoreSearchPath);
-    fn_80076A58(&m_loopPath, path);
-    fn_800ABAA4(&m_loopPath, false);
+    m_loopPath = path;
+    m_loopPath.SetRotationBlend(false);
 }
 
 void Ground::fn_80082D4C() {
-    if (fn_8007646C(&m_loopPath)) {
+    if (m_loopPath.IsValid()) {
         m_player->m_status.Reset(PlayerStatus::IgnoreSearchPath);
-        fn_8007684C(&m_loopPath);
+        m_loopPath.Reset();
     }
 }
 

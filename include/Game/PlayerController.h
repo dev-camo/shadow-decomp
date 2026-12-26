@@ -7,8 +7,6 @@
 #include "boost/shared_ptr.hpp"
 #include "layout_check.h"
 
-struct UnkHandle_800ABCE8;
-
 namespace Player {
 
 namespace Control {
@@ -17,6 +15,7 @@ class InitializeArgs;
 } // namespace Control
 
 class ControllerImpl;
+class Path;
 
 /* Player::Controller (class name from RTTI, with Task as its only base): the task that runs the
  * player's current control, 0x30 bytes. Its state is a ControllerImpl (see
@@ -30,7 +29,7 @@ class Controller : public Task {
     virtual void Update(float dt);
 
     /* Returns the state's handle. */
-    UnkHandle_800ABCE8 *GetPathHandle();
+    Path *GetPath();
     /* Returns the state's HasShootingWeapon: true when the player has a weapon (m_weapon) whose
      * UnkSlot6 returns 1, 2, 3, 4 or 6. */
     bool HasShootingWeapon();

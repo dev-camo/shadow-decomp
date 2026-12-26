@@ -27,12 +27,6 @@ namespace Behavior {
 
 const char *ElectricCircuit::s_name = "ElectricCircuit";
 
-} // namespace Behavior
-} // namespace Player
-
-namespace Player {
-namespace Behavior {
-
 ElectricCircuit::ElectricCircuit(const boost::shared_ptr<PlayerBase> &player)
     : Behavior(player, s_name, Type::ElectricCircuit) {}
 
@@ -42,26 +36,12 @@ bool ElectricCircuit::CanInitialize(Type::Id, const InitializeArgs &) {
     return true;
 }
 
-} // namespace Behavior
-} // namespace Player
-
-/* Likely UnkHandle_800ABCE8's inline copy assignment (USA (GUPE8P) 0x80076A58); defined here as a
- * global extern "C" function under its placeholder name because PlayerBehaviorDarkSpin.cpp calls
- * it by that name. */
-extern "C" UnkHandle_800ABCE8 &fn_80076A58(UnkHandle_800ABCE8 *dst, const UnkHandle_800ABCE8 &src) {
-    dst->m_ptr = src.m_ptr;
-    return *dst;
-}
-
-namespace Player {
-namespace Behavior {
-
 void ElectricCircuit::Initialize(Type::Id, const InitializeArgs &args) {
     const InitializeArgsElectricCircuit &ecArgs =
         static_cast<const InitializeArgsElectricCircuit &>(args);
     m_player->DropHeldObject();
-    fn_80076A58(&m_handle, ecArgs.field_0x8);
-    fn_800ABAA4(&m_handle, ecArgs.field_0x10);
+    m_path = ecArgs.m_path;
+    m_path.SetRotationBlend(ecArgs.m_blendRotation);
     m_speed = m_player->field_0x18.Length();
     m_up = m_player->GetUp();
     m_player->m_status.Set(PlayerStatus::ElectricCircuit);
@@ -75,25 +55,12 @@ void ElectricCircuit::Initialize(Type::Id, const InitializeArgs &args) {
     m_state = 0;
 }
 
-} // namespace Behavior
-} // namespace Player
-
-/* Likely UnkHandle_800ABCE8's inline reset helper (USA (GUPE8P) 0x8007684C); defined here as a
- * global extern "C" function under its placeholder name because PlayerBehaviorDarkSpin.cpp and
- * PlayerController.cpp call it by that name. */
-extern "C" void fn_8007684C(UnkHandle_800ABCE8 *handle) {
-    handle->m_ptr.reset();
-}
-
-namespace Player {
-namespace Behavior {
-
 void ElectricCircuit::Finalize(Type::Id) {
     m_player->m_status.Reset(PlayerStatus::ElectricCircuit);
     m_player->m_status.Reset(PlayerStatus::IgnoreSearchPath);
     m_player->m_status.Reset(PlayerStatus::NoChaosPower);
     m_player->m_status.Reset(PlayerStatus::KeepRotation);
-    fn_8007684C(&m_handle);
+    m_path.Reset();
     float zeroRad = DegreesToRadians(0.0f);
     m_player->m_rotation.x = zeroRad;
     m_player->m_rotation.z = zeroRad;
@@ -144,22 +111,9 @@ void ElectricCircuit::Update(float dt) {
     }
 }
 
-} // namespace Behavior
-} // namespace Player
-
-/* Likely UnkHandle_800ABCE8's inline validity test (USA (GUPE8P) 0x8007646C); defined here as a
- * global extern "C" function under its placeholder name because PlayerBehaviorDarkSpin.cpp calls
- * it by that name. */
-extern "C" bool fn_8007646C(const UnkHandle_800ABCE8 *handle) {
-    return handle->m_ptr.get() != 0;
-}
-
-namespace Player {
-namespace Behavior {
-
 bool ElectricCircuit::fn_80076390(float dt) {
     m_speed += 0.05f * (s_maxSpeed - m_speed);
-    if (fn_8007646C(&m_handle) && fn_800ABB14(&m_handle, dt * m_speed)) {
+    if (m_path.IsValid() && m_path.Move(dt * m_speed)) {
         fn_80076318(dt);
     } else {
         return false;
@@ -172,7 +126,7 @@ bool ElectricCircuit::fn_80076390(float dt) {
 
 void ElectricCircuit::fn_80076318(float) {
     Vector3 pos;
-    fn_800ABAE8(&m_handle, &pos, &m_forward, &m_up);
+    m_path.GetTransform(&pos, &m_forward, &m_up);
     m_player->m_position = pos;
     m_player->m_rotation = fn_8040F364(m_forward, m_up);
 }
