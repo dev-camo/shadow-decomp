@@ -2,6 +2,7 @@
  * the skin stream format, and the plugin attachment. */
 #include "rw/rpmatfx.h"
 #include "rw/rpskin.h"
+#include <stdint.h>
 #include <string.h>
 
 #define rpID_TOONPLUGIN 0x12E /* (inferred) */
@@ -116,7 +117,7 @@ static RwBool SkinCreateSkinData(RpSkin *skin, RwUInt32 numBones, RwUInt32 numUs
     skin->boneData.numUsedBones = numUsedBones;
     skin->boneData.usedBoneList = skin->unaligned;
     skin->boneData.invBoneToSkinMat =
-        (RwMatrix *)(((RwUInt32)skin->boneData.usedBoneList + numUsedBones + 15) & ~15);
+        (RwMatrix *)(((uintptr_t)skin->boneData.usedBoneList + numUsedBones + 15) & ~(uintptr_t)15);
     skin->vertexMaps.matrixIndices = (RwUInt32 *)(skin->boneData.invBoneToSkinMat + numBones);
     skin->vertexMaps.matrixWeights =
         (RwMatrixWeights *)(skin->vertexMaps.matrixIndices + numVertices);
@@ -198,7 +199,7 @@ static void *SkinOpen(void *instance, RwInt32 offsetInObject, RwInt32 sizeInObje
             RwMalloc(size, rwMEMHINTDUR_GLOBAL | rpID_SKINPLUGIN);
         memset(_rpSkinGlobals.matrixCache.unaligned, 0, size);
         _rpSkinGlobals.matrixCache.aligned =
-            (RwMatrix *)(((RwUInt32)_rpSkinGlobals.matrixCache.unaligned + 15) & ~15);
+            (RwMatrix *)(((uintptr_t)_rpSkinGlobals.matrixCache.unaligned + 15) & ~(uintptr_t)15);
     }
     _rpSkinGlobals.module.numInstances++;
     return instance;
