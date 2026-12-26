@@ -17,10 +17,11 @@ class Phase : public StageSequenceBase {
     struct Impl;
 
     /* Allocates the 0x18-byte Impl (storing null on allocation failure). Impl::Impl switches on
-     * lbl_80584720.field_0x20: 0 resets hard-mode stage index to 0 and lives to 3; 1 compares the
-     * stage index as u32 against 23 (resetting index and lives to 0 when the saved index is < 0
-     * or >= 23); any other mode leaves the stage index untouched and requires it to be in 0..22
-     * before indexing the 23-stage table unchecked. Then creates the initial StageManager.
+     * g_stageSequenceArgs.m_hardStart: HARD_NEW resets hard-mode stage index to 0 and lives to 3;
+     * HARD_RESUME compares the stage index as u32 against 23 (resetting index and lives to 0 when
+     * the saved index is < 0 or >= 23); any other value leaves the stage index untouched and
+     * requires it to be in 0..22 before indexing the 23-stage table unchecked. Then creates the
+     * initial StageManager.
      * Update() and RequestExit() dereference m_impl (and its owned stage session in states 0/1 and
      * RequestExit) without null checks, so those allocations must succeed before polling this
      * phase. */

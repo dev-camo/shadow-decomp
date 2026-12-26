@@ -51,7 +51,7 @@ void FlashbackAction::fn_8017458C() {
         if (UnkObject_801723E0::Instance()->field_0x0 != 0) {
             break;
         }
-        m_entry = lbl_80584720.m_flashbackQueue.Front();
+        m_entry = g_stageSequenceArgs.m_flashbackQueue.Front();
         if (m_entry != 0 && m_entry->stageId != 0) {
             if (m_entry->stageId == g_gameState.currentStage.stageId) {
                 m_state = 1;
@@ -65,7 +65,7 @@ void FlashbackAction::fn_8017458C() {
     case 1:
         if (fn_80177CB8()) {
             UnkObject_801723E0::Instance()->StartEvent(m_entry->eventId);
-            lbl_80584720.m_flashbackQueue.Pop();
+            g_stageSequenceArgs.m_flashbackQueue.Pop();
             m_state = 0;
         }
         break;

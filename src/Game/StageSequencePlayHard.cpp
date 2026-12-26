@@ -15,7 +15,8 @@
 #include <dolphin/types.h>
 #include "layout_check.h"
 
-static s32 lbl_8055F600[23] = {
+/* The 23 Expert Mode stage record indices (name inferred). */
+static s32 s_hardModeStages[23] = {
     5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27,
 };
 
@@ -40,15 +41,15 @@ CHECK_SIZEOF(StageSequence::PlayHard::Phase::Impl, 0x18);
 
 Phase::Impl::Impl() : m_saveTask(0) {
     UnkObject_800BB74C *save = UnkObject_800BB74C::Instance();
-    switch (lbl_80584720.field_0x20) {
-    case 0: {
+    switch (g_stageSequenceArgs.m_hardStart) {
+    case StageSequenceArgs::HARD_NEW: {
         save->field_0x0.field_0x30.progress.field_0x6C = 0;
         save->field_0x0.field_0x30.progress.field_0x70 = 0;
         UnkObject_800BB74C *resetSave = UnkObject_800BB74C::Instance();
         resetSave->field_0x0.field_0x30.progress.field_0x70 = 3;
         break;
     }
-    case 1:
+    case StageSequenceArgs::HARD_RESUME:
         if (static_cast<u32>(save->field_0x0.field_0x30.progress.field_0x6C) >= 23) {
             save->field_0x0.field_0x30.progress.field_0x6C = 0;
             save->field_0x0.field_0x30.progress.field_0x70 = 0;
@@ -60,7 +61,7 @@ Phase::Impl::Impl() : m_saveTask(0) {
     Fill<u8>(g_gameState.displayFlags.isShown, 1, 3);
     m_stage = boost::shared_ptr<StageBase::Base>(new StageManager(
         UnkObject_800B74B4::Instance()
-            ->GetRecord(lbl_8055F600[save->field_0x0.field_0x30.progress.field_0x6C])
+            ->GetRecord(s_hardModeStages[save->field_0x0.field_0x30.progress.field_0x6C])
             ->field_0x0,
         false));
     m_state = 0;
@@ -102,7 +103,7 @@ void Phase::Impl::UpdatePlaying() {
             Fill<u8>(g_gameState.displayFlags.isShown, 1, 3);
             m_stage = boost::shared_ptr<StageBase::Base>(new StageManager(
                 UnkObject_800B74B4::Instance()
-                    ->GetRecord(lbl_8055F600[save->field_0x0.field_0x30.progress.field_0x6C])
+                    ->GetRecord(s_hardModeStages[save->field_0x0.field_0x30.progress.field_0x6C])
                     ->field_0x0,
                 false));
         } else {

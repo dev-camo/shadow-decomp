@@ -12,7 +12,7 @@
 #include "Game/GameState.h"
 #include "Game/UnkObject_801E59B8.h"
 
-UnkGlobal_80584720 lbl_80584720;
+StageSequenceArgs g_stageSequenceArgs;
 
 namespace StageSequence {
 

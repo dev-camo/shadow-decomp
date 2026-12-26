@@ -98,9 +98,10 @@ CHECK_SIZEOF(Phase::phaseImpl, 0x4C);
 
 static const char *s_projectName = "csdFiles/BattleMode";
 
-/* The three 2P battle stage ids that StartThreeMatches writes to field_0x10 of lbl_80584720 and
- * StartSingleMatch picks one of for field_0x0C (passed to StageManager in
- * StageSequencePlay2POnce and StageSequencePlay2PThree; name inferred). */
+/* The three 2P battle stage ids that StartThreeMatches writes to
+ * g_stageSequenceArgs.m_battleThreeStageIds and StartSingleMatch picks one of for
+ * m_battleOnceStageId (passed to StageManager in StageSequencePlay2POnce and
+ * StageSequencePlay2PThree; name inferred). */
 static const int s_stageIds[3] = {800, 801, 802};
 
 Phase::phaseImpl::phaseImpl() : m_state(STATE_LOAD) {
@@ -724,7 +725,7 @@ void Phase::phaseImpl::UpdateDisplay() {
 void Phase::phaseImpl::StartSingleMatch() {
     UnkObject_801E59B8::Instance()->SetNextMode(UnkObject_801E59B8::MODE_STAGESEQUENCE);
     StageSequence::Manager::SetNextMode(StageSequence::Manager::MODE_2P_ONCE);
-    lbl_80584720.SetField0x0C(s_stageIds[m_settings.Get().matchOption - 1]);
+    g_stageSequenceArgs.SetBattleOnceStageId(s_stageIds[m_settings.Get().matchOption - 1]);
     g_gameState.sequence.Reset();
     Fill<u8>(g_gameState.displayFlags.isShown, 1, 3);
 }
@@ -734,7 +735,7 @@ void Phase::phaseImpl::StartThreeMatches() {
     UnkObject_801E59B8::Instance()->SetNextMode(UnkObject_801E59B8::MODE_STAGESEQUENCE);
     StageSequence::Manager::SetNextMode(StageSequence::Manager::MODE_2P_THREE);
     for (int i = 0; i < 3; i++) {
-        lbl_80584720.field_0x10[i] = s_stageIds[i];
+        g_stageSequenceArgs.m_battleThreeStageIds[i] = s_stageIds[i];
     }
     g_gameState.sequence.Reset();
     Fill<u8>(g_gameState.displayFlags.isShown, 1, 3);

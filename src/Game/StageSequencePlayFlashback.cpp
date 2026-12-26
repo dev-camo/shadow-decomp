@@ -55,13 +55,13 @@ bool Phase::Impl::Update() {
 
     if (!m_isCancelling) {
         m_stage.reset();
-        FlashbackEntry *entry = lbl_80584720.m_flashbackQueue.Front();
+        FlashbackEntry *entry = g_stageSequenceArgs.m_flashbackQueue.Front();
         if (entry != 0) {
             if (entry->stageId == 0) {
                 char filename[32];
                 sprintf(filename, "E%04d.sfd", entry->eventId);
                 m_stage = boost::shared_ptr<StageBase::Base>(new StageMovie(filename));
-                lbl_80584720.m_flashbackQueue.Pop();
+                g_stageSequenceArgs.m_flashbackQueue.Pop();
             } else {
                 Fill<u8>(g_gameState.displayFlags.isShown, 0, 3);
                 m_stage =
@@ -81,9 +81,9 @@ bool Phase::Impl::BuildQueue() {
     s32 branch = 0;
     s32 routePos = 1;
     s8 routeStages[8];
-    s32 routeId = lbl_80584720.field_0x228;
+    s32 routeId = g_stageSequenceArgs.m_flashbackRouteId;
     fn_801E515C(UnkObject_800BB74C::Instance(), routeStages, routeId);
-    lbl_80584720.m_flashbackQueue.Clear();
+    g_stageSequenceArgs.m_flashbackQueue.Clear();
 
     s32 prevStage = -1;
     s32 curStage = 5;
@@ -100,7 +100,7 @@ bool Phase::Impl::BuildQueue() {
             FlashbackEntry item;
             item.eventId = ev.movie.eventId;
             item.stageId = ev.movie.stageId;
-            lbl_80584720.m_flashbackQueue.Push(item);
+            g_stageSequenceArgs.m_flashbackQueue.Push(item);
         }
 
         prevStage = curStage;

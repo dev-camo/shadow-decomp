@@ -618,12 +618,12 @@ bool Phase::phaseImpl::LoadProject() {
     return false;
 }
 
-/* Continues the story: requests the story stage sequence with "continue" (field_0x04 of
- * lbl_80584720 = 1) and resets the stage records (name inferred). */
+/* Continues the story: requests the story stage sequence with STORY_CONTINUE and resets the stage
+ * records (name inferred). */
 void Phase::phaseImpl::ContinueStory() {
     UnkObject_801E59B8::Instance()->SetNextMode(UnkObject_801E59B8::MODE_STAGESEQUENCE);
     StageSequence::Manager::SetNextMode(StageSequence::Manager::MODE_STORY);
-    lbl_80584720.field_0x04 = 1;
+    g_stageSequenceArgs.m_storyStart = StageSequenceArgs::STORY_CONTINUE;
     g_gameState.sequence.Reset();
     Fill<u8>(g_gameState.displayFlags.isShown, 1, 3);
 }

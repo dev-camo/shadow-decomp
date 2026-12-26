@@ -30,22 +30,24 @@ namespace PlayStory {
  *   completion), then waits for SaveMessageManager::IsHidden before returning false.
  *
  * Preconditions and original quirks:
- * - Constructor requires UnkObject_800BB74C::Instance() non-null and lbl_80584720.field_0x04 in
- *   0..2 (Impl::Impl() assigns m_prevStageId and m_nextStageId only for modes 0, 1, and 2, and
- *   state 0 reads them immediately). In continue mode (field_0x04 == 1), story->field_0x0 must be
- *   in 1..0x17 and both indexed stage records must be in 0..0x3A.
+ * - Constructor requires UnkObject_800BB74C::Instance() non-null and
+ *   g_stageSequenceArgs.m_storyStart to be STORY_NEW, STORY_CONTINUE, or STORY_LAST (Impl::Impl()
+ *   assigns m_prevStageId and m_nextStageId only for those three values, and state 0 reads them
+ *   immediately). For STORY_CONTINUE, story->field_0x0 must be in 1..0x17 and both indexed stage
+ *   records must be in 0..0x3A.
  * - RequestExit() dereferences m_impl and m_stage directly without null checks, even though
  *   construction and several transitions leave m_stage empty; callers may invoke RequestExit()
  *   only while m_stage holds a live stage, movie, route display, or staffroll.
  * - AdvanceStage requires g_gameState.currentStage.stageIndex in 0..0x3A and any non-(-2) next
  *   stage index in 0..0x3A.
  * - SelectStaffroll requires UnkObject_800BB74C::Instance() non-null and routeId in 0..325 when
- *   field_0x04 != 2. For a normal route (field_0x04 != 2), SelectStaffroll calls Set(ending) on the
- *   save data's 16-bit ending-flags word BEFORE testing whether that returned word is zero: for any
- *   ending in 0..9, this immediately sets the ending bit in save data (before StartSave later runs
- *   and sets it again) and makes the zero check false, so *outFirstTime is written as 0 rather than
- *   1. When field_0x04 == 2 (Last Story), SelectStaffroll returns 4 without writing *outFirstTime,
- *   so UpdatePostEvents forwards the uninitialized local int to StageStaffroll(4, firstTime).
+ *   m_storyStart != STORY_LAST. For a normal route (m_storyStart != STORY_LAST), SelectStaffroll
+ *   calls Set(ending) on the save data's 16-bit ending-flags word BEFORE testing whether that
+ *   returned word is zero: for any ending in 0..9, this immediately sets the ending bit in save
+ *   data (before StartSave later runs and sets it again) and makes the zero check false, so
+ *   *outFirstTime is written as 0 rather than 1. When m_storyStart == STORY_LAST, SelectStaffroll
+ *   returns 4 without writing *outFirstTime, so UpdatePostEvents forwards the uninitialized local
+ *   int to StageStaffroll(4, firstTime).
  * - StartSave / UpdateSave: requires RenderLevelManager::Instance() non-null; m_saveTask and its
  *   inner object must remain live until m_saveTask->IsCycleFinished() returns true. If
  *   SaveCycle::CycleTask allocation fails (null), UpdateSave polls SaveMessageManager::IsHidden

@@ -51,8 +51,8 @@ CHECK_SIZEOF(StageSequence::PlayStory::Phase::Impl, 0x24);
 
 Phase::Impl::Impl() : m_state(0), m_saveTask(0), m_skipNextFlag(false) {
     UnkObject_800BB74C *save = UnkObject_800BB74C::Instance();
-    switch (lbl_80584720.field_0x04) {
-    case 0: {
+    switch (g_stageSequenceArgs.m_storyStart) {
+    case StageSequenceArgs::STORY_NEW: {
         m_nextStageId = 100;
         save->field_0x0.field_0x30.progress.field_0x0 = 0;
         save->field_0x0.field_0x30.progress.field_0x4[0] = 5;
@@ -64,7 +64,7 @@ Phase::Impl::Impl() : m_state(0), m_saveTask(0), m_skipNextFlag(false) {
         }
         break;
     }
-    case 1: {
+    case StageSequenceArgs::STORY_CONTINUE: {
         UnkProgress_801E5040 *story = &save->field_0x0.field_0x30.progress;
         m_nextStageId = UnkObject_800B74B4::Instance()
                             ->GetRecord(story->field_0x4[story->field_0x0])
@@ -77,7 +77,7 @@ Phase::Impl::Impl() : m_state(0), m_saveTask(0), m_skipNextFlag(false) {
         }
         break;
     }
-    case 2: {
+    case StageSequenceArgs::STORY_LAST: {
         m_nextStageId = 700;
         m_prevStageId = -1;
         UnkObject_800BB74C *resetSave = UnkObject_800BB74C::Instance();
@@ -214,7 +214,7 @@ bool Phase::Impl::AdvanceStage(int status) {
         nextIdx = rec->field_0x1C[2][0];
         break;
     case 6:
-        if (lbl_80584720.field_0x04 != 2) {
+        if (g_stageSequenceArgs.m_storyStart != StageSequenceArgs::STORY_LAST) {
             int sub;
             switch (save->field_0x0.field_0x30.progress.field_0x68) {
             case 3:
@@ -295,7 +295,7 @@ bool Phase::Impl::StartSave() {
     bool started = false;
     UnkObject_800BB74C *save = UnkObject_800BB74C::Instance();
     if (save != 0) {
-        if (lbl_80584720.field_0x04 != 2) {
+        if (g_stageSequenceArgs.m_storyStart != StageSequenceArgs::STORY_LAST) {
             int routeId = fn_801E5040(UnkObject_800BB74C::Instance());
             if (routeId < 0) {
                 routeId = 0;
@@ -345,7 +345,7 @@ bool Phase::Impl::UpdateSave() {
 }
 
 int Phase::Impl::SelectStaffroll(int *outFirstTime) {
-    if (lbl_80584720.field_0x04 != 2) {
+    if (g_stageSequenceArgs.m_storyStart != StageSequenceArgs::STORY_LAST) {
         UnkObject_800BB74C *save = UnkObject_800BB74C::Instance();
         int routeId = fn_801E5040(save);
         s8 routeStages[8];
