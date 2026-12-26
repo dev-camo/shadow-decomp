@@ -45,7 +45,7 @@ static const LauncherArchiveEntry s_launcherEntries[] = {
     {0, s_bossEffectPaths, 0x1C, 0x2C},
 };
 
-/* Static table of four launcher slots (lbl_80581394). */
+/* Static table of four launcher slots. */
 static boost::shared_ptr<Effect::PJS::Launcher> s_launchers[4];
 
 void fn_801D2DE8(int index) {
@@ -56,23 +56,23 @@ void fn_801D2DE8(int index) {
             return;
         }
         if (!s_launchers[index]) {
-            s_launchers[index] = fn_80304F40(
+            s_launchers[index] = Effect::PJS::Launcher::Create(
                 s_launcherEntries[index].stagePaths[stageId - s_launcherEntries[index].minStageId]);
         }
     } else {
         if (!s_launchers[index]) {
-            s_launchers[index] = fn_80304F40(s_launcherEntries[index].path);
+            s_launchers[index] = Effect::PJS::Launcher::Create(s_launcherEntries[index].path);
         }
     }
     if (s_launchers[index]) {
-        s_launchers[index]->field_0x10++;
+        s_launchers[index]->m_refCount++;
     }
 }
 
 void fn_801D2D14(int index) {
     if (s_launchers[index]) {
-        s_launchers[index]->field_0x10--;
-        if (s_launchers[index]->field_0x10 == 0) {
+        s_launchers[index]->m_refCount--;
+        if (s_launchers[index]->m_refCount == 0) {
             s_launchers[index].reset();
         }
     }
@@ -86,39 +86,39 @@ bool fn_801D2C64(int index) {
     if (s_launchers[index].get() == 0) {
         return false;
     } else {
-        return fn_803052B4(s_launchers[index].get());
+        return s_launchers[index]->IsLoaded();
     }
 }
 
 boost::weak_ptr<Effect::System::EffectElement> fn_801D2C28(int index, const Matrix34 *matrix,
                                                            int id, const float *timeScale) {
-    return fn_80305900(s_launchers[index].get(), matrix, id, timeScale);
+    return s_launchers[index]->LaunchFollowingMatrix(matrix, id, timeScale);
 }
 
 boost::weak_ptr<Effect::System::EffectElement> fn_801D2BEC(int index, const Vector3 *translation,
                                                            const Vector3 *rotation, int id,
                                                            const float *timeScale) {
-    return fn_803057EC(s_launchers[index].get(), translation, rotation, id, timeScale);
+    return s_launchers[index]->LaunchFollowingTransform(translation, rotation, id, timeScale);
 }
 
 boost::weak_ptr<Effect::System::EffectElement> fn_801D2BB0(int index, int id,
                                                            const float *timeScale) {
-    return fn_803056F8(s_launchers[index].get(), id, timeScale);
+    return s_launchers[index]->Launch(id, timeScale);
 }
 
 boost::weak_ptr<Effect::System::EffectElement> fn_801D2B74(int index, const Matrix34 *matrix,
                                                            int id, const float *timeScale) {
-    return fn_803055F8(s_launchers[index].get(), matrix, id, timeScale);
+    return s_launchers[index]->LaunchAtMatrix(matrix, id, timeScale);
 }
 
 boost::weak_ptr<Effect::System::EffectElement> fn_801D2B38(int index, const Vector3 *position,
                                                            const UnkRotation3 *rotation, int id,
                                                            const float *timeScale) {
-    return fn_803054D0(s_launchers[index].get(), position, rotation, id, timeScale);
+    return s_launchers[index]->LaunchAtRotation(position, rotation, id, timeScale);
 }
 
 boost::weak_ptr<Effect::System::EffectElement> fn_801D2AFC(int index, const Vector3 &position,
                                                            const Vector3 *direction, int id,
                                                            const float *timeScale) {
-    return fn_8030536C(s_launchers[index].get(), &position, direction, id, timeScale);
+    return s_launchers[index]->LaunchAtDirection(&position, direction, id, timeScale);
 }

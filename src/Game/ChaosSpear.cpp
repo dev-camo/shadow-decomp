@@ -94,7 +94,7 @@ float ChaosSpear::fn_8005C0CC(const Vector3 &arg) {
      * fn_8034DF48 and requests effect 0xF at the scale 1; a shorter one requests sound 0x812E,
      * passes 0 and requests effect 0 at the scale 1 + charge. fn_8034DF48 is called only when the
      * owner locks again; AudioManager::Play plays the sound only when it obtains a sound object,
-     * and fn_803055F8 applies the matrix only when the effect locks. */
+     * and Launcher::LaunchAtMatrix applies the matrix only when the effect locks. */
     float scale;
     int object;
     int sound;
@@ -126,7 +126,7 @@ float ChaosSpear::fn_8005C0CC(const Vector3 &arg) {
     matrix.RotateX(rotation.x);
     matrix.RotateZ(rotation.z);
     matrix.Scale(scale, scale, scale);
-    fn_803055F8(m_launcher.get(), &matrix, effect, fn_8005E4B8(charInfo));
+    m_launcher->LaunchAtMatrix(&matrix, effect, fn_8005E4B8(charInfo));
 
     fn_8005EB94(1);
     m_charge = 0.0f;
@@ -169,7 +169,7 @@ void ChaosSpear::StartEffect() {
     boost::shared_ptr<CharInfo> charInfo(GetOwner().lock());
 
     if (charInfo.get() != 0) {
-        m_effect = fn_80305900(m_launcher.get(), &m_matrix, 9, fn_8005E4B8(charInfo));
+        m_effect = m_launcher->LaunchFollowingMatrix(&m_matrix, 9, fn_8005E4B8(charInfo));
     }
 }
 

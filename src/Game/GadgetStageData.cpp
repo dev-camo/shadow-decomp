@@ -51,7 +51,7 @@ void fn_80168E64(void) {
 
     files = FileManager::Instance();
     if (files->m_exists(effectPath)) {
-        s_stageLaunchInfo = fn_80304F40(effectPath);
+        s_stageLaunchInfo = Effect::PJS::Launcher::Create(effectPath);
     }
 }
 

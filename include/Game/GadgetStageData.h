@@ -21,9 +21,9 @@ extern "C" {
  * true for that path, passes a ResourceOneFileReq for it with g_resourceRequests (or a null
  * resource when the allocation fails) to ResourceManager::Register with RESOURCE_STAGE_GADGET. It
  * then formats "stg%04d/stg%04d_fx.one" the same way and, when that path passes the same test,
- * stores the launcher fn_80304F40 creates for it as the launch info that fn_80168A50, fn_80168B38
- * and fn_80168C48 use. Its second hook releases that launch info and calls ResourceManager::Remove
- * with RESOURCE_STAGE_GADGET. */
+ * stores the launcher Effect::PJS::Launcher::Create creates for it as the launch info that
+ * fn_80168A50, fn_80168B38 and fn_80168C48 use. Its second hook releases that launch info and
+ * calls ResourceManager::Remove with RESOURCE_STAGE_GADGET. */
 void fn_80168FF4(void);
 void fn_80168FF0(void);
 void fn_80168E64(void);

@@ -46,8 +46,8 @@ class ChaosSpear : public WeaponGunBase {
 
     /* Stops the charge effect when it still exists and releases it (name inferred). */
     void StopEffect();
-    /* When the owner locks, requests the charge effect (id 9) at m_matrix through fn_80305900
-     * (name inferred). */
+    /* When the owner locks, requests the charge effect (id 9) at m_matrix through
+     * Effect::PJS::Launcher::LaunchFollowingMatrix (name inferred). */
     void StartEffect();
     /* Sets m_matrix to the owner's position and rotation when the owner locks (name inferred). */
     void UpdateMatrix();
