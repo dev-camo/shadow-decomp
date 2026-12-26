@@ -87,8 +87,8 @@ void SetBKTank::Initialize() {
 
     if (boost::shared_ptr<CharaColliAttack> attack = attackRef.lock()) {
         attack->fn_80054DD0(1, 1.0f, 1,
-                            AttackCallback(boost::bind(&SetBKTank::fn_8031F908, this, _1)),
-                            AttackCallback(boost::bind(&SetBKTank::fn_8031F904, this, _1)));
+                            AttackCallback(boost::bind(&SetBKTank::OnHitBefore, this, _1)),
+                            AttackCallback(boost::bind(&SetBKTank::OnHitAfter, this, _1)));
     }
 
     boost::shared_ptr<CharaColliBase> probe =
@@ -101,8 +101,8 @@ void SetBKTank::Initialize() {
 
     if (boost::shared_ptr<CharaColliAttack> attack = attackRef.lock()) {
         attack->fn_80054DD0(0, 1.0f, 1,
-                            AttackCallback(boost::bind(&SetBKTank::fn_8031F908, this, _1)),
-                            AttackCallback(boost::bind(&SetBKTank::fn_8031F904, this, _1)));
+                            AttackCallback(boost::bind(&SetBKTank::OnHitBefore, this, _1)),
+                            AttackCallback(boost::bind(&SetBKTank::OnHitAfter, this, _1)));
         attack->fn_80096B64(1, AttackCallback(boost::bind(&SetBKTank::OnAttack, this, _1)));
     }
 
@@ -354,13 +354,13 @@ void SetBKTank::UnkSlot7() {}
 
 void SetBKTank::UnkSlot8() {}
 
-void SetBKTank::fn_8031F908(AttackCallbackParam &param) {
+void SetBKTank::OnHitBefore(AttackCallbackParam &param) {
     param.field_0x34 = Vector3(0.0f, 1.0f, 0.0f);
     param.field_0x4C = 1.0f;
     param.m_damage = 1.0f;
 }
 
-void SetBKTank::fn_8031F904(AttackCallbackParam &param) {}
+void SetBKTank::OnHitAfter(AttackCallbackParam &param) {}
 
 void SetBKTank::OnAttack(AttackCallbackParam &param) {
     param.field_0x54 = 5;
@@ -510,36 +510,36 @@ void SetBKTank::OnCommand(CharCommand &command) {}
  * Matching workaround: defined here rather than at the top of the file. The original's .sbss has
  * it (USA (GUPE8P) 0x805F0B24) after the three one-byte objects that the boost function code
  * emitted for Initialize uses (0x805F0B18-0x805F0B20) and before the one of the shared_ptr
- * constructor that fn_8031EBEC uses (0x805F0B28); defined at the top it comes before them. Revisit
- * if the original order of the file's definitions is found. */
+ * constructor that CreateController uses (0x805F0B28); defined at the top it comes before them.
+ * Revisit if the original order of the file's definitions is found. */
 static BKTankController::Controller *s_controller;
 
-extern "C" void fn_8031EBEC(void) {
-    boost::shared_ptr<PathObject> object = boost::shared_ptr<PathObject>(new BKTank::SetBKTank());
+namespace BKTank {
+
+void CreateController() {
+    boost::shared_ptr<PathObject> object = boost::shared_ptr<PathObject>(new SetBKTank());
 
     Task *parent = TaskManager::Instance()->GetTaskRoot(9);
 
     s_controller = new BKTankController::Controller(parent, object);
 }
 
-extern "C" void fn_8031EBA4(void) {
+void DestroyController() {
     if (s_controller != 0) {
         delete s_controller;
         s_controller = 0;
     }
 }
 
-extern "C" void fn_8031EBA0(void) {}
+void ResumeController() {}
 
-extern "C" void fn_8031EB54(void) {
+void RestartController() {
     if (s_controller != 0) {
         delete s_controller;
         s_controller = 0;
     }
-    fn_8031EBEC();
+    CreateController();
 }
-
-namespace BKTank {
 
 Matrix34 SetBKTank::GetNodeMatrix() {
     boost::weak_ptr<_stMtnPlayWork> motion = m_model->GetMotionPlayWork(0);
