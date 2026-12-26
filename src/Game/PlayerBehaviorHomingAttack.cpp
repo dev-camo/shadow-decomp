@@ -96,8 +96,8 @@ void HomingAttack::Update(float dt) {
 
     TurnToTarget(dt);
     Vector3 forward(m_player->GetForward());
-    m_player->field_0x24 += forward * 1000.0f;
-    m_player->field_0x18 = forward * m_player->field_0x18.Length();
+    m_player->m_acceleration += forward * 1000.0f;
+    m_player->m_velocity = forward * m_player->m_velocity.Length();
     m_player->UpdatePosition();
     MoveWithCollision(m_player, 0);
 }

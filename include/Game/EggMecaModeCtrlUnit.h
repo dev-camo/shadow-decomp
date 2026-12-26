@@ -431,9 +431,9 @@ class EggMecaModeCtrlUnit_DASH : public EggMecaCtrlUnit {
         Vector3 velocity(lbl_805E07A0);
         fn_801F8040(&velocity.x, &velocity.z, m_eggMecaParam->m_charInfo->m_rotation.y,
                     -m_eggMecaParam->m_params.dashAcceleration);
-        m_eggMecaParam->m_charInfo->field_0x18.y = 0.0f;
+        m_eggMecaParam->m_charInfo->m_velocity.y = 0.0f;
         fn_804103E8(&m_eggMecaParam->m_charInfo->m_position,
-                    &m_eggMecaParam->m_charInfo->field_0x18, &velocity,
+                    &m_eggMecaParam->m_charInfo->m_velocity, &velocity,
                     m_eggMecaParam->m_params.dashDrag, g_gameState.frameTime.character.time);
         CheckDashEnd();
         AudioManager::Instance()->Play(0x7C2F, &m_eggMecaParam->m_charInfo->m_position, this,
@@ -752,7 +752,7 @@ class EggMecaModeCtrlUnit_ATK_JUMP : public EggMecaCtrlUnit {
         if (current == (u16)(param->field_0x44 + EggMecaModeCtrlUnit::MOTION_JUMP_START)) {
             if (stMtnControlWorkFlag(param->field_0x3C, 0, 3, ST_MTN_FLAG_CTRL_READ)) {
                 param = m_eggMecaParam;
-                if (CalcJumpVelocity(&param->m_charInfo->field_0x18,
+                if (CalcJumpVelocity(&param->m_charInfo->m_velocity,
                                      param->m_targetDistance - param->m_params.landingDistance,
                                      param->m_params.jumpHeight, param->m_charInfo->m_rotation.y,
                                      param->m_params.gravity)) {
@@ -762,20 +762,21 @@ class EggMecaModeCtrlUnit_ATK_JUMP : public EggMecaCtrlUnit {
                                              m_eggMecaParam->field_0x44 +
                                                  EggMecaModeCtrlUnit::MOTION_JUMP);
                     stMtnRequestBlendFrame(m_eggMecaParam->field_0x3C, 0, 10.0f);
-                    m_eggMecaParam->m_charInfo->field_0x24 =
+                    m_eggMecaParam->m_charInfo->m_acceleration =
                         Vector3(0.0f, -m_eggMecaParam->m_params.gravity, 0.0f);
                     fn_804103E8(&m_eggMecaParam->m_charInfo->m_position,
-                                &m_eggMecaParam->m_charInfo->field_0x18,
-                                &m_eggMecaParam->m_charInfo->field_0x24, 0.0f,
+                                &m_eggMecaParam->m_charInfo->m_velocity,
+                                &m_eggMecaParam->m_charInfo->m_acceleration, 0.0f,
                                 g_gameState.frameTime.character.time);
                 }
             }
         } else if (current == (u16)(param->field_0x44 + EggMecaModeCtrlUnit::MOTION_JUMP)) {
-            fn_804103E8(&param->m_charInfo->m_position, &param->m_charInfo->field_0x18,
-                        &param->m_charInfo->field_0x24, 0.0f, g_gameState.frameTime.character.time);
+            fn_804103E8(&param->m_charInfo->m_position, &param->m_charInfo->m_velocity,
+                        &param->m_charInfo->m_acceleration, 0.0f,
+                        g_gameState.frameTime.character.time);
             if (m_eggMecaParam->m_charInfo->m_position.y <= 0.0f) {
                 m_eggMecaParam->m_charInfo->m_position.y = 0.0f;
-                m_eggMecaParam->m_charInfo->field_0x18.y = 0.0f;
+                m_eggMecaParam->m_charInfo->m_velocity.y = 0.0f;
                 stMtnPrepareBlendWithTarget(m_eggMecaParam->field_0x3C, ST_MTN_BLEND_TYPE_TRANS, -1,
                                             -1);
                 stMtnRequestSingleMotion(m_eggMecaParam->field_0x3C,

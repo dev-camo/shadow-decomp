@@ -38,8 +38,8 @@ using SonicteamUSA::System::CharaColli::AttackCallbackParam;
 using SonicteamUSA::System::CharaColli::CharaColliAttack;
 using SonicteamUSA::System::CharaColli::CharaColliBase;
 
-/* The length of the character info's velocity (field_0x18) above which UpdateSound requests the
- * move sound (name inferred). */
+/* The length of the character info's m_velocity above which UpdateSound requests the move sound
+ * (name inferred). */
 static const float s_moveSoundSpeed = MetersToUnits(0.05f);
 
 /* value modulo divisor rounded to the nearest integer, or 0 unless divisor >= 0.5 (so also for
@@ -489,12 +489,12 @@ void FootingMovable::UpdateSound(float dt) {
             m_flags.Reset(FLAG_SOUND_START);
         } else {
             if (fn_8000A950(dt)) {
-                m_charInfo->field_0x18 = lbl_805E07A0;
+                m_charInfo->m_velocity = lbl_805E07A0;
             } else {
-                m_charInfo->field_0x18 = (m_charInfo->m_position - m_lastPosition) * (1.0f / dt);
+                m_charInfo->m_velocity = (m_charInfo->m_position - m_lastPosition) * (1.0f / dt);
             }
 
-            if (m_charInfo->field_0x18.Length() > s_moveSoundSpeed) {
+            if (m_charInfo->m_velocity.Length() > s_moveSoundSpeed) {
                 if (m_sound.m_owner == 0) {
                     m_sound = PlayLoopFollowingByTable(m_moveSound, &m_charInfo->m_position, this);
                 }

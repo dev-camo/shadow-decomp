@@ -93,7 +93,7 @@ const char *SetAngleCommand::fn_801D9CA8() const {
 
 void ClrVelocityCommand::fn_801D9CFC(boost::weak_ptr<CharInfo> receiver) {
     if (boost::shared_ptr<CharInfo> info = receiver.lock()) {
-        info.get()->field_0x18.Clear();
+        info.get()->m_velocity.Clear();
         m_flags |= FLAG_RECEIVED;
     }
 }
@@ -104,7 +104,7 @@ const char *ClrVelocityCommand::fn_801D9CA8() const {
 
 void SetVelocityCommand::fn_801D9CFC(boost::weak_ptr<CharInfo> receiver) {
     if (boost::shared_ptr<CharInfo> info = receiver.lock()) {
-        info->field_0x18 += m_velocity;
+        info->m_velocity += m_velocity;
         m_flags |= FLAG_RECEIVED;
     }
 }
@@ -121,7 +121,7 @@ const char *SetVelocityCommand::fn_801D9CA8() const {
 
 void AccelerateCommand::fn_801D9CFC(boost::weak_ptr<CharInfo> receiver) {
     if (boost::shared_ptr<CharInfo> info = receiver.lock()) {
-        info->field_0x24 += m_acceleration;
+        info->m_acceleration += m_acceleration;
         m_flags |= FLAG_RECEIVED;
     }
 }
@@ -297,7 +297,7 @@ std::string AnnounceAttackCommand::fn_801D9CB0() const {
     name[0] = 0;
     boost::shared_ptr<CharInfo> sender = m_sender.lock();
     if (sender.get() != 0) {
-        strncpy(name, sender.get()->field_0x3C, sizeof(name));
+        strncpy(name, sender.get()->m_name, sizeof(name));
     }
     name[sizeof(name) - 1] = 0;
     char text[64];

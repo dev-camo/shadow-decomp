@@ -95,7 +95,7 @@ class ContainerNormal : public GadgetPickup::PickupBase {
         FLAG_SWEEP = 4
     };
 
-    /* Builds the PickupBase with 4 and calls fn_801DC984 with "ContainerNormal". */
+    /* Builds the PickupBase with 4 and calls SetName with "ContainerNormal". */
     ContainerNormal();
     virtual ~ContainerNormal();
 
@@ -107,9 +107,9 @@ class ContainerNormal : public GadgetPickup::PickupBase {
     /* Clears m_flags, sets bit 1 of m_sweepFlags and copies the owner's parameters into m_params
      * (SetAdapter::GetParams: only when the owner's parameter block is 0xC bytes); builds
      * m_charInfo (PickupCharInfo(4)), installs OnCommand as its command unit's handler, creates its
-     * target (fn_801E4160 with 0x80 and 30), calls its fn_801DC984 with "ContainerNormal", stores 4
-     * in its word at 0x5C and installs OnSetGrabPosition as its grab position handler; then loads
-     * the model of m_params.model (LoadModel), enters STATE_START and calls SetTransform with
+     * target (fn_801E4160 with 0x80 and 30), calls its SetName with "ContainerNormal", stores 4 in
+     * its word at 0x5C and installs OnSetGrabPosition as its grab position handler; then loads the
+     * model of m_params.model (LoadModel), enters STATE_START and calls SetTransform with
      * m_charInfo's position and rotation. None of the pointers is tested for null. */
     virtual void Initialize(SetAdapter *owner);
     /* Runs UpdateMotion first while FLAG_MOVING is set (its sweep test can enter STATE_BROKEN,
@@ -173,13 +173,13 @@ class ContainerNormal : public GadgetPickup::PickupBase {
     /* Passes m_params.select, m_params.value and m_charInfo's position and rotation to
      * fn_8033E828. */
     void SpawnContents();
-    /* While FLAG_ACCELERATE is set, adds field_0xAC * field_0xA8 to m_charInfo's acceleration
-     * (field_0x24). Advances m_charInfo's position and velocity (field_0x18) by fn_804103E8 with
-     * that acceleration, a drag of 1 and dt. While FLAG_SWEEP is set, passes the address of a copy
-     * of m_previousPosition, the movement since it, m_sweepFlags and 10 to fn_801BFC28; when the
-     * result is true, moves m_charInfo to that copy, sets its velocity to the movement divided by
-     * dt and enters STATE_BROKEN. Then stores m_charInfo's position in m_previousPosition and
-     * resets its acceleration with Vector3::Clear. */
+    /* While FLAG_ACCELERATE is set, adds field_0xAC * field_0xA8 to m_charInfo's acceleration.
+     * Advances m_charInfo's position and velocity by fn_804103E8 with that acceleration, a drag of
+     * 1 and dt. While FLAG_SWEEP is set, passes the address of a copy of m_previousPosition, the
+     * movement since it, m_sweepFlags and 10 to fn_801BFC28; when the result is true, moves
+     * m_charInfo to that copy, sets its velocity to the movement divided by dt and enters
+     * STATE_BROKEN. Then stores m_charInfo's position in m_previousPosition and resets its
+     * acceleration with Vector3::Clear. */
     void UpdateMotion(float dt);
     /* The model's attack callback. In STATE_WAITING, when the attack object (param.field_0x0)
      * locks: if bit 1 of its flags at 0x40 is set, stores 5 in param.field_0x54; otherwise keeps

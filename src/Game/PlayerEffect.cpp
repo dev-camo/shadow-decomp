@@ -475,13 +475,13 @@ CameraDemo::CameraDemo(Task *parent, const boost::shared_ptr<PlayerBase> &player
                                        CharacterResourceManager::KIND_SHADOW),
                                    s_cameraDemoMotions[m_type]));
     Start();
-    m_player->SetIgnoreCameraTranparent(m_player->field_0x54, 1);
+    m_player->SetIgnoreCameraTranparent(m_player->m_userID, 1);
 }
 
 CameraDemo::~CameraDemo() {
     fn_801CEAD4(m_request);
     g_gameState.currentStage.SetCameraDemoActive(0);
-    m_player->SetIgnoreCameraTranparent(m_player->field_0x54, 0);
+    m_player->SetIgnoreCameraTranparent(m_player->m_userID, 0);
 }
 
 void CameraDemo::Update(float dt) {
@@ -800,7 +800,7 @@ void Grind::Play() {
             m_sound = m_player->m_sound->PlayLoopSound(0xB, this);
             break;
         }
-        fn_8034DF48(0xA, m_player->field_0x54);
+        fn_8034DF48(0xA, m_player->m_userID);
         m_playing = true;
     }
 }
@@ -854,7 +854,7 @@ Awake::Awake(Task *parent, const boost::shared_ptr<PlayerBase> &player, Awake **
     m_player->m_sound->PlaySound(params->startSound);
     fn_801D3888(params->jingle);
     StageStatus::Instance()->m_gauges.Lock(params->lockedGauge);
-    fn_8034DE74(8, m_player->field_0x54, 2.0f);
+    fn_8034DE74(8, m_player->m_userID, 2.0f);
     m_state = STATE_START;
 }
 

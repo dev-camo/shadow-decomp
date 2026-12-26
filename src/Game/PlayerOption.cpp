@@ -73,7 +73,7 @@ CHECK_SIZEOF(ExternalOption, 0x70);
 InternalOption::InternalOption(const boost::shared_ptr<PlayerBase> &player, int arg1)
     : PlayerObject(arg1), m_player(player) {
     SetField0x5C(m_player->GetField0x5C());
-    fn_801DC984(m_player->field_0x3C);
+    SetName(m_player->m_name);
     SetCharacter(m_player->GetCharacter());
 }
 
@@ -100,7 +100,7 @@ void InternalOption::fn_801DC97C(CharCommand *command) {
 ExternalOption::ExternalOption(const boost::shared_ptr<PlayerBase> &player, int arg1)
     : PlayerObject(arg1), m_player(player) {
     SetField0x5C(m_player->GetField0x5C());
-    fn_801DC984(m_player->field_0x3C);
+    SetName(m_player->m_name);
     SetCharacter(m_player->GetCharacter());
 }
 
@@ -135,8 +135,8 @@ void PlayerOptions::Update() {
         boost::shared_ptr<CharInfo> option(m_options[i]);
         option->m_position = m_player->m_position;
         option->m_rotation = m_player->m_rotation;
-        option->field_0x18 = m_player->field_0x18;
-        option->field_0x24 = m_player->field_0x24;
+        option->m_velocity = m_player->m_velocity;
+        option->m_acceleration = m_player->m_acceleration;
         option->m_rotateOrder = m_player->m_rotateOrder;
         option->SetFrameTime(m_player->GetFrameTime());
     }
@@ -146,9 +146,9 @@ boost::weak_ptr<CharInfo> PlayerOptions::GetOption(Index index) {
     return m_options[index];
 }
 
-void PlayerOptions::SetUser(int user) {
+void PlayerOptions::SetUserID(int userID) {
     for (int i = 0; i < 2; i++) {
-        m_options[i]->fn_8007A4CC(user);
+        m_options[i]->SetUserID(userID);
     }
 }
 

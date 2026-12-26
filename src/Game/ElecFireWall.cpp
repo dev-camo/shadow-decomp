@@ -248,7 +248,7 @@ void ElecFireWall::UpdateModelMatrix() {
 }
 
 void ElecFireWall::OnHitBefore(AttackCallbackParam &param) {
-    param.field_0x34 = m_charInfo->field_0x18;
+    param.field_0x34 = m_charInfo->m_velocity;
     param.field_0x4C = param.field_0x34.Length();
     param.field_0x34.Normalize();
 

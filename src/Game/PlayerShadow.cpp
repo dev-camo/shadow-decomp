@@ -195,7 +195,7 @@ void ReleaseResources(UnkCharacterId character) {
 
 void Spawn(UnkCharacterId character, int user, int) {
     boost::shared_ptr<Player> player = PlayerShadow::Create(character);
-    player->fn_8007A4CC(user);
+    player->SetUserID(user);
     player->GetInput()->SetUser(user);
     PlayerManager::Instance()->Register(player);
     switch (user) {

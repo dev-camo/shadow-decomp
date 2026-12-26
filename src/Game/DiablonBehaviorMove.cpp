@@ -67,7 +67,7 @@ void Move::Update(float dt) {
     dir = RotateY(dir, m_diablon->m_rotation.y);
     switch (m_state) {
     case 0: {
-        m_diablon->field_0x24 = dir * m_diablon->m_params->field_0x24;
+        m_diablon->m_acceleration = dir * m_diablon->m_params->field_0x24;
         float dist = GetTargetProjection();
         if (m_dir > 0.0f) {
             if (dist < m_diablon->m_params->field_0x2C) {
@@ -81,16 +81,16 @@ void Move::Update(float dt) {
         break;
     }
     case 1:
-        if (m_diablon->field_0x18.LengthSquared() < 9.0f) {
-            m_diablon->field_0x18.Clear();
+        if (m_diablon->m_velocity.LengthSquared() < 9.0f) {
+            m_diablon->m_velocity.Clear();
             m_diablon->m_executer->ChangeBehavior(InitializeArgs(1));
             ++m_state;
         }
         break;
     }
-    fn_804103E8(&m_diablon->m_position, &m_diablon->field_0x18, &m_diablon->field_0x24,
+    fn_804103E8(&m_diablon->m_position, &m_diablon->m_velocity, &m_diablon->m_acceleration,
                 m_diablon->m_params->field_0x28, dt);
-    m_diablon->field_0x24.Clear();
+    m_diablon->m_acceleration.Clear();
 }
 
 /* Precondition: m_diablon must be non-null. */

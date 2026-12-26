@@ -47,22 +47,23 @@ CHECK_SIZEOF(UnkFrameLtmSearch_80169EF0, 0x10);
 namespace GadgetUtility {
 
 /* GadgetUtility::WatcherImpl (name inferred from GadgetUtility::Watcher): 0x14-byte cooldown
- * tracker with 2 slots holding (remainingTime, charId) and a 1.0f default cooldown duration. */
+ * tracker with 2 entries of a remaining time and a user number, and a 1.0f default cooldown
+ * duration. */
 class WatcherImpl {
   public:
     struct Entry {
-        Entry() : timer(0.0f), charId(2) {}
+        Entry() : timer(0.0f), userID(2) {}
         /* Makes the entry free again. Matching workaround: an inferred inline member (name
          * inferred). Update stays a call in fn_801697F0 (USA (GUPE8P) 0x80169800), which the
          * compiler does only to a function that contains a call that could be expanded as well.
          * Revisit when a release with a copy turns up. */
         void Reset() {
             timer = 0.0f;
-            charId = 2;
+            userID = 2;
         }
 
         /* 0x0 */ float timer;
-        /* 0x4 */ s32 charId;
+        /* 0x4 */ int userID; /* CharInfo::m_userID; 2 in a free entry */
     };
     CHECK_SIZEOF(Entry, 0x8);
 
@@ -227,9 +228,9 @@ void WatcherImpl::Update(float dt) {
 
 bool WatcherImpl::Check(const boost::weak_ptr<CharInfo> &target) {
     if (boost::shared_ptr<CharInfo> info = target.lock()) {
-        const s32 charId = info->field_0x54;
+        const int userID = info->m_userID;
         for (int i = 0; i < 2; ++i) {
-            if (charId == m_entries[i].charId) {
+            if (userID == m_entries[i].userID) {
                 return true;
             }
         }
@@ -237,7 +238,7 @@ bool WatcherImpl::Check(const boost::weak_ptr<CharInfo> &target) {
             Entry &entry = m_entries[i];
             if (entry.timer <= 0.0f) {
                 entry.timer = m_cooldown;
-                entry.charId = charId;
+                entry.userID = userID;
                 return false;
             }
         }

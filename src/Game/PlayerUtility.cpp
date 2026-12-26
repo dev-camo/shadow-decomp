@@ -58,7 +58,7 @@ void ChangePlayerToSuper(int playerId) {
 }
 
 void ScatterRings(const boost::shared_ptr<Player::PlayerBase> &player, s32 count) {
-    s32 playerId = player->field_0x54;
+    s32 playerId = player->m_userID;
     if (playerId < 0) {
         return;
     }
@@ -101,7 +101,7 @@ bool IsPlayerFalling(const boost::shared_ptr<Player::PlayerBase> &player) {
     if (player->m_status.Test(Player::PlayerStatus::OnGround)) {
         return false;
     }
-    if (Dot(player->field_0x18, player->m_worldUp) >= 0.0f) {
+    if (Dot(player->m_velocity, player->m_worldUp) >= 0.0f) {
         return false;
     }
     return true;

@@ -66,7 +66,7 @@ bool Grind::CanInitialize(Type::Id, const InitializeArgs &args) {
         }
     }
 
-    if (Dot(m_player->field_0x18, railUp) > 0.01f) {
+    if (Dot(m_player->m_velocity, railUp) > 0.01f) {
         return false;
     }
 
@@ -77,13 +77,13 @@ void Grind::Initialize(Type::Id, const InitializeArgs &args) {
     const InitializeArgsGrind &grindArgs = static_cast<const InitializeArgsGrind &>(args);
     m_rail = grindArgs.m_path;
     m_rail.SetRotationBlend(true);
-    m_speed = m_player->field_0x18.Length();
+    m_speed = m_player->m_velocity.Length();
     m_flags.Clear();
     m_flags.Set(FLAG_FORWARD);
     m_jumpPos.Clear();
     m_pathUp = m_player->GetUp();
     m_rail.GetTransform(0, &m_forward, 0);
-    m_player->field_0x18 = m_forward * m_speed;
+    m_player->m_velocity = m_forward * m_speed;
     m_player->m_status.Set(PlayerStatus::Grind);
     m_player->m_status.Set(PlayerStatus::IgnoreSearchPath);
     m_player->m_abilities.Set(PlayerAbility::Jump);
@@ -196,7 +196,7 @@ void Grind::Update(float dt) {
             } else {
                 jumpUp = m_player->GetUp();
             }
-            fn_8040F990(&m_player->field_0x18, 0, m_player->field_0x18, m_forward);
+            fn_8040F990(&m_player->m_velocity, 0, m_player->m_velocity, m_forward);
             m_player->m_executer->ChangeBehavior(InitializeArgsJump(jumpUp));
             return;
         } else if (m_flags.Test(FLAG_ACTION)) {
@@ -275,7 +275,7 @@ void Grind::Update(float dt) {
     MoveWithCollision(m_player, 0);
     m_player->m_status.Reset(PlayerStatus::OnGround);
     if (!fn_8000A950(dt)) {
-        m_player->field_0x18 = m_forward * m_speed;
+        m_player->m_velocity = m_forward * m_speed;
     }
     m_flags.Reset(FLAG_FLIPPING);
     m_flags.Reset(FLAG_JUMP);

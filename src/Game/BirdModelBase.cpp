@@ -154,7 +154,7 @@ void BirdModelBase::Impl::UpdateIdle(float dt) {
 void BirdModelBase::Impl::UpdateFly(float dt) {
     (void)dt;
     Vector3 up(0.0f, 1.0f, 0.0f);
-    float dot = Dot(m_owner->field_0x18.Normalized(), up);
+    float dot = Dot(m_owner->m_velocity.Normalized(), up);
     int substate;
     if (dot > 0.259f) {
         substate = 2;

@@ -119,15 +119,15 @@ class UnkStageCameraImpl_801CBB30 {
                      ExternalCameraRequest *request);
     /* 0x801CA9D8: while m_slot is active, advances m_timer by dt until it passes 2. When m_slot
      * holds an entry and no state change happened in this frame (bit 0 of m_flags), releases the
-     * slot once m_timer is past 2, the character moves (the squared length of charInfo's
-     * field_0x18, inferred to be its velocity, is at least 0.0001) and the directions of the slot's
-     * camera mode and of m_entry's camera mode are within 20 degrees of each other with their x and
-     * then their y component cleared; m_entry's object at 0x10 is then replaced for 2
-     * (fn_8000EC44). Otherwise releases the slot when bit 5 of m_flags is set. Releasing clears
-     * m_timer and sets bit 0 of m_flags. Unchecked preconditions: on the movement test, charInfo
-     * must not be empty (its pointer is read at 0x801CAA5C); on the direction test, m_slot's camera
-     * mode must be live (its direction is read at 0x801CAA90), as must m_entry (passed to its
-     * GetMode at 0x801CAAA8) and m_entry's camera mode (its direction is read at 0x801CAAB4). */
+     * slot once m_timer is past 2, the character moves (the squared length of charInfo's velocity
+     * is at least 0.0001) and the directions of the slot's camera mode and of m_entry's camera mode
+     * are within 20 degrees of each other with their x and then their y component cleared;
+     * m_entry's object at 0x10 is then replaced for 2 (fn_8000EC44). Otherwise releases the slot
+     * when bit 5 of m_flags is set. Releasing clears m_timer and sets bit 0 of m_flags. Unchecked
+     * preconditions: on the movement test, charInfo must not be empty (its pointer is read at
+     * 0x801CAA5C); on the direction test, m_slot's camera mode must be live (its direction is read
+     * at 0x801CAA90), as must m_entry (passed to its GetMode at 0x801CAAA8) and m_entry's camera
+     * mode (its direction is read at 0x801CAAB4). */
     void UpdateSlotTimer(boost::shared_ptr<CharInfo> charInfo, float dt);
     /* Deactivates m_slot, clears m_timer and marks the state change of this frame (name inferred).
      * UpdateSlotTimer holds two expanded copies (0x801CAB74 and 0x801CABB4). The North American
@@ -465,7 +465,7 @@ void UnkStageCameraImpl_801CBB30::UpdateSlotTimer(boost::shared_ptr<CharInfo> ch
     }
     if (m_slot.HasEntry() && !m_flags.Test(0)) {
         if (m_timer > 2.0f) {
-            if (!IsNearZero(charInfo->field_0x18)) {
+            if (!IsNearZero(charInfo->m_velocity)) {
                 Vector3 slotDirection = m_slot.m_mode->m_points.GetDirection();
                 Vector3 entryDirection = m_entry->GetMode()->m_points.GetDirection();
                 Vector3 a;

@@ -62,7 +62,7 @@ Arms::Arms(const boost::shared_ptr<Weapon::Item> &item, u32 bit) {
             collision->UnkSlot17(&offset, -2);
         }
 
-        m_charInfo->field_0x34 = m_item->m_kind;
+        m_charInfo->m_weaponKind = m_item->m_kind;
     }
 }
 
@@ -224,7 +224,7 @@ void SetWeaponTask::ReadOwner(SetAdapter *owner) {
     owner->GetRotation(&m_charInfo->m_rotation);
     owner->GetParams(&m_weaponParam, sizeof(m_weaponParam));
     m_weaponKind = m_weaponParam;
-    m_charInfo->field_0x34 = m_weaponParam;
+    m_charInfo->m_weaponKind = m_weaponParam;
 }
 
 void SetWeaponTask::UpdateArms() {

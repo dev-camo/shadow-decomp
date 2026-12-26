@@ -115,7 +115,7 @@ float ChaosSpear::fn_8005C0CC(const Vector3 &arg) {
     {
         boost::shared_ptr<CharInfo> owner(GetOwner().lock());
         if (owner.get() != 0) {
-            fn_8034DF48(object, owner->field_0x54);
+            fn_8034DF48(object, owner->m_userID);
         }
     }
 

@@ -158,7 +158,7 @@ void DiablonSet::CreateDiablon() {
          * the factory's result to it, which initializing it with the result does not do. */
         boost::shared_ptr<Boss::Diablon::Diablon> diablon;
         diablon = Boss::Diablon::Diablon::Create(this, RESOURCE_BOSS, params);
-        diablon->fn_801DC984(lbl_805EC460);
+        diablon->SetName(lbl_805EC460);
         m_diablon = diablon;
 
         if (m_owner != 0) {

@@ -91,7 +91,7 @@ UnkParams_80051D10::UnkParams_80051D10(const boost::weak_ptr<CharInfo> &owner, i
     : m_owner(owner), m_target(), field_0x10(position), field_0x1C(direction), field_0x34(arg2) {
     boost::shared_ptr<CharInfo> locked = m_owner.lock();
     if (locked.get() != 0) {
-        field_0x28 = locked->field_0x18;
+        field_0x28 = locked->m_velocity;
     } else {
         field_0x28.Clear();
     }

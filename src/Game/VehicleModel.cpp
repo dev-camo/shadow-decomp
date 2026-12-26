@@ -370,7 +370,7 @@ void VehicleModel::Impl::HandleEvents(_stMtnPlayWork *control) {
             }
             if (s_eventFeedback[*index].vibrationKind != -1 && !m_owner->fn_801B67C4().expired()) {
                 fn_8034DF48(s_eventFeedback[*index].vibrationKind,
-                            m_owner->fn_801B67C4().lock()->field_0x54);
+                            m_owner->fn_801B67C4().lock()->m_userID);
             }
             break;
         }

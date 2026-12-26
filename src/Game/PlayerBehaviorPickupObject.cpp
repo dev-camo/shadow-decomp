@@ -97,7 +97,7 @@ void PickupObject::Update(float) {
             break;
         case MODE_WAIT_READY:
             if (m_flags.Test(FLAG_PICKED_UP)) {
-                fn_8034DF48(6, m_player->field_0x54);
+                fn_8034DF48(6, m_player->m_userID);
                 m_mode++;
             }
             break;

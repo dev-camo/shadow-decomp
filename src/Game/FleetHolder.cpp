@@ -177,7 +177,7 @@ void EggCannonBullet::Update(float dt) {
         float turn = dt * DegreesToRadians(150.0f);
         Matrix34 rotation(fn_80049778(axis, angle < turn ? angle : turn));
         m_direction = rotation * m_direction;
-        m_charInfo->field_0x18 = m_direction * (s_bulletSpeed * dt);
+        m_charInfo->m_velocity = m_direction * (s_bulletSpeed * dt);
 
         Vector3 distance(m_targetPosition - m_charInfo->m_position);
         distance.y = 0.0f;
@@ -188,7 +188,7 @@ void EggCannonBullet::Update(float dt) {
         break;
     }
     case 1:
-        m_charInfo->field_0x18 = m_direction * (s_bulletSpeed * dt);
+        m_charInfo->m_velocity = m_direction * (s_bulletSpeed * dt);
         m_spin += dt * DegreesToRadians(720.0f);
         break;
     case 2:
@@ -199,10 +199,10 @@ void EggCannonBullet::Update(float dt) {
         return;
     }
 
-    m_charInfo->m_position += m_charInfo->field_0x18;
+    m_charInfo->m_position += m_charInfo->m_velocity;
     m_charInfo->m_rotation = fn_800576CC(fn_8040F760(m_direction));
     m_charInfo->m_rotation.z = m_spin;
-    m_distance += m_charInfo->field_0x18.Length();
+    m_distance += m_charInfo->m_velocity.Length();
     UpdateModelMatrix();
     m_model->Update(dt);
     if (m_modelTarget) {
@@ -217,7 +217,7 @@ void EggCannonBullet::Update(float dt) {
         m_model->GetCollision("CannonBulletColli").lock();
     if (probe) {
         UnkSphere_80021C04 sphere(&m_charInfo->m_position, s_bulletRadius);
-        Vector3 motion(m_charInfo->field_0x18);
+        Vector3 motion(m_charInfo->m_velocity);
         boost::shared_ptr<SonicteamUSA::System::Collision::CollisionResultList> hits(
             ProbeWorldSingleton::Instance()->fn_80021934(&sphere, &motion, 3, probe->GetKind(), 0,
                                                          0, 0, 0));

@@ -45,7 +45,7 @@ void Stream::OnCommand(CharCommand *command) {
 }
 
 void Stream::Update(float) {
-    m_player->field_0x24 += m_player->m_inputVector * 220.0f;
+    m_player->m_acceleration += m_player->m_inputVector * 220.0f;
     m_player->UpdatePosition();
     m_player->m_status.Reset(PlayerStatus::OnGround);
     MoveWithCollision(m_player, 0);

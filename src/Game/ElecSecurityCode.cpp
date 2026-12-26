@@ -253,9 +253,9 @@ void ElecSecurityCode::Chase(float dt) {
 
     float distanceSquared = toNearest.LengthSquared();
 
-    m_charInfo->field_0x24 = nearest->field_0x24;
+    m_charInfo->m_acceleration = nearest->m_acceleration;
     if (distanceSquared > 0.0f) {
-        m_charInfo->field_0x24 += forward * 50.0f;
+        m_charInfo->m_acceleration += forward * 50.0f;
     }
 
     Move(dt);
@@ -285,9 +285,9 @@ void ElecSecurityCode::MoveApart(float dt) {
 
     float distanceSquared = toNearest.LengthSquared();
 
-    m_charInfo->field_0x24 = nearest->field_0x24;
+    m_charInfo->m_acceleration = nearest->m_acceleration;
     if (distanceSquared > 0.0f) {
-        m_charInfo->field_0x24 += forward * 75.0f;
+        m_charInfo->m_acceleration += forward * 75.0f;
     }
 
     Move(dt);
@@ -295,7 +295,7 @@ void ElecSecurityCode::MoveApart(float dt) {
 
 void ElecSecurityCode::Move(float dt) {
     Vector3 start = m_charInfo->m_position;
-    fn_804103E8(&m_charInfo->m_position, &m_charInfo->field_0x18, &m_charInfo->field_0x24, 3.0f,
+    fn_804103E8(&m_charInfo->m_position, &m_charInfo->m_velocity, &m_charInfo->m_acceleration, 3.0f,
                 dt);
 
     float radius = 0.0f;
@@ -315,7 +315,7 @@ void ElecSecurityCode::Move(float dt) {
     /* The sphere's centre is its radius above the position. */
     start.y += radius;
     m_charInfo->m_position.y += radius;
-    MoveSphereThroughCollision(&m_charInfo->m_position, &start, &m_charInfo->field_0x18,
+    MoveSphereThroughCollision(&m_charInfo->m_position, &start, &m_charInfo->m_velocity,
                                fn_80156BA8, reinterpret_cast<std::intptr_t>(m_charInfo.get()),
                                radius);
     m_charInfo->m_position.y -= radius;
@@ -393,7 +393,7 @@ void ElecSecurityCode::ShowBreakEffect() {
 }
 
 void ElecSecurityCode::fn_80156344(AttackCallbackParam &param) {
-    param.field_0x34 = m_charInfo->field_0x18;
+    param.field_0x34 = m_charInfo->m_velocity;
     param.field_0x4C = param.field_0x34.Length();
     param.field_0x34.Normalize();
 

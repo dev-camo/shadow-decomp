@@ -192,7 +192,7 @@ void BirdBase::Update(float dt) {
                         m_params->worldCollisionRadius)) {
             m_position = position;
             if (!fn_8000A950(dt)) {
-                field_0x18 = movement * (1.0f / dt);
+                m_velocity = movement * (1.0f / dt);
             }
             if (m_flags.Test(FLAG_ON_PATH)) {
                 EnterPathFlight();
@@ -210,7 +210,7 @@ void BirdBase::Update(float dt) {
     m_model->Update(dt);
     fn_801C067C(this, m_vehicleAttack.fn_801B4D84());
     m_pathAccel.Clear();
-    field_0x24.Clear();
+    m_acceleration.Clear();
     m_steerInput.Clear();
     m_prevPosition = m_position;
     m_flags.Reset(FLAG_HAS_STEER_INPUT);
@@ -377,12 +377,12 @@ void BirdBase::ApplyDamage(float damage, const Vector3 *position, const Vector3 
     }
 
     if (vibration != -1 && !fn_801B67C4().expired()) {
-        fn_8034DF48(vibration, fn_801B67C4().lock()->field_0x54);
+        fn_8034DF48(vibration, fn_801B67C4().lock()->m_userID);
     }
 }
 
 void BirdBase::OnHitBefore(AttackCallbackParam &param) {
-    float speed = field_0x18.Length();
+    float speed = m_velocity.Length();
     float damage = 0.0f;
     damage = speed / m_params->attackSpeedDivisor;
     damage = Min(damage, m_params->maxAttackDamage);
@@ -391,7 +391,7 @@ void BirdBase::OnHitBefore(AttackCallbackParam &param) {
     /* The payload is the hit normal that fn_801B6348 passes. */
     const Vector3 *normal = static_cast<const Vector3 *>(param.field_0x58);
     if (normal != 0) {
-        float facing = -Dot(field_0x18.Normalized(), *normal);
+        float facing = -Dot(m_velocity.Normalized(), *normal);
         if (facing <= 0.0f) {
             param.m_damage = 0.0f;
         } else {
@@ -425,12 +425,12 @@ void BirdBase::OnHitAfter(AttackCallbackParam &param) {
 void BirdBase::ApplyImpactDamage(float scale, const Vector3 *position, const Vector3 *normal) {
     /* The part of the flight direction along the hit normal. */
     Vector3 intoSurface;
-    fn_8040F990(&intoSurface, 0, field_0x18.Normalized(), *normal);
+    fn_8040F990(&intoSurface, 0, m_velocity.Normalized(), *normal);
     if (intoSurface.LengthSquared() < 0.1f) {
         return;
     }
 
-    float speed = field_0x18.Length();
+    float speed = m_velocity.Length();
     float ratio = 0.0f;
     ratio = speed / m_params->impactSpeedDivisor;
     ratio = Min(ratio, m_params->maxImpactDamage);
@@ -460,8 +460,8 @@ void BirdBase::UpdateFreeFlight(float dt) {
     forward = RotateZ(forward, m_rotation.z);
     forward = RotateX(forward, m_rotation.x);
     forward = RotateY(forward, m_rotation.y);
-    field_0x24 += forward * m_forwardAccel;
-    fn_804103E8(&m_position, &field_0x18, &field_0x24, m_params->drag, dt);
+    m_acceleration += forward * m_forwardAccel;
+    fn_804103E8(&m_position, &m_velocity, &m_acceleration, m_params->drag, dt);
     if (m_flags.Test(FLAG_CLAMP_TO_PATH)) {
         ClampToPath();
     }
@@ -514,7 +514,7 @@ void BirdBase::UpdatePathFlight(float dt) {
             return;
         }
         if (!fn_8000A950(dt)) {
-            field_0x18 = (m_position - m_prevPosition) * (1.0f / dt);
+            m_velocity = (m_position - m_prevPosition) * (1.0f / dt);
         }
     }
 }
@@ -540,7 +540,7 @@ void BirdBase::EnterPathFlight() {
     m_pathFollower.GetPose(&point, 0, 0);
     m_pathOffset = m_position - point;
     m_pathOffset = toPath * m_pathOffset;
-    m_pathVelocity = toPath * field_0x18;
+    m_pathVelocity = toPath * m_velocity;
     toPath.RotateY(m_rotation.y);
     toPath.RotateX(m_rotation.x);
     toPath.RotateZ(m_rotation.z);
@@ -573,9 +573,9 @@ void BirdBase::ApplyPathPull(float dt) {
         Vector3 toward;
         toward = point - m_position;
         toward = toward.Normalized() * m_pathPullAccel;
-        field_0x24 += toward;
-        if (field_0x24.LengthSquared() > m_params->baseAccel * m_params->baseAccel) {
-            field_0x24 = field_0x24.Normalized() * m_params->baseAccel;
+        m_acceleration += toward;
+        if (m_acceleration.LengthSquared() > m_params->baseAccel * m_params->baseAccel) {
+            m_acceleration = m_acceleration.Normalized() * m_params->baseAccel;
         }
     }
 }

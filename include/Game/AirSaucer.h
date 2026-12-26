@@ -33,9 +33,9 @@ class AirSaucer : public TVehicleBase {
     explicit AirSaucer(int kind);
     virtual ~AirSaucer();
 
-    /* After TVehicleBase's: places m_model, clears field_0x18, copies m_position to field_0x64
-     * and m_rotation to field_0x118, resets both quaternions, sets field_0x148 5 units above
-     * m_position and sets bit 6 of field_0x144. */
+    /* After TVehicleBase's: places m_model, clears m_velocity, copies m_position to field_0x64 and
+     * m_rotation to field_0x118, resets both quaternions, sets field_0x148 5 units above m_position
+     * and sets bit 6 of field_0x144. */
     virtual void SetPosition(const Vector3 *position, const UnkRotation3 *rotation);
     /* Sets both floats of the object at 0x98 to 10 (fn_801B6570, fn_801B6504), builds m_model
      * and m_attack, sets up the resources and the attack part and installs fn_801B0CD4 as the
@@ -78,18 +78,18 @@ class AirSaucer : public TVehicleBase {
     void fn_801AF750(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* A crash against a surface with the given normal. Nothing happens when the absolute dot
      * product of the normal with the up vector is above 0.087 (a surface within 85 degrees of
-     * horizontal) or when the part of the direction of field_0x18 across the up vector is short
-     * (squared length below 0.1). Otherwise damage is scaled by the speed (field_0x18's length /
-     * 200, at most 3) and by how directly the saucer moves into the surface, and passed to
+     * horizontal) or when the part of the direction of m_velocity across the up vector is short
+     * (squared length below 0.1). Otherwise damage is scaled by the speed (the length of m_velocity
+     * / 200, at most 3) and by how directly the saucer moves into the surface, and passed to
      * fn_801AFA1C. */
     void fn_801AF7B8(float damage, const Vector3 *position, const Vector3 *normal);
     /* The second callback of m_attack: a crash with damage 1, or 2 when the result
      * (param.field_0x54) is 1, at param.field_0x18 against the vector at param.field_0x58 when
      * that is set. */
     void fn_801AF8E8(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
-    /* The first callback of m_attack: sets the damage (param.m_damage) from the speed
-     * (field_0x18's length / 100, at most 2), scaled by how directly the saucer moves against the
-     * vector at param.field_0x58 when that is set, and rounded down. */
+    /* The first callback of m_attack: sets the damage (param.m_damage) from the speed (the length
+     * of m_velocity / 100, at most 2), scaled by how directly the saucer moves against the vector
+     * at param.field_0x58 when that is set, and rounded down. */
     void fn_801AF940(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* Damage of 1 or more creates effect 0x17 at position and, when field_0x15C is not above 0,
      * subtracts it (rounded down) from the float of the object at 0x98, sets field_0x15C to 2 and
@@ -106,7 +106,7 @@ class AirSaucer : public TVehicleBase {
      * twice in a row (USA (GUPE8P) 0x801AFF9C and 0x801AFFA0) and stays a call in fn_801B634C
      * (0x801B25F8). Revisit when a release with a copy turns up. */
     void ReleaseModel();
-    /* Slows field_0x18 down to 0.7 of itself while there is no rider and m_charaColli reports
+    /* Slows m_velocity down to 0.7 of itself while there is no rider and m_charaColli reports
      * IsOnGround. Always returns false; dt is not used. */
     bool fn_801B0014(float dt);
     void fn_801B006C(float dt);

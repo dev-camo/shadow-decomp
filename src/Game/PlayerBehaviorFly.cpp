@@ -35,15 +35,15 @@ void Fly::Finalize(Type::Id) {
 void Fly::OnCommand(CharCommand *) {}
 
 void Fly::Update(float dt) {
-    m_player->field_0x24 += m_player->m_inputVector * 1200.0f;
+    m_player->m_acceleration += m_player->m_inputVector * 1200.0f;
     m_player->m_status.Set(PlayerStatus::OnGround);
     m_player->UpdatePosition();
     m_player->m_status.Reset(PlayerStatus::OnGround);
     MoveWithCollision(m_player, 0);
 
     UnkRotation3 rot = m_player->m_rotation;
-    if (m_player->field_0x18.LengthSquared() >= 40000.0f) {
-        rot = fn_8040F364(m_player->field_0x18, m_player->m_worldUp);
+    if (m_player->m_velocity.LengthSquared() >= 40000.0f) {
+        rot = fn_8040F364(m_player->m_velocity, m_player->m_worldUp);
     } else if (m_npc) {
         boost::shared_ptr<PlayerBase> target = m_npc->GetFollowTarget().lock();
         if (target) {
@@ -58,7 +58,7 @@ void Fly::Update(float dt) {
 
     m_player->m_rotation = fn_8040F16C(&m_player->m_rotation, &rot, 2, 4.0f * dt);
 
-    float speed = m_player->field_0x18.Length();
+    float speed = m_player->m_velocity.Length();
     float rate;
     if (speed < 20.0f) {
         rate = speed / 20.0f;

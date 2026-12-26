@@ -302,7 +302,7 @@ UnkResult_80051B58 Cannon::TestTrajectory(const UnkParams_80051D10 &params, floa
     if (params.m_owner.expired()) {
         return UnkResult_80051B58(false);
     }
-    int ownerId = params.m_owner.lock()->field_0x54;
+    int userID = params.m_owner.lock()->m_userID;
     Weapon::Bullet::BulletPosition motion(InitMotion(params, speed));
     Weapon::Bullet::BulletPosition next;
     float step = s_trajectoryStep;
@@ -325,7 +325,7 @@ UnkResult_80051B58 Cannon::TestTrajectory(const UnkParams_80051D10 &params, floa
         next = AdvanceMotion(motion, step);
         {
             UnkResult_80051B58 hit(
-                fn_8005B2F0(colliGroup, &motion.position, &next.position, ownerId));
+                fn_8005B2F0(colliGroup, &motion.position, &next.position, userID));
             if (hit.field_0x34 != 0) {
                 return hit;
             }

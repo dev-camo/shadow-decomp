@@ -44,9 +44,9 @@ const float s_landingSpeed = MetersToUnits(10.0f);
 extern "C" void fn_80094070(void) {}
 
 Vector3 GetCameraForward(const boost::shared_ptr<Player::PlayerBase> &player) {
-    if (player->field_0x54 != -1) {
+    if (player->m_userID != -1) {
         UnkManager_80009548 *mgr = UnkManager_80009548::Instance();
-        Vector3 dir = mgr->GetDirection(player->field_0x54);
+        Vector3 dir = mgr->GetDirection(player->m_userID);
         dir.Normalize();
         Vector3 right = Cross(player->m_normal, dir);
         return Cross(right, player->m_normal).Normalized();
@@ -56,7 +56,7 @@ Vector3 GetCameraForward(const boost::shared_ptr<Player::PlayerBase> &player) {
 
 Vector3 RotateByCamera(const boost::shared_ptr<Player::PlayerBase> &player, const Vector3 &vector) {
     UnkManager_80009548 *mgr = UnkManager_80009548::Instance();
-    s32 camIdx = player->field_0x54;
+    s32 camIdx = player->m_userID;
     if (camIdx == -1) {
         camIdx = 0;
     }
@@ -126,7 +126,7 @@ void TurnToMoveDirection(const boost::shared_ptr<Player::PlayerBase> &player, fl
     if (player->m_status.Test(Player::PlayerStatus::HasInput)) {
         dir = player->m_inputVector;
     } else {
-        fn_8040F990(NULL, &dir, player->field_0x18, player->m_normal);
+        fn_8040F990(NULL, &dir, player->m_velocity, player->m_normal);
         if (dir.LengthSquared() < s_turnMinSpeed * s_turnMinSpeed) {
             return;
         }
@@ -175,7 +175,7 @@ void IntegratePlayerMotion(Vector3 *position, Vector3 *velocity, const Vector3 &
 }
 
 void MovePlayer(const boost::shared_ptr<Player::PlayerBase> &player, float dt) {
-    IntegratePlayerMotion(&player->m_position, &player->field_0x18, player->field_0x24,
+    IntegratePlayerMotion(&player->m_position, &player->m_velocity, player->m_acceleration,
                           player->m_up, player->m_status, dt);
 }
 
@@ -253,7 +253,7 @@ float GetLandingDistance(const boost::shared_ptr<Player::PlayerBase> &player) {
     GroundRecord *record = player->m_ground;
     float factor;
     if (record->isFound) {
-        factor = fn_8000A980(Dot(player->field_0x18, record->normal)) / s_landingSpeed;
+        factor = fn_8000A980(Dot(player->m_velocity, record->normal)) / s_landingSpeed;
     } else {
         factor = 0.0f;
     }

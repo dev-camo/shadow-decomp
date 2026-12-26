@@ -52,12 +52,12 @@ void ChaosBlast::Initialize(Type::Id, const InitializeArgs &) {
     m_player->m_motion->SetMotion(PlayerMotion::STATE_CHAOS_BLAST, 0.0f);
     m_player->m_motionEventHandler = boost::bind(&ChaosBlast::OnMotionEvent, this, _1);
     m_player->m_effect->StartCameraDemo(Effect::CAMERA_DEMO_CHAOS_BLAST);
-    m_player->field_0x18.Clear();
+    m_player->m_velocity.Clear();
     m_mode = MODE_START;
     m_flags.Clear();
     fn_801D3888(0);
-    fn_8034DE74(7, m_player->field_0x54, 3.0f);
-    m_player->SetIgnoreCameraTranparent(m_player->field_0x54, true);
+    fn_8034DE74(7, m_player->m_userID, 3.0f);
+    m_player->SetIgnoreCameraTranparent(m_player->m_userID, true);
 }
 
 void ChaosBlast::Finalize(Type::Id) {
@@ -68,7 +68,7 @@ void ChaosBlast::Finalize(Type::Id) {
     m_player->m_motionEventHandler.Clear();
     UnkManager_80009548::Instance()->StopShake(0);
     fn_801D3838(0);
-    m_player->SetIgnoreCameraTranparent(m_player->field_0x54, false);
+    m_player->SetIgnoreCameraTranparent(m_player->m_userID, false);
 }
 
 void ChaosBlast::OnCommand(CharCommand *command) {
@@ -78,15 +78,15 @@ void ChaosBlast::OnCommand(CharCommand *command) {
 void ChaosBlast::Update(float dt) {
     switch (m_mode) {
     case MODE_START:
-        m_player->m_effect->LaunchEffectAtDirection(&m_player->m_position, &m_player->field_0x18,
+        m_player->m_effect->LaunchEffectAtDirection(&m_player->m_position, &m_player->m_velocity,
                                                     0x25);
         m_mode = MODE_CHARGE;
         break;
     case MODE_CHARGE:
         if (m_flags.Test(FLAG_CHARGED)) {
-            m_player->field_0x18.Clear();
+            m_player->m_velocity.Clear();
             m_player->m_effect->LaunchEffectAtDirection(&m_player->m_position,
-                                                        &m_player->field_0x18, 0x45);
+                                                        &m_player->m_velocity, 0x45);
             m_player->m_status.Set(PlayerStatus::BehaviorAttack);
             m_player->m_attack->Start(Attack::KIND_CHAOS_BLAST);
             m_radius = s_minRadius;
@@ -95,7 +95,7 @@ void ChaosBlast::Update(float dt) {
             StageStatus::Instance()->m_gauges.Add(HeroDarkGauges::DARK, -10000);
             m_mode = MODE_BLAST;
         } else {
-            m_player->field_0x24 += m_player->GetUp() * 12.5f;
+            m_player->m_acceleration += m_player->GetUp() * 12.5f;
         }
         break;
     case MODE_BLAST:

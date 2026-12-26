@@ -34,7 +34,7 @@ using SonicteamUSA::System::CharaColli::CharaColliAttack;
 namespace Container {
 
 ContainerHard::ContainerHard() : PickupBase(4) {
-    fn_801DC984("ContainerHard");
+    SetName("ContainerHard");
 }
 
 ContainerHard::~ContainerHard() {}
@@ -47,7 +47,7 @@ void ContainerHard::Initialize(SetAdapter *owner) {
     m_charInfo->m_commandUnit->m_handler =
         CharCommandHandler(boost::bind(&ContainerHard::OnCommand, this, _1));
     m_charInfo->fn_801E4160(boost::weak_ptr<CharInfo>(m_charInfo), 0x80, 30.0f);
-    m_charInfo->fn_801DC984("ContainerHard");
+    m_charInfo->SetName("ContainerHard");
     m_charInfo->SetField0x5C(4);
     m_charInfo->m_grabHandler = PickupCharInfo::SetGrabPositionHandler(
         boost::bind(&ContainerHard::OnSetGrabPosition, this, _1));
@@ -200,9 +200,9 @@ void ContainerHard::OnCommand(CharCommand &command) {
             m_breaker = thrown.field_0x14;
             field_0xB8 = thrown.field_0x1C;
             field_0xB4 = MetersToUnits(-32.0f);
-            m_charInfo->field_0x24.Clear();
+            m_charInfo->m_acceleration.Clear();
             m_charInfo->m_position.y += MetersToUnits(1.0f);
-            m_charInfo->field_0x18 = m_grabMatrix.TransformDirection(
+            m_charInfo->m_velocity = m_grabMatrix.TransformDirection(
                 Vector3(0.0f, MetersToUnits(10.0f), MetersToUnits(-15.0f)));
 
             UnkRotation3 angles;
@@ -210,7 +210,7 @@ void ContainerHard::OnCommand(CharCommand &command) {
 
             Vector3 acceleration = field_0xB8 * field_0xB4;
             fn_8027B338(thrown.field_0x14, m_model, m_params.model, m_params.select, m_params.value,
-                        &m_charInfo->m_position, &angles, &m_charInfo->field_0x18, acceleration,
+                        &m_charInfo->m_position, &angles, &m_charInfo->m_velocity, acceleration,
                         GetScoreId(), 0.0f, 1.0f, MetersToUnits(60.0f));
             m_model.reset();
             m_state = STATE_THROWN;
@@ -223,9 +223,9 @@ void ContainerHard::OnCommand(CharCommand &command) {
 
             field_0xB8 = cast.field_0x1C;
             field_0xB4 = MetersToUnits(-32.0f);
-            m_charInfo->field_0x24.Clear();
+            m_charInfo->m_acceleration.Clear();
             m_charInfo->m_position.y += MetersToUnits(1.0f);
-            m_charInfo->field_0x18 = m_grabMatrix.TransformDirection(
+            m_charInfo->m_velocity = m_grabMatrix.TransformDirection(
                 Vector3(0.0f, MetersToUnits(10.0f), MetersToUnits(0.0f)));
             m_state = STATE_FLYING;
             m_flags.Set(FLAG_ACCELERATE);
@@ -307,9 +307,9 @@ void ContainerHard::OnAttack(AttackCallbackParam &param) {
 
 void ContainerHard::UpdateMotion(float dt) {
     if (m_flags.Test(FLAG_ACCELERATE)) {
-        m_charInfo->field_0x24 += field_0xB8 * field_0xB4;
+        m_charInfo->m_acceleration += field_0xB8 * field_0xB4;
     }
-    fn_804103E8(&m_charInfo->m_position, &m_charInfo->field_0x18, &m_charInfo->field_0x24, 1.0f,
+    fn_804103E8(&m_charInfo->m_position, &m_charInfo->m_velocity, &m_charInfo->m_acceleration, 1.0f,
                 dt);
 
     if (m_flags.Test(FLAG_SWEEP)) {
@@ -325,13 +325,13 @@ void ContainerHard::UpdateMotion(float dt) {
         WorldSingleton::Instance();
         if (fn_801BFC28(0, &position, &movement, &m_sweepFlags, 0, 10.0f)) {
             m_charInfo->m_position = position;
-            m_charInfo->field_0x18 = movement * (1.0f / dt);
+            m_charInfo->m_velocity = movement * (1.0f / dt);
             m_state = STATE_BROKEN;
         }
     }
 
     m_previousPosition = m_charInfo->m_position;
-    m_charInfo->field_0x24.Clear();
+    m_charInfo->m_acceleration.Clear();
 }
 
 void ContainerHard::SpawnContents() {

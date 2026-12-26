@@ -63,8 +63,8 @@ void BlockChange::ProcessHits(float) {
                 if (info != 0 && info->field_0x5C == 1) {
                     Player::Player *player = dynamic_cast<Player::Player *>(info);
 
-                    if (player != 0 && player->field_0x54 >= 0) {
-                        TBlockManage *blockManager = TBlockManage::s_instances[player->field_0x54];
+                    if (player != 0 && player->m_userID >= 0) {
+                        TBlockManage *blockManager = TBlockManage::s_instances[player->m_userID];
 
                         if (blockManager != 0) {
                             for (int i = 0; i < 4; i++) {

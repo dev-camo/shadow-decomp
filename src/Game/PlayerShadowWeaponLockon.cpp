@@ -47,7 +47,7 @@ ControlLockon::~ControlLockon() {
  * owner left without ammunition gets its slot 11 call. */
 void ControlLockon::Update(float dt) {
     PlayerStageStatus *playerStatus =
-        StageStatus::Instance()->GetPlayer(m_owner->m_owner->field_0x54);
+        StageStatus::Instance()->GetPlayer(m_owner->m_owner->m_userID);
 
     switch (m_state) {
     case 0:

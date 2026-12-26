@@ -115,7 +115,7 @@ void RollCircleObj::UpdatePosition() {
     Vector3 previous = m_charInfo->m_position;
     m_charInfo->m_position = m_holder->m_position + offset;
     m_charInfo->m_rotation = m_holder->m_objRotation;
-    m_charInfo->field_0x18 = m_charInfo->m_position - previous;
+    m_charInfo->m_velocity = m_charInfo->m_position - previous;
 }
 
 void RollCircleObj::UpdateModelMatrix() {
@@ -149,7 +149,7 @@ void RollCircleObj::Break() {
 }
 
 void RollCircleObj::fn_800D61C4(AttackCallbackParam &param) {
-    param.field_0x34 = m_charInfo->field_0x18;
+    param.field_0x34 = m_charInfo->m_velocity;
     param.field_0x34 /= g_gameState.frameTime.play.time;
     param.field_0x4C = param.field_0x34.Length();
     param.field_0x34.Normalize();

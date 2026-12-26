@@ -31,7 +31,7 @@ bool Launch::CanInitialize(Type::Id, const InitializeArgs &) {
 void Launch::Initialize(Type::Id, const InitializeArgs &args) {
     const InitializeArgsLaunch &launchArgs = static_cast<const InitializeArgsLaunch &>(args);
     m_flags.Clear();
-    m_launchDir = m_player->field_0x18.Normalized();
+    m_launchDir = m_player->m_velocity.Normalized();
     if ((launchArgs.m_flags & InitializeArgsLaunch::FLAG_ATTACK) != 0) {
         m_flags.Set(FLAG_ATTACK);
     }
@@ -50,7 +50,7 @@ void Launch::Initialize(Type::Id, const InitializeArgs &args) {
     } else {
         m_player->m_abilities.Set(PlayerAbility::UseWeapon);
         m_player->m_motion->SetMotion(PlayerMotion::STATE_LAUNCH, 0.0f);
-        if (m_player->field_0x54 != -1 && !g_gameState.currentStage.isTwoPlayer) {
+        if (m_player->m_userID != -1 && !g_gameState.currentStage.isTwoPlayer) {
             m_player->m_effect->LaunchEffectFollowingNode(PlayerMotion::NODE_PLAYER, 0x5C);
         }
     }
@@ -74,13 +74,13 @@ void Launch::Finalize(Type::Id nextId) {
 void Launch::OnCommand(CharCommand *) {}
 
 void Launch::Update(float dt) {
-    m_player->field_0x24 += m_player->m_inputVector * 220.0f;
+    m_player->m_acceleration += m_player->m_inputVector * 220.0f;
     m_player->UpdatePosition();
     MoveWithCollision(m_player, 0);
     if (m_player->m_touchFlags.Test(PlayerTouch::LaunchContinue)) {
         m_player->m_status.Set(PlayerStatus::AimWithBody);
     } else {
-        float dot = Dot(m_player->field_0x18.Normalized(), m_launchDir);
+        float dot = Dot(m_player->m_velocity.Normalized(), m_launchDir);
         if (dot <= std::cos(DegreesToRadians(45.0f))) {
             m_player->m_executer->ChangeBehavior(InitializeArgs(Type::Fall));
             return;
@@ -100,7 +100,7 @@ void Launch::Update(float dt) {
             TurnToMoveDirection(m_player, 12.0f * dt);
         }
     } else {
-        Vector3 forward(m_player->field_0x18.Normalized());
+        Vector3 forward(m_player->m_velocity.Normalized());
         Vector3 up(m_player->GetUp());
         float dot = Dot(up, forward);
         if (dot < -0.998f) {

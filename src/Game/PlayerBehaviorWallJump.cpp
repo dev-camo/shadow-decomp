@@ -39,12 +39,12 @@ void WallJump::Initialize(Type::Id, const InitializeArgs &args) {
     field_0x34 = 0;
     if (HasOppositeWall(jumpArgs->m_wallNormal, jumpArgs->m_direction)) {
         m_timer = 4.0f;
-        m_player->field_0x18 = m_jumpDir * 200.0f;
+        m_player->m_velocity = m_jumpDir * 200.0f;
         m_player->m_effect->StartBelt(5.0f);
     } else {
         m_player->m_status.Set(PlayerStatus::Gravity);
         m_timer = 0.75f;
-        m_player->field_0x18 = m_jumpDir * 60.0f;
+        m_player->m_velocity = m_jumpDir * 60.0f;
     }
     m_player->m_sound->PlaySound(3);
 }
@@ -63,17 +63,17 @@ void WallJump::Update(float dt) {
         return;
     }
     if (m_player->m_status.Test(PlayerStatus::Gravity)) {
-        m_player->field_0x24 += m_jumpDir * 400.0f;
+        m_player->m_acceleration += m_jumpDir * 400.0f;
     } else {
-        m_player->field_0x24 += m_jumpDir * 450.0f;
-        if (!HitsHangWall(m_player->m_position, m_player->field_0x18.Normalized() * 113.6f)) {
+        m_player->m_acceleration += m_jumpDir * 450.0f;
+        if (!HitsHangWall(m_player->m_position, m_player->m_velocity.Normalized() * 113.6f)) {
             m_timer = 0.0f;
         }
     }
     m_player->UpdatePosition();
     m_player->m_status.Reset(PlayerStatus::HasInput);
     TurnToMoveDirection(m_player, 20.0f * dt);
-    m_prevVel = m_player->field_0x18;
+    m_prevVel = m_player->m_velocity;
     MoveWithCollision(m_player, 0);
     if (m_player->m_status.Test(PlayerStatus::OnGround)) {
         m_player->m_executer->ChangeBehavior(InitializeArgs(Type::Landing));

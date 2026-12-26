@@ -33,7 +33,7 @@ void Bukuu::Initialize(Type::Id, const InitializeArgs &) {
     boost::shared_ptr<Player> player = boost::dynamic_pointer_cast<Player>(m_player);
     if (player.get() != 0) {
         boost::shared_ptr<SonicteamUSA::System::Camera::CameraMode> mode =
-            fn_8026F6A4(3, 0, player->field_0x54);
+            fn_8026F6A4(3, 0, player->m_userID);
         m_cameraEntry = fn_8026F464(mode, 0x401, 0, 0, 0);
     }
     m_player->SetInvincible(true);

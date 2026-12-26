@@ -265,7 +265,7 @@ void WalkerModelImpl::UpdateState(float dt) {
 void WalkerModelImpl::UpdateGround(float dt) {
     (void)dt;
     int motion = 0;
-    float speed = m_owner->field_0x18.Length();
+    float speed = m_owner->m_velocity.Length();
     switch (m_substate) {
     case 0:
         motion = 0;

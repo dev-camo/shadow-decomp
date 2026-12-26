@@ -65,9 +65,9 @@ UnkCharInfoNode_801DCB14 *fn_801DCB14(UnkCharInfoTable_800DDF20 *table, int valu
 /* Adds charInfo to the table, and removes it again (behaviour inferred; the Tornado and Monster
  * gadgets add their character info when they are constructed and remove it when they are
  * destroyed). Both require a non-null table and a non-null charInfo. fn_801DCD8C requires
- * charInfo->field_0x5C in [0, 7], writes the allocated slot index to charInfo->field_0x58, links
- * the node at the tail of field_0x1000[field_0x5C], and returns false when no expired slot exists
- * in field_0x0. fn_801DCCF4 requires charInfo->field_0x58 to index a linked node in field_0x0
+ * charInfo->field_0x5C in [0, 7], writes the index of the node to charInfo's m_nodeIndex, links the
+ * node at the tail of field_0x1000[field_0x5C], and returns false when no expired slot exists in
+ * field_0x0. fn_801DCCF4 requires charInfo's m_nodeIndex to index a linked node in field_0x0
  * (non-null prev) and charInfo->field_0x5C in [0, 7] when unlinking the tail. */
 bool fn_801DCD8C(UnkCharInfoTable_800DDF20 *table, boost::shared_ptr<CharInfo> charInfo);
 void fn_801DCCF4(UnkCharInfoTable_800DDF20 *table, boost::shared_ptr<CharInfo> charInfo);

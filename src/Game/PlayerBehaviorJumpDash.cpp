@@ -69,7 +69,7 @@ void JumpDash::Update(float dt) {
     case MODE_START:
         m_timer = 0.4f;
         m_accelTimer = 2.0f;
-        m_player->field_0x18 += forward * 180.0f;
+        m_player->m_velocity += forward * 180.0f;
         m_mode++;
         /* fall through */
     case MODE_ACCELERATE:
@@ -77,13 +77,13 @@ void JumpDash::Update(float dt) {
         if (m_accelTimer < 0.0f) {
             m_mode++;
         } else {
-            m_player->field_0x24 += forward * 430.0f;
+            m_player->m_acceleration += forward * 430.0f;
         }
         break;
     case MODE_GLIDE:
         break;
     }
-    m_player->field_0x24 += m_player->m_inputVector * 220.0f;
+    m_player->m_acceleration += m_player->m_inputVector * 220.0f;
     m_player->UpdatePosition();
     TurnToMoveDirection(m_player, 6.5f * dt);
     MoveWithCollision(m_player, 0);

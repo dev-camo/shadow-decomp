@@ -59,9 +59,9 @@ class ElecFireWall : public Gadget {
     /* Shows the break effect of model entry 3 and plays a sound (name inferred). */
     void ShowBreakEffect();
     /* The two callbacks the wall gives its attack object with fn_80054DD0 (names inferred). The
-     * first passes the character info's vector at 0x18 to the attacked object as a direction and a
-     * length (the unit y vector and 1 for a zero vector) and lets the wall break up in the next
-     * update (behaviour inferred); the second does nothing. */
+     * first passes the character info's velocity to the attacked object as a direction and a length
+     * (the unit y vector and 1 for a zero vector) and lets the wall break up in the next update
+     * (behaviour inferred); the second does nothing. */
     void OnHitBefore(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     void OnHitAfter(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
 

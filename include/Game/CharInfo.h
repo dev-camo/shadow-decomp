@@ -18,16 +18,16 @@ class CharInfo {
   public:
     /* 0x00 */ Vector3 m_position;
     /* 0x0C */ UnkRotation3 m_rotation; /* radians */
-    /* ElecSecurityCode passes field_0x18 and field_0x24 to fn_804103E8 as the velocity and the
-     * acceleration (roles inferred); Meteor stores its movement for the update in field_0x18 and
-     * adds it to the position. */
-    /* 0x18 */ Vector3 field_0x18;
-    /* 0x24 */ Vector3 field_0x24;
+    /* In units per second. ElecFootingRotate, EggCannonBullet, Meteor, Meteors, Monster and
+     * RollCircle store the movement of their last update here instead. */
+    /* 0x18 */ Vector3 m_velocity;
+    /* 0x24 */ Vector3 m_acceleration;
     /* The order of the three rotations, 0 to 2 (see fn_8001E070). The North American Xbox release
      * checks the one that a collision setting has for the object: "illegal rotate order"
      * (0x17D540). */
     /* 0x30 */ s32 m_rotateOrder;
-    /* 0x34 */ u32 field_0x34;
+    /* The kind of a weapon that lies on the ground (Game/SetWeapon.h), otherwise 0. */
+    /* 0x34 */ int m_weaponKind;
 
     /* Stores arg0 at 0x50 (behaviour inferred). Callers pass various small constants, for example
      * 1, 5, 0x33 and 0xAC directly and 0x58 to 0x8C through the gadget character info factories,
@@ -35,15 +35,15 @@ class CharInfo {
     CharInfo(int arg0);
     virtual ~CharInfo();
     /* The remaining virtual functions are named after their implementations in CharInfo's vtable
-     * (0x8053D540), in slot order, except ReceiveCommand. The purpose of the others is unknown.
-     * fn_8007A4CC stores its argument at 0x54 (callers pass -1 or forward a value; type inferred).
+     * (0x8053D540), in slot order, except SetUserID and ReceiveCommand. The purpose of the others
+     * is unknown.
      *
      * ReceiveCommand is what every sender calls with a new command; the overrides pass it on to a
      * command unit or delete it. Its name is inferred from GadgetCharInfo::PrepareReceiveCommand,
      * which creates the unit. fn_801DC97C takes a command as well; its overrides read the command
      * type at 0x4 and the flags at 0x7. */
-    virtual void fn_8007A4CC(int arg0) {
-        field_0x54 = arg0;
+    virtual void SetUserID(int userID) {
+        m_userID = userID;
     }
     virtual void ReceiveCommand(CharCommand *command);
     virtual void fn_801DC97C(CharCommand *command);
@@ -124,21 +124,20 @@ class CharInfo {
     void SetField0x50(s32 value) {
         field_0x50 = value;
     }
-    /* Copies at most 15 characters of name to the bytes at 0x3C and clears the byte at 0x4C
-     * (0x801DC984, behaviour from its body). The gadget character info factories pass the
-     * gadget's name; GadgetPickup::PickupBaseTask uses these characters as its task name. */
-    void fn_801DC984(const char *name);
+    /* Stores the first 15 characters of name in m_name (0x801DC984). */
+    void SetName(const char *name);
 
-    /* The characters that fn_801DC984 stores. The constructor stores an empty string here and
-     * clears the word at 0x4C; fn_801DC984 copies at most 15 characters and clears the first byte
-     * of field_0x4C. */
-    /* 0x3C */ char field_0x3C[0x10];
-    /* 0x4C */ u32 field_0x4C;
+    /* The name of the object, for the debug texts and for the task of a
+     * GadgetPickup::PickupBase. */
+    /* 0x3C */ char m_name[0x10];
+    /* 0x4C */ u32 field_0x4C; /* cleared by the constructor and never read; see SetName */
     /* 0x50 */ s32 field_0x50; /* the constructor's arg0 */
-    /* 0x54 */ s32 field_0x54; /* set by fn_8007A4CC; PlayerBase compares it with 0 as signed */
-    /* Slot index in UnkCharInfoTable_800DDF20::field_0x0; initialized to -1 by the constructor,
-     * written by fn_801DCD8C, and read by fn_801DCCF4 (inferred from their bodies). */
-    /* 0x58 */ s32 field_0x58;
+    /* The number of the user who plays the character or drives the vehicle, 0 or 1; -1 for all
+     * others. It selects the user's pad, camera and PlayerStageStatus. */
+    /* 0x54 */ int m_userID;
+    /* The index of the object's node in the table of character infos
+     * (UnkCharInfoTable_800DDF20::field_0x0); -1 before fn_801DCD8C has added it. */
+    /* 0x58 */ int m_nodeIndex;
     /* 0x5C */ s32 field_0x5C; /* cleared by the constructor */
     /* The length of the frame that counts for the object. The constructor points it at
      * g_gameState.frameTime.character and PlayerShadow's constructor at g_gameState.frameTime.play;

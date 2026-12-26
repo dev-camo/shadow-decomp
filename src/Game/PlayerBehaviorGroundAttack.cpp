@@ -55,7 +55,7 @@ void GroundAttack::Finalize(Type::Id) {
     m_player->m_status.Reset(PlayerStatus::UpFollowsGround);
     m_player->m_abilities.Reset(PlayerAbility::Attack);
     m_player->m_motionEventHandler.Clear();
-    m_player->field_0x18 += m_player->m_rootMove * 60.0f;
+    m_player->m_velocity += m_player->m_rootMove * 60.0f;
 }
 
 void GroundAttack::OnCommand(CharCommand *command) {
@@ -75,7 +75,7 @@ void GroundAttack::OnCommand(CharCommand *command) {
 
 void GroundAttack::Update(float dt) {
     if (m_combination <= 2) {
-        m_player->field_0x24 += m_player->m_inputVector * 400.0f;
+        m_player->m_acceleration += m_player->m_inputVector * 400.0f;
         TurnToMoveDirection(m_player, 2.0f * dt);
     }
     m_player->UpdatePosition();

@@ -527,7 +527,7 @@ float EnemyBaseAI::fn_8019B430() {
 }
 
 /* When the character info nearest to the enemy (PlayerManager::GetNearestPlayer) has not expired
- * and its field_0x54 is not -1: returns its position, moved sideways by 30 or 50 when the enemy's
+ * and its m_userID is not -1: returns its position, moved sideways by 30 or 50 when the enemy's
  * position projected for the view of the camera unit with that index (fn_8000F57C) lies outside -1
  * to 1 in x or y or above 0 in z (30 when its own projection lies inside), then by radius in a
  * random direction about the y axis when radius is above 0. Otherwise returns the enemy's position.
@@ -539,9 +539,9 @@ Vector3 EnemyBaseAI::fn_80196628(float radius) {
     if (!target.expired()) {
         boost::shared_ptr<Player::PlayerBase> player =
             boost::dynamic_pointer_cast<Player::PlayerBase>(target.lock());
-        if (player->field_0x54 != -1) {
+        if (player->m_userID != -1) {
             const UnkCameraModePoints_8000AA70 &view =
-                UnkManager_80009548::Instance()->GetView(player->field_0x54);
+                UnkManager_80009548::Instance()->GetView(player->m_userID);
 
             Vector3 enemyScreen(fn_8000F57C(&view, fn_8017C690(m_enemy), 0));
             bool enemyVisible = true;

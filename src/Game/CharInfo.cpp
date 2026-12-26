@@ -9,27 +9,32 @@ boost::shared_ptr<CharInfo> lbl_805EF980;
 
 CharInfo::CharInfo(int arg0) {
     m_rotateOrder = 0;
-    std::strcpy(field_0x3C, "");
+    std::strcpy(m_name, "");
     field_0x4C = 0;
     field_0x50 = arg0;
-    field_0x54 = -1;
-    field_0x58 = -1;
+    m_userID = -1;
+    m_nodeIndex = -1;
     m_position.Clear();
-    field_0x18.Clear();
-    field_0x24.Clear();
+    m_velocity.Clear();
+    m_acceleration.Clear();
     fn_8040E970(&m_rotation);
     field_0x5C = 0;
-    field_0x34 = 0;
+    m_weaponKind = 0;
     m_frameTime = &g_gameState.frameTime.character;
 }
 
 CharInfo::~CharInfo() {}
 
-/* Copies at most 15 characters of name into field_0x3C and zeroes the first byte of field_0x4C
- * (object offset 0x4C, preserving the remaining three bytes). Requires non-null name. */
-void CharInfo::fn_801DC984(const char *name) {
-    std::strncpy(field_0x3C, name, 15);
-    reinterpret_cast<char *>(&field_0x4C)[0] = '\0';
+/* Requires non-null name. */
+void CharInfo::SetName(const char *name) {
+    std::strncpy(m_name, name, sizeof(m_name) - 1);
+    //! @bug The original writes the terminator one byte behind the array, into field_0x4C. A name
+    //! of 15 or more characters is then followed by the last byte of the array, which nothing sets.
+#ifdef SHADOW_MATCHING
+    m_name[sizeof(m_name)] = '\0';
+#else
+    m_name[sizeof(m_name) - 1] = '\0';
+#endif
 }
 
 void CharInfo::ReceiveCommand(CharCommand *command) {}

@@ -174,11 +174,11 @@ inline boost::weak_ptr<EnemyCharInfo> fn_8017D014(Enemy *enemy) {
 inline Vector3 *fn_80181F0C(Enemy *enemy) {
     return &enemy->m_charInfo->field_0x9C;
 }
-/* Returns the address of the vector at 0x18 of the character info (behaviour from its body).
- * Defined here: the DOL's only copy is in the EggPierrotAI file (0x8028F324, USA (GUPE8P)),
- * after its first caller there; like fn_80181F0C it calls the shared pointer's operator->. */
+/* Returns the address of the character info's velocity (behaviour from its body). Defined here: the
+ * DOL's only copy is in the EggPierrotAI file (0x8028F324, USA (GUPE8P)), after its first caller
+ * there; like fn_80181F0C it calls the shared pointer's operator->. */
 inline Vector3 *fn_8028F324(Enemy *enemy) {
-    return &enemy->m_charInfo->field_0x18;
+    return &enemy->m_charInfo->m_velocity;
 }
 /* Returns the address of the vector at 0x6C of the character info (behaviour from its body).
  * Defined here: the DOL's only copy is in the EnemyStatusCommon file (0x801A89F0, USA), after its

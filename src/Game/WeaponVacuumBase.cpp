@@ -139,14 +139,14 @@ boost::weak_ptr<Target> WeaponVacuumBase::FindVacuumTarget(float radius) {
 
     boost::shared_ptr<CharInfo> owner = GetOwner().lock();
     if (owner) {
-        s32 team = owner->field_0x54;
-        if (team != -1) {
+        int userID = owner->m_userID;
+        if (userID != -1) {
             for (;;) {
                 boost::weak_ptr<Target> target = searchList->FindNearest(position);
                 if (!target.expired()) {
-                    /* Skips the targets of the owner's own team (meaning of field_0x54 inferred). */
+                    /* Skips what belongs to the owner's own user. */
                     boost::shared_ptr<CharInfo> targetInfo = target.lock()->m_info.lock();
-                    if (targetInfo && team == targetInfo->field_0x54) {
+                    if (targetInfo && userID == targetInfo->m_userID) {
                         searchList->ExcludeTarget(target);
                     } else {
                         return target;

@@ -47,17 +47,17 @@ void Damage::Initialize(Type::Id, const InitializeArgs &args) {
     if (m_player->m_status.Test(PlayerStatus::SuperFlight)) {
         m_player->m_motion->SetMotion(PlayerMotion::STATE_SUPER_DAMAGE, 5.0f);
         m_player->m_status.Reset(PlayerStatus::OnGround);
-        m_player->field_0x18 = m_player->GetForward() * -s_superFlightKnockbackSpeed;
+        m_player->m_velocity = m_player->GetForward() * -s_superFlightKnockbackSpeed;
     } else {
         m_player->m_status.Set(PlayerStatus::Gravity);
         m_player->m_motion->SetMotion(PlayerMotion::STATE_DAMAGE, 5.0f);
         m_player->m_status.Reset(PlayerStatus::OnGround);
-        m_player->field_0x18 = m_player->GetUp() * 100.0f - m_player->GetForward() * 100.0f;
+        m_player->m_velocity = m_player->GetUp() * 100.0f - m_player->GetForward() * 100.0f;
         ScatterRings(m_player, 10);
     }
 
     m_player->m_sound->PlaySound(0xF);
-    fn_8034DF48(4, m_player->field_0x54);
+    fn_8034DF48(4, m_player->m_userID);
     m_mode = MODE_START;
     m_step = 0;
     m_timer = 0.0f;
@@ -103,10 +103,10 @@ void Damage::UpdateRecovery() {
         switch (m_step) {
         case 0: {
             m_player->m_status.Reset(PlayerStatus::OnGround);
-            m_player->field_0x18 += m_player->m_up * 130.0f;
+            m_player->m_velocity += m_player->m_up * 130.0f;
             Vector3 rideVelocity(m_player->GetRideVelocity());
-            if (Dot(rideVelocity, m_player->field_0x18) >= 0.0f) {
-                m_player->field_0x18 += rideVelocity;
+            if (Dot(rideVelocity, m_player->m_velocity) >= 0.0f) {
+                m_player->m_velocity += rideVelocity;
             }
             m_player->m_motion->SetMotion(PlayerMotion::STATE_SPIN, 15.0f);
             m_step++;

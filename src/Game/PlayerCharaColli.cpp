@@ -175,16 +175,16 @@ static bool SweepSphere(Vector3 *outNormal, u32 normalMask, u32 includeMask, u32
                     slideMotion.Clear();
                     stopped = true;
                 }
-                if (Dot(hitNormal, player->field_0x18) <= 0.0f) {
+                if (Dot(hitNormal, player->m_velocity) <= 0.0f) {
                     if (!player->m_status.Test(Player::PlayerStatus::OnGround) &&
-                        Dot(player->field_0x18, player->m_worldUp) < 0.0f) {
-                        float speed = player->field_0x18.Length();
+                        Dot(player->m_velocity, player->m_worldUp) < 0.0f) {
+                        float speed = player->m_velocity.Length();
                         if (!fn_8000A950(speed)) {
-                            fn_8040F990(NULL, &player->field_0x18, player->field_0x18, hitNormal);
-                            player->field_0x18 = player->field_0x18.Normalized() * speed;
+                            fn_8040F990(NULL, &player->m_velocity, player->m_velocity, hitNormal);
+                            player->m_velocity = player->m_velocity.Normalized() * speed;
                         }
                     } else {
-                        fn_8040F990(NULL, &player->field_0x18, player->field_0x18, hitNormal);
+                        fn_8040F990(NULL, &player->m_velocity, player->m_velocity, hitNormal);
                     }
                 }
                 sphere.m_center += hitNormal * s_depeneMargin;
@@ -673,7 +673,7 @@ bool FindCliffEdge(Vector3 *outPos, const boost::shared_ptr<Player::PlayerBase> 
     }
     player->UpdateGround();
     if (!player->m_ground->isFound || player->m_ground->distance >= s_edgeCliffThreshold) {
-        if (player->field_0x18.LengthSquared() > 10000.0f) {
+        if (player->m_velocity.LengthSquared() > 10000.0f) {
             Vector3 down(player->m_up * -(0.2f + player->GetRadius()));
             seg.start = player->m_position + down;
             seg.end = player->m_previousPosition + down;

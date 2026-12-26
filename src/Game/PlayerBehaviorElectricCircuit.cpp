@@ -43,7 +43,7 @@ void ElectricCircuit::Initialize(Type::Id, const InitializeArgs &args) {
     m_player->DropHeldObject();
     m_path = ecArgs.m_path;
     m_path.SetRotationBlend(ecArgs.m_blendRotation);
-    m_speed = m_player->field_0x18.Length();
+    m_speed = m_player->m_velocity.Length();
     m_pathUp = m_player->GetUp();
     m_player->m_status.Set(PlayerStatus::ElectricCircuit);
     m_player->m_status.Set(PlayerStatus::IgnoreSearchPath);
@@ -101,11 +101,11 @@ void ElectricCircuit::Update(float dt) {
         break;
     case MODE_END: {
         Vector3 dir;
-        dir = m_player->field_0x18.Normalized();
+        dir = m_player->m_velocity.Normalized();
         m_player->m_executer->ChangeBehavior(InitializeArgsJump(dir));
-        float speed = m_player->field_0x18.Length();
+        float speed = m_player->m_velocity.Length();
         if (speed != 0.0f) {
-            m_player->field_0x18 *= s_exitSpeed / speed;
+            m_player->m_velocity *= s_exitSpeed / speed;
         }
         break;
     }
@@ -120,7 +120,7 @@ bool ElectricCircuit::MoveAlongPath(float dt) {
         return false;
     }
     if (!fn_8000A950(dt)) {
-        m_player->field_0x18 = (m_player->m_position - m_player->m_previousPosition) * (1.0f / dt);
+        m_player->m_velocity = (m_player->m_position - m_player->m_previousPosition) * (1.0f / dt);
     }
     return true;
 }

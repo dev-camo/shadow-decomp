@@ -123,16 +123,16 @@ void ControlGun::Update(float dt) {
             AnnounceAttack();
             Player::PlayerTargetBase *targeting = m_owner->m_owner->m_target;
             if (targeting && targeting->HasWeaponTarget()) {
-                m_cooldown = m_weapon->ShootAt(m_owner->m_owner->field_0x18,
+                m_cooldown = m_weapon->ShootAt(m_owner->m_owner->m_velocity,
                                                m_owner->m_owner->m_target->GetAimPosition());
             } else {
-                m_cooldown = m_weapon->Shoot(m_owner->m_owner->field_0x18);
+                m_cooldown = m_weapon->Shoot(m_owner->m_owner->m_velocity);
             }
         }
         if (!m_owner->m_flags.Test(ShadowWeapon::FLAG_TRIGGER) &&
             !m_owner->m_owner->m_status.Test(Player::PlayerStatus::Damage) &&
             !m_owner->m_owner->m_status.Test(Player::PlayerStatus::Dead)) {
-            m_cooldown = m_weapon->fn_8005C0CC(m_owner->m_owner->field_0x18);
+            m_cooldown = m_weapon->fn_8005C0CC(m_owner->m_owner->m_velocity);
         }
     }
 

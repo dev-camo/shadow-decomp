@@ -70,7 +70,7 @@ Monster::Monster(Task *parent, SetAdapter *owner)
     PathCtrl *path = m_path.get();
     m_charInfo->m_position = path->GetPosition();
     m_charInfo->m_rotation = m_path.get()->GetRotation(1, 0);
-    m_charInfo->field_0x18.Clear();
+    m_charInfo->m_velocity.Clear();
     fn_801DCD8C(CharInfoTableSingleton::Instance(), m_charInfo);
 
     m_model = CreateGadgetModelInfo(RESOURCE_STAGE_GADGET, "MONSTER.BIN");
@@ -169,10 +169,10 @@ void Monster::UpdateBody(float dt) {
              * of s_probeVector (the position is taken into the model's space by the inverted
              * matrix). */
             float distance = -local.z - s_probeVectorDepth;
-            /* The step of the last update (the length of the movement in field_0x18) moves
-             * towards the step of the minimum or maximum speed by at most the deceleration or
-             * acceleration over dt. */
-            float lastStep = m_charInfo->field_0x18.Length();
+            /* The step of the last update (the length of the movement in m_velocity) moves towards
+             * the step of the minimum or maximum speed by at most the deceleration or acceleration
+             * over dt. */
+            float lastStep = m_charInfo->m_velocity.Length();
             float targetStep;
 
             if (distance < m_leadDistance) {
@@ -203,7 +203,7 @@ void Monster::UpdateBody(float dt) {
 
             UnkPathManager_8001B494::Instance()->AdvanceAlongPath(m_path.get(), 0, &position, step,
                                                                   &m_charInfo->m_rotation, 1);
-            m_charInfo->field_0x18 = position - m_charInfo->m_position;
+            m_charInfo->m_velocity = position - m_charInfo->m_position;
             m_charInfo->m_position = position;
 
             boost::shared_ptr<_stMtnPlayWork> control = m_model->GetMotionPlayWork(0).lock();

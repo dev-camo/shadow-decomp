@@ -452,7 +452,7 @@ void UserInput::fn_8009FD64(const PlayerInput *input, const Vector3 &moveDir,
             return;
         case 0x34:
             if (!m_player->m_status.Test(PlayerStatus::WeaponLocked) && m_player->m_weapon != 0) {
-                if (static_cast<int>(nearChar->field_0x34) == m_player->m_weapon->UnkSlot5() &&
+                if (nearChar->m_weaponKind == m_player->m_weapon->UnkSlot5() &&
                     m_player->m_weapon->UnkSlot15()) {
                     nearChar->ReceiveCommand(new UseCommand(m_player->m_self));
                 } else if (m_player->m_status.Test(PlayerStatus::HasWeapon)) {
@@ -515,7 +515,7 @@ void UserInput::fn_8009FD64(const PlayerInput *input, const Vector3 &moveDir,
             switch (rideChar->GetField0x50()) {
             case 0xC:
                 if (!m_player->m_status.Test(PlayerStatus::HoldObject) &&
-                    m_player->field_0x18.LengthSquared() < 900.0f) {
+                    m_player->m_velocity.LengthSquared() < 900.0f) {
                     if (cmdB->press != 0) {
                         delete cmdB->press;
                     }
@@ -547,7 +547,7 @@ void UserInput::fn_8009FD64(const PlayerInput *input, const Vector3 &moveDir,
 void UserInput::fn_8009FA8C(const CommandPair *cmdX, const CommandPair *cmdA,
                             const CommandPair *cmdB, const CommandPair *cmdY) {
     (void)cmdA;
-    PlayerStageStatus *playerStatus = StageStatus::Instance()->GetPlayer(m_player->field_0x54);
+    PlayerStageStatus *playerStatus = StageStatus::Instance()->GetPlayer(m_player->m_userID);
     ActionButtons::CommandX commandX = ActionButtons::COMMAND_X_NONE;
     ActionButtons::CommandB commandB = ActionButtons::COMMAND_B_NONE;
     ActionButtons::CommandY commandY = ActionButtons::COMMAND_Y_NONE;
@@ -653,7 +653,7 @@ void UserInput::fn_8009FA8C(const CommandPair *cmdX, const CommandPair *cmdA,
 }
 
 void UserInput::fn_8009FA44() {
-    PlayerStageStatus *playerStatus = StageStatus::Instance()->GetPlayer(m_player->field_0x54);
+    PlayerStageStatus *playerStatus = StageStatus::Instance()->GetPlayer(m_player->m_userID);
     if (playerStatus != 0) {
         playerStatus->m_buttons.SetCommandY(ActionButtons::COMMAND_Y_NONE);
     }

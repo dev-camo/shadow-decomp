@@ -86,7 +86,7 @@ void Jump::Initialize(Type::Id previousId, const InitializeArgs &args) {
         m_restTime = 0.0f;
         m_flags.Reset(FLAG_HOLD);
         Vector3 moveDirection;
-        fn_8040F990(0, &moveDirection, m_player->field_0x18, m_player->m_up);
+        fn_8040F990(0, &moveDirection, m_player->m_velocity, m_player->m_up);
         moveDirection.Normalize();
         switch (GetRelativeDirection(m_player, moveDirection)) {
         case DIRECTION_FRONT:
@@ -110,18 +110,18 @@ void Jump::Initialize(Type::Id previousId, const InitializeArgs &args) {
         m_facing = GetCameraForward(m_player);
         m_facing = m_player->GetForward();
         m_player->m_sound->PlaySound(2);
-        fn_8040F990(0, &m_player->field_0x18, m_player->field_0x18, m_jumpDir);
-        m_player->field_0x18 += m_jumpDir * 200.0f;
+        fn_8040F990(0, &m_player->m_velocity, m_player->m_velocity, m_jumpDir);
+        m_player->m_velocity += m_jumpDir * 200.0f;
     } else if (previousId == Type::DarkSpin) {
         m_flags.Reset(FLAG_AIR_CONTROL);
         m_flags.Set(FLAG_SPIN);
         m_restTime = 0.0f;
         m_flags.Reset(FLAG_HOLD);
-        m_player->field_0x18 = m_jumpDir * s_jumpParams[m_player->GetCharacter()].initialSpeed;
+        m_player->m_velocity = m_jumpDir * s_jumpParams[m_player->GetCharacter()].initialSpeed;
     } else if (previousId == Type::Sliding) {
         m_player->m_motion->SetMotion(PlayerMotion::STATE_DIRECTIONAL_JUMP, 2.0f);
-        m_player->field_0x18.Clear();
-        m_player->field_0x18 += m_jumpDir * 200.0f;
+        m_player->m_velocity.Clear();
+        m_player->m_velocity += m_jumpDir * 200.0f;
         m_flags.Reset(FLAG_AIR_CONTROL);
         m_flags.Reset(FLAG_SPIN);
         m_restTime = 0.0f;
@@ -137,7 +137,7 @@ void Jump::Initialize(Type::Id previousId, const InitializeArgs &args) {
         if (IsNearZero(jumpArgs->m_direction)) {
             m_jumpDir = m_player->m_worldUp;
         }
-        m_player->field_0x18 = m_jumpDir * s_jumpParams[m_player->GetCharacter()].initialSpeed;
+        m_player->m_velocity = m_jumpDir * s_jumpParams[m_player->GetCharacter()].initialSpeed;
         m_player->m_motion->SetMotion(PlayerMotion::STATE_JUMP, 2.0f);
     } else {
         Vector3 along;
@@ -153,13 +153,13 @@ void Jump::Initialize(Type::Id previousId, const InitializeArgs &args) {
             m_player->m_status.Set(PlayerStatus::KeepRotation);
         }
         m_player->m_sound->PlaySound(1);
-        fn_8040F990(0, &m_player->field_0x18, m_player->field_0x18, m_jumpDir);
-        m_player->field_0x18 += m_jumpDir * s_jumpParams[m_player->GetCharacter()].initialSpeed;
+        fn_8040F990(0, &m_player->m_velocity, m_player->m_velocity, m_jumpDir);
+        m_player->m_velocity += m_jumpDir * s_jumpParams[m_player->GetCharacter()].initialSpeed;
     }
     Vector3 rideVelocity(m_player->GetRideVelocity());
-    if (Dot(rideVelocity, m_player->field_0x18) >= 0.0f) {
+    if (Dot(rideVelocity, m_player->m_velocity) >= 0.0f) {
         m_player->m_position += rideVelocity * m_player->GetFrameTime()->time;
-        m_player->field_0x18 += rideVelocity;
+        m_player->m_velocity += rideVelocity;
     }
     m_noLandFrames = 10;
     if (!s_jumpParams[m_player->GetCharacter()].canSpin) {
@@ -204,7 +204,7 @@ void Jump::Update(float dt) {
     }
     if (m_flags.Test(FLAG_HOLD) && m_restTime >= 0.0f) {
         m_restTime -= dt;
-        m_player->field_0x24 += m_jumpDir * s_jumpParams[m_player->GetCharacter()].holdAccel;
+        m_player->m_acceleration += m_jumpDir * s_jumpParams[m_player->GetCharacter()].holdAccel;
     }
     switch (m_mode) {
     case MODE_START:
@@ -245,7 +245,7 @@ void Jump::Update(float dt) {
     }
     if (m_flags.Test(FLAG_AIR_CONTROL)) {
         float inputAccel = m_player->m_status.Test(PlayerStatus::HoldObject) ? 110.0f : 220.0f;
-        m_player->field_0x24 += m_player->m_inputVector * inputAccel;
+        m_player->m_acceleration += m_player->m_inputVector * inputAccel;
         if (m_player->m_status.Test(PlayerStatus::HasInput)) {
             TurnToMoveDirection(m_player, 6.5f * dt);
         }
@@ -265,7 +265,7 @@ void Jump::Update(float dt) {
     m_noLandFrames = Max(m_noLandFrames, 0);
     m_player->m_status.Reset(PlayerStatus::OnGround);
     if (m_flags.Test(FLAG_FACE_MOVEMENT)) {
-        Vector3 localDir(m_player->m_upMatrix.Inverse() * -m_player->field_0x18);
+        Vector3 localDir(m_player->m_upMatrix.Inverse() * -m_player->m_velocity);
         Vector2 angles = fn_8040F664(localDir);
         m_player->m_rotation.x = angles.x;
         if (fn_8000A980(Dot(localDir.Normalized(), m_player->m_worldUp)) < 0.998f) {

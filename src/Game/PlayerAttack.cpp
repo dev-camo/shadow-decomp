@@ -154,7 +154,7 @@ void AttackImpl::OnHitAfter(AttackCallbackParam &param) {
             attack->fn_800532F8(param.field_0x8);
         }
         if (s_attackParams[m_kind].optionIndex == PlayerOptions::OPTION_INTERNAL) {
-            fn_8034DF48(1, m_player->field_0x54);
+            fn_8034DF48(1, m_player->m_userID);
         }
     }
     if (m_callback) {

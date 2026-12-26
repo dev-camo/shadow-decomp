@@ -602,7 +602,7 @@ Vector3 fn_8000B37C(const UnkCameraModeParams_8000EBB0 *params);
  * factory has under the id arg0 (CameraFactory::fn_8000BB00), and registers it with that unit
  * (CameraManagerUnit::AddMode) (behaviour from its body). The camera demo of Game/PlayerEffect.cpp
  * passes 0xB ("LookFront" in PJSCameraFactory) and unit 0; Player::Control::Bukuu passes 3
- * ("TestPlayerNoRot"), no parameter block and the player's word at 0x54 as the unit. */
+ * ("TestPlayerNoRot"), no parameter block and the player's m_userID as the unit. */
 boost::shared_ptr<SonicteamUSA::System::Camera::CameraMode>
 fn_8026F6A4(int arg0, const UnkCameraModeParams_8000EBB0 *params, int arg2);
 void fn_8026F684(boost::shared_ptr<SonicteamUSA::System::Camera::CameraMode> &mode);

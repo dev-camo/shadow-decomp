@@ -33,7 +33,7 @@ using SonicteamUSA::System::CharaColli::CharaColliAttack;
 namespace Container {
 
 ContainerWeapon::ContainerWeapon() : PickupBase(4) {
-    fn_801DC984("ContainerWeapon");
+    SetName("ContainerWeapon");
 }
 
 ContainerWeapon::~ContainerWeapon() {}
@@ -46,7 +46,7 @@ void ContainerWeapon::Initialize(SetAdapter *owner) {
     m_charInfo->m_commandUnit->m_handler =
         CharCommandHandler(boost::bind(&ContainerWeapon::OnCommand, this, _1));
     m_charInfo->fn_801E4160(boost::weak_ptr<CharInfo>(m_charInfo), 0x80, 30.0f);
-    m_charInfo->fn_801DC984("ContainerWeapon");
+    m_charInfo->SetName("ContainerWeapon");
     m_charInfo->SetField0x5C(4);
     m_charInfo->m_grabHandler = PickupCharInfo::SetGrabPositionHandler(
         boost::bind(&ContainerWeapon::OnSetGrabPosition, this, _1));
@@ -200,9 +200,9 @@ void ContainerWeapon::OnCommand(CharCommand &command) {
             m_breaker = thrown.field_0x14;
             field_0xB4 = thrown.field_0x1C;
             field_0xB0 = MetersToUnits(-32.0f);
-            m_charInfo->field_0x24.Clear();
+            m_charInfo->m_acceleration.Clear();
             m_charInfo->m_position.y += MetersToUnits(1.0f);
-            m_charInfo->field_0x18 = m_grabMatrix.TransformDirection(
+            m_charInfo->m_velocity = m_grabMatrix.TransformDirection(
                 Vector3(0.0f, MetersToUnits(10.0f), MetersToUnits(-15.0f)));
 
             UnkRotation3 angles;
@@ -210,7 +210,7 @@ void ContainerWeapon::OnCommand(CharCommand &command) {
 
             Vector3 acceleration = field_0xB4 * field_0xB0;
             fn_8027B338(thrown.field_0x14, m_model, m_params.kind, SELECT_WEAPON, m_params.weapon,
-                        &m_charInfo->m_position, &angles, &m_charInfo->field_0x18, acceleration,
+                        &m_charInfo->m_position, &angles, &m_charInfo->m_velocity, acceleration,
                         SCORE_CONTAINER_WEAPON, 0.0f, 1.0f, MetersToUnits(60.0f));
             m_model.reset();
             m_state = STATE_THROWN;
@@ -223,9 +223,9 @@ void ContainerWeapon::OnCommand(CharCommand &command) {
 
             field_0xB4 = cast.field_0x1C;
             field_0xB0 = MetersToUnits(-32.0f);
-            m_charInfo->field_0x24.Clear();
+            m_charInfo->m_acceleration.Clear();
             m_charInfo->m_position.y += MetersToUnits(1.0f);
-            m_charInfo->field_0x18 = m_grabMatrix.TransformDirection(
+            m_charInfo->m_velocity = m_grabMatrix.TransformDirection(
                 Vector3(0.0f, MetersToUnits(10.0f), MetersToUnits(0.0f)));
             m_state = STATE_FLYING;
             m_flags.Set(FLAG_ACCELERATE);
@@ -306,9 +306,9 @@ void ContainerWeapon::OnAttack(AttackCallbackParam &param) {
 
 void ContainerWeapon::UpdateMotion(float dt) {
     if (m_flags.Test(FLAG_ACCELERATE)) {
-        m_charInfo->field_0x24 += field_0xB4 * field_0xB0;
+        m_charInfo->m_acceleration += field_0xB4 * field_0xB0;
     }
-    fn_804103E8(&m_charInfo->m_position, &m_charInfo->field_0x18, &m_charInfo->field_0x24, 1.0f,
+    fn_804103E8(&m_charInfo->m_position, &m_charInfo->m_velocity, &m_charInfo->m_acceleration, 1.0f,
                 dt);
 
     if (m_flags.Test(FLAG_SWEEP)) {
@@ -324,13 +324,13 @@ void ContainerWeapon::UpdateMotion(float dt) {
         WorldSingleton::Instance();
         if (fn_801BFC28(0, &position, &movement, &m_sweepFlags, 0, 10.0f)) {
             m_charInfo->m_position = position;
-            m_charInfo->field_0x18 = movement * (1.0f / dt);
+            m_charInfo->m_velocity = movement * (1.0f / dt);
             m_state = STATE_BROKEN;
         }
     }
 
     m_previousPosition = m_charInfo->m_position;
-    m_charInfo->field_0x24.Clear();
+    m_charInfo->m_acceleration.Clear();
 }
 
 void ContainerWeapon::LoadModel(int index) {

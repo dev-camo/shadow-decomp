@@ -127,7 +127,7 @@ void Ground::Update(float dt) {
         if (weapon.get() != 0) {
             brake = weapon->fn_8005CEB0();
         }
-        m_player->field_0x18 *= 1.0f - brake;
+        m_player->m_velocity *= 1.0f - brake;
         m_accelRatio *= 1.0f - brake;
     }
 
@@ -144,7 +144,7 @@ void Ground::Update(float dt) {
         break;
     }
 
-    float speedSq = m_player->field_0x18.LengthSquared();
+    float speedSq = m_player->m_velocity.LengthSquared();
     if (speedSq > 250.0f * 250.0f) {
         m_player->m_abilities.Set(PlayerAbility::StickToGround);
     } else {
@@ -161,13 +161,13 @@ void Ground::Update(float dt) {
         Vector3 edgePos;
         if (FindCliffEdge(&edgePos, m_player)) {
             m_player->m_position = edgePos;
-            m_player->field_0x18.Clear();
+            m_player->m_velocity.Clear();
             m_player->m_executer->ChangeBehavior(InitializeArgs(Type::Ottotto));
         } else {
             m_player->m_executer->ChangeBehavior(InitializeArgs(Type::Fall));
         }
     } else {
-        float postSpeedSq = m_player->field_0x18.LengthSquared();
+        float postSpeedSq = m_player->m_velocity.LengthSquared();
         if (postSpeedSq > s_slidingMinSpeed * s_slidingMinSpeed) {
             m_player->m_abilities.Set(PlayerAbility::Sliding);
         } else {
@@ -176,7 +176,7 @@ void Ground::Update(float dt) {
 
         if (!m_player->m_abilities.Test(PlayerAbility::StickToGround) &&
             Dot(m_player->m_normal, m_player->m_up) < 0.42261827f /* cos(65 degrees) */) {
-            m_player->field_0x18 = m_player->m_normal * 100.0f;
+            m_player->m_velocity = m_player->m_normal * 100.0f;
             m_player->m_executer->ChangeBehavior(InitializeArgs(Type::Fall));
         } else if (postSpeedSq < s_stopSpeed * s_stopSpeed) {
             m_player->m_executer->ChangeBehavior(InitializeArgs(Type::Idle));
@@ -244,7 +244,7 @@ void Ground::UpdateRun(float dt) {
             alignment = fn_8000A980(Dot(forward, normInput));
         }
 
-        float speed = m_player->field_0x18.Length();
+        float speed = m_player->m_velocity.Length();
         float blend;
         if (speed < 30.0f || alignment < 0.766f) {
             blend = 0.0f;
@@ -264,8 +264,8 @@ void Ground::UpdateRun(float dt) {
         }
 
         if (m_loopPath.IsValid()) {
-            m_player->field_0x24 = inputDir * m_player->field_0x24.Length();
-            m_player->field_0x18 = inputDir * speed;
+            m_player->m_acceleration = inputDir * m_player->m_acceleration.Length();
+            m_player->m_velocity = inputDir * speed;
             if (m_accelRatio < nextAccel) {
                 m_accelRatio = nextAccel;
             }
@@ -279,15 +279,15 @@ void Ground::UpdateRun(float dt) {
         }
     }
 
-    m_player->field_0x24 += inputDir * m_accelRatio;
-    if (m_player->field_0x24.Length() > m_accelMax) {
-        m_player->field_0x24 = m_player->field_0x24.Normalized() * m_accelMax;
+    m_player->m_acceleration += inputDir * m_accelRatio;
+    if (m_player->m_acceleration.Length() > m_accelMax) {
+        m_player->m_acceleration = m_player->m_acceleration.Normalized() * m_accelMax;
     }
     m_player->UpdatePosition();
 
     if (m_loopPath.IsValid()) {
         Vector3 toPath(pathPos - m_player->m_position);
-        toPath = toPath.Normalized() * m_player->field_0x18.Length() * dt * 0.1f;
+        toPath = toPath.Normalized() * m_player->m_velocity.Length() * dt * 0.1f;
         m_player->m_position += toPath;
     }
 
@@ -298,7 +298,7 @@ void Ground::UpdateRun(float dt) {
             TurnToDirection(m_player, inputDir, 15.0f * dt);
         }
     } else {
-        float speedSq = m_player->field_0x18.LengthSquared();
+        float speedSq = m_player->m_velocity.LengthSquared();
         if (speedSq <= 150.0f * 150.0f) {
             m_rotateRatio = 15.0f;
         } else if (speedSq > 300.0f * 300.0f) {
@@ -310,7 +310,7 @@ void Ground::UpdateRun(float dt) {
         TurnToMoveDirection(m_player, m_rotateRatio * dt);
     }
 
-    float speed = m_player->field_0x18.Length();
+    float speed = m_player->m_velocity.Length();
     bool fastRun = false;
     bool runJet = false;
     float motionParameter;
@@ -371,14 +371,14 @@ void Ground::UpdateParallelMove(float dt) {
     Vector3 inputDir(m_player->m_inputVector);
     m_accelRatio = 2200.0f;
     m_rotateRatio = 15.0f;
-    m_player->field_0x24 += inputDir * m_accelRatio;
+    m_player->m_acceleration += inputDir * m_accelRatio;
     m_player->UpdatePosition();
     TurnToDirection(m_player, GetCameraForward(m_player), m_rotateRatio * dt);
     MoveWithCollision(m_player, 0);
 
-    float speed = m_player->field_0x18.Length();
+    float speed = m_player->m_velocity.Length();
     if (speed >= s_parallelMoveMaxSpeed) {
-        m_player->field_0x18 *= s_parallelMoveMaxSpeed / speed;
+        m_player->m_velocity *= s_parallelMoveMaxSpeed / speed;
     }
 
     float motionParameter = speed / s_parallelMoveMaxSpeed;
@@ -388,7 +388,7 @@ void Ground::UpdateParallelMove(float dt) {
     m_player->m_motion->SetMotionParameter(motionParameter);
 
     if (!m_player->m_status.Test(PlayerStatus::HasInput) &&
-        m_player->field_0x18.LengthSquared() < s_stopSpeed * s_stopSpeed) {
+        m_player->m_velocity.LengthSquared() < s_stopSpeed * s_stopSpeed) {
         m_player->m_executer->ChangeBehavior(InitializeArgs(Type::Idle));
     }
 }
@@ -430,7 +430,7 @@ int Ground::GetNextMode(const Vector3 &inputDirection) {
     if (!m_player->m_status.Test(PlayerStatus::HasInput)) {
         return MODE_RUN;
     }
-    if (m_player->field_0x18.LengthSquared() < 200.0f * 200.0f) {
+    if (m_player->m_velocity.LengthSquared() < 200.0f * 200.0f) {
         return MODE_RUN;
     }
 
@@ -466,7 +466,7 @@ void Ground::UpdateAccelLimits() {
 }
 
 void Ground::SetAccelFromSpeed() {
-    float speed = m_player->field_0x18.Length();
+    float speed = m_player->m_velocity.Length();
     if (speed < 30.0f) {
         m_accelRatio = m_accelMin;
     } else {

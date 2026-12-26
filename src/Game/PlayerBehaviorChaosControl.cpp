@@ -92,7 +92,7 @@ void ChaosControl::Initialize(Type::Id, const InitializeArgs &) {
     g_gameState.currentStage.SetChaosControlActive(true);
     m_player->m_motion->SetMotion(PlayerMotion::STATE_CHAOS_CONTROL, 0.0f);
     m_player->m_motionEventHandler = boost::bind(&ChaosControl::OnMotionEvent, this, _1);
-    m_player->field_0x18.Clear();
+    m_player->m_velocity.Clear();
     m_speed = 0.0f;
     m_time = 0.0f;
     if (m_flags.Test(FLAG_SLOW_TIME)) {
@@ -104,7 +104,7 @@ void ChaosControl::Initialize(Type::Id, const InitializeArgs &) {
         fn_801D3888(1);
     }
     m_player->m_effect->StartCameraDemo(Effect::CAMERA_DEMO_CHAOS_CONTROL);
-    m_player->SetIgnoreCameraTranparent(m_player->field_0x54, true);
+    m_player->SetIgnoreCameraTranparent(m_player->m_userID, true);
 }
 
 void ChaosControl::Finalize(Type::Id) {
@@ -121,7 +121,7 @@ void ChaosControl::Finalize(Type::Id) {
     } else {
         m_player->m_effect->StopChaosControl();
     }
-    m_player->SetIgnoreCameraTranparent(m_player->field_0x54, false);
+    m_player->SetIgnoreCameraTranparent(m_player->m_userID, false);
 }
 
 void ChaosControl::OnCommand(CharCommand *command) {
@@ -151,7 +151,7 @@ void ChaosControl::Update(float dt) {
             m_player->m_status.Set(PlayerStatus::BehaviorAttack);
             m_player->m_attack->Start(Attack::KIND_CHAOS_CONTROL);
             m_player->m_effect->StartChaosControl();
-            m_vibration = fn_8034DEE4(8, m_player->field_0x54);
+            m_vibration = fn_8034DEE4(8, m_player->m_userID);
             m_mode = MODE_MOVE;
         }
         break;
@@ -177,7 +177,7 @@ void ChaosControl::Update(float dt) {
         fn_8034DB60(m_vibration);
         break;
     case MODE_SLOW_TIME:
-        m_player->field_0x24 += m_player->GetUp() * 12.5f;
+        m_player->m_acceleration += m_player->GetUp() * 12.5f;
         if (m_flags.Test(FLAG_CHARGED)) {
             m_player->m_executer->ChangeBehavior(InitializeArgs(Type::Fall));
             return;
@@ -206,7 +206,7 @@ void ChaosControl::Update(float dt) {
     }
     UpdateTransform(dt);
     if (!fn_8000A950(dt)) {
-        m_player->field_0x18 = (m_player->m_position - m_player->m_previousPosition) * (1.0f / dt);
+        m_player->m_velocity = (m_player->m_position - m_player->m_previousPosition) * (1.0f / dt);
     }
     AlignToNormal(m_player, m_player->m_up);
 }

@@ -357,7 +357,7 @@ void AddWeaponCommand::fn_801D9CFC(boost::weak_ptr<CharInfo> receiver) {
             }
         }
         player->m_weapon->UnkSlot2(m_weaponKind, field_0x18);
-        fn_8034DF48(6, player->field_0x54);
+        fn_8034DF48(6, player->m_userID);
         m_flags |= FLAG_RECEIVED;
     }
 }
@@ -366,7 +366,7 @@ void GetItemCommand::fn_801D9CFC(boost::weak_ptr<CharInfo> receiver) {
     boost::shared_ptr<PlayerBase> player = fn_8009CC30(receiver);
     if (player) {
         /* A negative player index stands for player 0 and suppresses the pickup sound. */
-        int playerIdx = player->field_0x54;
+        int playerIdx = player->m_userID;
         bool playSound = true;
         if (playerIdx < 0) {
             playerIdx = 0;
@@ -716,7 +716,7 @@ void ResetCameraCommand::fn_801D9CFC(boost::weak_ptr<CharInfo> receiver) {
     if (boost::shared_ptr<CharInfo> info = receiver.lock()) {
         boost::shared_ptr<Player> player = boost::dynamic_pointer_cast<Player>(info);
         if (player) {
-            UnkFollowerManagerSingleton_80099954::Instance()->fn_801CF04C(player->field_0x54);
+            UnkFollowerManagerSingleton_80099954::Instance()->fn_801CF04C(player->m_userID);
         }
         m_flags |= FLAG_RECEIVED;
     }

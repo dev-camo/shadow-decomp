@@ -461,7 +461,7 @@ bool EggShadowAndroid::IsHitByHomingAttack() {
 } // namespace EggShadowAndroid
 
 extern "C" Vector3 *fn_8029C750(Enemy *enemy) {
-    return &enemy->m_charInfo->field_0x24;
+    return &enemy->m_charInfo->m_acceleration;
 }
 
 namespace EggShadowAndroid {

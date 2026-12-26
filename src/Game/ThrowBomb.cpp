@@ -466,7 +466,7 @@ void ThrowBombImpl::Launch(const UnkParams_80145B58 *params) {
     matrix.Translate(params->field_0x0);
     SetMatrix(&matrix);
     m_charInfo->m_position = params->field_0x0;
-    m_charInfo->field_0x18 = params->field_0xC;
+    m_charInfo->m_velocity = params->field_0xC;
     m_timer = params->field_0x18;
     m_explosionRadius = params->field_0x1C;
     CreateCollision();
@@ -492,7 +492,7 @@ float ThrowBombImpl::GetAlpha() {
 }
 
 void ThrowBombImpl::Release(const Vector3 *velocity) {
-    m_charInfo->field_0x18 = *velocity;
+    m_charInfo->m_velocity = *velocity;
     m_spin = RandomSpin();
     m_explodeOnTouch = true;
     m_colli->UnkSlot1(-1);
@@ -537,7 +537,7 @@ void ThrowBombImpl::Sweep(float dt) {
             Vector3 normalVelocity;
             Vector3 tangentVelocity;
 
-            fn_8040F990(&normalVelocity, &tangentVelocity, m_charInfo->field_0x18, normal);
+            fn_8040F990(&normalVelocity, &tangentVelocity, m_charInfo->m_velocity, normal);
             tangentVelocity *= 0.95f;
             normalVelocity *= 0.5f;
 
@@ -555,7 +555,7 @@ void ThrowBombImpl::Sweep(float dt) {
                 bounced = false;
             }
 
-            m_charInfo->field_0x18 = tangentVelocity + -normalVelocity;
+            m_charInfo->m_velocity = tangentVelocity + -normalVelocity;
 
             {
                 boost::weak_ptr<CharaColliBase> other = (*first)->GetTarget();
@@ -568,8 +568,8 @@ void ThrowBombImpl::Sweep(float dt) {
                         boost::shared_ptr<CharInfo> charInfo = colli->GetOwner().lock();
 
                         if (charInfo->field_0x50 == 0x98) {
-                            charInfo->field_0x18.x -= m_charInfo->field_0x18.x;
-                            charInfo->field_0x18.z -= m_charInfo->field_0x18.z;
+                            charInfo->m_velocity.x -= m_charInfo->m_velocity.x;
+                            charInfo->m_velocity.z -= m_charInfo->m_velocity.z;
                         }
                     }
                 }
@@ -602,9 +602,9 @@ void ThrowBombImpl::Sweep(float dt) {
 }
 
 void ThrowBombImpl::UpdateFlying(float dt) {
-    m_charInfo->field_0x24 += GetGravity();
+    m_charInfo->m_acceleration += GetGravity();
     m_prevPosition = m_charInfo->m_position;
-    fn_804103E8(&m_charInfo->m_position, &m_charInfo->field_0x18, &m_charInfo->field_0x24, 1.0f,
+    fn_804103E8(&m_charInfo->m_position, &m_charInfo->m_velocity, &m_charInfo->m_acceleration, 1.0f,
                 dt);
     m_spin *= 0.98f;
 
@@ -617,7 +617,7 @@ void ThrowBombImpl::UpdateFlying(float dt) {
     m_charInfo->m_rotation = fn_80410204(orientation, 2);
     m_contactFlags.Clear();
     Sweep(dt);
-    m_charInfo->field_0x24.Clear();
+    m_charInfo->m_acceleration.Clear();
 }
 
 void ThrowBombImpl::OnCommand(CharCommand &command) {
@@ -643,10 +643,10 @@ void ThrowBombImpl::OnCommand(CharCommand &command) {
         if (m_state >= STATE_PICKED) {
             m_gravityDirection = static_cast<ThrowCommand &>(command).field_0x1C;
             m_gravity = s_gravity;
-            m_charInfo->field_0x24.Clear();
+            m_charInfo->m_acceleration.Clear();
             Vector3 velocity(0.0f, MetersToUnits(10.0f), MetersToUnits(-20.0f));
 
-            m_charInfo->field_0x18 = m_grabMatrix.TransformDirection(velocity);
+            m_charInfo->m_velocity = m_grabMatrix.TransformDirection(velocity);
             m_spin = RandomSpin();
             m_colli->UnkSlot1(-1);
             m_explodeOnTouch = true;
@@ -660,10 +660,10 @@ void ThrowBombImpl::OnCommand(CharCommand &command) {
             m_gravityDirection = static_cast<CastCommand &>(command).field_0x1C;
             m_gravity = s_gravity;
             m_owner.reset();
-            m_charInfo->field_0x24.Clear();
+            m_charInfo->m_acceleration.Clear();
             Vector3 velocity(0.0f, MetersToUnits(10.0f), MetersToUnits(0.0f));
 
-            m_charInfo->field_0x18 = m_grabMatrix.TransformDirection(velocity);
+            m_charInfo->m_velocity = m_grabMatrix.TransformDirection(velocity);
             m_spin = RandomSpin();
             m_colli->UnkSlot1(-1);
             m_charInfo->m_target->SetFlags(1);
@@ -739,7 +739,7 @@ void ThrowBombImpl::CreateCharInfo() {
     m_charInfo->m_commandUnit->m_handler =
         CharCommandHandler(boost::bind(&ThrowBombImpl::OnCommand, this, _1));
     m_charInfo->fn_801E4160(boost::weak_ptr<CharInfo>(m_charInfo), 0, 30.0f);
-    m_charInfo->fn_801DC984("ThrowBomb");
+    m_charInfo->SetName("ThrowBomb");
     m_charInfo->SetField0x5C(4);
     m_charInfo->m_rotateOrder = 2;
     m_charInfo->m_grabHandler = PickupCharInfo::SetGrabPositionHandler(

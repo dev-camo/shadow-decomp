@@ -369,7 +369,7 @@ void TVehicleBase::fn_801B62C4(const boost::weak_ptr<CharInfo> &) {
     field_0x70.Set(0);
     field_0x70.Reset(3);
     if (!field_0x80.expired()) {
-        fn_8007A4CC(field_0x80.lock()->field_0x54);
+        SetUserID(field_0x80.lock()->m_userID);
     }
 }
 
@@ -378,7 +378,7 @@ void TVehicleBase::fn_801B6254() {
     field_0x70.Set(2);
     field_0x70.Set(3);
     field_0x98->m_idleTime = 0.0f;
-    fn_8007A4CC(-1);
+    SetUserID(-1);
 }
 
 bool TVehicleBase::fn_801B624C() {

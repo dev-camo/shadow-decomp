@@ -126,8 +126,8 @@ void Meteor::UpdateBody(float dt) {
         break;
     }
     case 1: {
-        m_charInfo->field_0x18 = m_direction * (m_params.moveSpeed * dt);
-        m_charInfo->m_position += m_charInfo->field_0x18;
+        m_charInfo->m_velocity = m_direction * (m_params.moveSpeed * dt);
+        m_charInfo->m_position += m_charInfo->m_velocity;
 
         m_timer -= dt;
         if (m_timer < 0.0f) {

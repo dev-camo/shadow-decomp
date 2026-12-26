@@ -129,8 +129,8 @@ class Bomb : public GadgetPickup::PickupBase {
         FLAG_SWEEP = 4
     };
 
-    /* Both constructors build the PickupBase with 0xE and call fn_801DC984 with "Bomb"; the second
-     * also copies owner. */
+    /* Both constructors build the PickupBase with 0xE and call SetName with "Bomb"; the second also
+     * copies owner. */
     Bomb();
     Bomb(const boost::weak_ptr<CharInfo> &owner);
     /* When the owner still exists (its weak pointer locks), sends it a new UseCommand naming
@@ -144,14 +144,13 @@ class Bomb : public GadgetPickup::PickupBase {
     virtual void SetTransform(const Vector3 *position, const UnkRotation3 *rotation);
     /* owner is not used. Clears m_flags and sets bit 1 of m_sweepFlags; builds m_charInfo
      * (PickupCharInfo(0xE)), installs OnCommand as its command unit's handler, creates its target
-     * (fn_801E4160 with 0x880 and 30), calls its fn_801DC984 with "Bomb", stores 4 in its word at
-     * 0x5C and installs OnSetGrabPosition as its grab position handler; loads the model from
-     * BOMB.BIN and calls its CreateModel(0, 0) and its EnableCollisionSetting with "col" and
-     * m_charInfo; when the attack object of the model's entry 0 locks, clears its byte at 0x54,
-     * sets its byte at 0x55 and installs OnAttack as its second callback. Then enters STATE_START,
-     * clears m_comId and calls SetTransform with m_charInfo's position and rotation. The attack
-     * object is used only when its weak pointer locks; none of the other pointers is tested for
-     * null. */
+     * (fn_801E4160 with 0x880 and 30), calls its SetName with "Bomb", stores 4 in its word at 0x5C
+     * and installs OnSetGrabPosition as its grab position handler; loads the model from BOMB.BIN
+     * and calls its CreateModel(0, 0) and its EnableCollisionSetting with "col" and m_charInfo;
+     * when the attack object of the model's entry 0 locks, clears its byte at 0x54, sets its byte
+     * at 0x55 and installs OnAttack as its second callback. Then enters STATE_START, clears m_comId
+     * and calls SetTransform with m_charInfo's position and rotation. The attack object is used
+     * only when its weak pointer locks; none of the other pointers is tested for null. */
     virtual void Initialize(SetAdapter *owner);
     /* Runs UpdateMotion first while FLAG_MOVING is set (its sweep test can enter STATE_BURST, which
      * the state switch below then handles in the same update), then advances the model when the
@@ -193,13 +192,13 @@ class Bomb : public GadgetPickup::PickupBase {
      * root 11 (only when the allocation succeeds; the result is not kept). */
     static void Create(SetAdapter *owner);
 
-    /* While FLAG_ACCELERATE is set, adds field_0xA4 * field_0xA0 to m_charInfo's acceleration
-     * (field_0x24). Advances m_charInfo's position and velocity (field_0x18) by fn_804103E8 with
-     * that acceleration, a drag of 1 and dt. While FLAG_SWEEP is set, passes the address of a copy
-     * of m_previousPosition, the movement since it, m_sweepFlags and 10 to fn_801BFC28; when the
-     * result is true, moves m_charInfo to that copy, sets its velocity to the movement divided by
-     * dt and enters STATE_BURST. Then stores m_charInfo's position in m_previousPosition and resets
-     * its acceleration with Vector3::Clear. */
+    /* While FLAG_ACCELERATE is set, adds field_0xA4 * field_0xA0 to m_charInfo's acceleration.
+     * Advances m_charInfo's position and velocity by fn_804103E8 with that acceleration, a drag of
+     * 1 and dt. While FLAG_SWEEP is set, passes the address of a copy of m_previousPosition, the
+     * movement since it, m_sweepFlags and 10 to fn_801BFC28; when the result is true, moves
+     * m_charInfo to that copy, sets its velocity to the movement divided by dt and enters
+     * STATE_BURST. Then stores m_charInfo's position in m_previousPosition and resets its
+     * acceleration with Vector3::Clear. */
     void UpdateMotion(float dt);
     /* The model's attack callback. In STATE_WAITING, when the attack object (param.field_0x0)
      * locks: if bit 1 of its flags at 0x40 is set, stores 5 in param.field_0x54; otherwise keeps

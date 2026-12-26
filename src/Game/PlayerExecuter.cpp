@@ -118,7 +118,7 @@ void Executer::UpdatePlayer() {
     m_player->m_target->Update();
     m_player->m_options->Update();
 
-    m_player->field_0x24.Clear();
+    m_player->m_acceleration.Clear();
     m_player->m_inputVector.Clear();
     m_player->m_status.Reset(PlayerStatus::HasInput);
     m_player->m_previousPosition = m_player->m_position;
@@ -131,14 +131,14 @@ void Executer::UpdatePlayer() {
  * - SetPositionCommand (2): sets the position, m_previousPosition and m_lastSetPosition.
  * - SetAngleCommand (3): lets the command set the rotation (fn_801D9CFC), then turns the rotation
  *   from the world's axes into those of m_normalMatrix.
- * - SetVelocityCommand (5): adds its velocity to the player's (0x18). When that then leads away
- *   from the ground (m_normal), resets the status bit OnGround.
+ * - SetVelocityCommand (5): adds its velocity to the player's. When that then leads away from the
+ *   ground (m_normal), resets the status bit OnGround.
  * - RideCommand (0xB) and LeaveCommand (0xC): nothing.
  * - SetTransparentCommand (0x17): sets the player's transparency for a camera
  *   (PlayerBase::SetCameraAlpha).
  * - SetLightCommand (0x18): passes the light to the motion task, when there is one.
  * - ScoreCommand (0x1C): adds the scores to the player's, and the energies to the hero and the dark
- *   gauge. A player whose number (0x54) is -1 adds to the scores of player 0.
+ *   gauge. A player whose m_userID is -1 adds to the scores of player 0.
  * - WaitTalkingCommand (0x132): CallMessageWaitTalking, or CallMessageWaitTalkingNpc for a
  *   character that is not a player (0x5C is not 1). 0.005 is the chance of message 441 (see
  *   Game/NpcMessage.h).
@@ -165,8 +165,8 @@ void Executer::OnCommand(CharCommand *command) {
         break;
     }
     case 5:
-        m_player->field_0x18 += static_cast<SetVelocityCommand *>(command)->m_velocity;
-        if (Dot(m_player->field_0x18, m_player->m_normal) > 0.0f) {
+        m_player->m_velocity += static_cast<SetVelocityCommand *>(command)->m_velocity;
+        if (Dot(m_player->m_velocity, m_player->m_normal) > 0.0f) {
             m_player->m_status.Reset(PlayerStatus::OnGround);
         }
         command->m_flags |= CharCommand::FLAG_RECEIVED;
@@ -202,7 +202,7 @@ void Executer::OnCommand(CharCommand *command) {
         break;
     case 0x1C: {
         ScoreCommand *score = static_cast<ScoreCommand *>(command);
-        int index = m_player->field_0x54;
+        int index = m_player->m_userID;
         if (index == -1) {
             index = 0;
         }
@@ -269,7 +269,7 @@ void Executer::UpdateGravity() {
         } else {
             m_player->m_gravity = m_player->m_up * scale;
         }
-        m_player->field_0x24 += m_player->m_gravity;
+        m_player->m_acceleration += m_player->m_gravity;
     }
 }
 
@@ -310,12 +310,12 @@ void Executer::UpdateRotation(float dt) {
 
 /* Sends a WaitTalkingCommand when m_waitTalkingTime is over. The time runs only while the player
  * has the ability WaitTalking and gets no input; otherwise it starts again at 20. A player whose
- * number (0x54) is -1 does not talk.
+ * m_userID is -1 does not talk.
  *
  * The command goes to the player itself. On the Dark and the Hero mission it goes, in half of the
  * cases, to the NPC that accompanies the player, when there is one. */
 void Executer::UpdateWaitTalking(float dt) {
-    if (m_player->field_0x54 == -1) {
+    if (m_player->m_userID == -1) {
         return;
     }
 

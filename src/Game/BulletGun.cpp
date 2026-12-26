@@ -300,7 +300,7 @@ UnkResult_80051B58 BulletGun::TestTrajectory(const UnkParams_80051D10 &params, f
     }
 
     /* params.m_owner was checked with expired() above. */
-    int ownerId = params.m_owner.lock()->field_0x54;
+    int userID = params.m_owner.lock()->m_userID;
     Weapon::Bullet::BulletPosition cur(fn_8005A228(params, speed));
     Weapon::Bullet::BulletPosition next;
     int colliGroup;
@@ -316,7 +316,7 @@ UnkResult_80051B58 BulletGun::TestTrajectory(const UnkParams_80051D10 &params, f
         Line seg;
         next = AdvanceMotion(cur, 0.25f);
         {
-            UnkResult_80051B58 hit(fn_8005B2F0(colliGroup, &cur.position, &next.position, ownerId));
+            UnkResult_80051B58 hit(fn_8005B2F0(colliGroup, &cur.position, &next.position, userID));
             if (hit.field_0x34 != 0) {
                 return hit;
             }

@@ -97,7 +97,7 @@ void LineHang::Initialize(Type::Id previousId, const InitializeArgs &args) {
         m_player->m_motion->SetMotion(PlayerMotion::STATE_VERTICAL_HANG, 2.0f);
         m_player->m_status.Set(PlayerStatus::InputWithoutCamera);
     }
-    m_player->field_0x18.Clear();
+    m_player->m_velocity.Clear();
     if (previousId == Type::Stream) {
         EnterStream();
     }
@@ -109,7 +109,7 @@ void LineHang::Initialize(Type::Id previousId, const InitializeArgs &args) {
     m_blendTimer = 0.1f;
     UpdateAnchor();
     m_player->m_sound->PlaySound(0x14);
-    fn_8034DF48(0xA, m_player->field_0x54);
+    fn_8034DF48(0xA, m_player->m_userID);
 }
 
 void LineHang::Finalize(Type::Id) {
@@ -204,7 +204,7 @@ void LineHang::Update(float dt) {
         break;
     }
     if (!fn_8000A950(dt)) {
-        m_player->field_0x18 = (m_player->m_position - m_player->m_previousPosition) * (1.0f / dt);
+        m_player->m_velocity = (m_player->m_position - m_player->m_previousPosition) * (1.0f / dt);
     }
 }
 

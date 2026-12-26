@@ -90,14 +90,14 @@ class Walker : public TVehicleBase {
     void fn_801AD61C(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* The attack part's second callback; does nothing. */
     void fn_801AD6FC(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
-    /* The attack part's first callback. When the weak attack reference param.field_0x8 is live,
-     * it sets param.field_0x30 (the hit is ignored) if m_hitList already holds that attack,
-     * records the attack in m_hitList, and returns if param.field_0x30 is set, also when it was
-     * set before the call and the attack is new. With an expired reference the list and that
-     * early return are skipped. Then param.field_0x30 is set when the state is not 2 or when the
-     * hit (param.field_0x18) is not below m_position; otherwise the damage (param.m_damage) is
-     * set to 4, param.field_0x4C to the speed (field_0x18's length) and param.field_0x34 to
-     * (0, -1, 0). */
+    /* The attack part's first callback. When the weak attack reference param.field_0x8 is live, it
+     * sets param.field_0x30 (the hit is ignored) if m_hitList already holds that attack, records
+     * the attack in m_hitList, and returns if param.field_0x30 is set, also when it was set before
+     * the call and the attack is new. With an expired reference the list and that early return are
+     * skipped. Then param.field_0x30 is set when the state is not 2 or when the hit
+     * (param.field_0x18) is not below m_position; otherwise the damage (param.m_damage) is set to
+     * 4, param.field_0x4C to the speed (the length of m_velocity) and param.field_0x34 to (0, -1,
+     * 0). */
     void fn_801AD700(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* Damage of 1 or more creates effect 0x17 at position and, when field_0x108 is not above 0,
      * enters state 4, subtracts it from the float of the object at 0x98, sets field_0x108 to 2,
@@ -109,7 +109,7 @@ class Walker : public TVehicleBase {
      * record is valid. */
     void fn_801AD8F4(CharaColliMoveArgs &args);
     /* Moves the walker from field_0x64 to m_position through m_charaColli; when that reports
-     * IsOnGround and dt is not near zero, field_0x18 becomes the movement over dt. */
+     * IsOnGround and dt is not near zero, m_velocity becomes the movement over dt. */
     void fn_801ADA88(float dt);
     /* Creates the walker's probe sphere in the world (fn_800C7DEC, radius lbl_805EF77C + 0.51)
      * and stores it at 0x18 of the object at 0x98 (fn_801B6470), and clears the probe at 0x10 of

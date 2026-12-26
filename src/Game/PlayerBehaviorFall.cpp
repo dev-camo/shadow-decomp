@@ -79,7 +79,7 @@ void Fall::Finalize(Type::Id) {
 void Fall::OnCommand(CharCommand *) {}
 
 void Fall::Update(float dt) {
-    m_player->field_0x24 += m_player->m_inputVector * 220.0f;
+    m_player->m_acceleration += m_player->m_inputVector * 220.0f;
     if (m_blockCheck.get() == 0 || !TBlockManage::IsCheckLoading(m_blockCheck)) {
         m_blockCheck.reset();
         m_player->UpdatePosition();
@@ -115,7 +115,7 @@ void Fall::Update(float dt) {
 
     GroundRecord *record = m_player->m_ground;
     if (record->isFound && (record->attribute & 1) &&
-        Dot(record->normal, m_player->field_0x18) < 0.0f &&
+        Dot(record->normal, m_player->m_velocity) < 0.0f &&
         record->distance < GetLandingDistance(m_player)) {
         m_player->m_executer->ChangeBehavior(InitializeArgs(Type::Landing));
         return;

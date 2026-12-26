@@ -781,7 +781,7 @@ void ShadowMotion::PreUpdateSpeedBlend() {
  * are next to that of the run. The parameter is their speed. */
 void ShadowMotion::PreUpdateParallelMove() {
     Vector3 forward(m_owner->GetForward());
-    Vector3 moveDirection(m_owner->field_0x18.Normalized());
+    Vector3 moveDirection(m_owner->m_velocity.Normalized());
     Vector3 left(Cross(m_owner->m_normal, moveDirection).Normalized());
     float dot = Dot(forward, moveDirection);
     int first;
@@ -840,7 +840,7 @@ void ShadowMotion::PreUpdateJump() {
             m_requestedMotions[1] = MOTION_SH_JUMP_FA + (m_firstMotionId - 1);
         }
         Vector3 forward(m_owner->GetForward());
-        m_blendRatio = Dot(forward, m_owner->field_0x18) / 700.0f;
+        m_blendRatio = Dot(forward, m_owner->m_velocity) / 700.0f;
         if (m_blendRatio > 1.0f) {
             m_blendRatio = 1.0f;
         }
@@ -901,7 +901,7 @@ void ShadowMotion::PreUpdateDirectionalJump() {
     switch (m_phase) {
     case 0: {
         Vector3 direction;
-        fn_8040F990(0, &direction, m_owner->field_0x18, m_owner->m_up);
+        fn_8040F990(0, &direction, m_owner->m_velocity, m_owner->m_up);
         direction.Normalize();
         switch (GetRelativeDirection(m_owner, direction)) {
         case DIRECTION_FRONT:
@@ -1265,7 +1265,7 @@ void ShadowMotion::PreUpdateDead() {
  * (SUPER_MOTION_SH_TOP_RUN for speeds above 100) or backwards with one for the way to a side. */
 void ShadowMotion::PreUpdateSuper() {
     Vector3 direction;
-    fn_8040F990(0, &direction, m_owner->field_0x18, m_owner->m_normal);
+    fn_8040F990(0, &direction, m_owner->m_velocity, m_owner->m_normal);
     float speed = direction.Length();
     if (speed <= 15.0f) {
         m_phase = 0;

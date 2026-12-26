@@ -13,9 +13,9 @@
 #include "Game/fn_8040_vector_types.h"
 #include <cmath>
 
-/* The length of the player's vector at 0x18 at which UpdateAccel's factor reaches 1, and the
- * length of the part along the vector at 0x1C8 of the offset of the player's vector at 0xDC from
- * its position, beyond which UpdateActive adds that part to the vector at 0x24 (names inferred). */
+/* The length of the player's velocity at which UpdateAccel's factor reaches 1, and the length of
+ * the part along the vector at 0x1C8 of the offset of the player's vector at 0xDC from its
+ * position, beyond which UpdateActive adds that part to the acceleration (names inferred). */
 static const float s_fullSpeed = MetersToUnits(75.0f);
 static const float s_offsetLimit = MetersToUnits(1.0f);
 
@@ -89,14 +89,14 @@ void Super::UpdateWaitLoaded() {
  *   set or when the squared length of the vector at 0xB8 is below 0.9 * 0.9; otherwise 250 + 150 *
  *   (dot - 0.766) / (1 - 0.766), where dot is the dot product of the player's facing direction
  *   (PlayerBase::GetForward) and that vector normalised, or 250 when dot is below 0.766.
- * - Adds the vector at 0xB8 times m_accel to the player's vector at 0x24. When the part of the
- *   offset of the vector at 0xDC from the player's position along the vector at 0x1C8 is longer
- *   than s_offsetLimit (compared squared), also adds that part, normalised, times 25.
+ * - Adds the vector at 0xB8 times m_accel to the player's acceleration. When the part of the offset
+ *   of the vector at 0xDC from the player's position along the vector at 0x1C8 is longer than
+ *   s_offsetLimit (compared squared), also adds that part, normalised, times 25.
  * - Calls PlayerBase::UpdatePosition, clears the status bit OnGround and calls MoveWithCollision
  *   with 0.
  * - When ParallelMove is set: sets field_0x28 to 15 and passes GetCameraForward's vector and
  *   field_0x28 * dt to TurnToDirection. Otherwise field_0x28 is 4 while the squared length of the
- *   vector at 0x18 is at most 150 * 150, 2 when it is above 300 * 300, and in between 2 + 2 *
+ * velocity is at most 150 * 150, 2 when it is above 300 * 300, and in between 2 + 2 *
  *   (length - 300) / -150; then, only when HasInput is set, it passes field_0x28 * dt to
  *   TurnToMoveDirection. */
 void Super::UpdateActive(float dt) {
@@ -127,13 +127,13 @@ void Super::UpdateActive(float dt) {
         m_accel = 150.0f * factor + 250.0f;
     }
 
-    m_player->field_0x24 += vectorB8 * m_accel;
+    m_player->m_acceleration += vectorB8 * m_accel;
 
     Vector3 offset = m_player->m_lastSetPosition - m_player->m_position;
     Vector3 along;
     fn_8040F990(&along, 0, offset, m_player->m_normal);
     if (along.LengthSquared() > s_offsetLimit * s_offsetLimit) {
-        m_player->field_0x24 += along.Normalized() * 25.0f;
+        m_player->m_acceleration += along.Normalized() * 25.0f;
     }
 
     m_player->UpdatePosition();
@@ -144,7 +144,7 @@ void Super::UpdateActive(float dt) {
         field_0x28 = 15.0f;
         TurnToDirection(m_player, GetCameraForward(m_player), field_0x28 * dt);
     } else {
-        float speedSquared = m_player->field_0x18.LengthSquared();
+        float speedSquared = m_player->m_velocity.LengthSquared();
         if (speedSquared <= 22500.0f) {
             field_0x28 = 4.0f;
         } else if (speedSquared > 90000.0f) {
@@ -161,7 +161,7 @@ void Super::UpdateActive(float dt) {
 }
 
 void Super::UpdateAccel() {
-    float factor = m_player->field_0x18.Length() / s_fullSpeed;
+    float factor = m_player->m_velocity.Length() / s_fullSpeed;
     factor = Min(factor, 1.0f);
     m_accel = 150.0f * factor + 250.0f;
 }

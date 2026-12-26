@@ -28,10 +28,10 @@ CHECK_SIZEOF(BlockChangeParams, 0x1C);
  * "BlockChange"): a task, derived from Task directly, that keeps a probe sphere of the "Radius"
  * parameter at the owner's position. For each hit of the probe whose collision object and owning
  * character info (fn_800C4568) both still exist, when that character info's word at 0x5C is 1, it
- * is a Player::Player and its word at 0x54 is 0 or more (no upper bound is checked), and
- * TBlockManage has a manager in that slot, each "BLOCK" value that is not negative is passed to the
- * manager's RequestBlock, with REQUEST_INSIDE when "On/Off" is not 0 and REQUEST_OUTSIDE when it is
- * 0 (behaviour inferred). Method names marked "(name inferred)" and the member names are not
+ * is a Player::Player and its m_userID is 0 or more (no upper bound is checked), and TBlockManage
+ * has a manager in that slot, each "BLOCK" value that is not negative is passed to the manager's
+ * RequestBlock, with REQUEST_INSIDE when "On/Off" is not 0 and REQUEST_OUTSIDE when it is 0
+ * (behaviour inferred). Method names marked "(name inferred)" and the member names are not
  * original. */
 class BlockChange : public Task {
   public:
