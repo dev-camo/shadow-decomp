@@ -4,11 +4,11 @@
 #include "Game/fn_8040E310.h"
 #include "layout_check.h"
 
-/* The peripheral manager interfaces and the implementations that fn_80349F28 installs (class
- * names from RTTI). The interfaces have inline destructors and pure virtual functions only: the
- * original's copies of their destructors and vtables are weak copies in GamePeripheralTask's
- * range, and the empty slots of the vtables give the number of pure functions. UnkSlot names
- * and signatures are placeholders. */
+/* The peripheral manager interfaces and the implementations that UnkObject_80051734::Initialize
+ * installs (class names from RTTI). The interfaces have inline destructors and pure virtual
+ * functions only: the original's copies of their destructors and vtables are weak copies in
+ * GamePeripheralTask's range, and the empty slots of the vtables give the number of pure
+ * functions. UnkSlot names and signatures are placeholders. */
 namespace Sonicteam {
 namespace System {
 namespace Peripheral {
@@ -87,7 +87,7 @@ CHECK_SIZEOF(IKeyboardManagerImp, 0x4);
  * inferred from the slot at USA (GUPE8P) 0x8040DF10, which always returns 1. */
 class Pad2MouseImplementor : public IMouseManagerImp {
   public:
-    /* fn_80349F28 selects pad 3. The caller must supply an index from 0 to 3. */
+    /* UnkObject_80051734::Initialize selects pad 3. The caller must supply an index from 0 to 3. */
     Pad2MouseImplementor(int pad) : m_pad(pad) {}
     virtual ~Pad2MouseImplementor();
     virtual bool Read(MouseSample *sample);
@@ -99,7 +99,7 @@ CHECK_SIZEOF(Pad2MouseImplementor, 0x8);
 namespace Pad2Keyboard {
 
 /* Class name from RTTI. Binding method names and index types are inferred.
- * fn_80349F28 selects pad 3 and replaces three of the default bindings. */
+ * UnkObject_80051734::Initialize selects pad 3 and replaces three of the default bindings. */
 class Implementor : public IKeyboardManagerImp {
   public:
     Implementor(int pad);

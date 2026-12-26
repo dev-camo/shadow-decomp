@@ -189,7 +189,7 @@ bool fn_801E2234(void) {
     file_manager->m_exists = fn_801E2718;
     g_gameState.Init();
     g_oneFileTaskParent = TaskManager::Instance()->GetTaskRoot(0);
-    fn_80349F28(UnkObjectSingleton_80051734::Instance());
+    UnkObjectSingleton_80051734::Instance()->Initialize();
     new GamePeripheralTask(TaskManager::Instance()->GetTaskRoot(0));
     InitButtonMaskTable();
     Vibration::Manager::Instance()->Init();
@@ -255,7 +255,7 @@ bool fn_801E21E4(void) {
     AudioManager::Instance()->DestroyADXTask();
     AudioManager::Instance()->ReleaseCommonSE();
     AudioManager::Instance()->Finalize();
-    fn_80349F24(UnkObjectSingleton_80051734::Instance());
+    UnkObjectSingleton_80051734::Instance()->Finalize();
     fn_8004EA40();
     return true;
 }

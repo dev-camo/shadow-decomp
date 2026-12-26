@@ -34,10 +34,10 @@ extern "C" bool IsButtonSetTriggered(int set, int pad) {
                 }
 #else
                 /* Japan and PAL: pads 4 and 5 are first mapped to the states they copy (as
-                 * fn_80349800 maps them, but without its range check on field_0x11C[0]). A
-                 * mapped or plain pad below 3 is recorded directly; otherwise the first of
-                 * pads 0 and 1 that is not one of the two mapped states and in which the mask
-                 * is pressed is recorded.
+                 * UnkObject_80051734::TestPadMaskRepeat maps them, but without its range check on
+                 * field_0x11C[0]). A mapped or plain pad below 3 is recorded directly; otherwise
+                 * the first of pads 0 and 1 that is not one of the two mapped states and in which
+                 * the mask is pressed is recorded.
                  *
                  * Matching workaround: the two mapped states are held in an array, like the
                  * member that they come from. In two variables they get other registers (13
@@ -75,7 +75,7 @@ extern "C" bool IsButtonSetTriggered(int set, int pad) {
 
 extern "C" bool TestPadMaskRepeat(UnkObject_80051734 *object, unsigned int pad, unsigned int mask,
                                   int delay, int interval) {
-    return fn_80349800(UnkObjectSingleton_80051734::Instance(), pad, mask, delay, interval);
+    return UnkObjectSingleton_80051734::Instance()->TestPadMaskRepeat(pad, mask, delay, interval);
 }
 
 extern "C" bool IsButtonSetRepeated(int set, u32 pad) {

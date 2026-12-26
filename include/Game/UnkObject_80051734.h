@@ -6,11 +6,11 @@
 #include <dolphin/types.h>
 #include "layout_check.h"
 
-/* fn_80051734's singleton (placeholder name): the pad input of the game. fn_80349F28 installs the
- * peripheral managers once, and GamePeripheralTask updates the states every frame (fn_8034997C).
+/* fn_80051734's singleton (placeholder name): the pad input of the game. Initialize installs the
+ * peripheral managers once, and GamePeripheralTask updates the states every frame via Update.
  * The constructor (USA (GUPE8P) 0x8034A3AC) constructs the six states, clears the 0x20 bytes of
  * counters and the flag at 0x118 and selects states 0 and 1. It leaves the two entry pointers
- * unset; the destructor clears them and fn_80349F28 sets them. Member names are placeholders; the
+ * unset; the destructor clears them and Initialize sets them. Member names are placeholders; the
  * meanings in the comments are inferred from the update. */
 class UnkObject_80051734 {
   public:
@@ -52,9 +52,10 @@ class UnkObject_80051734 {
      * is a function of its own (0x59F70), which that of SaveMessageState::UpdateInput calls
      * (0x2A5EC9 and 0x2A5F15). Here every use has it expanded: the bool result shows at USA
      * (GUPE8P) 0x802E5384 and 0x802E5438 in SaveMessageState::UpdateInput, and in
-     * IsButtonSetTriggered (0x80356298, 0x80356318) and fn_80349800 (0x8034985C to 0x803498B8).
-     * IsButtonSetHeld (0x803560FC to 0x80356158) applies the same mask logic in place against the
-     * held word field_0x28[pad].flags at offset 0x0 instead of field_0x8. */
+     * IsButtonSetTriggered (0x80356298, 0x80356318) and TestPadMaskRepeat (0x8034985C to
+     * 0x803498B8; the Xbox release calls 0x59F70 out of line from 0x2A75A8). IsButtonSetHeld
+     * (0x803560FC to 0x80356158) applies the same mask logic in place against the held word
+     * field_0x28[pad].flags at offset 0x0 instead of field_0x8. */
     bool TestPadMask(u32 pad, u32 mask) const {
         u32 padState = field_0x28[pad].field_0x8;
         if ((mask & padState) == mask) {
@@ -81,15 +82,31 @@ class UnkObject_80051734 {
 #endif
     }
 
+    /* Installs the pad, mouse and keyboard managers on the first call (Game/GamePeripheralTask.cpp;
+     * name inferred; member form confirmed by the North American Xbox release at 0x2A7B00). */
+    void Initialize();
+    /* Empty shutdown counterpart of Initialize, called from GameSystem after
+     * AudioManager::Finalize (Game/GamePeripheralTask.cpp; name and member form inferred). */
+    void Finalize();
+    /* Updates the states from the pads every frame (Game/GamePeripheralTask.cpp; name inferred;
+     * member form confirmed by the North American Xbox release at 0x2A7700). */
+    void Update();
+    /* Returns false when mask is 0; otherwise whether TestPadMask(pad, mask) passes, or whether
+     * one of mask's buttons in s_heldMasks has been held for delay + 1 frames plus a multiple of
+     * interval. Pads 4 and 5 read the state that field_0x11C selects (pad 4 only when that index
+     * is below 2); other pads above 1 test both pads (Game/GamePeripheralTask.cpp; name inferred;
+     * member form confirmed by the North American Xbox release at 0x2A7560). */
+    bool TestPadMaskRepeat(unsigned int pad, unsigned int mask, int delay, int interval) const;
+
     /* For each of the two pads, the number of frames each button of s_heldMasks has been held
      * (0 when it is not held). */
     /* 0x000 */ short field_0x0[2][8];
-    /* The input entries of fn_80009208's array that the two pads read (fn_80349F28). */
+    /* The input entries of fn_80009208's array that the two pads read (Initialize). */
     /* 0x020 */ Fn8040DB6CEntry *field_0x20[2];
-    /* States 0 and 1 are the two pads, 3 their merge (fn_8034997C), and 4 and 5 copies of the
-     * states that field_0x11C selects. State 2 is not written here. */
+    /* States 0 and 1 are the two pads, 3 their merge (Update), and 4 and 5 copies of the states
+     * that field_0x11C selects. State 2 is not written here. */
     /* 0x028 */ Fn8040DD24State field_0x28[6];
-    /* Set once fn_80349F28 has installed the managers. */
+    /* Set once Initialize has installed the managers. */
     /* 0x118 */ bool field_0x118;
     /* The indices of the states copied to states 4 and 5: the pads of the two users (see
      * Player::PlayerInput::SetUser). */
@@ -112,21 +129,5 @@ CHECK_SIZEOF(UnkObject_80051734, 0x124);
 typedef Sonicteam::System::Singleton<UnkObject_80051734,
                                      Sonicteam::System::CreateStatic<UnkObject_80051734> >
     UnkObjectSingleton_80051734;
-
-extern "C" {
-/* Installs the pad, mouse and keyboard managers on the first call (Game/GamePeripheralTask.cpp). */
-void fn_80349F28(UnkObject_80051734 *object);
-/* Empty; the shutdown counterpart of fn_80349F28 (name inferred from its caller). */
-void fn_80349F24(UnkObject_80051734 *object);
-/* Updates the states from the pads (Game/GamePeripheralTask.cpp). */
-void fn_8034997C(UnkObject_80051734 *object);
-/* Returns whether all buttons of mask (or all of its buttons in the 0x3C0 or the 0x3C0000 group)
- * are set in the word at 0x8 of pad's state, or whether one of its buttons in s_heldMasks has been
- * held for delay + 1 frames plus a multiple of interval. Pads 4 and 5 read the state that
- * field_0x11C selects (pad 4 only when that index is below 2); other pads above 1 test both
- * pads. */
-bool fn_80349800(UnkObject_80051734 *object, unsigned int pad, unsigned int mask, int delay,
-                 int interval);
-}
 
 #endif

@@ -5,7 +5,7 @@
 #include "layout_check.h"
 
 /* The task that updates the pad input every frame (class name from RTTI). fn_801E2234 creates it
- * after fn_80349F28 has set up the peripheral managers. */
+ * after UnkObject_80051734::Initialize has set up the peripheral managers. */
 class GamePeripheralTask : public Task {
   public:
     GamePeripheralTask(Task *parent);
