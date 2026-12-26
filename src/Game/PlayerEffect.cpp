@@ -25,7 +25,7 @@
 #include "Game/UnkEffectFileData.h"
 #include "Game/EffectScreenParamsRW3.h"
 #include "Game/GameState.h"
-#include "Game/UnkManager_80078C88.h"
+#include "Game/CharacterResourceManager.h"
 #include "Game/fn_80169BB0.h"
 #include "Game/StageStatus.h"
 #include "Game/ResourceManager.h"
@@ -430,7 +430,8 @@ CameraDemo::CameraDemo(Task *parent, const boost::shared_ptr<PlayerBase> &player
     m_motion = 0;
     ResourceManager *resources = ResourceManager::Instance();
     m_motion = static_cast<UnkCameraMotion_80012510 *>(
-        resources->GetCameraMotion(UnkManager_80078C88Singleton::Instance()->GetResourceKey(0xC),
+        resources->GetCameraMotion(CharacterResourceManagerSingleton::Instance()->GetResourceKey(
+                                       CharacterResourceManager::KIND_SHADOW),
                                    s_cameraDemoMotions[m_type]));
     fn_800A6D4C();
     m_player->SetIgnoreCameraTranparent(m_player->field_0x54, 1);
@@ -599,7 +600,8 @@ Jet::Jet(Task *parent, const boost::shared_ptr<PlayerBase> &player, Jet **slot, 
 
     ResourceManager *resources = ResourceManager::Instance();
     LandManager *worlds = LandManager::Instance();
-    int key = UnkManager_80078C88Singleton::Instance()->GetResourceKey(0xC);
+    int key = CharacterResourceManagerSingleton::Instance()->GetResourceKey(
+        CharacterResourceManager::KIND_SHADOW);
     m_clumps[0] = static_cast<RpClump *>(resources->GetData(key, "SHADOW_FOOTEFF_R.DFF"));
     m_clumps[1] = 0;
     m_clumps[2] = 0;
@@ -783,7 +785,8 @@ Awake::Awake(Task *parent, const boost::shared_ptr<PlayerBase> &player, Awake **
 
     const UnkAwakeParams_804B2904 *params = &s_awakeParams[m_type];
     ResourceManager *resources = ResourceManager::Instance();
-    int key = UnkManager_80078C88Singleton::Instance()->GetResourceKey(0xC);
+    int key = CharacterResourceManagerSingleton::Instance()->GetResourceKey(
+        CharacterResourceManager::KIND_SHADOW);
     RpClump *clump = static_cast<RpClump *>(resources->GetData(key, params->field_0x1C));
     if (clump != 0 && motionWork != 0) {
         m_motionBinding = new MotionBinding(clump, motionWork);

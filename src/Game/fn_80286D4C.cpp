@@ -3,15 +3,15 @@
  * inferred: the original file may also hold the code that follows (USA (GUPE8P) 0x80286ED4 on). */
 #include "Game/EffectLauncher.h"
 #include "Game/PlayerEffect.h"
-#include "Game/UnkManager_80078C88.h"
+#include "Game/CharacterResourceManager.h"
 #include "Game/UnkObject_800B74B4.h"
 
 /* Circuit (stg0200), eWorld (stg0403) and BossLast (stg0710) stage callbacks (names inferred from
  * the stage table and the Japanese step messages in the North American Xbox release at
- * 0x2367C0-0x236A40). Precondition: UnkManager_80078C88Singleton::Instance() must return a
+ * 0x2367C0-0x236A40). Precondition: CharacterResourceManagerSingleton::Instance() must return a
  * non-null manager for the Initialize and Finish callbacks. */
 bool OnCircuitStageInitialize() {
-    UnkManager_80078C88Singleton::Instance()->AddRef(13);
+    CharacterResourceManagerSingleton::Instance()->AddRef(CharacterResourceManager::KIND_ESHADOW);
     fn_800A2730(0, -1, 0x1A6, -1, 0x7010);
     return true;
 }
@@ -25,13 +25,13 @@ bool OnCircuitStageStartOver() {
 }
 
 bool OnCircuitStageFinish() {
-    UnkManager_80078C88Singleton::Instance()->Release(13);
+    CharacterResourceManagerSingleton::Instance()->Release(CharacterResourceManager::KIND_ESHADOW);
     fn_800A26F0(0);
     return true;
 }
 
 bool OnEWorldStageInitialize() {
-    UnkManager_80078C88Singleton::Instance()->AddRef(13);
+    CharacterResourceManagerSingleton::Instance()->AddRef(CharacterResourceManager::KIND_ESHADOW);
     fn_800A2730(0, -1, 0x1A6, -1, 0x7010);
     return true;
 }
@@ -45,13 +45,14 @@ bool OnEWorldStageStartOver() {
 }
 
 bool OnEWorldStageFinish() {
-    UnkManager_80078C88Singleton::Instance()->Release(13);
+    CharacterResourceManagerSingleton::Instance()->Release(CharacterResourceManager::KIND_ESHADOW);
     fn_800A26F0(0);
     return true;
 }
 
 bool OnBossLastStageInitialize() {
-    UnkManager_80078C88Singleton::Instance()->AddRef(14);
+    CharacterResourceManagerSingleton::Instance()->AddRef(
+        CharacterResourceManager::KIND_SUPER_SHADOW);
     fn_801D2DE8(2);
     return true;
 }
@@ -65,7 +66,8 @@ bool OnBossLastStageStartOver() {
 }
 
 bool OnBossLastStageFinish() {
-    UnkManager_80078C88Singleton::Instance()->Release(14);
+    CharacterResourceManagerSingleton::Instance()->Release(
+        CharacterResourceManager::KIND_SUPER_SHADOW);
     fn_801D2D14(2);
     return true;
 }

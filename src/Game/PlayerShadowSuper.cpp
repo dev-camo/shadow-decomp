@@ -12,7 +12,7 @@
 #include "Game/SetClumpWorld.h"
 #include "Game/ToRwMatrix.h"
 #include "Game/GameState.h"
-#include "Game/UnkManager_80078C88.h"
+#include "Game/CharacterResourceManager.h"
 #include "Game/ResourceManager.h"
 #include "Game/MotionBinding.h"
 #include "Game/MaterialParam.h"
@@ -99,7 +99,8 @@ CHECK_SIZEOF(Super::Impl, 0x78);
 
 /* m_slot is left for Super's constructor to set. */
 Super::Impl::Impl(const boost::shared_ptr<PlayerBase> &player) : m_player(player), m_hidden(false) {
-    UnkManager_80078C88Singleton::Instance()->AddRef(0xE);
+    CharacterResourceManagerSingleton::Instance()->AddRef(
+        CharacterResourceManager::KIND_SUPER_SHADOW);
     fn_801D2DE8(2);
     for (int i = 0; i < 4; i++) {
         m_motionBindings[i] = 0;
@@ -137,7 +138,8 @@ Super::Impl::Impl(const boost::shared_ptr<PlayerBase> &player) : m_player(player
 
 Super::Impl::~Impl() {
     Release();
-    UnkManager_80078C88Singleton::Instance()->Release(0xE);
+    CharacterResourceManagerSingleton::Instance()->Release(
+        CharacterResourceManager::KIND_SUPER_SHADOW);
     fn_801D2D14(2);
 }
 
@@ -163,12 +165,14 @@ bool Super::Impl::Update(float dt) {
 }
 
 void Super::Impl::WaitForResources() {
-    if (UnkManager_80078C88Singleton::Instance()->IsLoaded(0xE)) {
+    if (CharacterResourceManagerSingleton::Instance()->IsLoaded(
+            CharacterResourceManager::KIND_SUPER_SHADOW)) {
         Load();
         m_state = STATE_ACTIVE;
         if (m_player->field_0x230 != 0) {
             ResourceManager *manager = ResourceManager::Instance();
-            int key = UnkManager_80078C88Singleton::Instance()->GetResourceKey(0xE);
+            int key = CharacterResourceManagerSingleton::Instance()->GetResourceKey(
+                CharacterResourceManager::KIND_SUPER_SHADOW);
             m_player->field_0x230->field_0x3E4 = manager->GetMotionId(key, 0xE);
         }
     }
@@ -193,7 +197,8 @@ void Super::Impl::FadeOut(float dt) {
 
 void Super::Impl::Load() {
     ResourceManager *manager = ResourceManager::Instance();
-    int key = UnkManager_80078C88Singleton::Instance()->GetResourceKey(0xE);
+    int key = CharacterResourceManagerSingleton::Instance()->GetResourceKey(
+        CharacterResourceManager::KIND_SUPER_SHADOW);
     if (m_player->field_0x230 != 0) {
         _stMtnPlayWork *controls[4];
         _stMtnPlayWork *control = m_player->field_0x230->fn_800AA758();

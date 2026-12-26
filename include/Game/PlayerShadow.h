@@ -38,9 +38,9 @@ extern "C" {
 /* Creates and registers a PlayerShadow for charId and playerIdx (0 or 1; callers pass playerIdx
  * as unk, which the body does not read). */
 void fn_800AD298(UnkCharacterId charId, s32 playerIdx, s32 unk);
-/* Adds resource references for common index 0xC and fn_8027A994(charId). */
+/* Adds resource references for KIND_SHADOW and CharacterResourceManager::GetKind(charId). */
 void fn_800AD3A8(UnkCharacterId charId);
-/* Releases resource references for common index 0xC and fn_8027A994(charId). */
+/* Releases resource references for KIND_SHADOW and CharacterResourceManager::GetKind(charId). */
 void fn_800AD358(UnkCharacterId charId);
 /* Allocates and wraps a 0x44-byte WeaponGunBase subclass (USA (GUPE8P) 0x8034FED4). */
 boost::shared_ptr<Weapon::WeaponGunBase>

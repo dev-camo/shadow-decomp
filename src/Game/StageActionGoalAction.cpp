@@ -18,7 +18,7 @@
 #include "Game/MissionManager.h"
 #include "Game/UnkManager_8006F754.h"
 #include "Game/UnkManager_80074470.h"
-#include "Game/UnkManager_80078C88.h"
+#include "Game/CharacterResourceManager.h"
 #include "Game/StageStatus.h"
 #include "Game/UnkManager_80109D64.h"
 #include "Game/UnkManager_80117578.h"
@@ -112,7 +112,7 @@ void GoalAction::fn_8017458C() {
             int bossEvent = fn_800747E0(UnkManager_8006F754::Instance());
             fn_8017743C(fn_80177D14());
             fn_80074CA8(UnkManager_8006F754::Instance());
-            UnkManager_80078C88Singleton::Instance()->UnloadAll();
+            CharacterResourceManagerSingleton::Instance()->UnloadAll();
             int eventId;
             if (g_gameState.sequence.isHardMode || g_gameState.currentStage.stageId == 0x2BC) {
                 eventId = 0x3D4;

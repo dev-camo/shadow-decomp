@@ -276,8 +276,9 @@ class PlayerBase : public PlayerObject {
      * handler of the command unit that field_0x21C holds (0x80078C0C-14). Behaviour inferred.
      * field_0x21C must be non-null (unchecked). */
     void fn_80078B54();
-    /* Returns the resource key for the player's character (through fn_8027A994, fn_80078C88 and
-     * fn_8027AB1C; behaviour inferred). */
+    /* Returns the resource key for the player's character (through
+     * CharacterResourceManager::GetKind, CharacterResourceManagerSingleton::Instance and
+     * CharacterResourceManager::GetResourceKey; behaviour inferred). */
     int fn_80078C4C();
     /* Returns the record pos places before the newest one in the ring that the pointer at 0x250
      * refers to (behaviour inferred). fn_800A82C8 subtracts pos from the ring's newest index and

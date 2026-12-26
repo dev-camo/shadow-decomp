@@ -12,9 +12,10 @@ namespace Behavior {
 
 /* Player::Behavior::Super (class name from RTTI, with Player::Behavior::Behavior as its base): the
  * player behaviour with id 0x22. In STATE_WAIT_LOADED each update calls UpdateWaitLoaded, which
- * changes to STATE_ACTIVE once UnkManager_80078C88::IsLoaded returns true for entry 0xE; in
- * STATE_ACTIVE each update calls UpdateActive. The fn_ and field_ names are placeholders; the
- * other member, method and parameter names and the pointer spellings are inferred. */
+ * changes to STATE_ACTIVE once CharacterResourceManager::IsLoaded returns true for
+ * KIND_SUPER_SHADOW; in STATE_ACTIVE each update calls UpdateActive. The fn_ and field_ names are
+ * placeholders; the other member, method and parameter names and the pointer spellings are
+ * inferred. */
 class Super : public Behavior {
   public:
     /* The PS2 release (SLUS-21261) keeps the state in one byte (0x5EDADC), so it is an enumeration.
@@ -25,11 +26,11 @@ class Super : public Behavior {
     virtual ~Super();
     /* Returns true. */
     virtual bool fn_802EB530(int previousId, const InitializeArgs &args);
-    /* Calls UnkManager_80078C88::AddRef for entry 0xE, sets bits 2, 7 and 9 of the player's
-     * flags at 0xA0, clears m_accel and field_0x28 and sets STATE_WAIT_LOADED. */
+    /* Calls CharacterResourceManager::AddRef for KIND_SUPER_SHADOW, sets bits 2, 7 and 9 of the
+     * player's flags at 0xA0, clears m_accel and field_0x28 and sets STATE_WAIT_LOADED. */
     virtual void Initialize(int previousId, const InitializeArgs &args);
-    /* Calls UnkManager_80078C88::Release for entry 0xE and resets bits 2, 7 and 9 of the
-     * player's flags at 0xA0. */
+    /* Calls CharacterResourceManager::Release for KIND_SUPER_SHADOW and resets bits 2, 7 and 9 of
+     * the player's flags at 0xA0. */
     virtual void fn_802EB454(int nextId);
     /* Marks the command as received only in STATE_WAIT_LOADED. */
     virtual void fn_80072420(CharCommand *command);
@@ -46,7 +47,8 @@ class Super : public Behavior {
     void UpdateAccel();
     /* The update in STATE_ACTIVE (see the definition). */
     void UpdateActive(float dt);
-    /* Calls EnterActive when UnkManager_80078C88::IsLoaded returns true for entry 0xE. */
+    /* Calls EnterActive when CharacterResourceManager::IsLoaded returns true for
+     * KIND_SUPER_SHADOW. */
     void UpdateWaitLoaded();
     /* Sets STATE_ACTIVE and clears m_subState. */
     void EnterActive();

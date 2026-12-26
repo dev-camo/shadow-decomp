@@ -10,7 +10,7 @@
 #include "Game/Render.h"
 #include "Game/Task.h"
 #include "Game/ToRwMatrix.h"
-#include "Game/UnkManager_80078C88.h"
+#include "Game/CharacterResourceManager.h"
 #include "Game/ResourceManager.h"
 #include "Game/SafeAcos.h"
 #include "Game/fn_8040_vector_types.h"
@@ -24,8 +24,8 @@
 
 namespace {
 
-/* The UnkManager_80078C88 entry whose resource 8 is the shadow model (placeholder name). */
-static const int kModelEntry = 0xC;
+/* The CharacterResourceManager entry whose resource 8 is the shadow model (placeholder name). */
+static const CharacterResourceManager::Kind kModelEntry = CharacterResourceManager::KIND_SHADOW;
 
 /* One queued shadow (placeholder name): the model's transform. The wrapper is inferred from two
  * out-of-line copies of the same body (copy the matrix, return this): USA (GUPE8P) 0x80357148,
@@ -79,9 +79,9 @@ KageTask::~KageTask() {
 void KageTask::Update(float) {
     switch (m_state) {
     case 0:
-        if (UnkManager_80078C88Singleton::Instance()->IsLoaded(kModelEntry)) {
+        if (CharacterResourceManagerSingleton::Instance()->IsLoaded(kModelEntry)) {
             ResourceManager *resources = ResourceManager::Instance();
-            int key = UnkManager_80078C88Singleton::Instance()->GetResourceKey(kModelEntry);
+            int key = CharacterResourceManagerSingleton::Instance()->GetResourceKey(kModelEntry);
             m_clump = static_cast<RpClump *>(resources->GetData(key, 8));
             if (m_clump) {
                 m_layer = CreateRender(RenderLevelManager::Instance()->GetLevel(RenderLevel_Trans));
