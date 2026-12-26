@@ -7,7 +7,7 @@
 #include "Game/CSD/csdmScene.h"
 
 #include "Game/MenuInput.h"
-#include "Game/fn_802BF244.h"
+#include "Game/AdvSelectStageTable.h"
 #include "Game/AdvDigitFontLoader.h"
 #include "Game/TGiNumberDisplay.h"
 #include "Game/AdvMessageManager.h"
@@ -247,7 +247,7 @@ void Phase::phaseImpl::UpdateSelect() {
                     expert = false;
                 } else {
                     row--;
-                    if (fn_802BF2EC(column, row, true) != -1) {
+                    if (GetRouteBossIndex(column, row, true) != -1) {
                         expert = true;
                     } else {
                         expert = false;
@@ -260,10 +260,10 @@ void Phase::phaseImpl::UpdateSelect() {
                     }
                 } else if (expert) {
                     row++;
-                    if (fn_802BF3C0(column, row, false) != -1) {
+                    if (GetRouteStageIndex(column, row, false) != -1) {
                         expert = false;
                     }
-                } else if (fn_802BF2EC(column, row, true) != -1) {
+                } else if (GetRouteBossIndex(column, row, true) != -1) {
                     expert = true;
                 } else {
                     row++;
@@ -273,7 +273,7 @@ void Phase::phaseImpl::UpdateSelect() {
                     extra = false;
                 } else {
                     column--;
-                    if (expert && fn_802BF3C0(column, row, false) != -1) {
+                    if (expert && GetRouteStageIndex(column, row, false) != -1) {
                         expert = false;
                     }
                 }
@@ -282,7 +282,7 @@ void Phase::phaseImpl::UpdateSelect() {
                     extra = true;
                 } else {
                     column++;
-                    if (expert && fn_802BF3C0(column, row, false) != -1) {
+                    if (expert && GetRouteStageIndex(column, row, false) != -1) {
                         expert = false;
                     }
                 }
@@ -290,11 +290,12 @@ void Phase::phaseImpl::UpdateSelect() {
                 UnkObject_800BB74C *save = UnkObject_800BB74C::Instance();
                 bool played = false;
                 if (extra) {
-                    if (save->field_0x0.field_0x30.field_0x78[fn_802BF244(slot, false)].field_0x0 >
-                        0) {
+                    if (save->field_0x0.field_0x30.field_0x78[GetFinalStageIndex(slot, false)]
+                            .field_0x0 > 0) {
                         played = true;
                     }
-                } else if (save->field_0x0.field_0x30.field_0x78[fn_802BF3C0(column, row, false)]
+                } else if (save->field_0x0.field_0x30
+                               .field_0x78[GetRouteStageIndex(column, row, false)]
                                .field_0x0 > 0) {
                     played = true;
                 }
@@ -319,7 +320,7 @@ void Phase::phaseImpl::UpdateSelect() {
                 expert != s_settings.Get().expert || slot != s_settings.Get().slot ||
                 extra != s_settings.Get().extra) {
                 bool moved = false;
-                if (fn_802BF3C0(column, row, false) != -1) {
+                if (GetRouteStageIndex(column, row, false) != -1) {
                     s_settings.Get().column = column;
                     s_settings.Get().row = row;
                     s_settings.Get().expert = expert;
@@ -382,15 +383,15 @@ void Phase::phaseImpl::UpdateSelect() {
 
 /* Shows the stage select (PANEL_PROGRESS_COUNT mode of the information panel; name inferred): for
  * every cell of the story grid (6 columns of 5 rows), hides the expert icon ("%04d" of the "Star"
- * tour) of fn_802BF2EC's stage when its filtered lookup gives none, and updates the story stage
- * (UpdateStoryStage) and the expert stage (UpdateExpertStage) of the cell, the selected cell being
- * the one in s_settings; then the ten extra stages (UpdateExtraStage). Skips the rest of a cell
- * whose expert icon is missing (parameter name inferred). */
+ * tour) of GetRouteBossIndex's stage when its filtered lookup gives none, and updates the story
+ * stage (UpdateStoryStage) and the expert stage (UpdateExpertStage) of the cell, the selected cell
+ * being the one in s_settings; then the ten extra stages (UpdateExtraStage). Skips the rest of a
+ * cell whose expert icon is missing (parameter name inferred). */
 void Phase::phaseImpl::UpdateGrid(bool panelOpen) {
     m_panel.mode = PANEL_PROGRESS_COUNT;
     for (int column = 0; column < 6; column++) {
         for (int row = 0; row < 5; row++) {
-            int index = fn_802BF2EC(column, row, false);
+            int index = GetRouteBossIndex(column, row, false);
             if (index != -1) {
                 char name[0x20];
                 sprintf(name, "%04d", UnkObject_800B74B4::Instance()->GetRecord(index)->field_0x0);
@@ -398,14 +399,14 @@ void Phase::phaseImpl::UpdateGrid(bool panelOpen) {
                 if (node == lbl_805EE11C) {
                     continue;
                 }
-                if (fn_802BF2EC(column, row, true) == -1) {
+                if (GetRouteBossIndex(column, row, true) == -1) {
                     node->SetHidden(1);
                 } else {
                     node->SetHidden(0);
                 }
             }
 
-            index = fn_802BF3C0(column, row, false);
+            index = GetRouteStageIndex(column, row, false);
             if (index != -1) {
                 const UnkRecord_80176C3C *stage = UnkObject_800B74B4::Instance()->GetRecord(index);
                 if (stage != NULL) {
@@ -419,7 +420,7 @@ void Phase::phaseImpl::UpdateGrid(bool panelOpen) {
                 }
             }
 
-            index = fn_802BF2EC(column, row, true);
+            index = GetRouteBossIndex(column, row, true);
             if (index != -1) {
                 const UnkRecord_80176C3C *stage = UnkObject_800B74B4::Instance()->GetRecord(index);
                 if (stage != NULL) {
@@ -435,7 +436,7 @@ void Phase::phaseImpl::UpdateGrid(bool panelOpen) {
         }
     }
     for (int slot = 0; slot < 10; slot++) {
-        int index = fn_802BF244(slot, false);
+        int index = GetFinalStageIndex(slot, false);
         if (index != -1) {
             const UnkRecord_80176C3C *stage = UnkObject_800B74B4::Instance()->GetRecord(index);
             if (stage != NULL) {
@@ -750,16 +751,16 @@ static u32 s_expertIconTint = 0xFFFFFFFF;
 static u32 s_lineTint = 0x007CB0FF;
 
 /* Tints the stage icons of the "IconsBG" tour (named after the stage number for the story stages of
- * fn_802BF3C0's table, "1" to "10" for fn_802BF244's) white, or clears their tint when clearIcons
- * is set; then the same for the "Null_lines" node of the "SelectMode" tour with clearLines (method
- * and parameter names inferred). */
+ * GetRouteStageIndex's table, "1" to "10" for GetFinalStageIndex's) white, or clears their tint
+ * when clearIcons is set; then the same for the "Null_lines" node of the "SelectMode" tour with
+ * clearLines (method and parameter names inferred). */
 void Phase::phaseImpl::TintIconsAndLines(bool clearIcons, bool clearLines) {
     char name[0x20];
     int i;
     int j;
     for (i = 0; i < 6; i++) {
         for (j = 0; j < 5; j++) {
-            int index = fn_802BF3C0(i, j, false);
+            int index = GetRouteStageIndex(i, j, false);
             if (index == -1) {
                 continue;
             }
@@ -779,7 +780,7 @@ void Phase::phaseImpl::TintIconsAndLines(bool clearIcons, bool clearLines) {
         }
     }
     for (i = 0; i < 10; i++) {
-        int index = fn_802BF244(i, false);
+        int index = GetFinalStageIndex(i, false);
         if (index == -1) {
             continue;
         }
@@ -1049,9 +1050,10 @@ void Phase::phaseImpl::StartScenes() {
     }
 }
 
-/* Starts the selected stage (name inferred): expert picks fn_802BF2EC's table, extra fn_802BF244's,
- * otherwise fn_802BF3C0's. Unchecked contract: the lookup returns a valid stage index (it returns
- * -1 only for selections out of range, which the menu does not produce). */
+/* Starts the selected stage (name inferred): expert picks GetRouteBossIndex's table, extra
+ * GetFinalStageIndex's, otherwise GetRouteStageIndex's. Unchecked contract: the selection names
+ * an occupied cell in the chosen table (0..9 for GetFinalStageIndex; 8 of 30 story cells and 23
+ * of 30 boss cells hold -1 even without filtering). */
 void Phase::phaseImpl::StartSelectedStage() {
     /* The original reads the story stage's column and row through a reference that it takes here
      * and the other values directly (USA (GUPE8P) 0x802C4348 and 0x802C4360; the PS2 release
@@ -1062,13 +1064,13 @@ void Phase::phaseImpl::StartSelectedStage() {
     const UnkRecord_80176C3C *stage;
     if (s_settings.Get().expert) {
         stage = UnkObject_800B74B4::Instance()->GetRecord(
-            fn_802BF2EC(settings.column, settings.row, false));
+            GetRouteBossIndex(settings.column, settings.row, false));
     } else if (s_settings.Get().extra) {
-        stage =
-            UnkObject_800B74B4::Instance()->GetRecord(fn_802BF244(s_settings.Get().slot, false));
+        stage = UnkObject_800B74B4::Instance()->GetRecord(
+            GetFinalStageIndex(s_settings.Get().slot, false));
     } else {
         stage = UnkObject_800B74B4::Instance()->GetRecord(
-            fn_802BF3C0(settings.column, settings.row, false));
+            GetRouteStageIndex(settings.column, settings.row, false));
     }
     lbl_80584720.field_0x00 = stage->field_0x0;
     g_gameState.sequence.Reset();
