@@ -16,7 +16,7 @@ static void gcaxSndUpdateMix(GcaxPlayer *player, int channel);
 static void gcaxSndUpdateBend(GcaxPlayer *player, int channel);
 
 /* Restores a channel's controllers to their defaults */
-void fn_8043E228(GcaxPlayer *player, int channel) {
+void gcaxSndResetChannel(GcaxPlayer *player, int channel) {
     BOOL enabled = OSDisableInterrupts();
 
     player->channels[channel].flags = 0;
@@ -36,13 +36,13 @@ void fn_8043E228(GcaxPlayer *player, int channel) {
 }
 
 /* Takes a free player and sets it up with default channels; NULL when all are in use */
-GcaxPlayer *fn_8043E0E8(void) {
+GcaxPlayer *gcaxSndAllocPlayer(void) {
     GcaxPlayer *player = NULL;
     int i;
     BOOL enabled = OSDisableInterrupts();
 
     for (i = 0; i < GCAX_PLAYERS; i++) {
-        if (!(lbl_805F1404->players[i].flags & GCAX_PLAYER_IN_USE)) {
+        if (!(g_gcaxSndWork->players[i].flags & GCAX_PLAYER_IN_USE)) {
             goto found;
         }
     }
@@ -50,7 +50,7 @@ GcaxPlayer *fn_8043E0E8(void) {
     return NULL;
 
 found:
-    player = &lbl_805F1404->players[i];
+    player = &g_gcaxSndWork->players[i];
     memset(player, 0, sizeof(GcaxPlayer));
     player->flags |= GCAX_PLAYER_IN_USE;
     player->volume = 0.0f;
@@ -62,18 +62,18 @@ found:
     player->pitchFade.remaining = -1.0f;
     for (i = 0; i < GCAX_CHANNELS; i++) {
         player->channels[i].field_0x4 = i;
-        fn_8043E228(player, i);
+        gcaxSndResetChannel(player, i);
     }
     OSRestoreInterrupts(enabled);
     return player;
 }
 
 /* Frees a player and its notes */
-void fn_8043E088(GcaxPlayer *player) {
+void gcaxSndFreePlayer(GcaxPlayer *player) {
     BOOL enabled = OSDisableInterrupts();
 
     if (player->notes.head != NULL) {
-        fn_8043B840(&player->notes);
+        gcaxSndNoteListClear(&player->notes);
         player->notes.head = NULL;
     }
     player->flags &= ~GCAX_PLAYER_IN_USE;
@@ -81,7 +81,7 @@ void fn_8043E088(GcaxPlayer *player) {
 }
 
 /* Queues a MIDI message; it is dropped when the queue is full */
-void fn_8043E004(GcaxPlayer *player, u32 event) {
+void gcaxSndQueueMidiEvent(GcaxPlayer *player, u32 event) {
     BOOL enabled = OSDisableInterrupts();
 
     if (player->eventCount < GCAX_EVENTS) {
@@ -94,7 +94,7 @@ void fn_8043E004(GcaxPlayer *player, u32 event) {
 }
 
 /* Handles the queued MIDI messages: note off and on, control and program change, pitch bend */
-void fn_8043DD14(GcaxPlayer *player) {
+void gcaxSndProcessMidiEvents(GcaxPlayer *player) {
     BOOL enabled;
     u32 event;
     u8 channel;
@@ -132,7 +132,7 @@ void fn_8043DD14(GcaxPlayer *player) {
         case 0xA0:
             break;
         case 0xB0:
-            fn_8043DB08(player, channel, data1, data2);
+            gcaxSndControlChange(player, channel, data1, data2);
             break;
         case 0xC0:
             gcaxSndProgramChange(player, channel, data1);
@@ -140,7 +140,7 @@ void fn_8043DD14(GcaxPlayer *player) {
         case 0xD0:
             break;
         case 0xE0:
-            fn_8043DAE4(player, channel, ((data2 & 0x7F) << 7) + (data1 & 0x7F));
+            gcaxSndPitchBend(player, channel, ((data2 & 0x7F) << 7) + (data1 & 0x7F));
             break;
         }
     }
@@ -154,13 +154,13 @@ static void gcaxSndNoteOff(GcaxPlayer *player, u8 channel, u8 key, u8 velocity) 
     GcaxNode *ref;
     GcaxVoice *voice;
 
-    for (node = NULL; (node = fn_8043B8F0(&player->notes, node)) != NULL;) {
+    for (node = NULL; (node = gcaxSndNoteListNext(&player->notes, node)) != NULL;) {
         note = node->data;
         if (note != NULL && note->channel == channel && note->key == key) {
             if (player->flags & GCAX_PLAYER_DROP_NOTES) {
-                fn_8043B868(&player->notes, node);
+                gcaxSndNoteListRemove(&player->notes, node);
             } else {
-                for (ref = NULL; (ref = fn_8043B3DC(&note->voices, ref)) != NULL;) {
+                for (ref = NULL; (ref = gcaxSndListNext(&note->voices, ref)) != NULL;) {
                     voice = ref->data;
                     if (voice != NULL && voice->envState < 4) {
                         voice->envState = 4;
@@ -174,12 +174,12 @@ static void gcaxSndNoteOff(GcaxPlayer *player, u8 channel, u8 key, u8 velocity) 
 /* Starts a note and adds it to the player's note list */
 static void gcaxSndNoteOn(GcaxPlayer *player, u8 channel, u8 key, u8 velocity, s32 priority) {
     GcaxNote *note;
-    GcaxNode *node = fn_8043B910(&player->notes, NULL);
+    GcaxNode *node = gcaxSndNoteListAdd(&player->notes, NULL);
 
     if (node != NULL) {
-        note = fn_8043B954(player, channel, key, velocity, priority);
+        note = gcaxSndStartNote(player, channel, key, velocity, priority);
         if (note == NULL) {
-            fn_8043B868(&player->notes, node);
+            gcaxSndNoteListRemove(&player->notes, node);
         } else {
             note->owner = player;
             note->key = key;
@@ -190,7 +190,7 @@ static void gcaxSndNoteOn(GcaxPlayer *player, u8 channel, u8 key, u8 velocity, s
 }
 
 /* MIDI control change */
-void fn_8043DB08(GcaxPlayer *player, u8 channel, u8 control, u8 value) {
+void gcaxSndControlChange(GcaxPlayer *player, u8 channel, u8 control, u8 value) {
     s32 send;
     s32 route;
 
@@ -243,7 +243,7 @@ void fn_8043DB08(GcaxPlayer *player, u8 channel, u8 control, u8 value) {
         break;
     case 0x79:
         /* reset all controllers */
-        fn_8043E228(player, channel);
+        gcaxSndResetChannel(player, channel);
         gcaxSndUpdateMix(player, channel);
         break;
     }
@@ -255,7 +255,7 @@ static void gcaxSndProgramChange(GcaxPlayer *player, u8 channel, u8 program) {
 }
 
 /* MIDI pitch bend: a 14-bit value centred on 0x2000 */
-void fn_8043DAE4(GcaxPlayer *player, u8 channel, u16 bend) {
+void gcaxSndPitchBend(GcaxPlayer *player, u8 channel, u16 bend) {
     player->channels[channel].pitchBend = bend & 0x3FFF;
     gcaxSndUpdateBend(player, channel);
 }
@@ -270,7 +270,7 @@ static void gcaxSndUpdateBend(GcaxPlayer *player, int channel) {
 }
 
 /* Recomputes every channel's pitch bend offset */
-void fn_8043DAB0(GcaxPlayer *player) {
+void gcaxSndRefreshChannels(GcaxPlayer *player) {
     int i;
 
     if (player->flags & GCAX_PLAYER_IN_USE) {
@@ -282,20 +282,22 @@ void fn_8043DAB0(GcaxPlayer *player) {
 }
 
 /* Updates envelope, mix and pitch of all voices of the player's notes */
-void fn_8043DA0C(GcaxPlayer *player) {
+void gcaxSndUpdatePlayerVoices(GcaxPlayer *player) {
     GcaxNode *node;
 
     if (!(player->flags & GCAX_PLAYER_IN_USE)) {
         return;
     }
-    for (node = NULL; (node = fn_8043B8F0(&player->notes, node)) != NULL;) {
+    for (node = NULL; (node = gcaxSndNoteListNext(&player->notes, node)) != NULL;) {
         GcaxNode *ref;
         int channel = ((GcaxNote *)node->data)->channel;
 
-        for (ref = NULL; (ref = fn_8043C10C(&((GcaxNote *)node->data)->voices, ref)) != NULL;) {
-            fn_8043BE6C(ref->data);
-            fn_8043C2A4(ref->data, player);
-            fn_8043C170(ref->data, player->channels[channel].pitchBendOffset, player->pitchScale);
+        for (ref = NULL;
+             (ref = gcaxSndVoiceListNext(&((GcaxNote *)node->data)->voices, ref)) != NULL;) {
+            gcaxSndUpdateVoiceEnvelope(ref->data);
+            gcaxSndUpdateVoiceMix(ref->data, player);
+            gcaxSndUpdateVoicePitch(ref->data, player->channels[channel].pitchBendOffset,
+                                    player->pitchScale);
         }
     }
 }
@@ -315,7 +317,7 @@ static void gcaxSndApplyVolumeFade(GcaxPlayer *player) {
 }
 
 /* Advances the volume fade by one 5 ms tick */
-void fn_8043D99C(GcaxPlayer *player) {
+void gcaxSndStepVolumeFade(GcaxPlayer *player) {
     if (player->volumeFade.remaining >= 0.0f) {
         player->volumeFade.remaining -= 5.0f;
         gcaxSndApplyVolumeFade(player);
@@ -323,7 +325,7 @@ void fn_8043D99C(GcaxPlayer *player) {
 }
 
 /* Starts a volume fade to target over time milliseconds */
-void fn_8043D8E0(GcaxPlayer *player, f32 target, f32 time) {
+void gcaxSndStartVolumeFade(GcaxPlayer *player, f32 target, f32 time) {
     BOOL enabled = OSDisableInterrupts();
 
     player->volumeFade.start = player->volume;
@@ -349,7 +351,7 @@ static void gcaxSndApplyPitchFade(GcaxPlayer *player) {
 }
 
 /* Advances the pitch fade by one 5 ms tick */
-void fn_8043D870(GcaxPlayer *player) {
+void gcaxSndStepPitchFade(GcaxPlayer *player) {
     if (player->pitchFade.remaining >= 0.0f) {
         player->pitchFade.remaining -= 5.0f;
         gcaxSndApplyPitchFade(player);
@@ -357,7 +359,7 @@ void fn_8043D870(GcaxPlayer *player) {
 }
 
 /* Starts a pitch scale fade to target over time milliseconds */
-void fn_8043D7B4(GcaxPlayer *player, f32 target, f32 time) {
+void gcaxSndStartPitchFade(GcaxPlayer *player, f32 target, f32 time) {
     BOOL enabled = OSDisableInterrupts();
 
     player->pitchFade.start = player->pitchScale;

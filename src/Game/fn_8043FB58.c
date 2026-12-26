@@ -56,15 +56,15 @@ void gcaxSndSeqUpdate(GcaxPlayer *player) {
     if (cursor == NULL) {
         return;
     }
-    lbl_805F1404->elapsed = lbl_805F1404->time - seq->lastTime;
-    if (lbl_805F1404->elapsed < 0) {
-        lbl_805F1404->elapsed = -lbl_805F1404->elapsed;
+    g_gcaxSndWork->elapsed = g_gcaxSndWork->time - seq->lastTime;
+    if (g_gcaxSndWork->elapsed < 0) {
+        g_gcaxSndWork->elapsed = -g_gcaxSndWork->elapsed;
     }
 
 restart:
     seq->beatTime = 60.0f / seq->tempo;
-    frameTicks = OSTicksToMicroseconds((u32)lbl_805F1404->elapsed);
-    frameTicks *= lbl_805F1404->field_0x13A44;
+    frameTicks = OSTicksToMicroseconds((u32)g_gcaxSndWork->elapsed);
+    frameTicks *= g_gcaxSndWork->field_0x13A44;
     frameTicks *= seq->division;
     frameTicks *= seq->tempo;
     frameTicks /= 60000000.0f;
@@ -108,8 +108,8 @@ restart:
             case 0x80:
             case 0x90:
             case 0xE0:
-                fn_8043E004(player, (status << 24) + (cursor[0] << 16) + (cursor[1] << 8) +
-                                        (u8)seq->priority);
+                gcaxSndQueueMidiEvent(player, (status << 24) + (cursor[0] << 16) +
+                                                  (cursor[1] << 8) + (u8)seq->priority);
                 seq->runningStatus = status;
                 cursor += 2;
                 break;
@@ -144,15 +144,15 @@ restart:
                     }
                     break;
                 }
-                fn_8043E004(player, (status << 24) + (cursor[0] << 16) + (cursor[1] << 8) +
-                                        (u8)seq->priority);
+                gcaxSndQueueMidiEvent(player, (status << 24) + (cursor[0] << 16) +
+                                                  (cursor[1] << 8) + (u8)seq->priority);
                 seq->runningStatus = status;
                 cursor += 2;
                 break;
             case 0xA0:
             case 0xC0:
             case 0xD0:
-                fn_8043E004(player, (status << 24) + (cursor[0] << 16));
+                gcaxSndQueueMidiEvent(player, (status << 24) + (cursor[0] << 16));
                 seq->runningStatus = status;
                 cursor += 1;
                 break;
@@ -162,11 +162,11 @@ restart:
 
 done:
     seq->cursor = cursor;
-    seq->lastTime = lbl_805F1404->time;
+    seq->lastTime = g_gcaxSndWork->time;
     if (cursor == NULL) {
         player->state &= ~GCAX_PLAYER_SEQUENCE;
         if (player->notes.head != NULL) {
-            fn_8043B840(&player->notes);
+            gcaxSndNoteListClear(&player->notes);
             player->notes.head = NULL;
         }
         memset(&player->seq, 0, sizeof(GcaxSequence));
@@ -186,7 +186,7 @@ s32 gcaxSndSeqStart(GcaxPlayer *player, s32 bank, s32 song, s32 priority) {
     if (!(player->flags & GCAX_PLAYER_IN_USE)) {
         return -1;
     }
-    table = (u32 *)lbl_805F1404->soundData[bank].addr;
+    table = (u32 *)g_gcaxSndWork->soundData[bank].addr;
     if (table == NULL) {
         return -1;
     }
@@ -206,7 +206,7 @@ found:
     player->state = 0;
     player->state |= GCAX_PLAYER_SEQUENCE;
     if (player->notes.head != NULL) {
-        fn_8043B840(&player->notes);
+        gcaxSndNoteListClear(&player->notes);
         player->notes.head = NULL;
     }
     seq = &player->seq;
@@ -218,7 +218,7 @@ found:
     memset(seq, 0, sizeof(GcaxSequence));
     seq->division = *(u16 *)(midi + 12); /* the last member of the header chunk */
     midi += 22;                          /* the first event of the track chunk */
-    seq->lastTime = seq->startTime = lbl_805F1404->time;
+    seq->lastTime = seq->startTime = g_gcaxSndWork->time;
     seq->tempo = 120.0f;
     seq->priority = priority;
     seq->start = midi;
@@ -237,7 +237,7 @@ s32 gcaxSndSeqStop(GcaxPlayer *player) {
     enabled = OSDisableInterrupts();
     player->state &= ~GCAX_PLAYER_SEQUENCE;
     if (player->notes.head != NULL) {
-        fn_8043B840(&player->notes);
+        gcaxSndNoteListClear(&player->notes);
         player->notes.head = NULL;
     }
     memset(&player->seq, 0, sizeof(GcaxSequence));
@@ -255,13 +255,13 @@ void gcaxSndSeqPause(GcaxPlayer *player) {
     enabled = OSDisableInterrupts();
     gcaxSndLock();
     if (!(player->state & GCAX_PLAYER_PAUSED)) {
-        player->pauseTime = lbl_805F1404->time;
+        player->pauseTime = g_gcaxSndWork->time;
         player->state |= GCAX_PLAYER_PAUSED;
         if (player->notes.head != NULL) {
-            if (lbl_805F1404->field_0x44 == 1) {
-                fn_8043B6D0(&player->notes);
+            if (g_gcaxSndWork->field_0x44 == 1) {
+                gcaxSndPauseNoteList(&player->notes);
             } else {
-                fn_8043B840(&player->notes);
+                gcaxSndNoteListClear(&player->notes);
                 player->notes.head = NULL;
             }
         }
@@ -286,11 +286,11 @@ void gcaxSndSeqResume(GcaxPlayer *player) {
         return;
     }
     if (player->state & GCAX_PLAYER_PAUSED) {
-        player->seq.startTime += lbl_805F1404->time - player->pauseTime;
-        player->seq.lastTime += lbl_805F1404->time - player->pauseTime;
+        player->seq.startTime += g_gcaxSndWork->time - player->pauseTime;
+        player->seq.lastTime += g_gcaxSndWork->time - player->pauseTime;
         player->state &= ~GCAX_PLAYER_PAUSED;
-        if (lbl_805F1404->field_0x44 == 1) {
-            fn_8043B794(&player->notes);
+        if (g_gcaxSndWork->field_0x44 == 1) {
+            gcaxSndResumeNoteList(&player->notes);
         }
     }
     gcaxSndUnlock();

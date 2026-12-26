@@ -13,7 +13,7 @@ typedef void (*GcaxAuxCallback)(void *data, void *context);
 
 /* (defined in reverse address order, like the functions) */
 static s32 lbl_805F1408; /* the caller supplied the work area */
-GcaxWork *lbl_805F1404;
+GcaxWork *g_gcaxSndWork;
 static void *lbl_805F1400; /* the work area allocation */
 
 /* Allocates the work area (unless the caller supplies one), puts the sound heap after it and sets
@@ -37,63 +37,63 @@ void gcaxSndInitWork(void *buffer, u32 size) {
     }
     OSReport("AX SDLIB: allocated (%d)\n", size);
     lbl_805F1400 = memory;
-    lbl_805F1404 = (GcaxWork *)(((u32)memory + 31) & ~31);
-    lbl_805F1404->active = 0;
-    lbl_805F1404->inCallback = 0;
+    g_gcaxSndWork = (GcaxWork *)(((u32)memory + 31) & ~31);
+    g_gcaxSndWork->active = 0;
+    g_gcaxSndWork->inCallback = 0;
     OSRestoreInterrupts(enabled);
 
-    memset(lbl_805F1404, 0, sizeof(GcaxWork));
-    heap = (u8 *)(((u32)lbl_805F1404 + sizeof(GcaxWork) + 31) & ~31);
+    memset(g_gcaxSndWork, 0, sizeof(GcaxWork));
+    heap = (u8 *)(((u32)g_gcaxSndWork + sizeof(GcaxWork) + 31) & ~31);
     heapSize = size - (heap - (u8 *)memory);
-    fn_8043AEBC(heap, heapSize);
+    gcaxSndInitHeap(heap, heapSize);
 
-    lbl_805F1404->reverbStd.tempDisableFX = 0;
-    lbl_805F1404->reverbStd.time = 3.0f;
-    lbl_805F1404->reverbStd.preDelay = 0.1f;
-    lbl_805F1404->reverbStd.damping = 0.5f;
-    lbl_805F1404->reverbStd.coloration = 0.5f;
-    lbl_805F1404->reverbStd.mix = 0.5f;
-    lbl_805F1404->reverbHi.tempDisableFX = 0;
-    lbl_805F1404->reverbHi.time = 3.0f;
-    lbl_805F1404->reverbHi.preDelay = 0.1f;
-    lbl_805F1404->reverbHi.damping = 0.5f;
-    lbl_805F1404->reverbHi.coloration = 0.5f;
-    lbl_805F1404->reverbHi.crosstalk = 0.3f;
-    lbl_805F1404->reverbHi.mix = 0.5f;
-    lbl_805F1404->chorus.baseDelay = 15;
-    lbl_805F1404->chorus.variation = 0;
-    lbl_805F1404->chorus.period = 500;
-    lbl_805F1404->delay.delay[0] = 500;
-    lbl_805F1404->delay.delay[1] = 500;
-    lbl_805F1404->delay.delay[2] = 500;
-    lbl_805F1404->delay.feedback[0] = 50;
-    lbl_805F1404->delay.feedback[1] = 50;
-    lbl_805F1404->delay.feedback[2] = 50;
-    lbl_805F1404->delay.output[0] = 100;
-    lbl_805F1404->delay.output[1] = 100;
-    lbl_805F1404->delay.output[2] = 100;
+    g_gcaxSndWork->reverbStd.tempDisableFX = 0;
+    g_gcaxSndWork->reverbStd.time = 3.0f;
+    g_gcaxSndWork->reverbStd.preDelay = 0.1f;
+    g_gcaxSndWork->reverbStd.damping = 0.5f;
+    g_gcaxSndWork->reverbStd.coloration = 0.5f;
+    g_gcaxSndWork->reverbStd.mix = 0.5f;
+    g_gcaxSndWork->reverbHi.tempDisableFX = 0;
+    g_gcaxSndWork->reverbHi.time = 3.0f;
+    g_gcaxSndWork->reverbHi.preDelay = 0.1f;
+    g_gcaxSndWork->reverbHi.damping = 0.5f;
+    g_gcaxSndWork->reverbHi.coloration = 0.5f;
+    g_gcaxSndWork->reverbHi.crosstalk = 0.3f;
+    g_gcaxSndWork->reverbHi.mix = 0.5f;
+    g_gcaxSndWork->chorus.baseDelay = 15;
+    g_gcaxSndWork->chorus.variation = 0;
+    g_gcaxSndWork->chorus.period = 500;
+    g_gcaxSndWork->delay.delay[0] = 500;
+    g_gcaxSndWork->delay.delay[1] = 500;
+    g_gcaxSndWork->delay.delay[2] = 500;
+    g_gcaxSndWork->delay.feedback[0] = 50;
+    g_gcaxSndWork->delay.feedback[1] = 50;
+    g_gcaxSndWork->delay.feedback[2] = 50;
+    g_gcaxSndWork->delay.output[0] = 100;
+    g_gcaxSndWork->delay.output[1] = 100;
+    g_gcaxSndWork->delay.output[2] = 100;
 }
 
 /* Sets up the aux effects */
 static void gcaxSndInitEffects(void) {
-    AXFXReverbStdInit(&lbl_805F1404->reverbStd);
-    AXFXReverbHiInit(&lbl_805F1404->reverbHi);
-    AXFXChorusInit(&lbl_805F1404->chorus);
-    AXFXDelayInit(&lbl_805F1404->delay);
+    AXFXReverbStdInit(&g_gcaxSndWork->reverbStd);
+    AXFXReverbHiInit(&g_gcaxSndWork->reverbHi);
+    AXFXChorusInit(&g_gcaxSndWork->chorus);
+    AXFXDelayInit(&g_gcaxSndWork->delay);
 }
 
 /* Shuts the aux effects down */
 static void gcaxSndShutdownEffects(void) {
-    AXFXReverbStdShutdown(&lbl_805F1404->reverbStd);
-    AXFXReverbHiShutdown(&lbl_805F1404->reverbHi);
-    AXFXChorusShutdown(&lbl_805F1404->chorus);
-    AXFXDelayShutdown(&lbl_805F1404->delay);
+    AXFXReverbStdShutdown(&g_gcaxSndWork->reverbStd);
+    AXFXReverbHiShutdown(&g_gcaxSndWork->reverbHi);
+    AXFXChorusShutdown(&g_gcaxSndWork->chorus);
+    AXFXDelayShutdown(&g_gcaxSndWork->delay);
 }
 
 /* Sets up the voices and the aux effects */
 void gcaxSndInitVoicesAndEffects(void) {
-    fn_8043D61C();
-    AXFXSetHooks(gcaxSndMalloc, fn_8043ACE8);
+    gcaxSndInitVoices();
+    AXFXSetHooks(gcaxSndMalloc, gcaxSndFree);
     gcaxSndInitEffects();
 }
 
@@ -101,29 +101,29 @@ void gcaxSndInitVoicesAndEffects(void) {
 static void gcaxSndNewBanks(void) {
     int i;
 
-    lbl_805F1404->config[0] = 0x7D000;
-    lbl_805F1404->config[1] = 0x704E0;
-    lbl_805F1404->config[2] = 0x57E40;
-    lbl_805F1404->config[3] = 0x61A80;
-    lbl_805F1404->config[4] = 0x57E40;
-    lbl_805F1404->config[5] = 0x57E40;
-    lbl_805F1404->config[6] = 0x222E0;
-    lbl_805F1404->config[7] = 0x186A0;
-    lbl_805F1404->config[8] = 0x29820;
-    lbl_805F1404->config[9] = 0x30D40;
-    lbl_805F1404->config[10] = 0x3A980;
-    lbl_805F1404->config[11] = 0x5DC0;
-    lbl_805F1404->config[12] = 0x61A80;
-    lbl_805F1404->config[13] = 0x9C40;
-    /* the original sets config[0..13] here and fn_8043B25C then overwrites config[0..15] and
-     * field_0x13A44 */
-    fn_8043B25C();
+    g_gcaxSndWork->config[0] = 0x7D000;
+    g_gcaxSndWork->config[1] = 0x704E0;
+    g_gcaxSndWork->config[2] = 0x57E40;
+    g_gcaxSndWork->config[3] = 0x61A80;
+    g_gcaxSndWork->config[4] = 0x57E40;
+    g_gcaxSndWork->config[5] = 0x57E40;
+    g_gcaxSndWork->config[6] = 0x222E0;
+    g_gcaxSndWork->config[7] = 0x186A0;
+    g_gcaxSndWork->config[8] = 0x29820;
+    g_gcaxSndWork->config[9] = 0x30D40;
+    g_gcaxSndWork->config[10] = 0x3A980;
+    g_gcaxSndWork->config[11] = 0x5DC0;
+    g_gcaxSndWork->config[12] = 0x61A80;
+    g_gcaxSndWork->config[13] = 0x9C40;
+    /* the original sets config[0..13] here and gcaxSndInitDefaults then overwrites config[0..15]
+     * and field_0x13A44 */
+    gcaxSndInitDefaults();
     for (i = 0; i < GCAX_BANKS; i++) {
-        if (lbl_805F1404->config[i] != 0) {
-            gcaxNewAramBank(i, (lbl_805F1404->config[i] + 31) & ~31);
+        if (g_gcaxSndWork->config[i] != 0) {
+            gcaxNewAramBank(i, (g_gcaxSndWork->config[i] + 31) & ~31);
         }
     }
-    OSReport("AX SDLIB: aramRest=%d\n", lbl_805F1404->aramRest);
+    OSReport("AX SDLIB: aramRest=%d\n", g_gcaxSndWork->aramRest);
 }
 
 /* Sets up the library: the work area and sound heap in size bytes of buffer (allocated when
@@ -133,28 +133,28 @@ s32 gcaxSndStartup(void *buffer, s32 maxVoices, u32 size, u32 aramSize) {
     u8 *silence;
 
     gcaxSndInitWork(buffer, size);
-    lbl_805F1404->size = sizeof(GcaxWork);
-    lbl_805F1404->field_0x2C = 0.0f;
-    lbl_805F1404->arqOwner = 15;
-    lbl_805F1404->maxVoices = maxVoices;
-    lbl_805F1404->aramSize = aramSize;
-    lbl_805F1404->aramBase = ARAlloc(lbl_805F1404->aramSize);
-    lbl_805F1404->aramNext = (lbl_805F1404->aramBase + 31) & ~31;
-    lbl_805F1404->aramRest =
-        lbl_805F1404->aramSize - (lbl_805F1404->aramNext - lbl_805F1404->aramBase);
+    g_gcaxSndWork->size = sizeof(GcaxWork);
+    g_gcaxSndWork->field_0x2C = 0.0f;
+    g_gcaxSndWork->arqOwner = 15;
+    g_gcaxSndWork->maxVoices = maxVoices;
+    g_gcaxSndWork->aramSize = aramSize;
+    g_gcaxSndWork->aramBase = ARAlloc(g_gcaxSndWork->aramSize);
+    g_gcaxSndWork->aramNext = (g_gcaxSndWork->aramBase + 31) & ~31;
+    g_gcaxSndWork->aramRest =
+        g_gcaxSndWork->aramSize - (g_gcaxSndWork->aramNext - g_gcaxSndWork->aramBase);
 
-    silence = (u8 *)(((u32)lbl_805F1404->silence + 31) & ~31);
+    silence = (u8 *)(((u32)g_gcaxSndWork->silence + 31) & ~31);
     memset(silence, 0, 0x500);
-    fn_8043AB6C((u32)silence, lbl_805F1404->aramNext, 0x500, NULL, NULL);
-    lbl_805F1404->silenceAddr = lbl_805F1404->aramNext;
-    lbl_805F1404->aramNext += 0x500;
-    lbl_805F1404->aramRest -= 0x500;
+    gcaxSndCopyToAramSync((u32)silence, g_gcaxSndWork->aramNext, 0x500, NULL, NULL);
+    g_gcaxSndWork->silenceAddr = g_gcaxSndWork->aramNext;
+    g_gcaxSndWork->aramNext += 0x500;
+    g_gcaxSndWork->aramRest -= 0x500;
 
-    lbl_805F1404->field_0x13A44 = 1.0f;
+    g_gcaxSndWork->field_0x13A44 = 1.0f;
     gcaxSndNewBanks();
-    lbl_805F1404->field_0x44 = 1;
+    g_gcaxSndWork->field_0x44 = 1;
     gcaxSndInitVoicesAndEffects();
-    lbl_805F1404->active = 1;
+    g_gcaxSndWork->active = 1;
     return 0;
 }
 
@@ -164,16 +164,16 @@ void gcaxSndShutdown(void) {
     BOOL enabled;
     u32 length;
 
-    if (lbl_805F1404 != NULL) {
+    if (g_gcaxSndWork != NULL) {
         enabled = OSDisableInterrupts();
-        lbl_805F1404->active = 0;
-        lbl_805F1404->lock++;
+        g_gcaxSndWork->active = 0;
+        g_gcaxSndWork->lock++;
         OSRestoreInterrupts(enabled);
     }
-    /* the original shuts the effects down outside the lbl_805F1404 != NULL checks */
+    /* the original shuts the effects down outside the g_gcaxSndWork != NULL checks */
     gcaxSndShutdownEffects();
-    if (lbl_805F1404 != NULL) {
-        lbl_805F1404 = NULL;
+    if (g_gcaxSndWork != NULL) {
+        g_gcaxSndWork = NULL;
         if (lbl_805F1408 != 0) {
             lbl_805F1408 = 0;
         } else {
@@ -188,42 +188,42 @@ void gcaxSndShutdown(void) {
 void gcaxSndUpdateFrame(void) {
     int i;
 
-    if (lbl_805F1404 == NULL || lbl_805F1404->active == 0) {
+    if (g_gcaxSndWork == NULL || g_gcaxSndWork->active == 0) {
         return;
     }
     gcaxSndLock();
-    if (lbl_805F1404->lock != 1) {
-        lbl_805F1404->lockedFrames++;
+    if (g_gcaxSndWork->lock != 1) {
+        g_gcaxSndWork->lockedFrames++;
         gcaxSndUnlock();
         return;
     }
-    lbl_805F1404->prevTime = lbl_805F1404->time;
-    lbl_805F1404->time = OSGetTime();
-    lbl_805F1404->numNotes = fn_8043BB18();
-    lbl_805F1404->numVoices = fn_8043D49C();
+    g_gcaxSndWork->prevTime = g_gcaxSndWork->time;
+    g_gcaxSndWork->time = OSGetTime();
+    g_gcaxSndWork->numNotes = gcaxSndGetActiveNoteCount();
+    g_gcaxSndWork->numVoices = gcaxSndGetUsedVoiceCount();
     for (i = 0; i < GCAX_PLAYERS; i++) {
-        if (lbl_805F1404->players[i].flags & GCAX_PLAYER_IN_USE) {
-            gcaxSndSeqUpdate(&lbl_805F1404->players[i]);
-            fn_8043DD14(&lbl_805F1404->players[i]);
+        if (g_gcaxSndWork->players[i].flags & GCAX_PLAYER_IN_USE) {
+            gcaxSndSeqUpdate(&g_gcaxSndWork->players[i]);
+            gcaxSndProcessMidiEvents(&g_gcaxSndWork->players[i]);
         }
-        fn_8043D99C(&lbl_805F1404->players[i]);
-        fn_8043D870(&lbl_805F1404->players[i]);
-        fn_8043DAB0(&lbl_805F1404->players[i]);
-        fn_8043DA0C(&lbl_805F1404->players[i]);
-        fn_8043B5FC(&lbl_805F1404->players[i].notes);
+        gcaxSndStepVolumeFade(&g_gcaxSndWork->players[i]);
+        gcaxSndStepPitchFade(&g_gcaxSndWork->players[i]);
+        gcaxSndRefreshChannels(&g_gcaxSndWork->players[i]);
+        gcaxSndUpdatePlayerVoices(&g_gcaxSndWork->players[i]);
+        gcaxSndCleanupFinishedNotes(&g_gcaxSndWork->players[i].notes);
     }
-    lbl_805F1404->numNotes = fn_8043BB18();
-    lbl_805F1404->numVoices = fn_8043D49C();
+    g_gcaxSndWork->numNotes = gcaxSndGetActiveNoteCount();
+    g_gcaxSndWork->numVoices = gcaxSndGetUsedVoiceCount();
     gcaxSndUnlock();
 }
 
 void gcaxSndSetMonoMix(s32 mono) {
-    lbl_805F1404->monoMix = mono ? TRUE : FALSE;
+    g_gcaxSndWork->monoMix = mono ? TRUE : FALSE;
 }
 
 /* Sets the AX mode: 0 stereo, else Dolby Pro Logic II */
 void gcaxSndSetSurroundMode(s32 surround) {
-    lbl_805F1404->auxMix = surround ? TRUE : FALSE;
+    g_gcaxSndWork->auxMix = surround ? TRUE : FALSE;
     if (surround) {
         AXSetMode(2);
     } else {
@@ -233,17 +233,17 @@ void gcaxSndSetSurroundMode(s32 surround) {
 
 /* The AX frame callback. With inCallback set, the frame update runs with interrupts enabled. */
 void gcaxSndAxCallback(void) {
-    if (lbl_805F1404 != NULL && lbl_805F1404->inCallback) {
-        lbl_805F1404->callbackCount++;
+    if (g_gcaxSndWork != NULL && g_gcaxSndWork->inCallback) {
+        g_gcaxSndWork->callbackCount++;
         OSEnableInterrupts();
-        if (lbl_805F1404 != NULL && lbl_805F1404->active != 0) {
+        if (g_gcaxSndWork != NULL && g_gcaxSndWork->active != 0) {
             gcaxSndUpdateFrame();
-            lbl_805F1404->frames++;
+            g_gcaxSndWork->frames++;
         }
         OSDisableInterrupts();
         MIXUpdateSettings();
     } else {
-        if (lbl_805F1404 != NULL && lbl_805F1404->active != 0) {
+        if (g_gcaxSndWork != NULL && g_gcaxSndWork->active != 0) {
             gcaxSndUpdateFrame();
         }
         MIXUpdateSettings();
@@ -265,19 +265,19 @@ void gcaxSndSetAuxEffect(s32 bus, s32 effect) {
         break;
     case 1:
         callback = (GcaxAuxCallback)AXFXReverbStdCallback;
-        context = &lbl_805F1404->reverbStd;
+        context = &g_gcaxSndWork->reverbStd;
         break;
     case 2:
         callback = (GcaxAuxCallback)AXFXReverbHiCallback;
-        context = &lbl_805F1404->reverbHi;
+        context = &g_gcaxSndWork->reverbHi;
         break;
     case 3:
         callback = (GcaxAuxCallback)AXFXChorusCallback;
-        context = &lbl_805F1404->chorus;
+        context = &g_gcaxSndWork->chorus;
         break;
     case 4:
         callback = (GcaxAuxCallback)AXFXDelayCallback;
-        context = &lbl_805F1404->delay;
+        context = &g_gcaxSndWork->delay;
         break;
     }
     switch (bus) {

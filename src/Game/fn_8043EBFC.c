@@ -24,7 +24,7 @@ s32 gcaxSndInit(void *buffer, s32 arg1, s32 arg2) {
 
 /* 0 selects the mono mix, 1 the stereo mix */
 s32 gcaxSndSetMixMode(s32 mode) {
-    if (lbl_805F1404 == NULL) {
+    if (g_gcaxSndWork == NULL) {
         return GCAX_ERR_NOT_READY;
     }
     switch (mode) {
@@ -46,10 +46,10 @@ s32 gcaxSndOpenLoad(void **out) {
     int i;
     s32 result;
 
-    if (lbl_805F1404 == NULL) {
+    if (g_gcaxSndWork == NULL) {
         return GCAX_ERR_NOT_READY;
     }
-    load = lbl_805F1404->loads;
+    load = g_gcaxSndWork->loads;
     for (i = 0; i < GCAX_LOADS; i++, load++) {
         if (load->used == 0) {
             goto found;
@@ -73,7 +73,7 @@ static s32 gcaxSndCheckLoad(GcaxLoad *load) {
         return GCAX_ERR_NULL_HANDLE;
     }
     for (i = 0; i < GCAX_LOADS; i++) {
-        if (load == &lbl_805F1404->loads[i]) {
+        if (load == &g_gcaxSndWork->loads[i]) {
             if (load->used == 0) {
                 break;
             }
@@ -88,7 +88,7 @@ s32 gcaxSndSetLoadData(void *handle, u8 *file, u32 arg2, GcaxCallback callback, 
     s32 result;
     GcaxLoad *load = handle;
 
-    if (lbl_805F1404 == NULL) {
+    if (g_gcaxSndWork == NULL) {
         return GCAX_ERR_NOT_READY;
     }
     if ((result = gcaxSndCheckLoad(load)) != 0) {
@@ -108,14 +108,14 @@ s32 gcaxSndCloseLoad(void *handle) {
     s32 result;
     GcaxLoad *load = handle;
 
-    if (lbl_805F1404 == NULL) {
+    if (g_gcaxSndWork == NULL) {
         return GCAX_ERR_NOT_READY;
     }
     if ((result = gcaxSndCheckLoad(load)) != 0) {
         return result;
     }
     if (load->used && load->request >= 0) {
-        while (lbl_805F1404->requestBusy[load->request] != 0) {
+        while (g_gcaxSndWork->requestBusy[load->request] != 0) {
         }
     }
     load->used = 0;
@@ -136,7 +136,7 @@ s32 gcaxSndLoadBankList(void *handle) {
     GcaxFileHeader *info;
     u32 *entry;
 
-    if (lbl_805F1404 == NULL) {
+    if (g_gcaxSndWork == NULL) {
         return GCAX_ERR_NOT_READY;
     }
     if ((result = gcaxSndCheckLoad(load)) != 0) {
@@ -163,12 +163,12 @@ s32 gcaxSndLoadBankList(void *handle) {
         status = -1;
         switch (kind) {
         case 1:
-            status = fn_8043B05C(bank, data + entry[2], load->callback, load->arg,
-                                 lbl_805F1404->loadAsync);
+            status = gcaxSndLoadToneBank(bank, data + entry[2], load->callback, load->arg,
+                                         g_gcaxSndWork->loadAsync);
             break;
         case 4:
-            status = fn_8043AF64(bank, data + entry[2], load->callback, load->arg,
-                                 lbl_805F1404->loadAsync);
+            status = gcaxSndLoadSeqBank(bank, data + entry[2], load->callback, load->arg,
+                                        g_gcaxSndWork->loadAsync);
             break;
         }
         if (status < 0) {
@@ -188,7 +188,7 @@ static s32 gcaxSndCheckPlayer(GcaxPlayer *player) {
         return GCAX_ERR_NULL_HANDLE;
     }
     for (i = 0; i < GCAX_PLAYERS; i++) {
-        if (player == &lbl_805F1404->players[i]) {
+        if (player == &g_gcaxSndWork->players[i]) {
             if (player->flags == 0) {
                 break;
             }
@@ -202,10 +202,10 @@ static s32 gcaxSndCheckPlayer(GcaxPlayer *player) {
 s32 gcaxSndOpenPlayer(void **out) {
     GcaxPlayer *player;
 
-    if (lbl_805F1404 == NULL) {
+    if (g_gcaxSndWork == NULL) {
         return GCAX_ERR_NOT_READY;
     }
-    player = fn_8043E0E8();
+    player = gcaxSndAllocPlayer();
     if (player == NULL) {
         return GCAX_ERR_NO_HANDLE;
     }
@@ -218,13 +218,13 @@ s32 gcaxSndClosePlayer(void *handle) {
     s32 result;
     GcaxPlayer *player = handle;
 
-    if (lbl_805F1404 == NULL) {
+    if (g_gcaxSndWork == NULL) {
         return GCAX_ERR_NOT_READY;
     }
     if ((result = gcaxSndCheckPlayer(player)) != 0) {
         return result;
     }
-    fn_8043E088(player);
+    gcaxSndFreePlayer(player);
     return 0;
 }
 
@@ -235,10 +235,10 @@ s32 gcaxSndCloseAllPlayers(void) {
     GcaxPlayer *player;
     s32 result;
 
-    if (lbl_805F1404 == NULL) {
+    if (g_gcaxSndWork == NULL) {
         return GCAX_ERR_NOT_READY;
     }
-    player = lbl_805F1404->players;
+    player = g_gcaxSndWork->players;
     for (i = 0; i < 64; i++, player++) {
         gcaxSndClosePlayer(player);
     }
@@ -255,7 +255,7 @@ s32 gcaxSndBuildMidiMessage(void *handle, GcaxMidiMessage *msg, u8 status, ...) 
     s32 result;
     GcaxPlayer *player = handle;
 
-    if (lbl_805F1404 == NULL) {
+    if (g_gcaxSndWork == NULL) {
         return GCAX_ERR_NOT_READY;
     }
     if ((result = gcaxSndCheckPlayer(player)) != 0) {
@@ -288,21 +288,21 @@ s32 gcaxSndSendMidiMessage(void *handle, GcaxMidiMessage *msg, char priority) {
     u32 event;
     GcaxPlayer *player = handle;
 
-    if (lbl_805F1404 == NULL) {
+    if (g_gcaxSndWork == NULL) {
         return GCAX_ERR_NOT_READY;
     }
     if ((result = gcaxSndCheckPlayer(player)) != 0) {
         return result;
     }
     event = ((u8)msg->status << 24) | (msg->data1 << 16) | (msg->data2 << 8) | (u8)priority;
-    fn_8043E004(player, event);
+    gcaxSndQueueMidiEvent(player, event);
     return 0;
 }
 
 /* Attempts a frame update under the library lock. The update runs only at lock count 1, so with
  * this extra lock it counts a locked frame and skips player processing (original behavior). */
 s32 gcaxSndUpdateLocked(void) {
-    if (lbl_805F1404 == NULL) {
+    if (g_gcaxSndWork == NULL) {
         return GCAX_ERR_NOT_READY;
     }
     gcaxSndLock();
@@ -313,7 +313,7 @@ s32 gcaxSndUpdateLocked(void) {
 
 /* The same locked update attempt as gcaxSndUpdateLocked: player processing is skipped */
 s32 gcaxSndUpdateLockedEx(s32 arg0) {
-    if (lbl_805F1404 == NULL) {
+    if (g_gcaxSndWork == NULL) {
         return GCAX_ERR_NOT_READY;
     }
     gcaxSndLock();
@@ -324,7 +324,7 @@ s32 gcaxSndUpdateLockedEx(s32 arg0) {
 
 /* Puts the high-quality reverb on aux bus A */
 s32 gcaxSndEnableAuxAReverb(s32 arg0, s32 arg1) {
-    if (lbl_805F1404 == NULL) {
+    if (g_gcaxSndWork == NULL) {
         return GCAX_ERR_NOT_READY;
     }
     gcaxSndSetAuxEffect(0, 2);
@@ -333,7 +333,7 @@ s32 gcaxSndEnableAuxAReverb(s32 arg0, s32 arg1) {
 
 /* Removes the effect from aux bus A */
 s32 gcaxSndDisableAuxAEffect(void) {
-    if (lbl_805F1404 == NULL) {
+    if (g_gcaxSndWork == NULL) {
         return GCAX_ERR_NOT_READY;
     }
     gcaxSndSetAuxEffect(0, 0);
@@ -346,14 +346,14 @@ s32 gcaxSndResetPlayerChannels(void *handle) {
     int i;
     GcaxPlayer *player = handle;
 
-    if (lbl_805F1404 == NULL) {
+    if (g_gcaxSndWork == NULL) {
         return GCAX_ERR_NOT_READY;
     }
     if ((result = gcaxSndCheckPlayer(player)) != 0) {
         return result;
     }
     for (i = 0; i < GCAX_CHANNELS; i++) {
-        fn_8043E228(player, i);
+        gcaxSndResetChannel(player, i);
     }
     return 0;
 }
@@ -362,11 +362,11 @@ s32 gcaxSndResetPlayerChannels(void *handle) {
 s32 gcaxSndResetAllChannels(void) {
     int i;
 
-    if (lbl_805F1404 == NULL) {
+    if (g_gcaxSndWork == NULL) {
         return GCAX_ERR_NOT_READY;
     }
     for (i = 0; i < GCAX_PLAYERS; i++) {
-        gcaxSndResetPlayerChannels(&lbl_805F1404->players[i]);
+        gcaxSndResetPlayerChannels(&g_gcaxSndWork->players[i]);
     }
     return 0;
 }
@@ -376,7 +376,7 @@ s32 gcaxSndStartSequence(void *handle, char bank, char song, char priority) {
     s32 result;
     GcaxPlayer *player = handle;
 
-    if (lbl_805F1404 == NULL) {
+    if (g_gcaxSndWork == NULL) {
         return GCAX_ERR_NOT_READY;
     }
     if ((result = gcaxSndCheckPlayer(player)) != 0) {
@@ -399,7 +399,7 @@ s32 gcaxSndStopSequence(void *handle) {
     s32 result;
     GcaxPlayer *player = handle;
 
-    if (lbl_805F1404 == NULL) {
+    if (g_gcaxSndWork == NULL) {
         return GCAX_ERR_NOT_READY;
     }
     if ((result = gcaxSndCheckPlayer(player)) != 0) {
@@ -414,18 +414,19 @@ s32 fn_8043EF48(void *handle, char arg1, s32 arg2) {
 }
 
 /* Fades the player's pitch over time milliseconds to a shift of steps (256 per semitone;
- * fn_8043D318 applies them in pairs, so an odd count rounds down to the next lower even step) */
+ * gcaxSndCalcPitchScale applies them in pairs, so an odd count rounds down to the next lower even
+ * step) */
 s32 gcaxSndFadePitch(void *handle, s16 steps, s32 time) {
     s32 result;
     GcaxPlayer *player = handle;
 
-    if (lbl_805F1404 == NULL) {
+    if (g_gcaxSndWork == NULL) {
         return GCAX_ERR_NOT_READY;
     }
     if ((result = gcaxSndCheckPlayer(player)) != 0) {
         return result;
     }
-    fn_8043D7B4(player, fn_8043D318(steps), time);
+    gcaxSndStartPitchFade(player, gcaxSndCalcPitchScale(steps), time);
     return 0;
 }
 
@@ -434,7 +435,7 @@ s32 gcaxSndFadeVolume(void *handle, char volume, s32 time) {
     s32 result;
     GcaxPlayer *player = handle;
 
-    if (lbl_805F1404 == NULL) {
+    if (g_gcaxSndWork == NULL) {
         return GCAX_ERR_NOT_READY;
     }
     if ((result = gcaxSndCheckPlayer(player)) != 0) {
@@ -443,7 +444,7 @@ s32 gcaxSndFadeVolume(void *handle, char volume, s32 time) {
     if (volume < -127 || volume > 127) {
         return GCAX_ERR_PARAM;
     }
-    fn_8043D8E0(player, volume / 127.0f, time);
+    gcaxSndStartVolumeFade(player, volume / 127.0f, time);
     return 0;
 }
 
@@ -452,7 +453,7 @@ s32 gcaxSndPausePlayer(void *handle) {
     s32 result;
     GcaxPlayer *player = handle;
 
-    if (lbl_805F1404 == NULL) {
+    if (g_gcaxSndWork == NULL) {
         return GCAX_ERR_NOT_READY;
     }
     if ((result = gcaxSndCheckPlayer(player)) != 0) {
@@ -467,7 +468,7 @@ s32 gcaxSndResumePlayer(void *handle) {
     s32 result;
     GcaxPlayer *player = handle;
 
-    if (lbl_805F1404 == NULL) {
+    if (g_gcaxSndWork == NULL) {
         return GCAX_ERR_NOT_READY;
     }
     if ((result = gcaxSndCheckPlayer(player)) != 0) {
@@ -479,7 +480,7 @@ s32 gcaxSndResumePlayer(void *handle) {
 
 /* Frees all players and shuts the library down */
 s32 gcaxSndQuit(void) {
-    if (lbl_805F1404 == NULL) {
+    if (g_gcaxSndWork == NULL) {
         return GCAX_ERR_NOT_READY;
     }
     gcaxSndCloseAllPlayers();

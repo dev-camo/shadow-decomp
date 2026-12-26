@@ -22,7 +22,7 @@ enum {
     MIDI_PITCH_BEND = 0xE0
 };
 
-/* The MIDI controllers used, with the library's handling of each (fn_8043DB08). */
+/* The MIDI controllers used, with the library's handling of each (gcaxSndControlChange). */
 enum {
     MIDI_CONTROL_VOLUME = 0x07,
     MIDI_CONTROL_PAN = 0x0A,
