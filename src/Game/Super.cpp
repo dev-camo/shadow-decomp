@@ -7,7 +7,7 @@
 #include "Game/MinMax.h"
 #include "Game/Player.h"
 #include "Game/PlayerMotion.h"
-#include "Game/UnkManager_80078C88.h"
+#include "Game/CharacterResourceManager.h"
 #include "Game/fn_8040_vector_types.h"
 #include <cmath>
 
@@ -20,9 +20,10 @@ static const float s_offsetLimit = MetersToUnits(1.0f);
 namespace Player {
 namespace Behavior {
 
-/* The entry of fn_80078C88's manager that Super adds a ref to (AddRef), releases (Release) and
- * waits for (IsLoaded); placeholder name (character/supershadow.one at index 0xE). */
-static const int kSuperManagerEntry = 0xE;
+/* The CharacterResourceManager entry that Super adds a ref to (AddRef), releases (Release) and
+ * waits for (IsLoaded); placeholder name (character/supershadow.one). */
+static const CharacterResourceManager::Kind kSuperManagerEntry =
+    CharacterResourceManager::KIND_SUPER_SHADOW;
 
 const char *Super::s_name = "Super";
 
@@ -35,7 +36,7 @@ bool Super::fn_802EB530(int, const InitializeArgs &) {
 }
 
 void Super::Initialize(int, const InitializeArgs &) {
-    UnkManager_80078C88Singleton::Instance()->AddRef(kSuperManagerEntry);
+    CharacterResourceManagerSingleton::Instance()->AddRef(kSuperManagerEntry);
     m_player->field_0xA0.Set(2);
     m_player->field_0xA0.Set(7);
     m_player->field_0xA0.Set(9);
@@ -45,7 +46,7 @@ void Super::Initialize(int, const InitializeArgs &) {
 }
 
 void Super::fn_802EB454(int) {
-    UnkManager_80078C88Singleton::Instance()->Release(kSuperManagerEntry);
+    CharacterResourceManagerSingleton::Instance()->Release(kSuperManagerEntry);
     m_player->field_0xA0.Reset(2);
     m_player->field_0xA0.Reset(7);
     m_player->field_0xA0.Reset(9);
@@ -74,7 +75,7 @@ void Super::EnterActive() {
 }
 
 void Super::UpdateWaitLoaded() {
-    if (UnkManager_80078C88Singleton::Instance()->IsLoaded(kSuperManagerEntry)) {
+    if (CharacterResourceManagerSingleton::Instance()->IsLoaded(kSuperManagerEntry)) {
         EnterActive();
     }
 }

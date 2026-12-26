@@ -103,10 +103,12 @@ class PlayerMotion : public Task {
     /* 0x3E0 */ unsigned int field_0x3E0;
     /* Neither PlayerMotion's constructor nor ShadowMotion's sets field_0x3E4. Of the stores with
      * displacement 0x3E4 in the code of the three executables, the only one into a motion task is
-     * in the unrecovered fn_8027EE1C (USA (GUPE8P) 0x8027EE90). When fn_8027AAA4 returns true for
-     * index 0xE and the object at its +0x4 has a motion registered at +0x230, it stores into that
-     * motion what ResourceManager::GetMotionId returns for the key that fn_8027AB1C
-     * gives for index 0xE, with index 0xE. Player::Shadow::ShadowMotion uses it as the base of the
+     * in Player::Shadow::Super::Impl::WaitForResources (USA (GUPE8P) 0x8027EE90). When
+     * CharacterResourceManager::IsLoaded returns true for KIND_SUPER_SHADOW and the object at its
+     * +0x4 has a motion registered at +0x230, it stores into that motion what
+     * ResourceManager::GetMotionId returns for the key that
+     * CharacterResourceManager::GetResourceKey gives for KIND_SUPER_SHADOW, with index 0xE.
+     * Player::Shadow::ShadowMotion uses it as the base of the
      * motion numbers it computes (0x800B27E4, 0x800B2814 and 0x800B2844). Whether that store always
      * comes before those reads is not established, so the field's value at its first read is an
      * unresolved precondition. */

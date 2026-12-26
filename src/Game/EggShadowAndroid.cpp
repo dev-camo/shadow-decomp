@@ -19,7 +19,7 @@
 #include "Game/TestEffBelt.h"
 #include "Game/UnkEnemyParaData_8017B8E4.h"
 #include "Game/GameState.h"
-#include "Game/UnkManager_80078C88.h"
+#include "Game/CharacterResourceManager.h"
 #include "Game/UnkParamCursor_800CBC20.h"
 #include "Game/UnkParams_80051D10.h"
 #include "Game/ResourceManager.h"
@@ -239,7 +239,8 @@ void EggShadowAndroid::fn_801A7FA0() {
 void EggShadowAndroid::fn_801919C0() {
     ResourceManager *resources = ResourceManager::Instance();
     unsigned int boneId = resources->GetBoneId(m_enemy->GetResourceKey(), 5);
-    int shadowKey = UnkManager_80078C88Singleton::Instance()->GetResourceKey(12);
+    int shadowKey = CharacterResourceManagerSingleton::Instance()->GetResourceKey(
+        CharacterResourceManager::KIND_SHADOW);
     unsigned int motionId = resources->GetMotionId(shadowKey, "SHADOW.MTP");
     EnemyDispCommon::field_0x14 = EnemyRender::Create(
         m_enemy->GetResourceKey(), Unk801A35ACDescriptor(s_androidModelParts, 1), boneId, motionId);

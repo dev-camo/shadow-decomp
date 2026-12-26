@@ -15,7 +15,7 @@
 #include "Game/PlayerTargetBase.h"
 #include "Game/Task.h"
 #include "Game/UnkBitFlags_80014E04.h"
-#include "Game/UnkManager_80078C88.h"
+#include "Game/CharacterResourceManager.h"
 #include "Game/StageStatus.h"
 #include "Game/MaterialParam.h"
 #include "Game/fn_8040_vector_types.h"
@@ -76,7 +76,8 @@ PlayerBase::PlayerBase(int arg0, UnkCharacterId character, const char *name)
         field_0x280[i] = 0;
         field_0x288[i] = 1.0f;
     }
-    UnkManager_80078C88Singleton::Instance()->AddRef(UnkManager_80078C88::fn_8027A994(m_character));
+    CharacterResourceManagerSingleton::Instance()->AddRef(
+        CharacterResourceManager::GetKind(m_character));
 }
 
 PlayerBase::~PlayerBase() {
@@ -93,8 +94,8 @@ PlayerBase::~PlayerBase() {
         delete field_0x244;
         field_0x244 = NULL;
     }
-    UnkManager_80078C88Singleton::Instance()->Release(
-        UnkManager_80078C88::fn_8027A994(m_character));
+    CharacterResourceManagerSingleton::Instance()->Release(
+        CharacterResourceManager::GetKind(m_character));
 }
 
 void PlayerBase::fn_80079AB0() {
@@ -375,8 +376,8 @@ UnkPlayerRecord_80078CEC *PlayerBase::fn_80078CEC(int pos) {
 }
 
 int PlayerBase::fn_80078C4C() {
-    return UnkManager_80078C88Singleton::Instance()->GetResourceKey(
-        UnkManager_80078C88::fn_8027A994(m_character));
+    return CharacterResourceManagerSingleton::Instance()->GetResourceKey(
+        CharacterResourceManager::GetKind(m_character));
 }
 
 void PlayerBase::fn_80078B54() {

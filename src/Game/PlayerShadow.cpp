@@ -22,7 +22,7 @@
 #include "Game/PlayerWeaponBase.h"
 #include "Game/Task.h"
 #include "Game/GameState.h"
-#include "Game/UnkManager_80078C88.h"
+#include "Game/CharacterResourceManager.h"
 #include "Game/VehicleArrow.h"
 #include "Game/WeaponCannonBase.h"
 #include "Game/WeaponGunBase.h"
@@ -75,7 +75,8 @@ void PlayerShadow::fn_80079AB0() {
     new Controller(field_0x268, selfBase);
 
     int charResKey = fn_80078C4C();
-    int commonResKey = UnkManager_80078C88Singleton::Instance()->GetResourceKey(0xC);
+    int commonResKey = CharacterResourceManagerSingleton::Instance()->GetResourceKey(
+        CharacterResourceManager::KIND_SHADOW);
 
     fn_80094088(field_0x26C, selfBase);
     fn_800AF1D4(field_0x26C, selfBase);
@@ -174,15 +175,15 @@ void PlayerShadow::fn_80079AB0() {
 } // namespace Player
 
 extern "C" void fn_800AD3A8(UnkCharacterId charId) {
-    UnkManager_80078C88Singleton::Instance()->AddRef(0xC);
-    UnkManager_80078C88Singleton::Instance()->AddRef(
-        UnkManager_80078C88Singleton::Instance()->fn_8027A994(charId));
+    CharacterResourceManagerSingleton::Instance()->AddRef(CharacterResourceManager::KIND_SHADOW);
+    CharacterResourceManagerSingleton::Instance()->AddRef(
+        CharacterResourceManagerSingleton::Instance()->GetKind(charId));
 }
 
 extern "C" void fn_800AD358(UnkCharacterId charId) {
-    UnkManager_80078C88Singleton::Instance()->Release(0xC);
-    UnkManager_80078C88Singleton::Instance()->Release(
-        UnkManager_80078C88Singleton::Instance()->fn_8027A994(charId));
+    CharacterResourceManagerSingleton::Instance()->Release(CharacterResourceManager::KIND_SHADOW);
+    CharacterResourceManagerSingleton::Instance()->Release(
+        CharacterResourceManagerSingleton::Instance()->GetKind(charId));
 }
 
 extern "C" void fn_800AD298(UnkCharacterId charId, s32 playerIdx, s32 unk) {

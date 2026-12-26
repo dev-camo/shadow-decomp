@@ -4,7 +4,7 @@
  * which it stores in the boss's field_0x78 (not m_target at 0x70) and sends ShowCommand(0, 4).
  * The descriptor's first hook registers "enemy/boss/diablon.one" under key RESOURCE_BOSS, takes a
  * reference to PJS launcher 1 (fn_801D2DE8 creates the launcher only when its entry is empty)
- * and adds a reference to entry 0 of fn_80078C88's manager. The second hook releases the
+ * and adds a reference to CharacterResourceManager::KIND_SONIC. The second hook releases the
  * resource key and both references; launcher 1 stays live while other references remain
  * (behaviour inferred). The file name comes from the RTTI name
  * "@unnamed@DiablonSetData_cpp@::DiablonSet". This file also keeps the weak copies of the
@@ -26,7 +26,7 @@
 #include "Game/GameState.h"
 #include "Game/InitManager.h"
 #include "Game/UnkManager_8006F754.h"
-#include "Game/UnkManager_80078C88.h"
+#include "Game/CharacterResourceManager.h"
 #include "Game/ResourceManager.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/NpcManage.h"
@@ -190,13 +190,13 @@ void DiablonSet::Initialize() {
     ResourceManager::Instance()->Register(RESOURCE_BOSS,
                                           new ResourceOneFile("enemy/boss/diablon.one", false));
     fn_801D2DE8(1);
-    UnkManager_80078C88Singleton::Instance()->AddRef(0);
+    CharacterResourceManagerSingleton::Instance()->AddRef(CharacterResourceManager::KIND_SONIC);
 }
 
 void DiablonSet::Finalize() {
     ResourceManager::Instance()->Remove(RESOURCE_BOSS);
     fn_801D2D14(1);
-    UnkManager_80078C88Singleton::Instance()->Release(0);
+    CharacterResourceManagerSingleton::Instance()->Release(CharacterResourceManager::KIND_SONIC);
 }
 
 void DiablonSet::Create(SetAdapter *owner) {
