@@ -262,7 +262,7 @@ bool UserInput::fn_800A14E4(const Vector3 &moveDir) {
     if (!m_player->field_0xA0.Test(3)) {
         return false;
     }
-    boost::shared_ptr<Target> target = m_player->field_0x24C->UnkSlot8().lock();
+    boost::shared_ptr<Target> target = m_player->field_0x24C->GetNearestTarget().lock();
     if (target && target->TestFlags(8)) {
         Vector3 targetPos = target->fn_801E73EC(&m_player->m_position);
         float distSq = DistanceSquared(targetPos, m_player->m_position);
@@ -359,7 +359,7 @@ void UserInput::fn_8009FD64(const UnkObject_80079F8C *input, const Vector3 &move
     if (m_player->field_0xA0.Test(2)) {
         boost::weak_ptr<Target> target;
         if (lbl_804F1834[m_player->GetCharacter()].field_0x8 != 0) {
-            target = m_player->field_0x24C->fn_80206814(moveDir);
+            target = m_player->field_0x24C->FindHomingTarget(moveDir);
         }
         if (fn_800A1664(target)) {
             cmdA->press = new HomingAttackCommand(target, 2);
@@ -375,7 +375,7 @@ void UserInput::fn_8009FD64(const UnkObject_80079F8C *input, const Vector3 &move
     }
 
     if (m_player->field_0x5C == 1) {
-        boost::weak_ptr<Target> weakTarget = m_player->field_0x24C->UnkSlot8();
+        boost::weak_ptr<Target> weakTarget = m_player->field_0x24C->GetNearestTarget();
         boost::shared_ptr<Target> target = weakTarget.lock();
         if (!m_player->field_0xA8.Test(0x1E) && target) {
             float range = target->m_range;

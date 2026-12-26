@@ -303,7 +303,7 @@ void ArkCannon::Fire(u32 index, boost::shared_ptr<CharInfo> target) {
             boost::static_pointer_cast<Player::PlayerBase>(target);
 
         if (character->field_0x24C != 0) {
-            lockon->fn_80061054(character->field_0x24C->fn_80206574());
+            lockon->fn_80061054(character->field_0x24C->GetTarget());
             lockon->fn_80060F70();
 
             UnkParams_80051D10 params(boost::weak_ptr<CharInfo>(m_charInfo), lockon, 1, &matrix,

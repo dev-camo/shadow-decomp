@@ -50,7 +50,7 @@ bool LightDash::fn_802EB530(int, const InitializeArgs &) {
     if (!m_player->field_0xA0.Test(3)) {
         return false;
     }
-    boost::shared_ptr<Target> target = m_player->field_0x24C->UnkSlot8().lock();
+    boost::shared_ptr<Target> target = m_player->field_0x24C->GetNearestTarget().lock();
     if (target.get() != 0 && target->TestFlags(8)) {
         return true;
     }
@@ -67,7 +67,7 @@ void LightDash::Initialize(int, const InitializeArgs &) {
     fn_800A2D54(m_player->field_0x23C, 5.0f);
     m_player->field_0xA8.Set(0x35);
     fn_80077950(m_player->field_0x234, 5);
-    m_target = m_player->field_0x24C->UnkSlot8();
+    m_target = m_player->field_0x24C->GetNearestTarget();
     m_targetPos = m_target.lock()->fn_801E73EC(&m_player->m_position);
     m_dir = (m_targetPos - m_player->m_position).Normalized();
     m_dist = 0.0f;
@@ -163,7 +163,8 @@ boost::weak_ptr<Target> LightDash::fn_80089A4C(const Vector3 &pos, const Vector3
     float coneLimit = std::cos(45.0f * (lbl_805FAD38 / 180.0f));
     Vector3 origin;
     origin = pos + dir * MetersToUnits(0.1f);
-    boost::weak_ptr<Target> found = m_player->field_0x24C->fn_802065D8(origin, dir, 8, coneLimit);
+    boost::weak_ptr<Target> found =
+        m_player->field_0x24C->FindTargetInCone(origin, dir, 8, coneLimit);
     boost::shared_ptr<Target> target = found.lock();
     if (target.get() != 0 && target->TestFlags(1)) {
         Vector3 targetPos = target->fn_801E73EC(&origin);

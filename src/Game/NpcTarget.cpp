@@ -11,12 +11,12 @@
 namespace Player {
 namespace Npc {
 
-/* Pimpl implementation of NpcTarget (0x18 bytes; placeholder name after its constructor). */
-class UnkNpcTargetImpl_802074E0 {
+/* Pimpl implementation of NpcTarget (0x18 bytes; class and member names inferred). */
+class NpcTarget::Impl {
   public:
     /* Constructs the empty pointers; Init sets the other members. */
-    UnkNpcTargetImpl_802074E0();
-    ~UnkNpcTargetImpl_802074E0();
+    Impl();
+    ~Impl();
 
     /* Keeps parent and npc, and when the parent's own Target can be locked, gives it the target
      * kind of the NPC and assembles m_searchFlags (behaviour from the body). When the lock fails,
@@ -35,18 +35,18 @@ class UnkNpcTargetImpl_802074E0 {
     /* 0x0C */ boost::weak_ptr<Target> m_nearestTarget;
     /* 0x14 */ u32 m_searchFlags;
 };
-CHECK_SIZEOF(UnkNpcTargetImpl_802074E0, 0x18);
+CHECK_SIZEOF(NpcTarget::Impl, 0x18);
 
-UnkNpcTargetImpl_802074E0::UnkNpcTargetImpl_802074E0() {}
+NpcTarget::Impl::Impl() {}
 
-UnkNpcTargetImpl_802074E0::~UnkNpcTargetImpl_802074E0() {}
+NpcTarget::Impl::~Impl() {}
 
-void UnkNpcTargetImpl_802074E0::Init(NpcTarget *parent, const boost::shared_ptr<Npc> &npc) {
+void NpcTarget::Impl::Init(NpcTarget *parent, const boost::shared_ptr<Npc> &npc) {
     m_parent = parent;
     m_npc = npc;
     m_searchFlags = 0;
 
-    boost::shared_ptr<Target> target = m_parent->fn_80206574().lock();
+    boost::shared_ptr<Target> target = m_parent->GetTarget().lock();
     if (target.get() != 0) {
         u32 flags = target.get()->m_flags;
         /* The kind bit by character. The meaning of the bits is unknown; EnemyTarget gives enemies
@@ -79,33 +79,32 @@ void UnkNpcTargetImpl_802074E0::Init(NpcTarget *parent, const boost::shared_ptr<
     }
 }
 
-void UnkNpcTargetImpl_802074E0::Update() {
+void NpcTarget::Impl::Update() {
     /* The original computes the parent's world forward direction and does not use it. */
-    Vector3 forward = m_parent->UnkSlot9(Vector3(0.0f, 0.0f, -1.0f));
+    Vector3 forward = m_parent->TransformToWorld(Vector3(0.0f, 0.0f, -1.0f));
 
     boost::shared_ptr<TargetSearchList> searchList;
     searchList.reset(UnkTargetManager_80060058::Instance()->CreateSearchList());
     searchList->KeepFlags(m_searchFlags);
     searchList->ExcludeFlags(0x80000);
-    searchList->ExcludeTarget(m_parent->fn_80206574());
+    searchList->ExcludeTarget(m_parent->GetTarget());
     m_nearestTarget = searchList->FindNearest(m_npc.get()->m_position);
 }
 
-NpcTarget::NpcTarget(const boost::shared_ptr<Npc> &npc)
-    : PlayerTargetBase(npc), m_impl(new UnkNpcTargetImpl_802074E0) {
+NpcTarget::NpcTarget(const boost::shared_ptr<Npc> &npc) : PlayerTargetBase(npc), m_impl(new Impl) {
     m_impl->Init(this, npc);
 }
 
 NpcTarget::~NpcTarget() {}
 
-void NpcTarget::UnkSlot1() {
-    PlayerTargetBase::UnkSlot1();
+void NpcTarget::Update() {
+    PlayerTargetBase::Update();
     RsMicroTimer();
     m_impl->Update();
     RsMicroTimer();
 }
 
-boost::weak_ptr<Target> NpcTarget::UnkSlot8() {
+boost::weak_ptr<Target> NpcTarget::GetNearestTarget() {
     return m_impl->m_nearestTarget;
 }
 

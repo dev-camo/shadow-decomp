@@ -138,7 +138,7 @@ void ControlAI::Update(float dt) {
                 boost::shared_ptr<PlayerBase> player =
                     boost::dynamic_pointer_cast<PlayerBase>(m_work->m_target.lock());
                 if (player) {
-                    CreateSubControlJump(&m_jump, m_work, player->field_0x24C->fn_80206574());
+                    CreateSubControlJump(&m_jump, m_work, player->field_0x24C->GetTarget());
                     m_work->m_state.SetCurrent(WorkState::ACTION_IDLE);
                 }
                 break;

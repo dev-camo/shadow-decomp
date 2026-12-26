@@ -19,12 +19,12 @@ namespace Player {
 
 PlayerTargetBase::PlayerTargetBase(const boost::shared_ptr<PlayerBase> &owner) : m_owner(owner) {
     m_target = fn_801E7128(m_owner, 0x80000);
-    field_0x14 = 0.0f;
+    m_leanAngle = 0.0f;
 }
 
 PlayerTargetBase::~PlayerTargetBase() {}
 
-void PlayerTargetBase::UnkSlot1() {
+void PlayerTargetBase::Update() {
     if (m_target != 0) {
         if (!m_owner->field_0xA8.Test(0x45)) {
             Vector3 pos;
@@ -57,47 +57,47 @@ void PlayerTargetBase::UnkSlot1() {
     }
 
     float step = s_leanRate * (*m_owner->field_0x60);
-    field_0x14 = Clamp(targetAngle, field_0x14 - step, field_0x14 + step);
+    m_leanAngle = Clamp(targetAngle, m_leanAngle - step, m_leanAngle + step);
 }
 
-bool PlayerTargetBase::UnkSlot2() {
+bool PlayerTargetBase::HasAimPos() {
     return false;
 }
 
-bool PlayerTargetBase::UnkSlot3() {
+bool PlayerTargetBase::HasWeaponTarget() {
     return false;
 }
 
-void PlayerTargetBase::UnkSlot4(const Vector3 &arg0, float arg1) {
-    (void)arg0;
-    (void)arg1;
+void PlayerTargetBase::SetAimOverride(const Vector3 &position, float duration) {
+    (void)position;
+    (void)duration;
 }
 
-Vector3 PlayerTargetBase::UnkSlot5() {
+Vector3 PlayerTargetBase::GetAimPos() {
     return lbl_805E07A0;
 }
 
-Vector3 PlayerTargetBase::UnkSlot6() {
+Vector3 PlayerTargetBase::GetSmoothedAimPos() {
     return lbl_805E07A0;
 }
 
-boost::weak_ptr<Target> PlayerTargetBase::UnkSlot7() {
+boost::weak_ptr<Target> PlayerTargetBase::GetWeaponTarget() {
     return boost::weak_ptr<Target>();
 }
 
-boost::weak_ptr<Target> PlayerTargetBase::UnkSlot8() {
+boost::weak_ptr<Target> PlayerTargetBase::GetNearestTarget() {
     return boost::weak_ptr<Target>();
 }
 
-Vector3 PlayerTargetBase::UnkSlot9(const Vector3 &vector) {
+Vector3 PlayerTargetBase::TransformToWorld(const Vector3 &vector) {
     return m_owner->fn_80079628(vector);
 }
 
-float PlayerTargetBase::fn_80206AD4() {
-    return field_0x14;
+float PlayerTargetBase::GetLeanAngle() {
+    return m_leanAngle;
 }
 
-boost::weak_ptr<Target> PlayerTargetBase::fn_80206814(const Vector3 &direction) {
+boost::weak_ptr<Target> PlayerTargetBase::FindHomingTarget(const Vector3 &direction) {
     boost::shared_ptr<TargetSearchList> list;
     list.reset(UnkTargetManager_80060058::Instance()->CreateSearchList());
     list->KeepFlags(0x400);
@@ -128,9 +128,9 @@ boost::weak_ptr<Target> PlayerTargetBase::fn_80206814(const Vector3 &direction) 
     }
 }
 
-boost::weak_ptr<Target> PlayerTargetBase::fn_802065D8(const Vector3 &position,
-                                                      const Vector3 &direction, u32 mask,
-                                                      float coneLimit) {
+boost::weak_ptr<Target> PlayerTargetBase::FindTargetInCone(const Vector3 &position,
+                                                           const Vector3 &direction, u32 mask,
+                                                           float coneLimit) {
     boost::shared_ptr<TargetSearchList> list;
     list.reset(UnkTargetManager_80060058::Instance()->CreateSearchList());
     list->KeepFlags(mask);
@@ -141,7 +141,7 @@ boost::weak_ptr<Target> PlayerTargetBase::fn_802065D8(const Vector3 &position,
     return result;
 }
 
-boost::weak_ptr<Target> PlayerTargetBase::fn_80206574() {
+boost::weak_ptr<Target> PlayerTargetBase::GetTarget() {
     return m_target;
 }
 

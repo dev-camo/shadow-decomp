@@ -335,7 +335,7 @@ void NpcSonicType::Update(float dt) {
 }
 
 void NpcSonicType::fn_8006F494(float dt) {
-    boost::shared_ptr<Target> target = m_npc->field_0x24C->UnkSlot8().lock();
+    boost::shared_ptr<Target> target = m_npc->field_0x24C->GetNearestTarget().lock();
     m_flags.Reset(2);
     if (target && m_state != 3) {
         int kind = 0;

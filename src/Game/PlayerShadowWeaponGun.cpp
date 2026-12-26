@@ -122,9 +122,9 @@ void ControlGun::Update(float dt) {
             !m_owner->m_owner->field_0xA8.Test(0x12)) {
             AnnounceAttack();
             Player::PlayerTargetBase *targeting = m_owner->m_owner->field_0x24C;
-            if (targeting && targeting->UnkSlot3()) {
+            if (targeting && targeting->HasWeaponTarget()) {
                 m_cooldown = m_weapon->ShootAt(m_owner->m_owner->field_0x18,
-                                               m_owner->m_owner->field_0x24C->UnkSlot6());
+                                               m_owner->m_owner->field_0x24C->GetSmoothedAimPos());
             } else {
                 m_cooldown = m_weapon->Shoot(m_owner->m_owner->field_0x18);
             }
@@ -163,7 +163,7 @@ void ControlGun::Update(float dt) {
 void ControlGun::AnnounceAttack() {
     Player::PlayerTargetBase *targeting = m_owner->m_owner->field_0x24C;
     if (targeting) {
-        boost::weak_ptr<Target> target = targeting->UnkSlot7();
+        boost::weak_ptr<Target> target = targeting->GetWeaponTarget();
         if (!target.expired()) {
             boost::weak_ptr<CharInfo> info = target.lock()->m_info;
             if (!info.expired()) {

@@ -681,7 +681,7 @@ SetLookAtPositionCommand::~SetLookAtPositionCommand() {}
 void SetLookAtPositionCommand::fn_801D9CFC(boost::weak_ptr<CharInfo> receiver) {
     boost::shared_ptr<PlayerBase> player = fn_8009CC30(receiver);
     if (player) {
-        player->field_0x24C->UnkSlot4(m_position, field_0x20);
+        player->field_0x24C->SetAimOverride(m_position, field_0x20);
         m_flags |= FLAG_RECEIVED;
     }
 }
