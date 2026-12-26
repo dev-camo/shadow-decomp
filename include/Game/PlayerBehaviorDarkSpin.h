@@ -20,9 +20,8 @@ class EffectElement;
 namespace Player {
 namespace Behavior {
 
-/* Player::Behavior::InitializeArgsDarkSpin (class name from RTTI at 0x804B1BA8, with
- * Player::Behavior::InitializeArgs as its only base): the arguments for DarkSpin, 0x10 bytes: the
- * path. */
+/* Player::Behavior::InitializeArgsDarkSpin (class name from RTTI): the arguments for DarkSpin, 0x10
+ * bytes. DarkSpinCommand builds them. */
 class InitializeArgsDarkSpin : public InitializeArgs {
   public:
     InitializeArgsDarkSpin(const Path &path) : InitializeArgs(Type::DarkSpin), m_path(path) {}
@@ -32,62 +31,54 @@ class InitializeArgsDarkSpin : public InitializeArgs {
 };
 CHECK_SIZEOF(InitializeArgsDarkSpin, 0x10);
 
-/* Player::Behavior::DarkSpin (class name from RTTI, with Player::Behavior::Behavior as its base):
- * the player dark-spin path-following behaviour (0x68 bytes). m_speed and m_pathUp have their names
- * from the debug display of the E3 2005 prototype (G9SJ8P, 0x80097D64), which labels them "Speed"
- * and "PathUp"; the other names are inferred. */
+/* Player::Behavior::DarkSpin (class name from RTTI): the player spins along a path
+ * (Path::KIND_DARK_SPIN), 0x68 bytes. m_speed and m_pathUp have their names from the debug display
+ * of the E3 2005 prototype (G9SJ8P, 0x80097D64), which labels them "Speed" and "PathUp"; the other
+ * names are inferred. */
 class DarkSpin : public Behavior {
   public:
-    /* Leaves m_speed and m_mode uninitialized; Initialize() must run before Update(). */
+    enum Mode { MODE_START = 0, MODE_MOVE, MODE_END };
+
     DarkSpin(const boost::shared_ptr<PlayerBase> &player);
     virtual ~DarkSpin();
-    /* Always returns true. */
+    /* Always true. */
     virtual bool CanInitialize(Type::Id previousId, const InitializeArgs &args);
-    /* Enters DarkSpin: args must be an InitializeArgsDarkSpin (static_cast); copies the path,
-     * starts the loop sound, and initializes m_speed and m_mode = 0 (required before Update()
-     * reads m_mode). m_player and its m_motion (PlayerMotion) and m_sound (SoundBase) must be
-     * non-null (unchecked). */
+    /* args: InitializeArgsDarkSpin. The player keeps its speed and plays STATE_SPIN and the loop
+     * sound 0x1E. Its input is ignored until Finalize. In Japan (GUPJ8P) and PAL (GUPP8P) this also
+     * resets the status bit IgnoreSearchPathUntilLeft. */
     virtual void Initialize(Type::Id previousId, const InitializeArgs &args);
-    /* Exits DarkSpin: restores player flags/pitch-roll, releases m_path, stops m_sound and
-     * m_effect. m_player must be non-null (unchecked). */
+    /* Also sets the status bit IgnoreSearchPathUntilLeft and turns the player upright. */
     virtual void Finalize(Type::Id nextId);
-    /* Empty override. */
+    /* Empty. */
     virtual void OnCommand(CharCommand *command);
-    /* Requires Initialize() to have initialized m_mode before the first call. Advances the 3-state
-     * DarkSpin loop (0: start effect and move to 1; 1: advance along m_path and move to 2 when
-     * finished; 2: play sound 0x1F, stop m_sound and m_effect, and request Jump via
-     * Executer::ChangeBehavior -- if the executer declines, m_mode remains 2 and a later Update()
-     * can repeat this completion path) and mirrors m_player->IsHidden() onto m_effect's
-     * ELEMENT_FLAG_8 on states other than 2. m_player, m_player->m_executer, m_player->m_effect,
-     * and m_player->m_sound must be non-null when reached (unchecked). */
+    /* Runs the mode: MODE_START starts the effect, MODE_MOVE lasts until the end of the path, and
+     * MODE_END ends the effect and the loop sound, plays the sound 0x1F and requests Jump along the
+     * path's up vector. The effect is hidden (ELEMENT_FLAG_8) as long as the player is. */
     virtual void Update(float dt);
-    /* Empty override. */
     virtual void PrintDebug();
 
-    /* Allocates a DarkSpin for the player and constructs it when allocation succeeds (name
-     * inferred). */
+    /* For the descriptor (see BehaviorDesc). */
     static Behavior *Create(const boost::shared_ptr<PlayerBase> &player);
     static void OnFactoryCreate(const boost::shared_ptr<PlayerBase> &player);
 
     static const char *s_name;
 
   private:
-    /* Advances m_speed toward the target speed, steps m_path by dt * m_speed, updates player
-     * position/rotation via fn_8007D164, and writes player velocity when !fn_8000A950(dt). */
-    bool fn_8007D1DC(float dt);
-    /* Samples position/forward/up from m_path and writes player position and rotation. */
-    void fn_8007D164(float dt);
-    /* Starts effect 0x5E on m_player->m_effect if m_effect is expired. */
-    void fn_8007D0FC();
-    /* Requests stop on m_effect and resets the weak pointer if not expired. */
-    void fn_8007D080();
+    /* Brings m_speed closer to s_maxSpeed and moves the player along the path. Its velocity follows
+     * from the distance moved. Returns false at the end of the path. */
+    bool MoveAlongPath(float dt);
+    /* Takes the player's position and rotation from its place on the path. */
+    void UpdateTransform(float dt);
+    /* Starts the effect 0x5E at NODE_EFFECT, unless it exists already. */
+    void StartEffect();
+    void StopEffect();
 
     /* 0x1C */ AudioLoopHandle m_sound;
     /* 0x38 */ Vector3 m_pathUp;
     /* 0x44 */ Vector3 m_forward;
     /* 0x50 */ Path m_path;
-    /* 0x58 */ float m_speed;
-    /* 0x5C */ int m_mode;
+    /* 0x58 */ float m_speed; /* units a second */
+    /* 0x5C */ int m_mode;    /* Mode */
     /* 0x60 */ boost::weak_ptr< ::Effect::System::EffectElement> m_effect;
 };
 CHECK_SIZEOF(DarkSpin, 0x68);
