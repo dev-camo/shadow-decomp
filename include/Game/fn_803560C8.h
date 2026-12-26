@@ -14,9 +14,9 @@ class UnkObject_80051734;
  * non-zero mask directly against a word of element pad of fn_80051734's object (offset 0x0 for
  * held, offset 0x8 for newly pressed), counting a mask as pressed when all its bits are set or
  * when its bits 0x3C0 or 0x3C0000 are non-zero and all set. IsButtonSetRepeated instead forwards
- * each non-zero mask through TestPadMaskRepeat to fn_80349800, which can remap pads 4 and 5, scan
- * physical pads 0 and 1 for pads 2 and 3, and fire on held repeat counters alone with no new
- * press. */
+ * each non-zero mask through TestPadMaskRepeat to UnkObject_80051734::TestPadMaskRepeat, which can
+ * remap pads 4 and 5, scan physical pads 0 and 1 for pads 2 and 3, and fire on held repeat counters
+ * alone with no new press. */
 extern "C" {
 /* Returns false in USA (GUPE8P), Japan (GUPJ8P) and PAL (GUPP8P) (no parameter is read; none is
  * declared; see MenuInput.h for the PS2 caller/table evidence behind the name). */
@@ -25,12 +25,14 @@ bool IsJapaneseButtonLayout(void);
  * set 1. */
 int GetLastButtonSet1Pad(void);
 /* For each non-zero mask of entry set, passes pad, the mask, delay 12 and interval 1 through
- * TestPadMaskRepeat to fn_80349800 (see its contract in UnkObject_80051734.h: a press in the state
- * word at 0x8 or a held button repeating from frame 13, remapping pads 4 and 5 and scanning
- * physical pads for pads 2 and 3) and returns true on the first that passes. */
+ * TestPadMaskRepeat to UnkObject_80051734::TestPadMaskRepeat (see its contract in
+ * UnkObject_80051734.h: a press in the state word at 0x8 or a held button repeating from frame 13,
+ * remapping pads 4 and 5 and scanning physical pads for pads 2 and 3) and returns true on the first
+ * that passes. */
 bool IsButtonSetRepeated(int set, u32 pad);
-/* Returns fn_80349800(fn_80051734's object, pad, mask, delay, interval). object is not read (the
- * caller passes that same object; its type is inferred from the caller). */
+/* Calls UnkObject_80051734::TestPadMaskRepeat(pad, mask, delay, interval) on fn_80051734's
+ * singleton. object is not read (the caller passes that same object; its type is inferred from the
+ * caller). */
 bool TestPadMaskRepeat(UnkObject_80051734 *object, unsigned int pad, unsigned int mask, int delay,
                        int interval);
 /* Points the table pointer at 0x805F0E3C (USA) at the file's ten mask sets; GameSystem calls it

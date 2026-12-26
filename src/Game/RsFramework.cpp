@@ -235,7 +235,7 @@ RwBool RsRwInitialize(void *displayID) {
         return FALSE;
     }
     PADInit();
-    fn_80349F28(UnkObjectSingleton_80051734::Instance());
+    UnkObjectSingleton_80051734::Instance()->Initialize();
 #ifdef VERSION_GUPP8P
     if (VIGetTvFormat() == VI_PAL) {
         PalSelParams palParams;

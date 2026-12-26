@@ -66,8 +66,8 @@ CHECK_SIZEOF(Fn8040DB6CEntry, 0x2C);
 extern "C" {
 #endif
 /* Resets state as its constructor does, storing each group in reverse order (behaviour from its
- * body; placeholder name). fn_8034997C calls it on the merged state when either selector is 2 or
- * more. */
+ * body; placeholder name). UnkObject_80051734::Update calls it on the merged state when either
+ * selector is 2 or more. */
 void fn_8040DCE8(Fn8040DD24State *state);
 /* Converts raw[0] and raw[1] into x and y using the supplied dead zone and range.
  * The GameCube implementation supplies a nonzero divisor for each stick. */
