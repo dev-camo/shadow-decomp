@@ -71,7 +71,7 @@ void Container::Shoot(const Vector3 *velocity) {
 
     Matrix34 matrix;
 
-    matrix = lbl_805E0720;
+    matrix = g_identityMatrix;
     ApplyRotation(&matrix);
 
     UnkRotation3 angles;

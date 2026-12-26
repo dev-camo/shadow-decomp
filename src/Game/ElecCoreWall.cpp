@@ -51,7 +51,7 @@ CHECK_SIZEOF(ElecCoreWallHitContext, 0x4);
 const char *ElecCoreWall::s_name = "ElecCoreWall";
 
 /* The angle between neighbouring copies of a clump: a 32nd of a turn. */
-static float s_angleStep = 2.0f * lbl_805FAD38 / 32.0f;
+static float s_angleStep = 2.0f * g_pi / 32.0f;
 
 /* The touch of a player: starts STATE_FORWARD (name inferred). */
 static void OnHitChar(boost::shared_ptr<CharInfo> hit, void *arg) {
@@ -92,7 +92,7 @@ ElecCoreWall::ElecCoreWall(Task *parent, SetAdapter *owner) : Gadget(parent, own
     m_layer->m_drawCallback = RenderDrawCallback(boost::bind(&ElecCoreWall::OnDraw, this, _1));
 
     boost::shared_ptr<CharaColliBase> probe = WorldSingleton::Instance()->fn_800C7C34(
-        m_charInfo, Vector3(900.0f, 1000.0f, 750.0f), 0x40000, 10, 0, lbl_805E07A0, lbl_805E07B8,
+        m_charInfo, Vector3(900.0f, 1000.0f, 750.0f), 0x40000, 10, 0, g_zeroVector, g_zeroRotation,
         ROTATE_ORDER_XYZ);
     m_handle = fn_8015B8C4(probe);
 

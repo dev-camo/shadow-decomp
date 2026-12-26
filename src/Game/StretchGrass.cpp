@@ -149,7 +149,7 @@ static void CatchOrLaunchChar(boost::shared_ptr<CharInfo> hit, void *arg) {
 
         Matrix34 matrix;
 
-        matrix = lbl_805E0720;
+        matrix = g_identityMatrix;
         matrix.RotateY(grassInfo->m_rotation.y);
         matrix.RotateX(grassInfo->m_rotation.x);
         matrix.RotateZ(grassInfo->m_rotation.z);
@@ -182,7 +182,7 @@ SetStretchGrass::SetStretchGrass(Task *parent, SetAdapter *owner)
         CharCommandHandler(boost::bind(&SetStretchGrass::OnCommand, this, _1));
 
     m_probe =
-        WorldSingleton::Instance()->fn_800C7DEC(m_charInfo, 10.0f, 0x40000, 10, 0, lbl_805E07A0);
+        WorldSingleton::Instance()->fn_800C7DEC(m_charInfo, 10.0f, 0x40000, 10, 0, g_zeroVector);
 
     m_layer =
         CreateNamedRender(RenderLevelManager::Instance()->GetLevel(RenderLevel_Opeq), s_layerName);
@@ -270,7 +270,7 @@ void SetStretchGrass::UpdateBody(float dt) {
     if (m_charInfo.get() != 0) {
         Matrix34 matrix;
 
-        matrix = lbl_805E0720;
+        matrix = g_identityMatrix;
         matrix.Translate(m_state.m_position);
         matrix.RotateY(m_state.m_rotation.y);
         matrix.RotateX(m_state.m_rotation.x);
@@ -321,7 +321,7 @@ void SetStretchGrass::ResetFromOwner(SetAdapter *owner) {
     Vector3 end(0.0f, 0.0f, 1000000.0f);
     Matrix34 matrix;
 
-    matrix = lbl_805E0720;
+    matrix = g_identityMatrix;
     matrix.Translate(m_state.m_position);
     matrix.RotateY(m_state.m_rotation.y);
     matrix.RotateX(m_state.m_rotation.x);

@@ -48,7 +48,7 @@ static const float s_callbackSpeed = MetersToUnits(10.0f);
  * original function (USA 0x8026ECC4, 0x9C bytes) does not have (0xAC bytes, measured). */
 static void MakeBeamMatrix(Matrix34 *matrix, const Vector3 *position, const UnkRotation3 *rotation,
                            float length) {
-    *matrix = lbl_805E0720;
+    *matrix = g_identityMatrix;
     matrix->Translate(*position);
     matrix->RotateY(rotation->y);
     matrix->RotateX(rotation->x);
@@ -69,7 +69,7 @@ ArkLaser::ArkLaser(Task *parent, SetAdapter *owner) : Gadget(parent, owner), m_s
     UnkRotation3 rotation(ToRadians(90.0f), 0.0f, 0.0f);
 
     m_probe = WorldSingleton::Instance()->fn_800C7A84(m_charInfo, 0.5f * m_params.length, s_radius,
-                                                      0x140000, 7, 0, lbl_805E07A0, rotation,
+                                                      0x140000, 7, 0, g_zeroVector, rotation,
                                                       ROTATE_ORDER_XYZ);
 
     {
@@ -261,7 +261,7 @@ void ArkLaser::OnHitBefore(AttackCallbackParam &param) {
     Vector3 halfAxis(0.0f, 0.5f * m_params.length, 0.0f);
     Matrix34 matrix;
 
-    matrix = lbl_805E0720;
+    matrix = g_identityMatrix;
     matrix.RotateY(m_charInfo->m_rotation.y);
     matrix.RotateX(m_charInfo->m_rotation.x);
     matrix.RotateZ(m_charInfo->m_rotation.z);

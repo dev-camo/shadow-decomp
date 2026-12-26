@@ -86,7 +86,7 @@ const char *ElecCircuitEntrance::s_name = "ElecCircuitEntrance";
 
 /* Three angles (in radians) built at startup; the constructor passes them to fn_800C7A84 (name
  * inferred). */
-static UnkRotation3 s_probeRotation(0.5f * lbl_805FAD38, 0.0f, 0.0f);
+static UnkRotation3 s_probeRotation(0.5f * g_pi, 0.0f, 0.0f);
 
 /* The touch of a player itself (ID_PLAYER), not of its option or vehicle (name inferred). A player
  * that field_0x44 holds is ignored, and one that is in an electric circuit is only stored there.
@@ -113,7 +113,7 @@ static void OnHitChar(boost::shared_ptr<CharInfo> hit, void *arg) {
         SonicteamUSA::System::PathCtrl pathCtrl;
         int direction;
 
-        Vector3 forward = lbl_805E07A0;
+        Vector3 forward = g_zeroVector;
         fn_801F8040(&forward.x, &forward.z, context->m_owner->m_charInfo->m_rotation.y, -1.0f);
 
         if (UnkPathManager_8001B494::Instance()->FindNearestPath(
@@ -138,7 +138,7 @@ ElecCircuitEntrance::ElecCircuitEntrance(Task *parent, SetAdapter *owner) : Gadg
                                       "ElecCircuitEntrance");
 
     boost::shared_ptr<CharaColliBase> probe = WorldSingleton::Instance()->fn_800C7A84(
-        m_charInfo, 7.5f, 20.0f, 0x40000, 10, 0, lbl_805E07A0, s_probeRotation, ROTATE_ORDER_XYZ);
+        m_charInfo, 7.5f, 20.0f, 0x40000, 10, 0, g_zeroVector, s_probeRotation, ROTATE_ORDER_XYZ);
     field_0x3C = fn_8015B8C4(probe);
 
     field_0x3C->field_0x0 =
@@ -168,7 +168,7 @@ void ElecCircuitEntrance::DrawDebug() {
     if (field_0x3C.get() != 0) {
         fn_8015BE64(field_0x3C.get());
 
-        Vector3 position = lbl_805E07A0;
+        Vector3 position = g_zeroVector;
         fn_801F8040(&position.x, &position.z, m_charInfo->m_rotation.y, -10.0f);
         position += m_charInfo->m_position;
 

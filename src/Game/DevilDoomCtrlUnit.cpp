@@ -123,19 +123,19 @@ bool DevilDoomCtrlUnit_GetStatus::Update(float arg) {
 
     m_devilDoomParam->field_0x1EC = m_devilDoomParam->m_charInfo->m_rotation.y;
     if (m_devilDoomParam->field_0x18F) {
-        m_devilDoomParam->field_0x1EC += 0.5f * lbl_805FAD38;
+        m_devilDoomParam->field_0x1EC += 0.5f * g_pi;
     } else {
-        m_devilDoomParam->field_0x1EC -= 0.5f * lbl_805FAD38;
+        m_devilDoomParam->field_0x1EC -= 0.5f * g_pi;
     }
-    while (std::fabs(m_devilDoomParam->field_0x1EC) > lbl_805FAD38) {
+    while (std::fabs(m_devilDoomParam->field_0x1EC) > g_pi) {
         m_devilDoomParam->field_0x1EC +=
-            m_devilDoomParam->field_0x1EC > 0.0f ? -2.0f * lbl_805FAD38 : 2.0f * lbl_805FAD38;
+            m_devilDoomParam->field_0x1EC > 0.0f ? -2.0f * g_pi : 2.0f * g_pi;
     }
     m_devilDoomParam->field_0x1F0 = std::atan2(-offset.x, -offset.z);
     m_devilDoomParam->field_0x1F8 = m_devilDoomParam->field_0x1F0 - m_devilDoomParam->field_0x1EC;
-    while (std::fabs(m_devilDoomParam->field_0x1F8) > lbl_805FAD38) {
+    while (std::fabs(m_devilDoomParam->field_0x1F8) > g_pi) {
         m_devilDoomParam->field_0x1F8 +=
-            m_devilDoomParam->field_0x1F8 > 0.0f ? -2.0f * lbl_805FAD38 : 2.0f * lbl_805FAD38;
+            m_devilDoomParam->field_0x1F8 > 0.0f ? -2.0f * g_pi : 2.0f * g_pi;
     }
 
     m_devilDoomParam->field_0x1AC = m_devilDoomParam->field_0x24 / m_devilDoomParam->field_0x8;
@@ -192,7 +192,7 @@ void DevilDoomCtrlUnit_AttackCallbackEye::OnDamage(AttackCallbackParam &param) {
     param.field_0x54 = 1;
 
     m_devilDoomParam->AddCtrlUnit(new BossCtrlUnit_DamageEff(m_devilDoomParam));
-    Vector3 effectVector(lbl_805E07A0);
+    Vector3 effectVector(g_zeroVector);
     fn_801A1F54(&param.field_0x18, &effectVector, 0x69);
     AudioManager::Instance()->Play(0x8142, &param.field_0x18, 0, SE_OPTION_POSITION);
 
@@ -252,8 +252,8 @@ DevilDoomCtrlUnit_Move::~DevilDoomCtrlUnit_Move() {}
 bool DevilDoomCtrlUnit_Move::Update(float arg) {
     if (!m_devilDoomParam->field_0x18C) {
         float turn = m_devilDoomParam->field_0x1F0 - m_devilDoomParam->field_0x1EC;
-        while (std::fabs(turn) > lbl_805FAD38) {
-            turn += turn > 0.0f ? -2.0f * lbl_805FAD38 : 2.0f * lbl_805FAD38;
+        while (std::fabs(turn) > g_pi) {
+            turn += turn > 0.0f ? -2.0f * g_pi : 2.0f * g_pi;
         }
         m_devilDoomParam->field_0x200 = DegreesToRadians(m_devilDoomParam->m_params.field_0x0);
         if (std::fabs(turn) < m_devilDoomParam->field_0x200 * arg) {
@@ -271,9 +271,9 @@ bool DevilDoomCtrlUnit_Move::Update(float arg) {
     }
 
     m_devilDoomParam->field_0x1FC = m_devilDoomParam->field_0x1F0 - m_devilDoomParam->field_0x1EC;
-    while (std::fabs(m_devilDoomParam->field_0x1FC) > lbl_805FAD38) {
+    while (std::fabs(m_devilDoomParam->field_0x1FC) > g_pi) {
         m_devilDoomParam->field_0x1FC +=
-            m_devilDoomParam->field_0x1FC > 0.0f ? -2.0f * lbl_805FAD38 : 2.0f * lbl_805FAD38;
+            m_devilDoomParam->field_0x1FC > 0.0f ? -2.0f * g_pi : 2.0f * g_pi;
     }
     return false;
 }
@@ -372,14 +372,14 @@ void DevilDoomCtrlUnit_AdjustEye::OnMotionCallback(_stMtnCallbackParam &param) {
     } else {
         m_devilDoomParam->field_0x204[index] +=
             DegreesToRadians(m_devilDoomParam->m_params.field_0x14 * m_step);
-        if (m_devilDoomParam->field_0x204[index] > lbl_805FAD38) {
-            m_devilDoomParam->field_0x204[index] = lbl_805FAD38;
+        if (m_devilDoomParam->field_0x204[index] > g_pi) {
+            m_devilDoomParam->field_0x204[index] = g_pi;
         }
     }
     matrix.RotateX(m_devilDoomParam->field_0x204[index]);
     if (open) {
         Matrix34 target(matrix);
-        TurnMatrixTowards(&target, &m_devilDoomParam->field_0x1D4, lbl_805FAD38 / 3.0f);
+        TurnMatrixTowards(&target, &m_devilDoomParam->field_0x1D4, g_pi / 3.0f);
         matrix = SlerpMatrix(&matrix, &target, m_blend);
     }
     Matrix34ToMotionMatrix(param.matrix, &matrix);
@@ -444,7 +444,7 @@ void DevilDoomCtrlUnit_AdjustNeck::OnMotionCallback(_stMtnCallbackParam &param) 
     }
     if (m_devilDoomParam->field_0x191[index]) {
         Matrix34 target(matrix);
-        TurnMatrixTowards(&target, &m_devilDoomParam->field_0x1D4, lbl_805FAD38 / 6.0f);
+        TurnMatrixTowards(&target, &m_devilDoomParam->field_0x1D4, g_pi / 6.0f);
         matrix = SlerpMatrix(&matrix, &target, m_blend);
     }
     Matrix34ToMotionMatrix(param.matrix, &matrix);
@@ -500,7 +500,7 @@ DevilDoomCtrlUnit_FireBreath::DevilDoomCtrlUnit_FireBreath(DevilDoomVarParam *pa
         right.Normalize();
     }
     up = Cross(forward, right);
-    m_matrix = lbl_805E0720;
+    m_matrix = g_identityMatrix;
     m_matrix.Translate(m_position);
     m_matrix.values[0][0] = right.x;
     m_matrix.values[1][0] = right.y;
@@ -530,8 +530,9 @@ DevilDoomCtrlUnit_FireBreath::DevilDoomCtrlUnit_FireBreath(DevilDoomVarParam *pa
     }
 
     UnkWorld_80021B08 *world = WorldSingleton::Instance();
-    m_probe = world->fn_800C799C(m_position, lbl_805E07B8, ROTATE_ORDER_XYZ, 0, 4, 0, lbl_805EE698,
-                                 lbl_805E07A0, lbl_805E07B8, ROTATE_ORDER_XYZ, 0.0f, 20.0f);
+    m_probe =
+        world->fn_800C799C(m_position, g_zeroRotation, ROTATE_ORDER_XYZ, 0, 4, 0, lbl_805EE698,
+                           g_zeroVector, g_zeroRotation, ROTATE_ORDER_XYZ, 0.0f, 20.0f);
     if (m_probe) {
         m_probe->SetField0x2C(1);
         boost::weak_ptr<CharaColliAttack> attackWeak(world->fn_800C4374(m_probe));
@@ -713,7 +714,7 @@ DevilDoomCtrlUnit_WingControl::DevilDoomCtrlUnit_WingControl(DevilDoomVarParam *
     UnkWorld_80021B08 *world = WorldSingleton::Instance();
     m_probe = world->fn_800C7EA8(
         m_devilDoomParam->m_charInfo->m_position + Vector3(0.0f, 35.0f, 0.0f),
-        m_devilDoomParam->m_params.field_0x104, 0, 4, 0, lbl_805EE698, lbl_805E07A0);
+        m_devilDoomParam->m_params.field_0x104, 0, 4, 0, lbl_805EE698, g_zeroVector);
     if (m_probe) {
         m_probe->SetField0x2C(1);
         boost::weak_ptr<CharaColliAttack> attackWeak(world->fn_800C4374(m_probe));
@@ -898,8 +899,8 @@ void DevilDoomCtrlUnit_WingControl::OnMotionCallback(_stMtnCallbackParam &param)
 void DevilDoomCtrlUnit_WingControl::OnDamage(AttackCallbackParam &param) {
     Vector3 direction = param.field_0x18 - m_devilDoomParam->m_charInfo->m_position;
     float angle = std::atan2(-direction.x, -direction.z) - m_devilDoomParam->field_0x1EC;
-    while (std::fabs(angle) > lbl_805FAD38) {
-        angle += angle > 0.0f ? -2.0f * lbl_805FAD38 : 2.0f * lbl_805FAD38;
+    while (std::fabs(angle) > g_pi) {
+        angle += angle > 0.0f ? -2.0f * g_pi : 2.0f * g_pi;
     }
 
     int side;
@@ -929,7 +930,7 @@ void DevilDoomCtrlUnit_WingControl::OnDamage(AttackCallbackParam &param) {
         Vector3 right = Cross(up, forward);
         right.Normalize();
         up = Cross(forward, right);
-        matrix = lbl_805E0720;
+        matrix = g_identityMatrix;
         matrix.Translate(param.field_0x18);
         matrix.values[0][0] = right.x;
         matrix.values[1][0] = right.y;
@@ -985,7 +986,7 @@ float DevilDoomCtrlUnit_WingControl::CalcWingAngle() {
     float heading = m_devilDoomParam->field_0x1F8;
     if ((m_devilDoomParam->field_0x18F && !m_devilDoomParam->field_0x190) ||
         (!m_devilDoomParam->field_0x18F && m_devilDoomParam->field_0x190)) {
-        heading -= lbl_805FAD38;
+        heading -= g_pi;
     }
     /* Matching workaround: dz is declared before the values it is computed from. The original
      * gives dz the first saved float register (f31) and offset, radius, x and z the next ones;

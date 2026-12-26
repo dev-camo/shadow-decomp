@@ -97,7 +97,7 @@ void UnkBossRenderImpl_8017AB18::Update(float arg) {
     if (m_param->field_0x3C == 0 && m_frame != 0) {
         Matrix34 matrix;
 
-        matrix = lbl_805E0720;
+        matrix = g_identityMatrix;
         matrix.Translate(m_param->m_charInfo->m_position);
         matrix.RotateZ(m_param->m_charInfo->m_rotation.z);
         matrix.RotateY(m_param->m_charInfo->m_rotation.y);

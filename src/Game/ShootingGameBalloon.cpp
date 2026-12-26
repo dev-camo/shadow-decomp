@@ -219,7 +219,7 @@ void BalloonGenerator::ResetFromOwner(SetAdapter *owner) {
     ReadOwner(owner);
 
     UnkRotation3 rotation;
-    rotation.x = 90.0f * (lbl_805FAD38 / 180.0f);
+    rotation.x = 90.0f * (g_pi / 180.0f);
 
     float halfHeight = 0.5f * m_params.height;
 
@@ -264,8 +264,8 @@ void BalloonGenerator::Generate(int count) {
 
     int angleCount = count + 6;
     int roundIndex = m_roundCount++;
-    float step = 360.0f / angleCount * (lbl_805FAD38 / 180.0f);
-    float offset = 13.0f * roundIndex * (lbl_805FAD38 / 180.0f);
+    float step = 360.0f / angleCount * (g_pi / 180.0f);
+    float offset = 13.0f * roundIndex * (g_pi / 180.0f);
 
     for (int i = 0; i < angleCount; i++) {
         angles->Add(step * i + offset);

@@ -435,7 +435,7 @@ int Ground::GetNextMode(const Vector3 &inputDirection) {
 
     Vector3 forward(m_player->GetForward());
     float dot = Dot(forward, inputDirection.Normalized());
-    if (dot > std::cos(90.0f * (lbl_805FAD38 / 180.0f))) {
+    if (dot > std::cos(90.0f * (g_pi / 180.0f))) {
         return MODE_RUN;
     }
     return MODE_BRAKE;

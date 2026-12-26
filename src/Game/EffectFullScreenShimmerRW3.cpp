@@ -256,7 +256,7 @@ void FullScreenShimmer::Update(float deltaTime) {
     while (m_phaseW > m_parameters.m_width.m_cycle) {
         m_phaseW -= m_parameters.m_width.m_cycle;
     }
-    float angleScale = 2.0f * lbl_805FAD38;
+    float angleScale = 2.0f * g_pi;
     float phase = (angleScale * m_phaseW) / m_parameters.m_width.m_cycle;
     float step = (angleScale * m_gridHeight) /
                  (m_parameters.m_height.m_divisions * m_parameters.m_height.m_waveLength);
@@ -533,7 +533,7 @@ void EffectShimmerRW3::Update(float deltaTime) {
         m_grid == 0 || m_vertices == 0) {
         return;
     }
-    float twoPi = 2.0f * lbl_805FAD38;
+    float twoPi = 2.0f * g_pi;
     switch (m_parameters->type) {
     case 0: {
         m_phaseX += deltaTime / 60.0f;
@@ -689,7 +689,7 @@ void EffectShimmerRW3::Render() {
     System::UnkEffectElementData10 *definition =
         static_cast<System::UnkEffectElementData10 *>(m_definition);
     unsigned char alpha = definition->alpha;
-    float twoPi = 2.0f * lbl_805FAD38;
+    float twoPi = 2.0f * g_pi;
     switch (m_parameters->type) {
     case 0:
         for (i = 0; i < m_divisions[1]; ++i) {

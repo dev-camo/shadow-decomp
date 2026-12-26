@@ -226,7 +226,7 @@ void BirdBase::fn_801B62C4(const boost::weak_ptr<CharInfo> &character) {
 
     UnkWorld_80021B08 *world = WorldSingleton::Instance();
     boost::shared_ptr<CharaColliBase> probe;
-    probe = world->fn_800C7DEC(GetSelf(), m_params->bodyRadius, 0, 1, 0, lbl_805E07A0);
+    probe = world->fn_800C7DEC(GetSelf(), m_params->bodyRadius, 0, 1, 0, g_zeroVector);
     m_vehicleAttack.fn_801B4DAC(probe);
     m_vehicleAttack.fn_801B4D18(boost::bind(&BirdBase::OnDamage, this, _1));
 }
@@ -526,7 +526,7 @@ Matrix34 BirdBase::GetInversePathFrame() {
     Vector3 up;
     m_pathFollower.GetPose(&point, &forward, &up);
     UnkRotation3 rotation = ForwardUpToRotationZXY(forward, up);
-    Matrix34 frame = lbl_805E0720;
+    Matrix34 frame = g_identityMatrix;
     frame.RotateY(rotation.y);
     frame.RotateX(rotation.x);
     frame.RotateZ(rotation.z);
@@ -586,7 +586,7 @@ void BirdBase::UpdateRotation(float dt) {
         Vector3 up;
         m_pathFollower.GetPose(0, &forward, &up);
         UnkRotation3 pathRotation = ForwardUpToRotationZXY(forward, up);
-        Matrix34 frame = lbl_805E0720;
+        Matrix34 frame = g_identityMatrix;
         frame.RotateY(pathRotation.y);
         frame.RotateX(pathRotation.x);
         frame.RotateZ(pathRotation.z);
@@ -641,7 +641,7 @@ void BirdBase::UpdateRotation(float dt) {
         Vector3 up;
         m_pathFollower.GetPose(0, &forward, &up);
         UnkRotation3 pathRotation = ForwardUpToRotationZXY(forward, up);
-        Matrix34 frame = lbl_805E0720;
+        Matrix34 frame = g_identityMatrix;
         frame.RotateY(pathRotation.y);
         frame.RotateX(pathRotation.x);
         frame.RotateZ(pathRotation.z);

@@ -51,7 +51,7 @@ void CameraModeTestPlayerNoRot::UnkSlot1(SonicteamUSA::System::Camera::CameraReq
 
         float turnY = UnkObjectSingleton_80051734::Instance()->field_0x28[0].field_0x1C.x;
         float turnX = UnkObjectSingleton_80051734::Instance()->field_0x28[0].field_0x1C.y;
-        Matrix34 matrix(lbl_805E0720);
+        Matrix34 matrix(g_identityMatrix);
         Vector3 offset(start - target);
         UnkRotation3 angles;
 

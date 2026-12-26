@@ -434,10 +434,10 @@ extern "C" void fn_8017777C(int size, void *arg) {
     paths = static_cast<SonicteamUSA::System::UnkPathPoints_80016AAC **>(s_pathTable->field_0x14);
     UnkPathManager_8001B494::Instance()->LoadPaths(paths);
     if (g_gameState.currentStage.GetStageId() == 403) {
-        Plane mirror(lbl_805E07A0, Vector3(1.0f, 0.0f, 0.0f));
+        Plane mirror(g_zeroVector, Vector3(1.0f, 0.0f, 0.0f));
 
         UnkPathManager_8001B494::Instance()->LoadTransformedPaths(
-            paths, &lbl_805E07A0, lbl_805E07B8, ROTATE_ORDER_XYZ, 0, mirror, fn_80177860, 0);
+            paths, &g_zeroVector, g_zeroRotation, ROTATE_ORDER_XYZ, 0, mirror, fn_80177860, 0);
     }
 }
 

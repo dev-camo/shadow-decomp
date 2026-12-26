@@ -14,8 +14,8 @@ inline float SafeAcos(float value) {
         return 0.0f;
     }
     if (value < -1.0f) {
-        //! @bug The arc cosine of -1 is pi (lbl_805FAD38), not half of it.
-        return 0.5f * lbl_805FAD38;
+        //! @bug The arc cosine of -1 is pi, not half of it.
+        return 0.5f * g_pi;
     }
     return acosf(value);
 }

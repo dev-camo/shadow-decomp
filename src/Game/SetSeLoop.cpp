@@ -127,7 +127,7 @@ void SetSeLoop::ReadOwner(SetAdapter *owner) {
         Vector3 end(0.0f, 0.0f, halfLength);
         Matrix34 matrix;
 
-        matrix = lbl_805E0720;
+        matrix = g_identityMatrix;
         matrix.Translate(m_charInfo->m_position);
         matrix.RotateY(m_charInfo->m_rotation.y);
         matrix.RotateX(m_charInfo->m_rotation.x);
@@ -146,20 +146,20 @@ void SetSeLoop::CreateCollision() {
     switch (m_params.rangeType) {
     case 0:
         m_probe = WorldSingleton::Instance()->fn_800C7DEC(m_charInfo, m_params.colliParam0, 0x50100,
-                                                          0x10, 0, lbl_805E07A0);
+                                                          0x10, 0, g_zeroVector);
         break;
     case 1: {
         Vector3 halfExtents(m_params.colliParam0, m_params.colliParam1, m_params.colliParam2);
 
         m_probe =
             WorldSingleton::Instance()->fn_800C7C34(m_charInfo, halfExtents, 0x50100, 0x10, 0,
-                                                    lbl_805E07A0, lbl_805E07B8, ROTATE_ORDER_XYZ);
+                                                    g_zeroVector, g_zeroRotation, ROTATE_ORDER_XYZ);
         break;
     }
     case 3:
         m_probe = WorldSingleton::Instance()->fn_800C7A84(
-            m_charInfo, m_params.colliParam2, m_params.colliParam0, 0x50100, 0x10, 0, lbl_805E07A0,
-            lbl_805E07B8, ROTATE_ORDER_XYZ);
+            m_charInfo, m_params.colliParam2, m_params.colliParam0, 0x50100, 0x10, 0, g_zeroVector,
+            g_zeroRotation, ROTATE_ORDER_XYZ);
         break;
     default:
         m_probe.reset();

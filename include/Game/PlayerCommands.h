@@ -787,10 +787,10 @@ CHECK_SIZEOF(ControlVehicleCommand, 0x18);
 /* DamageCommand (class name from the RTTI of its vtable at 0x8053D44C, with CharCommand as its only
  * base); its constructors, its overrides and its vtable are defined in Game/fn_801DA804.cpp. The
  * constructor at 0x801DB864 passes 7 as the command id and the priority to the base constructor,
- * stores the float at 0x14 and copy-constructs the zero vector lbl_805E07A0 at 0x18. The float
- * arrives in f1, so the bytes do not show where it stands in the parameter list (order inferred).
- * The WEIGHT gadget sends it with 1.0f and 4 to the characters it catches (meanings inferred from
- * that use and the class name). */
+ * stores the float at 0x14 and copy-constructs g_zeroVector at 0x18. The float arrives in f1, so
+ * the bytes do not show where it stands in the parameter list (order inferred). The WEIGHT gadget
+ * sends it with 1.0f and 4 to the characters it catches (meanings inferred from that use and the
+ * class name). */
 class DamageCommand : public CharCommand {
   public:
     DamageCommand(float arg0, int priority);

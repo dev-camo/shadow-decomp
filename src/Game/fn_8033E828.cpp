@@ -18,10 +18,9 @@
 #include "Game/ScatteringRing.h"
 #include "Game/UnkObject_800BB74C.h"
 #include "Game/ScatteringWeapon.h"
+#include "Game/SharedConstants.h"
 #include "Game/fn_8040_vector_types.h"
 #include <dolphin/types.h>
-
-extern const float lbl_805FAD38;
 
 static int s_specialWeaponIds[11] = {
     0x39, 0x3A, 0x3B, 0x3C, 0x3D, 0x3E, 0x3F, 0x40, 0x41, 0x42, 0x43,
@@ -127,7 +126,7 @@ void fn_8033E9A0(const Vector3 *position, const UnkRotation3 *rotation, const Ve
                 Matrix34 matrix;
                 matrix.SetIdentity();
                 matrix.RotateY(rotation->y);
-                matrix.RotateY((60.0f * (float)i) * (lbl_805FAD38 / 180.0f));
+                matrix.RotateY((60.0f * (float)i) * (g_pi / 180.0f));
                 dir = matrix * dir;
                 dir *= 10.0f;
                 SpawnScatteringWeapon(pos, *rotation, dir, pWeapon[i], -1);

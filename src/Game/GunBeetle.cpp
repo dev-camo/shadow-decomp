@@ -143,7 +143,7 @@ void UnkGunBeetleWeapon_80194C84::Update(float dt) {
                 weapon->field_0x0 = 0;
                 weapon->fn_801AB3F0();
             } else {
-                UnkParams_80145B58 params(GetMatrixTranslation(s_matrix), lbl_805E07A0, m_sparkTime,
+                UnkParams_80145B58 params(GetMatrixTranslation(s_matrix), g_zeroVector, m_sparkTime,
                                           false);
                 params.field_0x0 = GetMatrixTranslation(s_matrix);
                 SpawnThrowBomb(TaskManager::Instance()->GetTaskRoot(14), 0, &params);

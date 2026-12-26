@@ -14,7 +14,7 @@ boost::weak_ptr<Effect::System::EffectElement> fn_801A1F54(const Vector3 *positi
 }
 
 boost::weak_ptr<Effect::System::EffectElement> fn_801A1F1C(const Vector3 *position, int id) {
-    return fn_801A1F54(position, &lbl_805E07A0, id);
+    return fn_801A1F54(position, &g_zeroVector, id);
 }
 
 boost::weak_ptr<Effect::System::EffectElement> fn_801A1ED8(const Matrix34 *matrix, int id) {

@@ -8,13 +8,13 @@ class Task;
 
 /* Launch parameters passed to SpawnThrowBomb and ThrowBomb::Launch (placeholder name; callers
  * include EggBalloon, GunBeetle, EggLastMech, EggPierrot, and HeavyDog0510CtrlUnit). The default
- * constructor (0x80145B58) copies the zero vector lbl_805E07A0 into both vectors, stores 5 and 4
- * in the floats and sets the flag; field_0x0 is the start position, field_0xC the initial
- * velocity, field_0x18 the fuse time, field_0x1C the explosion radius, and field_0x20 enables
- * explode-on-touch (meanings inferred from ThrowBombImpl::Launch). */
+ * constructor (0x80145B58) copies g_zeroVector into both vectors, stores 5 and 4 in the floats and
+ * sets the flag; field_0x0 is the start position, field_0xC the initial velocity, field_0x18 the
+ * fuse time, field_0x1C the explosion radius, and field_0x20 enables explode-on-touch (meanings
+ * inferred from ThrowBombImpl::Launch). */
 struct UnkParams_80145B58 {
     UnkParams_80145B58()
-        : field_0x0(lbl_805E07A0), field_0xC(lbl_805E07A0), field_0x18(5.0f), field_0x1C(4.0f),
+        : field_0x0(g_zeroVector), field_0xC(g_zeroVector), field_0x18(5.0f), field_0x1C(4.0f),
           field_0x20(true) {}
     /* The constructor at 0x80194C1C: copies field_0x0 and field_0xC from the two vectors, stores
      * field_0x18 and field_0x20 and a constant in field_0x1C (behaviour from its body; the

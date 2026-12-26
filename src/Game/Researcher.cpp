@@ -161,7 +161,7 @@ void Researcher::SetupModel() {
 void Researcher::UpdateModelMatrix() {
     Matrix34 matrix;
 
-    matrix = lbl_805E0720;
+    matrix = g_identityMatrix;
     matrix.Translate(m_charInfo->m_position);
     matrix.RotateY(m_charInfo->m_rotation.y);
     m_model->SetMatrix(&matrix);

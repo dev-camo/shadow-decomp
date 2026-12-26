@@ -59,7 +59,7 @@ class CameraModeFixLookChar : public PJSCameraMode {
      * empty or expired, UnkSlot1 does nothing. */
     /* 0xB4 */ boost::weak_ptr<CharInfo> field_0xB4;
     /* The end point's offset from that character info's position before the rotation by that
-     * character info's rotation. Constructed from the zero vector lbl_805E07A0;
+     * character info's rotation. Constructed from g_zeroVector;
      * BossCtrlUnit_FixLookCharCamera::Update assigns it (through 0x8029148C). */
     /* 0xBC */ Vector3 field_0xBC;
     /* The shared pointer to the collision process: UnkSlot2 empties it or assigns it the result

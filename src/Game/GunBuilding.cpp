@@ -43,7 +43,7 @@ GunBuilding::GunBuilding(Task *parent, SetAdapter *owner) : Gadget(parent, owner
     fn_800CCE38(m_target.get(), position);
 
     UnkWorld_80021B08 *world = WorldSingleton::Instance();
-    m_probe = world->fn_800C7EA8(position, 10.0f, 0x200, 10, 0, m_charInfo, lbl_805E07A0);
+    m_probe = world->fn_800C7EA8(position, 10.0f, 0x200, 10, 0, m_charInfo, g_zeroVector);
     boost::weak_ptr<CharaColliAttack> attackWeak = world->fn_800C4374(m_probe);
     world->fn_800C423C(attackWeak, 1,
                        AttackCallback(boost::bind(&GunBuilding::OnAttack, this, _1)));

@@ -191,13 +191,13 @@ static void fn_8018F630(_stMtnCallbackParam *data) {
         Vector3 local(body.Inverse() * soldier->Enemy::field_0x6C);
         Vector3 direction(local.Normalized());
         angles = ForwardToAngles(direction);
-        float limit = 30.0f * (lbl_805FAD38 / 180.0f);
+        float limit = 30.0f * (g_pi / 180.0f);
         if (angles.x > limit) {
             angles.x = limit;
         } else if (angles.x < -limit) {
             angles.x = -limit;
         }
-        limit = 10.0f * (lbl_805FAD38 / 180.0f);
+        limit = 10.0f * (g_pi / 180.0f);
         if (angles.y > limit) {
             angles.y = limit;
         } else if (angles.y < -limit) {
@@ -637,7 +637,7 @@ void BkSoldierBase::fn_801A8020(AttackCallbackParam *param) {
     boost::shared_ptr<CharaColliAttack> attack(param->field_0x0);
     if (!field_0x34C.expired() && attack) {
         if (attack->field_0x40 & 0x40) {
-            if (std::fabs(fn_8019B184(m_enemy, &param->field_0x34)) < 0.5f * lbl_805FAD38) {
+            if (std::fabs(fn_8019B184(m_enemy, &param->field_0x34)) < 0.5f * g_pi) {
                 param->field_0x54 = 5;
                 fn_8017B83C()->Set(5);
                 fn_8019AA40(this, 0x6076, true);

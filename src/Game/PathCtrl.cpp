@@ -16,7 +16,7 @@ PathCtrl::~PathCtrl() {
 Vector3 PathCtrl::GetPosition() {
     PathData *data = GetData();
     if (data == 0) {
-        return lbl_805E07A0;
+        return g_zeroVector;
     }
     if (field_0xC == 0.0f) {
         return ToVector3(&data->field_0x24->points[field_0x8].position);
@@ -32,7 +32,7 @@ Vector3 PathCtrl::GetPosition() {
 UnkRotation3 PathCtrl::GetRotation(u8 blend, int unused) {
     PathData *data = GetData();
     if (data == 0) {
-        return lbl_805E07B8;
+        return g_zeroRotation;
     }
     UnkRotation3 rotation;
     if (field_0xC == 0.0f) {
@@ -49,9 +49,9 @@ UnkRotation3 PathCtrl::GetRotation(u8 blend, int unused) {
         rotation = data->field_0x24->points[field_0x8].rotation;
     }
     if (field_0x54) {
-        rotation.y += lbl_805FAD38;
-        if (rotation.y > lbl_805FAD38) {
-            rotation.y -= 2.0f * lbl_805FAD38;
+        rotation.y += g_pi;
+        if (rotation.y > g_pi) {
+            rotation.y -= 2.0f * g_pi;
         }
     }
     return rotation;

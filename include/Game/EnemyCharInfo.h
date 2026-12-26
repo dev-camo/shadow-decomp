@@ -97,7 +97,7 @@ class EnemyCharInfo : public CharInfo {
     /* 0x90 */ float field_0x90;
     /* 0x94 */ float field_0x94;
     /* 0x98 */ float field_0x98;
-    /* 0x9C */ Vector3 field_0x9C; /* the constructor copies the zero vector lbl_805E07A0 */
+    /* 0x9C */ Vector3 field_0x9C; /* the constructor copies g_zeroVector */
     /* 0xA8 */ float field_0xA8;   /* the constructor stores 10 */
     /* 0xAC */ float field_0xAC;   /* the constructor stores 50, EggLastMech's 700 */
     /* 0xB0 */ float field_0xB0;   /* the constructor stores 50 */

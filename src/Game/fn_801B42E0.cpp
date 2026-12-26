@@ -27,14 +27,14 @@ UnkPathFollower_801B42E0::Impl::Impl() {}
 
 bool UnkPathFollower_801B42E0::Impl::AttachNearest(const Vector3 &position) {
     if (UnkPathManager_8001B494::Instance()->FindNearestPath(&m_path, &position, 0.0f,
-                                                             &lbl_805E07A0, 0, fn_801B483C, 0)) {
+                                                             &g_zeroVector, 0, fn_801B483C, 0)) {
         return Advance(0.0f);
     }
     return false;
 }
 
 bool UnkPathFollower_801B42E0::Impl::AttachAtPosition(const Vector3 *position) {
-    if (m_path.FindNearestOnLink(position, &lbl_805E07A0, 0, 0.0f)) {
+    if (m_path.FindNearestOnLink(position, &g_zeroVector, 0, 0.0f)) {
         return Advance(0.0f);
     }
     return false;

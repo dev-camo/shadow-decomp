@@ -159,7 +159,7 @@ void EffBeltImpl::AddPoint(const Vector3 &position) {
     } else {
         direction = Vector3(0.0f, 0.0f, -1.0f);
     }
-    Quat rotation(Quat::FromAxisAngle(direction, 36.0f * (lbl_805FAD38 / 180.0f)));
+    Quat rotation(Quat::FromAxisAngle(direction, 36.0f * (g_pi / 180.0f)));
 
     Vector3 offset(0.0f, 1.0f, 0.0f);
     Vector3 side;

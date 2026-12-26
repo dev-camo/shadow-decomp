@@ -17,7 +17,7 @@ const char *DarkSpinEntrance::s_name = "DarkSpinEntrance";
 
 /* Three angles (in radians) built at startup; the constructor passes them to fn_800C7A84 (name
  * inferred). */
-static UnkRotation3 s_probeRotation(0.5f * lbl_805FAD38, 0.0f, 0.0f);
+static UnkRotation3 s_probeRotation(0.5f * g_pi, 0.0f, 0.0f);
 
 DarkSpinEntrance::DarkSpinEntrance(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_name = s_name;
@@ -33,7 +33,7 @@ DarkSpinEntrance::DarkSpinEntrance(Task *parent, SetAdapter *owner) : Gadget(par
 
     boost::shared_ptr<CharaColliBase> probe =
         WorldSingleton::Instance()->fn_800C7A84(m_charInfo, 2.5f, m_radius, 0x40000, 10, 0,
-                                                lbl_805E07A0, s_probeRotation, ROTATE_ORDER_XYZ);
+                                                g_zeroVector, s_probeRotation, ROTATE_ORDER_XYZ);
     m_handle = fn_8015B8C4(probe);
     m_handle->ClearFlags(2);
     ReadOwner(m_owner);

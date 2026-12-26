@@ -229,7 +229,7 @@ Chao::Chao(ChaoHolder *holder, SetAdapter *owner)
     SetMotion(&m_entry->motions[m_state], false);
 
     m_probe =
-        WorldSingleton::Instance()->fn_800C7DEC(m_charInfo, s_probeRadius, 2, 7, 0, lbl_805E07A0);
+        WorldSingleton::Instance()->fn_800C7DEC(m_charInfo, s_probeRadius, 2, 7, 0, g_zeroVector);
 
     boost::weak_ptr<CharaColliAttack> attackWeak = WorldSingleton::Instance()->fn_800C4374(m_probe);
     boost::shared_ptr<CharaColliAttack> attack = attackWeak.lock();
@@ -393,7 +393,7 @@ void Chao::UpdateMovement(float dt) {
             Vector3 axis = Cross(facing, forward);
 
             float angle = AngleBetween(&facing, &forward);
-            float maxTurn = dt * (270.0f * (lbl_805FAD38 / 180.0f));
+            float maxTurn = dt * (270.0f * (g_pi / 180.0f));
 
             if (std::fabs(angle) > maxTurn) {
                 if (axis.y > 0.0f) {
@@ -414,7 +414,7 @@ void Chao::UpdateModelMatrix() {
     m_charInfo->m_position = m_data->m_position;
     m_charInfo->m_position.y += s_charInfoHeight;
 
-    matrix = lbl_805E0720;
+    matrix = g_identityMatrix;
     matrix.Translate(m_data->m_position);
     matrix.RotateY(m_charInfo->m_rotation.y);
     m_model->SetMatrix(&matrix);

@@ -75,13 +75,13 @@ Impl::Impl(Task *parent, const Vector3 &position, const UnkRotation3 &rotation,
         return;
     }
 
-    m_item->fn_8005F274(&lbl_805E07A0, &lbl_805E07B8);
+    m_item->fn_8005F274(&g_zeroVector, &g_zeroRotation);
     m_item->fn_8005F0F4(&m_position, &m_rotation, &position, &rotation);
     m_item->fn_8005F274(&m_position, &m_rotation);
 
     /* The target rotation points the item's -x axis along the horizontal part of that axis after
      * the start rotation (the +x axis when it is vertical). */
-    Matrix34 matrix(GetRotatedMatrix(lbl_805E0720, &m_rotation, ROTATE_ORDER_ZXY));
+    Matrix34 matrix(GetRotatedMatrix(g_identityMatrix, &m_rotation, ROTATE_ORDER_ZXY));
     Vector3 axis(matrix * Vector3(-1.0f, 0.0f, 0.0f));
     SplitVector(0, &axis, axis, Vector3(0.0f, 1.0f, 0.0f));
     if (IsNearZero(axis)) {

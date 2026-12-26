@@ -314,8 +314,8 @@ void Body::CreateColliders() {
     ResourceManager *resources = ResourceManager::Instance();
     UnkWorld_80021B08 *world = WorldSingleton::Instance();
     for (int i = 0; i < 8; i++) {
-        m_colliders[i] = world->fn_800C7EA8(lbl_805E07A0, s_colliders[i].radius, 0x202, 4, 0,
-                                            m_diablon, lbl_805E07A0);
+        m_colliders[i] = world->fn_800C7EA8(g_zeroVector, s_colliders[i].radius, 0x202, 4, 0,
+                                            m_diablon, g_zeroVector);
         if (m_colliders[i].get() != 0) {
             m_colliders[i]->SetField0x2C(1);
             m_attacks[i] = CreateAttack(m_colliders[i], s_colliders[i]);
@@ -331,11 +331,11 @@ void Body::ReplaceColliders() {
     for (int i = 0; i < 8; i++) {
         if (s_colliders[i].field_0x4) {
             m_colliders[i] = world->fn_800C799C(
-                lbl_805E07A0,
+                g_zeroVector,
                 UnkRotation3(DegreesToRadians(90.0f), DegreesToRadians(0.0f),
                              DegreesToRadians(0.0f)),
-                ROTATE_ORDER_XYZ, 0x202, 4, 0, m_diablon, Vector3(0.0f, 0.0f, 80.0f), lbl_805E07B8,
-                ROTATE_ORDER_XYZ, 80.0f, s_colliders[i].radius);
+                ROTATE_ORDER_XYZ, 0x202, 4, 0, m_diablon, Vector3(0.0f, 0.0f, 80.0f),
+                g_zeroRotation, ROTATE_ORDER_XYZ, 80.0f, s_colliders[i].radius);
             if (m_colliders[i].get() != 0) {
                 m_colliders[i]->SetField0x2C(1);
                 m_attacks[i] = CreateAttack(m_colliders[i], s_colliders[i]);

@@ -143,13 +143,13 @@ void SetCloseWall::UpdateModelMatrices() {
     Matrix34 matrix2;
 
     if (m_model[0].get() != 0) {
-        matrix = lbl_805E0720;
+        matrix = g_identityMatrix;
         matrix.Translate(m_charInfo[0]->m_position);
         matrix.RotateY(m_charInfo[0]->m_rotation.y);
         m_model[0]->SetMatrix(&matrix);
     }
     if (m_model[1].get() != 0) {
-        matrix2 = lbl_805E0720;
+        matrix2 = g_identityMatrix;
         matrix2.Translate(m_charInfo[1]->m_position);
         matrix2.RotateY(m_charInfo[1]->m_rotation.y);
         m_model[1]->SetMatrix(&matrix2);

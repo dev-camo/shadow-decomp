@@ -8569,7 +8569,7 @@ Game/fn_8040ABC8.cpp:
 	.data       start:0x8056A4E0 end:0x8056A518
 	.sdata      start:0x805EE320 end:0x805EE330
 
-Game/lbl_805FAD38.cpp:
+Game/Pi.cpp:
 	.sdata2     start:0x805FB360 end:0x805FB368
 
 Game/fn_8040B034.cpp:

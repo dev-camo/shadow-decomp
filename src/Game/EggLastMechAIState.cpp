@@ -132,7 +132,7 @@ static void BeginEvent(EggLastMech *mech, EventId index) {
         mech->m_rotation.Clear();
         mech->m_acceleration.Clear();
         mech->m_velocity.Clear();
-        mech->GetCamera()->PlayMotion(event->enterCamera, lbl_805E07A0, lbl_805E07B8);
+        mech->GetCamera()->PlayMotion(event->enterCamera, g_zeroVector, g_zeroRotation);
     }
 }
 
@@ -371,8 +371,8 @@ void Flee::Execute(EggLastMech *mech) {
     /* Matching workaround: the original leaves both unset. Builds without SHADOW_MATCHING start
      * from zero vectors. Revisit if an earlier write is found. */
 #ifndef SHADOW_MATCHING
-    destination = lbl_805E07A0;
-    direction = lbl_805E07A0;
+    destination = g_zeroVector;
+    direction = g_zeroVector;
 #endif
     mech->GetPathNavigator()->SampleNextPoint(&destination, &direction);
     float speed;
@@ -434,8 +434,8 @@ void Pursuit::Execute(EggLastMech *mech) {
     /* Matching workaround: the original leaves both unset. Builds without SHADOW_MATCHING start
      * from zero vectors. Revisit if an earlier write is found. */
 #ifndef SHADOW_MATCHING
-    destination = lbl_805E07A0;
-    direction = lbl_805E07A0;
+    destination = g_zeroVector;
+    direction = g_zeroVector;
 #endif
     mech->GetPathNavigator()->SampleNextPoint(&destination, &direction);
     float speed = mech->field_0xAC;

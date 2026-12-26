@@ -438,7 +438,7 @@ void FootingMovable::UpdateModelMatrix() {
     if (m_model.get() != 0) {
         Matrix34 matrix;
 
-        matrix = lbl_805E0720;
+        matrix = g_identityMatrix;
         matrix.Translate(m_charInfo->m_position);
         matrix.RotateY(m_charInfo->m_rotation.y);
         matrix.RotateX(m_charInfo->m_rotation.x);
@@ -489,7 +489,7 @@ void FootingMovable::UpdateSound(float dt) {
             m_flags.Reset(FLAG_SOUND_START);
         } else {
             if (IsNearZero(dt)) {
-                m_charInfo->m_velocity = lbl_805E07A0;
+                m_charInfo->m_velocity = g_zeroVector;
             } else {
                 m_charInfo->m_velocity = (m_charInfo->m_position - m_lastPosition) * (1.0f / dt);
             }

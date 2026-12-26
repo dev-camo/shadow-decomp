@@ -100,9 +100,9 @@ static void LaunchChar(boost::shared_ptr<CharInfo> hit, void *arg) {
 
     Matrix34 matrix;
 
-    matrix = lbl_805E0720;
+    matrix = g_identityMatrix;
     matrix.RotateY(ballInfo->m_rotation.y);
-    matrix.RotateX(-context->m_params->angle * (lbl_805FAD38 / 180.0f));
+    matrix.RotateX(-context->m_params->angle * (g_pi / 180.0f));
 
     Vector3 direction(0.0f, 1.0f, 0.0f);
 
@@ -243,10 +243,10 @@ void CircusBall::ResetFromOwner(SetAdapter *owner) {
         Vector3 end(0.0f, 1000000.0f, 0.0f);
         Matrix34 matrix;
 
-        matrix = lbl_805E0720;
+        matrix = g_identityMatrix;
         matrix.Translate(m_charInfo->m_position);
         matrix.RotateY(m_charInfo->m_rotation.y);
-        matrix.RotateX(-m_params.angle * (lbl_805FAD38 / 180.0f));
+        matrix.RotateX(-m_params.angle * (g_pi / 180.0f));
         start = matrix * start;
         end = matrix * end;
         DrawDebugLine(Line(start, end), g_defaultDebugColor);
@@ -265,7 +265,7 @@ void CircusBall::UpdateModelMatrix() {
     if (m_model.get() != 0) {
         Matrix34 matrix;
 
-        matrix = lbl_805E0720;
+        matrix = g_identityMatrix;
         matrix.Translate(m_charInfo->m_position);
         matrix.RotateY(m_charInfo->m_rotation.y);
         m_model->SetMatrix(&matrix);

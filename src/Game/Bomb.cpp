@@ -197,7 +197,7 @@ void Bomb::SetTransform(const Vector3 *position, const UnkRotation3 *rotation) {
     if (m_model.get() != 0) {
         Matrix34 matrix;
 
-        matrix = lbl_805E0720;
+        matrix = g_identityMatrix;
         matrix.Translate(*position);
         matrix.RotateY(rotation->y);
         matrix.RotateX(rotation->x);
@@ -339,7 +339,7 @@ BombBlast::BombBlast(Task *parent, const Vector3 *position) : Task(parent) {
     m_position = *position;
 
     boost::shared_ptr<CharaColliBase> probe = WorldSingleton::Instance()->fn_800C7EA8(
-        m_position, 1.0f, 0x40000, 0xF, 0, lbl_805EE698, lbl_805E07A0);
+        m_position, 1.0f, 0x40000, 0xF, 0, lbl_805EE698, g_zeroVector);
 
     m_handle = fn_8015B8C4(probe);
 

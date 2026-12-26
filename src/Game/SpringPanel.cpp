@@ -96,7 +96,7 @@ static void LaunchChar(boost::shared_ptr<CharInfo> hit, void *arg) {
     /* The launch direction: the panel's y axis turned by its x and z rotations. */
     Matrix34 matrix;
 
-    matrix = lbl_805E0720;
+    matrix = g_identityMatrix;
     matrix.RotateX(panelInfo->m_rotation.x);
     matrix.RotateZ(panelInfo->m_rotation.z);
 
@@ -173,7 +173,7 @@ void SpringPanel::ResetFromOwner(SetAdapter *owner) {
         Vector3 end(0.0f, 1000000.0f, 0.0f);
         Matrix34 matrix;
 
-        matrix = lbl_805E0720;
+        matrix = g_identityMatrix;
         matrix.Translate(m_charInfo->m_position);
         matrix.RotateX(m_charInfo->m_rotation.x);
         matrix.RotateZ(m_charInfo->m_rotation.z);
@@ -211,7 +211,7 @@ void SpringPanel::UpdateModelMatrix() {
     if (m_model != 0) {
         Matrix34 matrix;
 
-        matrix = lbl_805E0720;
+        matrix = g_identityMatrix;
         matrix.Translate(m_charInfo->m_position);
         matrix.RotateX(m_charInfo->m_rotation.x);
         matrix.RotateZ(m_charInfo->m_rotation.z);

@@ -35,7 +35,7 @@ ContainerBehavior::ContainerBehavior(const Vector3 *position,
         Vector3 probeSize = s_probeSize;
         boost::shared_ptr<CharaColliBase> probe = WorldSingleton::Instance()->fn_800C7D04(
             m_state.m_position, probeSize, m_state.m_rotation, ROTATE_ORDER_ZXY, 0x80002, 10, 0,
-            lbl_805EE698, lbl_805E07A0, lbl_805E07B8, ROTATE_ORDER_XYZ);
+            lbl_805EE698, g_zeroVector, g_zeroRotation, ROTATE_ORDER_XYZ);
         field_0x14 = fn_8015B8C4(probe);
     }
 

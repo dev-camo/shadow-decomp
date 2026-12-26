@@ -331,7 +331,7 @@ void Event::PlaceCharacters() {
         WarpCharacter(
             target,
             Vector3(event.m_targetPosition.x, event.m_targetPosition.y, event.m_targetPosition.z),
-            lbl_805E07B8);
+            g_zeroRotation);
     }
 }
 

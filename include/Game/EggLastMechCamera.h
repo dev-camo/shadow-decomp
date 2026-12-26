@@ -26,16 +26,15 @@ class CameraTask;
  * bind its members, at USA (GUPE8P) 0x8050C188 and 0x8050C274): the boss's camera, defined in
  * Game/EggLastMechCamera.cpp. It owns a Boss::Camera::Lamborghini that frames the player and the
  * boss, stops it while the player is close to the world origin in the horizontal plane, and plays
- * camera motions from the resources through an external camera request. Method and member names
- * are inferred, and so are the parts of the signatures the bytes do not fix: the const
- * references of PlayMotion, the bool returns and the non-const getters. The callers of
- * PlayMotion (USA (GUPE8P) 0x80311F90, 0x80311FB0, 0x80311FCC, 0x8031221C and 0x8031225C) pass a
- * position and the rotation 0xC bytes after it, or the zero vector lbl_805E07A0 and the zero
- * rotation lbl_805E07B8.
- * Unchecked contracts: m_mech must stay valid for the camera's lifetime (the boss holds the camera
- * at its 0xF4 and deletes it in its destructor), and the Lamborghini camera must exist wherever
- * it is used. The camera mode's callbacks hold this object's address; the destructor ends the
- * external request first, but nothing clears the callbacks if the mode outlives the camera. */
+ * camera motions from the resources through an external camera request. Method and member names are
+ * inferred, and so are the parts of the signatures the bytes do not fix: the const references of
+ * PlayMotion, the bool returns and the non-const getters. The callers of PlayMotion (USA (GUPE8P)
+ * 0x80311F90, 0x80311FB0, 0x80311FCC, 0x8031221C and 0x8031225C) pass a position and the rotation
+ * 0xC bytes after it, or g_zeroVector and g_zeroRotation. Unchecked contracts: m_mech must stay
+ * valid for the camera's lifetime (the boss holds the camera at its 0xF4 and deletes it in its
+ * destructor), and the Lamborghini camera must exist wherever it is used. The camera mode's
+ * callbacks hold this object's address; the destructor ends the external request first, but nothing
+ * clears the callbacks if the mode outlives the camera. */
 class EggLastMechCamera {
   public:
     /* Creates the Lamborghini camera for the player and the boss and starts it, then creates the

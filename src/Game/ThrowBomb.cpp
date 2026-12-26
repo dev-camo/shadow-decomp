@@ -366,13 +366,13 @@ void ThrowBombImpl::UpdateColor() {
             m_model.fn_801A395C(s_flashColor.red, s_flashColor.green, s_flashColor.blue, m_alpha);
         }
     } else if (m_timer < 3.0f) {
-        float wave = std::cos(2.0f * (3.0f - m_timer) * lbl_805FAD38);
+        float wave = std::cos(2.0f * (3.0f - m_timer) * g_pi);
         float alpha = 0.8f * (wave * wave) + 0.2f;
 
         alpha *= m_alpha;
         m_model.fn_801A395C(s_flashColor.red, s_flashColor.green, s_flashColor.blue, alpha);
     } else {
-        float wave = std::cos((5.0f - m_timer) * lbl_805FAD38);
+        float wave = std::cos((5.0f - m_timer) * g_pi);
         float alpha = 0.8f * (wave * wave) + 0.2f;
 
         alpha *= m_alpha;
@@ -391,7 +391,7 @@ void ThrowBombImpl::SetRotation(const UnkRotation3 &rotation) {
 void ThrowBombImpl::SetTransform(const Vector3 &position, const UnkRotation3 &rotation) {
     Matrix34 matrix;
 
-    matrix = lbl_805E0720;
+    matrix = g_identityMatrix;
     matrix.Translate(position);
     matrix.RotateY(rotation.y);
     matrix.RotateX(rotation.x);
@@ -752,7 +752,7 @@ void ThrowBombImpl::CreateCharInfo() {
 
 void ThrowBombImpl::CreateCollision() {
     m_colli =
-        WorldSingleton::Instance()->fn_800C7DEC(m_charInfo, s_radius, 0x80, 7, 0, lbl_805E07A0);
+        WorldSingleton::Instance()->fn_800C7DEC(m_charInfo, s_radius, 0x80, 7, 0, g_zeroVector);
 
     if (m_colli.get() != 0) {
         boost::weak_ptr<CharaColliAttack> weakAttack =

@@ -15,8 +15,8 @@ EffectElement::EffectElement(UnkEffectElementData *definition, EffectLaunchInfo 
       m_timeScale(1.0f), m_timeScaleSource(0), m_flags(ELEMENT_ACTIVE), m_manager(manager),
       m_renderGroup(0), m_definition(definition), m_matrixSource(0), m_translationSource(0),
       m_rotationSource(0) {
-    m_transform = lbl_805E0720;
-    m_baseTransform = lbl_805E0720;
+    m_transform = g_identityMatrix;
+    m_baseTransform = g_identityMatrix;
     m_previousTranslation.Set(0.0f, 0.0f, 0.0f);
     m_translationVelocity.Set(0.0f, 0.0f, 0.0f);
     m_translation.Set(0.0f, 0.0f, 0.0f);
@@ -44,7 +44,7 @@ void EffectElement::SetBasePosition(const Vector3 &position) {
 
 void EffectElement::SetBaseRotation(const Vector3 &rotation) {
     Matrix34 matrix;
-    matrix = lbl_805E0720;
+    matrix = g_identityMatrix;
     Vector3 translation(m_baseTransform.values[0][3], m_baseTransform.values[1][3],
                         m_baseTransform.values[2][3]);
     matrix.RotateZ(rotation.z);

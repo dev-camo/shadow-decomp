@@ -83,11 +83,11 @@ static void LaunchChar(boost::shared_ptr<CharInfo> hit, void *arg) {
     Vector3 direction;
     Vector3 acceleration;
 
-    matrix = lbl_805E0720;
+    matrix = g_identityMatrix;
     matrix.RotateY(boardInfo->m_rotation.y);
     matrix.RotateX(boardInfo->m_rotation.x);
     matrix.RotateZ(boardInfo->m_rotation.z);
-    matrix.RotateX(context->m_params->angle * (lbl_805FAD38 / 180.0f));
+    matrix.RotateX(context->m_params->angle * (g_pi / 180.0f));
 
     direction.Set(0.0f, 0.0f, -1.0f);
     direction = matrix * direction;
@@ -161,7 +161,7 @@ void JumpBoard::ResetFromOwner(SetAdapter *owner) {
          * board's origin in the board's frame turned by the angle (behaviour inferred). */
         Matrix34 matrix;
 
-        matrix = lbl_805E0720;
+        matrix = g_identityMatrix;
         matrix.Translate(m_charInfo->m_position);
         matrix.RotateY(m_charInfo->m_rotation.y);
         matrix.RotateX(m_charInfo->m_rotation.x);
@@ -170,7 +170,7 @@ void JumpBoard::ResetFromOwner(SetAdapter *owner) {
         Vector3 start(0.0f, 5.0f, 0.0f);
         Vector3 end(0.0f, 5.0f, -1000000.0f);
 
-        matrix.RotateX(m_params.angle * (lbl_805FAD38 / 180.0f));
+        matrix.RotateX(m_params.angle * (g_pi / 180.0f));
         start = matrix * start;
         end = matrix * end;
         DrawDebugLine(Line(start, end), g_defaultDebugColor);
@@ -187,7 +187,7 @@ void JumpBoard::UpdateModelMatrix() {
     if (m_model.get() != 0) {
         Matrix34 matrix;
 
-        matrix = lbl_805E0720;
+        matrix = g_identityMatrix;
         matrix.Translate(m_charInfo->m_position);
         matrix.RotateY(m_charInfo->m_rotation.y);
         matrix.RotateX(m_charInfo->m_rotation.x);

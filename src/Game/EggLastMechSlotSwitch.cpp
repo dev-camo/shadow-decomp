@@ -41,7 +41,7 @@ static const Unk801A35ACEntry s_parts[1] = {{13, -1}};
 static const int s_modelFiles[3] = {6, 4, 8};
 
 /* How fast the reel wobbles while it settles (radians a second; name inferred). */
-static const float s_wobbleSpeed = 200.0f * lbl_805FAD38;
+static const float s_wobbleSpeed = 200.0f * g_pi;
 
 /* Matching workaround: an inferred inline helper (name inferred). In Update the matrix passed to
  * SetMatrix is computed before m_model is loaded (USA (GUPE8P) 0x8032F1D0-0x8032F1E4), while
@@ -72,7 +72,7 @@ SlotSwitch::SlotSwitch(EggLastMech *mech, int index)
     m_target->SetFacingLimit(std::cos(ToRadians(80.0f)));
     m_target->SetFlags(1);
 
-    m_probe = WorldSingleton::Instance()->fn_800C7EA8(lbl_805E07A0, 6.0f, 0, 4, 0, lbl_805EE698,
+    m_probe = WorldSingleton::Instance()->fn_800C7EA8(g_zeroVector, 6.0f, 0, 4, 0, lbl_805EE698,
                                                       Vector3(0.0f, 0.0f, 0.0f));
     if (m_probe) {
         boost::weak_ptr<CharaColliAttack> attackWeak =

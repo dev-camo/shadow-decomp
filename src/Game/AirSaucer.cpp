@@ -344,7 +344,7 @@ void AirSaucer::Update(float dt) {
     }
 
     Matrix34 matrix;
-    matrix = lbl_805E0720;
+    matrix = g_identityMatrix;
 
     Quat rotation(field_0x134 * field_0x124);
     matrix.Rotate(rotation);
@@ -355,7 +355,7 @@ void AirSaucer::Update(float dt) {
     if (cosine < std::cos(DegreesToRadians(50.0f))) {
         float angle = std::acos(cosine);
         rotation = Quat::Slerp(lbl_805E0790, rotation, DegreesToRadians(50.0f) / angle);
-        matrix = lbl_805E0720;
+        matrix = g_identityMatrix;
         matrix.Rotate(rotation);
     }
 
@@ -458,7 +458,7 @@ void AirSaucer::fn_801B12EC() {
 void AirSaucer::fn_801B115C() {
     UnkWorld_80021B08 *world = WorldSingleton::Instance();
     boost::shared_ptr<CharaColliBase> probe =
-        world->fn_800C7DEC(GetSelf(), 0.51f + lbl_805EF7A8, 0x302, 2, 0, lbl_805E07A0);
+        world->fn_800C7DEC(GetSelf(), 0.51f + lbl_805EF7A8, 0x302, 2, 0, g_zeroVector);
 
     fn_801B6470(probe);
     fn_801B63D4(boost::shared_ptr<CharaColliBase>());

@@ -72,7 +72,7 @@ struct EggMecaParams {
         attackMoveTime = 10.0f;
         rollAcceleration = 45.0f;
         rollDrag = 4.0f;
-        minRollSpeed = lbl_805FAD38;
+        minRollSpeed = g_pi;
         bombGrowTime = 1.0f;
         bombStartDistance = MetersToUnits(6.0f);
         bombEndDistance = MetersToUnits(45.0f);
@@ -80,7 +80,7 @@ struct EggMecaParams {
         bombSpeed = MetersToUnits(40.0f);
         bombAcceleration = MetersToUnits(30.0f);
         bombDrag = 0.0f;
-        bombAngularSpeed = 0.25f * lbl_805FAD38;
+        bombAngularSpeed = 0.25f * g_pi;
         bombHeight = MetersToUnits(3.0f);
         bombRadius = MetersToUnits(2.5f);
         areaHalfWidth = MetersToUnits(48.0f);
@@ -223,7 +223,7 @@ class EggMecaVarParam : public BossVarParam {
     EggMecaVarParam() {
         m_charInfo = boost::shared_ptr<BossCharInfo>(new BossCharInfo(CharInfo::ID_EGG_MECA));
         field_0x24 = 0.0f;
-        field_0x48 = lbl_805E07A0;
+        field_0x48 = g_zeroVector;
         m_playerOnGround = 0;
         m_moveStopped = 0;
         m_turnStopped = 0;

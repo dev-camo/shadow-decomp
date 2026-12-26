@@ -41,9 +41,9 @@ ElecSmallCube::ElecSmallCube(Task *parent, SetAdapter *owner) : Gadget(parent, o
 
     field_0x3C = 0;
     m_timer = 0.0f;
-    m_rotationFrom.x = RandomRange(-lbl_805FAD38, lbl_805FAD38);
-    m_rotationFrom.y = RandomRange(-lbl_805FAD38, lbl_805FAD38);
-    m_rotationFrom.z = RandomRange(-lbl_805FAD38, lbl_805FAD38);
+    m_rotationFrom.x = RandomRange(-g_pi, g_pi);
+    m_rotationFrom.y = RandomRange(-g_pi, g_pi);
+    m_rotationFrom.z = RandomRange(-g_pi, g_pi);
     PickNextRotation();
     UpdateModelMatrix();
 }
@@ -89,7 +89,7 @@ void ElecSmallCube::CopyFromOwner(SetAdapter *owner) {
 void ElecSmallCube::UpdateModelMatrix() {
     if (m_model != 0) {
         Matrix34 matrix;
-        matrix = lbl_805E0720;
+        matrix = g_identityMatrix;
         matrix.Translate(m_charInfo->m_position);
         RotateMatrix(&matrix, &m_charInfo->m_rotation, m_charInfo->m_rotateOrder);
         m_model->SetMatrix(&matrix);
@@ -124,21 +124,18 @@ void ElecSmallCube::UpdateRotation(float dt) {
  * (0x204800). Its place here is inferred from the order of the float literals: before
  * UpdateRotation, or marked inline, eight of them move. */
 void ElecSmallCube::PickNextRotation() {
-    m_rotationTo.x = RandomRange(0.1f * -lbl_805FAD38, 0.1f * lbl_805FAD38);
-    m_rotationTo.y = RandomRange(0.1f * -lbl_805FAD38, 0.1f * lbl_805FAD38);
-    m_rotationTo.z = RandomRange(0.1f * -lbl_805FAD38, 0.1f * lbl_805FAD38);
+    m_rotationTo.x = RandomRange(0.1f * -g_pi, 0.1f * g_pi);
+    m_rotationTo.y = RandomRange(0.1f * -g_pi, 0.1f * g_pi);
+    m_rotationTo.z = RandomRange(0.1f * -g_pi, 0.1f * g_pi);
     switch (RandomInt(3)) {
     case 0:
-        m_rotationTo.x +=
-            m_rotationTo.x < 0.0f ? 0.66667f * -lbl_805FAD38 : 0.66667f * lbl_805FAD38;
+        m_rotationTo.x += m_rotationTo.x < 0.0f ? 0.66667f * -g_pi : 0.66667f * g_pi;
         break;
     case 1:
-        m_rotationTo.y +=
-            m_rotationTo.y < 0.0f ? 0.66667f * -lbl_805FAD38 : 0.66667f * lbl_805FAD38;
+        m_rotationTo.y += m_rotationTo.y < 0.0f ? 0.66667f * -g_pi : 0.66667f * g_pi;
         break;
     case 2:
-        m_rotationTo.z +=
-            m_rotationTo.z < 0.0f ? 0.66667f * -lbl_805FAD38 : 0.66667f * lbl_805FAD38;
+        m_rotationTo.z += m_rotationTo.z < 0.0f ? 0.66667f * -g_pi : 0.66667f * g_pi;
         break;
     }
     m_rotationTo.x += m_rotationFrom.x;

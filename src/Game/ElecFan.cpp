@@ -86,7 +86,7 @@ void ElecFan::UpdateBody(float dt) {
     }
 
     if (m_state.Test(2)) {
-        float angle = RandomRange(-lbl_805FAD38, lbl_805FAD38);
+        float angle = RandomRange(-g_pi, g_pi);
         Vector3 position;
 
         //! @bug fn_801F8040 sets only x and z. The addition below also reads y, so the draw task
@@ -109,7 +109,7 @@ void ElecFan::ResetFromOwner(SetAdapter *owner) {
 
 void ElecFan::fn_800CBC1C(float) {
     DrawDebugCylinder(m_charInfo->m_position + Vector3(0.0f, 0.5f * m_params.height, 0.0f),
-                      UnkRotation3(0.5f * lbl_805FAD38, 0.0f, 0.0f), ROTATE_ORDER_XYZ,
+                      UnkRotation3(0.5f * g_pi, 0.0f, 0.0f), ROTATE_ORDER_XYZ,
                       0.5f * m_params.height, m_params.radius);
 }
 

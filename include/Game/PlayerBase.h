@@ -168,9 +168,9 @@ class PlayerBase : public PlayerObject {
     void AddHistoryCommand();
     void AddHistoryRecord();
     /* The next six pass on to m_charaColliMove when it is non-null. Without it GetRideVelocity
-     * returns the zero vector at lbl_805E07A0 and GetMoveRecord null. The record says what the
-     * player moves along with, and GetRideVelocity returns the velocity of that. The callback gets
-     * the movement (see CharaColliMoveArgs). */
+     * returns g_zeroVector and GetMoveRecord null. The record says what the player moves along
+     * with, and GetRideVelocity returns the velocity of that. The callback gets the movement (see
+     * CharaColliMoveArgs). */
     Vector3 GetRideVelocity() const;
     CharaColliMoveRecord *GetMoveRecord() const;
     void ClearMoveRecord();

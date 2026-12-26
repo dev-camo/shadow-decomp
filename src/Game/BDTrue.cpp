@@ -114,7 +114,7 @@ void BDTrue::UpdateModelMatrix() {
         UnkRotation3 angles = UnkManager_80009548::Instance()->GetAngles(0);
         Matrix34 matrix;
 
-        matrix = lbl_805E0720;
+        matrix = g_identityMatrix;
         matrix.Translate(m_charInfo->m_position);
         matrix.RotateY(angles.y);
         m_model->SetMatrix(&matrix);

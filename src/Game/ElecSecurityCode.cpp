@@ -36,9 +36,9 @@ using SonicteamUSA::System::CharaColli::CharaColliBaseCharInfo;
 
 /* The most a chasing code turns its pitch and its yaw per update, in radians (inferred: the step is
  * passed to AdjustAngle without dt). */
-static const float s_turnStep = 0.33333f * lbl_805FAD38;
+static const float s_turnStep = 0.33333f * g_pi;
 /* How fast a code spins its character info's yaw in state 0, in radians per second (inferred). */
-static const float s_spinSpeed = 6.0f * lbl_805FAD38;
+static const float s_spinSpeed = 6.0f * g_pi;
 
 /* The height of the target above the character info for each type (name inferred). */
 static const float s_targetHeights[3] = {15.0f, 10.0f, 6.5f};
@@ -180,7 +180,7 @@ bool ElecSecurityCode::fn_80156C78(float dt) {
                     direction = Vector3(1.0f, 0.0f, 0.5f).Normalized();
                 } else {
                     direction = Vector3(direction.z, 0.0f, direction.x).Normalized();
-                    direction = RotateX(direction, 0.125f * lbl_805FAD38);
+                    direction = RotateX(direction, 0.125f * g_pi);
                 }
             } else {
                 direction = Vector3(1.0f, 0.0f, 0.0f);
@@ -274,10 +274,10 @@ void ElecSecurityCode::MoveApart(float dt) {
 
     switch (m_splitSide) {
     case 1:
-        rotation.y -= 0.85f * lbl_805FAD38;
+        rotation.y -= 0.85f * g_pi;
         break;
     case 2:
-        rotation.y += 0.85f * lbl_805FAD38;
+        rotation.y += 0.85f * g_pi;
         break;
     }
     m_rotation = rotation;
@@ -328,7 +328,7 @@ void ElecSecurityCode::UpdateModelMatrix() {
     if (m_model != 0) {
         Matrix34 matrix;
 
-        matrix = lbl_805E0720;
+        matrix = g_identityMatrix;
         matrix.Translate(m_charInfo->m_position);
         matrix.RotateY(m_charInfo->m_rotation.y);
         matrix.Scale(m_scale.x, m_scale.y, m_scale.z);
@@ -358,19 +358,19 @@ void ElecSecurityCode::RotateParts(float dt) {
         }
 
         if (m_partFrames[0] != 0) {
-            m_partAngles[0] += lbl_805FAD38 * dt;
+            m_partAngles[0] += g_pi * dt;
             RotateY(m_partFrames[0], rwCOMBINEREPLACE, m_partAngles[0]);
             RwFrameTransform(m_partFrames[0], &m_partMatrices[0], rwCOMBINEPOSTCONCAT);
         }
 
         if (m_partFrames[1] != 0) {
-            m_partAngles[1] += 2.0f * lbl_805FAD38 * dt;
+            m_partAngles[1] += 2.0f * g_pi * dt;
             RotateY(m_partFrames[1], rwCOMBINEREPLACE, m_partAngles[1]);
             RwFrameTransform(m_partFrames[1], &m_partMatrices[1], rwCOMBINEPOSTCONCAT);
         }
 
         if (m_partFrames[2] != 0) {
-            m_partAngles[2] += -2.0f * lbl_805FAD38 * dt;
+            m_partAngles[2] += -2.0f * g_pi * dt;
             RotateY(m_partFrames[2], rwCOMBINEREPLACE, m_partAngles[2]);
             RwFrameTransform(m_partFrames[2], &m_partMatrices[2], rwCOMBINEPOSTCONCAT);
         }

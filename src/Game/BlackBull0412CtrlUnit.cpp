@@ -25,12 +25,12 @@ bool BlackBull0412CtrlUnit_MoveMotion::Update(float arg) {
     u32 current = stMtnGetMotionId(m_blackBull0412Param->field_0x3C, 0);
 
     float absAngle = std::fabs(m_blackBull0412Param->field_0x118);
-    if (absAngle * (180.0f / lbl_805FAD38) > m_blackBull0412Param->m_params.field_0x14) {
+    if (absAngle * (180.0f / g_pi) > m_blackBull0412Param->m_params.field_0x14) {
         if (m_blackBull0412Param->field_0x118 <
-            -m_blackBull0412Param->m_params.field_0x6C * (lbl_805FAD38 / 180.0f)) {
+            -m_blackBull0412Param->m_params.field_0x6C * (g_pi / 180.0f)) {
             targetOffset = 15;
         } else if (m_blackBull0412Param->field_0x118 >
-                   m_blackBull0412Param->m_params.field_0x6C * (lbl_805FAD38 / 180.0f)) {
+                   m_blackBull0412Param->m_params.field_0x6C * (g_pi / 180.0f)) {
             targetOffset = 11;
         } else if (current != static_cast<u16>(m_blackBull0412Param->field_0x44 + 7) &&
                    current != static_cast<u16>(m_blackBull0412Param->field_0x44 + 8) &&
@@ -91,13 +91,13 @@ bool BlackBull0412CtrlUnit_FixLookCharCamera::UpdateCondition() {
         if (m_blackBull0412Param->field_0x150.y < -30.0f) {
             field_0x8 = 80.0f;
             field_0xC = 20.0f;
-            field_0x18 = lbl_805E07A0;
+            field_0x18 = g_zeroVector;
             field_0x18.y = -150.0f;
             field_0x40 = 2;
         } else {
             field_0x8 = 60.0f;
             field_0xC = 16.0f;
-            field_0x18 = lbl_805E07A0;
+            field_0x18 = g_zeroVector;
             field_0x40 = 1;
         }
         break;

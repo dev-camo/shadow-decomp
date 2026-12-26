@@ -225,7 +225,7 @@ void TornadoTowing::Launch(boost::shared_ptr<CharInfo> charInfo) {
     charInfo->ReceiveCommand(new ClrVelocityCommand(4));
     charInfo->ReceiveCommand(new SetPositionCommand(m_top, 4));
     charInfo->ReceiveCommand(new SetAngleCommand(
-        UnkRotation3(0.0f, m_tornado->m_params.launchY - lbl_805FAD38, 0.0f), ROTATE_ORDER_ZXY, 4));
+        UnkRotation3(0.0f, m_tornado->m_params.launchY - g_pi, 0.0f), ROTATE_ORDER_ZXY, 4));
 
     Vector3 velocity(0.0f, 0.0f, 1.0f);
     velocity = RotateX(velocity, m_tornado->m_params.launchX);
@@ -335,9 +335,9 @@ void Tornado::UpdateModelMatrix() {
         GetAngleXY(toPoint, &angles.x, &angles.y);
 
         Matrix34 matrix;
-        matrix = lbl_805E0720;
+        matrix = g_identityMatrix;
         matrix.Translate(position);
-        matrix.RotateY(angles.y + lbl_805FAD38);
+        matrix.RotateY(angles.y + g_pi);
         m_model->SetMatrix(&matrix);
     }
 }

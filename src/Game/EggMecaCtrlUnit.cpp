@@ -165,7 +165,7 @@ void EggMecaCtrlUnit_AttackCallback::OnDamage(AttackCallbackParam &param) {
     param.field_0x54 = 1;
 
     m_eggMecaParam->AddCtrlUnit(new BossCtrlUnit_DamageEff(m_eggMecaParam));
-    Vector3 effectVector(lbl_805E07A0);
+    Vector3 effectVector(g_zeroVector);
     fn_801A1F54(&param.field_0x18, &effectVector, 0x225);
 
     float previousHealth = m_eggMecaParam->field_0x24;
@@ -215,10 +215,10 @@ EggMecaCtrlUnit_Move::~EggMecaCtrlUnit_Move() {}
 bool EggMecaCtrlUnit_Move::Update(float arg) {
     if (!m_eggMecaParam->m_turnStopped) {
         float turn = m_eggMecaParam->m_targetAngle - m_eggMecaParam->m_charInfo->m_rotation.y;
-        while (std::fabs(turn) > lbl_805FAD38) {
-            turn += turn > 0.0f ? -2.0f * lbl_805FAD38 : 2.0f * lbl_805FAD38;
+        while (std::fabs(turn) > g_pi) {
+            turn += turn > 0.0f ? -2.0f * g_pi : 2.0f * g_pi;
         }
-        m_eggMecaParam->m_turnSpeed = m_eggMecaParam->m_turnSpeedDegrees * (lbl_805FAD38 / 180.0f);
+        m_eggMecaParam->m_turnSpeed = m_eggMecaParam->m_turnSpeedDegrees * (g_pi / 180.0f);
         if (std::fabs(turn) < m_eggMecaParam->m_turnSpeed * arg) {
             m_eggMecaParam->m_charInfo->m_rotation.y += turn;
             m_eggMecaParam->m_turnSpeed = 0.0f;
@@ -234,9 +234,9 @@ bool EggMecaCtrlUnit_Move::Update(float arg) {
 
     m_eggMecaParam->m_remainingTurn =
         m_eggMecaParam->m_targetAngle - m_eggMecaParam->m_charInfo->m_rotation.y;
-    while (std::fabs(m_eggMecaParam->m_remainingTurn) > lbl_805FAD38) {
+    while (std::fabs(m_eggMecaParam->m_remainingTurn) > g_pi) {
         m_eggMecaParam->m_remainingTurn +=
-            m_eggMecaParam->m_remainingTurn > 0.0f ? -2.0f * lbl_805FAD38 : 2.0f * lbl_805FAD38;
+            m_eggMecaParam->m_remainingTurn > 0.0f ? -2.0f * g_pi : 2.0f * g_pi;
     }
     return false;
 }
@@ -1310,10 +1310,10 @@ float EggMecaCtrlUnit_RollUpper::StepAngle(float target, float current, float st
     }
 
     float result = current + step;
-    if (result < -lbl_805FAD38) {
-        result += 2.0f * lbl_805FAD38;
-    } else if (result > lbl_805FAD38) {
-        result -= 2.0f * lbl_805FAD38;
+    if (result < -g_pi) {
+        result += 2.0f * g_pi;
+    } else if (result > g_pi) {
+        result -= 2.0f * g_pi;
     }
     return result;
 }
@@ -1343,7 +1343,7 @@ EggMecaCtrlUnit_ShockWave::EggMecaCtrlUnit_ShockWave(EggMecaVarParam *param, int
                                                 m_eggMecaParam->m_params.shakeFrequency, 0);
     m_probe =
         WorldSingleton::Instance()->fn_800C7EA8(position, m_eggMecaParam->m_params.ironBallRadius,
-                                                0x40000, 6, 0, lbl_805EE698, lbl_805E07A0);
+                                                0x40000, 6, 0, lbl_805EE698, g_zeroVector);
     m_probe->SetField0x2C(1);
     m_position = position;
     m_half = effectIndex == 7;
@@ -1381,8 +1381,8 @@ bool EggMecaCtrlUnit_ShockWave::Update(float arg) {
             m_time * ((endRadius - startRadius) / m_eggMecaParam->m_params.shockWaveTime) +
             startRadius;
         Vector3 position(m_position);
-        float length = radius / std::cos(0.45f * lbl_805FAD38);
-        position.y -= length * std::sin(0.45f * lbl_805FAD38);
+        float length = radius / std::cos(0.45f * g_pi);
+        position.y -= length * std::sin(0.45f * g_pi);
         m_probe->SetPosition(position);
         m_probe->SetSize(length, -2, 0.0f, 0.0f);
     }

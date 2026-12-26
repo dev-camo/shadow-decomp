@@ -175,9 +175,9 @@ inline float InterDivPosF(float from, float to, float a, float b) {
     return from + difference * a / (a + b);
 }
 
-/* A zero rotation that the startup code at 0x8040EA64 constructs, after one of two angles at
- * 0x805E07B0; the GravityChangeCollision gadget passes it to the box probe factory fn_800C7C34. */
-extern UnkRotation3 lbl_805E07B8;
+/* The rotation whose three angles are 0, built at startup (name inferred). Beside it lies one of
+ * two angles, g_zeroRotation2, which nothing uses. */
+extern UnkRotation3 g_zeroRotation;
 
 /* Translations of matrices and rotations about an axis, whose angle is in radians (names inferred).
  * The axis is assumed to be of unit length; it is not normalised. Pointers must be non-null

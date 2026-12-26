@@ -89,13 +89,12 @@ class SetBKTank : public PathObject {
      * exists, it calls its UnkSlot20 with 0x100000 and -1; when the attack object that CreateAttack
      * makes for it still exists, it calls its fn_80054DD0 with 1, 1.0f, 1 and callbacks bound to
      * OnHitBefore and OnHitAfter. Then it creates a sphere probe of radius 56 around the character
-     * info (fn_800C7DEC with 0x100000, 5, 0 and the zero vector lbl_805E07A0), keeps its handle
-     * target in m_handle with bit 1 of its flags cleared and, when the probe's attack object
-     * (fn_800C4374) still exists, calls its fn_80054DD0 with 0, 1.0f, 1 and the same two callbacks,
-     * and installs OnAttack (fn_80096B64(1)). Last, it places the model, keeps the character info's
-     * position in m_previousPosition, creates m_target, sets the three timers to 0, field_0xA8,
-     * m_moving and field_0xAB to false and m_stationary to true, resets the state and clears the
-     * flags. */
+     * info (fn_800C7DEC with 0x100000, 5, 0 and g_zeroVector), keeps its handle target in m_handle
+     * with bit 1 of its flags cleared and, when the probe's attack object (fn_800C4374) still
+     * exists, calls its fn_80054DD0 with 0, 1.0f, 1 and the same two callbacks, and installs
+     * OnAttack (fn_80096B64(1)). Last, it places the model, keeps the character info's position in
+     * m_previousPosition, creates m_target, sets the three timers to 0, field_0xA8, m_moving and
+     * field_0xAB to false and m_stationary to true, resets the state and clears the flags. */
     virtual void Initialize();
     /* Removes the character info from the table of character infos (CharInfoTable::Remove) and
      * clears ELEMENT_ACTIVE of every effect that still exists. */
@@ -149,8 +148,8 @@ class SetBKTank : public PathObject {
      * fn_8034DE08 and discard the result; other values do nothing. */
     void SetStage(int stage);
     /* The matrix of node 10 of the model's motion 0 (stMtnGetNodeTransform, converted with
-     * MotionMatrixToMatrix34), or the identity (lbl_805E0720) when that motion has expired. The
-     * model pointer is not tested. */
+     * MotionMatrixToMatrix34), or g_identityMatrix when that motion has expired. The model pointer
+     * is not tested. */
     Matrix34 GetNodeMatrix();
 
     /* 0x04 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;

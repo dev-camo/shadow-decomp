@@ -51,7 +51,7 @@ void Move::OnSelect() {
 bool Move::IsTargetInCone() const {
     const DiablonParams *params = m_diablon->m_params;
     float dot = m_diablon->GetTargetForwardDot();
-    return !(dot < std::cos(params->field_0x38 * (lbl_805FAD38 / 180.0f)));
+    return !(dot < std::cos(params->field_0x38 * (g_pi / 180.0f)));
 }
 
 /* Preconditions: m_diablon and m_diablon->m_params must be non-null. */

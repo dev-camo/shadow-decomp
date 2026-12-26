@@ -38,7 +38,7 @@ static void ApplyMove(Vector3 *position, const Vector3 *start, const Vector3 *de
         *position = *start + *delta;
     } else {
         float phase = time / duration;
-        float wave = std::cos(phase * lbl_805FAD38);
+        float wave = std::cos(phase * g_pi);
         *position = *start + *delta * (0.5f * (1.0f - wave));
     }
 }
@@ -51,7 +51,7 @@ static void ApplyHover(Vector3 *position, const Vector3 *base, float height, flo
         *position = *base;
     } else {
         float phase = time / period;
-        float wave = std::sin(phase * lbl_805FAD38);
+        float wave = std::sin(phase * g_pi);
         float offset = 0.5f * (wave * height);
 
         *position = *base;
@@ -249,7 +249,7 @@ void FootingBreak::ReadOwner(SetAdapter *owner) {
 void FootingBreak::UpdateModelMatrix() {
     Matrix34 matrix;
 
-    matrix = lbl_805E0720;
+    matrix = g_identityMatrix;
     matrix.Translate(m_charInfo->m_position);
     matrix.RotateY(m_charInfo->m_rotation.y);
     matrix.RotateX(m_charInfo->m_rotation.x);
@@ -260,7 +260,7 @@ void FootingBreak::UpdateModelMatrix() {
 void FootingBreak::UpdateModel2Matrix() {
     Matrix34 matrix;
 
-    matrix = lbl_805E0720;
+    matrix = g_identityMatrix;
     matrix.Translate(m_charInfo2->m_position);
     matrix.RotateY(m_charInfo2->m_rotation.y);
     matrix.RotateX(m_charInfo2->m_rotation.x);

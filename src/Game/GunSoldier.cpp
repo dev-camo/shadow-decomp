@@ -686,7 +686,7 @@ void GunSoldierBase::fn_801A8020(AttackCallbackParam *param) {
     boost::shared_ptr<CharaColliAttack> attack(param->field_0x0);
     if (!m_shield.expired() && attack) {
         if (attack->field_0x40 & 0x40) {
-            if (std::fabs(fn_8019B184(m_enemy, &param->field_0x34)) < 0.5f * lbl_805FAD38) {
+            if (std::fabs(fn_8019B184(m_enemy, &param->field_0x34)) < 0.5f * g_pi) {
                 param->field_0x54 = 5;
                 fn_8017B83C()->Set(5);
                 fn_8019AA40(this, 0x6074, true);

@@ -68,7 +68,7 @@ void SetDoor::Init() {
     Vector3 size(m_params.width, m_params.height, m_params.depth);
 
     m_probe = WorldSingleton::Instance()->fn_800C7C34(m_charInfo, size, 0x40000, 10, 0, center,
-                                                      lbl_805E07B8, ROTATE_ORDER_XYZ);
+                                                      g_zeroRotation, ROTATE_ORDER_XYZ);
     ReadOwner(m_owner);
     UpdateModelMatrix();
 }
@@ -198,7 +198,7 @@ void SetDoor::UpdateModelMatrix() {
     if (m_model.get() != 0) {
         Matrix34 matrix;
 
-        matrix = lbl_805E0720;
+        matrix = g_identityMatrix;
         matrix.Translate(m_charInfo->m_position);
         matrix.RotateY(m_charInfo->m_rotation.y);
         m_model->SetMatrix(&matrix);
@@ -436,7 +436,7 @@ void SetMorphDoor::Init() {
     Vector3 size(m_params.width, m_params.height, m_params.depth);
 
     m_probe = WorldSingleton::Instance()->fn_800C7C34(m_charInfo, size, 0x40000, 10, 0, center,
-                                                      lbl_805E07B8, ROTATE_ORDER_XYZ);
+                                                      g_zeroRotation, ROTATE_ORDER_XYZ);
     ReadOwner(m_owner);
     UpdateModelMatrix();
 }

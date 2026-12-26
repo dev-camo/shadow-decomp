@@ -130,7 +130,7 @@ BkChibiChaos::BkChibiChaos(BkChaos *owner) : m_owner(owner), m_flags(0) {
         m_state = STATE_FLOAT;
         PlaceAtRandomPosition();
         m_destination = Vector3(RandomRange(10.0f, fn_8018346C(m_owner)), 0.0f, 0.0f);
-        m_destination = RotateY(m_destination, RandomRange(0.0f, 2.0f * lbl_805FAD38));
+        m_destination = RotateY(m_destination, RandomRange(0.0f, 2.0f * g_pi));
         m_destination.y = RandomRange(m_owner->m_moveHeightMin, m_owner->m_moveHeightMax);
         m_colli->UnkSlot1(-1);
         m_target->SetFlags(1);
@@ -151,7 +151,7 @@ BkChibiChaos::~BkChibiChaos() {
 
 Vector3 BkChibiChaos::GetRandomPosition() {
     Vector3 position(RandomRange(10.0f, fn_8018346C(m_owner)), 0.0f, 0.0f);
-    position = RotateY(position, RandomRange(0.0f, 2.0f * lbl_805FAD38));
+    position = RotateY(position, RandomRange(0.0f, 2.0f * g_pi));
     position.x += m_owner->Enemy::field_0x48.x;
     position.y = RandomRange(m_owner->m_moveHeightMin, m_owner->m_moveHeightMax);
     position.z += m_owner->Enemy::field_0x48.z;
@@ -234,7 +234,7 @@ void BkChibiChaos::Update(float dt) {
         Vector3 toOwner(m_owner->GetBodyPosition() - m_charInfo->m_position);
         Vector3 velocity(toOwner.Normalized() * fn_8018346C(m_owner) / m_owner->GetCombineTime());
         m_charInfo->m_velocity = velocity;
-        IntegrateMotion(&m_charInfo->m_position, &m_charInfo->m_velocity, &lbl_805E07A0, 0.1f, dt);
+        IntegrateMotion(&m_charInfo->m_position, &m_charInfo->m_velocity, &g_zeroVector, 0.1f, dt);
         UnkRotation2 angles = ForwardToAngles(m_charInfo->m_velocity);
         m_charInfo->m_rotation.x = LerpAngle(m_charInfo->m_rotation.x, angles.x, 0.1f);
         m_charInfo->m_rotation.y = LerpAngle(m_charInfo->m_rotation.y, angles.y, 0.1f);
@@ -397,16 +397,16 @@ static void StretchChaosArm(_stMtnCallbackParam *data) {
         angles = ForwardToAngles(direction);
         float tilt = (1.0f - ratio) * (armIndex ? 0.0012f : -0.0012f);
         angles.y += tilt;
-        float limit = 60.0f * (lbl_805FAD38 / 180.0f);
+        float limit = 60.0f * (g_pi / 180.0f);
         if (angles.y > limit) {
             angles.y = limit;
         } else if (angles.y < -limit) {
             angles.y = -limit;
         }
-        if (angles.x > 40.0f * (lbl_805FAD38 / 180.0f)) {
-            angles.x = 40.0f * (lbl_805FAD38 / 180.0f);
-        } else if (angles.x < -80.0f * (lbl_805FAD38 / 180.0f)) {
-            angles.x = -80.0f * (lbl_805FAD38 / 180.0f);
+        if (angles.x > 40.0f * (g_pi / 180.0f)) {
+            angles.x = 40.0f * (g_pi / 180.0f);
+        } else if (angles.x < -80.0f * (g_pi / 180.0f)) {
+            angles.x = -80.0f * (g_pi / 180.0f);
         }
 
         if (chaos->GetArmStretchCount() > 0) {
@@ -640,7 +640,7 @@ void BkChaos::fn_8019B408(EnemyMotionEventArg &event) {
         switch (data[1]) {
         case 1: {
             m_armStretchCount += 2;
-            UnkSphere_80035CEC sphere(lbl_805E07A0, MetersToUnits(0.5f * m_bodyScale));
+            UnkSphere_80035CEC sphere(g_zeroVector, MetersToUnits(0.5f * m_bodyScale));
             m_attack.Request(
                 EnemyAttackParams(data[1], 1, EnemyAttackShape(0, &sphere), fn_8017D014(this)),
                 &center);
@@ -649,7 +649,7 @@ void BkChaos::fn_8019B408(EnemyMotionEventArg &event) {
         case 0: {
             m_rolling = true;
             UnkCylinder_80034854 cylinder(
-                lbl_805E07A0, UnkRotation3(DegreesToRadians(90.0f), 0.0f, 0.0f), ROTATE_ORDER_XYZ,
+                g_zeroVector, UnkRotation3(DegreesToRadians(90.0f), 0.0f, 0.0f), ROTATE_ORDER_XYZ,
                 m_bodyScale * MetersToUnits(0.5f), m_bodyScale * MetersToUnits(3.0f));
             m_attack.Request(
                 EnemyAttackParams(data[1], 1, EnemyAttackShape(3, &cylinder), fn_8017D014(this)),
@@ -790,7 +790,7 @@ Vector3 BkChaos::GetBodyPosition() {
     if (matrix != 0) {
         return GetMatrixTranslation(*matrix);
     }
-    return lbl_805E07A0;
+    return g_zeroVector;
 }
 
 void BkChaos::UpdateBodyScale() {

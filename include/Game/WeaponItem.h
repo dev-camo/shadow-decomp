@@ -108,7 +108,7 @@ int fn_8005B9AC(int kind);
 /* Returns the name at the start of the kind's description, or an empty string when the kind has
  * none. */
 const char *fn_8005BEEC(int kind);
-/* Returns the two floats at 0x10 and 0x14 of the kind's description, or lbl_805F1358 when the kind
+/* Returns the two floats at 0x10 and 0x14 of the kind's description, or g_zeroVector2 when the kind
  * has none (the SET_WEAPON gadget sizes the weapon's probe with them). */
 Vector2 fn_8005B898(int kind);
 /* Returns the shootReaction of the kind's description, or the float at USA (GUPE8P) 0x805F1E38

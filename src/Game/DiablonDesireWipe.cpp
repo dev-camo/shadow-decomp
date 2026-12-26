@@ -58,7 +58,7 @@ bool Wipe::IsTargetInRangeAndCone() {
         return false;
     }
     float dot = m_diablon->GetTargetForwardDot();
-    if (dot < std::cos(params->field_0x84 * (lbl_805FAD38 / 180.0f))) {
+    if (dot < std::cos(params->field_0x84 * (g_pi / 180.0f))) {
         return false;
     }
     return true;

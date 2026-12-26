@@ -200,14 +200,14 @@ bool HeavyDog0410ModeCtrlUnit_ESCAPE::Update(float arg) {
          * (the steps of ATK_MINE's constructor): an inline function holding either block, which
          * uses the inline vector operators, stays an out-of-line call under the one-level
          * inlining this code is built with, and the original makes no call there. */
-        Vector3 direction(lbl_805E07A0);
-        if (angle > 0.5f * lbl_805FAD38) {
+        Vector3 direction(g_zeroVector);
+        if (angle > 0.5f * g_pi) {
             direction.x = -1.0f;
             direction.z = 1.0f;
         } else if (angle > 0.0f) {
             direction.x = -1.0f;
             direction.z = -1.0f;
-        } else if (angle > 0.5f * -lbl_805FAD38) {
+        } else if (angle > 0.5f * -g_pi) {
             direction.x = 1.0f;
             direction.z = -1.0f;
         } else {
@@ -256,14 +256,14 @@ HeavyDog0410ModeCtrlUnit_CHASE::~HeavyDog0410ModeCtrlUnit_CHASE() {}
 bool HeavyDog0410ModeCtrlUnit_CHASE::Update(float arg) {
     m_timer += arg;
 
-    Vector3 direction(lbl_805E07A0);
-    if (m_heavyDog0410Param->field_0x1BC > 0.5f * lbl_805FAD38) {
+    Vector3 direction(g_zeroVector);
+    if (m_heavyDog0410Param->field_0x1BC > 0.5f * g_pi) {
         direction.x = -1.0f;
         direction.z = 1.0f;
     } else if (m_heavyDog0410Param->field_0x1BC > 0.0f) {
         direction.x = -1.0f;
         direction.z = -1.0f;
-    } else if (m_heavyDog0410Param->field_0x1BC > 0.5f * -lbl_805FAD38) {
+    } else if (m_heavyDog0410Param->field_0x1BC > 0.5f * -g_pi) {
         direction.x = 1.0f;
         direction.z = -1.0f;
     } else {

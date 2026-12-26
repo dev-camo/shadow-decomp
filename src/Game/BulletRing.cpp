@@ -90,8 +90,8 @@ void Ring::SetupCollision(int arg0, boost::weak_ptr<CharInfo> owner, float attac
     UnkWorld_80021B08 *world = WorldSingleton::Instance();
     UnkRotation2 angles = ForwardToAngles(m_motion.velocity);
 
-    m_colli = world->fn_800C7B4C(lbl_805E07A0, UnkRotation3(angles, 0.0f), ROTATE_ORDER_XYZ,
-                                 0x40000, field_0x34, 0, owner, lbl_805E07A0, lbl_805E07B8,
+    m_colli = world->fn_800C7B4C(g_zeroVector, UnkRotation3(angles, 0.0f), ROTATE_ORDER_XYZ,
+                                 0x40000, field_0x34, 0, owner, g_zeroVector, g_zeroRotation,
                                  ROTATE_ORDER_XYZ, 0.0f, s_radius);
     m_attack = world->fn_800C4374(m_colli);
 

@@ -10,7 +10,7 @@ namespace Effect {
 namespace System {
 
 EffectLocusExecUnit::EffectLocusExecUnit() {
-    m_transform = lbl_805E0720;
+    m_transform = g_identityMatrix;
     m_age = 0.0f;
     m_prev = 0;
     m_next = 0;
@@ -243,7 +243,7 @@ void EffectLocus::EmitUnits(float deltaTime) {
     Quat currentRotation;
     Vector3 scale;
     if ((m_definitionFlags & 0x800) != 0) {
-        current = lbl_805E0720;
+        current = g_identityMatrix;
     } else {
         current = m_transform;
     }

@@ -33,7 +33,7 @@ void Unk801A6844::fn_801A6688(const Vector3 *position, const UnkRotation3 &rotat
     SonicteamUSA::System::UnkPathPoints_80016AAC *resource = fn_801A6790(resourceIndex);
     pathManager->LoadTransformedPath(
         resource, position, rotation, ROTATE_ORDER_ZXY, &m_path,
-        selectLocalRecord ? Plane(lbl_805E07A0, Vector3(1.0f, zero, zero)) : lbl_80570B50);
+        selectLocalRecord ? Plane(g_zeroVector, Vector3(1.0f, zero, zero)) : lbl_80570B50);
     m_path.MoveToLinkStart();
     field_0x58 = m_path.GetLength();
     if (reversed == 0) {

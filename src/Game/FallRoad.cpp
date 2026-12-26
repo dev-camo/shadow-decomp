@@ -34,11 +34,11 @@ FallRoad::FallRoad(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_probe = world->fn_800C7D04(m_charInfo->m_position, Vector3(200.0f, 25.0f, 80.0f),
                                  UnkRotation3(0.0f, m_charInfo->m_rotation.y, 0.0f),
                                  ROTATE_ORDER_XYZ, 1, 7, 0, m_charInfo, Vector3(0.0f, -25.0f, 0.0f),
-                                 lbl_805E07B8, ROTATE_ORDER_XYZ);
+                                 g_zeroRotation, ROTATE_ORDER_XYZ);
 
     m_position = m_charInfo->m_position;
     m_position.y += m_height;
-    m_velocity = lbl_805E07A0;
+    m_velocity = g_zeroVector;
     //! @bug The first model matrix reads m_bounce before the original constructor clears it.
 #ifndef SHADOW_MATCHING
     m_bounce = 0.0f;

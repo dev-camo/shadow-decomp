@@ -49,7 +49,7 @@ CHECK_SIZEOF(ElecCircuitExit, 0x50);
 const char *ElecCircuitExit::s_name = "ElecCircuitExit";
 
 /* Three angles (in radians) built at startup; nothing in this unit reads them (purpose unknown). */
-static Vector3 lbl_80584590(0.5f * lbl_805FAD38, 0.0f, 0.0f);
+static Vector3 lbl_80584590(0.5f * g_pi, 0.0f, 0.0f);
 
 ElecCircuitExit::ElecCircuitExit(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_name = s_name;

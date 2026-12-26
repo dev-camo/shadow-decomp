@@ -74,7 +74,7 @@ ElecPanel::ElecPanel(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
 
     Vector3 size(7.5f, 1.0f, 7.5f);
     boost::shared_ptr<CharaColliBase> probe = WorldSingleton::Instance()->fn_800C7C34(
-        m_charInfo, size, 0x40000, 10, 0, Vector3(0.0f, -1.0f, 0.0f), lbl_805E07B8,
+        m_charInfo, size, 0x40000, 10, 0, Vector3(0.0f, -1.0f, 0.0f), g_zeroRotation,
         ROTATE_ORDER_XYZ);
     m_collision = fn_8015B8C4(probe);
     m_collision->field_0x0 =
@@ -227,7 +227,7 @@ void ElecPanel::UpdateModelMatrix() {
     if (m_model != 0) {
         Matrix34 matrix;
 
-        matrix = lbl_805E0720;
+        matrix = g_identityMatrix;
         matrix.Translate(m_charInfo->m_position);
         matrix.RotateY(m_charInfo->m_rotation.y);
         matrix.RotateX(m_charInfo->m_rotation.x);

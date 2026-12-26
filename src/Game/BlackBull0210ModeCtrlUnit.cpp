@@ -375,8 +375,8 @@ bool BlackBull0210ModeCtrlUnit_WAIT::Update(float arg) {
     }
 
     float turn = m_blackBull0210Param->field_0x160 - m_blackBull0210Param->field_0x11C;
-    while (std::fabs(turn) > lbl_805FAD38) {
-        turn += turn > 0.0f ? -2.0f * lbl_805FAD38 : 2.0f * lbl_805FAD38;
+    while (std::fabs(turn) > g_pi) {
+        turn += turn > 0.0f ? -2.0f * g_pi : 2.0f * g_pi;
     }
 
     if (m_blackBull0210Param->field_0x174 > m_blackBull0210Param->m_params.field_0x74 ||
@@ -392,18 +392,18 @@ bool BlackBull0210ModeCtrlUnit_WAIT::Update(float arg) {
         return false;
     }
     if (m_blackBull0210Param->field_0x24 / m_blackBull0210Param->field_0x8 <= 0.5f) {
-        if (std::fabs(turn) > 0.5f * lbl_805FAD38) {
+        if (std::fabs(turn) > 0.5f * g_pi) {
             m_blackBull0210Param->field_0x14 = 3; /* mode 3: CHASE */
             return false;
         }
     } else {
-        if (std::fabs(turn) > 0.25f * lbl_805FAD38) {
+        if (std::fabs(turn) > 0.25f * g_pi) {
             m_blackBull0210Param->field_0x14 = 3; /* mode 3: CHASE */
             return false;
         }
     }
     float absAngle = std::fabs(m_blackBull0210Param->field_0x118);
-    if (absAngle * (180.0f / lbl_805FAD38) > m_blackBull0210Param->m_params.field_0x14) {
+    if (absAngle * (180.0f / g_pi) > m_blackBull0210Param->m_params.field_0x14) {
         return false;
     }
 

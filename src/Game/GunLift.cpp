@@ -164,7 +164,7 @@ void GunLift::SetPosition(const Vector3 *position, const UnkRotation3 *rotation)
 void GunLift::GetPosition(Vector3 *position, UnkRotation3 *rotation) {
     Matrix34 matrix;
 
-    matrix = lbl_805E0720;
+    matrix = g_identityMatrix;
     fn_80169EF0(&matrix, m_turretModel, 1, 10);
 
     if (position != 0) {
@@ -412,7 +412,7 @@ static bool fn_8031675C(const UnkPathFilterRecord_8001CDA0 *record) {
 }
 
 void GunLift::SetUpPath(const Vector3 *position) {
-    UnkPathManager_8001B494::Instance()->FindNearestPath(&m_path, position, 0.0f, &lbl_805E07A0, 0,
+    UnkPathManager_8001B494::Instance()->FindNearestPath(&m_path, position, 0.0f, &g_zeroVector, 0,
                                                          fn_8031675C, 0);
 
     if (m_path.IsValid()) {
@@ -436,7 +436,7 @@ void GunLift::UpdateMatrices(float dt) {
 
         Matrix34 matrix;
 
-        matrix = lbl_805E0720;
+        matrix = g_identityMatrix;
         matrix.Translate(m_liftInfo->m_position);
         matrix.RotateY(m_liftInfo->m_rotation.y);
         m_liftModel->SetMatrix(&matrix);
@@ -444,13 +444,13 @@ void GunLift::UpdateMatrices(float dt) {
 
     Matrix34 matrix;
 
-    matrix = lbl_805E0720;
+    matrix = g_identityMatrix;
     fn_80169EF0(&matrix, m_liftModel, 0, 1);
     GetTranslation(&m_turretInfo->m_position, &matrix);
     GetRotYXZ(&m_turretInfo->m_rotation, &matrix);
     m_turretInfo->m_rotation.y += m_turretYaw;
 
-    matrix = lbl_805E0720;
+    matrix = g_identityMatrix;
     matrix.Translate(m_turretInfo->m_position);
     matrix.RotateZ(m_turretInfo->m_rotation.z);
     matrix.RotateX(m_turretInfo->m_rotation.x);
@@ -462,7 +462,7 @@ void GunLift::UpdateMatrices(float dt) {
     GetRotZXY(&m_gunInfo->m_rotation, &m_gunMatrix);
     m_gunInfo->m_rotation.x += m_gunPitch;
 
-    m_gunMatrix = lbl_805E0720;
+    m_gunMatrix = g_identityMatrix;
     m_gunMatrix.Translate(m_gunInfo->m_position);
     m_gunMatrix.RotateY(m_gunInfo->m_rotation.y);
     m_gunMatrix.RotateX(m_gunInfo->m_rotation.x);

@@ -81,7 +81,7 @@ static void LaunchChar(boost::shared_ptr<CharInfo> hit, void *arg) {
      * inferred). */
     Matrix34 matrix;
 
-    matrix = lbl_805E0720;
+    matrix = g_identityMatrix;
     matrix.RotateY(springInfo->m_rotation.y);
     matrix.RotateX(springInfo->m_rotation.x);
     matrix.RotateZ(springInfo->m_rotation.z);
@@ -111,7 +111,7 @@ static void LaunchChar(boost::shared_ptr<CharInfo> hit, void *arg) {
     /* The launch direction: the spring's y axis turned by its x and z rotations. */
     Matrix34 launchMatrix;
 
-    launchMatrix = lbl_805E0720;
+    launchMatrix = g_identityMatrix;
     launchMatrix.RotateX(springInfo->m_rotation.x);
     launchMatrix.RotateZ(springInfo->m_rotation.z);
 
@@ -187,7 +187,7 @@ void Spring::ResetFromOwner(SetAdapter *owner) {
         Vector3 end(0.0f, 1000000.0f, 0.0f);
         Matrix34 matrix;
 
-        matrix = lbl_805E0720;
+        matrix = g_identityMatrix;
         matrix.Translate(m_charInfo->m_position);
         matrix.RotateX(m_charInfo->m_rotation.x);
         matrix.RotateZ(m_charInfo->m_rotation.z);
@@ -209,7 +209,7 @@ void Spring::UpdateModelMatrix() {
     if (m_model.get() != 0) {
         Matrix34 matrix;
 
-        matrix = lbl_805E0720;
+        matrix = g_identityMatrix;
         matrix.Translate(m_charInfo->m_position);
         matrix.RotateX(m_charInfo->m_rotation.x);
         matrix.RotateZ(m_charInfo->m_rotation.z);

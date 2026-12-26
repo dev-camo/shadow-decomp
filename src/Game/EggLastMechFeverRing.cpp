@@ -69,7 +69,7 @@ EggLastMechFeverRing::EggLastMechFeverRing(Task *parent, const FeverRingState &p
     m_layer->m_drawCallback =
         RenderDrawCallback(boost::bind(&EggLastMechFeverRing::OnDraw, this, _1));
     m_probe = WorldSingleton::Instance()->fn_800C7EA8(m_param.position, lbl_805F3CB0, 0x40000, 0xA,
-                                                      0, lbl_805EE698, lbl_805E07A0);
+                                                      0, lbl_805EE698, g_zeroVector);
     m_flags.Set(0);
 }
 
@@ -118,9 +118,9 @@ void EggLastMechFeverRing::Update(float dt) {
     Vector3 horizontal(m_param.velocity);
 
     horizontal.y = 0.0f;
-    IntegrateMotion(&m_param.position, &horizontal, &lbl_805E07A0, 0.3f, dt);
+    IntegrateMotion(&m_param.position, &horizontal, &g_zeroVector, 0.3f, dt);
 
-    Vector3 vertical(lbl_805E07A0);
+    Vector3 vertical(g_zeroVector);
 
     vertical.y = m_param.velocity.y;
 
@@ -209,7 +209,7 @@ void EggLastMechFeverRingGenerator::ThrowRing() {
     float yaw = DegreesToRadians(360.0f * RandomFloat());
     Matrix34 matrix;
 
-    matrix = lbl_805E0720;
+    matrix = g_identityMatrix;
 
     RpClump *clump =
         static_cast<RpClump *>(ResourceManager::Instance()->GetData(RESOURCE_COMMON_GADGET, 0x7C));

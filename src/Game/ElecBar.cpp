@@ -217,9 +217,9 @@ ElecBarSub::ElecBarSub(ElecBar *parent) : m_parent(parent) {
     m_model->EnableMaterialSetting("mat1");
     m_model->EnableMaterialSetting("mat2");
 
-    UnkRotation3 rotation(0.0f, 0.5f * lbl_805FAD38, 0.0f);
+    UnkRotation3 rotation(0.0f, 0.5f * g_pi, 0.0f);
     boost::shared_ptr<CharaColliBase> probe = WorldSingleton::Instance()->fn_800C78D4(
-        m_charInfo, 0x40000, 10, 0, lbl_805E07A0, rotation, ROTATE_ORDER_XYZ,
+        m_charInfo, 0x40000, 10, 0, g_zeroVector, rotation, ROTATE_ORDER_XYZ,
         0.5f * (10.0f * m_parent->m_params.scale), 2.0f);
     m_handle = fn_8015B8C4(probe);
     m_handle->field_0x0 =
@@ -343,7 +343,7 @@ void ElecBarSub::UpdateModelMatrix() {
 
     Matrix34 matrix;
 
-    matrix = lbl_805E0720;
+    matrix = g_identityMatrix;
     matrix.Translate(m_charInfo->m_position);
     matrix.RotateY(m_charInfo->m_rotation.y);
     matrix.Translate(offset);

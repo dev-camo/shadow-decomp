@@ -4,8 +4,8 @@
 #include "Game/fn_8040_vector_types.h"
 #include <cmath>
 
-UnkRotation2 lbl_805E07B0;
-UnkRotation3 lbl_805E07B8;
+UnkRotation2 g_zeroRotation2;
+UnkRotation3 g_zeroRotation;
 
 static float GetFractionalPart(float value) {
     float integral;
@@ -13,17 +13,17 @@ static float GetFractionalPart(float value) {
 }
 
 float NormalizeAnglePositive(float angle) {
-    float wrapped = 2.0f * lbl_805FAD38 * GetFractionalPart(angle / (2.0f * lbl_805FAD38));
+    float wrapped = 2.0f * g_pi * GetFractionalPart(angle / (2.0f * g_pi));
     if (wrapped < 0.0f) {
-        wrapped += 2.0f * lbl_805FAD38;
+        wrapped += 2.0f * g_pi;
     }
     return wrapped;
 }
 
 float NormalizeAngle(float angle) {
     float wrapped = NormalizeAnglePositive(angle);
-    if (wrapped > lbl_805FAD38) {
-        wrapped -= 2.0f * lbl_805FAD38;
+    if (wrapped > g_pi) {
+        wrapped -= 2.0f * g_pi;
     }
     return wrapped;
 }

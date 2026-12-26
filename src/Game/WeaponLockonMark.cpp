@@ -64,7 +64,7 @@ LockonMarkImpl::LockonMarkImpl(const boost::weak_ptr<Target> &target)
     : m_target(target), m_texture0(NULL), m_texture1(NULL) {
     m_alpha = 0.0f;
     m_state = 0;
-    m_referencePos = lbl_805E07A0;
+    m_referencePos = g_zeroVector;
     RwTexDictionary *dict =
         static_cast<RwTexDictionary *>(ResourceManager::Instance()->GetData(RESOURCE_WEAPON, 0x56));
     if (dict != NULL) {

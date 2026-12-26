@@ -19,7 +19,7 @@
 #include "Game/UnkSoundManagerUser.h"
 #include "Game/UnkObject_800BB74C.h"
 
-Plane lbl_80570B50(lbl_805E07A0, lbl_805E07A0);
+Plane lbl_80570B50(g_zeroVector, g_zeroVector);
 
 SonicteamUSA::System::UnkPathLink_80017E2C::UnkPathLink_80017E2C(boost::shared_ptr<PathData> path)
     : field_0x0(path->field_0x24->length), boxHigh(path->boxHigh), boxLow(path->boxLow),
@@ -303,7 +303,7 @@ bool SonicteamUSA::System::UnkPathLink_80017E2C::FindNearestPoint(PathCtrl *path
             path->field_0x8 = bestSegment;
             path->field_0xC = bestFraction;
             bool hasDirection =
-                dir->x != lbl_805E07A0.x || dir->y != lbl_805E07A0.y || dir->z != lbl_805E07A0.z;
+                dir->x != g_zeroVector.x || dir->y != g_zeroVector.y || dir->z != g_zeroVector.z;
             if (hasDirection && outDir != 0) {
                 UnkPathPoint_8001974C *start = &best->field_0x24->points[bestSegment];
                 UnkPathPoint_8001974C *end = &best->field_0x24->points[bestSegment + 1];
@@ -359,9 +359,9 @@ void SonicteamUSA::System::UnkPathLink_80017E2C::ComputeJointRotation(
     UnkRotation3 from = path.GetRotation(0, 0);
     if (!atStart) {
         /* Seen from the path's end the heading is turned round, kept within -pi to pi. */
-        from.y += lbl_805FAD38;
-        if (from.y > lbl_805FAD38) {
-            from.y -= 2.0f * lbl_805FAD38;
+        from.y += g_pi;
+        if (from.y > g_pi) {
+            from.y -= 2.0f * g_pi;
         }
     }
     path.m_data = joint.m_data;
@@ -374,9 +374,9 @@ void SonicteamUSA::System::UnkPathLink_80017E2C::ComputeJointRotation(
     }
     UnkRotation3 to = path.GetRotation(0, 0);
     if (reversed ^ joint.field_0x15) {
-        to.y += lbl_805FAD38;
-        if (to.y > lbl_805FAD38) {
-            to.y -= 2.0f * lbl_805FAD38;
+        to.y += g_pi;
+        if (to.y > g_pi) {
+            to.y -= 2.0f * g_pi;
         }
     }
     /* Undo the first path's rotation, then apply the joined path's. */
@@ -448,7 +448,7 @@ void SetRotationMatrix(Matrix34 *matrix, const UnkRotation3 *rotation, RotateOrd
                 *matrix = Matrix34::RotationX(rotation->x);
             }
         } else if (!rotated) {
-            *matrix = lbl_805E0720;
+            *matrix = g_identityMatrix;
         }
         break;
     case ROTATE_ORDER_YXZ:
@@ -471,7 +471,7 @@ void SetRotationMatrix(Matrix34 *matrix, const UnkRotation3 *rotation, RotateOrd
                 *matrix = Matrix34::RotationY(rotation->y);
             }
         } else if (!rotated) {
-            *matrix = lbl_805E0720;
+            *matrix = g_identityMatrix;
         }
         break;
     case ROTATE_ORDER_ZXY:
@@ -494,7 +494,7 @@ void SetRotationMatrix(Matrix34 *matrix, const UnkRotation3 *rotation, RotateOrd
                 *matrix = Matrix34::RotationZ(rotation->z);
             }
         } else if (!rotated) {
-            *matrix = lbl_805E0720;
+            *matrix = g_identityMatrix;
         }
         break;
     }

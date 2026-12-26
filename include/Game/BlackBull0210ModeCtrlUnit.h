@@ -53,12 +53,11 @@ class BlackBull0210ModeCtrlUnit_WAIT : public BlackBull0210CtrlUnit {
         int point;
         if (m_blackBull0210Param->field_0x24 / m_blackBull0210Param->field_0x8 <= 0.5f) {
             /* The quarter the boss is in, then the corner point inside it. */
-            point = static_cast<int>((m_blackBull0210Param->field_0x11C + lbl_805FAD38) /
-                                     (lbl_805FAD38 / 2.0f));
+            point = static_cast<int>((m_blackBull0210Param->field_0x11C + g_pi) / (g_pi / 2.0f));
             point = point * 2 + 1;
         } else {
-            point = static_cast<int>((m_blackBull0210Param->field_0x11C + 1.125f * lbl_805FAD38) /
-                                     (lbl_805FAD38 / 4.0f));
+            point = static_cast<int>((m_blackBull0210Param->field_0x11C + 1.125f * g_pi) /
+                                     (g_pi / 4.0f));
         }
         if (point < 0) {
             point += 8;
@@ -107,16 +106,16 @@ class BlackBull0210ModeCtrlUnit_CHASE : public BlackBull0210CtrlUnit {
         m_blackBull0210Param->field_0x123 = 1;
 
         float turn = m_blackBull0210Param->field_0x160 - m_blackBull0210Param->field_0x11C;
-        while (std::fabs(turn) > lbl_805FAD38) {
-            turn += turn > 0.0f ? -2.0f * lbl_805FAD38 : 2.0f * lbl_805FAD38;
+        while (std::fabs(turn) > g_pi) {
+            turn += turn > 0.0f ? -2.0f * g_pi : 2.0f * g_pi;
         }
 
         int point;
         if (m_blackBull0210Param->field_0x18C != -1) {
             point = m_blackBull0210Param->field_0x18C;
         } else {
-            point = static_cast<int>((m_blackBull0210Param->field_0x11C + 1.125f * lbl_805FAD38) /
-                                     (lbl_805FAD38 / 4.0f));
+            point = static_cast<int>((m_blackBull0210Param->field_0x11C + 1.125f * g_pi) /
+                                     (g_pi / 4.0f));
             if (point < 0) {
                 point += 8;
             } else if (point >= 8) {
@@ -124,10 +123,9 @@ class BlackBull0210ModeCtrlUnit_CHASE : public BlackBull0210CtrlUnit {
             }
         }
         if (m_blackBull0210Param->field_0x24 / m_blackBull0210Param->field_0x8 <= 0.5f) {
-            int corner = static_cast<int>((m_blackBull0210Param->field_0x11C + lbl_805FAD38) /
-                                          (lbl_805FAD38 / 2.0f)) *
-                             2 +
-                         1;
+            int corner =
+                static_cast<int>((m_blackBull0210Param->field_0x11C + g_pi) / (g_pi / 2.0f)) * 2 +
+                1;
             if (corner < 0) {
                 corner += 8;
             } else if (corner >= 8) {
@@ -170,16 +168,16 @@ class BlackBull0210ModeCtrlUnit_ESCAPE : public BlackBull0210CtrlUnit {
         m_blackBull0210Param->field_0x171 = 0;
 
         float turn = m_blackBull0210Param->field_0x160 - m_blackBull0210Param->field_0x11C;
-        while (std::fabs(turn) > lbl_805FAD38) {
-            turn += turn > 0.0f ? -2.0f * lbl_805FAD38 : 2.0f * lbl_805FAD38;
+        while (std::fabs(turn) > g_pi) {
+            turn += turn > 0.0f ? -2.0f * g_pi : 2.0f * g_pi;
         }
 
         int point;
         if (m_blackBull0210Param->field_0x18C != -1) {
             point = m_blackBull0210Param->field_0x18C;
         } else {
-            point = static_cast<int>((m_blackBull0210Param->field_0x11C + 1.125f * lbl_805FAD38) /
-                                     (lbl_805FAD38 / 4.0f));
+            point = static_cast<int>((m_blackBull0210Param->field_0x11C + 1.125f * g_pi) /
+                                     (g_pi / 4.0f));
             if (point < 0) {
                 point += 8;
             } else if (point >= 8) {
@@ -187,10 +185,9 @@ class BlackBull0210ModeCtrlUnit_ESCAPE : public BlackBull0210CtrlUnit {
             }
         }
         if (m_blackBull0210Param->field_0x24 / m_blackBull0210Param->field_0x8 <= 0.5f) {
-            int corner = static_cast<int>((m_blackBull0210Param->field_0x11C + lbl_805FAD38) /
-                                          (lbl_805FAD38 / 2.0f)) *
-                             2 +
-                         1;
+            int corner =
+                static_cast<int>((m_blackBull0210Param->field_0x11C + g_pi) / (g_pi / 2.0f)) * 2 +
+                1;
             if (corner < 0) {
                 corner += 8;
             } else if (corner >= 8) {

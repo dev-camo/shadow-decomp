@@ -112,8 +112,8 @@ UnkWorld_80021B08::fn_800C7EA8(const Vector3 &position, float radius, int flags,
     descs[0].shape.data = &sphere;
     descs[0].field_0x8 = flags;
     descs[0].field_0xC = arg4;
-    return WorldSingleton::Instance()->fn_800C86A8(descs, position, lbl_805E07B8, ROTATE_ORDER_XYZ,
-                                                   group, arg4, owner);
+    return WorldSingleton::Instance()->fn_800C86A8(descs, position, g_zeroRotation,
+                                                   ROTATE_ORDER_XYZ, group, arg4, owner);
 }
 
 boost::shared_ptr<CharaColliBase> UnkWorld_80021B08::fn_800C7DEC(boost::weak_ptr<CharInfo> owner,
@@ -405,7 +405,7 @@ void UnkWorld_80021B08::fn_800C6C80() {
 
 Vector3 UnkWorld_80021B08::fn_800C6BF8(const CollisionResult *node) {
     if (node == 0) {
-        return lbl_805E07A0;
+        return g_zeroVector;
     }
     if (node->GetHit() != 0) {
         return node->GetHit()->GetPoint();
@@ -413,12 +413,12 @@ Vector3 UnkWorld_80021B08::fn_800C6BF8(const CollisionResult *node) {
     if (node->field_0xC != 0) {
         return node->field_0xC->field_0x4;
     }
-    return lbl_805E07A0;
+    return g_zeroVector;
 }
 
 Vector3 UnkWorld_80021B08::fn_800C6B84(const CollisionResult *node) {
     if (node == 0) {
-        return lbl_805E07A0;
+        return g_zeroVector;
     }
     if (node->GetHit() != 0) {
         return node->GetHit()->GetNormal();

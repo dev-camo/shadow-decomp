@@ -413,7 +413,7 @@ void EggLastMech::OnDamage(AttackCallbackParam &param) {
 
     if (param.field_0x54 == 1) {
         ApplyDamage(param);
-        Vector3 angles(lbl_805E07A0);
+        Vector3 angles(g_zeroVector);
         GetAngleXY(param.field_0x40, &angles.x, &angles.y);
         fn_801D2AFC(0, param.field_0x18, &angles, 0x225, &GetFrameTime()->scale);
     } else {
@@ -521,7 +521,7 @@ Vector3 EggLastMech::GetVectorToPlayer() {
     if (boost::shared_ptr<CharInfo> player = GetPlayer().lock()) {
         return player->m_position - m_position;
     }
-    return lbl_805E07A0;
+    return g_zeroVector;
 }
 
 /* The frames that the missiles start from, by shot index. */
@@ -565,7 +565,7 @@ void EggLastMech::FireMissile(SlotSide side, int index) {
             /* The argument is an int: passing the bool side == SLOT_SIDE_BOSS masks it to 8 bits
              * (rlwinm) where the original only shifts the comparison result (srwi). */
             UnkParams_80051D10 params(owner, lockon, side == SLOT_SIDE_BOSS ? 1 : 0, position,
-                                      direction, lbl_805E07A0);
+                                      direction, g_zeroVector);
             lbl_8051DDDC.create(&params);
             m_effectController->PlaySoundAtMech(0x201E);
             AudioManager::Instance()->Play(0x201D, 0, 0);

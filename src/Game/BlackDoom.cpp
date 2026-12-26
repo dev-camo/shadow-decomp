@@ -106,21 +106,21 @@ void BlackDoom::Init() {
         m_varParam.AddCtrlUnit(new BossCtrlUnit_CheckFirstDamage(&m_varParam, 252, 0));
         for (int i = 0; i < 4; i++) {
             m_varParam.AddCtrlUnit(new BossCtrlUnit_StageObject(
-                &m_varParam, &positions[i], &lbl_805E07A0, 70.0f, 8, -1, "S0610_ZN036.ADB"));
+                &m_varParam, &positions[i], &g_zeroVector, 70.0f, 8, -1, "S0610_ZN036.ADB"));
         }
         break;
     case 616:
         m_varParam.AddCtrlUnit(new BossCtrlUnit_CheckFirstDamage(&m_varParam, 370, 0));
         for (int i = 0; i < 4; i++) {
             m_varParam.AddCtrlUnit(new BossCtrlUnit_StageObject(&m_varParam, &positions[i],
-                                                                &lbl_805E07A0, 70.0f, 9, 10, 0));
+                                                                &g_zeroVector, 70.0f, 9, 10, 0));
         }
         break;
     case 617:
         m_varParam.AddCtrlUnit(new BossCtrlUnit_CheckFirstDamage(&m_varParam, 384, 0));
         for (int i = 0; i < 4; i++) {
             m_varParam.AddCtrlUnit(new BossCtrlUnit_StageObject(
-                &m_varParam, &positions[i], &lbl_805E07A0, 70.0f, 11, -1, "S0617_ZN061.ADB"));
+                &m_varParam, &positions[i], &g_zeroVector, 70.0f, 11, -1, "S0617_ZN061.ADB"));
         }
         break;
     }

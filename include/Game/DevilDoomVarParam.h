@@ -232,7 +232,7 @@ class DevilDoomVarParam : public BossVarParam {
     DevilDoomVarParam() {
         m_charInfo = boost::shared_ptr<BossCharInfo>(new BossCharInfo(CharInfo::ID_DEVIL_DOOM));
         field_0x24 = 0.0f;
-        field_0x48 = lbl_805E07A0;
+        field_0x48 = g_zeroVector;
         field_0x18C = 1;
         field_0x18D = 0;
         field_0x200 = 0.0f;
@@ -248,7 +248,7 @@ class DevilDoomVarParam : public BossVarParam {
         field_0x199 = 0;
         field_0x19A = 0;
         field_0x204[0] = 0.0f;
-        field_0x204[1] = lbl_805FAD38;
+        field_0x204[1] = g_pi;
         field_0x19C = 0;
         field_0x1A4 = 0.0f;
         m_psychoObjects[1] = 0;

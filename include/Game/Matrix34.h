@@ -115,7 +115,8 @@ inline Vector3 operator*(const Matrix34 &matrix, const Vector3 &point) {
     return matrix.TransformPoint(point);
 }
 
-extern Matrix34 lbl_805E0720; /* identity */
-extern Matrix34 lbl_805E0750; /* zero */
+/* The identity and the matrix of zeros, both built at startup (names inferred). */
+extern Matrix34 g_identityMatrix;
+extern Matrix34 g_zeroMatrix;
 
 #endif

@@ -124,7 +124,7 @@ static void AimNinjaArm(_stMtnCallbackParam *data) {
         Vector3 local(body.Inverse() * target);
         Vector3 direction(local.Normalized());
         angles = ForwardToAngles(direction);
-        float toRadians = lbl_805FAD38 / 180.0f;
+        float toRadians = g_pi / 180.0f;
         if (angles.x > 30.0f * toRadians) {
             angles.x = 30.0f * toRadians;
         } else if (angles.x < -(30.0f * toRadians)) {
@@ -247,7 +247,7 @@ Vector3 BkNinja::FindPositionAround(const Vector3 &center, float radius) {
     //! already a world position, is turned about the world's origin and moved by center again.
     Vector3 point(0.0f, 0.0f, -radius);
     for (int i = 0; i < 10; i++) {
-        point = RotateY(point, RandomRange(0.0f, 2.0f * lbl_805FAD38));
+        point = RotateY(point, RandomRange(0.0f, 2.0f * g_pi));
         point += center;
         if (!m_boundary.fn_801A6944(point)) {
             point -= *fn_80198BD8(this);

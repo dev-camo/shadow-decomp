@@ -130,7 +130,7 @@ static bool SweepSphere(Vector3 *outNormal, u32 normalMask, u32 includeMask, u32
     }
 
     float normalCount = 0.0f;
-    Vector3 bestNormal(lbl_805E07A0);
+    Vector3 bestNormal(g_zeroVector);
     float bestNormalCount = 0.0f;
     if (outMoveRecord != NULL) {
         outMoveRecord->ClearTarget();
@@ -755,8 +755,8 @@ CHECK_SIZEOF(PlayerCharaColliImpl, 0x2C);
 PlayerCharaColliImpl::PlayerCharaColliImpl(const boost::shared_ptr<PlayerBase> &player)
     : m_player(player), m_attackCount(0) {
     UnkWorld_80021B08 *world = WorldSingleton::Instance();
-    m_collision = world->fn_800C799C(Vector3(0.0f, 0.0f, 0.0f), lbl_805E07B8, ROTATE_ORDER_XYZ,
-                                     0x302, 2, 0, m_player, lbl_805E07A0, lbl_805E07B8,
+    m_collision = world->fn_800C799C(Vector3(0.0f, 0.0f, 0.0f), g_zeroRotation, ROTATE_ORDER_XYZ,
+                                     0x302, 2, 0, m_player, g_zeroVector, g_zeroRotation,
                                      ROTATE_ORDER_XYZ, 10.0f, 1.1f * m_player->GetRadius());
     m_attack = world->fn_800C4374(m_collision);
     boost::shared_ptr<CharaColliAttack> attack = m_attack.lock();

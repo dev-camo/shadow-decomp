@@ -208,7 +208,7 @@ void DriveVehicle::GetSeatTransform(Vector3 *position, UnkRotation3 *rotation) {
     boost::shared_ptr<Vehicle::TVehicleBase> vehicle = m_vehicle.lock();
     if (vehicle.get() != 0) {
         vehicle->GetPosition(position, rotation);
-        Matrix34 mat(lbl_805E0720);
+        Matrix34 mat(g_identityMatrix);
         mat.RotateY(rotation->y);
         mat.RotateX(rotation->x);
         mat.RotateZ(rotation->z);

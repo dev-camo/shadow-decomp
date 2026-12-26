@@ -91,7 +91,7 @@ void fn_801963D0(_stMtnCallbackParam *data) {
         Vector3 local(body.Inverse() * target);
         Vector3 direction(local.Normalized());
         angles = ForwardToAngles(direction);
-        float toRadians = lbl_805FAD38 / 180.0f;
+        float toRadians = g_pi / 180.0f;
         if (angles.x > 20.0f * toRadians) {
             angles.x = 30.0f * toRadians;
         } else if (angles.x < -(30.0f * toRadians)) {
@@ -196,7 +196,7 @@ Vector3 GunRobot::GetWaitActPosition(WaitActPointIndex index) const {
         break;
     case WAIT_ACT_RANDOM_POS: {
         float radius = RandomRange(-m_setData.pos1.actionTime, m_setData.pos1.actionTime);
-        position += RotateY(Vector3(radius, 0.0f, 0.0f), RandomRange(0.0f, lbl_805FAD38));
+        position += RotateY(Vector3(radius, 0.0f, 0.0f), RandomRange(0.0f, g_pi));
         break;
     }
     }
@@ -265,7 +265,7 @@ void GunRobot::fn_8019B3A8(float dt) {
             m_effect.lock()->RequestStop();
         }
     } else if (m_effect.expired()) {
-        m_effect = fn_801A1E8C(fn_8017C690(this), &lbl_805E07A0, 0x88);
+        m_effect = fn_801A1E8C(fn_8017C690(this), &g_zeroVector, 0x88);
         fn_8019AA40(this, 0x601E, true);
     }
     field_0x2E5 = false;

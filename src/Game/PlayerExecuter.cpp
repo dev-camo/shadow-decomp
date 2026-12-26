@@ -173,7 +173,7 @@ void Executer::OnCommand(CharCommand *command) {
         break;
     case 3: {
         command->fn_801D9CFC(m_player);
-        Matrix34 matrix = lbl_805E0720;
+        Matrix34 matrix = g_identityMatrix;
         matrix.RotateY(m_player->m_rotation.y);
         matrix.RotateX(m_player->m_rotation.x);
         matrix.RotateZ(m_player->m_rotation.z);

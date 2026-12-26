@@ -92,7 +92,7 @@ void SetBKTank::Initialize() {
     }
 
     boost::shared_ptr<CharaColliBase> probe =
-        WorldSingleton::Instance()->fn_800C7DEC(m_charInfo, 56.0f, 0x100000, 5, 0, lbl_805E07A0);
+        WorldSingleton::Instance()->fn_800C7DEC(m_charInfo, 56.0f, 0x100000, 5, 0, g_zeroVector);
 
     m_handle = fn_8015B8C4(probe);
     m_handle->ClearFlags(2);
@@ -553,7 +553,7 @@ Matrix34 SetBKTank::GetNodeMatrix() {
         MotionMatrixToMatrix34(&matrix, &transform->matrix);
         return matrix;
     }
-    return lbl_805E0720;
+    return g_identityMatrix;
 }
 
 /* The descriptor's load hook: adds the model file to the list of resources to load (name and

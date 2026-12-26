@@ -191,7 +191,7 @@ void Unk8019F85C::fn_8019F74C() {
         field_0x24 = std::atan2(-field_0xC.x, -field_0xC.z);
     } else {
         field_0x1C = 0.0f;
-        field_0x20 = lbl_805FAD38;
+        field_0x20 = g_pi;
         field_0x24 = fn_8017C684(field_0x0)->y;
     }
 }

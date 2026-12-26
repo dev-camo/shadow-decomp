@@ -70,7 +70,7 @@ void ScatteringRing::Create(UnkScatterRecord_800B7E40 &record, bool arg1) {
     float angleStep = DegreesToRadians(360.0f / num);
     Matrix34 matrix;
 
-    matrix = lbl_805E0720;
+    matrix = g_identityMatrix;
 
     RpClump *clump =
         static_cast<RpClump *>(ResourceManager::Instance()->GetData(RESOURCE_COMMON_GADGET, 0x7C));
@@ -125,7 +125,7 @@ ScatteringRing::ScatteringRing(Task *parent, const UnkRingParams_8011B170 &param
                                 "ScatteringRing");
     m_layer->m_drawCallback = RenderDrawCallback(boost::bind(&ScatteringRing::OnDraw, this, _1));
     m_probe = WorldSingleton::Instance()->fn_800C7EA8(m_param.position, 5.0f, 0x40000, 0xA, 0,
-                                                      lbl_805EE698, lbl_805E07A0);
+                                                      lbl_805EE698, g_zeroVector);
     m_target = fn_801E7128(m_charInfo, 0x180);
     m_flags.Clear();
     m_time = 10.0f;

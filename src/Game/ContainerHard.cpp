@@ -165,7 +165,7 @@ void ContainerHard::SetTransform(const Vector3 *position, const UnkRotation3 *ro
     if (m_model.get() != 0) {
         Matrix34 matrix;
 
-        matrix = lbl_805E0720;
+        matrix = g_identityMatrix;
         matrix.Translate(*position);
         matrix.RotateY(rotation->y);
         matrix.RotateX(rotation->x);

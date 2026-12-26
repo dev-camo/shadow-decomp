@@ -40,7 +40,7 @@ RangeSphere::RangeSphere(const UnkRangeDesc_80037668 &desc, const Vector3 *posit
     : RangeBase(0, *position, desc.field_0x8, desc.field_0xC, owner),
       field_0x2C(*static_cast<const UnkSphere_80035CEC *>(desc.shape.data)) {
     UnkSlot21();
-    UnkSlot18(position, &lbl_805E07B8, ROTATE_ORDER_XYZ);
+    UnkSlot18(position, &g_zeroRotation, ROTATE_ORDER_XYZ);
     UnkSlot20();
 }
 
@@ -196,7 +196,7 @@ void RangeSphere::UnkSlot7(const Vector3 *vector) {
     UnkSlot5(&center);
     if (field_0x24.lock()) {
         CharaColli::CharaColliBase *owner = field_0x24.lock().get();
-        UnkSlot18(owner->GetPosition(), &lbl_805E07B8, ROTATE_ORDER_XYZ);
+        UnkSlot18(owner->GetPosition(), &g_zeroRotation, ROTATE_ORDER_XYZ);
     }
     UnkSlot8(vector->x * UnkSlot22(), 0.0f, 0.0f);
 }
@@ -360,7 +360,7 @@ void RangeSphere::UnkSlot5(const Vector3 *center) {
     UnkSlot21();
     if (field_0x24.lock()) {
         CharaColli::CharaColliBase *owner = field_0x24.lock().get();
-        UnkSlot18(owner->GetPosition(), &lbl_805E07B8, ROTATE_ORDER_XYZ);
+        UnkSlot18(owner->GetPosition(), &g_zeroRotation, ROTATE_ORDER_XYZ);
     }
 }
 
@@ -369,7 +369,7 @@ void RangeSphere::UnkSlot23(float radius) {
 }
 
 const UnkRotation3 *RangeSphere::UnkSlot2() {
-    return &lbl_805E07B8;
+    return &g_zeroRotation;
 }
 
 Vector3 RangeSphere::UnkSlot1() {
@@ -377,7 +377,7 @@ Vector3 RangeSphere::UnkSlot1() {
 }
 
 UnkRotation3 RangeSphere::UnkSlot0() {
-    return lbl_805E07B8;
+    return g_zeroRotation;
 }
 
 } // namespace Range

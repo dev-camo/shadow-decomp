@@ -180,8 +180,8 @@ void AttackImpl::CreateCollision() {
     if (m_colli) {
         DestroyCollision();
     }
-    m_colli = world->fn_800C7EA8(lbl_805E07A0, param.radius, 0x40000, 3, 0,
-                                 m_player->m_options->GetOption(param.optionIndex), lbl_805E07A0);
+    m_colli = world->fn_800C7EA8(g_zeroVector, param.radius, 0x40000, 3, 0,
+                                 m_player->m_options->GetOption(param.optionIndex), g_zeroVector);
     m_colli->SetField0x2C(1);
     m_attack = world->fn_800C4374(m_colli);
     boost::shared_ptr<CharaColliAttack> attack = m_attack.lock();

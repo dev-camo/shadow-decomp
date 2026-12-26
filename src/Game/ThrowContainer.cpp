@@ -62,7 +62,7 @@ Container::Container(const boost::weak_ptr<CharInfo> &owner,
                      const Vector3 *velocity, const Vector3 &acceleration, ScoreId scoreId,
                      float spin, float scale, float range)
     : ThrowObject(owner, *position, *velocity, acceleration, s_radius, range),
-      m_rotation(lbl_805E0720) {
+      m_rotation(g_identityMatrix) {
     m_model = model;
     m_modelIndex = modelIndex;
     m_select = select;
@@ -82,7 +82,7 @@ Container::~Container() {}
 void Container::Update(float dt) {
     ThrowObject::Update(dt);
 
-    Matrix34 turn = lbl_805E0720;
+    Matrix34 turn = g_identityMatrix;
 
     turn.RotateX(m_spin * dt);
 

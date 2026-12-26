@@ -165,7 +165,7 @@ void LightDash::Update(float dt) {
 
 boost::weak_ptr<Target> LightDash::FindNextTarget(const Vector3 &position,
                                                   const Vector3 &direction) {
-    float coneLimit = std::cos(45.0f * (lbl_805FAD38 / 180.0f));
+    float coneLimit = std::cos(45.0f * (g_pi / 180.0f));
     Vector3 origin;
     origin = position + direction * MetersToUnits(0.1f);
     boost::weak_ptr<Target> found =

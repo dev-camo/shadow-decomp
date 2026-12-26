@@ -255,18 +255,18 @@ TObjEffCrash3DChildObj::TObjEffCrash3DChildObj(Task *parent, const Vector3 *orig
     field_0x58 = 1.0f;
     m_groundY = groundY;
     random = s_random->fn_8040CB58();
-    m_angularVelocity.x = 0.1f * (random - 0.5f) * (lbl_805FAD38 / 180.0f);
+    m_angularVelocity.x = 0.1f * (random - 0.5f) * (g_pi / 180.0f);
     random = s_random->fn_8040CB58();
-    m_angularVelocity.y = 0.06f * (random - 0.5f) * (lbl_805FAD38 / 180.0f);
+    m_angularVelocity.y = 0.06f * (random - 0.5f) * (g_pi / 180.0f);
     random = s_random->fn_8040CB58();
-    m_angularVelocity.z = 0.05f * (random - 0.5f) * (lbl_805FAD38 / 180.0f);
+    m_angularVelocity.z = 0.05f * (random - 0.5f) * (g_pi / 180.0f);
 
     switch (kind) {
     case 1: {
         random = s_random->fn_8040CB58();
-        m_rotation.x = 90.0f * (36.0f * (2.0f * (random - 0.5f))) * (lbl_805FAD38 / 180.0f);
+        m_rotation.x = 90.0f * (36.0f * (2.0f * (random - 0.5f))) * (g_pi / 180.0f);
         random = s_random->fn_8040CB58();
-        float yaw = 90.0f * (36.0f * (2.0f * (random - 0.5f))) * (lbl_805FAD38 / 180.0f);
+        float yaw = 90.0f * (36.0f * (2.0f * (random - 0.5f))) * (g_pi / 180.0f);
         m_rotation.y = rotation->y + yaw;
         m_rotation.z = 0.0f;
         Matrix34 matrix;
@@ -274,11 +274,11 @@ TObjEffCrash3DChildObj::TObjEffCrash3DChildObj(Task *parent, const Vector3 *orig
         matrix.Translate(m_position);
         matrix.RotateY(rotation->y);
         random = s_random->fn_8040CB58();
-        float angle = 30.0f * (2.0f * (random - 0.5f)) * (lbl_805FAD38 / 180.0f);
+        float angle = 30.0f * (2.0f * (random - 0.5f)) * (g_pi / 180.0f);
         random = s_random->fn_8040CB58();
         matrix.RotateY(angle + 16384.0f * (180.0f * (random - 0.5f)));
         random = s_random->fn_8040CB58();
-        angle = 30.0f * (2.0f * (random - 0.5f)) * (lbl_805FAD38 / 180.0f);
+        angle = 30.0f * (2.0f * (random - 0.5f)) * (g_pi / 180.0f);
         random = s_random->fn_8040CB58();
         matrix.RotateX(angle + 16384.0f * (180.0f * (random - 0.5f)));
         Vector3 offset(0.0f, height, 0.0f);
@@ -287,16 +287,16 @@ TObjEffCrash3DChildObj::TObjEffCrash3DChildObj(Task *parent, const Vector3 *orig
     }
     case 0: {
         random = s_random->fn_8040CB58();
-        m_rotation.x = 360.0f * (2.0f * (random - 0.5f)) * (lbl_805FAD38 / 180.0f);
+        m_rotation.x = 360.0f * (2.0f * (random - 0.5f)) * (g_pi / 180.0f);
         random = s_random->fn_8040CB58();
-        m_rotation.y = 360.0f * (2.0f * (random - 0.5f)) * (lbl_805FAD38 / 180.0f);
+        m_rotation.y = 360.0f * (2.0f * (random - 0.5f)) * (g_pi / 180.0f);
         m_rotation.z = 0.0f;
         Matrix34 matrix = Matrix34::Translation(m_position);
         matrix.RotateY(rotation->y);
         random = s_random->fn_8040CB58();
-        matrix.RotateY(360.0f * (2.0f * (random - 0.5f)) * (lbl_805FAD38 / 180.0f));
+        matrix.RotateY(360.0f * (2.0f * (random - 0.5f)) * (g_pi / 180.0f));
         random = s_random->fn_8040CB58();
-        matrix.RotateX(360.0f * (2.0f * (random - 0.5f)) * (lbl_805FAD38 / 180.0f));
+        matrix.RotateX(360.0f * (2.0f * (random - 0.5f)) * (g_pi / 180.0f));
         Vector3 offset(0.0f, height, 0.0f);
         m_position = matrix * offset;
         break;
@@ -555,11 +555,11 @@ TObjEffCrash3DRChildObj::TObjEffCrash3DRChildObj(Task *parent, const Vector3 *or
     field_0x64 = 1.0f;
     m_groundY = groundY;
     float random = s_random->fn_8040CB58();
-    m_angularVelocity.x = (2.0f * random - 1.0f) * (lbl_805FAD38 / 180.0f);
+    m_angularVelocity.x = (2.0f * random - 1.0f) * (g_pi / 180.0f);
     random = s_random->fn_8040CB58();
-    m_angularVelocity.y = (2.0f * random - 1.0f) * (lbl_805FAD38 / 180.0f);
+    m_angularVelocity.y = (2.0f * random - 1.0f) * (g_pi / 180.0f);
     random = s_random->fn_8040CB58();
-    m_angularVelocity.z = (2.0f * random - 1.0f) * (lbl_805FAD38 / 180.0f);
+    m_angularVelocity.z = (2.0f * random - 1.0f) * (g_pi / 180.0f);
 
     Matrix34 matrix = Matrix34::Translation(*origin);
     switch (m_rotateOrder) {

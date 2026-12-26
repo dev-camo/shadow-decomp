@@ -127,7 +127,7 @@ static void LaunchFromModel1(boost::shared_ptr<CharInfo> hit, void *arg) {
 
     Matrix34 matrix;
 
-    matrix = lbl_805E0720;
+    matrix = g_identityMatrix;
     matrix.RotateY(gongInfo->m_rotation.y);
     matrix.RotateX(gongInfo->m_rotation.x);
     matrix.RotateZ(gongInfo->m_rotation.z);

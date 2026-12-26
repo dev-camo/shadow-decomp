@@ -303,7 +303,7 @@ void GetAngleXY(const Vector3 &direction, float *pitch, float *yaw) {
         angle = std::atan2(-direction.y * trig, direction.z);
     }
     if (trig < 0.0f) {
-        angle += (angle < 0.0f) ? lbl_805FAD38 : -lbl_805FAD38;
+        angle += (angle < 0.0f) ? g_pi : -g_pi;
     }
     *pitch = angle;
 }
@@ -322,7 +322,7 @@ void GetAngleXZ(const Vector3 *direction, float *pitch, float *roll) {
         angle = std::atan2(direction->z * trig, direction->y);
     }
     if (trig < 0.0f) {
-        angle += (angle < 0.0f) ? lbl_805FAD38 : -lbl_805FAD38;
+        angle += (angle < 0.0f) ? g_pi : -g_pi;
     }
     *pitch = angle;
 }

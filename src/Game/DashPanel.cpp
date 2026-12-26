@@ -63,7 +63,7 @@ static void LaunchChar(boost::shared_ptr<CharInfo> hit, void *arg) {
 
     Matrix34 matrix;
 
-    matrix = lbl_805E0720;
+    matrix = g_identityMatrix;
     matrix.RotateY(panelInfo->m_rotation.y);
     matrix.RotateX(panelInfo->m_rotation.x);
     matrix.RotateZ(panelInfo->m_rotation.z);
@@ -160,7 +160,7 @@ void DashPanel::ResetFromOwner(SetAdapter *owner) {
         /* Queues a debug line from the panel along its forward direction (behaviour inferred). */
         Matrix34 matrix;
 
-        matrix = lbl_805E0720;
+        matrix = g_identityMatrix;
         matrix.Translate(m_charInfo->m_position);
         matrix.RotateY(m_charInfo->m_rotation.y);
         matrix.RotateX(m_charInfo->m_rotation.x);
@@ -185,7 +185,7 @@ void DashPanel::UpdateModelMatrix() {
     if (m_model.get() != 0) {
         Matrix34 matrix;
 
-        matrix = lbl_805E0720;
+        matrix = g_identityMatrix;
         matrix.Translate(m_charInfo->m_position);
         matrix.RotateY(m_charInfo->m_rotation.y);
         matrix.RotateX(m_charInfo->m_rotation.x);

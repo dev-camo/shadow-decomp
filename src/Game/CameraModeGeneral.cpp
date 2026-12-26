@@ -183,11 +183,11 @@ UnkGeneralState_801C4594::UnkGeneralState_801C4594(const UnkCameraModeParams_800
       field_0x10((params->m_modeFlag & CAMERA_MODE_FLAG_USE_DEFAULT_PARAM) ? &s_default4
                                                                            : &params->m_float[4]),
       field_0x14(index), field_0x18(NULL), field_0x70(mode), field_0xDC(0), field_0xE0(0),
-      field_0xE4(0), field_0xE8(lbl_805E07A0), field_0xF4(0.0f), field_0xF8(0.0f),
+      field_0xE4(0), field_0xE8(g_zeroVector), field_0xF4(0.0f), field_0xF8(0.0f),
       field_0xFC(*field_0x10), field_0x100(0.0f, 1.0f, 0.0f), field_0x10C(0.0f), field_0x110(0.0f),
       field_0x114(0.0f), field_0x118(s_unk805EF898), field_0x120(s_unk805EF898),
-      field_0x128(lbl_805F1358), field_0x130(0.0f), field_0x134(0.0f), field_0x138(lbl_805F1358),
-      field_0x140(lbl_805E07A0), field_0x14C(0.0f) {
+      field_0x128(g_zeroVector2), field_0x130(0.0f), field_0x134(0.0f), field_0x138(g_zeroVector2),
+      field_0x140(g_zeroVector), field_0x14C(0.0f) {
     field_0x18 = static_cast<PJSCameraTargetInfo *>(
         UnkManager_80009548::Instance()->GetTargetInfo(field_0x14));
 }
@@ -233,7 +233,7 @@ void UnkGeneralState_801C4594::fn_801C4344(SonicteamUSA::System::Camera::CameraR
 }
 
 void UnkGeneralState_801C4594::fn_801C4304() {
-    field_0x140 = lbl_805E07A0;
+    field_0x140 = g_zeroVector;
     field_0x14C = 0.0f;
 }
 
@@ -450,7 +450,7 @@ void UnkGeneralState_801C4594::fn_801C3994(float dt) {
         }
         field_0xE0.Set(4);
     }
-    field_0x138 = lbl_805F1358;
+    field_0x138 = g_zeroVector2;
 }
 
 void UnkGeneralState_801C4594::fn_801C36FC(Vector3 *start, float dt) {
@@ -551,7 +551,7 @@ bool UnkGeneralState_801C4594::fn_801C33CC() {
 
     const float step = DegreesToRadians(30.0f);
 
-    for (float angle = step; angle < lbl_805FAD38; angle += step) {
+    for (float angle = step; angle < g_pi; angle += step) {
         for (int i = 0; i < 2; i++) {
             float sign = i == 0 ? 1.0f : -1.0f;
             Matrix34 rotation(AxisAngleToMatrix(field_0x18->field_0x30, angle * sign));

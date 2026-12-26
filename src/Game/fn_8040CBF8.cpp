@@ -3,7 +3,7 @@
 #include "Game/Vector2.h"
 #include <cmath>
 
-Vector2 lbl_805F1358(0.0f, 0.0f);
+Vector2 g_zeroVector2(0.0f, 0.0f);
 
 void Vector2::Add(const Vector2 &other) {
     x += other.x;
@@ -26,7 +26,7 @@ void Vector2::Normalize() {
     float length = Length();
 
     if (length < 1e-6f) {
-        *this = lbl_805F1358;
+        *this = g_zeroVector2;
     } else {
         x /= length;
         y /= length;

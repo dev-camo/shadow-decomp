@@ -90,8 +90,8 @@ class BkWormBase : public EnemyWalkerCommon {
      * without testing it (behaviour inferred). */
     void fn_80192394();
     /* When frame is not null, passes kind and a parameter block to fn_80051C34: the enemy's weak
-     * pointer at 0x38 as owner, target, 1, the frame's translation, the frame applied to
-     * (0, 0, -1) and lbl_805E07A0 (behaviour inferred). */
+     * pointer at 0x38 as owner, target, 1, the frame's translation, the frame applied to (0, 0, -1)
+     * and g_zeroVector (behaviour inferred). */
     void fn_80192608(Matrix34 *frame, const boost::shared_ptr<Weapon::LockonTarget> &target,
                      int kind);
     /* Requests a stop of effect index of field_0x2A0 when its weak pointer still locks. */

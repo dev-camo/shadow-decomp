@@ -91,7 +91,7 @@ void ElecWakka::UpdateModelMatrix() {
 void ElecWakka::Rotate(float dt) {
     float turns = 0.5f;
 
-    m_charInfo->m_rotation.y += dt * (2.0f * lbl_805FAD38 * turns);
+    m_charInfo->m_rotation.y += dt * (2.0f * g_pi * turns);
 }
 
 void ElecWakka::Initialize() {

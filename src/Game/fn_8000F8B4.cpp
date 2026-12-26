@@ -61,11 +61,10 @@ void fn_80010010(const UnkCameraMotion_80012510 *motion, float time, const Vecto
     }
     UnkManager_80009548::Instance()->SetPoints(start, end, 0);
     if (sample.m_flags & 0x40) {
-        UnkManager_80009548::Instance()->SetRoll(sample.field_0x18 * lbl_805FAD38 / 32768.0f, 0);
+        UnkManager_80009548::Instance()->SetRoll(sample.field_0x18 * g_pi / 32768.0f, 0);
     }
     if (sample.m_flags & 0x80) {
-        UnkManager_80009548::Instance()->SetViewAngle(sample.field_0x1C * lbl_805FAD38 / 32768.0f,
-                                                      0);
+        UnkManager_80009548::Instance()->SetViewAngle(sample.field_0x1C * g_pi / 32768.0f, 0);
     }
 }
 }
@@ -105,10 +104,10 @@ void fn_8000FBFC(boost::shared_ptr<SonicteamUSA::System::Camera::CameraMode> mod
         end.z = sample.m_end.z;
     }
     if (sample.m_flags & 0x40) {
-        roll = sample.field_0x18 * lbl_805FAD38 / 32768.0f;
+        roll = sample.field_0x18 * g_pi / 32768.0f;
     }
     if (sample.m_flags & 0x80) {
-        mode->SetViewAngle(sample.field_0x1C * lbl_805FAD38 / 32768.0f);
+        mode->SetViewAngle(sample.field_0x1C * g_pi / 32768.0f);
     }
 
     Vector3 up(0.0f, 1.0f, 0.0f);

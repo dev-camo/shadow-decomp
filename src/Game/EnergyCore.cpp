@@ -106,7 +106,7 @@ EnergyCore::EnergyCore() {
         CreateGadgetCharInfo(CharInfo::ID_ENERGY_CORE, CharInfo::CATEGORY_GADGET, "EnergyCore");
 
     boost::shared_ptr<CharaColliBase> probe =
-        WorldSingleton::Instance()->fn_800C7DEC(m_charInfo, 10.0f, 0, 10, 0, lbl_805E07A0);
+        WorldSingleton::Instance()->fn_800C7DEC(m_charInfo, 10.0f, 0, 10, 0, g_zeroVector);
     m_handle = fn_8015B8C4(probe);
 
     m_handle->field_0x0 =

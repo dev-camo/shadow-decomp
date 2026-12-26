@@ -61,18 +61,18 @@ DevilDoomCtrlUnit_BitAttackControl::DevilDoomCtrlUnit_BitAttackControl(DevilDoom
         m_timer = m_devilDoomParam->m_params.field_0xCC - m_devilDoomParam->m_params.field_0x98;
         for (group = 0; group < 3; group++) {
             entry = &m_devilDoomParam->m_bitGroups[group];
-            entry->m_position = lbl_805E07A0;
+            entry->m_position = g_zeroVector;
             entry->m_position.y = s_patternHeights[group];
             entry->m_rotation.z = 0.0f;
             entry->m_rotation.x = 0.0f;
             entry->m_scale = Vector3(1.0f, 1.0f, 1.0f);
             entry->m_blend = 0.0f;
             slots = entry->m_slots;
-            matrix = lbl_805E0720;
+            matrix = g_identityMatrix;
             for (slot = 0; slot < 8; slot++) {
                 slots[slot].m_position = matrix * Vector3(0.0f, 0.0f, s_groupRadii[2]);
                 slots[slot].m_blend = 0.0f;
-                matrix.RotateY(2.0f * lbl_805FAD38 / 8.0f);
+                matrix.RotateY(2.0f * g_pi / 8.0f);
             }
         }
         break;
@@ -81,20 +81,20 @@ DevilDoomCtrlUnit_BitAttackControl::DevilDoomCtrlUnit_BitAttackControl(DevilDoom
          * angle between two bits. */
         for (group = 0; group < 3; group++) {
             entry = &m_devilDoomParam->m_bitGroups[group];
-            entry->m_position = lbl_805E07A0;
+            entry->m_position = g_zeroVector;
             entry->m_position.y = 0.0f;
             entry->m_rotation.z = 0.0f;
             entry->m_rotation.x = 0.0f;
             entry->m_scale = Vector3(1.0f, 1.0f, 1.0f);
             entry->m_blend = 0.0f;
-            int turns = (int)(entry->m_rotation.y / (2.0f * lbl_805FAD38 / 8.0f));
-            entry->m_rotation.y = 2.0f * lbl_805FAD38 / 8.0f * (turns + group / 3.0f);
+            int turns = (int)(entry->m_rotation.y / (2.0f * g_pi / 8.0f));
+            entry->m_rotation.y = 2.0f * g_pi / 8.0f * (turns + group / 3.0f);
             slots = entry->m_slots;
-            matrix = lbl_805E0720;
+            matrix = g_identityMatrix;
             for (slot = 0; slot < 8; slot++) {
                 slots[slot].m_position = matrix * Vector3(0.0f, 0.0f, s_groupRadii[1]);
                 slots[slot].m_blend = 0.0f;
-                matrix.RotateY(2.0f * lbl_805FAD38 / 8.0f);
+                matrix.RotateY(2.0f * g_pi / 8.0f);
             }
         }
         break;
@@ -204,7 +204,7 @@ void DevilDoomCtrlUnit_BitAttackControl::Finish() {
     int slot;
     for (group = 0; group < 3; group++) {
         UnkDevilDoomEntry_8030C820 *entry = &m_devilDoomParam->m_bitGroups[group];
-        entry->m_position = lbl_805E07A0;
+        entry->m_position = g_zeroVector;
         entry->m_position.y = s_groupHeights[group];
         entry->m_rotation.z = 0.0f;
         entry->m_rotation.x = 0.0f;
@@ -212,12 +212,12 @@ void DevilDoomCtrlUnit_BitAttackControl::Finish() {
         entry->m_blend = 0.0f;
         entry->m_hold = 0;
         UnkDevilDoomSubEntry_8030C868 *slots = entry->m_slots;
-        Matrix34 matrix(lbl_805E0720);
+        Matrix34 matrix(g_identityMatrix);
         for (slot = 0; slot < 8; slot++) {
             slots[slot].m_position = matrix * Vector3(0.0f, 0.0f, s_groupRadii[group]);
             slots[slot].m_blend = 0.0f;
             slots[slot].m_recall = 1;
-            matrix.RotateY(2.0f * lbl_805FAD38 / 8.0f);
+            matrix.RotateY(2.0f * g_pi / 8.0f);
         }
     }
     m_devilDoomParam->field_0x628 = 4;
@@ -237,12 +237,12 @@ DevilDoomCtrlUnit_BitGroupControl::DevilDoomCtrlUnit_BitGroupControl(DevilDoomVa
 #endif
     UnkDevilDoomEntry_8030C820 *entry = &m_devilDoomParam->m_bitGroups[m_index];
     entry->m_blend = 1.0f;
-    entry->m_position = entry->m_rotation = lbl_805E07A0;
+    entry->m_position = entry->m_rotation = g_zeroVector;
     entry->m_scale = Vector3(1.0f, 1.0f, 1.0f);
     entry->m_position.y = s_groupHeights[m_index];
     entry->m_hold = 0;
     UnkDevilDoomSubEntry_8030C868 *slots = entry->m_slots;
-    Matrix34 matrix(lbl_805E0720);
+    Matrix34 matrix(g_identityMatrix);
     for (int slot = 0; slot < 8; slot++) {
         slots[slot].m_position = matrix * Vector3(0.0f, 0.0f, s_groupRadii[m_index]);
         slots[slot].m_blend = 0.0f;
@@ -250,9 +250,9 @@ DevilDoomCtrlUnit_BitGroupControl::DevilDoomCtrlUnit_BitGroupControl(DevilDoomVa
         //! them. That Appear turns the bit's matrix by them first, and the first blend starts from
         //! that matrix; a bit waiting to appear also adds its spin to them.
 #ifndef SHADOW_MATCHING
-        slots[slot].m_rotation = lbl_805E07A0;
+        slots[slot].m_rotation = g_zeroVector;
 #endif
-        matrix.RotateY(2.0f * lbl_805FAD38 / 8.0f);
+        matrix.RotateY(2.0f * g_pi / 8.0f);
     }
 }
 
@@ -371,7 +371,7 @@ bool DevilDoomCtrlUnit_BitGroupControl::Update(float arg) {
     }
     m_position = position;
 
-    Matrix34 rotation(lbl_805E0720);
+    Matrix34 rotation(g_identityMatrix);
     rotation.RotateZ(entry->m_rotation.z);
     rotation.RotateY(entry->m_rotation.y);
     rotation.RotateX(entry->m_rotation.x);
@@ -386,7 +386,7 @@ bool DevilDoomCtrlUnit_BitGroupControl::Update(float arg) {
     }
     m_scale = scale;
 
-    entry->m_matrix = lbl_805E0720;
+    entry->m_matrix = g_identityMatrix;
     entry->m_matrix.Translate(m_devilDoomParam->m_charInfo->m_position + position);
     entry->m_matrix = entry->m_matrix * rotation;
     entry->m_matrix.Scale(scale);
@@ -405,7 +405,7 @@ DevilDoomCtrlUnit_Bit::DevilDoomCtrlUnit_Bit(DevilDoomVarParam *param, int group
     //! frame and tests it once the bit has appeared, and applies the spin before Appear sets it.
 #ifndef SHADOW_MATCHING
     m_timer = 0.0f;
-    m_spin = lbl_805E07A0;
+    m_spin = g_zeroVector;
 #endif
 }
 
@@ -623,7 +623,7 @@ bool DevilDoomCtrlUnit_Bit::Update(float arg) {
     if (blend < 0.0001) {
         m_previousPosition = m_position;
         m_previousRotation = m_matrix;
-        SetTranslation(&m_previousRotation, lbl_805E07A0);
+        SetTranslation(&m_previousRotation, g_zeroVector);
     }
     blend += arg / m_devilDoomParam->m_params.field_0x98;
     if (blend > 1.0f) {
@@ -637,7 +637,7 @@ bool DevilDoomCtrlUnit_Bit::Update(float arg) {
     m_position = position;
 
     place->m_rotation += arg * m_spin;
-    Matrix34 rotation(lbl_805E0720);
+    Matrix34 rotation(g_identityMatrix);
     rotation.RotateZ(place->m_rotation.z);
     rotation.RotateY(place->m_rotation.y);
     rotation.RotateX(place->m_rotation.x);
@@ -645,7 +645,7 @@ bool DevilDoomCtrlUnit_Bit::Update(float arg) {
         rotation = SlerpMatrix(&m_previousRotation, &rotation, blend);
     }
 
-    m_matrix = lbl_805E0720;
+    m_matrix = g_identityMatrix;
     m_matrix.Translate(m_devilDoomParam->m_bitGroups[m_group].m_matrix * position);
     m_matrix = m_matrix * rotation;
     place->m_blend = blend;
@@ -675,7 +675,7 @@ bool DevilDoomCtrlUnit_Bit::Appear() {
     }
     m_devilDoomParam->field_0x62C = m_devilDoomParam->m_params.field_0xB0;
     m_health = m_devilDoomParam->m_params.field_0x84;
-    m_matrix = lbl_805E0720;
+    m_matrix = g_identityMatrix;
 
     m_bodyEffect = Effect::PJS::EffectManagerPJS::Instance()->Create(
         boost::shared_ptr<EffectLaunchInfo>(m_devilDoomParam->field_0x6C), 6);
@@ -687,7 +687,7 @@ bool DevilDoomCtrlUnit_Bit::Appear() {
 
     UnkWorld_80021B08 *world = WorldSingleton::Instance();
     m_probe = world->fn_800C7EA8(GetTranslation(&m_matrix), 15.0f, 0x80, 4, 0, lbl_805EE698,
-                                 lbl_805E07A0);
+                                 g_zeroVector);
     if (m_probe) {
         m_probe->SetField0x2C(1);
 
@@ -867,7 +867,7 @@ void DevilDoomCtrlUnit_BitLaser::Init() {
     m_width = 0.0f;
     m_time = 0.0f;
     m_stopping = 0;
-    m_beamMatrix = m_matrix = lbl_805E0720;
+    m_beamMatrix = m_matrix = g_identityMatrix;
 
     m_beamEffect = Effect::PJS::EffectManagerPJS::Instance()->Create(
         boost::shared_ptr<EffectLaunchInfo>(m_devilDoomParam->field_0x6C), 0x1B);
@@ -885,9 +885,9 @@ void DevilDoomCtrlUnit_BitLaser::Init() {
     }
 
     UnkWorld_80021B08 *world = WorldSingleton::Instance();
-    m_probe =
-        world->fn_800C799C(m_start, lbl_805E07B8, ROTATE_ORDER_XYZ, 0, 4, 0, lbl_805EE698,
-                           lbl_805E07A0, lbl_805E07B8, ROTATE_ORDER_XYZ, 0.5f * m_length, m_width);
+    m_probe = world->fn_800C799C(m_start, g_zeroRotation, ROTATE_ORDER_XYZ, 0, 4, 0, lbl_805EE698,
+                                 g_zeroVector, g_zeroRotation, ROTATE_ORDER_XYZ, 0.5f * m_length,
+                                 m_width);
     if (m_probe) {
         m_probe->SetField0x2C(1);
 
@@ -945,7 +945,7 @@ bool DevilDoomCtrlUnit_BitLaser::Update(float arg) {
         right.Normalize();
     }
     up = Cross(forward, right);
-    m_matrix = lbl_805E0720;
+    m_matrix = g_identityMatrix;
     m_matrix.Translate(m_start);
     m_matrix.values[0][0] = right.x;
     m_matrix.values[1][0] = right.y;

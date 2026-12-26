@@ -101,13 +101,13 @@ class HeavyDog0410ModeCtrlUnit_START : public HeavyDog0410CtrlUnit {
         : BossCtrlUnit(param), HeavyDog0410CtrlUnit(param) {
         stMtnRequestSingleMotion(m_heavyDog0410Param->field_0x3C,
                                  m_heavyDog0410Param->field_0x44 + 4);
-        m_heavyDog0410Param->m_charInfo->m_position = lbl_805E07A0;
-        m_heavyDog0410Param->m_charInfo->m_rotation = lbl_805E07B8;
+        m_heavyDog0410Param->m_charInfo->m_position = g_zeroVector;
+        m_heavyDog0410Param->m_charInfo->m_rotation = g_zeroRotation;
         m_heavyDog0410Param->field_0x18 = 1;
         m_heavyDog0410Param->field_0x114 = 1;
         m_heavyDog0410Param->field_0x115 = 1;
         m_heavyDog0410Param->AddCtrlUnit(new BossCtrlUnit_PlayCameraMotion(
-            m_heavyDog0410Param, 14, &lbl_805E07A0, &lbl_805E07B8, 0.0f, 0.0f));
+            m_heavyDog0410Param, 14, &g_zeroVector, &g_zeroRotation, 0.0f, 0.0f));
         m_heavyDog0410Param->field_0x1A = 0;
         UnkManager_80109D64::Instance()->EntryMessage(223, 0, 0, 0);
         CreateCsdOneShot("CsdFiles/BChara_HDog", "bchara", "open");
@@ -144,8 +144,8 @@ class HeavyDog0410ModeCtrlUnit_DESTROY : public HeavyDog0410CtrlUnit {
         field_0x18 = 0;
         stMtnRequestSingleMotion(m_heavyDog0410Param->field_0x3C,
                                  m_heavyDog0410Param->field_0x44 + 3);
-        m_heavyDog0410Param->m_charInfo->m_position = lbl_805E07A0;
-        m_heavyDog0410Param->m_charInfo->m_rotation = lbl_805E07B8;
+        m_heavyDog0410Param->m_charInfo->m_position = g_zeroVector;
+        m_heavyDog0410Param->m_charInfo->m_rotation = g_zeroRotation;
         m_heavyDog0410Param->field_0x18 = 1;
         m_heavyDog0410Param->field_0x114 = 1;
         m_heavyDog0410Param->field_0x115 = 1;

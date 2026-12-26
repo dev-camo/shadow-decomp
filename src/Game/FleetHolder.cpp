@@ -241,7 +241,7 @@ void EggCannonBullet::Update(float dt) {
 
 void EggCannonBullet::UpdateModelMatrix() {
     if (m_model) {
-        Matrix34 matrix(lbl_805E0720);
+        Matrix34 matrix(g_identityMatrix);
         matrix.Translate(m_charInfo->m_position);
         matrix.RotateY(m_charInfo->m_rotation.y);
         matrix.RotateX(m_charInfo->m_rotation.x);
@@ -401,7 +401,7 @@ void EggCannon::fn_800CEB20(boost::shared_ptr<CharInfo> player, float dt) {
 
 void EggCannon::fn_800CEA8C() {
     if (m_baseModel) {
-        Matrix34 yaw(lbl_805E0720);
+        Matrix34 yaw(g_identityMatrix);
         yaw.RotateY(m_yaw);
         m_baseMatrix = m_baseMatrix * yaw;
         GetMatrixTranslation(&m_baseInfo->m_position, &m_baseMatrix);
@@ -431,7 +431,7 @@ void EggCannon::fn_800CE900(boost::shared_ptr<CharInfo> player, float dt) {
 
 void EggCannon::fn_800CE858() {
     if (m_barrelModel) {
-        Matrix34 pitch(lbl_805E0720);
+        Matrix34 pitch(g_identityMatrix);
         pitch.RotateX(m_pitch);
         m_barrelMatrix = m_barrelMatrix * pitch;
         GetMatrixTranslation(&m_barrelInfo->m_position, &m_barrelMatrix);
@@ -675,7 +675,7 @@ void EggFleet::fn_800CCCF8() {
     Vector3 position = field_0xC->m_position;
     position.z -= field_0x0->field_0x4;
 
-    Matrix34 matrix(lbl_805E0720);
+    Matrix34 matrix(g_identityMatrix);
     matrix.Translate(field_0xC->m_position);
     matrix.RotateZ(field_0xC->m_rotation.z);
     matrix.RotateX(field_0xC->m_rotation.x);
@@ -827,7 +827,7 @@ void EggFleet::fn_800CC130() {
     UnkRotation3 rotation;
     field_0x8->GetPosition(&position);
     field_0x8->GetRotation(&rotation);
-    DrawDebugCylinder(position, UnkRotation3(0.5f * lbl_805FAD38, 0.0f, 0.0f), ROTATE_ORDER_XYZ,
+    DrawDebugCylinder(position, UnkRotation3(0.5f * g_pi, 0.0f, 0.0f), ROTATE_ORDER_XYZ,
                       field_0x4->m_params.rangeHeight, field_0x4->m_params.rangeR);
 
     Vector3 direction(0.0f, 0.0f, 1.0f);

@@ -117,7 +117,7 @@ Cream::Cream(Task *parent, SetAdapter *owner) : Gadget(parent, owner), m_touched
     m_model->CreateModel(0, 0);
 
     m_probe =
-        WorldSingleton::Instance()->fn_800C7DEC(m_charInfo, s_probeRadius, 2, 7, 0, lbl_805E07A0);
+        WorldSingleton::Instance()->fn_800C7DEC(m_charInfo, s_probeRadius, 2, 7, 0, g_zeroVector);
 
     boost::weak_ptr<CharaColliAttack> attackWeak = WorldSingleton::Instance()->fn_800C4374(m_probe);
     boost::shared_ptr<CharaColliAttack> attack = attackWeak.lock();
@@ -233,7 +233,7 @@ void Cream::ReadOwner(SetAdapter *owner) {
 void Cream::UpdateModelMatrix() {
     Matrix34 matrix;
 
-    matrix = lbl_805E0720;
+    matrix = g_identityMatrix;
     matrix.Translate(m_position);
     matrix.RotateY(m_charInfo->m_rotation.y);
     m_model->SetMatrix(&matrix);

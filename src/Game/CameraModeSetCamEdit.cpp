@@ -66,7 +66,7 @@ void CameraModeSetCamEdit::fn_801C593C() {
         Vector3 move(moveX, 0.0f, moveZ);
         Vector3 view = m_points.GetDirection();
 
-        const float halfTurn = 180.0f * (lbl_805FAD38 / 180.0f);
+        const float halfTurn = 180.0f * (g_pi / 180.0f);
         move = RotateY(move, std::atan2(view.x, view.z) - halfTurn);
         end.z += move.z * field_0xB8;
         end.x += move.x * field_0xB8;
@@ -170,7 +170,7 @@ void CameraModeSetCamEdit::fn_801C562C() {
             Vector3 move(moveX, 0.0f, moveZ);
             Vector3 view = m_points.GetDirection();
 
-            const float halfTurn = 180.0f * (lbl_805FAD38 / 180.0f);
+            const float halfTurn = 180.0f * (g_pi / 180.0f);
             move = RotateY(move, std::atan2(view.x, view.z) - halfTurn);
             end.z += move.z * field_0xB8;
             end.x += move.x * field_0xB8;

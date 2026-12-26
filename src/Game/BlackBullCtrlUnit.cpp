@@ -156,7 +156,7 @@ void BlackBullCtrlUnit_AttackCallbackBody::OnDamage(AttackCallbackParam &param) 
         return;
     }
     m_blackBullParam->AddCtrlUnit(new BossCtrlUnit_DamageEff(m_blackBullParam));
-    Vector3 effectVector(lbl_805E07A0);
+    Vector3 effectVector(g_zeroVector);
     fn_801A1F54(&param.field_0x18, &effectVector, 0x225);
     param.field_0x54 = 1;
 }
@@ -175,7 +175,7 @@ void BlackBullCtrlUnit_AttackCallbackEye::OnDamage(AttackCallbackParam &param) {
     param.field_0x54 = 1;
 
     m_blackBullParam->AddCtrlUnit(new BossCtrlUnit_DamageEff(m_blackBullParam));
-    Vector3 effectVector(lbl_805E07A0);
+    Vector3 effectVector(g_zeroVector);
     fn_801A1F54(&param.field_0x18, &effectVector, 0x69);
 
     float previousHealth = m_blackBullParam->field_0x24;
@@ -231,7 +231,7 @@ void BlackBullCtrlUnit_AttackCallbackOther::OnDamage(AttackCallbackParam &param)
     param.field_0x54 = 1;
 
     m_blackBullParam->AddCtrlUnit(new BossCtrlUnit_DamageEff(m_blackBullParam));
-    Vector3 effectVector(lbl_805E07A0);
+    Vector3 effectVector(g_zeroVector);
     fn_801A1F54(&param.field_0x18, &effectVector, 0x225);
 }
 
@@ -255,15 +255,15 @@ bool BlackBullCtrlUnit_Move::Update(float arg) {
             yaw = std::atan2(-m_blackBullParam->field_0x128.x, -m_blackBullParam->field_0x128.z);
         }
     } else {
-        m_blackBullParam->field_0x128 = lbl_805E07A0;
+        m_blackBullParam->field_0x128 = g_zeroVector;
     }
     m_blackBullParam->field_0x114 =
         (m_blackBullParam->field_0xFC - m_blackBullParam->m_charInfo->m_position).Length();
 
     if (!m_blackBullParam->field_0x121) {
         float turn = yaw - m_blackBullParam->m_charInfo->m_rotation.y;
-        while (std::fabs(turn) > lbl_805FAD38) {
-            turn += turn > 0.0f ? -2.0f * lbl_805FAD38 : 2.0f * lbl_805FAD38;
+        while (std::fabs(turn) > g_pi) {
+            turn += turn > 0.0f ? -2.0f * g_pi : 2.0f * g_pi;
         }
         float acceleration = turn * m_blackBullParam->m_params.field_0xC;
         acceleration -= m_blackBullParam->field_0x134 * m_blackBullParam->m_params.field_0x10;
@@ -274,9 +274,9 @@ bool BlackBullCtrlUnit_Move::Update(float arg) {
     }
 
     m_blackBullParam->field_0x118 = yaw - m_blackBullParam->m_charInfo->m_rotation.y;
-    while (std::fabs(m_blackBullParam->field_0x118) > lbl_805FAD38) {
+    while (std::fabs(m_blackBullParam->field_0x118) > g_pi) {
         m_blackBullParam->field_0x118 +=
-            m_blackBullParam->field_0x118 > 0.0f ? -2.0f * lbl_805FAD38 : 2.0f * lbl_805FAD38;
+            m_blackBullParam->field_0x118 > 0.0f ? -2.0f * g_pi : 2.0f * g_pi;
     }
     return false;
 }
@@ -313,8 +313,8 @@ BlackBullCtrlUnit_KnockOff::BlackBullCtrlUnit_KnockOff(BlackBullVarParam *param,
 
         float cosine = Dot(direction, side);
         Vector3 axis(Cross(direction, side));
-        float angle = 0.5f * lbl_805FAD38 - SafeAcos(cosine);
-        float limit = m_blackBullParam->m_params.field_0x38 * (lbl_805FAD38 / 180.0f);
+        float angle = 0.5f * g_pi - SafeAcos(cosine);
+        float limit = m_blackBullParam->m_params.field_0x38 * (g_pi / 180.0f);
         if (angle > limit) {
             angle = limit;
         }
@@ -322,7 +322,7 @@ BlackBullCtrlUnit_KnockOff::BlackBullCtrlUnit_KnockOff(BlackBullVarParam *param,
             angle = -limit;
         }
         Matrix34 rotation;
-        rotation = lbl_805E0720;
+        rotation = g_identityMatrix;
         if (axis.y < 0.0f) {
             rotation.RotateY(angle);
         } else {
@@ -375,7 +375,7 @@ void BlackBullCtrlUnit_AdjustEye::OnMotionCallback(_stMtnCallbackParam &param) {
     Matrix34 node;
     MotionMatrixToMatrix34(&node, param.matrix);
     Matrix34 turned = node;
-    fn_80242F0C(&turned, m_blackBullParam->field_0x138, lbl_805FAD38 / 3.0f);
+    fn_80242F0C(&turned, m_blackBullParam->field_0x138, g_pi / 3.0f);
     Matrix34 blended = SlerpMatrix(&node, &turned, m_weight);
     Matrix34ToMotionMatrix(param.matrix, &blended);
 }
@@ -423,9 +423,9 @@ void BlackBullCtrlUnit_AdjustNeck::OnMotionCallback(_stMtnCallbackParam &param) 
         target.y = limit;
     }
 
-    turned.RotateX(m_blackBullParam->field_0x16C * (lbl_805FAD38 / 180.0f));
-    fn_80242F0C(&turned, target, lbl_805FAD38 / 6.0f);
-    turned.RotateX(-m_blackBullParam->field_0x16C * (lbl_805FAD38 / 180.0f));
+    turned.RotateX(m_blackBullParam->field_0x16C * (g_pi / 180.0f));
+    fn_80242F0C(&turned, target, g_pi / 6.0f);
+    turned.RotateX(-m_blackBullParam->field_0x16C * (g_pi / 180.0f));
     Matrix34 blended = SlerpMatrix(&node, &turned, m_weight);
     Matrix34ToMotionMatrix(param.matrix, &blended);
 }
@@ -446,7 +446,7 @@ BlackBullCtrlUnit_FireBall::BlackBullCtrlUnit_FireBall(BlackBullVarParam *param,
     boost::shared_ptr<EffectElement> effect = m_effect.lock();
     if (effect) {
         Matrix34 matrix;
-        matrix = lbl_805E0720;
+        matrix = g_identityMatrix;
         float scale = m_radius / 20.0f;
         matrix.Scale(scale, scale, scale);
         effect->SetBaseMatrix(matrix);
@@ -455,7 +455,7 @@ BlackBullCtrlUnit_FireBall::BlackBullCtrlUnit_FireBall(BlackBullVarParam *param,
     }
 
     UnkWorld_80021B08 *world = WorldSingleton::Instance();
-    m_probe = world->fn_800C7EA8(m_position, m_radius, 0, 4, 0, lbl_805EE698, lbl_805E07A0);
+    m_probe = world->fn_800C7EA8(m_position, m_radius, 0, 4, 0, lbl_805EE698, g_zeroVector);
     if (m_probe) {
         m_probe->SetField0x2C(1);
         boost::weak_ptr<CharaColliAttack> attackWeak(world->fn_800C4374(m_probe));
@@ -552,7 +552,7 @@ BlackBullCtrlUnit_FireExplosion::BlackBullCtrlUnit_FireExplosion(BlackBullVarPar
     boost::shared_ptr<EffectElement> effect = m_effect.lock();
     if (effect) {
         Matrix34 matrix;
-        matrix = lbl_805E0720;
+        matrix = g_identityMatrix;
         matrix.Translate(m_center);
         float scale = m_maxRadius / 50.0f;
         matrix.Scale(scale, scale, scale);
@@ -591,7 +591,7 @@ bool BlackBullCtrlUnit_FireExplosion::Update(float arg) {
         AudioManager::Instance()->Play(0x7B39, &m_blackBullParam->field_0x150, 0,
                                        SE_OPTION_POSITION);
         m_probe = world->fn_800C7EA8(m_blackBullParam->field_0x150, 10.0f, 0, 4, 0, lbl_805EE698,
-                                     lbl_805E07A0);
+                                     g_zeroVector);
         if (m_probe) {
             m_probe->SetField0x2C(1);
             boost::weak_ptr<CharaColliAttack> attackWeak(world->fn_800C4374(m_probe));
@@ -632,7 +632,7 @@ BlackBullCtrlUnit_WaveRingFire::BlackBullCtrlUnit_WaveRingFire(BlackBullVarParam
     }
     m_scale = 0.0f;
     m_growth = m_blackBullParam->m_params.field_0x40 / 120.0f;
-    m_matrix = lbl_805E0720;
+    m_matrix = g_identityMatrix;
     m_matrix.Scale(m_scale, 1.0f, m_scale);
     m_matrix.Translate(m_center);
     AudioManager::Instance()->Play(0x7B38, &m_center, 0, SE_OPTION_POSITION);
@@ -656,7 +656,7 @@ bool BlackBullCtrlUnit_WaveRingFire::Update(float arg) {
         m_probe.reset();
     }
     m_scale += m_growth * arg;
-    m_matrix = lbl_805E0720;
+    m_matrix = g_identityMatrix;
     m_matrix.Translate(m_center);
     m_matrix.Scale(m_scale, 1.0f, m_scale);
     AudioManager::Instance()->Play(0x7B3A, &m_center, this, SE_OPTION_POSITION | SE_OPTION_RENEW, 0,
@@ -673,7 +673,7 @@ bool BlackBullCtrlUnit_WaveRingFire::Update(float arg) {
         AudioManager::Instance()->Play(0x7B39, &m_blackBullParam->field_0x150, 0,
                                        SE_OPTION_POSITION);
         m_probe = world->fn_800C7EA8(m_blackBullParam->field_0x150, 10.0f, 0, 4, 0, lbl_805EE698,
-                                     lbl_805E07A0);
+                                     g_zeroVector);
         if (m_probe) {
             m_probe->SetField0x2C(1);
             boost::weak_ptr<CharaColliAttack> attackWeak(world->fn_800C4374(m_probe));
@@ -693,7 +693,7 @@ bool BlackBullCtrlUnit_WaveRingFire::Update(float arg) {
             Vector3 position;
             Vector3 velocity;
             position = m_center;
-            velocity = lbl_805E07A0;
+            velocity = g_zeroVector;
             if (m_blackBullParam->m_charInfo->m_position.z < 0.0f) {
                 position.z += m_blackBullParam->m_params.field_0x44 - 60.0f;
                 velocity.z = m_blackBullParam->m_params.field_0x40;
@@ -705,7 +705,7 @@ bool BlackBullCtrlUnit_WaveRingFire::Update(float arg) {
                 new BlackBullCtrlUnit_WallFire(m_blackBullParam, &position, &velocity));
 
             position = m_center;
-            velocity = lbl_805E07A0;
+            velocity = g_zeroVector;
             if (m_blackBullParam->m_charInfo->m_position.x < 0.0f) {
                 position.x += m_blackBullParam->m_params.field_0x44 - 60.0f;
                 velocity.x = m_blackBullParam->m_params.field_0x40;
@@ -740,7 +740,7 @@ BlackBullCtrlUnit_WallFire::BlackBullCtrlUnit_WallFire(BlackBullVarParam *param,
         boost::shared_ptr<EffectLaunchInfo>(m_blackBullParam->field_0x6C), 0xD);
     boost::shared_ptr<EffectElement> effect = m_effect.lock();
     if (effect) {
-        Vector3 rotation(lbl_805E07A0);
+        Vector3 rotation(g_zeroVector);
         rotation.y = m_yaw = std::atan2(-velocity->x, -velocity->z);
         effect->SetBaseRotation(rotation);
         effect->SetTranslationSource(&m_position);
@@ -770,7 +770,7 @@ bool BlackBullCtrlUnit_WallFire::Update(float arg) {
     }
 
     Matrix34 matrix;
-    matrix = lbl_805E0720;
+    matrix = g_identityMatrix;
     matrix.Translate(m_position);
     matrix.RotateY(m_yaw);
     /* The variables' field_0x150 in the wall's frame. */
@@ -780,7 +780,7 @@ bool BlackBullCtrlUnit_WallFire::Update(float arg) {
             local.z < m_blackBullParam->m_params.field_0x4C - 60.0f && local.z > -60.0f) {
             UnkWorld_80021B08 *world = WorldSingleton::Instance();
             m_probe = world->fn_800C7EA8(m_blackBullParam->field_0x150, 10.0f, 0, 4, 0,
-                                         lbl_805EE698, lbl_805E07A0);
+                                         lbl_805EE698, g_zeroVector);
             AudioManager::Instance()->Play(0x7B39, &m_blackBullParam->field_0x150, 0,
                                            SE_OPTION_POSITION);
             if (m_probe) {

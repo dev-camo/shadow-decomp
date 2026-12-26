@@ -162,7 +162,7 @@ void StoneStatue::UpdateModelMatrix() {
     if (m_model.get() != 0) {
         Matrix34 matrix;
 
-        matrix = lbl_805E0720;
+        matrix = g_identityMatrix;
         matrix.Translate(m_charInfo->m_position);
         matrix.RotateY(m_charInfo->m_rotation.y);
         m_model->SetMatrix(&matrix);
@@ -289,7 +289,7 @@ void StoneStatue::DrawRange() {
 
     center.y += halfHeight;
 
-    UnkRotation3 rotation(0.5f * lbl_805FAD38, 0.0f, 0.0f);
+    UnkRotation3 rotation(0.5f * g_pi, 0.0f, 0.0f);
 
     DrawDebugCylinder(center, rotation, ROTATE_ORDER_XYZ, halfHeight, m_params.rangeRadius);
 }

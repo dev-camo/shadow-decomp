@@ -45,8 +45,7 @@ class ProcessDeltaMoveNoLook : public ProcessBase {
     ProcessDeltaMoveNoLook();
     /* 0x801C6DAC. */
     virtual ~ProcessDeltaMoveNoLook();
-    /* 0x801C6D60: clears the flags, sets bit 0 and stores the zero vector lbl_805E07A0 as the last
-     * start point. */
+    /* 0x801C6D60: clears the flags, sets bit 0 and stores g_zeroVector as the last start point. */
     virtual void UnkSlot0();
     /* 0x801C6D1C. */
     virtual bool UnkSlot1(SonicteamUSA::System::Camera::CameraMode *mode, const Vector3 *first,

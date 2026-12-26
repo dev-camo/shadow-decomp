@@ -77,7 +77,7 @@ void TEnemyVacuumBullet::Update(float dt) {
 }
 
 void TEnemyVacuumBullet::OnHit() {
-    fn_801D2AFC(0, GetPosition(), &lbl_805E07A0, 0x2D4, 0);
+    fn_801D2AFC(0, GetPosition(), &g_zeroVector, 0x2D4, 0);
 }
 
 void fn_8028CD0C(const boost::weak_ptr<CharInfo> &owner,

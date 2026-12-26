@@ -123,7 +123,8 @@ Vector3 RotateZ(const Vector3 &vector, float angle);
 float Distance(const Vector3 &left, const Vector3 &right);
 float DistanceSquared(const Vector3 &left, const Vector3 &right);
 
-extern Vector3 lbl_805E07A0; /* zero */
+/* The vector (0, 0, 0), built at startup (name inferred). */
+extern Vector3 g_zeroVector;
 
 /* Two angles in radians: the pitch (about the x axis) and the yaw (about the y axis) of a direction
  * (placeholder name; the original type name is unknown).
@@ -132,8 +133,8 @@ extern Vector3 lbl_805E07A0; /* zero */
  * floats. Vector2's is at 0x8040CC5C in USA (GUPE8P); this one is at 0x8040E988, beside
  * UnkRotation3's, and its six call sites all clear angles. In one of them,
  * Player::Shadow::HeadRotation::Update, the value that is cleared also receives ForwardToAngles's
- * result. The zero values are two variables as well: lbl_805F1358 is Vector2's, and lbl_805E07B0
- * lies beside UnkRotation3's. */
+ * result. The zero values are two variables as well: g_zeroVector2 is Vector2's, and
+ * g_zeroRotation2 lies beside UnkRotation3's. */
 struct UnkRotation2 {
     /* Sets both angles to zero, as UnkRotation3's does. That it does is inferred: every value that
      * Clear is called on has been set to zero before. */
