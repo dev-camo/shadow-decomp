@@ -12,14 +12,11 @@ class Target;
 namespace Player {
 namespace Control {
 
-/* Player::Control::InitializeArgsApproach (class name from RTTI, with
- * Player::Control::InitializeArgs as its only base): the arguments for the control with id 1,
- * Player::Control::Approach, 0x14 bytes. The constructor is defined in the class: its only copy
- * (0x8009B470 in USA (GUPE8P)) is in the file of the command handler at 0x8009B360, its only
- * caller, which passes the word at 0x14 and the weak pointer at 0x18 of its command and gives the
- * result to Controller::ChangeControl. The destructor is the implicit one; its copy (0x8009B400,
- * between the handler and the constructor) and the vtable (0x80520D4C) are in that file as well.
- * The const reference and the member names are inferred (see Approach's members). */
+/* Player::Control::InitializeArgsApproach (class name from RTTI): the arguments for Approach, 0x14
+ * bytes. The constructor is defined in the class: its only copy (0x8009B470 in USA (GUPE8P)) is in
+ * Game/PlayerCommand.cpp, whose ApproachControlCommand is the only user. The destructor is the
+ * implicit one; its copy (0x8009B400) and the vtable (0x80520D4C) are in that file as well. The
+ * const reference and the member names are inferred (see Approach's members). */
 class InitializeArgsApproach : public InitializeArgs {
   public:
     InitializeArgsApproach(int action, const boost::weak_ptr<Target> &target)
@@ -30,9 +27,9 @@ class InitializeArgsApproach : public InitializeArgs {
 };
 CHECK_SIZEOF(InitializeArgsApproach, 0x14);
 
-/* Player::Control::Approach (class name from RTTI, with Player::Control::ControlBase as its only
- * base): the control with id 1, which steers the player towards a target and then sends the
- * player a command for it (see Update). Member names are inferred from that. */
+/* Player::Control::Approach (class name from RTTI): the control that takes the player to a target
+ * and then sends the player a command for it (see Update), 0x2C bytes. The names of the members are
+ * inferred from that. */
 class Approach : public ControlBase {
   public:
     Approach(const boost::shared_ptr<PlayerBase> &player);

@@ -12,44 +12,40 @@ class CharCommand;
 namespace Player {
 namespace Shadow {
 
-/* Player::Shadow::ShadowExecuter (class name from RTTI, with Task and Player::Executer as its
- * bases): Shadow's executer, 0x58 bytes. Its constructor names the task "ShadowExecuter" and makes
- * OnCommand the handler of the player's command unit (m_commandUnit). Its Update runs Shadow's own
- * checks and then Player::Executer's UpdatePlayer. The method names are placeholders. */
+/* Player::Shadow::ShadowExecuter (class name from RTTI): Shadow's executer, 0x58 bytes. Its
+ * constructor makes OnCommand the handler of the player's command unit. The names of the functions
+ * are inferred. */
 class ShadowExecuter : public Executer {
   public:
     ShadowExecuter(Task *parent, const boost::shared_ptr<PlayerBase> &player);
     virtual ~ShadowExecuter();
-    /* Calls UpdateHeldObject, UpdateAwake, UpdateSuper, UpdateSlow and Player::Executer's
-     * Executer::UpdatePlayer, in that order; dt is not read. */
+    /* Runs the four functions below, then the player's frame (UpdatePlayer). dt is not read. */
     virtual void Update(float dt);
 
     /* The command handler (see the definition). */
     void OnCommand(CharCommand &command);
-    /* Calls slot 15 (PlayerBase::ClearHeldObject) of the player, cast to Player::Player, when its
-     * status bit HoldObject is set and the weak pointer that its slot 17
-     * (PlayerBase::GetHeldObject) returns has expired. */
+    /* Clears the held object when the status bit HoldObject is set but the object no longer
+     * exists. */
     void UpdateHeldObject();
-    /* Unless the status bit Drive, DarkAwake or HeroAwake is set, calls the player's effect task's
-     * fn_800A2C00 when the dark gauge is full, and otherwise fn_800A2BD8 when the hero gauge is. */
+    /* Starts the awakening of the gauge that is full, the dark one first (fn_800A2C00 and
+     * fn_800A2BD8 of the player's effect task), unless the status bit Drive, DarkAwake or HeroAwake
+     * is set. */
     void UpdateAwake();
-    /* See the definition. */
+    /* Takes the rings that Super costs (see the definition). */
     void UpdateSuper();
-    /* When the status bit Slow is set, calls the player's effect task's fn_800A29E4 when the hero
-     * gauge is empty or HeroAwake is clear. */
+    /* Ends the slow time (fn_800A29E4 of the player's effect task) when the hero gauge is empty or
+     * the status bit HeroAwake is no longer set. */
     void UpdateSlow();
 
-    /* UpdateSuper adds the float that the player's pointer at 0x60 refers to and takes 1 off when
-     * it reaches 1; the constructor clears it. */
+    /* The time in seconds since UpdateSuper last took a ring. */
     /* 0x50 */ float m_superTime;
     /* 0x54 */ u8 field_0x54[0x58 - 0x54];
 };
 CHECK_SIZEOF(ShadowExecuter, 0x58);
 
-/* Creates a Player::Shadow::ShadowExecuter for player under parent and returns it (placeholder
- * name; the result type is inferred: its only caller, a virtual function of Player::PlayerShadow
- * (USA (GUPE8P) 0x800AD3F8), ignores it, as the executer stores itself in the player's
- * m_executer). */
+/* Creates a Player::Shadow::ShadowExecuter for player under parent and returns it (name and result
+ * type inferred: the only caller, PlayerShadow::Initialize, ignores the result, as the executer
+ * stores itself in the player's m_executer). */
 Executer *CreateExecuter(Task *parent, const boost::shared_ptr<PlayerBase> &player);
 
 } // namespace Shadow

@@ -83,13 +83,14 @@ bool Executer::IsBehavior(Behavior::Type::Id id) {
     return false;
 }
 
-/* Runs one update with the float that the player's pointer at 0x60 refers to: UpdateWaitTalking,
- * the player's UpdateInvincibleTime, UpdateGravity, the normalisation of the player's vector at
- * 0xB8 when its length is greater than 1, the current behaviour's Update, UpdateRotation, and then
- * the player's updates: its history (PlayerBase::AddHistoryRecord), its collision, which is
- * disabled while the status bit NoCollision is set and enabled otherwise, its target and its
- * options. It then clears the vectors at 0x24 and 0xB8 and the status bit HasInput, copies the
- * position to 0xD0 and calls PlayerBase::UpdateCameraAlpha. */
+/* Runs one frame of the player, in this order: the time until it talks, the time of its
+ * invincibility, its up vector and gravity, the current behaviour, its rotation, history,
+ * collision, target and options. The input vector is cut to the length 1 before the behaviour gets
+ * it. The behaviour is held by a second pointer during its Update, because it can change the
+ * player's behaviour. The collision is off while the status bit NoCollision is set.
+ *
+ * What is collected anew in each frame is cleared at the end: the acceleration (0x24), the input
+ * vector and the status bit HasInput. */
 void Executer::UpdatePlayer() {
     float dt = *m_player->field_0x60;
 
@@ -122,29 +123,25 @@ void Executer::UpdatePlayer() {
     m_player->UpdateCameraAlpha();
 }
 
-/* Handles the commands that reach the executer. For every command it handles except ids 3 and 0x17
- * it marks the command as received:
- * - 1 (AccelerateInputCommand): unless the vector's squared length compares below 1e-4 (so an
- *   unordered value also passes), sets the status bit HasInput and adds the vector to the player's
- *   vector at 0xB8.
- * - 2 (SetPositionCommand): stores the position at 0xD0, in the position and at 0xDC.
- * - 3 (SetAngleCommand): passes the player to the command's fn_801D9CFC, then sets the player's
- *   rotation to the angles (fn_8040F364) of the directions (0, 0, -1) and (0, 1, 0) turned by the
- *   product of the inverse of the matrix at 0x1E4 and the rotation by the player's angles about the
- *   y, x and z axes.
- * - 5 (SetVelocityCommand): adds the velocity to the player's vector at 0x18, then clears the
- *   status bit OnGround when that vector points along the vector at 0x1C8 (positive dot product).
- * - 0xB and 0xC: nothing else.
- * - 0x17 (SetTransparentCommand): passes the word at 0x1C and the float to
- *   PlayerBase::SetCameraAlpha.
- * - 0x18 (SetLightCommand): passes the word to fn_800AA638 of the player's motion task, when the
- *   player has one.
- * - 0x1C (ScoreCommand): adds the normal, the hero and the dark score to those of the player with
- *   the number at 0x54 (0 when it is -1), when StageStatus::GetPlayer does not return null, and the
- *   energy to the hero and the dark gauge, when StageStatus::Instance does not.
- * - 0x132 (Player::WaitTalkingCommand): calls CallMessageWaitTalking when the player's word at 0x5C
- *   is 1 and otherwise CallMessageWaitTalkingNpc with a weak pointer to the player, passing 0.005
- *   to either as the chance with which it requests message 441 instead of a randomly chosen one. */
+/* Handles the commands that the current behaviour has left:
+ * - AccelerateInputCommand (1): adds its vector to the input vector and sets the status bit
+ *   HasInput, unless the vector is shorter than 0.01.
+ * - SetPositionCommand (2): sets the position, m_previousPosition and m_lastSetPosition.
+ * - SetAngleCommand (3): lets the command set the rotation (fn_801D9CFC), then turns the rotation
+ *   from the world's axes into those of m_normalMatrix.
+ * - SetVelocityCommand (5): adds its velocity to the player's (0x18). When that then leads away
+ *   from the ground (m_normal), resets the status bit OnGround.
+ * - RideCommand (0xB) and LeaveCommand (0xC): nothing.
+ * - SetTransparentCommand (0x17): sets the player's transparency for a camera
+ *   (PlayerBase::SetCameraAlpha).
+ * - SetLightCommand (0x18): passes the light to the motion task, when there is one.
+ * - ScoreCommand (0x1C): adds the scores to the player's, and the energies to the hero and the dark
+ *   gauge. A player whose number (0x54) is -1 adds to the scores of player 0.
+ * - WaitTalkingCommand (0x132): CallMessageWaitTalking, or CallMessageWaitTalkingNpc for a
+ *   character that is not a player (0x5C is not 1). 0.005 is the chance of message 441 (see
+ *   Game/NpcMessage.h).
+ *
+ * All but SetAngleCommand and SetTransparentCommand are then marked as received. */
 void Executer::OnCommand(CharCommand *command) {
     switch (command->m_type) {
     case 1: {
@@ -234,13 +231,15 @@ void Executer::OnCommand(CharCommand *command) {
     }
 }
 
-/* Unless the status bit KeepUpVector is set, sets the player's vector at 0xF4 to the one at 0xE8,
- * or through fn_800932B4 when UpFollowsGround is set. It then sets the rotation at 0x10C to the one
- * that turns (0, 1, 0) onto that vector, the matrix at 0x11C to its rotation and the matrix at
- * 0x14C to that matrix's inverse, and clears the vector at 0x100. When Gravity is set, it sets that
- * vector to s times the vector at 0x1C8 (WallRun clear and the ability StickToGround set) or at
- * 0xF4, where s is -0.0625 (StandStill set), otherwise -800 (OnGround set), otherwise -320, and
- * adds it to CharInfo's vector at 0x24. */
+/* Updates the player's up vector and what follows from it (m_upQuat, m_upMatrix,
+ * m_inverseUpMatrix), then the gravity, and adds the gravity to the acceleration (0x24).
+ *
+ * The up vector stays as it is while the status bit KeepUpVector is set. With UpFollowsGround it
+ * follows the ground (fn_800932B4), otherwise it is m_worldUp.
+ *
+ * There is gravity only while the status bit Gravity is set: 320 in the air, 800 on the ground, and
+ * next to none while the player stands still (StandStill). It points against the up vector or, with
+ * the ability StickToGround and without WallRun, against the ground's normal. */
 void Executer::UpdateGravity() {
     if (!m_player->m_status.Test(PlayerStatus::KeepUpVector)) {
         if (m_player->m_status.Test(PlayerStatus::UpFollowsGround)) {
@@ -274,13 +273,12 @@ void Executer::UpdateGravity() {
     }
 }
 
-/* Unless the status bit KeepRotation is set, turns the player's rotation towards a target by min(30
- * * dt, 1) (fn_8040F16C, order 2). The target keeps only the y angle, unless the absolute dot
- * product of the vector at 0xF4 and the direction that PlayerBase::GetForward gives for the player
- * is above 0.985: then it is the rotation (fn_8040F364) of the direction that PlayerBase::GetUp
- * gives, turned by the inverse of the matrix at 0x11C and negated unless the dot product is
- * negative, with the vector at 0xF4 as the up direction. Then, in every case, wraps the three
- * angles into the range -pi to pi (fn_8040E99C). */
+/* Turns the player upright, unless the status bit KeepRotation is set: 30 * dt of the way, at most
+ * all of it, to a rotation about the y axis alone. The player keeps the direction in which it
+ * faces. When it faces almost straight up or down (the cosine to the up vector is above 0.985 or
+ * below -0.985), its y angle does not tell that direction: then the target faces where the top of
+ * the player's head points when it looks down, and the other way when it looks up. At the end the
+ * three angles are brought into the range from -pi to pi, also with KeepRotation. */
 void Executer::UpdateRotation(float dt) {
     if (!m_player->m_status.Test(PlayerStatus::KeepRotation)) {
         UnkRotation3 target;
@@ -310,13 +308,12 @@ void Executer::UpdateRotation(float dt) {
     m_player->m_rotation.z = fn_8040E99C(m_player->m_rotation.z);
 }
 
-/* While the player's word at 0x54 is not -1: unless the ability WaitTalking is set and the idle
- * time of the player's input is not 0, sets m_waitTalkingTime to 20. Otherwise it subtracts dt from
- * m_waitTalkingTime, and once that is no longer positive it sends a new Player::WaitTalkingCommand,
- * increments m_waitTalkingCount and sets m_waitTalkingTime to 20. The command goes to the player,
- * or, when the selected mission of MissionManager is Dark or Hero and bit 8 of fn_8040EA90(0x7FFF)
- * is clear, to the character that NpcManager::GetNpc returns for the id from
- * NpcManager::GetActiveCharacter when that character still exists. */
+/* Sends a WaitTalkingCommand when m_waitTalkingTime is over. The time runs only while the player
+ * has the ability WaitTalking and gets no input; otherwise it starts again at 20. A player whose
+ * number (0x54) is -1 does not talk.
+ *
+ * The command goes to the player itself. On the Dark and the Hero mission it goes, in half of the
+ * cases, to the NPC that accompanies the player, when there is one. */
 void Executer::UpdateWaitTalking(float dt) {
     if (m_player->field_0x54 == -1) {
         return;

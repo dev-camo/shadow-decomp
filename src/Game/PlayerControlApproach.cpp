@@ -38,15 +38,15 @@ void Approach::Finalize(Type::Id) {
     m_player->m_charaColli->ClearTouchFilter();
 }
 
-/* Ends, by asking the player's controller for the control with id 0, when the target or its
- * character info no longer exists, when the status bit OnGround is clear or when m_time, after
- * adding dt, has reached 1. Otherwise it takes the vector from the player's position to the point
- * that the target gives for that position (fn_801E73EC), clears its y, normalises it
- * (Vector3::Normalize) and sends the player an AccelerateInputCommand with half of it (the command
- * is null when its allocation fails). When the dot product of the normalised vector and the
- * player's vector from PlayerBase::GetForward is at least 0.966 and the character info that the
- * player touches (PlayerCharaColli::GetTouchedCharInfo) is the target's, it sends the command of
- * m_action, if any, and ends in the same way. */
+/* Ends, by changing back to the control UserInput, when the target or its character info no longer
+ * exists, when the status bit OnGround is clear or when m_time, after adding dt, has reached 1.
+ * Otherwise it takes the vector from the player's position to the point that the target gives for
+ * that position (fn_801E73EC), clears its y, normalises it (Vector3::Normalize) and sends the
+ * player an AccelerateInputCommand with half of it (the command is null when its allocation fails).
+ * When the dot product of the normalised vector and the player's vector from PlayerBase::GetForward
+ * is at least 0.966 and the character info that the player touches
+ * (PlayerCharaColli::GetTouchedCharInfo) is the target's, it sends the command of m_action, if any,
+ * and ends in the same way. */
 void Approach::Update(float dt) {
     if (m_target.expired() || m_targetInfo.expired() ||
         !m_player->m_status.Test(PlayerStatus::OnGround)) {

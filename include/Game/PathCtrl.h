@@ -144,13 +144,13 @@ struct UnkPathPoints_80016AAC {
     /* 0x2C */ const char *name; /* copied into UnkPathLink_80017E2C::name when not null */
 };
 
-/* Inferred list type, name unknown. In USA (GUPE8P), Japan (GUPJ8P) and PAL (GUPP8P),
- * fn_80016BB4 allocates 0xC bytes and calls 0x80016E50. The two lists at +0x34 and
- * +0x40 in fn_8001995C use that constructor too. Their destructor calls in
- * fn_8001977C and the delete in Player::PathImpl::fn_800ACB90 all reach 0x80019910.
- * It passes 0 for the base destruction at 0x80016E80, followed by 0x80016ECC and
- * 0x80016F18. This is one layer above the three destructors of the recovered list. The class is
- * the game's: fn_8001AE40 and fn_8001C5D8 are members of it. */
+/* Inferred list type, name unknown. In USA (GUPE8P), Japan (GUPJ8P) and PAL (GUPP8P), fn_80016BB4
+ * allocates 0xC bytes and calls 0x80016E50. The two lists at +0x34 and +0x40 in fn_8001995C use
+ * that constructor too. Their destructor calls in fn_8001977C and the delete in
+ * Player::PathImpl::SearchChaosControlPath all reach 0x80019910. It passes 0 for the base
+ * destruction at 0x80016E80, followed by 0x80016ECC and 0x80016F18. This is one layer above the
+ * three destructors of the recovered list. The class is the game's: fn_8001AE40 and fn_8001C5D8 are
+ * members of it. */
 class UnkJointPathList_80019910 : public std::list<JointPathData> {
   public:
     /* Appends a joint record for path with the two flags (behaviour from its body; placeholder

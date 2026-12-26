@@ -30,11 +30,14 @@ class Fall : public Behavior {
     /* Enters Fall: clears the status bit OnGround, sets the status bit Gravity and the abilities
      * LightDash and UseWeapon, and sets m_timer to 0.5f (required before Update() reads it). Then
      * by previousId:
-     * - 9: sets the abilities HomingAttack and Attack and starts the trail effect (fn_800806D0).
-     * - 5: sets the ability Attack, sets m_timer to 0.0f and, unless the status bit HoldObject is
-     *   set, sets the ability HomingAttack and starts the trail effect.
-     * - 6: sets m_timer to 0.0f and starts the trail effect.
-     * - 0x1D: stores the blocks at the position (TBlockManage::CreateBlockCheck) in m_blockCheck.
+     * - HomingJump: sets the abilities HomingAttack and Attack and starts the trail effect
+     *   (fn_800806D0).
+     * - Jump: sets the ability Attack, sets m_timer to 0.0f and, unless the status bit HoldObject
+     *   is set, sets the ability HomingAttack and starts the trail effect.
+     * - JumpDash: sets m_timer to 0.0f and starts the trail effect.
+     * - ChaosControl: stores the blocks at the position (TBlockManage::CreateBlockCheck) in
+     *   m_blockCheck.
+     *
      * Unless previousId is Type::HomingJump, plays motion 3 (blend 10.0f) on m_player->m_motion.
      * m_player and m_player->m_motion must be non-null (unchecked); starting the trail effect also
      * needs m_player->m_attack and m_player->m_effect. */

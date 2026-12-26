@@ -38,20 +38,22 @@ void ShadowExecuter::Update(float) {
     UpdatePlayer();
 }
 
-/* Handles a command in steps, and before each step after the first returns when the command is
- * marked as received:
- * - for every command except ids 1 and 0x17 it first calls PlayerBase::AddHistoryCommand for the
- *   player, and for id 0x106 it calls the player's effect task's fn_800A29E4 and marks it when the
- *   status bit Slow is set;
- * - the current behaviour's OnCommand, when there is a current behaviour;
- * - Player::Executer's OnCommand;
- * - ids 7, 8, 0x108 and 0x115 to 0x117 below, which all mark it;
- * - the command's fn_801D9CFC with the player's m_self. Unless the status bit Invincible or
- * InvincibleForTime is set or the current behaviour's id is 0x1E (the behaviour is not tested for
- * null), id 7 (DamageCommand) passes ChangeBehavior the id 0x1F when the player's slot 18
- * (PlayerBase::IsDamageFatal) returns true, and otherwise InitializeArgsDamage (id 0x1E) with the
- * command's vector at 0x18. Ids 8 and 0x108 pass the ids 0x1F and 6. Ids 0x115, 0x116 and 0x117
- * call slots 8, 9 and 10 of the player's weapon (0x238) when the status bit HasWeapon is set. */
+/* Handles a command that was sent to the player, in these steps. The command is done once a step
+ * has marked it as received:
+ * - Each command but AccelerateInputCommand (1) and SetTransparentCommand (0x17) is passed on to
+ *   PlayerBase::AddHistoryCommand. A StartActionCommand (0x106) ends the slow time while the status
+ *   bit Slow is set (fn_800A29E4 of the player's effect task) and is marked.
+ * - The current behaviour's OnCommand.
+ * - Player::Executer's OnCommand.
+ * - DamageCommand (7) changes to Dead when PlayerBase::IsDamageFatal is true, otherwise to Damage,
+ *   unless the status bit Invincible or InvincibleForTime is set or the behaviour is Damage
+ *   already. DeadCommand (8) changes to Dead, JumpDashCommand (0x108) to JumpDash.
+ *   StartUseWeaponCommand, CancelUseWeaponCommand and EndUseWeaponCommand (0x115 to 0x117) call
+ *   slots 8, 9 and 10 of the player's weapon while the status bit HasWeapon is set. All of these
+ *   are marked.
+ * - The command's own function (fn_801D9CFC), with the player.
+ *
+ * The player must have a behaviour when a DamageCommand comes (unchecked). */
 void ShadowExecuter::OnCommand(CharCommand &command) {
     if (command.m_type != 1 && command.m_type != 0x17) {
         m_player->AddHistoryCommand();
@@ -157,11 +159,9 @@ void ShadowExecuter::UpdateAwake() {
     }
 }
 
-/* When the status bit Super is set and StageStatus::GetPlayer does not return null for the player's
- * word at 0x54: adds the float that the player's pointer at 0x60 refers to to m_superTime, and when
- * that reaches 1, takes 1 off and, unless bit 1 of the player's flags at 0x214 is set, takes one of
- * the player's rings. When there is no ring left, it passes ChangeBehavior the id 0x1F when
- * SuperFlight is set, and otherwise calls the player's effect task's fn_800A2B44. */
+/* While the status bit Super is set, takes one of the player's rings each second, unless bit 1 of
+ * the player's flags at 0x214 is set. When no ring is left, the player dies (Dead) while
+ * SuperFlight is set, and otherwise loses Super (fn_800A2B44 of the player's effect task). */
 void ShadowExecuter::UpdateSuper() {
     if (!m_player->m_status.Test(PlayerStatus::Super)) {
         return;

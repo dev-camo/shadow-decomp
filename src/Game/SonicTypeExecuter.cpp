@@ -33,21 +33,19 @@ void SonicTypeExecuter::Update(float) {
     UpdatePlayer();
 }
 
-/* Handles a command in steps, returning before each step after the first when the command is marked
- * as received:
- * - for every command except ids 1 and 6 it first calls PlayerBase::AddHistoryCommand for the
- *   player, and for id 0x11B, when the weak pointer that the NPC's fn_8007363C returns has not
- *   expired, it calls the command's fn_801D9CFC with that pointer and marks it;
- * - the current behaviour's OnCommand, when there is a current behaviour;
- * - Player::Executer's OnCommand;
- * - ids 7, 8, 0x101 and 0x108 mark the command: id 7 (DamageCommand) first passes ChangeBehavior
- *   InitializeArgsDamage (id 0x1E) with the command's vector at 0x18 when the status bits
- *   Invincible and InvincibleForTime are clear and m_behavior->m_id != 0x1E; id 0x108 passes
- *   ChangeBehavior InitializeArgs(6);
- * - the command's fn_801D9CFC with the player's m_self.
- * A command with id 7 that passes the flag and behaviour-id checks must be a DamageCommand or
- * derived from it: the handler casts it with a reference dynamic_cast (__dynamic_cast with its
- * reference flag, called at USA (GUPE8P) 0x80072244) whose result it uses without a test. */
+/* Handles a command that was sent to the NPC, in these steps. The command is done once a step has
+ * marked it as received:
+ * - Each command but AccelerateInputCommand (1) and AccelerateCommand (6) is passed on to
+ *   PlayerBase::AddHistoryCommand. A GetItemCommand (0x11B) goes to the player that the NPC follows
+ *   (fn_8007363C), when there is one, and is marked.
+ * - The current behaviour's OnCommand.
+ * - Player::Executer's OnCommand.
+ * - DamageCommand (7) changes to Damage, unless the status bit Invincible or InvincibleForTime is
+ *   set or the behaviour is Damage already. JumpDashCommand (0x108) changes to JumpDash.
+ *   CancelBehaviorCommand (0x101) and DeadCommand (8) do nothing. All of these are marked.
+ * - The command's own function (fn_801D9CFC), with the NPC.
+ *
+ * The NPC must have a behaviour when a DamageCommand comes (unchecked). */
 void SonicTypeExecuter::OnCommand(CharCommand &command) {
     if (command.m_type != 1 && command.m_type != 6) {
         m_player->AddHistoryCommand();

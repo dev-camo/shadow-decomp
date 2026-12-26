@@ -26,29 +26,20 @@ namespace Player {
 namespace Npc {
 namespace BossSonic {
 
-/* Player::Npc::BossSonic::BossSonicExecuter (class name from RTTI, with Task and Player::Executer
- * as its bases): Boss Sonic's executer, 0x60 bytes. Its constructor names the task
- * "BossSonicExecuter" and makes OnCommand the handler of the player's command unit (m_commandUnit).
- * The method names are inferred.
- *
- * Unchecked contract (USA (GUPE8P) addresses): the NPC must be live, with its command unit (loaded
- * at 0x803397B8 in the constructor) and its m_watchTask (Update, 0x80339348); the handler's ids 7
- * and 8 read the current behaviour and the player's m_controller without a test (0x80339100 and
- * 0x803391A8), and ids 0x16 and 0x501 use m_work without a test. A command with id 7 must be a
- * DamageCommand and one with id 0x16 an AnnounceAttackCommand (or derived from them): the handler
- * casts on the id alone, without a dynamic_cast. As with the other executers, the handler is
- * registered with a raw this and neither destructor removes it, so commands must stop reaching the
- * unit, or its handler must be replaced, before the executer is destroyed. */
+/* Player::Npc::BossSonic::BossSonicExecuter (class name from RTTI): Boss Sonic's executer, 0x60
+ * bytes. Its constructor makes OnCommand the handler of the NPC's command unit. Nothing takes the
+ * handler out of the unit again, so the unit must not get a command after the executer is gone
+ * (unchecked). The names of the functions are inferred. */
 class BossSonicExecuter : public Executer {
   public:
     BossSonicExecuter(Task *parent, const boost::shared_ptr<Npc> &npc,
                       const boost::shared_ptr<BossSonicWork> &work);
     virtual ~BossSonicExecuter();
-    /* Calls the NPC's fn_80073AD0 and Player::Executer's UpdatePlayer, then marks the NPC's
-     * m_watchTask finished when there is no work or m_partner has expired; dt is not read. */
+    /* Calls the NPC's own update (fn_80073AD0) and then UpdatePlayer. Ends the boss (m_watchTask)
+     * when there is no work or m_partner no longer exists. dt is not read. */
     virtual void Update(float dt);
 
-    /* The command handler (see the definition; name inferred). */
+    /* The command handler (see the definition). */
     void OnCommand(CharCommand &command);
 
     /* The NPC that the constructor is given (the same object as m_player). */
@@ -75,21 +66,22 @@ void BossSonicExecuter::Update(float) {
     }
 }
 
-/* Handles a command in steps, returning before each step after the first when the command is marked
- * as received:
- * - for every command except id 1, PlayerBase::AddHistoryCommand for the player, then the current
- *   behaviour's OnCommand when there is a current behaviour;
- * - Player::Executer's OnCommand;
- * - by id: 0x501 sets BossSonicWork::FLAG_TO_UNDER; 0x16 (AnnounceAttackCommand) sets
- *   FLAG_COUNTER_ATTACK for the value 0 at the command's 0x1C and FLAG_DODGE for the value 4; id 8
- *   passes the controller Control::InitializeArgs(4); id 0x108 passes ChangeBehavior
- *   Behavior::InitializeArgs(6); id 7 passes ChangeBehavior InitializeArgsDamage (id 0x1E) when the
- *   status bits Invincible and InvincibleForTime are clear and m_behavior->m_id != 0x1E. Ids 7,
- *   0x16, 0x101 and 0x108 mark the command;
- * - the command's fn_801D9CFC with the player's m_self.
- * Unlike the other executers' handlers, id 7 does not use a dynamic_cast: it tests the id again and
- * reads the vector at 0x18 as a DamageCommand's only when it is 7, which the switch already
- * ensures, and otherwise passes (0, 1, 0) (USA (GUPE8P) 0x80339110-0x8033915C). */
+/* Handles a command that was sent to the boss, in these steps. The command is done once a step has
+ * marked it as received:
+ * - Each command but AccelerateInputCommand (1) is passed on to PlayerBase::AddHistoryCommand. Then
+ *   the current behaviour's OnCommand.
+ * - Player::Executer's OnCommand.
+ * - DamageCommand (7) changes to Damage, unless the status bit Invincible or InvincibleForTime is
+ *   set or the behaviour is Damage already. JumpDashCommand (0x108) changes to JumpDash.
+ *   AnnounceAttackCommand (0x16) sets FLAG_COUNTER_ATTACK of the work when its value at 0x1C is 0,
+ *   and FLAG_DODGE when it is 4. CancelBehaviorCommand (0x101) does nothing. These four are marked.
+ *   DeadCommand (8), which changes to the control Restart, and Boss::Diablon::ToUnderCommand
+ *   (0x501), which sets FLAG_TO_UNDER of the work, are not.
+ * - The command's own function (fn_801D9CFC), with the boss.
+ *
+ * The boss must have a behaviour when a DamageCommand comes (unchecked). The original tests the id
+ * of that command a second time, and has the vector (0, 1, 0) for any other command, which cannot
+ * come there (USA (GUPE8P) 0x80339110-0x8033915C). */
 void BossSonicExecuter::OnCommand(CharCommand &command) {
     if (command.m_type != 1) {
         m_player->AddHistoryCommand();

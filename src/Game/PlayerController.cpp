@@ -1,6 +1,6 @@
-/* Player::Controller (class name from RTTI) and its state. The file name is inferred from the
- * class. Definitions are in reverse address order (deferred inlining emits functions last-defined
- * first). */
+/* Player::Controller (class name from RTTI) and its implementation. The file name is inferred from
+ * the class. Definitions are in reverse address order (deferred inlining emits functions
+ * last-defined first). */
 #include "Game/PlayerController.h"
 #include "Game/PlayerActingInput.h"
 #include "Game/CharInfo.h"
@@ -17,10 +17,9 @@
 
 namespace Player {
 
-/* The state of a Player::Controller task (class name inferred: no RTTI names it; the task owns it
- * through a scoped pointer and passes most of its functions on to it). Update's name is inferred
- * (the task's Update calls it); the other method names are placeholders and the member names are
- * inferred. */
+/* The implementation of Player::Controller, which holds it by a scoped pointer. No RTTI names the
+ * class; its name is inferred from the game's other classes of this kind (Player::PathImpl, for
+ * example), and so are the names of its members and functions. */
 class ControllerImpl {
   public:
     ControllerImpl(const boost::shared_ptr<PlayerBase> &player);
@@ -36,7 +35,7 @@ class ControllerImpl {
 
     /* Returns m_path (name inferred).
      * Matching workaround: this inline member stands for an unknown original accessor.
-     * Controller::GetPathHandle calls the scoped pointer's operator-> out of line (USA (GUPE8P)
+     * Controller::GetPath calls the scoped pointer's operator-> out of line (USA (GUPE8P)
      * 0x8009EB60; its copy is at 0x8009EB78) and adds 0x10 to the result, which this compiler does
      * here when the operator supplies the object of an expanded inline call; `return
      * &m_impl->m_path` expands the operator in place (measured). Revisit when the original accessor
@@ -46,7 +45,6 @@ class ControllerImpl {
     }
 
     /* 0x00 */ boost::shared_ptr<PlayerBase> m_player;
-    /* The current control: ChangeControl replaces it, and Update calls its Update. */
     /* 0x08 */ boost::shared_ptr<Control::ControlBase> m_control;
     /* 0x10 */ Path m_path;
     /* 0x18 */ boost::shared_ptr<Control::Factory> m_factory;
@@ -57,14 +55,13 @@ ControllerImpl::ControllerImpl(const boost::shared_ptr<PlayerBase> &player) : m_
 
 ControllerImpl::~ControllerImpl() {}
 
-/* Updates the player's input with dt, and passes the float that the player's pointer at 0x60 refers
- * to to UpdateTimers; then calls UpdateDamage and UpdateDeath. When SearchPath returns true, sends
- * the player a SetLoopPathCommand with the handle when fn_800ABB48 returns 1 for it, or a
- * GrindCommand with the handle when it returns 2 or 3. Sends a CancelUseWeaponCommand when the
- * ability UseWeapon is clear, the status bit UseWeapon is set and HasShootingWeapon returns true
- * (each command with 2; a command is null when its allocation fails). Finally calls the current
- * control's Update, if there is one, with the same float as UpdateTimers, through a copy of the
- * shared pointer. */
+/* Runs one frame: the player's input, its times, the damage and the death from what it touches, the
+ * path that it touches, and the current control.
+ *
+ * The player gets a SetLoopPathCommand or a GrindCommand with the path when it touches a loop or a
+ * rail, and a CancelUseWeaponCommand when it uses a shooting weapon (the status bit UseWeapon)
+ * without the ability UseWeapon. The control is held by a second pointer during its Update, because
+ * it can change the player's control. */
 void ControllerImpl::Update(float dt) {
     float delta = *m_player->field_0x60;
 
@@ -100,10 +97,8 @@ void ControllerImpl::SetFactory(const boost::shared_ptr<Control::Factory> &facto
     m_factory = factory;
 }
 
-/* Makes the control that the factory returns for the id of args the current one. A current control,
- * if there is one, is first given that id through its Finalize and released; the new control, if
- * there is one, is then given the id of the control it replaces (0 when there was none) and args
- * through its Initialize. Always returns true. */
+/* Makes the new control before it ends the current one. The new one is started when the current one
+ * is gone. See ControlBase for what Finalize and Initialize are given. */
 bool ControllerImpl::ChangeControl(const Control::InitializeArgs &args) {
     Control::Type::Id previousId = Control::Type::UserInput;
     boost::shared_ptr<Control::ControlBase> control = m_factory->Create(args.m_id);
@@ -134,10 +129,9 @@ boost::shared_ptr<Control::ControlBase> UnkDeadStripped_8009F358(ControllerImpl 
     return impl->m_control;
 }
 
-/* While the status bit IgnoreSearchPathUntilLeft is set, clears that bit when fn_800ABBD8 returns 0
- * for the handle and the player, and returns false. Otherwise, when IgnoreSearchPath is set, passes
- * the handle to fn_8007684C and returns false; when it is clear, returns whether fn_800ABBD8
- * returns 1, 2, 3 or 4. */
+/* Searches for a path where the player is and returns whether it touches a loop, a rail or a Dark
+ * Spin path. The answer is false while the status bit IgnoreSearchPath is set, and while
+ * IgnoreSearchPathUntilLeft is, which ends here as soon as no path is near any more. */
 bool ControllerImpl::SearchPath() {
     if (m_player->m_status.Test(PlayerStatus::IgnoreSearchPathUntilLeft)) {
         if (m_path.SearchAtPlayer(m_player) == Path::KIND_NONE) {
@@ -178,18 +172,17 @@ bool ControllerImpl::HasShootingWeapon() {
     return false;
 }
 
-/* Counts down by delta each of the player's times at 0x8C, 0x94, 0x98 and 0x9C that is greater than
- * 0.0f, stopping at 0 (the first two are set to 0 when they fall below it, the last two when they
- * reach it or fall below it), with one exception: the time at 0x98 is not counted down while the
- * player touches a character info with 0x34 in its word at 0x50 (see
- * PlayerCharaColli::GetTouchedCharInfo). When the time at 0x8C is not greater than 0.0f and the
- * status bit IgnoreInputForTime is set, clears that bit and calls PlayerBase::EndIgnoreInput;
- * likewise for 0x94 with IgnoreAccelForTime and PlayerBase::EndIgnoreAccel. The touch flag NoInput
- * sets IgnoreInputInArea and calls PlayerBase::StartIgnoreInput when that bit is clear; without it
- * a set IgnoreInputInArea is cleared and PlayerBase::EndIgnoreInput called. When fn_800B7B58
- * returns true or OnGround is set, a set IgnoreInputUntilFall is cleared with a call of
- * PlayerBase::EndIgnoreInput and a set IgnoreAccelUntilFall with a call of
- * PlayerBase::EndIgnoreAccel. */
+/* Counts down the player's four times, and starts and ends what depends on them or on what the
+ * player touches:
+ * - The input is ignored for m_ignoreInputTime (the status bit IgnoreInputForTime), while the
+ *   player touches an area without input (the touch flag NoInput, the status bit
+ *   IgnoreInputInArea), and until it falls or stands on the ground (IgnoreInputUntilFall).
+ * - The acceleration is ignored for m_ignoreAccelTime (IgnoreAccelForTime) and until the player
+ *   falls or stands on the ground (IgnoreAccelUntilFall).
+ * - m_pickupWaitTime stands still while the player touches a weapon that lies on the ground (id
+ *   0x34). m_hangWaitTime always runs.
+ *
+ * PlayerBase's StartIgnoreInput and its sister functions count the reasons. */
 void ControllerImpl::UpdateTimers(float delta) {
     if (m_player->m_ignoreInputTime > 0.0f) {
         m_player->m_ignoreInputTime -= delta;
@@ -255,8 +248,8 @@ void ControllerImpl::UpdateTimers(float delta) {
     }
 }
 
-/* When the touch flag Damage is set, resets it and sends the player a DamageCommand with 10.0f and
- * 4 (null when its allocation fails). */
+/* Sends the player a DamageCommand when it has touched something that hurts it (the touch flag
+ * Damage). */
 void ControllerImpl::UpdateDamage() {
     bool damaged = false;
 
@@ -270,9 +263,9 @@ void ControllerImpl::UpdateDamage() {
     }
 }
 
-/* When the touch flag Dead is set, resets it and clears the status bit FallDead; when the touch
- * flag FallDead is set, resets it and sets the status bit. When either was set, sends the player a
- * DeadCommand with 4 (null when its allocation fails). */
+/* Sends the player a DeadCommand when it has touched something that kills it (the touch flags Dead
+ * and FallDead). The status bit FallDead tells which of the two it was; it is set when both
+ * were. */
 void ControllerImpl::UpdateDeath() {
     bool changed = false;
 

@@ -19,10 +19,10 @@ namespace Player {
 class PathImpl;
 class PlayerBase;
 
-/* A path that a player follows, and the player's place on it. The class name is inferred from its
- * implementation's, Player::PathImpl (RTTI): the game's other classes with an implementation are
- * named like that (GiMissionTarget and GiMissionTargetImpl, for example). Method and member names
- * are inferred.
+/* A path that a player follows, and the player's place on it. The class name is inferred from the
+ * one of its implementation, Player::PathImpl (RTTI): the game's other classes with an
+ * implementation are named like that (GiMissionTarget and GiMissionTargetImpl, for example). The
+ * names of the members and functions are inferred.
  *
  * A path is empty until it is searched for or made from a PathCtrl. Copies share the
  * implementation, and with it the place on the path. */
@@ -63,9 +63,9 @@ class Path {
      *
      * SearchChaosControlPath looks for the path that Chaos Control takes through the stage and
      * returns whether there is one. The others look for a path of any other kind and return its
-     * kind: SearchAt at a position, within a radius; SearchAtPlayer at the player. They only take a
-     * path that does not end or begin at that place, and a rail or a Dark Spin path only within 1
-     * m, unless acceptAny is set. */
+     * kind: SearchAt at a position, within a radius; SearchAtPlayer at the player. Unless acceptAny
+     * is set, they only take a path that does not begin or end at that place, and a rail or a Dark
+     * Spin path only when it is at most one meter away. */
     bool SearchChaosControlPath(const boost::shared_ptr<PlayerBase> &player);
     Kind SearchAt(const boost::shared_ptr<PlayerBase> &player, const Vector3 &position,
                   const Vector3 &direction, float radius, bool acceptAny);

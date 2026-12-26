@@ -21,8 +21,8 @@ namespace Player {
 namespace Behavior {
 
 /* Player::Behavior::InitializeArgsDarkSpin (class name from RTTI at 0x804B1BA8, with
- * Player::Behavior::InitializeArgs as its only base): the arguments for DarkSpin, 0x10 bytes.
- * DarkSpin::Initialize reads field_0x8 as the Path to copy. */
+ * Player::Behavior::InitializeArgs as its only base): the arguments for DarkSpin, 0x10 bytes: the
+ * path. */
 class InitializeArgsDarkSpin : public InitializeArgs {
   public:
     InitializeArgsDarkSpin(const Path &path) : InitializeArgs(Type::DarkSpin), m_path(path) {}
@@ -42,10 +42,10 @@ class DarkSpin : public Behavior {
     virtual ~DarkSpin();
     /* Always returns true. */
     virtual bool CanInitialize(Type::Id previousId, const InitializeArgs &args);
-    /* Enters DarkSpin: args must be an InitializeArgsDarkSpin (static_cast); copies the path
-     * handle, starts the loop sound, and initializes m_speed and m_state = 0 (required before
-     * Update() reads m_state). m_player and its m_motion (PlayerMotion) and m_sound (SoundBase)
-     * must be non-null (unchecked). */
+    /* Enters DarkSpin: args must be an InitializeArgsDarkSpin (static_cast); copies the path,
+     * starts the loop sound, and initializes m_speed and m_state = 0 (required before Update()
+     * reads m_state). m_player and its m_motion (PlayerMotion) and m_sound (SoundBase) must be
+     * non-null (unchecked). */
     virtual void Initialize(Type::Id previousId, const InitializeArgs &args);
     /* Exits DarkSpin: restores player flags/pitch-roll, releases m_path, stops m_sound and
      * m_effect. m_player must be non-null (unchecked). */

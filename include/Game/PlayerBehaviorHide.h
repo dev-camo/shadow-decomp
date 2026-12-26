@@ -16,7 +16,7 @@ class Hide : public Behavior {
   public:
     Hide(const boost::shared_ptr<PlayerBase> &player);
     virtual ~Hide();
-    /* Returns true when previousId is not 0x23 (Hide's own id). */
+    /* Returns true unless previousId is Type::Hide. */
     virtual bool CanInitialize(Type::Id previousId, const InitializeArgs &args);
     /* Sets the status bits Hidden and NoCollision (unchecked non-null m_player). */
     virtual void Initialize(Type::Id previousId, const InitializeArgs &args);
