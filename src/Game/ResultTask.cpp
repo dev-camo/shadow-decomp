@@ -523,8 +523,8 @@ static FileRequest s_request;
 ResultTask::ResultTask(Task *parent, int type) : Task(parent), m_type(type) {
     m_name = "ResultTask";
     Init();
-    field_0xB4 = 1.0833334f;
-    field_0xB8 = 1.0f;
+    m_rankSoundTimer = 1.0833334f;
+    m_rankVoiceTimer = 1.0f;
 }
 
 ResultTask::~ResultTask() {}
@@ -566,10 +566,10 @@ void ResultTask::Update(float dt) {
     case 3:
         DrawItems();
         m_timer -= dt;
-        field_0xB4 -= dt;
-        if (field_0xB4 <= 0.0f) {
+        m_rankSoundTimer -= dt;
+        if (m_rankSoundTimer <= 0.0f) {
             AudioManager::Instance()->Play(0xE009, 0, 0);
-            field_0xB4 = 10000.0f;
+            m_rankSoundTimer = 10000.0f;
         }
         if (m_timer <= 0.0f) {
             m_state = 4;
@@ -581,13 +581,13 @@ void ResultTask::Update(float dt) {
         if (m_timer <= 0.0f || IsButtonSetTriggered(1, 4)) {
             m_state = 5;
         }
-        if (field_0xB8 < 0.0f) {
+        if (m_rankVoiceTimer < 0.0f) {
             if (g_gameState.currentStage.rank == RANK_A) {
-                field_0xB8 = 10000.0f;
+                m_rankVoiceTimer = 10000.0f;
                 AudioManager::Instance()->PlaySerif(0x24E, -1, -1);
             }
         } else {
-            field_0xB8 -= dt;
+            m_rankVoiceTimer -= dt;
         }
         DrawItems();
         break;

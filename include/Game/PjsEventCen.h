@@ -6,9 +6,9 @@
 
 class TOneFile;
 
-/* ".CEN", the extension of the files that UnkCenFile_80329514 reads. TPjsEventActionScene tests
- * names against it too (IsCenFile). */
-extern const char lbl_805F9CA8[];
+/* ".CEN", the extension of the files that UnkCenFile_80329514 reads (name inferred).
+ * TPjsEventActionScene tests names against it too (IsCenFile). */
+extern const char kCenExtension[];
 
 /* A key of a .CEN file (placeholder name): a time and a position, read from four integers. The
  * RwV3d type is inferred from the member-by-member copy in Update. */

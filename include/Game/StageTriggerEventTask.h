@@ -13,7 +13,7 @@ class StageTriggerEventTask : public Task {
   public:
     StageTriggerEventTask(Task *parent, bool flag) : Task(parent) {
         field_0x28 = flag;
-        field_0x29 = false;
+        m_fadeStarted = false;
         m_name = "StageTriggerEventTask";
     }
     virtual ~StageTriggerEventTask();
@@ -23,9 +23,9 @@ class StageTriggerEventTask : public Task {
      * over, Update requests StageAction::End when it is set and StageAction::Play otherwise
      * (meaning unknown). */
     /* 0x28 */ bool field_0x28;
-    /* Set once Update has started the fade while the event plays, so that it starts it only
-     * once. */
-    /* 0x29 */ bool field_0x29;
+    /* Set once Update has started the fade while the event plays, so that it starts it only once
+     * (name inferred). */
+    /* 0x29 */ bool m_fadeStarted;
 
   private:
     /* Safeguards: the original copy behaviour is not established. */
