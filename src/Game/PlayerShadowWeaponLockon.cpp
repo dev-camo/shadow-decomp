@@ -38,7 +38,8 @@ ControlLockon::~ControlLockon() {
     m_owner->DisableWeaponIK();
 }
 
-/* Steps the lock-on sequence (behaviour from the bytes; the weapon calls are placeholders):
+/* Steps the lock-on sequence (behaviour from the bytes; WeaponLockonBase method names are
+ * inferred):
  * state 0 waits out the cooldown and then for FLAG_TRIGGER; state 1 waits for the player's motion
  * and starts locking on; state 2 stops locking on once the lock count reaches the ammunition left;
  * state 3 cancels on FLAG_CANCEL, or fires when the trigger is released; state 4 waits until the
@@ -63,28 +64,28 @@ void ControlLockon::Update(float dt) {
         break;
     case 1:
         if (m_owner->m_owner->m_motion->fn_800AA640()) {
-            m_weapon->fn_8005FA68();
+            m_weapon->EnableLockon();
             m_state++;
         }
         break;
     case 2:
-        if (playerStatus == NULL || playerStatus->m_bullets.Get() <= m_weapon->fn_8005F9C8()) {
-            m_weapon->fn_8005FA38();
+        if (playerStatus == NULL || playerStatus->m_bullets.Get() <= m_weapon->GetTargetCount()) {
+            m_weapon->DisableLockon();
             m_state++;
         }
         /* fall through */
     case 3:
         if (m_owner->m_flags.Test(ShadowWeapon::FLAG_CANCEL)) {
-            m_weapon->fn_8005FA14();
+            m_weapon->ResetLockon();
             m_state = 100;
         } else if (!m_owner->m_flags.Test(ShadowWeapon::FLAG_TRIGGER)) {
-            m_weapon->fn_8005FA38();
-            m_cooldown = m_weapon->fn_8005FA98();
+            m_weapon->DisableLockon();
+            m_cooldown = m_weapon->StartFire();
             m_state++;
         }
         break;
     case 4:
-        if (m_weapon->fn_8005F9C8() <= 0) {
+        if (m_weapon->GetTargetCount() <= 0) {
             m_state = 100;
         }
         break;
@@ -95,7 +96,7 @@ void ControlLockon::Update(float dt) {
         break;
     }
 
-    int shots = m_weapon->fn_8005F9A0();
+    int shots = m_weapon->GetFiredCount();
     if (shots) {
         m_owner->m_flags.Set(ShadowWeapon::FLAG_FIRED);
         m_owner->AddAmmo(-shots);

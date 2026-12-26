@@ -316,8 +316,8 @@ void EggShadowAndroid::CreateLockonTarget() {
             boost::shared_ptr<Player::PlayerBase> player =
                 boost::dynamic_pointer_cast<Player::PlayerBase>(character);
             if (player && player->m_target != 0) {
-                m_lockonTarget->fn_80061054(player->m_target->GetTarget());
-                m_lockonTarget->fn_80060F70();
+                m_lockonTarget->SetTarget(player->m_target->GetTarget());
+                m_lockonTarget->CreateMark();
                 fn_8019AA40(this, 0x605D, true);
             }
         }

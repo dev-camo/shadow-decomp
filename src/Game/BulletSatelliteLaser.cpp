@@ -25,7 +25,7 @@ SatelliteLaser::SatelliteLaser(const UnkParams_80051D10 &params, int kind)
     boost::shared_ptr<Target> target;
 
     if (params.m_target.get() != 0) {
-        target = params.m_target->fn_80061050().lock();
+        target = params.m_target->GetTarget().lock();
     }
 
     boost::shared_ptr<CharInfo> owner = m_owner.lock();

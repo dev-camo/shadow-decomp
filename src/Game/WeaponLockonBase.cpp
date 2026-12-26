@@ -20,7 +20,7 @@ using Sonicteam::System::Geometry::Line;
 
 namespace Weapon {
 
-/* List of currently locked-on targets owned by LockonBaseImpl (placeholder name; no RTTI). */
+/* List of currently locked-on targets owned by LockonBaseImpl (name inferred; no RTTI). */
 class LockonTargetList {
   public:
     LockonTargetList();
@@ -32,7 +32,7 @@ class LockonTargetList {
     void PruneExpired();
     void Clear();
     int Count();
-    void UpdateMarks(const Vector3 &offset);
+    void UpdateMarks(const Vector3 &referencePos);
     void UnkDeadStripped_8006072C();
     /* Stores the weapon that owns the list. Matching workaround: an inferred inline member (name
      * inferred), of which no copy is known. LockonBaseImpl::SetOwner, four instructions long, stays
@@ -49,7 +49,7 @@ class LockonTargetList {
 };
 CHECK_SIZEOF(Weapon::LockonTargetList, 0x10);
 
-/* Argument bundle passed to LockonBaseImpl's optional custom search callback (placeholder name). */
+/* Argument bundle passed to LockonBaseImpl's optional custom search callback (name inferred). */
 struct LockonSearchArgs {
     LockonSearchArgs(WeaponLockonBase *owner, LockonTargetList *targets, Line *ray, float range)
         : m_owner(owner), m_targets(targets), m_ray(ray), m_range(range) {}
@@ -61,7 +61,7 @@ struct LockonSearchArgs {
 };
 CHECK_SIZEOF(Weapon::LockonSearchArgs, 0x10);
 
-/* Private implementation owned by WeaponLockonBase::m_impl (placeholder name; no RTTI). */
+/* Private implementation owned by WeaponLockonBase::m_impl (name inferred; no RTTI). */
 class LockonBaseImpl {
   public:
     LockonBaseImpl(int maxTargets);
@@ -117,49 +117,49 @@ CHECK_SIZEOF(Weapon::LockonBaseImpl, 0x58);
 LockonTarget::LockonTarget() : field_0x0(), field_0x8(0) {}
 
 LockonTarget::~LockonTarget() {
-    fn_80060FB4();
-    fn_80060F20();
+    ResetTarget();
+    DestroyMark();
 }
 
-bool LockonTarget::fn_80061110() {
+bool LockonTarget::IsValid() {
     return fn_801E7094(field_0x0);
 }
 
-void LockonTarget::fn_800610B4(const Vector3 &offset) {
+void LockonTarget::UpdateMarkReference(const Vector3 &referencePos) {
     if (field_0x8 != 0) {
         if (!fn_8004EAC0(field_0x8)) {
             field_0x8 = 0;
         } else {
-            field_0x8->fn_80061D10(offset);
+            field_0x8->SetReferencePosition(referencePos);
         }
     }
 }
 
-void LockonTarget::fn_80061054(const boost::weak_ptr<Target> &object) {
+void LockonTarget::SetTarget(const boost::weak_ptr<Target> &object) {
     field_0x0 = object;
 }
 
-const boost::weak_ptr<Target> &LockonTarget::fn_80061050() const {
+const boost::weak_ptr<Target> &LockonTarget::GetTarget() const {
     return field_0x0;
 }
 
-void LockonTarget::fn_80060FB4() {
+void LockonTarget::ResetTarget() {
     field_0x0.reset();
 }
 
-void LockonTarget::fn_80060F70() {
+void LockonTarget::CreateMark() {
     new LockonMark(&field_0x8, field_0x0);
 }
 
-void LockonTarget::fn_80060F20() {
+void LockonTarget::DestroyMark() {
     if (field_0x8 != 0) {
-        field_0x8->fn_80061D04();
+        field_0x8->DetachOwner();
         field_0x8->Finish();
         field_0x8 = 0;
     }
 }
 
-void LockonTarget::fn_80060E58(const boost::weak_ptr<CharInfo> &attacker) {
+void LockonTarget::AnnounceAttack(const boost::weak_ptr<CharInfo> &attacker) {
     if (!field_0x0.expired()) {
         boost::shared_ptr<CharInfo> info = field_0x0.lock()->m_info.lock();
         if (info.get() != 0) {
@@ -183,13 +183,13 @@ boost::shared_ptr<LockonTarget> LockonTargetList::Get(int index) {
 
 void LockonTargetList::Add(const boost::weak_ptr<Target> &target) {
     if (m_owner != 0) {
-        m_owner->fn_80276BB4();
+        m_owner->OnLockon();
     }
     /* Matching workaround: copy-initialisation reproduces the temporary shared_ptr copy and
      * destroy at USA (GUPE8P) 0x800609D8..0x800609F4; direct-initialisation omits it. */
     boost::shared_ptr<LockonTarget> entry = boost::shared_ptr<LockonTarget>(new LockonTarget());
-    entry->fn_80061054(target);
-    entry->fn_80060F70();
+    entry->SetTarget(target);
+    entry->CreateMark();
     m_targets.push_back(entry);
 }
 
@@ -220,10 +220,10 @@ int LockonTargetList::Count() {
     return m_targets.size();
 }
 
-void LockonTargetList::UpdateMarks(const Vector3 &offset) {
+void LockonTargetList::UpdateMarks(const Vector3 &referencePos) {
     for (std::vector<boost::shared_ptr<LockonTarget> >::iterator it = m_targets.begin();
          it != m_targets.end(); ++it) {
-        (*it)->fn_800610B4(offset);
+        (*it)->UpdateMarkReference(referencePos);
     }
 }
 
@@ -308,7 +308,7 @@ void LockonBaseImpl::TickLockon(float dt) {
 
     if (GetTargetCount() <= 0) {
         if (m_flags.Test(2) && m_shotIndex == 0 && m_shotCooldown <= 0.0f) {
-            m_shotCooldown = m_owner->fn_80276BE4(boost::shared_ptr<LockonTarget>(), m_shotIndex);
+            m_shotCooldown = m_owner->OnFire(boost::shared_ptr<LockonTarget>(), m_shotIndex);
         } else {
             m_flags.Reset(2);
             m_shotIndex = 0;
@@ -318,7 +318,7 @@ void LockonBaseImpl::TickLockon(float dt) {
     } else if (m_flags.Test(2)) {
         while (m_shotCooldown <= 0.0f && m_shotIndex < GetTargetCount()) {
             boost::shared_ptr<LockonTarget> target = m_targets.Get(m_shotIndex);
-            m_shotCooldown = m_owner->fn_80276BE4(target, m_shotIndex);
+            m_shotCooldown = m_owner->OnFire(target, m_shotIndex);
         }
     }
 
@@ -370,46 +370,46 @@ void LockonBaseImpl::DefaultSearch() {
 
 /* --- Weapon::WeaponLockonBase --- */
 
-WeaponLockonBase::WeaponLockonBase(const boost::weak_ptr<CharInfo> &owner, int lockonType, int kind)
-    : WeaponBase(owner, kind, Type::Lockon), m_impl(new LockonBaseImpl(lockonType)) {
+WeaponLockonBase::WeaponLockonBase(const boost::weak_ptr<CharInfo> &owner, int maxTargets, int kind)
+    : WeaponBase(owner, kind, Type::Lockon), m_impl(new LockonBaseImpl(maxTargets)) {
     m_impl->SetOwner(this);
 }
 
 WeaponLockonBase::~WeaponLockonBase() {}
 
-void WeaponLockonBase::fn_8005FAF0(float dt) {
+void WeaponLockonBase::UpdateLockon(float dt) {
     m_impl->Update(dt);
 }
 
-void WeaponLockonBase::fn_8005FACC(float dt) {
+void WeaponLockonBase::TickLockon(float dt) {
     m_impl->TickLockon(dt);
 }
 
-float WeaponLockonBase::fn_8005FA98() {
+float WeaponLockonBase::StartFire() {
     return m_impl->StartFire();
 }
 
-void WeaponLockonBase::fn_8005FA68() {
+void WeaponLockonBase::EnableLockon() {
     m_impl->Enable();
 }
 
-void WeaponLockonBase::fn_8005FA38() {
+void WeaponLockonBase::DisableLockon() {
     m_impl->Disable();
 }
 
-void WeaponLockonBase::fn_8005FA14() {
+void WeaponLockonBase::ResetLockon() {
     m_impl->Reset();
 }
 
-int WeaponLockonBase::fn_8005F9EC() {
+int WeaponLockonBase::GetMaxTargets() {
     return m_impl->GetMaxTargets();
 }
 
-int WeaponLockonBase::fn_8005F9C8() {
+int WeaponLockonBase::GetTargetCount() {
     return m_impl->GetTargetCount();
 }
 
-int WeaponLockonBase::fn_8005F9A0() {
+int WeaponLockonBase::GetFiredCount() {
     return m_impl->GetFiredCount();
 }
 
@@ -422,19 +422,19 @@ void UnkDeadStripped_8005F8F4(WeaponLockonBase *weapon,
     weapon->m_impl->m_searchCallback = callback;
 }
 
-bool WeaponLockonBase::fn_8005F8C8() {
+bool WeaponLockonBase::IsLockingOn() {
     return m_impl->m_flags.Test(1);
 }
 
-void WeaponLockonBase::fn_8005F878(int count) {
+void WeaponLockonBase::AddFiredCount(int count) {
     m_impl->AddFiredCount(count);
 }
 
-void WeaponLockonBase::fn_8005F854(Matrix34 *matrix, float range) {
+void WeaponLockonBase::SetSearchRay(Matrix34 *matrix, float range) {
     m_impl->SetSearchRay(matrix, range);
 }
 
-void WeaponLockonBase::fn_8005F830(const ColorARGB &color) {
+void WeaponLockonBase::SetDebugColor(const ColorARGB &color) {
     m_impl->SetDebugColor(color);
 }
 
