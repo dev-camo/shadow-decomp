@@ -441,12 +441,12 @@ extern "C" void fn_8017777C(int size, void *arg) {
 
     s_pathTable = new UnkTable_8040E61C(s_pathData);
     paths = static_cast<SonicteamUSA::System::UnkPathPoints_80016AAC **>(s_pathTable->field_0x14);
-    UnkPathManager_8001B494::Instance()->fn_8001E20C(paths);
+    UnkPathManager_8001B494::Instance()->LoadPaths(paths);
     if (g_gameState.currentStage.GetStageId() == 403) {
         Plane mirror(lbl_805E07A0, Vector3(1.0f, 0.0f, 0.0f));
 
-        UnkPathManager_8001B494::Instance()->fn_8001D9C0(paths, &lbl_805E07A0, lbl_805E07B8, 0, 0,
-                                                         mirror, fn_80177860, 0);
+        UnkPathManager_8001B494::Instance()->LoadTransformedPaths(
+            paths, &lbl_805E07A0, lbl_805E07B8, 0, 0, mirror, fn_80177860, 0);
     }
 }
 
@@ -528,7 +528,7 @@ void StageManager::fn_80177494() {
 
 /* Releases the stage's collision data, table and file (behaviour from its body). */
 extern "C" void fn_8017743C(StageManager *manager) {
-    UnkPathManager_8001B494::Instance()->fn_8001E358();
+    UnkPathManager_8001B494::Instance()->Clear();
     if (s_pathTable != 0) {
         delete s_pathTable;
         s_pathTable = 0;

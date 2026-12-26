@@ -56,7 +56,7 @@ class UnkPathCtrl_80274C84 {
     UnkPathCtrl_80274C84();
 
     /* Selects the route and calls SetupPath when the route is not before the current one; then
-     * a fraction from 0 to 1 sets the distance to that fraction of what fn_800183D8 returns for
+     * a fraction from 0 to 1 sets the distance to that fraction of what GetLength returns for
      * the path. */
     void SetRoute(int route, float fraction);
     /* Goes on to the next route. Returns false when there is none (the route number stays one
@@ -66,7 +66,7 @@ class UnkPathCtrl_80274C84 {
      * the speed towards the target speed by the scaled frame time
      * (g_gameState.frameTime.characterFrameTime), not past it, and adds 20 * speed * that time to
      * the distance; then moves the character info's position and rotation to that distance along
-     * the path with fn_8001C91C, whose result it returns. */
+     * the path with AdvanceAlongPath, whose result it returns. */
     bool Update(boost::weak_ptr<CharInfo> charInfo);
     /* Sets the speed and the target speed to 0.5, then sets up the path of the current route:
      * the route's second path number when its switch word is 1, otherwise its first. When that
@@ -97,9 +97,9 @@ bool UnkPathCtrl_80274C84::SetupPath() {
     const UnkRailRoute_8054B8E0 &route = s_routes[m_route];
     s32 pathNo = route.field_0x8 == 1 ? route.field_0x4 : route.field_0x0;
 
-    if (UnkPathManager_8001B494::Instance()->fn_8001C7B4(&m_path, pathNo)) {
+    if (UnkPathManager_8001B494::Instance()->SelectPathByNumber(&m_path, pathNo)) {
         m_distance = 0.0f;
-        m_path.fn_80018304();
+        m_path.MoveToLinkStart();
         return true;
     }
     return false;
@@ -121,9 +121,9 @@ bool UnkPathCtrl_80274C84::Update(boost::weak_ptr<CharInfo> charInfo) {
             }
             m_distance += g_gameState.frameTime.characterFrameTime * (20.0f * m_speed);
         }
-        m_path.fn_80018304();
-        return UnkPathManager_8001B494::Instance()->fn_8001C91C(&m_path, 0, &info->m_position,
-                                                                m_distance, &info->m_rotation, 1);
+        m_path.MoveToLinkStart();
+        return UnkPathManager_8001B494::Instance()->AdvanceAlongPath(
+            &m_path, 0, &info->m_position, m_distance, &info->m_rotation, 1);
     }
     return false;
 }
@@ -141,7 +141,7 @@ void UnkPathCtrl_80274C84::SetRoute(int route, float fraction) {
         m_route = route;
         SetupPath();
         if (0.0f <= fraction && fraction <= 1.0f) {
-            m_distance = fraction * m_path.fn_800183D8();
+            m_distance = fraction * m_path.GetLength();
         }
     }
 }
