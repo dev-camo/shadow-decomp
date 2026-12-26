@@ -85,7 +85,7 @@ class BkWormBase : public EnemyWalkerCommon {
     /* Stores a newly allocated lock-on target in each of the weapon's slots (a null pointer when
      * the allocation fails). When the character info that PlayerManager::GetPlayer returns for
      * g_player1Id still exists, is a Player::PlayerBase and has an m_target, it calls the slot's
-     * fn_80061054 with that object's Target and then its fn_80060F70, through the stored pointer
+     * SetTarget with that object's Target and then its CreateMark, through the stored pointer
      * without testing it (behaviour inferred). */
     void fn_80192394();
     /* When frame is not null, passes kind and a parameter block to fn_80051C34: the enemy's weak

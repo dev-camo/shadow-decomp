@@ -49,7 +49,7 @@ class LockonMarkImpl {
     Vector3 GetTargetPosition(const boost::weak_ptr<Target> &target);
 
     /* 0x00 */ boost::weak_ptr<Target> m_target;
-    /* 0x08 */ Vector3 m_offset;
+    /* 0x08 */ Vector3 m_referencePos;
     /* 0x14 */ Vector3 m_position;
     /* 0x20 */ float m_alpha;
     /* 0x24 */ float m_scale;
@@ -64,7 +64,7 @@ LockonMarkImpl::LockonMarkImpl(const boost::weak_ptr<Target> &target)
     : m_target(target), m_texture0(NULL), m_texture1(NULL) {
     m_alpha = 0.0f;
     m_state = 0;
-    m_offset = lbl_805E07A0;
+    m_referencePos = lbl_805E07A0;
     RwTexDictionary *dict =
         static_cast<RwTexDictionary *>(ResourceManager::Instance()->GetData(RESOURCE_WEAPON, 0x56));
     if (dict != NULL) {
@@ -258,7 +258,7 @@ Vector3 LockonMarkImpl::GetTargetPosition(const boost::weak_ptr<Target> &target)
         return Vector3(0.0f, 0.0f, 0.0f);
     }
     boost::shared_ptr<Target> locked = target.lock();
-    return locked->fn_801E73EC(&m_offset);
+    return locked->fn_801E73EC(&m_referencePos);
 }
 
 LockonMark::LockonMark(LockonMark **ownerSlot, const boost::weak_ptr<Target> &target)
@@ -283,11 +283,11 @@ void LockonMark::Update(float dt) {
     }
 }
 
-void LockonMark::fn_80061D10(const Vector3 &offset) {
-    m_impl->m_offset = offset;
+void LockonMark::SetReferencePosition(const Vector3 &referencePos) {
+    m_impl->m_referencePos = referencePos;
 }
 
-void LockonMark::fn_80061D04() {
+void LockonMark::DetachOwner() {
     m_ownerSlot = NULL;
 }
 

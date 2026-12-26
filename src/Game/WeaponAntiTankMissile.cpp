@@ -1,5 +1,5 @@
 /* Weapon::AntiTankMissile (class name from RTTI, with Weapon::WeaponLockonBase as its only direct
- * base): a lock-on weapon of kind 0x12 (lock-on type 1). File name inferred from the class. The
+ * base): a lock-on weapon of kind 0x12 (max 1 target). File name inferred from the class. The
  * names of the static and non-virtual methods are inferred from the code. Definitions are in
  * reverse address order (deferred inlining emits functions last-defined first). */
 #include <cstdio>
@@ -18,8 +18,8 @@
 
 namespace Weapon {
 
-/* The lock-on type, weapon kind, and bullet kind of the AntiTankMissile. */
-static const int kAntiTankMissileLockonType = 1;
+/* The max target count, weapon kind, and bullet kind of the AntiTankMissile. */
+static const int kAntiTankMissileMaxTargets = 1;
 static const int kAntiTankMissileKind = 0x12;
 static const int kAntiTankMissileBulletKind = 0x12;
 
@@ -38,11 +38,11 @@ class AntiTankMissile : public WeaponLockonBase {
     virtual bool fn_8005C0DC();
     /* Plays lock-on sound 0x201D (requiring a live sound manager from
      * AudioManager::Instance()). */
-    virtual void fn_80276BB4();
+    virtual void OnLockon();
     /* Fires a missile from frame 2 (falling back to frame 0 when index 2 is out of range), plays
      * shot effects, and advances lock-on shot state. Requires a live field_0x1C model with usable
      * frame-0 storage and the PlayShotEffects preconditions. */
-    virtual float fn_80276BE4(const boost::shared_ptr<LockonTarget> &target, int frameIndex);
+    virtual float OnFire(const boost::shared_ptr<LockonTarget> &target, int frameIndex);
 
     static WeaponBase *Create(const boost::weak_ptr<CharInfo> &owner);
     static Item *CreateItem();
@@ -86,7 +86,7 @@ static const UnkWeaponModelDesc_8006465C s_itemModel = {s_itemParts, 2, s_itemNu
 
 /* inline: the original has no out-of-line constructor; Create expands it. */
 inline AntiTankMissile::AntiTankMissile(const boost::weak_ptr<CharInfo> &owner)
-    : WeaponLockonBase(owner, kAntiTankMissileLockonType, kAntiTankMissileKind) {
+    : WeaponLockonBase(owner, kAntiTankMissileMaxTargets, kAntiTankMissileKind) {
     field_0x1C = new WeaponModel(owner, &s_weaponModel);
 }
 
@@ -113,21 +113,21 @@ void AntiTankMissile::fn_8005CFF0(const Vector3 *position, const UnkRotation3 *r
 }
 
 void AntiTankMissile::Update(float dt) {
-    WeaponLockonBase::fn_8005FAF0(dt);
+    WeaponLockonBase::UpdateLockon(dt);
     field_0x1C->fn_800632A0(dt);
-    fn_8005F854(field_0x1C->GetFrameMatrix(1), fn_80051AC8(m_kind));
-    fn_8005FACC(dt);
+    SetSearchRay(field_0x1C->GetFrameMatrix(1), fn_80051AC8(m_kind));
+    TickLockon(dt);
 }
 
-float AntiTankMissile::fn_80276BE4(const boost::shared_ptr<LockonTarget> &target, int frameIndex) {
+float AntiTankMissile::OnFire(const boost::shared_ptr<LockonTarget> &target, int frameIndex) {
     (void)frameIndex;
     fn_80051C34(m_kind, fn_800690E4(this, field_0x1C->GetFrameMatrix(2), target));
     PlayShotEffects();
-    fn_8005F878(1);
+    AddFiredCount(1);
     return 0.25f;
 }
 
-void AntiTankMissile::fn_80276BB4() {
+void AntiTankMissile::OnLockon() {
     AudioManager::Instance()->Play(0x201D, 0, 0);
 }
 
