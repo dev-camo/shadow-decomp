@@ -61,11 +61,11 @@ class Meteors {
     void OnCollision(ColliDetectArgs &args);
     /* The callback of the attack object for an attack on it (name inferred). */
     void OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
-    /* The two callbacks the meteor gives its attack object with fn_80054DD0; the first passes the
-     * meteor's direction, speed and a damage of 3 to the attacked object, the second breaks the
-     * meteor up when the result word at 0x54 is 1 (behaviour inferred). */
-    void fn_8021E4D8(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
-    void fn_8021E4A4(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
+    /* The two callbacks the meteor gives its attack object with fn_80054DD0 (names inferred); the
+     * first passes the meteor's direction, speed and a damage of 3 to the attacked object, the
+     * second breaks the meteor up when the result word at 0x54 is 1 (behaviour inferred). */
+    void OnHitBefore(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
+    void OnHitAfter(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
 
     /* 0x00 */ Task *m_task; /* the task that owns this object (name inferred) */
     /* 0x04 */ s32 m_state;  /* 0 waiting, 1 moving, 2 broken up (inferred) */

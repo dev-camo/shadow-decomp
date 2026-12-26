@@ -58,12 +58,12 @@ class ElecFireWall : public Gadget {
     void UpdatePartFrame();
     /* Shows the break effect of model entry 3 and plays a sound (name inferred). */
     void ShowBreakEffect();
-    /* The two callbacks the wall gives its attack object with fn_80054DD0. The first passes the
-     * character info's vector at 0x18 to the attacked object as a direction and a length (the
-     * unit y vector and 1 for a zero vector) and lets the wall break up in the next update
-     * (behaviour inferred); the second does nothing. */
-    void fn_801F6764(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
-    void fn_801F6760(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
+    /* The two callbacks the wall gives its attack object with fn_80054DD0 (names inferred). The
+     * first passes the character info's vector at 0x18 to the attacked object as a direction and a
+     * length (the unit y vector and 1 for a zero vector) and lets the wall break up in the next
+     * update (behaviour inferred); the second does nothing. */
+    void OnHitBefore(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
+    void OnHitAfter(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
 
     static const char *s_name;
 
@@ -71,7 +71,7 @@ class ElecFireWall : public Gadget {
     /* 0x44 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
     /* 0x4C */ GadgetModelInfo *m_model;
     /* The state (inferred from the update): 0 waiting for a character info in range, 1 rising,
-     * 2 settling with Integrate, 3 at rest, 4 breaking up (set by fn_801F6764). */
+     * 2 settling with Integrate, 3 at rest, 4 breaking up (set by OnHitBefore). */
     /* 0x50 */ s32 m_state;
     /* Offset above the position, set from m_params.initialY: the constructor caps it at -100
      * times the y scale, ResetFromOwner does not. */
