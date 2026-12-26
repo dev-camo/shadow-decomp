@@ -38,6 +38,7 @@
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
 #include "layout_check.h"
+#include <cmath>
 
 using SonicteamUSA::System::CharaColli::CharaColliAttack;
 using SonicteamUSA::System::CharaColli::CharaColliBase;
@@ -394,7 +395,7 @@ void Chao::UpdateMovement(float dt) {
             float angle = AngleBetween(&facing, &forward);
             float maxTurn = dt * (270.0f * (lbl_805FAD38 / 180.0f));
 
-            if (fn_8000A980(angle) > maxTurn) {
+            if (std::fabs(angle) > maxTurn) {
                 if (axis.y > 0.0f) {
                     m_charInfo->m_rotation.y -= maxTurn;
                 } else {

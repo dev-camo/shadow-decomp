@@ -12,6 +12,7 @@
 #include "Game/TEnemyAIState.h"
 #include "Game/fn_8040_vector_types.h"
 #include "layout_check.h"
+#include <cmath>
 
 namespace BkNinja {
 
@@ -349,7 +350,7 @@ void EnemyAIState_BkNinjaAI_GunAttack::Update() {
             int shots = ++m_ai->m_shotCount;
             if (shots >= shotLimit) {
                 m_ai->field_0x28.fn_8019F944(EnemyAIState_BkNinjaAI_MoveDisappear::Instance());
-            } else if (fn_8000A980(m_ai->field_0x38.fn_8019F698()) > DegreesToRadians(10.0f)) {
+            } else if (std::fabs(m_ai->field_0x38.fn_8019F698()) > DegreesToRadians(10.0f)) {
                 m_ai->m_enemy->m_status->fn_8017B61C(m_ai->m_enemy->m_parameter->fn_8017EE98(),
                                                      true);
                 m_ai->m_enemy->m_display->fn_8017F234(false);

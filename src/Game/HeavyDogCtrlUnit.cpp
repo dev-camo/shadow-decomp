@@ -115,7 +115,7 @@ bool HeavyDogCtrlUnit_GetStatus::Update(float arg) {
     m_heavyDogParam->field_0x188 = m_heavyDogParam->field_0x17C;
 
     offset = m_heavyDogParam->field_0x17C - m_heavyDogParam->m_charInfo->m_position;
-    m_heavyDogParam->field_0x1B4 = fn_8000A980(offset.y);
+    m_heavyDogParam->field_0x1B4 = std::fabs(offset.y);
     offset.y = 0.0f;
     m_heavyDogParam->field_0x1B0 = offset.Length();
     m_heavyDogParam->field_0x1BC = std::atan2(-offset.x, -offset.z);
@@ -269,18 +269,18 @@ bool HeavyDogCtrlUnit_Rotate::Update(float arg) {
         m_heavyDogParam->field_0x108 > m_heavyDogParam->m_params.field_0x10) {
         heading = std::atan2(-m_heavyDogParam->field_0x11C.x, -m_heavyDogParam->field_0x11C.z);
     } else {
-        while (fn_8000A980(heading) > lbl_805FAD38) {
+        while (std::fabs(heading) > lbl_805FAD38) {
             heading += heading > 0.0f ? -2.0f * lbl_805FAD38 : 2.0f * lbl_805FAD38;
         }
     }
 
     if (!m_heavyDogParam->field_0x115) {
         float turn = heading - m_heavyDogParam->m_charInfo->m_rotation.y;
-        while (fn_8000A980(turn) > lbl_805FAD38) {
+        while (std::fabs(turn) > lbl_805FAD38) {
             turn += turn > 0.0f ? -2.0f * lbl_805FAD38 : 2.0f * lbl_805FAD38;
         }
         m_heavyDogParam->field_0x134 = DegreesToRadians(m_heavyDogParam->m_params.field_0x1C);
-        if (fn_8000A980(turn) < m_heavyDogParam->field_0x134 * arg) {
+        if (std::fabs(turn) < m_heavyDogParam->field_0x134 * arg) {
             m_heavyDogParam->m_charInfo->m_rotation.y += turn;
             m_heavyDogParam->field_0x134 = 0.0f;
         } else {
@@ -294,7 +294,7 @@ bool HeavyDogCtrlUnit_Rotate::Update(float arg) {
     }
 
     m_heavyDogParam->field_0x10C = heading - m_heavyDogParam->m_charInfo->m_rotation.y;
-    while (fn_8000A980(m_heavyDogParam->field_0x10C) > lbl_805FAD38) {
+    while (std::fabs(m_heavyDogParam->field_0x10C) > lbl_805FAD38) {
         m_heavyDogParam->field_0x10C +=
             m_heavyDogParam->field_0x10C > 0.0f ? -2.0f * lbl_805FAD38 : 2.0f * lbl_805FAD38;
     }
@@ -450,7 +450,7 @@ bool HeavyDogCtrlUnit_RocketLauncher::Update(float arg) {
         } while (!m_heavyDogParam->field_0x144[m_heavyDogParam->field_0x138].field_0x0 ||
                  m_heavyDogParam->field_0x144[m_heavyDogParam->field_0x138].field_0x1);
     } else if (m_heavyDogParam->field_0x144[m_index].field_0x2 && !m_aiming &&
-               fn_8000A980(m_heavyDogParam->field_0x134) < 0.0001) {
+               std::fabs(m_heavyDogParam->field_0x134) < 0.0001) {
         m_aiming = 1;
     }
     m_heavyDogParam->field_0x144[m_index].field_0x2 = 0;
@@ -587,7 +587,7 @@ void HeavyDogCtrlUnit_RocketLauncher::OnMotionCallback(_stMtnCallbackParam &para
         MotionMatrixToMatrix34(&matrix, &body->matrix);
         position = matrix.Inverse() * position;
         m_heavyDogParam->field_0x144[m_index].field_0x4 = std::atan2(-position.x, -position.z);
-        while (fn_8000A980(m_heavyDogParam->field_0x144[m_index].field_0x4) > lbl_805FAD38) {
+        while (std::fabs(m_heavyDogParam->field_0x144[m_index].field_0x4) > lbl_805FAD38) {
             m_heavyDogParam->field_0x144[m_index].field_0x4 +=
                 m_heavyDogParam->field_0x144[m_index].field_0x4 > 0.0f ? -2.0f * lbl_805FAD38
                                                                        : 2.0f * lbl_805FAD38;
@@ -814,7 +814,7 @@ bool HeavyDogCtrlUnit_Barrier::Update(float arg) {
         m_probe.reset();
     }
     Vector3 offset(m_heavyDogParam->field_0x194 - m_position);
-    float height = fn_8000A980(offset.y);
+    float height = std::fabs(offset.y);
     offset.y = 0.0f;
     if (offset.Length() < m_radius && height < 0.5f * m_heavyDogParam->m_params.field_0x60) {
         UnkWorld_80021B08 *world = WorldSingleton::Instance();

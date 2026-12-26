@@ -190,7 +190,7 @@ bool RangeBox::fn_8002CFAC(const Line *segment, UnkProbeHitPart_8001E9E8 *info) 
     if (startX == 0 || startX == 2) {
         float t = ((startX == 0 ? -halfSize.x : halfSize.x) - segment->start.x) / direction.x;
         Vector3 hit = segment->start + direction * t;
-        if (fn_8000A980(hit.y) < halfSize.y && fn_8000A980(hit.z) < halfSize.z) {
+        if (std::fabs(hit.y) < halfSize.y && std::fabs(hit.z) < halfSize.z) {
             info->SetPoint(hit);
             info->m_distance = t * direction.Length();
             info->SetSeparation(info->GetDistance());
@@ -207,7 +207,7 @@ bool RangeBox::fn_8002CFAC(const Line *segment, UnkProbeHitPart_8001E9E8 *info) 
     if (startY == 0 || startY == 2) {
         float t = ((startY == 0 ? -halfSize.y : halfSize.y) - segment->start.y) / direction.y;
         Vector3 hit = segment->start + direction * t;
-        if (fn_8000A980(hit.x) < halfSize.x && fn_8000A980(hit.z) < halfSize.z) {
+        if (std::fabs(hit.x) < halfSize.x && std::fabs(hit.z) < halfSize.z) {
             info->SetPoint(hit);
             info->m_distance = t * direction.Length();
             info->SetSeparation(info->GetDistance());
@@ -224,7 +224,7 @@ bool RangeBox::fn_8002CFAC(const Line *segment, UnkProbeHitPart_8001E9E8 *info) 
     if (startZ == 0 || startZ == 2) {
         float t = ((startZ == 0 ? -halfSize.z : halfSize.z) - segment->start.z) / direction.z;
         Vector3 hit = segment->start + direction * t;
-        if (fn_8000A980(hit.x) < halfSize.x && fn_8000A980(hit.y) < halfSize.y) {
+        if (std::fabs(hit.x) < halfSize.x && std::fabs(hit.y) < halfSize.y) {
             info->SetPoint(hit);
             info->m_distance = t * direction.Length();
             info->SetSeparation(info->GetDistance());
@@ -257,9 +257,9 @@ bool RangeBox::UnkSlot12(const UnkSphere_80021C04 &sphere, UnkProbeHitPart_8001E
 }
 
 Vector3 RangeBox::fn_8002CD30(const Vector3 *point, const Vector3 *halfSize) {
-    float x = fn_8000A980(point->x) - halfSize->x;
-    float y = fn_8000A980(point->y) - halfSize->y;
-    float z = fn_8000A980(point->z) - halfSize->z;
+    float x = std::fabs(point->x) - halfSize->x;
+    float y = std::fabs(point->y) - halfSize->y;
+    float z = std::fabs(point->z) - halfSize->z;
     if (x < y) {
         if (z < y) {
             return Vector3(0.0f, point->y < 0.0f ? -1.0f : 1.0f, 0.0f);
@@ -353,11 +353,11 @@ bool RangeBox::UnkSlot13(const UnkSphere_80021C04 *sphere, Vector3 *motion,
         towardX = localMotion.x < 0.0f;
     }
     if (towardX) {
-        if (fn_8000A980(closest.x - center.x) <= fn_8000A980(localMotion.x)) {
+        if (std::fabs(closest.x - center.x) <= std::fabs(localMotion.x)) {
             float t = (closest.x - center.x) / localMotion.x;
             hitPoint = center + localMotion * t;
             hitPoint.x += (x == 0) ? sphere->m_radius : -sphere->m_radius;
-            if (fn_8000A980(hitPoint.y) <= halfSize.y && fn_8000A980(hitPoint.z) <= halfSize.z) {
+            if (std::fabs(hitPoint.y) <= halfSize.y && std::fabs(hitPoint.z) <= halfSize.z) {
                 *motion *= t;
                 if (info != NULL) {
                     info->SetPoint(m_world * hitPoint);
@@ -377,8 +377,8 @@ bool RangeBox::UnkSlot13(const UnkSphere_80021C04 *sphere, Vector3 *motion,
                 return true;
             }
             Line edge;
-            if (fn_8000A980(hitPoint.y) <= halfSize.y + sphere->m_radius &&
-                fn_8000A980(hitPoint.z) <= halfSize.z) {
+            if (std::fabs(hitPoint.y) <= halfSize.y + sphere->m_radius &&
+                std::fabs(hitPoint.z) <= halfSize.z) {
                 int index = (hitPoint.y > 0.0f ? 2 : 0) + (hitPoint.x > 0.0f ? 1 : 0);
                 edge = UnkSlot22(index);
                 if (fn_8002DFB4(&edge, sphere, motion, info, 0.0f, halfSize.z)) {
@@ -392,8 +392,8 @@ bool RangeBox::UnkSlot13(const UnkSphere_80021C04 *sphere, Vector3 *motion,
                 }
                 return false;
             }
-            if (fn_8000A980(hitPoint.y) <= halfSize.y &&
-                fn_8000A980(hitPoint.z) <= halfSize.z + sphere->m_radius) {
+            if (std::fabs(hitPoint.y) <= halfSize.y &&
+                std::fabs(hitPoint.z) <= halfSize.z + sphere->m_radius) {
                 int index = 4 + (hitPoint.z > 0.0f ? 2 : 0) + (hitPoint.x > 0.0f ? 1 : 0);
                 edge = UnkSlot22(index);
                 if (fn_8002DFB4(&edge, sphere, motion, info, 0.0f, halfSize.y)) {
@@ -407,8 +407,8 @@ bool RangeBox::UnkSlot13(const UnkSphere_80021C04 *sphere, Vector3 *motion,
                 }
                 return false;
             }
-            float yExcess = fn_8000A980(hitPoint.y) - halfSize.y;
-            float zExcess = fn_8000A980(hitPoint.z) - halfSize.z;
+            float yExcess = std::fabs(hitPoint.y) - halfSize.y;
+            float zExcess = std::fabs(hitPoint.z) - halfSize.z;
             if (yExcess * yExcess + zExcess * zExcess <= sphere->m_radius * sphere->m_radius) {
                 int corner = (hitPoint.x >= 0.0f ? 4 : 0) + (hitPoint.y >= 0.0f ? 2 : 0) +
                              (hitPoint.z >= 0.0f ? 1 : 0);
@@ -433,11 +433,11 @@ bool RangeBox::UnkSlot13(const UnkSphere_80021C04 *sphere, Vector3 *motion,
         towardY = localMotion.y < 0.0f;
     }
     if (towardY) {
-        if (fn_8000A980(closest.y - center.y) <= fn_8000A980(localMotion.y)) {
+        if (std::fabs(closest.y - center.y) <= std::fabs(localMotion.y)) {
             float t = (closest.y - center.y) / localMotion.y;
             hitPoint = center + localMotion * t;
             hitPoint.y += (y == 0) ? sphere->m_radius : -sphere->m_radius;
-            if (fn_8000A980(hitPoint.x) <= halfSize.x && fn_8000A980(hitPoint.z) <= halfSize.z) {
+            if (std::fabs(hitPoint.x) <= halfSize.x && std::fabs(hitPoint.z) <= halfSize.z) {
                 *motion *= t;
                 if (info != NULL) {
                     info->SetPoint(m_world * hitPoint);
@@ -461,8 +461,8 @@ bool RangeBox::UnkSlot13(const UnkSphere_80021C04 *sphere, Vector3 *motion,
                 return true;
             }
             Line edge;
-            if (fn_8000A980(hitPoint.x) <= halfSize.x + sphere->m_radius &&
-                fn_8000A980(hitPoint.z) <= halfSize.z) {
+            if (std::fabs(hitPoint.x) <= halfSize.x + sphere->m_radius &&
+                std::fabs(hitPoint.z) <= halfSize.z) {
                 int index = (hitPoint.y > 0.0f ? 2 : 0) + (hitPoint.x > 0.0f ? 1 : 0);
                 edge = UnkSlot22(index);
                 if (fn_8002DFB4(&edge, sphere, motion, info, 0.0f, halfSize.z)) {
@@ -476,8 +476,8 @@ bool RangeBox::UnkSlot13(const UnkSphere_80021C04 *sphere, Vector3 *motion,
                 }
                 return false;
             }
-            if (fn_8000A980(hitPoint.x) <= halfSize.x &&
-                fn_8000A980(hitPoint.z) <= halfSize.z + sphere->m_radius) {
+            if (std::fabs(hitPoint.x) <= halfSize.x &&
+                std::fabs(hitPoint.z) <= halfSize.z + sphere->m_radius) {
                 int index = 8 + (hitPoint.z > 0.0f ? 2 : 0) + (hitPoint.y > 0.0f ? 1 : 0);
                 edge = UnkSlot22(index);
                 if (fn_8002DFB4(&edge, sphere, motion, info, 0.0f, halfSize.x)) {
@@ -491,8 +491,8 @@ bool RangeBox::UnkSlot13(const UnkSphere_80021C04 *sphere, Vector3 *motion,
                 }
                 return false;
             }
-            float xExcess = fn_8000A980(hitPoint.x) - halfSize.x;
-            float zExcess = fn_8000A980(hitPoint.z) - halfSize.z;
+            float xExcess = std::fabs(hitPoint.x) - halfSize.x;
+            float zExcess = std::fabs(hitPoint.z) - halfSize.z;
             if (xExcess * xExcess + zExcess * zExcess <= sphere->m_radius * sphere->m_radius) {
                 int corner = (hitPoint.x >= 0.0f ? 4 : 0) + (hitPoint.y >= 0.0f ? 2 : 0) +
                              (hitPoint.z >= 0.0f ? 1 : 0);
@@ -517,11 +517,11 @@ bool RangeBox::UnkSlot13(const UnkSphere_80021C04 *sphere, Vector3 *motion,
         towardZ = localMotion.z < 0.0f;
     }
     if (towardZ) {
-        if (fn_8000A980(closest.z - center.z) <= fn_8000A980(localMotion.z)) {
+        if (std::fabs(closest.z - center.z) <= std::fabs(localMotion.z)) {
             float t = (closest.z - center.z) / localMotion.z;
             hitPoint = center + localMotion * t;
             hitPoint.z += (z == 0) ? sphere->m_radius : -sphere->m_radius;
-            if (fn_8000A980(hitPoint.x) <= halfSize.x && fn_8000A980(hitPoint.y) <= halfSize.y) {
+            if (std::fabs(hitPoint.x) <= halfSize.x && std::fabs(hitPoint.y) <= halfSize.y) {
                 *motion *= t;
                 if (info != NULL) {
                     info->SetPoint(m_world * hitPoint);
@@ -545,8 +545,8 @@ bool RangeBox::UnkSlot13(const UnkSphere_80021C04 *sphere, Vector3 *motion,
                 return true;
             }
             Line edge;
-            if (fn_8000A980(hitPoint.x) <= halfSize.x + sphere->m_radius &&
-                fn_8000A980(hitPoint.y) <= halfSize.y) {
+            if (std::fabs(hitPoint.x) <= halfSize.x + sphere->m_radius &&
+                std::fabs(hitPoint.y) <= halfSize.y) {
                 int index = 4 + (hitPoint.z > 0.0f ? 2 : 0) + (hitPoint.x > 0.0f ? 1 : 0);
                 edge = UnkSlot22(index);
                 if (fn_8002DFB4(&edge, sphere, motion, info, 0.0f, halfSize.y)) {
@@ -560,8 +560,8 @@ bool RangeBox::UnkSlot13(const UnkSphere_80021C04 *sphere, Vector3 *motion,
                 }
                 return false;
             }
-            if (fn_8000A980(hitPoint.x) <= halfSize.x &&
-                fn_8000A980(hitPoint.y) <= halfSize.y + sphere->m_radius) {
+            if (std::fabs(hitPoint.x) <= halfSize.x &&
+                std::fabs(hitPoint.y) <= halfSize.y + sphere->m_radius) {
                 int index = 8 + (hitPoint.z > 0.0f ? 2 : 0) + (hitPoint.y > 0.0f ? 1 : 0);
                 edge = UnkSlot22(index);
                 if (fn_8002DFB4(&edge, sphere, motion, info, 0.0f, halfSize.x)) {
@@ -575,8 +575,8 @@ bool RangeBox::UnkSlot13(const UnkSphere_80021C04 *sphere, Vector3 *motion,
                 }
                 return false;
             }
-            float xExcess = fn_8000A980(hitPoint.x) - halfSize.x;
-            float yExcess = fn_8000A980(hitPoint.y) - halfSize.y;
+            float xExcess = std::fabs(hitPoint.x) - halfSize.x;
+            float yExcess = std::fabs(hitPoint.y) - halfSize.y;
             if (xExcess * xExcess + yExcess * yExcess <= sphere->m_radius * sphere->m_radius) {
                 int corner = (hitPoint.x >= 0.0f ? 4 : 0) + (hitPoint.y >= 0.0f ? 2 : 0) +
                              (hitPoint.z >= 0.0f ? 1 : 0);
@@ -693,9 +693,9 @@ bool RangeBox::fn_8002A704(const Vector3 *center, UnkProbeHitPart_8001E9E8 *info
                 }
             } else {
                 info->m_kind = PROBE_HIT_INSIDE;
-                float dx = halfSize.x - fn_8000A980(center->x);
-                float dy = halfSize.y - fn_8000A980(center->y);
-                float dz = halfSize.z - fn_8000A980(center->z);
+                float dx = halfSize.x - std::fabs(center->x);
+                float dy = halfSize.y - std::fabs(center->y);
+                float dz = halfSize.z - std::fabs(center->z);
                 switch (SmallestAxis(dx, dy, dz)) {
                 case 0:
                     info->SetNormal(Vector3(center->x < 0.0f ? -1.0f : 1.0f, 0.0f, 0.0f));
@@ -715,11 +715,11 @@ bool RangeBox::fn_8002A704(const Vector3 *center, UnkProbeHitPart_8001E9E8 *info
         return true;
     } else if (region == 4 || region == 22) {
         float distance = center->z - (region == 4 ? -halfSize.z : halfSize.z);
-        if (fn_8000A980(distance) < reach) {
+        if (std::fabs(distance) < reach) {
             Vector3 offset(0.0f, 0.0f, distance);
             if (info != NULL) {
                 info->SetPoint(*center - offset);
-                info->m_distance = fn_8000A980(distance);
+                info->m_distance = std::fabs(distance);
                 info->SetSeparation(info->GetDistance() - radius);
                 info->m_kind = PROBE_HIT_FACE;
                 info->SetNormal(Vector3(0.0f, 0.0f, distance < 0.0f ? -1.0f : 1.0f));
@@ -729,11 +729,11 @@ bool RangeBox::fn_8002A704(const Vector3 *center, UnkProbeHitPart_8001E9E8 *info
         return false;
     } else if (region == 10 || region == 16) {
         float distance = center->y - (region == 10 ? -halfSize.y : halfSize.y);
-        if (fn_8000A980(distance) < reach) {
+        if (std::fabs(distance) < reach) {
             Vector3 offset(0.0f, distance, 0.0f);
             if (info != NULL) {
                 info->SetPoint(*center - offset);
-                info->m_distance = fn_8000A980(distance);
+                info->m_distance = std::fabs(distance);
                 info->SetSeparation(info->GetDistance() - radius);
                 info->m_kind = PROBE_HIT_FACE;
                 info->SetNormal(Vector3(0.0f, distance < 0.0f ? -1.0f : 1.0f, 0.0f));
@@ -743,11 +743,11 @@ bool RangeBox::fn_8002A704(const Vector3 *center, UnkProbeHitPart_8001E9E8 *info
         return false;
     } else if (region == 12 || region == 14) {
         float distance = center->x - (region == 12 ? -halfSize.x : halfSize.x);
-        if (fn_8000A980(distance) < reach) {
+        if (std::fabs(distance) < reach) {
             Vector3 offset(distance, 0.0f, 0.0f);
             if (info != NULL) {
                 info->SetPoint(*center - offset);
-                info->m_distance = fn_8000A980(distance);
+                info->m_distance = std::fabs(distance);
                 info->SetSeparation(info->GetDistance() - radius);
                 info->m_kind = PROBE_HIT_FACE;
                 info->SetNormal(Vector3(distance < 0.0f ? -1.0f : 1.0f, 0.0f, 0.0f));
@@ -835,9 +835,9 @@ bool RangeBox::fn_8002A704(const Vector3 *center, UnkProbeHitPart_8001E9E8 *info
                 info->SetSeparation(info->GetDistance() - radius);
                 info->m_kind = PROBE_HIT_EDGE;
                 info->SetNormal((*center - nearest).Normalized());
-                float dx = fn_8000A980(center->x) - halfSize.x;
-                float dy = fn_8000A980(center->y) - halfSize.y;
-                float dz = fn_8000A980(center->z) - halfSize.z;
+                float dx = std::fabs(center->x) - halfSize.x;
+                float dy = std::fabs(center->y) - halfSize.y;
+                float dz = std::fabs(center->z) - halfSize.z;
                 if (x == 1) {
                     if (dz < dy) {
                         info->SetFaceNormal(Vector3(0.0f, center->y < 0.0f ? -1.0f : 1.0f, 0.0f));
@@ -897,96 +897,90 @@ bool RangeBox::TestBox(RangeBase *range, RangeBase *other) {
         Vector3 b = Vector3(otherBox->fn_8002988C());
         float distance;
 
-        if (fn_8000A980(offset.x) >
-            0.001f + (a.x + b.x * fn_8000A980(axisX.x) + b.y * fn_8000A980(axisY.x) +
-                      b.z * fn_8000A980(axisZ.x))) {
+        if (std::fabs(offset.x) > 0.001f + (a.x + b.x * std::fabs(axisX.x) +
+                                            b.y * std::fabs(axisY.x) + b.z * std::fabs(axisZ.x))) {
             return false;
         }
 
-        if (fn_8000A980(offset.y) >
-            0.001f + (a.y + b.x * fn_8000A980(axisX.y) + b.y * fn_8000A980(axisY.y) +
-                      b.z * fn_8000A980(axisZ.y))) {
+        if (std::fabs(offset.y) > 0.001f + (a.y + b.x * std::fabs(axisX.y) +
+                                            b.y * std::fabs(axisY.y) + b.z * std::fabs(axisZ.y))) {
             return false;
         }
 
-        if (fn_8000A980(offset.z) >
-            0.001f + (a.z + b.x * fn_8000A980(axisX.z) + b.y * fn_8000A980(axisY.z) +
-                      b.z * fn_8000A980(axisZ.z))) {
+        if (std::fabs(offset.z) > 0.001f + (a.z + b.x * std::fabs(axisX.z) +
+                                            b.y * std::fabs(axisY.z) + b.z * std::fabs(axisZ.z))) {
             return false;
         }
 
         distance = Dot(offset, axisX);
-        if (fn_8000A980(distance) >
-            0.001f + (b.x + a.x * fn_8000A980(axisX.x) + a.y * fn_8000A980(axisX.y) +
-                      a.z * fn_8000A980(axisX.z))) {
+        if (std::fabs(distance) > 0.001f + (b.x + a.x * std::fabs(axisX.x) +
+                                            a.y * std::fabs(axisX.y) + a.z * std::fabs(axisX.z))) {
             return false;
         }
 
         distance = Dot(offset, axisY);
-        if (fn_8000A980(distance) >
-            0.001f + (b.y + a.x * fn_8000A980(axisY.x) + a.y * fn_8000A980(axisY.y) +
-                      a.z * fn_8000A980(axisY.z))) {
+        if (std::fabs(distance) > 0.001f + (b.y + a.x * std::fabs(axisY.x) +
+                                            a.y * std::fabs(axisY.y) + a.z * std::fabs(axisY.z))) {
             return false;
         }
 
         distance = Dot(offset, axisZ);
-        if (fn_8000A980(distance) >
-            0.001f + (b.z + a.x * fn_8000A980(axisZ.x) + a.y * fn_8000A980(axisZ.y) +
-                      a.z * fn_8000A980(axisZ.z))) {
+        if (std::fabs(distance) > 0.001f + (b.z + a.x * std::fabs(axisZ.x) +
+                                            a.y * std::fabs(axisZ.y) + a.z * std::fabs(axisZ.z))) {
             return false;
         }
 
-        if (fn_8000A980(-offset.y * axisX.z + offset.z * axisX.y) >
-            0.001f + (a.y * fn_8000A980(axisX.z) + a.z * fn_8000A980(axisX.y) +
-                      b.y * fn_8000A980(axisZ.x) + b.z * fn_8000A980(axisY.x))) {
+        if (std::fabs(-offset.y * axisX.z + offset.z * axisX.y) >
+            0.001f + (a.y * std::fabs(axisX.z) + a.z * std::fabs(axisX.y) +
+                      b.y * std::fabs(axisZ.x) + b.z * std::fabs(axisY.x))) {
             return false;
         }
 
-        if (fn_8000A980(-offset.y * axisY.z + offset.z * axisY.y) >
-            0.001f + (a.y * fn_8000A980(axisY.z) + a.z * fn_8000A980(axisY.y) +
-                      b.z * fn_8000A980(axisX.x) + b.x * fn_8000A980(axisZ.x))) {
+        if (std::fabs(-offset.y * axisY.z + offset.z * axisY.y) >
+            0.001f + (a.y * std::fabs(axisY.z) + a.z * std::fabs(axisY.y) +
+                      b.z * std::fabs(axisX.x) + b.x * std::fabs(axisZ.x))) {
             return false;
         }
 
-        if (fn_8000A980(-offset.y * axisZ.z + offset.z * axisZ.y) >
-            0.001f + (a.y * fn_8000A980(axisZ.z) + a.z * fn_8000A980(axisZ.y) +
-                      b.x * fn_8000A980(axisY.x) + b.y * fn_8000A980(axisX.x))) {
+        if (std::fabs(-offset.y * axisZ.z + offset.z * axisZ.y) >
+            0.001f + (a.y * std::fabs(axisZ.z) + a.z * std::fabs(axisZ.y) +
+                      b.x * std::fabs(axisY.x) + b.y * std::fabs(axisX.x))) {
             return false;
         }
 
-        if (fn_8000A980(-offset.z * axisX.x + offset.x * axisX.z) >
-            0.001f + (a.z * fn_8000A980(axisX.x) + a.x * fn_8000A980(axisX.z) +
-                      b.y * fn_8000A980(axisZ.y) + b.z * fn_8000A980(axisY.y))) {
+        if (std::fabs(-offset.z * axisX.x + offset.x * axisX.z) >
+            0.001f + (a.z * std::fabs(axisX.x) + a.x * std::fabs(axisX.z) +
+                      b.y * std::fabs(axisZ.y) + b.z * std::fabs(axisY.y))) {
             return false;
         }
 
-        if (fn_8000A980(-offset.z * axisY.x + offset.x * axisY.z) >
-            0.001f + (a.z * fn_8000A980(axisY.x) + a.x * fn_8000A980(axisY.z) +
-                      b.z * fn_8000A980(axisX.y) + b.x * fn_8000A980(axisZ.y))) {
+        if (std::fabs(-offset.z * axisY.x + offset.x * axisY.z) >
+            0.001f + (a.z * std::fabs(axisY.x) + a.x * std::fabs(axisY.z) +
+                      b.z * std::fabs(axisX.y) + b.x * std::fabs(axisZ.y))) {
             return false;
         }
 
-        if (fn_8000A980(-offset.z * axisZ.x + offset.x * axisZ.z) >
-            0.001f + (a.z * fn_8000A980(axisZ.x) + a.x * fn_8000A980(axisZ.z) +
-                      b.x * fn_8000A980(axisY.y) + b.y * fn_8000A980(axisX.y))) {
+        if (std::fabs(-offset.z * axisZ.x + offset.x * axisZ.z) >
+            0.001f + (a.z * std::fabs(axisZ.x) + a.x * std::fabs(axisZ.z) +
+                      b.x * std::fabs(axisY.y) + b.y * std::fabs(axisX.y))) {
             return false;
         }
 
-        if (fn_8000A980(-offset.x * axisX.y + offset.y * axisX.x) >
-            0.001f + (a.x * fn_8000A980(axisX.y) + a.y * fn_8000A980(axisX.x) +
-                      b.y * fn_8000A980(axisZ.z) + b.z * fn_8000A980(axisY.z))) {
+        if (std::fabs(-offset.x * axisX.y + offset.y * axisX.x) >
+            0.001f + (a.x * std::fabs(axisX.y) + a.y * std::fabs(axisX.x) +
+                      b.y * std::fabs(axisZ.z) + b.z * std::fabs(axisY.z))) {
             return false;
         }
 
-        if (fn_8000A980(-offset.x * axisY.y + offset.y * axisY.x) >
-            0.001f + (a.x * fn_8000A980(axisY.y) + a.y * fn_8000A980(axisY.x) +
-                      b.z * fn_8000A980(axisX.z) + b.x * fn_8000A980(axisZ.z))) {
+        if (std::fabs(-offset.x * axisY.y + offset.y * axisY.x) >
+            0.001f + (a.x * std::fabs(axisY.y) + a.y * std::fabs(axisY.x) +
+                      b.z * std::fabs(axisX.z) + b.x * std::fabs(axisZ.z))) {
             return false;
         }
 
-        return !(fn_8000A980(-offset.x * axisZ.y + offset.y * axisZ.x) >
-                 0.001f + (a.x * fn_8000A980(axisZ.y) + a.y * fn_8000A980(axisZ.x) +
-                           b.x * fn_8000A980(axisY.z) + b.y * fn_8000A980(axisX.z)));
+        return !(std::fabs(-offset.x * axisZ.y + offset.y * axisZ.x) >
+                 0.001f + (a.x * std::fabs(axisZ.y) + a.y * std::fabs(axisZ.x) +
+                           b.x * std::fabs(axisY.z) + b.y * std::fabs(axisX.z)));
     }
     return false;
 }

@@ -16,6 +16,7 @@
 #include "Game/TaskManager.h"
 #include "rw/rphanim.h"
 #include "rw/rpworld.h"
+#include <cmath>
 
 using Sonicteam::System::Geometry::Line;
 using SonicteamUSA::System::Collision::CollisionResultList;
@@ -369,7 +370,7 @@ void TObjEffCrash3DChildObj::Update(float) {
         m_velocity.x *= 0.989f;
         m_velocity.z *= 0.989f;
         m_position.y = m_groundY;
-        if (fn_8000A980(m_velocity.y) < 0.445f) {
+        if (std::fabs(m_velocity.y) < 0.445f) {
             m_velocity.y = 0.0f;
             m_velocity.x *= 0.6f;
             m_velocity.z *= 0.6f;
@@ -390,7 +391,7 @@ void TObjEffCrash3DChildObj::Update(float) {
     case 1:
     case 2:
         m_time--;
-        if (m_state != 2 && fn_8000A980(m_velocity.Length()) < 0.01f) {
+        if (m_state != 2 && std::fabs(m_velocity.Length()) < 0.01f) {
             m_state = 2;
             if (m_time >= s_blinkTime) {
                 m_time = s_blinkTime;
@@ -644,7 +645,7 @@ void TObjEffCrash3DRChildObj::Update(float) {
         m_velocity.x *= 0.989f;
         m_velocity.z *= 0.989f;
         m_position.y = m_groundY;
-        if (fn_8000A980(m_velocity.y) < 0.445f) {
+        if (std::fabs(m_velocity.y) < 0.445f) {
             m_velocity.y = 0.0f;
             m_velocity.x *= 0.6f;
             m_velocity.z *= 0.6f;
@@ -666,7 +667,7 @@ void TObjEffCrash3DRChildObj::Update(float) {
     case 2:
         m_time--;
         if (m_bounce != 0) {
-            if (m_state != 2 && fn_8000A980(m_velocity.Length()) < 0.01f) {
+            if (m_state != 2 && std::fabs(m_velocity.Length()) < 0.01f) {
                 m_state = 2;
                 if (m_time >= m_blinkTime) {
                     m_time = m_blinkTime;

@@ -16,6 +16,7 @@
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
 #include "layout_check.h"
+#include <cmath>
 
 namespace Vehicle {
 
@@ -101,11 +102,11 @@ void AirWingCameraImpl::UpdateCamera() {
 
     /* The original UpdateCamera (USA (GUPE8P) 0x801B31E4) divides by screenPos.x and screenPos.y
      * without checking for zero (a centered target can place a projected coordinate at 0.0f). It
-     * then passes each quotient to fn_8000A980 and only scales the corresponding offset component
-     * when 1.0f - fn_8000A980(...) > 0.0f (false for NaN or -inf, leaving the component
-     * unscaled). */
-    float perpScale = 1.0f - fn_8000A980(perpFactor / screenPos.x);
-    float parallelScale = 1.0f - fn_8000A980(parallelFactor / screenPos.y);
+     * then subtracts the absolute value of each quotient from 1.0f and only scales the
+     * corresponding offset component when the result is greater than 0.0f (false for NaN or -inf,
+     * leaving the component unscaled). */
+    float perpScale = 1.0f - std::fabs(perpFactor / screenPos.x);
+    float parallelScale = 1.0f - std::fabs(parallelFactor / screenPos.y);
 
     if (perpScale > 0.0f) {
         perpendicular *= perpScale;

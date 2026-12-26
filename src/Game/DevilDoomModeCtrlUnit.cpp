@@ -14,7 +14,6 @@
 #include "Game/UnkManager_80074470.h"
 #include "Game/fn_80169BB0.h"
 #include "Game/AudioManager.h"
-#include "Game/fn_8000A950_near_zero.h"
 #include "Game/fn_8040_random.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/fn_8041116C_matrix_stack.h"
@@ -340,13 +339,13 @@ bool DevilDoomModeCtrlUnit_INVERSE::Update(float arg) {
          * -2 pi to it when it is greater than 0, otherwise 2 pi. */
         m_devilDoomParam->field_0x18F = !m_devilDoomParam->field_0x18F;
         m_devilDoomParam->field_0x1EC += lbl_805FAD38;
-        while (fn_8000A980(m_devilDoomParam->field_0x1EC) > lbl_805FAD38) {
+        while (std::fabs(m_devilDoomParam->field_0x1EC) > lbl_805FAD38) {
             m_devilDoomParam->field_0x1EC +=
                 m_devilDoomParam->field_0x1EC > 0.0f ? -2.0f * lbl_805FAD38 : 2.0f * lbl_805FAD38;
         }
         m_devilDoomParam->field_0x1F8 =
             m_devilDoomParam->field_0x1F0 - m_devilDoomParam->field_0x1EC;
-        while (fn_8000A980(m_devilDoomParam->field_0x1F8) > lbl_805FAD38) {
+        while (std::fabs(m_devilDoomParam->field_0x1F8) > lbl_805FAD38) {
             m_devilDoomParam->field_0x1F8 +=
                 m_devilDoomParam->field_0x1F8 > 0.0f ? -2.0f * lbl_805FAD38 : 2.0f * lbl_805FAD38;
         }
@@ -415,11 +414,11 @@ bool DevilDoomModeCtrlUnit_EDIT::Update(float arg) {
 DevilDoomModeCtrlUnit_WAIT::~DevilDoomModeCtrlUnit_WAIT() {}
 
 bool DevilDoomModeCtrlUnit_WAIT::Update(float arg) {
-    /* The ATK_FIRE test is written out in both cases below: an inline function holding it stays
-     * an out-of-line call (it calls the inline fn_8000A980, see fn_8000A950_near_zero.h), and the
-     * original makes no call there. */
+    /* The ATK_FIRE test is written out in both cases below: an inline function holding it stays an
+     * out-of-line call (it calls std::fabs, which is inline as well), and the original makes no
+     * call there. */
     float limit = m_devilDoomParam->m_params.field_0x10 * (lbl_805FAD38 / 180.0f);
-    if (fn_8000A980(m_devilDoomParam->field_0x1F8) > limit) {
+    if (std::fabs(m_devilDoomParam->field_0x1F8) > limit) {
         m_devilDoomParam->field_0x14 = 4; /* mode 4: INVERSE */
         return false;
     }
@@ -440,7 +439,7 @@ bool DevilDoomModeCtrlUnit_WAIT::Update(float arg) {
     case 2:
         m_devilDoomParam->field_0x18C = 1;
         if (m_devilDoomParam->field_0x630 < 0.0f &&
-            fn_8000A980(m_devilDoomParam->field_0x1F8) <
+            std::fabs(m_devilDoomParam->field_0x1F8) <
                 m_devilDoomParam->m_params.field_0xF8 * (lbl_805FAD38 / 180.0f) &&
             m_devilDoomParam->field_0x1F4 < m_devilDoomParam->m_params.field_0xF4) {
             m_devilDoomParam->field_0x14 = 6; /* mode 6: ATK_FIRE */
@@ -449,7 +448,7 @@ bool DevilDoomModeCtrlUnit_WAIT::Update(float arg) {
         break;
     default:
         if (m_devilDoomParam->field_0x630 < 0.0f &&
-            fn_8000A980(m_devilDoomParam->field_0x1F8) <
+            std::fabs(m_devilDoomParam->field_0x1F8) <
                 m_devilDoomParam->m_params.field_0xF8 * (lbl_805FAD38 / 180.0f) &&
             m_devilDoomParam->field_0x1F4 < m_devilDoomParam->m_params.field_0xF4) {
             m_devilDoomParam->field_0x14 = 6; /* mode 6: ATK_FIRE */

@@ -111,7 +111,7 @@ extern "C" bool fn_80035840(const Vector3 &center, const Line *segment,
             float back = std::sqrt((radiusSq - distanceSq) / (height * height));
             closest.y -= back * (segment->end.y - segment->start.y);
             info->SetPoint(closest);
-            info->m_distance = fn_8000A980(closest.y - segment->start.y);
+            info->m_distance = std::fabs(closest.y - segment->start.y);
             info->SetSeparation(info->GetDistance());
             info->SetNormal((closest - center).Normalized());
             info->m_kind = PROBE_HIT_FACE;

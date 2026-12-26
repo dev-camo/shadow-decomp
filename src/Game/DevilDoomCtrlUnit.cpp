@@ -49,7 +49,7 @@ using SonicteamUSA::System::CharaColli::CharaColliBase;
 void TurnMatrixTowards(Matrix34 *matrix, const Vector3 *target, float maxAngle) {
     float limit = std::tan(maxAngle);
     Vector3 local = matrix->Inverse().TransformPoint(*target);
-    float depth = fn_8000A980(local.z);
+    float depth = std::fabs(local.z);
     if (depth < 0.0001) {
         float length = std::sqrt(local.x * local.x + local.y * local.y);
         if (length < 0.0001) {
@@ -127,13 +127,13 @@ bool DevilDoomCtrlUnit_GetStatus::Update(float arg) {
     } else {
         m_devilDoomParam->field_0x1EC -= 0.5f * lbl_805FAD38;
     }
-    while (fn_8000A980(m_devilDoomParam->field_0x1EC) > lbl_805FAD38) {
+    while (std::fabs(m_devilDoomParam->field_0x1EC) > lbl_805FAD38) {
         m_devilDoomParam->field_0x1EC +=
             m_devilDoomParam->field_0x1EC > 0.0f ? -2.0f * lbl_805FAD38 : 2.0f * lbl_805FAD38;
     }
     m_devilDoomParam->field_0x1F0 = std::atan2(-offset.x, -offset.z);
     m_devilDoomParam->field_0x1F8 = m_devilDoomParam->field_0x1F0 - m_devilDoomParam->field_0x1EC;
-    while (fn_8000A980(m_devilDoomParam->field_0x1F8) > lbl_805FAD38) {
+    while (std::fabs(m_devilDoomParam->field_0x1F8) > lbl_805FAD38) {
         m_devilDoomParam->field_0x1F8 +=
             m_devilDoomParam->field_0x1F8 > 0.0f ? -2.0f * lbl_805FAD38 : 2.0f * lbl_805FAD38;
     }
@@ -252,11 +252,11 @@ DevilDoomCtrlUnit_Move::~DevilDoomCtrlUnit_Move() {}
 bool DevilDoomCtrlUnit_Move::Update(float arg) {
     if (!m_devilDoomParam->field_0x18C) {
         float turn = m_devilDoomParam->field_0x1F0 - m_devilDoomParam->field_0x1EC;
-        while (fn_8000A980(turn) > lbl_805FAD38) {
+        while (std::fabs(turn) > lbl_805FAD38) {
             turn += turn > 0.0f ? -2.0f * lbl_805FAD38 : 2.0f * lbl_805FAD38;
         }
         m_devilDoomParam->field_0x200 = DegreesToRadians(m_devilDoomParam->m_params.field_0x0);
-        if (fn_8000A980(turn) < m_devilDoomParam->field_0x200 * arg) {
+        if (std::fabs(turn) < m_devilDoomParam->field_0x200 * arg) {
             m_devilDoomParam->field_0x200 = 0.0f;
         } else {
             if (turn < 0.0f) {
@@ -271,7 +271,7 @@ bool DevilDoomCtrlUnit_Move::Update(float arg) {
     }
 
     m_devilDoomParam->field_0x1FC = m_devilDoomParam->field_0x1F0 - m_devilDoomParam->field_0x1EC;
-    while (fn_8000A980(m_devilDoomParam->field_0x1FC) > lbl_805FAD38) {
+    while (std::fabs(m_devilDoomParam->field_0x1FC) > lbl_805FAD38) {
         m_devilDoomParam->field_0x1FC +=
             m_devilDoomParam->field_0x1FC > 0.0f ? -2.0f * lbl_805FAD38 : 2.0f * lbl_805FAD38;
     }
@@ -830,7 +830,7 @@ void DevilDoomCtrlUnit_WingControl::OnCommand(CharCommand &command) {
     case 0x16: {
         float lower = m_devilDoomParam->m_params.field_0xF8;
         float upper = 180.0f - lower;
-        float angle = RadiansToDegrees(fn_8000A980(m_devilDoomParam->field_0x1F8));
+        float angle = RadiansToDegrees(std::fabs(m_devilDoomParam->field_0x1F8));
         if (angle < lower || angle > upper) {
             break;
         }
@@ -898,7 +898,7 @@ void DevilDoomCtrlUnit_WingControl::OnMotionCallback(_stMtnCallbackParam &param)
 void DevilDoomCtrlUnit_WingControl::OnDamage(AttackCallbackParam &param) {
     Vector3 direction = param.field_0x18 - m_devilDoomParam->m_charInfo->m_position;
     float angle = std::atan2(-direction.x, -direction.z) - m_devilDoomParam->field_0x1EC;
-    while (fn_8000A980(angle) > lbl_805FAD38) {
+    while (std::fabs(angle) > lbl_805FAD38) {
         angle += angle > 0.0f ? -2.0f * lbl_805FAD38 : 2.0f * lbl_805FAD38;
     }
 
@@ -917,7 +917,7 @@ void DevilDoomCtrlUnit_WingControl::OnDamage(AttackCallbackParam &param) {
         }
     }
 
-    float degrees = RadiansToDegrees(fn_8000A980(angle));
+    float degrees = RadiansToDegrees(std::fabs(angle));
     if (degrees > m_devilDoomParam->m_params.field_0xF8 &&
         degrees < 180.0f - m_devilDoomParam->m_params.field_0xF8 && m_wingHealth[side] > 0.0f &&
         m_openTimers[side] > 0.0f) {
@@ -976,11 +976,11 @@ void DevilDoomCtrlUnit_WingControl::OnDamage(AttackCallbackParam &param) {
     }
 }
 
-/* Turns the boss's heading into the angle of the wings: intersects the circle of radius
- * field_0x104 with the line through the boss's offset point and takes the intersection nearer to
- * the boss (the second one when both are equally far). The magnitude of that point's angle
- * (fn_8000A980) is converted to degrees and field_0x100 is added; the result is mirrored when
- * field_0x190 is set (behaviour inferred from the arithmetic). */
+/* Turns the boss's heading into the angle of the wings: intersects the circle of radius field_0x104
+ * with the line through the boss's offset point and takes the intersection nearer to the boss (the
+ * second one when both are equally far). The absolute value of that point's angle is converted to
+ * degrees and field_0x100 is added; the result is mirrored when field_0x190 is set (behaviour
+ * inferred from the arithmetic). */
 float DevilDoomCtrlUnit_WingControl::CalcWingAngle() {
     float heading = m_devilDoomParam->field_0x1F8;
     if ((m_devilDoomParam->field_0x18F && !m_devilDoomParam->field_0x190) ||
@@ -999,7 +999,7 @@ float DevilDoomCtrlUnit_WingControl::CalcWingAngle() {
     dz = offset - z;
 
     Vector3 intersections[2];
-    if (fn_8000A980(dz) < 0.01f) {
+    if (std::fabs(dz) < 0.01f) {
         intersections[0].x = std::sqrt(radius * radius - offset * offset);
         intersections[0].y = 0.0f;
         intersections[0].z = offset;
@@ -1027,7 +1027,7 @@ float DevilDoomCtrlUnit_WingControl::CalcWingAngle() {
     } else {
         angle = std::atan2(intersections[1].x, intersections[1].z);
     }
-    angle = RadiansToDegrees(fn_8000A980(angle));
+    angle = RadiansToDegrees(std::fabs(angle));
     angle += m_devilDoomParam->m_params.field_0x100;
     if (m_devilDoomParam->field_0x190) {
         angle = 180.0f - angle;

@@ -38,6 +38,7 @@
 #include "boost/bind.hpp"
 #include "boost/weak_ptr.hpp"
 #include "rw/rpworld.h"
+#include <cmath>
 
 namespace Player {
 namespace Shadow {
@@ -1281,7 +1282,7 @@ void ShadowMotion::PreUpdateSuper() {
         Vector3 forward(m_owner->GetForward());
         Vector3 left(Cross(m_owner->m_normal, direction).Normalized());
         float dot = Dot(forward, direction);
-        m_blendRatio = 1.0f - fn_8000A980(dot);
+        m_blendRatio = 1.0f - std::fabs(dot);
         int first;
         if (dot > 0.0f) {
             if (speed <= 100.0f) {

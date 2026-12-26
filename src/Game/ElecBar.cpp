@@ -24,11 +24,11 @@
 #include "Game/UnkParamCursor_800CBC20.h"
 #include "Game/AudioManager.h"
 #include "Game/UnkWorld_80021B08.h"
-#include "Game/fn_8000A950_near_zero.h"
 #include "Game/ResourceRequest.h"
 #include "Game/TaskManager.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
+#include <cmath>
 
 using Sonicteam::System::Geometry::Line;
 using SonicteamUSA::System::CharaColli::CharaColliBase;
@@ -287,7 +287,7 @@ void ElecBarSub::Update(float dt) {
         m_offset = m_parent->m_speed * m_time;
 
         float fadeLength = m_parent->m_params.offset * m_parent->m_params.appearingRatio;
-        float remaining = fn_8000A980(m_parent->m_params.offset - m_offset);
+        float remaining = std::fabs(m_parent->m_params.offset - m_offset);
 
         if (remaining < fadeLength) {
             MaterialState *material1 = m_model->GetMaterialState("mat1");

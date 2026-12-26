@@ -49,6 +49,7 @@
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 
+#include <cmath>
 #include <cstdio>
 
 namespace BkChaos {
@@ -728,7 +729,7 @@ int BkChaos::fn_8019B4D0() const {
  * s_rollingRange times m_bodyScale. */
 bool BkChaos::IsTargetInRollingRange() {
     Vector3 target(*m_enemy->m_control->fn_8017C3C8());
-    if (fn_8000A980(target.y) < 20.0f) {
+    if (std::fabs(target.y) < 20.0f) {
         target.y = 0.0f;
         if (fn_8019B298(this, &target) < s_rollingRange * m_bodyScale) {
             return true;

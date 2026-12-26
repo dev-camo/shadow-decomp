@@ -241,7 +241,7 @@ UnkRotation3 ZAxisToRotation(const Vector3 *direction) {
     UnkRotation3 rotation;
     rotation.y = std::atan2(direction->x, direction->z);
     float reference;
-    if (fn_8000A980(direction->x) > fn_8000A980(direction->z)) {
+    if (std::fabs(direction->x) > std::fabs(direction->z)) {
         reference = std::sin(rotation.y);
         rotation.x = std::atan2(-direction->y * reference, direction->x);
     } else {
@@ -270,7 +270,7 @@ UnkRotation2 ZAxisToAngles(const Vector3 &direction) {
     float yaw = std::atan2(direction.x, direction.z);
     float pitch;
     float reference;
-    if (fn_8000A980(direction.x) > fn_8000A980(direction.z)) {
+    if (std::fabs(direction.x) > std::fabs(direction.z)) {
         reference = std::sin(yaw);
         pitch = std::atan2(-direction.y * reference, direction.x);
     } else {
@@ -310,7 +310,7 @@ UnkRotation3 ForwardUpToRotationXYZ(const Vector3 *forward, const Vector3 *up) {
     float cosine;
     fn_80031568(&sine, &cosine, rotation.z);
 
-    if (fn_8000A980(cross.x) > fn_8000A980(cross.y)) {
+    if (std::fabs(cross.x) > std::fabs(cross.y)) {
         rotation.y = std::atan2(-cross.z * cosine, cross.x);
         if (cosine < 0.0f) {
             rotation.y += (rotation.y < 0.0f) ? lbl_805FAD38 : -lbl_805FAD38;

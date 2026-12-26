@@ -17,7 +17,6 @@
 #include "Game/GadgetData.h"
 #include "Game/AudioManager.h"
 #include "Game/ResourceRequest.h"
-#include "Game/fn_8000A950_near_zero.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/PlayerManager.h"
 #include "Game/TaskManager.h"
@@ -115,7 +114,7 @@ void ElecFireWall::UpdateBody(float dt) {
 
     case 2:
         Integrate(&m_height, &m_speed, -1.0f * (m_height - -100.0f * m_params.scaleY), 25.0f, dt);
-        if (fn_8000A980(m_speed) < 0.001667f) {
+        if (std::fabs(m_speed) < 0.001667f) {
             m_height = -100.0f * m_params.scaleY;
             m_state = 3;
         }

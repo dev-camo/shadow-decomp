@@ -16,7 +16,6 @@
 #include "Game/SharedConstants.h"
 #include "Game/SoundBase.h"
 #include "Game/WeaponBase.h"
-#include "Game/fn_8000A950_near_zero.h"
 #include "Game/MotionUtility.h"
 #include "Game/SafeAcos.h"
 #include "Game/fn_8000AD08_near_equal.h"
@@ -239,9 +238,9 @@ void Ground::UpdateRun(float dt) {
         if (Dot(normInput, up) > 0.0f) {
             Vector3 projected;
             fn_8040F990(0, &projected, normInput, up);
-            alignment = fn_8000A980(Dot(forward, projected.Normalized()));
+            alignment = std::fabs(Dot(forward, projected.Normalized()));
         } else {
-            alignment = fn_8000A980(Dot(forward, normInput));
+            alignment = std::fabs(Dot(forward, normInput));
         }
 
         float speed = m_player->m_velocity.Length();

@@ -41,7 +41,6 @@
 #include "Game/VehicleEffect.h"
 #include "Game/ClumpUtility.h"
 #include "Game/MotionBinding.h"
-#include "Game/fn_8000A950_near_zero.h"
 #include "Game/fn_801BFC28.h"
 #include "Game/MotionControl.h"
 #include "Game/VehicleResource.h"
@@ -585,7 +584,7 @@ void TVehicleCarMove::fn_801BDA84() {
     }
     if (m_bodies[0].field_0x0 == 2) {
         if (field_0x2A8.field_0xD != 0) {
-            int volume = -127.0f * (fn_8000A980(m_bodies[0].field_0x34) / 2.0f);
+            int volume = -127.0f * (std::fabs(m_bodies[0].field_0x34) / 2.0f);
             if (volume > 0) {
                 volume = 0;
             }
@@ -620,7 +619,7 @@ void TVehicleCarMove::fn_801BDA84() {
             }
         }
         if (field_0x2A8.field_0xD == 0) {
-            int volume = 127.0f * (fn_8000A980(m_bodies[0].field_0x34) / 2.0f) + -127.0f;
+            int volume = 127.0f * (std::fabs(m_bodies[0].field_0x34) / 2.0f) + -127.0f;
             if (volume > 0) {
                 volume = 0;
             }
@@ -712,7 +711,7 @@ void TVehicleCarMove::fn_801BD800(float dt) {
     }
 
     if ((UnkObjectSingleton_80051734::Instance()->GetPressedButtons(field_0x260) & 8) == 8 &&
-        fn_8000A980(body->field_0x34) < lbl_805E858C) {
+        std::fabs(body->field_0x34) < lbl_805E858C) {
         body->field_0x54.field_0x5 = 1;
     } else {
         body->field_0x54.field_0x5 = 0;
@@ -768,7 +767,7 @@ void TVehicleCarMove::fn_801BD55C(float dt) {
             body->field_0x6C.field_0x8 = 0.0f;
             field_0x2A8.field_0xC = 1;
         }
-        if (fn_8000A980(body->field_0x6C.field_0x14.x) < param->field_0x6C ||
+        if (std::fabs(body->field_0x6C.field_0x14.x) < param->field_0x6C ||
             body->field_0x34 < lbl_805E858C) {
             body->field_0x6C.field_0x8 += dt;
             if (body->field_0x6C.field_0x8 >= param->field_0x70) {
@@ -782,7 +781,7 @@ void TVehicleCarMove::fn_801BD55C(float dt) {
         RaiseTilt(dt);
         if (body->field_0x34 >= param->field_0x64) {
             if (body->field_0x54.field_0x6 != 0) {
-                if (fn_8000A980(UnkObjectSingleton_80051734::Instance()->GetStickX(field_0x260)) >
+                if (std::fabs(UnkObjectSingleton_80051734::Instance()->GetStickX(field_0x260)) >
                     0.4f) {
                     body->field_0x6C.field_0x0 += dt;
                 } else {
@@ -921,7 +920,7 @@ void TVehicleCarMove::fn_801BCEF4(UnkCarMoveWheel_801BF774 *wheel, const Vector3
 
 float TVehicleCarMove::fn_801BCE58() {
     const UnkCarMoveParam_8053BAF0 *param = &s_params[m_index];
-    float speed = fn_8000A980(m_bodies[0].field_0x34);
+    float speed = std::fabs(m_bodies[0].field_0x34);
     if (speed < param->field_0x1C) {
         float t = speed / param->field_0x1C;
         return 0.033333f *
@@ -997,13 +996,13 @@ void TVehicleCarMove::fn_801BC90C(float dt) {
         field_0x23C.field_0x8 = body->field_0x28;
         field_0x23C.field_0x0 = body->field_0x34;
     } else {
-        if (field_0x2A8.field_0xC != 0 && fn_8000A980(body->field_0x6C.field_0x14.x) < 0.1f) {
+        if (field_0x2A8.field_0xC != 0 && std::fabs(body->field_0x6C.field_0x14.x) < 0.1f) {
             field_0x2A8.field_0xC = 0;
         }
         Vector3 pushes[2];
         pushes[1] = fn_801BD2F4(&body->m_wheels[1], &rotation);
         /* The result is not used, as in the original (USA (GUPE8P) 0x801BCC60). */
-        fn_8000A980(body->field_0x34);
+        std::fabs(body->field_0x34);
         float steering = fn_801BCE58();
         field_0x23C.field_0x4 = steering;
         Matrix34 steered = rotation * Matrix34::RotationY(steering);
@@ -1363,9 +1362,8 @@ int TVehicleCarMove::fn_801BB698() const {
     const UnkCarMoveParam_8053BAF0 *param = &s_params[m_index];
     int damage = 0;
     if (m_bodies[0].field_0x0 == 2) {
-        damage =
-            param->field_0x4 * (2.0f * fn_8000A980(m_bodies[0].field_0x34)) / param->field_0x18;
-        if (fn_8000A980(m_bodies[0].field_0x34) > 0.2f * lbl_805E858C) {
+        damage = param->field_0x4 * (2.0f * std::fabs(m_bodies[0].field_0x34)) / param->field_0x18;
+        if (std::fabs(m_bodies[0].field_0x34) > 0.2f * lbl_805E858C) {
             damage++;
         }
     }
@@ -1455,7 +1453,7 @@ void TVehicleCarMove::fn_801BB01C() {
     if (field_0x0 < 2) {
         m_bodies[0].field_0x28 = Vector3(0.0f, 0.0f, 0.0f);
     }
-    if (fn_8000A980(m_bodies[1].field_0x34) - fn_8000A980(m_bodies[0].field_0x34) > 100.0f &&
+    if (std::fabs(m_bodies[1].field_0x34) - std::fabs(m_bodies[0].field_0x34) > 100.0f &&
         m_bodies[0].field_0x0 == 2 && field_0x29C != 5) {
         field_0x29C = 5;
     }
@@ -1520,7 +1518,7 @@ void TVehicleCarMove::fn_801BB01C() {
     u32 kind;
     field_0x2A8.field_0xE = fn_801B995C(segment, &field_0x2A8.field_0x10, &kind);
     if (field_0x2C4[slot]) {
-        if (field_0x2A8.field_0xE && fn_8000A980(m_bodies[0].field_0x34) > lbl_805E858C) {
+        if (field_0x2A8.field_0xE && std::fabs(m_bodies[0].field_0x34) > lbl_805E858C) {
             field_0x2C4[slot]->PlayContinuous(&field_0x2A8.field_0x10, &m_bodies[0].field_0x1C, 0,
                                               kind);
         } else {

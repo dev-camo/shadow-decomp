@@ -215,11 +215,11 @@ EggMecaCtrlUnit_Move::~EggMecaCtrlUnit_Move() {}
 bool EggMecaCtrlUnit_Move::Update(float arg) {
     if (!m_eggMecaParam->m_turnStopped) {
         float turn = m_eggMecaParam->m_targetAngle - m_eggMecaParam->m_charInfo->m_rotation.y;
-        while (fn_8000A980(turn) > lbl_805FAD38) {
+        while (std::fabs(turn) > lbl_805FAD38) {
             turn += turn > 0.0f ? -2.0f * lbl_805FAD38 : 2.0f * lbl_805FAD38;
         }
         m_eggMecaParam->m_turnSpeed = m_eggMecaParam->m_turnSpeedDegrees * (lbl_805FAD38 / 180.0f);
-        if (fn_8000A980(turn) < m_eggMecaParam->m_turnSpeed * arg) {
+        if (std::fabs(turn) < m_eggMecaParam->m_turnSpeed * arg) {
             m_eggMecaParam->m_charInfo->m_rotation.y += turn;
             m_eggMecaParam->m_turnSpeed = 0.0f;
         } else {
@@ -234,7 +234,7 @@ bool EggMecaCtrlUnit_Move::Update(float arg) {
 
     m_eggMecaParam->m_remainingTurn =
         m_eggMecaParam->m_targetAngle - m_eggMecaParam->m_charInfo->m_rotation.y;
-    while (fn_8000A980(m_eggMecaParam->m_remainingTurn) > lbl_805FAD38) {
+    while (std::fabs(m_eggMecaParam->m_remainingTurn) > lbl_805FAD38) {
         m_eggMecaParam->m_remainingTurn +=
             m_eggMecaParam->m_remainingTurn > 0.0f ? -2.0f * lbl_805FAD38 : 2.0f * lbl_805FAD38;
     }

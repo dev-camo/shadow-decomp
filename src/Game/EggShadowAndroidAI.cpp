@@ -14,12 +14,12 @@
 #include "Game/PlayerCommands.h"
 #include "Game/TEnemyAIState.h"
 #include "Game/AudioManager.h"
-#include "Game/fn_8000A950_near_zero.h"
 #include "Game/PlayerUtility.h"
 #include "Game/fn_8040_random.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/shared_ptr.hpp"
 #include "layout_check.h"
+#include <cmath>
 
 namespace EggShadowAndroid {
 
@@ -195,7 +195,7 @@ void EnemyAIState_EggShadowAndroidAI_MissileAttack::Enter() {
 void EnemyAIState_EggShadowAndroidAI_MissileAttack::Update() {
     if (m_ai->m_enemy->m_status->fn_8017B700()) {
         if (fn_8019AF04(m_ai->m_enemy) &&
-            fn_8000A980(m_ai->field_0x38.fn_8019F698()) < DegreesToRadians(5.0f)) {
+            std::fabs(m_ai->field_0x38.fn_8019F698()) < DegreesToRadians(5.0f)) {
             m_ai->m_enemy->m_status->fn_8017B61C(m_ai->m_enemy->m_parameter->fn_8017FA78(), true);
         } else {
             m_ai->fn_8019D428();

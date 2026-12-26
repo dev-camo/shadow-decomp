@@ -68,11 +68,6 @@ void UnkObject_80051734::Initialize() {
 
 void UnkObject_80051734::Finalize() {}
 
-/* fabsf through a helper (name inferred). */
-static float Abs(float value) {
-    return fabsf(value);
-}
-
 /* field_0x11C must hold indices of states below 6; they are used unchecked. A counter that
  * reaches 32767 held frames wraps when it is stored back (about nine minutes at 60 Hz). */
 void UnkObject_80051734::Update() {
@@ -164,10 +159,10 @@ void UnkObject_80051734::Update() {
             merged->field_0x4 |= field_0x28[pad].field_0x4;
             merged->field_0x8 |= field_0x28[pad].field_0x8;
             merged->field_0xC |= field_0x28[pad].field_0xC;
-            if (Abs(merged->field_0x10.x) < Abs(field_0x28[pad].field_0x10.x)) {
+            if (std::abs(merged->field_0x10.x) < std::abs(field_0x28[pad].field_0x10.x)) {
                 merged->field_0x10.x = field_0x28[pad].field_0x10.x;
             }
-            if (Abs(merged->field_0x10.y) < Abs(field_0x28[pad].field_0x10.y)) {
+            if (std::abs(merged->field_0x10.y) < std::abs(field_0x28[pad].field_0x10.y)) {
                 merged->field_0x10.y = field_0x28[pad].field_0x10.y;
             }
             if (abs(merged->field_0x10.raw[0]) < abs(field_0x28[pad].field_0x10.raw[0])) {
@@ -176,10 +171,10 @@ void UnkObject_80051734::Update() {
             if (abs(merged->field_0x10.raw[1]) < abs(field_0x28[pad].field_0x10.raw[1])) {
                 merged->field_0x10.raw[1] = field_0x28[pad].field_0x10.raw[1];
             }
-            if (Abs(merged->field_0x1C.x) < Abs(field_0x28[pad].field_0x1C.x)) {
+            if (std::abs(merged->field_0x1C.x) < std::abs(field_0x28[pad].field_0x1C.x)) {
                 merged->field_0x1C.x = field_0x28[pad].field_0x1C.x;
             }
-            if (Abs(merged->field_0x1C.y) < Abs(field_0x28[pad].field_0x1C.y)) {
+            if (std::abs(merged->field_0x1C.y) < std::abs(field_0x28[pad].field_0x1C.y)) {
                 merged->field_0x1C.y = field_0x28[pad].field_0x1C.y;
             }
             if (abs(merged->field_0x1C.raw[0]) < abs(field_0x28[pad].field_0x1C.raw[0])) {

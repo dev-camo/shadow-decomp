@@ -4,6 +4,7 @@
 #include "Game/PathCtrl.h"
 #include "Game/SharedConstants.h"
 #include "Game/UnkWorld_80021B08.h"
+#include <cmath>
 
 namespace SonicteamUSA {
 namespace System {
@@ -454,7 +455,7 @@ UnkJointPathList_80019910 *PathCtrl::FindJointsAhead(int direction, Vector3 *out
     if (!towardsStart) {
         toEnd = data->field_0x24->length - toEnd;
     }
-    float limit = fn_8000A980(distance);
+    float limit = std::fabs(distance);
     while (toEnd <= limit) {
         UnkJointPathList_80019910 *joints;
         if (towardsStart) {

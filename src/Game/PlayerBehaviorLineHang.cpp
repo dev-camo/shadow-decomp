@@ -19,6 +19,7 @@
 #include "Game/fn_8000A950_near_zero.h"
 #include "Game/fn_802285A0.h"
 #include "Game/fn_8040_vector_types.h"
+#include <cmath>
 
 using Sonicteam::System::Geometry::Line;
 
@@ -256,7 +257,7 @@ void LineHang::UpdateVerticalHang(float dt) {
                 }
             }
         }
-        if (fn_8000A980(m_player->m_inputVector.x) > 0.5f) {
+        if (std::fabs(m_player->m_inputVector.x) > 0.5f) {
             m_player->m_rotation.y -= 4.5f * dt * m_player->m_inputVector.x;
         }
     } else if (m_flags.Test(FLAG_AT_LOWER_END)) {
@@ -278,7 +279,7 @@ int LineHang::GetHangMode(const boost::weak_ptr<Line> &line) {
     boost::shared_ptr<Line> seg = line.lock();
     if (seg.get() != 0) {
         Vector3 dir((seg->start - seg->end).Normalized());
-        if (fn_8000A980(Dot(dir, m_player->m_worldUp)) > 0.5f /* cos(60 degrees) */) {
+        if (std::fabs(Dot(dir, m_player->m_worldUp)) > 0.5f /* cos(60 degrees) */) {
             return MODE_VERTICAL;
         }
     }

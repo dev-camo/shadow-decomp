@@ -101,7 +101,7 @@ void FootingRoll::UpdateBody(float dt) {
             float direction = m_turnBack == 0 ? 1.0f : -1.0f;
 
             m_angle += direction * (m_params.rotSpd * dt);
-            if (fn_8000A980(m_angle) > m_params.rotMax) {
+            if (std::fabs(m_angle) > m_params.rotMax) {
                 if (m_angle > 0.0f) {
                     m_angle = m_params.rotMax;
                 } else {

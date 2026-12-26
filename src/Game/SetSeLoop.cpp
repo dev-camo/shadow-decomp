@@ -20,6 +20,7 @@
 #include "Game/fn_8040_vector_types.h"
 #include "Game/TaskManager.h"
 #include "boost/weak_ptr.hpp"
+#include <cmath>
 
 using SonicteamUSA::System::Collision::CollisionResultList;
 
@@ -66,7 +67,7 @@ void SetSeLoop::UpdateBody(float dt) {
 
                         fn_8040FC78(&fraction, &m_segment, &charInfo->m_position);
                         fraction = Clamp(fraction, 0.0f, 1.0f);
-                        distance = 2.0f * fn_8000A980(fraction - 0.5f);
+                        distance = 2.0f * std::fabs(fraction - 0.5f);
                     }
 
                     if (distance <= m_params.dampingRate ||

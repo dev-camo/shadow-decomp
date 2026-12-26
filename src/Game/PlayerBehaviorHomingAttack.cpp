@@ -15,10 +15,10 @@
 #include "Game/SoundBase.h"
 #include "Game/Target.h"
 #include "Game/UnkWorld_80021B08.h"
-#include "Game/fn_8000A950_near_zero.h"
 #include "Game/fn_8004962C.h"
 #include "Game/fn_802285A0.h"
 #include "boost/bind.hpp"
+#include <cmath>
 
 namespace Player {
 namespace Behavior {
@@ -127,10 +127,10 @@ void HomingAttack::OnAttackHit(SonicteamUSA::System::CharaColli::AttackCallbackP
  * radians (name inferred). */
 static float StepAngle(float current, float target, float maxStep) {
     float diff = NormalizeAngle(target - current);
-    if (fn_8000A980(diff) <= maxStep) {
+    if (std::fabs(diff) <= maxStep) {
         return target;
     }
-    current += diff * fn_8000A980(maxStep / diff);
+    current += diff * std::fabs(maxStep / diff);
     return current;
 }
 

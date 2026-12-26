@@ -183,9 +183,6 @@ extern UnkRotation3 lbl_805E07B8;
 /* Stores the matrix's translation (its fourth column) in translation (behaviour from its body).
  * Requires non-null translation and matrix. */
 void fn_80049690(Vector3 *translation, const Matrix34 *matrix);
-/* Absolute value. Units built with the MSL headers use the inline definition in
- * fn_8000A950_near_zero.h; units built against include/libc call it through this declaration. */
-float fn_8000A980(float value);
 /* Returns a when it is less than b, otherwise b (behaviour from its copy; name a placeholder).
  * In USA (GUPE8P) the DOL keeps BkWingSmallAI's copy at 0x80181F18, after its first caller.
  * The calls there are in the argument of Vector3's operator+= and stay out of line. In

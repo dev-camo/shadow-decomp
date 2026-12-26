@@ -7,6 +7,7 @@
 #include "Game/fn_8002483C.h"
 #include "rw/rwmath.h"
 #include <algorithm>
+#include <cmath>
 
 /* Definitions are in reverse address order (deferred inlining emits functions last-defined
  * first), so these are used before they are defined. */
@@ -111,23 +112,22 @@ bool fn_800259C0(const Vector3 *point, const Vector3 *motion, const Vector3 *axi
      * form gives these registers. */
     float motionScale;
     float pointScale;
-    pointScale =
-        std::max(std::max(fn_8000A980(point->x), fn_8000A980(point->y)), fn_8000A980(point->z));
+    pointScale = std::max(std::max(std::fabs(point->x), std::fabs(point->y)), std::fabs(point->z));
     motionScale =
-        std::max(std::max(fn_8000A980(motion->x), fn_8000A980(motion->y)), fn_8000A980(motion->z));
+        std::max(std::max(std::fabs(motion->x), std::fabs(motion->y)), std::fabs(motion->z));
     float axisScale =
-        std::max(std::max(fn_8000A980(axis->x), fn_8000A980(axis->y)), fn_8000A980(axis->z));
+        std::max(std::max(std::fabs(axis->x), std::fabs(axis->y)), std::fabs(axis->z));
     Vector3 cross = axis->Cross(*motion);
 
     float tolerance = 0.0001f * (axisScale * motionScale);
-    if (fn_8000A980(cross.x) <= tolerance && fn_8000A980(cross.y) <= tolerance &&
-        fn_8000A980(cross.z) <= tolerance) {
+    if (std::fabs(cross.x) <= tolerance && std::fabs(cross.y) <= tolerance &&
+        std::fabs(cross.z) <= tolerance) {
         /* The motion runs along the axis: it meets the segment only when the point lies on the
          * axis line, and then the segment's part it reaches decides the result. */
         cross = axis->Cross(*point);
         tolerance = 0.0001f * (axisScale * pointScale);
-        if (fn_8000A980(cross.x) <= tolerance && fn_8000A980(cross.y) <= tolerance &&
-            fn_8000A980(cross.z) <= tolerance) {
+        if (std::fabs(cross.x) <= tolerance && std::fabs(cross.y) <= tolerance &&
+            std::fabs(cross.z) <= tolerance) {
             float startAlong = axis->Dot(*point);
             float endAlong = axis->Dot(end);
             float axisLengthSq = axis->LengthSquared();
@@ -177,7 +177,7 @@ bool fn_800259C0(const Vector3 *point, const Vector3 *motion, const Vector3 *axi
         return false;
     }
     if (result != 0) {
-        *result = *axis * fn_8000A980(side / (side - after));
+        *result = *axis * std::fabs(side / (side - after));
     }
     return true;
 }
@@ -575,9 +575,9 @@ extern "C" bool fn_8002483C(const Vector3 *point, const Vector3 *direction, cons
 
     if (along * along > 0.9999f * lengthSq) {
         Vector3 offset(point->x - origin->x, point->y - origin->y, point->z - origin->z);
-        float tolerance = 0.0001f * std::max(std::max(fn_8000A980(offset.x), fn_8000A980(offset.y)),
-                                             fn_8000A980(offset.z));
-        return fn_8000A980(Dot(*normal, offset)) < tolerance;
+        float tolerance = 0.0001f * std::max(std::max(std::fabs(offset.x), std::fabs(offset.y)),
+                                             std::fabs(offset.z));
+        return std::fabs(Dot(*normal, offset)) < tolerance;
     }
     return false;
 }

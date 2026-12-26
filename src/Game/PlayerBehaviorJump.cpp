@@ -17,6 +17,7 @@
 #include "Game/fn_8000AD08_near_equal.h"
 #include "Game/fn_802285A0.h"
 #include "Game/fn_8040_vector_types.h"
+#include <cmath>
 
 namespace {
 
@@ -268,7 +269,7 @@ void Jump::Update(float dt) {
         Vector3 localDir(m_player->m_upMatrix.Inverse() * -m_player->m_velocity);
         UnkRotation2 angles = ZAxisToAngles(localDir);
         m_player->m_rotation.x = angles.x;
-        if (fn_8000A980(Dot(localDir.Normalized(), m_player->m_worldUp)) < 0.998f) {
+        if (std::fabs(Dot(localDir.Normalized(), m_player->m_worldUp)) < 0.998f) {
             m_player->m_rotation.y = angles.y;
         }
         m_player->m_rotation.z = 0.0f;

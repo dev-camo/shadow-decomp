@@ -11,12 +11,12 @@
 #include "Game/ThrowVacuumBomb.h"
 #include "Game/UnkBitFlags_80014E04.h"
 #include "Game/VacuumObject.h"
-#include "Game/fn_8000A950_near_zero.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
 #include <dolphin/types.h>
 #include "layout_check.h"
+#include <cmath>
 
 /* The scale of the model (name inferred), set at startup by this file's static initializer. */
 static const float s_scale = lbl_805F72B0 / 10.0f;
@@ -140,9 +140,9 @@ void Bomb::ChooseAxes() {
     m_forward = RotateX(m_forward, -m_rotation.x);
     m_forward = RotateZ(m_forward, -m_rotation.z);
 
-    float x = fn_8000A980(m_forward.x);
-    float y = fn_8000A980(m_forward.y);
-    float z = fn_8000A980(m_forward.z);
+    float x = std::fabs(m_forward.x);
+    float y = std::fabs(m_forward.y);
+    float z = std::fabs(m_forward.z);
 
     if (x > y) {
         if (z > x) {

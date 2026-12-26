@@ -19,10 +19,10 @@
 #include "Game/fn_80169BB0.h"
 #include "Game/fn_801A35AC.h"
 #include "Game/fn_801A4430.h"
-#include "Game/fn_8000A950_near_zero.h"
 #include "Game/fn_8040_random.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/TaskManager.h"
+#include <cmath>
 
 using SonicteamUSA::System::CharaColli::AttackCallbackParam;
 using SonicteamUSA::System::CharaColli::CharaColliAttack;
@@ -318,7 +318,7 @@ void BkGiant::fn_801A8020(AttackCallbackParam *param) {
     boost::shared_ptr<CharaColliAttack> attack(param->field_0x0);
     if (attack) {
         if (m_setData.guard != 0 && (attack->field_0x40 & 0x40) &&
-            fn_8000A980(fn_8019B184(m_enemy, &param->field_0x34)) < 0.75f * lbl_805FAD38) {
+            std::fabs(fn_8019B184(m_enemy, &param->field_0x34)) < 0.75f * lbl_805FAD38) {
             fn_8017C684(this)->y = fn_8019B1D8(this, param->field_0x34);
             fn_8017B83C()->Set(5);
             fn_8019AA40(this, 0x602F, true);

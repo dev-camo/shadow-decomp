@@ -269,7 +269,7 @@ s8 IsndCallSE::GetOffsetPan(s8 *rear) {
 
     /* Original behaviour: this test is never true, because sound mode 2 returned above. */
     if (g_gameState.soundMode.GetMode() == 2 && rear != 0) {
-        *rear = fn_8000A980(127.0f * std::cos(angle));
+        *rear = std::fabs(127.0f * std::cos(angle));
     }
     return pan;
 }

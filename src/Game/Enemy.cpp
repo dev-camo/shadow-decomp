@@ -177,14 +177,14 @@ bool Enemy::fn_8019ABF4() {
     float dt = fn_8017C3B0(this);
     float turnSpeed = m_parameter->fn_8019AD04();
     float maxStep = turnSpeed * dt;
-    float halfDiff = fn_8000A980(0.5f * NormalizeAngle(field_0x84.y - fn_8017C684(this)->y));
+    float halfDiff = std::fabs(0.5f * NormalizeAngle(field_0x84.y - fn_8017C684(this)->y));
     float step = maxStep < halfDiff ? maxStep : halfDiff;
     float minStep = DegreesToRadians(1.0f);
     float turnStep = step > minStep ? step : minStep;
     float newY = fn_8012773C(field_0x84.y, fn_8017C684(this)->y, turnStep);
     fn_8017C684(this)->y = newY;
     float tol = DegreesToRadians(1.0f);
-    if (fn_8000A980(field_0x84.y - fn_8017C684(this)->y) < tol) {
+    if (std::fabs(field_0x84.y - fn_8017C684(this)->y) < tol) {
         return true;
     }
     return false;

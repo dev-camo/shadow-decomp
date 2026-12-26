@@ -33,6 +33,7 @@
 #include "Game/ScoreData.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
+#include <cmath>
 
 using SonicteamUSA::System::CharaColli::AttackCallbackParam;
 using SonicteamUSA::System::CharaColli::CharaColliAttack;
@@ -594,7 +595,7 @@ int StonePole::IsCharacterInRange() {
         return 0;
     }
 
-    if (fn_8000A980(character->m_position.y - m_charInfo->m_position.y) >
+    if (std::fabs(character->m_position.y - m_charInfo->m_position.y) >
         m_holder->GetParams()->rangeHeight) {
         return 0;
     }
