@@ -57,7 +57,8 @@ void SpinDash::Initialize(Type::Id, const InitializeArgs &) {
     m_state = 0;
     m_released = false;
     m_sound = m_player->m_sound->PlayLoopSound(0xC, this);
-    m_effect = fn_800A2794(m_player->m_effect, &m_player->m_position, &m_player->m_rotation, 0x31F);
+    m_effect = m_player->m_effect->LaunchEffectAtRotation(&m_player->m_position,
+                                                          &m_player->m_rotation, 0x31F);
 }
 
 void SpinDash::Finalize(Type::Id) {
@@ -225,13 +226,13 @@ void SpinDash::fn_8008ED8C(float dt) {
 }
 
 void SpinDash::fn_8008ED2C() {
-    fn_800A2D54(m_player->m_effect, s_minRadius - MetersToUnits(0.01f));
+    m_player->m_effect->StartBelt(s_minRadius - MetersToUnits(0.01f));
     m_player->m_status.Set(PlayerStatus::BehaviorAttack);
     m_player->m_attack->Start(Attack::KIND_DASH);
 }
 
 void SpinDash::fn_8008ECDC() {
-    fn_800A2D30(m_player->m_effect);
+    m_player->m_effect->StopBelt();
     m_player->m_status.Reset(PlayerStatus::BehaviorAttack);
     m_player->m_attack->End();
 }

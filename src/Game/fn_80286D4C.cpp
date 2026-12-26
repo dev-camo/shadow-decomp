@@ -12,7 +12,7 @@
  * non-null manager for the Initialize and Finish callbacks. */
 bool OnCircuitStageInitialize() {
     CharacterResourceManagerSingleton::Instance()->AddRef(CharacterResourceManager::KIND_ESHADOW);
-    fn_800A2730(0, -1, 0x1A6, -1, 0x7010);
+    SetPlayerGroundEffect(0, -1, 0x1A6, -1, 0x7010);
     return true;
 }
 
@@ -26,13 +26,13 @@ bool OnCircuitStageStartOver() {
 
 bool OnCircuitStageFinish() {
     CharacterResourceManagerSingleton::Instance()->Release(CharacterResourceManager::KIND_ESHADOW);
-    fn_800A26F0(0);
+    ResetPlayerGroundEffect(0);
     return true;
 }
 
 bool OnEWorldStageInitialize() {
     CharacterResourceManagerSingleton::Instance()->AddRef(CharacterResourceManager::KIND_ESHADOW);
-    fn_800A2730(0, -1, 0x1A6, -1, 0x7010);
+    SetPlayerGroundEffect(0, -1, 0x1A6, -1, 0x7010);
     return true;
 }
 
@@ -46,7 +46,7 @@ bool OnEWorldStageStartOver() {
 
 bool OnEWorldStageFinish() {
     CharacterResourceManagerSingleton::Instance()->Release(CharacterResourceManager::KIND_ESHADOW);
-    fn_800A26F0(0);
+    ResetPlayerGroundEffect(0);
     return true;
 }
 

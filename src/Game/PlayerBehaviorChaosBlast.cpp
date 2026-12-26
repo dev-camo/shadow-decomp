@@ -60,7 +60,7 @@ void ChaosBlast::Initialize(Type::Id, const InitializeArgs &) {
     m_player->SetInvincible(true);
     m_player->m_motion->SetMotion(PlayerMotion::STATE_CHAOS_BLAST, 0.0f);
     m_player->m_motionEventHandler = boost::bind(&ChaosBlast::fn_8007ACA8, this, _1);
-    fn_800A2D7C(m_player->m_effect, 0);
+    m_player->m_effect->StartCameraDemo(Effect::CAMERA_DEMO_CHAOS_BLAST);
     m_player->field_0x18.Clear();
     m_state = 0;
     m_flags.Clear();
@@ -87,13 +87,15 @@ void ChaosBlast::OnCommand(CharCommand *command) {
 void ChaosBlast::Update(float dt) {
     switch (m_state) {
     case 0:
-        fn_800A27D4(m_player->m_effect, &m_player->m_position, &m_player->field_0x18, 0x25);
+        m_player->m_effect->LaunchEffectAtDirection(&m_player->m_position, &m_player->field_0x18,
+                                                    0x25);
         m_state = 1;
         break;
     case 1:
         if (m_flags.Test(0)) {
             m_player->field_0x18.Clear();
-            fn_800A27D4(m_player->m_effect, &m_player->m_position, &m_player->field_0x18, 0x45);
+            m_player->m_effect->LaunchEffectAtDirection(&m_player->m_position,
+                                                        &m_player->field_0x18, 0x45);
             m_player->m_status.Set(PlayerStatus::BehaviorAttack);
             m_player->m_attack->Start(Attack::KIND_CHAOS_BLAST);
             m_radius = s_minRadius;

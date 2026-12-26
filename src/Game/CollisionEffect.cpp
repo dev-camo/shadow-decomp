@@ -15,11 +15,11 @@ using Effect::System::EffectElement;
 /* Definitions are in reverse address order because MWCC with -inline deferred emits functions
  * last-defined first. */
 
-/* This file's copy of the player's effect table (USA (GUPE8P) 0x8055EE40): the collision effect
- * of each type reads its effect ids from it, and SetStageCollisionEffect and
- * ResetStageCollisionEffect change entry 14 here and, through fn_800A2730 and fn_800A26F0, in the
+/* This file's copy of the player's effect table (USA (GUPE8P) 0x8055EE40): the collision effect of
+ * each type reads its effect ids from it, and SetStageCollisionEffect and ResetStageCollisionEffect
+ * change entry 14 here and, through SetPlayerGroundEffect and ResetPlayerGroundEffect, in the
  * player's table. */
-static UnkEffectEntry_805217E0 s_effects[16] = {
+static GroundEffect s_effects[16] = {
     {0x20, 0x56, -1, 0x7004}, {-1, -1, -1, 0x7005},     {-1, -1, -1, 0x7006},
     {0x22, 0x35, -1, 0x7007}, {0x21, 0x2E, -1, 0x7008}, {0x21, 0x2E, -1, 0x7009},
     {0x20, 0x32, -1, 0x700A}, {-1, -1, -1, 0x700B},     {-1, -1, -1, 0x700C},
@@ -31,7 +31,7 @@ static UnkEffectEntry_805217E0 s_effects[16] = {
 /* The defaults that ResetStageCollisionEffect restores in s_effects. This table and s_effects
  * hold the same values as PlayerEffect.cpp's s_defaultEffects and s_effects, which suggests a
  * shared definition that is not recovered. */
-static const UnkEffectEntry_805217E0 s_defaultEffects[16] = {
+static const GroundEffect s_defaultEffects[16] = {
     {0x20, 0x56, -1, 0x7004}, {-1, -1, -1, 0x7005},     {-1, -1, -1, 0x7006},
     {0x22, 0x35, -1, 0x7007}, {0x21, 0x2E, -1, 0x7008}, {0x21, 0x2E, -1, 0x7009},
     {0x20, 0x32, -1, 0x700A}, {-1, -1, -1, 0x700B},     {-1, -1, -1, 0x700C},
@@ -44,7 +44,7 @@ static const UnkEffectEntry_805217E0 s_defaultEffects[16] = {
  * g_gameState.currentStage.stageId). */
 struct StageCollisionEffect {
     /* 0x00 */ s32 stage;
-    /* 0x04 */ UnkEffectEntry_805217E0 effect;
+    /* 0x04 */ GroundEffect effect;
 };
 CHECK_SIZEOF(StageCollisionEffect, 0x14);
 
@@ -144,11 +144,11 @@ void CollisionEffectImpl::Update(float dt) {
     }
 }
 
-/* Starts the one-shot effect for the surface kind (field_0x0 of its entry; none when it is -1) at
+/* Starts the one-shot effect for the surface kind (stepEffect of its entry; none when it is -1) at
  * position, turned to direction. attr is not used. */
 void CollisionEffectImpl::PlayOneShot(const Vector3 *position, const Vector3 *direction, int attr,
                                       unsigned int kind) {
-    int id = s_effects[kind].field_0x0;
+    int id = s_effects[kind].stepEffect;
     if (id != -1) {
         m_effect = fn_801D2BB0(0, id, 0);
         boost::shared_ptr<EffectElement> effect = m_effect.lock();
@@ -163,13 +163,13 @@ void CollisionEffectImpl::PlayOneShot(const Vector3 *position, const Vector3 *di
     m_active = false;
 }
 
-/* Shows the continuous effect for the surface kind (field_0x4 of its entry; none when it is -1) at
- * position, turned to direction. A running effect of another id, or of the same id that has moved
- * s_maxDistance or more or turned by s_maxAngle or more, is stopped and a new one started. attr
- * is not used. */
+/* Shows the continuous effect for the surface kind (footmarkEffect of its entry; none when it is
+ * -1) at position, turned to direction. A running effect of another id, or of the same id that has
+ * moved s_maxDistance or more or turned by s_maxAngle or more, is stopped and a new one started.
+ * attr is not used. */
 void CollisionEffectImpl::PlayContinuous(const Vector3 *position, const Vector3 *direction,
                                          int attr, unsigned int kind) {
-    int id = s_effects[kind].field_0x4;
+    int id = s_effects[kind].footmarkEffect;
     bool restart = false;
     if (id == -1) {
         return;
@@ -268,8 +268,8 @@ void SetStageCollisionEffect() {
     for (int i = 0; i < count; i++) {
         if (stage == s_stageEffects[i].stage) {
             s_effects[14] = s_stageEffects[i].effect;
-            fn_800A2730(14, s_effects[14].field_0x0, s_effects[14].field_0x4,
-                        s_effects[14].field_0x8, s_effects[14].field_0xC);
+            SetPlayerGroundEffect(14, s_effects[14].stepEffect, s_effects[14].footmarkEffect,
+                                  s_effects[14].contactEffect, s_effects[14].stepSound);
             return;
         }
     }
@@ -278,5 +278,5 @@ void SetStageCollisionEffect() {
 /* Restores entry 14 of both effect tables to its default (name inferred). */
 void ResetStageCollisionEffect() {
     s_effects[14] = s_defaultEffects[14];
-    fn_800A26F0(14);
+    ResetPlayerGroundEffect(14);
 }

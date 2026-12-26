@@ -73,7 +73,7 @@ class FirstMeet : public Behavior {
 
     /* Applies the camera motion at m_time to m_cameraMode, placed by a matrix built from the NPC's
      * position, m_normalMatrix and rotation, lowered by the NPC's GetCenterHeight (same as
-     * CameraDemo's fn_800A6DF4; does nothing while m_motion is null). */
+     * CameraDemo::UpdateCamera; does nothing while m_motion is null). */
     void UpdateCamera();
     /* The camera callbacks; both call UpdateCamera (names inferred from the event types). */
     void OnUpdate(SonicteamUSA::System::Camera::CameraModeUser::UpdateEventArgs &args);

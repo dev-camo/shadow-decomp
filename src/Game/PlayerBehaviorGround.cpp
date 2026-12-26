@@ -114,7 +114,7 @@ void Ground::Finalize(Type::Id) {
         m_player->m_motion->SetLookAtTarget(false);
     }
     fn_80082D4C();
-    fn_800A2C98(m_player->m_effect);
+    m_player->m_effect->StopRunJet();
 }
 
 void Ground::Update(float dt) {
@@ -311,7 +311,7 @@ void Ground::fn_800831D8(float dt) {
 
     float speed = m_player->field_0x18.Length();
     bool fastRun = false;
-    bool dashEffect = false;
+    bool runJet = false;
     float animRate;
     if (speed < 12.5f) {
         animRate = speed / 12.5f;
@@ -322,18 +322,18 @@ void Ground::fn_800831D8(float dt) {
         animRate = (speed - 30.0f) / 70.0f;
         animRate += 2.0f;
     } else if (speed < 720.0f) {
-        dashEffect = true;
+        runJet = true;
         fastRun = true;
         animRate = (speed - 100.0f) / 620.0f;
         animRate += 3.0f;
     } else {
         animRate = 4.0f;
-        dashEffect = true;
+        runJet = true;
         fastRun = true;
     }
 
     if (m_player->m_status.Test(PlayerStatus::HoldObject)) {
-        dashEffect = false;
+        runJet = false;
     }
 
     m_player->m_motion->SetMotionParameter(animRate);
@@ -344,10 +344,10 @@ void Ground::fn_800831D8(float dt) {
     }
 
     if (m_player->m_character >= CHARACTER_SHADOW) {
-        if (dashEffect) {
-            fn_800A2CBC(m_player->m_effect);
+        if (runJet) {
+            m_player->m_effect->StartRunJet();
         } else {
-            fn_800A2C98(m_player->m_effect);
+            m_player->m_effect->StopRunJet();
         }
     }
 }
