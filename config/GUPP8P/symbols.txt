@@ -28031,10 +28031,10 @@ __ct<14GadgetCharInfo>__Q25boost19weak_ptr<8CharInfo>FRCQ25boost28shared_ptr<14G
 fn_8031EA54 = .text:0x803200AC; // type:function size:0x4
 fn_8031EA58 = .text:0x803200B0; // type:function size:0x2C
 GetNodeMatrix__Q26BKTank9SetBKTankFv = .text:0x803200DC; // type:function size:0xD0
-fn_8031EB54 = .text:0x803201AC; // type:function size:0x4C
-fn_8031EBA0 = .text:0x803201F8; // type:function size:0x4
-fn_8031EBA4 = .text:0x803201FC; // type:function size:0x48
-fn_8031EBEC = .text:0x80320244; // type:function size:0xC8
+RestartController__6BKTankFv = .text:0x803201AC; // type:function size:0x4C
+ResumeController__6BKTankFv = .text:0x803201F8; // type:function size:0x4
+DestroyController__6BKTankFv = .text:0x803201FC; // type:function size:0x48
+CreateController__6BKTankFv = .text:0x80320244; // type:function size:0xC8
 __ct<Q26BKTank9SetBKTank>__Q25boost24shared_ptr<10PathObject>FPQ26BKTank9SetBKTank = .text:0x8032030C; // type:function size:0x5C scope:local
 __ct<PQ26BKTank9SetBKTank,Q25boost36checked_deleter<Q26BKTank9SetBKTank>>__Q35boost6detail12shared_countFPQ26BKTank9SetBKTankQ25boost36checked_deleter<Q26BKTank9SetBKTank> = .text:0x80320368; // type:function size:0x9C scope:local
 __cl__Q25boost36checked_deleter<Q26BKTank9SetBKTank>CFPQ26BKTank9SetBKTank = .text:0x80320404; // type:function size:0x3C scope:weak
@@ -28051,8 +28051,8 @@ allocate__Q23std214allocator<Q35boost3_bi188bind_t<v,Q35boost4_mfi84mf1<v,Q26BKT
 StartCrashEffect__Q26BKTank9SetBKTankFv = .text:0x803209F8; // type:function size:0xC4
 __ct<14GadgetCharInfo>__Q25boost21shared_ptr<8CharInfo>FRCQ25boost28shared_ptr<14GadgetCharInfo> = .text:0x80320ABC; // type:function size:0x40 scope:local
 OnAttack__Q26BKTank9SetBKTankFRQ412SonicteamUSA6System10CharaColli19AttackCallbackParam = .text:0x80320AFC; // type:function size:0x460
-fn_8031F904__Q26BKTank9SetBKTankFRQ412SonicteamUSA6System10CharaColli19AttackCallbackParam = .text:0x80320F5C; // type:function size:0x4
-fn_8031F908__Q26BKTank9SetBKTankFRQ412SonicteamUSA6System10CharaColli19AttackCallbackParam = .text:0x80320F60; // type:function size:0x54
+OnHitAfter__Q26BKTank9SetBKTankFRQ412SonicteamUSA6System10CharaColli19AttackCallbackParam = .text:0x80320F5C; // type:function size:0x4
+OnHitBefore__Q26BKTank9SetBKTankFRQ412SonicteamUSA6System10CharaColli19AttackCallbackParam = .text:0x80320F60; // type:function size:0x54
 UnkSlot8__Q26BKTank9SetBKTankFv = .text:0x80320FB4; // type:function size:0x4
 UnkSlot7__Q26BKTank9SetBKTankFv = .text:0x80320FB8; // type:function size:0x4
 IsFinished__Q26BKTank9SetBKTankFv = .text:0x80320FBC; // type:function size:0x28

@@ -87,7 +87,7 @@ class SetBKTank : public PathObject {
      * the model's collision 0 for the character info (EnableCollisionSetting) without testing the
      * result. When that collision (GetCollision) still exists, it calls its UnkSlot20 with 0x100000
      * and -1; when the attack object that CreateAttack makes for it still exists, it calls its
-     * fn_80054DD0 with 1, 1.0f, 1 and callbacks bound to fn_8031F908 and fn_8031F904. Then it
+     * fn_80054DD0 with 1, 1.0f, 1 and callbacks bound to OnHitBefore and OnHitAfter. Then it
      * creates a sphere probe of radius 56 around the character info (fn_800C7DEC with 0x100000, 5,
      * 0 and the zero vector lbl_805E07A0), keeps its handle target in m_handle with bit 1 of its
      * flags cleared and, when the probe's attack object (fn_800C4374) still exists, calls its
@@ -129,11 +129,11 @@ class SetBKTank : public PathObject {
      * 2 and 5 are created at the GetNodeMatrix matrix, the sounds play at the character info's
      * position, and a stop is requested only when the effect still exists. */
     void OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
-    /* The first callback passed to fn_80054DD0: stores (0, 1, 0) in param's field_0x34 and 1 in
-     * field_0x4C and m_damage. */
-    void fn_8031F908(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
-    /* The second callback passed to fn_80054DD0; it does nothing. */
-    void fn_8031F904(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
+    /* The first callback passed to fn_80054DD0 (name inferred): stores (0, 1, 0) in param's
+     * field_0x34 and 1 in field_0x4C and m_damage. */
+    void OnHitBefore(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
+    /* The second callback passed to fn_80054DD0 (name inferred); it does nothing. */
+    void OnHitAfter(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* When there is a model and the data has a part 1 (GadgetModelInfo::GetPartInfo), passes
      * fn_8015D93C a parameter block for the character info with 2 in field_0x34, the clump that
      * ResourceManager::GetData returns for the part's name (key RESOURCE_STAGE_GADGET; not tested),
@@ -195,19 +195,21 @@ CHECK_SIZEOF(SetBKTank, 0xAC);
 CHECK_OFFSETOF(SetBKTank, m_effects, 0x58);
 CHECK_OFFSETOF(SetBKTank, field_0xA8, 0xA8);
 
-} // namespace BKTank
+/* Stage controller helpers called by Game/fn_8031E960.cpp (names and namespace placement inferred
+ * from bodies and callers; cdecl in the North American Xbox release: CreateController at 0x1CFC60,
+ * DestroyController at 0x1CF620 and RestartController at 0x1CFD50). */
 
-extern "C" {
 /* Creates a SetBKTank and a BKTankController::Controller for it under task root 9, which becomes
  * the file's controller (null when its allocation fails). */
-void fn_8031EBEC(void);
+void CreateController();
 /* Destroys the controller when there is one. */
-void fn_8031EBA4(void);
-/* Does nothing. */
-void fn_8031EBA0(void);
+void DestroyController();
+/* Does nothing (called by OnStageResume). */
+void ResumeController();
 /* Destroys the controller when there is one and creates a new SetBKTank with its controller
- * (fn_8031EBEC). */
-void fn_8031EB54(void);
-}
+ * (CreateController). */
+void RestartController();
+
+} // namespace BKTank
 
 #endif
