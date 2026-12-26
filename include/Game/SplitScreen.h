@@ -31,7 +31,7 @@ struct SplitScreen {
 CHECK_SIZEOF(SplitScreen, 0x18);
 
 /* The value of MIPMAPK for a stage that does not set it, -7 (name inferred): TGameDefaultParam's
- * fn_801E0258 gives it to every stage. Defined in Game/LandManager.cpp. That function and
+ * Reset gives it to every stage. Defined in Game/LandManager.cpp. That function and
  * SplitScreen::Init, which are in different files, both read this one object, so it is a variable
  * with external linkage and not a literal. The const is measured: declared without it,
  * SplitScreen::Init loads the float after its three word stores, where the original loads it before
