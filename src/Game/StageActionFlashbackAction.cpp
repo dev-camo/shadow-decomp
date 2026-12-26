@@ -64,7 +64,7 @@ void FlashbackAction::fn_8017458C() {
         break;
     case 1:
         if (fn_80177CB8()) {
-            UnkObject_801723E0::Instance()->fn_8017430C(m_entry->eventId);
+            UnkObject_801723E0::Instance()->StartEvent(m_entry->eventId);
             lbl_80584720.m_flashbackQueue.Pop();
             m_state = 0;
         }

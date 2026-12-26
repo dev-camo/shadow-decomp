@@ -7,7 +7,7 @@
 class TOneFile;
 
 /* ".CEN", the extension of the files that UnkCenFile_80329514 reads. TPjsEventActionScene tests
- * names against it too (fn_80170E5C). */
+ * names against it too (IsCenFile). */
 extern const char lbl_805F9CA8[];
 
 /* A key of a .CEN file (placeholder name): a time and a position, read from four integers. The

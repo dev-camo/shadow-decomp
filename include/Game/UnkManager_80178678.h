@@ -23,9 +23,9 @@ CHECK_SIZEOF(UnkManager_80178678, 0x1);
 extern "C" {
 /* Takes the event that EventMovieManager::GetNext finds for filter out of EventMovieManager and
  * returns false when it finds none. Otherwise it requests StageAction::Event, starts the event
- * with fn_8017430C if its scene file ("event/event%04d_sceneA.one") exists, creates a
- * StageTriggerEventTask with field_0x0 of the manager unless filter is EVENT_MOVIE_POST_STAGE,
- * and returns true, also when the file is missing. The manager must not be null unless filter is
+ * with StartEvent if its scene file ("event/event%04d_sceneA.one") exists, creates a
+ * StageTriggerEventTask with field_0x0 of the manager unless filter is EVENT_MOVIE_POST_STAGE, and
+ * returns true, also when the file is missing. The manager must not be null unless filter is
  * EVENT_MOVIE_POST_STAGE (USA 0x8025DBC0; behaviour from its body; PS2 SLUS-21261 masks filter to
  * one byte at 0x526090 in 0x525FD0). */
 bool fn_8025DBC0(UnkManager_80178678 *manager, EventMovieKind filter);

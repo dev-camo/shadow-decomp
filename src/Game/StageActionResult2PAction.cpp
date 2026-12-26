@@ -231,7 +231,7 @@ void Result2PAction::fn_8017458C() {
                 eventId = 0x3B6;
                 break;
             }
-            UnkObject_801723E0::Instance()->fn_8017430C(eventId);
+            UnkObject_801723E0::Instance()->StartEvent(eventId);
             g_gameState.displayFlags.isShown[0] = 0;
             PlayerManager::Instance()->HidePlayers();
             m_state = 6;
@@ -243,7 +243,7 @@ void Result2PAction::fn_8017458C() {
             if (ev->m_state != TPjsEventActionManager::STATE_PLAY) {
                 break;
             }
-            ev->fn_80172F48(true);
+            ev->SetScenePaused(true);
             m_waitFrames = 0;
             m_state = 7;
         } else {
@@ -259,7 +259,7 @@ void Result2PAction::fn_8017458C() {
             if ((blockManager->m_loading | (blockManager->m_waitFrames != 0)) == 0) {
                 TPjsEventActionManager *ev = UnkObject_801723E0::Instance()->GetManager();
                 if (ev != 0) {
-                    ev->fn_80172F48(false);
+                    ev->SetScenePaused(false);
                 }
                 fn_80173834(0.0f, 1);
                 g_gameState.splitScreen.screenMode = 0;
@@ -315,7 +315,7 @@ void Result2PAction::fn_8017458C() {
                 UnkManager_80074470::Instance()->fn_80175EEC(StageAction::Restart, true);
             } else {
                 g_gameState.sequence.canSkipEvent = true;
-                UnkObject_801723E0::Instance()->fn_801742E0();
+                UnkObject_801723E0::Instance()->RequestSkip();
                 if (m_result == 2) {
                     UnkManager_80074470::Instance()->fn_80175EEC(StageAction::TryAgain, true);
                 } else {

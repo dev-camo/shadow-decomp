@@ -119,8 +119,8 @@ bool UnkManager_80170D8C::fn_80173CD4(int sceneNumber, float current, float prev
                     TPjsEventActionScene *scene =
                         UnkObject_801723E0::Instance()->GetManager()->GetScene();
                     if (scene != 0) {
-                        scene->fn_80170C58(entries[i].field_0x34, entries[i].field_0x38 != 0,
-                                           entries[i].field_0x3C);
+                        scene->SpawnFrameEffect(entries[i].field_0x34, entries[i].field_0x38 != 0,
+                                                entries[i].field_0x3C);
                     }
                 }
             }

@@ -1,7 +1,7 @@
 /* TPjsEventActionScene (class name from RTTI): one scene of an event, with its file loading (USA
  * (GUPE8P) 0x80170C58..0x80171B38). File name inferred from the class. Definitions are in reverse
- * address order (deferred inlining emits functions last-defined first). Function names are
- * placeholders unless stated.
+ * address order (deferred inlining emits functions last-defined first). Method names are inferred
+ * from the implementations and callers.
  *
  * Matching workaround: ToRwV3d.h and FrameRotationAxes.h come first, for data that no code here
  * reads: .rodata starts with the zero templates of the one and the axes of the other (USA
@@ -32,11 +32,11 @@ using Sonicteam::System::CreateStatic;
 using Sonicteam::System::Singleton;
 
 /* What the loader looks for in a file name: the tag of the third actor table's files and the
- * extensions of the texture dictionary and the effect data (names inferred). They are constants of
- * the file, like the extensions of the camera track, the .SNN file and the .CEN file in theirs, and
- * not literals in the functions: the original has them ahead of the type name "Task" and of the
- * functions' floats (USA (GUPE8P) 0x805F4C28 to 0x805F4C38), and the PS2 release (SLUS-21261) ahead
- * of the class's name (0x7EE740 to 0x7EE750), in the same order. */
+ * extensions of the texture dictionary and the texture animation data (names inferred). They are
+ * constants of the file, like the extensions of the camera track, the .SNN file and the .CEN file
+ * in theirs, and not literals in the functions: the original has them ahead of the type name
+ * "Task" and of the functions' floats (USA (GUPE8P) 0x805F4C28 to 0x805F4C38), and the PS2 release
+ * (SLUS-21261) ahead of the class's name (0x7EE740 to 0x7EE750), in the same order. */
 static const char s_asobiTag[] = "ASOBI";
 static const char s_txdExtension[] = ".TXD";
 static const char s_adbExtension[] = ".ADB";
@@ -57,7 +57,7 @@ TPjsEventActionScene::TPjsEventActionScene(Task *parent, int scene)
     m_player.field_0xE08 = this;
     m_object.field_0x608 = this;
     //! @bug The owner of the third actor table (m_asobi.field_0x608) is never set, and the
-    //! table's constructor leaves it unset. fn_80171378 loads "ASOBI" entries into that table,
+    //! table's constructor leaves it unset. LoadSceneEntries loads "ASOBI" entries into that table,
     //! whose fn_801720D8 passes the owner to each new actor, and fn_8017066C reads
     //! owner->field_0x1C58 once the actor's model has loaded. Builds without SHADOW_MATCHING set
     //! it like the other two tables.
@@ -72,11 +72,11 @@ TPjsEventActionScene::~TPjsEventActionScene() {
     m_player.fn_80172C98();
     m_object.fn_80172468();
     m_asobi.fn_80172468();
-    fn_801716EC();
+    UnloadResources();
     fn_8005001C();
 }
 
-bool TPjsEventActionScene::fn_801717BC() {
+bool TPjsEventActionScene::StartLoadArchive() {
     if (m_loadState != LOAD_STATE_START) {
         return false;
     }
@@ -121,8 +121,8 @@ bool TPjsEventActionScene::fn_801717BC() {
     return true;
 }
 
-void TPjsEventActionScene::fn_801716EC() {
-    fn_801712F4(false);
+void TPjsEventActionScene::UnloadResources() {
+    SetVisible(false);
     UnkManagerNode_80013BC4 *node = field_0x1C58;
     if (node != 0) {
         TTextureChangeManagerSingleton::Instance()->ReleaseAdsFile(node);
@@ -142,7 +142,7 @@ void fn_801716E0(void *user) {
         TPjsEventActionScene::LOAD_STATE_LOAD_ONE_FINISH;
 }
 
-bool TPjsEventActionScene::fn_801715C8() {
+bool TPjsEventActionScene::LoadTextures() {
     if (m_loadState != LOAD_STATE_LOAD_ONE_FINISH || !field_0x64->Exist()) {
         m_loadState = LOAD_STATE_ERROR;
         return false;
@@ -151,10 +151,10 @@ bool TPjsEventActionScene::fn_801715C8() {
     bool hasTextures = false;
     int entryCount = field_0x64->GetHeader()->entryCount;
     for (i = 2; i < entryCount + 2; i++) {
-        if (fn_80170F94(field_0x64->GetEntry(i)->name)) {
+        if (IsTxdFile(field_0x64->GetEntry(i)->name)) {
             field_0x64->OneFileLoadTextureDictionay(i, fn_80171580, this);
             hasTextures = true;
-        } else if (fn_80170DF8(field_0x64->GetEntry(i)->name)) {
+        } else if (IsAdbFile(field_0x64->GetEntry(i)->name)) {
             field_0x64->OneFileLoadData(i, fn_80171544, this);
         }
     }
@@ -182,7 +182,7 @@ void fn_80171544(void *data, void *user) {
         TTextureChangeManagerSingleton::Instance()->EntryAdsFile(data);
 }
 
-bool TPjsEventActionScene::fn_80171378() {
+bool TPjsEventActionScene::LoadSceneEntries() {
     if (m_loadState != LOAD_STATE_LOAD_TXD_FINISH || !field_0x64->Exist()) {
         m_loadState = LOAD_STATE_ERROR;
         return false;
@@ -193,14 +193,14 @@ bool TPjsEventActionScene::fn_80171378() {
         RwTexDictionarySetCurrent(field_0x74);
     }
     for (i = 2; i < entryCount + 2; i++) {
-        if (fn_80170F94(field_0x64->GetEntry(i)->name)) {
+        if (IsTxdFile(field_0x64->GetEntry(i)->name)) {
             continue;
         }
-        if (fn_80170F2C(field_0x64->GetEntry(i)->name)) {
+        if (IsSnbFile(field_0x64->GetEntry(i)->name)) {
             m_camera.fn_80171DEC(field_0x64, i);
-        } else if (fn_80170E5C(field_0x64->GetEntry(i)->name)) {
+        } else if (IsCenFile(field_0x64->GetEntry(i)->name)) {
             m_center.Load(field_0x64, i);
-        } else if (fn_80170EC4(field_0x64->GetEntry(i)->name)) {
+        } else if (IsSnnFile(field_0x64->GetEntry(i)->name)) {
             m_light.Load(field_0x64, i);
         } else if (fn_80172EB8(field_0x64->GetEntry(i)->name)) {
             m_player.fn_801729F0(field_0x64, i);
@@ -218,7 +218,7 @@ bool TPjsEventActionScene::fn_80171378() {
     return true;
 }
 
-void TPjsEventActionScene::fn_801712F4(bool visible) {
+void TPjsEventActionScene::SetVisible(bool visible) {
     if (visible != field_0x69) {
         m_object.fn_80172064(visible);
         m_player.fn_8017262C(visible);
@@ -269,11 +269,11 @@ void TPjsEventActionScene::Update(float dt) {
             field_0x38 = field_0x34;
         }
     } else {
-        fn_80170FF8();
+        UpdateLoad();
     }
 }
 
-bool TPjsEventActionScene::fn_80171124() {
+bool TPjsEventActionScene::IsFinished() {
     if (m_loadState == LOAD_STATE_LOAD_SCENE_FINISH) {
         if (field_0x68) {
             return false;
@@ -285,18 +285,18 @@ bool TPjsEventActionScene::fn_80171124() {
     return false;
 }
 
-void TPjsEventActionScene::fn_80170FF8() {
+void TPjsEventActionScene::UpdateLoad() {
     switch (m_loadState) {
     case LOAD_STATE_START:
-        if (!s_isLoading && fn_801717BC()) {
+        if (!s_isLoading && StartLoadArchive()) {
             s_isLoading = true;
         }
         break;
     case LOAD_STATE_LOAD_ONE_FINISH:
-        fn_801715C8();
+        LoadTextures();
         break;
     case LOAD_STATE_LOAD_TXD_FINISH:
-        fn_80171378();
+        LoadSceneEntries();
         break;
     case LOAD_STATE_LOADING_SCENE:
         /* Wait until the .CEN file, both part tables, the track, the .SNN file, the actor table
@@ -327,35 +327,35 @@ void TPjsEventActionScene::fn_80170FF8() {
     }
 }
 
-bool TPjsEventActionScene::fn_80170F94(const char *name) {
+bool TPjsEventActionScene::IsTxdFile(const char *name) {
     if (nFileName::CheckFileExt(name, s_txdExtension)) {
         return true;
     }
     return false;
 }
 
-bool TPjsEventActionScene::fn_80170F2C(const char *name) {
+bool TPjsEventActionScene::IsSnbFile(const char *name) {
     if (nFileName::CheckFileExt(name, lbl_805F4C60)) {
         return true;
     }
     return false;
 }
 
-bool TPjsEventActionScene::fn_80170EC4(const char *name) {
+bool TPjsEventActionScene::IsSnnFile(const char *name) {
     if (nFileName::CheckFileExt(name, kSnnExtension)) {
         return true;
     }
     return false;
 }
 
-bool TPjsEventActionScene::fn_80170E5C(const char *name) {
+bool TPjsEventActionScene::IsCenFile(const char *name) {
     if (nFileName::CheckFileExt(name, lbl_805F9CA8)) {
         return true;
     }
     return false;
 }
 
-bool TPjsEventActionScene::fn_80170DF8(const char *name) {
+bool TPjsEventActionScene::IsAdbFile(const char *name) {
     if (nFileName::CheckFileExt(name, s_adbExtension)) {
         return true;
     }
@@ -363,8 +363,8 @@ bool TPjsEventActionScene::fn_80170DF8(const char *name) {
 }
 
 /* Matching workaround: stands in for a function that the linker removed. The copy of
- * UnkManagerSingleton_80170D8C::Instance (USA (GUPE8P) 0x80170D8C) stands behind fn_80170C58, which
- * does not call it, and ahead of its first remaining caller, fn_80170FF8. The compiler puts an
+ * UnkManagerSingleton_80170D8C::Instance (USA (GUPE8P) 0x80170D8C) stands behind SpawnFrameEffect,
+ * which does not call it, and ahead of its first remaining caller, UpdateLoad. The compiler puts an
  * inline function's copy behind the first function that calls it, and it generates a file's last
  * function first, so there was a function here that called it. The PS2 release (SLUS-21261), which
  * expands Instance, has the copy of the function that creates the object (CreateStatic::Create) at
@@ -374,7 +374,7 @@ UnkManager_80170D8C *UnkDeadStripped_80170D8C() {
     return UnkManagerSingleton_80170D8C::Instance();
 }
 
-void TPjsEventActionScene::fn_80170C58(int frameId, bool start, u32 effectId) {
+void TPjsEventActionScene::SpawnFrameEffect(int frameId, bool start, u32 effectId) {
     for (u32 i = 0; i < 64; i++) {
         if (m_player.field_0x0[i].field_0x34 != 0) {
             UnkFrameRef_8016F67C found = m_player.field_0x0[i].field_0x34->fn_8016F67C(frameId);

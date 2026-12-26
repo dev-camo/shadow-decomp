@@ -246,7 +246,7 @@ bool StageManager::stageInitialize() {
     UnkObject_801723E0::Instance();
     fn_801773E4();
     Vibration::Manager::Instance()->Start();
-    UnkObject_801723E0::Instance()->fn_801743BC();
+    UnkObject_801723E0::Instance()->Initialize();
     fn_800C03AC();
 
     const UnkRecord_80176C3C *record =

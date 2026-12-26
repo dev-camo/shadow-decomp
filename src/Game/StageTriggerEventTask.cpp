@@ -56,7 +56,7 @@ bool fn_8025DBC0(UnkManager_80178678 *manager, EventMovieKind filter) {
         sprintf(s_eventPath, "event/event%04d_sceneA.one", entry.movie.eventId);
         FileManager *files = FileManager::Instance();
         if (files->m_exists(s_eventPath)) {
-            UnkObject_801723E0::Instance()->fn_8017430C(entry.movie.eventId);
+            UnkObject_801723E0::Instance()->StartEvent(entry.movie.eventId);
         }
         if (filter != EVENT_MOVIE_POST_STAGE) {
             if (manager->field_0x0) {
