@@ -337,6 +337,7 @@ cflags_library_guarded = (
 # The user data plugin clears absent pointers in portable builds.
 # The material list reader checks stream lengths, allocations and earlier material indices.
 # The NBT builder sets the texture component size for the default float format.
+# The GameCube effect writer clears the padding byte at the end of its configuration header.
 # The delta morph pipeline packs only morphed streams into the portable vertex buffer.
 # The line reader uses memmove for overlapping ranges in portable builds.
 # Byte reversal and half-float conversion use byte copies in portable builds.
@@ -968,7 +969,11 @@ config.libs = [
             Object(Matching, "rw/src/pipe/p2/gcn/nodeDolphinSubmitNoLight.c", cflags=cflags_game),
             Object(Matching, "rw/plugin/matfx/rpmatfx.c", cflags=cflags_game),
             Object(Matching, "rw/plugin/matfx/gcn/effectPipesGcn.c", cflags=cflags_game_guarded),
-            Object(Matching, "rw/plugin/matfx/gcn/multiTexGcnData.c", cflags=cflags_game),
+            Object(
+                Matching,
+                "rw/plugin/matfx/gcn/multiTexGcnData.c",
+                cflags=cflags_game_guarded,
+            ),
             Object(Matching, "rw/plugin/matfx/gcn/multiTexGcnPipe.c", cflags=cflags_game),
             Object(Matching, "rw/plugin/matfx/gcn/multiTexGcn.c", cflags=cflags_game),
             Object(Matching, "rw/plugin/matfx/gcn/nbtGen.c", cflags=cflags_game_guarded),
