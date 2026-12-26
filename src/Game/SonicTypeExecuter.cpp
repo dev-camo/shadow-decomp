@@ -29,7 +29,7 @@ SonicTypeExecuter::SonicTypeExecuter(Task *parent, const boost::shared_ptr<Npc> 
 SonicTypeExecuter::~SonicTypeExecuter() {}
 
 void SonicTypeExecuter::Update(float) {
-    m_npc->fn_80073AD0();
+    m_npc->Update();
     UpdatePlayer();
 }
 
@@ -37,7 +37,7 @@ void SonicTypeExecuter::Update(float) {
  * marked it as received:
  * - Each command but AccelerateInputCommand (1) and AccelerateCommand (6) is passed on to
  *   PlayerBase::AddHistoryCommand. A GetItemCommand (0x11B) goes to the player that the NPC follows
- *   (fn_8007363C), when there is one, and is marked.
+ *   (GetFollowTarget), when there is one, and is marked.
  * - The current behaviour's OnCommand.
  * - Player::Executer's OnCommand.
  * - DamageCommand (7) changes to Damage, unless the status bit Invincible or InvincibleForTime is
@@ -52,8 +52,8 @@ void SonicTypeExecuter::OnCommand(CharCommand &command) {
     }
     switch (command.m_type) {
     case 0x11B:
-        if (!m_npc->fn_8007363C().expired()) {
-            command.fn_801D9CFC(m_npc->fn_8007363C());
+        if (!m_npc->GetFollowTarget().expired()) {
+            command.fn_801D9CFC(m_npc->GetFollowTarget());
             command.m_flags |= CharCommand::FLAG_RECEIVED;
         }
         break;

@@ -26,8 +26,8 @@
  * not be placed. */
 static const char s_name[] = "Amy";
 
-/* The radius of the character's collision sphere, which the constructor also passes to
- * fn_80073820 (name inferred). */
+/* The radius of the character's collision sphere, and the height of its centre above the origin of
+ * the model (name inferred). */
 static const float s_radius = MetersToUnits(0.45f);
 
 namespace Player {
@@ -59,7 +59,7 @@ boost::shared_ptr<Npc> NpcAmy::Create() {
 
 NpcAmy::NpcAmy() : Npc(2, CHARACTER_AMY, s_name, MISSION_HERO) {
     SetRadius(s_radius);
-    fn_80073820(s_radius);
+    SetCenterHeight(s_radius);
 }
 
 NpcAmy::~NpcAmy() {}
@@ -94,7 +94,7 @@ void NpcAmy::Initialize() {
     m_charaColli = new PlayerCharaColli(npc);
     m_controller->SetFactory(SonicType::CreateControlFactory(npc));
     m_executer->SetFactory(SonicType::CreateBehaviorFactory(npc));
-    fn_8007398C();
+    DisappearAtOnce();
 }
 
 /* Registers the new NPC, starts its control Npc and gives its input the pad of user 1. Does none of

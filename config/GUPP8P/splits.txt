@@ -4047,7 +4047,7 @@ Game/EggGun.cpp:
 	.sdata      start:0x805EA008 end:0x805EA028
 	.sdata2     start:0x805F7540 end:0x805F7568
 
-Game/fn_801F42C8.cpp:
+Game/HideDistantNpc.cpp:
 	.text       start:0x801F45D8 end:0x801F47A8
 
 Game/ElecCoreProgram.cpp:

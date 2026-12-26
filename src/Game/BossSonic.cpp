@@ -26,11 +26,11 @@
 /* The character name (name inferred), used for the constructor and the task name. */
 static const char s_name[] = "BossSonic";
 
-/* The radius of the character's collision sphere, which the constructor also passes to
- * fn_80073820 (name inferred). */
+/* The radius of the character's collision sphere, and the height of its centre above the origin of
+ * the model (name inferred). */
 static const float s_radius = MetersToUnits(0.5f);
-/* The value that the constructor passes to fn_80073838 (name inferred). */
-static const float s_value2 = MetersToUnits(1300.0f);
+/* The greatest distance at which Boss Sonic is shown (name inferred). */
+static const float s_maxDistance = MetersToUnits(1300.0f);
 
 namespace Player {
 namespace Npc {
@@ -81,8 +81,8 @@ boost::shared_ptr<Npc> BossSonic::Create(const boost::shared_ptr<CharInfo> &part
 BossSonic::BossSonic() : Npc(3, CHARACTER_BOSS_SONIC, s_name, MISSION_HERO) {
     field_0x5C = 3;
     SetRadius(s_radius);
-    fn_80073820(s_radius);
-    fn_80073838(s_value2);
+    SetCenterHeight(s_radius);
+    SetMaxDistance(s_maxDistance);
 }
 
 BossSonic::~BossSonic() {}
@@ -121,8 +121,8 @@ void BossSonic::Initialize() {
     m_charaColli = new PlayerCharaColli(npc);
     m_controller->SetFactory(CreateControlFactory(npc, m_work));
     m_executer->SetFactory(SonicType::CreateBehaviorFactory(npc));
-    fn_8007398C();
-    fn_80073770(0.0f);
+    DisappearAtOnce();
+    SetContactRange(0.0f);
 }
 
 } // namespace BossSonic

@@ -22,7 +22,7 @@ class SonicTypeExecuter : public Executer {
   public:
     SonicTypeExecuter(Task *parent, const boost::shared_ptr<Npc> &npc);
     virtual ~SonicTypeExecuter();
-    /* Calls the NPC's own update (fn_80073AD0) and then UpdatePlayer. dt is not read. */
+    /* Calls the NPC's Update and then UpdatePlayer. dt is not read. */
     virtual void Update(float dt);
 
     /* The command handler (see the definition). */

@@ -11,26 +11,24 @@
 namespace Player {
 namespace Npc {
 
-/* The 0x24-byte object that Player::Npc::Npc owns at 0x290 (placeholder name; constructor at USA
- * 0x800745C8, destructor at USA 0x80074578). Declared incomplete: the Npc methods below reach its
- * words and floats. */
-class UnkNpcState_800745C8;
+/* What an NPC has in addition to Player::PlayerBase, 0x24 bytes. Defined in Game/Npc.cpp (name
+ * inferred: the RTTI calls the hidden parts of other classes MotionImpl and AttackImpl). */
+class NpcImpl;
 
 /* Player::Npc::Npc (class name from RTTI, with CharInfo, Player::PlayerObject and
- * Player::PlayerBase as its bases), 0x294 bytes: each NPC file allocates 0x294 bytes for its
- * class, which adds no members. Only the methods that the NPC files, the SET_CHARACTOR gadget,
- * the HintController file, NpcControlFlyType and fn_801F42C8 call are declared. They are defined
- * in Game/Npc.cpp and named after their addresses; most reach the object at 0x290. */
+ * Player::PlayerBase as its bases): a character that accompanies the player, 0x294 bytes. Each
+ * character has a class of its own in its file, for example Player::Npc::Sonic::NpcSonic in
+ * NpcSonic.cpp.
+ *
+ * An NPC belongs to a mission and waits at its place in the stage. When a player comes close, it
+ * becomes active: it follows this player, and its mission is selected. It disappears when it gets
+ * too far away and when another mission is selected, and then appears again beside the player
+ * (Game/NpcControlRestartFollow.cpp). Boss Sonic is an NPC too, although it fights the player. The
+ * names of the functions are inferred. */
 class Npc : public PlayerBase {
   public:
-    /* USA 0x800742FC: passes arg0, character and name to PlayerBase's constructor (fn_80079F04),
-     * then creates the object at 0x290 for the mission that the NPC belongs to
-     * (UnkNpcState_800745C8::UnkNpcState_800745C8). Its 13 callers pass 2 or 3 as arg0. The 12 NPC
-     * files that fn_80076218 dispatches to pass the character for which it calls them; the 13th
-     * caller is BossSonic (parameter names and types inferred). */
-    Npc(int arg0, UnkCharacterId character, const char *name, MissionType type);
-    /* USA 0x80074224: destroys the member at 0x290 (boost::scoped_ptr<UnkNpcState_800745C8>
-     * destructor at USA 0x8007428C), then the PlayerBase part. */
+    /* id is CharInfo's field_0x50: 2 for the NPCs, 3 for Boss Sonic. */
+    Npc(int id, UnkCharacterId character, const char *name, MissionType type);
     virtual ~Npc();
     /* The overrides of CharInfo's flags in each NPC's vtable (USA (GUPE8P) 0x800735D0-0x800735F0):
      * the first three return true, the last two false. */
@@ -49,83 +47,68 @@ class Npc : public PlayerBase {
     virtual bool fn_80078B4C() {
         return false;
     }
-    /* Npc's implementations of PlayerBase's pure virtual functions (named after their USA
-     * addresses; defined in Game/Npc.cpp). */
+    /* Show and Hide change a flag of the NPC. IsHidden also returns true once the NPC has
+     * disappeared. */
     virtual void Show();
     virtual void Hide();
     virtual bool IsHidden();
 
-    /* Stores value in the float at 0x14 of the object at 0x290 (behaviour from its body; the
-     * value that fn_80073814 returns). */
-    void fn_80073820(float value);
-    /* Stores 1.0f in the float at 0x8 of the object at 0x290, then calls fn_80073964 (behaviour
-     * from its body). */
-    void fn_8007398C();
-    /* Returns UnkBitFlags_80014E04::Test(0), called with the pointer at 0x290 as the flags
-     * object (behaviour inferred from its body; bool inferred from the caller, which tests the
-     * low byte). */
-    bool fn_80073708();
-    /* Returns whether the signed word at 0x18 of the object at 0x290 is greater than zero
-     * (behaviour from its body; unchecked non-null pointer at 0x290). */
-    bool fn_800736E4();
-    /* Sets (enable != 0) or clears (enable == 0) bit 0 of the flag word at 0x0 of the object at
-     * 0x290 (behaviour from its body; unchecked non-null pointer at 0x290). */
-    void fn_80073730(bool enable);
-    /* Stores value in the float at 0x10 of the object at 0x290; when the word at 0x64 is 0xD it
-     * stores 0.0f instead (behaviour inferred from its body). */
-    void fn_80073770(float value);
-    /* Stores value in the float at 0xC of the object at 0x290 (behaviour inferred from its
-     * body). */
-    void fn_80073838(float value);
-    /* Return the mission that the NPC belongs to (fn_80073A08) and the word at 0x18 (fn_800736FC)
-     * of the object that the pointer at 0x290 refers to (behaviour from their bodies). The mission
-     * manager's slots and the selected mission are compared with the first; the second is an int
-     * because the HintController file compares it as signed. */
-    MissionType fn_80073A08();
-    int fn_800736FC();
-    /* Stores the mission that fn_80073A08 returns (behaviour from its body; unchecked non-null
-     * pointer at 0x290). */
-    void fn_80073A14(MissionType type);
-    /* Stores target in the weak pointer at 0x1C of the object at 0x290 and sets bit 3 of its flag
-     * word at 0x0 (behaviour from its body; unchecked non-null pointer at 0x290). */
-    void fn_80073664(const boost::weak_ptr<PlayerBase> &target);
-    /* Returns a copy of the weak pointer at 0x1C of the object at 0x290 (behaviour from its body;
-     * unchecked non-null pointer at 0x290). NpcControlFlyType and fn_801F42C8 lock the result into
-     * a shared pointer to a player that the NPC follows (purpose inferred); fn_801F42C8 and
-     * NpcControlFlyType's SendMoveCommands call it only while fn_80073708 holds,
-     * NpcControlFlyType's UpdateTargetPoint without that test. */
-    boost::weak_ptr<PlayerBase> fn_8007363C();
-    /* Returns the float at 0xC of the object at 0x290, which fn_80073838 stores (behaviour from its
-     * body). fn_801F42C8 compares squared distances with its square. */
-    float fn_8007382C();
-    /* Returns the float at 0x14 of the object at 0x290 (behaviour from its body; unchecked
-     * non-null pointer at 0x290). */
-    float fn_80073814();
-    /* fn_80073914 returns UnkBitFlags_80014E04::Test(2), fn_8007393C calls Reset(2) and
-     * fn_80073964 calls Set(2), with the pointer at 0x290 as the flags object (behaviour from
-     * their bodies; bool inferred from fn_801F42C8, which tests the low byte). */
-    bool fn_80073914();
-    void fn_8007393C();
-    void fn_80073964();
-    /* fn_800739B8 returns UnkBitFlags_80014E04::Test(4) and fn_800739E0 calls Set(4) on the
-     * object at 0x290 (behaviour from their bodies; unchecked non-null pointer at 0x290). */
-    bool fn_800739B8();
-    void fn_800739E0();
-    /* Called from FlyTypeExecuter's Update (defined in Game/Npc.cpp): switches the executer's
-     * behaviour between 0x23 and 0 based on IsHidden(); moves field_0x290->field_0x8 toward 1.0f
-     * (by dt / 0.1f, then returns) while bit 2 is set and toward 0.0f otherwise; and while bit 0 is
-     * clear, checks the nearest character via PlayerManager::GetNearestPlayer/fn_8007435C and
-     * activates the mission/flag state when it qualifies. */
-    void fn_80073AD0();
-    /* Defined in Game/Npc.cpp; called by Player::Npc::DoomsEye::MotionImpl (fn_8007378C applies
-     * m_rotation.y/x/z to m_smoothNormalMatrix and multiplies by (0, -fn_80073814(), 0),
-     * fn_80073844 builds a scaled transform matrix from field_0x290->field_0x8, and fn_80073908
-     * returns field_0x290->field_0x8). */
-    Vector3 fn_8007378C();
-    Matrix34 fn_80073844();
-    float fn_80073908();
+    /* The NPC's executer calls it in each update.
+     * - The behaviour changes to Hide when the NPC is hidden, and to Idle when it is not hidden any
+     *   more or has no behaviour.
+     * - An NPC that is disappearing or appearing gets a step further. While it is disappearing,
+     *   nothing else happens.
+     * - An NPC that is not active and can meet the nearest player (NpcImpl::CanMeet) becomes active
+     *   and follows this player. Its mission is selected, and CallMessageChangeNpc announces it.
+     *   The first time (SequenceState::metCharacters), the behaviour changes to FirstMeet, except
+     *   in a boss stage. */
+    void Update();
 
-    /* 0x290 */ boost::scoped_ptr<UnkNpcState_800745C8> field_0x290;
+    /* An active NPC accompanies the player. */
+    void SetActive(bool active);
+    bool IsActive();
+    /* How often the NPC has become active because it met a player. */
+    int GetMeetCount();
+    bool HasMetPlayer();
+    /* The mission that the NPC belongs to. */
+    void SetMissionType(MissionType type);
+    MissionType GetMissionType();
+    /* The player that the NPC follows while it is active. */
+    void SetFollowTarget(const boost::weak_ptr<PlayerBase> &target);
+    boost::weak_ptr<PlayerBase> GetFollowTarget();
+    /* A saved NPC still exists after the player has continued from a save point (see
+     * NpcManager::FinishForContinue). */
+    void Save();
+    bool IsSaved();
+
+    /* The NPC disappears and appears within 0.1 seconds (see Update), or at once with
+     * DisappearAtOnce. IsDisappearing returns true from Disappear until Appear, so also when the
+     * NPC is already gone. */
+    void Disappear();
+    void DisappearAtOnce();
+    void Appear();
+    bool IsDisappearing();
+    /* 0 for an NPC that is shown in full, 1 for one that is gone. */
+    float GetDisappearRatio();
+    /* The matrix through which the NPC and what it wears are drawn: with a growing ratio they get
+     * flatter and wider about the NPC's position. */
+    Matrix34 GetDisappearMatrix();
+
+    /* The greatest distance at which the NPC is shown (see HideDistantNpc), 400 at first: the
+     * distance to the player that it follows or, while it is not active, to the camera. */
+    void SetMaxDistance(float distance);
+    float GetMaxDistance();
+    /* The distance within which the NPC meets a player, 100 at first. Boss Sonic gets 0 whatever
+     * range is. */
+    void SetContactRange(float range);
+    /* The height of the NPC's position, which is the centre of its collision sphere, above the
+     * origin of its model. */
+    void SetCenterHeight(float height);
+    float GetCenterHeight();
+    /* The way from the NPC's position to the origin of its model. */
+    Vector3 GetModelOffset();
+
+    /* 0x290 */ boost::scoped_ptr<NpcImpl> m_impl;
 };
 CHECK_SIZEOF(Npc, 0x294);
 

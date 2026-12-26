@@ -27,10 +27,10 @@
  * not be placed. */
 static const char s_name[] = "Bee";
 
-/* The radius of the character's collision sphere (s_radius) and the value that the constructor
- * passes to fn_80073820 (s_stateValue) (names inferred). */
+/* The radius of the character's collision sphere, and the height of its centre above the origin of
+ * the model (names inferred). */
 static const float s_radius = MetersToUnits(0.35f);
-static const float s_stateValue = MetersToUnits(0.2f);
+static const float s_centerHeight = MetersToUnits(0.2f);
 
 namespace Player {
 namespace Npc {
@@ -60,7 +60,7 @@ boost::shared_ptr<Npc> NpcBee::Create() {
 
 NpcBee::NpcBee() : Npc(2, CHARACTER_CHARMY, s_name, MISSION_HERO) {
     SetRadius(s_radius);
-    fn_80073820(s_stateValue);
+    SetCenterHeight(s_centerHeight);
 }
 
 NpcBee::~NpcBee() {}
@@ -95,7 +95,7 @@ void NpcBee::Initialize() {
     m_charaColli = new PlayerCharaColli(npc);
     m_controller->SetFactory(FlyType::CreateControlFactory(npc));
     m_executer->SetFactory(FlyType::CreateBehaviorFactory(npc));
-    fn_8007398C();
+    DisappearAtOnce();
 }
 
 /* Registers the new NPC, starts its control Npc and gives its input the pad of user 1. Does none of

@@ -26,7 +26,7 @@
 #include "Game/Target.h"
 #include "Game/Task.h"
 #include "Game/GameState.h"
-#include "Game/fn_801F42C8.h"
+#include "Game/HideDistantNpc.h"
 #include "Game/fn_8020D1E8.h"
 #include "Game/fn_802285A0.h"
 #include "Game/fn_8040_random.h"
@@ -317,13 +317,13 @@ void NpcSonicType::Initialize(Player::Control::Type::Id, const InitializeArgs &)
 void NpcSonicType::Finalize(Player::Control::Type::Id) {}
 
 void NpcSonicType::Update(float dt) {
-    if (fn_801F42C8(m_npc->m_self, m_anchorPos)) {
+    if (HideDistantNpc(m_npc->m_self, m_anchorPos)) {
         return;
     }
     if (g_gameState.currentStage.IsStopped()) {
         return;
     }
-    if (m_npc->fn_80073708() && m_npc->GetInput()->GetIdleTime() == 0.0f) {
+    if (m_npc->IsActive() && m_npc->GetInput()->GetIdleTime() == 0.0f) {
         InitializeArgs args(Player::Control::Type::UserInput);
         m_npc->m_controller->ChangeControl(args);
         return;
@@ -357,7 +357,7 @@ void NpcSonicType::fn_8006F494(float dt) {
             }
         } else if (flags & 0x70000) {
             if (m_npc->m_character != CHARACTER_MARIA && NpcManager::Instance()->m_canAttack &&
-                fn_8020D2A8(m_npc->fn_80073A08()) != 1) {
+                fn_8020D2A8(m_npc->GetMissionType()) != 1) {
                 if (DistanceSquared(target->fn_801E73EC(&m_npc->m_position), m_npc->m_position) <
                     10000.0f) {
                     kind = 1;
@@ -391,8 +391,8 @@ void NpcSonicType::fn_8006F41C(float dt) {
 }
 
 void NpcSonicType::fn_8006F238(float) {
-    boost::shared_ptr<PlayerBase> target = m_npc->fn_8007363C().lock();
-    if (m_npc->fn_80073708() && target) {
+    boost::shared_ptr<PlayerBase> target = m_npc->GetFollowTarget().lock();
+    if (m_npc->IsActive() && target) {
         Player::PlayerHistoryRecord *cur = target->m_history->GetRecord(0);
         Player::PlayerHistoryRecord *prev = target->m_history->GetRecord(1);
         if (cur->status.Test(Player::PlayerStatus::Jump) &&
@@ -424,8 +424,8 @@ void NpcSonicType::fn_8006EEF0() {
         m_goalPos = m_target.lock()->fn_801E73EC(&m_npc->m_position);
         return;
     }
-    if (m_npc->fn_80073708()) {
-        boost::shared_ptr<PlayerBase> target = m_npc->fn_8007363C().lock();
+    if (m_npc->IsActive()) {
+        boost::shared_ptr<PlayerBase> target = m_npc->GetFollowTarget().lock();
         if (!target) {
             return;
         }
@@ -465,7 +465,7 @@ void NpcSonicType::fn_8006EEF0() {
 void NpcSonicType::fn_8006EE70(float dt) {
     if (fn_801E7094(m_target)) {
         fn_8006E984(dt);
-    } else if (m_npc->fn_80073708()) {
+    } else if (m_npc->IsActive()) {
         fn_8006E774(dt);
     } else {
         fn_8006E6B0(dt);
@@ -546,7 +546,7 @@ void NpcSonicType::fn_8006E984(float) {
 }
 
 void NpcSonicType::fn_8006E774(float) {
-    boost::shared_ptr<PlayerBase> target = m_npc->fn_8007363C().lock();
+    boost::shared_ptr<PlayerBase> target = m_npc->GetFollowTarget().lock();
     if (!target) {
         return;
     }
@@ -662,7 +662,7 @@ void NpcSonicType::fn_8006E4B8(float) {
 }
 
 void NpcSonicType::fn_8006E014(float dt) {
-    boost::shared_ptr<PlayerBase> target = m_npc->fn_8007363C().lock();
+    boost::shared_ptr<PlayerBase> target = m_npc->GetFollowTarget().lock();
     if (!m_npc->IsHidden() && target) {
         Vector3 diff(target->m_position - m_npc->m_position);
         float dot = Dot(target->GetForward(), diff.Normalized());

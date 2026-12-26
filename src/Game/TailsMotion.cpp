@@ -190,10 +190,9 @@ void MotionImpl::UnkSlot3(std::vector<void *> &objects) {
     }
 }
 
-/* Preconditions: m_npcOwner must be non-null; on the active motion-work path (field_0x3E8 != 0),
- * m_npcOwner's state pointer at 0x290 must be non-null because fn_80073908 reads its float at 0x8
- * without a null check; and when PlayerBase::IsHidden() remains false at the end of the update,
- * m_npcOwner->m_ground must be non-null because fn_803563D0 reads its isFound immediately. */
+/* Advances the motion and the model. The model goes through the matrix that flattens the NPC while
+ * it disappears (Npc::GetDisappearMatrix). Not checked: m_npcOwner must be set, and so must its
+ * m_ground while the NPC is not hidden. */
 void MotionImpl::UpdateMotion(float dt) {
     field_0x60.Reset(2);
     UpdateVisibility();
@@ -202,7 +201,7 @@ void MotionImpl::UpdateMotion(float dt) {
     }
 
     if (field_0x3E8 != 0) {
-        Vector3 vec = m_npcOwner.get()->fn_8007378C();
+        Vector3 vec = m_npcOwner.get()->GetModelOffset();
         if (m_preUpdateFn != 0) {
             (this->*m_preUpdateFn)();
         }
@@ -210,8 +209,8 @@ void MotionImpl::UpdateMotion(float dt) {
         stMtnUpdatePlayWork(field_0x3E8);
         field_0x60.Set(2);
 
-        if (m_npcOwner.get()->fn_80073908() < 1.0f) {
-            Matrix34 mat = m_npcOwner->fn_80073844();
+        if (m_npcOwner.get()->GetDisappearRatio() < 1.0f) {
+            Matrix34 mat = m_npcOwner->GetDisappearMatrix();
             if (m_model != 0) {
                 m_model->Update(&mat);
             }

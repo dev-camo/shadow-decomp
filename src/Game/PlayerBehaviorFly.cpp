@@ -45,7 +45,7 @@ void Fly::Update(float dt) {
     if (m_player->field_0x18.LengthSquared() >= 40000.0f) {
         rot = fn_8040F364(m_player->field_0x18, m_player->m_worldUp);
     } else if (m_npc) {
-        boost::shared_ptr<PlayerBase> target = m_npc->fn_8007363C().lock();
+        boost::shared_ptr<PlayerBase> target = m_npc->GetFollowTarget().lock();
         if (target) {
             Vector3 diff(target->m_position - m_npc->m_position);
             fn_8040F990(0, &diff, diff, target->m_worldUp);

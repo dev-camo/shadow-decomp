@@ -158,8 +158,8 @@ void UnkNpcHandImpl_80071508::UpdateTransform() {
     bones[1] = motion->fn_800AA760(3);
 
     Matrix34 baseMatrix;
-    if (m_owner->fn_80073908() < 1.0f) {
-        baseMatrix = m_owner->fn_80073844();
+    if (m_owner->GetDisappearRatio() < 1.0f) {
+        baseMatrix = m_owner->GetDisappearMatrix();
     } else {
         baseMatrix.SetIdentity();
     }

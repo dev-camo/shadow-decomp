@@ -21,8 +21,7 @@ class NpcTarget::Impl {
     /* Keeps parent and npc, and when the parent's own Target can be locked, gives it the target
      * kind of the NPC and assembles m_searchFlags (behaviour from the body). When the lock fails,
      * m_searchFlags stays 0 and Update's first filter keeps no target. On the locked path npc must
-     * be live, and so must the object at 0x290 of the NPC, which fn_80073A08 reads without a null
-     * check. */
+     * be live. */
     void Init(NpcTarget *parent, const boost::shared_ptr<Npc> &npc);
     /* Finds the target nearest to the NPC (behaviour from the body): one filter keeps the
      * targets whose flags share any bit with m_searchFlags (so a target sharing only bit 0x8
@@ -66,12 +65,12 @@ void NpcTarget::Impl::Init(NpcTarget *parent, const boost::shared_ptr<Npc> &npc)
         flags |= kind;
         target->SetFlagWord(flags);
 
-        /* The search mask: the other kind bits of 0x78000, bit 0x8, and 0x400000 or 0x200000
-         * by fn_80073A08. Update keeps a target that has any one of these bits. */
+        /* The search mask: the other kind bits of 0x78000, bit 0x8, and 0x400000 or 0x200000 by the
+         * NPC's mission. Update keeps a target that has any one of these bits. */
         m_searchFlags = 0x78000;
         m_searchFlags &= ~kind;
         m_searchFlags |= 0x8;
-        if (m_npc.get()->fn_80073A08() == MISSION_DARK) {
+        if (m_npc.get()->GetMissionType() == MISSION_DARK) {
             m_searchFlags |= 0x400000;
         } else {
             m_searchFlags |= 0x200000;

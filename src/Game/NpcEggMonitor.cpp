@@ -28,10 +28,10 @@
  * would be placed after them. */
 static const char s_name[] = "EggMonitor";
 
-/* The radius of the character's collision sphere (s_radius) and the value that the constructor
- * passes to fn_80073820 (s_stateValue) (names inferred). */
+/* The radius of the character's collision sphere, and the height of its centre above the origin of
+ * the model (names inferred). */
 static const float s_radius = MetersToUnits(0.5f);
-static const float s_stateValue = MetersToUnits(0.2f);
+static const float s_centerHeight = MetersToUnits(0.2f);
 
 namespace Player {
 namespace Npc {
@@ -63,9 +63,9 @@ boost::shared_ptr<Npc> NpcEggMonitor::Create() {
 /* In the stage 402 the NPC belongs to the hero mission instead of the dark one. */
 NpcEggMonitor::NpcEggMonitor() : Npc(2, CHARACTER_EGG_MONITOR, s_name, MISSION_DARK) {
     SetRadius(s_radius);
-    fn_80073820(s_stateValue);
+    SetCenterHeight(s_centerHeight);
     if (g_gameState.currentStage.stageId == 402) {
-        fn_80073A14(MISSION_HERO);
+        SetMissionType(MISSION_HERO);
     }
 }
 
@@ -101,7 +101,7 @@ void NpcEggMonitor::Initialize() {
     m_charaColli = new PlayerCharaColli(npc);
     m_controller->SetFactory(FlyType::CreateControlFactory(npc));
     m_executer->SetFactory(FlyType::CreateBehaviorFactory(npc));
-    fn_8007398C();
+    DisappearAtOnce();
 }
 
 /* Registers the new NPC, starts its control Npc and gives its input the pad of user 1. Does none of

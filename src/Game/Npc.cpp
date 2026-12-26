@@ -32,43 +32,54 @@ extern "C" inline boost::weak_ptr<Mission::Mission> fn_800740E4(MissionManager *
 namespace Player {
 namespace Npc {
 
-class UnkNpcState_800745C8 {
+/* See Npc.h, which describes what the functions of Npc do with these members (names inferred). */
+class NpcImpl {
   public:
-    UnkNpcState_800745C8(MissionType type);
-    ~UnkNpcState_800745C8();
+    /* The bits of m_flags. */
+    enum Flag {
+        FLAG_ACTIVE = 0,
+        FLAG_HIDDEN = 1,
+        FLAG_DISAPPEARING = 2,
+        FLAG_HAS_TARGET = 3, /* set with m_followTarget; nothing reads it */
+        FLAG_SAVED = 4
+    };
 
-    bool fn_8007435C(const boost::shared_ptr<PlayerBase> &self,
-                     const boost::weak_ptr<CharInfo> &other);
+    NpcImpl(MissionType type);
+    ~NpcImpl();
 
-    /* 0x00 */ UnkBitFlags_80014E04 field_0x0;
-    /* 0x04 */ MissionType m_missionType; /* name inferred */
-    /* 0x08 */ float field_0x8;
-    /* 0x0C */ float field_0xC;
-    /* 0x10 */ float field_0x10;
-    /* 0x14 */ float field_0x14;
-    /* 0x18 */ int field_0x18;
-    /* 0x1C */ boost::weak_ptr<PlayerBase> field_0x1C;
+    /* Returns whether the NPC self can meet player now: the player is within the contact range, the
+     * NPC's behaviour is Idle or Ground, and the stage action is Play. */
+    bool CanMeet(const boost::shared_ptr<PlayerBase> &self,
+                 const boost::weak_ptr<CharInfo> &player);
+
+    /* 0x00 */ UnkBitFlags_80014E04 m_flags;
+    /* 0x04 */ MissionType m_missionType;
+    /* 0x08 */ float m_disappearRatio;
+    /* 0x0C */ float m_maxDistance;
+    /* 0x10 */ float m_contactRange;
+    /* 0x14 */ float m_centerHeight;
+    /* 0x18 */ int m_meetCount;
+    /* 0x1C */ boost::weak_ptr<PlayerBase> m_followTarget;
 };
-CHECK_SIZEOF(UnkNpcState_800745C8, 0x24);
+CHECK_SIZEOF(NpcImpl, 0x24);
 
-UnkNpcState_800745C8::UnkNpcState_800745C8(MissionType type)
-    : field_0x0(), m_missionType(type), field_0x1C() {
-    field_0x8 = 1.0f;
-    field_0xC = 400.0f;
-    field_0x10 = 100.0f;
-    field_0x14 = 0.0f;
-    field_0x18 = 0;
+NpcImpl::NpcImpl(MissionType type) : m_flags(), m_missionType(type), m_followTarget() {
+    m_disappearRatio = 1.0f;
+    m_maxDistance = 400.0f;
+    m_contactRange = 100.0f;
+    m_centerHeight = 0.0f;
+    m_meetCount = 0;
 }
 
-UnkNpcState_800745C8::~UnkNpcState_800745C8() {}
+NpcImpl::~NpcImpl() {}
 
-bool UnkNpcState_800745C8::fn_8007435C(const boost::shared_ptr<PlayerBase> &self,
-                                       const boost::weak_ptr<CharInfo> &other) {
-    if (other.expired()) {
+bool NpcImpl::CanMeet(const boost::shared_ptr<PlayerBase> &self,
+                      const boost::weak_ptr<CharInfo> &player) {
+    if (player.expired()) {
         return false;
     }
-    boost::shared_ptr<CharInfo> target = other.lock();
-    if (DistanceSquared(self->m_position, target->m_position) > field_0x10 * field_0x10) {
+    boost::shared_ptr<CharInfo> target = player.lock();
+    if (DistanceSquared(self->m_position, target->m_position) > m_contactRange * m_contactRange) {
         return false;
     }
     if (!self->m_executer->IsBehavior(Behavior::Type::Idle) &&
@@ -81,12 +92,12 @@ bool UnkNpcState_800745C8::fn_8007435C(const boost::shared_ptr<PlayerBase> &self
     return true;
 }
 
-Npc::Npc(int arg0, UnkCharacterId character, const char *name, MissionType type)
-    : PlayerBase(arg0, character, name), field_0x290(new UnkNpcState_800745C8(type)) {}
+Npc::Npc(int id, UnkCharacterId character, const char *name, MissionType type)
+    : PlayerBase(id, character, name), m_impl(new NpcImpl(type)) {}
 
 Npc::~Npc() {}
 
-void Npc::fn_80073AD0() {
+void Npc::Update() {
     float dt = *field_0x60;
     {
         boost::shared_ptr<Behavior::Behavior> behavior = m_executer->GetBehavior();
@@ -100,34 +111,34 @@ void Npc::fn_80073AD0() {
             }
         }
     }
-    if (fn_80073914()) {
-        if (field_0x290->field_0x8 < 1.0f) {
-            field_0x290->field_0x8 += dt / 0.1f;
-            if (field_0x290->field_0x8 > 1.0f) {
-                field_0x290->field_0x8 = 1.0f;
+    if (IsDisappearing()) {
+        if (m_impl->m_disappearRatio < 1.0f) {
+            m_impl->m_disappearRatio += dt / 0.1f;
+            if (m_impl->m_disappearRatio > 1.0f) {
+                m_impl->m_disappearRatio = 1.0f;
             }
         }
         return;
     }
-    if (field_0x290->field_0x8 > 0.0f) {
-        field_0x290->field_0x8 -= dt / 0.1f;
-        if (field_0x290->field_0x8 < 0.0f) {
-            field_0x290->field_0x8 = 0.0f;
+    if (m_impl->m_disappearRatio > 0.0f) {
+        m_impl->m_disappearRatio -= dt / 0.1f;
+        if (m_impl->m_disappearRatio < 0.0f) {
+            m_impl->m_disappearRatio = 0.0f;
         }
     }
-    if (!fn_80073708()) {
+    if (!IsActive()) {
         boost::weak_ptr<CharInfo> nearest =
             PlayerManager::Instance()->GetNearestPlayer(&m_position);
-        if (field_0x290->fn_8007435C(m_self.lock(), nearest)) {
+        if (m_impl->CanMeet(m_self.lock(), nearest)) {
             boost::shared_ptr<PlayerBase> player =
                 boost::dynamic_pointer_cast<PlayerBase>(nearest.lock());
-            fn_80073730(true);
-            fn_80073664(player);
-            MissionManager::Instance()->fn_8016DE3C(fn_80073A08());
+            SetActive(true);
+            SetFollowTarget(player);
+            MissionManager::Instance()->fn_8016DE3C(GetMissionType());
             s32 &metFlag = g_gameState.sequence.metCharacters[m_character];
             {
                 boost::weak_ptr<Mission::Mission> weakMission =
-                    fn_800740E4(MissionManager::Instance(), fn_80073A08());
+                    fn_800740E4(MissionManager::Instance(), GetMissionType());
                 boost::shared_ptr<Mission::Mission> mission = weakMission.lock();
                 if (mission && !mission->Field0xCEquals(2)) {
                     mission->SetField0x14(1);
@@ -140,65 +151,65 @@ void Npc::fn_80073AD0() {
                     m_executer->ChangeBehavior(Behavior::InitializeArgs(Behavior::Type::FirstMeet));
                 }
             }
-            field_0x290->field_0x18++;
+            m_impl->m_meetCount++;
         }
     }
 }
 
 void Npc::Show() {
-    field_0x290->field_0x0.Reset(1);
+    m_impl->m_flags.Reset(NpcImpl::FLAG_HIDDEN);
 }
 
 void Npc::Hide() {
-    field_0x290->field_0x0.Set(1);
+    m_impl->m_flags.Set(NpcImpl::FLAG_HIDDEN);
 }
 
 bool Npc::IsHidden() {
-    return field_0x290->field_0x0.Test(1) || field_0x290->field_0x8 >= 1.0f;
+    return m_impl->m_flags.Test(NpcImpl::FLAG_HIDDEN) || m_impl->m_disappearRatio >= 1.0f;
 }
 
-void Npc::fn_80073A14(MissionType type) {
-    field_0x290->m_missionType = type;
+void Npc::SetMissionType(MissionType type) {
+    m_impl->m_missionType = type;
 }
 
-MissionType Npc::fn_80073A08() {
-    return field_0x290->m_missionType;
+MissionType Npc::GetMissionType() {
+    return m_impl->m_missionType;
 }
 
-void Npc::fn_800739E0() {
-    field_0x290->field_0x0.Set(4);
+void Npc::Save() {
+    m_impl->m_flags.Set(NpcImpl::FLAG_SAVED);
 }
 
-bool Npc::fn_800739B8() {
-    return field_0x290->field_0x0.Test(4);
+bool Npc::IsSaved() {
+    return m_impl->m_flags.Test(NpcImpl::FLAG_SAVED);
 }
 
-void Npc::fn_8007398C() {
-    field_0x290->field_0x8 = 1.0f;
-    fn_80073964();
+void Npc::DisappearAtOnce() {
+    m_impl->m_disappearRatio = 1.0f;
+    Disappear();
 }
 
-void Npc::fn_80073964() {
-    field_0x290->field_0x0.Set(2);
+void Npc::Disappear() {
+    m_impl->m_flags.Set(NpcImpl::FLAG_DISAPPEARING);
 }
 
-void Npc::fn_8007393C() {
-    field_0x290->field_0x0.Reset(2);
+void Npc::Appear() {
+    m_impl->m_flags.Reset(NpcImpl::FLAG_DISAPPEARING);
 }
 
-bool Npc::fn_80073914() {
-    return field_0x290->field_0x0.Test(2);
+bool Npc::IsDisappearing() {
+    return m_impl->m_flags.Test(NpcImpl::FLAG_DISAPPEARING);
 }
 
-float Npc::fn_80073908() {
-    return field_0x290->field_0x8;
+float Npc::GetDisappearRatio() {
+    return m_impl->m_disappearRatio;
 }
 
-Matrix34 Npc::fn_80073844() {
+Matrix34 Npc::GetDisappearMatrix() {
     Matrix34 mat = Matrix34::Translation(m_position);
-    float z = 1.5f * field_0x290->field_0x8 + 1.0f;
-    float y = 1.0f - std::pow(field_0x290->field_0x8, 0.4f);
-    float x = 1.5f * field_0x290->field_0x8 + 1.0f;
+    float z = 1.5f * m_impl->m_disappearRatio + 1.0f;
+    float y = 1.0f - std::pow(m_impl->m_disappearRatio, 0.4f);
+    float x = 1.5f * m_impl->m_disappearRatio + 1.0f;
     Vector3 scale;
     scale.z = z;
     scale.y = y;
@@ -208,64 +219,64 @@ Matrix34 Npc::fn_80073844() {
     return mat;
 }
 
-void Npc::fn_80073838(float value) {
-    field_0x290->field_0xC = value;
+void Npc::SetMaxDistance(float distance) {
+    m_impl->m_maxDistance = distance;
 }
 
-float Npc::fn_8007382C() {
-    return field_0x290->field_0xC;
+float Npc::GetMaxDistance() {
+    return m_impl->m_maxDistance;
 }
 
-void Npc::fn_80073820(float value) {
-    field_0x290->field_0x14 = value;
+void Npc::SetCenterHeight(float height) {
+    m_impl->m_centerHeight = height;
 }
 
-float Npc::fn_80073814() {
-    return field_0x290->field_0x14;
+float Npc::GetCenterHeight() {
+    return m_impl->m_centerHeight;
 }
 
-Vector3 Npc::fn_8007378C() {
+Vector3 Npc::GetModelOffset() {
     Matrix34 mat = m_smoothNormalMatrix;
     mat.RotateY(m_rotation.y);
     mat.RotateX(m_rotation.x);
     mat.RotateZ(m_rotation.z);
-    return mat * Vector3(0.0f, -fn_80073814(), 0.0f);
+    return mat * Vector3(0.0f, -GetCenterHeight(), 0.0f);
 }
 
-void Npc::fn_80073770(float value) {
+void Npc::SetContactRange(float range) {
     if (m_character == CHARACTER_BOSS_SONIC) {
-        value = 0.0f;
+        range = 0.0f;
     }
-    field_0x290->field_0x10 = value;
+    m_impl->m_contactRange = range;
 }
 
-void Npc::fn_80073730(bool enable) {
-    if (enable) {
-        field_0x290->field_0x0.Set(0);
+void Npc::SetActive(bool active) {
+    if (active) {
+        m_impl->m_flags.Set(NpcImpl::FLAG_ACTIVE);
     } else {
-        field_0x290->field_0x0.Reset(0);
+        m_impl->m_flags.Reset(NpcImpl::FLAG_ACTIVE);
     }
 }
 
-bool Npc::fn_80073708() {
-    return field_0x290->field_0x0.Test(0);
+bool Npc::IsActive() {
+    return m_impl->m_flags.Test(NpcImpl::FLAG_ACTIVE);
 }
 
-int Npc::fn_800736FC() {
-    return field_0x290->field_0x18;
+int Npc::GetMeetCount() {
+    return m_impl->m_meetCount;
 }
 
-bool Npc::fn_800736E4() {
-    return field_0x290->field_0x18 > 0;
+bool Npc::HasMetPlayer() {
+    return m_impl->m_meetCount > 0;
 }
 
-void Npc::fn_80073664(const boost::weak_ptr<PlayerBase> &target) {
-    field_0x290->field_0x1C = target;
-    field_0x290->field_0x0.Set(3);
+void Npc::SetFollowTarget(const boost::weak_ptr<PlayerBase> &target) {
+    m_impl->m_followTarget = target;
+    m_impl->m_flags.Set(NpcImpl::FLAG_HAS_TARGET);
 }
 
-boost::weak_ptr<PlayerBase> Npc::fn_8007363C() {
-    return field_0x290->field_0x1C;
+boost::weak_ptr<PlayerBase> Npc::GetFollowTarget() {
+    return m_impl->m_followTarget;
 }
 
 } // namespace Npc

@@ -59,7 +59,7 @@ boost::shared_ptr<Npc> NpcDoomsEye::Create() {
 
 NpcDoomsEye::NpcDoomsEye() : Npc(2, CHARACTER_DOOMS_EYE, s_name, MISSION_DARK) {
     SetRadius(s_radius);
-    fn_80073820(0.0f);
+    SetCenterHeight(0.0f);
 }
 
 NpcDoomsEye::~NpcDoomsEye() {}
@@ -94,7 +94,7 @@ void NpcDoomsEye::Initialize() {
     m_charaColli = new PlayerCharaColli(npc);
     m_controller->SetFactory(FlyType::CreateControlFactory(npc));
     m_executer->SetFactory(FlyType::CreateBehaviorFactory(npc));
-    fn_8007398C();
+    DisappearAtOnce();
 }
 
 /* Registers the new NPC, starts its control Npc and gives its input the pad of user 1. Does none of

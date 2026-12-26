@@ -65,7 +65,7 @@ Vector3 fn_8006DA60(const boost::weak_ptr<PlayerBase> &weakPlayer, int index) {
 
     boost::shared_ptr<Npc> npc = boost::dynamic_pointer_cast<Npc>(weakPlayer.lock());
     if (npc) {
-        boost::shared_ptr<PlayerBase> target = npc->fn_8007363C().lock();
+        boost::shared_ptr<PlayerBase> target = npc->GetFollowTarget().lock();
         if (target) {
             Vector3 offset;
             offset = target->TransformDirection(
@@ -106,20 +106,20 @@ NpcRestartFollow::NpcRestartFollow(const boost::shared_ptr<PlayerBase> &player)
 NpcRestartFollow::~NpcRestartFollow() {}
 
 void NpcRestartFollow::Initialize(Player::Control::Type::Id, const InitializeArgs &) {
-    m_npc->fn_80073964();
+    m_npc->Disappear();
 }
 
 void NpcRestartFollow::Finalize(Player::Control::Type::Id) {}
 
 void NpcRestartFollow::Update(float) {
-    if (m_npc->fn_80073908() >= 1.0f) {
-        boost::shared_ptr<PlayerBase> target = m_npc->fn_8007363C().lock();
+    if (m_npc->GetDisappearRatio() >= 1.0f) {
+        boost::shared_ptr<PlayerBase> target = m_npc->GetFollowTarget().lock();
         if (!target) {
             fn_8006D360();
             return;
         }
         MissionType selected = MissionManager::Instance()->m_selected;
-        if (selected != m_npc->fn_80073A08()) {
+        if (selected != m_npc->GetMissionType()) {
             fn_8006D360();
             return;
         }
@@ -166,7 +166,7 @@ void NpcRestartFollow::fn_8006D360() {
 }
 
 void NpcRestartFollow::fn_8006D2B0() {
-    m_npc->fn_8007393C();
+    m_npc->Appear();
     m_npc->m_controller->ChangeControl(InitializeArgs(Player::Control::Type::Npc));
 }
 

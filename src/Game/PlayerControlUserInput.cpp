@@ -26,7 +26,7 @@
 #include "Game/VehicleArrow.h"
 #include "Game/CharaColliMoveRecord.h"
 #include "Game/fn_8000A950_near_zero.h"
-#include "Game/fn_801F42C8.h"
+#include "Game/HideDistantNpc.h"
 #include "Game/fn_802285A0.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/shared_ptr.hpp"
@@ -64,7 +64,7 @@ void UserInput::Finalize(Type::Id nextId) {
 void UserInput::Update(float dt) {
     (void)dt;
     if (m_player->field_0x5C == 2) {
-        if (fn_801F42C8(m_player->m_self, m_player->m_position)) {
+        if (HideDistantNpc(m_player->m_self, m_player->m_position)) {
             return;
         }
         if (!fn_800A191C()) {
