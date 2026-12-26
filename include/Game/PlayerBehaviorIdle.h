@@ -8,50 +8,33 @@
 namespace Player {
 namespace Behavior {
 
-/* Player::Behavior::Idle (class name from RTTI, with Player::Behavior::Behavior as its base): the
- * player idle behaviour (0x20 bytes). Parameter and private member names are inferred. */
+/* Player::Behavior::Idle (class name from RTTI): the player stands and waits, 0x20 bytes. The names
+ * of its functions and members are inferred. */
 class Idle : public Behavior {
   public:
-    /* Leaves m_idleCount uninitialized; Initialize() must run before OnCommand() handles command
-     * 0x132. */
     Idle(const boost::shared_ptr<PlayerBase> &player);
     virtual ~Idle();
-    /* Always returns true. */
+    /* Always true. */
     virtual bool CanInitialize(Type::Id previousId, const InitializeArgs &args);
-    /* Enters Idle: sets the status bits UpFollowsGround and Gravity, resets the ability
-     * StickToGround, sets the abilities Jump, LightDash, SpinDash, Attack, UseWeapon and
-     * WaitTalking, lets the head turn to the target (SetLookAtTarget), plays STATE_IDLE (blend
-     * 5.0f), and resets m_idleCount = 0 (required before OnCommand() reads it). m_player and
-     * m_player->m_motion must be non-null (unchecked). */
+    /* Plays STATE_IDLE (blend 5.0f) and lets the head turn to the target (SetLookAtTarget). */
     virtual void Initialize(Type::Id previousId, const InitializeArgs &args);
-    /* Exits Idle: clears the status bits Gravity, UpFollowsGround and StandStill, resets the
-     * abilities Jump, LightDash, SpinDash, Attack, UseWeapon and WaitTalking, and stops the turning
-     * of the head to the target. m_player and m_player->m_motion must be non-null (unchecked). */
     virtual void Finalize(Type::Id nextId);
-    /* Requires Initialize() to have initialized m_idleCount before handling command 0x132. For
-     * command id 0x132, increments m_idleCount; when m_idleCount >= 5 and the status bit HoldObject
-     * is clear, resets m_idleCount = 0, calls m_player->m_motion->SetMotionParameter(-2.0f), and
-     * marks the command as received; otherwise calls SetMotionParameter(-1.0f). command, m_player,
-     * and m_player->m_motion (when command->m_type == 0x132) must be non-null (unchecked). */
+    /* WaitTalkingCommand (0x132), which is sent now and then while the player waits (see
+     * Executer::UpdateWaitTalking): the player makes the gesture that goes with a spoken line
+     * (motion parameter -1.0f). Every fifth time, or later if it holds an object then, it makes
+     * another one (-2.0f) and marks the command as received, and then it says nothing. */
     virtual void OnCommand(CharCommand *command);
-    /* Does nothing when the status bit Loaded2 is clear. Otherwise calls m_player->UpdatePosition()
-     * and MoveWithCollision(m_player, 0), sets the status bit StandStill iff
-     * CanStandStill(m_player) is true, HasInput is clear, m_player->field_0x18 has squared length <
-     * 0.0001f, and OnGround is set (clearing StandStill otherwise), and then requests Fall via
-     * Executer::ChangeBehavior(InitializeArgs(Type::Fall)) when OnGround is clear, or Ground via
-     * Executer::ChangeBehavior(InitializeArgsGround(false)) when
-     * Vector3::LengthSquared(m_player->field_0x18) > 25.0f or HasInput is set (in either case the
-     * executer can decline, leaving Idle active). m_player and m_player->m_executer (when a
-     * transition is requested) must be non-null (unchecked). */
+    /* Does nothing until the status bit Loaded2 is set. The status bit StandStill is on while the
+     * player stands still on the ground without input (see CanStandStill). Requests Fall in the
+     * air, and Ground when there is input or the player has more than 5 units a second. */
     virtual void Update(float dt);
 
-    /* Allocates an Idle for the player and constructs it when allocation succeeds (name
-     * inferred). */
+    /* For the descriptor (see BehaviorDesc). */
     static Behavior *Create(const boost::shared_ptr<PlayerBase> &player);
     static void OnFactoryCreate(const boost::shared_ptr<PlayerBase> &player);
 
   private:
-    /* 0x1C */ int m_idleCount;
+    /* 0x1C */ int m_waitTalkingCount; /* WaitTalkingCommands since the last silent gesture */
 };
 CHECK_SIZEOF(Idle, 0x20);
 

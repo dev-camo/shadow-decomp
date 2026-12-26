@@ -1,6 +1,6 @@
-/* Player::Behavior::Idle (class name from RTTI): idle behaviour. File name inferred from the
- * class. Definitions are in reverse address order (deferred inlining emits functions last-defined
- * first). */
+/* Player::Behavior::Idle (class name from RTTI): the player stands and waits. File name inferred
+ * from the class. Definitions are in reverse address order (deferred inlining emits functions
+ * last-defined first). */
 #include "Game/PlayerBehaviorIdle.h"
 #include "Game/CharCommand.h"
 #include "Game/Player.h"
@@ -24,9 +24,9 @@ Idle::~Idle() {}
 void Idle::OnCommand(CharCommand *command) {
     switch (command->m_type) {
     case 0x132:
-        m_idleCount++;
-        if (m_idleCount >= 5 && !m_player->m_status.Test(PlayerStatus::HoldObject)) {
-            m_idleCount = 0;
+        m_waitTalkingCount++;
+        if (m_waitTalkingCount >= 5 && !m_player->m_status.Test(PlayerStatus::HoldObject)) {
+            m_waitTalkingCount = 0;
             m_player->m_motion->SetMotionParameter(-2.0f);
             command->m_flags |= CharCommand::FLAG_RECEIVED;
         } else {
@@ -52,7 +52,7 @@ void Idle::Initialize(Type::Id, const InitializeArgs &) {
     m_player->m_abilities.Set(PlayerAbility::WaitTalking);
     m_player->m_motion->SetLookAtTarget(true);
     m_player->m_motion->SetMotion(PlayerMotion::STATE_IDLE, 5.0f);
-    m_idleCount = 0;
+    m_waitTalkingCount = 0;
 }
 
 void Idle::Finalize(Type::Id) {

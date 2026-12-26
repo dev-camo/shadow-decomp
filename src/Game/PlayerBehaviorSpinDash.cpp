@@ -1,6 +1,6 @@
-/* Player::Behavior::SpinDash (class name from RTTI): spin-dash behaviour. File name inferred from
- * the class. Definitions are in reverse address order (deferred inlining emits functions
- * last-defined first). */
+/* Player::Behavior::SpinDash (class name from RTTI): the player charges and dashes off as a ball.
+ * File name inferred from the class. Definitions are in reverse address order (deferred inlining
+ * emits functions last-defined first). */
 #include "Game/PlayerBehaviorSpinDash.h"
 #include "Game/CharCommand.h"
 #include "Game/EffectElement.h"
@@ -30,8 +30,8 @@ static const float s_radiusStep = MetersToUnits(0.025f);
 static const float s_stuckDist = MetersToUnits(0.05f);
 #endif
 
-/* Upper limit on the parallel velocity component when transitioning to Fall (USA (GUPE8P)
- * .sdata:0x805E4484; name inferred). */
+/* The highest speed along the ground's normal that the player takes along when it falls (USA
+ * (GUPE8P) .sdata:0x805E4484; name inferred). */
 static float s_maxAirSpeed = 270.0f;
 
 SpinDash::SpinDash(const boost::shared_ptr<PlayerBase> &player)
@@ -54,7 +54,7 @@ void SpinDash::Initialize(Type::Id, const InitializeArgs &) {
 #if !defined(VERSION_GUPE8P)
     m_stuckTimer = 0.0f;
 #endif
-    m_mode = 0;
+    m_mode = MODE_CROUCH;
     m_released = false;
     m_sound = m_player->m_sound->PlayLoopSound(0xC, this);
     m_effect = m_player->m_effect->LaunchEffectAtRotation(&m_player->m_position,
@@ -67,7 +67,7 @@ void SpinDash::Finalize(Type::Id) {
     m_player->m_status.Reset(PlayerStatus::Gravity);
     m_player->m_status.Reset(PlayerStatus::SpinDash);
     m_player->SetRadius(m_savedRadius);
-    fn_8008ECDC();
+    StopAttack();
     m_sound.Stop();
     if (!m_effect.expired()) {
         m_effect.lock()->RequestStop();
@@ -82,12 +82,12 @@ void SpinDash::OnCommand(CharCommand *command) {
         command->m_flags |= CharCommand::FLAG_RECEIVED;
         break;
     case 0x104:
-        if (!fn_8008EC04()) {
+        if (!CanStandUp()) {
             command->m_flags |= CharCommand::FLAG_RECEIVED;
         }
         break;
     case 0x113:
-        if (!fn_8008EC04()) {
+        if (!CanStandUp()) {
             m_player->m_sound->PlaySound(0);
             command->m_flags |= CharCommand::FLAG_RECEIVED;
         }
@@ -97,14 +97,14 @@ void SpinDash::OnCommand(CharCommand *command) {
 
 void SpinDash::Update(float dt) {
     switch (m_mode) {
-    case 0:
-        fn_8008F1AC(dt);
+    case MODE_CROUCH:
+        UpdateCrouch(dt);
         break;
-    case 1:
-        fn_8008F044(dt);
+    case MODE_CHARGE:
+        UpdateCharge(dt);
         break;
-    case 2:
-        fn_8008ED8C(dt);
+    case MODE_DASH:
+        UpdateDash(dt);
         break;
     }
 
@@ -113,8 +113,8 @@ void SpinDash::Update(float dt) {
 
     if (!m_effect.expired()) {
         boost::shared_ptr< ::Effect::System::EffectElement> effect = m_effect.lock();
-        PlayerMotionNode *motion = m_player->m_motion->GetNode(PlayerMotion::NODE_EFFECT);
-        effect->SetBaseMatrix(*motion->matrix);
+        PlayerMotionNode *node = m_player->m_motion->GetNode(PlayerMotion::NODE_EFFECT);
+        effect->SetBaseMatrix(*node->matrix);
         if (m_player->IsHidden()) {
             effect->SetFlags(::Effect::System::ELEMENT_FLAG_8);
         } else {
@@ -122,14 +122,14 @@ void SpinDash::Update(float dt) {
         }
     }
 
-    if (m_mode == 2) {
-        Vector3 perp;
-        Vector3 parallel;
-        fn_8040F990(&parallel, &perp, m_player->field_0x18, m_player->m_normal);
-        if (parallel.LengthSquared() > perp.LengthSquared() && fn_8008EC04()) {
-            if (parallel.LengthSquared() > s_maxAirSpeed * s_maxAirSpeed) {
-                parallel = parallel.Normalized() * s_maxAirSpeed;
-                m_player->field_0x18 = parallel + perp;
+    if (m_mode == MODE_DASH) {
+        Vector3 across;
+        Vector3 along;
+        fn_8040F990(&along, &across, m_player->field_0x18, m_player->m_normal);
+        if (along.LengthSquared() > across.LengthSquared() && CanStandUp()) {
+            if (along.LengthSquared() > s_maxAirSpeed * s_maxAirSpeed) {
+                along = along.Normalized() * s_maxAirSpeed;
+                m_player->field_0x18 = along + across;
             }
             m_player->m_executer->ChangeBehavior(InitializeArgs(Type::Fall));
             return;
@@ -139,8 +139,8 @@ void SpinDash::Update(float dt) {
             DistanceSquared(m_player->m_position, m_player->m_previousPosition) <
                 s_stuckDist * s_stuckDist) {
             m_stuckTimer += dt;
-            if (m_stuckTimer >= 0.1f && fn_8008EDB4()) {
-                fn_8008ECDC();
+            if (m_stuckTimer >= 0.1f && CanStandUpright()) {
+                StopAttack();
                 m_player->m_executer->ChangeBehavior(InitializeArgsGround(false));
             }
         } else {
@@ -156,13 +156,13 @@ void SpinDash::Update(float dt) {
     }
 }
 
-void SpinDash::fn_8008F1AC(float) {
-    if (fn_8008EC40(true)) {
-        m_mode = 1;
+void SpinDash::UpdateCrouch(float) {
+    if (StepRadius(true)) {
+        m_mode = MODE_CHARGE;
     }
 }
 
-void SpinDash::fn_8008F044(float dt) {
+void SpinDash::UpdateCharge(float dt) {
     m_chargeTime += dt;
     if (m_chargeTime > 10.0f) {
         m_player->m_executer->ChangeBehavior(InitializeArgs(Type::Idle));
@@ -174,17 +174,17 @@ void SpinDash::fn_8008F044(float dt) {
     if (m_released) {
         float charge = m_chargeTime > 1.0f ? 1.0f : m_chargeTime;
         m_player->m_status.Set(PlayerStatus::SpinDash);
-        fn_8008ED2C();
+        StartAttack();
         m_rollingRest = 2.0f * charge;
         m_player->field_0x18 = m_player->GetForward() * (850.0f * charge + 150.0f);
         m_player->m_sound->PlaySound(0xD);
         fn_8034DF48(1, m_player->field_0x54);
         m_player->m_status.Reset(PlayerStatus::UpFollowsGround);
-        m_mode = 2;
+        m_mode = MODE_DASH;
     }
 }
 
-void SpinDash::fn_8008ED8C(float dt) {
+void SpinDash::UpdateDash(float dt) {
     if (m_player->m_status.Test(PlayerStatus::HasInput)) {
         UnkRotation3 rot = m_player->m_rotation;
         TurnToMoveDirection(m_player, 2.0f * dt);
@@ -214,9 +214,9 @@ void SpinDash::fn_8008ED8C(float dt) {
 
     float speedSq = m_player->field_0x18.LengthSquared();
     m_rollingRest -= dt;
-    if (m_rollingRest <= 0.0f || speedSq < 22500.0f) {
-        if (IsMotionEnd(m_player) && fn_8008EC04()) {
-            fn_8008ECDC();
+    if (m_rollingRest <= 0.0f || speedSq < 150.0f * 150.0f) {
+        if (IsMotionEnd(m_player) && CanStandUp()) {
+            StopAttack();
             m_player->m_executer->ChangeBehavior(InitializeArgsGround(false));
         } else {
             m_player->field_0x18 = m_player->field_0x18.Normalized() * 150.0f;
@@ -225,19 +225,19 @@ void SpinDash::fn_8008ED8C(float dt) {
     }
 }
 
-void SpinDash::fn_8008ED2C() {
+void SpinDash::StartAttack() {
     m_player->m_effect->StartBelt(s_minRadius - MetersToUnits(0.01f));
     m_player->m_status.Set(PlayerStatus::BehaviorAttack);
     m_player->m_attack->Start(Attack::KIND_DASH);
 }
 
-void SpinDash::fn_8008ECDC() {
+void SpinDash::StopAttack() {
     m_player->m_effect->StopBelt();
     m_player->m_status.Reset(PlayerStatus::BehaviorAttack);
     m_player->m_attack->End();
 }
 
-bool SpinDash::fn_8008EC40(bool lower) {
+bool SpinDash::StepRadius(bool lower) {
     bool reached = false;
     float radius = m_player->m_radius;
     if (lower) {
@@ -257,12 +257,12 @@ bool SpinDash::fn_8008EC40(bool lower) {
     return reached;
 }
 
-bool SpinDash::fn_8008EC04() {
+bool SpinDash::CanStandUp() {
     return HasHeadroom(m_player, 2.0f * m_savedRadius - m_player->m_radius);
 }
 
 #if !defined(VERSION_GUPE8P)
-bool SpinDash::fn_8008EDB4() {
+bool SpinDash::CanStandUpright() {
     return HasVerticalHeadroom(m_player, 2.0f * m_savedRadius - m_player->m_radius);
 }
 #endif
