@@ -29,7 +29,7 @@ class MotionImpl : public NpcMotion {
     typedef void (MotionImpl::*StateFunction)();
 
     MotionImpl(Task *parent, const boost::shared_ptr<Npc> &owner) : NpcMotion(parent, owner) {
-        m_state = 0;
+        m_mode = MODE_SETUP;
         m_model = 0;
         m_hand = 0;
         m_tail = 0;
@@ -55,7 +55,7 @@ class MotionImpl : public NpcMotion {
     void PreUpdateSpeedBlend();
     void PostUpdateSpin();
     void PostUpdateDamage();
-    /* 0x460 */ int m_state;
+    /* 0x460 */ Mode m_mode;
     /* 0x464 */ MotionBinding *m_model;
     /* 0x468 */ NpcHand *m_hand;
     /* 0x46C */ Tail *m_tail;
@@ -142,13 +142,13 @@ MotionImpl::~MotionImpl() {
 
 void MotionImpl::Update(float dt) {
     PlayerMotion::Update(dt);
-    switch (m_state) {
-    case 0:
+    switch (m_mode) {
+    case MODE_SETUP:
         if (TrySetup()) {
-            m_state = 1;
+            m_mode = MODE_RUN;
         }
         break;
-    case 1:
+    case MODE_RUN:
         UpdateMotion(dt);
         break;
     }
