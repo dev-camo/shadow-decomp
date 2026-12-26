@@ -142,11 +142,12 @@ class HeavyDogCtrlUnit_Engine : public HeavyDogCtrlUnit {
     virtual ~HeavyDogCtrlUnit_Engine();
     virtual bool Update(float arg);
 
-    /* The motion callbacks that the constructor registers (see their definitions). */
-    void fn_8024AE34(_stMtnCallbackParam &param);
-    void fn_8024AFD4(_stMtnCallbackParam &param);
-    void fn_8024B128(_stMtnCallbackParam &param);
-    void fn_8024B33C(_stMtnCallbackParam &param);
+    /* The motion callbacks that the constructor registers (see their definitions; names inferred
+     * from what those callbacks do). */
+    void OnBackExhaustNode(_stMtnCallbackParam &param);
+    void OnExhaustNode(_stMtnCallbackParam &param);
+    void OnTiltNode(_stMtnCallbackParam &param);
+    void OnPositionNode(_stMtnCallbackParam &param);
 
     /* The first of the engine's model nodes (the constructor's argument). */
     /* 0x0C */ s32 m_node;
@@ -161,10 +162,10 @@ class HeavyDogCtrlUnit_Engine : public HeavyDogCtrlUnit {
     /* 0x24 */ float m_angle;
     /* 0x28 */ float m_angularSpeed;
     /* 0x2C */ boost::weak_ptr<Effect::System::EffectElement> m_effects[5];
-    /* The motion callbacks of node m_node (fn_8024B33C), m_node + 1 (fn_8024B128), m_node + 10
-     * to + 12 (fn_8024AFD4) and m_node + 20 and + 21 (fn_8024AE34); the names are inferred from
-     * what those callbacks do. Separate members: the destructor destroys them one by one, not as
-     * an array. */
+    /* The motion callbacks of node m_node (OnPositionNode), m_node + 1 (OnTiltNode), m_node + 10
+     * to + 12 (OnExhaustNode) and m_node + 20 and + 21 (OnBackExhaustNode); the names are inferred
+     * from what those callbacks do. Separate members: the destructor destroys them one by one, not
+     * as an array. */
     /* 0x54 */ CallbackSlot<void, _stMtnCallbackParam &> m_positionCallback;
     /* 0x60 */ CallbackSlot<void, _stMtnCallbackParam &> m_tiltCallback;
     /* 0x6C */ CallbackSlot<void, _stMtnCallbackParam &> m_exhaustCallback;
