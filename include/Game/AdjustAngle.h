@@ -8,10 +8,10 @@
  * (0x328570), which the code it expands from AdjustAngle calls. */
 inline float AngleDifference(float target, float current) {
     float difference = target - current;
-    if (difference < -lbl_805FAD38) {
-        difference += 2.0f * lbl_805FAD38;
-    } else if (difference > lbl_805FAD38) {
-        difference -= 2.0f * lbl_805FAD38;
+    if (difference < -g_pi) {
+        difference += 2.0f * g_pi;
+    } else if (difference > g_pi) {
+        difference -= 2.0f * g_pi;
     }
     return difference;
 }
@@ -39,10 +39,10 @@ inline float AdjustAngle(float target, float current, float step) {
         result = current + step;
     }
 
-    if (result < -lbl_805FAD38) {
-        result += 2.0f * lbl_805FAD38;
-    } else if (result > lbl_805FAD38) {
-        result -= 2.0f * lbl_805FAD38;
+    if (result < -g_pi) {
+        result += 2.0f * g_pi;
+    } else if (result > g_pi) {
+        result -= 2.0f * g_pi;
     }
     return result;
 }

@@ -167,7 +167,7 @@ void BkLarva::fn_8018B3F0() {
         height = m_generator->m_setData.offsetY;
     }
     Vector3 offset(distance, height, 0.0f);
-    offset = RotateY(offset, RandomRange(0.0f, 2.0f * lbl_805FAD38));
+    offset = RotateY(offset, RandomRange(0.0f, 2.0f * g_pi));
     offset = m_generator->m_matrix * offset;
     m_charInfo->m_position = m_generator->m_position + offset;
     m_charInfo->m_rotation = m_generator->m_rotation;
@@ -265,13 +265,13 @@ void BkLarva::Update(float dt) {
                 direction.Normalize();
                 float minSpeed = m_generator->fn_80189600();
                 direction = direction * RandomRange(minSpeed, m_generator->fn_8018B114());
-                direction = RotateY(direction, RandomRange(-10.0f * (lbl_805FAD38 / 180.0f),
-                                                           10.0f * (lbl_805FAD38 / 180.0f)));
+                direction = RotateY(direction,
+                                    RandomRange(-10.0f * (g_pi / 180.0f), 10.0f * (g_pi / 180.0f)));
                 m_charInfo->m_velocity = m_generator->m_matrix * direction;
             } else {
                 float maxSpeed = m_generator->fn_8018B114();
                 Vector3 velocity(RandomRange(m_generator->fn_80189600(), maxSpeed), 0.0f, 0.0f);
-                velocity = RotateY(velocity, lbl_805FAD38 * (2.0f * RandomFloat()));
+                velocity = RotateY(velocity, g_pi * (2.0f * RandomFloat()));
                 m_charInfo->m_velocity = m_generator->m_matrix * velocity;
             }
             if (m_generator->m_soundCount < 3) {
@@ -301,8 +301,8 @@ void BkLarva::Update(float dt) {
         if (m_missionTarget) {
             m_missionTarget->SetVisible(false);
         }
-        m_spinX = lbl_805FAD38 * (2.0f * (1.0f + RandomFloat()));
-        m_spinZ = lbl_805FAD38 * (0.2f * (RandomFloat() - 0.5f));
+        m_spinX = g_pi * (2.0f * (1.0f + RandomFloat()));
+        m_spinZ = g_pi * (0.2f * (RandomFloat() - 0.5f));
         m_generator->m_larvaCount--;
         field_0xCC = STATE_SPIN;
         break;

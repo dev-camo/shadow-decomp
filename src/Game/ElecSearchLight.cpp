@@ -41,7 +41,7 @@
 using Sonicteam::System::Geometry::Line;
 
 /* The most the beam turns per second towards its target, in radians (inferred). */
-static const float s_turnSpeed = 2.0f * lbl_805FAD38;
+static const float s_turnSpeed = 2.0f * g_pi;
 /* The colours that FadeIn blends the model's materials through: (0, 0, 0, 0), (0xFF, 0xFF, 0x33, 0)
  * and (0xFF, 0xFF, 0xFF, 0xFF) (names inferred). */
 static ColorARGB s_fadeColor0(0x00, 0x00, 0x00, 0x00);
@@ -311,7 +311,7 @@ void ElecSearchLight::CopyFromOwner(SetAdapter *owner) {
 
 void ElecSearchLight::UpdateModelMatrix() {
     if (m_model != 0) {
-        Matrix34 matrix(lbl_805E0720);
+        Matrix34 matrix(g_identityMatrix);
 
         matrix.Translate(m_charInfo->m_position);
         matrix.RotateY(m_charInfo->m_rotation.y);
@@ -434,14 +434,14 @@ void ElecSearchLight::PullTarget() {
 }
 
 void ElecSearchLight::GetBeamAngles(UnkRotation3 *angles) {
-    Matrix34 matrix(lbl_805E0720);
+    Matrix34 matrix(g_identityMatrix);
 
     matrix.RotateY(m_charInfo->m_rotation.y);
     matrix.RotateX(m_charInfo->m_rotation.x);
     matrix.RotateZ(m_charInfo->m_rotation.z);
     matrix.RotateY(m_yaw);
     matrix.RotateX(m_pitch);
-    matrix.RotateY(lbl_805FAD38);
+    matrix.RotateY(g_pi);
     GetRotZXY(angles, &matrix);
 }
 
@@ -474,10 +474,10 @@ void ElecSearchLight::StartBreakEffect() {
 
 void ElecSearchLight::TurnToTarget(float dt) {
     Vector3 direction = m_charInfo->m_position - m_target->m_position;
-    UnkRotation3 angles = lbl_805E07B8;
+    UnkRotation3 angles = g_zeroRotation;
     GetAngleXY(direction, &angles.x, &angles.y);
 
-    Matrix34 matrix(lbl_805E0720);
+    Matrix34 matrix(g_identityMatrix);
 
     matrix.RotateZ(-m_charInfo->m_rotation.z);
     matrix.RotateX(-m_charInfo->m_rotation.x);
@@ -494,7 +494,7 @@ void ElecSearchLight::TurnToTarget(float dt) {
 }
 
 void ElecSearchLight::UpdateCone(const Matrix34 *matrix) {
-    float angleStep = 2.0f * lbl_805FAD38 / 12.0f;
+    float angleStep = 2.0f * g_pi / 12.0f;
     Matrix34 rotation(*matrix);
 
     for (int i = 0; i < 12; i++) {

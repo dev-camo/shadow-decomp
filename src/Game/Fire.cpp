@@ -44,7 +44,7 @@ Fire::Fire(Task *parent, SetAdapter *owner) : Gadget(parent, owner), m_scale(1.0
 
     {
         boost::shared_ptr<CharaColliBase> probe =
-            WorldSingleton::Instance()->fn_800C7DEC(m_charInfo, 10.0f, 0, 10, 0, lbl_805E07A0);
+            WorldSingleton::Instance()->fn_800C7DEC(m_charInfo, 10.0f, 0, 10, 0, g_zeroVector);
 
         m_handle = fn_8015B8C4(probe);
 

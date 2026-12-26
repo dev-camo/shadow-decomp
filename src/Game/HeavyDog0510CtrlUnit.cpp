@@ -76,18 +76,17 @@ bool HeavyDog0510CtrlUnit_Move::Update(float arg) {
         }
 
         float angle = m_heavyDog0510Param->field_0x104 - m_heavyDog0510Param->field_0x110;
-        while (std::fabs(angle) > lbl_805FAD38) {
-            angle += angle > 0.0f ? -2.0f * lbl_805FAD38 : 2.0f * lbl_805FAD38;
+        while (std::fabs(angle) > g_pi) {
+            angle += angle > 0.0f ? -2.0f * g_pi : 2.0f * g_pi;
         }
         float angularAcceleration = angle * m_heavyDog0510Param->m_params.field_0x8;
         angularAcceleration -=
             m_heavyDog0510Param->field_0x1FC * m_heavyDog0510Param->m_params.field_0xC;
         m_heavyDog0510Param->field_0x1FC += angularAcceleration * arg;
         m_heavyDog0510Param->field_0x110 += m_heavyDog0510Param->field_0x1FC * arg;
-        while (std::fabs(m_heavyDog0510Param->field_0x110) > lbl_805FAD38) {
-            m_heavyDog0510Param->field_0x110 += m_heavyDog0510Param->field_0x110 > 0.0f
-                                                    ? -2.0f * lbl_805FAD38
-                                                    : 2.0f * lbl_805FAD38;
+        while (std::fabs(m_heavyDog0510Param->field_0x110) > g_pi) {
+            m_heavyDog0510Param->field_0x110 +=
+                m_heavyDog0510Param->field_0x110 > 0.0f ? -2.0f * g_pi : 2.0f * g_pi;
         }
 
         m_heavyDog0510Param->m_charInfo->m_position.x =
@@ -110,8 +109,8 @@ bool HeavyDog0510CtrlUnit_Move::Update(float arg) {
                                            this, SE_OPTION_POSITION | SE_OPTION_RENEW, 0, 3);
         }
     } else {
-        m_heavyDog0510Param->field_0x11C = lbl_805E07A0;
-        m_heavyDog0510Param->field_0x128 = lbl_805E07A0;
+        m_heavyDog0510Param->field_0x11C = g_zeroVector;
+        m_heavyDog0510Param->field_0x128 = g_zeroVector;
     }
 
     m_heavyDog0510Param->field_0x108 = std::fabs(m_heavyDog0510Param->field_0xF8.y -
@@ -183,18 +182,18 @@ bool HeavyDog0510CtrlUnit_FixLookCharCamera::UpdateCondition() {
         if (m_heavyDogParam->field_0x194.y < -52.0f) {
             field_0x8 = 120.0f;
             field_0xC = 30.0f;
-            field_0x18 = lbl_805E07A0;
+            field_0x18 = g_zeroVector;
             field_0x18.y = -80.0f;
             field_0x40 = 3;
         } else if (m_heavyDogParam->field_0x194.y > 200.0f) {
             field_0x8 = 120.0f;
             field_0xC = 30.0f;
-            field_0x18 = lbl_805E07A0;
+            field_0x18 = g_zeroVector;
             field_0x40 = 1;
         } else {
             field_0x8 = 60.0f;
             field_0xC = 16.0f;
-            field_0x18 = lbl_805E07A0;
+            field_0x18 = g_zeroVector;
             field_0x40 = 2;
         }
         break;

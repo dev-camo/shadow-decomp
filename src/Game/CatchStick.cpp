@@ -93,7 +93,7 @@ CatchStick::CatchStick(Task *parent, SetAdapter *owner) : Gadget(parent, owner) 
     ReadOwner(m_owner);
 
     boost::shared_ptr<CharaColliBase> probe = WorldSingleton::Instance()->fn_800C78D4(
-        m_charInfo, 0x40000, 10, 0, lbl_805E07A0, lbl_805E07B8, ROTATE_ORDER_XYZ, 0.5f * m_length,
+        m_charInfo, 0x40000, 10, 0, g_zeroVector, g_zeroRotation, ROTATE_ORDER_XYZ, 0.5f * m_length,
         2.0f);
 
     m_handle = fn_8015B8C4(probe);
@@ -128,7 +128,7 @@ void CatchStick::ReadOwner(SetAdapter *owner) {
 void CatchStick::UpdateLine() {
     Vector3 front(0.0f, 0.0f, 1.0f);
     Vector3 back(0.0f, 0.0f, -1.0f);
-    Matrix34 matrix(lbl_805E0720);
+    Matrix34 matrix(g_identityMatrix);
 
     matrix.Translate(m_charInfo->m_position);
     matrix.RotateY(m_charInfo->m_rotation.y);

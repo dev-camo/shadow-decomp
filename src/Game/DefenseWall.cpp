@@ -184,7 +184,7 @@ void SetDefenseWall::SetupProbe() {
 
     boost::shared_ptr<CharaColliBase> probe = WorldSingleton::Instance()->fn_800C7D04(
         m_probePosition, sizes, m_probeRotation, ROTATE_ORDER_ZXY, 0x40100, 10, 0, lbl_805EE698,
-        lbl_805E07A0, lbl_805E07B8, ROTATE_ORDER_XYZ);
+        g_zeroVector, g_zeroRotation, ROTATE_ORDER_XYZ);
     m_handle = fn_8015B8C4(probe);
 
     m_handle->field_0x0 =

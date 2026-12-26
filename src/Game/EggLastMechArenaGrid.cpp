@@ -108,7 +108,7 @@ Vector3 GetArenaCenter() {
     if (g_gameState.currentStage.stageIndex == 40) {
         return Vector3(0.0f, 20.0f, 0.0f);
     }
-    return lbl_805E07A0;
+    return g_zeroVector;
 }
 
 } // namespace EggLastMech

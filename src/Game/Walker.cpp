@@ -303,7 +303,7 @@ void Walker::fn_801B62C4(const boost::weak_ptr<CharInfo> &character) {
     {
         UnkWorld_80021B08 *world = WorldSingleton::Instance();
         boost::shared_ptr<CharaColliBase> probe;
-        probe = world->fn_800C7DEC(GetSelf(), lbl_805EF780, 0, 2, 0, lbl_805E07A0);
+        probe = world->fn_800C7DEC(GetSelf(), lbl_805EF780, 0, 2, 0, g_zeroVector);
         field_0xA4.fn_801B4DAC(probe);
         field_0xA4.fn_801B4D3C(boost::bind(&Walker::fn_801AD700, this, _1),
                                boost::bind(&Walker::fn_801AD6FC, this, _1));
@@ -389,7 +389,7 @@ void Walker::fn_801ADCA8() {
 void Walker::fn_801ADB50() {
     UnkWorld_80021B08 *world = WorldSingleton::Instance();
     boost::shared_ptr<CharaColliBase> probe =
-        world->fn_800C7DEC(GetSelf(), 0.51f + lbl_805EF77C, 0x80302, 2, 0, lbl_805E07A0);
+        world->fn_800C7DEC(GetSelf(), 0.51f + lbl_805EF77C, 0x80302, 2, 0, g_zeroVector);
 
     fn_801B6470(probe);
     fn_801B63D4(boost::shared_ptr<CharaColliBase>());
@@ -693,7 +693,7 @@ void Walker::fn_801ACB94() {
 
 void Walker::fn_801ACAB0(float dt) {
     Matrix34 matrix;
-    matrix = lbl_805E0720;
+    matrix = g_identityMatrix;
     matrix.RotateY(m_rotation.y);
     matrix.RotateX(m_rotation.x);
     matrix.RotateZ(m_rotation.z);

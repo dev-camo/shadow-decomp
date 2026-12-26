@@ -241,15 +241,15 @@ Vector3 WallHang::GetJumpDirection() {
     float angle;
     if (Dot(Cross(forward, m_player->m_normal), m_wallNormal) >= 0.0f) {
         if (Dot(forward, m_inputDir) >= 0.0f) {
-            angle = 45.0f * (lbl_805FAD38 / 180.0f);
+            angle = 45.0f * (g_pi / 180.0f);
         } else {
-            angle = -45.0f * (lbl_805FAD38 / 180.0f);
+            angle = -45.0f * (g_pi / 180.0f);
         }
     } else {
         if (Dot(forward, m_inputDir) >= 0.0f) {
-            angle = -45.0f * (lbl_805FAD38 / 180.0f);
+            angle = -45.0f * (g_pi / 180.0f);
         } else {
-            angle = 45.0f * (lbl_805FAD38 / 180.0f);
+            angle = 45.0f * (g_pi / 180.0f);
         }
     }
     Matrix34 rot = GetAxisAngleMatrix(m_player->m_normal, angle);

@@ -365,7 +365,7 @@ Vector3 PlayerBase::GetRideVelocity() const {
     if (m_charaColliMove != NULL) {
         return m_charaColliMove->GetVelocity();
     }
-    return lbl_805E07A0;
+    return g_zeroVector;
 }
 
 void PlayerBase::AddHistoryRecord() {

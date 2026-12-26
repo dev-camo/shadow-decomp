@@ -220,7 +220,7 @@ void Balloon::UpdateBody(float dt) {
 
         m_owner->GetPosition(&origin);
 
-        Matrix34 matrix = lbl_805E0720;
+        Matrix34 matrix = g_identityMatrix;
 
         matrix.Translate(origin);
         matrix.RotateY(DegreesToRadians(angle));
@@ -320,7 +320,7 @@ void Balloon::UpdateModels() {
     if (m_model.get() != 0) {
         Matrix34 matrix;
 
-        matrix = lbl_805E0720;
+        matrix = g_identityMatrix;
         matrix.Translate(m_charInfo->m_position);
         matrix.RotateY(m_charInfo->m_rotation.y);
         m_model->SetMatrix(&matrix);
@@ -430,7 +430,7 @@ void VacuumBalloon::Update(float dt) {
         float scale = 1.0f - (1.0f - s_endScale) * progress;
         Matrix34 matrix;
 
-        matrix = lbl_805E0720;
+        matrix = g_identityMatrix;
         matrix.Translate(position);
         matrix.RotateY(rotation.y);
         matrix.RotateX(rotation.x);

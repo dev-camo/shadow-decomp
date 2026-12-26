@@ -97,7 +97,7 @@ void CameraModeMtnViewer::UnkSlot1(CameraRequest *, float) {
     {
         float turnY = element->state.field_0x1C.x;
         float turnX = element->state.field_0x1C.y;
-        Matrix34 matrix(lbl_805E0720);
+        Matrix34 matrix(g_identityMatrix);
 
         offset = start - end;
 
@@ -114,7 +114,7 @@ void CameraModeMtnViewer::UnkSlot1(CameraRequest *, float) {
     {
         float moveX = element->state.field_0x10.x;
         float moveZ = element->state.field_0x10.y;
-        Matrix34 matrix(lbl_805E0720);
+        Matrix34 matrix(g_identityMatrix);
 
         offset = start - end;
 

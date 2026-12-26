@@ -104,7 +104,7 @@ void UnkBossCharaColliImpl_8017956C::Update(float arg) {
     if (sphereRecord != 0) {
         Matrix34 matrix;
 
-        matrix = lbl_805E0720;
+        matrix = g_identityMatrix;
         matrix.Translate(m_param->m_charInfo->m_position);
         matrix.RotateZ(m_param->m_charInfo->m_rotation.z);
         matrix.RotateY(m_param->m_charInfo->m_rotation.y);
@@ -116,7 +116,7 @@ void UnkBossCharaColliImpl_8017956C::Update(float arg) {
             ProbeWorldSingleton::Instance()->fn_80021CA4(&sphere, 1, 4, 0, 0, 0);
 
         if (hits != 0) {
-            Vector3 push(lbl_805E07A0);
+            Vector3 push(g_zeroVector);
             UnkProbeIterator_80027374 iterator;
 
             for (iterator = hits->Begin(); iterator != hits->End(); iterator++) {

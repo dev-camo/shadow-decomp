@@ -484,7 +484,7 @@ class ArenaGrid {
 };
 CHECK_SIZEOF(ArenaGrid, 0x2C);
 
-/* Arena center reference point: (0, 20, 0) in stage 40, otherwise lbl_805E07A0
+/* Arena center reference point: (0, 20, 0) in stage 40, otherwise g_zeroVector
  * (Game/EggLastMechArenaGrid.cpp; name inferred from its use as FeverRing spawn and camera
  * target). */
 Vector3 GetArenaCenter();

@@ -129,7 +129,7 @@ void HeavyDog0410::Init() {
     };
     for (int i = 0; i < 4; i++) {
         m_varParam.AddCtrlUnit(new BossCtrlUnit_StageObject(&m_varParam, &positions[i],
-                                                            &lbl_805E07A0, 82.0f, 10, 11, 0));
+                                                            &g_zeroVector, 82.0f, 10, 11, 0));
     }
     m_varParam.AddCtrlUnit(new BossCtrlUnit_Shadow(&m_varParam, m_varParam.m_params.field_0x70));
 

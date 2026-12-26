@@ -106,8 +106,8 @@ class HeavyDogVarParam : public BossVarParam {
     HeavyDogVarParam() {
         m_charInfo = boost::shared_ptr<BossCharInfo>(new BossCharInfo(CharInfo::ID_HEAVY_DOG));
         field_0xE8 = 0.0f;
-        field_0x11C = lbl_805E07A0;
-        field_0x128 = lbl_805E07A0;
+        field_0x11C = g_zeroVector;
+        field_0x128 = g_zeroVector;
         field_0x114 = 0;
         field_0x115 = 0;
         field_0x117 = 0;

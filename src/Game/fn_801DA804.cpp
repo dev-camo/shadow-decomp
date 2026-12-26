@@ -76,9 +76,8 @@ std::string SetAngleCommand::fn_801D9CB0() const {
     /* Matching workaround: MWCC computes the factor once and converts z first. Naming the
      * factor or converting in sprintf changes seven words. Revisit if the original angle
      * conversion is recovered. */
-    const UnkRotation3 degrees(m_angles.x * (180.0f / lbl_805FAD38),
-                               m_angles.y * (180.0f / lbl_805FAD38),
-                               m_angles.z * (180.0f / lbl_805FAD38));
+    const UnkRotation3 degrees(m_angles.x * (180.0f / g_pi), m_angles.y * (180.0f / g_pi),
+                               m_angles.z * (180.0f / g_pi));
     sprintf(text, " % 8.4f % 8.4f % 8.4f", degrees.x, degrees.y, degrees.z);
     return CharCommand::fn_801D9CB0() + text;
 }
@@ -133,7 +132,7 @@ const char *AccelerateCommand::fn_801D9CA8() const {
 }
 
 DamageCommand::DamageCommand(float arg0, int priority)
-    : CharCommand(7, priority), field_0x14(arg0), field_0x18(lbl_805E07A0) {}
+    : CharCommand(7, priority), field_0x14(arg0), field_0x18(g_zeroVector) {}
 
 DamageCommand::DamageCommand(float arg0, const Vector3 &vector, int priority)
     : CharCommand(7, priority), field_0x14(arg0), field_0x18(vector) {}

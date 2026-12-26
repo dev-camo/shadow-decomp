@@ -84,12 +84,12 @@ Vector3 ClipSphereSlideMotion(Vector3 *velocity, const Vector3 *motion, Collisio
 
 Vector3 ComputeSphereCollisionPush(CollisionResultList *hits) {
     if (hits == 0 || hits->Size() == 0) {
-        return lbl_805E07A0;
+        return g_zeroVector;
     }
 
     UnkProbeIterator_80027374 iterator;
-    Vector3 offset(lbl_805E07A0);
-    Vector3 push(lbl_805E07A0);
+    Vector3 offset(g_zeroVector);
+    Vector3 push(g_zeroVector);
 
     for (iterator = hits->Begin(); iterator != hits->End(); iterator++) {
         UnkProbeHit_8001E9BC *hit = iterator.node->GetHit();

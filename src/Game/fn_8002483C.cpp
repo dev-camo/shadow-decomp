@@ -144,7 +144,7 @@ bool fn_800259C0(const Vector3 *point, const Vector3 *motion, const Vector3 *axi
             if (0.0f <= endAlong && endAlong <= axisLengthSq) {
                 if (startAlong < 0.0f) {
                     if (result != 0) {
-                        *result = lbl_805E07A0;
+                        *result = g_zeroVector;
                     }
                     return true;
                 }
@@ -155,7 +155,7 @@ bool fn_800259C0(const Vector3 *point, const Vector3 *motion, const Vector3 *axi
             }
             if (startAlong < 0.0f) {
                 if (result != 0) {
-                    *result = lbl_805E07A0;
+                    *result = g_zeroVector;
                 }
             } else if (result != 0) {
                 *result = *axis;

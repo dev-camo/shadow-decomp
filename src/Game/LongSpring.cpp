@@ -89,7 +89,7 @@ static void LaunchChar(boost::shared_ptr<CharInfo> hit, void *arg) {
 
     Matrix34 matrix;
 
-    matrix = lbl_805E0720;
+    matrix = g_identityMatrix;
     matrix.RotateY(springInfo->m_rotation.y);
     matrix.RotateX(springInfo->m_rotation.x);
     matrix.RotateZ(springInfo->m_rotation.z);
@@ -169,7 +169,7 @@ void LongSpring::ResetFromOwner(SetAdapter *owner) {
                                         Vector3(-20.0f, 1000000.0f, 10.0f)};
         Matrix34 matrix;
 
-        matrix = lbl_805E0720;
+        matrix = g_identityMatrix;
         matrix.Translate(m_charInfo->m_position);
         matrix.RotateY(m_charInfo->m_rotation.y);
         matrix.RotateX(m_charInfo->m_rotation.x);
@@ -196,7 +196,7 @@ void LongSpring::UpdateModelMatrix() {
     if (m_model.get() != 0) {
         Matrix34 matrix;
 
-        matrix = lbl_805E0720;
+        matrix = g_identityMatrix;
         matrix.Translate(m_charInfo->m_position);
         matrix.RotateY(m_charInfo->m_rotation.y);
         matrix.RotateX(m_charInfo->m_rotation.x);

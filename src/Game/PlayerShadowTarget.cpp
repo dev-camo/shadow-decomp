@@ -69,7 +69,7 @@ PlayerTarget::Impl::Impl() {
     m_overrideTimer = 0.0f;
     m_weaponAimTimer = 0.0f;
     m_localAimDir = Vector3(0.0f, 0.0f, -1.0f);
-    m_aimRotation = lbl_805E07B8;
+    m_aimRotation = g_zeroRotation;
 }
 
 PlayerTarget::Impl::~Impl() {}

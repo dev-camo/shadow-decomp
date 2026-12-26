@@ -1352,7 +1352,7 @@ static void UpdateUpperArm(_stMtnCallbackParam *data, PlayerMotion::Limb limb) {
             frame.RotateZ(motion->m_owner->m_rotation.z);
             frame.RotateX(motion->m_owner->m_rotation.x);
             frame.RotateY(motion->m_owner->m_rotation.y);
-            frame.RotateZ(-40.0f * (lbl_805FAD38 / 180.0f));
+            frame.RotateZ(-40.0f * (g_pi / 180.0f));
             SolveThreeJointIKNegative(&ikTarget.m_joints[0], &ikTarget.m_joints[1],
                                       &ikTarget.m_joints[2], &target, &frame, 1.4f, 0.5f, 1.35103f);
         } else {
@@ -1361,10 +1361,10 @@ static void UpdateUpperArm(_stMtnCallbackParam *data, PlayerMotion::Limb limb) {
             frame.RotateZ(motion->m_owner->m_rotation.z);
             frame.RotateX(motion->m_owner->m_rotation.x);
             frame.RotateY(motion->m_owner->m_rotation.y);
-            frame.RotateY(90.0f * (lbl_805FAD38 / 180.0f));
+            frame.RotateY(90.0f * (g_pi / 180.0f));
             SolveThreeJointIKReversed(&ikTarget.m_joints[0], &ikTarget.m_joints[1],
                                       &ikTarget.m_joints[2], &target, &frame, 1.4f, 0.5f, 1.35103f);
-            Matrix34 scale(lbl_805E0720);
+            Matrix34 scale(g_identityMatrix);
             scale.Scale(1.0f, 1.0f, 1.2f * ikTarget.m_weight);
             ikTarget.m_joints[2] *= scale;
         }
@@ -1498,7 +1498,7 @@ static Matrix34 BlendRotation(Matrix34 *from, Matrix34 *to, float weight) {
     up = *from * Vector3(0.0f, 1.0f, 0.0f);
     forward = *from * Vector3(0.0f, 0.0f, -1.0f);
     UnkRotation3 rotation = ForwardUpToRotationZXY(forward.Normalized(), up.Normalized());
-    Matrix34 matrix(lbl_805E0720);
+    Matrix34 matrix(g_identityMatrix);
     matrix.RotateY(rotation.y);
     matrix.RotateX(rotation.x);
     matrix.RotateZ(rotation.z);
@@ -1513,7 +1513,7 @@ static void UpdateLeftHand(_stMtnCallbackParam *data) {
         Matrix34 matrix;
         MotionMatrixToMatrix34(&matrix, data->matrix);
         Vector3 position(GetTranslation(&matrix));
-        SetTranslation(&matrix, lbl_805E07A0);
+        SetTranslation(&matrix, g_zeroVector);
         if (motion->m_ikTargets[PlayerMotion::LIMB_LEFT_ARM].m_weight > 0.0f) {
             Vector3 up;
             Vector3 forward;
@@ -1663,20 +1663,18 @@ void HeadRotation::Update(_stMtnCallbackParam *data, float dt) {
         local = matrix.Inverse() * position;
         direction = local.Normalized();
         angles = ForwardToAngles(direction);
-        angles.x =
-            Clamp(angles.x, -40.0f * (lbl_805FAD38 / 180.0f), 45.0f * (lbl_805FAD38 / 180.0f));
-        angles.y =
-            Clamp(angles.y, -45.0f * (lbl_805FAD38 / 180.0f), 45.0f * (lbl_805FAD38 / 180.0f));
+        angles.x = Clamp(angles.x, -40.0f * (g_pi / 180.0f), 45.0f * (g_pi / 180.0f));
+        angles.y = Clamp(angles.y, -45.0f * (g_pi / 180.0f), 45.0f * (g_pi / 180.0f));
         Matrix34 turn;
         turn.SetIdentity();
         turn.RotateY(angles.y);
         turn.RotateX(angles.x);
         target = Quat::FromMatrix(turn);
-        rate = 200.0f * (lbl_805FAD38 / 180.0f);
+        rate = 200.0f * (g_pi / 180.0f);
     } else {
         angles.Clear();
         target.SetIdentity();
-        rate = 400.0f * (lbl_805FAD38 / 180.0f);
+        rate = 400.0f * (g_pi / 180.0f);
     }
     Vector3 forward(Matrix34::Rotation(m_rotation) * Vector3(0.0f, 0.0f, -1.0f));
     Vector3 goal(0.0f, 0.0f, -1.0f);

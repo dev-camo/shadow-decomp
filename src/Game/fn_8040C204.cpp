@@ -4,7 +4,7 @@
 
 MatrixStack::MatrixStack(int count) : capacity(count), top(0) {
     matrices = new Matrix34[capacity];
-    matrices[0] = lbl_805E0720;
+    matrices[0] = g_identityMatrix;
 }
 
 MatrixStack::~MatrixStack() {

@@ -108,8 +108,8 @@ void UnkPathManager_8001B494::LoadTransformedPath(const UnkPathPoints_80016AAC *
     Matrix34 flip;
     Matrix34 placement = Matrix34::Translation(*position);
     RotateMatrix(&placement, &rotation, rotateOrder);
-    bool hasMirror = mirror.normal.x != lbl_805E07A0.x || mirror.normal.y != lbl_805E07A0.y ||
-                     mirror.normal.z != lbl_805E07A0.z;
+    bool hasMirror = mirror.normal.x != g_zeroVector.x || mirror.normal.y != g_zeroVector.y ||
+                     mirror.normal.z != g_zeroVector.z;
     if (hasMirror) {
         float pitch;
         float yaw;
@@ -119,7 +119,7 @@ void UnkPathManager_8001B494::LoadTransformedPath(const UnkPathPoints_80016AAC *
         reflection = Matrix34::Translation(-mirror.point);
         reflection = Matrix34::RotationY(-yaw) * reflection;
         reflection = Matrix34::RotationX(-pitch) * reflection;
-        flip = lbl_805E0720;
+        flip = g_identityMatrix;
         flip.values[2][2] = -1.0f;
         reflection = flip * reflection;
         reflection = Matrix34::RotationX(pitch) * reflection;
@@ -139,9 +139,9 @@ void UnkPathManager_8001B494::LoadTransformedPath(const UnkPathPoints_80016AAC *
         }
         GetRotYXZ(&destination->rotation, &transform);
         if (mirrored) {
-            destination->rotation.y += lbl_805FAD38;
-            if (destination->rotation.y > lbl_805FAD38) {
-                destination->rotation.y -= 2.0f * lbl_805FAD38;
+            destination->rotation.y += g_pi;
+            if (destination->rotation.y > g_pi) {
+                destination->rotation.y -= 2.0f * g_pi;
             }
         }
         destination->segmentLength = source->segmentLength;
@@ -367,7 +367,7 @@ bool UnkPathManager_8001B494::FindNearestPath(
         path->field_0x10 = 0;
         path->field_0x54 = 0;
         bool hasDirection =
-            dir->x != lbl_805E07A0.x || dir->y != lbl_805E07A0.y || dir->z != lbl_805E07A0.z;
+            dir->x != g_zeroVector.x || dir->y != g_zeroVector.y || dir->z != g_zeroVector.z;
         if (hasDirection && outDir != 0) {
             UnkPathPoint_8001974C *start = &best->field_0x24->points[bestSegment];
             UnkPathPoint_8001974C *end = &best->field_0x24->points[bestSegment + 1];
@@ -388,8 +388,8 @@ bool UnkPathManager_8001B494::FindNearestPath(
 bool UnkPathManager_8001B494::AdvanceAlongPath(PathCtrl *path, float distance, int reversed,
                                                Vector3 *position, UnkRotation3 *rotation, u8 flag) {
     if (path->LockData().get() == 0) {
-        *position = lbl_805E07A0;
-        *rotation = lbl_805E07B8;
+        *position = g_zeroVector;
+        *rotation = g_zeroRotation;
         return true;
     }
     PathCtrl moving;

@@ -123,7 +123,7 @@ void RollCircleObj::UpdateModelMatrix() {
     if (m_model.get() != 0) {
         Matrix34 matrix;
 
-        matrix = lbl_805E0720;
+        matrix = g_identityMatrix;
         matrix.Translate(m_charInfo->m_position);
         matrix.RotateZ(m_charInfo->m_rotation.z);
         matrix.RotateX(m_charInfo->m_rotation.x);

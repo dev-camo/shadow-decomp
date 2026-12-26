@@ -107,8 +107,8 @@ void HeatEffect::OnHit(AttackCallbackParam & /*param*/) {}
 void HeatEffect::CreateCollision() {
     UnkWorld_80021B08 *world = WorldSingleton::Instance();
     m_collision = world->fn_800C7EA8(
-        lbl_805E07A0, s_radius, 0x40000, 3, 0,
-        m_player->m_options->GetOption(Player::PlayerOptions::OPTION_EXTERNAL), lbl_805E07A0);
+        g_zeroVector, s_radius, 0x40000, 3, 0,
+        m_player->m_options->GetOption(Player::PlayerOptions::OPTION_EXTERNAL), g_zeroVector);
     m_collision->SetField0x2C(1);
     m_attack = world->fn_800C4374(m_collision).lock();
     boost::shared_ptr<CharaColliAttack> attack = m_attack.lock();

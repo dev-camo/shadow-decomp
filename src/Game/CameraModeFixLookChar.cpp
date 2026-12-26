@@ -19,7 +19,7 @@ using SonicteamUSA::System::Camera::CameraMode;
  * first two of that copy's m_float. */
 CameraModeFixLookChar::CameraModeFixLookChar(const UnkCameraModeParams_8000EBB0 *params, int arg1)
     : PJSCameraMode(params, arg1), m_behindOffset(60.0f), m_headOffset(0.0f),
-      field_0xBC(lbl_805E07A0) {
+      field_0xBC(g_zeroVector) {
     m_points = fn_8000B3B4(m_params);
     m_behindOffset = m_params.m_float[0];
     m_headOffset = m_params.m_float[1];

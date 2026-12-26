@@ -112,7 +112,7 @@ void FallingStone::UpdateModelMatrix() {
     if (m_model.get() != 0) {
         Matrix34 matrix;
 
-        matrix = lbl_805E0720;
+        matrix = g_identityMatrix;
         matrix.Translate(m_charInfo->m_position);
         matrix.RotateZ(m_charInfo->m_rotation.z);
         matrix.RotateX(m_charInfo->m_rotation.x);
@@ -480,7 +480,7 @@ void StonePole::Reset() {
 void StonePole::UpdateModelMatrix() {
     Matrix34 matrix;
 
-    matrix = lbl_805E0720;
+    matrix = g_identityMatrix;
     matrix.Translate(m_charInfo->m_position);
     matrix.RotateY(m_charInfo->m_rotation.y);
     m_model->SetMatrix(&matrix);
@@ -604,7 +604,7 @@ int StonePole::IsCharacterInRange() {
 }
 
 void StonePole::DrawRange() {
-    UnkRotation3 rotation(0.5f * lbl_805FAD38, 0.0f, 0.0f);
+    UnkRotation3 rotation(0.5f * g_pi, 0.0f, 0.0f);
 
     DrawDebugCylinder(m_charInfo->m_position, rotation, ROTATE_ORDER_XYZ,
                       m_holder->GetParams()->rangeHeight, m_holder->GetParams()->rangeRadius);

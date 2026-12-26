@@ -269,15 +269,15 @@ bool HeavyDogCtrlUnit_Rotate::Update(float arg) {
         m_heavyDogParam->field_0x108 > m_heavyDogParam->m_params.field_0x10) {
         heading = std::atan2(-m_heavyDogParam->field_0x11C.x, -m_heavyDogParam->field_0x11C.z);
     } else {
-        while (std::fabs(heading) > lbl_805FAD38) {
-            heading += heading > 0.0f ? -2.0f * lbl_805FAD38 : 2.0f * lbl_805FAD38;
+        while (std::fabs(heading) > g_pi) {
+            heading += heading > 0.0f ? -2.0f * g_pi : 2.0f * g_pi;
         }
     }
 
     if (!m_heavyDogParam->field_0x115) {
         float turn = heading - m_heavyDogParam->m_charInfo->m_rotation.y;
-        while (std::fabs(turn) > lbl_805FAD38) {
-            turn += turn > 0.0f ? -2.0f * lbl_805FAD38 : 2.0f * lbl_805FAD38;
+        while (std::fabs(turn) > g_pi) {
+            turn += turn > 0.0f ? -2.0f * g_pi : 2.0f * g_pi;
         }
         m_heavyDogParam->field_0x134 = DegreesToRadians(m_heavyDogParam->m_params.field_0x1C);
         if (std::fabs(turn) < m_heavyDogParam->field_0x134 * arg) {
@@ -294,9 +294,9 @@ bool HeavyDogCtrlUnit_Rotate::Update(float arg) {
     }
 
     m_heavyDogParam->field_0x10C = heading - m_heavyDogParam->m_charInfo->m_rotation.y;
-    while (std::fabs(m_heavyDogParam->field_0x10C) > lbl_805FAD38) {
+    while (std::fabs(m_heavyDogParam->field_0x10C) > g_pi) {
         m_heavyDogParam->field_0x10C +=
-            m_heavyDogParam->field_0x10C > 0.0f ? -2.0f * lbl_805FAD38 : 2.0f * lbl_805FAD38;
+            m_heavyDogParam->field_0x10C > 0.0f ? -2.0f * g_pi : 2.0f * g_pi;
     }
     return false;
 }
@@ -410,7 +410,7 @@ bool HeavyDogCtrlUnit_RocketLauncher::Update(float arg) {
         Vector3 away(position - GetTranslation(&matrix));
         away = away.Normalized() * 20.0f;
         SpawnScatteringWeapon(position, rotation, away, 0x13, m_heavyDogParam->m_params.field_0x58);
-        Vector3 effectVector(lbl_805E07A0);
+        Vector3 effectVector(g_zeroVector);
         fn_801A1F54(&position, &effectVector, 0x72);
         m_effect = Effect::PJS::EffectManagerPJS::Instance()->Create(
             boost::shared_ptr<EffectLaunchInfo>(m_heavyDogParam->field_0x6C), 0xB);
@@ -431,13 +431,13 @@ bool HeavyDogCtrlUnit_RocketLauncher::Update(float arg) {
         MotionTransform *barrel = stMtnGetNodeTransform(m_heavyDogParam->field_0x3C, m_node + 1);
         Matrix34 matrix;
         MotionMatrixToMatrix34(&matrix, &barrel->matrix);
-        matrix.RotateX(lbl_805FAD38);
+        matrix.RotateX(g_pi);
         Vector3 offset(0.0f, 0.0f, 0.0f);
         offset = matrix * offset;
         UnkParams_80051D10 shot(boost::weak_ptr<CharInfo>(m_heavyDogParam->m_charInfo),
                                 m_heavyDogParam->field_0x1A8, 1, &matrix, &offset);
         fn_80051C34(0x13, shot);
-        matrix.RotateX(lbl_805FAD38);
+        matrix.RotateX(g_pi);
         fn_8005B84C(0x13, matrix);
         m_loaded = 0;
         m_aimed = 0;
@@ -556,18 +556,16 @@ void HeavyDogCtrlUnit_RocketLauncher::OnMotionCallback(_stMtnCallbackParam &para
             offset.y = 0.0f;
             float limit = std::atan2(offset.Length(), height);
             limit += DegreesToRadians(m_heavyDogParam->m_params.field_0x50);
-            if (limit > 45.0f * (lbl_805FAD38 / 180.0f)) {
-                limit = 45.0f * (lbl_805FAD38 / 180.0f);
+            if (limit > 45.0f * (g_pi / 180.0f)) {
+                limit = 45.0f * (g_pi / 180.0f);
             }
-            m_aimAngle +=
-                m_frameTime * (m_heavyDogParam->m_params.field_0x54 * (lbl_805FAD38 / 180.0f));
+            m_aimAngle += m_frameTime * (m_heavyDogParam->m_params.field_0x54 * (g_pi / 180.0f));
             if (m_aimAngle > limit) {
                 m_aimAngle = limit;
                 m_aimed = 1;
             }
         } else {
-            m_aimAngle -=
-                m_frameTime * (m_heavyDogParam->m_params.field_0x54 * (lbl_805FAD38 / 180.0f));
+            m_aimAngle -= m_frameTime * (m_heavyDogParam->m_params.field_0x54 * (g_pi / 180.0f));
             if (m_aimAngle < 0.0f) {
                 m_aimAngle = 0.0f;
             }
@@ -587,10 +585,9 @@ void HeavyDogCtrlUnit_RocketLauncher::OnMotionCallback(_stMtnCallbackParam &para
         MotionMatrixToMatrix34(&matrix, &body->matrix);
         position = matrix.Inverse() * position;
         m_heavyDogParam->field_0x144[m_index].field_0x4 = std::atan2(-position.x, -position.z);
-        while (std::fabs(m_heavyDogParam->field_0x144[m_index].field_0x4) > lbl_805FAD38) {
+        while (std::fabs(m_heavyDogParam->field_0x144[m_index].field_0x4) > g_pi) {
             m_heavyDogParam->field_0x144[m_index].field_0x4 +=
-                m_heavyDogParam->field_0x144[m_index].field_0x4 > 0.0f ? -2.0f * lbl_805FAD38
-                                                                       : 2.0f * lbl_805FAD38;
+                m_heavyDogParam->field_0x144[m_index].field_0x4 > 0.0f ? -2.0f * g_pi : 2.0f * g_pi;
         }
     }
 }
@@ -651,7 +648,7 @@ void HeavyDogCtrlUnit_Engine::OnPositionNode(_stMtnCallbackParam &param) {
         Matrix34 matrix;
         MotionMatrixToMatrix34(&matrix, param.matrix);
         m_position = GetTranslation(&matrix);
-        matrix = lbl_805E0720;
+        matrix = g_identityMatrix;
         matrix.Translate(m_position);
         Matrix34ToMotionMatrix(param.matrix, &matrix);
     }
@@ -819,7 +816,7 @@ bool HeavyDogCtrlUnit_Barrier::Update(float arg) {
     if (offset.Length() < m_radius && height < 0.5f * m_heavyDogParam->m_params.field_0x60) {
         UnkWorld_80021B08 *world = WorldSingleton::Instance();
         m_probe = world->fn_800C7EA8(m_heavyDogParam->field_0x194, 10.0f, 0, 4, 0, lbl_805EE698,
-                                     lbl_805E07A0);
+                                     g_zeroVector);
         if (m_probe) {
             m_probe->SetField0x2C(1);
             boost::weak_ptr<CharaColliAttack> attackWeak(world->fn_800C4374(m_probe));
@@ -1053,8 +1050,8 @@ bool HeavyDogCtrlUnit_DispEnergy::Update(float arg) {
 HeavyDogCtrlUnit_DestroyEffect::HeavyDogCtrlUnit_DestroyEffect(HeavyDogVarParam *param)
     : BossCtrlUnit(param), HeavyDogCtrlUnit(param) {
     field_0x4 = 3;
-    m_position = lbl_805E07A0;
-    m_rotation = lbl_805E07A0;
+    m_position = g_zeroVector;
+    m_rotation = g_zeroVector;
     m_effect =
         fn_801D2BEC(0, &m_position, &m_rotation, 0x228, &g_gameState.frameTime.character.scale);
 }

@@ -33,7 +33,7 @@ ElecKyuu::ElecKyuu(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_layer->m_drawCallback = RenderDrawCallback(boost::bind(&ElecKyuu::OnDraw, this, _1));
 
     boost::shared_ptr<CharaColliBase> probe =
-        WorldSingleton::Instance()->fn_800C7DEC(m_charInfo, 302.5f, 0x20202, 10, 0, lbl_805E07A0);
+        WorldSingleton::Instance()->fn_800C7DEC(m_charInfo, 302.5f, 0x20202, 10, 0, g_zeroVector);
     m_handle = fn_8015B8C4(probe);
     CopyFromOwner(m_owner);
 }
@@ -49,7 +49,7 @@ void ElecKyuu::OnDraw(RednerDrawArgs &args) {
 
     if (RwCameraFrustumTestSphere(RwEngineInstance->curCamera, &sphere)) {
         RwFrame *frame = static_cast<RwFrame *>(m_clump->object.parent);
-        float angleStep = 2.0f * lbl_805FAD38 / 16.0f;
+        float angleStep = 2.0f * g_pi / 16.0f;
 
         for (int i = 0; i < 16; i++) {
             RotateY(frame, rwCOMBINEREPLACE, i * angleStep + m_charInfo->m_rotation.y);
@@ -73,7 +73,7 @@ void ElecKyuu::CopyFromOwner(SetAdapter *owner) {
 }
 
 void ElecKyuu::Rotate(float dt) {
-    m_charInfo->m_rotation.y += dt * (2.0f * lbl_805FAD38 / 3.0f);
+    m_charInfo->m_rotation.y += dt * (2.0f * g_pi / 3.0f);
 }
 
 void ElecKyuu::Initialize() {

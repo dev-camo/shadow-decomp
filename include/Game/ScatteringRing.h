@@ -83,7 +83,7 @@ class ScatteringRing : public Task {
      * handler is OnCommand (when that allocation fails, the handler is stored through the null
      * pointer), creates the draw layer "ScatteringRing" with OnDraw as its callback, a probe sphere
      * of radius 5 at the ring's position (fn_800C7EA8 with 0x40000, 0xA, 0, an empty owner and
-     * lbl_805E07A0) and a Target for the character info (fn_801E7128 with 0x180), clears the flags
+     * g_zeroVector) and a Target for the character info (fn_801E7128 with 0x180), clears the flags
      * and sets m_time to 10. The reference spelling of param is inferred. */
     ScatteringRing(Task *parent, const UnkRingParams_8011B170 &param);
     /* Releases the Target (fn_801E7108) and, when there is one, the probe (fn_800C78B0). */

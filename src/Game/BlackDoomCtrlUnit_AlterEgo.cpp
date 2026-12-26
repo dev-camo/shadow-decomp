@@ -397,8 +397,8 @@ void BlackDoomCtrlUnit_AlterEgo::TurnTowardTarget(float arg) {
     Vector3 offset(m_blackDoomParam->field_0x124 - m_blackDoomParam->m_alterEgos[m_slot].field_0x8);
     float turn =
         std::atan2(-offset.x, -offset.z) - m_blackDoomParam->m_alterEgos[m_slot].field_0x14;
-    while (std::fabs(turn) > lbl_805FAD38) {
-        turn += turn > 0.0f ? -2.0f * lbl_805FAD38 : 2.0f * lbl_805FAD38;
+    while (std::fabs(turn) > g_pi) {
+        turn += turn > 0.0f ? -2.0f * g_pi : 2.0f * g_pi;
     }
     float speed = DegreesToRadians(m_blackDoomParam->m_params.field_0x10);
     float step = speed;
@@ -446,7 +446,7 @@ void BlackDoomCtrlUnit_AlterEgo::UpdateMotion(float) {
 }
 
 void BlackDoomCtrlUnit_AlterEgo::UpdateDiskHands() {
-    Matrix34 matrix(lbl_805E0720);
+    Matrix34 matrix(g_identityMatrix);
     matrix.Translate(m_blackDoomParam->m_alterEgos[m_slot].field_0x8);
     matrix.RotateY(m_blackDoomParam->m_alterEgos[m_slot].field_0x14);
     Vector3 offsets[2] = {
@@ -459,7 +459,7 @@ void BlackDoomCtrlUnit_AlterEgo::UpdateDiskHands() {
 }
 
 void BlackDoomCtrlUnit_AlterEgo::UpdateMeteorPoints() {
-    Matrix34 matrix(lbl_805E0720);
+    Matrix34 matrix(g_identityMatrix);
     matrix.Translate(m_blackDoomParam->m_alterEgos[m_slot].field_0x8);
     matrix.RotateY(m_blackDoomParam->m_alterEgos[m_slot].field_0x14);
     Vector3 offsets[5] = {

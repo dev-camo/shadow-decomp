@@ -16,12 +16,12 @@ void GetRotZXY(UnkRotation3 *angles, const Matrix34 *matrix) {
     if (std::fabs(matrix->values[2][2]) > std::fabs(matrix->values[0][2])) {
         angle = std::atan2(-matrix->values[1][2] * cosine, matrix->values[2][2]);
         if (cosine < 0.0f) {
-            angle += (angle < 0.0f) ? lbl_805FAD38 : -lbl_805FAD38;
+            angle += (angle < 0.0f) ? g_pi : -g_pi;
         }
     } else {
         angle = std::atan2(-matrix->values[1][2] * sine, matrix->values[0][2]);
         if (sine < 0.0f) {
-            angle += (angle < 0.0f) ? lbl_805FAD38 : -lbl_805FAD38;
+            angle += (angle < 0.0f) ? g_pi : -g_pi;
         }
     }
     angles->x = angle;
@@ -40,12 +40,12 @@ void GetRotYXZ(UnkRotation3 *angles, const Matrix34 *matrix) {
     if (std::fabs(matrix->values[1][1]) > std::fabs(matrix->values[0][1])) {
         angle = std::atan2(matrix->values[2][1] * cosine, matrix->values[1][1]);
         if (cosine < 0.0f) {
-            angle += (angle < 0.0f) ? lbl_805FAD38 : -lbl_805FAD38;
+            angle += (angle < 0.0f) ? g_pi : -g_pi;
         }
     } else {
         angle = std::atan2(matrix->values[2][1] * sine, -matrix->values[0][1]);
         if (sine < 0.0f) {
-            angle += (angle < 0.0f) ? lbl_805FAD38 : -lbl_805FAD38;
+            angle += (angle < 0.0f) ? g_pi : -g_pi;
         }
     }
     angles->x = angle;
@@ -64,12 +64,12 @@ void GetRotXYZ(UnkRotation3 *angles, const Matrix34 *matrix) {
     if (std::fabs(matrix->values[0][0]) > std::fabs(matrix->values[1][0])) {
         angle = std::atan2(-matrix->values[2][0] * cosine, matrix->values[0][0]);
         if (cosine < 0.0f) {
-            angle += (angle < 0.0f) ? lbl_805FAD38 : -lbl_805FAD38;
+            angle += (angle < 0.0f) ? g_pi : -g_pi;
         }
     } else {
         angle = std::atan2(-matrix->values[2][0] * sine, matrix->values[1][0]);
         if (sine < 0.0f) {
-            angle += (angle < 0.0f) ? lbl_805FAD38 : -lbl_805FAD38;
+            angle += (angle < 0.0f) ? g_pi : -g_pi;
         }
     }
     angles->y = angle;
@@ -79,10 +79,10 @@ void GetRotXYZ(UnkRotation3 *angles, const Matrix34 *matrix) {
 
 float InterDivAngF(float from, float to, float a, float b) {
     float difference = to - from;
-    if (difference < -lbl_805FAD38) {
-        difference += 2.0f * lbl_805FAD38;
-    } else if (difference > lbl_805FAD38) {
-        difference -= 2.0f * lbl_805FAD38;
+    if (difference < -g_pi) {
+        difference += 2.0f * g_pi;
+    } else if (difference > g_pi) {
+        difference -= 2.0f * g_pi;
     }
     return from + difference * a / (a + b);
 }

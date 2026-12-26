@@ -8,7 +8,7 @@
 /* Converts degrees to radians (name inferred). The PS2 release (SLUS-21261) has a copy at
  * 0x2B2B40. */
 inline float DegreesToRadians(float degrees) {
-    return degrees * (lbl_805FAD38 / 180.0f);
+    return degrees * (g_pi / 180.0f);
 }
 
 /* Converts radians to degrees (name inferred, the counterpart of DegreesToRadians).
@@ -18,7 +18,7 @@ inline float DegreesToRadians(float degrees) {
  * angle; this call gives both orders and the expression written out in place does not. Revisit if
  * the original angle helpers are found. */
 inline float RadiansToDegrees(float radians) {
-    return radians * (180.0f / lbl_805FAD38);
+    return radians * (180.0f / g_pi);
 }
 
 /* Does the same through DegreesToRadians (name inferred). An inline function whose uses all stay

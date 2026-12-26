@@ -46,10 +46,10 @@ class SavePoint : public Gadget {
      * at 0x800C9DD4), returns to state 0 and sets SetAdapter::FLAG_SAVED of the owner (name
      * inferred). */
     void ReadOwner(SetAdapter *owner);
-    /* Starts from the matrix at lbl_805E0720. When the first model pointer is not null, applies
-     * the character info's position and its y, x and z rotations (in that order) and gives the
-     * matrix to the first model. The second model, when it exists, then gets the same matrix (the
-     * unmodified one when the first model pointer is null) (name inferred). */
+    /* Starts from g_identityMatrix. When the first model pointer is not null, applies the character
+     * info's position and its y, x and z rotations (in that order) and gives the matrix to the
+     * first model. The second model, when it exists, then gets the same matrix (the unmodified one
+     * when the first model pointer is null) (name inferred). */
     void UpdateModelMatrix();
     /* The first model's collision callback; acts only in state 1 (see the class comment; name
      * inferred). */

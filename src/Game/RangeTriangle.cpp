@@ -20,7 +20,7 @@ namespace Range {
 /* The pool's blocks: a triangle with no owner at the zero vector, unlinked and not yet
  * computed. */
 RangeTriangle::RangeTriangle()
-    : RangeBase(-1, lbl_805E07A0, 0, 0, g_emptyOwner), m_poolPrev(0), m_poolNext(0), field_0x68(0) {
+    : RangeBase(-1, g_zeroVector, 0, 0, g_emptyOwner), m_poolPrev(0), m_poolNext(0), field_0x68(0) {
 }
 
 /* The range has no owner. The constructor reads triangle and the three vertices it points
@@ -118,15 +118,15 @@ void RangeTriangle::UnkSlot5(const Vector3 *center) {}
 void RangeTriangle::UnkSlot4(float *out0, float *out1, float *out2) {}
 
 const UnkRotation3 *RangeTriangle::UnkSlot2() {
-    return &lbl_805E07B8;
+    return &g_zeroRotation;
 }
 
 Vector3 RangeTriangle::UnkSlot1() {
-    return lbl_805E07A0;
+    return g_zeroVector;
 }
 
 UnkRotation3 RangeTriangle::UnkSlot0() {
-    return lbl_805E07B8;
+    return g_zeroRotation;
 }
 
 } // namespace Range

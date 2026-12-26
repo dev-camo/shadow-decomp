@@ -53,8 +53,8 @@ bool HeavyDog0410CtrlUnit_Move::Update(float arg) {
         m_heavyDog0410Param->m_charInfo->m_position += m_heavyDog0410Param->field_0x11C * arg;
         m_heavyDog0410Param->field_0x118 += (m_heavyDog0410Param->field_0x11C * arg).Length();
     } else {
-        m_heavyDog0410Param->field_0x11C = lbl_805E07A0;
-        m_heavyDog0410Param->field_0x128 = lbl_805E07A0;
+        m_heavyDog0410Param->field_0x11C = g_zeroVector;
+        m_heavyDog0410Param->field_0x128 = g_zeroVector;
     }
 
     m_heavyDog0410Param->field_0x108 =
@@ -111,7 +111,7 @@ HeavyDog0410CtrlUnit_Mine::HeavyDog0410CtrlUnit_Mine(HeavyDog0410VarParam *param
     m_charInfo = boost::shared_ptr<BossCharInfo>(new BossCharInfo(CharInfo::ID_HEAVY_DOG));
 
     UnkWorld_80021B08 *probeWorld = WorldSingleton::Instance();
-    m_probe = probeWorld->fn_800C7EA8(m_position, 0.25f, 0x80, 4, 0, m_charInfo, lbl_805E07A0);
+    m_probe = probeWorld->fn_800C7EA8(m_position, 0.25f, 0x80, 4, 0, m_charInfo, g_zeroVector);
     if (m_probe) {
         m_probe->SetField0x2C(1);
 

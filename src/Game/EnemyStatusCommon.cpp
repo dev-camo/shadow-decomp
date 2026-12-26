@@ -72,7 +72,7 @@ void EnemyCharaColliModule::fn_801A9C70() {
         } else {
             collision = WorldSingleton::Instance()->fn_800C7DEC(
                 fn_8017D014(m_enemy), *m_enemy->m_parameter->fn_8019B48C(), 0, arg5, 0,
-                lbl_805E07A0);
+                g_zeroVector);
         }
     }
 
@@ -453,7 +453,7 @@ void EnemyStatusCommon::fn_801A8020(AttackCallbackParam *param) {
     if (field_0x74) {
         m_enemy->m_display->fn_8019B414(param->field_0x18, param->field_0x34);
     }
-    if (std::fabs(fn_8019B184(m_enemy, &param->field_0x34)) < 0.75f * lbl_805FAD38) {
+    if (std::fabs(fn_8019B184(m_enemy, &param->field_0x34)) < 0.75f * g_pi) {
         field_0x84 = 0;
         if (fn_801A84AC()) {
             fn_8017C684(m_enemy)->y = fn_8019B1D8(m_enemy, param->field_0x34);

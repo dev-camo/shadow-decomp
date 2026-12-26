@@ -71,7 +71,7 @@ static void BlowChar(boost::shared_ptr<CharInfo> hit, void *arg) {
     Vector3 acceleration(0.0f, 1.0f, 0.0f);
     Matrix34 matrix;
 
-    matrix = lbl_805E0720;
+    matrix = g_identityMatrix;
     matrix.RotateY(charInfo->m_rotation.y);
     matrix.RotateX(charInfo->m_rotation.x);
     matrix.RotateZ(charInfo->m_rotation.z);
@@ -270,7 +270,7 @@ void Fan::CopyFromOwner(SetAdapter *owner) {
     if (m_params.type == 0) {
         m_charInfo->m_rotation.x = 0.0f;
     } else {
-        m_charInfo->m_rotation.x = 90.0f * (lbl_805FAD38 / 180.0f);
+        m_charInfo->m_rotation.x = 90.0f * (g_pi / 180.0f);
     }
 
     if (m_params.type == 1 && g_gameState.currentStage.stageId == 0x1F5) {
@@ -282,7 +282,7 @@ void Fan::UpdateModelMatrix() {
     if (m_model.get() != 0) {
         Matrix34 matrix;
 
-        matrix = lbl_805E0720;
+        matrix = g_identityMatrix;
         matrix.Translate(m_charInfo->m_position);
         matrix.RotateY(m_charInfo->m_rotation.y);
         matrix.RotateX(m_charInfo->m_rotation.x);
@@ -334,17 +334,18 @@ void Fan::CreateProbe() {
 
     switch (m_params.form) {
     case 1:
-        probe = WorldSingleton::Instance()->fn_800C7C34(
-            m_charInfo, halfExtents, 0x40100, 10, 0, lbl_805E07A0, lbl_805E07B8, ROTATE_ORDER_XYZ);
+        probe =
+            WorldSingleton::Instance()->fn_800C7C34(m_charInfo, halfExtents, 0x40100, 10, 0,
+                                                    g_zeroVector, g_zeroRotation, ROTATE_ORDER_XYZ);
         break;
     case 0: {
         /* The original stores all three components twice: the constructor's zeros, then the
          * angles. */
         UnkRotation3 rotation;
 
-        rotation.Set(90.0f * (lbl_805FAD38 / 180.0f), 0.0f, 0.0f);
+        rotation.Set(90.0f * (g_pi / 180.0f), 0.0f, 0.0f);
         probe = WorldSingleton::Instance()->fn_800C7A84(m_charInfo, 1.0f, 1.0f, 0x40100, 10, 0,
-                                                        lbl_805E07A0, rotation, ROTATE_ORDER_XYZ);
+                                                        g_zeroVector, rotation, ROTATE_ORDER_XYZ);
         break;
     }
     }

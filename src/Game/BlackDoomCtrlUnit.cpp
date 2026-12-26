@@ -161,7 +161,7 @@ void BlackDoomCtrlUnit_AttackCallback::OnDamage(AttackCallbackParam &param) {
     param.field_0x54 = 1;
 
     m_blackDoomParam->AddCtrlUnit(new BossCtrlUnit_DamageEff(m_blackDoomParam));
-    Vector3 effectVector(lbl_805E07A0);
+    Vector3 effectVector(g_zeroVector);
     fn_801A1F54(&param.field_0x18, &effectVector, 0x69);
 
     float previousHealth = m_blackDoomParam->field_0x24;
@@ -298,8 +298,8 @@ bool BlackDoomCtrlUnit_Move::Update(float arg) {
                          std::atan(std::sqrt(offset.LengthSquared() - radius * radius) /
                                    m_blackDoomParam->m_params.field_0x8);
             float turn = exitAngle - m_blackDoomParam->field_0x11C;
-            while (std::fabs(turn) > lbl_805FAD38) {
-                turn += turn > 0.0f ? -2.0f * lbl_805FAD38 : 2.0f * lbl_805FAD38;
+            while (std::fabs(turn) > g_pi) {
+                turn += turn > 0.0f ? -2.0f * g_pi : 2.0f * g_pi;
             }
 
             if (std::fabs(turn * m_blackDoomParam->m_params.field_0x8) < distance) {
@@ -347,11 +347,10 @@ bool BlackDoomCtrlUnit_Move::Update(float arg) {
 
     if (!m_blackDoomParam->field_0x101) {
         float turn = m_blackDoomParam->field_0x14C - m_blackDoomParam->m_charInfo->m_rotation.y;
-        while (std::fabs(turn) > lbl_805FAD38) {
-            turn += turn > 0.0f ? -2.0f * lbl_805FAD38 : 2.0f * lbl_805FAD38;
+        while (std::fabs(turn) > g_pi) {
+            turn += turn > 0.0f ? -2.0f * g_pi : 2.0f * g_pi;
         }
-        m_blackDoomParam->field_0x120 =
-            m_blackDoomParam->m_params.field_0x10 * (lbl_805FAD38 / 180.0f);
+        m_blackDoomParam->field_0x120 = m_blackDoomParam->m_params.field_0x10 * (g_pi / 180.0f);
         if (std::fabs(turn) < m_blackDoomParam->field_0x120 * arg) {
             m_blackDoomParam->m_charInfo->m_rotation.y += turn;
             m_blackDoomParam->field_0x120 = 0.0f;
@@ -367,9 +366,9 @@ bool BlackDoomCtrlUnit_Move::Update(float arg) {
 
     m_blackDoomParam->field_0xFC =
         m_blackDoomParam->field_0x14C - m_blackDoomParam->m_charInfo->m_rotation.y;
-    while (std::fabs(m_blackDoomParam->field_0xFC) > lbl_805FAD38) {
+    while (std::fabs(m_blackDoomParam->field_0xFC) > g_pi) {
         m_blackDoomParam->field_0xFC +=
-            m_blackDoomParam->field_0xFC > 0.0f ? -2.0f * lbl_805FAD38 : 2.0f * lbl_805FAD38;
+            m_blackDoomParam->field_0xFC > 0.0f ? -2.0f * g_pi : 2.0f * g_pi;
     }
     return false;
 }
@@ -485,7 +484,7 @@ bool BlackDoomCtrlUnit_Disk::Update(float arg) {
         UnkWorld_80021B08 *world = WorldSingleton::Instance();
         AudioManager::Instance()->Play(0x8034, &m_position, 0, SE_OPTION_POSITION);
         m_probe = world->fn_800C7EA8(m_blackDoomParam->field_0x13C, 10.0f, 0, 4, 0, lbl_805EE698,
-                                     lbl_805E07A0);
+                                     g_zeroVector);
         if (m_probe) {
             m_probe->SetField0x2C(1);
             boost::weak_ptr<CharaColliAttack> attackWeak(world->fn_800C4374(m_probe));
@@ -504,10 +503,10 @@ bool BlackDoomCtrlUnit_Disk::Update(float arg) {
 
 void BlackDoomCtrlUnit_Disk::fn_80280B68() {
     float heading = std::atan2(-m_velocity.x, -m_velocity.z);
-    m_matrix = lbl_805E0720;
+    m_matrix = g_identityMatrix;
     m_matrix.Translate(m_position);
     m_matrix.RotateY(heading);
-    m_effectMatrix = lbl_805E0720;
+    m_effectMatrix = g_identityMatrix;
     m_effectMatrix.Translate(m_position + m_effectOffset);
     m_effectMatrix.RotateY(heading);
 }
@@ -546,7 +545,7 @@ BlackDoomCtrlUnit_Meteor::BlackDoomCtrlUnit_Meteor(BlackDoomVarParam *param,
     }
 
     UnkWorld_80021B08 *world = WorldSingleton::Instance();
-    m_probe = world->fn_800C7EA8(m_position, 8.0f, 0, 4, 0, lbl_805EE698, lbl_805E07A0);
+    m_probe = world->fn_800C7EA8(m_position, 8.0f, 0, 4, 0, lbl_805EE698, g_zeroVector);
     if (m_probe) {
         m_probe->SetField0x2C(1);
         m_probe->SetPosition(m_position);
@@ -720,7 +719,7 @@ bool BlackDoomCtrlUnit_Boomerang::Update(float arg) {
         AudioManager::Instance()->Play(0x8039, &m_position, 0, SE_OPTION_POSITION);
 
         Vector3 axis(Cross(-m_velocity.Normalized(), hit->GetFaceNormal()));
-        Matrix34 rotation(lbl_805E0720);
+        Matrix34 rotation(g_identityMatrix);
         rotation.RotateY(2.0f * std::asin(axis.Length()));
         m_velocity = rotation.TransformDirection(-m_velocity);
         //! @bug The collision result list is not deleted here, unlike in the other units of this
@@ -737,7 +736,7 @@ bool BlackDoomCtrlUnit_Boomerang::Update(float arg) {
         UnkWorld_80021B08 *world = WorldSingleton::Instance();
         AudioManager::Instance()->Play(0x803A, &m_position, 0, SE_OPTION_POSITION);
         m_probe = world->fn_800C7EA8(m_blackDoomParam->field_0x13C, 10.0f, 0, 4, 0, lbl_805EE698,
-                                     lbl_805E07A0);
+                                     g_zeroVector);
         if (m_probe) {
             m_probe->SetField0x2C(1);
             boost::weak_ptr<CharaColliAttack> attackWeak(world->fn_800C4374(m_probe));

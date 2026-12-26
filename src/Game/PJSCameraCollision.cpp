@@ -36,7 +36,7 @@ ProcessDeltaMoveNoLook::~ProcessDeltaMoveNoLook() {}
 void ProcessDeltaMoveNoLook::UnkSlot0() {
     m_flags.Clear();
     m_flags.Set(0);
-    m_lastStart = lbl_805E07A0;
+    m_lastStart = g_zeroVector;
 }
 
 /* Runs fn_801C6A98 and then remembers the mode's start point. */

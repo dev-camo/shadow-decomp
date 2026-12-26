@@ -67,7 +67,7 @@ static void fn_80142C88(boost::shared_ptr<CharInfo> user, UnkLaunchContext_80142
 
     Matrix34 matrix;
 
-    matrix = lbl_805E0720;
+    matrix = g_identityMatrix;
     matrix.RotateY(catapultInfo->m_rotation.y);
     matrix.RotateX(catapultInfo->m_rotation.x);
     matrix.RotateZ(catapultInfo->m_rotation.z);
@@ -190,7 +190,7 @@ void Catapult::ResetFromOwner(SetAdapter *owner) {
          * inferred). */
         Matrix34 matrix;
 
-        matrix = lbl_805E0720;
+        matrix = g_identityMatrix;
         matrix.Translate(m_charInfo->m_position);
         matrix.RotateY(m_charInfo->m_rotation.y);
         matrix.RotateX(m_charInfo->m_rotation.x);
@@ -219,7 +219,7 @@ void Catapult::UpdateModelMatrix() {
     if (m_model.get() != 0) {
         Matrix34 matrix;
 
-        matrix = lbl_805E0720;
+        matrix = g_identityMatrix;
         matrix.Translate(m_charInfo->m_position);
         matrix.RotateY(m_charInfo->m_rotation.y);
         m_model->SetMatrix(&matrix);

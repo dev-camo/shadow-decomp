@@ -168,21 +168,21 @@ static UnkCarMoveParam_8053BAF0 s_params[4] = {
      -127.0f, -9.0f, -0.1f, 3.0f, 14.0f, 0.97f, 0.011f, 2.6f, 1.0f, 1.52f, 360.0f, 1.3f, 150.0f,
      0.2f, 60.0f, 1.0f, 0.03f, 0.075f, 1.75f, &s_vector_80581080, &s_vector_8058108C,
      &s_vector_80581098, 13.0f, 12.0f, 9.5f, -1.5f, -0.0003f, 0.1f,
-     45.0f * (lbl_805FAD38 / 180.0f), 0.007f},
+     45.0f * (g_pi / 180.0f), 0.007f},
     {"Open", 6, 50, 2.4f, 19.2f, -0.1f, 600.0f, 180.0f, 450.0f, 225.0f, 1.0f, 1.5f, 9.0f,
      -127.0f, -9.0f, -0.1f, 3.0f, 14.0f, 0.97f, 0.011f, 2.6f, 1.0f, 1.3f, 360.0f, 1.3f, 180.0f,
      0.2f, 60.0f, 1.0f, 0.03f, 0.075f, 1.75f, &s_vector_805810A4, &s_vector_805810B0,
      &s_vector_805810BC, 13.0f, 12.0f, 9.5f, -1.5f, -0.0003f, 0.1f,
-     45.0f * (lbl_805FAD38 / 180.0f), 0.007f},
+     45.0f * (g_pi / 180.0f), 0.007f},
     {"GUN", 10, 200, 3.0f, 24.0f, -0.1f, 450.0f, 135.0f, 230.0f, 115.0f, 1.0f, 1.5f, 9.0f,
      -127.0f, -9.0f, -0.1f, 3.0f, 14.0f, 0.97f, 0.011f, 2.6f, 1.0f, 1.52f, 360.0f, 1.3f, 200.0f,
      0.2f, 60.0f, 1.0f, 0.03f, 0.075f, 1.75f, &s_vector_805810C8, &s_vector_805810D4,
      &s_vector_805810E0, 20.0f, 12.0f, 10.5f, -1.5f, -0.0003f, 0.1f,
-     45.0f * (lbl_805FAD38 / 180.0f), 0.007f},
+     45.0f * (g_pi / 180.0f), 0.007f},
     {"BIKE", 4, 40, 1.5f, 14.0f, -0.1f, 700.0f, 150.0f, 350.0f, 200.0f, 1.0f, 1.3f, 9.0f,
      -127.0f, -9.0f, -0.1f, 3.0f, 14.0f, 0.97f, 0.011f, 2.6f, 1.0f, 1.52f, 12.0f, 0.3f, 150.0f,
      0.2f, 60.0f, 0.5f, 0.04f, 0.1f, 1.75f, &s_vector_805810EC, &s_vector_805810F8,
-     &s_vector_80581104, 13.0f, 8.0f, 5.5f, 7.0f, 0.0f, 0.6f, 60.0f * (lbl_805FAD38 / 180.0f),
+     &s_vector_80581104, 13.0f, 8.0f, 5.5f, 7.0f, 0.0f, 0.6f, 60.0f * (g_pi / 180.0f),
      0.01f},
 };
 // clang-format on
@@ -431,10 +431,9 @@ void TVehicleCarMove::fn_801BDFA8() {
             RwFrame *frame = fn_801BA6D4(1);
             if (frame != 0) {
                 RwV3d position = frame->modelling.pos;
-                RwFrameRotate(frame, &s_xAxis,
-                              body->field_0x8C.field_0x0[wheel] * (180.0f / lbl_805FAD38),
+                RwFrameRotate(frame, &s_xAxis, body->field_0x8C.field_0x0[wheel] * (180.0f / g_pi),
                               rwCOMBINEREPLACE);
-                RwFrameRotate(frame, &s_yAxis, field_0x23C.field_0x4 * (180.0f / lbl_805FAD38),
+                RwFrameRotate(frame, &s_yAxis, field_0x23C.field_0x4 * (180.0f / g_pi),
                               rwCOMBINEPOSTCONCAT);
                 RwFrameTranslate(frame, &position, rwCOMBINEPOSTCONCAT);
             }
@@ -444,10 +443,9 @@ void TVehicleCarMove::fn_801BDFA8() {
             RwFrame *frame = fn_801BA6D4(0);
             if (frame != 0) {
                 RwV3d position = frame->modelling.pos;
-                RwFrameRotate(frame, &s_xAxis,
-                              body->field_0x8C.field_0x0[wheel] * (180.0f / lbl_805FAD38),
+                RwFrameRotate(frame, &s_xAxis, body->field_0x8C.field_0x0[wheel] * (180.0f / g_pi),
                               rwCOMBINEREPLACE);
-                RwFrameRotate(frame, &s_yAxis, field_0x23C.field_0x4 * (180.0f / lbl_805FAD38),
+                RwFrameRotate(frame, &s_yAxis, field_0x23C.field_0x4 * (180.0f / g_pi),
                               rwCOMBINEPOSTCONCAT);
                 RwFrameTranslate(frame, &position, rwCOMBINEPOSTCONCAT);
             }
@@ -457,8 +455,7 @@ void TVehicleCarMove::fn_801BDFA8() {
             RwFrame *frame = fn_801BA6D4(3);
             if (frame != 0) {
                 RwV3d position = frame->modelling.pos;
-                RwFrameRotate(frame, &s_xAxis,
-                              body->field_0x8C.field_0x0[wheel] * (180.0f / lbl_805FAD38),
+                RwFrameRotate(frame, &s_xAxis, body->field_0x8C.field_0x0[wheel] * (180.0f / g_pi),
                               rwCOMBINEREPLACE);
                 RwFrameTranslate(frame, &position, rwCOMBINEPOSTCONCAT);
             }
@@ -468,8 +465,7 @@ void TVehicleCarMove::fn_801BDFA8() {
             RwFrame *frame = fn_801BA6D4(2);
             if (frame != 0) {
                 RwV3d position = frame->modelling.pos;
-                RwFrameRotate(frame, &s_xAxis,
-                              body->field_0x8C.field_0x0[wheel] * (180.0f / lbl_805FAD38),
+                RwFrameRotate(frame, &s_xAxis, body->field_0x8C.field_0x0[wheel] * (180.0f / g_pi),
                               rwCOMBINEREPLACE);
                 RwFrameTranslate(frame, &position, rwCOMBINEPOSTCONCAT);
             }
@@ -814,7 +810,7 @@ Vector3 TVehicleCarMove::fn_801BD2F4(UnkCarMoveWheel_801BF774 *wheel, const Matr
     Vector3 forward(matrix->TransformDirection(Vector3(0.0f, 0.0f, -1.0f)));
     Vector3 up(matrix->TransformDirection(Vector3(0.0f, 1.0f, 0.0f)));
     Vector3 right(matrix->TransformDirection(Vector3(1.0f, 0.0f, 0.0f)));
-    Vector3 push(lbl_805E07A0);
+    Vector3 push(g_zeroVector);
 
     if (fn_801B9B18(body, wheel)) {
         if (body->field_0x54.field_0x7 != 0 && previous < lbl_805E858C) {
@@ -969,7 +965,7 @@ void TVehicleCarMove::fn_801BC90C(float dt) {
     body->field_0x6C.field_0x14 = inverse.TransformDirection(body->field_0x28);
 
     if (m_bodies[1].field_0x6C.field_0x0 > 0.0f) {
-        Vector3 acceleration(lbl_805E07A0);
+        Vector3 acceleration(g_zeroVector);
         float turn = -body->field_0x54.field_0x0 * param->field_0xC * param->field_0x58 * dt *
                      param->field_0xA8;
         body->m_rotation.y += turn;
@@ -1245,7 +1241,7 @@ void TVehicleCarMove::fn_801BB834(float dt) {
     Vector3 axis = wheelPositions[0] - wheelPositions[1];
     GetAngleXY(-axis, &angles.x, &angles.y);
 
-    Vector3 up(lbl_805E07A0);
+    Vector3 up(g_zeroVector);
     if (fn_801B9B18(body, &body->m_wheels[0]) || fn_801B9B18(body, &body->m_wheels[1])) {
         if (fn_801B9B18(body, &body->m_wheels[0])) {
             up += body->m_wheels[0].field_0x18;
@@ -1545,7 +1541,7 @@ void TVehicleCarMove::fn_801BABF8(const Vector3 *position, const UnkRotation3 *r
 
     m_bodies[0].field_0x38 = 0;
     m_bodies[0].field_0x34 = 0.0f;
-    m_bodies[0].field_0x28 = lbl_805E07A0;
+    m_bodies[0].field_0x28 = g_zeroVector;
     m_bodies[0].field_0x1C.x = 0.0f;
     m_bodies[0].field_0x1C.y = 1.0f;
     m_bodies[0].field_0x1C.z = 0.0f;
@@ -1554,7 +1550,7 @@ void TVehicleCarMove::fn_801BABF8(const Vector3 *position, const UnkRotation3 *r
     m_bodies[0].field_0x50 = 0.0f;
     for (int i = 0; i <= 1; i++) {
         m_bodies[0].m_wheels[i].field_0x18 = Vector3(0.0f, 1.0f, 0.0f);
-        m_bodies[0].m_wheels[i].field_0xC = lbl_805E07A0;
+        m_bodies[0].m_wheels[i].field_0xC = g_zeroVector;
         m_bodies[0].m_wheels[i].field_0x28 = 0.0f;
         m_bodies[0].m_wheels[i].field_0x2C = 0.0f;
         m_bodies[0].m_wheels[i].field_0x30 = 0.0f;
@@ -1581,7 +1577,7 @@ void TVehicleCarMove::fn_801BAA4C() {
     size.x *= param->field_0x7C;
     size.z *= param->field_0x7C;
     field_0x270 = WorldSingleton::Instance()->fn_800C7C34(owner, size, 0, 2, 0, center,
-                                                          lbl_805E07B8, ROTATE_ORDER_XYZ);
+                                                          g_zeroRotation, ROTATE_ORDER_XYZ);
     m_car->fn_801B63D4(field_0x270);
     field_0x280 = new UnkVehicleAttack_801B4EBC;
     field_0x280->fn_801B4DD0(m_car);
@@ -1599,7 +1595,7 @@ void TVehicleCarMove::fn_801BA854(int flags, int arg4, float scaleX, float scale
     size.y *= scaleY;
     size.z *= scaleZ;
     field_0x278 = WorldSingleton::Instance()->fn_800C7C34(owner, size, flags, arg4, 0, center,
-                                                          lbl_805E07B8, ROTATE_ORDER_XYZ);
+                                                          g_zeroRotation, ROTATE_ORDER_XYZ);
     m_car->fn_801B6470(field_0x278);
 }
 
@@ -1735,7 +1731,7 @@ static bool fn_801B9CA8(TVehicleBase *vehicle, u32 mask, Vector3 *position, Vect
     CollisionResultList *previousHits = 0;
     UnkSphere_80021C04 sphere(position, radius);
     Vector3 motion(*movement);
-    Vector3 groundSum(lbl_805E07A0);
+    Vector3 groundSum(g_zeroVector);
     bool groundFound = false;
     bool steep = false;
     UnkProbeContext_801B9ADC context;

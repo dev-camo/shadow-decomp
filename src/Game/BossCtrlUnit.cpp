@@ -187,7 +187,7 @@ BossCtrlUnit_FixLookCharCamera::BossCtrlUnit_FixLookCharCamera(BossVarParam *par
     field_0xC = 16.0f;
     field_0x10 = 1.0f;
     field_0x14 = 1.0f;
-    field_0x18 = lbl_805E07A0;
+    field_0x18 = g_zeroVector;
     field_0x24 = false;
 }
 
@@ -331,7 +331,7 @@ BossCtrlUnit_StageObject::BossCtrlUnit_StageObject(BossVarParam *param, const Ve
     }
 
     Matrix34 matrix;
-    matrix = lbl_805E0720;
+    matrix = g_identityMatrix;
     matrix.Translate(field_0x10);
     matrix.RotateZ(rotation->z);
     matrix.RotateY(rotation->y);

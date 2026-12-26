@@ -101,9 +101,9 @@ void SpaceGadget::ReadOwner(SetAdapter *owner) {
     owner->GetPosition(&m_charInfo->m_position);
     owner->GetRotation(&m_charInfo->m_rotation);
     owner->GetParams(&m_params, sizeof(m_params));
-    m_params.rotSpdX *= lbl_805FAD38 / 180.0f;
-    m_params.rotSpdY *= lbl_805FAD38 / 180.0f;
-    m_params.rotSpdZ *= lbl_805FAD38 / 180.0f;
+    m_params.rotSpdX *= g_pi / 180.0f;
+    m_params.rotSpdY *= g_pi / 180.0f;
+    m_params.rotSpdZ *= g_pi / 180.0f;
     m_health = 1.0f;
     m_state = 0;
 }
@@ -123,7 +123,7 @@ void SpaceGadget::SetupModel() {
 void SpaceGadget::UpdateModelMatrix() {
     Matrix34 matrix;
 
-    matrix = lbl_805E0720;
+    matrix = g_identityMatrix;
     matrix.Translate(m_charInfo->m_position);
     matrix.RotateY(m_charInfo->m_rotation.y);
     matrix.RotateX(m_charInfo->m_rotation.x);

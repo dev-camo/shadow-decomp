@@ -183,7 +183,7 @@ void ElecBlock::UpdateModelMatrix() {
     if (m_model != 0) {
         Matrix34 matrix;
 
-        matrix = lbl_805E0720;
+        matrix = g_identityMatrix;
         matrix.Translate(m_charInfo->m_position);
 
         Vector3 offset(0.0f, m_height, 0.0f);

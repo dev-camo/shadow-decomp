@@ -65,7 +65,7 @@ static StageCollisionEffect s_stageEffects[11] = {
 /* The farthest the position may move and the largest angle the direction may turn (90 degrees)
  * before PlayContinuous restarts an effect of the same id (names inferred). */
 static const float s_maxDistance = MetersToUnits(200.0f);
-static const float s_maxAngle = 0.5f * lbl_805FAD38;
+static const float s_maxAngle = 0.5f * g_pi;
 
 /* The implementation behind CollisionEffect (class and member names inferred; layout from the
  * functions below). It keeps one effect, created from the effect table by PlayContinuous or
@@ -153,7 +153,7 @@ void CollisionEffectImpl::PlayOneShot(const Vector3 *position, const Vector3 *di
         m_effect = fn_801D2BB0(0, id, 0);
         boost::shared_ptr<EffectElement> effect = m_effect.lock();
         if (effect) {
-            Vector3 rotation = lbl_805E07A0;
+            Vector3 rotation = g_zeroVector;
             GetAngleXY(-*direction, &rotation.x, &rotation.y);
             effect->SetBasePosition(*position);
             effect->SetBaseRotation(rotation);
@@ -204,7 +204,7 @@ void CollisionEffectImpl::PlayContinuous(const Vector3 *position, const Vector3 
 
     boost::shared_ptr<EffectElement> effect = m_effect.lock();
     if (effect) {
-        Vector3 rotation = lbl_805E07A0;
+        Vector3 rotation = g_zeroVector;
         GetAngleXY(-*direction, &rotation.x, &rotation.y);
         effect->SetBasePosition(*position);
         effect->SetBaseRotation(rotation);

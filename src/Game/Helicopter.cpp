@@ -93,7 +93,7 @@ Helicopter::Helicopter(Task *parent, SetAdapter *owner) : Gadget(parent, owner),
     }
     {
         boost::shared_ptr<CharaColliBase> probeA = WorldSingleton::Instance()->fn_800C78D4(
-            m_charInfo, 0x10000002, 7, 0, s_barCenterA, lbl_805E07B8, ROTATE_ORDER_XYZ,
+            m_charInfo, 0x10000002, 7, 0, s_barCenterA, g_zeroRotation, ROTATE_ORDER_XYZ,
             s_barHalfLength, 1.0f);
 
         probeA->SetField0x2C(1);
@@ -102,7 +102,7 @@ Helicopter::Helicopter(Task *parent, SetAdapter *owner) : Gadget(parent, owner),
             GadgetColliDetectCallback(boost::bind(&Helicopter::OnCollisionBarA, this, _1));
 
         boost::shared_ptr<CharaColliBase> probeB = WorldSingleton::Instance()->fn_800C78D4(
-            m_charInfo, 0x10000002, 7, 0, s_barCenterB, lbl_805E07B8, ROTATE_ORDER_XYZ,
+            m_charInfo, 0x10000002, 7, 0, s_barCenterB, g_zeroRotation, ROTATE_ORDER_XYZ,
             s_barHalfLength, 1.0f);
 
         probeB->SetField0x2C(1);
@@ -178,7 +178,7 @@ void Helicopter::UpdateBody(float dt) {
 
         movement = m_charInfo->m_position - movement;
         if (IsNearZero(dt)) {
-            m_charInfo->m_velocity = lbl_805E07A0;
+            m_charInfo->m_velocity = g_zeroVector;
         } else {
             m_charInfo->m_velocity = movement * (1.0f / dt);
         }
@@ -224,8 +224,8 @@ void Helicopter::ResetFromOwner(SetAdapter *owner) {
 
         owner->GetPosition(&center);
 
-        DrawDebugCylinder(center, UnkRotation3(0.5f * lbl_805FAD38, 0.0f, 0.0f), ROTATE_ORDER_XYZ,
-                          2.5f, m_params.moveParam0);
+        DrawDebugCylinder(center, UnkRotation3(0.5f * g_pi, 0.0f, 0.0f), ROTATE_ORDER_XYZ, 2.5f,
+                          m_params.moveParam0);
         break;
     }
     }
@@ -270,7 +270,7 @@ void Helicopter::ReadOwner(SetAdapter *owner) {
 void Helicopter::UpdateModelMatrix() {
     Matrix34 matrix;
 
-    matrix = lbl_805E0720;
+    matrix = g_identityMatrix;
     matrix.Translate(m_charInfo->m_position);
     matrix.RotateY(m_charInfo->m_rotation.y);
     matrix.RotateX(m_charInfo->m_rotation.x);
@@ -298,7 +298,7 @@ void Helicopter::MoveStraight(float dt) {
     case 0:
         if (m_moveTimer < m_params.moveSec && !IsNearZero(m_params.moveSec)) {
             float phase = m_moveTimer / m_params.moveSec;
-            float wave = std::cos(phase * lbl_805FAD38);
+            float wave = std::cos(phase * g_pi);
             float progress = 0.5f * (1.0f - wave);
             Vector3 move(m_params.moveParam0, m_params.moveParam1, m_params.moveParam2);
 
@@ -418,7 +418,7 @@ void Helicopter::OnCollision(ColliDetectArgs &args, bool barA) {
         if (charInfo.get() != 0 && player == charInfo) {
             Matrix34 matrix;
 
-            matrix = lbl_805E0720;
+            matrix = g_identityMatrix;
             matrix.Translate(m_charInfo->m_position);
             matrix.RotateY(m_charInfo->m_rotation.y);
             matrix.RotateX(m_charInfo->m_rotation.x);

@@ -60,7 +60,7 @@ void FootingRoll::UpdateBody(float dt) {
         case 0:
             if (m_moveTimer < m_params.moveSec && !IsNearZero(m_params.moveSec)) {
                 float phase = m_moveTimer / m_params.moveSec;
-                float wave = std::cos(phase * lbl_805FAD38);
+                float wave = std::cos(phase * g_pi);
                 float fraction = 0.5f * (1.0f - wave);
                 Vector3 move(m_params.moveLengthX, m_params.moveLengthY, m_params.moveLengthZ);
 
@@ -184,8 +184,8 @@ void FootingRoll::ReadOwner(SetAdapter *owner) {
     owner->GetRotation(&m_charInfo->m_rotation);
     owner->GetParams(&m_params, sizeof(m_params));
     owner->GetComId(&m_comId);
-    m_params.rotSpd *= lbl_805FAD38 / 180.0f;
-    m_params.rotMax *= lbl_805FAD38 / 180.0f;
+    m_params.rotSpd *= g_pi / 180.0f;
+    m_params.rotMax *= g_pi / 180.0f;
 
     m_state = 0;
     m_movePhase = 0;
@@ -198,7 +198,7 @@ void FootingRoll::ReadOwner(SetAdapter *owner) {
 void FootingRoll::UpdateModelMatrix() {
     Matrix34 rotation;
 
-    rotation = lbl_805E0720;
+    rotation = g_identityMatrix;
     m_owner->GetRotation(&m_charInfo->m_rotation);
     rotation.RotateY(m_charInfo->m_rotation.y);
     rotation.RotateX(m_charInfo->m_rotation.x);
@@ -220,7 +220,7 @@ void FootingRoll::UpdateModelMatrix() {
 
     Matrix34 matrix;
 
-    matrix = lbl_805E0720;
+    matrix = g_identityMatrix;
     matrix.Translate(m_charInfo->m_position);
     matrix = matrix * rotation;
     m_model->SetMatrix(&matrix);

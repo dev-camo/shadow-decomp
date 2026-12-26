@@ -263,7 +263,7 @@ void ElecCoreProgram::UpdateModelMatrix() {
     if (m_model != 0) {
         Matrix34 matrix;
 
-        matrix = lbl_805E0720;
+        matrix = g_identityMatrix;
         matrix.Translate(m_charInfo->m_position);
         matrix.RotateY(m_charInfo->m_rotation.y);
         m_model->SetMatrix(&matrix);
@@ -292,11 +292,11 @@ CHECK_SIZEOF(ElecCorePartMotion, 0xC);
 /* Defined before RotateParts, its only user; the original's .data has the table after the
  * constructor's two member function pointer constants. */
 static ElecCorePartMotion s_partMotions[5] = {
-    {-3.0f, -5.0f, 2.0f * lbl_805FAD38},          /* part 3 */
-    {0.0f, 30.0f, -2.0f * lbl_805FAD38 / 1.5f},   /* part 4 */
-    {50.0f, 5.0f, -2.0f * lbl_805FAD38 / 1.2f},   /* part 5 */
-    {30.0f, 70.0f, 2.0f * lbl_805FAD38 / 0.8f},   /* part 6 */
-    {-30.0f, -50.0f, 2.0f * lbl_805FAD38 / 0.9f}, /* part 7 */
+    {-3.0f, -5.0f, 2.0f * g_pi},          /* part 3 */
+    {0.0f, 30.0f, -2.0f * g_pi / 1.5f},   /* part 4 */
+    {50.0f, 5.0f, -2.0f * g_pi / 1.2f},   /* part 5 */
+    {30.0f, 70.0f, 2.0f * g_pi / 0.8f},   /* part 6 */
+    {-30.0f, -50.0f, 2.0f * g_pi / 0.9f}, /* part 7 */
 };
 
 void ElecCoreProgram::RotateParts(float dt) {

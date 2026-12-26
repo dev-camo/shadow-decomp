@@ -70,9 +70,9 @@ ElecCristalWall::ElecCristalWall(Task *parent, SetAdapter *owner) : Gadget(paren
         break;
     }
 
-    m_appearRotation.x = lbl_805FAD38 * (RandomInt(2) != 0 ? 1.0f : -1.0f);
-    m_appearRotation.y = lbl_805FAD38 * (RandomInt(2) != 0 ? 1.0f : -1.0f);
-    m_appearRotation.z = lbl_805FAD38 * (RandomInt(2) != 0 ? 1.0f : -1.0f);
+    m_appearRotation.x = g_pi * (RandomInt(2) != 0 ? 1.0f : -1.0f);
+    m_appearRotation.y = g_pi * (RandomInt(2) != 0 ? 1.0f : -1.0f);
+    m_appearRotation.z = g_pi * (RandomInt(2) != 0 ? 1.0f : -1.0f);
     UpdateModelMatrix();
 }
 
@@ -134,7 +134,7 @@ void ElecCristalWall::UpdateBody(float dt) {
 
         /* The remaining part of the offset and of the spin: cos^3 of a quarter turn times the
          * appear time, from 1 down to 0. */
-        float cosine = std::cos(m_appearTime * lbl_805FAD38 * 0.5f);
+        float cosine = std::cos(m_appearTime * g_pi * 0.5f);
         float remaining = cosine * cosine * cosine;
 
         m_owner->GetPosition(&m_position);
@@ -223,7 +223,7 @@ void ElecCristalWall::CopyFromOwner(SetAdapter *owner) {
         Matrix34 matrix;
 
         SetRotationMatrix(&matrix, &m_charInfo->m_rotation, ROTATE_ORDER_ZXY);
-        matrix.RotateX(0.5f * lbl_805FAD38);
+        matrix.RotateX(0.5f * g_pi);
         GetRotZXY(&m_charInfo->m_rotation, &matrix);
     }
     owner->GetParams(&m_params, sizeof(m_params));
@@ -234,7 +234,7 @@ void ElecCristalWall::UpdateModelMatrix() {
     if (m_model != 0) {
         Matrix34 matrix;
 
-        matrix = lbl_805E0720;
+        matrix = g_identityMatrix;
         matrix.Translate(m_position);
         RotateMatrix(&matrix, &m_rotation, m_rotateOrder);
         RotateMatrix(&matrix, &m_charInfo->m_rotation, ROTATE_ORDER_ZXY);

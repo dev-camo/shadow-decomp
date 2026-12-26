@@ -318,7 +318,7 @@ class BlackBull0412ModeCtrlUnit_START : public BlackBull0412CtrlUnit {
         m_blackBull0412Param->field_0x120 = 1;
         m_blackBull0412Param->field_0x121 = 1;
         m_blackBull0412Param->AddCtrlUnit(new BossCtrlUnit_PlayCameraMotion(
-            m_blackBull0412Param, 8, &lbl_805E07A0, &lbl_805E07B8, 0.0f, 0.0f));
+            m_blackBull0412Param, 8, &g_zeroVector, &g_zeroRotation, 0.0f, 0.0f));
         m_blackBull0412Param->field_0x1A = 0;
         UnkManager_80109D64::Instance()->EntryMessage(176, 0, 0, 0);
         CreateCsdOneShot("CsdFiles/BChara_BBull", "bchara", "open");

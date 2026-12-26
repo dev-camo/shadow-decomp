@@ -19,7 +19,7 @@ void Unk8018A374::fn_801A69FC(const Vector3 &position, const UnkRotation3 &rotat
     field_0x0.field_0x18 = setData.moveRange;
     field_0x0.field_0x1C = setData.moveRange * setData.moveRange;
 
-    float turn = (setData.searchAngle + 180.0f) * (lbl_805FAD38 / 180.0f);
+    float turn = (setData.searchAngle + 180.0f) * (g_pi / 180.0f);
     field_0x20.field_0xC = position +
                            RotateY(Vector3(0.0f, 0.0f, setData.searchRange), rotation.y + turn) +
                            Vector3(0.0f, setData.searchHeightOffset, 0.0f);

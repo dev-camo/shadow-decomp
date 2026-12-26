@@ -115,7 +115,7 @@ Weight::Weight(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     {
         Vector3 pressSize = s_pressSize;
         boost::shared_ptr<CharaColliBase> probe = WorldSingleton::Instance()->fn_800C7C34(
-            m_charInfo, pressSize, 4, 7, 0, lbl_805E07A0, lbl_805E07B8, ROTATE_ORDER_XYZ);
+            m_charInfo, pressSize, 4, 7, 0, g_zeroVector, g_zeroRotation, ROTATE_ORDER_XYZ);
         m_pressHandle = fn_8015B8C4(probe);
 
         m_pressHandle->field_0x0 =
@@ -126,7 +126,7 @@ Weight::Weight(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
         Vector3 triggerSize = s_triggerSize;
         boost::shared_ptr<CharaColliBase> probe = WorldSingleton::Instance()->fn_800C7D04(
             m_charInfo->m_position, triggerSize, m_charInfo->m_rotation, ROTATE_ORDER_ZXY, 0x40000,
-            7, 0, lbl_805EE698, lbl_805E07A0, lbl_805E07B8, ROTATE_ORDER_XYZ);
+            7, 0, lbl_805EE698, g_zeroVector, g_zeroRotation, ROTATE_ORDER_XYZ);
         m_triggerHandle = fn_8015B8C4(probe);
 
         m_triggerHandle->field_0x0 =
@@ -293,7 +293,7 @@ void Weight::UpdateModelMatrix() {
     if (m_model.get() != 0) {
         Matrix34 matrix;
 
-        matrix = lbl_805E0720;
+        matrix = g_identityMatrix;
         matrix.Translate(m_charInfo->m_position);
         matrix.RotateY(m_charInfo->m_rotation.y);
 

@@ -43,7 +43,7 @@ void CameraShake::Apply(UnkCameraModePoints_8000AA70 *view, float dt) {
     }
 
     const Vector3 &up = view->m_up;
-    Vector3 offset(lbl_805E07A0);
+    Vector3 offset(g_zeroVector);
     switch (m_stepMode) {
     case STEP_EXTREMES:
         /* More than half a period per frame: alternate between the two extremes. */

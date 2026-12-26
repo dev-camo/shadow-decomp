@@ -15,7 +15,7 @@ using Sonicteam::System::Geometry::Line;
 
 Quat RotationToQuat(const UnkRotation3 *rotation, RotateOrder order) {
     Matrix34 matrix;
-    matrix = lbl_805E0720;
+    matrix = g_identityMatrix;
 
     switch (order) {
     case ROTATE_ORDER_XYZ:
@@ -246,7 +246,7 @@ UnkRotation3 ZAxisToRotation(const Vector3 *direction) {
         rotation.x = std::atan2(-direction->y * reference, direction->z);
     }
     if (reference < 0.0f) {
-        rotation.x += (rotation.x < 0.0f) ? lbl_805FAD38 : -lbl_805FAD38;
+        rotation.x += (rotation.x < 0.0f) ? g_pi : -g_pi;
     }
     rotation.z = 0.0f;
     return rotation;
@@ -275,7 +275,7 @@ UnkRotation2 ZAxisToAngles(const Vector3 &direction) {
         pitch = std::atan2(-direction.y * reference, direction.z);
     }
     if (reference < 0.0f) {
-        pitch += (pitch < 0.0f) ? lbl_805FAD38 : -lbl_805FAD38;
+        pitch += (pitch < 0.0f) ? g_pi : -g_pi;
     }
     rotation.x = pitch;
     rotation.y = yaw;
@@ -310,12 +310,12 @@ UnkRotation3 ForwardUpToRotationXYZ(const Vector3 *forward, const Vector3 *up) {
     if (std::fabs(cross.x) > std::fabs(cross.y)) {
         rotation.y = std::atan2(-cross.z * cosine, cross.x);
         if (cosine < 0.0f) {
-            rotation.y += (rotation.y < 0.0f) ? lbl_805FAD38 : -lbl_805FAD38;
+            rotation.y += (rotation.y < 0.0f) ? g_pi : -g_pi;
         }
     } else {
         rotation.y = std::atan2(-cross.z * sine, cross.y);
         if (sine < 0.0f) {
-            rotation.y += (rotation.y < 0.0f) ? lbl_805FAD38 : -lbl_805FAD38;
+            rotation.y += (rotation.y < 0.0f) ? g_pi : -g_pi;
         }
     }
 

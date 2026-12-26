@@ -193,14 +193,14 @@ class EggMecaModeCtrlUnit_WAIT : public EggMecaCtrlUnit {
     bool IsTargetInLaserAngle() {
         return std::fabs(NormalizeAngle(m_eggMecaParam->m_targetAngle -
                                         m_eggMecaParam->m_charInfo->m_rotation.y)) <
-               0.5f * m_eggMecaParam->m_params.laserAngle * (lbl_805FAD38 / 180.0f);
+               0.5f * m_eggMecaParam->m_params.laserAngle * (g_pi / 180.0f);
     }
 
     /* Whether the boss faces m_targetAngle within half of m_params.frontAngle degrees. */
     bool IsTargetInFront() {
         return std::fabs(NormalizeAngle(m_eggMecaParam->m_targetAngle -
                                         m_eggMecaParam->m_charInfo->m_rotation.y)) <
-               0.5f * m_eggMecaParam->m_params.frontAngle * (lbl_805FAD38 / 180.0f);
+               0.5f * m_eggMecaParam->m_params.frontAngle * (g_pi / 180.0f);
     }
 
     /* Stage 310 (behaviour from the body): once m_timer is zero, dashes (MODE_DASH, keeping the
@@ -215,7 +215,7 @@ class EggMecaModeCtrlUnit_WAIT : public EggMecaCtrlUnit {
                 if (m_eggMecaParam->m_targetDistance < m_eggMecaParam->m_params.dashDistance &&
                     std::fabs(NormalizeAngle(m_eggMecaParam->m_targetAngle -
                                              m_eggMecaParam->m_charInfo->m_rotation.y)) <
-                        0.125f * lbl_805FAD38) {
+                        0.125f * g_pi) {
                     m_eggMecaParam->field_0x14 = EggMecaModeCtrlUnit::MODE_DASH;
                     m_eggMecaParam->m_dashStartPosition = m_eggMecaParam->m_charInfo->m_position;
                 } else if (m_eggMecaParam->m_targetDistance >=
@@ -231,7 +231,7 @@ class EggMecaModeCtrlUnit_WAIT : public EggMecaCtrlUnit {
             if (m_eggMecaParam->m_targetDistance < m_eggMecaParam->m_params.dashDistance &&
                 std::fabs(NormalizeAngle(m_eggMecaParam->m_targetAngle -
                                          m_eggMecaParam->m_charInfo->m_rotation.y)) <
-                    0.125f * lbl_805FAD38) {
+                    0.125f * g_pi) {
                 m_eggMecaParam->field_0x14 = EggMecaModeCtrlUnit::MODE_DASH;
                 m_eggMecaParam->m_dashStartPosition = m_eggMecaParam->m_charInfo->m_position;
             } else if (m_eggMecaParam->m_targetDistance >= m_eggMecaParam->m_params.shootDistance) {
@@ -428,7 +428,7 @@ class EggMecaModeCtrlUnit_DASH : public EggMecaCtrlUnit {
     /* Drives the boss along its heading at m_params.dashAcceleration (IntegrateMotion with
      * m_params.dashDrag), checks for the end of the dash and plays sound 0x7C2F. */
     virtual bool Update(float arg) {
-        Vector3 velocity(lbl_805E07A0);
+        Vector3 velocity(g_zeroVector);
         fn_801F8040(&velocity.x, &velocity.z, m_eggMecaParam->m_charInfo->m_rotation.y,
                     -m_eggMecaParam->m_params.dashAcceleration);
         m_eggMecaParam->m_charInfo->m_velocity.y = 0.0f;
@@ -452,7 +452,7 @@ class EggMecaModeCtrlUnit_DASH : public EggMecaCtrlUnit {
             std::fabs(NormalizeAngle(param->m_targetAngle - param->m_charInfo->m_rotation.y));
         if ((m_eggMecaParam->m_targetPosition - m_eggMecaParam->m_charInfo->m_position)
                     .LengthSquared() <= reach * reach &&
-            turn <= 0.5f * m_eggMecaParam->m_params.jumpAngle * (lbl_805FAD38 / 180.0f)) {
+            turn <= 0.5f * m_eggMecaParam->m_params.jumpAngle * (g_pi / 180.0f)) {
             m_eggMecaParam->field_0x14 = EggMecaModeCtrlUnit::MODE_ATK_JUMP;
             return;
         }
@@ -613,7 +613,7 @@ class EggMecaModeCtrlUnit_ATK_BOMB : public EggMecaCtrlUnit {
         m_eggMecaParam->m_turnSpeedDegrees = m_eggMecaParam->m_params.turnSpeed;
         if (m_eggMecaParam->m_params.bombCount > 0) {
             float speed;
-            float step = 2.0f * lbl_805FAD38 / m_eggMecaParam->m_params.bombCount;
+            float step = 2.0f * g_pi / m_eggMecaParam->m_params.bombCount;
             if (m_eggMecaParam->field_0x24 < 0.5f * m_eggMecaParam->field_0x8) {
                 speed = m_eggMecaParam->m_params.bombAngularSpeed;
             } else {

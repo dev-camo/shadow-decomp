@@ -101,7 +101,7 @@ void SetSeOneShot::CreateCollision() {
     switch (m_params.rangeType) {
     case 0:
         m_probe = WorldSingleton::Instance()->fn_800C7DEC(m_charInfo, m_params.colliParam0, 0x50100,
-                                                          0x10, 0, lbl_805E07A0);
+                                                          0x10, 0, g_zeroVector);
         break;
     case 1: {
         /* Named: the original builds the half extents before the weak pointer argument. */
@@ -109,18 +109,18 @@ void SetSeOneShot::CreateCollision() {
 
         m_probe =
             WorldSingleton::Instance()->fn_800C7C34(m_charInfo, halfExtents, 0x50100, 0x10, 0,
-                                                    lbl_805E07A0, lbl_805E07B8, ROTATE_ORDER_XYZ);
+                                                    g_zeroVector, g_zeroRotation, ROTATE_ORDER_XYZ);
         break;
     }
     case 2:
         m_probe = WorldSingleton::Instance()->fn_800C78D4(
-            m_charInfo, 0x50100, 0x10, 0, lbl_805E07A0, lbl_805E07B8, ROTATE_ORDER_XYZ,
+            m_charInfo, 0x50100, 0x10, 0, g_zeroVector, g_zeroRotation, ROTATE_ORDER_XYZ,
             m_params.colliParam2, m_params.colliParam0);
         break;
     case 3:
         m_probe = WorldSingleton::Instance()->fn_800C7A84(
-            m_charInfo, m_params.colliParam2, m_params.colliParam0, 0x50100, 0x10, 0, lbl_805E07A0,
-            lbl_805E07B8, ROTATE_ORDER_XYZ);
+            m_charInfo, m_params.colliParam2, m_params.colliParam0, 0x50100, 0x10, 0, g_zeroVector,
+            g_zeroRotation, ROTATE_ORDER_XYZ);
         break;
     default:
         m_probe.reset();

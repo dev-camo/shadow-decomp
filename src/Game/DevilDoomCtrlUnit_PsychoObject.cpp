@@ -361,7 +361,7 @@ DevilDoomCtrlUnit_PsychoObject::DevilDoomCtrlUnit_PsychoObject(DevilDoomVarParam
     m_spin.y = RandomFloat() * DegreesToRadians(360.0f);
     m_spin.z = RandomFloat() * DegreesToRadians(360.0f);
     m_spin = m_spin.Normalized() * DegreesToRadians(m_devilDoomParam->m_params.field_0x5C);
-    m_spinAcceleration = lbl_805E07A0;
+    m_spinAcceleration = g_zeroVector;
 
     m_bobPeriod = m_devilDoomParam->m_params.field_0x60;
     m_bobHeight = m_devilDoomParam->m_params.field_0x64;
@@ -522,7 +522,7 @@ bool DevilDoomCtrlUnit_PsychoObject::Update(float arg) {
             }
         }
 
-        m_velocity = lbl_805E07A0;
+        m_velocity = g_zeroVector;
         m_velocity.y = m_devilDoomParam->m_params.field_0x48 * RandomFloat();
         m_link.m_state = 1;
         break;
@@ -536,7 +536,7 @@ bool DevilDoomCtrlUnit_PsychoObject::Update(float arg) {
                 m_spin.Normalized() * DegreesToRadians(m_devilDoomParam->m_params.field_0x70);
         }
         m_spin += arg * m_spinAcceleration;
-        m_velocity = lbl_805E07A0;
+        m_velocity = g_zeroVector;
         break;
     case 3: {
         m_velocity = m_devilDoomParam->field_0x1D4 - m_position;
@@ -668,7 +668,7 @@ bool DevilDoomCtrlUnit_PsychoObject::Update(float arg) {
     m_rotation.z += arg * m_spin.z;
 
     Matrix34 matrix;
-    matrix = lbl_805E0720;
+    matrix = g_identityMatrix;
     matrix.Translate(m_position);
     matrix.RotateZ(m_rotation.z);
     matrix.RotateY(m_rotation.y);
@@ -730,14 +730,13 @@ Vector3 DevilDoomCtrlUnit_PsychoObject::GetOrbitPosition() {
     Vector3 position(0.0f, 0.0f, -m_radius);
     Matrix34 matrix;
 
-    matrix = lbl_805E0720;
+    matrix = g_identityMatrix;
     matrix.Translate(m_devilDoomParam->m_charInfo->m_position);
     matrix.RotateY(m_devilDoomParam->field_0x1EC + m_link.m_angle);
     position = matrix * position;
     position.y += m_height;
     position.y =
-        m_bobHeight * std::sin(2.0f * (lbl_805FAD38 * ((m_time + m_bobPhase) / m_bobPeriod))) +
-        position.y;
+        m_bobHeight * std::sin(2.0f * (g_pi * ((m_time + m_bobPhase) / m_bobPeriod))) + position.y;
     return position;
 }
 

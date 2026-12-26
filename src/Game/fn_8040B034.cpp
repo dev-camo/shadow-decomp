@@ -249,7 +249,7 @@ void Matrix34::Scale(float x, float y, float z) {
 }
 
 void Matrix34::SetIdentity() {
-    *this = lbl_805E0720;
+    *this = g_identityMatrix;
 }
 
 Vector3 Matrix34::TransformPoint(const Vector3 &point) const {
@@ -347,5 +347,5 @@ Matrix34 Matrix34::Translation(const Vector3 &offset) {
 }
 
 /* The two matrices are made at startup (a __sinit_ function and a .ctors entry). */
-Matrix34 lbl_805E0720(1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f);
-Matrix34 lbl_805E0750(0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
+Matrix34 g_identityMatrix(1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f);
+Matrix34 g_zeroMatrix(0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f);

@@ -130,7 +130,7 @@ void Move::SelectNormalGoal() {
         boost::shared_ptr<Npc> npc = m_work->m_npc.lock();
         boost::shared_ptr<CharInfo> partner = m_work->m_partner.lock();
         boost::shared_ptr<CharInfo> target = m_work->m_target.lock();
-        if (IsWithinAngleXZ(partner, target, 90.0f * (lbl_805FAD38 / 180.0f)) &&
+        if (IsWithinAngleXZ(partner, target, 90.0f * (g_pi / 180.0f)) &&
             DistanceXZ(partner, target) < m_work->m_params->field_0xC4) {
             m_work->m_moveGoal =
                 TransformOffsetXZ(partner, Vector3(0.0f, 0.0f, MetersToUnits(-5.0f)));

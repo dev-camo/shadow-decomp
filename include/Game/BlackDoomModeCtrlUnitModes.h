@@ -208,7 +208,7 @@ class BlackDoomModeCtrlUnit_ATK_DISK : public BlackDoomCtrlUnit {
 
     /* Places the two hands at their offsets from the boss, turned with it (name inferred). */
     void UpdateHands() {
-        Matrix34 matrix(lbl_805E0720);
+        Matrix34 matrix(g_identityMatrix);
         matrix.Translate(m_blackDoomParam->m_charInfo->m_position);
         matrix.RotateY(m_blackDoomParam->m_charInfo->m_rotation.y);
         Vector3 offsets[2] = {
@@ -272,7 +272,7 @@ class BlackDoomModeCtrlUnit_ATK_METEOR : public BlackDoomCtrlUnit {
 
     /* Places the five points at their offsets from the boss, turned with it (name inferred). */
     void UpdatePoints() {
-        Matrix34 matrix(lbl_805E0720);
+        Matrix34 matrix(g_identityMatrix);
         matrix.Translate(m_blackDoomParam->m_charInfo->m_position);
         matrix.RotateY(m_blackDoomParam->m_charInfo->m_rotation.y);
         Vector3 offsets[5] = {

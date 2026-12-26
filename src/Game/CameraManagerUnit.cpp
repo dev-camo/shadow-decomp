@@ -90,7 +90,7 @@ void CameraManagerUnit::Update(float dt) {
 
     field_0xF8.field_0x34 = m_view.m_start - field_0xF8.field_0x0.m_start;
     if (IsNearZero(dt)) {
-        field_0xF8.field_0x34 = lbl_805E07A0;
+        field_0xF8.field_0x34 = g_zeroVector;
     } else {
         field_0xF8.field_0x34 = m_view.m_start - field_0xF8.field_0x0.m_start;
         field_0xF8.field_0x34 = field_0xF8.field_0x34 * (1.0f / dt);
@@ -178,7 +178,7 @@ void CameraManagerUnit::RemoveRequest(CameraRequest *request) {
 }
 
 CameraManagerUnit::CameraManagerUnit(int index)
-    : m_enabled(false), m_index(index), m_viewMatrix(lbl_805E0720), m_matrix(lbl_805E0720),
+    : m_enabled(false), m_index(index), m_viewMatrix(g_identityMatrix), m_matrix(g_identityMatrix),
       field_0xD0(0), m_targetInfo(NULL) {
     m_modes.clear();
     m_requests.clear();

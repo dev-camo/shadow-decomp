@@ -45,7 +45,7 @@ SetBaseDoor::SetBaseDoor(Task *parent, SetAdapter *owner) : Gadget(parent, owner
         Vector3 center(m_params.x, m_params.y + m_params.height, m_params.z);
         Vector3 size(m_params.width, m_params.height, m_params.depth);
         boost::shared_ptr<CharaColliBase> probe = WorldSingleton::Instance()->fn_800C7C34(
-            m_charInfo, size, 0x40000, 10, 0, center, lbl_805E07B8, ROTATE_ORDER_XYZ);
+            m_charInfo, size, 0x40000, 10, 0, center, g_zeroRotation, ROTATE_ORDER_XYZ);
 
         m_handle = fn_8015B8C4(probe);
         m_handle->field_0x0 =
@@ -222,7 +222,7 @@ void SetBaseDoor::UpdateModelMatrix() {
     if (m_model.get() != 0 && m_motionModel.get() != 0) {
         Matrix34 matrix;
 
-        matrix = lbl_805E0720;
+        matrix = g_identityMatrix;
         matrix.Translate(m_charInfo->m_position);
         matrix.RotateY(m_charInfo->m_rotation.y);
         m_model->SetMatrix(&matrix);

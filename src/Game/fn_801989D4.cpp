@@ -18,7 +18,7 @@ void SoldierCommonBase::fn_80198B5C() {
     offset.x = RandomRange(-field_0x284, field_0x284);
     offset.y = 0.0f;
     offset.z = 0.0f;
-    offset = RotateY(offset, RandomRange(0.0f, lbl_805FAD38));
+    offset = RotateY(offset, RandomRange(0.0f, g_pi));
     offset += *fn_80198BD8(this);
 }
 

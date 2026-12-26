@@ -77,13 +77,13 @@ class EnemyAttack {
   private:
     /* Forgets the request id and drops the probe reference (name inferred). */
     void Reset();
-    /* Drops any probe reference, creates a probe whose range is params.shape for params.owner, placed at
-     * lbl_805E07A0 with the rotation lbl_805E07B8 until SetPosition moves it, and, when its attack
-     * object exists, gives that object the two callbacks below (name inferred). Requires a
-     * supported params.shape.kind with readable data of that kind, and allocations that succeed:
-     * the probe factory uses its new object (0x800C8768), CharaColliBody::UnkSlot31 reads the
-     * range made for it, and fn_800C4374 receives the new probe without a null test and uses its
-     * own allocation (0x800C43E0). The later m_attack test cannot recover from those failures. */
+    /* Drops any probe reference, creates a probe whose range is params.shape for params.owner,
+     * placed at g_zeroVector with the rotation g_zeroRotation until SetPosition moves it, and, when
+     * its attack object exists, gives that object the two callbacks below (name inferred). Requires
+     * a supported params.shape.kind with readable data of that kind, and allocations that succeed:
+     * the probe factory uses its new object (0x800C8768), CharaColliBody::UnkSlot31 reads the range
+     * made for it, and fn_800C4374 receives the new probe without a null test and uses its own
+     * allocation (0x800C43E0). The later m_attack test cannot recover from those failures. */
     void CreateCollision(const EnemyAttackParams &params);
     /* Resets m_colli through fn_800C78B0 when it holds a probe; other holders can keep the probe
      * and its attack object alive (name inferred). */

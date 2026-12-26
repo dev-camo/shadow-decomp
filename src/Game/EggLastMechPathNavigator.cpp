@@ -28,7 +28,7 @@ void PathNavigator::SelectDirection(const Vector3 &direction) {
 }
 
 void PathNavigator::SampleNextPoint(Vector3 *outPosition, Vector3 *outDirection) {
-    if (!m_path.FindNearestOnLink(&m_mech->m_position, &lbl_805E07A0, 0, 0.0f)) {
+    if (!m_path.FindNearestOnLink(&m_mech->m_position, &g_zeroVector, 0, 0.0f)) {
         return;
     }
     Vector3 pathPosition = m_path.GetPosition();

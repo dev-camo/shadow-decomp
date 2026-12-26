@@ -80,11 +80,11 @@ void PlayerTargetBase::SetLookAtPosition(const Vector3 &position, float duration
 }
 
 Vector3 PlayerTargetBase::GetLookAtPosition() {
-    return lbl_805E07A0;
+    return g_zeroVector;
 }
 
 Vector3 PlayerTargetBase::GetAimPosition() {
-    return lbl_805E07A0;
+    return g_zeroVector;
 }
 
 boost::weak_ptr<Target> PlayerTargetBase::GetWeaponTarget() {

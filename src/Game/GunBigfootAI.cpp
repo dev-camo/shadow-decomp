@@ -234,8 +234,7 @@ void EnemyAIState_GunBigfootAI_WaitHovering::Update() {
                 }
             }
             Vector3 offset = m_ai->m_enemy->field_0x48 - *fn_8017C690(m_ai->m_enemy);
-            float sway =
-                amplitude * std::sin(0.5f * m_ai->m_hoverSwingOffset * lbl_805FAD38 / amplitude);
+            float sway = amplitude * std::sin(0.5f * m_ai->m_hoverSwingOffset * g_pi / amplitude);
             offset -= RotateY(Vector3(sway, 0.0f, 0.0f), fn_80183EAC(m_ai->m_enemy)->y);
             if (offset.Length() > 2.0f * step) {
                 offset.Normalize();

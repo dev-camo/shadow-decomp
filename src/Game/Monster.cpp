@@ -28,8 +28,8 @@ using SonicteamUSA::System::CharaColli::CharaColliAttack;
 
 /* The half extents of the box probe (fn_800C7C34's halfExtents), 6 by 6 by 0.5 metres. */
 static Vector3 s_probeHalfExtents(MetersToUnits(6.0f), MetersToUnits(6.0f), MetersToUnits(0.5f));
-/* The vector the constructor passes as fn_800C7C34's arg6, where ElecCircuitColli passes the zero
- * vector lbl_805E07A0 (not understood). */
+/* The vector the constructor passes as fn_800C7C34's arg6, where ElecCircuitColli passes
+ * g_zeroVector (not understood). */
 static Vector3 s_probeVector(0.0f, MetersToUnits(-5.0f), MetersToUnits(-6.0f));
 /* The absolute z of s_probeVector (60), which UpdateBody subtracts from the character's
  * distance. */
@@ -80,7 +80,7 @@ Monster::Monster(Task *parent, SetAdapter *owner)
 
     m_probe =
         WorldSingleton::Instance()->fn_800C7C34(m_charInfo, s_probeHalfExtents, 0x10120, 6, 0,
-                                                s_probeVector, lbl_805E07B8, ROTATE_ORDER_XYZ);
+                                                s_probeVector, g_zeroRotation, ROTATE_ORDER_XYZ);
 
     {
         boost::shared_ptr<CharaColliAttack> attack =
@@ -154,7 +154,7 @@ void Monster::UpdateBody(float dt) {
     case 2: {
         Matrix34 matrix;
 
-        matrix = lbl_805E0720;
+        matrix = g_identityMatrix;
         matrix.Translate(m_charInfo->m_position);
         matrix.RotateZ(m_charInfo->m_rotation.z);
         matrix.RotateX(m_charInfo->m_rotation.x);
@@ -303,7 +303,7 @@ void Monster::ReadOwner(SetAdapter *owner) {
 void Monster::UpdateModelMatrix() {
     Matrix34 matrix;
 
-    matrix = lbl_805E0720;
+    matrix = g_identityMatrix;
     matrix.Translate(m_charInfo->m_position);
     matrix.RotateZ(m_charInfo->m_rotation.z);
     matrix.RotateX(m_charInfo->m_rotation.x);

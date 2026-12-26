@@ -4,7 +4,7 @@
 
 #include <cmath>
 
-Vector3 lbl_805E07A0(0.0f, 0.0f, 0.0f);
+Vector3 g_zeroVector(0.0f, 0.0f, 0.0f);
 
 void Vector3::Add(const Vector3 &other) {
     x += other.x;
@@ -38,7 +38,7 @@ float Vector3::Normalize() {
     float length = Length();
 
     if (length < 1e-6f) {
-        *this = lbl_805E07A0;
+        *this = g_zeroVector;
         return 0.0f;
     }
 

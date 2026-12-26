@@ -130,7 +130,7 @@ class TVehicleBase : public CharInfo {
     /* Sends a new Player::StartJumpCommand (with 4, and the direction when it is not null) to the
      * character info at 0x80 unless it has expired (0x801B6030). */
     void fn_801B6030(const Vector3 *direction);
-    /* Returns GetVelocity of the CharaColliMove at 0x7C, or lbl_805E07A0 when there is none
+    /* Returns GetVelocity of the CharaColliMove at 0x7C, or g_zeroVector when there is none
      * (0x801B6108). */
     Vector3 fn_801B6108() const;
     /* Returns GetRecord of the CharaColliMove at 0x7C, or null when there is none

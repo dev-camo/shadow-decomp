@@ -131,7 +131,7 @@ void SomethingHang::Update(float dt) {
 
 Vector3 SomethingHang::GetHangOffset() const {
     Matrix34 matrix;
-    matrix = lbl_805E0720;
+    matrix = g_identityMatrix;
     matrix.RotateY(m_angles->y);
     matrix.RotateX(m_angles->x);
     matrix.RotateZ(m_angles->z);

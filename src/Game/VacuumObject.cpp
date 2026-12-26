@@ -238,7 +238,7 @@ Matrix34 VacuumObject::GetDefaultTargetMatrix() {
     //! @bug When both the weapon and the character info have expired, the function returns
     //! without writing its result, and the callers copy whatever the result holds.
 #ifndef SHADOW_MATCHING
-    return lbl_805E0720;
+    return g_identityMatrix;
 #endif
 }
 

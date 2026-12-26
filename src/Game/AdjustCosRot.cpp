@@ -19,7 +19,7 @@ using SonicteamUSA::System::Camera::CameraAdjust;
 using SonicteamUSA::System::Camera::CameraMode;
 
 UnkEntryPart_801CFA4C::UnkEntryPart_801CFA4C()
-    : field_0x34(lbl_805E07A0), field_0x40(lbl_805E07A0) {}
+    : field_0x34(g_zeroVector), field_0x40(g_zeroVector) {}
 
 UnkEntryPart_801CFA4C::~UnkEntryPart_801CFA4C() {}
 
@@ -113,7 +113,7 @@ void AdjustCosRot::UnkSlot2(CameraMode *mode, float) {
  * and calls this only while field_0xA4 is 1. fn_8000AF74 sets field_0xA4 to 2 when that float is
  * less than or equal to 0.0f, so arg1 is positive here and the division is not by zero. */
 float AdjustCosRot::UnkSlot3(float arg0, float arg1) {
-    float wave = std::cos(lbl_805FAD38 * (arg0 / arg1));
+    float wave = std::cos(g_pi * (arg0 / arg1));
     return 1.0f - 0.5f * (1.0f + wave);
 }
 

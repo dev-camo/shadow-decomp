@@ -241,7 +241,7 @@ Vector3 EnemyDispCommon::fn_8019B3BC() {
         result = field_0x14->GetMovement() * field_0x3C;
         return result;
     }
-    return lbl_805E07A0;
+    return g_zeroVector;
 }
 
 void EnemyDispCommon::fn_80188E0C(float value) {
@@ -258,7 +258,7 @@ Vector3 EnemyDispCommon::fn_8019B3DC() {
         result = field_0x14->GetPosition();
         return result;
     }
-    return lbl_805E07A0;
+    return g_zeroVector;
 }
 
 void EnemyDispCommon::fn_8017F234(bool flag) {

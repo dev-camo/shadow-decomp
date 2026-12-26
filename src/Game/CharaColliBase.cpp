@@ -107,7 +107,7 @@ Vector3 CharaColliBase::UnkSlot6(u32 selector) {
     if (range != NULL) {
         return range->UnkSlot1();
     }
-    return lbl_805E07A0;
+    return g_zeroVector;
 }
 
 void CharaColliBase::UnkSlot17(const Vector3 *vector, u32 selector) {

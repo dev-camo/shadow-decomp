@@ -54,7 +54,7 @@ TornadoCollision::TornadoCollision(Task *parent, SetAdapter *owner) : Task(paren
         m_owner->GetParams(&m_radius, sizeof(m_radius));
         m_owner->GetComId(&m_comId);
         m_target = WorldSingleton::Instance()->fn_800C7EA8(m_position, m_radius, 0x40100, 10, 0,
-                                                           lbl_805EE698, lbl_805E07A0);
+                                                           lbl_805EE698, g_zeroVector);
     }
 }
 

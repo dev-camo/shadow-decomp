@@ -374,7 +374,7 @@ void ShadowWeapon::OnIKEvent(IKEventArgs &args) {
     Matrix34 matrix;
     MotionMatrixToMatrix34(&matrix, args.param->matrix);
 
-    float angle = m_gripAngle * (lbl_805FAD38 / 180.0f);
+    float angle = m_gripAngle * (g_pi / 180.0f);
     Vector3 position;
     position = RotateY(m_gripOffset, angle + m_owner->m_target->GetSideAngle());
     position = m_owner->m_target->TransformToWorld(position);

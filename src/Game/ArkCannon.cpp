@@ -203,7 +203,7 @@ void ArkCannon::SetupModel() {
 void ArkCannon::UpdateModelMatrix() {
     Matrix34 matrix;
 
-    matrix = lbl_805E0720;
+    matrix = g_identityMatrix;
     matrix.Translate(m_charInfo->m_position);
     matrix.RotateY(m_charInfo->m_rotation.y);
     matrix.RotateX(m_charInfo->m_rotation.x);
@@ -250,7 +250,7 @@ bool ArkCannon::TurnToTarget(boost::shared_ptr<CharInfo> target, float dt) {
     /* The owner's rotation turns the up direction. */
     UnkRotation3 ownerRotation;
     m_owner->GetRotation(&ownerRotation);
-    Matrix34 ownerMatrix = lbl_805E0720;
+    Matrix34 ownerMatrix = g_identityMatrix;
     ownerMatrix.RotateY(ownerRotation.y);
     ownerMatrix.RotateX(ownerRotation.x);
     ownerMatrix.RotateZ(ownerRotation.z);
@@ -258,7 +258,7 @@ bool ArkCannon::TurnToTarget(boost::shared_ptr<CharInfo> target, float dt) {
     up = ownerMatrix * up;
 
     /* The cannon's rotation turns the forward direction. */
-    Matrix34 matrix = lbl_805E0720;
+    Matrix34 matrix = g_identityMatrix;
     matrix.RotateY(m_charInfo->m_rotation.y);
     matrix.RotateX(m_charInfo->m_rotation.x);
     matrix.RotateZ(m_charInfo->m_rotation.z);
@@ -307,7 +307,7 @@ void ArkCannon::Fire(u32 index, boost::shared_ptr<CharInfo> target) {
             lockon->CreateMark();
 
             UnkParams_80051D10 params(boost::weak_ptr<CharInfo>(m_charInfo), lockon, 1, &matrix,
-                                      &lbl_805E07A0);
+                                      &g_zeroVector);
             lbl_8051DDC8.create(&params);
         }
     }

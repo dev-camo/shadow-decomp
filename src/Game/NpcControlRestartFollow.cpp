@@ -79,7 +79,7 @@ Vector3 GetRestartPosition(const boost::weak_ptr<PlayerBase> &character, int ind
         }
         return npc->m_position;
     }
-    return lbl_805E07A0;
+    return g_zeroVector;
 }
 
 /* NpcRestartFollow (class name from RTTI, with Player::Control::ControlBase as its only base): lets

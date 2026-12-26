@@ -7,8 +7,8 @@
  * static initialisers convert angles. Each is defined in a file of its own. The header name and
  * the constants' names are not original. */
 
-/* pi */
-extern const float lbl_805FAD38;
+/* pi (name inferred). */
+extern const float g_pi;
 
 /* 30000.0f, the maximum of the hero and the dark gauge (HeroDarkGauges.h). Its readers convert it
  * to an integer. */

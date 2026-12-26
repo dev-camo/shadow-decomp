@@ -120,7 +120,7 @@ void GoalRing::UpdatePositions() {
     if (m_model.get() != 0) {
         Matrix34 matrix;
 
-        matrix = lbl_805E0720;
+        matrix = g_identityMatrix;
         matrix.Translate(m_charInfo->m_position);
         m_model->SetMatrix(&matrix);
     }

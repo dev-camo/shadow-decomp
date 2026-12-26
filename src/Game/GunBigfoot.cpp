@@ -333,7 +333,7 @@ void GunBigfoot::FireVulcan() {
         Vector3 direction(0.0f, 0.0f, -1.0f);
         direction = frame->TransformDirection(direction);
         UnkParams_80051D10 params(boost::weak_ptr<CharInfo>(fn_8017D014(m_enemy)), 1, position,
-                                  direction, lbl_805E07A0);
+                                  direction, g_zeroVector);
         fn_80051C34(s_weaponKinds[m_setData.weaponType], params);
         AudioManager::Instance()->Play(0x200C, &position, 0, SE_OPTION_POSITION);
     }
@@ -362,7 +362,7 @@ void GunBigfoot::FireMissile() {
                 }
             }
             UnkParams_80051D10 params(boost::weak_ptr<CharInfo>(fn_8017D014(m_enemy)), target, 1,
-                                      position, direction, lbl_805E07A0);
+                                      position, direction, g_zeroVector);
             lbl_8051DDB4.create(&params);
         }
         if (++m_missileIndex >= 8) {

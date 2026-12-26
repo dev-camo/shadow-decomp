@@ -143,18 +143,18 @@ Homing::Homing(const UnkParams_80051D10 &params, int kind, float range)
     float speed;
     if (m_kind == 4) {
         speed = s_kind4Speed;
-        m_turnRate = s_kind4TurnRate * (lbl_805FAD38 / 180.0f);
-        m_turnAccel = s_kind4TurnAccel * (lbl_805FAD38 / 180.0f);
+        m_turnRate = s_kind4TurnRate * (g_pi / 180.0f);
+        m_turnAccel = s_kind4TurnAccel * (g_pi / 180.0f);
         m_flags.Set(2);
     } else if (field_0x28 == 0 && !g_gameState.currentStage.isTwoPlayer) {
         speed = s_group0Speed;
-        m_turnRate = s_group0TurnRate * (lbl_805FAD38 / 180.0f);
-        m_turnAccel = s_group0TurnAccel * (lbl_805FAD38 / 180.0f);
+        m_turnRate = s_group0TurnRate * (g_pi / 180.0f);
+        m_turnAccel = s_group0TurnAccel * (g_pi / 180.0f);
         m_flags.Set(2);
     } else {
         speed = s_defaultSpeed;
-        m_turnRate = s_defaultTurnRate * (lbl_805FAD38 / 180.0f);
-        m_turnAccel = s_defaultTurnAccel * (lbl_805FAD38 / 180.0f);
+        m_turnRate = s_defaultTurnRate * (g_pi / 180.0f);
+        m_turnAccel = s_defaultTurnAccel * (g_pi / 180.0f);
         m_flags.Set(1);
     }
 

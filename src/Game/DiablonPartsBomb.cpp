@@ -122,7 +122,7 @@ void Bomb::StartGroundEffect() {
 void Bomb::Explode() {
     UnkWorld_80021B08 *world = WorldSingleton::Instance();
 
-    m_probe = world->fn_800C7EA8(lbl_805E07A0, 0.0f, 0x40000, 6, 0, m_diablon, lbl_805E07A0);
+    m_probe = world->fn_800C7EA8(g_zeroVector, 0.0f, 0x40000, 6, 0, m_diablon, g_zeroVector);
 
     if (m_probe.get() != 0) {
         m_probe->SetField0x2C(1);

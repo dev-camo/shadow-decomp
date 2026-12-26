@@ -40,6 +40,7 @@ inline Vector2 operator*(const Vector2 &vector, float factor) {
     return Vector2::Product(vector, factor);
 }
 
-extern Vector2 lbl_805F1358; /* zero */
+/* The vector (0, 0), built at startup (name inferred). */
+extern Vector2 g_zeroVector2;
 
 #endif

@@ -210,17 +210,17 @@ Vector3 EnemyRender::GetNodePosition(int nodeId) {
     if (mat != NULL) {
         return GetTranslation(mat);
     }
-    return lbl_805E07A0;
+    return g_zeroVector;
 }
 
 Vector3 EnemyRender::GetMovement() {
-    Vector3 v(lbl_805E07A0);
+    Vector3 v(g_zeroVector);
     m_impl->GetMotion()->fn_801A469C(&v);
     return v;
 }
 
 Vector3 EnemyRender::GetPosition() {
-    Vector3 v(lbl_805E07A0);
+    Vector3 v(g_zeroVector);
     m_impl->GetMotion()->fn_801A46C0(&v);
     return v;
 }

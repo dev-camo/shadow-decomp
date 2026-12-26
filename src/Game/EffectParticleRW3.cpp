@@ -193,12 +193,11 @@ void EffectParticleRW3::Render() {
             outputSize->y = particle->m_scale.y;
             float *outputRotation = reinterpret_cast<float *>(rotation.data);
             rotation.data += rotation.stride;
-            while (particle->m_rotation.z > lbl_805FAD38 ||
-                   particle->m_rotation.z < -lbl_805FAD38) {
+            while (particle->m_rotation.z > g_pi || particle->m_rotation.z < -g_pi) {
                 if (particle->m_rotation.z < 0.0f) {
-                    particle->m_rotation.z += 2.0f * lbl_805FAD38;
+                    particle->m_rotation.z += 2.0f * g_pi;
                 } else {
-                    particle->m_rotation.z -= 2.0f * lbl_805FAD38;
+                    particle->m_rotation.z -= 2.0f * g_pi;
                 }
             }
             *outputRotation = particle->m_rotation.z;
@@ -280,7 +279,7 @@ void EffectParticle3DRW3::Update(float deltaTime) {
                 if (m_particles[i].clump == 0) {
                     m_particles[i].clump = RpClumpClone(m_clump);
                 }
-                Matrix34 transform(lbl_805E0720);
+                Matrix34 transform(g_identityMatrix);
                 transform.Translate(particle->m_position);
                 transform.RotateZ(particle->m_rotation.z);
                 transform.RotateY(particle->m_rotation.y);
@@ -313,7 +312,7 @@ void EffectParticle3DRW3::Update(float deltaTime) {
                 if (particle == 0) {
                     return;
                 }
-                Matrix34 transform(lbl_805E0720);
+                Matrix34 transform(g_identityMatrix);
                 transform.Translate(particle->m_position);
                 transform.RotateZ(particle->m_rotation.z);
                 transform.RotateY(particle->m_rotation.y);

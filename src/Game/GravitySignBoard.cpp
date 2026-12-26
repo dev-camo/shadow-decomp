@@ -74,7 +74,7 @@ static void BuildTurnMatrix(Matrix34 *matrix, const Vector3 *direction) {
         Vector3 axis = Cross(lbl_80584360, *direction);
         *matrix = AxisAngleToMatrix(axis, AngleBetween(&lbl_80584360, direction));
     } else {
-        *matrix = lbl_805E0720;
+        *matrix = g_identityMatrix;
     }
 }
 
@@ -168,7 +168,7 @@ void GravitySignBoard::UpdateModelMatrix() {
     Matrix34 rotation;
     Matrix34 placed;
 
-    rotation = lbl_805E0720;
+    rotation = g_identityMatrix;
     m_owner->GetRotation(&m_charInfo->m_rotation);
     rotation.RotateY(m_charInfo->m_rotation.y);
     rotation.RotateX(m_charInfo->m_rotation.x);
@@ -176,7 +176,7 @@ void GravitySignBoard::UpdateModelMatrix() {
     rotation = m_turn * rotation;
     GetRotZXY(&m_charInfo->m_rotation, &rotation);
 
-    placed = lbl_805E0720;
+    placed = g_identityMatrix;
     placed.Translate(m_charInfo->m_position);
     placed = placed * rotation;
     m_model->SetMatrix(&placed);

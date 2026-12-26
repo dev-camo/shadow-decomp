@@ -71,12 +71,12 @@ Vector3 RotateByCamera(const boost::shared_ptr<Player::PlayerBase> &player, cons
     if (player->m_abilities.Test(Player::PlayerAbility::StickToGround)) {
         Matrix34 inv = player->m_normalMatrix.Inverse();
         dir = inv * dir;
-        float offset = 180.0f * (lbl_805FAD38 / 180.0f);
+        float offset = 180.0f * (g_pi / 180.0f);
         angle = std::atan2(dir.x, dir.z) - offset;
     } else {
         Matrix34 inv = player->m_upMatrix.Inverse();
         dir = inv * dir;
-        float offset = 180.0f * (lbl_805FAD38 / 180.0f);
+        float offset = 180.0f * (g_pi / 180.0f);
         angle = std::atan2(dir.x, dir.z) - offset;
     }
     return RotateY(vector, angle);
@@ -112,7 +112,7 @@ void TurnToDirection(const boost::shared_ptr<Player::PlayerBase> &player, const 
     float pitch;
     float yaw;
     GetAngleXY(localDir, &pitch, &yaw);
-    float offset = 180.0f * (lbl_805FAD38 / 180.0f);
+    float offset = 180.0f * (g_pi / 180.0f);
     yaw += offset;
     if (rate > 1.0f) {
         rate = 1.0f;
@@ -220,7 +220,7 @@ void AlignToNormal(const boost::shared_ptr<Player::PlayerBase> &player, const Ve
     player->m_normalQuat = UpToQuaternion(player->m_normal);
     player->m_normalMatrix = Matrix34::Rotation(player->m_normalQuat);
     float angle = SafeAcos(Dot(player->m_smoothNormal, player->m_normal));
-    float t = (15.0f * (lbl_805FAD38 / 180.0f)) / angle;
+    float t = (15.0f * (g_pi / 180.0f)) / angle;
     t = Min(t, 0.2f);
     player->m_smoothNormalQuat = Quat::Slerp(player->m_smoothNormalQuat, player->m_normalQuat, t);
     player->m_smoothNormalMatrix = Matrix34::Rotation(player->m_smoothNormalQuat);
@@ -233,7 +233,7 @@ bool CanStandStill(const boost::shared_ptr<Player::PlayerBase> &player) {
     bool result = false;
     if (!player->m_status.Test(Player::PlayerStatus::HasInput)) {
         float dot = Dot(player->m_worldUp, player->m_normal);
-        if (dot > std::cos(s_standStillMaxSlope * (lbl_805FAD38 / 180.0f))) {
+        if (dot > std::cos(s_standStillMaxSlope * (g_pi / 180.0f))) {
             result = true;
         }
     }

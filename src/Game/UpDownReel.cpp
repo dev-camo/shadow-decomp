@@ -86,7 +86,7 @@ UpDownReel::UpDownReel(Task *parent, SetAdapter *owner) : Gadget(parent, owner) 
     m_state = STATE_WAITING;
 
     boost::shared_ptr<CharaColliBase> probe = WorldSingleton::Instance()->fn_800C7EA8(
-        m_charInfo->m_position, 12.0f, 0x40000, 10, 0, lbl_805EE698, lbl_805E07A0);
+        m_charInfo->m_position, 12.0f, 0x40000, 10, 0, lbl_805EE698, g_zeroVector);
 
     m_handle = fn_8015B8C4(probe);
     m_handle->field_0x0 =
@@ -229,7 +229,7 @@ void UpDownReel::ResetFromOwner(SetAdapter *owner) {
      * inferred). */
     Matrix34 matrix;
 
-    matrix = lbl_805E0720;
+    matrix = g_identityMatrix;
     matrix.Translate(m_charInfo->m_position);
     matrix.Translate(0.0f, MetersToUnits(-m_params.pos), 0.0f);
     matrix.RotateY(m_charInfo->m_rotation.y);
@@ -257,7 +257,7 @@ void UpDownReel::ResetFromOwner(SetAdapter *owner) {
 
     Matrix34 launchMatrix;
 
-    launchMatrix = lbl_805E0720;
+    launchMatrix = g_identityMatrix;
     launchMatrix.Translate(m_charInfo->m_position);
     launchMatrix.Translate(0.0f, MetersToUnits(-m_ropeLength), 0.0f);
     launchMatrix.RotateY(m_charInfo->m_rotation.y);
@@ -284,7 +284,7 @@ void UpDownReel::ReadOwner(SetAdapter *owner) {
 void UpDownReel::UpdateModelMatrix() {
     Matrix34 matrix;
 
-    matrix = lbl_805E0720;
+    matrix = g_identityMatrix;
 
     if (m_models[0] != 0) {
         matrix.Translate(m_charInfo->m_position);
@@ -376,7 +376,7 @@ void UpDownReel::Launch() {
 
         Matrix34 matrix;
 
-        matrix = lbl_805E0720;
+        matrix = g_identityMatrix;
         matrix.RotateY(m_charInfo->m_rotation.y);
         matrix.RotateX(DegreesToRadians(m_params.angle));
 

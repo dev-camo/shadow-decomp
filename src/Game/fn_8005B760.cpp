@@ -188,7 +188,7 @@ extern "C" Vector2 fn_8005B898(int kind) {
     if (desc != 0) {
         return Vector2(desc->field_0x10, desc->field_0x14);
     }
-    return lbl_805F1358;
+    return g_zeroVector2;
 }
 
 extern "C" void fn_8005B84C(int kind, const Matrix34 &matrix) {

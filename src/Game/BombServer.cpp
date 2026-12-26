@@ -169,7 +169,7 @@ void BombServer::SetupModel() {
     m_target->PlayExternal(2);
 
     m_probe = WorldSingleton::Instance()->fn_800C7DEC(m_charInfo, s_probeRadius, 0x50100, 8, 0,
-                                                      lbl_805E07A0);
+                                                      g_zeroVector);
     if (m_state != 1) {
         m_probe->UnkSlot2(-1);
     }
@@ -178,7 +178,7 @@ void BombServer::SetupModel() {
 void BombServer::UpdateModelMatrix() {
     Matrix34 matrix;
 
-    matrix = lbl_805E0720;
+    matrix = g_identityMatrix;
     matrix.Translate(m_charInfo->m_position);
     matrix.RotateY(m_charInfo->m_rotation.y);
     m_model->SetMatrix(&matrix);

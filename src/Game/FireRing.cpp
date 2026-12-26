@@ -72,7 +72,7 @@ FireRing::FireRing(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
 
     {
         Vector3 offset(0.0f, 0.0f, 14.0f);
-        UnkRotation3 rotation = lbl_805E07B8;
+        UnkRotation3 rotation = g_zeroRotation;
         boost::shared_ptr<CharaColliBase> probe = WorldSingleton::Instance()->fn_800C7A84(
             m_charInfo, 3.0f, 18.0f, 0x80000, 10, 0, offset, rotation, ROTATE_ORDER_YXZ);
 
@@ -82,7 +82,7 @@ FireRing::FireRing(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
 
     {
         Vector3 offset(0.0f, 0.0f, -14.0f);
-        UnkRotation3 rotation = lbl_805E07B8;
+        UnkRotation3 rotation = g_zeroRotation;
         boost::shared_ptr<CharaColliBase> probe = WorldSingleton::Instance()->fn_800C7A84(
             m_charInfo, 3.0f, 18.0f, 0x80000, 10, 0, offset, rotation, ROTATE_ORDER_YXZ);
 
@@ -186,7 +186,7 @@ void FireRing::UpdateModelMatrix() {
     if (m_model.get() != 0) {
         Matrix34 matrix;
 
-        matrix = lbl_805E0720;
+        matrix = g_identityMatrix;
         matrix.Translate(m_charInfo->m_position);
         matrix.RotateY(m_charInfo->m_rotation.y);
         matrix.RotateX(m_charInfo->m_rotation.x);

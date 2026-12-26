@@ -44,7 +44,7 @@ class EnemyRender {
     Vector3 GetPosition();
     /* Returns the motion movement vector from Unk801A4430::fn_801A469C (stMtnGetMovement). */
     Vector3 GetMovement();
-    /* Returns the translation of node nodeId, or lbl_805E07A0 when GetNodeMatrix returns null. */
+    /* Returns the translation of node nodeId, or g_zeroVector when GetNodeMatrix returns null. */
     Vector3 GetNodePosition(int nodeId);
     /* Returns the matrix of node nodeId from Unk801A4430::fn_801A46E4. */
     Matrix34 *GetNodeMatrix(int nodeId);

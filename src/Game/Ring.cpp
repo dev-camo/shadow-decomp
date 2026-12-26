@@ -265,7 +265,7 @@ void Ring::CreateRings(const RingParams &params) {
                 }
 
                 m_rings[i].m_probe = WorldSingleton::Instance()->fn_800C7EA8(
-                    m_rings[i].m_position, 5.0f, 0x40000, 0xA, 0, lbl_805EE698, lbl_805E07A0);
+                    m_rings[i].m_position, 5.0f, 0x40000, 0xA, 0, lbl_805EE698, g_zeroVector);
             }
         }
 
@@ -316,7 +316,7 @@ void Ring::PlaceRings(const RingParams &params) {
         float spacing = params.param0 / m_count;
         Matrix34 matrix;
 
-        matrix = lbl_805E0720;
+        matrix = g_identityMatrix;
         matrix.Translate(m_charInfo->m_position);
         matrix.RotateY(m_charInfo->m_rotation.y);
         matrix.RotateX(m_charInfo->m_rotation.x);
@@ -341,7 +341,7 @@ void Ring::PlaceRings(const RingParams &params) {
         float angleStep = DegreesToRadians(360.0f / m_count);
         Matrix34 matrix;
 
-        matrix = lbl_805E0720;
+        matrix = g_identityMatrix;
 
         Vector3 offset(0.0f, 0.0f, radius);
 
@@ -369,7 +369,7 @@ void Ring::PlaceRings(const RingParams &params) {
         float angleStep = DegreesToRadians(180.0f / m_count);
         Matrix34 matrix;
 
-        matrix = lbl_805E0720;
+        matrix = g_identityMatrix;
 
         Vector3 offset(0.0f, 0.0f, 0.0f);
 

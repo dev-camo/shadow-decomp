@@ -1961,7 +1961,7 @@ config.libs = [
                 cflags=cflags_game_cpp,
                 extra_cflags=["-Cpp_exceptions on"],
             ),
-            Object(Matching, "Game/lbl_805FAD38.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/Pi.cpp", cflags=cflags_game_cpp),
             # The math classes: matrix, matrix stack, plane, quaternion, random numbers and vectors.
             Object(Matching, "Game/fn_8040B034.cpp", cflags=cflags_library_guarded),
             # Matching workaround: extab_padding writes the original's two padding bytes of the
@@ -2742,7 +2742,7 @@ GAME_UNITS_WITHOUT_USA_TEXT = {
     "Game/PadStatusChecker.cpp",
     "Game/GaugeMax.cpp",
     "Game/lbl_805F7558.cpp",
-    "Game/lbl_805FAD38.cpp",
+    "Game/Pi.cpp",
 }
 
 

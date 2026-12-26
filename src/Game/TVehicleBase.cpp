@@ -448,7 +448,7 @@ Vector3 TVehicleBase::fn_801B6108() const {
     if (field_0x7C != 0) {
         return field_0x7C->GetVelocity();
     }
-    return lbl_805E07A0;
+    return g_zeroVector;
 }
 
 void TVehicleBase::fn_801B6030(const Vector3 *direction) {

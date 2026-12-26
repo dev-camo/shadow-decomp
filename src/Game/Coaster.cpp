@@ -204,7 +204,7 @@ Coaster::Coaster(Task *parent, SetAdapter *owner)
 
     {
         boost::shared_ptr<CharaColliBase> probe = WorldSingleton::Instance()->fn_800C7EA8(
-            m_position, s_probeRadius, 0x100, 10, 0, lbl_805EE698, lbl_805E07A0);
+            m_position, s_probeRadius, 0x100, 10, 0, lbl_805EE698, g_zeroVector);
 
         m_handle = fn_8015B8C4(probe);
         m_handle->field_0x0 =
@@ -543,14 +543,14 @@ void Coaster::SetupPath() {
 }
 
 void Coaster::BuildMatrices() {
-    m_matrix = lbl_805E0720;
+    m_matrix = g_identityMatrix;
     m_matrix.RotateZ(m_rotation.z);
     m_matrix.RotateX(m_rotation.x);
     m_matrix.RotateY(m_rotation.y);
     if (s_stage->field_0x10) {
         UnkRotation3 angles;
         GetRotZXY(&angles, &m_matrix);
-        m_matrix = lbl_805E0720;
+        m_matrix = g_identityMatrix;
         m_matrix.RotateY(angles.y);
     }
 
@@ -570,7 +570,7 @@ void Coaster::BuildMatrices() {
 
     GetRotYXZ(&m_charInfo->m_rotation, &m_matrix);
 
-    Matrix34 translation = lbl_805E0720;
+    Matrix34 translation = g_identityMatrix;
     translation.Translate(m_charInfo->m_position);
     m_matrix = translation * m_matrix;
     m_matrix2 = translation * m_matrix2;
@@ -588,14 +588,14 @@ void Coaster::UpdateModelMatrix() {
 }
 
 void Coaster::OnPathCallback(CameraUpdateEventArgs &args) {
-    Matrix34 matrix = lbl_805E0720;
+    Matrix34 matrix = g_identityMatrix;
     matrix.RotateZ(m_rotation.z);
     matrix.RotateX(m_rotation.x);
     matrix.RotateY(m_rotation.y);
     if (s_stage->field_0x10) {
         UnkRotation3 angles;
         GetRotZXY(&angles, &matrix);
-        matrix = lbl_805E0720;
+        matrix = g_identityMatrix;
         matrix.RotateY(angles.y);
     }
     if (m_reversed == 1) {
@@ -703,14 +703,14 @@ void Coaster::OnCommand(CharCommand &command) {
             strength *= g_gameState.frameTime.field_0x1C;
             strength *= accelerate->m_vector.Length();
 
-            Matrix34 matrix = lbl_805E0720;
+            Matrix34 matrix = g_identityMatrix;
             matrix.RotateZ(m_rotation.z);
             matrix.RotateX(m_rotation.x);
             matrix.RotateY(m_rotation.y);
             if (s_stage->field_0x10) {
                 UnkRotation3 angles;
                 GetRotZXY(&angles, &matrix);
-                matrix = lbl_805E0720;
+                matrix = g_identityMatrix;
                 matrix.RotateY(angles.y);
             }
             matrix.Invert();

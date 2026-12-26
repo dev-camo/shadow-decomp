@@ -310,10 +310,10 @@ bool DevilDoomModeCtrlUnit_CHAOS_CONTROL::Update(float arg) {
         m_devilDoomParam->field_0x1EC = m_devilDoomParam->field_0x1F0;
         if (m_devilDoomParam->field_0x18F) {
             m_devilDoomParam->m_charInfo->m_rotation.y =
-                m_devilDoomParam->field_0x1EC - 0.5f * lbl_805FAD38;
+                m_devilDoomParam->field_0x1EC - 0.5f * g_pi;
         } else {
             m_devilDoomParam->m_charInfo->m_rotation.y =
-                m_devilDoomParam->field_0x1EC + 0.5f * lbl_805FAD38;
+                m_devilDoomParam->field_0x1EC + 0.5f * g_pi;
         }
         m_devilDoomParam->field_0x1F8 = 0.0f;
         offset.y = 0.0f;
@@ -338,16 +338,16 @@ bool DevilDoomModeCtrlUnit_INVERSE::Update(float arg) {
          * field_0x1EC; while the absolute value of either angle is greater than pi, it adds
          * -2 pi to it when it is greater than 0, otherwise 2 pi. */
         m_devilDoomParam->field_0x18F = !m_devilDoomParam->field_0x18F;
-        m_devilDoomParam->field_0x1EC += lbl_805FAD38;
-        while (std::fabs(m_devilDoomParam->field_0x1EC) > lbl_805FAD38) {
+        m_devilDoomParam->field_0x1EC += g_pi;
+        while (std::fabs(m_devilDoomParam->field_0x1EC) > g_pi) {
             m_devilDoomParam->field_0x1EC +=
-                m_devilDoomParam->field_0x1EC > 0.0f ? -2.0f * lbl_805FAD38 : 2.0f * lbl_805FAD38;
+                m_devilDoomParam->field_0x1EC > 0.0f ? -2.0f * g_pi : 2.0f * g_pi;
         }
         m_devilDoomParam->field_0x1F8 =
             m_devilDoomParam->field_0x1F0 - m_devilDoomParam->field_0x1EC;
-        while (std::fabs(m_devilDoomParam->field_0x1F8) > lbl_805FAD38) {
+        while (std::fabs(m_devilDoomParam->field_0x1F8) > g_pi) {
             m_devilDoomParam->field_0x1F8 +=
-                m_devilDoomParam->field_0x1F8 > 0.0f ? -2.0f * lbl_805FAD38 : 2.0f * lbl_805FAD38;
+                m_devilDoomParam->field_0x1F8 > 0.0f ? -2.0f * g_pi : 2.0f * g_pi;
         }
         m_devilDoomParam->field_0x634 = 0;
     }
@@ -417,7 +417,7 @@ bool DevilDoomModeCtrlUnit_WAIT::Update(float arg) {
     /* The ATK_FIRE test is written out in both cases below: an inline function holding it stays an
      * out-of-line call (it calls std::fabs, which is inline as well), and the original makes no
      * call there. */
-    float limit = m_devilDoomParam->m_params.field_0x10 * (lbl_805FAD38 / 180.0f);
+    float limit = m_devilDoomParam->m_params.field_0x10 * (g_pi / 180.0f);
     if (std::fabs(m_devilDoomParam->field_0x1F8) > limit) {
         m_devilDoomParam->field_0x14 = 4; /* mode 4: INVERSE */
         return false;
@@ -440,7 +440,7 @@ bool DevilDoomModeCtrlUnit_WAIT::Update(float arg) {
         m_devilDoomParam->field_0x18C = 1;
         if (m_devilDoomParam->field_0x630 < 0.0f &&
             std::fabs(m_devilDoomParam->field_0x1F8) <
-                m_devilDoomParam->m_params.field_0xF8 * (lbl_805FAD38 / 180.0f) &&
+                m_devilDoomParam->m_params.field_0xF8 * (g_pi / 180.0f) &&
             m_devilDoomParam->field_0x1F4 < m_devilDoomParam->m_params.field_0xF4) {
             m_devilDoomParam->field_0x14 = 6; /* mode 6: ATK_FIRE */
             return false;
@@ -449,7 +449,7 @@ bool DevilDoomModeCtrlUnit_WAIT::Update(float arg) {
     default:
         if (m_devilDoomParam->field_0x630 < 0.0f &&
             std::fabs(m_devilDoomParam->field_0x1F8) <
-                m_devilDoomParam->m_params.field_0xF8 * (lbl_805FAD38 / 180.0f) &&
+                m_devilDoomParam->m_params.field_0xF8 * (g_pi / 180.0f) &&
             m_devilDoomParam->field_0x1F4 < m_devilDoomParam->m_params.field_0xF4) {
             m_devilDoomParam->field_0x14 = 6; /* mode 6: ATK_FIRE */
             return false;

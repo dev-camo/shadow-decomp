@@ -60,7 +60,7 @@ SetWatchCamera::SetWatchCamera(Task *parent, SetAdapter *owner) : Gadget(parent,
 
         boost::shared_ptr<CharaColliBase> probe = WorldSingleton::Instance()->fn_800C7D04(
             m_charInfo->m_position, halfExtents, m_charInfo->m_rotation, ROTATE_ORDER_ZXY, 0x40100,
-            10, 0, lbl_805EE698, lbl_805E07A0, lbl_805E07B8, ROTATE_ORDER_XYZ);
+            10, 0, lbl_805EE698, g_zeroVector, g_zeroRotation, ROTATE_ORDER_XYZ);
 
         m_handle = fn_8015B8C4(probe);
         m_handle->field_0x0 =

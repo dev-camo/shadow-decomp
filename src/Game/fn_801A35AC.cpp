@@ -247,7 +247,7 @@ RwFrame *Unk801A35AC::fn_801A3704(int id) {
 void Unk801A35AC::fn_801A367C(const Vector3 &position, const UnkRotation3 &rotation) {
     if (m_count > 0) {
         Matrix34 matrix;
-        matrix = lbl_805E0720;
+        matrix = g_identityMatrix;
         matrix.Translate(position);
         matrix.RotateY(rotation.y);
         matrix.RotateX(rotation.x);

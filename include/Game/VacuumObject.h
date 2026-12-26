@@ -61,7 +61,7 @@ class VacuumObject {
      * has not expired, the matrix that its GetMuzzleMatrix virtual function returns; otherwise,
      * while m_charInfo has not expired, a transform matrix built from that character info; when
      * both have expired it returns without writing the result in matching builds (0x80237F90;
-     * portable builds return identity lbl_805E0720). */
+     * portable builds return g_identityMatrix). */
     virtual Matrix34 GetTargetMatrix();
 
     /* Returns m_charInfo while live, else the weapon's owner while the weapon is live, else empty

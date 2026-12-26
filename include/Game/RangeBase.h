@@ -98,7 +98,7 @@ class RangeBase {
     virtual bool UnkSlot17(RangeBase *other, UnkProbeHitPart_8001E9E8 *info,
                            UnkProbeHitPart_8001E9E8 *otherInfo) = 0;
     /* CharaColliBody passes its position, its rotation and its rotate order; RangeSphere's
-     * constructor passes its position, the .bss vector lbl_805E07B8 and ROTATE_ORDER_XYZ. */
+     * constructor passes its position, g_zeroRotation and ROTATE_ORDER_XYZ. */
     virtual void UnkSlot18(const Vector3 *position, const UnkRotation3 *rotation,
                            RotateOrder order) = 0;
     /* RangeBox rebuilds its world matrix from matrix and its box (0x8002B608). */

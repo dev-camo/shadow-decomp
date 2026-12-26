@@ -92,7 +92,7 @@ class HeavyDog0510ModeCtrlUnit_CHASE : public HeavyDog0510CtrlUnit {
         }
 
         if (m_heavyDog0510Param->field_0x17C.Length() < 10.0f) {
-            m_heavyDog0510Param->field_0x104 = m_heavyDog0510Param->field_0x1B8 + lbl_805FAD38;
+            m_heavyDog0510Param->field_0x104 = m_heavyDog0510Param->field_0x1B8 + g_pi;
         } else {
             m_heavyDog0510Param->field_0x104 = m_heavyDog0510Param->field_0x1B8;
         }
@@ -111,13 +111,13 @@ class HeavyDog0510ModeCtrlUnit_CHASE : public HeavyDog0510CtrlUnit {
 
                 MotionMatrixToMatrix34(&matrix, &transform->matrix);
                 Vector3 position(GetTranslation(&matrix));
-                Vector3 velocity(lbl_805E07A0 - m_heavyDog0510Param->m_charInfo->m_position);
+                Vector3 velocity(g_zeroVector - m_heavyDog0510Param->m_charInfo->m_position);
                 velocity.y = 0.0f;
                 velocity = velocity.Normalized() * m_heavyDog0510Param->field_0x1E8;
 
                 Vector3 offset(m_heavyDog0510Param->field_0x1EC * RandomFloat(), 0.0f, 0.0f);
-                matrix = lbl_805E0720;
-                matrix.RotateY(lbl_805FAD38 * RandomFloat());
+                matrix = g_identityMatrix;
+                matrix.RotateY(g_pi * RandomFloat());
                 offset = matrix * offset;
                 velocity += offset;
 
@@ -151,7 +151,7 @@ class HeavyDog0510ModeCtrlUnit_ESCAPE : public HeavyDog0510CtrlUnit {
         : BossCtrlUnit(param), HeavyDog0510CtrlUnit(param) {
         m_heavyDog0510Param->field_0x114 = 0;
         m_heavyDog0510Param->field_0x115 = 0;
-        m_heavyDog0510Param->field_0x104 = m_heavyDog0510Param->field_0x1B8 + lbl_805FAD38;
+        m_heavyDog0510Param->field_0x104 = m_heavyDog0510Param->field_0x1B8 + g_pi;
         m_heavyDog0510Param->field_0x117 = 0;
         field_0x10 = 0.0f;
         field_0x14 = 0;
@@ -170,7 +170,7 @@ class HeavyDog0510ModeCtrlUnit_ESCAPE : public HeavyDog0510CtrlUnit {
         }
 
         if (m_heavyDog0510Param->field_0x117) {
-            m_heavyDog0510Param->field_0x104 = m_heavyDog0510Param->field_0x1B8 + lbl_805FAD38;
+            m_heavyDog0510Param->field_0x104 = m_heavyDog0510Param->field_0x1B8 + g_pi;
             m_heavyDog0510Param->field_0x117 = 0;
         }
 
@@ -188,13 +188,13 @@ class HeavyDog0510ModeCtrlUnit_ESCAPE : public HeavyDog0510CtrlUnit {
 
                 MotionMatrixToMatrix34(&matrix, &transform->matrix);
                 Vector3 position(GetTranslation(&matrix));
-                Vector3 velocity(lbl_805E07A0 - m_heavyDog0510Param->m_charInfo->m_position);
+                Vector3 velocity(g_zeroVector - m_heavyDog0510Param->m_charInfo->m_position);
                 velocity.y = 0.0f;
                 velocity = velocity.Normalized() * m_heavyDog0510Param->field_0x1E8;
 
                 Vector3 offset(m_heavyDog0510Param->field_0x1EC * RandomFloat(), 0.0f, 0.0f);
-                matrix = lbl_805E0720;
-                matrix.RotateY(lbl_805FAD38 * RandomFloat());
+                matrix = g_identityMatrix;
+                matrix.RotateY(g_pi * RandomFloat());
                 offset = matrix * offset;
                 velocity += offset;
 
@@ -255,13 +255,13 @@ class HeavyDog0510ModeCtrlUnit_START : public HeavyDog0510CtrlUnit {
         : BossCtrlUnit(param), HeavyDog0510CtrlUnit(param) {
         stMtnRequestSingleMotion(m_heavyDog0510Param->field_0x3C,
                                  m_heavyDog0510Param->field_0x44 + 3);
-        m_heavyDog0510Param->m_charInfo->m_position = lbl_805E07A0;
-        m_heavyDog0510Param->m_charInfo->m_rotation = lbl_805E07B8;
+        m_heavyDog0510Param->m_charInfo->m_position = g_zeroVector;
+        m_heavyDog0510Param->m_charInfo->m_rotation = g_zeroRotation;
         m_heavyDog0510Param->field_0x18 = 1;
         m_heavyDog0510Param->field_0x114 = 1;
         m_heavyDog0510Param->field_0x115 = 1;
         m_heavyDog0510Param->AddCtrlUnit(new BossCtrlUnit_PlayCameraMotion(
-            m_heavyDog0510Param, 10, &lbl_805E07A0, &lbl_805E07B8, 0.0f, 0.0f));
+            m_heavyDog0510Param, 10, &g_zeroVector, &g_zeroRotation, 0.0f, 0.0f));
         m_heavyDog0510Param->field_0x1A = 0;
         UnkManager_80109D64::Instance()->EntryMessage(0xEC, 0, 0, 0);
         CreateCsdOneShot("CsdFiles/BChara_BFalcon", "bchara", "open");
@@ -328,13 +328,13 @@ class HeavyDog0510ModeCtrlUnit_DESTROY : public HeavyDog0510CtrlUnit {
         field_0x10 = false;
         stMtnRequestSingleMotion(m_heavyDog0510Param->field_0x3C,
                                  m_heavyDog0510Param->field_0x44 + 2);
-        m_heavyDog0510Param->m_charInfo->m_position = lbl_805E07A0;
-        m_heavyDog0510Param->m_charInfo->m_rotation = lbl_805E07B8;
+        m_heavyDog0510Param->m_charInfo->m_position = g_zeroVector;
+        m_heavyDog0510Param->m_charInfo->m_rotation = g_zeroRotation;
         m_heavyDog0510Param->field_0x18 = 1;
         m_heavyDog0510Param->field_0x114 = 1;
         m_heavyDog0510Param->field_0x115 = 1;
         m_heavyDog0510Param->AddCtrlUnit(new BossCtrlUnit_PlayCameraMotion(
-            m_heavyDog0510Param, 9, &lbl_805E07A0, &lbl_805E07B8, 0.0f, 0.0f));
+            m_heavyDog0510Param, 9, &g_zeroVector, &g_zeroRotation, 0.0f, 0.0f));
         m_heavyDog0510Param->field_0x1A = 0;
         UnkManager_80109D64::Instance()->EntryMessage(0xEF, 0, 0, 0);
         m_heavyDog0510Param->AddCtrlUnit(new HeavyDogCtrlUnit_DestroyEffect(m_heavyDog0510Param));
@@ -444,13 +444,13 @@ class HeavyDog0510ModeCtrlUnit_ATK_MINE : public HeavyDog0510CtrlUnit {
 
         MotionMatrixToMatrix34(&matrix, &transform->matrix);
         Vector3 position(GetTranslation(&matrix));
-        Vector3 velocity(lbl_805E07A0 - m_heavyDog0510Param->m_charInfo->m_position);
+        Vector3 velocity(g_zeroVector - m_heavyDog0510Param->m_charInfo->m_position);
         velocity.y = 0.0f;
         velocity = velocity.Normalized() * m_heavyDog0510Param->field_0x1E8;
 
         Vector3 offset(m_heavyDog0510Param->field_0x1EC * RandomFloat(), 0.0f, 0.0f);
-        matrix = lbl_805E0720;
-        matrix.RotateY(lbl_805FAD38 * RandomFloat());
+        matrix = g_identityMatrix;
+        matrix.RotateY(g_pi * RandomFloat());
         offset = matrix * offset;
         velocity += offset;
 

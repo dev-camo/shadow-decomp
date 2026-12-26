@@ -165,15 +165,15 @@ void SetCollision::CreateCollision() {
     switch (m_params.form) {
     case 0:
         probe =
-            WorldSingleton::Instance()->fn_800C7DEC(m_charInfo, 1.0f, flags, arg, 0, lbl_805E07A0);
+            WorldSingleton::Instance()->fn_800C7DEC(m_charInfo, 1.0f, flags, arg, 0, g_zeroVector);
         break;
     case 1:
         probe = WorldSingleton::Instance()->fn_800C7C34(
-            m_charInfo, halfExtents, flags, arg, 0, lbl_805E07A0, lbl_805E07B8, ROTATE_ORDER_XYZ);
+            m_charInfo, halfExtents, flags, arg, 0, g_zeroVector, g_zeroRotation, ROTATE_ORDER_XYZ);
         break;
     case 2:
         probe = WorldSingleton::Instance()->fn_800C7A84(
-            m_charInfo, 1.0f, 1.0f, flags, arg, 0, lbl_805E07A0, lbl_805E07B8, ROTATE_ORDER_XYZ);
+            m_charInfo, 1.0f, 1.0f, flags, arg, 0, g_zeroVector, g_zeroRotation, ROTATE_ORDER_XYZ);
         break;
     }
 

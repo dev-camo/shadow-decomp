@@ -251,7 +251,7 @@ void SavePoint::ReadOwner(SetAdapter *owner) {
 void SavePoint::UpdateModelMatrix() {
     Matrix34 matrix;
 
-    matrix = lbl_805E0720;
+    matrix = g_identityMatrix;
 
     if (m_model.get() != 0) {
         matrix.Translate(m_charInfo->m_position);

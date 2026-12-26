@@ -229,7 +229,7 @@ PierrotBall::PierrotBall(EggPierrot *owner)
 
     m_collision = WorldSingleton::Instance()->fn_800C7EA8(*fn_8017C690(m_owner), GetRadius(),
                                                           g_unk_805F56D0[0], 4, 0,
-                                                          fn_8017D014(m_owner), lbl_805E07A0);
+                                                          fn_8017D014(m_owner), g_zeroVector);
     if (m_collision) {
         boost::weak_ptr<CharaColliAttack> attackRef =
             WorldSingleton::Instance()->fn_800C4374(m_collision);
@@ -280,7 +280,7 @@ void PierrotBall::Update() {
                 m_rollSound.Stop();
             }
         }
-        Vector3 axis(lbl_805E07A0);
+        Vector3 axis(g_zeroVector);
         float radius = m_radius;
         if (radius > 0.0f) {
             axis = Cross(Vector3(0.0f, 1.0f, 0.0f), velocity) * 1.5f * (1.0f / radius);
@@ -381,7 +381,7 @@ void PierrotBall::OnHitBefore(AttackCallbackParam &param) {
     if (attacker) {
         param.field_0x34 = param.field_0x18 - attacker->m_position;
     } else {
-        param.field_0x34 = lbl_805E07A0;
+        param.field_0x34 = g_zeroVector;
     }
     if (m_owner->fn_801A8494()) {
         boost::shared_ptr<CharInfo> target = param.field_0x8.lock()->m_owner.lock();
@@ -403,7 +403,7 @@ void PierrotBall::OnDamage(AttackCallbackParam &param) {
 
 void PierrotBall::SetTransform(const Vector3 &position, const UnkRotation3 &rotation) {
     Matrix34 matrix;
-    matrix = lbl_805E0720;
+    matrix = g_identityMatrix;
     matrix.Translate(position);
     matrix.RotateY(rotation.y);
     matrix.RotateX(rotation.x);
@@ -501,7 +501,7 @@ void EggPierrot::fn_8019B3A0() {
     m_bakudan = boost::shared_ptr<BakudanManager>(new BakudanManager(this));
     m_bakudan->SpawnAll();
     field_0x2B8.Clear();
-    field_0x2C4 = fn_8019AADC(this, &lbl_805E07A0, 1.0f);
+    field_0x2C4 = fn_8019AADC(this, &g_zeroVector, 1.0f);
     field_0x2D0.Clear();
     field_0x2DC = 0.0f;
 }

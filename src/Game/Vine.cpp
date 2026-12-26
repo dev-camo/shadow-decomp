@@ -209,7 +209,7 @@ void Vine::UpdateModelMatrix() {
     if (m_state == STATE_WAIT || m_state == STATE_ATTACK) {
         Matrix34 rotation;
 
-        rotation = lbl_805E0720;
+        rotation = g_identityMatrix;
         rotation.RotateY(m_charInfo->m_rotation.y);
         rotation.RotateX(m_charInfo->m_rotation.x);
         rotation.RotateZ(m_charInfo->m_rotation.z);
@@ -238,7 +238,7 @@ void Vine::UpdateModelMatrix() {
 
     Matrix34 matrix;
 
-    matrix = lbl_805E0720;
+    matrix = g_identityMatrix;
     matrix.Translate(m_charInfo->m_position);
     matrix.RotateY(m_charInfo->m_rotation.y);
     matrix.RotateX(m_charInfo->m_rotation.x);
@@ -689,7 +689,7 @@ FireBallBlast::FireBallBlast(Task *parent, const Vector3 *position) : Task(paren
     m_position = *position;
 
     boost::shared_ptr<CharaColliBase> probe = WorldSingleton::Instance()->fn_800C7EA8(
-        m_position, 1.0f, 0x40000, 6, 0, lbl_805EE698, lbl_805E07A0);
+        m_position, 1.0f, 0x40000, 6, 0, lbl_805EE698, g_zeroVector);
 
     m_handle = fn_8015B8C4(probe);
 
