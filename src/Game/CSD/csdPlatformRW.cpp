@@ -31,7 +31,7 @@ void CPlatformRW::SetBlendMode(int blendMode, const std::int32_t *values, int va
     RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)destBlend);
 }
 
-void CPlatformRW::fn_803632A0(int mode, const std::int32_t *values, int valueCount) {
+void CPlatformRW::BeginDrawPrimitive2D(int mode, const std::int32_t *values, int valueCount) {
     RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void *)(mode == 1 ? 1 : 0));
 }
 
@@ -56,19 +56,20 @@ void CPlatformRW::DrawPrimitive2D(const Vertex *vertices, int vertexCount,
     RwIm2DRenderPrimitive(rwPRIMTYPETRISTRIP, m_vertices, vertexCount);
 }
 
-void CPlatformRW::fn_80363198(int mode, const std::int32_t *values, int valueCount) {
+void CPlatformRW::BeginDrawPlainPrimitive2D(int mode, const std::int32_t *values, int valueCount) {
     RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void *)(mode == 1 ? 1 : 0));
 }
 
-void CPlatformRW::fn_803630C8(const PlainVertex *vertices, int vertexCount,
-                              const std::int32_t *values, int valueCount) {
+void CPlatformRW::DrawPlainPrimitive2D(const PlainVertex *vertices, int vertexCount,
+                                       const std::int32_t *values, int valueCount) {
     RwRenderStateSet(rwRENDERSTATETEXTURERASTER, NULL);
     if (vertexCount > VERTEX_BUFFER_SIZE) {
         return;
     }
     /* Matching workaround: use the validated RenderWare count for the loop and draw call.
-     * With vertexCount directly or a mutable count, fn_803630C8 moves the count to r5 after
-     * the loop instead of before it (27 words differ). Revisit if the draw signature changes. */
+     * With vertexCount directly or a mutable count, DrawPlainPrimitive2D moves the count to r5
+     * after the loop instead of before it (27 words differ). Revisit if the draw signature
+     * changes. */
     const RwInt32 count = vertexCount;
     for (int i = 0; i < count; i++) {
         RwIm2DVertex &out = m_vertices[i];

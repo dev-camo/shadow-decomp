@@ -16,14 +16,14 @@ class CPlatformRW : public CPlatform {
 
     virtual ~CPlatformRW() {}
     virtual void SetBlendMode(int blendMode, const std::int32_t *values, int valueCount);
-    virtual void fn_803632A0(int mode, const std::int32_t *values, int valueCount);
+    virtual void BeginDrawPrimitive2D(int mode, const std::int32_t *values, int valueCount);
     virtual void DrawPrimitive2D(const Vertex *vertices, int vertexCount,
                                  const std::int32_t *values, int valueCount);
-    virtual void fn_80362E74(const std::int32_t *values, int valueCount) {}
-    virtual void fn_80363198(int mode, const std::int32_t *values, int valueCount);
-    virtual void fn_803630C8(const PlainVertex *vertices, int vertexCount,
-                             const std::int32_t *values, int valueCount);
-    virtual void fn_80362E78(const std::int32_t *values, int valueCount) {}
+    virtual void EndDrawPrimitive2D(const std::int32_t *values, int valueCount) {}
+    virtual void BeginDrawPlainPrimitive2D(int mode, const std::int32_t *values, int valueCount);
+    virtual void DrawPlainPrimitive2D(const PlainVertex *vertices, int vertexCount,
+                                      const std::int32_t *values, int valueCount);
+    virtual void EndDrawPlainPrimitive2D(const std::int32_t *values, int valueCount) {}
     virtual void Print(const char *message) {}
     virtual void OnBegin();
     virtual void OnEnd();

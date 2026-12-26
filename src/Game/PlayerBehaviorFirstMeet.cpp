@@ -76,7 +76,7 @@ void FirstMeet::StartDemo() {
     UnkManager_80074470::Instance()->fn_80175EEC(StageAction::Event, false);
     m_player->m_motion->SetMotion(PlayerMotion::STATE_FIRST_MEET, 0.0f);
     StartCamera();
-    fn_80204240(m_npc->m_character);
+    OpenNpcNameDisplay(m_npc->m_character);
 }
 
 void FirstMeet::EndDemo() {
@@ -84,7 +84,7 @@ void FirstMeet::EndDemo() {
         m_demoStarted = false;
         fn_801CEAD4(m_request);
         UnkManager_80074470::Instance()->fn_80175EEC(StageAction::Play, false);
-        fn_80204214();
+        CloseNpcNameDisplay();
     }
 }
 

@@ -51,11 +51,11 @@ class FirstMeet : public Behavior {
     void OnSwitch(SonicteamUSA::System::Camera::CameraModeUser::SwitchEventArgs &args);
     /* Requests a camera for the character's motion. Does nothing when it has none. */
     void StartCamera();
-    /* Withdraws the camera, requests StageAction::Play and removes the name (fn_80204214). Does
-     * nothing when the demo has not started. */
+    /* Withdraws the camera, requests StageAction::Play and removes the name (CloseNpcNameDisplay).
+     * Does nothing when the demo has not started. */
     void EndDemo();
     /* Requests StageAction::Event, plays STATE_FIRST_MEET (blend 0.0f), starts the camera and shows
-     * the character's name (fn_80204240). */
+     * the character's name (OpenNpcNameDisplay). */
     void StartDemo();
     /* Whether StageAction::Play runs and nothing else is requested. That this is a const member is
      * inferred from the call, which passes the object. */

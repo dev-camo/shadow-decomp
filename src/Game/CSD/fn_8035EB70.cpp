@@ -72,9 +72,9 @@ void RenderState::Apply() {
     /* Leave the state the previous quad was drawn in. */
     if (m_applied) {
         if (m_appliedTextured) {
-            GetPlatform()->fn_80362E74(m_appliedField0x30, 3);
+            GetPlatform()->EndDrawPrimitive2D(m_appliedField0x30, 3);
         } else {
-            GetPlatform()->fn_80362E78(m_appliedField0x30, 3);
+            GetPlatform()->EndDrawPlainPrimitive2D(m_appliedField0x30, 3);
         }
     }
 
@@ -85,9 +85,9 @@ void RenderState::Apply() {
     }
     GetPlatform()->SetBlendMode(m_blendMode, m_field_0x30, 3);
     if (m_textured) {
-        GetPlatform()->fn_803632A0(m_field_0x24, m_field_0x30, 3);
+        GetPlatform()->BeginDrawPrimitive2D(m_field_0x24, m_field_0x30, 3);
     } else {
-        GetPlatform()->fn_80363198(m_field_0x24, m_field_0x30, 3);
+        GetPlatform()->BeginDrawPlainPrimitive2D(m_field_0x24, m_field_0x30, 3);
     }
 
     for (int i = 0; i < 3; i++) {
@@ -131,9 +131,9 @@ void RenderState::End() {
     m_texList.Reset(NULL);
     if (m_applied) {
         if (m_appliedTextured) {
-            GetPlatform()->fn_80362E74(m_field_0x30, 3);
+            GetPlatform()->EndDrawPrimitive2D(m_field_0x30, 3);
         } else {
-            GetPlatform()->fn_80362E78(m_field_0x30, 3);
+            GetPlatform()->EndDrawPlainPrimitive2D(m_field_0x30, 3);
         }
     }
 }

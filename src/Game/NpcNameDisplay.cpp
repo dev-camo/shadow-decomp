@@ -27,10 +27,10 @@ class NpcNameDisplay : public Task, public TPjsCsd {
      * and registers the task with InitManager as "NpcName". Requires
      * RenderLevelManager::Instance(), TCsdSystem::Instance() and FileManager::Instance() to be
      * live, the layer that CreateRender returns to be non-null (the callback is stored through it
-     * without a check), and character to be 1 to 12 (fn_80204240). The draw callback reads m_state,
-     * which is set before the layer is created. */
+     * without a check), and character to be 1 to 12 (OpenNpcNameDisplay). The draw callback reads
+     * m_state, which is set before the layer is created. */
     NpcNameDisplay(Task *parent, int character);
-    /* Forgets the instance when it is this one and unregisters the task from 
+    /* Forgets the instance when it is this one and unregisters the task from
      * InitManager, then releases this task's reference to the layer. The layer's callback holds the
      * raw `this`, so nothing may draw the layer once the task is destroyed; nothing cancels a load
      * still queued either (see StartLoad). */
@@ -54,7 +54,7 @@ class NpcNameDisplay : public Task, public TPjsCsd {
      * name here does). The queued copy keeps the raw task pointer: the task must stay live until
      * OnLoadComplete runs, and nothing cancels the load when it is destroyed. The result of
      * LoadAsync is ignored: when the request is not queued the task stays in state 1, never draws
-     * and never finishes, even after fn_80204214. */
+     * and never finishes, even after CloseNpcNameDisplay. */
     void StartLoad(int character);
 
     /* File-load callback: loads the delivered buffer into the project (fn_8003E750), frees the
@@ -66,13 +66,13 @@ class NpcNameDisplay : public Task, public TPjsCsd {
     static void OnLoadComplete(FileRequest *request);
 
     /* 0x7C */ s32 m_state;    /* 1 while the project loads, 2 once it has loaded */
-    /* 0x80 */ bool m_closing; /* set by fn_80204214; Update then marks the task finished */
+    /* 0x80 */ bool m_closing; /* set by CloseNpcNameDisplay; Update then finishes the task */
     /* 0x84 */ boost::shared_ptr<Render> m_layer;
 };
 CHECK_SIZEOF(NpcNameDisplay, 0x90);
 
 /* The single instance (name inferred; USA 0x805EFC04): the constructor sets it, and
- * fn_80204214 and the destructor clear it. */
+ * CloseNpcNameDisplay and the destructor clear it. */
 static NpcNameDisplay *s_instance;
 
 /* The CSD project of each character (name inferred; USA 0x80543C30). Entries 0 and 13 to 19
@@ -95,7 +95,7 @@ static const char *s_projectPaths[20] = {
 
 static FileRequest s_fileRequest; /* name inferred; USA 0x80583BA0 */
 
-bool fn_80204240(int character) {
+bool OpenNpcNameDisplay(int character) {
     if (s_instance == 0) {
         new NpcNameDisplay(TaskManager::Instance()->GetTaskRoot(3), character);
         return true;
@@ -103,7 +103,7 @@ bool fn_80204240(int character) {
     return false;
 }
 
-bool fn_80204214(void) {
+bool CloseNpcNameDisplay() {
     if (s_instance != 0) {
         s_instance->m_closing = true;
         s_instance = 0;

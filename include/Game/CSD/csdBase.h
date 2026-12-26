@@ -32,9 +32,11 @@ CPlatform *GetPlatform();
 void SetPlatform(CPlatform *platform);
 
 /* Set up and tear down the matrix stack and the registry of texture-list types (names
- * inferred). */
+ * inferred). TermLibraryRW (USA (GUPE8P) 0x80361CF8) forwards to TermLibrary; TCsdSystem's
+ * destructor calls it, and its constructor calls InitLibraryRW (CTexListRW.h). */
 void InitLibrary();
 void TermLibrary();
+void TermLibraryRW();
 
 /* Formats a printf-style message and passes it to the platform's Print (name inferred). */
 void PrintError(const char *format, ...);
@@ -73,9 +75,5 @@ CHECK_SIZEOF(Chao::CSD::CBase, 0x1);
 
 } // namespace CSD
 } // namespace Chao
-
-/* Shuts the library down through TermLibrary (behaviour from its body; placeholder name, USA
- * (GUPE8P) 0x80361CF8). TCsdSystem's destructor calls it. */
-extern "C" void fn_80361CF8(void);
 
 #endif
