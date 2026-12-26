@@ -100,7 +100,7 @@
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/WaitInitialize.h"
 #include "Game/LandManager.h"
-#include "Game/fn_801A1FA0.h"
+#include "Game/EnemyManager.h"
 #include "Game/fn_801B982C.h"
 #include "Game/fn_802C8308.h"
 #include "Game/NpcManage.h"
@@ -208,7 +208,7 @@ extern "C" void fn_801E59C4(void) {
     WorldSingleton::Instance();
     Singleton<Effect::PJS::EffectManagerPJS,
               CreateStatic<Effect::PJS::EffectManagerPJS> >::Instance();
-    Singleton<Unk801A2AF4, CreateStatic<Unk801A2AF4> >::Instance();
+    EnemyManager::Instance();
     Singleton<UnkManager_80117578, CreateStatic<UnkManager_80117578> >::Instance();
     UnkObject_80208D4C::Instance();
     UnkObject_800A26E0::Instance();

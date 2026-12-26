@@ -292,7 +292,7 @@ extern GadgetTypeInfo lbl_8055ABFC;
 extern GadgetTypeInfo lbl_8055AF34;
 extern GadgetTypeInfo lbl_8055AA18;
 extern GadgetTypeInfo lbl_8055AEC0;
-extern GadgetTypeInfo lbl_8053A9A8;
+extern GadgetTypeInfo g_enemyEntryStartGadgetTypeInfo;
 namespace GunSoldier {
 extern GadgetTypeInfo lbl_80538760;
 }
@@ -333,7 +333,7 @@ extern GadgetTypeInfo lbl_8055980C;
 extern GadgetTypeInfo lbl_80558BE0;
 extern GadgetTypeInfo lbl_8055A7F8;
 extern GadgetTypeInfo lbl_8055B7A4;
-extern GadgetTypeInfo lbl_8053A9CC;
+extern GadgetTypeInfo g_enemyEntryEndGadgetTypeInfo;
 extern GadgetTypeInfo lbl_8053B2D8;
 extern GadgetTypeInfo lbl_8053B2FC;
 extern GadgetTypeInfo lbl_8053B4B0;

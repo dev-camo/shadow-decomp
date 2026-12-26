@@ -11,6 +11,7 @@
 #include "Game/EnemyCharInfo.h"
 #include "Game/EnemyDispCommon.h"
 #include "Game/EnemyDispFunc.h"
+#include "Game/EnemyManager.h"
 #include "Game/EnemyMoveFunc.h"
 #include "Game/EnemyParamCommon.h"
 #include "Game/EnemyParaFunc.h"
@@ -478,7 +479,7 @@ void EnemyBaseAI::fn_8019DC9C(CharCommand &command) {
                     m_enemy->m_status->fn_8017B83C()->Set(0xC);
                 }
             }
-            m_enemy->m_status->fn_801A8608(1);
+            m_enemy->m_status->UpdateEnemyCounts(EnemyManager::COUNT_DEAD);
             m_enemy->m_status->fn_801A84DC();
             if (m_enemy->GetKind() == ENEMY_GUN_SOLDIER) {
                 m_enemy->m_set->fn_80187CB8();

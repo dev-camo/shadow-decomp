@@ -8,8 +8,7 @@
 #include "Game/EnemyMoveFunc.h"
 #include "Game/EnemyParaFunc.h"
 #include "Game/EnemySetFunc.h"
-#include "Game/Singleton.h"
-#include "Game/fn_801A1FA0.h"
+#include "Game/EnemyManager.h"
 #include "Game/EnemyDispFunc.h"
 #include "Game/EnemyTarget.h"
 #include "Game/UnkWorld_80021B08.h"
@@ -23,8 +22,6 @@
 #include "Game/fn_8040_vector_types.h"
 #include "Game/ScoreData.h"
 
-using Sonicteam::System::CreateStatic;
-using Sonicteam::System::Singleton;
 using SonicteamUSA::System::CharaColli::AttackCallbackParam;
 using SonicteamUSA::System::CharaColli::CharaColliAttack;
 using SonicteamUSA::System::CharaColli::CharaColliBase;
@@ -297,7 +294,7 @@ void EnemyStatusCommon::fn_801A86A8(float dt) {
 
     if (fn_8017B750() && !fn_8017B778()) {
         if (!fn_8017B8CC()) {
-            fn_801A8608(1);
+            UpdateEnemyCounts(EnemyManager::COUNT_DEAD);
         }
         fn_801A84DC();
         if (m_enemy->GetKind() == ENEMY_GUN_SOLDIER) {
@@ -315,7 +312,7 @@ void EnemyStatusCommon::fn_801A86A8(float dt) {
         }
 #endif
     } else if (!fn_8017B750() && fn_8017B778()) {
-        fn_801A8608(2);
+        UpdateEnemyCounts(EnemyManager::COUNT_REVIVED);
         field_0x76 = 0;
         field_0x80.Reset(0xC);
         fn_801A84D8();
@@ -330,15 +327,14 @@ void EnemyStatusCommon::fn_801A86A8(float dt) {
     }
 }
 
-void EnemyStatusCommon::fn_801A8608(int kind) {
-    unsigned int flags = kind;
-    if (flags == 1 && field_0x80.Test(0xC)) {
-        flags |= 4;
+void EnemyStatusCommon::UpdateEnemyCounts(int change) {
+    unsigned int flags = change;
+    if (flags == EnemyManager::COUNT_DEAD && field_0x80.Test(0xC)) {
+        flags |= EnemyManager::COUNT_BY_PLAYER;
     }
     SetAdapter *owner = m_enemy->m_set->fn_8017D788();
-    int category = m_enemy->m_parameter->fn_8019B464();
-    Singleton<Unk801A2AF4, CreateStatic<Unk801A2AF4> >::Instance()->fn_801A2150(owner, category,
-                                                                                flags);
+    int group = m_enemy->m_parameter->fn_8019B464();
+    EnemyManager::Instance()->UpdateCounts(owner, group, flags);
 }
 
 void EnemyStatusCommon::AddKillScore(boost::shared_ptr<CharInfo> &charInfo) {

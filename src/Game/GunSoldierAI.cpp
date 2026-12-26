@@ -262,7 +262,7 @@ GunSoldierAI::GunSoldierAI() {
 }
 
 void GunSoldierAI::fn_8019D4D8() {
-    if (field_0x7C->field_0x356) {
+    if (field_0x7C->m_recovered) {
         field_0x28.fn_8019F944(EnemyAIState_GunSoldierAI_Thanks::Instance());
         return;
     }
@@ -289,7 +289,7 @@ void GunSoldierAI::fn_8019CCB4() {
 }
 
 void GunSoldierAI::fn_8019D428() {
-    if (field_0x7C->field_0x356) {
+    if (field_0x7C->m_recovered) {
         field_0x28.fn_8019F944(EnemyAIState_GunSoldierAI_Thanks::Instance());
         return;
     }
@@ -310,7 +310,7 @@ void GunSoldierAI::fn_8019D428() {
 }
 
 void GunSoldierAI::fn_8019CB4C() {
-    field_0x7C->field_0x356 = 1;
+    field_0x7C->m_recovered = true;
     field_0x28.fn_8019F9F0();
     field_0x28.fn_8019F944(EnemyAIState_GunSoldierAI_Thanks::Instance());
 }

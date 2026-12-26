@@ -19,7 +19,7 @@
 #include "Game/SetAdapter.h"
 #include "Game/CharaColliAttack.h"
 #include "Game/SharedConstants.h"
-#include "Game/fn_801A1FA0.h"
+#include "Game/EnemyManager.h"
 #include "Game/UnkManager_80009548.h"
 #include "Game/fn_80169BB0.h"
 #include "Game/ResourceOneFile.h"
@@ -43,7 +43,7 @@ static bool lbl_805E7E30 = true;
  * the squared distance from the enemy to its control component's position. */
 static const float s_reactRangeSquared = MetersToUnits(30.0f) * MetersToUnits(30.0f);
 
-/* Stage name for each stage index (fn_801A2064), used in the data file name. */
+/* GetGunSoldierDataIndex selects the suffix of the data file name. */
 static const char *s_stageNames[9] = {
     "ark00", "ark50", "citii", "densi", "iseki", "jungl", "kichi", "nazca", "ark00",
 };
@@ -214,7 +214,7 @@ static const int s_weaponKinds[7] = {0, 30, 1, 2, 3, 12, 18};
 
 GunSoldierBase::GunSoldierBase()
     : SoldierCommonBase(ENEMY_GUN_SOLDIER), m_weapon(0), field_0x354(false), field_0x355(false),
-      field_0x356(false), field_0x357(false), field_0x358(false) {
+      m_recovered(false), field_0x357(false), field_0x358(false) {
     m_enemy = this;
     fn_8019B4BC(&lbl_805F5600);
     field_0x344 = 0;
@@ -250,11 +250,11 @@ template <class T> inline void Clamp(T &value, T minimum, T maximum) {
     }
 }
 
-/* Reads the placement parameters, limits those from HaveShield on to their table ranges (the
- * first seven table entries are not limited), sets up the records, then
- * restores the state saved with the owner: 0 leaves a defeated soldier waiting, 1 keeps it
- * defeated and 2 marks it thanked; without saved state it creates one (defeated soldiers save 1).
- * A defeated soldier loses its shield and weapon; appear type 4 adds the offset to the position. */
+/* Reads the placement parameters and clamps them to their table ranges from HaveShield on.
+ * After setting up the records, restores the condition saved with the owner. HINSHI forces
+ * appear type 5. NORMAL and RECOVERED turn type 5 into 0, and RECOVERED sets m_recovered.
+ * On first use the condition comes from the placement. A defeated soldier loses its shield
+ * and weapon. Appear type 4 adds the offset to the position. */
 void GunSoldierBase::fn_8019B360(SetAdapter *owner) {
     TEnemySetBase::fn_8019B360(owner);
     owner->GetParams(&m_parameters, sizeof(m_parameters));
@@ -277,30 +277,30 @@ void GunSoldierBase::fn_8019B360(SetAdapter *owner) {
     fn_801989D4(m_parameters, field_0x48);
 
     if (owner->m_adapterState != 0) {
-        STemporaryData *state = static_cast<STemporaryData *>(owner->m_adapterState);
-        if (state != 0) {
-            if (state->field_0x4 == 0) {
+        STemporaryData *data = static_cast<STemporaryData *>(owner->m_adapterState);
+        if (data != 0) {
+            if (data->state == STemporaryData::NORMAL) {
                 if (field_0x274 == 5) {
                     field_0x274 = 0;
                 }
-            } else if (state->field_0x4 == 1) {
+            } else if (data->state == STemporaryData::HINSHI) {
                 if (field_0x274 != 5) {
                     field_0x274 = 5;
                 }
-            } else if (state->field_0x4 == 2) {
+            } else if (data->state == STemporaryData::RECOVERED) {
                 if (field_0x274 == 5) {
                     field_0x274 = 0;
                 }
-                field_0x356 = true;
+                m_recovered = true;
             }
         }
     } else {
-        STemporaryData *state = new STemporaryData();
-        if (state != 0) {
+        STemporaryData *data = new STemporaryData();
+        if (data != 0) {
             if (field_0x274 == 5) {
-                state->field_0x4 = 1;
+                data->state = STemporaryData::HINSHI;
             }
-            owner->SetState(state);
+            owner->SetState(data);
         }
     }
     if (field_0x274 == 5) {
@@ -362,7 +362,7 @@ void GunSoldierBase::fn_801A9138() {
 
 void GunSoldierBase::fn_801A86A8(float dt) {
     EnemyStatusCommon::fn_801A86A8(dt);
-    fn_80197228();
+    SaveState();
 }
 
 ScoreId GunSoldierBase::GetScoreId() {
@@ -397,7 +397,7 @@ void GunSoldierBase::fn_801A84DC() {
 }
 
 void GunSoldierBase::fn_801A84D8() {
-    field_0x356 = true;
+    m_recovered = true;
     field_0x274 = 0;
     fn_8019B41C(true);
 }
@@ -441,7 +441,7 @@ void GunSoldierBase::fn_8019B3A8(float dt) {
         if (!field_0x354) {
             if (field_0x274 == 5) {
                 field_0x35C.fn_802FA9C0(3);
-            } else if (field_0x356) {
+            } else if (m_recovered) {
                 field_0x35C.fn_802FA9C0(4);
             } else {
                 field_0x35C.fn_802FA9C0(2);
@@ -681,7 +681,7 @@ void GunSoldierBase::fn_801A8020(AttackCallbackParam *param) {
     if (field_0x274 == 5) {
         return;
     }
-    field_0x356 = false;
+    m_recovered = false;
     boost::shared_ptr<CharaColliAttack> attack(param->field_0x0);
     if (!m_shield.expired() && attack) {
         if (attack->field_0x40 & 0x40) {
@@ -734,8 +734,8 @@ void GunSoldierBase::fn_80197280() {
     EnemyStatusCommon::field_0x8.fn_801A9578(g_unk_805F56D0[0]);
 }
 
-/* Saves the AI state with the owner for the next placement read (see fn_8019B360). */
-void GunSoldier::fn_80197228() {
+/* Saves the soldier's condition in the owner for the next placement read (fn_8019B360). */
+void GunSoldier::SaveState() {
     SetAdapter *owner = TEnemySetTask::field_0x2C;
     if (owner == 0) {
         return;
@@ -743,16 +743,16 @@ void GunSoldier::fn_80197228() {
     if (owner->m_adapterState == 0) {
         return;
     }
-    STemporaryData *state = static_cast<STemporaryData *>(owner->m_adapterState);
-    if (state == 0) {
+    STemporaryData *data = static_cast<STemporaryData *>(owner->m_adapterState);
+    if (data == 0) {
         return;
     }
     if (field_0x274 == 5) {
-        state->field_0x4 = 1;
-    } else if (field_0x356) {
-        state->field_0x4 = 2;
+        data->state = STemporaryData::HINSHI;
+    } else if (m_recovered) {
+        data->state = STemporaryData::RECOVERED;
     } else {
-        state->field_0x4 = 0;
+        data->state = STemporaryData::NORMAL;
     }
 }
 
@@ -886,13 +886,13 @@ GunSoldier::GunSoldier(Task *parent, SetAdapter *owner)
 }
 
 GunSoldier::~GunSoldier() {
-    fn_80197228();
+    SaveState();
 }
 
-/* The data file for the current stage (fn_801A2064 indexes the stage names). */
+/* Registers the data file for the current stage. */
 extern "C" void fn_80196B04() {
     char path[0x20];
-    sprintf(path, "enemy/GunSoldierData_%s.one", s_stageNames[fn_801A2064()]);
+    sprintf(path, "enemy/GunSoldierData_%s.one", s_stageNames[GetGunSoldierDataIndex()]);
     ResourceManager *resources = ResourceManager::Instance();
     resources->Register(RESOURCE_GUN_SOLDIER, new ResourceOneFile(path, false));
 }

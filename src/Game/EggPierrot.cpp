@@ -31,7 +31,7 @@
 #include "Game/AudioManager.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/fn_80169BB0.h"
-#include "Game/fn_801A1FA0.h"
+#include "Game/EnemyManager.h"
 #include "Game/fn_801A4430.h"
 #include "Game/fn_8000A950_near_zero.h"
 #include "Game/fn_8040_random.h"

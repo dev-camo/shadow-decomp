@@ -278,7 +278,8 @@ class EnemyStatusCommon : public virtual EnemyReferer, public EnemyStatFunc {
         }
     }
     virtual void fn_801A7F64(bool);
-    virtual void fn_801A8608(int);
+    /* Reports death or revival to EnemyManager (name inferred). */
+    virtual void UpdateEnemyCounts(int change);
     // Gives the character the points for defeating or capturing the enemy, those of the row that
     // GetScoreId returns (name inferred). The reference is not to const: here and in BkChaos's
     // override the original reads the pointer behind the register saves (USA (GUPE8P) 0x801A85C8,

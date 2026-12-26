@@ -142,7 +142,7 @@ void EnemyMoveCommon::fn_8019B43C(float delta) {
         } else {
             mode = 0;
         }
-        unsigned int phase = g_gameState.clock.stageFrameCount + m_enemy->field_0x28;
+        unsigned int phase = g_gameState.clock.stageFrameCount + m_enemy->m_registrationId;
         if (mode == 2 || (mode == 1 && (phase & 1) != 0) || (mode == 0 && (phase & 15) == 0)) {
             field_0x8.fn_801A5EA8(field_0x2C);
             movement += field_0x8.fn_801A5CB4();

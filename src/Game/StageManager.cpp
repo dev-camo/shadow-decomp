@@ -50,7 +50,7 @@
 #include "Game/AudioManager.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/CollisionEffect.h"
-#include "Game/fn_801A1FA0.h"
+#include "Game/EnemyManager.h"
 #include "Game/ScoreData.h"
 #include "Game/LandManager.h"
 #include "Game/fn_8040D608.h"
@@ -239,7 +239,7 @@ bool StageManager::stageInitialize() {
 
     SetManager::Instance()->Load(g_gameState.currentStage.GetStageId(),
                                  g_gameState.currentStage.GetStageIndex());
-    Singleton<Unk801A2AF4, CreateStatic<Unk801A2AF4> >::Instance()->fn_801A2940();
+    EnemyManager::Instance()->Initialize();
     UnkTaskGroup_801D0A78::Instance()->fn_801D0940();
     Singleton<UnkFollowerManager_80099954, CreateStatic<UnkFollowerManager_80099954> >::Instance()
         ->InitStage(g_gameState.currentStage.GetStageId());
@@ -313,7 +313,7 @@ bool StageManager::stageFinalize() {
         Singleton<UnkCharInfoTable_800DDF20, CreateStatic<UnkCharInfoTable_800DDF20> >::Instance());
     fn_801D2D14(0);
     fn_801D2D14(3);
-    Singleton<Unk801A2AF4, CreateStatic<Unk801A2AF4> >::Instance()->fn_801A2540();
+    EnemyManager::Instance()->Finalize();
     SetManager::Instance()->Unload();
     Singleton<UnkWorld_80021B08, CreateStatic<UnkWorld_80021B08> >::Instance()->fn_800C8B80();
     fn_80177494();

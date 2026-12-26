@@ -30,8 +30,8 @@ class BkLarvaGenerator : public SetEnemyBase {
     virtual ~BkLarvaGenerator();
     virtual void UpdateBody(float dt);
     virtual void ResetFromOwner(SetAdapter *owner);
-    /* Saves the number of larvae still to spawn in the owner's state (0x80189A4C, USA). */
-    void fn_80189A4C();
+    /* Saves the remaining larva count in the owner's state (0x80189A4C, USA). */
+    void SaveState();
     /* Reads the placement: position, rotation and parameters, then the boundary and the character
      * info's position (0x8018962C, USA; name inferred, as Balloon's). */
     void ReadOwner(SetAdapter *owner);
@@ -57,7 +57,7 @@ class BkLarvaGenerator : public SetEnemyBase {
     /* 0x38 */ boost::shared_ptr<EnemyCharInfo> m_charInfo;
     /* 0x40 */ Vector3 m_position;
     /* 0x4C */ UnkRotation3 m_rotation;
-    /* 0x58 */ UnkParameters_8018A3D4 m_setData;
+    /* 0x58 */ BkLarvaSetData m_setData;
     /* 0x84 */ int field_0x84;
     /* 0x88 */ Unk8018A374 m_boundary;
     /* The placement's rotation as a matrix (ReadOwner). */
@@ -69,17 +69,17 @@ class BkLarvaGenerator : public SetEnemyBase {
     /* The boundary test's result for the player (Unk8018A374::fn_801A68C0). */
     /* 0x138 */ bool field_0x138;
     /* 0x13C */ float field_0x13C;
-    /* 0x140 */ int field_0x140;
+    /* 0x140 */ int m_spawnCount;
     /* Larvae currently playing their movement sound (BkLarva caps it at 3). */
     /* 0x144 */ int m_soundCount;
-    /* Compared with zero by the destructor before it releases the owner (meaning unknown). */
-    /* 0x148 */ int field_0x148;
+    /* Starts at Num and drops when a larva runs STATE_HIT or is taken by a vacuum. */
+    /* 0x148 */ int m_larvaCount;
     /* 0x14C */ u32 field_0x14C;
 
     enum {
         STATE_WAIT_RESOURCES = 0, /* the 0x10 resources are loaded: finds the blocks around it */
         STATE_WAIT_BLOCKS = 1,    /* waits for one of those blocks to be loaded */
-        STATE_SPAWN = 2,          /* spawns one larva per frame until field_0x148 */
+        STATE_SPAWN = 2,          /* spawns one per frame up to m_setData.num */
         STATE_WATCH = 3           /* tests the player against the boundary (names inferred) */
     };
 };

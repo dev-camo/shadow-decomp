@@ -2936,7 +2936,7 @@ Game/EnemyDispCommon.cpp:
 Game/fn_801A1E48.cpp:
 	.text       start:0x801A2204 end:0x801A235C
 
-Game/fn_801A1FA0.cpp:
+Game/EnemyManager.cpp:
 	.text       start:0x801A235C end:0x801A3968
 	.rodata     start:0x804CD1F8 end:0x804CD2A8
 	.data       start:0x8053BA98 end:0x8053BAF8
