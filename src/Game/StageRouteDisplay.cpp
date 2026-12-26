@@ -119,7 +119,7 @@ StageRouteDisplay::StageRouteDisplay(s32 stageId) : StageBase::Base(0), m_projec
         i++;
     }
 
-    fn_802BEB90();
+    NowLoading::Hide();
     fn_80173834(0.0f, 1);
     m_state = 0;
 }

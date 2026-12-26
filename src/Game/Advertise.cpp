@@ -12,7 +12,7 @@
 #include "layout_check.h"
 
 Advertise::Advertise() {
-    fn_802BEB90();
+    NowLoading::Hide();
 }
 
 Advertise::~Advertise() {}

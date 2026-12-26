@@ -213,7 +213,7 @@ bool fn_801E2234(void) {
                                  Sonicteam::System::CreateStatic<LoadingCsdProject> >::Instance()
         ->Load();
     new NowLoading(TaskManager::Instance()->GetTaskRoot(0));
-    fn_802BEBE0(-1);
+    NowLoading::Show(-1);
     TPauseManager::fn_801E3F24();
     MotionSystem::Instance();
 

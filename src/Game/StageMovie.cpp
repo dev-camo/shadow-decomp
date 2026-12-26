@@ -102,7 +102,7 @@ void StageMovie::SubtitlePlayer::Update(s32 prevFrame, s32 curFrame) {
 StageMovie::StageMovie(const char *path)
     : StageBase::Base(2), m_curFrame(0), m_prevFrame(0), m_unskippable(true), m_startDelay(2),
       m_retryCount(0), m_forceStop(false), m_state(0), m_subtitles(new SubtitlePlayer(path)) {
-    fn_802BEB90();
+    NowLoading::Hide();
     strcpy(m_filename, path);
     UnkManager_80109D64 *msg = UnkManager_80109D64::Instance();
     msg->field_0x2D = 1;
@@ -204,6 +204,6 @@ bool StageMovie::StartMovie() {
         }
         save->field_0x0.field_0x30.field_0x1724.Set(movieBit);
     }
-    fn_802BEB90();
+    NowLoading::Hide();
     return true;
 }

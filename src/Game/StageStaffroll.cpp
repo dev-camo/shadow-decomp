@@ -6,7 +6,7 @@
 #include "Game/UnkManager_80044254.h"
 
 StageStaffroll::StageStaffroll(int arg0, int arg1) : StageBase::Base(3) {
-    fn_802BEB90();
+    NowLoading::Hide();
     fn_80173834(0.0f, 1);
     AdvReal::StaffRoll::StaffRollTask::Create(arg0, arg1);
 }

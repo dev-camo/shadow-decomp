@@ -35,7 +35,7 @@
 #include "Game/TPauseManager.h"
 #include "Game/TBGReadManager.h"
 #include "Game/UnkManager_80044254.h"
-#include "Game/fn_802BEBE0.h"
+#include "Game/NowLoading.h"
 #include "Game/EventMovieManager.h"
 #include "Game/UnkTaskGroup_801D0A78.h"
 #include "Game/ActStageController.h"
@@ -103,9 +103,9 @@ StageManager::StageManager(s32 stageId, bool arg1)
     s_currentStage = this;
     UnkManager_80178678::Instance()->field_0x0 = arg1;
     if (g_gameState.sequence.isFlashback || arg1) {
-        fn_802BEBE0(-1);
+        NowLoading::Show(-1);
     } else {
-        fn_802BEBE0(g_gameState.currentStage.GetStageId());
+        NowLoading::Show(g_gameState.currentStage.GetStageId());
     }
     UnkManager_80074470::Instance()->fn_80175F18();
     allInitialize();
@@ -117,7 +117,7 @@ StageManager::~StageManager() {
     g_gameState.currentStage.Reset();
     s_currentStage = 0;
     AudioManager::Instance()->StopAll();
-    fn_802BEBE0(-1);
+    NowLoading::Show(-1);
 }
 
 void StageManager::allInitialize() {

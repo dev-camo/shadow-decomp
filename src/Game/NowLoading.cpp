@@ -19,7 +19,7 @@ static NowLoading *s_instance;
 /* The colour that CNowLoadingThread clears the raster with (name inferred). */
 static RwRGBA s_clearColour = {0, 0, 0, 0};
 
-void fn_802BEBE0(int stage) {
+void NowLoading::Show(int stage) {
     if (g_gameState.currentStage.isBoss || g_gameState.currentStage.isTwoPlayer) {
         stage = -1;
     }
@@ -35,7 +35,7 @@ void fn_802BEBE0(int stage) {
     }
 }
 
-void fn_802BEB90(void) {
+void NowLoading::Hide() {
     NowLoading *nowLoading = s_instance;
     if (nowLoading == NULL) {
         return;
@@ -48,7 +48,7 @@ void fn_802BEB90(void) {
     }
 }
 
-int fn_802BEB68(void) {
+int NowLoading::IsShown() {
     if (s_instance != NULL && s_instance->m_thread != NULL) {
         return 1;
     }
@@ -64,21 +64,21 @@ NowLoading::NowLoading(Task *parent) : Task(parent), m_thread(NULL), m_requests(
 
 NowLoading::~NowLoading() {
     if (m_thread != NULL) {
-        m_thread->fn_802BEA60();
+        m_thread->Stop();
         m_thread = NULL;
     }
     s_instance = NULL;
     m_requests &= ~REQUEST_HIDE;
 }
 
-void CNowLoadingThread::fn_802BEA60() {
+void CNowLoadingThread::Stop() {
     Finish();
 }
 
 void NowLoading::Update(float dt) {
     if (m_requests & REQUEST_HIDE) {
         if (m_thread != NULL) {
-            m_thread->fn_802BEA60();
+            m_thread->Stop();
             m_thread = NULL;
         }
         m_requests &= ~REQUEST_HIDE;
@@ -152,7 +152,7 @@ CNowLoadingThread::~CNowLoadingThread() {
     }
 }
 
-bool CNowLoadingThread::fn_802BE528() {
+bool CNowLoadingThread::Draw() {
     u64 now = psMicroTimer();
     /* 16683 microseconds: one frame at 59.94 Hz. */
     if (now - m_lastDrawTime >= 16683) {
@@ -190,5 +190,5 @@ bool CNowLoadingThread::fn_802BE528() {
 }
 
 void CNowLoadingThread::Update(float dt) {
-    fn_802BE528();
+    Draw();
 }
