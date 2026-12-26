@@ -15,12 +15,12 @@
 #include "Game/UnkActor_800740E4.h"
 #include "Game/MissionManager.h"
 #include "Game/StageStatus.h"
-#include "Game/fn_8000A950_near_zero.h"
 #include "Game/fn_8000AD08_near_equal.h"
 #include "Game/NpcMessage.h"
 #include "Game/fn_8040_random.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/NpcManage.h"
+#include <cmath>
 
 namespace Player {
 
@@ -284,7 +284,7 @@ void Executer::UpdateRotation(float dt) {
         UnkRotation3 target;
         const Vector3 &direction = m_player->GetForward();
         float dot = Dot(m_player->m_up, direction);
-        if (fn_8000A980(dot) > 0.985f) {
+        if (std::fabs(dot) > 0.985f) {
             Matrix34 inverse = m_player->m_upMatrix.Inverse();
             Vector3 up(m_player->m_up);
             Vector3 forward = inverse * m_player->GetUp() * (dot < 0.0f ? 1.0f : -1.0f);

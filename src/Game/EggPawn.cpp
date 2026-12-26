@@ -28,6 +28,7 @@
 #include "Game/fn_801A4430.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/TaskManager.h"
+#include <cmath>
 #include <cstdio>
 #include <cstring>
 
@@ -452,7 +453,7 @@ void EggPawnBase::fn_801A8020(AttackCallbackParam *param) {
     boost::shared_ptr<CharaColliAttack> attack(param->field_0x0);
     if (!field_0x2E4.expired() && attack) {
         if (attack->field_0x40 & 0x40) {
-            if (fn_8000A980(fn_8019B184(m_enemy, &param->field_0x34)) < 0.5f * lbl_805FAD38) {
+            if (std::fabs(fn_8019B184(m_enemy, &param->field_0x34)) < 0.5f * lbl_805FAD38) {
                 param->field_0x54 = 5;
                 fn_8017B83C()->Set(5);
                 fn_8019AA40(this, 0x6074, true);

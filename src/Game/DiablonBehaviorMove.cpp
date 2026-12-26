@@ -4,6 +4,7 @@
 #include "Game/DiablonBehaviorBase.h"
 #include "Game/DiablonExecuter.h"
 #include "Game/fn_8040_vector_types.h"
+#include <cmath>
 
 namespace Boss {
 namespace Diablon {
@@ -99,7 +100,7 @@ float Move::GetTargetProjection() {
     diff.y = 0.0f;
     Vector3 forward(0.0f, 0.0f, -1.0f);
     forward = RotateY(forward, m_diablon->m_rotation.y);
-    return fn_8000A980(Dot(forward, diff));
+    return std::fabs(Dot(forward, diff));
 }
 
 boost::shared_ptr<BehaviorBase> Move::Create(const boost::shared_ptr<Diablon> &diablon) {

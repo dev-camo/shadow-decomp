@@ -21,6 +21,7 @@
 #include "Game/fn_8040_random.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/ScoreData.h"
+#include <cmath>
 
 using SonicteamUSA::System::CharaColli::AttackCallbackParam;
 using SonicteamUSA::System::CharaColli::CharaColliAttack;
@@ -452,7 +453,7 @@ void EnemyStatusCommon::fn_801A8020(AttackCallbackParam *param) {
     if (field_0x74) {
         m_enemy->m_display->fn_8019B414(param->field_0x18, param->field_0x34);
     }
-    if (fn_8000A980(fn_8019B184(m_enemy, &param->field_0x34)) < 0.75f * lbl_805FAD38) {
+    if (std::fabs(fn_8019B184(m_enemy, &param->field_0x34)) < 0.75f * lbl_805FAD38) {
         field_0x84 = 0;
         if (fn_801A84AC()) {
             fn_8017C684(m_enemy)->y = fn_8019B1D8(m_enemy, param->field_0x34);

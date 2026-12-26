@@ -4,8 +4,8 @@
  * address order: the compiler emits the last definition first. */
 #include "Game/Unk8018A374.h"
 #include "Game/SharedConstants.h"
-#include "Game/fn_8000A950_near_zero.h"
 #include "Game/fn_8040_vector_types.h"
+#include <cmath>
 
 /* Sets up both volumes from a position, a rotation and the set data (inferred): the circle of
  * radius moveRange around the position, and the cylinder of radius searchWidth placed searchRange
@@ -49,7 +49,7 @@ bool Unk8018A374::fn_801A6944(const Vector3 &position) const {
  * distance (inferred). Declared non-const because that form matches: the cylinder's y is loaded
  * after the register saves (0x801A68DC), while a const method loads it before them. */
 bool Unk8018A374::fn_801A68C0(const Vector3 &position) {
-    if (fn_8000A980(position.y - field_0x20.field_0xC.y) < field_0x20.field_0x20) {
+    if (std::fabs(position.y - field_0x20.field_0xC.y) < field_0x20.field_0x20) {
         Vector3 horizontal(position.x, 0.0f, position.z);
         if (DistanceSquared(horizontal, field_0x20.field_0x0) < field_0x20.field_0x1C) {
             return true;

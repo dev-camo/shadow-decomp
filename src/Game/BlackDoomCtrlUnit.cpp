@@ -298,11 +298,11 @@ bool BlackDoomCtrlUnit_Move::Update(float arg) {
                          std::atan(std::sqrt(offset.LengthSquared() - radius * radius) /
                                    m_blackDoomParam->m_params.field_0x8);
             float turn = exitAngle - m_blackDoomParam->field_0x11C;
-            while (fn_8000A980(turn) > lbl_805FAD38) {
+            while (std::fabs(turn) > lbl_805FAD38) {
                 turn += turn > 0.0f ? -2.0f * lbl_805FAD38 : 2.0f * lbl_805FAD38;
             }
 
-            if (fn_8000A980(turn * m_blackDoomParam->m_params.field_0x8) < distance) {
+            if (std::fabs(turn * m_blackDoomParam->m_params.field_0x8) < distance) {
                 m_blackDoomParam->field_0x11C = exitAngle;
                 Vector3 direction(-std::sin(m_blackDoomParam->field_0x11C), 0.0f,
                                   -std::cos(m_blackDoomParam->field_0x11C));
@@ -347,12 +347,12 @@ bool BlackDoomCtrlUnit_Move::Update(float arg) {
 
     if (!m_blackDoomParam->field_0x101) {
         float turn = m_blackDoomParam->field_0x14C - m_blackDoomParam->m_charInfo->m_rotation.y;
-        while (fn_8000A980(turn) > lbl_805FAD38) {
+        while (std::fabs(turn) > lbl_805FAD38) {
             turn += turn > 0.0f ? -2.0f * lbl_805FAD38 : 2.0f * lbl_805FAD38;
         }
         m_blackDoomParam->field_0x120 =
             m_blackDoomParam->m_params.field_0x10 * (lbl_805FAD38 / 180.0f);
-        if (fn_8000A980(turn) < m_blackDoomParam->field_0x120 * arg) {
+        if (std::fabs(turn) < m_blackDoomParam->field_0x120 * arg) {
             m_blackDoomParam->m_charInfo->m_rotation.y += turn;
             m_blackDoomParam->field_0x120 = 0.0f;
         } else {
@@ -367,7 +367,7 @@ bool BlackDoomCtrlUnit_Move::Update(float arg) {
 
     m_blackDoomParam->field_0xFC =
         m_blackDoomParam->field_0x14C - m_blackDoomParam->m_charInfo->m_rotation.y;
-    while (fn_8000A980(m_blackDoomParam->field_0xFC) > lbl_805FAD38) {
+    while (std::fabs(m_blackDoomParam->field_0xFC) > lbl_805FAD38) {
         m_blackDoomParam->field_0xFC +=
             m_blackDoomParam->field_0xFC > 0.0f ? -2.0f * lbl_805FAD38 : 2.0f * lbl_805FAD38;
     }
@@ -481,7 +481,7 @@ bool BlackDoomCtrlUnit_Disk::Update(float arg) {
                                    0, 3);
 
     Vector3 player(m_matrix.Inverse().TransformPoint(m_blackDoomParam->field_0x13C));
-    if (player.Length() < m_radius && fn_8000A980(player.x) < 10.0f) {
+    if (player.Length() < m_radius && std::fabs(player.x) < 10.0f) {
         UnkWorld_80021B08 *world = WorldSingleton::Instance();
         AudioManager::Instance()->Play(0x8034, &m_position, 0, SE_OPTION_POSITION);
         m_probe = world->fn_800C7EA8(m_blackDoomParam->field_0x13C, 10.0f, 0, 4, 0, lbl_805EE698,
@@ -733,7 +733,7 @@ bool BlackDoomCtrlUnit_Boomerang::Update(float arg) {
     AudioManager::Instance()->Play(0x8038, &m_position, this, SE_OPTION_POSITION | SE_OPTION_RENEW,
                                    0, 3);
     Vector3 offset(m_blackDoomParam->field_0x13C - m_position);
-    if (offset.Length() < m_radius && fn_8000A980(offset.y) < 10.0f) {
+    if (offset.Length() < m_radius && std::fabs(offset.y) < 10.0f) {
         UnkWorld_80021B08 *world = WorldSingleton::Instance();
         AudioManager::Instance()->Play(0x803A, &m_position, 0, SE_OPTION_POSITION);
         m_probe = world->fn_800C7EA8(m_blackDoomParam->field_0x13C, 10.0f, 0, 4, 0, lbl_805EE698,

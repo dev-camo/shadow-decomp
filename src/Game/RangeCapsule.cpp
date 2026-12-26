@@ -209,7 +209,7 @@ bool RangeCapsule::fn_8002FF34(const Line *segment, bool *inside, UnkProbeHitPar
     Vector3 delta = m_inverseWorld.TransformDirection(worldDelta);
     float radius = m_capsule.GetRadius();
     if (start.x * start.x + start.y * start.y <= 1.0001f * (radius * radius)) {
-        if (fn_8000A980(start.z) <= m_capsule.GetHalfLength()) {
+        if (std::fabs(start.z) <= m_capsule.GetHalfLength()) {
             if (info != NULL) {
                 info->SetPoint(segment->start);
                 info->m_distance = 0.0f;
@@ -240,7 +240,7 @@ bool RangeCapsule::fn_8002FF34(const Line *segment, bool *inside, UnkProbeHitPar
                 return false;
             }
             Vector3 point = start + delta * t;
-            if (fn_8000A980(point.z) <= m_capsule.GetHalfLength()) {
+            if (std::fabs(point.z) <= m_capsule.GetHalfLength()) {
                 if (info != NULL) {
                     info->SetPoint(m_world * point);
                     info->m_distance = t * delta.Length();
@@ -380,7 +380,7 @@ bool RangeCapsule::fn_8002F97C(const Vector3 &center, const Vector3 &direction, 
         }
         if (info != NULL) {
             info->SetPoint(closest);
-            info->m_distance = fn_8000A980(closest.y - segment->start.y);
+            info->m_distance = std::fabs(closest.y - segment->start.y);
             info->SetSeparation(info->GetDistance());
             info->SetNormal((closest - center).Normalized());
             info->m_kind = PROBE_HIT_FACE;
@@ -517,7 +517,7 @@ bool RangeCapsule::TestBox(RangeBase *range, RangeBase *other) {
         Vector3 offset =
             capsule->m_inverseWorld.TransformDirection(box->field_0x4 - capsule->field_0x4);
         float angle;
-        if (fn_8000A980(offset.x) > 0.0001f) {
+        if (std::fabs(offset.x) > 0.0001f) {
             angle = std::atan2(offset.y, offset.x);
         } else {
             angle = 0.0f;
@@ -534,81 +534,79 @@ bool RangeCapsule::TestBox(RangeBase *range, RangeBase *other) {
         Vector3 b = box->fn_8002988C();
         float h = capsule->m_capsule.GetHalfLength();
         float r = capsule->m_capsule.GetRadius();
-        if (fn_8000A980(offset.x) >
-            0.001f + (r + b.x * fn_8000A980(axisX.x) + b.y * fn_8000A980(axisY.x) +
-                      b.z * fn_8000A980(axisZ.x))) {
+        if (std::fabs(offset.x) > 0.001f + (r + b.x * std::fabs(axisX.x) +
+                                            b.y * std::fabs(axisY.x) + b.z * std::fabs(axisZ.x))) {
             return false;
         }
 
-        if (fn_8000A980(offset.z) >
-            0.001f + ((r + h) + b.x * fn_8000A980(axisX.z) + b.y * fn_8000A980(axisY.z) +
-                      b.z * fn_8000A980(axisZ.z))) {
+        if (std::fabs(offset.z) > 0.001f + ((r + h) + b.x * std::fabs(axisX.z) +
+                                            b.y * std::fabs(axisY.z) + b.z * std::fabs(axisZ.z))) {
             return false;
         }
 
         float distance = Dot(offset, axisX);
-        if (fn_8000A980(distance) > 0.001f + ((b.x + r) + h * fn_8000A980(axisX.z))) {
+        if (std::fabs(distance) > 0.001f + ((b.x + r) + h * std::fabs(axisX.z))) {
             return false;
         }
 
         distance = Dot(offset, axisY);
-        if (fn_8000A980(distance) > 0.001f + ((b.y + r) + h * fn_8000A980(axisY.z))) {
+        if (std::fabs(distance) > 0.001f + ((b.y + r) + h * std::fabs(axisY.z))) {
             return false;
         }
 
         distance = Dot(offset, axisZ);
-        if (fn_8000A980(distance) > 0.001f + ((b.z + r) + h * fn_8000A980(axisZ.z))) {
+        if (std::fabs(distance) > 0.001f + ((b.z + r) + h * std::fabs(axisZ.z))) {
             return false;
         }
 
-        if (fn_8000A980(-offset.x * axisX.y + offset.y * axisX.x) >
-            0.001f + (r + b.y * fn_8000A980(axisZ.z) + b.z * fn_8000A980(axisY.z))) {
+        if (std::fabs(-offset.x * axisX.y + offset.y * axisX.x) >
+            0.001f + (r + b.y * std::fabs(axisZ.z) + b.z * std::fabs(axisY.z))) {
             return false;
         }
 
-        if (fn_8000A980(-offset.x * axisY.y + offset.y * axisY.x) >
-            0.001f + (r + b.z * fn_8000A980(axisX.z) + b.x * fn_8000A980(axisZ.z))) {
+        if (std::fabs(-offset.x * axisY.y + offset.y * axisY.x) >
+            0.001f + (r + b.z * std::fabs(axisX.z) + b.x * std::fabs(axisZ.z))) {
             return false;
         }
 
-        if (fn_8000A980(-offset.x * axisZ.y + offset.y * axisZ.x) >
-            0.001f + (r + b.x * fn_8000A980(axisY.z) + b.y * fn_8000A980(axisX.z))) {
+        if (std::fabs(-offset.x * axisZ.y + offset.y * axisZ.x) >
+            0.001f + (r + b.x * std::fabs(axisY.z) + b.y * std::fabs(axisX.z))) {
             return false;
         }
 
-        if (fn_8000A980(-offset.y * axisX.z + offset.z * axisX.y) >
-            0.001f + (r + h * fn_8000A980(axisX.y) + b.y * fn_8000A980(axisZ.x) +
-                      b.z * fn_8000A980(axisY.x))) {
+        if (std::fabs(-offset.y * axisX.z + offset.z * axisX.y) >
+            0.001f + (r + h * std::fabs(axisX.y) + b.y * std::fabs(axisZ.x) +
+                      b.z * std::fabs(axisY.x))) {
             return false;
         }
 
-        if (fn_8000A980(-offset.y * axisY.z + offset.z * axisY.y) >
-            0.001f + (r + h * fn_8000A980(axisY.y) + b.z * fn_8000A980(axisX.x) +
-                      b.x * fn_8000A980(axisZ.x))) {
+        if (std::fabs(-offset.y * axisY.z + offset.z * axisY.y) >
+            0.001f + (r + h * std::fabs(axisY.y) + b.z * std::fabs(axisX.x) +
+                      b.x * std::fabs(axisZ.x))) {
             return false;
         }
 
-        if (fn_8000A980(-offset.y * axisZ.z + offset.z * axisZ.y) >
-            0.001f + (r + h * fn_8000A980(axisZ.y) + b.x * fn_8000A980(axisY.x) +
-                      b.y * fn_8000A980(axisX.x))) {
+        if (std::fabs(-offset.y * axisZ.z + offset.z * axisZ.y) >
+            0.001f + (r + h * std::fabs(axisZ.y) + b.x * std::fabs(axisY.x) +
+                      b.y * std::fabs(axisX.x))) {
             return false;
         }
 
-        if (fn_8000A980(-offset.z * axisX.x + offset.x * axisX.z) >
-            0.001f + (r + h * fn_8000A980(axisX.x) + b.y * fn_8000A980(axisZ.y) +
-                      b.z * fn_8000A980(axisY.y))) {
+        if (std::fabs(-offset.z * axisX.x + offset.x * axisX.z) >
+            0.001f + (r + h * std::fabs(axisX.x) + b.y * std::fabs(axisZ.y) +
+                      b.z * std::fabs(axisY.y))) {
             return false;
         }
 
-        if (fn_8000A980(-offset.z * axisY.x + offset.x * axisY.z) >
-            0.001f + (r + h * fn_8000A980(axisY.x) + b.z * fn_8000A980(axisX.y) +
-                      b.x * fn_8000A980(axisZ.y))) {
+        if (std::fabs(-offset.z * axisY.x + offset.x * axisY.z) >
+            0.001f + (r + h * std::fabs(axisY.x) + b.z * std::fabs(axisX.y) +
+                      b.x * std::fabs(axisZ.y))) {
             return false;
         }
 
-        return !(fn_8000A980(-offset.z * axisZ.x + offset.x * axisZ.z) >
-                 0.001f + (r + h * fn_8000A980(axisZ.x) + b.x * fn_8000A980(axisY.y) +
-                           b.y * fn_8000A980(axisX.y)));
+        return !(std::fabs(-offset.z * axisZ.x + offset.x * axisZ.z) >
+                 0.001f + (r + h * std::fabs(axisZ.x) + b.x * std::fabs(axisY.y) +
+                           b.y * std::fabs(axisX.y)));
     }
     return false;
 }

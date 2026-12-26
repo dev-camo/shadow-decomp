@@ -20,6 +20,7 @@
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 #include "boost/weak_ptr.hpp"
+#include <cmath>
 
 using SonicteamUSA::System::PathCtrl;
 using SonicteamUSA::System::CharaColli::AttackCallbackParam;
@@ -32,7 +33,7 @@ static Vector3 s_probeHalfExtents(MetersToUnits(6.0f), MetersToUnits(6.0f), Mete
 static Vector3 s_probeVector(0.0f, MetersToUnits(-5.0f), MetersToUnits(-6.0f));
 /* The absolute z of s_probeVector (60), which UpdateBody subtracts from the character's
  * distance. */
-static const float s_probeVectorDepth = fn_8000A980(s_probeVector.z);
+static const float s_probeVectorDepth = std::fabs(s_probeVector.z);
 /* The initial m_leadDistance (15 metres) and the amount that a MISS takes off it (7.5 metres). */
 static const float s_leadDistance = MetersToUnits(15.0f);
 static const float s_missDistance = MetersToUnits(7.5f);

@@ -663,7 +663,7 @@ void Walker::fn_801ACC84(float dt) {
 
     UnkRotation2 angles = ZAxisToAngles(-field_0xF8);
     float turn = dt * DegreesToRadians(125.0f);
-    float rate = turn / fn_8000A980(NormalizeAngle(m_rotation.y - angles.y));
+    float rate = turn / std::fabs(NormalizeAngle(m_rotation.y - angles.y));
     rate = Clamp(rate, 0.0f, 0.5f);
     m_rotation.y = LerpAngle(m_rotation.y, angles.y, rate);
     m_rotation.y = NormalizeAngle(m_rotation.y);

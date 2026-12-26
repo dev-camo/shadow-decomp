@@ -67,7 +67,7 @@ bool HeavyDog0510CtrlUnit_Move::Update(float arg) {
 
         float difference = m_heavyDog0510Param->field_0x1F4 - m_heavyDog0510Param->field_0x1F8;
         float step = arg * m_heavyDog0510Param->field_0x1D8;
-        if (fn_8000A980(difference) < step) {
+        if (std::fabs(difference) < step) {
             m_heavyDog0510Param->field_0x1F8 = m_heavyDog0510Param->field_0x1F4;
         } else {
             /* The original compares with a double zero here (lfd from an eight-byte constant);
@@ -76,7 +76,7 @@ bool HeavyDog0510CtrlUnit_Move::Update(float arg) {
         }
 
         float angle = m_heavyDog0510Param->field_0x104 - m_heavyDog0510Param->field_0x110;
-        while (fn_8000A980(angle) > lbl_805FAD38) {
+        while (std::fabs(angle) > lbl_805FAD38) {
             angle += angle > 0.0f ? -2.0f * lbl_805FAD38 : 2.0f * lbl_805FAD38;
         }
         float angularAcceleration = angle * m_heavyDog0510Param->m_params.field_0x8;
@@ -84,7 +84,7 @@ bool HeavyDog0510CtrlUnit_Move::Update(float arg) {
             m_heavyDog0510Param->field_0x1FC * m_heavyDog0510Param->m_params.field_0xC;
         m_heavyDog0510Param->field_0x1FC += angularAcceleration * arg;
         m_heavyDog0510Param->field_0x110 += m_heavyDog0510Param->field_0x1FC * arg;
-        while (fn_8000A980(m_heavyDog0510Param->field_0x110) > lbl_805FAD38) {
+        while (std::fabs(m_heavyDog0510Param->field_0x110) > lbl_805FAD38) {
             m_heavyDog0510Param->field_0x110 += m_heavyDog0510Param->field_0x110 > 0.0f
                                                     ? -2.0f * lbl_805FAD38
                                                     : 2.0f * lbl_805FAD38;
@@ -114,8 +114,8 @@ bool HeavyDog0510CtrlUnit_Move::Update(float arg) {
         m_heavyDog0510Param->field_0x128 = lbl_805E07A0;
     }
 
-    m_heavyDog0510Param->field_0x108 = fn_8000A980(m_heavyDog0510Param->field_0xF8.y -
-                                                   m_heavyDog0510Param->m_charInfo->m_position.y);
+    m_heavyDog0510Param->field_0x108 = std::fabs(m_heavyDog0510Param->field_0xF8.y -
+                                                 m_heavyDog0510Param->m_charInfo->m_position.y);
     return false;
 }
 

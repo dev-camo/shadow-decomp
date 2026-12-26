@@ -163,8 +163,8 @@ bool fn_801C4758(const UnkCameraModePoints_8000AA70 *points, const Vector3 *posi
 
     RwCamera *camera = UnkSingleton_8000DCC0::Instance()->field_0x0;
 
-    if (-view.z > camera->nearPlane && fn_8000A980(view.x) < limit->x &&
-        fn_8000A980(view.y) < limit->y) {
+    if (-view.z > camera->nearPlane && std::fabs(view.x) < limit->x &&
+        std::fabs(view.y) < limit->y) {
         return true;
     }
     return false;
@@ -801,8 +801,8 @@ void UnkGeneralState_801C4594::fn_801C2510(float dt) {
             scale = field_0x138.x;
         }
         scale = 1.0f + scale;
-        field_0x120.x = Min(scale * fn_8000A980(view.x), field_0x120.x);
-        field_0x120.y = Min(scale * fn_8000A980(view.y), field_0x120.y);
+        field_0x120.x = Min(scale * std::fabs(view.x), field_0x120.x);
+        field_0x120.y = Min(scale * std::fabs(view.y), field_0x120.y);
     }
 }
 
@@ -841,12 +841,12 @@ void UnkGeneralState_801C4594::fn_801C21D8(float) {
             /* Both upper limits use the by-value minimum from BkWingSmallAI. Writing the y
              * minimum as a ternary changes seven instructions. The lower limits select the
              * negative bound on ties and unordered comparisons. */
-            if (fn_8000A980(view.x) > field_0x120.x) {
+            if (std::fabs(view.x) > field_0x120.x) {
                 limited.x = fn_80181F18(limited.x, field_0x120.x);
                 limited.x = limited.x > -field_0x120.x ? limited.x : -field_0x120.x;
                 yawExcess = view.x - limited.x;
             }
-            if (fn_8000A980(view.y) > field_0x120.y) {
+            if (std::fabs(view.y) > field_0x120.y) {
                 limited.y = fn_80181F18(limited.y, field_0x120.y);
                 limited.y = limited.y > -field_0x120.y ? limited.y : -field_0x120.y;
                 pitchExcess = view.y - limited.y;

@@ -11,7 +11,7 @@
 #include "Game/fn_80411714_resource_groups.h"
 #include "Game/fn_804110EC_allocator_hooks.h"
 #include "Game/MotionControl.h"
-#include "Game/fn_8000A950_near_zero.h"
+#include <cmath>
 
 /* The names of the variables of this file are inferred. */
 
@@ -2366,8 +2366,8 @@ int MotionBindMotion(_stMtnPlayWork *control, int playerIndex, unsigned short mo
         return 0;
     }
     root = (PackNode *)(info + 1);
-    if (id != control->info->id && fn_8000A980(info->value08) > MOTION_LIMIT_EPSILON &&
-        fn_8000A980(control->info->value08) > MOTION_LIMIT_EPSILON) {
+    if (id != control->info->id && std::fabs(info->value08) > MOTION_LIMIT_EPSILON &&
+        std::fabs(control->info->value08) > MOTION_LIMIT_EPSILON) {
         scale = control->info->value08 / info->value08;
     }
     MotionBindMotionCurves(control, root, playerIndex, motionId, scale);
@@ -3490,7 +3490,7 @@ void MotionAdvancePlayers(_stMtnPlayWork *control) {
         if (!(player->flags & MOTION_PLAYER_ZERO_SPEED)) {
             range->currentFrame += range->speed * s_speedFactor;
             if (player->flags & MOTION_PLAYER_LOOP) {
-                if (fn_8000A980(range->endFrame - range->startFrame) < MOTION_LIMIT_EPSILON) {
+                if (std::fabs(range->endFrame - range->startFrame) < MOTION_LIMIT_EPSILON) {
                     range->currentFrame = range->endFrame;
                 } else if (range->speed > 0.0f) {
                     if (range->currentFrame >= range->endFrame) {
@@ -5103,18 +5103,18 @@ int stMtnGetEventData(_stMtnPlayWork *control, int id, unsigned short eventId, v
     range.currentFrame = player->range.currentFrame;
     range.speed *= s_speedFactor;
     if (player->flags & MOTION_PLAYER_ZERO_SPEED) {
-        if (fn_8000A980(range.speed) > 0.0f) {
+        if (std::fabs(range.speed) > 0.0f) {
             stopped = 1;
         }
         range.speed = 0.0f;
     } else if (player->flags & MOTION_PLAYER_FLAG_400000) {
         if (player->flags & MOTION_PLAYER_LOOP) {
             if (range.speed >= 0.0f) {
-                if (fn_8000A980(player->unknown12C - range.endFrame) < MOTION_LIMIT_EPSILON) {
+                if (std::fabs(player->unknown12C - range.endFrame) < MOTION_LIMIT_EPSILON) {
                     range.speed += MOTION_LIMIT_EPSILON;
                 }
             } else {
-                if (fn_8000A980(player->unknown12C - range.startFrame) < MOTION_LIMIT_EPSILON) {
+                if (std::fabs(player->unknown12C - range.startFrame) < MOTION_LIMIT_EPSILON) {
                     range.speed -= MOTION_LIMIT_EPSILON;
                 }
             }
@@ -5162,18 +5162,18 @@ int stMtnGetEvent(_stMtnPlayWork *control, int id, unsigned short *eventId, void
     range.currentFrame = player->range.currentFrame;
     range.speed *= s_speedFactor;
     if (player->flags & MOTION_PLAYER_ZERO_SPEED) {
-        if (fn_8000A980(range.speed) > 0.0f) {
+        if (std::fabs(range.speed) > 0.0f) {
             stopped = 1;
         }
         range.speed = 0.0f;
     } else if (player->flags & MOTION_PLAYER_FLAG_400000) {
         if (player->flags & MOTION_PLAYER_LOOP) {
             if (range.speed >= 0.0f) {
-                if (fn_8000A980(player->unknown12C - range.endFrame) < MOTION_LIMIT_EPSILON) {
+                if (std::fabs(player->unknown12C - range.endFrame) < MOTION_LIMIT_EPSILON) {
                     range.speed += MOTION_LIMIT_EPSILON;
                 }
             } else {
-                if (fn_8000A980(player->unknown12C - range.startFrame) < MOTION_LIMIT_EPSILON) {
+                if (std::fabs(player->unknown12C - range.startFrame) < MOTION_LIMIT_EPSILON) {
                     range.speed -= MOTION_LIMIT_EPSILON;
                 }
             }

@@ -34,7 +34,6 @@
 #include "Game/ClumpUtility.h"
 #include "Game/RpAtomicMCC.h"
 #include "Game/ResourceRequest.h"
-#include "Game/fn_8000A950_near_zero.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/TaskManager.h"
 #include "rw/rpdmorph.h"
@@ -44,6 +43,7 @@
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
 #include "layout_check.h"
+#include <cmath>
 
 using Sonicteam::System::Geometry::Line;
 using SonicteamUSA::System::Collision::CollisionResultList;
@@ -243,7 +243,7 @@ void SetStretchGrass::UpdateBody(float dt) {
     case StretchGrassState::MODE_SWINGING:
         m_state.m_stretch *= 0.93f;
         m_state.m_stretch *= -1.0f;
-        if (fn_8000A980(m_state.m_stretch) < 0.001f) {
+        if (std::fabs(m_state.m_stretch) < 0.001f) {
             m_state.m_stretch = 0.0f;
             m_state.m_mode = StretchGrassState::MODE_WAITING;
         }

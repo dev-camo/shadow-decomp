@@ -15,12 +15,12 @@
 #include "Game/RangeBase.h"
 #include "Game/UnkWorldProbe_80021FE4.h"
 #include "Game/UnkWorld_80021B08.h"
-#include "Game/fn_8000A950_near_zero.h"
 #include "Game/fn_8000AD08_near_equal.h"
 #include "Game/fn_801BFC28.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
 #include "layout_check.h"
+#include <cmath>
 
 using Sonicteam::System::Geometry::Line;
 
@@ -156,7 +156,7 @@ static bool SweepSphere(Vector3 *outNormal, Vehicle::TVehicleBase *vehicle, Vect
                         motion->Clear();
                     } else {
                         float upDot = Dot(hitNormal, Vector3(0.0f, 1.0f, 0.0f));
-                        if (fn_8000A980(upDot) < 0.087155744f) {
+                        if (std::fabs(upDot) < 0.087155744f) {
                             /* A wall: push back along it, harder the more the motion ran into
                              * it. */
                             float alignment = Dot(motion->Normalized(), along.Normalized());

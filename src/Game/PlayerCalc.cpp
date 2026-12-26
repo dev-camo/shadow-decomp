@@ -253,7 +253,7 @@ float GetLandingDistance(const boost::shared_ptr<Player::PlayerBase> &player) {
     GroundRecord *record = player->m_ground;
     float factor;
     if (record->isFound) {
-        factor = fn_8000A980(Dot(player->m_velocity, record->normal)) / s_landingSpeed;
+        factor = std::fabs(Dot(player->m_velocity, record->normal)) / s_landingSpeed;
     } else {
         factor = 0.0f;
     }

@@ -227,13 +227,13 @@ const Vector3 *Unk8019F85C::fn_8019F65C() {
 bool Unk8019F2D4::fn_8019F53C(const Vector3 *direction) {
     float yaw = std::atan2(-direction->x, -direction->z);
     float limit = field_0x8 * field_0x4->GetDeltaTime();
-    float step = fn_8000A980(0.5f * NormalizeAngle(fn_8017C684(field_0x0)->y - yaw));
+    float step = std::fabs(0.5f * NormalizeAngle(fn_8017C684(field_0x0)->y - yaw));
     step = limit < step ? limit : step;
     float minimum = DegreesToRadians(1.0f);
     step = step > minimum ? step : minimum;
     bool done = false;
     fn_8017C684(field_0x0)->y = fn_8012773C(yaw, fn_8017C684(field_0x0)->y, step);
-    if (fn_8000A980(yaw - fn_8017C684(field_0x0)->y) < DegreesToRadians(1.0f)) {
+    if (std::fabs(yaw - fn_8017C684(field_0x0)->y) < DegreesToRadians(1.0f)) {
         done = true;
     }
     return done;
@@ -247,8 +247,8 @@ bool Unk8019F2D4::fn_8019F2E0(const Vector3 *direction) {
         angles.x = DegreesToRadians(-45.0f);
     }
     float limit = field_0x8 * field_0x4->GetDeltaTime();
-    float pitchStep = fn_8000A980(0.5f * NormalizeAngle(fn_8017C684(field_0x0)->x - angles.x));
-    float yawStep = fn_8000A980(0.5f * NormalizeAngle(fn_8017C684(field_0x0)->y - angles.y));
+    float pitchStep = std::fabs(0.5f * NormalizeAngle(fn_8017C684(field_0x0)->x - angles.x));
+    float yawStep = std::fabs(0.5f * NormalizeAngle(fn_8017C684(field_0x0)->y - angles.y));
     pitchStep = limit < pitchStep ? limit : pitchStep;
     float minimum = DegreesToRadians(1.0f);
     pitchStep = pitchStep > minimum ? pitchStep : minimum;
@@ -259,10 +259,10 @@ bool Unk8019F2D4::fn_8019F2E0(const Vector3 *direction) {
     fn_8017C684(field_0x0)->z = fn_8012773C(0.0f, fn_8017C684(field_0x0)->z, limit);
     bool pitchDone = false;
     bool yawDone = false;
-    if (fn_8000A980(angles.y - fn_8017C684(field_0x0)->y) < DegreesToRadians(1.0f)) {
+    if (std::fabs(angles.y - fn_8017C684(field_0x0)->y) < DegreesToRadians(1.0f)) {
         yawDone = true;
     }
-    if (fn_8000A980(angles.x - fn_8017C684(field_0x0)->x) < DegreesToRadians(1.0f)) {
+    if (std::fabs(angles.x - fn_8017C684(field_0x0)->x) < DegreesToRadians(1.0f)) {
         pitchDone = true;
     }
     return pitchDone & yawDone;
@@ -769,7 +769,7 @@ void EnemyAIState_EnemyBaseAI_Wait::Enter() {
     Vector3 offset(m_ai->m_enemy->field_0x6C - *fn_8017C690(m_ai->m_enemy));
     offset.y = 0.0f;
     if (fn_8019B298(m_ai->m_enemy, &m_ai->m_enemy->field_0x6C) < 10.0f &&
-        fn_8000A980(fn_8019B184(m_ai->m_enemy, &offset)) < DegreesToRadians(1.0f)) {
+        std::fabs(fn_8019B184(m_ai->m_enemy, &offset)) < DegreesToRadians(1.0f)) {
         m_ai->m_enemy->m_status->fn_8017B61C(m_ai->m_enemy->m_parameter->fn_8017E14C(), false);
         m_ai->field_0x24 = 1;
     } else {

@@ -16,6 +16,7 @@
 #include "boost/weak_ptr.hpp"
 #include <dolphin/types.h>
 #include "layout_check.h"
+#include <cmath>
 
 /* The units that the BLACK_BULL_0210 boss's mode unit (BlackBull0210ModeCtrlUnit, declared in
  * BlackBull0210CtrlUnit.h) creates, one for each mode (class names and bases from RTTI). As for
@@ -106,7 +107,7 @@ class BlackBull0210ModeCtrlUnit_CHASE : public BlackBull0210CtrlUnit {
         m_blackBull0210Param->field_0x123 = 1;
 
         float turn = m_blackBull0210Param->field_0x160 - m_blackBull0210Param->field_0x11C;
-        while (fn_8000A980(turn) > lbl_805FAD38) {
+        while (std::fabs(turn) > lbl_805FAD38) {
             turn += turn > 0.0f ? -2.0f * lbl_805FAD38 : 2.0f * lbl_805FAD38;
         }
 
@@ -169,7 +170,7 @@ class BlackBull0210ModeCtrlUnit_ESCAPE : public BlackBull0210CtrlUnit {
         m_blackBull0210Param->field_0x171 = 0;
 
         float turn = m_blackBull0210Param->field_0x160 - m_blackBull0210Param->field_0x11C;
-        while (fn_8000A980(turn) > lbl_805FAD38) {
+        while (std::fabs(turn) > lbl_805FAD38) {
             turn += turn > 0.0f ? -2.0f * lbl_805FAD38 : 2.0f * lbl_805FAD38;
         }
 

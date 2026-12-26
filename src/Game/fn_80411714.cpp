@@ -14,6 +14,7 @@
 #include "Game/MotionRange.h"
 #include "Game/fn_8042_byte_order.h"
 #include "Game/fn_8042_name_registry.h"
+#include <cmath>
 
 static ResourceGroup *s_groupHead;
 static ResourceRecord *s_lastRecord;
@@ -982,9 +983,8 @@ int MotionResourceFindEvent(unsigned short motionId, unsigned short eventId,
                     break;
                 }
                 hit = 0;
-                if (fn_8000A980(range->speed) <= 0.0f) {
-                    if (stopped &&
-                        fn_8000A980(range->currentFrame - frameRecord->frame) < 0.0001f) {
+                if (std::fabs(range->speed) <= 0.0f) {
+                    if (stopped && std::fabs(range->currentFrame - frameRecord->frame) < 0.0001f) {
                         hit = 1;
                     }
                 } else if (range->speed > 0.0f) {
@@ -1141,8 +1141,8 @@ int MotionResourceNextEvent(unsigned short motionId, unsigned short *eventId,
                 break;
             }
             hit = 0;
-            if (fn_8000A980(range->speed) <= 0.0f) {
-                if (stopped && fn_8000A980(range->currentFrame - frameRecord->frame) < 0.0001f) {
+            if (std::fabs(range->speed) <= 0.0f) {
+                if (stopped && std::fabs(range->currentFrame - frameRecord->frame) < 0.0001f) {
                     hit = 1;
                 }
             } else if (range->speed > 0.0f) {

@@ -722,7 +722,7 @@ void Coaster::OnCommand(CharCommand &command) {
             float side = 0.0f;
             float limit = std::cos(DegreesToRadians(60.0f));
 
-            if (fn_8000A980(direction.x) > limit) {
+            if (std::fabs(direction.x) > limit) {
                 side = direction.x;
             }
             m_roll += DegreesToRadians(strength * side);

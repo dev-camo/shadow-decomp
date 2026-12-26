@@ -32,6 +32,7 @@
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
 #include "layout_check.h"
+#include <cmath>
 
 static const char *s_name = "EscapePlane::Controller";
 
@@ -175,7 +176,7 @@ bool UnkPathCtrl_8025FE00::Update(const boost::weak_ptr<CharInfo> &charInfo) {
             bool ended = UnkPathManager_8001B494::Instance()->AdvanceAlongPath(
                 &m_path, m_distance, 0, &info->m_position, &rotation, 0);
             rotation.y += s_yawOffset;
-            if (fn_8000A980(rotation.y - info->m_rotation.y) >= s_turnThreshold) {
+            if (std::fabs(rotation.y - info->m_rotation.y) >= s_turnThreshold) {
                 m_flags.Set(1);
                 m_targetYaw = rotation.y;
                 AudioManager::Instance()->Play(0x782F, &info->m_position, 0, SE_OPTION_POSITION);

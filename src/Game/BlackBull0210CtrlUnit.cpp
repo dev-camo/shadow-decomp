@@ -8,6 +8,7 @@
 #include "Game/fn_8040_random.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/MotionControl.h"
+#include <cmath>
 
 BlackBull0210CtrlUnit_MoveMotion::BlackBull0210CtrlUnit_MoveMotion(BlackBull0210VarParam *param)
     : BossCtrlUnit(param), BlackBull0210CtrlUnit(param) {
@@ -27,7 +28,7 @@ bool BlackBull0210CtrlUnit_MoveMotion::Update(float arg) {
     u32 targetOffset = 0;
     u32 current = stMtnGetMotionId(m_blackBull0210Param->field_0x3C, 0);
 
-    float absAngle = fn_8000A980(m_blackBull0210Param->field_0x118);
+    float absAngle = std::fabs(m_blackBull0210Param->field_0x118);
     if (absAngle * (180.0f / lbl_805FAD38) > m_blackBull0210Param->m_params.field_0x14) {
         if (m_blackBull0210Param->field_0x118 <
             -m_blackBull0210Param->m_params.field_0x6C * (lbl_805FAD38 / 180.0f)) {

@@ -27,6 +27,7 @@
 #include "Game/ScoreData.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
+#include <cmath>
 
 using SonicteamUSA::System::CharaColli::CharaColliAttack;
 using SonicteamUSA::System::CharaColli::CharaColliBase;
@@ -217,13 +218,13 @@ void StoneStatue::TurnToCharacter(float dt) {
         float angle = AngleBetween(&facing, &forward);
         float maxTurn = dt * DegreesToRadians(40.0f);
 
-        if (fn_8000A980(angle) < DegreesToRadians(5.0f)) {
+        if (std::fabs(angle) < DegreesToRadians(5.0f)) {
             return;
         }
 
         /* This adds angle whichever side the character is on, as the original does: angle is an
          * arc cosine and never negative, so this last step turns the wrong way when axis.y > 0. */
-        if (fn_8000A980(angle) < maxTurn) {
+        if (std::fabs(angle) < maxTurn) {
             m_charInfo->m_rotation.y += angle;
         } else if (axis.y > 0.0f) {
             m_charInfo->m_rotation.y -= maxTurn;

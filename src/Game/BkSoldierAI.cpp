@@ -8,9 +8,9 @@
 #include "Game/EnemyParaFunc.h"
 #include "Game/EnemyStatFunc.h"
 #include "Game/GameState.h"
-#include "Game/fn_8000A950_near_zero.h"
 #include "Game/fn_8040_vector_types.h"
 #include "layout_check.h"
+#include <cmath>
 
 /* No retail release enters this state, so the linker removes the class there. The E3 2005
  * prototype (G9SJ8P) has it as the first state of this file (type information at 0x805B6910, vtable
@@ -379,7 +379,7 @@ void EnemyAIState_BkSoldierAI_Attack::Update() {
         m_ai->m_enemy->fn_8017DE10(m_ai->fn_80196628(-1.0f));
         if (m_ai->m_timer.IsExpired() ||
             (m_ai->m_enemy->m_status->fn_8017B708() &&
-             fn_8000A980(m_ai->field_0x38.fn_8019F698()) > DegreesToRadians(30.0f))) {
+             std::fabs(m_ai->field_0x38.fn_8019F698()) > DegreesToRadians(30.0f))) {
             m_ai->m_enemy->m_status->fn_8017B61C(m_ai->m_enemy->m_parameter->fn_8017EE98(), true);
             m_ai->m_enemy->m_display->fn_8017F234(false);
             m_ai->field_0x80->m_aimArm = 0;
@@ -427,7 +427,7 @@ void EnemyAIState_BkSoldierAI_AttackVacuum::Update() {
     case 1:
         m_ai->m_enemy->fn_8017DE10(m_ai->fn_80196628(-1.0f));
         if (m_ai->m_timer.IsExpired() ||
-            fn_8000A980(m_ai->field_0x38.fn_8019F698()) > DegreesToRadians(30.0f)) {
+            std::fabs(m_ai->field_0x38.fn_8019F698()) > DegreesToRadians(30.0f)) {
             m_ai->m_enemy->m_status->fn_8017B61C(m_ai->m_enemy->m_parameter->fn_8017EE98(), true);
             m_ai->m_enemy->m_display->fn_8017F234(false);
             m_ai->field_0x80->m_aimArm = 0;

@@ -581,7 +581,7 @@ void AirSaucer::fn_801B073C(float dt, const Vector3 *input) {
 
     UnkRotation2 angles = ZAxisToAngles(-*input);
     float turn = dt * DegreesToRadians(250.0f);
-    float rate = turn / fn_8000A980(NormalizeAngle(field_0x118.y - angles.y));
+    float rate = turn / std::fabs(NormalizeAngle(field_0x118.y - angles.y));
     rate *= 1.0f - field_0x154;
     rate = Clamp(rate, 0.0f, 0.1f);
     field_0x118.y = LerpAngle(field_0x118.y, angles.y, rate);
@@ -808,7 +808,7 @@ void AirSaucer::fn_801AF8E8(AttackCallbackParam &param) {
 }
 
 void AirSaucer::fn_801AF7B8(float damage, const Vector3 *position, const Vector3 *normal) {
-    if (fn_8000A980(Dot(*normal, Vector3(0.0f, 1.0f, 0.0f))) > 0.087f) {
+    if (std::fabs(Dot(*normal, Vector3(0.0f, 1.0f, 0.0f))) > 0.087f) {
         return;
     }
 

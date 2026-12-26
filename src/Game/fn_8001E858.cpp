@@ -275,19 +275,19 @@ UnkWorld_80020D40::fn_80021480(RpWorld *rpWorld, const UnkSphere_80021C04 *spher
 /* WIP: solves for the parameters along two lines (behaviour from its body; names inferred). */
 extern "C" void fn_800211F0(const Vector3 *a, const Vector3 *b, const Vector3 *c, const RwV3d *d,
                             float *t1, float *t2) {
-    float epsilon = 0.001f * (fn_8000A980(a->x) + fn_8000A980(a->y) + fn_8000A980(a->z));
-    if (fn_8000A980(d->y) > 0.001f || (d->y != 0.0f && d->x == 0.0f && d->z == 0.0f)) {
+    float epsilon = 0.001f * (std::fabs(a->x) + std::fabs(a->y) + std::fabs(a->z));
+    if (std::fabs(d->y) > 0.001f || (d->y != 0.0f && d->x == 0.0f && d->z == 0.0f)) {
         *t2 = a->z * c->x - a->x * c->z;
         *t2 = *t2 / (a->z * b->x - a->x * b->z);
-        if (fn_8000A980(a->x) > epsilon || a->z == 0.0f) {
+        if (std::fabs(a->x) > epsilon || a->z == 0.0f) {
             *t1 = (c->x - b->x * *t2) / a->x;
         } else {
             *t1 = (c->z - b->z * *t2) / a->z;
         }
-    } else if (fn_8000A980(d->z) > 0.001f || (d->z != 0.0f && d->x == 0.0f)) {
+    } else if (std::fabs(d->z) > 0.001f || (d->z != 0.0f && d->x == 0.0f)) {
         *t2 = a->y * c->x - a->x * c->y;
         *t2 = *t2 / (a->y * b->x - a->x * b->y);
-        if (fn_8000A980(a->y) > epsilon || a->x == 0.0f) {
+        if (std::fabs(a->y) > epsilon || a->x == 0.0f) {
             *t1 = (c->y - b->y * *t2) / a->y;
         } else {
             *t1 = (c->x - b->x * *t2) / a->x;
@@ -295,7 +295,7 @@ extern "C" void fn_800211F0(const Vector3 *a, const Vector3 *b, const Vector3 *c
     } else {
         *t2 = a->z * c->y - a->y * c->z;
         *t2 = *t2 / (a->z * b->y - a->y * b->z);
-        if (fn_8000A980(a->z) > epsilon || a->y == 0.0f) {
+        if (std::fabs(a->z) > epsilon || a->y == 0.0f) {
             *t1 = (c->z - b->z * *t2) / a->z;
         } else {
             *t1 = (c->y - b->y * *t2) / a->y;
@@ -307,20 +307,20 @@ extern "C" void fn_800211F0(const Vector3 *a, const Vector3 *b, const Vector3 *c
  * (behaviour from its body; names inferred). */
 extern "C" void fn_80020F48(const Vector3 *a, const Vector3 *b, const Vector3 *c, const Vector3 *d,
                             float *t1, float *t2) {
-    float epsilonD = 0.001f * (fn_8000A980(d->x) + fn_8000A980(d->y) + fn_8000A980(d->z));
-    float epsilonA = 0.001f * (fn_8000A980(a->x) + fn_8000A980(a->y) + fn_8000A980(a->z));
-    if (fn_8000A980(d->y) > epsilonD || (d->y != 0.0f && d->x == 0.0f && d->z == 0.0f)) {
+    float epsilonD = 0.001f * (std::fabs(d->x) + std::fabs(d->y) + std::fabs(d->z));
+    float epsilonA = 0.001f * (std::fabs(a->x) + std::fabs(a->y) + std::fabs(a->z));
+    if (std::fabs(d->y) > epsilonD || (d->y != 0.0f && d->x == 0.0f && d->z == 0.0f)) {
         *t2 = a->z * c->x - a->x * c->z;
         *t2 = *t2 / d->y;
-        if (fn_8000A980(a->x) > epsilonA || a->z == 0.0f) {
+        if (std::fabs(a->x) > epsilonA || a->z == 0.0f) {
             *t1 = (c->x - b->x * *t2) / a->x;
         } else {
             *t1 = (c->z - b->z * *t2) / a->z;
         }
-    } else if (fn_8000A980(d->z) > epsilonD || (d->z != 0.0f && d->x == 0.0f)) {
+    } else if (std::fabs(d->z) > epsilonD || (d->z != 0.0f && d->x == 0.0f)) {
         *t2 = a->y * c->x - a->x * c->y;
         *t2 = *t2 / -d->z;
-        if (fn_8000A980(a->y) > epsilonA || a->x == 0.0f) {
+        if (std::fabs(a->y) > epsilonA || a->x == 0.0f) {
             *t1 = (c->y - b->y * *t2) / a->y;
         } else {
             *t1 = (c->x - b->x * *t2) / a->x;
@@ -328,7 +328,7 @@ extern "C" void fn_80020F48(const Vector3 *a, const Vector3 *b, const Vector3 *c
     } else {
         *t2 = a->z * c->y - a->y * c->z;
         *t2 = *t2 / -d->x;
-        if (fn_8000A980(a->z) > epsilonA || a->y == 0.0f) {
+        if (std::fabs(a->z) > epsilonA || a->y == 0.0f) {
             *t1 = (c->z - b->z * *t2) / a->z;
         } else {
             *t1 = (c->y - b->y * *t2) / a->y;
@@ -520,7 +520,7 @@ void UnkWorld_80020D40::fn_800201D4(RpIntersection *intersection, RpWorldSector 
         kind = PROBE_HIT_EDGE;
         value = 2;
     } else {
-        nearest = fn_8000A980(depth);
+        nearest = std::fabs(depth);
         closest = point - fn_800169F8(&triangle->normal) * depth;
         kind = depth == 0.0f ? PROBE_HIT_COINCIDENT : PROBE_HIT_FACE;
         value = 0;

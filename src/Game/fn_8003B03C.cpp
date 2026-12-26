@@ -8,7 +8,6 @@
 #include "Game/CubeRoot.h"
 #include "Game/SharedConstants.h"
 #include "Game/SafeAcos.h"
-#include "Game/fn_8000A950_near_zero.h"
 #include "Game/fn_8040_vector_types.h"
 
 using Sonicteam::System::Geometry::Line;
@@ -65,8 +64,8 @@ extern "C" float fn_8003BC14(const Line *a, const Line *b, const Vector3 *direct
     Vector3 vectorA(a->end - a->start);
     Vector3 vectorB(b->end - b->start);
     Vector3 normal(Cross(*directionA, *directionB));
-    if (fn_8000A980(normal.x) < 0.0001f && fn_8000A980(normal.y) < 0.0001f &&
-        fn_8000A980(normal.z) < 0.0001f) {
+    if (std::fabs(normal.x) < 0.0001f && std::fabs(normal.y) < 0.0001f &&
+        std::fabs(normal.z) < 0.0001f) {
         /* Parallel segments: measure b's ends along a. offset is the perpendicular from a's line
          * to b's line, so distanceSquared is the distance of the lines. */
         float startAlong = Dot(*directionA, b->start - a->start);
@@ -276,8 +275,8 @@ bool fn_8003BADC(const Line *segment, const Plane *plane, Vector3 *hit) {
     }
     if (Dot(segment->start - foot, segment->end - foot) < 0.0f) {
         if (hit != NULL) {
-            float total = startDistance + fn_8000A980(plane->SignedDistance(segment->end));
-            if (fn_8000A980(total) > 0.0001f) {
+            float total = startDistance + std::fabs(plane->SignedDistance(segment->end));
+            if (std::fabs(total) > 0.0001f) {
                 *hit = segment->start + (segment->end - segment->start) * (startDistance / total);
             } else {
                 *hit = segment->start;
@@ -294,7 +293,7 @@ void GetAngleXY(const Vector3 &direction, float *pitch, float *yaw) {
 
     float trig;
     float angle;
-    if (fn_8000A980(direction.x) > fn_8000A980(direction.z)) {
+    if (std::fabs(direction.x) > std::fabs(direction.z)) {
         trig = std::sin(yawAngle);
         angle = std::atan2(-direction.y * trig, direction.x);
     } else {
@@ -313,7 +312,7 @@ void GetAngleXZ(const Vector3 *direction, float *pitch, float *roll) {
 
     float trig;
     float angle;
-    if (fn_8000A980(direction->x) > fn_8000A980(direction->y)) {
+    if (std::fabs(direction->x) > std::fabs(direction->y)) {
         trig = std::sin(rollAngle);
         angle = std::atan2(direction->z * trig, -direction->x);
     } else {
@@ -329,10 +328,10 @@ void GetAngleXZ(const Vector3 *direction, float *pitch, float *roll) {
 /* The monic case repeats fn_8003B6C4's body instead of calling it: the original has that code
  * here a second time (a call of the static solver gives different code). */
 extern "C" bool fn_8003B7AC(float *root0, float *root1, float a, float b, float c) {
-    if (fn_8000A980(a) > 0.0f) {
+    if (std::fabs(a) > 0.0f) {
         c /= a;
         b /= a;
-        if (fn_8000A980(c) > 0.0f) {
+        if (std::fabs(c) > 0.0f) {
             b *= 0.5f;
             float discriminant = b * b - c;
             if (discriminant > 0.0f) {
@@ -350,7 +349,7 @@ extern "C" bool fn_8003B7AC(float *root0, float *root1, float a, float b, float 
         *root1 = 0.0f;
         return true;
     }
-    if (fn_8000A980(b) > 0.0001f) {
+    if (std::fabs(b) > 0.0001f) {
         *root0 = *root1 = -c / b;
         return true;
     }
@@ -361,7 +360,7 @@ extern "C" bool fn_8003B7AC(float *root0, float *root1, float a, float b, float 
  * the one of larger magnitude (no cancellation) and root1 = c / root0, which is safe because
  * |root0| is at least the square root of the positive discriminant. */
 static bool fn_8003B6C4(float *root0, float *root1, float b, float c) {
-    if (fn_8000A980(c) > 0.0f) {
+    if (std::fabs(c) > 0.0f) {
         b *= 0.5f;
         float discriminant = b * b - c;
         if (discriminant > 0.0f) {

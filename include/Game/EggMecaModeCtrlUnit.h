@@ -191,15 +191,15 @@ class EggMecaModeCtrlUnit_WAIT : public EggMecaCtrlUnit {
 
     /* Whether the boss faces m_targetAngle within half of m_params.laserAngle degrees. */
     bool IsTargetInLaserAngle() {
-        return fn_8000A980(NormalizeAngle(m_eggMecaParam->m_targetAngle -
-                                          m_eggMecaParam->m_charInfo->m_rotation.y)) <
+        return std::fabs(NormalizeAngle(m_eggMecaParam->m_targetAngle -
+                                        m_eggMecaParam->m_charInfo->m_rotation.y)) <
                0.5f * m_eggMecaParam->m_params.laserAngle * (lbl_805FAD38 / 180.0f);
     }
 
     /* Whether the boss faces m_targetAngle within half of m_params.frontAngle degrees. */
     bool IsTargetInFront() {
-        return fn_8000A980(NormalizeAngle(m_eggMecaParam->m_targetAngle -
-                                          m_eggMecaParam->m_charInfo->m_rotation.y)) <
+        return std::fabs(NormalizeAngle(m_eggMecaParam->m_targetAngle -
+                                        m_eggMecaParam->m_charInfo->m_rotation.y)) <
                0.5f * m_eggMecaParam->m_params.frontAngle * (lbl_805FAD38 / 180.0f);
     }
 
@@ -213,8 +213,8 @@ class EggMecaModeCtrlUnit_WAIT : public EggMecaCtrlUnit {
         if (m_eggMecaParam->field_0x24 >= 0.5f * m_eggMecaParam->field_0x8) {
             if (0.0f == m_timer) {
                 if (m_eggMecaParam->m_targetDistance < m_eggMecaParam->m_params.dashDistance &&
-                    fn_8000A980(NormalizeAngle(m_eggMecaParam->m_targetAngle -
-                                               m_eggMecaParam->m_charInfo->m_rotation.y)) <
+                    std::fabs(NormalizeAngle(m_eggMecaParam->m_targetAngle -
+                                             m_eggMecaParam->m_charInfo->m_rotation.y)) <
                         0.125f * lbl_805FAD38) {
                     m_eggMecaParam->field_0x14 = EggMecaModeCtrlUnit::MODE_DASH;
                     m_eggMecaParam->m_dashStartPosition = m_eggMecaParam->m_charInfo->m_position;
@@ -229,8 +229,8 @@ class EggMecaModeCtrlUnit_WAIT : public EggMecaCtrlUnit {
             }
         } else if (0.0f == m_timer) {
             if (m_eggMecaParam->m_targetDistance < m_eggMecaParam->m_params.dashDistance &&
-                fn_8000A980(NormalizeAngle(m_eggMecaParam->m_targetAngle -
-                                           m_eggMecaParam->m_charInfo->m_rotation.y)) <
+                std::fabs(NormalizeAngle(m_eggMecaParam->m_targetAngle -
+                                         m_eggMecaParam->m_charInfo->m_rotation.y)) <
                     0.125f * lbl_805FAD38) {
                 m_eggMecaParam->field_0x14 = EggMecaModeCtrlUnit::MODE_DASH;
                 m_eggMecaParam->m_dashStartPosition = m_eggMecaParam->m_charInfo->m_position;
@@ -449,7 +449,7 @@ class EggMecaModeCtrlUnit_DASH : public EggMecaCtrlUnit {
         EggMecaVarParam *param = m_eggMecaParam;
         float reach = param->m_params.jumpLength + param->m_params.landingDistance;
         float turn =
-            fn_8000A980(NormalizeAngle(param->m_targetAngle - param->m_charInfo->m_rotation.y));
+            std::fabs(NormalizeAngle(param->m_targetAngle - param->m_charInfo->m_rotation.y));
         if ((m_eggMecaParam->m_targetPosition - m_eggMecaParam->m_charInfo->m_position)
                     .LengthSquared() <= reach * reach &&
             turn <= 0.5f * m_eggMecaParam->m_params.jumpAngle * (lbl_805FAD38 / 180.0f)) {

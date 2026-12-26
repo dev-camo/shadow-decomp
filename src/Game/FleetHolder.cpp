@@ -54,10 +54,10 @@
 #include "Game/AngleConversion.h"
 #include "Game/DebugDisp.h"
 #include "Game/fn_8040_vector_types.h"
-#include "Game/fn_8000A950_near_zero.h"
 #include "Game/PlayerManager.h"
 #include "Game/TaskManager.h"
 #include "Game/ScoreData.h"
+#include <cmath>
 
 using Sonicteam::System::Geometry::Line;
 
@@ -70,9 +70,9 @@ static const float s_motherShipHeight = MetersToUnits(125.0f);
 static Vector3 s_battleFleetTargetOffset(0.0f, 200.0f, -600.0f);
 static Vector3 s_motherShipTargetOffset(0.0f, -200.0f, -1400.0f);
 static const float s_battleFleetDistance =
-    MetersToUnits(100.0f) + fn_8000A980(s_battleFleetTargetOffset.z);
+    MetersToUnits(100.0f) + std::fabs(s_battleFleetTargetOffset.z);
 static const float s_motherShipDistance =
-    MetersToUnits(100.0f) + fn_8000A980(s_motherShipTargetOffset.z);
+    MetersToUnits(100.0f) + std::fabs(s_motherShipTargetOffset.z);
 static const float s_muzzleDistance = MetersToUnits(10.0f);
 static const float s_bulletRadius = MetersToUnits(1.5f);
 static const float s_bulletSpeed = MetersToUnits(25.0f);

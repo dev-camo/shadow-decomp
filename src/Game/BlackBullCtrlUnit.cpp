@@ -38,7 +38,7 @@ using Sonicteam::System::Geometry::Line;
 void fn_80242F0C(Matrix34 *matrix, const Vector3 &target, float maxAngle) {
     float limit = std::tan(maxAngle);
     Vector3 local = matrix->Inverse().TransformPoint(target);
-    float depth = fn_8000A980(local.z);
+    float depth = std::fabs(local.z);
     if (depth < 0.0001) {
         float length = std::sqrt(local.x * local.x + local.y * local.y);
         if (length < 0.0001) {
@@ -262,7 +262,7 @@ bool BlackBullCtrlUnit_Move::Update(float arg) {
 
     if (!m_blackBullParam->field_0x121) {
         float turn = yaw - m_blackBullParam->m_charInfo->m_rotation.y;
-        while (fn_8000A980(turn) > lbl_805FAD38) {
+        while (std::fabs(turn) > lbl_805FAD38) {
             turn += turn > 0.0f ? -2.0f * lbl_805FAD38 : 2.0f * lbl_805FAD38;
         }
         float acceleration = turn * m_blackBullParam->m_params.field_0xC;
@@ -274,7 +274,7 @@ bool BlackBullCtrlUnit_Move::Update(float arg) {
     }
 
     m_blackBullParam->field_0x118 = yaw - m_blackBullParam->m_charInfo->m_rotation.y;
-    while (fn_8000A980(m_blackBullParam->field_0x118) > lbl_805FAD38) {
+    while (std::fabs(m_blackBullParam->field_0x118) > lbl_805FAD38) {
         m_blackBullParam->field_0x118 +=
             m_blackBullParam->field_0x118 > 0.0f ? -2.0f * lbl_805FAD38 : 2.0f * lbl_805FAD38;
     }
@@ -291,9 +291,9 @@ BlackBullCtrlUnit_KnockOff::BlackBullCtrlUnit_KnockOff(BlackBullVarParam *param,
         /* The arena axis the boss is furthest out along; near a diagonal, the one closer to the
          * push. */
         Vector3 side(m_blackBullParam->m_charInfo->m_position);
-        float x = fn_8000A980(side.x);
-        float z = fn_8000A980(side.z);
-        if (fn_8000A980(x - z) < 10.0f) {
+        float x = std::fabs(side.x);
+        float z = std::fabs(side.z);
+        if (std::fabs(x - z) < 10.0f) {
             Vector3 alongX(side.x, 0.0f, 0.0f);
             Vector3 alongZ(0.0f, 0.0f, side.z);
             if (Dot(direction, alongX) > Dot(direction, alongZ)) {
@@ -668,7 +668,7 @@ bool BlackBullCtrlUnit_WaveRingFire::Update(float arg) {
     float distance = offset.Length();
     if (120.0f * m_scale > distance &&
         120.0f * m_scale - m_blackBullParam->m_params.field_0x4C < distance &&
-        fn_8000A980(height) < m_blackBullParam->m_params.field_0x48) {
+        std::fabs(height) < m_blackBullParam->m_params.field_0x48) {
         UnkWorld_80021B08 *world = WorldSingleton::Instance();
         AudioManager::Instance()->Play(0x7B39, &m_blackBullParam->field_0x150, 0,
                                        SE_OPTION_POSITION);
@@ -775,8 +775,8 @@ bool BlackBullCtrlUnit_WallFire::Update(float arg) {
     matrix.RotateY(m_yaw);
     /* The variables' field_0x150 in the wall's frame. */
     Vector3 local = matrix.Inverse().TransformPoint(m_blackBullParam->field_0x150);
-    if (fn_8000A980(local.x) < 100.0f) {
-        if (fn_8000A980(local.y) < m_blackBullParam->m_params.field_0x48 &&
+    if (std::fabs(local.x) < 100.0f) {
+        if (std::fabs(local.y) < m_blackBullParam->m_params.field_0x48 &&
             local.z < m_blackBullParam->m_params.field_0x4C - 60.0f && local.z > -60.0f) {
             UnkWorld_80021B08 *world = WorldSingleton::Instance();
             m_probe = world->fn_800C7EA8(m_blackBullParam->field_0x150, 10.0f, 0, 4, 0,
