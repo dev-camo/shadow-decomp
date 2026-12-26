@@ -69,11 +69,11 @@ class VehicleBaseImpl {
     /* Stores the vehicle (name inferred).
      * Matching workaround: an inline member. fn_801B6958 calls the scoped pointer's operator-> out
      * of line where it stores the vehicle (the copy at 0x801B69B8, right after it), which this
-     * compiler does only for the object of an inline call that is a whole statement; a plain
-     * member store expands operator-> in place (fn_801B6958 0x5C bytes against 0x60). The direct
-     * forms through operator->, get(), operator* and a named operator->() result all give 0x5C
-     * and no out-of-line copy. CharInfo::SetField0x60 is an inline setter of the same kind.
-     * Revisit if the original setter is identified. */
+     * compiler does only for the object of an inline call that is a whole statement; a plain member
+     * store expands operator-> in place (fn_801B6958 0x5C bytes against 0x60). The direct forms
+     * through operator->, get(), operator* and a named operator->() result all give 0x5C and no
+     * out-of-line copy. CharInfo::SetFrameTime is an inline setter of the same kind. Revisit if the
+     * original setter is identified. */
     void SetVehicle(TVehicleBase *vehicle) {
         m_vehicle = vehicle;
     }
@@ -239,7 +239,7 @@ bool TVehicleBase::fn_801B67CC(const boost::weak_ptr<CharInfo> &character) {
         field_0x80 = character;
         field_0x88.reset();
         if (!field_0x80.expired()) {
-            SetField0x60(field_0x80.lock()->GetField0x60());
+            SetFrameTime(field_0x80.lock()->GetFrameTime());
         }
         return true;
     }
@@ -254,7 +254,7 @@ void TVehicleBase::fn_801B6718(const boost::weak_ptr<CharInfo> &character) {
     if (field_0x80.lock() == character.lock()) {
         field_0x80.reset();
         field_0x88.reset();
-        field_0x60 = &g_gameState.frameTime.characterFrameTime;
+        m_frameTime = &g_gameState.frameTime.character;
     }
 }
 
@@ -524,7 +524,7 @@ void VehicleTask::fn_801B5CE8() {
     }
 }
 
-/* Updates the vehicle with the float that its field_0x60 points to, which must be readable (see
+/* Updates the vehicle with the time of its m_frameTime, which must be readable (see
  * TVehicleBase::fn_801B67CC). A vehicle with bit 3 set and no rider finishes the task once
  * field_0x30 is positive and no player is within that distance; this exit takes precedence, and
  * only when it is not taken is bit 2 tested. With bit 2 set and no rider, the time without a rider
@@ -533,7 +533,7 @@ void VehicleTask::fn_801B5CE8() {
  * fn_801B6214 is true. With bit 2 set and a rider, fn_801B621C is called when fn_801B6214 is true
  * and the time is reset. The time must have been cleared before (see VehicleBaseImpl). */
 void VehicleTask::Update(float dt) {
-    m_vehicle->Update(*m_vehicle->field_0x60);
+    m_vehicle->Update(m_vehicle->m_frameTime->time);
 
     if (m_vehicle->field_0x70.Test(3) && m_vehicle->field_0x80.expired() && field_0x30 > 0.0f &&
         m_vehicle->fn_801B5EE4(field_0x30)) {

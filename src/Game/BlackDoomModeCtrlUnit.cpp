@@ -170,7 +170,7 @@ bool BlackDoomModeCtrlUnit_ATK_METEOR::Update(float arg) {
                 effect = m_effects[point].lock();
                 if (effect) {
                     effect->SetTranslationSource(&m_points[point]);
-                    effect->SetTimeScaleSource(&g_gameState.frameTime.characterTimeScale);
+                    effect->SetTimeScaleSource(&g_gameState.frameTime.character.scale);
                 }
                 m_charging = true;
             } else if (event->field_0x0 == 2) {
@@ -403,7 +403,7 @@ BlackDoomModeCtrlUnit_GET_ATK::~BlackDoomModeCtrlUnit_GET_ATK() {
  * near its end it slows the motion down. */
 bool BlackDoomModeCtrlUnit_GET_ATK::Update(float arg) {
     if (m_blackDoomParam->field_0x18) {
-        m_time += g_gameState.frameTime.playFrameTime;
+        m_time += g_gameState.frameTime.play.time;
         if (m_time > m_blackDoomParam->m_params.field_0x18 &&
             m_blackDoomParam->field_0x154 <= m_blackDoomParam->m_params.field_0x2C &&
             m_blackDoomParam->field_0x158 <= m_blackDoomParam->m_params.field_0x30) {

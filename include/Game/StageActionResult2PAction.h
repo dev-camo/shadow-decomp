@@ -67,7 +67,7 @@ class Result2PAction : public IAction {
      * async buffers arrive, both `new CProject()` and `CreateTexList(0x2E525754)` must succeed
      * (both are dereferenced immediately without null checks). State 5 indexes
      * g_gameState.sequence.characters with g_gameState.roundWinner (0 or 1). Every call subtracts
-     * g_gameState.frameTime.playFrameTime from m_timer before switching on m_state, so the time-up
+     * g_gameState.frameTime.play.time from m_timer before switching on m_state, so the time-up
      * (state 0) and double-death (state 2) paths read and decrement m_timer before any assignment;
      * only states 4 (initialized to 1.0f in Result2PAction() on single-player death) and 9/10
      * (initialized to 3.8f in state 7) test m_timer < 0.0f to control a transition. */

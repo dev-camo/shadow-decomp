@@ -142,8 +142,8 @@ void Body::Update(float dt) {
 
 /* Plays the motion of most action kinds; kind 12 requests effect 0x228 and sound 0x7E42 instead.
  * The casts trust m_type: kind 1 must be an ActionMove and kind 11 an ActionDamage (unchecked).
- * m_diablon, its m_params and m_controller must be live, and kinds 11 and 12 read the second float
- * behind the diablon's field_0x60, which must point at live storage. */
+ * m_diablon, its m_params and m_controller must be live, and kinds 11 and 12 read the scale of the
+ * diablon's m_frameTime, which must point at live storage. */
 void Body::OnAction(const Action &action) {
     /* 0 while bit 0 of the diablon's field_0x88 is set and 1 while it is clear: selects one motion
      * of each pair below. */
@@ -217,7 +217,7 @@ void Body::OnAction(const Action &action) {
         fn_80336888(m_diablon->m_controller, &m_diablon->m_materialParam, 1.0f, 0.0f, 0.0f, 1.0f);
         break;
     case 12:
-        field_0x48 = fn_801D2C28(0, GetFrameMatrix(8), 0x228, m_diablon->GetField0x60() + 1);
+        field_0x48 = fn_801D2C28(0, GetFrameMatrix(8), 0x228, &m_diablon->GetFrameTime()->scale);
         AudioManager::Instance()->Play(0x7E42, &m_diablon->m_position, 0, SE_OPTION_POSITION);
         break;
     case 15:
@@ -388,15 +388,14 @@ void Body::OnHitAfter(AttackCallbackParam &param) {}
  * diablon's m_executer is set, marks the hit (field_0x54 = 1), starts the hit effect at the hit's
  * position, calls AddScore with SCORE_GUN_BOSS_DAMAGE for the owner of the attacking object when
  * both still exist, and plays the hit sound. The damage is converted to s32, so it must be in s32's
- * range; m_diablon must be live, with field_0x60 pointing at at least two live floats (the second
- * goes to the hit effect), and a locked attack that has not expired is trusted to be non-null
- * (unchecked). */
+ * range; m_diablon and its m_frameTime must be live (the hit effect gets the scale), and a locked
+ * attack that has not expired is trusted to be non-null (unchecked). */
 void Body::OnDamage(AttackCallbackParam &param) {
     if (m_diablon->m_executer != 0) {
         m_diablon->m_executer->SendAction(ActionDamage(static_cast<s32>(param.m_damage)));
     }
     param.field_0x54 = 1;
-    fn_801D2AFC(0, param.field_0x18, &param.field_0x24, 0x225, m_diablon->GetField0x60() + 1);
+    fn_801D2AFC(0, param.field_0x18, &param.field_0x24, 0x225, &m_diablon->GetFrameTime()->scale);
     if (!param.field_0x0.expired()) {
         boost::shared_ptr<CharaColliAttack> attack = param.field_0x0.lock();
         boost::shared_ptr<CharInfo> owner = attack->m_owner.lock();

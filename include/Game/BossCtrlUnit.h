@@ -32,8 +32,8 @@ class BossCtrlUnit {
     virtual ~BossCtrlUnit() {}
     /* Pure (null in BossCtrlUnit's vtable). BossCtrl's object calls it (0x80179C28) on the units of
      * each of its update passes (see field_0x4), passing its update's argument, for which
-     * BossCtrl::Update takes g_gameState.frameTime.characterFrameTime, and tests the low byte
-     * of the result (name inferred). */
+     * BossCtrl::Update takes g_gameState.frameTime.character.time, and tests the low byte of the
+     * result (name inferred). */
     virtual bool Update(float arg) = 0;
 
     /* Several derived constructors store a value of their own here. BossCtrl's object updates

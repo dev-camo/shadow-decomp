@@ -21,9 +21,9 @@ static const ModelDesc s_modelDesc = {
 };
 
 /* diablon and its m_effect must be live. The effect request goes through Effect::RequestEffect,
- * which uses the float after the one that the diablon's field_0x60 points to as the time-scale
- * source, so that float must exist; the effect keeps the matrix of frame 0 and that time-scale
- * storage as its sources, so both must stay valid while the effect uses them. */
+ * which uses the scale of the diablon's m_frameTime as the time-scale source, so that scale must
+ * exist; the effect keeps the matrix of frame 0 and that scale as its sources, so both must stay
+ * valid while the effect uses them. */
 Shoulder::Shoulder(PartsBase *parent, const boost::shared_ptr<Diablon> &diablon, Matrix34 *matrix)
     : ModelBase(parent, "Shoulder", diablon, &s_modelDesc, matrix) {
     Matrix34 *frameMatrix = GetFrameMatrix(0);

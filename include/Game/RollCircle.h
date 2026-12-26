@@ -55,11 +55,11 @@ class RollCircleObj {
      * and the attack is answered with 3; otherwise it is answered with 1. */
     void OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* The two callbacks the object gives its attack object with fn_80054DD0. The first passes the
-     * character info's vector at 0x18, divided by g_gameState.frameTime.playFrameTime, to the
-     * attacked object as a direction at 0x34 and a length at 0x4C, with a damage of 1. The
-     * direction is normalised with Vector3::Normalize, which gives the zero vector for a vector
-     * shorter than 1e-6, so a stationary character passes a zero direction. The second queues the
-     * object for breaking when bit 0 of the word at 0x54 is set (behaviour inferred). */
+     * character info's vector at 0x18, divided by g_gameState.frameTime.play.time, to the attacked
+     * object as a direction at 0x34 and a length at 0x4C, with a damage of 1. The direction is
+     * normalised with Vector3::Normalize, which gives the zero vector for a vector shorter than
+     * 1e-6, so a stationary character passes a zero direction. The second queues the object for
+     * breaking when bit 0 of the word at 0x54 is set (behaviour inferred). */
     void fn_800D61C4(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     void fn_800D6170(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
 

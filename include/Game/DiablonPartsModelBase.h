@@ -93,7 +93,7 @@ class ModelBase : public PartsBase {
      * stMtnRequestNodeBlendRatio, sets the frame speed and sets Model::FLAG_NODE_BLEND (name
      * inferred). Without a motion player the motion calls do nothing, but Model::FLAG_NODE_BLEND
      * is still set. motion indexes the motion table directly (0x802DB268): it must be in
-     * [0, motionCount). This path also reads the second float behind the diablon's field_0x60
+     * [0, motionCount). This path also reads the scale of the diablon's m_frameTime
      * (0x802DB2CC-0x802DB2D4), which must point at live storage. */
     void PlayNodeBlend(int motion, int nodeId);
     /* motion must not be negative: only its upper bound is checked (name inferred).

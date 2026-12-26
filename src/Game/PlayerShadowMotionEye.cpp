@@ -217,7 +217,7 @@ void MotionEyeImpl::Update() {
             RwFrameUpdateObjects(frame);
         }
     }
-    m_eyelid->Update(*m_owner->field_0x60);
+    m_eyelid->Update(m_owner->m_frameTime->time);
 }
 
 void MotionEyeImpl::CollectClumps(std::vector<void *> &objects) {

@@ -682,7 +682,7 @@ bool DevilDoomCtrlUnit_Bit::Appear() {
     boost::shared_ptr<EffectElement> effect(m_bodyEffect.lock());
     if (effect) {
         effect->SetMatrixSource(&m_matrix);
-        effect->SetTimeScaleSource(&g_gameState.frameTime.characterTimeScale);
+        effect->SetTimeScaleSource(&g_gameState.frameTime.character.scale);
     }
 
     UnkWorld_80021B08 *world = WorldSingleton::Instance();
@@ -729,7 +729,7 @@ bool DevilDoomCtrlUnit_Bit::Appear() {
             Matrix34 matrix;
             MotionMatrixToMatrix34(&matrix, &transform->matrix);
             effect->SetBaseMatrix(matrix);
-            effect->SetTimeScaleSource(&g_gameState.frameTime.characterTimeScale);
+            effect->SetTimeScaleSource(&g_gameState.frameTime.character.scale);
         }
     }
     m_position = m_devilDoomParam->m_bitGroups[m_group].m_matrix.Inverse() * start;
@@ -759,7 +759,7 @@ void DevilDoomCtrlUnit_Bit::StartCharge() {
     boost::shared_ptr<EffectElement> effect(m_chargeEffect.lock());
     if (effect) {
         effect->SetMatrixSource(&m_matrix);
-        effect->SetTimeScaleSource(&g_gameState.frameTime.characterTimeScale);
+        effect->SetTimeScaleSource(&g_gameState.frameTime.character.scale);
     }
 }
 
@@ -794,7 +794,7 @@ void DevilDoomCtrlUnit_Bit::Break() {
                  .lock();
     if (effect) {
         effect->SetBasePosition(fn_8040FB08(&m_matrix));
-        effect->SetTimeScaleSource(&g_gameState.frameTime.characterTimeScale);
+        effect->SetTimeScaleSource(&g_gameState.frameTime.character.scale);
     }
     AudioManager::Instance()->Play(0x8132, &m_laserStart, 0, SE_OPTION_POSITION);
 }
@@ -874,14 +874,14 @@ void DevilDoomCtrlUnit_BitLaser::Init() {
     boost::shared_ptr<EffectElement> effect(m_beamEffect.lock());
     if (effect) {
         effect->SetMatrixSource(&m_beamMatrix);
-        effect->SetTimeScaleSource(&g_gameState.frameTime.characterTimeScale);
+        effect->SetTimeScaleSource(&g_gameState.frameTime.character.scale);
     }
     m_startEffect = Effect::PJS::EffectManagerPJS::Instance()->Create(
         boost::shared_ptr<EffectLaunchInfo>(m_devilDoomParam->field_0x6C), 0x1D);
     effect = m_startEffect.lock();
     if (effect) {
         effect->SetMatrixSource(&m_matrix);
-        effect->SetTimeScaleSource(&g_gameState.frameTime.characterTimeScale);
+        effect->SetTimeScaleSource(&g_gameState.frameTime.character.scale);
     }
 
     UnkWorld_80021B08 *world = WorldSingleton::Instance();

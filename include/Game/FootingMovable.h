@@ -214,8 +214,8 @@ class FootingMovable : public Gadget {
     /* 0x134 */ u16 m_moveSound;     /* the sound id that UpdateSound requests */
     /* 0x138 */ AudioLoopHandle m_sound;
     /* 0x154 */ Vector3 m_lastPosition; /* the position at the last sound update */
-    /* The time that the sync types add the float that the character info's field_0x60 points to
-     * at every update; it starts at g_gameState.clock.stageTime. */
+    /* The time of the sync types: every update adds the time of the character info's m_frameTime to
+     * it; it starts at g_gameState.clock.stageTime. */
     /* 0x160 */ float m_syncTime;
     /* 0x164 */ UnkBitFlags_80014E04 m_flags; /* Flag bits */
 };

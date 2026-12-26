@@ -1,6 +1,7 @@
 #ifndef GAME_CHARINFO_H
 #define GAME_CHARINFO_H
 
+#include "Game/FrameTime.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/PlayerManage.h"
 #include "boost/weak_ptr.hpp"
@@ -11,7 +12,7 @@ class CharCommand;
 
 /* CharInfo (class name from RTTI): the 0x64-byte base class of the character infos of gadgets,
  * enemies, bosses and other objects (GadgetCharInfo, EnemyCharInfo, BossCharInfo, ...). The layout
- * comes from its constructor; only the position and rotation are named (names inferred). The vtable
+ * comes from its constructor; the names of its members and functions are inferred. The vtable
  * pointer sits at 0x38, after the members declared before the first virtual function. */
 class CharInfo {
   public:
@@ -83,24 +84,22 @@ class CharInfo {
     s32 GetField0x5C() const {
         return field_0x5C;
     }
-    /* Returns the pointer at 0x60 (name inferred). The original has one copy, at 0x80087F84 in
-     * USA (GUPE8P), with three callers: 0x80087E64 and 0x800AAEB8 through a shared pointer to a
-     * Player::PlayerBase and 0x801B682C through a shared pointer to a CharInfo. The first of them
-     * loads the float only after it has set up the next argument (0x80087E68-0x80087E70), which
-     * this compiler does for a pointer to float; through a pointer to const float the load comes
-     * first. */
-    float *GetField0x60() const {
-        return field_0x60;
+    /* The original has one copy, at 0x80087F84 in USA (GUPE8P), with three callers: 0x80087E64 and
+     * 0x800AAEB8 through a shared pointer to a Player::PlayerBase and 0x801B682C through a shared
+     * pointer to a CharInfo. The first of them loads the time only after it has set up the next
+     * argument (0x80087E68-0x80087E70); through a pointer to const ScaledTime this compiler loads
+     * it first. */
+    ScaledTime *GetFrameTime() const {
+        return m_frameTime;
     }
-    /* Stores value in the pointer at 0x60 (name inferred).
-     * Matching workaround: as SetField0x5C, this inline member stands for an unknown original
+    /* Matching workaround: as SetField0x5C, this inline member stands for an unknown original
      * accessor. Player::PlayerOptions::Update calls the operator-> of both smart pointers and
-     * GetField0x60 out of line where it copies this pointer (0x800AAEB4-0x800AAEC8), which this
+     * GetFrameTime out of line where it copies this pointer (0x800AAEB4-0x800AAEC8), which this
      * compiler does only for the arguments of an inline call that is a whole statement; a plain
      * member store expands them in place (Update has 0xDC bytes then, not 0xE8). Revisit with
      * SetField0x5C. */
-    void SetField0x60(float *value) {
-        field_0x60 = value;
+    void SetFrameTime(ScaledTime *frameTime) {
+        m_frameTime = frameTime;
     }
     /* Returns the word at 0x50 (name inferred).
      * Matching workaround: like SetField0x50, this inline member stands for an unknown original
@@ -141,9 +140,10 @@ class CharInfo {
      * written by fn_801DCD8C, and read by fn_801DCCF4 (inferred from their bodies). */
     /* 0x58 */ s32 field_0x58;
     /* 0x5C */ s32 field_0x5C; /* cleared by the constructor */
-    /* The constructor stores the address of g_gameState.frameTime.characterFrameTime here; the
-     * FootingMovable gadget adds the float it points to onto its sync time at every update. */
-    /* 0x60 */ float *field_0x60;
+    /* The length of the frame that counts for the object. The constructor points it at
+     * g_gameState.frameTime.character and PlayerShadow's constructor at g_gameState.frameTime.play;
+     * a vehicle uses that of its rider. */
+    /* 0x60 */ ScaledTime *m_frameTime;
 };
 CHECK_SIZEOF(CharInfo, 0x64);
 

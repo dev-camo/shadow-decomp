@@ -87,7 +87,7 @@ void AccelerateInput::Update(float dt) {
         break;
     }
 
-    m_timer -= *player->field_0x60;
+    m_timer -= player->m_frameTime->time;
     if (m_timer <= 0.0f) {
         finished = true;
     }

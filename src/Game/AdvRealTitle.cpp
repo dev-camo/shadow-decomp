@@ -240,7 +240,7 @@ void Phase::phaseImpl::UpdateTitle() {
     case STEP_1:
         if (m_busy) {
             if (g_gameState.isFirstTitle) {
-                m_firstTitleDelay -= g_gameState.frameTime.characterFrameTime;
+                m_firstTitleDelay -= g_gameState.frameTime.character.time;
                 if (m_firstTitleDelay > 0.0f) {
                     break;
                 }

@@ -13,8 +13,8 @@
  * - OnEndVacuumObject and PlayShootEffects require a live sound manager from
  *   AudioManager::Instance().
  * - StartEffect and PlayShootEffects pass m_owner to fn_8005E468 / fn_8005E418, whose time-scale
- *   storage is borrowed from the locked owner's field_0x60 + 1 (or
- *   g_gameState.frameTime.playTimeScale when expired).
+ * storage is the scale of the locked owner's m_frameTime (or
+ *   g_gameState.frameTime.play.scale when expired).
  * - In Update, a non-expired targetWeak from FindVacuumTarget must not expire before lock(), and
  *   any non-null value locked from WeaponBase::field_0x4 must point to a Weapon::WeaponVacuumBase
  *   (static_pointer_cast does not check the type; an empty pointer is passed on as empty).

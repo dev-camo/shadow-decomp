@@ -46,11 +46,10 @@ ChargeMeter::~ChargeMeter() {
 
 /* m_diablon and its m_effect must be live, and the diablon's m_chargeLevel must be in 0 to 5
  * (Diablon::AddChargeLevel keeps it there) because it indexes m_effectIds. The request goes through
- * Effect::RequestEffect, which uses the float after the one that the diablon's field_0x60 points to
- * as the time-scale source, so that float must exist. The effect keeps the matrix the model
- * follows (Body's frame 1 or 2) and that time-scale storage as its sources, so both must stay valid
- * while the effect uses them; a level change only marks the old effect as asked to stop and does
- * not detach them. */
+ * Effect::RequestEffect, which uses the scale of the diablon's m_frameTime as the time-scale
+ * source, so that scale must exist. The effect keeps the matrix the model follows (Body's frame 1
+ * or 2) and that scale as its sources, so both must stay valid while the effect uses them; a level
+ * change only marks the old effect as asked to stop and does not detach them. */
 void ChargeMeter::Update(float dt) {
     ModelBase::Update(dt);
     s32 level = m_diablon->m_chargeLevel;

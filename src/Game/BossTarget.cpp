@@ -76,5 +76,5 @@ BossTarget::BossTarget(Task *parent, BossVarParam *param)
 BossTarget::~BossTarget() {}
 
 void BossTarget::Update(float dt) {
-    m_impl->Update(g_gameState.frameTime.characterFrameTime);
+    m_impl->Update(g_gameState.frameTime.character.time);
 }

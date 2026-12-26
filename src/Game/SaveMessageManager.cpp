@@ -369,9 +369,9 @@ void SaveMessageState::UpdateFade() {
         }
         if (m_fade < 1.0f) {
 #if defined(VERSION_GUPE8P)
-            float dt = g_gameState.frameTime.characterFrameTime;
+            float dt = g_gameState.frameTime.character.time;
 #else
-            float dt = g_gameState.frameTime.playFrameTime;
+            float dt = g_gameState.frameTime.play.time;
 #endif
             if (dt <= 0.0f) {
                 dt = 1.0f / 60.0f;
@@ -384,9 +384,9 @@ void SaveMessageState::UpdateFade() {
     } else if (m_closeDelay <= 0) {
         if (m_fade > 0.0f) {
 #if defined(VERSION_GUPE8P)
-            float dt = g_gameState.frameTime.characterFrameTime;
+            float dt = g_gameState.frameTime.character.time;
 #else
-            float dt = g_gameState.frameTime.playFrameTime;
+            float dt = g_gameState.frameTime.play.time;
 #endif
             if (dt <= 0.0f) {
                 dt = 1.0f / 60.0f;
@@ -405,13 +405,12 @@ void SaveMessageState::UpdateFade() {
 
 void SaveMessageState::DrawMessage() {
 #if defined(VERSION_GUPE8P)
-    float dt = (g_gameState.frameTime.characterFrameTime <= 1.0f / 60.0f)
+    float dt = (g_gameState.frameTime.character.time <= 1.0f / 60.0f)
                    ? (1.0f / 60.0f)
-                   : g_gameState.frameTime.characterFrameTime;
+                   : g_gameState.frameTime.character.time;
 #else
-    float dt = (g_gameState.frameTime.playFrameTime <= 1.0f / 60.0f)
-                   ? (1.0f / 60.0f)
-                   : g_gameState.frameTime.playFrameTime;
+    float dt = (g_gameState.frameTime.play.time <= 1.0f / 60.0f) ? (1.0f / 60.0f)
+                                                                 : g_gameState.frameTime.play.time;
 #endif
     m_time += dt;
     if (m_fade < 1.0f || m_currentId < 0) {

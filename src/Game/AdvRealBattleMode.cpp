@@ -354,7 +354,7 @@ bool Phase::phaseImpl::UpdateCharacterSelect() {
         }
         break;
     case STEP_2:
-        m_wait -= g_gameState.frameTime.playFrameTime;
+        m_wait -= g_gameState.frameTime.play.time;
         if (m_wait > 0.0f) {
             break;
         }
@@ -436,7 +436,7 @@ bool Phase::phaseImpl::UpdateCharacterSelect() {
         }
         break;
     case STEP_4:
-        m_wait -= g_gameState.frameTime.playFrameTime;
+        m_wait -= g_gameState.frameTime.play.time;
         if (m_wait > 0.0f) {
             break;
         }

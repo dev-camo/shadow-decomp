@@ -33,7 +33,7 @@ MaterialParam s_defaultMaterialParams;
  * 0x80063508-0x800646E4). Holds the cloned part clumps, optional per-part motion controls and
  * bindings, and tracked child frame matrices. Callers must pass non-null pointers (model, desc,
  * args, matrix, position, rotation), in-range modelIndex/motionIndex values, and when m_owner is
- * unexpired a CharInfo with non-null field_0x60 (none of these are checked by the original). */
+ * unexpired a CharInfo with non-null m_frameTime (none of these are checked by the original). */
 class UnkModel_8006465C {
   public:
     struct MotionEntry {
@@ -191,9 +191,9 @@ void UnkModel_8006465C::Update(float dt) {
     }
     float motionSpeed;
     if (m_owner.expired()) {
-        motionSpeed = g_gameState.frameTime.characterTimeScale;
+        motionSpeed = g_gameState.frameTime.character.scale;
     } else {
-        motionSpeed = m_owner.lock()->field_0x60[1];
+        motionSpeed = m_owner.lock()->m_frameTime->scale;
     }
     UpdateParts(dt, motionSpeed);
     UpdateFrames();

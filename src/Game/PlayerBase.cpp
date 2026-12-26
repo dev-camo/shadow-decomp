@@ -146,7 +146,7 @@ bool PlayerBase::IsDamageFatal() {
 }
 
 void PlayerBase::UpdatePosition() {
-    MovePlayer(m_self.lock(), *field_0x60);
+    MovePlayer(m_self.lock(), m_frameTime->time);
 }
 
 Vector3 PlayerBase::GetForward() {

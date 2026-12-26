@@ -13,7 +13,7 @@ namespace StageAction {
 PlayAction::PlayAction() {
     fn_80173834(0.0f, 1);
     g_gameState.currentStage.SetStopped(false);
-    g_gameState.frameTime.playTimeScale = 1.0f;
+    g_gameState.frameTime.play.scale = 1.0f;
     if ((UnkObject_800B74B4::Instance()->GetRecord(g_gameState.currentStage.stageIndex)->field_0x8 &
          2) != 0) {
         g_gameState.splitScreen.screenMode = 1;

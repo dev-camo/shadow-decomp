@@ -34,13 +34,13 @@ ContinueAction::ContinueAction() : m_state(0), m_timer(0) {
     mgr->field_0x14 = 1;
     fn_80173878(1.0f, 0, 1);
     g_gameState.currentStage.SetStopped(true);
-    g_gameState.frameTime.playTimeScale = 0.0f;
+    g_gameState.frameTime.play.scale = 0.0f;
 }
 
 ContinueAction::~ContinueAction() {
     UnkManager_80074470 *mgr = UnkManager_80074470::Instance();
     mgr->field_0x14 = 0;
-    g_gameState.frameTime.playTimeScale = 1.0f;
+    g_gameState.frameTime.play.scale = 1.0f;
 }
 
 void ContinueAction::fn_8017458C() {
@@ -109,7 +109,7 @@ void ContinueAction::fn_8017458C() {
                 record->m_resume();
             }
             g_gameState.frameTime.field_0x24 = 1.0f;
-            g_gameState.frameTime.characterTimeScale = 1.0f;
+            g_gameState.frameTime.character.scale = 1.0f;
         }
         break;
     }

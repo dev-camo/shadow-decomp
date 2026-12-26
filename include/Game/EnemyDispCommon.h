@@ -100,7 +100,7 @@ CHECK_SIZEOF(EnemyDispCommon, 0x44);
 
 /* Effect launchers defined in Game/fn_801A1E48.cpp, after EnemyDispCommon's file (behaviour
  * inferred from their bodies): each passes 0, its arguments and the address of
- * g_gameState.frameTime.characterTimeScale to an effect creator and returns the effect. fn_801A1E48
+ * g_gameState.frameTime.character.scale to an effect creator and returns the effect. fn_801A1E48
  * forwards a matrix and id to fn_801D2C28, fn_801A1ED8 to fn_801D2B74, and fn_801A1F54 a position,
  * a second vector and id to fn_801D2AFC. The pointer spellings are inferred. */
 extern "C" {

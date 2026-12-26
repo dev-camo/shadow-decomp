@@ -248,7 +248,7 @@ bool DevilDoomCtrlUnit_PsychoObjectControl::Update(float arg) {
             position.y = 0.5f * (m_devilDoomParam->m_params.field_0x44 +
                                  m_devilDoomParam->m_params.field_0x40);
             effect->SetBasePosition(position);
-            effect->SetTimeScaleSource(&g_gameState.frameTime.characterTimeScale);
+            effect->SetTimeScaleSource(&g_gameState.frameTime.character.scale);
         }
         m_created = 1;
     }
@@ -631,8 +631,7 @@ bool DevilDoomCtrlUnit_PsychoObject::Update(float arg) {
         }
 
         if (s_kinds[m_link.m_kind].m_category == 0) {
-            fn_801D2B38(0, &m_position, &m_rotation, 0xA9,
-                        &g_gameState.frameTime.characterTimeScale);
+            fn_801D2B38(0, &m_position, &m_rotation, 0xA9, &g_gameState.frameTime.character.scale);
             AudioManager::Instance()->Play(0x813D, &m_position, 0, SE_OPTION_POSITION);
         } else if (s_kinds[m_link.m_kind].m_breakEffect != -1) {
             boost::weak_ptr<EffectElement> effectWeak(
@@ -642,7 +641,7 @@ bool DevilDoomCtrlUnit_PsychoObject::Update(float arg) {
             boost::shared_ptr<EffectElement> effect(effectWeak.lock());
             if (effect) {
                 effect->SetBasePosition(m_position);
-                effect->SetTimeScaleSource(&g_gameState.frameTime.characterTimeScale);
+                effect->SetTimeScaleSource(&g_gameState.frameTime.character.scale);
             }
             if (s_kinds[m_link.m_kind].m_breakSound != -1) {
                 AudioManager::Instance()->Play(s_kinds[m_link.m_kind].m_breakSound, &m_position, 0,

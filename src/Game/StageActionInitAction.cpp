@@ -14,7 +14,7 @@ namespace StageAction {
 
 InitAction::InitAction() {
     g_gameState.currentStage.SetStopped(true);
-    g_gameState.frameTime.playTimeScale = 0.0f;
+    g_gameState.frameTime.play.scale = 0.0f;
     lbl_805EFC20 = 0;
     g_gameState.splitScreen.screenMode = 0;
     g_gameState.currentStage.SetStopped(true);

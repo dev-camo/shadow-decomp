@@ -97,7 +97,7 @@ struct HandPart {
     ~HandPart() {}
 
     void Destroy();
-    bool Update(int side, const PlayerMotionNode *node, const float *timeScale);
+    bool Update(int side, const PlayerMotionNode *node, const ScaledTime *frameTime);
     void CollectClump(std::vector<void *> &objects);
     void AttachToWorld();
     void Set(RpClump *clump, _stMtnPlayWork *playWork) {
@@ -129,7 +129,7 @@ void HandPart::Destroy() {
     }
 }
 
-bool HandPart::Update(int side, const PlayerMotionNode *node, const float *timeScale) {
+bool HandPart::Update(int side, const PlayerMotionNode *node, const ScaledTime *frameTime) {
     if (m_motionBinding == 0) {
         if (m_clump != 0) {
             RwFrame *frame = reinterpret_cast<RwFrame *>(m_clump->object.parent);
@@ -147,7 +147,7 @@ bool HandPart::Update(int side, const PlayerMotionNode *node, const float *timeS
         Matrix34 motionMatrix;
         Matrix34ToMotionMatrix(&motionMatrix, &matrix);
         stMtnSetRotationMatrix(m_playWork, &motionMatrix);
-        stMtnRequestFrameSpeed(m_playWork, 0, timeScale[1]);
+        stMtnRequestFrameSpeed(m_playWork, 0, frameTime->scale);
         stMtnUpdatePlayWork(m_playWork);
         m_motionBinding->Update();
         if (stMtnControlWorkFlag(m_playWork, 0, 3, ST_MTN_FLAG_CTRL_READ) != 0) {
@@ -300,7 +300,7 @@ void MotionHandImpl::UpdateModels() {
         if (m_requestedFrame >= 0.0f) {
             stMtnRequestCurrentFrame(part.m_playWork, 0, m_requestedFrame);
         }
-        finished |= part.Update(i, nodes[i], m_owner->field_0x60);
+        finished |= part.Update(i, nodes[i], m_owner->m_frameTime);
     }
 
     m_requestedFrame = -1.0f;
@@ -335,14 +335,14 @@ void MotionHandImpl::SelectPair(int pair) {
 
         if (m_owner->m_motion != 0) {
             PlayerMotion *motion = m_owner->m_motion;
-            float zero[2];
-            zero[0] = 0.0f;
-            zero[1] = 0.0f;
+            ScaledTime zero;
+            zero.time = 0.0f;
+            zero.scale = 0.0f;
             PlayerMotionNode *nodes[2];
             nodes[0] = motion->GetNode(PlayerMotion::NODE_LEFT_HAND);
             nodes[1] = motion->GetNode(PlayerMotion::NODE_RIGHT_HAND);
             for (int i = 0; i < 2; i++) {
-                m_activePair[i].Update(i, nodes[i], zero);
+                m_activePair[i].Update(i, nodes[i], &zero);
             }
         }
     }

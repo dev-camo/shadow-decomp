@@ -37,11 +37,11 @@ Charge::~Charge() {
 
 /* m_diablon, its m_params and m_effect must be live, and the diablon's m_chargeLevel must be in 0
  * to 5 (Diablon::AddChargeLevel keeps it there) because it indexes s_levelEffectIds. Both effect
- * requests go through Effect::RequestEffect, which uses the float after the one that the diablon's
- * field_0x60 points to as the time-scale source, so that float must exist. An effect it starts
- * keeps m_matrix (Body's frame 7) and that time-scale storage as its sources, so both must stay
- * valid while the effect uses them; StopLevelEffect only marks the level effect as asked to stop
- * and does not detach those sources. */
+ * requests go through Effect::RequestEffect, which uses the scale of the diablon's m_frameTime as
+ * the time-scale source, so that scale must exist. An effect it starts keeps m_matrix (Body's frame
+ * 7) and that scale as its sources, so both must stay valid while the effect uses them;
+ * StopLevelEffect only marks the level effect as asked to stop and does not detach those
+ * sources. */
 void Charge::Update(float dt) {
     if (m_diablon->field_0x88.Test(1) && m_diablon->m_chargeLevel < 5) {
         if (m_flags.Test(0)) {

@@ -88,7 +88,7 @@ void EnemyRender::Impl::InitModel(int key, const Unk801A35ACDescriptor &parts,
 
 void EnemyRender::Impl::UpdateMotion(float dt) {
     (void)dt;
-    GetMotion()->fn_801A4848(g_gameState.frameTime.characterTimeScale * m_speedScale);
+    GetMotion()->fn_801A4848(g_gameState.frameTime.character.scale * m_speedScale);
     GetMotion()->fn_801A4934();
 }
 

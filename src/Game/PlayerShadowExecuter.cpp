@@ -171,7 +171,7 @@ void ShadowExecuter::UpdateSuper() {
         return;
     }
 
-    m_superTime += *m_player->field_0x60;
+    m_superTime += m_player->m_frameTime->time;
     if (m_superTime >= 1.0f) {
         m_superTime -= 1.0f;
         if (!m_player->field_0x214.Test(1)) {

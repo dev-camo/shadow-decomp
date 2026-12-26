@@ -138,7 +138,7 @@ void Result2PAction::fn_8017458C() {
         scene->SetSpeed(0.0f);
     }
 
-    m_timer -= g_gameState.frameTime.playFrameTime;
+    m_timer -= g_gameState.frameTime.play.time;
 
     switch (m_state) {
     case 0:

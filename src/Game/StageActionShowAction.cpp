@@ -145,7 +145,7 @@ void ShowAction::fn_8017458C() {
             m_sceneStarted = true;
         } else if (UnkObject_801723E0::Instance()->field_0x0 == 0) {
             fn_80173834(0.0f, 1);
-            g_gameState.frameTime.playTimeScale = 1.0f;
+            g_gameState.frameTime.play.scale = 1.0f;
             g_gameState.splitScreen.screenMode = 1;
             g_gameState.splitScreen.cameraUnitIndices[0] = 0;
             g_gameState.splitScreen.cameraUnitIndices[1] = 1;

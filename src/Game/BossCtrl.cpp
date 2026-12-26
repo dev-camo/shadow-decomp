@@ -74,5 +74,5 @@ BossCtrl::BossCtrl(Task *parent, BossVarParam *varParam)
 BossCtrl::~BossCtrl() {}
 
 void BossCtrl::Update(float dt) {
-    m_impl->Update(g_gameState.frameTime.characterFrameTime);
+    m_impl->Update(g_gameState.frameTime.character.time);
 }

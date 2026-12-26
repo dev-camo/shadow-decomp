@@ -100,7 +100,7 @@ void PlayerTarget::Impl::Init(PlayerTarget *parent, const boost::shared_ptr<Play
 }
 
 void PlayerTarget::Impl::Update() {
-    float dt = *m_owner->field_0x60;
+    float dt = m_owner->m_frameTime->time;
     if (m_overrideTimer > 0.0f) {
         m_overrideTimer = Max(m_overrideTimer - dt, 0.0f);
     }
@@ -152,7 +152,7 @@ Vector3 PlayerTarget::Impl::UpdateAimDirection(const Vector3 &targetPos) {
     float dist = desiredDir.Length();
     desiredDir.Normalize();
 
-    float maxAngle = DegreesToRadians(360.0f * (*m_owner->field_0x60));
+    float maxAngle = DegreesToRadians(360.0f * m_owner->m_frameTime->time);
     float cosLimit = std::cos(maxAngle);
     if (Dot(curDir, desiredDir) < cosLimit) {
         Vector3 axis = Cross(curDir, desiredDir).Normalized();

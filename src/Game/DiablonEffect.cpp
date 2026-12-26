@@ -30,18 +30,17 @@ Effect::~Effect() {
 void Effect::Update(float dt) {}
 
 /* m_launcher is dereferenced without a check. Both requests borrow pointers: when the requested
- * effect element locks, it keeps the second float behind the diablon's field_0x60 as its
- * time-scale source, and the matrix overload also keeps matrix as its matrix source. Each source
- * must stay valid while the element uses it (RequestStop, for example, clears the matrix source
- * but keeps the time-scale pointer). The id-only overload shares only the time-scale
- * requirement. */
+ * effect element locks, it keeps the scale of the diablon's m_frameTime as its time-scale source,
+ * and the matrix overload also keeps matrix as its matrix source. Each source must stay valid while
+ * the element uses it (RequestStop, for example, clears the matrix source but keeps the time-scale
+ * pointer). The id-only overload shares only the time-scale requirement. */
 boost::weak_ptr< ::Effect::System::EffectElement> Effect::RequestEffect(const Matrix34 *matrix,
                                                                         int id) {
-    return m_launcher->LaunchFollowingMatrix(matrix, id, &m_diablon->field_0x60[1]);
+    return m_launcher->LaunchFollowingMatrix(matrix, id, &m_diablon->m_frameTime->scale);
 }
 
 boost::weak_ptr< ::Effect::System::EffectElement> Effect::RequestEffect(int id) {
-    return m_launcher->Launch(id, &m_diablon->field_0x60[1]);
+    return m_launcher->Launch(id, &m_diablon->m_frameTime->scale);
 }
 
 } // namespace Diablon

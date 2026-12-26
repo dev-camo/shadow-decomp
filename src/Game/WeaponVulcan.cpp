@@ -43,14 +43,13 @@ class Vulcan : public WeaponGunBase {
     static void Initialize();
 
     /* Triggers field_0x1C->fn_80063258(1), plays sound 0x200C at frame 0 (requiring a live sound
-     * manager from AudioManager::Instance()), and spawns effects 0x17E (at
-     * frame 0) and 0xDE (at frame 1, falling back to frame 0 when index 1 is out of range) through
-     * fn_8005E418. Requires a live field_0x1C model with usable frame-0 storage
-     * (field_0x1C->GetFrameMatrix(0) is dereferenced by fn_8040FB08, and
-     * field_0x1C->GetFrameMatrix(1) returns frame 0's matrix when the model has fewer than two
-     * frames). When m_owner is live, fn_8005E418 derives each effect's time-scale float pointer
-     * from offset 0x4 of the object at CharInfo::field_0x60 and releases the owner lock before
-     * returning; that float storage must remain valid while the effects are updated (an expired
+     * manager from AudioManager::Instance()), and spawns effects 0x17E (at frame 0) and 0xDE (at
+     * frame 1, falling back to frame 0 when index 1 is out of range) through fn_8005E418. Requires
+     * a live field_0x1C model with usable frame-0 storage (field_0x1C->GetFrameMatrix(0) is
+     * dereferenced by fn_8040FB08, and field_0x1C->GetFrameMatrix(1) returns frame 0's matrix when
+     * the model has fewer than two frames). When m_owner is live, fn_8005E418 makes the scale of
+     * its CharInfo::m_frameTime the time-scale source of each effect and releases the owner lock
+     * before returning; that storage must remain valid while the effects are updated (an expired
      * owner falls back to global storage). */
     void PlayShotEffects();
 

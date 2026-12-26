@@ -43,7 +43,7 @@ class BatteryArmy : public TVehicleBase {
      * fn_801B64B8 and calls SetUpAttack. */
     virtual void fn_801B634C();
     /* An AccelerateInputCommand (id 1) changes m_angles.x by 20 times
-     * g_gameState.frameTime.characterFrameTime times its z in radians and m_angles.y by minus that
+     * g_gameState.frameTime.character.time times its z in radians and m_angles.y by minus that
      * factor times twice its x in radians, keeps m_angles.x between -20 and 60 degrees and passes
      * sound 0x1013 to AudioManager::Play. A ControlVehicleCommand (id 0x15) with the value 6 sets
      * bit 0 of m_flags and clears m_shotTimer, 7 resets that bit, and 1 and 4 call SendStartJump.

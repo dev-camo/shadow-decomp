@@ -111,13 +111,12 @@ class WalkerModelImpl {
     /* Sets FLAG_JUMP_LAUNCH for the motion event 0x5000. */
     void OnMotionEvent(MotionEventArgs &args);
     /* Builds the model with the descriptor of the owner's kind, replacing any earlier one, and
-     * requests effect 0x243 on its frame 0.
-     * The effect requests (here and in StartEffects) may return empty weak pointers. A started
-     * effect keeps a pointer to the model's frame matrix and one to the owner's float at
-     * GetField0x60() + 1, its time-scale source. RequestStop clears the matrix source, but
-     * DestroyModel deletes the model first and requests the stops afterwards, so nothing may
-     * update the effects in between. The time-scale pointer is not cleared: the effect manager can
-     * still read it after the stop request, so that float must outlive the effects. */
+     * requests effect 0x243 on its frame 0. The effect requests (here and in StartEffects) may
+     * return empty weak pointers. A started effect keeps a pointer to the model's frame matrix and
+     * one to the scale of the owner's m_frameTime, its time-scale source. RequestStop clears the
+     * matrix source, but DestroyModel deletes the model first and requests the stops afterwards, so
+     * nothing may update the effects in between. The time-scale pointer is not cleared: the effect
+     * manager can still read it after the stop request, so that scale must outlive the effects. */
     void CreateModel();
     /* Deletes the model, then requests a stop on each effect that is still live and forgets it
      * (RequestStop clears the effect's matrix source and sets its stop-request flag). */
@@ -394,7 +393,7 @@ void WalkerModelImpl::CreateModel() {
     } else {
         m_model = new VehicleModel(m_owner, RESOURCE_VEHICLE, &s_cannonDesc);
     }
-    m_effect = fn_801D2C28(0, GetMatrix(0), 0x243, m_owner->GetField0x60() + 1);
+    m_effect = fn_801D2C28(0, GetMatrix(0), 0x243, &m_owner->GetFrameTime()->scale);
 }
 
 void WalkerModelImpl::DestroyModel() {
@@ -411,7 +410,7 @@ void WalkerModelImpl::DestroyModel() {
 
 void WalkerModelImpl::StartEffects() {
     for (int i = 0; i < 2; i++) {
-        m_effects[i] = fn_801D2C28(0, GetMatrix(i + 4), 0x1E0, m_owner->GetField0x60() + 1);
+        m_effects[i] = fn_801D2C28(0, GetMatrix(i + 4), 0x1E0, &m_owner->GetFrameTime()->scale);
     }
 }
 

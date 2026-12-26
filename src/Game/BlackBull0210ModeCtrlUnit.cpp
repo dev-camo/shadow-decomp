@@ -178,7 +178,7 @@ bool BlackBull0210ModeCtrlUnit_DEATH::Update(float arg) {
             Vector3 position(m_blackBull0210Param->m_charInfo->m_position);
             position.y = 0.0f;
             effect->SetBasePosition(position);
-            effect->SetTimeScaleSource(&g_gameState.frameTime.characterTimeScale);
+            effect->SetTimeScaleSource(&g_gameState.frameTime.character.scale);
         }
         m_blackBull0210Param->field_0x184 = 0;
     }
@@ -250,7 +250,7 @@ BlackBull0210ModeCtrlUnit_GET_ATK::~BlackBull0210ModeCtrlUnit_GET_ATK() {
  * m_params.field_0x24, GET_COMBO before; near its end it slows the motion down. */
 bool BlackBull0210ModeCtrlUnit_GET_ATK::Update(float arg) {
     if (m_blackBull0210Param->field_0x18) {
-        m_time += g_gameState.frameTime.playFrameTime;
+        m_time += g_gameState.frameTime.play.time;
         if (m_time > m_blackBull0210Param->m_params.field_0x1C &&
             m_blackBull0210Param->field_0x174 <= m_blackBull0210Param->m_params.field_0x74) {
             m_blackBull0210Param->field_0x18 = 0;

@@ -102,8 +102,8 @@ class EventAction : public IAction {
     EventAction();
     /* Unlocks the hero and the dark gauge, restores sound via
      * AudioManager::Instance()->ReleaseMuteForEvent(cachedMode) (requires live sound manager),
-     * restores g_gameState.frameTime.playTimeScale = 1.0f and g_gameState.displayFlags.isShown[0],
-     * and unfreezes players and the message manager. */
+     * restores g_gameState.frameTime.play.scale = 1.0f and g_gameState.displayFlags.isShown[0], and
+     * unfreezes players and the message manager. */
     ~EventAction();
 
     virtual void fn_8017458C(); /* 0x80204B20 */
@@ -187,12 +187,12 @@ CHECK_SIZEOF(GoalAction, 0x20);
 class RestartAction : public IAction {
   public:
     /* Locks stage action requests, starts fade-out (fn_80173878(1.0f, 1, 1)), stops the play
-     * (CurrentStage::SetStopped), sets g_gameState.frameTime.playTimeScale = 0.0f, calls
+     * (CurrentStage::SetStopped), sets g_gameState.frameTime.play.scale = 0.0f, calls
      * fn_80058B38(UnkManagerSingleton_800522A8::Instance()), and initializes m_state/m_timer =
      * 0. */
     RestartAction();
-    /* Unlocks stage action requests, restores g_gameState.frameTime.playTimeScale = 1.0f, and
-     * resets timer via g_gameState.clock.ResetStageTime(). */
+    /* Unlocks stage action requests, restores g_gameState.frameTime.play.scale = 1.0f, and resets
+     * timer via g_gameState.clock.ResetStageTime(). */
     ~RestartAction();
 
     /* State 0: once fn_80044E10() returns STATE_COVERED, clears messages/owners/effects and enters
@@ -219,10 +219,10 @@ CHECK_SIZEOF(RestartAction, 0xC);
 class ContinueAction : public IAction {
   public:
     /* Locks stage action requests, starts fade-out (fn_80173878(1.0f, 0, 1)), stops the play
-     * (CurrentStage::SetStopped), sets g_gameState.frameTime.playTimeScale = 0.0f, and initializes
+     * (CurrentStage::SetStopped), sets g_gameState.frameTime.play.scale = 0.0f, and initializes
      * m_state/m_timer = 0. */
     ContinueAction();
-    /* Unlocks stage action requests and restores g_gameState.frameTime.playTimeScale = 1.0f. */
+    /* Unlocks stage action requests and restores g_gameState.frameTime.play.scale = 1.0f. */
     ~ContinueAction();
 
     /* State 0: once fn_80044E10() returns STATE_COVERED, clears messages/effects/owners/switch
@@ -233,7 +233,7 @@ class ContinueAction : public IAction {
      * State 2: after countdown, spawns TStageInitalizeTask(task root 3, 2), requests
      * StageAction::Init, resets enemies (and calls MissionManager::Instance()->fn_8016DF7C() on
      * Japan/PAL)/renderer, calls the stage record's m_resume if non-null, and sets
-     * characterTimeScale and field_0x24 of g_gameState.frameTime to 1.0f. */
+     * character.scale and field_0x24 of g_gameState.frameTime to 1.0f. */
     virtual void fn_8017458C(); /* 0x802043AC */
     /* Returns true when m_state == 2. */
     virtual bool fn_8013D37C(); /* 0x80204398 */
@@ -299,12 +299,12 @@ CHECK_SIZEOF(SaveAction, 0x10);
 class TryAgainAction : public IAction {
   public:
     /* Locks stage action requests, stops the play (CurrentStage::SetStopped), sets
-     * g_gameState.frameTime.playTimeScale = 0.0f, disables the messages
+     * g_gameState.frameTime.play.scale = 0.0f, disables the messages
      * (UnkManager_80109D64::Disable), sets UnkManager_80074470::Instance()->field_0x10 = 2, and
      * calls PlayerManager::StopChaosControl on players. */
     TryAgainAction();
-    /* Restores g_gameState.frameTime.playTimeScale = 1.0f, enables the messages, unlocks stage
-     * action requests, and marks the GiGameOver task finished via GiGameOver::Close(). */
+    /* Restores g_gameState.frameTime.play.scale = 1.0f, enables the messages, unlocks stage action
+     * requests, and marks the GiGameOver task finished via GiGameOver::Close(). */
     ~TryAgainAction();
 
     /* When g_gameState.sequence.isHardMode is set, clears field_0x6C of the save data's
@@ -330,12 +330,12 @@ CHECK_SIZEOF(TryAgainAction, 0xC);
 class FlashbackAction : public IAction {
   public:
     /* Freezes players/pause/sound/message managers (requires live sound manager from
-     * AudioManager::Instance()), sets g_gameState.frameTime.playTimeScale = 0.0f, clears
+     * AudioManager::Instance()), sets g_gameState.frameTime.play.scale = 0.0f, clears
      * g_gameState.splitScreen.screenMode, and initializes m_state to 0. */
     FlashbackAction();
-    /* Releases sound restriction via AudioManager::Instance()->ReleaseMute()
-     * (requires live sound manager), restores g_gameState.frameTime.playTimeScale = 1.0f, and
-     * unfreezes players and the message manager. */
+    /* Releases sound restriction via AudioManager::Instance()->ReleaseMute() (requires live sound
+     * manager), restores g_gameState.frameTime.play.scale = 1.0f, and unfreezes players and the
+     * message manager. */
     ~FlashbackAction();
 
     /* State 0: when no TPjsEventActionManager is active (UnkObject_801723E0::Instance()->field_0x0

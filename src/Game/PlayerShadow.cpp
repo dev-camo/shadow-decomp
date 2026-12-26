@@ -55,7 +55,7 @@ boost::shared_ptr<Player> PlayerShadow::Create(UnkCharacterId character) {
 PlayerShadow::PlayerShadow(UnkCharacterId character) : Player(character, fn_802285D4(character)) {
     Shadow::AddRefResources(character);
     SetRadius(s_radius);
-    field_0x60 = &g_gameState.frameTime.playFrameTime;
+    m_frameTime = &g_gameState.frameTime.play;
     VehicleArrow::Initialize();
 }
 

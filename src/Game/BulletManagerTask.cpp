@@ -42,15 +42,15 @@ void UnkBulletList_80058C60::Clear() {
     }
 }
 
-/* Updates every active bullet. Uses the owner's time-step float at CharInfo::field_0x60 when
- * the owner has not expired (requires field_0x60 non-null), otherwise dt. Post-increments the
- * iterator before Update because bullets may delete themselves during Update. */
+/* Updates every active bullet. Uses the time of the owner's CharInfo::m_frameTime, which must not
+ * be null, when the owner has not expired, otherwise dt. Post-increments the iterator before Update
+ * because bullets may delete themselves during Update. */
 void UnkBulletList_80058C60::Update(float dt) {
     for (std::list<BulletBase *>::iterator it = m_bullets.begin(); it != m_bullets.end();) {
         BulletBase *bullet = *it++;
         float step = dt;
         if (!bullet->m_owner.expired()) {
-            step = *bullet->m_owner.lock()->field_0x60;
+            step = bullet->m_owner.lock()->m_frameTime->time;
         }
         bullet->Update(step);
     }

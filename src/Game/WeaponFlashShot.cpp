@@ -42,13 +42,12 @@ class FlashShot : public WeaponGunBase {
     static void Finalize();
     static void Initialize();
 
-    /* Plays sound 0x2010 at frame 0 (requiring a live sound manager from
-     * AudioManager::Instance()) and spawns effect 0x162 at frame 0 through
-     * fn_8005E418. Requires a live field_0x1C model with usable frame-0 storage
-     * (field_0x1C->GetFrameMatrix(0) is dereferenced by fn_8040FB08). When m_owner is live,
-     * fn_8005E418 derives the effect's time-scale float pointer from offset 0x4 of the object at
-     * CharInfo::field_0x60 and releases the owner lock before returning; that float storage must
-     * remain valid while the effect is updated (an expired owner falls back to global storage). */
+    /* Plays sound 0x2010 at frame 0 (requiring a live sound manager from AudioManager::Instance())
+     * and spawns effect 0x162 at frame 0 through fn_8005E418. Requires a live field_0x1C model with
+     * usable frame-0 storage (field_0x1C->GetFrameMatrix(0) is dereferenced by fn_8040FB08). When
+     * m_owner is live, fn_8005E418 makes the scale of its CharInfo::m_frameTime the time-scale
+     * source of the effect and releases the owner lock before returning; that storage must remain
+     * valid while the effect is updated (an expired owner falls back to global storage). */
     void PlayShotEffects();
 
     static const char *s_name;
