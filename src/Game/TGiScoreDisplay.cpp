@@ -29,9 +29,9 @@ using Chao::CSD::RCPtr;
  * while g_gameState.displayFlags.isShown[0] is clear, and in one-player play also when
  * StageStatus::GetPlayer(0) returns null. Otherwise:
  * - while g_gameState.clock.timeLimit is positive, it processes g_gameState.clock.remainingTime:
- *   fn_8020114C colours m_numbers[4], updates the step state and pulse, and at a step asks for
- *   sound 0xE016 when g_gameState.displayFlags.isShown[2] is set. The time itself is drawn only
- *   while that is set too;
+ *   UpdateRemainingTime colours m_numbers[4], updates the step state and pulse, and at a step asks
+ *   for sound 0xE016 when g_gameState.displayFlags.isShown[2] is set. The time itself is drawn
+ *   only while that is set too;
  * - it draws the stage time (clock.stageTime) with m_numbers[0], except in two-player play
  *   (g_gameState.currentStage.isTwoPlayer set) when the time in clock.remainingTime was just drawn:
  *   that time then takes its place at (320, 41). In one-player play both are drawn, the time in
@@ -54,8 +54,8 @@ using Chao::CSD::RCPtr;
  *   exists only if the flag was set when the object was constructed, and the two-player branch uses
  *   it without a null check. In one-player play it requires a live StageStatus::Instance().
  * - The draw callback returns at once while g_gameState.displayFlags.isShown[0] is clear, so a step
- *   is measured against the time of the last call that reached fn_8020114C, starting from the zero
- *   time that the constructor leaves in m_lastTime.
+ *   is measured against the time of the last call that reached UpdateRemainingTime, starting from
+ *   the zero time that the constructor leaves in m_lastTime.
  * - TGiScoreDisplay's Update uses m_impl without a null check (the constructor always sets it).
  * - The sound request uses AudioManager::Instance(), which constructs its manager on first use, and
  *   ignores the result of AudioManager::Play, which can return false without playing anything.
@@ -68,9 +68,11 @@ class TGiScoreDisplayImpl {
     ~TGiScoreDisplayImpl();
 
     void OnDraw(RednerDrawArgs &args);
-    /* Colours the digits for time and makes them pulse when it crosses a step (behaviour from
-     * the body). */
-    void fn_8020114C(boost::shared_ptr<TGiNumberDisplay> numbers, UnkGameTime_801E45A4 time);
+    /* Colours the digits for time and makes them pulse when it crosses a step (name and behaviour
+     * inferred from the body; confirmed member function in the North American Xbox release at
+     * 0x27FBE0). */
+    void UpdateRemainingTime(boost::shared_ptr<TGiNumberDisplay> numbers,
+                             UnkGameTime_801E45A4 time);
 
     /* Shrinks the pulse by dt, down to 1 (name inferred).
      * Matching workaround: an inline member, because TGiScoreDisplay::Update calls the scoped
@@ -95,9 +97,10 @@ class TGiScoreDisplayImpl {
     /* The stage time, the three counters of player 0's entry (one-player play) and the time in
      * g_gameState.clock.remainingTime. */
     /* 0x0C */ boost::shared_ptr<TGiNumberDisplay> m_numbers[5];
-    /* The time that fn_8020114C was last given. */
+    /* The time that UpdateRemainingTime was last given. */
     /* 0x34 */ UnkGameTime_801E45A4 m_lastTime;
-    /* The scale of the digits that fn_8020114C colours: 1.5 after a step, shrinking to 1. */
+    /* The scale of the digits that UpdateRemainingTime colours: 1.5 after a step, shrinking to
+     * 1. */
     /* 0x40 */ float m_pulse;
 };
 CHECK_SIZEOF(TGiScoreDisplayImpl, 0x44);
@@ -180,7 +183,7 @@ void TGiScoreDisplayImpl::OnDraw(RednerDrawArgs &args) {
         bool drawn = false;
         if (g_gameState.clock.timeLimit > 0.0f) {
             time = UnkGameTime_801E45A4(g_gameState.clock.remainingTime);
-            fn_8020114C(m_numbers[4], time);
+            UpdateRemainingTime(m_numbers[4], time);
             if (g_gameState.displayFlags.isShown[2]) {
                 drawn = true;
                 FormatTime(text, time);
@@ -247,7 +250,7 @@ void TGiScoreDisplayImpl::OnDraw(RednerDrawArgs &args) {
 
         if (g_gameState.clock.timeLimit > 0.0f) {
             time = UnkGameTime_801E45A4(g_gameState.clock.remainingTime);
-            fn_8020114C(m_numbers[4], time);
+            UpdateRemainingTime(m_numbers[4], time);
             if (g_gameState.displayFlags.isShown[2]) {
                 FormatTime(text, time);
                 m_numbers[4]->fn_800BC7BC(text, 1, 320.0f, 100.0f);
@@ -256,8 +259,8 @@ void TGiScoreDisplayImpl::OnDraw(RednerDrawArgs &args) {
     }
 }
 
-void TGiScoreDisplayImpl::fn_8020114C(boost::shared_ptr<TGiNumberDisplay> numbers,
-                                      UnkGameTime_801E45A4 time) {
+void TGiScoreDisplayImpl::UpdateRemainingTime(boost::shared_ptr<TGiNumberDisplay> numbers,
+                                              UnkGameTime_801E45A4 time) {
     /* Yellow, green from one minute up, red below 30 seconds. */
     TGiNumberDisplay::Color colors[4] = {
         {255, 255, 0, 255}, {128, 128, 0, 255}, {64, 64, 0, 255}, {255, 255, 0, 255}};

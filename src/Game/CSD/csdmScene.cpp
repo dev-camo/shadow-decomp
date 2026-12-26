@@ -390,7 +390,7 @@ RCPtr<CNode> CScene::GetNode(const UnkNodeEntry_80366640 *elementRef) {
 void CScene::SetParent(const RCPtr<CNode> &node) {
     m_parent = node;
     if (m_parent != NULL && HasRootMatrix()) {
-        m_parent->fn_8036A20C();
+        m_parent->AllocExtraMatrices();
     }
     if (m_rootPattern != NULL) {
         delete m_rootPattern;

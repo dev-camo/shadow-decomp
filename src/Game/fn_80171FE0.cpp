@@ -49,7 +49,7 @@ bool UnkSceneTableB_80170C58::fn_80172248(TOneFile *archive, int index) {
         fn_801720D8(name)->field_0x2C->fn_80170730(archive, index);
     } else if (nFileName::CheckFileExt(archive->GetEntry(index)->name, ".MTN")) {
         UnkSceneActorB_80170C58 *record = fn_801720D8(name);
-        record->field_0x2C->fn_80170540(archive, index, 0, fn_80329524(name));
+        record->field_0x2C->fn_80170540(archive, index, 0, ParseEventCutNumber(name));
     } else if (nFileName::CheckFileExt(archive->GetEntry(index)->name, ".BON")) {
         fn_801720D8(name)->field_0x2C->fn_801703EC(archive, index);
     } else {
@@ -69,7 +69,7 @@ UnkSceneActorB_80170C58 *UnkSceneTableB_80170C58::fn_801720D8(const char *fileNa
     /* The actor name: the file name after its prefix, cut at the first '.' after the first
      * character and before "_CT". */
     char *actorName = CopyNameWithoutExtension(name);
-    char *tag = strstr(actorName, lbl_805ED3D0);
+    char *tag = strstr(actorName, g_eventCutTag);
     if (tag != NULL) {
         *tag = '\0';
     }

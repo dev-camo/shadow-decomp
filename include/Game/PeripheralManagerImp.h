@@ -24,7 +24,7 @@ struct PadSample {
 CHECK_SIZEOF(PadSample, 0x10);
 
 /* ManagerImpGc::GetLimits supplies 15, 25 and the spans 57 - 15 and 64 - 25. The names
- * are inferred. The two calls to fn_8040DD60 divide by the spans and use one
+ * are inferred. The two calls to NormalizeStick divide by the spans and use one
  * column each (main stick, then substick). */
 struct PadLimits {
     short deadZone[2];

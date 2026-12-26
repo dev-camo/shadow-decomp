@@ -58,7 +58,7 @@ void TaskManager::Reset(int index) {
     fn_8004EE88(m_taskRoots[index]);
 }
 
-void TaskManager::fn_801EB2C4() {
+void TaskManager::ResetSetObjects() {
     Reset(11);
     Reset(12);
     Reset(14);

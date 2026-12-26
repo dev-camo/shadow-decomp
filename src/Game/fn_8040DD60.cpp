@@ -33,7 +33,7 @@ static void ClampStick(short *x, short *y, short range, short deadZone) {
 
 /* The pad poll supplies signed byte readings widened to short and a positive
  * range. Adjust copies so the raw readings remain available to the input merger. */
-void fn_8040DD60(Fn8040DD24Stick *stick, short deadZone, short range) {
+void NormalizeStick(Fn8040DD24Stick *stick, short deadZone, short range) {
     short x = stick->raw[0];
     short y = stick->raw[1];
     ClampStick(&x, &y, range, deadZone);
