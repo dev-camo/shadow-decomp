@@ -60,8 +60,7 @@ static RwStream *MCCDataReadStream(RwStream *stream, RwInt32 length, void *objec
     RpAtomicMCCSetMaterialPointer(atomic,
                                   reinterpret_cast<RpMaterial *>(std::uintptr_t(data.material)));
     RpAtomicMCCSetActive(atomic, data.active);
-    //! @bug The size is the number of words, not of bytes, so 3 / 4 = 0 words are copied and the
-    //! user data is not read back.
+    //! @bug The setter takes a byte count. Passing the word count (3) copies no user data.
     RpAtomicMCCSetUsrData(atomic, data.usrData, 3);
     return stream;
 }
@@ -75,7 +74,7 @@ static RwStream *MCCDataWriteStream(RwStream *stream, RwInt32 length, const void
     data.material = static_cast<RwUInt32>(reinterpret_cast<std::uintptr_t>(src->material));
     data.active = src->active;
     for (RwInt32 i = 0; i < 3; i++) {
-        data.usrData[i] = src->usrData[i];
+        data.usrData[i] = static_cast<RwUInt32>(src->usrData[i]);
     }
     //! @bug The two reserved words are not set, so their 8 bytes are written as they are on the
     //! stack. The reader ignores them.
@@ -144,8 +143,8 @@ RwBool RpAtomicMCCSetActive(RpAtomic *atomic, RwBool active) {
 
 RwBool RpAtomicMCCSetUsrData(RpAtomic *atomic, const void *data, RwInt32 size) {
     if (LocalOffset > 0) {
-        const RwInt32 *values = static_cast<const RwInt32 *>(data);
-        for (RwInt32 i = 0; i < size / 4; i++) {
+        const std::intptr_t *values = static_cast<const std::intptr_t *>(data);
+        for (RwInt32 i = 0; i < size / static_cast<RwInt32>(sizeof(*values)); i++) {
             MCCDATA(atomic)->usrData[i] = values[i];
         }
         return TRUE;
@@ -153,7 +152,7 @@ RwBool RpAtomicMCCSetUsrData(RpAtomic *atomic, const void *data, RwInt32 size) {
     return FALSE;
 }
 
-RwInt32 *RpAtomicMCCGetUsrData(RpAtomic *atomic) {
+std::intptr_t *RpAtomicMCCGetUsrData(RpAtomic *atomic) {
     if (LocalOffset > 0) {
         return MCCDATA(atomic)->usrData;
     }
