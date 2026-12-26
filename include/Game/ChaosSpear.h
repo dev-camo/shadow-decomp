@@ -66,9 +66,9 @@ CHECK_SIZEOF(Weapon::ChaosSpear::ChaosSpear, 0xA0);
 } // namespace ChaosSpear
 } // namespace Weapon
 
-/* Creates a Weapon::ChaosSpear::ChaosSpear for owner; Player::Shadow::Super::Impl's constructor
- * (0x8027EFC4) gives it to its player. */
-extern "C" boost::shared_ptr<Weapon::ChaosSpear::ChaosSpear>
-fn_802F0740(const boost::weak_ptr<CharInfo> &owner);
+/* Creates a Weapon::ChaosSpear::ChaosSpear for owner (name inferred); Player::Shadow::Super::Impl's
+ * constructor (0x8027EFC4) gives it to its player. */
+boost::shared_ptr<Weapon::ChaosSpear::ChaosSpear>
+CreateChaosSpear(const boost::weak_ptr<CharInfo> &owner);
 
 #endif

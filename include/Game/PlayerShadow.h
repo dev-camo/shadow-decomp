@@ -49,13 +49,15 @@ void ReleaseResources(UnkCharacterId character);
 } // namespace Shadow
 } // namespace Player
 
-extern "C" {
-/* Allocates and wraps a 0x44-byte WeaponGunBase subclass (USA (GUPE8P) 0x8034FED4). */
+/* Allocates and wraps an EmbeddedGun::AutoRifle (function name inferred; cdecl in the North
+ * American Xbox release at 0x262450). */
 boost::shared_ptr<Weapon::WeaponGunBase>
-fn_8034FED4(const boost::weak_ptr<CharInfo> &arg0, const boost::weak_ptr<Player::PlayerBase> &arg1);
-/* Allocates and wraps a 0x44-byte WeaponCannonBase subclass (USA (GUPE8P) 0x8034FD14). */
+CreateEmbeddedAutoRifle(const boost::weak_ptr<CharInfo> &owner,
+                        const boost::weak_ptr<Player::PlayerBase> &player);
+/* Allocates and wraps an EmbeddedBazooka::Bazooka (function name inferred; cdecl in the North
+ * American Xbox release at 0x2624F0). */
 boost::shared_ptr<Weapon::WeaponCannonBase>
-fn_8034FD14(const boost::weak_ptr<CharInfo> &arg0, const boost::weak_ptr<Player::PlayerBase> &arg1);
-}
+CreateEmbeddedBazooka(const boost::weak_ptr<CharInfo> &owner,
+                      const boost::weak_ptr<Player::PlayerBase> &player);
 
 #endif

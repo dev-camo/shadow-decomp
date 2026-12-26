@@ -27,15 +27,14 @@
 
 #ifdef SHADOW_MATCHING
 /* Matching workaround: a declaration of Game/ChaosSpear.cpp's factory that returns the base
- * class. Player::Shadow::Super::Impl's constructor (USA (GUPE8P) 0x8027EFC4) lets fn_802F0740
+ * class. Player::Shadow::Super::Impl's constructor (USA (GUPE8P) 0x8027EFC4) lets CreateChaosSpear
  * build its result in a boost::shared_ptr<Weapon::WeaponGunBase> and destroys it as one, with no
  * conversion, while the factory itself (0x802F0740) builds a
  * boost::shared_ptr<Weapon::ChaosSpear::ChaosSpear> and returns it without one. The two
  * specializations are different types with the same layout, so only matching builds use this
  * declaration; portable builds use the factory's own declaration in Game/ChaosSpear.h and
  * convert its result. Revisit if the factory's original declaration is found. */
-extern "C" boost::shared_ptr<Weapon::WeaponGunBase>
-fn_802F0740(const boost::weak_ptr<CharInfo> &owner);
+boost::shared_ptr<Weapon::WeaponGunBase> CreateChaosSpear(const boost::weak_ptr<CharInfo> &owner);
 #else
 #include "Game/ChaosSpear.h"
 #endif
@@ -126,10 +125,10 @@ Super::Impl::Impl(const boost::shared_ptr<PlayerBase> &player) : m_player(player
         boost::weak_ptr<CharInfo> owner =
             m_player->m_options->GetOption(PlayerOptions::OPTION_EXTERNAL);
 #ifdef SHADOW_MATCHING
-        m_player->m_weapon->fn_800ADDD8(boost::shared_ptr<Weapon::WeaponBase>(fn_802F0740(owner)),
-                                        999);
+        m_player->m_weapon->fn_800ADDD8(
+            boost::shared_ptr<Weapon::WeaponBase>(CreateChaosSpear(owner)), 999);
 #else
-        boost::shared_ptr<Weapon::WeaponGunBase> weapon(fn_802F0740(owner));
+        boost::shared_ptr<Weapon::WeaponGunBase> weapon(CreateChaosSpear(owner));
         m_player->m_weapon->fn_800ADDD8(boost::shared_ptr<Weapon::WeaponBase>(weapon), 999);
 #endif
         m_player->m_status.Set(PlayerStatus::WeaponLocked);

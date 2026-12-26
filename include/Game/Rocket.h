@@ -80,10 +80,10 @@ class Rocket {
      *   fn_8034DB60 unless it has expired, stores fn_80169B4C(m_rider, 11) in field_0x68 and plays
      *   sound 0x100A (AudioManager::Play).
      * - STATE_FLYING: when Move returns true, passes field_0x68 to fn_8034DB60, enters
-     *   STATE_ARRIVED with the timer at 5, places the model, calls fn_80292A64 with the rider and
-     *   the hang position and angles (it creates a Parachute task when its allocation succeeds) and
-     *   sends the base's character info, when it still exists, a ReadyCommand. Otherwise it sends
-     *   the rider, when it still exists, a TouchHangCommand.
+     *   STATE_ARRIVED with the timer at 5, places the model, calls CreateParachute with the rider
+     *   and the hang position and angles (it creates a Parachute task when its allocation succeeds)
+     *   and sends the base's character info, when it still exists, a ReadyCommand. Otherwise it
+     *   sends the rider, when it still exists, a TouchHangCommand.
      * - STATE_ARRIVED: moves the rocket (Move, result unused) and counts the timer down by dt; once
      *   it is < 0, enters STATE_FINISHED.
      * - STATE_FINISHED: sets FLAG_FINISHED.

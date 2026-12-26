@@ -51,7 +51,7 @@ struct UnkRingParams_8011B170 {
     /* Added to the position in each update that gets past the hit and time checks (see Update). */
     /* 0x0C */ Vector3 velocity;
     /* y is the angle the ring is drawn at (Update adds to it); Create zeroes all three components
-     * and OnCommand passes a copy of all three to fn_80238A78. */
+     * and OnCommand passes a copy of all three to CreateVacuumRing. */
     /* 0x18 */ UnkRotation3 rotation;
     /* 0x24 */ float field_0x24; /* Create stores 0; not read here */
     /* Once bit 0 of the flags is set, counted down by dt in each update that gets past the hit
@@ -61,8 +61,8 @@ struct UnkRingParams_8011B170 {
      * qualifying hit and GetGroundHeight returns 0 (Create stores 6). */
     /* 0x2C */ float floor;
     /* 0x30 */ RpClump *clump; /* the clump of resource 0x7C, drawn at the ring's position */
-    /* Passed to fn_80238A78 as its last argument by OnCommand, and GiveRing passes the character
-     * info to AddScore only when it is true. */
+    /* Passed to CreateVacuumRing as its last argument by OnCommand, and GiveRing passes the
+     * character info to AddScore only when it is true. */
     /* 0x34 */ bool field_0x34;
 };
 CHECK_SIZEOF(UnkRingParams_8011B170, 0x38);
@@ -130,9 +130,9 @@ class ScatteringRing : public Task {
     /* Gives the ring to the first player or NPC of args that takes items (GiveRing) and returns
      * whether there was one (name inferred). */
     bool IsTouched(ColliDetectArgs &args);
-    /* The character info's command handler: for a command with the id 0x14 it passes the
-     * command, the position, a copy of the rotation and field_0x34 to fn_80238A78, sets Task flag
-     * 0x01 and marks the command as received; other ids are ignored (name inferred). */
+    /* The character info's command handler: for a command with the id 0x14 it passes the command,
+     * the position, a copy of the rotation and field_0x34 to CreateVacuumRing, sets Task flag 0x01
+     * and marks the command as received; other ids are ignored (name inferred). */
     void OnCommand(CharCommand &command);
     /* The draw layer's callback: unless bit 2 of m_flags is set, draws the clump at the position,
      * turned by the y rotation, when there is a clump and a sphere of radius 5 there is in the

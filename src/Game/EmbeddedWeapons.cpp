@@ -1,9 +1,9 @@
 /* EmbeddedGun::AutoRifle and EmbeddedBazooka::Bazooka (class names and bases from RTTI): the
- * weapons built into the player character that fn_8034FED4 and fn_8034FD14 create (USA (GUPE8P)
- * 0x8034FD04-0x80350870). They fire from the owning player's motion nodes instead of a weapon
- * model. File name inferred from the two classes. Names of the non-virtual methods are inferred.
- * Definitions are in reverse address order (deferred inlining emits functions last-defined
- * first). */
+ * weapons built into the player character that CreateEmbeddedAutoRifle and CreateEmbeddedBazooka
+ * create (USA (GUPE8P) 0x8034FD04-0x80350870). They fire from the owning player's motion nodes
+ * instead of a weapon model. File name inferred from the two classes. Names of the factories and
+ * non-virtual methods are inferred. Definitions are in reverse address order (deferred inlining
+ * emits functions last-defined first). */
 #include "Game/EffectElement.h"
 #include "Game/PlayerBase.h"
 #include "Game/PlayerMotion.h"
@@ -193,14 +193,14 @@ void Bazooka::PlayShotEffects(Matrix34 *muzzle) {
 } // namespace EmbeddedBazooka
 
 boost::shared_ptr<Weapon::WeaponGunBase>
-fn_8034FED4(const boost::weak_ptr<CharInfo> &owner,
-            const boost::weak_ptr<Player::PlayerBase> &player) {
+CreateEmbeddedAutoRifle(const boost::weak_ptr<CharInfo> &owner,
+                        const boost::weak_ptr<Player::PlayerBase> &player) {
     return boost::shared_ptr<Weapon::WeaponGunBase>(new EmbeddedGun::AutoRifle(owner, player));
 }
 
 boost::shared_ptr<Weapon::WeaponCannonBase>
-fn_8034FD14(const boost::weak_ptr<CharInfo> &owner,
-            const boost::weak_ptr<Player::PlayerBase> &player) {
+CreateEmbeddedBazooka(const boost::weak_ptr<CharInfo> &owner,
+                      const boost::weak_ptr<Player::PlayerBase> &player) {
     return boost::shared_ptr<Weapon::WeaponCannonBase>(new EmbeddedBazooka::Bazooka(owner, player));
 }
 

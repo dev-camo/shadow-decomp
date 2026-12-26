@@ -167,13 +167,13 @@ void PlayerShadow::Initialize() {
     switch (m_character) {
     case CHARACTER_2P_GUN_PINK:
     case CHARACTER_2P_GUN_BLUE:
-        m_weapon->fn_800ADDD8(fn_8034FED4(option, m_self), 999);
+        m_weapon->fn_800ADDD8(CreateEmbeddedAutoRifle(option, m_self), 999);
         m_status.Set(PlayerStatus::WeaponLocked);
         SetUnlimitedBullet(true);
         break;
     case CHARACTER_2P_CANNON_ORANGE:
     case CHARACTER_2P_CANNON_GREEN:
-        m_weapon->fn_800ADDD8(fn_8034FD14(option, m_self), 999);
+        m_weapon->fn_800ADDD8(CreateEmbeddedBazooka(option, m_self), 999);
         m_status.Set(PlayerStatus::WeaponLocked);
         SetUnlimitedBullet(true);
         break;

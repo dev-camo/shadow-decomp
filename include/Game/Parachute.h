@@ -104,13 +104,13 @@ CHECK_SIZEOF(Parachute, 0x68);
 } // namespace Parachute
 
 /* Allocates a Parachute::Parachute task under task root 11 and, when the allocation succeeds,
- * passes the three arguments to its constructor. A failed allocation skips the constructor (USA
- * (GUPE8P) 0x80292A98-0x80292AA0). The ROCKET gadget's rocket passes its rider and its hang
- * position and angles when its flight ends. The parameter spellings are inferred (angles is not
- * const because the constructor's is not), and so is the void return type: the function returns
- * with the allocation or constructor result in r3, and its only caller (0x801161BC) does not use
- * r3 after the call. */
-extern "C" void fn_80292A64(const boost::weak_ptr<CharInfo> &rider, const Vector3 *position,
-                            UnkRotation3 *angles);
+ * passes the three arguments to its constructor (name inferred). A failed allocation skips the
+ * constructor (USA (GUPE8P) 0x80292A98-0x80292AA0). The ROCKET gadget's rocket passes its rider
+ * and its hang position and angles when its flight ends. The parameter spellings are inferred
+ * (angles is not const because the constructor's is not), and so is the void return type: the
+ * function returns with the allocation or constructor result in r3, and its only caller
+ * (0x801161BC) does not use r3 after the call. */
+void CreateParachute(const boost::weak_ptr<CharInfo> &rider, const Vector3 *position,
+                     UnkRotation3 *angles);
 
 #endif
