@@ -105,8 +105,8 @@ void DrawQuadElement(const Scene *scene, const Node *element, const RCPtr<CTexLi
     } else {
         GetRenderState().SetTextured(0);
         GetRenderState().Apply();
-        GetPlatform()->fn_803630C8(reinterpret_cast<const PlainVertex *>(entry->drawVertices), 4,
-                                   values, 3);
+        GetPlatform()->DrawPlainPrimitive2D(
+            reinterpret_cast<const PlainVertex *>(entry->drawVertices), 4, values, 3);
     }
 }
 
@@ -142,7 +142,7 @@ void DrawTextElement(const Scene *scene, const Node *element, const RCPtr<CTexLi
             plain[3].color = entry->drawVertices[vertex + 3].color;
             GetRenderState().SetTextured(0);
             GetRenderState().Apply();
-            GetPlatform()->fn_803630C8(plain, 4, values, 3);
+            GetPlatform()->DrawPlainPrimitive2D(plain, 4, values, 3);
         }
         vertex += 4;
     }

@@ -36,7 +36,7 @@ TCsdSystem::TCsdSystem() {
 }
 
 TCsdSystem::~TCsdSystem() {
-    fn_80361CF8();
+    Chao::CSD::TermLibraryRW();
 }
 
 void *TCsdSystem::Alloc(size_t size) {

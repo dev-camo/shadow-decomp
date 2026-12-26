@@ -75,10 +75,11 @@ void PrintFatalError(const char *format, ...) {
     }
 }
 
+/* Called by TCsdSystem's destructor when shutting the library down (name and behaviour
+ * inferred). */
+void TermLibraryRW() {
+    TermLibrary();
+}
+
 } // namespace CSD
 } // namespace Chao
-
-/* Called by the game when it shuts the library down (behaviour inferred). */
-extern "C" void fn_80361CF8(void) {
-    Chao::CSD::TermLibrary();
-}

@@ -16,10 +16,9 @@ struct PlainVertex;
  * inferred from its RenderWare implementation's name, CPlatformRW (from that class's assert text),
  * without the RW suffix. Three vtables are involved: this class's (0x8055FC10, every slot pure
  * except the destructor), CPlatformRW's (0x8055FBD8) and a class derived from it (0x8055FC70)
- * that supplies the slot CPlatformRW leaves pure. Unnamed slots keep the address of the
- * implementation in those vtables; the parameter lists of the slots called by RenderState and by
- * the drawing functions (Draw.h) are inferred from those calls. Deleting destructors free through
- * CBase (the allocator's object slot). */
+ * that supplies the slot CPlatformRW leaves pure. The parameter lists of the slots called by
+ * RenderState and by the drawing functions (Draw.h) are inferred from those calls. Deleting
+ * destructors free through CBase (the allocator's object slot). */
 class CPlatform : public CBase {
   public:
     CPlatform() : m_beginCount(0) {}
@@ -31,26 +30,26 @@ class CPlatform : public CBase {
      * order by it). The implementation returns 1, that of the North American Xbox release
      * (0x335880) returns 0. */
     virtual int IsBigEndian() = 0;
-    /* Slots called by RenderState; the parameters are inferred from its calls (the array is
-     * RenderState's three words at 0x30, passed with their count). The implementations
-     * read only the first argument: SetBlendMode (name inferred) sets the two blend factors, for
-     * additive (0) or normal alpha blending (1), and fn_803632A0 and fn_80363198 each set one
-     * render state to whether the mode is 1. */
+    /* Slots called by RenderState and the drawing functions of Draw.h (names inferred, except
+     * DrawPrimitive2D from CPlatformRW's assert text); the parameters are inferred from those
+     * calls (the array is RenderState's three words at 0x30, passed with their count). All seven
+     * implementations ignore values and valueCount. SetBlendMode sets the two blend factors for
+     * additive (0) or normal alpha blending (1). BeginDrawPrimitive2D and
+     * BeginDrawPlainPrimitive2D set the vertex-alpha render state to whether mode is 1;
+     * EndDrawPrimitive2D and EndDrawPlainPrimitive2D leave the corresponding state (empty in
+     * CPlatformRW). DrawPrimitive2D and DrawPlainPrimitive2D each draw one triangle strip of
+     * vertexCount textured (Vertex) or untextured (PlainVertex) vertices; DrawQuadElement and
+     * DrawTextElement pass the four vertices of a quad. */
     virtual void SetBlendMode(int blendMode, const std::int32_t *values, int valueCount) = 0;
-    virtual void fn_803632A0(int mode, const std::int32_t *values, int valueCount) = 0;
-    /* Name from the RenderWare implementation's assert text. DrawQuadElement and DrawTextElement
-     * pass the four vertices of a quad; the implementations read only the vertices and their
-     * count. */
+    virtual void BeginDrawPrimitive2D(int mode, const std::int32_t *values, int valueCount) = 0;
     virtual void DrawPrimitive2D(const Vertex *vertices, int vertexCount,
                                  const std::int32_t *values, int valueCount) = 0;
-    /* Empty in every implementation. */
-    virtual void fn_80362E74(const std::int32_t *values, int valueCount) = 0;
-    virtual void fn_80363198(int mode, const std::int32_t *values, int valueCount) = 0;
-    /* The same call for vertices without texture coordinates. */
-    virtual void fn_803630C8(const PlainVertex *vertices, int vertexCount,
-                             const std::int32_t *values, int valueCount) = 0;
-    /* Empty in every implementation. */
-    virtual void fn_80362E78(const std::int32_t *values, int valueCount) = 0;
+    virtual void EndDrawPrimitive2D(const std::int32_t *values, int valueCount) = 0;
+    virtual void BeginDrawPlainPrimitive2D(int mode, const std::int32_t *values,
+                                           int valueCount) = 0;
+    virtual void DrawPlainPrimitive2D(const PlainVertex *vertices, int vertexCount,
+                                      const std::int32_t *values, int valueCount) = 0;
+    virtual void EndDrawPlainPrimitive2D(const std::int32_t *values, int valueCount) = 0;
     /* Called by the outermost Begin and End; the RenderWare implementation saves and restores
      * render states here (names inferred). */
     virtual void OnBegin() = 0;
