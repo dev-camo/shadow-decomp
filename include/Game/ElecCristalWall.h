@@ -41,6 +41,10 @@ class ElecCristalWall : public Gadget {
     virtual void fn_800CBC1C(float);
     virtual void ResetFromOwner(SetAdapter *owner);
 
+    /* Requests WALL.BIN (name inferred). */
+    static void Initialize();
+    /* The descriptor's unload hook; does nothing (name inferred). */
+    static void Finalize();
     /* Creates the wall under task root 11. */
     static void Create(SetAdapter *owner);
 

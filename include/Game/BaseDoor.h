@@ -69,6 +69,10 @@ class SetBaseDoor : public Gadget {
      * given by the parameters (as the constructor does) and calls fn_8015BE64. */
     virtual void ResetFromOwner(SetAdapter *owner);
 
+    /* Requests BASEDOOR.BIN (name inferred). */
+    static void Initialize();
+    /* The descriptor's unload hook; does nothing (name inferred). */
+    static void Finalize();
     /* Creates the gadget under task root 11. */
     static void Create(SetAdapter *owner);
 

@@ -231,11 +231,11 @@ void SetDefenseWall::OnCollision(ColliDetectArgs &args) {
 
 } // namespace DefenseWall
 
-extern "C" void fn_80229764(void) {
+void DefenseWall::SetDefenseWall::Initialize() {
     RequestResource("CONCRETEDOOR.BIN", REQUEST_BIN);
 }
 
-extern "C" void fn_80229760(void) {}
+void DefenseWall::SetDefenseWall::Finalize() {}
 
 void DefenseWall::SetDefenseWall::Create(SetAdapter *owner) {
     Task *parent = TaskManager::Instance()->GetTaskRoot(11);
@@ -253,8 +253,8 @@ static GadgetParamInfo s_paramInfo[] = {
 
 GadgetTypeInfo lbl_80546A28 = {
     "DEFENSE WALL",
-    fn_80229764,
-    fn_80229760,
+    DefenseWall::SetDefenseWall::Initialize,
+    DefenseWall::SetDefenseWall::Finalize,
     DefenseWall::SetDefenseWall::Create,
     0,
     0,

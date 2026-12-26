@@ -52,11 +52,11 @@ DefenseShield::DefenseShield(Task *parent, SetAdapter *owner)
 
 DefenseShield::~DefenseShield() {}
 
-extern "C" void fn_80223000(void) {
+void DefenseShield::Initialize() {
     RequestResource("DEFENSESHIELD.BIN", REQUEST_BIN);
 }
 
-extern "C" void fn_80222FFC(void) {}
+void DefenseShield::Finalize() {}
 
 void DefenseShield::Create(SetAdapter *owner) {
     new DefenseShield(TaskManager::Instance()->GetTaskRoot(11), owner);
@@ -215,5 +215,15 @@ void DefenseShield::OnAttack(AttackCallbackParam &param) {
 }
 
 GadgetTypeInfo lbl_8054629C = {
-    "DEFENSE_SHIELD", fn_80223000, fn_80222FFC, DefenseShield::Create, 0, 0, 0x1389, 1, 0, 10, 0,
+    "DEFENSE_SHIELD",
+    DefenseShield::Initialize,
+    DefenseShield::Finalize,
+    DefenseShield::Create,
+    0,
+    0,
+    0x1389,
+    1,
+    0,
+    10,
+    0,
 };

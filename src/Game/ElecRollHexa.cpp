@@ -119,11 +119,11 @@ void ElecRollHexa::ShowBreakEffect() {
     }
 }
 
-extern "C" void fn_80267138() {
+void ElecRollHexa::Initialize() {
     RequestResource("ROLLHEXA.BIN", REQUEST_BIN);
 }
 
-extern "C" void fn_80267134() {}
+void ElecRollHexa::Finalize() {}
 
 void ElecRollHexa::Create(SetAdapter *owner) {
     new ElecRollHexa(TaskManager::Instance()->GetTaskRoot(11), owner);
@@ -135,6 +135,15 @@ static GadgetParamInfo lbl_8054C25C[] = {
 };
 
 GadgetTypeInfo lbl_8054C2AC = {
-    "ELEC_ROLLHEXA", fn_80267138, fn_80267134, ElecRollHexa::Create, 0, 0, 0x7E8, 1, 0, 10,
+    "ELEC_ROLLHEXA",
+    ElecRollHexa::Initialize,
+    ElecRollHexa::Finalize,
+    ElecRollHexa::Create,
+    0,
+    0,
+    0x7E8,
+    1,
+    0,
+    10,
     lbl_8054C25C,
 };

@@ -59,6 +59,10 @@ class ArkLaser : public Gadget {
      * the probe's UnkSlot26. */
     virtual void ResetFromOwner(SetAdapter *owner);
 
+    /* Requests ARKLASER.BIN (name inferred). */
+    static void Initialize();
+    /* The descriptor's unload hook; does nothing (name inferred). */
+    static void Finalize();
     /* The descriptor's create function (name inferred): allocates an ArkLaser and, when the
      * allocation succeeds, constructs it with the task that TaskManager::GetTaskRoot
      * returns for index 11 as its parent. */

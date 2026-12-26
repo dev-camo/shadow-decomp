@@ -306,13 +306,13 @@ static const char *fn_802566F8(UnkParamCursor_800CBC20 *cursor) {
 
 /* The descriptor's first hook: requests BASEDOOR.BIN (RequestResource). Its signature is
  * inferred from the descriptor's hook type (GadgetTypeInfo::initialize). */
-extern "C" void fn_802566CC(void) {
+void Door::SetBaseDoor::Initialize() {
     RequestResource("BASEDOOR.BIN", REQUEST_BIN);
 }
 
 /* The descriptor's second hook, an empty function (only blr). Its signature is inferred: an empty
  * body cannot show the parameters or the result. */
-extern "C" void fn_802566C8(void) {}
+void Door::SetBaseDoor::Finalize() {}
 
 void Door::SetBaseDoor::Create(SetAdapter *owner) {
     Task *parent = TaskManager::Instance()->GetTaskRoot(11);
@@ -333,6 +333,15 @@ static GadgetParamInfo s_paramInfo[] = {
 };
 
 GadgetTypeInfo lbl_80549D44 = {
-    "BASE DOOR", fn_802566CC, fn_802566C8, Door::SetBaseDoor::Create, 0, 0, 0x13F1, 1,
-    0,           10,          s_paramInfo,
+    "BASE DOOR",
+    Door::SetBaseDoor::Initialize,
+    Door::SetBaseDoor::Finalize,
+    Door::SetBaseDoor::Create,
+    0,
+    0,
+    0x13F1,
+    1,
+    0,
+    10,
+    s_paramInfo,
 };

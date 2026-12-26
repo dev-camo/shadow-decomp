@@ -396,16 +396,26 @@ void ElecCoreProgram::OnAttack(AttackCallbackParam &param) {
     }
 }
 
-extern "C" void fn_801F44F0(void) {
+void ElecCoreProgram::Initialize() {
     RequestResource("CORE.BIN", REQUEST_BIN);
 }
 
-extern "C" void fn_801F44EC(void) {}
+void ElecCoreProgram::Finalize() {}
 
 void ElecCoreProgram::Create(SetAdapter *owner) {
     new ElecCoreProgram(TaskManager::Instance()->GetTaskRoot(11), owner);
 }
 
 GadgetTypeInfo lbl_80541F94 = {
-    "ELEC_CORE", fn_801F44F0, fn_801F44EC, ElecCoreProgram::Create, 0, 0, 0x7DB, 1, 0, 10, 0,
+    "ELEC_CORE",
+    ElecCoreProgram::Initialize,
+    ElecCoreProgram::Finalize,
+    ElecCoreProgram::Create,
+    0,
+    0,
+    0x7DB,
+    1,
+    0,
+    10,
+    0,
 };
