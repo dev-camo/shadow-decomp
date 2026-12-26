@@ -213,20 +213,23 @@ class BlackDoomCtrlUnit_AlterEgo : public BlackDoomCtrlUnit {
     virtual ~BlackDoomCtrlUnit_AlterEgo();
     virtual bool Update(float arg);
 
-    /* Sets field_0x28 to five points around the alter ego's slot position, turned with it
-     * (behaviour from its body; name unknown). */
-    void fn_802BF494();
-    /* Sets the first two vectors of field_0x28 (0x28 and 0x34) to the two hand points, like
-     * fn_802BF494 (behaviour from its body; name unknown). */
-    void fn_802BF5F0();
+    /* Sets m_points to five points around the alter ego's slot position, turned with it
+     * (behaviour from its body; name inferred after BlackDoomModeCtrlUnit_ATK_METEOR). */
+    void UpdateMeteorPoints();
+    /* Sets the first two vectors of m_points (0x28 and 0x34) to the two hand offsets transformed
+     * by the alter ego's slot position and rotation, distinct from the five meteor offsets of
+     * UpdateMeteorPoints (behaviour from its body; name inferred after
+     * BlackDoomModeCtrlUnit_ATK_DISK). */
+    void UpdateDiskHands();
     /* Places the motion at the slot's position and angle, advances it at the game speed, updates
-     * m_motionBinding and keeps the payload of event 0x5000 in field_0x24 (behaviour from its body;
-     * name unknown). Update passes its frame time, which this function does not read (the parameter
-     * is kept for the call sites, which load it into f1). */
-    void fn_802BF6E4(float arg);
+     * m_motionBinding and keeps the payload of event 0x5000 in field_0x24 (behaviour from its
+     * body; name inferred). Update passes its frame time, which this function does not read (the
+     * parameter is kept for the call sites, which load it into f1). */
+    void UpdateMotion(float arg);
     /* Turns the slot's angle toward field_0x124 of the variables by at most the boss's turn
-     * speed (m_params.field_0x10, in degrees) times arg (behaviour from its body; name unknown). */
-    void fn_802BF7E8(float arg);
+     * speed (m_params.field_0x10, in degrees) times arg (behaviour from its body; name
+     * inferred). */
+    void TurnTowardTarget(float arg);
 
     /* 0x0C */ s32 m_slot;
     /* The fade of the clump, 0 to m_params.field_0x70: Update raises it while the alter ego
@@ -237,10 +240,10 @@ class BlackDoomCtrlUnit_AlterEgo : public BlackDoomCtrlUnit {
     /* 0x18 */ MaterialParam *m_materialParam;
     /* 0x1C */ _stMtnPlayWork *field_0x1C; /* the motion stMtnCreatePlayWork returns */
     /* 0x20 */ MotionBinding *m_motionBinding;
-    /* The payload of the last motion event 0x5000 (fn_802BF6E4). */
+    /* The payload of the last motion event 0x5000 (UpdateMotion). */
     /* 0x24 */ UnkMotionEventPayload_802A5A20 *field_0x24;
-    /* 0x28 */ Vector3 field_0x28[5];
-    /* 0x64 */ boost::weak_ptr<Effect::System::EffectElement> field_0x64[5];
+    /* 0x28 */ Vector3 m_points[5];
+    /* 0x64 */ boost::weak_ptr<Effect::System::EffectElement> m_effects[5];
     /* The meteor attack's wait until the next meteor (names of 0x8C to 0x98 inferred from the
      * same members of BlackDoomModeCtrlUnit_ATK_METEOR and BlackDoomModeCtrlUnit_ATK_DISK). */
     /* 0x8C */ float m_time;

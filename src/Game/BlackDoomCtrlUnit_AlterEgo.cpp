@@ -66,7 +66,7 @@ BlackDoomCtrlUnit_AlterEgo::BlackDoomCtrlUnit_AlterEgo(BlackDoomVarParam *param)
 BlackDoomCtrlUnit_AlterEgo::~BlackDoomCtrlUnit_AlterEgo() {
     boost::shared_ptr<EffectElement> effect;
     for (int i = 0; i < 5; i++) {
-        effect = field_0x64[i].lock();
+        effect = m_effects[i].lock();
         if (effect) {
             effect->RequestStop();
             effect.reset();
@@ -174,8 +174,8 @@ bool BlackDoomCtrlUnit_AlterEgo::Update(float arg) {
                 m_blackDoomParam->m_alterEgos[m_slot - 1].field_0x8 -
                 offset.Normalized() * m_blackDoomParam->m_params.field_0x74;
         }
-        fn_802BF7E8(arg);
-        fn_802BF6E4(arg);
+        TurnTowardTarget(arg);
+        UpdateMotion(arg);
         break;
     }
     case 5: {
@@ -185,13 +185,13 @@ bool BlackDoomCtrlUnit_AlterEgo::Update(float arg) {
             stMtnRequestBlendFrame(field_0x1C, 0, 10.0f);
             boost::shared_ptr<EffectElement> effect;
             for (int i = 0; i < 2; i++) {
-                field_0x64[i] = Effect::PJS::EffectManagerPJS::Instance()->Create(
+                m_effects[i] = Effect::PJS::EffectManagerPJS::Instance()->Create(
                     boost::shared_ptr<Effect::System::EffectLaunchInfo>(
                         m_blackDoomParam->field_0x6C),
                     6);
-                effect = field_0x64[i].lock();
+                effect = m_effects[i].lock();
                 if (effect) {
-                    effect->SetTranslationSource(&field_0x28[i]);
+                    effect->SetTranslationSource(&m_points[i]);
                     effect->SetTimeScaleSource(&g_gameState.frameTime.characterTimeScale);
                 }
             }
@@ -208,13 +208,13 @@ bool BlackDoomCtrlUnit_AlterEgo::Update(float arg) {
         }
         AudioManager::Instance()->Play(0x8031, &m_blackDoomParam->m_alterEgos[m_slot].field_0x8,
                                        this, SE_OPTION_POSITION | SE_OPTION_RENEW, 0, 3);
-        fn_802BF5F0();
+        UpdateDiskHands();
         if (field_0x24) {
-            Vector3 velocity(m_blackDoomParam->field_0x124 - field_0x28[m_point]);
+            Vector3 velocity(m_blackDoomParam->field_0x124 - m_points[m_point]);
             velocity.y = 0.0f;
             velocity = velocity.Normalized() * m_blackDoomParam->m_params.field_0x48;
             m_blackDoomParam->AddCtrlUnit(
-                new BlackDoomCtrlUnit_Disk(m_blackDoomParam, &field_0x28[m_point], &velocity));
+                new BlackDoomCtrlUnit_Disk(m_blackDoomParam, &m_points[m_point], &velocity));
             m_remaining--;
             field_0x24 = 0;
             m_point = m_point == 0 ? 1 : 0;
@@ -234,12 +234,12 @@ bool BlackDoomCtrlUnit_AlterEgo::Update(float arg) {
                 }
             }
         }
-        fn_802BF7E8(arg);
-        fn_802BF6E4(arg);
+        TurnTowardTarget(arg);
+        UpdateMotion(arg);
         if (stMtnControlWorkFlag(field_0x1C, 0, 3, ST_MTN_FLAG_CTRL_READ) != 0) {
             boost::shared_ptr<EffectElement> effect;
             for (int i = 0; i < 2; i++) {
-                effect = field_0x64[i].lock();
+                effect = m_effects[i].lock();
                 if (effect) {
                     effect->RequestStop();
                     effect.reset();
@@ -269,7 +269,7 @@ bool BlackDoomCtrlUnit_AlterEgo::Update(float arg) {
             m_time = 0.0f;
         }
         m_time -= arg;
-        fn_802BF494();
+        UpdateMeteorPoints();
         if (m_charging) {
             AudioManager::Instance()->Play(0x8031, &m_blackDoomParam->m_alterEgos[m_slot].field_0x8,
                                            this, SE_OPTION_POSITION | SE_OPTION_RENEW, 0, 3);
@@ -282,11 +282,11 @@ bool BlackDoomCtrlUnit_AlterEgo::Update(float arg) {
                      * to 4. */
                     int point = event->field_0x4;
                     boost::shared_ptr<EffectElement> effect;
-                    field_0x64[point] = Effect::PJS::EffectManagerPJS::Instance()->Create(
+                    m_effects[point] = Effect::PJS::EffectManagerPJS::Instance()->Create(
                         boost::shared_ptr<EffectLaunchInfo>(m_blackDoomParam->field_0x6C), 6);
-                    effect = field_0x64[point].lock();
+                    effect = m_effects[point].lock();
                     if (effect) {
-                        effect->SetTranslationSource(&field_0x28[point]);
+                        effect->SetTranslationSource(&m_points[point]);
                         effect->SetTimeScaleSource(&g_gameState.frameTime.characterTimeScale);
                     }
                     m_charging = true;
@@ -300,7 +300,7 @@ bool BlackDoomCtrlUnit_AlterEgo::Update(float arg) {
             if (m_remaining == 0) {
                 boost::shared_ptr<EffectElement> effect;
                 for (int i = 0; i < 5; i++) {
-                    effect = field_0x64[i].lock();
+                    effect = m_effects[i].lock();
                     if (effect) {
                         effect->RequestStop();
                         effect.reset();
@@ -309,10 +309,10 @@ bool BlackDoomCtrlUnit_AlterEgo::Update(float arg) {
                 m_blackDoomParam->m_alterEgos[m_slot].field_0x0 = 8;
                 break;
             }
-            Vector3 velocity(m_blackDoomParam->field_0x124 - field_0x28[m_point]);
+            Vector3 velocity(m_blackDoomParam->field_0x124 - m_points[m_point]);
             velocity = velocity.Normalized() * m_blackDoomParam->m_params.field_0x54;
             m_blackDoomParam->AddCtrlUnit(
-                new BlackDoomCtrlUnit_Meteor(m_blackDoomParam, &field_0x28[m_point], &velocity));
+                new BlackDoomCtrlUnit_Meteor(m_blackDoomParam, &m_points[m_point], &velocity));
             m_remaining--;
             //! @bug As above, a result of 1.0f gives point 5.
             m_point = static_cast<int>(5.0f * fn_8040EE90());
@@ -323,8 +323,8 @@ bool BlackDoomCtrlUnit_AlterEgo::Update(float arg) {
 #endif
             m_time = m_blackDoomParam->m_params.field_0x50;
         }
-        fn_802BF7E8(arg);
-        fn_802BF6E4(arg);
+        TurnTowardTarget(arg);
+        UpdateMotion(arg);
         break;
     }
     case 7: {
@@ -332,10 +332,10 @@ bool BlackDoomCtrlUnit_AlterEgo::Update(float arg) {
             stMtnPrepareBlendWithTarget(field_0x1C, ST_MTN_BLEND_TYPE_TRANS, -1, -1);
             stMtnRequestSingleMotion(field_0x1C, m_blackDoomParam->field_0x44 + 2);
             stMtnRequestBlendFrame(field_0x1C, 0, 10.0f);
-            field_0x64[0] = Effect::PJS::EffectManagerPJS::Instance()->Create(
+            m_effects[0] = Effect::PJS::EffectManagerPJS::Instance()->Create(
                 boost::shared_ptr<Effect::System::EffectLaunchInfo>(m_blackDoomParam->field_0x6C),
                 30);
-            boost::shared_ptr<EffectElement> effect = field_0x64[0].lock();
+            boost::shared_ptr<EffectElement> effect = m_effects[0].lock();
             if (effect) {
                 Vector3 position(m_blackDoomParam->m_alterEgos[m_slot].field_0x8);
                 position.y = 5.0f + (100.0f + m_blackDoomParam->field_0xF0.y);
@@ -354,15 +354,15 @@ bool BlackDoomCtrlUnit_AlterEgo::Update(float arg) {
             velocity = velocity.Normalized() * m_blackDoomParam->m_params.field_0x58;
             m_blackDoomParam->AddCtrlUnit(
                 new BlackDoomCtrlUnit_Boomerang(m_blackDoomParam, &position, &velocity));
-            boost::shared_ptr<EffectElement> effect = field_0x64[0].lock();
+            boost::shared_ptr<EffectElement> effect = m_effects[0].lock();
             if (effect) {
                 effect->RequestStop();
                 effect.reset();
             }
             field_0x24 = 0;
         }
-        fn_802BF7E8(arg);
-        fn_802BF6E4(arg);
+        TurnTowardTarget(arg);
+        UpdateMotion(arg);
         if (stMtnControlWorkFlag(field_0x1C, 0, 3, ST_MTN_FLAG_CTRL_READ) != 0) {
             m_blackDoomParam->m_alterEgos[m_slot].field_0x0 = 8;
         }
@@ -393,7 +393,7 @@ bool BlackDoomCtrlUnit_AlterEgo::Update(float arg) {
     return false;
 }
 
-void BlackDoomCtrlUnit_AlterEgo::fn_802BF7E8(float arg) {
+void BlackDoomCtrlUnit_AlterEgo::TurnTowardTarget(float arg) {
     Vector3 offset(m_blackDoomParam->field_0x124 - m_blackDoomParam->m_alterEgos[m_slot].field_0x8);
     float turn =
         std::atan2(-offset.x, -offset.z) - m_blackDoomParam->m_alterEgos[m_slot].field_0x14;
@@ -412,7 +412,7 @@ void BlackDoomCtrlUnit_AlterEgo::fn_802BF7E8(float arg) {
     }
 }
 
-void BlackDoomCtrlUnit_AlterEgo::fn_802BF6E4(float) {
+void BlackDoomCtrlUnit_AlterEgo::UpdateMotion(float) {
     Vector3 position;
     position.x = m_blackDoomParam->m_alterEgos[m_slot].field_0x8.x;
     position.y = m_blackDoomParam->m_alterEgos[m_slot].field_0x8.y;
@@ -445,7 +445,7 @@ void BlackDoomCtrlUnit_AlterEgo::fn_802BF6E4(float) {
     }
 }
 
-void BlackDoomCtrlUnit_AlterEgo::fn_802BF5F0() {
+void BlackDoomCtrlUnit_AlterEgo::UpdateDiskHands() {
     Matrix34 matrix(lbl_805E0720);
     matrix.Translate(m_blackDoomParam->m_alterEgos[m_slot].field_0x8);
     matrix.RotateY(m_blackDoomParam->m_alterEgos[m_slot].field_0x14);
@@ -454,11 +454,11 @@ void BlackDoomCtrlUnit_AlterEgo::fn_802BF5F0() {
         Vector3(-30.0f, 20.0f, 0.0f),
     };
     for (int i = 0; i < 2; i++) {
-        field_0x28[i] = matrix * offsets[i];
+        m_points[i] = matrix * offsets[i];
     }
 }
 
-void BlackDoomCtrlUnit_AlterEgo::fn_802BF494() {
+void BlackDoomCtrlUnit_AlterEgo::UpdateMeteorPoints() {
     Matrix34 matrix(lbl_805E0720);
     matrix.Translate(m_blackDoomParam->m_alterEgos[m_slot].field_0x8);
     matrix.RotateY(m_blackDoomParam->m_alterEgos[m_slot].field_0x14);
@@ -467,6 +467,6 @@ void BlackDoomCtrlUnit_AlterEgo::fn_802BF494() {
         Vector3(30.0f, 45.0f, 0.0f),  Vector3(25.0f, 10.0f, 0.0f),
     };
     for (int i = 0; i < 5; i++) {
-        field_0x28[i] = matrix * offsets[i];
+        m_points[i] = matrix * offsets[i];
     }
 }
