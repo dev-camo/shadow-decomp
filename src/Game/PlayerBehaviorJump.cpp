@@ -282,7 +282,7 @@ void Jump::StartSpin() {
             m_player->m_motion->m_effects[PlayerMotion::EFFECT_SLOT_JUMP];
         if (effect.expired()) {
             effect = m_player->m_effect->LaunchEffectFollowingNode(
-                PlayerMotion::NODE_EFFECT, lbl_804F1834[m_player->GetCharacter()].jumpEffectId);
+                PlayerMotion::NODE_EFFECT, g_characterTable[m_player->GetCharacter()].jumpEffectId);
         }
     }
 }

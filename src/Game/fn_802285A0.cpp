@@ -5,7 +5,7 @@
 #include "Game/GameState.h"
 #include "Game/MissionType.h"
 
-/* The character names, indexed like lbl_804F1834 (name inferred from the strings and from the
+/* The character names, indexed like g_characterTable (name inferred from the strings and from the
  * SET_CHARACTOR gadget, which shows them as its "Characotr" choices). */
 static const char *s_characterNames[20] = {
     "---",      "Sonic",      "Tails",     "Knuckles",       "Amy",
@@ -14,7 +14,7 @@ static const char *s_characterNames[20] = {
     "2PYellow", "2PGunPink",  "2PGunBlue", "2PCannonOrange", "2PCannonGreen",
 };
 
-const UnkCharacterRecord_804F1834 lbl_804F1834[20] = {
+const CharacterRecord g_characterTable[20] = {
     {-1, 0.0f, 0, 1, 1, 0, 0.0f, 0.0f, 0.0f, 35, 36, 255, 255, 255},              /* --- */
     {MISSION_HERO, 1.0f, 1, 1, 1, 0, 0.0f, 0.0f, 0.0f, 537, 538, 0, 90, 170},     /* Sonic */
     {MISSION_HERO, 0.9f, 0, 1, 1, 0, 0.0f, 0.0f, 0.0f, 531, 532, 255, 166, 25},   /* Tails */
@@ -37,12 +37,12 @@ const UnkCharacterRecord_804F1834 lbl_804F1834[20] = {
     {MISSION_HERO, 1.0f, 1, 1, 1, 0, 0.0f, 0.0f, 0.0f, 35, 36, 127, 64, 0}, /* 2PCannonGreen */
 };
 
-const char *fn_802285D4(int index) {
-    return s_characterNames[index];
+const char *GetCharacterName(int kind) {
+    return s_characterNames[kind];
 }
 
-int fn_802285A0(int character) {
-    int mission = lbl_804F1834[character].mission;
+int GetCharacterMission(int character) {
+    int mission = g_characterTable[character].mission;
 
     /* The EggMonitor belongs to the hero mission while g_gameState.currentStage.stageId is 402,
      * the value NpcEggMonitor's constructor also tests (meaning unknown). */
