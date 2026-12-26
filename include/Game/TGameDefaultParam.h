@@ -45,7 +45,7 @@ struct UnkRecord_801E1A24 {
     /* 0x00 */ UnkStart_801E1A68 starts[2];
     /* The reader takes the element of the cleared mission or MISSION_NORMAL's. */
     /* 0x50 */ UnkPoint_800CBAA4 field_0x50[3];
-    /* MIPMAPK: a tenth of the value read; fn_801E0258 sets it to g_defaultMipmapK. */
+    /* MIPMAPK: a tenth of the value read; Reset sets it to g_defaultMipmapK. */
     /* 0xA4 */ float field_0xA4;
     /* GOALEVENTPOS_X */
     /* 0xA8 */ RwV3d field_0xA8;
@@ -67,62 +67,63 @@ CHECK_SIZEOF(UnkKey_801E19AC, 0x10);
 /* TGameDefaultParam (class name from the boost::bind type name that its constructor's function
  * objects record): the reader of the game's parameter files.
  *
- * fn_801E0194 reads the file line by line. A line that starts with '[' selects the stage record
+ * LoadFile reads the file line by line. A line that starts with '[' selects the stage record
  * of that name ("[ALL]" selects none); any other line that does not start with '#' and contains
  * one of the 27 key names calls that key's handler, which reads the text after the line's first
  * ':'. The handlers that set a stage record do nothing when no record is selected, and CHECKSIZE
- * only works when none is. Method names are placeholders; each handler's comment gives its key.
- * The handlers' parameter is the object itself (the function objects pass it) and is not read. */
+ * only works when none is. Method names are inferred from the implementations and registered key
+ * strings; each handler's comment in Game/fn_801DED34.cpp gives its key. The handlers' parameter
+ * is the object itself (the function objects pass it) and is not read. */
 class TGameDefaultParam : public Sonicteam::System::Singleton<TGameDefaultParam> {
   public:
     TGameDefaultParam();
     ~TGameDefaultParam();
 
-    bool fn_801E0194(const char *path);
-    void fn_801E0258();
-    void fn_801E02BC(int index, const char *name, const GameParamHandler &function);
-    char *fn_801DFFB4();
+    bool LoadFile(const char *path);
+    void Reset();
+    void RegisterHandler(int index, const char *name, const GameParamHandler &function);
+    char *ParseLine();
     /* Returns the first ':' of the current line, or null. Matching workaround: an inferred inline
-     * member (name inferred). fn_801DFDEC stays a call in all 13 functions of its file that use it
+     * member (name inferred). ReadInts stays a call in all 13 functions of its file that use it
      * (USA (GUPE8P) 0x801DEF74, for example), as the compiler leaves a function of this size only
      * if it contains a call that could be expanded as well. Revisit when a release with a
      * copy turns up. */
     const char *FindColon() const {
         return strstr(field_0x2E04, ":");
     }
-    bool fn_801DFDEC(int *values, int count);
-    const char *fn_801DFE78(int *value, const char *text);
+    bool ReadInts(int *values, int count);
+    const char *ParseInt(int *value, const char *text);
 
-    void fn_801DFC2C(TGameDefaultParam *param);
-    void fn_801DFC28(TGameDefaultParam *param);
-    void fn_801DFB0C(TGameDefaultParam *param);
-    void fn_801DFAA8(TGameDefaultParam *param);
-    void fn_801DFA44(TGameDefaultParam *param);
-    void fn_801DF9E0(TGameDefaultParam *param);
-    void fn_801DF9DC(TGameDefaultParam *param);
-    void fn_801DF914(TGameDefaultParam *param);
-    void fn_801DF898(TGameDefaultParam *param);
-    void fn_801DF6F8(TGameDefaultParam *param);
-    void fn_801DF5A8(TGameDefaultParam *param);
-    void fn_801DF518(int index, int unused);
-    void fn_801DF4F0(TGameDefaultParam *param);
-    void fn_801DF4C8(TGameDefaultParam *param);
-    void fn_801DF4A0(TGameDefaultParam *param);
-    void fn_801DF3D8(int index, int unused);
-    void fn_801DF3B0(TGameDefaultParam *param);
-    void fn_801DF388(TGameDefaultParam *param);
-    void fn_801DF360(TGameDefaultParam *param);
-    void fn_801DF2A4(TGameDefaultParam *param);
-    void fn_801DF1E8(TGameDefaultParam *param);
-    void fn_801DF0D0(int level, int id);
-    void fn_801DF0A8(TGameDefaultParam *param);
-    void fn_801DF080(TGameDefaultParam *param);
-    void fn_801DF058(TGameDefaultParam *param);
-    void fn_801DF030(TGameDefaultParam *param);
-    void fn_801DEFC0(TGameDefaultParam *param);
-    void fn_801DEF34(TGameDefaultParam *param);
-    void fn_801DEE34(TGameDefaultParam *param);
-    void fn_801DED34(TGameDefaultParam *param);
+    void HandleRom(TGameDefaultParam *param);
+    void HandleDebugWho(TGameDefaultParam *param);
+    void HandlePlayer(TGameDefaultParam *param);
+    void HandlePreDvdList(TGameDefaultParam *param);
+    void HandleHeapInfo(TGameDefaultParam *param);
+    void HandleLogFile(TGameDefaultParam *param);
+    void HandleLogReport(TGameDefaultParam *param);
+    void HandleStartSpd(TGameDefaultParam *param);
+    void HandleStartDemo(TGameDefaultParam *param);
+    void HandleLanguage(TGameDefaultParam *param);
+    void HandleSpeech(TGameDefaultParam *param);
+    void ReadRankScores(int index, int unused);
+    void HandleRankH(TGameDefaultParam *param);
+    void HandleRankN(TGameDefaultParam *param);
+    void HandleRankD(TGameDefaultParam *param);
+    void ReadGoalEventPos(int index, int unused);
+    void HandleGoalEventPosH(TGameDefaultParam *param);
+    void HandleGoalEventPosN(TGameDefaultParam *param);
+    void HandleGoalEventPosD(TGameDefaultParam *param);
+    void HandleGoalEventPosX(TGameDefaultParam *param);
+    void HandleStart2P(TGameDefaultParam *param);
+    void ReadMissionCount(int level, int id);
+    void HandleMissionCountH(TGameDefaultParam *param);
+    void HandleMissionCountN(TGameDefaultParam *param);
+    void HandleMissionCountD(TGameDefaultParam *param);
+    void HandleMissionCountHard(TGameDefaultParam *param);
+    void HandleCheckSize(TGameDefaultParam *param);
+    void HandleMipmapK(TGameDefaultParam *param);
+    void HandleRegion(TGameDefaultParam *param);
+    void HandleArea(TGameDefaultParam *param);
 
     /* ROM, REGION and AREA (member names from the keys). */
     /* 0x0000 */ RomKind m_rom;
@@ -137,7 +138,7 @@ class TGameDefaultParam : public Sonicteam::System::Singleton<TGameDefaultParam>
     /* The index of the selected record, -1 for none. */
     /* 0x2C50 */ s32 field_0x2C50;
     /* 0x2C54 */ UnkKey_801E19AC field_0x2C54[27];
-    /* The current line of the file while fn_801E0194 reads it. */
+    /* The current line of the file while LoadFile reads it. */
     /* 0x2E04 */ char *field_0x2E04;
 };
 /* The static object's .bss space is 0x2E0C bytes (it is followed by a 32-byte aligned object);
