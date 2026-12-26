@@ -80,7 +80,7 @@ void ShowAction::fn_8017458C() {
         UnkObject_801723E0::Instance()->GetManager()->SetPlayer(0);
         m_state = 1;
         m_sceneStarted = false;
-        fn_8034888C(0);
+        PlayIntroVoice(0);
         break;
     }
     case 1:
@@ -126,7 +126,7 @@ void ShowAction::fn_8017458C() {
             UnkObject_801723E0::Instance()->GetManager()->SetPlayer(1);
             m_state = 2;
             m_sceneStarted = false;
-            fn_8034888C(1);
+            PlayIntroVoice(1);
         }
         break;
     case 2:
@@ -188,7 +188,7 @@ void ShowAction::OnDraw(RednerDrawArgs &args) {
     m_project->Draw();
 }
 
-void ShowAction::fn_8034888C(int player) {
+void ShowAction::PlayIntroVoice(int player) {
     if (g_gameState.sequence.playedRoundCount == 0) {
         switch (player) {
         case 0:

@@ -53,8 +53,9 @@ class ShowAction : public IAction {
     /* Draws m_project when m_project is non-null and m_sceneStarted is set (name inferred). */
     void OnDraw(RednerDrawArgs &args); /* 0x8034893C */
     /* Plays the 2P intro voice for player (0 or 1) based on playedRoundCount of
-     * g_gameState.sequence and g_gameState.roundWinner (requires live sound manager). */
-    void fn_8034888C(int player); /* 0x8034888C */
+     * g_gameState.sequence and g_gameState.roundWinner (requires live sound manager; name
+     * inferred). */
+    void PlayIntroVoice(int player); /* 0x8034888C */
 
     /* 0x04 */ s32 m_state;                       /* name inferred; 0..4 */
     /* 0x08 */ boost::shared_ptr<Render> m_layer; /* name inferred */

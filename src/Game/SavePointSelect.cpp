@@ -419,8 +419,8 @@ void SavePointSelectImpl::OnDraw(RednerDrawArgs &args) {
 
 /* Whether saving cannot go on: the opposite of SavePoint::CanSave without its first test. */
 bool SavePointSelectImpl::IsSaveBlocked() {
-    if (!fn_8020261C(
-            Singleton<UnkManager_80117578, CreateStatic<UnkManager_80117578> >::Instance())) {
+    if (!Singleton<UnkManager_80117578, CreateStatic<UnkManager_80117578> >::Instance()
+             ->IsFinished()) {
         return true;
     }
     if (UnkManager_80074470::Instance()->field_0x8 == StageAction::Goal) {

@@ -40,14 +40,14 @@ struct UnkRecord_801E5684 {
 };
 CHECK_SIZEOF(UnkRecord_801E5684, 0x60);
 
-/* The player's progress, which GoalAction::fn_80204D00 updates at the goal of a stage: field_0x6C
+/* The player's progress, which GoalAction::SaveResult updates at the goal of a stage: field_0x6C
  * and field_0x70 belong to the hard mode (StageSequence::PlayHard), the other members to the story
  * (StageSequence::PlayStory). Placeholder name after fn_801E5040, which looks up the row of the
  * story's stages in a table of 326; the meaning is inferred from these uses.
  *
- * That it is a record of its own is inferred from two facts. fn_801E5040, fn_80204D00,
+ * That it is a record of its own is inferred from two facts. fn_801E5040, GoalAction::SaveResult,
  * StoryCheck::fn_801ABDB8 and the constructor of PlayStory's phase keep its address in a register
- * and use only these members through it; fn_80204D00 reaches the members behind it from the save
+ * and use only these members through it; SaveResult reaches the members behind it from the save
  * object. And UnkObject_801E55E0's constructor calls UnkObject_801E5614's, so that one contains a
  * call that GC/2.7 could expand as well, here another record's generated constructor.
  *
@@ -56,10 +56,10 @@ CHECK_SIZEOF(UnkRecord_801E5684, 0x60);
 struct UnkProgress_801E5040 {
     /* The index of the last used word of field_0x4: folderStoryRoute reads the words 0 to this
      * index (meaning unknown). fn_802D1118 (0x802D1174 in USA (GUPE8P)) and fn_802D20C0
-     * (0x802D2144) store 0 in one branch each; fn_80204D00 stores a record number at this index,
-     * adds 1 (0x80204D94) and stores another at the new index, with no upper bound check. The index
-     * must be at most 0x17: folderStoryRoute indexes field_0x4 with 0 to it unchecked (0x800BB5E0
-     * and 0x800BB8B4). */
+     * (0x802D2144) store 0 in one branch each; GoalAction::SaveResult stores a record number at
+     * this index, adds 1 (0x80204D94) and stores another at the new index, with no upper bound
+     * check. The index must be at most 0x17: folderStoryRoute indexes field_0x4 with 0 to it
+     * unchecked (0x800BB5E0 and 0x800BB8B4). */
     /* 0x00 */ s32 field_0x0;
     /* Record numbers (the index of a UnkRecord_801E5684 and of a UnkRecord_80176C3C).
      * folderStoryRoute marks the stages whose number is among them. Its line code skips the
@@ -69,22 +69,23 @@ struct UnkProgress_801E5040 {
      * The original has an enum here, whose enumerators are unknown: the PS2 release (SLUS-21261)
      * copies each number as a byte (0x2D1B74). */
     /* 0x04 */ s32 field_0x4[0x18];
-    /* The lives of player 0 in story mode. fn_80204D00 stores them here (0x80204E40) in the branch
-     * where it also extends field_0x4: the stage sequence mode is MODE_STORY and bit 0x10 of the
-     * word at 0x8 of the current stage record is clear. LifeCount::Reset reads them. */
+    /* The lives of player 0 in story mode. GoalAction::SaveResult stores them here (0x80204E40) in
+     * the branch where it also extends field_0x4: the stage sequence mode is MODE_STORY and bit
+     * 0x10 of the word at 0x8 of the current stage record is clear. LifeCount::Reset reads them. */
     /* 0x64 */ s32 field_0x64;
-    /* In the same branch, fn_80204D00 stores the word at 0x10 of UnkManager_80074470 here when
-     * g_gameState.currentStage.isBoss is clear (0x80204DE0). GoalAction::fn_802050A0 takes 3, 4 and
-     * 5 as the dark, normal and hero mission, and fn_801E5040 compares it with 3 and 5 for record
-     * number 0x27. The original has an enum here too (a byte at 0x2D1BA4 in the PS2 release); its
-     * other values are unknown. */
+    /* In the same branch, GoalAction::SaveResult stores the word at 0x10 of UnkManager_80074470
+     * here when g_gameState.currentStage.isBoss is clear (0x80204DE0). GoalAction::InitGoal takes
+     * 3, 4 and 5 as the dark, normal and hero mission, and fn_801E5040 compares it with 3 and 5 for
+     * record number 0x27. The original has an enum here too (a byte at 0x2D1BA4 in the PS2
+     * release); its other values are unknown. */
     /* 0x68 */ s32 field_0x68;
-    /* fn_80204D00 adds 1 to it when g_gameState.sequence.isHardMode is set (0x80204E60; meaning
-     * unknown). */
+    /* GoalAction::SaveResult adds 1 to it when g_gameState.sequence.isHardMode is set (0x80204E60;
+     * meaning unknown). */
     /* 0x6C */ s32 field_0x6C;
-    /* The lives of player 0 in hard mode. fn_80204D00 (0x80204E74) and TPauseManager's fn_801E3120
-     * (answer 2 of SaveMessageManager::PollMessage) and fn_801E333C (pause text entry 2) store them
-     * here when g_gameState.sequence.isHardMode is set, and LifeCount::Reset reads them. */
+    /* The lives of player 0 in hard mode. GoalAction::SaveResult (0x80204E74) and TPauseManager's
+     * fn_801E3120 (answer 2 of SaveMessageManager::PollMessage) and fn_801E333C (pause text entry
+     * 2) store them here when g_gameState.sequence.isHardMode is set, and LifeCount::Reset reads
+     * them. */
     /* 0x70 */ s32 field_0x70;
     /* 0x74 */ UnkBitFlagWord<u16> field_0x74;
 };

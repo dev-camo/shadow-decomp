@@ -137,7 +137,7 @@ CHECK_SIZEOF(PauseAction, 0x4);
 class GoalAction : public IAction {
   public:
     /* Freezes players, stops the play (CurrentStage::SetStopped), locks stage action requests,
-     * stops sound (requires live sound manager), runs fn_802050A0(), saves/clears
+     * stops sound (requires live sound manager), runs InitGoal(), saves/clears
      * g_gameState.sequence.canSkipEvent, sets g_gameState.currentStage.isDeathDisabled, and calls
      * fn_801D3928(). */
     GoalAction();
@@ -148,7 +148,7 @@ class GoalAction : public IAction {
     ~GoalAction();
 
     /* Drives the 11-state goal sequence (0..10): white fade-out, goal event playback, result
-     * screen, optional post-stage event, save-data update (fn_80204D00), and next action request
+     * screen, optional post-stage event, save-data update (SaveResult), and next action request
      * (10 or 16). Requires live sound manager, a live block manager, and a matching stage record
      * from UnkObject_800B74B4::Instance()->FindRecord(-1). */
     virtual void fn_8017458C(); /* 0x8020523C */
@@ -156,17 +156,18 @@ class GoalAction : public IAction {
     /* Starts white fade-out (scale 3.0f), initializes m_state = 0 and m_timer = 60, selects
      * m_missionType (0..2) from completed missions (or save-data field_0x68 when
      * g_gameState.currentStage.isBoss is set), and stores m_missionType in
-     * g_gameState.currentStage.clearedMission. */
-    void fn_802050A0(); /* 0x802050A0 */
+     * g_gameState.currentStage.clearedMission (name inferred). */
+    void InitGoal(); /* 0x802050A0 */
     /* Commits stage completion, route progression, rank/score/time records, secret keys, and A-rank
-     * count to UnkObject_800BB74C::Instance(). Preconditions: when the stage sequence mode is
-     * MODE_STORY and stage record bit 0x10 is clear, incoming signed data->field_0x0 must be in
-     * 0..0x16 (writes field_0x4[index] and field_0x4[index + 1] unchecked); on the stage-record
-     * path (g_gameState.sequence.isHardMode clear), g_gameState.currentStage.stageIndex must be in
-     * 0..0x3A (indexes 59 rows unchecked), m_missionType must be in 0..2 when
-     * g_gameState.currentStage.isBoss is clear, and g_gameState.clock.stageTime must be finite with
-     * a truncated value fitting in s32 for UnkGameTime_801E45A4(float). */
-    void fn_80204D00(); /* 0x80204D00 */
+     * count to UnkObject_800BB74C::Instance() (name inferred). Preconditions: when the stage
+     * sequence mode is MODE_STORY and stage record bit 0x10 is clear, incoming signed
+     * data->field_0x0 must be in 0..0x16 (writes field_0x4[index] and field_0x4[index + 1]
+     * unchecked); on the stage-record path (g_gameState.sequence.isHardMode clear),
+     * g_gameState.currentStage.stageIndex must be in 0..0x3A (indexes 59 rows unchecked),
+     * m_missionType must be in 0..2 when g_gameState.currentStage.isBoss is clear, and
+     * g_gameState.clock.stageTime must be finite with a truncated value fitting in s32 for
+     * UnkGameTime_801E45A4(float). */
+    void SaveResult(); /* 0x80204D00 */
 
     /* 0x04 */ s32 m_timer;               /* name inferred; countdown/elapsed ticks */
     /* 0x08 */ s32 m_prevTimer;           /* name inferred; m_timer from previous update */
