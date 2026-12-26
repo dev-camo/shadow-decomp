@@ -30,7 +30,7 @@ struct LanguageSettings {
      * again (CreateADXTask). The names are inferred. */
     void SetVoiceLanguage(s32 voice, bool noReload);
 
-    /* The text language: TGameDefaultParam's LANGUAGE key and fn_801E0194 set it, and the file
+    /* The text language: TGameDefaultParam's LANGUAGE key and LoadFile set it, and the file
      * names of texts take their suffix by it (name inferred from those uses). */
     /* 0x0 */ Language language;
     /* The language of the voices, 0 for Japanese and 1 for English (name inferred): the SPEECH key
