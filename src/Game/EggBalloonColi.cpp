@@ -179,7 +179,7 @@ static GadgetParamInfo s_paramInfo[] = {
     {0},
 };
 
-GadgetTypeInfo lbl_8054CE54 = {
+GadgetTypeInfo g_eggBalloonColiGadgetTypeInfo = {
     "E_B_COLI",
     EggBalloonColi::Initialize,
     EggBalloonColi::Finalize,

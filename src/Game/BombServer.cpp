@@ -203,7 +203,7 @@ static GadgetParamInfo s_paramInfo[] = {
     {0},
 };
 
-GadgetTypeInfo lbl_8055BFB4 = {
+GadgetTypeInfo g_bombServerGadgetTypeInfo = {
     "BombServer",
     BombServer::Initialize,
     BombServer::Finalize,

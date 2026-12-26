@@ -424,6 +424,6 @@ boost::weak_ptr<CharInfo> SetEscapePlane::GetCharInfo() {
 
 } // namespace EscapePlane
 
-GadgetTypeInfo lbl_80549B28 = {
+GadgetTypeInfo g_escapePlaneGadgetTypeInfo = {
     "ESCAPE_PLANE", EscapePlane::Initialize, EscapePlane::Finalize, 0, 0, 0, 0x13EC, 1, 0x80, 10, 0,
 };

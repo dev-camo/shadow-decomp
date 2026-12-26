@@ -330,7 +330,7 @@ void DefenseSystem::OnAttack(AttackCallbackParam &param) {
     }
 }
 
-GadgetTypeInfo lbl_80546334 = {
+GadgetTypeInfo g_defenseSystemGadgetTypeInfo = {
     "DEFENSE_SYSTEM",
     DefenseSystem::Initialize,
     DefenseSystem::Finalize,

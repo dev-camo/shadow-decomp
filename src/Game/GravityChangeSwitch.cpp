@@ -177,7 +177,7 @@ static GadgetParamInfo lbl_805488B4[] = {
     {0},
 };
 
-GadgetTypeInfo lbl_80548904 = {
+GadgetTypeInfo g_gravityChangeSwitchGadgetTypeInfo = {
     "GravityChangeSwitch",
     GravityChangeSwitch::Initialize,
     GravityChangeSwitch::Finalize,

@@ -135,7 +135,7 @@ static GadgetParamInfo lbl_8054C25C[] = {
     {0},
 };
 
-GadgetTypeInfo lbl_8054C2AC = {
+GadgetTypeInfo g_elecRollHexaGadgetTypeInfo = {
     "ELEC_ROLLHEXA",
     ElecRollHexa::Initialize,
     ElecRollHexa::Finalize,

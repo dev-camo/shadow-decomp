@@ -211,7 +211,7 @@ static GadgetParamInfo s_paramInfo[] = {
     {0},
 };
 
-GadgetTypeInfo lbl_8055A314 = {
+GadgetTypeInfo g_cityGadgetGadgetTypeInfo = {
     "CITYGADGET",
     CityGadget::Initialize,
     CityGadget::Finalize,

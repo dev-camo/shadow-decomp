@@ -230,7 +230,7 @@ static GadgetParamInfo s_paramInfo[] = {
     {0},
 };
 
-GadgetTypeInfo lbl_8055ABFC = {
+GadgetTypeInfo g_baMineGadgetTypeInfo = {
     "BA Mine",
     BAMine::BAMine::Initialize,
     BAMine::BAMine::Finalize,

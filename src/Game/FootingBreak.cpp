@@ -484,7 +484,7 @@ static GadgetParamInfo s_paramInfo[] = {
     {0},
 };
 
-GadgetTypeInfo lbl_8054BE38 = {
+GadgetTypeInfo g_footingBreakGadgetTypeInfo = {
     "FootingBreak",
     FootingBreak::Initialize,
     FootingBreak::Finalize,

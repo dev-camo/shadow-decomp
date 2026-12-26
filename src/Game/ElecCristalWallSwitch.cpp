@@ -109,7 +109,7 @@ static GadgetParamInfo s_paramInfo[] = {
     {0},
 };
 
-GadgetTypeInfo lbl_80542578 = {
+GadgetTypeInfo g_elecCristalWallSwitchGadgetTypeInfo = {
     "ELEC_WALLSWITCH",
     ElecCristalWallSwitch::Initialize,
     ElecCristalWallSwitch::Finalize,

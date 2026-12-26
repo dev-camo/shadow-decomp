@@ -225,7 +225,7 @@ void GiantLantern::OnHitBefore(AttackCallbackParam &param) {
 
 void GiantLantern::OnHitAfter(AttackCallbackParam &param) {}
 
-GadgetTypeInfo lbl_80547948 = {
+GadgetTypeInfo g_giantLanternGadgetTypeInfo = {
     "GiantLantern",
     GiantLantern::Initialize,
     GiantLantern::Finalize,

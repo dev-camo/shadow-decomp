@@ -135,7 +135,7 @@ void BDTrue::BDTrue::Create(SetAdapter *owner) {
     new BDTrue(parent, owner);
 }
 
-GadgetTypeInfo lbl_8055AEC0 = {
+GadgetTypeInfo g_bdTrueGadgetTypeInfo = {
     "BD True",
     BDTrue::BDTrue::Initialize,
     BDTrue::BDTrue::Finalize,

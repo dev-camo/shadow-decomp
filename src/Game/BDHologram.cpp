@@ -181,7 +181,7 @@ static GadgetParamInfo s_paramInfo[] = {
     {0},
 };
 
-GadgetTypeInfo lbl_8055AE58 = {
+GadgetTypeInfo g_bdHologramGadgetTypeInfo = {
     "BD Hologram",
     BDHologram::BDHologram::Initialize,
     BDHologram::BDHologram::Finalize,

@@ -83,7 +83,7 @@ static GadgetParamInfo s_paramInfo[] = {
     {0},
 };
 
-GadgetTypeInfo lbl_80557C54 = {
+GadgetTypeInfo g_debugMissionClearCollisionGadgetTypeInfo = {
     "DebugDebugMissionClearCollision",
     DebugMissionClearCollision::Initialize,
     DebugMissionClearCollision::Finalize,
