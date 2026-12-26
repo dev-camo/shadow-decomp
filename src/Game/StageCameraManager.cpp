@@ -16,6 +16,7 @@
 #include "Game/GameState.h"
 #include "Game/UnkManager_80009548.h"
 #include "Game/UnkManager_80074470.h"
+#include "Game/fn_8000AD08_near_equal.h"
 #include "Game/fn_801C88A8.h"
 #include "Game/fn_801CF36C.h"
 #include "Game/fn_801CF520.h"
@@ -239,17 +240,6 @@ CHECK_OFFSETOF(UnkStageCameraImpl_801CBB30, m_entry, 0x7C);
 CHECK_OFFSETOF(UnkStageCameraImpl_801CBB30, m_requests, 0x84);
 CHECK_OFFSETOF(UnkStageCameraImpl_801CBB30, m_modeTriggers, 0x90);
 CHECK_SIZEOF(UnkStageCameraImpl_801CBB30, 0xA8);
-
-/* Whether the squared length of v is below 0.0001 (name inferred).
- * Matching workaround: an inline helper inferred from its call site. UpdateSlotTimer calls
- * shared_ptr<CharInfo>'s operator-> out of line for this test (USA 0x801CAA58, copy at
- * 0x80096434) and computes the squared length in place after it. This compiler keeps the
- * operator out of line only for an argument of an inline call that is the whole condition; with
- * the test written in place, or with a reference local bound to the vector, the operator is
- * expanded. Revisit when the original function is known. */
-static inline bool IsNearZero(const Vector3 &v) {
-    return v.x * v.x + v.y * v.y + v.z * v.z < 0.0001f;
-}
 
 const char *StageCameraManager::s_name = "StageCameraManager";
 

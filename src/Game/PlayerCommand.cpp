@@ -41,6 +41,7 @@
 #include "Game/UnkFollowerManager_80099954.h"
 #include "Game/ItemIcon.h"
 #include "Game/StageStatus.h"
+#include "Game/fn_8000AD08_near_equal.h"
 #include "Game/fn_80169BB0.h"
 #include "Game/AudioManager.h"
 #include "Game/UnkString_8004F888.h"
@@ -191,8 +192,7 @@ StartJumpCommand::StartJumpCommand(int priority) : PlayerCommand(0x104, priority
 
 StartJumpCommand::StartJumpCommand(const Vector3 &direction, int priority)
     : PlayerCommand(0x104, priority) {
-    if (!(direction.x * direction.x + direction.y * direction.y + direction.z * direction.z <
-          0.0001f)) {
+    if (!IsNearZero(direction)) {
         field_0x14 = direction.Normalized();
     } else {
         field_0x14.Clear();
@@ -604,8 +604,7 @@ void StartExternalControlCommand::fn_801D9CFC(boost::weak_ptr<CharInfo> receiver
 
 SetGravityCommand::SetGravityCommand(const Vector3 *direction, int priority)
     : PlayerCommand(0x12D, priority) {
-    if (!(direction->x * direction->x + direction->y * direction->y + direction->z * direction->z <
-          0.0001f)) {
+    if (!IsNearZero(*direction)) {
         m_direction = direction->Normalized();
     } else {
         m_direction = Vector3(0.0f, 1.0f, 0.0f);

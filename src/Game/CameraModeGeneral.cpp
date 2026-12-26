@@ -309,7 +309,7 @@ void UnkGeneralState_801C4594::fn_801C3AFC(Vector3 *result,
 
     Vector3 motion(field_0x18->field_0xC * dt);
 
-    if (!(motion.x * motion.x + motion.y * motion.y + motion.z * motion.z < 0.0001f)) {
+    if (!IsNearZero(motion)) {
         Vector3 flatMotion;
         Vector3 flatView;
 

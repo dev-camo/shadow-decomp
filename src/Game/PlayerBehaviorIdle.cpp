@@ -9,19 +9,13 @@
 #include "Game/PlayerCharaColli.h"
 #include "Game/PlayerExecuter.h"
 #include "Game/PlayerMotion.h"
+#include "Game/fn_8000AD08_near_equal.h"
 #include "Game/fn_8040_vector_types.h"
 
 namespace Player {
 namespace Behavior {
 
 static const char *s_name = "Idle";
-
-/* Matching workaround: a local inline helper at inline depth 1 keeps the smart-pointer operator->
- * call in Idle::Update (USA 0x80086CAC) out of line, as in the original. The original inline helper
- * (likely on Vector3) is not yet identified. Revisit when it is identified. */
-static inline bool IsNearZero(const Vector3 &v) {
-    return v.x * v.x + v.y * v.y + v.z * v.z < 0.0001f;
-}
 
 Idle::Idle(const boost::shared_ptr<PlayerBase> &player) : Behavior(player, s_name, Type::Idle) {}
 
