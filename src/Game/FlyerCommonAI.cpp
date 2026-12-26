@@ -61,7 +61,7 @@ void EnemyAIState_FlyerCommonAI_WaitFloating::Update() {
     }
 
     if (m_ai->field_0x74->GetFloatWidth() > 0.1f) {
-        float dt = m_ai->field_0x20;
+        float dt = m_ai->GetDeltaTime();
         float speed = m_ai->field_0x74->fn_80183EB4();
         float step = speed * dt;
         if (m_ai->field_0x78) {
@@ -119,12 +119,12 @@ void EnemyAIState_FlyerCommonAI_MoveOnPath::Update() {
         if (m_ai->field_0x74->fn_80193720()) {
             m_ai->field_0x24++;
             m_ai->field_0x74->fn_80183AD4();
-            m_ai->SetTimer(m_ai->field_0x74->fn_80183A5C());
+            m_ai->m_timer.Set(m_ai->field_0x74->fn_80183A5C());
         }
         break;
     case 1: {
         Vector3 direction(*m_ai->field_0x38.fn_8019F65C());
-        float ratio = m_ai->field_0x70 > 0.01f ? m_ai->field_0x6C / m_ai->field_0x70 : 0.0f;
+        float ratio = m_ai->m_timer.GetRatio();
         direction.y += 10.0f * (1.0f - ratio);
         m_ai->field_0x60.fn_8019F2E0(&direction);
         if (!m_ai->field_0x74->fn_80193720()) {
@@ -134,7 +134,7 @@ void EnemyAIState_FlyerCommonAI_MoveOnPath::Update() {
         break;
     }
     }
-    m_ai->field_0x74->fn_80193460(m_ai->GetField0x20());
+    m_ai->field_0x74->fn_80193460(m_ai->GetDeltaTime());
 }
 
 void EnemyAIState_FlyerCommonAI_MoveOnPath::Exit() {

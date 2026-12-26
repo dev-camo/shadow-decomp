@@ -219,7 +219,7 @@ void EnemyAIState_GunBigfootAI_WaitHovering::Update() {
         m_ai->m_enemy->fn_8019ABF4();
         float amplitude = m_ai->m_bigfoot->m_setData.offsetY;
         if (amplitude > 0.1f) {
-            float step = 20.0f * m_ai->field_0x20;
+            float step = 20.0f * m_ai->GetDeltaTime();
             if (m_ai->m_hoverSwingDir) {
                 float phase = m_ai->m_hoverSwingOffset + step;
                 m_ai->m_hoverSwingOffset = phase;
@@ -319,14 +319,14 @@ void EnemyAIState_GunBigfootAI_GunAttack::Update() {
     case 0:
         if (m_ai->m_enemy->m_status->fn_8017B700()) {
             m_ai->m_enemy->m_status->fn_8017B61C(m_ai->m_enemy->m_parameter->fn_8017EE98(), true);
-            m_ai->SetTimer(2.0f);
+            m_ai->m_timer.Set(2.0f);
             m_ai->field_0x24++;
         }
         break;
     case 1:
         if (!m_ai->m_enemy->IsInBoundary(*m_ai->fn_8017C3C8())) {
             m_ai->fn_8019D428();
-        } else if (m_ai->IsTimeUp()) {
+        } else if (m_ai->m_timer.IsExpired()) {
             fn_8019B0B0(m_ai->m_enemy, m_ai->field_0x38.fn_8019F65C());
             m_ai->field_0x24++;
         }
@@ -346,7 +346,7 @@ void EnemyAIState_GunBigfootAI_GunAttack::Exit() {
 
 void EnemyAIState_GunBigfootAI_HoverAttack::Enter() {
     m_ai->m_bigfoot->m_aiming = true;
-    m_ai->SetTimer(1.0f);
+    m_ai->m_timer.Set(1.0f);
     m_ai->field_0x24 = 0;
 }
 
@@ -361,8 +361,8 @@ void EnemyAIState_GunBigfootAI_HoverAttack::Update() {
                                         RotateY(Vector3(0.0f, 0.0f, -20.0f), m_ai->fn_8019B430()));
         Vector3 target(*m_ai->field_0x38.fn_8019F65C());
         m_ai->field_0x60.fn_8019F53C(&target);
-        if (m_ai->IsTimeUp()) {
-            m_ai->SetTimer(2.0f);
+        if (m_ai->m_timer.IsExpired()) {
+            m_ai->m_timer.Set(2.0f);
             m_ai->m_enemy->m_status->fn_8017B61C(GunBigfoot::MOTION_HOVER_ATTACK, true);
             m_ai->m_bigfoot->ResetMissileSlot();
             m_ai->field_0x24++;
@@ -370,12 +370,7 @@ void EnemyAIState_GunBigfootAI_HoverAttack::Update() {
         break;
     }
     case 1: {
-        float ratio;
-        if (m_ai->field_0x70 > 0.01f) {
-            ratio = m_ai->field_0x6C / m_ai->field_0x70;
-        } else {
-            ratio = 0.0f;
-        }
+        float ratio = m_ai->m_timer.GetRatio();
         m_ai->m_bigfoot->SetAimPosition(
             m_ai->fn_80196628(-1.0f) +
             RotateY(Vector3(0.0f, 0.0f, -20.0f * ratio), m_ai->fn_8019B430()));
@@ -393,7 +388,7 @@ void EnemyAIState_GunBigfootAI_HoverAttack::Update() {
         Vector3 target(*m_ai->field_0x38.fn_8019F65C());
         m_ai->field_0x60.fn_8019F53C(&target);
         if (fn_8019B298(m_ai->m_enemy, &m_ai->m_enemy->field_0x6C) < 2.0f) {
-            m_ai->SetTimer(1.0f);
+            m_ai->m_timer.Set(1.0f);
             m_ai->field_0x24 = 0;
         } else {
             Vector3 direction = m_ai->m_enemy->field_0x6C - *fn_8017C690(m_ai->m_enemy);

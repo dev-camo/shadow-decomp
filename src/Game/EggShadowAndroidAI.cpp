@@ -211,7 +211,7 @@ void EnemyAIState_EggShadowAndroidAI_Jump::Enter() {
     m_ai->m_android->m_damageFlags.Set(EggShadowAndroid::DAMAGE_NO_HOMING);
     m_ai->field_0x28.fn_8019F9FC();
     m_ai->m_enemy->m_status->fn_8017B61C(EggShadowAndroid::MOTION_JUMP_START, true);
-    m_ai->SetTimer(0.75f);
+    m_ai->m_timer.Set(0.75f);
     *fn_8028F324(m_ai->m_enemy) = Vector3(0.0f, 100.0f, 0.0f);
     m_ai->field_0x24 = 0;
 }
@@ -222,7 +222,7 @@ void EnemyAIState_EggShadowAndroidAI_Jump::Update() {
      * fn_8019DC9C stored before switching to this state still being alive. An expired target
      * would dereference an empty shared_ptr here. */
     fn_8017D014(m_ai->m_enemy).lock()->fn_8029EB5C(m_ai->m_target.lock()->m_position, 10.0f);
-    if (!m_ai->IsTimeUp()) {
+    if (!m_ai->m_timer.IsExpired()) {
         *fn_8029C750(m_ai->m_enemy) += Vector3(0.0f, 270.0f, 0.0f);
     }
     if (!m_ai->m_target.expired() &&
@@ -272,7 +272,7 @@ void EnemyAIState_EggShadowAndroidAI_RejectHoming::Enter() {
     AudioManager::Instance()->Play(0x3005, fn_8017C690(m_ai->m_enemy), 0, SE_OPTION_POSITION);
     m_ai->m_android->StartBelt();
     m_ai->m_android->m_moveFlags.Set(EggShadowAndroid::MOVE_HOMING);
-    m_ai->SetTimer(3.0f);
+    m_ai->m_timer.Set(3.0f);
     m_ai->field_0x24 = 0;
 }
 
@@ -282,7 +282,7 @@ void EnemyAIState_EggShadowAndroidAI_RejectHoming::Update() {
         m_ai->field_0x28.fn_8019F944(EnemyAIState_EggShadowAndroidAI_HomingJump::Instance());
         return;
     }
-    if (m_ai->IsTimeUp() || m_ai->m_target.expired()) {
+    if (m_ai->m_timer.IsExpired() || m_ai->m_target.expired()) {
         m_ai->field_0x28.fn_8019F9F0();
         m_ai->field_0x28.fn_8019F944(EnemyAIState_EggShadowAndroidAI_Falling::Instance());
         return;
@@ -306,7 +306,7 @@ void EnemyAIState_EggShadowAndroidAI_RejectHoming::Exit() {
 void EnemyAIState_EggShadowAndroidAI_HomingJump::Enter() {
     m_ai->m_android->m_damageFlags.Set(EggShadowAndroid::DAMAGE_NO_HOMING);
     m_ai->field_0x28.fn_8019F9FC();
-    m_ai->SetTimer(0.75f);
+    m_ai->m_timer.Set(0.75f);
     *fn_8028F324(m_ai->m_enemy) = Vector3(0.0f, 100.0f, 0.0f);
     m_ai->field_0x24 = 0;
 }
@@ -320,7 +320,7 @@ static const int s_homingJumpMotions[3] = {
 };
 
 void EnemyAIState_EggShadowAndroidAI_HomingJump::Update() {
-    if (!m_ai->IsTimeUp()) {
+    if (!m_ai->m_timer.IsExpired()) {
         *fn_8029C750(m_ai->m_enemy) += Vector3(0.0f, 200.0f, 0.0f);
     }
     switch (m_ai->field_0x24) {

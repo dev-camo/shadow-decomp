@@ -75,14 +75,14 @@ void GunBeetleAI::fn_8019D278() {
 }
 
 void EnemyAIState_GunBeetleAI_Caution::Enter() {
-    m_ai->SetTimer(1.0f);
+    m_ai->m_timer.Set(1.0f);
 }
 
 void EnemyAIState_GunBeetleAI_Caution::Update() {
     Vector3 direction(*m_ai->field_0x38.fn_8019F65C());
     direction.y += 10.0f;
     m_ai->field_0x60.fn_8019F2E0(&direction);
-    if (m_ai->IsTimeUp()) {
+    if (m_ai->m_timer.IsExpired()) {
         m_ai->field_0x28.fn_8019F944(EnemyAIState_GunBeetleAI_Attack::Instance());
     }
 }
@@ -90,7 +90,7 @@ void EnemyAIState_GunBeetleAI_Caution::Update() {
 void EnemyAIState_GunBeetleAI_Caution::Exit() {}
 
 void EnemyAIState_GunBeetleAI_Attack::Enter() {
-    m_ai->SetTimer(3.0f);
+    m_ai->m_timer.Set(3.0f);
     m_ai->field_0x24 = 0;
     m_ai->field_0x8C->fn_80183AD4();
 }
@@ -102,7 +102,7 @@ void EnemyAIState_GunBeetleAI_Attack::Update() {
         Vector3 direction(*m_ai->field_0x38.fn_8019F65C());
         direction.y += 10.0f;
         m_ai->field_0x60.fn_8019F2E0(&direction);
-        if (m_ai->IsTimeUp()) {
+        if (m_ai->m_timer.IsExpired()) {
             m_ai->field_0x28.fn_8019F944(EnemyAIState_GunBeetleAI_Caution::Instance());
         }
     }

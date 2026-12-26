@@ -1,6 +1,7 @@
 #ifndef GAME_ENEMYBASEAI_H
 #define GAME_ENEMYBASEAI_H
 
+#include "Game/CountdownTimer.h"
 #include "Game/EnemyCtrlFunc.h"
 #include "Game/EnemyReferer.h"
 #include "Game/TEnemyAIState.h"
@@ -105,11 +106,11 @@ struct Unk8019F2D4 {
     void fn_8019F114(Enemy *enemy, EnemyBaseAI *ai);
     /* Turn the enemy's fn_8017C684 angles towards direction with fn_8012773C, which returns the
      * target when it is within the step. The step is half the remaining difference, first capped
-     * at field_0x8 times the AI's field_0x20 and then raised to at least one degree (in
+     * at field_0x8 times the AI's m_deltaTime and then raised to at least one degree (in
      * fn_8019F53C, 0x8019F5A8-0x8019F5D0), so a cap below one degree is exceeded.
      * fn_8019F2E0 (0x8019F2E0) turns the x and y angles towards the two angles that ForwardToAngles
      * gives for direction, the first limited to 45 degrees either way, and the z angle towards 0
-     * by field_0x8 times field_0x20; it returns true when both the x and the y angle are within
+     * by field_0x8 times m_deltaTime. It returns true when both the x and the y angle are within
      * one degree. fn_8019F53C (0x8019F53C) turns the y angle towards std::atan2 of direction's
      * negated x and z and returns true when it is within one degree. */
     bool fn_8019F2E0(const Vector3 *direction);
@@ -176,55 +177,18 @@ class EnemyBaseAI : public virtual EnemyReferer, public EnemyCtrlFunc {
   public:
     // Slot 0x0C's override stores its argument here (0x8019E724); slot 0x2C lowers the countdown
     // at 0x6C by it.
-    /* 0x20 */ float field_0x20;
+    /* 0x20 */ float m_deltaTime;
     // The step of the Dead, Wait and Caution states and of the EggPawnAI attack states.
     /* 0x24 */ int field_0x24;
     /* 0x28 */ Unk8019F944 field_0x28;
     /* 0x38 */ Unk8019F85C field_0x38;
     /* 0x60 */ Unk8019F2D4 field_0x60;
-    /* 0x6C */ float field_0x6C;
-    /* 0x70 */ float field_0x70;
+    /* 0x6C */ CountdownTimer m_timer;
 
-    /* Returns the float at 0x20 (name inferred; declared here because this class owns the float,
-     * although every original caller passes a BkWingSmallAI).
-     * Matching workaround: this inline member stands for an unknown original accessor. The
-     * original has one copy, at 0x80181F28 in USA (GUPE8P), 0x801822A0 in Japan (GUPJ8P) and
-     * 0x801822DC in PAL (GUPP8P), which BkWingSmallAI's Attack state calls three times in its
-     * Update (0x80181CE4, 0x80181DAC and 0x80181E68 in USA); its MoveOnPath state's Update
-     * (0x80181988) and FlyerCommonAI's (0x80183910) expand it. A plain member read leaves no copy,
-     * loads the float after field_0x74 in both MoveOnPath Updates and gives Attack's Update a
-     * 0x90-byte frame against the original's 0xB0. Revisit when the original accessor is
-     * identified. */
-    float GetField0x20() const {
-        return field_0x20;
-    }
-
-    /* Starts the countdown at 0x6C and keeps the same time at 0x70 (name inferred).
-     * Matching workaround: this inline member stands for an unknown original helper; the DOL has
-     * no out-of-line copy. Every state of the enemy AIs that stores one time into both floats
-     * loads the AI pointer once for the two stores (for example BkWingLargeAI's ResistVacuum
-     * Enter, USA (GUPE8P) 0x801810F8). Written as two member stores through m_ai, the first float
-     * store makes MWCC load m_ai again for the second, because the store may alias the state's
-     * own m_ai; inside the member the stores go through one register. Revisit when the original
-     * helper is identified. */
-    void SetTimer(float time) {
-        field_0x6C = time;
-        field_0x70 = time;
-    }
-
-    /* Returns whether the countdown at 0x6C has run out (name inferred).
-     * Matching workaround: this inline member stands for an unknown original helper; the DOL has
-     * no out-of-line copy. The enemy AIs compute the test into a byte before branching on it (li
-     * r0,0; fcmpo; bge; li r0,1; clrlwi., for example EnemyBaseAI's Recover Update, USA
-     * 0x8019B588-0x8019B5A8). A plain comparison in a condition branches on the comparison
-     * directly, and so does an inline member that returns the comparison; this form gives the
-     * byte at every site. Revisit when the original helper is identified. */
-    bool IsTimeUp() const {
-        bool timeUp = false;
-        if (field_0x6C < 0.0f) {
-            timeUp = true;
-        }
-        return timeUp;
+    /* BkWingSmallAI's Attack state calls this getter three times (USA (GUPE8P) 0x80181F28,
+     * SLUS-21261 0x41E4A0). Name inferred. */
+    float GetDeltaTime() const {
+        return m_deltaTime;
     }
 
   private:
@@ -234,8 +198,8 @@ class EnemyBaseAI : public virtual EnemyReferer, public EnemyCtrlFunc {
     EnemyBaseAI(const EnemyBaseAI &);
     EnemyBaseAI &operator=(const EnemyBaseAI &);
 };
-CHECK_OFFSETOF(EnemyBaseAI, field_0x20, 0x20);
-CHECK_OFFSETOF(EnemyBaseAI, field_0x70, 0x70);
+CHECK_OFFSETOF(EnemyBaseAI, m_deltaTime, 0x20);
+CHECK_OFFSETOF(EnemyBaseAI, m_timer, 0x6C);
 CHECK_SIZEOF(EnemyBaseAI, 0x78);
 
 /* Original RTTI names: states that the enemy AI classes share, in the order of their instance

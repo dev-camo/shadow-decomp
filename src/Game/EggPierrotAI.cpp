@@ -242,7 +242,7 @@ void EnemyAIState_EggPierrotAI_Ottoto::Enter() {
     const Vector3 *position = fn_8017C690(m_ai->m_enemy);
     Vector3 target(LerpVector(position, home, 0.2f));
     m_ai->m_enemy->fn_8017DE10(fn_8019AADC(m_ai->m_enemy, &target, 5.0f));
-    m_ai->SetTimer(3.0f);
+    m_ai->m_timer.Set(3.0f);
     fn_8028F324(m_ai->m_enemy)->Clear();
 }
 
@@ -259,8 +259,9 @@ void EnemyAIState_EggPierrotAI_Ottoto::Update() {
     direction *= speed;
     *fn_8028F324(m_ai->m_enemy) += direction;
     *fn_80181F0C(m_ai->m_enemy) += *fn_8028F324(m_ai->m_enemy) * fn_8017C3B0(m_ai->m_enemy);
-    if (m_ai->IsTimeUp() || fn_8019B298(m_ai->m_enemy, &m_ai->m_enemy->field_0x6C) < 2.0f) {
-        m_ai->SetTimer(3.0f);
+    if (m_ai->m_timer.IsExpired() ||
+        fn_8019B298(m_ai->m_enemy, &m_ai->m_enemy->field_0x6C) < 2.0f) {
+        m_ai->m_timer.Set(3.0f);
         const Vector3 *home = &m_ai->m_enemy->field_0x48;
         const Vector3 *position = fn_8017C690(m_ai->m_enemy);
         Vector3 target(LerpVector(position, home, 0.01f));
@@ -277,15 +278,15 @@ void EnemyAIState_EggPierrotAI_DashAttack::Enter() {
     m_ai->m_pierrot->StopBakudan();
     m_ai->m_enemy->fn_8017DE10(m_ai->fn_80196628(-1.0f));
     m_ai->m_enemy->m_status->fn_8017B61C(EggPierrot::MOTION_DASH_ATTACK, true);
-    m_ai->SetTimer(3.0f);
+    m_ai->m_timer.Set(3.0f);
     m_ai->field_0x24 = 0;
 }
 
 void EnemyAIState_EggPierrotAI_DashAttack::Update() {
     switch (m_ai->field_0x24) {
     case 0:
-        if (m_ai->IsTimeUp() || m_ai->m_pierrot->fn_8019AD0C()) {
-            m_ai->SetTimer(1.0f);
+        if (m_ai->m_timer.IsExpired() || m_ai->m_pierrot->fn_8019AD0C()) {
+            m_ai->m_timer.Set(1.0f);
             m_ai->m_enemy->m_status->fn_8017B61C(m_ai->m_enemy->m_parameter->fn_8017E14C(), false);
             m_ai->field_0x24++;
         }
@@ -295,10 +296,10 @@ void EnemyAIState_EggPierrotAI_DashAttack::Update() {
             m_ai->fn_8019D428();
         } else if (!m_ai->m_pierrot->m_isTargetInMoveRange) {
             m_ai->fn_8019D1C8();
-        } else if (m_ai->IsTimeUp()) {
+        } else if (m_ai->m_timer.IsExpired()) {
             m_ai->m_enemy->fn_8017DE10(m_ai->fn_80196628(-1.0f));
             m_ai->m_enemy->m_status->fn_8017B61C(EggPierrot::MOTION_DASH_ATTACK, true);
-            m_ai->SetTimer(3.0f);
+            m_ai->m_timer.Set(3.0f);
             m_ai->field_0x24--;
         }
         break;

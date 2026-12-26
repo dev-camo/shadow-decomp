@@ -271,12 +271,12 @@ void EnemyAIState_BkChaosAI_Caution::Update() {
     case 0:
         if (m_ai->m_enemy->fn_8019ABF4()) {
             m_ai->m_enemy->m_status->fn_8017B61C(m_ai->m_enemy->m_parameter->fn_8018019C(), true);
-            m_ai->SetTimer(1.0f);
+            m_ai->m_timer.Set(1.0f);
             m_ai->field_0x24++;
         }
         break;
     case 1:
-        if (m_ai->m_enemy->m_status->fn_8017B700() || m_ai->IsTimeUp()) {
+        if (m_ai->m_enemy->m_status->fn_8017B700() || m_ai->m_timer.IsExpired()) {
             if (m_ai->m_chaos->m_combinedCount > 0) {
                 m_ai->fn_8019D1C8();
             }
@@ -292,7 +292,7 @@ void EnemyAIState_BkChaosAI_Caution::Update() {
 void EnemyAIState_BkChaosAI_Caution::Exit() {}
 
 void EnemyAIState_BkChaosAI_AttackStrech::Enter() {
-    m_ai->SetTimer(3.0f);
+    m_ai->m_timer.Set(3.0f);
     m_ai->field_0x24 = 0;
 }
 
@@ -307,7 +307,7 @@ void EnemyAIState_BkChaosAI_AttackStrech::Update() {
     switch (m_ai->field_0x24) {
     case 0:
         m_ai->m_enemy->fn_8017DE10(m_ai->fn_80196628(-1.0f));
-        if (m_ai->m_enemy->fn_8019ABF4() || m_ai->IsTimeUp()) {
+        if (m_ai->m_enemy->fn_8019ABF4() || m_ai->m_timer.IsExpired()) {
             m_ai->m_enemy->m_status->fn_8017B61C(BkChaos::MOTION_ATTACK_STRECH, true);
             m_ai->field_0x24++;
         }

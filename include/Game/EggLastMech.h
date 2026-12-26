@@ -3,6 +3,7 @@
 
 #include <cstdint>
 #include "Game/CharaColliAttack.h"
+#include "Game/CountdownTimer.h"
 #include "Game/EffectKage.h"
 #include "Game/EnemyCharInfo.h"
 #include "Game/Task.h"
@@ -522,41 +523,6 @@ class EffectController {
     /* 0x04 */ boost::weak_ptr<Effect::System::EffectElement> m_effects[10];
 };
 CHECK_SIZEOF(EffectController, 0x54);
-
-/* The boss's countdown at 0x118 (class and member names inferred; no RTTI): the time left and the
- * time it was last set to. The boss's update subtracts fn_8019FFE0's result from m_time every
- * frame; the AI states set and test it through the inline members, which every caller expands.
- * EnemyBaseAI's floats at 0x6C and 0x70 are set and read the same way; whether they are the same
- * class is not known. */
-class CountdownTimer {
-  public:
-    /* Whether the time has run out (m_time below 0). The callers test the bool that this result
-     * variable holds (USA (GUPE8P) 0x80310254..0x8031026C); a plain return of the comparison
-     * branches on it directly. */
-    bool IsExpired() const {
-        bool expired = false;
-        if (m_time < 0.0f) {
-            expired = true;
-        }
-        return expired;
-    }
-    void Set(float time) {
-        m_time = time;
-        m_duration = time;
-    }
-    /* The time left, 0 once it has run out. */
-    float GetRemaining() const {
-        return m_time < 0.0f ? 0.0f : m_time;
-    }
-    /* The fraction of the time left, or 0 when the time was set to 0.01 or less. */
-    float GetRatio() const {
-        return m_duration > 0.01f ? m_time / m_duration : 0.0f;
-    }
-
-    /* 0x0 */ float m_time;
-    /* 0x4 */ float m_duration;
-};
-CHECK_SIZEOF(CountdownTimer, 0x8);
 
 /* EggLastMech::EggLastMech (class name from RTTI, with EnemyCharInfo and
  * boost::enable_shared_from_this<EggLastMech::EggLastMech> as its bases): the character info and

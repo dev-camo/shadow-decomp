@@ -226,7 +226,7 @@ const Vector3 *Unk8019F85C::fn_8019F65C() {
 
 bool Unk8019F2D4::fn_8019F53C(const Vector3 *direction) {
     float yaw = std::atan2(-direction->x, -direction->z);
-    float limit = field_0x8 * field_0x4->field_0x20;
+    float limit = field_0x8 * field_0x4->GetDeltaTime();
     float step = fn_8000A980(0.5f * NormalizeAngle(fn_8017C684(field_0x0)->y - yaw));
     step = limit < step ? limit : step;
     float minimum = DegreesToRadians(1.0f);
@@ -246,7 +246,7 @@ bool Unk8019F2D4::fn_8019F2E0(const Vector3 *direction) {
     } else if (angles.x < DegreesToRadians(-45.0f)) {
         angles.x = DegreesToRadians(-45.0f);
     }
-    float limit = field_0x8 * field_0x4->field_0x20;
+    float limit = field_0x8 * field_0x4->GetDeltaTime();
     float pitchStep = fn_8000A980(0.5f * NormalizeAngle(fn_8017C684(field_0x0)->x - angles.x));
     float yawStep = fn_8000A980(0.5f * NormalizeAngle(fn_8017C684(field_0x0)->y - angles.y));
     pitchStep = limit < pitchStep ? limit : pitchStep;
@@ -296,8 +296,6 @@ void Unk8019F2D4::fn_8019F114(Enemy *enemy, EnemyBaseAI *ai) {
 #pragma auto_inline reset
 
 EnemyBaseAI::EnemyBaseAI() {
-    field_0x6C = 0.0f;
-    field_0x70 = 0.0f;
     field_0x28.fn_8019F16C(this);
     field_0x38.fn_8019F160(m_enemy, this);
     field_0x60.fn_8019F114(m_enemy, this);
@@ -313,7 +311,7 @@ void EnemyBaseAI::fn_8019B420() {
 
 void EnemyBaseAI::fn_8019E798() {
     field_0x38.field_0x8 = 0;
-    field_0x6C -= field_0x20;
+    m_timer.Update(m_deltaTime);
     if (m_enemy->m_status->fn_8017B750()) {
         if (!m_enemy->m_status->fn_8017B778()) {
             field_0x28.fn_8019F9F0();
@@ -337,7 +335,7 @@ void EnemyBaseAI::fn_8019E798() {
 void EnemyBaseAI::fn_8019E794() {}
 
 void EnemyBaseAI::fn_8019B424(float dt) {
-    field_0x20 = dt;
+    m_deltaTime = dt;
     fn_8019E798();
     if (field_0x28.field_0x4 != 0) {
         field_0x28.field_0x4->SetOwner(field_0x28.field_0x0);
@@ -699,12 +697,12 @@ void EnemyAIState_EnemyBaseAI_WarpWait::Enter() {
     m_ai->m_enemy->m_status->fn_801A7F64(false);
     m_ai->m_enemy->m_status->fn_8017B83C()->Set(0xA);
     fn_8019AAD4(m_ai->m_enemy, 0.0f);
-    m_ai->SetTimer(0.5f);
+    m_ai->m_timer.Set(0.5f);
     m_ai->field_0x28.fn_8019F9FC();
 }
 
 void EnemyAIState_EnemyBaseAI_WarpWait::Update() {
-    if (m_ai->IsTimeUp()) {
+    if (m_ai->m_timer.IsExpired()) {
         m_ai->field_0x28.fn_8019F9F0();
         m_ai->fn_8019D4D8();
     } else {
@@ -722,7 +720,7 @@ void EnemyAIState_EnemyBaseAI_WarpWait::Exit() {
 void EnemyAIState_EnemyBaseAI_Caution::Enter() {
     m_ai->m_enemy->m_status->fn_8017B61C(m_ai->m_enemy->m_parameter->fn_8017EE98(), false);
     fn_8019B0B0(m_ai->m_enemy, m_ai->field_0x38.fn_8019F65C());
-    m_ai->SetTimer(3.0f);
+    m_ai->m_timer.Set(3.0f);
     m_ai->field_0x24 = 0;
 }
 
@@ -730,14 +728,14 @@ void EnemyAIState_EnemyBaseAI_Caution::Update() {
     switch (m_ai->field_0x24) {
     case 0:
         m_ai->m_enemy->m_display->fn_80188E0C(0.2f);
-        if (m_ai->m_enemy->fn_8019ABF4() || m_ai->IsTimeUp()) {
+        if (m_ai->m_enemy->fn_8019ABF4() || m_ai->m_timer.IsExpired()) {
             m_ai->m_enemy->m_status->fn_8017B61C(m_ai->m_enemy->m_parameter->fn_8018019C(), false);
-            m_ai->SetTimer(1.0f);
+            m_ai->m_timer.Set(1.0f);
             m_ai->field_0x24++;
         }
         break;
     case 1:
-        if (m_ai->m_enemy->m_status->fn_8017B700() || m_ai->IsTimeUp()) {
+        if (m_ai->m_enemy->m_status->fn_8017B700() || m_ai->m_timer.IsExpired()) {
             m_ai->fn_8019D1C8();
             return;
         }
@@ -754,12 +752,12 @@ void EnemyAIState_EnemyBaseAI_Guard::Enter() {
     if (m_ai->m_enemy->m_status->fn_8017B6F8() != m_ai->m_enemy->m_parameter->fn_8019B4D8()) {
         m_ai->m_enemy->m_status->fn_8017B61C(m_ai->m_enemy->m_parameter->fn_8019B4D8(), true);
     }
-    m_ai->SetTimer(1.0f);
+    m_ai->m_timer.Set(1.0f);
 }
 
 void EnemyAIState_EnemyBaseAI_Guard::Update() {
     m_ai->field_0x60.fn_8019F53C(m_ai->field_0x38.fn_8019F65C());
-    if (m_ai->m_enemy->m_status->fn_8017B700() || m_ai->IsTimeUp()) {
+    if (m_ai->m_enemy->m_status->fn_8017B700() || m_ai->m_timer.IsExpired()) {
         m_ai->fn_8019D428();
     }
 }
@@ -867,14 +865,14 @@ void EnemyAIState_EnemyBaseAI_WaitFinishFalling::Exit() {
 void EnemyAIState_EnemyBaseAI_Dead::Enter() {
     m_ai->field_0x28.fn_8019F9FC();
     m_ai->m_enemy->m_status->fn_8017B61C(m_ai->m_enemy->m_parameter->fn_80180C58(), true);
-    m_ai->SetTimer(0.5f);
+    m_ai->m_timer.Set(0.5f);
     m_ai->field_0x24 = 0;
 }
 
 void EnemyAIState_EnemyBaseAI_Dead::Update() {
     switch (m_ai->field_0x24) {
     case 0:
-        if (m_ai->IsTimeUp() || m_ai->m_enemy->m_status->fn_8017B700()) {
+        if (m_ai->m_timer.IsExpired() || m_ai->m_enemy->m_status->fn_8017B700()) {
             m_ai->m_enemy->m_display->fn_801834D4();
             m_ai->m_enemy->m_set->fn_80180BE4();
             m_ai->field_0x24 = 1;
@@ -895,11 +893,11 @@ void EnemyAIState_EnemyBaseAI_Recover::Enter() {
         m_ai->m_enemy->m_status->fn_8017B61C(m_ai->m_enemy->m_parameter->fn_8017E14C(), true);
     }
     m_ai->m_enemy->m_status->fn_8017B7D8(0, 1);
-    m_ai->SetTimer(60.0f);
+    m_ai->m_timer.Set(60.0f);
 }
 
 void EnemyAIState_EnemyBaseAI_Recover::Update() {
-    if (m_ai->IsTimeUp() || m_ai->m_enemy->m_status->fn_8017B738()) {
+    if (m_ai->m_timer.IsExpired() || m_ai->m_enemy->m_status->fn_8017B738()) {
         m_ai->fn_8019D428();
     } else if (m_ai->m_enemy->m_status->fn_8017B700()) {
         m_ai->m_enemy->m_status->fn_8017B61C(m_ai->m_enemy->m_parameter->fn_8017E14C(), true);
