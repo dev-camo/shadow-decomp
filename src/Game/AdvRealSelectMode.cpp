@@ -1072,7 +1072,7 @@ void Phase::phaseImpl::StartSelectedStage() {
         stage = UnkObject_800B74B4::Instance()->GetRecord(
             GetRouteStageIndex(settings.column, settings.row, false));
     }
-    lbl_80584720.field_0x00 = stage->field_0x0;
+    g_stageSequenceArgs.m_onceStageId = stage->field_0x0;
     g_gameState.sequence.Reset();
     Fill<u8>(g_gameState.displayFlags.isShown, 1, 3);
 }

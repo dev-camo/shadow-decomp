@@ -20,7 +20,8 @@ class Phase : public StageSequenceBase {
      * StageManager without null checks, so both allocations must succeed before polling this
      * phase. Note that StartSet() multiplies fn_8040EE90() by the eligible stage count and
      * truncates to a target index; if fn_8040EE90() rounds to 1.0f, the scan can reach chosen == 3
-     * and write past available[3] (and read past lbl_80584720.field_0x10[3] when i == 0). */
+     * and write past available[3] (and read past g_stageSequenceArgs.m_battleThreeStageIds[3] when
+     * i == 0). */
     Phase();
     virtual ~Phase();
     /* Polls m_impl's StageManager: returns true for status 1, false for status 2 or any status

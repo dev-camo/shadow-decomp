@@ -20,8 +20,8 @@ struct Phase::Impl {
 CHECK_SIZEOF(StageSequence::PlayEvent::Phase::Impl, 0x8);
 
 Phase::Impl::Impl()
-    : m_stage(
-          boost::shared_ptr<StageBase::Base>(new StageManager(lbl_80584720.field_0x08, false))) {}
+    : m_stage(boost::shared_ptr<StageBase::Base>(
+          new StageManager(g_stageSequenceArgs.m_eventStageId, false))) {}
 
 Phase::Impl::~Impl() {}
 

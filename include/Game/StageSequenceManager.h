@@ -16,9 +16,9 @@ struct FlashbackEntry {
 };
 CHECK_SIZEOF(FlashbackEntry, 0x8);
 
-/* 0x204-byte fixed-capacity FIFO queue at lbl_80584720 + 0x24 used by StageSequence::PlayFlashback
- * and StageAction::FlashbackAction (type and method names inferred; methods defined in
- * Game/fn_803546C0.cpp). */
+/* 0x204-byte fixed-capacity FIFO queue at g_stageSequenceArgs + 0x24 used by
+ * StageSequence::PlayFlashback and StageAction::FlashbackAction (type and method names inferred;
+ * methods defined in Game/fn_803546C0.cpp). */
 struct FlashbackQueue {
     /* Returns pointer to m_entries[0] when m_count != 0, or null when empty. */
     FlashbackEntry *Front();
@@ -35,41 +35,56 @@ struct FlashbackQueue {
 };
 CHECK_SIZEOF(FlashbackQueue, 0x204);
 
-/* The arguments of the stage sequences: the menus set them before they choose a sequence with
- * StageSequence::Manager::SetNextMode (placeholder name after the address in USA (GUPE8P)). That
+/* The arguments of the stage sequences: the menus set them when they choose a sequence with
+ * StageSequence::Manager::SetNextMode (struct, variable, enum, and member names inferred). That
  * the object belongs to Game/StageSequenceManager.cpp is inferred: its .bss lies between that of
  * Game/DebugMissionClearCollision.cpp and Game/UnkRasterCache_802E0514.cpp, and in the PS2 release
  * (SLUS-21261) it is at 0x9F87F0, between the variables of Game/BirdBase.cpp (0x9F87E0) and of
  * Game/StageMovie.cpp (0x9F8A18).
  *
- * StageSequence::PlayOnce reads field_0x00, StageSequence::PlayEvent reads field_0x08,
- * StageSequence::Play2POnce reads field_0x0C, StageSequence::Play2PThree reads field_0x10[0..2],
- * StageSequence::PlayHard switches on field_0x20 (0 = new run, 1 = continue), and
- * StageSequence::PlayFlashback uses m_flashbackQueue (0x24) and route index field_0x228. */
-struct UnkGlobal_80584720 {
+ * The members stand in the order of StageSequence::Manager::Mode: PlayOnce reads m_onceStageId,
+ * PlayStory reads m_storyStart, PlayEvent reads m_eventStageId, Play2POnce reads
+ * m_battleOnceStageId, Play2PThree reads m_battleThreeStageIds[0..2], field_0x1C is the slot of
+ * MODE_MOVIE_TEST, PlayHard switches on m_hardStart, and PlayFlashback uses m_flashbackQueue
+ * (0x24) and route index m_flashbackRouteId. */
+struct StageSequenceArgs {
+    /* Story-mode start selection read by StageSequence::PlayStory (names inferred). In the PS2
+     * release (SLUS-21261, record at 0x9F87F0), this member at +0x04 is a single byte (stored with
+     * sb at 0x59F6A4, 0x59F850, and 0x64C7F4; read with lbu at 0x5B79A8, 0x5B7BC4, 0x5B8620, and
+     * 0x5B9010), matching an enumeration type. */
+    enum StoryStart { STORY_NEW, STORY_CONTINUE, STORY_LAST };
+
+    /* Hard-mode start selection read by StageSequence::PlayHard (names inferred from the title
+     * menu's "Hard_new" and "Hard_Resume"). In the PS2 release (SLUS-21261), this member at +0x1D
+     * is a single byte (stored with sb at 0x599830 and 0x599838; read with lbu at 0x65F6F8),
+     * matching an enumeration type. */
+    enum HardStart { HARD_NEW, HARD_RESUME };
+
     /* Matching workaround: an inferred inline member (name inferred). The battle menu's getter in
      * the argument stays a call (USA (GUPE8P) 0x802C0FC0), as the compiler leaves it when the whole
      * statement is one inline call. Revisit when a release with a copy turns up. */
-    void SetField0x0C(s32 value) {
-        field_0x0C = value;
+    void SetBattleOnceStageId(s32 value) {
+        m_battleOnceStageId = value;
     }
 
-    /* 0x000 */ s32 field_0x00;
-    /* Story-mode selection read by StageSequence::PlayStory (0 = new, 1 = continue, 2 = last
-     * story; meaning inferred). */
-    /* 0x004 */ s32 field_0x04;
-    /* 0x008 */ s32 field_0x08;
-    /* 0x00C */ s32 field_0x0C;
-    /* 0x010 */ s32 field_0x10[3];
-    /* 0x01C */ u8 field_0x1C[0x20 - 0x1C];
-    /* 0x020 */ s32 field_0x20;
+    /* 0x000 */ s32 m_onceStageId;
+    /* 0x004 */ StoryStart m_storyStart;
+    /* Read by StageSequence::PlayEvent; nothing in this image writes it. */
+    /* 0x008 */ s32 m_eventStageId;
+    /* 0x00C */ s32 m_battleOnceStageId;
+    /* 0x010 */ s32 m_battleThreeStageIds[3];
+    /* Slot of MODE_MOVIE_TEST (one byte at 0x9F880C in the PS2 release); unread. */
+    /* 0x01C */ s32 field_0x1C;
+    /* 0x020 */ HardStart m_hardStart;
     /* 0x024 */ FlashbackQueue m_flashbackQueue; /* name inferred */
-    /* 0x228 */ s32 field_0x228;
+    /* 0x228 */ s32 m_flashbackRouteId;
+    /* The PS2 record ends with m_flashbackRouteId at 0x9F8A14 (before StageMovie.cpp at 0x9F8A18);
+     * these four GameCube bytes are likely alignment padding to the next object at 0x80584950. */
     /* 0x22C */ u8 field_0x22C[0x230 - 0x22C];
 };
-CHECK_SIZEOF(UnkGlobal_80584720, 0x230);
+CHECK_SIZEOF(StageSequenceArgs, 0x230);
 
-extern UnkGlobal_80584720 lbl_80584720;
+extern StageSequenceArgs g_stageSequenceArgs;
 
 namespace StageSequence {
 
