@@ -1,16 +1,16 @@
 /* The second part of the game-data code (USA (GUPE8P) 0x801E5840 to 0x801E7094; the original
  * file name is unknown): UnkObject_801E59B8, which creates the next GameSystem, the start-up
- * function fn_801E59C4 that calls the game's singleton accessors, and the out-of-line copies
- * of the accessors, destructors and container functions that fn_801E59C4 is the first in the link
- * to use.
+ * function CreateSingletons that calls the game's singleton accessors, and the out-of-line copies
+ * of the accessors, destructors and container functions that CreateSingletons is the first in the
+ * link to use.
  *
  * Game/fn_801E4F70.cpp ends at 0x801E5840. Nothing in the bytes separates or joins the two: that
  * unit has .rodata, .data and .sdata2 only and this one .bss and .sbss only, and both follow the
  * same emission order. They are kept as two units until evidence decides.
  *
  * Definitions are in reverse address order because MWCC with -inline deferred emits functions
- * last-defined first. The out-of-line copies come after fn_801E59C4 in the reverse order of their
- * first call, each followed by the destructor it registers. */
+ * last-defined first. The out-of-line copies come after CreateSingletons in the reverse order of
+ * their first call, each followed by the destructor it registers. */
 /* Include vector first. Otherwise the tree cleanups precede the vector destructor and its
  * three accessors instead of following them. */
 #include <vector>
@@ -118,7 +118,7 @@
 using Sonicteam::System::CreateStatic;
 using Sonicteam::System::Singleton;
 
-/* The class of a static object that only fn_801E59C4 reaches, through its accessor (USA
+/* The class of a static object that only CreateSingletons reaches, through its accessor (USA
  * 0x801E5C8C). It has no constructor, and the object is zero-filled storage of which nothing but
  * the size is known (placeholder name after the accessor). */
 class UnkObject_801E5C8C {
@@ -127,7 +127,7 @@ class UnkObject_801E5C8C {
 };
 CHECK_SIZEOF(UnkObject_801E5C8C, 0x8);
 
-extern "C" void fn_801E59C4(void) {
+extern "C" void CreateSingletons(void) {
     PlayerManager::Instance();
     NpcManager::Instance();
     UnkManagerSingleton_800522A8::Instance();
@@ -236,10 +236,10 @@ extern "C" void fn_801E59C4(void) {
 }
 
 UnkObject_801E59B8::UnkObject_801E59B8() {
-    field_0x0 = MODE_NONE;
+    m_nextMode = MODE_NONE;
 }
 
-void UnkObject_801E59B8::fn_801E590C(int mode) {
+void UnkObject_801E59B8::ChangeMode(Mode mode) {
     NowLoading::Hide();
 
     switch (mode) {
@@ -256,40 +256,22 @@ void UnkObject_801E59B8::fn_801E590C(int mode) {
         break;
     }
 
-    field_0x0 = MODE_NONE;
+    m_nextMode = MODE_NONE;
 }
 
-void UnkObject_801E59B8::fn_801E5860() {
-    int mode = field_0x0;
-
-    NowLoading::Hide();
-
-    switch (mode) {
-    case MODE_WAITINIT:
-        new WaitInitialize;
-        break;
-    case MODE_ADVERTISE:
-        new Advertise;
-        break;
-    case MODE_STAGESEQUENCE:
-        new StageSequence::Manager;
-        break;
-    case 13:
-        break;
-    }
-
-    field_0x0 = MODE_NONE;
+void UnkObject_801E59B8::ChangeToNextMode() {
+    ChangeMode(m_nextMode);
 }
 
-void UnkObject_801E59B8::fn_801E5858(int mode) {
-    field_0x0 = mode;
+void UnkObject_801E59B8::SetNextMode(Mode mode) {
+    m_nextMode = mode;
 }
 
-int UnkObject_801E59B8::fn_801E5850(int arg) {
+UnkObject_801E59B8::Mode UnkObject_801E59B8::GetStartMode(int arg) {
     return MODE_ADVERTISE;
 }
 
-int UnkObject_801E59B8::fn_801E5840() {
-    field_0x0 = MODE_ADVERTISE;
-    return field_0x0;
+UnkObject_801E59B8::Mode UnkObject_801E59B8::SelectStartMode() {
+    m_nextMode = MODE_ADVERTISE;
+    return m_nextMode;
 }

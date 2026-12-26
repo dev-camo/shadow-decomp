@@ -516,7 +516,7 @@ void Phase::phaseImpl::StartScenes() {
 /* Prepares the story stage sequence for a new story (field_0x04 of lbl_80584720 = 0, starting at
  * stage 100) and resets the stage records. */
 void Phase::phaseImpl::SetupNewStory() {
-    UnkObject_801E59B8::Instance()->fn_801E5858(UnkObject_801E59B8::MODE_STAGESEQUENCE);
+    UnkObject_801E59B8::Instance()->SetNextMode(UnkObject_801E59B8::MODE_STAGESEQUENCE);
     StageSequence::Manager::SetNextMode(StageSequence::Manager::MODE_STORY);
     lbl_80584720.field_0x04 = 0;
     g_gameState.sequence.Reset();
@@ -526,7 +526,7 @@ void Phase::phaseImpl::SetupNewStory() {
 /* Starts the library stage sequence (MODE_FLASHBACK) for the selected entry: field_0x228 of
  * lbl_80584720 gets the index of entry m_entry of page m_page (0x146 when it is not found). */
 void Phase::phaseImpl::SetupLibraryStory() {
-    UnkObject_801E59B8::Instance()->fn_801E5858(UnkObject_801E59B8::MODE_STAGESEQUENCE);
+    UnkObject_801E59B8::Instance()->SetNextMode(UnkObject_801E59B8::MODE_STAGESEQUENCE);
     StageSequence::Manager::SetNextMode(StageSequence::Manager::MODE_FLASHBACK);
     int count = 0;
     int page = 1;
@@ -553,7 +553,7 @@ void Phase::phaseImpl::SetupLibraryStory() {
 /* Prepares the story stage sequence for the last story (field_0x04 of lbl_80584720 = 2, starting
  * at stage 700) and resets the stage records. */
 void Phase::phaseImpl::SetupLastStory() {
-    UnkObject_801E59B8::Instance()->fn_801E5858(UnkObject_801E59B8::MODE_STAGESEQUENCE);
+    UnkObject_801E59B8::Instance()->SetNextMode(UnkObject_801E59B8::MODE_STAGESEQUENCE);
     StageSequence::Manager::SetNextMode(StageSequence::Manager::MODE_STORY);
     lbl_80584720.field_0x04 = 2;
     g_gameState.sequence.Reset();

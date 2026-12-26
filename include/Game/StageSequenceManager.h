@@ -74,9 +74,9 @@ extern UnkGlobal_80584720 lbl_80584720;
 namespace StageSequence {
 
 /* StageSequence::Manager (class name from RTTI, base GameSystem): 0x10-byte GameSystem that
- * UnkObject_801E59B8::fn_801E5860 and fn_801E590C create for MODE_STAGESEQUENCE. Tracks the active
- * sequence mode in field_0x4 (initialized to MODE_NONE) and owns the active StageSequenceBase phase
- * in m_phase. */
+ * UnkObject_801E59B8::ChangeMode creates for MODE_STAGESEQUENCE. Tracks the active sequence mode
+ * in field_0x4 (initialized to MODE_NONE) and owns the active StageSequenceBase phase in
+ * m_phase. */
 class Manager : public GameSystem {
   public:
     /* The sequence modes. The North American Xbox release prints each change as "StageSequenceMode
@@ -107,7 +107,7 @@ class Manager : public GameSystem {
      * 1. */
     virtual int UnkSlot2();
     /* Resets s_nextMode to MODE_NONE, requests MODE_ADVERTISE via
-     * UnkObject_801E59B8::Instance()->fn_801E5840(), and returns true. */
+     * UnkObject_801E59B8::Instance()->SelectStartMode(), and returns true. */
     virtual bool UnkSlot3();
     /* Calls m_phase->UnkSlot2() when m_phase is non-null. */
     virtual void UnkSlot4();

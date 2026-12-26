@@ -105,7 +105,7 @@ int Manager::UnkSlot2() {
 
 bool Manager::UnkSlot3() {
     s_nextMode = MODE_NONE;
-    UnkObject_801E59B8::Instance()->fn_801E5840();
+    UnkObject_801E59B8::Instance()->SelectStartMode();
     return true;
 }
 

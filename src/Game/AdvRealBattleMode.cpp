@@ -722,7 +722,7 @@ void Phase::phaseImpl::UpdateDisplay() {
 /* Starts the one-stage battle sequence (MODE_2P_ONCE) with the selected stage id (name
  * inferred). */
 void Phase::phaseImpl::StartSingleMatch() {
-    UnkObject_801E59B8::Instance()->fn_801E5858(UnkObject_801E59B8::MODE_STAGESEQUENCE);
+    UnkObject_801E59B8::Instance()->SetNextMode(UnkObject_801E59B8::MODE_STAGESEQUENCE);
     StageSequence::Manager::SetNextMode(StageSequence::Manager::MODE_2P_ONCE);
     lbl_80584720.SetField0x0C(s_stageIds[m_settings.Get().matchOption - 1]);
     g_gameState.sequence.Reset();
@@ -731,7 +731,7 @@ void Phase::phaseImpl::StartSingleMatch() {
 
 /* Starts the battle sequence (MODE_2P_THREE) with all three stage ids (name inferred). */
 void Phase::phaseImpl::StartThreeMatches() {
-    UnkObject_801E59B8::Instance()->fn_801E5858(UnkObject_801E59B8::MODE_STAGESEQUENCE);
+    UnkObject_801E59B8::Instance()->SetNextMode(UnkObject_801E59B8::MODE_STAGESEQUENCE);
     StageSequence::Manager::SetNextMode(StageSequence::Manager::MODE_2P_THREE);
     for (int i = 0; i < 3; i++) {
         lbl_80584720.field_0x10[i] = s_stageIds[i];

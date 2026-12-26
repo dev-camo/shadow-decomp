@@ -6,9 +6,9 @@
 #include "layout_check.h"
 
 /* WaitInitialize (class name from RTTI, base GameSystem): the GameSystem that
- * UnkObject_801E59B8::fn_801E5860 and fn_801E590C create for MODE_WAITINIT
- * (Game/WaitInitialize.cpp). It waits 31 frames, then selects the next GameSystem (see UnkSlot2).
- * The size is the one those functions allocate. */
+ * UnkObject_801E59B8::ChangeMode creates for MODE_WAITINIT (Game/WaitInitialize.cpp). It waits
+ * 31 frames, then selects the next GameSystem (see UnkSlot2). The size is the one that function
+ * allocates. */
 class WaitInitialize : public GameSystem {
   public:
     WaitInitialize();
@@ -16,7 +16,7 @@ class WaitInitialize : public GameSystem {
     /* Returns true at once. */
     virtual bool UnkSlot1();
     /* Counts the calls (one a frame). From the 31st on it stores the mode that UnkObject_801E59B8's
-     * fn_801E5850 returns (MODE_ADVERTISE) as the next one (fn_801E5858) and returns 1, which ends
+     * GetStartMode returns (MODE_ADVERTISE) as the next one (SetNextMode) and returns 1, which ends
      * this object; before that it returns 0. */
     virtual int UnkSlot2();
     /* Returns true. */

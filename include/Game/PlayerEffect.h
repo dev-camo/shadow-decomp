@@ -143,7 +143,7 @@ class UnkObject_800A267C {
 
 /* An 8-byte object whose constructor (0x800A26E0) clears both words and whose destructor
  * (0x800A26A4) does nothing (placeholder name). The only call of its accessor (0x801E5BD0) is in
- * fn_801E59C4 (0x801E5B18). The accessor's pointer is in the .sbss of NpcControlSonicType.cpp
+ * CreateSingletons (0x801E5B18). The accessor's pointer is in the .sbss of NpcControlSonicType.cpp
  * (0x805EE310), which does not use the object, so the class derives from the template
  * (Game/Singleton.h). USA (GUPE8P) addresses. */
 class UnkObject_800A26E0 : public Sonicteam::System::Singleton<UnkObject_800A26E0> {
