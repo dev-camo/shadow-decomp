@@ -4233,7 +4233,7 @@ __dt__Q23std72__vector_obj_imp<15ResourceRequest,Q23std28allocator<15ResourceReq
 __data__Q23std72__vector_obj_imp<15ResourceRequest,Q23std28allocator<15ResourceRequest>>Fv = .text:0x8006C138; // type:function size:0x8 scope:weak
 __sinit_ResourceOneFileReq_cpp = .text:0x8006C140; // type:function size:0x3C scope:local
 SelectHandPair__Q26Player12PlayerMotionFi = .text:0x8006C17C; // type:function size:0x4 scope:weak
-SetExternalMotion__Q26Player12PlayerMotionFRC24UnkModelCommand_804CD558f = .text:0x8006C180; // type:function size:0x4 scope:weak
+SetExternalMotion__Q26Player12PlayerMotionFRC14ExternalMotionf = .text:0x8006C180; // type:function size:0x4 scope:weak
 ClearIKTarget__Q26Player12PlayerMotionFQ36Player12PlayerMotion4Limb = .text:0x8006C184; // type:function size:0x4 scope:weak
 SetIKTarget__Q26Player12PlayerMotionFQ36Player12PlayerMotion4LimbRCQ25boost79function1<v,RQ26Player11IKEventArgs,Q23std34allocator<Q25boost13function_base>> = .text:0x8006C188; // type:function size:0x4 scope:weak
 SetIKTarget__Q26Player12PlayerMotionFQ36Player12PlayerMotion4LimbRC8Matrix34 = .text:0x8006C18C; // type:function size:0x4 scope:weak
@@ -6591,7 +6591,7 @@ GetPlayWorks__Q36Player6Shadow10MotionHandFRP14_stMtnPlayWorkRP14_stMtnPlayWork 
 __rf__Q25boost44scoped_ptr<Q36Player6Shadow14MotionHandImpl>CFv = .text:0x800B0428; // type:function size:0x8 scope:weak
 FindNodeMatrix__Q36Player6Shadow10MotionHandFi = .text:0x800B0430; // type:function size:0x6C
 SetRequestedFrame__Q36Player6Shadow10MotionHandFf = .text:0x800B049C; // type:function size:0x34
-SetExternalMotion__Q36Player6Shadow10MotionHandFRC24UnkModelCommand_804CD558f = .text:0x800B04D0; // type:function size:0x24
+SetExternalMotion__Q36Player6Shadow10MotionHandFRC14ExternalMotionf = .text:0x800B04D0; // type:function size:0x24
 SetMotion__Q36Player6Shadow10MotionHandFQ46Player6Shadow10MotionHand5Statef = .text:0x800B04F4; // type:function size:0x54
 SelectPair__Q36Player6Shadow10MotionHandFi = .text:0x800B0548; // type:function size:0x24
 CollectClumps__Q36Player6Shadow10MotionHandFRQ23std32vector<Pv,Q23std13allocator<Pv>> = .text:0x800B056C; // type:function size:0x24
@@ -6606,7 +6606,7 @@ LoadResources__Q36Player6Shadow14MotionHandImplFv = .text:0x800B07CC; // type:fu
 ApplyPendingMotion__Q36Player6Shadow14MotionHandImplFv = .text:0x800B09A0; // type:function size:0x14C
 Hide__Q36Player6Shadow14MotionHandImplFv = .text:0x800B0AEC; // type:function size:0x78
 Show__Q36Player6Shadow14MotionHandImplFv = .text:0x800B0B64; // type:function size:0x44
-SetExternalMotion__Q36Player6Shadow14MotionHandImplFRC24UnkModelCommand_804CD558f = .text:0x800B0BA8; // type:function size:0xD8
+SetExternalMotion__Q36Player6Shadow14MotionHandImplFRC14ExternalMotionf = .text:0x800B0BA8; // type:function size:0xD8
 SelectPair__Q36Player6Shadow14MotionHandImplFi = .text:0x800B0C80; // type:function size:0x148
 CollectClumps__Q36Player6Shadow14MotionHandImplFRQ23std32vector<Pv,Q23std13allocator<Pv>> = .text:0x800B0DC8; // type:function size:0x60
 UpdateModels__Q36Player6Shadow14MotionHandImplFv = .text:0x800B0E28; // type:function size:0x118
@@ -6714,7 +6714,7 @@ assign_to_own__Q25boost79function1<v,RQ26Player11IKEventArgs,Q23std34allocator<Q
 SetIKTarget__Q36Player6Shadow12ShadowMotionFQ36Player12PlayerMotion4LimbRC8Matrix34 = .text:0x800B5264; // type:function size:0x54
 Clear__41CallbackHolder<v,RQ26Player11IKEventArgs>Fv = .text:0x800B52B8; // type:function size:0x30 scope:weak
 ClearIKTarget__Q36Player6Shadow12ShadowMotionFQ36Player12PlayerMotion4Limb = .text:0x800B52E8; // type:function size:0x5C
-SetExternalMotion__Q36Player6Shadow12ShadowMotionFRC24UnkModelCommand_804CD558f = .text:0x800B5344; // type:function size:0x70
+SetExternalMotion__Q36Player6Shadow12ShadowMotionFRC14ExternalMotionf = .text:0x800B5344; // type:function size:0x70
 SelectHandPair__Q36Player6Shadow12ShadowMotionFi = .text:0x800B53B4; // type:function size:0x2C
 Hide__Q36Player6Shadow12ShadowMotionFv = .text:0x800B53E0; // type:function size:0xAC
 Show__Q36Player6Shadow12ShadowMotionFv = .text:0x800B548C; // type:function size:0xAC
@@ -16201,7 +16201,7 @@ __ct<15CollisionEffect>__Q25boost29shared_ptr<15CollisionEffect>FP15CollisionEff
 __ct<P15CollisionEffect,Q25boost34checked_deleter<15CollisionEffect>>__Q35boost6detail12shared_countFP15CollisionEffectQ25boost34checked_deleter<15CollisionEffect> = .text:0x801BC6C0; // type:function size:0x9C scope:local
 fn_801BC3F8__Q27Vehicle15TVehicleCarMoveFv = .text:0x801BC75C; // type:function size:0x8C
 fn_801BC484__Q27Vehicle15TVehicleCarMoveFf = .text:0x801BC7E8; // type:function size:0x41C
-__ct__Q26Player24SetExternalMotionCommandFRC24UnkModelCommand_804CD558fi = .text:0x801BCC04; // type:function size:0x6C scope:weak
+__ct__Q26Player24SetExternalMotionCommandFRC14ExternalMotionfi = .text:0x801BCC04; // type:function size:0x6C scope:weak
 fn_801BC90C__Q27Vehicle15TVehicleCarMoveFf = .text:0x801BCC70; // type:function size:0x54C
 fn_801BCE58__Q27Vehicle15TVehicleCarMoveFv = .text:0x801BD1BC; // type:function size:0x9C
 fn_801BCEF4__Q27Vehicle15TVehicleCarMoveFPQ27Vehicle24UnkCarMoveWheel_801BF774PC7Vector3PC7Vector3f = .text:0x801BD258; // type:function size:0x1D4

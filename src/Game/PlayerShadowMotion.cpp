@@ -336,10 +336,10 @@ void ShadowMotion::SelectHandPair(int pair) {
     }
 }
 
-void ShadowMotion::SetExternalMotion(const UnkModelCommand_804CD558 &motion, float blendFrames) {
+void ShadowMotion::SetExternalMotion(const ExternalMotion &motion, float blendFrames) {
     SetMotion(STATE_EXTERNAL, blendFrames);
     m_blendFrames = blendFrames;
-    m_requestedMotions[0] = motion.field_0x0;
+    m_requestedMotions[0] = motion.body;
     if (m_motionHand != 0) {
         m_motionHand->SetExternalMotion(motion, blendFrames);
     }

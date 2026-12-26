@@ -1,7 +1,7 @@
 #ifndef GAME_VEHICLEMODEL_H
 #define GAME_VEHICLEMODEL_H
 
-#include "Game/UnkModelCommand_804CD558.h"
+#include "Game/ExternalMotion.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/function.hpp"
 #include "boost/scoped_ptr.hpp"
@@ -61,21 +61,21 @@ struct VehicleModelPartDesc {
 };
 CHECK_SIZEOF(VehicleModelPartDesc, 0x14);
 
-/* The model descriptor (0x1C bytes). parts/partCount are the clumps and their count; nodeIds
- * has the ids of nodeCount frames of the first clump, which the model looks up (the North American
- * Xbox release prints one that is not there as NodeID, 0x24A040). commands has one command entry
- * per motion; it may be null (no commands). The model keeps the pointer without copying the table
- * (USA (GUPE8P) 0x8023043C-0x80230440), so a table must stay alive as long as the model and have an
- * entry for every motion index the model plays. Only when it is set does the constructor compute
- * the resource offset added to the commands: ResourceManager::GetMotionId's result for
- * commandResourceIndex less commandBaseId. The bird vehicles' models and Vehicle::WalkerModelImpl
- * each pass their own static descriptor. */
+/* The model descriptor (0x1C bytes). parts/partCount are the clumps and their count; nodeIds has
+ * the ids of nodeCount frames of the first clump, which the model looks up (the North American Xbox
+ * release prints one that is not there as NodeID, 0x24A040). commands has the rider's motions for
+ * each motion of the model; it may be null (no commands). The model keeps the pointer without
+ * copying the table (USA (GUPE8P) 0x8023043C-0x80230440), so a table must stay alive as long as the
+ * model and have an entry for every motion index the model plays. Only when it is set does the
+ * constructor compute the resource offset added to the commands: ResourceManager::GetMotionId's
+ * result for commandResourceIndex less commandBaseId. The bird vehicles' models and
+ * Vehicle::WalkerModelImpl each pass their own static descriptor. */
 struct VehicleModelDesc {
     /* 0x00 */ const VehicleModelPartDesc *parts;
     /* 0x04 */ s32 partCount;
     /* 0x08 */ const u32 *nodeIds;
     /* 0x0C */ s32 nodeCount;
-    /* 0x10 */ const UnkModelCommand_804CD558 *commands;
+    /* 0x10 */ const ExternalMotion *commands;
     /* 0x14 */ s32 commandResourceIndex;
     /* 0x18 */ s32 commandBaseId;
 };

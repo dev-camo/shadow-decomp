@@ -1,8 +1,8 @@
 #ifndef GAME_FN_801B982C_H
 #define GAME_FN_801B982C_H
 
+#include "Game/ExternalMotion.h"
 #include "Game/Singleton.h"
-#include "Game/UnkModelCommand_804CD558.h"
 #include <dolphin/types.h>
 #include "layout_check.h"
 
@@ -27,7 +27,7 @@ class Unk801B8828 {
      * in a Player::SetExternalMotionCommand, which takes this type. The result is a static object
      * that the next call overwrites. Unchecked: the resource manager (ResourceManager::Instance)
      * must exist, and the resource is not checked to be loaded. */
-    const UnkModelCommand_804CD558 *fn_801B982C(int index, int slot);
+    const ExternalMotion *fn_801B982C(int index, int slot);
 
     /* Set by fn_801B98F0 once it has requested the resources (name inferred). */
     /* 0x0 */ bool m_loaded;

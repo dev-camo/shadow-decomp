@@ -3,9 +3,9 @@
 
 #include "Game/CharCommand.h"
 #include "Game/EnemyGroup.h"
+#include "Game/ExternalMotion.h"
 #include "Game/PlayerMotion.h"
 #include "Game/PlayerPath.h"
-#include "Game/UnkModelCommand_804CD558.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/weak_ptr.hpp"
 #include <dolphin/types.h>
@@ -468,13 +468,12 @@ CHECK_SIZEOF(SetMotionCommand, 0x1C);
  * by reference (inferred): the model passes the address of its local copy (USA 0x8022FAD0). */
 class SetExternalMotionCommand : public PlayerCommand {
   public:
-    SetExternalMotionCommand(const UnkModelCommand_804CD558 &motion, float blendFrames,
-                             int priority)
+    SetExternalMotionCommand(const ExternalMotion &motion, float blendFrames, int priority)
         : PlayerCommand(0x12A, priority), m_motion(motion), m_blendFrames(blendFrames) {}
     virtual void fn_801D9CFC(boost::weak_ptr<CharInfo> receiver); /* 0x8009A65C */
     virtual std::string fn_801D9CB0() const;                      /* 0x8009A5E4 */
 
-    /* 0x14 */ UnkModelCommand_804CD558 m_motion;
+    /* 0x14 */ ExternalMotion m_motion;
     /* 0x20 */ float m_blendFrames;
 };
 CHECK_SIZEOF(SetExternalMotionCommand, 0x24);

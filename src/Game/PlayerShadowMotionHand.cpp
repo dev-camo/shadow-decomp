@@ -218,7 +218,7 @@ class MotionHandImpl {
         }
         return static_cast<u16>((m_firstMotionId - 1) + id);
     }
-    void SetExternalMotion(const UnkModelCommand_804CD558 &motion, float blendFrames);
+    void SetExternalMotion(const ExternalMotion &motion, float blendFrames);
     void ApplyExternalMotion(u16 leftId, u16 rightId) {
         m_nextState = MotionHand::STATE_EXTERNAL;
         m_requestedState = MotionHand::STATE_EXTERNAL;
@@ -352,8 +352,8 @@ void MotionHandImpl::SelectPair(int pair) {
     }
 }
 
-void MotionHandImpl::SetExternalMotion(const UnkModelCommand_804CD558 &motion, float) {
-    ApplyExternalMotion(static_cast<u16>(motion.field_0x4), static_cast<u16>(motion.field_0x8));
+void MotionHandImpl::SetExternalMotion(const ExternalMotion &motion, float) {
+    ApplyExternalMotion(static_cast<u16>(motion.leftHand), static_cast<u16>(motion.rightHand));
 }
 
 void MotionHandImpl::Show() {
@@ -489,7 +489,7 @@ void MotionHand::SetMotion(State state, float blendFrames) {
     m_impl->SetMotion(state, blendFrames);
 }
 
-void MotionHand::SetExternalMotion(const UnkModelCommand_804CD558 &motion, float blendFrames) {
+void MotionHand::SetExternalMotion(const ExternalMotion &motion, float blendFrames) {
     m_impl->SetExternalMotion(motion, blendFrames);
 }
 

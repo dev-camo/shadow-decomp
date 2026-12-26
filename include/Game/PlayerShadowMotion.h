@@ -105,7 +105,7 @@ class ShadowMotion : public PlayerMotion {
     virtual void SetMotion(State state, float blendFrames);
     virtual void CollectClumps(std::vector<void *> &objects);
     virtual void SelectHandPair(int pair);
-    virtual void SetExternalMotion(const UnkModelCommand_804CD558 &motion, float blendFrames);
+    virtual void SetExternalMotion(const ExternalMotion &motion, float blendFrames);
     virtual void ClearIKTarget(Limb limb);
     virtual void SetIKTarget(Limb limb, const Matrix34 &target);
     virtual void SetIKTarget(Limb limb, const IKEventCallback &callback);
