@@ -25,18 +25,18 @@ ElecRollHexa::ElecRollHexa(Task *parent, SetAdapter *owner) : Gadget(parent, own
     m_model->EnableCollisionSetting("col", m_charInfo);
     boost::weak_ptr<CharaColliAttack> weakAttack = m_model->CreateAttack(0);
     if (boost::shared_ptr<CharaColliAttack> attack = weakAttack.lock()) {
-        attack->fn_80096B64(1, AttackCallback(boost::bind(&ElecRollHexa::fn_80267264, this, _1)));
+        attack->fn_80096B64(1, AttackCallback(boost::bind(&ElecRollHexa::OnAttack, this, _1)));
     }
-    fn_802673E8(m_owner);
+    CopyFromOwner(m_owner);
     //! @bug The first transform reads m_heightOffset at USA (GUPE8P) 0x80267378 before
-    //! fn_80267278 has set it.
+    //! UpdateMotion has set it.
     /* Matching workaround: zeroing the offset adds two instructions to the constructor.
      * Start at the owner's height in portable builds. Revisit if an earlier write is found. */
 #ifndef SHADOW_MATCHING
     m_heightOffset = 0.0f;
 #endif
-    fn_80267334();
-    field_0x48 = 0;
+    UpdateModelMatrix();
+    m_state = 0;
     m_timer = 0.0f;
 }
 
@@ -51,36 +51,36 @@ void ElecRollHexa::UpdateBody(float dt) {
     if (m_model != 0) {
         m_model->Update(dt);
     }
-    switch (field_0x48) {
+    switch (m_state) {
     case 0:
-        fn_80267278();
+        UpdateMotion();
         break;
     case 1:
-        fn_80267164();
+        ShowBreakEffect();
         Deactivate();
         Finish();
         return;
     }
-    fn_80267334();
+    UpdateModelMatrix();
 }
 
 void ElecRollHexa::ResetFromOwner(SetAdapter *owner) {
-    fn_802673E8(owner);
-    fn_80267278();
-    fn_80267334();
+    CopyFromOwner(owner);
+    UpdateMotion();
+    UpdateModelMatrix();
     if (m_model != 0) {
         m_model->UpdateMotion();
         m_model->DrawDebug();
     }
 }
 
-void ElecRollHexa::fn_802673E8(SetAdapter *owner) {
+void ElecRollHexa::CopyFromOwner(SetAdapter *owner) {
     owner->GetPosition(&m_charInfo->m_position);
     owner->GetRotation(&m_charInfo->m_rotation);
     owner->GetParams(&m_rotateSpeed, 4);
 }
 
-void ElecRollHexa::fn_80267334() {
+void ElecRollHexa::UpdateModelMatrix() {
     if (m_model != 0) {
         Matrix34 matrix(Matrix34::Translation(Vector3(m_charInfo->m_position.x,
                                                       m_heightOffset + m_charInfo->m_position.y,
@@ -90,19 +90,19 @@ void ElecRollHexa::fn_80267334() {
     }
 }
 
-void ElecRollHexa::fn_80267278() {
+void ElecRollHexa::UpdateMotion() {
     m_timer += g_gameState.frameTime.field_0x1C;
     m_charInfo->m_rotation.y = m_timer * (m_rotateSpeed * (lbl_805FAD38 / 180.0f));
     const float phase = (m_timer - static_cast<int>(m_timer / 5.0f) * 5.0f) / 5.0f;
     m_heightOffset = 2.5f * std::sin((2.0f * lbl_805FAD38) * phase);
 }
 
-void ElecRollHexa::fn_80267264(SonicteamUSA::System::CharaColli::AttackCallbackParam &param) {
+void ElecRollHexa::OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param) {
     param.field_0x54 = 3;
-    field_0x48 = 1;
+    m_state = 1;
 }
 
-void ElecRollHexa::fn_80267164() {
+void ElecRollHexa::ShowBreakEffect() {
     AudioManager::Instance()->Play(0x7241, 0, 0);
     if (m_model != 0) {
         GadgetBuilder::ModelPartInfo *partInfo = m_model->GetPartInfo(1);

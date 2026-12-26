@@ -21911,12 +21911,12 @@ __ct__Q35boost3_bi58list2<Q35boost3_bi21value<P11ElecFanDraw>,Q25boost6arg<1>>FQ
 Create__12ElecRollHexaFP10SetAdapter = .text:0x802674E0; // type:function size:0x54
 fn_80267134 = .text:0x80267534; // type:function size:0x4
 fn_80267138 = .text:0x80267538; // type:function size:0x2C
-fn_80267164__12ElecRollHexaFv = .text:0x80267564; // type:function size:0xC0
+ShowBreakEffect__12ElecRollHexaFv = .text:0x80267564; // type:function size:0xC0
 __ct<14GadgetCharInfo>__Q25boost21shared_ptr<8CharInfo>FRCQ25boost28shared_ptr<14GadgetCharInfo> = .text:0x80267624; // type:function size:0x40 scope:local
-fn_80267264__12ElecRollHexaFRQ412SonicteamUSA6System10CharaColli19AttackCallbackParam = .text:0x80267664; // type:function size:0x14
-fn_80267278__12ElecRollHexaFv = .text:0x80267678; // type:function size:0xBC
-fn_80267334__12ElecRollHexaFv = .text:0x80267734; // type:function size:0xB4
-fn_802673E8__12ElecRollHexaFP10SetAdapter = .text:0x802677E8; // type:function size:0x58
+OnAttack__12ElecRollHexaFRQ412SonicteamUSA6System10CharaColli19AttackCallbackParam = .text:0x80267664; // type:function size:0x14
+UpdateMotion__12ElecRollHexaFv = .text:0x80267678; // type:function size:0xBC
+UpdateModelMatrix__12ElecRollHexaFv = .text:0x80267734; // type:function size:0xB4
+CopyFromOwner__12ElecRollHexaFP10SetAdapter = .text:0x802677E8; // type:function size:0x58
 ResetFromOwner__12ElecRollHexaFP10SetAdapter = .text:0x80267840; // type:function size:0x54
 UpdateBody__12ElecRollHexaFf = .text:0x80267894; // type:function size:0x88
 __dt__12ElecRollHexaFv = .text:0x8026791C; // type:function size:0x94
