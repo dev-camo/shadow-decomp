@@ -121,11 +121,11 @@ CHECK_SIZEOF(SetTransparentCommand, 0x20);
 
 /* Accelerates the character info (the constructor passes 6 as the command id and copies the vector
  * to 0x14). The constructor is defined in the class: its only copy (0x8006E354) is among the
- * out-of-line copies that follow fn_8006E014, the first of its twelve callers in the link. The
- * ElecFan gadget sends the command to push the character info it blows. The vector is taken by
- * const reference (inferred): where ElecFan scales a vector for it, the original builds the scaled
- * vector into an argument temporary after the allocation, as a reference bound to a by-value
- * expression would. */
+ * out-of-line copies that follow NpcSonicType::RunWithPlayer, the first of its twelve callers in
+ * the link. The ElecFan gadget sends the command to push the character info it blows. The vector is
+ * taken by const reference (inferred): where ElecFan scales a vector for it, the original builds
+ * the scaled vector into an argument temporary after the allocation, as a reference bound to a
+ * by-value expression would. */
 class AccelerateCommand : public CharCommand {
   public:
     AccelerateCommand(const Vector3 &acceleration, int priority)

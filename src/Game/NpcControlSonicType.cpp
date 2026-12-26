@@ -1,7 +1,7 @@
 /* Game/NpcControlSonicType.cpp (filename from RTTI
- * "@unnamed@NpcControlSonicType_cpp@::NpcSonicType", "AttackJump", "WatchJump"). Implements the
- * Sonic-style NPC control (follow, target acquisition, jump-and-attack helpers) and the float
- * clamp/min/max helpers whose first out-of-line copies land here.
+ * "@unnamed@NpcControlSonicType_cpp@::NpcSonicType", "AttackJump", "WatchJump"). The control Npc of
+ * the NPCs that run, and the tasks that let them jump. The first out-of-line copies of the float
+ * clamp, min and max helpers are here too.
  *
  * Nothing here uses Game/PlayerEffect.h. The original includes it, and ahead of Game/NpcManage.h:
  * the static pointers to the instances of NpcManager and UnkObject_800A26E0 are in this file's
@@ -46,10 +46,10 @@ using Player::Npc::Npc;
 
 namespace {
 
-/* A time between 0 and 1 (placeholder name; UnkFloatList_8006FC34 holds them). It is a class: the
- * vector of these calls its fill (USA (GUPE8P) 0x8007097C) and copy-backward (0x8007099C) helpers
- * out of line from insert, and a vector of plain float expands both. The PS2 release (SLUS-21261)
- * keeps the constructor (0x4A0CA0), which takes no argument and stores 0.
+/* How long a target of one kind has been near the NPC, between 0 and 1 seconds (name inferred). It
+ * is a class: the vector of these calls its fill (USA (GUPE8P) 0x8007097C) and copy-backward
+ * (0x8007099C) helpers out of line from insert, and a vector of plain float expands both. The PS2
+ * release (SLUS-21261) keeps the constructor (0x4A0CA0), which takes no argument and stores 0.
  * Matching workaround: Subtract and Add are inferred, no build has a copy of them. A literal that
  * is passed by reference is an object of its own in .sdata, created where the compiler reads it.
  * The 1.0f of the one call of Min (0x805E3EE0) and one 0.0f for both calls of Max (0x805E3EE4)
@@ -57,9 +57,9 @@ namespace {
  * functions that stand before its definition, in reverse order as for all functions defined in a
  * class. Literals in the callers would stand behind the pointer, one for each call, and a float
  * variable with the value 0 is in .sbss. Revisit if the original class is identified. */
-class UnkFloat_8006FC34 {
+class TargetTimer {
   public:
-    UnkFloat_8006FC34() : m_value(0.0f) {}
+    TargetTimer() : m_value(0.0f) {}
 
     void Subtract(float time) {
         m_value -= time;
@@ -73,26 +73,30 @@ class UnkFloat_8006FC34 {
 
     /* 0x0 */ float m_value;
 };
-CHECK_SIZEOF(UnkFloat_8006FC34, 0x4);
+CHECK_SIZEOF(TargetTimer, 0x4);
 
-/* Placeholder wrapper around a vector of times (AddZeros and m_data names inferred from body). */
-class UnkFloatList_8006FC34 {
+/* One timer for each kind of target (names inferred). */
+class TargetTimerList {
   public:
-    UnkFloatList_8006FC34();
-    ~UnkFloatList_8006FC34();
+    TargetTimerList();
+    ~TargetTimerList();
 
     void AddZeros(int count);
-    UnkFloat_8006FC34 &operator[](int index);
+    TargetTimer &operator[](int index);
     float UnkDeadStripped_8006FA70(int index);
 
-    /* 0x0 */ std::vector<UnkFloat_8006FC34> m_data;
+    /* 0x0 */ std::vector<TargetTimer> m_data;
 };
-CHECK_SIZEOF(UnkFloatList_8006FC34, 0xC);
+CHECK_SIZEOF(TargetTimerList, 0xC);
 
-/* Self-owning child Task attached to npc->m_controller that mirrors a followed player's jump hold
- * duration and deletes itself via m_flags |= 1 (requires non-null npc; member names inferred). */
+/* WatchJump (class name from RTTI, with Task as its only base): lets the NPC jump after delay
+ * seconds, and lets it hold the jump as long as target, the player that it follows, does. Without a
+ * target the NPC holds the jump until it lands. The task is a child of the NPC's controller. Member
+ * names are inferred. */
 class WatchJump : public Task {
   public:
+    enum State { STATE_WAIT, STATE_JUMP };
+
     WatchJump(const boost::shared_ptr<Npc> &npc, const boost::weak_ptr<PlayerBase> &target,
               float delay);
     virtual ~WatchJump();
@@ -103,7 +107,7 @@ class WatchJump : public Task {
     /* 0x38 */ float m_delay;
     /* 0x3C */ float m_holdTime;
     /* 0x40 */ bool m_watching;
-    /* 0x44 */ int m_state;
+    /* 0x44 */ int m_state; /* a State */
 };
 CHECK_SIZEOF(WatchJump, 0x48);
 
@@ -113,7 +117,7 @@ WatchJump::WatchJump(const boost::shared_ptr<Npc> &npc, const boost::weak_ptr<Pl
     m_name = "WatchJump";
     m_holdTime = 0.0f;
     m_watching = true;
-    m_state = 0;
+    m_state = STATE_WAIT;
 }
 
 WatchJump::~WatchJump() {}
@@ -134,7 +138,7 @@ void WatchJump::Update(float dt) {
     }
 
     switch (m_state) {
-    case 0:
+    case STATE_WAIT:
         m_delay -= dt;
         if (m_delay <= 0.0f) {
             m_delay = 0.0f;
@@ -146,7 +150,7 @@ void WatchJump::Update(float dt) {
             }
         }
         break;
-    case 1:
+    case STATE_JUMP:
         m_holdTime -= dt;
         if (m_holdTime <= 0.0f) {
             m_holdTime = 0.0f;
@@ -160,13 +164,16 @@ void WatchJump::Update(float dt) {
     }
 }
 
-/* Self-owning child Task attached to npc->m_controller that performs an attack jump (and optional
- * homing attack) and clears *m_ownerSlot on destruction (requires non-null npc; member names
- * inferred). */
+/* AttackJump (class name from RTTI, with Task as its only base): lets the NPC attack target with a
+ * jump. It starts with a StartJumpCommand unless homing is set and the NPC has the ability
+ * HomingAttack already. When the NPC falls, the task sends a HomingAttackCommand if homing is set,
+ * and ends. With a time that is not negative it ends after this time and lets go of the jump. It
+ * also ends when the target is lost. While it exists, *ownerSlot points to it. The task is a child
+ * of the controller of the NPC. Member names are inferred. */
 class AttackJump : public Task {
   public:
     AttackJump(AttackJump **ownerSlot, const boost::shared_ptr<Npc> &npc,
-               const boost::weak_ptr<Target> &target, float timer, bool homing);
+               const boost::weak_ptr<Target> &target, float time, bool homing);
     virtual ~AttackJump();
     virtual void Update(float dt);
 
@@ -175,13 +182,13 @@ class AttackJump : public Task {
     /* 0x34 */ boost::weak_ptr<Target> m_target;
     /* 0x3C */ float m_timer;
     /* 0x40 */ bool m_homing;
-    /* 0x44 */ int m_state;
+    /* 0x44 */ int m_state; /* always 0, nothing reads it */
 };
 CHECK_SIZEOF(AttackJump, 0x48);
 
 AttackJump::AttackJump(AttackJump **ownerSlot, const boost::shared_ptr<Npc> &npc,
-                       const boost::weak_ptr<Target> &target, float timer, bool homing)
-    : Task(npc->m_controller), m_ownerSlot(ownerSlot), m_npc(npc), m_target(target), m_timer(timer),
+                       const boost::weak_ptr<Target> &target, float time, bool homing)
+    : Task(npc->m_controller), m_ownerSlot(ownerSlot), m_npc(npc), m_target(target), m_timer(time),
       m_homing(homing) {
     m_name = "AttackJump";
     if (m_ownerSlot != NULL) {
@@ -224,19 +231,19 @@ void AttackJump::Update(float dt) {
     }
 }
 
-UnkFloatList_8006FC34::UnkFloatList_8006FC34() {
+TargetTimerList::TargetTimerList() {
     m_data.reserve(20);
 }
 
-UnkFloatList_8006FC34::~UnkFloatList_8006FC34() {}
+TargetTimerList::~TargetTimerList() {}
 
-void UnkFloatList_8006FC34::AddZeros(int count) {
+void TargetTimerList::AddZeros(int count) {
     while (count-- > 0) {
-        m_data.push_back(UnkFloat_8006FC34());
+        m_data.push_back(TargetTimer());
     }
 }
 
-UnkFloat_8006FC34 &UnkFloatList_8006FC34::operator[](int index) {
+TargetTimer &TargetTimerList::operator[](int index) {
     return m_data[index];
 }
 
@@ -247,46 +254,100 @@ UnkFloat_8006FC34 &UnkFloatList_8006FC34::operator[](int index) {
  * so a function defined here called the vector's operator[]. The PS2 release (SLUS-21261) has the
  * same order (0x4A0BD0). That it was a member of the list is inferred, and what it did is not
  * known. Revisit if a build that keeps it turns up. */
-float UnkFloatList_8006FC34::UnkDeadStripped_8006FA70(int index) {
+float TargetTimerList::UnkDeadStripped_8006FA70(int index) {
     return m_data[index].m_value;
 }
 
-/* Sonic-style NPC control (class name from RTTI; member names inferred). Constructor leaves
- * m_state, m_goalPos, and m_anchorPos to Initialize (matching the original binary). Update and its
- * helpers require a valid m_npc (and fn_8006F494 requires non-null m_npc->m_target). */
+/* NpcSonicType (class name from RTTI, with Player::Control::ControlBase as its only base): the
+ * control Npc of the NPCs that run. An active NPC follows its player and attacks enemies on the
+ * way; an NPC that is not active stays at its start position. The names of the members and
+ * functions are inferred.
+ *
+ * The control does not check that the player is a Player::Npc::Npc and that its m_target is set.
+ * The constructor leaves m_state, m_point and m_startPosition to Initialize. */
 class NpcSonicType : public ControlBase {
   public:
+    enum State {
+        STATE_WAIT,
+        STATE_ATTACK, /* from the start of an attack until the NPC stands or runs again */
+        STATE_MOVE,   /* on the way to m_point */
+        STATE_RUN     /* runs along with the player */
+    };
+
+    enum TargetKind { TARGET_NONE, TARGET_ENEMY, TARGET_OBJECT, TARGET_KIND_COUNT };
+
+    /* The bits of m_flags. */
+    enum Flag {
+        FLAG_TURNING = 0,      /* turns to the player (TurnToPlayer) */
+        FLAG_MAKE_ROOM = 1,    /* walks away from a player that came too close */
+        FLAG_ENEMY_NEAR = 2,   /* the nearest target is an enemy in reach (TARGET_ENEMY) */
+        FLAG_GROUND_ATTACK = 3 /* the next attack is one from the ground, not a jump */
+    };
+
     NpcSonicType(const boost::shared_ptr<PlayerBase> &player);
     virtual ~NpcSonicType();
     virtual void Initialize(Player::Control::Type::Id previousId, const InitializeArgs &args);
     virtual void Finalize(Player::Control::Type::Id nextId);
+    /* Does nothing while the NPC is too far away (HideDistantNpc) or the stage is stopped. When the
+     * NPC is active and its own pad is in use, changes to the control UserInput. */
     virtual void Update(float dt);
 
-    void fn_8006F494(float dt);
-    void fn_8006F41C(float dt);
-    void fn_8006F238(float dt);
-    void fn_8006EEF0();
-    void fn_8006EE70(float dt);
-    void fn_8006E984(float dt);
-    void fn_8006E774(float dt);
-    void fn_8006E6B0(float dt);
-    void fn_8006E654(float dt);
-    void fn_8006E61C(float dt);
-    void fn_8006E4B8(float dt);
-    void fn_8006E014(float dt);
-    void fn_8006DE7C(const boost::shared_ptr<PlayerBase> &target);
+    /* Decides of which kind the target nearest to the NPC is (the bits are those of
+     * Target::m_flags; their exact meanings are unknown).
+     * - TARGET_OBJECT: bit 0x8 or 0x10 is set and the target is within 50 units, or bit 0x200000 or
+     *   0x400000 is set and the target is within its own range.
+     * - TARGET_ENEMY: bit 0x10000, 0x20000 or 0x40000 is set and the target is within 100 units.
+     *   Maria attacks no enemies, and no NPC attacks while NpcManager::m_canAttack is clear or when
+     *   its mission has one enemy left (fn_8020D2A8).
+     *
+     * The timer of this kind goes up and the others go down. After one second the target becomes
+     * m_target. All timers go down while there is no nearest target and in STATE_RUN. */
+    void UpdateTarget(float dt);
+    void DecreaseTimers(float dt);
+    /* For an active NPC: when its player jumps, lets it jump too, 0.05 seconds later in STATE_RUN
+     * and 0.5 seconds later in STATE_MOVE. Changes to STATE_RUN when the player has the status bit
+     * FastRun and there is no m_target. */
+    void WatchPlayer(float dt);
+    /* Sets m_point: the position of m_target, or without one a point beside the player, or the
+     * start position when the NPC is not active. */
+    void UpdateTargetPoint();
+    /* Sets the state with one of the three functions below. */
+    void UpdateState(float dt);
+    /* With an m_target: goes there, and attacks it while FLAG_ENEMY_NEAR is set. Gives the target
+     * up when the timer of its kind has run out. */
+    void UpdateStateWithTarget(float dt);
+    /* Without one, for an active NPC: starts to move when the player is more than 40 or less than
+     * 15 units away, and turns to the player while it waits. Ends STATE_RUN when the square of the
+     * player's input vector is below 0.9. */
+    void UpdateStateActive(float dt);
+    /* Without one, for an NPC that is not active: goes back to its start position when it is more
+     * than 40 units away. */
+    void UpdateStateInactive(float dt);
+    /* Sends the commands that move the NPC in the current state. */
+    void SendCommands(float dt);
+    /* Moves on towards m_point unless an AttackJump is running. */
+    void UpdateAttack(float dt);
+    /* Steers the NPC to m_point, more slowly when it is less than 40 units away. */
+    void MoveToPoint(float dt);
+    /* While the player is ahead, the NPC gets the acceleration of the player when both are on the
+     * ground, else the input of the player. On the ground, but not in a loop, it is also pulled to
+     * m_point. */
+    void RunWithPlayer(float dt);
+    /* Turns a waiting NPC to the player when it looks more than about 70 degrees past it, unless it
+     * has its back to the player and both look the same way. */
+    void TurnToPlayer(const boost::shared_ptr<PlayerBase> &player);
 
     static const char *s_name;
 
-    /* 0x14 */ UnkFloatList_8006FC34 m_timers;
-    /* 0x20 */ int m_targetKind;
+    /* 0x14 */ TargetTimerList m_timers; /* by TargetKind */
+    /* 0x20 */ TargetKind m_targetKind;  /* of m_target */
     /* 0x24 */ boost::weak_ptr<Target> m_target;
     /* 0x2C */ boost::shared_ptr<Npc> m_npc;
     /* 0x34 */ UnkBitFlagWord<u32> m_flags;
-    /* 0x38 */ int m_state;
+    /* 0x38 */ State m_state;
     /* 0x3C */ AttackJump *m_attackJump;
-    /* 0x40 */ Vector3 m_goalPos;
-    /* 0x4C */ Vector3 m_anchorPos;
+    /* 0x40 */ Vector3 m_point; /* where the NPC wants to go */
+    /* 0x4C */ Vector3 m_startPosition;
 };
 CHECK_SIZEOF(NpcSonicType, 0x58);
 
@@ -295,8 +356,8 @@ const char *NpcSonicType::s_name = "NpcSonicType";
 NpcSonicType::NpcSonicType(const boost::shared_ptr<PlayerBase> &player)
     : ControlBase(player, s_name, Player::Control::Type::Npc) {
     m_npc = boost::dynamic_pointer_cast<Npc>(m_player);
-    m_timers.AddZeros(3);
-    m_targetKind = 0;
+    m_timers.AddZeros(TARGET_KIND_COUNT);
+    m_targetKind = TARGET_NONE;
     m_attackJump = NULL;
 }
 
@@ -308,16 +369,16 @@ NpcSonicType::~NpcSonicType() {
 }
 
 void NpcSonicType::Initialize(Player::Control::Type::Id, const InitializeArgs &) {
-    m_goalPos = m_player->m_position;
-    m_anchorPos = m_player->m_position;
+    m_point = m_player->m_position;
+    m_startPosition = m_player->m_position;
     m_flags.Clear();
-    m_state = 0;
+    m_state = STATE_WAIT;
 }
 
 void NpcSonicType::Finalize(Player::Control::Type::Id) {}
 
 void NpcSonicType::Update(float dt) {
-    if (HideDistantNpc(m_npc->m_self, m_anchorPos)) {
+    if (HideDistantNpc(m_npc->m_self, m_startPosition)) {
         return;
     }
     if (g_gameState.currentStage.IsStopped()) {
@@ -328,51 +389,51 @@ void NpcSonicType::Update(float dt) {
         m_npc->m_controller->ChangeControl(args);
         return;
     }
-    fn_8006F494(dt);
-    fn_8006F238(dt);
-    fn_8006EEF0();
-    fn_8006EE70(dt);
-    fn_8006E654(dt);
+    UpdateTarget(dt);
+    WatchPlayer(dt);
+    UpdateTargetPoint();
+    UpdateState(dt);
+    SendCommands(dt);
     NpcManager *manager = NpcManager::Instance();
     manager->m_canAttack = true;
 }
 
-void NpcSonicType::fn_8006F494(float dt) {
+void NpcSonicType::UpdateTarget(float dt) {
     boost::shared_ptr<Target> target = m_npc->m_target->GetNearestTarget().lock();
-    m_flags.Reset(2);
-    if (target && m_state != 3) {
-        int kind = 0;
+    m_flags.Reset(FLAG_ENEMY_NEAR);
+    if (target && m_state != STATE_RUN) {
+        TargetKind kind = TARGET_NONE;
         u32 flags = target->m_flags;
         if (flags & 0x18) {
             if (DistanceSquared(target->fn_801E73EC(&m_npc->m_position), m_npc->m_position) <
                 2500.0f) {
-                kind = 2;
+                kind = TARGET_OBJECT;
             }
         } else if (flags & 0x600000) {
             float distSq =
                 DistanceSquared(target->fn_801E73EC(&m_npc->m_position), m_npc->m_position);
             float radius = target->m_range;
             if (distSq < radius * radius) {
-                kind = 2;
+                kind = TARGET_OBJECT;
             }
         } else if (flags & 0x70000) {
             if (m_npc->m_character != CHARACTER_MARIA && NpcManager::Instance()->m_canAttack &&
                 fn_8020D2A8(m_npc->GetMissionType()) != 1) {
                 if (DistanceSquared(target->fn_801E73EC(&m_npc->m_position), m_npc->m_position) <
                     10000.0f) {
-                    kind = 1;
-                    m_flags.Set(2);
+                    kind = TARGET_ENEMY;
+                    m_flags.Set(FLAG_ENEMY_NEAR);
                 }
             }
         }
 
-        for (int i = 0; i < 3; i++) {
+        for (int i = 0; i < TARGET_KIND_COUNT; i++) {
             if (i != kind) {
                 m_timers[i].Subtract(dt);
             }
         }
-        if (kind != 0) {
-            UnkFloat_8006FC34 &timer = m_timers[kind];
+        if (kind != TARGET_NONE) {
+            TargetTimer &timer = m_timers[kind];
             timer.Add(dt);
             if (timer.m_value >= 1.0f) {
                 m_target = target;
@@ -380,29 +441,29 @@ void NpcSonicType::fn_8006F494(float dt) {
             }
         }
     } else {
-        fn_8006F41C(dt);
+        DecreaseTimers(dt);
     }
 }
 
-void NpcSonicType::fn_8006F41C(float dt) {
-    for (int i = 0; i < 3; i++) {
+void NpcSonicType::DecreaseTimers(float dt) {
+    for (int i = 0; i < TARGET_KIND_COUNT; i++) {
         m_timers[i].Subtract(dt);
     }
 }
 
-void NpcSonicType::fn_8006F238(float) {
-    boost::shared_ptr<PlayerBase> target = m_npc->GetFollowTarget().lock();
-    if (m_npc->IsActive() && target) {
-        Player::PlayerHistoryRecord *cur = target->m_history->GetRecord(0);
-        Player::PlayerHistoryRecord *prev = target->m_history->GetRecord(1);
-        if (cur->status.Test(Player::PlayerStatus::Jump) &&
-            !prev->status.Test(Player::PlayerStatus::Jump)) {
+void NpcSonicType::WatchPlayer(float) {
+    boost::shared_ptr<PlayerBase> player = m_npc->GetFollowTarget().lock();
+    if (m_npc->IsActive() && player) {
+        Player::PlayerHistoryRecord *current = player->m_history->GetRecord(0);
+        Player::PlayerHistoryRecord *previous = player->m_history->GetRecord(1);
+        if (current->status.Test(Player::PlayerStatus::Jump) &&
+            !previous->status.Test(Player::PlayerStatus::Jump)) {
             float delay;
             switch (m_state) {
-            case 2:
+            case STATE_MOVE:
                 delay = 0.5f;
                 break;
-            case 3:
+            case STATE_RUN:
                 delay = 0.05f;
                 break;
             default:
@@ -410,90 +471,90 @@ void NpcSonicType::fn_8006F238(float) {
                 break;
             }
             if (delay >= 0.0f) {
-                new WatchJump(m_npc, target, delay);
+                new WatchJump(m_npc, player, delay);
             }
         }
-        if (!fn_801E7094(m_target) && target->m_status.Test(Player::PlayerStatus::FastRun)) {
-            m_state = 3;
+        if (!fn_801E7094(m_target) && player->m_status.Test(Player::PlayerStatus::FastRun)) {
+            m_state = STATE_RUN;
         }
     }
 }
 
-void NpcSonicType::fn_8006EEF0() {
+void NpcSonicType::UpdateTargetPoint() {
     if (fn_801E7094(m_target)) {
-        m_goalPos = m_target.lock()->fn_801E73EC(&m_npc->m_position);
+        m_point = m_target.lock()->fn_801E73EC(&m_npc->m_position);
         return;
     }
     if (m_npc->IsActive()) {
-        boost::shared_ptr<PlayerBase> target = m_npc->GetFollowTarget().lock();
-        if (!target) {
+        boost::shared_ptr<PlayerBase> player = m_npc->GetFollowTarget().lock();
+        if (!player) {
             return;
         }
-        Vector3 up(target->GetUp());
-        Vector3 fwd(target->GetForward());
-        Vector3 right(Cross(fwd, up).Normalized());
-        Vector3 base(target->m_position + up * 0.0f);
-        if (Dot(right, m_npc->m_position - target->m_position) >= 0.0f) {
+        Vector3 up(player->GetUp());
+        Vector3 forward(player->GetForward());
+        Vector3 right(Cross(forward, up).Normalized());
+        Vector3 base(player->m_position + up * 0.0f);
+        if (Dot(right, m_npc->m_position - player->m_position) >= 0.0f) {
             base += right * 10.0f;
         } else {
             base -= right * 10.0f;
         }
 
-        Vector3 diff(m_goalPos - base);
-        float proj = Dot(diff, up);
-        if (proj < 0.0f) {
-            diff -= up * proj;
-        } else if (proj > MetersToUnits(1.0f)) {
-            diff -= up * (proj - MetersToUnits(1.0f));
+        Vector3 offset(m_point - base);
+        float height = Dot(offset, up);
+        if (height < 0.0f) {
+            offset -= up * height;
+        } else if (height > MetersToUnits(1.0f)) {
+            offset -= up * (height - MetersToUnits(1.0f));
         }
 
-        if (diff.LengthSquared() > 625.0f) {
-            diff = diff.Normalized() * 25.0f;
+        if (offset.LengthSquared() > 625.0f) {
+            offset = offset.Normalized() * 25.0f;
         }
-        m_goalPos = base + diff;
+        m_point = base + offset;
 
-        diff = m_goalPos - target->m_position;
-        if (diff.LengthSquared() < 400.0f) {
-            diff = diff.Normalized() * 20.0f;
-            m_goalPos = target->m_position + diff;
+        offset = m_point - player->m_position;
+        if (offset.LengthSquared() < 400.0f) {
+            offset = offset.Normalized() * 20.0f;
+            m_point = player->m_position + offset;
         }
     } else {
-        m_goalPos = m_anchorPos;
+        m_point = m_startPosition;
     }
 }
 
-void NpcSonicType::fn_8006EE70(float dt) {
+void NpcSonicType::UpdateState(float dt) {
     if (fn_801E7094(m_target)) {
-        fn_8006E984(dt);
+        UpdateStateWithTarget(dt);
     } else if (m_npc->IsActive()) {
-        fn_8006E774(dt);
+        UpdateStateActive(dt);
     } else {
-        fn_8006E6B0(dt);
+        UpdateStateInactive(dt);
     }
 }
 
-void NpcSonicType::fn_8006E984(float) {
-    Vector3 diff(m_goalPos - m_npc->m_position);
-    Vector3 perp, par;
-    fn_8040F990(&par, &perp, diff, m_npc->GetUp());
-    float totalDist = diff.Length();
-    float horizDist = perp.Length();
-    float vertDist = par.Length();
+void NpcSonicType::UpdateStateWithTarget(float) {
+    Vector3 offset(m_point - m_npc->m_position);
+    Vector3 horizontal, vertical;
+    fn_8040F990(&vertical, &horizontal, offset, m_npc->GetUp());
+    float distance = offset.Length();
+    float horizontalDistance = horizontal.Length();
+    float verticalDistance = vertical.Length();
 
     if (m_timers[m_targetKind].m_value <= 0.0f) {
-        m_state = 0;
-        m_targetKind = 0;
+        m_state = STATE_WAIT;
+        m_targetKind = TARGET_NONE;
         m_target.reset();
         return;
     }
 
     switch (m_state) {
-    case 0:
-        if (totalDist > 1.0f) {
-            m_state = 2;
+    case STATE_WAIT:
+        if (distance > 1.0f) {
+            m_state = STATE_MOVE;
         }
         break;
-    case 1:
+    case STATE_ATTACK:
         if (m_attackJump != NULL) {
             break;
         }
@@ -505,186 +566,186 @@ void NpcSonicType::fn_8006E984(float) {
             m_npc->m_executer->IsBehavior(Player::Behavior::Type::Landing) ||
             m_npc->m_executer->IsBehavior(Player::Behavior::Type::Idle)) {
             if (m_npc->m_character == CHARACTER_MARIA || fn_8040EE90() < 0.5f) {
-                m_flags.Set(3);
+                m_flags.Set(FLAG_GROUND_ATTACK);
             } else {
-                m_flags.Reset(3);
+                m_flags.Reset(FLAG_GROUND_ATTACK);
             }
-            m_state = 2;
+            m_state = STATE_MOVE;
         }
         break;
-    case 2:
-        if (m_flags.Test(2)) {
-            if (horizDist < 70.0f && lbl_804F1834[m_npc->GetCharacter()].field_0x8 != 0) {
+    case STATE_MOVE:
+        if (m_flags.Test(FLAG_ENEMY_NEAR)) {
+            if (horizontalDistance < 70.0f && lbl_804F1834[m_npc->GetCharacter()].field_0x8 != 0) {
                 new AttackJump(&m_attackJump, m_npc, m_target, -1.0f, true);
-                m_state = 1;
-            } else if (m_flags.Test(3)) {
+                m_state = STATE_ATTACK;
+            } else if (m_flags.Test(FLAG_GROUND_ATTACK)) {
                 if (m_npc->m_status.Test(Player::PlayerStatus::OnGround)) {
-                    if (vertDist >= 20.0f) {
-                        m_flags.Reset(3);
-                    } else if (horizDist < 30.0f) {
+                    if (verticalDistance >= 20.0f) {
+                        m_flags.Reset(FLAG_GROUND_ATTACK);
+                    } else if (horizontalDistance < 30.0f) {
                         m_npc->ReceiveCommand(new StartAttackCommand(4));
-                        m_state = 1;
+                        m_state = STATE_ATTACK;
                     }
                 }
-            } else if (horizDist < 30.0f) {
-                float timer = 0.25f * (vertDist / 20.0f);
-                new AttackJump(&m_attackJump, m_npc, m_target, timer, false);
-                m_state = 1;
+            } else if (horizontalDistance < 30.0f) {
+                float time = 0.25f * (verticalDistance / 20.0f);
+                new AttackJump(&m_attackJump, m_npc, m_target, time, false);
+                m_state = STATE_ATTACK;
             }
-        } else if (horizDist < 1.0f) {
-            if (vertDist > 10.0f) {
+        } else if (horizontalDistance < 1.0f) {
+            if (verticalDistance > 10.0f) {
                 new WatchJump(m_npc, boost::weak_ptr<PlayerBase>(), 0.0f);
             }
-            m_state = 0;
+            m_state = STATE_WAIT;
         }
         break;
-    case 3:
+    case STATE_RUN:
     default:
-        m_state = 0;
+        m_state = STATE_WAIT;
         break;
     }
 }
 
-void NpcSonicType::fn_8006E774(float) {
-    boost::shared_ptr<PlayerBase> target = m_npc->GetFollowTarget().lock();
-    if (!target) {
+void NpcSonicType::UpdateStateActive(float) {
+    boost::shared_ptr<PlayerBase> player = m_npc->GetFollowTarget().lock();
+    if (!player) {
         return;
     }
     switch (m_state) {
-    case 0: {
-        Vector3 diff(target->m_position - m_npc->m_position);
-        fn_8040F990(NULL, &diff, diff, m_npc->GetUp());
-        float dist = diff.Length();
-        if (dist > 40.0f) {
-            m_state = 2;
+    case STATE_WAIT: {
+        Vector3 offset(player->m_position - m_npc->m_position);
+        fn_8040F990(NULL, &offset, offset, m_npc->GetUp());
+        float distance = offset.Length();
+        if (distance > 40.0f) {
+            m_state = STATE_MOVE;
         }
-        if (dist < 15.0f) {
-            m_state = 2;
-            m_flags.Set(1);
+        if (distance < 15.0f) {
+            m_state = STATE_MOVE;
+            m_flags.Set(FLAG_MAKE_ROOM);
         }
-        fn_8006DE7C(target);
+        TurnToPlayer(player);
         break;
     }
-    case 1:
-        m_state = 0;
+    case STATE_ATTACK:
+        m_state = STATE_WAIT;
         break;
-    case 2: {
-        Vector3 diff(m_goalPos - m_npc->m_position);
-        Vector3 par;
-        fn_8040F990(&par, &diff, diff, m_npc->GetUp());
-        float dist = diff.Length();
-        if (m_flags.Test(1)) {
-            if (dist < 1.0f) {
-                m_flags.Reset(1);
+    case STATE_MOVE: {
+        Vector3 offset(m_point - m_npc->m_position);
+        Vector3 vertical;
+        fn_8040F990(&vertical, &offset, offset, m_npc->GetUp());
+        float distance = offset.Length();
+        if (m_flags.Test(FLAG_MAKE_ROOM)) {
+            if (distance < 1.0f) {
+                m_flags.Reset(FLAG_MAKE_ROOM);
             }
-        } else if (dist < 5.0f && dist > 0.0f) {
-            m_state = 0;
+        } else if (distance < 5.0f && distance > 0.0f) {
+            m_state = STATE_WAIT;
         }
         break;
     }
-    case 3:
+    case STATE_RUN:
     default:
-        if (target->m_history->GetRecord(0)->inputVector.LengthSquared() < 0.9f) {
-            m_state = 2;
+        if (player->m_history->GetRecord(0)->inputVector.LengthSquared() < 0.9f) {
+            m_state = STATE_MOVE;
         }
         break;
     }
 }
 
-void NpcSonicType::fn_8006E6B0(float) {
-    Vector3 diff(m_goalPos - m_npc->m_position);
-    fn_8040F990(NULL, &diff, diff, m_npc->GetUp());
-    float dist = diff.Length();
+void NpcSonicType::UpdateStateInactive(float) {
+    Vector3 offset(m_point - m_npc->m_position);
+    fn_8040F990(NULL, &offset, offset, m_npc->GetUp());
+    float distance = offset.Length();
     switch (m_state) {
-    case 0:
-        if (dist > 40.0f) {
-            m_state = 2;
+    case STATE_WAIT:
+        if (distance > 40.0f) {
+            m_state = STATE_MOVE;
         }
         break;
-    case 2:
-        if (dist < 1.0f) {
-            m_state = 0;
+    case STATE_MOVE:
+        if (distance < 1.0f) {
+            m_state = STATE_WAIT;
         }
         break;
-    case 1:
-    case 3:
+    case STATE_ATTACK:
+    case STATE_RUN:
     default:
-        m_state = 0;
+        m_state = STATE_WAIT;
         break;
     }
 }
 
-void NpcSonicType::fn_8006E654(float dt) {
+void NpcSonicType::SendCommands(float dt) {
     switch (m_state) {
-    case 0:
+    case STATE_WAIT:
         break;
-    case 1:
-        fn_8006E61C(dt);
+    case STATE_ATTACK:
+        UpdateAttack(dt);
         break;
-    case 2:
-        fn_8006E4B8(dt);
+    case STATE_MOVE:
+        MoveToPoint(dt);
         break;
-    case 3:
-        fn_8006E014(dt);
+    case STATE_RUN:
+        RunWithPlayer(dt);
         break;
     }
 }
 
-void NpcSonicType::fn_8006E61C(float dt) {
+void NpcSonicType::UpdateAttack(float dt) {
     if (m_npc && m_attackJump == NULL) {
-        fn_8006E4B8(dt);
+        MoveToPoint(dt);
     }
 }
 
-void NpcSonicType::fn_8006E4B8(float) {
+void NpcSonicType::MoveToPoint(float) {
     if (!m_npc) {
         return;
     }
-    Vector3 dir(m_goalPos - m_npc->m_position);
-    fn_8040F990(NULL, &dir, dir, m_npc->GetUp());
-    float dist = dir.Length();
-    dir.Normalize();
-    if (dist < 40.0f) {
-        dir *= dist / 40.0f;
+    Vector3 direction(m_point - m_npc->m_position);
+    fn_8040F990(NULL, &direction, direction, m_npc->GetUp());
+    float distance = direction.Length();
+    direction.Normalize();
+    if (distance < 40.0f) {
+        direction *= distance / 40.0f;
     }
-    float minLen = 0.152344f;
+    float minLength = 0.152344f;
     if (m_npc->m_status.Test(Player::PlayerStatus::OnGround)) {
-        if (m_flags.Test(2)) {
-            minLen = 1.0f;
+        if (m_flags.Test(FLAG_ENEMY_NEAR)) {
+            minLength = 1.0f;
         } else if (fn_801E7094(m_target)) {
-            minLen = 0.85f;
+            minLength = 0.85f;
         }
     }
-    if (dir.LengthSquared() < minLen * minLen) {
-        dir = dir.Normalized() * minLen;
+    if (direction.LengthSquared() < minLength * minLength) {
+        direction = direction.Normalized() * minLength;
     }
-    m_npc->ReceiveCommand(new AccelerateInputCommand(dir, 4));
+    m_npc->ReceiveCommand(new AccelerateInputCommand(direction, 4));
 }
 
-void NpcSonicType::fn_8006E014(float dt) {
-    boost::shared_ptr<PlayerBase> target = m_npc->GetFollowTarget().lock();
-    if (!m_npc->IsHidden() && target) {
-        Vector3 diff(target->m_position - m_npc->m_position);
-        float dot = Dot(target->GetForward(), diff.Normalized());
+void NpcSonicType::RunWithPlayer(float dt) {
+    boost::shared_ptr<PlayerBase> player = m_npc->GetFollowTarget().lock();
+    if (!m_npc->IsHidden() && player) {
+        Vector3 offset(player->m_position - m_npc->m_position);
+        float dot = Dot(player->GetForward(), offset.Normalized());
         if (dot > 0.26f) {
             float t = (dot - 0.26f) / 0.74f;
             t += 0.5f;
             t = Clamp(t, 0.0f, 1.0f);
             t = pow(static_cast<double>(t), 0.5);
 
-            Player::PlayerHistoryRecord *rec = target->m_history->GetRecord(0);
+            Player::PlayerHistoryRecord *record = player->m_history->GetRecord(0);
             if (m_npc->m_status.Test(Player::PlayerStatus::OnGround) &&
-                rec->status.Test(Player::PlayerStatus::OnGround)) {
-                Vector3 accel(rec->acceleration - target->m_gravity);
-                accel *= t;
-                m_npc->ReceiveCommand(new AccelerateCommand(accel, 4));
-                TurnToDirection(m_npc, accel.Normalized(), 10.0f * dt);
+                record->status.Test(Player::PlayerStatus::OnGround)) {
+                Vector3 acceleration(record->acceleration - player->m_gravity);
+                acceleration *= t;
+                m_npc->ReceiveCommand(new AccelerateCommand(acceleration, 4));
+                TurnToDirection(m_npc, acceleration.Normalized(), 10.0f * dt);
             } else {
-                m_npc->ReceiveCommand(new AccelerateInputCommand(rec->inputVector, 4));
+                m_npc->ReceiveCommand(new AccelerateInputCommand(record->inputVector, 4));
             }
             if (m_npc->m_status.Test(Player::PlayerStatus::OnGround) &&
                 !m_npc->m_touchFlags.Test(Player::PlayerTouch::Loop)) {
-                Vector3 pull(m_goalPos - m_npc->m_position);
+                Vector3 pull(m_point - m_npc->m_position);
                 fn_8040F990(NULL, &pull, pull, m_npc->GetUp());
                 m_npc->ReceiveCommand(new AccelerateCommand(pull * 25.0f, 4));
             }
@@ -692,22 +753,22 @@ void NpcSonicType::fn_8006E014(float dt) {
     }
 }
 
-void NpcSonicType::fn_8006DE7C(const boost::shared_ptr<PlayerBase> &target) {
-    if (!m_npc->IsHidden() && target) {
-        Vector3 dir((target->m_position - m_npc->m_position).Normalized());
-        Vector3 targetFwd(target->GetForward());
-        Vector3 npcFwd(m_npc->GetForward());
-        float dot = Dot(dir, m_npc->GetForward());
+void NpcSonicType::TurnToPlayer(const boost::shared_ptr<PlayerBase> &player) {
+    if (!m_npc->IsHidden() && player) {
+        Vector3 direction((player->m_position - m_npc->m_position).Normalized());
+        Vector3 playerForward(player->GetForward());
+        Vector3 npcForward(m_npc->GetForward());
+        float dot = Dot(direction, m_npc->GetForward());
         if (dot < 0.342f) {
-            m_flags.Set(0);
+            m_flags.Set(FLAG_TURNING);
         } else if (dot > 0.996f) {
-            m_flags.Reset(0);
+            m_flags.Reset(FLAG_TURNING);
         }
-        if (Dot(npcFwd, dir) < 0.0f && Dot(npcFwd, targetFwd) >= 0.0f) {
-            m_flags.Reset(0);
+        if (Dot(npcForward, direction) < 0.0f && Dot(npcForward, playerForward) >= 0.0f) {
+            m_flags.Reset(FLAG_TURNING);
         }
-        if (m_flags.Test(0)) {
-            Vector3 input(dir * 0.1f);
+        if (m_flags.Test(FLAG_TURNING)) {
+            Vector3 input(direction * 0.1f);
             m_npc->ReceiveCommand(new AccelerateInputCommand(input, 4));
         }
     }
