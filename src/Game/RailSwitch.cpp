@@ -7,10 +7,10 @@
  * from the boost headers. */
 #include "Game/RailSwitch.h"
 #include "Game/CharInfo.h"
+#include "Game/CharInfoTable.h"
 #include "Game/ColorARGB.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/PlayerCommands.h"
-#include "Game/UnkCharInfoTable_800DDF20.h"
 #include "Game/fn_80169BB0.h"
 #include "Game/UnkRailRoute_8054B8E0.h"
 #include "Game/AudioManager.h"
@@ -156,8 +156,8 @@ void SetRailSwitch::OnAttack(AttackCallbackParam &param) {
         fn_80169B80(9, &m_charInfo->m_position);
         AudioManager::Instance()->Play(0x7835, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
 
-        UnkCharInfoNode_801DCB14 *node =
-            fn_801DCB14(CharInfoTableSingleton::Instance(), CharInfo::ID_ESCAPE_PLANE_CONTROLLER);
+        CharInfoNode *node =
+            CharInfoTableSingleton::Instance()->Find(CharInfo::ID_ESCAPE_PLANE_CONTROLLER);
         if (node != 0) {
             if (boost::shared_ptr<CharInfo> charInfo = node->charInfo.lock()) {
                 charInfo->ReceiveCommand(new SwitchCommand(m_params.route));

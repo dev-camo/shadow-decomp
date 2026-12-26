@@ -45,7 +45,7 @@
 #include "Game/TGameInfomation.h"
 #include "Game/TPjsEventActionManager.h"
 #include "Game/CharCommandManager.h"
-#include "Game/UnkCharInfoTable_800DDF20.h"
+#include "Game/CharInfoTable.h"
 #include "Game/UnkObject_800B74B4.h"
 #include "Game/AudioManager.h"
 #include "Game/UnkWorld_80021B08.h"
@@ -301,8 +301,7 @@ bool StageManager::stageFinalize() {
     Singleton<CharCommandManager, CreateStatic<CharCommandManager> >::Instance()->fn_801D9E00();
     LandDispManager::FinishAll();
     TaskManager::Instance()->ResetScene();
-    fn_801DCCA8(
-        Singleton<UnkCharInfoTable_800DDF20, CreateStatic<UnkCharInfoTable_800DDF20> >::Instance());
+    Singleton<CharInfoTable, CreateStatic<CharInfoTable> >::Instance()->ClearFound();
     fn_801D2D14(0);
     fn_801D2D14(3);
     EnemyManager::Instance()->Finalize();

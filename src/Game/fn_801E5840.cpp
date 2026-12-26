@@ -16,6 +16,7 @@
 #include <vector>
 #include "Game/Advertise.h"
 #include "Game/BulletManagerTask.h"
+#include "Game/CharInfoTable.h"
 #include "Game/DeltaMorphAnimManagerTask.h"
 #include "Game/EffectManagerPJS.h"
 #include "Game/FrameEffectPool.h"
@@ -44,7 +45,6 @@
 #include "Game/Task.h"
 #include "Game/UnkActor_800740E4.h"
 #include "Game/CharCommandManager.h"
-#include "Game/UnkCharInfoTable_800DDF20.h"
 #include "Game/UnkFileIndex_801E2878.h"
 #include "Game/FileManager.h"
 #include "Game/UnkFollowerManager_80099954.h"

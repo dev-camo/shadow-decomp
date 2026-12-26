@@ -10,6 +10,7 @@
 #include "Game/CharCommand.h"
 #include "Game/CharCommandUnit.h"
 #include "Game/CharInfo.h"
+#include "Game/CharInfoTable.h"
 #include "Game/GadgetCharInfo.h"
 #include "Game/GadgetCommand.h"
 #include "Game/MetersToUnits.h"
@@ -17,7 +18,6 @@
 #include "Game/PathCtrl.h"
 #include "Game/PlayerCommands.h"
 #include "Game/UnkActor_800740E4.h"
-#include "Game/UnkCharInfoTable_800DDF20.h"
 #include "Game/GameState.h"
 #include "Game/UnkRailRoute_8054B8E0.h"
 #include "Game/ResourceManager.h"
@@ -233,7 +233,7 @@ Controller::Controller(Task *parent, boost::shared_ptr<PathObject> object) : Tas
     m_name = s_name;
     m_charInfo =
         CreateGadgetCharInfo(CharInfo::ID_ESCAPE_PLANE_CONTROLLER, CharInfo::CATEGORY_GADGET);
-    fn_801DCD8C(CharInfoTableSingleton::Instance(), m_charInfo);
+    CharInfoTableSingleton::Instance()->Add(m_charInfo);
     m_charInfo->PrepareReceiveCommand();
     m_charInfo->m_commandUnit->m_handler =
         CharCommandHandler(boost::bind(&Controller::OnCommand, this, _1));
@@ -245,7 +245,7 @@ Controller::Controller(Task *parent, boost::shared_ptr<PathObject> object) : Tas
 }
 
 Controller::~Controller() {
-    fn_801DCCF4(CharInfoTableSingleton::Instance(), m_charInfo);
+    CharInfoTableSingleton::Instance()->Remove(m_charInfo);
 
     if (m_pathControl != 0) {
         delete m_pathControl;

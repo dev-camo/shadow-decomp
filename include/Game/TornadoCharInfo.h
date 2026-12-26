@@ -9,8 +9,8 @@
 class Tornado;
 
 /* TornadoCharInfo (class name from RTTI, with CharInfo and GadgetCharInfo as its bases): the
- * 0x70-byte character info that the Tornado gadget registers in the table of the character infos.
- * Only the pointer to the gadget at 0x6C is mapped. */
+ * 0x70-byte character info that the Tornado gadget puts into the table of character infos
+ * (CharInfoTable). Only the pointer to the gadget at 0x6C is mapped. */
 class TornadoCharInfo : public GadgetCharInfo {
   public:
     TornadoCharInfo(Tornado *tornado) : GadgetCharInfo(ID_TORNADO), m_tornado(tornado) {}

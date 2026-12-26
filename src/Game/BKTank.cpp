@@ -19,6 +19,7 @@
 #include "Game/AngleConversion.h"
 #include "Game/BKTankController.h"
 #include "Game/CharInfo.h"
+#include "Game/CharInfoTable.h"
 #include "Game/CharaColliAttack.h"
 #include "Game/EffectElement.h"
 #include "Game/EffectManagerPJS.h"
@@ -27,7 +28,6 @@
 #include "Game/GadgetStageData.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/Target.h"
-#include "Game/UnkCharInfoTable_800DDF20.h"
 #include "Game/UnkEffectParams_8015F0B8.h"
 #include "Game/GadgetCharCollision.h"
 #include "Game/fn_80169BB0.h"
@@ -65,7 +65,7 @@ SetBKTank::~SetBKTank() {}
 
 void SetBKTank::Initialize() {
     m_charInfo = CreateGadgetCharInfo(CharInfo::ID_BK_TANK, CharInfo::CATEGORY_GADGET, "SetBKTank");
-    fn_801DCD8C(CharInfoTableSingleton::Instance(), m_charInfo);
+    CharInfoTableSingleton::Instance()->Add(m_charInfo);
     m_charInfo->m_rotateOrder = 1;
 
     m_model = CreateGadgetModelInfo(RESOURCE_STAGE_GADGET, s_fileName);
@@ -122,7 +122,7 @@ void SetBKTank::Initialize() {
 }
 
 void SetBKTank::UnkSlot3() {
-    fn_801DCCF4(CharInfoTableSingleton::Instance(), m_charInfo);
+    CharInfoTableSingleton::Instance()->Remove(m_charInfo);
 
     boost::shared_ptr<EffectElement> effect;
 

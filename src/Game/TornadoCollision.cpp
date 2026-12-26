@@ -4,10 +4,10 @@
  * "(name inferred)" are not original. Definitions are in reverse address order (deferred inlining
  * emits functions last-defined first). */
 #include "Game/CharInfo.h"
+#include "Game/CharInfoTable.h"
 #include "Game/Gadget.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/TornadoCharInfo.h"
-#include "Game/UnkCharInfoTable_800DDF20.h"
 #include "Game/Player.h"
 #include "Game/TaskManager.h"
 #include "Game/UnkWorld_80021B08.h"
@@ -139,8 +139,7 @@ void TornadoCollision::ProcessHits(float) {
 }
 
 bool TornadoCollision::AddToTornado(boost::shared_ptr<CharInfo> charInfo) {
-    UnkCharInfoNode_801DCB14 *node =
-        fn_801DCB14(CharInfoTableSingleton::Instance(), CharInfo::ID_TORNADO);
+    CharInfoNode *node = CharInfoTableSingleton::Instance()->Find(CharInfo::ID_TORNADO);
 
     while (node != 0) {
         boost::shared_ptr<TornadoCharInfo> tornadoInfo =

@@ -82,9 +82,9 @@ class SetBKTank : public PathObject {
      * its ELEMENT_ACTIVE, and only effects that still exist are changed. */
     virtual void Update(float dt);
     /* Builds the character info (CreateGadgetCharInfo with ID_BK_TANK and "SetBKTank"), adds it to
-     * the shared table (fn_801DCD8C, result unused), sets its word at 0x30 to 1, builds the model
-     * and passes 0 to the model's CreateModel (with 0), SetupMotion, EnableMotionLoop and
-     * RequestMotion; it creates the model's collision 0 for the character info
+     * the table of character infos (CharInfoTable::Add, result unused), sets its m_rotateOrder to
+     * 1, builds the model and passes 0 to the model's CreateModel (with 0), SetupMotion,
+     * EnableMotionLoop and RequestMotion; it creates the model's collision 0 for the character info
      * (EnableCollisionSetting) without testing the result. When that collision (GetCollision) still
      * exists, it calls its UnkSlot20 with 0x100000 and -1; when the attack object that CreateAttack
      * makes for it still exists, it calls its fn_80054DD0 with 1, 1.0f, 1 and callbacks bound to
@@ -97,8 +97,8 @@ class SetBKTank : public PathObject {
      * m_moving and field_0xAB to false and m_stationary to true, resets the state and clears the
      * flags. */
     virtual void Initialize();
-    /* Removes the character info from the shared table (fn_801DCCF4) and clears
-     * ELEMENT_ACTIVE of every effect that still exists. */
+    /* Removes the character info from the table of character infos (CharInfoTable::Remove) and
+     * clears ELEMENT_ACTIVE of every effect that still exists. */
     virtual void UnkSlot3();
     /* When there is a model, places it at the matrix that fn_8015CEA0 builds from the character
      * info; when m_target is not null, moves it to the character info's position. */

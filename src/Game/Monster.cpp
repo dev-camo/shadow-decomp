@@ -3,11 +3,11 @@
  * (deferred inlining emits functions last-defined first). */
 #include "Game/Monster.h"
 #include "Game/CharInfo.h"
+#include "Game/CharInfoTable.h"
 #include "Game/GadgetCollision.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/MetersToUnits.h"
 #include "Game/MonsterControl.h"
-#include "Game/UnkCharInfoTable_800DDF20.h"
 #include "Game/AudioManager.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/ResourceRequest.h"
@@ -72,7 +72,7 @@ Monster::Monster(Task *parent, SetAdapter *owner)
     m_charInfo->m_position = path->GetPosition();
     m_charInfo->m_rotation = m_path.get()->GetRotation(1, 0);
     m_charInfo->m_velocity.Clear();
-    fn_801DCD8C(CharInfoTableSingleton::Instance(), m_charInfo);
+    CharInfoTableSingleton::Instance()->Add(m_charInfo);
 
     m_model = CreateGadgetModelInfo(RESOURCE_STAGE_GADGET, "MONSTER.BIN");
     m_model->CreateModel(0, 0);
@@ -102,7 +102,7 @@ Monster::Monster(Task *parent, SetAdapter *owner)
 }
 
 Monster::~Monster() {
-    fn_801DCCF4(CharInfoTableSingleton::Instance(), m_charInfo);
+    CharInfoTableSingleton::Instance()->Remove(m_charInfo);
 }
 
 extern "C" void fn_801392A0(void) {

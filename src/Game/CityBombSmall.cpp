@@ -8,6 +8,7 @@
 #include "Game/CityBombSmall.h"
 #include "Game/CharCommandUnit.h"
 #include "Game/CharInfo.h"
+#include "Game/CharInfoTable.h"
 #include "Game/CommonBomb.h"
 #include "Game/GadgetCollision.h"
 #include "Game/GadgetTypeInfo.h"
@@ -16,7 +17,6 @@
 #include "Game/Mission.h"
 #include "Game/PlayerCommands.h"
 #include "Game/UnkActor_800740E4.h"
-#include "Game/UnkCharInfoTable_800DDF20.h"
 #include "Game/UnkEffectParams_8015F0B8.h"
 #include "Game/GameState.h"
 #include "Game/SwitchManager.h"
@@ -125,8 +125,7 @@ void CityBombSmall::UpdateBody(float dt) {
     switch (m_state) {
     case STATE_WAITING:
         if (g_gameState.currentStage.stageIndex == 8) {
-            UnkCharInfoNode_801DCB14 *node =
-                fn_801DCB14(CharInfoTableSingleton::Instance(), CharInfo::ID_BK_TANK);
+            CharInfoNode *node = CharInfoTableSingleton::Instance()->Find(CharInfo::ID_BK_TANK);
 
             if (node != 0) {
                 boost::shared_ptr<CharInfo> charInfo = node->charInfo.lock();
