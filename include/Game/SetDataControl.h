@@ -44,8 +44,8 @@ class SetDataControl {
      * FLAG_KEEP_STATE_ON_CONTINUE when flags had it, or else deletes the adapter's state
      * (SetAdapter::DeleteState). Then rebuilds the lists. */
     void Continue();
-    /* Set FLAG_FINISH of every record and finish the gadget, vehicle and enemy tasks (fn_801EB2C4).
-     * The two functions have the same body. */
+    /* Set FLAG_FINISH of every record and finish the gadget, vehicle and enemy tasks
+     * (TaskManager::ResetSetObjects). The two functions have the same body. */
     void FinishForContinue();
     void FinishForRestart();
     /* Copies initialFlags to flags in every record, deletes every adapter's state and rebuilds the

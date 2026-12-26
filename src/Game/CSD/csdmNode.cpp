@@ -294,7 +294,7 @@ void CNode::SetScaleY(f32 scaleY) {
     m_pattern->SetScaleY(scaleY);
 }
 
-void CNode::fn_8036A20C() {
+void CNode::AllocExtraMatrices() {
     u32 flags = GetData()->flags;
 
     GetData()->flags = flags & ~ELEMENT_SCALE_MASK;

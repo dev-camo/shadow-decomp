@@ -435,7 +435,7 @@ void SetDataControl::FinishForRestart() {
     for (int i = 0; i < ADAPTER_COUNT; i++) {
         m_records[i].flags |= SetAdapter::FLAG_FINISH;
     }
-    TaskManager::Instance()->fn_801EB2C4();
+    TaskManager::Instance()->ResetSetObjects();
 }
 
 void SetDataControl::Restart() {
@@ -452,7 +452,7 @@ void SetDataControl::FinishForContinue() {
     for (int i = 0; i < ADAPTER_COUNT; i++) {
         m_records[i].flags |= SetAdapter::FLAG_FINISH;
     }
-    TaskManager::Instance()->fn_801EB2C4();
+    TaskManager::Instance()->ResetSetObjects();
 }
 
 void SetDataControl::Continue() {

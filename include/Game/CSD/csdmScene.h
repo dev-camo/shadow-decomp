@@ -233,9 +233,9 @@ class CScene : public CResourceBase<Scene>,
     /* Attaches the scene to a node of another scene (its only caller attaches the icon scenes of
      * EggLastMechSlotDisp2D to a node of the scene "DisplaySml"): the node's pattern takes the
      * place of the root pattern, which is deleted, as the parent of the scene's entries. When the
-     * scene has a root matrix, the palette of the node's scene is rebuilt (CNode::fn_8036A20C),
-     * which needs that scene's fonts (see RebuildPalette). A pointer that holds none detaches the
-     * scene. */
+     * scene has a root matrix, the palette of the node's scene is rebuilt
+     * (CNode::AllocExtraMatrices), which needs that scene's fonts (see RebuildPalette). A pointer
+     * that holds none detaches the scene. */
     void SetParent(const RCPtr<CNode> &node);
 
     /* The node the scene is attached to, or a pointer that holds none (inferred; not in the game,

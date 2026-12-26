@@ -14,14 +14,14 @@
 #include "Game/AllocateMemory.h"
 #include <cstring>
 
-const char *lbl_805ED3D0 = "_CT";
+const char *g_eventCutTag = "_CT";
 
-int fn_80329524(const char *name) {
+int ParseEventCutNumber(const char *name) {
     int number = 0;
     char *copy = CopyNameWithoutExtension(name);
-    char *found = strstr(copy, lbl_805ED3D0);
+    char *found = strstr(copy, g_eventCutTag);
     if (found != NULL) {
-        found += strlen(lbl_805ED3D0);
+        found += strlen(g_eventCutTag);
         number = (found[0] - '0') * 10 + found[1] - '0';
     }
     FreeMemory(copy);

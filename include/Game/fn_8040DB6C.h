@@ -15,7 +15,7 @@
  * and the input update (USA 0x80349D40) compares their absolute values. The poll updates the four
  * words with held, inverted, newly pressed and newly released button masks. */
 
-/* One stick (type and roles inferred). fn_8040DD60 reads the two signed raw axes at
+/* One stick (type and roles inferred). NormalizeStick reads the two signed raw axes at
  * +8 and +0xA and writes their normalized values at +0 and +4. */
 typedef struct Fn8040DD24Stick {
     /* 0x0 */ float x;
@@ -69,18 +69,12 @@ typedef struct Fn8040DB6CEntry {
 } Fn8040DB6CEntry;
 CHECK_SIZEOF(Fn8040DB6CEntry, 0x2C);
 
-#ifdef __cplusplus
-extern "C" {
-#endif
-/* Converts raw[0] and raw[1] into x and y using the supplied dead zone and range.
- * The GameCube implementation supplies a nonzero divisor for each stick. */
-void fn_8040DD60(Fn8040DD24Stick *stick, short deadZone, short range);
-/* Returns &entry->state (behaviour from its body; placeholder name). Defined in
+/* Converts raw[0] and raw[1] into x and y using the supplied dead zone and range (name inferred;
+ * inlined into UnkEntryArray_8040DC5C::Update in the North American Xbox release at
+ * 0x310E77..0x310F24). The GameCube implementation supplies a nonzero divisor for each stick. */
+void NormalizeStick(Fn8040DD24Stick *stick, short deadZone, short range);
+/* Returns &entry->state (name and behaviour inferred from its body). Defined in
  * Game/ProgressiveSel.cpp; PAL (GUPP8P) keeps it for its other callers. */
-const Fn8040DD24State *fn_80333094(const Fn8040DB6CEntry *entry);
-#ifdef __cplusplus
-}
-
-#endif
+const Fn8040DD24State *GetPadEntryState(const Fn8040DB6CEntry *entry);
 
 #endif

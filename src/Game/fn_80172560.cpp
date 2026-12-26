@@ -131,7 +131,8 @@ bool UnkSceneTableA_80170C58::fn_801729F0(TOneFile *archive, int index) {
         record->field_0x34->field_0xE30 = lbl_804C39E0[fn_80172E24(name)].opacity;
     } else if (nFileName::CheckFileExt(archive->GetEntry(index)->name, ".MTN")) {
         UnkSceneActorA_80170C58 *record = fn_801726A0(name);
-        record->field_0x34->fn_80170540(archive, index, fn_80172868(name), fn_80329524(name));
+        record->field_0x34->fn_80170540(archive, index, fn_80172868(name),
+                                        ParseEventCutNumber(name));
     } else if (nFileName::CheckFileExt(archive->GetEntry(index)->name, ".BON")) {
         fn_801726A0(name)->field_0x34->fn_801703EC(archive, index);
     } else if (nFileName::CheckFileExt(archive->GetEntry(index)->name, ".DMA")) {
@@ -187,7 +188,7 @@ UnkSceneActorA_80170C58 *UnkSceneTableA_80170C58::fn_801726A0(const char *fileNa
     if (tag != NULL) {
         *tag = '\0';
     }
-    tag = strstr(actorName, lbl_805ED3D0);
+    tag = strstr(actorName, g_eventCutTag);
     if (tag != NULL) {
         *tag = '\0';
     }

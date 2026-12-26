@@ -82,7 +82,7 @@ void UnkObject_80051734::Update() {
         }
         unsigned int previousField4 = field_0x28[pad].field_0x4;
         unsigned int previousFlags = field_0x28[pad].flags;
-        field_0x28[pad] = *fn_80333094(field_0x20[pad]);
+        field_0x28[pad] = *GetPadEntryState(field_0x20[pad]);
 
         if (field_0x28[pad].flags & 0x20) {
             field_0x28[pad].flags |= 0x800;

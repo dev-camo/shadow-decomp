@@ -32,8 +32,8 @@ void UnkEntryArray_8040DC5C::Update() {
                 entry.state.field_0x1C.raw[1] = sample.substick[1];
                 PadLimits limits;
                 m_manager->GetLimits(i, &limits);
-                fn_8040DD60(&entry.state.field_0x10, limits.deadZone[0], limits.range[0]);
-                fn_8040DD60(&entry.state.field_0x1C, limits.deadZone[1], limits.range[1]);
+                NormalizeStick(&entry.state.field_0x10, limits.deadZone[0], limits.range[0]);
+                NormalizeStick(&entry.state.field_0x1C, limits.deadZone[1], limits.range[1]);
                 break;
             }
             case 2:

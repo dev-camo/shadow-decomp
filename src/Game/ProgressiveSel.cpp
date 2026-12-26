@@ -1,6 +1,6 @@
 /* The startup progressive mode question (class described in Game/ProgressiveSel.h),
  * USA (GUPE8P) 0x80332918-0x80333098 and Japan (GUPJ8P) 0x80332EC8-0x80333648. PAL (GUPP8P)
- * keeps only fn_80333094, which other files call; it shows PalSel instead. The file name is
+ * keeps only GetPadEntryState, which other files call; it shows PalSel instead. The file name is
  * inferred after PalSel. Definitions are in reverse address order (deferred inlining emits
  * functions last-defined first). The texts are Shift-JIS byte escapes in the Japanese entries,
  * shown in UTF-8 comments. */
@@ -18,7 +18,7 @@
  * is found. */
 static BOOL s_isProgressive;
 
-const Fn8040DD24State *fn_80333094(const Fn8040DB6CEntry *entry) {
+const Fn8040DD24State *GetPadEntryState(const Fn8040DB6CEntry *entry) {
     return &entry->state;
 }
 
@@ -29,7 +29,7 @@ BOOL ProgressiveSel::ReadInput(Fn8040DD24State *input) {
     for (unsigned int i = 0; i < fn_80009208()->GetCount(); i++) {
         Fn8040DB6CEntry *entry = fn_80009208()->GetEntry(i);
         if (entry != NULL && entry->field_0x28 == 0) {
-            *input = *fn_80333094(entry);
+            *input = *GetPadEntryState(entry);
             found = TRUE;
             break;
         }

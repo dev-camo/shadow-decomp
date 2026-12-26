@@ -112,10 +112,12 @@ class CNode : public CResourceBase<Node>, public SubjectBase<CNodeObserver, CNod
     /* Replaces the node's copy of a project's fonts, or removes it for null (name inferred). */
     void SetFonts(const CFontCollection *fonts);
 
-    /* Rebuilds the scene's palette while the element's scale flags are cleared (they are restored
-     * afterwards), then clears the entry's "transform set" and "all channels set" flags and marks
-     * the entry dirty (placeholder name: the purpose is not known). */
-    void fn_8036A20C();
+    /* Rebuilds the scene's palette while the element's scale flags are cleared, so that this node
+     * and its ancestors get extra matrices (sub0 and sub1: MarkMatrixUsers marks them for the size
+     * of the pool, BuildEntries takes them from it), then restores the flags, clears
+     * ENTRY_TRANSFORM_SET and ENTRY_ALL_CHANNELS_SET, and marks the entry dirty (name inferred;
+     * confirmed member function in the North American Xbox release at 0x2BE240). */
+    void AllocExtraMatrices();
 
     /* Forgets the scene the node belongs to (name inferred): CScene's destructor calls it for every
      * node. The North American Xbox release has this one and the two below out of line. */
