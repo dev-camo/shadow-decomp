@@ -1,4 +1,4 @@
-/* Player::Behavior::ChaosBlast (class name from RTTI): Chaos Blast behaviour. File name inferred
+/* Player::Behavior::ChaosBlast (class name from RTTI): the player's Chaos Blast. File name inferred
  * from the class. Definitions are in reverse address order (deferred inlining emits functions
  * last-defined first). */
 #include "Game/PlayerBehaviorChaosBlast.h"
@@ -50,10 +50,10 @@ void ChaosBlast::Initialize(Type::Id, const InitializeArgs &) {
     m_player->m_status.Set(PlayerStatus::ChaosBlast);
     m_player->SetInvincible(true);
     m_player->m_motion->SetMotion(PlayerMotion::STATE_CHAOS_BLAST, 0.0f);
-    m_player->m_motionEventHandler = boost::bind(&ChaosBlast::fn_8007ACA8, this, _1);
+    m_player->m_motionEventHandler = boost::bind(&ChaosBlast::OnMotionEvent, this, _1);
     m_player->m_effect->StartCameraDemo(Effect::CAMERA_DEMO_CHAOS_BLAST);
     m_player->field_0x18.Clear();
-    m_mode = 0;
+    m_mode = MODE_START;
     m_flags.Clear();
     fn_801D3888(0);
     fn_8034DE74(7, m_player->field_0x54, 3.0f);
@@ -72,18 +72,18 @@ void ChaosBlast::Finalize(Type::Id) {
 }
 
 void ChaosBlast::OnCommand(CharCommand *command) {
-    fn_8007C810(command);
+    IgnoreCommandDuringChaosPower(command);
 }
 
 void ChaosBlast::Update(float dt) {
     switch (m_mode) {
-    case 0:
+    case MODE_START:
         m_player->m_effect->LaunchEffectAtDirection(&m_player->m_position, &m_player->field_0x18,
                                                     0x25);
-        m_mode = 1;
+        m_mode = MODE_CHARGE;
         break;
-    case 1:
-        if (m_flags.Test(0)) {
+    case MODE_CHARGE:
+        if (m_flags.Test(FLAG_CHARGED)) {
             m_player->field_0x18.Clear();
             m_player->m_effect->LaunchEffectAtDirection(&m_player->m_position,
                                                         &m_player->field_0x18, 0x45);
@@ -93,16 +93,12 @@ void ChaosBlast::Update(float dt) {
             m_timer = 0.0f;
             UnkManager_80009548::Instance()->StartShake(-1.0f, 2.0f, 15.0f, 0);
             StageStatus::Instance()->m_gauges.Add(HeroDarkGauges::DARK, -10000);
-            m_mode = 2;
+            m_mode = MODE_BLAST;
         } else {
-            /* Matching workaround: calls m_player.operator->() explicitly instead of m_player.get()
-             * so the out-of-line boost::shared_ptr<PlayerBase>::operator->() call before
-             * PlayerBase::GetUp matches USA (GUPE8P) 0x8007ADFC (.get() inlines to lwz). Revisit if
-             * PlayerBase::GetUp becomes a member function on PlayerBase. */
             m_player->field_0x24 += m_player->GetUp() * 12.5f;
         }
         break;
-    case 2:
+    case MODE_BLAST:
         m_timer += dt;
         if (m_timer >= 1.5f) {
             m_timer = 1.5f;
@@ -113,20 +109,20 @@ void ChaosBlast::Update(float dt) {
         }
         m_player->m_attack->SetRadius(m_radius);
         break;
-    case 3:
+    case MODE_END:
         m_player->m_executer->ChangeBehavior(InitializeArgs(Type::Fall));
         return;
     }
     m_player->UpdatePosition();
     MoveWithCollision(m_player, 0);
     if (IsMotionEnd(m_player)) {
-        m_mode = 3;
+        m_mode = MODE_END;
     }
 }
 
-void ChaosBlast::fn_8007ACA8(MotionEventArgs &event) {
+void ChaosBlast::OnMotionEvent(MotionEventArgs &event) {
     if (event.eventId == 0x5000) {
-        m_flags.Set(0);
+        m_flags.Set(FLAG_CHARGED);
     }
 }
 

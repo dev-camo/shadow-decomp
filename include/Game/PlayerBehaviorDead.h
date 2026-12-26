@@ -17,45 +17,35 @@ class EffectElement;
 namespace Player {
 namespace Behavior {
 
-/* Player::Behavior::Dead (class name from RTTI, with Player::Behavior::Behavior as its base): the
- * player dead behaviour (0x28 bytes). Parameter and private member names are inferred. */
+/* Player::Behavior::Dead (class name from RTTI): the player is dead, 0x28 bytes. The names of its
+ * members are inferred. */
 class Dead : public Behavior {
   public:
-    /* Leaves m_requested uninitialized; Initialize() must run before Update(). */
     Dead(const boost::shared_ptr<PlayerBase> &player);
-    /* Stops m_effect (via RequestStop) if not expired. */
+    /* Also stops m_effect. */
     virtual ~Dead();
-    /* Returns false if previousId == Type::Dead or g_gameState.currentStage.isDeathDisabled is
-     * non-zero; otherwise returns true. */
+    /* False after Dead itself and while g_gameState.currentStage.isDeathDisabled is set. */
     virtual bool CanInitialize(Type::Id previousId, const InitializeArgs &args);
-    /* Enters Dead: notifies player/weapon/effect, sets the status bits Gravity and Dead, plays
-     * STATE_DEAD and sound 0x10 (OnGround) or 0x11, optionally starts stage-specific effect
-     * 0x272/0x276 when FallDead is set, and clears m_requested (required before Update() reads it).
-     * m_player, m_player->m_motion, m_player->m_effect (when Super, or FallDead in a matching
-     * stage, is set), and m_player->m_sound must be non-null (unchecked). */
+    /* The player drops what it holds and its weapon, stops being Super or awake, and plays
+     * STATE_DEAD (blend 5.0f) with the sound 0x10 on the ground or 0x11 in the air. Its input is
+     * ignored until Finalize. A deadly fall (the status bit FallDead) has an effect in the stages
+     * 500 and 603. */
     virtual void Initialize(Type::Id previousId, const InitializeArgs &args);
-    /* Exits Dead: clears the status bits Gravity, Dead and FallDead and calls
-     * PlayerBase::EndIgnoreInput. m_player must be non-null (unchecked). */
     virtual void Finalize(Type::Id nextId);
-    /* Marks the command as received for m_type >= 0x100 except 0x101, 0x117, 0x127, 0x137
-     * (and 0x15 in the switch). command must be non-null (unchecked). */
+    /* Marks the commands from 0x100 on as received, so that they have no effect, except
+     * CancelBehaviorCommand (0x101), EndUseWeaponCommand (0x117), IgnoreInputCommand (0x127) and
+     * ResetCommand (0x137). */
     virtual void OnCommand(CharCommand *command);
-    /* Requires Initialize() to have initialized m_requested to false before the first call. While
-     * m_requested is false, dereferences UnkManager_80074470::Instance() without a null check; when
-     * its running action is StageAction::Play and none is requested, sets m_requested = true before
-     * calling fn_80175EEC(StageAction::Dead, false), making at most a single attempt per entry
-     * (even if fn_80175EEC declines the request when StageAction::Dead is blocked or the manager is
-     * locked). Always updates player lock/flags and syncs m_effect base position if active.
-     * m_player must be non-null (unchecked). */
+    /* Requests StageAction::Dead once, as soon as StageAction::Play runs and nothing else is
+     * requested. The effect moves with the player. */
     virtual void Update(float dt);
 
-    /* Allocates a Dead for the player and constructs it when allocation succeeds (name
-     * inferred). */
+    /* For the descriptor (see BehaviorDesc). */
     static Behavior *Create(const boost::shared_ptr<PlayerBase> &player);
 
   private:
-    /* 0x1C */ boost::weak_ptr< ::Effect::System::EffectElement> m_effect;
-    /* 0x24 */ bool m_requested;
+    /* 0x1C */ boost::weak_ptr< ::Effect::System::EffectElement> m_effect; /* of a deadly fall */
+    /* 0x24 */ bool m_requested; /* Update has requested StageAction::Dead */
 };
 CHECK_SIZEOF(Dead, 0x28);
 

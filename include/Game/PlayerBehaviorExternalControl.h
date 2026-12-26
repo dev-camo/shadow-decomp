@@ -14,81 +14,67 @@ class CharInfo;
 namespace Player {
 namespace Behavior {
 
-/* Player::Behavior::InitializeArgsExternalControl (class name from RTTI at USA 0x804AFD20, with
- * Player::Behavior::InitializeArgs as its only base): the arguments for ExternalControl, 0x1C
- * bytes. Layout inferred from ExternalControl::Initialize's reads at 0x8, 0x10, 0x14, and 0x18. */
+/* Player::Behavior::InitializeArgsExternalControl (class name from RTTI): the arguments for
+ * ExternalControl, 0x1C bytes. StartExternalControlCommand builds them. The constructor (0x8009A578
+ * in USA (GUPE8P)) and the destructor (0x8009A508) are defined in the class: their only copies are
+ * in the file of that command. The members' names are inferred. */
 class InitializeArgsExternalControl : public InitializeArgs {
   public:
-    InitializeArgsExternalControl(const boost::weak_ptr<CharInfo> &target, const Vector3 *position,
-                                  const UnkRotation3 *angles, u32 flags)
-        : InitializeArgs(Type::ExternalControl), field_0x8(target), field_0x10(position),
-          field_0x14(angles), field_0x18(flags) {}
+    InitializeArgsExternalControl(const boost::weak_ptr<CharInfo> &controller,
+                                  const Vector3 *position, const UnkRotation3 *rotation,
+                                  u32 controlFlags)
+        : InitializeArgs(Type::ExternalControl), m_controller(controller), m_position(position),
+          m_rotation(rotation), m_controlFlags(controlFlags) {}
     virtual ~InitializeArgsExternalControl() {}
 
-    /* 0x08 */ boost::weak_ptr<CharInfo> field_0x8;
-    /* 0x10 */ const Vector3 *field_0x10;
-    /* 0x14 */ const UnkRotation3 *field_0x14;
-    /* 0x18 */ u32 field_0x18;
+    /* 0x08 */ boost::weak_ptr<CharInfo> m_controller;
+    /* 0x10 */ const Vector3 *m_position;
+    /* 0x14 */ const UnkRotation3 *m_rotation;
+    /* 0x18 */ u32 m_controlFlags; /* ExternalControl::ControlFlag */
 };
 CHECK_SIZEOF(InitializeArgsExternalControl, 0x1C);
 
-/* Player::Behavior::ExternalControl (class name from RTTI, with Player::Behavior::Behavior as its
- * base): the player external-control behaviour (0x34 bytes). Parameter and private member names are
- * inferred. */
+/* Player::Behavior::ExternalControl (class name from RTTI): something else controls the player,
+ * 0x34 bytes. The names of its members and enumerators are inferred. */
 class ExternalControl : public Behavior {
   public:
-    /* Leaves m_posPtr, m_rotPtr, and m_controlFlags uninitialized; Initialize() must run before
-     * Update() or Finalize(). */
+    /* StartExternalControlCommand adds the last three itself when it has a controller, a position
+     * or a rotation. */
+    enum ControlFlag {
+        CONTROL_CAN_JUMP = 0x1, /* the player has the ability Jump */
+        CONTROL_HAS_CONTROLLER = 0x2,
+        CONTROL_POSITION = 0x4, /* the player follows m_position */
+        CONTROL_ROTATION = 0x8  /* the player follows m_rotation */
+    };
+    enum Flag { FLAG_END = 0 };
+
     ExternalControl(const boost::shared_ptr<PlayerBase> &player);
     virtual ~ExternalControl();
-    /* Always returns true. */
+    /* Always true. */
     virtual bool CanInitialize(Type::Id previousId, const InitializeArgs &args);
-    /* Enters ExternalControl: dynamic_casts &args to const InitializeArgsExternalControl *
-     * (unchecked non-null), copies field_0x8/0x10/0x14/0x18 into m_controller, m_posPtr, m_rotPtr,
-     * and m_controlFlags, clears m_flags, sets the status bit ExternalControl and clears the status
-     * bit OnGround, sets the ability Jump when (m_controlFlags & 0x1) != 0, and when
-     * (m_controlFlags & 0x2) != 0 and !m_controller.expired() locks m_controller and sends a new
-     * RideCommand(m_player->m_self, &m_player->m_position) via ReceiveCommand(). m_player must be
-     * non-null (unchecked); when the RideCommand path observes !m_controller.expired(), the
-     * controller must remain live until the subsequent lock() succeeds (unchecked; the resulting
-     * shared_ptr keeps it live across dispatch). */
+    /* args: InitializeArgsExternalControl. With CONTROL_HAS_CONTROLLER sends the controller a
+     * RideCommand, unless it does not exist any more. */
     virtual void Initialize(Type::Id previousId, const InitializeArgs &args);
-    /* Requires Initialize() to have initialized m_controlFlags before calling. Exits
-     * ExternalControl: clears the status bit ExternalControl, resets the ability Jump, and when
-     * (m_controlFlags & 0x2) != 0 and !m_controller.expired() locks m_controller and sends a new
-     * LeaveCommand(m_player->m_self, m_player->m_position) via ReceiveCommand(). m_player must be
-     * non-null (unchecked); when the LeaveCommand path observes !m_controller.expired(), the
-     * controller must remain live until the subsequent lock() succeeds (unchecked; the resulting
-     * shared_ptr keeps it live across dispatch). */
+    /* With CONTROL_HAS_CONTROLLER sends the controller a LeaveCommand, unless it does not exist any
+     * more. */
     virtual void Finalize(Type::Id nextId);
-    /* For command type 0x12C, sets bit 0 of m_flags (requesting exit on the next Update()) and
-     * marks the command as received. command must be non-null (unchecked). */
+    /* EndExternalControlCommand (0x12C) sets FLAG_END. */
     virtual void OnCommand(CharCommand *command);
-    /* Requires Initialize() to have initialized m_posPtr, m_rotPtr, and m_controlFlags before the
-     * first call. When (m_controlFlags & 0x2) != 0 and m_controller.expired(), sets bit 0 of
-     * m_flags. Copies *m_posPtr to m_player->m_position when (m_controlFlags & 0x4) != 0 and
-     * *m_rotPtr to m_player->m_rotation when (m_controlFlags & 0x8) != 0 (each enabled pointer must
-     * be non-null and its storage must survive controller expiry and any further Update() calls,
-     * since controller expiry only sets m_flags bit 0 before these reads and an executer decline
-     * leaves ExternalControl active, unchecked). Calls AlignToNormal(m_player, &m_player->m_up); if
-     * bit 0 of m_flags is set, requests Fall via
-     * m_player->m_executer->ChangeBehavior(InitializeArgs(Type::Fall)) (the executer can decline,
-     * leaving ExternalControl active). m_player and m_player->m_executer (when bit 0 of m_flags is
-     * set) must be non-null (unchecked). */
+    /* Moves and turns the player as m_controlFlags says. Requests Fall when FLAG_END is set or the
+     * controller does not exist any more. */
     virtual void Update(float dt);
-    /* Empty override. */
+    /* Empty. */
     virtual void PrintDebug();
 
-    /* Allocates an ExternalControl for the player and constructs it when allocation succeeds (name
-     * inferred). */
+    /* For the descriptor (see BehaviorDesc). */
     static Behavior *Create(const boost::shared_ptr<PlayerBase> &player);
 
   private:
     /* 0x1C */ boost::weak_ptr<CharInfo> m_controller;
-    /* 0x24 */ const Vector3 *m_posPtr;
-    /* 0x28 */ const UnkRotation3 *m_rotPtr;
-    /* 0x2C */ u32 m_controlFlags;
-    /* 0x30 */ UnkBitFlags_80014E04 m_flags;
+    /* 0x24 */ const Vector3 *m_position;
+    /* 0x28 */ const UnkRotation3 *m_rotation;
+    /* 0x2C */ u32 m_controlFlags;           /* ControlFlag */
+    /* 0x30 */ UnkBitFlags_80014E04 m_flags; /* Flag */
 };
 CHECK_SIZEOF(ExternalControl, 0x34);
 

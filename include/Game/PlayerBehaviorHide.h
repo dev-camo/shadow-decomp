@@ -10,25 +10,22 @@ class CharCommand;
 namespace Player {
 namespace Behavior {
 
-/* Player::Behavior::Hide (class name from RTTI, with Player::Behavior::Behavior as its base): the
- * player/NPC hide behaviour. Parameter names are inferred. */
+/* Player::Behavior::Hide (class name from RTTI): an NPC is hidden and does not collide with
+ * anything, 0x1C bytes. */
 class Hide : public Behavior {
   public:
     Hide(const boost::shared_ptr<PlayerBase> &player);
     virtual ~Hide();
-    /* Returns true unless previousId is Type::Hide. */
+    /* False after Hide itself. */
     virtual bool CanInitialize(Type::Id previousId, const InitializeArgs &args);
-    /* Sets the status bits Hidden and NoCollision (unchecked non-null m_player). */
     virtual void Initialize(Type::Id previousId, const InitializeArgs &args);
-    /* Clears the status bits Hidden and NoCollision (unchecked non-null m_player). */
     virtual void Finalize(Type::Id nextId);
-    /* Empty override. */
+    /* Empty. */
     virtual void OnCommand(CharCommand *command);
-    /* Empty override. */
+    /* Empty. */
     virtual void Update(float dt);
 
-    /* Allocates a Hide for the player and constructs it when allocation succeeds (name
-     * inferred). */
+    /* For the descriptor (see BehaviorDesc). */
     static Behavior *Create(const boost::shared_ptr<PlayerBase> &player);
 
     static const char *s_name;

@@ -1,4 +1,4 @@
-/* Player::Behavior::ChaosControl (class name from RTTI): Chaos Control behaviour. File name
+/* Player::Behavior::ChaosControl (class name from RTTI): the player's Chaos Control. File name
  * inferred from the class. Definitions are in reverse address order (deferred inlining emits
  * functions last-defined first). */
 #include "Game/PlayerBehaviorChaosControl.h"
@@ -26,7 +26,10 @@ const float s_maxSpeed = MetersToUnits(90.0f);
 
 } // namespace
 
-extern "C" void fn_8007C810(CharCommand *command) {
+namespace Player {
+namespace Behavior {
+
+void IgnoreCommandDuringChaosPower(CharCommand *command) {
     switch (command->m_type) {
     case 0x2:
     case 0x3:
@@ -52,9 +55,6 @@ extern "C" void fn_8007C810(CharCommand *command) {
     }
 }
 
-namespace Player {
-namespace Behavior {
-
 static const char *s_name = "ChaosControl";
 
 ChaosControl::ChaosControl(const boost::shared_ptr<PlayerBase> &player)
@@ -69,7 +69,7 @@ bool ChaosControl::CanInitialize(Type::Id previousId, const InitializeArgs &) {
     if (!m_player->m_status.Test(PlayerStatus::NoChaosPower)) {
         m_flags.Clear();
         if (g_gameState.currentStage.chaosControlSlowsTime) {
-            m_flags.Set(3);
+            m_flags.Set(FLAG_SLOW_TIME);
             return true;
         }
         if (m_path.SearchChaosControlPath(m_player)) {
@@ -91,16 +91,16 @@ void ChaosControl::Initialize(Type::Id, const InitializeArgs &) {
     m_player->SetInvincible(true);
     g_gameState.currentStage.SetChaosControlActive(true);
     m_player->m_motion->SetMotion(PlayerMotion::STATE_CHAOS_CONTROL, 0.0f);
-    m_player->m_motionEventHandler = boost::bind(&ChaosControl::fn_8007BA24, this, _1);
+    m_player->m_motionEventHandler = boost::bind(&ChaosControl::OnMotionEvent, this, _1);
     m_player->field_0x18.Clear();
     m_speed = 0.0f;
     m_time = 0.0f;
-    if (m_flags.Test(3)) {
-        m_mode = 4;
+    if (m_flags.Test(FLAG_SLOW_TIME)) {
+        m_mode = MODE_SLOW_TIME;
         fn_801D3888(2);
     } else {
         m_path.SetRotationBlend(true);
-        m_mode = 0;
+        m_mode = MODE_START;
         fn_801D3888(1);
     }
     m_player->m_effect->StartCameraDemo(Effect::CAMERA_DEMO_CHAOS_CONTROL);
@@ -115,8 +115,8 @@ void ChaosControl::Finalize(Type::Id) {
     m_player->m_motionEventHandler.Clear();
     m_player->m_status.Reset(PlayerStatus::BehaviorAttack);
     m_player->m_attack->End();
-    fn_8034DB60(m_effect);
-    if (m_flags.Test(3)) {
+    fn_8034DB60(m_vibration);
+    if (m_flags.Test(FLAG_SLOW_TIME)) {
         m_player->m_effect->StartSlow();
     } else {
         m_player->m_effect->StopChaosControl();
@@ -125,11 +125,11 @@ void ChaosControl::Finalize(Type::Id) {
 }
 
 void ChaosControl::OnCommand(CharCommand *command) {
-    fn_8007C810(command);
+    IgnoreCommandDuringChaosPower(command);
     if ((command->m_flags & CharCommand::FLAG_RECEIVED) == 0) {
         switch (command->m_type) {
         case 0x106:
-            m_flags.Set(1);
+            m_flags.Set(FLAG_CANCEL);
             command->SetReceived();
             break;
         }
@@ -137,25 +137,25 @@ void ChaosControl::OnCommand(CharCommand *command) {
 }
 
 void ChaosControl::Update(float dt) {
-    if (!m_flags.Test(3) && m_path.GetKind() != Path::KIND_CHAOS_CONTROL) {
+    if (!m_flags.Test(FLAG_SLOW_TIME) && m_path.GetKind() != Path::KIND_CHAOS_CONTROL) {
         m_player->m_executer->ChangeBehavior(InitializeArgs(Type::Fall));
         return;
     }
     StageStatus *stageStatus = StageStatus::Instance();
     switch (m_mode) {
-    case 0:
-        m_mode = 1;
+    case MODE_START:
+        m_mode = MODE_CHARGE;
         break;
-    case 1:
-        if (m_flags.Test(2)) {
+    case MODE_CHARGE:
+        if (m_flags.Test(FLAG_CHARGED)) {
             m_player->m_status.Set(PlayerStatus::BehaviorAttack);
             m_player->m_attack->Start(Attack::KIND_CHAOS_CONTROL);
             m_player->m_effect->StartChaosControl();
-            m_effect = fn_8034DEE4(8, m_player->field_0x54);
-            m_mode = 2;
+            m_vibration = fn_8034DEE4(8, m_player->field_0x54);
+            m_mode = MODE_MOVE;
         }
         break;
-    case 2: {
+    case MODE_MOVE: {
         m_time += dt;
         int drain = static_cast<int>(dt * stageStatus->m_gauges.GetMax() / 4.5f);
         if (drain <= 0) {
@@ -163,65 +163,61 @@ void ChaosControl::Update(float dt) {
         }
         stageStatus->m_gauges.Add(HeroDarkGauges::HERO, -drain);
         if (stageStatus->m_gauges.m_states[HeroDarkGauges::HERO].value <= 0.0f) {
-            m_flags.Set(1);
+            m_flags.Set(FLAG_CANCEL);
         }
         m_speed += 0.03f * (s_maxSpeed - m_speed);
         if (!m_path.IsValid() || !m_path.Move(dt * m_speed)) {
-            m_mode = 3;
+            m_mode = MODE_END;
         }
         break;
     }
-    case 3:
+    case MODE_END:
         m_player->m_sound->PlaySound(0x1C);
         m_player->m_executer->ChangeBehavior(InitializeArgs(Type::Fall));
-        fn_8034DB60(m_effect);
+        fn_8034DB60(m_vibration);
         break;
-    case 4:
-        /* Matching workaround: calls m_player.operator->() explicitly instead of m_player.get() so
-         * the out-of-line boost::shared_ptr<PlayerBase>::operator->() call before PlayerBase::GetUp
-         * matches USA (GUPE8P) 0x8007BCE4 (.get() inlines to lwz). Revisit if PlayerBase::GetUp
-         * becomes a member function on PlayerBase. */
+    case MODE_SLOW_TIME:
         m_player->field_0x24 += m_player->GetUp() * 12.5f;
-        if (m_flags.Test(2)) {
+        if (m_flags.Test(FLAG_CHARGED)) {
             m_player->m_executer->ChangeBehavior(InitializeArgs(Type::Fall));
             return;
         }
         break;
     }
-    if (m_flags.Test(3)) {
+    if (m_flags.Test(FLAG_SLOW_TIME)) {
         m_player->UpdatePosition();
         MoveWithCollision(m_player, 0);
         return;
     }
     if (m_player->m_touchFlags.Test(PlayerTouch::ChaosControlCancelOn)) {
-        m_flags.Reset(0);
+        m_flags.Reset(FLAG_NO_CANCEL);
     }
     if (m_player->m_touchFlags.Test(PlayerTouch::ChaosControlCancelOff)) {
-        m_flags.Set(0);
+        m_flags.Set(FLAG_NO_CANCEL);
     }
     if (m_player->m_touchFlags.Test(PlayerTouch::ChaosControlStop)) {
-        m_mode = 3;
-    } else if (m_flags.Test(1)) {
-        if (m_flags.Test(0) || m_time <= 2.0f) {
-            m_flags.Reset(1);
+        m_mode = MODE_END;
+    } else if (m_flags.Test(FLAG_CANCEL)) {
+        if (m_flags.Test(FLAG_NO_CANCEL) || m_time <= 2.0f) {
+            m_flags.Reset(FLAG_CANCEL);
         } else {
-            m_mode = 3;
+            m_mode = MODE_END;
         }
     }
-    fn_8007B9AC(dt);
+    UpdateTransform(dt);
     if (!fn_8000A950(dt)) {
         m_player->field_0x18 = (m_player->m_position - m_player->m_previousPosition) * (1.0f / dt);
     }
     AlignToNormal(m_player, m_player->m_up);
 }
 
-void ChaosControl::fn_8007BA24(MotionEventArgs &event) {
+void ChaosControl::OnMotionEvent(MotionEventArgs &event) {
     if (event.eventId == 0x5000) {
-        m_flags.Set(2);
+        m_flags.Set(FLAG_CHARGED);
     }
 }
 
-void ChaosControl::fn_8007B9AC(float) {
+void ChaosControl::UpdateTransform(float) {
     Vector3 pos;
     Vector3 forward;
     Vector3 up;

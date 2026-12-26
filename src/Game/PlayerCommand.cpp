@@ -588,13 +588,13 @@ void StartExternalControlCommand::fn_801D9CFC(boost::weak_ptr<CharInfo> receiver
     boost::shared_ptr<PlayerBase> player = fn_8009CC30(receiver);
     if (player) {
         if (!m_target.expired()) {
-            field_0x24 |= 2;
+            field_0x24 |= Behavior::ExternalControl::CONTROL_HAS_CONTROLLER;
         }
         if (m_position != NULL) {
-            field_0x24 |= 4;
+            field_0x24 |= Behavior::ExternalControl::CONTROL_POSITION;
         }
         if (m_angles != NULL) {
-            field_0x24 |= 8;
+            field_0x24 |= Behavior::ExternalControl::CONTROL_ROTATION;
         }
         player->m_executer->ChangeBehavior(
             Behavior::InitializeArgsExternalControl(m_target, m_position, m_angles, field_0x24));

@@ -78,10 +78,11 @@ CHECK_SIZEOF(InitializeArgs, 0x8);
  * link that uses them. */
 class InitializeArgsDamage : public InitializeArgs {
   public:
-    InitializeArgsDamage(const Vector3 &vector) : InitializeArgs(Type::Damage), field_0x8(vector) {}
+    InitializeArgsDamage(const Vector3 &direction)
+        : InitializeArgs(Type::Damage), m_direction(direction) {}
     virtual ~InitializeArgsDamage() {}
 
-    /* 0x8 */ Vector3 field_0x8;
+    /* 0x8 */ Vector3 m_direction; /* of the hit, zero when it has none (name inferred) */
 };
 CHECK_SIZEOF(InitializeArgsDamage, 0x14);
 

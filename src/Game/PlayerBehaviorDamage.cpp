@@ -1,4 +1,4 @@
-/* Player::Behavior::Damage (class name from RTTI): player damage/knockback behaviour. File name
+/* Player::Behavior::Damage (class name from RTTI): the player is hit and flies back. File name
  * inferred from the class. Definitions are in reverse address order (deferred inlining emits
  * functions last-defined first). */
 #include "Game/PlayerBehaviorDamage.h"
@@ -19,8 +19,8 @@ namespace Behavior {
 
 static const char *s_name = "Damage";
 
-/* The knockback speed used when the status bit SuperFlight is set (name inferred from that use). */
-static const float s_flag25KnockbackSpeed = MetersToUnits(70.0f);
+/* The speed with which the player flies back in a super flight (name inferred). */
+static const float s_superFlightKnockbackSpeed = MetersToUnits(70.0f);
 
 Damage::Damage(const boost::shared_ptr<PlayerBase> &player)
     : Behavior(player, s_name, Type::Damage) {}
@@ -40,14 +40,14 @@ void Damage::Initialize(Type::Id, const InitializeArgs &args) {
     m_player->m_status.Set(PlayerStatus::NoTarget);
     m_player->m_charaColli->Disable();
 
-    if (!IsNearZero(damageArgs.field_0x8)) {
-        TurnToDirection(m_player, -damageArgs.field_0x8, 1.0f);
+    if (!IsNearZero(damageArgs.m_direction)) {
+        TurnToDirection(m_player, -damageArgs.m_direction, 1.0f);
     }
 
     if (m_player->m_status.Test(PlayerStatus::SuperFlight)) {
         m_player->m_motion->SetMotion(PlayerMotion::STATE_SUPER_DAMAGE, 5.0f);
         m_player->m_status.Reset(PlayerStatus::OnGround);
-        m_player->field_0x18 = m_player->GetForward() * -s_flag25KnockbackSpeed;
+        m_player->field_0x18 = m_player->GetForward() * -s_superFlightKnockbackSpeed;
     } else {
         m_player->m_status.Set(PlayerStatus::Gravity);
         m_player->m_motion->SetMotion(PlayerMotion::STATE_DAMAGE, 5.0f);
@@ -58,8 +58,8 @@ void Damage::Initialize(Type::Id, const InitializeArgs &args) {
 
     m_player->m_sound->PlaySound(0xF);
     fn_8034DF48(4, m_player->field_0x54);
-    m_mode = 0;
-    m_subState = 0;
+    m_mode = MODE_START;
+    m_step = 0;
     m_timer = 0.0f;
 }
 
@@ -73,21 +73,21 @@ void Damage::Finalize(Type::Id) {
 void Damage::Update(float dt) {
     m_timer += dt;
     switch (m_mode) {
-    case 0:
-        m_mode = 1;
-        m_subState = 0;
+    case MODE_START:
+        m_mode = MODE_KNOCKED_BACK;
+        m_step = 0;
         break;
-    case 1:
+    case MODE_KNOCKED_BACK:
         if (!m_player->m_status.Test(PlayerStatus::SuperFlight) &&
             !m_player->m_status.Test(PlayerStatus::OnGround) && m_timer >= 1.5f) {
             m_player->m_executer->ChangeBehavior(InitializeArgs(Type::Fall));
         } else if (IsMotionEnd(m_player)) {
-            m_mode = 2;
-            m_subState = 0;
+            m_mode = MODE_RECOVER;
+            m_step = 0;
         }
         break;
-    case 2:
-        fn_8007C9F4();
+    case MODE_RECOVER:
+        UpdateRecovery();
         break;
     }
 
@@ -95,27 +95,27 @@ void Damage::Update(float dt) {
     MoveWithCollision(m_player, 0);
 }
 
-void Damage::fn_8007C9F4() {
+void Damage::UpdateRecovery() {
     if (m_player->m_status.Test(PlayerStatus::SuperFlight)) {
         m_player->m_executer->ChangeBehavior(InitializeArgs(Type::Super));
     } else {
         m_player->SetInvincibleTime(2.0f);
-        switch (m_subState) {
+        switch (m_step) {
         case 0: {
             m_player->m_status.Reset(PlayerStatus::OnGround);
             m_player->field_0x18 += m_player->m_up * 130.0f;
-            Vector3 groundVel(m_player->GetRideVelocity());
-            if (Dot(groundVel, m_player->field_0x18) >= 0.0f) {
-                m_player->field_0x18 += groundVel;
+            Vector3 rideVelocity(m_player->GetRideVelocity());
+            if (Dot(rideVelocity, m_player->field_0x18) >= 0.0f) {
+                m_player->field_0x18 += rideVelocity;
             }
             m_player->m_motion->SetMotion(PlayerMotion::STATE_SPIN, 15.0f);
-            m_subState++;
+            m_step++;
             break;
         }
         case 1:
             if (IsPlayerFalling(m_player) || m_player->m_status.Test(PlayerStatus::OnGround)) {
                 m_player->m_executer->ChangeBehavior(InitializeArgs(Type::Fall));
-                m_subState++;
+                m_step++;
             }
             break;
         }

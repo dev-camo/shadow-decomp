@@ -1,4 +1,4 @@
-/* Player::Behavior::Dead (class name from RTTI): dead behaviour. File name inferred from the
+/* Player::Behavior::Dead (class name from RTTI): the player is dead. File name inferred from the
  * class. Definitions are in reverse address order (deferred inlining emits functions last-defined
  * first). */
 #include "Game/PlayerBehaviorDead.h"
@@ -44,19 +44,19 @@ void Dead::Initialize(Type::Id, const InitializeArgs &) {
     m_player->m_motion->SetMotion(PlayerMotion::STATE_DEAD, 5.0f);
     m_player->EndAwake();
     m_player->StartIgnoreInput();
-    bool flag = m_player->m_status.Test(PlayerStatus::OnGround);
+    bool onGround = m_player->m_status.Test(PlayerStatus::OnGround);
     int sound = 0x11;
-    if (flag) {
+    if (onGround) {
         sound = 0x10;
     }
     m_player->m_sound->PlaySound(sound);
     if (m_player->m_status.Test(PlayerStatus::FallDead)) {
         int effectId = -1;
         switch (g_gameState.currentStage.stageId) {
-        case 0x1F4:
+        case 500:
             effectId = 0x272;
             break;
-        case 0x25B:
+        case 603:
             effectId = 0x276;
             break;
         }
@@ -92,10 +92,10 @@ void Dead::OnCommand(CharCommand *command) {
 
 void Dead::Update(float) {
     if (!m_requested) {
-        UnkManager_80074470 *mgr = UnkManager_80074470::Instance();
-        if (mgr->field_0x8 == StageAction::Play && mgr->m_entry == StageAction::None) {
+        UnkManager_80074470 *manager = UnkManager_80074470::Instance();
+        if (manager->field_0x8 == StageAction::Play && manager->m_entry == StageAction::None) {
             m_requested = true;
-            mgr->fn_80175EEC(StageAction::Dead, false);
+            manager->fn_80175EEC(StageAction::Dead, false);
         }
     }
     m_player->UpdatePosition();
