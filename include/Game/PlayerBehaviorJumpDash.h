@@ -24,7 +24,7 @@ class JumpDash : public Behavior {
     JumpDash(const boost::shared_ptr<PlayerBase> &player);
     virtual ~JumpDash();
     /* True when the player has the ability HomingAttack and its character can dash (hasJumpDash in
-     * lbl_804F1834). */
+     * g_characterTable). */
     virtual bool CanInitialize(Type::Id previousId, const InitializeArgs &args);
     /* Plays STATE_JUMP_DASH (blend 5.0f) and starts a belt (Effect::StartBelt, width 5.0f) and the
      * attack KIND_DASH. With the status bit SuperFlight the player turns to the input at once and

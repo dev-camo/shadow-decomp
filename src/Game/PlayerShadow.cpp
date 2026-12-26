@@ -52,7 +52,8 @@ boost::shared_ptr<Player> PlayerShadow::Create(UnkCharacterId character) {
     return player;
 }
 
-PlayerShadow::PlayerShadow(UnkCharacterId character) : Player(character, fn_802285D4(character)) {
+PlayerShadow::PlayerShadow(UnkCharacterId character)
+    : Player(character, GetCharacterName(character)) {
     Shadow::AddRefResources(character);
     SetRadius(s_radius);
     m_frameTime = &g_gameState.frameTime.play;

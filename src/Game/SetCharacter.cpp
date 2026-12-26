@@ -61,10 +61,10 @@ class SetCharacterTask : public Gadget {
 
     /* Reads the character from the owner's parameters (SetAdapter::GetParams copies them only when
      * the owner's parameter size is 8). It returns at once when the weak pointer that fn_800740E4
-     * gives for the id that fn_802285A0 returns for the character has not expired and its mission's
-     * word at 0xC is 2. Otherwise it takes the weak pointer that NpcManager::GetNpc returns for the
-     * character, creates the NPC (Player::Npc::Spawn) when it has expired, and passes it to
-     * PlaceCharacter unless that one has expired too (name and behaviour inferred). */
+     * gives for the id that GetCharacterMission returns for the character has not expired and its
+     * mission's word at 0xC is 2. Otherwise it takes the weak pointer that NpcManager::GetNpc
+     * returns for the character, creates the NPC (Player::Npc::Spawn) when it has expired, and
+     * passes it to PlaceCharacter unless that one has expired too (name and behaviour inferred). */
     void SetCharacter(SetAdapter *owner);
     /* Does nothing unless the character info is a live NPC that is not active. Warps the NPC to the
      * position and rotation of the owner, sets its contact range to the "ContactRange(m)"
@@ -101,7 +101,7 @@ void SetCharacterTask::SetCharacter(SetAdapter *owner) {
      * destructor call at 0x80119C9C). */
     {
         boost::weak_ptr<Mission::Mission> mission =
-            fn_800740E4(MissionManager::Instance(), fn_802285A0(character));
+            fn_800740E4(MissionManager::Instance(), GetCharacterMission(character));
 
         if (!mission.expired() && mission.lock()->field_0xC == 2) {
             return;
@@ -159,10 +159,10 @@ void SetCharacterTask::Create(SetAdapter *owner) {
 }
 
 /* The label callback of the "Characotr" parameter: the name of the character with this number, from
- * fn_802285D4 (name inferred). */
+ * GetCharacterName (name inferred). */
 static const char *GetParamLabel(UnkParamCursor_800CBC20 *cursor) {
     if (cursor->m_index == 0) {
-        return fn_802285D4(cursor->m_value);
+        return GetCharacterName(cursor->m_value);
     }
 
     return 0;

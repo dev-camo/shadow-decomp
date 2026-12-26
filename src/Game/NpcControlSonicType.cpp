@@ -559,7 +559,7 @@ void NpcSonicType::UpdateStateWithTarget(float) {
             break;
         }
         if (m_npc->m_abilities.Test(Player::PlayerAbility::HomingAttack) &&
-            lbl_804F1834[m_npc->GetCharacter()].hasHomingAttack) {
+            g_characterTable[m_npc->GetCharacter()].hasHomingAttack) {
             new AttackJump(&m_attackJump, m_npc, m_target, -1.0f, true);
         }
         if (m_npc->m_executer->IsBehavior(Player::Behavior::Type::Ground) ||
@@ -575,7 +575,8 @@ void NpcSonicType::UpdateStateWithTarget(float) {
         break;
     case STATE_MOVE:
         if (m_flags.Test(FLAG_ENEMY_NEAR)) {
-            if (horizontalDistance < 70.0f && lbl_804F1834[m_npc->GetCharacter()].hasHomingAttack) {
+            if (horizontalDistance < 70.0f &&
+                g_characterTable[m_npc->GetCharacter()].hasHomingAttack) {
                 new AttackJump(&m_attackJump, m_npc, m_target, -1.0f, true);
                 m_state = STATE_ATTACK;
             } else if (m_flags.Test(FLAG_GROUND_ATTACK)) {

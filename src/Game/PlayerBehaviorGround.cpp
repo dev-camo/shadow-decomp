@@ -461,7 +461,7 @@ void Ground::UpdateAccelLimits() {
         m_accelMax = 3000.0f;
     } else {
         m_accelMin = 1000.0f;
-        m_accelMax = 15000.0f * lbl_804F1834[m_player->GetCharacter()].accelScale;
+        m_accelMax = 15000.0f * g_characterTable[m_player->GetCharacter()].accelScale;
     }
 }
 
