@@ -66,8 +66,8 @@ class Super : public Behavior {
     static const char *s_name;
 
     /* 0x1C */ State m_state;
-    /* EnterActive clears it; UpdateActive calls the motion's fn_8006CB7C only while it is 0 and
-     * then increments it. */
+    /* EnterActive clears it; UpdateActive calls the motion's SetMotion only while it is 0 and then
+     * increments it. */
     /* 0x20 */ int m_subState;
     /* 0x24 */ float m_accel;
     /* 0x28 */ float field_0x28;

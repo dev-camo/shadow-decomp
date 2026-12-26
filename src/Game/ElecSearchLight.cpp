@@ -411,7 +411,8 @@ void ElecSearchLight::Catch(const Vector3 *position) {
     GetBeamAngles(&angles);
     m_target->ReceiveCommand(new ClrVelocityCommand(4));
     m_target->ReceiveCommand(new Player::StartExternalControlCommand(0, 2));
-    m_target->ReceiveCommand(new Player::SetMotionCommand(0x26, 0.0f, 2));
+    m_target->ReceiveCommand(
+        new Player::SetMotionCommand(Player::PlayerMotion::STATE_LAUNCH, 0.0f, 2));
     m_target->ReceiveCommand(new SetPositionCommand(*position, 4));
     m_target->ReceiveCommand(new SetAngleCommand(angles, 2, 4));
     m_state = 2;

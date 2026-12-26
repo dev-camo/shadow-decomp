@@ -46,12 +46,11 @@ class SomethingHang : public Behavior {
     virtual bool CanInitialize(Type::Id previousId, const InitializeArgs &args);
     /* Enters SomethingHang: copies target, borrowed m_position/m_angles pointers and m_flags from
      * args (static_cast to InitializeArgsSomethingHang, unchecked), resets m_blendTimer to 0.1f,
-     * sets the status bits NoChaosPower, Hang and KeepRotation and clears OnGround, requests motion
-     * state 0xE with argument 2.0f via m_player->m_motion->fn_8006CB7C, zeroes
-     * m_player->field_0x18, and when m_target has not expired sends RideCommand to the locked
-     * target (target must lock to a non-null CharInfo, unchecked). The pointees of m_position and
-     * m_angles must stay live while SomethingHang is active (unchecked). m_player and
-     * m_player->m_motion must be non-null (unchecked). */
+     * sets the status bits NoChaosPower, Hang and KeepRotation and clears OnGround, plays
+     * STATE_HANG (blend 2.0f), zeroes m_player->field_0x18, and when m_target has not expired sends
+     * RideCommand to the locked target (target must lock to a non-null CharInfo, unchecked). The
+     * pointees of m_position and m_angles must stay live while SomethingHang is active (unchecked).
+     * m_player and m_player->m_motion must be non-null (unchecked). */
     virtual void Initialize(Type::Id previousId, const InitializeArgs &args);
     /* Exits SomethingHang: clears the status bits NoChaosPower, Hang and KeepRotation and resets
      * the abilities Jump and UseWeapon; when m_target has not expired, locks m_target (must lock to

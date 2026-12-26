@@ -62,7 +62,7 @@ void ControlLockon::Update(float dt) {
         }
         break;
     case 1:
-        if (m_owner->m_owner->m_motion->fn_800AA640()) {
+        if (m_owner->m_owner->m_motion->IsAimed()) {
             m_weapon->fn_8005FA68();
             m_state++;
         }

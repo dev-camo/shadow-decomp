@@ -41,7 +41,7 @@ void Dead::Initialize(Type::Id, const InitializeArgs &) {
     }
     m_player->m_status.Set(PlayerStatus::Gravity);
     m_player->m_status.Set(PlayerStatus::Dead);
-    m_player->m_motion->fn_8006CB7C(0x2A, 5.0f);
+    m_player->m_motion->SetMotion(PlayerMotion::STATE_DEAD, 5.0f);
     m_player->EndAwake();
     m_player->StartIgnoreInput();
     bool flag = m_player->m_status.Test(PlayerStatus::OnGround);

@@ -18,76 +18,77 @@
 
 namespace Player {
 
-void UnkMotionRecord_800AAB74::fn_800AAB78() {
-    if (field_0x35) {
-        if (field_0x0 != 0) {
-            Vector3 position(fn_8040FB08(field_0x0));
-            field_0x10 = field_0x0->TransformDirection(Vector3(0.0f, 0.0f, -1.0f));
-            field_0x1C = field_0x0->TransformDirection(Vector3(0.0f, 1.0f, 0.0f));
-            field_0x28 = position - field_0x4;
-            field_0x4 = position;
+void PlayerMotionNode::Update() {
+    if (isUsed) {
+        if (matrix != 0) {
+            Vector3 newPosition(fn_8040FB08(matrix));
+            forward = matrix->TransformDirection(Vector3(0.0f, 0.0f, -1.0f));
+            up = matrix->TransformDirection(Vector3(0.0f, 1.0f, 0.0f));
+            movement = newPosition - position;
+            position = newPosition;
         } else {
-            field_0x10 = Vector3(0.0f, 0.0f, -1.0f);
-            field_0x1C = Vector3(0.0f, 1.0f, 0.0f);
-            field_0x28.Clear();
-            field_0x4.Clear();
+            forward = Vector3(0.0f, 0.0f, -1.0f);
+            up = Vector3(0.0f, 1.0f, 0.0f);
+            movement.Clear();
+            position.Clear();
         }
     }
 }
 
-UnkMotionRecord_800AAB74::UnkMotionRecord_800AAB74() {}
+PlayerMotionNode::PlayerMotionNode() {}
 
 PlayerMotion::PlayerMotion(Task *parent, const boost::shared_ptr<PlayerBase> &owner)
     : Task(parent), m_owner(owner) {
     m_owner->m_motion = this;
     m_name = "Motion";
-    field_0x60.Clear();
-    field_0x3E0 = 0;
-    field_0x3E8 = 0;
-    field_0x3F0 = 0;
-    field_0x450 = 0;
-    std::memset(field_0xD0, 0, sizeof(field_0xD0));
+    m_stateFlags.Clear();
+    m_firstMotionId = 0;
+    m_playWork = 0;
+    m_lightNum = 0;
+    m_phase = 0;
+    std::memset(m_nodes, 0, sizeof(m_nodes));
     for (int i = 0; i < 2; ++i) {
-        field_0x420[i] = -1;
+        m_requestedMotions[i] = -1;
     }
-    field_0x428 = 0x30;
-    field_0x42C = 0x30;
-    field_0x430 = 0.0f;
-    field_0x434 = -1.0f;
-    field_0x438 = 0.0f;
-    field_0x43C = 1.0f;
+    m_previousMotionState = STATE_MAX;
+    m_motionState = STATE_MAX;
+    m_blendFrames = 0.0f;
+    m_requestedFrame = -1.0f;
+    m_motionParameter = 0.0f;
+    m_speedFactor = 1.0f;
     for (int i = 0; i < 2; ++i) {
-        field_0x440[i] = -1;
+        m_currentMotions[i] = -1;
     }
-    field_0x448 = 0.0f;
+    m_blendRatio = 0.0f;
 }
 
 PlayerMotion::~PlayerMotion() {
     m_owner->m_motion = 0;
-    for (int i = 0; i < 6; ++i) {
-        if (!field_0x28[i].expired()) {
-            field_0x28[i].lock()->ClearFlags(::Effect::System::ELEMENT_ACTIVE);
+    for (int i = 0; i < EFFECT_SLOT_MAX; ++i) {
+        if (!m_effects[i].expired()) {
+            m_effects[i].lock()->ClearFlags(::Effect::System::ELEMENT_ACTIVE);
         }
     }
 }
 
 void PlayerMotion::Update(float dt) {
-    float step = *m_owner->field_0x60;
-    float value = fn_8006C0A8(1);
-    if (field_0x60.Test(0)) {
-        value += 60.0f * (0.333f * step);
+    /* It takes about 0.05 s to raise the weapon and 0.27 s to lower it. */
+    float seconds = *m_owner->field_0x60;
+    float weight = GetIKWeight(LIMB_LEFT_ARM);
+    if (m_stateFlags.Test(FLAG_AIMING)) {
+        weight += 60.0f * (0.333f * seconds);
     } else {
-        value -= 60.0f * (0.0625f * step);
+        weight -= 60.0f * (0.0625f * seconds);
     }
-    value = Clamp(value, 0.0f, 1.0f);
-    fn_8006C0A4(1, value);
+    weight = Clamp(weight, 0.0f, 1.0f);
+    SetIKWeight(LIMB_LEFT_ARM, weight);
 
-    bool state = m_owner->IsHidden();
-    static const int indices[] = {0, 3, 4};
+    bool hidden = m_owner->IsHidden();
+    static const EffectSlot slots[] = {EFFECT_SLOT_JUMP, EFFECT_SLOT_BELT, EFFECT_SLOT_AWAKE};
     for (unsigned int i = 0; i < 3; ++i) {
-        boost::shared_ptr< ::Effect::System::EffectElement> effect(field_0x28[indices[i]].lock());
+        boost::shared_ptr< ::Effect::System::EffectElement> effect(m_effects[slots[i]].lock());
         if (effect) {
-            if (state) {
+            if (hidden) {
                 effect->SetFlags(::Effect::System::ELEMENT_FLAG_8);
             } else {
                 effect->ClearFlags(::Effect::System::ELEMENT_FLAG_8);
@@ -96,147 +97,149 @@ void PlayerMotion::Update(float dt) {
     }
 }
 
-void PlayerMotion::fn_800AA7C0(float value) {
-    field_0x434 = value;
+void PlayerMotion::SetRequestedFrame(float frame) {
+    m_requestedFrame = frame;
 }
 
-void PlayerMotion::fn_800AA7B8(float value) {
-    field_0x438 = value;
+void PlayerMotion::SetMotionParameter(float parameter) {
+    m_motionParameter = parameter;
 }
 
-int PlayerMotion::fn_800AA7B0() {
-    return field_0x42C;
+PlayerMotion::State PlayerMotion::GetMotionState() {
+    return m_motionState;
 }
 
-UnkMotionRecord_800AAB74 *PlayerMotion::fn_800AA760(int index) {
-    UnkMotionRecord_800AAB74 *record = &field_0xD0[index];
-    if (!record->field_0x35) {
-        record->field_0x35 = true;
-        record->fn_800AAB78();
+PlayerMotionNode *PlayerMotion::GetNode(Node node) {
+    PlayerMotionNode *motionNode = &m_nodes[node];
+    if (!motionNode->isUsed) {
+        motionNode->isUsed = true;
+        motionNode->Update();
     }
-    return record;
+    return motionNode;
 }
 
-_stMtnPlayWork *PlayerMotion::fn_800AA758() {
-    return field_0x3E8;
+_stMtnPlayWork *PlayerMotion::GetPlayWork() {
+    return m_playWork;
 }
 
-void PlayerMotion::fn_800AA748(_stMtnPlayWork *&first, _stMtnPlayWork *&second) {
-    first = 0;
-    second = 0;
+void PlayerMotion::GetHandPlayWorks(_stMtnPlayWork *&left, _stMtnPlayWork *&right) {
+    left = 0;
+    right = 0;
 }
 
-int PlayerMotion::fn_800AA740() {
+int PlayerMotion::GetEyelidFrame() {
     return 0;
 }
 
-void PlayerMotion::fn_800AA700(bool enabled) {
+void PlayerMotion::SetLookAtTarget(bool enabled) {
     if (enabled) {
-        field_0x60.Set(1);
+        m_stateFlags.Set(FLAG_LOOK_AT_TARGET);
     } else {
-        field_0x60.Reset(1);
+        m_stateFlags.Reset(FLAG_LOOK_AT_TARGET);
     }
 }
 
-void PlayerMotion::fn_800AA6C0(bool enabled) {
+void PlayerMotion::SetAiming(bool enabled) {
     if (enabled) {
-        field_0x60.Set(0);
+        m_stateFlags.Set(FLAG_AIMING);
     } else {
-        field_0x60.Reset(0);
+        m_stateFlags.Reset(FLAG_AIMING);
     }
 }
 
-bool PlayerMotion::fn_800AA640() {
-    float value = fn_8006C0A8(1);
-    bool result = false;
-    if (field_0x60.Test(0) && value >= 1.0f) {
-        result = true;
+bool PlayerMotion::IsAimed() {
+    float weight = GetIKWeight(LIMB_LEFT_ARM);
+    bool isAimed = false;
+    if (m_stateFlags.Test(FLAG_AIMING) && weight >= 1.0f) {
+        isAimed = true;
     }
-    return result;
+    return isAimed;
 }
 
-void PlayerMotion::fn_800AA638(int value) {
-    field_0x3F0 = value;
+void PlayerMotion::SetLight(int lightNum) {
+    m_lightNum = lightNum;
 }
 
-void PlayerMotion::fn_800AA5D4() {
+void PlayerMotion::UpdateLight() {
     if (m_owner->m_weapon != 0 && m_owner->m_weapon->UnkSlot17()) {
         m_materialParam.lightNum = 3;
     } else {
-        m_materialParam.lightNum = field_0x3F0;
+        m_materialParam.lightNum = m_lightNum;
     }
 }
 
-void PlayerMotion::fn_800AA58C(float value) {
-    value = Clamp(value, 0.0f, 1.0f);
-    m_materialParam.SetAlpha(value);
+void PlayerMotion::SetAlpha(float alpha) {
+    alpha = Clamp(alpha, 0.0f, 1.0f);
+    m_materialParam.SetAlpha(alpha);
 }
 
 MaterialParam *PlayerMotion::GetMaterialParam() {
     return &m_materialParam;
 }
 
-void PlayerMotion::fn_800AA404() {
-    if (field_0x3E8 != 0) {
+void PlayerMotion::ApplyRequestedMotions() {
+    if (m_playWork != 0) {
         bool changed = false;
         for (int i = 0; i < 2; ++i) {
-            if (field_0x440[i] != field_0x420[i]) {
+            if (m_currentMotions[i] != m_requestedMotions[i]) {
                 changed = true;
             }
         }
         if (changed) {
             for (int i = 0; i < 2; ++i) {
-                field_0x440[i] = -1;
+                m_currentMotions[i] = -1;
             }
-            field_0x440[0] = field_0x420[0];
-            stMtnRequestFrameSpeed(field_0x3E8, 0, 0.0f);
-            if (field_0x430 > 1.0f) {
-                stMtnPrepareBlendWithTarget(field_0x3E8, ST_MTN_BLEND_TYPE_TRANS, -1, -1);
-                stMtnRequestBlendFrame(field_0x3E8, 0, field_0x430);
+            m_currentMotions[0] = m_requestedMotions[0];
+            stMtnRequestFrameSpeed(m_playWork, 0, 0.0f);
+            if (m_blendFrames > 1.0f) {
+                stMtnPrepareBlendWithTarget(m_playWork, ST_MTN_BLEND_TYPE_TRANS, -1, -1);
+                stMtnRequestBlendFrame(m_playWork, 0, m_blendFrames);
             } else {
-                stMtnAbortBlend(field_0x3E8, 0);
+                stMtnAbortBlend(m_playWork, 0);
             }
-            if (field_0x440[0] >= 0) {
-                stMtnRequestSingleMotion(field_0x3E8, static_cast<unsigned short>(field_0x440[0]));
+            if (m_currentMotions[0] >= 0) {
+                stMtnRequestSingleMotion(m_playWork,
+                                         static_cast<unsigned short>(m_currentMotions[0]));
             }
-            stMtnControlWorkFlag(field_0x3E8, 0, ST_MTN_FLG_Y_MOVE, ST_MTN_FLAG_CTRL_SET);
-            stMtnRequestBlendRatio(field_0x3E8, 0, 1.0f);
+            stMtnControlWorkFlag(m_playWork, 0, ST_MTN_FLG_Y_MOVE, ST_MTN_FLAG_CTRL_SET);
+            stMtnRequestBlendRatio(m_playWork, 0, 1.0f);
         }
-        if (field_0x440[1] != field_0x420[1] &&
-            stMtnPrepareBlendWithTarget(field_0x3E8, ST_MTN_BLEND_TYPE_SYNC, -1, -1)) {
-            field_0x440[1] = field_0x420[1];
-            if (field_0x440[1] >= 0) {
-                stMtnRequestSingleMotion(field_0x3E8, static_cast<unsigned short>(field_0x440[1]));
+        if (m_currentMotions[1] != m_requestedMotions[1] &&
+            stMtnPrepareBlendWithTarget(m_playWork, ST_MTN_BLEND_TYPE_SYNC, -1, -1)) {
+            m_currentMotions[1] = m_requestedMotions[1];
+            if (m_currentMotions[1] >= 0) {
+                stMtnRequestSingleMotion(m_playWork,
+                                         static_cast<unsigned short>(m_currentMotions[1]));
             }
         }
-        stMtnRequestBlendRatio(field_0x3E8, 0, field_0x448);
+        stMtnRequestBlendRatio(m_playWork, 0, m_blendRatio);
     }
 }
 
-void PlayerMotion::fn_800AA3A4() {
-    field_0x440[0] = field_0x420[0];
-    field_0x440[1] = field_0x420[1];
-    stMtnRequestMotion(field_0x3E8, 0, static_cast<unsigned short>(field_0x440[1]));
-    stMtnRequestMotion(field_0x3E8, 1, static_cast<unsigned short>(field_0x440[0]));
+void PlayerMotion::StartMotionPair() {
+    m_currentMotions[0] = m_requestedMotions[0];
+    m_currentMotions[1] = m_requestedMotions[1];
+    stMtnRequestMotion(m_playWork, 0, static_cast<unsigned short>(m_currentMotions[1]));
+    stMtnRequestMotion(m_playWork, 1, static_cast<unsigned short>(m_currentMotions[0]));
 }
 
 } // namespace Player
 
 /* The accessed prefix of the payload of motion event 0xD000; field names remain unknown. */
-struct UnkMotionPayload_800AA0D4 {
-    /* 0x0 */ int field_0x0;
+struct AttackEventPayload {
+    /* 0x0 */ int part;
     /* 0x4 */ int field_0x4;
     /* 0x8 */ u8 field_0x8[4]; /* Unrecovered storage. */
-    /* 0xC */ float field_0xC;
+    /* 0xC */ float damage;
 };
-CHECK_SIZEOF(UnkMotionPayload_800AA0D4, 0x10);
+CHECK_SIZEOF(AttackEventPayload, 0x10);
 
 namespace Player {
 
-void PlayerMotion::fn_800AA0D4() {
-    _stMtnPlayWork *control = field_0x3E8;
-    const UnkMotionPayload_800AA0D4 *attackEvent = 0;
-    bool eventD001 = false;
+void PlayerMotion::DispatchMotionEvents() {
+    _stMtnPlayWork *control = m_playWork;
+    const AttackEventPayload *attackEvent = 0;
+    bool weaponAttack = false;
     unsigned short eventId;
     void *payload;
     while (stMtnGetEvent(control, 0, &eventId, &payload, 0)) {
@@ -246,51 +249,51 @@ void PlayerMotion::fn_800AA0D4() {
             m_owner->m_motionEventHandler(event);
         }
         switch (eventId) {
-        case 0x5000: {
-            int arg0 = *static_cast<int *>(payload);
-            switch (arg0) {
+        case 0x5000: { /* an attribute of the motion; 4, 5 and 6 are steps */
+            int attribute = *static_cast<int *>(payload);
+            switch (attribute) {
             case 4:
             case 5:
             case 6:
-                fn_800A29C0(m_owner->m_effect, arg0);
+                fn_800A29C0(m_owner->m_effect, attribute);
                 break;
             }
             break;
         }
-        case 0x5001: {
+        case 0x5001: { /* a sound */
             int *args = static_cast<int *>(payload);
             m_owner->m_sound->PlayMotionSound(args[0], args[1]);
             break;
         }
-        case 0xD000:
-            attackEvent = static_cast<UnkMotionPayload_800AA0D4 *>(payload);
+        case 0xD000: /* an attack with the body */
+            attackEvent = static_cast<AttackEventPayload *>(payload);
             break;
-        case 0xD001:
-            eventD001 = true;
+        case 0xD001: /* an attack with the weapon */
+            weaponAttack = true;
             break;
-        case 0xD004:
+        case 0xD004: /* an effect at a hand or a foot */
             fn_800A2978(m_owner->m_effect, payload);
             break;
         }
     }
     if (m_owner->m_attack != 0 && !m_owner->m_status.Test(PlayerStatus::BehaviorAttack)) {
         if (attackEvent != 0) {
-            fn_80077974(m_owner->m_attack, attackEvent->field_0x0, attackEvent->field_0x4,
-                        attackEvent->field_0xC);
+            fn_80077974(m_owner->m_attack, attackEvent->part, attackEvent->field_0x4,
+                        attackEvent->damage);
         } else {
             fn_8007792C(m_owner->m_attack);
         }
     }
     if (m_owner->m_status.Test(PlayerStatus::HasWeapon) &&
         m_owner->m_weapon->UnkSlot6() == Weapon::Type::Stick) {
-        if (eventD001) {
+        if (weaponAttack) {
             m_owner->m_weapon->UnkSlot8();
         } else {
             m_owner->m_weapon->UnkSlot10();
         }
     }
     for (int i = 0; i < 16; ++i) {
-        if (stMtnControlWorkFlag(field_0x3E8, 0, i, ST_MTN_FLAG_CTRL_READ)) {
+        if (stMtnControlWorkFlag(m_playWork, 0, i, ST_MTN_FLAG_CTRL_READ)) {
             m_owner->m_motionWorkFlags.Set(i);
         } else {
             m_owner->m_motionWorkFlags.Reset(i);
@@ -298,9 +301,9 @@ void PlayerMotion::fn_800AA0D4() {
     }
 }
 
-float PlayerMotion::fn_800AA064() {
+float PlayerMotion::GetMotionProgress() {
     MotionRange range;
-    stMtnGetRange(field_0x3E8, 0, &range);
+    stMtnGetRange(m_playWork, 0, &range);
     float length = range.endFrame - range.startFrame;
     if (fn_8000A950(length)) {
         return 0.0f;
@@ -308,58 +311,58 @@ float PlayerMotion::fn_800AA064() {
     return (range.currentFrame - range.startFrame) / length;
 }
 
-void PlayerMotion::fn_800A9F9C(float fraction) {
+void PlayerMotion::SetMotionProgress(float progress) {
     MotionRange range;
-    if (field_0x440[1] >= 0) {
+    if (m_currentMotions[1] >= 0) {
         for (int i = 0; i < 2; ++i) {
-            fn_804125F4(&range, static_cast<unsigned short>(field_0x440[1 - i]));
+            fn_804125F4(&range, static_cast<unsigned short>(m_currentMotions[1 - i]));
             stMtnRequestCurrentFrame(
-                field_0x3E8, i, fraction * (range.endFrame - range.startFrame) + range.startFrame);
+                m_playWork, i, progress * (range.endFrame - range.startFrame) + range.startFrame);
         }
-    } else if (fn_804125F4(&range, static_cast<unsigned short>(field_0x440[0]))) {
-        stMtnRequestCurrentFrame(field_0x3E8, 0,
-                                 fraction * (range.endFrame - range.startFrame) + range.startFrame);
+    } else if (fn_804125F4(&range, static_cast<unsigned short>(m_currentMotions[0]))) {
+        stMtnRequestCurrentFrame(m_playWork, 0,
+                                 progress * (range.endFrame - range.startFrame) + range.startFrame);
     }
 }
 
-float PlayerMotion::fn_800A9EF8() {
+float PlayerMotion::CalcFrameSpeed() {
     float speed;
-    if (field_0x440[1] < 0) {
-        speed = field_0x43C;
+    if (m_currentMotions[1] < 0) {
+        speed = m_speedFactor;
     } else {
         /* A failed lookup leaves its range untouched; both original calls are unchecked. */
         MotionRange range0;
         MotionRange range1;
-        fn_804125F4(&range1, static_cast<unsigned short>(field_0x440[1]));
-        fn_804125F4(&range0, static_cast<unsigned short>(field_0x440[0]));
+        fn_804125F4(&range1, static_cast<unsigned short>(m_currentMotions[1]));
+        fn_804125F4(&range0, static_cast<unsigned short>(m_currentMotions[0]));
         float length0 = range0.endFrame - range0.startFrame;
         float length1 = range1.endFrame - range1.startFrame;
         float ratio = length0 / length1;
-        speed = field_0x43C / ((ratio - 1.0f) * (1.0f - field_0x448) + 1.0f);
+        speed = m_speedFactor / ((ratio - 1.0f) * (1.0f - m_blendRatio) + 1.0f);
     }
     return speed * m_owner->field_0x60[1] + 0.000001f;
 }
 
-void PlayerMotion::fn_800A9EA0() {
-    for (int i = 0; i < 14; ++i) {
-        UnkMotionRecord_800AAB74 &record = field_0xD0[i];
-        if (record.field_0x34) {
-            record.fn_800AAB78();
+void PlayerMotion::UpdateBodyNodes() {
+    for (int i = 0; i < NODE_MAX; ++i) {
+        PlayerMotionNode &node = m_nodes[i];
+        if (node.isBodyNode) {
+            node.Update();
         }
     }
 }
 
-void PlayerMotion::fn_800A9E48() {
-    for (int i = 0; i < 14; ++i) {
-        UnkMotionRecord_800AAB74 &record = field_0xD0[i];
-        if (!record.field_0x34) {
-            record.fn_800AAB78();
+void PlayerMotion::UpdateHandNodes() {
+    for (int i = 0; i < NODE_MAX; ++i) {
+        PlayerMotionNode &node = m_nodes[i];
+        if (!node.isBodyNode) {
+            node.Update();
         }
     }
+}
+
+bool IsMotionEnd(const boost::shared_ptr<PlayerBase> &player) {
+    return player->m_motionWorkFlags.Test(3);
 }
 
 } // namespace Player
-
-extern "C" bool fn_800A9E1C(const boost::shared_ptr<Player::PlayerBase> &player) {
-    return player->m_motionWorkFlags.Test(3);
-}

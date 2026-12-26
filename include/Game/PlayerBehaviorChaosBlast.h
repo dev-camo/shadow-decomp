@@ -26,9 +26,9 @@ class ChaosBlast : public Behavior {
      * m_player->m_sound and returns false. m_player and m_sound must be non-null (unchecked). */
     virtual bool CanInitialize(Type::Id previousId, const InitializeArgs &args);
     /* Enters ChaosBlast: resets the status bit OnGround, sets the status bit ChaosBlast, calls
-     * m_player->SetInvincible(true), plays motion 0x24 (blend 0.0f), installs fn_8007ACA8 bound to
-     * a raw this pointer as m_player->m_motionEventHandler (Finalize() must clear it before
-     * ChaosBlast is destroyed), calls fn_800A2D7C(m_player->m_effect, 0), zeros
+     * m_player->SetInvincible(true), plays STATE_CHAOS_BLAST (blend 0.0f), installs fn_8007ACA8
+     * bound to a raw this pointer as m_player->m_motionEventHandler (Finalize() must clear it
+     * before ChaosBlast is destroyed), calls fn_800A2D7C(m_player->m_effect, 0), zeros
      * m_player->field_0x18 via Vector3::Clear, sets m_state = 0, clears m_flags, calls
      * fn_801D3888(0), calls fn_8034DE74(7, m_player->field_0x54, 3.0f), and calls
      * m_player->SetIgnoreCameraTranparent(m_player->field_0x54, true). m_player and referenced
@@ -53,7 +53,7 @@ class ChaosBlast : public Behavior {
      *   pow(m_timer / 1.5f, 0.75f), and passes m_radius to fn_80077908(m_player->m_attack).
      *   3: requests Fall via m_player->m_executer->ChangeBehavior and returns without
      *   stepping movement/collision. For states other than 3, runs PlayerBase::UpdatePosition,
-     *   MoveWithCollision(m_player, 0), and sets m_state = 3 when fn_800A9E1C(m_player) succeeds.
+     *   MoveWithCollision(m_player, 0), and sets m_state = 3 when IsMotionEnd(m_player) succeeds.
      *   m_player and referenced sub-tasks must be non-null (unchecked). */
     virtual void Update(float dt);
 
@@ -64,7 +64,7 @@ class ChaosBlast : public Behavior {
 
   private:
     /* Motion event callback bound to m_player->m_motionEventHandler: sets m_flags bit 0 when
-     * event.field_0x0 == 0x5000. */
+     * event.eventId == 0x5000. */
     void fn_8007ACA8(MotionEventArgs &event);
 
     /* 0x1C */ int m_state;

@@ -52,9 +52,4 @@ CHECK_OFFSETOF(Player, m_playerId, 0x298);
 
 } // namespace Player
 
-extern "C" {
-/* Returns bit 3 of the player's motion work flags (behaviour and signature inferred). */
-bool fn_800A9E1C(const boost::shared_ptr<Player::PlayerBase> &player);
-}
-
 #endif

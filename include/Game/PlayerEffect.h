@@ -1,6 +1,7 @@
 #ifndef GAME_PLAYEREFFECT_H
 #define GAME_PLAYEREFFECT_H
 
+#include "Game/PlayerMotion.h"
 #include "Game/Singleton.h"
 #include "Game/Task.h"
 #include "Game/fn_8040_vector_types.h"
@@ -30,7 +31,7 @@ class Effect : public Task {
   public:
     Effect(Task *parent, const boost::shared_ptr<PlayerBase> &player);
     virtual ~Effect();
-    /* Calls fn_800AA5D4 on the player's motion task, when there is one. */
+    /* Calls UpdateLight on the player's motion task, when there is one. */
     virtual void Update(float dt);
 
     /* Takes back one call of fn_800A2AD8, which starts the player's Electric effect, and ends the
@@ -112,9 +113,9 @@ boost::weak_ptr<Effect::System::EffectElement>
 fn_800A27D4(Player::Effect *effect, const Vector3 *position, const Vector3 *vector, int id);
 boost::weak_ptr<Effect::System::EffectElement> fn_800A2814(Player::Effect *effect,
                                                            const Matrix34 *matrix, int id);
-/* Creates effect id at the matrix of motion record index (fn_800A2814). */
-boost::weak_ptr<Effect::System::EffectElement> fn_800A2854(Player::Effect *effect, int index,
-                                                           int id);
+/* Creates effect id at the matrix of the player's node (fn_800A2814). */
+boost::weak_ptr<Effect::System::EffectElement> fn_800A2854(Player::Effect *effect,
+                                                           Player::PlayerMotion::Node node, int id);
 void fn_800A28B0(Player::Effect *effect);
 void fn_800A28EC(Player::Effect *effect);
 void fn_800A2920(Player::Effect *effect, int arg1);

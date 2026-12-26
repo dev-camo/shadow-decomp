@@ -28,13 +28,12 @@ class LightDash : public Behavior {
     virtual bool CanInitialize(Type::Id previousId, const InitializeArgs &args);
     /* Enters LightDash: clears the status bits OnGround and IgnoreSearchPathUntilLeft, sets the
      * status bits KeepRotation, KeepGroundNormal and BehaviorAttack, copies m_worldUp to m_normal,
-     * requests motion state 6 with argument 0.0f via m_player->m_motion->fn_8006CB7C, starts trail
-     * effect 5.0f via fn_800A2D54 and attack 5 via fn_80077950, captures m_target from
-     * m_player->m_target->GetNearestTarget(), computes m_targetPos from
-     * m_target.lock()->fn_801E73EC(&m_player->m_position) (must lock non-null, unchecked) and m_dir
-     * toward it, resets m_dist (and Japan/PAL m_stuckTimer) to 0.0f, and starts looped sound 0xE on
-     * m_player->m_sound into m_sound. m_player and its m_motion, m_attack, m_effect, m_sound and
-     * m_target must be non-null (unchecked). */
+     * plays STATE_JUMP_DASH (blend 0.0f), starts trail effect 5.0f via fn_800A2D54 and attack 5 via
+     * fn_80077950, captures m_target from m_player->m_target->GetNearestTarget(), computes
+     * m_targetPos from m_target.lock()->fn_801E73EC(&m_player->m_position) (must lock non-null,
+     * unchecked) and m_dir toward it, resets m_dist (and Japan/PAL m_stuckTimer) to 0.0f, and
+     * starts looped sound 0xE on m_player->m_sound into m_sound. m_player and its m_motion,
+     * m_attack, m_effect, m_sound and m_target must be non-null (unchecked). */
     virtual void Initialize(Type::Id previousId, const InitializeArgs &args);
     /* Exits LightDash: clears the status bits KeepRotation, KeepGroundNormal and BehaviorAttack,
      * stops trail effect via fn_800A2D30 and attack via fn_8007792C, scales m_player->field_0x18 by
@@ -74,7 +73,7 @@ class LightDash : public Behavior {
     boost::weak_ptr<Target> fn_80089A4C(const Vector3 &pos, const Vector3 &dir);
     /* Tests the segment from m_player->m_position to m_targetPos with FindLineHit (mask 0x1A93,
      * flags 0x40000, mode 2). Returns true if no hit (distance <= 0.0f) or if the hit collision
-     * object has not expired and its field_0x4 is 4 or 5 (colli.lock() must be non-null when
+     * object has not expired and its kind (GetKind) is 4 or 5 (colli.lock() must be non-null when
      * !colli.expired(), unchecked); false otherwise. m_player must be non-null (unchecked). */
     bool fn_80089764();
 

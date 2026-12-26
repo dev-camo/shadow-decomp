@@ -138,11 +138,11 @@ void WallHang::Update(float dt) {
         }
         {
             PlayerMotion *motion = m_player->m_motion;
-            int motionId = 0x12;
+            PlayerMotion::State motionState = PlayerMotion::STATE_WALL_HANG_LEFT;
             if (m_side == 0) {
-                motionId = 0x11;
+                motionState = PlayerMotion::STATE_WALL_HANG_RIGHT;
             }
-            motion->fn_8006CB7C(motionId, 5.0f);
+            motion->SetMotion(motionState, 5.0f);
         }
         if (!fn_80091598()) {
             fn_80091640();
@@ -159,11 +159,11 @@ void WallHang::Update(float dt) {
         m_hangTimer = 1.0f;
         {
             PlayerMotion *motion = m_player->m_motion;
-            int motionId = 0x14;
+            PlayerMotion::State motionState = PlayerMotion::STATE_WALL_RUN_LEFT;
             if (m_side == 0) {
-                motionId = 0x13;
+                motionState = PlayerMotion::STATE_WALL_RUN_RIGHT;
             }
-            motion->fn_8006CB7C(motionId, 10.0f);
+            motion->SetMotion(motionState, 10.0f);
         }
         break;
     case 2:
@@ -202,7 +202,7 @@ bool WallHang::fn_80091598() {
 }
 
 void WallHang::fn_80091528(CollisionEventArgs &event) {
-    SonicteamUSA::System::Collision::CollisionResult *result = event.field_0x8;
+    SonicteamUSA::System::Collision::CollisionResult *result = event.result;
     u32 attr = result->GetRangeAttr();
     if (attr & g_wallHangAttribute) {
         m_wallNormal = result->GetHit()->GetFaceNormal();

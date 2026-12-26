@@ -28,8 +28,8 @@ class Jump : public Behavior {
      * m_player and referenced sub-tasks must be non-null (unchecked). */
     virtual void Initialize(Type::Id previousId, const InitializeArgs &args);
     /* Exits Jump: clears jump/air/attack flags, stops attack via fn_8007792C, and marks the
-     * jump-ball effect (m_motion->field_0x28[0]) for removal when still alive. m_player and
-     * referenced sub-tasks must be non-null (unchecked). */
+     * jump-ball effect (EFFECT_SLOT_JUMP of the motion control's m_effects) for removal when still
+     * alive. m_player and referenced sub-tasks must be non-null (unchecked). */
     virtual void Finalize(Type::Id nextId);
     /* Handles command 0x105 by clearing m_flags bit 4, zeroing m_holdTimer, and marking the command
      * as received. command must be non-null (unchecked). */
@@ -47,8 +47,8 @@ class Jump : public Behavior {
     static void OnFactoryCreate(const boost::shared_ptr<PlayerBase> &player);
 
   private:
-    /* Plays motion 0xC (blend 2.0f) and spawns the character's jump-ball effect into
-     * m_player->m_motion->field_0x28[0] when that weak pointer has expired. */
+    /* Plays STATE_SPIN (blend 2.0f) and spawns the character's jump-ball effect into
+     * EFFECT_SLOT_JUMP of the motion control's m_effects when that weak pointer has expired. */
     void fn_80087128();
 
     /* 0x1C */ int m_state;

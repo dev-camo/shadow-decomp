@@ -36,7 +36,7 @@ bool TurnOver::CanInitialize(Type::Id, const InitializeArgs &args) {
 void TurnOver::Initialize(Type::Id, const InitializeArgs &args) {
     const InitializeArgsTurnOver &turnArgs = dynamic_cast<const InitializeArgsTurnOver &>(args);
     m_player->m_abilities.Set(PlayerAbility::Jump);
-    m_player->m_motion->fn_8006CB7C(0x1C, 5.0f);
+    m_player->m_motion->SetMotion(PlayerMotion::STATE_TURN_OVER, 5.0f);
     m_player->m_motionEventHandler = boost::bind(&TurnOver::fn_80090698, this, _1);
     boost::shared_ptr<Target> target = turnArgs.m_target.lock();
     m_targetInfo = target->m_info.lock();
@@ -71,7 +71,7 @@ void TurnOver::OnCommand(CharCommand *command) {
 
 void TurnOver::Update(float) {
     if (m_flags.Test(1)) {
-        if (fn_800A9E1C(m_player)) {
+        if (IsMotionEnd(m_player)) {
             m_flags.Set(4);
         }
     } else if (m_targetInfo.expired()) {
@@ -80,19 +80,19 @@ void TurnOver::Update(float) {
         boost::shared_ptr<CharInfo> info = m_targetInfo.lock();
         switch (m_state) {
         case 0:
-            if (fn_800A9E1C(m_player)) {
+            if (IsMotionEnd(m_player)) {
                 m_state++;
             }
             break;
         case 1:
             if (m_flags.Test(3)) {
                 fn_800904FC();
-                m_player->m_motion->fn_800AA7B8(1.0f);
+                m_player->m_motion->SetMotionParameter(1.0f);
                 m_state++;
             }
             break;
         case 2:
-            if (fn_800A9E1C(m_player)) {
+            if (IsMotionEnd(m_player)) {
                 m_flags.Set(4);
             }
             break;
@@ -109,9 +109,9 @@ void TurnOver::Update(float) {
 }
 
 void TurnOver::fn_80090698(MotionEventArgs &event) {
-    switch (event.field_0x0) {
+    switch (event.eventId) {
     case 0x5000:
-        switch (*static_cast<const int *>(event.field_0x4)) {
+        switch (*static_cast<const int *>(event.payload)) {
         case 1:
             m_flags.Set(0);
             break;

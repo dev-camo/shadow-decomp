@@ -41,8 +41,8 @@ class ElectricCircuit : public Behavior {
      * m_player->DropHeldObject(), copies the path of args into m_path and sets whether its
      * directions are blended, seeds m_speed and m_up from the player, sets the status bits
      * ElectricCircuit, IgnoreSearchPath, NoChaosPower and KeepRotation and clears the status bit
-     * OnGround, plays motion 6, calls fn_800A2AD8 and fn_8034DF48(1, -2), and sets m_state = 0.
-     * m_player and its m_motion and m_effect must be non-null (unchecked). */
+     * OnGround, plays STATE_JUMP_DASH, calls fn_800A2AD8 and fn_8034DF48(1, -2), and sets m_state =
+     * 0. m_player and its m_motion and m_effect must be non-null (unchecked). */
     virtual void Initialize(Type::Id previousId, const InitializeArgs &args);
     /* Exits ElectricCircuit: clears the status bits ElectricCircuit, IgnoreSearchPath, NoChaosPower
      * and KeepRotation, resets m_path, zeroes player pitch and roll via DegreesToRadians(0.0f), and

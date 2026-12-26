@@ -24,13 +24,13 @@ class Electric::Impl {
      * Electric to set. */
     Impl(const boost::shared_ptr<PlayerBase> &player);
     /* Stops the effect, resets the status bit Electric and, when the player has a motion task,
-     * passes 1 to its fn_800AA58C. */
+     * passes 1 to its SetAlpha. */
     ~Impl();
 
     /* Advances the state: STATE_INIT moves to STATE_ACTIVE; STATE_ACTIVE raises the intensity;
      * STATE_FADE_OUT lowers it and returns FadeOut's result. In STATE_INIT and STATE_ACTIVE the
-     * status bit Electric is set, the effect follows the player's first motion matrix, and the
-     * result is true. */
+     * status bit Electric is set, the effect follows the motion's node NODE_EFFECT, and the result
+     * is true. */
     bool Update(float dt);
     /* Lowers the intensity and returns false once the effect has expired and the intensity is at
      * or below 0. */
@@ -40,8 +40,8 @@ class Electric::Impl {
     void StartEffect();
     /* Requests the effect to stop when it still exists. */
     void StopEffect();
-    /* Attaches the effect to the matrix of the player's first motion record when the effect,
-     * the motion task, the record and its matrix all exist. */
+    /* Attaches the effect to the matrix of the motion's node NODE_EFFECT, if the effect, the
+     * motion, the node and its matrix exist. */
     void UpdateEffectMatrix();
 
     /* 0x00 */ boost::weak_ptr< ::Effect::System::EffectElement> m_effect;
@@ -55,7 +55,7 @@ CHECK_SIZEOF(Electric::Impl, 0x1C);
 Electric::Impl::Impl(const boost::shared_ptr<PlayerBase> &player) : m_player(player) {
     m_intensity = 0.0f;
     StartEffect();
-    m_player->m_motion->fn_8006CB7C(0xC, 5.0f);
+    m_player->m_motion->SetMotion(PlayerMotion::STATE_SPIN, 5.0f);
     m_state = STATE_INIT;
 }
 
@@ -63,7 +63,7 @@ Electric::Impl::~Impl() {
     StopEffect();
     m_player->m_status.Reset(PlayerStatus::Electric);
     if (m_player->m_motion) {
-        m_player->m_motion->fn_800AA58C(1.0f);
+        m_player->m_motion->SetAlpha(1.0f);
     }
 }
 
@@ -112,9 +112,9 @@ void Electric::Impl::StopEffect() {
 
 void Electric::Impl::UpdateEffectMatrix() {
     if (!m_effect.expired() && m_player->m_motion) {
-        UnkMotionRecord_800AAB74 *motion = m_player->m_motion->fn_800AA760(0);
-        if (motion && motion->field_0x0) {
-            m_effect.lock()->SetBaseMatrix(*motion->field_0x0);
+        PlayerMotionNode *motion = m_player->m_motion->GetNode(PlayerMotion::NODE_EFFECT);
+        if (motion && motion->matrix) {
+            m_effect.lock()->SetBaseMatrix(*motion->matrix);
         }
     }
 }

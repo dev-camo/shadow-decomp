@@ -19,10 +19,10 @@
 #include "boost/weak_ptr.hpp"
 #include "layout_check.h"
 
-/* The player's motion nodes the weapons fire from: the shots start at the muzzle node, and the
- * rifle's second effect plays at the next node (indices from the bytes; names inferred). */
-static const int kMuzzleNode = 0xC;
-static const int kRifleSecondNode = 0xD;
+/* The nodes of the player's motion that the weapons fire from: the shots start at the muzzle, and
+ * the rifle's second effect plays at the other node (names inferred). */
+static const Player::PlayerMotion::Node kMuzzleNode = Player::PlayerMotion::NODE_EXTRA_1;
+static const Player::PlayerMotion::Node kRifleSecondNode = Player::PlayerMotion::NODE_EXTRA_2;
 
 namespace EmbeddedGun {
 
@@ -108,15 +108,13 @@ Vector3 AutoRifle::fn_8005CEF8() {
 
 float AutoRifle::Shoot(const Vector3 &arg) {
     if (!m_player.expired()) {
-        Player::UnkMotionRecord_800AAB74 *muzzle =
-            m_player.lock()->m_motion->fn_800AA760(kMuzzleNode);
-        Player::UnkMotionRecord_800AAB74 *second =
-            m_player.lock()->m_motion->fn_800AA760(kRifleSecondNode);
+        Player::PlayerMotionNode *muzzle = m_player.lock()->m_motion->GetNode(kMuzzleNode);
+        Player::PlayerMotionNode *second = m_player.lock()->m_motion->GetNode(kRifleSecondNode);
         {
-            const UnkParams_80051D10 &params = fn_80069424(this, muzzle->field_0x0, arg);
+            const UnkParams_80051D10 &params = fn_80069424(this, muzzle->matrix, arg);
             g_bulletGunFactory2.create(&params);
         }
-        PlayShotEffects(muzzle->field_0x0, second->field_0x0);
+        PlayShotEffects(muzzle->matrix, second->matrix);
         fn_8005EB94(1);
     }
     return 0.1f;
@@ -124,15 +122,13 @@ float AutoRifle::Shoot(const Vector3 &arg) {
 
 float AutoRifle::ShootAt(const Vector3 &arg, const Vector3 &target) {
     if (!m_player.expired()) {
-        Player::UnkMotionRecord_800AAB74 *muzzle =
-            m_player.lock()->m_motion->fn_800AA760(kMuzzleNode);
-        Player::UnkMotionRecord_800AAB74 *second =
-            m_player.lock()->m_motion->fn_800AA760(kRifleSecondNode);
+        Player::PlayerMotionNode *muzzle = m_player.lock()->m_motion->GetNode(kMuzzleNode);
+        Player::PlayerMotionNode *second = m_player.lock()->m_motion->GetNode(kRifleSecondNode);
         {
-            const UnkParams_80051D10 &params = fn_80069298(this, muzzle->field_0x0, arg, target);
+            const UnkParams_80051D10 &params = fn_80069298(this, muzzle->matrix, arg, target);
             g_bulletGunFactory2.create(&params);
         }
-        PlayShotEffects(muzzle->field_0x0, second->field_0x0);
+        PlayShotEffects(muzzle->matrix, second->matrix);
         fn_8005EB94(1);
     }
     return 0.1f;
@@ -165,13 +161,12 @@ Vector3 Bazooka::fn_8005CEF8() {
 
 float Bazooka::fn_8005E07C() {
     if (!m_player.expired()) {
-        Player::UnkMotionRecord_800AAB74 *muzzle =
-            m_player.lock()->m_motion->fn_800AA760(kMuzzleNode);
+        Player::PlayerMotionNode *muzzle = m_player.lock()->m_motion->GetNode(kMuzzleNode);
         {
-            const UnkParams_80051D10 &params = fn_80069540(this, muzzle->field_0x0);
+            const UnkParams_80051D10 &params = fn_80069540(this, muzzle->matrix);
             g_bulletCannonFactory1.create(&params);
         }
-        PlayShotEffects(muzzle->field_0x0);
+        PlayShotEffects(muzzle->matrix);
         field_0x38 += 1;
     }
     return 0.5f;
@@ -179,10 +174,9 @@ float Bazooka::fn_8005E07C() {
 
 UnkResult_80051B58 Bazooka::fn_8005E014() {
     if (!m_player.expired()) {
-        Player::UnkMotionRecord_800AAB74 *muzzle =
-            m_player.lock()->m_motion->fn_800AA760(kMuzzleNode);
-        if (muzzle->field_0x0 != 0) {
-            return g_bulletCannonFactory1.field_0xC(fn_80069540(this, muzzle->field_0x0), 2.0f);
+        Player::PlayerMotionNode *muzzle = m_player.lock()->m_motion->GetNode(kMuzzleNode);
+        if (muzzle->matrix != 0) {
+            return g_bulletCannonFactory1.field_0xC(fn_80069540(this, muzzle->matrix), 2.0f);
         }
     }
     return UnkResult_80051B58(false);

@@ -41,11 +41,10 @@ class Throw : public Behavior {
     virtual bool CanInitialize(Type::Id previousId, const InitializeArgs &args);
     /* Enters Throw: dynamic_casts args to const InitializeArgsThrow & (throws std::bad_cast on
      * mismatch); if throwArgs.m_target has not expired, passes it to m_player->SetHeldObject().
-     * Calls m_player->StartIgnoreInput(), requests motion state 0x18 with argument 0.0f via
-     * m_player->m_motion->fn_8006CB7C, installs fn_8008FA9C bound to a raw this pointer as
-     * m_player->m_motionEventHandler (Finalize() must clear it before Throw is destroyed), clears
-     * the status bit PickupFinished, resets m_state to 0 and clears m_flags. m_player and
-     * m_player->m_motion must be non-null (unchecked). */
+     * Calls m_player->StartIgnoreInput(), plays STATE_THROW (blend 0.0f), installs fn_8008FA9C
+     * bound to a raw this pointer as m_player->m_motionEventHandler (Finalize() must clear it
+     * before Throw is destroyed), clears the status bit PickupFinished, resets m_state to 0 and
+     * clears m_flags. m_player and m_player->m_motion must be non-null (unchecked). */
     virtual void Initialize(Type::Id previousId, const InitializeArgs &args);
     /* Exits Throw: calls m_player->ClearHeldObject(), clears m_player->m_motionEventHandler and
      * calls m_player->EndIgnoreInput(). m_player must be non-null (unchecked). */
@@ -53,9 +52,9 @@ class Throw : public Behavior {
     /* Empty override. */
     virtual void OnCommand(CharCommand *command);
     /* When m_state == 0 and m_flags bit 0 is set, calls ThrowHeldObject(m_player) and increments
-     * m_state. When fn_800A9E1C(m_player) succeeds, calls ThrowHeldObject(m_player) and requests
+     * m_state. When IsMotionEnd(m_player) succeeds, calls ThrowHeldObject(m_player) and requests
      * Idle via m_player->m_executer->ChangeBehavior (the executer can decline). m_player,
-     * m_player->m_executer (when fn_800A9E1C succeeds), and m_player->m_sound (inside
+     * m_player->m_executer (when IsMotionEnd succeeds), and m_player->m_sound (inside
      * ThrowHeldObject when a held PickupCharInfo is present) must be non-null (unchecked). */
     virtual void Update(float dt);
     /* Empty override. */
@@ -68,8 +67,8 @@ class Throw : public Behavior {
 
   private:
     /* Motion event callback bound to m_player->m_motionEventHandler: sets m_flags bit 0 when
-     * event.field_0x0 is 0x5000 and *static_cast<const int *>(event.field_0x4) == 3
-     * (event.field_0x4 must be non-null when field_0x0 == 0x5000, unchecked). */
+     * event.eventId is 0x5000 and *static_cast<const int *>(event.payload) == 3 (event.payload is
+     * not checked). */
     void fn_8008FA9C(MotionEventArgs &event);
 
     /* 0x1C */ int m_state;

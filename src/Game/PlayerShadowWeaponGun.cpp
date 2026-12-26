@@ -117,7 +117,7 @@ void ControlGun::Update(float dt) {
     }
 
     if (m_owner->m_flags.Test(ShadowWeapon::FLAG_ATTACKING) &&
-        m_owner->m_owner->m_motion->fn_800AA640()) {
+        m_owner->m_owner->m_motion->IsAimed()) {
         if (m_cooldown == 0.0f && !m_owner->m_owner->m_status.Test(Player::PlayerStatus::Damage) &&
             !m_owner->m_owner->m_status.Test(Player::PlayerStatus::Dead)) {
             AnnounceAttack();

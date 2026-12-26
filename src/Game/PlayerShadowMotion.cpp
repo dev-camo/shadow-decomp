@@ -48,9 +48,10 @@ struct UnkStateFunctions_80521ED4 {
 };
 CHECK_SIZEOF(UnkStateFunctions_80521ED4, 0x18);
 
-/* A state of the state table (placeholder name). fn_8006CB7C starts the motion field_0x0 (counted
- * from 1 above the first motion; -1 keeps the motion), passes field_0x8 to MotionHand and installs
- * the state functions; fn_800B3CA4 starts the motion field_0x4 when the first one ends. */
+/* What ShadowMotion plays in a PlayerMotion::State (placeholder name). SetMotion starts the motion
+ * field_0x0 (counted from 1 above the first motion; with -1 it starts none and leaves that to the
+ * state functions, if there are any), passes field_0x8 to MotionHand and installs the state
+ * functions; fn_800B3CA4 starts the motion field_0x4 when the first one ends. */
 struct UnkMotionState_804B38A4 {
     /* 0x0 */ int field_0x0;
     /* 0x4 */ int field_0x4;
@@ -64,10 +65,9 @@ CHECK_SIZEOF(UnkMotionState_804B38A4, 0x10);
 static const float lbl_805EE5E4 = MetersToUnits(4.0f);
 static Vector3 lbl_80576928(1.4375f, 3.0f, 0.28125f);
 
-/* The motion node ids that fn_800B4328 binds to PlayerMotion's 14 node records, for the three
- * groups of owner ids that it selects (placeholder name): -1 and -2 select PlayerMotion's matrices
- * at 0x70 and 0xA0. */
-static const int lbl_804B37FC[3][14] = {
+/* The model's node for each PlayerMotion::Node, for the three groups of characters that fn_800B4328
+ * tells apart (placeholder name): -1 stands for m_effectMatrix and -2 for m_playerMatrix. */
+static const int lbl_804B37FC[3][PlayerMotion::NODE_MAX] = {
     {-1, -2, 0x1E, 0x18, 0x35, 0x1C, 0x49, 0x2C, 0x2B, 0x30, 0x2F, 0x28, -1, -1},
     {-1, -2, 0x1E, 0x18, 0x18, 0x1C, 0x1C, 0x2C, 0x2B, 0x30, 0x2F, 0x28, 0x2329, 0x2332},
     {-1, -2, 0x1E, 0x18, 0x18, 0x1C, 0x1C, 0x2C, 0x2B, 0x30, 0x2F, 0x28, 0x2329, -1},
@@ -102,8 +102,8 @@ static UnkStateFunctions_80521ED4 lbl_805221E0 = {&ShadowMotion::fn_800B2814, 0}
 static UnkStateFunctions_80521ED4 lbl_80522204 = {&ShadowMotion::fn_800B27E4, 0};
 static UnkStateFunctions_80521ED4 lbl_8052221C = {0, 0};
 
-/* The state table (placeholder name), indexed by the state that fn_8006CB7C receives. */
-static const UnkMotionState_804B38A4 lbl_804B38A4[48] = {
+/* The motions of the states (placeholder name), indexed by PlayerMotion::State. */
+static const UnkMotionState_804B38A4 lbl_804B38A4[PlayerMotion::STATE_MAX] = {
     {-1, -1, 2, &lbl_80521EF8},     {-1, -1, 1, &lbl_80521F1C},      {-1, -1, 1, &lbl_80521F40},
     {-1, -1, 0, &lbl_80521F88},     {-1, -1, 0, &lbl_80521FAC},      {-1, -1, 0, &lbl_80521F64},
     {0x53, -1, 0, &lbl_80521ED4},   {-1, -1, 0, &lbl_80521FD0},      {0x2A, -1, 0, &lbl_80521ED4},
@@ -163,7 +163,7 @@ void ShadowMotion::Update(float dt) {
         m_owner->m_status.Test(PlayerStatus::PickupFinished)) {
         fn_800B4088();
     } else {
-        fn_8006C098(0);
+        ClearIKTarget(LIMB_RIGHT_ARM);
     }
     switch (field_0x458) {
     case 0:
@@ -175,41 +175,41 @@ void ShadowMotion::Update(float dt) {
     }
 }
 
-void ShadowMotion::fn_8006CB7C(int arg0, float arg1) {
-    if (!m_owner->m_status.Test(PlayerStatus::Electric) && field_0x42C != arg0) {
-        field_0x428 = field_0x42C;
-        field_0x42C = arg0;
-        field_0x430 = arg1;
-        field_0x43C = 1.0f;
-        const UnkMotionState_804B38A4 *state = &lbl_804B38A4[field_0x42C];
-        if (state->field_0x0 >= 0) {
-            field_0x420[0] = state->field_0x0 + (field_0x3E0 - 1);
-            field_0x420[1] = -1;
+void ShadowMotion::SetMotion(State state, float blendFrames) {
+    if (!m_owner->m_status.Test(PlayerStatus::Electric) && m_motionState != state) {
+        m_previousMotionState = m_motionState;
+        m_motionState = state;
+        m_blendFrames = blendFrames;
+        m_speedFactor = 1.0f;
+        const UnkMotionState_804B38A4 *entry = &lbl_804B38A4[m_motionState];
+        if (entry->field_0x0 >= 0) {
+            m_requestedMotions[0] = entry->field_0x0 + (m_firstMotionId - 1);
+            m_requestedMotions[1] = -1;
         }
-        field_0x460 = state->field_0xC->field_0x0;
-        field_0x46C = state->field_0xC->field_0xC;
-        field_0x450 = 0;
+        field_0x460 = entry->field_0xC->field_0x0;
+        field_0x46C = entry->field_0xC->field_0xC;
+        m_phase = 0;
         m_owner->m_motionWorkFlags.Clear();
         if (field_0x7E0 != 0) {
-            field_0x7E0->fn_800B0148(state->field_0x8, field_0x430);
+            field_0x7E0->fn_800B0148(entry->field_0x8, m_blendFrames);
         }
     }
 }
 
-void ShadowMotion::UnkSlot3(std::vector<void *> &objects) {
-    if (field_0x60.Test(2)) {
+void ShadowMotion::CollectClumps(std::vector<void *> &objects) {
+    if (m_stateFlags.Test(FLAG_UPDATED)) {
         objects.push_back(m_motionBinding->GetClump());
         field_0x7E0->fn_800B01C0(objects);
         field_0x7E4->fn_800B5C0C(objects);
         if (m_motionSub != 0) {
-            m_motionSub->CollectModels(objects);
+            m_motionSub->CollectClumps(objects);
         }
     }
 }
 
-void ShadowMotion::UnkSlot13() {
-    if (field_0x60.Test(3)) {
-        field_0x60.Reset(3);
+void ShadowMotion::Show() {
+    if (m_stateFlags.Test(FLAG_HIDDEN)) {
+        m_stateFlags.Reset(FLAG_HIDDEN);
         if (m_motionBinding != 0) {
             objRpClumpForAllAtomicsToRender(m_motionBinding->GetClump());
         }
@@ -228,9 +228,9 @@ void ShadowMotion::UnkSlot13() {
     }
 }
 
-void ShadowMotion::UnkSlot14() {
-    if (!field_0x60.Test(3)) {
-        field_0x60.Set(3);
+void ShadowMotion::Hide() {
+    if (!m_stateFlags.Test(FLAG_HIDDEN)) {
+        m_stateFlags.Set(FLAG_HIDDEN);
         if (m_motionBinding != 0) {
             objRpClumpForAllAtomicsToHide(m_motionBinding->GetClump());
         }
@@ -249,58 +249,57 @@ void ShadowMotion::UnkSlot14() {
     }
 }
 
-void ShadowMotion::fn_8006C090(int arg0) {
+void ShadowMotion::SelectHandPair(int pair) {
     if (field_0x7E0 != 0) {
-        field_0x7E0->fn_800B019C(arg0);
+        field_0x7E0->fn_800B019C(pair);
     }
 }
 
-void ShadowMotion::fn_8006C094(const UnkModelCommand_804CD558 &arg0, float arg1) {
-    /* State 0x2F is the state whose functions are both null. */
-    fn_8006CB7C(0x2F, arg1);
-    field_0x430 = arg1;
-    field_0x420[0] = arg0.field_0x0;
+void ShadowMotion::SetExternalMotion(const UnkModelCommand_804CD558 &motion, float blendFrames) {
+    SetMotion(STATE_EXTERNAL, blendFrames);
+    m_blendFrames = blendFrames;
+    m_requestedMotions[0] = motion.field_0x0;
     if (field_0x7E0 != 0) {
-        field_0x7E0->fn_800B0124(arg0, arg1);
+        field_0x7E0->fn_800B0124(motion, blendFrames);
     }
 }
 
-void ShadowMotion::fn_8006C098(int arg0) {
-    if (field_0x490[arg0].field_0xCC) {
-        field_0x490[arg0].field_0xCC = false;
-        field_0x490[arg0].field_0xC0.Clear();
-        field_0x490[arg0].field_0xD0 = 0.0f;
+void ShadowMotion::ClearIKTarget(Limb limb) {
+    if (field_0x490[limb].field_0xCC) {
+        field_0x490[limb].field_0xCC = false;
+        field_0x490[limb].field_0xC0.Clear();
+        field_0x490[limb].field_0xD0 = 0.0f;
     }
 }
 
-void ShadowMotion::fn_8006C09C(int arg0, const Matrix34 &matrix) {
-    field_0x490[arg0].field_0xCC = true;
-    field_0x490[arg0].field_0x90 = matrix;
-    field_0x490[arg0].field_0xC0.Clear();
-    field_0x490[arg0].field_0xD0 = 1.0f;
+void ShadowMotion::SetIKTarget(Limb limb, const Matrix34 &target) {
+    field_0x490[limb].field_0xCC = true;
+    field_0x490[limb].field_0x90 = target;
+    field_0x490[limb].field_0xC0.Clear();
+    field_0x490[limb].field_0xD0 = 1.0f;
 }
 
-void ShadowMotion::fn_8006C09C(int arg0, const IKEventCallback &callback) {
-    field_0x490[arg0].field_0xCC = true;
-    field_0x490[arg0].field_0xC0 = callback;
-    field_0x490[arg0].field_0xD0 = 1.0f;
+void ShadowMotion::SetIKTarget(Limb limb, const IKEventCallback &callback) {
+    field_0x490[limb].field_0xCC = true;
+    field_0x490[limb].field_0xC0 = callback;
+    field_0x490[limb].field_0xD0 = 1.0f;
 }
 
-void ShadowMotion::fn_8006C0A4(int arg0, float arg1) {
-    field_0x490[arg0].field_0xD0 = arg1;
+void ShadowMotion::SetIKWeight(Limb limb, float weight) {
+    field_0x490[limb].field_0xD0 = weight;
 }
 
-float ShadowMotion::fn_8006C0A8(int arg0) {
-    return field_0x490[arg0].field_0xD0;
+float ShadowMotion::GetIKWeight(Limb limb) {
+    return field_0x490[limb].field_0xD0;
 }
 
-void ShadowMotion::fn_800AA748(_stMtnPlayWork *&first, _stMtnPlayWork *&second) {
+void ShadowMotion::GetHandPlayWorks(_stMtnPlayWork *&left, _stMtnPlayWork *&right) {
     if (field_0x7E0 != 0) {
-        field_0x7E0->fn_800B0038(first, second);
+        field_0x7E0->fn_800B0038(left, right);
     }
 }
 
-int ShadowMotion::fn_800AA740() {
+int ShadowMotion::GetEyelidFrame() {
     if (field_0x7E4 != 0) {
         return field_0x7E4->fn_800B5B90();
     }
@@ -308,8 +307,8 @@ int ShadowMotion::fn_800AA740() {
 }
 
 /* Waits until the owner's resources are loaded (ResourceManager::GetLoadState gives LOAD_FINISHED),
- * then loads the model and the motions, creates the hand, eye and sub tasks and enters the running
- * mode with state 0x30 (behaviour inferred). */
+ * then loads the model and the motions, creates the hand, eye and sub tasks, enters the running
+ * mode and starts the state that was asked for in the meantime (behaviour inferred). */
 void ShadowMotion::fn_800B4B44() {
     ResourceManager *manager = ResourceManager::Instance();
     int key = m_owner->GetResourceKey();
@@ -322,64 +321,64 @@ void ShadowMotion::fn_800B4B44() {
         field_0x458 = 1;
         m_owner->m_status.Set(PlayerStatus::Loaded2);
         m_owner->m_status.Set(PlayerStatus::Loaded1);
-        int state = field_0x42C;
-        if (state != 0x30) {
-            field_0x42C = 0x30;
-            fn_8006CB7C(state, 0.0f);
+        State state = m_motionState;
+        if (state != STATE_MAX) {
+            m_motionState = STATE_MAX;
+            SetMotion(state, 0.0f);
         }
     }
 }
 
 void ShadowMotion::fn_800B4804(float dt) {
-    field_0x60.Reset(2);
-    if (field_0x3E8 != 0) {
-        field_0xA0 = m_owner->m_smoothNormalMatrix;
-        field_0xA0.RotateY(m_owner->m_rotation.y);
-        field_0xA0.RotateX(m_owner->m_rotation.x);
-        field_0xA0.RotateZ(m_owner->m_rotation.z);
-        field_0x70 = field_0xA0;
+    m_stateFlags.Reset(FLAG_UPDATED);
+    if (m_playWork != 0) {
+        m_playerMatrix = m_owner->m_smoothNormalMatrix;
+        m_playerMatrix.RotateY(m_owner->m_rotation.y);
+        m_playerMatrix.RotateX(m_owner->m_rotation.x);
+        m_playerMatrix.RotateZ(m_owner->m_rotation.z);
+        m_effectMatrix = m_playerMatrix;
         Vector3 offset;
-        offset = field_0xA0 * Vector3(0.0f, MetersToUnits(-0.5f), 0.0f);
+        offset = m_playerMatrix * Vector3(0.0f, MetersToUnits(-0.5f), 0.0f);
         field_0x48C = true;
         if (field_0x460) {
             (this->*field_0x460)();
         }
         Vector3 root;
-        stMtnGetPosition(field_0x3E8, &root);
+        stMtnGetPosition(m_playWork, &root);
         root = m_owner->m_position + offset - root;
-        stMtnTranslate(field_0x3E8, &root);
+        stMtnTranslate(m_playWork, &root);
         Matrix34 matrix;
-        Matrix34ToMotionMatrix(&matrix, &field_0xA0);
-        stMtnSetRotationMatrix(field_0x3E8, &matrix);
+        Matrix34ToMotionMatrix(&matrix, &m_playerMatrix);
+        stMtnSetRotationMatrix(m_playWork, &matrix);
         Vector3 head;
-        head = field_0x70 * Vector3(0.0f, MetersToUnits(0.12f), -MetersToUnits(0.16f));
-        fn_8040FA20(&field_0x70, m_owner->m_position + head);
-        fn_8040FA20(&field_0xA0, m_owner->m_position);
-        fn_800AA404();
-        if (field_0x434 >= 0.0f) {
-            stMtnRequestCurrentFrame(field_0x3E8, 0, field_0x434);
-            field_0x7E0->fn_800B00F0(field_0x434);
-            field_0x434 = -1.0f;
-            field_0x44C = 0.0f;
+        head = m_effectMatrix * Vector3(0.0f, MetersToUnits(0.12f), -MetersToUnits(0.16f));
+        fn_8040FA20(&m_effectMatrix, m_owner->m_position + head);
+        fn_8040FA20(&m_playerMatrix, m_owner->m_position);
+        ApplyRequestedMotions();
+        if (m_requestedFrame >= 0.0f) {
+            stMtnRequestCurrentFrame(m_playWork, 0, m_requestedFrame);
+            field_0x7E0->fn_800B00F0(m_requestedFrame);
+            m_requestedFrame = -1.0f;
+            m_frameSpeed = 0.0f;
         } else {
-            field_0x44C = fn_800A9EF8();
+            m_frameSpeed = CalcFrameSpeed();
         }
-        stMtnRequestFrameSpeed(field_0x3E8, 0, field_0x44C);
-        stMtnUpdatePlayWork(field_0x3E8);
+        stMtnRequestFrameSpeed(m_playWork, 0, m_frameSpeed);
+        stMtnUpdatePlayWork(m_playWork);
         if (m_motionBinding != 0) {
             m_motionBinding->Update();
         }
-        fn_800A9EA0();
-        field_0x60.Set(2);
+        UpdateBodyNodes();
+        m_stateFlags.Set(FLAG_UPDATED);
         if (field_0x48C) {
             Vector3 position;
-            stMtnGetPosition(field_0x3E8, &position);
+            stMtnGetPosition(m_playWork, &position);
             m_owner->m_rootMove = position - offset - m_owner->m_position;
             m_owner->m_position = position - offset;
         } else {
             m_owner->m_rootMove.Clear();
         }
-        fn_800AA0D4();
+        DispatchMotionEvents();
         if (field_0x46C) {
             (this->*field_0x46C)();
         }
@@ -389,7 +388,7 @@ void ShadowMotion::fn_800B4804(float dt) {
     if (m_motionSub != 0) {
         m_motionSub->fn_8034F728();
     }
-    fn_800A9E48();
+    UpdateHandNodes();
     m_owner->UpdateGround();
     if (!m_owner->m_status.Test(PlayerStatus::Hidden) &&
         !m_owner->m_status.Test(PlayerStatus::InVehicle)) {
@@ -397,22 +396,22 @@ void ShadowMotion::fn_800B4804(float dt) {
     }
 }
 
-/* Calls UnkSlot13, or UnkSlot14 while the owner's IsHidden is true and, while the status bit
+/* Calls Show, or Hide while the owner's IsHidden is true and, while the status bit
  * InvincibleForTime is set, on every other call (behaviour from the code). */
 void ShadowMotion::fn_800B4754() {
-    bool slot13 = true;
+    bool visible = true;
     if (m_owner->IsHidden()) {
-        slot13 = false;
+        visible = false;
     }
     if (m_owner->m_status.Test(PlayerStatus::InvincibleForTime)) {
-        if (++field_0x3EC & 1) {
-            slot13 = false;
+        if (++m_blinkCount & 1) {
+            visible = false;
         }
     }
-    if (slot13) {
-        UnkSlot13();
+    if (visible) {
+        Show();
     } else {
-        UnkSlot14();
+        Hide();
     }
 }
 
@@ -430,7 +429,7 @@ void ShadowMotion::fn_800B44B4() {
     m_owner->GetResourceKey();
     unsigned int boneId =
         manager->GetBoneId(field_0x7EC.field_0x70.field_0x0, field_0x7EC.field_0x70.field_0x4);
-    field_0x3E0 =
+    m_firstMotionId =
         manager->GetMotionId(field_0x7EC.field_0x68.field_0x0, field_0x7EC.field_0x68.field_0x4);
     RpClump *clump = static_cast<RpClump *>(
         manager->GetData(field_0x7EC.field_0x0.field_0x0, field_0x7EC.field_0x0.field_0x4));
@@ -441,26 +440,26 @@ void ShadowMotion::fn_800B44B4() {
         SetClumpWorld(worlds->GetWorld(index), clump);
         SetClumpMaterialParam(clump, GetMaterialParam());
     }
-    field_0x3E8 = stMtnCreatePlayWork(boneId, 2);
-    if (field_0x3E8 != 0) {
+    m_playWork = stMtnCreatePlayWork(boneId, 2);
+    if (m_playWork != 0) {
         if (clump != 0) {
-            m_motionBinding = new MotionBinding(clump, field_0x3E8);
+            m_motionBinding = new MotionBinding(clump, m_playWork);
         }
-        stMtnSetNodeCallback(field_0x3E8, 0x19, fn_800B1F8C, this);
-        stMtnSetNodeCallback(field_0x3E8, 0x1A, fn_800B1F68, this);
-        stMtnSetNodeCallback(field_0x3E8, 0x1B, fn_800B1F44, this);
-        stMtnSetNodeCallback(field_0x3E8, 0x1C, fn_800B1B1C, this);
-        stMtnSetNodeCallback(field_0x3E8, 0x15, fn_800B1F20, this);
-        stMtnSetNodeCallback(field_0x3E8, 0x16, fn_800B1EFC, this);
-        stMtnSetNodeCallback(field_0x3E8, 0x17, fn_800B1ED8, this);
-        stMtnSetNodeCallback(field_0x3E8, 0x18, fn_800B1838, this);
-        stMtnSetNodeCallback(field_0x3E8, 0x1E, fn_800B1808, this);
-        stMtnSetNodeCallback(field_0x3E8, 0x29, fn_800B1798, this);
-        stMtnSetNodeCallback(field_0x3E8, 0x2A, fn_800B1760, this);
-        stMtnSetNodeCallback(field_0x3E8, 0x2B, fn_800B1728, this);
-        stMtnSetNodeCallback(field_0x3E8, 0x2D, fn_800B16B8, this);
-        stMtnSetNodeCallback(field_0x3E8, 0x2E, fn_800B1680, this);
-        stMtnSetNodeCallback(field_0x3E8, 0x2F, fn_800B1648, this);
+        stMtnSetNodeCallback(m_playWork, 0x19, fn_800B1F8C, this);
+        stMtnSetNodeCallback(m_playWork, 0x1A, fn_800B1F68, this);
+        stMtnSetNodeCallback(m_playWork, 0x1B, fn_800B1F44, this);
+        stMtnSetNodeCallback(m_playWork, 0x1C, fn_800B1B1C, this);
+        stMtnSetNodeCallback(m_playWork, 0x15, fn_800B1F20, this);
+        stMtnSetNodeCallback(m_playWork, 0x16, fn_800B1EFC, this);
+        stMtnSetNodeCallback(m_playWork, 0x17, fn_800B1ED8, this);
+        stMtnSetNodeCallback(m_playWork, 0x18, fn_800B1838, this);
+        stMtnSetNodeCallback(m_playWork, 0x1E, fn_800B1808, this);
+        stMtnSetNodeCallback(m_playWork, 0x29, fn_800B1798, this);
+        stMtnSetNodeCallback(m_playWork, 0x2A, fn_800B1760, this);
+        stMtnSetNodeCallback(m_playWork, 0x2B, fn_800B1728, this);
+        stMtnSetNodeCallback(m_playWork, 0x2D, fn_800B16B8, this);
+        stMtnSetNodeCallback(m_playWork, 0x2E, fn_800B1680, this);
+        stMtnSetNodeCallback(m_playWork, 0x2F, fn_800B1648, this);
     }
 }
 
@@ -470,8 +469,8 @@ void ShadowMotion::fn_800B442C() {
         clump = m_motionBinding->GetClump();
         delete m_motionBinding;
     }
-    if (field_0x3E8 != 0) {
-        stMtnDestroyPlayWork(field_0x3E8);
+    if (m_playWork != 0) {
+        stMtnDestroyPlayWork(m_playWork);
     }
     if (clump != 0) {
         RpWorld *world = RpClumpGetWorld(clump);
@@ -481,11 +480,11 @@ void ShadowMotion::fn_800B442C() {
         RpClumpDestroy(clump);
     }
     m_motionBinding = 0;
-    field_0x3E8 = 0;
+    m_playWork = 0;
 }
 
 void ShadowMotion::fn_800B4328() {
-    if (field_0x3E8 != 0) {
+    if (m_playWork != 0) {
         int group;
         switch (m_owner->GetCharacter()) {
         case CHARACTER_SHADOW:
@@ -501,19 +500,19 @@ void ShadowMotion::fn_800B4328() {
             break;
         }
         const int *ids = lbl_804B37FC[group];
-        for (int i = 0; i < 14; i++) {
+        for (int i = 0; i < NODE_MAX; i++) {
             int id = ids[i];
             bool owned = true;
             Matrix34 *matrix;
             switch (id) {
             case -1:
-                matrix = &field_0x70;
+                matrix = &m_effectMatrix;
                 break;
             case -2:
-                matrix = &field_0xA0;
+                matrix = &m_playerMatrix;
                 break;
             default: {
-                MotionTransform *transform = stMtnGetNodeTransform(field_0x3E8, id);
+                MotionTransform *transform = stMtnGetNodeTransform(m_playWork, id);
                 if (transform == 0) {
                     matrix = field_0x7E0->fn_800B0084(id);
                     owned = false;
@@ -523,50 +522,51 @@ void ShadowMotion::fn_800B4328() {
                 break;
             }
             }
-            field_0xD0[i].field_0x0 = matrix;
-            field_0xD0[i].field_0x34 = owned;
+            m_nodes[i].matrix = matrix;
+            m_nodes[i].isBodyNode = owned;
         }
     }
 }
 
-/* The callback of IK target 0 (fn_800B4088): the owner's position turned to the node's frame
- * (behaviour inferred). */
+/* Gives the target of the right arm while fn_800B4088 has set this callback: a point above the
+ * shoulder, at lbl_80576928 from the arm's first node, turned with the owner (behaviour
+ * inferred). */
 void ShadowMotion::fn_800B42A8(IKEventArgs &args) {
     Matrix34 matrix;
-    MotionMatrixToMatrix34(&matrix, args.field_0x0->matrix);
+    MotionMatrixToMatrix34(&matrix, args.param->matrix);
     Vector3 target;
     target = m_owner->TransformDirection(lbl_80576928);
     target += fn_8040FB08(&matrix);
-    *args.field_0x4 = target;
+    *args.targetPosition = target;
 }
 
 void ShadowMotion::fn_800B4088() {
-    fn_8006C09C(0, boost::bind(&ShadowMotion::fn_800B42A8, this, _1));
+    SetIKTarget(LIMB_RIGHT_ARM, boost::bind(&ShadowMotion::fn_800B42A8, this, _1));
 }
 
 void ShadowMotion::fn_800B3D40() {
-    switch (field_0x450) {
+    switch (m_phase) {
     case 0:
-        if (field_0x440[0] == field_0x420[0]) {
-            fn_800A9F9C(0.0f);
+        if (m_currentMotions[0] == m_requestedMotions[0]) {
+            SetMotionProgress(0.0f);
         }
-        field_0x450++;
+        m_phase++;
         break;
     }
 }
 
 void ShadowMotion::fn_800B3CA4() {
-    switch (field_0x450) {
+    switch (m_phase) {
     case 1: {
-        const UnkMotionState_804B38A4 *state = &lbl_804B38A4[field_0x42C];
+        const UnkMotionState_804B38A4 *state = &lbl_804B38A4[m_motionState];
         if (state->field_0x4 >= 0) {
-            if (fn_800A9E1C(m_owner)) {
-                field_0x420[0] = state->field_0x4 + (field_0x3E0 - 1);
-                field_0x420[1] = -1;
-                field_0x450++;
+            if (IsMotionEnd(m_owner)) {
+                m_requestedMotions[0] = state->field_0x4 + (m_firstMotionId - 1);
+                m_requestedMotions[1] = -1;
+                m_phase++;
             }
         } else {
-            field_0x450++;
+            m_phase++;
         }
         break;
     }
@@ -574,10 +574,11 @@ void ShadowMotion::fn_800B3CA4() {
 }
 
 void ShadowMotion::fn_800B3AAC() {
-    switch (field_0x450) {
+    switch (m_phase) {
     case 0:
-        if (field_0x440[0] == field_0x3E0 + 0x4A || field_0x440[0] == field_0x3E0 + 0x4B) {
-            field_0x450 = 2;
+        if (m_currentMotions[0] == m_firstMotionId + 0x4A ||
+            m_currentMotions[0] == m_firstMotionId + 0x4B) {
+            m_phase = 2;
             break;
         }
     case 1: {
@@ -592,41 +593,41 @@ void ShadowMotion::fn_800B3AAC() {
                 break;
             }
         }
-        field_0x420[0] = motion + (field_0x3E0 - 1);
-        field_0x450 = 3;
+        m_requestedMotions[0] = motion + (m_firstMotionId - 1);
+        m_phase = 3;
         break;
     }
     case 2:
-        if (fn_800A9E1C(m_owner)) {
-            field_0x450 = 1;
+        if (IsMotionEnd(m_owner)) {
+            m_phase = 1;
         }
     case 3:
         if (m_owner->m_weapon != 0 && m_owner->m_weapon->UnkSlot17()) {
             if (fn_8005B904(m_owner->m_weapon->UnkSlot5()) > 0.7f) {
-                field_0x420[0] = field_0x3E0 + 0x4A;
+                m_requestedMotions[0] = m_firstMotionId + 0x4A;
             } else {
-                field_0x420[0] = field_0x3E0 + 0x4B;
+                m_requestedMotions[0] = m_firstMotionId + 0x4B;
             }
-            if (field_0x450 == 2) {
-                fn_800A9F9C(0.0f);
+            if (m_phase == 2) {
+                SetMotionProgress(0.0f);
             }
-            field_0x450 = 2;
+            m_phase = 2;
         }
         break;
     }
-    if (field_0x438 < 0.0f) {
-        if (field_0x438 < -1.5f) {
-            field_0x420[0] = field_0x3E0 + 0x69;
+    if (m_motionParameter < 0.0f) {
+        if (m_motionParameter < -1.5f) {
+            m_requestedMotions[0] = m_firstMotionId + 0x69;
         } else {
-            field_0x420[0] = field_0x3E0 + 0x67;
+            m_requestedMotions[0] = m_firstMotionId + 0x67;
             if (field_0x7E0 != 0) {
                 field_0x7E0->fn_800B0148(3, 0.0f);
             }
         }
-        field_0x438 = 0.0f;
-        field_0x450 = 2;
+        m_motionParameter = 0.0f;
+        m_phase = 2;
     }
-    field_0x420[1] = -1;
+    m_requestedMotions[1] = -1;
     field_0x48C = false;
 }
 
@@ -638,59 +639,59 @@ void ShadowMotion::fn_800B38C8() {
         {{0x85, 0x87}, {0x87, 0x88}, {0x88, 0x88}, {0x88, 0x88}},
     };
     int flag = m_owner->m_status.Test(PlayerStatus::HoldObject) ? 1 : 0;
-    float speed = field_0x438;
+    float speed = m_motionParameter;
     int handState;
     int first;
     int second;
     int range;
     if (speed < 1.0f) {
-        field_0x448 = speed;
+        m_blendRatio = speed;
         range = 1;
-        field_0x43C = 1.0f;
+        m_speedFactor = 1.0f;
         first = motions[flag][0][0];
         second = motions[flag][0][1];
         handState = 1;
     } else if (speed < 2.0f) {
         range = 2;
-        field_0x448 = speed - 1.0f;
+        m_blendRatio = speed - 1.0f;
         handState = 1;
         first = motions[flag][1][0];
-        field_0x43C = 1.0f;
+        m_speedFactor = 1.0f;
         second = motions[flag][1][1];
     } else if (speed < 3.0f) {
         range = 3;
-        field_0x448 = speed - 2.0f;
+        m_blendRatio = speed - 2.0f;
         handState = 0;
         first = motions[flag][2][0];
-        field_0x43C = 1.0f;
+        m_speedFactor = 1.0f;
         second = motions[flag][2][1];
     } else {
-        field_0x448 = speed - 3.0f;
+        m_blendRatio = speed - 3.0f;
         first = motions[flag][3][0];
         second = motions[flag][3][1];
-        field_0x448 = field_0x448 < 1.0f ? field_0x448 : 1.0f;
+        m_blendRatio = m_blendRatio < 1.0f ? m_blendRatio : 1.0f;
         range = 4;
         handState = 0;
-        field_0x43C = 1.0f;
+        m_speedFactor = 1.0f;
     }
-    field_0x420[0] = first + (field_0x3E0 - 1);
+    m_requestedMotions[0] = first + (m_firstMotionId - 1);
     if (second >= 0) {
-        field_0x420[1] = second + (field_0x3E0 - 1);
+        m_requestedMotions[1] = second + (m_firstMotionId - 1);
     } else {
-        field_0x448 = 0.0f;
-        field_0x420[1] = -1;
+        m_blendRatio = 0.0f;
+        m_requestedMotions[1] = -1;
     }
-    if (field_0x450 != range) {
-        if (field_0x450 > 0) {
-            field_0x430 = 0.0f;
-            float fraction = fn_800AA064();
-            fn_800AA404();
-            fn_800A9F9C(fraction);
+    if (m_phase != range) {
+        if (m_phase > 0) {
+            m_blendFrames = 0.0f;
+            float fraction = GetMotionProgress();
+            ApplyRequestedMotions();
+            SetMotionProgress(fraction);
         }
         if (field_0x7E0 != 0) {
             field_0x7E0->fn_800B0148(handState, 10.0f);
         }
-        field_0x450 = range;
+        m_phase = range;
     }
 }
 
@@ -703,7 +704,7 @@ void ShadowMotion::fn_800B36F8() {
     int second;
     if (dot > 0.0f) {
         first = 0x88;
-        field_0x448 = 1.0f - dot;
+        m_blendRatio = 1.0f - dot;
         if (Dot(forward, side) > 0.0f) {
             second = 0x8F;
         } else {
@@ -717,7 +718,7 @@ void ShadowMotion::fn_800B36F8() {
             first = 0x8B;
             second = 0x8D;
         }
-        field_0x448 = 2.0f * (0.5f + dot);
+        m_blendRatio = 2.0f * (0.5f + dot);
     } else {
         first = 0x8A;
         if (Dot(forward, side) > 0.0f) {
@@ -725,88 +726,88 @@ void ShadowMotion::fn_800B36F8() {
         } else {
             second = 0x8B;
         }
-        field_0x448 = 2.0f * (1.0f + dot);
+        m_blendRatio = 2.0f * (1.0f + dot);
     }
     int motion0;
     int motion1;
-    int base = field_0x3E0 - 1;
+    int base = m_firstMotionId - 1;
     motion0 = first + base;
     motion1 = second + base;
-    field_0x43C = field_0x438;
-    if (field_0x420[0] != motion0 || field_0x420[1] != motion1) {
-        field_0x420[0] = motion0;
-        field_0x420[1] = motion1;
-        float fraction = fn_800AA064();
-        fn_800AA404();
-        fn_800A9F9C(fraction);
+    m_speedFactor = m_motionParameter;
+    if (m_requestedMotions[0] != motion0 || m_requestedMotions[1] != motion1) {
+        m_requestedMotions[0] = motion0;
+        m_requestedMotions[1] = motion1;
+        float fraction = GetMotionProgress();
+        ApplyRequestedMotions();
+        SetMotionProgress(fraction);
     }
 }
 
 void ShadowMotion::fn_800B3624() {
-    switch (field_0x450) {
+    switch (m_phase) {
     case 0: {
         if (m_owner->m_status.Test(PlayerStatus::HoldObject)) {
-            field_0x420[0] = field_0x3E0 + 0x7A;
-            field_0x420[1] = -1;
+            m_requestedMotions[0] = m_firstMotionId + 0x7A;
+            m_requestedMotions[1] = -1;
         } else {
-            field_0x420[0] = field_0x3E0 + 0x6D;
-            field_0x420[1] = field_0x3E0 + 0x75;
+            m_requestedMotions[0] = m_firstMotionId + 0x6D;
+            m_requestedMotions[1] = m_firstMotionId + 0x75;
         }
         Vector3 forward(m_owner->GetForward());
-        field_0x448 = Dot(forward, m_owner->field_0x18) / 700.0f;
-        if (field_0x448 > 1.0f) {
-            field_0x448 = 1.0f;
+        m_blendRatio = Dot(forward, m_owner->field_0x18) / 700.0f;
+        if (m_blendRatio > 1.0f) {
+            m_blendRatio = 1.0f;
         }
-        field_0x450++;
+        m_phase++;
         break;
     }
     }
 }
 
 void ShadowMotion::fn_800B3538() {
-    switch (field_0x450) {
+    switch (m_phase) {
     case 0:
-        if (field_0x420[0] == field_0x3E0 + 0x70) {
-            field_0x450 = 100;
+        if (m_requestedMotions[0] == m_firstMotionId + 0x70) {
+            m_phase = 100;
             break;
         }
     case 1: {
         GroundRecord *object = m_owner->m_ground;
         if (!object->isFound || object->distance >= lbl_805EE5E4) {
-            field_0x420[0] = field_0x3E0 + 0x71;
-            field_0x450 = 500;
+            m_requestedMotions[0] = m_firstMotionId + 0x71;
+            m_phase = 500;
         } else {
-            field_0x420[0] = field_0x3E0 + 0x6B;
+            m_requestedMotions[0] = m_firstMotionId + 0x6B;
         }
         break;
     }
     case 100:
-        if (fn_800A9E1C(m_owner)) {
-            field_0x450 = 1;
+        if (IsMotionEnd(m_owner)) {
+            m_phase = 1;
         }
         break;
     case 500:
         break;
     }
-    field_0x420[1] = -1;
+    m_requestedMotions[1] = -1;
 }
 
 void ShadowMotion::fn_800B34E0() {
-    if (field_0x450 == 0) {
-        if (field_0x440[0] != field_0x3E0 + 0x28) {
-            if (field_0x440[0] == field_0x3E0 + 0x71) {
-                field_0x420[0] = field_0x3E0 + 0x74;
+    if (m_phase == 0) {
+        if (m_currentMotions[0] != m_firstMotionId + 0x28) {
+            if (m_currentMotions[0] == m_firstMotionId + 0x71) {
+                m_requestedMotions[0] = m_firstMotionId + 0x74;
             } else {
-                field_0x420[0] = field_0x3E0 + 0x6C;
+                m_requestedMotions[0] = m_firstMotionId + 0x6C;
             }
         }
-        field_0x420[1] = -1;
-        field_0x450++;
+        m_requestedMotions[1] = -1;
+        m_phase++;
     }
 }
 
 void ShadowMotion::fn_800B33D8() {
-    switch (field_0x450) {
+    switch (m_phase) {
     case 0: {
         Vector3 direction;
         fn_8040F990(0, &direction, m_owner->field_0x18, m_owner->m_up);
@@ -814,58 +815,59 @@ void ShadowMotion::fn_800B33D8() {
         switch (GetRelativeDirection(m_owner, direction)) {
         case DIRECTION_FRONT:
         case DIRECTION_BACK:
-            field_0x420[0] = field_0x3E0 + 0x6F;
+            m_requestedMotions[0] = m_firstMotionId + 0x6F;
             break;
         case DIRECTION_RIGHT:
-            field_0x420[0] = field_0x3E0 + 0x8F;
+            m_requestedMotions[0] = m_firstMotionId + 0x8F;
             break;
         case DIRECTION_LEFT:
-            field_0x420[0] = field_0x3E0 + 0x8D;
+            m_requestedMotions[0] = m_firstMotionId + 0x8D;
             break;
         }
-        field_0x420[1] = -1;
-        field_0x450++;
+        m_requestedMotions[1] = -1;
+        m_phase++;
         break;
     }
     case 1:
-        if (fn_800A9E1C(m_owner)) {
-            field_0x420[0] = field_0x3E0 + 0x6B;
-            field_0x430 = 10.0f;
-            field_0x450++;
+        if (IsMotionEnd(m_owner)) {
+            m_requestedMotions[0] = m_firstMotionId + 0x6B;
+            m_blendFrames = 10.0f;
+            m_phase++;
         }
         break;
     }
 }
 
 void ShadowMotion::fn_800B334C() {
-    if (field_0x450 == 0) {
-        if (field_0x420[0] == field_0x3E0 + 0x70) {
-            field_0x450 = 2;
+    if (m_phase == 0) {
+        if (m_requestedMotions[0] == m_firstMotionId + 0x70) {
+            m_phase = 2;
             return;
         }
-        if (field_0x420[0] == field_0x3E0 + 0x6D && field_0x420[1] == field_0x3E0 + 0x75) {
-            field_0x420[0] = field_0x3E0 + 0x6E;
-            field_0x420[1] = field_0x3E0 + 0x76;
+        if (m_requestedMotions[0] == m_firstMotionId + 0x6D &&
+            m_requestedMotions[1] == m_firstMotionId + 0x75) {
+            m_requestedMotions[0] = m_firstMotionId + 0x6E;
+            m_requestedMotions[1] = m_firstMotionId + 0x76;
         } else {
-            field_0x420[0] = field_0x3E0 + 0x6E;
-            field_0x420[1] = -1;
+            m_requestedMotions[0] = m_firstMotionId + 0x6E;
+            m_requestedMotions[1] = -1;
         }
-        field_0x430 = 0.0f;
-        field_0x43C = 1.0f;
-        field_0x450 = 1;
+        m_blendFrames = 0.0f;
+        m_speedFactor = 1.0f;
+        m_phase = 1;
     }
 }
 
 void ShadowMotion::fn_800B32B4() {
-    switch (field_0x450) {
+    switch (m_phase) {
     case 1:
-        if (field_0x440[0] == field_0x420[0] && fn_800A9E1C(m_owner)) {
+        if (m_currentMotions[0] == m_requestedMotions[0] && IsMotionEnd(m_owner)) {
             m_owner->m_motionWorkFlags.Reset(3);
-            field_0x420[0] = field_0x3E0 + 0x70;
-            field_0x420[1] = -1;
-            field_0x430 = 0.0f;
-            field_0x43C = 1.0f;
-            field_0x450++;
+            m_requestedMotions[0] = m_firstMotionId + 0x70;
+            m_requestedMotions[1] = -1;
+            m_blendFrames = 0.0f;
+            m_speedFactor = 1.0f;
+            m_phase++;
         }
         break;
     }
@@ -873,83 +875,85 @@ void ShadowMotion::fn_800B32B4() {
 
 void ShadowMotion::fn_800B31E0() {
     int motion = -1;
-    switch (field_0x450) {
+    switch (m_phase) {
     case 0: {
         int start = 0x2C;
-        if (field_0x420[0] == field_0x3E0 + 0x38) {
+        if (m_requestedMotions[0] == m_firstMotionId + 0x38) {
             start = 0x37;
         }
         motion = start;
-        field_0x450++;
+        m_phase++;
         break;
     }
     case 1:
-        if (fn_800A9E1C(m_owner)) {
+        if (IsMotionEnd(m_owner)) {
             motion = 0x37;
         }
-        if (field_0x438 > 0.0f) {
+        if (m_motionParameter > 0.0f) {
             motion = 0x3A;
-        } else if (field_0x438 < 0.0f) {
+        } else if (m_motionParameter < 0.0f) {
             motion = 0x38;
         }
         break;
     }
     if (motion >= 0) {
-        field_0x420[0] = motion + (field_0x3E0 - 1);
+        m_requestedMotions[0] = motion + (m_firstMotionId - 1);
     }
-    field_0x420[1] = -1;
-    field_0x438 = 0.0f;
+    m_requestedMotions[1] = -1;
+    m_motionParameter = 0.0f;
 }
 
 void ShadowMotion::fn_800B30F8() {
     int motion = -1;
-    switch (field_0x450) {
+    switch (m_phase) {
     case 0:
         motion = 0x30;
-        field_0x450++;
+        m_phase++;
         break;
     case 1:
-        if (fn_800A9E1C(m_owner)) {
+        if (IsMotionEnd(m_owner)) {
             motion = 0x35;
         }
-        if (field_0x438 > 0.0f) {
+        if (m_motionParameter > 0.0f) {
             motion = 0x36;
-        } else if (field_0x438 < 0.0f) {
+        } else if (m_motionParameter < 0.0f) {
             motion = 0x33;
-            field_0x450 = 100;
+            m_phase = 100;
         }
         break;
     case 100:
-        if (field_0x438 < 0.0f) {
+        if (m_motionParameter < 0.0f) {
             break;
         }
         motion = 0x34;
-        field_0x450 = 1;
+        m_phase = 1;
         break;
     }
     if (motion >= 0) {
-        field_0x420[0] = motion + (field_0x3E0 - 1);
+        m_requestedMotions[0] = motion + (m_firstMotionId - 1);
     }
-    field_0x420[1] = -1;
-    field_0x438 = 0.0f;
+    m_requestedMotions[1] = -1;
+    m_motionParameter = 0.0f;
 }
 
 void ShadowMotion::fn_800B2F48() {
     int motion = -1;
-    switch (field_0x450) {
+    switch (m_phase) {
     case 0:
-        if (field_0x438 < 0.0f) {
-            if (field_0x428 == 0x20 || field_0x428 == 0x17) {
-                field_0x450 = 300;
+        if (m_motionParameter < 0.0f) {
+            if (m_previousMotionState == STATE_GRIND_ATTACK ||
+                m_previousMotionState == STATE_GRIND_THROW) {
+                m_phase = 300;
             } else {
-                field_0x450 = 301;
+                m_phase = 301;
                 motion = 0x5D;
             }
         } else {
-            if (field_0x428 == 0x20 || field_0x428 == 0x17) {
-                field_0x450 = 100;
+            if (m_previousMotionState == STATE_GRIND_ATTACK ||
+                m_previousMotionState == STATE_GRIND_THROW) {
+                m_phase = 100;
             } else {
-                field_0x450 = 101;
+                m_phase = 101;
                 motion = 0x63;
             }
         }
@@ -957,71 +961,71 @@ void ShadowMotion::fn_800B2F48() {
     case 100:
         motion = 0x54;
     case 101:
-        if (fn_800A9E1C(m_owner)) {
-            field_0x450 = 100;
+        if (IsMotionEnd(m_owner)) {
+            m_phase = 100;
         }
-        if (field_0x438 < 0.0f) {
-            field_0x450 = 200;
+        if (m_motionParameter < 0.0f) {
+            m_phase = 200;
         }
         break;
     case 200:
-        field_0x430 = 0.0f;
-        field_0x450 = 301;
+        m_blendFrames = 0.0f;
+        m_phase = 301;
         motion = 0x61;
         break;
     case 300:
         motion = 0x58;
     case 301:
-        if (fn_800A9E1C(m_owner)) {
-            field_0x450 = 300;
+        if (IsMotionEnd(m_owner)) {
+            m_phase = 300;
         }
-        if (field_0x438 > 0.0f) {
-            field_0x450 = 400;
+        if (m_motionParameter > 0.0f) {
+            m_phase = 400;
         }
         break;
     case 400:
-        field_0x430 = 0.0f;
-        field_0x450 = 101;
+        m_blendFrames = 0.0f;
+        m_phase = 101;
         motion = 0x62;
         break;
     }
     if (motion > 0) {
-        field_0x420[0] = motion + (field_0x3E0 - 1);
+        m_requestedMotions[0] = motion + (m_firstMotionId - 1);
     }
-    field_0x420[1] = -1;
+    m_requestedMotions[1] = -1;
 }
 
 void ShadowMotion::fn_800B2EA4() {
-    int motion = field_0x420[0];
-    switch (field_0x450) {
+    int motion = m_requestedMotions[0];
+    switch (m_phase) {
     case 0: {
         int start;
-        if (field_0x438 > 0.0f) {
+        if (m_motionParameter > 0.0f) {
             start = 0x90;
         } else {
             start = 0x8E;
         }
-        motion = start + (field_0x3E0 - 1);
-        field_0x450++;
+        motion = start + (m_firstMotionId - 1);
+        m_phase++;
         break;
     }
     case 1:
-        if (fn_800A9E1C(m_owner)) {
-            field_0x450 = 200;
+        if (IsMotionEnd(m_owner)) {
+            m_phase = 200;
         }
         break;
     }
-    field_0x420[0] = motion;
-    field_0x420[1] = -1;
+    m_requestedMotions[0] = motion;
+    m_requestedMotions[1] = -1;
 }
 
 void ShadowMotion::fn_800B2E28() {
-    switch (field_0x450) {
+    switch (m_phase) {
     case 0: {
         int motion = m_owner->m_status.Test(PlayerStatus::OnGround) ? 0x86 : 0x7C;
-        field_0x420[0] = motion + (field_0x3E0 - 1);
-        field_0x420[1] = -1;
-        field_0x450++;
+        m_requestedMotions[0] = motion + (m_firstMotionId - 1);
+        m_requestedMotions[1] = -1;
+        m_phase++;
         break;
     }
     }
@@ -1029,109 +1033,110 @@ void ShadowMotion::fn_800B2E28() {
 
 void ShadowMotion::fn_800B2D38() {
     int motion = -1;
-    switch (field_0x450) {
+    switch (m_phase) {
     case 0:
         motion = 0x4F;
-        field_0x450++;
+        m_phase++;
         break;
     case 1:
-        if (fn_800A9E1C(m_owner)) {
+        if (IsMotionEnd(m_owner)) {
             motion = 0x4D;
-            field_0x450++;
+            m_phase++;
         }
         break;
     case 2:
         m_owner->m_motionWorkFlags.Reset(3);
-        if (field_0x438 != 0.0f) {
-            if (field_0x438 > 0.0f) {
+        if (m_motionParameter != 0.0f) {
+            if (m_motionParameter > 0.0f) {
                 motion = 0x50;
             } else {
                 motion = 0x4E;
             }
-            field_0x450++;
+            m_phase++;
         }
         break;
     }
     if (motion >= 0) {
-        field_0x420[0] = motion + (field_0x3E0 - 1);
-        field_0x420[1] = -1;
+        m_requestedMotions[0] = motion + (m_firstMotionId - 1);
+        m_requestedMotions[1] = -1;
     }
-    field_0x438 = 0.0f;
+    m_motionParameter = 0.0f;
 }
 
 void ShadowMotion::fn_800B2C70() {
     /* The two motions that the state picks between at random (placeholder name). */
     static const int motions[2] = {0x7F, 0x80};
-    int motion = field_0x420[0];
-    switch (field_0x450) {
+    int motion = m_requestedMotions[0];
+    switch (m_phase) {
     case 0:
-        motion = motions[static_cast<int>(100.0f * fn_8040EE90()) & 1] + (field_0x3E0 - 1);
-        fn_800A9F9C(0.0f);
-        field_0x450++;
+        motion = motions[static_cast<int>(100.0f * fn_8040EE90()) & 1] + (m_firstMotionId - 1);
+        SetMotionProgress(0.0f);
+        m_phase++;
         break;
     case 1:
-        if (fn_800A9E1C(m_owner)) {
-            motion = field_0x3E0 + 0x6B;
-            field_0x430 = 20.0f;
-            field_0x450 = 200;
+        if (IsMotionEnd(m_owner)) {
+            motion = m_firstMotionId + 0x6B;
+            m_blendFrames = 20.0f;
+            m_phase = 200;
         }
         break;
     }
-    field_0x420[0] = motion;
-    field_0x420[1] = -1;
+    m_requestedMotions[0] = motion;
+    m_requestedMotions[1] = -1;
 }
 
 void ShadowMotion::fn_800B2C0C() {
-    if (field_0x450 == 0) {
-        if (field_0x420[0] == field_0x3E0 + 0x5C || field_0x420[0] == field_0x3E0 + 0x57 ||
-            field_0x420[0] == field_0x3E0 + 0x59) {
-            field_0x420[0] = field_0x3E0 + 0x59;
+    if (m_phase == 0) {
+        if (m_requestedMotions[0] == m_firstMotionId + 0x5C ||
+            m_requestedMotions[0] == m_firstMotionId + 0x57 ||
+            m_requestedMotions[0] == m_firstMotionId + 0x59) {
+            m_requestedMotions[0] = m_firstMotionId + 0x59;
         } else {
-            field_0x420[0] = field_0x3E0 + 0x55;
+            m_requestedMotions[0] = m_firstMotionId + 0x55;
         }
-        field_0x420[1] = -1;
-        field_0x450++;
+        m_requestedMotions[1] = -1;
+        m_phase++;
     }
 }
 
 void ShadowMotion::fn_800B2B48() {
-    field_0x420[1] = -1;
-    switch (field_0x450) {
+    m_requestedMotions[1] = -1;
+    switch (m_phase) {
     case 0:
-        field_0x420[0] = field_0x3E0 + 0x77;
-        fn_800A9F9C(0.0f);
-        field_0x450++;
+        m_requestedMotions[0] = m_firstMotionId + 0x77;
+        SetMotionProgress(0.0f);
+        m_phase++;
         break;
     case 1:
-        if (fn_800A9E1C(m_owner)) {
-            field_0x420[0] = field_0x3E0 + 0x78;
-            field_0x450++;
+        if (IsMotionEnd(m_owner)) {
+            m_requestedMotions[0] = m_firstMotionId + 0x78;
+            m_phase++;
         }
     case 2:
-        if (field_0x438 != 0.0f) {
-            field_0x450 = 0;
+        if (m_motionParameter != 0.0f) {
+            m_phase = 0;
         }
         break;
     }
-    field_0x438 = 0.0f;
+    m_motionParameter = 0.0f;
 }
 
 void ShadowMotion::fn_800B2B44() {}
 
 void ShadowMotion::fn_800B2A84() {
-    switch (field_0x450) {
+    switch (m_phase) {
     case 0:
-        if (fn_800A9E1C(m_owner)) {
+        if (IsMotionEnd(m_owner)) {
             m_owner->m_motionWorkFlags.Reset(3);
-            field_0x420[0] = field_0x3E0 + 0x43;
-            field_0x450++;
+            m_requestedMotions[0] = m_firstMotionId + 0x43;
+            m_phase++;
         }
         break;
     case 1:
         m_owner->m_motionWorkFlags.Reset(3);
         if (m_owner->m_status.Test(PlayerStatus::OnGround)) {
-            field_0x420[0] = field_0x3E0 + 0x44;
-            field_0x450++;
+            m_requestedMotions[0] = m_firstMotionId + 0x44;
+            m_phase++;
         }
         break;
     }
@@ -1139,11 +1144,11 @@ void ShadowMotion::fn_800B2A84() {
 
 void ShadowMotion::fn_800B2A18() {
     if (m_owner->m_status.Test(PlayerStatus::OnGround)) {
-        field_0x420[0] = field_0x3E0 + 0x81;
-        field_0x420[1] = -1;
+        m_requestedMotions[0] = m_firstMotionId + 0x81;
+        m_requestedMotions[1] = -1;
     } else {
-        field_0x420[0] = field_0x3E0 + 0x82;
-        field_0x420[1] = -1;
+        m_requestedMotions[0] = m_firstMotionId + 0x82;
+        m_requestedMotions[1] = -1;
     }
 }
 
@@ -1152,20 +1157,20 @@ void ShadowMotion::fn_800B2844() {
     fn_8040F990(0, &direction, m_owner->field_0x18, m_owner->m_normal);
     float length = direction.Length();
     if (length <= 15.0f) {
-        field_0x450 = 0;
+        m_phase = 0;
     } else {
-        field_0x450 = 1;
+        m_phase = 1;
     }
-    if (field_0x450 == 0) {
-        field_0x430 = 30.0f;
-        field_0x420[0] = field_0x3E4 + 0xC;
-        field_0x420[1] = -1;
+    if (m_phase == 0) {
+        m_blendFrames = 30.0f;
+        m_requestedMotions[0] = m_firstSuperMotionId + 0xC;
+        m_requestedMotions[1] = -1;
     } else {
         direction.Normalize();
         Vector3 forward(m_owner->GetForward());
         Vector3 side(Cross(m_owner->m_normal, direction).Normalized());
         float dot = Dot(forward, direction);
-        field_0x448 = 1.0f - fn_8000A980(dot);
+        m_blendRatio = 1.0f - fn_8000A980(dot);
         int first;
         if (dot > 0.0f) {
             if (length <= 100.0f) {
@@ -1182,41 +1187,41 @@ void ShadowMotion::fn_800B2844() {
         } else {
             second = 0x10;
         }
-        int motion0 = first + (field_0x3E4 - 1);
-        int motion1 = second + (field_0x3E4 - 1);
-        if (field_0x420[0] != motion0 || field_0x420[1] != motion1) {
-            field_0x430 = 30.0f;
-            field_0x420[0] = motion0;
-            field_0x420[1] = motion1;
-            float fraction = fn_800AA064();
-            fn_800AA404();
-            fn_800A9F9C(fraction);
+        int motion0 = first + (m_firstSuperMotionId - 1);
+        int motion1 = second + (m_firstSuperMotionId - 1);
+        if (m_requestedMotions[0] != motion0 || m_requestedMotions[1] != motion1) {
+            m_blendFrames = 30.0f;
+            m_requestedMotions[0] = motion0;
+            m_requestedMotions[1] = motion1;
+            float fraction = GetMotionProgress();
+            ApplyRequestedMotions();
+            SetMotionProgress(fraction);
         }
     }
 }
 
 void ShadowMotion::fn_800B2814() {
-    if (field_0x450 == 0) {
-        field_0x420[0] = field_0x3E4 + 0xA;
-        field_0x420[1] = -1;
-        field_0x450++;
+    if (m_phase == 0) {
+        m_requestedMotions[0] = m_firstSuperMotionId + 0xA;
+        m_requestedMotions[1] = -1;
+        m_phase++;
     }
 }
 
 void ShadowMotion::fn_800B27E4() {
-    if (field_0x450 == 0) {
-        field_0x420[0] = field_0x3E4 + 0xB;
-        field_0x420[1] = -1;
-        field_0x450++;
+    if (m_phase == 0) {
+        m_requestedMotions[0] = m_firstSuperMotionId + 0xB;
+        m_requestedMotions[1] = -1;
+        m_phase++;
     }
 }
 
-/* The node callback of the hand-side IK chains (behaviour inferred): blends the node towards the
- * solution of IK target index when the target is set, otherwise turns the node towards the owner's
- * target. */
-static void fn_800B23B0(_stMtnCallbackParam *data, int index) {
+/* The callback of the upper arm nodes (behaviour inferred): blends the node towards the solution
+ * for the arm when its target is set, otherwise turns the node towards the point that the owner
+ * aims at. */
+static void fn_800B23B0(_stMtnCallbackParam *data, PlayerMotion::Limb limb) {
     ShadowMotion *motion = static_cast<ShadowMotion *>(data->argument);
-    UnkIKRecord_800B1264 &record = motion->field_0x490[index];
+    UnkIKRecord_800B1264 &record = motion->field_0x490[limb];
     if (record.field_0xD0 == 0.0f) {
         return;
     }
@@ -1224,13 +1229,13 @@ static void fn_800B23B0(_stMtnCallbackParam *data, int index) {
         Vector3 target;
         if (record.field_0xC0) {
             IKEventArgs args;
-            args.field_0x0 = data;
-            args.field_0x4 = &target;
+            args.param = data;
+            args.targetPosition = &target;
             record.field_0xC0(args);
         } else {
             target = fn_8040FB08(&record.field_0x90);
         }
-        if (index == 1) {
+        if (limb == PlayerMotion::LIMB_LEFT_ARM) {
             Matrix34 frame = Matrix34::Translation(fn_8040FB08(data->matrix));
             frame *= motion->m_owner->m_smoothNormalMatrix;
             frame.RotateZ(motion->m_owner->m_rotation.z);
@@ -1277,10 +1282,10 @@ static void fn_800B23B0(_stMtnCallbackParam *data, int index) {
     }
 }
 
-/* The node callback of the middle joints of the IK chains (behaviour inferred; see fn_800B23B0). */
-static void fn_800B21A8(_stMtnCallbackParam *data, int index) {
+/* The callback of the second nodes of the arms (behaviour inferred; see fn_800B23B0). */
+static void fn_800B21A8(_stMtnCallbackParam *data, PlayerMotion::Limb limb) {
     ShadowMotion *motion = static_cast<ShadowMotion *>(data->argument);
-    UnkIKRecord_800B1264 &record = motion->field_0x490[index];
+    UnkIKRecord_800B1264 &record = motion->field_0x490[limb];
     if (record.field_0xD0 == 0.0f) {
         return;
     }
@@ -1312,10 +1317,10 @@ static void fn_800B21A8(_stMtnCallbackParam *data, int index) {
     }
 }
 
-/* The node callback of the end joints of the IK chains (behaviour inferred; see fn_800B23B0). */
-static void fn_800B1FB0(_stMtnCallbackParam *data, int index) {
+/* The callback of the third nodes of the arms (behaviour inferred; see fn_800B23B0). */
+static void fn_800B1FB0(_stMtnCallbackParam *data, PlayerMotion::Limb limb) {
     ShadowMotion *motion = static_cast<ShadowMotion *>(data->argument);
-    UnkIKRecord_800B1264 &record = motion->field_0x490[index];
+    UnkIKRecord_800B1264 &record = motion->field_0x490[limb];
     if (record.field_0xD0 == 0.0f) {
         return;
     }
@@ -1345,29 +1350,29 @@ static void fn_800B1FB0(_stMtnCallbackParam *data, int index) {
     }
 }
 
-/* The node callbacks of the two IK chains (nodes 0x15-0x17 and 0x19-0x1B). */
+/* The callbacks of the arms' nodes: 0x19-0x1B of the left arm, 0x15-0x17 of the right arm. */
 static void fn_800B1F8C(_stMtnCallbackParam *data) {
-    fn_800B23B0(data, 1);
+    fn_800B23B0(data, PlayerMotion::LIMB_LEFT_ARM);
 }
 
 static void fn_800B1F68(_stMtnCallbackParam *data) {
-    fn_800B21A8(data, 1);
+    fn_800B21A8(data, PlayerMotion::LIMB_LEFT_ARM);
 }
 
 static void fn_800B1F44(_stMtnCallbackParam *data) {
-    fn_800B1FB0(data, 1);
+    fn_800B1FB0(data, PlayerMotion::LIMB_LEFT_ARM);
 }
 
 static void fn_800B1F20(_stMtnCallbackParam *data) {
-    fn_800B23B0(data, 0);
+    fn_800B23B0(data, PlayerMotion::LIMB_RIGHT_ARM);
 }
 
 static void fn_800B1EFC(_stMtnCallbackParam *data) {
-    fn_800B21A8(data, 0);
+    fn_800B21A8(data, PlayerMotion::LIMB_RIGHT_ARM);
 }
 
 static void fn_800B1ED8(_stMtnCallbackParam *data) {
-    fn_800B1FB0(data, 0);
+    fn_800B1FB0(data, PlayerMotion::LIMB_RIGHT_ARM);
 }
 
 /* Returns from turned by weight towards to: a copy of to for a weight of 1 or more, otherwise a
@@ -1394,8 +1399,9 @@ static Matrix34 fn_800B1D34(Matrix34 *from, Matrix34 *to, float weight) {
     return Matrix34::Rotation(Quat::Slerp(rotationFrom, rotationTo, weight));
 }
 
-/* The node callback of node 0x1C (behaviour inferred): turns the node towards the owner's target by
- * the weight of IK target 1 when the status bit HasWeapon is set. */
+/* The callback of the left hand's node, 0x1C (behaviour inferred): while the status bit HasWeapon
+ * is set, turns the hand towards the point that the owner aims at, by the weight of the left
+ * arm. */
 static void fn_800B1B1C(_stMtnCallbackParam *data) {
     ShadowMotion *motion = static_cast<ShadowMotion *>(data->argument);
     if (motion->m_owner->m_status.Test(PlayerStatus::HasWeapon)) {
@@ -1403,7 +1409,7 @@ static void fn_800B1B1C(_stMtnCallbackParam *data) {
         MotionMatrixToMatrix34(&matrix, data->matrix);
         Vector3 position(fn_8040FB08(&matrix));
         fn_8040FA20(&matrix, lbl_805E07A0);
-        if (motion->field_0x490[1].field_0xD0 > 0.0f) {
+        if (motion->field_0x490[PlayerMotion::LIMB_LEFT_ARM].field_0xD0 > 0.0f) {
             Vector3 up;
             Vector3 forward;
             Vector3 side;
@@ -1418,16 +1424,18 @@ static void fn_800B1B1C(_stMtnCallbackParam *data) {
             turn.RotateY(rotation.y);
             turn.RotateX(rotation.x);
             turn.RotateZ(rotation.z);
-            matrix = fn_800B1D34(&matrix, &turn, motion->field_0x490[1].field_0xD0);
+            matrix = fn_800B1D34(&matrix, &turn,
+                                 motion->field_0x490[PlayerMotion::LIMB_LEFT_ARM].field_0xD0);
         }
         fn_8040FA20(&matrix, position);
         Matrix34ToMotionMatrix(data->matrix, &matrix);
     }
 }
 
-/* The node callback of node 0x18 (behaviour inferred): while the status bit HoldObject is set and
- * the owner holds an object, turns the node towards the owner's facing by the weight of IK target 0
- * and passes the node's frame to the held object's grab position handler. */
+/* The callback of the right hand's node, 0x18 (behaviour inferred): while the status bit HoldObject
+ * is set and the owner holds an object, turns the hand to the owner's facing, by the weight of the
+ * right arm, and passes the hand's position and the owner's facing to the object's grab position
+ * handler. */
 static void fn_800B1838(_stMtnCallbackParam *data) {
     ShadowMotion *motion = static_cast<ShadowMotion *>(data->argument);
     if (!motion->m_owner->m_status.Test(PlayerStatus::HoldObject)) {
@@ -1440,7 +1448,7 @@ static void fn_800B1838(_stMtnCallbackParam *data) {
     MotionMatrixToMatrix34(&matrix, data->matrix);
     Vector3 position(fn_8040FB08(&matrix));
     fn_8040FA20(&matrix, Vector3(0.0f, 0.0f, 0.0f));
-    if (motion->field_0x490[0].field_0xD0 > 0.0f) {
+    if (motion->field_0x490[PlayerMotion::LIMB_RIGHT_ARM].field_0xD0 > 0.0f) {
         Vector3 axis;
         axis = -motion->m_owner->GetUp();
         Vector3 forward;
@@ -1454,7 +1462,8 @@ static void fn_800B1838(_stMtnCallbackParam *data) {
         turn.RotateY(rotation.y);
         turn.RotateX(rotation.x);
         turn.RotateZ(rotation.z);
-        matrix = fn_800B1D34(&matrix, &turn, motion->field_0x490[0].field_0xD0);
+        matrix = fn_800B1D34(&matrix, &turn,
+                             motion->field_0x490[PlayerMotion::LIMB_RIGHT_ARM].field_0xD0);
     }
     fn_8040FA20(&matrix, position);
     Matrix34ToMotionMatrix(data->matrix, &matrix);
@@ -1471,18 +1480,18 @@ static void fn_800B1838(_stMtnCallbackParam *data) {
     held->fn_801E41C4(&frame);
 }
 
-/* The node callback of node 0x1E: turns the node by the rotation at 0x47C (fn_800B1308). */
+/* The callback of the head's node, 0x1E: turns the head by the rotation at 0x47C (fn_800B1308). */
 static void fn_800B1808(_stMtnCallbackParam *data) {
     ShadowMotion *motion = static_cast<ShadowMotion *>(data->argument);
     motion->field_0x47C.fn_800B1308(data, motion->field_0x478);
 }
 
-/* The node callbacks of nodes 0x29-0x2B and 0x2D-0x2F (behaviour inferred): while IK target 2 or 3
- * is set, they store its joint matrices in the nodes, the first after solving the two-joint chain
- * towards the target matrix. */
+/* The callbacks of the legs' nodes, 0x29-0x2B of the right leg and 0x2D-0x2F of the left leg
+ * (behaviour inferred): while the leg's target is set, they store its matrices in the nodes, the
+ * first after solving the two-joint chain towards the target. */
 static void fn_800B1798(_stMtnCallbackParam *data) {
     ShadowMotion *motion = static_cast<ShadowMotion *>(data->argument);
-    UnkIKRecord_800B1264 &record = motion->field_0x490[2];
+    UnkIKRecord_800B1264 &record = motion->field_0x490[PlayerMotion::LIMB_RIGHT_LEG];
     if (record.field_0xCC) {
         SolveTwoJointIK(&record.field_0x0[0], &record.field_0x0[1], 1.6750001f, 2.525f,
                         fn_8040FB08(&record.field_0x90), data->matrix);
@@ -1492,21 +1501,23 @@ static void fn_800B1798(_stMtnCallbackParam *data) {
 
 static void fn_800B1760(_stMtnCallbackParam *data) {
     ShadowMotion *motion = static_cast<ShadowMotion *>(data->argument);
-    if (motion->field_0x490[2].field_0xCC) {
-        Matrix34ToMotionMatrix(data->matrix, &motion->field_0x490[2].field_0x0[1]);
+    if (motion->field_0x490[PlayerMotion::LIMB_RIGHT_LEG].field_0xCC) {
+        Matrix34ToMotionMatrix(data->matrix,
+                               &motion->field_0x490[PlayerMotion::LIMB_RIGHT_LEG].field_0x0[1]);
     }
 }
 
 static void fn_800B1728(_stMtnCallbackParam *data) {
     ShadowMotion *motion = static_cast<ShadowMotion *>(data->argument);
-    if (motion->field_0x490[2].field_0xCC) {
-        Matrix34ToMotionMatrix(data->matrix, &motion->field_0x490[2].field_0x90);
+    if (motion->field_0x490[PlayerMotion::LIMB_RIGHT_LEG].field_0xCC) {
+        Matrix34ToMotionMatrix(data->matrix,
+                               &motion->field_0x490[PlayerMotion::LIMB_RIGHT_LEG].field_0x90);
     }
 }
 
 static void fn_800B16B8(_stMtnCallbackParam *data) {
     ShadowMotion *motion = static_cast<ShadowMotion *>(data->argument);
-    UnkIKRecord_800B1264 &record = motion->field_0x490[3];
+    UnkIKRecord_800B1264 &record = motion->field_0x490[PlayerMotion::LIMB_LEFT_LEG];
     if (record.field_0xCC) {
         SolveTwoJointIK(&record.field_0x0[0], &record.field_0x0[1], 1.6750001f, 2.525f,
                         fn_8040FB08(&record.field_0x90), data->matrix);
@@ -1516,15 +1527,17 @@ static void fn_800B16B8(_stMtnCallbackParam *data) {
 
 static void fn_800B1680(_stMtnCallbackParam *data) {
     ShadowMotion *motion = static_cast<ShadowMotion *>(data->argument);
-    if (motion->field_0x490[3].field_0xCC) {
-        Matrix34ToMotionMatrix(data->matrix, &motion->field_0x490[3].field_0x0[1]);
+    if (motion->field_0x490[PlayerMotion::LIMB_LEFT_LEG].field_0xCC) {
+        Matrix34ToMotionMatrix(data->matrix,
+                               &motion->field_0x490[PlayerMotion::LIMB_LEFT_LEG].field_0x0[1]);
     }
 }
 
 static void fn_800B1648(_stMtnCallbackParam *data) {
     ShadowMotion *motion = static_cast<ShadowMotion *>(data->argument);
-    if (motion->field_0x490[3].field_0xCC) {
-        Matrix34ToMotionMatrix(data->matrix, &motion->field_0x490[3].field_0x90);
+    if (motion->field_0x490[PlayerMotion::LIMB_LEFT_LEG].field_0xCC) {
+        Matrix34ToMotionMatrix(data->matrix,
+                               &motion->field_0x490[PlayerMotion::LIMB_LEFT_LEG].field_0x90);
     }
 }
 
@@ -1542,7 +1555,8 @@ void UnkRotation_800B1618::fn_800B1308(_stMtnCallbackParam *data, float dt) {
     MotionMatrixToMatrix34(&matrix, data->matrix);
     Quat target;
     float rate;
-    if (motion->field_0x60.Test(1) && motion->m_owner->m_target->HasAimPos()) {
+    if (motion->m_stateFlags.Test(PlayerMotion::FLAG_LOOK_AT_TARGET) &&
+        motion->m_owner->m_target->HasAimPos()) {
         Vector3 local;
         Vector3 direction;
         Vector3 position;

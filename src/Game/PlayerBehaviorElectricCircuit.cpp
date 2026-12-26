@@ -50,7 +50,7 @@ void ElectricCircuit::Initialize(Type::Id, const InitializeArgs &args) {
     m_player->m_status.Set(PlayerStatus::NoChaosPower);
     m_player->m_status.Set(PlayerStatus::KeepRotation);
     m_player->m_status.Reset(PlayerStatus::OnGround);
-    m_player->m_motion->fn_8006CB7C(6, 0.0f);
+    m_player->m_motion->SetMotion(PlayerMotion::STATE_JUMP_DASH, 0.0f);
     fn_800A2AD8(m_player->m_effect);
     fn_8034DF48(1, -2);
     m_state = 0;

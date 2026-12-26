@@ -47,7 +47,7 @@ void SpinDash::Initialize(Type::Id, const InitializeArgs &) {
     m_player->m_status.Set(PlayerStatus::UpFollowsGround);
     m_player->m_abilities.Set(PlayerAbility::Jump);
     m_player->m_status.Set(PlayerStatus::Gravity);
-    m_player->m_motion->fn_8006CB7C(0xC, 5.0f);
+    m_player->m_motion->SetMotion(PlayerMotion::STATE_SPIN, 5.0f);
     m_player->field_0x18.Clear();
     m_savedRadius = m_player->m_radius;
     m_chargeTimer = 0.0f;
@@ -112,8 +112,8 @@ void SpinDash::Update(float dt) {
 
     if (!m_effect.expired()) {
         boost::shared_ptr< ::Effect::System::EffectElement> effect = m_effect.lock();
-        UnkMotionRecord_800AAB74 *motion = m_player->m_motion->fn_800AA760(0);
-        effect->SetBaseMatrix(*motion->field_0x0);
+        PlayerMotionNode *motion = m_player->m_motion->GetNode(PlayerMotion::NODE_EFFECT);
+        effect->SetBaseMatrix(*motion->matrix);
         if (m_player->IsHidden()) {
             effect->SetFlags(::Effect::System::ELEMENT_FLAG_8);
         } else {
@@ -214,7 +214,7 @@ void SpinDash::fn_8008ED8C(float dt) {
     float speedSq = m_player->field_0x18.LengthSquared();
     m_dashTimer -= dt;
     if (m_dashTimer <= 0.0f || speedSq < 22500.0f) {
-        if (fn_800A9E1C(m_player) && fn_8008EC04()) {
+        if (IsMotionEnd(m_player) && fn_8008EC04()) {
             fn_8008ECDC();
             m_player->m_executer->ChangeBehavior(InitializeArgsGround(false));
         } else {

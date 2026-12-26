@@ -156,7 +156,7 @@ void PlayerShadow::Initialize() {
     m_controller->ChangeControl(Control::InitializeArgs(Control::Type::UserInput));
 
     boost::weak_ptr<CharInfo> option = m_options->GetOption(PlayerOptions::OPTION_EXTERNAL);
-    m_motion->fn_800AA760(5);
+    m_motion->GetNode(PlayerMotion::NODE_LEFT_HAND);
 
     switch (m_character) {
     case CHARACTER_2P_GUN_PINK:

@@ -23,15 +23,15 @@ class Damage : public Behavior {
      * no other type is handled). Calls m_player->DropHeldObject(), sets the status bits Damage and
      * NoTarget, disables m_player->m_charaColli, and unless the squared length of args' vector is
      * below 0.0001f calls TurnToDirection(m_player, -vector, 1.0f). With the status bit SuperFlight
-     * set it plays motion 0x2D (blend 5.0f), clears the status bit OnGround and sets velocity to
-     * PlayerBase::GetForward * -s_flag25KnockbackSpeed; otherwise it sets the status bit Gravity,
-     * plays motion 0x29 (blend 5.0f), clears the status bit OnGround, sets velocity to
-     * PlayerBase::GetUp * 100.0f - PlayerBase::GetForward * 100.0f and calls ScatterRings(m_player,
-     * 10). Then plays sound 0xF on m_player->m_sound, calls fn_8034DF48(4, m_player->field_0x54)
-     * and discards the returned weak_ptr, and resets m_state = 0, m_subState = 0 and m_timer = 0.0f
-     * (required before Update() reads them). m_player, m_player->m_motion, m_player->m_sound and
-     * m_player->m_charaColli must be non-null (unchecked); the preconditions of ScatterRings apply
-     * on the path without the status bit SuperFlight. */
+     * set it plays STATE_SUPER_DAMAGE (blend 5.0f), clears the status bit OnGround and sets
+     * velocity to PlayerBase::GetForward * -s_flag25KnockbackSpeed; otherwise it sets the status
+     * bit Gravity, plays STATE_DAMAGE (blend 5.0f), clears the status bit OnGround, sets velocity
+     * to PlayerBase::GetUp * 100.0f - PlayerBase::GetForward * 100.0f and calls
+     * ScatterRings(m_player, 10). Then plays sound 0xF on m_player->m_sound, calls fn_8034DF48(4,
+     * m_player->field_0x54) and discards the returned weak_ptr, and resets m_state = 0, m_subState
+     * = 0 and m_timer = 0.0f (required before Update() reads them). m_player, m_player->m_motion,
+     * m_player->m_sound and m_player->m_charaColli must be non-null (unchecked); the preconditions
+     * of ScatterRings apply on the path without the status bit SuperFlight. */
     virtual void Initialize(Type::Id previousId, const InitializeArgs &args);
     /* Exits Damage: clears the status bits Gravity, Damage and NoTarget, and calls
      * m_player->SetInvincibleTime(2.0f). m_player must be non-null (unchecked). */
@@ -42,9 +42,9 @@ class Damage : public Behavior {
      * call. Adds dt to m_timer and dispatches m_state:
      * - 0: advances to m_state = 1, m_subState = 0.
      * - 1: if neither the status bit SuperFlight nor the status bit OnGround is set and m_timer >=
-     *   1.5f, requests Fall via Executer::ChangeBehavior and skips the fn_800A9E1C check
+     *   1.5f, requests Fall via Executer::ChangeBehavior and skips the IsMotionEnd check
      *   (regardless of whether the executer accepts or declines); otherwise, when
-     *   fn_800A9E1C(m_player) is true, advances to m_state = 2, m_subState = 0.
+     *   IsMotionEnd(m_player) is true, advances to m_state = 2, m_subState = 0.
      * - 2: runs fn_8007C9F4().
      * Other states do nothing in the dispatch. Always runs m_player->UpdatePosition() and
      * MoveWithCollision(m_player, 0) afterwards (even if a transition request succeeded; the
@@ -64,8 +64,8 @@ class Damage : public Behavior {
      * the next Update() repeats the request). Otherwise calls m_player->SetInvincibleTime(2.0f) and
      * dispatches m_subState:
      * - 0: clears the status bit OnGround, adds m_up * 130.0f to field_0x18 (and adds
-     *   m_player->GetRideVelocity() when its dot product with field_0x18 is >= 0.0f), plays motion
-     *   0xC (blend 15.0f), and increments m_subState to 1.
+     *   m_player->GetRideVelocity() when its dot product with field_0x18 is >= 0.0f), plays
+     *   STATE_SPIN (blend 15.0f), and increments m_subState to 1.
      * - 1: when IsPlayerFalling(m_player) or the status bit OnGround is set, requests Fall (the
      *   executer can decline, leaving Damage active) and increments m_subState to 2. */
     void fn_8007C9F4();

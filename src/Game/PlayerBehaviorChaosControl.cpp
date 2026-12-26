@@ -90,7 +90,7 @@ void ChaosControl::Initialize(Type::Id, const InitializeArgs &) {
     m_player->m_status.Set(PlayerStatus::ChaosControl);
     m_player->SetInvincible(true);
     g_gameState.currentStage.SetChaosControlActive(true);
-    m_player->m_motion->fn_8006CB7C(0x25, 0.0f);
+    m_player->m_motion->SetMotion(PlayerMotion::STATE_CHAOS_CONTROL, 0.0f);
     m_player->m_motionEventHandler = boost::bind(&ChaosControl::fn_8007BA24, this, _1);
     m_player->field_0x18.Clear();
     m_speed = 0.0f;
@@ -216,7 +216,7 @@ void ChaosControl::Update(float dt) {
 }
 
 void ChaosControl::fn_8007BA24(MotionEventArgs &event) {
-    if (event.field_0x0 == 0x5000) {
+    if (event.eventId == 0x5000) {
         m_flags.Set(2);
     }
 }

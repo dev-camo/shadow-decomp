@@ -24,7 +24,7 @@ bool Stream::CanInitialize(Type::Id, const InitializeArgs &) {
 }
 
 void Stream::Initialize(Type::Id, const InitializeArgs &) {
-    m_player->m_motion->fn_8006CB7C(0x27, 0.0f);
+    m_player->m_motion->SetMotion(PlayerMotion::STATE_STREAM, 0.0f);
     m_player->m_status.Set(PlayerStatus::Stream);
     m_player->DropHeldObject();
 }

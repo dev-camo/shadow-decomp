@@ -64,7 +64,7 @@ void LightDash::Initialize(Type::Id, const InitializeArgs &) {
     m_player->m_status.Reset(PlayerStatus::IgnoreSearchPathUntilLeft);
     m_player->m_status.Set(PlayerStatus::KeepGroundNormal);
     m_player->m_normal = m_player->m_worldUp;
-    m_player->m_motion->fn_8006CB7C(6, 0.0f);
+    m_player->m_motion->SetMotion(PlayerMotion::STATE_JUMP_DASH, 0.0f);
     fn_800A2D54(m_player->m_effect, 5.0f);
     m_player->m_status.Set(PlayerStatus::BehaviorAttack);
     fn_80077950(m_player->m_attack, 5);

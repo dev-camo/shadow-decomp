@@ -38,8 +38,8 @@ void Sliding::Initialize(Type::Id, const InitializeArgs &) {
     m_player->m_status.Set(PlayerStatus::Gravity);
     m_player->m_status.Set(PlayerStatus::Sliding);
     m_player->m_abilities.Set(PlayerAbility::Jump);
-    m_player->m_motion->fn_8006CB7C(8, 10.0f);
-    m_player->m_motion->fn_800AA7B8(1.0f);
+    m_player->m_motion->SetMotion(PlayerMotion::STATE_SLIDING, 10.0f);
+    m_player->m_motion->SetMotionParameter(1.0f);
     m_savedRadius = m_player->m_radius;
     m_state = 0;
     m_slowFrames = 0;
@@ -119,13 +119,13 @@ void Sliding::fn_8008DA84(float dt) {
 
     m_player->UpdatePosition();
     MoveWithCollision(m_player, 0);
-    if (fn_800A9E1C(m_player)) {
+    if (IsMotionEnd(m_player)) {
         m_slowFrames++;
     }
     if (m_slowFrames > 0 && m_player->field_0x18.LengthSquared() < 22500.0f) {
         if (fn_8008D888()) {
             fn_8008D960();
-            m_player->m_motion->fn_8006CB7C(0, 5.0f);
+            m_player->m_motion->SetMotion(PlayerMotion::STATE_IDLE, 5.0f);
             m_state = 1;
         } else {
             m_player->field_0x18 = m_player->field_0x18.Normalized() * 150.0f;

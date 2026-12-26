@@ -63,7 +63,7 @@ void Fall::Initialize(Type::Id previousId, const InitializeArgs &) {
         break;
     }
     if (previousId != Type::HomingJump) {
-        m_player->m_motion->fn_8006CB7C(3, 10.0f);
+        m_player->m_motion->SetMotion(PlayerMotion::STATE_FALL, 10.0f);
     }
 }
 
@@ -126,8 +126,8 @@ void Fall::Update(float dt) {
 }
 
 void Fall::fn_80080784() {
-    UnkMotionRecord_800AAB74 *motion = m_player->m_motion->fn_800AA760(0);
-    m_effectMatrix = *motion->field_0x0 *
+    PlayerMotionNode *motion = m_player->m_motion->GetNode(PlayerMotion::NODE_EFFECT);
+    m_effectMatrix = *motion->matrix *
                      Matrix34::Translation(Vector3(0.0f, -m_player->GetRadius(), 0.0f)) *
                      Matrix34::RotationX(fn_8000AB90(-90.0f));
 }
