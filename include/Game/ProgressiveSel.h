@@ -1,26 +1,38 @@
-#ifndef GAME_UNKPROGRESSIVESEL_80332E7C_H
-#define GAME_UNKPROGRESSIVESEL_80332E7C_H
+#ifndef GAME_PROGRESSIVESEL_H
+#define GAME_PROGRESSIVESEL_H
 
-/* Only USA (GUPE8P) and Japan (GUPJ8P) have this screen; PAL (GUPP8P) shows UnkPalSel_803070B4
- * instead, and its linker drops this code. */
+/* Only USA (GUPE8P) and Japan (GUPJ8P) have this screen; PAL (GUPP8P) shows PalSel instead, and
+ * its linker drops this code. */
 #include "Game/fn_8040DB6C.h"
 #include "layout_check.h"
 #include "rw/rwcore.h"
 
-/* The startup screen that asks whether to show the game in progressive mode (placeholder name
- * after Execute's address in USA (GUPE8P); file Game/fn_80332918.cpp). It draws with the disc
- * error screen's font and frame helpers (Game/fn_8032BAE0.h). Not virtual. Method names are
- * inferred from behaviour. */
-class UnkProgressiveSel_80332E7C {
+/* The startup screen that asks whether to show the game in progressive mode (class and file name
+ * inferred after PalSel; file Game/ProgressiveSel.cpp). It draws with the disc error screen's font
+ * and frame helpers (Game/fn_8032BAE0.h). Not virtual. Method, enum and member names are inferred
+ * from behaviour. */
+class ProgressiveSel {
   public:
+    enum Selection { SELECTION_YES = 0, SELECTION_NO = 1 };
+
+    enum State {
+        STATE_QUESTION = 0,
+        STATE_RESULT = 1,
+        /* Only entered when yes was chosen and the screen has faded out; for no, Update returns
+         * FALSE and leaves m_state unchanged. */
+        STATE_DONE = 2
+    };
+
+    enum FadeState { FADE_IN = 0, FADE_HOLD = 1, FADE_OUT = 2 };
+
     /* Asks the question when the console is connected by component cable and either progressive
      * mode is already set or B is held on a controller. Skips the question and only reopens the
      * engine in progressive mode after a restart in progressive mode. Then stores whether
      * progressive mode was chosen. */
     static void Execute(RwEngineOpenParams *openParams);
 
-    inline UnkProgressiveSel_80332E7C(RwEngineOpenParams *openParams, BOOL skipQuestion);
-    inline ~UnkProgressiveSel_80332E7C();
+    inline ProgressiveSel(RwEngineOpenParams *openParams, BOOL skipQuestion);
+    inline ~ProgressiveSel();
 
     /* Shows the question until it fades out, or only switches to progressive mode when the
      * question is skipped. Returns whether progressive mode was chosen. */
@@ -40,13 +52,12 @@ class UnkProgressiveSel_80332E7C {
     /* OSGetFontEncode's result, which selects the English (0) or Japanese (1) text. Set by Run
      * before the question is shown. */
     /* 0x04 */ int m_fontEncode;
-    /* The highlighted answer: 0 for yes (progressive mode), 1 for no. */
+    /* The highlighted answer (Selection: yes or no). */
     /* 0x08 */ int m_selection;
-    /* 0 while the question is shown, 1 while the result of the choice is shown, 2 once yes was
-     * chosen and the screen has faded out. */
-    /* 0x0C */ int m_state;
-    /* 0 while fading in, 1 while shown, 2 while fading out. */
-    /* 0x10 */ int m_fade;
+    /* Current screen phase (State). */
+    /* 0x0C */ State m_state;
+    /* Current fade phase (FadeState). */
+    /* 0x10 */ FadeState m_fade;
     /* The frames counted in the current fade or state. */
     /* 0x14 */ int m_timer;
     /* The text's opacity, from 0 to 1. */
@@ -58,9 +69,9 @@ class UnkProgressiveSel_80332E7C {
 
   private:
     /* Copying is disabled (inferred; no copy is found). */
-    UnkProgressiveSel_80332E7C(const UnkProgressiveSel_80332E7C &);
-    UnkProgressiveSel_80332E7C &operator=(const UnkProgressiveSel_80332E7C &);
+    ProgressiveSel(const ProgressiveSel &);
+    ProgressiveSel &operator=(const ProgressiveSel &);
 };
-CHECK_SIZEOF(UnkProgressiveSel_80332E7C, 0x24);
+CHECK_SIZEOF(ProgressiveSel, 0x24);
 
 #endif

@@ -16,7 +16,7 @@
 #include "Game/FileManager.h"
 #include "Game/GameState.h"
 #include "Game/UnkSingleton_8000DCC0.h"
-#include "Game/fn_80305BE8.h"
+#include "Game/PalSel.h"
 #include "rw/rwcore.h"
 #include <cstring>
 #include <dolphin/types.h>
@@ -133,7 +133,7 @@ bool fn_80036E78(const char *path, int sizeMode, TMovieManagerCallback callback,
      * not start a movie while one plays (unchecked; AdvRealMovie checks lbl_805EE0B0 first). */
     if (s_initialized == true) {
         fn_8003723C();
-        if (fn_80305BE8()) {
+        if (IsPal50Hz()) {
             fn_8003727C(s_parentTask, 1);
         } else {
             fn_8003727C(s_parentTask, 0);

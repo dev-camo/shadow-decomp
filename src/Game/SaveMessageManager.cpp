@@ -17,7 +17,7 @@
 #include "Game/UnkObject_80051734.h"
 #include "Game/AudioManager.h"
 #include "Game/DrawUtility.h"
-#include "Game/fn_80305BE8.h"
+#include "Game/PalSel.h"
 #include "Game/fn_803560C8.h"
 #include "boost/shared_ptr.hpp"
 #include "rw/rt2d.h"
@@ -431,7 +431,7 @@ void SaveMessageState::DrawMessage() {
 
         if (entry->optionCount > 0 && entry->optionTextIds[0] >= 0) {
             /* Preconditions: every shipped entry in s_entries with options has optionLayout 1 or
-             * 2, and fn_80305BE8() returns 0 outside PAL, so x, dx, y and dy are always assigned
+             * 2, and IsPal50Hz() returns 0 outside PAL, so x, dx, y and dy are always assigned
              * before the option loop below. */
             float x;
             float dx;
@@ -451,7 +451,7 @@ void SaveMessageState::DrawMessage() {
             } else if (entry->optionLayout == 2) {
                 x = s_basePos[0];
                 dx = 0.0f;
-                if (fn_80305BE8() == 0) {
+                if (IsPal50Hz() == 0) {
                     static const float kVertOffsets[3][2] = {
                         {-0.18f, -0.08f},
                         {-0.17f, -0.08f},

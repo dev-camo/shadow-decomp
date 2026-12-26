@@ -1439,7 +1439,7 @@ config.libs = [
             Object(Matching, "Game/GunBuilding.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_8032BAE0.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/SavePointSelect.cpp", cflags=cflags_guarded),
-            Object(Matching, "Game/fn_80332918.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/ProgressiveSel.cpp", cflags=cflags_game_cpp),
             # The split covers the whole original file: USA (GUPE8P) .text 0x8017B50C-0x8017DBCC
             # (170 functions: the enemy headers' inline members for EggPawn's vtable, EggPawnBase,
             # EggPawn and EnemyTemplate<EggPawnBase, EggPawnAI> with 34 adjustment thunks) and its
@@ -1656,7 +1656,7 @@ config.libs = [
             Object(Matching, "Game/OptionFlags.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/SoundModeOption.cpp", cflags=cflags_game_cpp),
             # USA and Japan contain only the 50 Hz getter. PAL adds the selection screen.
-            Object(Matching, "Game/fn_80305BE8.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/PalSel.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/NpcSound.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/AdvRealMemoryCheck.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/SecretDisk.cpp", cflags=cflags_game_cpp),

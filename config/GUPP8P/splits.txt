@@ -6163,7 +6163,7 @@ Game/OptionFlags.cpp:
 Game/SoundModeOption.cpp:
 	.text       start:0x803060AC end:0x80306160
 
-Game/fn_80305BE8.cpp:
+Game/PalSel.cpp:
 	.text       start:0x80306160 end:0x803071FC
 	.rodata     start:0x8050C888 end:0x8050C9E0
 	.bss        start:0x80585D78 end:0x80585DD8
@@ -6476,7 +6476,7 @@ Game/SavePointSelect.cpp:
 	.sbss       start:0x805F1CE0 end:0x805F1CF8
 	.sdata2     start:0x805FAF90 end:0x805FAFB0
 
-Game/fn_80332918.cpp:
+Game/ProgressiveSel.cpp:
 	.text       start:0x80333E70 end:0x80333E74
 
 Game/fn_80333098.cpp:

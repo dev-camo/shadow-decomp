@@ -49,7 +49,7 @@
 #include "Game/RsFramework.h"
 #include "Game/Vibration.h"
 #include "Game/fn_8032BAE0.h"
-#include "Game/fn_80305BE8.h"
+#include "Game/PalSel.h"
 #include "Game/fn_803560C8.h"
 #include "Game/MotionControl.h"
 #include "Game/TaskManager.h"
@@ -148,7 +148,7 @@ static inline void UpdateVideoMode() {
         global->refreshRate = info.refRate;
 
         if (info.refRate == 0) {
-            if (fn_80305BE8()) {
+            if (IsPal50Hz()) {
                 global->refreshRate = 50;
             } else {
                 global->refreshRate = 60;

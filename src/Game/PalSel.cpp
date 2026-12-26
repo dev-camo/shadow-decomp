@@ -1,15 +1,14 @@
-#include "Game/fn_80305BE8.h"
+#include "Game/PalSel.h"
 
 /* Whether the PAL (GUPP8P) selection screen ended with 50 Hz (name inferred): Execute stores Run's
  * result, or 50 Hz when the screen cannot be allocated. Only PAL writes it. */
 static int s_is50Hz;
 
-int fn_80305BE8(void) {
+int IsPal50Hz(void) {
     return s_is50Hz;
 }
 
 #if defined(VERSION_GUPP8P)
-#include "Game/UnkPalSel_803070B4.h"
 #include "Game/DrawUtility.h"
 #include "Game/RsFramework.h"
 #include "Game/fn_8032BAE0.h"
@@ -32,9 +31,9 @@ static inline void SetRect(RwRect *rect, RwInt32 x, RwInt32 y, RwInt32 w, RwInt3
 /* The vertices of the quad DrawQuad renders. */
 static RwIm2DVertex s_quadVertices[4];
 
-void UnkPalSel_803070B4::Execute(const UnkPalSelParams_803070B4 *params) {
+void PalSel::Execute(const PalSelParams *params) {
     int is50Hz = TRUE;
-    UnkPalSel_803070B4 *screen = new UnkPalSel_803070B4(params);
+    PalSel *screen = new PalSel(params);
 
     /* When the allocation fails, the 50 Hz default is kept. */
     if (screen != NULL) {
@@ -44,11 +43,11 @@ void UnkPalSel_803070B4::Execute(const UnkPalSelParams_803070B4 *params) {
     s_is50Hz = is50Hz ? TRUE : FALSE;
 }
 
-UnkPalSel_803070B4::UnkPalSel_803070B4(const UnkPalSelParams_803070B4 *params) {
+PalSel::PalSel(const PalSelParams *params) {
     m_params = *params;
-    m_selection = 1;
-    m_state = 0;
-    m_fade = 0;
+    m_selection = SELECTION_50HZ;
+    m_state = STATE_MENU;
+    m_fade = FADE_IN;
     m_timer = 0;
     m_texture = NULL;
     m_camera = NULL;
@@ -65,18 +64,18 @@ UnkPalSel_803070B4::UnkPalSel_803070B4(const UnkPalSelParams_803070B4 *params) {
     m_gray.blue = 100;
     m_gray.alpha = 255;
     if (OSGetEuRgb60Mode() == TRUE) {
-        m_selection = 0;
+        m_selection = SELECTION_60HZ;
     }
 }
 
 /* Keeps the chosen mode for the next boot: EURGB60 only when 60 Hz was chosen. */
-UnkPalSel_803070B4::~UnkPalSel_803070B4() {
+PalSel::~PalSel() {
     switch (m_selection) {
-    case 1:
+    case SELECTION_50HZ:
     default:
         OSSetEuRgb60Mode(FALSE);
         break;
-    case 0:
+    case SELECTION_60HZ:
         OSSetEuRgb60Mode(TRUE);
         break;
     }
@@ -85,7 +84,7 @@ UnkPalSel_803070B4::~UnkPalSel_803070B4() {
 
 /* Shows the screen until it has faded out after a choice. Returns whether 50 Hz is selected at the
  * end: when Load fails, that is the constructor's initial selection, without any input. */
-BOOL UnkPalSel_803070B4::Run() {
+BOOL PalSel::Run() {
     if (Load()) {
         while (Update()) {
             fn_8032BB78(false);
@@ -111,14 +110,14 @@ BOOL UnkPalSel_803070B4::Run() {
                                  reinterpret_cast<void *>(std::uintptr_t(rwCULLMODECULLNONE)));
                 RwRenderStateSet(rwRENDERSTATETEXTURERASTER, NULL);
 
-                if (m_state == 0) {
+                if (m_state == STATE_MENU) {
                     DrawMenu();
-                } else if (m_state == 1) {
+                } else if (m_state == STATE_TEST) {
                     DrawTest();
-                } else if (m_state == 2) {
+                } else if (m_state == STATE_RESULT) {
                     DrawResult();
                 }
-                if (m_fade == 0 || m_fade == 2) {
+                if (m_fade == FADE_IN || m_fade == FADE_OUT) {
                     DrawFade();
                 }
 
@@ -136,7 +135,7 @@ BOOL UnkPalSel_803070B4::Run() {
         }
     }
     Release();
-    if (m_selection == 1) {
+    if (m_selection == SELECTION_50HZ) {
         return TRUE;
     }
     return FALSE;
@@ -145,7 +144,7 @@ BOOL UnkPalSel_803070B4::Run() {
 /* Reads the screen's texture dictionary and its textures, and creates the camera and its raster.
  * Returns FALSE when the textures could not be read. The camera returned by RwCameraCreate is not
  * checked for NULL. */
-BOOL UnkPalSel_803070B4::Load() {
+BOOL PalSel::Load() {
     ReadTextureFile();
 
     if (ReadTextures()) {
@@ -169,7 +168,7 @@ BOOL UnkPalSel_803070B4::Load() {
  * locals of an expanded function in the order of their declarations, and Load's registers need
  * checkedPath, file, asyncMode and fileSystem in that order. Revisit if a form with first-use
  * declarations gives the original's registers. */
-void UnkPalSel_803070B4::ReadTextureFile() {
+void PalSel::ReadTextureFile() {
     RwUInt32 length;
     char *checkedPath;
     RtFile *file;
@@ -205,7 +204,7 @@ void UnkPalSel_803070B4::ReadTextureFile() {
  * the code of both twice, in Load and in SwitchVideoMode; written out there, each of the two gives
  * other registers in both functions. And stream is declared before loaded, which Load's registers
  * need. Revisit if a build with a copy turns up. */
-BOOL UnkPalSel_803070B4::ReadTextures() {
+BOOL PalSel::ReadTextures() {
     RwStream *stream;
     BOOL loaded = FALSE;
     if (m_txd.start != NULL) {
@@ -213,7 +212,7 @@ BOOL UnkPalSel_803070B4::ReadTextures() {
         if (RwStreamFindChunk(stream, rwID_TEXDICTIONARY, NULL, NULL)) {
             RwTexDictionary *dictionary = RwTexDictionaryStreamRead(stream);
             if (dictionary != NULL) {
-                if (m_state == 1) {
+                if (m_state == STATE_TEST) {
                     m_texture = RwTexDictionaryFindNamedTexture(dictionary, "Test");
                     if (m_texture != NULL) {
                         m_texture->refCount++;
@@ -235,7 +234,7 @@ BOOL UnkPalSel_803070B4::ReadTextures() {
 
 /* Replaces the camera's raster with one of the video mode's size. Matching workaround: an inferred
  * function, see ReadTextures. */
-void UnkPalSel_803070B4::CreateRaster() {
+void PalSel::CreateRaster() {
     RwInt32 width = m_videoMode.width;
     RwInt32 height = m_videoMode.height;
 
@@ -246,7 +245,7 @@ void UnkPalSel_803070B4::CreateRaster() {
     m_camera->frameBuffer = m_raster;
 }
 
-void UnkPalSel_803070B4::Release() {
+void PalSel::Release() {
     if (m_raster != NULL) {
         RwRasterDestroy(m_raster);
         m_raster = NULL;
@@ -269,7 +268,7 @@ void UnkPalSel_803070B4::Release() {
  * Matching workaround: an inferred function (name included), which the original expands everywhere.
  * That there was one shows in the calls of Release (PAL 0x80306A9C), which stay calls because its
  * body calls this one. Revisit if a build with a copy turns up. */
-void UnkPalSel_803070B4::DestroyTexture() {
+void PalSel::DestroyTexture() {
     if (m_texture != NULL) {
         RwTextureDestroy(m_texture);
         m_texture = NULL;
@@ -279,7 +278,7 @@ void UnkPalSel_803070B4::DestroyTexture() {
 /* Reopens the engine in mode. For the 50 Hz mode, standard picks GXPal528IntDf; otherwise a local
  * copy of a 640x480 PAL mode is used, whose address stays in the display record after this
  * returns, and the copy's vertical scale is set. Then reloads the texture and the raster. */
-void UnkPalSel_803070B4::SwitchVideoMode(int mode, BOOL standard) {
+void PalSel::SwitchVideoMode(int mode, BOOL standard) {
     GXRenderModeObj renderMode = {
         VI_TVMODE_PAL_INT,
         640,
@@ -336,19 +335,19 @@ void UnkPalSel_803070B4::SwitchVideoMode(int mode, BOOL standard) {
 
 /* Counts the fades and states and handles the menu's input. Returns false once the screen has
  * faded out. */
-BOOL UnkPalSel_803070B4::Update() {
-    if (m_fade == 0) {
+BOOL PalSel::Update() {
+    if (m_fade == FADE_IN) {
         if (m_timer++ >= 25) {
-            m_fade = 1;
+            m_fade = FADE_HOLD;
         }
-    } else if (m_fade == 2) {
+    } else if (m_fade == FADE_OUT) {
         if (m_timer++ >= 25) {
-            if (m_selection == 0) {
-                m_state = 3;
+            if (m_selection == SELECTION_60HZ) {
+                m_state = STATE_DONE;
             }
             return FALSE;
         }
-    } else if (m_state == 0) {
+    } else if (m_state == STATE_MENU) {
         Fn8040DD24State input;
         BOOL pressed = FALSE;
         input.field_0x8 = 0;
@@ -363,40 +362,40 @@ BOOL UnkPalSel_803070B4::Update() {
         if (pressed) {
             if (input.field_0x8 & 0x401) {
                 switch (m_selection) {
-                case 1:
-                    m_state = 2;
+                case SELECTION_50HZ:
+                    m_state = STATE_RESULT;
                     SwitchVideoMode(m_params.mode50Hz, FALSE);
                     break;
-                case 0:
-                    m_state = 2;
+                case SELECTION_60HZ:
+                    m_state = STATE_RESULT;
                     SwitchVideoMode(m_params.mode60Hz, TRUE);
                     break;
-                case 2:
-                    m_state = 1;
+                case SELECTION_TEST:
+                    m_state = STATE_TEST;
                     SwitchVideoMode(m_params.mode60Hz, TRUE);
                     break;
                 }
                 m_timer = 0;
             } else if (input.field_0x8 & 0x200) {
-                if (m_selection < 2) {
+                if (m_selection < SELECTION_TEST) {
                     m_selection++;
                 }
                 m_timer = 0;
             } else if (input.field_0x8 & 0x100) {
-                if (m_selection > 0) {
+                if (m_selection > SELECTION_60HZ) {
                     m_selection--;
                 }
                 m_timer = 0;
             }
         }
-    } else if (m_state == 1) {
+    } else if (m_state == STATE_TEST) {
         if (m_timer++ >= 180) {
-            m_state = 0;
+            m_state = STATE_MENU;
             SwitchVideoMode(m_params.mode50Hz, TRUE);
         }
-    } else if (m_state == 2) {
+    } else if (m_state == STATE_RESULT) {
         if (m_timer++ >= 180) {
-            m_fade = 2;
+            m_fade = FADE_OUT;
             m_timer = 0;
         }
     }
@@ -405,13 +404,13 @@ BOOL UnkPalSel_803070B4::Update() {
 
 /* Covers the screen with black whose opacity follows m_timer over 24 frames: falling while fading
  * in, rising while fading out. */
-void UnkPalSel_803070B4::DrawFade() {
+void PalSel::DrawFade() {
     float progress = m_timer / 24.0f;
     float opacity = 1.0f;
     if (progress <= 1.0f) {
         opacity = progress;
     }
-    if (m_fade == 0) {
+    if (m_fade == FADE_IN) {
         opacity = 1.0f - opacity;
     }
     RwRGBA color;
@@ -426,8 +425,8 @@ void UnkPalSel_803070B4::DrawFade() {
 }
 
 /* Renders uv (in texels of a 512x512 raster) of raster at screen, tinted by color. */
-void UnkPalSel_803070B4::DrawQuad(const RwRect *screen, const RwRGBA *color, const RwRect *uv,
-                                  RwRaster *raster) {
+void PalSel::DrawQuad(const RwRect *screen, const RwRGBA *color, const RwRect *uv,
+                      RwRaster *raster) {
     RwRenderStateSet(rwRENDERSTATETEXTURERASTER, raster);
     s_quadVertices[0].x = screen->x;
     s_quadVertices[0].y = screen->y;
@@ -482,7 +481,7 @@ static const RwRect s_menuUvRects[4] = {
  * Matching workaround: an inferred function (name included), which the original expands three times
  * in DrawMenu. Written out there, the note's two rectangles change places on the stack. Revisit if
  * a build with a copy turns up. */
-void UnkPalSel_803070B4::DrawMenuEntry(int index, RwRaster *raster) {
+void PalSel::DrawMenuEntry(int index, RwRaster *raster) {
     if (m_selection != index - 1) {
         DrawQuad(&s_menuScreenRects[index], &m_gray, &s_menuUvRects[index], raster);
     } else if (index == 3) {
@@ -499,7 +498,7 @@ void UnkPalSel_803070B4::DrawMenuEntry(int index, RwRaster *raster) {
 /* Draws the menu with the selected entry white and the others gray; the test entry adds a note
  * while it is selected. m_texture must not be NULL (Load does not check that the texture was
  * found); the same holds for DrawTest and DrawResult. */
-void UnkPalSel_803070B4::DrawMenu() {
+void PalSel::DrawMenu() {
     RwRaster *raster = m_texture->raster;
 
     DrawQuad(&s_menuScreenRects[0], &m_white, &s_menuUvRects[0], raster);
@@ -509,7 +508,7 @@ void UnkPalSel_803070B4::DrawMenu() {
 }
 
 /* Shows the test pattern over the whole screen. */
-void UnkPalSel_803070B4::DrawTest() {
+void PalSel::DrawTest() {
     RwRect rect;
     SetRect(&rect, 0, 0, m_videoMode.width, m_videoMode.height);
     Display2DSquare(&rect, &m_white, m_texture->raster);
@@ -520,7 +519,7 @@ void UnkPalSel_803070B4::DrawTest() {
  * Matching workaround: an inferred function (name included), which the original expands in Run.
  * Written out there, the initial values of its rectangles stand in front of DrawMenu's. Revisit if
  * a build with a copy turns up. */
-void UnkPalSel_803070B4::DrawResult() {
+void PalSel::DrawResult() {
     RwRect screens[2] = {{64, 250, 512, 68}, {64, 250, 512, 68}};
     RwRect uvs[2] = {{0, 121, 512, 68}, {0, 190, 512, 68}};
     DrawQuad(&screens[m_selection], &m_white, &uvs[m_selection], m_texture->raster);

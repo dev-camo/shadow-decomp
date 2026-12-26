@@ -11,7 +11,7 @@
 #include "Game/UnkObject_80014534.h"
 #include "Game/UnkRasterCache_802E0514.h"
 #include "Game/UnkSingleton_8000DCC0.h"
-#include "Game/fn_80305BE8.h"
+#include "Game/PalSel.h"
 #include "rw/rt2d.h"
 #include "rw/rwcore.h"
 #include <cstdint>
@@ -329,7 +329,7 @@ bool TMessageDisp::DrawText(float x, float y, const u16 *text) {
     y *= kScale.y;
 
     bool rebuilt = true;
-    if (fn_80305BE8() != 0) {
+    if (IsPal50Hz() != 0) {
         x *= kPal50Scale.x;
         y *= kPal50Scale.y;
     }

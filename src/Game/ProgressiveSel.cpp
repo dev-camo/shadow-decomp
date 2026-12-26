@@ -1,10 +1,10 @@
-/* The startup progressive mode question (class described in Game/UnkProgressiveSel_80332E7C.h),
+/* The startup progressive mode question (class described in Game/ProgressiveSel.h),
  * USA (GUPE8P) 0x80332918-0x80333098 and Japan (GUPJ8P) 0x80332EC8-0x80333648. PAL (GUPP8P)
- * keeps only fn_80333094, which other files call; it shows UnkPalSel_803070B4 instead. The file
- * name is a placeholder. Definitions are in reverse address order (deferred inlining emits
+ * keeps only fn_80333094, which other files call; it shows PalSel instead. The file name is
+ * inferred after PalSel. Definitions are in reverse address order (deferred inlining emits
  * functions last-defined first). The texts are Shift-JIS byte escapes in the Japanese entries,
  * shown in UTF-8 comments. */
-#include "Game/UnkProgressiveSel_80332E7C.h"
+#include "Game/ProgressiveSel.h"
 #include "Game/RsFramework.h"
 #include "Game/fn_8032BAE0.h"
 #include "Game/fn_8040D8DC.h"
@@ -22,7 +22,7 @@ const Fn8040DD24State *fn_80333094(const Fn8040DB6CEntry *entry) {
     return &entry->state;
 }
 
-BOOL UnkProgressiveSel_80332E7C::ReadInput(Fn8040DD24State *input) {
+BOOL ProgressiveSel::ReadInput(Fn8040DD24State *input) {
     BOOL found = FALSE;
 
     fn_80009208()->fn_8040D9EC();
@@ -40,21 +40,20 @@ BOOL UnkProgressiveSel_80332E7C::ReadInput(Fn8040DD24State *input) {
 /* Matching workaround: an empty destructor. With it, Execute's delete keeps its own null check
  * after Run (as in the original); without one the compiler drops that check. Revisit if the
  * class's real members show what the destructor did. */
-inline UnkProgressiveSel_80332E7C::~UnkProgressiveSel_80332E7C() {}
+inline ProgressiveSel::~ProgressiveSel() {}
 
-inline UnkProgressiveSel_80332E7C::UnkProgressiveSel_80332E7C(RwEngineOpenParams *openParams,
-                                                              BOOL skipQuestion) {
+inline ProgressiveSel::ProgressiveSel(RwEngineOpenParams *openParams, BOOL skipQuestion) {
     m_openParams = openParams;
-    m_selection = 0;
-    m_state = 0;
-    m_fade = 0;
+    m_selection = SELECTION_YES;
+    m_state = STATE_QUESTION;
+    m_fade = FADE_IN;
     m_timer = 0;
     m_alpha = 0.0f;
     m_skipQuestion = skipQuestion;
     m_screenReady = FALSE;
 }
 
-void UnkProgressiveSel_80332E7C::Execute(RwEngineOpenParams *openParams) {
+void ProgressiveSel::Execute(RwEngineOpenParams *openParams) {
     /* Only a component cable can carry progressive video. */
     if (VIGetDTVStatus() == 0) {
         return;
@@ -95,7 +94,7 @@ void UnkProgressiveSel_80332E7C::Execute(RwEngineOpenParams *openParams) {
      * again. */
     BOOL restarted = OSGetResetCode() >> 31;
     BOOL skipQuestion = restarted & (OSGetProgressiveMode() == 1);
-    UnkProgressiveSel_80332E7C *screen = new UnkProgressiveSel_80332E7C(openParams, skipQuestion);
+    ProgressiveSel *screen = new ProgressiveSel(openParams, skipQuestion);
 
     if (screen != NULL) {
         isProgressive = screen->Run();
@@ -108,16 +107,16 @@ void UnkProgressiveSel_80332E7C::Execute(RwEngineOpenParams *openParams) {
     s_isProgressive = FALSE;
 }
 
-BOOL UnkProgressiveSel_80332E7C::Run() {
+BOOL ProgressiveSel::Run() {
     if (!m_skipQuestion) {
         m_fontEncode = OSGetFontEncode();
         m_screenReady = TRUE;
         if (fn_8032C190()) {
             while (Update()) {
                 fn_8032BB78(false);
-                if (m_state == 0) {
+                if (m_state == STATE_QUESTION) {
                     DrawQuestion();
-                } else if (m_state == 1) {
+                } else if (m_state == STATE_RESULT) {
                     DrawResult();
                 }
             }
@@ -127,33 +126,33 @@ BOOL UnkProgressiveSel_80332E7C::Run() {
             m_screenReady = FALSE;
         }
     } else {
-        m_selection = 0;
+        m_selection = SELECTION_YES;
         SwitchVideoMode();
     }
-    if (m_selection == 0) {
+    if (m_selection == SELECTION_YES) {
         return TRUE;
     }
     return FALSE;
 }
 
-BOOL UnkProgressiveSel_80332E7C::Update() {
-    if (m_fade == 0) {
+BOOL ProgressiveSel::Update() {
+    if (m_fade == FADE_IN) {
         if (m_timer++ >= 30) {
-            m_fade = 1;
+            m_fade = FADE_HOLD;
         }
         m_alpha = m_timer / 30.0f;
         m_alpha = m_alpha <= 1.0f ? m_alpha : 1.0f;
-    } else if (m_fade == 2) {
+    } else if (m_fade == FADE_OUT) {
         m_timer++;
         m_alpha = 1.0f - m_timer / 30.0f;
         m_alpha = m_alpha >= 0.0f ? m_alpha : 0.0f;
         if (m_timer > 31) {
-            if (m_selection == 0) {
-                m_state = 2;
+            if (m_selection == SELECTION_YES) {
+                m_state = STATE_DONE;
             }
             return FALSE;
         }
-    } else if (m_state == 0) {
+    } else if (m_state == STATE_QUESTION) {
         Fn8040DD24State input;
         BOOL timedOut = FALSE;
         BOOL pressed = ReadInput(&input);
@@ -165,32 +164,32 @@ BOOL UnkProgressiveSel_80332E7C::Update() {
         if (pressed || timedOut) {
             if ((input.field_0x8 & 0x401) || timedOut) {
                 switch (m_selection) {
-                case 1:
-                    m_state = 1;
+                case SELECTION_NO:
+                    m_state = STATE_RESULT;
                     OSSetProgressiveMode(0);
                     break;
-                case 0:
-                    m_state = 1;
+                case SELECTION_YES:
+                    m_state = STATE_RESULT;
                     OSSetProgressiveMode(1);
                     SwitchVideoMode();
                     break;
                 }
                 m_timer = 0;
             } else if (input.field_0x8 & 0x200) {
-                if (m_selection < 1) {
+                if (m_selection < SELECTION_NO) {
                     m_selection++;
                 }
                 m_timer = 0;
             } else if (input.field_0x8 & 0x100) {
-                if (m_selection > 0) {
+                if (m_selection > SELECTION_YES) {
                     m_selection--;
                 }
                 m_timer = 0;
             }
         }
-    } else if (m_state == 1) {
+    } else if (m_state == STATE_RESULT) {
         if (m_timer++ >= 240) {
-            m_fade = 2;
+            m_fade = FADE_OUT;
             m_timer = 0;
         }
     }
@@ -206,7 +205,7 @@ BOOL UnkProgressiveSel_80332E7C::Update() {
 
 /* Reopens the engine in the selected video mode, closing and restoring the disc error screen's
  * drawing setup around it when it is in place. */
-void UnkProgressiveSel_80332E7C::SwitchVideoMode() {
+void ProgressiveSel::SwitchVideoMode() {
     if (m_screenReady) {
         fn_8032C0F4();
     }
@@ -214,7 +213,7 @@ void UnkProgressiveSel_80332E7C::SwitchVideoMode() {
     RwEngineClose();
     RwGameCubeDeviceConfig *display =
         static_cast<RwGameCubeDeviceConfig *>(m_openParams->displayID);
-    if (m_selection == 0) {
+    if (m_selection == SELECTION_YES) {
         display->renderMode = &GXNtsc480Prog;
     } else {
         display->renderMode = &GXNtsc480IntDf;
@@ -230,7 +229,7 @@ void UnkProgressiveSel_80332E7C::SwitchVideoMode() {
 }
 
 /* Draws the question with the two answers; the highlighted one is yellow. */
-void UnkProgressiveSel_80332E7C::DrawQuestion() {
+void ProgressiveSel::DrawQuestion() {
     const u8 alpha = 255.0f * m_alpha;
     const char *questions[] = {
         "Do you want to display the game in\n"
@@ -259,7 +258,7 @@ void UnkProgressiveSel_80332E7C::DrawQuestion() {
 
     fn_8032CC84();
     fn_8032C8CC(question, white, 0, -70);
-    if (m_selection == 1) {
+    if (m_selection == SELECTION_NO) {
         yesColor = white;
         noColor = yellow;
     } else {
@@ -272,7 +271,7 @@ void UnkProgressiveSel_80332E7C::DrawQuestion() {
 }
 
 /* Draws the mode the screen was set to. */
-void UnkProgressiveSel_80332E7C::DrawResult() {
+void ProgressiveSel::DrawResult() {
     const u8 alpha = 255.0f * m_alpha;
     const char *progressive[] = {
         "Screen has been set to\n"
@@ -293,7 +292,7 @@ void UnkProgressiveSel_80332E7C::DrawResult() {
     const char *text;
 
     fn_8032CC84();
-    if (m_selection == 1) {
+    if (m_selection == SELECTION_NO) {
         text = interlaced[m_fontEncode];
     } else {
         text = progressive[m_fontEncode];
