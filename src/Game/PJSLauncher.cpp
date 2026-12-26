@@ -144,7 +144,7 @@ Launcher::Launcher(int key, ResourceOneFile *resource)
 Launcher::~Launcher() {}
 
 bool Launcher::IsLoaded() const {
-    return field_0x4 != 0;
+    return m_file != 0;
 }
 
 /* The deleter of the launchers' shared pointers (name inferred; file-scope static, cdecl at
@@ -169,7 +169,7 @@ void Loader::Update(float dt) {
     ResourceManager *manager = ResourceManager::Instance();
 
     if (manager->GetLoadState(m_launcher->m_resourceKey) == Resource::LOAD_FINISHED) {
-        m_launcher->field_0x4 = static_cast<Effect::System::UnkEffectFileData *>(
+        m_launcher->m_file = static_cast<Effect::System::UnkEffectFileData *>(
             manager->GetData(m_launcher->m_resourceKey, 2));
         Finish();
     }

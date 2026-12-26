@@ -176,7 +176,7 @@ void EffectLocusRW3::BuildVertices() {
                 }
             }
         }
-        command = definition->field_0x54;
+        command = definition->points;
         prevRow = row - 1;
         pointIndex = 0;
         while (command != 0) {

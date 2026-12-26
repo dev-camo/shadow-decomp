@@ -13,9 +13,9 @@ EffectGlobalParam::EffectGlobalParam(UnkEffectElementData8 *definition, EffectLa
     if ((m_flags & ELEMENT_ACTIVE) == 0) {
         return;
     }
-    m_paramData = definition->field_0x34;
-    m_duration = definition->field_0x30;
-    m_definitionFlags = definition->field_0x2C;
+    m_paramData = definition->paramData;
+    m_duration = definition->duration;
+    m_definitionFlags = definition->flags;
 }
 
 EffectGlobalParam::~EffectGlobalParam() {}

@@ -13,8 +13,8 @@ EffectLensFlare::EffectLensFlare(UnkEffectElementData9 *definition, EffectLaunch
     if ((m_flags & ELEMENT_ACTIVE) == 0) {
         return;
     }
-    m_definitionFlags = definition->field_0x2C;
-    m_duration = definition->field_0x34;
+    m_definitionFlags = definition->flags;
+    m_duration = definition->duration;
 }
 
 EffectLensFlare::~EffectLensFlare() {}

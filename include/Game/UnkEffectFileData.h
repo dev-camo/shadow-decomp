@@ -6,20 +6,22 @@
 namespace Effect {
 namespace System {
 
-/* Accessed record prefix; the remaining serialized layout is not yet known. */
+/* Accessed record prefix; the remaining serialized layout is not yet known. Member names are
+ * inferred from RelocateEffectFile and the element constructors. */
 struct UnkEffectElementData {
     /* 0x00 */ unsigned char field_0x0[0x20];
-    /* 0x20 */ short field_0x20;
+    /* 0x20 */ short type;
     /* 0x24 */ int id;
     /* 0x28 */ UnkEffectElementData *next;
 };
 CHECK_SIZEOF(UnkEffectElementData, 0x2C);
 
-/* Accessed file prefix. Unknown byte arrays are serialized storage, not padding. */
+/* Accessed file prefix. Unknown byte arrays are serialized storage, not padding. RelocateEffectFile
+ * checks version >= 1, skips files with relocated nonzero, and sets relocated to 1 once done. */
 struct UnkEffectFileData {
     /* 0x00 */ char signature[4];
-    /* 0x04 */ short field_0x4;
-    /* 0x06 */ short field_0x6;
+    /* 0x04 */ short version;
+    /* 0x06 */ short relocated;
     /* 0x08 */ unsigned char field_0x8[0x24];
     /* 0x2C */ UnkEffectElementData *first;
 };
@@ -99,102 +101,102 @@ CHECK_OFFSETOF(UnkEffectTextureName, dictionary, 0x20);
 
 struct UnkEffectElementData2 : UnkEffectElementData {
     /* 0x2C */ UnkEffectParticleData124 particle;
-    /* 0x4C */ unsigned int field_0x4C;
-    /* 0x50 */ int field_0x50;
-    /* 0x54 */ unsigned char field_0x54[4];
-    /* 0x58 */ const UnkEffectTextureName *field_0x58;
+    /* 0x4C */ unsigned int renderFlags;
+    /* 0x50 */ int blendMode;
+    /* 0x54 */ unsigned char color[4]; /* ARGB */
+    /* 0x58 */ const UnkEffectTextureName *texture;
     /* 0x5C */ UnkEffectParticleData120 emitter;
 };
 CHECK_SIZEOF(UnkEffectElementData2, 0x74);
 
 struct UnkEffectElementData3 : UnkEffectElementData {
-    /* 0x2C */ unsigned int field_0x2C;
-    /* 0x30 */ short field_0x30;
-    /* 0x32 */ short field_0x32;
-    /* 0x34 */ float field_0x34;
-    /* 0x38 */ const EffectCommandData *field_0x38;
+    /* 0x2C */ unsigned int flags;
+    /* 0x30 */ short commandCount;
+    /* 0x32 */ short launchCount;
+    /* 0x34 */ float duration;
+    /* 0x38 */ const EffectCommandData *command;
 };
 CHECK_SIZEOF(UnkEffectElementData3, 0x3C);
 
-/* Accessed prefix of UnkEffectElementData4::field_0x3C (name string and flag byte read by
- * EffectObjectPJS); the complete serialized extent is unknown. */
+/* Accessed prefix of UnkEffectElementData4::model (model/animation base name and UV-animation flag
+ * read by EffectObjectUSA and EffectObjectPJS); the complete serialized extent is unknown. */
 struct UnkEffectElementData4Sub {
-    /* 0x00 */ char field_0x0[0x40];
-    /* 0x40 */ unsigned char field_0x40;
+    /* 0x00 */ char name[0x40];
+    /* 0x40 */ unsigned char hasUvAnim;
 };
 CHECK_SIZEOF(UnkEffectElementData4Sub, 0x41);
 
 /* Accessed prefix; the complete serialized extent is unknown. */
 struct UnkEffectElementData4 : UnkEffectElementData {
-    /* 0x2C */ unsigned int field_0x2C;
-    /* 0x30 */ int field_0x30;
-    /* 0x34 */ float field_0x34;
-    /* 0x38 */ unsigned char field_0x38;
-    /* 0x39 */ unsigned char field_0x39[3];
-    /* 0x3C */ UnkEffectElementData4Sub *field_0x3C;
-    /* 0x40 */ const EffectCommandData *field_0x40;
+    /* 0x2C */ unsigned int flags;
+    /* 0x30 */ int commandCount;
+    /* 0x34 */ float duration;
+    /* 0x38 */ unsigned char alpha;
+    /* 0x39 */ unsigned char color[3]; /* RGB */
+    /* 0x3C */ UnkEffectElementData4Sub *model;
+    /* 0x40 */ const EffectCommandData *command;
 };
 CHECK_SIZEOF(UnkEffectElementData4, 0x44);
 
 struct UnkEffectElementData5 : UnkEffectElementData {
     /* 0x2C */ UnkEffectParticleData124 particle;
-    /* 0x4C */ unsigned int field_0x4C;
-    /* 0x50 */ int field_0x50; /* Read signed by EffectParticle3DUSA's constructor. */
-    /* 0x54 */ unsigned char field_0x54[4];
-    /* 0x58 */ const UnkEffectTextureName *field_0x58;
+    /* 0x4C */ unsigned int renderFlags;
+    /* 0x50 */ int blendMode;          /* Read signed by EffectParticle3DUSA's constructor. */
+    /* 0x54 */ unsigned char color[4]; /* ARGB */
+    /* 0x58 */ const UnkEffectTextureName *texture;
     /* Model name: EffectParticle3DUSA's constructor appends ".dff" to it. */
-    /* 0x5C */ const char *field_0x5C;
+    /* 0x5C */ const char *modelName;
     /* 0x60 */ UnkEffectParticleData120 emitter;
 };
 CHECK_SIZEOF(UnkEffectElementData5, 0x78);
 
 struct UnkEffectElementData6 : UnkEffectElementData {
-    /* 0x2C */ unsigned int field_0x2C;
-    /* 0x30 */ float field_0x30;
-    /* 0x34 */ float field_0x34;
-    /* 0x38 */ float field_0x38;
-    /* 0x3C */ float field_0x3C;
-    /* 0x40 */ float field_0x40;
-    /* 0x44 */ float field_0x44;
-    /* 0x48 */ unsigned int field_0x48;
-    /* 0x4C */ int field_0x4C; /* Read signed by EffectRayUSA's constructor. */
-    /* 0x50 */ unsigned char field_0x50[4];
-    /* 0x54 */ const EffectCommandData *field_0x54;
+    /* 0x2C */ unsigned int flags;
+    /* 0x30 */ float speed;
+    /* 0x34 */ float speedRange;
+    /* 0x38 */ float lifetime;
+    /* 0x3C */ float length;
+    /* 0x40 */ float width;
+    /* 0x44 */ float friction;
+    /* 0x48 */ unsigned int renderFlags;
+    /* 0x4C */ int blendMode;          /* Read signed by EffectRayUSA's constructor. */
+    /* 0x50 */ unsigned char color[4]; /* ARGB */
+    /* 0x54 */ const EffectCommandData *command;
     /* 0x58 */ UnkEffectParticleData120 emitter;
 };
 CHECK_SIZEOF(UnkEffectElementData6, 0x70);
 
 struct UnkEffectElementData7 : UnkEffectElementData {
-    /* 0x2C */ unsigned int field_0x2C;
-    /* 0x30 */ float field_0x30;
+    /* 0x2C */ unsigned int flags;
+    /* 0x30 */ float lifetime;
     /* 0x34 */ int field_0x34;
-    /* 0x38 */ unsigned int field_0x38;
-    /* 0x3C */ int field_0x3C;
-    /* 0x40 */ unsigned char field_0x40[4];
-    /* 0x44 */ unsigned int field_0x44;
-    /* 0x48 */ short field_0x48;
-    /* 0x4A */ short field_0x4A;
-    /* 0x4C */ float field_0x4C;
-    /* 0x50 */ const EffectCommandData *field_0x50;
-    /* 0x54 */ const EffectCommandData *field_0x54;
+    /* 0x38 */ unsigned int renderFlags;
+    /* 0x3C */ int blendMode;
+    /* 0x40 */ unsigned char color[4]; /* ARGB */
+    /* 0x44 */ unsigned int emitterFlags;
+    /* 0x48 */ short capacity;
+    /* 0x4A */ short commandCount;
+    /* 0x4C */ float duration;
+    /* 0x50 */ const EffectCommandData *command;
+    /* 0x54 */ const EffectCommandData *points;
 };
 CHECK_SIZEOF(UnkEffectElementData7, 0x58);
 
 struct UnkEffectElementData8 : UnkEffectElementData {
-    /* 0x2C */ unsigned int field_0x2C;
-    /* 0x30 */ float field_0x30;
-    /* 0x34 */ const EffectGlobalParamData *field_0x34;
+    /* 0x2C */ unsigned int flags;
+    /* 0x30 */ float duration;
+    /* 0x34 */ const EffectGlobalParamData *paramData;
 };
 CHECK_SIZEOF(UnkEffectElementData8, 0x38);
 
 struct UnkEffectElementData9 : UnkEffectElementData {
-    /* 0x2C */ unsigned int field_0x2C;
-    /* 0x30 */ unsigned char field_0x30;
-    /* 0x31 */ unsigned char field_0x31;
-    /* 0x34 */ float field_0x34;
-    /* 0x38 */ float field_0x38;
-    /* 0x3C */ float field_0x3C;
-    /* 0x40 */ float field_0x40;
+    /* 0x2C */ unsigned int flags;
+    /* 0x30 */ unsigned char alpha;
+    /* 0x31 */ unsigned char halation;
+    /* 0x34 */ float duration;
+    /* 0x38 */ float positionX;
+    /* 0x3C */ float positionY;
+    /* 0x40 */ float positionZ;
     /* 0x44 */ void *field_0x44;
     /* 0x48 */ void *field_0x48;
     /* 0x4C */ void *field_0x4C;
@@ -202,12 +204,12 @@ struct UnkEffectElementData9 : UnkEffectElementData {
 CHECK_SIZEOF(UnkEffectElementData9, 0x50);
 
 struct UnkEffectElementData10 : UnkEffectElementData {
-    /* 0x2C */ unsigned int field_0x2C;
-    /* 0x30 */ unsigned char field_0x30;
-    /* 0x32 */ short field_0x32;
-    /* 0x34 */ float field_0x34;
-    /* 0x38 */ UnkEffectShimmerData *field_0x38;
-    /* 0x3C */ const EffectCommandData *field_0x3C;
+    /* 0x2C */ unsigned int flags;
+    /* 0x30 */ unsigned char alpha;
+    /* 0x32 */ short commandCount;
+    /* 0x34 */ float duration;
+    /* 0x38 */ UnkEffectShimmerData *parameters;
+    /* 0x3C */ const EffectCommandData *command;
 };
 CHECK_SIZEOF(UnkEffectElementData10, 0x40);
 

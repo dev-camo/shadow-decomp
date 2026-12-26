@@ -11,13 +11,13 @@ namespace System {
 
 EffectRayExecUnit::EffectRayExecUnit(const UnkEffectElementData6 *definition,
                                      EffectPool *commandPool)
-    : m_flags(0), m_elapsed(0.0f), m_length(definition->field_0x3C),
-      m_width(definition->field_0x40), m_prev(0), m_next(0), m_command(0), m_commandHead(0),
-      m_commandTail(0), m_commandPool(commandPool) {
-    m_color[0] = (definition->field_0x50[1] & 0xFF) << MATERIAL_FRACTION_BITS;
-    m_color[1] = (definition->field_0x50[2] & 0xFF) << MATERIAL_FRACTION_BITS;
-    m_color[2] = (definition->field_0x50[3] & 0xFF) << MATERIAL_FRACTION_BITS;
-    m_alpha = (definition->field_0x50[0] & 0xFF) << MATERIAL_FRACTION_BITS;
+    : m_flags(0), m_elapsed(0.0f), m_length(definition->length), m_width(definition->width),
+      m_prev(0), m_next(0), m_command(0), m_commandHead(0), m_commandTail(0),
+      m_commandPool(commandPool) {
+    m_color[0] = (definition->color[1] & 0xFF) << MATERIAL_FRACTION_BITS;
+    m_color[1] = (definition->color[2] & 0xFF) << MATERIAL_FRACTION_BITS;
+    m_color[2] = (definition->color[3] & 0xFF) << MATERIAL_FRACTION_BITS;
+    m_alpha = (definition->color[0] & 0xFF) << MATERIAL_FRACTION_BITS;
     m_topColor[0] = m_topColor[1] = m_topColor[2] = m_topAlpha = MATERIAL_CHANNEL_MAX;
     m_lastColor[0] = m_lastColor[1] = m_lastColor[2] = m_lastAlpha = MATERIAL_CHANNEL_MAX;
 }
@@ -140,13 +140,13 @@ EffectRay::EffectRay(UnkEffectElementData6 *definition, EffectLaunchInfo *info,
     m_capacity = definition->emitter.capacity;
     m_genQuantity = definition->emitter.generationRate;
     m_definitionFlags |= definition->emitter.flags;
-    m_definitionFlags |= definition->field_0x2C;
-    m_definitionFlags |= definition->field_0x48;
+    m_definitionFlags |= definition->flags;
+    m_definitionFlags |= definition->renderFlags;
     if (definition->emitter.shape != 0) {
         m_definitionFlags |= definition->emitter.shape->flags;
     }
     if ((m_definitionFlags & 0x400) != 0) {
-        m_friction = definition->field_0x44;
+        m_friction = definition->friction;
     }
     m_rayPool = new EffectPool(sizeof(EffectRayExecUnit), m_capacity);
     if (m_rayPool == 0 ||
@@ -159,7 +159,7 @@ EffectRay::EffectRay(UnkEffectElementData6 *definition, EffectLaunchInfo *info,
               sizeof(EffectPool);
     int commandCount = definition->emitter.commandCount;
     if (commandCount == 0) {
-        commandCount = m_capacity * CountCommands(definition->field_0x54);
+        commandCount = m_capacity * CountCommands(definition->command);
         commandCount += CountCommands(definition->emitter.command);
     }
     m_commandPool = new EffectPool(0x30, commandCount);
@@ -340,7 +340,7 @@ void EffectRay::EmitRays(float deltaTime) {
         }
         float angleRange;
         float speed =
-            definition->field_0x34 * EffectSystem::GetInstance()->Random() + definition->field_0x30;
+            definition->speedRange * EffectSystem::GetInstance()->Random() + definition->speed;
         shape = definition->emitter.shape;
         float extent;
         /* The spawning path requires a shape, including for the default case. */
@@ -443,7 +443,7 @@ void EffectRay::EmitRays(float deltaTime) {
             ray->m_velocity = m_transform.TransformDirection(ray->m_velocity);
         }
         ray->m_origin = ray->m_position;
-        ray->m_command = definition->field_0x54;
+        ray->m_command = definition->command;
     }
 }
 
@@ -451,7 +451,7 @@ void EffectRay::UpdateRays(float deltaTime) {
     const UnkEffectElementData6 *definition =
         static_cast<const UnkEffectElementData6 *>(m_definition);
     if ((m_definitionFlags & 0x100) == 0) {
-        float lifetime = definition->field_0x38;
+        float lifetime = definition->lifetime;
         for (EffectRayExecUnit *ray = m_head; ray != 0; ray = ray->m_next) {
             if ((m_flags & ELEMENT_FLAG_2) != 0) {
                 ray->m_elapsed += deltaTime;

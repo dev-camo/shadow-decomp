@@ -15,10 +15,10 @@ EffectParticleExecUnit::EffectParticleExecUnit(const UnkEffectElementData2 *defi
       m_uvLower(0.0f, 0.0f), field_0x3C(0.0f), m_uvUpper(1.0f, 1.0f), field_0x48(1.0f), m_flags(0),
       m_elapsed(0.0f), m_prev(0), m_next(0), m_command(0), m_commandHead(0), m_commandTail(0),
       m_commandPool(commandPool) {
-    m_color[0] = (definition->field_0x54[1] & 0xFF) << MATERIAL_FRACTION_BITS;
-    m_color[1] = (definition->field_0x54[2] & 0xFF) << MATERIAL_FRACTION_BITS;
-    m_color[2] = (definition->field_0x54[3] & 0xFF) << MATERIAL_FRACTION_BITS;
-    m_color[3] = (definition->field_0x54[0] & 0xFF) << MATERIAL_FRACTION_BITS;
+    m_color[0] = (definition->color[1] & 0xFF) << MATERIAL_FRACTION_BITS;
+    m_color[1] = (definition->color[2] & 0xFF) << MATERIAL_FRACTION_BITS;
+    m_color[2] = (definition->color[3] & 0xFF) << MATERIAL_FRACTION_BITS;
+    m_color[3] = (definition->color[0] & 0xFF) << MATERIAL_FRACTION_BITS;
 }
 
 EffectParticleExecUnit::EffectParticleExecUnit(const UnkEffectElementData5 *definition,
@@ -28,10 +28,10 @@ EffectParticleExecUnit::EffectParticleExecUnit(const UnkEffectElementData5 *defi
       m_uvLower(0.0f, 0.0f), field_0x3C(0.0f), m_uvUpper(1.0f, 1.0f), field_0x48(1.0f), m_flags(0),
       m_elapsed(0.0f), m_prev(0), m_next(0), m_command(0), m_commandHead(0), m_commandTail(0),
       m_commandPool(commandPool) {
-    m_color[0] = (definition->field_0x54[1] & 0xFF) << MATERIAL_FRACTION_BITS;
-    m_color[1] = (definition->field_0x54[2] & 0xFF) << MATERIAL_FRACTION_BITS;
-    m_color[2] = (definition->field_0x54[3] & 0xFF) << MATERIAL_FRACTION_BITS;
-    m_color[3] = (definition->field_0x54[0] & 0xFF) << MATERIAL_FRACTION_BITS;
+    m_color[0] = (definition->color[1] & 0xFF) << MATERIAL_FRACTION_BITS;
+    m_color[1] = (definition->color[2] & 0xFF) << MATERIAL_FRACTION_BITS;
+    m_color[2] = (definition->color[3] & 0xFF) << MATERIAL_FRACTION_BITS;
+    m_color[3] = (definition->color[0] & 0xFF) << MATERIAL_FRACTION_BITS;
 }
 
 EffectParticleExecUnit::~EffectParticleExecUnit() {
@@ -146,17 +146,17 @@ EffectParticle::EffectParticle(UnkEffectElementData *definition, EffectLaunchInf
         return;
     }
     /* Only the two original particle definition variants provide these embedded records. */
-    switch (m_definition->field_0x20) {
+    switch (m_definition->type) {
     case 2: {
         const UnkEffectElementData2 *data = static_cast<const UnkEffectElementData2 *>(definition);
-        m_definitionFlags |= data->field_0x4C;
+        m_definitionFlags |= data->renderFlags;
         m_particleData = &data->particle;
         m_emitterData = &data->emitter;
         break;
     }
     case 5: {
         const UnkEffectElementData5 *data = static_cast<const UnkEffectElementData5 *>(definition);
-        m_definitionFlags |= data->field_0x4C;
+        m_definitionFlags |= data->renderFlags;
         m_particleData = &data->particle;
         m_emitterData = &data->emitter;
         break;
@@ -364,7 +364,7 @@ void EffectParticle::EmitParticles(float deltaTime) {
         EffectSystem::GetInstance()->SetPool(m_particlePool);
         /* The original constructors supply only types 2 and 5 to this class. */
         EffectParticleExecUnit *particle;
-        switch (m_definition->field_0x20) {
+        switch (m_definition->type) {
         case 2:
             particle = new EffectParticleExecUnit(
                 static_cast<const UnkEffectElementData2 *>(m_definition), m_commandPool);

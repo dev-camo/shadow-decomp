@@ -8,7 +8,7 @@ namespace SonicteamUSA {
 namespace System {
 namespace Effect {
 
-/* Sets m_renderGroup from the definition's field_0x4C (0: 0, 1 or 2 by m_definitionFlags bits 2
+/* Sets m_renderGroup from the definition's blendMode (0: 0, 1 or 2 by m_definitionFlags bits 2
  * and 3; 1 and 2: 3; 3: 4; other values leave the base's value). */
 EffectRayUSA::EffectRayUSA(::Effect::System::UnkEffectElementData6 *definition,
                            ::Effect::System::EffectLaunchInfo *info,
@@ -19,7 +19,7 @@ EffectRayUSA::EffectRayUSA(::Effect::System::UnkEffectElementData6 *definition,
     if ((m_flags & ::Effect::System::ELEMENT_ACTIVE) == 0) {
         return;
     }
-    switch (definition->field_0x4C) {
+    switch (definition->blendMode) {
     case 0:
         if ((m_definitionFlags & 4) != 0) {
             if ((m_definitionFlags & 8) != 0) {

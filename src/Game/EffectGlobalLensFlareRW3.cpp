@@ -376,11 +376,11 @@ EffectLensFlareRW3::EffectLensFlareRW3(System::UnkEffectElementData9 *definition
         } else {
             m_target.m_enable = false;
         }
-        m_target.m_alpha = definition->field_0x30;
-        m_target.m_halation = definition->field_0x31;
-        m_target.m_position.x = definition->field_0x38;
-        m_target.m_position.y = definition->field_0x3C;
-        m_target.m_position.z = definition->field_0x40;
+        m_target.m_alpha = definition->alpha;
+        m_target.m_halation = definition->halation;
+        m_target.m_position.x = definition->positionX;
+        m_target.m_position.y = definition->positionY;
+        m_target.m_position.z = definition->positionZ;
     }
 }
 

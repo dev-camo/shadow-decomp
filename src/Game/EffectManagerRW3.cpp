@@ -29,7 +29,7 @@ System::EffectElement *EffectManagerRW3::CreateElement(System::UnkEffectElementD
                                                        System::EffectLaunchInfo *info) {
     EffectLaunchInfoRW3 *rwInfo = dynamic_cast<EffectLaunchInfoRW3 *>(info);
     if (rwInfo != 0) {
-        switch (definition->field_0x20) {
+        switch (definition->type) {
         case 2:
             return new EffectParticleRW3(static_cast<System::UnkEffectElementData2 *>(definition),
                                          rwInfo, this);

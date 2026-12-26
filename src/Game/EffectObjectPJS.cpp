@@ -41,16 +41,16 @@ EffectObjectPJS::EffectObjectPJS(System::UnkEffectElementData4 *definition,
 
     SonicteamUSA::System::Effect::EffectLaunchInfoUSA *infoUSA =
         dynamic_cast<SonicteamUSA::System::Effect::EffectLaunchInfoUSA *>(info);
-    /* Original preconditions: once infoUSA and infoUSA->field_0x8 are non-null, definition->field_0x3C
-     * is dereferenced without a null check; when field_0x40 is set, field_0x0 must be a NUL-terminated
+    /* Original preconditions: once infoUSA and infoUSA->m_resource are non-null, definition->model
+     * is dereferenced without a null check; when hasUvAnim is set, name must be a NUL-terminated
      * resource name of at most 43 bytes so copying it and appending ".uva" fits in the 0x30-byte
      * stack buffer. */
-    if (infoUSA != 0 && infoUSA->field_0x8 != 0 && definition->field_0x3C->field_0x40 != 0) {
+    if (infoUSA != 0 && infoUSA->m_resource != 0 && definition->model->hasUvAnim != 0) {
         char buf[0x30]; /* size inferred from the 0x28..0x5C stack frame */
-        std::strcpy(buf, definition->field_0x3C->field_0x0);
+        std::strcpy(buf, definition->model->name);
         std::strcat(buf, ".uva");
         fn_803B1F68(buf);
-        field_0x128 = infoUSA->field_0x8->GetData(buf);
+        field_0x128 = infoUSA->m_resource->GetData(buf);
         if (field_0x128 != 0 && m_clump != 0) {
             /* MSL lacks PRIxPTR. The registry key must include the full clump address. */
 #ifdef __MWERKS__

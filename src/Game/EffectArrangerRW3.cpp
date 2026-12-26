@@ -8,8 +8,8 @@ namespace RW3 {
 EffectLaunchInfoRW3::EffectLaunchInfoRW3(System::UnkEffectFileData *file,
                                          RwTexDictionary *dictionary, RpClump *clump,
                                          unsigned int field10)
-    : System::EffectLaunchInfo(file), field_0x8(dictionary), field_0xC(clump), field_0x10(field10) {
-}
+    : System::EffectLaunchInfo(file), m_dictionary(dictionary), m_clump(clump),
+      field_0x10(field10) {}
 
 EffectArrangerRW3::EffectArrangerRW3(System::UnkEffectElementData3 *definition,
                                      System::EffectLaunchInfo *info, System::EffectManager *manager)
@@ -21,8 +21,8 @@ EffectArrangerRW3::EffectArrangerRW3(System::UnkEffectElementData3 *definition,
     }
     EffectLaunchInfoRW3 *rwInfo = dynamic_cast<EffectLaunchInfoRW3 *>(info);
     if (rwInfo != 0) {
-        m_launchInfo = new EffectLaunchInfoRW3(rwInfo->field_0x4, rwInfo->field_0x8,
-                                               rwInfo->field_0xC, rwInfo->field_0x10);
+        m_launchInfo = new EffectLaunchInfoRW3(rwInfo->m_file, rwInfo->m_dictionary,
+                                               rwInfo->m_clump, rwInfo->field_0x10);
     }
 }
 

@@ -19,7 +19,7 @@ namespace Effect {
  * from the model that the resource file holds under the definition's name and ".dff"; without a
  * model the element is deactivated. Then, with a model, fills m_materialParam from the element
  * colour (channel bytes scaled to 0..1, lightNum = 4, uvAnimTime = 0.0f) and applies it to m_clump.
- * Unchecked: definition->field_0x3C must be non-null when a resource file is present, and its name
+ * Unchecked: definition->model must be non-null when a resource file is present, and its name
  * plus ".dff" and the terminator must fit the 0x28-byte buffer (strcpy/strcat have no bound). */
 EffectObjectUSA::EffectObjectUSA(::Effect::System::UnkEffectElementData4 *definition,
                                  ::Effect::System::EffectLaunchInfo *info,
@@ -32,14 +32,14 @@ EffectObjectUSA::EffectObjectUSA(::Effect::System::UnkEffectElementData4 *defini
     }
     EffectLaunchInfoUSA *infoUSA = dynamic_cast<EffectLaunchInfoUSA *>(info);
     if (infoUSA != 0) {
-        if (infoUSA->field_0x8 != 0) {
-            const char *modelName = definition->field_0x3C->field_0x0;
+        if (infoUSA->m_resource != 0) {
+            const char *modelName = definition->model->name;
             char fileName[0x28];
             m_renderGroup = 0;
             std::strcpy(fileName, modelName);
             std::strcat(fileName, ".dff");
             fn_803B1F68(fileName);
-            m_clump = RpClumpClone(static_cast<RpClump *>(infoUSA->field_0x8->GetData(fileName)));
+            m_clump = RpClumpClone(static_cast<RpClump *>(infoUSA->m_resource->GetData(fileName)));
         }
         if (m_clump == 0) {
             m_flags &= ~::Effect::System::ELEMENT_ACTIVE;
