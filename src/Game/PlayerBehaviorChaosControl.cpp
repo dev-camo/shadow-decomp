@@ -114,7 +114,7 @@ void ChaosControl::Finalize(Type::Id) {
     g_gameState.currentStage.SetChaosControlActive(false);
     m_player->m_motionEventHandler.Clear();
     m_player->m_status.Reset(PlayerStatus::BehaviorAttack);
-    fn_8007792C(m_player->m_attack);
+    m_player->m_attack->End();
     fn_8034DB60(m_effect);
     if (m_flags.Test(3)) {
         fn_800A2A08(m_player->m_effect);
@@ -149,7 +149,7 @@ void ChaosControl::Update(float dt) {
     case 1:
         if (m_flags.Test(2)) {
             m_player->m_status.Set(PlayerStatus::BehaviorAttack);
-            fn_80077950(m_player->m_attack, 0xB);
+            m_player->m_attack->Start(Attack::KIND_CHAOS_CONTROL);
             fn_800A2A54(m_player->m_effect);
             m_effect = fn_8034DEE4(8, m_player->field_0x54);
             m_state = 2;

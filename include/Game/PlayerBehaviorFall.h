@@ -75,13 +75,11 @@ class Fall : public Behavior {
      * -m_player->GetRadius() along y and a rotation by -90 degrees (Matrix34::RotationX). */
     void fn_80080784();
     /* When the character's trail flag (field_0xA of its record in lbl_804F1834) is set: sets the
-     * status bit BehaviorAttack, starts attack 4 on m_player->m_attack, creates the character's
-     * trail effect on m_player->m_effect at m_effectMatrix into m_effect and refreshes the
-     * matrix. */
+     * status bit BehaviorAttack, starts the attack KIND_JUMP, creates the character's trail effect
+     * on m_player->m_effect at m_effectMatrix into m_effect and refreshes the matrix. */
     void fn_800806D0();
     /* When the character's trail flag is set: clears the status bit BehaviorAttack, ends the attack
-     * on m_player->m_attack and, if m_effect is live, clears its ELEMENT_ACTIVE flag and releases
-     * it. */
+     * and, if m_effect is live, clears its ELEMENT_ACTIVE flag and releases it. */
     void fn_80080628();
 
     /* 0x1C */ float m_timer;

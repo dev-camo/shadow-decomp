@@ -46,7 +46,7 @@ void HomingJump::Initialize(Type::Id, const InitializeArgs &args) {
     m_player->m_abilities.Set(PlayerAbility::HomingAttack);
     m_player->m_abilities.Set(PlayerAbility::Attack);
     m_player->m_status.Set(PlayerStatus::BehaviorAttack);
-    fn_80077950(m_player->m_attack, 4);
+    m_player->m_attack->Start(Attack::KIND_JUMP);
     m_player->m_motion->SetMotion(PlayerMotion::STATE_HOMING_JUMP, 2.0f);
     m_state = 0;
     fn_8034DF48(1, m_player->field_0x54);
@@ -57,7 +57,7 @@ void HomingJump::Finalize(Type::Id) {
     m_player->m_abilities.Reset(PlayerAbility::HomingAttack);
     m_player->m_abilities.Reset(PlayerAbility::Attack);
     m_player->m_status.Reset(PlayerStatus::BehaviorAttack);
-    fn_8007792C(m_player->m_attack);
+    m_player->m_attack->End();
 }
 
 void HomingJump::OnCommand(CharCommand *) {}

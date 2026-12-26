@@ -67,7 +67,7 @@ void LightDash::Initialize(Type::Id, const InitializeArgs &) {
     m_player->m_motion->SetMotion(PlayerMotion::STATE_JUMP_DASH, 0.0f);
     fn_800A2D54(m_player->m_effect, 5.0f);
     m_player->m_status.Set(PlayerStatus::BehaviorAttack);
-    fn_80077950(m_player->m_attack, 5);
+    m_player->m_attack->Start(Attack::KIND_DASH);
     m_target = m_player->m_target->GetNearestTarget();
     m_targetPos = m_target.lock()->fn_801E73EC(&m_player->m_position);
     m_dir = (m_targetPos - m_player->m_position).Normalized();
@@ -83,7 +83,7 @@ void LightDash::Finalize(Type::Id) {
     m_player->m_status.Reset(PlayerStatus::KeepGroundNormal);
     fn_800A2D30(m_player->m_effect);
     m_player->m_status.Reset(PlayerStatus::BehaviorAttack);
-    fn_8007792C(m_player->m_attack);
+    m_player->m_attack->End();
     float scale = 0.5f * (m_dist / s_searchRange) + 0.5f;
     m_player->field_0x18 *= scale;
     m_sound.Stop();

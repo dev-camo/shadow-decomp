@@ -99,10 +99,10 @@ class SpinDash : public Behavior {
      * field_0x18 via Vector3::Normalized and multiplies by 150.0f (which can increase a low speed,
      * or yields zero below the normalization threshold) and resets m_dashTimer to 0.0f. */
     void fn_8008ED8C(float dt);
-    /* Starts the dash trail effect (fn_800A2D54), sets the status bit BehaviorAttack and starts
-     * attack 5. */
+    /* Starts the dash trail effect (fn_800A2D54), sets the status bit BehaviorAttack and starts the
+     * attack KIND_DASH. */
     void fn_8008ED2C();
-    /* Stops the dash trail effect (fn_800A2D30), clears the status bit BehaviorAttack and ends
+    /* Stops the dash trail effect (fn_800A2D30), clears the status bit BehaviorAttack and ends the
      * attack. */
     void fn_8008ECDC();
     /* Steps m_player->m_radius down toward s_minRadius (when lower is true) or up toward

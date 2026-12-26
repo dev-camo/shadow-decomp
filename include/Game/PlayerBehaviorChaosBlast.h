@@ -35,26 +35,28 @@ class ChaosBlast : public Behavior {
      * sub-tasks must be non-null (unchecked). */
     virtual void Initialize(Type::Id previousId, const InitializeArgs &args);
     /* Exits ChaosBlast: resets the status bits ChaosBlast and BehaviorAttack, calls
-     * m_player->SetInvincible(false), stops the attack via fn_8007792C, clears
-     * m_player->m_motionEventHandler, stops the shake of camera unit 0, calls fn_801D3838(0), and
-     * calls m_player->SetIgnoreCameraTranparent(m_player->field_0x54, false). m_player and
-     * referenced sub-tasks must be non-null (unchecked). */
+     * m_player->SetInvincible(false), ends the attack, clears m_player->m_motionEventHandler, stops
+     * the shake of camera unit 0, calls fn_801D3838(0), and calls
+     * m_player->SetIgnoreCameraTranparent(m_player->field_0x54, false). m_player and referenced
+     * sub-tasks must be non-null (unchecked). */
     virtual void Finalize(Type::Id nextId);
     /* Forwards command to fn_8007C810. command must be non-null (unchecked). */
     virtual void OnCommand(CharCommand *command);
     /* Advances ChaosBlast through states 0-3:
-     *   0: spawns effect 0x25 via fn_800A27D4 and sets m_state = 1.
-     *   1: while m_flags bit 0 is clear, adds m_player->GetUp() * 12.5f to field_0x24; once
-     *   set, zeros field_0x18, spawns effect 0x45, sets the status bit BehaviorAttack, starts
-     *   attack 0xA, sets m_radius to 10 units and m_timer = 0.0f, shakes camera unit 0 without a
-     *   time limit (amplitude 2.0f, frequency 15.0f), takes 10000 off the dark gauge, and sets
-     *   m_state = 2.
-     *   2: advances m_timer (clamped to 1.5f), interpolates m_radius from 10 to 200 units by
-     *   pow(m_timer / 1.5f, 0.75f), and passes m_radius to fn_80077908(m_player->m_attack).
-     *   3: requests Fall via m_player->m_executer->ChangeBehavior and returns without
-     *   stepping movement/collision. For states other than 3, runs PlayerBase::UpdatePosition,
-     *   MoveWithCollision(m_player, 0), and sets m_state = 3 when IsMotionEnd(m_player) succeeds.
-     *   m_player and referenced sub-tasks must be non-null (unchecked). */
+     * - 0: spawns effect 0x25 via fn_800A27D4 and sets m_state = 1.
+     * - 1: while m_flags bit 0 is clear, adds m_player->GetUp() * 12.5f to field_0x24. Once it is
+     *   set, zeros field_0x18, spawns effect 0x45, sets the status bit BehaviorAttack, starts the
+     *   attack KIND_CHAOS_BLAST, sets m_radius to 10 units and m_timer = 0.0f, shakes camera unit 0
+     *   without a time limit (amplitude 2.0f, frequency 15.0f), takes 10000 off the dark gauge, and
+     *   sets m_state = 2.
+     * - 2: advances m_timer (clamped to 1.5f), interpolates m_radius from 10 to 200 units by
+     *   pow(m_timer / 1.5f, 0.75f), and passes m_radius to Attack::SetRadius.
+     * - 3: requests Fall via m_player->m_executer->ChangeBehavior and returns without stepping
+     *   movement/collision.
+     *
+     * In the other states it then runs PlayerBase::UpdatePosition and MoveWithCollision(m_player,
+     * 0), and sets m_state = 3 when IsMotionEnd(m_player) succeeds. m_player and referenced
+     * sub-tasks must be non-null (unchecked). */
     virtual void Update(float dt);
 
     /* Allocates a ChaosBlast for the player and constructs it when allocation succeeds (name

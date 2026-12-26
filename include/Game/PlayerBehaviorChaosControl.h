@@ -50,7 +50,7 @@ class ChaosControl : public Behavior {
     virtual void Initialize(Type::Id previousId, const InitializeArgs &args);
     /* Exits ChaosControl: resets the status bits KeepRotation, ChaosControl and BehaviorAttack,
      * calls m_player->SetInvincible(false), g_gameState.currentStage.SetChaosControlActive(false),
-     * m_player->m_motionEventHandler.Clear(), fn_8007792C(m_attack), fn_8034DB60(m_effect),
+     * m_player->m_motionEventHandler.Clear(), m_attack->End(), fn_8034DB60(m_effect),
      * fn_800A2A08/fn_800A2A30(m_effect) by m_flags bit 3, and
      * Player::PlayerBase::SetIgnoreCameraTranparent(..., false). m_player and referenced sub-tasks
      * must be non-null (unchecked). */

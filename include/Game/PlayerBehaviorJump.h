@@ -27,9 +27,9 @@ class Jump : public Behavior {
      * jump direction, velocity, motion and attack state according to previousId and player flags.
      * m_player and referenced sub-tasks must be non-null (unchecked). */
     virtual void Initialize(Type::Id previousId, const InitializeArgs &args);
-    /* Exits Jump: clears jump/air/attack flags, stops attack via fn_8007792C, and marks the
-     * jump-ball effect (EFFECT_SLOT_JUMP of the motion control's m_effects) for removal when still
-     * alive. m_player and referenced sub-tasks must be non-null (unchecked). */
+    /* Exits Jump: clears jump/air/attack flags, ends the attack, and marks the jump-ball effect
+     * (EFFECT_SLOT_JUMP of the motion control's m_effects) for removal when still alive. m_player
+     * and referenced sub-tasks must be non-null (unchecked). */
     virtual void Finalize(Type::Id nextId);
     /* Handles command 0x105 by clearing m_flags bit 4, zeroing m_holdTimer, and marking the command
      * as received. command must be non-null (unchecked). */
