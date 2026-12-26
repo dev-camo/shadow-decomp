@@ -2,6 +2,7 @@
  * free neighbours when freed. */
 #include "rw/rwcore.h"
 #include "layout_check.h"
+#include <stdint.h>
 
 /* Blocks and their headers are 32-byte aligned */
 #define rwRESHEAPALIGNMENT 32
@@ -57,14 +58,14 @@ static void splitBlock(rwResHeapBlockHeader *block, RwUInt32 size) {
 RwBool _rwResHeapInit(void *resHeap, RwUInt32 size) {
     rwResHeapHeader *heapInfo = (rwResHeapHeader *)resHeap;
     rwResHeapBlockHeader *firstBlock;
-    RwUInt32 start;
-    RwUInt32 end;
+    uintptr_t start;
+    uintptr_t end;
     RwInt32 blockSize;
 
     /* The blocks begin and end at multiples of the alignment */
-    start = ((RwUInt32)resHeap + sizeof(rwResHeapHeader) + rwRESHEAPALIGNMENT - 1) &
-            ~(rwRESHEAPALIGNMENT - 1);
-    end = ((RwUInt32)resHeap + size) & ~(rwRESHEAPALIGNMENT - 1);
+    start = ((uintptr_t)resHeap + sizeof(rwResHeapHeader) + rwRESHEAPALIGNMENT - 1) &
+            ~(uintptr_t)(rwRESHEAPALIGNMENT - 1);
+    end = ((uintptr_t)resHeap + size) & ~(uintptr_t)(rwRESHEAPALIGNMENT - 1);
     firstBlock = (rwResHeapBlockHeader *)start;
     blockSize = end - start - sizeof(rwResHeapBlockHeader);
 

@@ -1,6 +1,7 @@
 /* RenderWare skinning plugin (plugin ID 0x116), GameCube: the stream format of a skin's native data
  * (the byte weights and indices the kernels read). */
 #include "rw/rpskin.h"
+#include <stdint.h>
 #include <string.h>
 
 /* The size of a native skin in the stream. The bind-pose buffers go back to the geometry's
@@ -120,11 +121,12 @@ RwStream *_rpSkinGeometryNativeRead(RwStream *stream, RpGeometry *geometry) {
         skin->platformData.weights = RwMalloc(size + 5, rwMEMHINT_SKIN);
         skin->platformData.indices =
             skin->platformData.weights + skin->vertexMaps.maxWeights * numVertices;
-        skin->platformData.indices = (RwUInt8 *)(((RwUInt32)skin->platformData.indices + 3) & ~3);
+        skin->platformData.indices =
+            (RwUInt8 *)(((uintptr_t)skin->platformData.indices + 3) & ~(uintptr_t)3);
         skin->boneData.invBoneToSkinMat =
             (RwMatrix *)(skin->platformData.indices + skin->vertexMaps.maxWeights * numVertices);
         skin->boneData.invBoneToSkinMat =
-            (RwMatrix *)(((RwUInt32)skin->boneData.invBoneToSkinMat + 3) & ~3);
+            (RwMatrix *)(((uintptr_t)skin->boneData.invBoneToSkinMat + 3) & ~(uintptr_t)3);
         skin->boneData.usedBoneList =
             (RwUInt8 *)(skin->boneData.invBoneToSkinMat + skin->boneData.numBones);
 
@@ -148,7 +150,7 @@ RwStream *_rpSkinGeometryNativeRead(RwStream *stream, RpGeometry *geometry) {
         skin->platformData.weights = RwMalloc(size + 3, rwMEMHINT_SKIN);
         skin->boneData.invBoneToSkinMat = (RwMatrix *)skin->platformData.weights;
         skin->boneData.invBoneToSkinMat =
-            (RwMatrix *)(((RwUInt32)skin->boneData.invBoneToSkinMat + 3) & ~3);
+            (RwMatrix *)(((uintptr_t)skin->boneData.invBoneToSkinMat + 3) & ~(uintptr_t)3);
         skin->boneData.usedBoneList =
             (RwUInt8 *)(skin->boneData.invBoneToSkinMat + skin->boneData.numBones);
 

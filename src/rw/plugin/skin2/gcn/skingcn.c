@@ -6,6 +6,7 @@
 #include "rw/rpskin.h"
 #include <dolphin/gx.h>
 #include <dolphin/mtx.h>
+#include <stdint.h>
 
 SkinGlobals _rpSkinGlobals = {0};
 
@@ -135,7 +136,8 @@ RwBool _rpSkinVertexBuffersUpdate(RpSkin *skin, RpAtomic *atomic, RxGameCubeVert
         }
 
         vbHeader->attr[0].array =
-            (void *)(((RwUInt32)vbHeader->attr[0].array + sizeof(RwResEntry) + 6 + 31) & ~31);
+            (void *)(((uintptr_t)vbHeader->attr[0].array + sizeof(RwResEntry) + 6 + 31) &
+                     ~(uintptr_t)31);
         if (geometry->flags & rpGEOMETRYNORMALS) {
             vbHeader->attr[1].array =
                 (RwUInt8 *)vbHeader->attr[0].array +
@@ -700,7 +702,8 @@ static RpSkin *_rpSkinCreate(RpSkin *skin, RwUInt32 numVertices) {
 
         skin->platformData.indices =
             skin->platformData.weights + skin->vertexMaps.maxWeights * numVertices;
-        skin->platformData.indices = (RwUInt8 *)(((RwUInt32)skin->platformData.indices + 3) & ~3);
+        skin->platformData.indices =
+            (RwUInt8 *)(((uintptr_t)skin->platformData.indices + 3) & ~(uintptr_t)3);
         indices = skin->platformData.indices;
         for (i = 0; i < numVertices; i++) {
             RwUInt32 j;
