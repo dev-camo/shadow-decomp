@@ -207,7 +207,7 @@ bool fn_801E2234(void) {
         fn_8003727C(TaskManager::Instance()->GetTaskRoot(3), 0);
     }
 
-    UnkObject_801E59B8::Instance()->fn_801E590C(UnkObject_801E59B8::MODE_WAITINIT);
+    UnkObject_801E59B8::Instance()->ChangeMode(UnkObject_801E59B8::MODE_WAITINIT);
     TCsdSystem::Instance();
     Sonicteam::System::Singleton<LoadingCsdProject,
                                  Sonicteam::System::CreateStatic<LoadingCsdProject> >::Instance()
@@ -236,7 +236,7 @@ bool fn_801E2234(void) {
         Effect::PJS::EffectManagerPJS,
         Sonicteam::System::CreateStatic<Effect::PJS::EffectManagerPJS> >::Instance();
     Rt2dOpen(UnkSingleton_8000DCC0::Instance()->field_0x0);
-    fn_801E59C4();
+    CreateSingletons();
     CARDInit();
 #if !defined(VERSION_GUPE8P)
     /* Japan (GUPJ8P) and PAL (GUPP8P) only: adds 0x100 new entries to the list of UV animation
@@ -264,10 +264,10 @@ bool fn_801E21E4(void) {
  * false. Until UnkSlot1 has returned true, a call only tries it again and, on success, updates
  * the tasks. Afterwards each call measures the frame time, updates the tasks and the pause
  * manager and asks UnkSlot2 whether the GameSystem has ended; when it has, the GameSystem is
- * deleted, the tasks are updated three more times and fn_801E5860 creates the next one.
+ * deleted, the tasks are updated three more times and ChangeToNextMode creates the next one.
  *
  * g_unk805EF9A8 is used without a null test, so a live current GameSystem must exist before the
- * first call (fn_801E2234 has fn_801E590C create it).
+ * first call (fn_801E2234 has ChangeMode create it).
  *
  * Original behaviour: when UnkSlot3 returns false, the function loops forever. */
 bool fn_801E1EB8(void) {
@@ -315,7 +315,7 @@ bool fn_801E1EB8(void) {
         TaskManager::Instance()->Update(l_frameTime);
         TaskManager::Instance()->Update(l_frameTime);
         TDestroyManager::DestroyAll();
-        UnkObject_801E59B8::Instance()->fn_801E5860();
+        UnkObject_801E59B8::Instance()->ChangeToNextMode();
 
         TPauseManager::Instance()->Disable();
         return true;

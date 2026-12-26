@@ -17,9 +17,9 @@ bool WaitInitialize::UnkSlot1() {
 int WaitInitialize::UnkSlot2() {
     m_frameCount++;
     if (m_frameCount > 30) {
-        int mode = UnkObject_801E59B8::Instance()->fn_801E5850(0);
+        UnkObject_801E59B8::Mode mode = UnkObject_801E59B8::Instance()->GetStartMode(0);
 
-        UnkObject_801E59B8::Instance()->fn_801E5858(mode);
+        UnkObject_801E59B8::Instance()->SetNextMode(mode);
         return 1;
     }
     return 0;
