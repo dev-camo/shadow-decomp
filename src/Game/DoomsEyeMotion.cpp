@@ -26,7 +26,7 @@ class MotionImpl : public NpcMotion {
     typedef void (MotionImpl::*StateFunction)();
 
     MotionImpl(Task *parent, const boost::shared_ptr<Npc> &owner) : NpcMotion(parent, owner) {
-        m_state = 0;
+        m_mode = MODE_SETUP;
         m_model = 0;
         m_preUpdateFn = 0;
         m_postUpdateFn = 0;
@@ -46,7 +46,7 @@ class MotionImpl : public NpcMotion {
     void PreUpdateDefault();
     void PostUpdateDefault();
 
-    /* 0x460 */ int m_state;
+    /* 0x460 */ Mode m_mode;
     /* 0x464 */ StateFunction m_preUpdateFn;
     /* 0x470 */ StateFunction m_postUpdateFn;
     /* 0x47C */ MotionBinding *m_model;
@@ -107,13 +107,13 @@ MotionImpl::~MotionImpl() {
 
 void MotionImpl::Update(float dt) {
     PlayerMotion::Update(dt);
-    switch (m_state) {
-    case 0:
+    switch (m_mode) {
+    case MODE_SETUP:
         if (TrySetup()) {
-            m_state = 1;
+            m_mode = MODE_RUN;
         }
         break;
-    case 1:
+    case MODE_RUN:
         UpdateMotion(dt);
         break;
     }
