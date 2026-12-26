@@ -5,39 +5,36 @@
 #include <dolphin/types.h>
 #include "layout_check.h"
 
-/* A 0x2C-byte record of the character table at 0x804F1834 (placeholder name), defined in
- * Game/fn_802285A0.cpp. The users read: the mission at 0x0 (fn_802285A0), the byte at 0xA that
- * Player::Behavior::Fall tests, the three floats at 0xC that NpcControlFlyType's constructor
- * copies, and the belt's effect id at 0x1C and the three components of its colour at 0x20
- * (Game/PlayerEffect.cpp). The other fields are typed from the table's values only (meanings
- * unknown). */
+/* What tells the characters apart, 0x2C bytes (placeholder name): a record of the table at
+ * 0x804F1834, which Game/fn_802285A0.cpp defines. Except for the mission, only the files of the
+ * player's module read it; the names of the members are inferred from them. */
 struct UnkCharacterRecord_804F1834 {
-    /* The MissionType of the mission that the character belongs to, or -1 (name inferred). */
+    /* The MissionType of the mission that the character belongs to, or -1. */
     /* 0x00 */ s32 mission;
-    /* 1.0f for ten characters, 0.0f to 0.9f for the other ten. */
-    /* 0x04 */ float field_0x4;
-    /* The character has the homing attack (Player::Behavior::HomingAttack::CanInitialize). */
-    /* 0x08 */ bool field_0x8;
-    /* The character can dash in the air (Player::Behavior::JumpDash::CanInitialize). */
-    /* 0x09 */ bool field_0x9;
-    /* The character goes on attacking while it falls after a jump, with the effect field_0x1C
-     * (Player::Behavior::Fall::StartAttack). */
-    /* 0x0A */ u8 field_0xA;
-    /* Always 0 across all twenty records (together with field_0x8..0xA, four 0/1 bytes). */
-    /* 0x0B */ u8 field_0xB;
-    /* 0x0C */ float field_0xC;
-    /* 0x10 */ float field_0x10;
-    /* 0x14 */ float field_0x14;
-    /* Always field_0x1C minus 1. */
-    /* 0x18 */ s32 field_0x18;
-    /* 0x1C */ s32 field_0x1C;
-    /* 0x20 */ s32 field_0x20;
-    /* 0x24 */ s32 field_0x24;
-    /* 0x28 */ s32 field_0x28;
+    /* The largest acceleration on the ground is 15000 times this (Player::Behavior::Ground). */
+    /* 0x04 */ float accelScale;
+    /* 0x08 */ bool hasHomingAttack;
+    /* 0x09 */ bool hasJumpDash;
+    /* The character goes on attacking while it falls after a jump (Player::Behavior::Fall). */
+    /* 0x0A */ bool attacksWhileFalling;
+    /* 0x0B */ u8 field_0xB; /* 0 in all twenty records */
+    /* How an NPC that flies follows a player (m_radius, m_height and m_sideDistance of NpcFlyType
+     * in Game/NpcControlFlyType.cpp). They are 0 for the characters that do not fly. */
+    /* 0x0C */ float flyRadius;
+    /* 0x10 */ float flyHeight;
+    /* 0x14 */ float flySideDistance;
+    /* The effect of the spinning ball (Player::Behavior::Jump). */
+    /* 0x18 */ s32 jumpEffectId;
+    /* The effect of a belt (Player::Effect::StartBelt) and of the attack while falling, and the
+     * belt's colour. */
+    /* 0x1C */ s32 beltEffectId;
+    /* 0x20 */ s32 beltRed;
+    /* 0x24 */ s32 beltGreen;
+    /* 0x28 */ s32 beltBlue;
 };
 CHECK_SIZEOF(UnkCharacterRecord_804F1834, 0x2C);
-CHECK_OFFSETOF(UnkCharacterRecord_804F1834, field_0xC, 0xC);
-CHECK_OFFSETOF(UnkCharacterRecord_804F1834, field_0x1C, 0x1C);
+CHECK_OFFSETOF(UnkCharacterRecord_804F1834, flyRadius, 0xC);
+CHECK_OFFSETOF(UnkCharacterRecord_804F1834, beltEffectId, 0x1C);
 
 /* The character table, indexed by the character (twenty records, in the order of the names that
  * fn_802285D4 returns). */

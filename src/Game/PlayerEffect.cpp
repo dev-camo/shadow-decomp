@@ -590,8 +590,8 @@ Belt::Belt(Task *parent, const boost::shared_ptr<PlayerBase> &player, float widt
     const UnkCharacterRecord_804F1834 *character = &lbl_804F1834[m_player->GetCharacter()];
     /* 0x3C is the belt's ring capacity: 60 slots, keeping at most 59 points (see Test::EffBelt). */
     m_belt = new Test::EffBelt(
-        m_player, 0x3C,
-        ColorARGB(character->field_0x20, character->field_0x24, character->field_0x28), width);
+        m_player, 0x3C, ColorARGB(character->beltRed, character->beltGreen, character->beltBlue),
+        width);
 
     PlayerMotion *motion = m_player->m_motion;
     if (motion != 0) {
@@ -600,7 +600,7 @@ Belt::Belt(Task *parent, const boost::shared_ptr<PlayerBase> &player, float widt
             effect.lock()->ClearFlags(Effect::System::ELEMENT_ACTIVE);
         }
         effect = m_player->m_effect->LaunchEffectFollowingNode(PlayerMotion::NODE_EFFECT,
-                                                               character->field_0x1C);
+                                                               character->beltEffectId);
         if (m_player->IsHidden()) {
             boost::shared_ptr<EffectElement> element = effect.lock();
             if (element.get() != 0) {

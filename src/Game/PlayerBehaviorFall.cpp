@@ -133,17 +133,17 @@ void Fall::UpdateEffectMatrix() {
 }
 
 void Fall::StartAttack() {
-    if (lbl_804F1834[m_player->GetCharacter()].field_0xA) {
+    if (lbl_804F1834[m_player->GetCharacter()].attacksWhileFalling) {
         m_player->m_status.Set(PlayerStatus::BehaviorAttack);
         m_player->m_attack->Start(Attack::KIND_JUMP);
         m_effect = m_player->m_effect->LaunchEffectFollowingMatrix(
-            &m_effectMatrix, lbl_804F1834[m_player->GetCharacter()].field_0x1C);
+            &m_effectMatrix, lbl_804F1834[m_player->GetCharacter()].beltEffectId);
         UpdateEffectMatrix();
     }
 }
 
 void Fall::StopAttack() {
-    if (lbl_804F1834[m_player->GetCharacter()].field_0xA) {
+    if (lbl_804F1834[m_player->GetCharacter()].attacksWhileFalling) {
         m_player->m_status.Reset(PlayerStatus::BehaviorAttack);
         m_player->m_attack->End();
         if (!m_effect.expired()) {

@@ -31,7 +31,7 @@ HomingAttack::HomingAttack(const boost::shared_ptr<PlayerBase> &player)
 HomingAttack::~HomingAttack() {}
 
 bool HomingAttack::CanInitialize(Type::Id, const InitializeArgs &) {
-    return lbl_804F1834[m_player->GetCharacter()].field_0x8;
+    return lbl_804F1834[m_player->GetCharacter()].hasHomingAttack;
 }
 
 void HomingAttack::Initialize(Type::Id, const InitializeArgs &args) {
