@@ -303,16 +303,16 @@ class TryAgainAction : public IAction {
      * calls fn_800A8CF4 on players. */
     TryAgainAction();
     /* Restores g_gameState.frameTime.playTimeScale = 1.0f, enables the messages, unlocks stage
-     * action requests, and marks the GiGameOver task finished via fn_802E3B3C(). */
+     * action requests, and marks the GiGameOver task finished via GiGameOver::Close(). */
     ~TryAgainAction();
 
     /* When g_gameState.sequence.isHardMode is set, clears field_0x6C of the save data's
      * UnkProgress_801E5040 (the one in its first half), requests StageAction::Save, and sets
      * field_0x10 = 2. Otherwise reads the stage record at g_gameState.currentStage.stageIndex
      * unchecked (must be in 0..0x3A) and drives the try-again menu (requires live sound manager
-     * from AudioManager::Instance() for menu sounds). State 0 enters state 1 whenever fn_802E3B64()
-     * returns true, including when allocating the GiGameOver task fails and leaves no instance
-     * (fn_802E3B0C/fn_802E3B20/fn_802E3AEC/fn_802E3B3C all tolerate that). */
+     * from AudioManager::Instance() for menu sounds). State 0 enters state 1 whenever
+     * GiGameOver::Create() returns true, including when allocating the GiGameOver task fails and
+     * leaves no instance (SetChoice/IsBusy/Confirm/Close all tolerate that). */
     virtual void fn_8017458C(); /* 0x802E5E0C */
 
     /* 0x4 */ s32 m_state;      /* name inferred; 0=init, 1=menu, 2=closing, 3=done, 4=fallback */

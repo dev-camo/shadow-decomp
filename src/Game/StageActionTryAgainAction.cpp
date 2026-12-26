@@ -33,7 +33,7 @@ TryAgainAction::~TryAgainAction() {
     UnkManager_80109D64::Instance()->Enable();
     UnkManager_80074470 *mgr = UnkManager_80074470::Instance();
     mgr->field_0x14 = 0;
-    fn_802E3B3C();
+    GiGameOver::Close();
 }
 
 void TryAgainAction::fn_8017458C() {
@@ -51,19 +51,19 @@ void TryAgainAction::fn_8017458C() {
 
     switch (m_state) {
     case 0:
-        if (fn_802E3B64()) {
+        if (GiGameOver::Create()) {
             m_selection = true;
-            fn_802E3B0C(m_selection);
+            GiGameOver::SetChoice(m_selection);
             m_state = 1;
         } else {
             m_state = 4;
         }
         break;
     case 1:
-        if (!fn_802E3B20() && Sonicteam::System::Singleton<
-                                  SaveMessageManager,
-                                  Sonicteam::System::CreateStatic<SaveMessageManager> >::Instance()
-                                  ->IsHidden()) {
+        if (!GiGameOver::IsBusy() &&
+            Sonicteam::System::Singleton<SaveMessageManager, Sonicteam::System::CreateStatic<
+                                                                 SaveMessageManager> >::Instance()
+                ->IsHidden()) {
             bool up = false;
             bool down = false;
             bool confirm = false;
@@ -85,21 +85,21 @@ void TryAgainAction::fn_8017458C() {
             }
             if (!m_selection && up) {
                 m_selection = true;
-                fn_802E3B0C(m_selection);
+                GiGameOver::SetChoice(m_selection);
                 AudioManager::Instance()->Play(0xE002, 0, 0);
             } else if (m_selection && down) {
                 m_selection = false;
-                fn_802E3B0C(m_selection);
+                GiGameOver::SetChoice(m_selection);
                 AudioManager::Instance()->Play(0xE002, 0, 0);
             } else if (confirm) {
                 AudioManager::Instance()->Play(0xE003, 0, 0);
-                fn_802E3AEC();
+                GiGameOver::Confirm();
                 m_state = 2;
             }
         }
         break;
     case 2:
-        if (!fn_802E3B20()) {
+        if (!GiGameOver::IsBusy()) {
             if (record != 0 && (record->field_0x8 & 4) != 0) {
                 UnkManager_80074470::Instance()->fn_80175EEC(StageAction::End, true);
                 if (m_selection) {
