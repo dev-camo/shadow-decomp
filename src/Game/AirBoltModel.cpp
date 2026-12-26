@@ -6,7 +6,7 @@
 #include "layout_check.h"
 
 /* Descriptor tables (names inferred). */
-static const UnkModelCommand_804CD558 s_motionCommands[5] = {
+static const ExternalMotion s_motionCommands[5] = {
     {0x86, 0x74, 0x7D}, {0x86, 0x74, 0x7D}, {0x88, 0x76, 0x7F},
     {0x83, 0x71, 0x7A}, {0x80, 0x6E, 0x77},
 };

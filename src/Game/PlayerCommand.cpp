@@ -579,7 +579,7 @@ void SetExternalMotionCommand::fn_801D9CFC(boost::weak_ptr<CharInfo> receiver) {
 
 std::string SetExternalMotionCommand::fn_801D9CB0() const {
     char buf[0x40];
-    sprintf(buf, " %4d %4d %4d T%6.3f", m_motion.field_0x0, m_motion.field_0x4, m_motion.field_0x8,
+    sprintf(buf, " %4d %4d %4d T%6.3f", m_motion.body, m_motion.leftHand, m_motion.rightHand,
             m_blendFrames);
     return CharCommand::fn_801D9CB0() + buf;
 }

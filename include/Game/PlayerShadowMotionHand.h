@@ -7,9 +7,9 @@
 #include <vector>
 #include "layout_check.h"
 
+struct ExternalMotion;
 struct _stMtnPlayWork;
 struct Matrix34;
-struct UnkModelCommand_804CD558;
 
 namespace Player {
 class PlayerBase;
@@ -67,7 +67,7 @@ class MotionHand : public Task {
 
     /* Plays the motions that motion has for the hands in a loop (STATE_EXTERNAL). They start at
      * once and without blending. */
-    void SetExternalMotion(const UnkModelCommand_804CD558 &motion, float blendFrames);
+    void SetExternalMotion(const ExternalMotion &motion, float blendFrames);
 
     /* Changes to state in the next update and blends into its motions during blendFrames. Does
      * nothing when state is the one that was asked for last. */

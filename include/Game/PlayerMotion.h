@@ -1,9 +1,9 @@
 #ifndef GAME_PLAYERMOTION_H
 #define GAME_PLAYERMOTION_H
 
+#include "Game/ExternalMotion.h"
 #include "Game/Task.h"
 #include "Game/UnkBitFlags_80014E04.h"
-#include "Game/UnkModelCommand_804CD558.h"
 #include "Game/MaterialParam.h"
 #include "Game/fn_8040_vector_types.h"
 /* Ahead of boost/function.hpp: the compiler emits the members of class templates in the order in
@@ -184,7 +184,7 @@ class PlayerMotion : public Task {
     virtual void SelectHandPair(int pair) {}
 
     /* Plays a motion that is not one of the states' (STATE_EXTERNAL). */
-    virtual void SetExternalMotion(const UnkModelCommand_804CD558 &motion, float blendFrames) {}
+    virtual void SetExternalMotion(const ExternalMotion &motion, float blendFrames) {}
 
     /* Let a limb reach for a target: for a fixed matrix, or for the position that callback gives in
      * each frame. The weight goes from 0 (the motion alone) to 1 (the target is reached). Only

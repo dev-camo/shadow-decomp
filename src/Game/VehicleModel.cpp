@@ -122,8 +122,8 @@ class VehicleModel::Impl {
     /* 0x10 */ UnkBitFlags_80014E04 m_flags;
     /* 0x14 */ s32 m_motion;
     /* 0x18 */ float m_blend;
-    /* 0x1C */ const UnkModelCommand_804CD558 *m_commands; /* borrowed from the descriptor */
-    /* 0x20 */ s32 m_commandMotion; /* the motion last sent in a command, or -1 */
+    /* 0x1C */ const ExternalMotion *m_commands; /* borrowed from the descriptor */
+    /* 0x20 */ s32 m_commandMotion;              /* the motion last sent in a command, or -1 */
     /* 0x24 */ s32 m_resourceOffset;
     /* 0x28 */ CallbackHolder<void, Vehicle::MotionEventArgs &> m_callback;
     /* 0x34 */ RwFrame *m_frame;                           /* the root frame, owned */
@@ -326,17 +326,17 @@ void VehicleModel::Impl::SendMotionCommand() {
         if (info.get() != 0 && m_owner->field_0x70.Test(0)) {
             if (m_commandMotion != m_motion) {
                 m_commandMotion = m_motion;
-                UnkModelCommand_804CD558 command = m_commands[m_commandMotion];
-                if (command.field_0x0 >= 0) {
-                    command.field_0x0 += m_resourceOffset;
+                ExternalMotion motion = m_commands[m_commandMotion];
+                if (motion.body >= 0) {
+                    motion.body += m_resourceOffset;
                 }
-                if (command.field_0x4 >= 0) {
-                    command.field_0x4 += m_resourceOffset;
+                if (motion.leftHand >= 0) {
+                    motion.leftHand += m_resourceOffset;
                 }
-                if (command.field_0x8 >= 0) {
-                    command.field_0x8 += m_resourceOffset;
+                if (motion.rightHand >= 0) {
+                    motion.rightHand += m_resourceOffset;
                 }
-                info->ReceiveCommand(new Player::SetExternalMotionCommand(command, m_blend, 4));
+                info->ReceiveCommand(new Player::SetExternalMotionCommand(motion, m_blend, 4));
             }
         } else {
             m_commandMotion = -1;
