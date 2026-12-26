@@ -42,7 +42,7 @@ class Path {
 
     Path();
     /* The path of pathCtrl, for the player that character is; empty when it is another character.
-     * direction is the one that UnkPathManager_8001B494::fn_8001CDA0 stored for pathCtrl. */
+     * direction is the one that UnkPathManager_8001B494::FindNearestPath stored for pathCtrl. */
     Path(const boost::weak_ptr<CharInfo> &character, SonicteamUSA::System::PathCtrl *pathCtrl,
          int direction);
     /* Defined in the file, not here: it stands among the class's other functions (0x800ABC9C in USA

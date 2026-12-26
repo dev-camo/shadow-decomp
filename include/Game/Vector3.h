@@ -131,7 +131,7 @@ extern Vector3 lbl_805E07A0; /* zero */
  * SetAdapterRecord::rotation (SetAdapter::GetRotation converts them), angular rates in
  * UnkMeteorsParams_8021FCE4::m_rotateSpeed. It is a type of its own because the original copies
  * these values inline, member by member, in places where it copies positions and directions through
- * the out-of-line copy members of Vector3: for example by value to fn_8001DB08, in the
+ * the out-of-line copy members of Vector3: for example by value to LoadTransformedPath, in the
  * rotation-vector interpolation fn_8040F16C, and in the EnergyCoreTask constructor, which does both
  * one after the other. This is not universal: stMtnSetPositionAndRotation copies the angles it
  * stores through the assignment (0x800091D0 at 0x804173E8). */

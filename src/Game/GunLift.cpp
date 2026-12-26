@@ -301,8 +301,8 @@ void GunLift::Update(float dt) {
             m_speed = Clamp(m_speed, 0.0f, *m_speeds->cruiseSpeed);
         }
 
-        if (UnkPathManager_8001B494::Instance()->fn_8001C91C(&m_path, 0, &m_liftInfo->m_position,
-                                                             m_speed * dt, 0, 0)) {
+        if (UnkPathManager_8001B494::Instance()->AdvanceAlongPath(
+                &m_path, 0, &m_liftInfo->m_position, m_speed * dt, 0, 0)) {
             m_speed = 0.0f;
 
             if (m_liftFlags.Test(3)) {
@@ -405,18 +405,18 @@ void GunLift::Update(float dt) {
     }
 }
 
-/* The filter that SetUpPath passes to fn_8001CDA0: accepts the paths whose word has bit 22 set
+/* The filter that SetUpPath passes to FindNearestPath: accepts the paths whose word has bit 22 set
  * (meaning unknown). */
 static bool fn_8031675C(const UnkPathFilterRecord_8001CDA0 *record) {
     return (record->field_0x0 & 0x400000) != 0;
 }
 
 void GunLift::SetUpPath(const Vector3 *position) {
-    UnkPathManager_8001B494::Instance()->fn_8001CDA0(&m_path, 0.0f, position, &lbl_805E07A0, 0,
-                                                     fn_8031675C, 0);
+    UnkPathManager_8001B494::Instance()->FindNearestPath(&m_path, 0.0f, position, &lbl_805E07A0, 0,
+                                                         fn_8031675C, 0);
 
     if (m_path.IsValid()) {
-        m_path.fn_80018304();
+        m_path.MoveToLinkStart();
     }
 }
 
@@ -424,8 +424,8 @@ void GunLift::UpdateMatrices(float dt) {
     if (m_path.IsValid()) {
         Vector3 previous(m_liftInfo->m_position);
 
-        m_liftInfo->m_position = m_path.fn_80018634();
-        m_liftInfo->m_rotation = m_path.fn_80018434(1, 0);
+        m_liftInfo->m_position = m_path.GetPosition();
+        m_liftInfo->m_rotation = m_path.GetRotation(1, 0);
 
         if (fn_8000A950(dt)) {
             m_liftInfo->field_0x18.Clear();

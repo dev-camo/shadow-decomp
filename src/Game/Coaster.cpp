@@ -146,7 +146,7 @@ class Coaster : public Gadget {
     /* 0x60 */ s32 m_state;
     /* 0x64 */ CoasterParams m_params;
     /* 0x78 */ s32 m_reversed; /* 1 when the ride goes the other way (inferred) */
-    /* The rotation angles of the path, set from fn_80018434 and by the path move. */
+    /* The rotation angles of the path, set from GetRotation and by the path move. */
     /* 0x7C */ UnkRotation3 m_rotation;
     /* 0x88 */ Matrix34 m_matrix;
     /* 0xB8 */ Matrix34 m_matrix2; /* the matrix turned by pi when reversed */
@@ -282,14 +282,14 @@ void Coaster::UpdateBody(float dt) {
     case 0:
     case 3: {
         /* Waiting: stays at the path's current position. */
-        m_charInfo->m_position = m_path->fn_80018634();
-        m_rotation = m_path.get()->fn_80018434(1, 0);
+        m_charInfo->m_position = m_path->GetPosition();
+        m_rotation = m_path.get()->GetRotation(1, 0);
         BuildMatrices();
         break;
     }
 
     case 1: {
-        bool arrived = UnkPathManager_8001B494::Instance()->fn_8001C91C(
+        bool arrived = UnkPathManager_8001B494::Instance()->AdvanceAlongPath(
             m_path.get(), m_reversed, &m_charInfo->m_position, m_params.moveSpeed * dt, &m_rotation,
             1);
 
@@ -372,7 +372,7 @@ void Coaster::UpdateBody(float dt) {
     }
 
     case 2: {
-        bool arrived = UnkPathManager_8001B494::Instance()->fn_8001C91C(
+        bool arrived = UnkPathManager_8001B494::Instance()->AdvanceAlongPath(
             m_path.get(), m_reversed, &m_charInfo->m_position, m_params.moveSpeed * dt, &m_rotation,
             s_stage->field_0x11);
 
@@ -523,18 +523,18 @@ void Coaster::ReadOwner(SetAdapter *owner) {
 void Coaster::SetupPath() {
     m_path.reset();
     m_path = boost::shared_ptr<SonicteamUSA::System::PathCtrl>(new SonicteamUSA::System::PathCtrl);
-    if (!UnkPathManager_8001B494::Instance()->fn_8001C7B4(m_path.get(),
-                                                          s_stage->paths[m_params.pathNo])) {
+    if (!UnkPathManager_8001B494::Instance()->SelectPathByNumber(m_path.get(),
+                                                                 s_stage->paths[m_params.pathNo])) {
         m_path.reset();
     }
 
     m_reversed = 0;
     m_roll = 0.0f;
     if (m_path.get() != 0) {
-        m_path->fn_80018304();
+        m_path->MoveToLinkStart();
 
-        m_charInfo->m_position = m_path->fn_80018634();
-        m_rotation = m_path.get()->fn_80018434(1, 0);
+        m_charInfo->m_position = m_path->GetPosition();
+        m_rotation = m_path.get()->GetRotation(1, 0);
     }
     if (s_stage->field_0x12) {
         m_model->ReleaseAllMotions();
