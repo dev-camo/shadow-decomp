@@ -11,6 +11,7 @@ The C/C++ sources are checked by two tools:
 - [Style](#style)
 - [Code clang-format must not touch](#code-clang-format-must-not-touch)
 - [cppcheck](#cppcheck)
+- [Portable builds](#portable-builds)
 - [Settings](#settings)
 - [Editors](#editors)
 - [Upgrading clang-format](#upgrading-clang-format)
@@ -141,6 +142,21 @@ uninitvar:src/PowerPC_EABI_Support/*
 That file turns off checks that don't fit matching decompilation, with the reason for each. Examples are constructors that leave members uninitialized because the original did, and classes with no copy constructor.
 
 Its last section lists the findings in existing code that have not been reviewed yet, one line per check and file, so that the check passes and still covers new code. When you review a file, handle each of its findings as described above and delete its lines from that section. The review is tracked in #1865.
+
+## Portable builds
+
+Some code only matches in a form that is undefined or that other compilers reject. It then has a second form for builds without `SHADOW_MATCHING`, which the matching build never compiles. [`tools/portable.py`](/tools/portable.py) checks that form: Clang compiles the sources of the game, CRI and RenderWare for 32-bit PowerPC, without that macro. The [Portable build workflow](/.github/workflows/portable.yml) runs it for all three versions on every pull request.
+
+It needs Clang and the library headers of a PowerPC toolchain, but no game files. On Ubuntu:
+
+```sh
+sudo apt install clang g++-powerpc-linux-gnu
+uv run --locked python tools/portable.py                   # check the USA version
+uv run --locked python tools/portable.py --version GUPJ8P  # check another version
+uv run --locked python tools/portable.py src/CRI           # only these files or directories
+```
+
+The script reports errors, not warnings, and writes no objects. Its settings are in `[tool.portable]` in `pyproject.toml`. The `exclude` list there names the files with PowerPC assembly and intrinsics of the original compiler. They need no second form.
 
 ## Settings
 
