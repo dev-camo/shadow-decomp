@@ -66,7 +66,7 @@ class NpcManager : public Sonicteam::System::Singleton<NpcManager> {
 
     /* The names of both members are inferred. */
     /* 0x00 */ UnitList m_units;
-    /* Whether the NPCs may attack the enemies near them (inferred from NpcSonicType::fn_8006F494).
+    /* Whether the NPCs may attack the enemies near them (inferred from NpcSonicType::UpdateTarget).
      * The Black Bull of stage 210 clears it in each frame in which it moves
      * (BlackBull0210CtrlUnit_MoveMotion::Update), and NpcSonicType::Update sets it again. */
     /* 0x0C */ bool m_canAttack;
