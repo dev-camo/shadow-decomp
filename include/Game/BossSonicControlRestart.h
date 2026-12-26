@@ -17,7 +17,7 @@ namespace Boss {
 namespace Diablon {
 /* Diablon's parameter table (Game/Diablon.h). BossSonicWork's constructor picks one of the same
  * three tables as DiablonSet::CreateDiablon. */
-struct UnkDiablonParams_80558710;
+struct DiablonParams;
 } // namespace Diablon
 } // namespace Boss
 
@@ -97,8 +97,8 @@ CHECK_SIZEOF(WorkState, 0xC);
 struct BossSonicWork {
     /* Stores npc at 0x10 (BossSonic passes itself) and a new object at 0x3C, null when the
      * allocation fails; the destructor deletes it (USA 0x8033A6B8). At 0x2C it stores a table
-     * chosen by g_gameState.currentStage.stageId: 0x80558710 for 0x263, 0x805587F4 for 0x265,
-     * 0x805588D8 otherwise. */
+     * chosen by g_gameState.currentStage.stageId: g_diablonStage611Params for 611,
+     * g_diablonStage613Params for 613, g_diablonDefaultParams otherwise. */
     explicit BossSonicWork(const boost::weak_ptr<Npc> &npc);
     ~BossSonicWork();
 
@@ -141,7 +141,7 @@ struct BossSonicWork {
      * Diablon; name inferred). */
     /* 0x20 */ boost::weak_ptr<CharInfo> m_partner;
     /* 0x28 */ Boss::Desire::DesireManager m_desires;
-    /* 0x2C */ const Boss::Diablon::UnkDiablonParams_80558710 *m_params;
+    /* 0x2C */ const Boss::Diablon::DiablonParams *m_params;
     /* Movement goal chosen by Move (name and role inferred). In ACTION_MOVE, MoveToGoal
      * subtracts the character's position from this point and uses the horizontal direction for
      * AccelerateInputCommand. */

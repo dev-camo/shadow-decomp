@@ -29,7 +29,7 @@ static const s32 s_maxChargeLevel = 5;
  * allocation is not checked: when it fails only the constructor call is skipped, and the stores
  * that follow go through the null pointer. */
 boost::shared_ptr<Diablon> Diablon::Create(Task *parent, s32 resourceKey,
-                                           const UnkDiablonParams_80558710 *params) {
+                                           const DiablonParams *params) {
     boost::shared_ptr<Diablon> diablon = boost::shared_ptr<Diablon>(new Diablon());
     diablon->field_0x84 = resourceKey;
     diablon->m_params = params;

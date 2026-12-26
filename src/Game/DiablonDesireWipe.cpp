@@ -49,7 +49,7 @@ void Wipe::OnSelect() {
 /* Preconditions: m_diablon and m_diablon->m_params must be non-null. */
 bool Wipe::IsTargetInRangeAndCone() {
     boost::shared_ptr<CharInfo> target = m_diablon->m_target.lock();
-    const UnkDiablonParams_80558710 *params = m_diablon->m_params;
+    const DiablonParams *params = m_diablon->m_params;
     if (!target) {
         return false;
     }

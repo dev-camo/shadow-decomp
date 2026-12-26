@@ -137,20 +137,20 @@ void DiablonSet::CreateBossSonic() {
     }
 }
 
-/* Stage 0x263 takes the first table, 0x265 the second and every other stage the third (the
- * stage word is g_gameState.currentStage.stageId). */
+/* Stage 611 takes the first table, 613 the second and every other stage the third (the stage
+ * word is g_gameState.currentStage.stageId). */
 void DiablonSet::CreateDiablon() {
     if (m_diablon.expired()) {
-        const Boss::Diablon::UnkDiablonParams_80558710 *params;
+        const Boss::Diablon::DiablonParams *params;
         switch (g_gameState.currentStage.stageId) {
-        case 0x263:
-            params = &lbl_80558710;
+        case 611:
+            params = &g_diablonStage611Params;
             break;
-        case 0x265:
-            params = &lbl_805587F4;
+        case 613:
+            params = &g_diablonStage613Params;
             break;
         default:
-            params = &lbl_805588D8;
+            params = &g_diablonDefaultParams;
             break;
         }
 

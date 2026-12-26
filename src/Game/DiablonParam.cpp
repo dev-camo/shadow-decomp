@@ -6,9 +6,9 @@
  * of padding separate the records from DiablonPartsBase.cpp's data. */
 #include "Game/Diablon.h"
 
-using Boss::Diablon::UnkDiablonParams_80558710;
+using Boss::Diablon::DiablonParams;
 
-UnkDiablonParams_80558710 lbl_80558710 = {
+DiablonParams g_diablonStage611Params = {
     /* The greatest value of Diablon::m_hp, the time per charge level, the barrier's delay */
     200, 4.0f, 0.0f,
     /* Idle */
@@ -26,7 +26,7 @@ UnkDiablonParams_80558710 lbl_80558710 = {
     /* Boss Sonic */
     2.0f, 150.0f, 70.0f, 40.0f, 20.0f, 0.001f, 1.5f, 50.0f, 75.0f};
 
-UnkDiablonParams_80558710 lbl_805587F4 = {
+DiablonParams g_diablonStage613Params = {
     /* The greatest value of Diablon::m_hp, the time per charge level, the barrier's delay */
     200, 4.0f, 0.0f,
     /* Idle */
@@ -44,7 +44,7 @@ UnkDiablonParams_80558710 lbl_805587F4 = {
     /* Boss Sonic */
     2.0f, 150.0f, 70.0f, 40.0f, 20.0f, 0.25f, 1.0f, 20.0f, 75.0f};
 
-UnkDiablonParams_80558710 lbl_805588D8 = {
+DiablonParams g_diablonDefaultParams = {
     /* The greatest value of Diablon::m_hp, the time per charge level, the barrier's delay */
     200, 4.0f, 0.0f,
     /* Idle */

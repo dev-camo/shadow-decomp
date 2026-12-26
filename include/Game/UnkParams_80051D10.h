@@ -96,7 +96,8 @@ struct UnkFactory_8051DDC8 {
 CHECK_SIZEOF(UnkFactory_8051DDC8, 0x14);
 
 /* Bullet factory records referenced by the dispatch table in Game/fn_80051AC8.cpp.
- * Gun and cannon factory names are inferred; remaining records keep placeholder names. */
+ * Gun, cannon, laser and satellite laser factory names are inferred; remaining records keep
+ * placeholder names. */
 extern const UnkFactory_8051DDC8 g_bulletGunFactory0;
 extern const UnkFactory_8051DDC8 g_bulletGunFactory1;
 extern const UnkFactory_8051DDC8 g_bulletGunFactory2;
@@ -129,13 +130,13 @@ extern const UnkFactory_8051DDC8 lbl_8051DD64;
 extern const UnkFactory_8051DDC8 lbl_8051DD78;
 
 extern UnkFactory_8051DDC8 lbl_8051DEB0;
-extern UnkFactory_8051DDC8 lbl_80546018;
-extern UnkFactory_8051DDC8 lbl_8054602C;
-extern UnkFactory_8051DDC8 lbl_80546040;
-extern UnkFactory_8051DDC8 lbl_80546054;
-extern UnkFactory_8051DDC8 lbl_80546068;
-extern UnkFactory_8051DDC8 lbl_8054DB28;
-extern UnkFactory_8051DDC8 lbl_8054DB3C;
+extern UnkFactory_8051DDC8 g_bulletLaserFactory0;
+extern UnkFactory_8051DDC8 g_bulletLaserFactory1;
+extern UnkFactory_8051DDC8 g_bulletLaserFactory2;
+extern UnkFactory_8051DDC8 g_bulletLaserFactory3;
+extern UnkFactory_8051DDC8 g_bulletLaserFactory4;
+extern UnkFactory_8051DDC8 g_bulletSatelliteLaserFactory0;
+extern UnkFactory_8051DDC8 g_bulletSatelliteLaserFactory1;
 extern UnkFactory_8051DDC8 lbl_8054DB70;
 
 /* The Weapon::AirBolt::AirBolt shots go through lbl_8051DD8C, the ArkCannon gadget's shots

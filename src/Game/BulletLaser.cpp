@@ -94,8 +94,8 @@ class Laser : public Weapon::Bullet::BulletBase {
     void OnAttackCallback0(AttackCallbackParam &param);
     void OnAttackCallback1(AttackCallbackParam &param);
 
-    /* The creation functions of the five records lbl_80546018 to lbl_80546068, for types 0 to 4:
-     * each allocates a Laser of its type with params. */
+    /* The creation functions of the five records g_bulletLaserFactory0 to g_bulletLaserFactory4
+     * (names inferred), for types 0 to 4: each allocates a Laser of its type with params. */
     static void CreateType0(const UnkParams_80051D10 *params);
     static void CreateType1(const UnkParams_80051D10 *params);
     static void CreateType2(const UnkParams_80051D10 *params);
@@ -323,18 +323,18 @@ void Laser::CreateType4(const UnkParams_80051D10 *params) {
 } // namespace
 
 /* Entries of the bullet table for the five laser types. */
-UnkFactory_8051DDC8 lbl_80546018 = {
+UnkFactory_8051DDC8 g_bulletLaserFactory0 = {
     0, 0, Laser::CreateType0, 0, MetersToUnits(30.0f),
 };
-UnkFactory_8051DDC8 lbl_8054602C = {
+UnkFactory_8051DDC8 g_bulletLaserFactory1 = {
     0, 0, Laser::CreateType1, 0, MetersToUnits(40.0f),
 };
-UnkFactory_8051DDC8 lbl_80546040 = {
+UnkFactory_8051DDC8 g_bulletLaserFactory2 = {
     0, 0, Laser::CreateType2, 0, MetersToUnits(80.0f),
 };
-UnkFactory_8051DDC8 lbl_80546054 = {
+UnkFactory_8051DDC8 g_bulletLaserFactory3 = {
     0, 0, Laser::CreateType3, 0, MetersToUnits(80.0f),
 };
-UnkFactory_8051DDC8 lbl_80546068 = {
+UnkFactory_8051DDC8 g_bulletLaserFactory4 = {
     0, 0, Laser::CreateType4, 0, MetersToUnits(80.0f),
 };

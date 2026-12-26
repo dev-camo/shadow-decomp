@@ -77,7 +77,7 @@ void Beam::Update(float dt) {
         m_length += s_maxLength * dt / 0.35f;
         m_length = Min(m_length, s_maxLength);
 
-        const UnkDiablonParams_80558710 *params = m_diablon->m_params;
+        const DiablonParams *params = m_diablon->m_params;
         float angle = DegreesToRadians(dt * params->field_0x54 / params->field_0x58);
         Matrix34 rotation = fn_8040FD8C(m_axis, angle);
         m_direction = rotation * m_direction;
