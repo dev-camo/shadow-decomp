@@ -336,7 +336,7 @@ class DevilDoomModeCtrlUnit_START : public DevilDoomCtrlUnit {
         m_devilDoomParam->field_0x19A = 0;
         UnkManager_80109D64::Instance()->EntryMessage(420, 0, 0, 0);
         AudioManager::Instance()->Play(0x8144, 0, 0);
-        fn_8035367C("CsdFiles/BChara_DevDoom", "bchara", "open");
+        CreateCsdOneShot("CsdFiles/BChara_DevDoom", "bchara", "open");
     }
     virtual ~DevilDoomModeCtrlUnit_START();
     virtual bool Update(float arg);

@@ -366,7 +366,7 @@ class BlackDoomModeCtrlUnit_START : public BlackDoomCtrlUnit {
             UnkManager_80109D64::Instance()->EntryMessage(383, 0, 0, 0);
             break;
         }
-        fn_8035367C("CsdFiles/BChara_BDoom", "bchara", "open");
+        CreateCsdOneShot("CsdFiles/BChara_BDoom", "bchara", "open");
     }
     virtual ~BlackDoomModeCtrlUnit_START();
     virtual bool Update(float arg);

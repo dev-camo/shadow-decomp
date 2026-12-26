@@ -432,7 +432,7 @@ class BlackBull0210ModeCtrlUnit_START : public BlackBull0210CtrlUnit {
             new BossCtrlUnit_PlayCameraMotion(m_blackBull0210Param, 6, 0.0f, 0.0f));
         m_blackBull0210Param->field_0x1A = 0;
         UnkManager_80109D64::Instance()->EntryMessage(164, 0, 0, 0);
-        fn_8035367C("CsdFiles/BChara_BBull", "bchara", "open");
+        CreateCsdOneShot("CsdFiles/BChara_BBull", "bchara", "open");
         m_blackBull0210Param->field_0x184 = 0;
     }
     virtual ~BlackBull0210ModeCtrlUnit_START();

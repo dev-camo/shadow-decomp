@@ -13,12 +13,12 @@
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
 
-/* Each row gives x, y and two font heights. The last height is for Japanese.
+/* Each row gives x, y and two font heights. The last height is for Japanese (names inferred).
  * Update reads the rows at offsets 0, 0x10 and 0x20 from one base register. A single
  * three-by-four array changes the addressing. */
-static float lbl_80542690[4] = {0.56f, 0.18f, 0.038f, 0.04f};
-static float lbl_805426A0[4] = {0.55f, 0.22f, 0.038f, 0.04f};
-static float lbl_805426B0[4] = {0.61f, 0.18f, 0.04f, 0.04f};
+static float s_normalLayout[4] = {0.56f, 0.18f, 0.038f, 0.04f};
+static float s_bossLayout[4] = {0.55f, 0.22f, 0.038f, 0.04f};
+static float s_cutsceneLayout[4] = {0.61f, 0.18f, 0.04f, 0.04f};
 
 MessageTask::MessageTask(Task *parent) : Task(parent), m_elapsed(0.0f), m_idChanged(0), m_entry(0) {
     m_name = "MessageTask";
@@ -47,11 +47,11 @@ void MessageTask::Update(float dt) {
     }
 
     if (UnkManager_80109D64::Instance()->m_useCutsceneLayout) {
-        row = lbl_805426B0;
+        row = s_cutsceneLayout;
     } else if (g_gameState.currentStage.isBoss) {
-        row = lbl_805426A0;
+        row = s_bossLayout;
     } else {
-        row = lbl_80542690;
+        row = s_normalLayout;
     }
 
     m_x = row[0];

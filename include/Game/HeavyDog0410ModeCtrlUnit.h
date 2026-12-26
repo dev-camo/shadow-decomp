@@ -110,7 +110,7 @@ class HeavyDog0410ModeCtrlUnit_START : public HeavyDog0410CtrlUnit {
             m_heavyDog0410Param, 14, &lbl_805E07A0, &lbl_805E07B8, 0.0f, 0.0f));
         m_heavyDog0410Param->field_0x1A = 0;
         UnkManager_80109D64::Instance()->EntryMessage(223, 0, 0, 0);
-        fn_8035367C("CsdFiles/BChara_HDog", "bchara", "open");
+        CreateCsdOneShot("CsdFiles/BChara_HDog", "bchara", "open");
     }
     virtual ~HeavyDog0410ModeCtrlUnit_START();
     virtual bool Update(float arg);

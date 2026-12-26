@@ -88,9 +88,9 @@ class Mission {
      * mission is the selected one, clears the byte at 0x14 and passes 2 to the message manager's
      * OnEvent. When the manager's byte at 0x29 is clear it also formats
      * "CsdFiles/MissionFailed%s" with the suffix that g_languageSuffixes holds for
-     * g_gameState.languageSettings.language, passes that name to fn_8035367C with "mf" and "Hero"
-     * for a hero mission or "mf" and "Dark" for a dark one, and plays sound 0x1028. Last it passes
-     * the manager to fn_8016D9D8. */
+     * g_gameState.languageSettings.language, passes that name to CreateCsdOneShot with "mf" and
+     * "Hero" for a hero mission or "mf" and "Dark" for a dark one, and plays sound 0x1028. Last it
+     * passes the manager to fn_8016D9D8. */
     void fn_8016AF4C();
     /* The mission is complete: the E3 2005 prototype prints "Mission Complete!!! MissionId:[%d]"
      * here (0x801B5540). Unless the running stage action is StageAction::Dead, passes 1 to the

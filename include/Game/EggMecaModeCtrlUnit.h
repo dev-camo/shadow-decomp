@@ -833,8 +833,8 @@ CHECK_SIZEOF(EggMecaModeCtrlUnit_ATK_JUMP, 0x1C);
 class EggMecaModeCtrlUnit_START : public EggMecaCtrlUnit {
   public:
     /* Plays MOTION_START with camera motion 25, clears BossVarParam::field_0x1A, sets
-     * m_auraVisible and passes the boss's CSD file with "bchara" and "open" to fn_8035367C; the
-     * destructor restores the three flags. */
+     * m_auraVisible and passes the boss's CSD file with "bchara" and "open" to CreateCsdOneShot;
+     * the destructor restores the three flags. */
     EggMecaModeCtrlUnit_START(EggMecaVarParam *param)
         : BossCtrlUnit(param), EggMecaCtrlUnit(param) {
         stMtnRequestSingleMotion(m_eggMecaParam->field_0x3C,
@@ -846,7 +846,7 @@ class EggMecaModeCtrlUnit_START : public EggMecaCtrlUnit {
             new BossCtrlUnit_PlayCameraMotion(m_eggMecaParam, 25, 0.5f, 0.5f));
         m_eggMecaParam->field_0x1A = 0;
         m_eggMecaParam->m_auraVisible = 1;
-        fn_8035367C("CsdFiles/BChara_EBreaker", "bchara", "open");
+        CreateCsdOneShot("CsdFiles/BChara_EBreaker", "bchara", "open");
     }
     virtual ~EggMecaModeCtrlUnit_START() {
         m_eggMecaParam->field_0x18 = 0;
