@@ -80,7 +80,7 @@ void UnkActor_80170A9C::fn_8017079C() {
             }
         }
         if (m_clones[i].field_0xA8 >= 0) {
-            fn_804129D4(m_clones[i].field_0xA4);
+            MotionResourceUnloadGroup(m_clones[i].field_0xA4);
             m_clones[i].field_0xA8 = -1;
         }
         for (int j = 0; j < 12; j++) {
@@ -115,7 +115,7 @@ void UnkActor_80170A9C::ReleaseMotion() {
         }
     }
     if (field_0x20.field_0x80 >= 0) {
-        fn_804129D4(field_0x20.field_0x7C);
+        MotionResourceUnloadGroup(field_0x20.field_0x7C);
         field_0x20.field_0x80 = -1;
     }
     for (int i = 0; i < 12; i++) {
@@ -325,10 +325,10 @@ bool UnkActor_80170A9C::fn_8016FEC4() {
 void UnkActor_80170A9C::SwitchMotions() {
     if (field_0x20.field_0x0 != 0 && field_0x20.field_0x80 != TPjsEventActionData::s_keyIndex) {
         if (field_0x20.field_0x1C[TPjsEventActionData::s_keyIndex] != 0) {
-            s32 motionId = fn_80412BFC(field_0x20.field_0x1C[TPjsEventActionData::s_keyIndex],
-                                       field_0xE24, FreeMemory, 0);
+            s32 motionId = MotionResourceLoadItem(
+                field_0x20.field_0x1C[TPjsEventActionData::s_keyIndex], field_0xE24, FreeMemory, 0);
             if (field_0x20.field_0x80 >= 0) {
-                fn_804129D4(field_0x20.field_0x7C);
+                MotionResourceUnloadGroup(field_0x20.field_0x7C);
                 field_0x20.field_0x80 = -1;
             }
             field_0x20.field_0x7C = motionId;
@@ -342,12 +342,12 @@ void UnkActor_80170A9C::SwitchMotions() {
         if (m_clones[i].field_0x8 != 0 && m_clones[i].field_0x3C != 0 &&
             m_clones[i].field_0xA8 != TPjsEventActionData::s_keyIndex) {
             if (m_clones[i].field_0xA4 >= 0) {
-                fn_804129D4(m_clones[i].field_0xA4);
+                MotionResourceUnloadGroup(m_clones[i].field_0xA4);
                 m_clones[i].field_0xA4 = -1;
             }
             m_clones[i].field_0xA4 =
-                fn_80412BFC(m_clones[i].field_0x44[TPjsEventActionData::s_keyIndex],
-                            m_clones[i].field_0x10, FreeMemory, 0);
+                MotionResourceLoadItem(m_clones[i].field_0x44[TPjsEventActionData::s_keyIndex],
+                                       m_clones[i].field_0x10, FreeMemory, 0);
             m_clones[i].field_0x44[TPjsEventActionData::s_keyIndex] = 0;
             m_clones[i].field_0xA8 = TPjsEventActionData::s_keyIndex;
             stMtnSetPositionAndRotation(m_clones[i].field_0x3C, &TPjsEventActionData::s_position, 0,

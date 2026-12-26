@@ -46,12 +46,12 @@ class Resource {
     /* Returns the data of the file with that name, or null (0x800148E0; EffectObjectPJS calls
      * it). */
     virtual void *GetData(const char *name) = 0;
-    /* Return the bone id that the loader got for a .BON or .BOP file (fn_804109C4,
-     * fn_804108F0), by index (0x8001483C) or by name (0x800147C4), or 0. */
+    /* Return the bone id that the loader got for a .BON or .BOP file (PackLoadEntry,
+     * PackLoadFile), by index (0x8001483C) or by name (0x800147C4), or 0. */
     virtual unsigned int GetBoneId(int index) = 0;
     virtual unsigned int GetBoneId(const char *name) = 0;
-    /* Return the id that the loader got for a .MTN or .MTP file (fn_80412BFC, fn_80412B74), by
-     * index (0x80014790) or by name (0x80014718), or 0. */
+    /* Return the id that the loader got for a .MTN or .MTP file (MotionResourceLoadItem,
+     * MotionResourceLoadGroup), by index (0x80014790) or by name (0x80014718), or 0. */
     virtual unsigned int GetMotionId(int index) = 0;
     virtual unsigned int GetMotionId(const char *name) = 0;
     /* Return the camera motion of a file, its "NSMC" chunk data (fn_80011CE8 with kind 2), by index

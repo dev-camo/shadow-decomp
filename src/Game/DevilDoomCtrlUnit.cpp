@@ -1223,7 +1223,7 @@ DevilDoomCtrlUnit_DoomsEye::DevilDoomCtrlUnit_DoomsEye(DevilDoomVarParam *param,
         stMtnControlWorkFlag(m_motion, 0, ST_MTN_FLG_MIRROR, ST_MTN_FLAG_CTRL_SET);
     }
     MotionRange range;
-    fn_804125F4(&range, motionId);
+    MotionResourceGetRange(&range, motionId);
     m_startFrame = range.startFrame;
 }
 

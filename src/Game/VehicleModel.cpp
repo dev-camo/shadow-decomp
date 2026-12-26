@@ -256,7 +256,7 @@ void VehicleModel::Impl::SetMotion(int motion, float blend) {
             Part &part = m_parts[i];
             if (part.control != 0) {
                 MotionRange range;
-                if (fn_804125F4(&range, part.motions[m_motion].id) != 0) {
+                if (MotionResourceGetRange(&range, part.motions[m_motion].id) != 0) {
                     stMtnRequestCurrentFrame(part.control, 0, range.startFrame);
                 }
             }

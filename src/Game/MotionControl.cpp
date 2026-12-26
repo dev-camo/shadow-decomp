@@ -1715,7 +1715,7 @@ void MotionLinkMirrorTracks(PackNode *node, PackNode *root, MotionTrackNode **tr
          * so the rest of the node name survives the lookup. */
         char *marker = strstr(name, "_l");
         marker[1] = 'r';
-        unsigned int id = fn_80410684(name);
+        unsigned int id = PackFindNodeIdByName(name);
         MotionTrackNode *mirrorTrack = firstTrack;
         PackNode *mirror = MotionFindPackNodeAndTrack(root, &mirrorTrack, id);
         if (mirror != 0) {
@@ -2091,7 +2091,7 @@ _stMtnPlayWork *MotionCreatePlayWorkFromPack(PackEntryInfo *info, int playerCoun
  * "Cannot get PlayWork.\n" (behaviour inferred); reports an error and returns null when the entry
  * is missing or is not of bone type 0xFF. */
 _stMtnPlayWork *stMtnCreatePlayWork(unsigned int id, int playerCount) {
-    PackEntryInfo *info = fn_804106FC(id);
+    PackEntryInfo *info = PackFindEntryInfo(id);
     _stMtnPlayWork *control;
     int boneType;
 
@@ -2122,7 +2122,7 @@ void stMtnDestroyPlayWork(_stMtnPlayWork *control) {
             }
             player = &control->players[index];
             if (player->flags & MOTION_PLAYER_ACTIVE) {
-                fn_80413240(player->motionId);
+                MotionResourceReleaseInstance(player->motionId);
             }
         }
         MotionFree(control);
@@ -2210,19 +2210,19 @@ void MotionBindMotionCurves(_stMtnPlayWork *control, PackNode *definition, int p
             vector = track->data.vector;
             curves = vector->curves;
             memcpy(&vector->value, node->definition->rows[2], sizeof(Vector3));
-            MotionKeyCursorInit(&curves[0], fn_804124DC(motionId));
+            MotionKeyCursorInit(&curves[0], MotionResourceNextBlock(motionId));
             motionId = 0;
-            MotionKeyCursorInit(&curves[1], fn_804124DC(motionId));
+            MotionKeyCursorInit(&curves[1], MotionResourceNextBlock(motionId));
             motionId = 0;
-            MotionKeyCursorInit(&curves[2], fn_804124DC(motionId));
+            MotionKeyCursorInit(&curves[2], MotionResourceNextBlock(motionId));
             motionId = 0;
             step = step->next;
         } else {
-            fn_804124DC(motionId);
+            MotionResourceNextBlock(motionId);
             motionId = 0;
-            fn_804124DC(motionId);
+            MotionResourceNextBlock(motionId);
             motionId = 0;
-            fn_804124DC(motionId);
+            MotionResourceNextBlock(motionId);
             motionId = 0;
         }
     }
@@ -2235,28 +2235,28 @@ void MotionBindMotionCurves(_stMtnPlayWork *control, PackNode *definition, int p
             curves = scaled->curves;
             memcpy(&scaled->value, node->definition->rows[0], sizeof(Vector3));
             if (definition->values[1] & 0x1) {
-                MotionKeyCursorInit(&curves[0], fn_804124DC(motionId));
+                MotionKeyCursorInit(&curves[0], MotionResourceNextBlock(motionId));
                 motionId = 0;
             }
             if (definition->values[1] & 0x2) {
-                MotionKeyCursorInit(&curves[1], fn_804124DC(motionId));
+                MotionKeyCursorInit(&curves[1], MotionResourceNextBlock(motionId));
                 motionId = 0;
             }
             if (definition->values[1] & 0x4) {
-                MotionKeyCursorInit(&curves[2], fn_804124DC(motionId));
+                MotionKeyCursorInit(&curves[2], MotionResourceNextBlock(motionId));
                 motionId = 0;
             }
         } else {
             if (definition->values[1] & 0x1) {
-                fn_804124DC(motionId);
+                MotionResourceNextBlock(motionId);
                 motionId = 0;
             }
             if (definition->values[1] & 0x2) {
-                fn_804124DC(motionId);
+                MotionResourceNextBlock(motionId);
                 motionId = 0;
             }
             if (definition->values[1] & 0x4) {
-                fn_804124DC(motionId);
+                MotionResourceNextBlock(motionId);
                 motionId = 0;
             }
         }
@@ -2273,28 +2273,28 @@ void MotionBindMotionCurves(_stMtnPlayWork *control, PackNode *definition, int p
             curves = reflected->curves;
             memcpy(reflected, node->definition->rows[1], sizeof(node->definition->rows[1]));
             if (definition->values[1] & 0x8) {
-                MotionKeyCursorInit(&curves[0], fn_804124DC(motionId));
+                MotionKeyCursorInit(&curves[0], MotionResourceNextBlock(motionId));
                 motionId = 0;
             }
             if (definition->values[1] & 0x10) {
-                MotionKeyCursorInit(&curves[1], fn_804124DC(motionId));
+                MotionKeyCursorInit(&curves[1], MotionResourceNextBlock(motionId));
                 motionId = 0;
             }
             if (definition->values[1] & 0x20) {
-                MotionKeyCursorInit(&curves[2], fn_804124DC(motionId));
+                MotionKeyCursorInit(&curves[2], MotionResourceNextBlock(motionId));
                 motionId = 0;
             }
         } else {
             if (definition->values[1] & 0x8) {
-                fn_804124DC(motionId);
+                MotionResourceNextBlock(motionId);
                 motionId = 0;
             }
             if (definition->values[1] & 0x10) {
-                fn_804124DC(motionId);
+                MotionResourceNextBlock(motionId);
                 motionId = 0;
             }
             if (definition->values[1] & 0x20) {
-                fn_804124DC(motionId);
+                MotionResourceNextBlock(motionId);
                 motionId = 0;
             }
         }
@@ -2310,28 +2310,28 @@ void MotionBindMotionCurves(_stMtnPlayWork *control, PackNode *definition, int p
             curves = vector->curves;
             memcpy(&vector->value, node->definition->rows[2], sizeof(Vector3));
             if (definition->values[1] & 0x80) {
-                MotionKeyCursorInit(&curves[0], fn_804124DC(motionId));
+                MotionKeyCursorInit(&curves[0], MotionResourceNextBlock(motionId));
                 motionId = 0;
             }
             if (definition->values[1] & 0x100) {
-                MotionKeyCursorInit(&curves[1], fn_804124DC(motionId));
+                MotionKeyCursorInit(&curves[1], MotionResourceNextBlock(motionId));
                 motionId = 0;
             }
             if (definition->values[1] & 0x200) {
-                MotionKeyCursorInit(&curves[2], fn_804124DC(motionId));
+                MotionKeyCursorInit(&curves[2], MotionResourceNextBlock(motionId));
                 motionId = 0;
             }
         } else {
             if (definition->values[1] & 0x80) {
-                fn_804124DC(motionId);
+                MotionResourceNextBlock(motionId);
                 motionId = 0;
             }
             if (definition->values[1] & 0x100) {
-                fn_804124DC(motionId);
+                MotionResourceNextBlock(motionId);
                 motionId = 0;
             }
             if (definition->values[1] & 0x200) {
-                fn_804124DC(motionId);
+                MotionResourceNextBlock(motionId);
                 motionId = 0;
             }
         }
@@ -2352,7 +2352,7 @@ int MotionBindMotion(_stMtnPlayWork *control, int playerIndex, unsigned short mo
     float scale = -1.0f;
 
     MotionResetPlayerTracks(control->rootNode, playerIndex);
-    if (!fn_804125F4(range, motionId)) {
+    if (!MotionResourceGetRange(range, motionId)) {
         control->players[playerIndex].firstFrame = 0.0f;
         control->players[playerIndex].lastFrame = 1.0f;
         return 0;
@@ -2360,8 +2360,8 @@ int MotionBindMotion(_stMtnPlayWork *control, int playerIndex, unsigned short mo
     control->players[playerIndex].firstFrame = range->startFrame;
     control->players[playerIndex].lastFrame = range->endFrame;
     MotionPlaybackSetRange(range);
-    id = fn_804123DC(motionId);
-    info = fn_804106FC(id);
+    id = MotionResourceGetEntryId(motionId);
+    info = PackFindEntryInfo(id);
     if (info == 0) {
         return 0;
     }
@@ -2569,11 +2569,11 @@ void MotionSyncBlendRequest(_stMtnPlayWork *control, int index) {
             float lastFrame;
 
             if (player->requestedMotionId != 0) {
-                fn_804125F4(&range, player->requestedMotionId);
+                MotionResourceGetRange(&range, player->requestedMotionId);
                 firstFrame = range.startFrame;
                 lastFrame = range.endFrame;
             } else if (player->stateFlags & MOTION_PLAYER_REQUEST_MOTION) {
-                fn_804125F4(&range, 1);
+                MotionResourceGetRange(&range, 1);
                 firstFrame = range.startFrame;
                 lastFrame = range.endFrame;
             } else {
@@ -2584,11 +2584,11 @@ void MotionSyncBlendRequest(_stMtnPlayWork *control, int index) {
             MotionApplyRangeRequest(&range, &player->requestedRange, firstFrame, lastFrame);
 
             if (other->requestedMotionId != 0) {
-                fn_804125F4(&otherRange, other->requestedMotionId);
+                MotionResourceGetRange(&otherRange, other->requestedMotionId);
                 firstFrame = otherRange.startFrame;
                 lastFrame = otherRange.endFrame;
             } else if (other->stateFlags & MOTION_PLAYER_REQUEST_MOTION) {
-                fn_804125F4(&otherRange, 1);
+                MotionResourceGetRange(&otherRange, 1);
                 firstFrame = otherRange.startFrame;
                 lastFrame = otherRange.endFrame;
             } else {
@@ -2884,7 +2884,7 @@ void MotionProcessBlendTransitions(_stMtnPlayWork *control) {
                             control->players[listedIndex].flags &= ~MOTION_PLAYER_FLAG_10;
                         }
                         if (control->players[listedIndex].motionId != 0) {
-                            fn_80413240(control->players[listedIndex].motionId);
+                            MotionResourceReleaseInstance(control->players[listedIndex].motionId);
                         }
                     }
                 }
@@ -2956,7 +2956,8 @@ void MotionProcessBlendTransitions(_stMtnPlayWork *control) {
                                 control->players[listedIndex].flags &= ~MOTION_PLAYER_FLAG_10;
                             }
                             if (control->players[listedIndex].motionId != 0) {
-                                fn_80413240(control->players[listedIndex].motionId);
+                                MotionResourceReleaseInstance(
+                                    control->players[listedIndex].motionId);
                             }
                             for (k = 0; k < control->playerList.count; k++) {
                                 if (control->playerList.playerIndexOfId[k] == -1) {
@@ -3012,9 +3013,9 @@ static void UpdatePlayers(_stMtnPlayWork *control) {
 void MotionStartRequestedMotion(_stMtnPlayWork *control, int playerIndex) {
     MotionPlayer *player = &control->players[playerIndex];
 
-    fn_80413318(player->requestedMotionId);
+    MotionResourceAcquireInstance(player->requestedMotionId);
     if (player->flags & MOTION_PLAYER_ACTIVE) {
-        fn_80413240(player->motionId);
+        MotionResourceReleaseInstance(player->motionId);
     }
     /* cppcheck-suppress memsetClassFloat ; 0.0f is all zero bits */
     memset(&player->unknownD0.value, 0, sizeof(Vector3));
@@ -3035,25 +3036,25 @@ void MotionStartRequestedMotion(_stMtnPlayWork *control, int playerIndex) {
     player->flags |= MOTION_PLAYER_FLAG_80000;
     player->flags |= MOTION_PLAYER_FLAG_1000000;
     if (!MotionBindMotion(control, playerIndex, player->requestedMotionId)) {
-        fn_80413240(player->requestedMotionId);
+        MotionResourceReleaseInstance(player->requestedMotionId);
         player->motionId = 0;
     } else {
         player->motionId = player->requestedMotionId;
         if (player->stateFlags & MOTION_PLAYER_REQUEST_MIRROR) {
-            if (fn_80411DEC(player->motionId, 2, 0, 0, 0)) {
+            if (MotionResourceFindEvent(player->motionId, 2, 0, 0, 0)) {
                 player->flags &= ~MOTION_PLAYER_MIRROR;
             } else {
                 player->flags |= MOTION_PLAYER_MIRROR;
             }
         } else {
-            if (fn_80411DEC(player->motionId, 2, 0, 0, 0)) {
+            if (MotionResourceFindEvent(player->motionId, 2, 0, 0, 0)) {
                 player->flags |= MOTION_PLAYER_MIRROR;
             } else {
                 player->flags &= ~MOTION_PLAYER_MIRROR;
             }
         }
         if (!(player->stateFlags & MOTION_PLAYER_LOOP_CHANGED)) {
-            if (fn_80411DEC(player->motionId, 1, 0, 0, 0)) {
+            if (MotionResourceFindEvent(player->motionId, 1, 0, 0, 0)) {
                 player->flags |= MOTION_PLAYER_LOOP;
             } else {
                 player->flags &= ~MOTION_PLAYER_LOOP;
@@ -3393,7 +3394,8 @@ void MotionAdvancePlayers(_stMtnPlayWork *control) {
                                     control->players[listedIndex].flags &= ~MOTION_PLAYER_FLAG_10;
                                 }
                                 if (control->players[listedIndex].motionId != 0) {
-                                    fn_80413240(control->players[listedIndex].motionId);
+                                    MotionResourceReleaseInstance(
+                                        control->players[listedIndex].motionId);
                                 }
                                 for (int k = 0; k < control->playerList.count; k++) {
                                     if (control->playerList.playerIndexOfId[k] == -1) {
@@ -4791,7 +4793,7 @@ int stMtnAbortBlend(_stMtnPlayWork *control, int id) {
                 player->flags &= ~MOTION_PLAYER_FLAG_10;
             }
             if (player->motionId != 0) {
-                fn_80413240(player->motionId);
+                MotionResourceReleaseInstance(player->motionId);
             }
             control->playerList.unknown0C[index] = -1;
         }
@@ -4848,7 +4850,7 @@ int stMtnAbortBlend(_stMtnPlayWork *control, int id) {
                         player->flags &= ~MOTION_PLAYER_FLAG_10;
                     }
                     if (player->motionId != 0) {
-                        fn_80413240(player->motionId);
+                        MotionResourceReleaseInstance(player->motionId);
                     }
                     for (j = 0; j < control->playerList.count; j++) {
                         if (control->playerList.playerIndexOfId[j] == -1) {
@@ -5075,7 +5077,7 @@ void stMtnTranslate(_stMtnPlayWork *control, const Vector3 *offset) {
 }
 
 /* Like stMtnGetEvent, but looks for the events of one id and copies the data of the next one to
- * destination (fn_80411DEC). It has its own last player. */
+ * destination (MotionResourceFindEvent). It has its own last player. */
 int stMtnGetEventData(_stMtnPlayWork *control, int id, unsigned short eventId, void *destination,
                       int repeats) {
     static MotionPlayer *player;
@@ -5121,19 +5123,20 @@ int stMtnGetEventData(_stMtnPlayWork *control, int id, unsigned short eventId, v
         }
     }
 
-    result = fn_80411DEC(motionId, eventId, &range, destination, stopped);
+    result = MotionResourceFindEvent(motionId, eventId, &range, destination, stopped);
     while (repeats-- != 0 && result != 0) {
-        result = fn_80411DEC(0, eventId, &range, destination, stopped);
+        result = MotionResourceFindEvent(0, eventId, &range, destination, stopped);
     }
     return result;
 }
 
 /* Finds an event that the motion of an active player reaches in this step, with its id and its data
- * (fn_80411818; name and behaviour inferred). With a control it starts at the first event of the
- * motion; with null it uses the last player again and goes on behind the event that it found last.
- * fn_80411818 gets the range of the player with its speed scaled, or changed when a flag of the
- * player asks for it, and whether a moving speed was replaced by 0. While a call returns nonzero,
- * up to repeats further calls without a motion id follow. Returns the last result. */
+ * (MotionResourceNextEvent; name and behaviour inferred). With a control it starts at the first
+ * event of the motion; with null it uses the last player again and goes on behind the event that it
+ * found last. MotionResourceNextEvent gets the range of the player with its speed scaled, or
+ * changed when a flag of the player asks for it, and whether a moving speed was replaced by 0.
+ * While a call returns nonzero, up to repeats further calls without a motion id follow. Returns the
+ * last result. */
 int stMtnGetEvent(_stMtnPlayWork *control, int id, unsigned short *eventId, void **payload,
                   int repeats) {
     static MotionPlayer *player;
@@ -5179,9 +5182,9 @@ int stMtnGetEvent(_stMtnPlayWork *control, int id, unsigned short *eventId, void
         }
     }
 
-    result = fn_80411818(motionId, eventId, &range, payload, stopped);
+    result = MotionResourceNextEvent(motionId, eventId, &range, payload, stopped);
     while (repeats-- != 0 && result != 0) {
-        result = fn_80411818(0, eventId, &range, payload, stopped);
+        result = MotionResourceNextEvent(0, eventId, &range, payload, stopped);
     }
     return result;
 }

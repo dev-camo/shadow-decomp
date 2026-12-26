@@ -9,9 +9,10 @@
  * names nothing. */
 
 /* A record in the chain that an item holds; the chain ends with a record whose size is 0xFFFF. The
- * size is the distance to the next record. The flags are the record's event id as fn_80411818
- * hands it back, kind bits 0x8000 and 0x4000 included (inferred). fn_80412D7C reverses the bytes
- * of the chain of a group written in the opposite byte order. */
+ * size is the distance to the next record. The flags are the record's event id as
+ * MotionResourceNextEvent hands it back, kind bits 0x8000 and 0x4000 included (inferred).
+ * MotionResourceRelocateGroup reverses the bytes of the chain of a group written in the opposite
+ * byte order. */
 typedef struct ResourceRecord {
     /* 0x00 */ unsigned short flags;
     /* 0x02 */ unsigned short size;
@@ -95,31 +96,32 @@ extern "C" {
 
 struct MotionRange;
 
-void fn_80411714(void);
-unsigned int fn_804123DC(unsigned short id);
-ResourceBlock *fn_804124DC(unsigned short id);
-int fn_804125F4(struct MotionRange *range, unsigned short id);
-unsigned short fn_80412738(const char *name);
-const char *fn_80412820(unsigned short id);
-ResourceData *fn_80412920(unsigned short id);
-void fn_804129D4(unsigned short id);
+void MotionResourceReleaseAllInstances(void);
+unsigned int MotionResourceGetEntryId(unsigned short id);
+ResourceBlock *MotionResourceNextBlock(unsigned short id);
+int MotionResourceGetRange(struct MotionRange *range, unsigned short id);
+unsigned short MotionResourceFindIdByName(const char *name);
+const char *MotionResourceGetName(unsigned short id);
+ResourceData *MotionResourceGetData(unsigned short id);
+void MotionResourceUnloadGroup(unsigned short id);
 /* Register a .MTP image with 32-bit offsets, including on hosts with wider pointers. */
-unsigned short fn_80412B74(void *image, void (*release)(void *), int assignId);
-unsigned short fn_80412BFC(void *data, const char *path, void (*release)(void *), int assignId);
+unsigned short MotionResourceLoadGroup(void *image, void (*release)(void *), int assignId);
+unsigned short MotionResourceLoadItem(void *data, const char *path, void (*release)(void *),
+                                      int assignId);
 /* In-place relocation requires slots large enough for native pointers. */
-void fn_80412D7C(ResourceGroup *group);
-unsigned short fn_80413058(ResourceGroup *group);
-void fn_80413240(unsigned short id);
-void fn_80413318(unsigned short id);
-ResourceGroup *fn_80413538(ResourceGroup *group);
-int fn_804139B4(ResourceData *data);
+void MotionResourceRelocateGroup(ResourceGroup *group);
+unsigned short MotionResourceRegisterGroup(ResourceGroup *group);
+void MotionResourceReleaseInstance(unsigned short id);
+void MotionResourceAcquireInstance(unsigned short id);
+ResourceGroup *MotionResourceMoveGroupToAram(ResourceGroup *group);
+int MotionResourceValidateData(ResourceData *data);
 
 /* The enumerator returns an event ID and a pointer into the encoded event record. The query
  * copies the payload for a requested ID into destination (behaviour inferred). */
-int fn_80411818(unsigned short motionId, unsigned short *eventId, const struct MotionRange *range,
-                void **payload, int stopped);
-int fn_80411DEC(unsigned short motionId, unsigned short eventId, const struct MotionRange *range,
-                void *destination, int stopped);
+int MotionResourceNextEvent(unsigned short motionId, unsigned short *eventId,
+                            const struct MotionRange *range, void **payload, int stopped);
+int MotionResourceFindEvent(unsigned short motionId, unsigned short eventId,
+                            const struct MotionRange *range, void *destination, int stopped);
 
 #ifdef __cplusplus
 }

@@ -319,7 +319,7 @@ bool StageManager::stageFinalize() {
     fn_80177494();
     fn_801773AC();
     Vibration::Manager::Instance()->Reset();
-    fn_80411714();
+    MotionResourceReleaseAllInstances();
     field_0x14 = 0;
     if (s_stageArchive != 0) {
         delete s_stageArchive;

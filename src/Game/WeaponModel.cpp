@@ -229,8 +229,9 @@ void UnkModel_8006465C::RequestMotion(int motionIndex) {
             Part *part = &m_parts[i];
             if (part->m_playWork != 0) {
                 MotionRange range;
-                if (fn_804125F4(&range, static_cast<unsigned short>(
-                                            part->m_motions[m_motionIndex].m_motionId)) != 0) {
+                if (MotionResourceGetRange(&range,
+                                           static_cast<unsigned short>(
+                                               part->m_motions[m_motionIndex].m_motionId)) != 0) {
                     stMtnRequestCurrentFrame(part->m_playWork, 0, range.startFrame);
                 }
             }
