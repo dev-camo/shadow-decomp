@@ -440,11 +440,11 @@ void GunSoldierBase::fn_8019B3A8(float dt) {
     if (IsInBoundary(*m_control->fn_8017C3C8())) {
         if (!field_0x354) {
             if (field_0x274 == 5) {
-                field_0x35C.fn_802FA9C0(3);
+                field_0x35C.RequestOnce(3);
             } else if (m_recovered) {
-                field_0x35C.fn_802FA9C0(4);
+                field_0x35C.RequestOnce(4);
             } else {
-                field_0x35C.fn_802FA9C0(2);
+                field_0x35C.RequestOnce(2);
             }
             field_0x354 = true;
         }
@@ -454,10 +454,10 @@ void GunSoldierBase::fn_8019B3A8(float dt) {
             int type = field_0x288[field_0x280].field_0x14;
             if (type == 0) {
                 field_0x355 = true;
-                field_0x35C.fn_802FA9C0(0);
+                field_0x35C.RequestOnce(0);
             } else if (type == 1) {
                 field_0x355 = true;
-                field_0x35C.fn_802FA9C0(1);
+                field_0x35C.RequestOnce(1);
             }
         }
         field_0x354 = false;

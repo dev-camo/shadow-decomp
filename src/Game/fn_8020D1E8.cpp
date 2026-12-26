@@ -8,7 +8,7 @@
 #include "Game/MissionManager.h"
 #include "boost/shared_ptr.hpp"
 
-int fn_8020D2A8(int id) {
+int GetRemainingEnemyCount(int id) {
     boost::shared_ptr<Mission::Mission> mission =
         fn_800740E4(MissionManager::Instance(), id).lock();
 
@@ -18,7 +18,7 @@ int fn_8020D2A8(int id) {
     return -1;
 }
 
-int fn_8020D1E8(void) {
+int GetEnemyMissionMask() {
     MissionManager *manager = MissionManager::Instance();
     int mask = 0;
 

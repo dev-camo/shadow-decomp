@@ -68,11 +68,11 @@ void EnemyDispCommon::fn_8019B3A0() {
         field_0x24->SetEnabled(false);
     }
     if (m_enemy->m_parameter->GetGroup() == ENEMY_GROUP_GUN) {
-        if (fn_8020D1E8() & 1) {
+        if (GetEnemyMissionMask() & (1 << MISSION_DARK)) {
             field_0x2C = GiMissionTarget::Create(MISSION_DARK, 0);
         }
     } else if (m_enemy->m_parameter->GetGroup() == ENEMY_GROUP_BK) {
-        if (fn_8020D1E8() & 4) {
+        if (GetEnemyMissionMask() & (1 << MISSION_HERO)) {
             field_0x2C = GiMissionTarget::Create(MISSION_HERO, 0);
         }
     }

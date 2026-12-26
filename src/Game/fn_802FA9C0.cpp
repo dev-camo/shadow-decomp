@@ -59,8 +59,8 @@ static const UnkMessageChoice_802FAAB8 s_messages8[5] = {
     {2, s_ids16}, {2, s_ids17}, {1, s_idsA}, {1, s_idsB}, {1, s_idsC}};
 
 /* The message choice of slot index for the current stage (g_gameState.currentStage.stageIndex), or
- * null for a stage without messages. */
-static const UnkMessageChoice_802FAAB8 *fn_802FAAB8(int index) {
+ * null for a stage without messages (name inferred). */
+static const UnkMessageChoice_802FAAB8 *GetStageMessageChoice(int index) {
     switch (g_gameState.currentStage.GetStageIndex()) {
     case 5:
         return &s_messages0[index];
@@ -85,12 +85,12 @@ static const UnkMessageChoice_802FAAB8 *fn_802FAAB8(int index) {
 }
 
 /* Passes an id of slot index's choice and 1 to UnkManager_80109D64::EntryMessageRandom, ignoring
- * its result; nothing happens for a stage without messages. With more than one id the index is
- * fn_8040EA90(count), which is count itself when the random float it scales rounds to 1.0f (the
- * frsp at 0x8040EC74, USA). The id is read without a bounds check, as in the original, so that
- * index reads the word after the array: for s_ids0 the 0x74F at the start of s_ids1. */
-static void fn_802FAA58(int index) {
-    const UnkMessageChoice_802FAAB8 *choice = fn_802FAAB8(index);
+ * its result; nothing happens for a stage without messages (name inferred). With more than one id
+ * the index is fn_8040EA90(count), which is count itself when the random float it scales rounds to
+ * 1.0f (the frsp at 0x8040EC74, USA). The id is read without a bounds check, as in the original, so
+ * that index reads the word after the array: for s_ids0 the 0x74F at the start of s_ids1. */
+static void RequestStageMessage(int index) {
+    const UnkMessageChoice_802FAAB8 *choice = GetStageMessageChoice(index);
     if (choice != 0) {
         int i = 0;
         if (choice->count > 1) {
@@ -104,9 +104,9 @@ Unk802FA9C0::Unk802FA9C0() : m_requested(0) {}
 
 Unk802FA9C0::~Unk802FA9C0() {}
 
-void Unk802FA9C0::fn_802FA9C0(int index) {
+void Unk802FA9C0::RequestOnce(int index) {
     if (!(m_requested & (1 << index))) {
-        fn_802FAA58(index);
+        RequestStageMessage(index);
         m_requested |= 1 << index;
     }
 }
