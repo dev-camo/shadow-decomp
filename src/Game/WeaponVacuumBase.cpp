@@ -1,7 +1,8 @@
 /* WeaponVacuumBase.cpp (file name inferred from the class Weapon::WeaponVacuumBase, whose methods
- * are the only code of the unit): the methods of the base class of the vacuum weapons. Method
- * names keep their placeholders. Definitions are in reverse address order (deferred inlining
- * emits functions last-defined first). */
+ * are the only code of the unit): the methods of the base class of the vacuum weapons. Method and
+ * member names (other than m_vacuumingObjectCount) are inferred from their bodies and callers.
+ * Definitions are in reverse address order (deferred inlining emits functions last-defined
+ * first). */
 #include "Game/WeaponVacuumBase.h"
 #include "Game/CharInfo.h"
 #include "Game/MetersToUnits.h"
@@ -13,21 +14,21 @@
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
 
-/* The distance ahead of the weapon's model at which fn_80239A34 places the target of the object it
- * pulls in (name inferred). */
-static const float s_pullDistance = MetersToUnits(30.0f);
+/* Forward launch speed (30 m/s) along the muzzle +Z axis in WeaponVacuumBase::Shoot (name
+ * inferred). */
+static const float s_shootSpeed = MetersToUnits(30.0f);
 
 namespace Weapon {
 
-/* fn_8005CFF0, Update, fn_80239A34 and fn_80239604 use the model at field_0x1C without a null
- * test: the subclass must have created it (WeaponBase's constructor clears it). */
+/* fn_8005CFF0, Update, Shoot and FindVacuumTarget use the model at field_0x1C without a null test:
+ * the subclass must have created it (WeaponBase's constructor clears it). */
 
 WeaponVacuumBase::WeaponVacuumBase(const boost::weak_ptr<CharInfo> &owner, int kind)
     : WeaponBase(owner, kind, Type::Vacuum) {
-    field_0x38.Clear();
+    m_flags.Clear();
     m_vacuumingObjectCount = 0;
-    field_0x48 = 0;
-    field_0x4C = 0;
+    m_usedAmmo = 0;
+    m_pendingUsedAmmo = 0;
     field_0x50 = 0;
     field_0x54 = 0;
 }
@@ -39,83 +40,83 @@ void WeaponVacuumBase::fn_8005CFF0(const Vector3 *position, const UnkRotation3 *
 
 void WeaponVacuumBase::Update(float dt) {
     field_0x1C->fn_800632A0(dt);
-    field_0x48 = field_0x4C;
-    field_0x4C = 0;
+    m_usedAmmo = m_pendingUsedAmmo;
+    m_pendingUsedAmmo = 0;
     field_0x50 = field_0x54;
     field_0x54 = 0;
 }
 
-void WeaponVacuumBase::fn_80239E94(int delta) {
+void WeaponVacuumBase::AddVacuumingObjectCount(int delta) {
     m_vacuumingObjectCount += delta;
 }
 
-int WeaponVacuumBase::fn_80239E8C() {
+int WeaponVacuumBase::GetVacuumingObjectCount() {
     return m_vacuumingObjectCount;
 }
 
-bool WeaponVacuumBase::fn_80239E5C() {
-    return !field_0x40.expired();
+bool WeaponVacuumBase::HasHeldObject() {
+    return !m_heldObject.expired();
 }
 
-bool WeaponVacuumBase::fn_80239DD4() {
-    if (field_0x40.expired()) {
+bool WeaponVacuumBase::IsHeldObjectArrived() {
+    if (m_heldObject.expired()) {
         return false;
     }
 
-    boost::shared_ptr<VacuumObject> object = field_0x40.lock();
+    boost::shared_ptr<VacuumObject> object = m_heldObject.lock();
     return object->GetFlags()->Test(0);
 }
 
-int WeaponVacuumBase::fn_80239DCC() {
-    return field_0x48;
+int WeaponVacuumBase::GetUsedAmmo() {
+    return m_usedAmmo;
 }
 
-void WeaponVacuumBase::fn_80239D8C(bool set) {
+void WeaponVacuumBase::SetUnlimitedAmmo(bool set) {
     if (set) {
-        field_0x38.Set(2);
+        m_flags.Set(2);
     } else {
-        field_0x38.Reset(2);
+        m_flags.Reset(2);
     }
 }
 
-void WeaponVacuumBase::fn_80239CEC() {
-    field_0x38.Set(0);
+void WeaponVacuumBase::StartVacuum() {
+    m_flags.Set(0);
 
     boost::shared_ptr<CharInfo> owner = GetOwner().lock();
     if (owner && owner->field_0x5C != 1) {
-        field_0x38.Set(1);
+        m_flags.Set(1);
     }
 }
 
-void WeaponVacuumBase::fn_80239CAC() {
-    field_0x38.Reset(0);
-    field_0x38.Reset(1);
+void WeaponVacuumBase::StopVacuum() {
+    m_flags.Reset(0);
+    m_flags.Reset(1);
 }
 
-void WeaponVacuumBase::fn_80239C9C(int arg) {
-    field_0x4C += arg;
+void WeaponVacuumBase::OnStartVacuumObject(int count) {
+    m_pendingUsedAmmo += count;
 }
 
-void WeaponVacuumBase::fn_80239C8C(int arg) {
-    field_0x54 += arg;
+void WeaponVacuumBase::OnEndVacuumObject(int count) {
+    field_0x54 += count;
 }
 
-void WeaponVacuumBase::fn_80239C28(const boost::weak_ptr<VacuumObject> &object) {
-    field_0x40 = object;
+void WeaponVacuumBase::SetHeldObject(const boost::weak_ptr<VacuumObject> &object) {
+    m_heldObject = object;
 }
 
-void WeaponVacuumBase::fn_80239A34(const Vector3 *position) {
-    if (!field_0x40.expired()) {
-        boost::shared_ptr<VacuumObject> object = field_0x40.lock();
+void WeaponVacuumBase::Shoot(const Vector3 *velocity) {
+    if (!m_heldObject.expired()) {
+        boost::shared_ptr<VacuumObject> object = m_heldObject.lock();
         Matrix34 matrix(*field_0x1C->GetFrameMatrix(0));
-        Vector3 target = matrix.TransformDirection(Vector3(0.0f, 0.0f, s_pullDistance));
+        Vector3 launchVelocity = matrix.TransformDirection(Vector3(0.0f, 0.0f, s_shootSpeed));
 
-        target += *position;
-        object->Shoot(&target);
+        launchVelocity += *velocity;
+        object->Shoot(&launchVelocity);
     }
 }
 
-boost::weak_ptr<Target> WeaponVacuumBase::fn_80239604(float radius) {
+boost::weak_ptr<Target> WeaponVacuumBase::FindVacuumTarget(float radius) {
     Matrix34 *matrix = field_0x1C->GetFrameMatrix(0);
     Vector3 position = fn_8040FB08(matrix);
     Vector3 direction = matrix->TransformDirection(Vector3(0.0f, 0.0f, 1.0f));
@@ -125,9 +126,9 @@ boost::weak_ptr<Target> WeaponVacuumBase::fn_80239604(float radius) {
 
     boost::shared_ptr<TargetSearchList> searchList;
     searchList.reset(UnkTargetManager_80060058::Instance()->CreateSearchList());
-    /* The cone is 60 degrees wide on each side (cosine 0.5) while bit 1 of field_0x38 is set,
+    /* The cone is 60 degrees wide on each side (cosine 0.5) while bit 1 of m_flags is set,
      * otherwise 30 degrees (cosine 0.866025). */
-    if (field_0x38.Test(1)) {
+    if (m_flags.Test(1)) {
         searchList->KeepField0x5C(1);
         searchList->KeepInCone(position, direction, 0.5f);
     } else {

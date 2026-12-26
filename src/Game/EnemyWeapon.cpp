@@ -237,7 +237,7 @@ void EnemyWeapon::fn_801AA9E8() {
     boost::shared_ptr<Weapon::WeaponVacuumBase> vacuum =
         boost::dynamic_pointer_cast<Weapon::WeaponVacuumBase>(m_weapon);
     if (vacuum) {
-        vacuum->fn_80239CEC();
+        vacuum->StartVacuum();
     }
 }
 
@@ -245,7 +245,7 @@ void EnemyWeapon::fn_801AA8EC() {
     boost::shared_ptr<Weapon::WeaponVacuumBase> vacuum =
         boost::dynamic_pointer_cast<Weapon::WeaponVacuumBase>(m_weapon);
     if (vacuum) {
-        vacuum->fn_80239CAC();
+        vacuum->StopVacuum();
     }
 }
 

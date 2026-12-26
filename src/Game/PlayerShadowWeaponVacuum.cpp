@@ -28,7 +28,7 @@ ControlVacuum::ControlVacuum(Player::Shadow::ShadowWeapon *owner,
                              const boost::shared_ptr<Weapon::WeaponBase> &weapon)
     : ControlWeaponBase(owner) {
     m_weapon = boost::dynamic_pointer_cast<Weapon::WeaponVacuumBase>(weapon);
-    m_weapon->fn_80225CA0(m_owner->GetAmmo());
+    m_weapon->SyncAmmo(m_owner->GetAmmo());
     m_state = 0;
     //! @bug m_time is left unset, and Update adds the time step to it on every call (USA (GUPE8P)
     //! 0x8023D834), so the first frames read an unset float. Only state 200 tests it, and state 103
@@ -45,21 +45,21 @@ ControlVacuum::~ControlVacuum() {
     m_owner->m_owner->m_status.Reset(Player::PlayerStatus::SearchWeaponTarget);
 }
 
-/* Steps the vacuum sequence (behaviour from the bytes; the weapon calls are placeholders): state 0
- * waits until the weapon holds no objects; state 1 waits for FLAG_TRIGGER; state 100 starts sucking
- * once the player's motion allows it and returns to state 0 when the trigger is released; state 101
- * stops once an object is caught; state 102 stops when the trigger is released; state 103 shoots a
- * caught object, passing the player's field_0x18 (its velocity, inferred); state 200 waits 0.3
- * seconds. Every frame the weapon learns the player's status bit UnlimitedBullet and
- * SearchWeaponTarget follows whether an object is caught; ammunition spent is taken from the owner,
- * an empty owner stops the weapon, and an idle owner left without ammunition gets its slot 11
- * call. */
+/* Steps the vacuum sequence (behaviour from the bytes): state 0 waits until no kind-1 object is
+ * being pulled in (GetVacuumingObjectCount() == 0); state 1 waits for FLAG_TRIGGER; state 100
+ * starts sucking once the player's motion allows it and returns to state 0 when the trigger is
+ * released; state 101 stops once an object has arrived; state 102 stops when the trigger is
+ * released; state 103 shoots an arrived object, passing the player's field_0x18 (its velocity,
+ * inferred); state 200 waits 0.3 seconds. Every frame the weapon learns the player's status bit
+ * UnlimitedBullet and SearchWeaponTarget follows whether a held object has arrived; ammunition
+ * spent is taken from the owner, an empty owner stops the weapon, and an idle owner left without
+ * ammunition gets its slot 11 call. */
 void ControlVacuum::Update(float dt) {
     m_time += dt;
 
     switch (m_state) {
     case 0:
-        if (m_weapon->fn_80239E8C() == 0) {
+        if (m_weapon->GetVacuumingObjectCount() == 0) {
             m_owner->m_flags.Reset(ShadowWeapon::FLAG_ATTACKING);
             m_owner->DisableWeaponIK();
             m_state++;
@@ -76,30 +76,30 @@ void ControlVacuum::Update(float dt) {
         if (!m_owner->m_flags.Test(ShadowWeapon::FLAG_TRIGGER)) {
             m_state = 0;
         } else if (m_owner->m_owner->m_motion->fn_800AA640()) {
-            m_weapon->fn_80239CEC();
+            m_weapon->StartVacuum();
             m_state++;
         }
         break;
     case 101:
-        if (m_weapon->fn_80239DD4()) {
+        if (m_weapon->IsHeldObjectArrived()) {
             m_owner->m_flags.Reset(ShadowWeapon::FLAG_ATTACKING);
-            m_weapon->fn_80239CAC();
+            m_weapon->StopVacuum();
             m_state++;
         }
         /* fall through */
     case 102:
         if (!m_owner->m_flags.Test(ShadowWeapon::FLAG_TRIGGER)) {
-            m_weapon->fn_80239CAC();
+            m_weapon->StopVacuum();
             m_state = 103;
         }
         break;
     case 103:
-        if (m_weapon->fn_80239DD4()) {
-            m_weapon->fn_80239A34(&m_owner->m_owner->field_0x18);
+        if (m_weapon->IsHeldObjectArrived()) {
+            m_weapon->Shoot(&m_owner->m_owner->field_0x18);
             m_owner->m_flags.Set(ShadowWeapon::FLAG_FIRED);
             m_time = 0.0f;
             m_state = 200;
-        } else if (!m_weapon->fn_80239E5C()) {
+        } else if (!m_weapon->HasHeldObject()) {
             m_state = 0;
         }
         break;
@@ -110,20 +110,21 @@ void ControlVacuum::Update(float dt) {
         break;
     }
 
-    m_weapon->fn_80239D8C(m_owner->m_owner->m_status.Test(Player::PlayerStatus::UnlimitedBullet));
-    if (m_weapon->fn_80239DD4()) {
+    m_weapon->SetUnlimitedAmmo(
+        m_owner->m_owner->m_status.Test(Player::PlayerStatus::UnlimitedBullet));
+    if (m_weapon->IsHeldObjectArrived()) {
         m_owner->m_owner->m_status.Set(Player::PlayerStatus::SearchWeaponTarget);
     } else {
         m_owner->m_owner->m_status.Reset(Player::PlayerStatus::SearchWeaponTarget);
     }
 
-    m_owner->AddAmmo(-m_weapon->fn_80239DCC());
+    m_owner->AddAmmo(-m_weapon->GetUsedAmmo());
     if (m_owner->GetAmmo() <= 0) {
-        m_weapon->fn_80239CAC();
+        m_weapon->StopVacuum();
     }
 
-    if (!m_owner->HasAmmo() && !m_weapon->fn_80239E5C() && !m_weapon->fn_80239DD4() &&
-        m_weapon->fn_80239E8C() == 0) {
+    if (!m_owner->HasAmmo() && !m_weapon->HasHeldObject() && !m_weapon->IsHeldObjectArrived() &&
+        m_weapon->GetVacuumingObjectCount() == 0) {
         m_owner->UnkSlot11();
     }
 }
