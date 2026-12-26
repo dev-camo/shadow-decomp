@@ -185,7 +185,7 @@ void MotionImpl::fn_8006CB7C(int state, float blendTime) {
     field_0x450 = 0;
     m_npcOwner->m_motionWorkFlags.Clear();
     if (m_hand != 0) {
-        m_hand->fn_80070CAC(entry->handPair);
+        m_hand->SelectPair(entry->handPair);
     }
 }
 
@@ -194,7 +194,7 @@ void MotionImpl::UnkSlot3(std::vector<void *> &objects) {
     if (field_0x60.Test(2)) {
         objects.push_back(m_model->GetClump());
         if (m_hand != 0) {
-            m_hand->fn_80070CD0(objects);
+            m_hand->CollectClumps(objects);
         }
     }
 }
@@ -411,7 +411,7 @@ void MotionImpl::UnkSlot13() {
             objRpClumpForAllAtomicsToRender(m_model->GetClump());
         }
         if (m_hand != 0) {
-            m_hand->fn_80070C64();
+            m_hand->Show();
         }
     }
 }
@@ -423,7 +423,7 @@ void MotionImpl::UnkSlot14() {
             objRpClumpForAllAtomicsToHide(m_model->GetClump());
         }
         if (m_hand != 0) {
-            m_hand->fn_80070C40();
+            m_hand->Hide();
         }
     }
 }
@@ -442,7 +442,7 @@ void MotionImpl::Setup() {
     field_0x3E8 = stMtnCreatePlayWork(boneId, 2);
     m_model = NpcMotion::CreateModel(m_npcOwner, field_0x3E8, key, 2);
     m_hand = new NpcHand(this, m_npcOwner);
-    m_hand->fn_80070C88(key, s_handIds, 2, GetMaterialParam());
+    m_hand->Load(key, s_handIds, 2, GetMaterialParam());
     SetNodes(s_nodeIds);
 }
 

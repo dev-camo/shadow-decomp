@@ -1,6 +1,4 @@
-/* Game/NpcHand.cpp (class Player::Npc::NpcHand from RTTI; USA (GUPE8P) 0x80070C40..0x80072030).
- * Holds pairs of hand clumps for an NPC, switches which pair is attached to the RenderWare world,
- * and updates the active pair's frame matrices from the NPC's motion bones. */
+/* Game/NpcHand.cpp (file name inferred from the class; USA (GUPE8P) 0x80070C40..0x80072030). */
 #include "Game/NpcHand.h"
 #include "Game/AngleConversion.h"
 #include "Game/Npc.h"
@@ -17,16 +15,14 @@
 #include "rw/rwcore.h"
 #include "layout_check.h"
 
-using Player::PlayerMotion;
-using Player::UnkMotionRecord_800AAB74;
-using Player::Npc::Npc;
+namespace Player {
+namespace Npc {
 
-/* Pimpl for Player::Npc::NpcHand (placeholder name after its constructor; it has no RTTI; member
- * and method names inferred from their bodies). */
-class UnkNpcHandImpl_80071508 {
+/* See NpcHand.h, which describes what the methods of NpcHand do with these members (names
+ * inferred). */
+class NpcHandImpl {
   public:
-    /* A pair of hand clumps and whether they are currently added to a RenderWare world
-     * (name inferred). */
+    /* The clumps of the two hands and whether they are in a RenderWare world (name inferred). */
     struct HandPair {
         HandPair() {
             clumps[0] = NULL;
@@ -55,12 +51,12 @@ class UnkNpcHandImpl_80071508 {
         /* 0x8 */ bool active;
     };
 
-    UnkNpcHandImpl_80071508(const boost::shared_ptr<Npc> &owner);
-    ~UnkNpcHandImpl_80071508();
+    NpcHandImpl(const boost::shared_ptr<Npc> &owner);
+    ~NpcHandImpl();
 
     void Update();
-    void AppendCurrentClumps(std::vector<void *> &objects);
-    void SetCurrent(int pairIndex);
+    void CollectClumps(std::vector<void *> &objects);
+    void SelectPair(int pairIndex);
     void Load(int resourceKey, const int (*idPairs)[2], int count, MaterialParam *parameters);
     void Show();
     void Hide();
@@ -72,15 +68,15 @@ class UnkNpcHandImpl_80071508 {
     /* 0x08 */ std::vector<HandPair> m_pairs;
     /* 0x14 */ int m_current;
 };
-CHECK_SIZEOF(UnkNpcHandImpl_80071508::HandPair, 0xC);
-CHECK_SIZEOF(UnkNpcHandImpl_80071508, 0x18);
+CHECK_SIZEOF(NpcHandImpl::HandPair, 0xC);
+CHECK_SIZEOF(NpcHandImpl, 0x18);
 
 /* Copies share the clumps, and destroying any copy removes them from their world when active. */
-UnkNpcHandImpl_80071508::HandPair::~HandPair() {
+NpcHandImpl::HandPair::~HandPair() {
     Hide();
 }
 
-void UnkNpcHandImpl_80071508::HandPair::Show() {
+void NpcHandImpl::HandPair::Show() {
     if (!active) {
         for (int i = 0; i < 2; i++) {
             if (clumps[i] != NULL) {
@@ -95,24 +91,23 @@ void UnkNpcHandImpl_80071508::HandPair::Show() {
     }
 }
 
-UnkNpcHandImpl_80071508::UnkNpcHandImpl_80071508(const boost::shared_ptr<Npc> &owner)
-    : m_owner(owner), m_current(0) {}
+NpcHandImpl::NpcHandImpl(const boost::shared_ptr<Npc> &owner) : m_owner(owner), m_current(0) {}
 
-UnkNpcHandImpl_80071508::~UnkNpcHandImpl_80071508() {
+NpcHandImpl::~NpcHandImpl() {
     Clear();
 }
 
-void UnkNpcHandImpl_80071508::Update() {
+void NpcHandImpl::Update() {
     UpdateTransform();
 }
 
-void UnkNpcHandImpl_80071508::AppendCurrentClumps(std::vector<void *> &objects) {
+void NpcHandImpl::CollectClumps(std::vector<void *> &objects) {
     for (int i = 0; i < 2; i++) {
         objects.push_back(m_pairs[m_current].clumps[i]);
     }
 }
 
-void UnkNpcHandImpl_80071508::SetCurrent(int pairIndex) {
+void NpcHandImpl::SelectPair(int pairIndex) {
     if (pairIndex < static_cast<int>(m_pairs.size())) {
         m_pairs[m_current].Hide();
         m_current = pairIndex;
@@ -121,8 +116,8 @@ void UnkNpcHandImpl_80071508::SetCurrent(int pairIndex) {
     }
 }
 
-void UnkNpcHandImpl_80071508::Load(int resourceKey, const int (*idPairs)[2], int count,
-                                   MaterialParam *parameters) {
+void NpcHandImpl::Load(int resourceKey, const int (*idPairs)[2], int count,
+                       MaterialParam *parameters) {
     Clear();
     m_pairs.reserve(count);
     ResourceManager *resMgr = ResourceManager::Instance();
@@ -136,18 +131,19 @@ void UnkNpcHandImpl_80071508::Load(int resourceKey, const int (*idPairs)[2], int
     }
 }
 
-void UnkNpcHandImpl_80071508::Show() {
+void NpcHandImpl::Show() {
     m_pairs[m_current].Show();
 }
 
-void UnkNpcHandImpl_80071508::Hide() {
+void NpcHandImpl::Hide() {
     m_pairs[m_current].Hide();
 }
 
-/* Updates the current pair's two clump frames from motion bones 5 and 3 (requires non-null m_owner,
- * valid m_current entry with non-null clumps and frames, and non-null bone records and matrices
- * when m_owner->m_motion is non-null). */
-void UnkNpcHandImpl_80071508::UpdateTransform() {
+/* Places the first clump of the selected pair at node 5 of the motion and the second at node 3,
+ * each turned about its z axis, and flattens them while the NPC disappears. It does nothing without
+ * a motion. Not checked: that a pair is loaded, m_owner, the clumps and their frames, and the node
+ * records and their matrices. */
+void NpcHandImpl::UpdateTransform() {
     PlayerMotion *motion = m_owner->m_motion;
     if (motion == NULL) {
         return;
@@ -174,7 +170,7 @@ void UnkNpcHandImpl_80071508::UpdateTransform() {
     }
 }
 
-void UnkNpcHandImpl_80071508::Clear() {
+void NpcHandImpl::Clear() {
     while (m_pairs.size() != 0) {
         std::vector<HandPair>::iterator it = m_pairs.begin();
         it->Hide();
@@ -182,11 +178,8 @@ void UnkNpcHandImpl_80071508::Clear() {
     }
 }
 
-namespace Player {
-namespace Npc {
-
 NpcHand::NpcHand(Task *parent, const boost::shared_ptr<Npc> &owner)
-    : Task(parent), m_impl(new UnkNpcHandImpl_80071508(owner)) {
+    : Task(parent), m_impl(new NpcHandImpl(owner)) {
     m_name = "NpcHand";
 }
 
@@ -196,24 +189,23 @@ void NpcHand::Update(float) {
     m_impl->Update();
 }
 
-void NpcHand::fn_80070CD0(std::vector<void *> &objects) {
-    m_impl->AppendCurrentClumps(objects);
+void NpcHand::CollectClumps(std::vector<void *> &objects) {
+    m_impl->CollectClumps(objects);
 }
 
-void NpcHand::fn_80070CAC(int pairIndex) {
-    m_impl->SetCurrent(pairIndex);
+void NpcHand::SelectPair(int pairIndex) {
+    m_impl->SelectPair(pairIndex);
 }
 
-void NpcHand::fn_80070C88(int resourceKey, const int (*idPairs)[2], int count,
-                          MaterialParam *parameters) {
+void NpcHand::Load(int resourceKey, const int (*idPairs)[2], int count, MaterialParam *parameters) {
     m_impl->Load(resourceKey, idPairs, count, parameters);
 }
 
-void NpcHand::fn_80070C64() {
+void NpcHand::Show() {
     m_impl->Show();
 }
 
-void NpcHand::fn_80070C40() {
+void NpcHand::Hide() {
     m_impl->Hide();
 }
 
