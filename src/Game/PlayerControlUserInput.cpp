@@ -367,7 +367,7 @@ void UserInput::fn_8009FD64(const PlayerInput *input, const Vector3 &moveDir,
 
     if (m_player->m_abilities.Test(PlayerAbility::HomingAttack)) {
         boost::weak_ptr<Target> target;
-        if (lbl_804F1834[m_player->GetCharacter()].field_0x8 != 0) {
+        if (lbl_804F1834[m_player->GetCharacter()].hasHomingAttack) {
             target = m_player->m_target->FindHomingTarget(moveDir);
         }
         if (fn_800A1664(target)) {

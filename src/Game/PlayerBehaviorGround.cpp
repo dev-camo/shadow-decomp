@@ -460,7 +460,7 @@ void Ground::fn_80082CC8() {
         m_accelMax = 3000.0f;
     } else {
         m_accelMin = 1000.0f;
-        m_accelMax = 15000.0f * lbl_804F1834[m_player->GetCharacter()].field_0x4;
+        m_accelMax = 15000.0f * lbl_804F1834[m_player->GetCharacter()].accelScale;
     }
 }
 

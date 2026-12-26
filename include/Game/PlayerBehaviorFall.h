@@ -48,7 +48,7 @@ class Fall : public Behavior {
      * and turned by -90 degrees about the x axis. */
     void UpdateEffectMatrix();
     /* Start and stop the attack KIND_JUMP with its effect. Both do nothing for a character that
-     * cannot attack while it falls (field_0xA of its record in lbl_804F1834). */
+     * does not attack while it falls (attacksWhileFalling in lbl_804F1834). */
     void StartAttack();
     void StopAttack();
 

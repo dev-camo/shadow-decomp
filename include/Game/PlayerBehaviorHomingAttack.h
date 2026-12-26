@@ -52,7 +52,7 @@ class HomingAttack : public Behavior {
 
     HomingAttack(const boost::shared_ptr<PlayerBase> &player);
     virtual ~HomingAttack();
-    /* True when the character has this attack (field_0x8 of its record in lbl_804F1834). */
+    /* True when the character has this attack (hasHomingAttack in lbl_804F1834). */
     virtual bool CanInitialize(Type::Id previousId, const InitializeArgs &args);
     /* Announces the attack to the target, plays STATE_SPIN (blend 0.0f) and starts a belt
      * (Effect::StartBelt, width 5.0f) and the attack KIND_HOMING_ATTACK. */

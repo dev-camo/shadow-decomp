@@ -27,7 +27,7 @@ JumpDash::~JumpDash() {}
 
 bool JumpDash::CanInitialize(Type::Id, const InitializeArgs &) {
     if (m_player->m_abilities.Test(PlayerAbility::HomingAttack)) {
-        return lbl_804F1834[m_player->GetCharacter()].field_0x9;
+        return lbl_804F1834[m_player->GetCharacter()].hasJumpDash;
     }
     return false;
 }
