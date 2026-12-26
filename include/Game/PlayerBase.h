@@ -48,7 +48,7 @@ typedef UnkBitFlagArray<96> UnkPlayerFlags_8007A4D4;
 namespace Player {
 /* Bits of PlayerBase::field_0xA8. The North American Xbox release has the name PlayerStatus::Drive
  * in a text that complains about a player who drives without a vehicle (0xA3A90, in
- * PlayerTargetBase's UnkSlot1). The names of the other bits are inferred from its texts about their
+ * PlayerTargetBase's Update). The names of the other bits are inferred from its texts about their
  * counts (see PlayerBase::m_ignoreInputCount). */
 namespace PlayerStatus {
 enum Bit {

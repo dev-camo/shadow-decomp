@@ -116,7 +116,7 @@ void Executer::fn_800A7D78() {
         fn_80095AF4(m_player->field_0x248);
     }
     fn_80095A88(m_player->field_0x248);
-    m_player->field_0x24C->UnkSlot1();
+    m_player->field_0x24C->Update();
     m_player->field_0x254->fn_800AAE14();
 
     m_player->field_0x24.Clear();

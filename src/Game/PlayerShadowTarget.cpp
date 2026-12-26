@@ -65,7 +65,7 @@ void UnkPlayerShadowTargetImpl_800B7538::Init(PlayerTarget *parent,
     m_parent = parent;
     m_owner = owner;
 
-    boost::shared_ptr<Target> target = m_parent->fn_80206574().lock();
+    boost::shared_ptr<Target> target = m_parent->GetTarget().lock();
     if (target.get() != 0) {
         u32 flags = target.get()->m_flags;
         flags |= 0x90080;
@@ -150,7 +150,7 @@ Vector3 UnkPlayerShadowTargetImpl_800B7538::UpdateAimDirection(const Vector3 &ta
 
 void UnkPlayerShadowTargetImpl_800B7538::SearchTargets() {
     Vector3 forward = Vector3(0.0f, 0.0f, -1.0f);
-    forward = RotateY(forward, m_parent->fn_80206AD4());
+    forward = RotateY(forward, m_parent->GetLeanAngle());
     forward = ToWorldDir(forward);
 
     m_weaponTarget.reset();
@@ -158,7 +158,7 @@ void UnkPlayerShadowTargetImpl_800B7538::SearchTargets() {
     boost::shared_ptr<TargetSearchList> searchList;
     searchList.reset(UnkTargetManager_80060058::Instance()->CreateSearchList());
     searchList->KeepInCone(m_owner->m_position, forward, 0.0f);
-    searchList->ExcludeTarget(m_parent->fn_80206574());
+    searchList->ExcludeTarget(m_parent->GetTarget());
     searchList->KeepFacing(m_owner->m_position);
     m_nearestTarget = searchList->FindNearest(m_owner->m_position);
 
@@ -214,40 +214,40 @@ PlayerTarget::PlayerTarget(const boost::shared_ptr<PlayerBase> &owner)
 
 PlayerTarget::~PlayerTarget() {}
 
-void PlayerTarget::UnkSlot1() {
-    PlayerTargetBase::UnkSlot1();
+void PlayerTarget::Update() {
+    PlayerTargetBase::Update();
     m_impl->Update();
 }
 
-bool PlayerTarget::UnkSlot2() {
+bool PlayerTarget::HasAimPos() {
     return m_impl->m_flags.Test(1);
 }
 
-bool PlayerTarget::UnkSlot3() {
+bool PlayerTarget::HasWeaponTarget() {
     return m_impl->m_flags.Test(0);
 }
 
-void PlayerTarget::UnkSlot4(const Vector3 &position, float duration) {
+void PlayerTarget::SetAimOverride(const Vector3 &position, float duration) {
     m_impl->SetOverride(position, duration);
 }
 
-Vector3 PlayerTarget::UnkSlot5() {
+Vector3 PlayerTarget::GetAimPos() {
     return m_impl->GetAimPos();
 }
 
-Vector3 PlayerTarget::UnkSlot6() {
+Vector3 PlayerTarget::GetSmoothedAimPos() {
     return m_impl->GetSmoothedAimPos();
 }
 
-boost::weak_ptr<Target> PlayerTarget::UnkSlot7() {
+boost::weak_ptr<Target> PlayerTarget::GetWeaponTarget() {
     return m_impl->m_weaponTarget;
 }
 
-boost::weak_ptr<Target> PlayerTarget::UnkSlot8() {
+boost::weak_ptr<Target> PlayerTarget::GetNearestTarget() {
     return m_impl->m_nearestTarget;
 }
 
-Vector3 PlayerTarget::UnkSlot9(const Vector3 &vector) {
+Vector3 PlayerTarget::TransformToWorld(const Vector3 &vector) {
     Vector3 rotated;
     rotated = RotateX(vector, m_impl->m_aimRotation.x);
     rotated = RotateY(rotated, m_impl->m_aimRotation.y);

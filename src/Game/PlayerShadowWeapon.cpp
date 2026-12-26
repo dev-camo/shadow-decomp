@@ -60,7 +60,7 @@ void ShadowWeapon::Update(float) {
     }
 
     if (m_weapon && UnkSlot17()) {
-        Vector3 kick(RotateY(s_maxRecoil, m_owner->field_0x24C->fn_80206AD4()));
+        Vector3 kick(RotateY(s_maxRecoil, m_owner->field_0x24C->GetLeanAngle()));
         m_recoil += kick * m_weapon->fn_8005CED4();
         m_recoil += kick * fn_8005B904(m_weapon->GetKind());
 
@@ -373,9 +373,9 @@ void ShadowWeapon::OnIKEvent(IKEventArgs &args) {
 
     float angle = m_gripAngle * (lbl_805FAD38 / 180.0f);
     Vector3 position;
-    position = RotateY(m_gripOffset, angle + m_owner->field_0x24C->fn_80206AD4());
-    position = m_owner->field_0x24C->UnkSlot9(position);
-    position += m_owner->field_0x24C->UnkSlot9(m_recoil);
+    position = RotateY(m_gripOffset, angle + m_owner->field_0x24C->GetLeanAngle());
+    position = m_owner->field_0x24C->TransformToWorld(position);
+    position += m_owner->field_0x24C->TransformToWorld(m_recoil);
     position += fn_8040FB08(&matrix);
     *args.field_0x4 = position;
 }

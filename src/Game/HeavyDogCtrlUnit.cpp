@@ -144,7 +144,7 @@ bool HeavyDogCtrlUnit_GetStatus::Update(float arg) {
         boost::shared_ptr<Player::PlayerBase> playerBase =
             boost::dynamic_pointer_cast<Player::PlayerBase>(playerInfo);
         if (playerBase && playerBase->field_0x24C != 0) {
-            m_heavyDogParam->field_0x1A8->fn_80061054(playerBase->field_0x24C->fn_80206574());
+            m_heavyDogParam->field_0x1A8->fn_80061054(playerBase->field_0x24C->GetTarget());
         }
     }
     return false;

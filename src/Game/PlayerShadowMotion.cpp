@@ -1254,7 +1254,7 @@ static void fn_800B23B0(_stMtnCallbackParam *data, int index) {
     } else {
         Matrix34 matrix;
         MotionMatrixToMatrix34(&matrix, data->matrix);
-        Vector3 target(motion->m_owner->field_0x24C->UnkSlot6());
+        Vector3 target(motion->m_owner->field_0x24C->GetSmoothedAimPos());
         Vector3 position(fn_8040FB08(&matrix));
         fn_8040FA20(&matrix, Vector3(0.0f, 0.0f, 0.0f));
         Vector3 forward(matrix * Vector3(0.0f, 0.0f, 1.0f));
@@ -1287,7 +1287,7 @@ static void fn_800B21A8(_stMtnCallbackParam *data, int index) {
     } else {
         Matrix34 matrix;
         MotionMatrixToMatrix34(&matrix, data->matrix);
-        Vector3 target(motion->m_owner->field_0x24C->UnkSlot6());
+        Vector3 target(motion->m_owner->field_0x24C->GetSmoothedAimPos());
         Vector3 position(fn_8040FB08(&matrix));
         fn_8040FA20(&matrix, Vector3(0.0f, 0.0f, 0.0f));
         Vector3 forward(matrix * Vector3(0.0f, 0.0f, 1.0f));
@@ -1320,7 +1320,7 @@ static void fn_800B1FB0(_stMtnCallbackParam *data, int index) {
         Matrix34 result = fn_8040EFA4(&current, &record.field_0x0[2], record.field_0xD0);
         Matrix34ToMotionMatrix(data->matrix, &result);
     } else {
-        Vector3 target(motion->m_owner->field_0x24C->UnkSlot6());
+        Vector3 target(motion->m_owner->field_0x24C->GetSmoothedAimPos());
         Matrix34 matrix;
         MotionMatrixToMatrix34(&matrix, data->matrix);
         Vector3 position(fn_8040FB08(&matrix));
@@ -1402,9 +1402,9 @@ static void fn_800B1B1C(_stMtnCallbackParam *data) {
             Vector3 up;
             Vector3 forward;
             Vector3 side;
-            Vector3 target(motion->m_owner->field_0x24C->UnkSlot6());
+            Vector3 target(motion->m_owner->field_0x24C->GetSmoothedAimPos());
             forward = (position - target).Normalized();
-            up = -motion->m_owner->field_0x24C->UnkSlot9(Vector3(0.0f, 1.0f, 0.0f));
+            up = -motion->m_owner->field_0x24C->TransformToWorld(Vector3(0.0f, 1.0f, 0.0f));
             side = Cross(up, forward);
             up = Cross(forward, side).Normalized();
             UnkRotation3 rotation = fn_8040F364(forward, up);
@@ -1537,11 +1537,11 @@ void UnkRotation_800B1618::fn_800B1308(_stMtnCallbackParam *data, float dt) {
     MotionMatrixToMatrix34(&matrix, data->matrix);
     Quat target;
     float rate;
-    if (motion->field_0x60.Test(1) && motion->m_owner->field_0x24C->UnkSlot2()) {
+    if (motion->field_0x60.Test(1) && motion->m_owner->field_0x24C->HasAimPos()) {
         Vector3 local;
         Vector3 direction;
         Vector3 position;
-        position = motion->m_owner->field_0x24C->UnkSlot5();
+        position = motion->m_owner->field_0x24C->GetAimPos();
         local = matrix.Inverse() * position;
         direction = local.Normalized();
         angles = fn_8040F760(direction);

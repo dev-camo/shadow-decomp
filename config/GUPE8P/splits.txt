@@ -5133,7 +5133,7 @@ Game/BossSonicControlFactory.cpp:
 	.sdata      start:0x805EB488 end:0x805EB4B0
 	.sbss       start:0x805F0358 end:0x805F0360
 
-Game/fn_80295834.cpp:
+Game/BossSonicTarget.cpp:
 	.text       start:0x80295834 end:0x80295DE4
 	.rodata     start:0x804FA518 end:0x804FA558
 	.data       start:0x80552760 end:0x805527A0

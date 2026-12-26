@@ -1,7 +1,7 @@
-/* Player::Npc::BossSonicTarget, the target object of Boss Sonic (class name from RTTI). The file
- * name is a placeholder after its first function. It follows Player::Npc::NpcTarget
- * (Game/NpcTarget.cpp) with a different target kind and search mask. Definitions are in reverse
- * address order (deferred inlining emits functions last-defined first). */
+/* Player::Npc::BossSonicTarget, the target object of Boss Sonic (file name inferred from the
+ * class name in RTTI). It follows Player::Npc::NpcTarget (Game/NpcTarget.cpp) with a different
+ * target kind and search mask. Definitions are in reverse address order (deferred inlining emits
+ * functions last-defined first). */
 #include "Game/BossSonic.h"
 #include "Game/Npc.h"
 #include "Game/Target.h"
@@ -13,12 +13,11 @@
 namespace Player {
 namespace Npc {
 
-/* Pimpl implementation of BossSonicTarget (0x18 bytes; placeholder name after its constructor).
- * Member names are inferred. */
-struct UnkObject_80295DA8 {
+/* Pimpl implementation of BossSonicTarget (0x18 bytes; class and member names inferred). */
+struct BossSonicTarget::Impl {
     /* Constructs the empty pointers; Init sets the other members. */
-    UnkObject_80295DA8();
-    ~UnkObject_80295DA8();
+    Impl();
+    ~Impl();
 
     /* Keeps parent and npc, and when the parent's own Target can be locked, sets its flag bits
      * 0x90000 and 0x2C00 and assembles m_searchFlags: 0x78000 with 0x400000 or 0x200000 by
@@ -38,18 +37,18 @@ struct UnkObject_80295DA8 {
     /* 0x0C */ boost::weak_ptr<Target> m_nearestTarget;
     /* 0x14 */ u32 m_searchFlags;
 };
-CHECK_SIZEOF(UnkObject_80295DA8, 0x18);
+CHECK_SIZEOF(BossSonicTarget::Impl, 0x18);
 
-UnkObject_80295DA8::UnkObject_80295DA8() {}
+BossSonicTarget::Impl::Impl() {}
 
-UnkObject_80295DA8::~UnkObject_80295DA8() {}
+BossSonicTarget::Impl::~Impl() {}
 
-void UnkObject_80295DA8::Init(BossSonicTarget *parent, const boost::shared_ptr<Npc> &npc) {
+void BossSonicTarget::Impl::Init(BossSonicTarget *parent, const boost::shared_ptr<Npc> &npc) {
     m_parent = parent;
     m_npc = npc;
     m_searchFlags = 0;
 
-    boost::shared_ptr<Target> target = m_parent->fn_80206574().lock();
+    boost::shared_ptr<Target> target = m_parent->GetTarget().lock();
     if (target.get() != 0) {
         u32 flags = target.get()->m_flags;
         target->SetFlagWord(flags | 0x90000 | 0x2C00);
@@ -63,34 +62,34 @@ void UnkObject_80295DA8::Init(BossSonicTarget *parent, const boost::shared_ptr<N
     }
 }
 
-void UnkObject_80295DA8::Update() {
+void BossSonicTarget::Impl::Update() {
     /* The original computes the parent's world forward direction and does not use it. */
-    Vector3 forward = m_parent->UnkSlot9(Vector3(0.0f, 0.0f, -1.0f));
+    Vector3 forward = m_parent->TransformToWorld(Vector3(0.0f, 0.0f, -1.0f));
 
     boost::shared_ptr<TargetSearchList> searchList;
     searchList.reset(UnkTargetManager_80060058::Instance()->CreateSearchList());
     searchList->KeepFlags(m_searchFlags);
     searchList->ExcludeFlags(0x80000);
-    searchList->ExcludeTarget(m_parent->fn_80206574());
+    searchList->ExcludeTarget(m_parent->GetTarget());
     m_nearestTarget = searchList->FindNearest(m_npc.get()->m_position);
 }
 
 BossSonicTarget::BossSonicTarget(const boost::shared_ptr<Npc> &npc)
-    : PlayerTargetBase(npc), field_0x18(new UnkObject_80295DA8) {
-    field_0x18->Init(this, npc);
+    : PlayerTargetBase(npc), m_impl(new Impl) {
+    m_impl->Init(this, npc);
 }
 
 BossSonicTarget::~BossSonicTarget() {}
 
-void BossSonicTarget::UnkSlot1() {
-    PlayerTargetBase::UnkSlot1();
+void BossSonicTarget::Update() {
+    PlayerTargetBase::Update();
     RsMicroTimer();
-    field_0x18->Update();
+    m_impl->Update();
     RsMicroTimer();
 }
 
-boost::weak_ptr<Target> BossSonicTarget::UnkSlot8() {
-    return field_0x18->m_nearestTarget;
+boost::weak_ptr<Target> BossSonicTarget::GetNearestTarget() {
+    return m_impl->m_nearestTarget;
 }
 
 } // namespace Npc

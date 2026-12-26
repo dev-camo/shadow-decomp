@@ -22,14 +22,14 @@ class LightDash : public Behavior {
      * Initialize() must run before Update() or fn_802EB454(). */
     LightDash(const boost::shared_ptr<PlayerBase> &player);
     virtual ~LightDash();
-    /* Returns true when m_player->field_0xA0 bit 3 is set and m_player->field_0x24C->UnkSlot8()
-     * locks a live Target with flag bit 0x8 set. m_player and m_player->field_0x24C (when bit 3
-     * is set) must be non-null (unchecked). */
+    /* Returns true when m_player->field_0xA0 bit 3 is set and
+     * m_player->field_0x24C->GetNearestTarget() locks a live Target with flag bit 0x8 set.
+     * m_player and m_player->field_0x24C (when bit 3 is set) must be non-null (unchecked). */
     virtual bool fn_802EB530(int previousId, const InitializeArgs &args);
     /* Enters LightDash: clears player flags 2 and 0x32, sets flags 0x38, 0x36 and 0x35, copies
      * field_0xE8 to field_0x1C8, requests motion state 6 with argument 0.0f via
      * m_player->field_0x230->fn_8006CB7C, starts trail effect 5.0f via fn_800A2D54 and attack 5
-     * via fn_80077950, captures m_target from m_player->field_0x24C->UnkSlot8(), computes
+     * via fn_80077950, captures m_target from m_player->field_0x24C->GetNearestTarget(), computes
      * m_targetPos from m_target.lock()->fn_801E73EC(&m_player->m_position) (must lock non-null,
      * unchecked) and m_dir toward it, resets m_dist (and Japan/PAL m_stuckTimer) to 0.0f, and
      * starts looped sound 0xE on m_player->field_0x240 into m_sound. m_player and its field_0x230,
@@ -65,7 +65,7 @@ class LightDash : public Behavior {
 
   private:
     /* Searches from one unit along dir from pos in a 45-degree cone via
-     * m_player->field_0x24C->fn_802065D8 (mask 8, cos(45 deg)) and returns the target if live,
+     * m_player->field_0x24C->FindTargetInCone (mask 8, cos(45 deg)) and returns the target if live,
      * active (flag bit 0 set) and closer than s_searchRange; otherwise returns an empty weak_ptr.
      * m_player and m_player->field_0x24C must be non-null (unchecked). */
     boost::weak_ptr<Target> fn_80089A4C(const Vector3 &pos, const Vector3 &dir);

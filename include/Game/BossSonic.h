@@ -51,23 +51,21 @@ CreateControlFactory(const boost::shared_ptr<Npc> &npc,
                      const boost::shared_ptr<BossSonicWork> &work);
 } // namespace BossSonic
 
-/* The 0x18-byte object that BossSonicTarget's constructor creates (placeholder name after its
- * constructor at USA (GUPE8P) 0x80295DA8). Defined in Game/fn_80295834.cpp with
- * BossSonicTarget. */
-struct UnkObject_80295DA8;
-
 /* Player::Npc::BossSonicTarget (class name from RTTI): the target object of Boss Sonic, 0x1C
- * bytes. Its vtable (USA 0x8055276C) overrides UnkSlot1 and UnkSlot8 (0x8029585C and
- * 0x80295834). Defined in Game/fn_80295834.cpp. */
+ * bytes. Its vtable (USA 0x8055276C) overrides Update and GetNearestTarget (0x8029585C and
+ * 0x80295834). Holds a 0x18-byte Pimpl object (Impl, name inferred). Defined in
+ * Game/BossSonicTarget.cpp. */
 class BossSonicTarget : public PlayerTargetBase {
   public:
-    /* The allocation of the object at 0x18 must succeed: the constructor passes it straight to
-     * 0x80295C68, which stores through it (USA 0x802959DC). */
+    struct Impl;
+
+    /* The allocation of m_impl must succeed: the constructor passes it straight to Impl::Init
+     * (USA 0x80295C68), which stores through it (USA 0x802959DC). */
     explicit BossSonicTarget(const boost::shared_ptr<Npc> &npc);
     virtual ~BossSonicTarget();
 
-    virtual void UnkSlot1();
-    virtual boost::weak_ptr<Target> UnkSlot8();
+    virtual void Update();
+    virtual boost::weak_ptr<Target> GetNearestTarget();
 
   private:
     /* Copying is disabled: owns a scoped_ptr. Declared and not defined. */
@@ -75,7 +73,7 @@ class BossSonicTarget : public PlayerTargetBase {
     BossSonicTarget &operator=(const BossSonicTarget &);
 
     /* Created by the constructor (USA 0x802959B8) and deleted by the destructor. */
-    /* 0x18 */ boost::scoped_ptr<UnkObject_80295DA8> field_0x18;
+    /* 0x18 */ boost::scoped_ptr<Impl> m_impl;
 };
 CHECK_SIZEOF(BossSonicTarget, 0x1C);
 
