@@ -188,7 +188,8 @@ void Vine::ResetFromOwner(SetAdapter *owner) {
         UnkRotation3 rotation;
 
         rotation.x = DegreesToRadians(90.0f);
-        DrawDebugCylinder(m_charInfo->m_position, rotation, 0, 5.0f, m_params.radius);
+        DrawDebugCylinder(m_charInfo->m_position, rotation, ROTATE_ORDER_XYZ, 5.0f,
+                          m_params.radius);
     }
 }
 

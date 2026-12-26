@@ -77,7 +77,7 @@ static void LaunchChar(boost::shared_ptr<CharInfo> hit, void *arg) {
     UnkRotation3 angles = hit->m_rotation;
 
     angles.y = panelInfo->m_rotation.y;
-    hit->ReceiveCommand(new SetAngleCommand(angles, 2, 4));
+    hit->ReceiveCommand(new SetAngleCommand(angles, ROTATE_ORDER_ZXY, 4));
 
     float level = context->m_params->level;
     int index = (int)level;

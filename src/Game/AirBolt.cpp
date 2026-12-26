@@ -63,7 +63,7 @@ void AirBolt::GetPosition(Vector3 *position, UnkRotation3 *rotation) {
         if (rotation != 0) {
             Vector3 up(matrix->TransformDirection(Vector3(0.0f, 1.0f, 0.0f)));
             Vector3 forward(matrix->TransformDirection(Vector3(0.0f, 0.0f, -1.0f)));
-            *rotation = fn_8040F5F4(&forward, &up, 2);
+            *rotation = fn_8040F5F4(&forward, &up, ROTATE_ORDER_ZXY);
         }
     }
 }
@@ -178,7 +178,7 @@ void AirBolt::UpdateWeaponMatrices() {
 
     Vector3 position(fn_8040FB08(m_model->GetFrameMatrix(0)));
 
-    m_weaponMatrices[6] = fn_8040FFBC(Matrix34::Translation(position), &rotation, 2);
+    m_weaponMatrices[6] = fn_8040FFBC(Matrix34::Translation(position), &rotation, ROTATE_ORDER_ZXY);
     m_weaponMatrices[6].RotateY(DegreesToRadians(180.0f));
     if (m_weapon.get() != 0 && m_weapon->GetTargetCount() <= 0) {
         for (int i = 0; i < 6; ++i) {

@@ -138,7 +138,7 @@ ElecCircuitEntrance::ElecCircuitEntrance(Task *parent, SetAdapter *owner) : Gadg
                                       "ElecCircuitEntrance");
 
     boost::shared_ptr<CharaColliBase> probe = WorldSingleton::Instance()->fn_800C7A84(
-        m_charInfo, 7.5f, 20.0f, 0x40000, 10, 0, lbl_805E07A0, s_probeRotation, 0);
+        m_charInfo, 7.5f, 20.0f, 0x40000, 10, 0, lbl_805E07A0, s_probeRotation, ROTATE_ORDER_XYZ);
     field_0x3C = fn_8015B8C4(probe);
 
     field_0x3C->field_0x0 =
@@ -172,8 +172,8 @@ void ElecCircuitEntrance::DrawDebug() {
         fn_801F8040(&position.x, &position.z, m_charInfo->m_rotation.y, -10.0f);
         position += m_charInfo->m_position;
 
-        DrawDebugCapsule(position, UnkRotation3(0.0f, m_charInfo->m_rotation.y, 0.0f), 0, 10.0f,
-                         3.75f);
+        DrawDebugCapsule(position, UnkRotation3(0.0f, m_charInfo->m_rotation.y, 0.0f),
+                         ROTATE_ORDER_XYZ, 10.0f, 3.75f);
     }
 }
 

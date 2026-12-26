@@ -282,9 +282,9 @@ float UnkDeadStripped_800CF83C() {
 EggCannon::EggCannon(u32 index, EggFleet *fleet)
     : m_index(index), m_fleet(fleet), m_yaw(0.0f), m_pitch(0.0f) {
     m_baseInfo = CreateGadgetCharInfo(CharInfo::ID_EGG_CANNON, CharInfo::CATEGORY_GADGET);
-    m_baseInfo->m_rotateOrder = 1;
+    m_baseInfo->m_rotateOrder = ROTATE_ORDER_YXZ;
     m_barrelInfo = CreateGadgetCharInfo(CharInfo::ID_EGG_CANNON, CharInfo::CATEGORY_GADGET);
-    m_barrelInfo->m_rotateOrder = 1;
+    m_barrelInfo->m_rotateOrder = ROTATE_ORDER_YXZ;
 
     m_baseModel = CreateGadgetModelInfo(RESOURCE_STAGE_GADGET, "EGGFLEET.BIN");
     m_baseModel->CreateModel("CannonBase", 0);
@@ -489,7 +489,7 @@ EggFleet::EggFleet(FleetHolder *holder, SetAdapter *owner)
     : field_0x4(holder), field_0x8(owner), field_0x34(0), field_0x3C(0.0f), field_0x44(0.0f) {
     field_0x0 = &lbl_80522CC8[field_0x4->m_params.kind];
     field_0xC = CreateGadgetCharInfo(CharInfo::ID_EGG_FLEET, CharInfo::CATEGORY_GADGET);
-    field_0xC->m_rotateOrder = 1;
+    field_0xC->m_rotateOrder = ROTATE_ORDER_YXZ;
     fn_800CCE5C(owner);
     if (owner->m_adapterState == 0) {
         EggFleetData *data = new EggFleetData;
@@ -828,7 +828,7 @@ void EggFleet::fn_800CC130() {
     UnkRotation3 rotation;
     field_0x8->GetPosition(&position);
     field_0x8->GetRotation(&rotation);
-    DrawDebugCylinder(position, UnkRotation3(0.5f * lbl_805FAD38, 0.0f, 0.0f), 0,
+    DrawDebugCylinder(position, UnkRotation3(0.5f * lbl_805FAD38, 0.0f, 0.0f), ROTATE_ORDER_XYZ,
                       field_0x4->m_params.rangeHeight, field_0x4->m_params.rangeR);
 
     Vector3 direction(0.0f, 0.0f, 1.0f);

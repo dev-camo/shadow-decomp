@@ -19,7 +19,7 @@
 using Sonicteam::System::Geometry::Line;
 
 UnkCapsule_80030A5C::UnkCapsule_80030A5C(const Vector3 &center, const UnkRotation3 &rotation,
-                                         int order, float halfLength, float radius)
+                                         RotateOrder order, float halfLength, float radius)
     : m_center(ToRwV3d(center)), m_halfLength(halfLength), m_radius(radius), m_rotation(rotation),
       m_order(order) {}
 
@@ -28,7 +28,7 @@ namespace System {
 namespace Range {
 
 RangeCapsule::RangeCapsule(const UnkRangeDesc_80037668 &desc, const Vector3 *position,
-                           const UnkRotation3 *rotation, int order,
+                           const UnkRotation3 *rotation, RotateOrder order,
                            boost::weak_ptr<CharaColli::CharaColliBase> owner)
     : RangeBase(2, *position, desc.field_0x8, desc.field_0xC, owner),
       m_capsule(*static_cast<const UnkCapsule_80030A5C *>(desc.shape.data)) {
@@ -404,11 +404,12 @@ bool RangeCapsule::UnkSlot13(const UnkSphere_80021C04 *sphere, Vector3 *motion,
                        m_capsule.GetHalfLength());
 }
 
-void RangeCapsule::UnkSlot18(const Vector3 *position, const UnkRotation3 *rotation, int arg2) {
+void RangeCapsule::UnkSlot18(const Vector3 *position, const UnkRotation3 *rotation,
+                             RotateOrder order) {
     m_world = Matrix34::Translation(*position);
-    fn_8001E070(&m_world, rotation, arg2);
+    fn_8001E070(&m_world, rotation, order);
     m_world *= Matrix34::Translation(UnkSlot1());
-    fn_8001E070(&m_world, UnkSlot2(), UnkSlot3());
+    fn_8001E070(&m_world, UnkSlot2(), GetRotateOrder());
     field_0x4.x = m_world.At(0, 3);
     field_0x4.y = m_world.At(1, 3);
     field_0x4.z = m_world.At(2, 3);
@@ -418,7 +419,7 @@ void RangeCapsule::UnkSlot18(const Vector3 *position, const UnkRotation3 *rotati
 
 void RangeCapsule::UnkSlot19(const Matrix34 *matrix) {
     m_world = *matrix * Matrix34::Translation(UnkSlot1());
-    fn_8001E070(&m_world, UnkSlot2(), UnkSlot3());
+    fn_8001E070(&m_world, UnkSlot2(), GetRotateOrder());
     field_0x4.x = m_world.At(0, 3);
     field_0x4.y = m_world.At(1, 3);
     field_0x4.z = m_world.At(2, 3);
@@ -446,7 +447,7 @@ void RangeCapsule::UnkSlot7(const Vector3 *vector) {
     UnkSlot5(&center);
     if (field_0x24.lock()) {
         CharaColli::CharaColliBase *owner = field_0x24.lock().get();
-        UnkSlot18(owner->GetPosition(), owner->UnkSlot4(), owner->UnkSlot7());
+        UnkSlot18(owner->GetPosition(), owner->UnkSlot4(), owner->GetRotateOrder());
     } else {
         fn_8002F5BC();
     }
@@ -846,7 +847,7 @@ void RangeCapsule::UnkSlot6(const UnkRotation3 *rotation) {
     UnkSlot21();
     if (field_0x24.lock()) {
         CharaColli::CharaColliBase *owner = field_0x24.lock().get();
-        UnkSlot18(owner->GetPosition(), owner->UnkSlot4(), owner->UnkSlot7());
+        UnkSlot18(owner->GetPosition(), owner->UnkSlot4(), owner->GetRotateOrder());
     }
 }
 
@@ -855,11 +856,11 @@ void RangeCapsule::UnkSlot5(const Vector3 *center) {
     UnkSlot21();
     if (field_0x24.lock()) {
         CharaColli::CharaColliBase *owner = field_0x24.lock().get();
-        UnkSlot18(owner->GetPosition(), owner->UnkSlot4(), owner->UnkSlot7());
+        UnkSlot18(owner->GetPosition(), owner->UnkSlot4(), owner->GetRotateOrder());
     }
 }
 
-int RangeCapsule::UnkSlot3() {
+RotateOrder RangeCapsule::GetRotateOrder() {
     return m_capsule.m_order;
 }
 
@@ -875,7 +876,7 @@ UnkRotation3 RangeCapsule::UnkSlot0() {
     if (!field_0x24.expired()) {
         boost::shared_ptr<CharaColli::CharaColliBase> owner(field_0x24);
         owner->UnkSlot29();
-        return fn_80029418(&m_world, owner->UnkSlot7());
+        return fn_80029418(&m_world, owner->GetRotateOrder());
     }
     return fn_80029418(&m_world, m_capsule.m_order);
 }

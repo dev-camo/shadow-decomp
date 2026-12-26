@@ -38,7 +38,7 @@ AttackObject::AttackObject(const AttackObjectParams &params) : m_params(params) 
 
     if (m_params.field_0x4 != 0) {
         m_probe = WorldSingleton::Instance()->fn_800C86A8(m_params.field_0x4, m_position,
-                                                          m_rotation, m_params.field_0x8,
+                                                          m_rotation, m_params.rotateOrder,
                                                           m_params.field_0xC, 0, lbl_805EE698);
 
         if (m_probe) {

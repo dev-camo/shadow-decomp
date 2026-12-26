@@ -3,6 +3,7 @@
 
 #include "Game/CharaColliAttack.h"
 #include "Game/CharaColliBase.h"
+#include "Game/RotateOrder.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/shared_ptr.hpp"
 #include <dolphin/types.h>
@@ -17,11 +18,11 @@ struct AttackObjectParams {
     /* Defined in the struct: the original's copy (0x801910D4, USA) follows BkWingLarge's static
      * initializer. The parameters follow the fields in order; the position and rotation are taken
      * by value (the caller copies both). */
-    AttackObjectParams(float time, void *collision, int arg8, int argC, float arg10, int arg14,
-                       int arg18, int arg1C, Vector3 position, UnkRotation3 rotation) {
+    AttackObjectParams(float time, void *collision, RotateOrder order, int argC, float arg10,
+                       int arg14, int arg18, int arg1C, Vector3 position, UnkRotation3 rotation) {
         field_0x0 = time;
         field_0x4 = collision;
-        field_0x8 = arg8;
+        rotateOrder = order;
         field_0xC = argC;
         field_0x10 = arg10;
         field_0x14 = arg14;
@@ -37,7 +38,7 @@ struct AttackObjectParams {
     /* The collision data for the probe: the constructor creates m_probe from it with fn_800C86A8
      * when it is not null. */
     /* 0x04 */ void *field_0x4;
-    /* 0x08 */ int field_0x8;    /* fn_800C86A8's arg4 */
+    /* 0x08 */ RotateOrder rotateOrder;
     /* 0x0C */ int field_0xC;    /* fn_800C86A8's arg5 */
     /* 0x10 */ float field_0x10; /* arg1 of the attack object's fn_80054DD0 */
     /* 0x14 */ int field_0x14;   /* arg0 of the attack object's fn_80054DD0 */
@@ -64,7 +65,7 @@ class AttackObject {
      * field_0x0 is replaced with 1/60. Clears the timer and field_0x70 to field_0x74 and sets both
      * positions to m_params.field_0x20 and both rotations to m_params.field_0x2C. When
      * m_params.field_0x4 is not null, the probe is created from it at m_position and m_rotation
-     * (fn_800C86A8 with field_0x8 and field_0xC) for the character info lbl_805EE698. When the
+     * (fn_800C86A8 with rotateOrder and field_0xC) for the character info lbl_805EE698. When the
      * probe exists and its attack object (fn_800C4374) locks, the attack object gets the callbacks
      * fn_80198EB8 and fn_80198EB4 (fn_80054DD0 with field_0x14, field_0x10 and field_0x18) and,
      * unless field_0x1C is 6, fn_80198E80 (fn_80096B64 with field_0x1C). */

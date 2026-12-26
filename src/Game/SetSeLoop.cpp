@@ -152,14 +152,15 @@ void SetSeLoop::CreateCollision() {
     case 1: {
         Vector3 halfExtents(m_params.colliParam0, m_params.colliParam1, m_params.colliParam2);
 
-        m_probe = WorldSingleton::Instance()->fn_800C7C34(m_charInfo, halfExtents, 0x50100, 0x10, 0,
-                                                          lbl_805E07A0, lbl_805E07B8, 0);
+        m_probe =
+            WorldSingleton::Instance()->fn_800C7C34(m_charInfo, halfExtents, 0x50100, 0x10, 0,
+                                                    lbl_805E07A0, lbl_805E07B8, ROTATE_ORDER_XYZ);
         break;
     }
     case 3:
-        m_probe = WorldSingleton::Instance()->fn_800C7A84(m_charInfo, m_params.colliParam2,
-                                                          m_params.colliParam0, 0x50100, 0x10, 0,
-                                                          lbl_805E07A0, lbl_805E07B8, 0);
+        m_probe = WorldSingleton::Instance()->fn_800C7A84(
+            m_charInfo, m_params.colliParam2, m_params.colliParam0, 0x50100, 0x10, 0, lbl_805E07A0,
+            lbl_805E07B8, ROTATE_ORDER_XYZ);
         break;
     default:
         m_probe.reset();
@@ -183,12 +184,14 @@ void SetSeLoop::DrawRange() {
             Vector3 halfSize(m_params.colliParam0, m_params.colliParam1,
                              m_params.colliParam2 * m_params.dampingRate);
 
-            DrawDebugBox(m_charInfo->m_position, halfSize, m_charInfo->m_rotation, color, 2);
+            DrawDebugBox(m_charInfo->m_position, halfSize, m_charInfo->m_rotation, color,
+                         ROTATE_ORDER_ZXY);
             break;
         }
         case 3:
-            DrawDebugCylinder(m_charInfo->m_position, m_charInfo->m_rotation, color, 2,
-                              m_params.colliParam2 * m_params.dampingRate, m_params.colliParam0);
+            DrawDebugCylinder(m_charInfo->m_position, m_charInfo->m_rotation, color,
+                              ROTATE_ORDER_ZXY, m_params.colliParam2 * m_params.dampingRate,
+                              m_params.colliParam0);
             break;
         }
     }

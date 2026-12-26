@@ -4148,9 +4148,9 @@ void stMtnRequestMotion(_stMtnPlayWork *control, int id, unsigned short motionId
     player->stateFlags |= MOTION_PLAYER_STATE_8000;
 }
 
-/* Sets the position and the rotation (angles) of the control, and its matrix to the rotation: the
- * angles are applied about z, y and x, or about y, x and z when
- * rotationOrder is 1. A null rotation stops after the position. */
+/* Sets the position and the rotation (angles) of the control, and its matrix to the rotation.
+ * rotationOrder is not a RotateOrder: the rotation turns a vector in the order ROTATE_ORDER_ZXY for
+ * 1 and ROTATE_ORDER_XYZ for every other value. A null rotation stops after the position. */
 void stMtnSetPositionAndRotation(_stMtnPlayWork *control, const Vector3 *position,
                                  const Vector3 *rotation, int rotationOrder) {
     if (control == 0) {

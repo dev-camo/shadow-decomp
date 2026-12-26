@@ -324,8 +324,9 @@ void CityLaser::SetState(int state) {
         Vector3 offset(0.0f, halfLength, 0.0f);
         UnkRotation3 rotation(fn_8000AB90(90.0f), 0.0f, 0.0f);
 
-        m_probe = WorldSingleton::Instance()->fn_800C7A84(m_charInfo, halfLength, s_beamRadius,
-                                                          0x40000, 15, 0, offset, rotation, 0);
+        m_probe =
+            WorldSingleton::Instance()->fn_800C7A84(m_charInfo, halfLength, s_beamRadius, 0x40000,
+                                                    15, 0, offset, rotation, ROTATE_ORDER_XYZ);
         SwitchManager::Instance()->SetState(m_comId, 1);
         SpawnBomb(&m_charInfo->m_position);
         UpdateModelMatrix();
@@ -362,14 +363,14 @@ void CityLaser::DrawRange() {
     float halfLength = 0.5f * s_beamLength;
     Vector3 up(0.0f, halfLength, 0.0f);
     UnkRotation3 rotation(fn_8000AB90(90.0f), 0.0f, 0.0f);
-    DrawDebugCylinder(m_charInfo->m_position + up, rotation, ColorARGB(0xC0, 0xFF, 0xFF, 0), 0,
-                      halfLength, s_beamRadius);
+    DrawDebugCylinder(m_charInfo->m_position + up, rotation, ColorARGB(0xC0, 0xFF, 0xFF, 0),
+                      ROTATE_ORDER_XYZ, halfLength, s_beamRadius);
 
     halfLength = 0.5f * s_hitHeight;
     Vector3 hitUp(0.0f, halfLength, 0.0f);
     UnkRotation3 hitRotation(fn_8000AB90(90.0f), 0.0f, 0.0f);
-    DrawDebugCylinder(m_charInfo->m_position + hitUp, hitRotation, ColorARGB(0x80, 0, 0, 0xFF), 0,
-                      halfLength, s_hitRadius);
+    DrawDebugCylinder(m_charInfo->m_position + hitUp, hitRotation, ColorARGB(0x80, 0, 0, 0xFF),
+                      ROTATE_ORDER_XYZ, halfLength, s_hitRadius);
 }
 
 CityLaserHolder::CityLaserHolder(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {

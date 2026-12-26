@@ -1,6 +1,7 @@
 #ifndef GAME_CHARACOLLIBASE_H
 #define GAME_CHARACOLLIBASE_H
 
+#include "Game/RotateOrder.h"
 #include "Game/UnkWorldProbe_80021FE4.h"
 #include "Game/fn_8040_vector_types.h"
 #include <dolphin/types.h>
@@ -75,12 +76,12 @@ class CharaColliBase {
     /* Returns the vector that the selected range's function at vtable offset 0xC returns, or the
      * vector at 0x805E07A0 when there is no such range (0x80037418). */
     virtual Vector3 UnkSlot6(u32 selector);
-    /* Returns 0 in this class and in CharaColliBaseCharInfo. Defined in the class: its kept copy
-     * (0x80028F5C) follows RangeBase::fn_80028ECC, the first function in the link that calls it,
-     * which is where this compiler places the copy of an inline function that a function
-     * refers to. */
-    virtual int UnkSlot7() {
-        return 0;
+    /* The order of slot 4's rotation (name inferred); ROTATE_ORDER_XYZ in this class and in
+     * CharaColliBaseCharInfo. Defined in the class: its kept copy (0x80028F5C) follows
+     * RangeBase::GetOwnerRotateOrder, the first function in the link that calls it, which is where
+     * this compiler places the copy of an inline function that a function refers to. */
+    virtual RotateOrder GetRotateOrder() {
+        return ROTATE_ORDER_XYZ;
     }
     /* The range with the given index (the loop at 0x800C2188 passes indices below slot 0's count;
      * 0x800C20B8 selects that element of its list). The base implementation passes 0 for the
@@ -193,15 +194,15 @@ class CharaColliBase {
                            UnkProbeHit_8001E9BC **otherHit) = 0;
     virtual void UnkSlot31() = 0;
 
-    /* Creates the range that desc describes at position and rotation (behaviour inferred; name
-     * not recovered): a RangeSphere, RangeBox, RangeCapsule, RangeCylinder or RangePlane for the
-     * values 0 to 4 of desc's word at 0x0, null for another value. For a supported value it skips
-     * the construction and returns null when the allocation fails (0x800376C0-0x800376C8 for the
+    /* Creates the range that desc describes at position and rotation (behaviour inferred; name not
+     * recovered): a RangeSphere, RangeBox, RangeCapsule, RangeCylinder or RangePlane for the values
+     * 0 to 4 of desc's word at 0x0, null for another value. For a supported value it skips the
+     * construction and returns null when the allocation fails (0x800376C0-0x800376C8 for the
      * sphere, the same test for the other four). This object is passed but not used. CharaColliBody
-     * passes 0 as arg3 and CharaColliGeneral the constructor argument that it stores at 0x58. The
-     * bytes do not distinguish pointer from reference parameters. */
+     * passes ROTATE_ORDER_XYZ and CharaColliGeneral the order that its constructor gets. The bytes
+     * do not distinguish pointer from reference parameters. */
     Range::RangeBase *fn_80037668(const UnkRangeDesc_80037668 *desc, const Vector3 &position,
-                                  const UnkRotation3 &rotation, int arg3);
+                                  const UnkRotation3 &rotation, RotateOrder order);
 
     /* The list of the objects the probe touched (name inferred). */
     Collision::CollisionResultList *GetHits() {

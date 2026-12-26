@@ -76,7 +76,7 @@ void CharaColliMovePose::Sample(const CharaColliMoveRecord &record) {
             record.m_range->fn_80028CA4();
             m_position = record.m_range->field_0x4;
             m_rotation = record.m_range->UnkSlot0();
-            m_rotateOrder = record.m_range->fn_80028ECC();
+            m_rotateOrder = record.m_range->GetOwnerRotateOrder();
         }
     } else if (!record.m_charInfo.expired()) {
         boost::shared_ptr<CharInfo> info = record.m_charInfo.lock();

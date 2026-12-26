@@ -55,7 +55,7 @@ StoneStatue::StoneStatue(Task *parent, SetAdapter *owner)
     m_name = s_name;
 
     m_charInfo = CreateGadgetCharInfo(CharInfo::ID_STONE_STATUE, CharInfo::CATEGORY_GADGET);
-    m_charInfo->m_rotateOrder = 1;
+    m_charInfo->m_rotateOrder = ROTATE_ORDER_YXZ;
 
     if (owner->m_adapterState == 0) {
         owner->SetState(new StoneStatueSetState);
@@ -290,7 +290,7 @@ void StoneStatue::DrawRange() {
 
     UnkRotation3 rotation(0.5f * lbl_805FAD38, 0.0f, 0.0f);
 
-    DrawDebugCylinder(center, rotation, 0, halfHeight, m_params.rangeRadius);
+    DrawDebugCylinder(center, rotation, ROTATE_ORDER_XYZ, halfHeight, m_params.rangeRadius);
 }
 
 static GadgetParamInfo s_paramInfo[] = {

@@ -200,7 +200,7 @@ void Elevator::ResetFromOwner(SetAdapter *owner) {
     Vector3 center(m_charInfo->m_position);
     UnkRotation3 rotation = m_charInfo->m_rotation;
     rotation.x += DegreesToRadians(90.0f);
-    DrawDebugCylinder(center, rotation, 0, 10.0f, m_params.range);
+    DrawDebugCylinder(center, rotation, ROTATE_ORDER_XYZ, 10.0f, m_params.range);
 
     m_model->DrawDebug();
 }

@@ -6,6 +6,7 @@
 #include "Game/ExternalMotion.h"
 #include "Game/PlayerMotion.h"
 #include "Game/PlayerPath.h"
+#include "Game/RotateOrder.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/weak_ptr.hpp"
 #include <dolphin/types.h>
@@ -162,21 +163,21 @@ class UseCommand : public CharCommand {
 };
 CHECK_SIZEOF(UseCommand, 0x24);
 
-/* Sets the rotation of the character info (inferred from the name): the constructor at
- * 0x800B81F8 passes 3 as the command id and its last argument to the base constructor, copies the
- * vector to 0x14 and stores order at 0x20. The vector is taken by const reference (inferred): the
- * Spring gadget builds it into an argument temporary after the allocation, from fn_8040F364's
- * result. The DashPanel and DashRing gadgets pass the angles that fn_8040F5F4 returns for order 2,
- * and 2, and the Spring gadget passes 2 as well. */
+/* Sets the rotation of the character info (inferred from the name): the constructor at 0x800B81F8
+ * passes 3 as the command id and its last argument to the base constructor, copies the vector to
+ * 0x14 and stores order at 0x20. The vector is taken by const reference (inferred): the Spring
+ * gadget builds it into an argument temporary after the allocation, from fn_8040F364's result. The
+ * DashPanel and DashRing gadgets pass the angles that fn_8040F5F4 returns for ROTATE_ORDER_ZXY and
+ * that order, which the Spring gadget passes as well. */
 class SetAngleCommand : public CharCommand {
   public:
-    SetAngleCommand(const UnkRotation3 &angles, int order, int priority);
+    SetAngleCommand(const UnkRotation3 &angles, RotateOrder order, int priority);
     virtual void fn_801D9CFC(boost::weak_ptr<CharInfo> receiver); /* 0x801DBBFC */
     virtual std::string fn_801D9CB0() const;                      /* 0x801DBB70 */
     virtual const char *fn_801D9CA8() const;                      /* 0x801DBB64 */
 
     /* 0x14 */ UnkRotation3 m_angles;
-    /* 0x20 */ int m_order;
+    /* 0x20 */ RotateOrder m_order;
 };
 CHECK_SIZEOF(SetAngleCommand, 0x24);
 

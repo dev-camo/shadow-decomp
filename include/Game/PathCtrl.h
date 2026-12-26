@@ -7,6 +7,7 @@
 #include <vector>
 #include "Game/Callback.h"
 #include "Game/Plane.h"
+#include "Game/RotateOrder.h"
 #include "Game/Singleton.h"
 #include "Game/AllocateMemory.h"
 #include "Game/fn_8040_vector_types.h"
@@ -469,18 +470,19 @@ class UnkPathManager_8001B494
      * field_0xC and arg8), then calls UpdateStartDistances on every link record whose field_0x38 is
      * clear and UpdateJointRotations on every link record (behaviour from its body). */
     void LoadTransformedPaths(const SonicteamUSA::System::UnkPathPoints_80016AAC *const *resources,
-                              const Vector3 *position, UnkRotation3 rotation, int rotationOrder,
-                              SonicteamUSA::System::PathCtrl *path, const Plane &mirror,
+                              const Vector3 *position, UnkRotation3 rotation,
+                              RotateOrder rotateOrder, SonicteamUSA::System::PathCtrl *path,
+                              const Plane &mirror,
                               bool (*filter)(const UnkPathFilterRecord_8001CDA0 *record), int arg8);
     /* Copies the point record resource (a path file's payload: the record followed by its points)
      * into a new record owned by its path data, moves the points to position and rotation (in the
-     * axis order rotationOrder, as fn_8001E070 takes it), mirrors them in the plane when its normal
-     * is not zero, recomputes the segment flags and the box, and creates the path with
-     * RegisterPath, putting path on its start (behaviour from its body). The GrindGadget passes
-     * lbl_80570B50. */
+     * order rotateOrder), mirrors them in the plane when its normal is not zero, recomputes the
+     * segment flags and the box, and creates the path with RegisterPath, putting path on its start
+     * (behaviour from its body). The GrindGadget passes lbl_80570B50. */
     void LoadTransformedPath(const SonicteamUSA::System::UnkPathPoints_80016AAC *resource,
-                             const Vector3 *position, UnkRotation3 rotation, int rotationOrder,
-                             SonicteamUSA::System::PathCtrl *path, const Plane &mirror);
+                             const Vector3 *position, UnkRotation3 rotation,
+                             RotateOrder rotateOrder, SonicteamUSA::System::PathCtrl *path,
+                             const Plane &mirror);
     /* Creates a path with RegisterPath for each point record of the null-terminated list
      * pointsList, then calls UpdateStartDistances on every link record whose field_0x38 is clear
      * and UpdateJointRotations on every link record (behaviour from its body). */

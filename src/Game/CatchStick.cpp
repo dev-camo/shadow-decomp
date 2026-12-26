@@ -93,7 +93,8 @@ CatchStick::CatchStick(Task *parent, SetAdapter *owner) : Gadget(parent, owner) 
     ReadOwner(m_owner);
 
     boost::shared_ptr<CharaColliBase> probe = WorldSingleton::Instance()->fn_800C78D4(
-        m_charInfo, 0x40000, 10, 0, lbl_805E07A0, lbl_805E07B8, 0, 0.5f * m_length, 2.0f);
+        m_charInfo, 0x40000, 10, 0, lbl_805E07A0, lbl_805E07B8, ROTATE_ORDER_XYZ, 0.5f * m_length,
+        2.0f);
 
     m_handle = fn_8015B8C4(probe);
     m_handle->field_0x0 =

@@ -86,9 +86,9 @@ RainEffect::RainEffect(Task *parent, SetAdapter *owner) : Gadget(parent, owner),
 
     Vector3 halfExtents(m_params.width, m_params.height, m_params.depth);
 
-    m_probe =
-        WorldSingleton::Instance()->fn_800C7D04(m_position, halfExtents, m_rotation, 0, 0, 0xE, 0,
-                                                lbl_805EE698, lbl_805E07A0, lbl_805E07B8, 0);
+    m_probe = WorldSingleton::Instance()->fn_800C7D04(m_position, halfExtents, m_rotation,
+                                                      ROTATE_ORDER_XYZ, 0, 0xE, 0, lbl_805EE698,
+                                                      lbl_805E07A0, lbl_805E07B8, ROTATE_ORDER_XYZ);
 }
 
 RainEffect::~RainEffect() {

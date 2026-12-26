@@ -130,7 +130,7 @@ class UnkModel_8006465C {
     void Update(float dt);
     /* Sets the root frame matrix from matrix and syncs parts (USA 0x80064410; inferred). */
     void SetMatrix(const Matrix34 *matrix);
-    /* Sets the root frame transform from position and Y/X/Z Euler rotation and syncs parts
+    /* Sets the root frame transform from position and rotation (ROTATE_ORDER_ZXY) and syncs parts
      * (USA 0x800644DC; inferred). */
     void SetTransform(const Vector3 *position, const UnkRotation3 *rotation);
 

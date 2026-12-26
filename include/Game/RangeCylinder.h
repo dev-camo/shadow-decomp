@@ -2,6 +2,7 @@
 #define GAME_RANGECYLINDER_H
 
 #include "Game/RangeBase.h"
+#include "Game/RotateOrder.h"
 #include "Game/UnkCylinder_80034854.h"
 #include "Game/UnkWorldProbe_80021FE4.h"
 #include "Game/UnkWorld_80021B08.h"
@@ -26,18 +27,18 @@ class RangeCylinder : public RangeBase {
      * (position, rotation, order) and UnkSlot20 (0x80034730; parameter names inferred).
      * desc.shape.data must point to a UnkCylinder_80034854, unchecked. */
     RangeCylinder(const UnkRangeDesc_80037668 &desc, const Vector3 *position,
-                  const UnkRotation3 *rotation, int order,
+                  const UnkRotation3 *rotation, RotateOrder order,
                   boost::weak_ptr<CharaColli::CharaColliBase> owner);
 
-    /* The world matrix's rotation angles, in the owner's order (its UnkSlot7) after calling
-     * the owner's UnkSlot29, or in the cylinder's own order when the owner no longer exists. */
+    /* The world matrix's rotation angles, in the owner's rotate order after calling the owner's
+     * UnkSlot29, or in the cylinder's own order when the owner no longer exists. */
     virtual UnkRotation3 UnkSlot0();
     /* The cylinder's centre as a vector. */
     virtual Vector3 UnkSlot1();
     /* The cylinder's rotation. */
     virtual const UnkRotation3 *UnkSlot2();
-    /* The cylinder's rotation order (the word at 0x20 of the cylinder). */
-    virtual int UnkSlot3();
+    /* The cylinder's rotate order (name inferred). */
+    virtual RotateOrder GetRotateOrder();
     /* Stores the radius through out0 and the half length through out2, each when not null; out1
      * is not used. */
     virtual void UnkSlot4(float *out0, float *out1, float *out2);
@@ -77,7 +78,8 @@ class RangeCylinder : public RangeBase {
     /* Rebuilds the world matrix from the cylinder's centre and rotation placed at position and
      * rotation in the given order, stores its translation in RangeBase's vector at 0x4 and its
      * inverse at 0x80, then updates the axis (fn_8003286C). */
-    virtual void UnkSlot18(const Vector3 *position, const UnkRotation3 *rotation, int arg2);
+    virtual void UnkSlot18(const Vector3 *position, const UnkRotation3 *rotation,
+                           RotateOrder order);
     /* As UnkSlot18, with matrix in place of the position and rotation. matrix must be non-null,
      * unchecked. */
     virtual void UnkSlot19(const Matrix34 *matrix);

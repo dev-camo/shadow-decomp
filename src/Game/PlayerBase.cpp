@@ -35,7 +35,7 @@ PlayerBase::PlayerBase(Category category, UnkCharacterId character, const char *
     m_category = category;
     SetName(name);
     m_character = character;
-    m_rotateOrder = 2;
+    m_rotateOrder = ROTATE_ORDER_ZXY;
     m_invincibleCount = 0;
     m_unlimitedBulletCount = 0;
     m_ignoreInputCount = 0;

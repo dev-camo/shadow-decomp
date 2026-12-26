@@ -45,18 +45,18 @@ void CharaColliBase::UnkSlot2(u32 selector) {
  * failure returns null. desc must not be null (unchecked). */
 Range::RangeBase *CharaColliBase::fn_80037668(const UnkRangeDesc_80037668 *desc,
                                               const Vector3 &position, const UnkRotation3 &rotation,
-                                              int arg3) {
+                                              RotateOrder order) {
     switch (desc->shape.kind) {
     case 0:
         return new Range::RangeSphere(*desc, &position, g_emptyOwner);
     case 1:
-        return new Range::RangeBox(*desc, &position, &rotation, arg3, g_emptyOwner);
+        return new Range::RangeBox(*desc, &position, &rotation, order, g_emptyOwner);
     case 2:
-        return new Range::RangeCapsule(*desc, &position, &rotation, arg3, g_emptyOwner);
+        return new Range::RangeCapsule(*desc, &position, &rotation, order, g_emptyOwner);
     case 3:
-        return new Range::RangeCylinder(*desc, &position, &rotation, arg3, g_emptyOwner);
+        return new Range::RangeCylinder(*desc, &position, &rotation, order, g_emptyOwner);
     case 4:
-        return new Range::RangePlane(*desc, &position, &rotation, arg3, g_emptyOwner);
+        return new Range::RangePlane(*desc, &position, &rotation, order, g_emptyOwner);
     default:
         return NULL;
     }

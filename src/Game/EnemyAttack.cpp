@@ -48,8 +48,8 @@ void EnemyAttack::CreateCollision(const EnemyAttackParams &params) {
 
     /* One range and the terminating entry: fn_800C86A8 takes the single-range path. */
     UnkRangeDesc_80037668 ranges[2] = {{{params.shape.kind, params.shape.data}, 0x40000}};
-    m_colli = WorldSingleton::Instance()->fn_800C86A8(ranges, lbl_805E07A0, lbl_805E07B8, 2, 6, 0,
-                                                      params.owner);
+    m_colli = WorldSingleton::Instance()->fn_800C86A8(ranges, lbl_805E07A0, lbl_805E07B8,
+                                                      ROTATE_ORDER_ZXY, 6, 0, params.owner);
     m_attack = WorldSingleton::Instance()->fn_800C4374(m_colli);
 
     if (boost::shared_ptr<CharaColliAttack> attack = m_attack.lock()) {

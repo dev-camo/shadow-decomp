@@ -117,7 +117,7 @@ static void AimNinjaArm(_stMtnCallbackParam *data) {
     Vector3 position(fn_8040FB08(&node));
     Vector2 angles(0.0f, 0.0f);
     Matrix34 body;
-    body = fn_8018F870(fn_8017C684(ninja), 0);
+    body = fn_8018F870(fn_8017C684(ninja), ROTATE_ORDER_XYZ);
     if (ninja->IsAttackingTarget()) {
         Vector3 target(ninja->m_control->fn_80196628(-1.0f));
         fn_8040FA20(&body, position);

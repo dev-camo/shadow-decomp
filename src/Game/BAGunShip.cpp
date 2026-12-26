@@ -75,7 +75,8 @@ BAGunShip::BAGunShip(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
         Vector3 offset(0.0f, 0.0f, 0.0f);
         UnkRotation3 rotation(fn_8000AB90(90.0f), 0.0f, 0.0f);
         boost::shared_ptr<CharaColliBase> probe = WorldSingleton::Instance()->fn_800C7A84(
-            m_charInfo, m_params.height, m_params.radius, 0x40100, 10, 0, offset, rotation, 0);
+            m_charInfo, m_params.height, m_params.radius, 0x40100, 10, 0, offset, rotation,
+            ROTATE_ORDER_XYZ);
 
         m_handle = fn_8015B8C4(probe);
         m_handle->field_0x0 = GadgetColliDetectCallback(boost::bind(&BAGunShip::OnHit, this, _1));

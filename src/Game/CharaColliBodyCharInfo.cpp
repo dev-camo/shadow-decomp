@@ -40,8 +40,8 @@ void CharaColliBodyCharInfo::UnkSlot32() {
         field_0x28 = 1;
     }
 
-    if (charInfo->m_rotateOrder != field_0x58) {
-        field_0x58 = charInfo->m_rotateOrder;
+    if (charInfo->m_rotateOrder != m_rotateOrder) {
+        m_rotateOrder = charInfo->m_rotateOrder;
         field_0x28 = 1;
     }
 }

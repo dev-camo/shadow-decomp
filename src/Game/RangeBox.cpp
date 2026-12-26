@@ -18,7 +18,7 @@
 using Sonicteam::System::Geometry::Line;
 
 UnkBox_8002DBC8::UnkBox_8002DBC8(const Vector3 &center, const Vector3 &halfSize,
-                                 const UnkRotation3 &rotation, int order)
+                                 const UnkRotation3 &rotation, RotateOrder order)
     : m_center(ToRwV3d(center)), m_halfSize(ToRwV3d(halfSize)), m_rotation(rotation),
       m_order(order) {}
 
@@ -46,7 +46,7 @@ bool (*s_tests[])(RangeBase *range, RangeBase *other) = {RangeBox::TestSphere, R
 } // namespace
 
 RangeBox::RangeBox(const UnkRangeDesc_80037668 &desc, const Vector3 *position,
-                   const UnkRotation3 *rotation, int order,
+                   const UnkRotation3 *rotation, RotateOrder order,
                    boost::weak_ptr<CharaColli::CharaColliBase> owner)
     : RangeBase(1, *position, desc.field_0x8, desc.field_0xC, owner),
       m_box(*static_cast<const UnkBox_8002DBC8 *>(desc.shape.data)) {
@@ -595,11 +595,11 @@ bool RangeBox::UnkSlot13(const UnkSphere_80021C04 *sphere, Vector3 *motion,
     return false;
 }
 
-void RangeBox::UnkSlot18(const Vector3 *position, const UnkRotation3 *rotation, int arg2) {
+void RangeBox::UnkSlot18(const Vector3 *position, const UnkRotation3 *rotation, RotateOrder order) {
     m_world = Matrix34::Translation(*position);
-    fn_8001E070(&m_world, rotation, arg2);
+    fn_8001E070(&m_world, rotation, order);
     m_world *= Matrix34::Translation(UnkSlot1());
-    fn_8001E070(&m_world, UnkSlot2(), UnkSlot3());
+    fn_8001E070(&m_world, UnkSlot2(), GetRotateOrder());
     field_0x4.x = m_world.At(0, 3);
     field_0x4.y = m_world.At(1, 3);
     field_0x4.z = m_world.At(2, 3);
@@ -608,7 +608,7 @@ void RangeBox::UnkSlot18(const Vector3 *position, const UnkRotation3 *rotation, 
 
 void RangeBox::UnkSlot19(const Matrix34 *matrix) {
     m_world = *matrix * Matrix34::Translation(UnkSlot1());
-    fn_8001E070(&m_world, UnkSlot2(), UnkSlot3());
+    fn_8001E070(&m_world, UnkSlot2(), GetRotateOrder());
     field_0x4.x = m_world.At(0, 3);
     field_0x4.y = m_world.At(1, 3);
     field_0x4.z = m_world.At(2, 3);
@@ -629,7 +629,7 @@ void RangeBox::UnkSlot7(const Vector3 *vector) {
     UnkSlot5(&center);
     if (field_0x24.lock()) {
         CharaColli::CharaColliBase *owner = field_0x24.lock().get();
-        UnkSlot18(owner->GetPosition(), owner->UnkSlot4(), owner->UnkSlot7());
+        UnkSlot18(owner->GetPosition(), owner->UnkSlot4(), owner->GetRotateOrder());
     }
     Vector3 halfSize = fn_8002988C();
     UnkSlot8(halfSize.x * vector->x, halfSize.y * vector->y, halfSize.z * vector->z);
@@ -1082,7 +1082,7 @@ void RangeBox::UnkSlot6(const UnkRotation3 *rotation) {
     UnkSlot21();
     if (!field_0x24.expired()) {
         CharaColli::CharaColliBase *owner = field_0x24.lock().get();
-        UnkSlot18(owner->GetPosition(), owner->UnkSlot4(), owner->UnkSlot7());
+        UnkSlot18(owner->GetPosition(), owner->UnkSlot4(), owner->GetRotateOrder());
     }
 }
 
@@ -1091,11 +1091,11 @@ void RangeBox::UnkSlot5(const Vector3 *center) {
     UnkSlot21();
     if (!field_0x24.expired()) {
         CharaColli::CharaColliBase *owner = field_0x24.lock().get();
-        UnkSlot18(owner->GetPosition(), owner->UnkSlot4(), owner->UnkSlot7());
+        UnkSlot18(owner->GetPosition(), owner->UnkSlot4(), owner->GetRotateOrder());
     }
 }
 
-int RangeBox::UnkSlot3() {
+RotateOrder RangeBox::GetRotateOrder() {
     return m_box.m_order;
 }
 
@@ -1111,7 +1111,7 @@ UnkRotation3 RangeBox::UnkSlot0() {
     if (!field_0x24.expired()) {
         boost::shared_ptr<CharaColli::CharaColliBase> owner(field_0x24);
         owner->UnkSlot29();
-        return fn_80029418(&m_world, owner->UnkSlot7());
+        return fn_80029418(&m_world, owner->GetRotateOrder());
     }
     return fn_80029418(&m_world, m_box.m_order);
 }

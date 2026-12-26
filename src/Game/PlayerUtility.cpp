@@ -20,7 +20,7 @@
 #include "boost/weak_ptr.hpp"
 #include "layout_check.h"
 
-SetAngleCommand::SetAngleCommand(const UnkRotation3 &angles, int order, int priority)
+SetAngleCommand::SetAngleCommand(const UnkRotation3 &angles, RotateOrder order, int priority)
     : CharCommand(3, priority), m_angles(angles), m_order(order) {}
 
 void WarpCharacter(const boost::weak_ptr<CharInfo> &target, const Vector3 &position,
@@ -32,7 +32,7 @@ void WarpCharacter(const boost::weak_ptr<CharInfo> &target, const Vector3 &posit
             Player::Behavior::InitializeArgs(Player::Behavior::Type::Idle));
         player->ReceiveCommand(new ClrVelocityCommand(0));
         player->ReceiveCommand(new SetPositionCommand(position, 0));
-        player->ReceiveCommand(new SetAngleCommand(rotation, 2, 0));
+        player->ReceiveCommand(new SetAngleCommand(rotation, ROTATE_ORDER_ZXY, 0));
         player->ReceiveCommand(new Player::ResetCameraCommand(0));
         player->ReceiveCommand(new Player::CancelActingCommand(0));
     }

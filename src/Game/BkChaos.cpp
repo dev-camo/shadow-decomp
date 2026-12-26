@@ -440,7 +440,7 @@ static void StretchChaosArm(_stMtnCallbackParam *data) {
     chaos->m_armScales[armIndex] = scale;
     Matrix34 turn;
     turn.SetIdentity();
-    fn_8001E070(&turn, &chaos->m_armRotations[armIndex], 1);
+    fn_8001E070(&turn, &chaos->m_armRotations[armIndex], ROTATE_ORDER_YXZ);
     turn.Scale(1.0f, 1.0f, chaos->m_armScales[armIndex]);
     node *= turn;
     Matrix34ToMotionMatrix(data->matrix, &node);
@@ -648,7 +648,7 @@ void BkChaos::fn_8019B408(EnemyMotionEventArg &event) {
         case 0: {
             m_rolling = true;
             UnkCylinder_80034854 cylinder(
-                lbl_805E07A0, UnkRotation3(DegreesToRadians(90.0f), 0.0f, 0.0f), 0,
+                lbl_805E07A0, UnkRotation3(DegreesToRadians(90.0f), 0.0f, 0.0f), ROTATE_ORDER_XYZ,
                 m_bodyScale * MetersToUnits(0.5f), m_bodyScale * MetersToUnits(3.0f));
             m_attack.Request(
                 EnemyAttackParams(data[1], 1, EnemyAttackShape(3, &cylinder), fn_8017D014(this)),

@@ -139,7 +139,7 @@ const Unk801A35ACEntry lbl_805F5254[2] = {
 /* EnemyWeapon kinds by field_0x278 (0x804C8A68, USA). */
 const int lbl_804C8A68[9] = {0, 31, 8, 9, 15, 26, 24, 11, 10};
 
-Matrix34 fn_8018F870(const UnkRotation3 *rotation, int order) {
+Matrix34 fn_8018F870(const UnkRotation3 *rotation, RotateOrder order) {
     Matrix34 matrix;
     fn_800193B8(&matrix, rotation, order);
     return matrix;
@@ -184,7 +184,7 @@ static void fn_8018F630(_stMtnCallbackParam *data) {
     Vector3 position(fn_8040FB08(&node));
     Vector2 angles(0.0f, 0.0f);
     Matrix34 body;
-    body = fn_8018F870(fn_8017C684(soldier), 0);
+    body = fn_8018F870(fn_8017C684(soldier), ROTATE_ORDER_XYZ);
     if (soldier->m_aimArm && soldier->fn_8018D120()) {
         fn_8040FA20(&body, position);
         Vector3 local(body.Inverse() * soldier->Enemy::field_0x6C);

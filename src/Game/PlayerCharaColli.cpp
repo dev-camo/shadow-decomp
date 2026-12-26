@@ -756,9 +756,9 @@ CHECK_SIZEOF(PlayerCharaColliImpl, 0x2C);
 PlayerCharaColliImpl::PlayerCharaColliImpl(const boost::shared_ptr<PlayerBase> &player)
     : m_player(player), m_attackCount(0) {
     UnkWorld_80021B08 *world = WorldSingleton::Instance();
-    m_collision =
-        world->fn_800C799C(Vector3(0.0f, 0.0f, 0.0f), lbl_805E07B8, 0, 0x302, 2, 0, m_player,
-                           lbl_805E07A0, lbl_805E07B8, 0, 10.0f, 1.1f * m_player->GetRadius());
+    m_collision = world->fn_800C799C(Vector3(0.0f, 0.0f, 0.0f), lbl_805E07B8, ROTATE_ORDER_XYZ,
+                                     0x302, 2, 0, m_player, lbl_805E07A0, lbl_805E07B8,
+                                     ROTATE_ORDER_XYZ, 10.0f, 1.1f * m_player->GetRadius());
     m_attack = world->fn_800C4374(m_collision);
     boost::shared_ptr<CharaColliAttack> attack = m_attack.lock();
     if (attack) {

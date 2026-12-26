@@ -437,7 +437,7 @@ extern "C" void fn_8017777C(int size, void *arg) {
         Plane mirror(lbl_805E07A0, Vector3(1.0f, 0.0f, 0.0f));
 
         UnkPathManager_8001B494::Instance()->LoadTransformedPaths(
-            paths, &lbl_805E07A0, lbl_805E07B8, 0, 0, mirror, fn_80177860, 0);
+            paths, &lbl_805E07A0, lbl_805E07B8, ROTATE_ORDER_XYZ, 0, mirror, fn_80177860, 0);
     }
 }
 

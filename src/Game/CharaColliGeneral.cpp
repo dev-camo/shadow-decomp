@@ -13,16 +13,16 @@ using namespace SonicteamUSA::System::CharaColli;
 using namespace SonicteamUSA::System::Range;
 
 CharaColliGeneral::CharaColliGeneral(const UnkRangeDesc_80037668 *descs, const Vector3 &position,
-                                     const UnkRotation3 &rotation, int arg3, u16 arg0, u16 arg1,
-                                     boost::weak_ptr<CharInfo> owner)
+                                     const UnkRotation3 &rotation, RotateOrder order, u16 arg0,
+                                     u16 arg1, boost::weak_ptr<CharInfo> owner)
     : CharaColliBaseCharInfo(arg0, arg1, owner), m_position(position), m_rotation(rotation),
-      field_0x58(arg3), m_rangeCount(0) {
+      m_rotateOrder(order), m_rangeCount(0) {
     /* descs must end with an entry whose shape.data is null, and must not start with it:
      * UnkSlot31 below reads the first range. fn_80037668 returns null for an unknown shape kind;
      * that null would be stored and counted like a range, and UnkSlot31, called at the end of this
      * constructor, reads every range unchecked. */
     for (; descs->shape.data != 0; descs++) {
-        m_ranges.push_back(fn_80037668(descs, position, rotation, arg3));
+        m_ranges.push_back(fn_80037668(descs, position, rotation, order));
         m_rangeCount++;
     }
     UnkSlot29();
@@ -115,7 +115,7 @@ void CharaColliGeneral::UnkSlot33() {
     if (field_0x28 != 0) {
         std::list<RangeBase *>::iterator it;
         for (it = m_ranges.begin(); it != m_ranges.end(); it++) {
-            (*it)->UnkSlot18(&m_position, &m_rotation, field_0x58);
+            (*it)->UnkSlot18(&m_position, &m_rotation, m_rotateOrder);
         }
         field_0x29 = 1;
         field_0x28 = 0;
@@ -544,8 +544,8 @@ void CharaColliGeneral::SetPosition(const Vector3 &position) {
     field_0x28 = 1;
 }
 
-int CharaColliGeneral::UnkSlot7() {
-    return field_0x58;
+RotateOrder CharaColliGeneral::GetRotateOrder() {
+    return m_rotateOrder;
 }
 
 const UnkRotation3 *CharaColliGeneral::UnkSlot4() {

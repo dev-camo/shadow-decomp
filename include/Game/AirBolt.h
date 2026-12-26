@@ -29,9 +29,9 @@ class AirBolt : public BirdBase {
     explicit AirBolt(int kind);
     virtual ~AirBolt();
     /* Reads the index-0 matrix of m_model (when m_model is non-null), writing its translation to
-     * position and its order-2 Euler angles (from transformed +Y and -Z axes) to rotation when
-     * non-null. When either output is non-null, m_model->GetFrameMatrix(0) must return a valid
-     * matrix pointer. */
+     * position and its angles for ROTATE_ORDER_ZXY (from the transformed +Y and -Z axes) to
+     * rotation when non-null. When either output is non-null, m_model->GetFrameMatrix(0) must
+     * return a valid matrix pointer. */
     virtual void GetPosition(Vector3 *position, UnkRotation3 *rotation);
     /* Resets health/max-health to 20.0f, creates the model, runs BirdBase::SetupAttack, clears
      * m_flags and m_forwardAccel, and registers collision resources 0x53 and 0x54. */
@@ -69,10 +69,10 @@ class AirBolt : public BirdBase {
      * lock-on helper to be non-null when m_weapon is non-null. */
     void UpdateWeapon(float dt);
     /* Rebuilds m_weaponMatrices[6] from the index-0 model translation, the vehicle's rotation
-     * (order 2) and a 180-degree Y rotation, then copies m_weaponMatrices[6] into entries 0..5
-     * when m_weapon is non-null and m_weapon->GetTargetCount() <= 0, or copies model frames 1..6
-     * into entries 0..5 otherwise. Requires m_model (and its Impl, inner wrapper, underlying 0x6C
-     * state, and frame 0, plus frames 1..6 on the else branch) to be non-null. */
+     * (ROTATE_ORDER_ZXY) and a 180-degree Y rotation, then copies m_weaponMatrices[6] into entries
+     * 0..5 when m_weapon is non-null and m_weapon->GetTargetCount() <= 0, or copies model frames
+     * 1..6 into entries 0..5 otherwise. Requires m_model (and its Impl, inner wrapper, underlying
+     * 0x6C state, and frame 0, plus frames 1..6 on the else branch) to be non-null. */
     void UpdateWeaponMatrices();
     /* Creates a Weapon::AirBolt::AirBolt bound to fn_801B66EC() and m_weaponMatrices, storing it
      * in m_weapon and resetting m_weaponState to WEAPON_IDLE and m_cooldown to 0.0f. Because the

@@ -24,7 +24,7 @@ class PlayerOptions {
     PlayerOptions(const boost::shared_ptr<PlayerBase> &player);
     ~PlayerOptions();
 
-    /* Copies the player's position, rotation, velocity, acceleration, rotation order and frame time
+    /* Copies the player's position, rotation, velocity, acceleration, rotate order and frame time
      * pointer to both options. */
     void Update();
     /* The type of index is inferred from the PS2 release (SLUS-21261), which passes it as one byte

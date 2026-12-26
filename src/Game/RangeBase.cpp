@@ -1,7 +1,7 @@
 /* SonicteamUSA::System::Range::RangeBase (USA (GUPE8P) 0x80028C94 to 0x80029378): the base of the
  * range classes, followed in the link by RangeBox's file. Besides the class's own functions it
- * keeps the out-of-line copies of the shared and weak pointer functions for CharaColliBase that
- * its owner tests use, and of CharaColliBase::UnkSlot7.
+ * keeps the out-of-line copies of the shared and weak pointer functions for CharaColliBase that its
+ * owner tests use, and of CharaColliBase::GetRotateOrder.
  *
  * Definitions are in reverse address order because MWCC with -inline deferred emits functions
  * last-defined first. */
@@ -98,12 +98,12 @@ bool RangeBase::fn_80028F64(const Vector3 *point, const Line *segment, float rad
     return startSq <= radiusSq;
 }
 
-int RangeBase::fn_80028ECC() {
+RotateOrder RangeBase::GetOwnerRotateOrder() {
     boost::shared_ptr<CharaColli::CharaColliBase> owner = field_0x24.lock();
     if (owner) {
-        return owner->UnkSlot7();
+        return owner->GetRotateOrder();
     }
-    return 0;
+    return ROTATE_ORDER_XYZ;
 }
 
 void RangeBase::fn_80028CA4() {
@@ -119,8 +119,8 @@ void RangeBase::UnkSlot15() {}
 
 void RangeBase::UnkSlot14() {}
 
-int RangeBase::UnkSlot3() {
-    return 0;
+RotateOrder RangeBase::GetRotateOrder() {
+    return ROTATE_ORDER_XYZ;
 }
 
 } // namespace Range

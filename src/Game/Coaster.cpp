@@ -190,7 +190,7 @@ Coaster::Coaster(Task *parent, SetAdapter *owner)
     m_follower->m_callback = CameraUpdateCallback(boost::bind(&Coaster::OnPathCallback, this, _1));
 
     m_charInfo = CreateGadgetCharInfo(CharInfo::ID_COASTER, CharInfo::CATEGORY_GADGET);
-    m_charInfo->m_rotateOrder = 1;
+    m_charInfo->m_rotateOrder = ROTATE_ORDER_YXZ;
     m_charInfo->PrepareReceiveCommand();
     m_charInfo->m_commandUnit->m_handler =
         CharCommandHandler(boost::bind(&Coaster::OnCommand, this, _1));

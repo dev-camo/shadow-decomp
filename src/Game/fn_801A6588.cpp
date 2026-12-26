@@ -32,7 +32,7 @@ void Unk801A6844::fn_801A6688(const Vector3 *position, const UnkRotation3 &rotat
     UnkPathManager_8001B494 *pathManager = UnkPathManager_8001B494::Instance();
     SonicteamUSA::System::UnkPathPoints_80016AAC *resource = fn_801A6790(resourceIndex);
     pathManager->LoadTransformedPath(
-        resource, position, rotation, 2, &m_path,
+        resource, position, rotation, ROTATE_ORDER_ZXY, &m_path,
         selectLocalRecord ? Plane(lbl_805E07A0, Vector3(1.0f, zero, zero)) : lbl_80570B50);
     m_path.MoveToLinkStart();
     field_0x58 = m_path.GetLength();
@@ -64,7 +64,7 @@ bool Unk801A6844::fn_801A6588(float distance, Vector3 *position, UnkRotation3 *r
         if (rotation != 0) {
             Matrix34 matrix;
             matrix.SetIdentity();
-            fn_8001E070(&matrix, rotation, 1);
+            fn_8001E070(&matrix, rotation, ROTATE_ORDER_YXZ);
             fn_800494F8(rotation, &matrix);
         }
     }

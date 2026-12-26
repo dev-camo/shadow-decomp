@@ -3,6 +3,7 @@
 
 #include "Game/RangeBase.h"
 #include "Game/AllocateMemory.h"
+#include "Game/RotateOrder.h"
 #include "Game/Singleton.h"
 #include "Game/UnkPool_8001FD6C.h"
 #include "Game/fn_8040_vector_types.h"
@@ -60,7 +61,8 @@ class RangeTriangle : public RangeBase {
     virtual bool UnkSlot16(RangeBase *other);
     virtual bool UnkSlot17(RangeBase *other, UnkProbeHitPart_8001E9E8 *info,
                            UnkProbeHitPart_8001E9E8 *otherInfo);
-    virtual void UnkSlot18(const Vector3 *position, const UnkRotation3 *rotation, int arg2);
+    virtual void UnkSlot18(const Vector3 *position, const UnkRotation3 *rotation,
+                           RotateOrder order);
     virtual void UnkSlot19(const Matrix34 *matrix);
     virtual void UnkSlot20();
     /* A slot of the triangle's own after RangeBase's 22; its body is empty, so the parameters

@@ -26,9 +26,9 @@ MonsterControl::MonsterControl(Task *parent, SetAdapter *owner) : Gadget(parent,
      * so whether X_LENGTH, Y_LENGTH and Z_LENGTH are full or half lengths is not known. */
     Vector3 lengths(m_params.xLength, m_params.yLength, m_params.zLength);
 
-    boost::shared_ptr<CharaColliBase> probe =
-        WorldSingleton::Instance()->fn_800C7D04(m_position, lengths, m_rotation, 0, 0x100, 10, 0,
-                                                lbl_805EE698, lbl_805E07A0, lbl_805E07B8, 0);
+    boost::shared_ptr<CharaColliBase> probe = WorldSingleton::Instance()->fn_800C7D04(
+        m_position, lengths, m_rotation, ROTATE_ORDER_XYZ, 0x100, 10, 0, lbl_805EE698, lbl_805E07A0,
+        lbl_805E07B8, ROTATE_ORDER_XYZ);
     m_handle = fn_8015B8C4(probe);
 
     m_handle->field_0x0 =

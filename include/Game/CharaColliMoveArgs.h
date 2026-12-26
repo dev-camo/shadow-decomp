@@ -1,6 +1,7 @@
 #ifndef GAME_CHARACOLLIMOVEARGS_H
 #define GAME_CHARACOLLIMOVEARGS_H
 
+#include "Game/RotateOrder.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/function.hpp"
 #include "boost/shared_ptr.hpp"
@@ -9,9 +10,9 @@
 class CharInfo;
 class CharaColliMoveRecord;
 
-/* Position, Euler rotation and rotation-order word sampled from a CharaColliMoveRecord by Sample
- * (struct, method, and field names inferred from CharaColliMoveArgs and bodies; constructor at USA
- * (GUPE8P) 0x80094F50, assignment at 0x80094CC0). */
+/* Position, rotation and rotate order sampled from a CharaColliMoveRecord by Sample (struct,
+ * method, and field names inferred from CharaColliMoveArgs and bodies; constructor at USA (GUPE8P)
+ * 0x80094F50, assignment at 0x80094CC0). */
 struct CharaColliMovePose {
     /* Samples the current pose of record into this pose (USA (GUPE8P) 0x80333098; defined in
      * Game/CharaColliMoveRecord.cpp). Passes this in ecx in the North American Xbox release
@@ -22,7 +23,7 @@ struct CharaColliMovePose {
 
     /* 0x00 */ Vector3 m_position;
     /* 0x0C */ UnkRotation3 m_rotation;
-    /* 0x18 */ int m_rotateOrder;
+    /* 0x18 */ RotateOrder m_rotateOrder;
 };
 CHECK_SIZEOF(CharaColliMovePose, 0x1C);
 

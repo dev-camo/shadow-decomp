@@ -1,6 +1,7 @@
 #ifndef GAME_GADGETCRASH3D_H
 #define GAME_GADGETCRASH3D_H
 
+#include "Game/RotateOrder.h"
 #include "Game/Task.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/shared_ptr.hpp"
@@ -55,7 +56,7 @@ struct UnkEffectParams_8015F4AC {
     /* 0x30 */ const UnkEffectPart_8055DB78 *field_0x30; /* one entry per clump */
     /* 0x34 */ s16 field_0x34;
     /* 0x36 */ s16 lightNum; /* the entry of the light table (CLIGHT) for the pieces */
-    /* 0x38 */ int field_0x38;
+    /* 0x38 */ RotateOrder rotateOrder;
 };
 CHECK_SIZEOF(UnkEffectParams_8015F4AC, 0x3C);
 
@@ -71,11 +72,11 @@ class TObjEffCrash3DRChildObj : public Task {
     TObjEffCrash3DRChildObj(Task *parent, const Vector3 *origin, const Vector3 *rotation,
                             Vector3 *velocityOffset, const Vector3 *scale, RwFrame *frame,
                             RpAtomic *atomic, float speed, float groundY, u8 bounce, s16 time,
-                            int rotationOrder);
+                            RotateOrder rotateOrder);
     virtual ~TObjEffCrash3DRChildObj();
     virtual void Update(float dt);
 
-    /* Places m_frame at m_position, rotates it by m_rotation in m_rotationOrder and scales it by
+    /* Places m_frame at m_position, rotates it by m_rotation in m_rotateOrder and scales it by
      * m_scale; does nothing without a frame. */
     void fn_8015DC68();
 
@@ -95,9 +96,11 @@ class TObjEffCrash3DRChildObj : public Task {
     /* 0x78 */ int m_state; /* 1 moving, 2 blinking, 3 finished */
     /* 0x7C */ s16 m_time;
     /* 0x7E */ s16 m_blinkTime;
-    /* fn_8015DC68 rotates the frame about x, y, z for 0, about y, x, z for 1 and about z, x, y
-     * for 2; the constructor calls the matrix rotations in the reverse orders. */
-    /* 0x80 */ int m_rotationOrder;
+    /* fn_8015DC68 calls the rotations of the frame in the order of the letters, and each comes in
+     * front of the earlier ones (rwCOMBINEPRECONCAT). That turns a vector in the opposite order to
+     * the constructor's matrix, so a piece of an object that is turned about more than one axis
+     * starts with a different orientation from the object's. */
+    /* 0x80 */ RotateOrder m_rotateOrder;
 };
 CHECK_SIZEOF(TObjEffCrash3DRChildObj, 0x88);
 
@@ -130,12 +133,12 @@ class TObjEffCrash3DChildObj : public Task {
   public:
     TObjEffCrash3DChildObj(Task *parent, const Vector3 *origin, const Vector3 *rotation,
                            RpClump *clump, float speed, int kind, float height, float groundY,
-                           s16 lightNum, int rotationOrder);
+                           s16 lightNum, RotateOrder rotateOrder);
     virtual ~TObjEffCrash3DChildObj();
     virtual void Update(float dt);
 
-    /* Places the clump's frame at m_position and rotates it by m_rotation in m_rotationOrder;
-     * does nothing without a clump. */
+    /* Places the clump's frame at m_position and rotates it by m_rotation in m_rotateOrder; does
+     * nothing without a clump. */
     void fn_8015E734();
 
     static const char *s_name;
@@ -149,7 +152,7 @@ class TObjEffCrash3DChildObj : public Task {
     /* 0x60 */ RpClump *m_clump;
     /* 0x64 */ int m_state; /* 1 moving, 2 stopped, 3 finished */
     /* 0x68 */ s16 m_time;
-    /* 0x6C */ int m_rotationOrder; /* as TObjEffCrash3DRChildObj's in fn_8015E734 */
+    /* 0x6C */ RotateOrder m_rotateOrder; /* as TObjEffCrash3DRChildObj's in fn_8015E734 */
 };
 CHECK_SIZEOF(TObjEffCrash3DChildObj, 0x70);
 

@@ -109,8 +109,8 @@ void ElecFan::ResetFromOwner(SetAdapter *owner) {
 
 void ElecFan::fn_800CBC1C(float) {
     DrawDebugCylinder(m_charInfo->m_position + Vector3(0.0f, 0.5f * m_params.height, 0.0f),
-                      UnkRotation3(0.5f * lbl_805FAD38, 0.0f, 0.0f), 0, 0.5f * m_params.height,
-                      m_params.radius);
+                      UnkRotation3(0.5f * lbl_805FAD38, 0.0f, 0.0f), ROTATE_ORDER_XYZ,
+                      0.5f * m_params.height, m_params.radius);
 }
 
 void ElecFan::CopyFromOwner(SetAdapter *owner) {

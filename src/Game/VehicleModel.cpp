@@ -167,11 +167,11 @@ VehicleModel::Impl::~Impl() {
     RwFrameDestroy(m_frame);
 }
 
-/* Places the root frame at position with rotation (order 2), then moves each clump to its
+/* Places the root frame at position with rotation (ROTATE_ORDER_ZXY), then moves each clump to its
  * frame: an animated clump through its motion, the others through their root frame. */
 void VehicleModel::Impl::SetTransform(const Vector3 *position, const UnkRotation3 *rotation) {
     RwFrame *frame = m_frame;
-    Matrix34 matrix(fn_8040FFBC(Matrix34::Translation(*position), rotation, 2));
+    Matrix34 matrix(fn_8040FFBC(Matrix34::Translation(*position), rotation, ROTATE_ORDER_ZXY));
     frame->modelling = ToRwMatrix(matrix);
     RwFrameUpdateObjects(m_frame);
     for (int i = 0; i < m_partCount; i++) {

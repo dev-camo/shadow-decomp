@@ -80,7 +80,7 @@ UnkEffectParams_8015F4AC::UnkEffectParams_8015F4AC() {
     field_0x30 = 0;
     field_0x34 = 0;
     lightNum = 0;
-    field_0x38 = 0;
+    rotateOrder = ROTATE_ORDER_XYZ;
 }
 
 UnkEffectParams_8015F4AC::UnkEffectParams_8015F4AC(int kind) {
@@ -105,7 +105,7 @@ UnkEffectParams_8015F4AC::operator=(const UnkEffectParams_8015F4AC &other) {
     field_0x30 = other.field_0x30;
     field_0x34 = other.field_0x34;
     lightNum = other.lightNum;
-    field_0x38 = other.field_0x38;
+    rotateOrder = other.rotateOrder;
     return *this;
 }
 
@@ -140,7 +140,7 @@ UnkEffectParams_8015F0B8::UnkEffectParams_8015F0B8() {
     field_0x4C = 300;
     field_0x50 = 0;
     field_0x54 = 0;
-    field_0x58 = 0;
+    rotateOrder = ROTATE_ORDER_XYZ;
 }
 
 UnkEffectParams_8015F0B8::UnkEffectParams_8015F0B8(const boost::shared_ptr<CharInfo> &charInfo) {
@@ -161,7 +161,7 @@ UnkEffectParams_8015F0B8::UnkEffectParams_8015F0B8(const boost::shared_ptr<CharI
     field_0x4C = 300;
     field_0x50 = 0;
     field_0x54 = 0;
-    field_0x58 = charInfo->m_rotateOrder;
+    rotateOrder = charInfo->m_rotateOrder;
 }
 
 UnkEffectParams_8015F0B8::UnkEffectParams_8015F0B8(const boost::shared_ptr<CharInfo> &charInfo,
@@ -174,7 +174,7 @@ UnkEffectParams_8015F0B8::UnkEffectParams_8015F0B8(const boost::shared_ptr<CharI
     field_0x10.x = charInfo->m_rotation.x;
     field_0x10.y = charInfo->m_rotation.y;
     field_0x10.z = charInfo->m_rotation.z;
-    field_0x58 = charInfo->m_rotateOrder;
+    rotateOrder = charInfo->m_rotateOrder;
 }
 
 void fn_8015F018(void) {
@@ -218,7 +218,7 @@ TObjEffCrash3D::TObjEffCrash3D(UnkEffectParams_8015F4AC *params) : Task(params->
                 new TObjEffCrash3DChildObj(this, &m_position, &m_rotation, params->field_0x2C[i],
                                            params->field_0x1C, params->field_0x20,
                                            params->field_0x24, params->field_0x28, params->lightNum,
-                                           params->field_0x38);
+                                           params->rotateOrder);
             }
         }
     }
@@ -243,12 +243,12 @@ void TObjEffCrash3D::Update(float) {
 TObjEffCrash3DChildObj::TObjEffCrash3DChildObj(Task *parent, const Vector3 *origin,
                                                const Vector3 *rotation, RpClump *clump, float speed,
                                                int kind, float height, float groundY, s16 lightNum,
-                                               int rotationOrder)
+                                               RotateOrder rotateOrder)
     : Task(parent) {
     m_name = s_name;
     m_position = *origin;
     m_rotation = *rotation;
-    m_rotationOrder = rotationOrder;
+    m_rotateOrder = rotateOrder;
     float random = s_random->fn_8040CB58();
     m_time = s_baseTime + (int)(random * s_randomTime);
     field_0x58 = 1.0f;
@@ -339,18 +339,18 @@ void TObjEffCrash3DChildObj::fn_8015E734() {
         translation.z = m_position.z;
         RwFrame *frame = static_cast<RwFrame *>(m_clump->object.parent);
         RwFrameTranslate(frame, &translation, rwCOMBINEREPLACE);
-        switch (m_rotationOrder) {
-        case 0:
+        switch (m_rotateOrder) {
+        case ROTATE_ORDER_XYZ:
             fn_800E9C64(frame, rwCOMBINEPRECONCAT, m_rotation.x);
             fn_800E9CEC(frame, rwCOMBINEPRECONCAT, m_rotation.y);
             fn_80109AF8(frame, rwCOMBINEPRECONCAT, m_rotation.z);
             break;
-        case 1:
+        case ROTATE_ORDER_YXZ:
             fn_800E9CEC(frame, rwCOMBINEPRECONCAT, m_rotation.y);
             fn_800E9C64(frame, rwCOMBINEPRECONCAT, m_rotation.x);
             fn_80109AF8(frame, rwCOMBINEPRECONCAT, m_rotation.z);
             break;
-        case 2:
+        case ROTATE_ORDER_ZXY:
             fn_80109AF8(frame, rwCOMBINEPRECONCAT, m_rotation.z);
             fn_800E9C64(frame, rwCOMBINEPRECONCAT, m_rotation.x);
             fn_800E9CEC(frame, rwCOMBINEPRECONCAT, m_rotation.y);
@@ -483,7 +483,7 @@ TObjEffCrash3DR::TObjEffCrash3DR(UnkEffectParams_8015F0B8 *params) : Task(params
                 new TObjEffCrash3DRChildObj(this, &m_position, &m_rotation, &params->field_0x1C,
                                             &params->field_0x28, frame, atomic, params->field_0x34,
                                             params->field_0x40, params->field_0x4A,
-                                            params->field_0x4C, params->field_0x58);
+                                            params->field_0x4C, params->rotateOrder);
             }
         }
     }
@@ -525,21 +525,20 @@ static RpAtomic *fn_8015E17C(RpAtomic *atomic, void *frame) {
 }
 
 /* Starts the piece at the translation of the frame's modelling matrix, transformed by the
- * translation to origin, the rotation (in the reverse of fn_8015DC68's order for rotationOrder)
- * and the scale. The velocity points away
- * from origin with length speed, plus velocityOffset; within 0.01 of the origin it is
- * velocityOffset with speed added to its y. The time is the given one, or a random one when that
- * is 0. */
+ * translation to origin, the rotation (in the reverse of fn_8015DC68's order for rotateOrder) and
+ * the scale. The velocity points away from origin with length speed, plus velocityOffset; within
+ * 0.01 of the origin it is velocityOffset with speed added to its y. The time is the given one, or
+ * a random one when that is 0. */
 TObjEffCrash3DRChildObj::TObjEffCrash3DRChildObj(Task *parent, const Vector3 *origin,
                                                  const Vector3 *rotation, Vector3 *velocityOffset,
                                                  const Vector3 *scale, RwFrame *frame,
                                                  RpAtomic *atomic, float speed, float groundY,
-                                                 u8 bounce, s16 time, int rotationOrder)
+                                                 u8 bounce, s16 time, RotateOrder rotateOrder)
     : Task(parent) {
     m_name = s_name;
     m_scale = *scale;
     m_bounce = bounce;
-    m_rotationOrder = rotationOrder;
+    m_rotateOrder = rotateOrder;
     m_state = 1;
     if (time == 0) {
         float random = s_random->fn_8040CB58();
@@ -562,18 +561,18 @@ TObjEffCrash3DRChildObj::TObjEffCrash3DRChildObj(Task *parent, const Vector3 *or
     m_angularVelocity.z = (2.0f * random - 1.0f) * (lbl_805FAD38 / 180.0f);
 
     Matrix34 matrix = Matrix34::Translation(*origin);
-    switch (m_rotationOrder) {
-    case 0:
+    switch (m_rotateOrder) {
+    case ROTATE_ORDER_XYZ:
         matrix.RotateZ(rotation->z);
         matrix.RotateY(rotation->y);
         matrix.RotateX(rotation->x);
         break;
-    case 1:
+    case ROTATE_ORDER_YXZ:
         matrix.RotateZ(rotation->z);
         matrix.RotateX(rotation->x);
         matrix.RotateY(rotation->y);
         break;
-    case 2:
+    case ROTATE_ORDER_ZXY:
         matrix.RotateY(rotation->y);
         matrix.RotateX(rotation->x);
         matrix.RotateZ(rotation->z);
@@ -610,18 +609,18 @@ void TObjEffCrash3DRChildObj::fn_8015DC68() {
         vector.y = m_position.y;
         vector.z = m_position.z;
         RwFrameTranslate(m_frame, &vector, rwCOMBINEREPLACE);
-        switch (m_rotationOrder) {
-        case 0:
+        switch (m_rotateOrder) {
+        case ROTATE_ORDER_XYZ:
             fn_800E9C64(m_frame, rwCOMBINEPRECONCAT, m_rotation.x);
             fn_800E9CEC(m_frame, rwCOMBINEPRECONCAT, m_rotation.y);
             fn_80109AF8(m_frame, rwCOMBINEPRECONCAT, m_rotation.z);
             break;
-        case 1:
+        case ROTATE_ORDER_YXZ:
             fn_800E9CEC(m_frame, rwCOMBINEPRECONCAT, m_rotation.y);
             fn_800E9C64(m_frame, rwCOMBINEPRECONCAT, m_rotation.x);
             fn_80109AF8(m_frame, rwCOMBINEPRECONCAT, m_rotation.z);
             break;
-        case 2:
+        case ROTATE_ORDER_ZXY:
             fn_80109AF8(m_frame, rwCOMBINEPRECONCAT, m_rotation.z);
             fn_800E9C64(m_frame, rwCOMBINEPRECONCAT, m_rotation.x);
             fn_800E9CEC(m_frame, rwCOMBINEPRECONCAT, m_rotation.y);

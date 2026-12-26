@@ -330,7 +330,8 @@ void RocketBase::ResetFromOwner(SetAdapter *owner) {
         DrawDebugLine(Line(start, end), g_defaultDebugColor);
 
         UnkRotation3 rotation(fn_8000AB90(90.0f), 0.0f, 0.0f);
-        DrawDebugCylinder(end, rotation, 0, m_params.distance, Parachute::Parachute::s_driftRadius);
+        DrawDebugCylinder(end, rotation, ROTATE_ORDER_XYZ, m_params.distance,
+                          Parachute::Parachute::s_driftRadius);
     }
 }
 

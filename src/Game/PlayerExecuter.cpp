@@ -300,7 +300,7 @@ void Executer::UpdateRotation(float dt) {
         if (rate < t) {
             t = rate;
         }
-        m_player->m_rotation = fn_8040F16C(&m_player->m_rotation, &target, 2, t);
+        m_player->m_rotation = fn_8040F16C(&m_player->m_rotation, &target, ROTATE_ORDER_ZXY, t);
     }
 
     m_player->m_rotation.x = fn_8040E99C(m_player->m_rotation.x);

@@ -24,9 +24,10 @@ namespace SonicteamUSA {
 namespace System {
 
 DebugDispCapsule::DebugDispCapsule(const Vector3 &center, const UnkRotation3 &rotation,
-                                   const ColorARGB &color, int order, float halfLength,
+                                   const ColorARGB &color, RotateOrder order, float halfLength,
                                    float radius)
-    : DebugDispBase(color), m_capsule(center, rotation, 0, halfLength, radius), m_order(order) {}
+    : DebugDispBase(color), m_capsule(center, rotation, ROTATE_ORDER_XYZ, halfLength, radius),
+      m_order(order) {}
 
 void DebugDispCapsule::Draw() {
     Render(fn_800169F8(&m_capsule.m_center), m_capsule.GetHalfLength(), m_capsule.GetRadius(),
@@ -34,7 +35,8 @@ void DebugDispCapsule::Draw() {
 }
 
 void DebugDispCapsule::Render(const Vector3 &center, float halfLength, float radius,
-                              const UnkRotation3 &rotation, const ColorARGB &color, int order) {
+                              const UnkRotation3 &rotation, const ColorARGB &color,
+                              RotateOrder order) {
     Matrix34 matrix = Matrix34::Translation(center);
     fn_8001E070(&matrix, &rotation, order);
 

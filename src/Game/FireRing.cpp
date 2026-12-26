@@ -74,7 +74,7 @@ FireRing::FireRing(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
         Vector3 offset(0.0f, 0.0f, 14.0f);
         UnkRotation3 rotation = lbl_805E07B8;
         boost::shared_ptr<CharaColliBase> probe = WorldSingleton::Instance()->fn_800C7A84(
-            m_charInfo, 3.0f, 18.0f, 0x80000, 10, 0, offset, rotation, 1);
+            m_charInfo, 3.0f, 18.0f, 0x80000, 10, 0, offset, rotation, ROTATE_ORDER_YXZ);
 
         m_handleA = fn_8015B8C4(probe);
         m_handleA->field_0x0 = GadgetColliDetectCallback(boost::bind(&FireRing::OnHitA, this, _1));
@@ -84,7 +84,7 @@ FireRing::FireRing(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
         Vector3 offset(0.0f, 0.0f, -14.0f);
         UnkRotation3 rotation = lbl_805E07B8;
         boost::shared_ptr<CharaColliBase> probe = WorldSingleton::Instance()->fn_800C7A84(
-            m_charInfo, 3.0f, 18.0f, 0x80000, 10, 0, offset, rotation, 1);
+            m_charInfo, 3.0f, 18.0f, 0x80000, 10, 0, offset, rotation, ROTATE_ORDER_YXZ);
 
         m_handleB = fn_8015B8C4(probe);
         m_handleB->field_0x0 = GadgetColliDetectCallback(boost::bind(&FireRing::OnHitB, this, _1));

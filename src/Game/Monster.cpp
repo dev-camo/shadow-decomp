@@ -62,7 +62,7 @@ Monster::Monster(Task *parent, SetAdapter *owner)
 
     m_charInfo = boost::shared_ptr<MonsterCharInfo>(new MonsterCharInfo(this));
     m_charInfo->SetCategory(CharInfo::CATEGORY_GADGET);
-    m_charInfo->m_rotateOrder = 1;
+    m_charInfo->m_rotateOrder = ROTATE_ORDER_YXZ;
 
     /* Matching workaround: the local keeps the path load before the character info load.
      * Passing m_path.get() directly reverses the loads. Saving both the character info
@@ -77,8 +77,9 @@ Monster::Monster(Task *parent, SetAdapter *owner)
     m_model = CreateGadgetModelInfo(RESOURCE_STAGE_GADGET, "MONSTER.BIN");
     m_model->CreateModel(0, 0);
 
-    m_probe = WorldSingleton::Instance()->fn_800C7C34(m_charInfo, s_probeHalfExtents, 0x10120, 6, 0,
-                                                      s_probeVector, lbl_805E07B8, 0);
+    m_probe =
+        WorldSingleton::Instance()->fn_800C7C34(m_charInfo, s_probeHalfExtents, 0x10120, 6, 0,
+                                                s_probeVector, lbl_805E07B8, ROTATE_ORDER_XYZ);
 
     {
         boost::shared_ptr<CharaColliAttack> attack =

@@ -5,6 +5,7 @@
  * files that keep their whole .rodata, the zero templates of ToRwV3d.h stand directly in front of
  * the type names of CharaColliBaseCharInfo.h, which includes this header (USA (GUPE8P) 0x804B6728
  * in Game/FleetHolder.cpp). */
+#include "Game/RotateOrder.h"
 #include "Game/ToRwV3d.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/weak_ptr.hpp"
@@ -53,8 +54,9 @@ class RangeBase {
      * it to fn_8001E070 as a rotation (0x8002B710), and RangeTriangle returns the zero rotation
      * at 0x805E07B8 (0x80035DCC). The base implementation of slot 21 tests each angle. */
     virtual const UnkRotation3 *UnkSlot2() = 0;
-    /* Returns 0 (0x80028C94; the return type is not known). */
-    virtual int UnkSlot3();
+    /* The order of slot 2's angles (name inferred): RangeBox returns its box's. ROTATE_ORDER_XYZ in
+     * this class (0x80028C94). */
+    virtual RotateOrder GetRotateOrder();
     /* CharaColliBase::UnkSlot5 passes its three pointers on and does not use a result. RangeBox
      * stores its half sizes through the pointers that are not null (0x8002B394). */
     virtual void UnkSlot4(float *out0, float *out1, float *out2) = 0;
@@ -95,9 +97,10 @@ class RangeBase {
     virtual bool UnkSlot16(RangeBase *other) = 0;
     virtual bool UnkSlot17(RangeBase *other, UnkProbeHitPart_8001E9E8 *info,
                            UnkProbeHitPart_8001E9E8 *otherInfo) = 0;
-    /* CharaColliBody passes its position, its rotation and its word at 0x58; RangeSphere's
-     * constructor passes its position, the .bss vector lbl_805E07B8 and 0. */
-    virtual void UnkSlot18(const Vector3 *position, const UnkRotation3 *rotation, int arg2) = 0;
+    /* CharaColliBody passes its position, its rotation and its rotate order; RangeSphere's
+     * constructor passes its position, the .bss vector lbl_805E07B8 and ROTATE_ORDER_XYZ. */
+    virtual void UnkSlot18(const Vector3 *position, const UnkRotation3 *rotation,
+                           RotateOrder order) = 0;
     /* RangeBox rebuilds its world matrix from matrix and its box (0x8002B608). */
     virtual void UnkSlot19(const Matrix34 *matrix) = 0;
     virtual void UnkSlot20() = 0;
@@ -108,9 +111,9 @@ class RangeBase {
     /* Calls the owner's UnkSlot29 when the collision object at 0x24 still exists (0x80028CA4,
      * called from 0x803330D0; placeholder name). */
     void fn_80028CA4();
-    /* Returns the owner's UnkSlot7, or 0 when the collision object at 0x24 no longer exists
-     * (0x80028ECC, called from 0x80333118; placeholder name). */
-    int fn_80028ECC();
+    /* The owner's rotate order, or ROTATE_ORDER_XYZ when the collision object at 0x24 no longer
+     * exists (0x80028ECC, called from 0x80333118; name inferred). */
+    RotateOrder GetOwnerRotateOrder();
     /* Whether this range's sphere and other's overlap: each is centred on the vector at 0x4 with
      * the float at 0x10 as its radius, and the sum of the radii is widened by 0.001f (0x80029118;
      * other must be non-null; placeholder name). */
@@ -176,20 +179,20 @@ CHECK_OFFSETOF(RangeBase, flags, 0x1C);
 CHECK_OFFSETOF(RangeBase, field_0x24, 0x24);
 CHECK_SIZEOF(RangeBase, 0x2C);
 
-/* The angles of matrix's rotation in the axis order order, 0 to 2, through the three angle
- * helpers, or zero for any other order (placeholder name). The range files call it out of line:
- * the copy is kept in RangeBox's object (USA (GUPE8P) 0x80029418) and RangeCapsule (0x8002DCF0)
- * and the range after it (0x80030B44) call it too. matrix must be non-null, unchecked. */
-inline UnkRotation3 fn_80029418(const Matrix34 *matrix, int order) {
+/* The angles of matrix's rotation in the given order, through the three angle helpers, or zero for
+ * any other value (placeholder name). The range files call it out of line: the copy is kept in
+ * RangeBox's object (USA (GUPE8P) 0x80029418) and RangeCapsule (0x8002DCF0) and the range after it
+ * (0x80030B44) call it too. matrix must be non-null, unchecked. */
+inline UnkRotation3 fn_80029418(const Matrix34 *matrix, RotateOrder order) {
     UnkRotation3 angles;
     switch (order) {
-    case 0:
+    case ROTATE_ORDER_XYZ:
         fn_80049290(&angles, matrix);
         break;
-    case 1:
+    case ROTATE_ORDER_YXZ:
         fn_800493C4(&angles, matrix);
         break;
-    case 2:
+    case ROTATE_ORDER_ZXY:
         fn_800494F8(&angles, matrix);
         break;
     }

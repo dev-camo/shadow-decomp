@@ -25,22 +25,24 @@ boost::shared_ptr<CharaColliBase> fn_801C8470(const UnkCameraShape_801C886C *sha
     case UnkCameraShape_801C886C::RANGE_BOX:
         probe = WorldSingleton::Instance()->fn_800C7D04(
             shape->GetPos(), Vector3(shape->m_size.v[0], shape->m_size.v[1], shape->m_size.v[2]),
-            shape->GetRot(), 1, 0, 0xE, 0, lbl_805EE698, lbl_805E07A0, lbl_805E07B8, 0);
+            shape->GetRot(), ROTATE_ORDER_YXZ, 0, 0xE, 0, lbl_805EE698, lbl_805E07A0, lbl_805E07B8,
+            ROTATE_ORDER_XYZ);
         break;
     case UnkCameraShape_801C886C::RANGE_CYLINDER:
-        probe = WorldSingleton::Instance()->fn_800C7B4C(shape->GetPos(), shape->GetRot(), 1, 0, 0xE,
-                                                        0, lbl_805EE698, lbl_805E07A0, lbl_805E07B8,
-                                                        0, shape->m_size.v[1], shape->m_size.v[0]);
+        probe = WorldSingleton::Instance()->fn_800C7B4C(
+            shape->GetPos(), shape->GetRot(), ROTATE_ORDER_YXZ, 0, 0xE, 0, lbl_805EE698,
+            lbl_805E07A0, lbl_805E07B8, ROTATE_ORDER_XYZ, shape->m_size.v[1], shape->m_size.v[0]);
         break;
     case UnkCameraShape_801C886C::RANGE_CAPSULE:
-        probe = WorldSingleton::Instance()->fn_800C799C(shape->GetPos(), shape->GetRot(), 1, 0, 0xE,
-                                                        0, lbl_805EE698, lbl_805E07A0, lbl_805E07B8,
-                                                        0, shape->m_size.v[1], shape->m_size.v[0]);
+        probe = WorldSingleton::Instance()->fn_800C799C(
+            shape->GetPos(), shape->GetRot(), ROTATE_ORDER_YXZ, 0, 0xE, 0, lbl_805EE698,
+            lbl_805E07A0, lbl_805E07B8, ROTATE_ORDER_XYZ, shape->m_size.v[1], shape->m_size.v[0]);
         break;
     case UnkCameraShape_801C886C::RANGE_PLANE:
         probe = WorldSingleton::Instance()->fn_800C7D04(
             shape->GetPos(), Vector3(shape->m_size.v[0], shape->m_size.v[1], 0.0f), shape->GetRot(),
-            1, 0, 0xE, 0, lbl_805EE698, lbl_805E07A0, lbl_805E07B8, 0);
+            ROTATE_ORDER_YXZ, 0, 0xE, 0, lbl_805EE698, lbl_805E07A0, lbl_805E07B8,
+            ROTATE_ORDER_XYZ);
         break;
     }
     return probe;

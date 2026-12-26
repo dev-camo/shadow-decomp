@@ -28,8 +28,8 @@ CameraModeFixLookChar::CameraModeFixLookChar(const UnkCameraModeParams_8000EBB0 
 CameraModeFixLookChar::~CameraModeFixLookChar() {}
 
 /* Does nothing unless field_0xB4 locks to a non-null character info. Then the end point is that
- * character info's position plus field_0xBC rotated by its rotation (fn_80410098, in the order at
- * 0x30), and is set with the current start point. Then, only when the character info that
+ * character info's position plus field_0xBC rotated by its rotation (fn_80410098, in its rotate
+ * order), and is set with the current start point. Then, only when the character info that
  * PlayerManager::GetPlayerByUser returns for the word at 0xA0 locks to a non-null pointer: the
  * target point is that character info's position with m_headOffset added to its y; the start point
  * is the target point moved m_behindOffset further along the direction from the end point to the

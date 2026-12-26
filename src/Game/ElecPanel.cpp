@@ -74,7 +74,8 @@ ElecPanel::ElecPanel(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
 
     Vector3 size(7.5f, 1.0f, 7.5f);
     boost::shared_ptr<CharaColliBase> probe = WorldSingleton::Instance()->fn_800C7C34(
-        m_charInfo, size, 0x40000, 10, 0, Vector3(0.0f, -1.0f, 0.0f), lbl_805E07B8, 0);
+        m_charInfo, size, 0x40000, 10, 0, Vector3(0.0f, -1.0f, 0.0f), lbl_805E07B8,
+        ROTATE_ORDER_XYZ);
     m_collision = fn_8015B8C4(probe);
     m_collision->field_0x0 =
         GadgetColliDetectCallback(boost::bind(&ElecPanel::OnCollision, this, _1));

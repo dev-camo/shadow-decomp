@@ -56,7 +56,7 @@ void Fly::Update(float dt) {
         }
     }
 
-    m_player->m_rotation = fn_8040F16C(&m_player->m_rotation, &rot, 2, 4.0f * dt);
+    m_player->m_rotation = fn_8040F16C(&m_player->m_rotation, &rot, ROTATE_ORDER_ZXY, 4.0f * dt);
 
     float speed = m_player->m_velocity.Length();
     float rate;

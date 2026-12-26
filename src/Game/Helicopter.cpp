@@ -94,7 +94,8 @@ Helicopter::Helicopter(Task *parent, SetAdapter *owner) : Gadget(parent, owner),
     }
     {
         boost::shared_ptr<CharaColliBase> probeA = WorldSingleton::Instance()->fn_800C78D4(
-            m_charInfo, 0x10000002, 7, 0, s_barCenterA, lbl_805E07B8, 0, s_barHalfLength, 1.0f);
+            m_charInfo, 0x10000002, 7, 0, s_barCenterA, lbl_805E07B8, ROTATE_ORDER_XYZ,
+            s_barHalfLength, 1.0f);
 
         probeA->SetField0x2C(1);
         m_barHandleA = fn_8015B8C4(probeA);
@@ -102,7 +103,8 @@ Helicopter::Helicopter(Task *parent, SetAdapter *owner) : Gadget(parent, owner),
             GadgetColliDetectCallback(boost::bind(&Helicopter::OnCollisionBarA, this, _1));
 
         boost::shared_ptr<CharaColliBase> probeB = WorldSingleton::Instance()->fn_800C78D4(
-            m_charInfo, 0x10000002, 7, 0, s_barCenterB, lbl_805E07B8, 0, s_barHalfLength, 1.0f);
+            m_charInfo, 0x10000002, 7, 0, s_barCenterB, lbl_805E07B8, ROTATE_ORDER_XYZ,
+            s_barHalfLength, 1.0f);
 
         probeB->SetField0x2C(1);
         m_barHandleB = fn_8015B8C4(probeB);
@@ -223,8 +225,8 @@ void Helicopter::ResetFromOwner(SetAdapter *owner) {
 
         owner->GetPosition(&center);
 
-        DrawDebugCylinder(center, UnkRotation3(0.5f * lbl_805FAD38, 0.0f, 0.0f), 0, 2.5f,
-                          m_params.moveParam0);
+        DrawDebugCylinder(center, UnkRotation3(0.5f * lbl_805FAD38, 0.0f, 0.0f), ROTATE_ORDER_XYZ,
+                          2.5f, m_params.moveParam0);
         break;
     }
     }
