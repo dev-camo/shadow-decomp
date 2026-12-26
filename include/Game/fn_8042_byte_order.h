@@ -8,10 +8,10 @@
  * changes fn_80410630.o and fn_80411714.o. Revisit if the original's form of the test, or another
  * inline setting for these units, is found.
  *
- * Whether the byte-order flag that a file stores differs from the setting that fn_804211CC
+ * Whether the byte-order flag that a file stores differs from the setting that MotionGetByteOrder
  * returns, so that the loader has to reverse the bytes of the file's values (inferred from the
  * pack and resource group loaders). */
 #define NEEDS_BYTE_SWAP(byteOrderFlag)                                                             \
-    (((byteOrderFlag) && !fn_804211CC()) || (!(byteOrderFlag) && fn_804211CC()))
+    (((byteOrderFlag) && !MotionGetByteOrder()) || (!(byteOrderFlag) && MotionGetByteOrder()))
 
 #endif
