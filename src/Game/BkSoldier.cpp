@@ -24,9 +24,8 @@
 #include "Game/EnemyCharInfo.h"
 #include "Game/PlayerCommands.h"
 #include "Game/ResourceOneFile.h"
-#include "Game/Singleton.h"
 #include "Game/GameState.h"
-#include "Game/fn_801A1FA0.h"
+#include "Game/EnemyManager.h"
 #include "Game/UnkParamCursor_800CBC20.h"
 #include "Game/TVehicleBase.h"
 #include "Game/VehicleTask.h"
@@ -152,10 +151,7 @@ inline Enemy::Enemy(UnkEnemyKind kind)
       EnemyCtrlObjBase(&lbl_80580F88), EnemySetObjBase(&lbl_805EF6F4), field_0x1C(kind + 0x99),
       m_kind(kind), m_resourceKey(static_cast<ResourceKey>(RESOURCE_GUN_SOLDIER + kind)),
       field_0x2C(g_gameState.clock.stageFrameCount), field_0x9C(0.0f, 0.0f, 0.0f) {
-    field_0x28 =
-        Sonicteam::System::Singleton<Unk801A2AF4,
-                                     Sonicteam::System::CreateStatic<Unk801A2AF4> >::Instance()
-            ->fn_801A29B0(this);
+    m_registrationId = EnemyManager::Instance()->Register(this);
     m_charInfo = fn_801A0030(field_0x1C);
     m_charInfo->fn_801DC984(fn_8019A8F4(kind));
     field_0x38 = m_charInfo;

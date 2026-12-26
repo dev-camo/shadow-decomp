@@ -2,11 +2,10 @@
 #define GAME_ENEMY_H
 
 #include "Game/EnemyCharInfo.h"
-#include "Game/Singleton.h"
 #include "Game/UnkEnemyKind.h"
 #include "Game/ResourceKey.h"
 #include "Game/Unk8018A374.h"
-#include "Game/fn_801A1FA0.h"
+#include "Game/EnemyManager.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/weak_ptr.hpp"
 #include <dolphin/types.h>
@@ -65,15 +64,13 @@ class Enemy : public EnemyParamObjBase,
   public:
     Enemy(UnkEnemyKind kind);
     /* Sets the enemy's entry in the enemy manager's map to 0 and lowers the manager's count
-     * (fn_801A2968 with the id in field_0x28). Defined in the class: the DOL's one copy (USA
+     * (EnemyManager::Unregister). Defined in the class: the DOL's one copy (USA
      * (GUPE8P) 0x8018E9B0) stands in BkSoldier.cpp, the first file in link order whose destructors
      * reach it without a function of another file, and the .bss of EggPawnAI.cpp, GunRobotAI.cpp
      * and BkWingLarge.cpp has room for the static object of the manager's accessor, which the code
      * of these files does not call. */
     virtual ~Enemy() {
-        Sonicteam::System::Singleton<Unk801A2AF4,
-                                     Sonicteam::System::CreateStatic<Unk801A2AF4> >::Instance()
-            ->fn_801A2968(field_0x28);
+        EnemyManager::Instance()->Unregister(m_registrationId);
     }
     virtual bool fn_8019AD0C();
     virtual bool fn_8019ABF4();
@@ -121,7 +118,7 @@ class Enemy : public EnemyParamObjBase,
     /* 0x1C */ int field_0x1C;            /* the kind's CharInfo type: 0x99 plus the kind */
     /* 0x20 */ UnkEnemyKind m_kind;       /* name inferred */
     /* 0x24 */ ResourceKey m_resourceKey; /* the kind's data file (name inferred) */
-    /* 0x28 */ int field_0x28;            // Registration id returned by fn_801A29B0.
+    /* 0x28 */ int m_registrationId;      /* from EnemyManager::Register (name inferred) */
     /* 0x2C */ unsigned int field_0x2C;
     /* 0x30 */ boost::shared_ptr<EnemyCharInfo> m_charInfo;
     /* 0x38 */ boost::weak_ptr<EnemyCharInfo> field_0x38;

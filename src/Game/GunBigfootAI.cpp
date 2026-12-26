@@ -144,7 +144,7 @@ void EnemyAIState_GunBigfootAI_HoverAttack::SetOwner(EnemyBaseAI *ai) {
 
 GunBigfootAI::GunBigfootAI() {
     m_bigfoot = dynamic_cast<GunBigfoot *>(m_enemy->m_display);
-    m_hoverSwingDir = m_enemy->field_0x28 & 1;
+    m_hoverSwingDir = m_enemy->m_registrationId & 1;
     m_hoverSwingOffset = 0.0f;
 }
 

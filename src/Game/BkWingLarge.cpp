@@ -6,6 +6,7 @@
 #include "Game/AttackObject.h"
 #include "Game/EffectElement.h"
 #include "Game/EnemyDispCommon.h"
+#include "Game/EnemyManager.h"
 #include "Game/EnemyRender.h"
 #include "Game/Task.h"
 #include "Game/AudioManager.h"
@@ -294,7 +295,7 @@ BkWingLarge::BkWingLarge(Task *parent, SetAdapter *owner)
 
 BkWingLarge::~BkWingLarge() {
     if (fn_8017B750() && fn_8017B8CC()) {
-        fn_801A8608(1);
+        UpdateEnemyCounts(EnemyManager::COUNT_DEAD);
     }
 }
 

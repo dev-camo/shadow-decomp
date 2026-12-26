@@ -19,7 +19,7 @@
 #include "Game/SetManager.h"
 #include "Game/CLIGHT.h"
 #include "Game/GadgetMultiTrigerManager.h"
-#include "Game/fn_801A1FA0.h"
+#include "Game/EnemyManager.h"
 #include "Game/NpcManage.h"
 #include "Game/PlayerManager.h"
 #include "Game/UnkManager_80109D64.h"
@@ -98,9 +98,7 @@ void ContinueAction::fn_8017458C() {
             SetManager::Instance()->Continue();
             new TStageInitalizeTask(TaskManager::Instance()->GetTaskRoot(3), 2);
             UnkManager_80074470::Instance()->fn_80175EEC(StageAction::Init, true);
-            Sonicteam::System::Singleton<Unk801A2AF4,
-                                         Sonicteam::System::CreateStatic<Unk801A2AF4> >::Instance()
-                ->fn_801A24EC();
+            EnemyManager::Instance()->Continue();
 #if !defined(VERSION_GUPE8P)
             MissionManager::Instance()->fn_8016DF7C();
 #endif

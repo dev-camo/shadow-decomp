@@ -34,7 +34,7 @@
 #include "Game/AudioManager.h"
 #include "Game/WarpHole.h"
 #include "Game/ResourceRequest.h"
-#include "Game/fn_801A1FA0.h"
+#include "Game/EnemyManager.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/NpcManage.h"
 #include "Game/PlayerManager.h"
@@ -94,10 +94,10 @@ void PauseWatch::Update(float dt) {
  * s_saveHeight, 0) by the gadget's position and its y, x and z rotations, passes that point, the
  * gadget's rotation and the "priority" parameter to SavePoints::Save, and passes sound 0xE013 to
  * AudioManager::Play even when SavePoints::Save rejects the index. Whether or not that info is
- * alive, it then calls NpcManager::Save and fn_8016DFF8 for their managers, SetManager::Save, the
- * fn_801A23F4 method of the Unk801A2AF4 instance and SwitchManager::Save, and passes the character
- * to fn_8015F6EC with 6, 1 and 1 when player 0 has 100 rings or more, with 0, 20 and 1 for 50 or
- * more and with 0, 10 and 1 for 0 or more (nothing for a negative count). Last it calls
+ * alive, it then calls NpcManager::Save and fn_8016DFF8 for their managers, SetManager::Save,
+ * EnemyManager::Save and SwitchManager::Save. It passes the character to fn_8015F6EC with 6, 1
+ * and 1 when player 0 has 100 rings or more, with 0, 20 and 1 for 50 or more and with 0, 10 and 1
+ * for 0 or more (nothing for a negative count). Last it calls
  * BASwitch::SaveSwitches and sets m_saved (behaviour inferred). */
 static void fn_80118F68(boost::shared_ptr<CharInfo> hit, void *arg) {
     UnkSaveContext_80118F68 *context = static_cast<UnkSaveContext_80118F68 *>(arg);
@@ -121,7 +121,7 @@ static void fn_80118F68(boost::shared_ptr<CharInfo> hit, void *arg) {
         NpcManager::Instance()->Save();
         MissionManager::Instance()->fn_8016DFF8();
         SetManager::Instance()->Save();
-        Singleton<Unk801A2AF4, CreateStatic<Unk801A2AF4> >::Instance()->fn_801A23F4();
+        EnemyManager::Instance()->Save();
         SwitchManager::Instance()->Save();
 
         int value = StageStatus::Instance()->GetPlayer(0)->m_rings.Get();

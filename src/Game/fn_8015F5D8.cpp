@@ -257,7 +257,7 @@ GadgetTypeInfo *lbl_8052B080[] = {
     &lbl_8055AA18,                                       /* 0x0E8 BA GUNSHIP */
     &lbl_8055AEC0,                                       /* 0x0E9 BD True */
     &lbl_8052B69C,                                       /* 0x0EA GadgetStageDataEnd */
-    &lbl_8053A9A8,                                       /* 0x0EB EnemyEntryStart */
+    &g_enemyEntryStartGadgetTypeInfo,                    /* 0x0EB EnemyEntryStart */
     &GunSoldier::lbl_80538760,                           /* 0x0EC GUN_SOLDIER */
     &lbl_80536050,                                       /* 0x0ED GUN_BEETLE */
     &GunBigfoot::g_gunBigfootGadgetTypeInfo,             /* 0x0EE GUN_BIGFOOT */
@@ -284,7 +284,7 @@ GadgetTypeInfo *lbl_8052B080[] = {
     &lbl_80558BE0,                                       /* 0x103 */
     &lbl_8055A7F8,                                       /* 0x104 EGG_LASTMECH */
     &lbl_8055B7A4,                                       /* 0x105 DEVIL_DOOM */
-    &lbl_8053A9CC,                                       /* 0x106 EnemyEntryEnd */
+    &g_enemyEntryEndGadgetTypeInfo,                      /* 0x106 EnemyEntryEnd */
     &lbl_8053BF10,                                       /* 0x107 VehicleDataStart */
     &lbl_8053B948[0].m_gadget,                           /* 0x108 Noraml Car */
     &lbl_8053B948[1].m_gadget,                           /* 0x109 Open Car */

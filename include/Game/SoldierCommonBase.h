@@ -5,7 +5,7 @@
 #include "Game/fn_8040_vector_types.h"
 #include "layout_check.h"
 
-struct UnkParameters_8018ED00;
+struct SoldierSetData;
 
 /* One of the four records at SoldierCommonBase::field_0x288 (placeholder name; the original type
  * name is unknown). */
@@ -52,7 +52,7 @@ class SoldierCommonBase : public EnemyWalkerCommon {
      * field_0x27C and selects by it the records it sets up. */
     virtual int fn_8018D694() = 0;
 
-    void fn_801989D4(const UnkParameters_8018ED00 &parameters, const Vector3 &position);
+    void fn_801989D4(const SoldierSetData &parameters, const Vector3 &position);
     void fn_80198B5C();
     /* WaitAction_Moving::Update nests these calls in SetTimer. The compiler emits
      * both bodies immediately after Update (USA 0x80188DF4 and 0x80188E04), before the empty

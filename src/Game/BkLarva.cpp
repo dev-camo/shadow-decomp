@@ -28,7 +28,6 @@
 #include "Game/PlayerCommands.h"
 #include "Game/PlayerManage.h"
 #include "Game/ResourceOneFile.h"
-#include "Game/Singleton.h"
 #include "Game/TBlockManage.h"
 #include "Game/EnemyRender.h"
 #include "Game/AudioManager.h"
@@ -41,7 +40,7 @@
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/UnkWorldProbe_80021FE4.h"
 #include "Game/MotionUtility.h"
-#include "Game/fn_801A1FA0.h"
+#include "Game/EnemyManager.h"
 #include "Game/ClumpUtility.h"
 #include "rw/rwcore.h"
 #include "Game/fn_80177CF8.h"
@@ -303,7 +302,7 @@ void BkLarva::Update(float dt) {
         }
         m_spinX = lbl_805FAD38 * (2.0f * (1.0f + fn_8040EE90()));
         m_spinZ = lbl_805FAD38 * (0.2f * (fn_8040EE90() - 0.5f));
-        m_generator->field_0x148--;
+        m_generator->m_larvaCount--;
         field_0xCC = STATE_SPIN;
         break;
     case STATE_SPIN:
@@ -390,11 +389,10 @@ static const Unk801A35ACEntry s_vacuumModelParts[1] = {
     {3, -1},
 };
 
-/* For a vacuum command (0x14) a model of the larva is pulled in by an EnemyVacuumObject, the kill
- * is reported for the generator's owner (with bit 2 when fn_8021C958 holds for the vacuum's
- * owner, after effect 0x5F), the generator's count of larvae still to spawn drops and the larva
- * ends. Every command is then marked received, so the original's fallback (a weak pointer to the
- * character info, then the "not received" report) never runs. */
+/* A vacuum command (0x14) passes the model to fn_8028CFC4 when creation succeeds. It reports
+ * the death for the generator's owner, adding COUNT_BY_PLAYER when fn_8021C958 holds for the
+ * attacker, lowers the remaining count and finishes the larva. Every command is then marked
+ * received, so the original's fallback never runs. */
 void BkLarva::fn_8018A6D0(CharCommand &command) {
     switch (command.m_type) {
     case 0x14: {
@@ -408,17 +406,15 @@ void BkLarva::fn_8018A6D0(CharCommand &command) {
             model->PlayMotion(1, 30.0f);
             fn_8028CFC4(&vacuum, model, &m_charInfo->m_position, &m_charInfo->m_rotation, true);
         }
-        unsigned int flags = 1;
+        unsigned int flags = EnemyManager::COUNT_DEAD;
         if (boost::shared_ptr<CharInfo> attacker = fn_801DADFC(&vacuum).lock()) {
             AddScore(attacker, SCORE_BK_LARVA);
             if (fn_8021C958(attacker)) {
-                flags |= 4;
+                flags |= EnemyManager::COUNT_BY_PLAYER;
             }
         }
-        Sonicteam::System::Singleton<Unk801A2AF4,
-                                     Sonicteam::System::CreateStatic<Unk801A2AF4> >::Instance()
-            ->fn_801A2150(m_generator->m_owner, 2, flags);
-        m_generator->field_0x148--;
+        EnemyManager::Instance()->UpdateCounts(m_generator->m_owner, 2, flags);
+        m_generator->m_larvaCount--;
         Finish();
         break;
     }
@@ -463,7 +459,7 @@ void BkLarva::fn_8018A41C(SonicteamUSA::System::CharaColli::AttackCallbackParam 
         AudioManager::Instance()->Play(0x6005, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
     }
     fn_801A1F54(&param.field_0x18, &param.field_0x24, 0x6C);
-    unsigned int flags = 1;
+    unsigned int flags = EnemyManager::COUNT_DEAD;
     boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliAttack> attack =
         param.field_0x0.lock();
     if (attack.get() != 0) {
@@ -471,20 +467,18 @@ void BkLarva::fn_8018A41C(SonicteamUSA::System::CharaColli::AttackCallbackParam 
         if (attacker.get() != 0) {
             AddScore(attacker, SCORE_BK_LARVA);
             if (fn_8021C958(attacker)) {
-                flags |= 4;
+                flags |= EnemyManager::COUNT_BY_PLAYER;
             }
         }
     }
-    Sonicteam::System::Singleton<Unk801A2AF4,
-                                 Sonicteam::System::CreateStatic<Unk801A2AF4> >::Instance()
-        ->fn_801A2150(m_generator->m_owner, 2, flags);
+    EnemyManager::Instance()->UpdateCounts(m_generator->m_owner, 2, flags);
     field_0xCC = 4;
 }
 
 const char *BkLarvaGenerator::s_name = "BkLarvaGenerator";
 
 BkLarvaGenerator::BkLarvaGenerator(Task *parent, SetAdapter *owner)
-    : SetEnemyBase(parent, owner), field_0x13C(20.0f), field_0x140(0), m_soundCount(0) {
+    : SetEnemyBase(parent, owner), field_0x13C(20.0f), m_spawnCount(0), m_soundCount(0) {
     m_name = s_name;
     m_charInfo = fn_801A0030(0xA2);
     m_owner->SetCharInfo(m_charInfo);
@@ -512,8 +506,8 @@ BkLarvaGenerator::BkLarvaGenerator(Task *parent, SetAdapter *owner)
 }
 
 BkLarvaGenerator::~BkLarvaGenerator() {
-    fn_80189A4C();
-    if (m_owner != 0 && field_0x148 <= 0) {
+    SaveState();
+    if (m_owner != 0 && m_larvaCount <= 0) {
         m_owner->ClearFlags(SetAdapter::FLAG_SAVED);
         m_owner->SetFlags(SetAdapter::FLAG_KEEP_STATE_ON_CONTINUE);
         m_owner->DeactivateAndKeepState();
@@ -526,21 +520,20 @@ BkLarvaGenerator::~BkLarvaGenerator() {
     }
 }
 
-/* Keeps the number of larvae still to spawn (field_0x148) in the owner's saved state, creating
- * the state on first use (name inferred). */
-void BkLarvaGenerator::fn_80189A4C() {
+/* ReadOwner uses this count as Num the next time the generator is loaded. */
+void BkLarvaGenerator::SaveState() {
     if (m_owner == 0) {
         return;
     }
     if (m_owner->m_adapterState == 0) {
-        SBkLarvaStateData *state = new SBkLarvaStateData(field_0x148);
+        SBkLarvaStateData *state = new SBkLarvaStateData(m_larvaCount);
         if (state != 0) {
             m_owner->SetState(state);
         }
     } else {
         SBkLarvaStateData *state = dynamic_cast<SBkLarvaStateData *>(m_owner->m_adapterState);
         if (state != 0) {
-            state->field_0x4 = field_0x148;
+            state->larvaCount = m_larvaCount;
         }
     }
 }
@@ -548,7 +541,7 @@ void BkLarvaGenerator::fn_80189A4C() {
 void BkLarvaGenerator::UpdateBody(float dt) {
     int index;
 
-    fn_80189A4C();
+    SaveState();
     switch (field_0x84) {
     case STATE_WAIT_RESOURCES:
         if (ResourceManager::Instance()->GetLoadState(RESOURCE_BK_LARVA) ==
@@ -578,10 +571,10 @@ void BkLarvaGenerator::UpdateBody(float dt) {
         field_0x84 = STATE_SPAWN;
     }
     case STATE_SPAWN:
-        index = field_0x140;
-        field_0x140++;
+        index = m_spawnCount;
+        m_spawnCount++;
         new BkLarva(this, index);
-        if (field_0x140 >= m_setData.num) {
+        if (m_spawnCount >= m_setData.num) {
             field_0x84 = STATE_WATCH;
         }
         break;
@@ -614,7 +607,7 @@ void BkLarvaGenerator::UpdateBody(float dt) {
 void BkLarvaGenerator::ResetFromOwner(SetAdapter *owner) {
     fn_8004EE88(this);
     ReadOwner(owner);
-    field_0x140 = 0;
+    m_spawnCount = 0;
     field_0x84 = 0;
 }
 
@@ -628,10 +621,10 @@ void BkLarvaGenerator::ReadOwner(SetAdapter *owner) {
     if (owner->m_adapterState != 0) {
         SBkLarvaStateData *state = dynamic_cast<SBkLarvaStateData *>(owner->m_adapterState);
         if (state != 0) {
-            m_setData.num = state->field_0x4;
+            m_setData.num = state->larvaCount;
         }
     }
-    field_0x148 = m_setData.num;
+    m_larvaCount = m_setData.num;
     m_matrix.SetIdentity();
     m_matrix.RotateZ(m_rotation.z);
     m_matrix.RotateX(m_rotation.x);

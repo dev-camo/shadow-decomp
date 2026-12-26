@@ -1,5 +1,6 @@
-/* Registration and counting methods; original filename and owning class name unknown. */
-#include "Game/fn_801A1FA0.h"
+/* EnemyManager and the hooks of EnemyEntryStart and EnemyEntryEnd (names inferred).
+ * The compiler emits the functions in reverse definition order with deferred inlining. */
+#include "Game/EnemyManager.h"
 #include "Game/CharInfo.h"
 #include "Game/Gadget.h"
 #include "Game/GadgetTypeInfo.h"
@@ -15,29 +16,28 @@
 #include "Game/ResourceManager.h"
 #include <cstring>
 
-Unk801A2AF4::Unk801A2AF4() {
-    fn_801A2A68();
+EnemyManager::EnemyManager() {
+    Clear();
 }
 
-void Unk801A2AF4::fn_801A2A68() {
+/* Leaves m_registrationCount alone. Initialize and Finalize reset it separately. */
+void EnemyManager::Clear() {
     m_enemies.clear();
-    m_counts.clear();
+    m_remainingByComId.clear();
     m_total = 0;
     std::memset(m_totals, 0, sizeof m_totals);
-    std::memset(m_current, 0, sizeof m_current);
-    std::memset(m_savedCurrent, 0, sizeof m_savedCurrent);
-    std::memset(m_byPlayer, 0, sizeof m_byPlayer);
-    std::memset(m_savedByPlayer, 0, sizeof m_savedByPlayer);
+    std::memset(m_deadCounts, 0, sizeof m_deadCounts);
+    std::memset(m_savedDeadCounts, 0, sizeof m_savedDeadCounts);
+    std::memset(m_playerKills, 0, sizeof m_playerKills);
+    std::memset(m_savedPlayerKills, 0, sizeof m_savedPlayerKills);
 }
 
-int Unk801A2AF4::fn_801A29B0(Enemy *enemy) {
+int EnemyManager::Register(Enemy *enemy) {
     bool found = false;
     int count = m_registrationCount++;
-    // Matching workaround: id is initialized at its declaration and again by the loop. id lives on
-    // the stack because the map's operator[] takes it by reference, and the original stores the
-    // zero twice in a row (USA 0x801A29DC and 0x801A29E0), which is what the two initializers
-    // give; a single initializer in either place stores it once (97.8%). Revisit if another loop
-    // form reproduces the two stores.
+    // Matching workaround: the map takes id by reference. The original stores zero twice
+    // (USA 0x801A29DC and 0x801A29E0). Either initializer alone drops one store. Revisit if
+    // another loop form accounts for both stores.
     int id = 0;
     for (id = 0; id < count; ++id) {
         if (m_enemies[id] == 0) {
@@ -47,29 +47,27 @@ int Unk801A2AF4::fn_801A29B0(Enemy *enemy) {
         }
     }
     if (!found) {
+        // The incremented count gives the first enemy id 1, leaving id 0 for the next enemy.
         id = m_registrationCount;
         m_enemies[id] = enemy;
     }
     return id;
 }
 
-void Unk801A2AF4::fn_801A2968(int id) {
+void EnemyManager::Unregister(int id) {
     m_enemies[id] = 0;
     --m_registrationCount;
 }
 
-void Unk801A2AF4::fn_801A2940() {
+void EnemyManager::Initialize() {
     m_registrationCount = 0;
-    fn_801A27E4();
+    CountEnemies();
 }
 
-/* Matching workaround: an inferred inline function. The category of an enemy kind in 100..149
- * (name inferred from behaviour). The original compares the kind as a signed int here (USA
- * 0x801A28B0 and 0x801A28C0) while the range checks around it compare the same value unsigned; an
- * int parameter gives those signed compares, and the same test written in the caller with a
- * signed local and nested conditional expressions compiles one word longer. Revisit if a form
- * written in the caller reproduces the original or another copy of this test turns up. */
-static inline int GetKindCategory(int kind) {
+/* The Xbox beta has this method at 0xC20D0. Its UpdateCounts passes the manager and the
+ * adapter's kind at 0xC3217 and 0xC324C. CountEnemies inlines it there and on GameCube.
+ * The comparisons with 120 and 140 are signed even though GetKind returns an unsigned short. */
+inline int EnemyManager::GetKindCategory(int kind) {
     if (kind < 120) {
         return 0;
     }
@@ -79,8 +77,8 @@ static inline int GetKindCategory(int kind) {
     return 2;
 }
 
-void Unk801A2AF4::fn_801A27E4() {
-    fn_801A2A68();
+void EnemyManager::CountEnemies() {
+    Clear();
     for (int id = 0; id < 256; ++id) {
         SetAdapter *owner = SetManager::Instance()->GetAdapters(id);
         int count = 0;
@@ -88,34 +86,35 @@ void Unk801A2AF4::fn_801A27E4() {
             unsigned short kind = owner->GetKind();
             if (kind >= 100 && kind < 150) {
                 if (kind == 100) {
-                    UnkParameters_8018ED00 parameters;
+                    SoldierSetData parameters;
                     owner->GetParams(&parameters, sizeof parameters);
                     if (parameters.appearType != 5) {
                         ++count;
                         ++m_totals[0];
                     }
                 } else if (kind == 145) {
-                    UnkParameters_8018A3D4 parameters;
+                    BkLarvaSetData parameters;
                     owner->GetParams(&parameters, sizeof parameters);
                     m_totals[2] += parameters.num;
                     count += parameters.num;
                 } else {
-                    int category = GetKindCategory(kind);
+                    int group = GetKindCategory(kind);
                     ++count;
-                    ++m_totals[category];
+                    ++m_totals[group];
                 }
             }
             owner = owner->m_next;
         }
         if (count != 0) {
-            m_counts[id] = count;
+            m_remainingByComId[id] = count;
             m_total += count;
         }
     }
 }
 
-void Unk801A2AF4::fn_801A2674() {
-    m_counts.clear();
+/* After a continue the adapters can hold a soldier's new state or a reduced larva count. */
+void EnemyManager::CountRemaining() {
+    m_remainingByComId.clear();
     for (int id = 0; id < 256; ++id) {
         SetAdapter *owner = SetManager::Instance()->GetAdapters(id);
         int count = 0;
@@ -124,13 +123,13 @@ void Unk801A2AF4::fn_801A2674() {
             if (kind >= 100 && kind < 150) {
                 if (kind == 100) {
                     if (owner->m_adapterState != 0) {
-                        GunSoldier::STemporaryData *state =
+                        GunSoldier::STemporaryData *data =
                             dynamic_cast<GunSoldier::STemporaryData *>(owner->m_adapterState);
-                        if (state != 0 && state->field_0x4 != 1) {
+                        if (data != 0 && data->state != GunSoldier::STemporaryData::HINSHI) {
                             ++count;
                         }
                     } else {
-                        UnkParameters_8018ED00 parameters;
+                        SoldierSetData parameters;
                         owner->GetParams(&parameters, sizeof parameters);
                         if (parameters.appearType != 5) {
                             ++count;
@@ -138,13 +137,13 @@ void Unk801A2AF4::fn_801A2674() {
                     }
                 } else if (kind == 145) {
                     if (owner->m_adapterState != 0) {
-                        SBkLarvaStateData *state =
+                        SBkLarvaStateData *data =
                             dynamic_cast<SBkLarvaStateData *>(owner->m_adapterState);
-                        if (state != 0) {
-                            count += state->field_0x4;
+                        if (data != 0) {
+                            count += data->larvaCount;
                         }
                     } else {
-                        UnkParameters_8018A3D4 parameters;
+                        BkLarvaSetData parameters;
                         owner->GetParams(&parameters, sizeof parameters);
                         count += parameters.num;
                     }
@@ -155,43 +154,43 @@ void Unk801A2AF4::fn_801A2674() {
             owner = owner->m_next;
         }
         if (count != 0) {
-            m_counts[id] = count;
+            m_remainingByComId[id] = count;
         }
     }
 }
 
-void Unk801A2AF4::fn_801A2574(unsigned int flags, int category) {
-    ++m_current[category];
-    if ((flags & 4) != 0) {
-        ++m_byPlayer[category];
+void EnemyManager::CountDead(unsigned int flags, int group) {
+    ++m_deadCounts[group];
+    if ((flags & COUNT_BY_PLAYER) != 0) {
+        ++m_playerKills[group];
         NpcManager *manager = NpcManager::Instance();
         boost::weak_ptr<CharInfo> target = manager->GetNpc(manager->GetActiveCharacter());
         boost::shared_ptr<CharInfo> info = target.lock();
         if (info.get() != 0) {
             info->ReceiveCommand(
-                new Player::Npc::EnemyDeadByPlayerCommand(category, m_byPlayer[category]));
+                new Player::Npc::EnemyDeadByPlayerCommand(group, m_playerKills[group]));
         }
     }
 }
 
-void Unk801A2AF4::fn_801A2540() {
-    fn_801A2A68();
+void EnemyManager::Finalize() {
+    Clear();
     m_registrationCount = 0;
 }
 
-void Unk801A2AF4::fn_801A2520() {
-    fn_801A27E4();
+void EnemyManager::Restart() {
+    CountEnemies();
 }
 
-void Unk801A2AF4::fn_801A24EC() {
-    fn_801A22FC();
-    fn_801A2674();
+void EnemyManager::Continue() {
+    Restore();
+    CountRemaining();
 }
 
-void Unk801A2AF4::fn_801A23F4() {
+void EnemyManager::Save() {
     for (int i = 0; i < 3; ++i) {
-        m_savedCurrent[i] = m_current[i];
-        m_savedByPlayer[i] = m_byPlayer[i];
+        m_savedDeadCounts[i] = m_deadCounts[i];
+        m_savedPlayerKills[i] = m_playerKills[i];
     }
     for (int id = 0; id < 256; ++id) {
         SetAdapter *owner = SetManager::Instance()->GetAdapters(id);
@@ -200,15 +199,15 @@ void Unk801A2AF4::fn_801A23F4() {
             SetAdapterState *base = owner->m_adapterState;
             if (base != 0) {
                 if (kind == 100) {
-                    GunSoldier::STemporaryData *state =
+                    GunSoldier::STemporaryData *data =
                         dynamic_cast<GunSoldier::STemporaryData *>(base);
-                    if (state != 0) {
-                        state->field_0x8 = state->field_0x4;
+                    if (data != 0) {
+                        data->savedState = data->state;
                     }
                 } else if (kind == 145) {
-                    SBkLarvaStateData *state = dynamic_cast<SBkLarvaStateData *>(base);
-                    if (state != 0) {
-                        state->field_0x8 = state->field_0x4;
+                    SBkLarvaStateData *data = dynamic_cast<SBkLarvaStateData *>(base);
+                    if (data != 0) {
+                        data->savedLarvaCount = data->larvaCount;
                     }
                 }
             }
@@ -217,10 +216,10 @@ void Unk801A2AF4::fn_801A23F4() {
     }
 }
 
-void Unk801A2AF4::fn_801A22FC() {
+void EnemyManager::Restore() {
     for (int i = 0; i < 3; ++i) {
-        m_current[i] = m_savedCurrent[i];
-        m_byPlayer[i] = m_savedByPlayer[i];
+        m_deadCounts[i] = m_savedDeadCounts[i];
+        m_playerKills[i] = m_savedPlayerKills[i];
     }
     for (int id = 0; id < 256; ++id) {
         SetAdapter *owner = SetManager::Instance()->GetAdapters(id);
@@ -229,15 +228,15 @@ void Unk801A2AF4::fn_801A22FC() {
             SetAdapterState *base = owner->m_adapterState;
             if (base != 0) {
                 if (kind == 100) {
-                    GunSoldier::STemporaryData *state =
+                    GunSoldier::STemporaryData *data =
                         dynamic_cast<GunSoldier::STemporaryData *>(base);
-                    if (state != 0) {
-                        state->field_0x4 = state->field_0x8;
+                    if (data != 0) {
+                        data->state = data->savedState;
                     }
                 } else if (kind == 145) {
-                    SBkLarvaStateData *state = dynamic_cast<SBkLarvaStateData *>(base);
-                    if (state != 0) {
-                        state->field_0x4 = state->field_0x8;
+                    SBkLarvaStateData *data = dynamic_cast<SBkLarvaStateData *>(base);
+                    if (data != 0) {
+                        data->larvaCount = data->savedLarvaCount;
                     }
                 }
             }
@@ -246,7 +245,7 @@ void Unk801A2AF4::fn_801A22FC() {
     }
 }
 
-void Unk801A2AF4::fn_801A2150(SetAdapter *owner, int category, unsigned int flags) {
+void EnemyManager::UpdateCounts(SetAdapter *owner, int group, unsigned int flags) {
     if (flags == 0) {
         return;
     }
@@ -255,27 +254,28 @@ void Unk801A2AF4::fn_801A2150(SetAdapter *owner, int category, unsigned int flag
         return;
     }
     owner->GetComId(&comId);
-    CountMap::iterator it = m_counts.find(comId);
-    if (it != m_counts.end()) {
-        // The original queries the kind here even though its result is not used.
+    CountMap::iterator it = m_remainingByComId.find(comId);
+    if (it != m_remainingByComId.end()) {
+        // The Xbox beta uses the kind to get the group here. This version takes the group
+        // as an argument but still calls GetKind.
         owner->GetKind();
-        if ((flags & 2) != 0) {
-            --m_current[category];
-            ++m_counts[comId];
-        } else if ((flags & 1) != 0) {
-            fn_801A2574(flags, category);
-            if (--m_counts[comId] <= 0) {
+        if ((flags & COUNT_REVIVED) != 0) {
+            --m_deadCounts[group];
+            ++m_remainingByComId[comId];
+        } else if ((flags & COUNT_DEAD) != 0) {
+            CountDead(flags, group);
+            if (--m_remainingByComId[comId] <= 0) {
                 SwitchManager::Instance()->SetStateAndKeep(comId, 1);
             }
         }
     }
 }
 
-int Unk801A2AF4::fn_801A2140(int category) {
-    return m_current[category];
+int EnemyManager::GetDeadCount(int group) {
+    return m_deadCounts[group];
 }
 
-int fn_801A2064() {
+int GetGunSoldierDataIndex() {
     switch (g_gameState.currentStage.stageId) {
     case 500:
     case 503:
@@ -309,22 +309,39 @@ bool IsEggSpecificStage() {
     return false;
 }
 
-GadgetTypeInfo lbl_8053A9A8 = {
-    "EnemyEntryStart", fn_801A1FD0, fn_801A1FA8, 0, 0, 0x80, 0x258E, 2, 0, 0, 0,
+/* These entries bracket the enemies in the gadget table. The first manages EnemyPath.one.
+ * The second has two empty hooks. The names follow the descriptor strings and hook slots. */
+void InitializeEnemyEntryStart();
+void FinalizeEnemyEntryStart();
+void InitializeEnemyEntryEnd();
+void FinalizeEnemyEntryEnd();
+
+GadgetTypeInfo g_enemyEntryStartGadgetTypeInfo = {
+    "EnemyEntryStart",
+    InitializeEnemyEntryStart,
+    FinalizeEnemyEntryStart,
+    0,
+    0,
+    0x80,
+    0x258E,
+    2,
+    0,
+    0,
+    0,
 };
-GadgetTypeInfo lbl_8053A9CC = {
-    "EnemyEntryEnd", fn_801A1FA4, fn_801A1FA0, 0, 0, 0x80, 0x258E, 2, 0, 0, 0,
+GadgetTypeInfo g_enemyEntryEndGadgetTypeInfo = {
+    "EnemyEntryEnd", InitializeEnemyEntryEnd, FinalizeEnemyEntryEnd, 0, 0, 0x80, 0x258E, 2, 0, 0, 0,
 };
 
-void fn_801A1FD0() {
+void InitializeEnemyEntryStart() {
     ResourceManager *manager = ResourceManager::Instance();
     manager->Register(RESOURCE_ENEMY_PATH, new ResourceOneFile("enemy/EnemyPath.one", false));
 }
 
-void fn_801A1FA8() {
+void FinalizeEnemyEntryStart() {
     ResourceManager::Instance()->Remove(RESOURCE_ENEMY_PATH);
 }
 
-void fn_801A1FA4() {}
+void InitializeEnemyEntryEnd() {}
 
-void fn_801A1FA0() {}
+void FinalizeEnemyEntryEnd() {}

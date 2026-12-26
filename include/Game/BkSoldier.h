@@ -17,7 +17,7 @@ class TVehicleBase;
 
 /* BK_SOLDIER's placement record (placeholder name): the shared soldier parameters followed by
  * RideAirSaucer, the last entry of the enemy's parameter table (USA string table 0x804C8A8C on). */
-struct UnkBkSoldierSetData_8018E264 : public UnkParameters_8018ED00 {
+struct UnkBkSoldierSetData_8018E264 : public SoldierSetData {
     UnkBkSoldierSetData_8018E264() : rideAirSaucer(0) {}
 
     /* 0x5C */ int rideAirSaucer;

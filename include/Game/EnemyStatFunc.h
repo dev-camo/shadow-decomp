@@ -115,7 +115,7 @@ class EnemyStatFunc {
     virtual void fn_8017B7B4(unsigned int) {}                             // 0x88; raw word setter
     virtual void fn_8017B7FC(bool) {}                                     // 0x8C; boolean choice
     virtual void fn_801A7F64(bool) {}                                     // 0x90; boolean choice
-    virtual void fn_801A8608(int) {}                                      // 0x94
+    virtual void UpdateEnemyCounts(int) {}                                // 0x94
     virtual void AddKillScore(boost::shared_ptr<CharInfo> &) {}           // 0x98
     virtual void AddRecoveryScore(const boost::shared_ptr<CharInfo> &) {} // 0x9C
     virtual void fn_801A84DC() {}                                         // 0xA0

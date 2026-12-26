@@ -53,8 +53,8 @@ class GunSoldierBase : public SoldierCommonBase {
     virtual void fn_8019B35C(SetAdapter *owner);
     virtual void fn_8019B360(SetAdapter *owner);
     /* New pure virtuals (0x29C and 0x2A0, zero in this class's vtable); GunSoldier::GunSoldier
-     * implements them with its owner (0x80197228 and 0x801971FC, USA). */
-    virtual void fn_80197228() = 0;
+     * implements them with its owner (0x80197228 and 0x801971FC, USA). SaveState is inferred. */
+    virtual void SaveState() = 0;
     virtual void fn_801971FC() = 0;
     /* Creates the shield and returns a weak pointer to it (name from the address). */
     boost::weak_ptr<EnemyShield> fn_801972D4();
@@ -63,7 +63,7 @@ class GunSoldierBase : public SoldierCommonBase {
     void fn_80197280();
     void fn_801972A8();
 
-    /* 0x2E8 */ UnkParameters_8018ED00 m_parameters;
+    /* 0x2E8 */ SoldierSetData m_parameters;
     // The GunSoldierAI NearAttack and Attack states store bit 0 of
     // g_gameState.clock.frameCount here.
     /* 0x344 */ int field_0x344;
@@ -72,8 +72,8 @@ class GunSoldierBase : public SoldierCommonBase {
     /* 0x354 */ bool field_0x354;
     /* 0x355 */ bool field_0x355;
     // Set by GunSoldierAI's slot 0x60; while it is set, its slots 0x38 and 0x3C enter the Thanks
-    // state.
-    /* 0x356 */ unsigned char field_0x356;
+    // state. Its only stores write true or false (type and name inferred).
+    /* 0x356 */ bool m_recovered;
     // The GunSoldierAI Hinshi state's Enter passes the status value 9 when it is set and 10
     // otherwise.
     /* 0x357 */ unsigned char field_0x357;
@@ -94,8 +94,8 @@ class GunSoldier : public EnemyTemplate<GunSoldierBase, GunSoldierAI> {
   public:
     GunSoldier(Task *parent, SetAdapter *owner);
     virtual ~GunSoldier();
-    /* Saves the AI state with the owner: 1 when defeated, 2 when thanked, otherwise 0. */
-    virtual void fn_80197228();
+    /* Saves HINSHI for a defeated soldier, RECOVERED after healing and NORMAL otherwise. */
+    virtual void SaveState();
     /* Calls SetAdapter::KeepState on the owner (behaviour from the body). */
     virtual void fn_801971FC();
     /* Allocates the enemy under task root 14 (name inferred). */

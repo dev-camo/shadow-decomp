@@ -26,8 +26,7 @@ void SoldierCommonBase::fn_80198B5C() {
  * position: record 0 always; then by field_0x27C (fn_8018D694's result) 2 sets up records 2 and 1,
  * 1 sets up record 1, and 3 sets field_0x284 to parameters.pos1WaitSec (at most
  * parameters.moveRange) and sets up record 3; 0 and other values set up no further record. */
-void SoldierCommonBase::fn_801989D4(const UnkParameters_8018ED00 &parameters,
-                                    const Vector3 &position) {
+void SoldierCommonBase::fn_801989D4(const SoldierSetData &parameters, const Vector3 &position) {
     field_0x270 = parameters.haveShield != 0;
     field_0x274 = parameters.appearType;
     field_0x278 = parameters.weaponType;

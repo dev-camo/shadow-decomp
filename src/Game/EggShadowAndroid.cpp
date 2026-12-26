@@ -23,7 +23,7 @@
 #include "Game/UnkParamCursor_800CBC20.h"
 #include "Game/UnkParams_80051D10.h"
 #include "Game/ResourceManager.h"
-#include "Game/fn_801A1FA0.h"
+#include "Game/EnemyManager.h"
 #include "Game/fn_801A35AC.h"
 #include "Game/fn_8040_random.h"
 #include "Game/fn_8040_vector_types.h"

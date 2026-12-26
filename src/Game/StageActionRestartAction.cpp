@@ -20,7 +20,7 @@
 #include "Game/SetManager.h"
 #include "Game/CLIGHT.h"
 #include "Game/GadgetMultiTrigerManager.h"
-#include "Game/fn_801A1FA0.h"
+#include "Game/EnemyManager.h"
 #include "Game/NpcManage.h"
 #include "Game/PlayerManager.h"
 #include "Game/UnkManager_80109D64.h"
@@ -93,9 +93,7 @@ void RestartAction::fn_8017458C() {
             SetManager::Instance()->Restart();
             MissionManager::Instance()->fn_8016DEF4();
             GadgetMultiTrigerManagerSingleton::Instance()->fn_80165D4C();
-            Sonicteam::System::Singleton<Unk801A2AF4,
-                                         Sonicteam::System::CreateStatic<Unk801A2AF4> >::Instance()
-                ->fn_801A2520();
+            EnemyManager::Instance()->Restart();
             CLIGHT::Instance()->ClearNumPlayer();
             PlayerManager::Instance()->ShowPlayers();
             const UnkRecord_80176C3C *record =

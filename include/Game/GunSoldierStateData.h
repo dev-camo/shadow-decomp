@@ -4,28 +4,36 @@
 #include "Game/SetAdapterState.h"
 #include "Game/UnkEnemySetData.h"
 
-/* Namespace and state type names come from RTTI; member meanings are unknown. */
+/* Namespace and class names from RTTI. The state enum and member names are inferred.
+ * EnemyManager saves and restores a single byte on PS2 (SLUS-21261, 0x3BF73C and 0x3BF5FC)
+ * and a word on GameCube. */
 namespace GunSoldier {
 struct STemporaryData : public SetAdapterState {
+    enum State {
+        NORMAL,
+        HINSHI, /* AppearType 5 in the GUN_SOLDIER table */
+        RECOVERED
+    };
+
     /* Defined in the class, like the destructor: the DOL keeps the GunSoldier file's copies, this
      * one directly behind its only caller (USA (GUPE8P) 0x80198580). */
-    STemporaryData() : field_0x4(0), field_0x8(0) {}
+    STemporaryData() : state(NORMAL), savedState(NORMAL) {}
     virtual ~STemporaryData() {}
-    /* 0x04 */ int field_0x4;
-    /* 0x08 */ int field_0x8;
+    /* 0x04 */ State state;
+    /* 0x08 */ State savedState;
 };
 CHECK_SIZEOF(STemporaryData, 0xC);
 } // namespace GunSoldier
 
-/* The parameters that the tables of BK_SOLDIER and GUN_SOLDIER have in common (placeholder type
- * name); the members follow the tables' names. That it derives from UnkEnemySetData is inferred:
+/* The parameters common to BK_SOLDIER and GUN_SOLDIER. Member names follow their tables.
+ * The type name and the base UnkEnemySetData are inferred from the two records:
  * the constructor (0x8018ED00, USA (GUPE8P)) is small enough for automatic inlining, but the
  * constructor of BK_SOLDIER's record calls it (0x8018ECDC), so it contains a call that could be
  * expanded as well. The records of the flyers and of the larva begin with the same seven entries,
  * and their constructors stay calls, too (0x801907A8 at 0x80190784, 0x8018A3D4 at 0x80189F84). The
  * WaitSec entries of positions 1 and 2 start at 0 here and at 1 in the tables. */
-struct UnkParameters_8018ED00 : public UnkEnemySetData {
-    UnkParameters_8018ED00()
+struct SoldierSetData : public UnkEnemySetData {
+    SoldierSetData()
         : haveShield(0), weaponType(0), appearType(0), pos0WaitType(0), pos0WaitSec(1.0f),
           pos0MoveSpeedRatio(1.0f), pos1X(0.0f), pos1Z(0.0f), pos1WaitType(0), pos1WaitSec(0.0f),
           pos1MoveSpeedRatio(1.0f), pos2X(0.0f), pos2Z(0.0f), pos2WaitType(0), pos2WaitSec(0.0f),
@@ -51,6 +59,6 @@ struct UnkParameters_8018ED00 : public UnkEnemySetData {
     /* 0x54 */ float pos2WaitSec;
     /* 0x58 */ float pos2MoveSpeedRatio;
 };
-CHECK_SIZEOF(UnkParameters_8018ED00, 0x5C);
+CHECK_SIZEOF(SoldierSetData, 0x5C);
 
 #endif
