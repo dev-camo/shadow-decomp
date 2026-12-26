@@ -1457,7 +1457,9 @@ config.libs = [
             Object(Matching, "Game/GunSoldierAI.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/SoldierCommonAI.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/BkLarva.cpp", cflags=cflags_game_cpp),
-            Object(Matching, "Game/BkSoldier.cpp", cflags=cflags_game_cpp),
+            # The original passes an integer to %f for the move speed labels. Portable builds
+            # take the value from the float field of the parameter cursor.
+            Object(Matching, "Game/BkSoldier.cpp", cflags=cflags_guarded),
             Object(Matching, "Game/BkWingLarge.cpp", cflags=cflags_game_cpp),
             # Matches once the definitions that the linker discards are set aside: weak function
             # copies (among them the destructors of EnemyFlyerCommon, TEnemyCommonBase,
