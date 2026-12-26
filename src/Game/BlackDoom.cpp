@@ -51,13 +51,13 @@ static GadgetParamInfo s_paramInfo[] = {
     {0},
 };
 
-extern "C" void fn_802838D4(void) {
+void BlackDoom::Initialize() {
     ResourceManager::Instance()->Register(
         RESOURCE_BOSS, new ResourceOneFile("enemy/boss/BlackDoomOne.one", false));
     lbl_805F0240 = fn_801D2CA4(3);
 }
 
-extern "C" void fn_802838A4(void) {
+void BlackDoom::Finalize() {
     ResourceManager::Instance()->Remove(RESOURCE_BOSS);
     lbl_805F0240.reset();
 }
@@ -139,6 +139,15 @@ void BlackDoom::Init() {
 BlackDoom::~BlackDoom() {}
 
 GadgetTypeInfo lbl_8054E2F8 = {
-    "BLACK_DOOM", fn_802838D4, fn_802838A4, BlackDoom::Create, fn_80283514, 0, 0xB8, 2, 0,
-    10,           s_paramInfo,
+    "BLACK_DOOM",
+    BlackDoom::Initialize,
+    BlackDoom::Finalize,
+    BlackDoom::Create,
+    fn_80283514,
+    0,
+    0xB8,
+    2,
+    0,
+    10,
+    s_paramInfo,
 };

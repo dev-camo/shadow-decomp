@@ -18,13 +18,13 @@
 #include "Game/TaskManager.h"
 #include "boost/shared_ptr.hpp"
 
-extern "C" void fn_80243C48(void) {
+void BlackBull0412::Initialize() {
     ResourceManager::Instance()->Register(
         RESOURCE_BOSS, new ResourceOneFile("enemy/boss/BlackBull0412One.one", false));
     lbl_805F0240 = fn_801D2CA4(3);
 }
 
-extern "C" void fn_80243C18(void) {
+void BlackBull0412::Finalize() {
     ResourceManager::Instance()->Remove(RESOURCE_BOSS);
     lbl_805F0240.reset();
 }
@@ -122,8 +122,8 @@ BlackBull0412::~BlackBull0412() {}
 
 GadgetTypeInfo lbl_80548404 = {
     "BLACK_BULL_0412",
-    fn_80243C48,
-    fn_80243C18,
+    BlackBull0412::Initialize,
+    BlackBull0412::Finalize,
     BlackBull0412::Create,
     fn_80243ADC,
     0,

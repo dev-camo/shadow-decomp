@@ -15,6 +15,11 @@ class EggMeca411 : public BossRootTask {
     virtual ~EggMeca411();
     virtual void Init();
 
+    /* Registers the boss's resource file under RESOURCE_BOSS and fetches effect launcher 3
+     * (name inferred). */
+    static void Initialize();
+    /* Removes RESOURCE_BOSS and releases the effect launcher (name inferred). */
+    static void Finalize();
     /* Creates the boss under task root 14 (name inferred). */
     static void Create(SetAdapter *owner);
 
