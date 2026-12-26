@@ -106,6 +106,13 @@ def objdiff_cli_url(tag: str) -> str:
         arch = "x86_64"
 
     repo = "https://github.com/encounter/objdiff"
+    # Use the fork until an official release fixes the fuzzy score calculation (#3503).
+    # The fork has no macOS binaries.
+    if tag == "v3.8.3-fuzzyfix.1":
+        if system == "macos":
+            tag = "v3.8.3"
+        else:
+            repo = "https://github.com/dev-camo/objdiff"
     return f"{repo}/releases/download/{tag}/objdiff-cli-{system}-{arch}{suffix}"
 
 
