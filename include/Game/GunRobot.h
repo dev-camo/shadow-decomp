@@ -1,7 +1,7 @@
 #ifndef GAME_GUNROBOT_H
 #define GAME_GUNROBOT_H
 
-// Before EnemyTemplate.h, for the original's function order (see UnkWaitActParam).
+// Before EnemyTemplate.h, for the original's function order (see WaitActParam).
 #include "Game/WaitActParam.h"
 
 #include "Game/EnemyWalker.h"
@@ -63,29 +63,29 @@ struct UnkGunRobotSetData_8019625C : public UnkEnemySetDataCommon {
     /* 0x38 */ float pos0ActionTime;
     /* 0x3C */ int pos0ActionType;
     /* 0x40 */ float pos0MoveSpeedRatio;
-    /* 0x44 */ UnkWaitActPoint pos1;
-    /* 0x58 */ UnkWaitActPoint pos2;
+    /* 0x44 */ WaitActPoint pos1;
+    /* 0x58 */ WaitActPoint pos2;
 };
 CHECK_SIZEOF(UnkGunRobotSetData_8019625C, 0x6C);
 
 /* Original RTTI name; GunRobotAI's constructor casts the enemy's display component to it. The
  * overrides reached through secondary bases are declared in the order of their entries appended to
  * the primary vtable (0x258-0x2A0 of the USA vtable 0x8053801C); each entry is identified by the
- * adjustment thunk in the secondary vtables that branches to the same function. Method names are
- * the slot placeholders of the classes that introduce them. */
+ * adjustment thunk in the secondary vtables that branches to the same function. The wait and
+ * dash methods override EnemyWalker's slots. */
 class GunRobot : public EnemyWalker {
   public:
     GunRobot();
     virtual ~GunRobot();
     virtual void fn_8019B3A8(float dt);
-    virtual float fn_8017C5CC(int);
-    virtual int fn_8017C5A8(int);
-    virtual float fn_8017C584(int);
-    virtual Vector3 fn_8017C494(int) const;
-    virtual float fn_8017C48C() const;
-    virtual int fn_8017C3D4(int);
-    virtual int fn_8017C3CC();
-    virtual int fn_8017C70C() const;
+    virtual float GetWaitActMoveSpeedRatio(WaitActPointIndex index);
+    virtual int GetWaitActType(WaitActPointIndex index);
+    virtual float GetWaitActTime(WaitActPointIndex index);
+    virtual Vector3 GetWaitActPosition(WaitActPointIndex index) const;
+    virtual float GetRandomMoveRange() const;
+    virtual int GetWaitActMotion(WaitActPointIndex index);
+    virtual WaitActMoveType GetWaitActMoveType();
+    virtual int GetDashMotion() const;
     virtual ScoreId GetScoreId();
     virtual bool fn_801A84AC();
     virtual void fn_801A84DC();

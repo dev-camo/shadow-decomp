@@ -55,7 +55,12 @@ void EnemyAIState_EnemyWalkerAI_Caution::SetOwner(EnemyBaseAI *ai) {
 }
 
 EnemyWalkerAI::EnemyWalkerAI() {
-    field_0x74 = dynamic_cast<EnemyWalker *>(m_enemy->m_display);
+    m_walker = dynamic_cast<EnemyWalker *>(m_enemy->m_display);
+    //! @bug Standing can read a previous enemy's wait point index before Moving sets it.
+    //! Portable builds start at point 0, the wait action getters' default.
+#ifndef SHADOW_MATCHING
+    m_waitPointIndex = WAIT_ACT_POS0;
+#endif
 }
 
 EnemyWalkerAI::~EnemyWalkerAI() {}
@@ -70,7 +75,7 @@ void EnemyAIState_EnemyWalkerAI_ReturnHome::Enter() {
 }
 
 void EnemyAIState_EnemyWalkerAI_ReturnHome::Update() {
-    if (m_ai->field_0x74->fn_8019AD0C()) {
+    if (m_ai->m_walker->fn_8019AD0C()) {
         m_ai->fn_8019D428();
     }
 }
@@ -78,12 +83,12 @@ void EnemyAIState_EnemyWalkerAI_ReturnHome::Update() {
 void EnemyAIState_EnemyWalkerAI_ReturnHome::Exit() {}
 
 void EnemyAIState_EnemyWalkerAI_ReturnHomeDash::Enter() {
-    m_ai->m_enemy->m_status->fn_8017B61C(m_ai->field_0x74->fn_8017C70C(), true);
+    m_ai->m_enemy->m_status->fn_8017B61C(m_ai->m_walker->GetDashMotion(), true);
     m_ai->m_enemy->fn_8017DE10(m_ai->m_enemy->field_0x48);
 }
 
 void EnemyAIState_EnemyWalkerAI_ReturnHomeDash::Update() {
-    if (m_ai->field_0x74->fn_8019AD0C()) {
+    if (m_ai->m_walker->fn_8019AD0C()) {
         m_ai->fn_8019D428();
     }
 }
@@ -96,16 +101,17 @@ void EnemyAIState_EnemyWalkerAI_WaitAction_Standing::Enter() {
     m_ai->m_enemy->fn_8017DE10(m_ai->m_enemy->field_0x48);
 }
 
-/* Uses the index already in field_0x78 (first read at 0x8019A068): nothing in this state sets it,
- * and it is only stored by the Moving state (see EnemyWalkerAI.h). */
+/* Standing alternates the point's action and the usual wait motion. In the original,
+ * the first read of the index at 0x8019A068 in USA (GUPE8P) can pick up the previous
+ * enemy's index. Only 1 and 2 select settings other than point 0's. */
 void EnemyAIState_EnemyWalkerAI_WaitAction_Standing::Update() {
-    if (fn_8019AF04(m_ai->field_0x74)) {
+    if (fn_8019AF04(m_ai->m_walker)) {
         m_ai->fn_8019D278();
         return;
     }
     switch (m_ai->field_0x24) {
     case 0:
-        if (m_ai->field_0x74->fn_8019AD0C()) {
+        if (m_ai->m_walker->fn_8019AD0C()) {
             m_ai->field_0x24++;
             Vector3 forward(0.0f, 0.0f, -1.0f);
             forward = RotateY(forward, m_ai->m_enemy->field_0x60.y);
@@ -113,31 +119,31 @@ void EnemyAIState_EnemyWalkerAI_WaitAction_Standing::Update() {
         }
         break;
     case 1:
-        if (m_ai->field_0x74->fn_8019ABF4()) {
+        if (m_ai->m_walker->fn_8019ABF4()) {
             m_ai->field_0x24++;
-            float time = m_ai->field_0x74->fn_8017C584(m_ai->field_0x78);
+            float time = m_ai->m_walker->GetWaitActTime(m_ai->m_waitPointIndex);
             m_ai->SetTimer(time);
-            m_ai->m_enemy->m_status->fn_8017B61C(m_ai->field_0x74->fn_8017C3D4(m_ai->field_0x78),
-                                                 true);
+            m_ai->m_enemy->m_status->fn_8017B61C(
+                m_ai->m_walker->GetWaitActMotion(m_ai->m_waitPointIndex), true);
         }
         break;
     case 2:
         if (m_ai->IsTimeUp()) {
             m_ai->field_0x24++;
-            float time = m_ai->field_0x74->fn_8017C584(m_ai->field_0x78);
+            float time = m_ai->m_walker->GetWaitActTime(m_ai->m_waitPointIndex);
             m_ai->SetTimer(time);
-            if (m_ai->field_0x74->fn_8017B6F8() != m_ai->field_0x74->fn_8017E14C()) {
-                m_ai->m_enemy->m_status->fn_8017B61C(m_ai->field_0x74->fn_8017E14C(), true);
+            if (m_ai->m_walker->fn_8017B6F8() != m_ai->m_walker->fn_8017E14C()) {
+                m_ai->m_enemy->m_status->fn_8017B61C(m_ai->m_walker->fn_8017E14C(), true);
             }
         }
         break;
     case 3:
         if (m_ai->IsTimeUp()) {
             m_ai->field_0x24--;
-            float time = m_ai->field_0x74->fn_8017C584(m_ai->field_0x78);
+            float time = m_ai->m_walker->GetWaitActTime(m_ai->m_waitPointIndex);
             m_ai->SetTimer(time);
-            m_ai->m_enemy->m_status->fn_8017B61C(m_ai->field_0x74->fn_8017C3D4(m_ai->field_0x78),
-                                                 true);
+            m_ai->m_enemy->m_status->fn_8017B61C(
+                m_ai->m_walker->GetWaitActMotion(m_ai->m_waitPointIndex), true);
         }
         break;
     }
@@ -147,29 +153,29 @@ void EnemyAIState_EnemyWalkerAI_WaitAction_Standing::Exit() {}
 
 void EnemyAIState_EnemyWalkerAI_WaitAction_Moving::Enter() {
     m_ai->field_0x24 = 0;
-    m_ai->m_enemy->m_status->fn_8017B61C(m_ai->field_0x74->fn_8017EE98(), true);
-    if (m_ai->field_0x74->fn_8017C3CC() == 3) {
-        m_ai->field_0x78 = 3;
+    m_ai->m_enemy->m_status->fn_8017B61C(m_ai->m_walker->fn_8017EE98(), true);
+    if (m_ai->m_walker->GetWaitActMoveType() == WAIT_ACT_MOVE_RANDOM) {
+        m_ai->m_waitPointIndex = WAIT_ACT_RANDOM_POS;
     } else {
-        m_ai->field_0x78 = 0;
+        m_ai->m_waitPointIndex = WAIT_ACT_POS0;
     }
-    m_ai->m_enemy->fn_8017DE10(m_ai->field_0x74->fn_8017C494(m_ai->field_0x78));
+    m_ai->m_enemy->fn_8017DE10(m_ai->m_walker->GetWaitActPosition(m_ai->m_waitPointIndex));
 }
 
 void EnemyAIState_EnemyWalkerAI_WaitAction_Moving::Update() {
-    if (fn_8019AF04(m_ai->field_0x74)) {
+    if (fn_8019AF04(m_ai->m_walker)) {
         m_ai->fn_8019D278();
         return;
     }
     switch (m_ai->field_0x24) {
     case 0:
-        if (m_ai->field_0x74->fn_8019ABF4()) {
+        if (m_ai->m_walker->fn_8019ABF4()) {
             m_ai->field_0x24 = 1;
             m_ai->SetTimer(2.0f);
         }
         break;
     case 1:
-        if (m_ai->field_0x74->fn_8019AD0C() || m_ai->IsTimeUp()) {
+        if (m_ai->m_walker->fn_8019AD0C() || m_ai->IsTimeUp()) {
             m_ai->field_0x24 = 2;
             Vector3 forward(0.0f, 0.0f, -1.0f);
             forward = RotateY(forward, m_ai->m_enemy->field_0x60.y);
@@ -177,40 +183,42 @@ void EnemyAIState_EnemyWalkerAI_WaitAction_Moving::Update() {
         }
         break;
     case 2:
-        if (m_ai->field_0x74->fn_8019ABF4()) {
+        if (m_ai->m_walker->fn_8019ABF4()) {
             m_ai->field_0x24 = 3;
-            m_ai->m_enemy->m_status->fn_8017B61C(m_ai->field_0x74->fn_8017C3D4(m_ai->field_0x78),
-                                                 true);
-            float time = m_ai->field_0x74->fn_8017C584(m_ai->field_0x78);
+            m_ai->m_enemy->m_status->fn_8017B61C(
+                m_ai->m_walker->GetWaitActMotion(m_ai->m_waitPointIndex), true);
+            float time = m_ai->m_walker->GetWaitActTime(m_ai->m_waitPointIndex);
             m_ai->SetTimer(time);
         }
         break;
     case 3:
         if (m_ai->IsTimeUp()) {
-            switch (m_ai->field_0x74->fn_8017C3CC()) {
-            case 1:
-                if (m_ai->field_0x78 == 1) {
-                    m_ai->field_0x78 = 0;
+            switch (m_ai->m_walker->GetWaitActMoveType()) {
+            case WAIT_ACT_MOVE_LINEAR:
+                if (m_ai->m_waitPointIndex == WAIT_ACT_POS1) {
+                    m_ai->m_waitPointIndex = WAIT_ACT_POS0;
                 } else {
-                    m_ai->field_0x78 = 1;
+                    m_ai->m_waitPointIndex = WAIT_ACT_POS1;
                 }
                 break;
-            case 2:
-                if (m_ai->field_0x78 == 1) {
-                    m_ai->field_0x78 = 2;
-                } else if (m_ai->field_0x78 == 2) {
-                    m_ai->field_0x78 = 0;
+            case WAIT_ACT_MOVE_TRIANGLE:
+                if (m_ai->m_waitPointIndex == WAIT_ACT_POS1) {
+                    m_ai->m_waitPointIndex = WAIT_ACT_POS2;
+                } else if (m_ai->m_waitPointIndex == WAIT_ACT_POS2) {
+                    m_ai->m_waitPointIndex = WAIT_ACT_POS0;
                 } else {
-                    m_ai->field_0x78 = 1;
+                    m_ai->m_waitPointIndex = WAIT_ACT_POS1;
                 }
+                break;
+            default:
                 break;
             }
-            m_ai->m_enemy->m_status->fn_8017B61C(m_ai->field_0x74->fn_8017EE98(), true);
-            m_ai->m_enemy->fn_8017DE10(m_ai->field_0x74->fn_8017C494(m_ai->field_0x78));
+            m_ai->m_enemy->m_status->fn_8017B61C(m_ai->m_walker->fn_8017EE98(), true);
+            m_ai->m_enemy->fn_8017DE10(m_ai->m_walker->GetWaitActPosition(m_ai->m_waitPointIndex));
             m_ai->field_0x24 = 0;
-        } else if (m_ai->field_0x74->fn_8017B700()) {
-            m_ai->m_enemy->m_status->fn_8017B61C(m_ai->field_0x74->fn_8017C3D4(m_ai->field_0x78),
-                                                 true);
+        } else if (m_ai->m_walker->fn_8017B700()) {
+            m_ai->m_enemy->m_status->fn_8017B61C(
+                m_ai->m_walker->GetWaitActMotion(m_ai->m_waitPointIndex), true);
         }
         break;
     }

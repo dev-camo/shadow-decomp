@@ -1,7 +1,7 @@
 #ifndef GAME_EGGPAWN_H
 #define GAME_EGGPAWN_H
 
-// Before EnemyTemplate.h, for the original's function order (see UnkWaitActParam).
+// Before EnemyTemplate.h, for the original's function order (see WaitActParam).
 #include "Game/WaitActParam.h"
 
 #include "Game/EnemyWalker.h"
@@ -19,8 +19,8 @@ class SetAdapter;
 /* EggPawnBase's placement parameters (placeholder type name): the common enemy entries, then the
  * EGG_PAWN table's MoveSpeedRatio to Pos2_MoveSpeedRatio entries, named after the table. The
  * three positions 0 to 2 of the wait action each have an action time, action type and move speed
- * ratio; positions 1 and 2 also have x and z offsets, which slot 0x244 (fn_8017C494) adds to the
- * enemy's field_0x48. */
+ * ratio. GetWaitActPosition adds the X and Z offsets of points 1 and 2 to the placement
+ * position. */
 struct UnkEggPawnSetData_8017D620 : public UnkEnemySetDataCommon {
     /* Repeats UnkEnemySetData's seven defaults instead of deriving from that record: the original
      * expands this constructor in EggPawnBase's (see UnkEnemySetData). */
@@ -65,27 +65,27 @@ struct UnkEggPawnSetData_8017D620 : public UnkEnemySetDataCommon {
     /* 0x38 */ float pos0ActionTime;
     /* 0x3C */ int pos0ActionType; /* 0 to 2: NONE, ATTACK, HIDE */
     /* 0x40 */ float pos0MoveSpeedRatio;
-    /* 0x44 */ UnkWaitActPoint pos1;
-    /* 0x58 */ UnkWaitActPoint pos2;
+    /* 0x44 */ WaitActPoint pos1;
+    /* 0x58 */ WaitActPoint pos2;
 };
 CHECK_SIZEOF(UnkEggPawnSetData_8017D620, 0x6C);
 
-/* Original RTTI name. Method names are the slot placeholders of the classes that introduce them;
- * the declaration order of the overrides reached through secondary bases is the order of their
- * entries appended to the primary vtable (0x258-0x2A0 of the USA vtable 0x8052D034). */
+/* Original RTTI name. The wait and dash methods override EnemyWalker's slots. The
+ * overrides reached through secondary bases follow the order of their entries at
+ * 0x258 to 0x2A0 in the USA (GUPE8P) primary vtable, 0x8052D034. */
 class EggPawnBase : public EnemyWalker {
   public:
     EggPawnBase();
     virtual ~EggPawnBase();
     virtual void fn_8019B3A8(float dt);
-    virtual float fn_8017C5CC(int index);
-    virtual int fn_8017C5A8(int index);
-    virtual float fn_8017C584(int index);
-    virtual Vector3 fn_8017C494(int index) const;
-    virtual float fn_8017C48C() const;
-    virtual int fn_8017C3D4(int index);
-    virtual int fn_8017C3CC();
-    virtual int fn_8017C70C() const;
+    virtual float GetWaitActMoveSpeedRatio(WaitActPointIndex index);
+    virtual int GetWaitActType(WaitActPointIndex index);
+    virtual float GetWaitActTime(WaitActPointIndex index);
+    virtual Vector3 GetWaitActPosition(WaitActPointIndex index) const;
+    virtual float GetRandomMoveRange() const;
+    virtual int GetWaitActMotion(WaitActPointIndex index);
+    virtual WaitActMoveType GetWaitActMoveType();
+    virtual int GetDashMotion() const;
     virtual ScoreId GetScoreId();
     virtual void fn_801A84DC();
     virtual void fn_8019B360(SetAdapter *owner);

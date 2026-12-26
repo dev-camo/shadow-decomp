@@ -181,20 +181,20 @@ void GunRobot::fn_8019B35C(SetAdapter *owner) {
 
 /* The point of patrol index: the start position, the start moved by Pos1 or Pos2, or (3) a
  * random point within Pos1's ActionTime of the start. */
-Vector3 GunRobot::fn_8017C494(int index) const {
+Vector3 GunRobot::GetWaitActPosition(WaitActPointIndex index) const {
     Vector3 position(field_0x48);
     switch (index) {
-    case 0:
+    case WAIT_ACT_POS0:
         break;
-    case 1:
+    case WAIT_ACT_POS1:
         position.x += m_setData.pos1.x;
         position.z += m_setData.pos1.z;
         break;
-    case 2:
+    case WAIT_ACT_POS2:
         position.x += m_setData.pos2.x;
         position.z += m_setData.pos2.z;
         break;
-    case 3: {
+    case WAIT_ACT_RANDOM_POS: {
         float radius = fn_8040EC80(-m_setData.pos1.actionTime, m_setData.pos1.actionTime);
         position += RotateY(Vector3(radius, 0.0f, 0.0f), fn_8040EC80(0.0f, lbl_805FAD38));
         break;
@@ -376,7 +376,7 @@ int GunRobot::fn_80180C58() const {
     return 7;
 }
 
-int GunRobot::fn_8017C70C() const {
+int GunRobot::GetDashMotion() const {
     return 0;
 }
 
@@ -419,24 +419,24 @@ int GunRobot::fn_801954DC() {
     return m_setData.appearType;
 }
 
-float GunRobot::fn_8017C5CC(int index) {
-    return UnkWaitActParam<UnkGunRobotSetData_8019625C>::GetMoveSpeedRatio(m_setData, index);
+float GunRobot::GetWaitActMoveSpeedRatio(WaitActPointIndex index) {
+    return WaitActParam<UnkGunRobotSetData_8019625C>::GetMoveSpeedRatio(m_setData, index);
 }
 
-int GunRobot::fn_8017C5A8(int index) {
-    return UnkWaitActParam<UnkGunRobotSetData_8019625C>::GetActionType(m_setData, index);
+int GunRobot::GetWaitActType(WaitActPointIndex index) {
+    return WaitActParam<UnkGunRobotSetData_8019625C>::GetActionType(m_setData, index);
 }
 
-float GunRobot::fn_8017C584(int index) {
-    return UnkWaitActParam<UnkGunRobotSetData_8019625C>::GetActionTime(m_setData, index);
+float GunRobot::GetWaitActTime(WaitActPointIndex index) {
+    return WaitActParam<UnkGunRobotSetData_8019625C>::GetActionTime(m_setData, index);
 }
 
-float GunRobot::fn_8017C48C() const {
+float GunRobot::GetRandomMoveRange() const {
     return m_setData.pos1.actionTime;
 }
 
-int GunRobot::fn_8017C3D4(int index) {
-    switch (fn_8017C5A8(index)) {
+int GunRobot::GetWaitActMotion(WaitActPointIndex index) {
+    switch (GetWaitActType(index)) {
     case 0:
         return fn_8017E14C();
     case 1:
@@ -447,8 +447,8 @@ int GunRobot::fn_8017C3D4(int index) {
     return fn_8017E14C();
 }
 
-int GunRobot::fn_8017C3CC() {
-    return m_setData.waitActMoveType;
+WaitActMoveType GunRobot::GetWaitActMoveType() {
+    return static_cast<WaitActMoveType>(m_setData.waitActMoveType);
 }
 
 bool GunRobot::fn_8019531C() {
@@ -511,7 +511,7 @@ static char s_label[0x80];
 extern "C" const char *fn_80194E44(UnkParamCursor_800CBC20 *cursor) {
     static int s_appearType = 0;
     strcpy(s_label,
-           UnkWaitActParam<UnkGunRobotSetData_8019625C>::GetLabel(cursor, s_actionTypeLabels));
+           WaitActParam<UnkGunRobotSetData_8019625C>::GetLabel(cursor, s_actionTypeLabels));
     switch (cursor->m_index) {
     case 7:
         s_appearType = cursor->m_value;
