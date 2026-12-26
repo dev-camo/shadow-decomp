@@ -25,9 +25,9 @@ const Fn8040DD24State *fn_80333094(const Fn8040DB6CEntry *entry) {
 BOOL ProgressiveSel::ReadInput(Fn8040DD24State *input) {
     BOOL found = FALSE;
 
-    fn_80009208()->fn_8040D9EC();
-    for (unsigned int i = 0; i < fn_80009208()->fn_8040DB78(); i++) {
-        Fn8040DB6CEntry *entry = fn_80009208()->fn_8040DB6C(i);
+    fn_80009208()->Update();
+    for (unsigned int i = 0; i < fn_80009208()->GetCount(); i++) {
+        Fn8040DB6CEntry *entry = fn_80009208()->GetEntry(i);
         if (entry != NULL && entry->field_0x28 == 0) {
             *input = *fn_80333094(entry);
             found = TRUE;

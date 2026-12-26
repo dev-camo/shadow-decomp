@@ -13,8 +13,8 @@ namespace Sonicteam {
 namespace System {
 namespace Peripheral {
 
-/* Inferred from the 16-byte stride in fn_8040D9EC and the stores in ManagerImpGc::Read.
- * Only status 0 supplies a fresh sample. */
+/* Inferred from the 16-byte stride in UnkEntryArray_8040DC5C::Update and the stores in
+ * ManagerImpGc::Read. Only status 0 supplies a fresh sample. */
 struct PadSample {
     int status;
     unsigned int buttons;

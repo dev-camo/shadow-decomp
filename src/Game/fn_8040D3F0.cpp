@@ -18,11 +18,11 @@ Fn8040D608Object::~Fn8040D608Object() {}
 
 Fn8040D594Object::~Fn8040D594Object() {}
 
-Fn8040D608Object *Fn8040D594Object::fn_8040D4AC(unsigned int index) {
+Fn8040D608Object *Fn8040D594Object::GetEntry(unsigned int index) {
     return &field_0x0[index];
 }
 
-void Fn8040D594Object::fn_8040D3F0(
+void Fn8040D594Object::SetManager(
     std::auto_ptr<Sonicteam::System::Peripheral::IKeyboardManagerImp> manager) {
     field_0x60 = manager;
 }

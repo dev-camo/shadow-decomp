@@ -47,11 +47,12 @@ struct Fn8040D594Object {
      * destroys the records. */
     ~Fn8040D594Object();
 
-    /* Takes ownership of the keyboard interface. The member forms are inferred from the
-     * manager argument and the matching mouse interface in fn_8040D640.h. */
-    void fn_8040D3F0(std::auto_ptr<Sonicteam::System::Peripheral::IKeyboardManagerImp> manager);
-    /* The caller supplies index 0 or 1. No bounds check. */
-    Fn8040D608Object *fn_8040D4AC(unsigned int index);
+    /* Takes ownership of the keyboard interface (name inferred; confirmed member function in the
+     * North American Xbox release at 0x311420). */
+    void SetManager(std::auto_ptr<Sonicteam::System::Peripheral::IKeyboardManagerImp> manager);
+    /* The caller supplies index 0 or 1; no bounds check (name inferred; confirmed member function
+     * in the North American Xbox release at 0x311380). */
+    Fn8040D608Object *GetEntry(unsigned int index);
 
     /* 0x00 */ Fn8040D608Object field_0x0[2];
     /* 0x60 */ std::auto_ptr<Sonicteam::System::Peripheral::IKeyboardManagerImp> field_0x60;

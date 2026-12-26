@@ -23,9 +23,9 @@ CHECK_SIZEOF(TableHeader, 0x20);
  * Matching workaround: no known build has a copy of this function; the North American Xbox release
  * expands it at the same twelve places. With a macro in its place, nine words of the constructor
  * differ in all three regions. The function would also explain why the constructor calls
- * fn_8040E818, which GC/2.7 expands automatically unless its body has a call that can be expanded,
- * but the file matches without automatic inlining too, so the call alone does not prove it.
- * Revisit if a build that keeps the function turns up. */
+ * ApplyRelocations, which GC/2.7 expands automatically unless its body has a call that can be
+ * expanded, but the file matches without automatic inlining too, so the call alone does not prove
+ * it. Revisit if a build that keeps the function turns up. */
 inline unsigned int ConvertWord(unsigned int value, bool nativeOrder) {
     if (nativeOrder) {
         return value;
@@ -39,9 +39,10 @@ inline unsigned int ConvertWord(unsigned int value, bool nativeOrder) {
 /* Each tag encodes a distance in words from the previous relocation. Tags with
  * both high bits clear are padding. The other tags occupy one, two or four bytes.
  * The stream must end on a complete tag and all target words must lie in the payload.
- * Relocated addresses must fit the file's four-byte slots, including on wider hosts. */
-extern "C" void fn_8040E818(void *data, const unsigned char *stream, unsigned int size,
-                            bool nativeOrder) {
+ * Relocated addresses must fit the file's four-byte slots, including on wider hosts.
+ * Name inferred; confirmed free function in the North American Xbox release at 0x30E7E0. */
+void ApplyRelocations(void *data, const unsigned char *stream, unsigned int size,
+                      bool nativeOrder) {
     const unsigned char *cursor = stream;
     unsigned int offset = 0;
     while (size != 0) {
@@ -114,8 +115,8 @@ UnkTable_8040E61C::UnkTable_8040E61C(void *data) {
     field_0x20 = cursor;
     cursor += otherBytes;
     strings = reinterpret_cast<char *>(cursor);
-    fn_8040E818(field_0x14, relocations, ConvertWord(header->relocationSize, nativeOrder),
-                nativeOrder);
+    ApplyRelocations(field_0x14, relocations, ConvertWord(header->relocationSize, nativeOrder),
+                     nativeOrder);
 }
 
 UnkTable_8040E61C::~UnkTable_8040E61C() {
@@ -138,7 +139,7 @@ UnkTable_8040E61C::~UnkTable_8040E61C() {
     }
 }
 
-void *UnkTable_8040E61C::fn_8040E4BC(const char *name) const {
+void *UnkTable_8040E61C::Find(const char *name) const {
     const UnkTableName_8040E61C *entry = names;
     for (unsigned int i = nameCount; i > 0; --i, ++entry) {
         if (std::strcmp(name, strings + ConvertWord(entry->nameOffset, nativeOrder)) == 0) {

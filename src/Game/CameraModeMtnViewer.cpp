@@ -83,7 +83,7 @@ namespace Camera {
  * cmplwi at 0x80008E70); testing the masked flags alone gives 216 instructions instead of 222
  * (measured). */
 void CameraModeMtnViewer::UnkSlot1(CameraRequest *, float) {
-    Fn8040DB6CEntry *element = fn_80009208()->fn_8040DB6C(0);
+    Fn8040DB6CEntry *element = fn_80009208()->GetEntry(0);
 
     if (element == NULL || (element->state.flags & 0x4000) == 0x4000 ||
         (element->state.flags & 0x8000) == 0x8000) {

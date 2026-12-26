@@ -4,7 +4,7 @@
 #include <dolphin/types.h>
 #include "layout_check.h"
 
-/* Inferred from the eight-byte stride and the two offsets read by fn_8040E4BC. */
+/* Inferred from the eight-byte stride and the two offsets read by Find. */
 struct UnkTableName_8040E61C {
     unsigned int dataOffset;
     unsigned int nameOffset;
@@ -21,8 +21,9 @@ class UnkTable_8040E61C {
     ~UnkTable_8040E61C();
 
     /* Looks name up in the name list and returns a pointer into the data, or null when it is not
-     * found (behaviour from its body). */
-    void *fn_8040E4BC(const char *name) const;
+     * found (name and behaviour inferred; confirmed member function in the North American Xbox
+     * release at 0x30EB10). */
+    void *Find(const char *name) const;
 
     /* 0x00 */ u8 field_0x0; // Set when the table owns the arrays (inferred); the constructor
                              // from a file clears it.

@@ -68,7 +68,7 @@ Implementor::Implementor(int pad) : m_pad(pad) {
 Implementor::~Implementor() {}
 
 bool Implementor::Read(KeyboardSample *samples, unsigned int count) {
-    Fn8040DB6CEntry *entry = fn_80009208()->fn_8040DB6C(m_pad);
+    Fn8040DB6CEntry *entry = fn_80009208()->GetEntry(m_pad);
     if (entry) {
         unsigned int flags = entry->state.flags;
         std::memset(m_sample.keys, 0, sizeof(m_sample.keys));

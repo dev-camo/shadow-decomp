@@ -527,7 +527,7 @@ int TPauseManager::fn_801E3120() {
 }
 
 void TPauseManager::fn_801E30C4() {
-    Fn8040D608Object *entry = fn_80177D1C()->fn_8040D4AC(0);
+    Fn8040D608Object *entry = fn_80177D1C()->GetEntry(0);
     if (entry != 0) {
         switch (entry->field_0x2) {
         case 0x47:
