@@ -13,7 +13,7 @@ namespace Behavior {
  * inferred. */
 class Sliding : public Behavior {
   public:
-    /* Leaves m_savedRadius, m_state, and m_slowFrames uninitialized; Initialize() must run before
+    /* Leaves m_savedRadius, m_mode, and m_slowFrames uninitialized; Initialize() must run before
      * Update() or Finalize(). */
     Sliding(const boost::shared_ptr<PlayerBase> &player);
     virtual ~Sliding();
@@ -21,7 +21,7 @@ class Sliding : public Behavior {
     virtual bool CanInitialize(Type::Id previousId, const InitializeArgs &args);
     /* Enters Sliding: sets the status bits Gravity and Sliding and the ability Jump, plays
      * STATE_SLIDING (blend 10.0f) with the motion parameter 1.0f, saves m_player->m_radius into
-     * m_savedRadius, resets m_state = 0 and m_slowFrames = 0 (required before Update()/Finalize()
+     * m_savedRadius, resets m_mode = 0 and m_slowFrames = 0 (required before Update()/Finalize()
      * read them), plays sound 9 on m_player->m_sound, and activates the slide effect/attack
      * (fn_8008D9B0). m_player, m_player->m_motion, m_player->m_attack, m_player->m_effect, and
      * m_player->m_sound must be non-null (unchecked). */
@@ -42,7 +42,7 @@ class Sliding : public Behavior {
      * command, m_player, m_player->m_executer (on 0x104 when fn_8008D888() is true), and
      * m_player->m_sound (on 0x113 when fn_8008D888() is false) must be non-null (unchecked). */
     virtual void OnCommand(CharCommand *command);
-    /* Requires Initialize() to have initialized m_savedRadius, m_state, and m_slowFrames before the
+    /* Requires Initialize() to have initialized m_savedRadius, m_mode, and m_slowFrames before the
      * first call. Dispatches state 0 (fn_8008DA84) or state 1 (fn_8008DA10), then mirrors the
      * status bit OnGround onto the ability Jump and projects m_player->field_0x18 onto
      * m_player->m_normal via fn_8040F990; when the parallel component's squared length exceeds the
@@ -87,7 +87,7 @@ class Sliding : public Behavior {
     bool fn_8008D888();
 
     /* 0x1C */ float m_savedRadius;
-    /* 0x20 */ int m_state;
+    /* 0x20 */ int m_mode;
     /* 0x24 */ int m_slowFrames;
 };
 CHECK_SIZEOF(Sliding, 0x28);

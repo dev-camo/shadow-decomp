@@ -52,7 +52,7 @@ void PickupObject::Initialize(Type::Id, const InitializeArgs &args) {
     boost::shared_ptr<CharInfo> owner = target->m_info.lock();
     m_target = boost::dynamic_pointer_cast<PickupCharInfo>(owner);
     m_flags.Clear();
-    m_state = 0;
+    m_mode = 0;
     m_player->SetHeldObject(m_target);
 }
 
@@ -83,7 +83,7 @@ void PickupObject::Update(float) {
         m_flags.Set(3);
     } else {
         boost::shared_ptr<CharInfo> target(m_target.lock());
-        switch (m_state) {
+        switch (m_mode) {
         case 0:
             if (m_flags.Test(0)) {
                 target->ReceiveCommand(new PickupCommand(
@@ -91,13 +91,13 @@ void PickupObject::Update(float) {
                     m_player->m_position + m_player->TransformDirection(s_grabOffset), 0.4f,
                     m_player->m_worldUp));
                 m_player->m_sound->PlaySound(0x16);
-                m_state++;
+                m_mode++;
             }
             break;
         case 1:
             if (m_flags.Test(1)) {
                 fn_8034DF48(6, m_player->field_0x54);
-                m_state++;
+                m_mode++;
             }
             break;
         }

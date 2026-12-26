@@ -46,7 +46,7 @@ void JumpDash::Initialize(Type::Id, const InitializeArgs &) {
         m_player->m_motion->SetMotion(PlayerMotion::STATE_JUMP_DASH, 5.0f);
         m_player->m_collisionEventHandler = boost::bind(&JumpDash::fn_800880F8, this, _1);
     }
-    m_state = 0;
+    m_mode = 0;
     m_player->m_sound->PlaySound(4);
     m_player->m_effect->StartBelt(5.0f);
     m_player->m_status.Set(PlayerStatus::BehaviorAttack);
@@ -65,17 +65,17 @@ void JumpDash::Finalize(Type::Id) {
 
 void JumpDash::Update(float dt) {
     Vector3 forward(m_player->GetForward());
-    switch (m_state) {
+    switch (m_mode) {
     case 0:
         m_timer = 0.4f;
         m_accelTimer = 2.0f;
         m_player->field_0x18 += forward * 180.0f;
-        m_state++;
+        m_mode++;
         /* fall through */
     case 1:
         m_accelTimer -= dt;
         if (m_accelTimer < 0.0f) {
-            m_state++;
+            m_mode++;
         } else {
             m_player->field_0x24 += forward * 430.0f;
         }

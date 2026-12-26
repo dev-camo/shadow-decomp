@@ -41,7 +41,7 @@ void Sliding::Initialize(Type::Id, const InitializeArgs &) {
     m_player->m_motion->SetMotion(PlayerMotion::STATE_SLIDING, 10.0f);
     m_player->m_motion->SetMotionParameter(1.0f);
     m_savedRadius = m_player->m_radius;
-    m_state = 0;
+    m_mode = 0;
     m_slowFrames = 0;
     m_player->m_sound->PlaySound(9);
     fn_8008D9B0();
@@ -75,7 +75,7 @@ void Sliding::OnCommand(CharCommand *command) {
 }
 
 void Sliding::Update(float dt) {
-    switch (m_state) {
+    switch (m_mode) {
     case 0:
         fn_8008DA84(dt);
         break;
@@ -126,7 +126,7 @@ void Sliding::fn_8008DA84(float dt) {
         if (fn_8008D888()) {
             fn_8008D960();
             m_player->m_motion->SetMotion(PlayerMotion::STATE_IDLE, 5.0f);
-            m_state = 1;
+            m_mode = 1;
         } else {
             m_player->field_0x18 = m_player->field_0x18.Normalized() * 150.0f;
         }

@@ -70,10 +70,10 @@ void EdgeHang::Initialize(Type::Id, const InitializeArgs &args) {
     m_player->m_abilities.Set(PlayerAbility::Jump);
     m_player->field_0x18.Clear();
     m_player->m_motion->SetMotion(PlayerMotion::STATE_EDGE_HANG, 0.0f);
-    m_state = 0;
+    m_mode = 0;
     m_subState = 0;
     m_action = 0;
-    m_lockTimer = 0.8f;
+    m_restTime = 0.8f;
     m_edgePos = edgeArgs->field_0x8;
     m_edgeNormal = edgeArgs->field_0x14;
     m_edgeInfo = edgeArgs->field_0x20;
@@ -98,7 +98,7 @@ void EdgeHang::Finalize(Type::Id) {
 }
 
 void EdgeHang::Update(float dt) {
-    switch (m_state) {
+    switch (m_mode) {
     case 0:
         fn_8007F52C(dt);
         break;
@@ -113,8 +113,8 @@ void EdgeHang::PrintDebug() {}
 void EdgeHang::fn_8007F52C(float dt) {
     switch (m_subState) {
     case 0:
-        m_lockTimer -= dt;
-        if (m_lockTimer < 0.0f) {
+        m_restTime -= dt;
+        if (m_restTime < 0.0f) {
             m_subState++;
         }
         break;
@@ -136,7 +136,7 @@ void EdgeHang::fn_8007F52C(float dt) {
     }
     switch (m_action) {
     case 1:
-        m_state = 1;
+        m_mode = 1;
         m_subState = 0;
         break;
     case 2:
@@ -157,7 +157,7 @@ void EdgeHang::fn_8007F318(float dt) {
         m_player->field_0x18 += m_player->m_up * 140.0f;
         m_player->m_status.Set(PlayerStatus::Gravity);
         m_player->m_motion->SetMotion(PlayerMotion::STATE_SPIN, 15.0f);
-        m_climbTimer = 0.0f;
+        m_passedUpTime = 0.0f;
         m_subState++;
         break;
     case 1:
@@ -176,8 +176,8 @@ void EdgeHang::fn_8007F318(float dt) {
     if (m_subState >= 2) {
         MoveWithCollision(m_player, 0);
     }
-    m_climbTimer += dt;
-    if (m_climbTimer > 1.0f) {
+    m_passedUpTime += dt;
+    if (m_passedUpTime > 1.0f) {
         m_player->m_executer->ChangeBehavior(InitializeArgs(Type::Fall));
         return;
     }

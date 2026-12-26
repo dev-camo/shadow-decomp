@@ -27,7 +27,7 @@ bool AirAttack::CanInitialize(Type::Id previousId, const InitializeArgs &) {
 }
 
 void AirAttack::Initialize(Type::Id, const InitializeArgs &) {
-    m_state = 0;
+    m_mode = 0;
     m_player->m_status.Set(PlayerStatus::AirAttack);
     m_player->m_abilities.Set(PlayerAbility::Attack);
     m_player->m_abilities.Set(PlayerAbility::UseWeapon);
@@ -39,12 +39,12 @@ void AirAttack::Initialize(Type::Id, const InitializeArgs &) {
             m_player->m_motion->SetMotion(PlayerMotion::STATE_AIR_SHOT, 0.0f);
             m_player->m_weapon->UnkSlot8();
             m_timer = 0.3f;
-            m_state = 2;
+            m_mode = 2;
             break;
         case Weapon::Type::Lockon:
             m_player->m_motion->SetMotion(PlayerMotion::STATE_AIR_SHOT, 0.0f);
             m_player->m_weapon->UnkSlot8();
-            m_state = 3;
+            m_mode = 3;
             break;
         case Weapon::Type::Stick:
             m_player->m_motion->SetMotion(PlayerMotion::STATE_AIR_ATTACK_STICK, 0.0f);
@@ -52,7 +52,7 @@ void AirAttack::Initialize(Type::Id, const InitializeArgs &) {
         case Weapon::Type::Vacuum:
             m_player->m_motion->SetMotion(PlayerMotion::STATE_AIR_SHOT, 0.0f);
             m_player->m_weapon->UnkSlot8();
-            m_state = 6;
+            m_mode = 6;
             break;
         }
         m_hasWeapon = true;
@@ -82,7 +82,7 @@ void AirAttack::OnCommand(CharCommand *command) {
 }
 
 void AirAttack::Update(float dt) {
-    switch (m_state) {
+    switch (m_mode) {
     case 0:
         if (IsMotionEnd(m_player)) {
             m_player->m_executer->ChangeBehavior(InitializeArgs(Type::Fall));
@@ -102,7 +102,7 @@ void AirAttack::Update(float dt) {
         }
         break;
     case 3:
-        m_state = 4;
+        m_mode = 4;
         break;
     case 4:
         TurnToMoveDirection(m_player, 2.0f * dt);
@@ -111,7 +111,7 @@ void AirAttack::Update(float dt) {
         }
         if (!m_player->m_weapon->UnkSlot16()) {
             m_timer = 0.125f;
-            m_state = 5;
+            m_mode = 5;
         }
         break;
     case 5:
@@ -122,13 +122,13 @@ void AirAttack::Update(float dt) {
         }
         break;
     case 6:
-        m_state = 7;
+        m_mode = 7;
         break;
     case 7:
         TurnToMoveDirection(m_player, 2.0f * dt);
         if (!m_player->m_weapon->UnkSlot16()) {
             m_timer = 0.125f;
-            m_state = 5;
+            m_mode = 5;
         }
         break;
     }

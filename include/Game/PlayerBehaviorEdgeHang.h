@@ -35,10 +35,12 @@ class InitializeArgsEdgeHang : public InitializeArgs {
 CHECK_SIZEOF(InitializeArgsEdgeHang, 0x28);
 
 /* Player::Behavior::EdgeHang (class name from RTTI, with Player::Behavior::Behavior as its base):
- * the EdgeHang behaviour (0x50 bytes). Parameter, helper and private member names are inferred. */
+ * the EdgeHang behaviour (0x50 bytes). m_mode, m_restTime and m_passedUpTime have their names from
+ * the debug display of the E3 2005 prototype (G9SJ8P, 0x8009A8B8), which labels them "Mode",
+ * "RestTime" and "PassedUpTime"; the other names are inferred. */
 class EdgeHang : public Behavior {
   public:
-    /* Leaves m_state, m_subState, m_action, m_lockTimer, m_climbTimer, m_edgePos and m_edgeNormal
+    /* Leaves m_mode, m_subState, m_action, m_restTime, m_passedUpTime, m_edgePos and m_edgeNormal
      * uninitialized; Initialize() must run before Update(). */
     EdgeHang(const boost::shared_ptr<PlayerBase> &player);
     virtual ~EdgeHang();
@@ -73,11 +75,11 @@ class EdgeHang : public Behavior {
     void fn_8007F11C(float dt);
     bool fn_8007F058();
 
-    /* 0x1C */ int m_state;
+    /* 0x1C */ int m_mode;
     /* 0x20 */ int m_subState;
     /* 0x24 */ int m_action;
-    /* 0x28 */ float m_lockTimer;
-    /* 0x2C */ float m_climbTimer;
+    /* 0x28 */ float m_restTime;
+    /* 0x2C */ float m_passedUpTime;
     /* 0x30 */ Vector3 m_edgePos;
     /* 0x3C */ Vector3 m_edgeNormal;
     /* 0x48 */ boost::weak_ptr<CharInfo> m_edgeInfo;

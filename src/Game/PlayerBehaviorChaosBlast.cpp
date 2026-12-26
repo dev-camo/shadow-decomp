@@ -62,7 +62,7 @@ void ChaosBlast::Initialize(Type::Id, const InitializeArgs &) {
     m_player->m_motionEventHandler = boost::bind(&ChaosBlast::fn_8007ACA8, this, _1);
     m_player->m_effect->StartCameraDemo(Effect::CAMERA_DEMO_CHAOS_BLAST);
     m_player->field_0x18.Clear();
-    m_state = 0;
+    m_mode = 0;
     m_flags.Clear();
     fn_801D3888(0);
     fn_8034DE74(7, m_player->field_0x54, 3.0f);
@@ -85,11 +85,11 @@ void ChaosBlast::OnCommand(CharCommand *command) {
 }
 
 void ChaosBlast::Update(float dt) {
-    switch (m_state) {
+    switch (m_mode) {
     case 0:
         m_player->m_effect->LaunchEffectAtDirection(&m_player->m_position, &m_player->field_0x18,
                                                     0x25);
-        m_state = 1;
+        m_mode = 1;
         break;
     case 1:
         if (m_flags.Test(0)) {
@@ -102,7 +102,7 @@ void ChaosBlast::Update(float dt) {
             m_timer = 0.0f;
             UnkManager_80009548::Instance()->StartShake(-1.0f, 2.0f, 15.0f, 0);
             StageStatus::Instance()->m_gauges.Add(HeroDarkGauges::DARK, -10000);
-            m_state = 2;
+            m_mode = 2;
         } else {
             /* Matching workaround: calls m_player.operator->() explicitly instead of m_player.get()
              * so the out-of-line boost::shared_ptr<PlayerBase>::operator->() call before
@@ -129,7 +129,7 @@ void ChaosBlast::Update(float dt) {
     m_player->UpdatePosition();
     MoveWithCollision(m_player, 0);
     if (IsMotionEnd(m_player)) {
-        m_state = 3;
+        m_mode = 3;
     }
 }
 

@@ -13,19 +13,21 @@ namespace Player {
 namespace Behavior {
 
 /* Player::Behavior::Ground (class name from RTTI, with Player::Behavior::Behavior as its base): the
- * Ground behaviour (0x40 bytes). Parameter, helper and private member names are inferred. */
+ * Ground behaviour (0x40 bytes). m_mode, m_accelRatio, m_rotateRatio and m_inputDifference have
+ * their names from the debug display of the E3 2005 prototype (G9SJ8P, 0x8009DCE0), which labels
+ * them "Mode", "AccelRatio", "RotateRatio" and "InputDifference"; the other names are inferred. */
 class Ground : public Behavior {
   public:
-    /* Initializes m_accelMin/m_accelMax via fn_80082CC8(), sets m_accel = m_accelMin and m_turnRate
-     * = 2.0f. Leaves m_state, m_subState and m_inputDifference uninitialized; Initialize() must run
-     * before Update(). */
+    /* Initializes m_accelMin/m_accelMax via fn_80082CC8(), sets m_accelRatio = m_accelMin and
+     * m_rotateRatio = 2.0f. Leaves m_mode, m_subState and m_inputDifference uninitialized;
+     * Initialize() must run before Update(). */
     Ground(const boost::shared_ptr<PlayerBase> &player);
     virtual ~Ground();
     /* Returns true unconditionally. */
     virtual bool CanInitialize(Type::Id previousId, const InitializeArgs &args);
     /* Enters Ground from args (static_cast to InitializeArgsGround): refreshes acceleration bounds
-     * via fn_80082CC8(), sets m_accel to m_accelMax when args.field_0x8 is set or calls
-     * fn_80082C48() otherwise, resets m_state/m_subState, updates flags, lets the head turn to the
+     * via fn_80082CC8(), sets m_accelRatio to m_accelMax when args.field_0x8 is set or calls
+     * fn_80082C48() otherwise, resets m_mode/m_subState, updates flags, lets the head turn to the
      * target (SetLookAtTarget), plays STATE_RUN (blend 15.0f), and clears m_loopPath. m_player and
      * m_player->m_motion must be non-null (unchecked). */
     virtual void Initialize(Type::Id previousId, const InitializeArgs &args);
@@ -33,7 +35,7 @@ class Ground : public Behavior {
      * m_loopPath via fn_80082D4C(), and stops the run jet (Effect::StopRunJet). m_player and
      * m_player->m_effect must be non-null (unchecked). */
     virtual void Finalize(Type::Id nextId);
-    /* Handles CharCommands while m_state == 0: SetLoopPathCommand (0x10C, marks the command as
+    /* Handles CharCommands while m_mode == 0: SetLoopPathCommand (0x10C, marks the command as
      * received and starts loop path via fn_80082D9C when player flags permit) and motion switches
      * 0x124 / 0x125. command, m_player, and m_player->m_motion must be non-null (unchecked). */
     virtual void OnCommand(CharCommand *command);
@@ -57,12 +59,12 @@ class Ground : public Behavior {
     void fn_80082CC8();
     void fn_80082C48();
 
-    /* 0x1C */ int m_state;
+    /* 0x1C */ int m_mode;
     /* 0x20 */ int m_subState;
     /* 0x24 */ float m_accelMin;
     /* 0x28 */ float m_accelMax;
-    /* 0x2C */ float m_accel;
-    /* 0x30 */ float m_turnRate;
+    /* 0x2C */ float m_accelRatio;
+    /* 0x30 */ float m_rotateRatio;
     /* The angle between the input and the player's front in radians, or 360 while there is little
      * input; nothing in this file reads it. The debug display of the E3 2005 prototype (G9SJ8P,
      * 0x8009DCE0) prints it in degrees as "InputDifference" (name inferred from this label). */

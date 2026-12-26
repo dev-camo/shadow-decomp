@@ -15,11 +15,12 @@ namespace Behavior {
 
 /* Player::Behavior::LightDash (class name from RTTI, with Player::Behavior::Behavior as its base):
  * the player light-dash behaviour (0x5C bytes in USA (GUPE8P); 0x60 bytes in Japan (GUPJ8P) and PAL
- * (GUPP8P)). Parameter, helper and private member names are inferred. */
+ * (GUPP8P)). m_lastDistance has its name from the debug display of the E3 2005 prototype (G9SJ8P,
+ * 0x800A442C), which labels it "Last Distance"; the other names are inferred. */
 class LightDash : public Behavior {
   public:
-    /* Leaves m_dir, m_targetPos, m_dist and (in Japan/PAL) m_stuckTimer uninitialized; Initialize()
-     * must run before Update() or Finalize(). */
+    /* Leaves m_dir, m_targetPos, m_lastDistance and (in Japan/PAL) m_stuckTimer uninitialized;
+     * Initialize() must run before Update() or Finalize(). */
     LightDash(const boost::shared_ptr<PlayerBase> &player);
     virtual ~LightDash();
     /* Returns true when the ability LightDash is set and m_player->m_target->GetNearestTarget()
@@ -31,12 +32,12 @@ class LightDash : public Behavior {
      * plays STATE_JUMP_DASH (blend 0.0f), starts a belt (Effect::StartBelt, width 5.0f) and the
      * attack KIND_DASH, captures m_target from m_player->m_target->GetNearestTarget(), computes
      * m_targetPos from m_target.lock()->fn_801E73EC(&m_player->m_position) (must lock non-null,
-     * unchecked) and m_dir toward it, resets m_dist (and Japan/PAL m_stuckTimer) to 0.0f, and
-     * starts looped sound 0xE on m_player->m_sound into m_sound. m_player and its m_motion,
+     * unchecked) and m_dir toward it, resets m_lastDistance (and Japan/PAL m_stuckTimer) to 0.0f,
+     * and starts looped sound 0xE on m_player->m_sound into m_sound. m_player and its m_motion,
      * m_attack, m_effect, m_sound and m_target must be non-null (unchecked). */
     virtual void Initialize(Type::Id previousId, const InitializeArgs &args);
     /* Exits LightDash: clears the status bits KeepRotation, KeepGroundNormal and BehaviorAttack,
-     * stops the belt, ends the attack, scales m_player->field_0x18 by 0.5f * (m_dist /
+     * stops the belt, ends the attack, scales m_player->field_0x18 by 0.5f * (m_lastDistance /
      * s_searchRange) + 0.5f, and stops m_sound. m_player, m_player->m_attack and m_player->m_effect
      * must be non-null (unchecked). */
     virtual void Finalize(Type::Id nextId);
@@ -80,7 +81,7 @@ class LightDash : public Behavior {
     /* 0x1C */ boost::weak_ptr<Target> m_target;
     /* 0x24 */ Vector3 m_dir;
     /* 0x30 */ Vector3 m_targetPos;
-    /* 0x3C */ float m_dist;
+    /* 0x3C */ float m_lastDistance;
 #if !defined(VERSION_GUPE8P)
     /* 0x40 */ float m_stuckTimer;
     /* 0x44 */ AudioLoopHandle m_sound;

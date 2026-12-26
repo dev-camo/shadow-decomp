@@ -56,8 +56,8 @@ void WallHang::Initialize(Type::Id, const InitializeArgs &args) {
     fn_800913C8(wallArgs->field_0x8);
     m_wallNormal = wallArgs->field_0x8;
     m_lockTimer = 0.125f;
-    m_hangTimer = 2.0f;
-    m_state = 0;
+    m_restTime = 2.0f;
+    m_mode = 0;
     m_wallInfo = wallArgs->field_0x14;
     {
         CharaColliMoveRecord record;
@@ -112,8 +112,8 @@ void WallHang::Update(float dt) {
     if (m_lockTimer < 0.0f) {
         m_lockTimer = 0.0f;
     }
-    m_hangTimer -= dt;
-    if (m_hangTimer < 0.0f) {
+    m_restTime -= dt;
+    if (m_restTime < 0.0f) {
         fn_80091640();
         return;
     }
@@ -131,15 +131,15 @@ void WallHang::Update(float dt) {
     bool hasInput = inputVec.LengthSquared() > 0.4f * 0.4f;
     m_inputDir = inputVec.Normalized();
 
-    switch (m_state) {
+    switch (m_mode) {
     case 0:
         if (hasInput && Dot(inputVec, forward) > 0.0f) {
-            m_state = 1;
+            m_mode = 1;
         }
         {
             PlayerMotion *motion = m_player->m_motion;
             PlayerMotion::State motionState = PlayerMotion::STATE_WALL_HANG_LEFT;
-            if (m_side == 0) {
+            if (m_hangSide == 0) {
                 motionState = PlayerMotion::STATE_WALL_HANG_RIGHT;
             }
             motion->SetMotion(motionState, 5.0f);
@@ -155,12 +155,12 @@ void WallHang::Update(float dt) {
         m_player->m_status.Set(PlayerStatus::KeepUpVector);
         m_player->m_up = m_wallNormal;
         m_player->m_collisionEventHandler = boost::bind(&WallHang::fn_80091528, this, _1);
-        m_state = 2;
-        m_hangTimer = 1.0f;
+        m_mode = 2;
+        m_restTime = 1.0f;
         {
             PlayerMotion *motion = m_player->m_motion;
             PlayerMotion::State motionState = PlayerMotion::STATE_WALL_RUN_LEFT;
-            if (m_side == 0) {
+            if (m_hangSide == 0) {
                 motionState = PlayerMotion::STATE_WALL_RUN_RIGHT;
             }
             motion->SetMotion(motionState, 10.0f);
@@ -223,7 +223,7 @@ void WallHang::fn_800913C8(const Vector3 &normal) {
     if (Dot(up, m_player->m_worldUp) <= 0.0f) {
         up = -up;
     }
-    m_side = Dot(Cross(tangent, up), normal) < 0.0f ? 0 : 1;
+    m_hangSide = Dot(Cross(tangent, up), normal) < 0.0f ? 0 : 1;
     float rotY = fn_8040F364(tangent, up).y;
     m_player->m_rotation.y = rotY;
     m_player->m_normal = up;

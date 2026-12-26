@@ -24,11 +24,12 @@ namespace Player {
 namespace Behavior {
 
 /* Player::Behavior::ChaosControl (class name from RTTI, with Player::Behavior::Behavior as its
- * base): the Chaos Control behaviour (0x3C bytes). Parameter, helper and private member names are
- * inferred. */
+ * base): the Chaos Control behaviour (0x3C bytes). m_mode, m_flags and m_time have their names from
+ * the debug display of the E3 2005 prototype (G9SJ8P, 0x800969F0), which labels them "Mode", "flag"
+ * and "time"; the other names are inferred. */
 class ChaosControl : public Behavior {
   public:
-    /* Leaves m_state, m_speed and m_timer uninitialized; Initialize() must run before Update(). */
+    /* Leaves m_mode, m_speed and m_time uninitialized; Initialize() must run before Update(). */
     ChaosControl(const boost::shared_ptr<PlayerBase> &player);
     virtual ~ChaosControl();
     /* Returns false if previousId == Type::ChaosControl or the status bit Slow is set. Otherwise,
@@ -42,7 +43,7 @@ class ChaosControl : public Behavior {
      * calls m_player->SetInvincible(true) and g_gameState.currentStage.SetChaosControlActive(true),
      * plays STATE_CHAOS_CONTROL (blend 0.0f), installs fn_8007BA24 bound to a raw this pointer as
      * m_player->m_motionEventHandler (Finalize() must clear it before ChaosControl is destroyed),
-     * zeros m_player->field_0x18 via Vector3::Clear, zeros m_speed and m_timer, and enters state 4
+     * zeros m_player->field_0x18 via Vector3::Clear, zeros m_speed and m_time, and enters state 4
      * (with fn_801D3888(2)) when m_flags bit 3 is set or turns the blending of m_path's directions
      * on (Path::SetRotationBlend) and enters state 0 (with fn_801D3888(1)) otherwise. Also starts
      * the camera work CAMERA_DEMO_CHAOS_CONTROL (Effect::StartCameraDemo) and calls
@@ -79,11 +80,11 @@ class ChaosControl : public Behavior {
      * m_player->m_position and m_player->m_rotation (via fn_8040F364). */
     void fn_8007B9AC(float dt);
 
-    /* 0x1C */ int m_state;
+    /* 0x1C */ int m_mode;
     /* 0x20 */ UnkBitFlags_80014E04 m_flags;
     /* 0x24 */ Path m_path;
     /* 0x2C */ float m_speed;
-    /* 0x30 */ float m_timer;
+    /* 0x30 */ float m_time;
     /* 0x34 */ boost::weak_ptr<Vibration::RequestHandle> m_effect;
 };
 CHECK_SIZEOF(ChaosControl, 0x3C);

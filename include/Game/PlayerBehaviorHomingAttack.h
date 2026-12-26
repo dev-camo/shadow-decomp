@@ -42,7 +42,7 @@ CHECK_SIZEOF(InitializeArgsHomingAttack, 0x10);
  * inferred. */
 class HomingAttack : public Behavior {
   public:
-    /* Leaves m_state, m_turnRate and m_timer uninitialized; Initialize() must run before
+    /* Leaves m_mode, m_turnRate and m_timer uninitialized; Initialize() must run before
      * Update(). */
     HomingAttack(const boost::shared_ptr<PlayerBase> &player);
     virtual ~HomingAttack();
@@ -52,7 +52,7 @@ class HomingAttack : public Behavior {
     /* Enters HomingAttack from args (dynamic_cast to InitializeArgsHomingAttack, unchecked): copies
      * m_target, calls fn_80085170(), sets m_turnRate = 8.0f, sets flags, plays STATE_SPIN, binds
      * collision and attack callbacks, starts a belt (Effect::StartBelt, width 5.0f), starts the
-     * attack KIND_HOMING_ATTACK, and resets m_state and m_timer. m_player and referenced sub-tasks
+     * attack KIND_HOMING_ATTACK, and resets m_mode and m_timer. m_player and referenced sub-tasks
      * must be non-null (unchecked). */
     virtual void Initialize(Type::Id previousId, const InitializeArgs &args);
     /* Exits HomingAttack: clears flags and collision callback, stops the belt, clears the status
@@ -77,7 +77,7 @@ class HomingAttack : public Behavior {
     void fn_80084EB0(float dt);
     void fn_80084E5C(CollisionEventArgs &args);
 
-    /* 0x1C */ int m_state;
+    /* 0x1C */ int m_mode;
     /* 0x20 */ boost::weak_ptr<Target> m_target;
     /* 0x28 */ float m_turnRate;
     /* 0x2C */ float m_timer;

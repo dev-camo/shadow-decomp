@@ -50,7 +50,7 @@ void Jump::OnCommand(CharCommand *command) {
     switch (command->m_type) {
     case 0x105:
         m_flags.Reset(4);
-        m_holdTimer = 0.0f;
+        m_restTime = 0.0f;
         command->m_flags |= CharCommand::FLAG_RECEIVED;
         break;
     }
@@ -67,7 +67,7 @@ void Jump::Initialize(Type::Id previousId, const InitializeArgs &args) {
     m_player->m_status.Set(PlayerStatus::Gravity);
     m_player->m_abilities.Set(PlayerAbility::LightDash);
     m_player->m_abilities.Set(PlayerAbility::Attack);
-    m_state = 0;
+    m_mode = 0;
     if (jumpArgs->field_0x8.x * jumpArgs->field_0x8.x +
             jumpArgs->field_0x8.y * jumpArgs->field_0x8.y +
             jumpArgs->field_0x8.z * jumpArgs->field_0x8.z <
@@ -79,14 +79,14 @@ void Jump::Initialize(Type::Id previousId, const InitializeArgs &args) {
     m_flags.Clear();
     m_flags.Set(1);
     m_flags.Set(0);
-    m_holdTimer = 0.75f;
+    m_restTime = 0.75f;
     m_flags.Set(4);
     if (m_player->m_status.Test(PlayerStatus::HasInput) &&
         m_player->m_status.Test(PlayerStatus::ParallelMove)) {
         m_flags.Reset(1);
         m_flags.Reset(0);
         m_player->m_status.Set(PlayerStatus::KeepTargetPosition);
-        m_holdTimer = 0.0f;
+        m_restTime = 0.0f;
         m_flags.Reset(4);
         Vector3 horizVel;
         fn_8040F990(0, &horizVel, m_player->field_0x18, m_player->m_up);
@@ -119,7 +119,7 @@ void Jump::Initialize(Type::Id previousId, const InitializeArgs &args) {
     } else if (previousId == Type::DarkSpin) {
         m_flags.Reset(1);
         m_flags.Set(0);
-        m_holdTimer = 0.0f;
+        m_restTime = 0.0f;
         m_flags.Reset(4);
         m_player->field_0x18 = m_jumpDir * s_jumpParams[m_player->GetCharacter()].initialSpeed;
     } else if (previousId == Type::Sliding) {
@@ -128,13 +128,13 @@ void Jump::Initialize(Type::Id previousId, const InitializeArgs &args) {
         m_player->field_0x18 += m_jumpDir * 200.0f;
         m_flags.Reset(1);
         m_flags.Reset(0);
-        m_holdTimer = 0.0f;
+        m_restTime = 0.0f;
         m_flags.Reset(4);
         m_player->m_sound->PlaySound(2);
     } else if (previousId == Type::DriveVehicle) {
         m_flags.Reset(1);
         m_flags.Set(0);
-        m_holdTimer = 0.0f;
+        m_restTime = 0.0f;
         m_flags.Reset(4);
         m_flags.Set(5);
         m_player->m_status.Set(PlayerStatus::NoCollision);
@@ -175,7 +175,7 @@ void Jump::Initialize(Type::Id previousId, const InitializeArgs &args) {
     m_player->m_status.Set(PlayerStatus::BehaviorAttack);
     m_player->m_attack->Start(Attack::KIND_JUMP);
     if (m_player->m_status.Test(PlayerStatus::HoldObject)) {
-        m_holdTimer = 0.0f;
+        m_restTime = 0.0f;
         m_flags.Reset(4);
         m_flags.Reset(0);
         m_player->m_abilities.Reset(PlayerAbility::HomingAttack);
@@ -209,33 +209,33 @@ void Jump::Update(float dt) {
         !m_player->m_status.Test(PlayerStatus::UseWeapon)) {
         m_player->m_abilities.Reset(PlayerAbility::UseWeapon);
     }
-    if (m_flags.Test(4) && m_holdTimer >= 0.0f) {
-        m_holdTimer -= dt;
+    if (m_flags.Test(4) && m_restTime >= 0.0f) {
+        m_restTime -= dt;
         m_player->field_0x24 += m_jumpDir * s_jumpParams[m_player->GetCharacter()].holdAccel;
     }
-    switch (m_state) {
+    switch (m_mode) {
     case 0:
-        m_state = 1;
+        m_mode = 1;
         break;
     case 1:
         if (m_flags.Test(0) && IsMotionEnd(m_player)) {
             fn_80087128();
             m_flags.Reset(0);
-            m_state = 2;
+            m_mode = 2;
         }
         /* fall through */
     case 2:
-        if (m_holdTimer <= 0.0f) {
+        if (m_restTime <= 0.0f) {
             m_flags.Reset(4);
             if (m_flags.Test(0)) {
                 fn_80087128();
             }
-            m_state = 3;
+            m_mode = 3;
         }
         break;
     case 3:
         if (IsPlayerFalling(m_player)) {
-            m_state++;
+            m_mode++;
             if (m_flags.Test(3)) {
                 m_player->m_executer->ChangeBehavior(InitializeArgs(Type::Fall));
                 return;
