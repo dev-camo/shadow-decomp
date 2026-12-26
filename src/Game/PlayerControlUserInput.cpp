@@ -47,17 +47,17 @@ namespace Control {
 const char *UserInput::s_name = "UserInput";
 
 UserInput::UserInput(const boost::shared_ptr<PlayerBase> &player)
-    : ControlBase(player, s_name, 0) {}
+    : ControlBase(player, s_name, Type::UserInput) {}
 
 UserInput::~UserInput() {}
 
-void UserInput::Initialize(int previousId, const InitializeArgs &args) {
+void UserInput::Initialize(Type::Id previousId, const InitializeArgs &args) {
     (void)previousId;
     (void)args;
     m_indicator = VehicleArrow::Create();
 }
 
-void UserInput::Finalize(int nextId) {
+void UserInput::Finalize(Type::Id nextId) {
     (void)nextId;
 }
 
@@ -219,7 +219,7 @@ void UserInput::Update(float dt) {
 
 bool UserInput::fn_800A191C() {
     if (m_player->GetInput()->GetIdleTime() >= 10.0f) {
-        m_player->m_controller->ChangeControl(InitializeArgs(2));
+        m_player->m_controller->ChangeControl(InitializeArgs(Type::Npc));
         return false;
     }
     return true;

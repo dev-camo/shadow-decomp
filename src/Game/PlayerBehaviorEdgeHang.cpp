@@ -32,7 +32,8 @@ namespace Behavior {
 
 static const char *s_name = "EdgeHang";
 
-EdgeHang::EdgeHang(const boost::shared_ptr<PlayerBase> &player) : Behavior(player, s_name, 0xC) {}
+EdgeHang::EdgeHang(const boost::shared_ptr<PlayerBase> &player)
+    : Behavior(player, s_name, Type::EdgeHang) {}
 
 EdgeHang::~EdgeHang() {}
 
@@ -51,7 +52,7 @@ void EdgeHang::OnCommand(CharCommand *command) {
     }
 }
 
-bool EdgeHang::CanInitialize(int, const InitializeArgs &) {
+bool EdgeHang::CanInitialize(Type::Id, const InitializeArgs &) {
     if (m_player->m_status.Test(PlayerStatus::HoldObject)) {
         return false;
     }
@@ -61,7 +62,7 @@ bool EdgeHang::CanInitialize(int, const InitializeArgs &) {
     return true;
 }
 
-void EdgeHang::Initialize(int, const InitializeArgs &args) {
+void EdgeHang::Initialize(Type::Id, const InitializeArgs &args) {
     const InitializeArgsEdgeHang *edgeArgs = dynamic_cast<const InitializeArgsEdgeHang *>(&args);
     m_player->m_status.Set(PlayerStatus::Hang);
     m_player->m_abilities.Set(PlayerAbility::Jump);
@@ -85,7 +86,7 @@ void EdgeHang::Initialize(int, const InitializeArgs &args) {
     fn_8034DF48(10, m_player->field_0x54);
 }
 
-void EdgeHang::Finalize(int) {
+void EdgeHang::Finalize(Type::Id) {
     m_player->m_status.Reset(PlayerStatus::Gravity);
     m_player->m_status.Reset(PlayerStatus::Hang);
     m_player->m_abilities.Reset(PlayerAbility::Jump);
@@ -138,7 +139,7 @@ void EdgeHang::fn_8007F52C(float dt) {
         break;
     case 2:
         m_player->field_0x18 = -m_player->GetForward() * 50.0f;
-        m_player->m_executer->ChangeBehavior(InitializeArgs(2));
+        m_player->m_executer->ChangeBehavior(InitializeArgs(Type::Fall));
         break;
     }
     fn_8007F11C(dt);
@@ -175,11 +176,11 @@ void EdgeHang::fn_8007F318(float dt) {
     }
     m_climbTimer += dt;
     if (m_climbTimer > 1.0f) {
-        m_player->m_executer->ChangeBehavior(InitializeArgs(2));
+        m_player->m_executer->ChangeBehavior(InitializeArgs(Type::Fall));
         return;
     }
     if (m_player->m_status.Test(PlayerStatus::OnGround)) {
-        m_player->m_executer->ChangeBehavior(InitializeArgs(3));
+        m_player->m_executer->ChangeBehavior(InitializeArgs(Type::Landing));
     }
 }
 

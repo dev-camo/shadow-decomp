@@ -21,7 +21,7 @@ static inline bool IsNearZero(const Vector3 &v) {
     return v.x * v.x + v.y * v.y + v.z * v.z < 0.0001f;
 }
 
-Idle::Idle(const boost::shared_ptr<PlayerBase> &player) : Behavior(player, s_name, 0x0) {}
+Idle::Idle(const boost::shared_ptr<PlayerBase> &player) : Behavior(player, s_name, Type::Idle) {}
 
 Idle::~Idle() {}
 
@@ -40,11 +40,11 @@ void Idle::OnCommand(CharCommand *command) {
     }
 }
 
-bool Idle::CanInitialize(int, const InitializeArgs &) {
+bool Idle::CanInitialize(Type::Id, const InitializeArgs &) {
     return true;
 }
 
-void Idle::Initialize(int, const InitializeArgs &) {
+void Idle::Initialize(Type::Id, const InitializeArgs &) {
     m_player->m_status.Set(PlayerStatus::UpFollowsGround);
     m_player->m_status.Set(PlayerStatus::Gravity);
     m_player->m_abilities.Reset(PlayerAbility::StickToGround);
@@ -59,7 +59,7 @@ void Idle::Initialize(int, const InitializeArgs &) {
     m_idleCount = 0;
 }
 
-void Idle::Finalize(int) {
+void Idle::Finalize(Type::Id) {
     m_player->m_status.Reset(PlayerStatus::Gravity);
     m_player->m_status.Reset(PlayerStatus::UpFollowsGround);
     m_player->m_status.Reset(PlayerStatus::StandStill);
@@ -88,7 +88,7 @@ void Idle::Update(float) {
     }
 
     if (!m_player->m_status.Test(PlayerStatus::OnGround)) {
-        m_player->m_executer->ChangeBehavior(InitializeArgs(2));
+        m_player->m_executer->ChangeBehavior(InitializeArgs(Type::Fall));
         return;
     }
 

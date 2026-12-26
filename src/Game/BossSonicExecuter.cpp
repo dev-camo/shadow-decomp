@@ -115,7 +115,8 @@ void BossSonicExecuter::OnCommand(CharCommand &command) {
         break;
     case 7:
         if (!m_player->m_status.Test(PlayerStatus::Invincible) &&
-            !m_player->m_status.Test(PlayerStatus::InvincibleForTime) && m_behavior->m_id != 0x1E) {
+            !m_player->m_status.Test(PlayerStatus::InvincibleForTime) &&
+            m_behavior->m_id != Behavior::Type::Damage) {
             if (command.m_type == 7) {
                 DamageCommand &damage = static_cast<DamageCommand &>(command);
                 ChangeBehavior(Behavior::InitializeArgsDamage(damage.field_0x18));
@@ -126,10 +127,10 @@ void BossSonicExecuter::OnCommand(CharCommand &command) {
         command.m_flags |= CharCommand::FLAG_RECEIVED;
         break;
     case 8:
-        m_player->m_controller->ChangeControl(Control::InitializeArgs(4));
+        m_player->m_controller->ChangeControl(Control::InitializeArgs(Control::Type::Restart));
         break;
     case 0x108:
-        ChangeBehavior(Behavior::InitializeArgs(6));
+        ChangeBehavior(Behavior::InitializeArgs(Behavior::Type::JumpDash));
         command.m_flags |= CharCommand::FLAG_RECEIVED;
         break;
     case 0x16: {

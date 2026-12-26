@@ -12,14 +12,14 @@ namespace Player {
 namespace Behavior {
 
 /* Player::Behavior::InitializeArgsGrind (class name from RTTI at USA (GUPE8P) 0x804AFE60, with
- * Player::Behavior::InitializeArgs as its only base): the arguments for Grind (id 0x11), 0x10
- * bytes. Its constructor (0x8009C498) passes 0x11 to the base constructor and copies the rail
- * handle to 0x8; its destructor (0x8009C428) and vtable (0x80520CD4) are emitted in the
- * GrindCommand handler TU. */
+ * Player::Behavior::InitializeArgs as its only base): the arguments for Grind, 0x10 bytes. Its
+ * constructor (0x8009C498) passes 0x11 to the base constructor and copies the rail handle to 0x8;
+ * its destructor (0x8009C428) and vtable (0x80520CD4) are emitted in the GrindCommand handler
+ * TU. */
 class InitializeArgsGrind : public InitializeArgs {
   public:
     InitializeArgsGrind(const UnkHandle_800ABCE8 &handle)
-        : InitializeArgs(0x11), m_handle(handle) {}
+        : InitializeArgs(Type::Grind), m_handle(handle) {}
     virtual ~InitializeArgsGrind() {}
 
     /* 0x08 */ UnkHandle_800ABCE8 m_handle;
@@ -28,8 +28,8 @@ CHECK_SIZEOF(InitializeArgsGrind, 0x10);
 CHECK_OFFSETOF(InitializeArgsGrind, m_handle, 0x08);
 
 /* Player::Behavior::Grind (class name from RTTI at USA (GUPE8P) 0x804AFF70, with
- * Player::Behavior::Behavior as its only base): player rail-grinding behaviour (id 0x11, name
- * "Grind"), 0x70 bytes. Layout and member names are inferred from the recovered methods. */
+ * Player::Behavior::Behavior as its only base): player rail-grinding behaviour (name "Grind"), 0x70
+ * bytes. Layout and member names are inferred from the recovered methods. */
 class Grind : public Behavior {
   public:
     Grind(const boost::shared_ptr<PlayerBase> &player);
@@ -41,7 +41,7 @@ class Grind : public Behavior {
      * unchecked) to be above the rail plane, requires dot(velocity, up) <= 0.01f, and requires
      * squared distance to the rail point to be <= s_enterRadius^2. m_player must be non-null
      * (unchecked). */
-    virtual bool CanInitialize(int previousId, const InitializeArgs &args);
+    virtual bool CanInitialize(Type::Id previousId, const InitializeArgs &args);
     /* Enters Grind from args (static_cast to InitializeArgsGrind, unchecked): copies m_handle to
      * m_rail, enables rail attachment via fn_800ABAA4(&m_rail, true), initializes m_speed from
      * player velocity magnitude, clears m_flags and sets bit 0, zeroes m_offset, copies player up
@@ -51,12 +51,12 @@ class Grind : public Behavior {
      * motion-event callback, sets m_state = 0, enables motion loop flag (fn_800AA700(true)), and
      * notifies Player::Effect via fn_800A2C70. m_player and referenced sub-tasks must be non-null
      * (unchecked). */
-    virtual void Initialize(int previousId, const InitializeArgs &args);
+    virtual void Initialize(Type::Id previousId, const InitializeArgs &args);
     /* Leaves Grind: resets the status bits and abilities that Initialize sets, sets the status bit
      * IgnoreSearchPathUntilLeft, releases m_rail via fn_8007684C, zeroes player pitch and roll,
      * clears the motion-event callback, calls fn_800AA700(false), and notifies Player::Effect via
      * fn_800A2C4C. m_player and referenced sub-tasks must be non-null (unchecked). */
-    virtual void Finalize(int nextId);
+    virtual void Finalize(Type::Id nextId);
     /* Handles commands during Grind (command must be non-null, unchecked): marks the handled
      * commands as received (0x102 sets m_flags bit 5; 0x104 sets bit 2; 0x106 sets bit 3 when the
      * status bit HoldObject is clear; 0x11E sets bit 4; 2 and 0x121 consume only; 3
@@ -64,7 +64,7 @@ class Grind : public Behavior {
      * refreshes m_rail/m_forward, and marks it as received either way; 4 (ClrVelocityCommand)
      * zeroes m_speed; 5 (SetVelocityCommand) sets m_speed to velocity magnitude). */
     virtual void OnCommand(CharCommand *command);
-    /* Advances along m_rail by m_speed * dt (requests behaviour 2 and returns if m_rail is empty or
+    /* Advances along m_rail by m_speed * dt (requests Fall and returns if m_rail is empty or
      * fn_800ABB14 fails), dispatches on m_state (0: plays motion 0x15 and falls through to 1; 1:
      * sends DamageCommand(1.0f, 4) if rail type == 3, handles landing/jump/switch/attack/throw
      * flags, updates pose and speed; 2: landing recovery until bit 1 clears; 3: rail-switch arc via

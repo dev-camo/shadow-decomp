@@ -33,7 +33,7 @@ class Executer : public Task {
      * behaviour. */
     bool ChangeBehavior(const Behavior::InitializeArgs &args);
     /* True when there is a current behaviour and its m_id is id. */
-    bool IsBehavior(int id);
+    bool IsBehavior(Behavior::Type::Id id);
     /* The update that derived executers call (see the definition). */
     void UpdatePlayer();
     /* Handles the commands sent to the player (see the definition). */

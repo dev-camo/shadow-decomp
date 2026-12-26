@@ -13,9 +13,9 @@ class CharCommand;
 namespace Player {
 namespace Behavior {
 
-/* Player::Behavior::ChaosBlast (class name from RTTI, with Player::Behavior::Behavior as its
- * base): the Chaos Blast behaviour with id 0x1C (0x2C bytes). Parameter, helper and private member
- * names are inferred. */
+/* Player::Behavior::ChaosBlast (class name from RTTI, with Player::Behavior::Behavior as its base):
+ * the Chaos Blast behaviour (0x2C bytes). Parameter, helper and private member names are
+ * inferred. */
 class ChaosBlast : public Behavior {
   public:
     /* Leaves m_state, m_radius and m_timer uninitialized; Initialize() must run before
@@ -24,7 +24,7 @@ class ChaosBlast : public Behavior {
     virtual ~ChaosBlast();
     /* Returns true when the status bit NoChaosPower is clear; otherwise plays sound 0x1B on
      * m_player->m_sound and returns false. m_player and m_sound must be non-null (unchecked). */
-    virtual bool CanInitialize(int previousId, const InitializeArgs &args);
+    virtual bool CanInitialize(Type::Id previousId, const InitializeArgs &args);
     /* Enters ChaosBlast: resets the status bit OnGround, sets the status bit ChaosBlast, calls
      * m_player->SetInvincible(true), plays motion 0x24 (blend 0.0f), installs fn_8007ACA8 bound to
      * a raw this pointer as m_player->m_motionEventHandler (Finalize() must clear it before
@@ -33,13 +33,13 @@ class ChaosBlast : public Behavior {
      * fn_801D3888(0), calls fn_8034DE74(7, m_player->field_0x54, 3.0f), and calls
      * m_player->SetIgnoreCameraTranparent(m_player->field_0x54, true). m_player and referenced
      * sub-tasks must be non-null (unchecked). */
-    virtual void Initialize(int previousId, const InitializeArgs &args);
+    virtual void Initialize(Type::Id previousId, const InitializeArgs &args);
     /* Exits ChaosBlast: resets the status bits ChaosBlast and BehaviorAttack, calls
      * m_player->SetInvincible(false), stops the attack via fn_8007792C, clears
      * m_player->m_motionEventHandler, stops the shake of camera unit 0, calls fn_801D3838(0), and
      * calls m_player->SetIgnoreCameraTranparent(m_player->field_0x54, false). m_player and
      * referenced sub-tasks must be non-null (unchecked). */
-    virtual void Finalize(int nextId);
+    virtual void Finalize(Type::Id nextId);
     /* Forwards command to fn_8007C810. command must be non-null (unchecked). */
     virtual void OnCommand(CharCommand *command);
     /* Advances ChaosBlast through states 0-3:
@@ -51,7 +51,7 @@ class ChaosBlast : public Behavior {
      *   m_state = 2.
      *   2: advances m_timer (clamped to 1.5f), interpolates m_radius from 10 to 200 units by
      *   pow(m_timer / 1.5f, 0.75f), and passes m_radius to fn_80077908(m_player->m_attack).
-     *   3: requests behaviour 2 via m_player->m_executer->ChangeBehavior and returns without
+     *   3: requests Fall via m_player->m_executer->ChangeBehavior and returns without
      *   stepping movement/collision. For states other than 3, runs PlayerBase::UpdatePosition,
      *   fn_8009728C(m_player, 0), and sets m_state = 3 when fn_800A9E1C(m_player) succeeds.
      *   m_player and referenced sub-tasks must be non-null (unchecked). */

@@ -25,15 +25,15 @@ namespace Behavior {
 static const char *s_name = "HomingAttack";
 
 HomingAttack::HomingAttack(const boost::shared_ptr<PlayerBase> &player)
-    : Behavior(player, s_name, 0x8) {}
+    : Behavior(player, s_name, Type::HomingAttack) {}
 
 HomingAttack::~HomingAttack() {}
 
-bool HomingAttack::CanInitialize(int, const InitializeArgs &) {
+bool HomingAttack::CanInitialize(Type::Id, const InitializeArgs &) {
     return lbl_804F1834[m_player->GetCharacter()].field_0x8;
 }
 
-void HomingAttack::Initialize(int, const InitializeArgs &args) {
+void HomingAttack::Initialize(Type::Id, const InitializeArgs &args) {
     const InitializeArgsHomingAttack *homingArgs =
         dynamic_cast<const InitializeArgsHomingAttack *>(&args);
     m_target = homingArgs->field_0x8;
@@ -53,13 +53,13 @@ void HomingAttack::Initialize(int, const InitializeArgs &args) {
     m_timer = 0.0f;
 }
 
-void HomingAttack::Finalize(int nextId) {
+void HomingAttack::Finalize(Type::Id nextId) {
     m_player->m_status.Reset(PlayerStatus::HomingAttack);
     m_player->m_status.Reset(PlayerStatus::IgnoreSearchPath);
     m_player->m_status.Reset(PlayerStatus::KeepRotation);
     m_player->m_collisionEventHandler.Clear();
     fn_800A2D30(m_player->m_effect);
-    if (nextId != 9) {
+    if (nextId != Type::HomingJump) {
         m_player->m_status.Reset(PlayerStatus::BehaviorAttack);
         fn_8007792C(m_player->m_attack);
     }
@@ -71,7 +71,7 @@ void HomingAttack::Update(float dt) {
     case 0:
         break;
     case 1:
-        m_player->m_executer->ChangeBehavior(InitializeArgs(2));
+        m_player->m_executer->ChangeBehavior(InitializeArgs(Type::Fall));
         return;
     case 2:
         m_player->m_executer->ChangeBehavior(InitializeArgsHomingJump(m_player->m_worldUp, false));
@@ -83,13 +83,13 @@ void HomingAttack::Update(float dt) {
 
     m_turnRate += 10.0f * dt;
     if (m_target.expired() || !(m_target.lock()->m_flags & 1)) {
-        m_player->m_executer->ChangeBehavior(InitializeArgs(2));
+        m_player->m_executer->ChangeBehavior(InitializeArgs(Type::Fall));
         return;
     }
 
     m_timer += dt;
     if (m_timer > 10.0f) {
-        m_player->m_executer->ChangeBehavior(InitializeArgs(2));
+        m_player->m_executer->ChangeBehavior(InitializeArgs(Type::Fall));
         return;
     }
 

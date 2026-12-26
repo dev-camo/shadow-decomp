@@ -46,9 +46,9 @@ class NpcFlyType : public ControlBase {
     NpcFlyType(const boost::shared_ptr<PlayerBase> &player);
     virtual ~NpcFlyType();
     /* Starts the point at the player's position. Neither argument is read. */
-    virtual void Initialize(int previousId, const InitializeArgs &args);
+    virtual void Initialize(Player::Control::Type::Id previousId, const InitializeArgs &args);
     /* Empty. */
-    virtual void Finalize(int nextId);
+    virtual void Finalize(Player::Control::Type::Id nextId);
     /* Unless fn_801F42C8 returns true for the player, moves the point and then sends the commands.
      * The argument is not read. */
     virtual void Update(float dt);
@@ -76,7 +76,7 @@ CHECK_SIZEOF(NpcFlyType, 0x34);
 const char *NpcFlyType::s_name = "NpcFlyType";
 
 NpcFlyType::NpcFlyType(const boost::shared_ptr<PlayerBase> &player)
-    : ControlBase(player, s_name, 2) {
+    : ControlBase(player, s_name, Player::Control::Type::Npc) {
     m_npc = boost::dynamic_pointer_cast<Npc>(m_player);
     m_radius = lbl_804F1834[m_player->GetCharacter()].field_0xC;
     m_height = lbl_804F1834[m_player->GetCharacter()].field_0x10;
@@ -85,11 +85,11 @@ NpcFlyType::NpcFlyType(const boost::shared_ptr<PlayerBase> &player)
 
 NpcFlyType::~NpcFlyType() {}
 
-void NpcFlyType::Initialize(int, const InitializeArgs &) {
+void NpcFlyType::Initialize(Player::Control::Type::Id, const InitializeArgs &) {
     m_point = m_player->m_position;
 }
 
-void NpcFlyType::Finalize(int) {}
+void NpcFlyType::Finalize(Player::Control::Type::Id) {}
 
 void NpcFlyType::Update(float) {
     if (!fn_801F42C8(m_player->m_self, m_player->m_position)) {

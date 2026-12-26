@@ -634,7 +634,7 @@ extern "C" bool fn_80097050(const Vector3 *position) {
 
 extern "C" bool fn_80096E20(Vector3 *outPos, const boost::shared_ptr<Player::PlayerBase> &player) {
     Line seg;
-    if (!player->m_executer->IsBehavior(1)) {
+    if (!player->m_executer->IsBehavior(Player::Behavior::Type::Ground)) {
         return false;
     }
     if (player->m_status.Test(Player::PlayerStatus::IgnoreAccel)) {

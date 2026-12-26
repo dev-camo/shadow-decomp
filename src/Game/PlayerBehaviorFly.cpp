@@ -12,22 +12,22 @@ namespace Behavior {
 
 const char *Fly::s_name = "Fly";
 
-Fly::Fly(const boost::shared_ptr<PlayerBase> &player) : Behavior(player, s_name, 0) {
+Fly::Fly(const boost::shared_ptr<PlayerBase> &player) : Behavior(player, s_name, Type::Idle) {
     m_npc = boost::dynamic_pointer_cast<Npc::Npc>(m_player);
 }
 
 Fly::~Fly() {}
 
-bool Fly::CanInitialize(int, const InitializeArgs &) {
+bool Fly::CanInitialize(Type::Id, const InitializeArgs &) {
     return true;
 }
 
-void Fly::Initialize(int, const InitializeArgs &) {
+void Fly::Initialize(Type::Id, const InitializeArgs &) {
     m_player->m_status.Set(PlayerStatus::KeepRotation);
     m_player->m_motion->fn_8006CB7C(0, 5.0f);
 }
 
-void Fly::Finalize(int) {
+void Fly::Finalize(Type::Id) {
     m_player->m_status.Reset(PlayerStatus::KeepRotation);
 }
 

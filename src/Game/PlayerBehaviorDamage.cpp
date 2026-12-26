@@ -19,17 +19,18 @@ static const char *s_name = "Damage";
 /* The knockback speed used when the status bit SuperFlight is set (name inferred from that use). */
 static const float s_flag25KnockbackSpeed = MetersToUnits(70.0f);
 
-Damage::Damage(const boost::shared_ptr<PlayerBase> &player) : Behavior(player, s_name, 0x1E) {}
+Damage::Damage(const boost::shared_ptr<PlayerBase> &player)
+    : Behavior(player, s_name, Type::Damage) {}
 
 Damage::~Damage() {}
 
 void Damage::OnCommand(CharCommand *) {}
 
-bool Damage::CanInitialize(int, const InitializeArgs &) {
+bool Damage::CanInitialize(Type::Id, const InitializeArgs &) {
     return true;
 }
 
-void Damage::Initialize(int, const InitializeArgs &args) {
+void Damage::Initialize(Type::Id, const InitializeArgs &args) {
     const InitializeArgsDamage &damageArgs = dynamic_cast<const InitializeArgsDamage &>(args);
     m_player->DropHeldObject();
     m_player->m_status.Set(PlayerStatus::Damage);
@@ -62,7 +63,7 @@ void Damage::Initialize(int, const InitializeArgs &args) {
     m_timer = 0.0f;
 }
 
-void Damage::Finalize(int) {
+void Damage::Finalize(Type::Id) {
     m_player->m_status.Reset(PlayerStatus::Gravity);
     m_player->m_status.Reset(PlayerStatus::Damage);
     m_player->m_status.Reset(PlayerStatus::NoTarget);
@@ -79,7 +80,7 @@ void Damage::Update(float dt) {
     case 1:
         if (!m_player->m_status.Test(PlayerStatus::SuperFlight) &&
             !m_player->m_status.Test(PlayerStatus::OnGround) && m_timer >= 1.5f) {
-            m_player->m_executer->ChangeBehavior(InitializeArgs(2));
+            m_player->m_executer->ChangeBehavior(InitializeArgs(Type::Fall));
         } else if (fn_800A9E1C(m_player)) {
             m_state = 2;
             m_subState = 0;
@@ -96,7 +97,7 @@ void Damage::Update(float dt) {
 
 void Damage::fn_8007C9F4() {
     if (m_player->m_status.Test(PlayerStatus::SuperFlight)) {
-        m_player->m_executer->ChangeBehavior(InitializeArgs(0x22));
+        m_player->m_executer->ChangeBehavior(InitializeArgs(Type::Super));
     } else {
         m_player->SetInvincibleTime(2.0f);
         switch (m_subState) {
@@ -113,7 +114,7 @@ void Damage::fn_8007C9F4() {
         }
         case 1:
             if (fn_800B7B58(m_player) || m_player->m_status.Test(PlayerStatus::OnGround)) {
-                m_player->m_executer->ChangeBehavior(InitializeArgs(2));
+                m_player->m_executer->ChangeBehavior(InitializeArgs(Type::Fall));
                 m_subState++;
             }
             break;

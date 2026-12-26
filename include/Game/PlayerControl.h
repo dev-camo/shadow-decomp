@@ -8,6 +8,19 @@
 namespace Player {
 namespace Control {
 
+/* The ids of the controls (see Player::Behavior::Type; the enumerators are inferred from the
+ * classes). */
+namespace Type {
+enum Id {
+    UserInput = 0,
+    Approach,
+    Npc,       /* the NPC decides for itself: NpcSonicType, NpcFlyType and Boss Sonic's ControlAI */
+    NoControl, /* NpcNoControl */
+    Restart, /* back to the player or the start: NpcRestartFollow and Boss Sonic's ControlRestart */
+    Bukuu
+};
+} // namespace Type
+
 /* Player::Control::InitializeArgs (class name from RTTI): what the player's controller is given to
  * change its control, 8 bytes. Its vtable (0x8051FC94 in USA (GUPE8P)) holds only the destructor.
  * The constructor and the destructor are defined in the class (inferred): the callers store the
@@ -18,10 +31,10 @@ namespace Control {
  * that Player::Control::Approach gives its base, and Approach passes 0 when it is done. */
 class InitializeArgs {
   public:
-    InitializeArgs(int id) : m_id(id) {}
+    InitializeArgs(Type::Id id) : m_id(id) {}
     virtual ~InitializeArgs() {}
 
-    /* 0x4 */ int m_id;
+    /* 0x4 */ Type::Id m_id;
 };
 CHECK_SIZEOF(InitializeArgs, 0x8);
 
@@ -47,16 +60,16 @@ class ControlBase {
   public:
     /* Copies the shared pointer to 0x4 and stores the name and the id at 0xC and 0x10. Approach
      * passes its name, "Approach", and 1. */
-    ControlBase(const boost::shared_ptr<PlayerBase> &player, const char *name, int id);
+    ControlBase(const boost::shared_ptr<PlayerBase> &player, const char *name, Type::Id id);
     virtual ~ControlBase() {}
-    virtual void Initialize(int previousId, const InitializeArgs &args) = 0;
-    virtual void Finalize(int nextId) = 0;
+    virtual void Initialize(Type::Id previousId, const InitializeArgs &args) = 0;
+    virtual void Finalize(Type::Id nextId) = 0;
     virtual void Update(float dt) = 0;
     virtual void fn_8006D14C() {}
 
     /* 0x04 */ boost::shared_ptr<PlayerBase> m_player;
     /* 0x0C */ const char *m_name;
-    /* 0x10 */ int m_id;
+    /* 0x10 */ Type::Id m_id;
 };
 CHECK_SIZEOF(ControlBase, 0x14);
 
@@ -71,7 +84,7 @@ CHECK_SIZEOF(ControlBase, 0x14);
 class Factory {
   public:
     virtual ~Factory() {}
-    virtual boost::shared_ptr<ControlBase> Create(int id) = 0;
+    virtual boost::shared_ptr<ControlBase> Create(Type::Id id) = 0;
 };
 CHECK_SIZEOF(Factory, 0x4);
 

@@ -16,14 +16,14 @@ namespace Player {
 namespace Behavior {
 
 /* Player::Behavior::InitializeArgsTurnOver (class name from RTTI at 0x804B0FAC in USA (GUPE8P),
- * with Player::Behavior::InitializeArgs as its only base): the arguments for TurnOver (id 0xB),
- * 0x10 bytes. Holds a weak_ptr to the Target to turn over at 0x8. Constructor and destructor are
- * kept out of line in the unit of USA (GUPE8P) 0x8009AF40 (0x8009B04C and 0x8009AFDC, inferred
- * from that caller). Member name is inferred. */
+ * with Player::Behavior::InitializeArgs as its only base): the arguments for TurnOver, 0x10 bytes.
+ * Holds a weak_ptr to the Target to turn over at 0x8. Constructor and destructor are kept out of
+ * line in the unit of USA (GUPE8P) 0x8009AF40 (0x8009B04C and 0x8009AFDC, inferred from that
+ * caller). Member name is inferred. */
 class InitializeArgsTurnOver : public InitializeArgs {
   public:
     InitializeArgsTurnOver(const boost::weak_ptr<Target> &target)
-        : InitializeArgs(0xB), m_target(target) {}
+        : InitializeArgs(Type::TurnOver), m_target(target) {}
     virtual ~InitializeArgsTurnOver() {}
 
     /* 0x08 */ boost::weak_ptr<Target> m_target;
@@ -32,8 +32,8 @@ CHECK_SIZEOF(InitializeArgsTurnOver, 0x10);
 CHECK_OFFSETOF(InitializeArgsTurnOver, m_target, 0x08);
 
 /* Player::Behavior::TurnOver (class name from RTTI, with Player::Behavior::Behavior as its base):
- * the player turn-over behaviour with id 0xB (0x2C bytes). Parameter, helper and private member
- * names are inferred. */
+ * the player turn-over behaviour (0x2C bytes). Parameter, helper and private member names are
+ * inferred. */
 class TurnOver : public Behavior {
   public:
     /* Leaves m_state uninitialized; Initialize() must run before Update(). */
@@ -42,7 +42,7 @@ class TurnOver : public Behavior {
     /* dynamic_casts args to const InitializeArgsTurnOver & (throws std::bad_cast on mismatch).
      * Returns false when turnArgs.m_target has expired or its locked Target's m_info has expired
      * (m_target.lock() must be non-null when !expired(), unchecked); true otherwise. */
-    virtual bool CanInitialize(int previousId, const InitializeArgs &args);
+    virtual bool CanInitialize(Type::Id previousId, const InitializeArgs &args);
     /* Enters TurnOver: dynamic_casts args to const InitializeArgsTurnOver & (throws std::bad_cast
      * on mismatch), sets the ability Jump, requests motion state 0x1C with argument 5.0f via
      * m_player->m_motion->fn_8006CB7C, installs fn_80090698 bound to a raw this pointer as
@@ -51,11 +51,11 @@ class TurnOver : public Behavior {
      * turnArgs.m_target.lock() and m_player->m_motion must be non-null, unchecked), calls
      * fn_800905D0() to send ReadyCommand, clears m_flags and resets m_state to 0. m_player must be
      * non-null (unchecked). */
-    virtual void Initialize(int previousId, const InitializeArgs &args);
+    virtual void Initialize(Type::Id previousId, const InitializeArgs &args);
     /* Exits TurnOver: resets the ability Jump, clears m_player->m_motionEventHandler, calls
      * fn_800903D8() to send CancelCommand if m_flags bit 1 is not set, and resets m_targetInfo.
      * m_player must be non-null (unchecked). */
-    virtual void Finalize(int nextId);
+    virtual void Finalize(Type::Id nextId);
     /* Handles commands:
      * - 0x104: if m_flags bit 3 is set, marks the command as received.
      * - 0x106 / 0x11C: sets m_flags bit 3 and marks the command as received.
@@ -66,7 +66,7 @@ class TurnOver : public Behavior {
      * m_state (0: advances m_state when fn_800A9E1C succeeds; 1: when m_flags bit 3 is set, calls
      * fn_800904FC(), calls m_player->m_motion->fn_800AA7B8(1.0f) and advances m_state; 2: sets
      * m_flags bit 4 when fn_800A9E1C succeeds), and if m_flags bit 2 is set calls fn_800903D8() and
-     * sets m_flags bit 4. Finally, if m_flags bit 4 is set, requests behaviour 0 via
+     * sets m_flags bit 4. Finally, if m_flags bit 4 is set, requests Idle via
      * m_player->m_executer->ChangeBehavior (the executer can decline). m_player, m_player->m_motion
      * (state 1 with m_flags bit 3) and m_player->m_executer (m_flags bit 4) must be non-null
      * (unchecked). */

@@ -15,15 +15,14 @@ namespace Player {
 namespace Behavior {
 
 /* Player::Behavior::InitializeArgsExternalControl (class name from RTTI at USA 0x804AFD20, with
- * Player::Behavior::InitializeArgs as its only base): the arguments for ExternalControl (id 0x20),
- * 0x1C bytes. Layout inferred from ExternalControl::Initialize's reads at 0x8, 0x10, 0x14, and
- * 0x18. */
+ * Player::Behavior::InitializeArgs as its only base): the arguments for ExternalControl, 0x1C
+ * bytes. Layout inferred from ExternalControl::Initialize's reads at 0x8, 0x10, 0x14, and 0x18. */
 class InitializeArgsExternalControl : public InitializeArgs {
   public:
     InitializeArgsExternalControl(const boost::weak_ptr<CharInfo> &target, const Vector3 *position,
                                   const UnkRotation3 *angles, u32 flags)
-        : InitializeArgs(0x20), field_0x8(target), field_0x10(position), field_0x14(angles),
-          field_0x18(flags) {}
+        : InitializeArgs(Type::ExternalControl), field_0x8(target), field_0x10(position),
+          field_0x14(angles), field_0x18(flags) {}
     virtual ~InitializeArgsExternalControl() {}
 
     /* 0x08 */ boost::weak_ptr<CharInfo> field_0x8;
@@ -34,8 +33,8 @@ class InitializeArgsExternalControl : public InitializeArgs {
 CHECK_SIZEOF(InitializeArgsExternalControl, 0x1C);
 
 /* Player::Behavior::ExternalControl (class name from RTTI, with Player::Behavior::Behavior as its
- * base): the player external-control behaviour with id 0x20 (0x34 bytes). Parameter and private
- * member names are inferred. */
+ * base): the player external-control behaviour (0x34 bytes). Parameter and private member names are
+ * inferred. */
 class ExternalControl : public Behavior {
   public:
     /* Leaves m_posPtr, m_rotPtr, and m_controlFlags uninitialized; Initialize() must run before
@@ -43,7 +42,7 @@ class ExternalControl : public Behavior {
     ExternalControl(const boost::shared_ptr<PlayerBase> &player);
     virtual ~ExternalControl();
     /* Always returns true. */
-    virtual bool CanInitialize(int previousId, const InitializeArgs &args);
+    virtual bool CanInitialize(Type::Id previousId, const InitializeArgs &args);
     /* Enters ExternalControl: dynamic_casts &args to const InitializeArgsExternalControl *
      * (unchecked non-null), copies field_0x8/0x10/0x14/0x18 into m_controller, m_posPtr, m_rotPtr,
      * and m_controlFlags, clears m_flags, sets the status bit ExternalControl and clears the status
@@ -53,7 +52,7 @@ class ExternalControl : public Behavior {
      * non-null (unchecked); when the RideCommand path observes !m_controller.expired(), the
      * controller must remain live until the subsequent lock() succeeds (unchecked; the resulting
      * shared_ptr keeps it live across dispatch). */
-    virtual void Initialize(int previousId, const InitializeArgs &args);
+    virtual void Initialize(Type::Id previousId, const InitializeArgs &args);
     /* Requires Initialize() to have initialized m_controlFlags before calling. Exits
      * ExternalControl: clears the status bit ExternalControl, resets the ability Jump, and when
      * (m_controlFlags & 0x2) != 0 and !m_controller.expired() locks m_controller and sends a new
@@ -61,7 +60,7 @@ class ExternalControl : public Behavior {
      * non-null (unchecked); when the LeaveCommand path observes !m_controller.expired(), the
      * controller must remain live until the subsequent lock() succeeds (unchecked; the resulting
      * shared_ptr keeps it live across dispatch). */
-    virtual void Finalize(int nextId);
+    virtual void Finalize(Type::Id nextId);
     /* For command type 0x12C, sets bit 0 of m_flags (requesting exit on the next Update()) and
      * marks the command as received. command must be non-null (unchecked). */
     virtual void OnCommand(CharCommand *command);
@@ -72,10 +71,10 @@ class ExternalControl : public Behavior {
      * be non-null and its storage must survive controller expiry and any further Update() calls,
      * since controller expiry only sets m_flags bit 0 before these reads and an executer decline
      * leaves ExternalControl active, unchecked). Calls fn_8009339C(m_player, &m_player->m_up); if
-     * bit 0 of m_flags is set, requests behaviour 2 via
-     * m_player->m_executer->ChangeBehavior(InitializeArgs(2)) (the executer can decline, leaving
-     * ExternalControl active). m_player and m_player->m_executer (when bit 0 of m_flags is set)
-     * must be non-null (unchecked). */
+     * bit 0 of m_flags is set, requests Fall via
+     * m_player->m_executer->ChangeBehavior(InitializeArgs(Type::Fall)) (the executer can decline,
+     * leaving ExternalControl active). m_player and m_player->m_executer (when bit 0 of m_flags is
+     * set) must be non-null (unchecked). */
     virtual void Update(float dt);
     /* Empty override. */
     virtual void PrintDebug();

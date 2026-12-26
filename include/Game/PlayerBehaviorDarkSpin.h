@@ -21,12 +21,12 @@ namespace Player {
 namespace Behavior {
 
 /* Player::Behavior::InitializeArgsDarkSpin (class name from RTTI at 0x804B1BA8, with
- * Player::Behavior::InitializeArgs as its only base): the arguments for DarkSpin (id 0x13),
- * 0x10 bytes. DarkSpin::Initialize reads field_0x8 as the UnkHandle_800ABCE8 to copy. */
+ * Player::Behavior::InitializeArgs as its only base): the arguments for DarkSpin, 0x10 bytes.
+ * DarkSpin::Initialize reads field_0x8 as the UnkHandle_800ABCE8 to copy. */
 class InitializeArgsDarkSpin : public InitializeArgs {
   public:
     InitializeArgsDarkSpin(const UnkHandle_800ABCE8 &handle)
-        : InitializeArgs(0x13), field_0x8(handle) {}
+        : InitializeArgs(Type::DarkSpin), field_0x8(handle) {}
     virtual ~InitializeArgsDarkSpin() {}
 
     /* 0x8 */ UnkHandle_800ABCE8 field_0x8;
@@ -34,23 +34,23 @@ class InitializeArgsDarkSpin : public InitializeArgs {
 CHECK_SIZEOF(InitializeArgsDarkSpin, 0x10);
 
 /* Player::Behavior::DarkSpin (class name from RTTI, with Player::Behavior::Behavior as its base):
- * the player dark-spin path-following behaviour with id 0x13 (0x68 bytes). Parameter and private
- * member names are inferred. */
+ * the player dark-spin path-following behaviour (0x68 bytes). Parameter and private member names
+ * are inferred. */
 class DarkSpin : public Behavior {
   public:
     /* Leaves m_speed and m_state uninitialized; Initialize() must run before Update(). */
     DarkSpin(const boost::shared_ptr<PlayerBase> &player);
     virtual ~DarkSpin();
     /* Always returns true. */
-    virtual bool CanInitialize(int previousId, const InitializeArgs &args);
+    virtual bool CanInitialize(Type::Id previousId, const InitializeArgs &args);
     /* Enters DarkSpin: args must be an InitializeArgsDarkSpin (static_cast); copies the path
      * handle, starts the loop sound, and initializes m_speed and m_state = 0 (required before
      * Update() reads m_state). m_player and its m_motion (PlayerMotion) and m_sound (SoundBase)
      * must be non-null (unchecked). */
-    virtual void Initialize(int previousId, const InitializeArgs &args);
+    virtual void Initialize(Type::Id previousId, const InitializeArgs &args);
     /* Exits DarkSpin: restores player flags/pitch-roll, releases m_handle, stops m_sound and
      * m_effect. m_player must be non-null (unchecked). */
-    virtual void Finalize(int nextId);
+    virtual void Finalize(Type::Id nextId);
     /* Empty override. */
     virtual void OnCommand(CharCommand *command);
     /* Requires Initialize() to have initialized m_state before the first call. Advances the 3-state

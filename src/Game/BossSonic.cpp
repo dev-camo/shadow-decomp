@@ -136,7 +136,8 @@ boost::weak_ptr<CharInfo> fn_80293C98(const boost::shared_ptr<CharInfo> &charact
     boost::shared_ptr<Player::Npc::Npc> npc = Player::Npc::BossSonic::BossSonic::Create(character);
     if (npc) {
         NpcManager::Instance()->Register(npc);
-        npc->m_controller->ChangeControl(Player::Control::InitializeArgs(2));
+        npc->m_controller->ChangeControl(
+            Player::Control::InitializeArgs(Player::Control::Type::Npc));
         npc->GetInput()->SetUser(1);
     }
     return npc;

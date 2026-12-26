@@ -12,9 +12,8 @@ struct Vector3;
 namespace Player {
 namespace Behavior {
 
-/* Player::Behavior::Ground (class name from RTTI, with Player::Behavior::Behavior as its base):
- * the Ground behaviour with id 0x1 (0x40 bytes). Parameter, helper and private member names are
- * inferred. */
+/* Player::Behavior::Ground (class name from RTTI, with Player::Behavior::Behavior as its base): the
+ * Ground behaviour (0x40 bytes). Parameter, helper and private member names are inferred. */
 class Ground : public Behavior {
   public:
     /* Initializes m_accelMin/m_accelMax via fn_80082CC8(), sets m_accel = m_accelMin and m_turnRate
@@ -23,24 +22,24 @@ class Ground : public Behavior {
     Ground(const boost::shared_ptr<PlayerBase> &player);
     virtual ~Ground();
     /* Returns true unconditionally. */
-    virtual bool CanInitialize(int previousId, const InitializeArgs &args);
+    virtual bool CanInitialize(Type::Id previousId, const InitializeArgs &args);
     /* Enters Ground from args (static_cast to InitializeArgsGround): refreshes acceleration bounds
      * via fn_80082CC8(), sets m_accel to m_accelMax when args.field_0x8 is set or calls
      * fn_80082C48() otherwise, resets m_state/m_subState, updates flags, enables PlayerMotion via
      * fn_800AA700(true), plays motion 1 (blend 15.0f), and clears m_loopPath. m_player and
      * m_player->m_motion must be non-null (unchecked). */
-    virtual void Initialize(int previousId, const InitializeArgs &args);
+    virtual void Initialize(Type::Id previousId, const InitializeArgs &args);
     /* Exits Ground: clears flags, disables PlayerMotion via fn_800AA700(false) when non-null,
      * releases m_loopPath via fn_80082D4C(), and calls fn_800A2C98(m_effect). m_player and
      * m_player->m_effect must be non-null (unchecked). */
-    virtual void Finalize(int nextId);
+    virtual void Finalize(Type::Id nextId);
     /* Handles CharCommands while m_state == 0: SetLoopPathCommand (0x10C, marks the command as
      * received and starts loop path via fn_80082D9C when player flags permit) and motion switches
      * 0x124 / 0x125. command, m_player, and m_player->m_motion must be non-null (unchecked). */
     virtual void OnCommand(CharCommand *command);
     /* Advances Ground movement (with weapon weight scaling when carrying a weapon), dispatches
-     * state updates, updates speed flags, and transitions to Ottotto (id 4), Fall (id 2), or
-     * Idle (id 0). m_player and referenced sub-tasks must be non-null (unchecked). */
+     * state updates, updates speed flags, and transitions to Ottotto, Fall, or Idle. m_player and
+     * referenced sub-tasks must be non-null (unchecked). */
     virtual void Update(float dt);
 
     /* Allocates a Ground for the player and constructs it when allocation succeeds (name

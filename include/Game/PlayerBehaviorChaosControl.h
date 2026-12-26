@@ -28,20 +28,20 @@ namespace Player {
 namespace Behavior {
 
 /* Player::Behavior::ChaosControl (class name from RTTI, with Player::Behavior::Behavior as its
- * base): the Chaos Control behaviour with id 0x1D (0x3C bytes). Parameter, helper and private
- * member names are inferred. */
+ * base): the Chaos Control behaviour (0x3C bytes). Parameter, helper and private member names are
+ * inferred. */
 class ChaosControl : public Behavior {
   public:
     /* Leaves m_state, m_speed and m_timer uninitialized; Initialize() must run before Update(). */
     ChaosControl(const boost::shared_ptr<PlayerBase> &player);
     virtual ~ChaosControl();
-    /* Returns false if previousId == 0x1D or the status bit Slow is set. Otherwise, if the status
-     * bit NoChaosPower is clear, clears m_flags, sets m_flags bit 3 and returns true when
-     * g_gameState.currentStage.chaosControlSlowsTime is non-zero, or binds m_handle via fn_800ABC68
-     * and tests its start position via fn_80097050. When rejected after the check of the status bit
-     * Slow, plays sound 0x1B on m_player->m_sound and returns false. m_player and m_sound must be
-     * non-null (unchecked). */
-    virtual bool CanInitialize(int previousId, const InitializeArgs &args);
+    /* Returns false if previousId == Type::ChaosControl or the status bit Slow is set. Otherwise,
+     * if the status bit NoChaosPower is clear, clears m_flags, sets m_flags bit 3 and returns true
+     * when g_gameState.currentStage.chaosControlSlowsTime is non-zero, or binds m_handle via
+     * fn_800ABC68 and tests its start position via fn_80097050. When rejected after the check of
+     * the status bit Slow, plays sound 0x1B on m_player->m_sound and returns false. m_player and
+     * m_sound must be non-null (unchecked). */
+    virtual bool CanInitialize(Type::Id previousId, const InitializeArgs &args);
     /* Enters ChaosControl: sets the status bits KeepRotation and ChaosControl and resets OnGround,
      * calls m_player->SetInvincible(true) and g_gameState.currentStage.SetChaosControlActive(true),
      * plays motion 0x25 (blend 0.0f), installs fn_8007BA24 bound to a raw this pointer as
@@ -51,14 +51,14 @@ class ChaosControl : public Behavior {
      * and enters state 0 (with fn_801D3888(1)) otherwise. Also calls fn_800A2D7C(m_effect, 1) and
      * m_player->SetIgnoreCameraTranparent(field_0x54, true). m_player and referenced sub-tasks must
      * be non-null (unchecked). */
-    virtual void Initialize(int previousId, const InitializeArgs &args);
+    virtual void Initialize(Type::Id previousId, const InitializeArgs &args);
     /* Exits ChaosControl: resets the status bits KeepRotation, ChaosControl and BehaviorAttack,
      * calls m_player->SetInvincible(false), g_gameState.currentStage.SetChaosControlActive(false),
      * m_player->m_motionEventHandler.Clear(), fn_8007792C(m_attack), fn_8034DB60(m_effect),
      * fn_800A2A08/fn_800A2A30(m_effect) by m_flags bit 3, and
      * Player::PlayerBase::SetIgnoreCameraTranparent(..., false). m_player and referenced sub-tasks
      * must be non-null (unchecked). */
-    virtual void Finalize(int nextId);
+    virtual void Finalize(Type::Id nextId);
     /* Forwards command to fn_8007C810; if the command is not marked as received yet and
      * command->m_type == 0x106, sets m_flags bit 1 and marks the command as received. command must
      * be non-null (unchecked). */

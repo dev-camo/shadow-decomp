@@ -50,11 +50,11 @@ namespace Behavior {
 static const char *s_name = "DriveVehicle";
 
 DriveVehicle::DriveVehicle(const boost::shared_ptr<PlayerBase> &player)
-    : Behavior(player, s_name, 0x1B) {}
+    : Behavior(player, s_name, Type::DriveVehicle) {}
 
 DriveVehicle::~DriveVehicle() {}
 
-bool DriveVehicle::CanInitialize(int, const InitializeArgs &args) {
+bool DriveVehicle::CanInitialize(Type::Id, const InitializeArgs &args) {
     const InitializeArgsDriveVehicle &vehArgs =
         static_cast<const InitializeArgsDriveVehicle &>(args);
     boost::shared_ptr<Vehicle::TVehicleBase> vehicle = vehArgs.m_vehicle.lock();
@@ -64,18 +64,18 @@ bool DriveVehicle::CanInitialize(int, const InitializeArgs &args) {
     return false;
 }
 
-void DriveVehicle::Initialize(int, const InitializeArgs &args) {
+void DriveVehicle::Initialize(Type::Id, const InitializeArgs &args) {
     const InitializeArgsDriveVehicle &vehArgs =
         static_cast<const InitializeArgsDriveVehicle &>(args);
     m_flags.Clear();
     boost::shared_ptr<Vehicle::TVehicleBase> vehicle = vehArgs.m_vehicle.lock();
     if (vehicle.get() == 0) {
-        m_player->m_executer->ChangeBehavior(InitializeArgs(0));
+        m_player->m_executer->ChangeBehavior(InitializeArgs(Type::Idle));
         return;
     }
     boost::weak_ptr<CharInfo> opt0 = m_player->m_options->GetOption(PlayerOptions::OPTION_INTERNAL);
     if (!vehicle->fn_801B67CC(opt0)) {
-        m_player->m_executer->ChangeBehavior(InitializeArgs(0));
+        m_player->m_executer->ChangeBehavior(InitializeArgs(Type::Idle));
         return;
     }
     boost::weak_ptr<CharInfo> opt1 = m_player->m_options->GetOption(PlayerOptions::OPTION_EXTERNAL);
@@ -115,7 +115,7 @@ void DriveVehicle::Initialize(int, const InitializeArgs &args) {
     }
 }
 
-void DriveVehicle::Finalize(int) {
+void DriveVehicle::Finalize(Type::Id) {
     m_player->m_status.Reset(PlayerStatus::Drive);
     m_player->m_status.Reset(PlayerStatus::IgnoreSearchPath);
     m_player->m_status.Reset(PlayerStatus::KeepRotation);

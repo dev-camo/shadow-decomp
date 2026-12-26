@@ -14,14 +14,14 @@ namespace Player {
 namespace Behavior {
 
 PickupWeapon::PickupWeapon(const boost::shared_ptr<PlayerBase> &player)
-    : Behavior(player, "PickupWeapon", 0x16) {}
+    : Behavior(player, "PickupWeapon", Type::PickupWeapon) {}
 
 PickupWeapon::~PickupWeapon() {}
 
-bool PickupWeapon::CanInitialize(int previousId, const InitializeArgs &args) {
+bool PickupWeapon::CanInitialize(Type::Id previousId, const InitializeArgs &args) {
     const InitializeArgsPickupWeapon *pickupArgs =
         dynamic_cast<const InitializeArgsPickupWeapon *>(&args);
-    if (previousId == 0x16) {
+    if (previousId == Type::PickupWeapon) {
         return false;
     }
     if (pickupArgs->m_target.expired() && m_player->m_weapon->UnkSlot5() == 0) {
@@ -30,7 +30,7 @@ bool PickupWeapon::CanInitialize(int previousId, const InitializeArgs &args) {
     return true;
 }
 
-void PickupWeapon::Initialize(int, const InitializeArgs &args) {
+void PickupWeapon::Initialize(Type::Id, const InitializeArgs &args) {
     const InitializeArgsPickupWeapon *pickupArgs =
         dynamic_cast<const InitializeArgsPickupWeapon *>(&args);
     if (pickupArgs->m_target.expired()) {
@@ -55,7 +55,7 @@ void PickupWeapon::Initialize(int, const InitializeArgs &args) {
     m_player->field_0x18.Clear();
 }
 
-void PickupWeapon::Finalize(int) {
+void PickupWeapon::Finalize(Type::Id) {
     m_player->m_motionEventHandler.Clear();
 }
 
@@ -90,7 +90,7 @@ void PickupWeapon::Update(float) {
             m_state = 0;
             break;
         case 4:
-            m_player->m_executer->ChangeBehavior(InitializeArgs(0));
+            m_player->m_executer->ChangeBehavior(InitializeArgs(Type::Idle));
             break;
         }
     }

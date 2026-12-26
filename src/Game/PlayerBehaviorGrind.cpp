@@ -42,11 +42,11 @@ static Vector3 fn_800829E8(const Vector3 &from, const Vector3 &to, float maxAngl
     return rot * from;
 }
 
-Grind::Grind(const boost::shared_ptr<PlayerBase> &player) : Behavior(player, s_name, 0x11) {}
+Grind::Grind(const boost::shared_ptr<PlayerBase> &player) : Behavior(player, s_name, Type::Grind) {}
 
 Grind::~Grind() {}
 
-bool Grind::CanInitialize(int, const InitializeArgs &args) {
+bool Grind::CanInitialize(Type::Id, const InitializeArgs &args) {
     const InitializeArgsGrind &grindArgs = dynamic_cast<const InitializeArgsGrind &>(args);
     Vector3 railPos;
     Vector3 railForward;
@@ -70,7 +70,7 @@ bool Grind::CanInitialize(int, const InitializeArgs &args) {
     return !(toRail.LengthSquared() > s_enterRadius * s_enterRadius);
 }
 
-void Grind::Initialize(int, const InitializeArgs &args) {
+void Grind::Initialize(Type::Id, const InitializeArgs &args) {
     const InitializeArgsGrind &grindArgs = static_cast<const InitializeArgsGrind &>(args);
     fn_80076A58(&m_rail, grindArgs.m_handle);
     fn_800ABAA4(&m_rail, true);
@@ -97,7 +97,7 @@ void Grind::Initialize(int, const InitializeArgs &args) {
     fn_800A2C70(m_player->m_effect);
 }
 
-void Grind::Finalize(int) {
+void Grind::Finalize(Type::Id) {
     m_player->m_status.Reset(PlayerStatus::Grind);
     m_player->m_abilities.Reset(PlayerAbility::Jump);
     m_player->m_abilities.Reset(PlayerAbility::Attack);
@@ -164,7 +164,7 @@ void Grind::OnCommand(CharCommand *command) {
 
 void Grind::Update(float dt) {
     if (!fn_8007646C(&m_rail) || !fn_800ABB14(&m_rail, dt * m_speed)) {
-        m_player->m_executer->ChangeBehavior(InitializeArgs(2));
+        m_player->m_executer->ChangeBehavior(InitializeArgs(Type::Fall));
         fn_8009728C(m_player, 0);
         return;
     }

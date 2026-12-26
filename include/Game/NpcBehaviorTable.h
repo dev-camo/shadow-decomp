@@ -12,13 +12,9 @@
 
 /* One entry of a behaviour table: the record of behaviour id. */
 struct NpcBehaviorEntry {
-    /* 0x0 */ int id;
+    /* 0x0 */ Player::Behavior::Type::Id id;
     /* 0x4 */ const Player::Behavior::BehaviorDesc *desc;
 };
 CHECK_SIZEOF(NpcBehaviorEntry, 0x8);
-
-/* The id of the entry that ends a table (inferred name): the number of behaviour ids, the size of
- * Player::Shadow::ShadowBehavior's table. */
-const int kNpcBehaviorIdEnd = 0x25;
 
 #endif

@@ -50,9 +50,9 @@ class ControlRestart : public ControlBase {
     ControlRestart(const boost::shared_ptr<BossSonicWork> &work);
     virtual ~ControlRestart();
     /* Sets bit 2 on the NPC via fn_80073964. Neither argument is read. */
-    virtual void Initialize(int previousId, const InitializeArgs &args);
+    virtual void Initialize(Player::Control::Type::Id previousId, const InitializeArgs &args);
     /* No-op. */
-    virtual void Finalize(int nextId);
+    virtual void Finalize(Player::Control::Type::Id nextId);
     /* When npc->fn_80073908() >= 1.0f, calls fn_800B8000(npc->m_self, SelectRestartPosition(), zero
      * rotation) (skipped internally if m_self does not resolve to a Player::PlayerBase; requires a
      * live m_executer when it does), then unconditionally clears bit 2 (fn_8007393C) and calls
@@ -76,23 +76,23 @@ CHECK_SIZEOF(ControlRestart, 0x1C);
 const char *ControlRestart::s_name = "BossSonicRestart";
 
 ControlRestart::ControlRestart(const boost::shared_ptr<BossSonicWork> &work)
-    : ControlBase(work->m_npc.lock(), s_name, 4), m_work(work) {}
+    : ControlBase(work->m_npc.lock(), s_name, Player::Control::Type::Restart), m_work(work) {}
 
 ControlRestart::~ControlRestart() {}
 
-void ControlRestart::Initialize(int, const InitializeArgs &) {
+void ControlRestart::Initialize(Player::Control::Type::Id, const InitializeArgs &) {
     boost::shared_ptr<Npc> npc = m_work->m_npc.lock();
     npc->fn_80073964();
 }
 
-void ControlRestart::Finalize(int) {}
+void ControlRestart::Finalize(Player::Control::Type::Id) {}
 
 void ControlRestart::Update(float) {
     boost::shared_ptr<Npc> npc = m_work->m_npc.lock();
     if (npc->fn_80073908() >= 1.0f) {
         fn_800B8000(npc->m_self, SelectRestartPosition(), UnkRotation3(0.0f, 0.0f, 0.0f));
         npc->fn_8007393C();
-        npc->m_controller->ChangeControl(InitializeArgs(2));
+        npc->m_controller->ChangeControl(InitializeArgs(Player::Control::Type::Npc));
     }
 }
 

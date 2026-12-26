@@ -19,11 +19,12 @@ namespace Control {
 
 const char *Bukuu::s_name = "Bukuu";
 
-Bukuu::Bukuu(const boost::shared_ptr<PlayerBase> &player) : ControlBase(player, s_name, 5) {}
+Bukuu::Bukuu(const boost::shared_ptr<PlayerBase> &player)
+    : ControlBase(player, s_name, Type::Bukuu) {}
 
 Bukuu::~Bukuu() {}
 
-void Bukuu::Initialize(int, const InitializeArgs &) {
+void Bukuu::Initialize(Type::Id, const InitializeArgs &) {
     m_player->ReceiveCommand(new ClrVelocityCommand(2));
     m_player->ReceiveCommand(new StartExternalControlCommand(0, 2));
     m_player->ReceiveCommand(new SetMotionCommand(0x23, 0.0f, 2));
@@ -38,7 +39,7 @@ void Bukuu::Initialize(int, const InitializeArgs &) {
     m_flags.Clear();
 }
 
-void Bukuu::Finalize(int) {
+void Bukuu::Finalize(Type::Id) {
     m_player->ReceiveCommand(new EndExternalControlCommand(2));
 
     boost::shared_ptr<Player> player = boost::dynamic_pointer_cast<Player>(m_player);
@@ -61,9 +62,9 @@ void Bukuu::Update(float dt) {
         return;
     }
 
-    if (!m_player->m_executer->IsBehavior(0x20)) {
+    if (!m_player->m_executer->IsBehavior(Behavior::Type::ExternalControl)) {
         if (m_flags.Test(0)) {
-            m_player->m_controller->ChangeControl(InitializeArgs(0));
+            m_player->m_controller->ChangeControl(InitializeArgs(Type::UserInput));
         }
     } else {
         m_flags.Set(0);

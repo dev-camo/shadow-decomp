@@ -23,15 +23,16 @@ static const char *s_name = "Sliding";
 static const float s_minRadius = MetersToUnits(0.2f);
 static const float s_radiusStep = MetersToUnits(1.0f);
 
-Sliding::Sliding(const boost::shared_ptr<PlayerBase> &player) : Behavior(player, s_name, 0x7) {}
+Sliding::Sliding(const boost::shared_ptr<PlayerBase> &player)
+    : Behavior(player, s_name, Type::Sliding) {}
 
 Sliding::~Sliding() {}
 
-bool Sliding::CanInitialize(int previousId, const InitializeArgs &) {
-    return previousId != 0x7;
+bool Sliding::CanInitialize(Type::Id previousId, const InitializeArgs &) {
+    return previousId != Type::Sliding;
 }
 
-void Sliding::Initialize(int, const InitializeArgs &) {
+void Sliding::Initialize(Type::Id, const InitializeArgs &) {
     m_player->m_status.Set(PlayerStatus::Gravity);
     m_player->m_status.Set(PlayerStatus::Sliding);
     m_player->m_abilities.Set(PlayerAbility::Jump);
@@ -44,7 +45,7 @@ void Sliding::Initialize(int, const InitializeArgs &) {
     fn_8008D9B0();
 }
 
-void Sliding::Finalize(int) {
+void Sliding::Finalize(Type::Id) {
     m_player->m_status.Reset(PlayerStatus::Gravity);
     m_player->m_status.Reset(PlayerStatus::Sliding);
     m_player->m_abilities.Reset(PlayerAbility::Jump);
@@ -94,7 +95,7 @@ void Sliding::Update(float dt) {
         if (m_player->m_status.Test(PlayerStatus::OnGround)) {
             m_player->m_executer->ChangeBehavior(InitializeArgsGround(false));
         } else {
-            m_player->m_executer->ChangeBehavior(InitializeArgs(2));
+            m_player->m_executer->ChangeBehavior(InitializeArgs(Type::Fall));
         }
     }
 }

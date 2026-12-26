@@ -21,18 +21,18 @@ static const float s_hangOffsetY = MetersToUnits(0.6f);
 static const float s_hangOffsetZ = MetersToUnits(0.05f);
 
 SomethingHang::SomethingHang(const boost::shared_ptr<PlayerBase> &player)
-    : Behavior(player, s_name, 0xF) {}
+    : Behavior(player, s_name, Type::SomethingHang) {}
 
 SomethingHang::~SomethingHang() {}
 
-bool SomethingHang::CanInitialize(int, const InitializeArgs &) {
+bool SomethingHang::CanInitialize(Type::Id, const InitializeArgs &) {
     if (m_player->m_hangWaitTime > 0.0f) {
         return false;
     }
     return !m_player->m_status.Test(PlayerStatus::HoldObject);
 }
 
-void SomethingHang::Initialize(int, const InitializeArgs &args) {
+void SomethingHang::Initialize(Type::Id, const InitializeArgs &args) {
     const InitializeArgsSomethingHang &hangArgs =
         static_cast<const InitializeArgsSomethingHang &>(args);
     m_target = hangArgs.m_target;
@@ -52,7 +52,7 @@ void SomethingHang::Initialize(int, const InitializeArgs &args) {
     }
 }
 
-void SomethingHang::Finalize(int nextId) {
+void SomethingHang::Finalize(Type::Id nextId) {
     m_player->m_status.Reset(PlayerStatus::NoChaosPower);
     m_player->m_status.Reset(PlayerStatus::Hang);
     m_player->m_abilities.Reset(PlayerAbility::Jump);
@@ -61,8 +61,8 @@ void SomethingHang::Finalize(int nextId) {
     if (!m_target.expired()) {
         boost::shared_ptr<CharInfo> target = m_target.lock();
         switch (nextId) {
-        case 0x1E:
-        case 0x1F:
+        case Type::Damage:
+        case Type::Dead:
             target->ReceiveCommand(new CancelCommand(m_player->m_self));
             break;
         }
@@ -86,7 +86,7 @@ void SomethingHang::OnCommand(CharCommand *command) {
     }
     case 0x106:
         if ((m_flags & 4) == 0) {
-            m_player->m_executer->ChangeBehavior(InitializeArgs(2));
+            m_player->m_executer->ChangeBehavior(InitializeArgs(Type::Fall));
             command->m_flags |= CharCommand::FLAG_RECEIVED;
         }
         break;
@@ -106,7 +106,7 @@ void SomethingHang::OnCommand(CharCommand *command) {
 
 void SomethingHang::Update(float dt) {
     if (m_target.expired()) {
-        m_player->m_executer->ChangeBehavior(InitializeArgs(2));
+        m_player->m_executer->ChangeBehavior(InitializeArgs(Type::Fall));
         return;
     }
     if ((m_flags & 1) != 0) {

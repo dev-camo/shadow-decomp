@@ -13,13 +13,13 @@ namespace Player {
 namespace Behavior {
 
 /* Player::Behavior::InitializeArgsElectricCircuit (class name from RTTI, with
- * Player::Behavior::InitializeArgs as its only base): the arguments for ElectricCircuit (id 0x21),
- * 0x14 bytes. ElectricCircuit::Initialize copies field_0x8 into m_handle and passes field_0x10 to
+ * Player::Behavior::InitializeArgs as its only base): the arguments for ElectricCircuit, 0x14
+ * bytes. ElectricCircuit::Initialize copies field_0x8 into m_handle and passes field_0x10 to
  * fn_800ABAA4. */
 class InitializeArgsElectricCircuit : public InitializeArgs {
   public:
     InitializeArgsElectricCircuit(const UnkHandle_800ABCE8 &handle, bool flag)
-        : InitializeArgs(0x21), field_0x8(handle), field_0x10(flag) {}
+        : InitializeArgs(Type::ElectricCircuit), field_0x8(handle), field_0x10(flag) {}
     virtual ~InitializeArgsElectricCircuit() {}
 
     /* 0x08 */ UnkHandle_800ABCE8 field_0x8;
@@ -28,8 +28,8 @@ class InitializeArgsElectricCircuit : public InitializeArgs {
 CHECK_SIZEOF(InitializeArgsElectricCircuit, 0x14);
 
 /* Player::Behavior::ElectricCircuit (class name from RTTI, with Player::Behavior::Behavior as its
- * base): the player electric-circuit path-following behaviour with id 0x21 (0x44 bytes). Parameter
- * and private member names are inferred. */
+ * base): the player electric-circuit path-following behaviour (0x44 bytes). Parameter and private
+ * member names are inferred. */
 class ElectricCircuit : public Behavior {
   public:
     /* Leaves m_up, m_forward, m_speed, and m_state uninitialized; Initialize() initializes m_up,
@@ -37,23 +37,22 @@ class ElectricCircuit : public Behavior {
     ElectricCircuit(const boost::shared_ptr<PlayerBase> &player);
     virtual ~ElectricCircuit();
     /* Always returns true. */
-    virtual bool CanInitialize(int previousId, const InitializeArgs &args);
+    virtual bool CanInitialize(Type::Id previousId, const InitializeArgs &args);
     /* Enters ElectricCircuit: args must be an InitializeArgsElectricCircuit (static_cast); calls
      * m_player->DropHeldObject(), copies field_0x8 into m_handle and configures it via fn_800ABAA4,
      * seeds m_speed and m_up from the player, sets the status bits ElectricCircuit,
      * IgnoreSearchPath, NoChaosPower and KeepRotation and clears the status bit OnGround, plays
      * motion 6, calls fn_800A2AD8 and fn_8034DF48(1, -2), and sets m_state = 0. m_player and its
      * m_motion and m_effect must be non-null (unchecked). */
-    virtual void Initialize(int previousId, const InitializeArgs &args);
+    virtual void Initialize(Type::Id previousId, const InitializeArgs &args);
     /* Exits ElectricCircuit: clears the status bits ElectricCircuit, IgnoreSearchPath, NoChaosPower
      * and KeepRotation, resets m_handle, zeroes player pitch and roll via DegreesToRadians(0.0f),
      * and calls Effect::StopElectric and fn_8034DF48(5, -2). m_player and its m_effect must be
      * non-null (unchecked). */
-    virtual void Finalize(int nextId);
+    virtual void Finalize(Type::Id nextId);
     /* Handles command id 7: when the status bits Invincible and InvincibleForTime are both clear,
-     * requests behaviour 0x1F if m_player->IsDamageFatal() is true, otherwise calls
-     * fn_800B7D48(m_player, 10) and m_player->SetInvincibleTime(2.0f); always marks the command as
-     * received for id 7. */
+     * requests Dead if m_player->IsDamageFatal() is true, otherwise calls fn_800B7D48(m_player, 10)
+     * and m_player->SetInvincibleTime(2.0f); always marks the command as received for id 7. */
     virtual void OnCommand(CharCommand *command);
     /* Advances the 3-state ElectricCircuit loop (0: move to 1 and play sound 0x722F; 1: advance
      * along m_handle via fn_80076390 and play loop sound 0x7230 while moving, or move to 2 when

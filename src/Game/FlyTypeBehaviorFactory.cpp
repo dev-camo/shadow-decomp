@@ -21,10 +21,10 @@ namespace {
 /* The behaviours a flying NPC can have (name inferred). Create stops at the entry with id
  * kNpcBehaviorIdEnd; the constructor and destructor visit every entry, that one included. */
 const NpcBehaviorEntry s_behaviors[] = {
-    {0x00, &Player::Behavior::g_flyBehaviorDesc},
-    {0x23, &Player::Behavior::g_hideBehaviorDesc},
-    {0x24, &Player::Behavior::g_firstMeetBehaviorDesc},
-    {kNpcBehaviorIdEnd, 0},
+    {Player::Behavior::Type::Idle, &Player::Behavior::g_flyBehaviorDesc},
+    {Player::Behavior::Type::Hide, &Player::Behavior::g_hideBehaviorDesc},
+    {Player::Behavior::Type::FirstMeet, &Player::Behavior::g_firstMeetBehaviorDesc},
+    {Player::Behavior::Type::Max, 0},
 };
 
 } // namespace
@@ -44,7 +44,7 @@ class FlyTypeBehaviorFactory : public Behavior::Factory {
      * itself, or an empty pointer when the table has no record for id or the record has no
      * creating function. Unchecked contract: a record's create never returns null, since the
      * result is dereferenced to set that weak pointer. */
-    virtual boost::shared_ptr<Behavior::Behavior> Create(int id);
+    virtual boost::shared_ptr<Behavior::Behavior> Create(Behavior::Type::Id id);
 
     /* 0x4 */ boost::shared_ptr<PlayerBase> m_player;
 };
@@ -74,8 +74,8 @@ FlyTypeBehaviorFactory::~FlyTypeBehaviorFactory() {
  * 0x80296CB8, 0xCC bytes). Control: writing the search inline inside `Create` clears the record
  * pointer first and walks a copy of the table pointer (0xD0 bytes). Revisit if the original lookup
  * helper is identified. */
-static inline const BehaviorDesc *FindBehaviorDesc(int id) {
-    for (const NpcBehaviorEntry *entry = s_behaviors; entry->id < kNpcBehaviorIdEnd; entry++) {
+static inline const BehaviorDesc *FindBehaviorDesc(Behavior::Type::Id id) {
+    for (const NpcBehaviorEntry *entry = s_behaviors; entry->id < Behavior::Type::Max; entry++) {
         if (entry->id == id) {
             return entry->desc;
         }
@@ -83,7 +83,7 @@ static inline const BehaviorDesc *FindBehaviorDesc(int id) {
     return 0;
 }
 
-boost::shared_ptr<Behavior::Behavior> FlyTypeBehaviorFactory::Create(int id) {
+boost::shared_ptr<Behavior::Behavior> FlyTypeBehaviorFactory::Create(Behavior::Type::Id id) {
     const BehaviorDesc *desc = FindBehaviorDesc(id);
     if (desc != 0 && desc->create != 0) {
         boost::shared_ptr<Behavior::Behavior> behavior(desc->create(m_player));

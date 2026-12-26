@@ -23,11 +23,11 @@ static const char *s_name = "PickupObject";
 static Vector3 s_grabOffset(1.68f, 3.394f, 0.117f);
 
 PickupObject::PickupObject(const boost::shared_ptr<PlayerBase> &player)
-    : Behavior(player, s_name, 0x15) {}
+    : Behavior(player, s_name, Type::PickupObject) {}
 
 PickupObject::~PickupObject() {}
 
-bool PickupObject::CanInitialize(int, const InitializeArgs &args) {
+bool PickupObject::CanInitialize(Type::Id, const InitializeArgs &args) {
     const InitializeArgsPickupObject &pickupArgs =
         dynamic_cast<const InitializeArgsPickupObject &>(args);
     if (pickupArgs.m_target.expired()) {
@@ -42,7 +42,7 @@ bool PickupObject::CanInitialize(int, const InitializeArgs &args) {
     return true;
 }
 
-void PickupObject::Initialize(int, const InitializeArgs &args) {
+void PickupObject::Initialize(Type::Id, const InitializeArgs &args) {
     const InitializeArgsPickupObject &pickupArgs =
         dynamic_cast<const InitializeArgsPickupObject &>(args);
     m_player->StartIgnoreInput();
@@ -56,7 +56,7 @@ void PickupObject::Initialize(int, const InitializeArgs &args) {
     m_player->SetHeldObject(m_target);
 }
 
-void PickupObject::Finalize(int) {
+void PickupObject::Finalize(Type::Id) {
     m_player->EndIgnoreInput();
     m_player->m_motionEventHandler.Clear();
     m_target.reset();
@@ -107,7 +107,7 @@ void PickupObject::Update(float) {
         }
     }
     if (m_flags.Test(2) || m_flags.Test(3)) {
-        m_player->m_executer->ChangeBehavior(InitializeArgs(0));
+        m_player->m_executer->ChangeBehavior(InitializeArgs(Type::Idle));
     }
 }
 

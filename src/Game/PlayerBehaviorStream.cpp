@@ -13,21 +13,22 @@ namespace Behavior {
 
 static const char *s_name = "Stream";
 
-Stream::Stream(const boost::shared_ptr<PlayerBase> &player) : Behavior(player, s_name, 0x18) {}
+Stream::Stream(const boost::shared_ptr<PlayerBase> &player)
+    : Behavior(player, s_name, Type::Stream) {}
 
 Stream::~Stream() {}
 
-bool Stream::CanInitialize(int, const InitializeArgs &) {
+bool Stream::CanInitialize(Type::Id, const InitializeArgs &) {
     return true;
 }
 
-void Stream::Initialize(int, const InitializeArgs &) {
+void Stream::Initialize(Type::Id, const InitializeArgs &) {
     m_player->m_motion->fn_8006CB7C(0x27, 0.0f);
     m_player->m_status.Set(PlayerStatus::Stream);
     m_player->DropHeldObject();
 }
 
-void Stream::Finalize(int) {
+void Stream::Finalize(Type::Id) {
     m_player->m_status.Reset(PlayerStatus::Stream);
 }
 
@@ -35,7 +36,7 @@ void Stream::OnCommand(CharCommand *command) {
     switch (command->m_type) {
     case 0x122:
         if (static_cast<StreamCommand *>(command)->m_arg0 == 0) {
-            m_player->m_executer->ChangeBehavior(InitializeArgs(2));
+            m_player->m_executer->ChangeBehavior(InitializeArgs(Type::Fall));
         }
         command->m_flags |= CharCommand::FLAG_RECEIVED;
         break;

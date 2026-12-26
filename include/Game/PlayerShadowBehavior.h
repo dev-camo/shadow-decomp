@@ -22,7 +22,7 @@ class ShadowBehavior : public Behavior::Factory {
      * or the record has no creating function (id is used as an index without a range check). While
      * the status bit SuperFlight is set, ids 0, 2 and 3 give the behaviour of id 0x22
      * (Player::Behavior::Super) instead. */
-    virtual boost::shared_ptr<Behavior::Behavior> Create(int id);
+    virtual boost::shared_ptr<Behavior::Behavior> Create(Behavior::Type::Id id);
 
     /* 0x4 */ boost::shared_ptr<PlayerBase> m_player; /* name inferred */
 };

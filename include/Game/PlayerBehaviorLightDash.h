@@ -14,8 +14,8 @@ namespace Player {
 namespace Behavior {
 
 /* Player::Behavior::LightDash (class name from RTTI, with Player::Behavior::Behavior as its base):
- * the player light-dash behaviour with id 0x14 (0x5C bytes in USA (GUPE8P); 0x60 bytes in Japan
- * (GUPJ8P) and PAL (GUPP8P)). Parameter, helper and private member names are inferred. */
+ * the player light-dash behaviour (0x5C bytes in USA (GUPE8P); 0x60 bytes in Japan (GUPJ8P) and PAL
+ * (GUPP8P)). Parameter, helper and private member names are inferred. */
 class LightDash : public Behavior {
   public:
     /* Leaves m_dir, m_targetPos, m_dist and (in Japan/PAL) m_stuckTimer uninitialized; Initialize()
@@ -25,7 +25,7 @@ class LightDash : public Behavior {
     /* Returns true when the ability LightDash is set and m_player->m_target->GetNearestTarget()
      * locks a live Target with flag bit 0x8 set. m_player and m_player->m_target (when the ability
      * is set) must be non-null (unchecked). */
-    virtual bool CanInitialize(int previousId, const InitializeArgs &args);
+    virtual bool CanInitialize(Type::Id previousId, const InitializeArgs &args);
     /* Enters LightDash: clears the status bits OnGround and IgnoreSearchPathUntilLeft, sets the
      * status bits KeepRotation, KeepGroundNormal and BehaviorAttack, copies m_worldUp to m_normal,
      * requests motion state 6 with argument 0.0f via m_player->m_motion->fn_8006CB7C, starts trail
@@ -35,28 +35,27 @@ class LightDash : public Behavior {
      * toward it, resets m_dist (and Japan/PAL m_stuckTimer) to 0.0f, and starts looped sound 0xE on
      * m_player->m_sound into m_sound. m_player and its m_motion, m_attack, m_effect, m_sound and
      * m_target must be non-null (unchecked). */
-    virtual void Initialize(int previousId, const InitializeArgs &args);
+    virtual void Initialize(Type::Id previousId, const InitializeArgs &args);
     /* Exits LightDash: clears the status bits KeepRotation, KeepGroundNormal and BehaviorAttack,
      * stops trail effect via fn_800A2D30 and attack via fn_8007792C, scales m_player->field_0x18 by
      * 0.5f * (m_dist / s_searchRange) + 0.5f, and stops m_sound. m_player, m_player->m_attack and
      * m_player->m_effect must be non-null (unchecked). */
-    virtual void Finalize(int nextId);
+    virtual void Finalize(Type::Id nextId);
     /* Empty override. */
     virtual void OnCommand(CharCommand *command);
     /* Advances along the chain of targets: updates velocity along the unit direction to
-     * m_targetPos, checks clearance via fn_80089764() (requesting behaviour 2 and returning early
-     * if blocked; the executer may decline), steps player position via
-     * PlayerBase::UpdatePosition(), and when the dot product of direction-to-target and player
-     * forward is negative advances through targets (sending a UseCommand to each target's owner if
-     * live and searching for the next target via fn_80089A4C(); if m_target expires, restores dir =
-     * m_dir, requests behaviour 2 and breaks out of the loop, still updating
-     * position/rotation/collision below). Updates m_position, m_rotation (fn_80093D34), collision
-     * (fn_8009728C) and clears the status bit OnGround. In Japan (GUPJ8P) and PAL (GUPP8P), if
-     * squared displacement from m_previousPosition to m_position is below s_stuckDist^2,
-     * accumulates m_stuckTimer by dt and requests behaviour 2 once > 1.0f (returning early);
-     * otherwise resets m_stuckTimer to 0.0f. m_player, m_player->m_executer (on transition
-     * requests), m_player->m_target (in fn_80089A4C) and m_target.lock() inside the advance loop
-     * after !m_target.expired() must be non-null (unchecked). */
+     * m_targetPos, checks clearance via fn_80089764() (requesting Fall and returning early if
+     * blocked; the executer may decline), steps player position via PlayerBase::UpdatePosition(),
+     * and when the dot product of direction-to-target and player forward is negative advances
+     * through targets (sending a UseCommand to each target's owner if live and searching for the
+     * next target via fn_80089A4C(); if m_target expires, restores dir = m_dir, requests Fall and
+     * breaks out of the loop, still updating position/rotation/collision below). Updates
+     * m_position, m_rotation (fn_80093D34), collision (fn_8009728C) and clears the status bit
+     * OnGround. In Japan (GUPJ8P) and PAL (GUPP8P), if squared displacement from m_previousPosition
+     * to m_position is below s_stuckDist^2, accumulates m_stuckTimer by dt and requests Fall once >
+     * 1.0f (returning early); otherwise resets m_stuckTimer to 0.0f. m_player, m_player->m_executer
+     * (on transition requests), m_player->m_target (in fn_80089A4C) and m_target.lock() inside the
+     * advance loop after !m_target.expired() must be non-null (unchecked). */
     virtual void Update(float dt);
     /* Empty override. */
     virtual void PrintDebug();

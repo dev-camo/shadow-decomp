@@ -9,25 +9,25 @@ namespace Player {
 namespace Behavior {
 
 /* Player::Behavior::Ottotto (class name from RTTI, with Player::Behavior::Behavior as its base):
- * the player ledge-teeter ("Ottotto") behaviour with id 0x4 (0x20 bytes). Parameter and private
- * member names are inferred. */
+ * the player ledge-teeter ("Ottotto") behaviour (0x20 bytes). Parameter and private member names
+ * are inferred. */
 class Ottotto : public Behavior {
   public:
     /* Leaves m_state uninitialized; Initialize() must run before Update(). */
     Ottotto(const boost::shared_ptr<PlayerBase> &player);
     virtual ~Ottotto();
     /* Always returns true. */
-    virtual bool CanInitialize(int previousId, const InitializeArgs &args);
+    virtual bool CanInitialize(Type::Id previousId, const InitializeArgs &args);
     /* Enters Ottotto: sets the status bits Gravity and OnGround, plays motion 0xB with blend 0.0f,
      * and initializes m_state = 0 (required before Update() reads it). m_player and
      * m_player->m_motion must be non-null (unchecked). */
-    virtual void Initialize(int previousId, const InitializeArgs &args);
+    virtual void Initialize(Type::Id previousId, const InitializeArgs &args);
     /* Exits Ottotto: clears the status bit Gravity. m_player must be non-null (unchecked). */
-    virtual void Finalize(int nextId);
+    virtual void Finalize(Type::Id nextId);
     /* Requires Initialize() to have initialized m_state before the first call. When m_state == 0,
      * plays sound 0x15 on m_player->m_sound and increments m_state. Always calls
      * m_player->UpdatePosition() and fn_8009728C(m_player, 0); when fn_800A9E1C(m_player) returns
-     * true, requests behaviour 0 via m_player->m_executer->ChangeBehavior(InitializeArgs(0)) (the
+     * true, requests Idle via m_player->m_executer->ChangeBehavior(InitializeArgs(Type::Idle)) (the
      * executer can decline, leaving Ottotto active). m_player, m_player->m_sound (when m_state ==
      * 0), and m_player->m_executer (when fn_800A9E1C returns true) must be non-null (unchecked). */
     virtual void Update(float dt);

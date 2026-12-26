@@ -21,7 +21,7 @@ class ShadowControl : public Control::Factory {
     /* Creates a control for id 0 (Control::UserInput), 1 (Control::Approach), or 5
      * (Control::Bukuu), and returns an empty shared_ptr for any other id. Controls that use
      * m_player require it to be non-null and live. */
-    virtual boost::shared_ptr<Control::ControlBase> Create(int id);
+    virtual boost::shared_ptr<Control::ControlBase> Create(Control::Type::Id id);
 
     /* 0x04 */ boost::shared_ptr<PlayerBase> m_player;
 };

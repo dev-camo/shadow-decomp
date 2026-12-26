@@ -27,15 +27,15 @@ static const CharacterResourceManager::Kind kSuperManagerEntry =
 
 const char *Super::s_name = "Super";
 
-Super::Super(const boost::shared_ptr<PlayerBase> &player) : Behavior(player, s_name, 0x22) {}
+Super::Super(const boost::shared_ptr<PlayerBase> &player) : Behavior(player, s_name, Type::Super) {}
 
 Super::~Super() {}
 
-bool Super::CanInitialize(int, const InitializeArgs &) {
+bool Super::CanInitialize(Type::Id, const InitializeArgs &) {
     return true;
 }
 
-void Super::Initialize(int, const InitializeArgs &) {
+void Super::Initialize(Type::Id, const InitializeArgs &) {
     CharacterResourceManagerSingleton::Instance()->AddRef(kSuperManagerEntry);
     m_player->m_abilities.Set(PlayerAbility::HomingAttack);
     m_player->m_abilities.Set(PlayerAbility::UseWeapon);
@@ -45,7 +45,7 @@ void Super::Initialize(int, const InitializeArgs &) {
     SetState(STATE_WAIT_LOADED);
 }
 
-void Super::Finalize(int) {
+void Super::Finalize(Type::Id) {
     CharacterResourceManagerSingleton::Instance()->Release(kSuperManagerEntry);
     m_player->m_abilities.Reset(PlayerAbility::HomingAttack);
     m_player->m_abilities.Reset(PlayerAbility::UseWeapon);

@@ -14,15 +14,15 @@ namespace Behavior {
 static const char *s_name = "HomingJump";
 
 HomingJump::HomingJump(const boost::shared_ptr<PlayerBase> &player)
-    : Behavior(player, s_name, 0x9) {}
+    : Behavior(player, s_name, Type::HomingJump) {}
 
 HomingJump::~HomingJump() {}
 
-bool HomingJump::CanInitialize(int previousId, const InitializeArgs &) {
-    return previousId != 0x9;
+bool HomingJump::CanInitialize(Type::Id previousId, const InitializeArgs &) {
+    return previousId != Type::HomingJump;
 }
 
-void HomingJump::Initialize(int, const InitializeArgs &args) {
+void HomingJump::Initialize(Type::Id, const InitializeArgs &args) {
     const InitializeArgsHomingJump &homingArgs =
         dynamic_cast<const InitializeArgsHomingJump &>(args);
     Vector3 direction(homingArgs.field_0x8);
@@ -50,7 +50,7 @@ void HomingJump::Initialize(int, const InitializeArgs &args) {
     fn_8034DF48(1, m_player->field_0x54);
 }
 
-void HomingJump::Finalize(int) {
+void HomingJump::Finalize(Type::Id) {
     m_player->m_status.Reset(PlayerStatus::Gravity);
     m_player->m_abilities.Reset(PlayerAbility::HomingAttack);
     m_player->m_abilities.Reset(PlayerAbility::Attack);
@@ -75,11 +75,11 @@ void HomingJump::Update(float dt) {
     m_player->UpdatePosition();
     fn_8009728C(m_player, 0);
     if (fn_800B7B58(m_player)) {
-        m_player->m_executer->ChangeBehavior(InitializeArgs(2));
+        m_player->m_executer->ChangeBehavior(InitializeArgs(Type::Fall));
         return;
     }
     if (m_player->m_status.Test(PlayerStatus::OnGround)) {
-        m_player->m_executer->ChangeBehavior(InitializeArgs(3));
+        m_player->m_executer->ChangeBehavior(InitializeArgs(Type::Landing));
     }
 }
 

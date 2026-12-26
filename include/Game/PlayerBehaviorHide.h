@@ -11,17 +11,17 @@ namespace Player {
 namespace Behavior {
 
 /* Player::Behavior::Hide (class name from RTTI, with Player::Behavior::Behavior as its base): the
- * player/NPC hide behaviour with id 0x23. Parameter names are inferred. */
+ * player/NPC hide behaviour. Parameter names are inferred. */
 class Hide : public Behavior {
   public:
     Hide(const boost::shared_ptr<PlayerBase> &player);
     virtual ~Hide();
     /* Returns true when previousId is not 0x23 (Hide's own id). */
-    virtual bool CanInitialize(int previousId, const InitializeArgs &args);
+    virtual bool CanInitialize(Type::Id previousId, const InitializeArgs &args);
     /* Sets the status bits Hidden and NoCollision (unchecked non-null m_player). */
-    virtual void Initialize(int previousId, const InitializeArgs &args);
+    virtual void Initialize(Type::Id previousId, const InitializeArgs &args);
     /* Clears the status bits Hidden and NoCollision (unchecked non-null m_player). */
-    virtual void Finalize(int nextId);
+    virtual void Finalize(Type::Id nextId);
     /* Empty override. */
     virtual void OnCommand(CharCommand *command);
     /* Empty override. */

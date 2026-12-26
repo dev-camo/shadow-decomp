@@ -32,15 +32,16 @@ static const float s_stuckDist = MetersToUnits(0.05f);
  * .sdata:0x805E4484; name inferred). */
 static float s_maxAirSpeed = 270.0f;
 
-SpinDash::SpinDash(const boost::shared_ptr<PlayerBase> &player) : Behavior(player, s_name, 0x12) {}
+SpinDash::SpinDash(const boost::shared_ptr<PlayerBase> &player)
+    : Behavior(player, s_name, Type::SpinDash) {}
 
 SpinDash::~SpinDash() {}
 
-bool SpinDash::CanInitialize(int, const InitializeArgs &) {
+bool SpinDash::CanInitialize(Type::Id, const InitializeArgs &) {
     return true;
 }
 
-void SpinDash::Initialize(int, const InitializeArgs &) {
+void SpinDash::Initialize(Type::Id, const InitializeArgs &) {
     m_player->m_status.Set(PlayerStatus::UpFollowsGround);
     m_player->m_abilities.Set(PlayerAbility::Jump);
     m_player->m_status.Set(PlayerStatus::Gravity);
@@ -57,7 +58,7 @@ void SpinDash::Initialize(int, const InitializeArgs &) {
     m_effect = fn_800A2794(m_player->m_effect, &m_player->m_position, &m_player->m_rotation, 0x31F);
 }
 
-void SpinDash::Finalize(int) {
+void SpinDash::Finalize(Type::Id) {
     m_player->m_status.Reset(PlayerStatus::UpFollowsGround);
     m_player->m_abilities.Reset(PlayerAbility::Jump);
     m_player->m_status.Reset(PlayerStatus::Gravity);
@@ -127,7 +128,7 @@ void SpinDash::Update(float dt) {
                 parallel = parallel.Normalized() * s_maxAirSpeed;
                 m_player->field_0x18 = parallel + perp;
             }
-            m_player->m_executer->ChangeBehavior(InitializeArgs(2));
+            m_player->m_executer->ChangeBehavior(InitializeArgs(Type::Fall));
             return;
         }
 #if !defined(VERSION_GUPE8P)
@@ -161,7 +162,7 @@ void SpinDash::fn_8008F1AC(float) {
 void SpinDash::fn_8008F044(float dt) {
     m_chargeTimer += dt;
     if (m_chargeTimer > 10.0f) {
-        m_player->m_executer->ChangeBehavior(InitializeArgs(0));
+        m_player->m_executer->ChangeBehavior(InitializeArgs(Type::Idle));
 #if !defined(VERSION_GUPE8P)
         return;
 #endif

@@ -8,9 +8,9 @@
 namespace Player {
 namespace Behavior {
 
-/* Player::Behavior::Damage (class name from RTTI, with Player::Behavior::Behavior as its base):
- * the player damage/knockback behaviour with id 0x1E (0x28 bytes). Parameter, helper, and private
- * member names are inferred. */
+/* Player::Behavior::Damage (class name from RTTI, with Player::Behavior::Behavior as its base): the
+ * player damage/knockback behaviour (0x28 bytes). Parameter, helper, and private member names are
+ * inferred. */
 class Damage : public Behavior {
   public:
     /* Leaves m_state, m_subState, and m_timer uninitialized; Initialize() must run before
@@ -18,7 +18,7 @@ class Damage : public Behavior {
     Damage(const boost::shared_ptr<PlayerBase> &player);
     virtual ~Damage();
     /* Always returns true. */
-    virtual bool CanInitialize(int previousId, const InitializeArgs &args);
+    virtual bool CanInitialize(Type::Id previousId, const InitializeArgs &args);
     /* Enters Damage: args must be an InitializeArgsDamage (converted with a reference dynamic_cast;
      * no other type is handled). Calls m_player->DropHeldObject(), sets the status bits Damage and
      * NoTarget, disables m_player->m_charaColli, and unless the squared length of args' vector is
@@ -32,18 +32,18 @@ class Damage : public Behavior {
      * (required before Update() reads them). m_player, m_player->m_motion, m_player->m_sound and
      * m_player->m_charaColli must be non-null (unchecked); fn_800B7D48's preconditions apply on the
      * path without the status bit SuperFlight. */
-    virtual void Initialize(int previousId, const InitializeArgs &args);
+    virtual void Initialize(Type::Id previousId, const InitializeArgs &args);
     /* Exits Damage: clears the status bits Gravity, Damage and NoTarget, and calls
      * m_player->SetInvincibleTime(2.0f). m_player must be non-null (unchecked). */
-    virtual void Finalize(int nextId);
+    virtual void Finalize(Type::Id nextId);
     /* Empty override. */
     virtual void OnCommand(CharCommand *command);
     /* Requires Initialize() to have initialized m_state, m_subState, and m_timer before the first
      * call. Adds dt to m_timer and dispatches m_state:
      * - 0: advances to m_state = 1, m_subState = 0.
      * - 1: if neither the status bit SuperFlight nor the status bit OnGround is set and m_timer >=
-     *   1.5f, requests behaviour 2 (InitializeArgs(2)) via Executer::ChangeBehavior and skips the
-     *   fn_800A9E1C check (regardless of whether the executer accepts or declines); otherwise, when
+     *   1.5f, requests Fall via Executer::ChangeBehavior and skips the fn_800A9E1C check
+     *   (regardless of whether the executer accepts or declines); otherwise, when
      *   fn_800A9E1C(m_player) is true, advances to m_state = 2, m_subState = 0.
      * - 2: runs fn_8007C9F4().
      * Other states do nothing in the dispatch. Always runs m_player->UpdatePosition() and
@@ -59,16 +59,15 @@ class Damage : public Behavior {
     static void OnFactoryCreate(const boost::shared_ptr<PlayerBase> &player);
 
   private:
-    /* State 2 update: if the status bit SuperFlight is set, requests behaviour 0x22
-     * (InitializeArgs(0x22)) and does nothing else (regardless of whether the executer accepts or
-     * declines; if it declines, m_state stays 2 and the next Update() repeats the request).
-     * Otherwise calls m_player->SetInvincibleTime(2.0f) and dispatches m_subState:
+    /* State 2 update: if the status bit SuperFlight is set, requests Super and does nothing else
+     * (regardless of whether the executer accepts or declines; if it declines, m_state stays 2 and
+     * the next Update() repeats the request). Otherwise calls m_player->SetInvincibleTime(2.0f) and
+     * dispatches m_subState:
      * - 0: clears the status bit OnGround, adds m_up * 130.0f to field_0x18 (and adds
      *   m_player->GetRideVelocity() when its dot product with field_0x18 is >= 0.0f), plays motion
      *   0xC (blend 15.0f), and increments m_subState to 1.
-     * - 1: when fn_800B7B58(m_player) or the status bit OnGround is set, requests behaviour 2
-     *   (InitializeArgs(2)) (the executer can decline, leaving Damage active) and increments
-     *   m_subState to 2. */
+     * - 1: when fn_800B7B58(m_player) or the status bit OnGround is set, requests Fall (the
+     *   executer can decline, leaving Damage active) and increments m_subState to 2. */
     void fn_8007C9F4();
 
     /* 0x1C */ int m_state;

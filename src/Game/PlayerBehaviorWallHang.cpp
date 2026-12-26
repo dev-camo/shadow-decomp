@@ -30,7 +30,7 @@ u32 lbl_805E4518 = 0x200;
 static const float s_wallCheckOffset = MetersToUnits(0.4f);
 
 WallHang::WallHang(const boost::shared_ptr<PlayerBase> &player)
-    : Behavior(player, s_name, 0xD)
+    : Behavior(player, s_name, Type::WallHang)
 /* Matching workaround: the original leaves m_wallHitCount unset in both the constructor and
  * Initialize, and Update reads it in state 2 before resetting it if fn_80091528 has not fired.
  * Start at zero outside matching builds. Revisit if an earlier writer is found. */
@@ -43,11 +43,11 @@ WallHang::WallHang(const boost::shared_ptr<PlayerBase> &player)
 
 WallHang::~WallHang() {}
 
-bool WallHang::CanInitialize(int, const InitializeArgs &) {
+bool WallHang::CanInitialize(Type::Id, const InitializeArgs &) {
     return true;
 }
 
-void WallHang::Initialize(int, const InitializeArgs &args) {
+void WallHang::Initialize(Type::Id, const InitializeArgs &args) {
     const InitializeArgsWallHang *wallArgs = dynamic_cast<const InitializeArgsWallHang *>(&args);
     m_player->m_status.Set(PlayerStatus::WallHang);
     m_player->m_status.Set(PlayerStatus::KeepGroundNormal);
@@ -69,7 +69,7 @@ void WallHang::Initialize(int, const InitializeArgs &args) {
     fn_8034DF48(10, m_player->field_0x54);
 }
 
-void WallHang::Finalize(int) {
+void WallHang::Finalize(Type::Id) {
     m_player->m_status.Reset(PlayerStatus::Gravity);
     m_player->m_status.Reset(PlayerStatus::WallRun);
     m_player->m_status.Reset(PlayerStatus::WallHang);
@@ -191,7 +191,7 @@ void WallHang::PrintDebug() {}
 
 void WallHang::fn_80091640() {
     m_player->field_0x18 = m_wallNormal * 50.0f;
-    m_player->m_executer->ChangeBehavior(InitializeArgs(2));
+    m_player->m_executer->ChangeBehavior(InitializeArgs(Type::Fall));
 }
 
 bool WallHang::fn_80091598() {

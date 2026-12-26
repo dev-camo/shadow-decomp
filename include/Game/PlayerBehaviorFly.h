@@ -15,19 +15,19 @@ class Npc;
 namespace Behavior {
 
 /* Player::Behavior::Fly (class name from RTTI, with Player::Behavior::Behavior as its base): the
- * NPC fly behaviour with id 0. Its constructor stores the dynamic_pointer_cast of m_player to
+ * NPC fly behaviour. Its constructor stores the dynamic_pointer_cast of m_player to
  * Player::Npc::Npc at 0x1C. Member name and parameter names are inferred. */
 class Fly : public Behavior {
   public:
     Fly(const boost::shared_ptr<PlayerBase> &player);
     virtual ~Fly();
     /* Returns true. */
-    virtual bool CanInitialize(int previousId, const InitializeArgs &args);
+    virtual bool CanInitialize(Type::Id previousId, const InitializeArgs &args);
     /* Sets the status bit KeepRotation and calls m_player->m_motion->fn_8006CB7C with 0 and 5.0f
      * (unchecked non-null m_player and m_motion). */
-    virtual void Initialize(int previousId, const InitializeArgs &args);
+    virtual void Initialize(Type::Id previousId, const InitializeArgs &args);
     /* Clears the status bit KeepRotation (unchecked non-null m_player). */
-    virtual void Finalize(int nextId);
+    virtual void Finalize(Type::Id nextId);
     /* Empty override. */
     virtual void OnCommand(CharCommand *command);
     /* Applies acceleration from m_inputVector, updates movement flags and rotation toward velocity

@@ -13,16 +13,16 @@ ShadowControl::ShadowControl(const boost::shared_ptr<PlayerBase> &player) : m_pl
 
 ShadowControl::~ShadowControl() {}
 
-boost::shared_ptr<Control::ControlBase> ShadowControl::Create(int id) {
+boost::shared_ptr<Control::ControlBase> ShadowControl::Create(Control::Type::Id id) {
     boost::shared_ptr<Control::ControlBase> result;
     switch (id) {
-    case 0:
+    case Control::Type::UserInput:
         result = boost::shared_ptr<Control::ControlBase>(Control::UserInput::Create(m_player));
         break;
-    case 1:
+    case Control::Type::Approach:
         result = boost::shared_ptr<Control::ControlBase>(Control::Approach::Create(m_player));
         break;
-    case 5:
+    case Control::Type::Bukuu:
         result = boost::shared_ptr<Control::ControlBase>(Control::Bukuu::Create(m_player));
         break;
     }

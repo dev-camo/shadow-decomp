@@ -18,18 +18,19 @@ namespace Behavior {
 
 static const char *s_name = "JumpDash";
 
-JumpDash::JumpDash(const boost::shared_ptr<PlayerBase> &player) : Behavior(player, s_name, 6) {}
+JumpDash::JumpDash(const boost::shared_ptr<PlayerBase> &player)
+    : Behavior(player, s_name, Type::JumpDash) {}
 
 JumpDash::~JumpDash() {}
 
-bool JumpDash::CanInitialize(int, const InitializeArgs &) {
+bool JumpDash::CanInitialize(Type::Id, const InitializeArgs &) {
     if (m_player->m_abilities.Test(PlayerAbility::HomingAttack)) {
         return lbl_804F1834[m_player->GetCharacter()].field_0x9;
     }
     return false;
 }
 
-void JumpDash::Initialize(int, const InitializeArgs &) {
+void JumpDash::Initialize(Type::Id, const InitializeArgs &) {
     m_player->m_status.Set(PlayerStatus::JumpDash);
     m_player->m_status.Reset(PlayerStatus::IgnoreSearchPathUntilLeft);
     if (m_player->m_status.Test(PlayerStatus::SuperFlight)) {
@@ -50,7 +51,7 @@ void JumpDash::Initialize(int, const InitializeArgs &) {
     fn_80077950(m_player->m_attack, 5);
 }
 
-void JumpDash::Finalize(int) {
+void JumpDash::Finalize(Type::Id) {
     m_player->m_status.Reset(PlayerStatus::Gravity);
     m_player->m_status.Reset(PlayerStatus::JumpDash);
     m_player->m_abilities.Reset(PlayerAbility::UseWeapon);
@@ -86,10 +87,10 @@ void JumpDash::Update(float dt) {
     fn_8009728C(m_player, 0);
     m_timer -= dt;
     if (m_timer <= 0.0f) {
-        m_player->m_executer->ChangeBehavior(InitializeArgs(2));
+        m_player->m_executer->ChangeBehavior(InitializeArgs(Type::Fall));
     }
     if (m_player->m_status.Test(PlayerStatus::OnGround)) {
-        m_player->m_executer->ChangeBehavior(InitializeArgs(3));
+        m_player->m_executer->ChangeBehavior(InitializeArgs(Type::Landing));
     }
 }
 
@@ -102,7 +103,7 @@ void JumpDash::fn_800880F8(CollisionEventArgs &event) {
             return;
         }
     }
-    m_player->m_executer->ChangeBehavior(InitializeArgs(2));
+    m_player->m_executer->ChangeBehavior(InitializeArgs(Type::Fall));
 }
 
 Behavior *JumpDash::Create(const boost::shared_ptr<PlayerBase> &player) {

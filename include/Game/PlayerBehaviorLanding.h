@@ -9,14 +9,14 @@ namespace Player {
 namespace Behavior {
 
 /* Player::Behavior::InitializeArgsGround (class name from RTTI at USA (GUPE8P) 0x804B0180, with
- * Player::Behavior::InitializeArgs as its only base): the arguments for Ground (id 1), 0xC bytes.
- * The constructor (USA 0x80084504) passes 1 to the base constructor and stores arg0 at 0x8; both
+ * Player::Behavior::InitializeArgs as its only base): the arguments for Ground, 0xC bytes. The
+ * constructor (USA 0x80084504) passes 1 to the base constructor and stores arg0 at 0x8; both
  * constructor and destructor (USA 0x800844A8) are defined in the class (inferred from their weak
  * emission right after GroundAttack::Update and vtable/RTTI placement in
  * PlayerBehaviorGroundAttack.cpp). */
 class InitializeArgsGround : public InitializeArgs {
   public:
-    InitializeArgsGround(bool arg0) : InitializeArgs(1), field_0x8(arg0) {}
+    InitializeArgsGround(bool arg0) : InitializeArgs(Type::Ground), field_0x8(arg0) {}
     virtual ~InitializeArgsGround() {}
 
     /* 0x8 */ bool field_0x8;
@@ -24,26 +24,25 @@ class InitializeArgsGround : public InitializeArgs {
 CHECK_SIZEOF(InitializeArgsGround, 0xC);
 
 /* Player::Behavior::Landing (class name from RTTI, with Player::Behavior::Behavior as its base):
- * the player landing behaviour with id 0x3 (0x24 bytes). Parameter and private member names are
- * inferred. */
+ * the player landing behaviour (0x24 bytes). Parameter and private member names are inferred. */
 class Landing : public Behavior {
   public:
     /* Leaves m_timer and m_landed uninitialized; Initialize() must run before Update(). */
     Landing(const boost::shared_ptr<PlayerBase> &player);
     virtual ~Landing();
     /* Always returns true. */
-    virtual bool CanInitialize(int previousId, const InitializeArgs &args);
+    virtual bool CanInitialize(Type::Id previousId, const InitializeArgs &args);
     /* Enters Landing: sets the status bits Gravity and UpFollowsGround, resets the ability
      * StickToGround, sets the abilities SpinDash and UseWeapon, plays motion 4 with blend 5.0f, and
      * initializes m_timer = 0.1f and m_landed = false (required before Update() reads them).
      * m_player and m_player->m_motion must be non-null (unchecked). */
-    virtual void Initialize(int previousId, const InitializeArgs &args);
+    virtual void Initialize(Type::Id previousId, const InitializeArgs &args);
     /* Exits Landing: clears the status bits Gravity and UpFollowsGround and resets the abilities
      * Jump, SpinDash, Attack and UseWeapon. m_player must be non-null (unchecked). */
-    virtual void Finalize(int nextId);
+    virtual void Finalize(Type::Id nextId);
     /* Requires Initialize() to have initialized m_timer and m_landed before the first call. Always
      * calls m_player->UpdatePosition() and fn_8009728C(m_player, 0). When fn_800A9E1C(m_player)
-     * returns true, requests behaviour 0 via Executer::ChangeBehavior(InitializeArgs(0)) and
+     * returns true, requests Idle via Executer::ChangeBehavior(InitializeArgs(Type::Idle)) and
      * returns (the executer can decline, leaving Landing active). Otherwise, when the status bit
      * OnGround is set: on the first grounded update (m_landed == false) sets m_landed = true and
      * zeros m_player->field_0x18 if the status bit HasInput is clear; decrements m_timer by dt,

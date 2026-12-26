@@ -41,11 +41,11 @@ static inline float fn_8007AF10(float base, float exponent) {
 static const char *s_name = "ChaosBlast";
 
 ChaosBlast::ChaosBlast(const boost::shared_ptr<PlayerBase> &player)
-    : Behavior(player, s_name, 0x1C) {}
+    : Behavior(player, s_name, Type::ChaosBlast) {}
 
 ChaosBlast::~ChaosBlast() {}
 
-bool ChaosBlast::CanInitialize(int, const InitializeArgs &) {
+bool ChaosBlast::CanInitialize(Type::Id, const InitializeArgs &) {
     if (!m_player->m_status.Test(PlayerStatus::NoChaosPower)) {
         return true;
     }
@@ -53,7 +53,7 @@ bool ChaosBlast::CanInitialize(int, const InitializeArgs &) {
     return false;
 }
 
-void ChaosBlast::Initialize(int, const InitializeArgs &) {
+void ChaosBlast::Initialize(Type::Id, const InitializeArgs &) {
     m_player->m_status.Reset(PlayerStatus::OnGround);
     m_player->m_status.Set(PlayerStatus::ChaosBlast);
     m_player->SetInvincible(true);
@@ -68,7 +68,7 @@ void ChaosBlast::Initialize(int, const InitializeArgs &) {
     m_player->SetIgnoreCameraTranparent(m_player->field_0x54, true);
 }
 
-void ChaosBlast::Finalize(int) {
+void ChaosBlast::Finalize(Type::Id) {
     m_player->m_status.Reset(PlayerStatus::ChaosBlast);
     m_player->SetInvincible(false);
     m_player->m_status.Reset(PlayerStatus::BehaviorAttack);
@@ -120,7 +120,7 @@ void ChaosBlast::Update(float dt) {
         fn_80077908(m_player->m_attack, m_radius);
         break;
     case 3:
-        m_player->m_executer->ChangeBehavior(InitializeArgs(2));
+        m_player->m_executer->ChangeBehavior(InitializeArgs(Type::Fall));
         return;
     }
     m_player->UpdatePosition();

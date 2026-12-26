@@ -15,7 +15,7 @@
 namespace Player {
 namespace Behavior {
 
-Dead::Dead(const boost::shared_ptr<PlayerBase> &player) : Behavior(player, "Dead", 0x1F) {}
+Dead::Dead(const boost::shared_ptr<PlayerBase> &player) : Behavior(player, "Dead", Type::Dead) {}
 
 Dead::~Dead() {
     if (!m_effect.expired()) {
@@ -23,14 +23,14 @@ Dead::~Dead() {
     }
 }
 
-bool Dead::CanInitialize(int previousId, const InitializeArgs &) {
-    if (previousId == 0x1F) {
+bool Dead::CanInitialize(Type::Id previousId, const InitializeArgs &) {
+    if (previousId == Type::Dead) {
         return false;
     }
     return !g_gameState.currentStage.isDeathDisabled;
 }
 
-void Dead::Initialize(int, const InitializeArgs &) {
+void Dead::Initialize(Type::Id, const InitializeArgs &) {
     m_player->DropHeldObject();
     if (m_player->m_weapon != 0) {
         m_player->m_weapon->UnkSlot11();
@@ -66,7 +66,7 @@ void Dead::Initialize(int, const InitializeArgs &) {
     m_requested = false;
 }
 
-void Dead::Finalize(int) {
+void Dead::Finalize(Type::Id) {
     m_player->m_status.Reset(PlayerStatus::Gravity);
     m_player->m_status.Reset(PlayerStatus::Dead);
     m_player->m_status.Reset(PlayerStatus::FallDead);
