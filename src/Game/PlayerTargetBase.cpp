@@ -1,3 +1,5 @@
+/* Player::PlayerTargetBase (class name from RTTI). File name inferred from the class. Definitions
+ * are in reverse address order (deferred inlining emits functions last-defined first). */
 #include "Game/PlayerTargetBase.h"
 
 #include "Game/AngleConversion.h"
@@ -13,14 +15,14 @@
 
 /* The range of the search for homing targets (name inferred). */
 static const float s_homingRange = MetersToUnits(15.0f);
-static const float s_maxLeanAngle = DegreesToRadians(40.0f);
-static const float s_leanRate = DegreesToRadians(200.0f);
+static const float s_maxSideAngle = DegreesToRadians(40.0f);
+static const float s_sideAngleRate = DegreesToRadians(200.0f);
 
 namespace Player {
 
 PlayerTargetBase::PlayerTargetBase(const boost::shared_ptr<PlayerBase> &owner) : m_owner(owner) {
     m_target = fn_801E7128(m_owner, 0x80000);
-    m_leanAngle = 0.0f;
+    m_sideAngle = 0.0f;
 }
 
 PlayerTargetBase::~PlayerTargetBase() {}
@@ -46,10 +48,11 @@ void PlayerTargetBase::Update() {
     }
 
     float targetAngle = 0.0f;
-    if (m_owner->m_status.Test(PlayerStatus::Lean) &&
+    if (m_owner->m_status.Test(PlayerStatus::AimToSide) &&
         m_owner->m_status.Test(PlayerStatus::HasInput)) {
         float speed = m_owner->m_inputVector.Length();
-        targetAngle = s_maxLeanAngle * Min(speed, 1.0f);
+        targetAngle = s_maxSideAngle * Min(speed, 1.0f);
+        //! @bug Input to the front or the back turns the aim to the left as well.
         switch (GetRelativeDirection(m_owner, m_owner->m_inputVector)) {
         case DIRECTION_RIGHT:
             targetAngle = -targetAngle;
@@ -59,11 +62,11 @@ void PlayerTargetBase::Update() {
         }
     }
 
-    float step = s_leanRate * (*m_owner->field_0x60);
-    m_leanAngle = Clamp(targetAngle, m_leanAngle - step, m_leanAngle + step);
+    float step = s_sideAngleRate * (*m_owner->field_0x60);
+    m_sideAngle = Clamp(targetAngle, m_sideAngle - step, m_sideAngle + step);
 }
 
-bool PlayerTargetBase::HasAimPos() {
+bool PlayerTargetBase::HasLookAtPosition() {
     return false;
 }
 
@@ -71,16 +74,16 @@ bool PlayerTargetBase::HasWeaponTarget() {
     return false;
 }
 
-void PlayerTargetBase::SetAimOverride(const Vector3 &position, float duration) {
+void PlayerTargetBase::SetLookAtPosition(const Vector3 &position, float duration) {
     (void)position;
     (void)duration;
 }
 
-Vector3 PlayerTargetBase::GetAimPos() {
+Vector3 PlayerTargetBase::GetLookAtPosition() {
     return lbl_805E07A0;
 }
 
-Vector3 PlayerTargetBase::GetSmoothedAimPos() {
+Vector3 PlayerTargetBase::GetAimPosition() {
     return lbl_805E07A0;
 }
 
@@ -96,8 +99,8 @@ Vector3 PlayerTargetBase::TransformToWorld(const Vector3 &vector) {
     return m_owner->TransformDirection(vector);
 }
 
-float PlayerTargetBase::GetLeanAngle() {
-    return m_leanAngle;
+float PlayerTargetBase::GetSideAngle() {
+    return m_sideAngle;
 }
 
 boost::weak_ptr<Target> PlayerTargetBase::FindHomingTarget(const Vector3 &direction) {

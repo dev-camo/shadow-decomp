@@ -91,7 +91,7 @@ void Grind::Initialize(Type::Id, const InitializeArgs &args) {
     m_player->m_abilities.Set(PlayerAbility::UseWeapon);
     m_player->m_status.Set(PlayerStatus::KeepRotation);
     m_player->m_status.Set(PlayerStatus::AimWithBody);
-    m_player->m_status.Set(PlayerStatus::Lean);
+    m_player->m_status.Set(PlayerStatus::AimToSide);
     m_player->m_motion->SetMotion(PlayerMotion::STATE_GRIND, 10.0f);
     m_player->m_motion->SetMotionParameter(1.0f);
     m_player->m_motionEventHandler = boost::bind(&Grind::OnMotionEvent, this, _1);
@@ -108,7 +108,7 @@ void Grind::Finalize(Type::Id) {
     m_player->m_status.Reset(PlayerStatus::IgnoreSearchPath);
     m_player->m_status.Reset(PlayerStatus::KeepRotation);
     m_player->m_status.Reset(PlayerStatus::AimWithBody);
-    m_player->m_status.Reset(PlayerStatus::Lean);
+    m_player->m_status.Reset(PlayerStatus::AimToSide);
     m_player->m_status.Set(PlayerStatus::IgnoreSearchPathUntilLeft);
     m_rail.Reset();
     float zero = DegreesToRadians(0.0f);

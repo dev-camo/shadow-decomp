@@ -81,9 +81,9 @@ class HeadRotation {
   public:
     HeadRotation();
 
-    /* For the callback of the node of the head. Turns the head some of the way to the player's
-     * target, or back when there is none or the head is not to turn to it
-     * (PlayerMotion::SetLookAtTarget). */
+    /* For the callback of the node of the head. Turns the head some of the way to the position that
+     * the player looks at (PlayerTargetBase::GetLookAtPosition), or back when there is none or the
+     * head is not to turn (PlayerMotion::SetLookAtTarget). */
     void Update(_stMtnCallbackParam *data, float dt);
 
     /* 0x0 */ Quat m_rotation;

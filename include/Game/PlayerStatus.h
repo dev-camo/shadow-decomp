@@ -82,7 +82,7 @@ enum Bit {
     UnlimitedBullet = 0x3F,    /* while m_unlimitedBulletCount is above 0 */
     AimWithBody = 0x40,        /* the aim turns with the whole body, not only about the y axis */
     SearchWeaponTarget = 0x41, /* look for targets in the weapon's range */
-    Lean = 0x42,
+    AimToSide = 0x42, /* the stick turns the aim to the side (PlayerTargetBase::GetSideAngle) */
     NoCollision = 0x43,
     NoTarget = 0x44, /* nobody can aim at the player */
     KeepTargetPosition = 0x45,

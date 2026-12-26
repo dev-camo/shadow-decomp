@@ -629,21 +629,21 @@ class TouchLineCommand : public PlayerCommand {
 };
 CHECK_SIZEOF(TouchLineCommand, 0x24);
 
-/* Player::SetLookAtPositionCommand (class name from the RTTI of its vtable at USA (GUPE8P)
- * 0x80520E98, with Player::PlayerCommand as its base). Its constructor (0x80099D4C) passes 0x133
- * and 4 to the base constructor, copies position to 0x14 and stores arg1 at 0x20; it is not
- * defined in the class, as the constructor sits with the destructor (0x80099CF0) and the handler
- * (0x80099C60) instead of after a caller. Vehicle::AirSaucer sends it to its rider with a point
- * 300 units ahead and 0.05 (0x801B08C4). The member names other than the class's are inferred;
- * the const reference follows AirSaucer's call, which passes a named vector. */
+/* Player::SetLookAtPositionCommand (class name from RTTI), command 0x133: lets the receiver's head
+ * look at position for a time (PlayerTargetBase::SetLookAtPosition). While there is input,
+ * Vehicle::AirSaucer and Vehicle::Walker send it to their rider with 0.05 seconds and the position
+ * 30 m away in the direction of the input. The constructor is not defined in the class: it sits
+ * with the destructor (USA (GUPE8P) 0x80099CF0) and the handler (0x80099C60) and not after a
+ * caller. The names of the members are inferred; the const reference follows AirSaucer's call,
+ * which passes a named vector. */
 class SetLookAtPositionCommand : public PlayerCommand {
   public:
-    SetLookAtPositionCommand(const Vector3 &position, float arg1);
+    SetLookAtPositionCommand(const Vector3 &position, float seconds);
     virtual ~SetLookAtPositionCommand();
     virtual void fn_801D9CFC(boost::weak_ptr<CharInfo> receiver); /* 0x80099C60 */
 
     /* 0x14 */ Vector3 m_position;
-    /* 0x20 */ float field_0x20;
+    /* 0x20 */ float m_seconds;
 };
 CHECK_SIZEOF(SetLookAtPositionCommand, 0x24);
 
