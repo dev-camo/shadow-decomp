@@ -58,11 +58,11 @@ class AirBolt : public BirdBase {
      * so that consumer must stop using it before m_model is replaced or destroyed. */
     void CreateModel();
     /* Advances the weapon state machine when m_weapon is non-null: WEAPON_IDLE ticks m_cooldown
-     * down to 0.0f or enters WEAPON_LOCKING and calls m_weapon->fn_8005FA68() when FLAG_FIRE is
-     * set; WEAPON_LOCKING waits for FLAG_FIRE to clear, calls fn_8005FA38(), records fn_8005FA98()
+     * down to 0.0f or enters WEAPON_LOCKING and calls m_weapon->EnableLockon() when FLAG_FIRE is
+     * set; WEAPON_LOCKING waits for FLAG_FIRE to clear, calls DisableLockon(), records StartFire()
      * into m_cooldown and enters WEAPON_FIRING; WEAPON_FIRING transitions to WEAPON_DONE once
-     * m_weapon->fn_8005F9C8() <= 0; WEAPON_DONE returns to WEAPON_IDLE. When
-     * m_weapon->fn_8005F9A0() > 0 and fn_801B67C4() has not expired, calls fn_8034DF48(2,
+     * m_weapon->GetTargetCount() <= 0; WEAPON_DONE returns to WEAPON_IDLE. When
+     * m_weapon->GetFiredCount() > 0 and fn_801B67C4() has not expired, calls fn_8034DF48(2,
      * owner->field_0x54); the owner must remain live from that expiry check through the unchecked
      * lock()->field_0x54 dereference. Then refreshes m_weaponMatrices via UpdateWeaponMatrices()
      * and calls m_weapon->Update(dt). Requires m_model (and its underlying model/frames) and
@@ -70,9 +70,9 @@ class AirBolt : public BirdBase {
     void UpdateWeapon(float dt);
     /* Rebuilds m_weaponMatrices[6] from the index-0 model translation, the vehicle's rotation
      * (order 2) and a 180-degree Y rotation, then copies m_weaponMatrices[6] into entries 0..5
-     * when m_weapon is non-null and m_weapon->fn_8005F9C8() <= 0, or copies model frames 1..6 into
-     * entries 0..5 otherwise. Requires m_model (and its Impl, inner wrapper, underlying 0x6C state,
-     * and frame 0, plus frames 1..6 on the else branch) to be non-null. */
+     * when m_weapon is non-null and m_weapon->GetTargetCount() <= 0, or copies model frames 1..6
+     * into entries 0..5 otherwise. Requires m_model (and its Impl, inner wrapper, underlying 0x6C
+     * state, and frame 0, plus frames 1..6 on the else branch) to be non-null. */
     void UpdateWeaponMatrices();
     /* Creates a Weapon::AirBolt::AirBolt bound to fn_801B66EC() and m_weaponMatrices, storing it
      * in m_weapon and resetting m_weaponState to WEAPON_IDLE and m_cooldown to 0.0f. Because the

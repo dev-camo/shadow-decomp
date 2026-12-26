@@ -23,13 +23,12 @@ ColorARGB s_lockonColor(0xAF, 0x00, 0xFF, 0x32);
 
 class SatelliteLaser : public Weapon::WeaponLockonBase {
   public:
-    SatelliteLaser(const boost::weak_ptr<CharInfo> &owner, int lockonType, int kind);
+    SatelliteLaser(const boost::weak_ptr<CharInfo> &owner, int maxTargets, int kind);
     virtual ~SatelliteLaser();
     virtual void fn_8005CFF0(const Vector3 *position, const UnkRotation3 *rotation);
     virtual void Update(float dt);
-    virtual void fn_80276BB4();
-    virtual float fn_80276BE4(const boost::shared_ptr<Weapon::LockonTarget> &target,
-                              int frameIndex);
+    virtual void OnLockon();
+    virtual float OnFire(const boost::shared_ptr<Weapon::LockonTarget> &target, int frameIndex);
 
     static Weapon::WeaponBase *Create01(const boost::weak_ptr<CharInfo> &owner);
     static Weapon::Item *CreateItem01();
@@ -65,19 +64,19 @@ const UnkWeaponModelDesc_8006465C s_itemModel = {s_itemParts, 2, s_itemNumbers, 
 const char *SatelliteLaser::s_name01 = "SatelliteLaser01";
 const char *SatelliteLaser::s_name02 = "SatelliteLaser02";
 
-inline SatelliteLaser::SatelliteLaser(const boost::weak_ptr<CharInfo> &owner, int lockonType,
+inline SatelliteLaser::SatelliteLaser(const boost::weak_ptr<CharInfo> &owner, int maxTargets,
                                       int kind)
-    : Weapon::WeaponLockonBase(owner, lockonType, kind) {
+    : Weapon::WeaponLockonBase(owner, maxTargets, kind) {
     field_0x1C = new WeaponModel(owner, &s_weaponModel);
-    fn_8005F830(s_lockonColor);
+    SetDebugColor(s_lockonColor);
 }
 
 SatelliteLaser::~SatelliteLaser() {
     delete field_0x1C;
 }
 
-/* fn_8005CFF0, Update, and fn_80276BE4 require non-null field_0x1C (successful model allocation in
- * the constructor) and usable model frame storage (frame 1 in Update; in fn_80276BE4, a nonnegative
+/* fn_8005CFF0, Update, and OnFire require non-null field_0x1C (successful model allocation in
+ * the constructor) and usable model frame storage (frame 1 in Update; in OnFire, a nonnegative
  * frameIndex and usable storage for that frame, including frame 0 when WeaponModel::GetFrameMatrix
  * falls back to it). */
 void SatelliteLaser::fn_8005CFF0(const Vector3 *position, const UnkRotation3 *rotation) {
@@ -86,22 +85,22 @@ void SatelliteLaser::fn_8005CFF0(const Vector3 *position, const UnkRotation3 *ro
 }
 
 void SatelliteLaser::Update(float dt) {
-    Weapon::WeaponLockonBase::fn_8005FAF0(dt);
+    Weapon::WeaponLockonBase::UpdateLockon(dt);
     field_0x1C->fn_800632A0(dt);
-    fn_8005F854(field_0x1C->GetFrameMatrix(1), fn_80051AC8(m_kind));
-    fn_8005FACC(dt);
+    SetSearchRay(field_0x1C->GetFrameMatrix(1), fn_80051AC8(m_kind));
+    TickLockon(dt);
 }
 
-float SatelliteLaser::fn_80276BE4(const boost::shared_ptr<Weapon::LockonTarget> &target,
-                                  int frameIndex) {
-    if (fn_8005F9C8() > 0) {
+float SatelliteLaser::OnFire(const boost::shared_ptr<Weapon::LockonTarget> &target,
+                             int frameIndex) {
+    if (GetTargetCount() > 0) {
         fn_80051C34(m_kind, fn_800690E4(this, field_0x1C->GetFrameMatrix(frameIndex), target));
-        fn_8005F878(1);
+        AddFiredCount(1);
     }
     return s_fireInterval;
 }
 
-void SatelliteLaser::fn_80276BB4() {
+void SatelliteLaser::OnLockon() {
     AudioManager::Instance()->Play(0x2020, 0, 0);
 }
 

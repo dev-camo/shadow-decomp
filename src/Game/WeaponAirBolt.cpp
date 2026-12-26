@@ -18,7 +18,7 @@ static ColorARGB s_lockonColor(0, 0, 0, 0);
 
 AirBolt::AirBolt(const boost::weak_ptr<CharInfo> &owner, Matrix34 *matrices)
     : WeaponLockonBase(owner, 6, 0x44), m_muzzleMatrices(matrices) {
-    fn_8005F830(s_lockonColor);
+    SetDebugColor(s_lockonColor);
 }
 
 AirBolt::~AirBolt() {
@@ -28,10 +28,10 @@ AirBolt::~AirBolt() {
 }
 
 void AirBolt::Update(float dt) {
-    WeaponLockonBase::fn_8005FAF0(dt);
-    fn_8005F854(&m_muzzleMatrices[6], lbl_8051DD8C.field_0x10);
-    fn_8005FACC(dt);
-    if (fn_8005F8C8()) {
+    WeaponLockonBase::UpdateLockon(dt);
+    SetSearchRay(&m_muzzleMatrices[6], lbl_8051DD8C.field_0x10);
+    TickLockon(dt);
+    if (IsLockingOn()) {
         m_effectMatrix = m_muzzleMatrices[6] * Matrix34::RotationY(fn_8000AB90(180.0f));
         if (m_lockonEffect.expired()) {
             m_lockonEffect = fn_801D2C28(0, &m_effectMatrix, 0x21B, 0);
@@ -42,18 +42,18 @@ void AirBolt::Update(float dt) {
     }
 }
 
-float AirBolt::fn_80276BE4(const boost::shared_ptr<LockonTarget> &target, int frameIndex) {
+float AirBolt::OnFire(const boost::shared_ptr<LockonTarget> &target, int frameIndex) {
     Matrix34 *matrix = &m_muzzleMatrices[frameIndex];
     {
         const UnkParams_80051D10 &params = fn_800690E4(this, matrix, target);
         lbl_8051DD8C.create(&params);
     }
     PlayShotSound(matrix);
-    fn_8005F878(1);
+    AddFiredCount(1);
     return 0.25f;
 }
 
-void AirBolt::fn_80276BB4() {
+void AirBolt::OnLockon() {
     AudioManager::Instance()->Play(0x2020, 0, 0);
 }
 

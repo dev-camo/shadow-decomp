@@ -12,14 +12,14 @@ namespace Weapon {
 namespace AirBolt {
 
 /* Weapon::AirBolt::AirBolt (class and namespace names from RTTI, with Weapon::WeaponLockonBase as
- * its direct base): 0x78-byte lock-on weapon of kind 0x44 (lock-on type 6) used by the AirBolt
+ * its direct base): 0x78-byte lock-on weapon of kind 0x44 (max 6 targets) used by the AirBolt
  * vehicle. Borrows a 7-entry array of Matrix34 muzzle/lock-on matrices at 0x3C (entry 6 is
  * used for lock-on tracking and effect placement; entries 0..frameIndex are used when firing). */
 class AirBolt : public WeaponLockonBase {
   public:
-    /* Constructs the weapon with lock-on type 6, weapon kind 0x44, and borrowed muzzle matrix
+    /* Constructs the weapon with max 6 targets, weapon kind 0x44, and borrowed muzzle matrix
      * array matrices (must remain valid for the lifetime of this weapon and have at least 7
-     * entries). Calls fn_8005F830 with the unit's lock-on color. */
+     * entries). Calls SetDebugColor with the unit's lock-on color. */
     AirBolt(const boost::weak_ptr<CharInfo> &owner, Matrix34 *matrices);
     /* Clears flag bit 0 on m_lockonEffect if still alive (without clearing the effect's borrowed
      * m_matrixSource pointer; this object's m_effectMatrix storage must remain valid while any
@@ -34,13 +34,13 @@ class AirBolt : public WeaponLockonBase {
     virtual void Update(float dt);
     /* Plays lock-on sound 0x2020 (requires a live sound manager from
      * AudioManager::Instance()). */
-    virtual void fn_80276BB4();
+    virtual void OnLockon();
     /* Fires a shot from m_muzzleMatrices[frameIndex] via lbl_8051DD8C.create, plays shot sound
-     * 0x201E at that matrix's translation via PlayShotSound, calls fn_8005F878(1), and returns
+     * 0x201E at that matrix's translation via PlayShotSound, calls AddFiredCount(1), and returns
      * 0.25f. Requires m_muzzleMatrices to be non-null with frameIndex in bounds,
      * lbl_8051DD8C.create to be non-null, and a live sound manager from
      * AudioManager::Instance(). */
-    virtual float fn_80276BE4(const boost::shared_ptr<LockonTarget> &target, int frameIndex);
+    virtual float OnFire(const boost::shared_ptr<LockonTarget> &target, int frameIndex);
 
     /* Plays shot sound 0x201E at matrix's translation (name inferred; requires non-null matrix and
      * a live sound manager from AudioManager::Instance()). */

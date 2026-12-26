@@ -81,7 +81,7 @@ static UnkResult_80051B58 fn_800582AC(int arg0,
                                       const Vector3 *start, const Vector3 *end,
                                       const boost::shared_ptr<CharaColliAttack> &attack) {
     if (lockonTarget.get() != 0) {
-        boost::shared_ptr<Target> target(lockonTarget->fn_80061050().lock());
+        boost::shared_ptr<Target> target(lockonTarget->GetTarget().lock());
         if (target.get() != 0) {
             boost::shared_ptr<CharInfo> targetOwner(target->m_info.lock());
             if (targetOwner.get() != 0) {
@@ -137,7 +137,7 @@ Homing::Homing(const UnkParams_80051D10 &params, int kind, float range)
     : BulletBase(params), m_range(range), m_kind(kind) {
     m_target = params.m_target;
     if (m_target.get() != 0) {
-        m_target->fn_80060E58(m_owner);
+        m_target->AnnounceAttack(m_owner);
     }
     m_flags.Clear();
     float speed;
@@ -215,8 +215,8 @@ namespace Bullet {
 Weapon::Bullet::BulletPosition Homing::AdvanceMotion(const Weapon::Bullet::BulletPosition &motion,
                                                      float dt) {
     Weapon::Bullet::BulletPosition next;
-    if (m_target.get() != 0 && m_target->fn_80061110()) {
-        boost::shared_ptr<Target> target(m_target->fn_80061050().lock());
+    if (m_target.get() != 0 && m_target->IsValid()) {
+        boost::shared_ptr<Target> target(m_target->GetTarget().lock());
         if (target.get() != 0) {
             Vector3 targetPos(target->fn_801E73EC(&motion.position));
             next.velocity =
@@ -261,8 +261,8 @@ void Homing::Update(float dt) {
     }
     UpdateEffect();
 
-    if (m_target.get() != 0 && m_target->fn_80061110()) {
-        m_target->fn_800610B4(m_motion.position);
+    if (m_target.get() != 0 && m_target->IsValid()) {
+        m_target->UpdateMarkReference(m_motion.position);
     } else {
         m_flags.Set(1);
     }
