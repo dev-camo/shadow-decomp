@@ -34,15 +34,15 @@ void fn_8033E644(boost::shared_ptr<GadgetModelInfo> model, int modelIndex, const
  * name unknown):
  * - 0, or any value outside 0..6 (unsigned compare): returns without a call.
  * - 1: fn_8010B824 with value, copies of position and rotation, and 0.5f.
- * - 2: fn_80221BA8 with position, rotation, the vector (0, 1, 0), value and -1.
+ * - 2: SpawnScatteringWeapon with position, rotation, the vector (0, 1, 0), value and -1.
  * - 3: ScatteringRing::ScatteringRing::Create with a local UnkScatterRecord_800B7E40 holding
  *   position and value as the ring count, and true (reads only position, not rotation).
  * - 4: fn_801070CC with a copy of position whose Y is lowered by 10.0f, rotation and 500.0f
  *   (value is unused).
  * - 5: EnergyCore::EnergyCoreTask::Create with value, copies of position and rotation, and 500.0f.
  * - 6: fn_8033E9A0 with position, rotation, the vector (0, 1, 0) and value (spawns unlocked
- *   special weapons from save flags via fn_80221BA8, or falls back to value via fn_80221BA8 when
- *   no unlocked-item calls to fn_80221BA8 were made).
+ *   special weapons from save flags via SpawnScatteringWeapon, or falls back to value via
+ *   SpawnScatteringWeapon when no unlocked-item calls to SpawnScatteringWeapon were made).
  *
  * Preconditions (unchecked in the bytes): position must be non-null for select in 1..6; rotation
  * must be non-null for select in {1, 2, 4, 5, 6} (case 3 does not read rotation).

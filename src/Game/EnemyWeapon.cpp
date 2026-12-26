@@ -12,7 +12,7 @@
 #include "Game/WeaponLockonBase.h"
 #include "Game/WeaponStickBase.h"
 #include "Game/WeaponVacuumBase.h"
-#include "Game/fn_80221BA8.h"
+#include "Game/ScatteringWeapon.h"
 #include "Game/PlayerManager.h"
 
 EnemyWeapon::EnemyWeapon(const boost::weak_ptr<CharInfo> &owner, int weaponType)
@@ -255,7 +255,7 @@ void EnemyWeapon::fn_801AA8E4(float value) {
 
 void EnemyWeapon::fn_801AA8A0(const Vector3 &offset) {
     if (m_weapon) {
-        fn_80221BA8(m_position, m_rotation, offset, m_weapon->m_kind, -1);
+        SpawnScatteringWeapon(m_position, m_rotation, offset, m_weapon->m_kind, -1);
     }
 }
 

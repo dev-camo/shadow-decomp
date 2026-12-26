@@ -26,7 +26,7 @@
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/VehicleTask.h"
 #include "Game/WeaponItem.h"
-#include "Game/fn_80221BA8.h"
+#include "Game/ScatteringWeapon.h"
 #include "Game/ResourceRequest.h"
 #include "Game/ScoreData.h"
 #include "boost/bind.hpp"
@@ -405,7 +405,7 @@ void BatteryBlackKiller::Explode(float dt) {
     Vector3 position(m_position);
 
     position.y += 20.0f;
-    fn_80221BA8(position, m_rotation, Vector3(0.0f, 10.0f, 0.0f), 0xF, -1);
+    SpawnScatteringWeapon(position, m_rotation, Vector3(0.0f, 10.0f, 0.0f), 0xF, -1);
     fn_801B6944();
 }
 

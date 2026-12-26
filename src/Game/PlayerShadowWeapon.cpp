@@ -22,7 +22,7 @@
 #include "Game/WeaponBase.h"
 #include "Game/WeaponModel.h"
 #include "Game/WeaponItem.h"
-#include "Game/fn_80221BA8.h"
+#include "Game/ScatteringWeapon.h"
 #include "Game/fn_80169BB0.h"
 #include "Game/fn_8040_random.h"
 
@@ -214,7 +214,8 @@ void ShadowWeapon::DropWeapon() {
         Vector3 origin(m_owner->m_position);
         Vector3 toWeapon(position - origin);
         origin += Dot(toWeapon, forward) * forward;
-        fn_80221B08(origin, position, rotation, velocity, m_weapon->GetKind(), GetAmmo());
+        SpawnScatteringWeaponClipped(origin, position, rotation, velocity, m_weapon->GetKind(),
+                                     GetAmmo());
 
         if (GetAmmo() == 0 && fn_8040EE90() <= 0.2f) {
             AudioManager::Instance()->Play(0x3025, 0, 0);

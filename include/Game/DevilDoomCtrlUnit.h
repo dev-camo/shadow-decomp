@@ -40,8 +40,8 @@ struct MaterialParam;
  * yet. */
 
 /* Turns matrix towards target, at most maxAngle away from its z axis (defined in
- * DevilDoomCtrlUnit.cpp; placeholder name). */
-void fn_8030B2F8(Matrix34 *matrix, const Vector3 *target, float maxAngle);
+ * DevilDoomCtrlUnit.cpp; name inferred). */
+void TurnMatrixTowards(Matrix34 *matrix, const Vector3 *target, float maxAngle);
 
 /* Constructor at 0x80306554, destructor at 0x8030631C. */
 class DevilDoomCtrlUnit : public virtual BossCtrlUnit {
@@ -211,17 +211,23 @@ class DevilDoomCtrlUnit_WingControl : public DevilDoomCtrlUnit,
     virtual void OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     virtual void OnMotionCallback(_stMtnCallbackParam &param);
 
-    /* The boss's command handler (name inferred): command 0x16 adds the damage to one wing. */
-    void fn_80307888(CharCommand &command);
-    /* Returns the wing angle in degrees for the boss's current heading (behaviour inferred). */
-    float fn_80306FEC();
+    /* The boss's command handler (name inferred): AnnounceAttackCommand (0x16) opens the facing
+     * wing for field_0x10C + field_0x110 seconds. */
+    void OnCommand(CharCommand &command);
+    /* Returns the wing angle in degrees for the boss's current heading (name and behaviour
+     * inferred). */
+    float CalcWingAngle();
 
-    /* Each wing's blend ratio: lowered while the wing is damaged, raised back to 1 otherwise. */
-    /* 0x14 */ float field_0x14[2];
-    /* Each wing's health (inferred); a wing with none left shows an effect instead. */
-    /* 0x1C */ float field_0x1C[2];
-    /* Damage taken by each wing (indexed by side; inferred). */
-    /* 0x24 */ float field_0x24[2];
+    /* Each wing's blend ratio (name inferred): lowered while m_openTimers[i] > 0, raised back to 1
+     * otherwise. */
+    /* 0x14 */ float m_blendRatios[2];
+    /* Each wing's health (name inferred); a wing with none left shows an effect instead. */
+    /* 0x1C */ float m_wingHealth[2];
+    /* Countdown timer in seconds per wing while open and vulnerable to damage (name inferred; set
+     * by AnnounceAttackCommand (0x16), decremented in Update, and zeroed while field_0x19A is clear
+     * for a wing with health left). Left uninitialized by the constructor in matching builds
+     * (zeroed in portable builds). */
+    /* 0x24 */ float m_openTimers[2];
     /* 0x2C */ _stMtnPlayWork *m_motions[2];
     /* The boss motion's node 1001. */
     /* 0x34 */ MotionTransform *m_anchor;

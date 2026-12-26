@@ -29,8 +29,8 @@ class EnemyWeapon {
      * (fn_8005CF38 and fn_8005CF64 in Weapon::WeaponBase). */
     void fn_801AA830();
     void fn_801AA868();
-    /* When there is a weapon, passes the position, the rotation, offset, the weapon's
-     * m_kind and -1 to fn_80221BA8, which drops the weapon's item there. */
+    /* When there is a weapon, passes the position, the rotation, offset, the weapon's m_kind and
+     * -1 to SpawnScatteringWeapon, which drops the weapon's item there. */
     void fn_801AA8A0(const Vector3 &offset);
     /* Stores value as the alpha of m_materialParam, which fn_801AB754 passes to the weapon's
      * model. */
