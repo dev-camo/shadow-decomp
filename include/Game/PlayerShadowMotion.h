@@ -59,42 +59,43 @@ struct MotionResources {
 };
 CHECK_SIZEOF(MotionResources, 0x78);
 
-/* An IK target of ShadowMotion (placeholder name): three joint matrices that the IK solvers
- * compute, the target matrix, the callback that supplies a target position instead, whether the
- * target is set (field_0xCC) and the weight of the solution (field_0xD0). */
-class UnkIKRecord_800B1264 {
+/* A target for a limb (name inferred). As long as it is set, the callbacks of the limb's nodes bend
+ * the limb so that its hand or foot reaches it. An arm that has a weight but no target points to
+ * where the player aims. */
+class IKTarget {
   public:
-    UnkIKRecord_800B1264();
-    ~UnkIKRecord_800B1264();
+    IKTarget();
+    ~IKTarget();
 
-    /* 0x00 */ Matrix34 field_0x0[3];
-    /* 0x90 */ Matrix34 field_0x90;
-    /* 0xC0 */ CallbackHolder<void, IKEventArgs &> field_0xC0;
-    /* 0xCC */ bool field_0xCC;
-    /* 0xD0 */ float field_0xD0;
+    /* 0x00 */ Matrix34 m_joints[3]; /* what the nodes get; a leg has two of them */
+    /* The target is a fixed matrix, or the position that the callback gives if there is one. */
+    /* 0x90 */ Matrix34 m_matrix;
+    /* 0xC0 */ CallbackHolder<void, IKEventArgs &> m_callback;
+    /* 0xCC */ bool m_isSet;
+    /* 0xD0 */ float m_weight; /* of an arm, 0 (the motion alone) to 1 */
 };
-CHECK_SIZEOF(UnkIKRecord_800B1264, 0xD4);
+CHECK_SIZEOF(IKTarget, 0xD4);
 
-/* A rotation that ShadowMotion turns towards a target in one of its node callbacks (placeholder
- * name; behaviour inferred). */
-class UnkRotation_800B1618 {
+/* The rotation that the head has in addition to that of the motion (name inferred). */
+class HeadRotation {
   public:
-    UnkRotation_800B1618();
-    void fn_800B1308(_stMtnCallbackParam *data, float dt);
+    HeadRotation();
 
-    /* 0x0 */ Quat field_0x0;
+    /* For the callback of the node of the head. Turns the head some of the way to the player's
+     * target, or back when there is none or the head is not to turn to it
+     * (PlayerMotion::SetLookAtTarget). */
+    void Update(_stMtnCallbackParam *data, float dt);
+
+    /* 0x0 */ Quat m_rotation;
 };
-CHECK_SIZEOF(UnkRotation_800B1618, 0x10);
+CHECK_SIZEOF(HeadRotation, 0x10);
 
-/* Player::Shadow::ShadowMotion (class name and base from RTTI): Shadow's motion task. It loads the
- * model and motions named by its resource keys (fn_800B4B44, fn_800B44B4), creates the MotionHand,
- * MotionEye and MotionSub tasks, registers its node callbacks with the motion control and runs one
- * of the state functions of the state table each frame. Names of the methods not in the RTTI are
- * placeholders. */
+/* Player::Shadow::ShadowMotion (class name and base from RTTI): the motion of Shadow, and of the
+ * characters of the two-player game, who share his motion file. It has the model of the body. The
+ * hands, the eyes and the additional models of some characters belong to tasks below it. The names
+ * of the functions and members are inferred. */
 class ShadowMotion : public PlayerMotion {
   public:
-    /* A state function: the state table gives each state an update function called before the
-     * motion control steps and one called after (placeholder name). */
     typedef void (ShadowMotion::*StateFunction)();
 
     ShadowMotion(Task *parent, const boost::shared_ptr<PlayerBase> &owner,
@@ -115,62 +116,79 @@ class ShadowMotion : public PlayerMotion {
     virtual void Show();
     virtual void Hide();
 
-    void fn_800B27E4();
-    void fn_800B2814();
-    void fn_800B2844();
-    void fn_800B2A18();
-    void fn_800B2A84();
-    void fn_800B2B44();
-    void fn_800B2B48();
-    void fn_800B2C0C();
-    void fn_800B2C70();
-    void fn_800B2D38();
-    void fn_800B2E28();
-    void fn_800B2EA4();
-    void fn_800B2F48();
-    void fn_800B30F8();
-    void fn_800B31E0();
-    void fn_800B32B4();
-    void fn_800B334C();
-    void fn_800B33D8();
-    void fn_800B34E0();
-    void fn_800B3538();
-    void fn_800B3624();
-    void fn_800B36F8();
-    void fn_800B38C8();
-    void fn_800B3AAC();
-    void fn_800B3CA4();
-    void fn_800B3D40();
-    void fn_800B4088();
-    void fn_800B42A8(IKEventArgs &args);
-    void fn_800B4328();
-    void fn_800B442C();
-    void fn_800B44B4();
-    void fn_800B4754();
-    void fn_800B4804(float dt);
-    void fn_800B4B44();
+    /* Once the character's archive is loaded, makes the model and the tasks below this one, and
+     * starts the motion of the state that was set before. */
+    void TrySetup();
 
-    /* 0x458 */ int field_0x458;
+    /* Make and delete the model and the motion control. */
+    void CreateModel();
+    void DestroyModel();
+
+    /* Gives the nodes of PlayerMotion::Node their matrices. */
+    void SetNodes();
+
+    /* Steps the motion and places the models. */
+    void UpdateMotion(float dt);
+
+    /* Shows or hides the models: they are hidden together with the player, and in every second
+     * update while the status bit InvincibleForTime is set. */
+    void UpdateVisibility();
+
+    /* Lets the right arm reach for the place where the player holds an object. GetHoldTarget is the
+     * callback that gives this place. */
+    void SetHoldTarget();
+    void GetHoldTarget(IKEventArgs &args);
+
+    /* The functions of the states. They run before and after a step of the motion. */
+    void PreUpdateDefault();
+    void PostUpdateDefault();
+    void PreUpdateIdle();
+    void PreUpdateSpeedBlend();
+    void PreUpdateParallelMove();
+    void PreUpdateJump();
+    void PreUpdateFall();
+    void PreUpdateLanding();
+    void PreUpdateDirectionalJump();
+    void PreUpdateSpin();
+    void PostUpdateSpin();
+    void PreUpdateHang();
+    void PreUpdateVerticalHang();
+    void PreUpdateGrind();
+    void PreUpdateRailSwitch();
+    void PreUpdateThrow();
+    void PreUpdateTurnOver();
+    void PreUpdateHomingJump();
+    void PreUpdateGrindAttack();
+    void PreUpdateAirShot();
+    void PreUpdateDamage();
+    void PostUpdateDamage();
+    void PreUpdateDead();
+    void PreUpdateSuper();
+    void PreUpdateSuperJumpDash();
+    void PreUpdateSuperDamage();
+
+    /* 0x458 */ Mode m_mode;
     /* 0x45C */ MotionBinding *m_motionBinding;
-    /* 0x460 */ StateFunction field_0x460;
-    /* 0x46C */ StateFunction field_0x46C;
-    /* 0x478 */ float field_0x478;
-    /* 0x47C */ UnkRotation_800B1618 field_0x47C;
-    /* 0x48C */ bool field_0x48C;
-    /* 0x490 */ UnkIKRecord_800B1264 field_0x490[4];
-    /* 0x7E0 */ MotionHand *field_0x7E0;
-    /* 0x7E4 */ MotionEye *field_0x7E4;
-    /* 0x7E8 */ MotionSub *m_motionSub;
-    /* 0x7EC */ MotionResources field_0x7EC;
-    /* 0x864 */ u8 field_0x864[4]; /* Unrecovered storage. */
+    /* 0x460 */ StateFunction m_preUpdateFn;
+    /* 0x46C */ StateFunction m_postUpdateFn;
+    /* 0x478 */ float m_deltaTime; /* of this update, for the head */
+    /* 0x47C */ HeadRotation m_headRotation;
+    /* Whether the motion moves the player. PreUpdateIdle turns that off for its update. */
+    /* 0x48C */ bool m_usesRootMotion;
+    /* 0x490 */ IKTarget m_ikTargets[4]; /* by Limb */
+    /* 0x7E0 */ MotionHand *m_motionHand;
+    /* 0x7E4 */ MotionEye *m_motionEye;
+    /* 0x7E8 */ MotionSub *m_motionSub; /* null for a character without additional models */
+    /* 0x7EC */ MotionResources m_resources;
+    /* 0x864 */ u8 field_0x864[4]; /* nothing uses these bytes */
 };
 CHECK_SIZEOF(ShadowMotion, 0x868);
-CHECK_OFFSETOF(ShadowMotion, field_0x458, 0x458);
-CHECK_OFFSETOF(ShadowMotion, field_0x460, 0x460);
-CHECK_OFFSETOF(ShadowMotion, field_0x47C, 0x47C);
-CHECK_OFFSETOF(ShadowMotion, field_0x490, 0x490);
-CHECK_OFFSETOF(ShadowMotion, field_0x7E0, 0x7E0);
-CHECK_OFFSETOF(ShadowMotion, field_0x7EC, 0x7EC);
+CHECK_OFFSETOF(ShadowMotion, m_mode, 0x458);
+CHECK_OFFSETOF(ShadowMotion, m_preUpdateFn, 0x460);
+CHECK_OFFSETOF(ShadowMotion, m_headRotation, 0x47C);
+CHECK_OFFSETOF(ShadowMotion, m_ikTargets, 0x490);
+CHECK_OFFSETOF(ShadowMotion, m_motionHand, 0x7E0);
+CHECK_OFFSETOF(ShadowMotion, m_resources, 0x7EC);
 
 } // namespace Shadow
 } // namespace Player

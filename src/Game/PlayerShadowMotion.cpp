@@ -1,10 +1,11 @@
-/* Player::Shadow::ShadowMotion (class name from RTTI): Shadow's motion task, its IK targets and node
- * callbacks, and the table of its motion states. File name inferred from the class. Definitions
- * are in reverse address order (deferred inlining emits functions last-defined first). */
+/* Player::Shadow::ShadowMotion (class name from RTTI): the motion of Shadow and of the characters
+ * of the two-player game. The names of the file, the functions and the tables are inferred.
+ * Definitions are in reverse address order (deferred inlining emits functions last-defined
+ * first). */
 #include "Game/PlayerShadowMotion.h"
 /* Matching workaround: CharaColliBaseCharInfo.h is included for the CharaColliBase RTTI data that
  * its never-called stand-in function emits; the original unit's .rodata, .data and .sdata start
- * with that name, base list and record (0x804B37C8, 0x80521EB0, 0x805E4B00 in USA (GUPE8P)), and
+ * with that name, base list and ikTarget (0x804B37C8, 0x80521EB0, 0x805E4B00 in USA (GUPE8P)), and
  * without the include all three are missing. This file does not use CharaColliBase directly.
  * Revisit when the original inline function behind that RTTI data is found. */
 #include "Game/CharaColliBaseCharInfo.h"
@@ -17,6 +18,7 @@
 #include "Game/PlayerCalc.h"
 #include "Game/PlayerShadowMotionEye.h"
 #include "Game/PlayerShadowMotionHand.h"
+#include "Game/PlayerShadowMotionId.h"
 #include "Game/PlayerShadowMotionSub.h"
 #include "Game/PlayerWeaponBase.h"
 #include "Game/SetClumpWorld.h"
@@ -40,169 +42,216 @@
 namespace Player {
 namespace Shadow {
 
-/* The two state functions of a state (placeholder name): field_0x0 runs before the motion control
- * steps, field_0xC after it (fn_800B4804). */
-struct UnkStateFunctions_80521ED4 {
-    /* 0x00 */ ShadowMotion::StateFunction field_0x0;
-    /* 0x0C */ ShadowMotion::StateFunction field_0xC;
+struct StateFunctions {
+    /* 0x00 */ ShadowMotion::StateFunction preUpdate;
+    /* 0x0C */ ShadowMotion::StateFunction postUpdate;
 };
-CHECK_SIZEOF(UnkStateFunctions_80521ED4, 0x18);
+CHECK_SIZEOF(StateFunctions, 0x18);
 
-/* What ShadowMotion plays in a PlayerMotion::State (placeholder name). SetMotion starts the motion
- * field_0x0 (counted from 1 above the first motion; with -1 it starts none and leaves that to the
- * state functions, if there are any), passes field_0x8 to MotionHand and installs the state
- * functions; fn_800B3CA4 starts the motion field_0x4 when the first one ends. */
-struct UnkMotionState_804B38A4 {
-    /* 0x0 */ int field_0x0;
-    /* 0x4 */ int field_0x4;
+/* What belongs to a state. The motions are numbers of MotionId, and -1 stands for none. */
+struct MotionState {
+    /* 0x0 */ int motion;
+    /* 0x4 */ int nextMotion; /* once motion has ended */
     /* 0x8 */ MotionHand::State handState;
-    /* 0xC */ const UnkStateFunctions_80521ED4 *field_0xC;
+    /* 0xC */ const StateFunctions *functions;
 };
-CHECK_SIZEOF(UnkMotionState_804B38A4, 0x10);
+CHECK_SIZEOF(MotionState, 0x10);
 
-/* A threshold of fn_800B3538 (placeholder name) and the offset that fn_800B42A8 turns by the
- * owner's rotation (placeholder name); both are constructed at startup. */
-static const float lbl_805EE5E4 = MetersToUnits(4.0f);
-static Vector3 lbl_80576928(1.4375f, 3.0f, 0.28125f);
+/* From this height on, a fall is a long one. */
+static const float s_longFallHeight = MetersToUnits(4.0f);
 
-/* The model's node for each PlayerMotion::Node, for the three groups of characters that fn_800B4328
- * tells apart (placeholder name): -1 stands for m_effectMatrix and -2 for m_playerMatrix. */
-static const int lbl_804B37FC[3][PlayerMotion::NODE_MAX] = {
-    {-1, -2, 0x1E, 0x18, 0x35, 0x1C, 0x49, 0x2C, 0x2B, 0x30, 0x2F, 0x28, -1, -1},
-    {-1, -2, 0x1E, 0x18, 0x18, 0x1C, 0x1C, 0x2C, 0x2B, 0x30, 0x2F, 0x28, 0x2329, 0x2332},
-    {-1, -2, 0x1E, 0x18, 0x18, 0x1C, 0x1C, 0x2C, 0x2B, 0x30, 0x2F, 0x28, 0x2329, -1},
-};
+/* Where the right hand is while the player holds an object, from the shoulder on. */
+static Vector3 s_holdOffset(1.4375f, 3.0f, 0.28125f);
 
-/* The state functions of each state (placeholder names). */
-static UnkStateFunctions_80521ED4 lbl_80521ED4 = {&ShadowMotion::fn_800B3D40,
-                                                  &ShadowMotion::fn_800B3CA4};
-static UnkStateFunctions_80521ED4 lbl_80521EF8 = {&ShadowMotion::fn_800B3AAC, 0};
-static UnkStateFunctions_80521ED4 lbl_80521F1C = {&ShadowMotion::fn_800B38C8, 0};
-static UnkStateFunctions_80521ED4 lbl_80521F40 = {&ShadowMotion::fn_800B36F8, 0};
-static UnkStateFunctions_80521ED4 lbl_80521F64 = {&ShadowMotion::fn_800B3624, 0};
-static UnkStateFunctions_80521ED4 lbl_80521F88 = {&ShadowMotion::fn_800B3538, 0};
-static UnkStateFunctions_80521ED4 lbl_80521FAC = {&ShadowMotion::fn_800B34E0, 0};
-static UnkStateFunctions_80521ED4 lbl_80521FD0 = {&ShadowMotion::fn_800B33D8, 0};
-static UnkStateFunctions_80521ED4 lbl_80522000 = {&ShadowMotion::fn_800B334C,
-                                                  &ShadowMotion::fn_800B32B4};
-static UnkStateFunctions_80521ED4 lbl_80522024 = {&ShadowMotion::fn_800B31E0, 0};
-static UnkStateFunctions_80521ED4 lbl_80522048 = {&ShadowMotion::fn_800B30F8, 0};
-static UnkStateFunctions_80521ED4 lbl_8052206C = {&ShadowMotion::fn_800B2F48, 0};
-static UnkStateFunctions_80521ED4 lbl_80522090 = {&ShadowMotion::fn_800B2EA4, 0};
-static UnkStateFunctions_80521ED4 lbl_805220B4 = {&ShadowMotion::fn_800B2E28, 0};
-static UnkStateFunctions_80521ED4 lbl_805220D8 = {&ShadowMotion::fn_800B2D38, 0};
-static UnkStateFunctions_80521ED4 lbl_805220FC = {&ShadowMotion::fn_800B2C70, 0};
-static UnkStateFunctions_80521ED4 lbl_80522120 = {&ShadowMotion::fn_800B2C0C, 0};
-static UnkStateFunctions_80521ED4 lbl_80522144 = {&ShadowMotion::fn_800B2B48, 0};
-static UnkStateFunctions_80521ED4 lbl_80522174 = {&ShadowMotion::fn_800B2B44,
-                                                  &ShadowMotion::fn_800B2A84};
-static UnkStateFunctions_80521ED4 lbl_80522198 = {&ShadowMotion::fn_800B2A18, 0};
-static UnkStateFunctions_80521ED4 lbl_805221BC = {&ShadowMotion::fn_800B2844, 0};
-static UnkStateFunctions_80521ED4 lbl_805221E0 = {&ShadowMotion::fn_800B2814, 0};
-static UnkStateFunctions_80521ED4 lbl_80522204 = {&ShadowMotion::fn_800B27E4, 0};
-static UnkStateFunctions_80521ED4 lbl_8052221C = {0, 0};
-
-/* The motions of the states (placeholder name), indexed by PlayerMotion::State. */
-static const UnkMotionState_804B38A4 lbl_804B38A4[PlayerMotion::STATE_MAX] = {
-    {-1, -1, MotionHand::STATE_IDLE, &lbl_80521EF8},
-    {-1, -1, MotionHand::STATE_FIST, &lbl_80521F1C},
-    {-1, -1, MotionHand::STATE_FIST, &lbl_80521F40},
-    {-1, -1, MotionHand::STATE_NONE, &lbl_80521F88},
-    {-1, -1, MotionHand::STATE_NONE, &lbl_80521FAC},
-    {-1, -1, MotionHand::STATE_NONE, &lbl_80521F64},
-    {0x53, -1, MotionHand::STATE_NONE, &lbl_80521ED4},
-    {-1, -1, MotionHand::STATE_NONE, &lbl_80521FD0},
-    {0x2A, -1, MotionHand::STATE_NONE, &lbl_80521ED4},
-    {0x3C, -1, MotionHand::STATE_NONE, &lbl_80521ED4},
-    {0x3B, -1, MotionHand::STATE_NONE, &lbl_80521ED4},
-    {0x49, -1, MotionHand::STATE_NONE, &lbl_80521ED4},
-    {-1, -1, MotionHand::STATE_FIST, &lbl_80522000},
-    {0x2C, 0x37, MotionHand::STATE_HANG_START, &lbl_80521ED4},
-    {-1, -1, MotionHand::STATE_HANG_START, &lbl_80522024},
-    {-1, -1, MotionHand::STATE_VERTICAL_HANG_START, &lbl_80522048},
-    {0x98, 0x53, MotionHand::STATE_NONE, &lbl_80521ED4},
-    {0x9C, 0x9B, MotionHand::STATE_NONE, &lbl_80521ED4},
-    {0x9A, 0x99, MotionHand::STATE_NONE, &lbl_80521ED4},
-    {0x9E, -1, MotionHand::STATE_NONE, &lbl_80521ED4},
-    {0x9D, -1, MotionHand::STATE_NONE, &lbl_80521ED4},
-    {-1, -1, MotionHand::STATE_NONE, &lbl_8052206C},
-    {-1, -1, MotionHand::STATE_NONE, &lbl_80522090},
-    {0x65, -1, MotionHand::STATE_NONE, &lbl_80521ED4},
-    {-1, -1, MotionHand::STATE_NONE, &lbl_805220B4},
-    {0x84, -1, MotionHand::STATE_NONE, &lbl_80521ED4},
-    {0x42, -1, MotionHand::STATE_NONE, &lbl_80521ED4},
-    {0x41, -1, MotionHand::STATE_NONE, &lbl_80521ED4},
-    {-1, -1, MotionHand::STATE_TURN_OVER_START, &lbl_805220D8},
-    {-1, -1, MotionHand::STATE_NONE, &lbl_805220FC},
-    {0x29, -1, MotionHand::STATE_ATTACK, &lbl_80521ED4},
-    {0x2B, -1, MotionHand::STATE_NONE, &lbl_80521ED4},
-    {-1, -1, MotionHand::STATE_NONE, &lbl_80522120},
-    {0x73, -1, MotionHand::STATE_NONE, &lbl_80521ED4},
-    {0x74, -1, MotionHand::STATE_NONE, &lbl_80521ED4},
-    {0x78, -1, MotionHand::STATE_NONE, &lbl_80522144},
-    {0x26, -1, MotionHand::STATE_CHAOS_BLAST, &lbl_80521ED4},
-    {0x27, 0x28, MotionHand::STATE_CHAOS_CONTROL_START, &lbl_80521ED4},
-    {0x53, -1, MotionHand::STATE_NONE, &lbl_80521ED4},
-    {0x51, -1, MotionHand::STATE_NONE, &lbl_80521ED4},
-    {0x39, -1, MotionHand::STATE_HANG_START, &lbl_80521ED4},
-    {0x43, -1, MotionHand::STATE_NONE, &lbl_80522174},
-    {-1, -1, MotionHand::STATE_NONE, &lbl_80522198},
-    {-1, -1, MotionHand::STATE_NONE, &lbl_805221BC},
-    {-1, -1, MotionHand::STATE_NONE, &lbl_805221E0},
-    {-1, -1, MotionHand::STATE_NONE, &lbl_80522204},
-    {-1, -1, MotionHand::STATE_NONE, &lbl_8052221C},
-    {-1, -1, MotionHand::STATE_NONE, &lbl_8052221C},
+/* Where the nodes of PlayerMotion::Node are: the nodes of the skeleton, or -1 for m_effectMatrix,
+ * or -2 for m_playerMatrix. A node that the body does not have belongs to the hands, such as 53 and
+ * 73, a finger of the right and of the left hand. An android has a weapon in place of the left
+ * hand: 9001 is its muzzle, and 9010 the place where the cartridges come out. */
+static const int s_nodeIds[3][PlayerMotion::NODE_MAX] = {
+    /* CHARACTER_SHADOW and CHARACTER_2P_YELLOW */
+    {-1, -2, 30, 24, 53, 28, 73, 44, 43, 48, 47, 40, -1, -1},
+    /* CHARACTER_2P_GUN_PINK and CHARACTER_2P_GUN_BLUE */
+    {-1, -2, 30, 24, 24, 28, 28, 44, 43, 48, 47, 40, 9001, 9010},
+    /* the others */
+    {-1, -2, 30, 24, 24, 28, 28, 44, 43, 48, 47, 40, 9001, -1},
 };
 
-/* The node callbacks that fn_800B44B4 registers with the motion control; they are defined below in
- * reverse address order. */
-static void fn_800B1F8C(_stMtnCallbackParam *data);
-static void fn_800B1F68(_stMtnCallbackParam *data);
-static void fn_800B1F44(_stMtnCallbackParam *data);
-static void fn_800B1B1C(_stMtnCallbackParam *data);
-static void fn_800B1F20(_stMtnCallbackParam *data);
-static void fn_800B1EFC(_stMtnCallbackParam *data);
-static void fn_800B1ED8(_stMtnCallbackParam *data);
-static void fn_800B1838(_stMtnCallbackParam *data);
-static void fn_800B1808(_stMtnCallbackParam *data);
-static void fn_800B1798(_stMtnCallbackParam *data);
-static void fn_800B1760(_stMtnCallbackParam *data);
-static void fn_800B1728(_stMtnCallbackParam *data);
-static void fn_800B16B8(_stMtnCallbackParam *data);
-static void fn_800B1680(_stMtnCallbackParam *data);
-static void fn_800B1648(_stMtnCallbackParam *data);
+static StateFunctions s_defaultFunctions = {&ShadowMotion::PreUpdateDefault,
+                                            &ShadowMotion::PostUpdateDefault};
+static StateFunctions s_idleFunctions = {&ShadowMotion::PreUpdateIdle, 0};
+static StateFunctions s_speedBlendFunctions = {&ShadowMotion::PreUpdateSpeedBlend, 0};
+static StateFunctions s_parallelMoveFunctions = {&ShadowMotion::PreUpdateParallelMove, 0};
+static StateFunctions s_jumpFunctions = {&ShadowMotion::PreUpdateJump, 0};
+static StateFunctions s_fallFunctions = {&ShadowMotion::PreUpdateFall, 0};
+static StateFunctions s_landingFunctions = {&ShadowMotion::PreUpdateLanding, 0};
+static StateFunctions s_directionalJumpFunctions = {&ShadowMotion::PreUpdateDirectionalJump, 0};
+static StateFunctions s_spinFunctions = {&ShadowMotion::PreUpdateSpin,
+                                         &ShadowMotion::PostUpdateSpin};
+static StateFunctions s_hangFunctions = {&ShadowMotion::PreUpdateHang, 0};
+static StateFunctions s_verticalHangFunctions = {&ShadowMotion::PreUpdateVerticalHang, 0};
+static StateFunctions s_grindFunctions = {&ShadowMotion::PreUpdateGrind, 0};
+static StateFunctions s_railSwitchFunctions = {&ShadowMotion::PreUpdateRailSwitch, 0};
+static StateFunctions s_throwFunctions = {&ShadowMotion::PreUpdateThrow, 0};
+static StateFunctions s_turnOverFunctions = {&ShadowMotion::PreUpdateTurnOver, 0};
+static StateFunctions s_homingJumpFunctions = {&ShadowMotion::PreUpdateHomingJump, 0};
+static StateFunctions s_grindAttackFunctions = {&ShadowMotion::PreUpdateGrindAttack, 0};
+static StateFunctions s_airShotFunctions = {&ShadowMotion::PreUpdateAirShot, 0};
+static StateFunctions s_damageFunctions = {&ShadowMotion::PreUpdateDamage,
+                                           &ShadowMotion::PostUpdateDamage};
+static StateFunctions s_deadFunctions = {&ShadowMotion::PreUpdateDead, 0};
+static StateFunctions s_superFunctions = {&ShadowMotion::PreUpdateSuper, 0};
+static StateFunctions s_superJumpDashFunctions = {&ShadowMotion::PreUpdateSuperJumpDash, 0};
+static StateFunctions s_superDamageFunctions = {&ShadowMotion::PreUpdateSuperDamage, 0};
+static StateFunctions s_noFunctions = {0, 0};
+
+/* The rows are those of PlayerMotion::State. */
+static const MotionState s_motionStates[PlayerMotion::STATE_MAX] = {
+    /* STATE_IDLE */
+    {-1, -1, MotionHand::STATE_IDLE, &s_idleFunctions},
+    /* STATE_RUN */
+    {-1, -1, MotionHand::STATE_FIST, &s_speedBlendFunctions},
+    /* STATE_PARALLEL_MOVE */
+    {-1, -1, MotionHand::STATE_FIST, &s_parallelMoveFunctions},
+    /* STATE_FALL */
+    {-1, -1, MotionHand::STATE_NONE, &s_fallFunctions},
+    /* STATE_LANDING */
+    {-1, -1, MotionHand::STATE_NONE, &s_landingFunctions},
+    /* STATE_JUMP */
+    {-1, -1, MotionHand::STATE_NONE, &s_jumpFunctions},
+    /* STATE_JUMP_DASH */
+    {MOTION_SH_FW_JUMP, -1, MotionHand::STATE_NONE, &s_defaultFunctions},
+    /* STATE_DIRECTIONAL_JUMP */
+    {-1, -1, MotionHand::STATE_NONE, &s_directionalJumpFunctions},
+    /* STATE_SLIDING */
+    {MOTION_SH_ATC_DASH, -1, MotionHand::STATE_NONE, &s_defaultFunctions},
+    /* STATE_BRAKE */
+    {MOTION_SH_BREAK_ALL, -1, MotionHand::STATE_NONE, &s_defaultFunctions},
+    /* STATE_BRAKE_2 */
+    {MOTION_SH_BREAK_A, -1, MotionHand::STATE_NONE, &s_defaultFunctions},
+    /* STATE_OTTOTTO */
+    {MOTION_SH_EDGE_OTTO, -1, MotionHand::STATE_NONE, &s_defaultFunctions},
+    /* STATE_SPIN */
+    {-1, -1, MotionHand::STATE_FIST, &s_spinFunctions},
+    /* STATE_EDGE_HANG */
+    {MOTION_SH_BRA_A, MOTION_SH_BRA_IDLE, MotionHand::STATE_HANG_START, &s_defaultFunctions},
+    /* STATE_HANG */
+    {-1, -1, MotionHand::STATE_HANG_START, &s_hangFunctions},
+    /* STATE_VERTICAL_HANG */
+    {-1, -1, MotionHand::STATE_VERTICAL_HANG_START, &s_verticalHangFunctions},
+    /* STATE_WALL_JUMP */
+    {MOTION_SH_WALL_JUMP, MOTION_SH_FW_JUMP, MotionHand::STATE_NONE, &s_defaultFunctions},
+    /* STATE_WALL_HANG_RIGHT */
+    {MOTION_SH_WALL_R_A, MOTION_SH_WALL_R, MotionHand::STATE_NONE, &s_defaultFunctions},
+    /* STATE_WALL_HANG_LEFT */
+    {MOTION_SH_WALL_L_A, MOTION_SH_WALL_L, MotionHand::STATE_NONE, &s_defaultFunctions},
+    /* STATE_WALL_RUN_RIGHT */
+    {MOTION_SH_WALL_RUN_R, -1, MotionHand::STATE_NONE, &s_defaultFunctions},
+    /* STATE_WALL_RUN_LEFT */
+    {MOTION_SH_WALL_RUN_L, -1, MotionHand::STATE_NONE, &s_defaultFunctions},
+    /* STATE_GRIND */
+    {-1, -1, MotionHand::STATE_NONE, &s_grindFunctions},
+    /* STATE_RAIL_SWITCH */
+    {-1, -1, MotionHand::STATE_NONE, &s_railSwitchFunctions},
+    /* STATE_GRIND_THROW */
+    {MOTION_SH_GLIND_PICK_THROW, -1, MotionHand::STATE_NONE, &s_defaultFunctions},
+    /* STATE_THROW */
+    {-1, -1, MotionHand::STATE_NONE, &s_throwFunctions},
+    /* STATE_PICKUP_OBJECT */
+    {MOTION_SH_PICK, -1, MotionHand::STATE_NONE, &s_defaultFunctions},
+    /* STATE_PICKUP_WEAPON */
+    {MOTION_SH_BUKI_PICK, -1, MotionHand::STATE_NONE, &s_defaultFunctions},
+    /* STATE_CAST_WEAPON */
+    {MOTION_SH_BUKI_OFF, -1, MotionHand::STATE_NONE, &s_defaultFunctions},
+    /* STATE_TURN_OVER */
+    {-1, -1, MotionHand::STATE_TURN_OVER_START, &s_turnOverFunctions},
+    /* STATE_HOMING_JUMP */
+    {-1, -1, MotionHand::STATE_NONE, &s_homingJumpFunctions},
+    /* STATE_GROUND_ATTACK */
+    {MOTION_SH_ATC, -1, MotionHand::STATE_ATTACK, &s_defaultFunctions},
+    /* STATE_GROUND_ATTACK_STICK */
+    {MOTION_SH_ATC_EDA, -1, MotionHand::STATE_NONE, &s_defaultFunctions},
+    /* STATE_GRIND_ATTACK */
+    {-1, -1, MotionHand::STATE_NONE, &s_grindAttackFunctions},
+    /* STATE_AIR_ATTACK */
+    {MOTION_SH_JUMP_DRILL, -1, MotionHand::STATE_NONE, &s_defaultFunctions},
+    /* STATE_AIR_ATTACK_STICK */
+    {MOTION_SH_JUMP_DRILL_EDA, -1, MotionHand::STATE_NONE, &s_defaultFunctions},
+    /* STATE_AIR_SHOT */
+    {MOTION_SH_JUMP_GUN, -1, MotionHand::STATE_NONE, &s_airShotFunctions},
+    /* STATE_CHAOS_BLAST */
+    {MOTION_SH_CB, -1, MotionHand::STATE_CHAOS_BLAST, &s_defaultFunctions},
+    /* STATE_CHAOS_CONTROL */
+    {MOTION_SH_CC_A, MOTION_SH_CC_B, MotionHand::STATE_CHAOS_CONTROL_START, &s_defaultFunctions},
+    /* STATE_LAUNCH */
+    {MOTION_SH_FW_JUMP, -1, MotionHand::STATE_NONE, &s_defaultFunctions},
+    /* STATE_STREAM */
+    {MOTION_SH_FLOT, -1, MotionHand::STATE_NONE, &s_defaultFunctions},
+    /* STATE_STREAM_HANG */
+    {MOTION_SH_BRA_MOVE, -1, MotionHand::STATE_HANG_START, &s_defaultFunctions},
+    /* STATE_DAMAGE */
+    {MOTION_SH_DAM_M_A, -1, MotionHand::STATE_NONE, &s_damageFunctions},
+    /* STATE_DEAD */
+    {-1, -1, MotionHand::STATE_NONE, &s_deadFunctions},
+    /* STATE_SUPER */
+    {-1, -1, MotionHand::STATE_NONE, &s_superFunctions},
+    /* STATE_SUPER_JUMP_DASH */
+    {-1, -1, MotionHand::STATE_NONE, &s_superJumpDashFunctions},
+    /* STATE_SUPER_DAMAGE */
+    {-1, -1, MotionHand::STATE_NONE, &s_superDamageFunctions},
+    /* STATE_FIRST_MEET */
+    {-1, -1, MotionHand::STATE_NONE, &s_noFunctions},
+    /* STATE_EXTERNAL */
+    {-1, -1, MotionHand::STATE_NONE, &s_noFunctions},
+};
+
+/* The callbacks of the nodes (see CreateModel). */
+static void UpdateLeftUpperArm(_stMtnCallbackParam *data);
+static void UpdateLeftElbow(_stMtnCallbackParam *data);
+static void UpdateLeftForearm(_stMtnCallbackParam *data);
+static void UpdateLeftHand(_stMtnCallbackParam *data);
+static void UpdateRightUpperArm(_stMtnCallbackParam *data);
+static void UpdateRightElbow(_stMtnCallbackParam *data);
+static void UpdateRightForearm(_stMtnCallbackParam *data);
+static void UpdateRightHand(_stMtnCallbackParam *data);
+static void UpdateHead(_stMtnCallbackParam *data);
+static void UpdateRightThigh(_stMtnCallbackParam *data);
+static void UpdateRightShin(_stMtnCallbackParam *data);
+static void UpdateRightFoot(_stMtnCallbackParam *data);
+static void UpdateLeftThigh(_stMtnCallbackParam *data);
+static void UpdateLeftShin(_stMtnCallbackParam *data);
+static void UpdateLeftFoot(_stMtnCallbackParam *data);
 
 ShadowMotion::ShadowMotion(Task *parent, const boost::shared_ptr<PlayerBase> &owner,
                            const MotionResources &resources)
-    : PlayerMotion(parent, owner), field_0x458(0), field_0x7EC(resources) {
+    : PlayerMotion(parent, owner), m_mode(MODE_SETUP), m_resources(resources) {
     m_motionBinding = 0;
-    field_0x460 = 0;
-    field_0x46C = 0;
-    field_0x7E0 = 0;
-    field_0x7E4 = 0;
+    m_preUpdateFn = 0;
+    m_postUpdateFn = 0;
+    m_motionHand = 0;
+    m_motionEye = 0;
     m_motionSub = 0;
 }
 
 ShadowMotion::~ShadowMotion() {
-    fn_800B442C();
+    DestroyModel();
 }
 
 void ShadowMotion::Update(float dt) {
-    field_0x478 = dt;
-    fn_800B4754();
-    PlayerMotion::Update(field_0x478);
+    m_deltaTime = dt;
+    UpdateVisibility();
+    PlayerMotion::Update(m_deltaTime);
     if (m_owner->m_status.Test(PlayerStatus::HoldObject) &&
         m_owner->m_status.Test(PlayerStatus::PickupFinished)) {
-        fn_800B4088();
+        SetHoldTarget();
     } else {
         ClearIKTarget(LIMB_RIGHT_ARM);
     }
-    switch (field_0x458) {
-    case 0:
-        fn_800B4B44();
+    switch (m_mode) {
+    case MODE_SETUP:
+        TrySetup();
         break;
-    case 1:
-        fn_800B4804(field_0x478);
+    case MODE_RUN:
+        UpdateMotion(m_deltaTime);
         break;
     }
 }
@@ -213,17 +262,17 @@ void ShadowMotion::SetMotion(State state, float blendFrames) {
         m_motionState = state;
         m_blendFrames = blendFrames;
         m_speedFactor = 1.0f;
-        const UnkMotionState_804B38A4 *entry = &lbl_804B38A4[m_motionState];
-        if (entry->field_0x0 >= 0) {
-            m_requestedMotions[0] = entry->field_0x0 + (m_firstMotionId - 1);
+        const MotionState *entry = &s_motionStates[m_motionState];
+        if (entry->motion >= 0) {
+            m_requestedMotions[0] = entry->motion + (m_firstMotionId - 1);
             m_requestedMotions[1] = -1;
         }
-        field_0x460 = entry->field_0xC->field_0x0;
-        field_0x46C = entry->field_0xC->field_0xC;
+        m_preUpdateFn = entry->functions->preUpdate;
+        m_postUpdateFn = entry->functions->postUpdate;
         m_phase = 0;
         m_owner->m_motionWorkFlags.Clear();
-        if (field_0x7E0 != 0) {
-            field_0x7E0->SetMotion(entry->handState, m_blendFrames);
+        if (m_motionHand != 0) {
+            m_motionHand->SetMotion(entry->handState, m_blendFrames);
         }
     }
 }
@@ -231,8 +280,8 @@ void ShadowMotion::SetMotion(State state, float blendFrames) {
 void ShadowMotion::CollectClumps(std::vector<void *> &objects) {
     if (m_stateFlags.Test(FLAG_UPDATED)) {
         objects.push_back(m_motionBinding->GetClump());
-        field_0x7E0->CollectClumps(objects);
-        field_0x7E4->CollectClumps(objects);
+        m_motionHand->CollectClumps(objects);
+        m_motionEye->CollectClumps(objects);
         if (m_motionSub != 0) {
             m_motionSub->CollectClumps(objects);
         }
@@ -245,11 +294,11 @@ void ShadowMotion::Show() {
         if (m_motionBinding != 0) {
             objRpClumpForAllAtomicsToRender(m_motionBinding->GetClump());
         }
-        if (field_0x7E0 != 0) {
-            field_0x7E0->Show();
+        if (m_motionHand != 0) {
+            m_motionHand->Show();
         }
-        if (field_0x7E4 != 0) {
-            field_0x7E4->Show();
+        if (m_motionEye != 0) {
+            m_motionEye->Show();
         }
         if (m_motionSub != 0) {
             m_motionSub->Show();
@@ -266,11 +315,11 @@ void ShadowMotion::Hide() {
         if (m_motionBinding != 0) {
             objRpClumpForAllAtomicsToHide(m_motionBinding->GetClump());
         }
-        if (field_0x7E0 != 0) {
-            field_0x7E0->Hide();
+        if (m_motionHand != 0) {
+            m_motionHand->Hide();
         }
-        if (field_0x7E4 != 0) {
-            field_0x7E4->Hide();
+        if (m_motionEye != 0) {
+            m_motionEye->Hide();
         }
         if (m_motionSub != 0) {
             m_motionSub->Hide();
@@ -282,8 +331,8 @@ void ShadowMotion::Hide() {
 }
 
 void ShadowMotion::SelectHandPair(int pair) {
-    if (field_0x7E0 != 0) {
-        field_0x7E0->SelectPair(pair);
+    if (m_motionHand != 0) {
+        m_motionHand->SelectPair(pair);
     }
 }
 
@@ -291,66 +340,63 @@ void ShadowMotion::SetExternalMotion(const UnkModelCommand_804CD558 &motion, flo
     SetMotion(STATE_EXTERNAL, blendFrames);
     m_blendFrames = blendFrames;
     m_requestedMotions[0] = motion.field_0x0;
-    if (field_0x7E0 != 0) {
-        field_0x7E0->SetExternalMotion(motion, blendFrames);
+    if (m_motionHand != 0) {
+        m_motionHand->SetExternalMotion(motion, blendFrames);
     }
 }
 
 void ShadowMotion::ClearIKTarget(Limb limb) {
-    if (field_0x490[limb].field_0xCC) {
-        field_0x490[limb].field_0xCC = false;
-        field_0x490[limb].field_0xC0.Clear();
-        field_0x490[limb].field_0xD0 = 0.0f;
+    if (m_ikTargets[limb].m_isSet) {
+        m_ikTargets[limb].m_isSet = false;
+        m_ikTargets[limb].m_callback.Clear();
+        m_ikTargets[limb].m_weight = 0.0f;
     }
 }
 
 void ShadowMotion::SetIKTarget(Limb limb, const Matrix34 &target) {
-    field_0x490[limb].field_0xCC = true;
-    field_0x490[limb].field_0x90 = target;
-    field_0x490[limb].field_0xC0.Clear();
-    field_0x490[limb].field_0xD0 = 1.0f;
+    m_ikTargets[limb].m_isSet = true;
+    m_ikTargets[limb].m_matrix = target;
+    m_ikTargets[limb].m_callback.Clear();
+    m_ikTargets[limb].m_weight = 1.0f;
 }
 
 void ShadowMotion::SetIKTarget(Limb limb, const IKEventCallback &callback) {
-    field_0x490[limb].field_0xCC = true;
-    field_0x490[limb].field_0xC0 = callback;
-    field_0x490[limb].field_0xD0 = 1.0f;
+    m_ikTargets[limb].m_isSet = true;
+    m_ikTargets[limb].m_callback = callback;
+    m_ikTargets[limb].m_weight = 1.0f;
 }
 
 void ShadowMotion::SetIKWeight(Limb limb, float weight) {
-    field_0x490[limb].field_0xD0 = weight;
+    m_ikTargets[limb].m_weight = weight;
 }
 
 float ShadowMotion::GetIKWeight(Limb limb) {
-    return field_0x490[limb].field_0xD0;
+    return m_ikTargets[limb].m_weight;
 }
 
 void ShadowMotion::GetHandPlayWorks(_stMtnPlayWork *&left, _stMtnPlayWork *&right) {
-    if (field_0x7E0 != 0) {
-        field_0x7E0->GetPlayWorks(left, right);
+    if (m_motionHand != 0) {
+        m_motionHand->GetPlayWorks(left, right);
     }
 }
 
 int ShadowMotion::GetEyelidFrame() {
-    if (field_0x7E4 != 0) {
-        return field_0x7E4->GetEyelidFrame();
+    if (m_motionEye != 0) {
+        return m_motionEye->GetEyelidFrame();
     }
     return 0;
 }
 
-/* Waits until the owner's resources are loaded (ResourceManager::GetLoadState gives LOAD_FINISHED),
- * then loads the model and the motions, creates the hand, eye and sub tasks, enters the running
- * mode and starts the state that was asked for in the meantime (behaviour inferred). */
-void ShadowMotion::fn_800B4B44() {
+void ShadowMotion::TrySetup() {
     ResourceManager *manager = ResourceManager::Instance();
     int key = m_owner->GetResourceKey();
     if (manager->GetLoadState(key) == Resource::LOAD_FINISHED) {
-        fn_800B44B4();
-        field_0x7E0 = new MotionHand(this, m_owner, field_0x7EC);
-        field_0x7E4 = new MotionEye(this, m_owner, field_0x7EC);
+        CreateModel();
+        m_motionHand = new MotionHand(this, m_owner, m_resources);
+        m_motionEye = new MotionEye(this, m_owner, m_resources);
         m_motionSub = CreateMotionSub(this, m_owner);
-        fn_800B4328();
-        field_0x458 = 1;
+        SetNodes();
+        m_mode = MODE_RUN;
         m_owner->m_status.Set(PlayerStatus::Loaded2);
         m_owner->m_status.Set(PlayerStatus::Loaded1);
         State state = m_motionState;
@@ -361,7 +407,10 @@ void ShadowMotion::fn_800B4B44() {
     }
 }
 
-void ShadowMotion::fn_800B4804(float dt) {
+/* The root of the motion is half a metre below the player's position. When the motion moves the
+ * root, the player goes with it, unless the function of the state has turned that off
+ * (m_usesRootMotion). */
+void ShadowMotion::UpdateMotion(float dt) {
     m_stateFlags.Reset(FLAG_UPDATED);
     if (m_playWork != 0) {
         m_playerMatrix = m_owner->m_smoothNormalMatrix;
@@ -371,9 +420,9 @@ void ShadowMotion::fn_800B4804(float dt) {
         m_effectMatrix = m_playerMatrix;
         Vector3 offset;
         offset = m_playerMatrix * Vector3(0.0f, MetersToUnits(-0.5f), 0.0f);
-        field_0x48C = true;
-        if (field_0x460) {
-            (this->*field_0x460)();
+        m_usesRootMotion = true;
+        if (m_preUpdateFn) {
+            (this->*m_preUpdateFn)();
         }
         Vector3 root;
         stMtnGetPosition(m_playWork, &root);
@@ -382,14 +431,14 @@ void ShadowMotion::fn_800B4804(float dt) {
         Matrix34 matrix;
         Matrix34ToMotionMatrix(&matrix, &m_playerMatrix);
         stMtnSetRotationMatrix(m_playWork, &matrix);
-        Vector3 head;
-        head = m_effectMatrix * Vector3(0.0f, MetersToUnits(0.12f), -MetersToUnits(0.16f));
-        fn_8040FA20(&m_effectMatrix, m_owner->m_position + head);
+        Vector3 effectOffset;
+        effectOffset = m_effectMatrix * Vector3(0.0f, MetersToUnits(0.12f), -MetersToUnits(0.16f));
+        fn_8040FA20(&m_effectMatrix, m_owner->m_position + effectOffset);
         fn_8040FA20(&m_playerMatrix, m_owner->m_position);
         ApplyRequestedMotions();
         if (m_requestedFrame >= 0.0f) {
             stMtnRequestCurrentFrame(m_playWork, 0, m_requestedFrame);
-            field_0x7E0->SetRequestedFrame(m_requestedFrame);
+            m_motionHand->SetRequestedFrame(m_requestedFrame);
             m_requestedFrame = -1.0f;
             m_frameSpeed = 0.0f;
         } else {
@@ -402,7 +451,7 @@ void ShadowMotion::fn_800B4804(float dt) {
         }
         UpdateBodyNodes();
         m_stateFlags.Set(FLAG_UPDATED);
-        if (field_0x48C) {
+        if (m_usesRootMotion) {
             Vector3 position;
             stMtnGetPosition(m_playWork, &position);
             m_owner->m_rootMove = position - offset - m_owner->m_position;
@@ -411,12 +460,12 @@ void ShadowMotion::fn_800B4804(float dt) {
             m_owner->m_rootMove.Clear();
         }
         DispatchMotionEvents();
-        if (field_0x46C) {
-            (this->*field_0x46C)();
+        if (m_postUpdateFn) {
+            (this->*m_postUpdateFn)();
         }
     }
-    field_0x7E0->UpdateModels();
-    field_0x7E4->UpdateModels();
+    m_motionHand->UpdateModels();
+    m_motionEye->UpdateModels();
     if (m_motionSub != 0) {
         m_motionSub->UpdateModels();
     }
@@ -428,9 +477,7 @@ void ShadowMotion::fn_800B4804(float dt) {
     }
 }
 
-/* Calls Show, or Hide while the owner's IsHidden is true and, while the status bit
- * InvincibleForTime is set, on every other call (behaviour from the code). */
-void ShadowMotion::fn_800B4754() {
+void ShadowMotion::UpdateVisibility() {
     bool visible = true;
     if (m_owner->IsHidden()) {
         visible = false;
@@ -447,24 +494,17 @@ void ShadowMotion::fn_800B4754() {
     }
 }
 
-/* Failure paths (from the code; what the data guarantees is unresolved). The clone's result is used
- * without a check, although RpClumpClone has three paths that return null: a null clone would be
- * passed to GetClumpWorldParm, RpClumpGetWorld, RpWorldAddClump (and RpWorldRemoveClump when
- * RpClumpGetWorld returns another world) and SetClumpMaterialParam. The only caller, fn_800B4B44,
- * waits only until ResourceManager::GetLoadState reports LOAD_FINISHED for the owner's resource
- * key. When stMtnCreatePlayWork returns null (after reporting "Cannot find bone data.", "Illegal
- * bonetype." or, through MotionCreatePlayWorkFromPack, "Cannot get PlayWork."), no wrapper is made
- * for a clone that is already in its world, and this object keeps no other pointer to it, so
- * fn_800B442C neither removes it from the world nor destroys it. */
-void ShadowMotion::fn_800B44B4() {
+/* Not checked: that RpClumpClone makes a clone. Without a motion control nothing keeps the clone,
+ * and it stays in its world. */
+void ShadowMotion::CreateModel() {
     ResourceManager *manager = ResourceManager::Instance();
     m_owner->GetResourceKey();
     unsigned int boneId =
-        manager->GetBoneId(field_0x7EC.bones.resourceKey, field_0x7EC.bones.index);
+        manager->GetBoneId(m_resources.bones.resourceKey, m_resources.bones.index);
     m_firstMotionId =
-        manager->GetMotionId(field_0x7EC.motions.resourceKey, field_0x7EC.motions.index);
+        manager->GetMotionId(m_resources.motions.resourceKey, m_resources.motions.index);
     RpClump *clump = static_cast<RpClump *>(
-        manager->GetData(field_0x7EC.body.resourceKey, field_0x7EC.body.index));
+        manager->GetData(m_resources.body.resourceKey, m_resources.body.index));
     if (clump != 0) {
         clump = RpClumpClone(clump);
         LandManager *worlds = LandManager::Instance();
@@ -477,25 +517,25 @@ void ShadowMotion::fn_800B44B4() {
         if (clump != 0) {
             m_motionBinding = new MotionBinding(clump, m_playWork);
         }
-        stMtnSetNodeCallback(m_playWork, 0x19, fn_800B1F8C, this);
-        stMtnSetNodeCallback(m_playWork, 0x1A, fn_800B1F68, this);
-        stMtnSetNodeCallback(m_playWork, 0x1B, fn_800B1F44, this);
-        stMtnSetNodeCallback(m_playWork, 0x1C, fn_800B1B1C, this);
-        stMtnSetNodeCallback(m_playWork, 0x15, fn_800B1F20, this);
-        stMtnSetNodeCallback(m_playWork, 0x16, fn_800B1EFC, this);
-        stMtnSetNodeCallback(m_playWork, 0x17, fn_800B1ED8, this);
-        stMtnSetNodeCallback(m_playWork, 0x18, fn_800B1838, this);
-        stMtnSetNodeCallback(m_playWork, 0x1E, fn_800B1808, this);
-        stMtnSetNodeCallback(m_playWork, 0x29, fn_800B1798, this);
-        stMtnSetNodeCallback(m_playWork, 0x2A, fn_800B1760, this);
-        stMtnSetNodeCallback(m_playWork, 0x2B, fn_800B1728, this);
-        stMtnSetNodeCallback(m_playWork, 0x2D, fn_800B16B8, this);
-        stMtnSetNodeCallback(m_playWork, 0x2E, fn_800B1680, this);
-        stMtnSetNodeCallback(m_playWork, 0x2F, fn_800B1648, this);
+        stMtnSetNodeCallback(m_playWork, 25, UpdateLeftUpperArm, this);
+        stMtnSetNodeCallback(m_playWork, 26, UpdateLeftElbow, this);
+        stMtnSetNodeCallback(m_playWork, 27, UpdateLeftForearm, this);
+        stMtnSetNodeCallback(m_playWork, 28, UpdateLeftHand, this);
+        stMtnSetNodeCallback(m_playWork, 21, UpdateRightUpperArm, this);
+        stMtnSetNodeCallback(m_playWork, 22, UpdateRightElbow, this);
+        stMtnSetNodeCallback(m_playWork, 23, UpdateRightForearm, this);
+        stMtnSetNodeCallback(m_playWork, 24, UpdateRightHand, this);
+        stMtnSetNodeCallback(m_playWork, 30, UpdateHead, this);
+        stMtnSetNodeCallback(m_playWork, 41, UpdateRightThigh, this);
+        stMtnSetNodeCallback(m_playWork, 42, UpdateRightShin, this);
+        stMtnSetNodeCallback(m_playWork, 43, UpdateRightFoot, this);
+        stMtnSetNodeCallback(m_playWork, 45, UpdateLeftThigh, this);
+        stMtnSetNodeCallback(m_playWork, 46, UpdateLeftShin, this);
+        stMtnSetNodeCallback(m_playWork, 47, UpdateLeftFoot, this);
     }
 }
 
-void ShadowMotion::fn_800B442C() {
+void ShadowMotion::DestroyModel() {
     RpClump *clump = 0;
     if (m_motionBinding != 0) {
         clump = m_motionBinding->GetClump();
@@ -515,7 +555,7 @@ void ShadowMotion::fn_800B442C() {
     m_playWork = 0;
 }
 
-void ShadowMotion::fn_800B4328() {
+void ShadowMotion::SetNodes() {
     if (m_playWork != 0) {
         int group;
         switch (m_owner->GetCharacter()) {
@@ -531,10 +571,10 @@ void ShadowMotion::fn_800B4328() {
             group = 2;
             break;
         }
-        const int *ids = lbl_804B37FC[group];
+        const int *ids = s_nodeIds[group];
         for (int i = 0; i < NODE_MAX; i++) {
             int id = ids[i];
-            bool owned = true;
+            bool isBodyNode = true;
             Matrix34 *matrix;
             switch (id) {
             case -1:
@@ -546,8 +586,8 @@ void ShadowMotion::fn_800B4328() {
             default: {
                 MotionTransform *transform = stMtnGetNodeTransform(m_playWork, id);
                 if (transform == 0) {
-                    matrix = field_0x7E0->FindNodeMatrix(id);
-                    owned = false;
+                    matrix = m_motionHand->FindNodeMatrix(id);
+                    isBodyNode = false;
                 } else {
                     matrix = &transform->matrix;
                 }
@@ -555,28 +595,26 @@ void ShadowMotion::fn_800B4328() {
             }
             }
             m_nodes[i].matrix = matrix;
-            m_nodes[i].isBodyNode = owned;
+            m_nodes[i].isBodyNode = isBodyNode;
         }
     }
 }
 
-/* Gives the target of the right arm while fn_800B4088 has set this callback: a point above the
- * shoulder, at lbl_80576928 from the arm's first node, turned with the owner (behaviour
- * inferred). */
-void ShadowMotion::fn_800B42A8(IKEventArgs &args) {
+/* The callback belongs to the node of the shoulder, whose position is the starting point. */
+void ShadowMotion::GetHoldTarget(IKEventArgs &args) {
     Matrix34 matrix;
     MotionMatrixToMatrix34(&matrix, args.param->matrix);
     Vector3 target;
-    target = m_owner->TransformDirection(lbl_80576928);
+    target = m_owner->TransformDirection(s_holdOffset);
     target += fn_8040FB08(&matrix);
     *args.targetPosition = target;
 }
 
-void ShadowMotion::fn_800B4088() {
-    SetIKTarget(LIMB_RIGHT_ARM, boost::bind(&ShadowMotion::fn_800B42A8, this, _1));
+void ShadowMotion::SetHoldTarget() {
+    SetIKTarget(LIMB_RIGHT_ARM, boost::bind(&ShadowMotion::GetHoldTarget, this, _1));
 }
 
-void ShadowMotion::fn_800B3D40() {
+void ShadowMotion::PreUpdateDefault() {
     switch (m_phase) {
     case 0:
         if (m_currentMotions[0] == m_requestedMotions[0]) {
@@ -587,13 +625,13 @@ void ShadowMotion::fn_800B3D40() {
     }
 }
 
-void ShadowMotion::fn_800B3CA4() {
+void ShadowMotion::PostUpdateDefault() {
     switch (m_phase) {
     case 1: {
-        const UnkMotionState_804B38A4 *state = &lbl_804B38A4[m_motionState];
-        if (state->field_0x4 >= 0) {
+        const MotionState *entry = &s_motionStates[m_motionState];
+        if (entry->nextMotion >= 0) {
             if (IsMotionEnd(m_owner)) {
-                m_requestedMotions[0] = state->field_0x4 + (m_firstMotionId - 1);
+                m_requestedMotions[0] = entry->nextMotion + (m_firstMotionId - 1);
                 m_requestedMotions[1] = -1;
                 m_phase++;
             }
@@ -605,23 +643,26 @@ void ShadowMotion::fn_800B3CA4() {
     }
 }
 
-void ShadowMotion::fn_800B3AAC() {
+/* Stands in the pose for the player's weapon. A shot plays MOTION_SH_FIRE_M, or MOTION_SH_FIRE_S
+ * when its recoil (fn_8005B904) is 0.7 or less. A negative parameter plays a short motion once:
+ * MOTION_SH_IDLE_F below -1.5, else MOTION_SH_IDLE_B. */
+void ShadowMotion::PreUpdateIdle() {
     switch (m_phase) {
     case 0:
-        if (m_currentMotions[0] == m_firstMotionId + 0x4A ||
-            m_currentMotions[0] == m_firstMotionId + 0x4B) {
+        if (m_currentMotions[0] == MOTION_SH_FIRE_M + (m_firstMotionId - 1) ||
+            m_currentMotions[0] == MOTION_SH_FIRE_S + (m_firstMotionId - 1)) {
             m_phase = 2;
             break;
         }
     case 1: {
-        int motion = 0x67;
+        int motion = MOTION_SH_IDLE;
         if (m_owner->m_status.Test(PlayerStatus::HasWeapon)) {
             switch (m_owner->m_weapon->UnkSlot6()) {
             case Weapon::Type::Stick:
-                motion = 0x69;
+                motion = MOTION_SH_IDLE_EDA;
                 break;
             default:
-                motion = 0x6B;
+                motion = MOTION_SH_IDLE_GUN;
                 break;
             }
         }
@@ -636,9 +677,9 @@ void ShadowMotion::fn_800B3AAC() {
     case 3:
         if (m_owner->m_weapon != 0 && m_owner->m_weapon->UnkSlot17()) {
             if (fn_8005B904(m_owner->m_weapon->UnkSlot5()) > 0.7f) {
-                m_requestedMotions[0] = m_firstMotionId + 0x4A;
+                m_requestedMotions[0] = MOTION_SH_FIRE_M + (m_firstMotionId - 1);
             } else {
-                m_requestedMotions[0] = m_firstMotionId + 0x4B;
+                m_requestedMotions[0] = MOTION_SH_FIRE_S + (m_firstMotionId - 1);
             }
             if (m_phase == 2) {
                 SetMotionProgress(0.0f);
@@ -649,60 +690,69 @@ void ShadowMotion::fn_800B3AAC() {
     }
     if (m_motionParameter < 0.0f) {
         if (m_motionParameter < -1.5f) {
-            m_requestedMotions[0] = m_firstMotionId + 0x69;
+            m_requestedMotions[0] = MOTION_SH_IDLE_F + (m_firstMotionId - 1);
         } else {
-            m_requestedMotions[0] = m_firstMotionId + 0x67;
-            if (field_0x7E0 != 0) {
-                field_0x7E0->SetMotion(MotionHand::STATE_IDLE_B, 0.0f);
+            m_requestedMotions[0] = MOTION_SH_IDLE_B + (m_firstMotionId - 1);
+            if (m_motionHand != 0) {
+                m_motionHand->SetMotion(MotionHand::STATE_IDLE_B, 0.0f);
             }
         }
         m_motionParameter = 0.0f;
         m_phase = 2;
     }
     m_requestedMotions[1] = -1;
-    field_0x48C = false;
+    m_usesRootMotion = false;
 }
 
-void ShadowMotion::fn_800B38C8() {
-    /* The motions of the four speed ranges, by whether the status bit HoldObject is set
-     * (placeholder name). */
+/* Blends two motions for the speed of a run. Behavior::Ground turns the speed into the motion
+ * parameter: its whole part chooses the pair, and the fraction is the part of the second motion (at
+ * most 1 with the last pair). A new pair starts at the point of the step at which the old one
+ * was. */
+void ShadowMotion::PreUpdateSpeedBlend() {
+    /* The pairs, without and with an object in the hand. */
     static const int motions[2][4][2] = {
-        {{0x67, 0x93}, {0x93, 0x88}, {0x88, 0x91}, {0x91, 0x66}},
-        {{0x85, 0x87}, {0x87, 0x88}, {0x88, 0x88}, {0x88, 0x88}},
+        {{MOTION_SH_IDLE, MOTION_SH_WALK},
+         {MOTION_SH_WALK, MOTION_SH_RUN},
+         {MOTION_SH_RUN, MOTION_SH_SLOW_SKATE},
+         {MOTION_SH_SLOW_SKATE, MOTION_SH_HIGH_SKATE}},
+        {{MOTION_SH_PICK_IDLE, MOTION_SH_PICK_WALK},
+         {MOTION_SH_PICK_WALK, MOTION_SH_RUN},
+         {MOTION_SH_RUN, MOTION_SH_RUN},
+         {MOTION_SH_RUN, MOTION_SH_RUN}},
     };
-    int flag = m_owner->m_status.Test(PlayerStatus::HoldObject) ? 1 : 0;
+    int holdsObject = m_owner->m_status.Test(PlayerStatus::HoldObject) ? 1 : 0;
     float speed = m_motionParameter;
     MotionHand::State handState;
     int first;
     int second;
-    int range;
+    int phase;
     if (speed < 1.0f) {
         m_blendRatio = speed;
-        range = 1;
+        phase = 1;
         m_speedFactor = 1.0f;
-        first = motions[flag][0][0];
-        second = motions[flag][0][1];
+        first = motions[holdsObject][0][0];
+        second = motions[holdsObject][0][1];
         handState = MotionHand::STATE_FIST;
     } else if (speed < 2.0f) {
-        range = 2;
+        phase = 2;
         m_blendRatio = speed - 1.0f;
         handState = MotionHand::STATE_FIST;
-        first = motions[flag][1][0];
+        first = motions[holdsObject][1][0];
         m_speedFactor = 1.0f;
-        second = motions[flag][1][1];
+        second = motions[holdsObject][1][1];
     } else if (speed < 3.0f) {
-        range = 3;
+        phase = 3;
         m_blendRatio = speed - 2.0f;
         handState = MotionHand::STATE_NONE;
-        first = motions[flag][2][0];
+        first = motions[holdsObject][2][0];
         m_speedFactor = 1.0f;
-        second = motions[flag][2][1];
+        second = motions[holdsObject][2][1];
     } else {
         m_blendRatio = speed - 3.0f;
-        first = motions[flag][3][0];
-        second = motions[flag][3][1];
+        first = motions[holdsObject][3][0];
+        second = motions[holdsObject][3][1];
         m_blendRatio = m_blendRatio < 1.0f ? m_blendRatio : 1.0f;
-        range = 4;
+        phase = 4;
         handState = MotionHand::STATE_NONE;
         m_speedFactor = 1.0f;
     }
@@ -713,50 +763,52 @@ void ShadowMotion::fn_800B38C8() {
         m_blendRatio = 0.0f;
         m_requestedMotions[1] = -1;
     }
-    if (m_phase != range) {
+    if (m_phase != phase) {
         if (m_phase > 0) {
             m_blendFrames = 0.0f;
-            float fraction = GetMotionProgress();
+            float progress = GetMotionProgress();
             ApplyRequestedMotions();
-            SetMotionProgress(fraction);
+            SetMotionProgress(progress);
         }
-        if (field_0x7E0 != 0) {
-            field_0x7E0->SetMotion(handState, 10.0f);
+        if (m_motionHand != 0) {
+            m_motionHand->SetMotion(handState, 10.0f);
         }
-        m_phase = range;
+        m_phase = phase;
     }
 }
 
-void ShadowMotion::fn_800B36F8() {
+/* The player looks in one direction and runs in another. Blends the two motions whose directions
+ * are next to that of the run. The parameter is their speed. */
+void ShadowMotion::PreUpdateParallelMove() {
     Vector3 forward(m_owner->GetForward());
-    Vector3 up(m_owner->field_0x18.Normalized());
-    Vector3 side(Cross(m_owner->m_normal, up).Normalized());
-    float dot = Dot(forward, up);
+    Vector3 moveDirection(m_owner->field_0x18.Normalized());
+    Vector3 left(Cross(m_owner->m_normal, moveDirection).Normalized());
+    float dot = Dot(forward, moveDirection);
     int first;
     int second;
     if (dot > 0.0f) {
-        first = 0x88;
+        first = MOTION_SH_RUN;
         m_blendRatio = 1.0f - dot;
-        if (Dot(forward, side) > 0.0f) {
-            second = 0x8F;
+        if (Dot(forward, left) > 0.0f) {
+            second = MOTION_SH_RUN_R;
         } else {
-            second = 0x8D;
+            second = MOTION_SH_RUN_L;
         }
     } else if (dot > -0.5f) {
-        if (Dot(forward, side) > 0.0f) {
-            first = 0x8C;
-            second = 0x8F;
+        if (Dot(forward, left) > 0.0f) {
+            first = MOTION_SH_RUN_B_R;
+            second = MOTION_SH_RUN_R;
         } else {
-            first = 0x8B;
-            second = 0x8D;
+            first = MOTION_SH_RUN_B_L;
+            second = MOTION_SH_RUN_L;
         }
         m_blendRatio = 2.0f * (0.5f + dot);
     } else {
-        first = 0x8A;
-        if (Dot(forward, side) > 0.0f) {
-            second = 0x8C;
+        first = MOTION_SH_RUN_B;
+        if (Dot(forward, left) > 0.0f) {
+            second = MOTION_SH_RUN_B_R;
         } else {
-            second = 0x8B;
+            second = MOTION_SH_RUN_B_L;
         }
         m_blendRatio = 2.0f * (1.0f + dot);
     }
@@ -769,21 +821,23 @@ void ShadowMotion::fn_800B36F8() {
     if (m_requestedMotions[0] != motion0 || m_requestedMotions[1] != motion1) {
         m_requestedMotions[0] = motion0;
         m_requestedMotions[1] = motion1;
-        float fraction = GetMotionProgress();
+        float progress = GetMotionProgress();
         ApplyRequestedMotions();
-        SetMotionProgress(fraction);
+        SetMotionProgress(progress);
     }
 }
 
-void ShadowMotion::fn_800B3624() {
+/* The faster the player moves forwards, the more of MOTION_SH_JUMP_FA is blended in; from a speed
+ * of 700 on, all of it. There is only one motion for a player who holds an object. */
+void ShadowMotion::PreUpdateJump() {
     switch (m_phase) {
     case 0: {
         if (m_owner->m_status.Test(PlayerStatus::HoldObject)) {
-            m_requestedMotions[0] = m_firstMotionId + 0x7A;
+            m_requestedMotions[0] = MOTION_SH_JUMP_THROW_A + (m_firstMotionId - 1);
             m_requestedMotions[1] = -1;
         } else {
-            m_requestedMotions[0] = m_firstMotionId + 0x6D;
-            m_requestedMotions[1] = m_firstMotionId + 0x75;
+            m_requestedMotions[0] = MOTION_SH_JUMP_A + (m_firstMotionId - 1);
+            m_requestedMotions[1] = MOTION_SH_JUMP_FA + (m_firstMotionId - 1);
         }
         Vector3 forward(m_owner->GetForward());
         m_blendRatio = Dot(forward, m_owner->field_0x18) / 700.0f;
@@ -796,20 +850,22 @@ void ShadowMotion::fn_800B3624() {
     }
 }
 
-void ShadowMotion::fn_800B3538() {
+/* Changes to MOTION_SH_JUMP_D for good once the ground is far enough away. After a spin, the fall
+ * begins when the motion of the spin has ended. */
+void ShadowMotion::PreUpdateFall() {
     switch (m_phase) {
     case 0:
-        if (m_requestedMotions[0] == m_firstMotionId + 0x70) {
+        if (m_requestedMotions[0] == MOTION_SH_JUMP_C + (m_firstMotionId - 1)) {
             m_phase = 100;
             break;
         }
     case 1: {
-        GroundRecord *object = m_owner->m_ground;
-        if (!object->isFound || object->distance >= lbl_805EE5E4) {
-            m_requestedMotions[0] = m_firstMotionId + 0x71;
+        GroundRecord *ground = m_owner->m_ground;
+        if (!ground->isFound || ground->distance >= s_longFallHeight) {
+            m_requestedMotions[0] = MOTION_SH_JUMP_D + (m_firstMotionId - 1);
             m_phase = 500;
         } else {
-            m_requestedMotions[0] = m_firstMotionId + 0x6B;
+            m_requestedMotions[0] = MOTION_SH_JUMP_02_D + (m_firstMotionId - 1);
         }
         break;
     }
@@ -824,13 +880,14 @@ void ShadowMotion::fn_800B3538() {
     m_requestedMotions[1] = -1;
 }
 
-void ShadowMotion::fn_800B34E0() {
+/* A long fall has a landing of its own. The motion of a ground attack goes on instead. */
+void ShadowMotion::PreUpdateLanding() {
     if (m_phase == 0) {
-        if (m_currentMotions[0] != m_firstMotionId + 0x28) {
-            if (m_currentMotions[0] == m_firstMotionId + 0x71) {
-                m_requestedMotions[0] = m_firstMotionId + 0x74;
+        if (m_currentMotions[0] != MOTION_SH_ATC + (m_firstMotionId - 1)) {
+            if (m_currentMotions[0] == MOTION_SH_JUMP_D + (m_firstMotionId - 1)) {
+                m_requestedMotions[0] = MOTION_SH_JUMP_E + (m_firstMotionId - 1);
             } else {
-                m_requestedMotions[0] = m_firstMotionId + 0x6C;
+                m_requestedMotions[0] = MOTION_SH_JUMP_02_E + (m_firstMotionId - 1);
             }
         }
         m_requestedMotions[1] = -1;
@@ -838,7 +895,9 @@ void ShadowMotion::fn_800B34E0() {
     }
 }
 
-void ShadowMotion::fn_800B33D8() {
+/* Chooses the motion by the direction of the jump as the player sees it. When it has ended, the
+ * motion of a fall follows. */
+void ShadowMotion::PreUpdateDirectionalJump() {
     switch (m_phase) {
     case 0: {
         Vector3 direction;
@@ -847,13 +906,13 @@ void ShadowMotion::fn_800B33D8() {
         switch (GetRelativeDirection(m_owner, direction)) {
         case DIRECTION_FRONT:
         case DIRECTION_BACK:
-            m_requestedMotions[0] = m_firstMotionId + 0x6F;
+            m_requestedMotions[0] = MOTION_SH_JUMP_BACK + (m_firstMotionId - 1);
             break;
         case DIRECTION_RIGHT:
-            m_requestedMotions[0] = m_firstMotionId + 0x8F;
+            m_requestedMotions[0] = MOTION_SH_RUN_R_JUMP + (m_firstMotionId - 1);
             break;
         case DIRECTION_LEFT:
-            m_requestedMotions[0] = m_firstMotionId + 0x8D;
+            m_requestedMotions[0] = MOTION_SH_RUN_L_JUMP + (m_firstMotionId - 1);
             break;
         }
         m_requestedMotions[1] = -1;
@@ -862,7 +921,7 @@ void ShadowMotion::fn_800B33D8() {
     }
     case 1:
         if (IsMotionEnd(m_owner)) {
-            m_requestedMotions[0] = m_firstMotionId + 0x6B;
+            m_requestedMotions[0] = MOTION_SH_JUMP_02_D + (m_firstMotionId - 1);
             m_blendFrames = 10.0f;
             m_phase++;
         }
@@ -870,18 +929,20 @@ void ShadowMotion::fn_800B33D8() {
     }
 }
 
-void ShadowMotion::fn_800B334C() {
+/* Rolls up, with the same part of a second motion as in the jump. When that has ended,
+ * PostUpdateSpin goes on with MOTION_SH_JUMP_C, in which the player stays rolled up. */
+void ShadowMotion::PreUpdateSpin() {
     if (m_phase == 0) {
-        if (m_requestedMotions[0] == m_firstMotionId + 0x70) {
+        if (m_requestedMotions[0] == MOTION_SH_JUMP_C + (m_firstMotionId - 1)) {
             m_phase = 2;
             return;
         }
-        if (m_requestedMotions[0] == m_firstMotionId + 0x6D &&
-            m_requestedMotions[1] == m_firstMotionId + 0x75) {
-            m_requestedMotions[0] = m_firstMotionId + 0x6E;
-            m_requestedMotions[1] = m_firstMotionId + 0x76;
+        if (m_requestedMotions[0] == MOTION_SH_JUMP_A + (m_firstMotionId - 1) &&
+            m_requestedMotions[1] == MOTION_SH_JUMP_FA + (m_firstMotionId - 1)) {
+            m_requestedMotions[0] = MOTION_SH_JUMP_B + (m_firstMotionId - 1);
+            m_requestedMotions[1] = MOTION_SH_JUMP_FB + (m_firstMotionId - 1);
         } else {
-            m_requestedMotions[0] = m_firstMotionId + 0x6E;
+            m_requestedMotions[0] = MOTION_SH_JUMP_B + (m_firstMotionId - 1);
             m_requestedMotions[1] = -1;
         }
         m_blendFrames = 0.0f;
@@ -890,12 +951,12 @@ void ShadowMotion::fn_800B334C() {
     }
 }
 
-void ShadowMotion::fn_800B32B4() {
+void ShadowMotion::PostUpdateSpin() {
     switch (m_phase) {
     case 1:
         if (m_currentMotions[0] == m_requestedMotions[0] && IsMotionEnd(m_owner)) {
             m_owner->m_motionWorkFlags.Reset(3);
-            m_requestedMotions[0] = m_firstMotionId + 0x70;
+            m_requestedMotions[0] = MOTION_SH_JUMP_C + (m_firstMotionId - 1);
             m_requestedMotions[1] = -1;
             m_blendFrames = 0.0f;
             m_speedFactor = 1.0f;
@@ -905,13 +966,15 @@ void ShadowMotion::fn_800B32B4() {
     }
 }
 
-void ShadowMotion::fn_800B31E0() {
+/* Hangs at a line. The player moves along it in an update with a parameter: to the right when it is
+ * positive, else to the left. */
+void ShadowMotion::PreUpdateHang() {
     int motion = -1;
     switch (m_phase) {
     case 0: {
-        int start = 0x2C;
-        if (m_requestedMotions[0] == m_firstMotionId + 0x38) {
-            start = 0x37;
+        int start = MOTION_SH_BRA_A;
+        if (m_requestedMotions[0] == MOTION_SH_BRA_MOVE + (m_firstMotionId - 1)) {
+            start = MOTION_SH_BRA_IDLE;
         }
         motion = start;
         m_phase++;
@@ -919,12 +982,12 @@ void ShadowMotion::fn_800B31E0() {
     }
     case 1:
         if (IsMotionEnd(m_owner)) {
-            motion = 0x37;
+            motion = MOTION_SH_BRA_IDLE;
         }
         if (m_motionParameter > 0.0f) {
-            motion = 0x3A;
+            motion = MOTION_SH_BRA_R;
         } else if (m_motionParameter < 0.0f) {
-            motion = 0x38;
+            motion = MOTION_SH_BRA_L;
         }
         break;
     }
@@ -935,21 +998,23 @@ void ShadowMotion::fn_800B31E0() {
     m_motionParameter = 0.0f;
 }
 
-void ShadowMotion::fn_800B30F8() {
+/* Hangs at a vertical line. A positive parameter lets the player climb, and a negative one slide
+ * down until an update has none. */
+void ShadowMotion::PreUpdateVerticalHang() {
     int motion = -1;
     switch (m_phase) {
     case 0:
-        motion = 0x30;
+        motion = MOTION_SH_BRA_H_A;
         m_phase++;
         break;
     case 1:
         if (IsMotionEnd(m_owner)) {
-            motion = 0x35;
+            motion = MOTION_SH_BRA_H_IDLE;
         }
         if (m_motionParameter > 0.0f) {
-            motion = 0x36;
+            motion = MOTION_SH_BRA_H_UP;
         } else if (m_motionParameter < 0.0f) {
-            motion = 0x33;
+            motion = MOTION_SH_BRA_H_DWN;
             m_phase = 100;
         }
         break;
@@ -957,7 +1022,7 @@ void ShadowMotion::fn_800B30F8() {
         if (m_motionParameter < 0.0f) {
             break;
         }
-        motion = 0x34;
+        motion = MOTION_SH_BRA_H_DWN_STOP;
         m_phase = 1;
         break;
     }
@@ -968,7 +1033,11 @@ void ShadowMotion::fn_800B30F8() {
     m_motionParameter = 0.0f;
 }
 
-void ShadowMotion::fn_800B2F48() {
+/* The player looks backwards on the rail while the parameter is negative, and turns round when that
+ * changes. The landing on the rail is left out after a throw or an attack. Phases: 100 forwards,
+ * 200 turns to look backwards, 300 backwards, 400 turns to look forwards. In 101 and 301 a landing
+ * or a turn has to end first. */
+void ShadowMotion::PreUpdateGrind() {
     int motion = -1;
     switch (m_phase) {
     case 0:
@@ -978,7 +1047,7 @@ void ShadowMotion::fn_800B2F48() {
                 m_phase = 300;
             } else {
                 m_phase = 301;
-                motion = 0x5D;
+                motion = MOTION_SH_GLIND_BK_LAND;
             }
         } else {
             if (m_previousMotionState == STATE_GRIND_ATTACK ||
@@ -986,12 +1055,12 @@ void ShadowMotion::fn_800B2F48() {
                 m_phase = 100;
             } else {
                 m_phase = 101;
-                motion = 0x63;
+                motion = MOTION_SH_GLIND_LAND;
             }
         }
         break;
     case 100:
-        motion = 0x54;
+        motion = MOTION_SH_GLIND;
     case 101:
         if (IsMotionEnd(m_owner)) {
             m_phase = 100;
@@ -1003,10 +1072,10 @@ void ShadowMotion::fn_800B2F48() {
     case 200:
         m_blendFrames = 0.0f;
         m_phase = 301;
-        motion = 0x61;
+        motion = MOTION_SH_GLIND_FLIP_BK;
         break;
     case 300:
-        motion = 0x58;
+        motion = MOTION_SH_GLIND_BK;
     case 301:
         if (IsMotionEnd(m_owner)) {
             m_phase = 300;
@@ -1018,7 +1087,7 @@ void ShadowMotion::fn_800B2F48() {
     case 400:
         m_blendFrames = 0.0f;
         m_phase = 101;
-        motion = 0x62;
+        motion = MOTION_SH_GLIND_FLIP_FR;
         break;
     }
     if (motion > 0) {
@@ -1027,15 +1096,16 @@ void ShadowMotion::fn_800B2F48() {
     m_requestedMotions[1] = -1;
 }
 
-void ShadowMotion::fn_800B2EA4() {
+/* Jumps to the rail on the right when the parameter is positive, else to the left. */
+void ShadowMotion::PreUpdateRailSwitch() {
     int motion = m_requestedMotions[0];
     switch (m_phase) {
     case 0: {
         int start;
         if (m_motionParameter > 0.0f) {
-            start = 0x90;
+            start = MOTION_SH_RUN_R_JUMP;
         } else {
-            start = 0x8E;
+            start = MOTION_SH_RUN_L_JUMP;
         }
         motion = start + (m_firstMotionId - 1);
         m_phase++;
@@ -1051,10 +1121,11 @@ void ShadowMotion::fn_800B2EA4() {
     m_requestedMotions[1] = -1;
 }
 
-void ShadowMotion::fn_800B2E28() {
+void ShadowMotion::PreUpdateThrow() {
     switch (m_phase) {
     case 0: {
-        int motion = m_owner->m_status.Test(PlayerStatus::OnGround) ? 0x86 : 0x7C;
+        int motion = m_owner->m_status.Test(PlayerStatus::OnGround) ? MOTION_SH_PICK_THROW
+                                                                    : MOTION_SH_JUMP_THROW_B;
         m_requestedMotions[0] = motion + (m_firstMotionId - 1);
         m_requestedMotions[1] = -1;
         m_phase++;
@@ -1063,16 +1134,18 @@ void ShadowMotion::fn_800B2E28() {
     }
 }
 
-void ShadowMotion::fn_800B2D38() {
+/* Takes hold of the object and waits. Then a positive parameter turns it over, and a negative one
+ * lets go of it. */
+void ShadowMotion::PreUpdateTurnOver() {
     int motion = -1;
     switch (m_phase) {
     case 0:
-        motion = 0x4F;
+        motion = MOTION_SH_FLIP_ON;
         m_phase++;
         break;
     case 1:
         if (IsMotionEnd(m_owner)) {
-            motion = 0x4D;
+            motion = MOTION_SH_FLIP_IDLE;
             m_phase++;
         }
         break;
@@ -1080,9 +1153,9 @@ void ShadowMotion::fn_800B2D38() {
         m_owner->m_motionWorkFlags.Reset(3);
         if (m_motionParameter != 0.0f) {
             if (m_motionParameter > 0.0f) {
-                motion = 0x50;
+                motion = MOTION_SH_FLIP_UP;
             } else {
-                motion = 0x4E;
+                motion = MOTION_SH_FLIP_OFF;
             }
             m_phase++;
         }
@@ -1095,9 +1168,9 @@ void ShadowMotion::fn_800B2D38() {
     m_motionParameter = 0.0f;
 }
 
-void ShadowMotion::fn_800B2C70() {
-    /* The two motions that the state picks between at random (placeholder name). */
-    static const int motions[2] = {0x7F, 0x80};
+/* Picks one of two motions at random. When it has ended, the motion of a fall follows. */
+void ShadowMotion::PreUpdateHomingJump() {
+    static const int motions[2] = {MOTION_SH_JUMP_TRICKA, MOTION_SH_JUMP_TRICKB};
     int motion = m_requestedMotions[0];
     switch (m_phase) {
     case 0:
@@ -1107,7 +1180,7 @@ void ShadowMotion::fn_800B2C70() {
         break;
     case 1:
         if (IsMotionEnd(m_owner)) {
-            motion = m_firstMotionId + 0x6B;
+            motion = MOTION_SH_JUMP_02_D + (m_firstMotionId - 1);
             m_blendFrames = 20.0f;
             m_phase = 200;
         }
@@ -1117,31 +1190,33 @@ void ShadowMotion::fn_800B2C70() {
     m_requestedMotions[1] = -1;
 }
 
-void ShadowMotion::fn_800B2C0C() {
+/* Attacks on the rail. A player who looks backwards has a motion of their own for it. */
+void ShadowMotion::PreUpdateGrindAttack() {
     if (m_phase == 0) {
-        if (m_requestedMotions[0] == m_firstMotionId + 0x5C ||
-            m_requestedMotions[0] == m_firstMotionId + 0x57 ||
-            m_requestedMotions[0] == m_firstMotionId + 0x59) {
-            m_requestedMotions[0] = m_firstMotionId + 0x59;
+        if (m_requestedMotions[0] == MOTION_SH_GLIND_BK_LAND + (m_firstMotionId - 1) ||
+            m_requestedMotions[0] == MOTION_SH_GLIND_BK + (m_firstMotionId - 1) ||
+            m_requestedMotions[0] == MOTION_SH_GLIND_BK_ATC_EDA + (m_firstMotionId - 1)) {
+            m_requestedMotions[0] = MOTION_SH_GLIND_BK_ATC_EDA + (m_firstMotionId - 1);
         } else {
-            m_requestedMotions[0] = m_firstMotionId + 0x55;
+            m_requestedMotions[0] = MOTION_SH_GLIND_ATC_EDA + (m_firstMotionId - 1);
         }
         m_requestedMotions[1] = -1;
         m_phase++;
     }
 }
 
-void ShadowMotion::fn_800B2B48() {
+/* Shoots, and shoots again after an update with a parameter. */
+void ShadowMotion::PreUpdateAirShot() {
     m_requestedMotions[1] = -1;
     switch (m_phase) {
     case 0:
-        m_requestedMotions[0] = m_firstMotionId + 0x77;
+        m_requestedMotions[0] = MOTION_SH_JUMP_GUN + (m_firstMotionId - 1);
         SetMotionProgress(0.0f);
         m_phase++;
         break;
     case 1:
         if (IsMotionEnd(m_owner)) {
-            m_requestedMotions[0] = m_firstMotionId + 0x78;
+            m_requestedMotions[0] = MOTION_SH_JUMP_IDLE + (m_firstMotionId - 1);
             m_phase++;
         }
     case 2:
@@ -1153,71 +1228,75 @@ void ShadowMotion::fn_800B2B48() {
     m_motionParameter = 0.0f;
 }
 
-void ShadowMotion::fn_800B2B44() {}
+void ShadowMotion::PreUpdateDamage() {}
 
-void ShadowMotion::fn_800B2A84() {
+/* Goes on with MOTION_SH_DAM_M_B when the first motion has ended, and with MOTION_SH_DAM_M_C once
+ * the player is on the ground. */
+void ShadowMotion::PostUpdateDamage() {
     switch (m_phase) {
     case 0:
         if (IsMotionEnd(m_owner)) {
             m_owner->m_motionWorkFlags.Reset(3);
-            m_requestedMotions[0] = m_firstMotionId + 0x43;
+            m_requestedMotions[0] = MOTION_SH_DAM_M_B + (m_firstMotionId - 1);
             m_phase++;
         }
         break;
     case 1:
         m_owner->m_motionWorkFlags.Reset(3);
         if (m_owner->m_status.Test(PlayerStatus::OnGround)) {
-            m_requestedMotions[0] = m_firstMotionId + 0x44;
+            m_requestedMotions[0] = MOTION_SH_DAM_M_C + (m_firstMotionId - 1);
             m_phase++;
         }
         break;
     }
 }
 
-void ShadowMotion::fn_800B2A18() {
+void ShadowMotion::PreUpdateDead() {
     if (m_owner->m_status.Test(PlayerStatus::OnGround)) {
-        m_requestedMotions[0] = m_firstMotionId + 0x81;
+        m_requestedMotions[0] = MOTION_SH_MISS + (m_firstMotionId - 1);
         m_requestedMotions[1] = -1;
     } else {
-        m_requestedMotions[0] = m_firstMotionId + 0x82;
+        m_requestedMotions[0] = MOTION_SH_MISS_FALL + (m_firstMotionId - 1);
         m_requestedMotions[1] = -1;
     }
 }
 
-void ShadowMotion::fn_800B2844() {
+/* Hovers up to a speed of 15. Above that, blends a motion for the way forwards
+ * (SUPER_MOTION_SH_TOP_RUN for speeds above 100) or backwards with one for the way to a side. */
+void ShadowMotion::PreUpdateSuper() {
     Vector3 direction;
     fn_8040F990(0, &direction, m_owner->field_0x18, m_owner->m_normal);
-    float length = direction.Length();
-    if (length <= 15.0f) {
+    float speed = direction.Length();
+    if (speed <= 15.0f) {
         m_phase = 0;
     } else {
         m_phase = 1;
     }
     if (m_phase == 0) {
         m_blendFrames = 30.0f;
-        m_requestedMotions[0] = m_firstSuperMotionId + 0xC;
+        m_requestedMotions[0] = SUPER_MOTION_SH_IDLE + (m_firstSuperMotionId - 1);
         m_requestedMotions[1] = -1;
     } else {
         direction.Normalize();
         Vector3 forward(m_owner->GetForward());
-        Vector3 side(Cross(m_owner->m_normal, direction).Normalized());
+        Vector3 left(Cross(m_owner->m_normal, direction).Normalized());
         float dot = Dot(forward, direction);
         m_blendRatio = 1.0f - fn_8000A980(dot);
         int first;
         if (dot > 0.0f) {
-            if (length <= 100.0f) {
-                first = 0xE;
+            if (speed <= 100.0f) {
+                first = SUPER_MOTION_SH_MID_RUN;
             } else {
-                first = 0x12;
+                first = SUPER_MOTION_SH_TOP_RUN;
             }
         } else {
-            first = 0xF;
+            first = SUPER_MOTION_SH_MID_RUN_B;
         }
         int second;
-        if (Dot(forward, side) > 0.0f) {
-            second = 0x11;
+        if (Dot(forward, left) > 0.0f) {
+            second = SUPER_MOTION_SH_MID_RUN_R;
         } else {
-            second = 0x10;
+            second = SUPER_MOTION_SH_MID_RUN_L;
         }
         int motion0 = first + (m_firstSuperMotionId - 1);
         int motion1 = second + (m_firstSuperMotionId - 1);
@@ -1225,47 +1304,46 @@ void ShadowMotion::fn_800B2844() {
             m_blendFrames = 30.0f;
             m_requestedMotions[0] = motion0;
             m_requestedMotions[1] = motion1;
-            float fraction = GetMotionProgress();
+            float progress = GetMotionProgress();
             ApplyRequestedMotions();
-            SetMotionProgress(fraction);
+            SetMotionProgress(progress);
         }
     }
 }
 
-void ShadowMotion::fn_800B2814() {
+void ShadowMotion::PreUpdateSuperJumpDash() {
     if (m_phase == 0) {
-        m_requestedMotions[0] = m_firstSuperMotionId + 0xA;
+        m_requestedMotions[0] = SUPER_MOTION_SH_ATC_DASH + (m_firstSuperMotionId - 1);
         m_requestedMotions[1] = -1;
         m_phase++;
     }
 }
 
-void ShadowMotion::fn_800B27E4() {
+void ShadowMotion::PreUpdateSuperDamage() {
     if (m_phase == 0) {
-        m_requestedMotions[0] = m_firstSuperMotionId + 0xB;
+        m_requestedMotions[0] = SUPER_MOTION_SH_DAM + (m_firstSuperMotionId - 1);
         m_requestedMotions[1] = -1;
         m_phase++;
     }
 }
 
-/* The callback of the upper arm nodes (behaviour inferred): blends the node towards the solution
- * for the arm when its target is set, otherwise turns the node towards the point that the owner
- * aims at. */
-static void fn_800B23B0(_stMtnCallbackParam *data, PlayerMotion::Limb limb) {
+/* Works out how the whole arm has to bend to reach its target, and blends the upper arm towards
+ * that. Without a target, turns the upper arm to where the player aims. */
+static void UpdateUpperArm(_stMtnCallbackParam *data, PlayerMotion::Limb limb) {
     ShadowMotion *motion = static_cast<ShadowMotion *>(data->argument);
-    UnkIKRecord_800B1264 &record = motion->field_0x490[limb];
-    if (record.field_0xD0 == 0.0f) {
+    IKTarget &ikTarget = motion->m_ikTargets[limb];
+    if (ikTarget.m_weight == 0.0f) {
         return;
     }
-    if (record.field_0xCC) {
+    if (ikTarget.m_isSet) {
         Vector3 target;
-        if (record.field_0xC0) {
+        if (ikTarget.m_callback) {
             IKEventArgs args;
             args.param = data;
             args.targetPosition = &target;
-            record.field_0xC0(args);
+            ikTarget.m_callback(args);
         } else {
-            target = fn_8040FB08(&record.field_0x90);
+            target = fn_8040FB08(&ikTarget.m_matrix);
         }
         if (limb == PlayerMotion::LIMB_LEFT_ARM) {
             Matrix34 frame = Matrix34::Translation(fn_8040FB08(data->matrix));
@@ -1274,8 +1352,8 @@ static void fn_800B23B0(_stMtnCallbackParam *data, PlayerMotion::Limb limb) {
             frame.RotateX(motion->m_owner->m_rotation.x);
             frame.RotateY(motion->m_owner->m_rotation.y);
             frame.RotateZ(-40.0f * (lbl_805FAD38 / 180.0f));
-            SolveThreeJointIKNegative(&record.field_0x0[0], &record.field_0x0[1],
-                                      &record.field_0x0[2], &target, &frame, 1.4f, 0.5f, 1.35103f);
+            SolveThreeJointIKNegative(&ikTarget.m_joints[0], &ikTarget.m_joints[1],
+                                      &ikTarget.m_joints[2], &target, &frame, 1.4f, 0.5f, 1.35103f);
         } else {
             Matrix34 frame = Matrix34::Translation(fn_8040FB08(data->matrix));
             frame *= motion->m_owner->m_smoothNormalMatrix;
@@ -1283,15 +1361,15 @@ static void fn_800B23B0(_stMtnCallbackParam *data, PlayerMotion::Limb limb) {
             frame.RotateX(motion->m_owner->m_rotation.x);
             frame.RotateY(motion->m_owner->m_rotation.y);
             frame.RotateY(90.0f * (lbl_805FAD38 / 180.0f));
-            SolveThreeJointIKReversed(&record.field_0x0[0], &record.field_0x0[1],
-                                      &record.field_0x0[2], &target, &frame, 1.4f, 0.5f, 1.35103f);
+            SolveThreeJointIKReversed(&ikTarget.m_joints[0], &ikTarget.m_joints[1],
+                                      &ikTarget.m_joints[2], &target, &frame, 1.4f, 0.5f, 1.35103f);
             Matrix34 scale(lbl_805E0720);
-            scale.Scale(1.0f, 1.0f, 1.2f * record.field_0xD0);
-            record.field_0x0[2] *= scale;
+            scale.Scale(1.0f, 1.0f, 1.2f * ikTarget.m_weight);
+            ikTarget.m_joints[2] *= scale;
         }
         Matrix34 current;
         MotionMatrixToMatrix34(&current, data->matrix);
-        Matrix34 result = fn_8040EFA4(&current, &record.field_0x0[0], record.field_0xD0);
+        Matrix34 result = fn_8040EFA4(&current, &ikTarget.m_joints[0], ikTarget.m_weight);
         Matrix34ToMotionMatrix(data->matrix, &result);
     } else {
         Matrix34 matrix;
@@ -1305,7 +1383,7 @@ static void fn_800B23B0(_stMtnCallbackParam *data, PlayerMotion::Limb limb) {
         direction.Normalize();
         float dot = Dot(forward, direction);
         if (dot < 0.99995f) {
-            float angle = record.field_0xD0 * SafeAcos(dot);
+            float angle = ikTarget.m_weight * SafeAcos(dot);
             Vector3 axis(Cross(forward, direction).Normalized());
             matrix = fn_80049778(axis.Normalized(), angle) * matrix;
         }
@@ -1314,17 +1392,17 @@ static void fn_800B23B0(_stMtnCallbackParam *data, PlayerMotion::Limb limb) {
     }
 }
 
-/* The callback of the second nodes of the arms (behaviour inferred; see fn_800B23B0). */
-static void fn_800B21A8(_stMtnCallbackParam *data, PlayerMotion::Limb limb) {
+/* The same for the elbow, with what UpdateUpperArm has worked out. */
+static void UpdateElbow(_stMtnCallbackParam *data, PlayerMotion::Limb limb) {
     ShadowMotion *motion = static_cast<ShadowMotion *>(data->argument);
-    UnkIKRecord_800B1264 &record = motion->field_0x490[limb];
-    if (record.field_0xD0 == 0.0f) {
+    IKTarget &ikTarget = motion->m_ikTargets[limb];
+    if (ikTarget.m_weight == 0.0f) {
         return;
     }
-    if (record.field_0xCC) {
+    if (ikTarget.m_isSet) {
         Matrix34 current;
         MotionMatrixToMatrix34(&current, data->matrix);
-        Matrix34 result = fn_8040EFA4(&current, &record.field_0x0[1], record.field_0xD0);
+        Matrix34 result = fn_8040EFA4(&current, &ikTarget.m_joints[1], ikTarget.m_weight);
         Matrix34ToMotionMatrix(data->matrix, &result);
     } else {
         Matrix34 matrix;
@@ -1333,13 +1411,13 @@ static void fn_800B21A8(_stMtnCallbackParam *data, PlayerMotion::Limb limb) {
         Vector3 position(fn_8040FB08(&matrix));
         fn_8040FA20(&matrix, Vector3(0.0f, 0.0f, 0.0f));
         Vector3 forward(matrix * Vector3(0.0f, 0.0f, 1.0f));
-        if (record.field_0xD0 > 0.0f) {
+        if (ikTarget.m_weight > 0.0f) {
             Vector3 direction;
             direction = target - position;
             direction.Normalize();
             float dot = Dot(forward, direction);
             if (dot < 0.99995f) {
-                float angle = record.field_0xD0 * SafeAcos(dot);
+                float angle = ikTarget.m_weight * SafeAcos(dot);
                 Vector3 axis(Cross(forward, direction).Normalized());
                 matrix = fn_80049778(axis.Normalized(), angle) * matrix;
             }
@@ -1349,17 +1427,17 @@ static void fn_800B21A8(_stMtnCallbackParam *data, PlayerMotion::Limb limb) {
     }
 }
 
-/* The callback of the third nodes of the arms (behaviour inferred; see fn_800B23B0). */
-static void fn_800B1FB0(_stMtnCallbackParam *data, PlayerMotion::Limb limb) {
+/* The same for the forearm. */
+static void UpdateForearm(_stMtnCallbackParam *data, PlayerMotion::Limb limb) {
     ShadowMotion *motion = static_cast<ShadowMotion *>(data->argument);
-    UnkIKRecord_800B1264 &record = motion->field_0x490[limb];
-    if (record.field_0xD0 == 0.0f) {
+    IKTarget &ikTarget = motion->m_ikTargets[limb];
+    if (ikTarget.m_weight == 0.0f) {
         return;
     }
-    if (record.field_0xCC) {
+    if (ikTarget.m_isSet) {
         Matrix34 current;
         MotionMatrixToMatrix34(&current, data->matrix);
-        Matrix34 result = fn_8040EFA4(&current, &record.field_0x0[2], record.field_0xD0);
+        Matrix34 result = fn_8040EFA4(&current, &ikTarget.m_joints[2], ikTarget.m_weight);
         Matrix34ToMotionMatrix(data->matrix, &result);
     } else {
         Vector3 target(motion->m_owner->m_target->GetSmoothedAimPos());
@@ -1373,7 +1451,7 @@ static void fn_800B1FB0(_stMtnCallbackParam *data, PlayerMotion::Limb limb) {
         direction.Normalize();
         float dot = Dot(forward, direction);
         if (dot < 0.99995f) {
-            float angle = record.field_0xD0 * SafeAcos(dot);
+            float angle = ikTarget.m_weight * SafeAcos(dot);
             Vector3 axis(Cross(forward, direction).Normalized());
             matrix = fn_80049778(axis.Normalized(), angle) * matrix;
         }
@@ -1382,47 +1460,43 @@ static void fn_800B1FB0(_stMtnCallbackParam *data, PlayerMotion::Limb limb) {
     }
 }
 
-/* The callbacks of the arms' nodes: 0x19-0x1B of the left arm, 0x15-0x17 of the right arm. */
-static void fn_800B1F8C(_stMtnCallbackParam *data) {
-    fn_800B23B0(data, PlayerMotion::LIMB_LEFT_ARM);
+static void UpdateLeftUpperArm(_stMtnCallbackParam *data) {
+    UpdateUpperArm(data, PlayerMotion::LIMB_LEFT_ARM);
 }
 
-static void fn_800B1F68(_stMtnCallbackParam *data) {
-    fn_800B21A8(data, PlayerMotion::LIMB_LEFT_ARM);
+static void UpdateLeftElbow(_stMtnCallbackParam *data) {
+    UpdateElbow(data, PlayerMotion::LIMB_LEFT_ARM);
 }
 
-static void fn_800B1F44(_stMtnCallbackParam *data) {
-    fn_800B1FB0(data, PlayerMotion::LIMB_LEFT_ARM);
+static void UpdateLeftForearm(_stMtnCallbackParam *data) {
+    UpdateForearm(data, PlayerMotion::LIMB_LEFT_ARM);
 }
 
-static void fn_800B1F20(_stMtnCallbackParam *data) {
-    fn_800B23B0(data, PlayerMotion::LIMB_RIGHT_ARM);
+static void UpdateRightUpperArm(_stMtnCallbackParam *data) {
+    UpdateUpperArm(data, PlayerMotion::LIMB_RIGHT_ARM);
 }
 
-static void fn_800B1EFC(_stMtnCallbackParam *data) {
-    fn_800B21A8(data, PlayerMotion::LIMB_RIGHT_ARM);
+static void UpdateRightElbow(_stMtnCallbackParam *data) {
+    UpdateElbow(data, PlayerMotion::LIMB_RIGHT_ARM);
 }
 
-static void fn_800B1ED8(_stMtnCallbackParam *data) {
-    fn_800B1FB0(data, PlayerMotion::LIMB_RIGHT_ARM);
+static void UpdateRightForearm(_stMtnCallbackParam *data) {
+    UpdateForearm(data, PlayerMotion::LIMB_RIGHT_ARM);
 }
 
-/* Returns from turned by weight towards to: a copy of to for a weight of 1 or more, otherwise a
- * rotation interpolated between from's and to's with a zero translation (behaviour inferred). The
- * matrix is returned by value (inferred): the original passes its return slot straight to
- * Matrix34::Rotation, and fn_800B1838 assigns the result to its matrix through a call temporary. */
-static Matrix34 fn_800B1D34(Matrix34 *from, Matrix34 *to, float weight) {
+/* Blends two rotations: a weight of 0 gives the one of *from, and 1 or more gives *to itself. */
+static Matrix34 BlendRotation(Matrix34 *from, Matrix34 *to, float weight) {
     if (weight >= 1.0f) {
         return *to;
     }
     Quat rotationFrom;
     Quat rotationTo;
-    Vector3 back;
+    Vector3 forward;
     Vector3 up;
     rotationTo = Quat::FromMatrix(*to);
     up = *from * Vector3(0.0f, 1.0f, 0.0f);
-    back = *from * Vector3(0.0f, 0.0f, -1.0f);
-    UnkRotation3 rotation = fn_8040F364(back.Normalized(), up.Normalized());
+    forward = *from * Vector3(0.0f, 0.0f, -1.0f);
+    UnkRotation3 rotation = fn_8040F364(forward.Normalized(), up.Normalized());
     Matrix34 matrix(lbl_805E0720);
     matrix.RotateY(rotation.y);
     matrix.RotateX(rotation.x);
@@ -1431,17 +1505,15 @@ static Matrix34 fn_800B1D34(Matrix34 *from, Matrix34 *to, float weight) {
     return Matrix34::Rotation(Quat::Slerp(rotationFrom, rotationTo, weight));
 }
 
-/* The callback of the left hand's node, 0x1C (behaviour inferred): while the status bit HasWeapon
- * is set, turns the hand towards the point that the owner aims at, by the weight of the left
- * arm. */
-static void fn_800B1B1C(_stMtnCallbackParam *data) {
+/* Turns the hand that has a weapon to where the player aims, by the weight of the arm. */
+static void UpdateLeftHand(_stMtnCallbackParam *data) {
     ShadowMotion *motion = static_cast<ShadowMotion *>(data->argument);
     if (motion->m_owner->m_status.Test(PlayerStatus::HasWeapon)) {
         Matrix34 matrix;
         MotionMatrixToMatrix34(&matrix, data->matrix);
         Vector3 position(fn_8040FB08(&matrix));
         fn_8040FA20(&matrix, lbl_805E07A0);
-        if (motion->field_0x490[PlayerMotion::LIMB_LEFT_ARM].field_0xD0 > 0.0f) {
+        if (motion->m_ikTargets[PlayerMotion::LIMB_LEFT_ARM].m_weight > 0.0f) {
             Vector3 up;
             Vector3 forward;
             Vector3 side;
@@ -1456,19 +1528,17 @@ static void fn_800B1B1C(_stMtnCallbackParam *data) {
             turn.RotateY(rotation.y);
             turn.RotateX(rotation.x);
             turn.RotateZ(rotation.z);
-            matrix = fn_800B1D34(&matrix, &turn,
-                                 motion->field_0x490[PlayerMotion::LIMB_LEFT_ARM].field_0xD0);
+            matrix = BlendRotation(&matrix, &turn,
+                                   motion->m_ikTargets[PlayerMotion::LIMB_LEFT_ARM].m_weight);
         }
         fn_8040FA20(&matrix, position);
         Matrix34ToMotionMatrix(data->matrix, &matrix);
     }
 }
 
-/* The callback of the right hand's node, 0x18 (behaviour inferred): while the status bit HoldObject
- * is set and the owner holds an object, turns the hand to the owner's facing, by the weight of the
- * right arm, and passes the hand's position and the owner's facing to the object's grab position
- * handler. */
-static void fn_800B1838(_stMtnCallbackParam *data) {
+/* Turns the hand that holds an object to the player's front, by the weight of the arm, and moves
+ * the object with it. */
+static void UpdateRightHand(_stMtnCallbackParam *data) {
     ShadowMotion *motion = static_cast<ShadowMotion *>(data->argument);
     if (!motion->m_owner->m_status.Test(PlayerStatus::HoldObject)) {
         return;
@@ -1480,7 +1550,7 @@ static void fn_800B1838(_stMtnCallbackParam *data) {
     MotionMatrixToMatrix34(&matrix, data->matrix);
     Vector3 position(fn_8040FB08(&matrix));
     fn_8040FA20(&matrix, Vector3(0.0f, 0.0f, 0.0f));
-    if (motion->field_0x490[PlayerMotion::LIMB_RIGHT_ARM].field_0xD0 > 0.0f) {
+    if (motion->m_ikTargets[PlayerMotion::LIMB_RIGHT_ARM].m_weight > 0.0f) {
         Vector3 axis;
         axis = -motion->m_owner->GetUp();
         Vector3 forward;
@@ -1494,8 +1564,8 @@ static void fn_800B1838(_stMtnCallbackParam *data) {
         turn.RotateY(rotation.y);
         turn.RotateX(rotation.x);
         turn.RotateZ(rotation.z);
-        matrix = fn_800B1D34(&matrix, &turn,
-                             motion->field_0x490[PlayerMotion::LIMB_RIGHT_ARM].field_0xD0);
+        matrix = BlendRotation(&matrix, &turn,
+                               motion->m_ikTargets[PlayerMotion::LIMB_RIGHT_ARM].m_weight);
     }
     fn_8040FA20(&matrix, position);
     Matrix34ToMotionMatrix(data->matrix, &matrix);
@@ -1512,75 +1582,71 @@ static void fn_800B1838(_stMtnCallbackParam *data) {
     held->fn_801E41C4(&frame);
 }
 
-/* The callback of the head's node, 0x1E: turns the head by the rotation at 0x47C (fn_800B1308). */
-static void fn_800B1808(_stMtnCallbackParam *data) {
+static void UpdateHead(_stMtnCallbackParam *data) {
     ShadowMotion *motion = static_cast<ShadowMotion *>(data->argument);
-    motion->field_0x47C.fn_800B1308(data, motion->field_0x478);
+    motion->m_headRotation.Update(data, motion->m_deltaTime);
 }
 
-/* The callbacks of the legs' nodes, 0x29-0x2B of the right leg and 0x2D-0x2F of the left leg
- * (behaviour inferred): while the leg's target is set, they store its matrices in the nodes, the
- * first after solving the two-joint chain towards the target. */
-static void fn_800B1798(_stMtnCallbackParam *data) {
+/* A leg with a target bends so that the foot reaches it, and the foot turns as the target does. */
+static void UpdateRightThigh(_stMtnCallbackParam *data) {
     ShadowMotion *motion = static_cast<ShadowMotion *>(data->argument);
-    UnkIKRecord_800B1264 &record = motion->field_0x490[PlayerMotion::LIMB_RIGHT_LEG];
-    if (record.field_0xCC) {
-        SolveTwoJointIK(&record.field_0x0[0], &record.field_0x0[1], 1.6750001f, 2.525f,
-                        fn_8040FB08(&record.field_0x90), data->matrix);
-        Matrix34ToMotionMatrix(data->matrix, &record.field_0x0[0]);
+    IKTarget &ikTarget = motion->m_ikTargets[PlayerMotion::LIMB_RIGHT_LEG];
+    if (ikTarget.m_isSet) {
+        SolveTwoJointIK(&ikTarget.m_joints[0], &ikTarget.m_joints[1], 1.6750001f, 2.525f,
+                        fn_8040FB08(&ikTarget.m_matrix), data->matrix);
+        Matrix34ToMotionMatrix(data->matrix, &ikTarget.m_joints[0]);
     }
 }
 
-static void fn_800B1760(_stMtnCallbackParam *data) {
+static void UpdateRightShin(_stMtnCallbackParam *data) {
     ShadowMotion *motion = static_cast<ShadowMotion *>(data->argument);
-    if (motion->field_0x490[PlayerMotion::LIMB_RIGHT_LEG].field_0xCC) {
+    if (motion->m_ikTargets[PlayerMotion::LIMB_RIGHT_LEG].m_isSet) {
         Matrix34ToMotionMatrix(data->matrix,
-                               &motion->field_0x490[PlayerMotion::LIMB_RIGHT_LEG].field_0x0[1]);
+                               &motion->m_ikTargets[PlayerMotion::LIMB_RIGHT_LEG].m_joints[1]);
     }
 }
 
-static void fn_800B1728(_stMtnCallbackParam *data) {
+static void UpdateRightFoot(_stMtnCallbackParam *data) {
     ShadowMotion *motion = static_cast<ShadowMotion *>(data->argument);
-    if (motion->field_0x490[PlayerMotion::LIMB_RIGHT_LEG].field_0xCC) {
+    if (motion->m_ikTargets[PlayerMotion::LIMB_RIGHT_LEG].m_isSet) {
         Matrix34ToMotionMatrix(data->matrix,
-                               &motion->field_0x490[PlayerMotion::LIMB_RIGHT_LEG].field_0x90);
+                               &motion->m_ikTargets[PlayerMotion::LIMB_RIGHT_LEG].m_matrix);
     }
 }
 
-static void fn_800B16B8(_stMtnCallbackParam *data) {
+static void UpdateLeftThigh(_stMtnCallbackParam *data) {
     ShadowMotion *motion = static_cast<ShadowMotion *>(data->argument);
-    UnkIKRecord_800B1264 &record = motion->field_0x490[PlayerMotion::LIMB_LEFT_LEG];
-    if (record.field_0xCC) {
-        SolveTwoJointIK(&record.field_0x0[0], &record.field_0x0[1], 1.6750001f, 2.525f,
-                        fn_8040FB08(&record.field_0x90), data->matrix);
-        Matrix34ToMotionMatrix(data->matrix, &record.field_0x0[0]);
+    IKTarget &ikTarget = motion->m_ikTargets[PlayerMotion::LIMB_LEFT_LEG];
+    if (ikTarget.m_isSet) {
+        SolveTwoJointIK(&ikTarget.m_joints[0], &ikTarget.m_joints[1], 1.6750001f, 2.525f,
+                        fn_8040FB08(&ikTarget.m_matrix), data->matrix);
+        Matrix34ToMotionMatrix(data->matrix, &ikTarget.m_joints[0]);
     }
 }
 
-static void fn_800B1680(_stMtnCallbackParam *data) {
+static void UpdateLeftShin(_stMtnCallbackParam *data) {
     ShadowMotion *motion = static_cast<ShadowMotion *>(data->argument);
-    if (motion->field_0x490[PlayerMotion::LIMB_LEFT_LEG].field_0xCC) {
+    if (motion->m_ikTargets[PlayerMotion::LIMB_LEFT_LEG].m_isSet) {
         Matrix34ToMotionMatrix(data->matrix,
-                               &motion->field_0x490[PlayerMotion::LIMB_LEFT_LEG].field_0x0[1]);
+                               &motion->m_ikTargets[PlayerMotion::LIMB_LEFT_LEG].m_joints[1]);
     }
 }
 
-static void fn_800B1648(_stMtnCallbackParam *data) {
+static void UpdateLeftFoot(_stMtnCallbackParam *data) {
     ShadowMotion *motion = static_cast<ShadowMotion *>(data->argument);
-    if (motion->field_0x490[PlayerMotion::LIMB_LEFT_LEG].field_0xCC) {
+    if (motion->m_ikTargets[PlayerMotion::LIMB_LEFT_LEG].m_isSet) {
         Matrix34ToMotionMatrix(data->matrix,
-                               &motion->field_0x490[PlayerMotion::LIMB_LEFT_LEG].field_0x90);
+                               &motion->m_ikTargets[PlayerMotion::LIMB_LEFT_LEG].m_matrix);
     }
 }
 
-UnkRotation_800B1618::UnkRotation_800B1618() {
-    field_0x0.SetIdentity();
+HeadRotation::HeadRotation() {
+    m_rotation.SetIdentity();
 }
 
-/* Turns the node's rotation towards the owner's target, within limits, while bit 1 of the motion's
- * flags is set and the target object reports one (slot 2), and back towards the rest pose
- * otherwise, at most by a rate per second (behaviour inferred). */
-void UnkRotation_800B1618::fn_800B1308(_stMtnCallbackParam *data, float dt) {
+/* The head turns by up to 200 degrees per second to the target, by up to 400 back, and in one
+ * update at most half of the way that is left. */
+void HeadRotation::Update(_stMtnCallbackParam *data, float dt) {
     ShadowMotion *motion = static_cast<ShadowMotion *>(data->argument);
     Vector2 angles(0.0f, 0.0f);
     Matrix34 matrix;
@@ -1611,11 +1677,11 @@ void UnkRotation_800B1618::fn_800B1308(_stMtnCallbackParam *data, float dt) {
         target.SetIdentity();
         rate = 400.0f * (lbl_805FAD38 / 180.0f);
     }
-    Vector3 back(Matrix34::Rotation(field_0x0) * Vector3(0.0f, 0.0f, -1.0f));
+    Vector3 forward(Matrix34::Rotation(m_rotation) * Vector3(0.0f, 0.0f, -1.0f));
     Vector3 goal(0.0f, 0.0f, -1.0f);
     goal = RotateX(goal, angles.x);
     goal = RotateY(goal, angles.y);
-    float angle = SafeAcos(Dot(back, goal));
+    float angle = SafeAcos(Dot(forward, goal));
     rate *= dt;
     float t;
     if (angle >= rate) {
@@ -1626,17 +1692,17 @@ void UnkRotation_800B1618::fn_800B1308(_stMtnCallbackParam *data, float dt) {
     } else {
         t = 0.5f;
     }
-    field_0x0 = Quat::Slerp(field_0x0, target, t);
-    matrix.Rotate(field_0x0);
+    m_rotation = Quat::Slerp(m_rotation, target, t);
+    matrix.Rotate(m_rotation);
     Matrix34ToMotionMatrix(data->matrix, &matrix);
 }
 
-UnkIKRecord_800B1264::UnkIKRecord_800B1264() {
-    field_0xCC = false;
-    field_0xD0 = 0.0f;
+IKTarget::IKTarget() {
+    m_isSet = false;
+    m_weight = 0.0f;
 }
 
-UnkIKRecord_800B1264::~UnkIKRecord_800B1264() {}
+IKTarget::~IKTarget() {}
 
 } // namespace Shadow
 } // namespace Player

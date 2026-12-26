@@ -162,6 +162,12 @@ class PlayerMotion : public Task {
         FLAG_HIDDEN = 3
     };
 
+    /* What Update does in the derived classes. The PS2 release takes one byte for it. */
+    enum Mode {
+        MODE_SETUP, /* waits for the character's archive */
+        MODE_RUN
+    };
+
     PlayerMotion(Task *parent, const boost::shared_ptr<PlayerBase> &owner);
     virtual ~PlayerMotion();
     virtual void Update(float dt);
