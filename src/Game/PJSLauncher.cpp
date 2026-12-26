@@ -12,11 +12,11 @@ using Effect::PJS::Launcher;
 using Effect::PJS::Loader;
 using Effect::System::EffectElement;
 
-boost::weak_ptr<EffectElement> fn_80305900(Launcher *launcher, const Matrix34 *matrix, int id,
-                                           const float *timeScale) {
+boost::weak_ptr<EffectElement> Launcher::LaunchFollowingMatrix(const Matrix34 *matrix, int id,
+                                                               const float *timeScale) {
     boost::weak_ptr<EffectElement> result;
 
-    result = Effect::PJS::EffectManagerPJS::Instance()->Create(launcher, id);
+    result = Effect::PJS::EffectManagerPJS::Instance()->Create(this, id);
 
     boost::shared_ptr<EffectElement> effect(result.lock());
 
@@ -32,12 +32,12 @@ boost::weak_ptr<EffectElement> fn_80305900(Launcher *launcher, const Matrix34 *m
     return result;
 }
 
-boost::weak_ptr<EffectElement> fn_803057EC(Launcher *launcher, const Vector3 *translation,
-                                           const Vector3 *rotation, int id,
-                                           const float *timeScale) {
+boost::weak_ptr<EffectElement> Launcher::LaunchFollowingTransform(const Vector3 *translation,
+                                                                  const Vector3 *rotation, int id,
+                                                                  const float *timeScale) {
     boost::weak_ptr<EffectElement> result;
 
-    result = Effect::PJS::EffectManagerPJS::Instance()->Create(launcher, id);
+    result = Effect::PJS::EffectManagerPJS::Instance()->Create(this, id);
 
     boost::shared_ptr<EffectElement> effect(result.lock());
 
@@ -54,10 +54,10 @@ boost::weak_ptr<EffectElement> fn_803057EC(Launcher *launcher, const Vector3 *tr
     return result;
 }
 
-boost::weak_ptr<EffectElement> fn_803056F8(Launcher *launcher, int id, const float *timeScale) {
+boost::weak_ptr<EffectElement> Launcher::Launch(int id, const float *timeScale) {
     boost::weak_ptr<EffectElement> result;
 
-    result = Effect::PJS::EffectManagerPJS::Instance()->Create(launcher, id);
+    result = Effect::PJS::EffectManagerPJS::Instance()->Create(this, id);
 
     boost::shared_ptr<EffectElement> effect(result.lock());
 
@@ -72,11 +72,11 @@ boost::weak_ptr<EffectElement> fn_803056F8(Launcher *launcher, int id, const flo
     return result;
 }
 
-boost::weak_ptr<EffectElement> fn_803055F8(Launcher *launcher, const Matrix34 *matrix, int id,
-                                           const float *timeScale) {
+boost::weak_ptr<EffectElement> Launcher::LaunchAtMatrix(const Matrix34 *matrix, int id,
+                                                        const float *timeScale) {
     boost::weak_ptr<EffectElement> result;
 
-    result = Effect::PJS::EffectManagerPJS::Instance()->Create(launcher, id);
+    result = Effect::PJS::EffectManagerPJS::Instance()->Create(this, id);
 
     boost::shared_ptr<EffectElement> effect(result.lock());
 
@@ -92,12 +92,12 @@ boost::weak_ptr<EffectElement> fn_803055F8(Launcher *launcher, const Matrix34 *m
     return result;
 }
 
-boost::weak_ptr<EffectElement> fn_803054D0(Launcher *launcher, const Vector3 *position,
-                                           const UnkRotation3 *rotation, int id,
-                                           const float *timeScale) {
+boost::weak_ptr<EffectElement> Launcher::LaunchAtRotation(const Vector3 *position,
+                                                          const UnkRotation3 *rotation, int id,
+                                                          const float *timeScale) {
     boost::weak_ptr<EffectElement> result;
 
-    result = Effect::PJS::EffectManagerPJS::Instance()->Create(launcher, id);
+    result = Effect::PJS::EffectManagerPJS::Instance()->Create(this, id);
 
     boost::shared_ptr<EffectElement> effect(result.lock());
 
@@ -114,12 +114,12 @@ boost::weak_ptr<EffectElement> fn_803054D0(Launcher *launcher, const Vector3 *po
     return result;
 }
 
-boost::weak_ptr<EffectElement> fn_8030536C(Launcher *launcher, const Vector3 *position,
-                                           const Vector3 *direction, int id,
-                                           const float *timeScale) {
+boost::weak_ptr<EffectElement> Launcher::LaunchAtDirection(const Vector3 *position,
+                                                           const Vector3 *direction, int id,
+                                                           const float *timeScale) {
     boost::weak_ptr<EffectElement> result;
 
-    result = Effect::PJS::EffectManagerPJS::Instance()->Create(launcher, id);
+    result = Effect::PJS::EffectManagerPJS::Instance()->Create(this, id);
 
     boost::shared_ptr<EffectElement> effect(result.lock());
 
@@ -139,20 +139,21 @@ boost::weak_ptr<EffectElement> fn_8030536C(Launcher *launcher, const Vector3 *po
 }
 
 Launcher::Launcher(int key, ResourceOneFile *resource)
-    : EffectLaunchInfoUSA(0, resource), m_resourceKey(key), field_0x10(0) {}
+    : EffectLaunchInfoUSA(0, resource), m_resourceKey(key), m_refCount(0) {}
 
 Launcher::~Launcher() {}
 
-bool fn_803052B4(const Launcher *launcher) {
-    return launcher->field_0x4 != 0;
+bool Launcher::IsLoaded() const {
+    return field_0x4 != 0;
 }
 
-/* The deleter of the launchers' shared pointers: passes the launcher's key to
+/* The deleter of the launchers' shared pointers (name inferred; file-scope static, cdecl at
+ * 0xBF940 in the North American Xbox release): passes the launcher's key to
  * ResourceManager::Remove and then deletes the launcher (behaviour from the bodies).
  * Only when a resource is registered under the key does ResourceManager::Remove call
  * its virtual slot 0x10, delete it and remove its entry; for an absent key it branches past that
  * cleanup (0x80012838). */
-static void fn_80305260(Launcher *launcher) {
+static void DeleteLauncher(Launcher *launcher) {
     ResourceManager::Instance()->Remove(launcher->m_resourceKey);
     delete launcher;
 }
@@ -174,11 +175,11 @@ void Loader::Update(float dt) {
     }
 }
 
-boost::shared_ptr<Launcher> fn_80304F40(const char *path) {
+boost::shared_ptr<Launcher> Launcher::Create(const char *path) {
     ResourceManager *manager = ResourceManager::Instance();
     ResourceOneFile *resource = new ResourceOneFile(path, false);
     int key = manager->Register(resource);
-    boost::shared_ptr<Launcher> launcher(new Launcher(key, resource), fn_80305260);
+    boost::shared_ptr<Launcher> launcher(new Launcher(key, resource), DeleteLauncher);
 
     /* The new task is not stored; its constructor creates it under task root 3. */
     new Loader(launcher);

@@ -8,14 +8,14 @@
 
 /* Creates effect id at matrix through fn_801D2B74 and returns it. The new effect copies the matrix,
  * but keeps the float pointer that fn_8005E4B8 derives from owner as its time-scale source
- * (fn_803055F8 stores it at 0x803056BC, USA), and the effect manager copies that float into the
- * effect's time scale when it updates the effect (0x80425360-0x80425370); the manager skips its
- * effect updates while its byte at 0x25 is set (0x80425328-0x8042534C). The pointer is 4 bytes into
- * the object that the word at 0x60 of the owner's character info points to, or that of
- * g_gameState.frameTime.playTimeScale when the owner has expired. fn_8005E4B8 releases its lock on
- * the character info before it returns, so nothing here keeps that object alive: its float must
- * stay valid for as long as the effect is updated (behaviour inferred from the bodies; the
- * GunBattery and BKBattery descriptions call it). */
+ * (Effect::PJS::Launcher::LaunchAtMatrix stores it at 0x803056BC, USA), and the effect manager
+ * copies that float into the effect's time scale when it updates the effect
+ * (0x80425360-0x80425370); the manager skips its effect updates while its byte at 0x25 is set
+ * (0x80425328-0x8042534C). The pointer is 4 bytes into the object that the word at 0x60 of the
+ * owner's character info points to, or that of g_gameState.frameTime.playTimeScale when the owner
+ * has expired. fn_8005E4B8 releases its lock on the character info before it returns, so nothing
+ * here keeps that object alive: its float must stay valid for as long as the effect is updated
+ * (behaviour inferred from the bodies; the GunBattery and BKBattery descriptions call it). */
 extern "C" {
 /* Resource setup/teardown hooks for WeaponDataStart/WeaponDataEnd (USA 0x8005E26C-0x8005E300). */
 void fn_8005E26C(void);
@@ -30,9 +30,10 @@ void fn_8005E524(void);
  * (fn_8005E32C) and fn_8005E4B8(owner) as the time-scale source (USA 0x8005E32C, 0x8005E374).
  * fn_801D2AFC indexes the four-entry s_launchers array directly with arg0 without a range check,
  * so fn_8005E374 requires arg0 in 0..3 (fn_8005E32C fixes it to 0). position and direction are
- * forwarded to fn_801D2AFC (which forwards to fn_8030536C, copying position and the angles of
- * direction during the call without retaining either pointer); the returned effect keeps the float
- * pointer from fn_8005E4B8 with the same lifetime requirement as fn_8005E418. */
+ * forwarded to fn_801D2AFC (which forwards to Effect::PJS::Launcher::LaunchAtDirection, copying
+ * position and the angles of direction during the call without retaining either pointer); the
+ * returned effect keeps the float pointer from fn_8005E4B8 with the same lifetime requirement as
+ * fn_8005E418. */
 boost::weak_ptr<Effect::System::EffectElement> fn_8005E32C(const Vector3 &position,
                                                            const Vector3 &direction, int id,
                                                            const boost::weak_ptr<CharInfo> &owner);

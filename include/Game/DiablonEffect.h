@@ -31,8 +31,9 @@ class Effect : public Task {
 
     /* Asks the launcher (m_launcher) for the effect id, with the float after the one that the
      * diablon's CharInfo::field_0x60 points to as its time-scale source: the id-only overload
-     * through fn_803056F8, the matrix overload at matrix through fn_80305900 (behaviour from their
-     * bodies; names and the pointer spelling of matrix inferred). The weak pointer may be empty. */
+     * through Launcher::Launch, the matrix overload at matrix through
+     * Launcher::LaunchFollowingMatrix (behaviour from their bodies; names and the pointer
+     * spelling of matrix inferred). The weak pointer may be empty. */
     boost::weak_ptr< ::Effect::System::EffectElement> RequestEffect(int id);
     boost::weak_ptr< ::Effect::System::EffectElement> RequestEffect(const Matrix34 *matrix, int id);
 
