@@ -68,8 +68,8 @@ class EnemyCharaColliModule {
     /* Bound as the attack collider's callbacks by fn_801A9C70 (behaviour from their bodies).
      * fn_801A93B0 sets the result to 5 and passes the parameter to the enemy's status slot 0x70;
      * fn_801A93EC stores in field_0x34 the hit position relative to the attacker and, when status
-     * slot 0x44 reports true, sets field_0x30 when the other collider's owner has 1 in its word at
-     * 0x5C. */
+     * slot 0x44 reports true, sets field_0x30 when the other collider's owner is a player
+     * (CATEGORY_PLAYER). */
     void fn_801A93B0(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     void fn_801A93EC(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* Creates the collision object (from the enemy's collision data when it has an entry, else a

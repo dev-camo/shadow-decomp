@@ -83,7 +83,7 @@ void WeaponVacuumBase::StartVacuum() {
     m_flags.Set(0);
 
     boost::shared_ptr<CharInfo> owner = GetOwner().lock();
-    if (owner && owner->m_category != CharInfo::CATEGORY_PLAYER) {
+    if (owner && owner->GetCategory() != CharInfo::CATEGORY_PLAYER) {
         m_flags.Set(1);
     }
 }
@@ -139,14 +139,14 @@ boost::weak_ptr<Target> WeaponVacuumBase::FindVacuumTarget(float radius) {
 
     boost::shared_ptr<CharInfo> owner = GetOwner().lock();
     if (owner) {
-        int userID = owner->m_userID;
+        int userID = owner->GetUserID();
         if (userID != -1) {
             for (;;) {
                 boost::weak_ptr<Target> target = searchList->FindNearest(position);
                 if (!target.expired()) {
                     /* Skips what belongs to the owner's own user. */
                     boost::shared_ptr<CharInfo> targetInfo = target.lock()->m_info.lock();
-                    if (targetInfo && userID == targetInfo->m_userID) {
+                    if (targetInfo && userID == targetInfo->GetUserID()) {
                         searchList->ExcludeTarget(target);
                     } else {
                         return target;

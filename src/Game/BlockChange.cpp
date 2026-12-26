@@ -60,11 +60,11 @@ void BlockChange::ProcessHits(float) {
                  * lock's own test. */
                 CharInfo *info = charInfo.get();
 
-                if (info != 0 && info->m_category == CharInfo::CATEGORY_PLAYER) {
+                if (info != 0 && info->GetCategory() == CharInfo::CATEGORY_PLAYER) {
                     Player::Player *player = dynamic_cast<Player::Player *>(info);
 
-                    if (player != 0 && player->m_userID >= 0) {
-                        TBlockManage *blockManager = TBlockManage::s_instances[player->m_userID];
+                    if (player != 0 && player->GetUserID() >= 0) {
+                        TBlockManage *blockManager = TBlockManage::s_instances[player->GetUserID()];
 
                         if (blockManager != 0) {
                             for (int i = 0; i < 4; i++) {

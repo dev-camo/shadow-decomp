@@ -604,7 +604,7 @@ static bool IsIronBallTarget(const UnkProbeFilterRecord *record) {
         if (colli != 0) {
             boost::shared_ptr<CharInfo> owner = colli->GetOwner().lock();
             if (owner != 0) {
-                CharInfo::Category category = owner->m_category;
+                CharInfo::Category category = owner->GetCategory();
                 if (category == CharInfo::CATEGORY_PLAYER || category == CharInfo::CATEGORY_NPC ||
                     (category == CharInfo::CATEGORY_GADGET && !(colli->UnkSlot10(0) & 0x40004))) {
                     return true;

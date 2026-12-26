@@ -156,7 +156,7 @@ extern "C" {
  * constructor). */
 /* Returns the time of the character info's m_frameTime (behaviour from its body). */
 inline float fn_8017C3B0(Enemy *enemy) {
-    return enemy->m_charInfo->m_frameTime->time;
+    return enemy->m_charInfo->GetFrameTime()->time;
 }
 UnkRotation3 *fn_8017C684(Enemy *enemy);
 Vector3 *fn_8017C690(Enemy *enemy);

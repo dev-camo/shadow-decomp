@@ -302,7 +302,7 @@ UnkResult_80051B58 Cannon::TestTrajectory(const UnkParams_80051D10 &params, floa
     if (params.m_owner.expired()) {
         return UnkResult_80051B58(false);
     }
-    int userID = params.m_owner.lock()->m_userID;
+    int userID = params.m_owner.lock()->GetUserID();
     Weapon::Bullet::BulletPosition motion(InitMotion(params, speed));
     Weapon::Bullet::BulletPosition next;
     float step = s_trajectoryStep;

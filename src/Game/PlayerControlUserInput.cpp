@@ -64,7 +64,7 @@ void UserInput::Finalize(Type::Id nextId) {
 
 void UserInput::Update(float dt) {
     (void)dt;
-    if (m_player->m_category == CharInfo::CATEGORY_NPC) {
+    if (m_player->GetCategory() == CharInfo::CATEGORY_NPC) {
         if (HideDistantNpc(m_player->m_self, m_player->m_position)) {
             return;
         }
@@ -226,7 +226,7 @@ bool UserInput::fn_800A191C() {
 }
 
 bool UserInput::fn_800A18B0(const PlayerInput *input) {
-    if (m_player->m_category == CharInfo::CATEGORY_NPC) {
+    if (m_player->GetCategory() == CharInfo::CATEGORY_NPC) {
         return false;
     }
     if (!m_player->m_status.Test(PlayerStatus::IgnoreAccel) &&
@@ -349,7 +349,7 @@ void UserInput::fn_8009FD64(const PlayerInput *input, const Vector3 &moveDir,
     } else if (fn_800A14E4(moveDir)) {
         cmdB->press = new LightDashCommand(2);
     } else if (m_player->m_abilities.Test(PlayerAbility::Sliding) &&
-               m_player->m_category == CharInfo::CATEGORY_PLAYER) {
+               m_player->GetCategory() == CharInfo::CATEGORY_PLAYER) {
         cmdB->press = new SlidingCommand(2);
     } else if (m_player->m_abilities.Test(PlayerAbility::SpinDash)) {
         cmdB->press = new SpinDashCommand(2);
@@ -361,7 +361,7 @@ void UserInput::fn_8009FD64(const PlayerInput *input, const Vector3 &moveDir,
         cmdX->press = new StartUseWeaponCommand(2);
         cmdX->release = new EndUseWeaponCommand(2);
     } else if (m_player->m_abilities.Test(PlayerAbility::Sliding) &&
-               m_player->m_category == CharInfo::CATEGORY_PLAYER) {
+               m_player->GetCategory() == CharInfo::CATEGORY_PLAYER) {
         cmdX->press = new SlidingCommand(2);
     } else if (m_player->m_abilities.Test(PlayerAbility::Attack)) {
         cmdX->press = new StartAttackCommand(2);
@@ -385,7 +385,7 @@ void UserInput::fn_8009FD64(const PlayerInput *input, const Vector3 &moveDir,
         cmdA->release = new EndJumpCommand(2);
     }
 
-    if (m_player->m_category == CharInfo::CATEGORY_PLAYER) {
+    if (m_player->GetCategory() == CharInfo::CATEGORY_PLAYER) {
         boost::weak_ptr<Target> weakTarget = m_player->m_target->GetNearestTarget();
         boost::shared_ptr<Target> target = weakTarget.lock();
         if (!m_player->m_status.Test(PlayerStatus::HoldObject) && target) {
@@ -415,11 +415,11 @@ void UserInput::fn_8009FD64(const PlayerInput *input, const Vector3 &moveDir,
         }
     }
 
-    if (m_player->m_category == CharInfo::CATEGORY_PLAYER) {
+    if (m_player->GetCategory() == CharInfo::CATEGORY_PLAYER) {
         CharInfo::Id touchedId = CharInfo::ID_NONE;
         boost::shared_ptr<CharInfo> nearChar = m_player->m_charaColli->GetTouchedCharInfo().lock();
         if (nearChar) {
-            touchedId = nearChar->m_id;
+            touchedId = nearChar->GetId();
         }
         switch (touchedId) {
         case CharInfo::ID_NONE:
@@ -510,7 +510,7 @@ void UserInput::fn_8009FD64(const PlayerInput *input, const Vector3 &moveDir,
         }
     }
 
-    if (m_player->m_category == CharInfo::CATEGORY_PLAYER) {
+    if (m_player->GetCategory() == CharInfo::CATEGORY_PLAYER) {
         CharaColliMoveRecord *colliMove = m_player->GetMoveRecord();
         if (colliMove != 0 && colliMove->IsValid()) {
             boost::shared_ptr<CharInfo> rideChar = colliMove->m_charInfo.lock();
@@ -549,7 +549,7 @@ void UserInput::fn_8009FD64(const PlayerInput *input, const Vector3 &moveDir,
 void UserInput::fn_8009FA8C(const CommandPair *cmdX, const CommandPair *cmdA,
                             const CommandPair *cmdB, const CommandPair *cmdY) {
     (void)cmdA;
-    PlayerStageStatus *playerStatus = StageStatus::Instance()->GetPlayer(m_player->m_userID);
+    PlayerStageStatus *playerStatus = StageStatus::Instance()->GetPlayer(m_player->GetUserID());
     ActionButtons::CommandX commandX = ActionButtons::COMMAND_X_NONE;
     ActionButtons::CommandB commandB = ActionButtons::COMMAND_B_NONE;
     ActionButtons::CommandY commandY = ActionButtons::COMMAND_Y_NONE;
@@ -655,7 +655,7 @@ void UserInput::fn_8009FA8C(const CommandPair *cmdX, const CommandPair *cmdA,
 }
 
 void UserInput::fn_8009FA44() {
-    PlayerStageStatus *playerStatus = StageStatus::Instance()->GetPlayer(m_player->m_userID);
+    PlayerStageStatus *playerStatus = StageStatus::Instance()->GetPlayer(m_player->GetUserID());
     if (playerStatus != 0) {
         playerStatus->m_buttons.SetCommandY(ActionButtons::COMMAND_Y_NONE);
     }

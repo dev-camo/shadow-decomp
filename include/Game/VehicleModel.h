@@ -130,8 +130,8 @@ class VehicleModel {
     /* Starts motion (see Impl::SetMotion): motion must be nonnegative and below the motion count
      * of every clump with bones, and so must the next motion each of them names. */
     void SetMotion(int motion, float blend);
-    /* Advances the model by dt. While the owner's character lives, the pointer at its offset 0x60
-     * must reach at least two readable floats (the second is the motion speed). */
+    /* Advances the model by dt. While the owner's character lives, its m_frameTime must not be
+     * null: the motions run at its scale. */
     void Update(float dt);
     void SetTransform(const Vector3 *position, const UnkRotation3 *rotation);
 

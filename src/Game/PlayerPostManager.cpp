@@ -75,13 +75,12 @@ void UpdateCameraTargets() {
                 info.field_0x4C = player->GetInput()->m_subStick;
             }
             /* Matching workaround: the manager is named before the call because the original loads
-             * the player's m_userID after Instance returns; with the call written directly on
-             * Instance() the player pointer is kept in r23 instead (6 words). The PS2 release
-             * (SLUS-21261) reads it through an inline getter (its copy at 0x399A50), but with one
-             * the function is four bytes too long here. Revisit if the original form of the call is
-             * found. */
+             * the player's m_userID after Instance returns. With the call written directly on
+             * Instance() the function is four bytes too long, and when it reads the member there,
+             * the player pointer is kept in r23 instead (6 words). Revisit if the original form of
+             * the call is found. */
             UnkManager_80009548 *cameras = UnkManager_80009548::Instance();
-            cameras->SetTargetInfo(player->m_userID, info);
+            cameras->SetTargetInfo(player->GetUserID(), info);
         }
     }
 }

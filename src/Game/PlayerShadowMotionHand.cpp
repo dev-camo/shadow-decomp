@@ -300,7 +300,7 @@ void MotionHandImpl::UpdateModels() {
         if (m_requestedFrame >= 0.0f) {
             stMtnRequestCurrentFrame(part.m_playWork, 0, m_requestedFrame);
         }
-        finished |= part.Update(i, nodes[i], m_owner->m_frameTime);
+        finished |= part.Update(i, nodes[i], m_owner->GetFrameTime());
     }
 
     m_requestedFrame = -1.0f;

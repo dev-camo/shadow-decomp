@@ -43,8 +43,8 @@ class Super : public Behavior {
     static Behavior *Create(const boost::shared_ptr<PlayerBase> &player);
     static void OnFactoryCreate(const boost::shared_ptr<PlayerBase> &player);
 
-    /* Sets m_accel to 250 + 150 * factor, where factor is the length of the player's vector at
-     * 0x18 divided by 750, replaced by 1 unless it is less than 1. */
+    /* Sets m_accel to 250 + 150 * factor, where factor is the length of the player's velocity
+     * divided by 750, replaced by 1 unless it is less than 1. */
     void UpdateAccel();
     /* The update in STATE_ACTIVE (see the definition). */
     void UpdateActive(float dt);

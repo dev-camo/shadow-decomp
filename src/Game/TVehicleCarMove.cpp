@@ -1785,7 +1785,7 @@ static bool fn_801B9CA8(TVehicleBase *vehicle, u32 mask, Vector3 *position, Vect
                             boost::weak_ptr<CharInfo> ownerRef(info->GetOwner());
                             boost::shared_ptr<CharInfo> owner(ownerRef.lock());
 
-                            if (owner && owner->m_id == CharInfo::ID_WEIGHT) {
+                            if (owner && owner->GetId() == CharInfo::ID_WEIGHT) {
                                 boost::weak_ptr<CharaColliAttack> attackRef(info->GetAttack());
                                 boost::shared_ptr<CharaColliAttack> attack(attackRef.lock());
 

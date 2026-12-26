@@ -228,7 +228,7 @@ void WatcherImpl::Update(float dt) {
 
 bool WatcherImpl::Check(const boost::weak_ptr<CharInfo> &target) {
     if (boost::shared_ptr<CharInfo> info = target.lock()) {
-        const int userID = info->m_userID;
+        const int userID = info->GetUserID();
         for (int i = 0; i < 2; ++i) {
             if (userID == m_entries[i].userID) {
                 return true;

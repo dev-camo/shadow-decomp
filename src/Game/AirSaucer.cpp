@@ -175,7 +175,7 @@ void AirSaucer::OnCommand(CharCommand *command) {
 
                 /* The catapult on which the saucer stands gets a UseCommand that names the
                  * saucer. */
-                if (character->m_id == CharInfo::ID_CATAPULT_RIDDEN) {
+                if (character->GetId() == CharInfo::ID_CATAPULT_RIDDEN) {
                     character->ReceiveCommand(new UseCommand(GetSelf()));
                     command->m_flags |= CharCommand::FLAG_RECEIVED;
                     break;
@@ -393,7 +393,7 @@ void AirSaucer::Update(float dt) {
     fn_801C067C(this, field_0xD0.fn_801B4D84());
 
     if (!field_0x144.Test(1) && m_charaColli->IsJustLanded() && !fn_801B67C4().expired()) {
-        fn_8034DF48(10, fn_801B67C4().lock()->m_userID);
+        fn_8034DF48(10, fn_801B67C4().lock()->GetUserID());
     }
     if (m_charaColli->HitDeadSurface()) {
         fn_801B5FA4();
@@ -588,7 +588,7 @@ void AirSaucer::fn_801B073C(float dt, const Vector3 *input) {
     if (!fn_801B67C4().expired()) {
         boost::shared_ptr<CharInfo> rider(fn_801B67C4().lock());
 
-        if (rider->m_category == CharInfo::CATEGORY_PLAYER) {
+        if (rider->GetCategory() == CharInfo::CATEGORY_PLAYER) {
             Vector3 lookAt = m_position + input->Normalized() * MetersToUnits(30.0f);
 
             rider->ReceiveCommand(new SetLookAtPositionCommand(lookAt, 0.05f));
@@ -694,7 +694,7 @@ void AirSaucer::fn_801B0154(float dt) {
         if (!field_0x144.Test(2)) {
             field_0x144.Set(2);
             if (!fn_801B67C4().expired()) {
-                fn_8034DF48(10, fn_801B67C4().lock()->m_userID);
+                fn_8034DF48(10, fn_801B67C4().lock()->GetUserID());
             }
         }
     } else {
@@ -757,7 +757,7 @@ void AirSaucer::fn_801AFA1C(float damage, const Vector3 *position, const Vector3
     }
 
     if (vibration != -1 && !fn_801B67C4().expired()) {
-        fn_8034DF48(vibration, fn_801B67C4().lock()->m_userID);
+        fn_8034DF48(vibration, fn_801B67C4().lock()->GetUserID());
     }
 }
 

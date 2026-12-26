@@ -31,7 +31,7 @@ extern "C" bool fn_8005B5A0(const UnkProbeFilterRecord *record) {
             boost::shared_ptr<CharInfo> charInfo = info->GetOwner().lock();
             if (charInfo.get() != 0) {
                 int id = *userID;
-                if (id != -1 && id == charInfo->m_userID) {
+                if (id != -1 && id == charInfo->GetUserID()) {
                     return false;
                 }
             }
@@ -49,7 +49,7 @@ extern "C" UnkResult_80051B58 fn_8005B490(const UnkParams_80051D10 &params, int 
     Vector3 dir = params.field_0x1C.Normalized();
     float dist = Dot(params.field_0x10 - owner->m_position, dir);
     Vector3 start = params.field_0x10 - dir * dist;
-    return fn_8005B2F0(arg0, &start, &params.field_0x10, params.m_owner.lock()->m_userID);
+    return fn_8005B2F0(arg0, &start, &params.field_0x10, params.m_owner.lock()->GetUserID());
 }
 
 extern "C" UnkResult_80051B58 fn_8005B2F0(int arg0, const Vector3 *start, const Vector3 *end,
@@ -108,7 +108,7 @@ extern "C" UnkResult_80051B58 fn_8005AFE4(int arg0, const Vector3 *start, const 
     Line segment(*start, *end);
     int context = -1;
     if (attack.get() != 0 && !attack->m_owner.expired()) {
-        context = attack->m_owner.lock()->m_userID;
+        context = attack->m_owner.lock()->GetUserID();
     }
     CollisionResultList *hits = ProbeWorldSingleton::Instance()->fn_80021FE4(
         &segment, 3, arg0, fn_8005B5A0, reinterpret_cast<std::intptr_t>(&context));
@@ -147,7 +147,7 @@ extern "C" UnkResult_80051B58 fn_8005A9D0(int arg0, const Vector3 *start, const 
     Line segment(*start, *end);
     int context = -1;
     if (attack.get() != 0 && !attack->m_owner.expired()) {
-        context = attack->m_owner.lock()->m_userID;
+        context = attack->m_owner.lock()->GetUserID();
     }
     UnkWorld_80020D40 *probeWorld = ProbeWorldSingleton::Instance();
     UnkWorld_80021B08 *colliWorld = WorldSingleton::Instance();

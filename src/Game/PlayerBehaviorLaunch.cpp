@@ -50,7 +50,7 @@ void Launch::Initialize(Type::Id, const InitializeArgs &args) {
     } else {
         m_player->m_abilities.Set(PlayerAbility::UseWeapon);
         m_player->m_motion->SetMotion(PlayerMotion::STATE_LAUNCH, 0.0f);
-        if (m_player->m_userID != -1 && !g_gameState.currentStage.isTwoPlayer) {
+        if (m_player->GetUserID() != -1 && !g_gameState.currentStage.isTwoPlayer) {
             m_player->m_effect->LaunchEffectFollowingNode(PlayerMotion::NODE_PLAYER, 0x5C);
         }
     }

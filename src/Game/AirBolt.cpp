@@ -164,7 +164,7 @@ void AirBolt::UpdateWeapon(float dt) {
             break;
         }
         if (m_weapon->GetFiredCount() > 0 && !fn_801B67C4().expired()) {
-            fn_8034DF48(2, fn_801B67C4().lock()->m_userID);
+            fn_8034DF48(2, fn_801B67C4().lock()->GetUserID());
         }
         UpdateWeaponMatrices();
         m_weapon->Update(dt);

@@ -49,7 +49,7 @@ void HomingJump::Initialize(Type::Id, const InitializeArgs &args) {
     m_player->m_attack->Start(Attack::KIND_JUMP);
     m_player->m_motion->SetMotion(PlayerMotion::STATE_HOMING_JUMP, 2.0f);
     m_mode = MODE_ACCELERATE;
-    fn_8034DF48(1, m_player->m_userID);
+    fn_8034DF48(1, m_player->GetUserID());
 }
 
 void HomingJump::Finalize(Type::Id) {

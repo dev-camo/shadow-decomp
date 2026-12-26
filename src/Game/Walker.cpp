@@ -441,7 +441,7 @@ void Walker::fn_801AD7DC(float damage, const Vector3 *position, const Vector3 *d
             field_0x108 = 2.0f;
             AudioManager::Instance()->Play(0x2052, 0, 0);
             if (!fn_801B67C4().expired()) {
-                fn_8034DF48(4, fn_801B67C4().lock()->m_userID);
+                fn_8034DF48(4, fn_801B67C4().lock()->GetUserID());
             }
         }
     }

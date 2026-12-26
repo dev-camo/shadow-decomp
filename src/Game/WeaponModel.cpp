@@ -193,7 +193,7 @@ void UnkModel_8006465C::Update(float dt) {
     if (m_owner.expired()) {
         motionSpeed = g_gameState.frameTime.character.scale;
     } else {
-        motionSpeed = m_owner.lock()->m_frameTime->scale;
+        motionSpeed = m_owner.lock()->GetFrameTime()->scale;
     }
     UpdateParts(dt, motionSpeed);
     UpdateFrames();

@@ -181,7 +181,7 @@ void Bomb::fn_801DD1FC(AttackCallbackParam &param) {
                 param.field_0x34 = owner->m_position - m_position;
                 param.field_0x4C = 100.0f;
 
-                CharInfo::Category category = owner->m_category;
+                CharInfo::Category category = owner->GetCategory();
 
                 if ((m_mask & 4) && category == CharInfo::CATEGORY_GADGET) {
                     return;

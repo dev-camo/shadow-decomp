@@ -110,7 +110,7 @@ void DriveVehicle::Initialize(Type::Id, const InitializeArgs &args) {
     m_startPos = m_player->m_position;
     m_startRot = m_player->m_rotation;
     m_mode = MODE_BOARDING;
-    PlayerStageStatus *playerStatus = StageStatus::Instance()->GetPlayer(m_player->m_userID);
+    PlayerStageStatus *playerStatus = StageStatus::Instance()->GetPlayer(m_player->GetUserID());
     if (playerStatus != 0) {
         playerStatus->m_buttons.SetVehicleKind(vehicle->fn_801B6938());
         playerStatus->m_vehicle.SetMaxHealth(vehicle->fn_801B6564());
@@ -131,7 +131,7 @@ void DriveVehicle::Finalize(Type::Id) {
         m_player->m_motion->SetLookAtTarget(true);
     }
     LeaveVehicle();
-    PlayerStageStatus *playerStatus = StageStatus::Instance()->GetPlayer(m_player->m_userID);
+    PlayerStageStatus *playerStatus = StageStatus::Instance()->GetPlayer(m_player->GetUserID());
     playerStatus->m_buttons.SetVehicleKind(0);
 }
 
@@ -177,7 +177,7 @@ void DriveVehicle::Update(float dt) {
             UpdateSeat();
             break;
         }
-        PlayerStageStatus *playerStatus = StageStatus::Instance()->GetPlayer(m_player->m_userID);
+        PlayerStageStatus *playerStatus = StageStatus::Instance()->GetPlayer(m_player->GetUserID());
         if (playerStatus != 0) {
             playerStatus->m_vehicle.SetHealth(vehicle->fn_801B64F8());
         }
@@ -272,7 +272,7 @@ void DriveVehicle::LeaveVehicle() {
     m_flags.Reset(FLAG_FRAME_FROM_VEHICLE);
     m_player->m_motion->ClearIKTarget(PlayerMotion::LIMB_RIGHT_LEG);
     m_player->m_motion->ClearIKTarget(PlayerMotion::LIMB_LEFT_LEG);
-    PlayerStageStatus *playerStatus = StageStatus::Instance()->GetPlayer(m_player->m_userID);
+    PlayerStageStatus *playerStatus = StageStatus::Instance()->GetPlayer(m_player->GetUserID());
     if (playerStatus != 0) {
         playerStatus->m_vehicle.SetHealth(0.0f);
     }
@@ -288,7 +288,7 @@ void DriveVehicle::UpdateBoarding() {
         UpdateSeat();
         m_player->m_motion->SetMotion(PlayerMotion::STATE_IDLE, 5.0f);
         StartDriving();
-        fn_8034DF48(6, m_player->m_userID);
+        fn_8034DF48(6, m_player->GetUserID());
         m_mode = MODE_DRIVING;
     } else {
         float t = m_passedTime / 0.5f;

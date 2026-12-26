@@ -251,6 +251,14 @@ class CharInfo {
         return false;
     }
 
+    /* Returns the user's number (name inferred). The PS2 release (SLUS-21261) keeps a copy, at
+     * 0x399A50, for two calls (0x39999C and 0x57C090); no copy is known in the GameCube releases.
+     * Player::Executer::OnCommand and Player::GetItemCommand, which change the number afterwards,
+     * read the member itself; with this accessor they get one instruction more. */
+    int GetUserID() const {
+        return m_userID;
+    }
+
     /* Sets the category (name inferred).
      * Matching workaround: this inline member stands for an unknown original accessor. Called
      * through a smart pointer, an inline member leaves the smart pointer's operator-> out of line,
@@ -262,7 +270,7 @@ class CharInfo {
     }
     /* Returns the category (name inferred). The original has one copy, at 0x800AB514 in USA
      * (GUPE8P), after the constructor of Player::ExternalOption, the first function in the link
-     * that calls it (0x800AB4D4). */
+     * that calls it (0x800AB4D4). The PS2 release has a copy too (0x3D7530). */
     Category GetCategory() const {
         return m_category;
     }
@@ -270,7 +278,7 @@ class CharInfo {
      * 0x800AAEB8 through a shared pointer to a Player::PlayerBase and 0x801B682C through a shared
      * pointer to a CharInfo. The first of them loads the time only after it has set up the next
      * argument (0x80087E68-0x80087E70); through a pointer to const ScaledTime this compiler loads
-     * it first. */
+     * it first. The PS2 release calls its copy (0x37A8B0) in 29 places. */
     ScaledTime *GetFrameTime() const {
         return m_frameTime;
     }
@@ -284,16 +292,14 @@ class CharInfo {
         m_frameTime = frameTime;
     }
     /* Returns the id (name inferred).
-     * Matching workaround: like SetId, this inline member stands for an unknown original accessor.
-     * fn_801C067C switches on the id through a smart pointer: the original calls the smart
-     * pointer's operator-> out of line and reads the id in place (the bl at 0x801C0794 in the USA
-     * release, 0x801C0AF8 in the Japanese one and 0x801C0B34 in the PAL one, to the operator-> copy
-     * at 0x80096434, 0x800966E8 and 0x80096724). Switching on the member itself expands operator->
-     * in place (fn_801C067C is then 3 words shorter). The same holds for the switches of
-     * Player::PlayerCharaColliImpl::Update (0x8009616C and 0x80096268), CanStartChaosControl
-     * (0x80097178), Player::Control::UserInput (0x800A0D60) and BirdBase::CheckNoInput. The other
-     * readers of the id compile the same with either spelling. No out-of-line copy of the accessor
-     * is known. Revisit when the original accessor is identified. */
+     * Matching workaround: like SetCategory, this inline member stands for an unknown original
+     * accessor. Where the original switches on the id through a smart pointer, it calls the smart
+     * pointer's operator-> out of line and reads the id in place (fn_801C067C at 0x801C0794,
+     * Player::PlayerCharaColliImpl::Update at 0x8009616C and 0x80096268, CanStartChaosControl at
+     * 0x80097178, Player::Control::UserInput at 0x800A0D60 and Vehicle::BirdBase::BirdBase at
+     * 0x802C9878). Switching on the member itself expands the operator in place. fn_8015BB28 needs
+     * this accessor as well (three words differ without it). No out-of-line copy of it is known.
+     * Revisit when the original accessor is identified. */
     Id GetId() const {
         return m_id;
     }

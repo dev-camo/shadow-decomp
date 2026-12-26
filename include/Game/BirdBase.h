@@ -112,7 +112,7 @@ class BirdModelBase {
     void ChangeState(State state);
     /* Advances Impl's blink toggle, state machine and inner model wrapper by dt (requires m_impl,
      * the wrapper, and its underlying 0x6C-byte state to be non-null; STATE_FLY also reads
-     * owner->field_0x18). */
+     * owner->m_velocity). */
     void Update(float dt);
 
     /* 0x4 */ boost::scoped_ptr<Impl> m_impl; /* name inferred */

@@ -104,7 +104,7 @@ void ChaosControl::Initialize(Type::Id, const InitializeArgs &) {
         fn_801D3888(1);
     }
     m_player->m_effect->StartCameraDemo(Effect::CAMERA_DEMO_CHAOS_CONTROL);
-    m_player->SetIgnoreCameraTranparent(m_player->m_userID, true);
+    m_player->SetIgnoreCameraTranparent(m_player->GetUserID(), true);
 }
 
 void ChaosControl::Finalize(Type::Id) {
@@ -121,7 +121,7 @@ void ChaosControl::Finalize(Type::Id) {
     } else {
         m_player->m_effect->StopChaosControl();
     }
-    m_player->SetIgnoreCameraTranparent(m_player->m_userID, false);
+    m_player->SetIgnoreCameraTranparent(m_player->GetUserID(), false);
 }
 
 void ChaosControl::OnCommand(CharCommand *command) {
@@ -151,7 +151,7 @@ void ChaosControl::Update(float dt) {
             m_player->m_status.Set(PlayerStatus::BehaviorAttack);
             m_player->m_attack->Start(Attack::KIND_CHAOS_CONTROL);
             m_player->m_effect->StartChaosControl();
-            m_vibration = fn_8034DEE4(8, m_player->m_userID);
+            m_vibration = fn_8034DEE4(8, m_player->GetUserID());
             m_mode = MODE_MOVE;
         }
         break;

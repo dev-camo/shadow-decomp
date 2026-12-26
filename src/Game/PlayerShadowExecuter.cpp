@@ -166,12 +166,12 @@ void ShadowExecuter::UpdateSuper() {
     if (!m_player->m_status.Test(PlayerStatus::Super)) {
         return;
     }
-    PlayerStageStatus *playerStatus = StageStatus::Instance()->GetPlayer(m_player->m_userID);
+    PlayerStageStatus *playerStatus = StageStatus::Instance()->GetPlayer(m_player->GetUserID());
     if (playerStatus == 0) {
         return;
     }
 
-    m_superTime += m_player->m_frameTime->time;
+    m_superTime += m_player->GetFrameTime()->time;
     if (m_superTime >= 1.0f) {
         m_superTime -= 1.0f;
         if (!m_player->field_0x214.Test(1)) {

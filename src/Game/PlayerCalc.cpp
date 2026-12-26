@@ -44,9 +44,9 @@ const float s_landingSpeed = MetersToUnits(10.0f);
 extern "C" void fn_80094070(void) {}
 
 Vector3 GetCameraForward(const boost::shared_ptr<Player::PlayerBase> &player) {
-    if (player->m_userID != -1) {
+    if (player->GetUserID() != -1) {
         UnkManager_80009548 *mgr = UnkManager_80009548::Instance();
-        Vector3 dir = mgr->GetDirection(player->m_userID);
+        Vector3 dir = mgr->GetDirection(player->GetUserID());
         dir.Normalize();
         Vector3 right = Cross(player->m_normal, dir);
         return Cross(right, player->m_normal).Normalized();
@@ -56,11 +56,11 @@ Vector3 GetCameraForward(const boost::shared_ptr<Player::PlayerBase> &player) {
 
 Vector3 RotateByCamera(const boost::shared_ptr<Player::PlayerBase> &player, const Vector3 &vector) {
     UnkManager_80009548 *mgr = UnkManager_80009548::Instance();
-    s32 camIdx = player->m_userID;
+    s32 camIdx = player->GetUserID();
     if (camIdx == -1) {
         camIdx = 0;
     }
-    if (player->m_category == CharInfo::CATEGORY_NPC) {
+    if (player->GetCategory() == CharInfo::CATEGORY_NPC) {
         camIdx = 0;
     }
     Vector3 dir = mgr->GetDirection(camIdx);

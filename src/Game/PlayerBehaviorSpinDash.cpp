@@ -178,7 +178,7 @@ void SpinDash::UpdateCharge(float dt) {
         m_rollingRest = 2.0f * charge;
         m_player->m_velocity = m_player->GetForward() * (850.0f * charge + 150.0f);
         m_player->m_sound->PlaySound(0xD);
-        fn_8034DF48(1, m_player->m_userID);
+        fn_8034DF48(1, m_player->GetUserID());
         m_player->m_status.Reset(PlayerStatus::UpFollowsGround);
         m_mode = MODE_DASH;
     }

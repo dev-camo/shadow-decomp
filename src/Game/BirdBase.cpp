@@ -377,7 +377,7 @@ void BirdBase::ApplyDamage(float damage, const Vector3 *position, const Vector3 
     }
 
     if (vibration != -1 && !fn_801B67C4().expired()) {
-        fn_8034DF48(vibration, fn_801B67C4().lock()->m_userID);
+        fn_8034DF48(vibration, fn_801B67C4().lock()->GetUserID());
     }
 }
 

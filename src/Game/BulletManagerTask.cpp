@@ -50,7 +50,7 @@ void UnkBulletList_80058C60::Update(float dt) {
         BulletBase *bullet = *it++;
         float step = dt;
         if (!bullet->m_owner.expired()) {
-            step = bullet->m_owner.lock()->m_frameTime->time;
+            step = bullet->m_owner.lock()->GetFrameTime()->time;
         }
         bullet->Update(step);
     }

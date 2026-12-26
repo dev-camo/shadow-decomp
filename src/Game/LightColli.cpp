@@ -93,7 +93,7 @@ void LightColli::UpdateBody(float) {
 
             if (boost::shared_ptr<CharInfo> charInfo = ownerRef.lock()) {
                 if (charInfo->GetCategory() == CharInfo::CATEGORY_PLAYER &&
-                    charInfo->m_id == CharInfo::ID_PLAYER) {
+                    charInfo->GetId() == CharInfo::ID_PLAYER) {
                     switch (m_params.type) {
                     case TYPE_AREA:
                     case TYPE_3:

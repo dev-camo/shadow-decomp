@@ -87,7 +87,7 @@ void AccelerateInput::Update(float dt) {
         break;
     }
 
-    m_timer -= player->m_frameTime->time;
+    m_timer -= player->GetFrameTime()->time;
     if (m_timer <= 0.0f) {
         finished = true;
     }

@@ -369,7 +369,7 @@ void TVehicleBase::fn_801B62C4(const boost::weak_ptr<CharInfo> &) {
     field_0x70.Set(0);
     field_0x70.Reset(3);
     if (!field_0x80.expired()) {
-        SetUserID(field_0x80.lock()->m_userID);
+        SetUserID(field_0x80.lock()->GetUserID());
     }
 }
 
@@ -533,7 +533,7 @@ void VehicleTask::fn_801B5CE8() {
  * fn_801B6214 is true. With bit 2 set and a rider, fn_801B621C is called when fn_801B6214 is true
  * and the time is reset. The time must have been cleared before (see VehicleBaseImpl). */
 void VehicleTask::Update(float dt) {
-    m_vehicle->Update(m_vehicle->m_frameTime->time);
+    m_vehicle->Update(m_vehicle->GetFrameTime()->time);
 
     if (m_vehicle->field_0x70.Test(3) && m_vehicle->field_0x80.expired() && field_0x30 > 0.0f &&
         m_vehicle->fn_801B5EE4(field_0x30)) {

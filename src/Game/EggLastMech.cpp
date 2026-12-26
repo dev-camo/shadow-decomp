@@ -379,7 +379,7 @@ void EggLastMech::InitCollision() {
 void EggLastMech::OnHitBefore(AttackCallbackParam &param) {
     boost::shared_ptr<CharInfo> owner = param.field_0x0.lock()->m_owner.lock();
     if (owner) {
-        if (field_0x114 > 0.0f && owner->m_category == CharInfo::CATEGORY_PLAYER) {
+        if (field_0x114 > 0.0f && owner->GetCategory() == CharInfo::CATEGORY_PLAYER) {
             param.field_0x30 = 1;
         }
         param.field_0x34 = param.field_0x18 - owner->m_position;
@@ -417,7 +417,7 @@ void EggLastMech::OnDamage(AttackCallbackParam &param) {
         ApplyDamage(param);
         Vector3 angles(lbl_805E07A0);
         fn_8003B9E8(param.field_0x40, &angles.x, &angles.y);
-        fn_801D2AFC(0, param.field_0x18, &angles, 0x225, &m_frameTime->scale);
+        fn_801D2AFC(0, param.field_0x18, &angles, 0x225, &GetFrameTime()->scale);
     } else {
         param.field_0x54 = 5;
     }

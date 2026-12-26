@@ -539,9 +539,9 @@ Vector3 EnemyBaseAI::fn_80196628(float radius) {
     if (!target.expired()) {
         boost::shared_ptr<Player::PlayerBase> player =
             boost::dynamic_pointer_cast<Player::PlayerBase>(target.lock());
-        if (player->m_userID != -1) {
+        if (player->GetUserID() != -1) {
             const UnkCameraModePoints_8000AA70 &view =
-                UnkManager_80009548::Instance()->GetView(player->m_userID);
+                UnkManager_80009548::Instance()->GetView(player->GetUserID());
 
             Vector3 enemyScreen(fn_8000F57C(&view, fn_8017C690(m_enemy), 0));
             bool enemyVisible = true;

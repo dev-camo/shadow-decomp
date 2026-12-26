@@ -289,7 +289,7 @@ void Torch::OnAttack(AttackCallbackParam &param) {
     boost::shared_ptr<CharaColliAttack> attack(param.field_0x8.lock());
     if (attack.get() != 0) {
         boost::shared_ptr<CharInfo> target(attack->m_owner.lock());
-        if (target.get() != 0 && target->m_category != CharInfo::CATEGORY_GADGET) {
+        if (target.get() != 0 && target->GetCategory() != CharInfo::CATEGORY_GADGET) {
             param.field_0x30 = 1;
         }
     }

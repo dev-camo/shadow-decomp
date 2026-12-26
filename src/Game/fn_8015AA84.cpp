@@ -33,7 +33,7 @@ extern "C" void fn_8015B70C(ColliDetectArgs *args, ColliHitCallback callback, vo
         if (boost::shared_ptr<CharaColliBase> collider = target.lock()) {
             ownerRef = WorldSingleton::Instance()->fn_800C4568(collider);
             if (boost::shared_ptr<CharInfo> charInfo = ownerRef.lock()) {
-                if (category == charInfo->m_category && callback != 0) {
+                if (category == charInfo->GetCategory() && callback != 0) {
                     callback(charInfo, context);
                 }
             }
@@ -52,7 +52,7 @@ extern "C" bool fn_8015B544(ColliDetectArgs &args, CharInfo::Category category, 
         if (boost::shared_ptr<CharaColliBase> collider = target.lock()) {
             ownerRef = WorldSingleton::Instance()->fn_800C4568(collider);
             if (boost::shared_ptr<CharInfo> charInfo = ownerRef.lock()) {
-                if (category == charInfo->m_category && id == charInfo->m_id) {
+                if (category == charInfo->GetCategory() && id == charInfo->GetId()) {
                     return true;
                 }
             }

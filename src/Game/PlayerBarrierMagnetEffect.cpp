@@ -60,7 +60,7 @@ MagnetEffect::MagnetEffect(Task *parent, const boost::shared_ptr<Player::PlayerB
 MagnetEffect::~MagnetEffect() {}
 
 void MagnetEffect::Update(float /*dt*/) {
-    float dt = m_player->m_frameTime->time;
+    float dt = m_player->GetFrameTime()->time;
     if (m_cooldown > 0.0f) {
         m_cooldown = Max(m_cooldown - dt, 0.0f);
     }

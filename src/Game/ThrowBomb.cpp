@@ -567,7 +567,7 @@ void ThrowBombImpl::Sweep(float dt) {
                     if (colli != 0 && !colli->GetOwner().expired()) {
                         boost::shared_ptr<CharInfo> charInfo = colli->GetOwner().lock();
 
-                        if (charInfo->m_id == CharInfo::ID_THROW_BOMB) {
+                        if (charInfo->GetId() == CharInfo::ID_THROW_BOMB) {
                             charInfo->m_velocity.x -= m_charInfo->m_velocity.x;
                             charInfo->m_velocity.z -= m_charInfo->m_velocity.z;
                         }

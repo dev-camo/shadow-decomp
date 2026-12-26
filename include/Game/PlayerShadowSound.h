@@ -19,7 +19,7 @@ class Sound : public SoundBase {
      * virtual call is not checked) and, when that weapon is a Weapon::WeaponStickBase, passes
      * idOffset to the stick's virtual PlaySound, which adds its own base
      * (Weapon::WeaponStickBase::PlaySound 0x2005, Katana::PlaySound 0xE024). Then, for weapon kind
-     * 0x20, it requests an object of kind 11 from fn_8034DF48 with the player's field_0x54, and for
+     * 0x20, it requests an object of kind 11 from fn_8034DF48 with the player's m_userID, and for
      * the kinds 0x39 and 0x3A one of kind 0 (purpose unknown; the returned weak pointer is
      * dropped). An empty weapon or a failed stick cast skips all of this. Any other index plays the
      * entry of the table's motionSounds list with idOffset. */
