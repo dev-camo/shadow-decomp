@@ -298,7 +298,7 @@ class NpcSonicType : public ControlBase {
      *   0x400000 is set and the target is within its own range.
      * - TARGET_ENEMY: bit 0x10000, 0x20000 or 0x40000 is set and the target is within 100 units.
      *   Maria attacks no enemies, and no NPC attacks while NpcManager::m_canAttack is clear or when
-     *   its mission has one enemy left (fn_8020D2A8).
+     *   its mission has one enemy left (GetRemainingEnemyCount).
      *
      * The timer of this kind goes up and the others go down. After one second the target becomes
      * m_target. All timers go down while there is no nearest target and in STATE_RUN. */
@@ -418,7 +418,7 @@ void NpcSonicType::UpdateTarget(float dt) {
             }
         } else if (flags & 0x70000) {
             if (m_npc->m_character != CHARACTER_MARIA && NpcManager::Instance()->m_canAttack &&
-                fn_8020D2A8(m_npc->GetMissionType()) != 1) {
+                GetRemainingEnemyCount(m_npc->GetMissionType()) != 1) {
                 if (DistanceSquared(target->fn_801E73EC(&m_npc->m_position), m_npc->m_position) <
                     10000.0f) {
                     kind = TARGET_ENEMY;
