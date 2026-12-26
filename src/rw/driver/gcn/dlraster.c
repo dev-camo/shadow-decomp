@@ -4,6 +4,7 @@
  * raster and sub rasters. */
 #include "rw/rpworld.h"
 #include <dolphin/gx.h>
+#include <stdint.h>
 #include <string.h>
 
 /* The memory hint of raster memory (inferred) */
@@ -760,7 +761,7 @@ RwBool _rwDlTextureRasterCreate(RwRaster *raster, RwUInt8 numLods) {
             RWERRORCORE((E_RW_NOMEM, tmpRasterSize));
             return FALSE;
         }
-        rasExt->pixels = (RwUInt8 *)(((RwUInt32)rasExt->memory + 31) & ~31);
+        rasExt->pixels = (RwUInt8 *)(((uintptr_t)rasExt->memory + 31) & ~(uintptr_t)31);
         rasExt->palette = rasExt->pixels + rasterSize;
         GXInitTlutObj((GXTlutObj *)rasExt->tlutObj, rasExt->palette, rasExt->tlutFmt,
                       1 << raster->depth);
@@ -770,7 +771,7 @@ RwBool _rwDlTextureRasterCreate(RwRaster *raster, RwUInt8 numLods) {
             RWERRORCORE((E_RW_NOMEM, rasterSize + 31));
             return FALSE;
         }
-        rasExt->pixels = (RwUInt8 *)(((RwUInt32)rasExt->memory + 31) & ~31);
+        rasExt->pixels = (RwUInt8 *)(((uintptr_t)rasExt->memory + 31) & ~(uintptr_t)31);
         if (raster->cType == rwRASTERTYPECAMERATEXTURE) {
             DCInvalidateRange(rasExt->pixels, rasterSize);
         }

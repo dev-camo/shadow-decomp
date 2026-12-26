@@ -3,6 +3,7 @@
 #include "rw/rpcollis.h"
 #include "rw/rpworld.h"
 #include "layout_check.h"
+#include <stdint.h>
 
 #define rwMEMHINT_COLLTREE (rwMEMHINTDUR_EVENT | rwID_COLLTREE)
 
@@ -43,14 +44,14 @@ RpCollTree *_rpCollTreeCreate(RwUInt16 numEntries, RwUInt16 numSplits, RwBBox *b
     tree->bbox = *bbox;
     mem += sizeof(RpCollTree);
     if (numSplits != 0) {
-        mem = (RwUInt8 *)(((RwUInt32)mem + 15) & ~15);
+        mem = (RwUInt8 *)(((uintptr_t)mem + 15) & ~(uintptr_t)15);
         tree->splits = (RpCollSplit *)mem;
         mem += numSplits * sizeof(RpCollSplit);
     } else {
         tree->splits = NULL;
     }
     if (flags & rpCOLLTREE_TRIANGLEMAP) {
-        tree->map = (RwUInt16 *)(((RwUInt32)mem + 1) & ~1);
+        tree->map = (RwUInt16 *)(((uintptr_t)mem + 1) & ~(uintptr_t)1);
     } else {
         tree->map = NULL;
     }

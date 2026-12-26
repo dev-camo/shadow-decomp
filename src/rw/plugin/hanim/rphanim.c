@@ -2,6 +2,7 @@
  * in frames, its stream format, the hierarchies themselves (created from a free list), and the
  * registration of the standard keyframe scheme. */
 #include "rw/rphanim.h"
+#include <stdint.h>
 #include <string.h>
 #include "layout_check.h"
 
@@ -232,7 +233,7 @@ static RwStream *HAnimRead(RwStream *stream, RwInt32 length, void *object, RwInt
                 pHierarchy->pMatrixArrayUnaligned = NULL;
             } else {
                 ptr = RwMalloc(numNodes * sizeof(RwMatrix) + 15, rwMEMHINT_HANIM);
-                pHierarchy->pMatrixArray = (RwMatrix *)(((RwUInt32)ptr + 15) & ~15);
+                pHierarchy->pMatrixArray = (RwMatrix *)(((uintptr_t)ptr + 15) & ~(uintptr_t)15);
                 pHierarchy->pMatrixArrayUnaligned = ptr;
             }
             pHierarchy->pNodeInfo = RwMalloc(numNodes * sizeof(RpHAnimNodeInfo), rwMEMHINT_HANIM);
@@ -304,7 +305,7 @@ RpHAnimHierarchy *RpHAnimHierarchyCreate(RwInt32 numNodes, RwUInt32 *nodeFlags, 
     pHierarchy->parentFrame = NULL;
     if (!(flags & rpHANIMHIERARCHYNOMATRICES)) {
         ptr = RwMalloc(numNodes * sizeof(RwMatrix) + 15, rwMEMHINT_HANIM);
-        pHierarchy->pMatrixArray = (RwMatrix *)(((RwUInt32)ptr + 15) & ~15);
+        pHierarchy->pMatrixArray = (RwMatrix *)(((uintptr_t)ptr + 15) & ~(uintptr_t)15);
         pHierarchy->pMatrixArrayUnaligned = ptr;
     } else {
         pHierarchy->pMatrixArray = NULL;

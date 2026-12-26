@@ -3,6 +3,7 @@
  * of blocks, every block starting with a header, and the free blocks are listed in a table that
  * grows as needed. */
 #include "rw/rwcore.h"
+#include <stdint.h>
 
 /* The free block table grows by this many entries */
 #define rxHEAPFREEBLOCKGROWTH 32
@@ -67,9 +68,9 @@ static rxHeapSuperBlockDescriptor *HeapSuperBlockCreate(RwUInt32 size) {
                  rwMEMHINTFLAG_RESIZABLE | rwMEMHINTDUR_GLOBAL | rwID_PIPEMODULE);
 
     if (superBlock != NULL) {
-        superBlock->start = (void *)(((RwUInt32)superBlock + sizeof(rxHeapSuperBlockDescriptor) +
+        superBlock->start = (void *)(((uintptr_t)superBlock + sizeof(rxHeapSuperBlockDescriptor) +
                                       rxHEAPSUPERBLOCKALIGNMENT - 1) &
-                                     ~(rxHEAPSUPERBLOCKALIGNMENT - 1));
+                                     ~(uintptr_t)(rxHEAPSUPERBLOCKALIGNMENT - 1));
         superBlock->size = size;
         superBlock->next = NULL;
     }
