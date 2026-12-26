@@ -171,7 +171,7 @@ typedef struct GcaxVoice {
     /* 0x0D8 */ s32 envState;
     /* 0x0DC */ s32 field_0xDC;
     /* 0x0E0 */ s32 field_0xE0;
-    /* 0x0E4 */ s32 startBank; /* fn_8043CA7C's arguments, kept to restart the voice */
+    /* 0x0E4 */ s32 startBank; /* gcaxSndStartRegionVoice's arguments, kept to restart the voice */
     /* 0x0E8 */ GcaxLayer *startLayer;
     /* 0x0EC */ GcaxBankHeader *startBankData;
     /* 0x0F0 */ GcaxRegion *startRegion;
@@ -348,7 +348,7 @@ typedef struct GcaxWork {
     /* 0x0FDF8 */ u8 field_0xFDF8[0x2];
     /* 0x0FDFA */ u8 monoMix;
     /* 0x0FDFB */ u8 auxMix;
-    /* 0x0FDFC */ struct GcaxNote *searchNote; /* the note fn_8043B810 looks for */
+    /* 0x0FDFC */ struct GcaxNote *searchNote; /* the note gcaxSndMatchSearchNote looks for */
     /* 0x0FE00 */ u8 field_0xFE00[0x4];
     /* 0x0FE04 */ AXFX_REVERBSTD reverbStd;
     /* 0x0FF58 */ AXFX_REVERBHI reverbHi;
@@ -413,88 +413,91 @@ CHECK_SIZEOF(GcaxFileHeader, 0x10);
 extern "C" {
 #endif
 
-extern GcaxWork *lbl_805F1404;
+/* Global sound work area pointer (name inferred). */
+extern GcaxWork *g_gcaxSndWork;
 
-/* ARAM banks, loading and the sound heap (Game/gcaxSndMemory.c) */
+/* ARAM banks, loading and the sound heap (Game/gcaxSndMemory.c; gcaxNewAramBank and gcaxSndMalloc
+ * from OSReport messages, other names inferred) */
 
 /* Reserves size bytes (rounded up to 32) of the remaining ARAM for bank: 0, or -1 with a report. */
 int gcaxNewAramBank(int bank, int size);
 /* Loads a bank file: MPBW data to the bank's ARAM, MPBP data to the sound heap; request or < 0. */
-int fn_8043B05C(int bank, u8 *file, GcaxCallback callback, void *arg, int async);
+int gcaxSndLoadToneBank(int bank, u8 *file, GcaxCallback callback, void *arg, int async);
 /* Copies a sound bank file (MSB section) into the sound heap, then optionally calls callback. */
-int fn_8043AF64(int bank, u8 *file, GcaxCallback callback, void *arg, int notify);
+int gcaxSndLoadSeqBank(int bank, u8 *file, GcaxCallback callback, void *arg, int notify);
 /* Sets up the sound heap in [base, base + size), aligned to 32 bytes. */
-void fn_8043AEBC(u8 *base, u32 size);
+void gcaxSndInitHeap(u8 *base, u32 size);
 /* First-fit allocation of size bytes (rounded up to 32) from the sound heap; NULL on failure. */
 void *gcaxSndMalloc(u32 size);
 /* Frees a block from gcaxSndMalloc, merging it with free neighbours. */
-void fn_8043ACE8(void *ptr);
+void gcaxSndFree(void *ptr);
 /* Copies main memory to ARAM and waits until the transfer is done. */
-void fn_8043AB6C(u32 source, u32 dest, u32 length, GcaxCallback callback, void *arg);
+void gcaxSndCopyToAramSync(u32 source, u32 dest, u32 length, GcaxCallback callback, void *arg);
 /* Copies main memory to ARAM; waits for the transfer unless async. Returns the request slot. */
-int fn_8043AA7C(u32 source, u32 dest, u32 length, GcaxCallback callback, void *arg, int async);
+int gcaxSndCopyToAram(u32 source, u32 dest, u32 length, GcaxCallback callback, void *arg,
+                      int async);
 
-/* settings, gain conversion and lists (Game/fn_8043B25C.c) */
-void fn_8043B25C(void);
-f32 fn_8043B3A0(f32 db);
-GcaxNode *fn_8043B3DC(GcaxList *list, GcaxNode *node);
-GcaxNode *fn_8043B3F4(GcaxList *list, GcaxNodePredicate predicate);
-void fn_8043B44C(GcaxList *list, GcaxNodeFunc destroy);
-void fn_8043B4B0(GcaxNode *target, GcaxList *list, GcaxNodeFunc destroy);
-GcaxNode *fn_8043B560(u32 size, GcaxList *list, GcaxNodeFunc init);
+/* settings, gain conversion and lists (Game/fn_8043B25C.c; names inferred) */
+void gcaxSndInitDefaults(void);
+f32 gcaxSndDbToGain(f32 db);
+GcaxNode *gcaxSndListNext(GcaxList *list, GcaxNode *node);
+GcaxNode *gcaxSndListFind(GcaxList *list, GcaxNodePredicate predicate);
+void gcaxSndListClear(GcaxList *list, GcaxNodeFunc destroy);
+void gcaxSndListRemove(GcaxNode *target, GcaxList *list, GcaxNodeFunc destroy);
+GcaxNode *gcaxSndListAppend(u32 size, GcaxList *list, GcaxNodeFunc init);
 
-/* notes (Game/fn_8043B5FC.c) */
-void fn_8043B5FC(GcaxList *notes);
-void fn_8043B6D0(GcaxList *notes);
-void fn_8043B794(GcaxList *notes);
-int fn_8043B810(GcaxNode *node);
-void fn_8043B840(GcaxList *notes);
-void fn_8043B868(GcaxList *notes, GcaxNode *ref);
-void fn_8043B89C(GcaxNode *ref);
-GcaxNode *fn_8043B8F0(GcaxList *notes, GcaxNode *ref);
-GcaxNode *fn_8043B910(GcaxList *notes, GcaxNote *note);
-GcaxNote *fn_8043B954(void *player, int channel, s32 key, int velocity, int priority);
-int fn_8043BB18(void);
-void fn_8043BB54(GcaxNote *note);
-GcaxNote *fn_8043BBC8(int priority, int count);
-GcaxNote *fn_8043BCDC(int priority);
+/* notes (Game/fn_8043B5FC.c; names inferred) */
+void gcaxSndCleanupFinishedNotes(GcaxList *notes);
+void gcaxSndPauseNoteList(GcaxList *notes);
+void gcaxSndResumeNoteList(GcaxList *notes);
+int gcaxSndMatchSearchNote(GcaxNode *node);
+void gcaxSndNoteListClear(GcaxList *notes);
+void gcaxSndNoteListRemove(GcaxList *notes, GcaxNode *ref);
+void gcaxSndDestroyNoteRef(GcaxNode *ref);
+GcaxNode *gcaxSndNoteListNext(GcaxList *notes, GcaxNode *ref);
+GcaxNode *gcaxSndNoteListAdd(GcaxList *notes, GcaxNote *note);
+GcaxNote *gcaxSndStartNote(void *player, int channel, s32 key, int velocity, int priority);
+int gcaxSndGetActiveNoteCount(void);
+void gcaxSndReleaseNote(GcaxNote *note);
+GcaxNote *gcaxSndStealNotesForVoices(int priority, int count);
+GcaxNote *gcaxSndStealNote(int priority);
 
-/* voices and instruments (Game/fn_8043BD80.c) */
-void fn_8043BD80(GcaxVoice *voice);
-void fn_8043BE04(GcaxVoice *voice);
-void fn_8043BE6C(GcaxVoice *voice);
-void fn_8043C05C(GcaxList *voices);
-void fn_8043C084(GcaxNode *ref);
-GcaxNode *fn_8043C10C(GcaxList *voices, GcaxNode *ref);
-GcaxNode *fn_8043C12C(GcaxList *voices, GcaxVoice *voice);
-void fn_8043C170(GcaxVoice *voice, s32 bend, f32 scale);
-void fn_8043C2A4(GcaxVoice *voice, void *handle);
-void fn_8043C89C(GcaxList *voices, s32 bank, s32 program, s32 key, s32 velocity);
-int fn_8043C9D0(s32 bank, s32 program, s32 key);
-void fn_8043CA7C(s32 bank, GcaxVoice *voice, GcaxLayer *layer, GcaxBankHeader *header,
-                 GcaxRegion *region, s32 key, u8 *velocityCurves, s32 velocity);
-u32 fn_8043D20C(s32 bendUnits, f32 base);
-f32 fn_8043D318(s32 steps);
-f32 fn_8043D3BC(s32 rootKey, s32 fineTune, s32 key);
-int fn_8043D49C(void);
-GcaxVoice *fn_8043D4D8(GcaxNote *note, s32 arg1, s32 arg2);
-void fn_8043D61C(void);
-void fn_8043D6FC(void *vpb);
+/* voices and instruments (Game/fn_8043BD80.c; names inferred) */
+void gcaxSndRestartVoice(GcaxVoice *voice);
+void gcaxSndStopVoice(GcaxVoice *voice);
+void gcaxSndUpdateVoiceEnvelope(GcaxVoice *voice);
+void gcaxSndVoiceListClear(GcaxList *voices);
+void gcaxSndDestroyVoiceRef(GcaxNode *ref);
+GcaxNode *gcaxSndVoiceListNext(GcaxList *voices, GcaxNode *ref);
+GcaxNode *gcaxSndVoiceListAdd(GcaxList *voices, GcaxVoice *voice);
+void gcaxSndUpdateVoicePitch(GcaxVoice *voice, s32 bend, f32 scale);
+void gcaxSndUpdateVoiceMix(GcaxVoice *voice, void *handle);
+void gcaxSndStartNoteVoices(GcaxList *voices, s32 bank, s32 program, s32 key, s32 velocity);
+int gcaxSndCountProgramRegions(s32 bank, s32 program, s32 key);
+void gcaxSndStartRegionVoice(s32 bank, GcaxVoice *voice, GcaxLayer *layer, GcaxBankHeader *header,
+                             GcaxRegion *region, s32 key, u8 *velocityCurves, s32 velocity);
+u32 gcaxSndApplyPitchBend(s32 bendUnits, f32 base);
+f32 gcaxSndCalcPitchScale(s32 steps);
+f32 gcaxSndCalcNotePitchRatio(s32 rootKey, s32 fineTune, s32 key);
+int gcaxSndGetUsedVoiceCount(void);
+GcaxVoice *gcaxSndAllocVoice(GcaxNote *note, s32 arg1, s32 arg2);
+void gcaxSndInitVoices(void);
+void gcaxSndVoiceDropCallback(void *vpb);
 
-/* players and their MIDI messages (Game/fn_8043D7B4.c) */
-void fn_8043D7B4(GcaxPlayer *player, f32 target, f32 time);
-void fn_8043D870(GcaxPlayer *player);
-void fn_8043D8E0(GcaxPlayer *player, f32 target, f32 time);
-void fn_8043D99C(GcaxPlayer *player);
-void fn_8043DA0C(GcaxPlayer *player);
-void fn_8043DAB0(GcaxPlayer *player);
-void fn_8043DAE4(GcaxPlayer *player, u8 channel, u16 bend);
-void fn_8043DB08(GcaxPlayer *player, u8 channel, u8 control, u8 value);
-void fn_8043DD14(GcaxPlayer *player);
-void fn_8043E004(GcaxPlayer *player, u32 event);
-void fn_8043E088(GcaxPlayer *player);
-GcaxPlayer *fn_8043E0E8(void);
-void fn_8043E228(GcaxPlayer *player, int channel);
+/* players and their MIDI messages (Game/fn_8043D7B4.c; names inferred) */
+void gcaxSndStartPitchFade(GcaxPlayer *player, f32 target, f32 time);
+void gcaxSndStepPitchFade(GcaxPlayer *player);
+void gcaxSndStartVolumeFade(GcaxPlayer *player, f32 target, f32 time);
+void gcaxSndStepVolumeFade(GcaxPlayer *player);
+void gcaxSndUpdatePlayerVoices(GcaxPlayer *player);
+void gcaxSndRefreshChannels(GcaxPlayer *player);
+void gcaxSndPitchBend(GcaxPlayer *player, u8 channel, u16 bend);
+void gcaxSndControlChange(GcaxPlayer *player, u8 channel, u8 control, u8 value);
+void gcaxSndProcessMidiEvents(GcaxPlayer *player);
+void gcaxSndQueueMidiEvent(GcaxPlayer *player, u32 event);
+void gcaxSndFreePlayer(GcaxPlayer *player);
+GcaxPlayer *gcaxSndAllocPlayer(void);
+void gcaxSndResetChannel(GcaxPlayer *player, int channel);
 
 /* setup and frame update (Game/fn_8043E2B4.c; names inferred) */
 void gcaxSndSetAuxEffect(s32 bus, s32 effect);
@@ -559,14 +562,14 @@ void gcaxSndSeqUpdate(GcaxPlayer *player);
 static inline void gcaxSndLock(void) {
     BOOL enabled = OSDisableInterrupts();
 
-    lbl_805F1404->lock++;
+    g_gcaxSndWork->lock++;
     OSRestoreInterrupts(enabled);
 }
 
 static inline void gcaxSndUnlock(void) {
     BOOL enabled = OSDisableInterrupts();
 
-    lbl_805F1404->lock--;
+    g_gcaxSndWork->lock--;
     OSRestoreInterrupts(enabled);
 }
 

@@ -1044,7 +1044,7 @@ static GcaxCurvePoint lbl_8056B090[GCAX_CURVE_POINTS] = {
 };
 
 /* Appends a zeroed node of size bytes to list and calls init on it; NULL when out of memory. */
-GcaxNode *fn_8043B560(u32 size, GcaxList *list, GcaxNodeFunc init) {
+GcaxNode *gcaxSndListAppend(u32 size, GcaxList *list, GcaxNodeFunc init) {
     GcaxNode *tail = list->head;
     GcaxNode *node = NULL;
 
@@ -1067,7 +1067,7 @@ GcaxNode *fn_8043B560(u32 size, GcaxList *list, GcaxNodeFunc init) {
 }
 
 /* Unlinks and frees target from list, calling destroy on it first. */
-void fn_8043B4B0(GcaxNode *target, GcaxList *list, GcaxNodeFunc destroy) {
+void gcaxSndListRemove(GcaxNode *target, GcaxList *list, GcaxNodeFunc destroy) {
     GcaxNode *prev = list->head;
     GcaxNode *node;
 
@@ -1076,7 +1076,7 @@ void fn_8043B4B0(GcaxNode *target, GcaxList *list, GcaxNodeFunc destroy) {
         if (destroy != NULL) {
             destroy(prev);
         }
-        fn_8043ACE8(prev);
+        gcaxSndFree(prev);
         list->head = node;
     } else {
         for (; prev != NULL; prev = node) {
@@ -1089,7 +1089,7 @@ void fn_8043B4B0(GcaxNode *target, GcaxList *list, GcaxNodeFunc destroy) {
                 if (destroy != NULL) {
                     destroy(node);
                 }
-                fn_8043ACE8(node);
+                gcaxSndFree(node);
                 break;
             }
         }
@@ -1097,14 +1097,14 @@ void fn_8043B4B0(GcaxNode *target, GcaxList *list, GcaxNodeFunc destroy) {
 }
 
 /* Frees every node of list, calling destroy on each first. */
-void fn_8043B44C(GcaxList *list, GcaxNodeFunc destroy) {
+void gcaxSndListClear(GcaxList *list, GcaxNodeFunc destroy) {
     while (list->head != NULL) {
-        fn_8043B4B0(list->head, list, destroy);
+        gcaxSndListRemove(list->head, list, destroy);
     }
 }
 
 /* The first node of list for which predicate returns 0, or NULL. */
-GcaxNode *fn_8043B3F4(GcaxList *list, GcaxNodePredicate predicate) {
+GcaxNode *gcaxSndListFind(GcaxList *list, GcaxNodePredicate predicate) {
     GcaxNode *node;
 
     for (node = list->head; node != NULL; node = node->next) {
@@ -1116,7 +1116,7 @@ GcaxNode *fn_8043B3F4(GcaxList *list, GcaxNodePredicate predicate) {
 }
 
 /* The node after node in list, or the list's first node when node is NULL. */
-GcaxNode *fn_8043B3DC(GcaxList *list, GcaxNode *node) {
+GcaxNode *gcaxSndListNext(GcaxList *list, GcaxNode *node) {
     if (node == NULL) {
         return list->head;
     }
@@ -1124,7 +1124,7 @@ GcaxNode *fn_8043B3DC(GcaxList *list, GcaxNode *node) {
 }
 
 /* Converts a level in dB to a linear gain through lbl_8056B090. */
-f32 fn_8043B3A0(f32 db) {
+f32 gcaxSndDbToGain(f32 db) {
     int i;
 
     for (i = 0; i < GCAX_CURVE_POINTS; i++) {
@@ -1139,29 +1139,29 @@ f32 fn_8043B3A0(f32 db) {
  * gcaxSndNewBanks) and the high-quality reverb parameters. It also sets field_0x13A44 (a factor on
  * the sequence frame ticks in gcaxSndSeqUpdate) and clears inCallback, so frame updates run with
  * interrupts disabled. */
-void fn_8043B25C(void) {
-    lbl_805F1404->config[0] = 0xE1000;
-    lbl_805F1404->config[1] = 0x7D000;
-    lbl_805F1404->config[2] = 0x145000;
-    lbl_805F1404->config[3] = 0x4B000;
-    lbl_805F1404->config[4] = 0x57800;
-    lbl_805F1404->config[5] = 0x23000;
-    lbl_805F1404->config[6] = 0xC8000;
-    lbl_805F1404->config[7] = 0xFA000;
-    lbl_805F1404->config[8] = 0x200;
-    lbl_805F1404->config[9] = 0x200;
-    lbl_805F1404->config[10] = 0x200;
-    lbl_805F1404->config[11] = 0x80;
-    lbl_805F1404->config[12] = 0x80;
-    lbl_805F1404->config[13] = 0x80;
-    lbl_805F1404->config[14] = 0x80;
-    lbl_805F1404->config[15] = 0x80;
-    lbl_805F1404->reverbHi.time = 1.0f;
-    lbl_805F1404->reverbHi.preDelay = 0.01f;
-    lbl_805F1404->reverbHi.damping = 0.8f;
-    lbl_805F1404->reverbHi.coloration = 0.5f;
-    lbl_805F1404->reverbHi.crosstalk = 0.3f;
-    lbl_805F1404->reverbHi.mix = 1.0f;
-    lbl_805F1404->field_0x13A44 = 1.004184f;
-    lbl_805F1404->inCallback = 0;
+void gcaxSndInitDefaults(void) {
+    g_gcaxSndWork->config[0] = 0xE1000;
+    g_gcaxSndWork->config[1] = 0x7D000;
+    g_gcaxSndWork->config[2] = 0x145000;
+    g_gcaxSndWork->config[3] = 0x4B000;
+    g_gcaxSndWork->config[4] = 0x57800;
+    g_gcaxSndWork->config[5] = 0x23000;
+    g_gcaxSndWork->config[6] = 0xC8000;
+    g_gcaxSndWork->config[7] = 0xFA000;
+    g_gcaxSndWork->config[8] = 0x200;
+    g_gcaxSndWork->config[9] = 0x200;
+    g_gcaxSndWork->config[10] = 0x200;
+    g_gcaxSndWork->config[11] = 0x80;
+    g_gcaxSndWork->config[12] = 0x80;
+    g_gcaxSndWork->config[13] = 0x80;
+    g_gcaxSndWork->config[14] = 0x80;
+    g_gcaxSndWork->config[15] = 0x80;
+    g_gcaxSndWork->reverbHi.time = 1.0f;
+    g_gcaxSndWork->reverbHi.preDelay = 0.01f;
+    g_gcaxSndWork->reverbHi.damping = 0.8f;
+    g_gcaxSndWork->reverbHi.coloration = 0.5f;
+    g_gcaxSndWork->reverbHi.crosstalk = 0.3f;
+    g_gcaxSndWork->reverbHi.mix = 1.0f;
+    g_gcaxSndWork->field_0x13A44 = 1.004184f;
+    g_gcaxSndWork->inCallback = 0;
 }
