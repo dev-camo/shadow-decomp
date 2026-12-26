@@ -148,6 +148,10 @@ bool RangeBox::fn_8002CFAC(const Line *segment, UnkProbeHitPart_8001E9E8 *info) 
         /* The segment crosses the box from one face to the opposite face. */
         if (info != NULL) {
             float t;
+#ifndef SHADOW_MATCHING
+            /* One of the three branches always sets t, which the compiler cannot see. */
+            t = 0.0f;
+#endif
             if (startRegion == 12 || startRegion == 14) {
                 t = ((startX == 0 ? -halfSize.x : halfSize.x) - segment->start.x) / direction.x;
                 if (startRegion == 12) {

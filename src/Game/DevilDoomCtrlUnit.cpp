@@ -1189,8 +1189,13 @@ bool DevilDoomCtrlUnit_AdjustTarget::Update(float arg) {
 
 //! @bug The virtual base is given m_devilDoomParam before it is set. The read never happens:
 //! DevilDoomCtrlUnit is abstract, so the most derived unit always constructs BossCtrlUnit itself.
+#ifdef SHADOW_MATCHING
 DevilDoomCtrlUnit::DevilDoomCtrlUnit(DevilDoomVarParam *param)
     : BossCtrlUnit(m_devilDoomParam), m_devilDoomParam(param) {}
+#else
+DevilDoomCtrlUnit::DevilDoomCtrlUnit(DevilDoomVarParam *param)
+    : BossCtrlUnit(param), m_devilDoomParam(param) {}
+#endif
 
 DevilDoomCtrlUnit_DoomsEye::DevilDoomCtrlUnit_DoomsEye(DevilDoomVarParam *param, u16 motionId)
     : BossCtrlUnit(param), DevilDoomCtrlUnit(param) {

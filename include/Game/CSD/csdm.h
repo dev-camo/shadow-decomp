@@ -35,8 +35,11 @@ class CScene;
 class CNode;
 class CNodeObserver;
 class CNodeCallback;
-struct UnkNodePayload_80364C40;
 struct NodeObjects;
+
+/* What two handles of CNode and one of CScene hold (placeholder name). Its contents are not known:
+ * the library only frees it, with the global operator delete and without a destructor. */
+struct UnkNodePayload_80364C40 {};
 
 /* The node an element belongs to (class name from its reference holder's RTTI): it holds the
  * element's file data and the CMotionPattern of its entry, and forwards the accessors to it. The
@@ -145,8 +148,7 @@ class CNode : public CResourceBase<Node>, public SubjectBase<CNodeObserver, CNod
     /* 0x2C */ CFontCollection *m_fonts;
     /* 0x30 */ const char *m_name; /* that of its entry in the scene's node table */
     /* 0x34 */ CScene *m_scene;
-    /* These handles share their native constructor and destructor with CScene+0xC4.
-     * The payload is unrecovered; native deletion calls the global operator delete. */
+    /* These handles share their native constructor and destructor with CScene+0xC4. */
     /* 0x38 */ RCPtr<UnkNodePayload_80364C40> field_0x38;
     /* 0x3C */ RCPtr<UnkNodePayload_80364C40> field_0x3C;
     /* 0x40 */ ChannelMap m_channels;

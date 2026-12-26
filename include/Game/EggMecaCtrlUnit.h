@@ -49,7 +49,11 @@ class EggMecaCtrlUnit : public virtual BossCtrlUnit {
 
     //! @bug The virtual base is given m_eggMecaParam before it is set. The read never happens:
     //! EggMecaCtrlUnit is abstract, so the most derived unit always constructs BossCtrlUnit itself.
+#ifdef SHADOW_MATCHING
     EggMecaCtrlUnit(EggMecaVarParam *param) : BossCtrlUnit(m_eggMecaParam), m_eggMecaParam(param) {}
+#else
+    EggMecaCtrlUnit(EggMecaVarParam *param) : BossCtrlUnit(param), m_eggMecaParam(param) {}
+#endif
     virtual ~EggMecaCtrlUnit() {}
 
     /* 0x08 */ EggMecaVarParam *m_eggMecaParam;

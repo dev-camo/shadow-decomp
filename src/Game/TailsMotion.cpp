@@ -332,6 +332,10 @@ void MotionImpl::PreUpdateSpeedBlend() {
 
     /* phase is always 1 to 4 here. The original tests it all the same, and stores the pair in any
      * case (USA (GUPE8P) 0x802133D4-0x802133F0). */
+#ifndef SHADOW_MATCHING
+    first = 0;
+    second = 0;
+#endif
     if (phase > 0) {
         first = s_speedBlendMotions[phase - 1][0];
         second = s_speedBlendMotions[phase - 1][1];
