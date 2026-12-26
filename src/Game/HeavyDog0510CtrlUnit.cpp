@@ -124,19 +124,19 @@ HeavyDog0510CtrlUnit_Bomb::HeavyDog0510CtrlUnit_Bomb(HeavyDog0510VarParam *param
                                                      const Vector3 *velocity)
     : BossCtrlUnit(param), HeavyDog0510CtrlUnit(param) {
     field_0x4 = 2;
-    m_bomb = fn_80209908(m_heavyDog0510Param->field_0x200, 0);
+    m_bomb = CreateThrowBomb(m_heavyDog0510Param->field_0x200, 0);
 
     boost::shared_ptr<ThrowBomb> bomb(m_bomb.lock());
     if (bomb) {
         UnkParams_80145B58 params(*position, *velocity, m_heavyDog0510Param->field_0x1DC, true);
-        bomb->fn_8020BFBC(&params);
+        bomb->Launch(&params);
     }
 }
 
 HeavyDog0510CtrlUnit_Bomb::~HeavyDog0510CtrlUnit_Bomb() {
     boost::shared_ptr<ThrowBomb> bomb(m_bomb.lock());
     if (bomb) {
-        bomb->fn_8020BF9C();
+        bomb->Finish();
     }
 }
 

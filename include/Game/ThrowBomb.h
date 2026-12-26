@@ -8,27 +8,27 @@
 class Task;
 
 /* ThrowBomb (class name from RTTI): the interface of the 0xD4-byte ThrowBombImpl objects that
- * fn_80209908 and fn_80209B58 create (Game/ThrowBomb.cpp). ThrowBombImpl's RTTI lists ThrowBomb as
- * its base at offset 0 and its other base at 4, so ThrowBomb holds only the vtable pointer. All
- * six slots of ThrowBomb's vtable (0x80544214) are null, so its functions are pure, the destructor
- * included. The functions are named after ThrowBombImpl's implementations (placeholder names;
- * USA (GUPE8P) addresses). */
+ * CreateThrowBomb and SpawnThrowBomb create (Game/ThrowBomb.cpp). ThrowBombImpl's RTTI lists
+ * ThrowBomb as its base at offset 0 and its other base at 4, so ThrowBomb holds only the vtable
+ * pointer. All six slots of ThrowBomb's vtable (0x80544214) are null, so its functions are pure,
+ * the destructor included. The method names are inferred from ThrowBombImpl's implementations. */
 class ThrowBomb {
   public:
-    /* ThrowBombImpl's fn_8020BFBC calls it with a matrix that it builds with Matrix34::SetIdentity
+    /* ThrowBombImpl's Launch calls it with a matrix that it builds with Matrix34::SetIdentity
      * and Matrix34::Translate, and the implementation reads the twelve floats of a Matrix34 from
      * its argument (pointee type inferred from both; const inferred). */
-    virtual void fn_8020C194(const Matrix34 *matrix) = 0;
-    /* fn_80209B58 passes its params here, and HeavyDog0510CtrlUnit_Bomb's constructor a record
-     * it builds from a position and a velocity (the const pointer is inferred). */
-    virtual void fn_8020BFBC(const UnkParams_80145B58 *params) = 0;
-    /* Called by HeavyDog0510CtrlUnit_Bomb's destructor without arguments. ThrowBombImpl's
-     * implementation ends the bomb's task. */
-    virtual void fn_8020BF9C() = 0;
+    virtual void SetMatrix(const Matrix34 *matrix) = 0;
+    /* SpawnThrowBomb passes its params here, and HeavyDog0510CtrlUnit_Bomb's constructor and
+     * EggPierrot pass a record built from a position and a velocity (the const pointer is
+     * inferred). */
+    virtual void Launch(const UnkParams_80145B58 *params) = 0;
+    /* Called by HeavyDog0510CtrlUnit_Bomb's destructor, EggPierrot, and VacuumThrowBomb::OnArrived
+     * without arguments. ThrowBombImpl's implementation ends the bomb's task. */
+    virtual void Finish() = 0;
     /* ThrowBombImpl's implementations store and return the float that scales the alpha of the
      * bomb's model colour (1 from its constructor). */
-    virtual void fn_8020BF94(float alpha) = 0;
-    virtual float fn_8020BF8C() = 0;
+    virtual void SetAlpha(float alpha) = 0;
+    virtual float GetAlpha() = 0;
     /* The destructor slot in ThrowBomb's vtable is null. ThrowBombImpl's destructor stores
      * that vtable directly. The pure destructor has an empty definition in ThrowBomb.cpp. */
     virtual ~ThrowBomb() = 0;
@@ -47,17 +47,17 @@ CHECK_SIZEOF(ThrowBomb, 0x4);
 
 extern "C" {
 /* Creates a ThrowBombImpl with kind and a 0x30-byte task under parent for it (0x80209CA8), as
- * fn_80209B58 does, and returns a weak pointer to the object. Of the shared pointers created here
- * only the task's outlives the call, so the bomb lives as long as its task or any shared pointer
- * another owner has locked from it. Unchecked: each constructor runs only when its own allocation
- * succeeds. If the bomb's allocation fails and the task's succeeds, the task's constructor stores
- * itself through the null bomb pointer. If the task's allocation fails, the local shared pointer is
- * the only owner when the call returns, so the returned weak pointer is already expired (also when
- * both allocations fail).
+ * SpawnThrowBomb does, and returns a weak pointer to the object (name inferred). Of the shared
+ * pointers created here only the task's outlives the call, so the bomb lives as long as its task
+ * or any shared pointer another owner has locked from it. Unchecked: each constructor runs only
+ * when its own allocation succeeds. If the bomb's allocation fails and the task's succeeds, the
+ * task's constructor stores itself through the null bomb pointer. If the task's allocation fails,
+ * the local shared pointer is the only owner when the call returns, so the returned weak pointer
+ * is already expired (also when both allocations fail).
  * The pointee type of the result is inferred: the code is the same for ThrowBomb and
- * ThrowBombImpl. The interface is chosen because HeavyDog0510CtrlUnit_Bomb, the one recovered user,
- * calls only virtual functions through it. */
-boost::weak_ptr<ThrowBomb> fn_80209908(Task *parent, int kind);
+ * ThrowBombImpl. The interface is chosen because HeavyDog0510CtrlUnit_Bomb and EggPierrot call
+ * only virtual functions through it. */
+boost::weak_ptr<ThrowBomb> CreateThrowBomb(Task *parent, int kind);
 }
 
 #endif

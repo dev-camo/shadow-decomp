@@ -574,7 +574,7 @@ void EggLastMech::FireMissile(SlotSide side, int index) {
     }
 }
 
-/* Spawns a ThrowBomb (kind 2) via fn_80209B58 under task root 14 at model frame kTargetFrame,
+/* Spawns a ThrowBomb (kind 2) via SpawnThrowBomb under task root 14 at model frame kTargetFrame,
  * with initial velocity (0, 100, 0) plus half of the boss's velocity (field_0x18) when side is
  * SLOT_SIDE_BOSS, a 10-second fuse and explosion radius 20, and plays sound 0x6037 at that
  * position. */
@@ -586,7 +586,7 @@ void EggLastMech::SpawnBomb(SlotSide side) {
     Vector3 position = m_model->GetNodePosition(kTargetFrame);
     UnkParams_80145B58 params(position, velocity, 10.0f, true);
     params.field_0x1C = 20.0f;
-    fn_80209B58(TaskManager::Instance()->GetTaskRoot(14), 2, &params);
+    SpawnThrowBomb(TaskManager::Instance()->GetTaskRoot(14), 2, &params);
     AudioManager::Instance()->Play(0x6037, &position, 0, SE_OPTION_POSITION);
 }
 
