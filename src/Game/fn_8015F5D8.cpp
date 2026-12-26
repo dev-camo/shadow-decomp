@@ -85,30 +85,30 @@ GadgetTypeInfo *lbl_8052B080[] = {
     &g_autoRifleGadgetTypeInfo,                          /* 0x03C */
     &g_antiAircraftRifleGadgetTypeInfo,                  /* 0x03D */
     &g_vulcanGadgetTypeInfo,                             /* 0x03E */
-    &lbl_80541E58,                                       /* 0x03F */
+    &g_eggGunGadgetTypeInfo,                             /* 0x03F */
     &g_lightShotGadgetTypeInfo,                          /* 0x040 */
     &g_flashShotGadgetTypeInfo,                          /* 0x041 */
     &g_ringShotGadgetTypeInfo,                           /* 0x042 */
-    &lbl_80559E60,                                       /* 0x043 */
+    &g_heavyShotGadgetTypeInfo,                          /* 0x043 */
     &g_grenadeGadgetTypeInfo,                            /* 0x044 */
     &g_bazookaGadgetTypeInfo,                            /* 0x045 */
     &g_tankCannonGadgetTypeInfo,                         /* 0x046 */
     &g_blackBarrelGadgetTypeInfo,                        /* 0x047 */
     &g_bigBarrelGadgetTypeInfo,                          /* 0x048 */
-    &lbl_80541DA8,                                       /* 0x049 */
+    &g_eggBazookaGadgetTypeInfo,                         /* 0x049 */
     &g_antiTankMissileGadgetTypeInfo,                    /* 0x04A */
     &g_rocketLauncher4GadgetTypeInfo,                    /* 0x04B */
     &g_rocketLauncher8GadgetTypeInfo,                    /* 0x04C */
-    &lbl_8054D094,                                       /* 0x04D */
-    &lbl_8054D0E8,                                       /* 0x04E */
-    &lbl_8054D13C,                                       /* 0x04F */
+    &g_wormShooterGadgetTypeInfo,                        /* 0x04D */
+    &g_wideWormShooterGadgetTypeInfo,                    /* 0x04E */
+    &g_bigWormShooterGadgetTypeInfo,                     /* 0x04F */
     &g_vacuumPodGadgetTypeInfo,                          /* 0x050 */
     &g_laserRifleGadgetTypeInfo,                         /* 0x051 */
     &g_splitterGadgetTypeInfo,                           /* 0x052 */
     &g_reflectorGadgetTypeInfo,                          /* 0x053 */
     &g_SurvivalKnifeGadgetTypeInfo,                      /* 0x054 */
     &g_blackSwordGadgetTypeInfo,                         /* 0x055 */
-    &lbl_80559DB0,                                       /* 0x056 */
+    &g_darkHammerGadgetTypeInfo,                         /* 0x056 */
     &g_EggSpearGadgetTypeInfo,                           /* 0x057 */
     &lbl_8051E98C,                                       /* 0x058 WeaponDataEnd */
     &lbl_8052B678,                                       /* 0x059 GadgetStageDataStart */
@@ -296,18 +296,18 @@ GadgetTypeInfo *lbl_8052B080[] = {
     &lbl_8053B644,                                       /* 0x10F */
     &g_airBoltGadgetTypeInfo,                            /* 0x110 */
     &lbl_8053BF34,                                       /* 0x111 VehicleDataEnd */
-    &lbl_8054D978,                                       /* 0x112 Sonic */
-    &lbl_8054D99C,                                       /* 0x113 Tails */
-    &lbl_8054D9C0,                                       /* 0x114 Knuckles */
-    &lbl_8054D9E4,                                       /* 0x115 Amy */
-    &lbl_8054DA08,                                       /* 0x116 Rouge */
-    &lbl_8054DA2C,                                       /* 0x117 Omega */
-    &lbl_8054DA50,                                       /* 0x118 Vector */
-    &lbl_8054DA74,                                       /* 0x119 Espio */
-    &lbl_8054DA98,                                       /* 0x11A Maria */
-    &lbl_8054DABC,                                       /* 0x11B Charmy */
-    &lbl_8054DAE0,                                       /* 0x11C Eggman */
-    &lbl_8054DB04,                                       /* 0x11D DoomsEye */
+    &g_sonicGadgetTypeInfo,                              /* 0x112 Sonic */
+    &g_tailsGadgetTypeInfo,                              /* 0x113 Tails */
+    &g_knucklesGadgetTypeInfo,                           /* 0x114 Knuckles */
+    &g_amyGadgetTypeInfo,                                /* 0x115 Amy */
+    &g_rougeGadgetTypeInfo,                              /* 0x116 Rouge */
+    &g_omegaGadgetTypeInfo,                              /* 0x117 Omega */
+    &g_vectorGadgetTypeInfo,                             /* 0x118 Vector */
+    &g_espioGadgetTypeInfo,                              /* 0x119 Espio */
+    &g_mariaGadgetTypeInfo,                              /* 0x11A Maria */
+    &g_charmyGadgetTypeInfo,                             /* 0x11B Charmy */
+    &g_eggmanGadgetTypeInfo,                             /* 0x11C Eggman */
+    &g_doomsEyeGadgetTypeInfo,                           /* 0x11D DoomsEye */
     0,
 };
 

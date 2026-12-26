@@ -140,7 +140,7 @@ void EggGun::Finalize() {
 
 } // namespace Weapon
 
-GadgetTypeInfo lbl_80541E58 = {
+GadgetTypeInfo g_eggGunGadgetTypeInfo = {
     Weapon::EggGun::s_name,
     Weapon::EggGun::Initialize,
     Weapon::EggGun::Finalize,
@@ -155,7 +155,7 @@ GadgetTypeInfo lbl_80541E58 = {
 };
 
 /* The weapon kind description (layout in WeaponItem.h). */
-UnkWeaponDescription_8005B9D4 lbl_80541E7C = {
+UnkWeaponDescription_8005B9D4 g_eggGunDescription = {
     Weapon::EggGun::s_name,
     Weapon::EggGun::Create,
     Weapon::EggGun::CreateItem,
