@@ -29,30 +29,30 @@ static void ReleaseMemory(void *block) {
 }
 
 MotionSystem::MotionSystem() {
-    fn_804110EC(AllocateEventMemory, AllocateClearedEventMemory, ReleaseMemory);
-    fn_804116F8(new MatrixStack(100));
+    MotionSetAllocatorHooks(AllocateEventMemory, AllocateClearedEventMemory, ReleaseMemory);
+    MotionSetMatrixStack(new MatrixStack(100));
     MotionLibStartup();
     fn_804107C0(0x80, 0xA00, 0x100, 0x1400);
-    fn_804110EC(AllocateEtcMemory, AllocateClearedEtcMemory, ReleaseMemory);
+    MotionSetAllocatorHooks(AllocateEtcMemory, AllocateClearedEtcMemory, ReleaseMemory);
     MotionSetByteOrder(1);
 }
 
 MotionSystem::~MotionSystem() {
-    fn_804110EC(AllocateEventMemory, AllocateClearedEventMemory, ReleaseMemory);
+    MotionSetAllocatorHooks(AllocateEventMemory, AllocateClearedEventMemory, ReleaseMemory);
     fn_80410774();
     MotionLibShutdown();
-    delete lbl_805F13A8;
-    fn_804116F8(0);
-    fn_804110EC(0, 0, 0);
+    delete g_motionMatrixStack;
+    MotionSetMatrixStack(0);
+    MotionSetAllocatorHooks(0, 0, 0);
 }
 
 void MotionSystem::SetMemoryHeap(MemoryHeap heap) {
     switch (heap) {
     case HEAP_EVENT:
-        fn_804110EC(AllocateEventMemory, AllocateClearedEventMemory, ReleaseMemory);
+        MotionSetAllocatorHooks(AllocateEventMemory, AllocateClearedEventMemory, ReleaseMemory);
         break;
     default:
-        fn_804110EC(AllocateEtcMemory, AllocateClearedEtcMemory, ReleaseMemory);
+        MotionSetAllocatorHooks(AllocateEtcMemory, AllocateClearedEtcMemory, ReleaseMemory);
         break;
     }
 }

@@ -355,7 +355,7 @@ void BkChibiChaos::OnCommand(CharCommand &command) {
 static void ScaleChaosBody(_stMtnCallbackParam *data) {
     float size = *static_cast<float *>(data->argument);
     Vector3 scale(size, size, size);
-    MatrixStack *stack = lbl_805F13A8;
+    MatrixStack *stack = g_motionMatrixStack;
     stack->matrices[stack->top].Scale(scale);
 }
 
@@ -365,7 +365,7 @@ static void CopyNodePosition(_stMtnCallbackParam *data) {
     MotionTransform *transform =
         stMtnGetNodeTransform(static_cast<_stMtnPlayWork *>(data->argument), 0xBB8);
     Vector3 translation;
-    fn_804114D0(&translation, &transform->matrix);
+    MotionMatrixGetTranslation(&translation, &transform->matrix);
     data->matrix->values[0][3] = translation.x;
     data->matrix->values[1][3] = translation.y;
     data->matrix->values[2][3] = translation.z;

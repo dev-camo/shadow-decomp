@@ -112,7 +112,7 @@ static inline void ReleaseInstance(unsigned short id) {
                         } else {
                             aram->instances = instance->next;
                         }
-                        fn_804110FC(instance);
+                        MotionFree(instance);
                     }
                     return;
                 }
@@ -207,7 +207,7 @@ ResourceGroup *fn_80413538(ResourceGroup *group) {
     int index;
 
     converted = static_cast<AramResourceGroup *>(
-        fn_80411134(1, group->count * sizeof(ResourceSource) + sizeof(AramResourceGroup)));
+        MotionCalloc(1, group->count * sizeof(ResourceSource) + sizeof(AramResourceGroup)));
     if (converted == 0) {
         return group;
     }
@@ -243,7 +243,7 @@ ResourceGroup *fn_80413538(ResourceGroup *group) {
 
         converted->aramAddress = MotionAramAlloc(nameBytes + dataBytes);
         if (converted->aramAddress == 0) {
-            fn_804110FC(converted);
+            MotionFree(converted);
             return group;
         }
         MotionAramWrite(converted->aramAddress, nameBase, dataOffset);
@@ -303,7 +303,7 @@ ResourceGroup *fn_80413538(ResourceGroup *group) {
         AlignTransferSize(bytes);
         converted->aramAddress = MotionAramAlloc(bytes);
         if (converted->aramAddress == 0) {
-            fn_804110FC(converted);
+            MotionFree(converted);
             return group;
         }
         MotionAramWrite(converted->aramAddress, base, bytes);
@@ -314,7 +314,7 @@ ResourceGroup *fn_80413538(ResourceGroup *group) {
     converted->header.items = 0;
     converted->header.hasInstances = 1;
     converted->header.ownsGroup = 0;
-    converted->header.release = fn_804110FC;
+    converted->header.release = MotionFree;
 
     /* Turn the offsets in the sources into ARAM addresses (a records offset of 0 means no
      * records). */
@@ -341,7 +341,7 @@ ResourceGroup *fn_80413538(ResourceGroup *group) {
         if (release != 0) {
             release(group->items->data);
         }
-        fn_804110FC(group);
+        MotionFree(group);
     } else if (release != 0) {
         release(group);
     }
@@ -403,7 +403,7 @@ void fn_80413318(unsigned short id) {
         AlignTransferSize(recordsSize);
 
         /* Reserve one extra block to align the first transfer after the instance header. */
-        instance = static_cast<ResourceInstance *>(fn_80411134(
+        instance = static_cast<ResourceInstance *>(MotionCalloc(
             1, sizeof(ResourceInstance) + ARQ_DMA_ALIGNMENT + nameSize + dataSize + recordsSize));
         if (instance == 0) {
             return;
@@ -602,7 +602,7 @@ unsigned short fn_80412BFC(void *data, const char *path, void (*release)(void *)
 
     /* The original reserves four extra bytes when the name size is already aligned. */
     group = static_cast<ResourceGroup *>(
-        fn_80411134(1, size + (4 - size % 4) + sizeof(ResourceGroup) + sizeof(ResourceItem)));
+        MotionCalloc(1, size + (4 - size % 4) + sizeof(ResourceGroup) + sizeof(ResourceItem)));
     group->count = 1;
     group->ownsGroup = 1;
     group->release = release;
@@ -620,7 +620,7 @@ unsigned short fn_80412BFC(void *data, const char *path, void (*release)(void *)
         if (release != 0) {
             release(data);
         }
-        fn_804110FC(group);
+        MotionFree(group);
     }
     return id;
 }
@@ -639,7 +639,7 @@ static void ReleaseExpandedGroup(void *memory) {
     if (expanded->releaseImage != 0) {
         expanded->releaseImage(expanded->image);
     }
-    fn_804110FC(expanded);
+    MotionFree(expanded);
 }
 
 static ResourceGroup *ExpandGroupImage(void *image, void (*release)(void *)) {
@@ -658,7 +658,7 @@ static ResourceGroup *ExpandGroupImage(void *image, void (*release)(void *)) {
     }
 
     ExpandedResourceGroup *expanded = static_cast<ExpandedResourceGroup *>(
-        fn_80411134(1, sizeof(ExpandedResourceGroup) + header.count * sizeof(ResourceItem)));
+        MotionCalloc(1, sizeof(ExpandedResourceGroup) + header.count * sizeof(ResourceItem)));
     if (expanded == 0) {
         return 0;
     }
@@ -762,7 +762,7 @@ void fn_804129D4(unsigned short id) {
             while (instance != 0) {
                 ResourceInstance *next = instance->next;
 
-                fn_804110FC(instance);
+                MotionFree(instance);
                 instance = next;
             }
             if (s_queryMotionId >= group->firstId &&
@@ -785,7 +785,7 @@ void fn_804129D4(unsigned short id) {
             if (release != 0) {
                 release(group->items->data);
             }
-            fn_804110FC(group);
+            MotionFree(group);
         } else if (release != 0) {
             release(group);
         }
@@ -1242,7 +1242,7 @@ void fn_80411714(void) {
         for (instance = aram->instances; instance != 0;) {
             ResourceInstance *next = instance->next;
 
-            fn_804110FC(instance);
+            MotionFree(instance);
             instance = next;
         }
         aram->instances = 0;

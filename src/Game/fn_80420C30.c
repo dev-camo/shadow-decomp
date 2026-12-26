@@ -28,7 +28,7 @@ void MotionLibShutdown(void) {
 }
 
 void MotionLibStartup(void) {
-    fn_80415784();
+    MotionPlaybackInit();
     MotionAramStartup();
 }
 
@@ -63,8 +63,8 @@ void NameRegistryRelease(NameRegistry *registry, const char *name, unsigned int 
                 } else {
                     registry->first = entry->next;
                 }
-                fn_804110FC(entry->name);
-                fn_804110FC(entry);
+                MotionFree(entry->name);
+                MotionFree(entry);
             }
             return;
         }
@@ -81,7 +81,7 @@ unsigned int NameRegistryRegisterWithId(NameRegistry *registry, const char *name
     }
 
     if (registry->first == 0) {
-        entry = registry->first = fn_80411134(1, sizeof(NameRegistryEntry));
+        entry = registry->first = MotionCalloc(1, sizeof(NameRegistryEntry));
     } else {
         entry = registry->first;
         while (entry != 0) {
@@ -91,7 +91,7 @@ unsigned int NameRegistryRegisterWithId(NameRegistry *registry, const char *name
             }
             if (entry->next == 0) {
                 last = entry;
-                entry = fn_80411134(1, sizeof(NameRegistryEntry));
+                entry = MotionCalloc(1, sizeof(NameRegistryEntry));
                 break;
             }
             entry = entry->next;
@@ -100,7 +100,7 @@ unsigned int NameRegistryRegisterWithId(NameRegistry *registry, const char *name
 
     if (entry != 0) {
         entry->unknown08 = 0;
-        entry->name = fn_80411134(1, strlen(name) + 1);
+        entry->name = MotionCalloc(1, strlen(name) + 1);
         entry->next = 0;
         strcpy(entry->name, name);
         entry->id = id;
@@ -123,7 +123,7 @@ unsigned int NameRegistryRegister(NameRegistry *registry, const char *name) {
     }
 
     if (registry->first == 0) {
-        entry = registry->first = fn_80411134(1, sizeof(NameRegistryEntry));
+        entry = registry->first = MotionCalloc(1, sizeof(NameRegistryEntry));
     } else {
         entry = registry->first;
         while (entry != 0) {
@@ -133,7 +133,7 @@ unsigned int NameRegistryRegister(NameRegistry *registry, const char *name) {
             }
             if (entry->next == 0) {
                 last = entry;
-                entry = fn_80411134(1, sizeof(NameRegistryEntry));
+                entry = MotionCalloc(1, sizeof(NameRegistryEntry));
                 break;
             }
             entry = entry->next;
@@ -156,7 +156,7 @@ unsigned int NameRegistryRegister(NameRegistry *registry, const char *name) {
         }
 
         entry->unknown08 = 0;
-        entry->name = fn_80411134(1, strlen(name) + 1);
+        entry->name = MotionCalloc(1, strlen(name) + 1);
         entry->next = 0;
         entry->referenceCount = 1;
         strcpy(entry->name, name);
@@ -179,14 +179,14 @@ void NameRegistryDestroy(NameRegistry *registry) {
 
     for (entry = registry->first; entry != 0; entry = next) {
         next = entry->next;
-        fn_804110FC(entry->name);
-        fn_804110FC(entry);
+        MotionFree(entry->name);
+        MotionFree(entry);
     }
-    fn_804110FC(registry);
+    MotionFree(registry);
 }
 
 NameRegistry *NameRegistryCreate(void) {
-    NameRegistry *registry = fn_80411134(1, sizeof(NameRegistry));
+    NameRegistry *registry = MotionCalloc(1, sizeof(NameRegistry));
 
     if (registry != 0) {
         registry->first = 0;

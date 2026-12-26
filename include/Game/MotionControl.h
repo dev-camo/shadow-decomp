@@ -112,8 +112,8 @@ enum {
 #define MOTION_CONTROL_CALCMAT_SKIP 0x2
 /* MotionFinalizeStep combines the movements of the motions in a blend of the type TRANS. */
 #define MOTION_CONTROL_REFLECT_LASTMOVED 0x4
-/* Makes MotionEvaluateTracks truncate the current frame of the range it hands to fn_8041575C to a
- * whole number. */
+/* Makes MotionEvaluateTracks truncate the current frame of the range it hands to
+ * MotionPlaybackSetRange to a whole number. */
 #define MOTION_CONTROL_WHOLE_FRAMES 0x8
 /* Changes the player that stMtnPrepareBlendWithTarget takes (described there). */
 #define MOTION_CONTROL_PUSH_ALL 0x1000000

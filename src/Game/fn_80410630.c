@@ -140,7 +140,7 @@ void fn_804107EC(unsigned int id) {
                 if (release != 0) {
                     release(pack->entries.entries);
                 }
-                fn_804110FC(pack);
+                MotionFree(pack);
             } else if (release != 0) {
                 release(pack);
             }
@@ -177,7 +177,7 @@ unsigned int fn_804108F0(void *file, void (*release)(void *)) {
 /* Loads one entry that has no pack header, allocating a header for it; returns the id of the pack,
  * or 0. */
 unsigned int fn_804109C4(PackEntry *entry, void (*release)(void *)) {
-    PackFile *pack = fn_80411134(1, sizeof(PackFile));
+    PackFile *pack = MotionCalloc(1, sizeof(PackFile));
 
     pack->entryCount = 1;
     pack->ownsHeader = 1;
@@ -188,7 +188,7 @@ unsigned int fn_804109C4(PackEntry *entry, void (*release)(void *)) {
     pack->entries.entries = entry;
 
     if (!fn_80410A4C(pack)) {
-        fn_804110FC(pack);
+        MotionFree(pack);
         return 0;
     }
     return pack->id;

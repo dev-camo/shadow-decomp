@@ -1,7 +1,8 @@
 /* Transform helpers over the current matrix stack (the original file name is unknown; every name
- * here is inferred from the code). A null matrix stands for the matrix on top of the stack: most
- * helpers work on a copy of it and, when it is the destination, store the copy back
- * (fn_80411634 works on it in place).
+ * here is inferred from the code). For optional matrix arguments, a null pointer selects the top
+ * of the stack (MotionMatrixCopyUpper3x3's source and MotionMatrixMultiply's other are required
+ * inputs): most helpers work on a copy of the top matrix and, when it is the destination, store
+ * the copy back (MotionMatrixMultiply works on it in place).
  *
  * The definitions are in the order of the Xbox version, whose file has about 25 functions (0x3674A0
  * to 0x369AF0 in the North American release). Deferred inlining emits them in reverse; the linker
@@ -11,9 +12,9 @@
 
 /* Matching workaround: this object emits MatrixStack::GetTop after all its other functions, like an
  * ordinary function defined at the top of the file, and the calls from other files use this copy.
- * An inline function comes out right after its first user, here fn_8041116C. Yet the functions of
- * this and other files expand it, so its body is in the header. Revisit if another cause for the
- * position is found. */
+ * An inline function comes out right after its first user, here MotionMatrixNormalizeAxes. Yet
+ * the functions of this and other files expand it, so its body is in the header. Revisit if
+ * another cause for the position is found. */
 #ifdef SHADOW_MATCHING
 #define MATRIX_STACK_GET_TOP_INLINE
 #endif
@@ -21,35 +22,36 @@
 
 extern "C" {
 
-MatrixStack *lbl_805F13A8;
+MatrixStack *g_motionMatrixStack;
 
-void fn_804116F8(MatrixStack *stack) {
-    lbl_805F13A8 = stack;
+void MotionSetMatrixStack(MatrixStack *stack) {
+    g_motionMatrixStack = stack;
 }
 
-void fn_80411634(Matrix34 *result, const Matrix34 *base, const Matrix34 *other) {
+void MotionMatrixMultiply(Matrix34 *result, const Matrix34 *base, const Matrix34 *other) {
     if (result != 0) {
-        lbl_805F13A8->Push();
+        g_motionMatrixStack->Push();
         if (base != 0) {
-            *lbl_805F13A8->GetTop() = *base;
+            *g_motionMatrixStack->GetTop() = *base;
         }
-        lbl_805F13A8->GetTop()->Multiply(*other);
-        *result = *lbl_805F13A8->GetTop();
-        lbl_805F13A8->Pop();
+        g_motionMatrixStack->GetTop()->Multiply(*other);
+        *result = *g_motionMatrixStack->GetTop();
+        g_motionMatrixStack->Pop();
     } else {
         if (base != 0) {
-            *lbl_805F13A8->GetTop() = *base;
+            *g_motionMatrixStack->GetTop() = *base;
         }
-        lbl_805F13A8->GetTop()->Multiply(*other);
+        g_motionMatrixStack->GetTop()->Multiply(*other);
     }
 }
 
-void fn_8041157C(Vector3 *destination, const Matrix34 *matrix, const Vector3 *vector) {
+void MotionMatrixTransformDirection(Vector3 *destination, const Matrix34 *matrix,
+                                    const Vector3 *vector) {
     Vector3 output;
     Matrix34 top;
 
     if (matrix == 0) {
-        top = *lbl_805F13A8->GetTop();
+        top = *g_motionMatrixStack->GetTop();
         matrix = &top;
     }
 
@@ -63,27 +65,27 @@ void fn_8041157C(Vector3 *destination, const Matrix34 *matrix, const Vector3 *ve
     *destination = output;
 }
 
-void fn_80411548(Vector3 *destination, const Vector3 *left, const Vector3 *right) {
+void MotionVectorAdd(Vector3 *destination, const Vector3 *left, const Vector3 *right) {
     destination->x = left->x + right->x;
     destination->y = left->y + right->y;
     destination->z = left->z + right->z;
 }
 
-void fn_804114D0(Vector3 *translation, const Matrix34 *matrix) {
+void MotionMatrixGetTranslation(Vector3 *translation, const Matrix34 *matrix) {
     if (matrix != 0) {
         translation->x = matrix->values[0][3];
         translation->y = matrix->values[1][3];
         translation->z = matrix->values[2][3];
     } else {
         Matrix34 top;
-        top = *lbl_805F13A8->GetTop();
+        top = *g_motionMatrixStack->GetTop();
         translation->x = top.values[0][3];
         translation->y = top.values[1][3];
         translation->z = top.values[2][3];
     }
 }
 
-void fn_804113E8(Matrix34 *destination, const Matrix34 *source) {
+void MotionMatrixCopyUpper3x3(Matrix34 *destination, const Matrix34 *source) {
     Matrix34 top;
 
     if (destination != 0) {
@@ -97,7 +99,7 @@ void fn_804113E8(Matrix34 *destination, const Matrix34 *source) {
         destination->values[1][2] = source->values[1][2];
         destination->values[2][2] = source->values[2][2];
     } else {
-        top = *lbl_805F13A8->GetTop();
+        top = *g_motionMatrixStack->GetTop();
         top.values[0][0] = source->values[0][0];
         top.values[1][0] = source->values[1][0];
         top.values[2][0] = source->values[2][0];
@@ -107,15 +109,15 @@ void fn_804113E8(Matrix34 *destination, const Matrix34 *source) {
         top.values[0][2] = source->values[0][2];
         top.values[1][2] = source->values[1][2];
         top.values[2][2] = source->values[2][2];
-        *lbl_805F13A8->GetTop() = top;
+        *g_motionMatrixStack->GetTop() = top;
     }
 }
 
-void fn_80411328(Vector3 *scale, const Matrix34 *matrix) {
+void MotionMatrixGetScale(Vector3 *scale, const Matrix34 *matrix) {
     Matrix34 top;
 
     if (matrix == 0) {
-        top = *lbl_805F13A8->GetTop();
+        top = *g_motionMatrixStack->GetTop();
         matrix = &top;
     }
 
@@ -130,18 +132,18 @@ void fn_80411328(Vector3 *scale, const Matrix34 *matrix) {
                          matrix->values[2][2] * matrix->values[2][2]);
 }
 
-void fn_8041116C(Matrix34 *destination, const Matrix34 *source) {
+void MotionMatrixNormalizeAxes(Matrix34 *destination, const Matrix34 *source) {
     Matrix34 sourceTop;
     Matrix34 destinationTop;
     Matrix34 *result;
     float length;
 
     if (source == 0) {
-        sourceTop = *lbl_805F13A8->GetTop();
+        sourceTop = *g_motionMatrixStack->GetTop();
         source = &sourceTop;
     }
     if (destination == 0) {
-        destinationTop = *lbl_805F13A8->GetTop();
+        destinationTop = *g_motionMatrixStack->GetTop();
         result = &destinationTop;
     } else {
         result = destination;
@@ -184,7 +186,7 @@ void fn_8041116C(Matrix34 *destination, const Matrix34 *source) {
     }
 
     if (destination == 0) {
-        *lbl_805F13A8->GetTop() = *result;
+        *g_motionMatrixStack->GetTop() = *result;
     }
 }
 }
