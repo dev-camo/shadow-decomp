@@ -34,7 +34,7 @@ found:
 }
 
 /* Plays the player's sequence up to the current frame time */
-void fn_8043FF5C(GcaxPlayer *player) {
+void gcaxSndSeqUpdate(GcaxPlayer *player) {
     GcaxSequence *seq;
     u8 *cursor;
     u8 *next;
@@ -174,7 +174,7 @@ done:
 }
 
 /* Starts song song (the top byte of its entry) of the sound data of bank bank */
-s32 fn_8043FDF8(GcaxPlayer *player, s32 bank, s32 song, s32 priority) {
+s32 gcaxSndSeqStart(GcaxPlayer *player, s32 bank, s32 song, s32 priority) {
     u8 *midi;
     u32 *table;
     u32 *entry;
@@ -228,7 +228,7 @@ found:
 }
 
 /* Stops the player's sequence: silences its notes and clears the sequence state */
-s32 fn_8043FD70(GcaxPlayer *player) {
+s32 gcaxSndSeqStop(GcaxPlayer *player) {
     BOOL enabled;
 
     if (!(player->flags & GCAX_PLAYER_IN_USE)) {
@@ -246,7 +246,7 @@ s32 fn_8043FD70(GcaxPlayer *player) {
 }
 
 /* Pauses the player: its sequence stops advancing and its notes stop */
-void fn_8043FC98(GcaxPlayer *player) {
+void gcaxSndSeqPause(GcaxPlayer *player) {
     BOOL enabled;
 
     if (!(player->flags & GCAX_PLAYER_IN_USE)) {
@@ -271,7 +271,7 @@ void fn_8043FC98(GcaxPlayer *player) {
 }
 
 /* Resumes a paused player, moving its sequence times past the pause */
-void fn_8043FB58(GcaxPlayer *player) {
+void gcaxSndSeqResume(GcaxPlayer *player) {
     BOOL enabled;
 
     if (!(player->flags & GCAX_PLAYER_IN_USE)) {

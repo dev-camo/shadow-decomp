@@ -18,7 +18,7 @@ static void *lbl_805F1400; /* the work area allocation */
 
 /* Allocates the work area (unless the caller supplies one), puts the sound heap after it and sets
  * the default aux effect parameters */
-void fn_8043E9C4(void *buffer, u32 size) {
+void gcaxSndInitWork(void *buffer, u32 size) {
     void *memory;
     BOOL enabled = OSDisableInterrupts();
     u8 *heap;
@@ -91,7 +91,7 @@ static void gcaxSndShutdownEffects(void) {
 }
 
 /* Sets up the voices and the aux effects */
-void fn_8043E950(void) {
+void gcaxSndInitVoicesAndEffects(void) {
     fn_8043D61C();
     AXFXSetHooks(gcaxSndMalloc, fn_8043ACE8);
     gcaxSndInitEffects();
@@ -129,10 +129,10 @@ static void gcaxSndNewBanks(void) {
 /* Sets up the library: the work area and sound heap in size bytes of buffer (allocated when
  * NULL), maxVoices voices and aramSize bytes of ARAM, starting with 0x500 bytes of silence and
  * the default ARAM banks */
-s32 fn_8043E6F4(void *buffer, s32 maxVoices, u32 size, u32 aramSize) {
+s32 gcaxSndStartup(void *buffer, s32 maxVoices, u32 size, u32 aramSize) {
     u8 *silence;
 
-    fn_8043E9C4(buffer, size);
+    gcaxSndInitWork(buffer, size);
     lbl_805F1404->size = sizeof(GcaxWork);
     lbl_805F1404->field_0x2C = 0.0f;
     lbl_805F1404->arqOwner = 15;
@@ -153,14 +153,14 @@ s32 fn_8043E6F4(void *buffer, s32 maxVoices, u32 size, u32 aramSize) {
     lbl_805F1404->field_0x13A44 = 1.0f;
     gcaxSndNewBanks();
     lbl_805F1404->field_0x44 = 1;
-    fn_8043E950();
+    gcaxSndInitVoicesAndEffects();
     lbl_805F1404->active = 1;
     return 0;
 }
 
 /* Shuts the library down: stops the frame updates and the aux effects and frees the work area
  * (unless the caller supplied it) and the ARAM */
-void fn_8043E624(void) {
+void gcaxSndShutdown(void) {
     BOOL enabled;
     u32 length;
 
@@ -185,7 +185,7 @@ void fn_8043E624(void) {
 }
 
 /* The frame update: player messages, fades, voice updates and finished notes of every player */
-void fn_8043E494(void) {
+void gcaxSndUpdateFrame(void) {
     int i;
 
     if (lbl_805F1404 == NULL || lbl_805F1404->active == 0) {
@@ -203,7 +203,7 @@ void fn_8043E494(void) {
     lbl_805F1404->numVoices = fn_8043D49C();
     for (i = 0; i < GCAX_PLAYERS; i++) {
         if (lbl_805F1404->players[i].flags & GCAX_PLAYER_IN_USE) {
-            fn_8043FF5C(&lbl_805F1404->players[i]);
+            gcaxSndSeqUpdate(&lbl_805F1404->players[i]);
             fn_8043DD14(&lbl_805F1404->players[i]);
         }
         fn_8043D99C(&lbl_805F1404->players[i]);
@@ -217,12 +217,12 @@ void fn_8043E494(void) {
     gcaxSndUnlock();
 }
 
-void fn_8043E47C(s32 mono) {
+void gcaxSndSetMonoMix(s32 mono) {
     lbl_805F1404->monoMix = mono ? TRUE : FALSE;
 }
 
 /* Sets the AX mode: 0 stereo, else Dolby Pro Logic II */
-void fn_8043E430(s32 surround) {
+void gcaxSndSetSurroundMode(s32 surround) {
     lbl_805F1404->auxMix = surround ? TRUE : FALSE;
     if (surround) {
         AXSetMode(2);
@@ -232,19 +232,19 @@ void fn_8043E430(s32 surround) {
 }
 
 /* The AX frame callback. With inCallback set, the frame update runs with interrupts enabled. */
-void fn_8043E394(void) {
+void gcaxSndAxCallback(void) {
     if (lbl_805F1404 != NULL && lbl_805F1404->inCallback) {
         lbl_805F1404->callbackCount++;
         OSEnableInterrupts();
         if (lbl_805F1404 != NULL && lbl_805F1404->active != 0) {
-            fn_8043E494();
+            gcaxSndUpdateFrame();
             lbl_805F1404->frames++;
         }
         OSDisableInterrupts();
         MIXUpdateSettings();
     } else {
         if (lbl_805F1404 != NULL && lbl_805F1404->active != 0) {
-            fn_8043E494();
+            gcaxSndUpdateFrame();
         }
         MIXUpdateSettings();
     }
@@ -252,7 +252,7 @@ void fn_8043E394(void) {
 
 /* Puts an effect on an aux bus (0: A, 1: B): 0 none, 1 standard reverb, 2 high-quality reverb,
  * 3 chorus, 4 delay */
-void fn_8043E2B4(s32 bus, s32 effect) {
+void gcaxSndSetAuxEffect(s32 bus, s32 effect) {
     GcaxAuxCallback callback;
     void *context;
 

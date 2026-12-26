@@ -368,11 +368,11 @@ typedef struct GcaxWork {
 } GcaxWork;
 CHECK_SIZEOF(GcaxWork, 0x14470);
 
-/* A MIDI message (type and member names inferred): fn_8043F41C fills its four bytes and
- * fn_8043F35C queues the first three with a priority. The members' types follow from these two:
- * with a status of type u8, fn_8043F41C would set up its argument list in another order (USA
- * (GUPE8P) 0x8043F4F8 to 0x8043F508), and fn_8043F35C would mask a data1 of type char
- * (0x8043F3EC). */
+/* A MIDI message (type and member names inferred): gcaxSndBuildMidiMessage fills its four bytes
+ * and gcaxSndSendMidiMessage queues the first three with a priority. The members' types follow
+ * from these two: with a status of type u8, gcaxSndBuildMidiMessage would set up its argument
+ * list in another order (USA (GUPE8P) 0x8043F4F8 to 0x8043F508), and gcaxSndSendMidiMessage
+ * would mask a data1 of type char (0x8043F3EC). */
 typedef struct GcaxMidiMessage {
     /* 0x0 */ char status;
     /* 0x1 */ u8 data1;
@@ -496,61 +496,61 @@ void fn_8043E088(GcaxPlayer *player);
 GcaxPlayer *fn_8043E0E8(void);
 void fn_8043E228(GcaxPlayer *player, int channel);
 
-/* setup and frame update (Game/fn_8043E2B4.c) */
-void fn_8043E2B4(s32 bus, s32 effect);
-void fn_8043E394(void);
-void fn_8043E430(s32 surround);
-void fn_8043E47C(s32 mono);
-void fn_8043E494(void);
-void fn_8043E624(void);
-s32 fn_8043E6F4(void *buffer, s32 maxVoices, u32 size, u32 aramSize);
-void fn_8043E950(void);
-void fn_8043E9C4(void *buffer, u32 size);
+/* setup and frame update (Game/fn_8043E2B4.c; names inferred) */
+void gcaxSndSetAuxEffect(s32 bus, s32 effect);
+void gcaxSndAxCallback(void);
+void gcaxSndSetSurroundMode(s32 surround);
+void gcaxSndSetMonoMix(s32 mono);
+void gcaxSndUpdateFrame(void);
+void gcaxSndShutdown(void);
+s32 gcaxSndStartup(void *buffer, s32 maxVoices, u32 size, u32 aramSize);
+void gcaxSndInitVoicesAndEffects(void);
+void gcaxSndInitWork(void *buffer, u32 size);
 
-/* API entry points (Game/fn_8043EBFC.c). The checked entry points take opaque player and load
- * request handles.
+/* API entry points (Game/fn_8043EBFC.c; names inferred, fn_8043EF48 kept as placeholder because
+ * its body only returns 0). The checked entry points take opaque player and load request handles.
  *
- * fn_8043EF48, fn_8043F240, fn_8043F284 and fn_8043FB24 do not read the parameters named arg and
- * fn_8043EF48 does not read its handle either; the parameters are known from Game/AudioGCN.cpp,
- * which passes them (their types are inferred from the values it passes).
+ * fn_8043EF48, gcaxSndEnableAuxAReverb, gcaxSndUpdateLockedEx and gcaxSndInit do not read the
+ * parameters named arg and fn_8043EF48 does not read its handle either; the parameters are known
+ * from Game/AudioGCN.cpp, which passes them (their types are inferred from the values it passes).
  *
  * Game/AudioGCN.cpp's calls sign-extend the s8 and s16 values they pass. The compiler does that
  * for a conversion to another type and not for a value passed as its own type, so either the
- * parameter or the argument has another type. fn_8043EE74's steps has 16 bits in the RC1 prototype
- * (disc ID GUPP8P, 0x8043C300) and is extended there as well, so that argument is an int. The
- * plain char parameters are inferred from the same rule. */
-s32 fn_8043EBFC(void);
-s32 fn_8043EC3C(void *handle);
-s32 fn_8043ECDC(void *handle);
-s32 fn_8043ED7C(void *handle, char volume, s32 time);
-s32 fn_8043EE74(void *handle, s16 steps, s32 time);
+ * parameter or the argument has another type. gcaxSndFadePitch's steps has 16 bits in the RC1
+ * prototype (disc ID GUPP8P, 0x8043C300) and is extended there as well, so that argument is an
+ * int. The plain char parameters are inferred from the same rule. */
+s32 gcaxSndQuit(void);
+s32 gcaxSndResumePlayer(void *handle);
+s32 gcaxSndPausePlayer(void *handle);
+s32 gcaxSndFadeVolume(void *handle, char volume, s32 time);
+s32 gcaxSndFadePitch(void *handle, s16 steps, s32 time);
 s32 fn_8043EF48(void *handle, char arg1, s32 arg2);
-s32 fn_8043EF50(void *handle);
-s32 fn_8043EFF0(void *handle, char bank, char song, char priority);
-s32 fn_8043F0D4(void);
-s32 fn_8043F13C(void *handle);
-s32 fn_8043F1FC(void);
-s32 fn_8043F240(s32 arg0, s32 arg1);
-s32 fn_8043F284(s32 arg0);
-s32 fn_8043F2F0(void);
-s32 fn_8043F35C(void *handle, GcaxMidiMessage *msg, char priority);
-s32 fn_8043F41C(void *handle, GcaxMidiMessage *msg, u8 status, ...);
-s32 fn_8043F5AC(void);
-s32 fn_8043F60C(void *handle);
-s32 fn_8043F6AC(void **out);
-s32 fn_8043F70C(void *handle);
-s32 fn_8043F8C4(void *handle);
-s32 fn_8043F980(void *handle, u8 *file, u32 arg2, GcaxCallback callback, void *arg);
-s32 fn_8043FA20(void **out);
-s32 fn_8043FAB0(s32 mode);
-s32 fn_8043FB24(void *buffer, s32 arg1, s32 arg2);
+s32 gcaxSndStopSequence(void *handle);
+s32 gcaxSndStartSequence(void *handle, char bank, char song, char priority);
+s32 gcaxSndResetAllChannels(void);
+s32 gcaxSndResetPlayerChannels(void *handle);
+s32 gcaxSndDisableAuxAEffect(void);
+s32 gcaxSndEnableAuxAReverb(s32 arg0, s32 arg1);
+s32 gcaxSndUpdateLockedEx(s32 arg0);
+s32 gcaxSndUpdateLocked(void);
+s32 gcaxSndSendMidiMessage(void *handle, GcaxMidiMessage *msg, char priority);
+s32 gcaxSndBuildMidiMessage(void *handle, GcaxMidiMessage *msg, u8 status, ...);
+s32 gcaxSndCloseAllPlayers(void);
+s32 gcaxSndClosePlayer(void *handle);
+s32 gcaxSndOpenPlayer(void **out);
+s32 gcaxSndLoadBankList(void *handle);
+s32 gcaxSndCloseLoad(void *handle);
+s32 gcaxSndSetLoadData(void *handle, u8 *file, u32 arg2, GcaxCallback callback, void *arg);
+s32 gcaxSndOpenLoad(void **out);
+s32 gcaxSndSetMixMode(s32 mode);
+s32 gcaxSndInit(void *buffer, s32 arg1, s32 arg2);
 
-/* sequence playback (Game/fn_8043FB58.c) */
-void fn_8043FB58(GcaxPlayer *player);
-void fn_8043FC98(GcaxPlayer *player);
-s32 fn_8043FD70(GcaxPlayer *player);
-s32 fn_8043FDF8(GcaxPlayer *player, s32 bank, s32 song, s32 priority);
-void fn_8043FF5C(GcaxPlayer *player);
+/* sequence playback (Game/fn_8043FB58.c; names inferred) */
+void gcaxSndSeqResume(GcaxPlayer *player);
+void gcaxSndSeqPause(GcaxPlayer *player);
+s32 gcaxSndSeqStop(GcaxPlayer *player);
+s32 gcaxSndSeqStart(GcaxPlayer *player, s32 bank, s32 song, s32 priority);
+void gcaxSndSeqUpdate(GcaxPlayer *player);
 
 /* gcaxSndLock and gcaxSndUnlock hold off the frame update while the caller changes shared state.
  * Their names are inferred. The RC1 prototype (disc ID GUPP8P), which keeps nearly all other
