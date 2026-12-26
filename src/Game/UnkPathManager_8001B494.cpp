@@ -52,9 +52,9 @@ void UnkPathManager_8001B494::LoadPaths(UnkPathPoints_80016AAC **pointsList) {
 }
 
 /* Rotation-order helper (behaviour inferred). */
-extern "C" void fn_8001E070(Matrix34 *matrix, const UnkRotation3 *rotation, int order) {
+extern "C" void fn_8001E070(Matrix34 *matrix, const UnkRotation3 *rotation, RotateOrder order) {
     switch (order) {
-    case 0:
+    case ROTATE_ORDER_XYZ:
         if (rotation->z != 0.0f) {
             *matrix *= Matrix34::RotationZ(rotation->z);
         }
@@ -65,7 +65,7 @@ extern "C" void fn_8001E070(Matrix34 *matrix, const UnkRotation3 *rotation, int 
             *matrix *= Matrix34::RotationX(rotation->x);
         }
         break;
-    case 1:
+    case ROTATE_ORDER_YXZ:
         if (rotation->z != 0.0f) {
             *matrix *= Matrix34::RotationZ(rotation->z);
         }
@@ -76,7 +76,7 @@ extern "C" void fn_8001E070(Matrix34 *matrix, const UnkRotation3 *rotation, int 
             *matrix *= Matrix34::RotationY(rotation->y);
         }
         break;
-    case 2:
+    case ROTATE_ORDER_ZXY:
         if (rotation->y != 0.0f) {
             *matrix *= Matrix34::RotationY(rotation->y);
         }
@@ -92,7 +92,7 @@ extern "C" void fn_8001E070(Matrix34 *matrix, const UnkRotation3 *rotation, int 
 
 void UnkPathManager_8001B494::LoadTransformedPath(const UnkPathPoints_80016AAC *resource,
                                                   const Vector3 *position, UnkRotation3 rotation,
-                                                  int rotationOrder, PathCtrl *path,
+                                                  RotateOrder rotateOrder, PathCtrl *path,
                                                   const Plane &mirror) {
     /* The record and its points share one block; the points follow the record. */
     UnkPathPoints_80016AAC *points = static_cast<UnkPathPoints_80016AAC *>(AllocateMemory(
@@ -108,7 +108,7 @@ void UnkPathManager_8001B494::LoadTransformedPath(const UnkPathPoints_80016AAC *
     Matrix34 reflection;
     Matrix34 flip;
     Matrix34 placement = Matrix34::Translation(*position);
-    fn_8001E070(&placement, &rotation, rotationOrder);
+    fn_8001E070(&placement, &rotation, rotateOrder);
     bool hasMirror = mirror.normal.x != lbl_805E07A0.x || mirror.normal.y != lbl_805E07A0.y ||
                      mirror.normal.z != lbl_805E07A0.z;
     if (hasMirror) {
@@ -132,7 +132,7 @@ void UnkPathManager_8001B494::LoadTransformedPath(const UnkPathPoints_80016AAC *
     }
     for (int i = 0; i < points->count; i++, source++, destination++) {
         Matrix34 transform;
-        fn_800193B8(&transform, &source->rotation, 1);
+        fn_800193B8(&transform, &source->rotation, ROTATE_ORDER_YXZ);
         transform = placement * Matrix34::Translation(fn_800169F8(&source->position)) * transform;
         destination->position = ToRwV3d(fn_800496F8(transform));
         if (mirrored) {
@@ -191,14 +191,14 @@ void UnkPathManager_8001B494::LoadTransformedPath(const UnkPathPoints_80016AAC *
 
 void UnkPathManager_8001B494::LoadTransformedPaths(
     const UnkPathPoints_80016AAC *const *resources, const Vector3 *position, UnkRotation3 rotation,
-    int rotationOrder, PathCtrl *path, const Plane &mirror,
+    RotateOrder rotateOrder, PathCtrl *path, const Plane &mirror,
     bool (*filter)(const UnkPathFilterRecord_8001CDA0 *record), int arg8) {
     const UnkPathPoints_80016AAC *resource;
     const UnkPathPoints_80016AAC *const *cursor = resources;
     while ((resource = *cursor++) != 0) {
         UnkPathFilterRecord_8001CDA0 record = {resource->field_0xC, arg8};
         if (filter == 0 || filter(&record)) {
-            LoadTransformedPath(resource, position, rotation, rotationOrder, path, mirror);
+            LoadTransformedPath(resource, position, rotation, rotateOrder, path, mirror);
         }
     }
     LinkList::iterator it;

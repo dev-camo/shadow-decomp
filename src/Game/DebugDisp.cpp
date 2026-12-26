@@ -218,12 +218,12 @@ void DrawDebugSphere(const Vector3 &center, const ColorARGB &color, float radius
 }
 
 void DrawDebugBox(const Vector3 &center, const Vector3 &halfSize, const UnkRotation3 &rotation,
-                  int order) {
+                  RotateOrder order) {
     DrawDebugBox(center, halfSize, rotation, g_defaultDebugColor, order);
 }
 
 void DrawDebugBox(const Vector3 &center, const Vector3 &halfSize, const UnkRotation3 &rotation,
-                  const ColorARGB &color, int order) {
+                  const ColorARGB &color, RotateOrder order) {
     if (color.alpha == 0xFF) {
         s_opaqueQueue.push_front(new DebugDispBox(center, halfSize, rotation, color, order));
     } else {
@@ -231,13 +231,13 @@ void DrawDebugBox(const Vector3 &center, const Vector3 &halfSize, const UnkRotat
     }
 }
 
-void DrawDebugCapsule(const Vector3 &center, const UnkRotation3 &rotation, int order,
+void DrawDebugCapsule(const Vector3 &center, const UnkRotation3 &rotation, RotateOrder order,
                       float halfLength, float radius) {
     DrawDebugCapsule(center, rotation, g_defaultDebugColor, order, halfLength, radius);
 }
 
 void DrawDebugCapsule(const Vector3 &center, const UnkRotation3 &rotation, const ColorARGB &color,
-                      int order, float halfLength, float radius) {
+                      RotateOrder order, float halfLength, float radius) {
     if (color.alpha == 0xFF) {
         s_opaqueQueue.push_front(
             new DebugDispCapsule(center, rotation, color, order, halfLength, radius));
@@ -247,13 +247,13 @@ void DrawDebugCapsule(const Vector3 &center, const UnkRotation3 &rotation, const
     }
 }
 
-void DrawDebugCylinder(const Vector3 &center, const UnkRotation3 &rotation, int order,
+void DrawDebugCylinder(const Vector3 &center, const UnkRotation3 &rotation, RotateOrder order,
                        float halfLength, float radius) {
     DrawDebugCylinder(center, rotation, g_defaultDebugColor, order, halfLength, radius);
 }
 
 void DrawDebugCylinder(const Vector3 &center, const UnkRotation3 &rotation, const ColorARGB &color,
-                       int order, float halfLength, float radius) {
+                       RotateOrder order, float halfLength, float radius) {
     if (color.alpha == 0xFF) {
         s_opaqueQueue.push_front(
             new DebugDispCylinder(center, rotation, color, order, halfLength, radius));

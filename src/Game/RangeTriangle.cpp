@@ -102,7 +102,8 @@ bool RangeTriangle::UnkSlot16(RangeBase *other) {
 
 void RangeTriangle::UnkSlot20() {}
 
-void RangeTriangle::UnkSlot18(const Vector3 *position, const UnkRotation3 *rotation, int arg2) {}
+void RangeTriangle::UnkSlot18(const Vector3 *position, const UnkRotation3 *rotation,
+                              RotateOrder order) {}
 
 void RangeTriangle::UnkSlot19(const Matrix34 *matrix) {}
 

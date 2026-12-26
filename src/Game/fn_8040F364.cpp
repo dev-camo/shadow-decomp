@@ -15,22 +15,22 @@ using Sonicteam::System::Geometry::Line;
 
 extern "C" {
 
-Quat fn_804102F4(const UnkRotation3 *rotation, int order) {
+Quat fn_804102F4(const UnkRotation3 *rotation, RotateOrder order) {
     Matrix34 matrix;
     matrix = lbl_805E0720;
 
     switch (order) {
-    case 0:
+    case ROTATE_ORDER_XYZ:
         matrix.RotateZ(rotation->z);
         matrix.RotateY(rotation->y);
         matrix.RotateX(rotation->x);
         break;
-    case 1:
+    case ROTATE_ORDER_YXZ:
         matrix.RotateZ(rotation->z);
         matrix.RotateX(rotation->x);
         matrix.RotateY(rotation->y);
         break;
-    case 2:
+    case ROTATE_ORDER_ZXY:
         matrix.RotateY(rotation->y);
         matrix.RotateX(rotation->x);
         matrix.RotateZ(rotation->z);
@@ -43,12 +43,13 @@ Quat fn_804102F4(const UnkRotation3 *rotation, int order) {
     return Quat(Quat::FromMatrix(matrix));
 }
 
-/* Every order except 2 gives the zero vector; cases 0 and 1 are empty in the original. */
-UnkRotation3 fn_80410204(const Quat &quaternion, int order) {
+/* Every order except ROTATE_ORDER_ZXY gives the zero vector; the cases of the other two are empty
+ * in the original. */
+UnkRotation3 fn_80410204(const Quat &quaternion, RotateOrder order) {
     Matrix34 matrix(Matrix34::Rotation(quaternion));
 
     switch (order) {
-    case 2: {
+    case ROTATE_ORDER_ZXY: {
         Vector3 rotatedUp;
         Vector3 rotatedForward;
         rotatedUp = matrix * Vector3(0.0f, 1.0f, 0.0f);
@@ -57,30 +58,30 @@ UnkRotation3 fn_80410204(const Quat &quaternion, int order) {
 
         return fn_8040F364(rotatedForward, rotatedUp);
     }
-    case 0:
-    case 1:
+    case ROTATE_ORDER_XYZ:
+    case ROTATE_ORDER_YXZ:
         break;
     }
     return UnkRotation3(0.0f, 0.0f, 0.0f);
 }
 
-Vector3 fn_80410098(const Vector3 &vector, const UnkRotation3 *rotation, int order) {
+Vector3 fn_80410098(const Vector3 &vector, const UnkRotation3 *rotation, RotateOrder order) {
     Vector3 rotated = vector;
 
     switch (order) {
-    case 0: {
+    case ROTATE_ORDER_XYZ: {
         rotated = RotateX(rotated, rotation->x);
         rotated = RotateY(rotated, rotation->y);
         rotated = RotateZ(rotated, rotation->z);
         break;
     }
-    case 1: {
+    case ROTATE_ORDER_YXZ: {
         rotated = RotateY(rotated, rotation->y);
         rotated = RotateX(rotated, rotation->x);
         rotated = RotateZ(rotated, rotation->z);
         break;
     }
-    case 2: {
+    case ROTATE_ORDER_ZXY: {
         rotated = RotateZ(rotated, rotation->z);
         rotated = RotateX(rotated, rotation->x);
         rotated = RotateY(rotated, rotation->y);
@@ -91,22 +92,22 @@ Vector3 fn_80410098(const Vector3 &vector, const UnkRotation3 *rotation, int ord
     return rotated;
 }
 
-Matrix34 fn_8040FFBC(const Matrix34 &matrix, const UnkRotation3 *rotation, int order) {
+Matrix34 fn_8040FFBC(const Matrix34 &matrix, const UnkRotation3 *rotation, RotateOrder order) {
     Matrix34 rotated;
     rotated = matrix;
 
     switch (order) {
-    case 0:
+    case ROTATE_ORDER_XYZ:
         rotated.RotateZ(rotation->z);
         rotated.RotateY(rotation->y);
         rotated.RotateX(rotation->x);
         break;
-    case 1:
+    case ROTATE_ORDER_YXZ:
         rotated.RotateZ(rotation->z);
         rotated.RotateX(rotation->x);
         rotated.RotateY(rotation->y);
         break;
-    case 2:
+    case ROTATE_ORDER_ZXY:
         rotated.RotateY(rotation->y);
         rotated.RotateX(rotation->x);
         rotated.RotateZ(rotation->z);
@@ -116,22 +117,22 @@ Matrix34 fn_8040FFBC(const Matrix34 &matrix, const UnkRotation3 *rotation, int o
     return rotated;
 }
 
-Matrix34 fn_8040FEBC(const Matrix34 *matrix, const UnkRotation3 *rotation, int order) {
+Matrix34 fn_8040FEBC(const Matrix34 *matrix, const UnkRotation3 *rotation, RotateOrder order) {
     Matrix34 rotated;
     rotated = *matrix;
 
     switch (order) {
-    case 0:
+    case ROTATE_ORDER_XYZ:
         rotated.RotateX(-rotation->x);
         rotated.RotateY(-rotation->y);
         rotated.RotateZ(-rotation->z);
         break;
-    case 1:
+    case ROTATE_ORDER_YXZ:
         rotated.RotateY(-rotation->y);
         rotated.RotateX(-rotation->x);
         rotated.RotateZ(-rotation->z);
         break;
-    case 2:
+    case ROTATE_ORDER_ZXY:
         rotated.RotateZ(-rotation->z);
         rotated.RotateX(-rotation->x);
         rotated.RotateY(-rotation->y);
@@ -285,11 +286,11 @@ Vector2 fn_8040F664(const Vector3 &direction) {
     return rotation;
 }
 
-UnkRotation3 fn_8040F5F4(const Vector3 *forward, const Vector3 *up, int order) {
+UnkRotation3 fn_8040F5F4(const Vector3 *forward, const Vector3 *up, RotateOrder order) {
     switch (order) {
-    case 0:
+    case ROTATE_ORDER_XYZ:
         return fn_8040F450(forward, up);
-    case 2:
+    case ROTATE_ORDER_ZXY:
         return fn_8040F364(*forward, *up);
     default:
         return UnkRotation3(0.0f, 0.0f, 0.0f);

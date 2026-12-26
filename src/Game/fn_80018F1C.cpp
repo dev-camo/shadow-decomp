@@ -425,10 +425,10 @@ void SonicteamUSA::System::PathData::BuildCumulativeDistances() {
     }
 }
 
-void fn_800193B8(Matrix34 *matrix, const UnkRotation3 *rotation, int order) {
+void fn_800193B8(Matrix34 *matrix, const UnkRotation3 *rotation, RotateOrder order) {
     bool rotated = false;
     switch (order) {
-    case 0:
+    case ROTATE_ORDER_XYZ:
         if (rotation->z != 0.0f) {
             *matrix = Matrix34::RotationZ(rotation->z);
             rotated = true;
@@ -451,7 +451,7 @@ void fn_800193B8(Matrix34 *matrix, const UnkRotation3 *rotation, int order) {
             *matrix = lbl_805E0720;
         }
         break;
-    case 1:
+    case ROTATE_ORDER_YXZ:
         if (rotation->z != 0.0f) {
             *matrix = Matrix34::RotationZ(rotation->z);
             rotated = true;
@@ -474,7 +474,7 @@ void fn_800193B8(Matrix34 *matrix, const UnkRotation3 *rotation, int order) {
             *matrix = lbl_805E0720;
         }
         break;
-    case 2:
+    case ROTATE_ORDER_ZXY:
         if (rotation->y != 0.0f) {
             *matrix = Matrix34::RotationY(rotation->y);
             rotated = true;

@@ -334,8 +334,8 @@ void Fan::CreateProbe() {
 
     switch (m_params.form) {
     case 1:
-        probe = WorldSingleton::Instance()->fn_800C7C34(m_charInfo, halfExtents, 0x40100, 10, 0,
-                                                        lbl_805E07A0, lbl_805E07B8, 0);
+        probe = WorldSingleton::Instance()->fn_800C7C34(
+            m_charInfo, halfExtents, 0x40100, 10, 0, lbl_805E07A0, lbl_805E07B8, ROTATE_ORDER_XYZ);
         break;
     case 0: {
         /* The original stores all three components twice: the constructor's zeros, then the
@@ -344,7 +344,7 @@ void Fan::CreateProbe() {
 
         rotation.Set(90.0f * (lbl_805FAD38 / 180.0f), 0.0f, 0.0f);
         probe = WorldSingleton::Instance()->fn_800C7A84(m_charInfo, 1.0f, 1.0f, 0x40100, 10, 0,
-                                                        lbl_805E07A0, rotation, 0);
+                                                        lbl_805E07A0, rotation, ROTATE_ORDER_XYZ);
         break;
     }
     }

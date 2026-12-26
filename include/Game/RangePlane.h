@@ -2,6 +2,7 @@
 #define GAME_RANGEPLANE_H
 
 #include "Game/RangeBox.h"
+#include "Game/RotateOrder.h"
 #include "layout_check.h"
 
 struct UnkRangeDesc_80037668;
@@ -20,7 +21,7 @@ class RangePlane : public RangeBox {
      * 4 and calls UnkSlot18 (position, rotation, order) and UnkSlot20 again (0x80034A1C;
      * parameter names as in RangeBox). */
     RangePlane(const UnkRangeDesc_80037668 &desc, const Vector3 *position,
-               const UnkRotation3 *rotation, int order,
+               const UnkRotation3 *rotation, RotateOrder order,
                boost::weak_ptr<CharaColli::CharaColliBase> owner);
 
     virtual ~RangePlane();

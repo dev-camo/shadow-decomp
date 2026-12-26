@@ -92,7 +92,7 @@ void Bomb::Update(float dt) {
     if (progress >= 1.0f) {
         rotation = targetRotation;
     } else {
-        rotation = fn_8040F16C(&m_rotation, &targetRotation, 2, progress);
+        rotation = fn_8040F16C(&m_rotation, &targetRotation, ROTATE_ORDER_ZXY, progress);
     }
     SetRotation(&rotation);
 

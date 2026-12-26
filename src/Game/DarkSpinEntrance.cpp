@@ -29,10 +29,11 @@ DarkSpinEntrance::DarkSpinEntrance(Task *parent, SetAdapter *owner) : Gadget(par
         CharInfo::ID_DARK_SPIN_ENTRANCE, CharInfo::CATEGORY_GADGET, "DarkSpinEntrance");
     m_charInfo = CreateGadgetCharInfo(CharInfo::ID_DARK_SPIN_ENTRANCE, CharInfo::CATEGORY_GADGET,
                                       "DarkSpinEntrance");
-    m_charInfo->m_rotateOrder = 2;
+    m_charInfo->m_rotateOrder = ROTATE_ORDER_ZXY;
 
-    boost::shared_ptr<CharaColliBase> probe = WorldSingleton::Instance()->fn_800C7A84(
-        m_charInfo, 2.5f, m_radius, 0x40000, 10, 0, lbl_805E07A0, s_probeRotation, 0);
+    boost::shared_ptr<CharaColliBase> probe =
+        WorldSingleton::Instance()->fn_800C7A84(m_charInfo, 2.5f, m_radius, 0x40000, 10, 0,
+                                                lbl_805E07A0, s_probeRotation, ROTATE_ORDER_XYZ);
     m_handle = fn_8015B8C4(probe);
     m_handle->ClearFlags(2);
     ReadOwner(m_owner);
@@ -67,7 +68,8 @@ void DarkSpinEntrance::DrawDebug() {
         matrix.RotateZ(m_charInfo->m_rotation.z);
 
         Vector3 position = matrix * Vector3(0.0f, 0.0f, 0.5f * -m_radius);
-        DrawDebugCapsule(position, m_charInfo->m_rotation, 2, 0.5f * m_radius, 1.25f);
+        DrawDebugCapsule(position, m_charInfo->m_rotation, ROTATE_ORDER_ZXY, 0.5f * m_radius,
+                         1.25f);
     }
 }
 

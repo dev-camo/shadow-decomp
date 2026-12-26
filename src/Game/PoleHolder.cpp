@@ -46,7 +46,7 @@ static const float s_collisionHeight = MetersToUnits(3.0f);
 FallingStone::FallingStone(SetAdapter *owner, StonePole *pole, u32 index)
     : m_index(index), m_pole(pole), m_owner(owner), m_rolledDistance(0.0f) {
     m_charInfo = CreateGadgetCharInfo(CharInfo::ID_FALLING_STONE, CharInfo::CATEGORY_GADGET);
-    m_charInfo->m_rotateOrder = 1;
+    m_charInfo->m_rotateOrder = ROTATE_ORDER_YXZ;
     m_model = CreateGadgetModelInfo(RESOURCE_STAGE_GADGET, "STONEPOLE.BIN");
 }
 
@@ -305,7 +305,7 @@ StonePole::StonePole(PoleHolder *holder, SetAdapter *owner)
     m_removalQueue.reserve(5);
 
     m_charInfo = CreateGadgetCharInfo(CharInfo::ID_STONE_POLE, CharInfo::CATEGORY_GADGET);
-    m_charInfo->m_rotateOrder = 1;
+    m_charInfo->m_rotateOrder = ROTATE_ORDER_YXZ;
 
     m_model = CreateGadgetModelInfo(RESOURCE_STAGE_GADGET, "STONEPOLE.BIN");
     m_model->CreateModel(m_holder->GetParams()->type, 0);
@@ -553,8 +553,9 @@ void StonePole::CreateCollision() {
         void *collision =
             ResourceManager::Instance()->GetData(RESOURCE_STAGE_GADGET, "CN0000ROLLOBJECTNML.CCL");
 
-        m_collision = WorldSingleton::Instance()->fn_800C86A8(
-            collision, m_charInfo->m_position, m_charInfo->m_rotation, 1, 7, 0, lbl_805EE698);
+        m_collision = WorldSingleton::Instance()->fn_800C86A8(collision, m_charInfo->m_position,
+                                                              m_charInfo->m_rotation,
+                                                              ROTATE_ORDER_YXZ, 7, 0, lbl_805EE698);
 
         boost::shared_ptr<CharaColliAttack> attack(
             WorldSingleton::Instance()->fn_800C4374(m_collision).lock());
@@ -604,8 +605,8 @@ int StonePole::IsCharacterInRange() {
 void StonePole::DrawRange() {
     UnkRotation3 rotation(0.5f * lbl_805FAD38, 0.0f, 0.0f);
 
-    DrawDebugCylinder(m_charInfo->m_position, rotation, 0, m_holder->GetParams()->rangeHeight,
-                      m_holder->GetParams()->rangeRadius);
+    DrawDebugCylinder(m_charInfo->m_position, rotation, ROTATE_ORDER_XYZ,
+                      m_holder->GetParams()->rangeHeight, m_holder->GetParams()->rangeRadius);
 }
 
 /* Each s_rollVelocity is copied from a temporary, as the original's start-up function does. The

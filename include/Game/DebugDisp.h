@@ -2,6 +2,7 @@
 #define GAME_DEBUGDISP_H
 
 #include "Game/ColorARGB.h"
+#include "Game/RotateOrder.h"
 #include "Game/Task.h"
 #include "Game/fn_8040_vector_types.h"
 #include <dolphin/types.h>
@@ -49,8 +50,8 @@ CHECK_SIZEOF(DebugDisp, 0x38);
 extern ColorARGB g_defaultDebugColor;
 
 /* Each of these functions creates a debug shape and queues it. Their names are inferred from the
- * classes of the shapes, which are known from RTTI. Rotations are in radians, and order is the
- * order of their axes (see fn_8001E070).
+ * classes of the shapes, which are known from RTTI. Rotations are in radians and turn the shape in
+ * the given order.
  *
  * The functions for a cylinder and a capsule in the default colour take references: the code of
  * ElecFan and of ElecCircuitEntrance has the rotation as a temporary of the call. That the others
@@ -66,19 +67,19 @@ void DrawDebugSphere(const Vector3 &center, const ColorARGB &color, float radius
 void DrawDebugSphere(const UnkSphere_80021C04 &sphere, const ColorARGB &color);
 /* A cylinder (DebugDispCylinder), the second in the default colour. */
 void DrawDebugCylinder(const Vector3 &center, const UnkRotation3 &rotation, const ColorARGB &color,
-                       int order, float halfLength, float radius);
-void DrawDebugCylinder(const Vector3 &center, const UnkRotation3 &rotation, int order,
+                       RotateOrder order, float halfLength, float radius);
+void DrawDebugCylinder(const Vector3 &center, const UnkRotation3 &rotation, RotateOrder order,
                        float halfLength, float radius);
 /* A capsule (DebugDispCapsule), the second in the default colour. */
 void DrawDebugCapsule(const Vector3 &center, const UnkRotation3 &rotation, const ColorARGB &color,
-                      int order, float halfLength, float radius);
-void DrawDebugCapsule(const Vector3 &center, const UnkRotation3 &rotation, int order,
+                      RotateOrder order, float halfLength, float radius);
+void DrawDebugCapsule(const Vector3 &center, const UnkRotation3 &rotation, RotateOrder order,
                       float halfLength, float radius);
 /* A box (DebugDispBox), the second in the default colour. */
 void DrawDebugBox(const Vector3 &center, const Vector3 &halfSize, const UnkRotation3 &rotation,
-                  const ColorARGB &color, int order);
+                  const ColorARGB &color, RotateOrder order);
 void DrawDebugBox(const Vector3 &center, const Vector3 &halfSize, const UnkRotation3 &rotation,
-                  int order);
+                  RotateOrder order);
 /* Three thin lines in the default colour that cross in center, one along each axis, each from
  * halfLength before it to halfLength behind it. */
 void DrawDebugCross(const Vector3 &center, float halfLength);

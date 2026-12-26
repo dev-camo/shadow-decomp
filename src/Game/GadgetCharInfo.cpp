@@ -6,7 +6,7 @@
 #include "Game/CharCommandUnit.h"
 
 GadgetCharInfo::GadgetCharInfo(Id id) : CharInfo(id), m_commandUnit() {
-    m_rotateOrder = 2;
+    m_rotateOrder = ROTATE_ORDER_ZXY;
     m_category = CATEGORY_GADGET;
 }
 
@@ -26,24 +26,24 @@ void GadgetCharInfo::PrepareReceiveCommand() {
     }
 }
 
-/* Builds matrix from info's position and rotation order (requires non-null info when matrix is
- * non-null). */
+/* Builds matrix from info's position and its rotation, in its rotate order. info must not be null
+ * when matrix is not. */
 void fn_8015CEA0(const CharInfo *info, Matrix34 *matrix) {
     if (matrix != 0) {
         matrix->SetIdentity();
         matrix->Translate(info->m_position);
         switch (info->m_rotateOrder) {
-        case 2:
+        case ROTATE_ORDER_ZXY:
             matrix->RotateY(info->m_rotation.y);
             matrix->RotateX(info->m_rotation.x);
             matrix->RotateZ(info->m_rotation.z);
             break;
-        case 0:
+        case ROTATE_ORDER_XYZ:
             matrix->RotateZ(info->m_rotation.z);
             matrix->RotateY(info->m_rotation.y);
             matrix->RotateX(info->m_rotation.x);
             break;
-        case 1:
+        case ROTATE_ORDER_YXZ:
             matrix->RotateZ(info->m_rotation.z);
             matrix->RotateX(info->m_rotation.x);
             matrix->RotateY(info->m_rotation.y);

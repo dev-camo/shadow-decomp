@@ -9,7 +9,7 @@ static bool fn_801B483C(const UnkPathFilterRecord_8001CDA0 *record) {
     return (record->field_0x0 & 0x00410000) != 0;
 }
 
-/* Computes rotated forward (-Z) and up (+Y) basis vectors from Euler angles rot (order Y, X, Z;
+/* Computes rotated forward (-Z) and up (+Y) basis vectors from the rotation rot (ROTATE_ORDER_YXZ;
  * requires non-null forward and up). */
 static void fn_801B4724(Vector3 *forward, Vector3 *up, const UnkRotation3 &rot) {
     *up = Vector3(0.0f, 1.0f, 0.0f);

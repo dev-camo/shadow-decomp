@@ -66,7 +66,7 @@ SetBKTank::~SetBKTank() {}
 void SetBKTank::Initialize() {
     m_charInfo = CreateGadgetCharInfo(CharInfo::ID_BK_TANK, CharInfo::CATEGORY_GADGET, "SetBKTank");
     CharInfoTableSingleton::Instance()->Add(m_charInfo);
-    m_charInfo->m_rotateOrder = 1;
+    m_charInfo->m_rotateOrder = ROTATE_ORDER_YXZ;
 
     m_model = CreateGadgetModelInfo(RESOURCE_STAGE_GADGET, s_fileName);
     m_model->CreateModel(0, 0);

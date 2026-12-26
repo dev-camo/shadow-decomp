@@ -40,7 +40,7 @@ RangeSphere::RangeSphere(const UnkRangeDesc_80037668 &desc, const Vector3 *posit
     : RangeBase(0, *position, desc.field_0x8, desc.field_0xC, owner),
       field_0x2C(*static_cast<const UnkSphere_80035CEC *>(desc.shape.data)) {
     UnkSlot21();
-    UnkSlot18(position, &lbl_805E07B8, 0);
+    UnkSlot18(position, &lbl_805E07B8, ROTATE_ORDER_XYZ);
     UnkSlot20();
 }
 
@@ -168,13 +168,14 @@ bool RangeSphere::UnkSlot13(const UnkSphere_80021C04 *sphere, Vector3 *motion,
     return fn_80034C1C(field_0x4, sphere, motion, info, UnkSlot22());
 }
 
-void RangeSphere::UnkSlot18(const Vector3 *position, const UnkRotation3 *rotation, int arg2) {
+void RangeSphere::UnkSlot18(const Vector3 *position, const UnkRotation3 *rotation,
+                            RotateOrder order) {
     if (!(field_0x18 & 1) || (0.0f == rotation->x && 0.0f == rotation->y && 0.0f == rotation->z)) {
         field_0x4 = *position + UnkSlot1();
     } else {
         Matrix34 matrix;
         matrix = Matrix34::Translation(*position);
-        fn_8001E070(&matrix, rotation, arg2);
+        fn_8001E070(&matrix, rotation, order);
         field_0x4 = matrix * UnkSlot1();
     }
 }
@@ -195,7 +196,7 @@ void RangeSphere::UnkSlot7(const Vector3 *vector) {
     UnkSlot5(&center);
     if (field_0x24.lock()) {
         CharaColli::CharaColliBase *owner = field_0x24.lock().get();
-        UnkSlot18(owner->GetPosition(), &lbl_805E07B8, 0);
+        UnkSlot18(owner->GetPosition(), &lbl_805E07B8, ROTATE_ORDER_XYZ);
     }
     UnkSlot8(vector->x * UnkSlot22(), 0.0f, 0.0f);
 }
@@ -359,7 +360,7 @@ void RangeSphere::UnkSlot5(const Vector3 *center) {
     UnkSlot21();
     if (field_0x24.lock()) {
         CharaColli::CharaColliBase *owner = field_0x24.lock().get();
-        UnkSlot18(owner->GetPosition(), &lbl_805E07B8, 0);
+        UnkSlot18(owner->GetPosition(), &lbl_805E07B8, ROTATE_ORDER_XYZ);
     }
 }
 

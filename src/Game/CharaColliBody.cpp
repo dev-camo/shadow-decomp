@@ -12,11 +12,11 @@ using namespace SonicteamUSA::System::CharaColli;
 using namespace SonicteamUSA::System::Range;
 
 CharaColliBody::CharaColliBody(const UnkRangeDesc_80037668 *desc, const Vector3 &position,
-                               const UnkRotation3 &rotation, int arg3, u16 arg0, u16 arg1,
+                               const UnkRotation3 &rotation, RotateOrder order, u16 arg0, u16 arg1,
                                boost::weak_ptr<CharInfo> owner)
     : CharaColliBaseCharInfo(arg0, arg1, owner), m_position(position), m_rotation(rotation),
-      field_0x58(arg3) {
-    m_range = fn_80037668(desc, position, rotation, 0);
+      m_rotateOrder(order) {
+    m_range = fn_80037668(desc, position, rotation, ROTATE_ORDER_XYZ);
     UnkSlot29();
     UnkSlot31();
 }
@@ -42,7 +42,7 @@ void CharaColliBody::UnkSlot29() {
 
 void CharaColliBody::UnkSlot33() {
     if (field_0x28 != 0) {
-        UnkSlot8(0)->UnkSlot18(&m_position, &m_rotation, field_0x58);
+        UnkSlot8(0)->UnkSlot18(&m_position, &m_rotation, m_rotateOrder);
         field_0x29 = 1;
         field_0x28 = 0;
     }
@@ -294,8 +294,8 @@ RangeBase *CharaColliBody::UnkSlot8(int index) const {
     return m_range;
 }
 
-int CharaColliBody::UnkSlot7() {
-    return field_0x58;
+RotateOrder CharaColliBody::GetRotateOrder() {
+    return m_rotateOrder;
 }
 
 const UnkRotation3 *CharaColliBody::UnkSlot4() {

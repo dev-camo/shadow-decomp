@@ -27,9 +27,9 @@ class AirWing : public BirdBase {
     explicit AirWing(int kind);
     virtual ~AirWing();
     /* Reads the index-0 matrix of m_model (when m_model is non-null), writing its translation to
-     * position and its order-2 Euler angles (from transformed +Y and -Z axes) to rotation when
-     * non-null. When either output is non-null, m_model->GetFrameMatrix(0) must return a valid
-     * matrix pointer. */
+     * position and its angles for ROTATE_ORDER_ZXY (from the transformed +Y and -Z axes) to
+     * rotation when non-null. When either output is non-null, m_model->GetFrameMatrix(0) must
+     * return a valid matrix pointer. */
     virtual void GetPosition(Vector3 *position, UnkRotation3 *rotation);
     /* Resets health/max-health to 14.0f, creates the model, runs BirdBase::SetupAttack, clears
      * m_flags and m_forwardAccel, and registers collision resources 0x53 and 0x54. */

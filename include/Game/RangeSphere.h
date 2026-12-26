@@ -2,6 +2,7 @@
 #define GAME_RANGESPHERE_H
 
 #include "Game/RangeBase.h"
+#include "Game/RotateOrder.h"
 #include "Game/UnkSphere_80035CEC.h"
 #include "Game/UnkWorldProbe_80021FE4.h"
 #include "Game/UnkWorld_80021B08.h"
@@ -71,7 +72,8 @@ class RangeSphere : public RangeBase {
                            UnkProbeHitPart_8001E9E8 *otherInfo);
     /* Places the centre at position, rotated by rotation in the given order when bit 0 of the
      * byte at 0x18 is set and rotation is not zero, and stores it in RangeBase's vector at 0x4. */
-    virtual void UnkSlot18(const Vector3 *position, const UnkRotation3 *rotation, int arg2);
+    virtual void UnkSlot18(const Vector3 *position, const UnkRotation3 *rotation,
+                           RotateOrder order);
     /* Stores the centre transformed by matrix in RangeBase's vector at 0x4. matrix must be
      * non-null, unchecked. */
     virtual void UnkSlot19(const Matrix34 *matrix);

@@ -51,7 +51,7 @@ bool FlyerCommonBase::fn_80193720() {
     return false;
 }
 
-s32 *fn_80193714(Enemy *enemy) {
+RotateOrder *fn_80193714(Enemy *enemy) {
     return &enemy->m_charInfo->m_rotateOrder;
 }
 

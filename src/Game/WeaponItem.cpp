@@ -32,7 +32,7 @@ void Item::fn_8005F0F4(Vector3 *outPosition, UnkRotation3 *outRotation, const Ve
     if (m_model != 0) {
         Matrix34 matrix;
         matrix = Matrix34::Translation(*inPosition);
-        matrix = fn_8040FFBC(matrix, inRotation, 2);
+        matrix = fn_8040FFBC(matrix, inRotation, ROTATE_ORDER_ZXY);
         matrix *= *m_model->GetFrameMatrix(1) * m_model->GetFrameMatrix(0)->Inverse();
         Vector3 forward;
         forward = matrix.TransformDirection(Vector3(0.0f, 0.0f, -1.0f));

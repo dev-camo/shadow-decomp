@@ -1582,8 +1582,8 @@ void TVehicleCarMove::fn_801BAA4C() {
     center.y = size.y;
     size.x *= param->field_0x7C;
     size.z *= param->field_0x7C;
-    field_0x270 =
-        WorldSingleton::Instance()->fn_800C7C34(owner, size, 0, 2, 0, center, lbl_805E07B8, 0);
+    field_0x270 = WorldSingleton::Instance()->fn_800C7C34(owner, size, 0, 2, 0, center,
+                                                          lbl_805E07B8, ROTATE_ORDER_XYZ);
     m_car->fn_801B63D4(field_0x270);
     field_0x280 = new UnkVehicleAttack_801B4EBC;
     field_0x280->fn_801B4DD0(m_car);
@@ -1601,7 +1601,7 @@ void TVehicleCarMove::fn_801BA854(int flags, int arg4, float scaleX, float scale
     size.y *= scaleY;
     size.z *= scaleZ;
     field_0x278 = WorldSingleton::Instance()->fn_800C7C34(owner, size, flags, arg4, 0, center,
-                                                          lbl_805E07B8, 0);
+                                                          lbl_805E07B8, ROTATE_ORDER_XYZ);
     m_car->fn_801B6470(field_0x278);
 }
 

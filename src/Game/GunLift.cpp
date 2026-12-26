@@ -68,7 +68,7 @@ GunLift::GunLift(int kind, int vehicleKind)
     /* The base constructor has set the same category, and m_rotateOrder to 2; the original sets the
      * category again and replaces the 2 with 1. */
     m_category = CATEGORY_VEHICLE;
-    m_rotateOrder = 1;
+    m_rotateOrder = ROTATE_ORDER_YXZ;
 }
 
 GunLift::~GunLift() {
@@ -96,11 +96,11 @@ void GunLift::fn_801B634C() {
     fn_801B6504(1.0f);
 
     m_liftInfo = CreateGadgetCharInfo(CharInfo::ID_GUN_LIFT, CharInfo::CATEGORY_GADGET);
-    m_liftInfo->m_rotateOrder = 1;
+    m_liftInfo->m_rotateOrder = ROTATE_ORDER_YXZ;
     m_turretInfo = CreateGadgetCharInfo(CharInfo::ID_GUN_LIFT, CharInfo::CATEGORY_GADGET);
-    m_turretInfo->m_rotateOrder = 1;
+    m_turretInfo->m_rotateOrder = ROTATE_ORDER_YXZ;
     m_gunInfo = CreateGadgetCharInfo(CharInfo::ID_GUN_LIFT, CharInfo::CATEGORY_GADGET);
-    m_gunInfo->m_rotateOrder = 2;
+    m_gunInfo->m_rotateOrder = ROTATE_ORDER_ZXY;
 
     m_liftModel = CreateGadgetModelInfo(RESOURCE_STAGE_GADGET, "GUNLIFT.BIN");
     m_liftModel->CreateModel(0, 0);

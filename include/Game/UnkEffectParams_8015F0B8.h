@@ -6,6 +6,7 @@
  * template of EffectLauncher.h (USA (GUPE8P) 0x804B67E8 and 0x804F0F70), and so have the nine such
  * files of the E3 2005 prototype (G9SJ8P). */
 #include "Game/EffectLauncher.h"
+#include "Game/RotateOrder.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/shared_ptr.hpp"
 #include <dolphin/types.h>
@@ -50,7 +51,7 @@ struct UnkEffectParams_8015F0B8 {
     /* 0x4C */ u32 field_0x4C;
     /* 0x50 */ u32 field_0x50;
     /* 0x54 */ u8 field_0x54;
-    /* 0x58 */ s32 field_0x58; /* the constructors copy the character info's m_rotateOrder */
+    /* 0x58 */ RotateOrder rotateOrder; /* the constructors copy the character info's */
 };
 CHECK_SIZEOF(UnkEffectParams_8015F0B8, 0x5C);
 

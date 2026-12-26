@@ -611,7 +611,7 @@ void BirdBase::UpdateRotation(float dt) {
             if (t > 0.5f) {
                 t = 0.5f;
             }
-            m_pathRotation = fn_8040F16C(&m_pathRotation, &level, 2, t);
+            m_pathRotation = fn_8040F16C(&m_pathRotation, &level, ROTATE_ORDER_ZXY, t);
         }
 
         if (m_flags.Test(FLAG_LIMIT_ANGLES)) {
@@ -682,7 +682,7 @@ void BirdBase::UpdateRotation(float dt) {
             if (t > 0.5f) {
                 t = 0.5f;
             }
-            rotation = fn_8040F16C(&rotation, &level, 2, t);
+            rotation = fn_8040F16C(&rotation, &level, ROTATE_ORDER_ZXY, t);
             local.SetIdentity();
             local.RotateY(rotation.y);
             local.RotateX(rotation.x);

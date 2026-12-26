@@ -8,7 +8,7 @@ boost::shared_ptr<CharInfo> lbl_805EF980;
 /* Definitions are in reverse address order for MWCC's -inline deferred emission. */
 
 CharInfo::CharInfo(Id id) {
-    m_rotateOrder = 0;
+    m_rotateOrder = ROTATE_ORDER_XYZ;
     std::strcpy(m_name, "");
     field_0x4C = 0;
     m_id = id;

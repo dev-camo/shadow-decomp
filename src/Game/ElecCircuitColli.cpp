@@ -58,7 +58,7 @@ ElecCircuitColli::ElecCircuitColli(Task *parent, SetAdapter *owner) : Gadget(par
                                       "ElecCircuitColli");
 
     boost::shared_ptr<CharaColliBase> probe = WorldSingleton::Instance()->fn_800C7C34(
-        m_charInfo, lbl_80585778, 0x40000, 10, 0, lbl_805E07A0, lbl_805E07B8, 0);
+        m_charInfo, lbl_80585778, 0x40000, 10, 0, lbl_805E07A0, lbl_805E07B8, ROTATE_ORDER_XYZ);
     m_handle = fn_8015B8C4(probe);
 
     m_handle->field_0x0 =

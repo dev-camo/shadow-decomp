@@ -109,7 +109,8 @@ void Launch::Update(float dt) {
             up = -m_player->GetForward();
         }
         UnkRotation3 targetRotation = GetFacingRotation(m_player, forward, up);
-        m_player->m_rotation = fn_8040F16C(&m_player->m_rotation, &targetRotation, 2, 12.0f * dt);
+        m_player->m_rotation =
+            fn_8040F16C(&m_player->m_rotation, &targetRotation, ROTATE_ORDER_ZXY, 12.0f * dt);
     }
 }
 

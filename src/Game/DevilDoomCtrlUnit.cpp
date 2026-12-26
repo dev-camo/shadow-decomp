@@ -530,8 +530,8 @@ DevilDoomCtrlUnit_FireBreath::DevilDoomCtrlUnit_FireBreath(DevilDoomVarParam *pa
     }
 
     UnkWorld_80021B08 *world = WorldSingleton::Instance();
-    m_probe = world->fn_800C799C(m_position, lbl_805E07B8, 0, 0, 4, 0, lbl_805EE698, lbl_805E07A0,
-                                 lbl_805E07B8, 0, 0.0f, 20.0f);
+    m_probe = world->fn_800C799C(m_position, lbl_805E07B8, ROTATE_ORDER_XYZ, 0, 4, 0, lbl_805EE698,
+                                 lbl_805E07A0, lbl_805E07B8, ROTATE_ORDER_XYZ, 0.0f, 20.0f);
     if (m_probe) {
         m_probe->SetField0x2C(1);
         boost::weak_ptr<CharaColliAttack> attackWeak(world->fn_800C4374(m_probe));

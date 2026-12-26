@@ -415,7 +415,7 @@ void ElecSearchLight::Catch(const Vector3 *position) {
     m_target->ReceiveCommand(
         new Player::SetMotionCommand(Player::PlayerMotion::STATE_LAUNCH, 0.0f, 2));
     m_target->ReceiveCommand(new SetPositionCommand(*position, 4));
-    m_target->ReceiveCommand(new SetAngleCommand(angles, 2, 4));
+    m_target->ReceiveCommand(new SetAngleCommand(angles, ROTATE_ORDER_ZXY, 4));
     m_state = 2;
 }
 

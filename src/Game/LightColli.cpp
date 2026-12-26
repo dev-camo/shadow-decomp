@@ -196,7 +196,7 @@ void LightColli::CreateCollision() {
     case SHAPE_BOX: {
         Vector3 halfExtents(m_params.scaleX, m_params.scaleY, m_params.scaleZ);
         boost::shared_ptr<CharaColliBase> probe = world->fn_800C7C34(
-            m_charInfo, halfExtents, 0x40000, 10, 0, lbl_805E07A0, lbl_805E07B8, 0);
+            m_charInfo, halfExtents, 0x40000, 10, 0, lbl_805E07A0, lbl_805E07B8, ROTATE_ORDER_XYZ);
 
         m_handle = fn_8015B8C4(probe);
         break;
@@ -211,7 +211,7 @@ void LightColli::CreateCollision() {
     case SHAPE_CYLINDER: {
         boost::shared_ptr<CharaColliBase> probe =
             world->fn_800C7A84(m_charInfo, m_params.scaleZ, m_params.scaleX, 0x40000, 10, 0,
-                               lbl_805E07A0, lbl_805E07B8, 0);
+                               lbl_805E07A0, lbl_805E07B8, ROTATE_ORDER_XYZ);
 
         m_handle = fn_8015B8C4(probe);
         break;

@@ -2,6 +2,7 @@
 #define GAME_DEBUGDISPCYLINDER_H
 
 #include "Game/DebugDispBase.h"
+#include "Game/RotateOrder.h"
 #include "Game/UnkCylinder_80034854.h"
 #include "layout_check.h"
 
@@ -12,20 +13,19 @@ namespace System {
 class DebugDispCylinder : public DebugDispBase {
   public:
     DebugDispCylinder(const Vector3 &center, const UnkRotation3 &rotation, const ColorARGB &color,
-                      int order, float halfLength, float radius);
+                      RotateOrder order, float halfLength, float radius);
     virtual void Draw();
 
   private:
-    /* Draws the cylinder model at center, turned by rotation in the given rotation order (see
-     * fn_8001E070) and scaled to twice radius across x and y and twice halfLength along z, in color
-     * (name inferred). The model must be loaded and have a live, writable parent frame: Render
-     * writes the matrix into that frame without checking either. */
+    /* Draws the cylinder model at center, turned by rotation in the given order and scaled to twice
+     * radius across x and y and twice halfLength along z, in color (name inferred). The model must
+     * be loaded and have a live, writable parent frame: Render writes the matrix into that frame
+     * without checking either. */
     void Render(const Vector3 &center, float halfLength, float radius, const UnkRotation3 &rotation,
-                const ColorARGB &color, int order);
+                const ColorARGB &color, RotateOrder order);
 
     /* 0x08 */ UnkCylinder_80034854 m_cylinder;
-    /* The rotation order passed to fn_8001E070. */
-    /* 0x2C */ int m_order;
+    /* 0x2C */ RotateOrder m_order;
 };
 CHECK_SIZEOF(DebugDispCylinder, 0x30);
 

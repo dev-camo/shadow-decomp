@@ -99,8 +99,8 @@ class Katana : public Weapon::WeaponStickBase {
     void UpdateLine();
     /* Passes bullet parameters to fn_80051C34 with m_kind as the bullet kind. fn_80069540 builds
      * them from a matrix at the owner's position, rotated by the owner's rotation in the owner's
-     * rotation order and then turned half a turn by Matrix34::RotateY. The locked owner is not
-     * tested for null. */
+     * rotate order and then turned half a turn by Matrix34::RotateY. The locked owner is not tested
+     * for null. */
     void RequestBullet();
 
     /* Calls the trail's DetachPoints, which stops it reading m_points, and forgets it, if there is

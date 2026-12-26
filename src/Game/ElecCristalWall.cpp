@@ -60,13 +60,13 @@ ElecCristalWall::ElecCristalWall(Task *parent, SetAdapter *owner) : Gadget(paren
 
     switch (fn_8040EA90(3)) {
     case 0:
-        m_rotationOrder = 0;
+        m_rotateOrder = ROTATE_ORDER_XYZ;
         break;
     case 1:
-        m_rotationOrder = 1;
+        m_rotateOrder = ROTATE_ORDER_YXZ;
         break;
     case 2:
-        m_rotationOrder = 2;
+        m_rotateOrder = ROTATE_ORDER_ZXY;
         break;
     }
 
@@ -222,7 +222,7 @@ void ElecCristalWall::CopyFromOwner(SetAdapter *owner) {
     if (m_params.type == 1) {
         Matrix34 matrix;
 
-        fn_800193B8(&matrix, &m_charInfo->m_rotation, 2);
+        fn_800193B8(&matrix, &m_charInfo->m_rotation, ROTATE_ORDER_ZXY);
         matrix.RotateX(0.5f * lbl_805FAD38);
         fn_800494F8(&m_charInfo->m_rotation, &matrix);
     }
@@ -236,8 +236,8 @@ void ElecCristalWall::UpdateModelMatrix() {
 
         matrix = lbl_805E0720;
         matrix.Translate(m_position);
-        fn_8001E070(&matrix, &m_rotation, m_rotationOrder);
-        fn_8001E070(&matrix, &m_charInfo->m_rotation, 2);
+        fn_8001E070(&matrix, &m_rotation, m_rotateOrder);
+        fn_8001E070(&matrix, &m_charInfo->m_rotation, ROTATE_ORDER_ZXY);
         m_model->SetMatrix(&matrix);
     }
 }

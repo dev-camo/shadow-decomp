@@ -69,7 +69,8 @@ ArkLaser::ArkLaser(Task *parent, SetAdapter *owner) : Gadget(parent, owner), m_s
     UnkRotation3 rotation(fn_8000AB90(90.0f), 0.0f, 0.0f);
 
     m_probe = WorldSingleton::Instance()->fn_800C7A84(m_charInfo, 0.5f * m_params.length, s_radius,
-                                                      0x140000, 7, 0, lbl_805E07A0, rotation, 0);
+                                                      0x140000, 7, 0, lbl_805E07A0, rotation,
+                                                      ROTATE_ORDER_XYZ);
 
     {
         boost::shared_ptr<CharaColliAttack> attack =

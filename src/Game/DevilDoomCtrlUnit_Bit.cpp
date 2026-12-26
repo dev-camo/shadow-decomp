@@ -885,8 +885,9 @@ void DevilDoomCtrlUnit_BitLaser::Init() {
     }
 
     UnkWorld_80021B08 *world = WorldSingleton::Instance();
-    m_probe = world->fn_800C799C(m_start, lbl_805E07B8, 0, 0, 4, 0, lbl_805EE698, lbl_805E07A0,
-                                 lbl_805E07B8, 0, 0.5f * m_length, m_width);
+    m_probe =
+        world->fn_800C799C(m_start, lbl_805E07B8, ROTATE_ORDER_XYZ, 0, 4, 0, lbl_805EE698,
+                           lbl_805E07A0, lbl_805E07B8, ROTATE_ORDER_XYZ, 0.5f * m_length, m_width);
     if (m_probe) {
         m_probe->SetField0x2C(1);
 

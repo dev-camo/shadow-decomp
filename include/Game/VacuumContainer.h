@@ -32,10 +32,10 @@ class Container : public VacuumObject {
      * a rotation that depends on t, the result of GetProgress(): zero, replaced by m_rotation when
      * t <= 0; then the rotation that fn_8040F364 builds from m_forward and m_up turned by the
      * matrix of GetMatrix (Matrix34::TransformDirection) when t >= 1, otherwise the interpolation
-     * from m_rotation to that rotation by t (fn_8040F16C, order 2). Adds dt * lbl_805EFEE8 * c to
-     * m_spin, where c is the result of GetProgress() clamped to [0, 1], and wraps m_spin with
-     * fn_8040E9D8. Last it places the model (UpdateModelMatrix) and, when the model is not null,
-     * advances it by dt. */
+     * from m_rotation to that rotation by t (fn_8040F16C, ROTATE_ORDER_ZXY). Turns m_spin further
+     * by dt times lbl_805EFEE8 times the result of GetProgress(), clamped to 0 to 1, and wraps it
+     * with fn_8040E9D8. Last it places the model (UpdateModelMatrix) and, when the model is not
+     * null, advances it by dt. */
     virtual void Update(float dt);
     /* Sets bit 1 of the flags that GetFlags returns and passes GetOwner's character info,
      * the model, the parameters, the object's position (GetPosition), the angles of its rotation

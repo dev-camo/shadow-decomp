@@ -63,7 +63,7 @@ extern "C" void fn_8033E644(boost::shared_ptr<GadgetModelInfo> model, int modelI
         params.field_0x10.x = rotation->x;
         params.field_0x10.y = rotation->y;
         params.field_0x10.z = rotation->z;
-        params.field_0x38 = 2;
+        params.rotateOrder = ROTATE_ORDER_ZXY;
         params.field_0x2C = clumps;
         params.field_0x30 = s_parts;
         params.field_0x34 = 3;

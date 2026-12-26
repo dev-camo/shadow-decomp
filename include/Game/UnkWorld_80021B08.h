@@ -5,6 +5,7 @@
 #include "Game/BitTable.h"
 #include "Game/CharaColliBase.h"
 #include "Game/CharInfo.h"
+#include "Game/RotateOrder.h"
 #include "Game/UnkWorldProbe_80021FE4.h"
 #include "Game/UnkSphere_80021C04.h"
 #include "Game/fn_8040_vector_types.h"
@@ -27,11 +28,13 @@ class CharaColliAttack;
  * (CharaColliBase::field_0x4) and a table of the groups that collide (placeholder name; see
  * WorldSingleton). Layout from its constructor (USA (GUPE8P) 0x800C8C2C, for the static object of
  * 0x1C bytes that WorldSingleton::Instance returns) and fn_800C76C0.
+ *
  * The functions are members, and the weak and shared pointers and the callback that they take are
  * passed by value: the Xbox version hands the world to each of them in ecx, also to those that do
  * not use it, and the number of bytes they take off the stack leaves room for whole copies.
- * The parameters called order are rotation orders (see fn_8001E070); shapeRotation and shapeOrder
- * rotate the shape around its centre, which is relative to the probe's position. */
+ *
+ * shapeRotation and shapeOrder rotate the shape around its centre, which is relative to the probe's
+ * position. */
 class UnkWorld_80021B08 {
   public:
     UnkWorld_80021B08();
@@ -53,7 +56,7 @@ class UnkWorld_80021B08 {
      * function truncates it to 16 bits itself (0x800C8720). */
     boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase>
     fn_800C86A8(const void *collision, const Vector3 &position, const UnkRotation3 &rotation,
-                int order, int group, u16 arg6, boost::weak_ptr<CharInfo> owner);
+                RotateOrder order, int group, u16 arg6, boost::weak_ptr<CharInfo> owner);
     /* The same from the owner's position. */
     boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase>
     fn_800C81F4(boost::weak_ptr<CharInfo> owner, const void *collision, int group, u16 arg4);
@@ -83,33 +86,36 @@ class UnkWorld_80021B08 {
      * (inferred). */
     boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase>
     fn_800C7D04(const Vector3 &position, const Vector3 &halfExtents, const UnkRotation3 &rotation,
-                int order, int flags, int group, u16 arg7, boost::weak_ptr<CharInfo> owner,
-                const Vector3 &center, const UnkRotation3 &shapeRotation, int shapeOrder);
+                RotateOrder order, int flags, int group, u16 arg7, boost::weak_ptr<CharInfo> owner,
+                const Vector3 &center, const UnkRotation3 &shapeRotation, RotateOrder shapeOrder);
     /* A box at the owner's position. halfExtents as a reference is inferred: the ElecCoreWall
      * constructor builds a temporary vector for it after the owner argument. */
     boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase>
     fn_800C7C34(boost::weak_ptr<CharInfo> owner, const Vector3 &halfExtents, int flags, int group,
-                u16 arg5, const Vector3 &center, const UnkRotation3 &shapeRotation, int shapeOrder);
+                u16 arg5, const Vector3 &center, const UnkRotation3 &shapeRotation,
+                RotateOrder shapeOrder);
     /* A cylinder at position. */
     boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase>
-    fn_800C7B4C(const Vector3 &position, const UnkRotation3 &rotation, int order, int flags,
+    fn_800C7B4C(const Vector3 &position, const UnkRotation3 &rotation, RotateOrder order, int flags,
                 int group, u16 arg6, boost::weak_ptr<CharInfo> owner, const Vector3 &center,
-                const UnkRotation3 &shapeRotation, int shapeOrder, float halfLength, float radius);
+                const UnkRotation3 &shapeRotation, RotateOrder shapeOrder, float halfLength,
+                float radius);
     /* A cylinder at the owner's position. */
     boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase>
     fn_800C7A84(boost::weak_ptr<CharInfo> owner, float halfLength, float radius, int flags,
                 int group, u16 arg6, const Vector3 &center, const UnkRotation3 &shapeRotation,
-                int shapeOrder);
+                RotateOrder shapeOrder);
     /* A capsule at position. center as a reference is inferred from Parts::Body (USA (GUPE8P)
      * 0x802D6C18), which builds it as a temporary in the call, after the owner. */
     boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase>
-    fn_800C799C(const Vector3 &position, const UnkRotation3 &rotation, int order, int flags,
+    fn_800C799C(const Vector3 &position, const UnkRotation3 &rotation, RotateOrder order, int flags,
                 int group, u16 arg6, boost::weak_ptr<CharInfo> owner, const Vector3 &center,
-                const UnkRotation3 &shapeRotation, int shapeOrder, float halfLength, float radius);
+                const UnkRotation3 &shapeRotation, RotateOrder shapeOrder, float halfLength,
+                float radius);
     /* A capsule at the owner's position. */
     boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase>
     fn_800C78D4(boost::weak_ptr<CharInfo> owner, int flags, int group, u16 arg5,
-                const Vector3 &center, const UnkRotation3 &shapeRotation, int shapeOrder,
+                const Vector3 &center, const UnkRotation3 &shapeRotation, RotateOrder shapeOrder,
                 float halfLength, float radius);
     /* Resets the probe pointer (behaviour inferred; the pointer is passed by address). */
     void fn_800C78B0(boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> *probe);

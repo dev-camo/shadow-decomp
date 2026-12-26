@@ -608,13 +608,13 @@ void ThrowBombImpl::UpdateFlying(float dt) {
                 dt);
     m_spin *= 0.98f;
 
-    Quat orientation(fn_804102F4(&m_charInfo->m_rotation, 2));
+    Quat orientation(fn_804102F4(&m_charInfo->m_rotation, ROTATE_ORDER_ZXY));
 
     Quat spin(m_spin.x, m_spin.y, m_spin.z, 0.0f);
 
     orientation += spin * orientation * 0.5f * dt;
     orientation.Normalize();
-    m_charInfo->m_rotation = fn_80410204(orientation, 2);
+    m_charInfo->m_rotation = fn_80410204(orientation, ROTATE_ORDER_ZXY);
     m_contactFlags.Clear();
     Sweep(dt);
     m_charInfo->m_acceleration.Clear();
@@ -741,7 +741,7 @@ void ThrowBombImpl::CreateCharInfo() {
     m_charInfo->fn_801E4160(boost::weak_ptr<CharInfo>(m_charInfo), 0, 30.0f);
     m_charInfo->SetName("ThrowBomb");
     m_charInfo->SetCategory(CharInfo::CATEGORY_GADGET);
-    m_charInfo->m_rotateOrder = 2;
+    m_charInfo->m_rotateOrder = ROTATE_ORDER_ZXY;
     m_charInfo->m_grabHandler = PickupCharInfo::SetGrabPositionHandler(
         boost::bind(&ThrowBombImpl::OnSetGrabPosition, this, _1));
     u32 flags = m_charInfo->m_target->m_flags;

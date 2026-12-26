@@ -2,6 +2,7 @@
 #define GAME_CHARINFO_H
 
 #include "Game/FrameTime.h"
+#include "Game/RotateOrder.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/PlayerManage.h"
 #include "boost/weak_ptr.hpp"
@@ -205,10 +206,8 @@ class CharInfo {
      * RollCircle store the movement of their last update here instead. */
     /* 0x18 */ Vector3 m_velocity;
     /* 0x24 */ Vector3 m_acceleration;
-    /* The order of the three rotations, 0 to 2 (see fn_8001E070). The North American Xbox release
-     * checks the one that a collision setting has for the object: "illegal rotate order"
-     * (0x17D540). */
-    /* 0x30 */ s32 m_rotateOrder;
+    /* The order in which m_rotation turns the object about the axes. */
+    /* 0x30 */ RotateOrder m_rotateOrder;
     /* The kind of a weapon that lies on the ground (Game/SetWeapon.h), otherwise 0. */
     /* 0x34 */ int m_weaponKind;
 
@@ -350,9 +349,6 @@ extern "C" {
  * rotations, in the order that m_rotateOrder selects; does nothing when matrix is null
  * (behaviour inferred from its body). */
 void fn_8015CEA0(const CharInfo *info, Matrix34 *matrix);
-/* Returns value (its body is a single blr). Weapon::ChaosSpear::ChaosSpear passes
- * m_rotateOrder through it to fn_8040FFBC. */
-int fn_801DBD00(int value);
 /* True for a player (CharInfo::CATEGORY_PLAYER) and for the two options of a player (defined in
  * Meteor.cpp; behaviour from its body). */
 bool fn_8021C958(const boost::shared_ptr<CharInfo> &info);

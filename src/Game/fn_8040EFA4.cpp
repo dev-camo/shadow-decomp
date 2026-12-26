@@ -25,8 +25,9 @@ Vector3 fn_8040F268(const Vector3 *from, const Vector3 *to, float t) {
 }
 
 /* Interpolates a rotation vector from one to another by t (0 to 1), through quaternions of the
- * given rotation order. */
-UnkRotation3 fn_8040F16C(const UnkRotation3 *from, const UnkRotation3 *to, int order, float t) {
+ * given order. */
+UnkRotation3 fn_8040F16C(const UnkRotation3 *from, const UnkRotation3 *to, RotateOrder order,
+                         float t) {
     if (t <= 0.0f) {
         return *from;
     }

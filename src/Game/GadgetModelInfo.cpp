@@ -46,7 +46,7 @@ static const char *s_textureDictionary = "STG_GDT.TXD";
 
 /* What a collision setting selects: the rotate order for CharInfo::m_rotateOrder and the culling
  * group of the collision. The indices are not checked. */
-static const int s_rotateOrders[] = {0, 1, 2};
+static const RotateOrder s_rotateOrders[] = {ROTATE_ORDER_XYZ, ROTATE_ORDER_YXZ, ROTATE_ORDER_ZXY};
 static const int s_cullingGroups[] = {0, 1, 2, 3, 4, 5, 6, 7, 8, 10, 11};
 
 /* The entry of the light table (CLIGHT) for each lightType of a part. */

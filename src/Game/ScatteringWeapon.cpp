@@ -81,7 +81,7 @@ Impl::Impl(Task *parent, const Vector3 &position, const UnkRotation3 &rotation,
 
     /* The target rotation points the item's -x axis along the horizontal part of that axis after
      * the start rotation (the +x axis when it is vertical). */
-    Matrix34 matrix(fn_8040FFBC(lbl_805E0720, &m_rotation, 2));
+    Matrix34 matrix(fn_8040FFBC(lbl_805E0720, &m_rotation, ROTATE_ORDER_ZXY));
     Vector3 axis(matrix * Vector3(-1.0f, 0.0f, 0.0f));
     fn_8040F990(0, &axis, axis, Vector3(0.0f, 1.0f, 0.0f));
     if (IsNearZero(axis)) {
@@ -142,7 +142,7 @@ void Impl::Move(float dt) {
 void Impl::Turn(float dt) {
     float step = 4.0f * dt;
     step = Min(step, 1.0f);
-    m_rotation = fn_8040F16C(&m_rotation, &m_targetRotation, 2, step);
+    m_rotation = fn_8040F16C(&m_rotation, &m_targetRotation, ROTATE_ORDER_ZXY, step);
 }
 
 /* Requires m_item to be set (reads its field_0xC without a null check). */

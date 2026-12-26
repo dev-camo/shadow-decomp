@@ -84,7 +84,7 @@ void fn_801963D0(_stMtnCallbackParam *data) {
     Vector3 position(fn_8040FB08(&node));
     Vector2 angles(0.0f, 0.0f);
     Matrix34 body;
-    body = fn_8018F870(fn_8017C684(robot), 0);
+    body = fn_8018F870(fn_8017C684(robot), ROTATE_ORDER_XYZ);
     if (robot->fn_8019531C()) {
         Vector3 target(robot->m_control->fn_80196628(-1.0f));
         fn_8040FA20(&body, position);

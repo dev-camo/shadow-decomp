@@ -89,7 +89,7 @@ void Walker::GetPosition(Vector3 *position, UnkRotation3 *rotation) {
             Vector3 up = frame->TransformDirection(Vector3(0.0f, 1.0f, 0.0f));
             Vector3 forward = frame->TransformDirection(Vector3(0.0f, 0.0f, 1.0f));
 
-            *rotation = fn_8040F5F4(&forward, &up, 2);
+            *rotation = fn_8040F5F4(&forward, &up, ROTATE_ORDER_ZXY);
         }
     }
 }

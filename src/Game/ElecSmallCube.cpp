@@ -29,13 +29,13 @@ ElecSmallCube::ElecSmallCube(Task *parent, SetAdapter *owner) : Gadget(parent, o
     CopyFromOwner(m_owner);
     switch (fn_8040EA90(3)) {
     case 0:
-        m_charInfo->m_rotateOrder = 0;
+        m_charInfo->m_rotateOrder = ROTATE_ORDER_XYZ;
         break;
     case 1:
-        m_charInfo->m_rotateOrder = 1;
+        m_charInfo->m_rotateOrder = ROTATE_ORDER_YXZ;
         break;
     case 2:
-        m_charInfo->m_rotateOrder = 2;
+        m_charInfo->m_rotateOrder = ROTATE_ORDER_ZXY;
         break;
     }
 

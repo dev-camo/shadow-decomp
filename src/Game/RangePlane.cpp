@@ -29,7 +29,7 @@ bool (*s_tests[])(RangeBase *range, RangeBase *other) = {TestSphere, TestBox, Te
 } // namespace
 
 RangePlane::RangePlane(const UnkRangeDesc_80037668 &desc, const Vector3 *position,
-                       const UnkRotation3 *rotation, int order,
+                       const UnkRotation3 *rotation, RotateOrder order,
                        boost::weak_ptr<CharaColli::CharaColliBase> owner)
     : RangeBox(desc, position, rotation, order, owner) {
     field_0x14 = 4;

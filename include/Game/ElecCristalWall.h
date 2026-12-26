@@ -5,6 +5,7 @@
 #include "Game/Gadget.h"
 #include "Game/GadgetCharInfo.h"
 #include "Game/GadgetModelInfo.h"
+#include "Game/RotateOrder.h"
 #include "boost/shared_ptr.hpp"
 #include "layout_check.h"
 
@@ -52,8 +53,8 @@ class ElecCristalWall : public Gadget {
      * of a vertical wall is turned a quarter turn about the x axis. The test reads the type
      * before the parameters are copied. */
     void CopyFromOwner(SetAdapter *owner);
-    /* Places the model at m_position, turned by m_rotation in the axis order m_rotationOrder
-     * and then by the character info's rotation in the axis order 2. */
+    /* Places the model at m_position, turned by m_rotation in the order m_rotateOrder and then by
+     * the character info's rotation in the order ROTATE_ORDER_ZXY. */
     void UpdateModelMatrix();
     /* The model attack object's callback. An attack on the appeared wall (STATE_APPEARED)
      * outside a flash flashes the "mat" part and takes one health; the callback reports 3 and
@@ -87,9 +88,9 @@ class ElecCristalWall : public Gadget {
     /* (0, 0, -75) turned about the x and y axes by the "AppearAngle" parameters */
     /* 0x58 */ Vector3 m_appearOffset;
     /* 0x64 */ UnkRotation3 m_appearRotation; /* pi or -pi about each axis, at random */
-    /* The constructor sets 0, 1 or 2 for those results of fn_8040EA90(3) and leaves it unchanged
-     * when the helper returns 3, which it can when its float rounds to 1. */
-    /* 0x70 */ s32 m_rotationOrder;
+    /* The constructor picks one of the three orders at random with fn_8040EA90(3), and leaves the
+     * member unset when the function returns 3, which it can when its float rounds to 1. */
+    /* 0x70 */ RotateOrder m_rotateOrder;
     /* 0x74 */ Vector3 m_position;
     /* 0x80 */ UnkRotation3 m_rotation;
     /* Counts down after a flash; the health colour is applied while it is 0. */

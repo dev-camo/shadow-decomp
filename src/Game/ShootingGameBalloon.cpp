@@ -225,7 +225,7 @@ void BalloonGenerator::ResetFromOwner(SetAdapter *owner) {
 
     Vector3 center = m_charInfo->m_position;
     center.y += halfHeight;
-    DrawDebugCylinder(center, rotation, 0, halfHeight, m_params.radius);
+    DrawDebugCylinder(center, rotation, ROTATE_ORDER_XYZ, halfHeight, m_params.radius);
 }
 
 void BalloonGenerator::ReadOwner(SetAdapter *owner) {

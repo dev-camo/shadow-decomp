@@ -103,7 +103,7 @@ ElecFootingRotateObj::ElecFootingRotateObj(SetAdapter *owner, ElecFootingRotate 
     : m_index(index), m_holder(holder), m_owner(owner) {
     m_angle = index * (DegreesToRadians(360.0f) / m_holder->m_params.objNum);
     m_charInfo = CreateGadgetCharInfo(CharInfo::ID_FOOTING_MOVABLE, CharInfo::CATEGORY_GADGET);
-    m_charInfo->m_rotateOrder = 2;
+    m_charInfo->m_rotateOrder = ROTATE_ORDER_ZXY;
     m_charInfo->m_rotation.x = m_charInfo->m_rotation.z = 0.0f;
     m_model = CreateGadgetModelInfo(RESOURCE_STAGE_GADGET, "FOOTINGROTATE.BIN");
     m_model->CreateModel(0, 0);

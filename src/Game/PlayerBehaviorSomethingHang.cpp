@@ -148,7 +148,7 @@ void SomethingHang::MoveToHangPosition(float dt) {
         UnkRotation3 currentRot = m_player->m_rotation;
         float t = ratio < 1.0f ? ratio : 1.0f;
         m_player->m_position += (targetPos - m_player->m_position) * t;
-        m_player->m_rotation = fn_8040F16C(&currentRot, m_angles, 2, t);
+        m_player->m_rotation = fn_8040F16C(&currentRot, m_angles, ROTATE_ORDER_ZXY, t);
     }
 }
 
