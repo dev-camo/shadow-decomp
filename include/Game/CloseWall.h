@@ -25,6 +25,14 @@ CHECK_SIZEOF(SetCloseWallParams, 0x8);
  * names and the names of the non-virtual methods are inferred from the code. */
 class SetCloseWall : public Gadget {
   public:
+    /* m_state values (names inferred from UpdateBody, ReadOwner and OnCommand). */
+    enum State {
+        STATE_START,   /* after construction or a reset */
+        STATE_WAIT,    /* waiting for command id 11 */
+        STATE_CLOSING, /* moving the two walls towards m_position */
+        STATE_CLOSED   /* stopped at s_closedOffset */
+    };
+
     SetCloseWall(Task *parent, SetAdapter *owner);
     virtual ~SetCloseWall();
     virtual void UpdateBody(float dt);
@@ -37,7 +45,7 @@ class SetCloseWall : public Gadget {
     /* Creates the gadget under the Gadget root (name inferred). */
     static void Create(SetAdapter *owner);
 
-    /* Reads the position, rotation and parameters from the owner, returns to state 0 with the
+    /* Reads the position, rotation and parameters from the owner, returns to STATE_START with the
      * walls half the width away from the position, and places both character infos there with the
      * gadget's rotation (name inferred). */
     void ReadOwner(SetAdapter *owner);
@@ -53,8 +61,7 @@ class SetCloseWall : public Gadget {
     /* 0x30 */ boost::shared_ptr<GadgetCharInfo> m_charInfo[2];
     /* 0x40 */ boost::shared_ptr<GadgetModelInfo> m_model[2];
     /* 0x50 */ SetCloseWallParams m_params;
-    /* 0 on creation, 1 waiting for the command, 2 closing, 3 closed (inferred). */
-    /* 0x58 */ s32 m_state;
+    /* 0x58 */ State m_state;
     /* 0x5C */ Vector3 m_position;
     /* 0x68 */ Angle3 m_rotation;
     /* 0x74 */ float m_offset; /* the distance of each wall from m_position */

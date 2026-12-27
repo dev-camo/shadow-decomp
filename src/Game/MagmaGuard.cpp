@@ -71,7 +71,7 @@ void SetMagmaGuard::UpdateBody(float dt) {
     }
 
     switch (m_state) {
-    case 0: {
+    case STATE_START: {
         if (m_model.get() != 0) {
             m_particleCtrl = CreateGadgetParticleCtrl();
 
@@ -84,7 +84,7 @@ void SetMagmaGuard::UpdateBody(float dt) {
 
         m_owner->GetFlags(&ownerFlags);
         if (ownerFlags & SetAdapter::FLAG_TYPE_SPECIFIC) {
-            /* The owner keeps the mark that case 2 sets: start destroyed (inferred). */
+            /* The owner keeps the mark that STATE_ACTIVATING sets: start active (inferred). */
             SwitchManager::Instance()->SetState(m_comId, 1);
             m_model->RequestMotion(0, 1);
             if (m_particleCtrl.get() != 0) {
@@ -92,16 +92,16 @@ void SetMagmaGuard::UpdateBody(float dt) {
                 m_particleCtrl->PlayRefExternal(2);
                 m_particleCtrl->PlayRefExternal(3);
             }
-            m_state = 3;
-            m_flags.Set(3);
+            m_state = STATE_ACTIVE;
+            m_flags.Set(FLAG_ACTIVATED);
         } else {
-            m_state = 1;
+            m_state = STATE_WAITING;
         }
         break;
     }
-    case 1:
+    case STATE_WAITING:
         break;
-    case 2:
+    case STATE_ACTIVATING:
         SwitchManager::Instance()->SetState(m_comId, 1);
 
         /* The inner scope releases the mission before the calls below. */
@@ -116,16 +116,16 @@ void SetMagmaGuard::UpdateBody(float dt) {
 
         m_model->RequestMotion(0, 1);
         m_owner->SetFlags(SetAdapter::FLAG_TYPE_SPECIFIC);
-        m_state = 3;
+        m_state = STATE_ACTIVE;
         m_owner->KeepState();
         break;
-    case 3:
+    case STATE_ACTIVE:
         break;
     }
 
     UpdateModelMatrix();
 
-    if (m_flags.Test(3)) {
+    if (m_flags.Test(FLAG_ACTIVATED)) {
         AudioManager::Instance()->Play(0x784C, &m_charInfo->m_position, this,
                                        SE_OPTION_POSITION | SE_OPTION_RENEW, 0, 2);
     }
@@ -143,7 +143,7 @@ void SetMagmaGuard::CopyFromOwner(SetAdapter *owner) {
     owner->GetPosition(&m_charInfo->m_position);
     owner->GetRotation(&m_charInfo->m_rotation);
     owner->GetComId(&m_comId);
-    m_state = 0;
+    m_state = STATE_START;
     m_health = s_fullHealth;
     m_recoveryTime = 0.0f;
     m_flags.Clear();
@@ -168,7 +168,7 @@ void SetMagmaGuard::OnDamage(AttackCallbackParam &param) {
     if (m_recoveryTime > 0.0f) {
         return;
     }
-    if (m_state != 1) {
+    if (m_state != STATE_WAITING) {
         return;
     }
 
@@ -182,8 +182,8 @@ void SetMagmaGuard::OnDamage(AttackCallbackParam &param) {
         param.m_result = ATTACK_RESULT_DAMAGED;
         m_health -= param.m_damage;
         if (m_health <= 0.0f) {
-            m_state = 2;
-            m_flags.Set(3);
+            m_state = STATE_ACTIVATING;
+            m_flags.Set(FLAG_ACTIVATED);
             fn_80169AEC(7, 2.0f, &m_charInfo->m_position);
         } else {
             m_model->RequestMotion(0, 2);
@@ -193,19 +193,19 @@ void SetMagmaGuard::OnDamage(AttackCallbackParam &param) {
 
         /* The products are computed in single precision: the first is stored as 0x412CCCCC, one
          * unit below the nearest float to 10.8. */
-        if (!m_flags.Test(0) && m_health <= s_fullHealth * 0.9f) {
+        if (!m_flags.Test(FLAG_DAMAGE_1) && m_health <= s_fullHealth * 0.9f) {
             m_particleCtrl->PlayRefExternal(1);
-            m_flags.Set(0);
+            m_flags.Set(FLAG_DAMAGE_1);
         }
-        if (!m_flags.Test(1) && m_health <= s_fullHealth * 0.5f) {
+        if (!m_flags.Test(FLAG_DAMAGE_2) && m_health <= s_fullHealth * 0.5f) {
             m_particleCtrl->Deactivate(1);
             m_particleCtrl->PlayRefExternal(2);
-            m_flags.Set(1);
+            m_flags.Set(FLAG_DAMAGE_2);
         }
-        if (!m_flags.Test(2) && m_health <= 0.0f) {
+        if (!m_flags.Test(FLAG_DAMAGE_3) && m_health <= 0.0f) {
             m_particleCtrl->Deactivate(2);
             m_particleCtrl->PlayRefExternal(3);
-            m_flags.Set(2);
+            m_flags.Set(FLAG_DAMAGE_3);
         }
     }
 }

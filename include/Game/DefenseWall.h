@@ -33,6 +33,16 @@ CHECK_SIZEOF(SetDefenseWallParams, 0x10);
  * Member names and the names of the non-virtual methods are inferred from the code. */
 class SetDefenseWall : public Gadget {
   public:
+    /* m_state values (names inferred from UpdateBody, ReadOwner, OnDamage and OnCollision). */
+    enum State {
+        STATE_START,    /* after construction or a reset */
+        STATE_WAIT,     /* waiting for the probe */
+        STATE_LOWERING, /* moving down towards m_position */
+        STATE_LOWERED,  /* reached m_position */
+        STATE_BROKEN,   /* set by OnDamage; next UpdateBody runs StartCrashEffect and Deactivate */
+        STATE_FINISHED  /* next UpdateBody calls Finish */
+    };
+
     SetDefenseWall(Task *parent, SetAdapter *owner);
     virtual ~SetDefenseWall();
     virtual void UpdateBody(float dt);
@@ -62,10 +72,10 @@ class SetDefenseWall : public Gadget {
     /* The probe's collision callback: starts the lowering once the gadget waits (name inferred). */
     void OnCollision(ColliDetectArgs &args);
 
-    /* True in the states in which attacks count: waiting, lowering and lowered (name
-     * inferred). */
+    /* True in the states in which attacks count: STATE_WAIT, STATE_LOWERING and STATE_LOWERED
+     * (name inferred). */
     bool IsDamageable() const {
-        return m_state == 1 || m_state == 2 || m_state == 3;
+        return m_state == STATE_WAIT || m_state == STATE_LOWERING || m_state == STATE_LOWERED;
     }
 
     static const char *s_name;
@@ -74,9 +84,7 @@ class SetDefenseWall : public Gadget {
     /* 0x38 */ boost::shared_ptr<GadgetModelInfo> m_model;
     /* 0x40 */ boost::shared_ptr<GadgetCharCollision> m_charCollision;
     /* 0x48 */ SetDefenseWallParams m_params;
-    /* 0 after reading the owner, 1 waiting for the probe, 2 lowering, 3 lowered, 4 broken (the
-     * next update shows the crash effect), 5 finished (inferred). */
-    /* 0x58 */ s32 m_state;
+    /* 0x58 */ State m_state;
     /* 0x5C */ float m_health;
     /* 0x60 */ float m_recoveryTime; /* attacks are ignored while it is above 0 */
     /* 0x64 */ Vector3 m_position;

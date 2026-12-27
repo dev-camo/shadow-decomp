@@ -71,14 +71,14 @@ void SetDefenseWall::UpdateBody(float dt) {
     }
 
     switch (m_state) {
-    case 0:
-        m_state = 1;
+    case STATE_START:
+        m_state = STATE_WAIT;
         break;
 
-    case 1:
+    case STATE_WAIT:
         break;
 
-    case 2:
+    case STATE_LOWERING:
         m_offset -= m_params.speed * dt;
         if (m_offset <= 0.0f) {
             m_offset = 0.0f;
@@ -88,7 +88,7 @@ void SetDefenseWall::UpdateBody(float dt) {
         m_charInfo->m_position.y += m_offset;
 
         if (m_offset <= 0.0f) {
-            m_state = 3;
+            m_state = STATE_LOWERED;
             AudioManager::Instance()->Play(0x7847, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
         } else {
             AudioManager::Instance()->Play(0x7849, &m_charInfo->m_position, this,
@@ -96,17 +96,17 @@ void SetDefenseWall::UpdateBody(float dt) {
         }
         break;
 
-    case 3:
+    case STATE_LOWERED:
         break;
 
-    case 4:
+    case STATE_BROKEN:
         AudioManager::Instance()->Play(0x7848, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
         StartCrashEffect();
         Deactivate();
-        m_state = 5;
+        m_state = STATE_FINISHED;
         break;
 
-    case 5:
+    case STATE_FINISHED:
         Finish();
         break;
     }
@@ -131,7 +131,7 @@ void SetDefenseWall::ReadOwner(SetAdapter *owner) {
     owner->GetRotation(&m_charInfo->m_rotation);
     owner->GetParams(&m_params, sizeof(m_params));
 
-    m_state = 0;
+    m_state = STATE_START;
     m_health = 4.0f;
     m_recoveryTime = 0.0f;
     m_offset = s_startOffset;
@@ -168,7 +168,7 @@ void SetDefenseWall::OnDamage(AttackCallbackParam &param) {
                 AddScore(attacker, SCORE_RING);
             }
             param.m_result = ATTACK_RESULT_DESTROYED;
-            m_state = 4;
+            m_state = STATE_BROKEN;
         } else if (param.m_damage > 0.9f) {
             m_model->StartBlink(0.6f);
             m_recoveryTime = 0.2f;
@@ -224,8 +224,8 @@ void SetDefenseWall::StartCrashEffect() {
 }
 
 void SetDefenseWall::OnCollision(ColliDetectArgs &args) {
-    if (m_state == 1) {
-        m_state = 2;
+    if (m_state == STATE_WAIT) {
+        m_state = STATE_LOWERING;
     }
 }
 
