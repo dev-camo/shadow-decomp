@@ -27,8 +27,8 @@ enum {
     MIDI_CONTROL_VOLUME = 0x07,
     MIDI_CONTROL_PAN = 0x0A,
     MIDI_CONTROL_BANK = 0x20,
-    MIDI_CONTROL_0x3E = 0x3E, /* sets the channel's field_0x24 and field_0x20 from one value */
-    MIDI_CONTROL_0x3F = 0x3F  /* sets the channel's field_0x20 */
+    MIDI_CONTROL_0x3E = 0x3E, /* sets the channel's surroundPan and surroundRear from one value */
+    MIDI_CONTROL_0x3F = 0x3F  /* sets the channel's surroundRear */
 };
 
 /* The key of every note that players 0 to 2 start and stop. */

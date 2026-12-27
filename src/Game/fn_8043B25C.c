@@ -15,7 +15,7 @@ CHECK_SIZEOF(GcaxCurvePoint, 0x8);
 
 #define GCAX_CURVE_POINTS 1025
 
-static GcaxCurvePoint lbl_8056B090[GCAX_CURVE_POINTS] = {
+static GcaxCurvePoint s_dbToGainTable[GCAX_CURVE_POINTS] = {
     {0.0f, -96.0f},
     {0.000977f, -60.205997f},
     {0.001953f, -54.1854f},
@@ -1123,22 +1123,22 @@ GcaxNode *gcaxSndListNext(GcaxList *list, GcaxNode *node) {
     return node->next;
 }
 
-/* Converts a level in dB to a linear gain through lbl_8056B090. */
+/* Converts a level in dB to a linear gain through s_dbToGainTable. */
 f32 gcaxSndDbToGain(f32 db) {
     int i;
 
     for (i = 0; i < GCAX_CURVE_POINTS; i++) {
-        if (lbl_8056B090[i].threshold > db) {
-            return lbl_8056B090[i].value;
+        if (s_dbToGainTable[i].threshold > db) {
+            return s_dbToGainTable[i].value;
         }
     }
     return 1.0f;
 }
 
 /* Sets the default ARAM bank sizes (config[0..15], reserved by gcaxSndStartup through
- * gcaxSndNewBanks) and the high-quality reverb parameters. It also sets field_0x13A44 (a factor on
- * the sequence frame ticks in gcaxSndSeqUpdate) and clears inCallback, so frame updates run with
- * interrupts disabled. */
+ * gcaxSndNewBanks) and the high-quality reverb parameters. It also sets seqTickScale (a factor
+ * on the sequence frame ticks in gcaxSndSeqUpdate) and clears inCallback, so frame updates run
+ * with interrupts disabled. */
 void gcaxSndInitDefaults(void) {
     g_gcaxSndWork->config[0] = 0xE1000;
     g_gcaxSndWork->config[1] = 0x7D000;
@@ -1162,6 +1162,6 @@ void gcaxSndInitDefaults(void) {
     g_gcaxSndWork->reverbHi.coloration = 0.5f;
     g_gcaxSndWork->reverbHi.crosstalk = 0.3f;
     g_gcaxSndWork->reverbHi.mix = 1.0f;
-    g_gcaxSndWork->field_0x13A44 = 1.004184f;
+    g_gcaxSndWork->seqTickScale = 1.004184f;
     g_gcaxSndWork->inCallback = 0;
 }

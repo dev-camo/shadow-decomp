@@ -10,7 +10,9 @@
 #include <math.h>
 #include <string.h>
 
-static u8 lbl_8056D098[256] = {
+/* Maps combined linear level (0 to 255) to attenuation in 0.375 dB steps plus 3 (255 to 3; about
+ * 18 dB for each halving). */
+static u8 s_levelToAttenuation[256] = {
     255, 255, 255, 255, 255, 255, 255, 251, 247, 243, 239, 235, 231, 227, 223, 219, 215, 209, 203,
     197, 193, 187, 183, 179, 177, 173, 169, 165, 163, 159, 157, 153, 151, 149, 147, 145, 143, 141,
     139, 137, 135, 133, 131, 129, 127, 125, 123, 122, 121, 119, 117, 116, 115, 113, 111, 110, 109,
@@ -27,12 +29,14 @@ static u8 lbl_8056D098[256] = {
     5,   5,   5,   4,   4,   4,   4,   3,   3,
 };
 
-static u8 lbl_8056D198[32] = {
+/* Maps 5-bit signed-magnitude region pan (0..15 right, 16..31 left) to MIDI pan (0..127). */
+static u8 s_regionPanToMidi[32] = {
     64, 84, 92, 100, 106, 110, 114, 117, 119, 121, 122, 123, 124, 125, 126, 127,
     64, 43, 35, 27,  21,  17,  13,  10,  8,   6,   5,   4,   3,   2,   1,   0,
 };
 
-static u8 lbl_8056D1B8[128] = {
+/* Maps MIDI pan (0..127) to a 5-bit s_panGainTable index (31..17 left, 0 centre, 1..15 right). */
+static u8 s_midiPanToIndex[128] = {
     31, 30, 29, 28, 27, 26, 25, 25, 24, 24, 23, 23, 22, 22, 22, 22, 21, 21, 21, 21, 20, 20,
     20, 20, 19, 19, 19, 19, 19, 19, 19, 19, 18, 18, 18, 18, 18, 18, 18, 18, 17, 17, 17, 17,
     17, 17, 17, 17, 0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,
@@ -41,20 +45,23 @@ static u8 lbl_8056D1B8[128] = {
     5,  5,  6,  6,  6,  6,  7,  7,  8,  8,  9,  9,  10, 11, 12, 13, 14, 15,
 };
 
-static u8 lbl_8056D238[64] = {
+/* Maps a 0..63 level (direct/aux << 2) to a 0..15 index for 3 dB steps (0 = -96 dB). */
+static u8 s_levelToDbIndex[64] = {
     0,  1,  1,  2,  2,  3,  3,  3,  4,  4,  4,  5,  5,  5,  6,  6,  6,  7,  7,  7,  8,  8,
     8,  8,  9,  9,  9,  9,  10, 10, 10, 10, 10, 11, 11, 11, 11, 11, 12, 12, 12, 12, 12, 13,
     13, 13, 13, 13, 13, 14, 14, 14, 14, 14, 14, 14, 15, 15, 15, 15, 15, 15, 15, 15,
 };
 
-static f32 lbl_8056D278[32] = {
+/* Linear pan gains by 5-bit pan index: 0..14 attenuate in ~3 dB steps, 15 is 0, 16..31 are 1. */
+static f32 s_panGainTable[32] = {
     1.0f,    0.708008f,  0.5f,     0.354004f,   0.25f,     0.177002f,    0.125f,     0.088501f,
     0.0625f, 0.0442505f, 0.03125f, 0.02212525f, 0.015625f, 0.011062625f, 0.0078125f, 0.0f,
     1.0f,    1.0f,       1.0f,     1.0f,        1.0f,      1.0f,         1.0f,       1.0f,
     1.0f,    1.0f,       1.0f,     1.0f,        1.0f,      1.0f,         1.0f,       1.0f,
 };
 
-static f32 lbl_8056D2F8[64] = {
+/* Envelope attack times in milliseconds (1e8f hold to 0.0f). */
+static f32 s_attackTimeTable[64] = {
     1.0e+08f, 1.0e+08f, 8100.0f, 6900.0f, 6000.0f, 4800.0f, 4000.0f, 3400.0f, 3000.0f, 2400.0f,
     2000.0f,  1700.0f,  1500.0f, 1200.0f, 1000.0f, 860.0f,  760.0f,  600.0f,  500.0f,  430.0f,
     380.0f,   300.0f,   250.0f,  220.0f,  190.0f,  150.0f,  130.0f,  110.0f,  95.0f,   76.0f,
@@ -64,7 +71,8 @@ static f32 lbl_8056D2F8[64] = {
     0.4f,     0.35f,    0.0f,    0.0f,
 };
 
-static f32 lbl_8056D3F8[64] = {
+/* Envelope decay, sustain-decay and release times in milliseconds (1e8f hold to 0.0f). */
+static f32 s_decayTimeTable[64] = {
     1.0e+08f, 1.0e+08f, 118200.0f, 101300.0f, 88600.0f, 70900.0f, 59100.0f, 50700.0f,
     44300.0f, 35500.0f, 29600.0f,  25300.0f,  22200.0f, 17700.0f, 14800.0f, 12700.0f,
     11100.0f, 8900.0f,  7400.0f,   6300.0f,   5500.0f,  4400.0f,  3700.0f,  2800.0f,
@@ -75,7 +83,8 @@ static f32 lbl_8056D3F8[64] = {
     8.5f,     7.1f,     6.1f,      5.4f,      4.3f,     3.6f,     3.1f,     0.0f,
 };
 
-static f32 lbl_8056D4F8[128] = {
+/* Equal-power surround pan gains: sin(i * pi / (2 * 127)) for i = 0..127. */
+static f32 s_surroundPanTable[128] = {
     0.0f,      0.012368f, 0.024734f, 0.037097f, 0.049454f, 0.061803f, 0.074143f, 0.086471f,
     0.098786f, 0.111087f, 0.12337f,  0.135634f, 0.147877f, 0.160098f, 0.172295f, 0.184465f,
     0.196606f, 0.208718f, 0.220798f, 0.232844f, 0.244854f, 0.256827f, 0.268761f, 0.280654f,
@@ -435,9 +444,9 @@ void gcaxSndStartRegionVoice(s32 bank, GcaxVoice *voice, GcaxLayer *layer, GcaxB
         velocity = 127;
     }
     voice->velocity = velocity;
-    voice->field_0x20 = region->field_0xA;
-    voice->field_0x24 = lbl_8056D198[region->pan & 0x1F];
-    voice->field_0x28 = region->field_0x16;
+    voice->directLevel = region->directLevel;
+    voice->pan = s_regionPanToMidi[region->pan & 0x1F];
+    voice->attenuation = region->attenuation;
     voice->volume = 1.0f;
 
     /* pitch */
@@ -451,8 +460,8 @@ void gcaxSndStartRegionVoice(s32 bank, GcaxVoice *voice, GcaxLayer *layer, GcaxB
         bendUnits *= voice->bendRangeDown;
     }
     ratio = gcaxSndApplyPitchBend(bendUnits, voice->pitchRatio);
-    voice->field_0xDC = region->field_0xE;
-    voice->field_0xE0 = region->field_0xF;
+    voice->auxBus = region->auxBus;
+    voice->auxLevel = region->auxLevel;
     voice->src.ratioHi = ratio >> 16;
     voice->src.ratioLo = ratio;
     voice->src.currentAddressFrac = 0;
@@ -478,7 +487,7 @@ void gcaxSndStartRegionVoice(s32 bank, GcaxVoice *voice, GcaxLayer *layer, GcaxB
     if (index > 63) {
         index = 63;
     }
-    voice->attackTime = lbl_8056D2F8[index];
+    voice->attackTime = s_attackTimeTable[index];
     index = region->envScale + octave + fraction + region->decay * 2;
     if (index < 0) {
         index = 0;
@@ -486,15 +495,15 @@ void gcaxSndStartRegionVoice(s32 bank, GcaxVoice *voice, GcaxLayer *layer, GcaxB
     if (index > 63) {
         index = 63;
     }
-    voice->decayTime = lbl_8056D3F8[index];
-    index = region->envScale + octave + fraction + region->field_0x12 * 2;
+    voice->decayTime = s_decayTimeTable[index];
+    index = region->envScale + octave + fraction + region->sustainDecay * 2;
     if (index < 0) {
         index = 0;
     }
     if (index > 63) {
         index = 63;
     }
-    voice->field_0xBC = lbl_8056D3F8[index];
+    voice->sustainDecayTime = s_decayTimeTable[index];
     index = region->envScale + octave + fraction + region->release * 2;
     if (index < 0) {
         index = 0;
@@ -502,24 +511,24 @@ void gcaxSndStartRegionVoice(s32 bank, GcaxVoice *voice, GcaxLayer *layer, GcaxB
     if (index > 63) {
         index = 63;
     }
-    voice->releaseTime = lbl_8056D3F8[index];
+    voice->releaseTime = s_decayTimeTable[index];
     if (voice->attackTime < 5.0f) {
         voice->attackRate = 1.0f;
     } else {
         voice->attackRate = 5.0f / voice->attackTime;
     }
-    voice->envState = 0;
+    voice->envState = GCAX_ENV_ATTACK;
     if (voice->attackRate >= 1.0f) {
         voice->attackRate = 1.0f;
         voice->envLevel = 1.0f;
         voice->envGain = 0.0f;
-        voice->envState = 1;
+        voice->envState = GCAX_ENV_DECAY;
     } else {
         voice->envLevel = 0.0f;
         voice->envGain = -96.0f;
     }
     voice->decayRate = 5.0f / voice->decayTime;
-    voice->field_0xD0 = 5.0f / voice->field_0xBC;
+    voice->sustainDecayRate = 5.0f / voice->sustainDecayTime;
     voice->releaseRate = 5.0f / voice->releaseTime;
     if (region->sustain == 0) {
         voice->sustainLevel = 0.0f;
@@ -748,7 +757,7 @@ void gcaxSndUpdateVoiceMix(GcaxVoice *voice, void *handle) {
         }
         channelLevel = level;
         level = (channelLevel + 1) * voice->velocity;
-        level *= 256 - voice->field_0x28;
+        level *= 256 - voice->attenuation;
         level--;
         level >>= 14;
         level &= 0xFF;
@@ -762,25 +771,25 @@ void gcaxSndUpdateVoiceMix(GcaxVoice *voice, void *handle) {
         if (level > 255) {
             level = 255;
         }
-        level = lbl_8056D098[level] - 3;
+        level = s_levelToAttenuation[level] - 3;
         if (level > 255) {
             level = 255;
         }
         db = 0.0f;
-        index = voice->field_0x20 << 2;
+        index = voice->directLevel << 2;
         if (index < 0) {
             index = 0;
         }
         if (index > 63) {
             index = 63;
         }
-        index = lbl_8056D238[index];
+        index = s_levelToDbIndex[index];
         if (index == 0) {
             db += -96.0f;
         } else {
             db += -(15 - index) * 3;
         }
-        db += g_gcaxSndWork->field_0x2C;
+        db += g_gcaxSndWork->masterGainDb;
         if (level & 0x1) {
             db += -0.375f;
         }
@@ -809,16 +818,16 @@ void gcaxSndUpdateVoiceMix(GcaxVoice *voice, void *handle) {
         gain = gcaxSndDbToGain(db);
 
         /* pan */
-        level = voice->field_0x24 + player->channels[channel].pan - 64;
+        level = voice->pan + player->channels[channel].pan - 64;
         if (level < 0) {
             level = 0;
         }
         if (level > 127) {
             level = 127;
         }
-        level = lbl_8056D1B8[level];
-        left = lbl_8056D278[level];
-        right = lbl_8056D278[level ^ 0x10];
+        level = s_midiPanToIndex[level];
+        left = s_panGainTable[level];
+        right = s_panGainTable[level ^ 0x10];
         if (g_gcaxSndWork->monoMix) {
             send = 0.707f * (left + right);
             if (send > 1.0f) {
@@ -839,16 +848,16 @@ void gcaxSndUpdateVoiceMix(GcaxVoice *voice, void *handle) {
             voice->mix.vAuxBL = 0;
             voice->mix.vAuxBR = 0;
         } else {
-            if (player->channels[channel].field_0x24 < 0.0f) {
+            if (player->channels[channel].surroundPan < 0.0f) {
                 mixL = voice->volume * player->channels[channel].gainL;
                 mixR = voice->volume * player->channels[channel].gainR;
             } else {
-                panL = lbl_8056D4F8[127 - player->channels[channel].field_0x24];
-                panR = lbl_8056D4F8[player->channels[channel].field_0x24];
+                panL = s_surroundPanTable[127 - player->channels[channel].surroundPan];
+                panR = s_surroundPanTable[player->channels[channel].surroundPan];
                 mixL = panL * (voice->volume * gain);
                 mixR = panR * (voice->volume * gain);
             }
-            if (player->channels[channel].field_0x20 <= 64) {
+            if (player->channels[channel].surroundRear <= 64) {
                 voice->mix.vL = 32768.0f * mixL;
                 voice->mix.vR = 32768.0f * mixR;
                 voice->mix.vAuxBL = 0;
@@ -863,25 +872,25 @@ void gcaxSndUpdateVoiceMix(GcaxVoice *voice, void *handle) {
 
         /* aux A send */
         sendScale = -2.0f;
-        if (voice->field_0xDC == 0) {
+        if (voice->auxBus == 0) {
             sendScale = 1.0f;
         }
         send = 0.0f;
-        index = voice->field_0xE0 << 2;
+        index = voice->auxLevel << 2;
         if (index < 0) {
             index = 0;
         }
         if (index > 63) {
             index = 63;
         }
-        index = lbl_8056D238[index];
+        index = s_levelToDbIndex[index];
         if (index == 0) {
             send += -96.0f;
         } else {
             send += -(15 - index) * 3;
         }
         send = gcaxSndDbToGain(send);
-        send = sendScale * send + player->field_0x3C;
+        send = sendScale * send + player->auxSendOffset;
         if (send < 0.0f) {
             send = 0.0f;
         }
@@ -897,7 +906,7 @@ void gcaxSndUpdateVoiceMix(GcaxVoice *voice, void *handle) {
             voice->mix.vAuxAS = 0;
             voice->mix.vAuxBS = 0;
         } else {
-            aux = player->channels[channel].field_0x20;
+            aux = player->channels[channel].surroundRear;
             sendL = (127.0f - aux) / 127.0f * (left * send);
             sendR = (127.0f - aux) / 127.0f * (right * send);
             voice->mix.vAuxAL = 32768.0f * sendL;
@@ -955,13 +964,13 @@ void gcaxSndVoiceListClear(GcaxList *voices) {
 }
 
 /* Advances a voice's envelope by one 5 ms step: attack, decay to the sustain level, sustain,
- * and release (states 0, 1, 3 and 5; 2 and 4 are transitions). */
+ * and release (GCAX_ENV_SUSTAIN_START and GCAX_ENV_RELEASE_START are transitions). */
 void gcaxSndUpdateVoiceEnvelope(GcaxVoice *voice) {
     if (voice->flags & GCAX_VOICE_STOPPED) {
         return;
     }
     switch (voice->envState) {
-    case 0:
+    case GCAX_ENV_ATTACK:
         voice->envLevel += voice->attackRate;
         voice->envGain = -(96.0f - 96.0f * voice->envLevel);
         if (voice->envLevel >= 1.0f) {
@@ -970,7 +979,7 @@ void gcaxSndUpdateVoiceEnvelope(GcaxVoice *voice) {
             voice->envState++;
         }
         break;
-    case 1:
+    case GCAX_ENV_DECAY:
         if (voice->envGain <= voice->sustainLevel) {
             voice->envState++;
         } else {
@@ -986,21 +995,21 @@ void gcaxSndUpdateVoiceEnvelope(GcaxVoice *voice) {
             voice->envState++;
         }
         /* fallthrough */
-    case 2:
+    case GCAX_ENV_SUSTAIN_START:
         voice->envState++;
         /* fallthrough */
-    case 3:
-        voice->envLevel -= voice->field_0xD0;
+    case GCAX_ENV_SUSTAIN:
+        voice->envLevel -= voice->sustainDecayRate;
         voice->envGain = -(96.0f - 96.0f * voice->envLevel);
         if (voice->envLevel <= 0.0f) {
             voice->envLevel = 0.0f;
             voice->envGain = -(96.0f - 96.0f * voice->envLevel);
         }
         break;
-    case 4:
+    case GCAX_ENV_RELEASE_START:
         voice->envState++;
         /* fallthrough */
-    case 5:
+    case GCAX_ENV_RELEASE:
         voice->envLevel -= voice->releaseRate;
         voice->envGain = -(96.0f - 96.0f * voice->envLevel);
         if (voice->envLevel <= 0.0f) {

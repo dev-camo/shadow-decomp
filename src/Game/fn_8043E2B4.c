@@ -12,9 +12,9 @@
 typedef void (*GcaxAuxCallback)(void *data, void *context);
 
 /* (defined in reverse address order, like the functions) */
-static s32 lbl_805F1408; /* the caller supplied the work area */
+static s32 s_workExternal; /* the caller supplied the work area */
 GcaxWork *g_gcaxSndWork;
-static void *lbl_805F1400; /* the work area allocation */
+static void *s_workBuffer; /* the work area allocation */
 
 /* Allocates the work area (unless the caller supplies one), puts the sound heap after it and sets
  * the default aux effect parameters */
@@ -25,7 +25,7 @@ void gcaxSndInitWork(void *buffer, u32 size) {
     u32 heapSize;
 
     if (buffer != NULL) {
-        lbl_805F1408 = 1;
+        s_workExternal = 1;
         memory = buffer;
     } else {
         memory = OSAllocFromHeap(__OSCurrHeap, size);
@@ -36,7 +36,7 @@ void gcaxSndInitWork(void *buffer, u32 size) {
         }
     }
     OSReport("AX SDLIB: allocated (%d)\n", size);
-    lbl_805F1400 = memory;
+    s_workBuffer = memory;
     g_gcaxSndWork = (GcaxWork *)(((u32)memory + 31) & ~31);
     /* cppcheck-suppress-begin nullPointerRedundantCheck ; the loop above never ends */
     g_gcaxSndWork->active = 0;
@@ -118,7 +118,7 @@ static void gcaxSndNewBanks(void) {
     g_gcaxSndWork->config[12] = 0x61A80;
     g_gcaxSndWork->config[13] = 0x9C40;
     /* the original sets config[0..13] here and gcaxSndInitDefaults then overwrites config[0..15]
-     * and field_0x13A44 */
+     * and seqTickScale */
     gcaxSndInitDefaults();
     for (i = 0; i < GCAX_BANKS; i++) {
         if (g_gcaxSndWork->config[i] != 0) {
@@ -136,7 +136,7 @@ s32 gcaxSndStartup(void *buffer, s32 maxVoices, u32 size, u32 aramSize) {
 
     gcaxSndInitWork(buffer, size);
     g_gcaxSndWork->size = sizeof(GcaxWork);
-    g_gcaxSndWork->field_0x2C = 0.0f;
+    g_gcaxSndWork->masterGainDb = 0.0f;
     g_gcaxSndWork->arqOwner = 15;
     g_gcaxSndWork->maxVoices = maxVoices;
     g_gcaxSndWork->aramSize = aramSize;
@@ -152,9 +152,9 @@ s32 gcaxSndStartup(void *buffer, s32 maxVoices, u32 size, u32 aramSize) {
     g_gcaxSndWork->aramNext += 0x500;
     g_gcaxSndWork->aramRest -= 0x500;
 
-    g_gcaxSndWork->field_0x13A44 = 1.0f;
+    g_gcaxSndWork->seqTickScale = 1.0f;
     gcaxSndNewBanks();
-    g_gcaxSndWork->field_0x44 = 1;
+    g_gcaxSndWork->pauseKeepsNotes = 1;
     gcaxSndInitVoicesAndEffects();
     g_gcaxSndWork->active = 1;
     return 0;
@@ -176,12 +176,12 @@ void gcaxSndShutdown(void) {
     gcaxSndShutdownEffects();
     if (g_gcaxSndWork != NULL) {
         g_gcaxSndWork = NULL;
-        if (lbl_805F1408 != 0) {
-            lbl_805F1408 = 0;
+        if (s_workExternal != 0) {
+            s_workExternal = 0;
         } else {
-            OSFreeToHeap(__OSCurrHeap, lbl_805F1400);
+            OSFreeToHeap(__OSCurrHeap, s_workBuffer);
         }
-        lbl_805F1400 = NULL;
+        s_workBuffer = NULL;
         ARFree(&length);
     }
 }

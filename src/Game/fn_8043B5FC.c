@@ -255,9 +255,9 @@ void gcaxSndResumeNoteList(GcaxList *notes) {
     }
 }
 
-/* For every voice of the player's notes: a voice in envelope state 4 or later is silenced (level
- * 0, -96 dB, state 5); a voice in an earlier state is stopped by gcaxSndStopVoice, which stops
- * its AX voice and releases its MIX channel. */
+/* For every voice of the player's notes: a voice in GCAX_ENV_RELEASE_START or later is silenced
+ * (level 0, -96 dB, GCAX_ENV_RELEASE); a voice in an earlier state is stopped by gcaxSndStopVoice,
+ * which stops its AX voice and releases its MIX channel. */
 void gcaxSndPauseNoteList(GcaxList *notes) {
     GcaxNode *ref = NULL;
     GcaxNote *note;
@@ -270,10 +270,10 @@ void gcaxSndPauseNoteList(GcaxList *notes) {
             for (voiceRef = NULL; (voiceRef = gcaxSndListNext(&note->voices, voiceRef)) != NULL;) {
                 voice = voiceRef->data;
                 if (voice != NULL) {
-                    if (voice->envState >= 4) {
+                    if (voice->envState >= GCAX_ENV_RELEASE_START) {
                         voice->envLevel = 0.0f;
                         voice->envGain = -96.0f;
-                        voice->envState = 5;
+                        voice->envState = GCAX_ENV_RELEASE;
                     } else {
                         gcaxSndStopVoice(voice);
                     }
@@ -283,9 +283,9 @@ void gcaxSndPauseNoteList(GcaxList *notes) {
     }
 }
 
-/* Releases the player's notes whose voices have all finished: stopped by AX, or in envelope
- * state 5 with a normalized level (0 to 1; gcaxSndUpdateVoiceEnvelope gives (level - 1) * 96 dB)
- * below 0.2. */
+/* Releases the player's notes whose voices have all finished: stopped by AX, or in
+ * GCAX_ENV_RELEASE with a normalized level (0 to 1; gcaxSndUpdateVoiceEnvelope gives
+ * (level - 1) * 96 dB) below 0.2. */
 void gcaxSndCleanupFinishedNotes(GcaxList *notes) {
     int playing;
     GcaxNode *voiceRef;
@@ -306,7 +306,7 @@ restart:
                          (GCAX_VOICE_USED | GCAX_VOICE_STARTED | GCAX_VOICE_STOPPED)) ==
                         (GCAX_VOICE_USED | GCAX_VOICE_STARTED)) {
                         if (voice->vpb->pb.state == 0 ||
-                            (voice->envState == 5 && voice->envLevel < 0.2f)) {
+                            (voice->envState == GCAX_ENV_RELEASE && voice->envLevel < 0.2f)) {
                             playing--;
                         }
                     }
