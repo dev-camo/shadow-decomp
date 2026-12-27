@@ -65,7 +65,7 @@ static const char *s_breakClumpName = "A10603FOOTINGBREAKFLOAT_BRK.DFF";
 const char *FootingBreak::s_name = "FootingBreak";
 
 FootingBreak::FootingBreak(Task *parent, SetAdapter *owner)
-    : Gadget(parent, owner), m_alpha(1.0f), m_alpha2(1.0f), m_state(0) {
+    : Gadget(parent, owner), m_alpha(1.0f), m_alpha2(1.0f), m_state(STATE_NONE) {
     m_name = s_name;
 
     m_charInfo = CreateGadgetCharInfo(CharInfo::ID_FOOTING_BREAK, CharInfo::CATEGORY_GADGET);
@@ -81,7 +81,7 @@ FootingBreak::FootingBreak(Task *parent, SetAdapter *owner)
     ReadOwner(owner);
     m_model = CreateGadgetModelInfo(RESOURCE_STAGE_GADGET, "FOOTINGBREAK.BIN");
     m_model2 = CreateGadgetModelInfo(RESOURCE_STAGE_GADGET, "FOOTINGBREAK.BIN");
-    SetState(1);
+    SetState(STATE_HOVERING);
 }
 
 FootingBreak::~FootingBreak() {
@@ -100,27 +100,27 @@ void FootingBreak::Create(SetAdapter *owner) {
 
 void FootingBreak::UpdateBody(float dt) {
     switch (m_state) {
-    case 1:
+    case STATE_HOVERING:
         m_hoverTime += dt;
         ApplyHover(&m_charInfo->m_position, &m_hoverBase, m_params.hoverLength, m_hoverTime,
                    m_params.hoverSec);
         if (SwitchManager::Instance()->GetState(m_comId) == 1) {
-            SetState(2);
+            SetState(STATE_WAITING);
         }
         break;
 
-    case 2:
+    case STATE_WAITING:
         m_timer += dt;
         m_hoverTime += dt;
         ApplyHover(&m_charInfo->m_position, &m_hoverBase, m_params.hoverLength, m_hoverTime,
                    m_params.hoverSec);
         if (m_timer >= m_params.waitSec) {
             AudioManager::Instance()->Play(0x773E, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
-            SetState(3);
+            SetState(STATE_SHAKING_WHOLE);
         }
         break;
 
-    case 3:
+    case STATE_SHAKING_WHOLE:
         if (m_particleCtrl.get() == 0) {
             m_particleCtrl = CreateGadgetParticleCtrl();
 
@@ -133,13 +133,13 @@ void FootingBreak::UpdateBody(float dt) {
         m_timer += dt;
         if (m_timer >= 2.0f) {
             AudioManager::Instance()->Play(0x773E, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
-            SetState(4);
+            SetState(STATE_MOVING);
             UpdateModel2Matrix();
             m_model2->Update(dt);
         }
         break;
 
-    case 4:
+    case STATE_MOVING:
         if (m_particleCtrl.get() == 0) {
             m_particleCtrl = CreateGadgetParticleCtrl();
 
@@ -156,29 +156,29 @@ void FootingBreak::UpdateBody(float dt) {
                    m_params.hoverSec);
         if (m_timer >= m_params.moveSec) {
             if (m_params.type == 0) {
-                SetState(5);
+                SetState(STATE_SHAKING_FLOAT);
             } else {
-                SetState(7);
+                SetState(STATE_HOVERING_SPLIT);
             }
         }
         UpdateModel2Matrix();
         m_model2->Update(dt);
         break;
 
-    case 5:
+    case STATE_SHAKING_FLOAT:
         m_timer += dt;
         m_hoverTime += dt;
         ApplyHover(&m_charInfo2->m_position, &m_hoverBase, m_params.hoverLength, m_hoverTime,
                    m_params.hoverSec);
         if (m_timer >= 1.0f) {
             AudioManager::Instance()->Play(0x773E, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
-            SetState(6);
+            SetState(STATE_BROKEN);
         }
         UpdateModel2Matrix();
         m_model2->Update(dt);
         break;
 
-    case 6:
+    case STATE_BROKEN:
         m_hoverTime += dt;
         ApplyHover(&m_charInfo2->m_position, &m_hoverBase, m_params.hoverLength, m_hoverTime,
                    m_params.hoverSec);
@@ -186,7 +186,7 @@ void FootingBreak::UpdateBody(float dt) {
         m_model2->Update(dt);
         break;
 
-    case 7:
+    case STATE_HOVERING_SPLIT:
         m_hoverTime2 += dt;
         ApplyHover(&m_charInfo->m_position, &m_hoverBase2, m_params.hoverLength, m_hoverTime2,
                    m_params.hoverSec);
@@ -213,7 +213,7 @@ void FootingBreak::ResetFromOwner(SetAdapter *owner) {
     ReadOwner(owner);
     if (memcmp(&previous, &m_params, sizeof(m_params)) != 0 || previousComId != m_comId ||
         !IsNearEqual(previousPosition, m_charInfo->m_position)) {
-        SetState(1);
+        SetState(STATE_HOVERING);
     }
 
     UpdateModelMatrix();
@@ -268,30 +268,30 @@ void FootingBreak::UpdateModel2Matrix() {
     m_model2->SetMatrix(&matrix);
 }
 
-void FootingBreak::SetState(int state) {
+void FootingBreak::SetState(State state) {
     switch (m_state) {
-    case 3:
-    case 5:
+    case STATE_SHAKING_WHOLE:
+    case STATE_SHAKING_FLOAT:
         m_sound.Stop();
         break;
     }
 
     switch (state) {
-    case 1:
+    case STATE_HOVERING:
         m_hoverTime = 0.0f;
         m_owner->GetPosition(&m_hoverBase);
         break;
 
-    case 2:
+    case STATE_WAITING:
         m_timer = 0.0f;
         break;
 
-    case 3:
+    case STATE_SHAKING_WHOLE:
         m_timer = 0.0f;
         m_sound = PlayLoopAt(0x773D, &m_charInfo->m_position, this);
         break;
 
-    case 4: {
+    case STATE_MOVING: {
         Vector3 end;
         Vector3 move(m_params.moveLengthX, m_params.moveLengthY, m_params.moveLengthZ);
 
@@ -305,12 +305,12 @@ void FootingBreak::SetState(int state) {
         break;
     }
 
-    case 5:
+    case STATE_SHAKING_FLOAT:
         m_timer = 0.0f;
         m_sound = PlayLoopAt(0x773D, &m_charInfo->m_position, this);
         break;
 
-    case 7:
+    case STATE_HOVERING_SPLIT:
         m_owner->GetPosition(&m_hoverBase2);
         m_hoverBase2.x += m_params.moveLengthX;
         m_hoverBase2.y += m_params.moveLengthY;
@@ -323,15 +323,15 @@ void FootingBreak::SetState(int state) {
     m_state = state;
 }
 
-void FootingBreak::SetupModels(int previousState, int state) {
+void FootingBreak::SetupModels(State previousState, State state) {
     switch (previousState) {
-    case 1:
-    case 2:
+    case STATE_HOVERING:
+    case STATE_WAITING:
         m_model->DisableAllCollisionSettings();
         m_model->DeleteAllModels();
         break;
 
-    case 3:
+    case STATE_SHAKING_WHOLE:
         m_model->ReleaseAllMotions();
         m_model->DisableAllCollisionSettings();
         m_model->DeleteAllModels();
@@ -341,7 +341,7 @@ void FootingBreak::SetupModels(int previousState, int state) {
         }
         break;
 
-    case 5:
+    case STATE_SHAKING_FLOAT:
         m_model->ReleaseAllMotions();
         m_model->DisableAllCollisionSettings();
         m_model->DeleteAllModels();
@@ -349,7 +349,7 @@ void FootingBreak::SetupModels(int previousState, int state) {
         m_model2->DeleteAllModels();
         break;
 
-    case 4:
+    case STATE_MOVING:
         if (m_particleCtrl.get() != 0) {
             m_particleCtrl->Stop();
             m_particleCtrl.reset();
@@ -360,28 +360,28 @@ void FootingBreak::SetupModels(int previousState, int state) {
         m_model2->DeleteAllModels();
         break;
 
-    case 7:
+    case STATE_HOVERING_SPLIT:
         m_model->DisableAllCollisionSettings();
         m_model->DeleteAllModels();
         m_model2->DisableAllCollisionSettings();
         m_model2->DeleteAllModels();
         break;
 
-    case 6:
+    case STATE_BROKEN:
         m_model2->DisableAllCollisionSettings();
         m_model2->DeleteAllModels();
         break;
     }
 
     switch (state) {
-    case 1:
-    case 2:
+    case STATE_HOVERING:
+    case STATE_WAITING:
         m_model->CreateModel(0, 1);
         m_model->EnableCollisionSetting(0, m_charInfo);
         m_model->EnableCollisionSetting(1, m_charInfo);
         break;
 
-    case 3:
+    case STATE_SHAKING_WHOLE:
         m_model->CreateModel(0, 1);
         m_model->SetupMotion(0);
         m_model->EnableMotionLoop(0);
@@ -391,7 +391,7 @@ void FootingBreak::SetupModels(int previousState, int state) {
         m_particleCtrl.reset();
         break;
 
-    case 5:
+    case STATE_SHAKING_FLOAT:
         m_model->CreateModel(1, 1);
         m_model->SetupMotion(1);
         m_model->EnableMotionLoop(1);
@@ -402,7 +402,7 @@ void FootingBreak::SetupModels(int previousState, int state) {
         m_model2->EnableCollisionSetting(4, m_charInfo2);
         break;
 
-    case 4:
+    case STATE_MOVING:
         m_model->CreateModel(1, 1);
         m_model->EnableCollisionSetting(2, m_charInfo);
         m_model->EnableCollisionSetting(3, m_charInfo);
@@ -411,7 +411,7 @@ void FootingBreak::SetupModels(int previousState, int state) {
         m_particleCtrl.reset();
         break;
 
-    case 7:
+    case STATE_HOVERING_SPLIT:
         m_model->CreateModel(1, 0);
         m_model->EnableCollisionSetting(2, m_charInfo);
         m_model->EnableCollisionSetting(3, m_charInfo);
@@ -419,7 +419,7 @@ void FootingBreak::SetupModels(int previousState, int state) {
         m_model2->EnableCollisionSetting(4, m_charInfo2);
         break;
 
-    case 6: {
+    case STATE_BROKEN: {
         m_model2->CreateModel(2, 0);
         m_model2->EnableCollisionSetting(4, m_charInfo2);
 

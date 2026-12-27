@@ -25,10 +25,33 @@ CHECK_SIZEOF(FootingBreakParams, 0x20);
 
 /* FootingBreak (class name from RTTI; the gadget's descriptor has the same name). Member names and
  * the names of the non-virtual methods are inferred from the code. The gadget keeps two character
- * infos and two instances of FOOTINGBREAK.BIN: the first pair moves by the parameter "MoveLength"
- * and the second pair hovers where the gadget starts (behaviour inferred). */
+ * infos and two instances of FOOTINGBREAK.BIN (whose three models are Whole, Float and Left; the
+ * motions WholeShakeMtn and FloatShakeMtn shake the first two): the first pair moves by the
+ * parameter "MoveLength" and the second pair hovers where the gadget starts (behaviour
+ * inferred). */
 class FootingBreak : public Gadget {
   public:
+    /* m_state values (names inferred from UpdateBody, SetupModels and FOOTINGBREAK.BIN). */
+    enum State {
+        STATE_NONE = 0,
+        /* Whole hovers until m_comId's switch is on. */
+        STATE_HOVERING = 1,
+        /* Whole hovers while counting m_timer up to WaitSec. */
+        STATE_WAITING = 2,
+        /* Whole plays WholeShakeMtn and sound 0x773D for 2 seconds. */
+        STATE_SHAKING_WHOLE = 3,
+        /* Float moves by MoveLength over MoveSec while Left hovers. */
+        STATE_MOVING = 4,
+        /* Type 0 (Burst): Float plays FloatShakeMtn and sound 0x773D for 1 second while Left
+         * hovers. */
+        STATE_SHAKING_FLOAT = 5,
+        /* Type 0 (Burst): Float breaks into the pieces of A10603FOOTINGBREAKFLOAT_BRK.DFF (the
+         * file's part FloatBrkMdl) while Left keeps hovering. */
+        STATE_BROKEN = 6,
+        /* Type 1 (Hover): both Float and Left keep hovering. */
+        STATE_HOVERING_SPLIT = 7
+    };
+
     FootingBreak(Task *parent, SetAdapter *owner);
     virtual ~FootingBreak();
     virtual void UpdateBody(float dt);
@@ -47,10 +70,10 @@ class FootingBreak : public Gadget {
     void UpdateModelMatrix();
     void UpdateModel2Matrix();
     /* Leaves the current state and enters state (name inferred). */
-    void SetState(int state);
+    void SetState(State state);
     /* Takes down the model parts of the previous state and sets up those of state (name
      * inferred). */
-    void SetupModels(int previousState, int state);
+    void SetupModels(State previousState, State state);
     /* The command handlers of the two character infos (names inferred): a SetTransparentCommand
      * sets the transparency of the matching model. */
     void OnCommand(CharCommand &command);
@@ -66,10 +89,7 @@ class FootingBreak : public Gadget {
     /* 0x70 */ float m_alpha;  /* the last value of a SetTransparentCommand for m_model */
     /* 0x74 */ float m_alpha2; /* the same for m_model2 */
     /* 0x78 */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> m_particleCtrl;
-    /* State 1 hovers until the com id's state becomes 1, 2 waits "WaitSec", 3 waits two seconds,
-     * 4 moves the first part, then 5 (type 0) waits a second before 6, or 7 (type 1) hovers both
-     * parts (inferred). */
-    /* 0x80 */ s32 m_state;
+    /* 0x80 */ State m_state;
     /* 0x84 */ float m_timer;
     /* 0x88 */ Vector3 m_moveStart;
     /* 0x94 */ Vector3 m_moveDelta;

@@ -99,7 +99,7 @@ void GravityChangeZone::UpdateBody(float dt) {
         m_particleCtrl->Update(dt);
     }
 
-    if (m_hitFlags.Test(0)) {
+    if (m_hitFlags.Test(FLAG_TOUCHED)) {
         if (m_effect.expired()) {
             m_effect = PlayStageEffect(&m_charInfo->m_position, &s_effectDirection, 0xE);
         }
@@ -112,7 +112,7 @@ void GravityChangeZone::UpdateBody(float dt) {
         }
 
         AudioManager::Instance()->Play(0x773B, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
-        m_hitFlags.Reset(0);
+        m_hitFlags.Reset(FLAG_TOUCHED);
     } else {
         UpdateState();
     }
@@ -139,7 +139,7 @@ void GravityChangeZone::CopyFromOwner(SetAdapter *owner) {
     owner->GetRotation(&m_charInfo->m_rotation);
     owner->GetParams(&m_params, sizeof(m_params));
     owner->GetComId(&m_comId);
-    m_state = 0;
+    m_state = STATE_NONE;
 }
 
 void GravityChangeZone::UpdateModelMatrix() {
@@ -156,26 +156,26 @@ void GravityChangeZone::UpdateModelMatrix() {
 
 void GravityChangeZone::UpdateState() {
     if (GetStageGravityDirection() == m_params.gravity) {
-        if (m_state != 2) {
-            SetState(2);
+        if (m_state != STATE_DISABLED) {
+            SetState(STATE_DISABLED);
         }
     } else {
-        if (m_state != 1) {
-            SetState(1);
+        if (m_state != STATE_ENABLED) {
+            SetState(STATE_ENABLED);
         }
     }
 }
 
-void GravityChangeZone::SetState(int state) {
+void GravityChangeZone::SetState(State state) {
     m_switchModel->DeleteAllModels();
 
     switch (state) {
-    case 1:
+    case STATE_ENABLED:
         m_switchModel->CreateModel(0, 0);
         UpdateModelMatrix();
         m_zoneModel->EnableCollisionCallbacks();
         break;
-    case 2:
+    case STATE_DISABLED:
         m_switchModel->CreateModel(1, 0);
         UpdateModelMatrix();
         m_zoneModel->DisableCollisionCallbacks();
@@ -187,7 +187,7 @@ void GravityChangeZone::SetState(int state) {
 
 void GravityChangeZone::OnCollision(ColliDetectArgs &args) {
     if (IsTouchedByPlayerCharacter(args.m_hits)) {
-        m_hitFlags.Set(0);
+        m_hitFlags.Set(FLAG_TOUCHED);
     }
 }
 

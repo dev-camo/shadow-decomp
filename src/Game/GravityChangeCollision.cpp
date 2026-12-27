@@ -39,6 +39,12 @@ CHECK_SIZEOF(GravityChangeCollisionParams, 0x10);
 
 class GravityChangeCollision : public Gadget {
   public:
+    /* m_hitFlags bits (name inferred from UpdateBody). */
+    enum Flag {
+        /* Set by UpdateBody when a player touches the box, and cleared in the same update. */
+        FLAG_TOUCHED = 0
+    };
+
     GravityChangeCollision(Task *parent, SetAdapter *owner);
     virtual ~GravityChangeCollision();
     virtual void UpdateBody(float dt);
@@ -59,7 +65,7 @@ class GravityChangeCollision : public Gadget {
     /* 0x30 */ GravityChangeCollisionParams m_params;
     /* 0x40 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
     /* 0x48 */ boost::shared_ptr<CharaColliBase> m_probe;
-    /* 0x50 */ BitSet32 m_hitFlags; /* bit 0: a character touched the box (inferred) */
+    /* 0x50 */ BitSet32 m_hitFlags; /* Flag bits */
     /* 0x54 */ u32 field_0x54;
 };
 CHECK_SIZEOF(GravityChangeCollision, 0x58);
@@ -96,13 +102,13 @@ void GravityChangeCollision::Create(SetAdapter *owner) {
 
 void GravityChangeCollision::UpdateBody(float dt) {
     if (IsTouchedByPlayerCharacter(m_probe->GetHits())) {
-        m_hitFlags.Set(0);
+        m_hitFlags.Set(FLAG_TOUCHED);
     }
-    if (m_hitFlags.Test(0)) {
+    if (m_hitFlags.Test(FLAG_TOUCHED)) {
         if (m_params.gravity != GetStageGravityDirection()) {
             SetStageGravityDirection(m_params.gravity);
         }
-        m_hitFlags.Reset(0);
+        m_hitFlags.Reset(FLAG_TOUCHED);
         m_owner->DeactivateUntilOutOfRange();
         Finish();
     }

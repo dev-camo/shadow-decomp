@@ -21,16 +21,26 @@ struct GravityChangeZoneParams {
 CHECK_SIZEOF(GravityChangeZoneParams, 0x4);
 
 /* GravityChangeZone (class name from RTTI). When a player touches the zone model, the callback sets
- * a flag. UpdateBody consumes the flag on its next check. It tries to start effect 0xE if the
+ * FLAG_TOUCHED. UpdateBody consumes it on its next check. It tries to start effect 0xE if the
  * previous effect has expired, asks SetStageGravityDirection to set the gravity direction, sets the
  * state of a nonzero com id to 1 and requests sound 0x773B.
  *
- * That update leaves m_state alone. Otherwise the gadget uses state 2 when GetStageGravityDirection
- * returns the configured index and state 1 when it differs. The gravity setter does nothing without
- * a gravity state object and the getter then returns 0. Behaviour, method names and member names
- * are inferred. */
+ * That update leaves m_state alone. Otherwise the gadget uses STATE_DISABLED when
+ * GetStageGravityDirection returns the configured index and STATE_ENABLED when it differs (the
+ * switch model uses GRAVITYCHANGESWITCH.BIN, whose models are SwitchEnable and SwitchDisable). The
+ * gravity setter does nothing without a gravity state object and the getter then returns 0.
+ * Behaviour, method names and member names are inferred. */
 class GravityChangeZone : public Gadget {
   public:
+    /* m_state values (names inferred from UpdateState, SetState and GRAVITYCHANGESWITCH.BIN). */
+    enum State { STATE_NONE = 0, STATE_ENABLED = 1, STATE_DISABLED = 2 };
+
+    /* m_hitFlags bits (name inferred from OnCollision and UpdateBody). */
+    enum Flag {
+        /* Set by OnCollision when a player touches the zone; cleared by UpdateBody. */
+        FLAG_TOUCHED = 0
+    };
+
     GravityChangeZone(Task *parent, SetAdapter *owner);
     virtual ~GravityChangeZone();
     virtual void UpdateBody(float dt);
@@ -44,18 +54,19 @@ class GravityChangeZone : public Gadget {
     /* Creates the gadget under the Gadget root (name inferred). */
     static void Create(SetAdapter *owner);
 
-    /* Copies the owner's position, rotation, parameters and com id into the gadget and clears
-     * m_state (name inferred). */
+    /* Copies the owner's position, rotation, parameters and com id into the gadget and sets m_state
+     * to STATE_NONE (name inferred). */
     void CopyFromOwner(SetAdapter *owner);
     /* Places both models at the character info's position with its rotation (name inferred). */
     void UpdateModelMatrix();
-    /* Enters state 2 when the stage's gravity direction is the one in GRAVITY and state 1
-     * otherwise, unless the gadget is already in that state (name inferred). */
+    /* Enters STATE_DISABLED when the stage's gravity direction is the one in GRAVITY and
+     * STATE_ENABLED otherwise, unless the gadget is already in that state (name inferred). */
     void UpdateState();
-    /* For state 1 or 2, passes 0 or 1 to the switch model's CreateModel, places the models and
-     * clears or sets bit 1 of the zone model's flags; stores the state (name inferred). */
-    void SetState(int state);
-    /* Records an accepted hit in bit 0. Multiple hits can share one flag (name inferred). */
+    /* For STATE_ENABLED or STATE_DISABLED, passes 0 or 1 to the switch model's CreateModel, places
+     * the models and enables or disables the zone model's collision callbacks; stores the state
+     * (name inferred). */
+    void SetState(State state);
+    /* Records an accepted hit in FLAG_TOUCHED. Multiple hits can share one flag (name inferred). */
     void OnCollision(ColliDetectArgs &args);
 
     static const char *s_name;
@@ -66,8 +77,8 @@ class GravityChangeZone : public Gadget {
     /* 0x44 */ boost::shared_ptr<GadgetModelInfo> m_zoneModel;   /* GRAVITYCHANGEZONE.BIN */
     /* 0x4C */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> m_particleCtrl;
     /* 0x54 */ boost::weak_ptr<Effect::System::EffectElement> m_effect;
-    /* 0x5C */ s32 m_state;         /* 0 after CopyFromOwner, then 1 or 2 (see SetState) */
-    /* 0x60 */ BitSet32 m_hitFlags; /* bit 0 holds a pending hit */
+    /* 0x5C */ State m_state; /* STATE_NONE after CopyFromOwner, then STATE_ENABLED/DISABLED */
+    /* 0x60 */ BitSet32 m_hitFlags; /* Flag bits */
     /* 0x64 */ u8 m_comId;          /* the owner's com id (SetAdapter::GetComId) */
 };
 CHECK_SIZEOF(GravityChangeZone, 0x68);
