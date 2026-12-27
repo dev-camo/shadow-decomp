@@ -38,13 +38,14 @@ class Barrier : public PartsBase {
 
     /* Builds the PartsBase under parent with the name "Barrier", stores matrix in m_matrixSrc,
      * creates the collision probe via CreateCollision, sets m_hitDir to (0, 1, 0), and zeroes
-     * m_effectTimer, m_state (STATE_DISABLE) and m_scale. Because CreateCollision runs before the
-     * constructor sets m_scale and before the first Update populates m_position, the initial
-     * CreateCollision -> UpdateCollision call passes uninitialised m_position and m_scale; the
-     * first valid collision transform is established on Update (STATE_DISABLE clears m_scale to
-     * 0.0f and disables m_probe, and Update populates m_position before STATE_ENABLE/UpdateCollision
-     * updates the enabled probe). Precondition: matrix must remain live for the lifetime of this
-     * Barrier (Update dereferences m_matrixSrc unconditionally); diablon must be non-null. */
+     * m_effectTimer, m_state (STATE_DISABLE) and m_scale. In matching builds CreateCollision runs
+     * before the constructor sets m_scale and before the first Update populates m_position, so
+     * UpdateCollision passes uninitialised m_position and m_scale; the first Update disables
+     * m_probe in STATE_DISABLE without calling UpdateCollision, leaving those probe values in
+     * place until activation (STATE_ENABLE sets FLAG_BARRIER_ACTIVE and Update then calls
+     * UpdateCollision with the live m_position and m_scale). Portable builds zero m_position and
+     * m_scale before CreateCollision. Precondition: matrix must remain live for the lifetime of
+     * this Barrier (Update dereferences m_matrixSrc unconditionally); diablon must be non-null. */
     Barrier(PartsBase *parent, const boost::shared_ptr<Diablon> &diablon, Matrix34 *matrix);
     /* Calls DestroyCollision and, when m_effect has not expired, deactivates the effect by
      * clearing ELEMENT_ACTIVE (without clearing its matrix source pointer, so the effect must not
@@ -83,15 +84,16 @@ class Barrier : public PartsBase {
     /* Resets m_probe when it is not null. */
     void DestroyCollision();
     /* Replaces any existing m_probe via DestroyCollision, creates a sphere probe with radius
-     * s_baseRadius for m_diablon (fn_800C7EA8 with 0x202, 4 and 0; passes an
-     * uninitialised local Vector3 as the initial position), sets the probe's byte at 0x2C
-     * (m_probe is dereferenced without a null test, so fn_800C7EA8 must succeed), registers an
-     * attack object via fn_800C4374 in m_attack, binds a raw `this` Barrier pointer into OnAttack
-     * through fn_80096B64(1, ...) when m_attack locks (so the callback may only run while this
-     * Barrier is alive), and calls UpdateCollision. On the constructor path, UpdateCollision runs
-     * before m_scale is initialised and before the first Update populates m_position, so the first
-     * valid collision transform is established on Update (after m_position is set and STATE_DISABLE
-     * zeroes m_scale and disables m_probe). */
+     * s_baseRadius for m_diablon (fn_800C7EA8 with 0x202, 4 and 0; passes an uninitialised local
+     * Vector3 in matching builds and a zeroed Vector3 in portable builds), sets the probe's byte
+     * at 0x2C (m_probe is dereferenced without a null test, so fn_800C7EA8 must succeed), registers
+     * an attack object via fn_800C4374 in m_attack, binds a raw `this` Barrier pointer into
+     * OnAttack through fn_80096B64(1, ...) when m_attack locks (so the callback may only run while
+     * this Barrier is alive), and calls UpdateCollision. On the constructor path in matching
+     * builds, UpdateCollision runs before m_scale is set and before the first Update populates
+     * m_position; the first Update disables m_probe in STATE_DISABLE without updating its
+     * transform, so the probe gets its first valid transform on activation (STATE_ENABLE sets
+     * FLAG_BARRIER_ACTIVE and Update then calls UpdateCollision). */
     void CreateCollision();
     /* When m_probe is not null, moves it to m_position and sets its size to m_scale * s_baseRadius
      * (with -2, 0.0f and 0.0f). */
