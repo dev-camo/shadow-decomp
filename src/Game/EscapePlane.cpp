@@ -39,12 +39,12 @@ static const char *s_fileName = "ESCAPEPLANE.BIN";
 /* The ids of the frames that FindFrames keeps (name inferred). */
 static s32 s_frameIds[3] = {111, 222, 333};
 
-/* The offset that UpdateModelMatrix negates for the second model's matrix (name inferred). The
+/* The offset that UpdateModelMatrix negates for the hangar model's matrix (name inferred). The
  * file's start-up function initialises it. */
-static Vector3 s_modelOffset(0.186f, -59.141f, 6.969f);
+static Vector3 s_hangarOffset(0.186f, -59.141f, 6.969f);
 
 /* The range that FindFrames gives each target, and what UpdateModelMatrix adds to the y of the
- * character info's position for field_0x24 (names inferred). */
+ * character info's position for m_missionTarget (names inferred). */
 static const float s_targetRange = MetersToUnits(100.0f);
 static const float s_objectHeight = MetersToUnits(-5.0f);
 
@@ -61,8 +61,8 @@ void SetEscapePlane::Initialize() {
 
     m_model = CreateGadgetModelInfo(RESOURCE_STAGE_GADGET, s_fileName);
     m_model->CreateModel(0, 0);
-    field_0x14 = CreateGadgetModelInfo(RESOURCE_STAGE_GADGET, s_fileName);
-    field_0x14->CreateModel(2, 0);
+    m_hangarModel = CreateGadgetModelInfo(RESOURCE_STAGE_GADGET, s_fileName);
+    m_hangarModel->CreateModel(2, 0);
     m_model->EnableCollisionSetting(0, boost::weak_ptr<CharInfo>(m_charInfo));
 
     boost::weak_ptr<CharaColliAttack> attackRef = m_model->CreateAttack(0);
@@ -75,15 +75,15 @@ void SetEscapePlane::Initialize() {
 
     FindFrames();
 
-    field_0x24 = GiMissionTarget::Create(MISSION_DARK, 1);
-    field_0x24->SetVisible(true);
+    m_missionTarget = GiMissionTarget::Create(MISSION_DARK, 1);
+    m_missionTarget->SetVisible(true);
 
     UpdateModelMatrix();
 
     m_timer = 0.0f;
     m_hitTimer = 0.0f;
     m_state = STATE_START;
-    field_0x3C = 0;
+    m_hitRangeId = 0;
     m_flags.Clear();
 
     if (m_model.get() != 0) {
@@ -104,8 +104,8 @@ void SetEscapePlane::Update(float dt) {
     if (m_model.get() != 0) {
         m_model->Update(dt);
     }
-    if (field_0x14.get() != 0) {
-        field_0x14->Update(dt);
+    if (m_hangarModel.get() != 0) {
+        m_hangarModel->Update(dt);
     }
     if (m_particleCtrl.get() != 0) {
         m_particleCtrl->Update(dt);
@@ -188,14 +188,14 @@ void SetEscapePlane::Update(float dt) {
 }
 
 void SetEscapePlane::UpdateModelMatrix() {
-    if (field_0x14.get() != 0) {
+    if (m_hangarModel.get() != 0) {
         Matrix34 matrix;
 
         matrix.SetIdentity();
         matrix.Translate(m_charInfo->m_position);
-        matrix.Translate(-s_modelOffset);
+        matrix.Translate(-s_hangarOffset);
         matrix.RotateY(m_charInfo->m_rotation.y);
-        field_0x14->SetMatrix(&matrix);
+        m_hangarModel->SetMatrix(&matrix);
     }
 
     if (m_model.get() != 0) {
@@ -214,11 +214,11 @@ void SetEscapePlane::UpdateModelMatrix() {
         }
     }
 
-    if (field_0x24.get() != 0) {
+    if (m_missionTarget.get() != 0) {
         Vector3 position(m_charInfo->m_position);
 
         position.y += s_objectHeight;
-        field_0x24->SetPosition(position);
+        m_missionTarget->SetPosition(position);
     }
 }
 
@@ -262,9 +262,9 @@ void SetEscapePlane::OnDamage(AttackCallbackParam &param) {
         m_hitTimer = 0.5f;
 
         if (param.m_defenderRange != 0) {
-            field_0x3C = param.m_defenderRange->field_0x20;
+            m_hitRangeId = param.m_defenderRange->field_0x20;
         } else {
-            field_0x3C = 0;
+            m_hitRangeId = 0;
         }
 
         if (m_health > 0.0f) {
@@ -329,7 +329,7 @@ void SetEscapePlane::SetStage(int stage) {
     case 1:
     case 2:
         if (m_particleCtrl.get() != 0) {
-            switch (field_0x3C) {
+            switch (m_hitRangeId) {
             case 1:
                 m_particleCtrl->Play(2);
                 break;

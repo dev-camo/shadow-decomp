@@ -28,11 +28,12 @@ namespace EscapePlane {
 /* EscapePlane::SetEscapePlane (class name from RTTI, with PathObject as its only base): the object
  * of ESCAPEPLANE.BIN that this file creates together with its EscapePlaneController::Controller
  * (CreateController); the ESCAPE_PLANE descriptor has no create function. It keeps two models of
- * the file and three frames of the first with a Target at each. Hits lower its health (800 at
- * construction); below 600, 400 and 200 and at 0 or less it moves to the next stage, and IsFinished
- * becomes true once a 4 second countdown after the last stage has run out (see Update, OnDamage and
- * SetStage). Behaviour inferred; method, member and constant names are inferred unless PathObject
- * gives them, and so are the parameters' reference and const spellings. */
+ * the file (the plane and its hangar) and three frames of the plane with a Target at each. Hits
+ * lower its health (800 at construction); below 600, 400 and 200 and at 0 or less it moves to the
+ * next stage, and IsFinished becomes true once a 4 second countdown after the last stage has run
+ * out (see Update, OnDamage and SetStage). Behaviour inferred; method, member and constant names
+ * are inferred unless PathObject gives them, and so are the parameters' reference and const
+ * spellings. */
 class SetEscapePlane : public PathObject {
   public:
     /* The values of m_state (names inferred from what each state does). Nothing stores 1. */
@@ -80,19 +81,19 @@ class SetEscapePlane : public PathObject {
      * attached when the character info has expired or the model has no part 0) and, when the attack
      * object of that part still exists, switches its attack off (m_attackEnabled), opens it to
      * attacks (m_damageEnabled) and installs OnDamage as its damage callback. Then it finds the
-     * frames, creates field_0x24 (GiMissionTarget::Create(MISSION_DARK, 1)) and passes it true
-     * (GiMissionTarget::SetVisible), places the models, resets the timers, the state, field_0x3C
+     * frames, creates m_missionTarget (GiMissionTarget::Create(MISSION_DARK, 1)) and passes it true
+     * (GiMissionTarget::SetVisible), places the models, resets the timers, the state, m_hitRangeId
      * and the flags, and, when there is a first model, creates m_particleCtrl and passes it to the
      * model's parts (AddPartToParticleCtrl); when m_particleCtrl is not null it passes it -1
      * (PlayRefExternal). */
     virtual void Initialize();
     virtual void UnkSlot3();
-    /* When there is a second model, passes it a matrix built from the identity, translated by
-     * the character info's position and by the negated s_modelOffset (Matrix34::Translate) and
-     * turned by the character info's y angle (Matrix34::RotateY); when there is a first model,
-     * passes it the same matrix without the offset. For each frame pointer that is not null, moves
-     * the matching target (the target pointer is not tested) to the position of the frame's
-     * local-to-world matrix. Moves field_0x24, when the pointer is not null, to the character
+    /* When there is a hangar model, passes it a matrix built from the identity, translated by the
+     * character info's position and by the negated s_hangarOffset (Matrix34::Translate) and turned
+     * by the character info's y angle (Matrix34::RotateY); when there is a plane model, passes it
+     * the same matrix without the offset. For each frame pointer that is not null, moves the
+     * matching target (the target pointer is not tested) to the position of the frame's
+     * local-to-world matrix. Moves m_missionTarget, when the pointer is not null, to the character
      * info's position with s_objectHeight added to y. */
     virtual void UpdateModelMatrix();
     /* Whether FLAG_FINISHED is set. */
@@ -106,7 +107,7 @@ class SetEscapePlane : public PathObject {
 
     /* The damage callback (name inferred). While m_hitTimer is not above 0, a Chaos Blast, a
      * bullet, a stick, a laser or an explosion takes its damage from m_health, sets m_hitTimer to
-     * 0.5 and keeps the id of the range that it hit in field_0x3C (field_0x20 of m_defenderRange,
+     * 0.5 and keeps the id of the range that it hit in m_hitRangeId (field_0x20 of m_defenderRange,
      * or 0 without a range). While m_health stays above 0 the result is ATTACK_RESULT_DAMAGED and
      * the sound 0x7830 is played at the character info's position; otherwise the result is
      * ATTACK_RESULT_DESTROYED. Every other attack is blocked. */
@@ -116,7 +117,7 @@ class SetEscapePlane : public PathObject {
      * places the models and, when there is a first model, creates m_particleCtrl again. Each stage
      * then passes its values to m_particleCtrl (Deactivate, PlayRefExternal, Play) when it is not
      * null and plays the sound 0x7832 at the character info's position. Stages 0-2 also pass 2, 4
-     * or 6 to m_particleCtrl's Play when m_particleCtrl is not null and field_0x3C is 1, 3 or 5.
+     * or 6 to m_particleCtrl's Play when m_particleCtrl is not null and m_hitRangeId is 1, 3 or 5.
      * Every call, whatever the stage, sets FLAG_STAGE_SOUND. */
     void SetStage(int stage);
     /* Keeps the frames with the ids of s_frameIds of the first model (not tested for null) as
@@ -128,18 +129,18 @@ class SetEscapePlane : public PathObject {
     void ReleaseFrames();
 
     /* 0x04 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
-    /* Passed 0 by Initialize and 1 by stage 0 (CreateModel). */
+    /* Passed 0 ("plane") by Initialize and 1 ("damage") by stage 0 (CreateModel). */
     /* 0x0C */ boost::shared_ptr<GadgetModelInfo> m_model;
-    /* Passed 2 by Initialize (CreateModel). */
-    /* 0x14 */ boost::shared_ptr<GadgetModelInfo> field_0x14;
+    /* Passed 2 ("hanger" in ESCAPEPLANE.BIN, BS0501AIRPLANEHANGER.DFF) by Initialize. */
+    /* 0x14 */ boost::shared_ptr<GadgetModelInfo> m_hangarModel;
     /* 0x1C */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> m_particleCtrl;
     /* From GiMissionTarget::Create(MISSION_DARK, 1). */
-    /* 0x24 */ boost::shared_ptr<GiMissionTarget> field_0x24;
+    /* 0x24 */ boost::shared_ptr<GiMissionTarget> m_missionTarget;
     /* 0x2C */ float m_health;   /* 800 at construction */
     /* 0x30 */ float m_timer;    /* the STATE_DEFEATED/STATE_COUNTDOWN timer */
     /* 0x34 */ float m_hitTimer; /* 0.5 after an accepted hit; hits are ignored above 0 */
     /* 0x38 */ s32 m_state;      /* a State */
-    /* 0x3C */ s32 field_0x3C;   /* from OnDamage; SetStage tests it for 1, 3 and 5 */
+    /* 0x3C */ s32 m_hitRangeId; /* from OnDamage; SetStage tests it for 1, 3 and 5 */
     /* 0x40 */ UnkBitFlags_80014E04 m_flags; /* Flag bits */
     /* 0x44 */ RwFrame *m_frames[3];
     /* 0x50 */ boost::shared_ptr<Target> m_targets[3]; /* at m_frames */

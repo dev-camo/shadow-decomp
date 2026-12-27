@@ -64,7 +64,7 @@ ElecPanel::ElecPanel(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_model = new GadgetModelInfo(RESOURCE_STAGE_GADGET, "PANEL.BIN");
     m_model->CreateModel(m_colour, 0);
     m_model->EnableMaterialSetting("mat");
-    field_0x8C = 0.0f;
+    m_activeFade = 0.0f;
     m_model->EnableCollisionSetting("col", boost::weak_ptr<CharInfo>(m_charInfo));
 
     boost::weak_ptr<CharaColliAttack> weakAttack = m_model->CreateAttack(0);
@@ -86,12 +86,12 @@ ElecPanel::ElecPanel(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
 
     UpdateModelMatrix();
     ElecPanelManagerSingleton::Instance()->RegisterPanel(this);
-    field_0x88 = 0.0f;
-    //! @bug field_0x90 is never initialised. OnDamage and OnCollision test it before anything
-    //! clears it, and for a move panel (m_type 1) the first UpdateBody runs case 1, which does not
-    //! clear it either; only UpdateBody's case 0 and the fixed panel's path store 0.
+    m_cooldownTimer = 0.0f;
+    //! @bug m_changedThisFrame is never initialised. OnDamage and OnCollision test it before
+    //! anything clears it, and for a move panel (m_type 1) the first UpdateBody runs case 1, which
+    //! does not clear it either; only UpdateBody's case 0 and the fixed panel's path store false.
 #ifndef SHADOW_MATCHING
-    field_0x90 = 0;
+    m_changedThisFrame = false;
 #endif
 }
 
@@ -104,7 +104,7 @@ ElecPanel::~ElecPanel() {
         m_model = 0;
     }
     ElecPanelManagerSingleton::Instance()->UnregisterPanel(this);
-    field_0x94.clear();
+    m_touchingChars.clear();
 }
 
 void ElecPanel::UpdateBody(float dt) {
@@ -126,15 +126,15 @@ void ElecPanel::UpdateBody(float dt) {
             if (SwitchManager::Instance()->GetState(m_comId) == 1) {
                 m_moveState = 2;
             } else {
-                if (field_0x88 == 0.0f) {
-                    field_0x94.clear();
+                if (m_cooldownTimer == 0.0f) {
+                    m_touchingChars.clear();
                 } else {
-                    field_0x88 -= dt;
-                    if (field_0x88 < 0.0f) {
-                        field_0x88 = 0.0f;
+                    m_cooldownTimer -= dt;
+                    if (m_cooldownTimer < 0.0f) {
+                        m_cooldownTimer = 0.0f;
                     }
                 }
-                field_0x90 = 0;
+                m_changedThisFrame = false;
             }
             break;
         case 2: {
@@ -154,35 +154,35 @@ void ElecPanel::UpdateBody(float dt) {
             break;
         }
     } else {
-        if (field_0x88 == 0.0f) {
-            field_0x94.clear();
+        if (m_cooldownTimer == 0.0f) {
+            m_touchingChars.clear();
         } else {
-            field_0x88 -= dt;
-            if (field_0x88 < 0.0f) {
-                field_0x88 = 0.0f;
+            m_cooldownTimer -= dt;
+            if (m_cooldownTimer < 0.0f) {
+                m_cooldownTimer = 0.0f;
             }
         }
-        field_0x90 = 0;
+        m_changedThisFrame = false;
     }
 
     UpdateModelMatrix();
 
     u8 comId = m_comId;
     if (comId != 0 && SwitchManager::Instance()->GetState(comId) == 1) {
-        if (m_type == 0 && field_0x8C == 0.0f) {
+        if (m_type == 0 && m_activeFade == 0.0f) {
             ElecPanelData *data = dynamic_cast<ElecPanelData *>(m_owner->m_adapterState);
             data->m_colour = m_colour;
         }
-        if (field_0x8C < 1.0f) {
-            field_0x8C += dt;
-            if (field_0x8C > 1.0f) {
-                field_0x8C = 1.0f;
+        if (m_activeFade < 1.0f) {
+            m_activeFade += dt;
+            if (m_activeFade > 1.0f) {
+                m_activeFade = 1.0f;
             }
             MaterialState *material = m_model->GetMaterialState("mat");
-            material->SetColorAlpha(255.0f * field_0x8C);
-            material->SetColorRed(255.0f * field_0x8C);
-            material->SetColorGreen(255.0f * field_0x8C);
-            material->SetColorBlue(255.0f * field_0x8C);
+            material->SetColorAlpha(255.0f * m_activeFade);
+            material->SetColorRed(255.0f * m_activeFade);
+            material->SetColorGreen(255.0f * m_activeFade);
+            material->SetColorBlue(255.0f * m_activeFade);
         }
     }
 
@@ -243,11 +243,11 @@ void ElecPanel::OnCollision(ColliDetectArgs &args) {
         std::set<boost::weak_ptr<CharInfo> > touching;
 
         /* A player still standing on the panel restarts the pause after a colour change. */
-        for (found = field_0x94.begin(); found != field_0x94.end(); found++) {
+        for (found = m_touchingChars.begin(); found != m_touchingChars.end(); found++) {
             boost::shared_ptr<CharInfo> info(*found);
             if (info && info->GetId() == CharInfo::ID_PLAYER &&
                 info->GetCategory() == CharInfo::CATEGORY_PLAYER) {
-                field_0x88 = 0.3333f;
+                m_cooldownTimer = 0.3333f;
             }
         }
 
@@ -257,25 +257,25 @@ void ElecPanel::OnCollision(ColliDetectArgs &args) {
                 CharaColliManagerSingleton::Instance()->GetOwner(hit.node->GetTarget()));
             if (info && info->GetId() == CharInfo::ID_PLAYER &&
                 info->GetCategory() == CharInfo::CATEGORY_PLAYER) {
-                if (field_0x88 == 0.0f) {
-                    found = field_0x94.find(boost::weak_ptr<CharInfo>(info));
-                    if (found == field_0x94.end() && !field_0x90) {
+                if (m_cooldownTimer == 0.0f) {
+                    found = m_touchingChars.find(boost::weak_ptr<CharInfo>(info));
+                    if (found == m_touchingChars.end() && !m_changedThisFrame) {
                         NextColour();
-                        field_0x90 = 1;
-                        field_0x88 = 0.3333f;
+                        m_changedThisFrame = true;
+                        m_cooldownTimer = 0.3333f;
                     }
                 }
                 touching.insert(boost::weak_ptr<CharInfo>(info));
             }
         }
 
-        field_0x94 = touching;
+        m_touchingChars = touching;
     }
 }
 
 void ElecPanel::OnCollisionEnd(ColliDetectArgs &args) {
     if (SwitchManager::Instance()->GetState(m_comId) != 1) {
-        field_0x88 = 0.3333f;
+        m_cooldownTimer = 0.3333f;
     }
 }
 
@@ -303,7 +303,7 @@ void ElecPanel::OnDamage(AttackCallbackParam &param) {
             }
         }
 
-        if (field_0x88 > 0.0f) {
+        if (m_cooldownTimer > 0.0f) {
             return;
         }
 
@@ -313,13 +313,13 @@ void ElecPanel::OnDamage(AttackCallbackParam &param) {
                                     ATTACK_KIND_EXPLOSION | ATTACK_KIND_HOMING_BULLET))) {
             boost::shared_ptr<CharInfo> attacker(attack->m_owner);
             if (attacker && attacker->GetCategory() == CharInfo::CATEGORY_PLAYER) {
-                found = field_0x94.find(boost::weak_ptr<CharInfo>(attacker));
-                if (found == field_0x94.end()) {
-                    if (!field_0x90 && !riddenByPlayer) {
+                found = m_touchingChars.find(boost::weak_ptr<CharInfo>(attacker));
+                if (found == m_touchingChars.end()) {
+                    if (!m_changedThisFrame && !riddenByPlayer) {
                         NextColour();
-                        field_0x90 = 1;
+                        m_changedThisFrame = true;
                     }
-                    field_0x94.insert(boost::weak_ptr<CharInfo>(attacker));
+                    m_touchingChars.insert(boost::weak_ptr<CharInfo>(attacker));
                 }
             }
         }
