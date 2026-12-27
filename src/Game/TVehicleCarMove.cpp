@@ -212,6 +212,11 @@ TVehicleCarMove::TVehicleCarMove(TVehicleCar *car, int index) : m_index(index), 
     memset(&field_0x23C, 0, sizeof(field_0x23C));
     field_0x2A4 = 0;
     field_0x2A0 = 0;
+    //! @bug The first driving update can read a previous car's pending rider motion.
+    //! A leftover 5 starts the damage motion. Zero means no pending motion.
+#ifndef SHADOW_MATCHING
+    field_0x29C = 0;
+#endif
 }
 
 TVehicleCarMove::~TVehicleCarMove() {
@@ -223,6 +228,11 @@ void TVehicleCarMove::fn_801BF52C() {
     fn_801BAA4C();
     fn_801BC284();
     fn_801BABF8(0, 0);
+    //! @bug The block check can read the last corner contact before any probe hits.
+    //! Portable builds use the car's starting position until the first contact.
+#ifndef SHADOW_MATCHING
+    field_0x2A8.field_0x10 = m_bodies[0].m_position;
+#endif
 }
 
 inline void TVehicleCarMove::StopAttack() {

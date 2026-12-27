@@ -225,9 +225,11 @@ BkSoldierBase::BkSoldierBase()
     m_enemy = this;
     fn_8019B4BC(&lbl_805F5248);
     field_0x348 = 0;
-    //! @bug The first motion update can read the arm aiming flag before either attack
-    //! state sets it. Portable builds start with aiming off.
+    //! @bug Display can test the damage and death motions before the first hit sets their
+    //! direction. The arm callback can run before either attack state sets the aiming flag.
+    //! Portable builds start with both flags clear.
 #ifndef SHADOW_MATCHING
+    field_0x358 = false;
     m_aimArm = 0;
 #endif
     field_0x360 = 0.0f;

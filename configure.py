@@ -319,8 +319,9 @@ cflags_library = [
 # builds. The three displays, fog loader, fog task, mission target, project cache and the Egg
 # Mecha canopy, Eggman, iron ball, shock wave and save-cycle check, load, save and memory-card
 # units, the boss control units, the gadget model info, the box range, Tails' motion, CharInfo,
-# Enemy, EnemyBaseAI and EnemyWalkerAI use defined alternatives in portable builds. Revisit if a
-# common form reproduces the original behaviour and bytes.
+# Enemy, EnemyBaseAI, EnemyStatusCommon, EnemyWalkerAI, EnemyWeapon and TVehicleCarMove use
+# defined alternatives in portable builds. Revisit if a common form reproduces the original
+# behaviour and bytes.
 cflags_guarded = (
     cflags_game_cpp if config.non_matching else [*cflags_game_cpp, "-DSHADOW_MATCHING"]
 )
@@ -1004,9 +1005,9 @@ config.libs = [
             Object(Matching, "Game/fn_801A6588.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_801A687C.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/EnemyShield.cpp", cflags=cflags_game_cpp),
-            Object(Matching, "Game/EnemyStatusCommon.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/EnemyStatusCommon.cpp", cflags=cflags_guarded),
             Object(Matching, "Game/EnemyWalker.cpp", cflags=cflags_game_cpp),
-            Object(Matching, "Game/EnemyWeapon.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/EnemyWeapon.cpp", cflags=cflags_guarded),
             Object(Matching, "Game/UnkObject_801AC1B4.cpp", cflags=cflags_guarded),
             Object(Matching, "Game/TEnemySetTask.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_801B4850.cpp", cflags=cflags_game_cpp),
@@ -1015,7 +1016,7 @@ config.libs = [
             Object(Matching, "Game/TVehicleCamera.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/TVehicleCar.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_801B982C.cpp", cflags=cflags_game_cpp),
-            Object(Matching, "Game/TVehicleCarMove.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/TVehicleCarMove.cpp", cflags=cflags_guarded),
             Object(Matching, "Game/fn_801BFB70.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/VehicleResource.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/CameraModeFixEye.cpp", cflags=cflags_game_cpp),
