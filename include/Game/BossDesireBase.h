@@ -9,10 +9,23 @@ namespace Boss {
 namespace Desire {
 
 /* Boss::Desire::DesireBase (class name from RTTI, with no bases): base class for boss AI desires.
- * Constructor 0x80329640 initializes field_0x4, m_name, m_id, and sets m_value to 0.0f. Method
- * and member names are inferred. */
+ * Constructor 0x80329640 initializes m_flags, m_name, m_id, and sets m_value to 0.0f. Method and
+ * member names are inferred. */
 class DesireBase {
   public:
+    /* m_flags bits (names inferred from DesireManager::Update). Only Diablon::Desire::Event sets
+     * any, the two FORCE bits. */
+    enum Flag {
+        /* When set, DesireManager::Update skips Update(dt) unless FLAG_FORCE_UPDATE is set. */
+        FLAG_PAUSE_UPDATE = 0,
+        /* When set, DesireManager::Update skips selection unless FLAG_FORCE_SELECT is set. */
+        FLAG_PAUSE_SELECT = 1,
+        /* When set, DesireManager::Update calls Update(dt) even while paused. */
+        FLAG_FORCE_UPDATE = 2,
+        /* When set, DesireManager::Update allows selection even while paused. */
+        FLAG_FORCE_SELECT = 3
+    };
+
     DesireBase(const char *name, s32 id);
     virtual ~DesireBase();
     virtual void Update(float dt) {
@@ -49,7 +62,7 @@ class DesireBase {
         return m_value >= 1.0f;
     }
 
-    /* 0x04 */ BitSet32 field_0x4;
+    /* 0x04 */ BitSet32 m_flags; /* Flag bits */
     /* 0x08 */ const char *m_name;
     /* 0x0C */ s32 m_id;
     /* 0x10 */ float m_value;

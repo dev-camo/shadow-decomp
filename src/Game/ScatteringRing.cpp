@@ -137,7 +137,7 @@ ScatteringRing::~ScatteringRing() {
 }
 
 void ScatteringRing::Update(float dt) {
-    if (m_flags.Test(0) && m_probe.get() != 0) {
+    if (m_flags.Test(FLAG_COLLECTABLE) && m_probe.get() != 0) {
         CollisionResultList *hits = m_probe->GetHits();
 
         if (hits != 0 && hits->Size() > 0) {
@@ -155,17 +155,17 @@ void ScatteringRing::Update(float dt) {
         }
     }
 
-    if (m_flags.Test(1)) {
-        if (m_flags.Test(2)) {
-            m_flags.Reset(2);
+    if (m_flags.Test(FLAG_BLINKING)) {
+        if (m_flags.Test(FLAG_HIDDEN)) {
+            m_flags.Reset(FLAG_HIDDEN);
         } else {
-            m_flags.Set(2);
+            m_flags.Set(FLAG_HIDDEN);
         }
     } else if (m_param.time <= lbl_805F3CB8) {
-        m_flags.Set(1);
+        m_flags.Set(FLAG_BLINKING);
     }
 
-    if (m_flags.Test(0)) {
+    if (m_flags.Test(FLAG_COLLECTABLE)) {
         m_param.time -= dt;
 
         if (m_param.time <= 0.0f) {
@@ -195,7 +195,7 @@ void ScatteringRing::Update(float dt) {
         m_param.velocity.x *= 0.9f;
         m_param.velocity.y *= -1.11879f;
         m_param.velocity.z *= 0.9f;
-        m_flags.Set(0);
+        m_flags.Set(FLAG_COLLECTABLE);
     }
 
     m_param.rotation.y += DegreesToRadians(1.5f);
@@ -245,7 +245,7 @@ float ScatteringRing::GetGroundHeight(const Vector3 &position) {
 }
 
 void ScatteringRing::OnDraw(RednerDrawArgs &args) {
-    if (m_flags.Test(2)) {
+    if (m_flags.Test(FLAG_HIDDEN)) {
         return;
     }
 

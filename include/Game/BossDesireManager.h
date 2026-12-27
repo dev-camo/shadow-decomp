@@ -28,11 +28,13 @@ class DesireManager {
     DesireManager();
     ~DesireManager();
 
-    /* Updates the desires and selects one (behaviour from its body). Every desire whose flag 2 is
-     * set, or whose flag 0 and the manager's FLAG_PAUSE_UPDATE are both clear, gets Update(dt). A
-     * desire whose value has reached 1 becomes the selection when its flag 3 is set, or when its
-     * flag 1 and the manager's FLAG_PAUSE_SELECT are both clear; a later selection drops the
-     * earlier one's value to 0.98. The last selection gets OnSelect. Empty slots are skipped. */
+    /* Updates the desires and selects one (behaviour from its body). Every desire whose
+     * DesireBase::FLAG_FORCE_UPDATE is set, or whose DesireBase::FLAG_PAUSE_UPDATE and the
+     * manager's FLAG_PAUSE_UPDATE are both clear, gets Update(dt). A desire whose value has reached
+     * 1 becomes the selection when its DesireBase::FLAG_FORCE_SELECT is set, or when its
+     * DesireBase::FLAG_PAUSE_SELECT and the manager's FLAG_PAUSE_SELECT are both clear; a later
+     * selection drops the earlier one's value to 0.98. The last selection gets OnSelect. Empty
+     * slots are skipped. */
     void Update(float dt);
     /* Sets (value true) or clears the manager's flag: FLAG_PAUSE_UPDATE suspends the updates and
      * FLAG_PAUSE_SELECT the selection of desires that do not override it. flag must be in

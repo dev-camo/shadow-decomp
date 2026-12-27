@@ -70,7 +70,7 @@ EggLastMechFeverRing::EggLastMechFeverRing(Task *parent, const FeverRingState &p
         RenderDrawCallback(boost::bind(&EggLastMechFeverRing::OnDraw, this, _1));
     m_probe = CharaColliManagerSingleton::Instance()->CreateSphere(
         m_param.position, lbl_805F3CB0, 0x40000, CULLING_GROUP_TRIGGER, 0, g_noOwner, g_zeroVector);
-    m_flags.Set(0);
+    m_flags.Set(FLAG_COLLECTABLE);
 }
 
 EggLastMechFeverRing::~EggLastMechFeverRing() {
@@ -80,7 +80,7 @@ EggLastMechFeverRing::~EggLastMechFeverRing() {
 }
 
 void EggLastMechFeverRing::Update(float dt) {
-    if (m_flags.Test(0) && m_probe.get() != 0) {
+    if (m_flags.Test(FLAG_COLLECTABLE) && m_probe.get() != 0) {
         SonicteamUSA::System::Collision::CollisionResultList *hits = m_probe->GetHits();
 
         if (hits != 0 && hits->Size() > 0) {
@@ -98,14 +98,14 @@ void EggLastMechFeverRing::Update(float dt) {
         }
     }
 
-    if (m_flags.Test(1)) {
-        if (m_flags.Test(2)) {
-            m_flags.Reset(2);
+    if (m_flags.Test(FLAG_BLINKING)) {
+        if (m_flags.Test(FLAG_HIDDEN)) {
+            m_flags.Reset(FLAG_HIDDEN);
         } else {
-            m_flags.Set(2);
+            m_flags.Set(FLAG_HIDDEN);
         }
     } else if (m_param.time <= lbl_805F3CB8) {
-        m_flags.Set(1);
+        m_flags.Set(FLAG_BLINKING);
     }
 
     m_param.time -= dt;
@@ -154,7 +154,7 @@ bool EggLastMechFeverRing::IsTouched(ColliDetectArgs &args) {
 }
 
 void EggLastMechFeverRing::OnDraw(RednerDrawArgs &args) {
-    if (m_flags.Test(2)) {
+    if (m_flags.Test(FLAG_HIDDEN)) {
         return;
     }
 

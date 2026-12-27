@@ -16,14 +16,13 @@ class CharCommand;
 class ColliDetectArgs;
 
 /* The five constants at the start of ScatteringRing.cpp's .sdata2 (placeholder names). Code
- * elsewhere reads them by address, for example: the constructor at 0x80357B24 stores
- * lbl_805F3CA8 (10) in place of a record count that is not positive; 0x80357BF4 stores
- * lbl_805F3CB0 (5) to its stack frame before the same draw calls as ScatteringRing::OnDraw, where
- * OnDraw stores its sphere radius; 0x80357D04 sets bit 1 of its flags when its float at 0x68 is
- * <= lbl_805F3CB8 (1.5), and adds lbl_805F3CAC (1.5) times lbl_805F3CB4 (60) times its float
- * argument, converted from degrees to radians, to its float at 0x5C. This file uses lbl_805F3CA8,
- * lbl_805F3CB0 and lbl_805F3CB8 in the same positions (Create's count, OnDraw's radius, Update's
- * bit 1 test). */
+ * elsewhere reads them by address, for example: the constructor at 0x80357B24 stores lbl_805F3CA8
+ * (10) in place of a record count that is not positive; 0x80357BF4 stores lbl_805F3CB0 (5) to its
+ * stack frame before the same draw calls as ScatteringRing::OnDraw, where OnDraw stores its sphere
+ * radius; 0x80357D04 sets its FLAG_BLINKING when its float at 0x68 is <= lbl_805F3CB8 (1.5), and
+ * adds lbl_805F3CAC (1.5) times lbl_805F3CB4 (60) times its float argument, converted from degrees
+ * to radians, to its float at 0x5C. This file uses lbl_805F3CA8, lbl_805F3CB0 and lbl_805F3CB8 in
+ * the same positions (Create's count, OnDraw's radius, Update's test for FLAG_BLINKING). */
 extern const s32 lbl_805F3CA8;
 extern const float lbl_805F3CAC;
 extern const float lbl_805F3CB0;
@@ -54,8 +53,8 @@ struct UnkRingParams_8011B170 {
      * and OnCommand passes a copy of all three to CreateVacuumRing. */
     /* 0x18 */ Angle3 rotation;
     /* 0x24 */ float field_0x24; /* Create stores 0; not read here */
-    /* Once bit 0 of the flags is set, counted down by dt in each update that gets past the hit
-     * check; the ring finishes when it is <= 0 (Create stores 5). */
+    /* Once FLAG_COLLECTABLE is set, counted down by dt in each update that gets past the hit check;
+     * the ring finishes when it is <= 0 (Create stores 5). */
     /* 0x28 */ float time;
     /* 5 plus GetGroundHeight's result under the ring, so 5 when the downward test finds no
      * qualifying hit and GetGroundHeight returns 0 (Create stores 6). */
@@ -67,17 +66,28 @@ struct UnkRingParams_8011B170 {
 };
 CHECK_SIZEOF(UnkRingParams_8011B170, 0x38);
 
-/* ScatteringRing::ScatteringRing (class name from RTTI): a ring that Create throws out with
- * others in a circle, which falls, bounces on the ground under it, can be collected and finishes
- * after a while (behaviour inferred). Method names marked "(name inferred)" are not original.
+/* ScatteringRing::ScatteringRing (class name from RTTI): a ring that Create throws out with others
+ * in a circle, which falls, bounces on the ground under it, can be collected and finishes after a
+ * while (behaviour inferred). Method names marked "(name inferred)" are not original.
  *
- * Bit 0 of m_flags is set when the ring first bounces; from then on Update tests the probe's hits
- * and counts m_param.time down (OnCommand does not test it). Update tests m_param.time against
- * 1.5 before it subtracts dt. After the hit check, an update that finds bit 1 clear sets it when
- * m_param.time <= 1.5 (a NaN time never is); one that finds bit 1 already set toggles bit 2
- * instead. OnDraw draws nothing while bit 2 is set. The constructor clears all bits. */
+ * FLAG_COLLECTABLE is set when the ring first bounces; from then on Update tests the probe's hits
+ * and counts m_param.time down (OnCommand does not test it). Update tests m_param.time against 1.5
+ * before it subtracts dt. After the hit check, an update that finds FLAG_BLINKING clear sets it
+ * when m_param.time <= 1.5 (a NaN time never is); one that finds FLAG_BLINKING already set toggles
+ * FLAG_HIDDEN instead. OnDraw draws nothing while FLAG_HIDDEN is set. The constructor clears all
+ * bits. */
 class ScatteringRing : public Task {
   public:
+    /* m_flags bits (names inferred; EggLastMechFeverRing has the same three). */
+    enum Flag {
+        /* Set at the first bounce: Update tests the probe's hits and counts m_param.time down. */
+        FLAG_COLLECTABLE = 0,
+        /* Set once m_param.time <= 1.5; later updates toggle FLAG_HIDDEN. */
+        FLAG_BLINKING = 1,
+        /* Toggled each update while FLAG_BLINKING is set; OnDraw skips drawing while set. */
+        FLAG_HIDDEN = 2
+    };
+
     /* Builds the Task under parent, sets the task name to s_name, copies param, builds the
      * character info (CreateGadgetCharInfo with ID_RING) and gives it a new command unit whose
      * handler is OnCommand (when that allocation fails, the handler is stored through the null
@@ -90,21 +100,21 @@ class ScatteringRing : public Task {
      * (CharaColliManager::Release). */
     virtual ~ScatteringRing();
     /* In order, within one update:
-     * - Once bit 0 of m_flags is set: when the probe exists and has hits (a list whose count at 0x4
+     * - Once FLAG_COLLECTABLE is set: when the probe exists and has hits (a list whose count at 0x4
      *   is > 0) and IsTouched returns true, tries to play sound 0xE00B (AudioManager::PlayRing),
      *   plays the common effect 0x8A at the position (PlayCommonEffect; the returned weak pointer
      *   is discarded), finishes the task and returns.
-     * - Toggles bit 2 when bit 1 is set; otherwise sets bit 1 when m_param.time, before this
-     *   update's subtraction, is <= 1.5 (a NaN time is not).
-     * - Once bit 0 is set, subtracts dt from m_param.time; when it is then <= 0 (a NaN time is
-     *   not), finishes the task and returns.
+     * - Toggles FLAG_HIDDEN when FLAG_BLINKING is set; otherwise sets FLAG_BLINKING when
+     *   m_param.time, before this update's subtraction, is <= 1.5 (a NaN time is not).
+     * - Once FLAG_COLLECTABLE is set, subtracts dt from m_param.time; when it is then <= 0 (a NaN
+     *   time is not), finishes the task and returns.
      * - Subtracts dt from m_time; when it is then <= 0 (a NaN time is not), finishes the task and
      *   returns.
      * - Sets m_param.floor to 5 plus GetGroundHeight of the position (0 without a qualifying hit),
      *   damps the velocity, pulls its y down and adds it to the position (Vector3::Add). When the
      *   position's y is then < the floor and the velocity's y is < 0 (both false for NaN), sets the
      *   position's y to the floor, slows x and z, reverses y (bouncing back slightly faster) and
-     *   sets bit 0.
+     *   sets FLAG_COLLECTABLE.
      * - Adds 1.5 degrees (in radians, not scaled by dt) to the y rotation, and moves the probe
      *   (SetPosition) and the Target (fn_800CCE38) to the position when they exist. */
     virtual void Update(float dt);
@@ -135,9 +145,9 @@ class ScatteringRing : public Task {
      * the position, a copy of the rotation and field_0x34 to CreateVacuumRing, finishes the task
      * and marks the command as received; other ids are ignored (name inferred). */
     void OnCommand(CharCommand &command);
-    /* The draw layer's callback: unless bit 2 of m_flags is set, draws the clump at the position,
-     * turned by the y rotation, when there is a clump and a sphere of radius 5 there is in the
-     * camera's view (name inferred). */
+    /* The draw layer's callback: unless FLAG_HIDDEN is set, draws the clump at the position, turned
+     * by the y rotation, when there is a clump and a sphere of radius 5 there is in the camera's
+     * view (name inferred). */
     void OnDraw(RednerDrawArgs &args);
 
     /* The class name the constructor stores in m_name (name inferred). */
@@ -149,7 +159,7 @@ class ScatteringRing : public Task {
     /* 0x40 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
     /* 0x48 */ UnkRingParams_8011B170 m_param;
     /* 0x80 */ float m_time;     /* the time left before the ring finishes in any case */
-    /* 0x84 */ BitSet32 m_flags; /* hides Task::m_flags */
+    /* 0x84 */ BitSet32 m_flags; /* Flag bits (hides Task::m_flags) */
 };
 CHECK_SIZEOF(ScatteringRing, 0x88);
 

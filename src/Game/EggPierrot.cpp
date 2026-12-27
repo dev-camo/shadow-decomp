@@ -393,11 +393,11 @@ void PierrotBall::OnHitBefore(AttackCallbackParam &param) {
 }
 
 void PierrotBall::OnDamage(AttackCallbackParam &param) {
-    m_flags.Set(0);
+    m_flags.Set(FLAG_DAMAGED);
     param.m_result = ATTACK_RESULT_DAMAGED;
     m_radiusSpeedScale += 0.5f;
     if ((m_hp -= param.m_damage) < 0.0f) {
-        m_flags.Set(1);
+        m_flags.Set(FLAG_HP_DEPLETED);
         m_hp = 0.0f;
     }
 }

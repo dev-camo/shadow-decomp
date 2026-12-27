@@ -100,6 +100,14 @@ class PierrotBall {
         STATE_ROLL   /* rolls with the enemy; no code of the enemy or its AI sets it */
     };
 
+    /* m_flags bits (names inferred from OnDamage, which sets them; nothing reads them). */
+    enum Flag {
+        /* Set by every hit. */
+        FLAG_DAMAGED = 0,
+        /* Set when a hit takes m_hp below 0. */
+        FLAG_HP_DEPLETED = 1
+    };
+
     explicit PierrotBall(EggPierrot *owner);
     ~PierrotBall();
 
@@ -143,8 +151,7 @@ class PierrotBall {
     /* Starts at 1.0f; OnDamage adds 0.5f each hit, speeding up UpdateRadius. */
     /* 0x38 */ float m_radiusSpeedScale;
     /* 0x3C */ AudioLoopHandle m_rollSound;
-    /* Bit 0 set on damage; bit 1 set when m_hp drops below 0. */
-    /* 0x58 */ BitSet32 m_flags;
+    /* 0x58 */ BitSet32 m_flags; /* Flag bits */
 };
 CHECK_SIZEOF(PierrotBall, 0x5C);
 

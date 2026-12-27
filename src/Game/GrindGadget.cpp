@@ -22,6 +22,12 @@
 
 class GrindGadget : public Gadget {
   public:
+    /* m_flags bits (name inferred from UpdateBody and ResetFromOwner). */
+    enum Flag {
+        /* The next UpdateBody sets m_path up again. */
+        FLAG_REQUEST_PATH = 0
+    };
+
     GrindGadget(Task *parent, SetAdapter *owner);
     virtual ~GrindGadget();
     virtual void UpdateBody(float dt);
@@ -44,7 +50,7 @@ class GrindGadget : public Gadget {
     /* 0x30 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
     /* 0x38 */ boost::shared_ptr<GadgetModelInfo> m_model;
     /* 0x40 */ s32 field_0x40;
-    /* 0x44 */ BitSet32 m_pathFlags; /* bit 0: the path needs setting up (inferred) */
+    /* 0x44 */ BitSet32 m_flags; /* Flag bits (hides Task::m_flags) */
     /* 0x48 */ SonicteamUSA::System::PathCtrl m_path;
 };
 CHECK_SIZEOF(GrindGadget, 0xA0);
@@ -58,7 +64,7 @@ static const char *const *s_file = &s_fileA;
 const char *GrindGadget::s_name = "GrindGadget";
 
 GrindGadget::GrindGadget(Task *parent, SetAdapter *owner)
-    : Gadget(parent, owner), field_0x40(1), m_pathFlags(0) {
+    : Gadget(parent, owner), field_0x40(1), m_flags(0) {
     m_name = s_name;
     m_charInfo = CreateGadgetCharInfo(CharInfo::ID_GRIND_GADGET, CharInfo::CATEGORY_GADGET);
     CopyFromOwner(owner);
@@ -66,7 +72,7 @@ GrindGadget::GrindGadget(Task *parent, SetAdapter *owner)
     m_model->CreateModel(0, 0);
     m_model->EnableCollisionSetting(0, boost::weak_ptr<CharInfo>(m_charInfo));
     UpdateModelMatrix();
-    m_pathFlags.Set(0);
+    m_flags.Set(FLAG_REQUEST_PATH);
 }
 
 GrindGadget::~GrindGadget() {
@@ -90,7 +96,7 @@ void GrindGadget::Create(SetAdapter *owner) {
 }
 
 void GrindGadget::UpdateBody(float dt) {
-    if (m_pathFlags.Test(0)) {
+    if (m_flags.Test(FLAG_REQUEST_PATH)) {
         if (m_path.IsValid()) {
             UnkPathManager_8001B494::Instance()->RemovePath(&m_path);
         }
@@ -101,7 +107,7 @@ void GrindGadget::UpdateBody(float dt) {
         UnkPathManager_8001B494::Instance()->LoadTransformedPath(
             resource, &m_charInfo->m_position, m_charInfo->m_rotation, m_charInfo->m_rotateOrder,
             &m_path, lbl_80570B50);
-        m_pathFlags.Reset(0);
+        m_flags.Reset(FLAG_REQUEST_PATH);
     }
     m_model->Update(dt);
 }
@@ -111,7 +117,7 @@ void GrindGadget::ResetFromOwner(SetAdapter *owner) {
     UpdateModelMatrix();
     m_model->UpdateMotion();
     m_model->DrawDebug();
-    m_pathFlags.Set(0);
+    m_flags.Set(FLAG_REQUEST_PATH);
 }
 
 void GrindGadget::CopyFromOwner(SetAdapter *owner) {
