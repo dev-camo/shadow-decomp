@@ -66,18 +66,18 @@ void AdjustCosRot::UnkSlot1(const UnkCameraModePoints_8000AA70 *, CameraMode *mo
     const UnkEntryPart_801CFA4C &part =
         UnkManager_80009548::Instance()->GetField0xF8(mode->field_0xA0);
 
-    field_0xB0 = field_0x30.m_start - part.field_0x40;
-    field_0xBC = field_0x30.m_end - field_0x30.m_start;
-    field_0xC8 = field_0xBC.Length();
-    field_0xBC.Normalize();
+    m_startOffset = field_0x30.m_start - part.field_0x40;
+    m_direction = field_0x30.m_end - field_0x30.m_start;
+    m_distance = m_direction.Length();
+    m_direction.Normalize();
 }
 
 /* With t the fraction m_positionRate. When the character info that PlayerManager::GetPlayerByUser
  * returns for the mode's word at 0xA0 still exists, and with p the vector at 0x0 of the target
  * information of the camera unit with that index: the offset of the start point from p and the
  * direction to the end point are each interpolated with RotateLerp about the up direction of the
- * record at 0x64, from field_0xB0 and field_0xBC to the mode's, and the direction is scaled to
- * field_0xC8 interpolated to the mode's distance. Otherwise the mode's points are used unchanged
+ * record at 0x64, from m_startOffset and m_direction to the mode's, and the direction is scaled to
+ * m_distance interpolated to the mode's distance. Otherwise the mode's points are used unchanged
  * and the target information is not read. In both cases the roll is interpolated by t from the
  * record at 0x30 to the mode, and the results go into the record at 0x64. The first path requires
  * the unit and its target information to exist, as in AdjustLinerLocal. */
@@ -94,13 +94,13 @@ void AdjustCosRot::UnkSlot2(CameraMode *mode, float) {
             UnkManager_80009548::Instance()->GetTargetInfo(mode->field_0xA0);
         Vector3 offset(modeStart - target->m_cameraTargetPos);
 
-        start = RotateLerp(field_0xB0, offset, m_positionRate, field_0x64.GetUp()) +
+        start = RotateLerp(m_startOffset, offset, m_positionRate, field_0x64.GetUp()) +
                 target->m_cameraTargetPos;
         Vector3 span(mode->m_points.m_end - modeStart);
         float spanLength = span.Length();
-        float length = field_0xC8 + (spanLength - field_0xC8) * m_positionRate;
+        float length = m_distance + (spanLength - m_distance) * m_positionRate;
         span.Normalize();
-        direction = RotateLerp(field_0xBC, span, m_positionRate, field_0x64.GetUp());
+        direction = RotateLerp(m_direction, span, m_positionRate, field_0x64.GetUp());
         direction.Normalize();
         direction *= length;
         field_0x64.SetPoints(start, start + direction, value);

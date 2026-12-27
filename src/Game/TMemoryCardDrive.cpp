@@ -39,10 +39,10 @@ TMemoryCardDrive::TMemoryCardDrive(int channel) {
 }
 
 TMemoryCardDrive::~TMemoryCardDrive() {
-    if (m_openFlags & 1) {
+    if (m_openFlags & OPEN_FLAG_MOUNTED) {
         CARDUnmount(m_channel);
     }
-    if (m_openFlags & 2) {
+    if (m_openFlags & OPEN_FLAG_FILE_OPEN) {
         CARDClose(&m_work->fileInfo);
     }
     m_openFlags = 0;
@@ -289,10 +289,10 @@ void TMemoryCardDrive::EndRequestSuccess() {
     m_status = 0;
     m_requestKind = REQ_NONE;
     m_result = RESULT_OK;
-    if (m_openFlags & 1) {
+    if (m_openFlags & OPEN_FLAG_MOUNTED) {
         CARDUnmount(m_channel);
     }
-    if (m_openFlags & 2) {
+    if (m_openFlags & OPEN_FLAG_FILE_OPEN) {
         CARDClose(&m_work->fileInfo);
     }
     m_openFlags = 0;
@@ -302,10 +302,10 @@ void TMemoryCardDrive::EndRequestSuccess() {
 void TMemoryCardDrive::EndRequestError() {
     m_status = 0;
     m_requestKind = REQ_NONE;
-    if (m_openFlags & 1) {
+    if (m_openFlags & OPEN_FLAG_MOUNTED) {
         CARDUnmount(m_channel);
     }
-    if (m_openFlags & 2) {
+    if (m_openFlags & OPEN_FLAG_FILE_OPEN) {
         CARDClose(&m_work->fileInfo);
     }
     m_openFlags = 0;
@@ -474,10 +474,10 @@ void TMemoryCardDrive::ExecMount() {
     case CARD_RESULT_READY:
     case CARD_RESULT_BROKEN:
     case CARD_RESULT_ENCODING:
-        m_openFlags |= 1;
+        m_openFlags |= OPEN_FLAG_MOUNTED;
         break;
     default:
-        m_openFlags &= ~1;
+        m_openFlags &= ~OPEN_FLAG_MOUNTED;
         break;
     }
     if (result == CARD_RESULT_READY || result == CARD_RESULT_BROKEN) {
@@ -564,9 +564,9 @@ bool TMemoryCardDrive::StartOpen() {
     }
     result = CARDOpen(m_channel, m_work->fileName, &m_work->fileInfo);
     if (result == CARD_RESULT_READY) {
-        m_openFlags |= 2;
+        m_openFlags |= OPEN_FLAG_FILE_OPEN;
     } else {
-        m_openFlags &= ~2;
+        m_openFlags &= ~OPEN_FLAG_FILE_OPEN;
     }
     return result != CARD_RESULT_BUSY;
 }
@@ -577,7 +577,7 @@ void TMemoryCardDrive::ExecOpen() {
     if (CheckDriveRemoved()) {
         return;
     }
-    if (m_openFlags & 2) {
+    if (m_openFlags & OPEN_FLAG_FILE_OPEN) {
         result = CARDGetResultCode(m_channel);
     } else {
         result = CARDOpen(m_channel, m_work->fileName, &m_work->fileInfo);
@@ -586,7 +586,7 @@ void TMemoryCardDrive::ExecOpen() {
         return;
     }
     if (result == CARD_RESULT_READY) {
-        m_openFlags |= 2;
+        m_openFlags |= OPEN_FLAG_FILE_OPEN;
         m_work->fileNo = CARDGetFileNo(&m_work->fileInfo);
         /* Only the read and write requests go on from an open file. REQ_CREATE falls to the
          * default; the original lists REQ_NONE, REQ_FORMAT, REQ_DELETE and REQ_FREE_BLOCKS with
@@ -618,9 +618,9 @@ bool TMemoryCardDrive::StartGetStatus() {
     }
     result = CARDGetStatus(m_channel, m_work->fileNo, &m_work->stat);
     if (result == CARD_RESULT_READY) {
-        m_openFlags |= 4;
+        m_openFlags |= OPEN_FLAG_STATUS_VALID;
     } else {
-        m_openFlags &= ~4;
+        m_openFlags &= ~OPEN_FLAG_STATUS_VALID;
     }
     return result != CARD_RESULT_BUSY;
 }
@@ -631,7 +631,7 @@ void TMemoryCardDrive::ExecGetStatus() {
     if (CheckDriveRemoved()) {
         return;
     }
-    if (m_openFlags & 4) {
+    if (m_openFlags & OPEN_FLAG_STATUS_VALID) {
         result = CARDGetResultCode(m_channel);
     } else {
         result = CARDGetStatus(m_channel, m_work->fileNo, &m_work->stat);
@@ -640,7 +640,7 @@ void TMemoryCardDrive::ExecGetStatus() {
         return;
     }
     if (result == CARD_RESULT_READY) {
-        m_openFlags |= 4;
+        m_openFlags |= OPEN_FLAG_STATUS_VALID;
         switch (m_requestKind) {
         default:
         case REQ_DELETE:
@@ -720,7 +720,7 @@ void TMemoryCardDrive::ExecCreate() {
     }
     if (result == CARD_RESULT_READY) {
         SetMode(MODE_GET_STATUS);
-        m_openFlags |= 2;
+        m_openFlags |= OPEN_FLAG_FILE_OPEN;
         m_work->fileNo = CARDGetFileNo(&m_work->fileInfo);
         return;
     }

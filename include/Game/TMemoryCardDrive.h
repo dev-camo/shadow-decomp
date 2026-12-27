@@ -109,6 +109,10 @@ class TMemoryCardDrive {
         RESULT_WRONG_ENCODING = 12
     };
 
+    /* Bits of m_openFlags (names inferred from ExecMount, StartOpen, ExecOpen, StartGetStatus,
+     * ExecGetStatus, ExecCreate, EndRequestSuccess, EndRequestError and ~TMemoryCardDrive). */
+    enum OpenFlag { OPEN_FLAG_MOUNTED = 1, OPEN_FLAG_FILE_OPEN = 2, OPEN_FLAG_STATUS_VALID = 4 };
+
     /* Allocates the object for card channel 0 or 1 and returns it, or null for another channel
      * or when the allocation fails. */
     static TMemoryCardDrive *Create(int channel);
@@ -247,7 +251,7 @@ class TMemoryCardDrive {
     /* 0x18 */ int m_requestKind;
     /* The request result. */
     /* 0x1C */ int m_result;
-    /* 1: the card is mounted; 2: the file is open; 4: the file status is valid. */
+    /* OpenFlag bits. */
     /* 0x20 */ u32 m_openFlags;
     /* 0x24 */ int m_dataSize;
     /* 0x28 */ void *m_dataBuffer;
