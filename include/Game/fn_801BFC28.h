@@ -32,15 +32,10 @@ extern "C" bool fn_801BFB70(const Sonicteam::System::Geometry::Line &segment);
  * passes its own object as vehicle, whose collision objects (TVehicleBase::fn_801B6350 and
  * fn_801B6380) the tests then skip.
  *
- * The seven callers that pass 0 for vehicle (the calls at USA 0x800EE8DC, 0x800F7028, 0x800FA110,
- * 0x800FD424, 0x80107FD8, 0x80278448 and 0x80292BE4) all fetch the CharaColliManager first and
- * discard it, then load the arguments in the same order, which suggests a shared inline wrapper
- * that is not recovered. The recovered callers among them (Bomb::Bomb::UpdateMotion at 0x800EE8DC,
- * Container::ContainerNormal::UpdateMotion at 0x800F7028, Container::ContainerHard::UpdateMotion at
- * 0x800FA110, Container::ContainerWeapon::UpdateMotion at 0x800FD424,
- * HealingUnit::HealingUnit::UpdateMotion at 0x80107FD8, Container::ContainerSecret::UpdateMotion at
- * 0x80278448 and Parachute::Parachute::UpdateMotion at 0x80292BE4) write the getter call as its own
- * statement. */
+ * The seven callers that pass 0 for vehicle are gadgets: the UpdateMotion of Bomb::Bomb,
+ * HealingUnit::HealingUnit, Parachute::Parachute and the four containers. Each fetches the
+ * CharaColliManager just before the call and does not use it. The PS2 release (SLUS-21261) and the
+ * North American Xbox release do the same in all seven. */
 /* movement is not const: fn_801BFC68 passes it on to fn_801BFFD8, which zeroes it, adds to it and
  * assigns it on some paths (USA (GUPE8P) 0x801C0240, 0x801C02B0 and 0x801C02C0). */
 extern "C" bool fn_801BFC28(Vehicle::TVehicleBase *vehicle, Vector3 *position, Vector3 *movement,
