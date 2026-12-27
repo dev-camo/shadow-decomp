@@ -67,7 +67,7 @@ KageTask *s_task;
 
 KageEntry::KageEntry(const Matrix34 &matrix_) : matrix(matrix_) {}
 
-KageTask::KageTask() : Task(TaskManager::Instance()->GetTaskRoot(6)) {
+KageTask::KageTask() : Task(TaskManager::Instance()->GetTaskRoot(TaskRoot::Manager)) {
     m_name = "Kage";
     m_clump = 0;
     m_state = 0;

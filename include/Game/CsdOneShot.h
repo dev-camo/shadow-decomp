@@ -8,11 +8,10 @@ class CsdOneShot;
 
 /* Resolves file via TCsdSystem::Instance()->fn_800423B8(file, 0) and checks
  * FileManager::Instance()->m_exists(path); if present, allocates and constructs a 0x138-byte
- * CsdOneShot under task group 3 (TaskManager::Instance()->GetTaskRoot(3)) and returns it (null on
- * allocation failure or when the file check fails). Name inferred; confirmed cdecl (free or static
- * member function) in the North American Xbox release at 0x28AD90. Requires file, scene, and
- * motion to be non-null NUL-terminated strings shorter than 0x20 bytes each, and requires the
- * file/CSD/render/task managers to be live.
+ * CsdOneShot under the Scene root and returns it (null on allocation failure or when the file check
+ * fails). Name inferred; confirmed cdecl (free or static member function) in the North American
+ * Xbox release at 0x28AD90. Requires file, scene, and motion to be non-null NUL-terminated strings
+ * shorter than 0x20 bytes each, and requires the file/CSD/render/task managers to be live.
  *
  * Returning non-null only means the file check and allocation succeeded; it does not establish that
  * LoadAsync accepted the async load request (StartLoad ignores the queue return value, leaving the

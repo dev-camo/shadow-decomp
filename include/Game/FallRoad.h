@@ -23,7 +23,7 @@ class FallRoad : public Gadget {
     static void Initialize();
     /* The descriptor's unload hook; does nothing (name inferred). */
     static void Finalize();
-    /* Allocates the gadget under task root 11 (name inferred). */
+    /* Allocates the gadget under the Gadget root (name inferred). */
     static void Create(SetAdapter *owner);
 
     /* Copies the owner's position and rotation (keeping only the rotation about the y axis), the

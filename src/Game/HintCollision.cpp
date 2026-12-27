@@ -245,7 +245,7 @@ void SetHintCollision::OnCollision(ColliDetectArgs &args) {
 } // namespace HintCollision
 
 void HintCollision::SetHintCollision::Create(SetAdapter *owner) {
-    Task *parent = TaskManager::Instance()->GetTaskRoot(11);
+    Task *parent = TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget);
 
     new SetHintCollision(parent, owner);
 }

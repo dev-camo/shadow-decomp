@@ -127,7 +127,7 @@ class FootingMovable : public Gadget {
      * plus (param0, param1, param2) and calls the model's DrawDebug. */
     virtual void ResetFromOwner(SetAdapter *owner);
 
-    /* Creates the gadget under task root 11 when its allocation succeeds. */
+    /* Creates the gadget under the Gadget root when its allocation succeeds. */
     static void Create(SetAdapter *owner);
 
     /* Copies the owner's position and rotation (converted to radians) into the character info, its

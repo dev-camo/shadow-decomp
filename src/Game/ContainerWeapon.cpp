@@ -360,7 +360,7 @@ extern "C" void fn_800FCCC4(void) {
 extern "C" void fn_800FCCC0(void) {}
 
 void Container::ContainerWeapon::Create(SetAdapter *owner) {
-    Task *parent = TaskManager::Instance()->GetTaskRoot(11);
+    Task *parent = TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget);
     boost::shared_ptr<GadgetPickup::PickupBase> unit =
         boost::shared_ptr<GadgetPickup::PickupBase>(new ContainerWeapon());
 

@@ -581,7 +581,7 @@ extern "C" void fn_801123A8(void) {
 extern "C" void fn_801123A4(void) {}
 
 void RegularRing::Ring::Create(SetAdapter *owner) {
-    new Ring(TaskManager::Instance()->GetTaskRoot(11), owner);
+    new Ring(TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget), owner);
 }
 
 /* The labels of the values of the "type" and "ghost" parameters, and those that the descriptor

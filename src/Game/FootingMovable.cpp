@@ -597,7 +597,7 @@ extern "C" void fn_801498B4(void) {
 extern "C" void fn_801498B0(void) {}
 
 void FootingMovable::FootingMovable::Create(SetAdapter *owner) {
-    new FootingMovable(TaskManager::Instance()->GetTaskRoot(11), owner);
+    new FootingMovable(TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget), owner);
 }
 
 /* The names of the values of the "type" parameter, and the labels of "spd", "acc", "pause",

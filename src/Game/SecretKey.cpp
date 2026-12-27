@@ -171,7 +171,7 @@ extern "C" void fn_8011BF8C(void) {
 extern "C" void fn_8011BF88(void) {}
 
 void SecretKey::SecretKey::Create(SetAdapter *owner) {
-    Task *parent = TaskManager::Instance()->GetTaskRoot(11);
+    Task *parent = TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget);
 
     new SecretKey(parent, owner);
 }

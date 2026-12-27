@@ -195,13 +195,12 @@ class RestartAction : public IAction {
     ~RestartAction();
 
     /* State 0: once fn_80044E10() returns STATE_COVERED, clears messages/owners/effects and enters
-     * state 1 (m_timer = 2).
-     * State 1: after countdown, calls StageStatus::Reset(false), respawns players (0..1) with
-     * useOffset = false, and enters state 2 (m_timer = 2).
-     * State 2: after countdown, spawns TStageInitalizeTask(task root 3, 2), requests
-     * StageAction::Init, resets owners/missions/switches/enemies/renderer/players, calls the stage
-     * record's m_startOver if non-null, sets the three time scales of g_gameState.frameTime to
-     * 1.0f, and calls GameClock::ResetStageTime. */
+     * state 1 (m_timer = 2). State 1: after countdown, calls StageStatus::Reset(false), respawns
+     * players (0..1) with useOffset = false, and enters state 2 (m_timer = 2). State 2: after
+     * countdown, spawns TStageInitalizeTask(the Scene root, 2), requests StageAction::Init, resets
+     * owners/missions/switches/enemies/renderer/players, calls the stage record's m_startOver if
+     * non-null, sets the three time scales of g_gameState.frameTime to 1.0f, and calls
+     * GameClock::ResetStageTime. */
     virtual void fn_8017458C(); /* 0x80205F28 */
     /* Returns true when m_state == 2. */
     virtual bool fn_8013D37C(); /* 0x80205F14 */
@@ -225,14 +224,14 @@ class ContinueAction : public IAction {
     ~ContinueAction();
 
     /* State 0: once fn_80044E10() returns STATE_COVERED, clears messages/effects/owners/switch
-     * counter and enters state 1 (m_timer = 2).
-     * State 1: after countdown, requests StageAction::TryAgain if player 0 has no lives left;
-     * otherwise resets stage state (including MissionManager::Instance()->fn_8016DF7C() on USA),
-     * respawns players (0..1), and enters state 2 (m_timer = 2).
-     * State 2: after countdown, spawns TStageInitalizeTask(task root 3, 2), requests
-     * StageAction::Init, resets enemies (and calls MissionManager::Instance()->fn_8016DF7C() on
-     * Japan/PAL)/renderer, calls the stage record's m_resume if non-null, and sets
-     * character.scale and field_0x24 of g_gameState.frameTime to 1.0f. */
+     * counter and enters state 1 (m_timer = 2). State 1: after countdown, requests
+     * StageAction::TryAgain if player 0 has no lives left; otherwise resets stage state (including
+     * MissionManager::Instance()->fn_8016DF7C() on USA), respawns players (0..1), and enters state
+     * 2 (m_timer = 2). State 2: after countdown, spawns TStageInitalizeTask(the Scene root, 2),
+     * requests StageAction::Init, resets enemies (and calls
+     * MissionManager::Instance()->fn_8016DF7C() on Japan/PAL)/renderer, calls the stage record's
+     * m_resume if non-null, and sets character.scale and field_0x24 of g_gameState.frameTime to
+     * 1.0f. */
     virtual void fn_8017458C(); /* 0x802043AC */
     /* Returns true when m_state == 2. */
     virtual bool fn_8013D37C(); /* 0x80204398 */

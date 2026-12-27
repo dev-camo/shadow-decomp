@@ -70,7 +70,7 @@ void GravityChangeSwitch::Finalize() {
 }
 
 void GravityChangeSwitch::Create(SetAdapter *owner) {
-    new GravityChangeSwitch(TaskManager::Instance()->GetTaskRoot(11), owner);
+    new GravityChangeSwitch(TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget), owner);
 }
 
 void GravityChangeSwitch::UpdateBody(float dt) {

@@ -692,7 +692,7 @@ extern "C" void fn_80189504() {
 }
 
 void BkLarvaGenerator::Create(SetAdapter *owner) {
-    new BkLarvaGenerator(TaskManager::Instance()->GetTaskRoot(14), owner);
+    new BkLarvaGenerator(TaskManager::Instance()->GetTaskRoot(TaskRoot::Enemy), owner);
 }
 
 GadgetTypeInfo lbl_8053081C = {

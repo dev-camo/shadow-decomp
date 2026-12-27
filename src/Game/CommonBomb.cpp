@@ -217,11 +217,12 @@ void Bomb::OnHitAfter(AttackCallbackParam &param) {
 } // namespace
 
 void fn_801DD0BC(const Vector3 *position, int type, int mask, float damage) {
-    new Bomb(TaskManager::Instance()->GetTaskRoot(11), boost::weak_ptr<CharInfo>(), position, type,
-             mask, damage);
+    new Bomb(TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget), boost::weak_ptr<CharInfo>(),
+             position, type, mask, damage);
 }
 
 void fn_801DD040(const boost::weak_ptr<CharInfo> &owner, const Vector3 *position, int type,
                  int mask, float damage) {
-    new Bomb(TaskManager::Instance()->GetTaskRoot(11), owner, position, type, mask, damage);
+    new Bomb(TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget), owner, position, type, mask,
+             damage);
 }

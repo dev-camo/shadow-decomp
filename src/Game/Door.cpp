@@ -370,7 +370,7 @@ extern "C" void fn_80143FE0(void) {
 extern "C" void fn_80143FDC(void) {}
 
 void Door::SetDoor::Create(SetAdapter *owner) {
-    SetDoor *door = new SetDoor(TaskManager::Instance()->GetTaskRoot(11), owner);
+    SetDoor *door = new SetDoor(TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget), owner);
 
     door->Init();
 }
@@ -524,8 +524,8 @@ extern "C" void fn_80143504(void) {
 extern "C" void fn_80143500(void) {}
 
 void Door::SetMorphDoor::Create(SetAdapter *owner) {
-    SetMorphDoor *door = new SetMorphDoor(TaskManager::Instance()->GetTaskRoot(11), owner,
-                                          s_clumpFile, s_dmaFile, 0.25f, 80.0f);
+    SetMorphDoor *door = new SetMorphDoor(TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget),
+                                          owner, s_clumpFile, s_dmaFile, 0.25f, 80.0f);
 
     door->Init();
 }

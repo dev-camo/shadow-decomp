@@ -192,7 +192,7 @@ extern "C" void fn_80106324(void) {
 extern "C" void fn_80106320(void) {}
 
 void GoalRing::GoalRing::Create(SetAdapter *owner) {
-    new GoalRing(TaskManager::Instance()->GetTaskRoot(11), owner);
+    new GoalRing(TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget), owner);
 }
 
 static GadgetParamInfo s_paramInfo[] = {

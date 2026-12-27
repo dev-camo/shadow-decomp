@@ -693,8 +693,8 @@ CHECK_SIZEOF(EggLastMechFeverRingParams, 0x10);
 
 namespace EggLastMechFeverRing {
 /* Creates an EggLastMechFeverRing::EggLastMechFeverRingGenerator task (class name from RTTI, USA
- * (GUPE8P) 0x80512B94) with params under the task that TaskManager::GetTaskRoot returns for 11
- * (name inferred; the return type is not known, and the caller ignores the result). */
+ * (GUPE8P) 0x80512B94) with params under the Gadget root (name inferred; the return type is not
+ * known, and the caller ignores the result). */
 void CreateFeverRingGenerator(const EggLastMechFeverRingParams *params);
 } // namespace EggLastMechFeverRing
 

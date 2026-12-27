@@ -66,7 +66,7 @@ class ElecPanel : public Gadget {
      * and clears the manager. */
     static void Initialize();
     static void Finalize();
-    /* Creates the panel gadget under task root 11 (name inferred). */
+    /* Creates the panel gadget under the Gadget root (name inferred). */
     static void Create(SetAdapter *owner);
 
     /* Reads the position, the rotation, the parameters and the com id from the owner, copies the

@@ -32,7 +32,7 @@ class JumpBoard : public Gadget {
     virtual void UpdateBody(float dt);
     virtual void ResetFromOwner(SetAdapter *owner);
 
-    /* Creates the gadget under task root 11 (name inferred). */
+    /* Creates the gadget under the Gadget root (name inferred). */
     static void Create(SetAdapter *owner);
 
     /* Reads position, rotation and parameters from the owner (name inferred). */

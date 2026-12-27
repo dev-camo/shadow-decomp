@@ -107,7 +107,7 @@ class ThreatObjHolder : public Gadget {
     virtual void UpdateBody(float dt);
     virtual void ResetFromOwner(SetAdapter *owner);
 
-    /* Creates the holder under task root 11 and its first ThreatObj (name inferred). */
+    /* Creates the holder under the Gadget root and its first ThreatObj (name inferred). */
     static void Create(SetAdapter *owner);
 
     /* Reads the parameters from the owner (name inferred). */
@@ -352,7 +352,8 @@ extern "C" void fn_8013F268(void) {
 }
 
 void ThreatObjHolder::Create(SetAdapter *owner) {
-    ThreatObjHolder *holder = new ThreatObjHolder(TaskManager::Instance()->GetTaskRoot(11), owner);
+    ThreatObjHolder *holder =
+        new ThreatObjHolder(TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget), owner);
 
     holder->CreateThreatObj(owner);
 }

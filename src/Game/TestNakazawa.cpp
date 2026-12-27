@@ -25,7 +25,7 @@ class TestNakazawa : public Task {
     static void Initialize();
     /* The descriptor's unload hook; does nothing (name inferred). */
     static void Finalize();
-    /* Creates the task under task root 11 (name inferred). */
+    /* Creates the task under the Gadget root (name inferred). */
     static void Create(SetAdapter *owner);
 
     static const char *s_name;
@@ -111,7 +111,7 @@ void TestNakazawa::Initialize() {}
 void TestNakazawa::Finalize() {}
 
 void TestNakazawa::Create(SetAdapter *owner) {
-    new TestNakazawa(TaskManager::Instance()->GetTaskRoot(11), owner);
+    new TestNakazawa(TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget), owner);
 }
 
 GadgetTypeInfo g_testNakazawaGadgetTypeInfo = {

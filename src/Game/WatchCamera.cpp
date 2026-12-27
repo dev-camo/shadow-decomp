@@ -519,7 +519,7 @@ void WatchCamera::SetWatchCamera::Initialize() {
 void WatchCamera::SetWatchCamera::Finalize() {}
 
 void WatchCamera::SetWatchCamera::Create(SetAdapter *owner) {
-    Task *parent = TaskManager::Instance()->GetTaskRoot(14);
+    Task *parent = TaskManager::Instance()->GetTaskRoot(TaskRoot::Enemy);
 
     new SetWatchCamera(parent, owner);
 }

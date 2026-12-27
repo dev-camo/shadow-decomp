@@ -395,7 +395,7 @@ void BkGiantTask::Finalize() {
 }
 
 void BkGiantTask::Create(SetAdapter *owner) {
-    new BkGiantTask(TaskManager::Instance()->GetTaskRoot(14), owner);
+    new BkGiantTask(TaskManager::Instance()->GetTaskRoot(TaskRoot::Enemy), owner);
 }
 
 bool BkGiant::fn_801A84AC() {

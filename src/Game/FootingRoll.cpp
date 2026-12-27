@@ -46,7 +46,7 @@ void FootingRoll::Initialize() {
 void FootingRoll::Finalize() {}
 
 void FootingRoll::Create(SetAdapter *owner) {
-    new FootingRoll(TaskManager::Instance()->GetTaskRoot(11), owner);
+    new FootingRoll(TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget), owner);
 }
 
 void FootingRoll::UpdateBody(float dt) {

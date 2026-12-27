@@ -88,7 +88,7 @@ void RestartAction::fn_8017458C() {
         break;
     case 2:
         if (m_timer-- < 0) {
-            new TStageInitalizeTask(TaskManager::Instance()->GetTaskRoot(3), 2);
+            new TStageInitalizeTask(TaskManager::Instance()->GetTaskRoot(TaskRoot::Scene), 2);
             UnkManager_80074470::Instance()->fn_80175EEC(StageAction::Init, true);
             SetManager::Instance()->Restart();
             MissionManager::Instance()->fn_8016DEF4();

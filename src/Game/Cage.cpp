@@ -251,7 +251,7 @@ extern "C" void fn_800F2228(void) {
 extern "C" void fn_800F2224(void) {}
 
 void Cage::Cage::Create(SetAdapter *owner) {
-    Task *parent = TaskManager::Instance()->GetTaskRoot(11);
+    Task *parent = TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget);
 
     new Cage(parent, owner);
 }

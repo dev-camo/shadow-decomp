@@ -32,7 +32,7 @@ class GrindGadget : public Gadget {
     static void Initialize();
     /* The descriptor's unload hook; does nothing (name inferred). */
     static void Finalize();
-    /* Creates the gadget under task root 11 (name inferred). */
+    /* Creates the gadget under the Gadget root (name inferred). */
     static void Create(SetAdapter *owner);
 
     /* Copies the owner's position and rotation into the gadget (name inferred). */
@@ -87,7 +87,7 @@ void GrindGadget::Initialize() {
 void GrindGadget::Finalize() {}
 
 void GrindGadget::Create(SetAdapter *owner) {
-    new GrindGadget(TaskManager::Instance()->GetTaskRoot(11), owner);
+    new GrindGadget(TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget), owner);
 }
 
 void GrindGadget::UpdateBody(float dt) {

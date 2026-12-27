@@ -118,7 +118,7 @@ BkWingLargeAirCutter *fn_80190EC8(const Vector3 &position, const UnkRotation3 &r
 
 BkWingLargeAirCutter::BkWingLargeAirCutter(const FlyingObjectParams &params,
                                            const AttackObjectParams &attack)
-    : FlyingObject(params, attack), Task(TaskManager::Instance()->GetTaskRoot(14)),
+    : FlyingObject(params, attack), Task(TaskManager::Instance()->GetTaskRoot(TaskRoot::Enemy)),
       m_soundTimer(0.0f) {
     boost::shared_ptr<Effect::System::EffectElement> effect = m_effect.lock();
     if (!effect) {
@@ -313,7 +313,7 @@ extern "C" void fn_8018FC94() {
 }
 
 void BkWingLarge::Create(SetAdapter *owner) {
-    new BkWingLarge(TaskManager::Instance()->GetTaskRoot(14), owner);
+    new BkWingLarge(TaskManager::Instance()->GetTaskRoot(TaskRoot::Enemy), owner);
 }
 
 GadgetParamInfo lbl_80532440[] = {

@@ -15,7 +15,8 @@ UnkHandle_80039ED4 TTextureChange::Create(UnkTextureAnimDesc_8004F22C *descs, in
     if (parent != NULL) {
         return *(new TTextureChange(parent, descs, count, name))->fn_80039ED4();
     }
-    return *(new TTextureChange(TaskManager::Instance()->GetTaskRoot(3), descs, count, name))
+    return *(new TTextureChange(TaskManager::Instance()->GetTaskRoot(TaskRoot::Scene), descs, count,
+                                name))
                 ->fn_80039ED4();
 }
 

@@ -56,7 +56,7 @@ class SetCharacterTask : public Gadget {
      * gadget types). */
     static void Initialize();
     static void Finalize();
-    /* Creates the gadget under task root 11 (name inferred). */
+    /* Creates the gadget under the Gadget root (name inferred). */
     static void Create(SetAdapter *owner);
 
     /* Reads the character from the owner's parameters (SetAdapter::GetParams copies them only when
@@ -155,7 +155,7 @@ void SetCharacterTask::Initialize() {}
 void SetCharacterTask::Finalize() {}
 
 void SetCharacterTask::Create(SetAdapter *owner) {
-    new SetCharacterTask(TaskManager::Instance()->GetTaskRoot(11), owner);
+    new SetCharacterTask(TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget), owner);
 }
 
 /* The label callback of the "Characotr" parameter: the name of the character with this number, from

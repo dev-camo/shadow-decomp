@@ -87,7 +87,8 @@ TGameInfomation::~TGameInfomation() {
 
 extern "C" void fn_800C03AC(void) {
     if (g_gameInfomation == 0) {
-        g_gameInfomation = new TGameInfomation(TaskManager::Instance()->GetTaskRoot(3));
+        g_gameInfomation =
+            new TGameInfomation(TaskManager::Instance()->GetTaskRoot(TaskRoot::Scene));
     }
 }
 

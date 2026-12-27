@@ -48,7 +48,7 @@ void BombingWall::Initialize() {
 void BombingWall::Finalize() {}
 
 void BombingWall::Create(SetAdapter *owner) {
-    new BombingWall(TaskManager::Instance()->GetTaskRoot(11), owner);
+    new BombingWall(TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget), owner);
 }
 
 void BombingWall::UpdateBody(float dt) {

@@ -268,7 +268,7 @@ extern "C" void fn_801201C4(void) {
 extern "C" void fn_801201C0(void) {}
 
 void Spring::Spring::Create(SetAdapter *owner) {
-    new Spring(TaskManager::Instance()->GetTaskRoot(11), owner);
+    new Spring(TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget), owner);
 }
 
 static GadgetParamInfo s_paramInfo[] = {

@@ -20,7 +20,7 @@ class DarkSpinEntrance : public Gadget {
     virtual void ResetFromOwner(SetAdapter *owner);
 
     /* Descriptor hooks (names inferred): Initialize and Finalize are empty; Create spawns the
-     * gadget under task root 11. */
+     * gadget under the Gadget root. */
     static void Initialize();
     static void Finalize();
     static void Create(SetAdapter *owner);

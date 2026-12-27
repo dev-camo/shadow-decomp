@@ -21,7 +21,7 @@
 #include <cstdio>
 
 void UnkObject_801723E0::Initialize() {
-    field_0x4 = new TPjsEventFolder(TaskManager::Instance()->GetTaskRoot(3));
+    field_0x4 = new TPjsEventFolder(TaskManager::Instance()->GetTaskRoot(TaskRoot::Scene));
     field_0x0 = 0;
     field_0x8 = true;
 }

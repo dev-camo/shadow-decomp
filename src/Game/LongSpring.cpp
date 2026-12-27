@@ -242,7 +242,7 @@ extern "C" void fn_8010F560(void) {
 extern "C" void fn_8010F55C(void) {}
 
 void LongSpring::LongSpring::Create(SetAdapter *owner) {
-    new LongSpring(TaskManager::Instance()->GetTaskRoot(11), owner);
+    new LongSpring(TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget), owner);
 }
 
 static GadgetParamInfo s_paramInfo[] = {

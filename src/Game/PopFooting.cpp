@@ -40,7 +40,7 @@ class SetPopFooting : public Gadget {
     static void Initialize();
     /* The descriptor's unload hook; does nothing (name inferred). */
     static void Finalize();
-    /* Creates the gadget under task root 11 (name inferred). */
+    /* Creates the gadget under the Gadget root (name inferred). */
     static void Create(SetAdapter *owner);
 
     /* Copies the owner's position, rotation and parameters into the gadget, puts both character
@@ -238,7 +238,7 @@ void PopFooting::SetPopFooting::Initialize() {
 void PopFooting::SetPopFooting::Finalize() {}
 
 void PopFooting::SetPopFooting::Create(SetAdapter *owner) {
-    Task *parent = TaskManager::Instance()->GetTaskRoot(11);
+    Task *parent = TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget);
 
     new SetPopFooting(parent, owner);
 }

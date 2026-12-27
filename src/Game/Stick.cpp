@@ -361,7 +361,7 @@ extern "C" void fn_80121B04(void) {
 extern "C" void fn_80121B00(void) {}
 
 void Stick::Stick::Create(SetAdapter *owner) {
-    new Stick(TaskManager::Instance()->GetTaskRoot(11), owner);
+    new Stick(TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget), owner);
 }
 
 /* The label callback of the "weapon" parameter (name inferred): for the cursor's entry 1, the

@@ -351,7 +351,7 @@ void SetGenerator::Initialize() {}
 void SetGenerator::Finalize() {}
 
 void SetGenerator::Create(SetAdapter *owner) {
-    Task *parent = TaskManager::Instance()->GetTaskRoot(11);
+    Task *parent = TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget);
     new SetGenerator(parent, owner);
 }
 

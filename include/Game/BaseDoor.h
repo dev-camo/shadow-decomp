@@ -71,7 +71,7 @@ class SetBaseDoor : public Gadget {
     static void Initialize();
     /* The descriptor's unload hook; does nothing (name inferred). */
     static void Finalize();
-    /* Creates the gadget under task root 11. */
+    /* Creates the gadget under the Gadget root. */
     static void Create(SetAdapter *owner);
 
     /* With 0 shows m_model and hides m_motionModel, with 1 the other way round. The collision of

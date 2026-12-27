@@ -68,7 +68,7 @@ BlackDoom::BlackDoom(Task *parent, SetAdapter *owner, bool flag)
     : BossRootTask(parent, owner, flag, &m_varParam) {}
 
 void BlackDoom::Create(SetAdapter *owner) {
-    new BlackDoom(TaskManager::Instance()->GetTaskRoot(14), owner, false);
+    new BlackDoom(TaskManager::Instance()->GetTaskRoot(TaskRoot::Enemy), owner, false);
 }
 
 extern "C" void fn_80283514(void) {}

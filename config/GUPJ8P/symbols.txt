@@ -17898,7 +17898,7 @@ remove_copy_if<PPCQ25boost17weak_ptr<6Target>,PPCQ25boost17weak_ptr<6Target>,PFP
 CreateSceneTaskRoots__11TaskManagerFv = .text:0x801EB4B0; // type:function size:0x98 scope:global
 CreateFirstTaskRoots__11TaskManagerFv = .text:0x801EB548; // type:function size:0x98 scope:global
 ResetSetObjects__11TaskManagerFv = .text:0x801EB5E0; // type:function size:0x40 scope:global
-GetTaskRoot__11TaskManagerFi = .text:0x801EB620; // type:function size:0x10 scope:global
+GetTaskRoot__11TaskManagerFQ28TaskRoot2Id = .text:0x801EB620; // type:function size:0x10 scope:global
 ResetScene__11TaskManagerFv = .text:0x801EB630; // type:function size:0x44 scope:global
 Resume__11TaskManagerFv = .text:0x801EB674; // type:function size:0xC scope:global
 Pause__11TaskManagerFv = .text:0x801EB680; // type:function size:0xC scope:global

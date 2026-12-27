@@ -220,7 +220,7 @@ class EggShadowAndroidTask : public EnemyTemplate<EggShadowAndroid, EggShadowAnd
     /* Registers and removes the enemy's data file with the resource manager (names inferred). */
     static void Initialize();
     static void Finalize();
-    /* Allocates the enemy under task root 14 (name inferred). */
+    /* Allocates the enemy under the Enemy root (name inferred). */
     static void Create(SetAdapter *owner);
     static const char *s_name;
 };

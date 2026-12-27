@@ -41,7 +41,7 @@ void SpaceGadget::Initialize() {
 void SpaceGadget::Finalize() {}
 
 void SpaceGadget::Create(SetAdapter *owner) {
-    new SpaceGadget(TaskManager::Instance()->GetTaskRoot(11), owner);
+    new SpaceGadget(TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget), owner);
 }
 
 void SpaceGadget::UpdateBody(float dt) {

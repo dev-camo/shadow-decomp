@@ -366,7 +366,7 @@ extern "C" void fn_800E6AC8(void) {
 extern "C" void fn_800E6AC4(void) {}
 
 void Balloon::Balloon::Create(SetAdapter *owner) {
-    Task *parent = TaskManager::Instance()->GetTaskRoot(11);
+    Task *parent = TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget);
 
     new Balloon(parent, owner);
 }

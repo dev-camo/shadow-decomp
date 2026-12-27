@@ -131,7 +131,7 @@ void GiantLantern::Initialize() {}
 void GiantLantern::Finalize() {}
 
 void GiantLantern::Create(SetAdapter *owner) {
-    new GiantLantern(TaskManager::Instance()->GetTaskRoot(11), owner);
+    new GiantLantern(TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget), owner);
 }
 
 void GiantLantern::UpdateBody(float dt) {

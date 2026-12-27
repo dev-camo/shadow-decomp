@@ -24,7 +24,7 @@ class ElecCristalWallSwitch : public Gadget {
     virtual void ResetFromOwner(SetAdapter *owner);
 
     /* Descriptor hooks (names inferred): Initialize and Finalize are empty; Create spawns the
-     * switch under task root 11. */
+     * switch under the Gadget root. */
     static void Initialize();
     static void Finalize();
     static void Create(SetAdapter *owner);
@@ -101,7 +101,7 @@ void ElecCristalWallSwitch::Initialize() {}
 void ElecCristalWallSwitch::Finalize() {}
 
 void ElecCristalWallSwitch::Create(SetAdapter *owner) {
-    new ElecCristalWallSwitch(TaskManager::Instance()->GetTaskRoot(11), owner);
+    new ElecCristalWallSwitch(TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget), owner);
 }
 
 static GadgetParamInfo s_paramInfo[] = {

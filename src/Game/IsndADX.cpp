@@ -253,7 +253,8 @@ void IsndADX::CreateTask() {
             BGMTask[i] = 0;
         }
         if (BGMWork[i]) {
-            BGMTask[i] = new TObjBGM(TaskManager::Instance()->GetTaskRoot(1), i, BGMWork[i]);
+            BGMTask[i] =
+                new TObjBGM(TaskManager::Instance()->GetTaskRoot(TaskRoot::Audio), i, BGMWork[i]);
             /* A task that could not be allocated counts as alive, so the null pointer and the work
              * area stay. A task that has finished already is one whose constructor could not create
              * its player (ADXT_Create): the pointer is cleared without deleting the task, and the
@@ -281,8 +282,8 @@ void IsndADX::CreateTask() {
         if (SerifWork[i]) {
             /* Here a null task (failed operator new) and a finished one both clear the pointer and
              * free the work area; a task that exists is not deleted. */
-            SerifTask[i] =
-                new TObjSERIF(TaskManager::Instance()->GetTaskRoot(1), i, SerifWork[i], 0);
+            SerifTask[i] = new TObjSERIF(TaskManager::Instance()->GetTaskRoot(TaskRoot::Audio), i,
+                                         SerifWork[i], 0);
             if (!SerifTask[i] || !SerifTask[i]->IsAlive()) {
                 SerifTask[i] = 0;
                 FreeMemory(SerifWork[i]);

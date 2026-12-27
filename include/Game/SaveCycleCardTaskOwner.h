@@ -20,8 +20,8 @@ class CardTaskOwner : public Sonicteam::System::Singleton<CardTaskOwner> {
     /* Clears both words. */
     CardTaskOwner();
 
-    /* Takes a reference. Without a task, calls TMemoryCardCtrl::Initialize and stores the task
-     * that TMemoryCardCtrl::Create creates under task root 0; if that allocation fails, the next
+    /* Takes a reference. Without a task, calls TMemoryCardCtrl::Initialize and stores the task that
+     * TMemoryCardCtrl::Create creates under the System root; if that allocation fails, the next
      * call tries again. Returns the task (return type inferred: the only caller ignores it). */
     Task *Acquire();
     /* Drops a reference. While references remain, returns true. Otherwise returns false when

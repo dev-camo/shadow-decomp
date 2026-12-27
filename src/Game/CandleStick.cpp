@@ -82,7 +82,7 @@ class CandleStick : public Gadget {
     virtual void UpdateBody(float dt);
     virtual void ResetFromOwner(SetAdapter *owner);
 
-    /* Creates the gadget under task root 11 (name inferred). */
+    /* Creates the gadget under the Gadget root (name inferred). */
     static void Create(SetAdapter *owner);
 
     /* Reads the parameter, the com id, the position and the rotation from the owner (name
@@ -158,7 +158,7 @@ extern "C" void fn_8012D654(void) {
 }
 
 void CandleStick::Create(SetAdapter *owner) {
-    new CandleStick(TaskManager::Instance()->GetTaskRoot(11), owner);
+    new CandleStick(TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget), owner);
 }
 
 void CandleStick::UpdateBody(float dt) {

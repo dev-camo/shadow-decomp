@@ -70,7 +70,7 @@ class Cream : public Gadget {
     virtual void UpdateBody(float dt);
     virtual void ResetFromOwner(SetAdapter *owner);
 
-    /* Creates the gadget under task root 11 (name inferred). */
+    /* Creates the gadget under the Gadget root (name inferred). */
     static void Create(SetAdapter *owner);
 
     /* Reads the position, the rotation and the com id from the owner and places the character info
@@ -154,7 +154,7 @@ extern "C" void fn_80134840(void) {
 extern "C" void fn_8013483C(void) {}
 
 void Cream::Create(SetAdapter *owner) {
-    new Cream(TaskManager::Instance()->GetTaskRoot(11), owner);
+    new Cream(TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget), owner);
 }
 
 void Cream::UpdateBody(float dt) {

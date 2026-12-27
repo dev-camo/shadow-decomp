@@ -109,7 +109,7 @@ class MeteorsHolder : public Gadget {
     virtual void UpdateBody(float dt);
     virtual void ResetFromOwner(SetAdapter *owner);
 
-    /* Creates the gadget under task root 11 and its meteor (name inferred). */
+    /* Creates the gadget under the Gadget root and its meteor (name inferred). */
     static void Create(SetAdapter *owner);
     /* Requests METEORS.BIN (name inferred). */
     static void Initialize();

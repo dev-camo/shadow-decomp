@@ -569,7 +569,8 @@ BlockPart *LandManager::CreatePart(BlockFile *file, s32 block) {
     BlockPart *part = FindFreePart();
     if (part != NULL) {
         memset(part, 0, sizeof(*part));
-        new LandALoadMananger(TaskManager::Instance()->GetTaskRoot(10), file->name, block, part);
+        new LandALoadMananger(TaskManager::Instance()->GetTaskRoot(TaskRoot::Landscape), file->name,
+                              block, part);
     }
     return part;
 }

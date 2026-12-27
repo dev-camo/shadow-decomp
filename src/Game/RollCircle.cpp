@@ -199,7 +199,7 @@ extern "C" void fn_800D6050(void) {
 extern "C" void fn_800D604C(void) {}
 
 void RollCircle::Create(SetAdapter *owner) {
-    new RollCircle(TaskManager::Instance()->GetTaskRoot(11), owner);
+    new RollCircle(TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget), owner);
 }
 
 RollCircle::RollCircle(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {

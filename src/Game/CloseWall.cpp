@@ -175,7 +175,7 @@ void CloseWall::SetCloseWall::Initialize() {
 void CloseWall::SetCloseWall::Finalize() {}
 
 void CloseWall::SetCloseWall::Create(SetAdapter *owner) {
-    Task *parent = TaskManager::Instance()->GetTaskRoot(11);
+    Task *parent = TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget);
 
     new SetCloseWall(parent, owner);
 }

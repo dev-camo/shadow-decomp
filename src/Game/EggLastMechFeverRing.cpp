@@ -230,7 +230,7 @@ void EggLastMechFeverRingGenerator::ThrowRing() {
     }
 
     param.clump = clump;
-    new EggLastMechFeverRing(TaskManager::Instance()->GetTaskRoot(11), param);
+    new EggLastMechFeverRing(TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget), param);
 }
 
 void EggLastMechFeverRingGenerator::Update(float dt) {
@@ -284,7 +284,8 @@ void EggLastMechFeverRingGenerator::Update(float dt) {
 }
 
 void CreateFeverRingGenerator(const EggLastMechFeverRingParams *params) {
-    new EggLastMechFeverRingGenerator(TaskManager::Instance()->GetTaskRoot(11), *params);
+    new EggLastMechFeverRingGenerator(TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget),
+                                      *params);
 }
 
 } // namespace EggLastMechFeverRing

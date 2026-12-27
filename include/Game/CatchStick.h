@@ -28,7 +28,7 @@ class CatchStick : public Gadget {
      * the line as a debug line. */
     virtual void ResetFromOwner(SetAdapter *owner);
 
-    /* Creates the gadget under task root 11 (name inferred). */
+    /* Creates the gadget under the Gadget root (name inferred). */
     static void Create(SetAdapter *owner);
 
     /* Copies the owner's position and its rotation, converted from degrees to radians

@@ -242,7 +242,7 @@ void SetCollision::OnCollisionOff(ColliDetectArgs &args) {
 } // namespace SetCollision
 
 void SetCollision::SetCollision::Create(SetAdapter *owner) {
-    Task *parent = TaskManager::Instance()->GetTaskRoot(11);
+    Task *parent = TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget);
 
     new SetCollision(parent, owner);
 }

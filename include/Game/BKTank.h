@@ -202,8 +202,8 @@ CHECK_OFFSETOF(SetBKTank, m_damageEffectActive, 0xA8);
  * from bodies and callers; cdecl in the North American Xbox release: CreateController at 0x1CFC60,
  * DestroyController at 0x1CF620 and RestartController at 0x1CFD50). */
 
-/* Creates a SetBKTank and a BKTankController::Controller for it under task root 9, which becomes
- * the file's controller (null when its allocation fails). */
+/* Creates a SetBKTank and a BKTankController::Controller for it under the CharaColli root, which
+ * becomes the file's controller (null when its allocation fails). */
 void CreateController();
 /* Destroys the controller when there is one. */
 void DestroyController();

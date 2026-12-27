@@ -91,7 +91,7 @@ extern "C" void fn_80149360(void) {
 extern "C" void fn_8014935C(void) {}
 
 void Footing::Create(SetAdapter *owner) {
-    new Footing(TaskManager::Instance()->GetTaskRoot(11), owner);
+    new Footing(TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget), owner);
 }
 
 static GadgetParamInfo s_paramInfo[] = {

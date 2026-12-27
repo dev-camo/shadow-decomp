@@ -74,7 +74,7 @@ void Researcher::Initialize() {
 void Researcher::Finalize() {}
 
 void Researcher::Create(SetAdapter *owner) {
-    new Researcher(TaskManager::Instance()->GetTaskRoot(11), owner);
+    new Researcher(TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget), owner);
 }
 
 void Researcher::UpdateBody(float dt) {

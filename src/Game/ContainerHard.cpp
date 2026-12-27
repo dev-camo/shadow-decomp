@@ -364,7 +364,7 @@ extern "C" void fn_800F997C(void) {
 extern "C" void fn_800F9978(void) {}
 
 void Container::ContainerHard::Create(SetAdapter *owner) {
-    Task *parent = TaskManager::Instance()->GetTaskRoot(11);
+    Task *parent = TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget);
     boost::shared_ptr<GadgetPickup::PickupBase> unit =
         boost::shared_ptr<GadgetPickup::PickupBase>(new ContainerHard());
 

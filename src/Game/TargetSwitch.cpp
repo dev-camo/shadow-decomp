@@ -227,7 +227,7 @@ extern "C" void fn_801245F4(void) {
 extern "C" void fn_801245F0(void) {}
 
 void TargetSwitch::Create(SetAdapter *owner) {
-    new TargetSwitch(TaskManager::Instance()->GetTaskRoot(11), owner);
+    new TargetSwitch(TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget), owner);
 }
 
 static GadgetParamInfo s_paramInfo[] = {

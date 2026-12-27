@@ -39,9 +39,9 @@ void EggLastMechTask::Finalize() {
     ResourceManager::Instance()->Remove(RESOURCE_BOSS);
 }
 
-/* Allocates the task under task root 14 and constructs it when the allocation succeeds. */
+/* Allocates the task under the Enemy root and constructs it when the allocation succeeds. */
 void EggLastMechTask::Create(SetAdapter *owner) {
-    new EggLastMechTask(TaskManager::Instance()->GetTaskRoot(14), owner);
+    new EggLastMechTask(TaskManager::Instance()->GetTaskRoot(TaskRoot::Enemy), owner);
 }
 
 } // namespace EggLastMech

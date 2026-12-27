@@ -86,7 +86,7 @@ void ScatteringRing::Create(UnkScatterRecord_800B7E40 &record, bool arg1) {
         param.floor = 6.0f;
         param.clump = clump;
         param.field_0x34 = arg1;
-        new ScatteringRing(TaskManager::Instance()->GetTaskRoot(11), param);
+        new ScatteringRing(TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget), param);
     }
 
     AudioManager::Instance()->Play(0xE00C, 0, 0);

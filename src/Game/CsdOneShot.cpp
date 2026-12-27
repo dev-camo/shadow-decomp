@@ -83,7 +83,8 @@ CsdOneShot *CreateCsdOneShot(const char *file, const char *scene, const char *mo
     const char *path = TCsdSystem::Instance()->fn_800423B8(file, 0);
     FileManager *mgr = FileManager::Instance();
     if (mgr->m_exists(path)) {
-        return new CsdOneShot(TaskManager::Instance()->GetTaskRoot(3), file, scene, motion);
+        return new CsdOneShot(TaskManager::Instance()->GetTaskRoot(TaskRoot::Scene), file, scene,
+                              motion);
     }
     return 0;
 }

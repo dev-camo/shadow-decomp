@@ -287,7 +287,7 @@ extern "C" void fn_801099C8(void) {
 extern "C" void fn_801099C4(void) {}
 
 void HintRing::SetHintRing::Create(SetAdapter *owner) {
-    new SetHintRing(TaskManager::Instance()->GetTaskRoot(11), owner);
+    new SetHintRing(TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget), owner);
 }
 
 /* The labels of the "Brunch" parameter: for a value of 0 or more, and for a negative value. */

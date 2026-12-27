@@ -49,7 +49,7 @@ extern "C" void fn_800DFDD0(void) {
 extern "C" void fn_800DFDCC(void) {}
 
 void CityChaosEmerald::Create(SetAdapter *owner) {
-    new CityChaosEmerald(TaskManager::Instance()->GetTaskRoot(11), owner);
+    new CityChaosEmerald(TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget), owner);
 }
 
 void CityChaosEmerald::UpdateBody(float dt) {

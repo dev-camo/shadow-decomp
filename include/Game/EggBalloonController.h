@@ -16,9 +16,9 @@ class UnkPathCtrl_80274C84;
 namespace EggBalloonController {
 
 /* EggBalloonController::Controller (class name from RTTI, with Task as its only base): the task
- * that EggBalloon.cpp creates under task root 6 for its SetEggBalloon. It moves the object along
- * the paths of a route table, as BKTankController::Controller does for the BK_TANK object, and
- * passes the attack commands on to it. Behaviour and member names inferred. */
+ * that EggBalloon.cpp creates under the Manager root for its SetEggBalloon. It moves the object
+ * along the paths of a route table, as BKTankController::Controller does for the BK_TANK object,
+ * and passes the attack commands on to it. Behaviour and member names inferred. */
 class Controller : public Task {
   public:
     /* Passing object by value is inferred from the caller's copy, which the caller destroys after

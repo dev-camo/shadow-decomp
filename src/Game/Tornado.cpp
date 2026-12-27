@@ -242,7 +242,7 @@ extern "C" void fn_800DE434(void) {
 extern "C" void fn_800DE430(void) {}
 
 void Tornado::Create(SetAdapter *owner) {
-    new Tornado(TaskManager::Instance()->GetTaskRoot(11), owner);
+    new Tornado(TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget), owner);
 }
 
 Tornado::Tornado(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {

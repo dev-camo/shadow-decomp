@@ -23,7 +23,7 @@ class TornadoCollision : public Task {
     virtual ~TornadoCollision();
     virtual void Update(float dt);
 
-    /* Creates the task under task root 11 (name inferred). */
+    /* Creates the task under the Gadget root (name inferred). */
     static void Create(SetAdapter *owner);
 
     /* Offers charInfo to the character info of each tornado (ID_TORNADO) until one accepts it for
@@ -70,7 +70,7 @@ extern "C" void fn_800DF91C(void) {}
 extern "C" void fn_800DF918(void) {}
 
 void TornadoCollision::Create(SetAdapter *owner) {
-    new TornadoCollision(TaskManager::Instance()->GetTaskRoot(11), owner);
+    new TornadoCollision(TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget), owner);
 }
 
 void TornadoCollision::Update(float dt) {

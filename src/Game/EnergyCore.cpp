@@ -234,7 +234,7 @@ void EnergyCoreTask::Update(float dt) {
 }
 
 void EnergyCoreTask::Create(int type, Vector3 *position, UnkRotation3 *rotation, float range) {
-    Task *parent = TaskManager::Instance()->GetTaskRoot(11);
+    Task *parent = TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget);
 
     new EnergyCoreTask(type, parent, position, rotation, range);
 }
@@ -246,7 +246,7 @@ extern "C" void fn_801011AC(void) {}
 extern "C" void fn_801011A8(void) {}
 
 void EnergyCore::SetEnergyCoreTask::Create(SetAdapter *owner) {
-    Task *parent = TaskManager::Instance()->GetTaskRoot(11);
+    Task *parent = TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget);
 
     new SetEnergyCoreTask(parent, owner);
 }

@@ -91,7 +91,7 @@ EffectCrash3DParams::EffectCrash3DParams(int kind) {
     if (kind < 32) {
         *this = s_crash3DParams[kind];
     }
-    parent = TaskManager::Instance()->GetTaskRoot(11);
+    parent = TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget);
     position.Clear();
     rotation.Clear();
 }
@@ -148,7 +148,7 @@ EffectCrash3DRParams::EffectCrash3DRParams() {
 }
 
 EffectCrash3DRParams::EffectCrash3DRParams(const boost::shared_ptr<CharInfo> &charInfo) {
-    parent = TaskManager::Instance()->GetTaskRoot(11);
+    parent = TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget);
     position = charInfo->m_position;
     rotation.x = charInfo->m_rotation.x;
     rotation.y = charInfo->m_rotation.y;
@@ -172,7 +172,7 @@ EffectCrash3DRParams::EffectCrash3DRParams(const boost::shared_ptr<CharInfo> &ch
     if (kind < 32) {
         *this = s_crash3DRParams[kind];
     }
-    parent = TaskManager::Instance()->GetTaskRoot(11);
+    parent = TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget);
     position = charInfo->m_position;
     rotation.x = charInfo->m_rotation.x;
     rotation.y = charInfo->m_rotation.y;

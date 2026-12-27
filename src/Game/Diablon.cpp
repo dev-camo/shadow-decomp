@@ -47,7 +47,7 @@ void Diablon::CreateTasks(Task *parent) {
     m_hp = m_params->maxHp;
     m_chargeLevel = 0;
 
-    new Controller(TaskManager::Instance()->GetTaskRoot(7), self);
+    new Controller(TaskManager::Instance()->GetTaskRoot(TaskRoot::Controller), self);
     new Executer(parent, self);
     new Effect(m_executer, self);
 

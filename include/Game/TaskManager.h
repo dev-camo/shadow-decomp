@@ -6,13 +6,39 @@
 
 class Task;
 
+/* The task roots, which are the parents of the game's other tasks. The names are those that
+ * TaskManager gives the tasks. An enumeration in the original too: the lists from which TaskManager
+ * creates them hold words in the GameCube releases (USA (GUPE8P) 0x8053DC64 and 0x8053DC7C) and
+ * single bytes in the PS2 release (SLUS-21261, 0x789170 and 0x789178), as the enumerations of the
+ * two compilers are. */
+namespace TaskRoot {
+enum Id {
+    System = 0,
+    Audio = 1,
+    Debug = 2,
+    Scene = 3, /* the parent of all roots from Manager on */
+    PostSystem = 4,
+    Render = 5,
+    Manager = 6,
+    Controller = 7,
+    Command = 8,
+    CharaColli = 9,
+    Landscape = 10,
+    Gadget = 11,
+    Vehicle = 12,
+    Player = 13,
+    Enemy = 14,
+    PostManager = 15,
+    Particle = 16,
+    Editor = 17,
+    Camera = 18,
+    Count
+};
+}
+
 /* The task manager (its accessor is at USA (GUPE8P) 0x8001C4F8). The North American Xbox release
  * names it and GetTaskRoot in a message of the function at 0x61FF0. It owns the root of the task
- * tree and the 19 task roots, which are the parents of the game's other tasks: 0 System, 1 Audio, 2
- * Debug, 3 Scene, 4 PostSystem, 5 Render, 6 Manager, 7 Controller, 8 Command, 9 CharaColli, 10
- * Landscape, 11 Gadget, 12 Vehicle, 13 Player, 14 Enemy, 15 PostManager, 16 Particle, 17 Editor and
- * 18 Camera (the names that Game/TaskManager.cpp gives them). The roots 6 to 18 are children of the
- * Scene root.
+ * tree and the task roots (TaskRoot::Id).
  *
  * Its functions are members by inference: every caller passes the object that the accessor returns
  * as the first argument, also to the two that do not use it. The other names are inferred from the
@@ -31,24 +57,25 @@ class TaskManager : public Sonicteam::System::Singleton<TaskManager> {
     void Pause();
     void Resume();
     /* Finishes everything below the Scene root, deletes it by an update with a time of 0 and
-     * creates the roots 6 to 18 again. The Scene root must exist. */
+     * creates the roots below it again. The Scene root must exist. */
     void ResetScene();
-    /* Returns a task root. index is not checked: it must be 0 to 18. */
-    Task *GetTaskRoot(int index);
+    /* Returns a task root. */
+    Task *GetTaskRoot(TaskRoot::Id root);
     /* Finishes everything below a task root, which must exist. Both functions that call it expand
      * it. The North American Xbox release names it in the message of its check, "TaskManager::Reset
      * : Null Pointer Exception", which stands three times in the function at 0x62020
      * (ResetSetObjects) and once in the one at 0x62210 (ResetScene). The parameter is inferred. */
-    void Reset(int index);
+    void Reset(TaskRoot::Id root);
     /* Finishes everything below the Gadget, Vehicle and Enemy roots, which must exist (name
      * inferred; confirmed member function in the North American Xbox release at 0x62020). */
     void ResetSetObjects();
 
     /* 0x00 */ Task *m_root;
-    /* 0x04 */ Task *m_taskRoots[19];
+    /* 0x04 */ Task *m_taskRoots[TaskRoot::Count];
 
   private:
-    /* Create the task roots 0 to 5 below the root task and 6 to 18 below the Scene root. */
+    /* Create the task roots up to Render below the root task and the others below the Scene
+     * root. */
     void CreateFirstTaskRoots();
     void CreateSceneTaskRoots();
 };

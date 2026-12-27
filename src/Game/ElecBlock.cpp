@@ -202,7 +202,7 @@ extern "C" void fn_80158684(void) {
 extern "C" void fn_80158680(void) {}
 
 void ElecBlock::Create(SetAdapter *owner) {
-    new ElecBlock(TaskManager::Instance()->GetTaskRoot(11), owner);
+    new ElecBlock(TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget), owner);
 }
 
 /* The names of the values of the "BlockType" and "CollisionFlag" parameters. */

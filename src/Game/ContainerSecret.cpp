@@ -354,7 +354,7 @@ extern "C" void fn_80278354(void) {
 extern "C" void fn_80278350(void) {}
 
 void Container::ContainerSecret::Create(SetAdapter *owner) {
-    Task *parent = TaskManager::Instance()->GetTaskRoot(11);
+    Task *parent = TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget);
     boost::shared_ptr<GadgetPickup::PickupBase> unit =
         boost::shared_ptr<GadgetPickup::PickupBase>(new ContainerSecret());
 

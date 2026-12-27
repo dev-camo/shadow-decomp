@@ -103,8 +103,8 @@ void BossSonic::Initialize(const boost::shared_ptr<BossSonic> &self,
 void BossSonic::Initialize() {
     boost::shared_ptr<Npc> npc = boost::dynamic_pointer_cast<Npc>(m_self.lock());
 
-    m_watchTask = NpcWatch::Create(TaskManager::Instance()->GetTaskRoot(7), npc);
-    m_rootTask = new Task(TaskManager::Instance()->GetTaskRoot(13));
+    m_watchTask = NpcWatch::Create(TaskManager::Instance()->GetTaskRoot(TaskRoot::Controller), npc);
+    m_rootTask = new Task(TaskManager::Instance()->GetTaskRoot(TaskRoot::Player));
     m_rootTask->m_name = s_name;
     CreatePlayerWaitTask(m_watchTask, m_self);
 

@@ -139,7 +139,7 @@ extern "C" void fn_800FBDEC(void) {
 extern "C" void fn_800FBDE8(void) {}
 
 void Container::ContainerUnbreak::Create(SetAdapter *owner) {
-    new ContainerUnbreak(TaskManager::Instance()->GetTaskRoot(11), owner);
+    new ContainerUnbreak(TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget), owner);
 }
 
 static GadgetParamInfo s_paramInfo[] = {

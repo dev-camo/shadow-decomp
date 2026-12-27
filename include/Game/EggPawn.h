@@ -133,7 +133,7 @@ class EggPawn : public EnemyTemplate<EggPawnBase, EggPawnAI> {
   public:
     EggPawn(Task *parent, SetAdapter *owner);
     virtual ~EggPawn();
-    /* Allocates the enemy under task root 14 (name inferred). */
+    /* Allocates the enemy under the Enemy root (name inferred). */
     static void Create(SetAdapter *owner);
     static const char *s_name;
 };

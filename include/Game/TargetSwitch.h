@@ -59,7 +59,7 @@ class TargetSwitch : public Gadget {
      * line from the character info's position to that position plus the offset. */
     virtual void ResetFromOwner(SetAdapter *owner);
 
-    /* Creates the gadget under task root 11. */
+    /* Creates the gadget under the Gadget root. */
     static void Create(SetAdapter *owner);
 
     /* Copies the owner's position and its rotation (converted to radians). Copies the owner's

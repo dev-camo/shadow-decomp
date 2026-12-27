@@ -186,7 +186,7 @@ void ClipToSurface(Vector3 *position, Vector3 *velocity, const Vector3 &origin) 
 /* See ScatteringWeapon.h. */
 void SpawnScatteringWeapon(const Vector3 &position, const UnkRotation3 &rotation,
                            const Vector3 &velocity, Weapon::Kind::Id weaponKind, int ammo) {
-    Task *parent = TaskManager::Instance()->GetTaskRoot(11);
+    Task *parent = TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget);
     new Impl(parent, position, rotation, velocity, weaponKind, ammo);
 }
 
@@ -194,7 +194,7 @@ void SpawnScatteringWeapon(const Vector3 &position, const UnkRotation3 &rotation
 void SpawnScatteringWeaponClipped(const Vector3 &origin, const Vector3 &position,
                                   const UnkRotation3 &rotation, const Vector3 &velocity,
                                   Weapon::Kind::Id weaponKind, int ammo) {
-    Task *parent = TaskManager::Instance()->GetTaskRoot(11);
+    Task *parent = TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget);
     Vector3 start(position);
     Vector3 speed(velocity);
     ClipToSurface(&start, &speed, origin);

@@ -64,7 +64,7 @@ class SetHintCollision : public Gadget {
      * "Z" to the probe's SetSize when m_charCollision is not null. */
     virtual void ResetFromOwner(SetAdapter *owner);
 
-    /* Creates the gadget under task root 11. */
+    /* Creates the gadget under the Gadget root. */
     static void Create(SetAdapter *owner);
 
     /* The collision callback of m_charCollision, a one-shot message request: unless bit 1 of

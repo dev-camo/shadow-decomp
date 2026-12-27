@@ -107,7 +107,7 @@ void ArkLaser::Initialize() {
 void ArkLaser::Finalize() {}
 
 void ArkLaser::Create(SetAdapter *owner) {
-    new ArkLaser(TaskManager::Instance()->GetTaskRoot(11), owner);
+    new ArkLaser(TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget), owner);
 }
 
 void ArkLaser::UpdateBody(float dt) {

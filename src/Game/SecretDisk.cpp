@@ -131,7 +131,7 @@ void SecretDisk::SecretDisk::Initialize() {
 void SecretDisk::SecretDisk::Finalize() {}
 
 void SecretDisk::SecretDisk::Create(SetAdapter *owner) {
-    Task *parent = TaskManager::Instance()->GetTaskRoot(11);
+    Task *parent = TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget);
 
     new SecretDisk(parent, owner);
 }

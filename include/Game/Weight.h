@@ -84,7 +84,7 @@ class Weight : public Gadget {
     virtual void UpdateBody(float dt);
     virtual void ResetFromOwner(SetAdapter *owner);
 
-    /* Creates the gadget under task root 11. */
+    /* Creates the gadget under the Gadget root. */
     static void Create(SetAdapter *owner);
 
     /* Reads the position, rotation and com id from the owner, and the parameters when the owner's

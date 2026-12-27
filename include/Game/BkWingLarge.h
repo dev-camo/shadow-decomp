@@ -72,7 +72,7 @@ class BkWingLarge : public EnemyTemplate<BkWingLargeBase, BkWingLargeAI> {
   public:
     BkWingLarge(Task *parent, SetAdapter *owner);
     virtual ~BkWingLarge();
-    /* Allocates the enemy under task root 14 (name inferred). */
+    /* Allocates the enemy under the Enemy root (name inferred). */
     static void Create(SetAdapter *owner);
     static const char *s_name;
 };

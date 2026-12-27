@@ -165,7 +165,7 @@ void GunBuilding::Initialize() {
 void GunBuilding::Finalize() {}
 
 void GunBuilding::Create(SetAdapter *owner) {
-    new GunBuilding(TaskManager::Instance()->GetTaskRoot(11), owner);
+    new GunBuilding(TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget), owner);
 }
 
 GadgetTypeInfo g_gunBuildingGadgetTypeInfo = {

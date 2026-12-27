@@ -120,7 +120,7 @@ void DefenseSystem::Initialize() {
 void DefenseSystem::Finalize() {}
 
 void DefenseSystem::Create(SetAdapter *owner) {
-    new DefenseSystem(TaskManager::Instance()->GetTaskRoot(11), owner);
+    new DefenseSystem(TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget), owner);
 }
 
 void DefenseSystem::UpdateBody(float dt) {

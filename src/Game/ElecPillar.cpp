@@ -21,7 +21,7 @@ class ElecPillar : public Gadget {
      * nothing. */
     static void Initialize();
     static void Finalize();
-    /* Creates the pillar under task root 11 (name inferred). */
+    /* Creates the pillar under the Gadget root (name inferred). */
     static void Create(SetAdapter *owner);
 
     /* Copies the owner's position and rotation into the gadget (name inferred). */
@@ -95,7 +95,7 @@ void ElecPillar::Initialize() {
 void ElecPillar::Finalize() {}
 
 void ElecPillar::Create(SetAdapter *owner) {
-    new ElecPillar(TaskManager::Instance()->GetTaskRoot(11), owner);
+    new ElecPillar(TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget), owner);
 }
 
 GadgetTypeInfo g_elecPillarGadgetTypeInfo = {

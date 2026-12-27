@@ -653,7 +653,7 @@ float SetEggBalloon::Drop() {
         params.field_0xC = velocity;
         params.field_0x18 = 5.0f;
         params.field_0x20 = false;
-        SpawnThrowBomb(TaskManager::Instance()->GetTaskRoot(11), 0, &params);
+        SpawnThrowBomb(TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget), 0, &params);
     }
 
     return m_shotInterval <= 0.0f ? 2.0f : m_shotInterval;
@@ -708,7 +708,7 @@ extern "C" void fn_8014565C(void) {
     boost::shared_ptr<PathObject> object =
         boost::shared_ptr<PathObject>(new EggBalloon::SetEggBalloon());
 
-    Task *parent = TaskManager::Instance()->GetTaskRoot(6);
+    Task *parent = TaskManager::Instance()->GetTaskRoot(TaskRoot::Manager);
 
     s_controller = new EggBalloonController::Controller(parent, object);
 }

@@ -140,7 +140,7 @@ void Magma::SetMagma::Initialize() {
 void Magma::SetMagma::Finalize() {}
 
 void Magma::SetMagma::Create(SetAdapter *owner) {
-    Task *parent = TaskManager::Instance()->GetTaskRoot(11);
+    Task *parent = TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget);
 
     new SetMagma(parent, owner);
 }

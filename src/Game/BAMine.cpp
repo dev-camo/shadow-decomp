@@ -219,7 +219,7 @@ void BAMine::BAMine::Initialize() {
 void BAMine::BAMine::Finalize() {}
 
 void BAMine::BAMine::Create(SetAdapter *owner) {
-    Task *parent = TaskManager::Instance()->GetTaskRoot(11);
+    Task *parent = TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget);
 
     new BAMine(parent, owner);
 }

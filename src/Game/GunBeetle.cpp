@@ -148,7 +148,7 @@ void UnkGunBeetleWeapon_80194C84::Update(float dt) {
                 UnkParams_80145B58 params(GetMatrixTranslation(s_matrix), g_zeroVector, m_sparkTime,
                                           false);
                 params.field_0x0 = GetMatrixTranslation(s_matrix);
-                SpawnThrowBomb(TaskManager::Instance()->GetTaskRoot(14), 0, &params);
+                SpawnThrowBomb(TaskManager::Instance()->GetTaskRoot(TaskRoot::Enemy), 0, &params);
                 AudioManager::Instance()->Play(0x6037, &params.field_0x0, 0, SE_OPTION_POSITION);
             }
         }
@@ -407,7 +407,7 @@ extern "C" void fn_80193A78() {
 }
 
 void GunBeetle::Create(SetAdapter *owner) {
-    new GunBeetle(TaskManager::Instance()->GetTaskRoot(14), owner);
+    new GunBeetle(TaskManager::Instance()->GetTaskRoot(TaskRoot::Enemy), owner);
 }
 
 bool GunBeetleBase::fn_80183AC4() {

@@ -57,7 +57,7 @@ class ElecCircuitEntrance : public Gadget {
     virtual void ResetFromOwner(SetAdapter *owner);
 
     /* Descriptor hooks (names inferred): Initialize and Finalize are empty; Create spawns the
-     * entrance gadget under task root 11. */
+     * entrance gadget under the Gadget root. */
     static void Initialize();
     static void Finalize();
     static void Create(SetAdapter *owner);
@@ -208,7 +208,7 @@ void ElecCircuitEntrance::Initialize() {}
 void ElecCircuitEntrance::Finalize() {}
 
 void ElecCircuitEntrance::Create(SetAdapter *owner) {
-    new ElecCircuitEntrance(TaskManager::Instance()->GetTaskRoot(11), owner);
+    new ElecCircuitEntrance(TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget), owner);
 }
 
 GadgetTypeInfo g_elecCircuitEntranceGadgetTypeInfo = {

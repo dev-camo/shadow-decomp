@@ -56,7 +56,7 @@ class CityBombBig : public Gadget {
     static void Initialize();
     /* The descriptor's unload hook; does nothing (name inferred). */
     static void Finalize();
-    /* Creates the gadget under task root 11. */
+    /* Creates the gadget under the Gadget root. */
     static void Create(SetAdapter *owner);
 
     /* Copies the owner's position, rotation and com id, restores the health (10) and the

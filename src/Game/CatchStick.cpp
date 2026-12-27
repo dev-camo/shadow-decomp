@@ -156,7 +156,7 @@ extern "C" void fn_800F4B5C(void) {}
 extern "C" void fn_800F4B58(void) {}
 
 void CatchStick::Create(SetAdapter *owner) {
-    new CatchStick(TaskManager::Instance()->GetTaskRoot(11), owner);
+    new CatchStick(TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget), owner);
 }
 
 static GadgetParamInfo s_paramInfo[] = {

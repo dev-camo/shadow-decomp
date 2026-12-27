@@ -341,7 +341,7 @@ void ManagerTask::Update(float dt) {
 
 void ManagerTask::Create(const Vector3 &position, const boost::shared_ptr<Player::Player> &user,
                          int comId) {
-    new ManagerTask(TaskManager::Instance()->GetTaskRoot(11), position, user, comId);
+    new ManagerTask(TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget), position, user, comId);
 }
 
 void ManagerTask::Create(const Vector3 &position, const boost::shared_ptr<Player::Player> &user) {
@@ -359,7 +359,7 @@ extern "C" void fn_801294AC(void) {
 }
 
 void WarpHole::SetWarpHole::Create(SetAdapter *owner) {
-    new SetWarpHole(TaskManager::Instance()->GetTaskRoot(11), owner);
+    new SetWarpHole(TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget), owner);
 }
 
 GadgetTypeInfo lbl_805280DC = {

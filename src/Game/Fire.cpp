@@ -160,7 +160,7 @@ extern "C" void fn_8010403C(void) {}
 extern "C" void fn_80104038(void) {}
 
 void Fire::Fire::Create(SetAdapter *owner) {
-    Task *parent = TaskManager::Instance()->GetTaskRoot(11);
+    Task *parent = TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget);
 
     new Fire(parent, owner);
 }

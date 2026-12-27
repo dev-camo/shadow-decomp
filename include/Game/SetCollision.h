@@ -61,7 +61,7 @@ class SetCollision : public Gadget {
      * SetSize when m_charCollision is not null. */
     virtual void ResetFromOwner(SetAdapter *owner);
 
-    /* Creates the gadget under task root 11 (name inferred). */
+    /* Creates the gadget under the Gadget root (name inferred). */
     static void Create(SetAdapter *owner);
 
     /* Copies the owner's position and rotation into the character info, when there is one, and

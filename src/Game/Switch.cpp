@@ -224,7 +224,7 @@ extern "C" void fn_8012315C(void) {
 extern "C" void fn_80123158(void) {}
 
 void Switch::Switch::Create(SetAdapter *owner) {
-    Task *parent = TaskManager::Instance()->GetTaskRoot(11);
+    Task *parent = TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget);
 
     new Switch(parent, owner);
 }

@@ -15,7 +15,7 @@
 namespace BulletSatelliteLaser {
 
 SatelliteLaser::SatelliteLaser(const Weapon::Bullet::BulletParam &params, int kind)
-    : Task(TaskManager::Instance()->GetTaskRoot(11)) {
+    : Task(TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget)) {
     m_name = "SatelliteLaser";
     m_owner = params.m_owner;
     m_side = params.m_side;

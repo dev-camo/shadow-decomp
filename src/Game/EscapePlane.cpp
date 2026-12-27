@@ -385,7 +385,7 @@ namespace EscapePlane {
 void CreateController() {
     boost::shared_ptr<PathObject> object = boost::shared_ptr<PathObject>(new SetEscapePlane());
 
-    Task *parent = TaskManager::Instance()->GetTaskRoot(6);
+    Task *parent = TaskManager::Instance()->GetTaskRoot(TaskRoot::Manager);
 
     s_controller = new EscapePlaneController::Controller(parent, object);
 }

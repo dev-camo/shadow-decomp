@@ -187,7 +187,7 @@ extern "C" void fn_800F13A4(void) {
 extern "C" void fn_800F13A0(void) {}
 
 void BreakObj::Create(SetAdapter *owner) {
-    new BreakObj(TaskManager::Instance()->GetTaskRoot(11), owner);
+    new BreakObj(TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget), owner);
 }
 
 static GadgetParamInfo s_paramInfo[] = {

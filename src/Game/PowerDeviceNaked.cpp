@@ -56,7 +56,7 @@ class PowerDeviceNaked : public Gadget {
     virtual void UpdateBody(float dt);
     virtual void ResetFromOwner(SetAdapter *owner);
 
-    /* Creates the gadget under task root 11 (name inferred). */
+    /* Creates the gadget under the Gadget root (name inferred). */
     static void Create(SetAdapter *owner);
 
     /* Reads the position, the rotation, the parameters and the com id from the owner (name
@@ -159,7 +159,7 @@ extern "C" void fn_800D49B8(void) {
 extern "C" void fn_800D49B4(void) {}
 
 void PowerDeviceNaked::Create(SetAdapter *owner) {
-    new PowerDeviceNaked(TaskManager::Instance()->GetTaskRoot(11), owner);
+    new PowerDeviceNaked(TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget), owner);
 }
 
 PowerDeviceNaked::PowerDeviceNaked(Task *parent, SetAdapter *owner)

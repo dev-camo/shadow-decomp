@@ -46,7 +46,7 @@ void BombServer::Initialize() {
 void BombServer::Finalize() {}
 
 void BombServer::Create(SetAdapter *owner) {
-    new BombServer(TaskManager::Instance()->GetTaskRoot(11), owner);
+    new BombServer(TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget), owner);
 }
 
 void BombServer::UpdateBody(float dt) {

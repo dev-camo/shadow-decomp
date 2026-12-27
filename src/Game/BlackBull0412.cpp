@@ -31,7 +31,7 @@ void BlackBull0412::Finalize() {
 }
 
 void BlackBull0412::Create(SetAdapter *owner) {
-    new BlackBull0412(TaskManager::Instance()->GetTaskRoot(14), owner, false);
+    new BlackBull0412(TaskManager::Instance()->GetTaskRoot(TaskRoot::Enemy), owner, false);
 }
 
 extern "C" void fn_80243ADC(void) {}

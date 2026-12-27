@@ -292,7 +292,7 @@ void ElecCristalWall::Initialize() {
 void ElecCristalWall::Finalize() {}
 
 void ElecCristalWall::Create(SetAdapter *owner) {
-    new ElecCristalWall(TaskManager::Instance()->GetTaskRoot(11), owner);
+    new ElecCristalWall(TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget), owner);
 }
 
 static const char *s_typeLabels[2] = {"type< Horizontal >", "type< Vertical   >"};

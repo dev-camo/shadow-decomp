@@ -28,7 +28,7 @@ bool GiGameOver::Create() {
     if (s_instance != 0) {
         return false;
     }
-    new GiGameOver(TaskManager::Instance()->GetTaskRoot(3));
+    new GiGameOver(TaskManager::Instance()->GetTaskRoot(TaskRoot::Scene));
     return true;
 }
 

@@ -20,7 +20,7 @@ class ElecCircuitColli : public Gadget {
     /* Descriptor hooks (names inferred): both do nothing. */
     static void Initialize();
     static void Finalize();
-    /* Creates the gadget under task root 11 (name inferred). */
+    /* Creates the gadget under the Gadget root (name inferred). */
     static void Create(SetAdapter *owner);
 
     /* Copies the owner's position and rotation into the gadget (name inferred). */

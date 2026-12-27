@@ -17,7 +17,8 @@ namespace System {
 /* DebugDisp (class name from RTTI): the task that draws the debug shapes. The functions below queue
  * each new shape in a static list; three draw layers draw their queued shapes and move them to a
  * list of drawn shapes, which Update deletes (behaviour inferred). GameSystem creates the only
- * instance; its constructor takes task root 0 as its own parent and loads the shapes' models. */
+ * instance; its constructor takes the System root as its own parent and loads the shapes'
+ * models. */
 class DebugDisp : public Task {
   public:
     DebugDisp();

@@ -177,7 +177,7 @@ bool fn_801E2234(void) {
     Sonicteam::System::Singleton<SaveMessageManager,
                                  Sonicteam::System::CreateStatic<SaveMessageManager> >::Instance()
         ->CreateDrawTask();
-    FileManager::Instance()->Init(TaskManager::Instance()->GetTaskRoot(0));
+    FileManager::Instance()->Init(TaskManager::Instance()->GetTaskRoot(TaskRoot::System));
     TGameDefaultParam::Instance()->Reset();
     TGameDefaultParam::Instance()->LoadFile("nukkoro.inf");
     TGameDefaultParam::Instance()->LoadFile("nukkoro2.inf");
@@ -188,23 +188,23 @@ bool fn_801E2234(void) {
 
     file_manager->m_exists = fn_801E2718;
     g_gameState.Init();
-    g_oneFileTaskParent = TaskManager::Instance()->GetTaskRoot(0);
+    g_oneFileTaskParent = TaskManager::Instance()->GetTaskRoot(TaskRoot::System);
     UnkObjectSingleton_80051734::Instance()->Initialize();
-    new GamePeripheralTask(TaskManager::Instance()->GetTaskRoot(0));
+    new GamePeripheralTask(TaskManager::Instance()->GetTaskRoot(TaskRoot::System));
     InitButtonMaskTable();
     Vibration::Manager::Instance()->Init();
     fn_801D0AD8();
     AudioManager::Instance()->Initialize();
-    new AudioManagerTask(TaskManager::Instance()->GetTaskRoot(1));
-    new AudioLoopManagerTask(TaskManager::Instance()->GetTaskRoot(1));
-    new TDestroyManager(TaskManager::Instance()->GetTaskRoot(0));
+    new AudioManagerTask(TaskManager::Instance()->GetTaskRoot(TaskRoot::Audio));
+    new AudioLoopManagerTask(TaskManager::Instance()->GetTaskRoot(TaskRoot::Audio));
+    new TDestroyManager(TaskManager::Instance()->GetTaskRoot(TaskRoot::System));
     AudioManager::Instance()->LoadCommonSE();
     AudioManager::Instance()->CreateADXTask();
 
     if (g_gameState.refreshRate == 50) {
-        fn_8003727C(TaskManager::Instance()->GetTaskRoot(3), 1);
+        fn_8003727C(TaskManager::Instance()->GetTaskRoot(TaskRoot::Scene), 1);
     } else {
-        fn_8003727C(TaskManager::Instance()->GetTaskRoot(3), 0);
+        fn_8003727C(TaskManager::Instance()->GetTaskRoot(TaskRoot::Scene), 0);
     }
 
     UnkObject_801E59B8::Instance()->ChangeMode(UnkObject_801E59B8::MODE_WAITINIT);
@@ -212,7 +212,7 @@ bool fn_801E2234(void) {
     Sonicteam::System::Singleton<LoadingCsdProject,
                                  Sonicteam::System::CreateStatic<LoadingCsdProject> >::Instance()
         ->Load();
-    new NowLoading(TaskManager::Instance()->GetTaskRoot(0));
+    new NowLoading(TaskManager::Instance()->GetTaskRoot(TaskRoot::System));
     NowLoading::Show(-1);
     TPauseManager::fn_801E3F24();
     MotionSystem::Instance();
@@ -220,13 +220,13 @@ bool fn_801E2234(void) {
     ResourceManager *resourceManager = ResourceManager::Instance();
 
     resourceManager->m_firstFreeKey = RESOURCE_KEY_COUNT;
-    new ResourceManagerTask(TaskManager::Instance()->GetTaskRoot(0));
+    new ResourceManagerTask(TaskManager::Instance()->GetTaskRoot(TaskRoot::System));
     new SonicteamUSA::System::DebugDisp;
     LandManager::Instance();
-    fn_8004414C(TaskManager::Instance()->GetTaskRoot(0),
+    fn_8004414C(TaskManager::Instance()->GetTaskRoot(TaskRoot::System),
                 RenderLevelManager::Instance()->GetLevel(RenderLevel_OnFade));
     UnkRegistry_8010A458::Instance();
-    new TextureUVAnimManagerTask(TaskManager::Instance()->GetTaskRoot(0));
+    new TextureUVAnimManagerTask(TaskManager::Instance()->GetTaskRoot(TaskRoot::System));
     UnkRegistry_801DE414Singleton::Instance();
     fn_801DDEF0();
     Player::Shadow::AddRefResources(CHARACTER_SHADOW);

@@ -139,7 +139,7 @@ class SetWatchCamera : public Gadget {
      * places the probe. */
     virtual void ResetFromOwner(SetAdapter *owner);
 
-    /* Creates the gadget under task root 14. */
+    /* Creates the gadget under the Enemy root. */
     static void Create(SetAdapter *owner);
     /* Requests WATCHCAMERA.BIN. */
     static void Initialize();

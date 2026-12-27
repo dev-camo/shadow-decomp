@@ -111,7 +111,7 @@ class Coaster : public Gadget {
     static void Initialize();
     /* The second hook: clears the pointer to the row (name inferred from Initialize). */
     static void Finalize();
-    /* Creates the gadget under task root 11 (name inferred). */
+    /* Creates the gadget under the Gadget root (name inferred). */
     static void Create(SetAdapter *owner);
 
     /* Reads the parameters and flags from the owner (name inferred). */
@@ -247,7 +247,7 @@ void Coaster::Finalize() {
 }
 
 void Coaster::Create(SetAdapter *owner) {
-    new Coaster(TaskManager::Instance()->GetTaskRoot(11), owner);
+    new Coaster(TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget), owner);
 }
 
 void Coaster::UpdateBody(float dt) {

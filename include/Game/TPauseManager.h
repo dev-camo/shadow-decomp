@@ -100,7 +100,7 @@ class TPauseManager : public Task, public HandleUser {
      * American Xbox release, which passes the manager in ecx (to fn_801E3EC4 at 0x5A1E0 and
      * fn_801E2F88 at 0x5A990, for example). The descriptions come from their bodies. */
 
-    /* Creates the manager under task root 0 unless it exists. */
+    /* Creates the manager under the System root unless it exists. */
     static void fn_801E3F24();
     /* Ends PAUSE_STATE_SUSPENDED: clears g_gameState.isPaused, makes the menu ready, asks for
      * the tasks to resume, lets the play go on (CurrentStage::SetStopped) and requests

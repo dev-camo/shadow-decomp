@@ -24,7 +24,7 @@ Task *CardTaskOwner::Acquire() {
     }
 
     TMemoryCardCtrl::Initialize();
-    m_task = TMemoryCardCtrl::Create(TaskManager::Instance()->GetTaskRoot(0));
+    m_task = TMemoryCardCtrl::Create(TaskManager::Instance()->GetTaskRoot(TaskRoot::System));
     return m_task;
 }
 

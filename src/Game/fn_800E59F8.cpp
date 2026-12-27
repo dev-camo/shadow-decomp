@@ -176,7 +176,7 @@ extern "C" void fn_800E5AEC() {
 }
 extern "C" void fn_800E5AE8() {}
 extern "C" void fn_800E5A88(SetAdapter *owner) {
-    Task *parent = TaskManager::Instance()->GetTaskRoot(11);
+    Task *parent = TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget);
     new ArtWork::Ornament(parent, owner, "ARTISTWORK.BIN");
 }
 extern "C" void fn_800E5A5C() {
@@ -184,7 +184,7 @@ extern "C" void fn_800E5A5C() {
 }
 extern "C" void fn_800E5A58() {}
 extern "C" void fn_800E59F8(SetAdapter *owner) {
-    Task *parent = TaskManager::Instance()->GetTaskRoot(11);
+    Task *parent = TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget);
     new ArtWork::Ornament(parent, owner, "ARTWORKZONE.BIN");
 }
 

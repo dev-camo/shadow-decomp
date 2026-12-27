@@ -138,7 +138,7 @@ class GunBeetle : public EnemyTemplate<GunBeetleBase, GunBeetleAI> {
   public:
     GunBeetle(Task *parent, SetAdapter *owner);
     virtual ~GunBeetle();
-    /* Allocates the enemy under task root 14 (name inferred). */
+    /* Allocates the enemy under the Enemy root (name inferred). */
     static void Create(SetAdapter *owner);
     static const char *s_name;
 };

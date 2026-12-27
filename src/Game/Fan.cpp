@@ -531,7 +531,7 @@ extern "C" void fn_80102300(void) {
 extern "C" void fn_801022FC(void) {}
 
 void Fan::Fan::Create(SetAdapter *owner) {
-    Task *parent = TaskManager::Instance()->GetTaskRoot(11);
+    Task *parent = TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget);
 
     new Fan(parent, owner, RESOURCE_COMMON_GADGET);
 }
@@ -543,7 +543,7 @@ extern "C" void fn_80102278(void) {
 extern "C" void fn_80102274(void) {}
 
 void Fan::Fan::CreateStage(SetAdapter *owner) {
-    Task *parent = TaskManager::Instance()->GetTaskRoot(11);
+    Task *parent = TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget);
 
     new Fan(parent, owner, RESOURCE_STAGE_GADGET);
 }

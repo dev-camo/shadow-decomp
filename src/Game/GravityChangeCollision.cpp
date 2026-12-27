@@ -46,7 +46,7 @@ class GravityChangeCollision : public Gadget {
 
     /* Descriptor hooks (names inferred): Initialize and Finalize set up and tear down the gravity
      * state (CreateStageGravityState / DestroyStageGravityState); Create spawns the gadget under
-     * task root 11. */
+     * the Gadget root. */
     static void Initialize();
     static void Finalize();
     static void Create(SetAdapter *owner);
@@ -91,7 +91,7 @@ void GravityChangeCollision::Finalize() {
 }
 
 void GravityChangeCollision::Create(SetAdapter *owner) {
-    new GravityChangeCollision(TaskManager::Instance()->GetTaskRoot(11), owner);
+    new GravityChangeCollision(TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget), owner);
 }
 
 void GravityChangeCollision::UpdateBody(float dt) {

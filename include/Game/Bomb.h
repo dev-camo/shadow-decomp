@@ -187,8 +187,8 @@ class Bomb : public GadgetPickup::PickupBase {
     virtual bool TestFlags(const UnkBitFlags_80014E04 &flags);
 
     /* The descriptor's factory: builds a Bomb in a shared pointer, calls its Initialize and Reset
-     * with owner and creates a GadgetPickup::SetPickupBaseTask for it under task root 11 (only when
-     * the allocation succeeds; the result is not kept). */
+     * with owner and creates a GadgetPickup::SetPickupBaseTask for it under the Gadget root (only
+     * when the allocation succeeds; the result is not kept). */
     static void Create(SetAdapter *owner);
 
     /* While FLAG_ACCELERATE is set, adds field_0xA4 * field_0xA0 to m_charInfo's acceleration.
@@ -248,7 +248,7 @@ CHECK_SIZEOF(Bomb, 0xFC);
 } // namespace Bomb
 
 extern "C" {
-/* Creates a Bomb::BombBlast at position under task root 11 (only when the allocation succeeds).
+/* Creates a Bomb::BombBlast at position under the Gadget root (only when the allocation succeeds).
  * The bomb and fn_8033EE64 are the callers (the parameter's pointer and const spellings are
  * inferred). */
 void fn_800ED9E8(const Vector3 *position);

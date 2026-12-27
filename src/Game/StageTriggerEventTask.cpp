@@ -60,9 +60,11 @@ bool UnkManager_80178678::StartEvent(EventMovieKind filter) {
         }
         if (filter != EVENT_MOVIE_POST_STAGE) {
             if (field_0x0) {
-                new StageTriggerEventTask(TaskManager::Instance()->GetTaskRoot(3), true);
+                new StageTriggerEventTask(TaskManager::Instance()->GetTaskRoot(TaskRoot::Scene),
+                                          true);
             } else {
-                new StageTriggerEventTask(TaskManager::Instance()->GetTaskRoot(3), false);
+                new StageTriggerEventTask(TaskManager::Instance()->GetTaskRoot(TaskRoot::Scene),
+                                          false);
             }
         }
         return true;

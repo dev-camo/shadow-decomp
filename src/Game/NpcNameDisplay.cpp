@@ -96,7 +96,7 @@ static FileRequest s_fileRequest; /* name inferred; USA 0x80583BA0 */
 
 bool OpenNpcNameDisplay(int character) {
     if (s_instance == 0) {
-        new NpcNameDisplay(TaskManager::Instance()->GetTaskRoot(3), character);
+        new NpcNameDisplay(TaskManager::Instance()->GetTaskRoot(TaskRoot::Scene), character);
         return true;
     }
     return false;

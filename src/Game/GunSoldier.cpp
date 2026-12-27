@@ -900,7 +900,7 @@ extern "C" void fn_80196ADC() {
 }
 
 void GunSoldier::Create(SetAdapter *owner) {
-    new GunSoldier(TaskManager::Instance()->GetTaskRoot(14), owner);
+    new GunSoldier(TaskManager::Instance()->GetTaskRoot(TaskRoot::Enemy), owner);
 }
 
 GadgetParamInfo lbl_805383A0[] = {

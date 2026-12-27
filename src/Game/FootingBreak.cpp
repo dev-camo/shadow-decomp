@@ -95,7 +95,7 @@ void FootingBreak::Initialize() {
 void FootingBreak::Finalize() {}
 
 void FootingBreak::Create(SetAdapter *owner) {
-    new FootingBreak(TaskManager::Instance()->GetTaskRoot(11), owner);
+    new FootingBreak(TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget), owner);
 }
 
 void FootingBreak::UpdateBody(float dt) {

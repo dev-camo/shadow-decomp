@@ -44,7 +44,7 @@ class EscapePlaneRail : public Gadget {
     /* Gadget type hooks (names inferred). */
     static void Initialize();
     static void Finalize();
-    /* Creates the gadget under task root 11 (name inferred). */
+    /* Creates the gadget under the Gadget root (name inferred). */
     static void Create(SetAdapter *owner);
 
     /* Copies the owner's position, rotation, parameters and com id into the gadget (name
@@ -157,7 +157,7 @@ void EscapePlaneRail::EscapePlaneRail::Initialize() {
 void EscapePlaneRail::EscapePlaneRail::Finalize() {}
 
 void EscapePlaneRail::EscapePlaneRail::Create(SetAdapter *owner) {
-    Task *parent = TaskManager::Instance()->GetTaskRoot(11);
+    Task *parent = TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget);
 
     new EscapePlaneRail(parent, owner);
 }

@@ -852,7 +852,7 @@ void BkChaosTask::Finalize() {
 }
 
 void BkChaosTask::Create(SetAdapter *owner) {
-    new BkChaosTask(TaskManager::Instance()->GetTaskRoot(14), owner);
+    new BkChaosTask(TaskManager::Instance()->GetTaskRoot(TaskRoot::Enemy), owner);
 }
 
 static GadgetParamInfo s_paramInfo[] = {

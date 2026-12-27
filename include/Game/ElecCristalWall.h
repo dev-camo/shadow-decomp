@@ -46,7 +46,7 @@ class ElecCristalWall : public Gadget {
     static void Initialize();
     /* The descriptor's unload hook; does nothing (name inferred). */
     static void Finalize();
-    /* Creates the wall under task root 11. */
+    /* Creates the wall under the Gadget root. */
     static void Create(SetAdapter *owner);
 
     /* Copies the owner's position, rotation, parameters and com id into the wall; the rotation

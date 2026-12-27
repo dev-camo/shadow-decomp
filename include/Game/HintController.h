@@ -45,7 +45,7 @@ class HintController : public Gadget {
     static void Initialize();
     /* Deletes the hint table, frees the loaded file and clears the entries (name inferred). */
     static void Finalize();
-    /* Creates the gadget under task root 11. */
+    /* Creates the gadget under the Gadget root. */
     static void Create(SetAdapter *owner);
 
     /* Copies the owner's position and rotation into the character info, then sets the state,

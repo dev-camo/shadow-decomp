@@ -358,7 +358,7 @@ void ElecPanel::Initialize() {
     ElecPanelManagerSingleton::Instance()->CollectOwners();
     if (ElecPanelManagerSingleton::Instance()->m_task == 0) {
         ElecPanelManagerSingleton::Instance()->m_task =
-            new ElecPanelManagerTask(TaskManager::Instance()->GetTaskRoot(15));
+            new ElecPanelManagerTask(TaskManager::Instance()->GetTaskRoot(TaskRoot::PostManager));
     }
 }
 
@@ -371,7 +371,7 @@ void ElecPanel::Finalize() {
 
 /* The descriptor's create callback. */
 void ElecPanel::Create(SetAdapter *owner) {
-    new ElecPanel(TaskManager::Instance()->GetTaskRoot(11), owner);
+    new ElecPanel(TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget), owner);
 }
 
 static const char *s_colourLabels[4] = {"Color : Red", "Color : Yellow", "Color : Green",

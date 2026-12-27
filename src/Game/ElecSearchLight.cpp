@@ -577,7 +577,7 @@ extern "C" void fn_801534FC(void) {
 extern "C" void fn_801534F8(void) {}
 
 void ElecSearchLight::Create(SetAdapter *owner) {
-    new ElecSearchLight(TaskManager::Instance()->GetTaskRoot(11), owner);
+    new ElecSearchLight(TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget), owner);
 }
 
 /* The names of the values of the "Type" parameter. */

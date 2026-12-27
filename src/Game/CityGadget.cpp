@@ -73,7 +73,7 @@ void CityGadget::Initialize() {
 void CityGadget::Finalize() {}
 
 void CityGadget::Create(SetAdapter *owner) {
-    new CityGadget(TaskManager::Instance()->GetTaskRoot(11), owner);
+    new CityGadget(TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget), owner);
 }
 
 void CityGadget::UpdateBody(float dt) {

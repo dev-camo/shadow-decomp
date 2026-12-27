@@ -168,7 +168,7 @@ void FallRoad::Initialize() {
 void FallRoad::Finalize() {}
 
 void FallRoad::Create(SetAdapter *owner) {
-    new FallRoad(TaskManager::Instance()->GetTaskRoot(11), owner);
+    new FallRoad(TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget), owner);
 }
 
 static GadgetParamInfo lbl_8055CF38[] = {

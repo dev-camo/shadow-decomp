@@ -66,18 +66,18 @@ NpcRouge::~NpcRouge() {}
 
 /* The NPC must be owned by a shared pointer and its m_self must refer to it (Create sets it), or
  * the cast gives an empty pointer that the task constructors then read. The watch task
- * (m_watchTask) is created under task root 7 and the named task (m_rootTask) under root
- * 13. The wait task and the controller are created under the watch task; the collision, executer,
- *     motion, attack, effect and sound tasks under the named task. The named task must be
- *     allocated, because its name is stored at once, and the controller and the executer must have
- *     registered themselves in m_controller and m_executer, because the factory setters at the end
- *     call them. The results of the other creators (the motion and sound creators, for example) are
- *     not used. */
+ * (m_watchTask) is created under the Controller root and the named task (m_rootTask) under the
+ * Player root. The wait task and the controller are created under the watch task; the collision,
+ * executer, motion, attack, effect and sound tasks under the named task. The named task must be
+ * allocated, because its name is stored at once, and the controller and the executer must have
+ * registered themselves in m_controller and m_executer, because the factory setters at the end call
+ * them. The results of the other creators (the motion and sound creators, for example) are not
+ * used. */
 void NpcRouge::Initialize() {
     boost::shared_ptr<Npc> npc = boost::dynamic_pointer_cast<Npc>(m_self.lock());
 
-    m_watchTask = NpcWatch::Create(TaskManager::Instance()->GetTaskRoot(7), npc);
-    m_rootTask = new Task(TaskManager::Instance()->GetTaskRoot(13));
+    m_watchTask = NpcWatch::Create(TaskManager::Instance()->GetTaskRoot(TaskRoot::Controller), npc);
+    m_rootTask = new Task(TaskManager::Instance()->GetTaskRoot(TaskRoot::Player));
     m_rootTask->m_name = s_name;
     CreatePlayerWaitTask(m_watchTask, m_self);
 

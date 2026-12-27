@@ -222,10 +222,10 @@ Manager::~Manager() {
     s_dictionary = NULL;
 }
 
-/* Creates the update task under task root 15. The task is not deleted here: the task tree owns it,
- * and its destructor calls Finalize. m_task stays null if the allocation fails. */
+/* Creates the update task under the PostManager root. The task is not deleted here: the task tree
+ * owns it, and its destructor calls Finalize. m_task stays null if the allocation fails. */
 void Manager::Initialize() {
-    m_task = new ManagerTask(TaskManager::Instance()->GetTaskRoot(15));
+    m_task = new ManagerTask(TaskManager::Instance()->GetTaskRoot(TaskRoot::PostManager));
 }
 
 /* Called by the task's destructor: clears every row, forgets the textures (the dictionary is

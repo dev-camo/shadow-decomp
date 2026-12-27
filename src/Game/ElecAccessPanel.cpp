@@ -225,7 +225,7 @@ void ElecAccessPanel::Initialize() {
 void ElecAccessPanel::Finalize() {}
 
 void ElecAccessPanel::Create(SetAdapter *owner) {
-    new ElecAccessPanel(TaskManager::Instance()->GetTaskRoot(11), owner);
+    new ElecAccessPanel(TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget), owner);
 }
 
 GadgetTypeInfo g_elecAccessPanelGadgetTypeInfo = {

@@ -404,7 +404,7 @@ void ElecCoreProgram::Initialize() {
 void ElecCoreProgram::Finalize() {}
 
 void ElecCoreProgram::Create(SetAdapter *owner) {
-    new ElecCoreProgram(TaskManager::Instance()->GetTaskRoot(11), owner);
+    new ElecCoreProgram(TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget), owner);
 }
 
 GadgetTypeInfo g_elecCoreProgramGadgetTypeInfo = {

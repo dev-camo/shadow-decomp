@@ -309,7 +309,7 @@ extern "C" void fn_80147B34(void) {
 extern "C" void fn_80147B30(void) {}
 
 void Elevator::Elevator::Create(SetAdapter *owner) {
-    Task *parent = TaskManager::Instance()->GetTaskRoot(11);
+    Task *parent = TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget);
 
     new Elevator(parent, owner);
 }

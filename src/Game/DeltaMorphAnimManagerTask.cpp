@@ -62,7 +62,7 @@ void DeltaMorphAnimManagerTask::Update(float dt) {
 }
 
 extern "C" void fn_801DDEF0(void) {
-    new DeltaMorphAnimManagerTask(TaskManager::Instance()->GetTaskRoot(0));
+    new DeltaMorphAnimManagerTask(TaskManager::Instance()->GetTaskRoot(TaskRoot::System));
 }
 
 UnkObject_801DDE9C::UnkObject_801DDE9C() {

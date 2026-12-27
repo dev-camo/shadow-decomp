@@ -21,7 +21,7 @@ extern "C" void fn_800ED9E4(void) {}
 extern "C" void fn_800ED9E0(void) {}
 
 void BlockChange::Create(SetAdapter *owner) {
-    new BlockChange(TaskManager::Instance()->GetTaskRoot(11), owner);
+    new BlockChange(TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget), owner);
 }
 
 BlockChange::BlockChange(Task *parent, SetAdapter *owner) : Task(parent) {

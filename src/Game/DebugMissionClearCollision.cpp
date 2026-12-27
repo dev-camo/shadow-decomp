@@ -75,7 +75,7 @@ void DebugMissionClearCollision::Initialize() {}
 void DebugMissionClearCollision::Finalize() {}
 
 void DebugMissionClearCollision::Create(SetAdapter *owner) {
-    new DebugMissionClearCollision(TaskManager::Instance()->GetTaskRoot(11), owner);
+    new DebugMissionClearCollision(TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget), owner);
 }
 
 static GadgetParamInfo s_paramInfo[] = {

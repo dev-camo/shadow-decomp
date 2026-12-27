@@ -137,7 +137,7 @@ void Helicopter::Initialize() {
 void Helicopter::Finalize() {}
 
 void Helicopter::Create(SetAdapter *owner) {
-    new Helicopter(TaskManager::Instance()->GetTaskRoot(11), owner);
+    new Helicopter(TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget), owner);
 }
 
 void Helicopter::UpdateBody(float dt) {

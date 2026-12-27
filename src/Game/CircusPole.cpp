@@ -40,7 +40,7 @@ class CircusPole : public Gadget {
     virtual void UpdateBody(float dt);
     virtual void ResetFromOwner(SetAdapter *owner);
 
-    /* Creates the gadget under task root 11 (name inferred). */
+    /* Creates the gadget under the Gadget root (name inferred). */
     static void Create(SetAdapter *owner);
 
     /* Reads position, rotation and the y scale from the owner (name inferred). */
@@ -158,7 +158,7 @@ extern "C" void fn_801307D8(void) {
 extern "C" void fn_801307D4(void) {}
 
 void CircusPole::Create(SetAdapter *owner) {
-    new CircusPole(TaskManager::Instance()->GetTaskRoot(11), owner);
+    new CircusPole(TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget), owner);
 }
 
 static GadgetParamInfo s_paramInfo[] = {

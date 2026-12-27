@@ -48,7 +48,7 @@ class BreakObj : public Gadget {
      * inferred). */
     virtual void ResetFromOwner(SetAdapter *owner);
 
-    /* Creates the gadget under task root 11 when its allocation succeeds (name inferred). */
+    /* Creates the gadget under the Gadget root when its allocation succeeds (name inferred). */
     static void Create(SetAdapter *owner);
 
     /* Copies the owner's position and rotation into the character info (whose pointer is not

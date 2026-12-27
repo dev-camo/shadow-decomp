@@ -468,7 +468,7 @@ extern "C" void fn_800E3FDC(void) {
 extern "C" void fn_800E3FD8(void) {}
 
 extern "C" void fn_800E3F78(SetAdapter *owner) {
-    Task *parent = TaskManager::Instance()->GetTaskRoot(11);
+    Task *parent = TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget);
 
     new ArtWork::BreakableOrnament(parent, owner, "ARTISTGADGET.BIN");
 }
@@ -480,7 +480,7 @@ extern "C" void fn_800E3F4C(void) {
 extern "C" void fn_800E3F48(void) {}
 
 extern "C" void fn_800E3EE8(SetAdapter *owner) {
-    Task *parent = TaskManager::Instance()->GetTaskRoot(11);
+    Task *parent = TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget);
 
     new ArtWork::BreakableOrnament(parent, owner, "ARTGADGETZONE.BIN");
 }

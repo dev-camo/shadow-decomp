@@ -98,7 +98,7 @@ class GunSoldier : public EnemyTemplate<GunSoldierBase, GunSoldierAI> {
     virtual void SaveState();
     /* Calls SetAdapter::KeepState on the owner (behaviour from the body). */
     virtual void fn_801971FC();
-    /* Allocates the enemy under task root 14 (name inferred). */
+    /* Allocates the enemy under the Enemy root (name inferred). */
     static void Create(SetAdapter *owner);
     static const char *s_name;
 };

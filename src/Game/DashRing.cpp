@@ -195,7 +195,7 @@ extern "C" void fn_801001F4(void) {
 extern "C" void fn_801001F0(void) {}
 
 void DashRing::DashRing::Create(SetAdapter *owner) {
-    Task *parent = TaskManager::Instance()->GetTaskRoot(11);
+    Task *parent = TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget);
 
     new DashRing(parent, owner);
 }

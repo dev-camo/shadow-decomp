@@ -306,7 +306,7 @@ void SuperComputer::SetSuperComputer::Initialize() {
 void SuperComputer::SetSuperComputer::Finalize() {}
 
 void SuperComputer::SetSuperComputer::Create(SetAdapter *owner) {
-    Task *parent = TaskManager::Instance()->GetTaskRoot(11);
+    Task *parent = TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget);
 
     new SetSuperComputer(parent, owner);
 }

@@ -64,7 +64,7 @@ class SetDoor : public Gadget {
      * offset (name inferred). */
     virtual void PlayStateSound(int sound);
 
-    /* Creates the gadget under task root 11 and initialises it (name inferred). */
+    /* Creates the gadget under the Gadget root and initialises it (name inferred). */
     static void Create(SetAdapter *owner);
 
     /* Binds OnCommand to the character info's command unit, loads the model and creates the box
@@ -119,7 +119,7 @@ class SetMorphDoor : public SetDoor {
     virtual void ChangeModel(int index) {}
     virtual void PlayStateSound(int sound) {}
 
-    /* Creates the gadget under task root 11 with the drape clump and initialises it (name
+    /* Creates the gadget under the Gadget root with the drape clump and initialises it (name
      * inferred). */
     static void Create(SetAdapter *owner);
 

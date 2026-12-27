@@ -52,7 +52,7 @@ void MissionClearCollision::Initialize() {}
 void MissionClearCollision::Finalize() {}
 
 void MissionClearCollision::Create(SetAdapter *owner) {
-    new MissionClearCollision(TaskManager::Instance()->GetTaskRoot(11), owner);
+    new MissionClearCollision(TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget), owner);
 }
 
 static GadgetParamInfo s_paramInfo[] = {
