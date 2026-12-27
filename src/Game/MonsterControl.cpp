@@ -27,7 +27,7 @@ MonsterControl::MonsterControl(Task *parent, SetAdapter *owner) : Gadget(parent,
     Vector3 lengths(m_params.xLength, m_params.yLength, m_params.zLength);
 
     boost::shared_ptr<CharaColliBase> probe = WorldSingleton::Instance()->fn_800C7D04(
-        m_position, lengths, m_rotation, ROTATE_ORDER_XYZ, 0x100, 10, 0, lbl_805EE698, g_zeroVector,
+        m_position, lengths, m_rotation, ROTATE_ORDER_XYZ, 0x100, 10, 0, g_noOwner, g_zeroVector,
         g_zeroRotation, ROTATE_ORDER_XYZ);
     m_charCollision = CreateGadgetCharCollision(probe);
 

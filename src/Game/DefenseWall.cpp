@@ -183,7 +183,7 @@ void SetDefenseWall::SetupProbe() {
     Vector3 sizes(m_params.width, m_params.height, m_params.depth);
 
     boost::shared_ptr<CharaColliBase> probe = WorldSingleton::Instance()->fn_800C7D04(
-        m_probePosition, sizes, m_probeRotation, ROTATE_ORDER_ZXY, 0x40100, 10, 0, lbl_805EE698,
+        m_probePosition, sizes, m_probeRotation, ROTATE_ORDER_ZXY, 0x40100, 10, 0, g_noOwner,
         g_zeroVector, g_zeroRotation, ROTATE_ORDER_XYZ);
     m_charCollision = CreateGadgetCharCollision(probe);
 

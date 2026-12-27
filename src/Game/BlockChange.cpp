@@ -32,7 +32,7 @@ BlockChange::BlockChange(Task *parent, SetAdapter *owner) : Task(parent) {
     }
     ReadOwner(m_owner);
     m_probe = WorldSingleton::Instance()->fn_800C7EA8(m_position, m_params.radius, 0xC0100, 10,
-                                                      0x35, lbl_805EE698, g_zeroVector);
+                                                      0x35, g_noOwner, g_zeroVector);
 }
 
 BlockChange::~BlockChange() {

@@ -65,10 +65,10 @@ class AttackObject {
      * field_0x0 is replaced with 1/60. Clears the timer and field_0x70 to field_0x74 and sets both
      * positions to m_params.field_0x20 and both rotations to m_params.field_0x2C. When
      * m_params.field_0x4 is not null, the probe is created from it at m_position and m_rotation
-     * (fn_800C86A8 with rotateOrder and field_0xC) for the character info lbl_805EE698. When the
-     * probe exists and its attack object (fn_800C4374) locks, the attack object gets the callbacks
-     * fn_80198EB8 and fn_80198EB4 (fn_80054DD0 with field_0x14, field_0x10 and field_0x18) and,
-     * unless field_0x1C is 6, fn_80198E80 (fn_80096B64 with field_0x1C). */
+     * (fn_800C86A8 with rotateOrder and field_0xC) without an owner. When the probe exists and its
+     * attack object (fn_800C4374) locks, the attack object gets the callbacks fn_80198EB8 and
+     * fn_80198EB4 (fn_80054DD0 with field_0x14, field_0x10 and field_0x18) and, unless field_0x1C
+     * is 6, fn_80198E80 (fn_80096B64 with field_0x1C). */
     AttackObject(const AttackObjectParams &params);
     /* Releases the probe (fn_80198F24). */
     virtual ~AttackObject();

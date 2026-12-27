@@ -336,13 +336,13 @@ class CharInfo {
 };
 CHECK_SIZEOF(CharInfo, 0x64);
 
-/* An empty shared pointer that callers pass where no character info is wanted (behaviour inferred
- * from its uses). */
-extern boost::shared_ptr<CharInfo> lbl_805EE698;
-
-/* Another default-constructed shared pointer of the same kind, set up by the start-up function
- * at 0x801DCABC (behaviour inferred from its uses). */
-extern boost::shared_ptr<CharInfo> lbl_805EF980;
+/* Two pointers that are always empty (names inferred). The owner of a collision that has none,
+ * which the functions of UnkWorld_80021B08 take and return (defined in
+ * CharaColliBaseCharInfo.cpp): */
+extern boost::shared_ptr<CharInfo> g_noOwner;
+/* The owner that callers pass for a shot or an effect that belongs to no character (defined in
+ * CharInfo.cpp): */
+extern boost::shared_ptr<CharInfo> g_noCharInfo;
 
 extern "C" {
 /* True for a player (CharInfo::CATEGORY_PLAYER) and for the two options of a player (defined in

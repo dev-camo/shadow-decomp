@@ -1341,9 +1341,8 @@ EggMecaCtrlUnit_ShockWave::EggMecaCtrlUnit_ShockWave(EggMecaVarParam *param, int
     UnkManager_80009548::Instance()->StartShake(m_eggMecaParam->m_params.shakeDuration,
                                                 m_eggMecaParam->m_params.shakeAmplitude,
                                                 m_eggMecaParam->m_params.shakeFrequency, 0);
-    m_probe =
-        WorldSingleton::Instance()->fn_800C7EA8(position, m_eggMecaParam->m_params.ironBallRadius,
-                                                0x40000, 6, 0, lbl_805EE698, g_zeroVector);
+    m_probe = WorldSingleton::Instance()->fn_800C7EA8(
+        position, m_eggMecaParam->m_params.ironBallRadius, 0x40000, 6, 0, g_noOwner, g_zeroVector);
     m_probe->SetField0x2C(1);
     m_position = position;
     m_half = effectIndex == 7;

@@ -205,7 +205,7 @@ Coaster::Coaster(Task *parent, SetAdapter *owner)
 
     {
         boost::shared_ptr<CharaColliBase> probe = WorldSingleton::Instance()->fn_800C7EA8(
-            m_position, s_probeRadius, 0x100, 10, 0, lbl_805EE698, g_zeroVector);
+            m_position, s_probeRadius, 0x100, 10, 0, g_noOwner, g_zeroVector);
 
         m_charCollision = CreateGadgetCharCollision(probe);
         m_charCollision->m_collisionCallback =

@@ -455,7 +455,7 @@ BlackBullCtrlUnit_FireBall::BlackBullCtrlUnit_FireBall(BlackBullVarParam *param,
     }
 
     UnkWorld_80021B08 *world = WorldSingleton::Instance();
-    m_probe = world->fn_800C7EA8(m_position, m_radius, 0, 4, 0, lbl_805EE698, g_zeroVector);
+    m_probe = world->fn_800C7EA8(m_position, m_radius, 0, 4, 0, g_noOwner, g_zeroVector);
     if (m_probe) {
         m_probe->SetField0x2C(1);
         boost::weak_ptr<CharaColliAttack> attackWeak(world->fn_800C4374(m_probe));
@@ -590,7 +590,7 @@ bool BlackBullCtrlUnit_FireExplosion::Update(float arg) {
         UnkWorld_80021B08 *world = WorldSingleton::Instance();
         AudioManager::Instance()->Play(0x7B39, &m_blackBullParam->field_0x150, 0,
                                        SE_OPTION_POSITION);
-        m_probe = world->fn_800C7EA8(m_blackBullParam->field_0x150, 10.0f, 0, 4, 0, lbl_805EE698,
+        m_probe = world->fn_800C7EA8(m_blackBullParam->field_0x150, 10.0f, 0, 4, 0, g_noOwner,
                                      g_zeroVector);
         if (m_probe) {
             m_probe->SetField0x2C(1);
@@ -672,7 +672,7 @@ bool BlackBullCtrlUnit_WaveRingFire::Update(float arg) {
         UnkWorld_80021B08 *world = WorldSingleton::Instance();
         AudioManager::Instance()->Play(0x7B39, &m_blackBullParam->field_0x150, 0,
                                        SE_OPTION_POSITION);
-        m_probe = world->fn_800C7EA8(m_blackBullParam->field_0x150, 10.0f, 0, 4, 0, lbl_805EE698,
+        m_probe = world->fn_800C7EA8(m_blackBullParam->field_0x150, 10.0f, 0, 4, 0, g_noOwner,
                                      g_zeroVector);
         if (m_probe) {
             m_probe->SetField0x2C(1);
@@ -779,8 +779,8 @@ bool BlackBullCtrlUnit_WallFire::Update(float arg) {
         if (std::fabs(local.y) < m_blackBullParam->m_params.field_0x48 &&
             local.z < m_blackBullParam->m_params.field_0x4C - 60.0f && local.z > -60.0f) {
             UnkWorld_80021B08 *world = WorldSingleton::Instance();
-            m_probe = world->fn_800C7EA8(m_blackBullParam->field_0x150, 10.0f, 0, 4, 0,
-                                         lbl_805EE698, g_zeroVector);
+            m_probe = world->fn_800C7EA8(m_blackBullParam->field_0x150, 10.0f, 0, 4, 0, g_noOwner,
+                                         g_zeroVector);
             AudioManager::Instance()->Play(0x7B39, &m_blackBullParam->field_0x150, 0,
                                            SE_OPTION_POSITION);
             if (m_probe) {

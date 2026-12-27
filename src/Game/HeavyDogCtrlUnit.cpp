@@ -815,7 +815,7 @@ bool HeavyDogCtrlUnit_Barrier::Update(float arg) {
     offset.y = 0.0f;
     if (offset.Length() < m_radius && height < 0.5f * m_heavyDogParam->m_params.field_0x60) {
         UnkWorld_80021B08 *world = WorldSingleton::Instance();
-        m_probe = world->fn_800C7EA8(m_heavyDogParam->field_0x194, 10.0f, 0, 4, 0, lbl_805EE698,
+        m_probe = world->fn_800C7EA8(m_heavyDogParam->field_0x194, 10.0f, 0, 4, 0, g_noOwner,
                                      g_zeroVector);
         if (m_probe) {
             m_probe->SetField0x2C(1);

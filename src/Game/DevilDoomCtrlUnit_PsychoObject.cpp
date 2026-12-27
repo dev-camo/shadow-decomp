@@ -503,7 +503,7 @@ bool DevilDoomCtrlUnit_PsychoObject::Update(float arg) {
         if (collision != 0) {
             UnkWorld_80021B08 *world = WorldSingleton::Instance();
             m_probe = world->fn_800C86A8(collision, m_position, m_rotation, ROTATE_ORDER_XYZ, 4, 0,
-                                         lbl_805EE698);
+                                         g_noOwner);
             if (m_probe) {
                 m_probe->SetField0x2C(1);
 

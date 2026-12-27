@@ -69,7 +69,7 @@ EggLastMechFeverRing::EggLastMechFeverRing(Task *parent, const FeverRingState &p
     m_layer->m_drawCallback =
         RenderDrawCallback(boost::bind(&EggLastMechFeverRing::OnDraw, this, _1));
     m_probe = WorldSingleton::Instance()->fn_800C7EA8(m_param.position, lbl_805F3CB0, 0x40000, 0xA,
-                                                      0, lbl_805EE698, g_zeroVector);
+                                                      0, g_noOwner, g_zeroVector);
     m_flags.Set(0);
 }
 

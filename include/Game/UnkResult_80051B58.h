@@ -83,11 +83,10 @@ UnkResult_80051B58 fn_8005B490(const UnkParams_80051D10 &params, int arg0);
 UnkResult_80051B58 fn_80051AF0(int kind, const UnkParams_80051D10 &params, float arg2);
 }
 
-/* Requests a hit effect for a result whose field_0x34 and field_0x35 are set and whose
- * field_0x2C is nonzero without bit 0x20000: the id is the entry of s_hitEffects at index
- * field_0x30 for kind 1, and 0x199, 0x257, 0x25B and 0x25C for kinds 2 to 5; other kinds request
- * nothing. The effect is placed at field_0x0 along field_0xC, with a weak pointer made from the
- * shared pointer at lbl_805EF980 as its owner, and is not kept (name inferred; USA (GUPE8P)
+/* Requests a hit effect for a result whose field_0x34 and field_0x35 are set and whose field_0x2C
+ * is nonzero without bit 0x20000: the id is the entry of s_hitEffects at index field_0x30 for kind
+ * 1, and 0x199, 0x257, 0x25B and 0x25C for kinds 2 to 5; other kinds request nothing. The effect is
+ * placed at field_0x0 along field_0xC, has no owner and is not kept (name inferred; USA (GUPE8P)
  * 0x802B3FE8; behaviour from its body, the void return and the reference are inferred). */
 void PlayBulletHitEffect(int kind, const UnkResult_80051B58 &hit);
 

@@ -556,7 +556,7 @@ void StonePole::CreateCollision() {
 
         m_collision = WorldSingleton::Instance()->fn_800C86A8(collision, m_charInfo->m_position,
                                                               m_charInfo->m_rotation,
-                                                              ROTATE_ORDER_YXZ, 7, 0, lbl_805EE698);
+                                                              ROTATE_ORDER_YXZ, 7, 0, g_noOwner);
 
         boost::shared_ptr<CharaColliAttack> attack(
             WorldSingleton::Instance()->fn_800C4374(m_collision).lock());
