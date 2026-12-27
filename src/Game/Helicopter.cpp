@@ -347,10 +347,6 @@ void Helicopter::MoveCircle(float dt) {
 
 void Helicopter::UpdateTilt(float dt) {
     if (!IsNearZero(m_charInfo->m_velocity)) {
-        /* Matching workaround: horizontal is declared before up. The original keeps up at the
-         * lower stack offset (0x60, horizontal at 0x6C), which this compiler gives to the
-         * later-declared local; declared the other way round, 12 words of UpdateTilt differ (the
-         * stack offsets). Revisit if the original order of these declarations is found. */
         Vector3 horizontal;
         Vector3 up(0.0f, 1.0f, 0.0f);
 

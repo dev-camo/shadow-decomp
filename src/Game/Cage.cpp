@@ -86,11 +86,7 @@ Cage::Cage(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_model->SetupMotion(m_loadedModel);
     m_model->EnableMotionYMove();
 
-    /* Matching workaround: this block, which passes the loaded entry's size to the model, is
-     * written out here and in ResetFromOwner, where the original has the same instructions. An
-     * inline member function holding it stays out of line, because the inline calls inside it
-     * (the shared pointer's operator-> and Vector3's constructor) are at the compiler's
-     * inline depth limit. Revisit if a helper form that the compiler expands is found. */
+    /* The same steps as in ResetFromOwner. */
     float scaledY = s_size.y * m_params.scaleY;
 
     m_model->SetCollisionSize(m_loadedModel, -2, s_size.x * m_params.scaleX, scaledY,

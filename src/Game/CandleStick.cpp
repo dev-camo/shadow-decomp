@@ -133,9 +133,7 @@ CandleStick::CandleStick(Task *parent, SetAdapter *owner) : Gadget(parent, owner
     UpdateModelMatrix();
 }
 
-/* Matching workaround: the block that stops the effect is written out both in this destructor and
- * in ResetFromOwner. As an inline member the compiler leaves it a call, and the original has no
- * such function. Revisit if the original's shared inline form is found. */
+/* Stops the effect in the same way as ResetFromOwner. */
 CandleStick::~CandleStick() {
     if (!m_effect.expired()) {
         boost::shared_ptr<Effect::System::EffectElement> effect(m_effect.lock());

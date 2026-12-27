@@ -65,12 +65,7 @@ Monster::Monster(Task *parent, SetAdapter *owner)
     m_charInfo->SetCategory(CharInfo::CATEGORY_GADGET);
     m_charInfo->m_rotateOrder = ROTATE_ORDER_YXZ;
 
-    /* Matching workaround: the local keeps the path load before the character info load.
-     * Passing m_path.get() directly reverses the loads. Saving both the character info
-     * pointer and the returned vector reference reverses the assignment argument moves.
-     * Recheck when the original path accessor is known. */
-    PathCtrl *path = m_path.get();
-    m_charInfo->m_position = path->GetPosition();
+    m_charInfo->m_position = m_path->GetPosition();
     m_charInfo->m_rotation = m_path.get()->GetRotation(1, 0);
     m_charInfo->m_velocity.Clear();
     CharInfoTableSingleton::Instance()->Add(m_charInfo);

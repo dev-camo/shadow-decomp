@@ -60,9 +60,6 @@ CHECK_SIZEOF(HitContext, 0x2);
 
 void ScatteringRing::Create(UnkScatterRecord_800B7E40 &record, bool arg1) {
     UnkRingParams_8011B170 param;
-    /* Matching workaround: velocity is declared before speed, which gives the original's frame
-     * (speed at 0x14, velocity at 0x20); declared after speed, the two swap places. Revisit if the
-     * original form of these locals is identified. */
     Vector3 velocity;
     Vector3 speed(0.0f, 5.109375f, 1.15625f);
     int num = record.num > 0 ? record.num : lbl_805F3CA8;

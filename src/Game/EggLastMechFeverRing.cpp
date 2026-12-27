@@ -198,10 +198,6 @@ EggLastMechFeverRingGenerator::EggLastMechFeverRingGenerator(
 }
 
 void EggLastMechFeverRingGenerator::ThrowRing() {
-    /* Matching workaround: velocity is declared before speed, which gives the original's frame
-     * (speed at 0x14, velocity at 0x20), as in ScatteringRing::Create; declared where it is
-     * first assigned, the two swap places. Revisit if the original form of these locals is
-     * identified. */
     Vector3 velocity;
     float outward = 30.0f * RandomRange(0.3f, 1.0f);
     float upward = 80.0f * RandomRange(1.5f, 2.0f);

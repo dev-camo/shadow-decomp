@@ -432,9 +432,6 @@ int IsndADX::Serif_Play(int fid, s8 level, int id) {
     return -1;
 }
 
-/* Matching workaround: both searches use one variable for the task. With one in each loop 7 of the
- * 99 words differ, and with SerifTask[i] read each time the operands of one comparison change
- * places (USA (GUPE8P) 0x801D78F0). Revisit when another release shows how the task is read. */
 int IsndADX::GetSerifHandle(int id, int level) {
     TObjSERIF *serif;
     if (id >= 0) {
