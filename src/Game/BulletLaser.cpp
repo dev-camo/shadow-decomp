@@ -17,7 +17,7 @@
 #include "Game/MetersToUnits.h"
 #include "Game/UnkParams_80051D10.h"
 #include "Game/UnkResult_80051B58.h"
-#include "Game/fn_8005E418.h"
+#include "Game/WeaponEffect.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"

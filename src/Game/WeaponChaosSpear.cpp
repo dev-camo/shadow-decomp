@@ -2,7 +2,7 @@
  * spear. File name inferred from the class. Method names marked "(name inferred)" in the header are
  * not original. Definitions are in reverse address order (deferred inlining emits functions
  * last-defined first). */
-#include "Game/ChaosSpear.h"
+#include "Game/WeaponChaosSpear.h"
 #include "Game/BulletChaosSpear.h"
 #include "Game/CharInfo.h"
 #include "Game/EffectLauncher.h"
@@ -10,7 +10,7 @@
 #include "Game/MinMax.h"
 #include "Game/UnkParams_80051D10.h"
 #include "Game/AudioManager.h"
-#include "Game/fn_8005E418.h"
+#include "Game/WeaponEffect.h"
 #include "Game/fn_8040_vector_types.h"
 
 /* The longest charge in seconds (name inferred). */

@@ -1,5 +1,5 @@
-#ifndef GAME_FN_8005E418_H
-#define GAME_FN_8005E418_H
+#ifndef GAME_WEAPONEFFECT_H
+#define GAME_WEAPONEFFECT_H
 
 #include "Game/CharInfo.h"
 #include "Game/EffectElement.h"

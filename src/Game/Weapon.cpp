@@ -1,6 +1,8 @@
 /* Weapon table and Weapon::Item / Weapon::WeaponBase factories (USA (GUPE8P)
- * 0x8005B760..0x8005C0CC; original file name unknown). Definitions are in reverse address order
- * for MWCC's -inline deferred emission. */
+ * 0x8005B760..0x8005C0CC). File name inferred: the North American Xbox release links the files of
+ * the weapons in alphabetical order, and this one comes first there (0x261500). The RTTI strings
+ * give the names of ten of these files, such as WeaponLaserRifle.cpp. Definitions are in reverse
+ * address order for MWCC's -inline deferred emission. */
 
 #include "Game/UnkParams_80051D10.h"
 #include "Game/WeaponBase.h"

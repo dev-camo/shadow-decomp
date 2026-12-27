@@ -19,7 +19,7 @@
 #include "Game/UnkWorldProbe_80021FE4.h"
 #include "Game/CharaColliManager.h"
 #include "Game/SafeAcos.h"
-#include "Game/fn_8005E418.h"
+#include "Game/WeaponEffect.h"
 #include "Game/ResourceRequest.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/bind.hpp"

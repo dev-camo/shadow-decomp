@@ -1,5 +1,5 @@
-#ifndef GAME_CHAOSSPEAR_H
-#define GAME_CHAOSSPEAR_H
+#ifndef GAME_WEAPONCHAOSSPEAR_H
+#define GAME_WEAPONCHAOSSPEAR_H
 
 #include "Game/PJSLauncher.h"
 #include "Game/AudioLoopHandle.h"

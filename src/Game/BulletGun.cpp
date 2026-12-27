@@ -10,7 +10,7 @@
 #include "Game/EffectElement.h"
 #include "Game/MetersToUnits.h"
 #include "Game/UnkWorldProbe_80021FE4.h"
-#include "Game/fn_8005E418.h"
+#include "Game/WeaponEffect.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"

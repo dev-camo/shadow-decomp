@@ -26,17 +26,17 @@
 #include "layout_check.h"
 
 #ifdef SHADOW_MATCHING
-/* Matching workaround: a declaration of Game/ChaosSpear.cpp's factory that returns the base
+/* Matching workaround: a declaration of Game/WeaponChaosSpear.cpp's factory that returns the base
  * class. Player::Shadow::Super::Impl's constructor (USA (GUPE8P) 0x8027EFC4) lets CreateChaosSpear
  * build its result in a boost::shared_ptr<Weapon::WeaponGunBase> and destroys it as one, with no
  * conversion, while the factory itself (0x802F0740) builds a
  * boost::shared_ptr<Weapon::ChaosSpear::ChaosSpear> and returns it without one. The two
  * specializations are different types with the same layout, so only matching builds use this
- * declaration; portable builds use the factory's own declaration in Game/ChaosSpear.h and
+ * declaration; portable builds use the factory's own declaration in Game/WeaponChaosSpear.h and
  * convert its result. Revisit if the factory's original declaration is found. */
 boost::shared_ptr<Weapon::WeaponGunBase> CreateChaosSpear(const boost::weak_ptr<CharInfo> &owner);
 #else
-#include "Game/ChaosSpear.h"
+#include "Game/WeaponChaosSpear.h"
 #endif
 
 namespace Player {

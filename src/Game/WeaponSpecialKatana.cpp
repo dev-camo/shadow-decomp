@@ -19,7 +19,7 @@
 #include "Game/WeaponItem.h"
 #include "Game/WeaponStickBase.h"
 #include "Game/ResourceRequest.h"
-#include "Game/WeaponSpecialInitialize.h"
+#include "Game/WeaponSpecial.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
