@@ -66,7 +66,7 @@ static const UnkWeaponModelDesc_8006465C lbl_804CD0C8 = {lbl_804CD098, 2, lbl_80
 static Vector3 fn_801B29C4(const Vector3 &from, const Vector3 &to, float maxAngle) {
     Vector3 axis;
     axis = Cross(from, to);
-    if (axis.x * axis.x + axis.y * axis.y + axis.z * axis.z < 0.0001f) {
+    if (IsNearZero(axis)) {
         return to;
     }
 
@@ -549,10 +549,7 @@ void AirSaucer::fn_801B0910(float dt) {
     field_0x148 += fn_801B6108() * dt;
 
     float target = 0.96875f * (1.0f - m_velocity.Length() / 100.0f);
-    if (!(field_0x10C.x * field_0x10C.x + field_0x10C.y * field_0x10C.y +
-              field_0x10C.z * field_0x10C.z <
-          0.0001f) &&
-        target > field_0x154) {
+    if (!IsNearZero(field_0x10C) && target > field_0x154) {
         target = field_0x154;
     }
 
@@ -574,7 +571,7 @@ void AirSaucer::fn_801B0910(float dt) {
 }
 
 void AirSaucer::fn_801B073C(float dt, const Vector3 *input) {
-    if (input->x * input->x + input->y * input->y + input->z * input->z < 0.0001f) {
+    if (IsNearZero(*input)) {
         return;
     }
 

@@ -628,8 +628,7 @@ void Walker::fn_801ACE34(float dt) {
         field_0xE8 = 2.25f;
     }
 
-    if (!(field_0xF8.x * field_0xF8.x + field_0xF8.y * field_0xF8.y + field_0xF8.z * field_0xF8.z <
-          0.0001f)) {
+    if (!IsNearZero(field_0xF8)) {
         Vector3 forward(0.0f, 0.0f, -1.0f);
         forward = RotateZ(forward, m_rotation.z);
         forward = RotateX(forward, m_rotation.x);
@@ -656,8 +655,7 @@ void Walker::fn_801ACE34(float dt) {
 }
 
 void Walker::fn_801ACC84(float dt) {
-    if (field_0xF8.x * field_0xF8.x + field_0xF8.y * field_0xF8.y + field_0xF8.z * field_0xF8.z <
-        0.0001f) {
+    if (IsNearZero(field_0xF8)) {
         return;
     }
 
