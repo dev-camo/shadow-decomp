@@ -73,7 +73,7 @@ struct KeyboardSample {
 };
 CHECK_SIZEOF(KeyboardSample, 0x20);
 
-/* The keyboard manager interface, owned by fn_80177D1C's manager (Game/fn_8040D608.h). */
+/* The keyboard manager interface, owned by KeyboardManager (Game/KeyboardManager.h). */
 class IKeyboardManagerImp {
   public:
     virtual ~IKeyboardManagerImp() {}

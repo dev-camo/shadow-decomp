@@ -18,7 +18,7 @@
 #include "Game/AudioManager.h"
 #include "Game/LandManager.h"
 #include "Game/fn_803560C8.h"
-#include "Game/fn_8040D608.h"
+#include "Game/KeyboardManager.h"
 #include "Game/UnkManager_80109D64.h"
 #include "Game/TaskManager.h"
 #include "boost/shared_ptr.hpp"
@@ -26,6 +26,7 @@
 
 using Sonicteam::System::CreateStatic;
 using Sonicteam::System::Singleton;
+using Sonicteam::System::Peripheral::KeyboardEntry;
 using SonicteamUSA::System::Fade::FadeManager;
 
 /* The class name that the constructor stores in m_name (placeholder name). */
@@ -528,10 +529,10 @@ int TPauseManager::fn_801E3120() {
 }
 
 void TPauseManager::fn_801E30C4() {
-    Fn8040D608Object *entry = fn_80177D1C()->GetEntry(0);
+    KeyboardEntry *entry = fn_80177D1C()->GetEntry(0);
     if (entry != 0) {
-        switch (entry->field_0x2) {
-        case 0x47:
+        switch (entry->m_pressedKey) {
+        case 0x47: /* Scroll Lock (USB HID usage id) */
             m_request = REQUEST_RESUME;
             m_status.state = PAUSE_STATE_STEP;
             break;

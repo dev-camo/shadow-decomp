@@ -1,7 +1,7 @@
 #include "Game/GamePeripheralTask.h"
 #include "Game/PeripheralManagerImp.h"
 #include "Game/UnkObject_80051734.h"
-#include "Game/fn_8040D608.h"
+#include "Game/KeyboardManager.h"
 #include "Game/fn_8040D640.h"
 #include "Game/fn_8040D8DC.h"
 #include <cmath>

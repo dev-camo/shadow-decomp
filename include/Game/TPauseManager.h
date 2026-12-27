@@ -121,9 +121,9 @@ class TPauseManager : public Task, public HandleUser {
      * and the LandManager's field_0x180A, starts the sound timer, pauses the streams
      * (AudioManager::PauseADX), sets field_0x4C and requests StageAction::Pause. */
     void fn_801E2F88();
-    /* Asks for the tasks to resume and goes to PAUSE_STATE_STEP when
-     * Fn8040D594Object::GetEntry returns an object for index 0 of fn_80177D1C's keyboard manager
-     * and that object's halfword at 0x2 is 0x47. */
+    /* Asks for the tasks to resume and goes to PAUSE_STATE_STEP when KeyboardManager::GetEntry
+     * returns an object for index 0 of fn_80177D1C's keyboard manager and that object's
+     * m_pressedKey is 0x47 (Scroll Lock). */
     void fn_801E30C4();
     /* Asks SaveMessageManager::PollMessage about id 0x14 for the pad in field_0x50. For the answer
      * 2 it sets the stage action manager's end mode to EndMode::Exit, requests StageAction::Save

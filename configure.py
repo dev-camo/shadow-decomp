@@ -805,12 +805,7 @@ config.libs = [
             Object(Matching, "Game/StageAction.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/StageInfoTable.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/StageInitalizeTask.cpp", cflags=cflags_game_cpp),
-            Object(
-                Matching,
-                "Game/fn_8040D3F0.cpp",
-                cflags=cflags_game_cpp,
-                extra_cflags=["-Cpp_exceptions on"],
-            ),
+            Object(Matching, "Game/KeyboardManager.cpp", cflags=cflags_library),
             Object(
                 Matching,
                 "Game/fn_8040D640.cpp",
