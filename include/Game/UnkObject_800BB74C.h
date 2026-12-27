@@ -7,6 +7,7 @@
 #include "Game/UnkGameTime_801E45A4.h"
 #include "Game/GameState.h"
 #include "Game/StageEndMode.h"
+#include "Game/StageId.h"
 #include "layout_check.h"
 
 /* One of the three 0x18-byte parts at 0x4 of a UnkRecord_801E5684 (placeholder name). The
@@ -25,18 +26,17 @@ struct UnkPart_801E5684 {
 };
 CHECK_SIZEOF(UnkPart_801E5684, 0x18);
 
-/* One of the 0x3B records of 0x60 bytes of UnkObject_801E5614 (placeholder name after the
- * compiler-generated constructor at 0x801E5684, which constructs the three parts; the original
- * class is unknown). The generated copy assignment is at 0x801E54B8. */
+/* What the save data keeps of one stage, a record of 0x60 bytes of UnkObject_801E5614 (placeholder
+ * name after the compiler-generated constructor at 0x801E5684, which constructs the three parts;
+ * the original class is unknown). The generated copy assignment is at 0x801E54B8. */
 struct UnkRecord_801E5684 {
     /* The number of words of field_0x4C that are not -1 (0x801E5700; the name is unknown). */
     int fn_801E5700() const;
 
     /* 0x00 */ s32 field_0x0;
     /* 0x04 */ UnkPart_801E5684 field_0x4[3];
-    /* UnkObject_800BB74C::fn_801E51E4 sets the five words to -1 in every record, and the
-     * SECRETKEY gadget's file copies its key list to and from the record that
-     * g_gameState.currentStage.stageIndex selects. */
+    /* UnkObject_800BB74C::fn_801E51E4 sets the five words to -1 in every record, and the SECRETKEY
+     * gadget's file copies its key list to and from the current stage's record. */
     /* 0x4C */ s32 field_0x4C[5];
 };
 CHECK_SIZEOF(UnkRecord_801E5684, 0x60);
@@ -55,20 +55,22 @@ CHECK_SIZEOF(UnkRecord_801E5684, 0x60);
  * The generated copy assignment, which is expanded in UnkObject_801E5614's (0x801E53C4), copies
  * field_0x0 alone, field_0x4 as one block and the other members one by one. */
 struct UnkProgress_801E5040 {
-    /* The index of the last used word of field_0x4: folderStoryRoute reads the words 0 to this
-     * index (meaning unknown). fn_802D1118 (0x802D1174 in USA (GUPE8P)) and fn_802D20C0
-     * (0x802D2144) store 0 in one branch each; GoalAction::SaveResult stores a record number at
-     * this index, adds 1 (0x80204D94) and stores another at the new index, with no upper bound
-     * check. The index must be at most 0x17: folderStoryRoute indexes field_0x4 with 0 to it
-     * unchecked (0x800BB5E0 and 0x800BB8B4). */
+    /* The index of the last used entry of field_0x4, the stage to be played next.
+     * StageSequence::PlayStory sets it to 0 when a new story starts (the constructor of
+     * Phase::Impl, USA (GUPE8P) 0x802D2144) and once the story has ended (StartSave, 0x802D1174);
+     * GoalAction::SaveResult stores the stage at this index, adds 1 (0x80204D94) and stores the
+     * next stage at the new index, with no upper bound check. The index must be at most 0x17:
+     * folderStoryRoute indexes field_0x4 with 0 to it unchecked (0x800BB5E0 and 0x800BB8B4). */
     /* 0x00 */ s32 field_0x0;
-    /* Record numbers (the index of a UnkRecord_801E5684 and of a StageInfo). folderStoryRoute marks
-     * the stages whose number is among them. Its line code skips the numbers above 0x1B and colours
-     * the line node between the stages of each two consecutive remaining ones 0xFFFFFFC0 when the
-     * scene has that node (meaning unknown). UnkObject_800BB74C::fn_801E51E4 stores 5 in the first
-     * word of an object that it clears. The original has an enum here, whose enumerators are
-     * unknown: the PS2 release (SLUS-21261) copies each number as a byte (0x2D1B74). */
-    /* 0x04 */ s32 field_0x4[0x18];
+    /* The stages on the way through the story: the ones that were played and, at index field_0x0,
+     * the one to be played next, Stage::End behind the last one (behaviour from
+     * GoalAction::SaveResult and StageSequence::PlayStory). folderStoryRoute marks the icons of
+     * these stages. For each two of them in a row, where it leaves out those behind
+     * Stage::DoomsCore, it colours the line node between the two 0xFFFFFFC0 when the scene has that
+     * node. UnkObject_800BB74C::fn_801E51E4 stores Stage::City1 in the first entry of an object
+     * that it clears. An enumeration in the original too: the PS2 release (SLUS-21261) copies each
+     * entry as a byte (0x2D1B74). */
+    /* 0x04 */ Stage::Id field_0x4[0x18];
     /* The lives of player 0 in story mode. GoalAction::SaveResult stores them here (0x80204E40) in
      * the branch where it also extends field_0x4: the stage sequence mode is MODE_STORY and the
      * stage is not one of the last story (StageInfo::FLAG_LAST_STORY). LifeCount::Reset reads
@@ -77,8 +79,8 @@ struct UnkProgress_801E5040 {
     /* How the last stage without a boss ended (name inferred), so EndMode::Dark, Normal or Hero:
      * GoalAction::SaveResult stores the action manager's end mode here in the same branch when
      * g_gameState.currentStage.isBoss is clear (0x80204DE0). GoalAction::InitGoal takes the mission
-     * of a boss stage from it, and fn_801E5040 compares it for record number 0x27. A single byte in
-     * the PS2 release (0x2D1BA4). */
+     * of a boss stage from it, and fn_801E5040 compares it for Stage::BossEggmanRobbo_0614. A
+     * single byte in the PS2 release (0x2D1BA4). */
     /* 0x68 */ StageBase::EndMode::Id lastEndMode;
     /* GoalAction::SaveResult adds 1 to it when g_gameState.sequence.isHardMode is set (0x80204E60;
      * meaning unknown). */
@@ -97,7 +99,7 @@ CHECK_SIZEOF(UnkProgress_801E5040, 0x78);
  * assignment is at 0x801E53C4. */
 struct UnkObject_801E5614 {
     /* 0x0000 */ UnkProgress_801E5040 progress; /* name inferred */
-    /* 0x0078 */ UnkRecord_801E5684 field_0x78[0x3B];
+    /* 0x0078 */ UnkRecord_801E5684 field_0x78[Stage::Count];
     /* 0x1698 */ bool field_0x1698;
     /* 0x1699 */ u8 field_0x1699;
     /* 0x169C */ s32 field_0x169C;
@@ -165,12 +167,12 @@ class UnkObject_800BB74C : public Sonicteam::System::Singleton<UnkObject_800BB74
      * (GUPE8P)). */
     UnkObject_800BB74C();
 
-    /* Copies 0x1F5C bytes from source to field_0x0, or, when source is null, clears field_0x0 and
-     * sets the first record number to 5 and field_0x18 from g_gameState. In both cases it then
-     * resets the parts' field_0x4 and time and the five key words of every record of field_0x0,
-     * and copies field_0x0 to field_0x1F5C. The parameter type is inferred from the size; the only
-     * known caller is the constructor. A non-null source must have 0x1F5C readable bytes that do
-     * not overlap field_0x0 (the copy is a plain byte copy). */
+    /* Copies 0x1F5C bytes from source to field_0x0, or, when source is null, clears field_0x0, sets
+     * the first stage of the progress to Stage::City1 and fills field_0x18 from g_gameState. In
+     * both cases it then resets the parts' field_0x4 and time and the five key words of every
+     * record of field_0x0, and copies field_0x0 to field_0x1F5C. The parameter type is inferred
+     * from the size; the only known caller is the constructor. A non-null source must have 0x1F5C
+     * readable bytes that do not overlap field_0x0 (the copy is a plain byte copy). */
     void fn_801E51E4(const UnkObject_801E55E0 *source);
 
     /* 0x0000 */ UnkObject_801E55E0 field_0x0;
@@ -192,14 +194,16 @@ const char *fn_801E4FE0(UnkObject_800BB74C *object, u32 index);
  * for fn_801E4F70 and fn_801E4FE0 (parameter inferred from the callers). */
 int fn_801E5038(UnkObject_800BB74C *object);
 /* The first of the 326 rows of the row table (USA 0x804D1690) whose seven entries all select, in
- * the seven tables at USA 0x8053D9B0, a record number that is among the object's used record
- * numbers; -1 when there is none. Record number 0x27 only counts for entry value 4 when lastEndMode
- * is EndMode::Dark and for entry value 5 when it is EndMode::Hero. Requires a live object whose
- * used-record index (progress.field_0x0) is at most 0x17, as for that member. */
+ * the seven tables of stages at USA 0x8053D9B0, a stage that is among those of the object's
+ * progress (UnkProgress_801E5040::field_0x4); -1 when there is none. Stage::BossEggmanRobbo_0614
+ * only counts for entry value 4 when lastEndMode is EndMode::Dark and for entry value 5 when it is
+ * EndMode::Hero. Requires a live object whose progress.field_0x0 is at most 0x17, as for that
+ * member. */
 int fn_801E5040(UnkObject_800BB74C *object);
-/* The record number at index index of record number table table (USA 0x8053D9B0). Neither is range
- * checked: valid tables are 0 to 6 and valid indices 0 to 9. */
-int fn_801E5140(int table, int index);
+/* The stage at index in table number table of the seven tables of stages at USA 0x8053D9B0,
+ * Stage::None behind the last stage of that table. Neither number is range checked: table must be 0
+ * to 6 and index 0 to 9. */
+Stage::Id fn_801E5140(int table, int index);
 /* Copies the seven entries of row row of the row table to entries and returns whether the row's
  * bit is set in field_0x0.field_0x30.field_0x16A0; returns false without storing when row is not
  * in 0 to 325. For rows 0 to 325 it requires a live object and room for seven entries. */

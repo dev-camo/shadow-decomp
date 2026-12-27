@@ -516,10 +516,10 @@ static FileRequest s_request;
  * - The lines come from the table for m_type, which must be 0 to 3; the table must end with a line
  *   of type -1 before RevealNext passes its end. The style index g_gameInfomationUnk_805EE690 must
  *   be 0 or 1 (it is not checked).
- * - ShowRank reads the static TGameDefaultParam object's records with
- *   g_gameState.currentStage.stageIndex as the index, which must be 0 to 58; type 3 must reach
- *   ShowRank with field_0x9 of that record set. The stage time g_gameState.clock.stageTime must be
- *   finite with a truncated value that fits in s32 (UnkGameTime_801E45A4's conversion). */
+ * - ShowRank reads the current stage's record of the static TGameDefaultParam object
+ *   (g_gameState.currentStage.stage is not checked); type 3 must reach ShowRank with field_0x9 of
+ *   that record set. The stage time g_gameState.clock.stageTime must be finite with a truncated
+ *   value that fits in s32 (UnkGameTime_801E45A4's conversion). */
 ResultTask::ResultTask(Task *parent, int type) : Task(parent), m_type(type) {
     m_name = "ResultTask";
     Init();
@@ -740,15 +740,15 @@ bool ResultTask::RevealNext(float dt) {
     return false;
 }
 
-/* Shows the rank (called from Update in state 2, which sets state 3 afterwards): the index of
- * the first of the four thresholds of the stage's record (the TGameDefaultParam record selected
- * by g_gameState.currentStage.stageIndex, which must be 0 to 58) that the total reaches, or 4 when
- * it reaches none. It sets the "rank_alphabet" node's pattern, plays "RankOpen" and stores the rank
- * in g_gameState.currentStage.rank. While currentStage.isBoss is set (GoalAction then creates type
- * 3, whose only line is the time), the total must be at most MISSION_NORMAL's threshold; otherwise
- * it must be at least the threshold of the type's mission.
- * It sets state 7 and returns when the "Rank" scene has no "rank_alphabet" node. kind is left unset
- * for type 3 while isBoss is clear, so type 3 must reach it with isBoss set. */
+/* Shows the rank (called from Update in state 2, which sets state 3 afterwards): the index of the
+ * first of the four thresholds of the stage's record (that of TGameDefaultParam for
+ * g_gameState.currentStage.stage, which is not checked) that the total reaches, or 4 when it
+ * reaches none. It sets the "rank_alphabet" node's pattern, plays "RankOpen" and stores the rank in
+ * g_gameState.currentStage.rank. While currentStage.isBoss is set (GoalAction then creates type 3,
+ * whose only line is the time), the total must be at most MISSION_NORMAL's threshold; otherwise it
+ * must be at least the threshold of the type's mission. It sets state 7 and returns when the "Rank"
+ * scene has no "rank_alphabet" node. kind is left unset for type 3 while isBoss is clear, so type 3
+ * must reach it with isBoss set. */
 void ResultTask::ShowRank() {
     RCPtr<CNode> node = m_rank.fn_8003CBEC()->GetNode("rank_alphabet");
     if (node == RCPtr<CNode>(0)) {
@@ -761,11 +761,10 @@ void ResultTask::ShowRank() {
     for (rank = 0; rank < 4; rank++) {
         if (g_gameState.currentStage.isBoss) {
             kind = MISSION_NORMAL;
-            if (g_gameState.currentStage.score <=
-                TGameDefaultParam::Instance()
-                    ->field_0x10[g_gameState.currentStage.stageIndex]
-                    .field_0x50[kind]
-                    .field_0x0[rank]) {
+            if (g_gameState.currentStage.score <= TGameDefaultParam::Instance()
+                                                      ->field_0x10[g_gameState.currentStage.stage]
+                                                      .field_0x50[kind]
+                                                      .field_0x0[rank]) {
                 break;
             }
         } else {
@@ -780,11 +779,10 @@ void ResultTask::ShowRank() {
                 kind = MISSION_NORMAL;
                 break;
             }
-            if (g_gameState.currentStage.score >=
-                TGameDefaultParam::Instance()
-                    ->field_0x10[g_gameState.currentStage.stageIndex]
-                    .field_0x50[kind]
-                    .field_0x0[rank]) {
+            if (g_gameState.currentStage.score >= TGameDefaultParam::Instance()
+                                                      ->field_0x10[g_gameState.currentStage.stage]
+                                                      .field_0x50[kind]
+                                                      .field_0x0[rank]) {
                 break;
             }
         }

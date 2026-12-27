@@ -4,6 +4,7 @@
 #include "Game/Mission.h"
 #include "Game/Singleton.h"
 #include "Game/MissionFactory.h"
+#include "Game/StageId.h"
 #include "boost/shared_ptr.hpp"
 #include <dolphin/types.h>
 #include "layout_check.h"
@@ -25,7 +26,7 @@ class MissionManager : public Sonicteam::System::Singleton<MissionManager> {
     MissionManager();
     ~MissionManager();
 
-    /* Resets field_0x4 to -1, releases all three mission slots, clears the time limit
+    /* Sets m_stage to Stage::None, releases all three mission slots, clears the time limit
      * (GameClock::ClearTimeLimit) and clears field_0x0 (called by ~MissionManagerTask). */
     void fn_8016D89C();
     /* Updates each non-null mission slot via Mission::fn_8016B1D0(dt) (called by
@@ -61,18 +62,17 @@ class MissionManager : public Sonicteam::System::Singleton<MissionManager> {
     /* For each non-null mission whose m_missionId == 0x1C, sets its field_0x14 and field_0x15 to 1
      * and selects that slot in m_selected, m_savedSelected, and fn_8016DE3C. */
     void fn_8016E070();
-    /* Initializes the mission slots for stageIndex (caller must ensure stageIndex is a valid index
-     * into the stage table), configures timer flags/duration and the time limit of
-     * g_gameState.clock, runs fn_8016E070(), and allocates a MissionManagerTask under parent stored
-     * in field_0x0.
+    /* Stores stage in m_stage, initializes the mission slots from the stage's record (which it
+     * reads unchecked), configures timer flags/duration and the time limit of g_gameState.clock,
+     * runs fn_8016E070(), and allocates a MissionManagerTask under parent stored in field_0x0.
      * Precondition: because Initialize overwrites field_0x0 and ~MissionManagerTask calls
-     * fn_8016D89C() on this same manager (clearing field_0x4, field_0x8[0..2], the time limit and
+     * fn_8016D89C() on this same manager (clearing m_stage, field_0x8[0..2], the time limit and
      * field_0x0), any previous MissionManagerTask must finish destruction before calling Initialize
      * again. */
-    void Initialize(Task *parent, int stageIndex);
+    void Initialize(Task *parent, Stage::Id stage);
 
     /* 0x00 */ Mission::MissionManagerTask *field_0x0;
-    /* 0x04 */ int field_0x4;
+    /* 0x04 */ Stage::Id m_stage; /* name inferred */
     /* 0x08 */ boost::shared_ptr<Mission::Mission> field_0x8[3];
     /* The type of the selected mission and the copy of it that fn_8016DFF8 saves and fn_8016DF7C
      * restores (names inferred). */

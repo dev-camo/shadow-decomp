@@ -1,9 +1,9 @@
-/* Coaster (class name from RTTI, file name inferred). While waiting at either end of a path,
- * the gadget can send the player a command to hang on. A ride in state 1 ends with a launch
- * at the configured speed and angle and a period of ignored input. State 2 advances along the
- * path without sending those commands. The five stage records select the paths and control how
- * each ride ends (behaviour inferred). Definitions are in reverse address order because of
- * deferred inlining. */
+/* Coaster (class name from RTTI, file name inferred). While waiting at either end of a path, the
+ * gadget can send the player a command to hang on. A ride in state 1 ends with a launch at the
+ * configured speed and angle and a period of ignored input. State 2 advances along the path without
+ * sending those commands. The settings of the five stages with a coaster (CoasterStage) select the
+ * paths and control how each ride ends (behaviour inferred). Definitions are in reverse address
+ * order because of deferred inlining. */
 /* TNumEdit.h comes before CharaColliBaseCharInfo.h, in the order their names appear in the unit's
  * .rodata (alphabetical order would reverse them): the unit's .rodata (USA 0x804BECC0) starts with
  * those type names, and its .data (0x80528868) starts with their four RTTI base lists (+0x00,
@@ -64,7 +64,7 @@ using SonicteamUSA::System::Camera::CameraModeUser;
 /* One row of the table of stage settings (name inferred). The meaning of most members is not
  * known; the comments say where the code uses them. */
 struct CoasterStage {
-    /* 0x00 */ s32 stage;        /* compared with g_gameState.currentStage.stageIndex */
+    /* 0x00 */ Stage::Id stage;  /* the stage that the row is for */
     /* 0x04 */ float field_0x4;  /* the y of the position and of both ends of the follower path */
     /* 0x08 */ u32 pathCount;    /* the number of paths */
     /* 0x0C */ const s32 *paths; /* the path number of each path */
@@ -139,11 +139,11 @@ class Coaster : public Gadget {
     /* 0x48 */ boost::shared_ptr<GadgetModelInfo> m_model;
     /* 0x50 */ boost::shared_ptr<GadgetCharCollision> m_charCollision;
     /* 0x58 */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> m_particleCtrl;
-    /* States 0 and 3 wait at the path's current position, which is an end of the path after a
-     * ride: from state 0 the next ride goes forward and from state 3 it goes in reverse. When a
-     * ride in state 1 or 2 arrives, UpdateBody picks 3 when the reverse flag is 0 and 0 otherwise,
-     * but only when the stage record's field_0x14 is zero; otherwise the state stays. 1 moves
-     * along the path and commands the character, 2 moves along it without (names inferred). */
+    /* States 0 and 3 wait at the path's current position, which is an end of the path after a ride:
+     * from state 0 the next ride goes forward and from state 3 it goes in reverse. When a ride in
+     * state 1 or 2 arrives, UpdateBody picks 3 when the reverse flag is 0 and 0 otherwise, but only
+     * when field_0x14 of the stage's settings is zero; otherwise the state stays. 1 moves along the
+     * path and commands the character, 2 moves along it without (names inferred). */
     /* 0x60 */ s32 m_state;
     /* 0x64 */ CoasterParams m_params;
     /* 0x78 */ s32 m_reversed; /* 1 when the ride goes the other way (inferred) */
@@ -163,20 +163,23 @@ class Coaster : public Gadget {
 };
 CHECK_SIZEOF(Coaster, 0x138);
 
-/* The path numbers of the stage rows (names inferred). */
-static const s32 s_paths9[4] = {0x1E, 0x1F, 0x20, 0x21};
-static const s32 s_paths20[3] = {1, 2, 7};
-static const s32 s_paths25[5] = {1, 2, 3, 4, 5};
-static const s32 s_paths22[3] = {0x1E, 0x1F, 0x20};
-static const s32 s_paths11[2] = {5, 6};
+/* The path numbers of each stage with a coaster (names inferred). */
+static const s32 s_horrorCastlePaths[4] = {0x1E, 0x1F, 0x20, 0x21};
+static const s32 s_spacePaths[3] = {1, 2, 7};
+static const s32 s_arkRuins2Paths[5] = {1, 2, 3, 4, 5};
+static const s32 s_gunsBasePaths[3] = {0x1E, 0x1F, 0x20};
+static const s32 s_circusPaths[2] = {5, 6};
 
 /* The settings of the stages the coaster is in (name inferred). */
 static const CoasterStage s_stages[5] = {
-    {9, -30.0f, 4, s_paths9, 1, 1, 0, 1, 0, 20.0f, 100.0f, 10.0f, 2.0f, 0},
-    {11, -23.0f, 2, s_paths11, 0, 1, 1, 1, 0, 10.0f, 110.0f, 20.0f, 2.0f, 0},
-    {20, -19.0f, 3, s_paths20, 0, 1, 0, 1, 1, 0.0f, 60.0f, -10.0f, 0.5f, "A10503COASTER_BRK.DFF"},
-    {25, -19.0f, 5, s_paths25, 0, 1, 0, 1, 1, -20.0f, 50.0f, 5.0f, 0.3f, "A10603COASTER_BRK.DFF"},
-    {22, -30.0f, 3, s_paths22, 0, 1, 1, 1, 1, 10.0f, 80.0f, 10.0f, 2.0f, 0},
+    {Stage::HorrorCastle, -30.0f, 4, s_horrorCastlePaths, 1, 1, 0, 1, 0, 20.0f, 100.0f, 10.0f, 2.0f,
+     0},
+    {Stage::Circus, -23.0f, 2, s_circusPaths, 0, 1, 1, 1, 0, 10.0f, 110.0f, 20.0f, 2.0f, 0},
+    {Stage::Space, -19.0f, 3, s_spacePaths, 0, 1, 0, 1, 1, 0.0f, 60.0f, -10.0f, 0.5f,
+     "A10503COASTER_BRK.DFF"},
+    {Stage::ARKRuins2, -19.0f, 5, s_arkRuins2Paths, 0, 1, 0, 1, 1, -20.0f, 50.0f, 5.0f, 0.3f,
+     "A10603COASTER_BRK.DFF"},
+    {Stage::GunsBase, -30.0f, 3, s_gunsBasePaths, 0, 1, 1, 1, 1, 10.0f, 80.0f, 10.0f, 2.0f, 0},
 };
 
 const char *Coaster::s_name = "Coaster";
@@ -232,7 +235,7 @@ Coaster::~Coaster() {
 void Coaster::Initialize() {
     RequestResource("COASTER.BIN", REQUEST_BIN);
 
-    s32 stage = g_gameState.currentStage.stageIndex;
+    Stage::Id stage = g_gameState.currentStage.stage;
 
     for (int i = 0; i < 5; i++) {
         if (stage == s_stages[i].stage) {

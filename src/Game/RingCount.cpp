@@ -6,8 +6,7 @@
 #include "Game/StageInfoTable.h"
 
 void RingCount::Reset() {
-    const StageInfo *record =
-        StageInfoTable::Instance()->GetRecord(g_gameState.currentStage.stageIndex);
+    const StageInfo *record = StageInfoTable::Instance()->GetRecord(g_gameState.currentStage.stage);
     if (record->flags & StageInfo::FLAG_LAST_BOSS) {
         m_count = 50;
     } else {

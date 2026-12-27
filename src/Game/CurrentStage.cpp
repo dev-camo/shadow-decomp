@@ -41,19 +41,19 @@ bool CurrentStage::SetStopped(bool set) {
 
 bool CurrentStage::SetStage(int number) {
     stageNumber = number;
-    stageIndex = StageInfoTable::Instance()->FindIndex(stageNumber);
+    stage = StageInfoTable::Instance()->FindStage(stageNumber);
 
-    const StageInfo *stage = StageInfoTable::Instance()->GetRecord(stageIndex);
+    const StageInfo *record = StageInfoTable::Instance()->GetRecord(stage);
 
-    if (stage == 0) {
+    if (record == 0) {
         Reset();
         return false;
     }
 
-    isBoss = (stage->flags & StageInfo::FLAG_BOSS) != 0;
-    isTwoPlayer = (stage->flags & StageInfo::FLAG_TWO_PLAYER) != 0;
-    isLastBoss = (stage->flags & StageInfo::FLAG_LAST_BOSS) != 0;
-    isEvent = (stage->flags & StageInfo::FLAG_EVENT) != 0;
+    isBoss = (record->flags & StageInfo::FLAG_BOSS) != 0;
+    isTwoPlayer = (record->flags & StageInfo::FLAG_TWO_PLAYER) != 0;
+    isLastBoss = (record->flags & StageInfo::FLAG_LAST_BOSS) != 0;
+    isEvent = (record->flags & StageInfo::FLAG_EVENT) != 0;
     chaosControlSlowsTime = isBoss;
     isChaosControlActive = false;
     isSlowMotionActive = false;
@@ -65,6 +65,6 @@ bool CurrentStage::SetStage(int number) {
 
 void CurrentStage::Reset() {
     stageNumber = -1;
-    stageIndex = -1;
+    stage = Stage::None;
     SetStopped(false);
 }

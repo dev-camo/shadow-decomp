@@ -97,9 +97,9 @@ CHECK_SIZEOF(VacuumSecretKey, 0x14);
 /* The file's list of five key ids, in which -1 marks a free entry (behaviour inferred; the
  * original names are unknown, and the bool and u32 results and the s32 parameter are inferred). */
 extern "C" {
-/* Copies the list into the five words at 0x4C of the record of UnkObject_800BB74C that
- * g_gameState.currentStage.stageIndex selects and returns true; returns false without copying when
- * UnkObject_800BB74C::Instance returns null. Its only caller is GoalAction::SaveResult. */
+/* Copies the list into the five words at 0x4C of the current stage's record in UnkObject_800BB74C
+ * and returns true; returns false without copying when UnkObject_800BB74C::Instance returns null.
+ * Its only caller is GoalAction::SaveResult. */
 bool fn_8011BDA4(void);
 /* Sets every entry to -1, then copies those five words back when UnkObject_800BB74C::Instance does
  * not return null. Its callers are the SECRETKEY descriptor's first hook and KeyCount::Reset, which

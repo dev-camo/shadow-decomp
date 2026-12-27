@@ -94,8 +94,8 @@ class EggLastMechCamera {
     /* 0x58 */ bool m_finished;
     /* 0x59 */ bool m_stopped;
     /* 0x5A */ bool field_0x5A;
-    /* The squared distance below which the Lamborghini camera stops (62500 or 90000, chosen by
-     * g_gameState.currentStage.stageIndex). */
+    /* The squared distance below which the Lamborghini camera stops: 62500 in
+     * Stage::BossEggmanRobbo_0615, 90000 in the other stages. */
     /* 0x5C */ float m_stopDistanceSquared;
 
   private:

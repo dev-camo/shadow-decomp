@@ -255,12 +255,12 @@ bool CollisionEffect::IsActive() {
 
 /* Sets entry 14 of both effect tables to the entry of the current stage in s_stageEffects (name
  * inferred; the empty signature is inferred, as for ResetStageCollisionEffect: neither reads an
- * argument register). The original searches 59 entries while the table has 11, the last with the
- * number -1, so for a stage that is not in the table it reads past the end (USA (GUPE8P)
- * 0x80344438). Portable builds search the table's own entries. */
+ * argument register). The original searches 59 entries, as many as there are stages (Stage::Count),
+ * while the table has 11, the last with the number -1, so for a stage that is not in the table it
+ * reads past the end (USA (GUPE8P) 0x80344438). Portable builds search the table's own entries. */
 void SetStageCollisionEffect() {
 #ifdef SHADOW_MATCHING
-    const int count = 59;
+    const int count = Stage::Count;
 #else
     const int count = sizeof(s_stageEffects) / sizeof(s_stageEffects[0]);
 #endif

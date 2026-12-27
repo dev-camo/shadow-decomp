@@ -5,6 +5,7 @@
 #include <vector>
 #include "Game/EventMovieKind.h"
 #include "Game/Singleton.h"
+#include "Game/StageId.h"
 #include "layout_check.h"
 
 /* An event movie and the stage that follows it (name and field names inferred: the stage sequences
@@ -44,7 +45,7 @@ class EventMovieManager : public Sonicteam::System::Singleton<EventMovieManager>
     void Clear();
     /* Populates m_entries for the transition from prevStage to nextStage (USA (GUPE8P)
      * 0x8025D504). */
-    void QueueStageMovies(s32 prevStage, s32 nextStage);
+    void QueueStageMovies(Stage::Id prevStage, Stage::Id nextStage);
     /* Checks whether the first entry of m_entries matches filter (EVENT_MOVIE_ANY accepts any
      * kind); if so, copies it to outEntry (erasing it when pop is true) and returns true (USA
      * (GUPE8P) 0x8025D41C; outEntry may be null, then nothing is copied). */

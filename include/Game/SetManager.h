@@ -4,6 +4,7 @@
 #include "Game/Gadget.h"
 #include "Game/Singleton.h"
 #include "Game/SetControl.h"
+#include "Game/StageId.h"
 #include <dolphin/types.h>
 #include "layout_check.h"
 
@@ -16,10 +17,10 @@ class SetDataControl;
  * functions leave out their call on it when it is null. */
 class SetManager : public Sonicteam::System::Singleton<SetManager> {
   public:
-    /* Loads setid.bin and the set files of stage stageNumber (the common one, the one of the normal
-     * or the hard mode, and stgXXXX_ds1.dat), initialises the gadget types that setid.bin lists for
-     * stageIndex and lets Update work. */
-    void Load(int stageNumber, int stageIndex);
+    /* Loads setid.bin and the set files of the stage with the number stageNumber (the common one,
+     * the one of the normal or the hard mode, and stgXXXX_ds1.dat), initialises the gadget types
+     * that setid.bin lists for stage and lets Update work. */
+    void Load(int stageNumber, Stage::Id stage);
     /* Unloads the stage's set data. */
     void Unload();
 

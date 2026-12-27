@@ -15,9 +15,14 @@
 #include <dolphin/types.h>
 #include "layout_check.h"
 
-/* The 23 Expert Mode stage record indices (name inferred). */
-static s32 s_hardModeStages[23] = {
-    5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27,
+/* The 23 stages of the Expert Mode (name inferred). */
+static Stage::Id s_hardModeStages[23] = {
+    Stage::City1,        Stage::Circuit,      Stage::Canyon1,    Stage::Highway,
+    Stage::HorrorCastle, Stage::PrisonIsland, Stage::Circus,     Stage::City2,
+    Stage::ARKPast1,     Stage::Canyon2,      Stage::EWorld,     Stage::Ruins,
+    Stage::ARKRuins1,    Stage::Sky,          Stage::Jungle,     Stage::Space,
+    Stage::ARKPast2,     Stage::GunsBase,     Stage::DoomsBase1, Stage::EggmansBase,
+    Stage::ARKRuins2,    Stage::DoomsBase2,   Stage::DoomsCore,
 };
 
 namespace StageSequence {

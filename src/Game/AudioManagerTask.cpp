@@ -43,13 +43,13 @@ void AudioManager::LoadCommonSE() {
     if (m_audio != 0) {
         m_audio->LoadBank(IAudio::BANK_SYSTEM, 0);
         m_table = new AudioTableUnit;
-        m_table->LoadGroup(-1, 0);
-        m_table->LoadGroup(-1, 2);
-        m_table->LoadGroup(-1, 3);
-        m_table->LoadGroup(-1, 1);
-        m_table->LoadGroup(-1, 6);
-        m_table->LoadGroup(-1, 4);
-        m_table->LoadGroup(-1, 5);
+        m_table->LoadGroup(Stage::None, 0);
+        m_table->LoadGroup(Stage::None, 2);
+        m_table->LoadGroup(Stage::None, 3);
+        m_table->LoadGroup(Stage::None, 1);
+        m_table->LoadGroup(Stage::None, 6);
+        m_table->LoadGroup(Stage::None, 4);
+        m_table->LoadGroup(Stage::None, 5);
     }
     ResetSE();
 }
@@ -79,13 +79,13 @@ void AudioManager::DestroyADXTask() {
     IsndADX::DestroyTask();
 }
 
-void AudioManager::SetStageSE(int stageIndex, int stageNumber, bool keepBgm) {
+void AudioManager::SetStageSE(Stage::Id stage, int stageNumber, bool keepBgm) {
     StopAll();
     ResetSE();
     if (!keepBgm) {
         IsndADX::BGM_Stop();
     }
-    if (m_audio != 0 && stageIndex != -1) {
+    if (m_audio != 0 && stage != Stage::None) {
         m_audio->LoadBank(IAudio::BANK_SHADOW, stageNumber);
         m_audio->LoadBank(IAudio::BANK_SUBDARK, stageNumber);
         m_audio->LoadBank(IAudio::BANK_SUBHERO, stageNumber);
@@ -93,7 +93,7 @@ void AudioManager::SetStageSE(int stageIndex, int stageNumber, bool keepBgm) {
         m_audio->LoadBank(IAudio::BANK_WEAPONS, stageNumber);
         m_audio->LoadBank(IAudio::BANK_COMMON, stageNumber);
         m_audio->LoadBank(IAudio::BANK_STAGE, stageNumber);
-        m_table->LoadGroup(stageIndex, 7);
+        m_table->LoadGroup(stage, 7);
     }
     m_flags.Clear();
     m_pauseMode = PAUSE_NONE;

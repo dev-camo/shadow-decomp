@@ -105,7 +105,7 @@ bool ArenaGrid::IsBossInCorner() {
 }
 
 Vector3 GetArenaCenter() {
-    if (g_gameState.currentStage.stageIndex == 40) {
+    if (g_gameState.currentStage.stage == Stage::BossEggmanRobbo_0615) {
         return Vector3(0.0f, 20.0f, 0.0f);
     }
     return g_zeroVector;

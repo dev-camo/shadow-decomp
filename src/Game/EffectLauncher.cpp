@@ -10,39 +10,39 @@
 struct LauncherArchiveEntry {
     /* 0x0 */ const char *path;
     /* 0x4 */ const char **stagePaths;
-    /* 0x8 */ s32 minStageId;
-    /* 0xC */ s32 maxStageId;
+    /* 0x8 */ Stage::Id firstStage;
+    /* 0xC */ Stage::Id lastStage;
 };
 CHECK_SIZEOF(LauncherArchiveEntry, 0x10);
 
-/* Boss effect archive paths indexed by (stageId - 0x1C) for stages 0x1C through 0x2C (behaviour
- * from LoadEffectLauncher). */
+/* The effect files of the stages with a boss, Stage::BossBK1 to Stage::BossLast (behaviour from
+ * LoadEffectLauncher). */
 static const char *s_bossEffectPaths[] = {
-    "enemy/boss/Boss0210.one",          /* 0x1C */
-    "enemy/boss/Boss0310.one",          /* 0x1D */
-    "enemy/boss/Boss0510.one",          /* 0x1E */
-    "enemy/boss/Boss0310.one",          /* 0x1F */
-    "enemy/boss/Boss0210.one",          /* 0x20 */
-    "enemy/boss/Boss0510.one",          /* 0x21 */
-    "enemy/boss/Boss0310.one",          /* 0x22 */
-    "enemy/boss/BossBKlast.one",        /* 0x23 */
-    "enemy/boss/diabloneffect.one",     /* 0x24 */
-    "enemy/boss/EggLastMechEffect.one", /* 0x25 */
-    "enemy/boss/diabloneffect.one",     /* 0x26 */
-    "enemy/boss/EggLastMechEffect.one", /* 0x27 */
-    "enemy/boss/EggLastMechEffect.one", /* 0x28 */
-    "enemy/boss/BossBKlast.one",        /* 0x29 */
-    "enemy/boss/BossBKlast.one",        /* 0x2A */
-    "enemy/boss/diabloneffect.one",     /* 0x2B */
-    "enemy/boss/BossDevilDoom.one",     /* 0x2C */
+    "enemy/boss/Boss0210.one",          /* BossBK1 */
+    "enemy/boss/Boss0310.one",          /* BossEggMeka1 */
+    "enemy/boss/Boss0510.one",          /* BossGUN1 */
+    "enemy/boss/Boss0310.one",          /* BossEggMeka2 */
+    "enemy/boss/Boss0210.one",          /* BossBK2 */
+    "enemy/boss/Boss0510.one",          /* BossGUN2 */
+    "enemy/boss/Boss0310.one",          /* BossEggMeka3 */
+    "enemy/boss/BossBKlast.one",        /* BossBlack_0610 */
+    "enemy/boss/diabloneffect.one",     /* BossSonic_0611 */
+    "enemy/boss/EggLastMechEffect.one", /* BossEggmanRobbo_0612 */
+    "enemy/boss/diabloneffect.one",     /* BossSonic_0613 */
+    "enemy/boss/EggLastMechEffect.one", /* BossEggmanRobbo_0614 */
+    "enemy/boss/EggLastMechEffect.one", /* BossEggmanRobbo_0615 */
+    "enemy/boss/BossBKlast.one",        /* BossBlack_0616 */
+    "enemy/boss/BossBKlast.one",        /* BossBlack_0617 */
+    "enemy/boss/diabloneffect.one",     /* BossSonic_0618 */
+    "enemy/boss/BossDevilDoom.one",     /* BossLast */
 };
 
 /* Archive specifications for the four launcher slots. */
 static const LauncherArchiveEntry s_launcherEntries[EFFECT_LAUNCHER_COUNT] = {
-    {"common/CommonEffect.one", 0, -1, -1},
-    {"enemy/boss/diabloneffect.one", 0, -1, -1},
-    {"common/SShadowEffect.one", 0, -1, -1},
-    {0, s_bossEffectPaths, 0x1C, 0x2C},
+    {"common/CommonEffect.one", 0, Stage::None, Stage::None},
+    {"enemy/boss/diabloneffect.one", 0, Stage::None, Stage::None},
+    {"common/SShadowEffect.one", 0, Stage::None, Stage::None},
+    {0, s_bossEffectPaths, Stage::BossBK1, Stage::BossLast},
 };
 
 /* Static table of four launcher slots. */
@@ -50,14 +50,14 @@ static boost::shared_ptr<Effect::PJS::Launcher> s_launchers[EFFECT_LAUNCHER_COUN
 
 void LoadEffectLauncher(EffectLauncherIndex index) {
     if (s_launcherEntries[index].stagePaths != 0) {
-        s32 stageId = g_gameState.currentStage.stageIndex;
-        if (s_launcherEntries[index].minStageId > stageId ||
-            s_launcherEntries[index].maxStageId < stageId) {
+        Stage::Id stage = g_gameState.currentStage.stage;
+        if (s_launcherEntries[index].firstStage > stage ||
+            s_launcherEntries[index].lastStage < stage) {
             return;
         }
         if (!s_launchers[index]) {
             s_launchers[index] = Effect::PJS::Launcher::Create(
-                s_launcherEntries[index].stagePaths[stageId - s_launcherEntries[index].minStageId]);
+                s_launcherEntries[index].stagePaths[stage - s_launcherEntries[index].firstStage]);
         }
     } else {
         if (!s_launchers[index]) {

@@ -158,10 +158,10 @@ bool TGameDefaultParam::LoadFile(const char *path) {
 }
 
 /* Ends the current line at its first '\n' or '\r' (or keeps its NUL) and returns the address after
- * that character. A line that starts with '[' selects the record: none for "[ALL]", otherwise the
- * record whose stage name in the stage table equals the text between the '[' and the first ']'
- * (none when no name matches). Any other line that does not start with '#' calls the handler of the
- * first key whose name it contains. */
+ * that character. A line that starts with '[' selects the record: none for "[ALL]", otherwise that
+ * of the stage whose name (StageInfo::name) equals the text between the '[' and the first ']' (none
+ * when no name matches). Any other line that does not start with '#' calls the handler of the first
+ * key whose name it contains. */
 char *TGameDefaultParam::ParseLine() {
     char *p;
     int length = 0;
@@ -188,8 +188,9 @@ char *TGameDefaultParam::ParseLine() {
                 }
             }
 
-            for (int i = 0; i < 0x3B; i++) {
-                const StageInfo *record = StageInfoTable::Instance()->GetRecord(i);
+            for (int i = 0; i < Stage::Count; i++) {
+                const StageInfo *record =
+                    StageInfoTable::Instance()->GetRecord(static_cast<Stage::Id>(i));
 
                 if (record != 0 && strcmp(field_0x2E04 + 1, record->name) == 0) {
                     field_0x2C50 = i;
@@ -579,10 +580,13 @@ void TGameDefaultParam::ReadMissionCount(int level, int id) {
         const UnkRecord_8016C508 *entry;
 
         if (id != 0x1A) {
-            mission = StageInfoTable::Instance()->GetMissionId(field_0x2C50, level);
+            mission = StageInfoTable::Instance()->GetMissionId(static_cast<Stage::Id>(field_0x2C50),
+                                                               level);
             entry = MissionManager::Instance()->field_0x30.fn_8016C3D8(mission);
         } else {
-            mission = StageInfoTable::Instance()->GetRecord(field_0x2C50)->hardMissionId;
+            mission = StageInfoTable::Instance()
+                          ->GetRecord(static_cast<Stage::Id>(field_0x2C50))
+                          ->hardMissionId;
             entry = MissionManager::Instance()->field_0x30.fn_8016C3D8(mission);
         }
 

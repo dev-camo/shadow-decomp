@@ -45,8 +45,7 @@ void TryAgainAction::Update() {
         return;
     }
 
-    const StageInfo *record =
-        StageInfoTable::Instance()->GetRecord(g_gameState.currentStage.stageIndex);
+    const StageInfo *record = StageInfoTable::Instance()->GetRecord(g_gameState.currentStage.stage);
 
     switch (m_state) {
     case 0:

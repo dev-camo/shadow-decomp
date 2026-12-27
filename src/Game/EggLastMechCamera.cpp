@@ -79,7 +79,7 @@ EggLastMechCamera::EggLastMechCamera(EggLastMech *mech)
     }
     m_camera->Start(0);
 
-    if (g_gameState.currentStage.stageIndex == 40) {
+    if (g_gameState.currentStage.stage == Stage::BossEggmanRobbo_0615) {
         m_stopDistanceSquared = 62500.0f;
     } else {
         m_stopDistanceSquared = 90000.0f;

@@ -344,7 +344,7 @@ ThreatObjHolder::~ThreatObjHolder() {}
 extern "C" void fn_8013F274(void) {
     RequestResource("THREATOBJ.BIN", REQUEST_BIN);
     ThreatObjHolder::s_modelTable =
-        &s_modelTables[g_gameState.currentStage.stageIndex != 9 ? 1 : 0];
+        &s_modelTables[g_gameState.currentStage.stage != Stage::HorrorCastle ? 1 : 0];
 }
 
 extern "C" void fn_8013F268(void) {

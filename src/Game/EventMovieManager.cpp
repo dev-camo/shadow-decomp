@@ -127,128 +127,171 @@ static const EventMovie *s_eventMovies[86] = {
 
 /* The event movies of one stage transition (name inferred). */
 struct StageMovies {
-    /* 0x00 */ s32 prevStage;
-    /* 0x04 */ s32 nextStage;
-    /* 0x08 */ s32 condition;
+    /* When the movies are shown: always, or only after the dark or the hero mission of the last
+     * stage without a boss (progress.lastEndMode of UnkObject_800BB74C). An enumeration in the
+     * original too, as it is a single byte in the PS2 release (SLUS-21261, table at 0x7CC820); the
+     * names are inferred. */
+    enum Condition { CONDITION_NONE, CONDITION_DARK, CONDITION_HERO };
+
+    /* 0x00 */ Stage::Id prevStage;
+    /* 0x04 */ Stage::Id nextStage;
+    /* 0x08 */ Condition condition;
     /* 0x0C */ const EventMovie *movies[2][7];
 };
 
-/* Event movies of the stage transitions (QueueStageMovies): from prevStage (-1 for none) to
- * nextStage, under a condition (0 always, 1 after the dark and 2 after the hero mission of the last
- * stage without a boss, by progress.lastEndMode of UnkObject_800BB74C), the movies queued with
- * EVENT_MOVIE_PRE_STAGE and EVENT_MOVIE_POST_STAGE. Kept non-const (with s_goalEvents and
- * s_alternateGoalEvents below) so they stay in writable .data as in the original. */
+/* Event movies of the stage transitions (QueueStageMovies): from prevStage (Stage::None for none)
+ * to nextStage, under a condition, the movies queued with EVENT_MOVIE_PRE_STAGE and
+ * EVENT_MOVIE_POST_STAGE. Kept non-const (with s_goalEvents and s_alternateGoalEvents below) so
+ * they stay in writable .data as in the original. Laid out by hand to keep each transition
+ * together. */
+// clang-format off
 static StageMovies s_stageMovies[65] = {
-    {-1, 5, 0, {{&s_eventMovieBit0, 0, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0, 0}}},
-    {5, 6, 0, {{&s_eventMovieBit1, &s_eventMovieBit2, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0, 0}}},
-    {5,
-     7,
-     0,
+    {Stage::None, Stage::City1, StageMovies::CONDITION_NONE,
+     {{&s_eventMovieBit0, 0, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0, 0}}},
+    {Stage::City1, Stage::Circuit, StageMovies::CONDITION_NONE,
+     {{&s_eventMovieBit1, &s_eventMovieBit2, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0, 0}}},
+    {Stage::City1, Stage::Canyon1, StageMovies::CONDITION_NONE,
      {{&s_eventMovieBit1, &s_eventMovieBit3, &s_eventMovieBit4, 0, 0, 0, 0},
       {0, 0, 0, 0, 0, 0, 0}}},
-    {5, 8, 0, {{&s_eventMovieBit1, &s_eventMovieBit5, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0, 0}}},
-    {6, 9, 0, {{&s_eventMovieBit7, &s_eventMovieBit8, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0, 0}}},
-    {6, 10, 0, {{&s_eventMovieBit7, &s_eventMovieBit10, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0, 0}}},
-    {7, 9, 0, {{&s_eventMovieBit7, &s_eventMovieBit8, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0, 0}}},
-    {7, 10, 0, {{&s_eventMovieBit7, &s_eventMovieBit10, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0, 0}}},
-    {7, 11, 0, {{&s_eventMovieBit7, &s_eventMovieBit11, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0, 0}}},
-    {8, 28, 0, {{&s_eventMovieBit6, 0, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0, 0}}},
-    {28, 10, 0, {{&s_eventMovieBit7, &s_eventMovieBit10, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0, 0}}},
-    {28, 11, 0, {{&s_eventMovieBit7, &s_eventMovieBit11, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0, 0}}},
-    {9, 29, 0, {{&s_eventMovieBit9, 0, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0, 0}}},
-    {29, 12, 0, {{&s_eventMovieBit12, &s_eventMovieBit13, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0, 0}}},
-    {29, 13, 0, {{&s_eventMovieBit15, 0, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0, 0}}},
-    {29, 14, 0, {{&s_eventMovieBit17, &s_eventMovieBit18, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0, 0}}},
-    {10, 13, 0, {{&s_eventMovieBit14, 0, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0, 0}}},
-    {10, 14, 0, {{&s_eventMovieBit17, &s_eventMovieBit18, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0, 0}}},
-    {10, 15, 0, {{&s_eventMovieBit19, 0, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0, 0}}},
-    {11, 14, 0, {{&s_eventMovieBit17, &s_eventMovieBit18, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0, 0}}},
-    {11, 15, 0, {{&s_eventMovieBit19, 0, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0, 0}}},
-    {11, 16, 0, {{&s_eventMovieBit21, 0, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0, 0}}},
-    {12, 17, 0, {{&s_eventMovieBit23, 0, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0, 0}}},
-    {12, 18, 0, {{&s_eventMovieBit29, 0, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0, 0}}},
-    {13, 30, 0, {{&s_eventMovieBit16, 0, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0, 0}}},
-    {30, 17, 0, {{&s_eventMovieBit23, 0, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0, 0}}},
-    {30, 18, 0, {{&s_eventMovieBit29, 0, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0, 0}}},
-    {30, 19, 0, {{&s_eventMovieBit30, 0, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0, 0}}},
-    {14, 18, 0, {{&s_eventMovieBit29, 0, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0, 0}}},
-    {14, 19, 0, {{&s_eventMovieBit30, 0, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0, 0}}},
-    {14, 20, 0, {{&s_eventMovieBit32, &s_eventMovieBit33, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0, 0}}},
-    {15, 31, 0, {{&s_eventMovieBit20, 0, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0, 0}}},
-    {31, 19, 0, {{&s_eventMovieBit30, 0, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0, 0}}},
-    {31, 20, 0, {{&s_eventMovieBit32, &s_eventMovieBit33, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0, 0}}},
-    {31,
-     21,
-     0,
+    {Stage::City1, Stage::Highway, StageMovies::CONDITION_NONE,
+     {{&s_eventMovieBit1, &s_eventMovieBit5, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0, 0}}},
+    {Stage::Circuit, Stage::HorrorCastle, StageMovies::CONDITION_NONE,
+     {{&s_eventMovieBit7, &s_eventMovieBit8, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0, 0}}},
+    {Stage::Circuit, Stage::PrisonIsland, StageMovies::CONDITION_NONE,
+     {{&s_eventMovieBit7, &s_eventMovieBit10, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0, 0}}},
+    {Stage::Canyon1, Stage::HorrorCastle, StageMovies::CONDITION_NONE,
+     {{&s_eventMovieBit7, &s_eventMovieBit8, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0, 0}}},
+    {Stage::Canyon1, Stage::PrisonIsland, StageMovies::CONDITION_NONE,
+     {{&s_eventMovieBit7, &s_eventMovieBit10, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0, 0}}},
+    {Stage::Canyon1, Stage::Circus, StageMovies::CONDITION_NONE,
+     {{&s_eventMovieBit7, &s_eventMovieBit11, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0, 0}}},
+    {Stage::Highway, Stage::BossBK1, StageMovies::CONDITION_NONE,
+     {{&s_eventMovieBit6, 0, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0, 0}}},
+    {Stage::BossBK1, Stage::PrisonIsland, StageMovies::CONDITION_NONE,
+     {{&s_eventMovieBit7, &s_eventMovieBit10, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0, 0}}},
+    {Stage::BossBK1, Stage::Circus, StageMovies::CONDITION_NONE,
+     {{&s_eventMovieBit7, &s_eventMovieBit11, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0, 0}}},
+    {Stage::HorrorCastle, Stage::BossEggMeka1, StageMovies::CONDITION_NONE,
+     {{&s_eventMovieBit9, 0, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0, 0}}},
+    {Stage::BossEggMeka1, Stage::City2, StageMovies::CONDITION_NONE,
+     {{&s_eventMovieBit12, &s_eventMovieBit13, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0, 0}}},
+    {Stage::BossEggMeka1, Stage::ARKPast1, StageMovies::CONDITION_NONE,
+     {{&s_eventMovieBit15, 0, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0, 0}}},
+    {Stage::BossEggMeka1, Stage::Canyon2, StageMovies::CONDITION_NONE,
+     {{&s_eventMovieBit17, &s_eventMovieBit18, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0, 0}}},
+    {Stage::PrisonIsland, Stage::ARKPast1, StageMovies::CONDITION_NONE,
+     {{&s_eventMovieBit14, 0, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0, 0}}},
+    {Stage::PrisonIsland, Stage::Canyon2, StageMovies::CONDITION_NONE,
+     {{&s_eventMovieBit17, &s_eventMovieBit18, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0, 0}}},
+    {Stage::PrisonIsland, Stage::EWorld, StageMovies::CONDITION_NONE,
+     {{&s_eventMovieBit19, 0, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0, 0}}},
+    {Stage::Circus, Stage::Canyon2, StageMovies::CONDITION_NONE,
+     {{&s_eventMovieBit17, &s_eventMovieBit18, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0, 0}}},
+    {Stage::Circus, Stage::EWorld, StageMovies::CONDITION_NONE,
+     {{&s_eventMovieBit19, 0, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0, 0}}},
+    {Stage::Circus, Stage::Ruins, StageMovies::CONDITION_NONE,
+     {{&s_eventMovieBit21, 0, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0, 0}}},
+    {Stage::City2, Stage::ARKRuins1, StageMovies::CONDITION_NONE,
+     {{&s_eventMovieBit23, 0, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0, 0}}},
+    {Stage::City2, Stage::Sky, StageMovies::CONDITION_NONE,
+     {{&s_eventMovieBit29, 0, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0, 0}}},
+    {Stage::ARKPast1, Stage::BossGUN1, StageMovies::CONDITION_NONE,
+     {{&s_eventMovieBit16, 0, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0, 0}}},
+    {Stage::BossGUN1, Stage::ARKRuins1, StageMovies::CONDITION_NONE,
+     {{&s_eventMovieBit23, 0, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0, 0}}},
+    {Stage::BossGUN1, Stage::Sky, StageMovies::CONDITION_NONE,
+     {{&s_eventMovieBit29, 0, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0, 0}}},
+    {Stage::BossGUN1, Stage::Jungle, StageMovies::CONDITION_NONE,
+     {{&s_eventMovieBit30, 0, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0, 0}}},
+    {Stage::Canyon2, Stage::Sky, StageMovies::CONDITION_NONE,
+     {{&s_eventMovieBit29, 0, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0, 0}}},
+    {Stage::Canyon2, Stage::Jungle, StageMovies::CONDITION_NONE,
+     {{&s_eventMovieBit30, 0, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0, 0}}},
+    {Stage::Canyon2, Stage::Space, StageMovies::CONDITION_NONE,
+     {{&s_eventMovieBit32, &s_eventMovieBit33, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0, 0}}},
+    {Stage::EWorld, Stage::BossEggMeka2, StageMovies::CONDITION_NONE,
+     {{&s_eventMovieBit20, 0, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0, 0}}},
+    {Stage::BossEggMeka2, Stage::Jungle, StageMovies::CONDITION_NONE,
+     {{&s_eventMovieBit30, 0, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0, 0}}},
+    {Stage::BossEggMeka2, Stage::Space, StageMovies::CONDITION_NONE,
+     {{&s_eventMovieBit32, &s_eventMovieBit33, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0, 0}}},
+    {Stage::BossEggMeka2, Stage::ARKPast2, StageMovies::CONDITION_NONE,
      {{&s_eventMovieBit34, &s_eventMovieBit35, &s_eventMovieBit36, 0, 0, 0, 0},
       {0, 0, 0, 0, 0, 0, 0}}},
-    {16, 32, 0, {{&s_eventMovieBit22, 0, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0, 0}}},
-    {32, 20, 0, {{&s_eventMovieBit32, &s_eventMovieBit33, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0, 0}}},
-    {32,
-     21,
-     0,
+    {Stage::Ruins, Stage::BossBK2, StageMovies::CONDITION_NONE,
+     {{&s_eventMovieBit22, 0, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0, 0}}},
+    {Stage::BossBK2, Stage::Space, StageMovies::CONDITION_NONE,
+     {{&s_eventMovieBit32, &s_eventMovieBit33, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0, 0}}},
+    {Stage::BossBK2, Stage::ARKPast2, StageMovies::CONDITION_NONE,
      {{&s_eventMovieBit34, &s_eventMovieBit35, &s_eventMovieBit36, 0, 0, 0, 0},
       {0, 0, 0, 0, 0, 0, 0}}},
-    {17, 33, 0, {{&s_eventMovieBit24, 0, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0, 0}}},
-    {33,
-     22,
-     0,
+    {Stage::ARKRuins1, Stage::BossGUN2, StageMovies::CONDITION_NONE,
+     {{&s_eventMovieBit24, 0, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0, 0}}},
+    {Stage::BossGUN2, Stage::GunsBase, StageMovies::CONDITION_NONE,
      {{&s_eventMovieBit25, &s_eventMovieBit26, &s_eventMovieBit27, &s_eventMovieBit28,
        &s_eventMovieBit37, 0, 0},
       {0, 0, 0, 0, 0, 0, 0}}},
-    {33,
-     23,
-     0,
+    {Stage::BossGUN2, Stage::DoomsBase1, StageMovies::CONDITION_NONE,
      {{&s_eventMovieBit25, &s_eventMovieBit26, &s_eventMovieBit27, &s_eventMovieBit38,
        &s_eventMovieBit39, 0, 0},
       {0, 0, 0, 0, 0, 0, 0}}},
-    {18, 22, 0, {{&s_eventMovieBit37, 0, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0, 0}}},
-    {18, 23, 0, {{&s_eventMovieBit40, &s_eventMovieBit39, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0, 0}}},
-    {18, 24, 0, {{&s_eventMovieBit42, 0, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0, 0}}},
-    {19, 34, 0, {{&s_eventMovieBit31, 0, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0, 0}}},
-    {34, 23, 0, {{&s_eventMovieBit41, &s_eventMovieBit39, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0, 0}}},
-    {34, 24, 0, {{&s_eventMovieBit43, 0, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0, 0}}},
-    {34,
-     25,
-     0,
+    {Stage::Sky, Stage::GunsBase, StageMovies::CONDITION_NONE,
+     {{&s_eventMovieBit37, 0, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0, 0}}},
+    {Stage::Sky, Stage::DoomsBase1, StageMovies::CONDITION_NONE,
+     {{&s_eventMovieBit40, &s_eventMovieBit39, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0, 0}}},
+    {Stage::Sky, Stage::EggmansBase, StageMovies::CONDITION_NONE,
+     {{&s_eventMovieBit42, 0, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0, 0}}},
+    {Stage::Jungle, Stage::BossEggMeka3, StageMovies::CONDITION_NONE,
+     {{&s_eventMovieBit31, 0, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0, 0}}},
+    {Stage::BossEggMeka3, Stage::DoomsBase1, StageMovies::CONDITION_NONE,
+     {{&s_eventMovieBit41, &s_eventMovieBit39, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0, 0}}},
+    {Stage::BossEggMeka3, Stage::EggmansBase, StageMovies::CONDITION_NONE,
+     {{&s_eventMovieBit43, 0, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0, 0}}},
+    {Stage::BossEggMeka3, Stage::ARKRuins2, StageMovies::CONDITION_NONE,
      {{&s_eventMovieBit45, &s_eventMovieBit46, &s_eventMovieBit47, 0, 0, 0, 0},
       {0, 0, 0, 0, 0, 0, 0}}},
-    {20, 24, 0, {{&s_eventMovieBit44, 0, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0, 0}}},
-    {20,
-     25,
-     0,
+    {Stage::Space, Stage::EggmansBase, StageMovies::CONDITION_NONE,
+     {{&s_eventMovieBit44, 0, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0, 0}}},
+    {Stage::Space, Stage::ARKRuins2, StageMovies::CONDITION_NONE,
      {{&s_eventMovieBit45, &s_eventMovieBit46, &s_eventMovieBit47, 0, 0, 0, 0},
       {0, 0, 0, 0, 0, 0, 0}}},
-    {20, 26, 0, {{&s_eventMovieBit48, &s_eventMovieBit49, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0, 0}}},
-    {21,
-     25,
-     0,
+    {Stage::Space, Stage::DoomsBase2, StageMovies::CONDITION_NONE,
+     {{&s_eventMovieBit48, &s_eventMovieBit49, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0, 0}}},
+    {Stage::ARKPast2, Stage::ARKRuins2, StageMovies::CONDITION_NONE,
      {{&s_eventMovieBit45, &s_eventMovieBit46, &s_eventMovieBit47, 0, 0, 0, 0},
       {0, 0, 0, 0, 0, 0, 0}}},
-    {21, 26, 0, {{&s_eventMovieBit48, &s_eventMovieBit49, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0, 0}}},
-    {22, 36, 0, {{&s_eventMovieBit50, 0, 0, 0, 0, 0, 0}, {&s_eventMovieBit51, 0, 0, 0, 0, 0, 0}}},
-    {22, 35, 0, {{&s_eventMovieBit52, 0, 0, 0, 0, 0, 0}, {&s_eventMovieBit53, 0, 0, 0, 0, 0, 0}}},
-    {23, 38, 0, {{&s_eventMovieBit54, 0, 0, 0, 0, 0, 0}, {&s_eventMovieBit55, 0, 0, 0, 0, 0, 0}}},
-    {23, 37, 0, {{&s_eventMovieBit56, 0, 0, 0, 0, 0, 0}, {&s_eventMovieBit57, 0, 0, 0, 0, 0, 0}}},
-    {24, 39, 1, {{&s_eventMovieBit58, 0, 0, 0, 0, 0, 0}, {&s_eventMovieBit59, 0, 0, 0, 0, 0, 0}}},
-    {24, 39, 0, {{&s_eventMovieBit60, 0, 0, 0, 0, 0, 0}, {&s_eventMovieBit61, 0, 0, 0, 0, 0, 0}}},
-    {25, 40, 0, {{&s_eventMovieBit62, 0, 0, 0, 0, 0, 0}, {&s_eventMovieBit63, 0, 0, 0, 0, 0, 0}}},
-    {25, 41, 0, {{&s_eventMovieBit64, 0, 0, 0, 0, 0, 0}, {&s_eventMovieBit65, 0, 0, 0, 0, 0, 0}}},
-    {26, 43, 0, {{&s_eventMovieBit66, 0, 0, 0, 0, 0, 0}, {&s_eventMovieBit67, 0, 0, 0, 0, 0, 0}}},
-    {26, 42, 0, {{&s_eventMovieBit68, 0, 0, 0, 0, 0, 0}, {&s_eventMovieBit69, 0, 0, 0, 0, 0, 0}}},
-    {-1,
-     27,
-     0,
+    {Stage::ARKPast2, Stage::DoomsBase2, StageMovies::CONDITION_NONE,
+     {{&s_eventMovieBit48, &s_eventMovieBit49, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0, 0}}},
+    {Stage::GunsBase, Stage::BossSonic_0611, StageMovies::CONDITION_NONE,
+     {{&s_eventMovieBit50, 0, 0, 0, 0, 0, 0}, {&s_eventMovieBit51, 0, 0, 0, 0, 0, 0}}},
+    {Stage::GunsBase, Stage::BossBlack_0610, StageMovies::CONDITION_NONE,
+     {{&s_eventMovieBit52, 0, 0, 0, 0, 0, 0}, {&s_eventMovieBit53, 0, 0, 0, 0, 0, 0}}},
+    {Stage::DoomsBase1, Stage::BossSonic_0613, StageMovies::CONDITION_NONE,
+     {{&s_eventMovieBit54, 0, 0, 0, 0, 0, 0}, {&s_eventMovieBit55, 0, 0, 0, 0, 0, 0}}},
+    {Stage::DoomsBase1, Stage::BossEggmanRobbo_0612, StageMovies::CONDITION_NONE,
+     {{&s_eventMovieBit56, 0, 0, 0, 0, 0, 0}, {&s_eventMovieBit57, 0, 0, 0, 0, 0, 0}}},
+    {Stage::EggmansBase, Stage::BossEggmanRobbo_0614, StageMovies::CONDITION_DARK,
+     {{&s_eventMovieBit58, 0, 0, 0, 0, 0, 0}, {&s_eventMovieBit59, 0, 0, 0, 0, 0, 0}}},
+    {Stage::EggmansBase, Stage::BossEggmanRobbo_0614, StageMovies::CONDITION_NONE,
+     {{&s_eventMovieBit60, 0, 0, 0, 0, 0, 0}, {&s_eventMovieBit61, 0, 0, 0, 0, 0, 0}}},
+    {Stage::ARKRuins2, Stage::BossEggmanRobbo_0615, StageMovies::CONDITION_NONE,
+     {{&s_eventMovieBit62, 0, 0, 0, 0, 0, 0}, {&s_eventMovieBit63, 0, 0, 0, 0, 0, 0}}},
+    {Stage::ARKRuins2, Stage::BossBlack_0616, StageMovies::CONDITION_NONE,
+     {{&s_eventMovieBit64, 0, 0, 0, 0, 0, 0}, {&s_eventMovieBit65, 0, 0, 0, 0, 0, 0}}},
+    {Stage::DoomsBase2, Stage::BossSonic_0618, StageMovies::CONDITION_NONE,
+     {{&s_eventMovieBit66, 0, 0, 0, 0, 0, 0}, {&s_eventMovieBit67, 0, 0, 0, 0, 0, 0}}},
+    {Stage::DoomsBase2, Stage::BossBlack_0617, StageMovies::CONDITION_NONE,
+     {{&s_eventMovieBit68, 0, 0, 0, 0, 0, 0}, {&s_eventMovieBit69, 0, 0, 0, 0, 0, 0}}},
+    {Stage::None, Stage::DoomsCore, StageMovies::CONDITION_NONE,
      {{&s_eventMovieBit70, &s_eventMovieBit71, &s_eventMovieBit72, &s_eventMovieBit73,
        &s_eventMovieBit74, &s_eventMovieBit75, 0},
       {0, 0, 0, 0, 0, 0, 0}}},
-    {27,
-     44,
-     0,
+    {Stage::DoomsCore, Stage::BossLast, StageMovies::CONDITION_NONE,
      {{&s_eventMovieBit76, &s_eventMovieBit77, &s_eventMovieBit78, &s_eventMovieBit79,
        &s_eventMovieBit80, &s_eventMovieBit81, 0},
       {&s_eventMovieBit82, &s_eventMovieBit83, &s_eventMovieBit84, &s_eventMovieBit85, 0, 0, 0}}},
 };
+// clang-format on
 
 /* The goal event of each of the 13 goal kinds (GetGoalEventId) for each value of
  * StageInfo::goalEventColumn (0 when the kind has none there). */
@@ -270,7 +313,7 @@ void EventMovieManager::Clear() {
     m_entries.clear();
 }
 
-void EventMovieManager::QueueStageMovies(s32 prevStage, s32 nextStage) {
+void EventMovieManager::QueueStageMovies(Stage::Id prevStage, Stage::Id nextStage) {
     if (g_gameState.sequence.stageMoviesDisabled) {
         return;
     }
@@ -282,15 +325,15 @@ void EventMovieManager::QueueStageMovies(s32 prevStage, s32 nextStage) {
     for (index = 0; index < 65; index++) {
         if (prevStage == s_stageMovies[index].prevStage &&
             nextStage == s_stageMovies[index].nextStage) {
-            if (s_stageMovies[index].condition == 0) {
+            if (s_stageMovies[index].condition == StageMovies::CONDITION_NONE) {
                 break;
             }
-            if (s_stageMovies[index].condition == 1 &&
+            if (s_stageMovies[index].condition == StageMovies::CONDITION_DARK &&
                 UnkObject_800BB74C::Instance()->field_0x0.field_0x30.progress.lastEndMode ==
                     StageBase::EndMode::Dark) {
                 break;
             }
-            if (s_stageMovies[index].condition == 2 &&
+            if (s_stageMovies[index].condition == StageMovies::CONDITION_HERO &&
                 UnkObject_800BB74C::Instance()->field_0x0.field_0x30.progress.lastEndMode ==
                     StageBase::EndMode::Hero) {
                 break;

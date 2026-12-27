@@ -41,7 +41,7 @@ class SavePoints {
      * Matching workaround: the reference to rotation is not const. With a const one the compiler
      * loads the three angles in front of the loop. Revisit if a const form keeps them inside. */
     bool Save(const Vector3 &position, Angle3 &rotation, int index);
-    /* Goes back to the start positions of the stage, which has to be in the stage table. */
+    /* Goes back to the start positions of the stage, which has to be in the table of the stages. */
     void Reset();
 
     /* 0x000 */ int m_currentIndex;

@@ -411,12 +411,12 @@ FallBuildingHolder::FallBuildingHolder(Task *parent, SetAdapter *owner) : Gadget
 
 FallBuildingHolder::~FallBuildingHolder() {}
 
-/* Chooses the highest allowed type from g_gameState.currentStage.stageIndex (1 when it is 12, 2
- * when it is 5, otherwise 0) and loads the model. */
+/* Chooses the highest allowed type by the stage (1 in Stage::City2, 2 in Stage::City1, otherwise 0)
+ * and loads the model. */
 extern "C" void fn_800E292C(void) {
-    if (g_gameState.currentStage.stageIndex == 12) {
+    if (g_gameState.currentStage.stage == Stage::City2) {
         s_maxType = 1;
-    } else if (g_gameState.currentStage.stageIndex == 5) {
+    } else if (g_gameState.currentStage.stage == Stage::City1) {
         s_maxType = 2;
     } else {
         s_maxType = 0;

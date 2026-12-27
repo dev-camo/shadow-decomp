@@ -653,9 +653,10 @@ void Phase::phaseImpl::ShowClearedRoutes() {
 
     RCPtr<CNode> node;
     char name[16];
-    int record;
-    for (record = 5; record < 0x1B; record++) {
-        sprintf(name, "%04d", StageInfoTable::Instance()->GetRecord(record)->stageNumber);
+    int stage;
+    for (stage = Stage::City1; stage < Stage::DoomsCore; stage++) {
+        sprintf(name, "%04d",
+                StageInfoTable::Instance()->GetRecord(static_cast<Stage::Id>(stage))->stageNumber);
         node = m_tours.GetTour(s_sceneNames[2])->fn_8003CBEC()->GetNode(name);
         for (int corner = 0; corner < 4; corner++) {
             node->SetColor(corner, s_stageColor);
@@ -729,11 +730,13 @@ void Phase::phaseImpl::ShowClearedRoutes() {
         }
     }
 
-    for (record = 5; record < 0x1B; record++) {
-        if (save->field_0x0.field_0x30.field_0x78[record].field_0x4[MISSION_DARK].field_0x0 ||
-            save->field_0x0.field_0x30.field_0x78[record].field_0x4[MISSION_NORMAL].field_0x0 ||
-            save->field_0x0.field_0x30.field_0x78[record].field_0x4[MISSION_HERO].field_0x0) {
-            sprintf(name, "%04d", StageInfoTable::Instance()->GetRecord(record)->stageNumber);
+    for (stage = Stage::City1; stage < Stage::DoomsCore; stage++) {
+        if (save->field_0x0.field_0x30.field_0x78[stage].field_0x4[MISSION_DARK].field_0x0 ||
+            save->field_0x0.field_0x30.field_0x78[stage].field_0x4[MISSION_NORMAL].field_0x0 ||
+            save->field_0x0.field_0x30.field_0x78[stage].field_0x4[MISSION_HERO].field_0x0) {
+            sprintf(
+                name, "%04d",
+                StageInfoTable::Instance()->GetRecord(static_cast<Stage::Id>(stage))->stageNumber);
             node = m_tours.GetTour(s_sceneNames[2])->fn_8003CBEC()->GetNode(name);
             for (int corner = 0; corner < 4; corner++) {
                 node->SetColor(corner, s_clearedStageColor);
@@ -765,14 +768,14 @@ void Phase::phaseImpl::ShowContinueRoute() {
         return;
     }
     ShowClearedRoutes();
-    int number;
+    Stage::Id stage;
     int index = 0;
     UnkObject_800BB74C *save = UnkObject_800BB74C::Instance();
     RCPtr<CNode> node;
     while (index <= save->field_0x0.field_0x30.progress.field_0x0) {
-        number = save->field_0x0.field_0x30.progress.field_0x4[index];
+        stage = save->field_0x0.field_0x30.progress.field_0x4[index];
         char name[8];
-        sprintf(name, "%04d", StageInfoTable::Instance()->GetRecord(number)->stageNumber);
+        sprintf(name, "%04d", StageInfoTable::Instance()->GetRecord(stage)->stageNumber);
         node = m_tours.GetTour(s_sceneNames[2])->fn_8003CBEC()->GetNode(name);
         if (node != NULL) {
             node->SetPattern(1);
@@ -795,8 +798,8 @@ void Phase::phaseImpl::ShowEntryRoute() {
                 char name[12];
                 fn_801E515C(UnkObject_800BB74C::Instance(), route, i);
                 RCPtr<CNode> node;
-                for (int stage = 0; stage < 6; stage++) {
-                    sprintf(name, "%04d", (stage + 1) * 100 + route[stage]);
+                for (int step = 0; step < 6; step++) {
+                    sprintf(name, "%04d", (step + 1) * 100 + route[step]);
                     node = m_tours.GetTour(s_sceneNames[2])->fn_8003CBEC()->GetNode(name);
                     node->SetPattern(1);
                 }

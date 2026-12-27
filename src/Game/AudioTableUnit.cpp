@@ -8,33 +8,55 @@
 
 /* The sound file of a stage (names inferred). */
 struct StageAudioTable {
-    s32 stage;
+    Stage::Id stage;
     const char *path;
 };
 
 static StageAudioTable s_stageSoundFiles[] = {
-    {5, "sound/AudioDataStageCity.bin"},         {8, "sound/AudioDataStageCity.bin"},
-    {12, "sound/AudioDataStageCity.bin"},        {7, "sound/AudioDataStageCanyon.bin"},
-    {14, "sound/AudioDataStageCanyon.bin"},      {10, "sound/AudioDataStageJungle.bin"},
-    {16, "sound/AudioDataStageJungle.bin"},      {19, "sound/AudioDataStageJungle.bin"},
-    {9, "sound/AudioDataStagePark.bin"},         {11, "sound/AudioDataStagePark.bin"},
-    {6, "sound/AudioDataStageElec.bin"},         {15, "sound/AudioDataStageElec.bin"},
-    {13, "sound/AudioDataStageArk2.bin"},        {21, "sound/AudioDataStageArk2.bin"},
-    {17, "sound/AudioDataStageArk1.bin"},        {20, "sound/AudioDataStageArk1.bin"},
-    {25, "sound/AudioDataStageArk1.bin"},        {18, "sound/AudioDataStageBase.bin"},
-    {22, "sound/AudioDataStageBase.bin"},        {24, "sound/AudioDataStageBase.bin"},
-    {23, "sound/AudioDataStageDoom.bin"},        {26, "sound/AudioDataStageDoom.bin"},
-    {27, "sound/AudioDataStageDoom.bin"},        {28, "sound/AudioDataStageBKBoss.bin"},
-    {32, "sound/AudioDataStageBKBoss.bin"},      {30, "sound/AudioDataStageGunBoss.bin"},
-    {33, "sound/AudioDataStageGunBoss.bin"},     {29, "sound/AudioDataStageEggBoss.bin"},
-    {31, "sound/AudioDataStageEggBoss.bin"},     {34, "sound/AudioDataStageEggBoss.bin"},
-    {35, "sound/AudioDataStageLastBKBoss.bin"},  {41, "sound/AudioDataStageLastBKBoss.bin"},
-    {42, "sound/AudioDataStageLastBKBoss.bin"},  {36, "sound/AudioDataStageLastGunBoss.bin"},
-    {38, "sound/AudioDataStageLastGunBoss.bin"}, {43, "sound/AudioDataStageLastGunBoss.bin"},
-    {37, "sound/AudioDataStageLastEggBoss.bin"}, {39, "sound/AudioDataStageLastEggBoss.bin"},
-    {40, "sound/AudioDataStageLastEggBoss.bin"}, {44, "sound/AudioDataStageFinalBoss.bin"},
-    {45, "sound/AudioDataStageBase.bin"},        {46, "sound/AudioDataStageBase.bin"},
-    {47, "sound/AudioDataStageBase.bin"},        {-1, ""},
+    {Stage::City1, "sound/AudioDataStageCity.bin"},
+    {Stage::Highway, "sound/AudioDataStageCity.bin"},
+    {Stage::City2, "sound/AudioDataStageCity.bin"},
+    {Stage::Canyon1, "sound/AudioDataStageCanyon.bin"},
+    {Stage::Canyon2, "sound/AudioDataStageCanyon.bin"},
+    {Stage::PrisonIsland, "sound/AudioDataStageJungle.bin"},
+    {Stage::Ruins, "sound/AudioDataStageJungle.bin"},
+    {Stage::Jungle, "sound/AudioDataStageJungle.bin"},
+    {Stage::HorrorCastle, "sound/AudioDataStagePark.bin"},
+    {Stage::Circus, "sound/AudioDataStagePark.bin"},
+    {Stage::Circuit, "sound/AudioDataStageElec.bin"},
+    {Stage::EWorld, "sound/AudioDataStageElec.bin"},
+    {Stage::ARKPast1, "sound/AudioDataStageArk2.bin"},
+    {Stage::ARKPast2, "sound/AudioDataStageArk2.bin"},
+    {Stage::ARKRuins1, "sound/AudioDataStageArk1.bin"},
+    {Stage::Space, "sound/AudioDataStageArk1.bin"},
+    {Stage::ARKRuins2, "sound/AudioDataStageArk1.bin"},
+    {Stage::Sky, "sound/AudioDataStageBase.bin"},
+    {Stage::GunsBase, "sound/AudioDataStageBase.bin"},
+    {Stage::EggmansBase, "sound/AudioDataStageBase.bin"},
+    {Stage::DoomsBase1, "sound/AudioDataStageDoom.bin"},
+    {Stage::DoomsBase2, "sound/AudioDataStageDoom.bin"},
+    {Stage::DoomsCore, "sound/AudioDataStageDoom.bin"},
+    {Stage::BossBK1, "sound/AudioDataStageBKBoss.bin"},
+    {Stage::BossBK2, "sound/AudioDataStageBKBoss.bin"},
+    {Stage::BossGUN1, "sound/AudioDataStageGunBoss.bin"},
+    {Stage::BossGUN2, "sound/AudioDataStageGunBoss.bin"},
+    {Stage::BossEggMeka1, "sound/AudioDataStageEggBoss.bin"},
+    {Stage::BossEggMeka2, "sound/AudioDataStageEggBoss.bin"},
+    {Stage::BossEggMeka3, "sound/AudioDataStageEggBoss.bin"},
+    {Stage::BossBlack_0610, "sound/AudioDataStageLastBKBoss.bin"},
+    {Stage::BossBlack_0616, "sound/AudioDataStageLastBKBoss.bin"},
+    {Stage::BossBlack_0617, "sound/AudioDataStageLastBKBoss.bin"},
+    {Stage::BossSonic_0611, "sound/AudioDataStageLastGunBoss.bin"},
+    {Stage::BossSonic_0613, "sound/AudioDataStageLastGunBoss.bin"},
+    {Stage::BossSonic_0618, "sound/AudioDataStageLastGunBoss.bin"},
+    {Stage::BossEggmanRobbo_0612, "sound/AudioDataStageLastEggBoss.bin"},
+    {Stage::BossEggmanRobbo_0614, "sound/AudioDataStageLastEggBoss.bin"},
+    {Stage::BossEggmanRobbo_0615, "sound/AudioDataStageLastEggBoss.bin"},
+    {Stage::BossLast, "sound/AudioDataStageFinalBoss.bin"},
+    {Stage::GUN2P_0800, "sound/AudioDataStageBase.bin"},
+    {Stage::GUN2P_0801, "sound/AudioDataStageBase.bin"},
+    {Stage::GUN2P_0802, "sound/AudioDataStageBase.bin"},
+    {Stage::None, ""},
 };
 
 AudioTableGroup::AudioTableGroup() {
@@ -72,7 +94,7 @@ bool AudioTableUnit::LoadTable(const char *path, int index) {
     return true;
 }
 
-bool AudioTableUnit::LoadGroup(int stage, int index) {
+bool AudioTableUnit::LoadGroup(Stage::Id stage, int index) {
     switch (index) {
     case 0:
         return LoadTable("sound/AudioDataSystem.bin", index);
@@ -89,7 +111,7 @@ bool AudioTableUnit::LoadGroup(int stage, int index) {
     case 6:
         return LoadTable("sound/AudioDataEnemy.bin", index);
     case 7:
-        for (int i = 0; s_stageSoundFiles[i].stage != -1; i++) {
+        for (int i = 0; s_stageSoundFiles[i].stage != Stage::None; i++) {
             if (s_stageSoundFiles[i].stage == stage) {
                 return LoadTable(s_stageSoundFiles[i].path, index);
             }

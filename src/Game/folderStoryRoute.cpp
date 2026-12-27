@@ -12,55 +12,115 @@ using Chao::CSD::CProject;
 using Chao::CSD::CSceneList;
 using Chao::CSD::RCPtr;
 
-/* A stage or boss node of the "SRIconsBG" scene. A stage has the number of its record and -1
- * for the bit; a boss has -1 for the record and the number of its bit in
- * UnkObject_801E5614::field_0x16E0. */
+/* A stage or boss node of the "SRIconsBG" scene. A stage has -1 for the bit; a boss has Stage::None
+ * for the stage and the number of its bit in UnkObject_801E5614::field_0x16E0. */
 struct RouteIcon {
-    /* 0x0 */ s32 record;
+    /* 0x0 */ Stage::Id stage;
     /* 0x4 */ s32 bit;
     /* 0x8 */ const char *node;
 };
 
 static const RouteIcon lbl_804B4738[0x20] = {
-    {5, -1, "0100"},  {6, -1, "0200"},  {7, -1, "0201"},  {8, -1, "0202"},  {9, -1, "0300"},
-    {10, -1, "0301"}, {11, -1, "0302"}, {12, -1, "0400"}, {13, -1, "0401"}, {14, -1, "0402"},
-    {15, -1, "0403"}, {16, -1, "0404"}, {17, -1, "0500"}, {18, -1, "0501"}, {19, -1, "0502"},
-    {20, -1, "0503"}, {21, -1, "0504"}, {22, -1, "0600"}, {23, -1, "0601"}, {24, -1, "0602"},
-    {25, -1, "0603"}, {26, -1, "0604"}, {-1, 0, "1"},     {-1, 1, "2"},     {-1, 2, "3"},
-    {-1, 3, "4"},     {-1, 4, "5"},     {-1, 5, "6"},     {-1, 6, "7"},     {-1, 7, "8"},
-    {-1, 8, "9"},     {-1, 9, "10"},
+    {Stage::City1, -1, "0100"},
+    {Stage::Circuit, -1, "0200"},
+    {Stage::Canyon1, -1, "0201"},
+    {Stage::Highway, -1, "0202"},
+    {Stage::HorrorCastle, -1, "0300"},
+    {Stage::PrisonIsland, -1, "0301"},
+    {Stage::Circus, -1, "0302"},
+    {Stage::City2, -1, "0400"},
+    {Stage::ARKPast1, -1, "0401"},
+    {Stage::Canyon2, -1, "0402"},
+    {Stage::EWorld, -1, "0403"},
+    {Stage::Ruins, -1, "0404"},
+    {Stage::ARKRuins1, -1, "0500"},
+    {Stage::Sky, -1, "0501"},
+    {Stage::Jungle, -1, "0502"},
+    {Stage::Space, -1, "0503"},
+    {Stage::ARKPast2, -1, "0504"},
+    {Stage::GunsBase, -1, "0600"},
+    {Stage::DoomsBase1, -1, "0601"},
+    {Stage::EggmansBase, -1, "0602"},
+    {Stage::ARKRuins2, -1, "0603"},
+    {Stage::DoomsBase2, -1, "0604"},
+    {Stage::None, 0, "1"},
+    {Stage::None, 1, "2"},
+    {Stage::None, 2, "3"},
+    {Stage::None, 3, "4"},
+    {Stage::None, 4, "5"},
+    {Stage::None, 5, "6"},
+    {Stage::None, 6, "7"},
+    {Stage::None, 7, "8"},
+    {Stage::None, 8, "9"},
+    {Stage::None, 9, "10"},
 };
 
-/* A line node of the "StoryRoute" scene. A line to a boss has -1 for the record and the part and
- * the number of the boss's bit; a line between stages has the number of the first stage's record,
- * the index of that record's part and -1 for the bit. */
+/* A line node of the "StoryRoute" scene. A line to a boss has Stage::None for the stage, -1 for the
+ * part and the number of the boss's bit; a line between stages has the first stage, the index of a
+ * part of its save record and -1 for the bit. */
 struct RouteLine {
-    /* 0x0 */ s32 record;
+    /* 0x0 */ Stage::Id stage;
     /* 0x4 */ s32 part;
     /* 0x8 */ s32 bit;
     /* 0xC */ const char *node;
 };
 
 static const RouteLine lbl_804B4AE0[0x37] = {
-    {-1, -1, 0, "hsline"},      {-1, -1, 1, "hsline2"},     {-1, -1, 2, "hsline3"},
-    {-1, -1, 3, "hsline4"},     {-1, -1, 4, "hsline5"},     {-1, -1, 5, "hsline6"},
-    {-1, -1, 6, "hsline7"},     {-1, -1, 7, "hsline8"},     {-1, -1, 8, "hsline9"},
-    {-1, -1, 9, "hsline10"},    {5, 0, -1, "line100-200"},  {5, 1, -1, "line100-201"},
-    {5, 2, -1, "line100-202"},  {6, 0, -1, "line200-300"},  {6, 2, -1, "line200-301"},
-    {7, 0, -1, "line201-300"},  {7, 1, -1, "line201-301"},  {7, 2, -1, "line201-302"},
-    {8, 0, -1, "line202-301"},  {8, 2, -1, "line202-302"},  {9, 0, -1, "line300-400"},
-    {9, 1, -1, "line300-401"},  {9, 2, -1, "line300-402"},  {10, 0, -1, "line301-401"},
-    {10, 1, -1, "line301-402"}, {10, 2, -1, "line301-403"}, {11, 0, -1, "line302-402"},
-    {11, 1, -1, "line302-403"}, {11, 2, -1, "line302-404"}, {12, 0, -1, "line400-500"},
-    {12, 2, -1, "line400-501"}, {13, 0, -1, "line401-500"}, {13, 1, -1, "line401-501"},
-    {13, 2, -1, "line401-502"}, {14, 0, -1, "line402-501"}, {14, 1, -1, "line402-502"},
-    {14, 2, -1, "line402-503"}, {15, 0, -1, "line403-502"}, {15, 1, -1, "line403-503"},
-    {15, 2, -1, "line403-504"}, {16, 0, -1, "line404-503"}, {16, 2, -1, "line404-504"},
-    {17, 0, -1, "line500-600"}, {17, 1, -1, "line500-601"}, {18, 0, -1, "line501-600"},
-    {18, 1, -1, "line501-601"}, {18, 2, -1, "line501-602"}, {19, 0, -1, "line502-601"},
-    {19, 1, -1, "line502-602"}, {19, 2, -1, "line502-603"}, {20, 0, -1, "line503-602"},
-    {20, 1, -1, "line503-603"}, {20, 2, -1, "line503-604"}, {21, 1, -1, "line504-603"},
-    {21, 2, -1, "line504-604"},
+    {Stage::None, -1, 0, "hsline"},
+    {Stage::None, -1, 1, "hsline2"},
+    {Stage::None, -1, 2, "hsline3"},
+    {Stage::None, -1, 3, "hsline4"},
+    {Stage::None, -1, 4, "hsline5"},
+    {Stage::None, -1, 5, "hsline6"},
+    {Stage::None, -1, 6, "hsline7"},
+    {Stage::None, -1, 7, "hsline8"},
+    {Stage::None, -1, 8, "hsline9"},
+    {Stage::None, -1, 9, "hsline10"},
+    {Stage::City1, 0, -1, "line100-200"},
+    {Stage::City1, 1, -1, "line100-201"},
+    {Stage::City1, 2, -1, "line100-202"},
+    {Stage::Circuit, 0, -1, "line200-300"},
+    {Stage::Circuit, 2, -1, "line200-301"},
+    {Stage::Canyon1, 0, -1, "line201-300"},
+    {Stage::Canyon1, 1, -1, "line201-301"},
+    {Stage::Canyon1, 2, -1, "line201-302"},
+    {Stage::Highway, 0, -1, "line202-301"},
+    {Stage::Highway, 2, -1, "line202-302"},
+    {Stage::HorrorCastle, 0, -1, "line300-400"},
+    {Stage::HorrorCastle, 1, -1, "line300-401"},
+    {Stage::HorrorCastle, 2, -1, "line300-402"},
+    {Stage::PrisonIsland, 0, -1, "line301-401"},
+    {Stage::PrisonIsland, 1, -1, "line301-402"},
+    {Stage::PrisonIsland, 2, -1, "line301-403"},
+    {Stage::Circus, 0, -1, "line302-402"},
+    {Stage::Circus, 1, -1, "line302-403"},
+    {Stage::Circus, 2, -1, "line302-404"},
+    {Stage::City2, 0, -1, "line400-500"},
+    {Stage::City2, 2, -1, "line400-501"},
+    {Stage::ARKPast1, 0, -1, "line401-500"},
+    {Stage::ARKPast1, 1, -1, "line401-501"},
+    {Stage::ARKPast1, 2, -1, "line401-502"},
+    {Stage::Canyon2, 0, -1, "line402-501"},
+    {Stage::Canyon2, 1, -1, "line402-502"},
+    {Stage::Canyon2, 2, -1, "line402-503"},
+    {Stage::EWorld, 0, -1, "line403-502"},
+    {Stage::EWorld, 1, -1, "line403-503"},
+    {Stage::EWorld, 2, -1, "line403-504"},
+    {Stage::Ruins, 0, -1, "line404-503"},
+    {Stage::Ruins, 2, -1, "line404-504"},
+    {Stage::ARKRuins1, 0, -1, "line500-600"},
+    {Stage::ARKRuins1, 1, -1, "line500-601"},
+    {Stage::Sky, 0, -1, "line501-600"},
+    {Stage::Sky, 1, -1, "line501-601"},
+    {Stage::Sky, 2, -1, "line501-602"},
+    {Stage::Jungle, 0, -1, "line502-601"},
+    {Stage::Jungle, 1, -1, "line502-602"},
+    {Stage::Jungle, 2, -1, "line502-603"},
+    {Stage::Space, 0, -1, "line503-602"},
+    {Stage::Space, 1, -1, "line503-603"},
+    {Stage::Space, 2, -1, "line503-604"},
+    {Stage::ARKPast2, 1, -1, "line504-603"},
+    {Stage::ARKPast2, 2, -1, "line504-604"},
 };
 
 /* The icon node and its shadow node of the "SRIcons" scene for the three entries of the current
@@ -101,11 +161,10 @@ void folderStoryRoute::fn_800BBA1C(CProject *project) {
     }
 }
 
-/* Sets the pattern and the colour of each icon node that the "SRIconsBG" scene has. A stage whose
- * record number is among the object's used record numbers (field_0x4) gets pattern 1. Any
- * other stage gets pattern 0, and colour 0x828296FF on its four corners when the byte at 0x0 of
- * all three parts of its record is clear. A boss gets pattern 0, and that colour when its bit is
- * clear. */
+/* Sets the pattern and the colour of each icon node that the "SRIconsBG" scene has. A stage that is
+ * on the way through the story (UnkProgress_801E5040::field_0x4) gets pattern 1. Any other stage
+ * gets pattern 0, and colour 0x828296FF on its four corners when the byte at 0x0 of all three parts
+ * of its save record is clear. A boss gets pattern 0, and that colour when its bit is clear. */
 void folderStoryRoute::fn_800BB7A4() {
     /* A constant of the function (inferred): the original passes the address of one read-only
      * word, which .sdata2 holds among this function's constants. */
@@ -121,7 +180,7 @@ void folderStoryRoute::fn_800BB7A4() {
                 int index;
 
                 for (index = 0; index <= object->field_0x0.field_0x30.progress.field_0x0; index++) {
-                    if (object->field_0x0.field_0x30.progress.field_0x4[index] == icon->record) {
+                    if (object->field_0x0.field_0x30.progress.field_0x4[index] == icon->stage) {
                         break;
                     }
                 }
@@ -132,7 +191,7 @@ void folderStoryRoute::fn_800BB7A4() {
                     node->SetPattern(0);
 
                     const UnkRecord_801E5684 *record =
-                        &object->field_0x0.field_0x30.field_0x78[icon->record];
+                        &object->field_0x0.field_0x30.field_0x78[icon->stage];
 
                     if (!record->field_0x4[MISSION_HERO].field_0x0 &&
                         !record->field_0x4[MISSION_NORMAL].field_0x0 &&
@@ -156,11 +215,11 @@ void folderStoryRoute::fn_800BB7A4() {
 }
 
 /* Colours the line nodes that the "StoryRoute" scene has: 0x5499DBC0 on the four corners when the
- * byte at 0x0 of the line's part of its record is non-zero or, for a line to a boss, when its bit
- * is set, otherwise 0x96969680. Then, for the object's used record numbers (field_0x4) that are
- * 0x1B or below, takes the stage's number (StageInfo::stageNumber) and, from the second one on,
- * colours the node "line%3d-%3d", named by the numbers of the previous stage and of this one,
- * 0xFFFFFFC0 when the scene has it. */
+ * byte at 0x0 of the line's part of its stage's save record is non-zero or, for a line to a boss,
+ * when its bit is set, otherwise 0x96969680. Then, for the stages on the way through the story
+ * (UnkProgress_801E5040::field_0x4) up to Stage::DoomsCore, takes the stage's number
+ * (StageInfo::stageNumber) and, from the second one on, colours the node "line%3d-%3d", named by
+ * the numbers of the previous stage and of this one, 0xFFFFFFC0 when the scene has it. */
 void folderStoryRoute::fn_800BB3B4() {
     /* Constants of the function (inferred, as in fn_800BB7A4). */
     static const u32 lit = 0x5499DBC0;
@@ -174,7 +233,7 @@ void folderStoryRoute::fn_800BB3B4() {
 
         if (node != RCPtr<CNode>(0)) {
             if (line->bit == -1) {
-                if (object->field_0x0.field_0x30.field_0x78[line->record]
+                if (object->field_0x0.field_0x30.field_0x78[line->stage]
                         .field_0x4[line->part]
                         .field_0x0) {
                     for (int corner = 0; corner < 4; corner++) {
@@ -200,18 +259,18 @@ void folderStoryRoute::fn_800BB3B4() {
     }
 
     int index = 0;
-    int number;
+    Stage::Id stage;
     int previous = -1;
 
     while (index <= object->field_0x0.field_0x30.progress.field_0x0) {
-        number = object->field_0x0.field_0x30.progress.field_0x4[index];
+        stage = object->field_0x0.field_0x30.progress.field_0x4[index];
 
-        if (number > 0x1B) {
+        if (stage > Stage::DoomsCore) {
             index++;
             continue;
         }
 
-        int stageNumber = StageInfoTable::Instance()->GetRecord(number)->stageNumber;
+        int stageNumber = StageInfoTable::Instance()->GetRecord(stage)->stageNumber;
 
         if (previous != -1) {
             char name[0x18];
@@ -239,31 +298,27 @@ void folderStoryRoute::fn_800BB3B4() {
  * the node named by that stage's number in four digits, and the shadow node 2 further in both
  * directions, when the scene has that node.
  *
- * Neither lookup checks its index, and nothing here ties currentStage.stageNumber to the record
- * that currentStage.stageIndex selects. In the table, nextStage is the index of a record in the
- * records at indices 5 to 34 and -2 in the others (indices 0 to 4 and 35 to 58: stages 0 to 3 and
- * 5, 610 to 618, 710 and 800 and up). Starting from the records of stages below 600 among indices 5
- * to 34, both lookups stay within the table's 0x3B records; for the records at indices 0 to 4 the
- * first lookup would take index -2. */
+ * Neither lookup checks the stage, and nothing here ties currentStage.stageNumber to
+ * currentStage.stage. In the table, a stage follows after each mission of Stage::City1 to
+ * Stage::BossEggMeka3, and Stage::End stands in the records of the others. Starting from one of the
+ * former, both lookups stay within the table; for Stage::Practice to Stage::EVENT, whose numbers
+ * are below 600 as well, the first one takes the record of Stage::End. */
 void folderStoryRoute::fn_800BAF94() {
-    int current = g_gameState.currentStage.stageIndex;
+    Stage::Id current = g_gameState.currentStage.stage;
 
 #ifndef SHADOW_MATCHING
-    const int tableSize =
-        static_cast<int>(sizeof(StageInfoTable::s_records) / sizeof(StageInfoTable::s_records[0]));
-    if (current < 0 || current >= tableSize) {
+    if (current < 0 || current >= Stage::Count) {
         return;
     }
 #endif
     const StageInfo *record = StageInfoTable::Instance()->GetRecord(current);
 
     for (int i = 0; i < 3; i++) {
-        int next = record->missions[i].nextStage;
+        Stage::Id next = record->missions[i].nextStage;
 
-        //! @bug The original takes the address of record next before the >= 600 check, even when
-        //! next is -2 (at indices 0 to 4 and 35 to 58 of the table), which forms a pointer before
-        //! the table. Builds without SHADOW_MATCHING take it only on the < 600 branch and check
-        //! the indices.
+        //! @bug The original takes the address of next's record before the >= 600 check, even when
+        //! next is Stage::End, which forms a pointer before the table. Builds without
+        //! SHADOW_MATCHING take it only on the < 600 branch and check the stages.
 #ifdef SHADOW_MATCHING
         const StageInfo *target = StageInfoTable::Instance()->GetRecord(next);
 #endif
@@ -282,12 +337,13 @@ void folderStoryRoute::fn_800BAF94() {
                 target = StageInfoTable::Instance()->GetRecord(next);
             }
 #else
-            const StageInfo *target =
-                (next >= 0 && next < tableSize) ? StageInfoTable::Instance()->GetRecord(next) : 0;
+            const StageInfo *target = (next >= 0 && next < Stage::Count)
+                                          ? StageInfoTable::Instance()->GetRecord(next)
+                                          : 0;
 
             if (target != 0 && (target->flags & StageInfo::FLAG_BOSS)) {
                 next = target->missions[i].nextStage;
-                target = (next >= 0 && next < tableSize)
+                target = (next >= 0 && next < Stage::Count)
                              ? StageInfoTable::Instance()->GetRecord(next)
                              : 0;
             }

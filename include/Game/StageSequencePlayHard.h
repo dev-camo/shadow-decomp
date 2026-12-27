@@ -17,21 +17,20 @@ class Phase : public StageSequenceBase {
     struct Impl;
 
     /* Allocates the 0x18-byte Impl (storing null on allocation failure). Impl::Impl switches on
-     * g_stageSequenceArgs.m_hardStart: HARD_NEW resets hard-mode stage index to 0 and lives to 3;
-     * HARD_RESUME compares the stage index as u32 against 23 (resetting index and lives to 0 when
-     * the saved index is < 0 or >= 23); any other value leaves the stage index untouched and
-     * requires it to be in 0..22 before indexing the 23-stage table unchecked. Then creates the
-     * initial StageManager.
-     * Update() and RequestExit() dereference m_impl (and its owned stage session in states 0/1 and
-     * RequestExit) without null checks, so those allocations must succeed before polling this
-     * phase. */
+     * g_stageSequenceArgs.m_hardStart: HARD_NEW sets the position in the list of the 23 stages
+     * (field_0x6C of the save data's progress) to 0 and the lives to 3; HARD_RESUME sets both to 0
+     * when the saved position is < 0 or >= 23 (compared as u32); any other value leaves the
+     * position untouched and requires it to be in 0..22, as it indexes the list unchecked. Then
+     * creates the initial StageManager. Update() and RequestExit() dereference m_impl (and its
+     * owned stage session in states 0/1 and RequestExit) without null checks, so those allocations
+     * must succeed before polling this phase. */
     Phase();
     virtual ~Phase();
     /* Drives the 4-state Expert Mode sequence:
      * - state 0 (playing): polls m_stage->Update() (EndMode::Exit finishes immediately -> state 3;
-     *   EndMode::Dark, Normal, Hero and Clear advance to the next StageManager while save stage
-     *   index < 23 as u32, or switch to StageStaffroll(4, true), reset the stage index to 0, and
-     *   enter state 1; EndMode::Running and any other end mode keep it running).
+     *   EndMode::Dark, Normal, Hero and Clear advance to the next StageManager while the position
+     *   in the list is < 23 as u32, or switch to StageStaffroll(4, true), reset the position to 0,
+     *   and enter state 1; EndMode::Running and any other end mode keep it running).
      * - state 1 (staffroll): when m_stage->Update() returns EndMode::Staffroll, allocates
      *   TMessageDisp ("Save", true) (kept alive in Impl until ~Impl()), registers a weak_ptr to it
      *   with SaveMessageManager::SetMessageDisp, spawns SaveCycle::CycleTask under

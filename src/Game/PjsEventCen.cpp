@@ -66,9 +66,8 @@ bool UnkCenFile_80329514::Update(float time) {
     case 974:
     case 976:
     case 978:
-        TPjsEventActionData::s_basePosition = TGameDefaultParam::Instance()
-                                                  ->field_0x10[g_gameState.currentStage.stageIndex]
-                                                  .field_0xB4;
+        TPjsEventActionData::s_basePosition =
+            TGameDefaultParam::Instance()->field_0x10[g_gameState.currentStage.stage].field_0xB4;
         break;
     default:
         if (StageActionManager::Instance()->m_actionId == StageAction::Goal ||
@@ -76,12 +75,12 @@ bool UnkCenFile_80329514::Update(float time) {
             if (g_gameState.sequence.isHardMode) {
                 TPjsEventActionData::s_basePosition =
                     TGameDefaultParam::Instance()
-                        ->field_0x10[g_gameState.currentStage.stageIndex]
+                        ->field_0x10[g_gameState.currentStage.stage]
                         .field_0xA8;
             } else if (g_gameState.currentStage.isTwoPlayer) {
                 TPjsEventActionData::s_basePosition =
                     TGameDefaultParam::Instance()
-                        ->field_0x10[g_gameState.currentStage.stageIndex]
+                        ->field_0x10[g_gameState.currentStage.stage]
                         .field_0x50[MISSION_NORMAL]
                         .position;
             } else {
@@ -90,7 +89,7 @@ bool UnkCenFile_80329514::Update(float time) {
                                         : g_gameState.currentStage.clearedMission;
                 TPjsEventActionData::s_basePosition =
                     TGameDefaultParam::Instance()
-                        ->field_0x10[g_gameState.currentStage.stageIndex]
+                        ->field_0x10[g_gameState.currentStage.stage]
                         .field_0x50[point]
                         .position;
             }

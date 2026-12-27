@@ -55,7 +55,7 @@ Phase::Impl::Impl() : m_state(0), m_saveTask(0), m_skipNextFlag(false) {
     case StageSequenceArgs::STORY_NEW: {
         m_nextStageNumber = 100;
         save->field_0x0.field_0x30.progress.field_0x0 = 0;
-        save->field_0x0.field_0x30.progress.field_0x4[0] = 5;
+        save->field_0x0.field_0x30.progress.field_0x4[0] = Stage::City1;
         m_prevStageNumber = -1;
         UnkObject_800BB74C *resetSave = UnkObject_800BB74C::Instance();
         resetSave->field_0x0.field_0x30.progress.field_0x64 = 5;
@@ -122,8 +122,8 @@ bool Phase::Impl::Update() {
 void Phase::Impl::QueueTransitionEvents() {
     EventMovieManager::Instance()->SetAllKinds(EVENT_MOVIE_PRE_STAGE);
     EventMovieManager::Instance()->QueueStageMovies(
-        StageInfoTable::Instance()->FindIndex(m_prevStageNumber),
-        StageInfoTable::Instance()->FindIndex(m_nextStageNumber));
+        StageInfoTable::Instance()->FindStage(m_prevStageNumber),
+        StageInfoTable::Instance()->FindStage(m_nextStageNumber));
 }
 
 bool Phase::Impl::UpdatePreEvents() {
@@ -196,21 +196,21 @@ void Phase::Impl::RequestExit() {
 bool Phase::Impl::AdvanceStage(StageBase::EndMode::Id endMode) {
     UnkObject_800BB74C *save = UnkObject_800BB74C::Instance();
     dynamic_cast<StageManager *>(m_stage.get());
-    s32 curIdx = g_gameState.currentStage.stageIndex;
-    const StageInfo *rec = StageInfoTable::Instance()->GetRecord(curIdx);
-    if ((rec->flags & StageInfo::FLAG_BOSS) != 0) {
+    Stage::Id stage = g_gameState.currentStage.stage;
+    const StageInfo *record = StageInfoTable::Instance()->GetRecord(stage);
+    if ((record->flags & StageInfo::FLAG_BOSS) != 0) {
         endMode = StageBase::EndMode::Clear;
     }
-    s32 nextIdx;
+    Stage::Id nextStage;
     switch (endMode) {
     case StageBase::EndMode::Dark:
-        nextIdx = rec->missions[MISSION_DARK].nextStage;
+        nextStage = record->missions[MISSION_DARK].nextStage;
         break;
     case StageBase::EndMode::Normal:
-        nextIdx = rec->missions[MISSION_NORMAL].nextStage;
+        nextStage = record->missions[MISSION_NORMAL].nextStage;
         break;
     case StageBase::EndMode::Hero:
-        nextIdx = rec->missions[MISSION_HERO].nextStage;
+        nextStage = record->missions[MISSION_HERO].nextStage;
         break;
     case StageBase::EndMode::Clear:
         if (g_stageSequenceArgs.m_storyStart != StageSequenceArgs::STORY_LAST) {
@@ -229,18 +229,18 @@ bool Phase::Impl::AdvanceStage(StageBase::EndMode::Id endMode) {
                 mission = MISSION_NORMAL;
                 break;
             }
-            nextIdx = rec->missions[mission].nextStage;
+            nextStage = record->missions[mission].nextStage;
         } else {
-            nextIdx = rec->missions[MISSION_HERO].nextStage;
+            nextStage = record->missions[MISSION_HERO].nextStage;
         }
         break;
     }
     m_stage.reset();
     m_prevStageNumber = m_nextStageNumber;
-    if (nextIdx == -2) {
+    if (nextStage == Stage::End) {
         m_nextStageNumber = -1;
     } else {
-        m_nextStageNumber = StageInfoTable::Instance()->GetRecord(nextIdx)->stageNumber;
+        m_nextStageNumber = StageInfoTable::Instance()->GetRecord(nextStage)->stageNumber;
     }
     return true;
 }

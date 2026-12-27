@@ -16,8 +16,8 @@ SavedataAnalyzer::StoryCheck::StoryCheck(UnkObject_800BB74C *value) {
     field_0x0 = value;
 }
 
-s32 SavedataAnalyzer::StoryCheck::fn_801AC1A4(int index) {
-    return field_0x14[index];
+s32 SavedataAnalyzer::StoryCheck::fn_801AC1A4(Stage::Id stage) {
+    return field_0x14[stage];
 }
 
 bool SavedataAnalyzer::StoryCheck::fn_801ABDB8() {
@@ -35,7 +35,7 @@ bool SavedataAnalyzer::StoryCheck::fn_801ABDB8() {
     field_0x4.clear();
     std::memset(field_0x14, 0, sizeof(field_0x14));
 
-    for (int i = 0; i < 0x3B; ++i) {
+    for (int i = 0; i < Stage::Count; ++i) {
         UnkRecord_801E5684 &record = save->field_0x0.field_0x30.field_0x78[i];
         if (record.field_0x0 != 0) {
             field_0x14[i] |= 1;
@@ -47,9 +47,10 @@ bool SavedataAnalyzer::StoryCheck::fn_801ABDB8() {
                      * it (lwz/ori/stw); initialize to 0 in portable builds. */
                     value.field_0x8 = 0;
 #endif
-                    const StageInfo *stage = StageInfoTable::Instance()->GetRecord(i);
-                    value.field_0x0 = stage->stageNumber;
-                    int next = stage->missions[j].nextStage;
+                    const StageInfo *info =
+                        StageInfoTable::Instance()->GetRecord(static_cast<Stage::Id>(i));
+                    value.field_0x0 = info->stageNumber;
+                    Stage::Id next = info->missions[j].nextStage;
                     value.field_0x4 = StageInfoTable::Instance()->GetRecord(next)->stageNumber;
                     value.field_0x8 |= 1;
 

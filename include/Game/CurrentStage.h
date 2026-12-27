@@ -2,6 +2,7 @@
 #define GAME_CURRENTSTAGE_H
 
 #include "Game/MissionType.h"
+#include "Game/StageId.h"
 #include <dolphin/types.h>
 #include "layout_check.h"
 
@@ -27,16 +28,16 @@ struct CurrentStage {
         return stageNumber;
     }
 
-    /* The index of the stage's record, which SetStage stores. Matching workaround: an inferred
-     * inline member (name inferred), of which no copy is known. The lookup of a stage's messages,
+    /* The stage itself, which SetStage stores. Matching workaround: an inferred inline member (name
+     * inferred), of which no copy is known. The lookup of a stage's messages,
      * GetStageMessageChoice, switches on it and stays a call (USA (GUPE8P) 0x802FAA68), which the
      * compiler does only to a function that contains a call that could be expanded as well. Its
      * only caller is in the same file: in the North American Xbox release (0x14D120) it takes its
      * argument in eax, which only a static function does. The stage manager's stageInitialize loads
-     * the index before it calls Instance (0x801781EC), as it does with the number. Revisit when a
+     * the stage before it calls Instance (0x801781EC), as it does with the number. Revisit when a
      * release with a copy turns up. */
-    s32 GetStageIndex() const {
-        return stageIndex;
+    Stage::Id GetStage() const {
+        return stage;
     }
 
     /* Whether play is stopped. PlayAction clears the flag, and ten other stage actions, such as the
@@ -64,15 +65,15 @@ struct CurrentStage {
     void SetSlowMotionActive(bool value);
     void SetCameraDemoActive(bool value);
     void SetChaosControlActive(bool value);
-    /* Sets the stage's number and index to -1 and clears isPlayStopped. */
+    /* Sets the stage's number to -1 and the stage to Stage::None and clears isPlayStopped. */
     void Reset();
-    /* Stores number in stageNumber and the index of the stage-table record whose number it is
-     * (FindIndex, -1 when there is none) in stageIndex. When the table address of that index is
-     * null, which it never is, it calls Reset and returns false. Otherwise it takes isBoss,
-     * isTwoPlayer, isLastBoss and isEvent from the record's flags, copies isBoss to
-     * chaosControlSlowsTime, clears isDeathDisabled, isStartEventPending, goalTouched,
-     * isChaosControlActive and isSlowMotionActive and returns true. Unchecked: for a number that no
-     * record has, the index is -1 and the flags are read from the bytes before the table. */
+    /* Stores number in stageNumber and the stage that has it (FindStage, Stage::None when there is
+     * none) in stage. When the table address of the stage's record is null, which it never is, it
+     * calls Reset and returns false. Otherwise it takes isBoss, isTwoPlayer, isLastBoss and isEvent
+     * from the record's flags, copies isBoss to chaosControlSlowsTime, clears isDeathDisabled,
+     * isStartEventPending, goalTouched, isChaosControlActive and isSlowMotionActive and returns
+     * true. Unchecked: for a number that no stage has, the flags are read from the bytes before the
+     * table. */
     bool SetStage(int number);
 
     /* The names of the members are inferred. The flags are bool: the PS2 release's SetStage
@@ -80,9 +81,8 @@ struct CurrentStage {
 
     /* The number of the stage, 100 for "City1" (see GetStageNumber). */
     /* 0x00 */ s32 stageNumber;
-    /* The index of the stage's record (see GetStageIndex). The PS2 release keeps it in one byte, so
-     * the original has an enum of the stages here. */
-    /* 0x04 */ s32 stageIndex;
+    /* The stage itself (see GetStage). */
+    /* 0x04 */ Stage::Id stage;
     /* A copy of isBoss. While it is set, Chaos Control starts the slow motion instead of moving the
      * player along the path (ChaosControl::CanInitialize). */
     /* 0x08 */ bool chaosControlSlowsTime;

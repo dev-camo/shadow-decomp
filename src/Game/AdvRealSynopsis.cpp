@@ -54,91 +54,91 @@ struct LineVoice {
 };
 CHECK_SIZEOF(LineVoice, 0xC);
 
-/* The lines of each final stage of the route (record numbers 6 to 44, see
+/* The lines of each stage that the route can have reached (Stage::Circuit to Stage::BossLast, see
  * UnkProgress_801E5040::field_0x4): up to three text ids, 0 ending the list. */
 static s16 s_routeLines[39][3] = {
-    {6373, 6374, 6375}, /* stage 6 */
-    {6373, 6374, 6375}, /* stage 7 */
-    {6373, 6374, 6375}, /* stage 8 */
-    {6376, 6377, 6378}, /* stage 9 */
-    {6376, 6377, 6378}, /* stage 10 */
-    {6376, 6377, 6378}, /* stage 11 */
-    {6379, 6380, 0},    /* stage 12 */
-    {6379, 6380, 0},    /* stage 13 */
-    {6379, 6380, 0},    /* stage 14 */
-    {6379, 6380, 0},    /* stage 15 */
-    {6379, 6380, 0},    /* stage 16 */
-    {6381, 6382, 0},    /* stage 17 */
-    {6381, 6382, 0},    /* stage 18 */
-    {6381, 6382, 0},    /* stage 19 */
-    {6381, 6382, 0},    /* stage 20 */
-    {6381, 6382, 0},    /* stage 21 */
-    {6383, 6384, 0},    /* stage 22 */
-    {6383, 6384, 0},    /* stage 23 */
-    {6383, 6384, 0},    /* stage 24 */
-    {6383, 6384, 0},    /* stage 25 */
-    {6383, 6384, 0},    /* stage 26 */
-    {0, 0, 0},          /* stage 27 */
-    {6373, 6374, 6375}, /* stage 28 */
-    {6376, 6377, 6378}, /* stage 29 */
-    {6379, 6380, 0},    /* stage 30 */
-    {6379, 6380, 0},    /* stage 31 */
-    {6379, 6380, 0},    /* stage 32 */
-    {6381, 6382, 0},    /* stage 33 */
-    {6381, 6382, 0},    /* stage 34 */
-    {6385, 0, 0},       /* stage 35 */
-    {6385, 0, 0},       /* stage 36 */
-    {6385, 0, 0},       /* stage 37 */
-    {6385, 0, 0},       /* stage 38 */
-    {6385, 0, 0},       /* stage 39 */
-    {6385, 0, 0},       /* stage 40 */
-    {6385, 0, 0},       /* stage 41 */
-    {6385, 0, 0},       /* stage 42 */
-    {6385, 0, 0},       /* stage 43 */
-    {6385, 0, 0},       /* stage 44 */
+    {6373, 6374, 6375}, /* Circuit */
+    {6373, 6374, 6375}, /* Canyon1 */
+    {6373, 6374, 6375}, /* Highway */
+    {6376, 6377, 6378}, /* HorrorCastle */
+    {6376, 6377, 6378}, /* PrisonIsland */
+    {6376, 6377, 6378}, /* Circus */
+    {6379, 6380, 0},    /* City2 */
+    {6379, 6380, 0},    /* ARKPast1 */
+    {6379, 6380, 0},    /* Canyon2 */
+    {6379, 6380, 0},    /* EWorld */
+    {6379, 6380, 0},    /* Ruins */
+    {6381, 6382, 0},    /* ARKRuins1 */
+    {6381, 6382, 0},    /* Sky */
+    {6381, 6382, 0},    /* Jungle */
+    {6381, 6382, 0},    /* Space */
+    {6381, 6382, 0},    /* ARKPast2 */
+    {6383, 6384, 0},    /* GunsBase */
+    {6383, 6384, 0},    /* DoomsBase1 */
+    {6383, 6384, 0},    /* EggmansBase */
+    {6383, 6384, 0},    /* ARKRuins2 */
+    {6383, 6384, 0},    /* DoomsBase2 */
+    {0, 0, 0},          /* DoomsCore */
+    {6373, 6374, 6375}, /* BossBK1 */
+    {6376, 6377, 6378}, /* BossEggMeka1 */
+    {6379, 6380, 0},    /* BossGUN1 */
+    {6379, 6380, 0},    /* BossEggMeka2 */
+    {6379, 6380, 0},    /* BossBK2 */
+    {6381, 6382, 0},    /* BossGUN2 */
+    {6381, 6382, 0},    /* BossEggMeka3 */
+    {6385, 0, 0},       /* BossBlack_0610 */
+    {6385, 0, 0},       /* BossSonic_0611 */
+    {6385, 0, 0},       /* BossEggmanRobbo_0612 */
+    {6385, 0, 0},       /* BossSonic_0613 */
+    {6385, 0, 0},       /* BossEggmanRobbo_0614 */
+    {6385, 0, 0},       /* BossEggmanRobbo_0615 */
+    {6385, 0, 0},       /* BossBlack_0616 */
+    {6385, 0, 0},       /* BossBlack_0617 */
+    {6385, 0, 0},       /* BossSonic_0618 */
+    {6385, 0, 0},       /* BossLast */
 };
 
-/* The lines of each stage of the route (record numbers 5 to 43). */
+/* The lines of each stage of the route (Stage::City1 to Stage::BossSonic_0618). */
 static StageLines s_stageLines[39] = {
-    {0, 0, 0, {6390, 6386, 6394, -1, -1, -1, -1, -1}},        /* stage 5 */
-    {0, 0, 1, {6438, 6442, -1, -1, -1, -1, -1, -1}},          /* stage 6 */
-    {0, 1, 2, {6418, 6414, 6422, -1, -1, -1, -1, -1}},        /* stage 7 */
-    {0, 2, 3, {-1, 6398, 6402, -1, -1, 6398, -1, 6402}},      /* stage 8 */
-    {0, 0, 4, {6462, 6458, 6466, -1, -1, 6462, 6458, 6466}},  /* stage 9 */
-    {0, 1, 5, {-1, 6486, 6482, 6490, -1, -1, -1, -1}},        /* stage 10 */
-    {0, 2, 6, {-1, -1, 6474, 6470, 6478, -1, -1, -1}},        /* stage 11 */
-    {0, 0, 7, {6406, 6410, -1, -1, -1, -1, -1, -1}},          /* stage 12 */
-    {0, 1, 8, {6518, 6514, 6522, -1, -1, 6518, 6514, 6522}},  /* stage 13 */
-    {0, 2, 9, {-1, 6430, 6426, 6434, -1, -1, -1, -1}},        /* stage 14 */
-    {0, 3, 10, {-1, -1, 6450, 6446, 6454, 6450, 6446, 6454}}, /* stage 15 */
-    {0, 4, 11, {-1, -1, -1, 6494, 6498, 6494, -1, 6498}},     /* stage 16 */
-    {0, 0, 12, {6530, 6526, -1, -1, -1, 6530, 6526, -1}},     /* stage 17 */
-    {0, 1, 13, {6564, 6560, 6568, -1, -1, -1, -1, -1}},       /* stage 18 */
-    {0, 2, 14, {-1, 6506, 6502, 6510, -1, 6506, 6502, 6510}}, /* stage 19 */
-    {0, 3, 15, {-1, -1, 6538, 6534, 6542, -1, -1, -1}},       /* stage 20 */
-    {0, 4, 16, {-1, -1, -1, 6546, 6550, -1, -1, -1}},         /* stage 21 */
-    {0, 0, 17, {-1, -1, -1, -1, -1, 6572, -1, 6575}},         /* stage 22 */
-    {0, 1, 18, {-1, -1, -1, -1, -1, 6584, -1, 6587}},         /* stage 23 */
-    {0, 2, 19, {-1, -1, -1, -1, -1, 6578, -1, 6581}},         /* stage 24 */
-    {0, 3, 20, {-1, -1, -1, -1, -1, 6554, -1, 6557}},         /* stage 25 */
-    {0, 4, 21, {-1, -1, -1, -1, -1, 6590, -1, 6593}},         /* stage 26 */
-    {0, 0, -1, {-1, -1, -1, -1, -1, -1, -1, -1}},             /* stage 27 */
-    {1, 0, 3, {6596, -1, -1, -1, -1, -1, -1, -1}},            /* stage 28 */
-    {1, 0, 4, {6604, -1, -1, -1, -1, -1, -1, -1}},            /* stage 29 */
-    {1, 0, 8, {6616, -1, -1, -1, -1, -1, -1, -1}},            /* stage 30 */
-    {1, 0, 10, {6608, -1, -1, -1, -1, -1, -1, -1}},           /* stage 31 */
-    {1, 0, 11, {6600, -1, -1, -1, -1, -1, -1, -1}},           /* stage 32 */
-    {1, 0, 12, {6620, -1, -1, -1, -1, -1, -1, -1}},           /* stage 33 */
-    {1, 0, 14, {6612, -1, -1, -1, -1, -1, -1, -1}},           /* stage 34 */
-    {1, 0, -1, {-1, -1, -1, -1, -1, -1, -1, -1}},             /* stage 35 */
-    {1, 0, -1, {-1, -1, -1, -1, -1, -1, -1, -1}},             /* stage 36 */
-    {1, 0, -1, {-1, -1, -1, -1, -1, -1, -1, -1}},             /* stage 37 */
-    {1, 0, -1, {-1, -1, -1, -1, -1, -1, -1, -1}},             /* stage 38 */
-    {1, 0, -1, {-1, -1, -1, -1, -1, -1, -1, -1}},             /* stage 39 */
-    {1, 0, -1, {-1, -1, -1, -1, -1, -1, -1, -1}},             /* stage 40 */
-    {1, 0, -1, {-1, -1, -1, -1, -1, -1, -1, -1}},             /* stage 41 */
-    {1, 0, -1, {-1, -1, -1, -1, -1, -1, -1, -1}},             /* stage 42 */
-    {1, 0, -1, {-1, -1, -1, -1, -1, -1, -1, -1}},             /* stage 43 */
+    {0, 0, 0, {6390, 6386, 6394, -1, -1, -1, -1, -1}},        /* City1 */
+    {0, 0, 1, {6438, 6442, -1, -1, -1, -1, -1, -1}},          /* Circuit */
+    {0, 1, 2, {6418, 6414, 6422, -1, -1, -1, -1, -1}},        /* Canyon1 */
+    {0, 2, 3, {-1, 6398, 6402, -1, -1, 6398, -1, 6402}},      /* Highway */
+    {0, 0, 4, {6462, 6458, 6466, -1, -1, 6462, 6458, 6466}},  /* HorrorCastle */
+    {0, 1, 5, {-1, 6486, 6482, 6490, -1, -1, -1, -1}},        /* PrisonIsland */
+    {0, 2, 6, {-1, -1, 6474, 6470, 6478, -1, -1, -1}},        /* Circus */
+    {0, 0, 7, {6406, 6410, -1, -1, -1, -1, -1, -1}},          /* City2 */
+    {0, 1, 8, {6518, 6514, 6522, -1, -1, 6518, 6514, 6522}},  /* ARKPast1 */
+    {0, 2, 9, {-1, 6430, 6426, 6434, -1, -1, -1, -1}},        /* Canyon2 */
+    {0, 3, 10, {-1, -1, 6450, 6446, 6454, 6450, 6446, 6454}}, /* EWorld */
+    {0, 4, 11, {-1, -1, -1, 6494, 6498, 6494, -1, 6498}},     /* Ruins */
+    {0, 0, 12, {6530, 6526, -1, -1, -1, 6530, 6526, -1}},     /* ARKRuins1 */
+    {0, 1, 13, {6564, 6560, 6568, -1, -1, -1, -1, -1}},       /* Sky */
+    {0, 2, 14, {-1, 6506, 6502, 6510, -1, 6506, 6502, 6510}}, /* Jungle */
+    {0, 3, 15, {-1, -1, 6538, 6534, 6542, -1, -1, -1}},       /* Space */
+    {0, 4, 16, {-1, -1, -1, 6546, 6550, -1, -1, -1}},         /* ARKPast2 */
+    {0, 0, 17, {-1, -1, -1, -1, -1, 6572, -1, 6575}},         /* GunsBase */
+    {0, 1, 18, {-1, -1, -1, -1, -1, 6584, -1, 6587}},         /* DoomsBase1 */
+    {0, 2, 19, {-1, -1, -1, -1, -1, 6578, -1, 6581}},         /* EggmansBase */
+    {0, 3, 20, {-1, -1, -1, -1, -1, 6554, -1, 6557}},         /* ARKRuins2 */
+    {0, 4, 21, {-1, -1, -1, -1, -1, 6590, -1, 6593}},         /* DoomsBase2 */
+    {0, 0, -1, {-1, -1, -1, -1, -1, -1, -1, -1}},             /* DoomsCore */
+    {1, 0, 3, {6596, -1, -1, -1, -1, -1, -1, -1}},            /* BossBK1 */
+    {1, 0, 4, {6604, -1, -1, -1, -1, -1, -1, -1}},            /* BossEggMeka1 */
+    {1, 0, 8, {6616, -1, -1, -1, -1, -1, -1, -1}},            /* BossGUN1 */
+    {1, 0, 10, {6608, -1, -1, -1, -1, -1, -1, -1}},           /* BossEggMeka2 */
+    {1, 0, 11, {6600, -1, -1, -1, -1, -1, -1, -1}},           /* BossBK2 */
+    {1, 0, 12, {6620, -1, -1, -1, -1, -1, -1, -1}},           /* BossGUN2 */
+    {1, 0, 14, {6612, -1, -1, -1, -1, -1, -1, -1}},           /* BossEggMeka3 */
+    {1, 0, -1, {-1, -1, -1, -1, -1, -1, -1, -1}},             /* BossBlack_0610 */
+    {1, 0, -1, {-1, -1, -1, -1, -1, -1, -1, -1}},             /* BossSonic_0611 */
+    {1, 0, -1, {-1, -1, -1, -1, -1, -1, -1, -1}},             /* BossEggmanRobbo_0612 */
+    {1, 0, -1, {-1, -1, -1, -1, -1, -1, -1, -1}},             /* BossSonic_0613 */
+    {1, 0, -1, {-1, -1, -1, -1, -1, -1, -1, -1}},             /* BossEggmanRobbo_0614 */
+    {1, 0, -1, {-1, -1, -1, -1, -1, -1, -1, -1}},             /* BossEggmanRobbo_0615 */
+    {1, 0, -1, {-1, -1, -1, -1, -1, -1, -1, -1}},             /* BossBlack_0616 */
+    {1, 0, -1, {-1, -1, -1, -1, -1, -1, -1, -1}},             /* BossBlack_0617 */
+    {1, 0, -1, {-1, -1, -1, -1, -1, -1, -1, -1}},             /* BossSonic_0618 */
 };
 
 /* The voice and durations of each text id from 6373 (kFirstLine) on. */
@@ -672,12 +672,13 @@ void Phase::phaseImpl::UpdateBackground() {
  * final stage). Then sets the scroll speed so that the lines take the sum of their durations (plus
  * 0.5 s each) to scroll their total spacing plus 280.
  *
- * Unchecked contract: n must be 0 to 23 (field_0x4 has 24 entries), and field_0x4[n] must be 6 to
- * 43 (it indexes both tables) but not 27: that row has no lines, so no node is added before the
- * spacing store for i == 0 writes through the null m_tail (for every n, before the previous stages
- * are read). The record numbers before it must be 5 to 43. Every selected lines entry must not be
- * -1 (that text id indexes s_lineVoices far before its start); for the lastEndMode + 2 case this
- * needs lastEndMode 0 to 5. */
+ * Unchecked contract: n must be 0 to 23 (field_0x4 has 24 entries), and field_0x4[n] must be one of
+ * Stage::Circuit to Stage::BossSonic_0618 (it indexes both tables) but not Stage::DoomsCore: that
+ * row has no lines, so no node is added before the spacing store for i == 0 writes through the null
+ * m_tail (for every n, before the previous stages are read). The stages before it must be
+ * Stage::City1 to Stage::BossSonic_0618. Every selected lines entry must not be -1 (that text id
+ * indexes s_lineVoices far before its start); for the lastEndMode + 2 case this needs lastEndMode 0
+ * to 5. */
 void Phase::phaseImpl::BuildLines() {
     UnkObject_800BB74C *save = UnkObject_800BB74C::Instance();
     int language = 0;
@@ -688,9 +689,9 @@ void Phase::phaseImpl::BuildLines() {
     s32 finalStage = save->field_0x0.field_0x30.progress
                          .field_0x4[save->field_0x0.field_0x30.progress.field_0x0];
     for (int i = 0; i < 3; ++i) {
-        if (s_routeLines[finalStage - 6][i] != 0) {
+        if (s_routeLines[finalStage - Stage::Circuit][i] != 0) {
             AppendNode();
-            m_tail->line = s_routeLines[finalStage - 6][i];
+            m_tail->line = s_routeLines[finalStage - Stage::Circuit][i];
             m_tail->pattern = 22;
             m_tail->voice = s_lineVoices[m_tail->line - kFirstLine].voice;
             m_tail->duration = s_lineVoices[m_tail->line - kFirstLine].duration[language];
@@ -709,8 +710,8 @@ void Phase::phaseImpl::BuildLines() {
             ++i;
             continue;
         }
-        int index = save->field_0x0.field_0x30.progress.field_0x4[i] - 5;
-        int nextIndex = save->field_0x0.field_0x30.progress.field_0x4[i + 1] - 5;
+        int index = save->field_0x0.field_0x30.progress.field_0x4[i] - Stage::City1;
+        int nextIndex = save->field_0x0.field_0x30.progress.field_0x4[i + 1] - Stage::City1;
         int first;
         if (s_stageLines[index].fixed) {
             first = s_stageLines[index].lines[0];
@@ -719,7 +720,7 @@ void Phase::phaseImpl::BuildLines() {
                 first =
                     s_stageLines[index].lines[save->field_0x0.field_0x30.progress.lastEndMode + 2];
             } else {
-                int afterNext = save->field_0x0.field_0x30.progress.field_0x4[i + 2] - 5;
+                int afterNext = save->field_0x0.field_0x30.progress.field_0x4[i + 2] - Stage::City1;
                 first = s_stageLines[index].lines[s_stageLines[afterNext].branch];
             }
         } else {

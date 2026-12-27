@@ -25,22 +25,22 @@ void MissionManagerTask::Update(float dt) {
 
 } // namespace Mission
 
-MissionManager::MissionManager() : field_0x0(0), field_0x4(-1), m_selected(MISSION_NORMAL) {}
+MissionManager::MissionManager() : field_0x0(0), m_stage(Stage::None), m_selected(MISSION_NORMAL) {}
 
 MissionManager::~MissionManager() {}
 
-void MissionManager::Initialize(Task *parent, int stageIndex) {
-    field_0x4 = stageIndex;
+void MissionManager::Initialize(Task *parent, Stage::Id stage) {
+    m_stage = stage;
     m_savedSelected = MISSION_NORMAL;
     m_selected = MISSION_NORMAL;
     fn_8016DE3C(m_selected);
 
     if (g_gameState.sequence.isHardMode) {
         field_0x8[MISSION_NORMAL] = field_0x30.fn_8016B384(
-            StageInfoTable::Instance()->GetRecord(stageIndex)->hardMissionId, MISSION_NORMAL);
+            StageInfoTable::Instance()->GetRecord(stage)->hardMissionId, MISSION_NORMAL);
     } else {
         for (int i = 0; i < 3; i++) {
-            s32 id = StageInfoTable::Instance()->GetMissionId(field_0x4, i);
+            s32 id = StageInfoTable::Instance()->GetMissionId(m_stage, i);
             field_0x8[i] = field_0x30.fn_8016B384(id, i);
         }
     }
@@ -219,7 +219,7 @@ void MissionManager::fn_8016D974(float dt) {
 }
 
 void MissionManager::fn_8016D89C() {
-    field_0x4 = -1;
+    m_stage = Stage::None;
     for (int i = 0; i < 3; i++) {
         field_0x8[i].reset();
     }

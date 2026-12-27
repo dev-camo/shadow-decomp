@@ -8,6 +8,7 @@
 #include "Game/Singleton.h"
 #include "Game/BuildSettings.h"
 #include "Game/MissionType.h"
+#include "Game/StageId.h"
 #include "Game/Geometry.h"
 #include "boost/function.hpp"
 #include "layout_check.h"
@@ -36,11 +37,10 @@ struct UnkPoint_800CBAA4 {
 };
 CHECK_SIZEOF(UnkPoint_800CBAA4, 0x1C);
 
-/* One of the 59 0xC0-byte records at 0x10 of TGameDefaultParam (placeholder name, after the
- * function that its constructor fn_801E0910 passes to __construct_array for them): the values that
- * a "[name]" section of the parameter file sets for the stage record of that name (the record at
- * the same index of the stage table). The .CEN reader indexes the records with
- * g_gameState.currentStage.stageIndex. */
+/* The parameters of one stage, a record of 0xC0 bytes at 0x10 of TGameDefaultParam (placeholder
+ * name, after the function that its constructor fn_801E0910 passes to __construct_array for the
+ * records): the values that a "[name]" section of the parameter file sets for the stage of that
+ * name (StageInfo::name). The .CEN reader takes the current stage's record. */
 struct UnkRecord_801E1A24 {
     /* 0x00 */ UnkStart_801E1A68 starts[2];
     /* The reader takes the element of the cleared mission or MISSION_NORMAL's. */
@@ -67,13 +67,13 @@ CHECK_SIZEOF(UnkKey_801E19AC, 0x10);
 /* TGameDefaultParam (class name from the boost::bind type name that its constructor's function
  * objects record): the reader of the game's parameter files.
  *
- * LoadFile reads the file line by line. A line that starts with '[' selects the stage record
- * of that name ("[ALL]" selects none); any other line that does not start with '#' and contains
- * one of the 27 key names calls that key's handler, which reads the text after the line's first
- * ':'. The handlers that set a stage record do nothing when no record is selected, and CHECKSIZE
- * only works when none is. Method names are inferred from the implementations and registered key
- * strings; each handler's comment in Game/fn_801DED34.cpp gives its key. The handlers' parameter
- * is the object itself (the function objects pass it) and is not read. */
+ * LoadFile reads the file line by line. A line that starts with '[' selects the record of the stage
+ * of that name ("[ALL]" selects none); any other line that does not start with '#' and contains one
+ * of the 27 key names calls that key's handler, which reads the text after the line's first ':'.
+ * The handlers that set a stage record do nothing when no record is selected, and CHECKSIZE only
+ * works when none is. Method names are inferred from the implementations and registered key
+ * strings; each handler's comment in Game/fn_801DED34.cpp gives its key. The handlers' parameter is
+ * the object itself (the function objects pass it) and is not read. */
 class TGameDefaultParam : public Sonicteam::System::Singleton<TGameDefaultParam> {
   public:
     TGameDefaultParam();
@@ -134,8 +134,9 @@ class TGameDefaultParam : public Sonicteam::System::Singleton<TGameDefaultParam>
     /* 0x000D */ bool field_0xD;
     /* 0x000E */ bool field_0xE;
     /* 0x000F */ bool field_0xF;
-    /* 0x0010 */ UnkRecord_801E1A24 field_0x10[59];
-    /* The index of the selected record, -1 for none. */
+    /* 0x0010 */ UnkRecord_801E1A24 field_0x10[Stage::Count];
+    /* The Stage::Id of the selected record, -1 for none. The original has an integer: the PS2
+     * release (SLUS-21261) stores a word (0x2CA91C and 0x2CA9BC). */
     /* 0x2C50 */ s32 field_0x2C50;
     /* 0x2C54 */ UnkKey_801E19AC field_0x2C54[27];
     /* The current line of the file while LoadFile reads it. */

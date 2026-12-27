@@ -20,8 +20,8 @@ namespace PlayStory {
  *   2.
  * - 2: polls StageRouteDisplay until completion, then launches StageManager(m_nextStageNumber,
  *   false) and enters state 3.
- * - 3: polls StageManager; on stage completion (EndMode::Dark, Normal, Hero and Clear), computes
- *   the next stage from the stage table and enters state 4; any other end mode except
+ * - 3: polls StageManager; on stage completion (EndMode::Dark, Normal, Hero and Clear), takes the
+ *   next stage from the table of the stages and enters state 4; any other end mode except
  *   EndMode::Running ends the sequence.
  * - 4: plays post-stage events/movies (EVENT_MOVIE_POST_STAGE); once drained, enters state 0 if
  *   another stage follows (m_nextStageNumber >= 0), or launches StageStaffroll and enters state 5
@@ -36,13 +36,13 @@ namespace PlayStory {
  * - Constructor requires UnkObject_800BB74C::Instance() non-null and
  *   g_stageSequenceArgs.m_storyStart to be STORY_NEW, STORY_CONTINUE, or STORY_LAST (Impl::Impl()
  *   assigns m_prevStageNumber and m_nextStageNumber only for those three values, and state 0 reads
- *   them immediately). For STORY_CONTINUE, story->field_0x0 must be in 1..0x17 and both indexed
- *   stage records must be in 0..0x3A.
+ *   them immediately). For STORY_CONTINUE, story->field_0x0 must be in 1..0x17, and the entries of
+ *   story->field_0x4 at it and before it must be stages (GetRecord does not check them).
  * - RequestExit() dereferences m_impl and m_stage directly without null checks, even though
  *   construction and several transitions leave m_stage empty; callers may invoke RequestExit() only
  *   while m_stage holds a live stage, movie, route display, or staffroll.
- * - AdvanceStage requires g_gameState.currentStage.stageIndex in 0..0x3A and any non-(-2) next
- *   stage index in 0..0x3A.
+ * - AdvanceStage requires g_gameState.currentStage.stage to be a stage, not Stage::None (GetRecord
+ *   does not check it).
  * - SelectStaffroll requires UnkObject_800BB74C::Instance() non-null and routeId in 0..325 when
  *   m_storyStart != STORY_LAST. For a normal route (m_storyStart != STORY_LAST), SelectStaffroll
  *   calls Set(ending) on the save data's 16-bit ending-flags word BEFORE testing whether that

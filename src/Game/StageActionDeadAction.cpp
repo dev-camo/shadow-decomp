@@ -20,8 +20,7 @@ DeadAction::DeadAction() : m_state(0) {
 DeadAction::~DeadAction() {}
 
 void DeadAction::Update() {
-    const StageInfo *record =
-        StageInfoTable::Instance()->GetRecord(g_gameState.currentStage.stageIndex);
+    const StageInfo *record = StageInfoTable::Instance()->GetRecord(g_gameState.currentStage.stage);
     if (record != 0 && (record->flags & StageInfo::FLAG_TWO_PLAYER) != 0) {
         StageActionManager::Instance()->ChangeEntry(StageAction::Result2P, true);
         return;
