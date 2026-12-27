@@ -10,19 +10,19 @@
 class Task;
 class SetAdapter;
 
-/* BkWingLargeBase's placement parameters (placeholder type name): the shared flyer layout and one
- * more word. BkWingLargeBase copies 0x3C bytes of placement data into it and passes it to
- * FlyerCommonBase::fn_80193790. */
-struct UnkBkWingLargeSetData_80190770 : public UnkFlyerSetData_801907A8 {
+/* BK_WINGLARGE adds the hexadecimal parameter "Type" to the common flyer
+ * parameters. BkWingLargeBase copies 0x3C bytes. The type name is inferred. */
+struct BkWingLargeSetData : public UnkFlyerSetData_801907A8 {
     /* Defined in the class: the DOL keeps a copy (0x80190770 in USA (GUPE8P), 0x80190AE8 in Japan
      * (GUPJ8P), 0x80190B24 in PAL (GUPP8P)) after its only caller (0x80190714, USA), followed by
      * the weak copy of the shared constructor it calls. */
-    UnkBkWingLargeSetData_80190770() : field_0x38(0) {}
+    BkWingLargeSetData() : type(0) {}
 
-    /* BkWingLargeAI tests its low four bits and the four bits above them. */
-    /* 0x38 */ unsigned int field_0x38;
+    /* The low nibble enables DeadToAirWing when nonzero. Bits 4-7 select
+     * AirWing when zero and AirBolt otherwise, both for the model and the vehicle. */
+    /* 0x38 */ unsigned int type;
 };
-CHECK_SIZEOF(UnkBkWingLargeSetData_80190770, 0x3C);
+CHECK_SIZEOF(BkWingLargeSetData, 0x3C);
 
 /* Original RTTI name; EnemyTemplate<BkWingLargeBase, BkWingLargeAI> combines it with
  * BkWingLargeAI, whose constructor casts the enemy's display component to it. Only the destructor
@@ -62,7 +62,7 @@ class BkWingLargeBase : public FlyerCommonBase {
     virtual bool fn_8019B40C(UnkEnemyDispEvent_8019B40C *event);
     virtual float fn_8019B4E0() const;
 
-    /* 0x310 */ UnkBkWingLargeSetData_80190770 m_setData;
+    /* 0x310 */ BkWingLargeSetData m_setData;
     /* The wing sound, played while the byte at 0x30C is set. */
     /* 0x34C */ AudioLoopHandle m_wingSound;
 };
