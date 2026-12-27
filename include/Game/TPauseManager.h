@@ -134,8 +134,7 @@ class TPauseManager : public Task, public HandleUser {
      * StageAction::Restart and returns 1 for the answer 2, returns 2 for the answer 1 and 0
      * otherwise. */
     int fn_801E31E8();
-    /* True when field_0x4D is set and bit 0x10 of the word at 0x8 of the first pad's element is
-     * set. */
+    /* True when field_0x4D is set and bit 0x10 of the first user pad's pressed word is set. */
     bool fn_801E3260();
     /* Unless g_gameState.sequence.isHardMode is set, reads field_0x48 of the stage record
      * FindRecord returns for -1; when that field is positive, calls fn_801FABE4 and then passes the
@@ -151,13 +150,12 @@ class TPauseManager : public Task, public HandleUser {
     int fn_801E3404();
     /* Returns -1 unless the running stage action is StageAction::Play, no action is requested,
      * fn_80044E10 returns STATE_CLEAR and the menu is not disabled. Then it returns 0 when
-     * field_0x4D is set and bit 0x400 of the first pad's word at 0x8 is set, 1 when
-     * g_gameState.currentStage.isTwoPlayer and field_0x4D are set and that bit of the second pad's
-     * word is set, otherwise field_0x54 when it is not negative, or -1. */
+     * field_0x4D is set and bit 0x400 of the first user pad's pressed word is set, 1 when
+     * g_gameState.currentStage.isTwoPlayer and field_0x4D are set and that bit of the second user
+     * pad's pressed word is set, otherwise field_0x54 when it is not negative, or -1. */
     int fn_801E3A28();
     /* Under the same conditions as fn_801E3A28's first checks, stores in field_0x54 1 when pad
-     * equals the second pad's index (word 1 of UnkObject_80051734's field_0x11C) and 0
-     * otherwise. */
+     * equals the second user pad's index (UnkObject_80051734::m_userPads[1]) and 0 otherwise. */
     void fn_801E3B40(u32 pad);
     /* Does what m_request asks for (TaskManager::Pause or Resume) and clears it. */
     void fn_801E3EC4();
@@ -189,8 +187,8 @@ class TPauseManager : public Task, public HandleUser {
      * leaves it unchanged. fn_801E3404, fn_801E3A28 and fn_801E3260 read input only while it is
      * set. */
     /* 0x4D */ u8 field_0x4D;
-    /* The pad index (an element index of UnkObject_80051734) of the menu: Update copies word 0 or
-     * 1 of that object's field_0x11C here while the menu is open. */
+    /* The pad index (an element index of UnkObject_80051734) of the menu: Update copies
+     * m_userPads[0] or [1] here while the menu is open. */
     /* 0x50 */ u32 field_0x50;
     /* fn_801E3B40 stores 1 or 0 here; fn_801E3A28 returns it when it is not negative, and Update
      * stores -1 at the end of each frame it runs the state machine. */

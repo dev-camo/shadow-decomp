@@ -70,7 +70,7 @@ Implementor::~Implementor() {}
 bool Implementor::Read(KeyboardSample *samples, unsigned int count) {
     Fn8040DB6CEntry *entry = fn_80009208()->GetEntry(m_pad);
     if (entry) {
-        unsigned int flags = entry->state.flags;
+        unsigned int flags = entry->state.held;
         std::memset(m_sample.keys, 0, sizeof(m_sample.keys));
         m_sample.count = 0;
         m_sample.mask = 0;

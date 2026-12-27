@@ -23,11 +23,10 @@ CameraModeTestPlayerNoRot::CameraModeTestPlayerNoRot(const UnkCameraModeParams_8
 CameraModeTestPlayerNoRot::~CameraModeTestPlayerNoRot() {}
 
 /* Does nothing unless the character info that PlayerManager::GetPlayerByUser returns for the word
- * at 0xA0 locks to a non-null pointer. Then, with "target" for its position and "element" for the
- * first element of fn_80051734's object, it places the start point at the target plus field_0xAC
- * and:
+ * at 0xA0 locks to a non-null pointer. Then, with "target" for its position and "element" for
+ * m_states[0] of fn_80051734's object, it places the start point at the target plus field_0xAC and:
  * - turns it about the target at the same distance: to the pitch and yaw of the start point minus
- *   the target (GetAngleXY) plus twice element.field_0x20 and element.field_0x1C, as degrees, with
+ *   the target (GetAngleXY) plus twice element.substick.y and element.substick.x, as degrees, with
  *   the pitch at least -89.9 degrees;
  * - clamps its height over the target to 0 to 60;
  * - stores in the mode the start point and, as the end point, the start point minus its horizontal
@@ -49,8 +48,8 @@ void CameraModeTestPlayerNoRot::UnkSlot1(SonicteamUSA::System::Camera::CameraReq
 
         start = target + field_0xAC;
 
-        float turnY = UnkObjectSingleton_80051734::Instance()->field_0x28[0].field_0x1C.x;
-        float turnX = UnkObjectSingleton_80051734::Instance()->field_0x28[0].field_0x1C.y;
+        float turnY = UnkObjectSingleton_80051734::Instance()->m_states[0].substick.x;
+        float turnX = UnkObjectSingleton_80051734::Instance()->m_states[0].substick.y;
         Matrix34 matrix(g_identityMatrix);
         Vector3 offset(start - target);
         UnkRotation3 angles;

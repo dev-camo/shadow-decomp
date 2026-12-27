@@ -251,7 +251,7 @@ void TPjsEventActionScene::Update(float dt) {
             field_0x34 = 0.0f;
         } else if ((Singleton<UnkObject_80051734, CreateStatic<UnkObject_80051734> >::Instance()
                         ->GetElement(0)
-                        .field_0x8 &
+                        .pressed &
                     1) == 1) {
             field_0x3C = field_0x34;
         }

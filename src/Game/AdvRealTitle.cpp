@@ -454,7 +454,7 @@ void Phase::phaseImpl::UpdateHardMode() {
             m_restart = false;
             m_step = STEP_2;
             Singleton<UnkObject_80051734, CreateStatic<UnkObject_80051734> >::Instance()
-                ->SetCopiedState(GetLastDecidePad());
+                ->SetUserPad(GetLastDecidePad());
         } else if (IsMenuButtonPressed(MENU_BUTTON_CANCEL, 4)) {
             m_tours.GetTour(s_sceneNames[1])->fn_8003DA58("HardClose", 1);
             m_nextState = STATE_ONE_PLAYER;
@@ -614,15 +614,15 @@ void Phase::phaseImpl::RefreshHardModeNodes() {
     }
 }
 
-/* Returns whether both pad entries of field_0x20 of UnkObject_80051734 are set and their
- * field_0x28 is not 1 (name inferred). */
+/* Returns whether both pad entries of m_entries of UnkObject_80051734 are set and their
+ * status is not 1 (name inferred). */
 bool Phase::phaseImpl::HasTwoPads() {
     unsigned int count = 0;
     for (unsigned int i = 0; i < 2; i++) {
         Fn8040DB6CEntry *entry =
             Singleton<UnkObject_80051734, CreateStatic<UnkObject_80051734> >::Instance()
-                ->field_0x20[i];
-        if (entry != NULL && entry->field_0x28 != 1) {
+                ->m_entries[i];
+        if (entry != NULL && entry->status != 1) {
             count++;
         }
     }

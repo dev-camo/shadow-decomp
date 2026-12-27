@@ -356,7 +356,7 @@ void Phase::phaseImpl::UpdateSelect() {
                 StartSelectedStage();
                 ChangeState(STATE_START_STAGE, true);
                 Singleton<UnkObject_80051734, CreateStatic<UnkObject_80051734> >::Instance()
-                    ->SetCopiedState(GetLastDecidePad());
+                    ->SetUserPad(GetLastDecidePad());
             } else if (IsMenuButtonPressed(MENU_BUTTON_CANCEL, 4)) {
                 m_step = STEP_3;
                 m_tours.GetTour(s_tourNames[0])->fn_8003DA58("SelectClose", 1);

@@ -177,12 +177,12 @@ void TStageKeyNoInput::Update(float dt) {
         return;
     }
     if (m_delayFrames == 0) {
-        if ((UnkObjectSingleton_80051734::Instance()->GetElement(4).flags & 1) != 1 &&
-            (UnkObjectSingleton_80051734::Instance()->GetElement(4).flags & 2) != 2 &&
-            (UnkObjectSingleton_80051734::Instance()->GetElement(4).flags & 8) != 8 &&
-            (UnkObjectSingleton_80051734::Instance()->GetElement(4).flags & 0x10) != 0x10 &&
-            0.0f == UnkObjectSingleton_80051734::Instance()->GetElement(4).field_0x10.x &&
-            0.0f == UnkObjectSingleton_80051734::Instance()->GetElement(4).field_0x10.y) {
+        if ((UnkObjectSingleton_80051734::Instance()->GetElement(4).held & 1) != 1 &&
+            (UnkObjectSingleton_80051734::Instance()->GetElement(4).held & 2) != 2 &&
+            (UnkObjectSingleton_80051734::Instance()->GetElement(4).held & 8) != 8 &&
+            (UnkObjectSingleton_80051734::Instance()->GetElement(4).held & 0x10) != 0x10 &&
+            0.0f == UnkObjectSingleton_80051734::Instance()->GetElement(4).stick.x &&
+            0.0f == UnkObjectSingleton_80051734::Instance()->GetElement(4).stick.y) {
             m_elapsed += dt;
             if (m_elapsed >= m_timeout) {
                 UnkManager_80074470 *manager = UnkManager_80074470::Instance();

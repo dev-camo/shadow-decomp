@@ -12,43 +12,43 @@ void UnkEntryArray_8040DC5C::Update() {
         for (unsigned int i = 0; i < m_count; ++i) {
             Fn8040DB6CEntry &entry = m_entries[i];
             PadSample &sample = samples[i];
-            int previous = entry.field_0x28;
+            int previous = entry.status;
             switch (sample.status) {
             case 0: {
-                entry.field_0x28 = sample.status;
+                entry.status = sample.status;
                 unsigned int buttons = sample.buttons;
-                unsigned int old = entry.state.flags;
-                entry.state.flags = buttons;
-                entry.state.field_0x4 = ~buttons;
+                unsigned int old = entry.state.held;
+                entry.state.held = buttons;
+                entry.state.notHeld = ~buttons;
                 if (previous != 0) {
-                    entry.state.field_0x8 = entry.state.field_0xC = 0;
+                    entry.state.pressed = entry.state.released = 0;
                 } else {
-                    entry.state.field_0x8 = buttons & (old ^ buttons);
-                    entry.state.field_0xC = old & (old ^ buttons);
+                    entry.state.pressed = buttons & (old ^ buttons);
+                    entry.state.released = old & (old ^ buttons);
                 }
-                entry.state.field_0x10.raw[0] = sample.stick[0];
-                entry.state.field_0x10.raw[1] = sample.stick[1];
-                entry.state.field_0x1C.raw[0] = sample.substick[0];
-                entry.state.field_0x1C.raw[1] = sample.substick[1];
+                entry.state.stick.raw[0] = sample.stick[0];
+                entry.state.stick.raw[1] = sample.stick[1];
+                entry.state.substick.raw[0] = sample.substick[0];
+                entry.state.substick.raw[1] = sample.substick[1];
                 PadLimits limits;
                 m_manager->GetLimits(i, &limits);
-                NormalizeStick(&entry.state.field_0x10, limits.deadZone[0], limits.range[0]);
-                NormalizeStick(&entry.state.field_0x1C, limits.deadZone[1], limits.range[1]);
+                NormalizeStick(&entry.state.stick, limits.deadZone[0], limits.range[0]);
+                NormalizeStick(&entry.state.substick, limits.deadZone[1], limits.range[1]);
                 break;
             }
             case 2:
                 // Reuse the entire state, including the edge masks.
-                entry.field_0x28 = 0;
+                entry.status = 0;
                 break;
             case 3:
                 // Keep the levels and clear both edge masks.
-                entry.field_0x28 = sample.status;
-                entry.state.field_0x8 = entry.state.field_0xC = 0;
+                entry.status = sample.status;
+                entry.state.pressed = entry.state.released = 0;
                 break;
             default:
                 /* Read through the array, not the reference: the original loads the status
                  * again here, while cases 0 and 3 store the value the switch compared. */
-                entry.field_0x28 = samples[i].status;
+                entry.status = samples[i].status;
                 entry.state.Reset();
                 break;
             }

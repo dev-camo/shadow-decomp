@@ -93,17 +93,17 @@ bool phaseImpl::Update() {
 
     switch (m_state) {
     case 0:
-        if (IsPadUp(UnkObjectSingleton_80051734::Instance()->field_0x28[0].field_0x8)) {
+        if (IsPadUp(UnkObjectSingleton_80051734::Instance()->m_states[0].pressed)) {
             m_selectedIndex--;
             if (m_selectedIndex < 0) {
                 m_selectedIndex = 0;
             }
-        } else if (IsPadDown(UnkObjectSingleton_80051734::Instance()->field_0x28[0].field_0x8)) {
+        } else if (IsPadDown(UnkObjectSingleton_80051734::Instance()->m_states[0].pressed)) {
             m_selectedIndex++;
             if (m_selectedIndex >= m_movieCount) {
                 m_selectedIndex = m_movieCount - 1;
             }
-        } else if ((UnkObjectSingleton_80051734::Instance()->field_0x28[0].field_0x8 & 0x400) ==
+        } else if ((UnkObjectSingleton_80051734::Instance()->m_states[0].pressed & 0x400) ==
                    0x400) {
             m_stage = boost::shared_ptr<StageBase::Base>(
                 new StageMovie(m_movieNames[m_selectedIndex].c_str()));

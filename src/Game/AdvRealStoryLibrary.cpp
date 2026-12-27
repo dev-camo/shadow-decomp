@@ -238,14 +238,14 @@ void Phase::phaseImpl::UpdateMenu() {
                 m_step = STEP_0;
                 AudioManager::Instance()->Play(0xE003, 0, NULL);
                 Singleton<UnkObject_80051734, CreateStatic<UnkObject_80051734> >::Instance()
-                    ->SetCopiedState(GetLastDecidePad());
+                    ->SetUserPad(GetLastDecidePad());
                 break;
             case 1:
                 m_state = STATE_CONTINUE;
                 m_step = STEP_0;
                 AudioManager::Instance()->Play(0xE003, 0, NULL);
                 Singleton<UnkObject_80051734, CreateStatic<UnkObject_80051734> >::Instance()
-                    ->SetCopiedState(GetLastDecidePad());
+                    ->SetUserPad(GetLastDecidePad());
                 break;
             case 2:
                 SetupLibraryStory();
@@ -259,7 +259,7 @@ void Phase::phaseImpl::UpdateMenu() {
                 m_step = STEP_0;
                 AudioManager::Instance()->Play(0xE003, 0, NULL);
                 Singleton<UnkObject_80051734, CreateStatic<UnkObject_80051734> >::Instance()
-                    ->SetCopiedState(GetLastDecidePad());
+                    ->SetUserPad(GetLastDecidePad());
                 break;
             }
         } else if (IsMenuButtonPressed(MENU_BUTTON_CANCEL, 4)) {
@@ -327,7 +327,7 @@ void Phase::phaseImpl::UpdateLibrary() {
             m_step = STEP_0;
             AudioManager::Instance()->Play(0xE003, 0, NULL);
             Singleton<UnkObject_80051734, CreateStatic<UnkObject_80051734> >::Instance()
-                ->SetCopiedState(GetLastDecidePad());
+                ->SetUserPad(GetLastDecidePad());
         } else if (IsMenuButtonRepeated(MENU_BUTTON_UP, 4)) {
             if (m_entry > 1) {
                 m_entry--;

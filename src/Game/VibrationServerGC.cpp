@@ -47,8 +47,8 @@ void ServerGC::Stop() {
 void ServerGC::Update(float dt) {
     int pad = m_pad;
     UnkObject_80051734 *input = UnkObjectSingleton_80051734::Instance();
-    Fn8040DB6CEntry *entry = input->field_0x20[pad];
-    if (entry != 0 && entry->field_0x28 == 0) {
+    Fn8040DB6CEntry *entry = input->m_entries[pad];
+    if (entry != 0 && entry->status == 0) {
         if (m_flags.Test(FLAG_STOP_PENDING)) {
             if (m_flags.Test(FLAG_MOTOR_DRIVEN)) {
                 PADControlMotor(m_pad, PAD_MOTOR_STOP_HARD);

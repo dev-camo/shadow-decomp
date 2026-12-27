@@ -10,11 +10,11 @@ Pad2MouseImplementor::~Pad2MouseImplementor() {}
 bool Pad2MouseImplementor::Read(MouseSample *sample) {
     Fn8040DB6CEntry *entry = fn_80009208()->GetEntry(m_pad);
     if (entry) {
-        sample->x = static_cast<int>(4.0f * entry->state.field_0x10.x);
-        sample->y = static_cast<int>(4.0f * entry->state.field_0x10.y);
-        sample->field_0x8 = static_cast<int>(4.0f * entry->state.field_0x1C.y);
+        sample->x = static_cast<int>(4.0f * entry->state.stick.x);
+        sample->y = static_cast<int>(4.0f * entry->state.stick.y);
+        sample->field_0x8 = static_cast<int>(4.0f * entry->state.substick.y);
         sample->buttons = 0;
-        unsigned int flags = entry->state.flags;
+        unsigned int flags = entry->state.held;
         if (flags & 1) {
             sample->buttons |= 1;
         }

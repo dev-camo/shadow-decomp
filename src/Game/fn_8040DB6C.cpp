@@ -2,7 +2,7 @@
 #include "Game/fn_8040D8DC.h"
 #include "Game/PeripheralManagerImp.h"
 
-Fn8040DB6CEntry::Fn8040DB6CEntry() : field_0x28(1) {}
+Fn8040DB6CEntry::Fn8040DB6CEntry() : status(1) {}
 
 UnkEntryArray_8040DC5C::UnkEntryArray_8040DC5C() : m_count(0) {}
 

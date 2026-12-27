@@ -350,17 +350,17 @@ BOOL PalSel::Update() {
     } else if (m_state == STATE_MENU) {
         Fn8040DD24State input;
         BOOL pressed = FALSE;
-        input.field_0x8 = 0;
+        input.pressed = 0;
         fn_80009208()->Update();
         for (unsigned int i = 0; i < fn_80009208()->GetCount(); i++) {
             Fn8040DB6CEntry *entry = fn_80009208()->GetEntry(i);
-            if (entry != NULL && entry->field_0x28 == 0) {
+            if (entry != NULL && entry->status == 0) {
                 pressed = TRUE;
-                input.field_0x8 |= entry->state.field_0x8;
+                input.pressed |= entry->state.pressed;
             }
         }
         if (pressed) {
-            if (input.field_0x8 & 0x401) {
+            if (input.pressed & 0x401) {
                 switch (m_selection) {
                 case SELECTION_50HZ:
                     m_state = STATE_RESULT;
@@ -376,12 +376,12 @@ BOOL PalSel::Update() {
                     break;
                 }
                 m_timer = 0;
-            } else if (input.field_0x8 & 0x200) {
+            } else if (input.pressed & 0x200) {
                 if (m_selection < SELECTION_TEST) {
                     m_selection++;
                 }
                 m_timer = 0;
-            } else if (input.field_0x8 & 0x100) {
+            } else if (input.pressed & 0x100) {
                 if (m_selection > SELECTION_60HZ) {
                     m_selection--;
                 }

@@ -28,7 +28,7 @@ BOOL ProgressiveSel::ReadInput(Fn8040DD24State *input) {
     fn_80009208()->Update();
     for (unsigned int i = 0; i < fn_80009208()->GetCount(); i++) {
         Fn8040DB6CEntry *entry = fn_80009208()->GetEntry(i);
-        if (entry != NULL && entry->field_0x28 == 0) {
+        if (entry != NULL && entry->status == 0) {
             *input = *GetPadEntryState(entry);
             found = TRUE;
             break;
@@ -162,7 +162,7 @@ BOOL ProgressiveSel::Update() {
             timedOut = TRUE;
         }
         if (pressed || timedOut) {
-            if ((input.field_0x8 & 0x401) || timedOut) {
+            if ((input.pressed & 0x401) || timedOut) {
                 switch (m_selection) {
                 case SELECTION_NO:
                     m_state = STATE_RESULT;
@@ -175,12 +175,12 @@ BOOL ProgressiveSel::Update() {
                     break;
                 }
                 m_timer = 0;
-            } else if (input.field_0x8 & 0x200) {
+            } else if (input.pressed & 0x200) {
                 if (m_selection < SELECTION_NO) {
                     m_selection++;
                 }
                 m_timer = 0;
-            } else if (input.field_0x8 & 0x100) {
+            } else if (input.pressed & 0x100) {
                 if (m_selection > SELECTION_YES) {
                     m_selection--;
                 }

@@ -141,7 +141,7 @@ static char lbl_80580240[0x20];
 
 void TPjsEventActionManager::Update(float) {
     if (fn_80044E10() == UnkManager_80044254::STATE_CLEAR &&
-        (UnkObjectSingleton_80051734::Instance()->GetElement(4).field_0x8 & 0x400) == 0x400 &&
+        (UnkObjectSingleton_80051734::Instance()->GetElement(4).pressed & 0x400) == 0x400 &&
         !UnkObject_801723E0::Instance()->field_0x8 && g_gameState.sequence.canSkipEvent) {
         field_0x34 = true;
     }

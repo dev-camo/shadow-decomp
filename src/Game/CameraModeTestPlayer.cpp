@@ -19,10 +19,10 @@ using SonicteamUSA::System::Camera::CameraMode;
 CameraModeTestPlayer::~CameraModeTestPlayer() {}
 
 /* Does nothing unless the character info that PlayerManager::GetPlayerByUser returns for the word
- * at 0xA0 locks to a non-null pointer. Then, with "target" for its position and "element" for the
- * first element of fn_80051734's object:
+ * at 0xA0 locks to a non-null pointer. Then, with "target" for its position and "element" for
+ * m_states[0] of fn_80051734's object:
  * - turns the start point about the target at the same distance: to the pitch and yaw of the start
- *   point minus the target (GetAngleXY) plus twice element.field_0x20 and element.field_0x1C, as
+ *   point minus the target (GetAngleXY) plus twice element.substick.y and element.substick.x, as
  *   degrees, with the pitch at least -89.9 degrees;
  * - clamps the start point's height over the target to 0 to 2 metres, and its horizontal distance
  *   from the target to at most 12 metres; a nonzero distance below 1.5 metres is scaled up to that
@@ -38,8 +38,8 @@ void CameraModeTestPlayer::UnkSlot1(SonicteamUSA::System::Camera::CameraRequest 
     if (character) {
         Vector3 start(m_points.m_start);
         Vector3 target(character->m_position);
-        float turnY = UnkObjectSingleton_80051734::Instance()->field_0x28[0].field_0x1C.x;
-        float turnX = UnkObjectSingleton_80051734::Instance()->field_0x28[0].field_0x1C.y;
+        float turnY = UnkObjectSingleton_80051734::Instance()->m_states[0].substick.x;
+        float turnX = UnkObjectSingleton_80051734::Instance()->m_states[0].substick.y;
         Vector3 offset(start - target);
         UnkRotation3 angles;
 

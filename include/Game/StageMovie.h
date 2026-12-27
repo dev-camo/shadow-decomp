@@ -42,7 +42,7 @@ class StageMovie : public StageBase::Base {
      *   fn_80173834(0.0f, 1)) or state 4 (m_fadeDelay = 0.5f) for event 1001 (0x3E9); on failure
      *   increments m_retryCount and enters state 2 once > 100.
      * - state 1: while lbl_805EE0B0 is live, stops the movie (m_flags |= 1) if m_forceStop is set
-     *   or (!m_unskippable && (UnkObjectSingleton_80051734::Instance()->field_0x28[4].field_0x8 &
+     *   or (!m_unskippable && (UnkObjectSingleton_80051734::Instance()->m_states[4].pressed &
      *   0x400) == 0x400; requires UnkObjectSingleton_80051734::Instance() non-null when skippable);
      *   once lbl_805EE0B0 is null, enters state 3 and returns 7.
      * - state 4: counts down m_fadeDelay by g_gameState.frameTime.character.time; when <= 0.0f,
