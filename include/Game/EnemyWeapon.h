@@ -22,8 +22,7 @@ class EnemyWeapon {
   public:
     /* Copies owner, clears the rotation and the members at 0x30 and 0x34, creates the weapon of
      * weaponKind (fn_801AB754), then clears field_0x2C and sets m_materialParam.lightNum to 8.
-     * weaponKind must be a valid weapon kind: fn_8005BBF4 indexes its table without a range
-     * check. */
+     * Requires a weaponKind below Weapon::Kind::Count (Weapon::CreateWeapon does not check it). */
     EnemyWeapon(const boost::weak_ptr<CharInfo> &owner, Weapon::Kind::Id weaponKind);
 
     /* fn_801AA830 and fn_801AA868 call slot 0x18 and slot 0x14 of the weapon when there is one
@@ -72,9 +71,9 @@ class EnemyWeapon {
     /* Sets the position to the matrix's translation and the rotation to GetRotZXY's angles of the
      * matrix; nothing for a null matrix. */
     void fn_801AB710(Matrix34 *matrix);
-    /* Releases the weapon, creates the one of weaponKind for the owner (fn_8005BBF4) and, when it
-     * has a model, passes m_materialParam to that model (WeaponModel::SetMaterialParam). weaponKind
-     * is not range checked (see the constructor). */
+    /* Releases the weapon, creates the one of weaponKind for the owner (Weapon::CreateWeapon) and,
+     * when it has a model, passes m_materialParam to that model (WeaponModel::SetMaterialParam).
+     * weaponKind is not range checked (see the constructor). */
     void fn_801AB754(Weapon::Kind::Id weaponKind);
 
     /* 0x00 */ unsigned char field_0x0; /* EggPawnBase clears it before calling fn_801AB3F0 */

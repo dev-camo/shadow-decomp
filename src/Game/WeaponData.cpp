@@ -3,7 +3,7 @@
  * link order of the North American Xbox release (see Game/Weapon.cpp), where the file stands
  * between WeaponDarkHammer.cpp and WeaponEffect.cpp (0x2659F0). Definitions are in reverse address
  * order (deferred inlining emits functions last-defined first). */
-#include "Game/WeaponItem.h"
+#include "Game/Weapon.h"
 #include "Game/WeaponEffect.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/ResourceOneFileReq.h"
@@ -20,7 +20,7 @@ GadgetTypeInfo lbl_8051E98C = {
 
 void fn_8005E300(void) {
     ClearResourceRequests();
-    fn_8005B7FC();
+    Weapon::InitializeTable();
     fn_8005E528();
     WeaponSpecial::Initialize();
 }
@@ -35,6 +35,6 @@ void fn_8005E2A0(void) {
 void fn_8005E26C(void) {
     ResourceManager::Instance()->Remove(RESOURCE_WEAPON);
     WeaponSpecial::Finalize();
-    fn_8005B77C();
+    Weapon::FinalizeTable();
     fn_8005E524();
 }

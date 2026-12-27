@@ -121,7 +121,8 @@ class BatteryBlackKiller : public TVehicleBase {
     void UpdateAimEffect();
     /* When m_frames[2] is set, passes the translation and the transformed z axis of its world
      * matrix to fn_80051C34 (Weapon::Kind::BKBattery), the world matrix converted by ToMatrix34 to
-     * fn_8005B84C (the same kind) and kind 3 to fn_80169BB0. Returns 1 (name inferred). */
+     * Weapon::PlayShootEffect (the same kind) and kind 3 to fn_80169BB0. Returns 1 (name
+     * inferred). */
     float Shoot();
 
     /* 0x09C */ boost::shared_ptr<GadgetModelInfo> m_model;

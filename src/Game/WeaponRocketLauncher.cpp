@@ -14,6 +14,7 @@
 #include "Game/UnkParams_80051D10.h"
 #include "Game/AudioManager.h"
 #include "Game/WeaponModel.h"
+#include "Game/Weapon.h"
 #include "Game/WeaponItem.h"
 #include "Game/WeaponLockonBase.h"
 #include "Game/WeaponEffect.h"
@@ -188,7 +189,7 @@ void RocketLauncher::Initialize4() {
     RequestResourceByIndex(0x43, REQUEST_FILE);
     RequestResourceByIndex(0x44, REQUEST_FILE);
     fn_80051CC8(Kind::RocketLauncher4);
-    fn_8005B760(Kind::RocketLauncher4);
+    SetAvailable(Kind::RocketLauncher4);
 }
 
 void RocketLauncher::Finalize4() {
@@ -214,7 +215,7 @@ void RocketLauncher::Initialize8() {
     RequestResourceByIndex(0x45, REQUEST_FILE);
     RequestResourceByIndex(0x46, REQUEST_FILE);
     fn_80051CC8(Kind::RocketLauncher8);
-    fn_8005B760(Kind::RocketLauncher8);
+    SetAvailable(Kind::RocketLauncher8);
 }
 
 void RocketLauncher::Finalize8() {
@@ -252,8 +253,7 @@ GadgetTypeInfo g_rocketLauncher4GadgetTypeInfo = {
     0,
 };
 
-/* The weapon description record for "RocketLauncher4" (name inferred; USA 0x8051EEA8). */
-UnkWeaponDescription_8005B9D4 g_rocketLauncher4Description = {
+Weapon::Description g_rocketLauncher4Description = {
     Weapon::RocketLauncher::s_name4,
     Weapon::RocketLauncher::Create4,
     Weapon::RocketLauncher::CreateItem4,
@@ -283,8 +283,7 @@ GadgetTypeInfo g_rocketLauncher8GadgetTypeInfo = {
     0,
 };
 
-/* The weapon description record for "RocketLauncher8" (name inferred; USA 0x8051EEFC). */
-UnkWeaponDescription_8005B9D4 g_rocketLauncher8Description = {
+Weapon::Description g_rocketLauncher8Description = {
     Weapon::RocketLauncher::s_name8,
     Weapon::RocketLauncher::Create8,
     Weapon::RocketLauncher::CreateItem8,

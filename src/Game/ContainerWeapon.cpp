@@ -16,7 +16,7 @@
 #include "Game/Target.h"
 #include "Game/CharaColliManager.h"
 #include "Game/VacuumContainer.h"
-#include "Game/WeaponItem.h"
+#include "Game/Weapon.h"
 #include "Game/fn_801BFC28.h"
 #include "Game/ThrowContainer.h"
 #include "Game/fn_8033E644.h"
@@ -370,18 +370,18 @@ void Container::ContainerWeapon::Create(SetAdapter *owner) {
 }
 
 /* The label callback of the "weapon" parameter, the table's entry 1 (name inferred): the weapon
- * kind's name when fn_8005BF14 accepts the kind and the name is neither null nor empty, otherwise
- * "Not Used". Returns null for any other entry. The original returns "Not Used" in two places, one
- * for a kind without a name (USA (GUPE8P) 0x800FCA60) and one for a rejected kind (0x800FCA68), so
- * each case has its own return. */
+ * kind's name when the kind is available and the name is neither null nor empty, otherwise "Not
+ * Used". Returns null for any other entry. The original returns "Not Used" in two places, one for a
+ * kind without a name (USA (GUPE8P) 0x800FCA60) and one for a rejected kind (0x800FCA68), so each
+ * case has its own return. */
 static const char *GetParamLabel(GadgetParamCursor *cursor) {
     static const char *s_notUsed = "Not Used";
 
     if (cursor->m_index == 1) {
         Weapon::Kind::Id kind = static_cast<Weapon::Kind::Id>(cursor->m_value);
 
-        if (fn_8005BF14(kind)) {
-            const char *name = fn_8005BEEC(kind);
+        if (Weapon::IsAvailable(kind)) {
+            const char *name = Weapon::GetName(kind);
 
             if (name != 0 && strcmp(name, "") != 0) {
                 return name;

@@ -17,6 +17,7 @@
 #include "Game/GadgetTypeInfo.h"
 #include "Game/PlayerCommands.h"
 #include "Game/UnkWorldProbe_80021FE4.h"
+#include "Game/Weapon.h"
 #include "Game/ResourceRequest.h"
 #include "Game/fn_80169BE4.h"
 #include "Game/fn_8040_vector_types.h"
@@ -52,7 +53,7 @@ Arms::Arms(const boost::shared_ptr<Weapon::Item> &item, u32 bit) {
     }
 
     if (m_item.get() != 0) {
-        Vector2 size = fn_8005B898(m_item->GetKind());
+        Vector2 size = Weapon::GetCollisionSize(m_item->GetKind());
         Vector3 offset(0.0f, 5.0f, 0.0f);
         boost::weak_ptr<CharaColliBase> probe = m_model->GetCollision(0);
 
@@ -112,7 +113,7 @@ void Arms::OnCommand(CharCommand &command) {
             if (boost::shared_ptr<CharInfo> user =
                     static_cast<UseCommand &>(command).m_user.lock()) {
                 user->ReceiveCommand(
-                    new Player::AddWeaponCommand(m_item->m_kind, m_item->field_0xC, 4));
+                    new Player::AddWeaponCommand(m_item->m_kind, m_item->m_ammo, 4));
                 if (m_model.get() != 0) {
                     m_model->DisableCollisionSetting(0);
                 }
@@ -176,7 +177,7 @@ SetWeaponTask::SetWeaponTask(Task *parent, SetAdapter *owner)
     m_charInfo = CreateGadgetCharInfo(CharInfo::ID_WEAPON, CharInfo::CATEGORY_GADGET);
     ReadOwner(owner);
 
-    boost::shared_ptr<Weapon::Item> item = fn_8005B9D4(m_weaponKind, -1);
+    boost::shared_ptr<Weapon::Item> item = Weapon::CreateItem(m_weaponKind, -1);
 
     if (item.get() != 0) {
         m_arms = boost::shared_ptr<Arms>(new Arms(item, 0));
@@ -208,12 +209,12 @@ void SetWeaponTask::ResetFromOwner(SetAdapter *owner) {
     ReadOwner(owner);
     UpdateArms();
 
-    if (previousKind != m_weaponKind && fn_8005BF14(m_weaponKind)) {
-        const char *name = fn_8005BEEC(m_weaponKind);
+    if (previousKind != m_weaponKind && Weapon::IsAvailable(m_weaponKind)) {
+        const char *name = Weapon::GetName(m_weaponKind);
 
         if (name != 0 && strcmp(name, "") != 0) {
             m_arms.reset();
-            m_arms = boost::shared_ptr<Arms>(new Arms(fn_8005B9D4(m_weaponKind, -1), 0));
+            m_arms = boost::shared_ptr<Arms>(new Arms(Weapon::CreateItem(m_weaponKind, -1), 0));
         }
     }
 }
@@ -252,8 +253,8 @@ static const char *GetParamLabel(GadgetParamCursor *cursor) {
     if (cursor->m_index == 0) {
         Weapon::Kind::Id kind = static_cast<Weapon::Kind::Id>(cursor->m_value);
 
-        if (fn_8005BF14(kind)) {
-            const char *name = fn_8005BEEC(kind);
+        if (Weapon::IsAvailable(kind)) {
+            const char *name = Weapon::GetName(kind);
 
             if (name != 0 && strcmp(name, "") != 0) {
                 return name;
@@ -292,7 +293,7 @@ extern "C" void fn_8011E938(Weapon::Kind::Id kind, const Vector3 *position,
         delete hit;
     }
 
-    boost::shared_ptr<Weapon::Item> item = fn_8005B9D4(kind, -1);
+    boost::shared_ptr<Weapon::Item> item = Weapon::CreateItem(kind, -1);
 
     if (item.get() != 0) {
         boost::shared_ptr<SetWeapon::Arms> arms =

@@ -8,12 +8,12 @@ namespace Weapon {
 
 Item::Item(const UnkWeaponModelDesc_8006465C *desc) {
     m_model = new WeaponModel(boost::weak_ptr<CharInfo>(), desc);
-    field_0xC = -1;
+    m_ammo = -1;
 }
 
 Item::Item(int resourceKey, const UnkWeaponModelDesc_8006465C *desc) {
     m_model = new WeaponModel(resourceKey, desc);
-    field_0xC = -1;
+    m_ammo = -1;
 }
 
 Item::~Item() {

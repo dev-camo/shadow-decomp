@@ -11,6 +11,7 @@
 #include "Game/MetersToUnits.h"
 #include "Game/Task.h"
 #include "Game/WeaponModel.h"
+#include "Game/Weapon.h"
 #include "Game/WeaponItem.h"
 #include "Game/WeaponStickBase.h"
 #include "Game/ResourceRequest.h"
@@ -102,7 +103,7 @@ void BlackSword::Initialize() {
     RequestResourceByIndex(0x1A, REQUEST_FILE);
     RequestResourceByIndex(0x2, REQUEST_FILE);
     RequestResourceByIndex(0x1B, REQUEST_FILE);
-    fn_8005B760(Kind::BlackSword);
+    SetAvailable(Kind::BlackSword);
 }
 
 void BlackSword::Finalize() {
@@ -221,8 +222,7 @@ GadgetTypeInfo g_blackSwordGadgetTypeInfo = {
     0,
 };
 
-/* The weapon description record for "BlackSword" (name inferred; USA 0x8051E894). */
-UnkWeaponDescription_8005B9D4 g_blackSwordDescription = {
+Weapon::Description g_blackSwordDescription = {
     Weapon::BlackSword::s_name,
     Weapon::BlackSword::Create,
     Weapon::BlackSword::CreateItem,

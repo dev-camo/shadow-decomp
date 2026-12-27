@@ -1,23 +1,27 @@
-/* Weapon table and Weapon::Item / Weapon::WeaponBase factories (USA (GUPE8P)
- * 0x8005B760..0x8005C0CC). File name inferred: the North American Xbox release links the files of
- * the weapons in alphabetical order, and this one comes first there (0x261500). The RTTI strings
- * give the names of ten of these files, such as WeaponLaserRifle.cpp. Definitions are in reverse
- * address order for MWCC's -inline deferred emission. */
+/* The weapon table and the functions that create weapons from it (Game/Weapon.h). File name
+ * inferred: the North American Xbox release links the files of the weapons in alphabetical order,
+ * and this one comes first there (0x261500). The RTTI strings give the names of ten of these files,
+ * such as WeaponLaserRifle.cpp. Definitions are in reverse address order (deferred inlining emits
+ * functions last-defined first). */
 
 #include "Game/UnkParams_80051D10.h"
+#include "Game/Weapon.h"
 #include "Game/WeaponBase.h"
 #include "Game/WeaponItem.h"
 #include "layout_check.h"
 
-struct UnkWeaponTableEntry_8051DF38 {
-    /* 0x00 */ const UnkWeaponDescription_8005B9D4 *desc;
-    /* 0x04 */ bool available;
-    /* 0x08 */ int field_0x8;
-    /* 0x0C */ bool field_0xC;
-};
-CHECK_SIZEOF(UnkWeaponTableEntry_8051DF38, 0x10);
+namespace Weapon {
 
-UnkWeaponTableEntry_8051DF38 lbl_8051DF38[Weapon::Kind::Count] = {
+/* An entry of the table (names inferred). */
+struct TableEntry {
+    /* 0x00 */ const Description *description; /* null for a kind that has none */
+    /* 0x04 */ bool available;
+    /* 0x08 */ int vibrationKind;
+    /* 0x0C */ bool canPickUpInVehicle;
+};
+CHECK_SIZEOF(TableEntry, 0x10);
+
+static TableEntry s_weaponTable[Kind::Count] = {
     {0, false, -1, false},
     {&g_handGunDescription, false, 0, true},
     {&g_subMachineGunDescription, false, 1, true},
@@ -92,139 +96,147 @@ UnkWeaponTableEntry_8051DF38 lbl_8051DF38[Weapon::Kind::Count] = {
     {0, true, -1, false},
 };
 
-Weapon::Kind::Id lbl_8051E3B8[4] = {Weapon::Kind::AirBolt, Weapon::Kind::EmbeddedGun,
-                                    Weapon::Kind::EmbeddedBazooka, Weapon::Kind::ChaosSpear};
+/* The kinds that are available from the start. They have no description: the vehicle AirBolt, four
+ * characters of the two-player mode and Super Shadow create these weapons themselves. */
+static Kind::Id s_builtInKinds[4] = {
+    Kind::AirBolt,
+    Kind::EmbeddedGun,
+    Kind::EmbeddedBazooka,
+    Kind::ChaosSpear,
+};
 
-extern "C" bool fn_8005BF14(Weapon::Kind::Id kind) {
-    return lbl_8051DF38[kind].available;
+bool IsAvailable(Kind::Id kind) {
+    return s_weaponTable[kind].available;
 }
 
-extern "C" const char *fn_8005BEEC(Weapon::Kind::Id kind) {
-    const UnkWeaponDescription_8005B9D4 *desc = lbl_8051DF38[kind].desc;
-    if (desc != 0) {
-        return desc->name;
+const char *GetName(Kind::Id kind) {
+    const Description *description = s_weaponTable[kind].description;
+    if (description != 0) {
+        return description->name;
     }
     return "";
 }
 
-extern "C" boost::shared_ptr<Weapon::WeaponBase> fn_8005BBF4(const boost::weak_ptr<CharInfo> &owner,
-                                                             Weapon::Kind::Id kind) {
-    if (!lbl_8051DF38[kind].available) {
-        return boost::shared_ptr<Weapon::WeaponBase>();
+boost::shared_ptr<WeaponBase> CreateWeapon(const boost::weak_ptr<CharInfo> &owner, Kind::Id kind) {
+    if (!s_weaponTable[kind].available) {
+        return boost::shared_ptr<WeaponBase>();
     }
-    const UnkWeaponDescription_8005B9D4 *desc = lbl_8051DF38[kind].desc;
-    if (desc != 0 && desc->field_0x4 != 0) {
-        boost::shared_ptr<Weapon::WeaponBase> weapon(desc->field_0x4(owner));
+    const Description *description = s_weaponTable[kind].description;
+    if (description != 0 && description->createWeapon != 0) {
+        boost::shared_ptr<WeaponBase> weapon(description->createWeapon(owner));
         weapon->field_0x4 = weapon;
         return weapon;
     }
-    return boost::shared_ptr<Weapon::WeaponBase>();
+    return boost::shared_ptr<WeaponBase>();
 }
 
-void Weapon::Item::fn_8005BBEC(int value) {
-    field_0xC = value;
+/* The original has this function of the item here (USA (GUPE8P) 0x8005BBEC) and the others in
+ * WeaponItem.cpp. */
+void Item::SetAmmo(int ammo) {
+    m_ammo = ammo;
 }
 
-extern "C" boost::shared_ptr<Weapon::Item> fn_8005B9D4(Weapon::Kind::Id kind, int arg1) {
-    if (lbl_8051DF38[kind].available) {
-        const UnkWeaponDescription_8005B9D4 *desc = lbl_8051DF38[kind].desc;
-        if (desc != 0 && desc->createItem != 0) {
-            Weapon::Item *item = desc->createItem();
+boost::shared_ptr<Item> CreateItem(Kind::Id kind, int ammo) {
+    if (s_weaponTable[kind].available) {
+        const Description *description = s_weaponTable[kind].description;
+        if (description != 0 && description->createItem != 0) {
+            Item *item = description->createItem();
             item->m_kind = kind;
-            item->fn_8005BBEC(arg1);
-            return boost::shared_ptr<Weapon::Item>(item);
+            item->SetAmmo(ammo);
+            return boost::shared_ptr<Item>(item);
         }
     }
-    return boost::shared_ptr<Weapon::Item>();
+    return boost::shared_ptr<Item>();
 }
 
-extern "C" int fn_8005B9AC(Weapon::Kind::Id kind) {
-    const UnkWeaponDescription_8005B9D4 *desc = lbl_8051DF38[kind].desc;
-    if (desc != 0) {
-        return desc->field_0x18;
+int GetDefaultAmmo(Kind::Id kind) {
+    const Description *description = s_weaponTable[kind].description;
+    if (description != 0) {
+        return description->ammo;
     }
     return 0;
 }
 
-extern "C" int fn_8005B984(Weapon::Kind::Id kind) {
-    const UnkWeaponDescription_8005B9D4 *desc = lbl_8051DF38[kind].desc;
-    if (desc != 0) {
-        return desc->field_0x1C;
+int GetHandPair(Kind::Id kind) {
+    const Description *description = s_weaponTable[kind].description;
+    if (description != 0) {
+        return description->handPair;
     }
     return 0;
 }
 
-extern "C" unsigned short fn_8005B954(Weapon::Kind::Id kind) {
-    const UnkWeaponDescription_8005B9D4 *desc = lbl_8051DF38[kind].desc;
-    if (desc != 0) {
-        return static_cast<unsigned short>(desc->field_0x20);
+unsigned short GetPickupSound(Kind::Id kind) {
+    const Description *description = s_weaponTable[kind].description;
+    if (description != 0) {
+        return static_cast<unsigned short>(description->pickupSound);
     }
     return 0xFFFF;
 }
 
-extern "C" float fn_8005B92C(Weapon::Kind::Id kind) {
-    const UnkWeaponDescription_8005B9D4 *desc = lbl_8051DF38[kind].desc;
-    if (desc != 0) {
-        return desc->field_0x24;
+float GetGripAngleRatio(Kind::Id kind) {
+    const Description *description = s_weaponTable[kind].description;
+    if (description != 0) {
+        return description->gripAngleRatio;
     }
     return 0.0f;
 }
 
-extern "C" float fn_8005B904(Weapon::Kind::Id kind) {
-    const UnkWeaponDescription_8005B9D4 *desc = lbl_8051DF38[kind].desc;
-    if (desc != 0) {
-        return desc->shootReaction;
+float GetShootReaction(Kind::Id kind) {
+    const Description *description = s_weaponTable[kind].description;
+    if (description != 0) {
+        return description->shootReaction;
     }
     return 0.0f;
 }
 
-extern "C" float fn_8005B8DC(Weapon::Kind::Id kind) {
-    const UnkWeaponDescription_8005B9D4 *desc = lbl_8051DF38[kind].desc;
-    if (desc != 0) {
-        return desc->field_0x2C;
+float GetShootBrake(Kind::Id kind) {
+    const Description *description = s_weaponTable[kind].description;
+    if (description != 0) {
+        return description->shootBrake;
     }
     return 0.0f;
 }
 
-extern "C" Vector2 fn_8005B898(Weapon::Kind::Id kind) {
-    const UnkWeaponDescription_8005B9D4 *desc = lbl_8051DF38[kind].desc;
-    if (desc != 0) {
-        return Vector2(desc->field_0x10, desc->field_0x14);
+Vector2 GetCollisionSize(Kind::Id kind) {
+    const Description *description = s_weaponTable[kind].description;
+    if (description != 0) {
+        return Vector2(description->collisionRadius, description->collisionHalfLength);
     }
     return g_zeroVector2;
 }
 
-extern "C" void fn_8005B84C(Weapon::Kind::Id kind, const Matrix34 &matrix) {
-    const UnkWeaponDescription_8005B9D4 *desc = lbl_8051DF38[kind].desc;
-    if (desc != 0 && desc->shootEffect != 0) {
-        desc->shootEffect(&matrix);
+void PlayShootEffect(Kind::Id kind, const Matrix34 &matrix) {
+    const Description *description = s_weaponTable[kind].description;
+    if (description != 0 && description->shootEffect != 0) {
+        description->shootEffect(&matrix);
     }
 }
 
-extern "C" int fn_8005B834(Weapon::Kind::Id kind) {
-    return lbl_8051DF38[kind].field_0x8;
+int GetVibrationKind(Kind::Id kind) {
+    return s_weaponTable[kind].vibrationKind;
 }
 
-extern "C" bool fn_8005B81C(Weapon::Kind::Id kind) {
-    return lbl_8051DF38[kind].field_0xC;
+bool CanPickUpInVehicle(Kind::Id kind) {
+    return s_weaponTable[kind].canPickUpInVehicle;
 }
 
-extern "C" int fn_8005B7FC(void) {
+int InitializeTable() {
     return fn_800690D8();
 }
 
-extern "C" void fn_8005B77C(void) {
+void FinalizeTable() {
     fn_800690E0();
-    for (int i = 0; i < static_cast<int>(sizeof(lbl_8051DF38) / sizeof(lbl_8051DF38[0])); ++i) {
-        lbl_8051DF38[i].available = false;
+    for (u32 i = 0; i < sizeof(s_weaponTable) / sizeof(s_weaponTable[0]); i++) {
+        s_weaponTable[i].available = false;
     }
-    /* The original clears the four kinds in lbl_8051E3B8 again even though the loop above already
-     * cleared every entry in lbl_8051DF38. */
-    for (int i = 0; i < static_cast<int>(sizeof(lbl_8051E3B8) / sizeof(lbl_8051E3B8[0])); ++i) {
-        lbl_8051DF38[lbl_8051E3B8[i]].available = false;
+    /* The loop above has cleared these four already; the original clears them again. */
+    for (u32 i = 0; i < sizeof(s_builtInKinds) / sizeof(s_builtInKinds[0]); i++) {
+        s_weaponTable[s_builtInKinds[i]].available = false;
     }
 }
 
-extern "C" void fn_8005B760(Weapon::Kind::Id kind) {
-    lbl_8051DF38[kind].available = true;
+void SetAvailable(Kind::Id kind) {
+    s_weaponTable[kind].available = true;
 }
+
+} // namespace Weapon

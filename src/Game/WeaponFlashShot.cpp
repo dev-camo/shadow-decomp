@@ -9,6 +9,7 @@
 #include "Game/AudioManager.h"
 #include "Game/WeaponModel.h"
 #include "Game/WeaponGunBase.h"
+#include "Game/Weapon.h"
 #include "Game/WeaponItem.h"
 #include "Game/WeaponEffect.h"
 #include "Game/ResourceRequest.h"
@@ -126,7 +127,7 @@ void FlashShot::Initialize() {
     RequestResourceByIndex(0x5A, REQUEST_FILE);
     RequestResourceByIndex(0x69, REQUEST_FILE);
     fn_80051CC8(Kind::FlashShot);
-    fn_8005B760(Kind::FlashShot);
+    SetAvailable(Kind::FlashShot);
 }
 
 void FlashShot::Finalize() {
@@ -159,15 +160,14 @@ GadgetTypeInfo g_flashShotGadgetTypeInfo = {
     0,
 };
 
-/* The weapon description record for "FlashShot" (name inferred; USA 0x8051E9D4). */
-UnkWeaponDescription_8005B9D4 g_flashShotDescription = {
+Weapon::Description g_flashShotDescription = {
     Weapon::FlashShot::s_name,
     Weapon::FlashShot::Create,
     Weapon::FlashShot::CreateItem,
     0,
     MetersToUnits(0.1f),
     MetersToUnits(0.5f),
-    0x14,
+    20,
     3,
     0x2003,
     0.0f,

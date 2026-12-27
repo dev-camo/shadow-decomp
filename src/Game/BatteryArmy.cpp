@@ -25,7 +25,7 @@
 #include "Game/AudioManager.h"
 #include "Game/CharaColliManager.h"
 #include "Game/VehicleTask.h"
-#include "Game/WeaponItem.h"
+#include "Game/Weapon.h"
 #include "Game/ScatteringWeapon.h"
 #include "Game/ResourceRequest.h"
 #include "Game/ScoreData.h"
@@ -317,7 +317,7 @@ float BatteryArmy::Shoot() {
                                   Vector3(0.0f, 0.0f, 0.0f));
 
         fn_80051C34(Weapon::Kind::GunBattery, params);
-        fn_8005B84C(Weapon::Kind::GunBattery, ToMatrix34(ltm));
+        Weapon::PlayShootEffect(Weapon::Kind::GunBattery, ToMatrix34(ltm));
         fn_80169BB0(fn_801B66EC(), 2);
     }
 

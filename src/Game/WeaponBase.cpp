@@ -4,7 +4,7 @@
 #include "Game/WeaponBase.h"
 #include "Game/UnkParams_80051D10.h"
 #include "Game/WeaponModel.h"
-#include "Game/WeaponItem.h"
+#include "Game/Weapon.h"
 
 namespace Weapon {
 
@@ -55,12 +55,12 @@ Vector3 WeaponBase::fn_8005CEF8() {
     return Vector3(0.0f, -1.0f, -2.703125f);
 }
 
-float WeaponBase::fn_8005CED4() {
-    return fn_8005B904(m_kind);
+float WeaponBase::GetShootReaction() {
+    return Weapon::GetShootReaction(m_kind);
 }
 
-float WeaponBase::fn_8005CEB0() {
-    return fn_8005B8DC(m_kind);
+float WeaponBase::GetShootBrake() {
+    return Weapon::GetShootBrake(m_kind);
 }
 
 void WeaponBase::Update(float dt) {}

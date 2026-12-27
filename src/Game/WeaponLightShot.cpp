@@ -9,6 +9,7 @@
 #include "Game/AudioManager.h"
 #include "Game/WeaponModel.h"
 #include "Game/WeaponGunBase.h"
+#include "Game/Weapon.h"
 #include "Game/WeaponItem.h"
 #include "Game/WeaponEffect.h"
 #include "Game/ResourceRequest.h"
@@ -123,7 +124,7 @@ void LightShot::Initialize() {
     RequestResourceByIndex(0x59, REQUEST_FILE);
     RequestResourceByIndex(0x68, REQUEST_FILE);
     fn_80051CC8(Kind::LightShot);
-    fn_8005B760(Kind::LightShot);
+    SetAvailable(Kind::LightShot);
 }
 
 void LightShot::Finalize() {
@@ -156,15 +157,14 @@ GadgetTypeInfo g_lightShotGadgetTypeInfo = {
     0,
 };
 
-/* The weapon description record for "LightShot" (name inferred; USA 0x8051EC5C). */
-UnkWeaponDescription_8005B9D4 g_lightShotDescription = {
+Weapon::Description g_lightShotDescription = {
     Weapon::LightShot::s_name,
     Weapon::LightShot::Create,
     Weapon::LightShot::CreateItem,
     0,
     MetersToUnits(0.1f),
     MetersToUnits(0.5f),
-    0x14,
+    20,
     3,
     0x2003,
     0.0f,

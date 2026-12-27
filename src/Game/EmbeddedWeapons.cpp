@@ -34,10 +34,10 @@ class AutoRifle : public Weapon::WeaponGunBase {
     /* Returns the rifle bullet factory's float. */
     virtual float fn_8005CF14();
     virtual Vector3 fn_8005CEF8();
-    virtual float fn_8005CED4() {
+    virtual float GetShootReaction() {
         return 0.5f;
     }
-    virtual float fn_8005CEB0() {
+    virtual float GetShootBrake() {
         return 0.0f;
     }
     /* Both shoot from the player's muzzle node when the player still exists, play the shot
@@ -64,8 +64,8 @@ class Bazooka : public Weapon::WeaponCannonBase {
     /* Returns the bazooka bullet factory's float. */
     virtual float fn_8005CF14();
     virtual Vector3 fn_8005CEF8();
-    virtual float fn_8005CED4();
-    virtual float fn_8005CEB0();
+    virtual float GetShootReaction();
+    virtual float GetShootBrake();
     /* Fires from the player's muzzle node when the player still exists (the node's matrix must
      * be valid), plays the shot effects, counts the shot and returns 0.5. */
     virtual float fn_8005E07C();
@@ -200,11 +200,11 @@ CreateEmbeddedBazooka(const boost::weak_ptr<CharInfo> &owner,
 
 namespace EmbeddedBazooka {
 
-float Bazooka::fn_8005CEB0() {
+float Bazooka::GetShootBrake() {
     return 1.0f;
 }
 
-float Bazooka::fn_8005CED4() {
+float Bazooka::GetShootReaction() {
     return 1.0f;
 }
 

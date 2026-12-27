@@ -124,7 +124,7 @@ void Ground::Update(float dt) {
         boost::shared_ptr<Weapon::WeaponBase> weapon(m_player->m_weapon->fn_800813B8());
         float brake = 0.0f;
         if (weapon.get() != 0) {
-            brake = weapon->fn_8005CEB0();
+            brake = weapon->GetShootBrake();
         }
         m_player->m_velocity *= 1.0f - brake;
         m_accelRatio *= 1.0f - brake;

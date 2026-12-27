@@ -40,7 +40,7 @@ class Ground : public Behavior {
      * - EndParallelMoveCommand (0x125): plays STATE_RUN (blend 15.0f). */
     virtual void OnCommand(CharCommand *command);
     /* Runs the mode. Around it:
-     * - A weapon that has fired slows the player down (WeaponBase::fn_8005CEB0).
+     * - A weapon that has fired slows the player down (WeaponBase::GetShootBrake).
      * - The player has the ability StickToGround above 250 units a second, the status bit HighSpeed
      *   above 150, except with ParallelMove, and the ability Sliding above s_slidingMinSpeed.
      * - Requests Ottotto at the edge of a cliff (FindCliffEdge) and Fall anywhere else in the air.

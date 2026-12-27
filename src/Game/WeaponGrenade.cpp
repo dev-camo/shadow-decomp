@@ -9,6 +9,7 @@
 #include "Game/AudioManager.h"
 #include "Game/WeaponModel.h"
 #include "Game/WeaponCannonBase.h"
+#include "Game/Weapon.h"
 #include "Game/WeaponItem.h"
 #include "Game/WeaponEffect.h"
 #include "Game/ResourceRequest.h"
@@ -73,7 +74,7 @@ void Grenade::Initialize() {
     printf("%s::Initialize\n", s_name);
     RequestResourceByIndex(0x35, REQUEST_FILE);
     fn_80051CC8(Kind::Grenade);
-    fn_8005B760(Kind::Grenade);
+    SetAvailable(Kind::Grenade);
 }
 
 void Grenade::Finalize() {
@@ -108,8 +109,7 @@ GadgetTypeInfo g_grenadeGadgetTypeInfo = {
     0,
 };
 
-/* The weapon description record for "Grenade" (name inferred; USA 0x8051EA8C). */
-UnkWeaponDescription_8005B9D4 g_grenadeDescription = {
+Weapon::Description g_grenadeDescription = {
     Weapon::Grenade::s_name,
     Weapon::Grenade::Create,
     Weapon::Grenade::CreateItem,

@@ -9,6 +9,7 @@
 #include "Game/AudioManager.h"
 #include "Game/WeaponModel.h"
 #include "Game/WeaponCannonBase.h"
+#include "Game/Weapon.h"
 #include "Game/WeaponItem.h"
 #include "Game/WeaponEffect.h"
 #include "Game/ResourceRequest.h"
@@ -88,7 +89,7 @@ void BlackBarrel::Initialize() {
     RequestResourceByIndex(0x4, REQUEST_FILE);
     RequestResourceByIndex(0x5, REQUEST_FILE);
     fn_80051CC8(Kind::BlackBarrel);
-    fn_8005B760(Kind::BlackBarrel);
+    SetAvailable(Kind::BlackBarrel);
 }
 
 void BlackBarrel::Finalize() {
@@ -123,8 +124,7 @@ GadgetTypeInfo g_blackBarrelGadgetTypeInfo = {
     0,
 };
 
-/* The weapon description record for "BlackBarrel" (name inferred; USA 0x8051E7E4). */
-UnkWeaponDescription_8005B9D4 g_blackBarrelDescription = {
+Weapon::Description g_blackBarrelDescription = {
     Weapon::BlackBarrel::s_name,
     Weapon::BlackBarrel::Create,
     Weapon::BlackBarrel::CreateItem,

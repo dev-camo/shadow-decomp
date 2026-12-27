@@ -9,6 +9,7 @@
 #include "Game/AudioManager.h"
 #include "Game/WeaponModel.h"
 #include "Game/WeaponCannonBase.h"
+#include "Game/Weapon.h"
 #include "Game/WeaponItem.h"
 #include "Game/WeaponEffect.h"
 #include "Game/ResourceRequest.h"
@@ -90,7 +91,7 @@ void BigBarrel::Initialize() {
     RequestResourceByIndex(0x8, REQUEST_FILE);
     RequestResourceByIndex(0x9, REQUEST_FILE);
     fn_80051CC8(Kind::BigBarrel);
-    fn_8005B760(Kind::BigBarrel);
+    SetAvailable(Kind::BigBarrel);
 }
 
 void BigBarrel::Finalize() {
@@ -129,8 +130,7 @@ GadgetTypeInfo g_bigBarrelGadgetTypeInfo = {
     0,
 };
 
-/* The weapon description record for "BigBarrel" (name inferred; USA 0x8051E734). */
-UnkWeaponDescription_8005B9D4 g_bigBarrelDescription = {
+Weapon::Description g_bigBarrelDescription = {
     Weapon::BigBarrel::s_name,
     Weapon::BigBarrel::Create,
     Weapon::BigBarrel::CreateItem,

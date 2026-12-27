@@ -10,6 +10,7 @@
 #include "Game/WeaponModel.h"
 #include "Game/VariableEditor.h"
 #include "Game/WeaponGunBase.h"
+#include "Game/Weapon.h"
 #include "Game/WeaponItem.h"
 #include "Game/WeaponEffect.h"
 #include "Game/ResourceRequest.h"
@@ -127,7 +128,7 @@ void RingShot::Initialize() {
     RequestResourceByIndex(0x5B, REQUEST_FILE);
     RequestResourceByIndex(0x6A, REQUEST_FILE);
     fn_80051CC8(Kind::RingShot);
-    fn_8005B760(Kind::RingShot);
+    SetAvailable(Kind::RingShot);
 }
 
 /* Matching workaround: stands in for a function that the linker removed. That it was in this file
@@ -178,15 +179,14 @@ GadgetTypeInfo g_ringShotGadgetTypeInfo = {
     0,
 };
 
-/* The weapon description record for "RingShot" (name inferred; USA 0x8051EDCC). */
-UnkWeaponDescription_8005B9D4 g_ringShotDescription = {
+Weapon::Description g_ringShotDescription = {
     Weapon::RingShot::s_name,
     Weapon::RingShot::Create,
     Weapon::RingShot::CreateItem,
     0,
     MetersToUnits(0.1f),
     MetersToUnits(0.5f),
-    0x14,
+    20,
     3,
     0x2003,
     0.0f,

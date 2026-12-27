@@ -14,6 +14,7 @@
 #include "Game/MetersToUnits.h"
 #include "Game/Task.h"
 #include "Game/WeaponModel.h"
+#include "Game/Weapon.h"
 #include "Game/WeaponItem.h"
 #include "Game/WeaponStickBase.h"
 #include "Game/ResourceRequest.h"
@@ -175,7 +176,7 @@ void DarkHammer::Initialize() {
     RequestResourceByIndex(0x1D, REQUEST_FILE);
     RequestResourceByIndex(0x5E, REQUEST_FILE);
     RequestResourceByIndex(0x6D, REQUEST_FILE);
-    fn_8005B760(Kind::DarkHammer);
+    SetAvailable(Kind::DarkHammer);
 }
 
 void DarkHammer::Finalize() {
@@ -206,8 +207,7 @@ GadgetTypeInfo g_darkHammerGadgetTypeInfo = {
     0,
 };
 
-/* The weapon kind description (layout in WeaponItem.h). */
-UnkWeaponDescription_8005B9D4 g_darkHammerDescription = {
+Weapon::Description g_darkHammerDescription = {
     Weapon::DarkHammer::s_name,
     Weapon::DarkHammer::Create,
     Weapon::DarkHammer::CreateItem,

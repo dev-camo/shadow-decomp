@@ -14,7 +14,7 @@
 #include "Game/UnkWorldProbe_80021FE4.h"
 #include "Game/CharaColliManager.h"
 #include "Game/VehicleTask.h"
-#include "Game/WeaponItem.h"
+#include "Game/Weapon.h"
 
 using SonicteamUSA::System::CharaColli::CharaColliAttack;
 using SonicteamUSA::System::CharaColli::CharaColliBase;
@@ -105,7 +105,7 @@ void fn_801C067C(Vehicle::TVehicleBase *vehicle, boost::shared_ptr<CharaColliBas
         if (charInfo.get() != 0) {
             switch (charInfo->GetId()) {
             case CharInfo::ID_WEAPON:
-                if (fn_8005B81C(charInfo->m_weaponKind)) {
+                if (Weapon::CanPickUpInVehicle(charInfo->m_weaponKind)) {
                     charInfo->ReceiveCommand(
                         new UseCommand(boost::weak_ptr<CharInfo>(vehicle->GetSelf())));
                 }

@@ -9,6 +9,7 @@
 #include "Game/AudioManager.h"
 #include "Game/WeaponModel.h"
 #include "Game/WeaponGunBase.h"
+#include "Game/Weapon.h"
 #include "Game/WeaponItem.h"
 #include "Game/WeaponEffect.h"
 #include "Game/ResourceRequest.h"
@@ -123,7 +124,7 @@ void EggGun::Initialize() {
     RequestResourceByIndex(0x32, REQUEST_FILE);
     RequestResourceByIndex(0x33, REQUEST_FILE);
     fn_80051CC8(Kind::EggGun);
-    fn_8005B760(Kind::EggGun);
+    SetAvailable(Kind::EggGun);
 }
 
 void EggGun::Finalize() {
@@ -147,15 +148,14 @@ GadgetTypeInfo g_eggGunGadgetTypeInfo = {
     0,
 };
 
-/* The weapon kind description (layout in WeaponItem.h). */
-UnkWeaponDescription_8005B9D4 g_eggGunDescription = {
+Weapon::Description g_eggGunDescription = {
     Weapon::EggGun::s_name,
     Weapon::EggGun::Create,
     Weapon::EggGun::CreateItem,
     0,
     MetersToUnits(0.1f),
     MetersToUnits(0.5f),
-    0x14,
+    20,
     1,
     0x2004,
     1.0f,

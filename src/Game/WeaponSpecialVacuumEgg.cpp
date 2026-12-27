@@ -5,8 +5,8 @@
  * functions last-defined first). Requirements (unchecked): VacuumEgg::StartEffect, GetMuzzleMatrix,
  * UpdateScale, OnEndVacuumObject (when owner locks), and Update (when the category of charInfo is
  * CATEGORY_PLAYER) require non-null field_0x1C with valid frame 0/1 matrices;
- * VacuumEggItem::fn_8005BBEC requires non-null m_model; locked m_effect shared_ptrs are
- * dereferenced without a null check after !m_effect.expired(). */
+ * VacuumEggItem::SetAmmo requires non-null m_model; locked m_effect shared_ptrs are dereferenced
+ * without a null check after !m_effect.expired(). */
 #include "Game/CharInfo.h"
 #include "Game/EffectElement.h"
 #include "Game/MetersToUnits.h"
@@ -16,6 +16,7 @@
 #include "Game/AudioLoopHandle.h"
 #include "Game/AudioManager.h"
 #include "Game/WeaponModel.h"
+#include "Game/Weapon.h"
 #include "Game/WeaponItem.h"
 #include "Game/WeaponVacuumBase.h"
 #include "Game/WeaponEffect.h"
@@ -107,7 +108,7 @@ class VacuumEggItem : public Weapon::Item {
   public:
     VacuumEggItem(const UnkWeaponModelDesc_8006465C *desc) : Weapon::Item(desc) {}
     virtual ~VacuumEggItem();
-    virtual void fn_8005BBEC(int value);
+    virtual void SetAmmo(int ammo);
 };
 CHECK_SIZEOF(VacuumEggItem, 0x10);
 
@@ -304,9 +305,9 @@ void VacuumEgg::StopEffect() {
 
 VacuumEggItem::~VacuumEggItem() {}
 
-void VacuumEggItem::fn_8005BBEC(int value) {
-    field_0xC = value;
-    int step = CalcFillStep(m_kind, value);
+void VacuumEggItem::SetAmmo(int ammo) {
+    m_ammo = ammo;
+    int step = CalcFillStep(m_kind, ammo);
     float s = 1.0f + 0.08f * step;
     Vector3 scale(s, s, s);
     m_model->fn_800631FC(1, &scale);
@@ -319,8 +320,8 @@ namespace WeaponSpecialVacuumEgg {
 void Initialize() {
     RequestResourceByIndex(0x54, REQUEST_FILE);
     RequestResourceByIndex(0x55, REQUEST_FILE);
-    fn_8005B760(Weapon::Kind::VacuumEgg01);
-    fn_8005B760(Weapon::Kind::VacuumEgg02);
+    Weapon::SetAvailable(Weapon::Kind::VacuumEgg01);
+    Weapon::SetAvailable(Weapon::Kind::VacuumEgg02);
 }
 
 void Finalize() {}
@@ -350,8 +351,7 @@ const char *VacuumEgg::s_name02 = "VacuumEgg02";
 
 } // namespace
 
-/* The descriptions of the two weapon kinds (layout in WeaponItem.h). */
-UnkWeaponDescription_8005B9D4 g_vacuumEgg01Description = {
+Weapon::Description g_vacuumEgg01Description = {
     VacuumEgg::s_name01,
     VacuumEgg::Create01,
     VacuumEgg::CreateItem01,
@@ -366,7 +366,7 @@ UnkWeaponDescription_8005B9D4 g_vacuumEgg01Description = {
     1.0f,
 };
 
-UnkWeaponDescription_8005B9D4 g_vacuumEgg02Description = {
+Weapon::Description g_vacuumEgg02Description = {
     VacuumEgg::s_name02,
     VacuumEgg::Create02,
     VacuumEgg::CreateItem02,

@@ -8,6 +8,7 @@
 #include "Game/UnkParams_80051D10.h"
 #include "Game/AudioManager.h"
 #include "Game/WeaponModel.h"
+#include "Game/Weapon.h"
 #include "Game/WeaponItem.h"
 #include "Game/WeaponLockonBase.h"
 #include "Game/WeaponEffect.h"
@@ -93,7 +94,7 @@ void AntiTankMissile::Initialize() {
     RequestResourceByIndex(0x41, REQUEST_FILE);
     RequestResourceByIndex(0x42, REQUEST_FILE);
     fn_80051CC8(Kind::AntiTankMissile);
-    fn_8005B760(Kind::AntiTankMissile);
+    SetAvailable(Kind::AntiTankMissile);
 }
 
 void AntiTankMissile::Finalize() {
@@ -167,8 +168,7 @@ GadgetTypeInfo g_antiTankMissileGadgetTypeInfo = {
     0,
 };
 
-/* The weapon description record for "AntiTankMissile" (name inferred; USA 0x8051E4EC). */
-UnkWeaponDescription_8005B9D4 g_antiTankMissileDescription = {
+Weapon::Description g_antiTankMissileDescription = {
     Weapon::AntiTankMissile::s_name,
     Weapon::AntiTankMissile::Create,
     Weapon::AntiTankMissile::CreateItem,

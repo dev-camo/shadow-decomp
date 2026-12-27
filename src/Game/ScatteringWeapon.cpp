@@ -13,6 +13,7 @@
 #include "Game/SetWeapon.h"
 #include "Game/UnkBitFlags_80014E04.h"
 #include "Game/UnkWorldProbe_80021FE4.h"
+#include "Game/Weapon.h"
 #include "Game/WeaponItem.h"
 #include "Game/fn_801BFC28.h"
 #include "Game/fn_8040_vector_types.h"
@@ -30,13 +31,13 @@ static const float s_gravity = MetersToUnits(-6.0f);
 
 class Impl : public Task {
   public:
-    /* Requires a live task manager from TaskManager::Instance() when called through the
-     * creation functions below. When fn_8005B9D4 creates no item for weaponKind and ammo, the task
+    /* Requires a live task manager from TaskManager::Instance() when called through the creation
+     * functions below. When Weapon::CreateItem creates no item for weaponKind and ammo, the task
      * finishes at once. */
     Impl(Task *parent, const Vector3 &position, const UnkRotation3 &rotation,
          const Vector3 &velocity, Weapon::Kind::Id weaponKind, int ammo);
     virtual ~Impl();
-    /* Requires m_item to be set (the first test reads its field_0xC without a null check). The
+    /* Requires m_item to be set (the first test reads its m_ammo without a null check). The
      * constructor sets the finished flag when it gets no item; that Update is then not called for
      * the task is an assumption about the task manager, not established here. */
     virtual void Update(float dt);
@@ -69,7 +70,7 @@ Impl::Impl(Task *parent, const Vector3 &position, const UnkRotation3 &rotation,
     m_sweepFlags.Test(1);
     m_velocity = velocity;
     m_time = 0.0f;
-    m_item = fn_8005B9D4(weaponKind, ammo);
+    m_item = Weapon::CreateItem(weaponKind, ammo);
     if (!m_item) {
         Finish();
         return;
@@ -94,18 +95,18 @@ Impl::Impl(Task *parent, const Vector3 &position, const UnkRotation3 &rotation,
 
 Impl::~Impl() {}
 
-/* All time comparisons are strict. When the item's field_0xC is 0, the item gets fn_8005F09C once
+/* All time comparisons are strict. When the item's m_ammo is 0, the item gets fn_8005F09C once
  * m_time exceeds 0.4 seconds, and the finished flag is set once the sweep reports ground or m_time
- * exceeds 0.8 seconds. Otherwise, when the sweep reports ground, the item is put down (PutDown)
- * and the finished flag is set. In both cases the flag is also set once m_time exceeds 10
- * seconds. Setting the flag does not end this update: the item, when present, still gets the
- * transform and its own Update below. */
+ * exceeds 0.8 seconds. Otherwise, when the sweep reports ground, the item is put down (PutDown) and
+ * the finished flag is set. In both cases the flag is also set once m_time exceeds 10 seconds.
+ * Setting the flag does not end this update: the item, when present, still gets the transform and
+ * its own Update below. */
 void Impl::Update(float dt) {
     m_time += dt;
     Move(dt);
     Turn(dt);
 
-    if (m_item->field_0xC == 0) {
+    if (m_item->m_ammo == 0) {
         if (m_time > 0.4f && m_item) {
             m_item->fn_8005F09C();
         }
@@ -145,9 +146,9 @@ void Impl::Turn(float dt) {
     m_rotation = SlerpRotation(&m_rotation, &m_targetRotation, ROTATE_ORDER_ZXY, step);
 }
 
-/* Requires m_item to be set (reads its field_0xC without a null check). */
+/* Requires m_item to be set (reads its m_ammo without a null check). */
 void Impl::PutDown() {
-    if (m_item->field_0xC != 0) {
+    if (m_item->m_ammo != 0) {
         fn_8011E630(m_item, &m_landPosition, &m_landDirection);
     }
 }

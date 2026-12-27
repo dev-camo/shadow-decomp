@@ -17,7 +17,7 @@
 #include "Game/Target.h"
 #include "Game/CharaColliManager.h"
 #include "Game/VacuumContainer.h"
-#include "Game/WeaponItem.h"
+#include "Game/Weapon.h"
 #include "Game/fn_801BFC28.h"
 #include "Game/ThrowContainer.h"
 #include "Game/fn_8033E644.h"
@@ -382,9 +382,9 @@ static const char *s_energyCoreLabels[3] = {"Hero", "Dark", "N/A"};
 
 /* The label callback of the "select" and "value" parameters (name inferred). For "select" it stores
  * the value and returns its label. For "value" it reads the "select" value stored last: for 1
- * (Item) and 2 (Weapon, only when fn_8005BF14 accepts the kind) it returns the name when that is
- * not null or empty; for 3 (Ring) it returns "Ring Num"; for 5 (EnergyCore) and a value of 0 or 1
- * it returns "Hero" or "Dark". Every other case returns "N/A". */
+ * (Item) and 2 (Weapon, only when the kind is available) it returns the name when that is not null
+ * or empty; for 3 (Ring) it returns "Ring Num"; for 5 (EnergyCore) and a value of 0 or 1 it returns
+ * "Hero" or "Dark". Every other case returns "N/A". */
 static const char *GetParamLabel(GadgetParamCursor *cursor) {
     static const char *s_ringNum = "Ring Num";
     static const char *s_notAvailable = "N/A";
@@ -405,8 +405,8 @@ static const char *GetParamLabel(GadgetParamCursor *cursor) {
         } else if (s_select == 2) {
             Weapon::Kind::Id kind = static_cast<Weapon::Kind::Id>(cursor->m_value);
 
-            if (fn_8005BF14(kind)) {
-                const char *name = fn_8005BEEC(kind);
+            if (Weapon::IsAvailable(kind)) {
+                const char *name = Weapon::GetName(kind);
 
                 if (name != 0 && strcmp(name, "") != 0) {
                     return name;

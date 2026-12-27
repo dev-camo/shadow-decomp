@@ -30,8 +30,8 @@ class ChaosSpear : public WeaponGunBase {
     /* Returns (0, 0, -3.1875). */
     virtual Vector3 fn_8005CEF8();
     /* Return 1 and 0. */
-    virtual float fn_8005CED4();
-    virtual float fn_8005CEB0();
+    virtual float GetShootReaction();
+    virtual float GetShootBrake();
     /* Do nothing and return -1. */
     virtual float Shoot(const Vector3 &arg);
     virtual float ShootAt(const Vector3 &arg, const Vector3 &target);

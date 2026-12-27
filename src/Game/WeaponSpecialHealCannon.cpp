@@ -8,6 +8,7 @@
 #include "Game/AudioManager.h"
 #include "Game/WeaponModel.h"
 #include "Game/WeaponCannonBase.h"
+#include "Game/Weapon.h"
 #include "Game/WeaponItem.h"
 #include "Game/ResourceRequest.h"
 #include "Game/WeaponSpecial.h"
@@ -88,20 +89,18 @@ void HealCannon::PlayShotEffects() {
 
 namespace WeaponSpecialHealCannon {
 
-/* Passes the three numbers of the model descriptions' parts (field_0x8 of each part) to
- * RequestResourceByIndex and the two weapon kinds to fn_8005B760. Apart from the name it prints
- * first and its fn_80051CC8 call, Weapon::HeavyShot::Initialize makes the same calls for its
- * numbers and kind; that this is the heal cannon's load hook is inferred from that.
- * WeaponSpecial::Initialize calls it after four other functions. */
+/* Requests the three files that the model descriptions name and makes both kinds available. That
+ * this is the heal cannon's load hook is inferred from Weapon::HeavyShot::Initialize, which also
+ * makes these calls. WeaponSpecial::Initialize calls it. */
 void Initialize() {
     RequestResourceByIndex(0x48, REQUEST_FILE);
     RequestResourceByIndex(0x49, REQUEST_FILE);
     RequestResourceByIndex(0x4A, REQUEST_FILE);
-    fn_8005B760(Weapon::Kind::HealCannon01);
-    fn_8005B760(Weapon::Kind::HealCannon02);
+    Weapon::SetAvailable(Weapon::Kind::HealCannon01);
+    Weapon::SetAvailable(Weapon::Kind::HealCannon02);
 }
 
-/* Does nothing. WeaponSpecial::Finalize calls it after four other functions. */
+/* Does nothing. WeaponSpecial::Finalize calls it. */
 void Finalize() {}
 
 } // namespace WeaponSpecialHealCannon
@@ -126,17 +125,15 @@ Weapon::Item *HealCannon::CreateItem02() {
 
 } // namespace
 
-/* The descriptions of the two weapon kinds (layout in WeaponItem.h). The first words of the records
- * of the two kinds in the weapon table at 0x8051DF38 (the words at 0x8051E348 and 0x8051E358, USA
- * (GUPE8P)) point to them. They differ in the name, the two creators and field_0x18. */
-UnkWeaponDescription_8005B9D4 g_healCannon01Description = {
+/* The two descriptions differ in the name, the functions and the ammunition. */
+Weapon::Description g_healCannon01Description = {
     HealCannon::s_name01,
     HealCannon::Create01,
     HealCannon::CreateItem01,
     0,
     MetersToUnits(0.1f),
     MetersToUnits(0.5f),
-    0xA,
+    10,
     2,
     0x2002,
     1.0f,
@@ -144,14 +141,14 @@ UnkWeaponDescription_8005B9D4 g_healCannon01Description = {
     1.0f,
 };
 
-UnkWeaponDescription_8005B9D4 g_healCannon02Description = {
+Weapon::Description g_healCannon02Description = {
     HealCannon::s_name02,
     HealCannon::Create02,
     HealCannon::CreateItem02,
     0,
     MetersToUnits(0.1f),
     MetersToUnits(0.5f),
-    0x14,
+    20,
     2,
     0x2002,
     1.0f,

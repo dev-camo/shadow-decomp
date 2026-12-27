@@ -6,6 +6,7 @@
 #include "Game/UnkParams_80051D10.h"
 #include "Game/AudioManager.h"
 #include "Game/WeaponModel.h"
+#include "Game/Weapon.h"
 #include "Game/WeaponItem.h"
 #include "Game/WeaponLaserBase.h"
 #include "Game/WeaponEffect.h"
@@ -127,7 +128,7 @@ void Splitter::Initialize() {
     RequestResourceByIndex(0x19, REQUEST_FILE);
     RequestResourceByIndex(0x6C, REQUEST_FILE);
     fn_80051CC8(Weapon::Kind::Splitter);
-    fn_8005B760(Weapon::Kind::Splitter);
+    Weapon::SetAvailable(Weapon::Kind::Splitter);
 }
 
 void Splitter::Finalize() {
@@ -149,8 +150,7 @@ GadgetTypeInfo g_splitterGadgetTypeInfo = {
     Splitter::s_name, Splitter::Initialize, Splitter::Finalize, 0, 0, 0x80, 0x00F2, 4, 0, 0, 0,
 };
 
-/* The weapon kind description (layout in WeaponItem.h). */
-UnkWeaponDescription_8005B9D4 g_splitterDescription = {
+Weapon::Description g_splitterDescription = {
     Splitter::s_name,
     Splitter::Create,
     Splitter::CreateItem,

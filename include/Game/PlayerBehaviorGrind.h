@@ -108,7 +108,7 @@ class Grind : public Behavior {
     /* MODE_SWITCH_RAIL: moves the player to the new rail in an arc, within 0.47 seconds. */
     void UpdateRailSwitch(float dt);
     /* Changes m_speed in MODE_GRIND. A weapon that has fired slows the player down
-     * (WeaponBase::fn_8005CEB0). The rest happens only without the status bit IgnoreAccel:
+     * (WeaponBase::GetShootBrake). The rest happens only without the status bit IgnoreAccel:
      * - Uphill the player loses up to 100 units a second per second, downhill it gains up to 40.
      * - Above 360 units a second it loses 100 per second.
      * - It is never slower than 10 units a second. */

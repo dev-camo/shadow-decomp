@@ -9,6 +9,7 @@
 #include "Game/AudioManager.h"
 #include "Game/WeaponModel.h"
 #include "Game/WeaponGunBase.h"
+#include "Game/Weapon.h"
 #include "Game/WeaponItem.h"
 #include "Game/WeaponEffect.h"
 #include "Game/ResourceRequest.h"
@@ -125,7 +126,7 @@ void Vulcan::Initialize() {
     RequestResourceByIndex(0x64, REQUEST_FILE);
     RequestResourceByIndex(0x75, REQUEST_FILE);
     fn_80051CC8(Kind::Vulcan);
-    fn_8005B760(Kind::Vulcan);
+    SetAvailable(Kind::Vulcan);
 }
 
 void Vulcan::Finalize() {
@@ -158,15 +159,14 @@ GadgetTypeInfo g_vulcanGadgetTypeInfo = {
     0,
 };
 
-/* The weapon description record for "Vulcan" (name inferred; USA 0x8051F99C). */
-UnkWeaponDescription_8005B9D4 g_vulcanDescription = {
+Weapon::Description g_vulcanDescription = {
     Weapon::Vulcan::s_name,
     Weapon::Vulcan::Create,
     Weapon::Vulcan::CreateItem,
     0,
     MetersToUnits(0.1f),
     MetersToUnits(0.5f),
-    0x28,
+    40,
     3,
     0x2002,
     0.5f,

@@ -38,7 +38,7 @@
 #include "Game/UnkParams_80051D10.h"
 #include "Game/UnkPtrList_80028B30.h"
 #include "Game/UnkResult_80051B58.h"
-#include "Game/WeaponItem.h"
+#include "Game/Weapon.h"
 #include "Game/UnkRegistry_8010A458.h"
 #include "Game/ResourceManager.h"
 #include "Game/AudioManager.h"
@@ -444,7 +444,7 @@ bool HeavyDogCtrlUnit_RocketLauncher::Update(float arg) {
                                 m_heavyDogParam->m_lockonTarget, 1, &matrix, &offset);
         fn_80051C34(Weapon::Kind::RocketLauncher4, shot);
         matrix.RotateX(g_pi);
-        fn_8005B84C(Weapon::Kind::RocketLauncher4, matrix);
+        Weapon::PlayShootEffect(Weapon::Kind::RocketLauncher4, matrix);
         m_loaded = 0;
         m_aimed = 0;
         m_aiming = 0;
