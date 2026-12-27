@@ -26,8 +26,8 @@ class ElecRollHexa : public Gadget {
     void UpdateModelMatrix();
     /* Advances m_timer and updates yaw rotation and vertical bobbing offset (name inferred). */
     void UpdateMotion();
-    /* Attack callback installed via fn_80096B64(1): sets result 3 and transitions m_state to 1
-     * (name inferred). */
+    /* Attack callback installed via SetDamageCallback(1): sets result 3 and transitions m_state to
+     * 1 (name inferred). */
     void OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* Plays sound 0x7241 and spawns break debris from model part 1 (name inferred). */
     void ShowBreakEffect();

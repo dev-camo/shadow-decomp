@@ -120,10 +120,10 @@ HeavyDog0410CtrlUnit_Mine::HeavyDog0410CtrlUnit_Mine(HeavyDog0410VarParam *param
         boost::weak_ptr<CharaColliAttack> attackWeak(manager->CreateAttack(m_probe));
         boost::shared_ptr<CharaColliAttack> attack(attackWeak.lock());
         if (attack) {
-            attack->field_0x54 = 0;
-            attack->field_0x3C = 1;
-            attack->field_0x55 = 1;
-            attack->field_0x1C = GetDamageCallback();
+            attack->m_attackEnabled = false;
+            attack->m_defense = 1;
+            attack->m_damageEnabled = true;
+            attack->m_damageCallback = GetDamageCallback();
         }
     }
 
@@ -253,17 +253,16 @@ bool HeavyDog0410CtrlUnit_Mine::Update(float arg) {
     return false;
 }
 
-/* The second callback of the attack object of m_probe. Stores 1 in param.field_0x54 and reads
- * the word at 0x40 of the attack object that param.field_0x0 refers to: with bit 3 set, state 0
- * becomes state 1 and every other state becomes state 3; otherwise the state becomes 3 when the
- * low three bits are all clear. m_time is cleared in every case (behaviour from the body; the
- * meanings of the bits are unknown). The attack object is used without a check that it still
- * exists. */
+/* The second callback of the attack object of m_probe. Stores 1 in param.m_result and reads the
+ * word at 0x40 of the attack object that param.m_attacker refers to: with bit 3 set, state 0
+ * becomes state 1 and every other state becomes state 3; otherwise the state becomes 3 when the low
+ * three bits are all clear. m_time is cleared in every case (behaviour from the body; the meanings
+ * of the bits are unknown). The attack object is used without a check that it still exists. */
 void HeavyDog0410CtrlUnit_Mine::OnDamage(AttackCallbackParam &param) {
-    param.field_0x54 = 1;
+    param.m_result = 1;
 
-    boost::shared_ptr<CharaColliAttack> attack(param.field_0x0.lock());
-    u32 flags = attack->field_0x40;
+    boost::shared_ptr<CharaColliAttack> attack(param.m_attacker.lock());
+    u32 flags = attack->m_kindFlags;
     if (flags & 8) {
         if (m_state == 0) {
             m_state = 1;

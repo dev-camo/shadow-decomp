@@ -38,7 +38,7 @@ namespace {
 struct LaserTypeInfo {
     /* Passed as fn_8005A300's last argument. */
     /* 0x00 */ float field_0x0;
-    /* The speed of the motion, also stored in field_0x4C of the attack callback's parameters. */
+    /* The speed of the motion, also stored in m_speed of the attack callback's parameter. */
     /* 0x04 */ float speed;
     /* The distance after which the shot destroys itself. */
     /* 0x08 */ float range;
@@ -85,12 +85,11 @@ class Laser : public Weapon::Bullet::BulletBase {
     /* While the effect locks: when it is no longer active, releases it; otherwise moves it to the
      * motion's position and rotation. */
     void UpdateEffect();
-    /* The two callbacks the attack object is created with, in the order of fn_8005A300's
-     * callback0 and callback1. The first stores the normalised velocity in the parameters'
-     * field_0x34 and the type's speed in field_0x4C. The second passes a copy of the parameters'
-     * field_0x8 to fn_800532F8 of the attack object when there is one, copies the attack kind
-     * field_0x54 to the result's field_0x38 and, for kinds 1, 3 and 5, sets the result's
-     * field_0x34 to 1. */
+    /* The two callbacks the attack object is created with, in the order of fn_8005A300's callback0
+     * and callback1. The first stores the normalised velocity in the parameter's m_direction and
+     * the type's speed in m_speed. The second passes m_defender to AddHit of the attack object when
+     * there is one, copies m_result to the result's field_0x38 and, when it is 1, 3 or 5, sets the
+     * result's field_0x34 to 1. */
     void OnAttackCallback0(AttackCallbackParam &param);
     void OnAttackCallback1(AttackCallbackParam &param);
 
@@ -272,24 +271,24 @@ void Laser::UpdateEffect() {
 }
 
 void Laser::OnAttackCallback0(AttackCallbackParam &param) {
-    param.field_0x34 = m_motion.velocity.Normalized();
-    param.field_0x4C = s_types[m_type].speed;
+    param.m_direction = m_motion.velocity.Normalized();
+    param.m_speed = s_types[m_type].speed;
 }
 
 void Laser::OnAttackCallback1(AttackCallbackParam &param) {
     if (m_attack.get() != 0) {
-        m_attack->fn_800532F8(param.field_0x8);
+        m_attack->AddHit(param.m_defender);
     }
 
     /* The laser's attack test passes its result object as the payload, used without a check. */
-    UnkResult_80051B58 *result = static_cast<UnkResult_80051B58 *>(param.field_0x58);
+    UnkResult_80051B58 *result = static_cast<UnkResult_80051B58 *>(param.m_payload);
 
-    result->field_0x38 = param.field_0x54;
+    result->field_0x38 = param.m_result;
     /* Matching workaround: the explicit empty case 8 is inferred, as in BulletChaosSpear.cpp: the
      * original's jump table (USA (GUPE8P) 0x80546098) has nine entries, 0 to 8, and without the
      * label this compiler tests the kinds with compares and emits no table. Revisit when another
      * form that reproduces the table is found. */
-    switch (param.field_0x54) {
+    switch (param.m_result) {
     case 1:
     case 3:
     case 5:

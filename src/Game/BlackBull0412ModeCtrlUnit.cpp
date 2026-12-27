@@ -72,14 +72,14 @@ void BlackBull0412ModeCtrlUnit_ATK_CHARGE::OnMotionCallback(_stMtnCallbackParam 
     m_probeIndex = 1 - m_probeIndex;
 }
 
-/* Hit callback of the probes: stores the offset of the hit from the boss and the attack's
- * field_0x34 (set to 1.0f by Update) in the parameter, and plays sound 0x7B41 at the player's
- * position (field_0x150). */
+/* Hit callback of the probes: stores the offset of the hit from the boss and the attack's m_damage
+ * (set to 1.0f by Update) in the parameter, and plays sound 0x7B41 at the player's position
+ * (field_0x150). */
 void BlackBull0412ModeCtrlUnit_ATK_CHARGE::OnHitBefore(AttackCallbackParam &param) {
-    boost::weak_ptr<CharaColliAttack> attackWeak = param.field_0x0;
-    param.field_0x34 = param.field_0x18 - m_blackBull0412Param->m_charInfo->m_position;
+    boost::weak_ptr<CharaColliAttack> attackWeak = param.m_attacker;
+    param.m_direction = param.m_point - m_blackBull0412Param->m_charInfo->m_position;
     /* Locked without a test, as in the original: the attack calls this while it exists. */
-    param.m_damage = attackWeak.lock()->field_0x34;
+    param.m_damage = attackWeak.lock()->m_damage;
     AudioManager::Instance()->Play(0x7B41, &m_blackBull0412Param->field_0x150, 0,
                                    SE_OPTION_POSITION);
 }
@@ -134,12 +134,12 @@ bool BlackBull0412ModeCtrlUnit_ATK_CHARGE::Update(float arg) {
                         manager->CreateAttack(m_probes[i]));
                     boost::shared_ptr<CharaColliAttack> attack = attackWeak.lock();
                     if (attack) {
-                        attack->field_0x34 = 1.0f;
-                        attack->field_0x38 = 4;
-                        attack->field_0x40 = 0x40;
-                        attack->field_0x54 = 1;
-                        attack->field_0x10 = GetHitBeforeCallback();
-                        attack->field_0x55 = 0;
+                        attack->m_damage = 1.0f;
+                        attack->m_strength = 4;
+                        attack->m_kindFlags = 0x40;
+                        attack->m_attackEnabled = true;
+                        attack->m_hitBeforeCallback = GetHitBeforeCallback();
+                        attack->m_damageEnabled = false;
                     }
                 }
             }

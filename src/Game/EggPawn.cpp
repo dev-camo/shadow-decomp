@@ -450,19 +450,19 @@ void EggPawnBase::fn_801A7FA0() {
 }
 
 void EggPawnBase::fn_801A8020(AttackCallbackParam *param) {
-    boost::shared_ptr<CharaColliAttack> attack(param->field_0x0);
+    boost::shared_ptr<CharaColliAttack> attack(param->m_attacker);
     if (!field_0x2E4.expired() && attack) {
-        if (attack->field_0x40 & 0x40) {
-            if (std::fabs(fn_8019B184(m_enemy, &param->field_0x34)) < 0.5f * g_pi) {
-                param->field_0x54 = 5;
+        if (attack->m_kindFlags & 0x40) {
+            if (std::fabs(fn_8019B184(m_enemy, &param->m_direction)) < 0.5f * g_pi) {
+                param->m_result = 5;
                 fn_8017B83C()->Set(5);
                 fn_8019AA40(this, 0x6074, true);
                 return;
             }
         }
-        if (!(attack->field_0x40 & 0x4)) {
+        if (!(attack->m_kindFlags & 0x4)) {
             field_0x2E4.lock()->fn_801A7508(param);
-            param->field_0x54 = 1;
+            param->m_result = 1;
             if (field_0x2E4.lock()->fn_801A74E8()) {
                 fn_8019AA40(this, 0x6075, true);
                 m_knockbackPending = true;

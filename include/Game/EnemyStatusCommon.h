@@ -53,7 +53,7 @@ class EnemyCharaColliModule {
      * from its body). */
     void fn_801AA344();
 
-    void fn_801A95F8(unsigned char arg0, unsigned char arg1);
+    void fn_801A95F8(bool arg0, bool arg1);
     void fn_801A9508(int arg0);
     void fn_801A9540(int arg0);
     /* Passes -2, arg0 and a constant twice to slot 0x48 of the object at 0x4 when it is not null
@@ -61,8 +61,8 @@ class EnemyCharaColliModule {
     void fn_801A95B4(float arg0);
     void fn_801A96C4(unsigned int arg0);
     void fn_801A9784(unsigned int arg0);
-    /* Like fn_801A95F8 with bool arguments: stores them in the attack collider's bytes at 0x54
-     * and 0x55 when it still exists. */
+    /* Stores arg0 in m_attackEnabled and arg1 in m_damageEnabled of the collision object's attack
+     * while it exists, as fn_801A95F8 does. */
     void fn_801A9844(bool arg0, bool arg1);
     /* Calls m_detectCallback with the hits of m_collision when there are any. */
     void fn_801A9910();
@@ -264,7 +264,7 @@ class EnemyStatusCommon : public virtual EnemyReferer, public EnemyStatFunc {
     virtual void fn_8017B7B4(unsigned int value) {
         field_0x8.fn_801A96C4(value);
     }
-    virtual void fn_8017B7D8(unsigned char arg0, unsigned char arg1) {
+    virtual void fn_8017B7D8(bool arg0, bool arg1) {
         field_0x8.fn_801A95F8(arg0, arg1);
     }
     virtual void fn_8017B7FC(bool flag) {

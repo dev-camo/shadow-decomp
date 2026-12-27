@@ -65,8 +65,8 @@ class GunLift : public TVehicleBase {
      * builds the character infos and models of the three parts (the turret model is attached to the
      * vehicle itself (GetSelf), not to m_turretInfo), passes the collision resource 0x79 to
      * fn_801B641C, gives the turret's and the gun's attack objects OnAttack and sets their
-     * field_0x55 to 0 (each only when its attack object locks), creates the lift's and the turret's
-     * particle controls and m_camera with OnCameraUpdate. */
+     * m_damageEnabled to false (each only when its attack object locks), creates the lift's and the
+     * turret's particle controls and m_camera with OnCameraUpdate. */
     virtual void fn_801B634C();
     /* An AccelerateInputCommand (id 1) turns the turret and tilts the gun, which is kept between
      * -10 and 60 degrees; a ControlVehicleCommand (id 0x15) changes the lift flags (see
@@ -74,17 +74,17 @@ class GunLift : public TVehicleBase {
      * for id 1 and for the values 1, 4, 6 and 7. */
     virtual void OnCommand(CharCommand *command);
     virtual void Update(float dt);
-    /* After TVehicleBase's: clears m_gunPitch and m_speed, sets field_0x55 of the turret's and the
-     * gun's attack objects to 1 (each only when its collision object and then its attack object
-     * lock), requests the camera (fn_801CED24), calls the gun model's RequestMotion(2, 1) and sets
-     * bit 4 of the lift flags whatever the result, creates m_gunParticleCtrl and m_effect and
-     * passes sound 0x7637 to AudioManager::Play. */
+    /* After TVehicleBase's: clears m_gunPitch and m_speed, sets m_damageEnabled of the turret's and
+     * the gun's attack objects to true (each only when its collision object and then its attack
+     * object lock), requests the camera (fn_801CED24), calls the gun model's RequestMotion(2, 1)
+     * and sets bit 4 of the lift flags whatever the result, creates m_gunParticleCtrl and m_effect
+     * and passes sound 0x7637 to AudioManager::Play. */
     virtual void fn_801B62C4(const boost::weak_ptr<CharInfo> &character);
     /* After TVehicleBase's: clears ELEMENT_ACTIVE of m_effect when it locks, releases m_effect and
-     * m_gunParticleCtrl, passes 2 to the gun model's ReleaseMotion, sets field_0x55 of the attack
-     * objects to 0 (each only when its collision object and then its attack object lock), clears
-     * m_gunPitch and m_speed, withdraws the camera request (fn_801CEAD4), stops both sounds and
-     * passes m_shotObject to fn_8034DB60. */
+     * m_gunParticleCtrl, passes 2 to the gun model's ReleaseMotion, sets m_damageEnabled of the
+     * attack objects to false (each only when its collision object and then its attack object
+     * lock), clears m_gunPitch and m_speed, withdraws the camera request (fn_801CEAD4), stops both
+     * sounds and passes m_shotObject to fn_8034DB60. */
     virtual void fn_801B6254();
     /* Return true (false in TVehicleBase). */
     virtual bool fn_801B624C();
@@ -101,7 +101,7 @@ class GunLift : public TVehicleBase {
     static void Initialize();
 
     /* The attack callback of the turret's and the gun's attack objects (name inferred): sets the
-     * result (param.field_0x54) to 5, or, while bit 0 of field_0x70 is set, to 1; in that case it
+     * result (param.m_result) to 5, or, while bit 0 of field_0x70 is set, to 1; in that case it
      * also passes a new DamageCommand (null when the allocation fails) to the ReceiveCommand of the
      * character info at 0x80 when that still exists, and 501 to m_turretParticleCtrl's Play. */
     void OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);

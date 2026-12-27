@@ -177,7 +177,7 @@ DevilDoomCtrlUnit_AttackCallback::DevilDoomCtrlUnit_AttackCallback(DevilDoomVarP
             boost::weak_ptr<CharaColliAttack> attackWeak =
                 CharaColliManagerSingleton::Instance()->GetAttack(*it);
             boost::shared_ptr<CharaColliAttack> attack = attackWeak.lock();
-            attack->field_0x1C = GetDamageCallback();
+            attack->m_damageCallback = GetDamageCallback();
         }
     }
 }
@@ -187,15 +187,15 @@ DevilDoomCtrlUnit_AttackCallback::DevilDoomCtrlUnit_AttackCallback(DevilDoomVarP
  * health falls below half, otherwise 3 (behaviour inferred). */
 void DevilDoomCtrlUnit_AttackCallbackEye::OnDamage(AttackCallbackParam &param) {
     if (m_devilDoomParam->field_0x19) {
-        param.field_0x54 = 5;
+        param.m_result = 5;
         return;
     }
-    param.field_0x54 = 1;
+    param.m_result = 1;
 
     m_devilDoomParam->AddCtrlUnit(new BossCtrlUnit_DamageEff(m_devilDoomParam));
     Vector3 effectVector(g_zeroVector);
-    fn_801A1F54(&param.field_0x18, &effectVector, 0x69);
-    AudioManager::Instance()->Play(0x8142, &param.field_0x18, 0, SE_OPTION_POSITION);
+    fn_801A1F54(&param.m_point, &effectVector, 0x69);
+    AudioManager::Instance()->Play(0x8142, &param.m_point, 0, SE_OPTION_POSITION);
 
     float previousHealth = m_devilDoomParam->field_0x24;
     m_devilDoomParam->field_0x24 = previousHealth - param.m_damage;
@@ -222,7 +222,7 @@ void DevilDoomCtrlUnit_AttackCallbackEye::OnDamage(AttackCallbackParam &param) {
 /* Hits on an eye count only while that eye is open (field_0x191); otherwise refused (5). */
 void DevilDoomCtrlUnit_AttackCallbackEyeR::OnDamage(AttackCallbackParam &param) {
     if (!m_devilDoomParam->field_0x191[0]) {
-        param.field_0x54 = 5;
+        param.m_result = 5;
     } else {
         DevilDoomCtrlUnit_AttackCallbackEye::OnDamage(param);
     }
@@ -230,7 +230,7 @@ void DevilDoomCtrlUnit_AttackCallbackEyeR::OnDamage(AttackCallbackParam &param) 
 
 void DevilDoomCtrlUnit_AttackCallbackEyeL::OnDamage(AttackCallbackParam &param) {
     if (!m_devilDoomParam->field_0x191[1]) {
-        param.field_0x54 = 5;
+        param.m_result = 5;
     } else {
         DevilDoomCtrlUnit_AttackCallbackEye::OnDamage(param);
     }
@@ -238,7 +238,7 @@ void DevilDoomCtrlUnit_AttackCallbackEyeL::OnDamage(AttackCallbackParam &param) 
 
 /* The chest refuses every hit. */
 void DevilDoomCtrlUnit_AttackCallbackChest::OnDamage(AttackCallbackParam &param) {
-    param.field_0x54 = 5;
+    param.m_result = 5;
 }
 
 DevilDoomCtrlUnit_Move::DevilDoomCtrlUnit_Move(DevilDoomVarParam *param)
@@ -539,12 +539,12 @@ DevilDoomCtrlUnit_FireBreath::DevilDoomCtrlUnit_FireBreath(DevilDoomVarParam *pa
         boost::weak_ptr<CharaColliAttack> attackWeak(manager->CreateAttack(m_probe));
         boost::shared_ptr<CharaColliAttack> attack(attackWeak.lock());
         if (attack) {
-            attack->field_0x34 = 1.0f;
-            attack->field_0x38 = 4;
-            attack->field_0x40 = 0x40;
-            attack->field_0x54 = 1;
-            attack->field_0x10 = GetHitBeforeCallback();
-            attack->field_0x55 = 0;
+            attack->m_damage = 1.0f;
+            attack->m_strength = 4;
+            attack->m_kindFlags = 0x40;
+            attack->m_attackEnabled = true;
+            attack->m_hitBeforeCallback = GetHitBeforeCallback();
+            attack->m_damageEnabled = false;
         }
     }
 }
@@ -670,11 +670,11 @@ bool DevilDoomCtrlUnit_FireBreath::Update(float arg) {
 /* Sets the hit's direction from the boss and takes the damage from the attack object (behaviour
  * from the body). */
 void DevilDoomCtrlUnit_FireBreath::OnHitBefore(AttackCallbackParam &param) {
-    boost::weak_ptr<CharaColliAttack> attackWeak = param.field_0x0;
+    boost::weak_ptr<CharaColliAttack> attackWeak = param.m_attacker;
     boost::shared_ptr<CharaColliAttack> attack = attackWeak.lock();
-    param.field_0x34 = param.field_0x18 - m_devilDoomParam->m_charInfo->m_position;
+    param.m_direction = param.m_point - m_devilDoomParam->m_charInfo->m_position;
     /* Locked without a test, as in the original: the attack calls this while it exists. */
-    param.m_damage = attackWeak.lock()->field_0x34;
+    param.m_damage = attackWeak.lock()->m_damage;
 }
 
 DevilDoomCtrlUnit_WingControl::DevilDoomCtrlUnit_WingControl(DevilDoomVarParam *param)
@@ -721,10 +721,10 @@ DevilDoomCtrlUnit_WingControl::DevilDoomCtrlUnit_WingControl(DevilDoomVarParam *
         boost::weak_ptr<CharaColliAttack> attackWeak(manager->CreateAttack(m_probe));
         boost::shared_ptr<CharaColliAttack> attack = attackWeak.lock();
         if (attack) {
-            attack->field_0x54 = 0;
-            attack->field_0x3C = 1;
-            attack->field_0x55 = 1;
-            attack->field_0x1C = GetDamageCallback();
+            attack->m_attackEnabled = false;
+            attack->m_defense = 1;
+            attack->m_damageEnabled = true;
+            attack->m_damageCallback = GetDamageCallback();
         }
     }
 
@@ -898,7 +898,7 @@ void DevilDoomCtrlUnit_WingControl::OnMotionCallback(_stMtnCallbackParam &param)
  * updates the wing's gauge. A wing that runs out of health closes and plays its event; other hits
  * are refused (behaviour inferred). */
 void DevilDoomCtrlUnit_WingControl::OnDamage(AttackCallbackParam &param) {
-    Vector3 direction = param.field_0x18 - m_devilDoomParam->m_charInfo->m_position;
+    Vector3 direction = param.m_point - m_devilDoomParam->m_charInfo->m_position;
     float angle = std::atan2(-direction.x, -direction.z) - m_devilDoomParam->field_0x1EC;
     while (std::fabs(angle) > g_pi) {
         angle += angle > 0.0f ? -2.0f * g_pi : 2.0f * g_pi;
@@ -923,16 +923,16 @@ void DevilDoomCtrlUnit_WingControl::OnDamage(AttackCallbackParam &param) {
     if (degrees > m_devilDoomParam->m_params.field_0xF8 &&
         degrees < 180.0f - m_devilDoomParam->m_params.field_0xF8 && m_wingHealth[side] > 0.0f &&
         m_openTimers[side] > 0.0f) {
-        param.field_0x54 = 5;
+        param.m_result = 5;
 
         Matrix34 matrix;
         Vector3 up(0.0f, 1.0f, 0.0f);
-        Vector3 forward = -param.field_0x24;
+        Vector3 forward = -param.m_normal;
         Vector3 right = Cross(up, forward);
         right.Normalize();
         up = Cross(forward, right);
         matrix = g_identityMatrix;
-        matrix.Translate(param.field_0x18);
+        matrix.Translate(param.m_point);
         matrix.values[0][0] = right.x;
         matrix.values[1][0] = right.y;
         matrix.values[2][0] = right.z;
@@ -967,14 +967,14 @@ void DevilDoomCtrlUnit_WingControl::OnDamage(AttackCallbackParam &param) {
             MotionRange range;
             stMtnGetRange(m_motions[1 - side], 0, &range);
             stMtnRequestCurrentFrame(m_motions[side], 0, range.currentFrame);
-            AudioManager::Instance()->Play(0x8140, &param.field_0x18, 0, SE_OPTION_POSITION);
+            AudioManager::Instance()->Play(0x8140, &param.m_point, 0, SE_OPTION_POSITION);
         } else {
-            AudioManager::Instance()->Play(0x813F, &param.field_0x18, 0, SE_OPTION_POSITION);
+            AudioManager::Instance()->Play(0x813F, &param.m_point, 0, SE_OPTION_POSITION);
         }
         m_gauges[side]->SetWidth(32.0f);
         m_gauges[side]->SetValue(m_wingHealth[side] / m_devilDoomParam->m_params.field_0xFC);
     } else {
-        param.field_0x54 = 8;
+        param.m_result = 8;
     }
 }
 
@@ -1173,9 +1173,9 @@ bool DevilDoomCtrlUnit_AdjustTarget::Update(float arg) {
             boost::shared_ptr<CharaColliAttack> attack = attackWeak.lock();
             if (attack) {
                 if (m_devilDoomParam->field_0x191[index]) {
-                    attack->field_0x55 = 1;
+                    attack->m_damageEnabled = true;
                 } else {
-                    attack->field_0x55 = 0;
+                    attack->m_damageEnabled = false;
                 }
             }
         }

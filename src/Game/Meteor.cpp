@@ -78,9 +78,9 @@ Meteor::Meteor(Task *parent, SetAdapter *owner) : Gadget(parent, owner), m_state
 
     boost::shared_ptr<CharaColliAttack> attack(m_model->CreateAttack(0).lock());
     if (attack.get() != 0) {
-        attack->fn_80096B64(1, AttackCallback(boost::bind(&Meteor::OnAttack, this, _1)));
-        attack->fn_80054DD0(4, 5.0f, 1, AttackCallback(boost::bind(&Meteor::OnHitBefore, this, _1)),
-                            AttackCallback(boost::bind(&Meteor::OnHitAfter, this, _1)));
+        attack->SetDamageCallback(1, AttackCallback(boost::bind(&Meteor::OnAttack, this, _1)));
+        attack->SetAttack(4, 5.0f, 1, AttackCallback(boost::bind(&Meteor::OnHitBefore, this, _1)),
+                          AttackCallback(boost::bind(&Meteor::OnHitAfter, this, _1)));
     }
 }
 
@@ -268,19 +268,19 @@ void Meteor::UpdateModelMatrix() {
 }
 
 void Meteor::OnHitBefore(AttackCallbackParam &param) {
-    param.field_0x34 = m_direction;
-    param.field_0x4C = m_params.moveSpeed;
+    param.m_direction = m_direction;
+    param.m_speed = m_params.moveSpeed;
     param.m_damage = 5.0f;
 }
 
 void Meteor::OnHitAfter(AttackCallbackParam &param) {}
 
 void Meteor::OnAttack(AttackCallbackParam &param) {
-    param.field_0x54 = 1;
+    param.m_result = 1;
     if (m_state != 2) {
         m_health -= param.m_damage;
         if (m_health < 0.0f || IsNearZero(m_health)) {
-            param.field_0x54 = 3;
+            param.m_result = 3;
 
             boost::shared_ptr<CharInfo> attacker = GetAttacker(param);
             if (attacker.get() != 0) {

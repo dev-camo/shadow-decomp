@@ -114,18 +114,17 @@ class TurnOverTask : public Gadget {
      * - ScoreCommand (id 28), in any state: while m_user still locks, passes it a new ScoreCommand
      *   with the received one's numbers (a null pointer when the allocation fails). */
     void OnCommand(CharCommand &command);
-    /* The first callback passed to fn_80054DD0: stores 1 in param's field_0x30 when the attack
-     * object of param's field_0x8 and its owner still exist and the owner's category is
-     * CATEGORY_PLAYER. */
+    /* The first callback passed to SetAttack: sets param.m_isCancelled when the attack object of
+     * param's m_defender and its owner still exist and the owner's category is CATEGORY_PLAYER. */
     void fn_80125F1C(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
-    /* The second callback passed to fn_80054DD0; it does nothing. */
+    /* The second callback passed to SetAttack; it does nothing. */
     void fn_80125F18(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* Builds the probe of the model entry from its collision file
      * (GadgetModelInfo::GetCollisionData) and its motion control
      * (GadgetModelInfo::GetMotionPlayWork) with CreateGeneralBone, only when the file is not null
      * and the motion control still locks; when the probe's attack object exists, gives it the two
-     * callbacks above with 3, 999.0f and 0xBC0 (fn_80054DD0); then wraps the probe in
-     * m_charCollision (name inferred). */
+     * callbacks above with 3, 999.0f and 0xBC0 (SetAttack); then wraps the probe in m_charCollision
+     * (name inferred). */
     void CreateProbe();
     /* Releases m_charCollision (name inferred). */
     void ReleaseProbe();

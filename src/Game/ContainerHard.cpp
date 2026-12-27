@@ -290,19 +290,19 @@ void ContainerHard::SpawnDebris() {
 
 void ContainerHard::OnAttack(AttackCallbackParam &param) {
     if (m_state == STATE_WAITING) {
-        if (boost::shared_ptr<CharaColliAttack> attack = param.field_0x0.lock()) {
-            if (attack->field_0x40 & 7) {
-                param.field_0x54 = 5;
+        if (boost::shared_ptr<CharaColliAttack> attack = param.m_attacker.lock()) {
+            if (attack->m_kindFlags & 7) {
+                param.m_result = 5;
                 return;
             }
             m_breaker = attack->m_owner;
             m_state = STATE_BROKEN;
-            param.field_0x54 = 3;
+            param.m_result = 3;
             return;
         }
     }
 
-    param.field_0x54 = 5;
+    param.m_result = 5;
 }
 
 void ContainerHard::UpdateMotion(float dt) {
@@ -340,9 +340,9 @@ void ContainerHard::LoadModel(int index) {
 
     boost::weak_ptr<CharaColliAttack> weakAttack = m_model->CreateAttack(0);
     if (boost::shared_ptr<CharaColliAttack> attack = weakAttack.lock()) {
-        attack->field_0x54 = 0;
-        attack->field_0x55 = 1;
-        attack->field_0x1C = AttackCallback(boost::bind(&ContainerHard::OnAttack, this, _1));
+        attack->m_attackEnabled = false;
+        attack->m_damageEnabled = true;
+        attack->m_damageCallback = AttackCallback(boost::bind(&ContainerHard::OnAttack, this, _1));
     }
 }
 

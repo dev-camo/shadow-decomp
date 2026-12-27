@@ -22,7 +22,7 @@ class UnkParams_80051D10;
  * 0x80220EC8), which it does only when they call inline members of this class. fn_8005AFE4 sets
  * field_0x34 (and field_0x35) for a hit when attack is empty or HasDamageCallback returns false for
  * the hit object, and stops at that hit; the callbacks it runs for the other hits receive the
- * result's address (AttackCallbackParam::field_0x58), and Weapon::Bullet::ChaosSpear::ChaosSpear's
+ * result's address (AttackCallbackParam::m_payload), and Weapon::Bullet::ChaosSpear::ChaosSpear's
  * second callback sets field_0x34 to 1 for the attack kinds 1, 3 and 5 (behaviour from the
  * bodies). */
 class UnkResult_80051B58 {

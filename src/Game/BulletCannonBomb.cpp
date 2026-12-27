@@ -1,12 +1,12 @@
-/* Weapon::Bullet::CannonBomb (class name from RTTI; USA (GUPE8P) 0x800544A8..0x80055484, folding
- * Game/fn_80054DD0.cpp). File name inferred from the class. Member names and non-virtual method
- * names are inferred from the bodies. Definitions are in reverse address order (deferred inlining
- * emits functions last-defined first). */
+/* Weapon::Bullet::CannonBomb (class name from RTTI; USA (GUPE8P) 0x800544A8..0x80055484). File name
+ * inferred from the class. Member names and non-virtual method names are inferred from the bodies.
+ * Definitions are in reverse address order (deferred inlining emits functions last-defined
+ * first). */
 #include "Game/BulletCannonBomb.h"
 #include "Game/CharaColliAttack.h"
 #include "Game/CharaColliBase.h"
 #include "Game/MetersToUnits.h"
-#include "Game/UnkAttackList_8005A8C0.h"
+#include "Game/AttackWeakList.h"
 #include "Game/AudioManager.h"
 #include "Game/CharaColliManager.h"
 #include "Game/fn_8005E418.h"
@@ -90,11 +90,11 @@ void CannonBomb::SetupCollision(const BulletBase &parent,
 
     boost::shared_ptr<CharaColliAttack> attack(m_attack.lock());
     if (attack.get() != 0) {
-        attack->fn_80054DD0(5, attackPower, 0x200,
-                            AttackCallback(boost::bind(&CannonBomb::OnAttackCallback0, this, _1)),
-                            AttackCallback(boost::bind(&CannonBomb::OnAttackCallback1, this, _1)));
+        attack->SetAttack(5, attackPower, 0x200,
+                          AttackCallback(boost::bind(&CannonBomb::OnAttackCallback0, this, _1)),
+                          AttackCallback(boost::bind(&CannonBomb::OnAttackCallback1, this, _1)));
         if (!prevAttack.expired()) {
-            attack->fn_80054C6C(prevAttack);
+            attack->CopyHits(prevAttack);
         }
     }
     UpdateCollision();
@@ -118,7 +118,7 @@ void CannonBomb::OnAttackCallback0(AttackCallbackParam &param) {}
 void CannonBomb::OnAttackCallback1(AttackCallbackParam &param) {
     boost::shared_ptr<CharaColliAttack> attack(m_attack.lock());
     if (attack.get() != 0) {
-        attack->fn_800532F8(param.field_0x8);
+        attack->AddHit(param.m_defender);
     }
 }
 

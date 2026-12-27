@@ -46,14 +46,14 @@ AttackObject::AttackObject(const AttackObjectParams &params) : m_params(params) 
                 CharaColliManagerSingleton::Instance()->CreateAttack(m_probe);
 
             if (boost::shared_ptr<CharaColliAttack> attack = attackWeak.lock()) {
-                attack->fn_80054DD0(
-                    m_params.field_0x14, m_params.field_0x10, m_params.field_0x18,
+                attack->SetAttack(
+                    m_params.strength, m_params.damage, m_params.kindFlags,
                     AttackCallback(boost::bind(&AttackObject::fn_80198EB8, this, _1)),
                     AttackCallback(boost::bind(&AttackObject::fn_80198EB4, this, _1)));
 
-                if (m_params.field_0x1C != 6) {
-                    attack->fn_80096B64(
-                        m_params.field_0x1C,
+                if (m_params.defense != 6) {
+                    attack->SetDamageCallback(
+                        m_params.defense,
                         AttackCallback(boost::bind(&AttackObject::fn_80198E80, this, _1)));
                 }
             }
@@ -72,14 +72,14 @@ void AttackObject::fn_80198F24() {
 }
 
 void AttackObject::fn_80198EB8(AttackCallbackParam &param) {
-    param.field_0x34 = (param.field_0x18 - m_position).Normalized();
+    param.m_direction = (param.m_point - m_position).Normalized();
     fn_80190FA0(param);
 }
 
 void AttackObject::fn_80198EB4(AttackCallbackParam &param) {}
 
 void AttackObject::fn_80198E80(AttackCallbackParam &param) {
-    param.field_0x54 = 5;
+    param.m_result = 5;
     fn_80190FCC(param);
 }
 

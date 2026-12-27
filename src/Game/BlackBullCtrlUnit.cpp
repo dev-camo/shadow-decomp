@@ -139,45 +139,45 @@ BlackBullCtrlUnit_AttackCallback::BlackBullCtrlUnit_AttackCallback(BlackBullVarP
             boost::weak_ptr<CharaColliAttack> attackWeak =
                 CharaColliManagerSingleton::Instance()->GetAttack(*it);
             boost::shared_ptr<CharaColliAttack> attack = attackWeak.lock();
-            attack->field_0x10 = GetHitBeforeCallback();
-            attack->field_0x1C = GetDamageCallback();
+            attack->m_hitBeforeCallback = GetHitBeforeCallback();
+            attack->m_damageCallback = GetDamageCallback();
         }
     }
 }
 
 void BlackBullCtrlUnit_AttackCallbackBody::OnHitBefore(AttackCallbackParam &param) {
-    boost::shared_ptr<CharInfo> owner = param.field_0x0.lock()->m_owner.lock();
-    param.field_0x34 = param.field_0x18 - owner->m_position;
-    param.m_damage = param.field_0x0.lock()->field_0x34;
+    boost::shared_ptr<CharInfo> owner = param.m_attacker.lock()->m_owner.lock();
+    param.m_direction = param.m_point - owner->m_position;
+    param.m_damage = param.m_attacker.lock()->m_damage;
 }
 
 void BlackBullCtrlUnit_AttackCallbackBody::OnDamage(AttackCallbackParam &param) {
     if (m_blackBullParam->field_0x19) {
-        param.field_0x54 = 5;
+        param.m_result = 5;
         return;
     }
     m_blackBullParam->AddCtrlUnit(new BossCtrlUnit_DamageEff(m_blackBullParam));
     Vector3 effectVector(g_zeroVector);
-    fn_801A1F54(&param.field_0x18, &effectVector, 0x225);
-    param.field_0x54 = 1;
+    fn_801A1F54(&param.m_point, &effectVector, 0x225);
+    param.m_result = 1;
 }
 
 void BlackBullCtrlUnit_AttackCallbackEye::OnHitBefore(AttackCallbackParam &param) {
-    boost::shared_ptr<CharInfo> owner = param.field_0x0.lock()->m_owner.lock();
-    param.field_0x34 = param.field_0x18 - owner->m_position;
-    param.m_damage = param.field_0x0.lock()->field_0x34;
+    boost::shared_ptr<CharInfo> owner = param.m_attacker.lock()->m_owner.lock();
+    param.m_direction = param.m_point - owner->m_position;
+    param.m_damage = param.m_attacker.lock()->m_damage;
 }
 
 void BlackBullCtrlUnit_AttackCallbackEye::OnDamage(AttackCallbackParam &param) {
     if (m_blackBullParam->field_0x19) {
-        param.field_0x54 = 5;
+        param.m_result = 5;
         return;
     }
-    param.field_0x54 = 1;
+    param.m_result = 1;
 
     m_blackBullParam->AddCtrlUnit(new BossCtrlUnit_DamageEff(m_blackBullParam));
     Vector3 effectVector(g_zeroVector);
-    fn_801A1F54(&param.field_0x18, &effectVector, 0x69);
+    fn_801A1F54(&param.m_point, &effectVector, 0x69);
 
     float previousHealth = m_blackBullParam->field_0x24;
     m_blackBullParam->field_0x24 = previousHealth - param.m_damage;
@@ -189,13 +189,13 @@ void BlackBullCtrlUnit_AttackCallbackEye::OnDamage(AttackCallbackParam &param) {
     StageStatus::Instance()->m_gauges.Add(
         HeroDarkGauges::HERO, (float)m_blackBullParam->m_params.field_0x20 * param.m_damage);
 
-    boost::shared_ptr<CharaColliAttack> attack = param.field_0x0.lock();
-    if (attack->field_0x40 & 0xBC0) {
+    boost::shared_ptr<CharaColliAttack> attack = param.m_attacker.lock();
+    if (attack->m_kindFlags & 0xBC0) {
         m_blackBullParam->field_0x178 += param.m_damage;
     }
     /* A hit with flag 8 also knocks the boss away from where it was hit. */
-    if (attack->field_0x40 & 8) {
-        Vector3 push(param.field_0x34);
+    if (attack->m_kindFlags & 8) {
+        Vector3 push(param.m_direction);
         push.y = 0.0f;
         push.Normalize();
         push *= m_blackBullParam->m_params.field_0x30;
@@ -210,30 +210,30 @@ void BlackBullCtrlUnit_AttackCallbackEye::OnDamage(AttackCallbackParam &param) {
         m_blackBullParam->field_0x14 = 8;
         return;
     }
-    if (attack->field_0x40 & 8) {
+    if (attack->m_kindFlags & 8) {
         m_blackBullParam->field_0x14 = 7;
         return;
     }
 }
 
-/* The attack (param.field_0x0) and its owner are locked without a test, as in the original: the
+/* The attack (param.m_attacker) and its owner are locked without a test, as in the original: the
  * attack calls this while it exists, and its owner is the boss's character info. */
 void BlackBullCtrlUnit_AttackCallbackOther::OnHitBefore(AttackCallbackParam &param) {
-    boost::shared_ptr<CharInfo> owner = param.field_0x0.lock()->m_owner.lock();
-    param.field_0x34 = param.field_0x18 - owner->m_position;
-    param.m_damage = param.field_0x0.lock()->field_0x34;
+    boost::shared_ptr<CharInfo> owner = param.m_attacker.lock()->m_owner.lock();
+    param.m_direction = param.m_point - owner->m_position;
+    param.m_damage = param.m_attacker.lock()->m_damage;
 }
 
 void BlackBullCtrlUnit_AttackCallbackOther::OnDamage(AttackCallbackParam &param) {
     if (m_blackBullParam->field_0x19) {
-        param.field_0x54 = 5;
+        param.m_result = 5;
         return;
     }
-    param.field_0x54 = 1;
+    param.m_result = 1;
 
     m_blackBullParam->AddCtrlUnit(new BossCtrlUnit_DamageEff(m_blackBullParam));
     Vector3 effectVector(g_zeroVector);
-    fn_801A1F54(&param.field_0x18, &effectVector, 0x225);
+    fn_801A1F54(&param.m_point, &effectVector, 0x225);
 }
 
 BlackBullCtrlUnit_Move::BlackBullCtrlUnit_Move(BlackBullVarParam *param)
@@ -463,14 +463,14 @@ BlackBullCtrlUnit_FireBall::BlackBullCtrlUnit_FireBall(BlackBullVarParam *param,
         boost::weak_ptr<CharaColliAttack> attackWeak(manager->CreateAttack(m_probe));
         boost::shared_ptr<CharaColliAttack> attack = attackWeak.lock();
         if (attack) {
-            attack->field_0x34 = 1.0f;
-            attack->field_0x38 = 4;
-            attack->field_0x40 = 0x40;
-            attack->field_0x54 = 1;
-            attack->field_0x10 = GetHitBeforeCallback();
-            attack->field_0x3C = 4;
-            attack->field_0x55 = 1;
-            attack->field_0x1C = GetDamageCallback();
+            attack->m_damage = 1.0f;
+            attack->m_strength = 4;
+            attack->m_kindFlags = 0x40;
+            attack->m_attackEnabled = true;
+            attack->m_hitBeforeCallback = GetHitBeforeCallback();
+            attack->m_defense = 4;
+            attack->m_damageEnabled = true;
+            attack->m_damageCallback = GetDamageCallback();
         }
     }
 }
@@ -530,14 +530,14 @@ bool BlackBullCtrlUnit_FireBall::Update(float arg) {
 }
 
 void BlackBullCtrlUnit_FireBall::OnHitBefore(AttackCallbackParam &param) {
-    boost::weak_ptr<CharaColliAttack> attackWeak = param.field_0x0;
-    param.field_0x34 = param.field_0x18 - m_position;
+    boost::weak_ptr<CharaColliAttack> attackWeak = param.m_attacker;
+    param.m_direction = param.m_point - m_position;
     /* Locked without a test, as in the original: the attack calls this while it exists. */
-    param.m_damage = attackWeak.lock()->field_0x34;
+    param.m_damage = attackWeak.lock()->m_damage;
 }
 
 void BlackBullCtrlUnit_FireBall::OnDamage(AttackCallbackParam &param) {
-    param.field_0x54 = 5;
+    param.m_result = 5;
 }
 
 BlackBullCtrlUnit_FireExplosion::BlackBullCtrlUnit_FireExplosion(BlackBullVarParam *param,
@@ -600,11 +600,11 @@ bool BlackBullCtrlUnit_FireExplosion::Update(float arg) {
             boost::weak_ptr<CharaColliAttack> attackWeak(manager->CreateAttack(m_probe));
             boost::shared_ptr<CharaColliAttack> attack = attackWeak.lock();
             if (attack) {
-                attack->field_0x34 = 1.0f;
-                attack->field_0x38 = 4;
-                attack->field_0x40 = 0x40;
-                attack->field_0x54 = 1;
-                attack->field_0x10 = GetHitBeforeCallback();
+                attack->m_damage = 1.0f;
+                attack->m_strength = 4;
+                attack->m_kindFlags = 0x40;
+                attack->m_attackEnabled = true;
+                attack->m_hitBeforeCallback = GetHitBeforeCallback();
             }
         }
     }
@@ -612,10 +612,10 @@ bool BlackBullCtrlUnit_FireExplosion::Update(float arg) {
 }
 
 void BlackBullCtrlUnit_FireExplosion::OnHitBefore(AttackCallbackParam &param) {
-    boost::weak_ptr<CharaColliAttack> attackWeak = param.field_0x0;
-    param.field_0x34 = param.field_0x18 - m_center;
+    boost::weak_ptr<CharaColliAttack> attackWeak = param.m_attacker;
+    param.m_direction = param.m_point - m_center;
     /* Locked without a test, as in the original: the attack calls this while it exists. */
-    param.m_damage = attackWeak.lock()->field_0x34;
+    param.m_damage = attackWeak.lock()->m_damage;
 }
 
 BlackBullCtrlUnit_WaveRingFire::BlackBullCtrlUnit_WaveRingFire(BlackBullVarParam *param,
@@ -682,11 +682,11 @@ bool BlackBullCtrlUnit_WaveRingFire::Update(float arg) {
             boost::weak_ptr<CharaColliAttack> attackWeak(manager->CreateAttack(m_probe));
             boost::shared_ptr<CharaColliAttack> attack = attackWeak.lock();
             if (attack) {
-                attack->field_0x34 = 1.0f;
-                attack->field_0x38 = 4;
-                attack->field_0x40 = 0x40;
-                attack->field_0x54 = 1;
-                attack->field_0x10 = GetHitBeforeCallback();
+                attack->m_damage = 1.0f;
+                attack->m_strength = 4;
+                attack->m_kindFlags = 0x40;
+                attack->m_attackEnabled = true;
+                attack->m_hitBeforeCallback = GetHitBeforeCallback();
             }
         }
     }
@@ -725,10 +725,10 @@ bool BlackBullCtrlUnit_WaveRingFire::Update(float arg) {
 }
 
 void BlackBullCtrlUnit_WaveRingFire::OnHitBefore(AttackCallbackParam &param) {
-    boost::weak_ptr<CharaColliAttack> attackWeak = param.field_0x0;
-    param.field_0x34 = param.field_0x18 - m_center;
+    boost::weak_ptr<CharaColliAttack> attackWeak = param.m_attacker;
+    param.m_direction = param.m_point - m_center;
     /* Locked without a test, as in the original: the attack calls this while it exists. */
-    param.m_damage = attackWeak.lock()->field_0x34;
+    param.m_damage = attackWeak.lock()->m_damage;
 }
 
 BlackBullCtrlUnit_WallFire::BlackBullCtrlUnit_WallFire(BlackBullVarParam *param,
@@ -791,11 +791,11 @@ bool BlackBullCtrlUnit_WallFire::Update(float arg) {
                 boost::weak_ptr<CharaColliAttack> attackWeak(manager->CreateAttack(m_probe));
                 boost::shared_ptr<CharaColliAttack> attack = attackWeak.lock();
                 if (attack) {
-                    attack->field_0x34 = 1.0f;
-                    attack->field_0x38 = 4;
-                    attack->field_0x40 = 0x40;
-                    attack->field_0x54 = 1;
-                    attack->field_0x10 = GetHitBeforeCallback();
+                    attack->m_damage = 1.0f;
+                    attack->m_strength = 4;
+                    attack->m_kindFlags = 0x40;
+                    attack->m_attackEnabled = true;
+                    attack->m_hitBeforeCallback = GetHitBeforeCallback();
                 }
             }
         }
@@ -804,10 +804,10 @@ bool BlackBullCtrlUnit_WallFire::Update(float arg) {
 }
 
 void BlackBullCtrlUnit_WallFire::OnHitBefore(AttackCallbackParam &param) {
-    boost::weak_ptr<CharaColliAttack> attackWeak = param.field_0x0;
-    param.field_0x34 = m_velocity;
+    boost::weak_ptr<CharaColliAttack> attackWeak = param.m_attacker;
+    param.m_direction = m_velocity;
     /* Locked without a test, as in the original: the attack calls this while it exists. */
-    param.m_damage = attackWeak.lock()->field_0x34;
+    param.m_damage = attackWeak.lock()->m_damage;
 }
 
 BlackBullCtrlUnit_Dizzy::BlackBullCtrlUnit_Dizzy(BlackBullVarParam *param)

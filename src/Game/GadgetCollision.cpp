@@ -31,7 +31,7 @@ bool ProbeSegment(Vector3 *hit, const Vector3 &start, const Vector3 &end) {
 
 boost::shared_ptr<CharInfo> GetAttacker(AttackCallbackParam &param) {
     boost::shared_ptr<CharInfo> result;
-    boost::shared_ptr<CharaColliAttack> attack(param.field_0x0.lock());
+    boost::shared_ptr<CharaColliAttack> attack(param.m_attacker.lock());
     if (attack.get() != NULL) {
         result = attack->m_owner.lock();
     }

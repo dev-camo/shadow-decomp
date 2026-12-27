@@ -3,7 +3,7 @@
 
 #include "Game/Callback.h"
 #include "Game/CharInfo.h"
-#include "Game/UnkAttackList_8005A8C0.h"
+#include "Game/AttackWeakList.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/function.hpp"
 #include "boost/weak_ptr.hpp"
@@ -22,66 +22,64 @@ class RangeBase;
 } // namespace Range
 namespace CharaColli {
 
-/* SonicteamUSA::System::CharaColli::AttackCallbackParam (class name from the RTTI names of the
- * weapon stick's and ThreatObj's bound callbacks): what an attack object passes to its callbacks.
- * The mapped members form a 0x5C-byte view; the complete native extent remains unknown. */
+/* What the callbacks of an attack get: who hits whom, where and how (class name from the RTTI names
+ * of the weapon stick's and ThreatObj's bound callbacks; the names of the members are inferred,
+ * except m_damage). CharaColliManager::RunAttackCallbacks fills it. Nothing is known to use more
+ * than these 0x5C bytes, but the original class may be larger. */
 class AttackCallbackParam {
   public:
-    /* Clears the floats from 0x34 to 0x50 and field_0x54; the vectors at 0x18 and 0x24 and the
-     * other words are left for the caller (out-of-line copy at USA (GUPE8P) 0x800C6600). */
+    /* Clears the members from m_direction to m_result and leaves the others to the caller
+     * (out-of-line copy at USA (GUPE8P) 0x800C6600). */
     AttackCallbackParam()
-        : field_0x34(0.0f, 0.0f, 0.0f), field_0x40(0.0f, 0.0f, 0.0f), field_0x4C(0.0f),
-          m_damage(0.0f), field_0x54(0) {}
+        : m_direction(0.0f, 0.0f, 0.0f), field_0x40(0.0f, 0.0f, 0.0f), m_speed(0.0f),
+          m_damage(0.0f), m_result(0) {}
 
-    /* 0x00 */ boost::weak_ptr<CharaColliAttack> field_0x0;
-    /* 0x08 */ boost::weak_ptr<CharaColliAttack> field_0x8;
-    /* The ranges of field_0x0's and field_0x8's objects. When two objects touch,
-     * CharaColliManager::RunAttackCallbacks stores both, but when the second one hits the first it
-     * stores them the wrong way round. For an object that a query found it knows only that object's
-     * range and stores it in field_0x14 when that object is hit (USA (GUPE8P) 0x800C63A8) and in
-     * field_0x10 when it hits (0x800C64C8); the other member is left alone. */
-    /* 0x10 */ Range::RangeBase *field_0x10;
-    /* For field_0x14, BkWormBase's slot 0x70 (0x80192F14) compares its field_0x20 with 0xBBF, the
-     * frame id (name inferred) it also passes to its display's fn_8019448C. */
-    /* 0x14 */ Range::RangeBase *field_0x14;
-    /* 0x18 */ Vector3 field_0x18;
-    /* The CityBombSmall, CityBombBig and CityGadget gadgets' attack callbacks copy field_0x24 to
-     * field_0x40 (meaning unknown). */
-    /* 0x24 */ Vector3 field_0x24;
-    /* The TurnOver gadget's first callback stores 1 here when the attack object of field_0x8 and
-     * that object's owner both still exist and the owner's category is
-     * CharInfo::CATEGORY_PLAYER. */
-    /* 0x30 */ u8 field_0x30;
-    /* 0x31 */ u8 field_0x31[0x34 - 0x31];
-    /* The stick stores field_0x18 minus its owner's position here; GiantLantern stores
-     * field_0x18 minus its character info's position, normalised (inferred). */
-    /* 0x34 */ Vector3 field_0x34;
-    /* The CityBombSmall, CityBombBig and CityGadget gadgets' attack callbacks copy field_0x24
-     * here. */
+    /* 0x00 */ boost::weak_ptr<CharaColliAttack> m_attacker;
+    /* 0x08 */ boost::weak_ptr<CharaColliAttack> m_defender;
+    /* The ranges with which the two touch. When two objects touch, RunAttackCallbacks stores both,
+     * but when the second one hits the first it stores them the wrong way round. For an object that
+     * a query found it knows only that object's range and stores it in m_defenderRange when that
+     * object is hit (USA (GUPE8P) 0x800C63A8) and in m_attackerRange when it hits (0x800C64C8); the
+     * other member is left alone. */
+    /* 0x10 */ Range::RangeBase *m_attackerRange;
+    /* BkWormBase's slot 0x70 (0x80192F14) compares this range's field_0x20 with 0xBBF, the frame id
+     * (name inferred) that it also passes to its display's fn_8019448C. */
+    /* 0x14 */ Range::RangeBase *m_defenderRange;
+    /* Where they touch, and the normal there. */
+    /* 0x18 */ Vector3 m_point;
+    /* 0x24 */ Vector3 m_normal;
+    /* Set by a callback to skip the callbacks after it. */
+    /* 0x30 */ bool m_isCancelled;
+    /* The direction in which the attack hits, set by the attacker's first callback: mostly from the
+     * attacker to m_point or along the attacker's velocity, and not always of length 1. Damage
+     * callbacks turn or push the target by it. */
+    /* 0x34 */ Vector3 m_direction;
+    /* The damage callbacks of CityBombSmall, CityBombBig and CityGadget copy m_normal here.
+     * EggLastMech's damage callback gives its effect this direction, but no attack sets it. */
     /* 0x40 */ Vector3 field_0x40;
-    /* Meteor stores its movement speed here (inferred); GiantLantern stores 10. */
-    /* 0x4C */ float field_0x4C;
+    /* The attack's speed. The first callbacks of bullets, meteors and others set it; no damage
+     * callback reads it. */
+    /* 0x4C */ float m_speed;
     /* What the hit takes from the health. EggCannon::DamageCallback of the North American Xbox
      * release prints it: "Damage:%f Hp:%f" (0x1C4AA0, USA (GUPE8P) 0x800CE5E4). */
     /* 0x50 */ float m_damage;
-    /* Bit 0 makes the stick count a hit; ThreatObj stores 1, 3 or 8, the Chao 1 or 8,
-     * FallBuilding 1 or 5, PoleHolder's pole and stones 1 or 3, BAGunShip 1, 3 or 5,
-     * FootingMovable 1 or 5. */
-    /* 0x54 */ s32 field_0x54; /* signed word: compared as a signed value by Meteors */
+    /* What became of the attack, set by the damage callback; 0 when it says nothing. Signed:
+     * Meteors compares it as a signed value. */
+    /* 0x54 */ s32 m_result;
     /* The payload that the caller of CharaColliManager::RunAttackCallbacks passed (stored at USA
      * (GUPE8P) 0x800C63E0 and 0x800C64D4). The callbacks run before that function returns, so what
      * it points to only has to live for that call. The manager does not know its type (void pointer
      * inferred): the caller and the callbacks of its attack object agree on it. fn_8005AFE4 and
      * fn_8005A9D0 pass their result object (UnkResult_80051B58), whose field_0x38 and field_0x34
-     * the second callbacks of the ChaosSpear and Laser bullets set; Vehicle::AirSaucer passes the
+     * the last callbacks of the ChaosSpear and Laser bullets set; Vehicle::AirSaucer passes the
      * hit's normal (Vector3), which its callbacks read; ThrowObject and DiablonPartsBeam pass
      * null. */
-    /* 0x58 */ void *field_0x58;
+    /* 0x58 */ void *m_payload;
 };
 /* Checks only the recovered view; the complete native extent remains unknown. */
 CHECK_SIZEOF(SonicteamUSA::System::CharaColli::AttackCallbackParam, 0x5C);
 CHECK_OFFSETOF(SonicteamUSA::System::CharaColli::AttackCallbackParam, m_damage, 0x50);
-CHECK_OFFSETOF(SonicteamUSA::System::CharaColli::AttackCallbackParam, field_0x54, 0x54);
+CHECK_OFFSETOF(SonicteamUSA::System::CharaColli::AttackCallbackParam, m_result, 0x54);
 
 } // namespace CharaColli
 } // namespace System
@@ -95,23 +93,27 @@ namespace SonicteamUSA {
 namespace System {
 namespace CharaColli {
 
-/* SonicteamUSA::System::CharaColli::CharaColliAttack (class name from the
- * control-block RTTI): an attack object registered with the collision system. The constructor
- * at 0x8005A840 and destructor at 0x8005A538 establish its 0x58-byte layout; it has no virtual
- * functions. */
+/* What lets a collision object attack and be attacked (class name from the RTTI of its shared
+ * pointer's count; the names of the members and functions are inferred).
+ * CharaColliManager::CreateAttack gives one to a collision object; bullets, beams and sticks have
+ * one of their own, without a collision object, and pass it to the manager together with what they
+ * touch. CharaColliManager::RunAttackCallbacks lets one attack hit another when m_attackEnabled and
+ * m_hitBeforeCallback are set in the first, m_damageEnabled and m_damageCallback in the second,
+ * m_strength is above the second's m_defense and the second is not in m_hits. It then calls
+ * m_hitBeforeCallback, the second's m_damageCallback and m_hitAfterCallback. */
 class CharaColliAttack {
   public:
     CharaColliAttack()
-        : field_0x34(0.0f), field_0x38(3), field_0x3C(0), field_0x40(0), field_0x54(0),
-          field_0x55(0) {}
+        : m_damage(0.0f), m_strength(3), m_defense(0), m_kindFlags(0), m_attackEnabled(false),
+          m_damageEnabled(false) {}
 
-    /* Returns true if attack is expired or already recorded in field_0x44 (name inferred; USA
-     * (GUPE8P) 0x8005AEAC). */
+    /* Whether attack is in m_hits. Also true when attack no longer exists (USA (GUPE8P)
+     * 0x8005AEAC). */
     bool HasHit(boost::weak_ptr<CharaColliAttack> attack) {
         if (attack.expired()) {
             return true;
         }
-        for (UnkAttackListIterator_80054D4C it(field_0x44.Begin()); it != field_0x44.End(); it++) {
+        for (AttackWeakListIterator it(m_hits.Begin()); it != m_hits.End(); it++) {
             if (!(*it).expired() && (*it).lock().get() == attack.lock().get()) {
                 return true;
             }
@@ -119,61 +121,64 @@ class CharaColliAttack {
         return false;
     }
 
-    /* Stores arg0 at 0x38, arg1 at 0x34 and arg2 at 0x40, copies the two callbacks into the first
-     * and third callback members and sets the byte at 0x54 (behaviour inferred; the arguments'
-     * meanings are unknown). The float is the second parameter (its place in the parameter list
-     * is inferred): the body stores the three values in that order, and AttackObject's
-     * constructor, which passes three members, loads the float between the two words (USA
-     * (GUPE8P) 0x8019954C). */
-    void fn_80054DD0(int arg0, float arg1, int arg2, AttackCallback callback0,
-                     AttackCallback callback1) {
-        field_0x54 = 1;
-        field_0x38 = arg0;
-        field_0x34 = arg1;
-        field_0x40 = arg2;
-        field_0x10 = callback0;
-        field_0x28 = callback1;
+    /* Lets the attack hit others. The place of damage in the parameter list is inferred: the body
+     * stores the three values in this order, and AttackObject's constructor loads the float between
+     * the two words (USA (GUPE8P) 0x8019954C). */
+    void SetAttack(int strength, float damage, int kindFlags, AttackCallback hitBeforeCallback,
+                   AttackCallback hitAfterCallback) {
+        m_attackEnabled = true;
+        m_strength = strength;
+        m_damage = damage;
+        m_kindFlags = kindFlags;
+        m_hitBeforeCallback = hitBeforeCallback;
+        m_hitAfterCallback = hitAfterCallback;
     }
-    /* Sets the byte at 0x55, stores arg0 at 0x3C and assigns callback to the second callback
-     * member (behaviour inferred from its body). */
-    void fn_80096B64(int arg0, const AttackCallback &callback) {
-        field_0x55 = 1;
-        field_0x3C = arg0;
-        field_0x1C = callback;
+    /* Lets others hit the attack when their strength is above defense. */
+    void SetDamageCallback(int defense, const AttackCallback &callback) {
+        m_damageEnabled = true;
+        m_defense = defense;
+        m_damageCallback = callback;
     }
-    /* Passes the attack on to the member at 0x44 (behaviour inferred). */
-    void fn_800532F8(boost::weak_ptr<CharaColliAttack> attack) {
-        field_0x44.fn_80053340(attack);
+    /* Keeps this attack from hitting the other one from now on. */
+    void AddHit(boost::weak_ptr<CharaColliAttack> attack) {
+        m_hits.PushFront(attack);
     }
 
-    /* Copies the hit list of the other attack when its weak pointer still locks. */
-    void fn_80054C6C(boost::weak_ptr<CharaColliAttack> other) {
+    /* Keeps this attack from hitting those in the other one's m_hits. */
+    void CopyHits(boost::weak_ptr<CharaColliAttack> other) {
         if (!other.expired()) {
             boost::shared_ptr<CharaColliAttack> locked(other);
             if (locked.get() == 0) {
                 return;
             }
-            for (UnkAttackListIterator_80054D4C it(locked->field_0x44.Begin());
-                 it != locked->field_0x44.End(); it++) {
-                fn_800532F8(*it);
+            for (AttackWeakListIterator it(locked->m_hits.Begin()); it != locked->m_hits.End();
+                 it++) {
+                AddHit(*it);
             }
         }
     }
 
-    /* 0x00 */ boost::weak_ptr<CharaColliBase> field_0x0;
-    /* 0x08 */ boost::weak_ptr<CharInfo> m_owner; /* name inferred */
-    /* 0x10 */ CallbackSlot<void, AttackCallbackParam &> field_0x10;
-    /* 0x1C */ CallbackSlot<void, AttackCallbackParam &> field_0x1C;
-    /* 0x28 */ CallbackSlot<void, AttackCallbackParam &> field_0x28;
-    /* 0x34 */ float field_0x34;
-    /* 0x38 */ int field_0x38;
-    /* 0x3C */ int field_0x3C;
-    /* Unsigned (inferred): 0x80192F14 compares its masked bits with cmplwi, which a signed field
-     * compared with an unsigned mask also gives. */
-    /* 0x40 */ u32 field_0x40;
-    /* 0x44 */ UnkAttackList_8005A8C0 field_0x44;
-    /* 0x54 */ u8 field_0x54;
-    /* 0x55 */ u8 field_0x55;
+    /* 0x00 */ boost::weak_ptr<CharaColliBase> m_collision;
+    /* 0x08 */ boost::weak_ptr<CharInfo> m_owner;
+    /* 0x10 */ CallbackSlot<void, AttackCallbackParam &> m_hitBeforeCallback;
+    /* 0x1C */ CallbackSlot<void, AttackCallbackParam &> m_damageCallback;
+    /* 0x28 */ CallbackSlot<void, AttackCallbackParam &> m_hitAfterCallback;
+    /* 0x34 */ float m_damage;
+    /* An attack hits only what has a smaller defense. The strengths go from 0 to 5: mostly 1 for a
+     * touch, 3 for the player's own attacks, sticks and vehicles, 4 for the attacks of enemies and
+     * gadgets and 5 for bullets. Strength and defense are words here and single bytes in the PS2
+     * release (SLUS-21261, stored at 0x2ED070 and 0x2EACC8), as an enumeration would be; nothing
+     * names its values. */
+    /* 0x38 */ int m_strength;
+    /* Mostly 0 or 1; 2 for a player who attacks, 4 for what only a strength of 5 hits and 6 for
+     * what nothing hits. */
+    /* 0x3C */ int m_defense;
+    /* What kind of attack it is. Unsigned (inferred): 0x80192F14 compares its masked bits with
+     * cmplwi, which a signed field compared with an unsigned mask also gives. */
+    /* 0x40 */ u32 m_kindFlags;
+    /* 0x44 */ AttackWeakList m_hits; /* those that it does not hit (again) */
+    /* 0x54 */ bool m_attackEnabled;
+    /* 0x55 */ bool m_damageEnabled;
 };
 CHECK_SIZEOF(CharaColliAttack, 0x58);
 

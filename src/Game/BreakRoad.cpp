@@ -39,7 +39,7 @@ BreakRoad::BreakRoad(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_model->EnableCollisionSetting(m_modelType, boost::weak_ptr<CharInfo>(m_charInfo));
     boost::weak_ptr<CharaColliAttack> attackWeak = m_model->CreateAttack(m_modelType);
     if (boost::shared_ptr<CharaColliAttack> attack = attackWeak.lock()) {
-        attack->fn_80096B64(1, AttackCallback(boost::bind(&BreakRoad::OnAttack, this, _1)));
+        attack->SetDamageCallback(1, AttackCallback(boost::bind(&BreakRoad::OnAttack, this, _1)));
     }
 
     ReadOwner(m_owner);
@@ -128,7 +128,8 @@ void BreakRoad::ResetFromOwner(SetAdapter *owner) {
             m_model->EnableCollisionSetting(m_modelType, boost::weak_ptr<CharInfo>(m_charInfo));
             boost::weak_ptr<CharaColliAttack> attackWeak = m_model->CreateAttack(m_modelType);
             if (boost::shared_ptr<CharaColliAttack> attack = attackWeak.lock()) {
-                attack->fn_80096B64(1, AttackCallback(boost::bind(&BreakRoad::OnAttack, this, _1)));
+                attack->SetDamageCallback(
+                    1, AttackCallback(boost::bind(&BreakRoad::OnAttack, this, _1)));
             }
 
             m_roadType = m_modelType;
@@ -156,16 +157,16 @@ void BreakRoad::UpdateModelMatrix() {
 }
 
 void BreakRoad::OnAttack(AttackCallbackParam &param) {
-    /* An attack whose field_0x40 lacks bit 0x10 gets result 5. Any other hit, also one whose attack
+    /* An attack whose m_kindFlags lack bit 0x10 gets result 5. Any other hit, also one whose attack
      * object is gone, gets result 3 and starts the break. */
-    if (boost::shared_ptr<CharaColliAttack> attack = param.field_0x0.lock()) {
-        if ((attack->field_0x40 & 0x10) == 0) {
-            param.field_0x54 = 5;
+    if (boost::shared_ptr<CharaColliAttack> attack = param.m_attacker.lock()) {
+        if ((attack->m_kindFlags & 0x10) == 0) {
+            param.m_result = 5;
             return;
         }
     }
 
-    param.field_0x54 = 3;
+    param.m_result = 3;
     m_model->RequestMotion(m_modelType);
     m_state = 2;
 }

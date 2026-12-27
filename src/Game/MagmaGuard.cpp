@@ -45,9 +45,9 @@ SetMagmaGuard::SetMagmaGuard(Task *parent, SetAdapter *owner) : Gadget(parent, o
 
     boost::weak_ptr<CharaColliAttack> weakAttack = m_model->CreateAttack(0);
     if (boost::shared_ptr<CharaColliAttack> attack = weakAttack.lock()) {
-        attack->field_0x54 = 0;
-        attack->field_0x55 = 1;
-        attack->field_0x1C = AttackCallback(boost::bind(&SetMagmaGuard::OnAttack, this, _1));
+        attack->m_attackEnabled = false;
+        attack->m_damageEnabled = true;
+        attack->m_damageCallback = AttackCallback(boost::bind(&SetMagmaGuard::OnAttack, this, _1));
     }
 
     m_object2 = GiMissionTarget::Create(MISSION_DARK, 0);
@@ -164,7 +164,7 @@ void SetMagmaGuard::UpdateModelMatrix() {
 }
 
 void SetMagmaGuard::OnAttack(AttackCallbackParam &param) {
-    param.field_0x54 = 5;
+    param.m_result = 5;
     if (m_recoveryTime > 0.0f) {
         return;
     }
@@ -172,12 +172,12 @@ void SetMagmaGuard::OnAttack(AttackCallbackParam &param) {
         return;
     }
 
-    if (boost::shared_ptr<CharaColliAttack> attack = param.field_0x0.lock()) {
-        if ((attack->field_0x40 & 0x3D1) == 0) {
+    if (boost::shared_ptr<CharaColliAttack> attack = param.m_attacker.lock()) {
+        if ((attack->m_kindFlags & 0x3D1) == 0) {
             return;
         }
 
-        param.field_0x54 = 1;
+        param.m_result = 1;
         m_health -= param.m_damage;
         if (m_health <= 0.0f) {
             m_state = 2;

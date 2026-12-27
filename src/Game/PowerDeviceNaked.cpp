@@ -298,7 +298,7 @@ void PowerDeviceNaked::EnterState(int state) {
                 m_coreModel->CreateAttack("CoreColli").lock();
 
             if (attack.get() != 0) {
-                attack->fn_80096B64(
+                attack->SetDamageCallback(
                     1, AttackCallback(boost::bind(&PowerDeviceNaked::OnAttack, this, _1)));
             }
         }
@@ -394,17 +394,17 @@ void PowerDeviceNaked::ApplyDamageLevel() {
 
 void PowerDeviceNaked::OnAttack(AttackCallbackParam &param) {
     if (m_state == 0 && !m_flags.Test(0) && IsAttackedByPlayerOrNpc(param)) {
-        boost::shared_ptr<CharaColliAttack> attack = param.field_0x0.lock();
+        boost::shared_ptr<CharaColliAttack> attack = param.m_attacker.lock();
 
-        if (attack.get() != 0 && !(attack->field_0x40 & 2)) {
+        if (attack.get() != 0 && !(attack->m_kindFlags & 2)) {
             PowerDeviceNakedSetState *state =
                 dynamic_cast<PowerDeviceNakedSetState *>(m_owner->m_adapterState);
 
             state->m_health -= param.m_damage;
-            param.field_0x54 = 1;
+            param.m_result = 1;
 
             if (state->m_health < 0.0001f) {
-                param.field_0x54 = 3;
+                param.m_result = 3;
                 m_flags.Set(0);
                 m_flags.Reset(1);
 
@@ -427,7 +427,7 @@ void PowerDeviceNaked::OnAttack(AttackCallbackParam &param) {
         }
     }
 
-    param.field_0x54 = 5;
+    param.m_result = 5;
 }
 
 static GadgetParamInfo s_paramInfo[] = {

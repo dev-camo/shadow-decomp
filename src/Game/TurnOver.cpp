@@ -358,13 +358,13 @@ void TurnOverTask::OnCommand(CharCommand &command) {
 }
 
 void TurnOverTask::fn_80125F1C(AttackCallbackParam &param) {
-    boost::shared_ptr<CharaColliAttack> attack = param.field_0x8.lock();
+    boost::shared_ptr<CharaColliAttack> attack = param.m_defender.lock();
 
     if (attack.get() != 0) {
         boost::shared_ptr<CharInfo> attacker = attack->m_owner.lock();
 
         if (attacker.get() != 0 && attacker->GetCategory() == CharInfo::CATEGORY_PLAYER) {
-            param.field_0x30 = 1;
+            param.m_isCancelled = true;
             /* Matching workaround: the explicit return gives this path its own copy of the two
              * smart pointers' destructor calls and a branch to the epilogue, as in the original
              * (USA (GUPE8P) 0x80125FAC, 0x80125FB8 and 0x80125FBC); without it the path falls
@@ -390,7 +390,7 @@ void TurnOverTask::CreateProbe() {
                 CharaColliManagerSingleton::Instance()->CreateAttack(probe);
 
             if (boost::shared_ptr<CharaColliAttack> attack = attackWeak.lock()) {
-                attack->fn_80054DD0(
+                attack->SetAttack(
                     3, 999.0f, 0xBC0,
                     AttackCallback(boost::bind(&TurnOverTask::fn_80125F1C, this, _1)),
                     AttackCallback(boost::bind(&TurnOverTask::fn_80125F18, this, _1)));

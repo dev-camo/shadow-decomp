@@ -86,9 +86,9 @@ void SetBKTank::Initialize() {
     boost::weak_ptr<CharaColliAttack> attackRef = m_model->CreateAttack(0);
 
     if (boost::shared_ptr<CharaColliAttack> attack = attackRef.lock()) {
-        attack->fn_80054DD0(1, 1.0f, 1,
-                            AttackCallback(boost::bind(&SetBKTank::OnHitBefore, this, _1)),
-                            AttackCallback(boost::bind(&SetBKTank::OnHitAfter, this, _1)));
+        attack->SetAttack(1, 1.0f, 1,
+                          AttackCallback(boost::bind(&SetBKTank::OnHitBefore, this, _1)),
+                          AttackCallback(boost::bind(&SetBKTank::OnHitAfter, this, _1)));
     }
 
     boost::shared_ptr<CharaColliBase> probe = CharaColliManagerSingleton::Instance()->CreateSphere(
@@ -100,10 +100,10 @@ void SetBKTank::Initialize() {
     attackRef = CharaColliManagerSingleton::Instance()->CreateAttack(m_charCollision->m_probe);
 
     if (boost::shared_ptr<CharaColliAttack> attack = attackRef.lock()) {
-        attack->fn_80054DD0(0, 1.0f, 1,
-                            AttackCallback(boost::bind(&SetBKTank::OnHitBefore, this, _1)),
-                            AttackCallback(boost::bind(&SetBKTank::OnHitAfter, this, _1)));
-        attack->fn_80096B64(1, AttackCallback(boost::bind(&SetBKTank::OnAttack, this, _1)));
+        attack->SetAttack(0, 1.0f, 1,
+                          AttackCallback(boost::bind(&SetBKTank::OnHitBefore, this, _1)),
+                          AttackCallback(boost::bind(&SetBKTank::OnHitAfter, this, _1)));
+        attack->SetDamageCallback(1, AttackCallback(boost::bind(&SetBKTank::OnAttack, this, _1)));
     }
 
     UpdateModelMatrix();
@@ -355,26 +355,26 @@ void SetBKTank::UnkSlot7() {}
 void SetBKTank::UnkSlot8() {}
 
 void SetBKTank::OnHitBefore(AttackCallbackParam &param) {
-    param.field_0x34 = Vector3(0.0f, 1.0f, 0.0f);
-    param.field_0x4C = 1.0f;
+    param.m_direction = Vector3(0.0f, 1.0f, 0.0f);
+    param.m_speed = 1.0f;
     param.m_damage = 1.0f;
 }
 
 void SetBKTank::OnHitAfter(AttackCallbackParam &param) {}
 
 void SetBKTank::OnAttack(AttackCallbackParam &param) {
-    param.field_0x54 = 5;
+    param.m_result = 5;
 
     if (m_hitTimer > 0.0f) {
         return;
     }
 
-    if (boost::shared_ptr<CharaColliAttack> attack = param.field_0x0.lock()) {
-        if ((attack->field_0x40 & 0x3FA) == 0) {
+    if (boost::shared_ptr<CharaColliAttack> attack = param.m_attacker.lock()) {
+        if ((attack->m_kindFlags & 0x3FA) == 0) {
             return;
         }
 
-        if (attack->field_0x40 & 0xA) {
+        if (attack->m_kindFlags & 0xA) {
             if (++field_0x2C >= 3) {
                 m_target->ClearFlags(1);
                 return;
@@ -388,15 +388,15 @@ void SetBKTank::OnAttack(AttackCallbackParam &param) {
         field_0x28 = 2.0f;
 
         if (149.98999f < m_health) {
-            m_effects[3] = PlayStageEffect(&param.field_0x18, &param.field_0x24, 0x71);
+            m_effects[3] = PlayStageEffect(&param.m_point, &param.m_normal, 0x71);
             /* The effect manager is fetched and not used. */
             Effect::PJS::EffectManagerPJS::Instance();
             AudioManager::Instance()->Play(0x7150, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
         } else if (50.0f < m_health) {
-            m_effects[4] = PlayStageEffect(&param.field_0x18, &param.field_0x24, 0x64);
+            m_effects[4] = PlayStageEffect(&param.m_point, &param.m_normal, 0x64);
             AudioManager::Instance()->Play(0x7150, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
         } else {
-            m_effects[6] = PlayStageEffect(&param.field_0x18, &param.field_0x24, 0x7F);
+            m_effects[6] = PlayStageEffect(&param.m_point, &param.m_normal, 0x7F);
             AudioManager::Instance()->Play(0x7152, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
         }
 
@@ -428,9 +428,9 @@ void SetBKTank::OnAttack(AttackCallbackParam &param) {
         }
 
         if (m_health > 0.0f) {
-            param.field_0x54 = 1;
+            param.m_result = 1;
         } else {
-            param.field_0x54 = 3;
+            param.m_result = 3;
         }
     }
 }
@@ -467,7 +467,8 @@ void SetBKTank::SetStage(int stage) {
                 CharaColliManagerSingleton::Instance()->GetAttack(colli);
 
             if (boost::shared_ptr<CharaColliAttack> attack = attackRef.lock()) {
-                attack->fn_80096B64(1, AttackCallback(boost::bind(&SetBKTank::OnAttack, this, _1)));
+                attack->SetDamageCallback(
+                    1, AttackCallback(boost::bind(&SetBKTank::OnAttack, this, _1)));
             }
         }
         fn_8034DE08(8, &m_charInfo->m_position, -2);

@@ -83,11 +83,12 @@ ElecSecurityCode::ElecSecurityCode(s32 type, const Vector3 &position,
     m_attack = m_model->CreateAttack(m_type);
 
     if (boost::shared_ptr<CharaColliAttack> attack = m_attack.lock()) {
-        attack->fn_80054DD0(1, 1.0f, 1,
-                            AttackCallback(boost::bind(&ElecSecurityCode::fn_80156344, this, _1)),
-                            AttackCallback(boost::bind(&ElecSecurityCode::fn_80156340, this, _1)));
-        attack->fn_80096B64(1, AttackCallback(boost::bind(&ElecSecurityCode::OnAttack, this, _1)));
-        attack->field_0x54 = 0;
+        attack->SetAttack(1, 1.0f, 1,
+                          AttackCallback(boost::bind(&ElecSecurityCode::fn_80156344, this, _1)),
+                          AttackCallback(boost::bind(&ElecSecurityCode::fn_80156340, this, _1)));
+        attack->SetDamageCallback(
+            1, AttackCallback(boost::bind(&ElecSecurityCode::OnAttack, this, _1)));
+        attack->m_attackEnabled = false;
 
         if (m_model != 0) {
             m_model->DisableCollision(m_type, -1);
@@ -127,7 +128,7 @@ bool ElecSecurityCode::fn_80156C78(float dt) {
             progress = 1.0f;
 
             if (boost::shared_ptr<CharaColliAttack> attack = m_attack.lock()) {
-                attack->field_0x54 = 1;
+                attack->m_attackEnabled = true;
 
                 if (m_model != 0) {
                     m_model->EnableCollision(m_type, -1);
@@ -155,7 +156,7 @@ bool ElecSecurityCode::fn_80156C78(float dt) {
 
     case 2:
         if (boost::shared_ptr<CharaColliAttack> attack = m_attack.lock()) {
-            attack->field_0x54 = 0;
+            attack->m_attackEnabled = false;
 
             if (m_model != 0) {
                 m_model->DisableCollision(m_type, -1);
@@ -396,15 +397,15 @@ void ElecSecurityCode::ShowBreakEffect() {
 }
 
 void ElecSecurityCode::fn_80156344(AttackCallbackParam &param) {
-    param.field_0x34 = m_charInfo->m_velocity;
-    param.field_0x4C = param.field_0x34.Length();
-    param.field_0x34.Normalize();
+    param.m_direction = m_charInfo->m_velocity;
+    param.m_speed = param.m_direction.Length();
+    param.m_direction.Normalize();
 
-    if (param.field_0x4C == 0.0f) {
+    if (param.m_speed == 0.0f) {
         Vector3 up(0.0f, 1.0f, 0.0f);
 
-        param.field_0x34 = up;
-        param.field_0x4C = 1.0f;
+        param.m_direction = up;
+        param.m_speed = 1.0f;
     }
 }
 
@@ -412,9 +413,9 @@ void ElecSecurityCode::fn_80156340(AttackCallbackParam &param) {}
 
 void ElecSecurityCode::OnAttack(AttackCallbackParam &param) {
     if (m_state == 1) {
-        param.field_0x54 = 3;
+        param.m_result = 3;
         m_state = 2;
     } else {
-        param.field_0x54 = 5;
+        param.m_result = 5;
     }
 }

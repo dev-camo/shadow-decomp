@@ -668,7 +668,7 @@ void EnemyAIState_EnemyBaseAI_CaptureWait::Enter() {
     if (m_ai->m_enemy->m_status->fn_8017B6F8() != m_ai->m_enemy->m_parameter->fn_8017E14C()) {
         m_ai->m_enemy->m_status->fn_8017B61C(m_ai->m_enemy->m_parameter->fn_8017E14C(), true);
     }
-    m_ai->m_enemy->m_status->fn_8017B7D8(0, 0);
+    m_ai->m_enemy->m_status->fn_8017B7D8(false, false);
     m_ai->m_enemy->m_status->fn_801A7F64(false);
     m_ai->m_enemy->m_status->fn_8017B788(0);
     m_ai->field_0x28.fn_8019F9FC();
@@ -684,7 +684,7 @@ void EnemyAIState_EnemyBaseAI_CaptureWait::Update() {
 void EnemyAIState_EnemyBaseAI_CaptureWait::Exit() {
     m_ai->field_0x28.fn_8019F9F0();
     m_ai->m_enemy->m_status->fn_801A7F64(true);
-    m_ai->m_enemy->m_status->fn_8017B7D8(1, 1);
+    m_ai->m_enemy->m_status->fn_8017B7D8(true, true);
     m_ai->m_enemy->m_status->fn_8017B788(1);
 }
 
@@ -693,7 +693,7 @@ void EnemyAIState_EnemyBaseAI_WarpWait::Enter() {
         m_ai->m_enemy->m_status->fn_8017B61C(m_ai->m_enemy->m_parameter->fn_8017E14C(), true);
     }
     m_ai->m_enemy->m_display->fn_8019B418();
-    m_ai->m_enemy->m_status->fn_8017B7D8(0, 0);
+    m_ai->m_enemy->m_status->fn_8017B7D8(false, false);
     m_ai->m_enemy->m_status->fn_801A7F64(false);
     m_ai->m_enemy->m_status->fn_8017B83C()->Set(0xA);
     fn_8019AAD4(m_ai->m_enemy, 0.0f);
@@ -713,7 +713,7 @@ void EnemyAIState_EnemyBaseAI_WarpWait::Update() {
 void EnemyAIState_EnemyBaseAI_WarpWait::Exit() {
     m_ai->field_0x28.fn_8019F9F0();
     m_ai->m_enemy->m_status->fn_801A7F64(true);
-    m_ai->m_enemy->m_status->fn_8017B7D8(1, 1);
+    m_ai->m_enemy->m_status->fn_8017B7D8(true, true);
     m_ai->m_enemy->m_status->fn_8017B83C()->Reset(0xA);
 }
 
@@ -892,7 +892,7 @@ void EnemyAIState_EnemyBaseAI_Recover::Enter() {
     if (m_ai->m_enemy->m_status->fn_8017B6F8() != m_ai->m_enemy->m_parameter->fn_8017E14C()) {
         m_ai->m_enemy->m_status->fn_8017B61C(m_ai->m_enemy->m_parameter->fn_8017E14C(), true);
     }
-    m_ai->m_enemy->m_status->fn_8017B7D8(0, 1);
+    m_ai->m_enemy->m_status->fn_8017B7D8(false, true);
     m_ai->m_timer.Set(60.0f);
 }
 
@@ -905,6 +905,6 @@ void EnemyAIState_EnemyBaseAI_Recover::Update() {
 }
 
 void EnemyAIState_EnemyBaseAI_Recover::Exit() {
-    m_ai->m_enemy->m_status->fn_8017B7D8(1, 1);
+    m_ai->m_enemy->m_status->fn_8017B7D8(true, true);
     m_ai->m_enemy->m_status->fn_8017B83C()->Reset(0xD);
 }

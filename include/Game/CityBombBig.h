@@ -70,9 +70,9 @@ class CityBombBig : public Gadget {
     /* The character info's command handler: command 0x1A enters state 0 unless the state is 2,
      * command 0x1B enters state 1 only from state 0. Every command is marked as received. */
     void OnCommand(CharCommand &command);
-    /* The callback that the constructor passes to the attack object's fn_80096B64. Stores 5 in the
-     * parameter's field_0x54; in state 1 it stores 1 there instead, subtracts the parameter's
-     * m_damage from the health and copies its field_0x24 to its field_0x40. When the health is then
+    /* The callback that the constructor passes to the attack object's SetDamageCallback. Stores 5
+     * in the parameter's m_result; in state 1 it stores 1 there instead, subtracts the parameter's
+     * m_damage from the health and copies its m_normal to its field_0x40. When the health is then
      * below 0, or 0 as IsNearZero judges it, it stores 3 and, unless bit 0 of m_stateFlags is
      * already set, passes the attacker (GetAttacker), when there is one, to AddScore with
      * SCORE_CITY_BIG_BOMB, and sets the bit. */

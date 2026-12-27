@@ -17,7 +17,7 @@
 #include "Game/EffectElement.h"
 #include "Game/HealingUnit.h"
 #include "Game/MetersToUnits.h"
-#include "Game/UnkAttackList_8005A8C0.h"
+#include "Game/AttackWeakList.h"
 #include "Game/AudioLoopManager.h"
 #include "Game/EffectManagerPJS.h"
 #include "Game/AudioManager.h"
@@ -129,20 +129,20 @@ Weapon::Bullet::BulletPosition Cannon::AdvanceMotion(const Weapon::Bullet::Bulle
 }
 
 void Cannon::OnAttackCallback0(AttackCallbackParam &param) {
-    param.field_0x34 = m_motion.velocity.Normalized();
-    param.field_0x4C = m_motion.velocity.Length();
+    param.m_direction = m_motion.velocity.Normalized();
+    param.m_speed = m_motion.velocity.Length();
     if (0.0f == param.m_damage) {
-        UnkResult_80051B58 *result = static_cast<UnkResult_80051B58 *>(param.field_0x58);
+        UnkResult_80051B58 *result = static_cast<UnkResult_80051B58 *>(param.m_payload);
         result->field_0x34 = 1;
-        param.field_0x30 = 1;
+        param.m_isCancelled = true;
     }
 }
 
 void Cannon::OnAttackCallback1(AttackCallbackParam &param) {
-    m_attack->fn_800532F8(param.field_0x8);
-    UnkResult_80051B58 *result = static_cast<UnkResult_80051B58 *>(param.field_0x58);
-    result->field_0x38 = param.field_0x54;
-    switch (param.field_0x54) {
+    m_attack->AddHit(param.m_defender);
+    UnkResult_80051B58 *result = static_cast<UnkResult_80051B58 *>(param.m_payload);
+    result->field_0x38 = param.m_result;
+    switch (param.m_result) {
     case 1:
     case 3:
     case 5:

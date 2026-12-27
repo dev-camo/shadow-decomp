@@ -93,9 +93,9 @@ void BatteryArmy::SetUpAttack() {
         CharaColliManagerSingleton::Instance()->CreateAttack(probe);
 
     if (boost::shared_ptr<CharaColliAttack> attack = attackRef.lock()) {
-        attack->field_0x54 = 0;
-        attack->field_0x55 = 1;
-        attack->field_0x1C = AttackCallback(boost::bind(&BatteryArmy::OnAttack, this, _1));
+        attack->m_attackEnabled = false;
+        attack->m_damageEnabled = true;
+        attack->m_damageCallback = AttackCallback(boost::bind(&BatteryArmy::OnAttack, this, _1));
     }
 }
 
@@ -211,13 +211,13 @@ void BatteryArmy::GetPosition(Vector3 *position, UnkRotation3 *rotation) {
 void BatteryArmy::OnAttack(AttackCallbackParam &param) {
     if (m_state == 1) {
         if (m_damageTimer > 0.0f) {
-            param.field_0x54 = 5;
+            param.m_result = 5;
             return;
         }
 
-        if (boost::shared_ptr<CharaColliAttack> attack = param.field_0x0.lock()) {
-            if (attack->field_0x40 & 0x12) {
-                param.field_0x54 = 5;
+        if (boost::shared_ptr<CharaColliAttack> attack = param.m_attacker.lock()) {
+            if (attack->m_kindFlags & 0x12) {
+                param.m_result = 5;
                 return;
             }
 
@@ -227,7 +227,7 @@ void BatteryArmy::OnAttack(AttackCallbackParam &param) {
                 if (boost::shared_ptr<CharInfo> owner = attack->m_owner.lock()) {
                     AddScore(owner, SCORE_BATTERY_ARMY);
                 }
-                param.field_0x54 = 3;
+                param.m_result = 3;
             } else if (param.m_damage > 0.9f) {
                 if (m_camera.get() != 0) {
                     UnkManager_80009548::Instance()->StartShake(
@@ -236,16 +236,16 @@ void BatteryArmy::OnAttack(AttackCallbackParam &param) {
                 if (m_model.get() != 0) {
                     m_model->StartBlink(1.0f);
                 }
-                param.field_0x54 = 1;
+                param.m_result = 1;
                 m_damageTimer = 2.0f;
             } else {
-                param.field_0x54 = 5;
+                param.m_result = 5;
             }
             return;
         }
     }
 
-    param.field_0x54 = 5;
+    param.m_result = 5;
 }
 
 void BatteryArmy::Update(float dt) {

@@ -221,27 +221,27 @@ void Score::UpdateModelMatrix() {
 }
 
 void Score::OnAttack(AttackCallbackParam &param) {
-    param.field_0x54 = 5;
+    param.m_result = 5;
 
     if (m_state == 1) {
-        if (boost::shared_ptr<CharaColliAttack> attack = param.field_0x0.lock()) {
-            if (attack->field_0x40 & 0x10) {
-                param.field_0x54 = 3;
+        if (boost::shared_ptr<CharaColliAttack> attack = param.m_attacker.lock()) {
+            if (attack->m_kindFlags & 0x10) {
+                param.m_result = 3;
                 if (ManagerTask::s_table != 0) {
                     ManagerTask::s_table->Reset(m_id);
                 }
                 return;
             }
-            if (attack->field_0x40 & 0x2) {
-                param.field_0x54 = 5;
+            if (attack->m_kindFlags & 0x2) {
+                param.m_result = 5;
                 return;
             }
         }
 
-        param.field_0x54 = 1;
+        param.m_result = 1;
         /* The copy of the attack's pointer is released before the table is checked. */
         {
-            boost::weak_ptr<CharaColliAttack> weakAttack = param.field_0x0;
+            boost::weak_ptr<CharaColliAttack> weakAttack = param.m_attacker;
 
             if (boost::shared_ptr<CharaColliAttack> attack = weakAttack.lock()) {
                 m_attacker = attack->m_owner;
@@ -254,9 +254,9 @@ void Score::OnAttack(AttackCallbackParam &param) {
             m_hitFlags.Set(0);
         }
     } else if (m_state == 2 || m_state == 3) {
-        if (boost::shared_ptr<CharaColliAttack> attack = param.field_0x0.lock()) {
-            if (attack->field_0x40 & 0x10) {
-                param.field_0x54 = 3;
+        if (boost::shared_ptr<CharaColliAttack> attack = param.m_attacker.lock()) {
+            if (attack->m_kindFlags & 0x10) {
+                param.m_result = 3;
                 if (ManagerTask::s_table != 0) {
                     ManagerTask::s_table->Reset(m_id);
                 }
@@ -274,9 +274,9 @@ void Score::SetupModel(int index) {
 
     boost::weak_ptr<CharaColliAttack> weakAttack = m_model->CreateAttack(0);
     if (boost::shared_ptr<CharaColliAttack> attack = weakAttack.lock()) {
-        attack->field_0x54 = 0;
-        attack->field_0x55 = 1;
-        attack->field_0x1C = AttackCallback(boost::bind(&Score::OnAttack, this, _1));
+        attack->m_attackEnabled = false;
+        attack->m_damageEnabled = true;
+        attack->m_damageCallback = AttackCallback(boost::bind(&Score::OnAttack, this, _1));
     }
 
     if (index == 2) {

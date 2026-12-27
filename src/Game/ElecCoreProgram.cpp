@@ -81,7 +81,8 @@ ElecCoreProgram::ElecCoreProgram(Task *parent, SetAdapter *owner) : Gadget(paren
 
     boost::weak_ptr<CharaColliAttack> weakAttack = m_model->CreateAttack(0);
     if (boost::shared_ptr<CharaColliAttack> attack = weakAttack.lock()) {
-        attack->fn_80096B64(0, AttackCallback(boost::bind(&ElecCoreProgram::OnAttack, this, _1)));
+        attack->SetDamageCallback(
+            0, AttackCallback(boost::bind(&ElecCoreProgram::OnAttack, this, _1)));
     }
 
     m_model->EnableMaterialSetting("mat1");
@@ -384,16 +385,16 @@ void ElecCoreProgram::OnAttack(AttackCallbackParam &param) {
         m_hitTime = 0.05f;
         m_hitsLeft--;
         if (m_hitsLeft <= 0) {
-            param.field_0x54 = 3;
+            param.m_result = 3;
             m_state = 1;
             m_time = 0.0f;
             AudioManager::Instance()->Play(0x7241, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
         } else {
-            param.field_0x54 = 1;
+            param.m_result = 1;
             AudioManager::Instance()->Play(0x7240, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
         }
     } else {
-        param.field_0x54 = 8;
+        param.m_result = 8;
     }
 }
 

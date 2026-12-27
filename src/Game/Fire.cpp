@@ -53,12 +53,12 @@ Fire::Fire(Task *parent, SetAdapter *owner) : Gadget(parent, owner), m_scale(1.0
             CharaColliManagerSingleton::Instance()->CreateAttack(probe);
 
         if (boost::shared_ptr<CharaColliAttack> attack = attackWeak.lock()) {
-            attack->field_0x54 = 1;
-            attack->field_0x38 = 1;
-            attack->field_0x34 = 1.0f;
-            attack->field_0x10 = AttackCallback(boost::bind(&Fire::fn_80104040, this, _1));
-            attack->field_0x55 = 1;
-            attack->field_0x1C = AttackCallback(boost::bind(&Fire::OnAttack, this, _1));
+            attack->m_attackEnabled = true;
+            attack->m_strength = 1;
+            attack->m_damage = 1.0f;
+            attack->m_hitBeforeCallback = AttackCallback(boost::bind(&Fire::fn_80104040, this, _1));
+            attack->m_damageEnabled = true;
+            attack->m_damageCallback = AttackCallback(boost::bind(&Fire::OnAttack, this, _1));
         }
     }
 
@@ -127,9 +127,9 @@ void Fire::OnCommand(CharCommand &command) {
 
 void Fire::OnAttack(AttackCallbackParam &param) {
     if (m_state == 1) {
-        if (boost::shared_ptr<CharaColliAttack> attack = param.field_0x0.lock()) {
-            if ((attack->field_0x40 & 0x95) == 0) {
-                param.field_0x54 = 5;
+        if (boost::shared_ptr<CharaColliAttack> attack = param.m_attacker.lock()) {
+            if ((attack->m_kindFlags & 0x95) == 0) {
+                param.m_result = 5;
                 return;
             }
 
@@ -137,13 +137,13 @@ void Fire::OnAttack(AttackCallbackParam &param) {
                 AddScore(attacker, SCORE_FIRE);
             }
 
-            param.field_0x54 = 3;
+            param.m_result = 3;
             m_state = 2;
             return;
         }
     }
 
-    param.field_0x54 = 5;
+    param.m_result = 5;
 }
 
 void Fire::fn_80104040(AttackCallbackParam &param) {

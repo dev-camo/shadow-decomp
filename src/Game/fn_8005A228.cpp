@@ -4,7 +4,7 @@
 #include "Game/CharaColliBaseCharInfo.h"
 #include "Game/MetersToUnits.h"
 #include "Game/Singleton.h"
-#include "Game/UnkAttackList_8005A8C0.h"
+#include "Game/AttackWeakList.h"
 #include "Game/UnkParams_80051D10.h"
 #include "Game/UnkResult_80051B58.h"
 #include "Game/UnkWorldProbe_80021FE4.h"
@@ -210,7 +210,7 @@ extern "C" boost::shared_ptr<CharaColliAttack> fn_8005A300(int arg0,
         boost::shared_ptr<CharaColliAttack>(new CharaColliAttack());
 
     if (attack.get() != 0) {
-        attack->fn_80054DD0(5, arg4, 0x40, callback0, callback1);
+        attack->SetAttack(5, arg4, 0x40, callback0, callback1);
         attack->m_owner = owner;
     }
 

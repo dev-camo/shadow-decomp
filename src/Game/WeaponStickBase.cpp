@@ -35,7 +35,7 @@ namespace Weapon {
 /* Weapon::WeaponStickBaseImpl (class name from RTTI): the state of a weapon stick. */
 class WeaponStickBaseImpl {
   public:
-    WeaponStickBaseImpl(const boost::weak_ptr<CharInfo> &owner, float arg1);
+    WeaponStickBaseImpl(const boost::weak_ptr<CharInfo> &owner, float damage);
     ~WeaponStickBaseImpl();
 
     /* The stick's methods of the same names forward to these four (names inferred). */
@@ -75,33 +75,33 @@ class WeaponStickBaseImpl {
         return m_flags.Test(0);
     }
 
-    /* The member names from m_attack to m_scale are inferred. */
+    /* The member names are inferred. */
     /* 0x00 */ boost::shared_ptr<CharaColliAttack> m_attack;
     /* 0x08 */ WeaponStickBase *m_stick;     /* the stick that holds this implementation */
     /* 0x0C */ Line m_lines[2];              /* the current line, then the previous one */
     /* 0x3C */ UnkBitFlags_80014E04 m_flags; /* bit 0 while the attack object exists */
     /* 0x40 */ int m_hitCount;
     /* 0x44 */ float m_scale;      /* the model stretch: 1 at rest, 1.5 while attacking */
-    /* 0x48 */ float field_0x48;   /* the constructor's arg1, passed on to the attack object */
+    /* 0x48 */ float m_damage;     /* of the attack object */
     /* 0x4C */ int m_cullingGroup; /* passed to FindHits */
-    /* 0x50 */ int field_0x50;     /* passed to the attack object: 3 for a player's stick, else 4 */
+    /* 0x50 */ int m_strength;     /* of the attack object: 3 for a player's stick, else 4 */
 };
 CHECK_SIZEOF(Weapon::WeaponStickBaseImpl, 0x54);
 
 /* The distance between two tested segments of a sweep (name inferred). */
 static const float s_sweepStep = MetersToUnits(0.5f);
 
-WeaponStickBaseImpl::WeaponStickBaseImpl(const boost::weak_ptr<CharInfo> &owner, float arg1) {
-    field_0x48 = arg1;
+WeaponStickBaseImpl::WeaponStickBaseImpl(const boost::weak_ptr<CharInfo> &owner, float damage) {
+    m_damage = damage;
 
     boost::shared_ptr<CharInfo> charInfo(owner.lock());
 
     if (charInfo.get() != 0 && charInfo->GetCategory() == CharInfo::CATEGORY_PLAYER) {
         m_cullingGroup = CULLING_GROUP_PLAYER_ATTACK;
-        field_0x50 = 3;
+        m_strength = 3;
     } else {
         m_cullingGroup = CULLING_GROUP_ENEMY_ATTACK;
-        field_0x50 = 4;
+        m_strength = 4;
     }
 
     m_lines[0].start.Clear();
@@ -214,8 +214,8 @@ void WeaponStickBaseImpl::CreateAttack() {
     m_attack = boost::shared_ptr<CharaColliAttack>(new CharaColliAttack());
 
     if (m_attack.get() != 0) {
-        m_attack->fn_80054DD0(
-            field_0x50, field_0x48, 0x80,
+        m_attack->SetAttack(
+            m_strength, m_damage, 0x80,
             AttackCallback(boost::bind(&WeaponStickBaseImpl::fn_80067B7C, this, _1)),
             AttackCallback(boost::bind(&WeaponStickBaseImpl::fn_80067B0C, this, _1)));
         m_attack->m_owner = m_stick->GetOwner();
@@ -231,24 +231,24 @@ void WeaponStickBaseImpl::ReleaseAttack() {
 }
 
 void WeaponStickBaseImpl::fn_80067B7C(AttackCallbackParam &param) {
-    boost::shared_ptr<CharInfo> charInfo(param.field_0x0.lock()->m_owner.lock());
+    boost::shared_ptr<CharInfo> charInfo(param.m_attacker.lock()->m_owner.lock());
 
     if (charInfo.get() != 0) {
-        param.field_0x34 = param.field_0x18 - charInfo->m_position;
+        param.m_direction = param.m_point - charInfo->m_position;
     }
 }
 
 void WeaponStickBaseImpl::fn_80067B0C(AttackCallbackParam &param) {
-    if (param.field_0x54 & 1) {
+    if (param.m_result & 1) {
         if (m_attack.get() != 0) {
-            m_attack->fn_800532F8(param.field_0x8);
+            m_attack->AddHit(param.m_defender);
         }
         m_hitCount++;
     }
 }
 
-WeaponStickBase::WeaponStickBase(const boost::weak_ptr<CharInfo> &owner, int kind, float arg2)
-    : WeaponBase(owner, kind, Type::Stick), m_impl(new WeaponStickBaseImpl(owner, arg2)) {
+WeaponStickBase::WeaponStickBase(const boost::weak_ptr<CharInfo> &owner, int kind, float damage)
+    : WeaponBase(owner, kind, Type::Stick), m_impl(new WeaponStickBaseImpl(owner, damage)) {
     m_impl->SetStick(this);
 }
 

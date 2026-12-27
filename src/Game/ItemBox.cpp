@@ -154,9 +154,9 @@ void ItemBox::Update(float dt) {
         boost::weak_ptr<CharaColliAttack> attackRef = m_model->CreateAttack("col");
 
         if (boost::shared_ptr<CharaColliAttack> attack = attackRef.lock()) {
-            attack->field_0x54 = 0;
-            attack->field_0x55 = 1;
-            attack->field_0x1C = AttackCallback(boost::bind(&ItemBox::OnAttack, this, _1));
+            attack->m_attackEnabled = false;
+            attack->m_damageEnabled = true;
+            attack->m_damageCallback = AttackCallback(boost::bind(&ItemBox::OnAttack, this, _1));
         }
 
         m_flags.Set(2);
@@ -236,10 +236,10 @@ void ItemBox::OnCollision(ColliDetectArgs &args) {
 }
 
 void ItemBox::OnAttack(AttackCallbackParam &param) {
-    param.field_0x54 = 5;
+    param.m_result = 5;
 
     if (m_flags.Test(0) && (m_state == 1 || m_state == 2)) {
-        boost::weak_ptr<CharaColliAttack> attackRef(param.field_0x0);
+        boost::weak_ptr<CharaColliAttack> attackRef(param.m_attacker);
 
         if (boost::shared_ptr<CharaColliAttack> attack = attackRef.lock()) {
             if (boost::shared_ptr<CharInfo> attacker = attack->m_owner.lock()) {
@@ -250,7 +250,7 @@ void ItemBox::OnAttack(AttackCallbackParam &param) {
                     context.item = m_icon.m_item;
                     GiveItem(attacker, &context);
                     m_state = 3;
-                    param.field_0x54 = 3;
+                    param.m_result = 3;
                 }
             }
         }

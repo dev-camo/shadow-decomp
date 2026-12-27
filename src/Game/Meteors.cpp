@@ -136,10 +136,9 @@ Meteors::Meteors(Task *task, const Vector3 &position, const UnkRotation3 &rotati
 
     boost::shared_ptr<CharaColliAttack> attack(m_model->CreateAttack(0).lock());
     if (attack.get() != 0) {
-        attack->fn_80096B64(4, AttackCallback(boost::bind(&Meteors::OnAttack, this, _1)));
-        attack->fn_80054DD0(1, 3.0f, 1,
-                            AttackCallback(boost::bind(&Meteors::OnHitBefore, this, _1)),
-                            AttackCallback(boost::bind(&Meteors::OnHitAfter, this, _1)));
+        attack->SetDamageCallback(4, AttackCallback(boost::bind(&Meteors::OnAttack, this, _1)));
+        attack->SetAttack(1, 3.0f, 1, AttackCallback(boost::bind(&Meteors::OnHitBefore, this, _1)),
+                          AttackCallback(boost::bind(&Meteors::OnHitAfter, this, _1)));
     }
 }
 
@@ -293,23 +292,23 @@ void Meteors::OnCollision(ColliDetectArgs &args) {
 }
 
 void Meteors::OnHitBefore(AttackCallbackParam &param) {
-    param.field_0x34 = m_params.m_direction;
-    param.field_0x4C = m_params.m_moveSpeed;
+    param.m_direction = m_params.m_direction;
+    param.m_speed = m_params.m_moveSpeed;
     param.m_damage = 3.0f;
 }
 
 void Meteors::OnHitAfter(AttackCallbackParam &param) {
-    if (param.field_0x54 == 1) {
+    if (param.m_result == 1) {
         m_flags.Set(1);
     }
 }
 
 void Meteors::OnAttack(AttackCallbackParam &param) {
-    param.field_0x54 = 1;
+    param.m_result = 1;
     if (m_state != 2) {
         m_health -= param.m_damage;
         if (m_health < 0.0f || IsNearZero(m_health)) {
-            param.field_0x54 = 3;
+            param.m_result = 3;
 
             boost::shared_ptr<CharInfo> attacker = GetAttacker(param);
             if (attacker.get() != 0) {

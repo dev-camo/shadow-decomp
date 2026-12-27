@@ -182,10 +182,10 @@ class ContainerNormal : public GadgetPickup::PickupBase {
      * STATE_BROKEN. Then stores m_charInfo's position in m_previousPosition and resets its
      * acceleration with Vector3::Clear. */
     void UpdateMotion(float dt);
-    /* The model's attack callback. In STATE_WAITING, when the attack object (param.field_0x0)
-     * locks: if bit 1 of its flags at 0x40 is set, stores 5 in param.field_0x54; otherwise keeps
-     * its owner as the breaker, enters STATE_BROKEN and stores 3 in param.field_0x54. In any other
-     * state, or when the attack object does not lock, stores 5 in param.field_0x54. */
+    /* The model's attack callback. In STATE_WAITING, when the attack object (param.m_attacker)
+     * locks: if bit 1 of its flags at 0x40 is set, stores 5 in param.m_result; otherwise keeps its
+     * owner as the breaker, enters STATE_BROKEN and stores 3 in param.m_result. In any other state,
+     * or when the attack object does not lock, stores 5 in param.m_result. */
     void OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* Passes a copy of the model pointer, m_params.model and m_charInfo's position and rotation to
      * fn_8033E644. */

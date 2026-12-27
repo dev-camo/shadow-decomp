@@ -77,9 +77,9 @@ BreakableOrnament::BreakableOrnament(Task *parent, SetAdapter *owner, const char
         boost::weak_ptr<CharaColliAttack> weakAttack = m_model->CreateAttack(collisionName);
 
         if (boost::shared_ptr<CharaColliAttack> attack = weakAttack.lock()) {
-            attack->field_0x54 = 0;
-            attack->field_0x55 = 1;
-            attack->field_0x1C =
+            attack->m_attackEnabled = false;
+            attack->m_damageEnabled = true;
+            attack->m_damageCallback =
                 AttackCallback(boost::bind(&BreakableOrnament::OnAttack, this, _1));
         }
     }
@@ -267,9 +267,9 @@ void BreakableOrnament::ResetFromOwner(SetAdapter *owner) {
             boost::weak_ptr<CharaColliAttack> weakAttack = m_model->CreateAttack(collisionName);
 
             if (boost::shared_ptr<CharaColliAttack> attack = weakAttack.lock()) {
-                attack->field_0x54 = 0;
-                attack->field_0x55 = 1;
-                attack->field_0x1C =
+                attack->m_attackEnabled = false;
+                attack->m_damageEnabled = true;
+                attack->m_damageCallback =
                     AttackCallback(boost::bind(&BreakableOrnament::OnAttack, this, _1));
             }
         }
@@ -322,32 +322,32 @@ void BreakableOrnament::UpdateModelMatrix() {
 
 void BreakableOrnament::OnAttack(AttackCallbackParam &param) {
     if (m_state == 1) {
-        if (boost::shared_ptr<CharaColliAttack> attack = param.field_0x0.lock()) {
-            if ((attack->field_0x40 & 2) != 0) {
-                param.field_0x54 = 5;
+        if (boost::shared_ptr<CharaColliAttack> attack = param.m_attacker.lock()) {
+            if ((attack->m_kindFlags & 2) != 0) {
+                param.m_result = 5;
                 return;
             }
 
             m_health -= param.m_damage;
             if (m_health <= 0.0f) {
-                param.field_0x54 = 3;
+                param.m_result = 3;
                 m_state = 2;
                 if (boost::shared_ptr<CharInfo> attacker = attack->m_owner.lock()) {
                     AddScore(attacker, SCORE_STAGE_BREAK_OBJ);
                 }
             } else if (param.m_damage > 0.9f) {
-                param.field_0x54 = 1;
+                param.m_result = 1;
                 if (m_model.get() != 0) {
                     m_model->StartBlink(0.25f);
                 }
             } else {
-                param.field_0x54 = 5;
+                param.m_result = 5;
             }
             return;
         }
     }
 
-    param.field_0x54 = 5;
+    param.m_result = 5;
 }
 
 void BreakableOrnament::StartCrashEffect() {

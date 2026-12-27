@@ -65,9 +65,9 @@ FireRing::FireRing(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     boost::weak_ptr<CharaColliAttack> attackWeak = m_model->CreateAttack("ring");
 
     if (boost::shared_ptr<CharaColliAttack> attack = attackWeak.lock()) {
-        attack->field_0x54 = 0;
-        attack->field_0x55 = 1;
-        attack->field_0x1C = AttackCallback(boost::bind(&FireRing::OnAttack, this, _1));
+        attack->m_attackEnabled = false;
+        attack->m_damageEnabled = true;
+        attack->m_damageCallback = AttackCallback(boost::bind(&FireRing::OnAttack, this, _1));
     }
 
     {
@@ -203,17 +203,17 @@ void FireRing::UpdateModelMatrix() {
 
 void FireRing::OnAttack(AttackCallbackParam &param) {
     if (m_state == 1) {
-        if (boost::shared_ptr<CharaColliAttack> attack = param.field_0x0.lock()) {
-            if ((attack->field_0x40 & 0x10) == 0) {
-                param.field_0x54 = 5;
+        if (boost::shared_ptr<CharaColliAttack> attack = param.m_attacker.lock()) {
+            if ((attack->m_kindFlags & 0x10) == 0) {
+                param.m_result = 5;
                 return;
             }
         }
 
-        param.field_0x54 = 3;
+        param.m_result = 3;
         m_state = 3;
     } else {
-        param.field_0x54 = 5;
+        param.m_result = 5;
     }
 }
 

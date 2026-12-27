@@ -49,9 +49,9 @@ SetRailSwitch::SetRailSwitch(Task *parent, SetAdapter *owner) : Gadget(parent, o
 
     boost::weak_ptr<CharaColliAttack> weakAttack = m_model->CreateAttack(0);
     if (boost::shared_ptr<CharaColliAttack> attack = weakAttack.lock()) {
-        attack->field_0x54 = 0;
-        attack->field_0x55 = 1;
-        attack->field_0x1C = AttackCallback(boost::bind(&SetRailSwitch::OnAttack, this, _1));
+        attack->m_attackEnabled = false;
+        attack->m_damageEnabled = true;
+        attack->m_damageCallback = AttackCallback(boost::bind(&SetRailSwitch::OnAttack, this, _1));
     }
 
     UpdateModelMatrix();
@@ -126,18 +126,18 @@ void SetRailSwitch::UpdateModelMatrix() {
 }
 
 void SetRailSwitch::OnAttack(AttackCallbackParam &param) {
-    param.field_0x54 = 5;
+    param.m_result = 5;
     if (m_hitDelay > 0.0f) {
         return;
     }
 
-    if (boost::shared_ptr<CharaColliAttack> attack = param.field_0x0.lock()) {
-        if ((attack->field_0x40 & 0x3D1) == 0) {
+    if (boost::shared_ptr<CharaColliAttack> attack = param.m_attacker.lock()) {
+        if ((attack->m_kindFlags & 0x3D1) == 0) {
             return;
         }
 
         if (param.m_damage < 0.9f) {
-            param.field_0x54 = 5;
+            param.m_result = 5;
             m_hitDelay = 1.0f;
             return;
         }
@@ -164,7 +164,7 @@ void SetRailSwitch::OnAttack(AttackCallbackParam &param) {
             }
         }
 
-        param.field_0x54 = 1;
+        param.m_result = 1;
         m_soundTime = 0.2f;
         m_flags.Set(0);
         m_hitDelay = 1.0f;

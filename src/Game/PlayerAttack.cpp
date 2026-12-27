@@ -6,7 +6,7 @@
 #include "Game/CharaColliAttack.h"
 #include "Game/MetersToUnits.h"
 #include "Game/PlayerCharaColli.h"
-#include "Game/UnkAttackList_8005A8C0.h"
+#include "Game/AttackWeakList.h"
 #include "Game/CharaColliBase.h"
 #include "Game/CharaColliBaseCharInfo.h"
 #include "Game/CharInfo.h"
@@ -41,7 +41,7 @@ struct AttackParam {
     /* The node that the collision follows, and its radius. */
     /* 0x00 */ PlayerMotion::Node node;
     /* 0x04 */ float radius;
-    /* What the attack counts as (CharaColliAttack::field_0x40), and its damage. */
+    /* What the attack counts as (CharaColliAttack::m_kindFlags), and its damage. */
     /* 0x08 */ int kindFlags;
     /* 0x0C */ float damage;
     /* Which of the player's options is the owner of the collision. */
@@ -145,14 +145,14 @@ void AttackImpl::ClearCallback() {
 
 void AttackImpl::OnHitBefore(AttackCallbackParam &param) {
     param.m_damage = m_damage;
-    param.field_0x34 = (param.field_0x18 - m_player->m_position).Normalized();
+    param.m_direction = (param.m_point - m_player->m_position).Normalized();
 }
 
 void AttackImpl::OnHitAfter(AttackCallbackParam &param) {
-    if ((param.field_0x54 & 1) != 0) {
+    if ((param.m_result & 1) != 0) {
         boost::shared_ptr<CharaColliAttack> attack = m_attack.lock();
         if (attack) {
-            attack->fn_800532F8(param.field_0x8);
+            attack->AddHit(param.m_defender);
         }
         if (s_attackParams[m_kind].optionIndex == PlayerOptions::OPTION_INTERNAL) {
             fn_8034DF48(1, m_player->GetUserID());
@@ -190,13 +190,13 @@ void AttackImpl::CreateCollision() {
         if (prevColli) {
             boost::shared_ptr<CharaColliBaseCharInfo> prevCharInfo =
                 boost::static_pointer_cast<CharaColliBaseCharInfo>(prevColli);
-            attack->fn_80054C6C(prevCharInfo->GetAttack());
+            attack->CopyHits(prevCharInfo->GetAttack());
         }
-        attack->fn_80054DD0(3, param.damage, param.kindFlags,
-                            boost::bind(&AttackImpl::OnHitBefore, this, _1),
-                            boost::bind(&AttackImpl::OnHitAfter, this, _1));
+        attack->SetAttack(3, param.damage, param.kindFlags,
+                          boost::bind(&AttackImpl::OnHitBefore, this, _1),
+                          boost::bind(&AttackImpl::OnHitAfter, this, _1));
         m_damage = param.damage;
-        attack->fn_800532F8(m_player->m_charaColli->GetAttack());
+        attack->AddHit(m_player->m_charaColli->GetAttack());
     }
     m_player->m_charaColli->SetAttacking(true);
     m_player->m_status.Set(PlayerStatus::Attack);

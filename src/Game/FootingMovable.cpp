@@ -360,9 +360,10 @@ void FootingMovable::ResetFromOwner(SetAdapter *owner) {
         boost::weak_ptr<CharaColliAttack> attackWeak = m_model->CreateAttack(m_modelIndex);
 
         if (boost::shared_ptr<CharaColliAttack> attack = attackWeak.lock()) {
-            attack->field_0x54 = 0;
-            attack->field_0x55 = 1;
-            attack->field_0x1C = AttackCallback(boost::bind(&FootingMovable::OnAttack, this, _1));
+            attack->m_attackEnabled = false;
+            attack->m_damageEnabled = true;
+            attack->m_damageCallback =
+                AttackCallback(boost::bind(&FootingMovable::OnAttack, this, _1));
         }
 
         m_params.model = m_modelIndex;
@@ -509,9 +510,9 @@ void FootingMovable::UpdateSound(float dt) {
 
 void FootingMovable::OnAttack(AttackCallbackParam &param) {
     if (m_flags.Test(FLAG_DAMAGE_PAUSE)) {
-        if (boost::shared_ptr<CharaColliAttack> attack = param.field_0x0.lock()) {
-            if ((attack->field_0x40 & 0x140) == 0) {
-                param.field_0x54 = 5;
+        if (boost::shared_ptr<CharaColliAttack> attack = param.m_attacker.lock()) {
+            if ((attack->m_kindFlags & 0x140) == 0) {
+                param.m_result = 5;
                 return;
             }
 
@@ -519,12 +520,12 @@ void FootingMovable::OnAttack(AttackCallbackParam &param) {
             m_state = STATE_DAMAGE_PAUSE;
             m_timer = m_params.pauseDamage;
             m_flags.Reset(FLAG_DAMAGE_PAUSE);
-            param.field_0x54 = 1;
+            param.m_result = 1;
             return;
         }
     }
 
-    param.field_0x54 = 5;
+    param.m_result = 5;
 }
 
 void FootingMovable::OnCommand(CharCommand &command) {

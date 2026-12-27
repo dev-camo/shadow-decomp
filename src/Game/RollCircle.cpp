@@ -81,10 +81,11 @@ RollCircleObj::RollCircleObj(SetAdapter *owner, RollCircle *holder, u32 index)
             m_model->CreateAttack(m_holder->m_params.model).lock();
 
         if (attack.get() != 0) {
-            attack->fn_80096B64(4, AttackCallback(boost::bind(&RollCircleObj::OnAttack, this, _1)));
-            attack->fn_80054DD0(4, 1.0f, 1,
-                                AttackCallback(boost::bind(&RollCircleObj::fn_800D61C4, this, _1)),
-                                AttackCallback(boost::bind(&RollCircleObj::fn_800D6170, this, _1)));
+            attack->SetDamageCallback(
+                4, AttackCallback(boost::bind(&RollCircleObj::OnAttack, this, _1)));
+            attack->SetAttack(4, 1.0f, 1,
+                              AttackCallback(boost::bind(&RollCircleObj::fn_800D61C4, this, _1)),
+                              AttackCallback(boost::bind(&RollCircleObj::fn_800D6170, this, _1)));
         }
     }
 
@@ -150,15 +151,15 @@ void RollCircleObj::Break() {
 }
 
 void RollCircleObj::fn_800D61C4(AttackCallbackParam &param) {
-    param.field_0x34 = m_charInfo->m_velocity;
-    param.field_0x34 /= g_gameState.frameTime.play.time;
-    param.field_0x4C = param.field_0x34.Length();
-    param.field_0x34.Normalize();
+    param.m_direction = m_charInfo->m_velocity;
+    param.m_direction /= g_gameState.frameTime.play.time;
+    param.m_speed = param.m_direction.Length();
+    param.m_direction.Normalize();
     param.m_damage = 1.0f;
 }
 
 void RollCircleObj::fn_800D6170(AttackCallbackParam &param) {
-    if (param.field_0x54 & 1) {
+    if (param.m_result & 1) {
         if (!m_holder->IsQueued(m_index)) {
             m_holder->Queue(m_index);
         }
@@ -183,9 +184,9 @@ void RollCircleObj::OnAttack(AttackCallbackParam &param) {
             m_holder->Queue(m_index);
         }
 
-        param.field_0x54 = 3;
+        param.m_result = 3;
     } else {
-        param.field_0x54 = 1;
+        param.m_result = 1;
     }
 }
 

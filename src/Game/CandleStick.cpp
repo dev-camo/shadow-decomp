@@ -258,7 +258,8 @@ void CandleStick::ApplyState() {
         boost::shared_ptr<CharaColliAttack> attack(m_model->CreateAttack(0).lock());
 
         if (attack.get() != 0) {
-            attack->fn_80096B64(1, AttackCallback(boost::bind(&CandleStick::OnAttack, this, _1)));
+            attack->SetDamageCallback(
+                1, AttackCallback(boost::bind(&CandleStick::OnAttack, this, _1)));
         }
     }
 
@@ -286,12 +287,12 @@ void CandleStick::UpdateModelMatrix() {
 }
 
 void CandleStick::OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param) {
-    param.field_0x54 = 1;
+    param.m_result = 1;
 
     if (!m_data->m_flags.Test(1) && IsAttackedByPlayerOrNpc(param)) {
-        boost::shared_ptr<CharaColliAttack> attack(param.field_0x0.lock());
+        boost::shared_ptr<CharaColliAttack> attack(param.m_attacker.lock());
 
-        if (attack.get() != 0 && (attack->field_0x40 & 0x400) != 0) {
+        if (attack.get() != 0 && (attack->m_kindFlags & 0x400) != 0) {
             m_flags.Set(1);
         }
     }
@@ -300,7 +301,7 @@ void CandleStick::OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam
         m_data->m_health -= param.m_damage;
 
         if (IsZero(m_data->m_health) || m_data->m_health < 0.0f) {
-            param.field_0x54 = 3;
+            param.m_result = 3;
 
             if (!m_flags.Test(0)) {
                 m_flags.Set(0);

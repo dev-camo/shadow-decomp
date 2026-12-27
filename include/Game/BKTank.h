@@ -88,14 +88,15 @@ class SetBKTank : public PathObject {
      * EnableMotionLoop and RequestMotion; it creates the model's collision 0 for the character info
      * (EnableCollisionSetting) without testing the result. When that collision (GetCollision) still
      * exists, it calls its UnkSlot20 with 0x100000 and -1; when the attack object that CreateAttack
-     * makes for it still exists, it calls its fn_80054DD0 with 1, 1.0f, 1 and callbacks bound to
+     * makes for it still exists, it calls its SetAttack with 1, 1.0f, 1 and callbacks bound to
      * OnHitBefore and OnHitAfter. Then it creates a sphere probe of radius 56 around the character
      * info (CreateSphere with 0x100000, CULLING_GROUP_ENEMY, 0 and g_zeroVector), wraps it in
      * m_charCollision with the callbacks enabled and, when the probe's attack object (CreateAttack)
-     * still exists, calls its fn_80054DD0 with 0, 1.0f, 1 and the same two callbacks, and installs
-     * OnAttack (fn_80096B64(1)). Last, it places the model, keeps the character info's position in
-     * m_previousPosition, creates m_target, sets the three timers to 0, field_0xA8, m_moving and
-     * field_0xAB to false and m_stationary to true, resets the state and clears the flags. */
+     * still exists, calls its SetAttack with 0, 1.0f, 1 and the same two callbacks, and installs
+     * OnAttack (SetDamageCallback(1)). Last, it places the model, keeps the character info's
+     * position in m_previousPosition, creates m_target, sets the three timers to 0, field_0xA8,
+     * m_moving and field_0xAB to false and m_stationary to true, resets the state and clears the
+     * flags. */
     virtual void Initialize();
     /* Removes the character info from the table of character infos (CharInfoTable::Remove) and
      * clears ELEMENT_ACTIVE of every effect that still exists. */
@@ -111,17 +112,17 @@ class SetBKTank : public PathObject {
     virtual void UnkSlot8();
     virtual void OnCommand(CharCommand &command);
 
-    /* The callback that fn_80096B64 installs (name inferred). It first sets the result (param's
-     * word at 0x54) to 5. When m_hitTimer is above 0, or the attack object no longer exists, or
-     * none of the bits 0x3FA of its word at 0x40 is set, nothing else happens. When one of the bits
-     * 0xA is set, it increments field_0x2C, and when that is then 3 or more it clears bit 0 of
-     * m_target's flags (the pointer is not tested) and returns with the result still 5. Otherwise
-     * it subtracts param's m_damage from m_health, sets m_hitTimer to 0.05 and field_0x28 to 2, and
-     * creates an effect at param's field_0x18 and field_0x24 (PlayStageEffect): effect 3 (0x71)
-     * when m_health is now above 149.98999 (it also fetches the effect manager and discards it),
-     * effect 4 (0x64) when it is above 50 and effect 6 (0x7F) otherwise, playing the sound 0x7150
-     * for the first two and 0x7152 for the last. When field_0xA8 is clear, it creates effect 1
-     * (0x12) when m_health is above 149.98999, or effect 2 (0x63) when it is above 50, and sets
+    /* The callback that SetDamageCallback installs (name inferred). It first sets the result
+     * (param's word at 0x54) to 5. When m_hitTimer is above 0, or the attack object no longer
+     * exists, or none of the bits 0x3FA of its word at 0x40 is set, nothing else happens. When one
+     * of the bits 0xA is set, it increments field_0x2C, and when that is then 3 or more it clears
+     * bit 0 of m_target's flags (the pointer is not tested) and returns with the result still 5.
+     * Otherwise it subtracts param's m_damage from m_health, sets m_hitTimer to 0.05 and field_0x28
+     * to 2, and creates an effect at param's m_point and m_normal (PlayStageEffect): effect 3
+     * (0x71) when m_health is now above 149.98999 (it also fetches the effect manager and discards
+     * it), effect 4 (0x64) when it is above 50 and effect 6 (0x7F) otherwise, playing the sound
+     * 0x7150 for the first two and 0x7152 for the last. When field_0xA8 is clear, it creates effect
+     * 1 (0x12) when m_health is above 149.98999, or effect 2 (0x63) when it is above 50, and sets
      * field_0xA8 in either case. When field_0xA8 is set and m_health has dropped from above
      * 149.98999 to that or less in this hit, it requests effect 1 to stop (RequestStop) and creates
      * effect 2 (0x63); otherwise, when it has dropped from above 50 to 50 or less, it requests
@@ -130,10 +131,10 @@ class SetBKTank : public PathObject {
      * GetNodeMatrix matrix, the sounds play at the character info's position, and a stop is
      * requested only when the effect still exists. */
     void OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
-    /* The first callback passed to fn_80054DD0 (name inferred): stores (0, 1, 0) in param's
-     * field_0x34 and 1 in field_0x4C and m_damage. */
+    /* The first callback passed to SetAttack (name inferred): stores (0, 1, 0) in param's
+     * m_direction and 1 in m_speed and m_damage. */
     void OnHitBefore(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
-    /* The second callback passed to fn_80054DD0 (name inferred); it does nothing. */
+    /* The second callback passed to SetAttack (name inferred); it does nothing. */
     void OnHitAfter(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* When there is a model and the data has a part 1 (GadgetModelInfo::GetPartInfo), breaks the
      * clump that ResourceManager::GetData returns for the part's name (key RESOURCE_STAGE_GADGET;
@@ -143,11 +144,11 @@ class SetBKTank : public PathObject {
     void StartCrashEffect();
     /* Stage 0 resets m_charCollision and, when the model's collision 0
      * (GadgetModelInfo::GetCollision) still exists and CharaColliManager::GetAttack gives it an
-     * attack object that still exists, installs OnAttack there (fn_80096B64(1)). Stage 1 calls
-     * StartCrashEffect and the model's ReleaseAllMotions and DeleteAllModels (the model pointer is
-     * not tested) and clears ELEMENT_ACTIVE of the effects 7, 9 and 0 when they still exist. Both
-     * pass 8, the character info's position and -2 to fn_8034DE08 and discard the result; other
-     * values do nothing. */
+     * attack object that still exists, installs OnAttack there (SetDamageCallback(1)). Stage 1
+     * calls StartCrashEffect and the model's ReleaseAllMotions and DeleteAllModels (the model
+     * pointer is not tested) and clears ELEMENT_ACTIVE of the effects 7, 9 and 0 when they still
+     * exist. Both pass 8, the character info's position and -2 to fn_8034DE08 and discard the
+     * result; other values do nothing. */
     void SetStage(int stage);
     /* The matrix of node 10 of the model's motion 0 (stMtnGetNodeTransform, converted with
      * MotionMatrixToMatrix34), or g_identityMatrix when that motion has expired. The model pointer

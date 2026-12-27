@@ -63,7 +63,8 @@ CityBombBig::CityBombBig(Task *parent, SetAdapter *owner) : Gadget(parent, owner
         boost::shared_ptr<CharaColliAttack> attack(m_model->CreateAttack(0).lock());
 
         if (attack.get() != 0) {
-            attack->fn_80096B64(1, AttackCallback(boost::bind(&CityBombBig::OnAttack, this, _1)));
+            attack->SetDamageCallback(
+                1, AttackCallback(boost::bind(&CityBombBig::OnAttack, this, _1)));
         }
     }
 
@@ -223,13 +224,13 @@ void CityBombBig::OnCommand(CharCommand &command) {
 }
 
 void CityBombBig::OnAttack(AttackCallbackParam &param) {
-    param.field_0x54 = 5;
+    param.m_result = 5;
     if (m_state == STATE_ARMED) {
-        param.field_0x54 = 1;
+        param.m_result = 1;
         m_health -= param.m_damage;
-        param.field_0x40 = param.field_0x24;
+        param.field_0x40 = param.m_normal;
         if (m_health < 0.0f || IsNearZero(m_health)) {
-            param.field_0x54 = 3;
+            param.m_result = 3;
             if (!m_stateFlags.Test(0)) {
                 boost::shared_ptr<CharInfo> attacker = GetAttacker(param);
                 if (attacker.get() != 0) {

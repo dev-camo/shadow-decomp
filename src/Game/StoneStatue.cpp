@@ -76,9 +76,10 @@ StoneStatue::StoneStatue(Task *parent, SetAdapter *owner)
         boost::shared_ptr<CharaColliAttack> attack(m_attack.lock());
 
         if (attack.get() != 0) {
-            attack->field_0x54 = 0;
-            attack->field_0x55 = 1;
-            attack->field_0x1C = AttackCallback(boost::bind(&StoneStatue::OnAttack, this, _1));
+            attack->m_attackEnabled = false;
+            attack->m_damageEnabled = true;
+            attack->m_damageCallback =
+                AttackCallback(boost::bind(&StoneStatue::OnAttack, this, _1));
         }
     }
 
@@ -252,9 +253,9 @@ void StoneStatue::OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam
             Break();
         }
 
-        param.field_0x54 = 3;
+        param.m_result = 3;
     } else {
-        param.field_0x54 = 1;
+        param.m_result = 1;
     }
 }
 

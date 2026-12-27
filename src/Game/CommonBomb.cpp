@@ -59,9 +59,9 @@ class Bomb : public Task {
     /* Builds the task under parent with the name "CommonBomb", copies *position into m_position,
      * stores type and mask, clears m_time, starts the type's effect at m_position with the zero
      * vector as its direction (LaunchEffectAtDirection; the effect is not kept), then calls
-     * CreateProbe with m_position, a copy of owner and value. */
+     * CreateProbe with m_position, a copy of owner and damage. */
     Bomb(Task *parent, const boost::weak_ptr<CharInfo> &owner, const Vector3 *position, int type,
-         int mask, float value);
+         int mask, float damage);
     /* Calls ReleaseProbe before the members are destroyed. */
     virtual ~Bomb();
     /* Adds dt to m_time and sets the task's flag 0x01 (finished, inferred) when m_time is then
@@ -72,26 +72,25 @@ class Bomb : public Task {
      * the zero vector with a radius of 0 for owner (CreateSphere with 0x100000,
      * CULLING_GROUP_EXPLOSION and 0; its center is the zero vector too) and stores it in m_probe,
      * asks CreateAttack for its attack object and keeps it in m_attack. When that locks, passes 4,
-     * value, 0x200 and the callbacks fn_801DD1FC and fn_801DD158 to its fn_80054DD0. Then, in
-     * either case, moves the probe to *position and calls UpdateProbeSize. The probe pointer is not
-     * tested for null before that move (USA (GUPE8P) 0x801DD93C): this relies on CreateSphere
-     * returning a probe. */
-    void CreateProbe(const Vector3 *position, boost::weak_ptr<CharInfo> owner, float value);
+     * damage, 0x200 and the callbacks fn_801DD1FC and fn_801DD158 to its SetAttack. Then, in either
+     * case, moves the probe to *position and calls UpdateProbeSize. The probe pointer is not tested
+     * for null before that move (USA (GUPE8P) 0x801DD93C): this relies on CreateSphere returning a
+     * probe. */
+    void CreateProbe(const Vector3 *position, boost::weak_ptr<CharInfo> owner, float damage);
     /* Resets m_probe when it is not null. */
     void ReleaseProbe();
     /* When m_probe is not null, passes m_time * radius / duration of the type to the probe's
      * SetSize (with -2, 0 and 0). The duration is not tested for zero (the division at USA
      * (GUPE8P) 0x801DD3E0); every entry of s_types has 0.5. */
     void UpdateProbeSize();
-    /* The attack object's first callback (see CreateProbe). When param's field_0x8 has not expired
-     * and locks, and that attack object's m_owner has not expired and locks, stores the owner's
-     * position minus m_position in field_0x34 and 100 in field_0x4C. Then it returns without
-     * further change when bit 2 of m_mask is set and the owner's category is CATEGORY_GADGET, when
-     * bit 1 is set and it is CATEGORY_ENEMY, or when bit 0 is set and it is CATEGORY_PLAYER or
-     * CATEGORY_VEHICLE; otherwise it stores 1 in field_0x30. */
+    /* The attack object's first callback (see CreateProbe). When param.m_defender and that attack's
+     * m_owner still exist, stores the owner's position minus m_position in m_direction and 100 in
+     * m_speed. Then it returns without further change when bit 2 of m_mask is set and the owner's
+     * category is CATEGORY_GADGET, when bit 1 is set and it is CATEGORY_ENEMY, or when bit 0 is set
+     * and it is CATEGORY_PLAYER or CATEGORY_VEHICLE; otherwise it sets m_isCancelled. */
     void fn_801DD1FC(AttackCallbackParam &param);
-    /* The attack object's second callback (see CreateProbe): when param's field_0x54 is 1 and
-     * m_attack locks, passes a copy of param's field_0x8 to the attack object's fn_800532F8. */
+    /* The attack object's second callback (see CreateProbe): when param.m_result is 1 and m_attack
+     * locks, passes param.m_defender to the attack object's AddHit. */
     void fn_801DD158(AttackCallbackParam &param);
 
     /* 0x28 */ boost::shared_ptr<CharaColliBase> m_probe;
@@ -100,7 +99,7 @@ class Bomb : public Task {
     /* 0x44 */ float m_time; /* the sum of the dt values of the updates */
     /* 0x48 */ int m_type;   /* an index into s_types */
     /* Tested against the category of the owner of the attack object in the callback parameter's
-     * field_0x8. */
+     * m_defender. */
     /* 0x4C */ int m_mask;
 
   private:
@@ -113,7 +112,7 @@ class Bomb : public Task {
 CHECK_SIZEOF(Bomb, 0x50);
 
 Bomb::Bomb(Task *parent, const boost::weak_ptr<CharInfo> &owner, const Vector3 *position, int type,
-           int mask, float value)
+           int mask, float damage)
     : Task(parent), m_position(*position), m_type(type), m_mask(mask) {
     m_name = "CommonBomb";
     m_time = 0.0f;
@@ -121,7 +120,7 @@ Bomb::Bomb(Task *parent, const boost::weak_ptr<CharInfo> &owner, const Vector3 *
     Vector3 vector(0.0f, 0.0f, 0.0f);
 
     LaunchEffectAtDirection(EFFECT_LAUNCHER_COMMON, m_position, &vector, s_types[m_type].effect, 0);
-    CreateProbe(&m_position, owner, value);
+    CreateProbe(&m_position, owner, damage);
 }
 
 Bomb::~Bomb() {
@@ -136,7 +135,7 @@ void Bomb::Update(float dt) {
     UpdateProbeSize();
 }
 
-void Bomb::CreateProbe(const Vector3 *position, boost::weak_ptr<CharInfo> owner, float value) {
+void Bomb::CreateProbe(const Vector3 *position, boost::weak_ptr<CharInfo> owner, float damage) {
     CharaColliManager *manager = CharaColliManagerSingleton::Instance();
 
     if (m_probe.get() != 0) {
@@ -150,9 +149,9 @@ void Bomb::CreateProbe(const Vector3 *position, boost::weak_ptr<CharInfo> owner,
     boost::shared_ptr<CharaColliAttack> attack(m_attack.lock());
 
     if (attack.get() != 0) {
-        attack->fn_80054DD0(4, value, 0x200,
-                            AttackCallback(boost::bind(&Bomb::fn_801DD1FC, this, _1)),
-                            AttackCallback(boost::bind(&Bomb::fn_801DD158, this, _1)));
+        attack->SetAttack(4, damage, 0x200,
+                          AttackCallback(boost::bind(&Bomb::fn_801DD1FC, this, _1)),
+                          AttackCallback(boost::bind(&Bomb::fn_801DD158, this, _1)));
     }
 
     m_probe->SetPosition(*position);
@@ -173,16 +172,16 @@ void Bomb::UpdateProbeSize() {
 }
 
 void Bomb::fn_801DD1FC(AttackCallbackParam &param) {
-    if (!param.field_0x8.expired()) {
+    if (!param.m_defender.expired()) {
         boost::shared_ptr<CharaColliAttack> attack;
 
-        attack = param.field_0x8.lock();
+        attack = param.m_defender.lock();
         if (attack.get() != 0 && !attack->m_owner.expired()) {
             boost::shared_ptr<CharInfo> owner(attack->m_owner.lock());
 
             if (owner.get() != 0) {
-                param.field_0x34 = owner->m_position - m_position;
-                param.field_0x4C = 100.0f;
+                param.m_direction = owner->m_position - m_position;
+                param.m_speed = 100.0f;
 
                 CharInfo::Category category = owner->GetCategory();
 
@@ -196,7 +195,7 @@ void Bomb::fn_801DD1FC(AttackCallbackParam &param) {
                                      category == CharInfo::CATEGORY_VEHICLE)) {
                     return;
                 }
-                param.field_0x30 = 1;
+                param.m_isCancelled = true;
             }
         }
     }
@@ -205,11 +204,11 @@ void Bomb::fn_801DD1FC(AttackCallbackParam &param) {
 void Bomb::fn_801DD158(AttackCallbackParam &param) {
     boost::shared_ptr<CharaColliAttack> attack;
 
-    switch (param.field_0x54) {
+    switch (param.m_result) {
     case 1:
         attack = m_attack.lock();
         if (attack.get() != 0) {
-            attack->fn_800532F8(param.field_0x8);
+            attack->AddHit(param.m_defender);
         }
         break;
     }
@@ -217,12 +216,12 @@ void Bomb::fn_801DD158(AttackCallbackParam &param) {
 
 } // namespace
 
-void fn_801DD0BC(const Vector3 *position, int type, int mask, float value) {
+void fn_801DD0BC(const Vector3 *position, int type, int mask, float damage) {
     new Bomb(TaskManager::Instance()->GetTaskRoot(11), boost::weak_ptr<CharInfo>(), position, type,
-             mask, value);
+             mask, damage);
 }
 
 void fn_801DD040(const boost::weak_ptr<CharInfo> &owner, const Vector3 *position, int type,
-                 int mask, float value) {
-    new Bomb(TaskManager::Instance()->GetTaskRoot(11), owner, position, type, mask, value);
+                 int mask, float damage) {
+    new Bomb(TaskManager::Instance()->GetTaskRoot(11), owner, position, type, mask, damage);
 }

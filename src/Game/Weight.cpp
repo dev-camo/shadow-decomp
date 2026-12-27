@@ -105,9 +105,9 @@ Weight::Weight(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
 
     boost::weak_ptr<CharaColliAttack> weakAttack = m_model->CreateAttack("col");
     if (boost::shared_ptr<CharaColliAttack> attack = weakAttack.lock()) {
-        attack->field_0x54 = 0;
-        attack->field_0x55 = 1;
-        attack->field_0x1C = AttackCallback(boost::bind(&Weight::OnAttack, this, _1));
+        attack->m_attackEnabled = false;
+        attack->m_damageEnabled = true;
+        attack->m_damageCallback = AttackCallback(boost::bind(&Weight::OnAttack, this, _1));
     }
 
     /* Each probe is a local of its own block: the original releases the press probe right after
@@ -376,14 +376,14 @@ void Weight::OnTriggerCollision(ColliDetectArgs &args) {
 
 void Weight::OnAttack(AttackCallbackParam &param) {
     if (m_state != STATE_PAUSED) {
-        if (boost::shared_ptr<CharaColliAttack> attack = param.field_0x0.lock()) {
-            if (attack->field_0x40 & 2) {
-                param.field_0x54 = 5;
+        if (boost::shared_ptr<CharaColliAttack> attack = param.m_attacker.lock()) {
+            if (attack->m_kindFlags & 2) {
+                param.m_result = 5;
                 return;
             }
         }
 
-        param.field_0x54 = 1;
+        param.m_result = 1;
         m_health -= param.m_damage;
         if (m_health <= 0.0f) {
             m_resumeState = m_state;
@@ -392,7 +392,7 @@ void Weight::OnAttack(AttackCallbackParam &param) {
             m_timer = m_params.intervalDamage;
         }
     } else {
-        param.field_0x54 = 5;
+        param.m_result = 5;
     }
 }
 

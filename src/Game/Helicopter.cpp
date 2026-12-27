@@ -86,7 +86,8 @@ Helicopter::Helicopter(Task *parent, SetAdapter *owner) : Gadget(parent, owner),
         boost::shared_ptr<CharaColliAttack> attack = m_model->CreateAttack(0).lock();
 
         if (attack.get() != 0) {
-            attack->fn_80096B64(1, AttackCallback(boost::bind(&Helicopter::OnAttack, this, _1)));
+            attack->SetDamageCallback(1,
+                                      AttackCallback(boost::bind(&Helicopter::OnAttack, this, _1)));
         }
     }
     {
@@ -472,16 +473,16 @@ void Helicopter::ReleaseRider() {
 }
 
 void Helicopter::OnAttack(AttackCallbackParam &param) {
-    param.field_0x54 = 5;
+    param.m_result = 5;
 
-    boost::shared_ptr<CharaColliAttack> attack = param.field_0x0.lock();
+    boost::shared_ptr<CharaColliAttack> attack = param.m_attacker.lock();
 
-    if (attack.get() != 0 && (attack->field_0x40 & 2) == 0) {
-        param.field_0x54 = 1;
+    if (attack.get() != 0 && (attack->m_kindFlags & 2) == 0) {
+        param.m_result = 1;
         if (!m_states.Test(STATE_DESTROYED)) {
             m_health -= param.m_damage;
             if (m_health < 0.0f || IsNearZero(m_health)) {
-                param.field_0x54 = 3;
+                param.m_result = 3;
 
                 boost::shared_ptr<CharInfo> attacker = GetAttacker(param);
 

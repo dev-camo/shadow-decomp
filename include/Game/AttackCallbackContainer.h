@@ -16,10 +16,10 @@
  * AttackCallback return type is inferred from that. The RTTI name of the binding's type in the DOL
  * contains boost::_mfi::mf1<void, AttackCallbackContainer,
  * SonicteamUSA::System::CharaColli::AttackCallbackParam &>, which gives the signature of the first
- * three. Boss control units install GetHitBeforeCallback on CharaColliAttack::field_0x10 (pre-hit
- * callback on the attacker) and GetDamageCallback on CharaColliAttack::field_0x1C (damage callback
- * on the defender; names inferred from the dispatch in RunAttackCallbacks and boss overrides). The
- * uncalled middle slot (fn_80233578 / fn_80335D6C) keeps placeholder names. */
+ * three. Boss control units install GetHitBeforeCallback as CharaColliAttack::m_hitBeforeCallback
+ * and GetDamageCallback as m_damageCallback (names inferred from the calls in RunAttackCallbacks
+ * and from the bosses' overrides). The uncalled middle slot (fn_80233578 / fn_80335D6C) keeps
+ * placeholder names. */
 class AttackCallbackContainer {
   public:
     virtual void OnHitBefore(SonicteamUSA::System::CharaColli::AttackCallbackParam &param) {}

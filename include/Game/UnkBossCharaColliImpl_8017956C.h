@@ -28,12 +28,12 @@ class CharaColliBase;
  * next one only after a non-null probe (0x801790D8); so once a probe has failed, each later probe
  * is paired in Update with an earlier record than the one that made it. Update writes to an attack
  * object only when the variables' field_0x18 has changed since the last update and the probe's
- * attack object still exists: it sets byte 0x55 to 0, or to the record's field_0x20 when field_0x18
- * is zero, and byte 0x54 to 1 when the variables' field_0x1A is non-zero and to 0 otherwise. It
- * then moves the character info only when the table has a sphere at field_0x1C and fn_80021CA4
- * returns a list of what the sphere touches: it adds to the position the sum of the push vectors of
- * the list's non-null hits, scaled by the variables' field_0x58, field_0x5C and field_0x60
- * (behaviour inferred). */
+ * attack object still exists: it sets m_damageEnabled to false, or to the record's canBeHit when
+ * field_0x18 is zero, and m_attackEnabled to whether the variables' field_0x1A is non-zero. It then
+ * moves the character info only when the table has a sphere at field_0x1C and fn_80021CA4 returns a
+ * list of what the sphere touches: it adds to the position the sum of the push vectors of the
+ * list's non-null hits, scaled by the variables' field_0x58, field_0x5C and field_0x60 (behaviour
+ * inferred). */
 class UnkBossCharaColliImpl_8017956C {
   public:
     UnkBossCharaColliImpl_8017956C(BossVarParam *param);

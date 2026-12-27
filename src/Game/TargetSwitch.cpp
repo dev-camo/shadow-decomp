@@ -36,9 +36,9 @@ TargetSwitch::TargetSwitch(Task *parent, SetAdapter *owner) : Gadget(parent, own
 
     boost::weak_ptr<CharaColliAttack> weakAttack = m_model->CreateAttack(0);
     if (boost::shared_ptr<CharaColliAttack> attack = weakAttack.lock()) {
-        attack->field_0x54 = 0;
-        attack->field_0x55 = 1;
-        attack->field_0x1C = AttackCallback(boost::bind(&TargetSwitch::OnAttack, this, _1));
+        attack->m_attackEnabled = false;
+        attack->m_damageEnabled = true;
+        attack->m_damageCallback = AttackCallback(boost::bind(&TargetSwitch::OnAttack, this, _1));
     }
 
     m_model->SetupMotion("mtn");
@@ -177,20 +177,20 @@ void TargetSwitch::UpdatePosition(float angle) {
 
 void TargetSwitch::OnAttack(AttackCallbackParam &param) {
     if (m_state != STATE_DESTROYED) {
-        if (boost::shared_ptr<CharaColliAttack> attack = param.field_0x0.lock()) {
-            if (attack->field_0x40 & 2) {
-                param.field_0x54 = 5;
+        if (boost::shared_ptr<CharaColliAttack> attack = param.m_attacker.lock()) {
+            if (attack->m_kindFlags & 2) {
+                param.m_result = 5;
                 return;
             }
         }
 
         m_hitpoints -= param.m_damage;
         if (m_hitpoints <= 0.0f) {
-            param.field_0x54 = 3;
+            param.m_result = 3;
             m_state = STATE_DESTROYED;
             AudioManager::Instance()->Play(0x100F, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
         } else {
-            param.field_0x54 = 1;
+            param.m_result = 1;
             AudioManager::Instance()->Play(0x100E, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
         }
 
@@ -199,7 +199,7 @@ void TargetSwitch::OnAttack(AttackCallbackParam &param) {
         }
         SetColor(m_hitpoints);
     } else {
-        param.field_0x54 = 5;
+        param.m_result = 5;
     }
 }
 

@@ -83,15 +83,15 @@ void EnemyCharaColliModule::fn_801A9C70() {
         boost::weak_ptr<CharaColliAttack> attackRef =
             CharaColliManagerSingleton::Instance()->CreateAttack(collision);
         if (boost::shared_ptr<CharaColliAttack> attack = attackRef.lock()) {
-            attack->field_0x34 = 1.0f;
-            attack->field_0x38 = 1;
-            attack->field_0x3C = 1;
-            attack->field_0x40 = 1;
-            attack->field_0x54 = 1;
-            attack->field_0x55 = 1;
-            attack->field_0x10 =
+            attack->m_damage = 1.0f;
+            attack->m_strength = 1;
+            attack->m_defense = 1;
+            attack->m_kindFlags = 1;
+            attack->m_attackEnabled = true;
+            attack->m_damageEnabled = true;
+            attack->m_hitBeforeCallback =
                 AttackCallback(boost::bind(&EnemyCharaColliModule::fn_801A93EC, this, _1));
-            attack->field_0x1C =
+            attack->m_damageCallback =
                 AttackCallback(boost::bind(&EnemyCharaColliModule::fn_801A93B0, this, _1));
         }
     }
@@ -119,8 +119,8 @@ void EnemyCharaColliModule::fn_801A9844(bool arg0, bool arg1) {
             boost::shared_ptr<CharaColliAttack> attack(attackRef.lock());
 
             if (attack) {
-                attack->field_0x54 = arg0;
-                attack->field_0x55 = arg1;
+                attack->m_attackEnabled = arg0;
+                attack->m_damageEnabled = arg1;
             }
         }
     }
@@ -135,7 +135,7 @@ void EnemyCharaColliModule::fn_801A9784(unsigned int value) {
             boost::shared_ptr<CharaColliAttack> attack(attackRef.lock());
 
             if (attack) {
-                attack->field_0x38 = value;
+                attack->m_strength = value;
             }
         }
     }
@@ -150,13 +150,13 @@ void EnemyCharaColliModule::fn_801A96C4(unsigned int value) {
             boost::shared_ptr<CharaColliAttack> attack(attackRef.lock());
 
             if (attack) {
-                attack->field_0x3C = value;
+                attack->m_defense = value;
             }
         }
     }
 }
 
-void EnemyCharaColliModule::fn_801A95F8(unsigned char arg0, unsigned char arg1) {
+void EnemyCharaColliModule::fn_801A95F8(bool arg0, bool arg1) {
     if (m_collision) {
         CharaColliBaseCharInfo *info = dynamic_cast<CharaColliBaseCharInfo *>(m_collision.get());
 
@@ -165,8 +165,8 @@ void EnemyCharaColliModule::fn_801A95F8(unsigned char arg0, unsigned char arg1) 
             boost::shared_ptr<CharaColliAttack> attack(attackRef.lock());
 
             if (attack) {
-                attack->field_0x54 = arg0;
-                attack->field_0x55 = arg1;
+                attack->m_attackEnabled = arg0;
+                attack->m_damageEnabled = arg1;
             }
         }
     }
@@ -197,19 +197,19 @@ void EnemyCharaColliModule::fn_801A9508(int selector) {
 }
 
 void EnemyCharaColliModule::fn_801A93EC(AttackCallbackParam &param) {
-    boost::shared_ptr<CharInfo> attacker = param.field_0x0.lock()->m_owner.lock();
-    param.field_0x34 = param.field_0x18 - attacker->m_position;
+    boost::shared_ptr<CharInfo> attacker = param.m_attacker.lock()->m_owner.lock();
+    param.m_direction = param.m_point - attacker->m_position;
 
     if (m_enemy->m_status->IsDamageTimerActive()) {
-        boost::shared_ptr<CharInfo> other = param.field_0x8.lock()->m_owner.lock();
+        boost::shared_ptr<CharInfo> other = param.m_defender.lock()->m_owner.lock();
         if (other && other->GetCategory() == CharInfo::CATEGORY_PLAYER) {
-            param.field_0x30 = 1;
+            param.m_isCancelled = true;
         }
     }
 }
 
 void EnemyCharaColliModule::fn_801A93B0(AttackCallbackParam &param) {
-    param.field_0x54 = 5;
+    param.m_result = 5;
     m_enemy->m_status->fn_801A8020(&param);
 }
 
@@ -436,8 +436,8 @@ void EnemyStatusCommon::fn_801A8258(EnemyColliDetectArgs &args) {
 }
 
 void EnemyStatusCommon::fn_801A8020(AttackCallbackParam *param) {
-    param->field_0x54 = 1;
-    boost::shared_ptr<CharInfo> attacker = param->field_0x0.lock()->m_owner.lock();
+    param->m_result = 1;
+    boost::shared_ptr<CharInfo> attacker = param->m_attacker.lock()->m_owner.lock();
 
     float before = m_hp;
     if (!m_lethalDamage && TakeDamage(param->m_damage)) {
@@ -456,17 +456,17 @@ void EnemyStatusCommon::fn_801A8020(AttackCallbackParam *param) {
     }
 
     if (m_damageTaken) {
-        m_enemy->m_display->fn_8019B414(param->field_0x18, param->field_0x34);
+        m_enemy->m_display->fn_8019B414(param->m_point, param->m_direction);
     }
-    if (std::fabs(fn_8019B184(m_enemy, &param->field_0x34)) < 0.75f * g_pi) {
+    if (std::fabs(fn_8019B184(m_enemy, &param->m_direction)) < 0.75f * g_pi) {
         m_damageDirection = DAMAGE_FRONT;
         if (fn_801A84AC()) {
-            fn_8017C684(m_enemy)->y = fn_8019B1D8(m_enemy, param->field_0x34);
+            fn_8017C684(m_enemy)->y = fn_8019B1D8(m_enemy, param->m_direction);
         }
     } else {
         m_damageDirection = DAMAGE_BACK;
         if (fn_801A84AC()) {
-            fn_8017C684(m_enemy)->y = fn_8019B1D8(m_enemy, -param->field_0x34);
+            fn_8017C684(m_enemy)->y = fn_8019B1D8(m_enemy, -param->m_direction);
         }
     }
 }

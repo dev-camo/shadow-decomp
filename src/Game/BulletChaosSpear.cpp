@@ -20,8 +20,8 @@
 using Effect::System::EffectElement;
 using SonicteamUSA::System::CharaColli::AttackCallbackParam;
 
-/* The spear's speed, which is also stored in field_0x4C of the attack callback's parameters, and
- * the distance after which it destroys itself (names inferred). */
+/* The spear's speed, which is also stored in m_speed of the attack callback's parameter, and the
+ * distance after which it destroys itself (names inferred). */
 static const float s_speed = MetersToUnits(50.0f);
 static const float s_range = MetersToUnits(40.0f);
 
@@ -147,17 +147,17 @@ void ChaosSpear::UpdateEffectMatrix() {
 }
 
 void ChaosSpear::OnAttackCallback0(AttackCallbackParam &param) {
-    param.field_0x34 = m_motion.velocity.Normalized();
-    param.field_0x4C = s_speed;
+    param.m_direction = m_motion.velocity.Normalized();
+    param.m_speed = s_speed;
 }
 
 void ChaosSpear::OnAttackCallback1(AttackCallbackParam &param) {
-    m_attack->fn_800532F8(param.field_0x8);
+    m_attack->AddHit(param.m_defender);
 
     /* The spear's attack test passes its result object as the payload. */
-    UnkResult_80051B58 *result = static_cast<UnkResult_80051B58 *>(param.field_0x58);
+    UnkResult_80051B58 *result = static_cast<UnkResult_80051B58 *>(param.m_payload);
 
-    result->field_0x38 = param.field_0x54;
+    result->field_0x38 = param.m_result;
     /* Kinds 1, 3 and 5 set the result's field_0x34, which makes Update stop the spear. Kind 8 is a
      * real value (ThreatObj and the Chao store it, see AttackCallbackParam) that leaves the result
      * as it is.
@@ -166,7 +166,7 @@ void ChaosSpear::OnAttackCallback1(AttackCallbackParam &param) {
      * the table does not prove the label existed; without the label this compiler tests the kinds
      * with compares and emits no table (the function is 140 bytes against the original's 136).
      * Revisit when another form that reproduces the table is found. */
-    switch (param.field_0x54) {
+    switch (param.m_result) {
     case 1:
     case 3:
     case 5:

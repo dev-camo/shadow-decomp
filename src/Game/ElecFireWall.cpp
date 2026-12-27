@@ -60,9 +60,9 @@ ElecFireWall::ElecFireWall(Task *parent, SetAdapter *owner) : Gadget(parent, own
     m_attack = m_model->CreateAttack(0);
 
     if (boost::shared_ptr<CharaColliAttack> attack = m_attack.lock()) {
-        attack->fn_80054DD0(1, 1.0f, 1,
-                            AttackCallback(boost::bind(&ElecFireWall::OnHitBefore, this, _1)),
-                            AttackCallback(boost::bind(&ElecFireWall::OnHitAfter, this, _1)));
+        attack->SetAttack(1, 1.0f, 1,
+                          AttackCallback(boost::bind(&ElecFireWall::OnHitBefore, this, _1)),
+                          AttackCallback(boost::bind(&ElecFireWall::OnHitAfter, this, _1)));
     }
 
     CopyFromOwner(m_owner);
@@ -248,15 +248,15 @@ void ElecFireWall::UpdateModelMatrix() {
 }
 
 void ElecFireWall::OnHitBefore(AttackCallbackParam &param) {
-    param.field_0x34 = m_charInfo->m_velocity;
-    param.field_0x4C = param.field_0x34.Length();
-    param.field_0x34.Normalize();
+    param.m_direction = m_charInfo->m_velocity;
+    param.m_speed = param.m_direction.Length();
+    param.m_direction.Normalize();
 
-    if (param.field_0x4C == 0.0f) {
+    if (param.m_speed == 0.0f) {
         Vector3 up(0.0f, 1.0f, 0.0f);
 
-        param.field_0x34 = up;
-        param.field_0x4C = 1.0f;
+        param.m_direction = up;
+        param.m_speed = 1.0f;
     }
 
     m_state = 4;

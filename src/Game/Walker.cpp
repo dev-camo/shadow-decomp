@@ -452,46 +452,46 @@ void Walker::fn_801AD7DC(float damage, const Vector3 *position, const Vector3 *d
 }
 
 void Walker::fn_801AD700(AttackCallbackParam &param) {
-    if (!param.field_0x8.expired()) {
-        if (m_hitList.Contains(param.field_0x8)) {
-            param.field_0x30 = 1;
+    if (!param.m_defender.expired()) {
+        if (m_hitList.Contains(param.m_defender)) {
+            param.m_isCancelled = true;
         }
-        m_hitList.Add(param.field_0x8);
-        if (param.field_0x30 != 0) {
+        m_hitList.Add(param.m_defender);
+        if (param.m_isCancelled != 0) {
             return;
         }
     }
 
     if (m_state != 2) {
-        param.field_0x30 = 1;
+        param.m_isCancelled = true;
         return;
     }
-    if (param.field_0x18.y >= m_position.y) {
-        param.field_0x30 = 1;
+    if (param.m_point.y >= m_position.y) {
+        param.m_isCancelled = true;
         return;
     }
     param.m_damage = 4.0f;
-    param.field_0x4C = m_velocity.Length();
-    param.field_0x34 = Vector3(0.0f, -1.0f, 0.0f);
+    param.m_speed = m_velocity.Length();
+    param.m_direction = Vector3(0.0f, -1.0f, 0.0f);
 }
 
 void Walker::fn_801AD6FC(AttackCallbackParam &param) {}
 
 void Walker::fn_801AD61C(AttackCallbackParam &param) {
-    if (!param.field_0x0.expired() && m_state == 2) {
-        bool strong = param.field_0x0.lock()->field_0x38 >= 1;
+    if (!param.m_attacker.expired() && m_state == 2) {
+        bool strong = param.m_attacker.lock()->m_strength >= 1;
 
-        if (strong && param.field_0x18.y < m_position.y) {
-            param.field_0x54 = 5;
+        if (strong && param.m_point.y < m_position.y) {
+            param.m_result = 5;
             return;
         }
     }
 
-    fn_801AD7DC(param.m_damage, &param.field_0x18, &param.field_0x24);
+    fn_801AD7DC(param.m_damage, &param.m_point, &param.m_normal);
     if (fn_801B64F8() <= 0.0f) {
-        param.field_0x54 = 3;
+        param.m_result = 3;
     } else {
-        param.field_0x54 = 1;
+        param.m_result = 1;
     }
 }
 

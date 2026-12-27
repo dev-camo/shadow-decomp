@@ -46,9 +46,9 @@ SetDefenseWall::SetDefenseWall(Task *parent, SetAdapter *owner) : Gadget(parent,
 
     boost::weak_ptr<CharaColliAttack> weakAttack = m_model->CreateAttack(0);
     if (boost::shared_ptr<CharaColliAttack> attack = weakAttack.lock()) {
-        attack->field_0x54 = 0;
-        attack->field_0x55 = 1;
-        attack->field_0x1C = AttackCallback(boost::bind(&SetDefenseWall::OnAttack, this, _1));
+        attack->m_attackEnabled = false;
+        attack->m_damageEnabled = true;
+        attack->m_damageCallback = AttackCallback(boost::bind(&SetDefenseWall::OnAttack, this, _1));
     }
 
     UpdateModelMatrix();
@@ -153,7 +153,7 @@ void SetDefenseWall::UpdateModelMatrix() {
 }
 
 void SetDefenseWall::OnAttack(AttackCallbackParam &param) {
-    param.field_0x54 = 5;
+    param.m_result = 5;
     if (m_recoveryTime > 0.0f) {
         return;
     }
@@ -161,20 +161,20 @@ void SetDefenseWall::OnAttack(AttackCallbackParam &param) {
         return;
     }
 
-    if (boost::shared_ptr<CharaColliAttack> attack = param.field_0x0.lock()) {
+    if (boost::shared_ptr<CharaColliAttack> attack = param.m_attacker.lock()) {
         m_health -= param.m_damage;
         if (m_health <= 0.0f) {
             if (boost::shared_ptr<CharInfo> attacker = attack->m_owner.lock()) {
                 AddScore(attacker, SCORE_RING);
             }
-            param.field_0x54 = 3;
+            param.m_result = 3;
             m_state = 4;
         } else if (param.m_damage > 0.9f) {
             m_model->StartBlink(0.6f);
             m_recoveryTime = 0.2f;
-            param.field_0x54 = 1;
+            param.m_result = 1;
         } else {
-            param.field_0x54 = 5;
+            param.m_result = 5;
         }
     }
 }

@@ -196,9 +196,9 @@ void ThreatObj::Update(float dt) {
                     m_model->CreateAttack(m_holder->GetParams()->modelType).lock();
 
                 if (attack.get() != 0) {
-                    attack->field_0x54 = 0;
-                    attack->field_0x55 = 1;
-                    attack->field_0x1C =
+                    attack->m_attackEnabled = false;
+                    attack->m_damageEnabled = true;
+                    attack->m_damageCallback =
                         AttackCallback(boost::bind(&ThreatObj::fn_8013F390, this, _1));
                 }
             }
@@ -310,7 +310,7 @@ void ThreatObj::fn_8013F390(SonicteamUSA::System::CharaColli::AttackCallbackPara
                 }
             }
 
-            param.field_0x54 = 3;
+            param.m_result = 3;
 
             GadgetBuilder::SoundInfo *soundInfo = GadgetBuilder::FindSoundInfo(
                 static_cast<GadgetBuilder::GadgetData *>(
@@ -324,10 +324,10 @@ void ThreatObj::fn_8013F390(SonicteamUSA::System::CharaColli::AttackCallbackPara
 
             m_state = 2;
         } else {
-            param.field_0x54 = 1;
+            param.m_result = 1;
         }
     } else {
-        param.field_0x54 = 8;
+        param.m_result = 8;
     }
 }
 

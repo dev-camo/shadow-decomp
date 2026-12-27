@@ -41,12 +41,12 @@ class UnkVehicleAttack_801B4EBC {
     /* Clears the third callback (0x801B4CF4). */
     void fn_801B4CF4();
     /* Stores callback as the third callback, whether or not the attack object still exists;
-     * installs the hit filter in the attack object (fn_80096B64 with 0) only when its weak
+     * installs the hit filter in the attack object (SetDamageCallback with 0) only when its weak
      * reference still locks (0x801B4D18). */
     void fn_801B4D18(const AttackCallback &callback);
-    /* Stores callback0 and callback1 as the first two callbacks, whether or not the attack
-     * object still exists; only when its weak reference still locks, sets it up with
-     * fn_80054DD0 (3, 0.0f, 1 and two callbacks that forward to the stored ones) (0x801B4D3C). */
+    /* Stores callback0 and callback1 as the first two callbacks, whether or not the attack object
+     * still exists; only when its weak reference still locks, sets it up with SetAttack (3, 0.0f, 1
+     * and two callbacks that forward to the stored ones) (0x801B4D3C). */
     void fn_801B4D3C(const AttackCallback &callback0, const AttackCallback &callback1);
     /* Releases the probe when there is one (0x801B4D60). It does not reset the weak reference to
      * the attack object or remove the callbacks installed in it. */

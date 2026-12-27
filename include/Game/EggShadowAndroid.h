@@ -111,8 +111,8 @@ class EggShadowAndroid : public EnemyWalkerCommon {
      * otherwise 0 and 1. */
     virtual void fn_801A7FA0();
     /* Passes the attack to the status handler when it has one of the bits 0xBF4, or bit 3 while
-     * DAMAGE_NO_HOMING is clear; otherwise sets the parameter's field_0x54 to 5. An attack with
-     * bit 3 also sets m_hitByHomingAttack. */
+     * DAMAGE_NO_HOMING is clear; otherwise sets the parameter's m_result to 5. An attack with bit 3
+     * also sets m_hitByHomingAttack. */
     virtual void fn_801A8020(SonicteamUSA::System::CharaColli::AttackCallbackParam *param);
     virtual ScoreId GetScoreId();
     /* Builds the display model from the pack's SHADOW.MTP motion. */

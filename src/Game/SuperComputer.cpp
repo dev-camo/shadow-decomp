@@ -52,9 +52,10 @@ SetSuperComputer::SetSuperComputer(Task *parent, SetAdapter *owner) : Gadget(par
     boost::weak_ptr<CharaColliAttack> weakAttack =
         m_model->CreateAttack(m_crashInfo->GetCollisionName());
     if (boost::shared_ptr<CharaColliAttack> attack = weakAttack.lock()) {
-        attack->field_0x54 = 0;
-        attack->field_0x55 = 1;
-        attack->field_0x1C = AttackCallback(boost::bind(&SetSuperComputer::OnAttack, this, _1));
+        attack->m_attackEnabled = false;
+        attack->m_damageEnabled = true;
+        attack->m_damageCallback =
+            AttackCallback(boost::bind(&SetSuperComputer::OnAttack, this, _1));
     }
 
     m_object2 = GiMissionTarget::Create(MISSION_DARK, 0);
@@ -187,7 +188,7 @@ inline bool SetSuperComputer::IsDamageable() const {
 }
 
 void SetSuperComputer::OnAttack(AttackCallbackParam &param) {
-    param.field_0x54 = 5;
+    param.m_result = 5;
     if (m_recoveryTime > 0.0f) {
         return;
     }
@@ -195,8 +196,8 @@ void SetSuperComputer::OnAttack(AttackCallbackParam &param) {
         return;
     }
 
-    if (boost::shared_ptr<CharaColliAttack> attack = param.field_0x0.lock()) {
-        if ((attack->field_0x40 & 0x3D0) == 0) {
+    if (boost::shared_ptr<CharaColliAttack> attack = param.m_attacker.lock()) {
+        if ((attack->m_kindFlags & 0x3D0) == 0) {
             return;
         }
 
@@ -206,10 +207,10 @@ void SetSuperComputer::OnAttack(AttackCallbackParam &param) {
             if (boost::shared_ptr<CharInfo> attacker = attack->m_owner.lock()) {
                 AddScore(attacker, SCORE_RING);
             }
-            param.field_0x54 = 3;
+            param.m_result = 3;
         } else {
             AudioManager::Instance()->Play(0x7841, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
-            param.field_0x54 = 1;
+            param.m_result = 1;
         }
     }
 }

@@ -64,8 +64,8 @@ class Bomb : public PartsBase {
     /* The attack object's second callback (see Explode); it does nothing. */
     void OnHitAfter(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* The attack object's first callback (see Explode): stores the normalised direction from the
-     * diablon's position to param's field_0x18 in field_0x34 (the zero vector when that
-     * difference is too short to normalise), and 1 in field_0x4C and m_damage. */
+     * diablon's position to param's m_point in m_direction (the zero vector when that difference is
+     * too short to normalise), and 1 in m_speed and m_damage. */
     void OnHitBefore(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* When the probe pointer is not null, moves the probe to m_position and passes m_radius to its
      * SetSize (with -2, 0 and 0). */
@@ -74,8 +74,8 @@ class Bomb : public PartsBase {
      * with 0x40000, CULLING_GROUP_ENEMY_ATTACK and 0) and stores it in m_probe; UpdateProbe moves
      * and sizes it later. When the probe pointer is not null, sets the probe's byte at 0x2C, asks
      * CreateAttack for its attack object and keeps it in m_attack; when that locks, passes 4, 1.0f,
-     * 0x100 and the callbacks OnHitBefore and OnHitAfter to its fn_80054DD0 and stores the diablon
-     * in its m_owner. Then, in either case, stops m_sound, requests sound 0x7E34 at the diablon's
+     * 0x100 and the callbacks OnHitBefore and OnHitAfter to its SetAttack and stores the diablon in
+     * its m_owner. Then, in either case, stops m_sound, requests sound 0x7E34 at the diablon's
      * position (AudioManager::Play plays nothing when its sound setup returns null) and asks
      * fn_8034DE08 for an object of kind 7 there with -2, discarding the result. */
     void Explode();

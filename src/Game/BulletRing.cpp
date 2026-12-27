@@ -98,9 +98,9 @@ void Ring::SetupCollision(int arg0, boost::weak_ptr<CharInfo> owner, float attac
 
     boost::shared_ptr<CharaColliAttack> attack(m_attack.lock());
     if (attack.get() != 0) {
-        attack->fn_80054DD0(5, attackPower, 0x40,
-                            AttackCallback(boost::bind(&Ring::OnAttackCallback0, this, _1)),
-                            AttackCallback(boost::bind(&Ring::OnAttackCallback1, this, _1)));
+        attack->SetAttack(5, attackPower, 0x40,
+                          AttackCallback(boost::bind(&Ring::OnAttackCallback0, this, _1)),
+                          AttackCallback(boost::bind(&Ring::OnAttackCallback1, this, _1)));
         attack->m_owner = owner;
     }
     UpdateCollision(m_motion.position, m_motion.position);
@@ -116,13 +116,13 @@ void Ring::UpdateCollision(const Vector3 &from, const Vector3 &to) {
 }
 
 void Ring::OnAttackCallback0(AttackCallbackParam &param) {
-    param.field_0x34 = m_motion.velocity.Normalized();
-    param.field_0x4C = s_speed;
+    param.m_direction = m_motion.velocity.Normalized();
+    param.m_speed = s_speed;
 }
 
 void Ring::OnAttackCallback1(AttackCallbackParam &param) {
     /* All nine cases (0..8) are listed so MWCC emits the original 9-entry jump table. */
-    switch (param.field_0x54) {
+    switch (param.m_result) {
     case 1:
     case 3:
     case 5:

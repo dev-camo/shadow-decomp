@@ -23,7 +23,8 @@ ElecSmallCube::ElecSmallCube(Task *parent, SetAdapter *owner) : Gadget(parent, o
     m_model->EnableCollisionSetting("col", m_charInfo);
     boost::weak_ptr<CharaColliAttack> weakAttack = m_model->CreateAttack(0);
     if (boost::shared_ptr<CharaColliAttack> attack = weakAttack.lock()) {
-        attack->fn_80096B64(1, AttackCallback(boost::bind(&ElecSmallCube::OnAttack, this, _1)));
+        attack->SetDamageCallback(1,
+                                  AttackCallback(boost::bind(&ElecSmallCube::OnAttack, this, _1)));
     }
 
     CopyFromOwner(m_owner);
@@ -144,7 +145,7 @@ void ElecSmallCube::PickNextRotation() {
 }
 
 void ElecSmallCube::OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param) {
-    param.field_0x54 = 3;
+    param.m_result = 3;
     field_0x3C = 1;
 }
 

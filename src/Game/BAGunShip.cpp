@@ -66,9 +66,9 @@ BAGunShip::BAGunShip(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     boost::weak_ptr<CharaColliAttack> attackWeak = m_model->CreateAttack(0);
 
     if (boost::shared_ptr<CharaColliAttack> attack = attackWeak.lock()) {
-        attack->field_0x54 = 0;
-        attack->field_0x55 = 1;
-        attack->field_0x1C = AttackCallback(boost::bind(&BAGunShip::OnAttack, this, _1));
+        attack->m_attackEnabled = false;
+        attack->m_damageEnabled = true;
+        attack->m_damageCallback = AttackCallback(boost::bind(&BAGunShip::OnAttack, this, _1));
     }
 
     {
@@ -357,15 +357,15 @@ void BAGunShip::OnHit(ColliDetectArgs &args) {
 }
 
 void BAGunShip::OnAttack(AttackCallbackParam &param) {
-    param.field_0x54 = 5;
+    param.m_result = 5;
 
     if (m_hitTimer > 0.0f) {
         return;
     }
 
     if (m_state == 3 || m_state == 4) {
-        if (boost::shared_ptr<CharaColliAttack> attack = param.field_0x0.lock()) {
-            if ((attack->field_0x40 & 0x3D0) == 0) {
+        if (boost::shared_ptr<CharaColliAttack> attack = param.m_attacker.lock()) {
+            if ((attack->m_kindFlags & 0x3D0) == 0) {
                 return;
             }
 
@@ -373,11 +373,11 @@ void BAGunShip::OnAttack(AttackCallbackParam &param) {
             m_hitTimer = 0.5f;
 
             if (m_health > 0.0f) {
-                param.field_0x54 = 1;
+                param.m_result = 1;
                 AudioManager::Instance()->Play(0x7931, &m_charInfo->m_position, 0,
                                                SE_OPTION_POSITION);
             } else {
-                param.field_0x54 = 3;
+                param.m_result = 3;
                 m_state = 6;
 
                 if (boost::shared_ptr<CharInfo> attacker = attack->m_owner.lock()) {

@@ -38,7 +38,7 @@ class CharaColliBaseCharInfo : public CharaColliBase {
     boost::weak_ptr<CharInfo> GetOwner() const {
         return m_owner;
     }
-    /* A weak pointer to the attack part (0x8005AFC0; name inferred). */
+    /* A weak pointer to the attack object (0x8005AFC0; name inferred). */
     boost::weak_ptr<CharaColliAttack> GetAttack() const {
         return boost::weak_ptr<CharaColliAttack>(field_0x38);
     }
