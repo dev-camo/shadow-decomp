@@ -24,7 +24,7 @@
 #include "Game/EventMovieManager.h"
 #include "Game/TMessageDisp.h"
 #include "Game/TBlockManage.h"
-#include "Game/UnkObject_800B74B4.h"
+#include "Game/StageInfoTable.h"
 #include "Game/UnkObject_800BB74C.h"
 #include "Game/AudioManager.h"
 #include "Game/LandManager.h"
@@ -89,7 +89,7 @@ void GoalAction::Update() {
                 return;
             }
             fn_802051F8(1.0f);
-            const UnkRecord_80176C3C *record = UnkObject_800B74B4::Instance()->FindRecord(-1);
+            const StageInfo *record = StageInfoTable::Instance()->FindRecord(-1);
             PlayerManager::Instance()->HidePlayers();
             Sonicteam::System::Singleton<
                 Effect::PJS::EffectManagerPJS,
@@ -115,9 +115,10 @@ void GoalAction::Update() {
             int eventId;
             if (g_gameState.sequence.isHardMode || g_gameState.currentStage.stageId == 0x2BC) {
                 eventId = 0x3D4;
-            } else if ((UnkObject_800B74B4::Instance()->FindRecord(-1)->field_0x8 & 0x8) != 0) {
+            } else if ((StageInfoTable::Instance()->FindRecord(-1)->flags &
+                        StageInfo::FLAG_LAST_BOSS) != 0) {
                 eventId = 0x39E;
-            } else if ((record->field_0x8 & 0x1) != 0) {
+            } else if ((record->flags & StageInfo::FLAG_BOSS) != 0) {
                 eventId = EventMovieManager::Instance()->GetGoalEventId(activeCharacter);
             } else {
                 switch (m_missionType) {
@@ -136,7 +137,7 @@ void GoalAction::Update() {
                 const MessageEntry *entry = 0;
                 boost::shared_ptr<TMessageDisp> msgData = GetStageMessageDisp();
                 if (msgData.get() != 0) {
-                    entry = msgData->FindEntry(record->field_0x1C[m_missionType][2], 1, 0);
+                    entry = msgData->FindEntry(record->missions[m_missionType].goalMessage, 1, 0);
                 }
                 if (entry != 0) {
                     m_voiceId = entry->voiceId;
@@ -193,7 +194,8 @@ void GoalAction::Update() {
             if (g_gameState.sequence.isHardMode) {
                 m_state = 6;
                 m_timer = 0;
-            } else if ((UnkObject_800B74B4::Instance()->FindRecord(-1)->field_0x8 & 0x10) != 0) {
+            } else if ((StageInfoTable::Instance()->FindRecord(-1)->flags &
+                        StageInfo::FLAG_LAST_STORY) != 0) {
                 m_state = 5;
                 m_timer = 0;
             } else if (!g_gameState.currentStage.isTwoPlayer) {
@@ -418,14 +420,14 @@ void GoalAction::SaveResult() {
     }
     UnkProgress_801E5040 *data = &save->field_0x0.field_0x30.progress;
     if (g_gameState.sequence.mode == StageSequence::Manager::MODE_STORY) {
-        if ((UnkObject_800B74B4::Instance()->FindRecord(-1)->field_0x8 & 0x10) != 0) {
+        if ((StageInfoTable::Instance()->FindRecord(-1)->flags & StageInfo::FLAG_LAST_STORY) != 0) {
             g_gameState.sequence.lastStoryLives =
                 StageStatus::Instance()->GetPlayer(0)->m_lives.m_count;
         } else {
             data->field_0x4[data->field_0x0] = g_gameState.currentStage.stageIndex;
             data->field_0x0++;
             data->field_0x4[data->field_0x0] =
-                UnkObject_800B74B4::Instance()->FindRecord(-1)->field_0x1C[m_missionType][0];
+                StageInfoTable::Instance()->FindRecord(-1)->missions[m_missionType].nextStage;
             if (!g_gameState.currentStage.isBoss) {
                 data->lastEndMode = StageActionManager::Instance()->m_endMode;
             }
@@ -467,8 +469,8 @@ void GoalAction::SaveResult() {
                 if (stageIdx == 0x1B) {
                     continue;
                 }
-                const UnkRecord_80176C3C *rec = UnkObject_800B74B4::Instance()->GetRecord(stageIdx);
-                if ((rec->field_0x8 & 1) != 0) {
+                const StageInfo *rec = StageInfoTable::Instance()->GetRecord(stageIdx);
+                if ((rec->flags & StageInfo::FLAG_BOSS) != 0) {
                     if (save->field_0x0.field_0x30.field_0x78[stageIdx]
                             .field_0x4[MISSION_NORMAL]
                             .rank == RANK_A) {
@@ -478,7 +480,7 @@ void GoalAction::SaveResult() {
                     }
                 } else {
                     for (int j = 0; j < 3; ++j) {
-                        if (rec->field_0x1C[j][1] != -1) {
+                        if (rec->missions[j].missionId != -1) {
                             if (save->field_0x0.field_0x30.field_0x78[stageIdx].field_0x4[j].rank ==
                                 RANK_A) {
                                 aCount++;

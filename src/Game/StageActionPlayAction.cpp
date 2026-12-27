@@ -5,7 +5,7 @@
 #include "Game/GameState.h"
 #include "Game/UnkManager_80044254.h"
 #include "Game/StageStatus.h"
-#include "Game/UnkObject_800B74B4.h"
+#include "Game/StageInfoTable.h"
 #include <dolphin/types.h>
 
 namespace StageAction {
@@ -14,8 +14,8 @@ PlayAction::PlayAction() {
     fn_80173834(0.0f, 1);
     g_gameState.currentStage.SetStopped(false);
     g_gameState.frameTime.play.scale = 1.0f;
-    if ((UnkObject_800B74B4::Instance()->GetRecord(g_gameState.currentStage.stageIndex)->field_0x8 &
-         2) != 0) {
+    if ((StageInfoTable::Instance()->GetRecord(g_gameState.currentStage.stageIndex)->flags &
+         StageInfo::FLAG_SPLIT_SCREEN) != 0) {
         g_gameState.splitScreen.screenMode = 1;
         g_gameState.splitScreen.cameraUnitIndices[0] = 0;
         g_gameState.splitScreen.cameraUnitIndices[1] = 1;
@@ -35,8 +35,8 @@ PlayAction::PlayAction() {
 
 PlayAction::~PlayAction() {
 #if !defined(VERSION_GUPE8P)
-    if ((UnkObject_800B74B4::Instance()->GetRecord(g_gameState.currentStage.stageIndex)->field_0x8 &
-         2) != 0) {
+    if ((StageInfoTable::Instance()->GetRecord(g_gameState.currentStage.stageIndex)->flags &
+         StageInfo::FLAG_SPLIT_SCREEN) != 0) {
         StageStatus::Instance()->m_gauges.Unlock(HeroDarkGauges::HERO);
         StageStatus::Instance()->m_gauges.Unlock(HeroDarkGauges::DARK);
     }

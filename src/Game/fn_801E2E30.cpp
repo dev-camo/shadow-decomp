@@ -13,7 +13,7 @@
 #include "Game/SaveMessageManager.h"
 #include "Game/StageStatus.h"
 #include "Game/UnkObject_80051734.h"
-#include "Game/UnkObject_800B74B4.h"
+#include "Game/StageInfoTable.h"
 #include "Game/UnkObject_800BB74C.h"
 #include "Game/AudioManager.h"
 #include "Game/LandManager.h"
@@ -280,13 +280,13 @@ int TPauseManager::fn_801E3404() {
         return 0;
     }
 
-    /* Word 0 of m_status.selections must be 0 to 2: word 0 - 1 (raised to 0 only when negative)
-     * and word 0 + 1 (lowered to 2 only when above it) index the record's field_0x1C unchecked at
-     * 0x801E36BC and 0x801E378C (USA). This record and those of the later FindRecord calls are
-     * used without a null test (first at 0x801E36BC, 0x801E378C, 0x801E3944, 0x801E3814,
-     * 0x801E382C and 0x801E38D4). UnkObject_80051734::m_userPads must be 0 to 5: it indexes
-     * m_states unchecked (first at 0x801E3490). */
-    const UnkRecord_80176C3C *record = UnkObject_800B74B4::Instance()->FindRecord(-1);
+    /* Word 0 of m_status.selections must be 0 to 2: word 0 - 1 (raised to 0 only when negative) and
+     * word 0 + 1 (lowered to 2 only when above it) index the record's missions unchecked at
+     * 0x801E36BC and 0x801E378C (USA). This record and those of the later FindRecord calls are used
+     * without a null test (first at 0x801E36BC, 0x801E378C, 0x801E3944, 0x801E3814, 0x801E382C and
+     * 0x801E38D4). UnkObject_80051734::m_userPads must be 0 to 5: it indexes m_states unchecked
+     * (first at 0x801E3490). */
+    const StageInfo *record = StageInfoTable::Instance()->FindRecord(-1);
     u32 pad;
     if (m_status.state != PAUSE_STATE_MENU_PAD_1) {
         pad = UnkObjectSingleton_80051734::Instance()->m_userPads[1];
@@ -355,12 +355,12 @@ int TPauseManager::fn_801E3404() {
                 if (next < 0) {
                     next = 0;
                 }
-                if (record->field_0x1C[next][1] == -1) {
+                if (record->missions[next].missionId == -1) {
                     next--;
                     if (next < 0) {
                         next = 0;
                     }
-                    if (record->field_0x1C[next][1] == -1) {
+                    if (record->missions[next].missionId == -1) {
                         next = selection;
                     }
                 }
@@ -387,12 +387,12 @@ int TPauseManager::fn_801E3404() {
                     if (next >= 3) {
                         next = 2;
                     }
-                    if (record->field_0x1C[next][1] == -1) {
+                    if (record->missions[next].missionId == -1) {
                         next++;
                         if (next >= 3) {
                             next = 2;
                         }
-                        if (record->field_0x1C[next][1] == -1) {
+                        if (record->missions[next].missionId == -1) {
                             next = selection;
                         }
                     }
@@ -408,8 +408,8 @@ int TPauseManager::fn_801E3404() {
 
     if (g_gameState.sequence.mode == StageSequence::Manager::MODE_STORY &&
         !g_gameState.currentStage.isBoss && !g_gameState.sequence.isHardMode &&
-        (UnkObject_800B74B4::Instance()->FindRecord(-1)->field_0x8 & 0x10) == 0 &&
-        (UnkObject_800B74B4::Instance()->FindRecord(-1)->field_0x8 & 0x4) == 0 &&
+        (StageInfoTable::Instance()->FindRecord(-1)->flags & StageInfo::FLAG_LAST_STORY) == 0 &&
+        (StageInfoTable::Instance()->FindRecord(-1)->flags & StageInfo::FLAG_TWO_PLAYER) == 0 &&
         HasButtons(*UnkObjectSingleton_80051734::Instance(), pad, 0x10)) {
         if (g_gameState.buildSettings.rom >= ROM_ALPHA ||
             g_gameState.buildSettings.rom < ROM_E3_MEDIA) {
@@ -420,14 +420,15 @@ int TPauseManager::fn_801E3404() {
     } else if (IsButtonSetTriggered(1, pad)) {
         if (m_status.selections.field_0x0[1] == 0) {
             if (g_gameState.currentStage.isBoss ||
-                (UnkObject_800B74B4::Instance()->FindRecord(-1)->field_0x8 & 0x10) != 0) {
+                (StageInfoTable::Instance()->FindRecord(-1)->flags & StageInfo::FLAG_LAST_STORY) !=
+                    0) {
                 return fn_801E333C();
             }
 
             int selection = m_status.selections.field_0x0[0];
             boost::shared_ptr<Mission::Mission> mission =
                 fn_800740E4(MissionManager::Instance(), selection).lock();
-            if (selection == 1 && record->field_0x1C[selection][1] == -1) {
+            if (selection == 1 && record->missions[selection].missionId == -1) {
                 AudioManager::Instance()->Play(0xE005, 0, 0);
             } else if (selection != 1 && mission.get() != 0 && !mission->GetField0x14()) {
                 AudioManager::Instance()->Play(0xE005, 0, 0);
@@ -470,10 +471,10 @@ int TPauseManager::fn_801E333C() const {
 void TPauseManager::fn_801E32C4() {
     if (!g_gameState.sequence.isHardMode) {
         /* The record is used without a null test (0x801E32FC, USA). */
-        const UnkRecord_80176C3C *record = UnkObject_800B74B4::Instance()->FindRecord(-1);
-        if (record->field_0x48 > 0) {
+        const StageInfo *record = StageInfoTable::Instance()->FindRecord(-1);
+        if (record->missionMessage > 0) {
             UnkManager_80109D64::Instance()->fn_801FABE4();
-            UnkManager_80109D64::Instance()->EntryMessage(record->field_0x48,
+            UnkManager_80109D64::Instance()->EntryMessage(record->missionMessage,
                                                           m_status.selections.field_0x0[0], 0, 0);
         }
     }
@@ -550,12 +551,12 @@ void TPauseManager::fn_801E2F88() {
     m_status.selections.field_0x0[0] = MissionManager::Instance()->m_selected;
     UnkManager_80109D64::Instance()->fn_801FABE4();
 
-    /* Moves the selection off a mission icon without an entry. The record is used without a null
-     * test, and the selection from MissionManager must be 0 to 2: it indexes the record's
-     * field_0x1C unchecked at 0x801E3014 (USA). */
-    const UnkRecord_80176C3C *record = UnkObject_800B74B4::Instance()->FindRecord(-1);
+    /* Moves the selection off the icon of a mission that the stage does not have. The record is
+     * used without a null test, and the selection from MissionManager must be 0 to 2: it indexes
+     * the record's missions unchecked at 0x801E3014 (USA). */
+    const StageInfo *record = StageInfoTable::Instance()->FindRecord(-1);
     int selection = m_status.selections.field_0x0[0];
-    if (record->field_0x1C[selection][1] == -1) {
+    if (record->missions[selection].missionId == -1) {
         switch (selection) {
         case 0:
         case 1:

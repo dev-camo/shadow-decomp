@@ -6,7 +6,7 @@
 #include "Game/GameState.h"
 #include "Game/UnkManager_80044254.h"
 #include "Game/EventMovieManager.h"
-#include "Game/UnkObject_800B74B4.h"
+#include "Game/StageInfoTable.h"
 #include "Game/UnkObject_800BB74C.h"
 #include "Game/AudioManager.h"
 #include "Game/fn_803560C8.h"
@@ -113,18 +113,18 @@ bool Phase::Impl::BuildQueue() {
             break;
         }
 
-        const UnkRecord_80176C3C *rec = UnkObject_800B74B4::Instance()->GetRecord(curStage);
+        const StageInfo *rec = StageInfoTable::Instance()->GetRecord(curStage);
         bool matched = false;
         if (endMode != StageBase::EndMode::None) {
             switch (endMode) {
             case StageBase::EndMode::Dark:
-                curStage = rec->field_0x1C[0][0];
+                curStage = rec->missions[MISSION_DARK].nextStage;
                 break;
             case StageBase::EndMode::Normal:
-                curStage = rec->field_0x1C[1][0];
+                curStage = rec->missions[MISSION_NORMAL].nextStage;
                 break;
             case StageBase::EndMode::Hero:
-                curStage = rec->field_0x1C[2][0];
+                curStage = rec->missions[MISSION_HERO].nextStage;
                 break;
             }
             endMode = StageBase::EndMode::None;
@@ -141,7 +141,8 @@ bool Phase::Impl::BuildQueue() {
                 routePos++;
             } else {
                 for (int i = 0; i < 3; ++i) {
-                    if (rec->field_0x1C[i][1] != -1 && rec->field_0x1C[i][0] == nextStage) {
+                    if (rec->missions[i].missionId != -1 &&
+                        rec->missions[i].nextStage == nextStage) {
                         curStage = nextStage;
                         matched = true;
                         routePos++;
@@ -149,19 +150,18 @@ bool Phase::Impl::BuildQueue() {
                 }
             }
             if (!matched) {
-                curStage = rec->field_0x1C[0][0];
-                const UnkRecord_80176C3C *bossRec =
-                    UnkObject_800B74B4::Instance()->GetRecord(curStage);
+                curStage = rec->missions[MISSION_DARK].nextStage;
+                const StageInfo *bossRec = StageInfoTable::Instance()->GetRecord(curStage);
                 for (int i = 0; i < 3; ++i) {
-                    if (bossRec->field_0x1C[i][0] == nextStage) {
+                    if (bossRec->missions[i].nextStage == nextStage) {
                         switch (i) {
-                        case 0:
+                        case MISSION_DARK:
                             endMode = StageBase::EndMode::Dark;
                             break;
-                        case 1:
+                        case MISSION_NORMAL:
                             endMode = StageBase::EndMode::Normal;
                             break;
-                        case 2:
+                        case MISSION_HERO:
                             endMode = StageBase::EndMode::Hero;
                             break;
                         }

@@ -803,7 +803,7 @@ config.libs = [
             Object(Matching, "Game/ClumpAttribute.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/GadgetUtility.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/StageAction.cpp", cflags=cflags_game_cpp),
-            Object(Matching, "Game/fn_80176BE4.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/StageInfoTable.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_80176C84.cpp", cflags=cflags_game_cpp),
             Object(
                 Matching,
@@ -1366,7 +1366,8 @@ config.libs = [
             Object(Matching, "Game/EggMeca411.cpp", cflags=cflags_guarded),
             Object(Matching, "Game/EggMeca310.cpp", cflags=cflags_guarded),
             Object(Matching, "Game/Super.cpp", cflags=cflags_game_cpp),
-            Object(Matching, "Game/fn_8016A9E0.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/Stg0000.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/Stg0402.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/CountMission.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/Mission.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/MissionFactory.cpp", cflags=cflags_game_cpp),

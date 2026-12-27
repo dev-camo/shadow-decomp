@@ -11,9 +11,9 @@
  * either. The array member is inferred. */
 struct UnkPair_800BADE8 {
     /* [0]: folderPause compares it with its own copy to play the arrow motions, switches on its
-     * values 0, 1 and 2 for the selection motions of the dark, normal and hero icons, and uses
-     * it to index UnkRecord_80176C3C::field_0x1C and select the message branch in DrawMessage.
-     * [1] selects the "Resume", "Restart" and "Quit" motions of the pause text. */
+     * values 0, 1 and 2 for the selection motions of the dark, normal and hero icons, and uses it
+     * to index StageInfo::missions and select the message branch in DrawMessage. [1] selects the
+     * "Resume", "Restart" and "Quit" motions of the pause text. */
     /* 0x0 */ s32 field_0x0[2];
 };
 CHECK_SIZEOF(UnkPair_800BADE8, 0x8);
@@ -137,9 +137,10 @@ class TPauseManager : public Task, public HandleUser {
     int fn_801E31E8();
     /* True when field_0x4D is set and bit 0x10 of the first user pad's pressed word is set. */
     bool fn_801E3260();
-    /* Unless g_gameState.sequence.isHardMode is set, reads field_0x48 of the stage record
-     * FindRecord returns for -1; when that field is positive, calls fn_801FABE4 and then passes the
-     * field and the selected mission icon to UnkManager_80109D64::EntryMessage. */
+    /* Unless g_gameState.sequence.isHardMode is set, queues the stage's message for the selected
+     * mission (StageInfo::missionMessage), when there is one: it calls fn_801FABE4 and passes the
+     * message's number and the selected mission icon, as the branch, to
+     * UnkManager_80109D64::EntryMessage. */
     void fn_801E32C4();
     /* Acts on the selected pause text entry (the second selection word): returns 1 for entry 0 and
      * 3 for entry 1; for entry 2 it does what fn_801E3120 does for the answer 2 and returns 4;

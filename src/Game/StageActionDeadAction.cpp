@@ -4,7 +4,7 @@
 #include "Game/GameState.h"
 #include "Game/UnkManager_80044254.h"
 #include "Game/StageActionManager.h"
-#include "Game/UnkObject_800B74B4.h"
+#include "Game/StageInfoTable.h"
 #include <dolphin/types.h>
 
 namespace StageAction {
@@ -18,9 +18,9 @@ DeadAction::DeadAction() : m_state(0) {
 DeadAction::~DeadAction() {}
 
 void DeadAction::Update() {
-    const UnkRecord_80176C3C *record =
-        UnkObject_800B74B4::Instance()->GetRecord(g_gameState.currentStage.stageIndex);
-    if (record != 0 && (record->field_0x8 & 4) != 0) {
+    const StageInfo *record =
+        StageInfoTable::Instance()->GetRecord(g_gameState.currentStage.stageIndex);
+    if (record != 0 && (record->flags & StageInfo::FLAG_TWO_PLAYER) != 0) {
         StageActionManager::Instance()->ChangeEntry(StageAction::Result2P, true);
         return;
     }

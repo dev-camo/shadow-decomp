@@ -10,7 +10,7 @@
 #include "Game/Render.h"
 #include "Game/UnkManager_80044254.h"
 #include "Game/TCsdSystem.h"
-#include "Game/UnkObject_800B74B4.h"
+#include "Game/StageInfoTable.h"
 #include "Game/UnkObject_800BB74C.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
@@ -101,7 +101,7 @@ StageRouteDisplay::StageRouteDisplay(s32 stageId)
     UnkObject_800BB74C *save = UnkObject_800BB74C::Instance();
     while (i <= save->field_0x0.field_0x30.progress.field_0x0) {
         s32 recIdx = save->field_0x0.field_0x30.progress.field_0x4[i];
-        curStageId = UnkObject_800B74B4::Instance()->GetRecord(recIdx)->field_0x0;
+        curStageId = StageInfoTable::Instance()->GetRecord(recIdx)->stageId;
         scene = m_project->GetScene("Pics");
         std::sprintf(name, "pic%04d", curStageId);
         node = scene->GetNode(name);

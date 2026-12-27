@@ -14,7 +14,7 @@
 #include "Game/TargetManageTask.h"
 #include "Game/BitSet.h"
 #include "Game/GameState.h"
-#include "Game/UnkObject_800B74B4.h"
+#include "Game/StageInfoTable.h"
 #include "Game/RsFramework.h"
 #include "Game/Geometry.h"
 #include <cmath>
@@ -87,12 +87,12 @@ void PlayerTarget::Impl::Init(PlayerTarget *parent, const boost::shared_ptr<Play
     if (target) {
         u32 flags = target->m_flags;
         flags |= 0x90080;
-        const UnkRecord_80176C3C *record =
-            UnkObject_800B74B4::Instance()->FindRecord(g_gameState.currentStage.stageId);
-        if ((record->field_0x8 & 1) != 0) {
+        const StageInfo *record =
+            StageInfoTable::Instance()->FindRecord(g_gameState.currentStage.stageId);
+        if ((record->flags & StageInfo::FLAG_BOSS) != 0) {
             flags |= 0x2C00;
         }
-        if ((record->field_0x8 & 4) != 0) {
+        if ((record->flags & StageInfo::FLAG_TWO_PLAYER) != 0) {
             flags |= 0x2C00;
         }
         target->SetFlagWord(flags);

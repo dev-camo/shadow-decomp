@@ -8,7 +8,7 @@
 #include "Game/Render.h"
 #include "Game/SaveMessageManager.h"
 #include "Game/TMessageDisp.h"
-#include "Game/UnkObject_800B74B4.h"
+#include "Game/StageInfoTable.h"
 #include "Game/UnkObject_800BB74C.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
@@ -60,9 +60,9 @@ Phase::Impl::Impl() : m_saveTask(0) {
     g_gameState.sequence.isHardMode = true;
     Fill<u8>(g_gameState.displayFlags.isShown, 1, 3);
     m_stage = boost::shared_ptr<StageBase::Base>(new StageManager(
-        UnkObject_800B74B4::Instance()
+        StageInfoTable::Instance()
             ->GetRecord(s_hardModeStages[save->field_0x0.field_0x30.progress.field_0x6C])
-            ->field_0x0,
+            ->stageId,
         false));
     m_state = 0;
 }
@@ -102,9 +102,9 @@ void Phase::Impl::UpdatePlaying() {
             m_stage.reset();
             Fill<u8>(g_gameState.displayFlags.isShown, 1, 3);
             m_stage = boost::shared_ptr<StageBase::Base>(new StageManager(
-                UnkObject_800B74B4::Instance()
+                StageInfoTable::Instance()
                     ->GetRecord(s_hardModeStages[save->field_0x0.field_0x30.progress.field_0x6C])
-                    ->field_0x0,
+                    ->stageId,
                 false));
         } else {
             m_stage.reset();

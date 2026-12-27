@@ -1,7 +1,7 @@
 #include "Game/Vibration.h"
 #include "Game/GameState.h"
 #include "Game/UnkObject_80051734.h"
-#include "Game/UnkObject_800B74B4.h"
+#include "Game/StageInfoTable.h"
 #include "Game/TaskManager.h"
 
 namespace Vibration {
@@ -43,7 +43,7 @@ void Manager::Init() {
 
 void Manager::Start() {
     StopAll();
-    if (UnkObject_800B74B4::Instance()->FindRecord(-1)->field_0x8 & 4) {
+    if (StageInfoTable::Instance()->FindRecord(-1)->flags & StageInfo::FLAG_TWO_PLAYER) {
         m_activeCount = 2;
     } else {
         m_activeCount = 1;

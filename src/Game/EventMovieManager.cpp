@@ -8,7 +8,7 @@
 #include "Game/StageSequenceManager.h"
 #include "Game/EventMovieManager.h"
 #include "Game/GameState.h"
-#include "Game/UnkObject_800B74B4.h"
+#include "Game/StageInfoTable.h"
 #include "Game/UnkObject_800BB74C.h"
 
 static const EventMovie s_eventMovieBit0 = {1001, 0};
@@ -250,8 +250,8 @@ static StageMovies s_stageMovies[65] = {
       {&s_eventMovieBit82, &s_eventMovieBit83, &s_eventMovieBit84, &s_eventMovieBit85, 0, 0, 0}}},
 };
 
-/* The goal event of each of the 13 goal kinds (GetGoalEventId) for each value of the stage record's
- * field_0x4C (0 when the kind has none there). */
+/* The goal event of each of the 13 goal kinds (GetGoalEventId) for each value of
+ * StageInfo::goalEventColumn (0 when the kind has none there). */
 static s32 s_goalEvents[13][8] = {
     {900, 0, 800, 801, 901, 802, 0, 803},   {902, 0, 809, 810, 903, 811, 812, 813},
     {922, 0, 0, 0, 923, 821, 0, 0},         {914, 0, 0, 817, 915, 0, 818, 819},
@@ -262,8 +262,8 @@ static s32 s_goalEvents[13][8] = {
     {908, 0, 804, 805, 909, 806, 807, 808},
 };
 
-/* The goal events chosen by bit 0 of the frame counter when bit 2 of the stage record's
- * field_0x8 is set (GetGoalEventId); only the second of each pair is read. */
+/* The goal events of the stages for two players, chosen by bit 0 of the frame counter
+ * (GetGoalEventId); only the second of each pair is read. */
 static s32 s_alternateGoalEvents[2][2] = {{950, 960}, {951, 961}};
 
 void EventMovieManager::Clear() {
@@ -299,8 +299,8 @@ void EventMovieManager::QueueStageMovies(s32 prevStage, s32 nextStage) {
     }
     if (index == 65) {
         /* Two calls whose results are not used. */
-        UnkObject_800B74B4::Instance();
-        UnkObject_800B74B4::Instance();
+        StageInfoTable::Instance();
+        StageInfoTable::Instance();
         return;
     }
     int i;
@@ -356,15 +356,15 @@ int EventMovieManager::GetGoalEventId(int goalKind) {
     if (goalKind < 0 || goalKind > 12) {
         goalKind = 0;
     }
-    const UnkRecord_80176C3C *record = UnkObject_800B74B4::Instance()->FindRecord(-1);
+    const StageInfo *record = StageInfoTable::Instance()->FindRecord(-1);
     if (record != 0) {
-        if (record->field_0x8 & 4) {
+        if (record->flags & StageInfo::FLAG_TWO_PLAYER) {
             return s_alternateGoalEvents[g_gameState.clock.frameCount & 1][1];
         }
-        if (record->field_0x8 & 8) {
+        if (record->flags & StageInfo::FLAG_LAST_BOSS) {
             return 926;
         }
-        int column = UnkObject_800B74B4::Instance()->FindRecord(-1)->field_0x4C;
+        int column = StageInfoTable::Instance()->FindRecord(-1)->goalEventColumn;
         int event = s_goalEvents[goalKind][column];
         if (event == 0) {
             event = 900;

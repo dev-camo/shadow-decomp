@@ -6,7 +6,7 @@
 #include "Game/GameState.h"
 #include "Game/TMessageDisp.h"
 #include "Game/TCsdSystem.h"
-#include "Game/UnkObject_800B74B4.h"
+#include "Game/StageInfoTable.h"
 #include "Game/StageManager.h"
 #include "Game/StageSequenceManager.h"
 #include "Game/TPauseManager.h"
@@ -41,11 +41,11 @@ folderPause::~folderPause() {}
 
 /* Creates the "Root/Pause" scenes and, when that gives a scene list, takes the nine scenes from it,
  * "SRText" among them whatever field_0x4 becomes. field_0x4 becomes true only when the stage
- * sequence mode is MODE_STORY and bit 0x10 of the current record's field_0x8 is clear; in that mode
- * the record is read without a check that the lookup found it. Then the record is looked up again
- * and, when it is found, for each of its three entries whose second word is -1 the "dark", "normal"
- * or "hero" node of that entry's icon scene is looked up and its pattern set to 0 when the scene
- * has the node. */
+ * sequence mode is MODE_STORY and the stage is not one of the last story
+ * (StageInfo::FLAG_LAST_STORY); in that mode the record is read without a check that the lookup
+ * found it. Then the record is looked up again and, when it is found, for each of the three
+ * missions that the stage does not have (missionId -1) the "dark", "normal" or "hero" node of the
+ * mission's icon scene is looked up and its pattern set to 0 when the scene has the node. */
 void folderPause::fn_800BA734(CProject *project) {
     m_scenes = project->CreateScenes("Root/Pause", 0);
 
@@ -62,27 +62,27 @@ void folderPause::fn_800BA734(CProject *project) {
     }
 
     if (g_gameState.sequence.mode != StageSequence::Manager::MODE_STORY ||
-        (UnkObject_800B74B4::Instance()->FindRecord(-1)->field_0x8 & 0x10)) {
+        (StageInfoTable::Instance()->FindRecord(-1)->flags & StageInfo::FLAG_LAST_STORY)) {
         field_0x4 = false;
     } else {
         field_0x4 = true;
     }
 
-    const UnkRecord_80176C3C *record = UnkObject_800B74B4::Instance()->FindRecord(-1);
+    const StageInfo *record = StageInfoTable::Instance()->FindRecord(-1);
 
     if (record != 0) {
         for (int i = 0; i < 3; i++) {
-            if (record->field_0x1C[i][1] == -1) {
+            if (record->missions[i].missionId == -1) {
                 RCPtr<CNode> node;
 
                 switch (i) {
-                case 0:
+                case MISSION_DARK:
                     node = m_iconDark.fn_8003CBEC()->GetNode("dark");
                     break;
-                case 1:
+                case MISSION_NORMAL:
                     node = m_iconNormal.fn_8003CBEC()->GetNode("normal");
                     break;
-                case 2:
+                case MISSION_HERO:
                     node = m_iconHero.fn_8003CBEC()->GetNode("hero");
                     break;
                 }
@@ -277,20 +277,20 @@ bool folderPause::fn_800B9D04() {
 }
 
 /* Only in state 2, with g_gameState.sequence.isHardMode clear. It looks the current record up and
- * reads the second word of the record's entry for the first selection word, without checking that
- * the lookup found a record or that the selection word is 0, 1 or 2. When that word is not -1 it
- * looks the record up again, also unchecked. A positive message ID selects the text to draw
- * with the first selection word as the branch. In PAL 50 Hz mode the y coordinate scales
- * by 1.24. */
+ * reads the id of the selected mission (the first selection word), without checking that the lookup
+ * found a record or that the selection word is 0, 1 or 2. When the stage has that mission it looks
+ * the record up again, also unchecked, and draws the mission's text: the message objectiveMessage,
+ * when it is positive, with the first selection word as the branch. In PAL 50 Hz mode the y
+ * coordinate scales by 1.24. */
 void folderPause::fn_800B9B2C() {
     switch (m_state) {
     case 2:
         if (!g_gameState.sequence.isHardMode) {
-            const UnkRecord_80176C3C *record = UnkObject_800B74B4::Instance()->FindRecord(-1);
+            const StageInfo *record = StageInfoTable::Instance()->FindRecord(-1);
 
-            if (record->field_0x1C[TPauseManager::Instance()->m_status.selections.field_0x0[0]]
-                                  [1] != -1) {
-                int number = UnkObject_800B74B4::Instance()->FindRecord(-1)->field_0x44;
+            if (record->missions[TPauseManager::Instance()->m_status.selections.field_0x0[0]]
+                    .missionId != -1) {
+                int number = StageInfoTable::Instance()->FindRecord(-1)->objectiveMessage;
 
                 if (number > 0) {
                     boost::shared_ptr<TMessageDisp> data = GetStageMessageDisp();

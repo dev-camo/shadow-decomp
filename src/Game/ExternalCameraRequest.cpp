@@ -11,7 +11,7 @@
 #include "Game/Task.h"
 #include "Game/UnkFollowerManager_80099954.h"
 #include "Game/UnkManager_80009548.h"
-#include "Game/UnkObject_800B74B4.h"
+#include "Game/StageInfoTable.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
 #include "layout_check.h"
@@ -78,7 +78,7 @@ void UnkFollowerManager_80099954::fn_801CE9F4(
 
 void UnkFollowerManager_80099954::InitStage(int stageId) {
     Task *parent = UnkTaskGroup_801D0A78::Instance()->field_0x0;
-    if (UnkObject_800B74B4::Instance()->FindRecord(-1)->field_0x8 & 4) {
+    if (StageInfoTable::Instance()->FindRecord(-1)->flags & StageInfo::FLAG_TWO_PLAYER) {
         m_count = 2;
         UnkManager_80009548::Instance()->EnableUnit(1);
     } else {

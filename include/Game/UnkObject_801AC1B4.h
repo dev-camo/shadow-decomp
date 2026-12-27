@@ -38,8 +38,8 @@ class StoryCheck {
      * return type is inferred from the 0/1 results in r3; all known callers ignore the return
      * value). Preconditions: in the route at field_0x0.field_0x30 of the save object, the record
      * indices field_0x4[0] up to and including field_0x4[count] (where count is the route's
-     * field_0x0), as well as field_0x1C[j][0] of each stage record, must be in 0..0x3A (indexed
-     * unchecked). */
+     * field_0x0), as well as the nextStage of each stage record's three missions, must be in
+     * 0..0x3A (indexed unchecked). */
     bool fn_801ABDB8();
 
     /* Returns field_0x14[index] without bounds checking (index must be in 0..0x3A). */

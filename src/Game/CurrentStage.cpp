@@ -1,7 +1,7 @@
 /* The functions of CurrentStage (file name from the class). Definitions are in reverse address
  * order (deferred inlining emits functions last-defined first). */
 #include "Game/CurrentStage.h"
-#include "Game/UnkObject_800B74B4.h"
+#include "Game/StageInfoTable.h"
 
 bool CurrentStage::IsTimeSlowed() const {
     return isChaosControlActive || isSlowMotionActive;
@@ -41,19 +41,19 @@ bool CurrentStage::SetStopped(bool set) {
 
 bool CurrentStage::SetStage(int number) {
     stageId = number;
-    stageIndex = UnkObject_800B74B4::Instance()->FindIndex(stageId);
+    stageIndex = StageInfoTable::Instance()->FindIndex(stageId);
 
-    const UnkRecord_80176C3C *stage = UnkObject_800B74B4::Instance()->GetRecord(stageIndex);
+    const StageInfo *stage = StageInfoTable::Instance()->GetRecord(stageIndex);
 
     if (stage == 0) {
         Reset();
         return false;
     }
 
-    isBoss = (stage->field_0x8 & 0x1) != 0;
-    isTwoPlayer = (stage->field_0x8 & 0x4) != 0;
-    isLastBoss = (stage->field_0x8 & 0x8) != 0;
-    isEvent = (stage->field_0x8 & 0x20) != 0;
+    isBoss = (stage->flags & StageInfo::FLAG_BOSS) != 0;
+    isTwoPlayer = (stage->flags & StageInfo::FLAG_TWO_PLAYER) != 0;
+    isLastBoss = (stage->flags & StageInfo::FLAG_LAST_BOSS) != 0;
+    isEvent = (stage->flags & StageInfo::FLAG_EVENT) != 0;
     chaosControlSlowsTime = isBoss;
     isChaosControlActive = false;
     isSlowMotionActive = false;

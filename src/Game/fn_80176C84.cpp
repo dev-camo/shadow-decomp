@@ -13,7 +13,7 @@
 /* Matching workaround: nothing in this file uses the next two headers. The first copies of the
  * instance pointers of UnkManager_80178678 and UnkObject_80208D4C (USA (GUPE8P) 0x805EF310 and
  * 0x805EF314) stand between the .sbss of Game/StageAction.cpp and that of Game/StageManager.cpp.
- * This file and Game/fn_80176BE4.cpp, the table of the stages, are linked there, so one of them
+ * This file and Game/StageInfoTable.cpp, the table of the stages, are linked there, so one of them
  * includes both classes (see Game/Singleton.h). That it is this one is inferred. Revisit if
  * something shows which file it is. The compiler emits these pointers in reverse order of the
  * classes' declarations, so StageTitleTask.h, which declares UnkObject_80208D4C, comes first. */
@@ -22,7 +22,7 @@
 #include "Game/TBGReadManager.h"
 #include "Game/TBlockManage.h"
 #include "Game/UnkObject_80051734.h"
-#include "Game/UnkObject_800B74B4.h"
+#include "Game/StageInfoTable.h"
 #include "Game/Geometry.h"
 #include "Game/PlayerManager.h"
 #include "layout_check.h"
@@ -117,9 +117,9 @@ bool TStageInitalizeTask::fn_80176FE8(bool spawnPlayers) {
     if (blockManager != 0 && blockManager->m_loaded != 0 &&
         (blockManager->m_loading | (blockManager->m_waitFrames != 0)) == 0) {
         if (spawnPlayers == true) {
-            const UnkRecord_80176C3C *record =
-                UnkObject_800B74B4::Instance()->FindRecord(g_gameState.currentStage.stageId);
-            if ((record->field_0x8 & 4) == 0) {
+            const StageInfo *record =
+                StageInfoTable::Instance()->FindRecord(g_gameState.currentStage.stageId);
+            if ((record->flags & StageInfo::FLAG_TWO_PLAYER) == 0) {
                 Player::Shadow::Spawn(CHARACTER_SHADOW, 0, 0);
             } else {
                 UnkCharacterId char0 = g_gameState.sequence.characters[0];
@@ -135,8 +135,8 @@ bool TStageInitalizeTask::fn_80176FE8(bool spawnPlayers) {
             }
             fn_80176E84(spawnPlayers);
         }
-        const UnkRecord_80176C3C *current = UnkObject_800B74B4::Instance()->FindRecord(-1);
-        if (current != 0 && (current->field_0x8 & 8) != 0) {
+        const StageInfo *current = StageInfoTable::Instance()->FindRecord(-1);
+        if (current != 0 && (current->flags & StageInfo::FLAG_LAST_BOSS) != 0) {
             ChangePlayerToSuper(g_player1Id);
         }
         TBlockManage::s_instances[0]->SetPosition(0);

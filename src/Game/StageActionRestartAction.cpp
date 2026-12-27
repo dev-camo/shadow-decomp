@@ -16,7 +16,7 @@
 #include "Game/MissionManager.h"
 #include "Game/StageActionManager.h"
 #include "Game/StageStatus.h"
-#include "Game/UnkObject_800B74B4.h"
+#include "Game/StageInfoTable.h"
 #include "Game/SetManager.h"
 #include "Game/CLIGHT.h"
 #include "Game/GadgetMultiTrigerManager.h"
@@ -96,10 +96,10 @@ void RestartAction::Update() {
             EnemyManager::Instance()->Restart();
             CLIGHT::Instance()->ClearNumPlayer();
             PlayerManager::Instance()->ShowPlayers();
-            const UnkRecord_80176C3C *record =
-                UnkObject_800B74B4::Instance()->FindRecord(g_gameState.currentStage.stageId);
-            if (record != 0 && record->m_startOver != 0) {
-                record->m_startOver();
+            const StageInfo *record =
+                StageInfoTable::Instance()->FindRecord(g_gameState.currentStage.stageId);
+            if (record != 0 && record->startOver != 0) {
+                record->startOver();
             }
             g_gameState.frameTime.ResetTimeScales();
             g_gameState.clock.ResetStageTime();

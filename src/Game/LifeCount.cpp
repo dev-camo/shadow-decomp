@@ -4,14 +4,14 @@
 #include "Game/LifeCount.h"
 #include "Game/GameState.h"
 #include "Game/StageSequenceManager.h"
-#include "Game/UnkObject_800B74B4.h"
+#include "Game/StageInfoTable.h"
 #include "Game/UnkObject_800BB74C.h"
 
 void LifeCount::Reset() {
     if (g_gameState.sequence.isHardMode) {
         m_count = UnkObject_800BB74C::Instance()->field_0x0.field_0x30.progress.field_0x70;
     } else if (g_gameState.sequence.mode == StageSequence::Manager::MODE_STORY) {
-        if (UnkObject_800B74B4::Instance()->FindRecord(-1)->field_0x0 == 0x2C6) {
+        if (StageInfoTable::Instance()->FindRecord(-1)->stageId == 0x2C6) {
             m_count = g_gameState.sequence.lastStoryLives;
         } else {
             m_count = UnkObject_800BB74C::Instance()->field_0x0.field_0x30.progress.field_0x64;

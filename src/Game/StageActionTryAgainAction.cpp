@@ -7,7 +7,7 @@
 #include "Game/GameState.h"
 #include "Game/StageActionManager.h"
 #include "Game/SaveMessageManager.h"
-#include "Game/UnkObject_800B74B4.h"
+#include "Game/StageInfoTable.h"
 #include "Game/UnkObject_800BB74C.h"
 #include "Game/AudioManager.h"
 #include "Game/fn_803560C8.h"
@@ -45,8 +45,8 @@ void TryAgainAction::Update() {
         return;
     }
 
-    const UnkRecord_80176C3C *record =
-        UnkObject_800B74B4::Instance()->GetRecord(g_gameState.currentStage.stageIndex);
+    const StageInfo *record =
+        StageInfoTable::Instance()->GetRecord(g_gameState.currentStage.stageIndex);
 
     switch (m_state) {
     case 0:
@@ -73,7 +73,7 @@ void TryAgainAction::Update() {
             } else if (IsButtonSetTriggered(0, 4) || IsButtonSetTriggered(1, 4)) {
                 confirm = true;
             }
-            if (record != 0 && (record->field_0x8 & 4) != 0) {
+            if (record != 0 && (record->flags & StageInfo::FLAG_TWO_PLAYER) != 0) {
                 if (IsButtonSetTriggered(5, 5)) {
                     up = true;
                 } else if (IsButtonSetTriggered(6, 5)) {
@@ -99,7 +99,7 @@ void TryAgainAction::Update() {
         break;
     case 2:
         if (!GiGameOver::IsBusy()) {
-            if (record != 0 && (record->field_0x8 & 4) != 0) {
+            if (record != 0 && (record->flags & StageInfo::FLAG_TWO_PLAYER) != 0) {
                 StageActionManager::Instance()->ChangeEntry(StageAction::End, true);
                 if (m_selection) {
                     StageActionManager *mgr = StageActionManager::Instance();
