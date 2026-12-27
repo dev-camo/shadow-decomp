@@ -21,42 +21,58 @@
 
 namespace Vehicle {
 
-/* Vehicle::AirSaucer (class name from RTTI, with CharInfo and Vehicle::TVehicleBase as its
- * bases): the vehicle of the kind "AirSaucer" (vehicle kind 7), whose model is the weapon model
- * description in AirSaucer.cpp. Update steps m_state through seven states (0 to 6), with the
- * rider's presence, the flags in field_0x144 and the results of m_charaColli and m_pathFollower
- * choosing the next one. The method names marked "(name inferred)", s_name and the member names
- * that are not placeholders are inferred, and so are the pointer and reference spellings of the
- * parameters. */
+/* Vehicle kind 7. The class name and bases come from RTTI. Method and member names,
+ * pointer and reference spellings, and the names of the states and flags are inferred. */
 class AirSaucer : public TVehicleBase {
   public:
+    /* Update switches on a word on GameCube. PS2 (SLUS-21261) reads the same state
+     * with lbu at 0x41B62C and initializes it with sb at 0x41CBF4. */
+    enum State {
+        STATE_IDLE = 0,
+        STATE_RIDE = 1,
+        STATE_JUMP_START = 2,
+        STATE_JUMP = 3,
+        STATE_DOUBLE_JUMP = 4,
+        STATE_GRIND_START = 5,
+        STATE_GRIND = 6
+    };
+
+    /* Bit numbers in m_moveFlags. Landing after a boost hop sets FLAG_GRIND_SETTLED
+     * again and requests one vibration if the rider is still aboard. */
+    enum MoveFlag {
+        FLAG_APPLY_GRAVITY = 0,
+        FLAG_GRINDING = 1,
+        FLAG_GRIND_SETTLED = 2,
+        FLAG_SKIP_COLLISION_MOVE = 3,
+        FLAG_JUMP_REQUEST = 4,
+        FLAG_BOOST_REQUEST = 5,
+        FLAG_POSITION_SET = 6
+    };
+
     explicit AirSaucer(int kind);
     virtual ~AirSaucer();
 
-    /* After TVehicleBase's: places m_model, clears m_velocity, copies m_position to field_0x64 and
-     * m_rotation to field_0x118, resets both quaternions, sets field_0x148 5 units above m_position
-     * and sets bit 6 of field_0x144. */
+    /* Place the model, reset its tilt and initialize the tilt target five units
+     * above the saucer. */
     virtual void SetPosition(const Vector3 *position, const UnkRotation3 *rotation);
-    /* Sets both floats of the object at 0x98 to 10 (fn_801B6570, fn_801B6504), builds m_model
-     * and m_attack, sets up the resources and the attack part and installs fn_801B0CD4 as the
-     * CharaColliMove callback. */
+    /* Starts at 10 health, builds the model, attack and idle probes, then installs
+     * OnMoveWithSurface as the CharaColliMove callback. */
     virtual void fn_801B634C();
     virtual void OnCommand(CharCommand *command);
-    /* When m_attack exists, the hit object has an attack object (fn_800C3ED4) and there is a
-     * rider, passes the hit to fn_800C40C4 with m_attack; otherwise takes the hit as a crash with
-     * damage 2 (fn_801AF7B8). */
+    /* While ridden, send the hit through m_attack if it exists and the target has a
+     * damage callback. Otherwise treat it as a crash with base damage 2. */
     virtual void fn_801B6348(UnkHitArgs_801B6348 &args);
     virtual void Update(float dt);
-    /* After TVehicleBase's: replaces field_0x160 with sound 0x2043 and calls fn_801B115C. */
+    /* Starts the flying sound and replaces the two idle probes with a sphere. */
     virtual void fn_801B62C4(const boost::weak_ptr<CharInfo> &character);
-    /* After TVehicleBase's: releases field_0x160 and calls fn_801B12EC. */
+    /* Stops the flying sound and restores the idle probes. */
     virtual void fn_801B6254();
     /* Returns true (TVehicleBase's returns false). */
     virtual bool fn_801B6234();
     /* Pass m_model to fn_800631D0, fn_800631AC, fn_80063178 (whose result fn_801B6214 returns),
      * fn_80063154, fn_80063130 and WeaponModel::SetMaterialParam (with the parameters that
      * SetMaterialParam gets); fn_801B6210 and fn_801B620C then call fn_801B4C4C and fn_801B4CA0 of
-     * field_0xD0. */
+     * m_vehicleAttack. */
     virtual void fn_801B6220();
     virtual void fn_801B621C();
     virtual bool fn_801B6214();
@@ -73,91 +89,80 @@ class AirSaucer : public TVehicleBase {
      * (name inferred). */
     static TVehicleBase *Create(int kind);
 
-    /* The third callback of field_0xD0: passes the hit to fn_801AFA1C and sets the result
-     * (param.field_0x54) to 3 when fn_801B64F8 then returns 0 or less, otherwise to 1. */
-    void fn_801AF750(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
-    /* A crash against a surface with the given normal. Nothing happens when the absolute dot
-     * product of the normal with the up vector is above 0.087 (a surface within 85 degrees of
-     * horizontal) or when the part of the direction of m_velocity across the up vector is short
-     * (squared length below 0.1). Otherwise damage is scaled by the speed (the length of m_velocity
-     * / 200, at most 3) and by how directly the saucer moves into the surface, and passed to
-     * fn_801AFA1C. */
-    void fn_801AF7B8(float damage, const Vector3 *position, const Vector3 *normal);
-    /* The second callback of m_attack: a crash with damage 1, or 2 when the result
-     * (param.field_0x54) is 1, at param.field_0x18 against the vector at param.field_0x58 when
-     * that is set. */
-    void fn_801AF8E8(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
-    /* The first callback of m_attack: sets the damage (param.m_damage) from the speed (the length
-     * of m_velocity / 100, at most 2), scaled by how directly the saucer moves against the vector
-     * at param.field_0x58 when that is set, and rounded down. */
-    void fn_801AF940(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
-    /* Damage of 1 or more creates effect 0x17 at position and, when field_0x15C is not above 0,
-     * subtracts it (rounded down) from the float of the object at 0x98, sets field_0x15C to 2 and
-     * plays sound 0x2048 (rider vibration 4); damage above 0.3 gives rider vibration 1. The
-     * vibration goes to the rider, when there is one, through fn_8034DF48. */
-    void fn_801AFA1C(float damage, const Vector3 *position, const Vector3 *direction);
-    /* Creates m_attack with fn_801AF940 and fn_801AF8E8 as its callbacks (fn_801C08F0). */
-    void fn_801AFB50();
-    /* Replaces m_model with a new model of the description in AirSaucer.cpp and passes its
-     * frame 0 matrix to the vehicle's effect task if one exists (Vehicle::Effect::SetMatrix). */
-    void fn_801AFF80();
-    /* Destroys the model. Matching workaround: an inferred inline member (name inferred from
-     * Walker's ReleaseModel). The destructor has the same statements, and fn_801AFF80 tests m_model
-     * twice in a row (USA (GUPE8P) 0x801AFF9C and 0x801AFFA0) and stays a call in fn_801B634C
-     * (0x801B25F8). Revisit when a release with a copy turns up. */
+    /* The mounted probe reports 3 if health is zero or less after the hit, otherwise 1. */
+    void OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
+    /* Ignore surfaces tilted more than about five degrees from vertical and nearly
+     * vertical flight. Scale damage by speed and the approach to the surface. */
+    void ApplyCrashDamage(float damage, const Vector3 *position, const Vector3 *normal);
+    /* On reply 1, double the base crash damage. No hit normal means no crash. */
+    void OnHitAfter(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
+    /* Ramming damage is speed / 100 capped at 2, scaled by the approach angle when the
+     * hit normal is available, then rounded down. */
+    void OnHitBefore(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
+    /* Damage of at least 1 triggers effect 0x17 even during the two-second cooldown.
+     * Outside it, deduct the integer part and play the crash sound. The rider gets a
+     * lighter vibration for hits above 0.3 and below 1. */
+    void ApplyDamage(float damage, const Vector3 *position, const Vector3 *direction);
+    /* Bind the outgoing hit callbacks used by the vehicle sweep. */
+    void CreateSweepAttack();
+    /* Replace the model and let the vehicle's effect task follow node 9000. */
+    void CreateModel();
+    /* Matching workaround: the inline cleanup is inferred. Both the destructor and
+     * CreateModel delete and clear m_model. CreateModel tests it twice in USA (GUPE8P)
+     * at 0x801AFF9C and 0x801AFFA0 and on PS2 (SLUS-21261) at 0x419E04 and 0x419E0C.
+     * The setup call at 0x801B25F8 stays out of line. Revisit if a separate copy turns up. */
     void ReleaseModel();
-    /* Slows m_velocity down to 0.7 of itself while there is no rider and m_charaColli reports
-     * IsOnGround. Always returns false; dt is not used. */
-    bool fn_801B0014(float dt);
-    void fn_801B006C(float dt);
-    void fn_801B0154(float dt);
-    bool fn_801B03A8(float dt);
-    void fn_801B04AC(float dt);
-    void fn_801B05FC(float dt);
-    void fn_801B073C(float dt, const Vector3 *input);
-    void fn_801B0910(float dt);
-    void fn_801B0B64(float dt);
-    /* The CharaColliMove callback: moves and turns the saucer (args.m_owner, the vehicle itself)
-     * with the surface it rides and, unless bit 3 of field_0x144 is set, moves the saucer from
-     * field_0x64 to m_position through m_charaColli, ignoring the probe of args.m_record when that
-     * record is valid. */
-    void fn_801B0CD4(CharaColliMoveArgs &args);
-    void fn_801B0E8C(float dt);
-    /* Creates the saucer's probe sphere in the world (fn_800C7DEC, radius lbl_805EF7A4.y + 0.51)
-     * and stores it at 0x18 of the object at 0x98 (fn_801B6470), clears the probe at 0x10 of that
-     * object, passes the sphere to field_0xD0 and installs fn_801AF750 as the attack part's third
-     * callback. */
-    void fn_801B115C();
-    /* Passes the resources 0x51 and 0x52 (ResourceManager::GetData with RESOURCE_VEHICLE) to
-     * fn_801B641C and fn_801B64B8 and clears the attack part's third callback and probe. */
-    void fn_801B12EC();
+    /* Without a rider, keep 70% of the velocity per grounded update. Always returns false. */
+    bool SlowWhenIdle(float dt);
+    /* The slope slows the saucer uphill and accelerates it downhill. A separate brake
+     * brings speeds above 360 back toward 360. */
+    void UpdateGrindSpeed(float dt);
+    void UpdateGrindPose(float dt);
+    /* Check whether the saucer can land on the nearest rail from above. */
+    bool TryStartGrind(float dt);
+    void UpdateGroundTilt(float dt);
+    void UpdateBodyTilt(float dt);
+    void TurnTowardInput(float dt, const Vector3 *input);
+    void UpdateTiltTarget(float dt);
+    void IntegrateMotion(float dt);
+    /* Follow the surface's movement and yaw. Unless FLAG_SKIP_COLLISION_MOVE is set,
+     * check the motion against other colliders, ignoring the surface if it still exists. */
+    void OnMoveWithSurface(CharaColliMoveArgs &args);
+    void MoveWithCollision(float dt);
+    /* Replace both idle probes with a sphere and install OnDamage. */
+    void CreateMountedProbe();
+    /* Restore VH_COL_AIRSAUSER0.CCL and VH_COL_AIRSAUSER1.CCL. Clear the callback
+     * and release the mounted probe. */
+    void CreateIdleProbes();
 
     /* 0x09C */ VehicleCharaColli *m_charaColli;
     /* 0x0A0 */ AirSaucerPathFollower m_pathFollower;
     /* The ground probe (FindGround) that Update makes each frame. */
-    /* 0x0A4 */ GroundRecord field_0xA4;
+    /* 0x0A4 */ GroundRecord m_ground;
     /* 0x0CC */ WeaponModel *m_model;
-    /* 0x0D0 */ UnkVehicleAttack_801B4EBC field_0xD0;
+    /* 0x0D0 */ UnkVehicleAttack_801B4EBC m_vehicleAttack;
     /* 0x0D4 */ boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliAttack> m_attack;
-    /* 0x0DC */ Vector3 field_0xDC;
-    /* 0x0E8 */ Vector3 field_0xE8;
-    /* 0x0F4 */ Vector3 field_0xF4;
-    /* 0x100 */ float field_0x100;
-    /* 0x104 */ float field_0x104;
-    /* 0x108 */ float field_0x108;
+    /* 0x0DC */ Vector3 m_up;
+    /* 0x0E8 */ Vector3 m_railForward;
+    /* 0x0F4 */ Vector3 m_railUp;
+    /* 0x100 */ float m_grindSpeed;
+    /* 0x104 */ float m_grindWaitTimer;
+    /* Counts down during the half-second hop that accompanies a speed boost. */
+    /* 0x108 */ float m_grindHopTimer;
     /* Cleared at the end of each update; AccelerateInputCommand adds its vector. */
-    /* 0x10C */ Vector3 field_0x10C;
-    /* 0x118 */ UnkRotation3 field_0x118;
-    /* 0x124 */ Quat field_0x124;
-    /* 0x134 */ Quat field_0x134;
-    /* 0x144 */ UnkBitFlags_80014E04 field_0x144;
-    /* 0x148 */ Vector3 field_0x148;
-    /* 0x154 */ float field_0x154;
+    /* 0x10C */ Vector3 m_input;
+    /* 0x118 */ UnkRotation3 m_baseRotation;
+    /* 0x124 */ Quat m_bodyTilt;
+    /* 0x134 */ Quat m_groundTilt;
+    /* 0x144 */ UnkBitFlags_80014E04 m_moveFlags;
+    /* The body tilts toward this point as it follows the moving saucer. */
+    /* 0x148 */ Vector3 m_tiltTarget;
+    /* 0x154 */ float m_turnDamping;
     /* 0x158 */ u8 field_0x158[0x15C - 0x158];
-    /* Set to 2 by a hit that does damage; counts down in Update. */
-    /* 0x15C */ float field_0x15C;
-    /* 0x160 */ AudioLoopHandle field_0x160;
-    /* 0x17C */ int m_state;
+    /* Blink and ignore further health loss while this counts down. */
+    /* 0x15C */ float m_damageTimer;
+    /* 0x160 */ AudioLoopHandle m_flyingSound;
+    /* 0x17C */ State m_state;
 
     static const char *s_name;
 };

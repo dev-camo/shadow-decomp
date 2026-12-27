@@ -39,31 +39,29 @@ using SonicteamUSA::System::CharaColli::CharaColliBase;
 
 const char *Vehicle::AirSaucer::s_name = "AirSaucer";
 
-/* Two lengths, with placeholder names and meanings inferred from their uses: lbl_805EF7A8 is the
- * height above the ground probe's point at which fn_801B0154 places the saucer and part of the
- * radius of its probe sphere (fn_801B115C), lbl_805EF7AC the distance within which fn_801B03A8
- * lets it land. Nothing in this file reads lbl_805EF7A4; that it is a length, too, is inferred. */
+/* The first length has no known reader. The saucer rides 0.7 m above a rail and
+ * can attach from up to 0.8 m away. The mounted sphere radius uses the ride height
+ * plus 0.51 game units. Names inferred. */
 static const float lbl_805EF7A4 = MetersToUnits(0.725f);
-static const float lbl_805EF7A8 = MetersToUnits(0.7f);
-static const float lbl_805EF7AC = MetersToUnits(0.8f);
+static const float s_saucerRideHeight = MetersToUnits(0.7f);
+static const float s_grindAttachDistance = MetersToUnits(0.8f);
 
-/* The weapon model description that fn_801AFF80 builds m_model from (layout in Game/WeaponModel.h;
- * placeholder names). Initialize adds the numbers 0x16, 3, 0x5C and 0x3E that it names to the
- * resource requests. */
-static const UnkWeaponModelSubPart_80063828 lbl_804CD08C[1] = {
+/* In vehicleResource.one, AIRSAUCER.BON names 9000 airsaucer and 9001 saucerbody.
+ * The body plays airsaucer_fly, the first motion in AIRSAUCER.MTP. SAUCERLIGHT.DFF
+ * attaches its node 9003 to the body. The effect task follows node 9000. */
+static const UnkWeaponModelSubPart_80063828 s_saucerMotions[1] = {
     {0x5C, 0, 0},
 };
-static const UnkWeaponModelPart_8006465C lbl_804CD098[2] = {
-    {-1, -1, 0x16, 3, lbl_804CD08C, 1},
+static const UnkWeaponModelPart_8006465C s_saucerParts[2] = {
+    {-1, -1, 0x16, 3, s_saucerMotions, 1},
     {0x2329, 0x232B, 0x3E, -1, 0, 0},
 };
-static const int lbl_805F5920[1] = {0x2328};
-static const UnkWeaponModelDesc_8006465C lbl_804CD0C8 = {lbl_804CD098, 2, lbl_805F5920, 1};
+static const int s_saucerNodeIds[1] = {0x2328};
+static const UnkWeaponModelDesc_8006465C s_saucerModelDesc = {s_saucerParts, 2, s_saucerNodeIds, 1};
 
-/* Turns from towards to by at most maxAngle about their common perpendicular, and returns to itself
- * when the two are parallel (the cross product is shorter than 0.01; behaviour from the body, name
- * a placeholder). The rotation is built from half the angle (AxisAngleToMatrix). */
-static Vector3 fn_801B29C4(const Vector3 &from, const Vector3 &to, float maxAngle) {
+/* Limit the angle to maxAngle, then turn through half that angle. A near-zero
+ * cross product snaps straight to the target, even for opposite directions. */
+static Vector3 TurnToward(const Vector3 &from, const Vector3 &to, float maxAngle) {
     Vector3 axis;
     axis = Cross(from, to);
     if (IsNearZero(axis)) {
@@ -83,18 +81,18 @@ static Vector3 fn_801B29C4(const Vector3 &from, const Vector3 &to, float maxAngl
 namespace Vehicle {
 
 AirSaucer::AirSaucer(int kind) : TVehicleBase(kind), m_model(0) {
-    field_0xD0.fn_801B4DD0(this);
+    m_vehicleAttack.fn_801B4DD0(this);
     m_velocity.Clear();
-    field_0x118.Clear();
-    field_0x124.SetIdentity();
-    field_0x134.SetIdentity();
-    field_0x10C.Clear();
-    field_0x154 = 0.0f;
-    field_0xDC.Set(0.0f, 1.0f, 0.0f);
-    field_0x104 = 0.0f;
-    field_0x15C = 0.0f;
+    m_baseRotation.Clear();
+    m_bodyTilt.SetIdentity();
+    m_groundTilt.SetIdentity();
+    m_input.Clear();
+    m_turnDamping = 0.0f;
+    m_up.Set(0.0f, 1.0f, 0.0f);
+    m_grindWaitTimer = 0.0f;
+    m_damageTimer = 0.0f;
     m_charaColli = new VehicleCharaColli(this);
-    m_state = 0;
+    m_state = STATE_IDLE;
 }
 
 inline void AirSaucer::ReleaseModel() {
@@ -109,29 +107,29 @@ AirSaucer::~AirSaucer() {
     if (m_charaColli != 0) {
         delete m_charaColli;
     }
-    field_0x160.Stop();
+    m_flyingSound.Stop();
 }
 
 void AirSaucer::fn_801B634C() {
     fn_801B6570(10.0f);
     fn_801B6504(10.0f);
-    fn_801AFF80();
-    fn_801AFB50();
-    fn_801B12EC();
-    fn_801B61DC(boost::bind(&AirSaucer::fn_801B0CD4, this, _1));
+    CreateModel();
+    CreateSweepAttack();
+    CreateIdleProbes();
+    fn_801B61DC(boost::bind(&AirSaucer::OnMoveWithSurface, this, _1));
 }
 
 void AirSaucer::OnCommand(CharCommand *command) {
-    if (field_0x144.Test(3)) {
+    if (m_moveFlags.Test(FLAG_SKIP_COLLISION_MOVE)) {
         m_velocity.Clear();
-        field_0x144.Reset(0);
+        m_moveFlags.Reset(FLAG_APPLY_GRAVITY);
     } else {
-        field_0x144.Set(0);
+        m_moveFlags.Set(FLAG_APPLY_GRAVITY);
     }
 
     switch (command->m_type) {
     case 1: /* AccelerateInputCommand */
-        field_0x10C += static_cast<AccelerateInputCommand *>(command)->m_vector;
+        m_input += static_cast<AccelerateInputCommand *>(command)->m_vector;
         command->m_flags |= CharCommand::FLAG_RECEIVED;
         break;
     case 2: /* SetPositionCommand */ {
@@ -139,7 +137,7 @@ void AirSaucer::OnCommand(CharCommand *command) {
 
         field_0x64 = setPosition->m_position;
         m_position = setPosition->m_position;
-        field_0x144.Set(6);
+        m_moveFlags.Set(FLAG_POSITION_SET);
         command->m_flags |= CharCommand::FLAG_RECEIVED;
         break;
     }
@@ -156,7 +154,7 @@ void AirSaucer::OnCommand(CharCommand *command) {
     case 7: /* DamageCommand */ {
         DamageCommand *damage = static_cast<DamageCommand *>(command);
 
-        fn_801AFA1C(damage->field_0x14, &m_position, &damage->field_0x18);
+        ApplyDamage(damage->field_0x14, &m_position, &damage->field_0x18);
         command->m_flags |= CharCommand::FLAG_RECEIVED;
         break;
     }
@@ -180,13 +178,13 @@ void AirSaucer::OnCommand(CharCommand *command) {
                     break;
                 }
             }
-            field_0x144.Set(4);
+            m_moveFlags.Set(FLAG_JUMP_REQUEST);
             command->m_flags |= CharCommand::FLAG_RECEIVED;
             break;
         }
         case 4:
-            if (field_0x144.Test(1)) {
-                field_0x144.Set(5);
+            if (m_moveFlags.Test(FLAG_GRINDING)) {
+                m_moveFlags.Set(FLAG_BOOST_REQUEST);
             } else {
                 fn_801B6030(0);
             }
@@ -208,11 +206,10 @@ void AirSaucer::fn_801B6348(UnkHitArgs_801B6348 &args) {
     Vector3 point(hit->GetPoint());
 
     if (m_attack.get() != 0 && world->fn_800C3ED4(args.m_result) && !fn_801B67C4().expired()) {
-        /* The payload is the hit's normal, which the saucer's callbacks (fn_801AF8E8,
-         * fn_801AF940) read from AttackCallbackParam::field_0x58 while this call runs. */
+        /* OnHitBefore and OnHitAfter borrow the normal through param.field_0x58. */
         world->fn_800C40C4(m_attack, args.m_result, &normal);
     } else {
-        fn_801AF7B8(2.0f, &point, &normal);
+        ApplyCrashDamage(2.0f, &point, &normal);
     }
 }
 
@@ -221,19 +218,19 @@ void AirSaucer::SetPosition(const Vector3 *position, const UnkRotation3 *rotatio
     m_model->fn_800632E8(position, rotation);
     m_velocity.Clear();
     field_0x64 = m_position;
-    field_0x118 = m_rotation;
-    field_0x124.SetIdentity();
-    field_0x134.SetIdentity();
-    field_0x148 = m_position + Vector3(0.0f, 5.0f, 0.0f);
-    field_0x144.Set(6);
+    m_baseRotation = m_rotation;
+    m_bodyTilt.SetIdentity();
+    m_groundTilt.SetIdentity();
+    m_tiltTarget = m_position + Vector3(0.0f, 5.0f, 0.0f);
+    m_moveFlags.Set(FLAG_POSITION_SET);
 }
 
 void AirSaucer::Update(float dt) {
-    if (field_0x15C > 0.0f) {
+    if (m_damageTimer > 0.0f) {
         m_model->fn_800631D0();
-        field_0x15C -= dt;
-        if (field_0x15C <= 0.0f) {
-            field_0x15C = 0.0f;
+        m_damageTimer -= dt;
+        if (m_damageTimer <= 0.0f) {
+            m_damageTimer = 0.0f;
             m_model->fn_800631AC();
         }
     }
@@ -244,97 +241,97 @@ void AirSaucer::Update(float dt) {
     }
 
     switch (m_state) {
-    case 0:
-        fn_801B0B64(dt);
-        fn_801B0E8C(dt);
-        fn_801B0910(dt);
-        fn_801B073C(dt, &field_0x10C);
-        fn_801B05FC(dt);
-        fn_801B04AC(dt);
-        fn_801B0014(dt);
+    case STATE_IDLE:
+        IntegrateMotion(dt);
+        MoveWithCollision(dt);
+        UpdateTiltTarget(dt);
+        TurnTowardInput(dt, &m_input);
+        UpdateBodyTilt(dt);
+        UpdateGroundTilt(dt);
+        SlowWhenIdle(dt);
         if (!fn_801B67C4().expired()) {
-            m_state = 1;
+            m_state = STATE_RIDE;
         }
         break;
-    case 1:
+    case STATE_RIDE:
         if (fn_801B67C4().expired()) {
-            m_state = 0;
+            m_state = STATE_IDLE;
             break;
         }
-        fn_801B0B64(dt);
-        fn_801B0E8C(dt);
-        fn_801B0910(dt);
-        fn_801B073C(dt, &field_0x10C);
-        fn_801B05FC(dt);
-        fn_801B04AC(dt);
-        if (m_charaColli->IsOnGround() && field_0x144.Test(4)) {
-            m_state = 2;
+        IntegrateMotion(dt);
+        MoveWithCollision(dt);
+        UpdateTiltTarget(dt);
+        TurnTowardInput(dt, &m_input);
+        UpdateBodyTilt(dt);
+        UpdateGroundTilt(dt);
+        if (m_charaColli->IsOnGround() && m_moveFlags.Test(FLAG_JUMP_REQUEST)) {
+            m_state = STATE_JUMP_START;
             break;
         }
-        if (fn_801B03A8(dt)) {
-            m_state = 5;
+        if (TryStartGrind(dt)) {
+            m_state = STATE_GRIND_START;
         }
         break;
-    case 2:
-        SplitVector(0, &m_velocity, m_velocity, field_0xDC);
+    case STATE_JUMP_START:
+        SplitVector(0, &m_velocity, m_velocity, m_up);
         m_velocity += m_charaColli->m_groundNormal * 100.0f;
         m_charaColli->ClearOnGround();
         AudioManager::Instance()->Play(0x2044, &m_position, 0, SE_OPTION_POSITION);
-        m_state = 3;
+        m_state = STATE_JUMP;
         /* fall through */
-    case 3:
-        if (field_0x144.Test(4)) {
-            SplitVector(0, &m_velocity, m_velocity, field_0xDC);
-            m_velocity += field_0xDC * 100.0f;
+    case STATE_JUMP:
+        if (m_moveFlags.Test(FLAG_JUMP_REQUEST)) {
+            SplitVector(0, &m_velocity, m_velocity, m_up);
+            m_velocity += m_up * 100.0f;
             AudioManager::Instance()->Play(0x2045, &m_position, 0, SE_OPTION_POSITION);
-            m_state = 4;
+            m_state = STATE_DOUBLE_JUMP;
         }
         /* fall through */
-    case 4:
-        fn_801B0B64(dt);
-        fn_801B0E8C(dt);
-        fn_801B0910(dt);
-        fn_801B073C(dt, &field_0x10C);
-        fn_801B05FC(dt);
-        fn_801B04AC(dt);
-        if (fn_801B03A8(dt)) {
-            m_state = 5;
+    case STATE_DOUBLE_JUMP:
+        IntegrateMotion(dt);
+        MoveWithCollision(dt);
+        UpdateTiltTarget(dt);
+        TurnTowardInput(dt, &m_input);
+        UpdateBodyTilt(dt);
+        UpdateGroundTilt(dt);
+        if (TryStartGrind(dt)) {
+            m_state = STATE_GRIND_START;
             break;
         }
         if (m_charaColli->IsOnGround()) {
-            m_state = 1;
+            m_state = STATE_RIDE;
         }
         break;
-    case 5:
-        field_0x100 = m_velocity.Length();
-        field_0xF4 = Vector3(0.0f, 1.0f, 0.0f);
-        m_pathFollower.GetPose(0, &field_0xE8, 0);
-        field_0x104 = 0.25f;
-        field_0x108 = 0.0f;
-        field_0x144.Set(1);
-        field_0x144.Set(2);
-        m_state = 6;
+    case STATE_GRIND_START:
+        m_grindSpeed = m_velocity.Length();
+        m_railUp = Vector3(0.0f, 1.0f, 0.0f);
+        m_pathFollower.GetPose(0, &m_railForward, 0);
+        m_grindWaitTimer = 0.25f;
+        m_grindHopTimer = 0.0f;
+        m_moveFlags.Set(FLAG_GRINDING);
+        m_moveFlags.Set(FLAG_GRIND_SETTLED);
+        m_state = STATE_GRIND;
         /* fall through */
-    case 6:
-        if (field_0x144.Test(5) && 0.0f == field_0x108) {
-            field_0x100 += 50.0f;
-            field_0x108 = 0.5f;
+    case STATE_GRIND:
+        if (m_moveFlags.Test(FLAG_BOOST_REQUEST) && 0.0f == m_grindHopTimer) {
+            m_grindSpeed += 50.0f;
+            m_grindHopTimer = 0.5f;
         }
-        if (m_pathFollower.Advance(dt * field_0x100)) {
-            fn_801B0154(dt);
-            fn_801B006C(dt);
+        if (m_pathFollower.Advance(dt * m_grindSpeed)) {
+            UpdateGrindPose(dt);
+            UpdateGrindSpeed(dt);
         } else {
-            field_0x144.Reset(1);
-            m_state = 1;
+            m_moveFlags.Reset(FLAG_GRINDING);
+            m_state = STATE_RIDE;
             break;
         }
-        fn_801B0910(dt);
-        fn_801B073C(dt, &field_0xE8);
-        fn_801B05FC(dt);
-        fn_801B04AC(dt);
-        if (field_0x144.Test(4)) {
-            field_0x144.Reset(1);
-            m_state = 2;
+        UpdateTiltTarget(dt);
+        TurnTowardInput(dt, &m_railForward);
+        UpdateBodyTilt(dt);
+        UpdateGroundTilt(dt);
+        if (m_moveFlags.Test(FLAG_JUMP_REQUEST)) {
+            m_moveFlags.Reset(FLAG_GRINDING);
+            m_state = STATE_JUMP_START;
             break;
         }
         if (!IsNearZero(dt)) {
@@ -346,7 +343,7 @@ void AirSaucer::Update(float dt) {
     Matrix34 matrix;
     matrix = g_identityMatrix;
 
-    Quat rotation(field_0x134 * field_0x124);
+    Quat rotation(m_groundTilt * m_bodyTilt);
     matrix.Rotate(rotation);
 
     /* Keep the saucer within 50 degrees of upright. */
@@ -359,9 +356,9 @@ void AirSaucer::Update(float dt) {
         matrix.Rotate(rotation);
     }
 
-    matrix.RotateY(field_0x118.y);
-    matrix.RotateX(field_0x118.x);
-    matrix.RotateZ(field_0x118.z);
+    matrix.RotateY(m_baseRotation.y);
+    matrix.RotateX(m_baseRotation.x);
+    matrix.RotateZ(m_baseRotation.z);
     m_rotation = ForwardUpToRotationZXY(matrix * Vector3(0.0f, 0.0f, -1.0f),
                                         matrix * Vector3(0.0f, 1.0f, 0.0f));
 
@@ -373,10 +370,10 @@ void AirSaucer::Update(float dt) {
 
         ignored.push_back(fn_801B6380());
         ignored.push_back(fn_801B6350());
-        FindGround(&field_0xA4, m_position, Vector3(0.0f, -1.0f, 0.0f) * 100.0f, &ignored);
-        field_0x144.Reset(6);
+        FindGround(&m_ground, m_position, Vector3(0.0f, -1.0f, 0.0f) * 100.0f, &ignored);
+        m_moveFlags.Reset(FLAG_POSITION_SET);
     }
-    fn_803563D0(&field_0xA4, 6.0f);
+    fn_803563D0(&m_ground, 6.0f);
 
     if (fn_801B64F8() <= 0.0f) {
         AudioManager::Instance()->Play(0x2049, &m_position, 0, SE_OPTION_POSITION);
@@ -389,9 +386,10 @@ void AirSaucer::Update(float dt) {
         fn_801B6944();
     }
 
-    fn_801C067C(this, field_0xD0.fn_801B4D84());
+    fn_801C067C(this, m_vehicleAttack.fn_801B4D84());
 
-    if (!field_0x144.Test(1) && m_charaColli->IsJustLanded() && !fn_801B67C4().expired()) {
+    if (!m_moveFlags.Test(FLAG_GRINDING) && m_charaColli->IsJustLanded() &&
+        !fn_801B67C4().expired()) {
         fn_8034DF48(10, fn_801B67C4().lock()->GetUserID());
     }
     if (m_charaColli->HitDeadSurface()) {
@@ -399,23 +397,23 @@ void AirSaucer::Update(float dt) {
     }
 
     m_acceleration.Clear();
-    field_0x10C.Clear();
+    m_input.Clear();
     field_0x64 = m_position;
-    field_0x144.Reset(4);
-    field_0x144.Reset(5);
+    m_moveFlags.Reset(FLAG_JUMP_REQUEST);
+    m_moveFlags.Reset(FLAG_BOOST_REQUEST);
 }
 
 void AirSaucer::fn_801B62C4(const boost::weak_ptr<CharInfo> &character) {
     TVehicleBase::fn_801B62C4(character);
-    field_0x160.Stop();
-    field_0x160 = PlayLoopFollowing(0x2043, &m_position, this);
-    fn_801B115C();
+    m_flyingSound.Stop();
+    m_flyingSound = PlayLoopFollowing(0x2043, &m_position, this);
+    CreateMountedProbe();
 }
 
 void AirSaucer::fn_801B6254() {
     TVehicleBase::fn_801B6254();
-    field_0x160.Stop();
-    fn_801B12EC();
+    m_flyingSound.Stop();
+    CreateIdleProbes();
 }
 
 void AirSaucer::fn_801B6220() {
@@ -432,42 +430,42 @@ bool AirSaucer::fn_801B6214() {
 
 void AirSaucer::fn_801B6210() {
     m_model->fn_80063154();
-    field_0xD0.fn_801B4C4C();
+    m_vehicleAttack.fn_801B4C4C();
 }
 
 void AirSaucer::fn_801B620C() {
     m_model->fn_80063130();
-    field_0xD0.fn_801B4CA0();
+    m_vehicleAttack.fn_801B4CA0();
 }
 
 void AirSaucer::SetMaterialParam(const MaterialParam *parameters) {
     m_model->SetMaterialParam(parameters);
 }
 
-void AirSaucer::fn_801B12EC() {
+void AirSaucer::CreateIdleProbes() {
     ResourceManager *resources = ResourceManager::Instance();
 
     void *collision = resources->GetData(RESOURCE_VEHICLE, 0x51);
 
     fn_801B641C(collision);
     fn_801B64B8(resources->GetData(RESOURCE_VEHICLE, 0x52));
-    field_0xD0.fn_801B4CF4();
-    field_0xD0.fn_801B4D60();
+    m_vehicleAttack.fn_801B4CF4();
+    m_vehicleAttack.fn_801B4D60();
 }
 
-void AirSaucer::fn_801B115C() {
+void AirSaucer::CreateMountedProbe() {
     UnkWorld_80021B08 *world = WorldSingleton::Instance();
     boost::shared_ptr<CharaColliBase> probe =
-        world->fn_800C7DEC(GetSelf(), 0.51f + lbl_805EF7A8, 0x302, 2, 0, g_zeroVector);
+        world->fn_800C7DEC(GetSelf(), 0.51f + s_saucerRideHeight, 0x302, 2, 0, g_zeroVector);
 
     fn_801B6470(probe);
     fn_801B63D4(boost::shared_ptr<CharaColliBase>());
-    field_0xD0.fn_801B4DAC(probe);
-    field_0xD0.fn_801B4D18(boost::bind(&AirSaucer::fn_801AF750, this, _1));
+    m_vehicleAttack.fn_801B4DAC(probe);
+    m_vehicleAttack.fn_801B4D18(boost::bind(&AirSaucer::OnDamage, this, _1));
 }
 
-void AirSaucer::fn_801B0E8C(float dt) {
-    if (!field_0x144.Test(3)) {
+void AirSaucer::MoveWithCollision(float dt) {
+    if (!m_moveFlags.Test(FLAG_SKIP_COLLISION_MOVE)) {
         Vector3 movement = m_position - field_0x64;
         Vector3 position = field_0x64;
 
@@ -479,7 +477,7 @@ void AirSaucer::fn_801B0E8C(float dt) {
     }
 }
 
-void AirSaucer::fn_801B0CD4(CharaColliMoveArgs &args) {
+void AirSaucer::OnMoveWithSurface(CharaColliMoveArgs &args) {
     /* The transform from the old pose (m_prevPose) to the new pose (m_currentPose): the saucer
      * (args.m_owner) moves and turns with the surface it rides. */
     Matrix34 matrix;
@@ -493,7 +491,7 @@ void AirSaucer::fn_801B0CD4(CharaColliMoveArgs &args) {
     args.m_owner->m_position = matrix * args.m_owner->m_position;
     args.m_owner->m_rotation.y += args.m_currentPose.m_rotation.y - args.m_prevPose.m_rotation.y;
 
-    if (field_0x144.Test(3)) {
+    if (m_moveFlags.Test(FLAG_SKIP_COLLISION_MOVE)) {
         field_0x64 = m_position;
     } else {
         Vector3 movement = m_position - field_0x64;
@@ -509,7 +507,7 @@ void AirSaucer::fn_801B0CD4(CharaColliMoveArgs &args) {
     }
 }
 
-void AirSaucer::fn_801B0B64(float dt) {
+void AirSaucer::IntegrateMotion(float dt) {
     float push;
     float damping;
     float verticalDamping;
@@ -527,61 +525,61 @@ void AirSaucer::fn_801B0B64(float dt) {
         verticalDamping = 1.0f;
     }
 
-    if (field_0x144.Test(0)) {
-        m_acceleration += field_0xDC * push;
+    if (m_moveFlags.Test(FLAG_APPLY_GRAVITY)) {
+        m_acceleration += m_up * push;
     }
-    m_acceleration += field_0x10C * acceleration;
+    m_acceleration += m_input * acceleration;
 
-    /* Split the velocity and the acceleration into their parts along field_0xDC and across it,
+    /* Split the velocity and the acceleration into their parts along m_up and across it,
      * and advance each pair with its own damping. */
     Vector3 velocityAcross;
     Vector3 velocityAlong;
     Vector3 accelerationAcross;
     Vector3 accelerationAlong;
-    SplitVector(&velocityAlong, &velocityAcross, m_velocity, field_0xDC);
-    SplitVector(&accelerationAlong, &accelerationAcross, m_acceleration, field_0xDC);
+    SplitVector(&velocityAlong, &velocityAcross, m_velocity, m_up);
+    SplitVector(&accelerationAlong, &accelerationAcross, m_acceleration, m_up);
     IntegrateDampedMotion(&m_position, &velocityAcross, accelerationAcross, damping, dt);
     IntegrateDampedMotion(&m_position, &velocityAlong, accelerationAlong, verticalDamping, dt);
     m_velocity = velocityAcross + velocityAlong;
 }
 
-void AirSaucer::fn_801B0910(float dt) {
-    field_0x148 += fn_801B6108() * dt;
+void AirSaucer::UpdateTiltTarget(float dt) {
+    m_tiltTarget += fn_801B6108() * dt;
 
     float target = 0.96875f * (1.0f - m_velocity.Length() / 100.0f);
-    if (!IsNearZero(field_0x10C) && target > field_0x154) {
-        target = field_0x154;
+    if (!IsNearZero(m_input) && target > m_turnDamping) {
+        target = m_turnDamping;
     }
 
     static const float kMaxBlend = 0.96875f;
-    field_0x154 += 0.1f * (target - field_0x154);
-    field_0x154 = Clamp(field_0x154, 0.0f, kMaxBlend);
+    m_turnDamping += 0.1f * (target - m_turnDamping);
+    m_turnDamping = Clamp(m_turnDamping, 0.0f, kMaxBlend);
 
     Vector3 goal = m_position + Vector3(0.0f, 5.0f, 0.0f) + m_velocity * 0.0078125f;
-    float blend = (1.0f - field_0x154) * (60.0f * dt);
+    float blend = (1.0f - m_turnDamping) * (60.0f * dt);
     blend = Clamp(blend, 0.0f, 1.0f);
-    field_0x148 += (goal - field_0x148) * blend;
+    m_tiltTarget += (goal - m_tiltTarget) * blend;
 
-    float height = Dot(goal - field_0x148, Vector3(0.0f, 1.0f, 0.0f));
+    float height = Dot(goal - m_tiltTarget, Vector3(0.0f, 1.0f, 0.0f));
     if (height > 2.0f) {
-        field_0x148 += Vector3(0.0f, 1.0f, 0.0f) * (height - 2.0f);
+        m_tiltTarget += Vector3(0.0f, 1.0f, 0.0f) * (height - 2.0f);
     } else if (height < -2.0f) {
-        field_0x148 += Vector3(0.0f, 1.0f, 0.0f) * (2.0f + height);
+        m_tiltTarget += Vector3(0.0f, 1.0f, 0.0f) * (2.0f + height);
     }
 }
 
-void AirSaucer::fn_801B073C(float dt, const Vector3 *input) {
+void AirSaucer::TurnTowardInput(float dt, const Vector3 *input) {
     if (IsNearZero(*input)) {
         return;
     }
 
     UnkRotation2 angles = ZAxisToAngles(-*input);
     float turn = dt * DegreesToRadians(250.0f);
-    float rate = turn / std::fabs(NormalizeAngle(field_0x118.y - angles.y));
-    rate *= 1.0f - field_0x154;
+    float rate = turn / std::fabs(NormalizeAngle(m_baseRotation.y - angles.y));
+    rate *= 1.0f - m_turnDamping;
     rate = Clamp(rate, 0.0f, 0.1f);
-    field_0x118.y = LerpAngle(field_0x118.y, angles.y, rate);
-    field_0x118.y = NormalizeAngle(field_0x118.y);
+    m_baseRotation.y = LerpAngle(m_baseRotation.y, angles.y, rate);
+    m_baseRotation.y = NormalizeAngle(m_baseRotation.y);
 
     if (!fn_801B67C4().expired()) {
         boost::shared_ptr<CharInfo> rider(fn_801B67C4().lock());
@@ -594,11 +592,11 @@ void AirSaucer::fn_801B073C(float dt, const Vector3 *input) {
     }
 }
 
-void AirSaucer::fn_801B05FC(float dt) {
+void AirSaucer::UpdateBodyTilt(float dt) {
     Vector3 up;
     Vector3 towardsTarget;
     up = Vector3(0.0f, 5.0f, 0.0f).Normalized();
-    towardsTarget = (field_0x148 - m_position).Normalized();
+    towardsTarget = (m_tiltTarget - m_position).Normalized();
     Vector3 axis = Cross(up, towardsTarget).Normalized();
 
     Quat target;
@@ -611,10 +609,10 @@ void AirSaucer::fn_801B05FC(float dt) {
 
     float rate = 15.0f * dt;
     rate = Min(rate, 1.0f);
-    field_0x124 = Quat::Slerp(field_0x124, target, rate);
+    m_bodyTilt = Quat::Slerp(m_bodyTilt, target, rate);
 }
 
-void AirSaucer::fn_801B04AC(float dt) {
+void AirSaucer::UpdateGroundTilt(float dt) {
     Vector3 up;
     Vector3 normal;
     up = Vector3(0.0f, 1.0f, 0.0f);
@@ -635,12 +633,12 @@ void AirSaucer::fn_801B04AC(float dt) {
 
     float rate = 7.5f * dt;
     rate = Min(rate, 1.0f);
-    field_0x134 = Quat::Slerp(field_0x134, target, rate);
+    m_groundTilt = Quat::Slerp(m_groundTilt, target, rate);
 }
 
-bool AirSaucer::fn_801B03A8(float dt) {
-    if (field_0x104 >= 0.0f) {
-        field_0x104 -= dt;
+bool AirSaucer::TryStartGrind(float dt) {
+    if (m_grindWaitTimer >= 0.0f) {
+        m_grindWaitTimer -= dt;
         return false;
     }
     if (m_pathFollower.AttachNearest(&m_position, &m_velocity)) {
@@ -655,12 +653,12 @@ bool AirSaucer::fn_801B03A8(float dt) {
         if (Dot(m_velocity, normal) > 0.01f) {
             return false;
         }
-        return !(offset.LengthSquared() > lbl_805EF7AC * lbl_805EF7AC);
+        return !(offset.LengthSquared() > s_grindAttachDistance * s_grindAttachDistance);
     }
     return false;
 }
 
-void AirSaucer::fn_801B0154(float dt) {
+void AirSaucer::UpdateGrindPose(float dt) {
     bool settled = true;
     Vector3 point;
     Vector3 forward;
@@ -668,85 +666,85 @@ void AirSaucer::fn_801B0154(float dt) {
     m_pathFollower.GetPose(&point, &forward, &normal);
 
     float maxTurn = dt * DegreesToRadians(360.0f);
-    field_0xF4 = fn_801B29C4(field_0xF4, normal, maxTurn);
-    field_0xE8 = fn_801B29C4(field_0xE8, forward, maxTurn);
-    Vector3 side = Cross(field_0xE8, field_0xF4);
-    field_0xF4.Normalize();
-    field_0xE8 = Cross(field_0xF4, side).Normalized();
+    m_railUp = TurnToward(m_railUp, normal, maxTurn);
+    m_railForward = TurnToward(m_railForward, forward, maxTurn);
+    Vector3 side = Cross(m_railForward, m_railUp);
+    m_railUp.Normalize();
+    m_railForward = Cross(m_railUp, side).Normalized();
 
-    point += field_0xF4 * lbl_805EF7A8;
+    point += m_railUp * s_saucerRideHeight;
     m_position = point;
 
-    float timer = field_0x108;
+    float timer = m_grindHopTimer;
     if (timer > 0.0f) {
-        m_position = GetParabolaPosition(point, point, field_0xF4 * -100.0f, timer / 0.5f);
-        field_0x108 -= dt;
-        if (field_0x108 <= 0.0f) {
-            field_0x108 = 0.0f;
+        m_position = GetParabolaPosition(point, point, m_railUp * -100.0f, timer / 0.5f);
+        m_grindHopTimer -= dt;
+        if (m_grindHopTimer <= 0.0f) {
+            m_grindHopTimer = 0.0f;
         }
         settled = false;
     }
-    m_rotation = ForwardUpToRotationZXY(field_0xE8, field_0xF4);
+    m_rotation = ForwardUpToRotationZXY(m_railForward, m_railUp);
 
     if (settled) {
-        if (!field_0x144.Test(2)) {
-            field_0x144.Set(2);
+        if (!m_moveFlags.Test(FLAG_GRIND_SETTLED)) {
+            m_moveFlags.Set(FLAG_GRIND_SETTLED);
             if (!fn_801B67C4().expired()) {
                 fn_8034DF48(10, fn_801B67C4().lock()->GetUserID());
             }
         }
     } else {
-        field_0x144.Reset(2);
+        m_moveFlags.Reset(FLAG_GRIND_SETTLED);
     }
 }
 
-void AirSaucer::fn_801B006C(float dt) {
-    float slope = Dot(Vector3(0.0f, 1.0f, 0.0f), field_0xE8);
+void AirSaucer::UpdateGrindSpeed(float dt) {
+    float slope = Dot(Vector3(0.0f, 1.0f, 0.0f), m_railForward);
     if (slope >= 0.0f) {
-        field_0x100 -= dt * (100.0f * slope);
+        m_grindSpeed -= dt * (100.0f * slope);
     } else {
-        field_0x100 -= dt * (40.0f * slope);
+        m_grindSpeed -= dt * (40.0f * slope);
     }
 
-    if (field_0x100 > 360.0f) {
-        field_0x100 -= 100.0f * dt;
-        field_0x100 = field_0x100 > 360.0f ? field_0x100 : 360.0f;
+    if (m_grindSpeed > 360.0f) {
+        m_grindSpeed -= 100.0f * dt;
+        m_grindSpeed = m_grindSpeed > 360.0f ? m_grindSpeed : 360.0f;
     }
-    field_0x100 = field_0x100 > 10.0f ? field_0x100 : 10.0f;
+    m_grindSpeed = m_grindSpeed > 10.0f ? m_grindSpeed : 10.0f;
 }
 
-bool AirSaucer::fn_801B0014(float dt) {
+bool AirSaucer::SlowWhenIdle(float dt) {
     if (fn_801B67C4().expired() && m_charaColli->IsOnGround()) {
         m_velocity *= 0.7f;
     }
     return false;
 }
 
-void AirSaucer::fn_801AFF80() {
+void AirSaucer::CreateModel() {
     if (m_model != 0) {
         ReleaseModel();
     }
-    m_model = new WeaponModel(RESOURCE_VEHICLE, &lbl_804CD0C8);
+    m_model = new WeaponModel(RESOURCE_VEHICLE, &s_saucerModelDesc);
     if (field_0x74 != 0) {
         static_cast<Effect *>(field_0x74)->SetMatrix(m_model->GetFrameMatrix(0));
     }
 }
 
-void AirSaucer::fn_801AFB50() {
-    m_attack = fn_801C08F0(GetSelf(), boost::bind(&AirSaucer::fn_801AF940, this, _1),
-                           boost::bind(&AirSaucer::fn_801AF8E8, this, _1));
+void AirSaucer::CreateSweepAttack() {
+    m_attack = fn_801C08F0(GetSelf(), boost::bind(&AirSaucer::OnHitBefore, this, _1),
+                           boost::bind(&AirSaucer::OnHitAfter, this, _1));
 }
 
-void AirSaucer::fn_801AFA1C(float damage, const Vector3 *position, const Vector3 *direction) {
+void AirSaucer::ApplyDamage(float damage, const Vector3 *position, const Vector3 *direction) {
     int vibration = -1;
 
     if (damage >= 1.0f) {
         /* position must be non-null (unchecked, inferred precondition): LaunchEffectAtDirection
          * takes it by reference. */
         LaunchEffectAtDirection(EFFECT_LAUNCHER_COMMON, *position, direction, 0x17, 0);
-        if (field_0x15C <= 0.0f) {
+        if (m_damageTimer <= 0.0f) {
             fn_801B6510(-std::floor(damage));
-            field_0x15C = 2.0f;
+            m_damageTimer = 2.0f;
             AudioManager::Instance()->Play(0x2048, &m_position, 0, SE_OPTION_POSITION);
             vibration = 4;
         }
@@ -759,7 +757,7 @@ void AirSaucer::fn_801AFA1C(float damage, const Vector3 *position, const Vector3
     }
 }
 
-void AirSaucer::fn_801AF940(AttackCallbackParam &param) {
+void AirSaucer::OnHitBefore(AttackCallbackParam &param) {
     static const float kMaxDamage = 2.0f;
     float speed = m_velocity.Length();
     /* The original stores the zero before the quotient replaces it (USA (GUPE8P) 0x801AF974): the
@@ -782,11 +780,11 @@ void AirSaucer::fn_801AF940(AttackCallbackParam &param) {
     param.m_damage = std::floor(param.m_damage);
 }
 
-/* Case 3, which fn_801AF750 stores when fn_801B64F8 returns 0 or less, changes nothing. The
+/* Case 3, which OnDamage stores when fn_801B64F8 returns 0 or less, changes nothing. The
  * compiler tests the value between the two cases first (USA (GUPE8P) 0x801AF8FC) and leaves a jump
  * for the values from 3 upwards that nothing reaches (0x801AF914). The PS2 release (SLUS-21261)
  * compares with 3 and with 1 (0x419764, 0x419770). */
-void AirSaucer::fn_801AF8E8(AttackCallbackParam &param) {
+void AirSaucer::OnHitAfter(AttackCallbackParam &param) {
     float damage = 1.0f;
 
     switch (param.field_0x54) {
@@ -799,11 +797,11 @@ void AirSaucer::fn_801AF8E8(AttackCallbackParam &param) {
     /* The payload is the hit normal that fn_801B6348 passes. */
     const Vector3 *normal = static_cast<const Vector3 *>(param.field_0x58);
     if (normal != 0) {
-        fn_801AF7B8(damage, &param.field_0x18, normal);
+        ApplyCrashDamage(damage, &param.field_0x18, normal);
     }
 }
 
-void AirSaucer::fn_801AF7B8(float damage, const Vector3 *position, const Vector3 *normal) {
+void AirSaucer::ApplyCrashDamage(float damage, const Vector3 *position, const Vector3 *normal) {
     if (std::fabs(Dot(*normal, Vector3(0.0f, 1.0f, 0.0f))) > 0.087f) {
         return;
     }
@@ -816,7 +814,7 @@ void AirSaucer::fn_801AF7B8(float damage, const Vector3 *position, const Vector3
 
     static const float kMaxSpeedFactor = 3.0f;
     float speed = m_velocity.Length();
-    /* Stored as zero first, as in fn_801AF940 (USA (GUPE8P) 0x801AF874). */
+    /* Stored as zero first, as in OnHitBefore (USA (GUPE8P) 0x801AF874). */
     float speedFactor = 0.0f;
     speedFactor = speed / 200.0f;
     speedFactor = Min(speedFactor, kMaxSpeedFactor);
@@ -828,11 +826,11 @@ void AirSaucer::fn_801AF7B8(float damage, const Vector3 *position, const Vector3
     } else {
         damage *= facing;
     }
-    fn_801AFA1C(damage, position, normal);
+    ApplyDamage(damage, position, normal);
 }
 
-void AirSaucer::fn_801AF750(AttackCallbackParam &param) {
-    fn_801AFA1C(param.m_damage, &param.field_0x18, &param.field_0x24);
+void AirSaucer::OnDamage(AttackCallbackParam &param) {
+    ApplyDamage(param.m_damage, &param.field_0x18, &param.field_0x24);
     if (fn_801B64F8() <= 0.0f) {
         param.field_0x54 = 3;
     } else {

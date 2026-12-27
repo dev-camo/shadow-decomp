@@ -64,10 +64,10 @@ void SetRotationMatrix(Matrix34 *matrix, const UnkRotation3 *rotation, RotateOrd
  * Matrix34::Translation's result from the statement before, which is where this compiler puts the
  * temporary of a later statement. */
 Matrix34 GetRotatedMatrix(const Matrix34 &matrix, const UnkRotation3 *rotation, RotateOrder order);
-/* Returns the matrix multiplied by the inverse of the rotation. The result by value is inferred, as
- * for GetRotatedMatrix: Vehicle::AirSaucer::fn_801B0CD4 (USA (GUPE8P) 0x801B0D34) passes a stack
- * slot below the slots of the two matrix temporaries before it and copies it with Matrix34::Copy
- * (0x801B0D40). */
+/* Returns the matrix multiplied by the inverse rotation. As for GetRotatedMatrix, the return
+ * by value is inferred. Vehicle::AirSaucer::OnMoveWithSurface (USA (GUPE8P) 0x801B0D34) passes
+ * a stack slot below its two earlier matrix temporaries and copies the result with
+ * Matrix34::Copy at 0x801B0D40. */
 Matrix34 GetInverseRotatedMatrix(const Matrix34 *matrix, const UnkRotation3 *rotation,
                                  RotateOrder order);
 /* Returns the vector turned by the rotation. The reference is inferred (the code is that of a
