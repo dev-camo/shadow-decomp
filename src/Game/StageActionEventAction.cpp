@@ -64,6 +64,6 @@ EventAction::~EventAction() {
     g_gameState.displayFlags.isShown[0] = m_savedIsShown;
 }
 
-void EventAction::fn_8017458C() {}
+void EventAction::Update() {}
 
 } // namespace StageAction

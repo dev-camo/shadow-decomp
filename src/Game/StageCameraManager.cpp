@@ -16,7 +16,7 @@
 #include "Game/GameState.h"
 #include "Game/NearZero.h"
 #include "Game/UnkManager_80009548.h"
-#include "Game/UnkManager_80074470.h"
+#include "Game/StageActionManager.h"
 #include "Game/fn_801C88A8.h"
 #include "Game/fn_801CF36C.h"
 #include "Game/fn_801CF520.h"
@@ -50,8 +50,7 @@ class UnkStageCameraImpl_801CBB30 {
         STATE_TRIGGER = 2,
         /* The external camera request in front of m_requests. */
         STATE_EXTERNAL = 3,
-        /* The camera that is used while StageAction::DeadAction runs (action 9 of
-         * UnkManager_80074470). */
+        /* The camera that is used while StageAction::DeadAction runs. */
         STATE_DEAD = 4
     };
 
@@ -283,7 +282,7 @@ void UnkStageCameraImpl_801CBB30::RemoveRequest(boost::shared_ptr<ExternalCamera
 }
 
 void UnkStageCameraImpl_801CBB30::UpdateFlags() {
-    if (UnkManager_80074470::Instance()->field_0x8 == StageAction::Dead) {
+    if (StageActionManager::Instance()->m_actionId == StageAction::Dead) {
         if (m_state != STATE_DEAD) {
             m_flags.Set(4);
             SetState(STATE_DEAD, 0, 0);

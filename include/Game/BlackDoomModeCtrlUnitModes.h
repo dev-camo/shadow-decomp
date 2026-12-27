@@ -435,7 +435,7 @@ class BlackDoomModeCtrlUnit_DEATH : public BlackDoomCtrlUnit {
 
     /* Never assigned in retail; the destructor locks and stops it if set (name inferred). */
     /* 0x0C */ boost::weak_ptr<Effect::System::EffectElement> m_effect;
-    /* Update sets it when it calls fn_80175EEC, and does not call it again while it is set (name
+    /* Update sets it when it requests StageAction::Goal, and requests nothing while it is set (name
      * inferred). */
     /* 0x14 */ u8 m_goalRequested;
 };

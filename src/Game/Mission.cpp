@@ -4,7 +4,7 @@
 #include "Game/Mission.h"
 #include "Game/CsdOneShot.h"
 #include "Game/GameState.h"
-#include "Game/UnkManager_80074470.h"
+#include "Game/StageActionManager.h"
 #include "Game/MissionManager.h"
 #include "Game/AudioManager.h"
 #include <cstdio>
@@ -92,14 +92,14 @@ void Mission::fn_8016B0AC() {
 }
 
 void Mission::fn_8016B058() {
-    if (UnkManager_80074470::Instance()->field_0x8 != StageAction::Dead) {
+    if (StageActionManager::Instance()->m_actionId != StageAction::Dead) {
         field_0x18.OnEvent(1);
-        UnkManager_80074470::Instance()->fn_80175EEC(StageAction::Goal, false);
+        StageActionManager::Instance()->ChangeEntry(StageAction::Goal, false);
     }
 }
 
 void Mission::fn_8016AF4C() {
-    if (UnkManager_80074470::Instance()->field_0x8 == StageAction::Dead) {
+    if (StageActionManager::Instance()->m_actionId == StageAction::Dead) {
         return;
     }
 

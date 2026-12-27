@@ -11,7 +11,7 @@
 #include "Game/PlayerWeaponBase.h"
 #include "Game/SoundBase.h"
 #include "Game/GameState.h"
-#include "Game/UnkManager_80074470.h"
+#include "Game/StageActionManager.h"
 
 namespace Player {
 namespace Behavior {
@@ -92,10 +92,10 @@ void Dead::OnCommand(CharCommand *command) {
 
 void Dead::Update(float) {
     if (!m_requested) {
-        UnkManager_80074470 *manager = UnkManager_80074470::Instance();
-        if (manager->field_0x8 == StageAction::Play && manager->m_entry == StageAction::None) {
+        StageActionManager *manager = StageActionManager::Instance();
+        if (manager->m_actionId == StageAction::Play && manager->m_entry == StageAction::None) {
             m_requested = true;
-            manager->fn_80175EEC(StageAction::Dead, false);
+            manager->ChangeEntry(StageAction::Dead, false);
         }
     }
     m_player->UpdatePosition();

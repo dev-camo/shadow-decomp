@@ -22,7 +22,7 @@
 #include "Game/UnkManager_80009548.h"
 #include "Game/TTextureChangeManager.h"
 #include "Game/PlayerManager.h"
-#include "Game/UnkManager_80074470.h"
+#include "Game/StageActionManager.h"
 #include "Game/StageStatus.h"
 #include "Game/UnkManager_80109D64.h"
 #include "Game/ResourceManager.h"
@@ -290,12 +290,12 @@ bool BossCtrlUnit_CheckEvent::Update(float arg) {
         return false;
     }
     if (m_param->field_0x1A != 0) {
-        if (UnkManager_80074470::Instance()->field_0x8 != StageAction::Play) {
-            UnkManager_80074470::Instance()->fn_80175EEC(StageAction::Play, false);
+        if (StageActionManager::Instance()->m_actionId != StageAction::Play) {
+            StageActionManager::Instance()->ChangeEntry(StageAction::Play, false);
         }
         m_param->field_0x28 += arg;
-    } else if (UnkManager_80074470::Instance()->field_0x8 == StageAction::Play) {
-        UnkManager_80074470::Instance()->fn_80175EEC(StageAction::Event, false);
+    } else if (StageActionManager::Instance()->m_actionId == StageAction::Play) {
+        StageActionManager::Instance()->ChangeEntry(StageAction::Event, false);
     }
     return false;
 }

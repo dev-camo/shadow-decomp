@@ -26,10 +26,10 @@ class ShowAction : public IAction {
      * g_gameState.displayFlags.isShown[0], and stops BGM via AudioManager::StopBGM.
      *
      * Draw-callback lifetime: binds raw `this` to m_layer->m_drawCallback before m_project is
-     * assigned and leaves m_sceneStarted uninitialized until the state-0 fn_8017458C() update sets
-     * it to false. The render layer must therefore not dispatch OnDraw until after both
-     * construction and the initial state-0 fn_8017458C() update complete (single-threaded game
-     * loop: action creation and update run before the frame's render pass). */
+     * assigned and leaves m_sceneStarted uninitialized until the Update() of state 0 sets it to
+     * false. The render layer must therefore not dispatch OnDraw until after both construction and
+     * the first Update(), that of state 0, complete (single-threaded game loop: action creation and
+     * update run before the frame's render pass). */
     ShowAction();
     /* Resumes sound (requires live sound manager), sets g_gameState.sequence.canSkipEvent, deletes
      * m_project, sets g_gameState.displayFlags.isShown[0], and starts "sng_stg0800.adx" via
@@ -47,8 +47,8 @@ class ShowAction : public IAction {
      * StageAction::Play. Requires live sound manager, non-null UnkObject_801723E0::Instance() (with
      * non-null field_0x0 immediately after StartEvent in states 0 and 1), non-null m_project,
      * non-null m_project->GetScene("Start") in state 3 when m_sceneStarted is true, and non-null
-     * UnkManager_80074470::Instance() in state 4. */
-    virtual void fn_8017458C(); /* 0x8034897C */
+     * StageActionManager::Instance() in state 4. */
+    virtual void Update(); /* 0x8034897C */
 
     /* Draws m_project when m_project is non-null and m_sceneStarted is set (name inferred). */
     void OnDraw(RednerDrawArgs &args); /* 0x8034893C */

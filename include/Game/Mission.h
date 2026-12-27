@@ -94,8 +94,7 @@ class Mission {
     void fn_8016AF4C();
     /* The mission is complete: the E3 2005 prototype prints "Mission Complete!!! MissionId:[%d]"
      * here (0x801B5540). Unless the running stage action is StageAction::Dead, passes 1 to the
-     * message manager's OnEvent, then StageAction::Goal and false to fn_80175EEC of
-     * UnkManager_80074470. */
+     * message manager's OnEvent and requests StageAction::Goal. */
     void fn_8016B058();
     /* Clear the words at 0xC and 0x10 and the bytes at 0x14 and 0x15 and rebuild the messages
      * (fn_8016B0AC), copy 0x10 and 0x15 back to 0xC and 0x14 and restore the messages

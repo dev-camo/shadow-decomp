@@ -9,7 +9,7 @@
 #include "Game/GameState.h"
 #include "Game/StageSequenceManager.h"
 #include "Game/PlayerManager.h"
-#include "Game/UnkManager_80074470.h"
+#include "Game/StageActionManager.h"
 #include "Game/UnkManager_80109D64.h"
 #include "Game/AudioManager.h"
 
@@ -45,7 +45,7 @@ FlashbackAction::~FlashbackAction() {
     msg->m_useCutsceneLayout = 0;
 }
 
-void FlashbackAction::fn_8017458C() {
+void FlashbackAction::Update() {
     switch (m_state) {
     case 0:
         if (UnkObject_801723E0::Instance()->field_0x0 != 0) {
@@ -56,10 +56,10 @@ void FlashbackAction::fn_8017458C() {
             if (m_entry->stageId == g_gameState.currentStage.stageId) {
                 m_state = 1;
             } else {
-                UnkManager_80074470::Instance()->fn_80175EEC(StageAction::End, true);
+                StageActionManager::Instance()->ChangeEntry(StageAction::End, true);
             }
         } else {
-            UnkManager_80074470::Instance()->fn_80175EEC(StageAction::End, true);
+            StageActionManager::Instance()->ChangeEntry(StageAction::End, true);
         }
         break;
     case 1:

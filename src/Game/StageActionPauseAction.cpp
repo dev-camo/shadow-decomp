@@ -15,6 +15,6 @@ PauseAction::~PauseAction() {
     AudioManager::Instance()->ReleasePause();
 }
 
-void PauseAction::fn_8017458C() {}
+void PauseAction::Update() {}
 
 } // namespace StageAction

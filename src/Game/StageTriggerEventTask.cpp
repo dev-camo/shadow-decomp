@@ -5,7 +5,7 @@
 #include "Game/FileManager.h"
 #include "Game/GameState.h"
 #include "Game/UnkManager_80044254.h"
-#include "Game/UnkManager_80074470.h"
+#include "Game/StageActionManager.h"
 #include "Game/UnkManager_80178678.h"
 #include "Game/EventMovieManager.h"
 #include "Game/Singleton.h"
@@ -20,14 +20,14 @@ StageTriggerEventTask::~StageTriggerEventTask() {}
 void StageTriggerEventTask::Update(float dt) {
     if (UnkObject_801723E0::Instance()->field_0x0 == 0) {
         if (field_0x28) {
-            UnkManager_80074470 *stageManager = UnkManager_80074470::Instance();
+            StageActionManager *stageManager = StageActionManager::Instance();
             stageManager->m_endMode = StageBase::EndMode::Exit;
-            UnkManager_80074470::Instance()->fn_80175EEC(StageAction::End, false);
+            StageActionManager::Instance()->ChangeEntry(StageAction::End, false);
             Finish();
         } else {
             TBlockManage *blockManager = TBlockManage::s_instances[0];
             if ((blockManager->m_loading | (blockManager->m_waitFrames != 0)) == 0) {
-                UnkManager_80074470::Instance()->fn_80175EEC(StageAction::Play, false);
+                StageActionManager::Instance()->ChangeEntry(StageAction::Play, false);
                 g_gameState.currentStage.isStartEventPending = false;
                 Finish();
             }
@@ -52,7 +52,7 @@ bool UnkManager_80178678::HasPreStageEvent() {
 bool UnkManager_80178678::StartEvent(EventMovieKind filter) {
     EventMovieEntry entry;
     if (EventMovieManager::Instance()->GetNext(&entry, filter, true)) {
-        UnkManager_80074470::Instance()->fn_80175EEC(StageAction::Event, false);
+        StageActionManager::Instance()->ChangeEntry(StageAction::Event, false);
         sprintf(s_eventPath, "event/event%04d_sceneA.one", entry.movie.eventId);
         FileManager *files = FileManager::Instance();
         if (files->m_exists(s_eventPath)) {

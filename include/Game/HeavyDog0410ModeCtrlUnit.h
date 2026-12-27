@@ -164,8 +164,8 @@ class HeavyDog0410ModeCtrlUnit_DESTROY : public HeavyDog0410CtrlUnit {
     /* Nothing in this file assigns it; the destructor requests a stop of the effect it refers to,
      * if any (name inferred). */
     /* 0x10 */ boost::weak_ptr<Effect::System::EffectElement> m_effect;
-    /* Update sets it when it calls fn_80175EEC, and does nothing more while it is set (name
-     * inferred). */
+    /* Update sets it when it requests StageAction::Goal, and does nothing more while it is set
+     * (name inferred). */
     /* 0x18 */ u8 m_goalRequested;
 };
 CHECK_SIZEOF(HeavyDog0410ModeCtrlUnit_DESTROY, 0x2C);

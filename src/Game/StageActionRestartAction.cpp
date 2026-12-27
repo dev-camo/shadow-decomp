@@ -14,7 +14,7 @@
 #include "Game/GameState.h"
 #include "Game/UnkManager_80044254.h"
 #include "Game/MissionManager.h"
-#include "Game/UnkManager_80074470.h"
+#include "Game/StageActionManager.h"
 #include "Game/StageStatus.h"
 #include "Game/UnkObject_800B74B4.h"
 #include "Game/SetManager.h"
@@ -31,8 +31,8 @@
 namespace StageAction {
 
 RestartAction::RestartAction() : m_state(0), m_timer(0) {
-    UnkManager_80074470 *mgr = UnkManager_80074470::Instance();
-    mgr->field_0x14 = 1;
+    StageActionManager *mgr = StageActionManager::Instance();
+    mgr->m_isLocked = true;
     fn_80173878(1.0f, 1, 1);
     g_gameState.currentStage.SetStopped(true);
     g_gameState.frameTime.play.scale = 0.0f;
@@ -40,13 +40,13 @@ RestartAction::RestartAction() : m_state(0), m_timer(0) {
 }
 
 RestartAction::~RestartAction() {
-    UnkManager_80074470 *mgr = UnkManager_80074470::Instance();
-    mgr->field_0x14 = 0;
+    StageActionManager *mgr = StageActionManager::Instance();
+    mgr->m_isLocked = false;
     g_gameState.frameTime.play.scale = 1.0f;
     g_gameState.clock.ResetStageTime();
 }
 
-void RestartAction::fn_8017458C() {
+void RestartAction::Update() {
     switch (m_state) {
     case 0:
         if (fn_80044E10() == UnkManager_80044254::STATE_COVERED) {
@@ -89,7 +89,7 @@ void RestartAction::fn_8017458C() {
     case 2:
         if (m_timer-- < 0) {
             new TStageInitalizeTask(TaskManager::Instance()->GetTaskRoot(TaskRoot::Scene), 2);
-            UnkManager_80074470::Instance()->fn_80175EEC(StageAction::Init, true);
+            StageActionManager::Instance()->ChangeEntry(StageAction::Init, true);
             SetManager::Instance()->Restart();
             MissionManager::Instance()->fn_8016DEF4();
             GadgetMultiTrigerManagerSingleton::Instance()->fn_80165D4C();
@@ -108,7 +108,7 @@ void RestartAction::fn_8017458C() {
     }
 }
 
-bool RestartAction::fn_8013D37C() {
+bool RestartAction::IsStageReset() {
     if (m_state == 2) {
         return true;
     }

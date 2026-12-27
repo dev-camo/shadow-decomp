@@ -30,7 +30,7 @@
 #include "Game/TVehicleCamera.h"
 #include "Game/TVehicleCar.h"
 #include "Game/GameState.h"
-#include "Game/UnkManager_80074470.h"
+#include "Game/StageActionManager.h"
 #include "Game/TBlockManage.h"
 #include "Game/UnkObject_80051734.h"
 #include "Game/AudioManager.h"
@@ -141,8 +141,8 @@ static bool fn_801B9CA8(TVehicleBase *vehicle, u32 mask, Vector3 *position, Vect
  * Revisit when the header is found. */
 class UnkStageActionManagerUser {
   public:
-    static UnkManager_80074470 *GetStageActionManager() {
-        return UnkManager_80074470::Instance();
+    static StageActionManager *GetStageActionManager() {
+        return StageActionManager::Instance();
     }
 };
 

@@ -242,8 +242,7 @@ CHECK_SIZEOF(BreakTime, 0x4);
 
 /* The boss is defeated (EggLastMech::CheckDefeated): plays EVENT_END, then waits until the camera
  * motion has less than 180 frames (3 seconds, at 60 frames per second) left, calls
- * EggLastMechSlotDisp2D::UnloadProject and passes StageAction::Goal to the manager's
- * fn_80175EEC. */
+ * EggLastMechSlotDisp2D::UnloadProject and requests StageAction::Goal. */
 class End : public EggLastMechAIStateBase {
   public:
     static End *Instance();

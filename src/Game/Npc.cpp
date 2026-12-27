@@ -2,9 +2,9 @@
  * 0x800735D0..0x800746E0). Definitions are in reverse address order (deferred inlining emits
  * functions last-defined first). */
 /* Matching workaround: nothing in this file uses the first header. The file's .sbss has the first
- * copy of its class's instance pointer (USA 0x805EE340), directly behind that of
- * UnkManager_80074470 (0x805EE33C); the compiler lays them out in the reverse of the order in which
- * the headers bring them. Revisit if a header that brings it is found. */
+ * copy of its class's instance pointer (USA 0x805EE340), directly behind that of StageActionManager
+ * (0x805EE33C); the compiler lays them out in the reverse of the order in which the headers bring
+ * them. Revisit if a header that brings it is found. */
 #include "Game/SaveCycleCardTaskOwner.h"
 #include "Game/Npc.h"
 #include "Game/Mission.h"
@@ -14,7 +14,7 @@
 #include "Game/GameState.h"
 #include "Game/MissionManager.h"
 #include "Game/PlayerManager.h"
-#include "Game/UnkManager_80074470.h"
+#include "Game/StageActionManager.h"
 #include "Game/NpcMessage.h"
 #include "Game/Geometry.h"
 #include "boost/shared_ptr.hpp"
@@ -86,7 +86,7 @@ bool NpcImpl::CanMeet(const boost::shared_ptr<PlayerBase> &self,
         !self->m_executer->IsBehavior(Behavior::Type::Ground)) {
         return false;
     }
-    if (UnkManager_80074470::Instance()->field_0x8 != StageAction::Play) {
+    if (StageActionManager::Instance()->m_actionId != StageAction::Play) {
         return false;
     }
     return true;

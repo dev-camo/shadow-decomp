@@ -16,7 +16,7 @@
 #include "Game/CharInfo.h"
 #include "Game/DebugMissionClearCollision.h"
 #include "Game/GadgetTypeInfo.h"
-#include "Game/UnkManager_80074470.h"
+#include "Game/StageActionManager.h"
 #include "Game/SwitchManager.h"
 #include "Game/CharaColliManager.h"
 #include "Game/Geometry.h"
@@ -227,7 +227,7 @@ void SetCollision::OnCollisionStart(ColliDetectArgs &args) {
 
 void SetCollision::OnCollisionGoal(ColliDetectArgs &args) {
     if (m_state == 2 && IsTouchedByPlayerOrNpc(args.m_hits)) {
-        UnkManager_80074470::Instance()->fn_80175EEC(StageAction::Goal, false);
+        StageActionManager::Instance()->ChangeEntry(StageAction::Goal, false);
         m_state = 3;
     }
 }

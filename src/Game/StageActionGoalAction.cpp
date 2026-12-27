@@ -15,7 +15,7 @@
 #include "Game/GameState.h"
 #include "Game/UnkManager_80044254.h"
 #include "Game/MissionManager.h"
-#include "Game/UnkManager_80074470.h"
+#include "Game/StageActionManager.h"
 #include "Game/CharacterResourceManager.h"
 #include "Game/StageStatus.h"
 #include "Game/UnkManager_80109D64.h"
@@ -58,8 +58,8 @@ GoalAction::GoalAction() {
     PlayerManager::Instance()->EndAwake();
     PlayerManager::Instance()->StopChaosControl();
     g_gameState.currentStage.SetStopped(true);
-    UnkManager_80074470 *mgr = UnkManager_80074470::Instance();
-    mgr->field_0x14 = 1;
+    StageActionManager *mgr = StageActionManager::Instance();
+    mgr->m_isLocked = true;
     AudioManager::Instance()->StopBGM();
     InitGoal();
     m_savedCanSkipEvent = g_gameState.sequence.canSkipEvent;
@@ -79,7 +79,7 @@ GoalAction::~GoalAction() {
     AudioManager::Instance()->StopAll();
 }
 
-void GoalAction::fn_8017458C() {
+void GoalAction::Update() {
     switch (m_state) {
     case 0:
         if (fn_80044E10() == UnkManager_80044254::STATE_COVERED) {
@@ -311,22 +311,22 @@ void GoalAction::fn_8017458C() {
     case 10:
         if (fn_80044E10() == UnkManager_80044254::STATE_COVERED) {
             if (g_gameState.currentStage.isBoss) {
-                UnkManager_80074470 *mgr = UnkManager_80074470::Instance();
+                StageActionManager *mgr = StageActionManager::Instance();
                 mgr->m_endMode = StageBase::EndMode::Clear;
             } else {
                 switch (m_missionType) {
                 case MISSION_DARK: {
-                    UnkManager_80074470 *mgr = UnkManager_80074470::Instance();
+                    StageActionManager *mgr = StageActionManager::Instance();
                     mgr->m_endMode = StageBase::EndMode::Dark;
                     break;
                 }
                 case MISSION_HERO: {
-                    UnkManager_80074470 *mgr = UnkManager_80074470::Instance();
+                    StageActionManager *mgr = StageActionManager::Instance();
                     mgr->m_endMode = StageBase::EndMode::Hero;
                     break;
                 }
                 case MISSION_NORMAL: {
-                    UnkManager_80074470 *mgr = UnkManager_80074470::Instance();
+                    StageActionManager *mgr = StageActionManager::Instance();
                     mgr->m_endMode = StageBase::EndMode::Normal;
                     break;
                 }
@@ -351,25 +351,25 @@ void GoalAction::fn_8017458C() {
                 case 0x2B:
                 case 0x2C:
                     if (g_gameState.sequence.mode == StageSequence::Manager::MODE_STORY) {
-                        UnkManager_80074470::Instance()->fn_80175EEC(StageAction::End, true);
+                        StageActionManager::Instance()->ChangeEntry(StageAction::End, true);
                     } else {
-                        UnkManager_80074470::Instance()->fn_80175EEC(StageAction::Save, true);
+                        StageActionManager::Instance()->ChangeEntry(StageAction::Save, true);
                     }
                     break;
                 case 0x1B:
                     if (g_gameState.sequence.isHardMode) {
-                        UnkManager_80074470::Instance()->fn_80175EEC(StageAction::End, true);
+                        StageActionManager::Instance()->ChangeEntry(StageAction::End, true);
                     } else {
-                        UnkManager_80074470::Instance()->fn_80175EEC(StageAction::Save, true);
+                        StageActionManager::Instance()->ChangeEntry(StageAction::Save, true);
                     }
                     break;
                 default:
-                    UnkManager_80074470::Instance()->fn_80175EEC(StageAction::Save, true);
+                    StageActionManager::Instance()->ChangeEntry(StageAction::Save, true);
                     break;
                 }
                 break;
             default:
-                UnkManager_80074470::Instance()->fn_80175EEC(StageAction::End, true);
+                StageActionManager::Instance()->ChangeEntry(StageAction::End, true);
                 break;
             }
         }
@@ -426,7 +426,7 @@ void GoalAction::SaveResult() {
             data->field_0x4[data->field_0x0] =
                 UnkObject_800B74B4::Instance()->FindRecord(-1)->field_0x1C[m_missionType][0];
             if (!g_gameState.currentStage.isBoss) {
-                data->lastEndMode = UnkManager_80074470::Instance()->m_endMode;
+                data->lastEndMode = StageActionManager::Instance()->m_endMode;
             }
             for (int i = 0; i < 0x14; ++i) {
                 if (g_gameState.sequence.metCharacters[i] != 0) {

@@ -10,7 +10,7 @@
 #include "Game/EffectElement.h"
 #include "Game/EffectManagerPJS.h"
 #include "Game/GameState.h"
-#include "Game/UnkManager_80074470.h"
+#include "Game/StageActionManager.h"
 #include "Game/UnkMotionEventPayload_802A5A20.h"
 #include "Game/AudioManager.h"
 #include "Game/Random.h"
@@ -54,7 +54,7 @@ bool BlackDoomModeCtrlUnit_DEATH::Update(float arg) {
         MotionRange range;
         stMtnGetRange(m_blackDoomParam->field_0x3C, 0, &range);
         if (range.currentFrame > range.endFrame - 60.0f) {
-            UnkManager_80074470::Instance()->fn_80175EEC(StageAction::Goal, false);
+            StageActionManager::Instance()->ChangeEntry(StageAction::Goal, false);
             m_goalRequested = 1;
         }
     }

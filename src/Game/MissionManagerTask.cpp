@@ -6,7 +6,7 @@
 #include "Game/UnkActor_800740E4.h"
 #include "Game/GameState.h"
 #include "Game/MissionManager.h"
-#include "Game/UnkManager_80074470.h"
+#include "Game/StageActionManager.h"
 #include "Game/UnkObject_800B74B4.h"
 #include "Game/NpcManage.h"
 #include <vector>
@@ -207,7 +207,7 @@ void MissionManager::fn_8016D9D8() {
             return;
         }
     }
-    UnkManager_80074470::Instance()->fn_80175EEC(StageAction::Timeup, false);
+    StageActionManager::Instance()->ChangeEntry(StageAction::Timeup, false);
 }
 
 void MissionManager::fn_8016D974(float dt) {

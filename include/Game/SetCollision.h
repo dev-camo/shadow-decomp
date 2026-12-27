@@ -79,9 +79,8 @@ class SetCollision : public Gadget {
     /* The callback for kind 2 ("Start"): in state 2, when a player or NPC touches the probe, turns
      * the switch of "Id" on and moves the gadget to state 3 (name inferred). */
     void OnCollisionStart(ColliDetectArgs &args);
-    /* The callback for kind 11 ("Goal"): in state 2, when a player or NPC touches the probe, passes
-     * StageAction::Goal and false to fn_80175EEC with UnkManager_80074470 and moves the gadget to
-     * state 3 (name inferred). */
+    /* The callback for kind 11 ("Goal"): in state 2, when a player or NPC touches the probe,
+     * requests StageAction::Goal and moves the gadget to state 3 (name inferred). */
     void OnCollisionGoal(ColliDetectArgs &args);
     /* The callback for kind 12 ("Off"): in state 2, when a player or NPC touches the probe, turns
      * the switch of "Id" off and moves the gadget to state 3 (name inferred). */

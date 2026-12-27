@@ -10,7 +10,7 @@
 #include "Game/TOneFile.h"
 #include "Game/AllocateMemory.h"
 #include "Game/GameState.h"
-#include "Game/UnkManager_80074470.h"
+#include "Game/StageActionManager.h"
 #include "Game/TGameDefaultParam.h"
 #include "Game/TPjsEventActionData.h"
 #include "Game/UnkManager_80170D8C.h"
@@ -71,8 +71,8 @@ bool UnkCenFile_80329514::Update(float time) {
                                                   .field_0xB4;
         break;
     default:
-        if (UnkManager_80074470::Instance()->field_0x8 == StageAction::Goal ||
-            UnkManager_80074470::Instance()->field_0x8 == StageAction::Result2P) {
+        if (StageActionManager::Instance()->m_actionId == StageAction::Goal ||
+            StageActionManager::Instance()->m_actionId == StageAction::Result2P) {
             if (g_gameState.sequence.isHardMode) {
                 TPjsEventActionData::s_basePosition =
                     TGameDefaultParam::Instance()

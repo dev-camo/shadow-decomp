@@ -13,7 +13,7 @@
 #include "Game/GameState.h"
 #include "Game/Render.h"
 #include "Game/UnkManager_80044254.h"
-#include "Game/UnkManager_80074470.h"
+#include "Game/StageActionManager.h"
 #include "Game/StageStatus.h"
 #include "Game/TBlockManage.h"
 #include "Game/TCsdSystem.h"
@@ -33,8 +33,8 @@ Result2PAction::Result2PAction() {
     PlayerManager::Instance()->EndAwake();
     g_gameState.currentStage.SetStopped(true);
     m_savedCanSkipEvent = g_gameState.sequence.canSkipEvent;
-    UnkManager_80074470 *mgr = UnkManager_80074470::Instance();
-    mgr->field_0x14 = 1;
+    StageActionManager *mgr = StageActionManager::Instance();
+    mgr->m_isLocked = true;
     m_layer = CreateRender(RenderLevelManager::Instance()->GetLevel(RenderLevel_SpriteFront));
     m_layer->m_drawCallback = RenderDrawCallback(boost::bind(&Result2PAction::OnDraw, this, _1));
     m_project = 0;
@@ -119,7 +119,7 @@ Result2PAction::~Result2PAction() {
     }
 }
 
-void Result2PAction::fn_8017458C() {
+void Result2PAction::Update() {
     RCPtr<CScene> scene;
     if (m_project != 0) {
         m_project->Update();
@@ -312,16 +312,16 @@ void Result2PAction::fn_8017458C() {
     case 11:
         if (fn_80044E10() == UnkManager_80044254::STATE_COVERED) {
             if (m_result == 0) {
-                UnkManager_80074470::Instance()->fn_80175EEC(StageAction::Restart, true);
+                StageActionManager::Instance()->ChangeEntry(StageAction::Restart, true);
             } else {
                 g_gameState.sequence.canSkipEvent = true;
                 UnkObject_801723E0::Instance()->RequestSkip();
                 if (m_result == 2) {
-                    UnkManager_80074470::Instance()->fn_80175EEC(StageAction::TryAgain, true);
+                    StageActionManager::Instance()->ChangeEntry(StageAction::TryAgain, true);
                 } else {
-                    UnkManager_80074470 *mgr = UnkManager_80074470::Instance();
+                    StageActionManager *mgr = StageActionManager::Instance();
                     mgr->m_endMode = StageBase::EndMode::Normal;
-                    UnkManager_80074470::Instance()->fn_80175EEC(StageAction::End, true);
+                    StageActionManager::Instance()->ChangeEntry(StageAction::End, true);
                 }
             }
         }

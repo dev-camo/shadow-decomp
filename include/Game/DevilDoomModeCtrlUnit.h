@@ -437,7 +437,8 @@ class DevilDoomModeCtrlUnit_DEATH : public DevilDoomCtrlUnit {
     virtual ~DevilDoomModeCtrlUnit_DEATH();
     virtual bool Update(float arg);
 
-    /* Update sets it when calling fn_80175EEC, and skips the call while set (name inferred). */
+    /* Update sets it when it requests StageAction::Goal, and requests nothing while it is set (name
+     * inferred). */
     /* 0x0C */ u8 m_goalRequested;
 };
 CHECK_SIZEOF(DevilDoomModeCtrlUnit_DEATH, 0x20);

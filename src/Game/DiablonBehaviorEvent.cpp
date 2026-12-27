@@ -17,7 +17,7 @@
 #include "Game/MetersToUnits.h"
 #include "Game/UnkActor_800740E4.h"
 #include "Game/BitSet.h"
-#include "Game/UnkManager_80074470.h"
+#include "Game/StageActionManager.h"
 #include "Game/fn_80169BB0.h"
 #include "Game/ResourceManager.h"
 #include "Game/PlayerUtility.h"
@@ -81,8 +81,8 @@ class Event : public BehaviorBase {
     /* 0x24 */ UnkCameraMotion_80012510 *m_motion;
     /* 0x28 */ float m_time;
     /* 0x2C */ float m_speed;
-    /* Bit 0 is set while the demo runs (Exit then calls fn_80175EEC with StageAction::Play); bit 1
-     * once EVENT_DEFEAT has sent its end signal (fn_80175EEC with StageAction::Goal). */
+    /* Bit 0 is set while the demo runs (Exit then requests StageAction::Play); bit 1 once
+     * EVENT_DEFEAT has sent its end signal (requested StageAction::Goal). */
     /* 0x30 */ BitSet32 m_flags;
     /* The index into s_events, from Initialize's InitializeArgsEvent. */
     /* 0x34 */ EventId m_eventId;
@@ -168,7 +168,7 @@ void Event::Exit(s32) {
     m_diablon->m_flags.Reset(Diablon::FLAG_PAUSE_DESIRE_SELECT);
     fn_801CEAD4(m_request);
     if (m_flags.Test(0)) {
-        UnkManager_80074470::Instance()->fn_80175EEC(StageAction::Play, false);
+        StageActionManager::Instance()->ChangeEntry(StageAction::Play, false);
     }
 }
 
@@ -184,7 +184,7 @@ void Event::Update(float dt) {
     case 1:
         m_timer -= dt;
         if (m_timer <= 0.0f) {
-            UnkManager_80074470::Instance()->fn_80175EEC(StageAction::Event, false);
+            StageActionManager::Instance()->ChangeEntry(StageAction::Event, false);
             m_flags.Set(0);
             PlaceCharacters();
             m_diablon->m_executer->SendAction(Parts::Action(s_events[m_eventId].m_action));
@@ -197,7 +197,7 @@ void Event::Update(float dt) {
         if (m_motion != 0 && !m_flags.Test(1) && m_eventId == EVENT_DEFEAT &&
             m_time >= m_motion->field_0x8 - 60.0f) {
             m_flags.Set(1);
-            UnkManager_80074470::Instance()->fn_80175EEC(StageAction::Goal, false);
+            StageActionManager::Instance()->ChangeEntry(StageAction::Goal, false);
         }
         if (m_motion == 0 || fn_80011B7C(m_motion, &m_time, &m_speed) != 0) {
             EndEvent();
@@ -268,7 +268,7 @@ void Event::EndEvent() {
     case EVENT_DEFEAT:
         if (!m_flags.Test(1)) {
             m_flags.Set(1);
-            UnkManager_80074470::Instance()->fn_80175EEC(StageAction::Goal, false);
+            StageActionManager::Instance()->ChangeEntry(StageAction::Goal, false);
         }
         break;
     }

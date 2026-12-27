@@ -19,7 +19,7 @@
 #include "Game/SetAdapter.h"
 #include "Game/GameState.h"
 #include "Game/UnkManager_80044254.h"
-#include "Game/UnkManager_80074470.h"
+#include "Game/StageActionManager.h"
 #include "Game/SaveMessageManager.h"
 #include "Game/TBlockManage.h"
 #include "Game/TPauseManager.h"
@@ -251,7 +251,7 @@ ManagerTask::~ManagerTask() {
         UnkWarpTable_80129504::Instance()->m_busy[m_comId] = WARP_STATE_IDLE;
     }
 
-    if (UnkManager_80074470::Instance()->field_0x8 != StageAction::Goal) {
+    if (StageActionManager::Instance()->m_actionId != StageAction::Goal) {
         /* Japan and PAL test the pads' messages here, USA the message manager's fade. */
 #if defined(VERSION_GUPE8P)
         if (Singleton<SaveMessageManager, CreateStatic<SaveMessageManager> >::Instance()

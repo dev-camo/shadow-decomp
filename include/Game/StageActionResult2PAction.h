@@ -20,17 +20,16 @@ namespace StageAction {
 
 class Result2PAction : public IAction {
   public:
-    /* Freezes players via PlayerManager::EndAwake, locks stage action requests, saves
-     * g_gameState.sequence.canSkipEvent, sets UnkManager_80074470::Instance()->field_0x14 = 1,
-     * registers OnDraw on a layer in RenderLevel_SpriteFront (requires
-     * RenderLevelManager::Instance() and the layer non-null), queues async loads of
-     * "csdFiles/2P_Result" texlist and GNCP data (requires FileManager::Instance() non-null), and
-     * resolves the 2P round outcome from player death states and ring counts (requires
-     * PlayerManager::Instance() and StageStatus::Instance() live).
+    /* Freezes players via PlayerManager::EndAwake, locks stage action requests
+     * (StageActionManager::m_isLocked), saves g_gameState.sequence.canSkipEvent, registers OnDraw
+     * on a layer in RenderLevel_SpriteFront (requires RenderLevelManager::Instance() and the layer
+     * non-null), queues async loads of "csdFiles/2P_Result" texlist and GNCP data (requires
+     * FileManager::Instance() non-null), and resolves the 2P round outcome from player death states
+     * and ring counts (requires PlayerManager::Instance() and StageStatus::Instance() live).
      *
      * Initial state contract: m_state and m_result are assigned only if both player CharInfo
      * handles (players 0 and 1) lock to non-null, so both players must be live at construction
-     * before the first fn_8017458C() update.
+     * before the first Update().
      *
      * Async-load ordering and ownership: both LoadAsync requests carry raw `this` in userData, and
      * the constructor clears each result slot (data, size, load-failed flag) immediately after
@@ -38,7 +37,7 @@ class Result2PAction : public IAction {
      * initialization, and must either finish while this action is live or be prevented from
      * dispatching after teardown begins. A rejected request leaves that buffer null with its
      * *LoadFailed flag false, while a null completion leaves that buffer null and sets its
-     * *LoadFailed flag; in either case fn_8017458C() keeps waiting for both buffers before creating
+     * *LoadFailed flag; in either case Update() keeps waiting for both buffers before creating
      * m_project.
      *
      * Draw-callback lifetime: binds raw `this` to m_layer->m_drawCallback before m_project is
@@ -62,7 +61,7 @@ class Result2PAction : public IAction {
      * StageAction::TryAgain on match end, StageAction::End on next round).
      *
      * Preconditions and original timer behavior: requires live sound manager, non-null
-     * PlayerManager::Instance(), UnkManager_80074470::Instance(), UnkObject_801723E0::Instance(), a
+     * PlayerManager::Instance(), StageActionManager::Instance(), UnkObject_801723E0::Instance(), a
      * live block manager in state 7, and valid "Result"/"TimeUp" scenes in m_project. When both
      * async buffers arrive, both `new CProject()` and `CreateTexList(0x2E525754)` must succeed
      * (both are dereferenced immediately without null checks). State 5 indexes
@@ -71,7 +70,7 @@ class Result2PAction : public IAction {
      * (state 0) and double-death (state 2) paths read and decrement m_timer before any assignment;
      * only states 4 (initialized to 1.0f in Result2PAction() on single-player death) and 9/10
      * (initialized to 3.8f in state 7) test m_timer < 0.0f to control a transition. */
-    virtual void fn_8017458C(); /* 0x803508EC */
+    virtual void Update(); /* 0x803508EC */
 
     /* Draws m_project when non-null (name inferred). */
     void OnDraw(RednerDrawArgs &args); /* 0x803508C0 */

@@ -7,7 +7,7 @@
 #include "Game/SharedConstants.h"
 #include "Game/GameState.h"
 #include "Game/Random.h"
-#include "Game/UnkManager_80074470.h"
+#include "Game/StageActionManager.h"
 #include "Game/StageStatus.h"
 #include "Game/SetControl.h"
 #include "Game/fn_801A4430.h"
@@ -113,12 +113,12 @@ Event *Event::Instance() {
     return &instance;
 }
 
-/* Starts event index: passes StageAction::Event to the manager's fn_80175EEC, records the event in
- * m_currentEvent and m_playedEvents, starts its motion, saves the boss's position and rotation, and
- * starts its first camera motion at the boss, or at the origin after moving the boss there and
- * clearing its vectors when the event does not keep the position (name inferred). */
+/* Starts event index: requests StageAction::Event, records the event in m_currentEvent and
+ * m_playedEvents, starts its motion, saves the boss's position and rotation, and starts its first
+ * camera motion at the boss, or at the origin after moving the boss there and clearing its vectors
+ * when the event does not keep the position (name inferred). */
 static void BeginEvent(EggLastMech *mech, EventId index) {
-    UnkManager_80074470::Instance()->fn_80175EEC(StageAction::Event, false);
+    StageActionManager::Instance()->ChangeEntry(StageAction::Event, false);
     mech->m_currentEvent = index;
     mech->m_playedEvents.Set(index);
     const EventInfo *event = &s_events[index];
@@ -136,8 +136,8 @@ static void BeginEvent(EggLastMech *mech, EventId index) {
     }
 }
 
-/* Ends the current event: puts the boss back where it was when the event moved it, ends the
- * camera motion and passes StageAction::Play to the manager's fn_80175EEC (name inferred). */
+/* Ends the current event: puts the boss back where it was when the event moved it, ends the camera
+ * motion and requests StageAction::Play (name inferred). */
 static void EndEvent(EggLastMech *mech) {
     const EventInfo *event = &s_events[mech->m_currentEvent];
     if (!event->keepPosition) {
@@ -145,7 +145,7 @@ static void EndEvent(EggLastMech *mech) {
         mech->m_rotation = s_savedRotation;
     }
     mech->GetCamera()->EndMotion();
-    UnkManager_80074470::Instance()->fn_80175EEC(StageAction::Play, false);
+    StageActionManager::Instance()->ChangeEntry(StageAction::Play, false);
 }
 
 /* Plays the current event's sound and shows its message (name inferred). */
@@ -254,7 +254,7 @@ void Start::Enter(EggLastMech *mech, std::intptr_t arg) {
 }
 
 void Start::Execute(EggLastMech *mech) {
-    if (UnkManager_80074470::Instance()->field_0x8 == StageAction::Play) {
+    if (StageActionManager::Instance()->m_actionId == StageAction::Play) {
         CreateCsdOneShot("csdFiles/BChara_EDealer", "bchara", "open");
         mech->ChangeState(Event::Instance(), EVENT_START);
         EggLastMech::ShowMessage(MESSAGE_CLEAR);
@@ -702,7 +702,7 @@ void End::Execute(EggLastMech *mech) {
     case 0:
         if (mech->GetCamera()->GetRemainingTime() < 180.0f) {
             EggLastMechSlotDisp2D::UnloadProject();
-            UnkManager_80074470::Instance()->fn_80175EEC(StageAction::Goal, false);
+            StageActionManager::Instance()->ChangeEntry(StageAction::Goal, false);
             mech->m_phase = 1;
         }
         break;

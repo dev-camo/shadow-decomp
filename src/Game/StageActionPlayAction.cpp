@@ -43,6 +43,6 @@ PlayAction::~PlayAction() {
 #endif
 }
 
-void PlayAction::fn_8017458C() {}
+void PlayAction::Update() {}
 
 } // namespace StageAction

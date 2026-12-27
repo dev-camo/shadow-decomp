@@ -16,7 +16,7 @@
 #include "Game/Singleton.h"
 #include "Game/TCsdSystem.h"
 #include "Game/BitSet.h"
-#include "Game/UnkManager_80074470.h"
+#include "Game/StageActionManager.h"
 #include "Game/SaveMessageManager.h"
 #include "Game/StageStatus.h"
 #include "Game/UnkManager_80117578.h"
@@ -423,7 +423,7 @@ bool SavePointSelectImpl::IsSaveBlocked() {
              ->IsFinished()) {
         return true;
     }
-    if (UnkManager_80074470::Instance()->field_0x8 == StageAction::Goal) {
+    if (StageActionManager::Instance()->m_actionId == StageAction::Goal) {
         return true;
     }
     return !Singleton<SaveMessageManager, CreateStatic<SaveMessageManager> >::Instance()

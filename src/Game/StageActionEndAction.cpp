@@ -7,7 +7,7 @@
 #include "Game/TOneFile.h"
 #include "Game/InitManager.h"
 #include "Game/UnkManager_80044254.h"
-#include "Game/UnkManager_80074470.h"
+#include "Game/StageActionManager.h"
 #include "Game/AudioManager.h"
 #include "Game/LandManager.h"
 #include <dolphin/types.h>
@@ -16,8 +16,8 @@ namespace StageAction {
 
 EndAction::EndAction() : m_flag(0), m_timer(10) {
     fn_80173878(1.0f, 0, 1);
-    UnkManager_80074470 *manager = UnkManager_80074470::Instance();
-    manager->field_0x14 = true;
+    StageActionManager *manager = StageActionManager::Instance();
+    manager->m_isLocked = true;
     TPauseManager::Instance()->Disable();
     LandManager *landManager = LandManager::Instance();
     landManager->m_loadingStopped = true;
@@ -30,7 +30,7 @@ EndAction::~EndAction() {
     fn_80178778(fn_80177D14());
 }
 
-void EndAction::fn_8017458C() {
+void EndAction::Update() {
     if (fn_80044E10() == UnkManager_80044254::STATE_COVERED) {
         if (InitManagerSingleton::Instance()->HasActive(2) ||
             !TOneFileAsyncManagerSingleton::Instance()->IsEmpty() || g_oneFileLoadCount != 0) {
@@ -41,9 +41,9 @@ void EndAction::fn_8017458C() {
         } else {
             m_timer--;
             if (m_timer == 0) {
-                UnkManager_80074470::Instance()->fn_80175EEC(StageAction::Reset, false);
-                UnkManager_80074470 *manager = UnkManager_80074470::Instance();
-                manager->field_0x14 = false;
+                StageActionManager::Instance()->ChangeEntry(StageAction::Reset, false);
+                StageActionManager *manager = StageActionManager::Instance();
+                manager->m_isLocked = false;
                 m_timer = 10;
             }
         }

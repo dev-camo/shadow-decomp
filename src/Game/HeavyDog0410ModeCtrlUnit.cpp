@@ -12,7 +12,7 @@
 #include "Game/SharedConstants.h"
 #include "Game/UnkActor_800740E4.h"
 #include "Game/GameState.h"
-#include "Game/UnkManager_80074470.h"
+#include "Game/StageActionManager.h"
 #include "Game/AudioManager.h"
 #include "Game/Geometry.h"
 #include "Game/MotionControl.h"
@@ -95,7 +95,7 @@ bool HeavyDog0410ModeCtrlUnit_DESTROY::Update(float arg) {
         MotionRange range;
         stMtnGetRange(m_heavyDog0410Param->field_0x3C, 0, &range);
         if (range.currentFrame > range.endFrame - 60.0f) {
-            UnkManager_80074470::Instance()->fn_80175EEC(StageAction::Goal, false);
+            StageActionManager::Instance()->ChangeEntry(StageAction::Goal, false);
             m_goalRequested = 1;
         }
     }
