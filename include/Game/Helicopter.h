@@ -110,6 +110,10 @@ class Helicopter : public Gadget {
 
     /* Creates the gadget under task root 11. */
     static void Create(SetAdapter *owner);
+    /* Requests HELICOPTER.BIN. */
+    static void Initialize();
+    /* The descriptor's unload hook; does nothing. */
+    static void Finalize();
 
     /* Copies the owner's position and its rotation (converted to radians) into the character info,
      * with the x and z angles set to 0, clears its velocity and copies the owner's parameters when

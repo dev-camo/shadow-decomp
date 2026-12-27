@@ -444,11 +444,11 @@ float BAGunShip::Shoot() {
 
 } // namespace BAGunShip
 
-extern "C" void fn_802FE2A8(void) {
+void BAGunShip::BAGunShip::Initialize() {
     RequestResource(s_modelFile, REQUEST_BIN);
 }
 
-extern "C" void fn_802FE2A4(void) {}
+void BAGunShip::BAGunShip::Finalize() {}
 
 void BAGunShip::BAGunShip::Create(SetAdapter *owner) {
     Task *parent = TaskManager::Instance()->GetTaskRoot(11);
@@ -485,6 +485,15 @@ static GadgetParamInfo s_paramInfo[] = {
 };
 
 GadgetTypeInfo lbl_8055AA18 = {
-    "BA GUNSHIP", fn_802FE2A8, fn_802FE2A4, BAGunShip::BAGunShip::Create, 0, 0, 0x17D4, 1, 0,
-    10,           s_paramInfo,
+    "BA GUNSHIP",
+    BAGunShip::BAGunShip::Initialize,
+    BAGunShip::BAGunShip::Finalize,
+    BAGunShip::BAGunShip::Create,
+    0,
+    0,
+    0x17D4,
+    1,
+    0,
+    10,
+    s_paramInfo,
 };
