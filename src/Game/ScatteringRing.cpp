@@ -124,8 +124,8 @@ ScatteringRing::ScatteringRing(Task *parent, const UnkRingParams_8011B170 &param
     m_layer = CreateNamedRender(RenderLevelManager::Instance()->GetLevel(RenderLevel_Opeq),
                                 "ScatteringRing");
     m_layer->m_drawCallback = RenderDrawCallback(boost::bind(&ScatteringRing::OnDraw, this, _1));
-    m_probe = CharaColliManagerSingleton::Instance()->CreateSphere(m_param.position, 5.0f, 0x40000,
-                                                                   0xA, 0, g_noOwner, g_zeroVector);
+    m_probe = CharaColliManagerSingleton::Instance()->CreateSphere(
+        m_param.position, 5.0f, 0x40000, CULLING_GROUP_TRIGGER, 0, g_noOwner, g_zeroVector);
     m_target = fn_801E7128(m_charInfo, 0x180);
     m_flags.Clear();
     m_time = 10.0f;
@@ -227,7 +227,8 @@ float ScatteringRing::GetGroundHeight(const Vector3 &position) {
     end.y += -10000.0f;
 
     Line segment(start, end);
-    CollisionResultList *hits = ProbeWorldSingleton::Instance()->fn_80021FE4(&segment, 1, 0, 0, 0);
+    CollisionResultList *hits =
+        ProbeWorldSingleton::Instance()->fn_80021FE4(&segment, 1, CULLING_GROUP_ALL, 0, 0);
 
     if (hits != 0) {
         for (UnkProbeIterator_80027374 it(hits->Begin()); it != hits->End(); ++it) {

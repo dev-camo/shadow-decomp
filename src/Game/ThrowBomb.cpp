@@ -456,7 +456,8 @@ void ThrowBombImpl::UpdateContacts() {
     UnkSphere_80021C04 sphere(&m_charInfo->m_position, s_radius);
 
     m_contacts = ProbeWorldSingleton::Instance()->fn_80021CA4(
-        &sphere, 2, 1, IsBombTarget, reinterpret_cast<std::intptr_t>(m_colli.get()), 0);
+        &sphere, 2, CULLING_GROUP_1, IsBombTarget, reinterpret_cast<std::intptr_t>(m_colli.get()),
+        0);
 }
 
 void ThrowBombImpl::Launch(const UnkParams_80145B58 *params) {
@@ -507,16 +508,16 @@ void ThrowBombImpl::Sweep(float dt) {
     int hits = 0;
     CollisionResultList *list;
     bool bounced = true;
-    /* Matching workaround: initialised from a local, as in fn_8033E828.cpp, to keep the guarded
-     * startup of this function-local static (USA (GUPE8P) 0x805EFC7C, guard 0x805EFC80); a constant
-     * initialiser folds it. The original initialiser is unknown. Revisit when it is found. */
+    /* Matching workaround: initialised from a local to keep the guarded startup of this
+     * function-local static (USA (GUPE8P) 0x805EFC7C, guard 0x805EFC80); a constant initialiser
+     * folds it. The original initialiser is unknown. Revisit when it is found. */
     int maxSteps = 4;
     static int s_maxSteps = maxSteps;
 
     for (int i = 0; i < s_maxSteps; i++) {
         Vector3 previousMotion = motion;
         list = ProbeWorldSingleton::Instance()->fn_80021934(
-            &sphere, &motion, 3, 1, m_contacts, IsBombTarget,
+            &sphere, &motion, 3, CULLING_GROUP_1, m_contacts, IsBombTarget,
             reinterpret_cast<std::intptr_t>(m_colli.get()), true);
 
         if (list == 0) {
@@ -751,8 +752,8 @@ void ThrowBombImpl::CreateCharInfo() {
 }
 
 void ThrowBombImpl::CreateCollision() {
-    m_colli = CharaColliManagerSingleton::Instance()->CreateSphere(m_charInfo, s_radius, 0x80, 7, 0,
-                                                                   g_zeroVector);
+    m_colli = CharaColliManagerSingleton::Instance()->CreateSphere(
+        m_charInfo, s_radius, 0x80, CULLING_GROUP_GADGET, 0, g_zeroVector);
 
     if (m_colli.get() != 0) {
         boost::weak_ptr<CharaColliAttack> weakAttack =

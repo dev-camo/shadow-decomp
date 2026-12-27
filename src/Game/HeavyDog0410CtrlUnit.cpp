@@ -112,7 +112,8 @@ HeavyDog0410CtrlUnit_Mine::HeavyDog0410CtrlUnit_Mine(HeavyDog0410VarParam *param
     m_charInfo = boost::shared_ptr<BossCharInfo>(new BossCharInfo(CharInfo::ID_HEAVY_DOG));
 
     CharaColliManager *manager = CharaColliManagerSingleton::Instance();
-    m_probe = manager->CreateSphere(m_position, 0.25f, 0x80, 4, 0, m_charInfo, g_zeroVector);
+    m_probe = manager->CreateSphere(m_position, 0.25f, 0x80, CULLING_GROUP_BOSS, 0, m_charInfo,
+                                    g_zeroVector);
     if (m_probe) {
         m_probe->SetField0x2C(1);
 

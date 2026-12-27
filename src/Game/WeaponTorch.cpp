@@ -265,9 +265,9 @@ void Torch::SetupCollision() {
     }
 
     CharaColliManager *manager = CharaColliManagerSingleton::Instance();
-    m_colli = manager->CreateCapsule(g_zeroVector, g_zeroRotation, ROTATE_ORDER_XYZ, 0x40000, 3, 0,
-                                     g_noOwner, g_zeroVector, g_zeroRotation, ROTATE_ORDER_XYZ,
-                                     0.0f, s_flameRadius);
+    m_colli = manager->CreateCapsule(g_zeroVector, g_zeroRotation, ROTATE_ORDER_XYZ, 0x40000,
+                                     CULLING_GROUP_PLAYER_ATTACK, 0, g_noOwner, g_zeroVector,
+                                     g_zeroRotation, ROTATE_ORDER_XYZ, 0.0f, s_flameRadius);
     boost::weak_ptr<CharaColliAttack> attackRef = manager->CreateAttack(m_colli);
 
     boost::shared_ptr<CharaColliAttack> attack(attackRef.lock());

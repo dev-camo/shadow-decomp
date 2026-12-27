@@ -162,8 +162,8 @@ bool NpcRestartFollow::FindRestartPosition(const boost::shared_ptr<PlayerBase> &
         FindGround(&ground, candidate, m_npc->m_worldUp * -50.0f, NULL);
         if (ground.isFound != 0) {
             Line line(target->m_position, candidate);
-            CollisionResult *hit =
-                ProbeWorldSingleton::Instance()->fn_80021E24(&line, 3, 2, IsObstacle, 0);
+            CollisionResult *hit = ProbeWorldSingleton::Instance()->fn_80021E24(
+                &line, 3, CULLING_GROUP_PLAYER, IsObstacle, 0);
             if (hit != NULL) {
                 delete hit;
             } else {

@@ -15,7 +15,8 @@ using SonicteamUSA::System::Collision::CollisionResultList;
 bool ProbeSegment(Vector3 *hit, const Vector3 &start, const Vector3 &end) {
     bool found = false;
     Line segment(start, end);
-    CollisionResult *node = ProbeWorldSingleton::Instance()->fn_80021E24(&segment, 1, 8, 0, 0);
+    CollisionResult *node =
+        ProbeWorldSingleton::Instance()->fn_80021E24(&segment, 1, CULLING_GROUP_8, 0, 0);
     if (node != NULL) {
         if (node->GetHit() != NULL) {
             if (hit != NULL) {

@@ -97,8 +97,8 @@ CHECK_SIZEOF(UnkCollisionRecord_80190EC8, 0x10);
 FlyingObjectParams lbl_80532428 = {80.0f, {0}, 0.0f, 1, -1};
 static Vector3 lbl_80580C28(0.0f, 0.0f, 0.0f);
 static UnkRotation3 lbl_80580C34;
-static AttackObjectParams lbl_80580C40(5.0f, 0, ROTATE_ORDER_ZXY, 6, 1.0f, 4, 0x40, 6, lbl_80580C28,
-                                       lbl_80580C34);
+static AttackObjectParams lbl_80580C40(5.0f, 0, ROTATE_ORDER_ZXY, CULLING_GROUP_ENEMY_ATTACK, 1.0f,
+                                       4, 0x40, 6, lbl_80580C28, lbl_80580C34);
 
 BkWingLargeAirCutter *fn_80190EC8(const Vector3 &position, const UnkRotation3 &rotation) {
     lbl_80580C40.field_0x20 = position;
@@ -162,7 +162,8 @@ int BkWingLargeAirCutter::fn_80198DD8() {
 
     UnkSphere_80021C04 sphere(&center, 5.0f);
     SonicteamUSA::System::Collision::CollisionResultList *hits =
-        ProbeWorldSingleton::Instance()->fn_80021CA4(&sphere, 1, 6, 0, 0, 0);
+        ProbeWorldSingleton::Instance()->fn_80021CA4(&sphere, 1, CULLING_GROUP_ENEMY_ATTACK, 0, 0,
+                                                     0);
     if (hits != 0) {
         hit = 1;
         fn_80198D58();

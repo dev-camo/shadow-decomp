@@ -5,6 +5,7 @@
 #include "Game/BitTable.h"
 #include "Game/CharaColliBase.h"
 #include "Game/CharInfo.h"
+#include "Game/CullingGroup.h"
 #include "Game/RotateOrder.h"
 #include "Game/UnkWorldProbe_80021FE4.h"
 #include "Game/UnkSphere_80021C04.h"
@@ -23,12 +24,11 @@ namespace CharaColli {
 class CharaColliAttack;
 
 /* The manager of the collision objects (CharaColliBase) of the characters, the gadgets and the
- * vehicles. It has one list per culling group (the original's word: the North American Xbox release
- * prints "illegal culling group" for the group of a collision setting) and a table of the groups
- * that collide. The lists hold weak pointers: an object belongs to whoever created it. The name and
- * the namespace are inferred from CharaColliManageTask (RTTI), the task that calls Update each
- * frame; the names of the functions and the members are inferred from their code and callers.
- * Layout from its constructor (USA (GUPE8P) 0x800C8C2C, for the static object of 0x1C bytes that
+ * vehicles. It has one list per culling group (CullingGroup) and a table of the groups that meet.
+ * The lists hold weak pointers: an object belongs to whoever created it. The name and the namespace
+ * are inferred from CharaColliManageTask (RTTI), the task that calls Update each frame; the names
+ * of the functions and the members are inferred from their code and callers. Layout from its
+ * constructor (USA (GUPE8P) 0x800C8C2C, for the static object of 0x1C bytes that
  * CharaColliManagerSingleton::Instance returns) and SetGroupCount.
  *
  * The functions are members, and the weak and shared pointers and the callback that they take are
@@ -257,8 +257,8 @@ class CharaColliManager {
 
     /* 0x00 */ CharaColliWeakList *m_groups; /* m_groupCount lists (new[]) */
     /* 0x04 */ int m_groupCount;             /* compared signed (USA (GUPE8P) 0x800C4A0C) */
-    /* The bit of column x in row y is set when group x is tested against group y. fn_801DDDD4 fills
-     * the table. */
+    /* The bit of column x in row y is set when group x is tested against group y.
+     * SetupCullingGroups fills the table. */
     /* 0x08 */ BitTable m_groupTable;
 };
 CHECK_SIZEOF(CharaColliManager, 0x1C);

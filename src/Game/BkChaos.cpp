@@ -111,7 +111,8 @@ BkChibiChaos::BkChibiChaos(BkChaos *owner) : m_owner(owner), m_flags(0) {
     }
     void *collision = fn_8019A890(RESOURCE_BK_CHAOS, 0xD);
     if (m_model && m_charInfo && collision != 0) {
-        m_colli = CharaColliManagerSingleton::Instance()->Create(m_charInfo, collision, 5, 0);
+        m_colli = CharaColliManagerSingleton::Instance()->Create(m_charInfo, collision,
+                                                                 CULLING_GROUP_ENEMY, 0);
         m_colli->SetField0x2C(1);
 
         boost::weak_ptr<SonicteamUSA::System::CharaColli::CharaColliAttack> attackWeak =

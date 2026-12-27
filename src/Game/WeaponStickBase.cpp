@@ -81,10 +81,10 @@ class WeaponStickBaseImpl {
     /* 0x0C */ Line m_lines[2];              /* the current line, then the previous one */
     /* 0x3C */ UnkBitFlags_80014E04 m_flags; /* bit 0 while the attack object exists */
     /* 0x40 */ int m_hitCount;
-    /* 0x44 */ float m_scale;    /* the model stretch: 1 at rest, 1.5 while attacking */
-    /* 0x48 */ float field_0x48; /* the constructor's arg1, passed on to the attack object */
-    /* 0x4C */ int field_0x4C;   /* the group for FindHits: 3 for a player's stick, else 6 */
-    /* 0x50 */ int field_0x50;   /* passed to the attack object: 3 for a player's stick, else 4 */
+    /* 0x44 */ float m_scale;      /* the model stretch: 1 at rest, 1.5 while attacking */
+    /* 0x48 */ float field_0x48;   /* the constructor's arg1, passed on to the attack object */
+    /* 0x4C */ int m_cullingGroup; /* passed to FindHits */
+    /* 0x50 */ int field_0x50;     /* passed to the attack object: 3 for a player's stick, else 4 */
 };
 CHECK_SIZEOF(Weapon::WeaponStickBaseImpl, 0x54);
 
@@ -97,10 +97,10 @@ WeaponStickBaseImpl::WeaponStickBaseImpl(const boost::weak_ptr<CharInfo> &owner,
     boost::shared_ptr<CharInfo> charInfo(owner.lock());
 
     if (charInfo.get() != 0 && charInfo->GetCategory() == CharInfo::CATEGORY_PLAYER) {
-        field_0x4C = 3;
+        m_cullingGroup = CULLING_GROUP_PLAYER_ATTACK;
         field_0x50 = 3;
     } else {
-        field_0x4C = 6;
+        m_cullingGroup = CULLING_GROUP_ENEMY_ATTACK;
         field_0x50 = 4;
     }
 
@@ -197,7 +197,7 @@ void WeaponStickBaseImpl::SweepAttack() {
         segment.end = (end - start).Normalized() * segmentLength + start;
 
         CollisionResultList *hits = CharaColliManagerSingleton::Instance()->FindHits(
-            &segment, field_0x4C, 1, 0, 0, 0, m_attack);
+            &segment, m_cullingGroup, 1, 0, 0, 0, m_attack);
 
         /* The list is deleted without being read. */
         if (hits != 0) {

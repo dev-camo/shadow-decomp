@@ -327,8 +327,8 @@ void CityLaser::SetState(int state) {
         UnkRotation3 rotation(ToRadians(90.0f), 0.0f, 0.0f);
 
         m_probe = CharaColliManagerSingleton::Instance()->CreateCylinder(
-            m_charInfo, halfLength, s_beamRadius, 0x40000, 15, 0, offset, rotation,
-            ROTATE_ORDER_XYZ);
+            m_charInfo, halfLength, s_beamRadius, 0x40000, CULLING_GROUP_EXPLOSION, 0, offset,
+            rotation, ROTATE_ORDER_XYZ);
         SwitchManager::Instance()->SetState(m_comId, 1);
         SpawnBomb(&m_charInfo->m_position);
         UpdateModelMatrix();

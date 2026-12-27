@@ -73,7 +73,7 @@ SlotSwitch::SlotSwitch(EggLastMech *mech, int index)
     m_target->SetFlags(1);
 
     m_probe = CharaColliManagerSingleton::Instance()->CreateSphere(
-        g_zeroVector, 6.0f, 0, 4, 0, g_noOwner, Vector3(0.0f, 0.0f, 0.0f));
+        g_zeroVector, 6.0f, 0, CULLING_GROUP_BOSS, 0, g_noOwner, Vector3(0.0f, 0.0f, 0.0f));
     if (m_probe) {
         boost::weak_ptr<CharaColliAttack> attackWeak =
             CharaColliManagerSingleton::Instance()->CreateAttack(m_probe);

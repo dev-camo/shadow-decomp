@@ -169,8 +169,8 @@ void BombServer::SetupModel() {
 
     m_particleCtrl->PlayExternal(2);
 
-    m_probe = CharaColliManagerSingleton::Instance()->CreateSphere(m_charInfo, s_probeRadius,
-                                                                   0x50100, 8, 0, g_zeroVector);
+    m_probe = CharaColliManagerSingleton::Instance()->CreateSphere(
+        m_charInfo, s_probeRadius, 0x50100, CULLING_GROUP_8, 0, g_zeroVector);
     if (m_state != 1) {
         m_probe->UnkSlot2(-1);
     }

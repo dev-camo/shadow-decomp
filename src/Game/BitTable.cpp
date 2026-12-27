@@ -46,15 +46,15 @@ BitTable &BitTable::operator=(const BitTable &other) {
 }
 
 /* The bit functions do not check x and y against the table's size. */
-void BitTable::fn_80039D0C(u32 x, u32 y) {
+void BitTable::Set(u32 x, u32 y) {
     m_bits[x / 32 + y * m_rowWords] |= 1u << (x % 32);
 }
 
-void BitTable::fn_80039CD8(u32 x, u32 y) {
+void BitTable::Reset(u32 x, u32 y) {
     m_bits[x / 32 + y * m_rowWords] &= ~(1u << (x % 32));
 }
 
-bool BitTable::fn_80039CA0(u32 x, u32 y) const {
+bool BitTable::Test(u32 x, u32 y) const {
     return (m_bits[x / 32 + y * m_rowWords] & (1u << (x % 32))) != 0;
 }
 

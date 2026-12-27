@@ -38,14 +38,14 @@ namespace CharaColli {
  * give the unsigned compare. */
 class CharaColliBase {
   public:
-    /* arg0 is unsigned: the creator functions zero-extend it (clrlwi) right before they call the
-     * constructors of CharaColliBody, CharaColliBodyCharInfo, CharaColliGeneral,
+    /* group (CullingGroup) is unsigned: the creator functions zero-extend it (clrlwi) right before
+     * they call the constructors of CharaColliBody, CharaColliBodyCharInfo, CharaColliGeneral,
      * CharaColliGeneralCharInfo and CharaColliGeneralBone (0x800C8720, 0x800C8258, 0x800C87FC,
      * 0x800C8328 and 0x800C7FDC in USA (GUPE8P)), and every function between those calls and this
-     * constructor passes it on unchanged. It is stored at 0x4 with a halfword store. arg1 is also
+     * constructor passes it on unchanged. It is stored at 0x4 with a halfword store. id is also
      * unsigned: both forms of CharaColliManager::Create pass their u16 parameter on without sign
      * extension (mr), while an s16 parameter emits extsh there. */
-    CharaColliBase(u16 arg0, u16 arg1);
+    CharaColliBase(u16 group, u16 id);
 
     /* The number of ranges the probe holds (type inferred): CharaColliGeneral returns its halfword
      * at 0x5C (0x800C18BC) and CharaColliBody returns 1 (0x800C07C8); the caller at 0x800C2434 uses
@@ -230,17 +230,18 @@ class CharaColliBase {
         return field_0x2A;
     }
 
-    /* The kind of the collision object (name inferred), which the queries of CharaColliManager take
-     * as their group. The compiler keeps a copy for the light dash (USA (GUPE8P) 0x800898C8); in
-     * the PS2 release (SLUS-21261), the copy at 0x3919C0 is called there and by EggCannonBullet. */
-    u16 GetKind() const {
-        return field_0x4;
+    /* The culling group (name inferred). The compiler keeps a copy for the light dash (USA (GUPE8P)
+     * 0x800898C8), which goes through enemies and bosses. In the PS2 release (SLUS-21261) the copy
+     * at 0x3919C0 is called there and by EggCannonBullet, which passes the group of its own probe
+     * to its sweep. */
+    u16 GetGroup() const {
+        return m_group;
     }
 
-    /* The constructor's first argument. Unsigned: the predicate of the Parachute task's probe
-     * reads it with a zero-extending load (USA (GUPE8P) 0x802937F0) and rejects 1, 2 and 13. */
-    /* 0x04 */ u16 field_0x4;
-    /* 0x06 */ u16 field_0x6;
+    /* The culling group (CullingGroup). Unsigned: the predicate of the Parachute task's probe reads
+     * it with a zero-extending load (USA (GUPE8P) 0x802937F0). */
+    /* 0x04 */ u16 m_group;
+    /* 0x06 */ u16 m_id;        /* the id that the creator passes; not read */
     /* 0x08 */ float field_0x8; /* not initialised by the constructor; slot 12 returns it */
     /* 0x0C */ Collision::CollisionResultList hits;
     /* 0x28 */ u8 field_0x28;
@@ -249,7 +250,7 @@ class CharaColliBase {
     /* 0x2B */ u8 field_0x2B; /* not initialised by the constructor */
     /* 0x2C */ u8 field_0x2C;
 };
-CHECK_OFFSETOF(CharaColliBase, field_0x4, 0x4);
+CHECK_OFFSETOF(CharaColliBase, m_group, 0x4);
 CHECK_OFFSETOF(CharaColliBase, hits, 0xC);
 CHECK_OFFSETOF(CharaColliBase, field_0x28, 0x28);
 CHECK_OFFSETOF(CharaColliBase, field_0x2C, 0x2C);

@@ -13,9 +13,9 @@ using namespace SonicteamUSA::System::CharaColli;
 using namespace SonicteamUSA::System::Range;
 
 CharaColliGeneral::CharaColliGeneral(const UnkRangeDesc_80037668 *descs, const Vector3 &position,
-                                     const UnkRotation3 &rotation, RotateOrder order, u16 arg0,
-                                     u16 arg1, boost::weak_ptr<CharInfo> owner)
-    : CharaColliBaseCharInfo(arg0, arg1, owner), m_position(position), m_rotation(rotation),
+                                     const UnkRotation3 &rotation, RotateOrder order, u16 group,
+                                     u16 id, boost::weak_ptr<CharInfo> owner)
+    : CharaColliBaseCharInfo(group, id, owner), m_position(position), m_rotation(rotation),
       m_rotateOrder(order), m_rangeCount(0) {
     /* descs must end with an entry whose shape.data is null, and must not start with it:
      * UnkSlot31 below reads the first range. fn_80037668 returns null for an unknown shape kind;

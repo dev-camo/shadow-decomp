@@ -197,23 +197,23 @@ void LightColli::CreateCollision() {
     case SHAPE_BOX: {
         Vector3 halfExtents(m_params.scaleX, m_params.scaleY, m_params.scaleZ);
         boost::shared_ptr<CharaColliBase> probe =
-            manager->CreateBox(m_charInfo, halfExtents, 0x40000, 10, 0, g_zeroVector,
-                               g_zeroRotation, ROTATE_ORDER_XYZ);
+            manager->CreateBox(m_charInfo, halfExtents, 0x40000, CULLING_GROUP_TRIGGER, 0,
+                               g_zeroVector, g_zeroRotation, ROTATE_ORDER_XYZ);
 
         m_charCollision = CreateGadgetCharCollision(probe);
         break;
     }
     case SHAPE_SPHERE: {
-        boost::shared_ptr<CharaColliBase> probe =
-            manager->CreateSphere(m_charInfo, m_params.scaleX, 0x40000, 10, 0, g_zeroVector);
+        boost::shared_ptr<CharaColliBase> probe = manager->CreateSphere(
+            m_charInfo, m_params.scaleX, 0x40000, CULLING_GROUP_TRIGGER, 0, g_zeroVector);
 
         m_charCollision = CreateGadgetCharCollision(probe);
         break;
     }
     case SHAPE_CYLINDER: {
-        boost::shared_ptr<CharaColliBase> probe =
-            manager->CreateCylinder(m_charInfo, m_params.scaleZ, m_params.scaleX, 0x40000, 10, 0,
-                                    g_zeroVector, g_zeroRotation, ROTATE_ORDER_XYZ);
+        boost::shared_ptr<CharaColliBase> probe = manager->CreateCylinder(
+            m_charInfo, m_params.scaleZ, m_params.scaleX, 0x40000, CULLING_GROUP_TRIGGER, 0,
+            g_zeroVector, g_zeroRotation, ROTATE_ORDER_XYZ);
 
         m_charCollision = CreateGadgetCharCollision(probe);
         break;

@@ -32,12 +32,12 @@ CHECK_SIZEOF(SetCollisionParams, 0x1C);
  * probe without a model, a sphere, box or cylinder by the parameter "form", sized by "X", "Y" and
  * "Z". The constructor copies the owner's parameter block (SetAdapter::GetParams, only when its
  * size is that of SetCollisionParams) before it creates the probe. "kind" selects the flags and the
- * culling group of the probe (0x102 and 7 for kind 0, 0x104 and 7 for 3, 0x120 and 7 for 4, 0x40100
- * and 10 for 1, 2 and 5-12, 0 and 7 for any other value), the id of the character info
- * (CharInfo::ID_CHAOS_CONTROL_CANCEL_ON to ID_NO_INPUT for kinds 5-10, ID_NONE otherwise) and, for
- * kinds 1, 2, 11 and 12, the collision callback of m_charCollision; the other kinds bind none. For
- * a "form" outside 0-2 no probe is created, and m_charCollision is given an empty probe pointer,
- * which CreateCollision's SetSize call still uses.
+ * culling group of the probe (0x40100 and CULLING_GROUP_TRIGGER for kinds 1, 2 and 5-12,
+ * CULLING_GROUP_GADGET with 0x102 for 0, 0x104 for 3, 0x120 for 4 and 0 for any other value), the
+ * id of the character info (CharInfo::ID_CHAOS_CONTROL_CANCEL_ON to ID_NO_INPUT for kinds 5-10,
+ * ID_NONE otherwise) and, for kinds 1, 2, 11 and 12, the collision callback of m_charCollision; the
+ * other kinds bind none. For a "form" outside 0-2 no probe is created, and m_charCollision is given
+ * an empty probe pointer, which CreateCollision's SetSize call still uses.
  *
  * Each update first updates m_charCollision, when it is not null, whose callback can move the
  * gadget from state 2 to state 3 before the state is read; then: state 0 becomes state 2 for

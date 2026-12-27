@@ -44,8 +44,8 @@ Fire::Fire(Task *parent, SetAdapter *owner) : Gadget(parent, owner), m_scale(1.0
 
     {
         boost::shared_ptr<CharaColliBase> probe =
-            CharaColliManagerSingleton::Instance()->CreateSphere(m_charInfo, 10.0f, 0, 10, 0,
-                                                                 g_zeroVector);
+            CharaColliManagerSingleton::Instance()->CreateSphere(
+                m_charInfo, 10.0f, 0, CULLING_GROUP_TRIGGER, 0, g_zeroVector);
 
         m_charCollision = CreateGadgetCharCollision(probe);
 

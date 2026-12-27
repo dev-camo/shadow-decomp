@@ -148,7 +148,7 @@ Laser::Laser(const UnkParams_80051D10 &params, int type) : BulletBase(params), m
     /* fn_8005B1F8 tests the segment from the line point nearest the owner's position to the
      * muzzle (params.field_0x10); its result is empty when the owner has expired. A hit there
      * destroys the shot at once. */
-    UnkResult_80051B58 hit = fn_8005B1F8(params, field_0x34, m_attack);
+    UnkResult_80051B58 hit = fn_8005B1F8(params, m_cullingGroup, m_attack);
 
     if (hit.field_0x34) {
         PlayHitEffect(hit);
@@ -170,7 +170,7 @@ void Laser::Update(float dt) {
 
     {
         UnkResult_80051B58 hit =
-            fn_8005A9D0(field_0x34, &m_motion.position, &next.position, m_attack, true);
+            fn_8005A9D0(m_cullingGroup, &m_motion.position, &next.position, m_attack, true);
 
         if (hit.field_0x34) {
             PlayHitEffect(hit);

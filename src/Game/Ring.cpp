@@ -265,7 +265,8 @@ void Ring::CreateRings(const RingParams &params) {
                 }
 
                 m_rings[i].m_probe = CharaColliManagerSingleton::Instance()->CreateSphere(
-                    m_rings[i].m_position, 5.0f, 0x40000, 0xA, 0, g_noOwner, g_zeroVector);
+                    m_rings[i].m_position, 5.0f, 0x40000, CULLING_GROUP_TRIGGER, 0, g_noOwner,
+                    g_zeroVector);
             }
         }
 

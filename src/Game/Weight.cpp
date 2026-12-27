@@ -115,7 +115,8 @@ Weight::Weight(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     {
         Vector3 pressSize = s_pressSize;
         boost::shared_ptr<CharaColliBase> probe = CharaColliManagerSingleton::Instance()->CreateBox(
-            m_charInfo, pressSize, 4, 7, 0, g_zeroVector, g_zeroRotation, ROTATE_ORDER_XYZ);
+            m_charInfo, pressSize, 4, CULLING_GROUP_GADGET, 0, g_zeroVector, g_zeroRotation,
+            ROTATE_ORDER_XYZ);
         m_pressCollision = CreateGadgetCharCollision(probe);
 
         m_pressCollision->m_collisionCallback =
@@ -126,7 +127,7 @@ Weight::Weight(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
         Vector3 triggerSize = s_triggerSize;
         boost::shared_ptr<CharaColliBase> probe = CharaColliManagerSingleton::Instance()->CreateBox(
             m_charInfo->m_position, triggerSize, m_charInfo->m_rotation, ROTATE_ORDER_ZXY, 0x40000,
-            7, 0, g_noOwner, g_zeroVector, g_zeroRotation, ROTATE_ORDER_XYZ);
+            CULLING_GROUP_GADGET, 0, g_noOwner, g_zeroVector, g_zeroRotation, ROTATE_ORDER_XYZ);
         m_triggerCollision = CreateGadgetCharCollision(probe);
 
         m_triggerCollision->m_collisionCallback =

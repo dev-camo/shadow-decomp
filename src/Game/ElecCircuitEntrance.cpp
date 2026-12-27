@@ -138,9 +138,9 @@ ElecCircuitEntrance::ElecCircuitEntrance(Task *parent, SetAdapter *owner) : Gadg
                                       "ElecCircuitEntrance");
 
     boost::shared_ptr<CharaColliBase> probe =
-        CharaColliManagerSingleton::Instance()->CreateCylinder(m_charInfo, 7.5f, 20.0f, 0x40000, 10,
-                                                               0, g_zeroVector, s_probeRotation,
-                                                               ROTATE_ORDER_XYZ);
+        CharaColliManagerSingleton::Instance()->CreateCylinder(
+            m_charInfo, 7.5f, 20.0f, 0x40000, CULLING_GROUP_TRIGGER, 0, g_zeroVector,
+            s_probeRotation, ROTATE_ORDER_XYZ);
     m_charCollision = CreateGadgetCharCollision(probe);
 
     m_charCollision->m_collisionCallback =

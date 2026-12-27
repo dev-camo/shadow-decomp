@@ -54,7 +54,7 @@ TornadoCollision::TornadoCollision(Task *parent, SetAdapter *owner) : Task(paren
         m_owner->GetParams(&m_radius, sizeof(m_radius));
         m_owner->GetComId(&m_comId);
         m_target = CharaColliManagerSingleton::Instance()->CreateSphere(
-            m_position, m_radius, 0x40100, 10, 0, g_noOwner, g_zeroVector);
+            m_position, m_radius, 0x40100, CULLING_GROUP_TRIGGER, 0, g_noOwner, g_zeroVector);
     }
 }
 

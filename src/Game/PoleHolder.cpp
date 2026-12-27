@@ -555,8 +555,8 @@ void StonePole::CreateCollision() {
             ResourceManager::Instance()->GetData(RESOURCE_STAGE_GADGET, "CN0000ROLLOBJECTNML.CCL");
 
         m_collision = CharaColliManagerSingleton::Instance()->Create(
-            collision, m_charInfo->m_position, m_charInfo->m_rotation, ROTATE_ORDER_YXZ, 7, 0,
-            g_noOwner);
+            collision, m_charInfo->m_position, m_charInfo->m_rotation, ROTATE_ORDER_YXZ,
+            CULLING_GROUP_GADGET, 0, g_noOwner);
 
         boost::shared_ptr<CharaColliAttack> attack(
             CharaColliManagerSingleton::Instance()->CreateAttack(m_collision).lock());

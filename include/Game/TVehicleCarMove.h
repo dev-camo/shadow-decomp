@@ -215,7 +215,7 @@ class TVehicleCarMove {
                      float radius);
     void fn_801BC0E0(UnkCarMoveWheel_801BF774 *wheel, Vector3 *position, float dt);
     void fn_801BA5A8();
-    void fn_801BA854(int flags, int arg4, float scaleX, float scaleY, float scaleZ);
+    void fn_801BA854(int flags, int group, float scaleX, float scaleY, float scaleZ);
     void fn_801BA770();
     void fn_801BAA4C();
     void fn_801BC284();

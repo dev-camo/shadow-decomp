@@ -302,7 +302,8 @@ void SetSecurityLaser::UpdateBeam() {
 
         if (colli.get() != 0) {
             CollisionResult *node = ProbeWorldSingleton::Instance()->fn_80021E24(
-                &segment, 3, 8, IsNotOwnColli, reinterpret_cast<std::intptr_t>(colli.get()));
+                &segment, 3, CULLING_GROUP_8, IsNotOwnColli,
+                reinterpret_cast<std::intptr_t>(colli.get()));
 
             if (node != 0) {
                 Vector3 hitPosition = node->GetHit()->GetPoint();
@@ -320,7 +321,7 @@ void SetSecurityLaser::UpdateBeam() {
         m_beamLength = 0.0f;
     }
 
-    fn_8005AFE4(7, &start, &end, m_attack);
+    fn_8005AFE4(CULLING_GROUP_GADGET, &start, &end, m_attack);
 
     if (!m_flags.Test(0) && m_flags.Test(1)) {
         hit = true;

@@ -228,8 +228,8 @@ Chao::Chao(ChaoHolder *holder, SetAdapter *owner)
     m_model = CreateGadgetModelInfo(RESOURCE_STAGE_GADGET, m_entry->file);
     SetMotion(&m_entry->motions[m_state], false);
 
-    m_probe = CharaColliManagerSingleton::Instance()->CreateSphere(m_charInfo, s_probeRadius, 2, 7,
-                                                                   0, g_zeroVector);
+    m_probe = CharaColliManagerSingleton::Instance()->CreateSphere(
+        m_charInfo, s_probeRadius, 2, CULLING_GROUP_GADGET, 0, g_zeroVector);
 
     boost::weak_ptr<CharaColliAttack> attackWeak =
         CharaColliManagerSingleton::Instance()->CreateAttack(m_probe);

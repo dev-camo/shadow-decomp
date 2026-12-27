@@ -132,7 +132,7 @@ void Body::Update(float dt) {
     Line segment;
     segment.start = Vector3(m_diablon->m_position.x, 10.0f, m_diablon->m_position.z);
     segment.end = Vector3(m_diablon->m_position.x, -10.0f, m_diablon->m_position.z);
-    CollisionResult *hit = probeWorld->fn_80021E24(&segment, 1, 0xC, 0, 0);
+    CollisionResult *hit = probeWorld->fn_80021E24(&segment, 1, CULLING_GROUP_GROUND_SEARCH, 0, 0);
     if (hit != 0) {
         Vector3 position(m_diablon->m_position.x, 0.2f, m_diablon->m_position.z);
         Vector3 up(0.0f, 1.0f, 0.0f);
@@ -316,8 +316,8 @@ void Body::CreateColliders() {
     ResourceManager *resources = ResourceManager::Instance();
     CharaColliManager *manager = CharaColliManagerSingleton::Instance();
     for (int i = 0; i < 8; i++) {
-        m_colliders[i] = manager->CreateSphere(g_zeroVector, s_colliders[i].radius, 0x202, 4, 0,
-                                               m_diablon, g_zeroVector);
+        m_colliders[i] = manager->CreateSphere(g_zeroVector, s_colliders[i].radius, 0x202,
+                                               CULLING_GROUP_BOSS, 0, m_diablon, g_zeroVector);
         if (m_colliders[i].get() != 0) {
             m_colliders[i]->SetField0x2C(1);
             m_attacks[i] = CreateAttack(m_colliders[i], s_colliders[i]);
@@ -332,12 +332,13 @@ void Body::ReplaceColliders() {
     CharaColliManager *manager = CharaColliManagerSingleton::Instance();
     for (int i = 0; i < 8; i++) {
         if (s_colliders[i].field_0x4) {
-            m_colliders[i] = manager->CreateCapsule(
-                g_zeroVector,
-                UnkRotation3(DegreesToRadians(90.0f), DegreesToRadians(0.0f),
-                             DegreesToRadians(0.0f)),
-                ROTATE_ORDER_XYZ, 0x202, 4, 0, m_diablon, Vector3(0.0f, 0.0f, 80.0f),
-                g_zeroRotation, ROTATE_ORDER_XYZ, 80.0f, s_colliders[i].radius);
+            m_colliders[i] =
+                manager->CreateCapsule(g_zeroVector,
+                                       UnkRotation3(DegreesToRadians(90.0f), DegreesToRadians(0.0f),
+                                                    DegreesToRadians(0.0f)),
+                                       ROTATE_ORDER_XYZ, 0x202, CULLING_GROUP_BOSS, 0, m_diablon,
+                                       Vector3(0.0f, 0.0f, 80.0f), g_zeroRotation, ROTATE_ORDER_XYZ,
+                                       80.0f, s_colliders[i].radius);
             if (m_colliders[i].get() != 0) {
                 m_colliders[i]->SetField0x2C(1);
                 m_attacks[i] = CreateAttack(m_colliders[i], s_colliders[i]);

@@ -34,8 +34,8 @@ ContainerBehavior::ContainerBehavior(const Vector3 *position,
          * to the probe before the stores below. */
         Vector3 probeSize = s_probeSize;
         boost::shared_ptr<CharaColliBase> probe = CharaColliManagerSingleton::Instance()->CreateBox(
-            m_state.m_position, probeSize, m_state.m_rotation, ROTATE_ORDER_ZXY, 0x80002, 10, 0,
-            g_noOwner, g_zeroVector, g_zeroRotation, ROTATE_ORDER_XYZ);
+            m_state.m_position, probeSize, m_state.m_rotation, ROTATE_ORDER_ZXY, 0x80002,
+            CULLING_GROUP_TRIGGER, 0, g_noOwner, g_zeroVector, g_zeroRotation, ROTATE_ORDER_XYZ);
         m_charCollision = CreateGadgetCharCollision(probe);
     }
 
@@ -118,7 +118,7 @@ int ContainerBehavior::ProbeGround(const Vector3 &start, const Vector3 &end, flo
     if (model.get() != 0) {
         Line segment(start, end);
         CollisionResult *node = ProbeWorldSingleton::Instance()->fn_80021E24(
-            &segment, 3, 8, IsNotModelColli,
+            &segment, 3, CULLING_GROUP_8, IsNotModelColli,
             reinterpret_cast<std::intptr_t>(model->GetCollision(0).lock().get()));
 
         if (node != 0) {

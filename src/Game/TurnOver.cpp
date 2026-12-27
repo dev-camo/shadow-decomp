@@ -384,8 +384,8 @@ void TurnOverTask::CreateProbe() {
     if (collision != 0) {
         if (boost::shared_ptr<_stMtnPlayWork> motion = motionWeak.lock()) {
             boost::shared_ptr<CharaColliBase> probe =
-                CharaColliManagerSingleton::Instance()->CreateGeneralBone(m_charInfo, collision,
-                                                                          motion.get(), 3, 0);
+                CharaColliManagerSingleton::Instance()->CreateGeneralBone(
+                    m_charInfo, collision, motion.get(), CULLING_GROUP_PLAYER_ATTACK, 0);
             boost::weak_ptr<CharaColliAttack> attackWeak =
                 CharaColliManagerSingleton::Instance()->CreateAttack(probe);
 

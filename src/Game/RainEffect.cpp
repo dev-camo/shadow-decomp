@@ -87,8 +87,8 @@ RainEffect::RainEffect(Task *parent, SetAdapter *owner) : Gadget(parent, owner),
     Vector3 halfExtents(m_params.width, m_params.height, m_params.depth);
 
     m_probe = CharaColliManagerSingleton::Instance()->CreateBox(
-        m_position, halfExtents, m_rotation, ROTATE_ORDER_XYZ, 0, 0xE, 0, g_noOwner, g_zeroVector,
-        g_zeroRotation, ROTATE_ORDER_XYZ);
+        m_position, halfExtents, m_rotation, ROTATE_ORDER_XYZ, 0, CULLING_GROUP_AREA, 0, g_noOwner,
+        g_zeroVector, g_zeroRotation, ROTATE_ORDER_XYZ);
 }
 
 RainEffect::~RainEffect() {

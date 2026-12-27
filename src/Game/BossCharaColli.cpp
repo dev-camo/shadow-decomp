@@ -33,14 +33,16 @@ UnkBossCharaColliImpl_8017956C::UnkBossCharaColliImpl_8017956C(BossVarParam *par
         if (record != 0) {
             while (record->field_0x0 != 0 || record->field_0x4 != -1) {
                 if (record->field_0x0 != 0) {
-                    probe = manager->CreateGeneralBone(m_param->m_charInfo, record->field_0x0,
-                                                       m_param->field_0x3C, record->field_0x8, 0);
+                    probe =
+                        manager->CreateGeneralBone(m_param->m_charInfo, record->field_0x0,
+                                                   m_param->field_0x3C, record->cullingGroup, 0);
                 }
                 if (record->field_0x4 != -1) {
                     void *collision =
                         ResourceManager::Instance()->GetData(RESOURCE_BOSS, record->field_0x4);
-                    probe = manager->CreateGeneralBone(m_param->m_charInfo, collision,
-                                                       m_param->field_0x3C, record->field_0x8, 0);
+                    probe =
+                        manager->CreateGeneralBone(m_param->m_charInfo, collision,
+                                                   m_param->field_0x3C, record->cullingGroup, 0);
                 }
                 if (probe.get() != 0) {
                     probe->SetField0x2C(1);
@@ -114,7 +116,7 @@ void UnkBossCharaColliImpl_8017956C::Update(float arg) {
         Vector3 center = matrix * *sphereRecord->field_0x0;
         UnkSphere_80021C04 sphere(&center, sphereRecord->field_0x4);
         CollisionResultList *hits =
-            ProbeWorldSingleton::Instance()->fn_80021CA4(&sphere, 1, 4, 0, 0, 0);
+            ProbeWorldSingleton::Instance()->fn_80021CA4(&sphere, 1, CULLING_GROUP_BOSS, 0, 0, 0);
 
         if (hits != 0) {
             Vector3 push(g_zeroVector);

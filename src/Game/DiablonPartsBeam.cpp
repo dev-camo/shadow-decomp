@@ -183,7 +183,8 @@ void Beam::Aim() {
 
 bool Beam::Probe(Vector3 &position, Vector3 &hitVector) {
     Line segment(m_position, m_position + m_direction * m_length);
-    CollisionResultList *hits = ProbeWorldSingleton::Instance()->fn_80021FE4(&segment, 1, 6, 0, 0);
+    CollisionResultList *hits =
+        ProbeWorldSingleton::Instance()->fn_80021FE4(&segment, 1, CULLING_GROUP_ENEMY_ATTACK, 0, 0);
     if (hits != 0) {
         UnkProbeHit_8001E9BC *hit = hits->GetFirst()->GetHit();
         position = hit->GetPoint();
@@ -213,7 +214,8 @@ void Beam::ApplyAttack() {
         Line segment(m_position, m_position + m_direction * m_length);
         UnkWorld_80020D40 *probeWorld = ProbeWorldSingleton::Instance();
         CharaColliManager *manager = CharaColliManagerSingleton::Instance();
-        CollisionResultList *hits = probeWorld->fn_80021FE4(&segment, 3, 6, 0, 0);
+        CollisionResultList *hits =
+            probeWorld->fn_80021FE4(&segment, 3, CULLING_GROUP_ENEMY_ATTACK, 0, 0);
         if (hits != 0) {
             UnkProbeIterator_80027374 iterator(hits->Begin());
             while (iterator != hits->End()) {

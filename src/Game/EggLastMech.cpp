@@ -355,7 +355,7 @@ void EggLastMech::InitCollision() {
     void *collision = fn_8019A890(RESOURCE_BOSS, 0x11);
     if (m_model && collision != 0) {
         m_probe = CharaColliManagerSingleton::Instance()->CreateGeneralBone(
-            GetWeakSelf(), collision, m_model->GetPlayWork(), 5, 0);
+            GetWeakSelf(), collision, m_model->GetPlayWork(), CULLING_GROUP_ENEMY, 0);
         m_probe->SetField0x2C(1);
 
         boost::weak_ptr<CharaColliAttack> attackWeak =

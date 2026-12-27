@@ -44,9 +44,9 @@ void EnemyCharaColliModule::fn_801AA344() {
 void EnemyCharaColliModule::fn_801A9C70() {
     boost::shared_ptr<CharaColliBase> collision;
     bool flag = m_enemy->m_movement->fn_8019B450();
-    int arg5 = 5;
+    int group = CULLING_GROUP_ENEMY;
     if (flag) {
-        arg5 = 4;
+        group = CULLING_GROUP_BOSS;
     }
 
     int index = m_enemy->m_parameter->fn_8019B4B4();
@@ -54,7 +54,7 @@ void EnemyCharaColliModule::fn_801A9C70() {
         void *data = fn_8019A890(m_enemy->GetResourceKey(), index);
         if (data != 0) {
             collision = CharaColliManagerSingleton::Instance()->CreateGeneralBone(
-                fn_8017D014(m_enemy), data, m_enemy->m_display->fn_8017CC74()->GetControl(), arg5,
+                fn_8017D014(m_enemy), data, m_enemy->m_display->fn_8017CC74()->GetControl(), group,
                 0);
         }
     }
@@ -67,11 +67,11 @@ void EnemyCharaColliModule::fn_801A9C70() {
 
         if (m_enemy->m_display->fn_8017CC74() != 0) {
             collision = CharaColliManagerSingleton::Instance()->CreateGeneralBone(
-                fn_8017D014(m_enemy), ranges, m_enemy->m_display->fn_8017CC74()->GetControl(), arg5,
-                0);
+                fn_8017D014(m_enemy), ranges, m_enemy->m_display->fn_8017CC74()->GetControl(),
+                group, 0);
         } else {
             collision = CharaColliManagerSingleton::Instance()->CreateSphere(
-                fn_8017D014(m_enemy), *m_enemy->m_parameter->fn_8019B48C(), 0, arg5, 0,
+                fn_8017D014(m_enemy), *m_enemy->m_parameter->fn_8019B48C(), 0, group, 0,
                 g_zeroVector);
         }
     }

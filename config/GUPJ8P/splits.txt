@@ -3634,7 +3634,7 @@ Game/fn_801DED34.cpp:
 	.sbss       start:0x805EFFA0 end:0x805EFFB0
 	.sdata2     start:0x805F6568 end:0x805F6650
 
-Game/fn_801DDDD4.cpp:
+Game/CullingGroup.cpp:
 	.text       start:0x801DE138 end:0x801DE200
 	.rodata     start:0x804D1310 end:0x804D1458
 

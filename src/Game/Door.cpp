@@ -72,8 +72,9 @@ void SetDoor::Init() {
     Vector3 center(m_params.x, m_params.y + m_params.height, m_params.z);
     Vector3 size(m_params.width, m_params.height, m_params.depth);
 
-    m_probe = CharaColliManagerSingleton::Instance()->CreateBox(
-        m_charInfo, size, 0x40000, 10, 0, center, g_zeroRotation, ROTATE_ORDER_XYZ);
+    m_probe = CharaColliManagerSingleton::Instance()->CreateBox(m_charInfo, size, 0x40000,
+                                                                CULLING_GROUP_TRIGGER, 0, center,
+                                                                g_zeroRotation, ROTATE_ORDER_XYZ);
     ReadOwner(m_owner);
     UpdateModelMatrix();
 }
@@ -438,8 +439,9 @@ void SetMorphDoor::Init() {
     Vector3 center(m_params.x, m_params.y + m_params.height, m_params.z);
     Vector3 size(m_params.width, m_params.height, m_params.depth);
 
-    m_probe = CharaColliManagerSingleton::Instance()->CreateBox(
-        m_charInfo, size, 0x40000, 10, 0, center, g_zeroRotation, ROTATE_ORDER_XYZ);
+    m_probe = CharaColliManagerSingleton::Instance()->CreateBox(m_charInfo, size, 0x40000,
+                                                                CULLING_GROUP_TRIGGER, 0, center,
+                                                                g_zeroRotation, ROTATE_ORDER_XYZ);
     ReadOwner(m_owner);
     UpdateModelMatrix();
 }

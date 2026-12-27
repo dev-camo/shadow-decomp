@@ -108,7 +108,7 @@ static bool fn_801BFFD8(Vehicle::TVehicleBase *vehicle, u32 mask, Vector3 *posit
         Vector3 start(motion);
 
         /* The previous pass's list is passed on and deleted after the call. */
-        hits = world->fn_80021934(&sphere, &motion, 3, 1, previousHits, IsProbeTarget,
+        hits = world->fn_80021934(&sphere, &motion, 3, CULLING_GROUP_1, previousHits, IsProbeTarget,
                                   reinterpret_cast<std::intptr_t>(&context), false);
         if (previousHits != 0) {
             delete previousHits;
@@ -226,7 +226,7 @@ static bool fn_801BFFD8(Vehicle::TVehicleBase *vehicle, u32 mask, Vector3 *posit
  * has NON_OWNING set. The original reads the node's hit without a null check, so a returned list
  * must contain a result. */
 static float fn_801BFDD0(Vehicle::TVehicleBase *vehicle, Vector3 *hitPoint, Vector3 *hitNormal,
-                         const Line *segment, u32 mask, int arg5) {
+                         const Line *segment, u32 mask, int group) {
     UnkWorld_80020D40 *world = ProbeWorldSingleton::Instance();
     UnkProbeContext_801BFF9C context;
 
@@ -236,7 +236,7 @@ static float fn_801BFDD0(Vehicle::TVehicleBase *vehicle, Vector3 *hitPoint, Vect
         context.ignored2 = vehicle->fn_801B6380();
     }
 
-    CollisionResultList *hits = world->fn_80021FE4(segment, 3, arg5, IsProbeTarget,
+    CollisionResultList *hits = world->fn_80021FE4(segment, 3, group, IsProbeTarget,
                                                    reinterpret_cast<std::intptr_t>(&context));
     if (hits != 0) {
         UnkProbeHit_8001E9BC *hit = hits->GetFirst()->GetHit();
@@ -275,7 +275,7 @@ bool fn_801BFC68(Vector3 *hitPoint, Vector3 *hitNormal, Vehicle::TVehicleBase *v
     Vector3 down = up * -(1.5f * radius);
     Line segment(*position, *position + down);
 
-    if (fn_801BFDD0(vehicle, hitPoint, hitNormal, &segment, probeMask, 1) >= 0.0f &&
+    if (fn_801BFDD0(vehicle, hitPoint, hitNormal, &segment, probeMask, CULLING_GROUP_1) >= 0.0f &&
         Dot(*movement, Vector3(0.0f, 1.0f, 0.0f)) <= 0.1f) {
         flags->Set(0);
     }
@@ -299,6 +299,6 @@ bool fn_801BFB70(const Line &segment) {
     Vector3 normal;
 
     FindLineHit(boost::shared_ptr<Player::PlayerBase>(), &point, &normal, 0, &attribute, &kind,
-                segment, 0, 0x20, 0x40000, 2);
+                segment, 0, 0x20, 0x40000, CULLING_GROUP_PLAYER);
     return (attribute >> 5) & 1;
 }

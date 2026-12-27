@@ -81,7 +81,7 @@ struct CollisionSetting {
     /* 0x00 */ const char *name;
     /* 0x04 */ const char *fileName; /* a .CCL file */
     /* 0x08 */ s32 rotateOrder;      /* 0 to 2, the values of RotateOrder */
-    /* 0x0C */ s32 cullingGroup;     /* 0 to 10 */
+    /* 0x0C */ s32 cullingGroup;     /* 0 to 10, counted without the unused group 9 */
     /* 0x10 */ s32 field_0x10;       /* 0 in every file, and nothing reads it */
     /* 0x14 */ s32 id;
 };

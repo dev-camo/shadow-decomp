@@ -334,9 +334,9 @@ void Fan::CreateProbe() {
 
     switch (m_params.form) {
     case 1:
-        probe = CharaColliManagerSingleton::Instance()->CreateBox(m_charInfo, halfExtents, 0x40100,
-                                                                  10, 0, g_zeroVector,
-                                                                  g_zeroRotation, ROTATE_ORDER_XYZ);
+        probe = CharaColliManagerSingleton::Instance()->CreateBox(
+            m_charInfo, halfExtents, 0x40100, CULLING_GROUP_TRIGGER, 0, g_zeroVector,
+            g_zeroRotation, ROTATE_ORDER_XYZ);
         break;
     case 0: {
         /* The original stores all three components twice: the constructor's zeros, then the
@@ -345,7 +345,8 @@ void Fan::CreateProbe() {
 
         rotation.Set(90.0f * (g_pi / 180.0f), 0.0f, 0.0f);
         probe = CharaColliManagerSingleton::Instance()->CreateCylinder(
-            m_charInfo, 1.0f, 1.0f, 0x40100, 10, 0, g_zeroVector, rotation, ROTATE_ORDER_XYZ);
+            m_charInfo, 1.0f, 1.0f, 0x40100, CULLING_GROUP_TRIGGER, 0, g_zeroVector, rotation,
+            ROTATE_ORDER_XYZ);
         break;
     }
     }

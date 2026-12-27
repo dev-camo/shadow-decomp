@@ -227,7 +227,8 @@ void BirdBase::fn_801B62C4(const boost::weak_ptr<CharInfo> &character) {
 
     CharaColliManager *manager = CharaColliManagerSingleton::Instance();
     boost::shared_ptr<CharaColliBase> probe;
-    probe = manager->CreateSphere(GetSelf(), m_params->bodyRadius, 0, 1, 0, g_zeroVector);
+    probe =
+        manager->CreateSphere(GetSelf(), m_params->bodyRadius, 0, CULLING_GROUP_1, 0, g_zeroVector);
     m_vehicleAttack.fn_801B4DAC(probe);
     m_vehicleAttack.fn_801B4D18(boost::bind(&BirdBase::OnDamage, this, _1));
 }

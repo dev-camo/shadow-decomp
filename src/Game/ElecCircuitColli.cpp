@@ -58,7 +58,8 @@ ElecCircuitColli::ElecCircuitColli(Task *parent, SetAdapter *owner) : Gadget(par
                                       "ElecCircuitColli");
 
     boost::shared_ptr<CharaColliBase> probe = CharaColliManagerSingleton::Instance()->CreateBox(
-        m_charInfo, lbl_80585778, 0x40000, 10, 0, g_zeroVector, g_zeroRotation, ROTATE_ORDER_XYZ);
+        m_charInfo, lbl_80585778, 0x40000, CULLING_GROUP_TRIGGER, 0, g_zeroVector, g_zeroRotation,
+        ROTATE_ORDER_XYZ);
     m_charCollision = CreateGadgetCharCollision(probe);
 
     m_charCollision->m_collisionCallback =

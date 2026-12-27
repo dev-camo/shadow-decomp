@@ -2,6 +2,7 @@
 #define GAME_BOSSVARPARAM_H
 
 #include "Game/BossCharInfo.h"
+#include "Game/CullingGroup.h"
 #include "Game/EffectLaunchInfoUSA.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/shared_ptr.hpp"
@@ -36,7 +37,7 @@ CHECK_SIZEOF(UnkBossParamRecordData, 0x10);
 struct UnkBossParamRecord {
     /* 0x00 */ const UnkBossParamRecordData *field_0x0;
     /* 0x04 */ s32 field_0x4;
-    /* 0x08 */ s32 field_0x8;
+    /* 0x08 */ s32 cullingGroup;
     /* 0x0C */ float field_0xC;
     /* 0x10 */ s32 field_0x10;
     /* 0x14 */ s32 field_0x14;

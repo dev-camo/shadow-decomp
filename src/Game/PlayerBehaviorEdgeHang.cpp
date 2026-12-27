@@ -207,7 +207,7 @@ bool EdgeHang::IsWallInFront() {
     seg.start = m_player->m_position;
     seg.end =
         m_player->m_position + m_player->GetForward() * (s_probeExtraDist + m_player->GetRadius());
-    return !(GetHitDistance(m_player, seg, 0, 0x1A93, 0x40000, 2) < 0.0f);
+    return !(GetHitDistance(m_player, seg, 0, 0x1A93, 0x40000, CULLING_GROUP_PLAYER) < 0.0f);
 }
 
 Behavior *EdgeHang::Create(const boost::shared_ptr<PlayerBase> &player) {

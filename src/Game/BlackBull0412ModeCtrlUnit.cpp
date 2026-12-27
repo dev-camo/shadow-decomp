@@ -127,7 +127,7 @@ bool BlackBull0412ModeCtrlUnit_ATK_CHARGE::Update(float arg) {
             for (int i = 0; i < 2; i++) {
                 m_probes[i] = manager->CreateSphere(m_blackBull0412Param->m_charInfo->m_position,
                                                     m_blackBull0412Param->field_0x188.field_0x28, 0,
-                                                    4, 0, g_noOwner, g_zeroVector);
+                                                    CULLING_GROUP_BOSS, 0, g_noOwner, g_zeroVector);
                 if (m_probes[i]) {
                     m_probes[i]->SetField0x2C(1);
                     boost::weak_ptr<CharaColliAttack> attackWeak(

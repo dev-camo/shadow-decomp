@@ -138,7 +138,7 @@ namespace EscapePlaneColi {
 void Create(SetAdapter *owner) {
     Task *parent = TaskManager::Instance()->GetTaskRoot(11);
     CommandCollision::CommandCollision *collision =
-        new CommandCollision::CommandCollision(parent, owner, 8);
+        new CommandCollision::CommandCollision(parent, owner, CULLING_GROUP_8);
 
     collision->m_callback = boost::bind(OnCollision, _1);
 }

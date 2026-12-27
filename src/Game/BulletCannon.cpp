@@ -67,7 +67,7 @@ Cannon::Cannon(const UnkParams_80051D10 &params, int kind, float speed)
                            AttackCallback(boost::bind(&Cannon::OnAttackCallback0, this, _1)),
                            AttackCallback(boost::bind(&Cannon::OnAttackCallback1, this, _1)),
                            s_cannonParams[m_kind].attackPower);
-    UnkResult_80051B58 hit(fn_8005B1F8(params, field_0x34, m_attack));
+    UnkResult_80051B58 hit(fn_8005B1F8(params, m_cullingGroup, m_attack));
     if (hit.field_0x34 != 0) {
         m_motion.position = hit.field_0x0;
         OnHit(hit);
@@ -87,7 +87,8 @@ Cannon::~Cannon() {
 void Cannon::Update(float dt) {
     Weapon::Bullet::BulletPosition next(AdvanceMotion(m_motion, dt));
     m_distance += Distance(next.position, m_motion.position);
-    UnkResult_80051B58 hit(fn_8005AFE4(field_0x34, &m_motion.position, &next.position, m_attack));
+    UnkResult_80051B58 hit(
+        fn_8005AFE4(m_cullingGroup, &m_motion.position, &next.position, m_attack));
     if (hit.field_0x34 != 0) {
         m_motion = next;
         OnHit(hit);
@@ -306,14 +307,14 @@ UnkResult_80051B58 Cannon::TestTrajectory(const UnkParams_80051D10 &params, floa
     Weapon::Bullet::BulletPosition motion(InitMotion(params, speed));
     Weapon::Bullet::BulletPosition next;
     float step = s_trajectoryStep;
-    int colliGroup;
+    int group;
     if (params.field_0x34 == 0) {
-        colliGroup = 3;
+        group = CULLING_GROUP_PLAYER_ATTACK;
     } else {
-        colliGroup = 6;
+        group = CULLING_GROUP_ENEMY_ATTACK;
     }
     {
-        UnkResult_80051B58 hit(fn_8005B490(params, colliGroup));
+        UnkResult_80051B58 hit(fn_8005B490(params, group));
         if (hit.field_0x34 != 0) {
             return hit;
         }
@@ -324,8 +325,7 @@ UnkResult_80051B58 Cannon::TestTrajectory(const UnkParams_80051D10 &params, floa
         Line seg;
         next = AdvanceMotion(motion, step);
         {
-            UnkResult_80051B58 hit(
-                fn_8005B2F0(colliGroup, &motion.position, &next.position, userID));
+            UnkResult_80051B58 hit(fn_8005B2F0(group, &motion.position, &next.position, userID));
             if (hit.field_0x34 != 0) {
                 return hit;
             }

@@ -76,8 +76,8 @@ BAGunShip::BAGunShip(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
         UnkRotation3 rotation(ToRadians(90.0f), 0.0f, 0.0f);
         boost::shared_ptr<CharaColliBase> probe =
             CharaColliManagerSingleton::Instance()->CreateCylinder(
-                m_charInfo, m_params.height, m_params.radius, 0x40100, 10, 0, offset, rotation,
-                ROTATE_ORDER_XYZ);
+                m_charInfo, m_params.height, m_params.radius, 0x40100, CULLING_GROUP_TRIGGER, 0,
+                offset, rotation, ROTATE_ORDER_XYZ);
 
         m_charCollision = CreateGadgetCharCollision(probe);
         m_charCollision->m_collisionCallback =

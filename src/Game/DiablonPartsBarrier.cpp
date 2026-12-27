@@ -141,7 +141,8 @@ void Barrier::CreateCollision() {
 #ifndef SHADOW_MATCHING
     pos.Clear();
 #endif
-    m_probe = manager->CreateSphere(pos, s_baseRadius, 0x202, 4, 0, m_diablon, g_zeroVector);
+    m_probe = manager->CreateSphere(pos, s_baseRadius, 0x202, CULLING_GROUP_BOSS, 0, m_diablon,
+                                    g_zeroVector);
     m_probe->SetField0x2C(1);
 
     m_attack = manager->CreateAttack(m_probe);

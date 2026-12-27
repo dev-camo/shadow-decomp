@@ -9,8 +9,8 @@ using namespace SonicteamUSA::System::Range;
 
 CharaColliGeneralBone::CharaColliGeneralBone(boost::weak_ptr<CharInfo> owner,
                                              const UnkRangeDesc_80037668 *descs,
-                                             _stMtnPlayWork *motion, u16 arg0, u16 arg1)
-    : CharaColliGeneralCharInfo(owner, descs, arg0, arg1) {
+                                             _stMtnPlayWork *motion, u16 group, u16 id)
+    : CharaColliGeneralCharInfo(owner, descs, group, id) {
     /* The allocation's result is used without a null check. */
     m_transforms = static_cast<MotionTransform **>(
         AllocateMemory(m_rangeCount * sizeof(MotionTransform *), HEAP_ETC));

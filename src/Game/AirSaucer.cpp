@@ -457,8 +457,8 @@ void AirSaucer::CreateIdleProbes() {
 
 void AirSaucer::CreateMountedProbe() {
     CharaColliManager *manager = CharaColliManagerSingleton::Instance();
-    boost::shared_ptr<CharaColliBase> probe =
-        manager->CreateSphere(GetSelf(), 0.51f + s_saucerRideHeight, 0x302, 2, 0, g_zeroVector);
+    boost::shared_ptr<CharaColliBase> probe = manager->CreateSphere(
+        GetSelf(), 0.51f + s_saucerRideHeight, 0x302, CULLING_GROUP_PLAYER, 0, g_zeroVector);
 
     fn_801B6470(probe);
     fn_801B63D4(boost::shared_ptr<CharaColliBase>());

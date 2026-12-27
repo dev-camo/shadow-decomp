@@ -2,6 +2,7 @@
 #define GAME_COMMANDCOLLISION_H
 
 #include "Game/Callback.h"
+#include "Game/CullingGroup.h"
 #include "Game/Gadget.h"
 #include "Game/UnkBitFlags_80014E04.h"
 #include "Game/GadgetCharCollision.h"
@@ -64,8 +65,8 @@ class CommandCollision : public Gadget {
      * (m_charCollision, with non-null m_charCollision->m_probe) must all succeed because the
      * constructor and ReadOwner dereference them without null checks. The collision callback
      * installed on m_charCollision binds raw this, so it must only run while this CommandCollision
-     * instance is alive. group is the culling group of the box probe: the E_P_COLI gadget passes 8,
-     * E_B_COLI and BK_TANK_COLI pass 7. */
+     * instance is alive. group is the culling group of the box probe: the E_P_COLI gadget passes
+     * CULLING_GROUP_8, E_B_COLI and BK_TANK_COLI pass CULLING_GROUP_GADGET. */
     CommandCollision(Task *parent, SetAdapter *owner, int group);
     virtual ~CommandCollision();
     virtual void UpdateBody(float dt);  /* 0x802601EC */

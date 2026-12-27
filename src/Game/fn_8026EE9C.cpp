@@ -29,7 +29,8 @@ bool SlideSphereThroughCollision(Vector3 *velocity, Vector3 *position, Vector3 *
         sphere.m_center = current;
 
         previousHits = hits;
-        hits = world->fn_80021934(&sphere, &step, 3, 5, previousHits, predicate, context, true);
+        hits = world->fn_80021934(&sphere, &step, 3, CULLING_GROUP_ENEMY, previousHits, predicate,
+                                  context, true);
         if (previousHits != 0) {
             delete previousHits;
         }
