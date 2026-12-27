@@ -94,7 +94,7 @@ class BkChaos : public EnemyFlyerCommon {
 
     BkChaos();
     virtual ~BkChaos();
-    virtual void fn_801A86A8(float dt);
+    virtual void BeginStatusUpdate(float dt);
     virtual void fn_801A7FA0();
     virtual void fn_801A8020(SonicteamUSA::System::CharaColli::AttackCallbackParam *param);
     virtual ScoreId GetScoreId();
@@ -129,12 +129,11 @@ class BkChaos : public EnemyFlyerCommon {
     /* BkChaosAI::fn_8019D1C8 picks AttackRolling when it returns true, AttackStrech otherwise
      * (name inferred). */
     bool IsTargetInRollingRange();
-    /* The damage one hit takes off field_0x7C (name and behaviour inferred): fn_8017B844 shared
-     * among the chibis that remain (ChibiNum less m_killedChibiCount), or MaxLife when none
-     * remain. */
+    /* Divides HP by ChibiNum minus m_killedChibiCount. A nonpositive difference gives
+     * MaxLife. Vacuum captures leave m_killedChibiCount unchanged. */
     float GetDamagePerChibi() const;
-    /* Takes GetDamagePerChibi off field_0x7C; at zero or below sets field_0x76 and, given an
-     * attacker, passes it to AddKillScore and sets flag 12 when fn_8021C958 accepts it. The chibis
+    /* Subtracts GetDamagePerChibi() from m_hp. At zero or below, sets m_lethalDamage,
+     * credits the attacker if present and sets flag 12 if fn_8021C958 accepts it. The chibis
      * call it from their command and attack callbacks, which pass a copy of the attacker (by-value
      * parameter: both callers copy the pointer into an argument temporary; name inferred). */
     void OnChibiLost(boost::shared_ptr<CharInfo> attacker);

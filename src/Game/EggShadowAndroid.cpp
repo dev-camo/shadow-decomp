@@ -274,8 +274,8 @@ void EggShadowAndroid::fn_8019B3A8(float dt) {
     }
 }
 
-void EggShadowAndroid::fn_801A833C(float dt) {
-    EnemyStatusCommon::fn_801A833C(dt);
+void EggShadowAndroid::EndStatusUpdate(float dt) {
+    EnemyStatusCommon::EndStatusUpdate(dt);
     m_hitByHomingAttack = false;
 }
 
@@ -376,7 +376,7 @@ int EggShadowAndroid::fn_8017FA78() {
 }
 
 int EggShadowAndroid::fn_8019B4D0() const {
-    return fn_8017B780() == 0 ? MOTION_DAMAGE_FRONT : MOTION_DAMAGE_BACK;
+    return GetDamageDirection() == DAMAGE_FRONT ? MOTION_DAMAGE_FRONT : MOTION_DAMAGE_BACK;
 }
 
 int EggShadowAndroid::fn_80180C58() const {

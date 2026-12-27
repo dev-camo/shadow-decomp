@@ -309,7 +309,7 @@ inline void EnemyDispFunc::fn_8019B418() {}
 inline void EnemyDispFunc::fn_8019B41C(bool) {}
 
 inline void EnemyCtrlFunc::fn_8019B420() {}
-inline void EnemyCtrlFunc::fn_8019B424(float) {}
+inline void EnemyCtrlFunc::UpdateCtrl(float) {}
 inline const UnkRotation3 *EnemyCtrlFunc::fn_8019B428() {
     return &field_0xC;
 }

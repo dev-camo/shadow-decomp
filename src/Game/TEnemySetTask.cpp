@@ -102,14 +102,14 @@ void TEnemySetBase::fn_8019B364(float dt) {
         }
         break;
     case 4:
-        m_enemy->m_status->fn_801A86A8(dt);
+        m_enemy->m_status->BeginStatusUpdate(dt);
         m_enemy->m_status->fn_801A8440(dt);
-        m_enemy->m_control->fn_8019B424(dt);
+        m_enemy->m_control->UpdateCtrl(dt);
         m_enemy->m_status->fn_801A83D8(dt);
         m_enemy->m_display->fn_8019B3A4(dt);
         m_enemy->m_movement->fn_8019B43C(dt);
         m_enemy->m_display->fn_8019B3A8(dt);
-        m_enemy->m_status->fn_801A833C(dt);
+        m_enemy->m_status->EndStatusUpdate(dt);
         break;
     }
 }

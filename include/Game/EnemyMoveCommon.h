@@ -19,7 +19,8 @@ class EnemyMoveCommon : public virtual EnemyReferer, public EnemyMoveFunc {
     virtual bool fn_8019B440() {
         return field_0x60;
     }
-    virtual bool fn_8019588C();
+    // Tests whether the last height above the ground is below five units (name inferred).
+    virtual bool IsOnGround();
     virtual bool fn_8019B448();
     virtual float fn_8019B458() {
         return field_0x3C;

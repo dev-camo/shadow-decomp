@@ -13,10 +13,10 @@ class TEnemyAIState;
 
 class Enemy;
 
-/* The state holder at EnemyBaseAI 0x28 (placeholder type name): the AI's current state (0x4) and
- * the one before it (0x8); while the byte at 0xC is set, fn_8019F944 leaves the state unchanged.
- * Each call of EnemyBaseAI's slot 0x0C passes the AI at 0x0 to the current state's slot 0x0C and
- * calls its slot 0x14. */
+/* The state holder at EnemyBaseAI 0x28 (type name unknown). The current state is at 0x4
+ * and the previous one at 0x8. While the byte at 0xC is set, fn_8019F944 leaves them alone.
+ * If there is a current state, EnemyBaseAI::UpdateCtrl passes the AI at 0x0 to SetOwner
+ * before calling Update. */
 struct Unk8019F944 {
     /* Clears the words at 0x0-0x8. The DOL has no copy: EnemyBaseAI's constructor has it expanded
      * (0x8019EE60-0x8019EE68), before it constructs field_0x38. */
@@ -50,9 +50,9 @@ struct Unk8019F944 {
 };
 CHECK_SIZEOF(Unk8019F944, 0x10);
 
-/* The object at EnemyBaseAI 0x38 (placeholder type name): values about the vector from the enemy's
- * position (fn_8017C690) to the vector that the AI's slot 0x10 returns, which fn_8019F74C computes
- * and the getters keep until the byte at 0x8 is cleared (EnemyBaseAI's slot 0x2C clears it). */
+/* The object at EnemyBaseAI 0x38 (type name unknown). fn_8019F74C computes values for the
+ * vector from the enemy's position (fn_8017C690) to the point returned by fn_8017C3C8.
+ * The getters reuse them until EnemyBaseAI::PreUpdate clears the byte at 0x8. */
 struct Unk8019F85C {
     /* Clears the word at 0x0 and the byte at 0x8 (0x8019F85C). */
     Unk8019F85C();
@@ -138,7 +138,9 @@ CHECK_SIZEOF(Unk8019F2D4, 0xC);
 class EnemyBaseAI : public virtual EnemyReferer, public EnemyCtrlFunc {
   public:
     virtual void fn_8019B420();
-    virtual void fn_8019B424(float);
+    // UpdateCtrl calls PreUpdate and PostUpdate even without a current state (names inferred).
+    // A state can serve several enemies. UpdateCtrl sets its owner before calling Update.
+    virtual void UpdateCtrl(float);
     virtual const Vector3 *fn_8017C3C8();
     virtual const UnkRotation3 *fn_8019B428();
     virtual float fn_8019B430();
@@ -150,8 +152,8 @@ class EnemyBaseAI : public virtual EnemyReferer, public EnemyCtrlFunc {
     }
     virtual ~EnemyBaseAI() {}
     virtual void fn_8019DC9C(CharCommand &command);
-    virtual void fn_8019E798();
-    virtual void fn_8019E794();
+    virtual void PreUpdate();
+    virtual void PostUpdate();
     virtual void fn_8019D504();
     virtual void fn_8019D4D8();
     virtual void fn_8019D428();
@@ -174,8 +176,7 @@ class EnemyBaseAI : public virtual EnemyReferer, public EnemyCtrlFunc {
     EnemyBaseAI();
 
   public:
-    // Slot 0x0C's override stores its argument here (0x8019E724); slot 0x2C lowers the countdown
-    // at 0x6C by it.
+    // UpdateCtrl stores its argument here (USA 0x8019E724). PreUpdate subtracts it from m_timer.
     /* 0x20 */ float m_deltaTime;
     // The step of the Dead, Wait and Caution states and of the EggPawnAI attack states.
     /* 0x24 */ int field_0x24;

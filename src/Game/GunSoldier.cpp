@@ -36,10 +36,6 @@ using SonicteamUSA::System::CharaColli::CharaColliAttack;
 
 namespace GunSoldier {
 
-/* A flag (true) that only fn_801A9138 reads, copying it into both bytes of the status flag pair
- * at 0x90; nothing in the DOL writes it. */
-static bool lbl_805E7E30 = true;
-
 /* The squared distance within which a waiting soldier reacts: it is compared with fn_8019B200,
  * the squared distance from the enemy to its control component's position. */
 static const float s_reactRangeSquared = MetersToUnits(30.0f) * MetersToUnits(30.0f);
@@ -349,9 +345,8 @@ void GunSoldierBase::fn_801919C0() {
 void GunSoldierBase::fn_801A9138() {
     EnemyStatusCommon::fn_801A9138();
     if (field_0x274 == 5) {
-        EnemyStatusCommon::field_0x7C = 0.0f;
-        EnemyStatusCommon::field_0x90.m_current = EnemyStatusCommon::field_0x90.m_previous =
-            lbl_805E7E30;
+        m_hp = 0.0f;
+        m_deadFlag.Reset(true);
         /* USA (GUPE8P) refreshes the targets here, without a null test; Japan (GUPJ8P) and PAL
          * (GUPP8P) do it in fn_801A8CE8 instead. */
 #if defined(VERSION_GUPE8P)
@@ -361,8 +356,8 @@ void GunSoldierBase::fn_801A9138() {
     }
 }
 
-void GunSoldierBase::fn_801A86A8(float dt) {
-    EnemyStatusCommon::fn_801A86A8(dt);
+void GunSoldierBase::BeginStatusUpdate(float dt) {
+    EnemyStatusCommon::BeginStatusUpdate(dt);
     SaveState();
 }
 
@@ -381,7 +376,7 @@ void GunSoldierBase::fn_801A84DC() {
     }
     if (m_weapon != 0) {
         float angle = fn_8017C684(this)->y;
-        if (m_enemy->m_status->fn_8017B780() == 1) {
+        if (m_enemy->m_status->GetDamageDirection() == DAMAGE_BACK) {
             angle = -angle;
         }
         Vector3 push = RotateY(Vector3(0.0f, 20.0f, 10.0f), angle);
@@ -469,7 +464,7 @@ void GunSoldierBase::fn_8019B3A8(float dt) {
         m_weapon->fn_801AA8E4(field_0xEC);
         m_weapon->fn_801AB4F4(dt);
     }
-    if (fn_8017B738() && !fn_8017B760()) {
+    if (IsDamaged() && !WasDamaged()) {
         fn_8019A954(this, 0x600D, true);
     }
 }
@@ -676,8 +671,8 @@ int GunSoldierBase::fn_8018D694() {
 /* Hit handling while the shield is held, skipped while defeated: an attack with flag 0x40 from
  * within a quarter turn of the enemy's facing is blocked (result 5) before the shield takes any
  * damage; other attacks without flag 0x4 damage the shield, which detaches when its hit points
- * reach zero (fn_801A74E8 then reports it detached). Then records whether the enemy faces away
- * (field_0x357). */
+ * reach zero (fn_801A74E8 then reports it detached). Then records whether to use the front
+ * damage motion (field_0x357). */
 void GunSoldierBase::fn_801A8020(AttackCallbackParam *param) {
     if (field_0x274 == 5) {
         return;
@@ -698,7 +693,7 @@ void GunSoldierBase::fn_801A8020(AttackCallbackParam *param) {
             param->field_0x54 = 1;
             if (m_shield.lock()->fn_801A74E8()) {
                 fn_8019AA40(this, 0x6075, true);
-                field_0x75 = 1;
+                m_knockbackPending = true;
                 m_shield.reset();
                 field_0x270 = false;
             } else {
@@ -710,7 +705,7 @@ void GunSoldierBase::fn_801A8020(AttackCallbackParam *param) {
     } else {
         EnemyStatusCommon::fn_801A8020(param);
     }
-    if (m_status->fn_8017B780() == 0) {
+    if (m_status->GetDamageDirection() == DAMAGE_FRONT) {
         field_0x357 = true;
     } else {
         field_0x357 = false;

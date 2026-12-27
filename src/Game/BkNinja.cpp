@@ -210,11 +210,11 @@ void BkNinja::SwitchWarpPos() {
     m_warpPos = static_cast<WarpPos>(next);
 }
 
-unsigned char BkNinja::fn_8017B748() {
+bool BkNinja::IsInAir() {
     if (m_warping) {
-        return 0;
+        return false;
     }
-    return EnemyStatusCommon::fn_8017B748();
+    return EnemyStatusCommon::IsInAir();
 }
 
 float BkNinja::fn_8019B4E0() const {
@@ -224,11 +224,11 @@ float BkNinja::fn_8019B4E0() const {
     return EnemyParamCommon::fn_8019B4E0();
 }
 
-unsigned char BkNinja::fn_8017B770() {
+bool BkNinja::WasInAir() {
     if (m_warping) {
-        return 0;
+        return false;
     }
-    return EnemyStatusCommon::fn_8017B770();
+    return EnemyStatusCommon::WasInAir();
 }
 
 void BkNinja::fn_8019B35C(SetAdapter *owner) {
@@ -399,7 +399,7 @@ void BkNinja::fn_8019B3A8(float dt) {
         m_disappearMatrix.Translate(-position);
     }
     EnemyWalkerCommon::fn_8019B3A8(dt);
-    if (fn_8017B738() && !fn_8017B760()) {
+    if (IsDamaged() && !WasDamaged()) {
         fn_8019A954(this, 0x606B, true);
     }
     if (IsInBoundary(*m_control->fn_8017C3C8())) {
@@ -476,11 +476,11 @@ int BkNinja::fn_8017FA78() {
 }
 
 int BkNinja::fn_8019B4D0() const {
-    return fn_8017B780() == 0 ? MOTION_DAMAGE_FRONT : MOTION_DAMAGE_BACK;
+    return GetDamageDirection() == DAMAGE_FRONT ? MOTION_DAMAGE_FRONT : MOTION_DAMAGE_BACK;
 }
 
 int BkNinja::fn_80180C58() const {
-    return fn_8017B780() == 0 ? MOTION_DEAD_FRONT : MOTION_DEAD_BACK;
+    return GetDamageDirection() == DAMAGE_FRONT ? MOTION_DEAD_FRONT : MOTION_DEAD_BACK;
 }
 
 int BkNinja::GetWarpWaitMotion() {
@@ -537,7 +537,7 @@ void BkNinja::fn_801A84DC() {
     fn_8019A954(this, 0x606C, true);
     if (m_weapon != 0) {
         float yaw = fn_8017C684(this)->y;
-        if (fn_8017B780() == 1) {
+        if (GetDamageDirection() == DAMAGE_BACK) {
             yaw = -yaw;
         }
         Vector3 offset = RotateY(Vector3(0.0f, 20.0f, 10.0f), yaw);

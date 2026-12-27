@@ -13,7 +13,7 @@ class BkGiant;
 class BkGiantAI : public EnemyBaseAI {
   public:
     virtual ~BkGiantAI();
-    virtual void fn_8019E798();
+    virtual void PreUpdate();
     virtual void fn_8019D4D8();
     virtual void fn_8019D428();
     virtual void fn_8019D1C8();

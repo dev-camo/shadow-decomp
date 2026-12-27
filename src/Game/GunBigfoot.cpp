@@ -218,18 +218,18 @@ void GunBigfoot::fn_8019B35C(SetAdapter *owner) {
     m_control->fn_8017C680();
 }
 
-unsigned char GunBigfoot::fn_8017B748() {
+bool GunBigfoot::IsInAir() {
     if (m_hovering) {
-        return 0;
+        return false;
     }
-    return EnemyStatusCommon::fn_8017B748();
+    return EnemyStatusCommon::IsInAir();
 }
 
-unsigned char GunBigfoot::fn_8017B770() {
+bool GunBigfoot::WasInAir() {
     if (m_hovering) {
-        return 0;
+        return false;
     }
-    return EnemyStatusCommon::fn_8017B770();
+    return EnemyStatusCommon::WasInAir();
 }
 
 float GunBigfoot::fn_8019B4E0() const {

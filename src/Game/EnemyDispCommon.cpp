@@ -118,9 +118,9 @@ void EnemyDispCommon::fn_801A102C() {
     if (field_0x24) {
         if (!m_enemy->m_status->fn_8017B728()) {
             float value = 0.0f;
-            float maximum = m_enemy->m_status->fn_8017B84C();
+            float maximum = m_enemy->m_status->GetFullHp();
             if (!IsNearZero(maximum)) {
-                value = m_enemy->m_status->fn_8017B844() / maximum;
+                value = m_enemy->m_status->GetHp() / maximum;
                 field_0x24->SetWidth(maximum);
             }
             field_0x24->SetValue(value);
@@ -173,7 +173,7 @@ void EnemyDispCommon::fn_8019B3A8(float dt) {
         Vector3 offset(*fn_8017C690(m_enemy));
         if (m_enemy->m_status->fn_8017B6F8() != m_enemy->m_parameter->fn_8019B4D0() &&
             m_enemy->m_status->fn_8017B6F8() != m_enemy->m_parameter->fn_80180C58()) {
-            if (m_enemy->m_status->fn_8017B738() && !m_enemy->m_status->fn_8017B760()) {
+            if (m_enemy->m_status->IsDamaged() && !m_enemy->m_status->WasDamaged()) {
                 field_0x1C = 0.5f;
             }
             if ((field_0x1C -= dt) > 0.0f) {
@@ -190,7 +190,7 @@ void EnemyDispCommon::fn_8019B3A8(float dt) {
         bool hidden = false;
         if (m_enemy->m_status->fn_8017B728()) {
             hidden = true;
-        } else if (m_enemy->m_status->fn_8017B750() && m_enemy->GetKind() != ENEMY_GUN_SOLDIER &&
+        } else if (m_enemy->m_status->IsDead() && m_enemy->GetKind() != ENEMY_GUN_SOLDIER &&
                    (g_gameState.clock.stageFrameCount & 1)) {
             hidden = true;
         }

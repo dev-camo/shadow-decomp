@@ -147,7 +147,7 @@ EggPierrotAI::~EggPierrotAI() {}
 
 /* Enters the Ottoto state while IsBallWeak holds (the ball exists and its m_hp is at most 2) and
  * returns to Wait once it no longer does, then runs EnemyBaseAI's version. */
-void EggPierrotAI::fn_8019E798() {
+void EggPierrotAI::PreUpdate() {
     if (m_pierrot->IsBallWeak()) {
         if (!field_0x28.fn_8019F86C(EnemyAIState_EggPierrotAI_Ottoto::Instance())) {
             field_0x28.fn_8019F944(EnemyAIState_EggPierrotAI_Ottoto::Instance());
@@ -155,7 +155,7 @@ void EggPierrotAI::fn_8019E798() {
     } else if (field_0x28.fn_8019F86C(EnemyAIState_EggPierrotAI_Ottoto::Instance())) {
         fn_8019D428();
     }
-    EnemyBaseAI::fn_8019E798();
+    EnemyBaseAI::PreUpdate();
 }
 
 void EggPierrotAI::fn_8019D4D8() {

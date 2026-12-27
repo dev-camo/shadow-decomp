@@ -135,7 +135,7 @@ void EnemyMoveCommon::fn_8019B43C(float delta) {
     float distanceSquared = movement.LengthSquared();
     if (field_0x5C) {
         int mode;
-        if (field_0x8.fn_801A5758() || !fn_8019588C() || distanceSquared > 0.5f) {
+        if (field_0x8.fn_801A5758() || !IsOnGround() || distanceSquared > 0.5f) {
             mode = 2;
         } else if (distanceSquared > 0.1f) {
             mode = 1;
@@ -194,7 +194,7 @@ void EnemyMoveCommon::fn_8019B43C(float delta) {
     m_enemy->m_display->fn_8017F234(1);
 }
 
-bool EnemyMoveCommon::fn_8019588C() {
+bool EnemyMoveCommon::IsOnGround() {
     return field_0x38 < 5.0f;
 }
 
@@ -209,7 +209,9 @@ bool EnemyMoveCommon::fn_8019B448() {
 void EnemyMoveCommon::fn_8019B460() {
     field_0x5D = true;
     field_0x5E = true;
-    Vector3 direction(0.0f, 0.0f, m_enemy->m_status->fn_8017B780() == 0 ? 1.0f : -1.0f);
+    Vector3 direction(
+        0.0f, 0.0f,
+        m_enemy->m_status->GetDamageDirection() == EnemyStatFunc::DAMAGE_FRONT ? 1.0f : -1.0f);
     field_0x50 = direction;
     field_0x50 = RotateY(field_0x50, fn_8017C684(m_enemy)->y);
     field_0x50 *= m_enemy->m_parameter->fn_8019B4F0()[0];

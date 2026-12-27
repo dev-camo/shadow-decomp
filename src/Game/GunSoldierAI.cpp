@@ -418,7 +418,7 @@ void EnemyAIState_GunSoldierAI_Thanks::Update() {
         }
         break;
     }
-    if (m_ai->m_enemy->m_status->fn_8017B738()) {
+    if (m_ai->m_enemy->m_status->IsDamaged()) {
         m_ai->field_0x28.fn_8019F9F0();
         m_ai->field_0x28.fn_8019F944(EnemyAIState_GunSoldierAI_ChaseTarget::Instance());
     }
