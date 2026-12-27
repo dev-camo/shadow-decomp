@@ -135,8 +135,7 @@ CHECK_SIZEOF(HeavyDogLauncherSlot, 0x8);
 /* HeavyDogVarParam (class name from RTTI, with BossVarParam as its only base): the variables of the
  * Heavy Dog bosses. Member names other than placeholders are inferred from their uses across the
  * Heavy Dog units and shared boss VarParam conventions. */
-class HeavyDogVarParam : public BossVarParam {
-  public:
+struct HeavyDogVarParam : public BossVarParam {
     HeavyDogVarParam() {
         m_charInfo = boost::shared_ptr<BossCharInfo>(new BossCharInfo(CharInfo::ID_HEAVY_DOG));
         m_launcherHealth = 0.0f;
@@ -245,8 +244,7 @@ CHECK_SIZEOF(HeavyDogVarParam, 0x1D8);
 /* HeavyDog0410VarParam (class name from RTTI; bases HeavyDogVarParam and BossVarParam): the
  * variables of the HEAVY_DOG_0410 boss. Member names other than field_0x1FC are inferred from
  * HeavyDog0410CtrlUnit_Mine and HeavyDog0410ModeCtrlUnit. */
-class HeavyDog0410VarParam : public HeavyDogVarParam {
-  public:
+struct HeavyDog0410VarParam : public HeavyDogVarParam {
     HeavyDog0410VarParam() {
         m_mineDropDistance = 85.0f;
         m_mineTargetDistance = 60.0f;

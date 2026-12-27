@@ -23,32 +23,38 @@ class EnemySetFunc;
 
 /* Original RTTI names. These nonpolymorphic bases each hold the corresponding
  * borrowed interface pointer; Enemy's own vptr follows the six bases. */
-struct EnemyParamObjBase {
+class EnemyParamObjBase {
+  public:
     EnemyParamObjBase(EnemyParaFunc *component) : m_parameter(component) {}
     /* 0x00 */ EnemyParaFunc *m_parameter;
 };
 CHECK_SIZEOF(EnemyParamObjBase, 0x4);
-struct EnemyStatusObjBase {
+class EnemyStatusObjBase {
+  public:
     EnemyStatusObjBase(EnemyStatFunc *component) : m_status(component) {}
     /* 0x00 */ EnemyStatFunc *m_status;
 };
 CHECK_SIZEOF(EnemyStatusObjBase, 0x4);
-struct EnemyDispObjBase {
+class EnemyDispObjBase {
+  public:
     EnemyDispObjBase(EnemyDispFunc *component) : m_display(component) {}
     /* 0x00 */ EnemyDispFunc *m_display;
 };
 CHECK_SIZEOF(EnemyDispObjBase, 0x4);
-struct EnemyMoveObjBase {
+class EnemyMoveObjBase {
+  public:
     EnemyMoveObjBase(EnemyMoveFunc *component) : m_movement(component) {}
     /* 0x00 */ EnemyMoveFunc *m_movement;
 };
 CHECK_SIZEOF(EnemyMoveObjBase, 0x4);
-struct EnemyCtrlObjBase {
+class EnemyCtrlObjBase {
+  public:
     EnemyCtrlObjBase(EnemyCtrlFunc *component) : m_control(component) {}
     /* 0x00 */ EnemyCtrlFunc *m_control;
 };
 CHECK_SIZEOF(EnemyCtrlObjBase, 0x4);
-struct EnemySetObjBase {
+class EnemySetObjBase {
+  public:
     EnemySetObjBase(EnemySetFunc *component) : m_set(component) {}
     /* 0x00 */ EnemySetFunc *m_set;
 };

@@ -5,7 +5,7 @@
 #include "boost/scoped_ptr.hpp"
 #include "layout_check.h"
 
-class BossVarParam;
+struct BossVarParam;
 /* The task's object, defined in Game/UnkBossCharaColliImpl_8017956C.h (placeholder name after its
  * constructor). */
 class UnkBossCharaColliImpl_8017956C;

@@ -7,7 +7,7 @@
 #include "boost/scoped_ptr.hpp"
 #include "layout_check.h"
 
-class BossVarParam;
+struct BossVarParam;
 /* The task's object (placeholder name after its constructor). The boss control units walk its
  * target list through BossVarParam::field_0x64. */
 class UnkBossTargetImpl_8017B218 {

@@ -13,7 +13,7 @@ namespace System {
 class EffectElement;
 class EffectArranger;
 class EffectManager;
-class EffectLaunchInfo;
+struct EffectLaunchInfo;
 
 /* Encoded command types; names are inferred from the executor classes and consumers.
  * Type 0 has no identified consumer and retains a numeric placeholder. */

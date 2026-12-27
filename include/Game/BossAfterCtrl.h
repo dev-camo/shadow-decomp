@@ -5,7 +5,7 @@
 #include "boost/scoped_ptr.hpp"
 #include "layout_check.h"
 
-class BossVarParam;
+struct BossVarParam;
 /* The task's object (placeholder name after its constructor). */
 class UnkBossAfterCtrlImpl_801F1E1C;
 

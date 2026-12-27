@@ -7,7 +7,8 @@
 /* State type name from RTTI; member and parameter type names are inferred. The constructor and
  * the destructor are inline: the constructor's copy (USA (GUPE8P) 0x80189AE0) stands right behind
  * its only caller. */
-struct SBkLarvaStateData : public SetAdapterState {
+class SBkLarvaStateData : public SetAdapterState {
+  public:
     SBkLarvaStateData(int count) : larvaCount(count), savedLarvaCount(count) {}
     /* 0x04 */ int larvaCount;
     /* 0x08 */ int savedLarvaCount;

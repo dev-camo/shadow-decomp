@@ -9,7 +9,7 @@
 #include <dolphin/types.h>
 #include "layout_check.h"
 
-class BossVarParam;
+struct BossVarParam;
 struct RpClump;
 struct MaterialParam;
 namespace PJSCamera {

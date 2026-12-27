@@ -10,8 +10,7 @@ namespace Effect {
 namespace RW3 {
 
 /* Class/base names come from RTTI; member names are inferred and pointer fields are borrowed. */
-class EffectLaunchInfoRW3 : public System::EffectLaunchInfo {
-  public:
+struct EffectLaunchInfoRW3 : public System::EffectLaunchInfo {
     EffectLaunchInfoRW3(System::UnkEffectFileData *file, RwTexDictionary *dictionary,
                         RpClump *clump, unsigned int field10);
     virtual ~EffectLaunchInfoRW3() {}

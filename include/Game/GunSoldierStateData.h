@@ -8,7 +8,8 @@
  * EnemyManager saves and restores a single byte on PS2 (SLUS-21261, 0x3BF73C and 0x3BF5FC)
  * and a word on GameCube. */
 namespace GunSoldier {
-struct STemporaryData : public SetAdapterState {
+class STemporaryData : public SetAdapterState {
+  public:
     enum State {
         NORMAL,
         HINSHI, /* AppearType 5 in the GUN_SOLDIER table */

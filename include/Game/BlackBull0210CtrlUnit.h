@@ -8,8 +8,7 @@
 /* BlackBull0210VarParam (name from RTTI; extends BlackBullVarParam): the variables of the
  * BLACK_BULL_0210 boss. Its size comes from the boss task's allocation (0x1C8 bytes, the variables
  * at 0x38). */
-class BlackBull0210VarParam : public BlackBullVarParam {
-  public:
+struct BlackBull0210VarParam : public BlackBullVarParam {
     BlackBull0210VarParam() {
         m_waypointIndex = -1;
     }

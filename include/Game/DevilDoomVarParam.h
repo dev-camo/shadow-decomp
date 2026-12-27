@@ -268,8 +268,7 @@ CHECK_SIZEOF(UnkPsychoObjectLink_80323BDC, 0x14);
 /* DevilDoomVarParam (class name from RTTI, with BossVarParam as its only base): the variables of
  * the DEVIL_DOOM boss. Member names other than placeholders are inferred from their uses across the
  * DEVIL_DOOM control and mode units and shared boss VarParam conventions. */
-class DevilDoomVarParam : public BossVarParam {
-  public:
+struct DevilDoomVarParam : public BossVarParam {
     DevilDoomVarParam() {
         m_charInfo = boost::shared_ptr<BossCharInfo>(new BossCharInfo(CharInfo::ID_DEVIL_DOOM));
         field_0x24 = 0.0f;
