@@ -42,7 +42,7 @@ class BombingWall : public Gadget {
      * character info to part 0 and registers OnDamage with that part's attack object (name
      * inferred). */
     void SetupModel();
-    /* Places the model at the character info's position and rotation, and the object at its
+    /* Places the model at the character info's position and rotation, and the target at its
      * position (name inferred). */
     void UpdateModelMatrix();
     /* The attack object's callback (name inferred). */
@@ -56,7 +56,7 @@ class BombingWall : public Gadget {
     /* 0x34 */ BombingWallParams m_params;
     /* 0x3C */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
     /* 0x44 */ boost::shared_ptr<GadgetModelInfo> m_model;
-    /* 0x4C */ boost::shared_ptr<Target> m_object;
+    /* 0x4C */ boost::shared_ptr<Target> m_target;
     /* 0x54 */ s32 m_comId; /* the owner's com id (SetAdapter::GetComId) */
 };
 CHECK_SIZEOF(BombingWall, 0x58);

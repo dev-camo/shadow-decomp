@@ -39,8 +39,8 @@ SuctionPillar::SuctionPillar(Task *parent, SetAdapter *owner) : Gadget(parent, o
     m_model->EnableCollisionSetting(0, m_charInfo);
 
     for (int i = 0; i < 2; i++) {
-        m_objects[i] = fn_801E7128(boost::weak_ptr<CharInfo>(m_charInfo), Target::Status::Vacuum);
-        m_objects[i]->SetRange(s_objectRange);
+        m_targets[i] = fn_801E7128(boost::weak_ptr<CharInfo>(m_charInfo), Target::Status::Vacuum);
+        m_targets[i]->SetRange(s_objectRange);
     }
 
     if (m_model.get() != 0) {
@@ -58,7 +58,7 @@ SuctionPillar::SuctionPillar(Task *parent, SetAdapter *owner) : Gadget(parent, o
 
 SuctionPillar::~SuctionPillar() {
     for (int i = 0; i < 2; i++) {
-        fn_801E7108(m_objects[i]);
+        fn_801E7108(m_targets[i]);
     }
     fn_8034DB60(m_commandObject);
 }
@@ -144,8 +144,8 @@ void SuctionPillar::ReadOwner(SetAdapter *owner) {
 }
 
 void SuctionPillar::UpdateModelMatrix() {
-    /* The original also compares the address of the m_objects array with null (always true). */
-    if (m_model.get() != 0 && m_objects != 0) {
+    /* The original also compares the address of the m_targets array with null (always true). */
+    if (m_model.get() != 0 && m_targets != 0) {
         Matrix34 matrix;
         Vector3 offset;
         Vector3 offset2;
@@ -160,12 +160,12 @@ void SuctionPillar::UpdateModelMatrix() {
         offset.Set(0.0f, 40.0f, 40.0f);
 
         offset = matrix * offset;
-        fn_800CCE38(m_objects[0].get(), offset);
+        fn_800CCE38(m_targets[0].get(), offset);
 
         offset2.Set(0.0f, 40.0f, -40.0f);
 
         offset2 = matrix * offset2;
-        fn_800CCE38(m_objects[1].get(), offset2);
+        fn_800CCE38(m_targets[1].get(), offset2);
     }
 }
 

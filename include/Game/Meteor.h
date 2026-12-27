@@ -43,7 +43,7 @@ class Meteor : public Gadget {
     /* Reads the position, rotation and parameters from the owner and starts over (name
      * inferred). */
     void ReadOwner(SetAdapter *owner);
-    /* Places the model at the character info's position and rotation, and moves the object to
+    /* Places the model at the character info's position and rotation, and moves the target to
      * the character info's position only (name inferred). */
     void UpdateModelMatrix();
     /* The damage callback of the meteor's attack object (name inferred). */
@@ -59,7 +59,7 @@ class Meteor : public Gadget {
     /* 0x30 */ MeteorParams m_params;
     /* 0x50 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
     /* 0x58 */ boost::shared_ptr<GadgetModelInfo> m_model;
-    /* 0x60 */ boost::shared_ptr<Target> m_object;
+    /* 0x60 */ boost::shared_ptr<Target> m_target;
     /* 0x68 */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> m_particleCtrl;
     /* 0x70 */ s32 m_state;         /* 0 waiting, 1 moving, 2 breaking up (inferred) */
     /* 0x74 */ Vector3 m_direction; /* the unit direction of the movement (inferred) */
