@@ -186,7 +186,7 @@ GadgetTypeInfo *lbl_8052B080[] = {
     &g_cityBombBigGadgetTypeInfo,                        /* 0x0A1 CITY_BOMB_BIG */
     &lbl_8055A180,                                       /* 0x0A2 CITY_BOMB_SMALL */
     &lbl_8055C4F8,                                       /* 0x0A3 BK_TANK */
-    &lbl_8055C7A0,                                       /* 0x0A4 BK_TANK_COLI */
+    &g_bkTankColiGadgetTypeInfo,                         /* 0x0A4 BK_TANK_COLI */
     &g_gunBuildingGadgetTypeInfo,                        /* 0x0A5 GUN_BUILDING */
     &g_breakRoadGadgetTypeInfo,                          /* 0x0A6 FALL_HIWAY */
     &g_fallRoadGadgetTypeInfo,                           /* 0x0A7 FALL_LARGE */

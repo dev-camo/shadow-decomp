@@ -222,7 +222,7 @@ extern GadgetTypeInfo lbl_8055A508;
 extern GadgetTypeInfo g_cityBombBigGadgetTypeInfo;
 extern GadgetTypeInfo lbl_8055A180;
 extern GadgetTypeInfo lbl_8055C4F8;
-extern GadgetTypeInfo lbl_8055C7A0;
+extern GadgetTypeInfo g_bkTankColiGadgetTypeInfo;
 extern GadgetTypeInfo g_gunBuildingGadgetTypeInfo;
 extern GadgetTypeInfo g_breakRoadGadgetTypeInfo;
 extern GadgetTypeInfo g_fallRoadGadgetTypeInfo;
