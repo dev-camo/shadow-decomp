@@ -152,16 +152,16 @@ class Rocket {
 CHECK_SIZEOF(Rocket, 0x70);
 
 /* Rocket::RocketTask (class name from RTTI): the task that keeps a launched rocket updating once
- * its base has let it go, and finishes (Task flag 0x01) after an update that leaves FLAG_FINISHED
- * set. Method names are inferred. */
+ * its base has let it go, and finishes after an update that leaves the rocket's FLAG_FINISHED set.
+ * Method names are inferred. */
 class RocketTask : public Task {
   public:
     /* Keeps a reference to rocket. Passing it by value is inferred from the caller's copy into a
      * temporary that it destroys after the call. */
     RocketTask(Task *parent, boost::shared_ptr<Rocket> rocket);
     virtual ~RocketTask();
-    /* Updates the rocket, then sets Task flag 0x01 when the rocket's FLAG_FINISHED is set. It
-     * does not test the rocket pointer. */
+    /* Updates the rocket, then finishes the task when the rocket's FLAG_FINISHED is set. It does
+     * not test the rocket pointer. */
     virtual void Update(float dt);
 
     static const char *s_name;

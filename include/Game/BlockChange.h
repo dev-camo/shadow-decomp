@@ -43,8 +43,8 @@ class BlockChange : public Task {
      * the position and the parameters, moves the probe to the position and sets its radius (the
      * probe pointer is not checked) and calls SetAdapter::ClearChanged (SetAdapter::IsEditing is
      * always false in this build, see Gadget.h, so this step never runs); then, when
-     * SetAdapter::MustFinish or else SetAdapter::IsOutOfRange is true for the owner, sets Task flag
-     * 0x01 and returns without calling ProcessHits. Otherwise, and always without an owner, it
+     * SetAdapter::MustFinish or else SetAdapter::IsOutOfRange is true for the owner, finishes the
+     * task and returns without calling ProcessHits. Otherwise, and always without an owner, it
      * calls ProcessHits in the same update. */
     virtual void Update(float dt);
 

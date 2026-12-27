@@ -38,16 +38,16 @@ struct SetCharacterParams {
 CHECK_SIZEOF(SetCharacterParams, 0x8);
 
 /* SetCharacterTask (class name from RTTI): in the first update in which the running stage action is
- * StageAction::Play, the gadget tries to place the character that its "Characotr" parameter
- * selects at its owner's position and rotation (SetCharacter), and then sets Task flag 0x01 whether
- * or not it placed it (behaviour inferred). It has no members of its own. */
+ * StageAction::Play, the gadget tries to place the character that its "Characotr" parameter selects
+ * at its owner's position and rotation (SetCharacter), and then finishes the task whether or not it
+ * placed it (behaviour inferred). It has no members of its own. */
 class SetCharacterTask : public Gadget {
   public:
     SetCharacterTask(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {}
     /* Calls SetAdapter::DeactivateUntilOutOfRange on the owner when there is one. */
     virtual ~SetCharacterTask();
-    /* When the running stage action is StageAction::Play, runs SetCharacter with the owner and sets
-     * Task flag 0x01; otherwise it does nothing. */
+    /* When the running stage action is StageAction::Play, runs SetCharacter with the owner and
+     * finishes the task; otherwise it does nothing. */
     virtual void UpdateBody(float dt);
     /* Does nothing. */
     virtual void ResetFromOwner(SetAdapter *owner);

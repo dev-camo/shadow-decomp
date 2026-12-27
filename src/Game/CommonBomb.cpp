@@ -50,10 +50,10 @@ UnkBombType_8053D570 s_types[4] = {
     {MetersToUnits(20.0f), 0.5f, 789},
 };
 
-/* @unnamed@CommonBomb_cpp@::Bomb (class name from RTTI, with Task as its only base): a probe
- * sphere (with an attack object) whose radius grows in proportion to m_time, reaching the type's
- * radius when m_time reaches the type's duration, without a clamp; every update with m_time at or
- * past the duration sets the task's flag 0x01 (finished, inferred). Behaviour inferred. */
+/* @unnamed@CommonBomb_cpp@::Bomb (class name from RTTI, with Task as its only base): a probe sphere
+ * (with an attack object) whose radius grows in proportion to m_time, reaching the type's radius
+ * when m_time reaches the type's duration, without a clamp; every update with m_time at or past the
+ * duration finishes the task. Behaviour inferred. */
 class Bomb : public Task {
   public:
     /* Builds the task under parent with the name "CommonBomb", copies *position into m_position,
@@ -64,8 +64,8 @@ class Bomb : public Task {
          int mask, float damage);
     /* Calls ReleaseProbe before the members are destroyed. */
     virtual ~Bomb();
-    /* Adds dt to m_time and sets the task's flag 0x01 (finished, inferred) when m_time is then
-     * greater than or equal to the type's duration; then, in either case, calls UpdateProbeSize. */
+    /* Adds dt to m_time and finishes the task when m_time is then greater than or equal to the
+     * type's duration; then, in either case, calls UpdateProbeSize. */
     virtual void Update(float dt);
 
     /* Releases the probe when m_probe is not null (through ReleaseProbe), creates a probe sphere at

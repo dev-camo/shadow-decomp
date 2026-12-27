@@ -18,9 +18,8 @@
 #include "layout_check.h"
 
 /* CsdOneShot (class name from RTTI, base Task, vtable at USA 0x8055F590): a 0x138-byte task that
- * asynchronously loads a CSD project file, plays one named scene/motion to completion, and marks
- * itself dead (Task::m_flags |= 1) once playback finishes or m_stop is set. Method and member
- * names are inferred. */
+ * asynchronously loads a CSD project file, plays one named scene/motion to completion, and finishes
+ * once playback finishes or m_stop is set. Method and member names are inferred. */
 class CsdOneShot : public Task {
   public:
     /* Constructs the task under parent, creates a draw layer on
@@ -48,9 +47,9 @@ class CsdOneShot : public Task {
     CsdOneShot(Task *parent, const char *fileName, const char *sceneName, const char *motionName);
     virtual ~CsdOneShot();
 
-    /* State 3 (playing): sets m_flags |= 1 when m_stop is true or m_csd.field_0x50 is false;
-     * otherwise advances m_csd via fn_8003FE2C(). Other states (including 2 = loading and
-     * 4 = load failed) are no-ops. */
+    /* State 3 (playing): finishes the task when m_stop is true or m_csd.field_0x50 is false;
+     * otherwise advances m_csd via fn_8003FE2C(). Other states (including 2 = loading and 4 = load
+     * failed) are no-ops. */
     virtual void Update(f32 deltaTime);
 
     /* Draws m_csd via fn_8003FDF4() while m_state == 3. */

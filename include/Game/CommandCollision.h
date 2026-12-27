@@ -56,7 +56,7 @@ CHECK_SIZEOF(Callback, 0xC);
  * - 0: advances to state 1.
  * - 1: when m_comId > 0 and its switch is on (SwitchManager), sets bit 0 of m_flags; when bit 0 of
  *   m_flags is set, advances to state 2.
- * - 2: calls Deactivate() and sets bit 0 of Task::m_flags.
+ * - 2: calls Deactivate() and finishes the task.
  * Member and helper names are inferred. */
 class CommandCollision : public Gadget {
   public:

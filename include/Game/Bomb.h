@@ -52,7 +52,7 @@ class BombBlast : public Task {
      * - STATE_GROWING: adds dt to the timer and, once it is >= 0.87, sets it to 0.87 and enters
      *   STATE_FINISHED; sets the radius to (50 - 5) / 0.87 * timer + 5, limited to 50 once it is >=
      *   50, and passes it to the probe's SetSize when m_charCollision is not null.
-     * - STATE_FINISHED: sets bit 0 of the task flags (finished).
+     * - STATE_FINISHED: finishes the task.
      * Then, in every state, updates m_charCollision when it is not null. */
     virtual void Update(float dt);
 

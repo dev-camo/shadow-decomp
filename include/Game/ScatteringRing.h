@@ -93,12 +93,12 @@ class ScatteringRing : public Task {
      * - Once bit 0 of m_flags is set: when the probe exists and has hits (a list whose count at 0x4
      *   is > 0) and IsTouched returns true, tries to play sound 0xE00B (AudioManager::PlayRing),
      *   plays the common effect 0x8A at the position (PlayCommonEffect; the returned weak pointer
-     *   is discarded), sets Task flag 0x01 and returns.
+     *   is discarded), finishes the task and returns.
      * - Toggles bit 2 when bit 1 is set; otherwise sets bit 1 when m_param.time, before this
      *   update's subtraction, is <= 1.5 (a NaN time is not).
      * - Once bit 0 is set, subtracts dt from m_param.time; when it is then <= 0 (a NaN time is
-     *   not), sets Task flag 0x01 and returns.
-     * - Subtracts dt from m_time; when it is then <= 0 (a NaN time is not), sets Task flag 0x01 and
+     *   not), finishes the task and returns.
+     * - Subtracts dt from m_time; when it is then <= 0 (a NaN time is not), finishes the task and
      *   returns.
      * - Sets m_param.floor to 5 plus GetGroundHeight of the position (0 without a qualifying hit),
      *   damps the velocity, pulls its y down and adds it to the position (Vector3::Add). When the
@@ -132,7 +132,7 @@ class ScatteringRing : public Task {
      * whether there was one (name inferred). */
     bool IsTouched(ColliDetectArgs &args);
     /* The character info's command handler: for a command with the id 0x14 it passes the command,
-     * the position, a copy of the rotation and field_0x34 to CreateVacuumRing, sets Task flag 0x01
+     * the position, a copy of the rotation and field_0x34 to CreateVacuumRing, finishes the task
      * and marks the command as received; other ids are ignored (name inferred). */
     void OnCommand(CharCommand &command);
     /* The draw layer's callback: unless bit 2 of m_flags is set, draws the clump at the position,

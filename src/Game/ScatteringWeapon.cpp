@@ -1,10 +1,9 @@
 /* The task that throws a weapon item out and lets it fall (class name "Impl" from the RTTI name
  * "@unnamed@ScatteringWeapon_cpp@::Impl", which also gives the file name; the task's own name is
  * "ScatteringWeapon"). It moves the item under gravity and turns it towards a rotation computed
- * from its start rotation; Update sets the task's finished flag on the conditions described there.
- * Member and method names are inferred from the code.
- * Definitions are in reverse address order (deferred inlining emits functions last-defined
- * first). */
+ * from its start rotation; Update finishes the task on the conditions described there. Member and
+ * method names are inferred from the code. Definitions are in reverse address order (deferred
+ * inlining emits functions last-defined first). */
 #include "Game/ScatteringWeapon.h"
 #include "Game/MetersToUnits.h"
 #include "Game/MinMax.h"
@@ -38,8 +37,7 @@ class Impl : public Task {
          const Vector3 &velocity, Weapon::Kind::Id weaponKind, int ammo);
     virtual ~Impl();
     /* Requires m_item to be set (the first test reads its m_ammo without a null check). The
-     * constructor sets the finished flag when it gets no item; that Update is then not called for
-     * the task is an assumption about the task manager, not established here. */
+     * constructor finishes the task when it gets no item, and a finished task is not updated. */
     virtual void Update(float dt);
 
     void Move(float dt);
@@ -96,11 +94,10 @@ Impl::Impl(Task *parent, const Vector3 &position, const UnkRotation3 &rotation,
 Impl::~Impl() {}
 
 /* All time comparisons are strict. When the item's m_ammo is 0, the item starts to blink once
- * m_time exceeds 0.4 seconds, and the finished flag is set once the sweep reports ground or m_time
- * exceeds 0.8 seconds. Otherwise, when the sweep reports ground, the item is put down (PutDown) and
- * the finished flag is set. In both cases the flag is also set once m_time exceeds 10 seconds.
- * Setting the flag does not end this update: the item, when present, still gets the transform and
- * its own Update below. */
+ * m_time exceeds 0.4 seconds, and the task finishes once the sweep reports ground or m_time exceeds
+ * 0.8 seconds. Otherwise, when the sweep reports ground, the item is put down (PutDown) and the
+ * task finishes. In both cases the task also finishes once m_time exceeds 10 seconds. That does not
+ * end this update: the item, when present, still gets the transform and its own Update below. */
 void Impl::Update(float dt) {
     m_time += dt;
     Move(dt);

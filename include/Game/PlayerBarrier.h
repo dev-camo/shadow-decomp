@@ -43,8 +43,8 @@ class Barrier : public Task {
     virtual void Update(float dt);
 
     /* If the status bit Barrier is set, clears ELEMENT_ACTIVE on the barrier effect and ends the
-     * active barrier (dereferences any non-null stored child task to set m_flags |= 1, clears the
-     * pointer, and clears the status bit). */
+     * active barrier (finishes the stored child task when there is one, clears the pointer, and
+     * clears the status bit). */
     void ClearBarrierImmediate();
     /* If the status bit Barrier is set, requests stop on the barrier effect and ends the active
      * barrier (dereferencing any non-null stored child task before clearing the pointer). */

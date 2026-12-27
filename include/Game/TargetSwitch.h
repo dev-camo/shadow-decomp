@@ -51,7 +51,7 @@ class TargetSwitch : public Gadget {
      * timer gives 1). 4, only when m_owner is set, turns the switch of the owner's com id
      * (SetAdapter::GetComId) on and calls SetAdapter::Deactivate on the owner; then, in any case,
      * it plays the common effect 0xA9 at the character info's position (PlayCommonEffect), discards
-     * the returned weak pointer and sets Task flag 0x01. Unless "sec" > 0 the angle speed is 0, so
+     * the returned weak pointer and finishes the task. Unless "sec" > 0 the angle speed is 0, so
      * state 1 lasts until an attack sets 4. */
     virtual void UpdateBody(float dt);
     /* Rereads the owner (CopyFromOwner) and places the model (UpdateModelMatrix). When the model

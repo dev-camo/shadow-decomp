@@ -25,8 +25,8 @@ class BossRootTask : public Task {
      * for resource key RESOURCE_BOSS (the key under which the recovered boss files register their
      * .one file) and, tested only then, for the running stage action to be StageAction::Play; it
      * then calls Init and goes on in the same call. With an owner, it requests mode 2 when the
-     * current mode is 1 (field_0x14 and field_0xC of the variables, see BossVarParam.h) and sets
-     * Task flag 0x01 when SetAdapter::MustFinish is true. Its branch for SetAdapter::IsEditing
+     * current mode is 1 (field_0x14 and field_0xC of the variables, see BossVarParam.h) and
+     * finishes the task when SetAdapter::MustFinish is true. Its branch for SetAdapter::IsEditing
      * being true never runs, because SetAdapter::IsEditing returns false unconditionally in this
      * build (see Gadget.h), so Update never calls ReadOwner. */
     virtual void Update(float dt);

@@ -21,18 +21,17 @@ class AttackCallbackParam;
  * returns true and the attack object still exists. ReadOwner sets the state to STATE_RESET; the
  * first update after that switches it to STATE_WAITING. OnDamage switches an accepted attack's
  * STATE_WAITING to STATE_HIT, and the first update whose state switch then reads STATE_HIT calls
- * SetAdapter::Deactivate on the owner when there is one (Gadget::Deactivate) and sets Task flag
- * 0x01 (behaviour inferred). Each update advances the model when there is one
- * (GadgetModelInfo::Update) before that switch. Member names, and the method names marked "(name
- * inferred)", are not original; the parameters' pointer, reference and const spellings are
- * inferred. */
+ * SetAdapter::Deactivate on the owner when there is one (Gadget::Deactivate) and finishes the task
+ * (behaviour inferred). Each update advances the model when there is one (GadgetModelInfo::Update)
+ * before that switch. Member names, and the method names marked "(name inferred)", are not
+ * original; the parameters' pointer, reference and const spellings are inferred. */
 class BlastBreak : public Gadget {
   public:
     BlastBreak(Task *parent, SetAdapter *owner);
     virtual ~BlastBreak();
     /* Advances the model when there is one (GadgetModelInfo::Update), then reads the state:
      * STATE_RESET switches to STATE_WAITING, STATE_HIT calls SetAdapter::Deactivate on the owner
-     * when there is one and sets Task flag 0x01, and the other states do nothing. The model update
+     * when there is one and finishes the task, and the other states do nothing. The model update
      * runs before the state switch. */
     virtual void UpdateBody(float dt);
     /* Calls ReadOwner (which sets STATE_RESET) and UpdateModelMatrix, then the model's DrawDebug;

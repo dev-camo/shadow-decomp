@@ -36,7 +36,7 @@ CHECK_SIZEOF(SetSeOneShotParams, 0x18);
  * Otherwise the first player in the probe's hits (CharInfo::IsPlayer) whose weak reference still
  * locks ends the update:
  * - "Type:OnlyOnce": passes "SEID" to AudioManager::Play at the gadget's position, calls
- *   SetAdapter::Deactivate on its owner and sets Task flag 0x01.
+ *   SetAdapter::Deactivate on its owner and finishes the task.
  * - "Type:CallAgain": passes "SEID" to AudioManager::Play the same way only when m_played is clear,
  *   then sets m_played. An update that finds no such character (or with another "TYPE") clears
  *   m_played. m_played is one latch for the whole gadget, not one per character: the first

@@ -28,7 +28,7 @@ CHECK_SIZEOF(StickParams, 0x8);
 
 /* Stick::Stick (class name from RTTI; the gadget's descriptor is "STICK"): an object of STICK.BIN
  * that shows the model its crash info names; without a crash info for its "model" parameter the
- * constructor calls Gadget::Deactivate and sets Task flag 0x01 instead. An attack that OnDamage
+ * constructor calls Gadget::Deactivate and finishes the task instead. An attack that OnDamage
  * accepts in STATE_INTACT breaks it: at the next update it starts the crash effect and switches to
  * the wreck model when the crash info names one; otherwise it releases the model, calls
  * Gadget::Deactivate and enters STATE_NO_MODEL. Either way m_timer becomes 0.5. m_timer counts down
@@ -82,10 +82,8 @@ class Stick : public Gadget {
         STATE_BREAK_MOTION = 3, /* the broken entry's motion plays */
         STATE_DROP_WAIT = 4,    /* counts m_timer down, then calls fn_8011E938 */
         STATE_DROPPED = 5,      /* fn_8011E938 has been called */
-        /* No broken entry (the model is released): each update subtracts dt from m_timer and,
-         * while m_timer <= 0, sets Task flag 0x01 and calls fn_8011E938. The state does not
-         * change, so the flag and the call repeat on the updates where m_timer stays <= 0 (a
-         * later negative dt can make it positive, and NaN never passes the test). */
+        /* No broken entry (the model is released): each update subtracts dt from m_timer and, once
+         * m_timer <= 0, finishes the task and calls fn_8011E938. */
         STATE_NO_MODEL = 6
     };
 

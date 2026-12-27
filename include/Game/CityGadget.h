@@ -75,7 +75,7 @@ class CityGadget : public Gadget {
      * tested; the pieces bounce at the y coordinate of the position when m_ownerFlag is set) and
      * plays the type's sound at the position. Without a broken model (-1) it then calls the model's
      * Hide and DisableAllCollisionSettings, calls SetAdapter::DeactivateAndKeepState on its owner
-     * and sets Task flag 0x01, staying in STATE_BREAKING. Otherwise it calls the model's
+     * and finishes the task, staying in STATE_BREAKING. Otherwise it calls the model's
      * DeleteAllModels and DisableAllCollisionSettings, shows the broken model with the character
      * info attached (as SetupModel does in STATE_BROKEN), enters STATE_BROKEN, places the model and
      * applies the scale. In every state it then advances the model by dt. */

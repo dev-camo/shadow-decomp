@@ -47,7 +47,7 @@ CHECK_SIZEOF(SetHintCollisionParams, 0x28);
  * and state 1 for any other value; in state 1, once the switch of m_comId is on (SwitchManager), it
  * becomes state 2, calls the probe's UnkSlot1(-1) when m_charCollision is not null and sets bit 0
  * of the Target's flags when there is a Target; in state 2 with "appear" 0 it becomes state 3 once
- * that switch is on; in state 3 it calls Gadget::Deactivate and sets Task flag 0x01. Only with
+ * that switch is on; in state 3 it calls Gadget::Deactivate and finishes the task. Only with
  * "appear" exactly 1 does the constructor call the probe's UnkSlot2(-1) when m_charCollision is not
  * null and clear bit 0 of the Target's flags when there is a Target. */
 class SetHintCollision : public Gadget {

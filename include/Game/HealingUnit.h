@@ -45,9 +45,9 @@ class HealingBlast : public Task {
      * destroyed. */
     virtual ~HealingBlast();
     /* First the state: STATE_START enters STATE_RUNNING; STATE_RUNNING counts the timer down by dt
-     * and enters STATE_FINISHED once it is <= 0 (a NaN timer never is); STATE_FINISHED sets bit 0
-     * of the task flags (finished). Then, in every state, updates m_charCollision when it is not
-     * null, which can call OnCollision in the same update. */
+     * and enters STATE_FINISHED once it is <= 0 (a NaN timer never is); STATE_FINISHED finishes the
+     * task. Then, in every state, updates m_charCollision when it is not null, which can call
+     * OnCollision in the same update. */
     virtual void Update(float dt);
 
     /* The collision callback of m_charCollision: sends everything in the probe that can recover a

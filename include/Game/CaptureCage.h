@@ -55,8 +55,8 @@ namespace CaptureCage {
  * FLAG_BROKEN. STATE_CRASHING subtracts dt from m_timer; then, while FLAG_BLINKING is clear, once
  * m_timer <= 2 it makes the model blink (StartBlink) and sets FLAG_BLINKING (nothing in this file
  * clears it); then, once m_timer <= 0, it enters STATE_DONE (both tests are false for NaN).
- * STATE_DONE calls Gadget::Deactivate and sets Task flag 0x01 on every update. The STATE_BREAKING
- * and STATE_CRASHING code uses the model without testing for one.
+ * STATE_DONE calls Gadget::Deactivate and finishes the task. The STATE_BREAKING and STATE_CRASHING
+ * code uses the model without testing for one.
  *
  * CopyFromOwner enters STATE_START and sets m_health to 5 and m_timer to 0; it does not touch
  * m_stateFlags or m_captured. Nothing in this file sets FLAG_CAPTURED. */

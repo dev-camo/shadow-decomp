@@ -42,7 +42,7 @@ void EggLastMechTask::Update(float dt) {
     }
 }
 
-/* Releases the boss and sets Task flag 0x01. */
+/* Releases the boss and finishes the task. */
 void EggLastMechTask::Finish() {
     if (m_mech) {
         m_mech.reset();

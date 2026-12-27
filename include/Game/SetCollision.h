@@ -44,7 +44,7 @@ CHECK_SIZEOF(SetCollisionParams, 0x1C);
  * "appear" 0 and state 1 otherwise; in state 1, once the switch of "Id" is on (SwitchManager), it
  * becomes state 2 and, when m_charCollision is not null, calls the probe's UnkSlot1(-1); in state 2
  * with "appear" 0 it becomes state 3 once that switch is on; in state 3 it calls Gadget::Deactivate
- * and sets Task flag 0x01. With "appear" 1 the constructor calls the probe's UnkSlot2(-1) when
+ * and finishes the task. With "appear" 1 the constructor calls the probe's UnkSlot2(-1) when
  * m_charCollision is not null. The "Start", "Goal" and "Off" callbacks act only in state 2 and only
  * when a player or NPC touches the probe, then move the gadget to state 3; the "Not Available"
  * callback does nothing. Behaviour inferred; method names marked "(name inferred)" are not

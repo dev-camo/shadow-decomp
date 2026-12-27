@@ -145,7 +145,7 @@ class ThrowBombImpl : public ThrowBomb, public boost::enable_shared_from_this<Th
     /* Advances the bomb by dt: explodes it when the fuse runs out, otherwise updates the colour
      * and the state. */
     void Update(float dt);
-    /* Sets the bit that ends the task (Task::m_flags bit 0) when the task still exists. */
+    /* Finishes the task when it still exists. */
     void Kill();
     /* Explodes the bomb once: the blast (fn_801DD040 with the owner's weak pointer while the owner
      * exists, otherwise fn_801DD0BC), a camera shake within 200 units of the camera, effect 8 and

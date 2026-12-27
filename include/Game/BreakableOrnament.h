@@ -24,7 +24,7 @@ namespace ArtWork {
  * with the model files ARTISTGADGET.BIN and ARTGADGETZONE.BIN): an ornament that shows the model
  * named by the crash info with the id of its "model" parameter (the result of CreateModel is
  * ignored) and starts with the health that the crash info gives. When the file has no crash info
- * with that id, the constructor calls Gadget::MarkError and Gadget::Deactivate, sets Task flag 0x01
+ * with that id, the constructor calls Gadget::MarkError and Gadget::Deactivate, finishes the task
  * and returns before it creates the model or installs OnDamage. The constructor installs that
  * damage callback only when attaching the character info (EnableCollisionSetting) returns true and
  * the attack object still exists. While it is intact (state 1), a jump, or an attack whose attack
@@ -33,19 +33,19 @@ namespace ArtWork {
  * object's owner (its character info) to AddScore with SCORE_STAGE_BREAK_OBJ when that owner still
  * exists. The next UpdateBody then attempts the crash effect (StartCrashEffect), drops the particle
  * control, stops the sound and attempts to switch to the wreck model (ShowBrokenModel), or finishes
- * (Gadget::Deactivate, Task flag 0x01) when there is none (behaviour inferred). Method and member
- * names and the parameters' pointer and reference spellings are inferred. */
+ * (Gadget::Deactivate and Finish) when there is none (behaviour inferred). Method and member names
+ * and the parameters' pointer and reference spellings are inferred. */
 class BreakableOrnament : public Gadget {
   public:
     BreakableOrnament(Task *parent, SetAdapter *owner, const char *fileName);
     virtual ~BreakableOrnament();
     virtual void UpdateBody(float dt);
     virtual void ResetFromOwner(SetAdapter *owner);
-    /* Finished (Task flag 0x01 set, true returned) when Gadget::MustFinish reports it. Otherwise,
-     * while m_stateFlags bit 3 is clear, it asks Gadget::IsOutOfRange; when that reports, it sets
-     * bit 3, calls the model's FadeOut with -1 when the model pointer is non-null and returns
-     * false. Once bit 3 is set, it finishes when the model pointer is non-null and the model's
-     * IsFadedOut returns true (name inferred). */
+    /* Finishes the task and returns true when Gadget::MustFinish returns true. Otherwise, while
+     * m_stateFlags bit 3 is clear, it asks Gadget::IsOutOfRange; when that reports, it sets bit 3,
+     * calls the model's FadeOut with -1 when the model pointer is non-null and returns false. Once
+     * bit 3 is set, it finishes when the model pointer is non-null and the model's IsFadedOut
+     * returns true (name inferred). */
     virtual bool IsFinished();
 
     /* Copies the owner's position and its rotation (converted to radians), and the model parameter

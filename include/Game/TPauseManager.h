@@ -183,9 +183,8 @@ class TPauseManager : public Task, public HandleUser {
     /* 0x4C */ u8 field_0x4C;
     /* The constructor sets it. When its projects are loaded and the object exists, TGiPause's
      * update sets it to 0 when the update of its folderPause or its folderStoryRoute returns true,
-     * otherwise to 1; without loaded projects the update only sets the task's finished flag and
-     * leaves it unchanged. fn_801E3404, fn_801E3A28 and fn_801E3260 read input only while it is
-     * set. */
+     * otherwise to 1; without loaded projects the update only finishes the task and leaves it
+     * unchanged. fn_801E3404, fn_801E3A28 and fn_801E3260 read input only while it is set. */
     /* 0x4D */ u8 field_0x4D;
     /* The pad index (an element index of UnkObject_80051734) of the menu: Update copies
      * m_userPads[0] or [1] here while the menu is open. */

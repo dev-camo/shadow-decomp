@@ -64,7 +64,7 @@ class Elevator : public Gadget {
 
     /* Builds the character info with its command unit and handler (OnCommand), reads the owner
      * (ReadOwner) and loads the model's file. Without a crash info for the "model" parameter it
-     * calls Gadget::Deactivate and sets Task flag 0x01, otherwise it sets up the model (SetupModel)
+     * calls Gadget::Deactivate and finishes the task, otherwise it sets up the model (SetupModel)
      * and calls UpdateModelMatrix. */
     Elevator(Task *parent, SetAdapter *owner);
     virtual ~Elevator();

@@ -49,8 +49,8 @@ CHECK_SIZEOF(BalloonParams, 0x1C);
  * (STATE_CIRCLE, for every "type" other than TYPE_STRAIGHT and TYPE_ROUNDTRIP) circles the owner's
  * position at "radius" about the y axis; both reset m_timer to 0 when it becomes > "sec".
  * STATE_DONE calls SetAdapter::Deactivate on the owner when there is one (Gadget::Deactivate) and
- * sets bit 0 of the task flags. OnCollision, OnDamage and OnCommand set STATE_DONE when the balloon
- * is used (see each). Method and member names are inferred from the code. */
+ * finishes the task. OnCollision, OnDamage and OnCommand set STATE_DONE when the balloon is used
+ * (see each). Method and member names are inferred from the code. */
 class Balloon : public Gadget {
   public:
     /* m_state values (names inferred from what each state does). */
