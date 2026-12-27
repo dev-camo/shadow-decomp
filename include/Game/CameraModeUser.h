@@ -292,12 +292,12 @@ class UnkCameraModePoints_8000AA70 {
      * angles.y, which also sets the roll to angles.z. */
     void SetDirection(const Vector3 &direction);
     void SetDistance(float distance);
-    void SetAngles(const UnkRotation3 &angles);
+    void SetAngles(const Angle3 &angles);
 
     /* The end point minus the start point. */
     Vector3 GetDirection() const;
     /* The angles of the direction and the roll. */
-    UnkRotation3 GetAngles() const;
+    Angle3 GetAngles() const;
 
     float GetRoll() const {
         return m_roll;
@@ -447,7 +447,7 @@ class CameraMode {
     void SetEnd(const Vector3 &end) {
         m_points.SetEnd(end);
     }
-    void SetAngles(const UnkRotation3 &angles) {
+    void SetAngles(const Angle3 &angles) {
         m_points.SetAngles(angles);
     }
     void SetRoll(float roll) {

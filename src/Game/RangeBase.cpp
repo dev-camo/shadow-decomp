@@ -36,7 +36,7 @@ void RangeBase::UnkSlot21() {
         field_0x18 = 1;
     }
 
-    const UnkRotation3 *axes = UnkSlot2();
+    const Angle3 *axes = UnkSlot2();
     if (0.0f != axes->x) {
         field_0x18 |= xAxisBit;
     }

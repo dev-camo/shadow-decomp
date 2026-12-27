@@ -13,7 +13,7 @@
  * the radius across x and y; CharaColliManager::CreateCylinder makes a range of it. order belongs
  * to the rotation: RangeCylinder passes both to RotateMatrix. The float names are inferred. */
 struct UnkCylinder_80034854 {
-    UnkCylinder_80034854(const Vector3 &center, const UnkRotation3 &rotation, RotateOrder order,
+    UnkCylinder_80034854(const Vector3 &center, const Angle3 &rotation, RotateOrder order,
                          float halfLength, float radius);
     /* Read the half length and the radius (names inferred). Matching workaround: no out-of-line
      * copy exists, so these inline accessors are inferred from the code they give. Reading the
@@ -30,7 +30,7 @@ struct UnkCylinder_80034854 {
     /* 0x00 */ RwV3d m_center;
     /* 0x0C */ float m_halfLength;
     /* 0x10 */ float m_radius;
-    /* 0x14 */ UnkRotation3 m_rotation;
+    /* 0x14 */ Angle3 m_rotation;
     /* 0x20 */ RotateOrder m_order; /* name inferred */
 };
 CHECK_SIZEOF(UnkCylinder_80034854, 0x24);

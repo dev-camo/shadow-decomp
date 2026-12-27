@@ -43,15 +43,15 @@ struct Line {
 } // namespace Sonicteam
 CHECK_SIZEOF(Sonicteam::System::Geometry::Line, 0x18);
 
-/* Rotations by the three angles of an UnkRotation3, in radians. A RotateOrder says about which axis
- * they turn a vector first, second and last; a matrix is multiplied by the three rotations in the
+/* Rotations by the three angles of an Angle3, in radians. A RotateOrder says about which axis they
+ * turn a vector first, second and last; a matrix is multiplied by the three rotations in the
  * opposite order. Pointers must be non-null (unchecked). The names are inferred, except those of
  * the three GetRot functions. */
 
 /* Multiplies the matrix by the rotation. */
-void RotateMatrix(Matrix34 *matrix, const UnkRotation3 *rotation, RotateOrder order);
+void RotateMatrix(Matrix34 *matrix, const Angle3 *rotation, RotateOrder order);
 /* Sets the matrix to the rotation, with a zero translation. */
-void SetRotationMatrix(Matrix34 *matrix, const UnkRotation3 *rotation, RotateOrder order);
+void SetRotationMatrix(Matrix34 *matrix, const Angle3 *rotation, RotateOrder order);
 /* Returns the matrix multiplied by the rotation.
  *
  * The result by value and the const reference are inferred (the body passes matrix directly to
@@ -63,33 +63,32 @@ void SetRotationMatrix(Matrix34 *matrix, const UnkRotation3 *rotation, RotateOrd
  * UpdateMatrix and in Katana's RequestBullet (0x80275E50) the slot lies below the slot of
  * Matrix34::Translation's result from the statement before, which is where this compiler puts the
  * temporary of a later statement. */
-Matrix34 GetRotatedMatrix(const Matrix34 &matrix, const UnkRotation3 *rotation, RotateOrder order);
+Matrix34 GetRotatedMatrix(const Matrix34 &matrix, const Angle3 *rotation, RotateOrder order);
 /* Returns the matrix multiplied by the inverse rotation. As for GetRotatedMatrix, the return
  * by value is inferred. Vehicle::AirSaucer::OnMoveWithSurface (USA (GUPE8P) 0x801B0D34) passes
  * a stack slot below its two earlier matrix temporaries and copies the result with
  * Matrix34::Copy at 0x801B0D40. */
-Matrix34 GetInverseRotatedMatrix(const Matrix34 *matrix, const UnkRotation3 *rotation,
-                                 RotateOrder order);
+Matrix34 GetInverseRotatedMatrix(const Matrix34 *matrix, const Angle3 *rotation, RotateOrder order);
 /* Returns the vector turned by the rotation. The reference is inferred (the code is that of a
  * pointer parameter): Boss::Camera's LamborghiniImpl::UpdatePoints passes a vector built for the
  * call, at r1+0x90 below its named locals (USA (GUPE8P) 0x8031A668-0x8031A694). A named vector is
  * placed among them instead and moves the other locals' stack offsets (measured); the instructions
  * are otherwise the same. */
-Vector3 RotateVector(const Vector3 &vector, const UnkRotation3 *rotation, RotateOrder order);
+Vector3 RotateVector(const Vector3 &vector, const Angle3 *rotation, RotateOrder order);
 /* Returns the rotation as a quaternion. The result by value is inferred: SlerpRotation,
  * ThrowBombImpl::UpdateFlying, and PierrotBall::Update place the result in a call temporary's stack
  * slot below named locals and pass it straight to Quat's copy constructor. */
-Quat RotationToQuat(const UnkRotation3 *rotation, RotateOrder order);
+Quat RotationToQuat(const Angle3 *rotation, RotateOrder order);
 /* Returns the angles of the quaternion's rotation for ROTATE_ORDER_ZXY, and zero angles for the
  * other two orders. The const reference is inferred: with it, SlerpRotation passes the result of
  * Quat::Slerp straight through and compiles to the original's argument order. */
-UnkRotation3 QuatToRotation(const Quat &quaternion, RotateOrder order);
+Angle3 QuatToRotation(const Quat &quaternion, RotateOrder order);
 /* Store the angles of the matrix's rotation for ROTATE_ORDER_ZXY, ROTATE_ORDER_YXZ and
  * ROTATE_ORDER_XYZ. The names are those of three functions in an unstripped PS2 binary of Sonic
  * Heroes, which do the same for an RwMatrix and three integer angles. */
-void GetRotZXY(UnkRotation3 *angles, const Matrix34 *matrix);
-void GetRotYXZ(UnkRotation3 *angles, const Matrix34 *matrix);
-void GetRotXYZ(UnkRotation3 *angles, const Matrix34 *matrix);
+void GetRotZXY(Angle3 *angles, const Matrix34 *matrix);
+void GetRotYXZ(Angle3 *angles, const Matrix34 *matrix);
+void GetRotXYZ(Angle3 *angles, const Matrix34 *matrix);
 
 /* Single angles in radians (names inferred). */
 
@@ -112,16 +111,16 @@ float AngleBetween(const Vector3 *a, const Vector3 *b);
  * temporary in the slot below the expression's result as for an argument bound to a reference; a
  * named vector passed by address takes the slots the other way round (measured on the laser
  * bullet). */
-UnkRotation2 ForwardToAngles(const Vector3 &direction);
+Angle2 ForwardToAngles(const Vector3 &direction);
 /* Returns the pitch and the yaw that turn the z axis (0, 0, 1) into direction. The reference is
  * inferred (the code is that of a pointer parameter): six of the seven calls pass a temporary built
  * just before the call, five a negated vector and one a copy of a transformed point, and load the
  * result slot's address into r3 before the temporary's into r4 (USA (GUPE8P) calls at 0x80087624,
  * 0x800A4128, 0x801ACCEC, 0x801B07A4, 0x802F1D5C and 0x8030542C); the seventh (0x800AC5AC) passes a
  * member. */
-UnkRotation2 ZAxisToAngles(const Vector3 &direction);
+Angle2 ZAxisToAngles(const Vector3 &direction);
 /* The same angles with a zero roll added. */
-UnkRotation3 ZAxisToRotation(const Vector3 *direction);
+Angle3 ZAxisToRotation(const Vector3 *direction);
 /* Stores the same two angles. The const reference is inferred: TVehicleCarMove passes the result of
  * a negation directly. */
 void GetAngleXY(const Vector3 &direction, float *pitch, float *yaw);
@@ -129,17 +128,17 @@ void GetAngleXY(const Vector3 &direction, float *pitch, float *yaw);
 void GetAngleXZ(const Vector3 *direction, float *pitch, float *roll);
 /* Returns the pitch and the yaw with a zero roll (its copy is at USA (GUPE8P) 0x800576CC; the
  * by-value result and the reference are inferred, the code is that of pointer parameters). */
-inline UnkRotation3 AnglesToRotation(const UnkRotation2 &angles) {
-    return UnkRotation3(angles, 0.0f);
+inline Angle3 AnglesToRotation(const Angle2 &angles) {
+    return Angle3(angles, 0.0f);
 }
 /* Return the rotation that turns the forward direction into forward and the up direction into up,
  * for ROTATE_ORDER_ZXY, for ROTATE_ORDER_XYZ and for order, where ROTATE_ORDER_YXZ gives zero
  * angles. The two directions are assumed to be perpendicular and of unit length (unchecked). The
  * references of the first are inferred from VacuumContainer::Container::Update, which passes two
  * temporaries in place (the code is that of pointer parameters). */
-UnkRotation3 ForwardUpToRotationZXY(const Vector3 &forward, const Vector3 &up);
-UnkRotation3 ForwardUpToRotationXYZ(const Vector3 *forward, const Vector3 *up);
-UnkRotation3 ForwardUpToRotation(const Vector3 *forward, const Vector3 *up, RotateOrder order);
+Angle3 ForwardUpToRotationZXY(const Vector3 &forward, const Vector3 &up);
+Angle3 ForwardUpToRotationXYZ(const Vector3 *forward, const Vector3 *up);
+Angle3 ForwardUpToRotation(const Vector3 *forward, const Vector3 *up, RotateOrder order);
 
 /* Interpolation from one value to another (names inferred, except those of InterDivAngF and
  * InterDivPosF). t is 0 at from and 1 at to; when it lies outside this range, LerpVector,
@@ -150,8 +149,7 @@ float LerpAngle(float from, float to, float t);
 Vector3 LerpVector(const Vector3 *from, const Vector3 *to, float t);
 /* Turns through quaternions. Between from and to only ROTATE_ORDER_ZXY gives a rotation; the other
  * orders give zero angles, as QuatToRotation does. */
-UnkRotation3 SlerpRotation(const UnkRotation3 *from, const UnkRotation3 *to, RotateOrder order,
-                           float t);
+Angle3 SlerpRotation(const Angle3 *from, const Angle3 *to, RotateOrder order, float t);
 /* Turns through quaternions and moves linearly. The result by value is inferred (the code is that
  * of a result pointer): GravitySignBoard copies the result into its member with Matrix34::Copy, and
  * Player::Shadow::ShadowMotion copies it into a second stack matrix (USA (GUPE8P) 0x800B2018),
@@ -178,7 +176,7 @@ inline float InterDivPosF(float from, float to, float a, float b) {
 
 /* The rotation whose three angles are 0, built at startup (name inferred). Beside it lies one of
  * two angles, g_zeroRotation2, which nothing uses. */
-extern UnkRotation3 g_zeroRotation;
+extern Angle3 g_zeroRotation;
 
 /* Translations of matrices and rotations about an axis, whose angle is in radians (names inferred).
  * The axis is assumed to be of unit length; it is not normalised. Pointers must be non-null

@@ -14,14 +14,14 @@ class Unk801A4430 {
     typedef std::map<unsigned int, Matrix34> MatrixMap;
     Unk801A4430();
     ~Unk801A4430();
-    Matrix34 fn_801A4430(const UnkRotation3 &rotation);
+    Matrix34 fn_801A4430(const Angle3 &rotation);
     unsigned short fn_801A4494();
     void fn_801A44DC(bool enabled);
     void fn_801A4548(bool enabled);
-    void fn_801A4584(const UnkRotation3 &rotation);
+    void fn_801A4584(const Angle3 &rotation);
     void fn_801A45E0(const Vector3 *offset);
     void fn_801A4604(const Matrix34 &matrix);
-    void fn_801A4640(const Vector3 &position, const UnkRotation3 &rotation);
+    void fn_801A4640(const Vector3 &position, const Angle3 &rotation);
     void fn_801A469C(Vector3 *vector);
     void fn_801A46C0(Vector3 *vector);
     Matrix34 *fn_801A46E4(unsigned int nodeId);

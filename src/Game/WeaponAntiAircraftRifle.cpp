@@ -25,7 +25,7 @@ class AntiAircraftRifle : public WeaponGunBase {
   public:
     AntiAircraftRifle(const boost::weak_ptr<CharInfo> &owner);
     virtual ~AntiAircraftRifle();
-    virtual void SetTransform(const Vector3 *position, const UnkRotation3 *rotation);
+    virtual void SetTransform(const Vector3 *position, const Angle3 *rotation);
     virtual void Update(float dt);
     /* Fires a bullet of the kind m_kind from the model's frame 0, plays the shot effects there
      * (without an owner) and effect 0xDE at frame 1, and advances the shot state. */
@@ -76,7 +76,7 @@ AntiAircraftRifle::~AntiAircraftRifle() {
     delete m_model;
 }
 
-void AntiAircraftRifle::SetTransform(const Vector3 *position, const UnkRotation3 *rotation) {
+void AntiAircraftRifle::SetTransform(const Vector3 *position, const Angle3 *rotation) {
     WeaponGunBase::SetTransform(position, rotation);
     m_model->SetTransform(position, rotation);
 }

@@ -74,7 +74,7 @@ static void LaunchChar(boost::shared_ptr<CharInfo> hit, void *arg) {
     hit->ReceiveCommand(new SetPositionCommand(*context->m_position, 4));
 
     /* The character keeps its x and z rotations and takes the panel's y rotation. */
-    UnkRotation3 angles = hit->m_rotation;
+    Angle3 angles = hit->m_rotation;
 
     angles.y = panelInfo->m_rotation.y;
     hit->ReceiveCommand(new SetAngleCommand(angles, ROTATE_ORDER_ZXY, 4));

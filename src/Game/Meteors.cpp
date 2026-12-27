@@ -92,12 +92,12 @@ UnkMeteorsParams_8021FCE4::UnkMeteorsParams_8021FCE4(const MeteorParams &params)
 }
 
 UnkMeteorsParams_8021FCE4::UnkMeteorsParams_8021FCE4(float range, float moveSpeed,
-                                                     const Vector3 &direction,
-                                                     UnkRotation3 rotateSpeed, float lifetime)
+                                                     const Vector3 &direction, Angle3 rotateSpeed,
+                                                     float lifetime)
     : m_range(range), m_moveSpeed(moveSpeed), m_direction(direction), m_rotateSpeed(rotateSpeed),
       m_lifetime(lifetime) {}
 
-Meteors::Meteors(Task *task, const Vector3 &position, const UnkRotation3 &rotation,
+Meteors::Meteors(Task *task, const Vector3 &position, const Angle3 &rotation,
                  const UnkMeteorsParams_8021FCE4 &params, int state)
     : m_task(task), m_state(state), m_params(params), m_flags(0), m_timer(params.m_lifetime),
       m_health(1.0f) {
@@ -323,7 +323,7 @@ void Meteors::OnDamage(AttackCallbackParam &param) {
 
 const char *MeteorsTask::s_name = "MeteorsTask";
 
-MeteorsTask::MeteorsTask(Task *parent, const Vector3 &position, const UnkRotation3 &rotation,
+MeteorsTask::MeteorsTask(Task *parent, const Vector3 &position, const Angle3 &rotation,
                          const UnkMeteorsParams_8021FCE4 &params, int state)
     : Task(parent) {
     m_name = s_name;
@@ -407,7 +407,7 @@ void MeteorsHolder::ResetFromOwner(SetAdapter *owner) {
 
 void MeteorsHolder::CreateMeteors(SetAdapter *owner) {
     Vector3 position;
-    UnkRotation3 rotation;
+    Angle3 rotation;
 
     owner->GetPosition(&position);
     owner->GetRotation(&rotation);

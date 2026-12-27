@@ -67,19 +67,19 @@ void DrawDebugLine(const Sonicteam::System::Geometry::Line &segment, const Color
 void DrawDebugSphere(const Vector3 &center, const ColorARGB &color, float radius);
 void DrawDebugSphere(const UnkSphere_80021C04 &sphere, const ColorARGB &color);
 /* A cylinder (DebugDispCylinder), the second in the default colour. */
-void DrawDebugCylinder(const Vector3 &center, const UnkRotation3 &rotation, const ColorARGB &color,
+void DrawDebugCylinder(const Vector3 &center, const Angle3 &rotation, const ColorARGB &color,
                        RotateOrder order, float halfLength, float radius);
-void DrawDebugCylinder(const Vector3 &center, const UnkRotation3 &rotation, RotateOrder order,
+void DrawDebugCylinder(const Vector3 &center, const Angle3 &rotation, RotateOrder order,
                        float halfLength, float radius);
 /* A capsule (DebugDispCapsule), the second in the default colour. */
-void DrawDebugCapsule(const Vector3 &center, const UnkRotation3 &rotation, const ColorARGB &color,
+void DrawDebugCapsule(const Vector3 &center, const Angle3 &rotation, const ColorARGB &color,
                       RotateOrder order, float halfLength, float radius);
-void DrawDebugCapsule(const Vector3 &center, const UnkRotation3 &rotation, RotateOrder order,
+void DrawDebugCapsule(const Vector3 &center, const Angle3 &rotation, RotateOrder order,
                       float halfLength, float radius);
 /* A box (DebugDispBox), the second in the default colour. */
-void DrawDebugBox(const Vector3 &center, const Vector3 &halfSize, const UnkRotation3 &rotation,
+void DrawDebugBox(const Vector3 &center, const Vector3 &halfSize, const Angle3 &rotation,
                   const ColorARGB &color, RotateOrder order);
-void DrawDebugBox(const Vector3 &center, const Vector3 &halfSize, const UnkRotation3 &rotation,
+void DrawDebugBox(const Vector3 &center, const Vector3 &halfSize, const Angle3 &rotation,
                   RotateOrder order);
 /* Three thin lines in the default colour that cross in center, one along each axis, each from
  * halfLength before it to halfLength behind it. */

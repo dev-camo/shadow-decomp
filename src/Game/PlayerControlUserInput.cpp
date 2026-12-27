@@ -484,7 +484,7 @@ void UserInput::fn_8009FD64(const PlayerInput *input, const Vector3 &moveDir,
                     cmdB->press = new GetOnVehicleCommand(vehicle, 2);
                     if (m_indicator) {
                         Vector3 pos;
-                        UnkRotation3 rot;
+                        Angle3 rot;
                         vehicle->GetPosition(&pos, &rot);
                         m_indicator->SetVisible(true);
                         m_indicator->SetPosition(pos);

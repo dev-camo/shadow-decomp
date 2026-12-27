@@ -66,7 +66,7 @@ class Katana : public Weapon::WeaponStickBase {
     }
     virtual ~Katana();
     /* Also places the model. */
-    virtual void SetTransform(const Vector3 *position, const UnkRotation3 *rotation);
+    virtual void SetTransform(const Vector3 *position, const Angle3 *rotation);
     /* Also advances the model and calls UpdateLine. */
     virtual void Update(float dt);
     /* Show or hide the model and the trail, when they exist. */
@@ -115,7 +115,7 @@ Katana::~Katana() {
     ReleaseTrail();
 }
 
-void Katana::SetTransform(const Vector3 *position, const UnkRotation3 *rotation) {
+void Katana::SetTransform(const Vector3 *position, const Angle3 *rotation) {
     Weapon::WeaponStickBase::SetTransform(position, rotation);
     m_model->SetTransform(position, rotation);
 }

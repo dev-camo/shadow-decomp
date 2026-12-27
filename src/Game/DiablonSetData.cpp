@@ -163,7 +163,7 @@ void DiablonSet::CreateDiablon() {
 
         if (m_owner != 0) {
             Vector3 position;
-            UnkRotation3 rotation;
+            Angle3 rotation;
             m_owner->GetPosition(&position);
             m_owner->GetRotation(&rotation);
             diablon->m_position = position;

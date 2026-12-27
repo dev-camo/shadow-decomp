@@ -25,7 +25,7 @@ class RingShot : public WeaponGunBase {
   public:
     RingShot(const boost::weak_ptr<CharInfo> &owner);
     virtual ~RingShot();
-    virtual void SetTransform(const Vector3 *position, const UnkRotation3 *rotation);
+    virtual void SetTransform(const Vector3 *position, const Angle3 *rotation);
     virtual void Update(float dt);
     virtual float Shoot(const Vector3 &shooterVelocity);
     virtual float Shoot(const Vector3 &shooterVelocity, const Vector3 &target);
@@ -78,7 +78,7 @@ RingShot::~RingShot() {
     delete m_model;
 }
 
-void RingShot::SetTransform(const Vector3 *position, const UnkRotation3 *rotation) {
+void RingShot::SetTransform(const Vector3 *position, const Angle3 *rotation) {
     WeaponGunBase::SetTransform(position, rotation);
     m_model->SetTransform(position, rotation);
 }

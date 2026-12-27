@@ -30,7 +30,7 @@ class Arms {
     /* Moves the character info and updates the models (name inferred). rotation is not const:
      * the original loads each of its components only after storing the previous one, as this
      * compiler does when the stores may change the source. */
-    void SetTransform(const Vector3 *position, UnkRotation3 *rotation);
+    void SetTransform(const Vector3 *position, Angle3 *rotation);
     /* Places the model at the character info, and the item 5 units above it unless bit 1 of
      * m_flags is set (name inferred). */
     void UpdateModels();
@@ -123,7 +123,7 @@ void fn_8011E630(const boost::shared_ptr<Weapon::Item> &item, const Vector3 *pos
  * (behaviour inferred; the original name is unknown). A breaking active stone statue passes
  * Weapon::Kind::BlackSword, its position and its rotation; Stick::Stick::UpdateBody calls it twice
  * as well (USA (GUPE8P) 0x80122900 and 0x8012296C). rotation is passed on to Arms::SetTransform. */
-void fn_8011E938(Weapon::Kind::Id kind, const Vector3 *position, UnkRotation3 *rotation);
+void fn_8011E938(Weapon::Kind::Id kind, const Vector3 *position, Angle3 *rotation);
 }
 
 #endif

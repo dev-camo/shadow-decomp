@@ -607,7 +607,7 @@ int StonePole::IsCharacterInRange() {
 }
 
 void StonePole::DrawRange() {
-    UnkRotation3 rotation(0.5f * g_pi, 0.0f, 0.0f);
+    Angle3 rotation(0.5f * g_pi, 0.0f, 0.0f);
 
     DrawDebugCylinder(m_charInfo->m_position, rotation, ROTATE_ORDER_XYZ,
                       m_holder->GetParams()->rangeHeight, m_holder->GetParams()->rangeRadius);

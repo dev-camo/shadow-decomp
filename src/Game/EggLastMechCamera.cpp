@@ -105,7 +105,7 @@ EggLastMechCamera::~EggLastMechCamera() {
     }
 }
 
-void EggLastMechCamera::PlayMotion(int id, const Vector3 &position, const UnkRotation3 &rotation) {
+void EggLastMechCamera::PlayMotion(int id, const Vector3 &position, const Angle3 &rotation) {
     m_motion = static_cast<UnkCameraMotion_80012510 *>(
         ResourceManager::Instance()->GetCameraMotion(RESOURCE_BOSS, id));
     if (m_motion != 0) {

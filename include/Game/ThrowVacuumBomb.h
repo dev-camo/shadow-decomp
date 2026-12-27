@@ -21,7 +21,7 @@ extern "C" {
  * Game/VacuumBomb.cpp. */
 void fn_8033ED10(const boost::weak_ptr<CharInfo> &owner,
                  const boost::shared_ptr<GadgetModelInfo> &model, int kind, const Vector3 &position,
-                 const UnkRotation3 *angles, const Vector3 *velocity, float spin, float scale);
+                 const Angle3 *angles, const Vector3 *velocity, float spin, float scale);
 }
 
 #endif

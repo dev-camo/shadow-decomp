@@ -89,7 +89,7 @@ extern "C" float fn_8019B184(Enemy *enemy, const Vector3 *direction) {
     return NormalizeAngle(fn_8017C684(enemy)->y - angle);
 }
 
-extern "C" void fn_8019B0F8(Enemy *enemy, const UnkRotation3 *rotation) {
+extern "C" void fn_8019B0F8(Enemy *enemy, const Angle3 *rotation) {
     Matrix34 mtx;
     //! @bug The original rotates an uninitialized matrix before transforming the forward
     //! vector. Portable builds start with the identity matrix.
@@ -106,7 +106,7 @@ extern "C" void fn_8019B0F8(Enemy *enemy, const UnkRotation3 *rotation) {
 }
 
 extern "C" void fn_8019B0B0(Enemy *enemy, const Vector3 *direction) {
-    UnkRotation2 angles = ForwardToAngles(*direction);
+    Angle2 angles = ForwardToAngles(*direction);
     enemy->field_0x84.x = angles.x;
     enemy->field_0x84.y = angles.y;
     enemy->field_0x84.z = 0.0f;
@@ -300,7 +300,7 @@ inline Vector3 EnemyDispFunc::fn_8019B3DC() {
 inline float EnemyDispFunc::fn_8019B3FC() {
     return 1.0f;
 }
-inline void EnemyDispFunc::fn_8019B404(const Vector3 &, UnkRotation3) {}
+inline void EnemyDispFunc::fn_8019B404(const Vector3 &, Angle3) {}
 inline void EnemyDispFunc::fn_8019B408(EnemyMotionEventArg &) {}
 inline bool EnemyDispFunc::fn_8019B40C(UnkEnemyDispEvent_8019B40C *) {
     return false;
@@ -311,7 +311,7 @@ inline void EnemyDispFunc::fn_8019B41C(bool) {}
 
 inline void EnemyCtrlFunc::fn_8019B420() {}
 inline void EnemyCtrlFunc::UpdateCtrl(float) {}
-inline const UnkRotation3 *EnemyCtrlFunc::fn_8019B428() {
+inline const Angle3 *EnemyCtrlFunc::fn_8019B428() {
     return &field_0xC;
 }
 inline float EnemyCtrlFunc::fn_8019B430() {

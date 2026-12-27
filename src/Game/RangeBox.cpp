@@ -18,7 +18,7 @@
 using Sonicteam::System::Geometry::Line;
 
 UnkBox_8002DBC8::UnkBox_8002DBC8(const Vector3 &center, const Vector3 &halfSize,
-                                 const UnkRotation3 &rotation, RotateOrder order)
+                                 const Angle3 &rotation, RotateOrder order)
     : m_center(ToRwV3d(center)), m_halfSize(ToRwV3d(halfSize)), m_rotation(rotation),
       m_order(order) {}
 
@@ -46,7 +46,7 @@ bool (*s_tests[])(RangeBase *range, RangeBase *other) = {RangeBox::TestSphere, R
 } // namespace
 
 RangeBox::RangeBox(const UnkRangeDesc_80037668 &desc, const Vector3 *position,
-                   const UnkRotation3 *rotation, RotateOrder order,
+                   const Angle3 *rotation, RotateOrder order,
                    boost::weak_ptr<CharaColli::CharaColliBase> owner)
     : RangeBase(1, *position, desc.field_0x8, desc.field_0xC, owner),
       m_box(*static_cast<const UnkBox_8002DBC8 *>(desc.shape.data)) {
@@ -595,7 +595,7 @@ bool RangeBox::UnkSlot13(const UnkSphere_80021C04 *sphere, Vector3 *motion,
     return false;
 }
 
-void RangeBox::UnkSlot18(const Vector3 *position, const UnkRotation3 *rotation, RotateOrder order) {
+void RangeBox::UnkSlot18(const Vector3 *position, const Angle3 *rotation, RotateOrder order) {
     m_world = Matrix34::Translation(*position);
     RotateMatrix(&m_world, rotation, order);
     m_world *= Matrix34::Translation(UnkSlot1());
@@ -1063,7 +1063,7 @@ Vector3 RangeBox::UnkSlot23(int corner) {
 
 void RangeBox::DrawDebug() {}
 
-void RangeBox::UnkSlot6(const UnkRotation3 *rotation) {
+void RangeBox::UnkSlot6(const Angle3 *rotation) {
     m_box.m_rotation = *rotation;
     UnkSlot21();
     if (!field_0x24.expired()) {
@@ -1085,7 +1085,7 @@ RotateOrder RangeBox::GetRotateOrder() {
     return m_box.m_order;
 }
 
-const UnkRotation3 *RangeBox::UnkSlot2() {
+const Angle3 *RangeBox::UnkSlot2() {
     return &m_box.m_rotation;
 }
 
@@ -1093,7 +1093,7 @@ Vector3 RangeBox::UnkSlot1() {
     return ToVector3(&m_box.m_center);
 }
 
-UnkRotation3 RangeBox::UnkSlot0() {
+Angle3 RangeBox::UnkSlot0() {
     if (!field_0x24.expired()) {
         boost::shared_ptr<CharaColli::CharaColliBase> owner(field_0x24);
         owner->UnkSlot29();

@@ -86,7 +86,7 @@ const char *ElecCircuitEntrance::s_name = "ElecCircuitEntrance";
 
 /* The rotation of the probe's cylinder: a quarter turn about x, which stands it upright (name
  * inferred). */
-static UnkRotation3 s_probeRotation(0.5f * g_pi, 0.0f, 0.0f);
+static Angle3 s_probeRotation(0.5f * g_pi, 0.0f, 0.0f);
 
 /* The touch of a player itself (ID_PLAYER), not of its option or vehicle (name inferred). A player
  * that field_0x44 holds is ignored, and one that is in an electric circuit is only stored there.
@@ -174,8 +174,8 @@ void ElecCircuitEntrance::DrawDebug() {
         fn_801F8040(&position.x, &position.z, m_charInfo->m_rotation.y, -10.0f);
         position += m_charInfo->m_position;
 
-        DrawDebugCapsule(position, UnkRotation3(0.0f, m_charInfo->m_rotation.y, 0.0f),
-                         ROTATE_ORDER_XYZ, 10.0f, 3.75f);
+        DrawDebugCapsule(position, Angle3(0.0f, m_charInfo->m_rotation.y, 0.0f), ROTATE_ORDER_XYZ,
+                         10.0f, 3.75f);
     }
 }
 

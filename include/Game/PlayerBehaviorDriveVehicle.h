@@ -78,7 +78,7 @@ class DriveVehicle : public Behavior {
     /* Returns the player's place on the vehicle, or its present one when the vehicle does not exist
      * any more. On an AirSaucer the player stays upright, and while FLAG_DRIVING is set its feet
      * get their places too (PlayerMotion::SetIKTarget). */
-    void GetSeatTransform(Vector3 *position, UnkRotation3 *rotation);
+    void GetSeatTransform(Vector3 *position, Angle3 *rotation);
     /* Sets FLAG_DRIVING and the status bit InVehicle and lets the vehicle know its driver
      * (fn_801B62C4) and the driver's material parameters. */
     void StartDriving();
@@ -92,7 +92,7 @@ class DriveVehicle : public Behavior {
     /* 0x20 */ UnkBitFlags_80014E04 m_flags; /* Flag */
     /* 0x24 */ float m_passedTime;           /* seconds; starts again when the player sits down */
     /* 0x28 */ Vector3 m_startPos;           /* before the jump onto the vehicle */
-    /* 0x34 */ UnkRotation3 m_startRot;
+    /* 0x34 */ Angle3 m_startRot;
     /* 0x40 */ boost::weak_ptr<Vehicle::TVehicleBase> m_vehicle;
 };
 CHECK_SIZEOF(DriveVehicle, 0x48);

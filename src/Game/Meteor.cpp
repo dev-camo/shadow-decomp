@@ -175,11 +175,11 @@ void Meteor::UpdateBody(float dt) {
 
                 direction.Normalize();
 
-                UnkRotation3 angles;
+                Angle3 angles;
                 GetRotZXY(&angles, &matrix);
 
-                UnkRotation3 rotateSpeed(m_params.rotateSpeedX, m_params.rotateSpeedY,
-                                         m_params.rotateSpeedZ);
+                Angle3 rotateSpeed(m_params.rotateSpeedX, m_params.rotateSpeedY,
+                                   m_params.rotateSpeedZ);
                 UnkMeteorsParams_8021FCE4 params(0.0f, lbl_805EFD5C, direction, rotateSpeed, 3.0f);
                 new MeteorsTask(TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget), position,
                                 angles, params, 1);

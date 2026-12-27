@@ -51,7 +51,7 @@ class Torch : public Weapon::WeaponStickBase {
     Torch(const boost::weak_ptr<CharInfo> &owner, Weapon::Kind::Id kind, int resourceKey,
           const WeaponModelDesc *desc, float damage);
     virtual ~Torch();
-    virtual void SetTransform(const Vector3 *position, const UnkRotation3 *rotation);
+    virtual void SetTransform(const Vector3 *position, const Angle3 *rotation);
     virtual void Update(float dt);
     /* Show or hide the model, the trail and the flame. */
     virtual void Show();
@@ -128,7 +128,7 @@ Torch::~Torch() {
     delete m_model;
 }
 
-void Torch::SetTransform(const Vector3 *position, const UnkRotation3 *rotation) {
+void Torch::SetTransform(const Vector3 *position, const Angle3 *rotation) {
     WeaponBase::SetTransform(position, rotation);
     m_model->SetTransform(position, rotation);
 }
@@ -243,7 +243,7 @@ void Torch::UpdateCollision() {
 
         Vector3 step = m_tip - m_lastTip;
         float halfLength = 0.5f * step.Length();
-        UnkRotation3 rotation = ZAxisToRotation(&step);
+        Angle3 rotation = ZAxisToRotation(&step);
         m_colli->SetPosition((m_tip + m_lastTip) * 0.5f);
         m_colli->SetRotation(rotation);
         m_colli->SetSize(s_flameRadius, static_cast<u32>(-2), halfLength, halfLength);

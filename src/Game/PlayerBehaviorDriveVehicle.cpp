@@ -25,20 +25,20 @@ namespace {
 /* Position and rotation of each foot relative to where the player stands on the AirSaucer (names
  * inferred). */
 struct FootOffset {
-    FootOffset(const Vector3 &pos, const UnkRotation3 &rot) : position(pos), rotation(rot) {}
+    FootOffset(const Vector3 &pos, const Angle3 &rot) : position(pos), rotation(rot) {}
 
     /* 0x00 */ Vector3 position;
-    /* 0x0C */ UnkRotation3 rotation;
+    /* 0x0C */ Angle3 rotation;
 };
 
 const FootOffset s_rightFootOffset(Vector3(MetersToUnits(0.2f), MetersToUnits(-0.415f),
                                            MetersToUnits(0.2f)),
-                                   UnkRotation3(DegreesToRadians(180.0f), DegreesToRadians(-35.0f),
-                                                DegreesToRadians(0.0f)));
+                                   Angle3(DegreesToRadians(180.0f), DegreesToRadians(-35.0f),
+                                          DegreesToRadians(0.0f)));
 const FootOffset s_leftFootOffset(Vector3(MetersToUnits(-0.17f), MetersToUnits(-0.415f),
                                           MetersToUnits(-0.1f)),
-                                  UnkRotation3(DegreesToRadians(180.0f), DegreesToRadians(10.0f),
-                                               DegreesToRadians(0.0f)));
+                                  Angle3(DegreesToRadians(180.0f), DegreesToRadians(10.0f),
+                                         DegreesToRadians(0.0f)));
 
 const FootOffset *s_footOffsets[2] = {&s_rightFootOffset, &s_leftFootOffset};
 
@@ -198,13 +198,13 @@ void DriveVehicle::Update(float dt) {
 
 void DriveVehicle::UpdateSeat() {
     Vector3 position;
-    UnkRotation3 rotation;
+    Angle3 rotation;
     GetSeatTransform(&position, &rotation);
     m_player->m_position = position;
     m_player->m_rotation = rotation;
 }
 
-void DriveVehicle::GetSeatTransform(Vector3 *position, UnkRotation3 *rotation) {
+void DriveVehicle::GetSeatTransform(Vector3 *position, Angle3 *rotation) {
     boost::shared_ptr<Vehicle::TVehicleBase> vehicle = m_vehicle.lock();
     if (vehicle.get() != 0) {
         vehicle->GetPosition(position, rotation);
@@ -281,7 +281,7 @@ void DriveVehicle::LeaveVehicle() {
 
 void DriveVehicle::UpdateBoarding() {
     Vector3 targetPos;
-    UnkRotation3 targetRot;
+    Angle3 targetRot;
     GetSeatTransform(&targetPos, &targetRot);
     if (m_passedTime >= 0.5f) {
         m_passedTime = 0.0f;

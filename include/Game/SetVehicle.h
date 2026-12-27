@@ -58,7 +58,7 @@ class SetVehicleTask : public Gadget {
     /* 0x30 */ Vehicle::VehicleTask *m_vehicle;
     /* 0x34 */ s32 m_vehicleKind; /* the "Vehicle" parameter */
     /* 0x38 */ Vector3 m_position;
-    /* 0x44 */ UnkRotation3 m_rotation;
+    /* 0x44 */ Angle3 m_rotation;
     /* The blocks at m_position; the vehicle is not created while one of them is still loading. */
     /* 0x50 */ boost::shared_ptr<TBlockManage::forBlockCheck> m_blockCheck;
     /* Set once a vehicle of an available kind has been created, or when the constructor's com id

@@ -25,7 +25,7 @@ class ShadowRifle : public Weapon::WeaponGunBase {
     ShadowRifle(const boost::weak_ptr<CharInfo> &owner);
     virtual ~ShadowRifle();
     /* Also places the model. */
-    virtual void SetTransform(const Vector3 *position, const UnkRotation3 *rotation);
+    virtual void SetTransform(const Vector3 *position, const Angle3 *rotation);
     /* Also advances the model. */
     virtual void Update(float dt);
     /* Shoot a bullet from the model's frame 0, straight ahead or at target, call PlayShotEffects,
@@ -81,7 +81,7 @@ ShadowRifle::~ShadowRifle() {
     delete m_model;
 }
 
-void ShadowRifle::SetTransform(const Vector3 *position, const UnkRotation3 *rotation) {
+void ShadowRifle::SetTransform(const Vector3 *position, const Angle3 *rotation) {
     Weapon::WeaponGunBase::SetTransform(position, rotation);
     m_model->SetTransform(position, rotation);
 }

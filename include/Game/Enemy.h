@@ -133,10 +133,10 @@ class Enemy : public EnemyParamObjBase,
     /* 0x48 */ Vector3 field_0x48;
     /* 0x54 */ Vector3 field_0x54;
     /* FlyerCommonBase::fn_80193790 passes it to Unk801A6844::fn_801A6688 as the rotation. */
-    /* 0x60 */ UnkRotation3 field_0x60;
+    /* 0x60 */ Angle3 field_0x60;
     /* 0x6C */ Vector3 field_0x6C;
     /* 0x78 */ Vector3 field_0x78;
-    /* 0x84 */ UnkRotation3 field_0x84;
+    /* 0x84 */ Angle3 field_0x84;
     // Actual uninitialized region; field types remain unmapped, not alignment padding.
     /* 0x90 */ unsigned char field_0x90[0xC];
     /* 0x9C */ Vector3 field_0x9C;
@@ -165,7 +165,7 @@ extern "C" {
 inline float fn_8017C3B0(Enemy *enemy) {
     return enemy->m_charInfo->GetFrameTime()->time;
 }
-UnkRotation3 *fn_8017C684(Enemy *enemy);
+Angle3 *fn_8017C684(Enemy *enemy);
 Vector3 *fn_8017C690(Enemy *enemy);
 /* Returns the address of m_charInfo's m_rotateOrder (0x80193714, behaviour from its body), which
  * FlyerCommonBase::fn_80193460 passes to SlerpRotation. */
@@ -198,7 +198,7 @@ inline Vector3 *fn_801A89F0(Enemy *enemy) {
 float fn_8018F860(Enemy *enemy);
 /* Returns the matrix that SetRotationMatrix builds from rotation and order (USA 0x8018F870,
  * behaviour from its body). */
-Matrix34 fn_8018F870(const UnkRotation3 *rotation, RotateOrder order);
+Matrix34 fn_8018F870(const Angle3 *rotation, RotateOrder order);
 float fn_8018346C(const Enemy *enemy);
 /* Returns &enemy->field_0x48 (behaviour from its body). */
 Vector3 *fn_80198BD8(Enemy *enemy);
@@ -244,7 +244,7 @@ float fn_8019B298(Enemy *enemy, const Vector3 *target);
 void fn_8019B0B0(Enemy *enemy, const Vector3 *direction);
 /* Copies the goal angles to field_0x84. In the original, the transformed forward vector
  * stored in field_0x78 also depends on the initial contents of the stack matrix. */
-void fn_8019B0F8(Enemy *enemy, const UnkRotation3 *rotation);
+void fn_8019B0F8(Enemy *enemy, const Angle3 *rotation);
 /* Returns std::atan2 of direction's x and z (behaviour from its body). The reference is inferred:
  * EnemyStatusCommon::fn_801A8020 passes the result of a negation directly, without a copy. */
 float fn_8019B1D8(Enemy *enemy, const Vector3 &direction);
@@ -264,7 +264,7 @@ float fn_8019B298(Enemy *enemy, const Vector3 *target);
 /* Returns the address of field_0x60. The const result is inferred from read-only uses and
  * the load of y before the vector constructor in the hover updates. Four calls in the original
  * go to the copy in FlyerCommonAI (USA 0x80183EAC), just after its first caller there. */
-inline const UnkRotation3 *fn_80183EAC(Enemy *enemy) {
+inline const Angle3 *fn_80183EAC(Enemy *enemy) {
     return &enemy->field_0x60;
 }
 }

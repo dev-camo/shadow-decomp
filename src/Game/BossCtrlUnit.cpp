@@ -104,8 +104,8 @@ BossCtrlUnit_PlayCameraMotion::BossCtrlUnit_PlayCameraMotion(BossVarParam *param
 
 BossCtrlUnit_PlayCameraMotion::BossCtrlUnit_PlayCameraMotion(BossVarParam *param, int motionId,
                                                              const Vector3 *position,
-                                                             const UnkRotation3 *rotation,
-                                                             float arg4, float arg5)
+                                                             const Angle3 *rotation, float arg4,
+                                                             float arg5)
     : BossCtrlUnit(param) {
     m_matrix = Matrix34::Translation(*position);
     m_matrix.RotateY(rotation->y);

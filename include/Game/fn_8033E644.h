@@ -29,7 +29,7 @@ extern "C" {
  * - Callers: CONTAINER, HRD_CONTAINER, SECRET CONTAINER (Game/ContainerSecret.h, modelIndex = 0),
  *   and WEAPON_CONTAINER (Game/ContainerWeapon.h, modelIndex = kind). The signature is inferred. */
 void fn_8033E644(boost::shared_ptr<GadgetModelInfo> model, int modelIndex, const Vector3 *position,
-                 const UnkRotation3 *rotation);
+                 const Angle3 *rotation);
 /* Dispatches container rewards by select through a jump table (USA (GUPE8P) 0x8033E828; original
  * name unknown):
  * - 0, or any value outside 0..6 (unsigned compare): returns without a call.
@@ -49,7 +49,7 @@ void fn_8033E644(boost::shared_ptr<GadgetModelInfo> model, int modelIndex, const
  *
  * Callers: CONTAINER, HRD_CONTAINER, SECRET CONTAINER (select = 6, value = weapon), and
  * WEAPON_CONTAINER (select = 2, value = weapon). The signature is inferred. */
-void fn_8033E828(int select, int value, const Vector3 *position, const UnkRotation3 *rotation);
+void fn_8033E828(int select, int value, const Vector3 *position, const Angle3 *rotation);
 }
 
 #endif

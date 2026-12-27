@@ -280,7 +280,7 @@ class EggMecaCtrlUnit_Laser : public EggMecaCtrlUnit {
     /* Moves the hit effect to the end of the beam (behaviour from its body). UpdateBeam passes
      * whether the beam existed before this update; the function does not use it (type inferred). */
     void UpdateHitEffect(boost::shared_ptr<Effect::System::EffectElement> effect, bool started);
-    UnkRotation3 GetBeamRotation();
+    Angle3 GetBeamRotation();
     void AimAtTarget();
     void UpdateOrigin();
     void StopEffects();

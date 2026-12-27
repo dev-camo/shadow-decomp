@@ -240,7 +240,7 @@ bool Unk8019F2D4::fn_8019F53C(const Vector3 *direction) {
 }
 
 bool Unk8019F2D4::fn_8019F2E0(const Vector3 *direction) {
-    UnkRotation2 angles = ForwardToAngles(*direction);
+    Angle2 angles = ForwardToAngles(*direction);
     if (angles.x > DegreesToRadians(45.0f)) {
         angles.x = DegreesToRadians(45.0f);
     } else if (angles.x < DegreesToRadians(-45.0f)) {
@@ -506,7 +506,7 @@ const Vector3 *EnemyBaseAI::fn_8017C3C8() {
     return fn_8017C690(m_enemy);
 }
 
-const UnkRotation3 *EnemyBaseAI::fn_8019B428() {
+const Angle3 *EnemyBaseAI::fn_8019B428() {
     boost::weak_ptr<CharInfo> target = PlayerManager::Instance()->GetPlayer(g_player1Id);
     boost::shared_ptr<CharInfo> character = target.lock();
     if (character) {

@@ -225,7 +225,7 @@ void TornadoTowing::Launch(boost::shared_ptr<CharInfo> charInfo) {
     charInfo->ReceiveCommand(new ClrVelocityCommand(4));
     charInfo->ReceiveCommand(new SetPositionCommand(m_top, 4));
     charInfo->ReceiveCommand(new SetAngleCommand(
-        UnkRotation3(0.0f, m_tornado->m_params.launchY - g_pi, 0.0f), ROTATE_ORDER_ZXY, 4));
+        Angle3(0.0f, m_tornado->m_params.launchY - g_pi, 0.0f), ROTATE_ORDER_ZXY, 4));
 
     Vector3 velocity(0.0f, 0.0f, 1.0f);
     velocity = RotateX(velocity, m_tornado->m_params.launchX);
@@ -329,7 +329,7 @@ void Tornado::UpdateModelMatrix() {
 
         const Vector3 &camera = UnkManager_80009548::Instance()->GetStart(0);
         Vector3 toPoint = camera - position;
-        UnkRotation3 angles;
+        Angle3 angles;
         toPoint.y = 0.0f;
         toPoint.Normalize();
         GetAngleXY(toPoint, &angles.x, &angles.y);
@@ -352,7 +352,7 @@ void Tornado::RemoveTowing(TornadoTowing *towing) {
 }
 
 void Tornado::DrawRange() {
-    DrawDebugCylinder(m_charInfo->m_position, UnkRotation3(DegreesToRadians(90.0f), 0.0f, 0.0f),
+    DrawDebugCylinder(m_charInfo->m_position, Angle3(DegreesToRadians(90.0f), 0.0f, 0.0f),
                       ROTATE_ORDER_XYZ, m_params.cylinderY, m_params.cylinderRadius);
 
     Line line;

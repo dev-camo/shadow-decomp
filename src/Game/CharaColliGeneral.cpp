@@ -13,8 +13,8 @@ using namespace SonicteamUSA::System::CharaColli;
 using namespace SonicteamUSA::System::Range;
 
 CharaColliGeneral::CharaColliGeneral(const UnkRangeDesc_80037668 *descs, const Vector3 &position,
-                                     const UnkRotation3 &rotation, RotateOrder order, u16 group,
-                                     u16 id, boost::weak_ptr<CharInfo> owner)
+                                     const Angle3 &rotation, RotateOrder order, u16 group, u16 id,
+                                     boost::weak_ptr<CharInfo> owner)
     : CharaColliBaseCharInfo(group, id, owner), m_position(position), m_rotation(rotation),
       m_rotateOrder(order), m_rangeCount(0) {
     /* descs must end with an entry whose shape.data is null, and must not start with it:
@@ -534,7 +534,7 @@ void CharaColliGeneral::UnkSlot31() {
 
 void CharaColliGeneral::UnkSlot32() {}
 
-void CharaColliGeneral::SetRotation(const UnkRotation3 &rotation) {
+void CharaColliGeneral::SetRotation(const Angle3 &rotation) {
     m_rotation = rotation;
     field_0x28 = 1;
 }
@@ -548,7 +548,7 @@ RotateOrder CharaColliGeneral::GetRotateOrder() {
     return m_rotateOrder;
 }
 
-const UnkRotation3 *CharaColliGeneral::UnkSlot4() {
+const Angle3 *CharaColliGeneral::UnkSlot4() {
     return &m_rotation;
 }
 

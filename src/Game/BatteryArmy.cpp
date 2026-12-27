@@ -190,11 +190,11 @@ void BatteryArmy::UpdateModel() {
     }
 }
 
-void BatteryArmy::SetPosition(const Vector3 *position, const UnkRotation3 *rotation) {
+void BatteryArmy::SetPosition(const Vector3 *position, const Angle3 *rotation) {
     TVehicleBase::SetPosition(position, rotation);
 }
 
-void BatteryArmy::GetPosition(Vector3 *position, UnkRotation3 *rotation) {
+void BatteryArmy::GetPosition(Vector3 *position, Angle3 *rotation) {
     if (position != 0) {
         RwMatrix *ltm = RwFrameGetLTM(m_frames[3]);
 

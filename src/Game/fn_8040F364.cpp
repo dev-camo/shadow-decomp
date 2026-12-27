@@ -1,9 +1,8 @@
-/* Rotation and segment helpers (the unit's original file name is unknown): rotation vectors (angles
- * about the x, y and z axes) from direction vectors, the angle between two vectors, the projection
- * of a vector, the closest point on a segment, axis-angle matrices, and the conversions between
- * rotation vectors, matrices and quaternions. The names and the descriptions of behaviour are
- * inferred from the code. Definitions are in reverse address order (deferred inlining emits
- * functions last-defined first). */
+/* Rotation and segment helpers (the unit's original file name is unknown): angles about the axes
+ * from direction vectors, the angle between two vectors, the projection of a vector, the closest
+ * point on a segment, axis-angle matrices, and the conversions between angles, matrices and
+ * quaternions. The names and the descriptions of behaviour are inferred from the code. Definitions
+ * are in reverse address order (deferred inlining emits functions last-defined first). */
 #include <cmath>
 
 #include "Game/SharedConstants.h"
@@ -13,7 +12,7 @@
 
 using Sonicteam::System::Geometry::Line;
 
-Quat RotationToQuat(const UnkRotation3 *rotation, RotateOrder order) {
+Quat RotationToQuat(const Angle3 *rotation, RotateOrder order) {
     Matrix34 matrix;
     matrix = g_identityMatrix;
 
@@ -43,7 +42,7 @@ Quat RotationToQuat(const UnkRotation3 *rotation, RotateOrder order) {
 
 /* Every order except ROTATE_ORDER_ZXY gives the zero vector; the cases of the other two are empty
  * in the original. */
-UnkRotation3 QuatToRotation(const Quat &quaternion, RotateOrder order) {
+Angle3 QuatToRotation(const Quat &quaternion, RotateOrder order) {
     Matrix34 matrix(Matrix34::Rotation(quaternion));
 
     switch (order) {
@@ -60,10 +59,10 @@ UnkRotation3 QuatToRotation(const Quat &quaternion, RotateOrder order) {
     case ROTATE_ORDER_YXZ:
         break;
     }
-    return UnkRotation3(0.0f, 0.0f, 0.0f);
+    return Angle3(0.0f, 0.0f, 0.0f);
 }
 
-Vector3 RotateVector(const Vector3 &vector, const UnkRotation3 *rotation, RotateOrder order) {
+Vector3 RotateVector(const Vector3 &vector, const Angle3 *rotation, RotateOrder order) {
     Vector3 rotated = vector;
 
     switch (order) {
@@ -90,7 +89,7 @@ Vector3 RotateVector(const Vector3 &vector, const UnkRotation3 *rotation, Rotate
     return rotated;
 }
 
-Matrix34 GetRotatedMatrix(const Matrix34 &matrix, const UnkRotation3 *rotation, RotateOrder order) {
+Matrix34 GetRotatedMatrix(const Matrix34 &matrix, const Angle3 *rotation, RotateOrder order) {
     Matrix34 rotated;
     rotated = matrix;
 
@@ -115,7 +114,7 @@ Matrix34 GetRotatedMatrix(const Matrix34 &matrix, const UnkRotation3 *rotation, 
     return rotated;
 }
 
-Matrix34 GetInverseRotatedMatrix(const Matrix34 *matrix, const UnkRotation3 *rotation,
+Matrix34 GetInverseRotatedMatrix(const Matrix34 *matrix, const Angle3 *rotation,
                                  RotateOrder order) {
     Matrix34 rotated;
     rotated = *matrix;
@@ -234,8 +233,8 @@ float AngleBetween(const Vector3 *a, const Vector3 *b) {
     return std::acos(cosine);
 }
 
-UnkRotation3 ZAxisToRotation(const Vector3 *direction) {
-    UnkRotation3 rotation;
+Angle3 ZAxisToRotation(const Vector3 *direction) {
+    Angle3 rotation;
     rotation.y = std::atan2(direction->x, direction->z);
     float reference;
     if (std::fabs(direction->x) > std::fabs(direction->z)) {
@@ -252,8 +251,8 @@ UnkRotation3 ZAxisToRotation(const Vector3 *direction) {
     return rotation;
 }
 
-UnkRotation2 ForwardToAngles(const Vector3 &direction) {
-    UnkRotation2 rotation;
+Angle2 ForwardToAngles(const Vector3 &direction) {
+    Angle2 rotation;
     float horizontalLength = std::sqrt(direction.x * direction.x + direction.z * direction.z);
     float yaw = std::atan2(-direction.x, -direction.z);
     float pitch = std::atan2(direction.y, horizontalLength);
@@ -262,8 +261,8 @@ UnkRotation2 ForwardToAngles(const Vector3 &direction) {
     return rotation;
 }
 
-UnkRotation2 ZAxisToAngles(const Vector3 &direction) {
-    UnkRotation2 rotation;
+Angle2 ZAxisToAngles(const Vector3 &direction) {
+    Angle2 rotation;
     float yaw = std::atan2(direction.x, direction.z);
     float pitch;
     float reference;
@@ -282,19 +281,19 @@ UnkRotation2 ZAxisToAngles(const Vector3 &direction) {
     return rotation;
 }
 
-UnkRotation3 ForwardUpToRotation(const Vector3 *forward, const Vector3 *up, RotateOrder order) {
+Angle3 ForwardUpToRotation(const Vector3 *forward, const Vector3 *up, RotateOrder order) {
     switch (order) {
     case ROTATE_ORDER_XYZ:
         return ForwardUpToRotationXYZ(forward, up);
     case ROTATE_ORDER_ZXY:
         return ForwardUpToRotationZXY(*forward, *up);
     default:
-        return UnkRotation3(0.0f, 0.0f, 0.0f);
+        return Angle3(0.0f, 0.0f, 0.0f);
     }
 }
 
-UnkRotation3 ForwardUpToRotationXYZ(const Vector3 *forward, const Vector3 *up) {
-    UnkRotation3 rotation;
+Angle3 ForwardUpToRotationXYZ(const Vector3 *forward, const Vector3 *up) {
+    Angle3 rotation;
     Vector3 cross;
     Vector3 upCopy;
     Vector3 negatedForward;
@@ -324,8 +323,8 @@ UnkRotation3 ForwardUpToRotationXYZ(const Vector3 *forward, const Vector3 *up) {
     return rotation;
 }
 
-UnkRotation3 ForwardUpToRotationZXY(const Vector3 &forward, const Vector3 &up) {
-    UnkRotation3 rotation;
+Angle3 ForwardUpToRotationZXY(const Vector3 &forward, const Vector3 &up) {
+    Angle3 rotation;
     float horizontalLength = std::sqrt(forward.x * forward.x + forward.z * forward.z);
     float yaw = std::atan2(-forward.x, -forward.z);
     float pitch = std::atan2(forward.y, horizontalLength);

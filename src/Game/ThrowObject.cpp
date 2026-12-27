@@ -169,7 +169,7 @@ void ThrowObjectImpl::SetDirection(const Vector3 &direction) {
         return;
     }
 
-    UnkRotation2 angles = ForwardToAngles(direction);
+    Angle2 angles = ForwardToAngles(direction);
 
     m_rotation.x = angles.x;
     m_rotation.y = angles.y;

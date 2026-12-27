@@ -13,7 +13,7 @@ class CharCommand;
  *
  * arg3 is bool because it reaches the bool member unconverted; the command must be a
  * VacuumCommand (the definition downcasts it without a check). */
-void CreateVacuumRing(CharCommand *command, const Vector3 *position, const UnkRotation3 *rotation,
+void CreateVacuumRing(CharCommand *command, const Vector3 *position, const Angle3 *rotation,
                       bool arg3);
 
 #endif

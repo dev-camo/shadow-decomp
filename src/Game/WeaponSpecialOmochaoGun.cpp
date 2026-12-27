@@ -26,7 +26,7 @@ class OmochaoGun : public Weapon::WeaponLaserBase {
     OmochaoGun(const boost::weak_ptr<CharInfo> &owner, Weapon::Kind::Id kind,
                const WeaponModelDesc *modelDesc);
     virtual ~OmochaoGun();
-    virtual void SetTransform(const Vector3 *position, const UnkRotation3 *rotation);
+    virtual void SetTransform(const Vector3 *position, const Angle3 *rotation);
     virtual void Update(float dt);
     virtual void Show();
     virtual void Hide();
@@ -87,7 +87,7 @@ OmochaoGun::~OmochaoGun() {
     }
 }
 
-void OmochaoGun::SetTransform(const Vector3 *position, const UnkRotation3 *rotation) {
+void OmochaoGun::SetTransform(const Vector3 *position, const Angle3 *rotation) {
     Weapon::WeaponBase::SetTransform(position, rotation);
     if (m_model != 0) {
         m_model->SetTransform(position, rotation);

@@ -30,7 +30,7 @@ WeaponVacuumBase::WeaponVacuumBase(const boost::weak_ptr<CharInfo> &owner, Kind:
     m_pendingVacuumedAmmo = 0;
 }
 
-void WeaponVacuumBase::SetTransform(const Vector3 *position, const UnkRotation3 *rotation) {
+void WeaponVacuumBase::SetTransform(const Vector3 *position, const Angle3 *rotation) {
     WeaponBase::SetTransform(position, rotation);
     m_model->SetTransform(position, rotation);
 }

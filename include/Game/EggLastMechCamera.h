@@ -77,7 +77,7 @@ class EggLastMechCamera {
      * it is found, fn_80009704 must return a camera mode: only the callbacks depend on the mode,
      * and the request is made either way, where fn_801CED24 reads the mode's word at 0xA0
      * unchecked. */
-    void PlayMotion(int id, const Vector3 &position, const UnkRotation3 &rotation);
+    void PlayMotion(int id, const Vector3 &position, const Angle3 &rotation);
 
     /* 0x00 */ EggLastMech *m_mech;
     /* 0x04 */ Boss::Camera::Lamborghini *m_camera;

@@ -180,7 +180,7 @@ void Bomb::Reset(SetAdapter *owner) {
     SetTransform(&m_charInfo->m_position, &m_charInfo->m_rotation);
 }
 
-void Bomb::Reset(const Vector3 *position, const UnkRotation3 *rotation) {
+void Bomb::Reset(const Vector3 *position, const Angle3 *rotation) {
     if (m_charInfo.get() != 0) {
         m_charInfo->m_position = *position;
         m_charInfo->m_rotation = *rotation;
@@ -191,7 +191,7 @@ void Bomb::Reset(const Vector3 *position, const UnkRotation3 *rotation) {
     SetTransform(&m_charInfo->m_position, &m_charInfo->m_rotation);
 }
 
-void Bomb::SetTransform(const Vector3 *position, const UnkRotation3 *rotation) {
+void Bomb::SetTransform(const Vector3 *position, const Angle3 *rotation) {
     PickupBase::SetTransform(position, rotation);
 
     if (m_model.get() != 0) {
@@ -425,7 +425,7 @@ void Bomb::Bomb::Create(SetAdapter *owner) {
     new GadgetPickup::SetPickupBaseTask(parent, owner, unit);
 }
 
-extern "C" void fn_800EDA3C(const Vector3 *position, const UnkRotation3 *rotation,
+extern "C" void fn_800EDA3C(const Vector3 *position, const Angle3 *rotation,
                             const boost::weak_ptr<CharInfo> &owner, float radius) {
     boost::shared_ptr<GadgetPickup::PickupBase> unit =
         boost::shared_ptr<GadgetPickup::PickupBase>(new Bomb::Bomb(owner));

@@ -99,7 +99,7 @@ void ContainerBehavior::Update() {
     }
 }
 
-void ContainerBehavior::Reset(const Vector3 *position, const UnkRotation3 *rotation) {
+void ContainerBehavior::Reset(const Vector3 *position, const Angle3 *rotation) {
     SetTransform(position, rotation);
     field_0x40 = 1;
     m_flags = 0;

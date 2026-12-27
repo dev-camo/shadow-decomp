@@ -875,8 +875,8 @@ void PlayerCharaColliImpl::Update() {
 
     Vector3 midPos((m_player->m_position + m_player->m_previousPosition) * 0.5f);
     Vector3 delta(m_player->m_position - m_player->m_previousPosition);
-    UnkRotation2 angles = ForwardToAngles(delta);
-    UnkRotation3 rot(angles, 0.0f);
+    Angle2 angles = ForwardToAngles(delta);
+    Angle3 rot(angles, 0.0f);
     m_collision->SetPosition(midPos);
     m_collision->SetRotation(rot);
     radius = m_player->m_radius;

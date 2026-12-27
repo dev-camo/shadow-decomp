@@ -53,7 +53,7 @@ class EnergyCore {
     /* Places the character info and the effect (name inferred). The vectors are not const: the
      * original copies the rotation component by component, each load after the previous store,
      * which a const source would let the compiler reorder. */
-    void SetTransform(Vector3 *position, UnkRotation3 *rotation);
+    void SetTransform(Vector3 *position, Angle3 *rotation);
     /* Stores the type and starts the type's effect at the character info (name inferred). */
     void SetType(int type);
     /* Calls m_charCollision's DrawDebug (name inferred). */
@@ -121,7 +121,7 @@ void EnergyCore::Update(float dt) {
     m_charCollision->Update(dt);
 }
 
-void EnergyCore::SetTransform(Vector3 *position, UnkRotation3 *rotation) {
+void EnergyCore::SetTransform(Vector3 *position, Angle3 *rotation) {
     m_charInfo->m_position = *position;
     m_charInfo->m_rotation = *rotation;
 
@@ -208,7 +208,7 @@ void SetEnergyCoreTask::UpdateTransform() {
     m_core->SetTransform(&m_position, &m_rotation);
 }
 
-EnergyCoreTask::EnergyCoreTask(int type, Task *parent, Vector3 *position, UnkRotation3 *rotation,
+EnergyCoreTask::EnergyCoreTask(int type, Task *parent, Vector3 *position, Angle3 *rotation,
                                float range)
     : Task(parent), m_core(new EnergyCore) {
     m_name = s_name;
@@ -233,7 +233,7 @@ void EnergyCoreTask::Update(float dt) {
     }
 }
 
-void EnergyCoreTask::Create(int type, Vector3 *position, UnkRotation3 *rotation, float range) {
+void EnergyCoreTask::Create(int type, Vector3 *position, Angle3 *rotation, float range) {
     Task *parent = TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget);
 
     new EnergyCoreTask(type, parent, position, rotation, range);

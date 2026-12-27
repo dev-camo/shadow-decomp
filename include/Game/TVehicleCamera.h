@@ -43,7 +43,7 @@ class TVehicleCamera {
     /* position and rotation are borrowed and read on every update without a check: they must
      * stay valid while the camera mode can call OnUpdate. offset must be valid during the
      * constructor only (it is copied). */
-    TVehicleCamera(const Vector3 *position, const UnkRotation3 *rotation, const Vector3 *offset);
+    TVehicleCamera(const Vector3 *position, const Angle3 *rotation, const Vector3 *offset);
     ~TVehicleCamera();
 
     /* The camera mode's enter (0x801B7948), leave (0x801B7944) and update (0x801B7790) callbacks
@@ -63,7 +63,7 @@ class TVehicleCamera {
     struct UnkTarget_801B85BC {
         /* Read on every update without a check (see the constructor). */
         /* 0x0 */ const Vector3 *m_position;
-        /* 0x4 */ const UnkRotation3 *m_rotation;
+        /* 0x4 */ const Angle3 *m_rotation;
         /* 0x8 */ Vector3 m_offset;
     };
 

@@ -101,7 +101,7 @@ CHECK_SIZEOF(UnkPathLink_80017E2C, 0x54);
  * its flag. Their meanings are not established, so they stay u8. The element destructor
  * (0x800187E8) releases the weak pointer through its destructor at 0x80017404. */
 struct JointPathData {
-    /* 0x00 */ UnkRotation3 rot;
+    /* 0x00 */ Angle3 rot;
     /* 0x0C */ boost::weak_ptr<PathData> m_data;
     /* 0x14 */ u8 field_0x14;
     /* 0x15 */ u8 field_0x15;
@@ -128,8 +128,8 @@ struct UnkPathPoint_8001974C {
     static const u32 kLowerY = 2;
     static const u32 kLowerZ = 4;
 
-    /* 0x00 */ RwV3d position;        /* converted with ToVector3 (inferred) */
-    /* 0x0C */ UnkRotation3 rotation; /* angles, copied member by member in PathCtrl::GetRotation */
+    /* 0x00 */ RwV3d position;  /* converted with ToVector3 (inferred) */
+    /* 0x0C */ Angle3 rotation; /* angles, copied member by member in PathCtrl::GetRotation */
     /* 0x18 */ float
         segmentLength;         /* from this point to the next (inferred from GetSegmentLength) */
     /* 0x1C */ u32 field_0x1C; /* the kLower bits (set by LoadTransformedPath) */
@@ -287,7 +287,7 @@ class PathCtrl {
      * the segment; between points they are blended only when blend is set. Travelling backwards
      * turns the y angle by pi, wrapped back into range (behaviour from its body; name
      * inferred). unused is passed by AdvanceAlongPath (its reversed argument) and not read. */
-    UnkRotation3 GetRotation(u8 blend, int unused);
+    Angle3 GetRotation(u8 blend, int unused);
     /* Searches this path's link record by pos and radius via FindNearestPoint, returning false
      * when the path has no link record. On success, dir is used only to set outDir when dir is
      * non-zero and outDir is not null (0 for Dot(segment, *dir) >= 0, 1 for negative; zero dir
@@ -446,7 +446,7 @@ class UnkPathManager_8001B494
      * GetRotation (after the path), which tests only its low byte (clrlwi.), and the callers pass
      * 0, 1 or a loaded byte. */
     bool AdvanceAlongPath(SonicteamUSA::System::PathCtrl *path, float distance, int reversed,
-                          Vector3 *position, UnkRotation3 *rotation, u8 flag);
+                          Vector3 *position, Angle3 *rotation, u8 flag);
     /* Searches every path of every link record by pos and radius (any distance when radius is 0,
      * which also skips the box tests), puts path on the nearest point, and returns whether one
      * was found. When filter is not null, it is called for each path with a record of the path's
@@ -470,9 +470,8 @@ class UnkPathManager_8001B494
      * field_0xC and arg8), then calls UpdateStartDistances on every link record whose field_0x38 is
      * clear and UpdateJointRotations on every link record (behaviour from its body). */
     void LoadTransformedPaths(const SonicteamUSA::System::UnkPathPoints_80016AAC *const *resources,
-                              const Vector3 *position, UnkRotation3 rotation,
-                              RotateOrder rotateOrder, SonicteamUSA::System::PathCtrl *path,
-                              const Plane &mirror,
+                              const Vector3 *position, Angle3 rotation, RotateOrder rotateOrder,
+                              SonicteamUSA::System::PathCtrl *path, const Plane &mirror,
                               bool (*filter)(const UnkPathFilterRecord_8001CDA0 *record), int arg8);
     /* Copies the point record resource (a path file's payload: the record followed by its points)
      * into a new record owned by its path data, moves the points to position and rotation (in the
@@ -480,9 +479,8 @@ class UnkPathManager_8001B494
      * segment flags and the box, and creates the path with RegisterPath, putting path on its start
      * (behaviour from its body). The GrindGadget passes lbl_80570B50. */
     void LoadTransformedPath(const SonicteamUSA::System::UnkPathPoints_80016AAC *resource,
-                             const Vector3 *position, UnkRotation3 rotation,
-                             RotateOrder rotateOrder, SonicteamUSA::System::PathCtrl *path,
-                             const Plane &mirror);
+                             const Vector3 *position, Angle3 rotation, RotateOrder rotateOrder,
+                             SonicteamUSA::System::PathCtrl *path, const Plane &mirror);
     /* Creates a path with RegisterPath for each point record of the null-terminated list
      * pointsList, then calls UpdateStartDistances on every link record whose field_0x38 is clear
      * and UpdateJointRotations on every link record (behaviour from its body). */

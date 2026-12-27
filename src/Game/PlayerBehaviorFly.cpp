@@ -41,7 +41,7 @@ void Fly::Update(float dt) {
     m_player->m_status.Reset(PlayerStatus::OnGround);
     MoveWithCollision(m_player, 0);
 
-    UnkRotation3 rot = m_player->m_rotation;
+    Angle3 rot = m_player->m_rotation;
     if (m_player->m_velocity.LengthSquared() >= 40000.0f) {
         rot = ForwardUpToRotationZXY(m_player->m_velocity, m_player->m_worldUp);
     } else if (m_npc) {

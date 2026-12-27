@@ -81,7 +81,7 @@ bool Arms::IsFarFromCameras(float squaredDistance) {
     return fn_80169BE4(&m_charInfo->m_position, squaredDistance);
 }
 
-void Arms::SetTransform(const Vector3 *position, UnkRotation3 *rotation) {
+void Arms::SetTransform(const Vector3 *position, Angle3 *rotation) {
     m_charInfo->m_position = *position;
     m_charInfo->m_rotation = *rotation;
     UpdateModels();
@@ -273,8 +273,7 @@ static bool fn_8011EB7C(const UnkProbeFilterRecord *record) {
     return record->flags & 1;
 }
 
-extern "C" void fn_8011E938(Weapon::Kind::Id kind, const Vector3 *position,
-                            UnkRotation3 *rotation) {
+extern "C" void fn_8011E938(Weapon::Kind::Id kind, const Vector3 *position, Angle3 *rotation) {
     Vector3 ground = *position;
     Vector3 start;
     Vector3 end;
@@ -310,7 +309,7 @@ extern "C" void fn_8011E938(Weapon::Kind::Id kind, const Vector3 *position,
 
 extern "C" void fn_8011E630(const boost::shared_ptr<Weapon::Item> &item, const Vector3 *position,
                             const Vector3 *direction) {
-    UnkRotation3 rotation;
+    Angle3 rotation;
 
     GetAngleXZ(direction, &rotation.x, &rotation.z);
 

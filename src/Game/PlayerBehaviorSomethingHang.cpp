@@ -145,7 +145,7 @@ void SomethingHang::MoveToHangPosition(float dt) {
         m_player->m_rotation = *m_angles;
     } else {
         float ratio = dt / m_blendTimer;
-        UnkRotation3 currentRot = m_player->m_rotation;
+        Angle3 currentRot = m_player->m_rotation;
         float t = ratio < 1.0f ? ratio : 1.0f;
         m_player->m_position += (targetPos - m_player->m_position) * t;
         m_player->m_rotation = SlerpRotation(&currentRot, m_angles, ROTATE_ORDER_ZXY, t);

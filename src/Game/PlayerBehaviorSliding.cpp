@@ -105,7 +105,7 @@ void Sliding::Update(float dt) {
 void Sliding::UpdateSlide(float dt) {
     StepRadius(true);
     if (m_player->m_status.Test(PlayerStatus::HasInput)) {
-        UnkRotation3 rot = m_player->m_rotation;
+        Angle3 rot = m_player->m_rotation;
         TurnToMoveDirection(m_player, 2.0f * dt);
         m_player->m_velocity = RotateY(m_player->m_velocity, -rot.y);
         m_player->m_velocity = RotateX(m_player->m_velocity, -rot.x);

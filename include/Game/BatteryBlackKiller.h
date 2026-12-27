@@ -36,10 +36,10 @@ class BatteryBlackKiller : public TVehicleBase {
 
     /* Calls TVehicleBase's and then, when there is a model, places it at position, turned about y
      * by the y of rotation. */
-    virtual void SetPosition(const Vector3 *position, const UnkRotation3 *rotation);
+    virtual void SetPosition(const Vector3 *position, const Angle3 *rotation);
     /* Copies the translation of the world matrix of m_frames[3] to position and m_angles.y to the
      * y of rotation, each only when the argument is not null. */
-    virtual void GetPosition(Vector3 *position, UnkRotation3 *rotation);
+    virtual void GetPosition(Vector3 *position, Angle3 *rotation);
     /* Clears the flags, passes 10 to fn_801B6570 and fn_801B6504, clears the frames, their matrices
      * and the angles, builds m_model from model resource 0xC4, selects its entry 0 (CreateModel)
      * and calls its SetupMotion(0), EnableMotionYMove, EnableMotionLoop(0), RequestMotion(0),
@@ -131,7 +131,7 @@ class BatteryBlackKiller : public TVehicleBase {
     /* 0x0A4 */ RwFrame *m_frames[4];
     /* 0x0B4 */ RwMatrix m_frameMatrices[4];
     /* The angles of m_frames[0] about y (y) and of m_frames[1] about x (x), in radians. */
-    /* 0x1B4 */ UnkRotation3 m_angles;
+    /* 0x1B4 */ Angle3 m_angles;
     /* 0x1C0 */ int m_state;
     /* Bit 0: set by ControlVehicleCommand 6 and reset by UpdateShooting while m_shotTimer is above
      * 0; Shoot runs only while it is set. Bit 1: set once UpdateModel has looked up the frames.

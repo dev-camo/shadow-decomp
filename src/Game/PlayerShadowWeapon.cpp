@@ -200,7 +200,7 @@ void ShadowWeapon::DropWeapon() {
     if (m_weapon) {
         Vector3 position;
         Vector3 velocity;
-        UnkRotation3 rotation;
+        Angle3 rotation;
         m_weapon->GetTransform(&position, &rotation);
 
         if (m_owner->m_status.Test(PlayerStatus::Drive)) {
@@ -277,7 +277,7 @@ bool ShadowWeapon::HasAmmo() {
 void ShadowWeapon::UpdateWeaponTransform() {
     PlayerMotionNode *node = m_owner->m_motion->GetNode(PlayerMotion::NODE_LEFT_HAND);
     Vector3 position(node->position);
-    UnkRotation3 rotation = ForwardUpToRotationZXY(node->forward, node->up);
+    Angle3 rotation = ForwardUpToRotationZXY(node->forward, node->up);
     m_weapon->SetTransform(&position, &rotation);
 }
 

@@ -159,7 +159,7 @@ void ContainerHard::Reset(SetAdapter *owner) {
     m_state = STATE_START;
 }
 
-void ContainerHard::SetTransform(const Vector3 *position, const UnkRotation3 *rotation) {
+void ContainerHard::SetTransform(const Vector3 *position, const Angle3 *rotation) {
     PickupBase::SetTransform(position, rotation);
 
     if (m_model.get() != 0) {
@@ -205,7 +205,7 @@ void ContainerHard::OnCommand(CharCommand &command) {
             m_charInfo->m_velocity = m_grabMatrix.TransformDirection(
                 Vector3(0.0f, MetersToUnits(10.0f), MetersToUnits(-15.0f)));
 
-            UnkRotation3 angles;
+            Angle3 angles;
             GetRotZXY(&angles, &m_grabMatrix);
 
             Vector3 acceleration = field_0xB8 * field_0xB4;

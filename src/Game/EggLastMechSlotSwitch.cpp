@@ -141,7 +141,7 @@ void SlotSwitch::Update() {
     Vector3 position(GetTranslation(matrix));
     Vector3 up(matrix->TransformDirection(Vector3(0.0f, 1.0f, 0.0f)));
     Vector3 forward(matrix->TransformDirection(Vector3(0.0f, 0.0f, -1.0f)));
-    UnkRotation3 rotation = ForwardUpToRotationZXY(forward, up);
+    Angle3 rotation = ForwardUpToRotationZXY(forward, up);
     m_probe->SetPosition(position);
     m_probe->SetRotation(rotation);
     if (m_target->TestFlags(1)) {

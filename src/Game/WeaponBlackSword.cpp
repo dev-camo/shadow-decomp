@@ -26,7 +26,7 @@ class BlackSword : public WeaponStickBase {
     BlackSword(const boost::weak_ptr<CharInfo> &owner);
     virtual ~BlackSword();
     /* Also places the model and keeps the position and the rotation for the trail. */
-    virtual void SetTransform(const Vector3 *position, const UnkRotation3 *rotation);
+    virtual void SetTransform(const Vector3 *position, const Angle3 *rotation);
     /* Also advances the model and calls UpdateLine. */
     virtual void Update(float dt);
     /* Show or hide the model and the trail, when they exist. */
@@ -61,7 +61,7 @@ class BlackSword : public WeaponStickBase {
     /* 0x3C */ bool m_hidden;
     /* Where SetTransform placed the sword last. */
     /* 0x40 */ Vector3 m_trailPosition;
-    /* 0x4C */ UnkRotation3 m_trailRotation;
+    /* 0x4C */ Angle3 m_trailRotation;
     /* 0x58 */ Vector3 m_points[7]; /* the trail's 7 points */
     /* 0xAC */ Test::EffLocusMultiVtx *m_trail;
 };
@@ -111,7 +111,7 @@ BlackSword::~BlackSword() {
     ReleaseTrail();
 }
 
-void BlackSword::SetTransform(const Vector3 *position, const UnkRotation3 *rotation) {
+void BlackSword::SetTransform(const Vector3 *position, const Angle3 *rotation) {
     WeaponStickBase::SetTransform(position, rotation);
     m_model->SetTransform(position, rotation);
     m_trailPosition = *position;

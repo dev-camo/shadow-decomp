@@ -13,7 +13,7 @@
 
 struct RpCollisionTriangle;
 struct UnkProbeHitPart_8001E9E8;
-struct UnkRotation3;
+struct Angle3;
 struct UnkSphere_80021C04;
 
 namespace SonicteamUSA {
@@ -42,12 +42,12 @@ class RangeTriangle : public RangeBase {
     /* Vertex index (0 to 2) converted with ToVector3 (0x80035F0C; behaviour from its body). */
     Vector3 fn_80035F0C(int index);
 
-    virtual UnkRotation3 UnkSlot0();
+    virtual Angle3 UnkSlot0();
     virtual Vector3 UnkSlot1();
-    virtual const UnkRotation3 *UnkSlot2();
+    virtual const Angle3 *UnkSlot2();
     virtual void UnkSlot4(float *out0, float *out1, float *out2);
     virtual void UnkSlot5(const Vector3 *center);
-    virtual void UnkSlot6(const UnkRotation3 *rotation);
+    virtual void UnkSlot6(const Angle3 *rotation);
     virtual void UnkSlot7(const Vector3 *vector);
     virtual void UnkSlot8(float x, float y, float z);
     virtual ~RangeTriangle();
@@ -61,8 +61,7 @@ class RangeTriangle : public RangeBase {
     virtual bool UnkSlot16(RangeBase *other);
     virtual bool UnkSlot17(RangeBase *other, UnkProbeHitPart_8001E9E8 *info,
                            UnkProbeHitPart_8001E9E8 *otherInfo);
-    virtual void UnkSlot18(const Vector3 *position, const UnkRotation3 *rotation,
-                           RotateOrder order);
+    virtual void UnkSlot18(const Vector3 *position, const Angle3 *rotation, RotateOrder order);
     virtual void UnkSlot19(const Matrix34 *matrix);
     virtual void UnkSlot20();
     /* A slot of the triangle's own after RangeBase's 22; its body is empty, so the parameters

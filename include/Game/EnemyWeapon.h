@@ -79,7 +79,7 @@ class EnemyWeapon {
     /* 0x04 */ boost::weak_ptr<CharInfo> m_owner;              /* name inferred */
     /* 0x0C */ boost::shared_ptr<Weapon::WeaponBase> m_weapon; /* name inferred */
     /* 0x14 */ Vector3 m_position;                             /* name inferred */
-    /* 0x20 */ UnkRotation3 m_rotation;                        /* name inferred */
+    /* 0x20 */ Angle3 m_rotation;                              /* name inferred */
     /* The frame counter's value at the last accepted shot attempt (see fn_801AAC90). */
     /* 0x2C */ u32 field_0x2C;
     /* 0x30 */ int field_0x30;   /* cleared by the constructor; not read in this file */

@@ -193,7 +193,7 @@ void ElecFootingRotate::ResetFromOwner(SetAdapter *owner) {
 
 void ElecFootingRotate::ReadOwner(SetAdapter *owner) {
     owner->GetPosition(&m_position);
-    UnkRotation3 rotation;
+    Angle3 rotation;
     owner->GetRotation(&rotation);
     m_angle = rotation.y;
     owner->GetParams(&m_params, sizeof(m_params));

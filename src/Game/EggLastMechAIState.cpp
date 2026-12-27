@@ -51,7 +51,7 @@ static const EventInfo s_events[] = {
 
 /* The boss's position and rotation before an event that moves it (names inferred). */
 static Vector3 s_savedPosition(0.0f, 0.0f, 0.0f);
-static UnkRotation3 s_savedRotation;
+static Angle3 s_savedRotation;
 /* Nothing in this file reads this value; that it is a length is inferred. */
 static const float s_unusedValue = MetersToUnits(30.0f);
 /* The distance from the player within which FeverPawn wakes objects (name inferred). */
@@ -205,7 +205,7 @@ void Event::Execute(EggLastMech *mech) {
                     switch (mech->m_currentEvent) {
                     case EVENT_FEVER_RING: {
                         SpawnFeverRings(player);
-                        UnkRotation3 rotation(
+                        Angle3 rotation(
                             0.0f, std::atan2(player->m_position.x, player->m_position.z), 0.0f);
                         rotation.y = NormalizeAngle(rotation.y - DegreesToRadians(45.0f));
                         mech->GetCamera()->PlayMotion(event->executeCamera, GetArenaCenter(),

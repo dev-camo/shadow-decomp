@@ -151,7 +151,7 @@ void HealingUnit::Reset(SetAdapter *owner) {
     SetTransform(&m_charInfo->m_position, &m_charInfo->m_rotation);
 }
 
-void HealingUnit::Reset(const Vector3 *position, const UnkRotation3 *rotation) {
+void HealingUnit::Reset(const Vector3 *position, const Angle3 *rotation) {
     if (m_charInfo.get() != 0) {
         m_charInfo->m_position = *position;
         m_charInfo->m_rotation = *rotation;
@@ -160,7 +160,7 @@ void HealingUnit::Reset(const Vector3 *position, const UnkRotation3 *rotation) {
     SetTransform(&m_charInfo->m_position, &m_charInfo->m_rotation);
 }
 
-void HealingUnit::SetTransform(const Vector3 *position, const UnkRotation3 *rotation) {
+void HealingUnit::SetTransform(const Vector3 *position, const Angle3 *rotation) {
     PickupBase::SetTransform(position, rotation);
 
     if (m_model.get() != 0) {
@@ -385,7 +385,7 @@ void HealingUnit::HealingUnit::Create(SetAdapter *owner) {
  * argument 0, so the four words at 0x1C-0x28 differ. Revisit when a caller of another shape or the
  * original helper is recovered. */
 static void fn_8010735C(boost::shared_ptr<GadgetPickup::PickupBase> &unit, const Vector3 *position,
-                        const UnkRotation3 *rotation, float radius) {
+                        const Angle3 *rotation, float radius) {
     unit->Initialize(0);
     unit->Reset(position, rotation);
 
@@ -394,7 +394,7 @@ static void fn_8010735C(boost::shared_ptr<GadgetPickup::PickupBase> &unit, const
     task->SetRadius(radius);
 }
 
-extern "C" void fn_801072C4(const Vector3 *position, const UnkRotation3 *rotation,
+extern "C" void fn_801072C4(const Vector3 *position, const Angle3 *rotation,
                             const boost::weak_ptr<CharInfo> &owner, float radius) {
     boost::shared_ptr<GadgetPickup::PickupBase> unit =
         boost::shared_ptr<GadgetPickup::PickupBase>(new HealingUnit::HealingUnit(owner));
@@ -402,7 +402,7 @@ extern "C" void fn_801072C4(const Vector3 *position, const UnkRotation3 *rotatio
     fn_8010735C(unit, position, rotation, radius);
 }
 
-extern "C" void fn_801070CC(const Vector3 *position, const UnkRotation3 *rotation, float radius) {
+extern "C" void fn_801070CC(const Vector3 *position, const Angle3 *rotation, float radius) {
     boost::shared_ptr<GadgetPickup::PickupBase> unit =
         boost::shared_ptr<GadgetPickup::PickupBase>(new HealingUnit::HealingUnit());
 

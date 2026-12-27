@@ -164,7 +164,7 @@ void ContainerNormal::Reset(SetAdapter *owner) {
     m_state = STATE_START;
 }
 
-void ContainerNormal::SetTransform(const Vector3 *position, const UnkRotation3 *rotation) {
+void ContainerNormal::SetTransform(const Vector3 *position, const Angle3 *rotation) {
     PickupBase::SetTransform(position, rotation);
 
     if (m_model.get() != 0) {
@@ -217,7 +217,7 @@ void ContainerNormal::OnCommand(CharCommand &command) {
                 Vector3(0.0f, MetersToUnits(10.0f), MetersToUnits(-15.0f)));
             m_model->DisableAllCollisionSettings();
 
-            UnkRotation3 angles;
+            Angle3 angles;
             GetRotZXY(&angles, &m_grabMatrix);
 
             Vector3 acceleration = field_0xAC * field_0xA8;

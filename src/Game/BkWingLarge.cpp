@@ -55,7 +55,7 @@ const Unk801A35ACEntry s_wingModels[2] = {
 class BkWingLargeAirCutter;
 /* Throws an air cutter from position with rotation (the enemy's attack event, case 8) and
  * returns it (defined with the air cutter below). */
-BkWingLargeAirCutter *fn_80190EC8(const Vector3 &position, const UnkRotation3 &rotation);
+BkWingLargeAirCutter *fn_80190EC8(const Vector3 &position, const Angle3 &rotation);
 
 /* BkWingLargeAirCutter (class name from RTTI): the blade the large wing enemy throws (behaviour
  * inferred). It flies as a FlyingObject and runs as a task. */
@@ -96,12 +96,12 @@ CHECK_SIZEOF(UnkCollisionRecord_80190EC8, 0x10);
 /* The flight parameters and the launch parameters that fn_80190EC8 fills in. */
 FlyingObjectParams lbl_80532428 = {80.0f, {0}, 0.0f, 1, -1};
 static Vector3 lbl_80580C28(0.0f, 0.0f, 0.0f);
-static UnkRotation3 lbl_80580C34;
+static Angle3 lbl_80580C34;
 static AttackObjectParams lbl_80580C40(5.0f, 0, ROTATE_ORDER_ZXY, CULLING_GROUP_ENEMY_ATTACK, 1.0f,
                                        ATTACK_LEVEL_4, ATTACK_KIND_BULLET, ATTACK_LEVEL_6,
                                        lbl_80580C28, lbl_80580C34);
 
-BkWingLargeAirCutter *fn_80190EC8(const Vector3 &position, const UnkRotation3 &rotation) {
+BkWingLargeAirCutter *fn_80190EC8(const Vector3 &position, const Angle3 &rotation) {
     lbl_80580C40.field_0x20 = position;
     lbl_80580C40.field_0x2C = rotation;
     lbl_80580C40.field_0x4 = ResourceManager::Instance()->GetData(RESOURCE_BK_WING_LARGE, 7);

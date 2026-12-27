@@ -79,9 +79,9 @@ class TVehicleBase : public CharInfo {
 
     /* Stores the position and the rotation in m_position and m_rotation (0x801B663C; name
      * inferred). Vehicle::VehicleTask::fn_801B5D24 passes them on to this slot. */
-    virtual void SetPosition(const Vector3 *position, const UnkRotation3 *rotation);
+    virtual void SetPosition(const Vector3 *position, const Angle3 *rotation);
     /* Copies m_position and m_rotation to the non-null arguments (0x801B657C; name inferred). */
-    virtual void GetPosition(Vector3 *position, UnkRotation3 *rotation);
+    virtual void GetPosition(Vector3 *position, Angle3 *rotation);
     /* Empty here (0x801B634C). fn_801B6958 calls it after storing m_self. */
     virtual void fn_801B634C();
     /* Pure (name inferred). 0x801B6EDC calls it on the vehicle that the object at 0x98 keeps at
@@ -180,7 +180,7 @@ class TVehicleBase : public CharInfo {
     /* Non-virtual copy of m_position and m_rotation (USA 0x801B65DC). Either output pointer may be
      * null (omitted); position and rotation are checked independently and written only when
      * non-null. */
-    void fn_801B65DC(Vector3 *position, UnkRotation3 *rotation) const;
+    void fn_801B65DC(Vector3 *position, Angle3 *rotation) const;
     /* Tests bit 4 of field_0x70 (0x801B6684). */
     bool fn_801B6684();
     /* Sets bit 4 of field_0x70 when value is true and resets it otherwise (0x801B66AC). */

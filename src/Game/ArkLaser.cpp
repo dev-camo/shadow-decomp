@@ -46,7 +46,7 @@ static const float s_callbackSpeed = MetersToUnits(10.0f);
  * x and z by rotation and scaled along y by length / s_modelLength. The matrix is written through
  * the pointer (spelling inferred): returning a local matrix by value compiles to a copy that the
  * original function (USA 0x8026ECC4, 0x9C bytes) does not have (0xAC bytes, measured). */
-static void MakeBeamMatrix(Matrix34 *matrix, const Vector3 *position, const UnkRotation3 *rotation,
+static void MakeBeamMatrix(Matrix34 *matrix, const Vector3 *position, const Angle3 *rotation,
                            float length) {
     *matrix = g_identityMatrix;
     matrix->Translate(*position);
@@ -66,7 +66,7 @@ ArkLaser::ArkLaser(Task *parent, SetAdapter *owner) : Gadget(parent, owner), m_s
     CopyFromOwner(owner);
     m_model = CreateGadgetModelInfo(RESOURCE_STAGE_GADGET, "ARKLASER.BIN");
 
-    UnkRotation3 rotation(ToRadians(90.0f), 0.0f, 0.0f);
+    Angle3 rotation(ToRadians(90.0f), 0.0f, 0.0f);
 
     m_probe = CharaColliManagerSingleton::Instance()->CreateCylinder(
         m_charInfo, 0.5f * m_params.length, s_radius, 0x140000, CULLING_GROUP_GADGET, 0,

@@ -18,8 +18,7 @@ Vector3 LerpVector(const Vector3 *from, const Vector3 *to, float t) {
     }
 }
 
-UnkRotation3 SlerpRotation(const UnkRotation3 *from, const UnkRotation3 *to, RotateOrder order,
-                           float t) {
+Angle3 SlerpRotation(const Angle3 *from, const Angle3 *to, RotateOrder order, float t) {
     if (t <= 0.0f) {
         return *from;
     }

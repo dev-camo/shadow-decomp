@@ -45,7 +45,7 @@ struct UnkEnemyShieldState_801A7478 {
     /* 0x14 */ float m_timer;
     /* 0x18 */ Vector3 m_pos;
     /* 0x24 */ Vector3 m_vel;
-    /* 0x30 */ UnkRotation3 m_rot;
+    /* 0x30 */ Angle3 m_rot;
 };
 CHECK_SIZEOF(UnkEnemyShieldState_801A7478, 0x3C);
 

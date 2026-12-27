@@ -176,7 +176,7 @@ class BkChaos : public EnemyFlyerCommon {
     /* 0x2D4 */ float m_combineStartTimer;
     /* 0x2D8 */ CombineState m_combineState;
     /* Turn rotations of the two arm nodes 0x1774 and 0x1776 (StretchChaosArm). */
-    /* 0x2DC */ UnkRotation3 m_armRotations[2];
+    /* 0x2DC */ Angle3 m_armRotations[2];
     /* The scale of the two arm nodes along z, eased towards the target's distance during
      * AttackStrech (behaviour inferred); indexed like m_armRotations. */
     /* 0x2F4 */ float m_armScales[2];

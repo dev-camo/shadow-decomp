@@ -281,7 +281,7 @@ void Executer::UpdateGravity() {
  * three angles are brought into the range from -pi to pi, also with KeepRotation. */
 void Executer::UpdateRotation(float dt) {
     if (!m_player->m_status.Test(PlayerStatus::KeepRotation)) {
-        UnkRotation3 target;
+        Angle3 target;
         const Vector3 &direction = m_player->GetForward();
         float dot = Dot(m_player->m_up, direction);
         if (std::fabs(dot) > 0.985f) {

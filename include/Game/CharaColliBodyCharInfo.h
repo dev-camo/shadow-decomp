@@ -27,7 +27,7 @@ class CharaColliBodyCharInfo : public CharaColliBody {
     virtual ~CharaColliBodyCharInfo();
 
     virtual void SetPosition(const Vector3 &position);
-    virtual void SetRotation(const UnkRotation3 &rotation);
+    virtual void SetRotation(const Angle3 &rotation);
     virtual void UnkSlot32();
 };
 CHECK_SIZEOF(CharaColliBodyCharInfo, 0x64);

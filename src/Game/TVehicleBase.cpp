@@ -281,12 +281,12 @@ bool TVehicleBase::fn_801B6684() {
     return field_0x70.Test(4);
 }
 
-void TVehicleBase::SetPosition(const Vector3 *position, const UnkRotation3 *rotation) {
+void TVehicleBase::SetPosition(const Vector3 *position, const Angle3 *rotation) {
     m_position = *position;
     m_rotation = *rotation;
 }
 
-void TVehicleBase::fn_801B65DC(Vector3 *position, UnkRotation3 *rotation) const {
+void TVehicleBase::fn_801B65DC(Vector3 *position, Angle3 *rotation) const {
     if (position != 0) {
         *position = m_position;
     }
@@ -295,7 +295,7 @@ void TVehicleBase::fn_801B65DC(Vector3 *position, UnkRotation3 *rotation) const 
     }
 }
 
-void TVehicleBase::GetPosition(Vector3 *position, UnkRotation3 *rotation) {
+void TVehicleBase::GetPosition(Vector3 *position, Angle3 *rotation) {
     if (position != 0) {
         *position = m_position;
     }
@@ -513,7 +513,7 @@ VehicleTask::~VehicleTask() {
     }
 }
 
-void VehicleTask::fn_801B5D24(const Vector3 *position, const UnkRotation3 *rotation) {
+void VehicleTask::fn_801B5D24(const Vector3 *position, const Angle3 *rotation) {
     m_vehicle->SetPosition(position, rotation);
 }
 

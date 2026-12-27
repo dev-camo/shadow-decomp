@@ -125,12 +125,12 @@ class PierrotBall {
     void OnHitAfter(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* Builds a transform from position and rotation and applies it to frame 3000 via
      * ApplyMatrix. */
-    void SetTransform(const Vector3 &position, const UnkRotation3 &rotation);
+    void SetTransform(const Vector3 &position, const Angle3 &rotation);
     /* Applies matrix and uniform scale (m_radius / 12.0f) to model frame 3000. */
     void ApplyMatrix(const Matrix34 &matrix);
 
     /* 0x00 */ EggPierrot *m_owner;
-    /* 0x04 */ UnkRotation3 m_rotation;
+    /* 0x04 */ Angle3 m_rotation;
     /* 0x10 */ boost::shared_ptr<Target> m_target;
     /* 0x18 */ boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> m_collision;
     /* 0x20 */ Unk801A35AC m_model;

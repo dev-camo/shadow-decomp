@@ -28,7 +28,7 @@ Container::Container(VacuumCommand *command, const boost::shared_ptr<GadgetModel
 
 Container::~Container() {}
 
-void Container::SetRotation(const UnkRotation3 *rotation) {
+void Container::SetRotation(const Angle3 *rotation) {
     VacuumObject::SetRotation(rotation);
     m_rotation = *rotation;
 }
@@ -38,9 +38,9 @@ void Container::Update(float dt) {
 
     float progress = GetProgress();
     Matrix34 *matrix = GetMatrix();
-    UnkRotation3 targetRotation = ForwardUpToRotationZXY(matrix->TransformDirection(m_forward),
-                                                         matrix->TransformDirection(m_up));
-    UnkRotation3 rotation;
+    Angle3 targetRotation = ForwardUpToRotationZXY(matrix->TransformDirection(m_forward),
+                                                   matrix->TransformDirection(m_up));
+    Angle3 rotation;
 
     /* As in the original, the first test is not chained to the second, so the rotation it
      * stores is always replaced. */
@@ -74,7 +74,7 @@ void Container::Shoot(const Vector3 *velocity) {
     matrix = g_identityMatrix;
     ApplyRotation(&matrix);
 
-    UnkRotation3 angles;
+    Angle3 angles;
 
     GetRotZXY(&angles, &matrix);
 
@@ -120,7 +120,7 @@ void Container::ChooseAxes() {
 }
 
 void Container::ApplyRotation(Matrix34 *matrix) {
-    UnkRotation3 rotation = GetRotation();
+    Angle3 rotation = GetRotation();
 
     matrix->RotateY(rotation.y);
     matrix->RotateX(rotation.x);
@@ -134,7 +134,7 @@ void Container::UpdateModelMatrix() {
         Vector3 position = GetPosition();
         /* The original fetches the rotation here as well and leaves it unused (0x8025462C);
          * ApplyRotation fetches it again. */
-        UnkRotation3 rotation = GetRotation();
+        Angle3 rotation = GetRotation();
         Matrix34 matrix(Matrix34::Translation(position));
         ApplyRotation(&matrix);
         matrix.Scale(s_scale, s_scale, s_scale);
@@ -146,7 +146,7 @@ void Container::UpdateModelMatrix() {
 
 void fn_80254384(VacuumCommand *command, const boost::shared_ptr<GadgetModelInfo> &model,
                  int modelIndex, int select, int value, const Vector3 *position,
-                 const UnkRotation3 *rotation, ScoreId scoreId) {
+                 const Angle3 *rotation, ScoreId scoreId) {
     VacuumContainer::Container *container =
         new VacuumContainer::Container(command, model, modelIndex, select, value, scoreId);
     boost::shared_ptr<VacuumObject> object = boost::shared_ptr<VacuumObject>(container);

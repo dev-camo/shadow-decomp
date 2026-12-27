@@ -26,7 +26,7 @@ class ElecSecurityCode {
      * reference: a splitting code passes ForwardToAngles's result temporary directly, evaluated
      * after the allocation. */
     ElecSecurityCode(s32 type, const Vector3 &position, ElecSecurityCodeGenerator *generator,
-                     const UnkRotation2 &rotation, s32 splitSide);
+                     const Angle2 &rotation, s32 splitSide);
     ~ElecSecurityCode();
     /* Advances the code by dt; false once it is done (behaviour inferred from the generator, which
      * then deletes it). */
@@ -82,7 +82,7 @@ class ElecSecurityCode {
      * generator's list and assigns the generator's field_0x3C. */
     /* 0x104 */ ElecSecurityCodeGenerator *m_generator;
     /* The pitch and the yaw that the code moves along (inferred). */
-    /* 0x108 */ UnkRotation2 m_rotation;
+    /* 0x108 */ Angle2 m_rotation;
     /* 0x110 */ boost::weak_ptr<SonicteamUSA::System::CharaColli::CharaColliAttack> m_attack;
     /* 0x118 */ s32 m_splitSide; /* 1 or 2 for the side MoveApart heads to, 0 for none */
 };

@@ -110,7 +110,7 @@ class Effect : public Task {
     LaunchEffectAtDirection(const Vector3 *position, const Vector3 *direction, int id);
     /* At position, turned by the x and y angles of rotation (its z is not used). */
     boost::weak_ptr< ::Effect::System::EffectElement>
-    LaunchEffectAtRotation(const Vector3 *position, const UnkRotation3 *rotation, int id);
+    LaunchEffectAtRotation(const Vector3 *position, const Angle3 *rotation, int id);
     /* The effect has no place yet. */
     boost::weak_ptr< ::Effect::System::EffectElement> LaunchEffect(int id);
 

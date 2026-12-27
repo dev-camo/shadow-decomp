@@ -139,7 +139,7 @@ class Bomb : public GadgetPickup::PickupBase {
     /* Copies the position and rotation to the bomb's own character info (PickupBase); then, when
      * the model pointer is not null, places the model at position, turned about the y, x and z
      * axes by the rotation. */
-    virtual void SetTransform(const Vector3 *position, const UnkRotation3 *rotation);
+    virtual void SetTransform(const Vector3 *position, const Angle3 *rotation);
     /* owner is not used. Clears m_flags and sets bit 1 of m_sweepFlags; builds m_charInfo (a
      * PickupCharInfo with ID_BOMB), installs OnCommand as its command unit's handler, creates its
      * target (fn_801E4160 with 0x880 and 30), calls its SetName with "Bomb", sets its category to
@@ -182,7 +182,7 @@ class Bomb : public GadgetPickup::PickupBase {
     /* When m_charInfo is not null, copies *position and *rotation to it and raises its position by
      * 10. Then enters STATE_START, clears m_comId and calls SetTransform with m_charInfo's position
      * and rotation. */
-    virtual void Reset(const Vector3 *position, const UnkRotation3 *rotation);
+    virtual void Reset(const Vector3 *position, const Angle3 *rotation);
     /* True when bit 0 of flags and FLAG_PICKED are set, or bit 1 of flags and FLAG_DONE. */
     virtual bool TestFlags(const UnkBitFlags_80014E04 &flags);
 

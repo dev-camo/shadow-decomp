@@ -86,7 +86,7 @@ struct BirdModelBase::Impl {
         return m_model->GetFrameMatrix(index);
     }
 
-    void SetTransform(const Vector3 *position, const UnkRotation3 *rotation) {
+    void SetTransform(const Vector3 *position, const Angle3 *rotation) {
         m_model->SetTransform(position, rotation);
     }
 };
@@ -226,7 +226,7 @@ void BirdModelBase::ChangeState(State state) {
     m_impl->ChangeState(state);
 }
 
-void BirdModelBase::SetTransform(const Vector3 *position, const UnkRotation3 *rotation) {
+void BirdModelBase::SetTransform(const Vector3 *position, const Angle3 *rotation) {
     m_impl->SetTransform(position, rotation);
 }
 

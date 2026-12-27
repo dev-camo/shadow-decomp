@@ -29,19 +29,19 @@ Vector3 PathCtrl::GetPosition() {
     return start * (1.0f - field_0xC) + end * field_0xC;
 }
 
-UnkRotation3 PathCtrl::GetRotation(u8 blend, int unused) {
+Angle3 PathCtrl::GetRotation(u8 blend, int unused) {
     PathData *data = GetData();
     if (data == 0) {
         return g_zeroRotation;
     }
-    UnkRotation3 rotation;
+    Angle3 rotation;
     if (field_0xC == 0.0f) {
         rotation = data->field_0x24->points[field_0x8].rotation;
     } else if (field_0xC == 1.0f) {
         rotation = data->field_0x24->points[field_0x8 + 1].rotation;
     } else if (blend) {
-        UnkRotation3 from = data->field_0x24->points[field_0x8].rotation;
-        UnkRotation3 to = data->field_0x24->points[field_0x8 + 1].rotation;
+        Angle3 from = data->field_0x24->points[field_0x8].rotation;
+        Angle3 to = data->field_0x24->points[field_0x8 + 1].rotation;
         rotation.x = InterDivAngF(from.x, to.x, field_0xC, 1.0f - field_0xC);
         rotation.y = InterDivAngF(from.y, to.y, field_0xC, 1.0f - field_0xC);
         rotation.z = InterDivAngF(from.z, to.z, field_0xC, 1.0f - field_0xC);

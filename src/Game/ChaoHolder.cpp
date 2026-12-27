@@ -127,8 +127,8 @@ class Chao {
     /* 0x00 */ ChaoHolder *m_holder;
     /* 0x04 */ const ChaoModelEntry *m_entry;
     /* 0x08 */ ChaoData *m_data;
-    /* 0x0C */ Vector3 m_center;        /* the owner's position */
-    /* 0x18 */ UnkRotation3 m_rotation; /* the owner's rotation */
+    /* 0x0C */ Vector3 m_center;  /* the owner's position */
+    /* 0x18 */ Angle3 m_rotation; /* the owner's rotation */
     /* 0x24 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
     /* 0x2C */ boost::shared_ptr<Target> m_object;
     /* 0x34 */ boost::shared_ptr<GiMissionTarget> m_object2;

@@ -67,7 +67,7 @@ float ChaosSpear::Shoot(const Vector3 &shooterVelocity, const Vector3 &target) {
 
 float ChaosSpear::ShootCharged(const Vector3 &shooterVelocity) {
     Vector3 position;
-    UnkRotation3 rotation;
+    Angle3 rotation;
 
     GetTransform(&position, &rotation);
 

@@ -17,7 +17,7 @@ const char *DarkSpinEntrance::s_name = "DarkSpinEntrance";
 
 /* The rotation of the probe's cylinder: a quarter turn about x, which stands it upright (name
  * inferred). */
-static UnkRotation3 s_probeRotation(0.5f * g_pi, 0.0f, 0.0f);
+static Angle3 s_probeRotation(0.5f * g_pi, 0.0f, 0.0f);
 
 DarkSpinEntrance::DarkSpinEntrance(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_name = s_name;

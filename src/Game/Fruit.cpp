@@ -119,7 +119,7 @@ void FruitTask::ReadOwner(SetAdapter *owner) {
     m_state = STATE_RESET;
 }
 
-void FruitTask::UpdateModelMatrix(const Vector3 *position, const UnkRotation3 *rotation) {
+void FruitTask::UpdateModelMatrix(const Vector3 *position, const Angle3 *rotation) {
     if (m_model.get() != 0) {
         Matrix34 matrix;
 

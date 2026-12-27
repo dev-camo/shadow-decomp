@@ -72,7 +72,7 @@ FireRing::FireRing(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
 
     {
         Vector3 offset(0.0f, 0.0f, 14.0f);
-        UnkRotation3 rotation = g_zeroRotation;
+        Angle3 rotation = g_zeroRotation;
         boost::shared_ptr<CharaColliBase> probe =
             CharaColliManagerSingleton::Instance()->CreateCylinder(m_charInfo, 3.0f, 18.0f, 0x80000,
                                                                    CULLING_GROUP_TRIGGER, 0, offset,
@@ -85,7 +85,7 @@ FireRing::FireRing(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
 
     {
         Vector3 offset(0.0f, 0.0f, -14.0f);
-        UnkRotation3 rotation = g_zeroRotation;
+        Angle3 rotation = g_zeroRotation;
         boost::shared_ptr<CharaColliBase> probe =
             CharaColliManagerSingleton::Instance()->CreateCylinder(m_charInfo, 3.0f, 18.0f, 0x80000,
                                                                    CULLING_GROUP_TRIGGER, 0, offset,

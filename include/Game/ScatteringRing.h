@@ -52,7 +52,7 @@ struct UnkRingParams_8011B170 {
     /* 0x0C */ Vector3 velocity;
     /* y is the angle the ring is drawn at (Update adds to it); Create zeroes all three components
      * and OnCommand passes a copy of all three to CreateVacuumRing. */
-    /* 0x18 */ UnkRotation3 rotation;
+    /* 0x18 */ Angle3 rotation;
     /* 0x24 */ float field_0x24; /* Create stores 0; not read here */
     /* Once bit 0 of the flags is set, counted down by dt in each update that gets past the hit
      * check; the ring finishes when it is <= 0 (Create stores 5). */

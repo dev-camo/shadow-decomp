@@ -20,15 +20,15 @@ Item::~Item() {
     delete m_model;
 }
 
-void Item::SetTransform(const Vector3 *position, const UnkRotation3 *rotation) {
+void Item::SetTransform(const Vector3 *position, const Angle3 *rotation) {
     if (m_model != 0) {
         m_model->SetTransform(position, rotation);
         m_model->Update(0.0f);
     }
 }
 
-void Item::GetTransformFromGrip(Vector3 *outPosition, UnkRotation3 *outRotation,
-                                const Vector3 *inPosition, const UnkRotation3 *inRotation) {
+void Item::GetTransformFromGrip(Vector3 *outPosition, Angle3 *outRotation,
+                                const Vector3 *inPosition, const Angle3 *inRotation) {
     if (m_model != 0) {
         Matrix34 matrix;
         matrix = Matrix34::Translation(*inPosition);

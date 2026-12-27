@@ -70,7 +70,7 @@ struct StretchGrassHitContext {
     /* 0x08 */ const StretchGrass::StretchGrassParams *m_params;
     /* 0x0C */ StretchGrass::StretchGrassState *m_state;
     /* 0x10 */ const Vector3 *m_launchPosition;
-    /* 0x14 */ const UnkRotation3 *m_launchAngles;
+    /* 0x14 */ const Angle3 *m_launchAngles;
 };
 CHECK_SIZEOF(StretchGrassHitContext, 0x18);
 

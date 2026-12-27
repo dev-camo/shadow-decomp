@@ -318,7 +318,7 @@ void Event::PlaceCharacters() {
     m_diablon->m_position.x = event.m_position.x;
     m_diablon->m_position.y = event.m_position.y;
     m_diablon->m_position.z = event.m_position.z;
-    m_diablon->m_rotation = UnkRotation3(ToRadians(0.0f), ToRadians(180.0f), ToRadians(0.0f));
+    m_diablon->m_rotation = Angle3(ToRadians(0.0f), ToRadians(180.0f), ToRadians(0.0f));
 
     boost::weak_ptr<CharInfo> character(m_diablon->m_partner);
     if (!character.expired()) {
@@ -326,7 +326,7 @@ void Event::PlaceCharacters() {
             character,
             Vector3(event.m_characterPosition.x, event.m_characterPosition.y,
                     event.m_characterPosition.z),
-            UnkRotation3(DegreesToRadians(0.0f), DegreesToRadians(180.0f), DegreesToRadians(0.0f)));
+            Angle3(DegreesToRadians(0.0f), DegreesToRadians(180.0f), DegreesToRadians(0.0f)));
     }
     boost::weak_ptr<CharInfo> target(m_diablon->m_target);
     if (!target.expired()) {

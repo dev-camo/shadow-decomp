@@ -23,7 +23,7 @@ class Reflector : public Weapon::WeaponLaserBase {
   public:
     Reflector(const boost::weak_ptr<CharInfo> &owner, const WeaponModelDesc *modelDesc);
     virtual ~Reflector();
-    virtual void SetTransform(const Vector3 *position, const UnkRotation3 *rotation);
+    virtual void SetTransform(const Vector3 *position, const Angle3 *rotation);
     virtual void Update(float dt);
     virtual float Shoot(const Vector3 &shooterVelocity);
     virtual float Shoot(const Vector3 &shooterVelocity, const Vector3 &target);
@@ -76,7 +76,7 @@ Reflector::~Reflector() {
     delete m_model;
 }
 
-void Reflector::SetTransform(const Vector3 *position, const UnkRotation3 *rotation) {
+void Reflector::SetTransform(const Vector3 *position, const Angle3 *rotation) {
     Weapon::WeaponBase::SetTransform(position, rotation);
     m_model->SetTransform(position, rotation);
 }

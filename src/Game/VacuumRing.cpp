@@ -50,7 +50,7 @@ CHECK_SIZEOF(Ring, 0x18);
 
 /* Creates a Ring for command at position and rotation, and the VacuumObjectTask that keeps it
  * (name inferred, behaviour from its body). */
-void CreateRing(VacuumCommand *command, const Vector3 *position, const UnkRotation3 *rotation,
+void CreateRing(VacuumCommand *command, const Vector3 *position, const Angle3 *rotation,
                 bool flag) {
     boost::shared_ptr<VacuumObject> object =
         boost::shared_ptr<VacuumObject>(new Ring(command, flag));
@@ -108,7 +108,7 @@ void Ring::OnDraw(RednerDrawArgs &args) {
 } // namespace
 
 /* The callers pass the command of a VacuumCommand (id 0x14), so the downcast is unchecked. */
-void CreateVacuumRing(CharCommand *command, const Vector3 *position, const UnkRotation3 *rotation,
+void CreateVacuumRing(CharCommand *command, const Vector3 *position, const Angle3 *rotation,
                       bool arg3) {
     CreateRing(static_cast<VacuumCommand *>(command), position, rotation, arg3);
 }

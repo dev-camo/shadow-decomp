@@ -76,8 +76,8 @@ std::string SetAngleCommand::fn_801D9CB0() const {
     /* Matching workaround: MWCC computes the factor once and converts z first. Naming the
      * factor or converting in sprintf changes seven words. Revisit if the original angle
      * conversion is recovered. */
-    const UnkRotation3 degrees(m_angles.x * (180.0f / g_pi), m_angles.y * (180.0f / g_pi),
-                               m_angles.z * (180.0f / g_pi));
+    const Angle3 degrees(m_angles.x * (180.0f / g_pi), m_angles.y * (180.0f / g_pi),
+                         m_angles.z * (180.0f / g_pi));
     sprintf(text, " % 8.4f % 8.4f % 8.4f", degrees.x, degrees.y, degrees.z);
     return CharCommand::fn_801D9CB0() + text;
 }
@@ -323,7 +323,7 @@ const char *SetLightCommand::fn_801D9CA8() const {
     return "SetLight";
 }
 
-GenerateCommand::GenerateCommand(const Vector3 &arg0, UnkRotation3 &arg1)
+GenerateCommand::GenerateCommand(const Vector3 &arg0, Angle3 &arg1)
     : CharCommand(0x19, 4), field_0x14(arg0), field_0x20(arg1) {}
 
 const char *GenerateCommand::fn_801D9CA8() const {

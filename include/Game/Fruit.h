@@ -36,7 +36,7 @@ class FruitTask : public Gadget {
     void ReadOwner(SetAdapter *owner);
     /* Places the model, when there is one, at position, turned by the y, x and z angles of
      * rotation (name inferred). */
-    void UpdateModelMatrix(const Vector3 *position, const UnkRotation3 *rotation);
+    void UpdateModelMatrix(const Vector3 *position, const Angle3 *rotation);
     /* The callback before a hit of part 0's attack (name inferred): in STATE_WAITING, switches the
      * state to STATE_HIT; in any other state it does nothing. */
     void OnHitBefore(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);

@@ -24,7 +24,7 @@ struct PlayerHistoryRecord {
     /* 0x24 */ Vector3 acceleration;
     /* 0x30 */ Vector3 normal;
     /* 0x3C */ Vector3 forward;
-    /* 0x48 */ UnkRotation3 rotation;
+    /* 0x48 */ Angle3 rotation;
     /* "" without a behaviour. */
     /* 0x54 */ const char *behaviorName;
     /* 0x58 */ PlayerStatusFlags status;

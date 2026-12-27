@@ -198,7 +198,7 @@ bool ItemBox::IsFarFromCameras(float squaredDistance) {
     return fn_80169BE4(&m_charInfo->m_position, squaredDistance);
 }
 
-void ItemBox::SetTransform(const Vector3 *position, UnkRotation3 *rotation) {
+void ItemBox::SetTransform(const Vector3 *position, Angle3 *rotation) {
     m_charInfo->m_position = *position;
     m_charInfo->m_rotation = *rotation;
     UpdateModels();
@@ -286,7 +286,7 @@ void ItemBox::OnDraw(RednerDrawArgs &args) {
 
     if (RwCameraFrustumTestSphere(RwEngineInstance->curCamera, &sphere)) {
         RwFrame *frame = static_cast<RwFrame *>(m_icon.m_clump->object.parent);
-        UnkRotation3 angles = UnkManager_80009548::Instance()->GetAngles(0);
+        Angle3 angles = UnkManager_80009548::Instance()->GetAngles(0);
 
         RotateZ(frame, rwCOMBINEREPLACE, angles.z);
         RotateX(frame, rwCOMBINEPOSTCONCAT, angles.x);
@@ -301,7 +301,7 @@ void ItemBox::OnDraw(RednerDrawArgs &args) {
 /* Creates a VacuumItemBox for the item, puts it at position with the given rotation and keeps it
  * with a VacuumObjectTask (placeholder name; behaviour inferred). */
 static void fn_8010B348(VacuumCommand *command, int item, const Vector3 *position,
-                        const UnkRotation3 *rotation);
+                        const Angle3 *rotation);
 
 namespace SetItem {
 
@@ -437,8 +437,7 @@ static const char *GetParamLabel(GadgetParamCursor *cursor) {
     return 0;
 }
 
-extern "C" void fn_8010B824(int type, const Vector3 *position, UnkRotation3 *rotation,
-                            float delay) {
+extern "C" void fn_8010B824(int type, const Vector3 *position, Angle3 *rotation, float delay) {
     if (type >= 0 && type < SetItem::ItemBox::kItemCount) {
         boost::shared_ptr<SetItem::ItemBox> box =
             boost::shared_ptr<SetItem::ItemBox>(new SetItem::ItemBox(type, delay));
@@ -471,7 +470,7 @@ void VacuumItemBox::Update(float dt) {
     VacuumObject::Update(dt);
 
     Vector3 position = GetPosition();
-    UnkRotation3 rotation = GetRotation();
+    Angle3 rotation = GetRotation();
 
     if (m_model.get() != 0) {
         Matrix34 matrix;
@@ -504,7 +503,7 @@ void VacuumItemBox::OnArrived() {
 } // namespace SetItem
 
 static void fn_8010B348(VacuumCommand *command, int item, const Vector3 *position,
-                        const UnkRotation3 *rotation) {
+                        const Angle3 *rotation) {
     boost::shared_ptr<VacuumObject> object =
         boost::shared_ptr<VacuumObject>(new SetItem::VacuumItemBox(command, item));
 

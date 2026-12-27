@@ -31,7 +31,7 @@ class PickupBase : public GadgetCharInfo {
 
     /* Copies position to the character info's position and rotation to its rotation (0x801689FC,
      * behaviour from its body). */
-    virtual void SetTransform(const Vector3 *position, const UnkRotation3 *rotation);
+    virtual void SetTransform(const Vector3 *position, const Angle3 *rotation);
     /* The HEALING_UNIT gadget's Create passes its owner and the unit factories pass null. This
      * implementation (0x800EDB38) does nothing. */
     virtual void Initialize(SetAdapter *owner) {}
@@ -44,7 +44,7 @@ class PickupBase : public GadgetCharInfo {
      * position, then 0x189430 for the owner), and Microsoft's compiler reverses the order of
      * overloaded virtual functions. */
     virtual void Reset(SetAdapter *owner) = 0;
-    virtual void Reset(const Vector3 *position, const UnkRotation3 *rotation) {}
+    virtual void Reset(const Vector3 *position, const Angle3 *rotation) {}
     /* PickupBaseTask's update passes flags with only bit 1 set and finishes the task when the
      * result is true; PickupBaseTask::fn_801687A4 passes bits 0 and 1. */
     virtual bool TestFlags(const UnkBitFlags_80014E04 &flags) = 0;

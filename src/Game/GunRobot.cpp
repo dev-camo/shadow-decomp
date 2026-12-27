@@ -84,7 +84,7 @@ void fn_801963D0(_stMtnCallbackParam *data) {
     Matrix34 node;
     MotionMatrixToMatrix34(&node, data->matrix);
     Vector3 position(GetTranslation(&node));
-    UnkRotation2 angles;
+    Angle2 angles;
     Matrix34 body;
     body = fn_8018F870(fn_8017C684(robot), ROTATE_ORDER_XYZ);
     if (robot->fn_8019531C()) {

@@ -824,10 +824,10 @@ void EggFleet::fn_800CC260(u32 index) {
 
 void EggFleet::fn_800CC130() {
     Vector3 position;
-    UnkRotation3 rotation;
+    Angle3 rotation;
     field_0x8->GetPosition(&position);
     field_0x8->GetRotation(&rotation);
-    DrawDebugCylinder(position, UnkRotation3(0.5f * g_pi, 0.0f, 0.0f), ROTATE_ORDER_XYZ,
+    DrawDebugCylinder(position, Angle3(0.5f * g_pi, 0.0f, 0.0f), ROTATE_ORDER_XYZ,
                       field_0x4->m_params.rangeHeight, field_0x4->m_params.rangeR);
 
     Vector3 direction(0.0f, 0.0f, 1.0f);

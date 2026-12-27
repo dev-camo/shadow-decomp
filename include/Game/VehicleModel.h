@@ -133,7 +133,7 @@ class VehicleModel {
     /* Advances the model by dt. While the owner's character lives, its m_frameTime must not be
      * null: the motions run at its scale. */
     void Update(float dt);
-    void SetTransform(const Vector3 *position, const UnkRotation3 *rotation);
+    void SetTransform(const Vector3 *position, const Angle3 *rotation);
 
     /* 0x0 */ boost::scoped_ptr<Impl> m_impl;
 };

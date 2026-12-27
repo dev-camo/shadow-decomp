@@ -22,7 +22,7 @@ struct CharaColliMovePose {
     void Sample(const CharaColliMoveRecord &record);
 
     /* 0x00 */ Vector3 m_position;
-    /* 0x0C */ UnkRotation3 m_rotation;
+    /* 0x0C */ Angle3 m_rotation;
     /* 0x18 */ RotateOrder m_rotateOrder;
 };
 CHECK_SIZEOF(CharaColliMovePose, 0x1C);

@@ -137,7 +137,7 @@ void ChaosSpear::UpdateEffectMatrix() {
     if (effect.get() != 0) {
         Matrix34 matrix(Matrix34::Translation(m_motion.position));
 
-        UnkRotation2 angles = ZAxisToAngles(-m_motion.velocity);
+        Angle2 angles = ZAxisToAngles(-m_motion.velocity);
 
         matrix.RotateX(angles.x);
         matrix.RotateY(angles.y);

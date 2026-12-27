@@ -54,7 +54,7 @@ class Parachute : public Task {
      * exists, the first TouchHangCommand; places the model; sets FLAG_MOVING and bit 1 of
      * m_sweepFlags and plays sound 0x100C. */
     Parachute(Task *parent, const boost::weak_ptr<CharInfo> &rider, const Vector3 *position,
-              UnkRotation3 *angles);
+              Angle3 *angles);
     virtual ~Parachute();
     /* Moves the parachute while FLAG_MOVING is set, places and advances the model, sends the
      * rider the TouchHangCommand while FLAG_RELEASED is clear and runs the state (see the
@@ -110,6 +110,6 @@ CHECK_SIZEOF(Parachute, 0x68);
  * returns with the allocation or constructor result in r3, and its only caller (0x801161BC) does
  * not use r3 after the call. */
 void CreateParachute(const boost::weak_ptr<CharInfo> &rider, const Vector3 *position,
-                     UnkRotation3 *angles);
+                     Angle3 *angles);
 
 #endif

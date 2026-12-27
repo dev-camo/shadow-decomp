@@ -33,7 +33,7 @@ class CameraModeSetEditor : public PJSCameraMode {
 
     /* The angles in radians that UnkSlot1 rotates the offset of the start point by: x about the
      * x axis, then y about the y axis (z is only cleared). */
-    /* 0xAC */ UnkRotation3 field_0xAC;
+    /* 0xAC */ Angle3 field_0xAC;
     /* The factor of UnkSlot1's movement of the end point's x and z (10 after construction); its
      * movement of the y uses the constant -10 instead. */
     /* 0xB8 */ float field_0xB8;

@@ -133,7 +133,7 @@ void SetCharacterTask::PlaceCharacter(const boost::weak_ptr<CharInfo> &charInfo,
         owner->GetParams(&params, sizeof(params));
 
         Vector3 position;
-        UnkRotation3 rotation;
+        Angle3 rotation;
 
         owner->GetPosition(&position);
         owner->GetRotation(&rotation);

@@ -32,7 +32,7 @@ void SetAdapter::GetPosition(Vector3 *position) {
     position->z = m_record->position.z;
 }
 
-void SetAdapter::GetRotation(UnkRotation3 *rotation) {
+void SetAdapter::GetRotation(Angle3 *rotation) {
     rotation->x = DegreesToRadians(m_record->rotation.x);
     rotation->y = DegreesToRadians(m_record->rotation.y);
     rotation->z = DegreesToRadians(m_record->rotation.z);

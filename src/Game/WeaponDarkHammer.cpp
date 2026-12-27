@@ -26,7 +26,7 @@ class DarkHammer : public WeaponStickBase {
     DarkHammer(const boost::weak_ptr<CharInfo> &owner);
     virtual ~DarkHammer();
     /* Also places the model and keeps the position and the rotation. */
-    virtual void SetTransform(const Vector3 *position, const UnkRotation3 *rotation);
+    virtual void SetTransform(const Vector3 *position, const Angle3 *rotation);
     /* Also advances the model and calls UpdateLine. */
     virtual void Update(float dt);
     /* Show or hide the model and the trail, when they exist. */
@@ -62,7 +62,7 @@ class DarkHammer : public WeaponStickBase {
     /* As in BlackSword, where SetTransform placed the hammer last. Nothing reads them: the points
      * of this trail are the ends of the stick's line. */
     /* 0x3C */ Vector3 m_trailPosition;
-    /* 0x48 */ UnkRotation3 m_trailRotation;
+    /* 0x48 */ Angle3 m_trailRotation;
     /* 0x54 */ bool m_hidden;
     /* 0x58 */ Vector3 m_points[2]; /* the trail's points (its constructor gets them) */
     /* 0x70 */ Test::EffLocusMultiVtx *m_trail;
@@ -104,7 +104,7 @@ DarkHammer::~DarkHammer() {
     ReleaseTrail();
 }
 
-void DarkHammer::SetTransform(const Vector3 *position, const UnkRotation3 *rotation) {
+void DarkHammer::SetTransform(const Vector3 *position, const Angle3 *rotation) {
     WeaponStickBase::SetTransform(position, rotation);
     m_model->SetTransform(position, rotation);
     m_trailPosition = *position;

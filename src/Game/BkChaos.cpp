@@ -162,7 +162,7 @@ Vector3 BkChibiChaos::GetRandomPosition() {
 
 void BkChibiChaos::PlaceAtRandomPosition() {
     m_charInfo->m_position = GetRandomPosition();
-    UnkRotation2 angles = ForwardToAngles(m_charInfo->m_position - *fn_80198BD8(m_owner));
+    Angle2 angles = ForwardToAngles(m_charInfo->m_position - *fn_80198BD8(m_owner));
     m_charInfo->m_rotation.x = angles.x;
     m_charInfo->m_rotation.y = angles.y;
 }
@@ -208,7 +208,7 @@ void BkChibiChaos::Update(float dt) {
         }
         IntegrateMotion(&m_charInfo->m_position, &m_charInfo->m_velocity,
                         &m_charInfo->m_acceleration, 0.1f, dt);
-        UnkRotation2 angles = ForwardToAngles(m_charInfo->m_velocity);
+        Angle2 angles = ForwardToAngles(m_charInfo->m_velocity);
         m_charInfo->m_rotation.x = LerpAngle(m_charInfo->m_rotation.x, angles.x, 0.1f);
         m_charInfo->m_rotation.y = LerpAngle(m_charInfo->m_rotation.y, angles.y, 0.1f);
         Vector3 fromOwner(m_charInfo->m_position - m_owner->Enemy::field_0x48);
@@ -237,7 +237,7 @@ void BkChibiChaos::Update(float dt) {
         Vector3 velocity(toOwner.Normalized() * fn_8018346C(m_owner) / m_owner->GetCombineTime());
         m_charInfo->m_velocity = velocity;
         IntegrateMotion(&m_charInfo->m_position, &m_charInfo->m_velocity, &g_zeroVector, 0.1f, dt);
-        UnkRotation2 angles = ForwardToAngles(m_charInfo->m_velocity);
+        Angle2 angles = ForwardToAngles(m_charInfo->m_velocity);
         m_charInfo->m_rotation.x = LerpAngle(m_charInfo->m_rotation.x, angles.x, 0.1f);
         m_charInfo->m_rotation.y = LerpAngle(m_charInfo->m_rotation.y, angles.y, 0.1f);
         if (toOwner.Length() < dt * velocity.Length()) {
@@ -267,7 +267,7 @@ void BkChibiChaos::Update(float dt) {
         }
         IntegrateMotion(&m_charInfo->m_position, &m_charInfo->m_velocity,
                         &m_charInfo->m_acceleration, 0.1f, dt);
-        UnkRotation2 angles = ForwardToAngles(m_charInfo->m_velocity);
+        Angle2 angles = ForwardToAngles(m_charInfo->m_velocity);
         m_charInfo->m_rotation.x = LerpAngle(m_charInfo->m_rotation.x, angles.x, 0.1f);
         m_charInfo->m_rotation.y = LerpAngle(m_charInfo->m_rotation.y, angles.y, 0.1f);
         if (distance < 5.0f) {
@@ -384,7 +384,7 @@ static void StretchChaosArm(_stMtnCallbackParam *data) {
     Matrix34 node;
     MotionMatrixToMatrix34(&node, data->matrix);
     float targetScale = 1.0f;
-    UnkRotation2 angles;
+    Angle2 angles;
     Vector3 offset(chaos->Enemy::field_0x6C - *fn_8017C690(chaos));
     float distance = offset.Length();
     float range = 50.0f * chaos->m_bodyScale;
@@ -650,9 +650,9 @@ void BkChaos::fn_8019B408(EnemyMotionEventArg &event) {
         }
         case 0: {
             m_rolling = true;
-            UnkCylinder_80034854 cylinder(
-                g_zeroVector, UnkRotation3(DegreesToRadians(90.0f), 0.0f, 0.0f), ROTATE_ORDER_XYZ,
-                m_bodyScale * MetersToUnits(0.5f), m_bodyScale * MetersToUnits(3.0f));
+            UnkCylinder_80034854 cylinder(g_zeroVector, Angle3(DegreesToRadians(90.0f), 0.0f, 0.0f),
+                                          ROTATE_ORDER_XYZ, m_bodyScale * MetersToUnits(0.5f),
+                                          m_bodyScale * MetersToUnits(3.0f));
             m_attack.Request(EnemyAttackParams(data[1], ATTACK_KIND_BODY,
                                                EnemyAttackShape(3, &cylinder), fn_8017D014(this)),
                              &center);

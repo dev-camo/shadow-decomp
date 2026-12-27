@@ -26,8 +26,8 @@ SonicteamUSA::System::UnkPathPoints_80016AAC *Unk801A6844::fn_801A6790(int index
  * reads of zero in the unit vector. This swaps f0 and f1 in five instructions. Revisit if the
  * original vector initialization is recovered. */
 #pragma opt_common_subs off
-void Unk801A6844::fn_801A6688(const Vector3 *position, const UnkRotation3 &rotation,
-                              int resourceIndex, bool selectLocalRecord, int reversed) {
+void Unk801A6844::fn_801A6688(const Vector3 *position, const Angle3 &rotation, int resourceIndex,
+                              bool selectLocalRecord, int reversed) {
     fn_801A6648();
     UnkPathManager_8001B494 *pathManager = UnkPathManager_8001B494::Instance();
     SonicteamUSA::System::UnkPathPoints_80016AAC *resource = fn_801A6790(resourceIndex);
@@ -51,7 +51,7 @@ void Unk801A6844::fn_801A6648() {
     }
 }
 
-bool Unk801A6844::fn_801A6588(float distance, Vector3 *position, UnkRotation3 *rotation) {
+bool Unk801A6844::fn_801A6588(float distance, Vector3 *position, Angle3 *rotation) {
     bool result = false;
     if (m_path.IsValid()) {
         if (field_0x5C == 0) {

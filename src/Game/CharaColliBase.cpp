@@ -43,7 +43,7 @@ void CharaColliBase::UnkSlot2(u32 selector) {
 /* The new range gets no owner yet (an empty weak pointer made from g_emptyOwner). An allocation
  * failure returns null. desc must not be null (unchecked). */
 Range::RangeBase *CharaColliBase::fn_80037668(const UnkRangeDesc_80037668 *desc,
-                                              const Vector3 &position, const UnkRotation3 &rotation,
+                                              const Vector3 &position, const Angle3 &rotation,
                                               RotateOrder order) {
     switch (desc->shape.kind) {
     case 0:

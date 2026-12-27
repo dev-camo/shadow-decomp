@@ -51,7 +51,7 @@ void UnkPathManager_8001B494::LoadPaths(UnkPathPoints_80016AAC **pointsList) {
     }
 }
 
-void RotateMatrix(Matrix34 *matrix, const UnkRotation3 *rotation, RotateOrder order) {
+void RotateMatrix(Matrix34 *matrix, const Angle3 *rotation, RotateOrder order) {
     switch (order) {
     case ROTATE_ORDER_XYZ:
         if (rotation->z != 0.0f) {
@@ -90,7 +90,7 @@ void RotateMatrix(Matrix34 *matrix, const UnkRotation3 *rotation, RotateOrder or
 }
 
 void UnkPathManager_8001B494::LoadTransformedPath(const UnkPathPoints_80016AAC *resource,
-                                                  const Vector3 *position, UnkRotation3 rotation,
+                                                  const Vector3 *position, Angle3 rotation,
                                                   RotateOrder rotateOrder, PathCtrl *path,
                                                   const Plane &mirror) {
     /* The record and its points share one block; the points follow the record. */
@@ -189,7 +189,7 @@ void UnkPathManager_8001B494::LoadTransformedPath(const UnkPathPoints_80016AAC *
 }
 
 void UnkPathManager_8001B494::LoadTransformedPaths(
-    const UnkPathPoints_80016AAC *const *resources, const Vector3 *position, UnkRotation3 rotation,
+    const UnkPathPoints_80016AAC *const *resources, const Vector3 *position, Angle3 rotation,
     RotateOrder rotateOrder, PathCtrl *path, const Plane &mirror,
     bool (*filter)(const UnkPathFilterRecord_8001CDA0 *record), int arg8) {
     const UnkPathPoints_80016AAC *resource;
@@ -386,7 +386,7 @@ bool UnkPathManager_8001B494::FindNearestPath(
 }
 
 bool UnkPathManager_8001B494::AdvanceAlongPath(PathCtrl *path, float distance, int reversed,
-                                               Vector3 *position, UnkRotation3 *rotation, u8 flag) {
+                                               Vector3 *position, Angle3 *rotation, u8 flag) {
     if (path->LockData().get() == 0) {
         *position = g_zeroVector;
         *rotation = g_zeroRotation;

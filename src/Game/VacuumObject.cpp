@@ -49,7 +49,7 @@ class VacuumObjectImpl {
     /* 0x60 */ float m_spinRate;        /* spin rate in radians per second */
     /* 0x64 */ float m_spinAccel;       /* change of the spin rate in degrees per second squared */
     /* 0x68 */ float m_initialDistance; /* m_offset length when SetPosition set it */
-    /* 0x6C */ UnkRotation3 m_rotation;
+    /* 0x6C */ Angle3 m_rotation;
     /* 0x78 */ UnkBitFlags_80014E04 m_flags;
     /* 0x7C */ boost::weak_ptr<Effect::System::EffectElement> m_effect;
 };
@@ -171,11 +171,11 @@ Vector3 VacuumObject::GetPosition() {
     return m_impl->GetPosition();
 }
 
-void VacuumObject::SetRotation(const UnkRotation3 *rotation) {
+void VacuumObject::SetRotation(const Angle3 *rotation) {
     m_impl->m_rotation = *rotation;
 }
 
-UnkRotation3 VacuumObject::GetRotation() {
+Angle3 VacuumObject::GetRotation() {
     return m_impl->m_rotation;
 }
 

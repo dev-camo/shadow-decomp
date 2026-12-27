@@ -112,7 +112,7 @@ class WeaponModel::Impl {
     void EnableMotionLoop();
     void Update(float dt);
     void SetMatrix(const Matrix34 *matrix);
-    void SetTransform(const Vector3 *position, const UnkRotation3 *rotation);
+    void SetTransform(const Vector3 *position, const Angle3 *rotation);
 
     /* 0x00 */ int m_partCount;
     /* 0x04 */ int m_frameCount;
@@ -143,7 +143,7 @@ WeaponModel::Impl::~Impl() {
     RwFrameDestroy(m_rootFrame);
 }
 
-void WeaponModel::Impl::SetTransform(const Vector3 *position, const UnkRotation3 *rotation) {
+void WeaponModel::Impl::SetTransform(const Vector3 *position, const Angle3 *rotation) {
     RwMatrix *modelling = &m_rootFrame->modelling;
     Matrix34 matrix = Matrix34::Translation(*position);
     matrix.RotateY(rotation->y);
@@ -426,7 +426,7 @@ WeaponModel::WeaponModel(const boost::weak_ptr<CharInfo> &owner, int resourceKey
 
 WeaponModel::~WeaponModel() {}
 
-void WeaponModel::SetTransform(const Vector3 *position, const UnkRotation3 *rotation) {
+void WeaponModel::SetTransform(const Vector3 *position, const Angle3 *rotation) {
     m_impl->SetTransform(position, rotation);
 }
 

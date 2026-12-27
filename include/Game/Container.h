@@ -101,7 +101,7 @@ class ContainerNormal : public GadgetPickup::PickupBase {
      * the model pointer is not null, places the model at position, turned about the y, x and z axes
      * by the rotation; then, when m_behavior is not null, passes position and rotation to its
      * SetTransform. */
-    virtual void SetTransform(const Vector3 *position, const UnkRotation3 *rotation);
+    virtual void SetTransform(const Vector3 *position, const Angle3 *rotation);
     /* Clears m_flags, sets bit 1 of m_sweepFlags and copies the owner's parameters into m_params
      * (SetAdapter::GetParams: only when the owner's parameter block is 0xC bytes); builds
      * m_charInfo (a PickupCharInfo with ID_CONTAINER), installs OnCommand as its command unit's

@@ -29,7 +29,7 @@ class WeaponBase {
     virtual ~WeaponBase();
     /* Stores the position and the rotation, which must not be null. A weapon with a model moves it
      * there too. */
-    virtual void SetTransform(const Vector3 *position, const UnkRotation3 *rotation);
+    virtual void SetTransform(const Vector3 *position, const Angle3 *rotation);
     /* Called every frame; the base does nothing. */
     virtual void Update(float dt);
     /* Show and hide the model, when there is one. */
@@ -56,7 +56,7 @@ class WeaponBase {
 
     /* Copies the position and the rotation out; either pointer may be null. The position is unset
      * before the first SetTransform. */
-    void GetTransform(Vector3 *position, UnkRotation3 *rotation) const;
+    void GetTransform(Vector3 *position, Angle3 *rotation) const;
 
     /* The character that carries the weapon. The out-of-line copy the linker kept is at
      * 0x80065034. */
@@ -92,7 +92,7 @@ class WeaponBase {
     /* 0x18 */ int m_type;           /* a Weapon::Type */
     /* 0x1C */ WeaponModel *m_model; /* the weapon that creates it also deletes it */
     /* 0x20 */ Vector3 m_position;   /* the sticks' sounds play here */
-    /* 0x2C */ UnkRotation3 m_rotation;
+    /* 0x2C */ Angle3 m_rotation;
 };
 CHECK_SIZEOF(Weapon::WeaponBase, 0x38);
 

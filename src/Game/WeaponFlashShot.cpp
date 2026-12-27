@@ -24,7 +24,7 @@ class FlashShot : public WeaponGunBase {
   public:
     FlashShot(const boost::weak_ptr<CharInfo> &owner);
     virtual ~FlashShot();
-    virtual void SetTransform(const Vector3 *position, const UnkRotation3 *rotation);
+    virtual void SetTransform(const Vector3 *position, const Angle3 *rotation);
     virtual void Update(float dt);
     virtual float Shoot(const Vector3 &shooterVelocity);
     virtual float Shoot(const Vector3 &shooterVelocity, const Vector3 &target);
@@ -77,7 +77,7 @@ FlashShot::~FlashShot() {
     delete m_model;
 }
 
-void FlashShot::SetTransform(const Vector3 *position, const UnkRotation3 *rotation) {
+void FlashShot::SetTransform(const Vector3 *position, const Angle3 *rotation) {
     WeaponGunBase::SetTransform(position, rotation);
     m_model->SetTransform(position, rotation);
 }

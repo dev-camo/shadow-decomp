@@ -19,14 +19,14 @@ namespace Behavior {
 class InitializeArgsSomethingHang : public InitializeArgs {
   public:
     InitializeArgsSomethingHang(const boost::weak_ptr<CharInfo> &target, const Vector3 *position,
-                                const UnkRotation3 *angles, u32 flags)
+                                const Angle3 *angles, u32 flags)
         : InitializeArgs(Type::SomethingHang), m_target(target), m_position(position),
           m_angles(angles), m_flags(flags) {}
     virtual ~InitializeArgsSomethingHang() {}
 
     /* 0x08 */ boost::weak_ptr<CharInfo> m_target;
     /* 0x10 */ const Vector3 *m_position;
-    /* 0x14 */ const UnkRotation3 *m_angles;
+    /* 0x14 */ const Angle3 *m_angles;
     /* 0x18 */ u32 m_flags; /* TouchHangCommand::HangFlag */
 };
 CHECK_SIZEOF(InitializeArgsSomethingHang, 0x1C);
@@ -68,7 +68,7 @@ class SomethingHang : public Behavior {
 
     /* 0x1C */ boost::weak_ptr<CharInfo> m_target; /* the object */
     /* 0x24 */ const Vector3 *m_position;          /* of the hands; belongs to the object */
-    /* 0x28 */ const UnkRotation3 *m_angles;       /* of the player; belongs to the object */
+    /* 0x28 */ const Angle3 *m_angles;             /* of the player; belongs to the object */
     /* 0x2C */ float m_blendTimer;                 /* seconds until the player is at its place */
     /* 0x30 */ u32 m_flags;                        /* TouchHangCommand::HangFlag */
 };

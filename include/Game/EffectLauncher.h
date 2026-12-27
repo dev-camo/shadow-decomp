@@ -66,8 +66,8 @@ boost::weak_ptr<Effect::System::EffectElement> LaunchEffectAtMatrix(EffectLaunch
 /* Launcher::LaunchAtRotation: at position, turned by the x and y angles of rotation (its z is not
  * used). */
 boost::weak_ptr<Effect::System::EffectElement>
-LaunchEffectAtRotation(EffectLauncherIndex index, const Vector3 *position,
-                       const UnkRotation3 *rotation, int id, const float *timeScale);
+LaunchEffectAtRotation(EffectLauncherIndex index, const Vector3 *position, const Angle3 *rotation,
+                       int id, const float *timeScale);
 /* Launcher::LaunchAtDirection: at position, turned by the angles of the opposite of direction.
  * position is a reference (inferred): TEnemyVacuumBullet::OnHit (USA (GUPE8P) 0x8028CD6C) passes
  * the vector that ThrowObject::GetPosition returns by value straight to the call, without a

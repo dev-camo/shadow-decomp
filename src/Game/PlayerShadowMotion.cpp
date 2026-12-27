@@ -1497,7 +1497,7 @@ static Matrix34 BlendRotation(Matrix34 *from, Matrix34 *to, float weight) {
     rotationTo = Quat::FromMatrix(*to);
     up = *from * Vector3(0.0f, 1.0f, 0.0f);
     forward = *from * Vector3(0.0f, 0.0f, -1.0f);
-    UnkRotation3 rotation = ForwardUpToRotationZXY(forward.Normalized(), up.Normalized());
+    Angle3 rotation = ForwardUpToRotationZXY(forward.Normalized(), up.Normalized());
     Matrix34 matrix(g_identityMatrix);
     matrix.RotateY(rotation.y);
     matrix.RotateX(rotation.x);
@@ -1523,7 +1523,7 @@ static void UpdateLeftHand(_stMtnCallbackParam *data) {
             up = -motion->m_owner->m_target->TransformToWorld(Vector3(0.0f, 1.0f, 0.0f));
             side = Cross(up, forward);
             up = Cross(forward, side).Normalized();
-            UnkRotation3 rotation = ForwardUpToRotationZXY(forward, up);
+            Angle3 rotation = ForwardUpToRotationZXY(forward, up);
             Matrix34 turn;
             turn.SetIdentity();
             turn.RotateY(rotation.y);
@@ -1559,7 +1559,7 @@ static void UpdateRightHand(_stMtnCallbackParam *data) {
         Vector3 up;
         up = Cross(axis, forward);
         axis = Cross(forward, up).Normalized();
-        UnkRotation3 rotation = ForwardUpToRotationZXY(forward, axis);
+        Angle3 rotation = ForwardUpToRotationZXY(forward, axis);
         Matrix34 turn;
         turn.SetIdentity();
         turn.RotateY(rotation.y);
@@ -1575,7 +1575,7 @@ static void UpdateRightHand(_stMtnCallbackParam *data) {
     axis = motion->m_owner->GetUp();
     Vector3 forward;
     forward = motion->m_owner->GetForward();
-    UnkRotation3 rotation = ForwardUpToRotationZXY(forward, axis);
+    Angle3 rotation = ForwardUpToRotationZXY(forward, axis);
     Matrix34 frame = Matrix34::Translation(position);
     frame.RotateY(rotation.y);
     frame.RotateX(rotation.x);
@@ -1649,7 +1649,7 @@ HeadRotation::HeadRotation() {
  * in one update at most half of the way that is left. */
 void HeadRotation::Update(_stMtnCallbackParam *data, float dt) {
     ShadowMotion *motion = static_cast<ShadowMotion *>(data->argument);
-    UnkRotation2 angles;
+    Angle2 angles;
     Matrix34 matrix;
     MotionMatrixToMatrix34(&matrix, data->matrix);
     Quat target;

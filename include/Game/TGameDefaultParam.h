@@ -20,7 +20,7 @@ class TGameDefaultParam;
  * remaining fields follow the STARTSPD and STARTDEMO keys. */
 struct UnkStart_801E1A68 {
     /* 0x00 */ Vector3 position;
-    /* 0x0C */ UnkRotation3 rotation;
+    /* 0x0C */ Angle3 rotation;
     /* 0x18 */ RwV3d speed;
     /* 0x24 */ bool startDemo;
 };

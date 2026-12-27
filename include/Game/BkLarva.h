@@ -56,7 +56,7 @@ class BkLarvaGenerator : public SetEnemyBase {
 
     /* 0x38 */ boost::shared_ptr<EnemyCharInfo> m_charInfo;
     /* 0x40 */ Vector3 m_position;
-    /* 0x4C */ UnkRotation3 m_rotation;
+    /* 0x4C */ Angle3 m_rotation;
     /* 0x58 */ BkLarvaSetData m_setData;
     /* 0x84 */ int field_0x84;
     /* 0x88 */ Unk8018A374 m_boundary;

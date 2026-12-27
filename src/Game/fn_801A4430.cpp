@@ -89,7 +89,7 @@ void Unk801A4430::fn_801A469C(Vector3 *vector) {
     stMtnGetMovement(m_control, vector);
 }
 
-void Unk801A4430::fn_801A4640(const Vector3 &position, const UnkRotation3 &rotation) {
+void Unk801A4430::fn_801A4640(const Vector3 &position, const Angle3 &rotation) {
     Matrix34 matrix = fn_801A4430(rotation);
     SetTranslation(&matrix, position);
     fn_801A4604(matrix);
@@ -105,7 +105,7 @@ void Unk801A4430::fn_801A45E0(const Vector3 *offset) {
     stMtnTranslate(m_control, offset);
 }
 
-void Unk801A4430::fn_801A4584(const UnkRotation3 &rotation) {
+void Unk801A4430::fn_801A4584(const Angle3 &rotation) {
     Matrix34 matrix = fn_801A4430(rotation);
     Matrix34 converted;
     Matrix34ToMotionMatrix(&converted, &matrix);
@@ -128,7 +128,7 @@ unsigned short Unk801A4430::fn_801A4494() {
     return static_cast<unsigned short>(stMtnGetMotionId(m_control, 0) - m_firstMotionId + 1);
 }
 
-Matrix34 Unk801A4430::fn_801A4430(const UnkRotation3 &rotation) {
+Matrix34 Unk801A4430::fn_801A4430(const Angle3 &rotation) {
     Matrix34 matrix;
     matrix.SetIdentity();
     matrix.RotateY(rotation.y);

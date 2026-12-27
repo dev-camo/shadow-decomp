@@ -34,7 +34,7 @@ void fn_801A735C(Enemy *enemy, const Vector3 &pos) {
 }
 
 /* Stores rot at enemy->field_0x60 (unchecked non-null enemy). */
-void fn_801A7340(Enemy *enemy, const UnkRotation3 &rot) {
+void fn_801A7340(Enemy *enemy, const Angle3 &rot) {
     enemy->field_0x60 = rot;
 }
 }
@@ -43,7 +43,7 @@ void fn_801A7340(Enemy *enemy, const UnkRotation3 &rot) {
  * m_enemy, and owner->GetParamBlock()). */
 void TEnemySetBase::fn_801A724C(SetAdapter *owner) {
     Vector3 pos;
-    UnkRotation3 rot;
+    Angle3 rot;
     owner->GetPosition(&pos);
     owner->GetRotation(&rot);
     rot.x = NormalizeAngle(rot.x);

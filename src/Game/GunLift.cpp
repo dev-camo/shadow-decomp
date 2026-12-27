@@ -158,12 +158,12 @@ void GunLift::fn_801B634C() {
     m_camera->m_callback = CameraUpdateCallback(boost::bind(&GunLift::OnCameraUpdate, this, _1));
 }
 
-void GunLift::SetPosition(const Vector3 *position, const UnkRotation3 *rotation) {
+void GunLift::SetPosition(const Vector3 *position, const Angle3 *rotation) {
     SetUpPath(position);
     UpdateMatrices(0.0f);
 }
 
-void GunLift::GetPosition(Vector3 *position, UnkRotation3 *rotation) {
+void GunLift::GetPosition(Vector3 *position, Angle3 *rotation) {
     Matrix34 matrix;
 
     matrix = g_identityMatrix;

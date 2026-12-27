@@ -27,9 +27,8 @@ class Container : public ThrowObject {
      * and z angles, in that order, to m_rotation, which starts as the identity. */
     Container(const boost::weak_ptr<CharInfo> &owner,
               const boost::shared_ptr<GadgetModelInfo> &model, int modelIndex, int select,
-              int value, const Vector3 *position, const UnkRotation3 *angles,
-              const Vector3 *velocity, const Vector3 &acceleration, ScoreId scoreId, float spin,
-              float scale, float range);
+              int value, const Vector3 *position, const Angle3 *angles, const Vector3 *velocity,
+              const Vector3 &acceleration, ScoreId scoreId, float spin, float scale, float range);
     virtual ~Container();
     /* ThrowObject's update; then turns m_rotation about its x axis by m_spin * dt, places the model
      * (UpdateModel) and, when there is a model, passes dt to its Update. */
@@ -58,7 +57,7 @@ CHECK_SIZEOF(Container, 0x80);
 
 Container::Container(const boost::weak_ptr<CharInfo> &owner,
                      const boost::shared_ptr<GadgetModelInfo> &model, int modelIndex, int select,
-                     int value, const Vector3 *position, const UnkRotation3 *angles,
+                     int value, const Vector3 *position, const Angle3 *angles,
                      const Vector3 *velocity, const Vector3 &acceleration, ScoreId scoreId,
                      float spin, float scale, float range)
     : ThrowObject(owner, *position, *velocity, acceleration, s_radius, range),
@@ -103,7 +102,7 @@ void Container::OnRangeOver() {
 
 void Container::OnHit() {
     Vector3 position = GetPosition();
-    UnkRotation3 angles;
+    Angle3 angles;
 
     GetRotZXY(&angles, &m_rotation);
 
@@ -131,8 +130,8 @@ void Container::UpdateModel() {
 
 void fn_8027B3E8(const boost::weak_ptr<CharInfo> &owner,
                  const boost::shared_ptr<GadgetModelInfo> &model, int modelIndex, int select,
-                 int value, const Vector3 &position, const UnkRotation3 *angles,
-                 const Vector3 *velocity, ScoreId scoreId, float spin, float scale) {
+                 int value, const Vector3 &position, const Angle3 *angles, const Vector3 *velocity,
+                 ScoreId scoreId, float spin, float scale) {
     ThrowContainer::Container *container = new ThrowContainer::Container(
         owner, model, modelIndex, select, value, &position, angles, velocity, s_noAcceleration,
         scoreId, spin, scale, s_vacuumedRange);
@@ -142,9 +141,9 @@ void fn_8027B3E8(const boost::weak_ptr<CharInfo> &owner,
 
 void fn_8027B338(const boost::weak_ptr<CharInfo> &owner,
                  const boost::shared_ptr<GadgetModelInfo> &model, int modelIndex, int select,
-                 int value, const Vector3 *position, const UnkRotation3 *angles,
-                 const Vector3 *velocity, const Vector3 &acceleration, ScoreId scoreId, float spin,
-                 float scale, float range) {
+                 int value, const Vector3 *position, const Angle3 *angles, const Vector3 *velocity,
+                 const Vector3 &acceleration, ScoreId scoreId, float spin, float scale,
+                 float range) {
     new ThrowContainer::Container(owner, model, modelIndex, select, value, position, angles,
                                   velocity, acceleration, scoreId, spin, scale, range);
 }

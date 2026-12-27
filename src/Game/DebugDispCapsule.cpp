@@ -23,7 +23,7 @@ static const char *s_name = "DebugDispCapsule";
 namespace SonicteamUSA {
 namespace System {
 
-DebugDispCapsule::DebugDispCapsule(const Vector3 &center, const UnkRotation3 &rotation,
+DebugDispCapsule::DebugDispCapsule(const Vector3 &center, const Angle3 &rotation,
                                    const ColorARGB &color, RotateOrder order, float halfLength,
                                    float radius)
     : DebugDispBase(color), m_capsule(center, rotation, ROTATE_ORDER_XYZ, halfLength, radius),
@@ -35,8 +35,7 @@ void DebugDispCapsule::Draw() {
 }
 
 void DebugDispCapsule::Render(const Vector3 &center, float halfLength, float radius,
-                              const UnkRotation3 &rotation, const ColorARGB &color,
-                              RotateOrder order) {
+                              const Angle3 &rotation, const ColorARGB &color, RotateOrder order) {
     Matrix34 matrix = Matrix34::Translation(center);
     RotateMatrix(&matrix, &rotation, order);
 

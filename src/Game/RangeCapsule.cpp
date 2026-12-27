@@ -18,7 +18,7 @@
 
 using Sonicteam::System::Geometry::Line;
 
-UnkCapsule_80030A5C::UnkCapsule_80030A5C(const Vector3 &center, const UnkRotation3 &rotation,
+UnkCapsule_80030A5C::UnkCapsule_80030A5C(const Vector3 &center, const Angle3 &rotation,
                                          RotateOrder order, float halfLength, float radius)
     : m_center(ToRwV3d(center)), m_halfLength(halfLength), m_radius(radius), m_rotation(rotation),
       m_order(order) {}
@@ -28,7 +28,7 @@ namespace System {
 namespace Range {
 
 RangeCapsule::RangeCapsule(const UnkRangeDesc_80037668 &desc, const Vector3 *position,
-                           const UnkRotation3 *rotation, RotateOrder order,
+                           const Angle3 *rotation, RotateOrder order,
                            boost::weak_ptr<CharaColli::CharaColliBase> owner)
     : RangeBase(2, *position, desc.field_0x8, desc.field_0xC, owner),
       m_capsule(*static_cast<const UnkCapsule_80030A5C *>(desc.shape.data)) {
@@ -404,8 +404,7 @@ bool RangeCapsule::UnkSlot13(const UnkSphere_80021C04 *sphere, Vector3 *motion,
                        m_capsule.GetHalfLength());
 }
 
-void RangeCapsule::UnkSlot18(const Vector3 *position, const UnkRotation3 *rotation,
-                             RotateOrder order) {
+void RangeCapsule::UnkSlot18(const Vector3 *position, const Angle3 *rotation, RotateOrder order) {
     m_world = Matrix34::Translation(*position);
     RotateMatrix(&m_world, rotation, order);
     m_world *= Matrix34::Translation(UnkSlot1());
@@ -841,7 +840,7 @@ namespace Range {
 
 void RangeCapsule::DrawDebug() {}
 
-void RangeCapsule::UnkSlot6(const UnkRotation3 *rotation) {
+void RangeCapsule::UnkSlot6(const Angle3 *rotation) {
     m_capsule.m_rotation = *rotation;
     UnkSlot21();
     if (field_0x24.lock()) {
@@ -863,7 +862,7 @@ RotateOrder RangeCapsule::GetRotateOrder() {
     return m_capsule.m_order;
 }
 
-const UnkRotation3 *RangeCapsule::UnkSlot2() {
+const Angle3 *RangeCapsule::UnkSlot2() {
     return &m_capsule.m_rotation;
 }
 
@@ -871,7 +870,7 @@ Vector3 RangeCapsule::UnkSlot1() {
     return ToVector3(&m_capsule.m_center);
 }
 
-UnkRotation3 RangeCapsule::UnkSlot0() {
+Angle3 RangeCapsule::UnkSlot0() {
     if (!field_0x24.expired()) {
         boost::shared_ptr<CharaColli::CharaColliBase> owner(field_0x24);
         owner->UnkSlot29();

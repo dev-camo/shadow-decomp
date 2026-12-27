@@ -248,7 +248,7 @@ void Balloon::ResetFromOwner(SetAdapter *owner) {
         m_model->DrawDebug();
 
         if (m_params.type == TYPE_CIRCLE) {
-            UnkRotation3 rotation;
+            Angle3 rotation;
 
             rotation.x = DegreesToRadians(90.0f);
             DrawDebugCylinder(m_charInfo->m_position, rotation, ROTATE_ORDER_XYZ, 5.0f,
@@ -337,7 +337,7 @@ void Balloon::UpdateModels() {
  * the two virtual calls are still made through it (as in the original); the VacuumObjectTask is
  * constructed only when its own allocation succeeds. */
 static void fn_800E63E8(VacuumCommand *command, boost::shared_ptr<GadgetModelInfo> model, int item,
-                        const Vector3 *position, const UnkRotation3 *rotation);
+                        const Vector3 *position, const Angle3 *rotation);
 
 namespace Balloon {
 
@@ -420,7 +420,7 @@ void VacuumBalloon::Update(float dt) {
 
     if (m_model.get() != 0) {
         Vector3 position = GetPosition();
-        UnkRotation3 rotation = GetRotation();
+        Angle3 rotation = GetRotation();
         float progress = GetProgress();
 
         progress = Clamp(progress, 0.0f, 1.0f);
@@ -455,7 +455,7 @@ void VacuumBalloon::OnArrived() {
 } // namespace Balloon
 
 static void fn_800E63E8(VacuumCommand *command, boost::shared_ptr<GadgetModelInfo> model, int item,
-                        const Vector3 *position, const UnkRotation3 *rotation) {
+                        const Vector3 *position, const Angle3 *rotation) {
     Balloon::VacuumBalloon *balloon = new Balloon::VacuumBalloon(command, model, item);
     boost::shared_ptr<VacuumObject> object = boost::shared_ptr<VacuumObject>(balloon);
 

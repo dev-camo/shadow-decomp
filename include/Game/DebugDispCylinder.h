@@ -12,7 +12,7 @@ namespace System {
 /* DebugDispCylinder (class name from RTTI): a debug cylinder, created by DrawDebugCylinder. */
 class DebugDispCylinder : public DebugDispBase {
   public:
-    DebugDispCylinder(const Vector3 &center, const UnkRotation3 &rotation, const ColorARGB &color,
+    DebugDispCylinder(const Vector3 &center, const Angle3 &rotation, const ColorARGB &color,
                       RotateOrder order, float halfLength, float radius);
     virtual void Draw();
 
@@ -21,7 +21,7 @@ class DebugDispCylinder : public DebugDispBase {
      * radius across x and y and twice halfLength along z, in color (name inferred). The model must
      * be loaded and have a live, writable parent frame: Render writes the matrix into that frame
      * without checking either. */
-    void Render(const Vector3 &center, float halfLength, float radius, const UnkRotation3 &rotation,
+    void Render(const Vector3 &center, float halfLength, float radius, const Angle3 &rotation,
                 const ColorARGB &color, RotateOrder order);
 
     /* 0x08 */ UnkCylinder_80034854 m_cylinder;

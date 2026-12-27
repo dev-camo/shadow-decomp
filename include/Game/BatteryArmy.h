@@ -33,10 +33,10 @@ class BatteryArmy : public TVehicleBase {
     virtual ~BatteryArmy();
 
     /* Calls TVehicleBase's. */
-    virtual void SetPosition(const Vector3 *position, const UnkRotation3 *rotation);
+    virtual void SetPosition(const Vector3 *position, const Angle3 *rotation);
     /* Copies the translation of the world matrix of m_frames[3] to position and m_angles.y to the
      * y of rotation, each only when the argument is not null. */
-    virtual void GetPosition(Vector3 *position, UnkRotation3 *rotation);
+    virtual void GetPosition(Vector3 *position, Angle3 *rotation);
     /* Passes 10 to fn_801B6570 and fn_801B6504, clears field_0xA4, the frames, their matrices,
      * the angles and the flags, builds m_model from model resource 0xC3 and selects its entry 0
      * (CreateModel), calls UpdateModel, passes the resources 0xEB and 0xEA to fn_801B641C and
@@ -129,7 +129,7 @@ class BatteryArmy : public TVehicleBase {
     /* 0x0A8 */ RwFrame *m_frames[4];
     /* 0x0B8 */ RwMatrix m_frameMatrices[4];
     /* The angles of m_frames[0] about y (y) and of m_frames[1] about x (x), in radians. */
-    /* 0x1B8 */ UnkRotation3 m_angles;
+    /* 0x1B8 */ Angle3 m_angles;
     /* 0x1C4 */ int m_state;
     /* Bit 0: set by ControlVehicleCommand 6 and reset by 7, by fn_801B62C4, by fn_801B6254 and by
      * the destructor; the battery shoots only while it is set. Bit 1: set once UpdateModel has

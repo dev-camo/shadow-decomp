@@ -73,7 +73,7 @@ BAGunShip::BAGunShip(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
 
     {
         Vector3 offset(0.0f, 0.0f, 0.0f);
-        UnkRotation3 rotation(ToRadians(90.0f), 0.0f, 0.0f);
+        Angle3 rotation(ToRadians(90.0f), 0.0f, 0.0f);
         boost::shared_ptr<CharaColliBase> probe =
             CharaColliManagerSingleton::Instance()->CreateCylinder(
                 m_charInfo, m_params.height, m_params.radius, 0x40100, CULLING_GROUP_TRIGGER, 0,
@@ -259,7 +259,7 @@ void BAGunShip::UpdateBody(float dt) {
         // Copies of the position and rotation are passed: passing the members directly gives a
         // stack frame 16 bytes smaller than the original's.
         Vector3 position = m_charInfo->m_position;
-        UnkRotation3 rotation = m_charInfo->m_rotation;
+        Angle3 rotation = m_charInfo->m_rotation;
         Vector3 up(0.0f, 1.0f, 0.0f);
         SpawnScatteringWeapon(position, rotation, up, Weapon::Kind::BigBarrel, -1);
 

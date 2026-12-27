@@ -4,8 +4,8 @@
 #include "Game/fn_8040_vector_types.h"
 #include <cmath>
 
-UnkRotation2 g_zeroRotation2;
-UnkRotation3 g_zeroRotation;
+Angle2 g_zeroRotation2;
+Angle3 g_zeroRotation;
 
 static float GetFractionalPart(float value) {
     float integral;
@@ -28,10 +28,10 @@ float NormalizeAngle(float angle) {
     return wrapped;
 }
 
-void UnkRotation2::Clear() {
+void Angle2::Clear() {
     x = y = 0.0f;
 }
 
-void UnkRotation3::Clear() {
+void Angle3::Clear() {
     x = y = z = 0.0f;
 }
