@@ -137,7 +137,7 @@ void HintController::HintController::Create(SetAdapter *owner) {
 
 const char *HintController::HintController::s_name = "HintController";
 
-GadgetTypeInfo lbl_80559FC0 = {
+GadgetTypeInfo g_hintControllerGadgetTypeInfo = {
     "HINT CONTROLLER",
     HintController::HintController::Initialize,
     HintController::HintController::Finalize,

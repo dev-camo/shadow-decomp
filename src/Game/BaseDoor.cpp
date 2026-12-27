@@ -333,7 +333,7 @@ static GadgetParamInfo s_paramInfo[] = {
     {0},
 };
 
-GadgetTypeInfo lbl_80549D44 = {
+GadgetTypeInfo g_baseDoorGadgetTypeInfo = {
     "BASE DOOR",
     Door::SetBaseDoor::Initialize,
     Door::SetBaseDoor::Finalize,

@@ -190,7 +190,7 @@ static GadgetParamInfo s_paramInfo[] = {
     {0},
 };
 
-GadgetTypeInfo lbl_80549E24 = {
+GadgetTypeInfo g_railSwitchGadgetTypeInfo = {
     "RAIL SWITCH",
     RailSwitch::SetRailSwitch::Initialize,
     RailSwitch::SetRailSwitch::Finalize,

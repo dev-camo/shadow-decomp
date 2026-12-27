@@ -23,7 +23,7 @@ using Sonicteam::System::Geometry::Line;
  * entry stand its index and the name in its descriptor, if it has one. */
 GadgetTypeInfo *lbl_8052B080[] = {
     &lbl_8052AFC8,                                       /* 0x000 GadgetCommonDataStart */
-    &lbl_805591D0,                                       /* 0x001 Sample */
+    &g_sampleGadgetTypeInfo,                             /* 0x001 Sample */
     &lbl_80525470,                                       /* 0x002 CONTAINER */
     &lbl_80525658,                                       /* 0x003 HRD_CONTAINER */
     &lbl_805257A4,                                       /* 0x004 UNBRK_CONTAINER */
@@ -68,16 +68,16 @@ GadgetTypeInfo *lbl_8052B080[] = {
     &lbl_80526234,                                       /* 0x02B HEALING_UNIT */
     &lbl_80527440,                                       /* 0x02C SETCOLLISION */
     &lbl_805260A4,                                       /* 0x02D Fruit */
-    &lbl_8053E060,                                       /* 0x02E LIGHT_COLI */
+    &g_lightColliGadgetTypeInfo,                         /* 0x02E LIGHT_COLI */
     &lbl_805440AC,                                       /* 0x02F HINT COLLISION */
     &g_debugMissionClearCollisionGadgetTypeInfo,         /* 0x030 DebugDebugMissionClearCollision */
-    &lbl_80549ED8,                                       /* 0x031 DARKSPINENTRANCE */
+    &g_darkSpinEntranceGadgetTypeInfo,                   /* 0x031 DARKSPINENTRANCE */
     &g_setGeneratorGadgetTypeInfo,                       /* 0x032 SET GENERATOR */
     &lbl_805470EC,                                       /* 0x033 MissionClearCollision */
-    &lbl_80559FC0,                                       /* 0x034 HINT CONTROLLER */
+    &g_hintControllerGadgetTypeInfo,                     /* 0x034 HINT CONTROLLER */
     &lbl_80527E30,                                       /* 0x035 TANK */
     &lbl_8055D858,                                       /* 0x036 SET_SE_LOOP */
-    &lbl_8055DA88,                                       /* 0x037 SET_SE_ONESHOT */
+    &g_setSeOneShotGadgetTypeInfo,                       /* 0x037 SET_SE_ONESHOT */
     &lbl_8052AFEC,                                       /* 0x038 GadgetCommonDataEnd */
     &lbl_8051E968,                                       /* 0x039 WeaponDataStart */
     &g_handGunGadgetTypeInfo,                            /* 0x03A */
@@ -162,7 +162,7 @@ GadgetTypeInfo *lbl_8052B080[] = {
     &lbl_80522E90,                                       /* 0x089 EggFleet */
     &lbl_805231C8,                                       /* 0x08A POWER_DEVICE_NAKED */
     &lbl_805232D8,                                       /* 0x08B RainEffect */
-    &lbl_80559210,                                       /* 0x08C TESTNAKAZAWA */
+    &g_testNakazawaGadgetTypeInfo,                       /* 0x08C TESTNAKAZAWA */
     &lbl_80528744,                                       /* 0x08D CIRCUS_BALL */
     &lbl_80528B74,                                       /* 0x08E FIRE_RING */
     &lbl_80528AB0,                                       /* 0x08F Cream */
@@ -187,11 +187,11 @@ GadgetTypeInfo *lbl_8052B080[] = {
     &lbl_8055A180,                                       /* 0x0A2 CITY_BOMB_SMALL */
     &lbl_8055C4F8,                                       /* 0x0A3 BK_TANK */
     &lbl_8055C7A0,                                       /* 0x0A4 BK_TANK_COLI */
-    &lbl_8055D0CC,                                       /* 0x0A5 GUN_BUILDING */
+    &g_gunBuildingGadgetTypeInfo,                        /* 0x0A5 GUN_BUILDING */
     &g_breakRoadGadgetTypeInfo,                          /* 0x0A6 FALL_HIWAY */
-    &lbl_8055CF88,                                       /* 0x0A7 FALL_LARGE */
+    &g_fallRoadGadgetTypeInfo,                           /* 0x0A7 FALL_LARGE */
     &g_elecCircuitGadgetTypeInfo,                        /* 0x0A8 ELEC_CIRCUIT */
-    &lbl_80542370,                                       /* 0x0A9 ELEC_ENTRANCE */
+    &g_elecCircuitEntranceGadgetTypeInfo,                /* 0x0A9 ELEC_ENTRANCE */
     &g_elecCircuitExitGadgetTypeInfo,                    /* 0x0AA ELEC_EXIT */
     &lbl_8052A8BC,                                       /* 0x0AB ELEC_LIGHT */
     &g_elecPanelGadgetTypeInfo,                          /* 0x0AC ELEC_PANEL */
@@ -204,7 +204,7 @@ GadgetTypeInfo *lbl_8052B080[] = {
     &g_elecCoreProgramGadgetTypeInfo,                    /* 0x0B3 ELEC_CORE */
     &g_elecBombGadgetTypeInfo,                           /* 0x0B4 ELEC_BOMB */
     &g_elecAccessPanelGadgetTypeInfo,                    /* 0x0B5 ELEC_ACCESS */
-    &lbl_8054C1C0,                                       /* 0x0B6 ELEC_FAN */
+    &g_elecFanGadgetTypeInfo,                            /* 0x0B6 ELEC_FAN */
     &lbl_8052ADE8,                                       /* 0x0B7 ELEC_SPRING */
     &lbl_80542218,                                       /* 0x0B8 ELEC_FIREWALL */
     &g_elecCubeGadgetTypeInfo,                           /* 0x0B9 ELEC_CUBE */
@@ -217,7 +217,7 @@ GadgetTypeInfo *lbl_8052B080[] = {
     &g_elecCoreWallGadgetTypeInfo,                       /* 0x0C0 ELEC_COREWALL */
     &g_elecFootingRotateGadgetTypeInfo,                  /* 0x0C1 ELEC_FOOTINGROTATE */
     &g_elecCircuitColliGadgetTypeInfo,                   /* 0x0C2 ELEC_CIRCUITCOLLI */
-    &lbl_8055BEF4,                                       /* 0x0C3 BombingWall */
+    &g_bombingWallGadgetTypeInfo,                        /* 0x0C3 BombingWall */
     &lbl_8055C1F4,                                       /* 0x0C4 Researcher */
     &g_bombServerGadgetTypeInfo,                         /* 0x0C5 BombServer */
     &lbl_8055C06C,                                       /* 0x0C6 GunLift */
@@ -225,7 +225,7 @@ GadgetTypeInfo *lbl_8052B080[] = {
     &g_defenseShieldGadgetTypeInfo,                      /* 0x0C8 DEFENSE_SHIELD */
     &lbl_80545BCC,                                       /* 0x0C9 METEOR_L */
     &lbl_80545E40,                                       /* 0x0CA METEOR_S */
-    &lbl_80546700,                                       /* 0x0CB GRINDGADGET */
+    &g_grindGadgetGadgetTypeInfo,                        /* 0x0CB GRINDGADGET */
     &lbl_8054669C,                                       /* 0x0CC ARKCANNON */
     &lbl_8054C72C,                                       /* 0x0CD SPACEGADGET */
     &g_gravityChangeSwitchGadgetTypeInfo,                /* 0x0CE GravityChangeSwitch */
@@ -242,13 +242,13 @@ GadgetTypeInfo *lbl_8052B080[] = {
     &g_closeWallGadgetTypeInfo,                          /* 0x0D9 CLOSE WALL */
     &lbl_80546A28,                                       /* 0x0DA DEFENSE WALL */
     &lbl_80546BA0,                                       /* 0x0DB POP FOOTING */
-    &lbl_80549E24,                                       /* 0x0DC RAIL SWITCH */
-    &lbl_80549D44,                                       /* 0x0DD BASE DOOR */
+    &g_railSwitchGadgetTypeInfo,                         /* 0x0DC RAIL SWITCH */
+    &g_baseDoorGadgetTypeInfo,                           /* 0x0DD BASE DOOR */
     &g_escapePlaneGadgetTypeInfo,                        /* 0x0DE ESCAPE_PLANE */
     &g_escapePlaneColiGadgetTypeInfo,                    /* 0x0DF E_P_COLI */
     &g_escapePlaneRailGadgetTypeInfo,                    /* 0x0E0 PLANE RAIL */
     &lbl_8054C5A8,                                       /* 0x0E1 WATCH CAMERA */
-    &lbl_8054DC60,                                       /* 0x0E2 MAGMA */
+    &g_magmaGadgetTypeInfo,                              /* 0x0E2 MAGMA */
     &g_baShieldGadgetTypeInfo,                           /* 0x0E3 BA Shield */
     &g_bdHologramGadgetTypeInfo,                         /* 0x0E4 BD Hologram */
     &g_baSwitchGadgetTypeInfo,                           /* 0x0E5 BA Switch */

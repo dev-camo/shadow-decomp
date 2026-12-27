@@ -174,7 +174,7 @@ static GadgetParamInfo lbl_8055CF38[] = {
     {0},
 };
 
-GadgetTypeInfo lbl_8055CF88 = {
+GadgetTypeInfo g_fallRoadGadgetTypeInfo = {
     "FALL_LARGE", FallRoad::Initialize, FallRoad::Finalize, FallRoad::Create, 0, 0, 0x89C, 1, 0,
     10,           lbl_8055CF38,
 };

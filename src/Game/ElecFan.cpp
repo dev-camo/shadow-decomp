@@ -174,11 +174,11 @@ void ElecFan::BlowCharacter() {
     }
 }
 
-extern "C" void fn_80266708(void) {
+void ElecFan::Initialize() {
     RequestResource("DE0403DENSIRYUU.DFF", REQUEST_FILE);
 }
 
-extern "C" void fn_80266704(void) {}
+void ElecFan::Finalize() {}
 
 void ElecFan::Create(SetAdapter *owner) {
     new ElecFan(TaskManager::Instance()->GetTaskRoot(11), owner);
@@ -191,8 +191,9 @@ static GadgetParamInfo s_paramInfo[] = {
     {0},
 };
 
-GadgetTypeInfo lbl_8054C1C0 = {
-    "ELEC_FAN", fn_80266708, fn_80266704, ElecFan::Create, 0, 0, 0x7DA, 1, 0, 10, s_paramInfo,
+GadgetTypeInfo g_elecFanGadgetTypeInfo = {
+    "ELEC_FAN", ElecFan::Initialize, ElecFan::Finalize, ElecFan::Create, 0, 0, 0x7DA, 1, 0,
+    10,         s_paramInfo,
 };
 
 const char *ElecFanDraw::s_name = "ElecFanDraw";

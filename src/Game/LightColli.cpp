@@ -308,7 +308,7 @@ static GadgetParamInfo s_paramInfo[] = {
     {0},
 };
 
-GadgetTypeInfo lbl_8053E060 = {
+GadgetTypeInfo g_lightColliGadgetTypeInfo = {
     "LIGHT_COLI",
     LightColli::Initialize,
     LightColli::Finalize,

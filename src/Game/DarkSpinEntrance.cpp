@@ -92,7 +92,7 @@ static GadgetParamInfo s_paramInfo[] = {
     {0},
 };
 
-GadgetTypeInfo lbl_80549ED8 = {
+GadgetTypeInfo g_darkSpinEntranceGadgetTypeInfo = {
     "DARKSPINENTRANCE",
     DarkSpinEntrance::Initialize,
     DarkSpinEntrance::Finalize,

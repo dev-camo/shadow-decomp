@@ -114,7 +114,7 @@ void TestNakazawa::Create(SetAdapter *owner) {
     new TestNakazawa(TaskManager::Instance()->GetTaskRoot(11), owner);
 }
 
-GadgetTypeInfo lbl_80559210 = {
+GadgetTypeInfo g_testNakazawaGadgetTypeInfo = {
     "TESTNAKAZAWA",
     TestNakazawa::Initialize,
     TestNakazawa::Finalize,

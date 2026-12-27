@@ -32,6 +32,10 @@ class ElecFan : public Gadget {
 
     /* Allocates the gadget under task root 11 (name inferred). */
     static void Create(SetAdapter *owner);
+    /* Requests DE0403DENSIRYUU.DFF (name inferred). */
+    static void Initialize();
+    /* The descriptor's unload hook; does nothing (name inferred). */
+    static void Finalize();
 
     /* Copies the owner's position, com id and parameters (name inferred). */
     void CopyFromOwner(SetAdapter *owner);

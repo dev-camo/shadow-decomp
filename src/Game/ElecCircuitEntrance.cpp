@@ -209,7 +209,7 @@ void ElecCircuitEntrance::Create(SetAdapter *owner) {
     new ElecCircuitEntrance(TaskManager::Instance()->GetTaskRoot(11), owner);
 }
 
-GadgetTypeInfo lbl_80542370 = {
+GadgetTypeInfo g_elecCircuitEntranceGadgetTypeInfo = {
     "ELEC_ENTRANCE",
     ElecCircuitEntrance::Initialize,
     ElecCircuitEntrance::Finalize,
