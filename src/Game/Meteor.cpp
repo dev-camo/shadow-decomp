@@ -109,7 +109,7 @@ static GadgetParamInfo s_paramInfo[] = {
     {PARAM_END},
 };
 
-GadgetTypeInfo lbl_80545BCC = {
+GadgetTypeInfo g_meteorGadgetTypeInfo = {
     "METEOR_L", Meteor::Initialize, Meteor::Finalize, Meteor::Create, 0, 0, 0x138A, 1, 0,
     10,         s_paramInfo,
 };

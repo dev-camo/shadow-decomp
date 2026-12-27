@@ -484,7 +484,7 @@ static GadgetParamInfo s_paramInfo[] = {
     {PARAM_END},
 };
 
-GadgetTypeInfo lbl_8055AA18 = {
+GadgetTypeInfo g_baGunShipGadgetTypeInfo = {
     "BA GUNSHIP",
     BAGunShip::BAGunShip::Initialize,
     BAGunShip::BAGunShip::Finalize,

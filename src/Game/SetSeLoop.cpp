@@ -245,6 +245,6 @@ static GadgetParamInfo s_paramInfo[] = {
     {PARAM_END},
 };
 
-GadgetTypeInfo lbl_8055D858 = {
+GadgetTypeInfo g_setSeLoopGadgetTypeInfo = {
     "SET_SE_LOOP", 0, 0, SetSeLoop::Create, 0, 0, 0x2597, 1, 0, 10, s_paramInfo,
 };

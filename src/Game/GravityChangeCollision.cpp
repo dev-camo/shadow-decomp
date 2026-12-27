@@ -141,7 +141,7 @@ static GadgetParamInfo s_paramInfo[] = {
     {PARAM_END},
 };
 
-GadgetTypeInfo lbl_80548A30 = {
+GadgetTypeInfo g_gravityChangeCollisionGadgetTypeInfo = {
     "GravityChangeCollision",
     GravityChangeCollision::Initialize,
     GravityChangeCollision::Finalize,

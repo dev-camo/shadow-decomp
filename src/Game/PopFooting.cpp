@@ -250,7 +250,7 @@ static GadgetParamInfo s_paramInfo[] = {
     {PARAM_END},
 };
 
-GadgetTypeInfo lbl_80546BA0 = {
+GadgetTypeInfo g_popFootingGadgetTypeInfo = {
     "POP FOOTING",
     PopFooting::SetPopFooting::Initialize,
     PopFooting::SetPopFooting::Finalize,

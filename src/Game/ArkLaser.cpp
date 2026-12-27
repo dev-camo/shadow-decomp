@@ -285,7 +285,7 @@ static GadgetParamInfo s_paramInfo[] = {
     {PARAM_END},
 };
 
-GadgetTypeInfo lbl_8054CBA8 = {
+GadgetTypeInfo g_arkLaserGadgetTypeInfo = {
     "ArkLaser", ArkLaser::Initialize, ArkLaser::Finalize, ArkLaser::Create, 0, 0, 0x14BE, 1, 0,
     10,         s_paramInfo,
 };

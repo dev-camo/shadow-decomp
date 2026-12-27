@@ -116,7 +116,7 @@ static GadgetParamInfo s_paramInfo[] = {
     {PARAM_END},
 };
 
-GadgetTypeInfo lbl_8055A180 = {
+GadgetTypeInfo g_cityBombSmallGadgetTypeInfo = {
     "CITY_BOMB_SMALL",
     CityBombSmall::Initialize,
     CityBombSmall::Finalize,

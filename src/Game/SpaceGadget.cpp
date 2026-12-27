@@ -159,7 +159,7 @@ static GadgetParamInfo s_paramInfo[] = {
     {PARAM_END},
 };
 
-GadgetTypeInfo lbl_8054C72C = {
+GadgetTypeInfo g_spaceGadgetGadgetTypeInfo = {
     "SPACEGADGET",
     SpaceGadget::Initialize,
     SpaceGadget::Finalize,

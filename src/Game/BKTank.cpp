@@ -571,6 +571,6 @@ boost::weak_ptr<CharInfo> SetBKTank::GetCharInfo() {
 
 } // namespace BKTank
 
-GadgetTypeInfo lbl_8055C4F8 = {
+GadgetTypeInfo g_bkTankGadgetTypeInfo = {
     "BK_TANK", BKTank::Initialize, BKTank::Finalize, 0, 0, 0, 0x898, 1, 0x80, 10, 0,
 };

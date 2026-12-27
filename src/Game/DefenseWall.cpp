@@ -251,7 +251,7 @@ static GadgetParamInfo s_paramInfo[] = {
     {PARAM_END},
 };
 
-GadgetTypeInfo lbl_80546A28 = {
+GadgetTypeInfo g_defenseWallGadgetTypeInfo = {
     "DEFENSE WALL",
     DefenseWall::SetDefenseWall::Initialize,
     DefenseWall::SetDefenseWall::Finalize,

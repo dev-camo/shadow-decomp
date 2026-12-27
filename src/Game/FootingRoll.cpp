@@ -256,7 +256,7 @@ static GadgetParamInfo s_paramInfo[] = {
     {PARAM_END},
 };
 
-GadgetTypeInfo lbl_8054BC24 = {
+GadgetTypeInfo g_footingRollGadgetTypeInfo = {
     "FootingRoll",
     FootingRoll::Initialize,
     FootingRoll::Finalize,

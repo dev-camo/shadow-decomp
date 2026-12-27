@@ -403,7 +403,7 @@ static GadgetParamInfo s_paramInfo[] = {
     {PARAM_END},
 };
 
-GadgetTypeInfo lbl_80546DEC = {
+GadgetTypeInfo g_securityLaserGadgetTypeInfo = {
     "SECURITY LASER",
     SecurityLaser::SetSecurityLaser::Initialize,
     SecurityLaser::SetSecurityLaser::Finalize,

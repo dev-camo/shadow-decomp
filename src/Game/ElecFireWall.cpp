@@ -303,7 +303,7 @@ static GadgetParamInfo s_paramInfo[] = {
     {PARAM_END},
 };
 
-GadgetTypeInfo lbl_80542218 = {
+GadgetTypeInfo g_elecFireWallGadgetTypeInfo = {
     "ELEC_FIREWALL",
     ElecFireWall::Initialize,
     ElecFireWall::Finalize,

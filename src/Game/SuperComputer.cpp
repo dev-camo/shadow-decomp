@@ -308,7 +308,7 @@ void SuperComputer::SetSuperComputer::Create(SetAdapter *owner) {
     new SetSuperComputer(parent, owner);
 }
 
-GadgetTypeInfo lbl_80546EA4 = {
+GadgetTypeInfo g_superComputerGadgetTypeInfo = {
     "SUPER COMPUTER",
     SuperComputer::SetSuperComputer::Initialize,
     SuperComputer::SetSuperComputer::Finalize,

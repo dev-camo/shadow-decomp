@@ -215,7 +215,7 @@ static GadgetParamInfo s_paramInfo[] = {
     {PARAM_END},
 };
 
-GadgetTypeInfo lbl_8055C1F4 = {
+GadgetTypeInfo g_researcherGadgetTypeInfo = {
     "Researcher",
     Researcher::Initialize,
     Researcher::Finalize,

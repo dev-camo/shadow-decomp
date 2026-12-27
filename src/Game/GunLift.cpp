@@ -578,17 +578,17 @@ bool GunLift::fn_801B624C() {
 /* The descriptor named "GunLift" has no create function: Initialize sets the flag bytes of the
  * vehicle kinds 12 and 13, whose entries in the vehicle kind table point to the two records
  * below, and adds GUNLIFT.BIN to the resource requests (RequestResource). */
-GadgetTypeInfo lbl_8055C06C = {"GunLift",
-                               Vehicle::GunLift::Initialize,
-                               Vehicle::GunLift::Finalize,
-                               0,
-                               0,
-                               0x80,
-                               0x1518,
-                               4,
-                               0,
-                               0,
-                               0};
+GadgetTypeInfo g_gunLiftGadgetTypeInfo = {"GunLift",
+                                          Vehicle::GunLift::Initialize,
+                                          Vehicle::GunLift::Finalize,
+                                          0,
+                                          0,
+                                          0x80,
+                                          0x1518,
+                                          4,
+                                          0,
+                                          0,
+                                          0};
 
 /* The records of the vehicle kinds "GunLiftExpress" (12) and "GunLiftLocal" (13). The names are
  * copied in by the static initialiser. */

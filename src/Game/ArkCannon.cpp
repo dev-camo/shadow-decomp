@@ -356,7 +356,7 @@ static GadgetParamInfo s_paramInfo[] = {
     {PARAM_END},
 };
 
-GadgetTypeInfo lbl_8054669C = {
+GadgetTypeInfo g_arkCannonGadgetTypeInfo = {
     "ARKCANNON", ArkCannon::Initialize, ArkCannon::Finalize, ArkCannon::Create, 0, 0, 0x138E, 1, 0,
     10,          s_paramInfo,
 };
