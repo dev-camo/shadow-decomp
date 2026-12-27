@@ -454,8 +454,8 @@ void UserInput::fn_8009FD64(const PlayerInput *input, const Vector3 &moveDir,
             return;
         case CharInfo::ID_WEAPON:
             if (!m_player->m_status.Test(PlayerStatus::WeaponLocked) && m_player->m_weapon != 0) {
-                if (nearChar->m_weaponKind == m_player->m_weapon->UnkSlot5() &&
-                    m_player->m_weapon->UnkSlot15()) {
+                if (nearChar->m_weaponKind == m_player->m_weapon->GetKind() &&
+                    m_player->m_weapon->CanAddAmmo()) {
                     nearChar->ReceiveCommand(new UseCommand(m_player->m_self));
                 } else if (m_player->m_status.Test(PlayerStatus::HasWeapon)) {
                     if (!m_player->m_status.Test(PlayerStatus::HoldObject)) {

@@ -120,8 +120,8 @@ void Ground::Finalize(Type::Id) {
 
 void Ground::Update(float dt) {
     UpdateAccelLimits();
-    if (m_player->m_status.Test(PlayerStatus::HasWeapon) && m_player->m_weapon->UnkSlot17()) {
-        boost::shared_ptr<Weapon::WeaponBase> weapon(m_player->m_weapon->fn_800813B8());
+    if (m_player->m_status.Test(PlayerStatus::HasWeapon) && m_player->m_weapon->HasFired()) {
+        boost::shared_ptr<Weapon::WeaponBase> weapon(m_player->m_weapon->GetWeapon());
         float brake = 0.0f;
         if (weapon.get() != 0) {
             brake = weapon->GetShootBrake();

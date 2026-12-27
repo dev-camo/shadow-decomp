@@ -207,7 +207,7 @@ void Grind::Update(float dt) {
         } else if (m_flags.Test(FLAG_ATTACK)) {
             m_flags.Reset(FLAG_ATTACK);
             if (m_player->m_status.Test(PlayerStatus::HasWeapon)) {
-                switch (m_player->m_weapon->UnkSlot6()) {
+                switch (m_player->m_weapon->GetType()) {
                 case Weapon::Type::Stick:
                     m_player->m_motion->SetMotion(PlayerMotion::STATE_GRIND_ATTACK, 2.0f);
                     m_flags.Reset(FLAG_BLOW_ENDED);
@@ -381,8 +381,8 @@ void Grind::UpdateRailSwitch(float dt) {
 }
 
 void Grind::UpdateSpeed(float dt) {
-    if (m_player->m_status.Test(PlayerStatus::HasWeapon) && m_player->m_weapon->UnkSlot17()) {
-        boost::shared_ptr<Weapon::WeaponBase> weapon = m_player->m_weapon->fn_800813B8();
+    if (m_player->m_status.Test(PlayerStatus::HasWeapon) && m_player->m_weapon->HasFired()) {
+        boost::shared_ptr<Weapon::WeaponBase> weapon = m_player->m_weapon->GetWeapon();
         float brake = 0.0f;
         if (weapon.get() != 0) {
             brake = weapon->GetShootBrake();

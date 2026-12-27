@@ -160,11 +160,11 @@ void StartAttackCommand::fn_801D9CFC(boost::weak_ptr<CharInfo> receiver) {
     if (player) {
         if (player->m_status.Test(PlayerStatus::OnGround)) {
             if (player->m_status.Test(PlayerStatus::HasWeapon)) {
-                switch (player->m_weapon->UnkSlot6()) {
+                switch (player->m_weapon->GetType()) {
                 case Weapon::Type::Gun:
                 case Weapon::Type::Lockon:
                 case Weapon::Type::Laser:
-                    player->m_weapon->UnkSlot8();
+                    player->m_weapon->StartUse();
                     break;
                 case Weapon::Type::Stick:
                     player->m_executer->ChangeBehavior(
@@ -322,7 +322,7 @@ void PickupWeaponCommand::fn_801D9CFC(boost::weak_ptr<CharInfo> receiver) {
             player->m_executer->ChangeBehavior(Behavior::InitializeArgsPickupWeapon(m_weapon));
         } else {
             if (player->m_status.Test(PlayerStatus::HasWeapon)) {
-                player->m_weapon->UnkSlot11();
+                player->m_weapon->CastWeapon();
             }
             boost::shared_ptr<CharInfo> target = m_weapon.lock();
             if (target) {
@@ -341,7 +341,7 @@ void CastWeaponCommand::fn_801D9CFC(boost::weak_ptr<CharInfo> receiver) {
                 !player->m_status.Test(PlayerStatus::FastRun)) {
                 player->m_executer->ChangeBehavior(Behavior::InitializeArgsPickupWeapon());
             } else {
-                player->m_weapon->UnkSlot11();
+                player->m_weapon->CastWeapon();
             }
         }
         m_flags |= FLAG_RECEIVED;
@@ -352,11 +352,11 @@ void AddWeaponCommand::fn_801D9CFC(boost::weak_ptr<CharInfo> receiver) {
     boost::shared_ptr<PlayerBase> player = fn_8009CC30(receiver);
     if (player) {
         if (player->m_status.Test(PlayerStatus::HasWeapon)) {
-            if (m_weaponKind != player->m_weapon->UnkSlot5()) {
-                player->m_weapon->UnkSlot11();
+            if (m_weaponKind != player->m_weapon->GetKind()) {
+                player->m_weapon->CastWeapon();
             }
         }
-        player->m_weapon->UnkSlot2(m_weaponKind, field_0x18);
+        player->m_weapon->AddWeapon(m_weaponKind, m_ammo);
         fn_8034DF48(6, player->GetUserID());
         m_flags |= FLAG_RECEIVED;
     }
@@ -730,7 +730,7 @@ void ResetCommand::fn_801D9CFC(boost::weak_ptr<CharInfo> receiver) {
     boost::shared_ptr<PlayerBase> player = fn_8009CC30(receiver);
     if (player) {
         if (player->m_weapon != NULL && !player->m_status.Test(PlayerStatus::WeaponLocked)) {
-            player->m_weapon->UnkSlot12();
+            player->m_weapon->RemoveWeapon();
         }
         player->DropHeldObject();
         if (player->m_effect != NULL) {

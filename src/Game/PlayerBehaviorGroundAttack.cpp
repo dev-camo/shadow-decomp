@@ -25,7 +25,7 @@ GroundAttack::~GroundAttack() {}
 
 bool GroundAttack::CanInitialize(Type::Id, const InitializeArgs &) {
     if (m_player->m_status.Test(PlayerStatus::HasWeapon) &&
-        m_player->m_weapon->UnkSlot6() != Weapon::Type::Stick) {
+        m_player->m_weapon->GetType() != Weapon::Type::Stick) {
         return false;
     }
     return true;
@@ -38,7 +38,7 @@ void GroundAttack::Initialize(Type::Id, const InitializeArgs &) {
     m_player->m_status.Set(PlayerStatus::Gravity);
     m_player->m_abilities.Set(PlayerAbility::Attack);
     if (m_player->m_status.Test(PlayerStatus::HasWeapon)) {
-        switch (m_player->m_weapon->UnkSlot6()) {
+        switch (m_player->m_weapon->GetType()) {
         case Weapon::Type::Stick:
             m_player->m_motion->SetMotion(PlayerMotion::STATE_GROUND_ATTACK_STICK, 0.0f);
             break;

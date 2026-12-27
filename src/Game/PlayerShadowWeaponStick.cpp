@@ -30,8 +30,8 @@ ControlStick::ControlStick(Player::Shadow::ShadowWeapon *owner,
 ControlStick::~ControlStick() {}
 
 /* Starts the attack while FLAG_TRIGGER is set and ends it otherwise. Each hit costs one unit of
- * ammunition, sets FLAG_MELEE_HIT and makes the pad vibrate; an owner left without ammunition gets
- * its slot 11 call. */
+ * ammunition, sets FLAG_MELEE_HIT and makes the pad vibrate; without ammunition the player drops
+ * the stick. */
 void ControlStick::Update(float dt) {
     if (m_owner->m_flags.Test(ShadowWeapon::FLAG_TRIGGER)) {
         m_weapon->StartAttack();
@@ -46,7 +46,7 @@ void ControlStick::Update(float dt) {
     }
 
     if (!m_owner->HasAmmo()) {
-        m_owner->UnkSlot11();
+        m_owner->CastWeapon();
     }
 }
 

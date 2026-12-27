@@ -34,7 +34,7 @@ bool Dead::CanInitialize(Type::Id previousId, const InitializeArgs &) {
 void Dead::Initialize(Type::Id, const InitializeArgs &) {
     m_player->DropHeldObject();
     if (m_player->m_weapon != 0) {
-        m_player->m_weapon->UnkSlot11();
+        m_player->m_weapon->CastWeapon();
     }
     if (m_player->m_status.Test(PlayerStatus::Super)) {
         m_player->m_effect->StopSuper();

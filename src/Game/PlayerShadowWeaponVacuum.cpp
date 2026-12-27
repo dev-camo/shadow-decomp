@@ -52,8 +52,8 @@ ControlVacuum::~ControlVacuum() {
  * released; state 103 shoots an arrived object, passing the player's velocity; state 200 waits 0.3
  * seconds. Every frame the weapon learns the player's status bit UnlimitedBullet and
  * SearchWeaponTarget follows whether a held object has arrived; ammunition spent is taken from the
- * owner, an empty owner stops the weapon, and an idle owner left without ammunition gets its slot
- * 11 call. */
+ * owner. Without ammunition the vacuum stops, and once it holds nothing and pulls nothing in, the
+ * player drops the weapon. */
 void ControlVacuum::Update(float dt) {
     m_time += dt;
 
@@ -125,7 +125,7 @@ void ControlVacuum::Update(float dt) {
 
     if (!m_owner->HasAmmo() && !m_weapon->HasHeldObject() && !m_weapon->IsHeldObjectArrived() &&
         m_weapon->GetVacuumingObjectCount() == 0) {
-        m_owner->UnkSlot11();
+        m_owner->CastWeapon();
     }
 }
 

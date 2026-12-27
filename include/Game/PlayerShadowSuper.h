@@ -25,10 +25,10 @@ class Super : public Task {
     /* Finishes the task once the implementation object's update returns false. */
     virtual void Update(float dt);
 
-    /* Clears the slot, resets the status bits Super, SuperFlight and WeaponLocked, calls
-     * PlayerBase::SetUnlimitedBullet for the player with false and slot 11 of the player's weapon,
-     * and sets the implementation object's state to STATE_FADE_OUT (name inferred, matching
-     * Awake::End and Slow::End). */
+    /* Clears the slot, resets the status bits Super, SuperFlight and WeaponLocked, takes back the
+     * player's unlimited ammunition (PlayerBase::SetUnlimitedBullet), drops its weapon
+     * (Player::WeaponBase::CastWeapon) and sets the implementation object's state to STATE_FADE_OUT
+     * (name inferred, matching Awake::End and Slow::End). */
     void End();
 
     /* 0x28 */ boost::scoped_ptr<Impl> m_impl;

@@ -125,11 +125,11 @@ Super::Impl::Impl(const boost::shared_ptr<PlayerBase> &player) : m_player(player
         boost::weak_ptr<CharInfo> owner =
             m_player->m_options->GetOption(PlayerOptions::OPTION_EXTERNAL);
 #ifdef SHADOW_MATCHING
-        m_player->m_weapon->fn_800ADDD8(
+        m_player->m_weapon->AddWeapon(
             boost::shared_ptr<Weapon::WeaponBase>(CreateChaosSpear(owner)), 999);
 #else
         boost::shared_ptr<Weapon::WeaponGunBase> weapon(CreateChaosSpear(owner));
-        m_player->m_weapon->fn_800ADDD8(boost::shared_ptr<Weapon::WeaponBase>(weapon), 999);
+        m_player->m_weapon->AddWeapon(boost::shared_ptr<Weapon::WeaponBase>(weapon), 999);
 #endif
         m_player->m_status.Set(PlayerStatus::WeaponLocked);
     }
@@ -415,7 +415,7 @@ void Super::End() {
     m_impl->m_player->SetUnlimitedBullet(false);
     m_impl->m_player->m_status.Reset(PlayerStatus::WeaponLocked);
     if (m_impl->m_player->m_weapon != 0) {
-        m_impl->m_player->m_weapon->UnkSlot11();
+        m_impl->m_player->m_weapon->CastWeapon();
     }
     m_impl->m_state = Impl::STATE_FADE_OUT;
 }

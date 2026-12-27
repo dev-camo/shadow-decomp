@@ -305,7 +305,7 @@ void ShadowMotion::Show() {
             m_motionSub->Show();
         }
         if (m_owner->m_weapon != 0) {
-            m_owner->m_weapon->UnkSlot14();
+            m_owner->m_weapon->Show();
         }
     }
 }
@@ -326,7 +326,7 @@ void ShadowMotion::Hide() {
             m_motionSub->Hide();
         }
         if (m_owner->m_weapon != 0) {
-            m_owner->m_weapon->UnkSlot13();
+            m_owner->m_weapon->Hide();
         }
     }
 }
@@ -658,7 +658,7 @@ void ShadowMotion::PreUpdateIdle() {
     case 1: {
         int motion = MOTION_SH_IDLE;
         if (m_owner->m_status.Test(PlayerStatus::HasWeapon)) {
-            switch (m_owner->m_weapon->UnkSlot6()) {
+            switch (m_owner->m_weapon->GetType()) {
             case Weapon::Type::Stick:
                 motion = MOTION_SH_IDLE_EDA;
                 break;
@@ -676,8 +676,8 @@ void ShadowMotion::PreUpdateIdle() {
             m_phase = 1;
         }
     case 3:
-        if (m_owner->m_weapon != 0 && m_owner->m_weapon->UnkSlot17()) {
-            if (Weapon::GetShootReaction(m_owner->m_weapon->UnkSlot5()) > 0.7f) {
+        if (m_owner->m_weapon != 0 && m_owner->m_weapon->HasFired()) {
+            if (Weapon::GetShootReaction(m_owner->m_weapon->GetKind()) > 0.7f) {
                 m_requestedMotions[0] = MOTION_SH_FIRE_M + (m_firstMotionId - 1);
             } else {
                 m_requestedMotions[0] = MOTION_SH_FIRE_S + (m_firstMotionId - 1);

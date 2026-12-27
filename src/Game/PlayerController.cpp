@@ -160,7 +160,7 @@ bool ControllerImpl::HasShootingWeapon() {
     WeaponBase *weapon = m_player->m_weapon;
 
     if (weapon != 0) {
-        switch (weapon->UnkSlot6()) {
+        switch (weapon->GetType()) {
         case Weapon::Type::Gun:
         case Weapon::Type::Cannon:
         case Weapon::Type::Lockon:

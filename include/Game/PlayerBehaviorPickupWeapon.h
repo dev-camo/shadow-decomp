@@ -56,7 +56,7 @@ class PickupWeapon : public Behavior {
     virtual void Initialize(Type::Id previousId, const InitializeArgs &args);
     virtual void Finalize(Type::Id nextId);
     /* When the motion event has come, MODE_PICKUP sends the weapon a UseCommand and MODE_CAST drops
-     * the player's weapon (PlayerWeaponBase::UnkSlot11). Both go on with MODE_END. */
+     * the player's weapon (Player::WeaponBase::CastWeapon). Both go on with MODE_END. */
     virtual void Update(float dt);
     virtual void PrintDebug();
 

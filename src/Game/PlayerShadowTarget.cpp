@@ -202,7 +202,7 @@ void PlayerTarget::Impl::SearchTargets() {
 
     if (m_owner->m_weapon != 0) {
         /* The original asks for the type of the weapon and does not use it. */
-        m_owner->m_weapon->UnkSlot6();
+        m_owner->m_weapon->GetType();
         if (m_owner->m_status.Test(PlayerStatus::SearchWeaponTarget)) {
             /* The target for the weapon: within 45 degrees of the direction ahead, which the stick
              * can turn to the side, and at most 20 degrees to the left or right of where the player
@@ -216,7 +216,7 @@ void PlayerTarget::Impl::SearchTargets() {
             Vector3 rightPlane = m_owner->TransformDirection(Vector3(-0.9397f, 0.0f, -0.34202f));
             searchList->KeepInCone(m_owner->m_position, rightPlane, 0.0f);
 
-            searchList->KeepInRange(m_owner->m_position, m_owner->m_weapon->UnkSlot7());
+            searchList->KeepInRange(m_owner->m_position, m_owner->m_weapon->GetRange());
 
             boost::weak_ptr<Target> weakWeapon = searchList->FindNearest(m_owner->m_position);
             boost::shared_ptr<Target> weaponTarget = weakWeapon.lock();
