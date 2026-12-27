@@ -8,8 +8,9 @@
 #include "layout_check.h"
 
 /* DarkSpinEntrance (class name from RTTI; the gadget's descriptor is "DARKSPINENTRANCE"). It
- * creates a probe for its character info and passes the gadget's "radius" parameter to fn_800C7A84
- * and to the probe's SetSize. Method names marked "(name inferred)" are not original. */
+ * creates a probe for its character info and passes the gadget's "radius" parameter to
+ * CreateCylinder and to the probe's SetSize. Method names marked "(name inferred)" are not
+ * original. */
 class DarkSpinEntrance : public Gadget {
   public:
     DarkSpinEntrance(Task *parent, SetAdapter *owner);

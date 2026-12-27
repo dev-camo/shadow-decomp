@@ -32,7 +32,7 @@ ElecKyuu::ElecKyuu(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
         CreateNamedRender(RenderLevelManager::Instance()->GetLevel(RenderLevel_Opeq), "ElecKyuu");
     m_layer->m_drawCallback = RenderDrawCallback(boost::bind(&ElecKyuu::OnDraw, this, _1));
 
-    boost::shared_ptr<CharaColliBase> probe = CharaColliManagerSingleton::Instance()->fn_800C7DEC(
+    boost::shared_ptr<CharaColliBase> probe = CharaColliManagerSingleton::Instance()->CreateSphere(
         m_charInfo, 302.5f, 0x20202, 10, 0, g_zeroVector);
     m_charCollision = CreateGadgetCharCollision(probe);
     CopyFromOwner(m_owner);

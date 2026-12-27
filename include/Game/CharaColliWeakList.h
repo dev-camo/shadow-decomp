@@ -146,15 +146,15 @@ class CharaColliWeakList {
         Erase(it.m_node);
     }
 
-    /* Inserts probe at the front of the list, with a copy of its pointer while it is alive (name
-     * inferred; out-of-line copy at USA (GUPE8P) 0x800C4BE4). */
-    void PushFront(boost::weak_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> probe) {
+    /* Inserts collision at the front of the list, with a copy of its pointer while it is alive
+     * (name inferred; out-of-line copy at USA (GUPE8P) 0x800C4BE4). */
+    void PushFront(boost::weak_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> collision) {
         CharaColliWeakListNode *node;
         AllocateNode(&node);
         node->m_prev = 0;
-        node->m_value = probe;
-        if (probe.lock().get() != 0) {
-            node->m_ptr = probe.lock().get();
+        node->m_value = collision;
+        if (collision.lock().get() != 0) {
+            node->m_ptr = collision.lock().get();
         } else {
             node->m_ptr = 0;
         }

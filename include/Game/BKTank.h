@@ -90,9 +90,9 @@ class SetBKTank : public PathObject {
      * exists, it calls its UnkSlot20 with 0x100000 and -1; when the attack object that CreateAttack
      * makes for it still exists, it calls its fn_80054DD0 with 1, 1.0f, 1 and callbacks bound to
      * OnHitBefore and OnHitAfter. Then it creates a sphere probe of radius 56 around the character
-     * info (fn_800C7DEC with 0x100000, 5, 0 and g_zeroVector), wraps it in m_charCollision with the
-     * callbacks enabled and, when the probe's attack object (fn_800C4374) still exists, calls its
-     * fn_80054DD0 with 0, 1.0f, 1 and the same two callbacks, and installs OnAttack
+     * info (CreateSphere with 0x100000, 5, 0 and g_zeroVector), wraps it in m_charCollision with
+     * the callbacks enabled and, when the probe's attack object (CreateAttack) still exists, calls
+     * its fn_80054DD0 with 0, 1.0f, 1 and the same two callbacks, and installs OnAttack
      * (fn_80096B64(1)). Last, it places the model, keeps the character info's position in
      * m_previousPosition, creates m_target, sets the three timers to 0, field_0xA8, m_moving and
      * field_0xAB to false and m_stationary to true, resets the state and clears the flags. */
@@ -142,12 +142,12 @@ class SetBKTank : public PathObject {
      * sound 0x7153 at the character info's position. */
     void StartCrashEffect();
     /* Stage 0 resets m_charCollision and, when the model's collision 0
-     * (GadgetModelInfo::GetCollision) still exists and fn_800C42D0 gives it an attack object that
-     * still exists, installs OnAttack there (fn_80096B64(1)). Stage 1 calls StartCrashEffect and
-     * the model's ReleaseAllMotions and DeleteAllModels (the model pointer is not tested) and
-     * clears ELEMENT_ACTIVE of the effects 7, 9 and 0 when they still exist. Both pass 8, the
-     * character info's position and -2 to fn_8034DE08 and discard the result; other values do
-     * nothing. */
+     * (GadgetModelInfo::GetCollision) still exists and CharaColliManager::GetAttack gives it an
+     * attack object that still exists, installs OnAttack there (fn_80096B64(1)). Stage 1 calls
+     * StartCrashEffect and the model's ReleaseAllMotions and DeleteAllModels (the model pointer is
+     * not tested) and clears ELEMENT_ACTIVE of the effects 7, 9 and 0 when they still exist. Both
+     * pass 8, the character info's position and -2 to fn_8034DE08 and discard the result; other
+     * values do nothing. */
     void SetStage(int stage);
     /* The matrix of node 10 of the model's motion 0 (stMtnGetNodeTransform, converted with
      * MotionMatrixToMatrix34), or g_identityMatrix when that motion has expired. The model pointer

@@ -15,8 +15,8 @@ namespace CharaColli {
 /* CharaColliGeneralBone (class name from RTTI, with CharaColliGeneralCharInfo, CharaColliGeneral,
  * CharaColliBaseCharInfo and CharaColliBase as bases): a CharaColliGeneralCharInfo whose ranges
  * follow nodes of a motion. The constructor (0x800C3B4C) looks up one transform per range, and
- * UnkSlot34 passes each transform's matrix to its range. The creator fn_800C7F7C allocates 0x70
- * bytes for it (0x800C7FAC). */
+ * UnkSlot34 passes each transform's matrix to its range. CharaColliManager::CreateGeneralBone
+ * allocates 0x70 bytes for it (0x800C7FAC). */
 class CharaColliGeneralBone : public CharaColliGeneralCharInfo {
   public:
     /* motion is the control whose transforms the ranges follow: each range's word at 0x20 is the

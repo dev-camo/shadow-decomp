@@ -168,7 +168,7 @@ void HomingAttack::TurnToTarget(float dt) {
 }
 
 void HomingAttack::OnCollision(CollisionEventArgs &args) {
-    if (!CharaColliManagerSingleton::Instance()->fn_800C3ED4(args.result)) {
+    if (!CharaColliManagerSingleton::Instance()->HasDamageCallback(args.result)) {
         if (m_mode == MODE_ATTACK) {
             m_mode = MODE_FALL;
         }

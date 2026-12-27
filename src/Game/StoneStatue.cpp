@@ -71,7 +71,7 @@ StoneStatue::StoneStatue(Task *parent, SetAdapter *owner)
     {
         boost::weak_ptr<CharaColliBase> probe(m_model->GetCollision(0));
 
-        m_attack = CharaColliManagerSingleton::Instance()->fn_800C4374(probe.lock());
+        m_attack = CharaColliManagerSingleton::Instance()->CreateAttack(probe.lock());
 
         boost::shared_ptr<CharaColliAttack> attack(m_attack.lock());
 

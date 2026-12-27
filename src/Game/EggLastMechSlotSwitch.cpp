@@ -72,11 +72,11 @@ SlotSwitch::SlotSwitch(EggLastMech *mech, int index)
     m_target->SetFacingLimit(std::cos(ToRadians(80.0f)));
     m_target->SetFlags(1);
 
-    m_probe = CharaColliManagerSingleton::Instance()->fn_800C7EA8(
+    m_probe = CharaColliManagerSingleton::Instance()->CreateSphere(
         g_zeroVector, 6.0f, 0, 4, 0, g_noOwner, Vector3(0.0f, 0.0f, 0.0f));
     if (m_probe) {
         boost::weak_ptr<CharaColliAttack> attackWeak =
-            CharaColliManagerSingleton::Instance()->fn_800C4374(m_probe);
+            CharaColliManagerSingleton::Instance()->CreateAttack(m_probe);
 
         if (boost::shared_ptr<CharaColliAttack> attack = attackWeak.lock()) {
             attack->fn_80096B64(1, AttackCallback(boost::bind(&SlotSwitch::OnHit, this, _1)));

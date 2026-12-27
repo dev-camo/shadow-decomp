@@ -22,236 +22,238 @@ namespace CharaColli {
 
 class CharaColliAttack;
 
-/* The manager of the collision objects of the characters, the gadgets and the vehicles
- * (CharaColliBase; called probes here). It has one list per group (CharaColliBase::field_0x4) and a
- * table of the groups that collide. The lists hold weak pointers: an object belongs to whoever
- * created it. The name and the namespace are inferred from CharaColliManageTask (RTTI), the task
- * that calls its update each frame. Layout from its constructor (USA (GUPE8P) 0x800C8C2C, for the
- * static object of 0x1C bytes that CharaColliManagerSingleton::Instance returns) and fn_800C76C0.
+/* The manager of the collision objects (CharaColliBase) of the characters, the gadgets and the
+ * vehicles. It has one list per culling group (the original's word: the North American Xbox release
+ * prints "illegal culling group" for the group of a collision setting) and a table of the groups
+ * that collide. The lists hold weak pointers: an object belongs to whoever created it. The name and
+ * the namespace are inferred from CharaColliManageTask (RTTI), the task that calls Update each
+ * frame; the names of the functions and the members are inferred from their code and callers.
+ * Layout from its constructor (USA (GUPE8P) 0x800C8C2C, for the static object of 0x1C bytes that
+ * CharaColliManagerSingleton::Instance returns) and SetGroupCount.
  *
  * The functions are members, and the weak and shared pointers and the callback that they take are
  * passed by value: the Xbox version hands the object to each of them in ecx, also to those that do
- * not use it, and the number of bytes they take off the stack leaves room for whole copies.
- *
- * shapeRotation and shapeOrder rotate the shape around its centre, which is relative to the probe's
- * position. */
+ * not use it, and the number of bytes they take off the stack leaves room for whole copies. */
 class CharaColliManager {
   public:
     CharaColliManager();
     ~CharaColliManager();
 
-    /* Deletes the lists, destroys the group table in place and clears the pointer and the count
-     * (behaviour from its body; name not recovered). The table is not rebuilt, so fn_800C76C0 must
-     * run again before the manager is used (its caller resets the game state). */
-    void fn_800C8B80();
+    /* Deletes the lists, destroys the group table in place and clears the pointer and the count.
+     * The table is not rebuilt, so SetGroupCount must run again before the manager is used
+     * (StageManager::stageFinalize calls this when a stage ends). */
+    void Finalize();
 
-    /* The functions that create a probe, add it to the list of its group and return it (behaviour
-     * inferred). flags goes to the probe's ranges, group (the culling group of a collision setting)
-     * selects the list, and the word after it is passed on to both and not understood. owner is the
-     * character info that the probe belongs to; fn_800C81F4, fn_800C7F7C, fn_800C7DEC, fn_800C7C34,
-     * fn_800C7A84 and fn_800C78D4 also take the position and the rotation from it. */
-    /* From the loaded collision data collision: a CharaColliBody for one shape or a
-     * CharaColliGeneral for more (the word at 0x14 of the data is not 0). group is a full word:
-     * AttackObject's constructor passes a word member unchanged (USA (GUPE8P) 0x801993B0), and this
-     * function truncates it to 16 bits itself (0x800C8720). */
-    boost::shared_ptr<CharaColliBase> fn_800C86A8(const void *collision, const Vector3 &position,
-                                                  const UnkRotation3 &rotation, RotateOrder order,
-                                                  int group, u16 arg6,
-                                                  boost::weak_ptr<CharInfo> owner);
-    /* The same from the owner's position. */
-    boost::shared_ptr<CharaColliBase> fn_800C81F4(boost::weak_ptr<CharInfo> owner,
-                                                  const void *collision, int group, u16 arg4);
-    /* A CharaColliGeneralBone, whose ranges follow the bones of the motion control motion. group is
-     * a full word: BossCharaColli's object passes a word of its record without masking it
-     * (0x80179608). The TurnOver gadget passes the file that GadgetModelInfo::GetCollisionData
-     * returns and the motion of the same part. The collision data is const: BossCharaColli's object
-     * also passes the shape lists of the boss parameter tables (UnkBossParamRecord::field_0x0),
-     * which the boss files define as constant data in .rodata. */
-    boost::shared_ptr<CharaColliBase> fn_800C7F7C(boost::weak_ptr<CharInfo> owner,
-                                                  const void *collision, _stMtnPlayWork *motion,
-                                                  int group, u16 arg5);
-    /* A sphere at position. position and center are references (inferred): DevilDoomCtrlUnit_Bit's
-     * Appear passes the vector that a function returns by value at USA (GUPE8P) 0x80325CCC to the
-     * call at 0x80325CF8 without a copy, and the constructor at 0x8032F704 builds the vector for
-     * center inside the call (0x8032F870). Portable C++ can pass such temporaries only by
-     * reference. */
-    boost::shared_ptr<CharaColliBase> fn_800C7EA8(const Vector3 &position, float radius, int flags,
-                                                  int group, u16 arg4,
-                                                  boost::weak_ptr<CharInfo> owner,
-                                                  const Vector3 &center);
-    /* A sphere at the owner's position. */
-    boost::shared_ptr<CharaColliBase> fn_800C7DEC(boost::weak_ptr<CharInfo> owner, float radius,
-                                                  int flags, int group, u16 arg5,
-                                                  const Vector3 &center);
-    /* A box at position. FallRoad builds halfExtents, rotation and center as temporaries in the
-     * call, and fn_801C8470 passes the result of GetPos() for position, so all four are references
+    /* Each of the next functions creates a collision object, adds it to the list of its group and
+     * returns it.
+     *
+     * The forms with a position place the object there. owner is the character info that it belongs
+     * to and can be empty. The forms that begin with the owner take the position and the rotation
+     * from it, and the object follows it; the owner must be alive (unchecked).
+     *
+     * The object keeps id, but nothing reads it there. The functions for a single shape, which have
+     * flags, pass id on to their range, where a selector finds it (RangeBase::field_0x20). In the
+     * lists that the others take, each range has flags and an id of its own, and callers outside
+     * this class pass 0 for id. center, shapeRotation and shapeOrder place the shape relative to
+     * the object. */
+
+    /* With the ranges that descs describes (UnkRangeDesc_80037668), a list that ends with an entry
+     * without shape data: a CharaColliBody for one range or a CharaColliGeneral for more. Each
+     * range has the flags and the id of its entry. group is a full word: AttackObject's constructor
+     * passes a word member unchanged (USA (GUPE8P) 0x801993B0), and this function truncates it to
+     * 16 bits itself (0x800C8720). */
+    boost::shared_ptr<CharaColliBase> Create(const void *descs, const Vector3 &position,
+                                             const UnkRotation3 &rotation, RotateOrder order,
+                                             int group, u16 id, boost::weak_ptr<CharInfo> owner);
+    /* The same at the owner's position: a CharaColliBodyCharInfo or a CharaColliGeneralCharInfo. */
+    boost::shared_ptr<CharaColliBase> Create(boost::weak_ptr<CharInfo> owner, const void *descs,
+                                             int group, u16 id);
+    /* A CharaColliGeneralBone: each range of descs follows the node of motion whose number is its
+     * id. TurnOver passes the collision data and the motion of one model part. group is a full
+     * word: BossCharaColli's object passes a word of its record without masking it (0x80179608).
+     * descs is const: the same object passes the shape lists of the boss parameter tables
+     * (UnkBossParamRecord::field_0x0), which the boss files define as constant data in .rodata. */
+    boost::shared_ptr<CharaColliBase> CreateGeneralBone(boost::weak_ptr<CharInfo> owner,
+                                                        const void *descs, _stMtnPlayWork *motion,
+                                                        int group, u16 id);
+    /* A sphere. position and center are references (inferred): DevilDoomCtrlUnit_Bit's Appear
+     * passes the vector that a function returns by value at USA (GUPE8P) 0x80325CCC to the call at
+     * 0x80325CF8 without a copy, and the constructor at 0x8032F704 builds the vector for center
+     * inside the call (0x8032F870). Portable C++ can pass such temporaries only by reference. */
+    boost::shared_ptr<CharaColliBase> CreateSphere(const Vector3 &position, float radius, int flags,
+                                                   int group, u16 id,
+                                                   boost::weak_ptr<CharInfo> owner,
+                                                   const Vector3 &center);
+    /* The same at the owner's position. */
+    boost::shared_ptr<CharaColliBase> CreateSphere(boost::weak_ptr<CharInfo> owner, float radius,
+                                                   int flags, int group, u16 id,
+                                                   const Vector3 &center);
+    /* A box. FallRoad builds halfExtents, rotation and center as temporaries in the call, and
+     * fn_801C8470 passes the result of GetPos() for position, so all four are references
      * (inferred). */
     boost::shared_ptr<CharaColliBase>
-    fn_800C7D04(const Vector3 &position, const Vector3 &halfExtents, const UnkRotation3 &rotation,
-                RotateOrder order, int flags, int group, u16 arg7, boost::weak_ptr<CharInfo> owner,
-                const Vector3 &center, const UnkRotation3 &shapeRotation, RotateOrder shapeOrder);
-    /* A box at the owner's position. halfExtents as a reference is inferred: the ElecCoreWall
+    CreateBox(const Vector3 &position, const Vector3 &halfExtents, const UnkRotation3 &rotation,
+              RotateOrder order, int flags, int group, u16 id, boost::weak_ptr<CharInfo> owner,
+              const Vector3 &center, const UnkRotation3 &shapeRotation, RotateOrder shapeOrder);
+    /* The same at the owner's position. halfExtents as a reference is inferred: the ElecCoreWall
      * constructor builds a temporary vector for it after the owner argument. */
-    boost::shared_ptr<CharaColliBase> fn_800C7C34(boost::weak_ptr<CharInfo> owner,
-                                                  const Vector3 &halfExtents, int flags, int group,
-                                                  u16 arg5, const Vector3 &center,
-                                                  const UnkRotation3 &shapeRotation,
-                                                  RotateOrder shapeOrder);
-    /* A cylinder at position. */
+    boost::shared_ptr<CharaColliBase> CreateBox(boost::weak_ptr<CharInfo> owner,
+                                                const Vector3 &halfExtents, int flags, int group,
+                                                u16 id, const Vector3 &center,
+                                                const UnkRotation3 &shapeRotation,
+                                                RotateOrder shapeOrder);
+    /* A cylinder along the z axis. */
     boost::shared_ptr<CharaColliBase>
-    fn_800C7B4C(const Vector3 &position, const UnkRotation3 &rotation, RotateOrder order, int flags,
-                int group, u16 arg6, boost::weak_ptr<CharInfo> owner, const Vector3 &center,
-                const UnkRotation3 &shapeRotation, RotateOrder shapeOrder, float halfLength,
-                float radius);
-    /* A cylinder at the owner's position. */
-    boost::shared_ptr<CharaColliBase> fn_800C7A84(boost::weak_ptr<CharInfo> owner, float halfLength,
-                                                  float radius, int flags, int group, u16 arg6,
-                                                  const Vector3 &center,
-                                                  const UnkRotation3 &shapeRotation,
-                                                  RotateOrder shapeOrder);
-    /* A capsule at position. center as a reference is inferred from Parts::Body (USA (GUPE8P)
+    CreateCylinder(const Vector3 &position, const UnkRotation3 &rotation, RotateOrder order,
+                   int flags, int group, u16 id, boost::weak_ptr<CharInfo> owner,
+                   const Vector3 &center, const UnkRotation3 &shapeRotation, RotateOrder shapeOrder,
+                   float halfLength, float radius);
+    /* The same at the owner's position. */
+    boost::shared_ptr<CharaColliBase> CreateCylinder(boost::weak_ptr<CharInfo> owner,
+                                                     float halfLength, float radius, int flags,
+                                                     int group, u16 id, const Vector3 &center,
+                                                     const UnkRotation3 &shapeRotation,
+                                                     RotateOrder shapeOrder);
+    /* A capsule along the z axis. center as a reference is inferred from Parts::Body (USA (GUPE8P)
      * 0x802D6C18), which builds it as a temporary in the call, after the owner. */
     boost::shared_ptr<CharaColliBase>
-    fn_800C799C(const Vector3 &position, const UnkRotation3 &rotation, RotateOrder order, int flags,
-                int group, u16 arg6, boost::weak_ptr<CharInfo> owner, const Vector3 &center,
-                const UnkRotation3 &shapeRotation, RotateOrder shapeOrder, float halfLength,
-                float radius);
-    /* A capsule at the owner's position. */
-    boost::shared_ptr<CharaColliBase> fn_800C78D4(boost::weak_ptr<CharInfo> owner, int flags,
-                                                  int group, u16 arg5, const Vector3 &center,
-                                                  const UnkRotation3 &shapeRotation,
-                                                  RotateOrder shapeOrder, float halfLength,
-                                                  float radius);
-    /* Resets the probe pointer (behaviour inferred; the pointer is passed by address). */
-    void fn_800C78B0(boost::shared_ptr<CharaColliBase> *probe);
+    CreateCapsule(const Vector3 &position, const UnkRotation3 &rotation, RotateOrder order,
+                  int flags, int group, u16 id, boost::weak_ptr<CharInfo> owner,
+                  const Vector3 &center, const UnkRotation3 &shapeRotation, RotateOrder shapeOrder,
+                  float halfLength, float radius);
+    /* The same at the owner's position. */
+    boost::shared_ptr<CharaColliBase> CreateCapsule(boost::weak_ptr<CharInfo> owner, int flags,
+                                                    int group, u16 id, const Vector3 &center,
+                                                    const UnkRotation3 &shapeRotation,
+                                                    RotateOrder shapeOrder, float halfLength,
+                                                    float radius);
+    /* Gives a collision object up: resets the pointer. */
+    void Release(boost::shared_ptr<CharaColliBase> *collision);
 
     /* When count differs from m_groupCount, stores it, replaces the table with one of count by
-     * count clear bits, deletes the lists and creates count new ones (behaviour from its body; the
-     * void return is inferred). */
-    void fn_800C76C0(u32 count);
-
-    /* Inserts node into hits, which is kept ordered by probe address: before the first result with
-     * a higher address, replacing a result for the same probe, or at the end. Results whose probe
-     * no longer exists are dropped on the way; a node whose own probe no longer exists is not
-     * inserted (behaviour from its body). */
-    void fn_800C74F8(Collision::CollisionResultList *hits, Collision::CollisionResult *node);
-    /* Drops the results whose probe no longer exists and the result for probe from hits (behaviour
-     * from its body). */
-    void fn_800C73F0(Collision::CollisionResultList *hits, CharaColliBase *probe);
-    /* The update of each frame, called by CharaColliManageTask::Update (placeholder name; behaviour
-     * inferred): tests every pair of active probes whose groups collide, updates both probes'
-     * result lists and runs the attack callbacks for new hits. The task does not pass its time
-     * step: it keeps no float across the call. */
-    void fn_800C6C80();
-    /* The point of a hit node: its hit's point, else its range's position, else the zero vector;
-     * also the zero vector for a null node (behaviour from its body). */
-    Vector3 fn_800C6BF8(const Collision::CollisionResult *node);
-    /* The normal of a hit node: its hit's normal, else the unit vector along y; the zero vector for
-     * a null node (behaviour from its body). */
-    Vector3 fn_800C6B84(const Collision::CollisionResult *node);
-    /* Returns the result in probe's hit list whose target is other, or 0 (behaviour inferred). */
-    Collision::CollisionResult *fn_800C6AA0(CharaColliBase *probe, CharaColliBase *other);
-    /* Runs the attack callbacks between the attack objects of probe and target for node, a result
-     * in probe's hit list; reverse is target's result for probe, looked up when 0 (behaviour
+     * count clear bits, deletes the lists and creates count new ones (the void return is
      * inferred). */
-    void fn_800C6664(CharaColliBase *probe, CharaColliBase *target,
-                     Collision::CollisionResult *node, Collision::CollisionResult *reverse,
-                     void *payload);
-    /* Runs the attack's callbacks against target, the object that node hit (placeholder name;
-     * behaviour inferred). fn_800C40C4 and the queries below call it; payload is forwarded
-     * unchanged. */
-    void fn_800C6220(boost::weak_ptr<CharaColliAttack> attack, CharaColliBase *target,
-                     Collision::CollisionResult *node, void *payload);
+    void SetGroupCount(u32 count);
 
-    /* Whether the probe touches the segment (behaviour inferred). It is false when the probe has
-     * expired or its locked pointer is null; otherwise it calls the probe's UnkSlot29 and returns
-     * whether UnkSlot22 returns nonzero, called with the segment, info and no predicate. The locked
-     * pointer is released before those calls. */
-    bool fn_800C6174(const Sonicteam::System::Geometry::Line *segment,
-                     boost::weak_ptr<CharaColliBase> probe, UnkProbeHitPart_8001E9E8 *info);
-    /* The segment form of fn_800C5478: the same walk and results with the probes' segment test
-     * (behaviour from its body; names inferred). */
-    Collision::CollisionResultList *fn_800C5D74(const Sonicteam::System::Geometry::Line *segment,
-                                                u32 group, bool withHit,
-                                                Collision::CollisionResultList *hits,
-                                                UnkProbePredicate predicate, std::intptr_t context,
-                                                boost::weak_ptr<CharaColliAttack> attack);
-    /* The segment form of fn_800C5478 that returns a new node for the nearest probe hit, or null
-     * (behaviour from its body; names inferred). Each hit shortens the segment to its point; the
-     * attack is dispatched against the nearest probe only. */
-    Collision::CollisionResult *fn_800C5938(const Sonicteam::System::Geometry::Line *segment,
-                                            u32 group, bool withHit, UnkProbePredicate predicate,
-                                            std::intptr_t context,
-                                            boost::weak_ptr<CharaColliAttack> attack);
-    /* Whether the probe touches the sphere (behaviour inferred). It is false for an expired probe
-     * and for one whose byte at 0x2A is zero; otherwise it calls the probe's UnkSlot29 and returns
-     * whether UnkSlot24 returns nonzero, called with the sphere, info and no predicate. */
-    bool fn_800C5878(const UnkSphere_80021C04 *sphere, boost::weak_ptr<CharaColliBase> probe,
-                     UnkProbeHitPart_8001E9E8 *info);
-    /* Tests the sphere against every probe of the groups that group is tested against and returns
-     * hits, allocating the list on the first hit when it is null. Expired probes are erased on the
-     * way and probes whose field_0x2A is clear are skipped. With withHit set each result carries a
-     * hit record, predicate and context are passed on, and the results are kept in order of
-     * distance; otherwise they are prepended without a hit. When attack still exists it is
-     * dispatched against each probe hit (fn_800C6220). Behaviour from its body; names inferred. */
-    Collision::CollisionResultList *fn_800C5478(const UnkSphere_80021C04 *sphere, u32 group,
-                                                bool withHit, Collision::CollisionResultList *hits,
-                                                UnkProbePredicate predicate, std::intptr_t context,
-                                                boost::weak_ptr<CharaColliAttack> attack);
-    /* Sweeps the sphere along motion through the probes of the groups in group, skipping the probes
-     * that previous already holds, and adds a result for each probe it touches (behaviour
-     * inferred). With withHit set, each result also gets hit details and the list keeps them
-     * sorted. */
-    Collision::CollisionResultList *fn_800C4DE0(const UnkSphere_80021C04 *sphere, Vector3 *motion,
-                                                u32 group, bool withHit,
-                                                Collision::CollisionResultList *hits,
-                                                UnkProbePredicate predicate, std::intptr_t context,
-                                                boost::weak_ptr<CharaColliAttack> attack,
-                                                Collision::CollisionResultList *previous);
+    /* Inserts result into hits, which is kept ordered by the address of the object: before the
+     * first result with a higher address, in place of a result for the same object, or at the end.
+     * Results whose object no longer exists are dropped on the way. A result whose own object no
+     * longer exists is not inserted. */
+    void InsertResult(Collision::CollisionResultList *hits, Collision::CollisionResult *result);
+    /* Drops the result for collision from hits and, on the way to it, the results whose object no
+     * longer exists. */
+    void RemoveResult(Collision::CollisionResultList *hits, CharaColliBase *collision);
+    /* The update of each frame, called by CharaColliManageTask::Update: tests every pair of active
+     * objects whose groups collide, updates the results of both and runs the attack callbacks of
+     * those that touch. The task does not pass its time step: it keeps no float across the call. */
+    void Update();
+    /* The point of result: that of its hit, else the position of its range, else the zero vector;
+     * also the zero vector when result is null. */
+    Vector3 GetHitPoint(const Collision::CollisionResult *result);
+    /* The normal of result: that of its hit, else the unit vector along y; the zero vector when
+     * result is null. */
+    Vector3 GetHitNormal(const Collision::CollisionResult *result);
+    /* Returns collision's result for other, or null. */
+    Collision::CollisionResult *FindResult(CharaColliBase *collision, CharaColliBase *other);
+    /* Runs the attack callbacks of two objects that touch: those of first's attack on second and
+     * those of second's attack on first. firstResult is first's result for second, secondResult is
+     * second's result for first, looked up when null. payload is what the callbacks get as
+     * AttackCallbackParam::field_0x58. */
+    void RunAttackCallbacks(CharaColliBase *first, CharaColliBase *second,
+                            Collision::CollisionResult *firstResult,
+                            Collision::CollisionResult *secondResult, void *payload);
+    /* The same for attack and an object that a query found: result is the query's result for
+     * target. */
+    void RunAttackCallbacks(boost::weak_ptr<CharaColliAttack> attack, CharaColliBase *target,
+                            Collision::CollisionResult *result, void *payload);
 
-    /* Adds probe to the list of its group (behaviour from its body). Only this class's functions
-     * call it. */
-    void fn_800C4B8C(boost::shared_ptr<CharaColliBase> probe);
-    /* Called by CharaColliBaseCharInfo's destructor with the probe being destroyed. From the list
-     * of the probe's group it removes the entries that have expired or refer to the probe; then, in
-     * each list that is not empty and whose group collides with the probe's, it removes the expired
-     * entries and takes such entries out of the hit lists of the remaining probes (behaviour
-     * inferred from its body). The pointer is typed as the base class: the body reads only the
-     * group through it and compares it with the probes that the entries refer to. */
-    void fn_800C46DC(CharaColliBase *probe);
-    /* Calls DrawDebug of every probe, which must all still exist (unchecked); the gadgets call it
-     * where they draw their ranges for debugging (name inferred). The E3 2005 prototype (G9SJ8P)
-     * has this function at 0x800EA608 and calls it once per frame from its TestNaitoTask. Here
-     * nothing calls it, so the linker removes it, but the copies of the list and iterator functions
-     * that it uses stay (USA (GUPE8P) 0x800C4650 to 0x800C46DC). */
-    void DrawProbes();
-    /* The character info that the probe belongs to, or an empty pointer (behaviour inferred). */
-    boost::weak_ptr<CharInfo> fn_800C4568(boost::weak_ptr<CharaColliBase> target);
-    /* Creates the attack object of a probe and returns it (behaviour inferred). */
-    boost::weak_ptr<CharaColliAttack> fn_800C4374(boost::shared_ptr<CharaColliBase> probe);
-    /* The attack object of a probe that is a CharaColliBaseCharInfo (its member at 0x38), or an
-     * empty pointer for any other probe (behaviour inferred). */
-    boost::weak_ptr<CharaColliAttack> fn_800C42D0(boost::shared_ptr<CharaColliBase> probe);
-    /* When attack still exists, sets its field_0x55 to 1 and its field_0x3C to arg2, stores
-     * callback as its callback (field_0x1C) and returns true; otherwise returns false (behaviour
-     * inferred). */
-    bool fn_800C423C(boost::weak_ptr<CharaColliAttack> attack, int arg2, AttackCallback callback);
-    /* Calls fn_800C40C4 with a copy of attack and payload for every node of hits (behaviour from
-     * its body). */
-    void fn_800C4190(boost::weak_ptr<CharaColliAttack> attack, Collision::CollisionResultList *hits,
-                     void *payload);
-    /* Locks the node's target and, when present, passes it with the attack, node and payload to
-     * fn_800C6220 for the attack callbacks. The payload reaches the callbacks as
-     * AttackCallbackParam::field_0x58 (see there for what the callers pass). */
-    void fn_800C40C4(boost::weak_ptr<CharaColliAttack> attack, Collision::CollisionResult *node,
-                     void *payload);
-    /* Whether the target of node still exists and has an attack object with a callback for being
-     * hit (behaviour from its body). fn_8005AFE4 and Vehicle::AirSaucer call it before
-     * fn_800C40C4. */
-    bool fn_800C3ED4(Collision::CollisionResult *node);
-    /* Whether the bounding spheres of the two probes overlap, with a small tolerance (inferred
+    /* Whether segment hits the object, which can have expired. info, when not null, receives the
+     * hit. The object is updated first (UnkSlot29); whether it is active is not tested. */
+    bool IsHit(const Sonicteam::System::Geometry::Line *segment,
+               boost::weak_ptr<CharaColliBase> collision, UnkProbeHitPart_8001E9E8 *info);
+    /* Tests segment against every active object of the groups that collide with group and adds a
+     * result to hits for each object that it hits. Returns hits, which is created at the first hit
+     * when it is null. Expired objects are erased from the lists on the way.
+     *
+     * With withHit set, each result has a hit record, the results are ordered by distance, and
+     * predicate, when not null, can reject ranges; it gets context in its record. Otherwise the
+     * results have no hit record, each one is put at the front, and predicate is not used.
+     *
+     * When attack still exists, RunAttackCallbacks is called with it for each object that is hit,
+     * without a payload. */
+    Collision::CollisionResultList *FindHits(const Sonicteam::System::Geometry::Line *segment,
+                                             u32 group, bool withHit,
+                                             Collision::CollisionResultList *hits,
+                                             UnkProbePredicate predicate, std::intptr_t context,
+                                             boost::weak_ptr<CharaColliAttack> attack);
+    /* The same for the nearest object alone: returns a new result for it, or null when segment hits
+     * nothing. Each hit shortens a copy of segment to its point. Without withHit nothing is
+     * shortened, and the result is for the last object that is hit. */
+    Collision::CollisionResult *FindNearestHit(const Sonicteam::System::Geometry::Line *segment,
+                                               u32 group, bool withHit, UnkProbePredicate predicate,
+                                               std::intptr_t context,
+                                               boost::weak_ptr<CharaColliAttack> attack);
+    /* Whether sphere hits the object. False when it has expired or is not active; the rest is as
+     * for a segment. */
+    bool IsHit(const UnkSphere_80021C04 *sphere, boost::weak_ptr<CharaColliBase> collision,
+               UnkProbeHitPart_8001E9E8 *info);
+    /* FindHits for a sphere. */
+    Collision::CollisionResultList *FindHits(const UnkSphere_80021C04 *sphere, u32 group,
+                                             bool withHit, Collision::CollisionResultList *hits,
+                                             UnkProbePredicate predicate, std::intptr_t context,
+                                             boost::weak_ptr<CharaColliAttack> attack);
+    /* FindHits for a sphere that moves along motion, which the tests shorten to the way up to the
+     * hit. The objects that previous holds are skipped (previous can be null). With withHit set,
+     * the results are ordered by the squared length of the way, and a new one drops those whose
+     * value is more than 0.001 above its own (CollisionResultList::fn_80026BF4). When a hit leaves
+     * no way at all, the results so far are dropped and the remaining objects are tested with the
+     * sphere in place. */
+    Collision::CollisionResultList *
+    FindHitsAlongMotion(const UnkSphere_80021C04 *sphere, Vector3 *motion, u32 group, bool withHit,
+                        Collision::CollisionResultList *hits, UnkProbePredicate predicate,
+                        std::intptr_t context, boost::weak_ptr<CharaColliAttack> attack,
+                        Collision::CollisionResultList *previous);
+
+    /* Adds collision to the list of its group. Only this class's functions call it. */
+    void Add(boost::shared_ptr<CharaColliBase> collision);
+    /* Called by CharaColliBaseCharInfo's destructor with the object that is destroyed. From the
+     * list of the object's group it removes the entries that have expired or refer to the object.
+     * Then, in each list that is not empty and whose group collides with the object's, it removes
+     * the expired entries, and from the results of the remaining objects those for expired objects
+     * and for this one. The pointer is typed as the base class: the body reads only the group
+     * through it and compares it with the objects that the entries refer to. */
+    void Remove(CharaColliBase *collision);
+    /* Calls DrawDebug of every object, which must all still exist (unchecked); the gadgets call it
+     * where they draw their ranges for debugging. The E3 2005 prototype (G9SJ8P) has this function
+     * at 0x800EA608 and calls it once per frame from its TestNaitoTask. Here nothing calls it, so
+     * the linker removes it, but the copies of the list and iterator functions that it uses stay
+     * (USA (GUPE8P) 0x800C4650 to 0x800C46DC). */
+    void DrawDebug();
+    /* The character info that the object belongs to, or an empty pointer. */
+    boost::weak_ptr<CharInfo> GetOwner(boost::weak_ptr<CharaColliBase> collision);
+    /* Creates the attack of an object and returns it, or an empty pointer when the object is not a
+     * CharaColliBaseCharInfo. */
+    boost::weak_ptr<CharaColliAttack> CreateAttack(boost::shared_ptr<CharaColliBase> collision);
+    /* The attack of an object (CharaColliBaseCharInfo::field_0x38), or an empty pointer when the
+     * object is not a CharaColliBaseCharInfo. */
+    boost::weak_ptr<CharaColliAttack> GetAttack(boost::shared_ptr<CharaColliBase> collision);
+    /* When attack still exists, opens its object to attacks with a strength above defense, for
+     * which callback is called, and returns true; otherwise returns false. */
+    bool SetDamageCallback(boost::weak_ptr<CharaColliAttack> attack, int defense,
+                           AttackCallback callback);
+    /* RunAttackCallbacks for attack and the object of every result in hits. */
+    void RunAttackCallbacks(boost::weak_ptr<CharaColliAttack> attack,
+                            Collision::CollisionResultList *hits, void *payload);
+    /* RunAttackCallbacks for attack and the object of result, when that still exists. */
+    void RunAttackCallbacks(boost::weak_ptr<CharaColliAttack> attack,
+                            Collision::CollisionResult *result, void *payload);
+    /* Whether the object of result still exists and has an attack with a damage callback, which
+     * SetDamageCallback sets. fn_8005AFE4 and Vehicle::AirSaucer call it before
+     * RunAttackCallbacks. */
+    bool HasDamageCallback(Collision::CollisionResult *result);
+    /* Whether the bounding spheres of the two objects overlap, with a small tolerance (inferred
      * function, see its definition). */
-    bool DoSpheresOverlap(CharaColliBase *probe, CharaColliBase *other);
+    bool DoSpheresOverlap(CharaColliBase *collision, CharaColliBase *other);
 
     /* 0x00 */ CharaColliWeakList *m_groups; /* m_groupCount lists (new[]) */
     /* 0x04 */ int m_groupCount;             /* compared signed (USA (GUPE8P) 0x800C4A0C) */

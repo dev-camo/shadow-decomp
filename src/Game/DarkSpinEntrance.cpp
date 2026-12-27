@@ -15,7 +15,7 @@ using SonicteamUSA::System::CharaColli::CharaColliBase;
 
 const char *DarkSpinEntrance::s_name = "DarkSpinEntrance";
 
-/* Three angles (in radians) built at startup; the constructor passes them to fn_800C7A84 (name
+/* The rotation of the probe's cylinder: a quarter turn about x, which stands it upright (name
  * inferred). */
 static UnkRotation3 s_probeRotation(0.5f * g_pi, 0.0f, 0.0f);
 
@@ -31,9 +31,10 @@ DarkSpinEntrance::DarkSpinEntrance(Task *parent, SetAdapter *owner) : Gadget(par
                                       "DarkSpinEntrance");
     m_charInfo->m_rotateOrder = ROTATE_ORDER_ZXY;
 
-    boost::shared_ptr<CharaColliBase> probe = CharaColliManagerSingleton::Instance()->fn_800C7A84(
-        m_charInfo, 2.5f, m_radius, 0x40000, 10, 0, g_zeroVector, s_probeRotation,
-        ROTATE_ORDER_XYZ);
+    boost::shared_ptr<CharaColliBase> probe =
+        CharaColliManagerSingleton::Instance()->CreateCylinder(m_charInfo, 2.5f, m_radius, 0x40000,
+                                                               10, 0, g_zeroVector, s_probeRotation,
+                                                               ROTATE_ORDER_XYZ);
     m_charCollision = CreateGadgetCharCollision(probe);
     m_charCollision->EnableCollisionCallbacks();
     ReadOwner(m_owner);

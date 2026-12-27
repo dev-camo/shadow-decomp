@@ -112,11 +112,11 @@ HeavyDog0410CtrlUnit_Mine::HeavyDog0410CtrlUnit_Mine(HeavyDog0410VarParam *param
     m_charInfo = boost::shared_ptr<BossCharInfo>(new BossCharInfo(CharInfo::ID_HEAVY_DOG));
 
     CharaColliManager *manager = CharaColliManagerSingleton::Instance();
-    m_probe = manager->fn_800C7EA8(m_position, 0.25f, 0x80, 4, 0, m_charInfo, g_zeroVector);
+    m_probe = manager->CreateSphere(m_position, 0.25f, 0x80, 4, 0, m_charInfo, g_zeroVector);
     if (m_probe) {
         m_probe->SetField0x2C(1);
 
-        boost::weak_ptr<CharaColliAttack> attackWeak(manager->fn_800C4374(m_probe));
+        boost::weak_ptr<CharaColliAttack> attackWeak(manager->CreateAttack(m_probe));
         boost::shared_ptr<CharaColliAttack> attack(attackWeak.lock());
         if (attack) {
             attack->field_0x54 = 0;

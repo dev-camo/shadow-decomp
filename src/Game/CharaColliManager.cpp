@@ -38,7 +38,7 @@ CharaColliManager::CharaColliManager() : m_groupCount(1), m_groupTable(1, 1, tru
 /* The lists are not released (behaviour from the bytes: only the bit table is destroyed). */
 CharaColliManager::~CharaColliManager() {}
 
-void CharaColliManager::fn_800C8B80() {
+void CharaColliManager::Finalize() {
     delete[] m_groups;
     /* The original destroys the table in place through its virtual destructor. */
     m_groupTable.~BitTable();
@@ -47,163 +47,162 @@ void CharaColliManager::fn_800C8B80() {
 }
 
 boost::shared_ptr<CharaColliBase>
-CharaColliManager::fn_800C86A8(const void *collision, const Vector3 &position,
-                               const UnkRotation3 &rotation, RotateOrder order, int group, u16 arg6,
-                               boost::weak_ptr<CharInfo> owner) {
-    /* A description list whose second entry has no shape data gives a single-body probe. Cast
-     * inline rather than into a local pointer, which changes argument register order. */
-    if (static_cast<const UnkRangeDesc_80037668 *>(collision)[1].shape.data == 0) {
-        boost::shared_ptr<CharaColliBase> probe(
-            new CharaColliBody(static_cast<const UnkRangeDesc_80037668 *>(collision), position,
-                               rotation, order, group, arg6, owner));
-        probe->UnkSlot19(probe);
-        fn_800C4B8C(probe);
-        return probe;
+CharaColliManager::Create(const void *descs, const Vector3 &position, const UnkRotation3 &rotation,
+                          RotateOrder order, int group, u16 id, boost::weak_ptr<CharInfo> owner) {
+    /* Without shape data in its second entry the list has one range. The cast is repeated because a
+     * local pointer changes the order of the argument registers. */
+    if (static_cast<const UnkRangeDesc_80037668 *>(descs)[1].shape.data == 0) {
+        boost::shared_ptr<CharaColliBase> collision(
+            new CharaColliBody(static_cast<const UnkRangeDesc_80037668 *>(descs), position,
+                               rotation, order, group, id, owner));
+        collision->UnkSlot19(collision);
+        Add(collision);
+        return collision;
     } else {
-        boost::shared_ptr<CharaColliBase> probe(
-            new CharaColliGeneral(static_cast<const UnkRangeDesc_80037668 *>(collision), position,
-                                  rotation, order, group, arg6, owner));
-        probe->UnkSlot19(probe);
-        fn_800C4B8C(probe);
-        return probe;
+        boost::shared_ptr<CharaColliBase> collision(
+            new CharaColliGeneral(static_cast<const UnkRangeDesc_80037668 *>(descs), position,
+                                  rotation, order, group, id, owner));
+        collision->UnkSlot19(collision);
+        Add(collision);
+        return collision;
     }
 }
 
-boost::shared_ptr<CharaColliBase> CharaColliManager::fn_800C81F4(boost::weak_ptr<CharInfo> owner,
-                                                                 const void *collision, int group,
-                                                                 u16 arg4) {
-    /* A description list whose second entry has no shape data gives a single-body probe. Cast
-     * inline rather than into a local pointer, which changes argument register order. */
-    if (static_cast<const UnkRangeDesc_80037668 *>(collision)[1].shape.data == 0) {
-        boost::shared_ptr<CharaColliBase> probe(new CharaColliBodyCharInfo(
-            owner, static_cast<const UnkRangeDesc_80037668 *>(collision), group, arg4));
-        probe->UnkSlot19(probe);
-        fn_800C4B8C(probe);
-        return probe;
+boost::shared_ptr<CharaColliBase> CharaColliManager::Create(boost::weak_ptr<CharInfo> owner,
+                                                            const void *descs, int group, u16 id) {
+    /* Without shape data in its second entry the list has one range. The cast is repeated because a
+     * local pointer changes the order of the argument registers. */
+    if (static_cast<const UnkRangeDesc_80037668 *>(descs)[1].shape.data == 0) {
+        boost::shared_ptr<CharaColliBase> collision(new CharaColliBodyCharInfo(
+            owner, static_cast<const UnkRangeDesc_80037668 *>(descs), group, id));
+        collision->UnkSlot19(collision);
+        Add(collision);
+        return collision;
     } else {
-        boost::shared_ptr<CharaColliBase> probe(new CharaColliGeneralCharInfo(
-            owner, static_cast<const UnkRangeDesc_80037668 *>(collision), group, arg4));
-        probe->UnkSlot19(probe);
-        fn_800C4B8C(probe);
-        return probe;
+        boost::shared_ptr<CharaColliBase> collision(new CharaColliGeneralCharInfo(
+            owner, static_cast<const UnkRangeDesc_80037668 *>(descs), group, id));
+        collision->UnkSlot19(collision);
+        Add(collision);
+        return collision;
     }
-}
-
-boost::shared_ptr<CharaColliBase> CharaColliManager::fn_800C7F7C(boost::weak_ptr<CharInfo> owner,
-                                                                 const void *collision,
-                                                                 _stMtnPlayWork *motion, int group,
-                                                                 u16 arg5) {
-    boost::shared_ptr<CharaColliBase> probe(new CharaColliGeneralBone(
-        owner, static_cast<const UnkRangeDesc_80037668 *>(collision), motion, group, arg5));
-    probe->UnkSlot19(probe);
-    fn_800C4B8C(probe);
-    return probe;
 }
 
 boost::shared_ptr<CharaColliBase>
-CharaColliManager::fn_800C7EA8(const Vector3 &position, float radius, int flags, int group,
-                               u16 arg4, boost::weak_ptr<CharInfo> owner, const Vector3 &center) {
+CharaColliManager::CreateGeneralBone(boost::weak_ptr<CharInfo> owner, const void *descs,
+                                     _stMtnPlayWork *motion, int group, u16 id) {
+    boost::shared_ptr<CharaColliBase> collision(new CharaColliGeneralBone(
+        owner, static_cast<const UnkRangeDesc_80037668 *>(descs), motion, group, id));
+    collision->UnkSlot19(collision);
+    Add(collision);
+    return collision;
+}
+
+boost::shared_ptr<CharaColliBase>
+CharaColliManager::CreateSphere(const Vector3 &position, float radius, int flags, int group, u16 id,
+                                boost::weak_ptr<CharInfo> owner, const Vector3 &center) {
     UnkSphere_80035CEC sphere(center, radius);
     UnkRangeDesc_80037668 descs[2] = {{{0, 0}, 0, 0}};
     descs[0].shape.data = &sphere;
     descs[0].field_0x8 = flags;
-    descs[0].field_0xC = arg4;
-    return CharaColliManagerSingleton::Instance()->fn_800C86A8(
-        descs, position, g_zeroRotation, ROTATE_ORDER_XYZ, group, arg4, owner);
+    descs[0].field_0xC = id;
+    return CharaColliManagerSingleton::Instance()->Create(descs, position, g_zeroRotation,
+                                                          ROTATE_ORDER_XYZ, group, id, owner);
 }
 
-boost::shared_ptr<CharaColliBase> CharaColliManager::fn_800C7DEC(boost::weak_ptr<CharInfo> owner,
-                                                                 float radius, int flags, int group,
-                                                                 u16 arg5, const Vector3 &center) {
+boost::shared_ptr<CharaColliBase> CharaColliManager::CreateSphere(boost::weak_ptr<CharInfo> owner,
+                                                                  float radius, int flags,
+                                                                  int group, u16 id,
+                                                                  const Vector3 &center) {
     UnkSphere_80035CEC sphere(center, radius);
     UnkRangeDesc_80037668 descs[2] = {{{0, 0}, 0, 0}};
     descs[0].shape.data = &sphere;
     descs[0].field_0x8 = flags;
-    descs[0].field_0xC = arg5;
-    return CharaColliManagerSingleton::Instance()->fn_800C81F4(owner, descs, group, arg5);
-}
-
-boost::shared_ptr<CharaColliBase> CharaColliManager::fn_800C7D04(
-    const Vector3 &position, const Vector3 &halfExtents, const UnkRotation3 &rotation,
-    RotateOrder order, int flags, int group, u16 arg7, boost::weak_ptr<CharInfo> owner,
-    const Vector3 &center, const UnkRotation3 &shapeRotation, RotateOrder shapeOrder) {
-    UnkBox_8002DBC8 box(center, halfExtents, shapeRotation, shapeOrder);
-    UnkRangeDesc_80037668 descs[2] = {{{1, 0}, 0, 0}};
-    descs[0].shape.data = &box;
-    descs[0].field_0x8 = flags;
-    descs[0].field_0xC = arg7;
-    return CharaColliManagerSingleton::Instance()->fn_800C86A8(descs, position, rotation, order,
-                                                               group, arg7, owner);
+    descs[0].field_0xC = id;
+    return CharaColliManagerSingleton::Instance()->Create(owner, descs, group, id);
 }
 
 boost::shared_ptr<CharaColliBase>
-CharaColliManager::fn_800C7C34(boost::weak_ptr<CharInfo> owner, const Vector3 &halfExtents,
-                               int flags, int group, u16 arg5, const Vector3 &center,
-                               const UnkRotation3 &shapeRotation, RotateOrder shapeOrder) {
+CharaColliManager::CreateBox(const Vector3 &position, const Vector3 &halfExtents,
+                             const UnkRotation3 &rotation, RotateOrder order, int flags, int group,
+                             u16 id, boost::weak_ptr<CharInfo> owner, const Vector3 &center,
+                             const UnkRotation3 &shapeRotation, RotateOrder shapeOrder) {
     UnkBox_8002DBC8 box(center, halfExtents, shapeRotation, shapeOrder);
     UnkRangeDesc_80037668 descs[2] = {{{1, 0}, 0, 0}};
     descs[0].shape.data = &box;
     descs[0].field_0x8 = flags;
-    descs[0].field_0xC = arg5;
-    return CharaColliManagerSingleton::Instance()->fn_800C81F4(owner, descs, group, arg5);
+    descs[0].field_0xC = id;
+    return CharaColliManagerSingleton::Instance()->Create(descs, position, rotation, order, group,
+                                                          id, owner);
 }
 
-boost::shared_ptr<CharaColliBase> CharaColliManager::fn_800C7B4C(
+boost::shared_ptr<CharaColliBase>
+CharaColliManager::CreateBox(boost::weak_ptr<CharInfo> owner, const Vector3 &halfExtents, int flags,
+                             int group, u16 id, const Vector3 &center,
+                             const UnkRotation3 &shapeRotation, RotateOrder shapeOrder) {
+    UnkBox_8002DBC8 box(center, halfExtents, shapeRotation, shapeOrder);
+    UnkRangeDesc_80037668 descs[2] = {{{1, 0}, 0, 0}};
+    descs[0].shape.data = &box;
+    descs[0].field_0x8 = flags;
+    descs[0].field_0xC = id;
+    return CharaColliManagerSingleton::Instance()->Create(owner, descs, group, id);
+}
+
+boost::shared_ptr<CharaColliBase> CharaColliManager::CreateCylinder(
     const Vector3 &position, const UnkRotation3 &rotation, RotateOrder order, int flags, int group,
-    u16 arg6, boost::weak_ptr<CharInfo> owner, const Vector3 &center,
+    u16 id, boost::weak_ptr<CharInfo> owner, const Vector3 &center,
     const UnkRotation3 &shapeRotation, RotateOrder shapeOrder, float halfLength, float radius) {
     UnkCylinder_80034854 cylinder(center, shapeRotation, shapeOrder, halfLength, radius);
     UnkRangeDesc_80037668 descs[2] = {{{3, 0}, 0, 0}};
     descs[0].shape.data = &cylinder;
     descs[0].field_0x8 = flags;
-    descs[0].field_0xC = arg6;
-    return CharaColliManagerSingleton::Instance()->fn_800C86A8(descs, position, rotation, order,
-                                                               group, arg6, owner);
+    descs[0].field_0xC = id;
+    return CharaColliManagerSingleton::Instance()->Create(descs, position, rotation, order, group,
+                                                          id, owner);
 }
 
 boost::shared_ptr<CharaColliBase>
-CharaColliManager::fn_800C7A84(boost::weak_ptr<CharInfo> owner, float halfLength, float radius,
-                               int flags, int group, u16 arg6, const Vector3 &center,
-                               const UnkRotation3 &shapeRotation, RotateOrder shapeOrder) {
+CharaColliManager::CreateCylinder(boost::weak_ptr<CharInfo> owner, float halfLength, float radius,
+                                  int flags, int group, u16 id, const Vector3 &center,
+                                  const UnkRotation3 &shapeRotation, RotateOrder shapeOrder) {
     UnkCylinder_80034854 cylinder(center, shapeRotation, shapeOrder, halfLength, radius);
     UnkRangeDesc_80037668 descs[2] = {{{3, 0}, 0, 0}};
     descs[0].shape.data = &cylinder;
     descs[0].field_0x8 = flags;
-    descs[0].field_0xC = arg6;
-    return CharaColliManagerSingleton::Instance()->fn_800C81F4(owner, descs, group, arg6);
+    descs[0].field_0xC = id;
+    return CharaColliManagerSingleton::Instance()->Create(owner, descs, group, id);
 }
 
-boost::shared_ptr<CharaColliBase> CharaColliManager::fn_800C799C(
+boost::shared_ptr<CharaColliBase> CharaColliManager::CreateCapsule(
     const Vector3 &position, const UnkRotation3 &rotation, RotateOrder order, int flags, int group,
-    u16 arg6, boost::weak_ptr<CharInfo> owner, const Vector3 &center,
+    u16 id, boost::weak_ptr<CharInfo> owner, const Vector3 &center,
     const UnkRotation3 &shapeRotation, RotateOrder shapeOrder, float halfLength, float radius) {
     UnkCapsule_80030A5C capsule(center, shapeRotation, shapeOrder, halfLength, radius);
     UnkRangeDesc_80037668 descs[2] = {{{2, 0}, 0, 0}};
     descs[0].shape.data = &capsule;
     descs[0].field_0x8 = flags;
-    descs[0].field_0xC = arg6;
-    return CharaColliManagerSingleton::Instance()->fn_800C86A8(descs, position, rotation, order,
-                                                               group, arg6, owner);
+    descs[0].field_0xC = id;
+    return CharaColliManagerSingleton::Instance()->Create(descs, position, rotation, order, group,
+                                                          id, owner);
 }
 
 boost::shared_ptr<CharaColliBase>
-CharaColliManager::fn_800C78D4(boost::weak_ptr<CharInfo> owner, int flags, int group, u16 arg5,
-                               const Vector3 &center, const UnkRotation3 &shapeRotation,
-                               RotateOrder shapeOrder, float halfLength, float radius) {
+CharaColliManager::CreateCapsule(boost::weak_ptr<CharInfo> owner, int flags, int group, u16 id,
+                                 const Vector3 &center, const UnkRotation3 &shapeRotation,
+                                 RotateOrder shapeOrder, float halfLength, float radius) {
     UnkCapsule_80030A5C capsule(center, shapeRotation, shapeOrder, halfLength, radius);
     /* One capsule shape and the end of the list. */
     UnkRangeDesc_80037668 descs[2] = {{{2, 0}, 0, 0}};
     descs[0].shape.data = &capsule;
     descs[0].field_0x8 = flags;
-    descs[0].field_0xC = arg5;
-    return CharaColliManagerSingleton::Instance()->fn_800C81F4(owner, descs, group, arg5);
+    descs[0].field_0xC = id;
+    return CharaColliManagerSingleton::Instance()->Create(owner, descs, group, id);
 }
 
-void CharaColliManager::fn_800C78B0(boost::shared_ptr<CharaColliBase> *probe) {
-    probe->reset();
+void CharaColliManager::Release(boost::shared_ptr<CharaColliBase> *collision) {
+    collision->reset();
 }
 
-void CharaColliManager::fn_800C76C0(u32 count) {
+void CharaColliManager::SetGroupCount(u32 count) {
     if (m_groupCount != count) {
         m_groupCount = count;
         m_groupTable = BitTable(count, count, false);
@@ -214,10 +213,10 @@ void CharaColliManager::fn_800C76C0(u32 count) {
     }
 }
 
-void CharaColliManager::fn_800C74F8(CollisionResultList *hits, CollisionResult *node) {
+void CharaColliManager::InsertResult(CollisionResultList *hits, CollisionResult *result) {
     UnkProbeIterator_80027374 it = hits->Begin();
     UnkProbeIterator_80027374 next;
-    boost::shared_ptr<CharaColliBase> object = node->GetTarget().lock();
+    boost::shared_ptr<CharaColliBase> object = result->GetTarget().lock();
     if (!object) {
         return;
     }
@@ -230,18 +229,18 @@ void CharaColliManager::fn_800C74F8(CollisionResultList *hits, CollisionResult *
             continue;
         }
         if (target.get() > object.get()) {
-            hits->Insert(it, node);
+            hits->Insert(it, result);
             return;
         } else if (target.get() == object.get()) {
-            hits->Insert(it, node);
+            hits->Insert(it, result);
             hits->Erase(it);
             return;
         }
     }
-    hits->PushBack(node);
+    hits->PushBack(result);
 }
 
-void CharaColliManager::fn_800C73F0(CollisionResultList *hits, CharaColliBase *probe) {
+void CharaColliManager::RemoveResult(CollisionResultList *hits, CharaColliBase *collision) {
     UnkProbeIterator_80027374 it = hits->Begin();
     UnkProbeIterator_80027374 next;
     for (; it != hits->End(); it = next) {
@@ -252,22 +251,20 @@ void CharaColliManager::fn_800C73F0(CollisionResultList *hits, CharaColliBase *p
             hits->Erase(it);
             continue;
         }
-        if (target.get() == probe) {
+        if (target.get() == collision) {
             hits->Erase(it);
             return;
         }
     }
 }
 
-/* Tests every pair of active probes whose groups collide, once per frame (behaviour inferred), and
- * keeps both probes' result lists and the attack callbacks up to date. */
-void CharaColliManager::fn_800C6C80() {
+void CharaColliManager::Update() {
     CharaColliWeakListIterator it;
-    CharaColliWeakListIterator other;
+    CharaColliWeakListIterator otherIt;
     CharaColliWeakListIterator next;
     CharaColliWeakListIterator otherNext;
-    UnkProbeIterator_80027374 hit;
-    UnkProbeIterator_80027374 hitNext;
+    UnkProbeIterator_80027374 resultIt;
+    UnkProbeIterator_80027374 resultNext;
 
     for (int i = 0; i < m_groupCount; i++) {
         int j;
@@ -284,16 +281,16 @@ void CharaColliManager::fn_800C6C80() {
                 it = next;
                 continue;
             }
-            CharaColliBase *probe = target.lock().get();
+            CharaColliBase *collision = target.lock().get();
             it++;
-            if (!probe->field_0x2A && !probe->field_0x2B) {
+            if (!collision->field_0x2A && !collision->field_0x2B) {
                 continue;
             }
 
-            CollisionResultList *hits = probe->GetHits();
-            hit = hits->Begin();
-            /* Pair the probe with the probes after it in its own group, then with the probes of
-             * the later groups that its group collides with. */
+            CollisionResultList *hits = collision->GetHits();
+            resultIt = hits->Begin();
+            /* Pair the object with those after it in its own group, then with those of the later
+             * groups that its group collides with. */
             j = i;
             if (it == m_groups[i].End()) {
                 j = i + 1;
@@ -303,127 +300,127 @@ void CharaColliManager::fn_800C6C80() {
                     continue;
                 }
                 if (j == i) {
-                    other = it;
+                    otherIt = it;
                 } else {
-                    other = m_groups[j].Begin();
+                    otherIt = m_groups[j].Begin();
                 }
-                while (other != m_groups[j].End()) {
-                    boost::weak_ptr<CharaColliBase> otherTarget(*other);
+                while (otherIt != m_groups[j].End()) {
+                    boost::weak_ptr<CharaColliBase> otherTarget(*otherIt);
                     if (otherTarget.expired()) {
-                        otherNext = other;
+                        otherNext = otherIt;
                         otherNext++;
-                        m_groups[j].Erase(other);
-                        other = otherNext;
+                        m_groups[j].Erase(otherIt);
+                        otherIt = otherNext;
                         continue;
                     }
-                    CharaColliBase *otherProbe = otherTarget.lock().get();
-                    other++;
-                    if (!otherProbe->field_0x2A && !otherProbe->field_0x2B) {
+                    CharaColliBase *other = otherTarget.lock().get();
+                    otherIt++;
+                    if (!other->field_0x2A && !other->field_0x2B) {
                         continue;
                     }
                     if (!updated) {
-                        probe->UnkSlot29();
+                        collision->UnkSlot29();
                         updated = true;
                     }
-                    otherProbe->UnkSlot29();
+                    other->UnkSlot29();
 
-                    /* Find the result the probe already holds for the other probe, dropping
-                     * results whose probe no longer exists. */
+                    /* Find the result that the object already has for the other one, dropping
+                     * results whose object no longer exists. */
                     bool held = false;
-                    for (hit = hits->Begin(); hit != hits->End(); hit = hitNext) {
-                        hitNext = hit;
-                        hitNext++;
-                        CollisionResult *node = *hit;
-                        boost::shared_ptr<CharaColliBase> holder = node->GetTarget().lock();
+                    for (resultIt = hits->Begin(); resultIt != hits->End(); resultIt = resultNext) {
+                        resultNext = resultIt;
+                        resultNext++;
+                        CollisionResult *result = *resultIt;
+                        boost::shared_ptr<CharaColliBase> holder = result->GetTarget().lock();
                         if (!holder) {
-                            hits->Erase(hit);
+                            hits->Erase(resultIt);
                             continue;
                         }
-                        if (holder.get() == otherProbe) {
+                        if (holder.get() == other) {
                             held = true;
-                            if (!probe->field_0x29 && !otherProbe->field_0x29 &&
-                                probe->field_0x2A && otherProbe->field_0x2A) {
-                                fn_800C6664(probe, otherProbe, node, 0, 0);
+                            if (!collision->field_0x29 && !other->field_0x29 &&
+                                collision->field_0x2A && other->field_0x2A) {
+                                RunAttackCallbacks(collision, other, result, 0, 0);
                             }
                             break;
                         }
                     }
 
-                    CollisionResultList *otherHits = otherProbe->GetHits();
-                    if ((!probe->field_0x2A && probe->field_0x2B) ||
-                        (!otherProbe->field_0x2A && otherProbe->field_0x2B)) {
+                    CollisionResultList *otherHits = other->GetHits();
+                    if ((!collision->field_0x2A && collision->field_0x2B) ||
+                        (!other->field_0x2A && other->field_0x2B)) {
                         if (held) {
-                            hits->Erase(hit);
-                            fn_800C73F0(otherHits, probe);
+                            hits->Erase(resultIt);
+                            RemoveResult(otherHits, collision);
                         }
                         continue;
                     }
-                    if (!probe->field_0x29 && !otherProbe->field_0x29) {
+                    if (!collision->field_0x29 && !other->field_0x29) {
                         continue;
                     }
 
-                    if (!DoSpheresOverlap(probe, otherProbe)) {
+                    if (!DoSpheresOverlap(collision, other)) {
                         if (held) {
-                            hits->Erase(hit);
-                            fn_800C73F0(otherHits, probe);
+                            hits->Erase(resultIt);
+                            RemoveResult(otherHits, collision);
                         }
                         continue;
                     }
 
                     Range::RangeBase *range = 0;
                     Range::RangeBase *otherRange = 0;
-                    UnkProbeHit_8001E9BC *probeHit = 0;
+                    UnkProbeHit_8001E9BC *hit = 0;
                     UnkProbeHit_8001E9BC *otherHit = 0;
-                    if (probe->UnkSlot30(otherProbe, &range, &otherRange, &probeHit, &otherHit)) {
-                        CollisionResult *node =
-                            new CollisionResult(otherTarget, otherRange, probeHit, range);
-                        CollisionResult *otherNode =
+                    if (collision->UnkSlot30(other, &range, &otherRange, &hit, &otherHit)) {
+                        CollisionResult *result =
+                            new CollisionResult(otherTarget, otherRange, hit, range);
+                        CollisionResult *otherResult =
                             new CollisionResult(target, range, otherHit, otherRange);
                         if (held) {
-                            hits->Insert(hit, node);
-                            hits->Erase(hit);
+                            hits->Insert(resultIt, result);
+                            hits->Erase(resultIt);
                         } else {
-                            fn_800C74F8(hits, node);
+                            InsertResult(hits, result);
                         }
-                        fn_800C74F8(otherHits, otherNode);
-                        fn_800C6664(probe, otherProbe, node, otherNode, 0);
+                        InsertResult(otherHits, otherResult);
+                        RunAttackCallbacks(collision, other, result, otherResult, 0);
                     } else if (held) {
-                        hits->Erase(hit);
-                        fn_800C73F0(otherHits, probe);
+                        hits->Erase(resultIt);
+                        RemoveResult(otherHits, collision);
                     }
                 }
             }
-            probe->field_0x29 = 0;
-            probe->field_0x2B = probe->field_0x2A;
+            collision->field_0x29 = 0;
+            collision->field_0x2B = collision->field_0x2A;
         }
     }
 }
 
-Vector3 CharaColliManager::fn_800C6BF8(const CollisionResult *node) {
-    if (node == 0) {
+Vector3 CharaColliManager::GetHitPoint(const CollisionResult *result) {
+    if (result == 0) {
         return g_zeroVector;
     }
-    if (node->GetHit() != 0) {
-        return node->GetHit()->GetPoint();
+    if (result->GetHit() != 0) {
+        return result->GetHit()->GetPoint();
     }
-    if (node->field_0xC != 0) {
-        return node->field_0xC->field_0x4;
+    if (result->field_0xC != 0) {
+        return result->field_0xC->field_0x4;
     }
     return g_zeroVector;
 }
 
-Vector3 CharaColliManager::fn_800C6B84(const CollisionResult *node) {
-    if (node == 0) {
+Vector3 CharaColliManager::GetHitNormal(const CollisionResult *result) {
+    if (result == 0) {
         return g_zeroVector;
     }
-    if (node->GetHit() != 0) {
-        return node->GetHit()->GetNormal();
+    if (result->GetHit() != 0) {
+        return result->GetHit()->GetNormal();
     }
     return Vector3(0.0f, 1.0f, 0.0f);
 }
 
-CollisionResult *CharaColliManager::fn_800C6AA0(CharaColliBase *probe, CharaColliBase *other) {
-    CollisionResultList &hits = probe->hits;
+CollisionResult *CharaColliManager::FindResult(CharaColliBase *collision, CharaColliBase *other) {
+    CollisionResultList &hits = collision->hits;
     UnkProbeIterator_80027374 it;
     it = hits.Begin();
     for (; it != hits.End(); it++) {
@@ -438,157 +435,164 @@ CollisionResult *CharaColliManager::fn_800C6AA0(CharaColliBase *probe, CharaColl
     return 0;
 }
 
-void CharaColliManager::fn_800C6664(CharaColliBase *probe, CharaColliBase *target,
-                                    CollisionResult *node, CollisionResult *reverse,
-                                    void *payload) {
+void CharaColliManager::RunAttackCallbacks(CharaColliBase *first, CharaColliBase *second,
+                                           CollisionResult *firstResult,
+                                           CollisionResult *secondResult, void *payload) {
     if (g_gameState.currentStage.IsStopped()) {
         return;
     }
-    /* As in fn_800C6220, both probes must be CharaColliBaseCharInfo objects: GetAttack reads 0x38
+    /* As in the function below, both must be CharaColliBaseCharInfo objects: GetAttack reads 0x38
      * of each cast result before the null tests below. */
-    CharaColliBaseCharInfo *probeColli = dynamic_cast<CharaColliBaseCharInfo *>(probe);
-    CharaColliBaseCharInfo *targetColli = dynamic_cast<CharaColliBaseCharInfo *>(target);
-    if (probeColli->GetAttack().expired() || targetColli->GetAttack().expired()) {
+    CharaColliBaseCharInfo *firstColli = dynamic_cast<CharaColliBaseCharInfo *>(first);
+    CharaColliBaseCharInfo *secondColli = dynamic_cast<CharaColliBaseCharInfo *>(second);
+    if (firstColli->GetAttack().expired() || secondColli->GetAttack().expired()) {
         return;
     }
 
-    boost::shared_ptr<CharaColliAttack> probeAttack = probeColli->GetAttack().lock();
-    CharaColliAttack *attacker = probeAttack.get();
-    boost::shared_ptr<CharaColliAttack> targetAttack = targetColli->GetAttack().lock();
-    CharaColliAttack *defender = targetAttack.get();
-    if (probeColli != 0 && attacker != 0 && targetColli != 0 && defender != 0) {
+    boost::shared_ptr<CharaColliAttack> firstLocked = firstColli->GetAttack().lock();
+    CharaColliAttack *firstAttack = firstLocked.get();
+    boost::shared_ptr<CharaColliAttack> secondLocked = secondColli->GetAttack().lock();
+    CharaColliAttack *secondAttack = secondLocked.get();
+    if (firstColli != 0 && firstAttack != 0 && secondColli != 0 && secondAttack != 0) {
         AttackCallbackParam param;
-        /* The probe's attack object hits the target's. */
-        if (attacker->field_0x54 && defender->field_0x55 &&
-            !attacker->HasHit(targetColli->GetAttack()) && !attacker->field_0x10.IsEmpty() &&
-            !defender->field_0x1C.IsEmpty() && attacker->field_0x38 > defender->field_0x3C) {
-            param.m_damage = attacker->field_0x34;
-            param.field_0x0 = probeAttack;
-            param.field_0x8 = targetAttack;
-            param.field_0x10 = node->field_0x8;
-            /* fn_800C6AA0 returns 0 when target's hit list has no result for probe, and
-             * reverse->field_0x8 is read unchecked: target's list must hold that result. */
-            if (reverse == 0) {
-                reverse = fn_800C6AA0(target, probe);
+        /* first hits second. */
+        if (firstAttack->field_0x54 && secondAttack->field_0x55 &&
+            !firstAttack->HasHit(secondColli->GetAttack()) && !firstAttack->field_0x10.IsEmpty() &&
+            !secondAttack->field_0x1C.IsEmpty() &&
+            firstAttack->field_0x38 > secondAttack->field_0x3C) {
+            param.m_damage = firstAttack->field_0x34;
+            param.field_0x0 = firstLocked;
+            param.field_0x8 = secondLocked;
+            param.field_0x10 = firstResult->field_0x8;
+            /* FindResult returns null when second has no result for first, and the result is read
+             * unchecked: it must exist. */
+            if (secondResult == 0) {
+                secondResult = FindResult(second, first);
             }
-            param.field_0x14 = reverse->field_0x8;
-            param.field_0x18 = fn_800C6BF8(node);
-            param.field_0x24 = fn_800C6B84(node);
+            param.field_0x14 = secondResult->field_0x8;
+            param.field_0x18 = GetHitPoint(firstResult);
+            param.field_0x24 = GetHitNormal(firstResult);
             param.field_0x30 = 0;
             param.field_0x58 = payload;
-            attacker->field_0x10(param);
+            firstAttack->field_0x10(param);
             if (!param.field_0x30) {
-                defender->field_0x1C(param);
+                secondAttack->field_0x1C(param);
             }
             if (!param.field_0x30) {
-                attacker->field_0x28(param);
+                firstAttack->field_0x28(param);
             }
         }
-        /* The target's attack object hits the probe's, seen from the target's result. */
-        if (attacker->field_0x55 && defender->field_0x54 &&
-            !defender->HasHit(probeColli->GetAttack()) && !defender->field_0x10.IsEmpty() &&
-            !attacker->field_0x1C.IsEmpty() && attacker->field_0x3C < defender->field_0x38) {
-            param.m_damage = defender->field_0x34;
-            param.field_0x0 = targetAttack;
-            param.field_0x8 = probeAttack;
-            param.field_0x10 = node->field_0x8;
-            /* Same requirement as above: target's hit list must hold a result for probe. */
-            if (reverse == 0) {
-                reverse = fn_800C6AA0(target, probe);
+        /* second hits first, seen from second's result. The original stores the two ranges as
+         * above, although the attacker is second here: field_0x10, the attacker's range, gets
+         * first's range and field_0x14 second's. */
+        if (firstAttack->field_0x55 && secondAttack->field_0x54 &&
+            !secondAttack->HasHit(firstColli->GetAttack()) && !secondAttack->field_0x10.IsEmpty() &&
+            !firstAttack->field_0x1C.IsEmpty() &&
+            firstAttack->field_0x3C < secondAttack->field_0x38) {
+            param.m_damage = secondAttack->field_0x34;
+            param.field_0x0 = secondLocked;
+            param.field_0x8 = firstLocked;
+            param.field_0x10 = firstResult->field_0x8;
+            /* The same requirement as above: second must have a result for first. */
+            if (secondResult == 0) {
+                secondResult = FindResult(second, first);
             }
-            param.field_0x14 = reverse->field_0x8;
-            param.field_0x18 = fn_800C6BF8(reverse);
-            param.field_0x24 = fn_800C6B84(reverse);
+            param.field_0x14 = secondResult->field_0x8;
+            param.field_0x18 = GetHitPoint(secondResult);
+            param.field_0x24 = GetHitNormal(secondResult);
             param.field_0x30 = 0;
             param.field_0x58 = payload;
-            defender->field_0x10(param);
+            secondAttack->field_0x10(param);
             if (!param.field_0x30) {
-                attacker->field_0x1C(param);
+                firstAttack->field_0x1C(param);
             }
             if (!param.field_0x30) {
-                defender->field_0x28(param);
+                secondAttack->field_0x28(param);
             }
         }
     }
 }
 
-void CharaColliManager::fn_800C6220(boost::weak_ptr<CharaColliAttack> attack,
-                                    CharaColliBase *target, CollisionResult *node, void *payload) {
+void CharaColliManager::RunAttackCallbacks(boost::weak_ptr<CharaColliAttack> attack,
+                                           CharaColliBase *target, CollisionResult *result,
+                                           void *payload) {
     if (g_gameState.currentStage.IsStopped()) {
         return;
     }
     if (attack.expired()) {
         return;
     }
-    CharaColliAttack *attacker = attack.lock().get();
-    if (attacker == 0) {
+    CharaColliAttack *ownAttack = attack.lock().get();
+    if (ownAttack == 0) {
         return;
     }
 
-    /* GetAttack reads the attack pointer at 0x38 of colli before the null test below, so target
-     * must be a CharaColliBaseCharInfo; the test does not protect that read. The five classes that
-     * this file creates all derive from it, and any object added elsewhere must as well. */
-    CharaColliBaseCharInfo *colli = dynamic_cast<CharaColliBaseCharInfo *>(target);
-    boost::shared_ptr<CharaColliAttack> defending = colli->GetAttack().lock();
-    CharaColliAttack *defender = defending.get();
-    if (colli != 0 && defender != 0) {
+    /* GetAttack reads the attack pointer at 0x38 of targetColli before the null test below, so
+     * target must be a CharaColliBaseCharInfo; the test does not protect that read. The five
+     * classes that this file creates all derive from it, and any object added elsewhere must as
+     * well. */
+    CharaColliBaseCharInfo *targetColli = dynamic_cast<CharaColliBaseCharInfo *>(target);
+    boost::shared_ptr<CharaColliAttack> targetLocked = targetColli->GetAttack().lock();
+    CharaColliAttack *targetAttack = targetLocked.get();
+    if (targetColli != 0 && targetAttack != 0) {
         AttackCallbackParam param;
-        /* The attacker hits the target's attack object. */
-        if (attacker->field_0x54 && defender->field_0x55 && !attacker->HasHit(colli->GetAttack()) &&
-            !attacker->field_0x10.IsEmpty() && !defender->field_0x1C.IsEmpty() &&
-            attacker->field_0x38 > defender->field_0x3C) {
-            param.m_damage = attacker->field_0x34;
+        /* attack hits the target. Its own range (field_0x10) is not known and stays unset. */
+        if (ownAttack->field_0x54 && targetAttack->field_0x55 &&
+            !ownAttack->HasHit(targetColli->GetAttack()) && !ownAttack->field_0x10.IsEmpty() &&
+            !targetAttack->field_0x1C.IsEmpty() &&
+            ownAttack->field_0x38 > targetAttack->field_0x3C) {
+            param.m_damage = ownAttack->field_0x34;
             param.field_0x0 = attack;
-            param.field_0x8 = defending;
-            param.field_0x14 = node->field_0xC;
-            param.field_0x18 = fn_800C6BF8(node);
-            param.field_0x24 = fn_800C6B84(node);
+            param.field_0x8 = targetLocked;
+            param.field_0x14 = result->field_0xC;
+            param.field_0x18 = GetHitPoint(result);
+            param.field_0x24 = GetHitNormal(result);
             param.field_0x30 = 0;
             param.field_0x58 = payload;
-            attacker->field_0x10(param);
+            ownAttack->field_0x10(param);
             if (!param.field_0x30) {
-                defender->field_0x1C(param);
+                targetAttack->field_0x1C(param);
             }
             if (!param.field_0x30) {
-                attacker->field_0x28(param);
+                ownAttack->field_0x28(param);
             }
         }
-        /* The target's attack object hits the attacker. The point and normal are not refreshed. */
-        if (attacker->field_0x55 && defender->field_0x54 && !defender->HasHit(attack) &&
-            !defender->field_0x10.IsEmpty() && !attacker->field_0x1C.IsEmpty() &&
-            attacker->field_0x3C < defender->field_0x38) {
-            param.m_damage = defender->field_0x34;
-            param.field_0x0 = defending;
+        /* The target's attack hits the object of attack. The range of the object that is hit
+         * (field_0x14), the point and the normal stay as they are. */
+        if (ownAttack->field_0x55 && targetAttack->field_0x54 && !targetAttack->HasHit(attack) &&
+            !targetAttack->field_0x10.IsEmpty() && !ownAttack->field_0x1C.IsEmpty() &&
+            ownAttack->field_0x3C < targetAttack->field_0x38) {
+            param.m_damage = targetAttack->field_0x34;
+            param.field_0x0 = targetLocked;
             param.field_0x8 = attack;
-            param.field_0x10 = node->field_0xC;
+            param.field_0x10 = result->field_0xC;
             param.field_0x30 = 0;
             param.field_0x58 = payload;
-            defender->field_0x10(param);
+            targetAttack->field_0x10(param);
             if (!param.field_0x30) {
-                attacker->field_0x1C(param);
+                ownAttack->field_0x1C(param);
             }
             if (!param.field_0x30) {
-                defender->field_0x28(param);
+                targetAttack->field_0x28(param);
             }
         }
     }
 }
 
-bool CharaColliManager::fn_800C6174(const Line *segment, boost::weak_ptr<CharaColliBase> probe,
-                                    UnkProbeHitPart_8001E9E8 *info) {
+bool CharaColliManager::IsHit(const Line *segment, boost::weak_ptr<CharaColliBase> collision,
+                              UnkProbeHitPart_8001E9E8 *info) {
     CharaColliBase *object;
-    if (probe.expired() || (object = probe.lock().get()) == 0) {
+    if (collision.expired() || (object = collision.lock().get()) == 0) {
         return false;
     }
     object->UnkSlot29();
     return object->UnkSlot22(segment, info, 0, 0) != 0;
 }
 
-CollisionResultList *CharaColliManager::fn_800C5D74(const Line *segment, u32 group, bool withHit,
-                                                    CollisionResultList *hits,
-                                                    UnkProbePredicate predicate,
-                                                    std::intptr_t context,
-                                                    boost::weak_ptr<CharaColliAttack> attack) {
+CollisionResultList *CharaColliManager::FindHits(const Line *segment, u32 group, bool withHit,
+                                                 CollisionResultList *hits,
+                                                 UnkProbePredicate predicate, std::intptr_t context,
+                                                 boost::weak_ptr<CharaColliAttack> attack) {
     for (int i = 0; i < m_groupCount; i++) {
         if (m_groups[i].m_count == 0 || !m_groupTable.fn_80039CA0(group, i)) {
             continue;
@@ -604,42 +608,42 @@ CollisionResultList *CharaColliManager::fn_800C5D74(const Line *segment, u32 gro
                 it = next;
                 continue;
             }
-            CharaColliBase *probe = target.lock().get();
+            CharaColliBase *collision = target.lock().get();
             it++;
-            if (!probe->field_0x2A) {
+            if (!collision->field_0x2A) {
                 continue;
             }
             if (withHit) {
                 UnkProbeHitPart_8001E9E8 info;
-                Range::RangeBase *range = probe->UnkSlot22(segment, &info, predicate, context);
+                Range::RangeBase *range = collision->UnkSlot22(segment, &info, predicate, context);
                 if (range != 0) {
                     UnkProbeHit_8001E9BC *hit = new UnkProbeHit_8001E9BC(range, info);
-                    CollisionResult *node = new CollisionResult(target, range, hit, 0);
+                    CollisionResult *result = new CollisionResult(target, range, hit, 0);
                     if (hits == 0) {
                         hits = new CollisionResultList();
                     }
                     if (!attack.expired()) {
                         CharaColliAttack *attacker = attack.lock().get();
                         if (attacker != 0) {
-                            fn_800C6220(attack, probe, node, 0);
+                            RunAttackCallbacks(attack, collision, result, 0);
                         }
                     }
-                    hits->InsertByDistance(node);
+                    hits->InsertByDistance(result);
                 }
             } else {
-                Range::RangeBase *range = probe->UnkSlot22(segment, 0, 0, 0);
+                Range::RangeBase *range = collision->UnkSlot22(segment, 0, 0, 0);
                 if (range != 0) {
-                    CollisionResult *node = new CollisionResult(target, range, 0, 0);
+                    CollisionResult *result = new CollisionResult(target, range, 0, 0);
                     if (hits == 0) {
                         hits = new CollisionResultList();
                     }
                     if (!attack.expired()) {
                         CharaColliAttack *attacker = attack.lock().get();
                         if (attacker != 0) {
-                            fn_800C6220(attack, probe, node, 0);
+                            RunAttackCallbacks(attack, collision, result, 0);
                         }
                     }
-                    hits->PushFront(node);
+                    hits->PushFront(result);
                 }
             }
         }
@@ -647,9 +651,10 @@ CollisionResultList *CharaColliManager::fn_800C5D74(const Line *segment, u32 gro
     return hits;
 }
 
-CollisionResult *CharaColliManager::fn_800C5938(const Line *segment, u32 group, bool withHit,
-                                                UnkProbePredicate predicate, std::intptr_t context,
-                                                boost::weak_ptr<CharaColliAttack> attack) {
+CollisionResult *CharaColliManager::FindNearestHit(const Line *segment, u32 group, bool withHit,
+                                                   UnkProbePredicate predicate,
+                                                   std::intptr_t context,
+                                                   boost::weak_ptr<CharaColliAttack> attack) {
     CollisionResult *result = 0;
     boost::shared_ptr<CharaColliBase> nearest;
     int i;
@@ -673,14 +678,14 @@ CollisionResult *CharaColliManager::fn_800C5938(const Line *segment, u32 group, 
                 it = next;
                 continue;
             }
-            CharaColliBase *probe = target.lock().get();
+            CharaColliBase *collision = target.lock().get();
             it++;
-            if (!probe->field_0x2A) {
+            if (!collision->field_0x2A) {
                 continue;
             }
             if (withHit) {
                 UnkProbeHitPart_8001E9E8 info;
-                Range::RangeBase *range = probe->UnkSlot22(&ray, &info, predicate, context);
+                Range::RangeBase *range = collision->UnkSlot22(&ray, &info, predicate, context);
                 if (range != 0) {
                     nearestRange = range;
                     nearest = target.lock();
@@ -692,7 +697,7 @@ CollisionResult *CharaColliManager::fn_800C5938(const Line *segment, u32 group, 
                     }
                 }
             } else {
-                Range::RangeBase *range = probe->UnkSlot22(&ray, 0, 0, 0);
+                Range::RangeBase *range = collision->UnkSlot22(&ray, 0, 0, 0);
                 if (range != 0) {
                     nearestRange = range;
                     nearest = target.lock();
@@ -711,18 +716,18 @@ CollisionResult *CharaColliManager::fn_800C5938(const Line *segment, u32 group, 
         if (!attack.expired()) {
             CharaColliAttack *attacker = attack.lock().get();
             if (attacker != 0) {
-                fn_800C6220(attack, nearest.get(), result, 0);
+                RunAttackCallbacks(attack, nearest.get(), result, 0);
             }
         }
     }
     return result;
 }
 
-bool CharaColliManager::fn_800C5878(const UnkSphere_80021C04 *sphere,
-                                    boost::weak_ptr<CharaColliBase> probe,
-                                    UnkProbeHitPart_8001E9E8 *info) {
+bool CharaColliManager::IsHit(const UnkSphere_80021C04 *sphere,
+                              boost::weak_ptr<CharaColliBase> collision,
+                              UnkProbeHitPart_8001E9E8 *info) {
     CharaColliBase *object;
-    if (probe.expired() || (object = probe.lock().get()) == 0) {
+    if (collision.expired() || (object = collision.lock().get()) == 0) {
         return false;
     }
     if (!object->field_0x2A) {
@@ -732,11 +737,10 @@ bool CharaColliManager::fn_800C5878(const UnkSphere_80021C04 *sphere,
     return object->UnkSlot24(sphere, info, 0, 0) != 0;
 }
 
-CollisionResultList *CharaColliManager::fn_800C5478(const UnkSphere_80021C04 *sphere, u32 group,
-                                                    bool withHit, CollisionResultList *hits,
-                                                    UnkProbePredicate predicate,
-                                                    std::intptr_t context,
-                                                    boost::weak_ptr<CharaColliAttack> attack) {
+CollisionResultList *CharaColliManager::FindHits(const UnkSphere_80021C04 *sphere, u32 group,
+                                                 bool withHit, CollisionResultList *hits,
+                                                 UnkProbePredicate predicate, std::intptr_t context,
+                                                 boost::weak_ptr<CharaColliAttack> attack) {
     for (int i = 0; i < m_groupCount; i++) {
         if (m_groups[i].m_count == 0 || !m_groupTable.fn_80039CA0(group, i)) {
             continue;
@@ -752,42 +756,42 @@ CollisionResultList *CharaColliManager::fn_800C5478(const UnkSphere_80021C04 *sp
                 it = next;
                 continue;
             }
-            CharaColliBase *probe = target.lock().get();
+            CharaColliBase *collision = target.lock().get();
             it++;
-            if (!probe->field_0x2A) {
+            if (!collision->field_0x2A) {
                 continue;
             }
             if (withHit) {
                 UnkProbeHitPart_8001E9E8 info;
-                Range::RangeBase *range = probe->UnkSlot24(sphere, &info, predicate, context);
+                Range::RangeBase *range = collision->UnkSlot24(sphere, &info, predicate, context);
                 if (range != 0) {
                     UnkProbeHit_8001E9BC *hit = new UnkProbeHit_8001E9BC(range, info);
-                    CollisionResult *node = new CollisionResult(target, range, hit, 0);
+                    CollisionResult *result = new CollisionResult(target, range, hit, 0);
                     if (hits == 0) {
                         hits = new CollisionResultList();
                     }
                     if (!attack.expired()) {
                         CharaColliAttack *attacker = attack.lock().get();
                         if (attacker != 0) {
-                            fn_800C6220(attack, probe, node, 0);
+                            RunAttackCallbacks(attack, collision, result, 0);
                         }
                     }
-                    hits->InsertByDistance(node);
+                    hits->InsertByDistance(result);
                 }
             } else {
-                Range::RangeBase *range = probe->UnkSlot24(sphere, 0, 0, 0);
+                Range::RangeBase *range = collision->UnkSlot24(sphere, 0, 0, 0);
                 if (range != 0) {
-                    CollisionResult *node = new CollisionResult(target, range, 0, 0);
+                    CollisionResult *result = new CollisionResult(target, range, 0, 0);
                     if (hits == 0) {
                         hits = new CollisionResultList();
                     }
                     if (!attack.expired()) {
                         CharaColliAttack *attacker = attack.lock().get();
                         if (attacker != 0) {
-                            fn_800C6220(attack, probe, node, 0);
+                            RunAttackCallbacks(attack, collision, result, 0);
                         }
                     }
-                    hits->PushFront(node);
+                    hits->PushFront(result);
                 }
             }
         }
@@ -795,13 +799,13 @@ CollisionResultList *CharaColliManager::fn_800C5478(const UnkSphere_80021C04 *sp
     return hits;
 }
 
-CollisionResultList *
-CharaColliManager::fn_800C4DE0(const UnkSphere_80021C04 *sphere, Vector3 *motion, u32 group,
-                               bool withHit, CollisionResultList *hits, UnkProbePredicate predicate,
-                               std::intptr_t context, boost::weak_ptr<CharaColliAttack> attack,
-                               CollisionResultList *previous) {
-    /* Once the sphere does not move, the probes are tested in place and only one result list is
-     * kept. A first result that already holds a type 1 hit starts that mode. */
+CollisionResultList *CharaColliManager::FindHitsAlongMotion(
+    const UnkSphere_80021C04 *sphere, Vector3 *motion, u32 group, bool withHit,
+    CollisionResultList *hits, UnkProbePredicate predicate, std::intptr_t context,
+    boost::weak_ptr<CharaColliAttack> attack, CollisionResultList *previous) {
+    /* Once the sphere does not move, the objects are tested in place. That is so from the start
+     * when the first of the given results has 1 in its field_0x34: the sphere already overlaps
+     * there. */
     bool stationary = false;
     if (hits != 0 && withHit) {
         UnkProbeIterator_80027374 first(hits->Begin());
@@ -826,13 +830,13 @@ CharaColliManager::fn_800C4DE0(const UnkSphere_80021C04 *sphere, Vector3 *motion
                 it = next;
                 continue;
             }
-            CharaColliBase *probe = target.lock().get();
+            CharaColliBase *collision = target.lock().get();
             it++;
-            if (!probe->field_0x2A) {
+            if (!collision->field_0x2A) {
                 continue;
             }
 
-            /* Skip the probes that the previous results already hold. */
+            /* Skip the objects that previous already holds. */
             if (previous != 0) {
                 bool found = false;
                 UnkProbeIterator_80027374 hit;
@@ -842,7 +846,7 @@ CharaColliManager::fn_800C4DE0(const UnkSphere_80021C04 *sphere, Vector3 *motion
                         continue;
                     }
                     boost::shared_ptr<CharaColliBase> held(hit.node->GetTarget());
-                    if (held.get() == probe) {
+                    if (held.get() == collision) {
                         found = true;
                         break;
                     }
@@ -856,9 +860,9 @@ CharaColliManager::fn_800C4DE0(const UnkSphere_80021C04 *sphere, Vector3 *motion
                 UnkProbeHitPart_8001E9E8 info;
                 Range::RangeBase *range;
                 if (stationary) {
-                    range = probe->UnkSlot24(sphere, &info, predicate, context);
+                    range = collision->UnkSlot24(sphere, &info, predicate, context);
                 } else {
-                    range = probe->UnkSlot25(sphere, motion, &info, predicate, context);
+                    range = collision->UnkSlot25(sphere, motion, &info, predicate, context);
                 }
                 if (range != 0) {
                     if (!stationary && motion->LengthSquared() == 0.0f) {
@@ -870,24 +874,24 @@ CharaColliManager::fn_800C4DE0(const UnkSphere_80021C04 *sphere, Vector3 *motion
                     }
                     UnkProbeHit_8001E9BC *hit =
                         new UnkProbeHit_8001E9BC(range, info, motion->LengthSquared());
-                    CollisionResult *node = new CollisionResult(target, range, hit, 0);
+                    CollisionResult *result = new CollisionResult(target, range, hit, 0);
                     if (hits == 0) {
                         hits = new CollisionResultList();
                     }
                     if (!attack.expired()) {
                         CharaColliAttack *attacker = attack.lock().get();
                         if (attacker != 0) {
-                            fn_800C6220(attack, probe, node, 0);
+                            RunAttackCallbacks(attack, collision, result, 0);
                         }
                     }
-                    hits->fn_80026BF4(node);
+                    hits->fn_80026BF4(result);
                 }
             } else {
                 Range::RangeBase *range;
                 if (stationary) {
-                    range = probe->UnkSlot24(sphere, 0, 0, 0);
+                    range = collision->UnkSlot24(sphere, 0, 0, 0);
                 } else {
-                    range = probe->UnkSlot25(sphere, motion, 0, 0, 0);
+                    range = collision->UnkSlot25(sphere, motion, 0, 0, 0);
                 }
                 if (range != 0) {
                     if (!stationary && motion->LengthSquared() == 0.0f) {
@@ -897,17 +901,17 @@ CharaColliManager::fn_800C4DE0(const UnkSphere_80021C04 *sphere, Vector3 *motion
                             hits = 0;
                         }
                     }
-                    CollisionResult *node = new CollisionResult(target, range, 0, 0);
+                    CollisionResult *result = new CollisionResult(target, range, 0, 0);
                     if (hits == 0) {
                         hits = new CollisionResultList();
                     }
                     if (!attack.expired()) {
                         CharaColliAttack *attacker = attack.lock().get();
                         if (attacker != 0) {
-                            fn_800C6220(attack, probe, node, 0);
+                            RunAttackCallbacks(attack, collision, result, 0);
                         }
                     }
-                    hits->PushFront(node);
+                    hits->PushFront(result);
                 }
             }
         }
@@ -915,28 +919,28 @@ CharaColliManager::fn_800C4DE0(const UnkSphere_80021C04 *sphere, Vector3 *motion
     return hits;
 }
 
-void CharaColliManager::fn_800C4B8C(boost::shared_ptr<CharaColliBase> probe) {
-    CharaColliBase *object = probe.get();
-    m_groups[object->field_0x4].PushFront(probe);
+void CharaColliManager::Add(boost::shared_ptr<CharaColliBase> collision) {
+    CharaColliBase *object = collision.get();
+    m_groups[object->field_0x4].PushFront(collision);
 }
 
-void CharaColliManager::fn_800C46DC(CharaColliBase *probe) {
+void CharaColliManager::Remove(CharaColliBase *collision) {
     CharaColliWeakListIterator it;
-    /* Drop probe and every expired probe from its own group. */
-    int group = probe->field_0x4;
+    /* Drop the object and the expired ones from the list of its group. */
+    int group = collision->field_0x4;
     CharaColliWeakListIterator next;
     for (it = m_groups[group].Begin(); it != m_groups[group].End(); it = next) {
         next = it;
         next++;
         if ((*it).expired()) {
             m_groups[group].Erase(it);
-        } else if ((*it).lock().get() == probe) {
+        } else if ((*it).lock().get() == collision) {
             m_groups[group].Erase(it);
         }
     }
 
-    /* Drop probe and every expired target from the hits of the probes in the groups that test
-     * against probe's group. */
+    /* Drop the results for the object and for expired ones from the objects of the groups that
+     * collide with its group. */
     for (int i = 0; i < m_groupCount; i++) {
         if (m_groups[i].m_count == 0 || !m_groupTable.fn_80039CA0(group, i)) {
             continue;
@@ -961,7 +965,7 @@ void CharaColliManager::fn_800C46DC(CharaColliBase *probe) {
                     nextHit++;
                     if (hit.node->GetTarget().expired()) {
                         hits->Erase(hit);
-                    } else if (hit.node->GetTarget().lock().get() == probe) {
+                    } else if (hit.node->GetTarget().lock().get() == collision) {
                         hits->Erase(hit);
                     }
                 }
@@ -970,7 +974,7 @@ void CharaColliManager::fn_800C46DC(CharaColliBase *probe) {
     }
 }
 
-void CharaColliManager::DrawProbes() {
+void CharaColliManager::DrawDebug() {
     for (int i = 0; i < m_groupCount; i++) {
         CharaColliWeakListIterator it;
         for (it = m_groups[i].Begin(); it != m_groups[i].End(); it++) {
@@ -979,9 +983,9 @@ void CharaColliManager::DrawProbes() {
     }
 }
 
-boost::weak_ptr<CharInfo> CharaColliManager::fn_800C4568(boost::weak_ptr<CharaColliBase> target) {
+boost::weak_ptr<CharInfo> CharaColliManager::GetOwner(boost::weak_ptr<CharaColliBase> collision) {
     CharaColliBase *object;
-    if (target.expired() || (object = target.lock().get()) == 0) {
+    if (collision.expired() || (object = collision.lock().get()) == 0) {
         return g_noOwner;
     }
     CharaColliBaseCharInfo *colli = dynamic_cast<CharaColliBaseCharInfo *>(object);
@@ -992,12 +996,12 @@ boost::weak_ptr<CharInfo> CharaColliManager::fn_800C4568(boost::weak_ptr<CharaCo
 }
 
 boost::weak_ptr<CharaColliAttack>
-CharaColliManager::fn_800C4374(boost::shared_ptr<CharaColliBase> probe) {
-    CharaColliBaseCharInfo *colli = dynamic_cast<CharaColliBaseCharInfo *>(probe.get());
+CharaColliManager::CreateAttack(boost::shared_ptr<CharaColliBase> collision) {
+    CharaColliBaseCharInfo *colli = dynamic_cast<CharaColliBaseCharInfo *>(collision.get());
     if (colli != 0) {
         boost::shared_ptr<CharaColliAttack> attack(new CharaColliAttack());
         colli->field_0x38 = attack;
-        attack->field_0x0 = probe;
+        attack->field_0x0 = collision;
         attack->m_owner = colli->m_owner;
         return attack;
     }
@@ -1005,55 +1009,55 @@ CharaColliManager::fn_800C4374(boost::shared_ptr<CharaColliBase> probe) {
 }
 
 boost::weak_ptr<CharaColliAttack>
-CharaColliManager::fn_800C42D0(boost::shared_ptr<CharaColliBase> probe) {
-    CharaColliBaseCharInfo *colli = dynamic_cast<CharaColliBaseCharInfo *>(probe.get());
+CharaColliManager::GetAttack(boost::shared_ptr<CharaColliBase> collision) {
+    CharaColliBaseCharInfo *colli = dynamic_cast<CharaColliBaseCharInfo *>(collision.get());
     if (colli != 0) {
         return colli->field_0x38;
     }
     return g_noAttack;
 }
 
-bool CharaColliManager::fn_800C423C(boost::weak_ptr<CharaColliAttack> attack, int arg2,
-                                    AttackCallback callback) {
+bool CharaColliManager::SetDamageCallback(boost::weak_ptr<CharaColliAttack> attack, int defense,
+                                          AttackCallback callback) {
     boost::shared_ptr<CharaColliAttack> locked = attack.lock();
     CharaColliAttack *object = locked.get();
     if (object == 0) {
         return false;
     }
     object->field_0x55 = 1;
-    object->field_0x3C = arg2;
+    object->field_0x3C = defense;
     object->field_0x1C = callback;
     return true;
 }
 
-void CharaColliManager::fn_800C4190(boost::weak_ptr<CharaColliAttack> attack,
-                                    CollisionResultList *hits, void *payload) {
-    UnkProbeIterator_80027374 iterator;
+void CharaColliManager::RunAttackCallbacks(boost::weak_ptr<CharaColliAttack> attack,
+                                           CollisionResultList *hits, void *payload) {
+    UnkProbeIterator_80027374 it;
 
-    for (iterator = hits->Begin(); iterator != hits->End(); iterator++) {
-        fn_800C40C4(attack, iterator.node, payload);
+    for (it = hits->Begin(); it != hits->End(); it++) {
+        RunAttackCallbacks(attack, it.node, payload);
     }
 }
 
-void CharaColliManager::fn_800C40C4(boost::weak_ptr<CharaColliAttack> attack, CollisionResult *node,
-                                    void *payload) {
-    boost::shared_ptr<CharaColliBase> target = node->GetTarget().lock();
+void CharaColliManager::RunAttackCallbacks(boost::weak_ptr<CharaColliAttack> attack,
+                                           CollisionResult *result, void *payload) {
+    boost::shared_ptr<CharaColliBase> target = result->GetTarget().lock();
     CharaColliBase *object = target.get();
     if (object == 0) {
         return;
     }
     /* The original tests the pointer a second time (USA (GUPE8P) 0x800C413C). */
     if (target) {
-        fn_800C6220(attack, object, node, payload);
+        RunAttackCallbacks(attack, object, result, payload);
     }
 }
 
-bool CharaColliManager::fn_800C3ED4(CollisionResult *node) {
-    boost::weak_ptr<CharaColliBase> target = node->GetTarget();
+bool CharaColliManager::HasDamageCallback(CollisionResult *result) {
+    boost::weak_ptr<CharaColliBase> target = result->GetTarget();
     if (!target.expired()) {
-        boost::shared_ptr<CharaColliBase> probe(target);
-        if (probe) {
-            boost::weak_ptr<CharaColliAttack> attack = fn_800C42D0(probe);
+        boost::shared_ptr<CharaColliBase> collision(target);
+        if (collision) {
+            boost::weak_ptr<CharaColliAttack> attack = GetAttack(collision);
             if (!attack.expired()) {
                 boost::shared_ptr<CharaColliAttack> locked(attack);
                 if (locked) {
@@ -1066,14 +1070,15 @@ bool CharaColliManager::fn_800C3ED4(CollisionResult *node) {
 }
 
 /* Matching workaround: an inferred function (name inferred). The original contains it only expanded
- * into fn_800C6C80. The compiler generates the functions of a file from the last definition to the
- * first and adds their constants to .sdata2 in that order. There 0.0001 stands before the 0.0 and
- * 1.0 of fn_800C4DE0, although only fn_800C6C80, which comes later, uses it. So a function defined
- * after fn_800C4DE0 used it as well, and the linker removed that function because nothing calls
- * it. Revisit if a build that still contains it is found. */
-bool CharaColliManager::DoSpheresOverlap(CharaColliBase *probe, CharaColliBase *other) {
-    float reach = probe->UnkSlot12() + other->UnkSlot12() + 0.0001f;
-    return DistanceSquared(*probe->GetPosition(), *other->GetPosition()) <= reach * reach;
+ * into CharaColliManager::Update. The compiler generates the functions of a file from the last
+ * definition to the first and adds their constants to .sdata2 in that order. There 0.0001 stands
+ * before the 0.0 and 1.0 of FindHitsAlongMotion, although only CharaColliManager::Update, which
+ * comes later, uses it. So a function defined after FindHitsAlongMotion used it as well, and the
+ * linker removed that function because nothing calls it. Revisit if a build that still contains it
+ * is found. */
+bool CharaColliManager::DoSpheresOverlap(CharaColliBase *collision, CharaColliBase *other) {
+    float reach = collision->UnkSlot12() + other->UnkSlot12() + 0.0001f;
+    return DistanceSquared(*collision->GetPosition(), *other->GetPosition()) <= reach * reach;
 }
 
 } // namespace CharaColli

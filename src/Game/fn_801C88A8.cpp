@@ -189,12 +189,12 @@ bool UnkCameraTrigger_801C8AD0::CheckHit(boost::shared_ptr<CharInfo> charInfo,
                 boost::static_pointer_cast<Player::Player>(charInfo);
             Line segment(player->GetHistoryRecord(1)->position, player->m_position);
 
-            return CharaColliManagerSingleton::Instance()->fn_800C6174(&segment, m_probe, 0);
+            return CharaColliManagerSingleton::Instance()->IsHit(&segment, m_probe, 0);
         }
     } else {
         UnkSphere_80021C04 sphere(&charInfo->m_position, 0.0f);
 
-        return CharaColliManagerSingleton::Instance()->fn_800C5878(&sphere, m_probe, 0);
+        return CharaColliManagerSingleton::Instance()->IsHit(&sphere, m_probe, 0);
     }
     return false;
 }

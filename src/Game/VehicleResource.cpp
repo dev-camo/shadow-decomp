@@ -70,7 +70,7 @@ void fn_801C067C(Vehicle::TVehicleBase *vehicle, boost::shared_ptr<CharaColliBas
 
     for (UnkProbeIterator_80027374 iterator(hits->Begin()); iterator != hits->End(); iterator++) {
         boost::weak_ptr<CharaColliBase> target = iterator.node->GetTarget();
-        boost::shared_ptr<CharInfo> charInfo = manager->fn_800C4568(target).lock();
+        boost::shared_ptr<CharInfo> charInfo = manager->GetOwner(target).lock();
 
         if (charInfo.get() != 0) {
             switch (charInfo->GetId()) {

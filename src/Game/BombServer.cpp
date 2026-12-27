@@ -60,7 +60,7 @@ void BombServer::UpdateBody(float dt) {
             for (UnkProbeIterator_80027374 iterator(hits->Begin()); iterator != hits->End();
                  iterator++) {
                 boost::shared_ptr<CharInfo> charInfo = CharaColliManagerSingleton::Instance()
-                                                           ->fn_800C4568(iterator.node->GetTarget())
+                                                           ->GetOwner(iterator.node->GetTarget())
                                                            .lock();
 
                 if (charInfo.get() != 0) {
@@ -169,8 +169,8 @@ void BombServer::SetupModel() {
 
     m_particleCtrl->PlayExternal(2);
 
-    m_probe = CharaColliManagerSingleton::Instance()->fn_800C7DEC(m_charInfo, s_probeRadius,
-                                                                  0x50100, 8, 0, g_zeroVector);
+    m_probe = CharaColliManagerSingleton::Instance()->CreateSphere(m_charInfo, s_probeRadius,
+                                                                   0x50100, 8, 0, g_zeroVector);
     if (m_state != 1) {
         m_probe->UnkSlot2(-1);
     }

@@ -84,7 +84,7 @@ CHECK_SIZEOF(ElecCircuitEntrance, 0x50);
 
 const char *ElecCircuitEntrance::s_name = "ElecCircuitEntrance";
 
-/* Three angles (in radians) built at startup; the constructor passes them to fn_800C7A84 (name
+/* The rotation of the probe's cylinder: a quarter turn about x, which stands it upright (name
  * inferred). */
 static UnkRotation3 s_probeRotation(0.5f * g_pi, 0.0f, 0.0f);
 
@@ -137,8 +137,10 @@ ElecCircuitEntrance::ElecCircuitEntrance(Task *parent, SetAdapter *owner) : Gadg
     m_charInfo = CreateGadgetCharInfo(CharInfo::ID_ELEC_ACCESS_PANEL, CharInfo::CATEGORY_GADGET,
                                       "ElecCircuitEntrance");
 
-    boost::shared_ptr<CharaColliBase> probe = CharaColliManagerSingleton::Instance()->fn_800C7A84(
-        m_charInfo, 7.5f, 20.0f, 0x40000, 10, 0, g_zeroVector, s_probeRotation, ROTATE_ORDER_XYZ);
+    boost::shared_ptr<CharaColliBase> probe =
+        CharaColliManagerSingleton::Instance()->CreateCylinder(m_charInfo, 7.5f, 20.0f, 0x40000, 10,
+                                                               0, g_zeroVector, s_probeRotation,
+                                                               ROTATE_ORDER_XYZ);
     m_charCollision = CreateGadgetCharCollision(probe);
 
     m_charCollision->m_collisionCallback =

@@ -1586,7 +1586,7 @@ void TVehicleCarMove::fn_801BAA4C() {
     center.y = size.y;
     size.x *= param->field_0x7C;
     size.z *= param->field_0x7C;
-    field_0x270 = CharaColliManagerSingleton::Instance()->fn_800C7C34(
+    field_0x270 = CharaColliManagerSingleton::Instance()->CreateBox(
         owner, size, 0, 2, 0, center, g_zeroRotation, ROTATE_ORDER_XYZ);
     m_car->fn_801B63D4(field_0x270);
     field_0x280 = new UnkVehicleAttack_801B4EBC;
@@ -1604,7 +1604,7 @@ void TVehicleCarMove::fn_801BA854(int flags, int arg4, float scaleX, float scale
     size.x *= scaleX;
     size.y *= scaleY;
     size.z *= scaleZ;
-    field_0x278 = CharaColliManagerSingleton::Instance()->fn_800C7C34(
+    field_0x278 = CharaColliManagerSingleton::Instance()->CreateBox(
         owner, size, flags, arg4, 0, center, g_zeroRotation, ROTATE_ORDER_XYZ);
     m_car->fn_801B6470(field_0x278);
 }

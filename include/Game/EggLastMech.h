@@ -213,10 +213,10 @@ CHECK_SIZEOF(EggLastMechSlotDisp2D, 0x4);
 class SlotSwitch {
   public:
     enum State { STATE_START, STATE_TURN, STATE_STOP, STATE_SETTLE, STATE_DONE };
-    /* index must be 0 to 2: it selects the model data from a three-entry table without a
-     * check. The model (EnemyRender::Create) and the target (fn_801E72DC) must be created: they
-     * are used without a check. The probe (fn_800C7EA8) is tested before the callback is installed,
-     * but Update, Reset and StopAt use it unconditionally, so it must be created too. The callback
+    /* index must be 0 to 2: it selects the model data from a three-entry table without a check. The
+     * model (EnemyRender::Create) and the target (fn_801E72DC) must be created: they are used
+     * without a check. The probe (CreateSphere) is tested before the callback is installed, but
+     * Update, Reset and StopAt use it unconditionally, so it must be created too. The callback
      * holds a raw this, so its calls must end before the switch is destroyed. */
     SlotSwitch(EggLastMech *mech, int index);
     ~SlotSwitch();

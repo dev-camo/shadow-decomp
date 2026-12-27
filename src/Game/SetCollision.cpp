@@ -107,73 +107,75 @@ void SetCollision::CreateCollision() {
 
     boost::shared_ptr<CharaColliBase> probe;
     int flags = 0;
-    int arg = 7; /* passed after the flags (meaning unknown) */
+    int group = 7;
     CharInfo::Id charInfoId = CharInfo::ID_NONE;
 
     switch (m_params.kind) {
     case 0:
         flags = 0x102;
-        arg = 7;
+        group = 7;
         break;
     case 1:
     case 2:
     case 11:
     case 12:
         flags = 0x40100;
-        arg = 10;
+        group = 10;
         break;
     case 3:
         flags = 0x104;
-        arg = 7;
+        group = 7;
         break;
     case 4:
         flags = 0x120;
-        arg = 7;
+        group = 7;
         break;
     case 5:
         flags = 0x40100;
-        arg = 10;
+        group = 10;
         charInfoId = CharInfo::ID_CHAOS_CONTROL_CANCEL_ON;
         break;
     case 6:
         flags = 0x40100;
-        arg = 10;
+        group = 10;
         charInfoId = CharInfo::ID_CHAOS_CONTROL_CANCEL_OFF;
         break;
     case 7:
         flags = 0x40100;
-        arg = 10;
+        group = 10;
         charInfoId = CharInfo::ID_CHAOS_CONTROL_STOP;
         break;
     case 8:
         flags = 0x40100;
-        arg = 10;
+        group = 10;
         charInfoId = CharInfo::ID_FLY_END;
         break;
     case 9:
         flags = 0x40100;
-        arg = 10;
+        group = 10;
         charInfoId = CharInfo::ID_LAUNCH_CONTINUE;
         break;
     case 10:
         flags = 0x40100;
-        arg = 10;
+        group = 10;
         charInfoId = CharInfo::ID_NO_INPUT;
         break;
     }
 
     switch (m_params.form) {
     case 0:
-        probe = CharaColliManagerSingleton::Instance()->fn_800C7DEC(m_charInfo, 1.0f, flags, arg, 0,
-                                                                    g_zeroVector);
+        probe = CharaColliManagerSingleton::Instance()->CreateSphere(m_charInfo, 1.0f, flags, group,
+                                                                     0, g_zeroVector);
         break;
     case 1:
-        probe = CharaColliManagerSingleton::Instance()->fn_800C7C34(
-            m_charInfo, halfExtents, flags, arg, 0, g_zeroVector, g_zeroRotation, ROTATE_ORDER_XYZ);
+        probe = CharaColliManagerSingleton::Instance()->CreateBox(m_charInfo, halfExtents, flags,
+                                                                  group, 0, g_zeroVector,
+                                                                  g_zeroRotation, ROTATE_ORDER_XYZ);
         break;
     case 2:
-        probe = CharaColliManagerSingleton::Instance()->fn_800C7A84(
-            m_charInfo, 1.0f, 1.0f, flags, arg, 0, g_zeroVector, g_zeroRotation, ROTATE_ORDER_XYZ);
+        probe = CharaColliManagerSingleton::Instance()->CreateCylinder(
+            m_charInfo, 1.0f, 1.0f, flags, group, 0, g_zeroVector, g_zeroRotation,
+            ROTATE_ORDER_XYZ);
         break;
     }
 

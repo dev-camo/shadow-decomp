@@ -111,11 +111,11 @@ BkChibiChaos::BkChibiChaos(BkChaos *owner) : m_owner(owner), m_flags(0) {
     }
     void *collision = fn_8019A890(RESOURCE_BK_CHAOS, 0xD);
     if (m_model && m_charInfo && collision != 0) {
-        m_colli = CharaColliManagerSingleton::Instance()->fn_800C81F4(m_charInfo, collision, 5, 0);
+        m_colli = CharaColliManagerSingleton::Instance()->Create(m_charInfo, collision, 5, 0);
         m_colli->SetField0x2C(1);
 
         boost::weak_ptr<SonicteamUSA::System::CharaColli::CharaColliAttack> attackWeak =
-            CharaColliManagerSingleton::Instance()->fn_800C4374(m_colli);
+            CharaColliManagerSingleton::Instance()->CreateAttack(m_colli);
         if (boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliAttack> attack =
                 attackWeak.lock()) {
             attack->fn_80054DD0(1, 1.0f, 1,

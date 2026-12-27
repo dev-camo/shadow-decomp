@@ -687,12 +687,12 @@ bool DevilDoomCtrlUnit_Bit::Appear() {
     }
 
     CharaColliManager *manager = CharaColliManagerSingleton::Instance();
-    m_probe =
-        manager->fn_800C7EA8(GetTranslation(&m_matrix), 15.0f, 0x80, 4, 0, g_noOwner, g_zeroVector);
+    m_probe = manager->CreateSphere(GetTranslation(&m_matrix), 15.0f, 0x80, 4, 0, g_noOwner,
+                                    g_zeroVector);
     if (m_probe) {
         m_probe->SetField0x2C(1);
 
-        boost::weak_ptr<CharaColliAttack> attackWeak(manager->fn_800C4374(m_probe));
+        boost::weak_ptr<CharaColliAttack> attackWeak(manager->CreateAttack(m_probe));
         boost::shared_ptr<CharaColliAttack> attack(attackWeak.lock());
         if (attack) {
             attack->field_0x54 = 0;
@@ -886,13 +886,13 @@ void DevilDoomCtrlUnit_BitLaser::Init() {
     }
 
     CharaColliManager *manager = CharaColliManagerSingleton::Instance();
-    m_probe = manager->fn_800C799C(m_start, g_zeroRotation, ROTATE_ORDER_XYZ, 0, 4, 0, g_noOwner,
-                                   g_zeroVector, g_zeroRotation, ROTATE_ORDER_XYZ, 0.5f * m_length,
-                                   m_width);
+    m_probe = manager->CreateCapsule(m_start, g_zeroRotation, ROTATE_ORDER_XYZ, 0, 4, 0, g_noOwner,
+                                     g_zeroVector, g_zeroRotation, ROTATE_ORDER_XYZ,
+                                     0.5f * m_length, m_width);
     if (m_probe) {
         m_probe->SetField0x2C(1);
 
-        boost::weak_ptr<CharaColliAttack> attackWeak(manager->fn_800C4374(m_probe));
+        boost::weak_ptr<CharaColliAttack> attackWeak(manager->CreateAttack(m_probe));
         boost::shared_ptr<CharaColliAttack> attack(attackWeak.lock());
         if (attack) {
             attack->field_0x34 = 1.0f;

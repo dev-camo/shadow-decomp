@@ -257,7 +257,7 @@ void Torch::UpdateCollision() {
 
 /* Creates the flame's collision (dropping any earlier one) and its attack object, which calls
  * OnAttack and OnAttackEnd and is owned by the torch's owner, then leaves the collision inactive
- * (UnkSlot2) until UpdateCollision activates it at the tip. fn_800C799C is assumed to return a
+ * (UnkSlot2) until UpdateCollision activates it at the tip. CreateCapsule is assumed to return a
  * live collision: UnkSlot2 is called through it without a check. */
 void Torch::SetupCollision() {
     if (m_colli.get() != 0) {
@@ -265,10 +265,10 @@ void Torch::SetupCollision() {
     }
 
     CharaColliManager *manager = CharaColliManagerSingleton::Instance();
-    m_colli = manager->fn_800C799C(g_zeroVector, g_zeroRotation, ROTATE_ORDER_XYZ, 0x40000, 3, 0,
-                                   g_noOwner, g_zeroVector, g_zeroRotation, ROTATE_ORDER_XYZ, 0.0f,
-                                   s_flameRadius);
-    boost::weak_ptr<CharaColliAttack> attackRef = manager->fn_800C4374(m_colli);
+    m_colli = manager->CreateCapsule(g_zeroVector, g_zeroRotation, ROTATE_ORDER_XYZ, 0x40000, 3, 0,
+                                     g_noOwner, g_zeroVector, g_zeroRotation, ROTATE_ORDER_XYZ,
+                                     0.0f, s_flameRadius);
+    boost::weak_ptr<CharaColliAttack> attackRef = manager->CreateAttack(m_colli);
 
     boost::shared_ptr<CharaColliAttack> attack(attackRef.lock());
     if (attack.get() != 0) {

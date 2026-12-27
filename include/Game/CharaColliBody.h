@@ -14,10 +14,10 @@ namespace SonicteamUSA {
 namespace System {
 namespace CharaColli {
 
-/* CharaColliBody (class name from RTTI, with CharaColliBaseCharInfo and CharaColliBase as bases):
- * a collision object with one range. Its constructor (0x800C1544) creates the range from desc at
- * its position and rotation; most slots pass their work on to that range. The creator at
- * 0x800C86A8 allocates 0x64 bytes for it (0x800C86EC). */
+/* CharaColliBody (class name from RTTI, with CharaColliBaseCharInfo and CharaColliBase as bases): a
+ * collision object with one range. Its constructor (0x800C1544) creates the range from desc at its
+ * position and rotation; most slots pass their work on to that range. CharaColliManager::Create
+ * allocates 0x64 bytes for it (0x800C86EC). */
 class CharaColliBody : public CharaColliBaseCharInfo {
   public:
     /* desc, position and rotation are passed on to the range factory (with ROTATE_ORDER_XYZ, not
@@ -28,7 +28,8 @@ class CharaColliBody : public CharaColliBaseCharInfo {
      * are at 0x800C8720, 0x800C8258, 0x800C8328, 0x800C87FC and 0x800C7FDC in USA (GUPE8P),
      * 0x800C8ACC, 0x800C8604, 0x800C86D4, 0x800C8BA8 and 0x800C8388 in Japan (GUPJ8P) and
      * 0x800C8B08, 0x800C8640, 0x800C8710, 0x800C8BE4 and 0x800C83C4 in PAL (GUPP8P). arg1 is also
-     * unsigned: fn_800C81F4 and fn_800C86A8 forward their u16 argument without sign extension. */
+     * unsigned: both forms of CharaColliManager::Create forward their u16 argument without sign
+     * extension. */
     CharaColliBody(const UnkRangeDesc_80037668 *desc, const Vector3 &position,
                    const UnkRotation3 &rotation, RotateOrder order, u16 arg0, u16 arg1,
                    boost::weak_ptr<CharInfo> owner);

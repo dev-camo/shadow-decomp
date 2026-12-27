@@ -264,7 +264,7 @@ void Ring::CreateRings(const RingParams &params) {
                     m_rings[i].m_target = fn_801E7128(m_charInfo, 0x188);
                 }
 
-                m_rings[i].m_probe = CharaColliManagerSingleton::Instance()->fn_800C7EA8(
+                m_rings[i].m_probe = CharaColliManagerSingleton::Instance()->CreateSphere(
                     m_rings[i].m_position, 5.0f, 0x40000, 0xA, 0, g_noOwner, g_zeroVector);
             }
         }
@@ -284,7 +284,7 @@ void Ring::DestroyRings() {
         }
 
         if (m_rings[i].m_probe.get() != 0) {
-            CharaColliManagerSingleton::Instance()->fn_800C78B0(&m_rings[i].m_probe);
+            CharaColliManagerSingleton::Instance()->Release(&m_rings[i].m_probe);
         }
     }
 
@@ -416,7 +416,7 @@ void Ring::CollectTouchedRings() {
                         m_rings[i].Suspend(1.0f);
                         m_rings[i].m_target->SetFlagWord(8);
                     } else {
-                        CharaColliManagerSingleton::Instance()->fn_800C78B0(&m_rings[i].m_probe);
+                        CharaColliManagerSingleton::Instance()->Release(&m_rings[i].m_probe);
                         fn_801E7108(m_rings[i].m_target);
                         m_rings[i].Take();
                         PlayCommonEffect(&m_rings[i].m_position, 0x8A);
@@ -506,7 +506,7 @@ void Ring::OnCommand(CharCommand &command) {
                     m_rings[i].Suspend(1.0f);
                     m_rings[i].m_target->SetFlagWord(8);
                 } else {
-                    CharaColliManagerSingleton::Instance()->fn_800C78B0(&m_rings[i].m_probe);
+                    CharaColliManagerSingleton::Instance()->Release(&m_rings[i].m_probe);
                     fn_801E7108(m_rings[i].m_target);
                     m_rings[i].Take();
                 }
@@ -536,7 +536,7 @@ void Ring::OnCommand(CharCommand &command) {
                     m_rings[i].Suspend(1.0f);
                     m_rings[i].m_target->SetFlagWord(8);
                 } else {
-                    CharaColliManagerSingleton::Instance()->fn_800C78B0(&m_rings[i].m_probe);
+                    CharaColliManagerSingleton::Instance()->Release(&m_rings[i].m_probe);
                     fn_801E7108(m_rings[i].m_target);
                     m_rings[i].Take();
 

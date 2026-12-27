@@ -76,7 +76,7 @@ void CannonBomb::SetupCollision(const BulletBase &parent,
         ClearCollision();
     }
 
-    /* The original passes an uninitialised stack vector to fn_800C7EA8 (whose initial position is
+    /* The original passes an uninitialised stack vector to CreateSphere (whose initial position is
      * overwritten immediately by UpdateCollision below); portable builds initialise it. */
     Vector3 pos;
 #ifndef SHADOW_MATCHING
@@ -85,8 +85,8 @@ void CannonBomb::SetupCollision(const BulletBase &parent,
     pos.z = 0.0f;
 #endif
     m_colli =
-        manager->fn_800C7EA8(pos, 0.0f, 0, parent.field_0x34, 0, parent.m_owner, g_zeroVector);
-    m_attack = manager->fn_800C4374(m_colli);
+        manager->CreateSphere(pos, 0.0f, 0, parent.field_0x34, 0, parent.m_owner, g_zeroVector);
+    m_attack = manager->CreateAttack(m_colli);
 
     boost::shared_ptr<CharaColliAttack> attack(m_attack.lock());
     if (attack.get() != 0) {

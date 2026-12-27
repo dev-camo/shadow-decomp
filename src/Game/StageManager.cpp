@@ -306,7 +306,7 @@ bool StageManager::stageFinalize() {
     ReleaseEffectLauncher(EFFECT_LAUNCHER_BOSS);
     EnemyManager::Instance()->Finalize();
     SetManager::Instance()->Unload();
-    CharaColliManagerSingleton::Instance()->fn_800C8B80();
+    CharaColliManagerSingleton::Instance()->Finalize();
     fn_80177494();
     fn_801773AC();
     Vibration::Manager::Instance()->Reset();

@@ -11,7 +11,7 @@
 class CharCommand;
 
 /* CatchStick (class name from RTTI; the gadget's descriptor is "CATCHSTICK"): a character info
- * whose command handler does nothing, a probe made by fn_800C78D4 with half of the "length"
+ * whose command handler does nothing, a probe made by CreateCapsule with half of the "length"
  * parameter and 2 as its two floats, and a line of length "length" through the character info's
  * position along its own z axis. The probe's collision callback sends each player that touches the
  * probe a Player::TouchLineCommand with the gadget's character info and line, unless the player's

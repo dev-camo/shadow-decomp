@@ -136,15 +136,15 @@ void Barrier::CreateCollision() {
     }
 
     Vector3 pos;
-    //! @bug Vector3's default constructor leaves pos uninitialised before fn_800C7EA8 creates the
+    //! @bug Vector3's default constructor leaves pos uninitialised before CreateSphere creates the
     //! sphere probe. Portable builds start pos at zero.
 #ifndef SHADOW_MATCHING
     pos.Clear();
 #endif
-    m_probe = manager->fn_800C7EA8(pos, s_baseRadius, 0x202, 4, 0, m_diablon, g_zeroVector);
+    m_probe = manager->CreateSphere(pos, s_baseRadius, 0x202, 4, 0, m_diablon, g_zeroVector);
     m_probe->SetField0x2C(1);
 
-    m_attack = manager->fn_800C4374(m_probe);
+    m_attack = manager->CreateAttack(m_probe);
     boost::shared_ptr<CharaColliAttack> attack(m_attack.lock());
     if (attack.get() != 0) {
         attack->fn_80096B64(1, AttackCallback(boost::bind(&Barrier::OnAttack, this, _1)));

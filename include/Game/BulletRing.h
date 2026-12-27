@@ -52,7 +52,7 @@ class Ring : public BulletBase {
     void UpdateEffect();
     /* Creates the bullet's collision probe and attack object and installs the two callbacks (name
      * inferred). arg0 is unused (the constructor passes params.field_0x34, while the body passes
-     * BulletBase::field_0x34 to fn_800C7B4C). */
+     * BulletBase::field_0x34 to CreateCylinder as the group). */
     void SetupCollision(int arg0, boost::weak_ptr<CharInfo> owner, float attackPower);
     /* Moves m_colli to the midpoint of from and to and sets its Z half-length to half the step
      * length (name inferred). */

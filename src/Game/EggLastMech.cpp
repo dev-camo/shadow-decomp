@@ -121,7 +121,7 @@ EggLastMech::~EggLastMech() {
         m_stateMachine = 0;
     }
     if (m_probe) {
-        CharaColliManagerSingleton::Instance()->fn_800C78B0(&m_probe);
+        CharaColliManagerSingleton::Instance()->Release(&m_probe);
     }
     fn_800BE2EC(false);
 }
@@ -346,20 +346,20 @@ void EggLastMech::InitModel() {
 
 /* First looks up the resource of RESOURCE_BOSS and index 0x11 (fn_8019A890, USA (GUPE8P)
  * 0x802FBE08). That call comes before the model wrapper is tested, so it runs, and stores 0x202 in
- * the resource's entries when it finds the resource, even when there is no model wrapper. Only
- * when there is both a model wrapper and a resource does it build the probe (fn_800C7F7C) from the
+ * the resource's entries when it finds the resource, even when there is no model wrapper. Only when
+ * there is both a model wrapper and a resource does it build the probe (CreateGeneralBone) from the
  * resource and the model wrapper's motion control, set the probe's byte at 0x2C and, when the
- * probe's attack object still exists, install OnHitBefore and OnHitAfter (fn_80054DD0) and
- * OnDamage (fn_80096B64) as its callbacks. */
+ * probe's attack object still exists, install OnHitBefore and OnHitAfter (fn_80054DD0) and OnDamage
+ * (fn_80096B64) as its callbacks. */
 void EggLastMech::InitCollision() {
     void *collision = fn_8019A890(RESOURCE_BOSS, 0x11);
     if (m_model && collision != 0) {
-        m_probe = CharaColliManagerSingleton::Instance()->fn_800C7F7C(GetWeakSelf(), collision,
-                                                                      m_model->GetPlayWork(), 5, 0);
+        m_probe = CharaColliManagerSingleton::Instance()->CreateGeneralBone(
+            GetWeakSelf(), collision, m_model->GetPlayWork(), 5, 0);
         m_probe->SetField0x2C(1);
 
         boost::weak_ptr<CharaColliAttack> attackWeak =
-            CharaColliManagerSingleton::Instance()->fn_800C4374(m_probe);
+            CharaColliManagerSingleton::Instance()->CreateAttack(m_probe);
         if (boost::shared_ptr<CharaColliAttack> attack = attackWeak.lock()) {
             attack->fn_80054DD0(1, 1.0f, 1,
                                 AttackCallback(boost::bind(&EggLastMech::OnHitBefore, this, _1)),

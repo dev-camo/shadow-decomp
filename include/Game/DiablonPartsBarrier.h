@@ -84,10 +84,10 @@ class Barrier : public PartsBase {
     /* Resets m_probe when it is not null. */
     void DestroyCollision();
     /* Replaces any existing m_probe via DestroyCollision, creates a sphere probe with radius
-     * s_baseRadius for m_diablon (fn_800C7EA8 with 0x202, 4 and 0; passes an uninitialised local
-     * Vector3 in matching builds and a zeroed Vector3 in portable builds), sets the probe's byte
-     * at 0x2C (m_probe is dereferenced without a null test, so fn_800C7EA8 must succeed), registers
-     * an attack object via fn_800C4374 in m_attack, binds a raw `this` Barrier pointer into
+     * s_baseRadius for m_diablon (CreateSphere with 0x202, 4 and 0; passes an uninitialised local
+     * Vector3 in matching builds and a zeroed Vector3 in portable builds), sets the probe's byte at
+     * 0x2C (m_probe is dereferenced without a null test, so CreateSphere must succeed), registers
+     * an attack object via CreateAttack in m_attack, binds a raw `this` Barrier pointer into
      * OnAttack through fn_80096B64(1, ...) when m_attack locks (so the callback may only run while
      * this Barrier is alive), and calls UpdateCollision. On the constructor path in matching
      * builds, UpdateCollision runs before m_scale is set and before the first Update populates

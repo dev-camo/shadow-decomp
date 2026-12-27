@@ -14,5 +14,5 @@ CharaColliBaseCharInfo::CharaColliBaseCharInfo(u16 arg0, u16 arg1, boost::weak_p
     : CharaColliBase(arg0, arg1), m_owner(owner) {}
 
 CharaColliBaseCharInfo::~CharaColliBaseCharInfo() {
-    CharaColliManagerSingleton::Instance()->fn_800C46DC(this);
+    CharaColliManagerSingleton::Instance()->Remove(this);
 }

@@ -160,12 +160,12 @@ class Helicopter : public Gadget {
      * B. */
     void OnCollisionBarA(ColliDetectArgs &args);
     void OnCollisionBarB(ColliDetectArgs &args);
-    /* Does nothing without a hit list. Otherwise takes the character info that fn_800C4568 finds
-     * for each hit; at the first one that still exists and is the character info that
-     * PlayerManager::GetPlayer returns for g_player1Id (only when that one still exists), sets the
-     * hang position to the point of the bar (in the gadget's current placement) nearest the
-     * gadget's position, keeps it in the model's space (m_hangOffset), sends that character a
-     * TouchHangCommand, sets STATE_TOUCHED and stops. */
+    /* Does nothing without a hit list. Otherwise takes the character info that
+     * CharaColliManager::GetOwner finds for each hit; at the first one that still exists and is the
+     * character info that PlayerManager::GetPlayer returns for g_player1Id (only when that one
+     * still exists), sets the hang position to the point of the bar (in the gadget's current
+     * placement) nearest the gadget's position, keeps it in the model's space (m_hangOffset), sends
+     * that character a TouchHangCommand, sets STATE_TOUCHED and stops. */
     void OnCollision(ColliDetectArgs &args, bool barA);
     /* The character info's command handler. Command 11 (a RideCommand), only while STATE_TOUCHED is
      * set: clears it, makes the command's rider the rider, disables the callbacks of both bars'

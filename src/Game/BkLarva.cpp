@@ -119,11 +119,11 @@ BkLarva::BkLarva(BkLarvaGenerator *generator, int index) : Task(generator), m_ge
         stMtnGetNodeTransform(BkLarvaGenerator::s_motions[m_motionIndex], 10);
     MotionMatrixToRwMatrix(&field_0x4C, &transform->matrix);
     fn_8018B3F0();
-    m_collision = CharaColliManagerSingleton::Instance()->fn_800C7DEC(m_charInfo, 6.0f, 0, 5, 0,
-                                                                      Vector3(0.0f, 6.0f, 0.0f));
+    m_collision = CharaColliManagerSingleton::Instance()->CreateSphere(m_charInfo, 6.0f, 0, 5, 0,
+                                                                       Vector3(0.0f, 6.0f, 0.0f));
     m_collision->SetField0x2C(1);
     boost::weak_ptr<SonicteamUSA::System::CharaColli::CharaColliAttack> attackWeak =
-        CharaColliManagerSingleton::Instance()->fn_800C4374(m_collision);
+        CharaColliManagerSingleton::Instance()->CreateAttack(m_collision);
     if (boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliAttack> attack =
             attackWeak.lock()) {
         attack->field_0x34 = 1.0f;

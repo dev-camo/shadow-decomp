@@ -49,8 +49,8 @@ class EnemyCharaColliModule {
     /* Calls 0x801AA344 (USA) and destroys the members at 0xC and 0x4 (0x801AA384, USA). */
     ~EnemyCharaColliModule();
 
-    /* Passes m_collision to CharaColliManager::fn_800C78B0 when it is set (0x801AA344, USA;
-     * behaviour from its body). */
+    /* Passes m_collision to CharaColliManager::Release when it is set (0x801AA344, USA; behaviour
+     * from its body). */
     void fn_801AA344();
 
     void fn_801A95F8(unsigned char arg0, unsigned char arg1);

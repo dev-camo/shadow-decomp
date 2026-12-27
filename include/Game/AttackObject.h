@@ -35,11 +35,11 @@ struct AttackObjectParams {
     /* The time after which the object's timer calls fn_80198D58 (see fn_80198D84); the
      * constructor replaces a negative value with 1/60. */
     /* 0x00 */ float field_0x0;
-    /* The collision data for the probe: the constructor creates m_probe from it with fn_800C86A8
-     * when it is not null. */
+    /* The collision data for the probe: the constructor creates m_probe from it with
+     * CharaColliManager::Create when it is not null. */
     /* 0x04 */ void *field_0x4;
     /* 0x08 */ RotateOrder rotateOrder;
-    /* 0x0C */ int field_0xC;    /* fn_800C86A8's arg5 */
+    /* 0x0C */ int field_0xC;    /* the culling group of the probe */
     /* 0x10 */ float field_0x10; /* arg1 of the attack object's fn_80054DD0 */
     /* 0x14 */ int field_0x14;   /* arg0 of the attack object's fn_80054DD0 */
     /* 0x18 */ int field_0x18;   /* arg2 of the attack object's fn_80054DD0 */
@@ -65,10 +65,10 @@ class AttackObject {
      * field_0x0 is replaced with 1/60. Clears the timer and field_0x70 to field_0x74 and sets both
      * positions to m_params.field_0x20 and both rotations to m_params.field_0x2C. When
      * m_params.field_0x4 is not null, the probe is created from it at m_position and m_rotation
-     * (fn_800C86A8 with rotateOrder and field_0xC) without an owner. When the probe exists and its
-     * attack object (fn_800C4374) locks, the attack object gets the callbacks fn_80198EB8 and
-     * fn_80198EB4 (fn_80054DD0 with field_0x14, field_0x10 and field_0x18) and, unless field_0x1C
-     * is 6, fn_80198E80 (fn_80096B64 with field_0x1C). */
+     * (CharaColliManager::Create with rotateOrder and the group field_0xC) without an owner. When
+     * the probe exists and its attack object (CreateAttack) locks, the attack object gets the
+     * callbacks fn_80198EB8 and fn_80198EB4 (fn_80054DD0 with field_0x14, field_0x10 and
+     * field_0x18) and, unless field_0x1C is 6, fn_80198E80 (fn_80096B64 with field_0x1C). */
     AttackObject(const AttackObjectParams &params);
     /* Releases the probe (fn_80198F24). */
     virtual ~AttackObject();
@@ -109,7 +109,7 @@ class AttackObject {
     }
     virtual void fn_80198BE0(float dt) = 0;
 
-    /* Resets the probe through fn_800C78B0 when there is one. */
+    /* Resets the probe through CharaColliManager::Release when there is one. */
     void fn_80198F24();
 
     /* 0x04 */ Vector3 m_position; /* name inferred: passed to the probe's SetPosition */

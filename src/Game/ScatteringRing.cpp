@@ -124,8 +124,8 @@ ScatteringRing::ScatteringRing(Task *parent, const UnkRingParams_8011B170 &param
     m_layer = CreateNamedRender(RenderLevelManager::Instance()->GetLevel(RenderLevel_Opeq),
                                 "ScatteringRing");
     m_layer->m_drawCallback = RenderDrawCallback(boost::bind(&ScatteringRing::OnDraw, this, _1));
-    m_probe = CharaColliManagerSingleton::Instance()->fn_800C7EA8(m_param.position, 5.0f, 0x40000,
-                                                                  0xA, 0, g_noOwner, g_zeroVector);
+    m_probe = CharaColliManagerSingleton::Instance()->CreateSphere(m_param.position, 5.0f, 0x40000,
+                                                                   0xA, 0, g_noOwner, g_zeroVector);
     m_target = fn_801E7128(m_charInfo, 0x180);
     m_flags.Clear();
     m_time = 10.0f;
@@ -135,7 +135,7 @@ ScatteringRing::~ScatteringRing() {
     fn_801E7108(m_target);
 
     if (m_probe.get() != 0) {
-        CharaColliManagerSingleton::Instance()->fn_800C78B0(&m_probe);
+        CharaColliManagerSingleton::Instance()->Release(&m_probe);
     }
 }
 

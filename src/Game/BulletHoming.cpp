@@ -111,8 +111,8 @@ static UnkResult_80051B58 fn_800582AC(int arg0,
                             }
                         }
                         if (hitOwner == targetOwner && attack.get() != 0 &&
-                            manager->fn_800C3ED4(node)) {
-                            manager->fn_800C40C4(attack, node, &result);
+                            manager->HasDamageCallback(node)) {
+                            manager->RunAttackCallbacks(attack, node, &result);
                             result.field_0x35 = 0;
                         }
                         if (result.field_0x34 != 0) {

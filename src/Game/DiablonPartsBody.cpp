@@ -316,8 +316,8 @@ void Body::CreateColliders() {
     ResourceManager *resources = ResourceManager::Instance();
     CharaColliManager *manager = CharaColliManagerSingleton::Instance();
     for (int i = 0; i < 8; i++) {
-        m_colliders[i] = manager->fn_800C7EA8(g_zeroVector, s_colliders[i].radius, 0x202, 4, 0,
-                                              m_diablon, g_zeroVector);
+        m_colliders[i] = manager->CreateSphere(g_zeroVector, s_colliders[i].radius, 0x202, 4, 0,
+                                               m_diablon, g_zeroVector);
         if (m_colliders[i].get() != 0) {
             m_colliders[i]->SetField0x2C(1);
             m_attacks[i] = CreateAttack(m_colliders[i], s_colliders[i]);
@@ -326,13 +326,13 @@ void Body::CreateColliders() {
 }
 
 /* Replaces the sphere collider of each entry whose field_0x4 is set with the probe that
- * fn_800C799C creates (rotated a quarter turn about x, offset by 80 along z, with 80 and the
+ * CreateCapsule creates (rotated a quarter turn about x, offset by 80 along z, with 80 and the
  * entry's radius as its dimensions), and its attack object. */
 void Body::ReplaceColliders() {
     CharaColliManager *manager = CharaColliManagerSingleton::Instance();
     for (int i = 0; i < 8; i++) {
         if (s_colliders[i].field_0x4) {
-            m_colliders[i] = manager->fn_800C799C(
+            m_colliders[i] = manager->CreateCapsule(
                 g_zeroVector,
                 UnkRotation3(DegreesToRadians(90.0f), DegreesToRadians(0.0f),
                              DegreesToRadians(0.0f)),
@@ -353,7 +353,7 @@ void Body::ReplaceColliders() {
 boost::weak_ptr<CharaColliAttack>
 Body::CreateAttack(const boost::shared_ptr<CharaColliBase> &collider, const ColliderDesc &desc) {
     CharaColliManager *manager = CharaColliManagerSingleton::Instance();
-    boost::weak_ptr<CharaColliAttack> attack = manager->fn_800C4374(collider);
+    boost::weak_ptr<CharaColliAttack> attack = manager->CreateAttack(collider);
     boost::shared_ptr<CharaColliAttack> locked = attack.lock();
     if (locked.get() != 0) {
         if (desc.receivesDamage) {

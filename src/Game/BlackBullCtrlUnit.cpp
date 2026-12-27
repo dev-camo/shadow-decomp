@@ -137,7 +137,7 @@ BlackBullCtrlUnit_AttackCallback::BlackBullCtrlUnit_AttackCallback(BlackBullVarP
          it != m_blackBullParam->field_0x54->m_probes.End(); it++, i++) {
         if (i == index) {
             boost::weak_ptr<CharaColliAttack> attackWeak =
-                CharaColliManagerSingleton::Instance()->fn_800C42D0(*it);
+                CharaColliManagerSingleton::Instance()->GetAttack(*it);
             boost::shared_ptr<CharaColliAttack> attack = attackWeak.lock();
             attack->field_0x10 = GetHitBeforeCallback();
             attack->field_0x1C = GetDamageCallback();
@@ -456,10 +456,10 @@ BlackBullCtrlUnit_FireBall::BlackBullCtrlUnit_FireBall(BlackBullVarParam *param,
     }
 
     CharaColliManager *manager = CharaColliManagerSingleton::Instance();
-    m_probe = manager->fn_800C7EA8(m_position, m_radius, 0, 4, 0, g_noOwner, g_zeroVector);
+    m_probe = manager->CreateSphere(m_position, m_radius, 0, 4, 0, g_noOwner, g_zeroVector);
     if (m_probe) {
         m_probe->SetField0x2C(1);
-        boost::weak_ptr<CharaColliAttack> attackWeak(manager->fn_800C4374(m_probe));
+        boost::weak_ptr<CharaColliAttack> attackWeak(manager->CreateAttack(m_probe));
         boost::shared_ptr<CharaColliAttack> attack = attackWeak.lock();
         if (attack) {
             attack->field_0x34 = 1.0f;
@@ -591,11 +591,11 @@ bool BlackBullCtrlUnit_FireExplosion::Update(float arg) {
         CharaColliManager *manager = CharaColliManagerSingleton::Instance();
         AudioManager::Instance()->Play(0x7B39, &m_blackBullParam->field_0x150, 0,
                                        SE_OPTION_POSITION);
-        m_probe = manager->fn_800C7EA8(m_blackBullParam->field_0x150, 10.0f, 0, 4, 0, g_noOwner,
-                                       g_zeroVector);
+        m_probe = manager->CreateSphere(m_blackBullParam->field_0x150, 10.0f, 0, 4, 0, g_noOwner,
+                                        g_zeroVector);
         if (m_probe) {
             m_probe->SetField0x2C(1);
-            boost::weak_ptr<CharaColliAttack> attackWeak(manager->fn_800C4374(m_probe));
+            boost::weak_ptr<CharaColliAttack> attackWeak(manager->CreateAttack(m_probe));
             boost::shared_ptr<CharaColliAttack> attack = attackWeak.lock();
             if (attack) {
                 attack->field_0x34 = 1.0f;
@@ -673,11 +673,11 @@ bool BlackBullCtrlUnit_WaveRingFire::Update(float arg) {
         CharaColliManager *manager = CharaColliManagerSingleton::Instance();
         AudioManager::Instance()->Play(0x7B39, &m_blackBullParam->field_0x150, 0,
                                        SE_OPTION_POSITION);
-        m_probe = manager->fn_800C7EA8(m_blackBullParam->field_0x150, 10.0f, 0, 4, 0, g_noOwner,
-                                       g_zeroVector);
+        m_probe = manager->CreateSphere(m_blackBullParam->field_0x150, 10.0f, 0, 4, 0, g_noOwner,
+                                        g_zeroVector);
         if (m_probe) {
             m_probe->SetField0x2C(1);
-            boost::weak_ptr<CharaColliAttack> attackWeak(manager->fn_800C4374(m_probe));
+            boost::weak_ptr<CharaColliAttack> attackWeak(manager->CreateAttack(m_probe));
             boost::shared_ptr<CharaColliAttack> attack = attackWeak.lock();
             if (attack) {
                 attack->field_0x34 = 1.0f;
@@ -780,13 +780,13 @@ bool BlackBullCtrlUnit_WallFire::Update(float arg) {
         if (std::fabs(local.y) < m_blackBullParam->m_params.field_0x48 &&
             local.z < m_blackBullParam->m_params.field_0x4C - 60.0f && local.z > -60.0f) {
             CharaColliManager *manager = CharaColliManagerSingleton::Instance();
-            m_probe = manager->fn_800C7EA8(m_blackBullParam->field_0x150, 10.0f, 0, 4, 0, g_noOwner,
-                                           g_zeroVector);
+            m_probe = manager->CreateSphere(m_blackBullParam->field_0x150, 10.0f, 0, 4, 0,
+                                            g_noOwner, g_zeroVector);
             AudioManager::Instance()->Play(0x7B39, &m_blackBullParam->field_0x150, 0,
                                            SE_OPTION_POSITION);
             if (m_probe) {
                 m_probe->SetField0x2C(1);
-                boost::weak_ptr<CharaColliAttack> attackWeak(manager->fn_800C4374(m_probe));
+                boost::weak_ptr<CharaColliAttack> attackWeak(manager->CreateAttack(m_probe));
                 boost::shared_ptr<CharaColliAttack> attack = attackWeak.lock();
                 if (attack) {
                     attack->field_0x34 = 1.0f;

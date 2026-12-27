@@ -125,12 +125,13 @@ bool BlackBull0412ModeCtrlUnit_ATK_CHARGE::Update(float arg) {
             m_state = 1;
             CharaColliManager *manager = CharaColliManagerSingleton::Instance();
             for (int i = 0; i < 2; i++) {
-                m_probes[i] = manager->fn_800C7EA8(m_blackBull0412Param->m_charInfo->m_position,
-                                                   m_blackBull0412Param->field_0x188.field_0x28, 0,
-                                                   4, 0, g_noOwner, g_zeroVector);
+                m_probes[i] = manager->CreateSphere(m_blackBull0412Param->m_charInfo->m_position,
+                                                    m_blackBull0412Param->field_0x188.field_0x28, 0,
+                                                    4, 0, g_noOwner, g_zeroVector);
                 if (m_probes[i]) {
                     m_probes[i]->SetField0x2C(1);
-                    boost::weak_ptr<CharaColliAttack> attackWeak(manager->fn_800C4374(m_probes[i]));
+                    boost::weak_ptr<CharaColliAttack> attackWeak(
+                        manager->CreateAttack(m_probes[i]));
                     boost::shared_ptr<CharaColliAttack> attack = attackWeak.lock();
                     if (attack) {
                         attack->field_0x34 = 1.0f;

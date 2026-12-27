@@ -44,10 +44,10 @@ GunBuilding::GunBuilding(Task *parent, SetAdapter *owner) : Gadget(parent, owner
     fn_800CCE38(m_target.get(), position);
 
     CharaColliManager *manager = CharaColliManagerSingleton::Instance();
-    m_probe = manager->fn_800C7EA8(position, 10.0f, 0x200, 10, 0, m_charInfo, g_zeroVector);
-    boost::weak_ptr<CharaColliAttack> attackWeak = manager->fn_800C4374(m_probe);
-    manager->fn_800C423C(attackWeak, 1,
-                         AttackCallback(boost::bind(&GunBuilding::OnAttack, this, _1)));
+    m_probe = manager->CreateSphere(position, 10.0f, 0x200, 10, 0, m_charInfo, g_zeroVector);
+    boost::weak_ptr<CharaColliAttack> attackWeak = manager->CreateAttack(m_probe);
+    manager->SetDamageCallback(attackWeak, 1,
+                               AttackCallback(boost::bind(&GunBuilding::OnAttack, this, _1)));
 
     UpdateModelMatrix();
     m_state = 0;

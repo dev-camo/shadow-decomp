@@ -17,7 +17,7 @@ namespace PoisonGas {
 
 /* PoisonGas::PoisonGas (class name from RTTI; the gadget's descriptor is "POISON_GAS"): a gas cloud
  * without a model. It starts effect 0x8B at the owner's position and keeps a sphere probe of radius
- * 10 there with a GadgetCharCollision, and a Target. The constructor also asks fn_800C4374 for an
+ * 10 there with a GadgetCharCollision, and a Target. The constructor also asks CreateAttack for an
  * attack object on the probe; only when the returned weak pointer locks does it set the attack's
  * bytes at 0x54 and 0x55 to 0 and 1 and install OnAttack as its callback. Each update first updates
  * m_charCollision, whose collision callback (OnCollision) can move the gadget to state 2, and then

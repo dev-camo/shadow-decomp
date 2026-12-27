@@ -17,7 +17,7 @@ namespace CommandCollision {
 
 const char *CommandCollision::s_name = "CommandCollision";
 
-CommandCollision::CommandCollision(Task *parent, SetAdapter *owner, int arg2)
+CommandCollision::CommandCollision(Task *parent, SetAdapter *owner, int group)
     : Gadget(parent, owner) {
     m_name = s_name;
     owner->GetParams(&m_params, sizeof(m_params));
@@ -27,8 +27,9 @@ CommandCollision::CommandCollision(Task *parent, SetAdapter *owner, int arg2)
     {
         Vector3 size = s_defaultBoxSize;
         boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> probe =
-            CharaColliManagerSingleton::Instance()->fn_800C7C34(
-                m_charInfo, size, 0x40000, arg2, 0, g_zeroVector, g_zeroRotation, ROTATE_ORDER_XYZ);
+            CharaColliManagerSingleton::Instance()->CreateBox(m_charInfo, size, 0x40000, group, 0,
+                                                              g_zeroVector, g_zeroRotation,
+                                                              ROTATE_ORDER_XYZ);
         m_charCollision = CreateGadgetCharCollision(probe);
         m_charCollision->m_collisionCallback =
             GadgetColliDetectCallback(boost::bind(&CommandCollision::OnColliDetect, this, _1));

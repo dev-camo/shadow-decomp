@@ -206,9 +206,10 @@ void AirSaucer::fn_801B6348(UnkHitArgs_801B6348 &args) {
     Vector3 normal(hit->GetNormal());
     Vector3 point(hit->GetPoint());
 
-    if (m_attack.get() != 0 && manager->fn_800C3ED4(args.m_result) && !fn_801B67C4().expired()) {
+    if (m_attack.get() != 0 && manager->HasDamageCallback(args.m_result) &&
+        !fn_801B67C4().expired()) {
         /* OnHitBefore and OnHitAfter borrow the normal through param.field_0x58. */
-        manager->fn_800C40C4(m_attack, args.m_result, &normal);
+        manager->RunAttackCallbacks(m_attack, args.m_result, &normal);
     } else {
         ApplyCrashDamage(2.0f, &point, &normal);
     }
@@ -457,7 +458,7 @@ void AirSaucer::CreateIdleProbes() {
 void AirSaucer::CreateMountedProbe() {
     CharaColliManager *manager = CharaColliManagerSingleton::Instance();
     boost::shared_ptr<CharaColliBase> probe =
-        manager->fn_800C7DEC(GetSelf(), 0.51f + s_saucerRideHeight, 0x302, 2, 0, g_zeroVector);
+        manager->CreateSphere(GetSelf(), 0.51f + s_saucerRideHeight, 0x302, 2, 0, g_zeroVector);
 
     fn_801B6470(probe);
     fn_801B63D4(boost::shared_ptr<CharaColliBase>());
