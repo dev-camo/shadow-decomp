@@ -534,7 +534,7 @@ static GadgetParamInfo s_paramInfo[] = {
     {PARAM_END},
 };
 
-GadgetTypeInfo lbl_8055A508 = {
+GadgetTypeInfo g_helicopterGadgetTypeInfo = {
     "Helicopter",
     Helicopter::Initialize,
     Helicopter::Finalize,

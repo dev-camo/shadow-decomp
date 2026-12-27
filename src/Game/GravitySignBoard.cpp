@@ -182,7 +182,7 @@ void GravitySignBoard::UpdateModelMatrix() {
     m_model->SetMatrix(&placed);
 }
 
-GadgetTypeInfo lbl_80549F40 = {
+GadgetTypeInfo g_gravitySignBoardGadgetTypeInfo = {
     "GravitySignBoard",
     GravitySignBoard::Initialize,
     GravitySignBoard::Finalize,

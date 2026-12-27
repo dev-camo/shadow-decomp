@@ -371,7 +371,7 @@ static GadgetParamInfo s_paramInfo[] = {
     {PARAM_END},
 };
 
-GadgetTypeInfo lbl_80545E40 = {
+GadgetTypeInfo g_meteorsHolderGadgetTypeInfo = {
     "METEOR_S",
     MeteorsHolder::Initialize,
     MeteorsHolder::Finalize,

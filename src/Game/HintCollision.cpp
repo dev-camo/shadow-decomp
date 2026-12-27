@@ -303,7 +303,7 @@ static GadgetParamInfo s_paramInfo[] = {
     {PARAM_END},
 };
 
-GadgetTypeInfo lbl_805440AC = {
+GadgetTypeInfo g_hintCollisionGadgetTypeInfo = {
     "HINT COLLISION", 0, 0, HintCollision::SetHintCollision::Create, 0, 0, 0x51, 1, 0, 10,
     s_paramInfo,
 };

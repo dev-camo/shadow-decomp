@@ -197,7 +197,7 @@ void SuctionPillar::SuctionPillar::Create(SetAdapter *owner) {
     new SuctionPillar(parent, owner);
 }
 
-GadgetTypeInfo lbl_8055AF34 = {
+GadgetTypeInfo g_suctionPillarGadgetTypeInfo = {
     "SUCTION PILLAR",
     SuctionPillar::SuctionPillar::Initialize,
     SuctionPillar::SuctionPillar::Finalize,

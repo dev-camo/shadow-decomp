@@ -136,7 +136,7 @@ void SecretDisk::SecretDisk::Create(SetAdapter *owner) {
     new SecretDisk(parent, owner);
 }
 
-GadgetTypeInfo lbl_8055A5BC = {
+GadgetTypeInfo g_secretDiskGadgetTypeInfo = {
     "SECRET DISK",
     SecretDisk::SecretDisk::Initialize,
     SecretDisk::SecretDisk::Finalize,

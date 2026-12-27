@@ -397,7 +397,7 @@ static GadgetParamInfo s_paramInfo[] = {
     {PARAM_END},
 };
 
-GadgetTypeInfo lbl_8054D744 = {
+GadgetTypeInfo g_containerSecretGadgetTypeInfo = {
     "SECRET CONTAINER",
     fn_80278354,
     fn_80278350,

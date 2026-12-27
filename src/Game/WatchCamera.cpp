@@ -542,7 +542,7 @@ static GadgetParamInfo s_paramInfo[] = {
     {PARAM_END},
 };
 
-GadgetTypeInfo lbl_8054C5A8 = {
+GadgetTypeInfo g_watchCameraGadgetTypeInfo = {
     "WATCH CAMERA",
     WatchCamera::SetWatchCamera::Initialize,
     WatchCamera::SetWatchCamera::Finalize,

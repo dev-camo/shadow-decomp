@@ -222,7 +222,7 @@ void MagmaGuard::SetMagmaGuard::Create(SetAdapter *owner) {
     new SetMagmaGuard(parent, owner);
 }
 
-GadgetTypeInfo lbl_80546A9C = {
+GadgetTypeInfo g_magmaGuardGadgetTypeInfo = {
     "MAGMA GUARD",
     MagmaGuard::SetMagmaGuard::Initialize,
     MagmaGuard::SetMagmaGuard::Finalize,
