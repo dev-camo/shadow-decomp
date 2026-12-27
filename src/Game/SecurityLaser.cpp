@@ -62,7 +62,8 @@ const char *SetSecurityLaser::s_name = "SetSecurityLaser";
 
 SetSecurityLaser::SetSecurityLaser(Task *parent, SetAdapter *owner)
     : Gadget(parent, owner), m_modelIndex(0), m_length(s_defaultLength), m_rotTime(0.0f),
-      m_rotY(0.0f), m_moveTime(0.0f), m_moveX(0.0f), m_moveY(0.0f), m_moveZ(0.0f), m_type(0) {
+      m_rotY(0.0f), m_moveTime(0.0f), m_moveX(0.0f), m_moveY(0.0f), m_moveZ(0.0f),
+      m_type(TYPE_NORMAL) {
     m_name = s_name;
     m_charInfo = CreateGadgetCharInfo(CharInfo::ID_SECURITY_LASER, CharInfo::CATEGORY_GADGET);
     ReadOwner(owner);
@@ -85,7 +86,7 @@ SetSecurityLaser::SetSecurityLaser(Task *parent, SetAdapter *owner)
         AttackCallback(boost::bind(&SetSecurityLaser::OnHitBefore, this, _1)),
         AttackCallback(boost::bind(&SetSecurityLaser::OnHitAfter, this, _1)), 1.0f);
 
-    if (m_flags.Test(1)) {
+    if (m_flags.Test(FLAG_EFFECT_AND_SOUND)) {
         Vector3 position = m_charInfo->m_position;
 
         Vector3 direction(0.0f, 0.0f, -1.0f);
@@ -179,14 +180,14 @@ void SetSecurityLaser::ReadOwner(SetAdapter *owner) {
 
     m_flags.Clear();
     switch (m_type) {
-    case 0:
-        m_flags.Set(0);
-        m_flags.Set(1);
+    case TYPE_NORMAL:
+        m_flags.Set(FLAG_CHECK_COLLISION);
+        m_flags.Set(FLAG_EFFECT_AND_SOUND);
         break;
-    case 1:
+    case TYPE_FIXED:
         break;
-    case 2:
-        m_flags.Set(1);
+    case TYPE_FIXED_WITH_EFFECT:
+        m_flags.Set(FLAG_EFFECT_AND_SOUND);
         break;
     }
 
@@ -232,7 +233,7 @@ void SetSecurityLaser::UpdateModelMatrices() {
         m_endModel->SetMatrix(&matrix);
 
         /* An original quirk: the u16 id is compared with -1, so the test always passes. */
-        if (m_flags.Test(1) && m_loopSoundId != -1) {
+        if (m_flags.Test(FLAG_EFFECT_AND_SOUND) && m_loopSoundId != -1) {
             Vector3 position(0.0f, 0.0f, 0.0f);
 
             position = matrix * position;
@@ -279,7 +280,7 @@ void SetSecurityLaser::UpdateBeam() {
 
     m_beamLength = m_length;
 
-    /* Set when the beam ends at an object it hit, and always for type 2 ("Fixed w/Eff"); the effect
+    /* Set when the beam ends at an object it hit, and always for TYPE_FIXED_WITH_EFFECT; the effect
      * at the beam's end is shown then and hidden otherwise. */
     bool hit = false;
     RwMatrix *ltm = RwFrameGetLTM(m_beamFrame);
@@ -296,7 +297,7 @@ void SetSecurityLaser::UpdateBeam() {
     start = matrix * start;
     end = matrix * end;
 
-    if (m_flags.Test(0)) {
+    if (m_flags.Test(FLAG_CHECK_COLLISION)) {
         Line segment(start, end);
         boost::shared_ptr<CharaColliBase> colli(m_colli.lock());
 
@@ -323,7 +324,7 @@ void SetSecurityLaser::UpdateBeam() {
 
     Weapon::Bullet::TestHit(CULLING_GROUP_GADGET, &start, &end, m_attack);
 
-    if (!m_flags.Test(0) && m_flags.Test(1)) {
+    if (!m_flags.Test(FLAG_CHECK_COLLISION) && m_flags.Test(FLAG_EFFECT_AND_SOUND)) {
         hit = true;
     }
 

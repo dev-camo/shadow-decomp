@@ -23,6 +23,14 @@ CHECK_SIZEOF(ElecFanParams, 0xC);
 /* Class name from RTTI; member names and method names marked "(name inferred)" are inferred. */
 class ElecFan : public Gadget {
   public:
+    /* m_flags bits (names inferred from UpdateBody and BlowCharacter). */
+    enum Flag {
+        /* Cleared each UpdateBody and set when BlowCharacter blows a character. */
+        FLAG_BLOWING = 0,
+        /* Set while the fan runs (its switch is on, or it has no com id). */
+        FLAG_RUNNING = 2
+    };
+
     ElecFan(Task *parent, SetAdapter *owner);
     virtual ~ElecFan();
     virtual void UpdateBody(float dt);
@@ -48,9 +56,7 @@ class ElecFan : public Gadget {
     /* 0x38 */ boost::weak_ptr<CharInfo> m_target; /* the character info being blown */
     /* 0x40 */ ElecFanParams m_params;
     /* 0x4C */ u8 m_comId;
-    /* Bit 0 is set in the frames in which the fan blows a character info and bit 2 while the fan
-     * runs (its switch is on, or it has no com id) (inferred). */
-    /* 0x50 */ BitSet32 m_state;
+    /* 0x50 */ BitSet32 m_flags; /* Flag bits (hides Task::m_flags) */
     /* Unclassified storage in the original 0x58-byte allocation; no accesses are identified. */
     /* 0x54 */ unsigned char field_0x54[4];
 };

@@ -49,19 +49,19 @@ ElecFan::~ElecFan() {
 }
 
 void ElecFan::UpdateBody(float dt) {
-    m_state.Reset(0);
+    m_flags.Reset(FLAG_BLOWING);
 
     if (m_comId != 0) {
         if (SwitchManager::Instance()->GetState(m_comId) == 1) {
-            m_state.Set(2);
+            m_flags.Set(FLAG_RUNNING);
         } else {
-            m_state.Reset(2);
+            m_flags.Reset(FLAG_RUNNING);
         }
     } else {
-        m_state.Set(2);
+        m_flags.Set(FLAG_RUNNING);
     }
 
-    if (m_state.Test(2)) {
+    if (m_flags.Test(FLAG_RUNNING)) {
         BlowCharacter();
     }
 
@@ -85,7 +85,7 @@ void ElecFan::UpdateBody(float dt) {
         }
     }
 
-    if (m_state.Test(2)) {
+    if (m_flags.Test(FLAG_RUNNING)) {
         float angle = RandomRange(-g_pi, g_pi);
         Vector3 position;
 
@@ -120,7 +120,7 @@ void ElecFan::CopyFromOwner(SetAdapter *owner) {
 }
 
 void ElecFan::BlowCharacter() {
-    if (m_state.Test(2)) {
+    if (m_flags.Test(FLAG_RUNNING)) {
         boost::shared_ptr<CharInfo> target(
             PlayerManager::Instance()->GetNearestPlayer(&m_charInfo->m_position));
 
@@ -149,12 +149,12 @@ void ElecFan::BlowCharacter() {
                     target->ReceiveCommand(new AccelerateCommand(acceleration, 4));
 
                     m_target = target;
-                    m_state.Set(0);
+                    m_flags.Set(FLAG_BLOWING);
                     AudioManager::Instance()->Play(0x7245, 0, this, SE_OPTION_RENEW, 0, 5);
                 }
             }
 
-            if (!m_state.Test(0)) {
+            if (!m_flags.Test(FLAG_BLOWING)) {
                 Vector3 segmentEnd = target->m_position;
                 segmentEnd.y += m_params.height;
 

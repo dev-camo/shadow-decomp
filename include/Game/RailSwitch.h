@@ -25,26 +25,41 @@ struct SetRailSwitchParams {
 CHECK_SIZEOF(SetRailSwitchParams, 0x4);
 
 /* RailSwitch::SetRailSwitch (class name from RTTI; the gadget's descriptor is "RAIL SWITCH"): a
- * switch with the model RAILSWITCH.BIN. At construction, when switched of its route's record in
- * lbl_8054B8E0 is 1, it shows itself on (0 and 2 passed to the model's RequestMotion, the second of
- * the file's two colours on the material "mat"), sets bit 1 of m_flags and sets m_on to 1;
- * otherwise it gives the material the first colour without requesting a motion, clears bit 1 and
- * sets m_on to 0. An attack that OnDamage accepts toggles m_on. When m_on becomes 1, it passes 0
- * and 2 to RequestMotion, gives the material the second colour and sets bit 1; when m_on becomes 0,
- * it passes 0 and 1, gives the material the first colour and clears bit 1. Either way it then
- * attempts to create a vibration request of kind 9 with fn_80169B80 at its character info's
- * position (result discarded) and to play sound 0x7835 there. Last, when CharInfoTable::Find finds
- * an entry for ID_ESCAPE_PLANE_CONTROLLER whose character info still exists, it allocates a
- * SwitchCommand with the route and passes it to that character info's ReceiveCommand; when the
- * allocation fails, the constructor is skipped and ReceiveCommand receives a null pointer
- * (behaviour inferred). Method and member names are inferred. */
+ * switch with the model RAILSWITCH.BIN, in the game's texts the junction switch that changes the
+ * rail of the escape pod. At construction, when switched of its route's record in lbl_8054B8E0 is
+ * 1, it shows itself on (0 and 2 passed to the model's RequestMotion, the second of the file's two
+ * colours on the material "mat"), sets FLAG_ON_SOUND in m_flags and enters STATE_ON; otherwise it
+ * gives the material the first colour without requesting a motion, clears FLAG_ON_SOUND and enters
+ * STATE_OFF. An attack that OnDamage accepts toggles m_state. When m_state becomes STATE_ON, it
+ * passes 0 and 2 to RequestMotion, gives the material the second colour and sets FLAG_ON_SOUND;
+ * when m_state becomes STATE_OFF, it passes 0 and 1, gives the material the first colour and clears
+ * FLAG_ON_SOUND. Either way it then attempts to create a vibration request of kind 9 with
+ * fn_80169B80 at its character info's position (result discarded) and to play sound 0x7835 there.
+ * Last, when CharInfoTable::Find finds an entry for ID_ESCAPE_PLANE_CONTROLLER whose character info
+ * still exists, it allocates a SwitchCommand with the route and passes it to that character info's
+ * ReceiveCommand; when the allocation fails, the constructor is skipped and ReceiveCommand receives
+ * a null pointer (behaviour inferred). Method and member names are inferred. */
 class SetRailSwitch : public Gadget {
   public:
+    /* m_state values (names inferred from the constructor and OnDamage). */
+    enum State { STATE_OFF = 0, STATE_ON = 1 };
+
+    /* m_flags bits (names inferred from the constructor, UpdateBody and OnDamage). */
+    enum Flag {
+        /* Set by OnDamage; m_soundTime then counts down, and UpdateBody plays sound 0x7836 at its
+         * end. */
+        FLAG_SOUND_DELAY = 0,
+        /* Set or cleared together with m_state at construction and on accepted attacks; while set,
+         * UpdateBody plays sound 0x7837 with the gadget as owner. ResetFromOwner resets m_state to
+         * STATE_OFF without clearing this bit. */
+        FLAG_ON_SOUND = 1
+    };
+
     SetRailSwitch(Task *parent, SetAdapter *owner);
     virtual ~SetRailSwitch();
     virtual void UpdateBody(float dt);
-    /* Calls ReadOwner (which clears m_on and keeps m_flags), updates the model matrix, and calls
-     * the model's UpdateMotion when there is a model. */
+    /* Calls ReadOwner (which sets m_state to STATE_OFF and keeps m_flags), updates the model
+     * matrix, and calls the model's UpdateMotion when there is a model. */
     virtual void ResetFromOwner(SetAdapter *owner);
 
     /* Requests RAILSWITCH.BIN (name inferred). */
@@ -55,39 +70,38 @@ class SetRailSwitch : public Gadget {
     static void Create(SetAdapter *owner);
 
     /* Copies the owner's position and rotation into the character info, copies the parameters when
-     * the owner's parameter block is 4 bytes (SetAdapter::GetParams), reads the com id, and clears
-     * m_on and the hit delay; it leaves m_flags alone (name inferred). */
+     * the owner's parameter block is 4 bytes (SetAdapter::GetParams), reads the com id, and resets
+     * m_state to STATE_OFF and the hit delay to 0; it leaves m_flags alone (name inferred). */
     void ReadOwner(SetAdapter *owner);
     /* When there is a model, passes it the character info's matrix (name inferred). */
     void UpdateModelMatrix();
     /* The damage callback of the model (name inferred). While the hit delay is not above 0, a body
      * blow, a Chaos Blast, a bullet, a stick, a laser or an explosion sets the hit delay to 1. With
      * a damage of 0.9 or more (or NaN) it also toggles the switch (see the class), gets
-     * ATTACK_RESULT_DAMAGED and sets m_soundTime to 0.2 and bit 0 of m_flags. Every other attack is
-     * blocked. */
+     * ATTACK_RESULT_DAMAGED and sets m_soundTime to 0.2 and FLAG_SOUND_DELAY in m_flags. Every
+     * other attack is blocked. */
     void OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
 
     static const char *s_name;
 
     /* 0x30 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
     /* 0x38 */ boost::shared_ptr<GadgetModelInfo> m_model;
-    /* Counts down by dt while bit 0 of m_flags is set; when it falls to 0 or below, the update
-     * attempts to play sound 0x7836 and clears bit 0 (name inferred). */
+    /* Counts down by dt while FLAG_SOUND_DELAY is set; when it falls to 0 or below, the update
+     * attempts to play sound 0x7836 and clears FLAG_SOUND_DELAY (name inferred). */
     /* 0x40 */ float m_soundTime;
     /* Counts down by dt to 0; OnDamage ignores attacks while it is above 0 (name inferred). */
     /* 0x44 */ float m_hitDelay;
     /* 0x48 */ s32 m_comId; /* the owner's com id (SetAdapter::GetComId); not used here */
-    /* Set to 1 or 0 at construction from the route's record and toggled by accepted attacks;
-     * ReadOwner, which ResetFromOwner also calls, clears it (name inferred). */
-    /* 0x4C */ s32 m_on;
+    /* Set to STATE_ON or STATE_OFF at construction from the route's record and toggled by accepted
+     * attacks; ReadOwner, which ResetFromOwner also calls, resets it to STATE_OFF (name
+     * inferred). */
+    /* 0x4C */ State m_state;
     /* 0x50 */ SetRailSwitchParams m_params;
     /* 0x54 */ MaterialState *m_material; /* of the model's material setting "mat" */
-    /* Bit 0: m_soundTime is counting down. Bit 1: set or cleared together with m_on at construction
-     * and when an attack toggles the switch; while it is set, each update passes sound 0x7837 to
-     * AudioManager::Play with the gadget as its owner. ResetFromOwner clears m_on but keeps both
-     * bits, so after a reset of a switch that was on, bit 1 stays set (and the sound keeps being
-     * passed) while m_on is 0, and the next accepted attack sets m_on to 1 again (inferred). Hides
-     * Task::m_flags. */
+    /* Flag bits (hides Task::m_flags). ResetFromOwner resets m_state without clearing either bit,
+     * so after a reset of a switch that was on, FLAG_ON_SOUND stays set (and the sound keeps being
+     * passed) while m_state is STATE_OFF, and the next accepted attack sets m_state to STATE_ON
+     * again (inferred). */
     /* 0x58 */ BitSet32 m_flags;
 };
 /* This layout uses 4 bytes of tail padding from Task's 8-byte alignment. */
