@@ -208,7 +208,7 @@ void AirSaucer::fn_801B6348(UnkHitArgs_801B6348 &args) {
 
     if (m_attack.get() != 0 && manager->HasDamageCallback(args.m_result) &&
         !fn_801B67C4().expired()) {
-        /* OnHitBefore and OnHitAfter borrow the normal through param.field_0x58. */
+        /* OnHitBefore and OnHitAfter borrow the normal through param.m_payload. */
         manager->RunAttackCallbacks(m_attack, args.m_result, &normal);
     } else {
         ApplyCrashDamage(2.0f, &point, &normal);
@@ -770,7 +770,7 @@ void AirSaucer::OnHitBefore(AttackCallbackParam &param) {
     param.m_damage = damage;
 
     /* The payload is the hit normal that fn_801B6348 passes. */
-    const Vector3 *normal = static_cast<const Vector3 *>(param.field_0x58);
+    const Vector3 *normal = static_cast<const Vector3 *>(param.m_payload);
     if (normal != 0) {
         float facing = -Dot(m_velocity.Normalized(), *normal);
         if (facing <= 0.0f) {
@@ -789,7 +789,7 @@ void AirSaucer::OnHitBefore(AttackCallbackParam &param) {
 void AirSaucer::OnHitAfter(AttackCallbackParam &param) {
     float damage = 1.0f;
 
-    switch (param.field_0x54) {
+    switch (param.m_result) {
     case 1:
         damage = 2.0f;
         break;
@@ -797,9 +797,9 @@ void AirSaucer::OnHitAfter(AttackCallbackParam &param) {
         break;
     }
     /* The payload is the hit normal that fn_801B6348 passes. */
-    const Vector3 *normal = static_cast<const Vector3 *>(param.field_0x58);
+    const Vector3 *normal = static_cast<const Vector3 *>(param.m_payload);
     if (normal != 0) {
-        ApplyCrashDamage(damage, &param.field_0x18, normal);
+        ApplyCrashDamage(damage, &param.m_point, normal);
     }
 }
 
@@ -832,11 +832,11 @@ void AirSaucer::ApplyCrashDamage(float damage, const Vector3 *position, const Ve
 }
 
 void AirSaucer::OnDamage(AttackCallbackParam &param) {
-    ApplyDamage(param.m_damage, &param.field_0x18, &param.field_0x24);
+    ApplyDamage(param.m_damage, &param.m_point, &param.m_normal);
     if (fn_801B64F8() <= 0.0f) {
-        param.field_0x54 = 3;
+        param.m_result = 3;
     } else {
-        param.field_0x54 = 1;
+        param.m_result = 1;
     }
 }
 

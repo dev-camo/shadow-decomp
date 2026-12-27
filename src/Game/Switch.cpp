@@ -49,9 +49,9 @@ Switch::Switch(Task *parent, SetAdapter *owner) : Gadget(parent, owner), m_type(
     boost::weak_ptr<CharaColliAttack> attackWeak = m_model->CreateAttack(0);
 
     if (boost::shared_ptr<CharaColliAttack> attack = attackWeak.lock()) {
-        attack->field_0x54 = 0;
-        attack->field_0x55 = 1;
-        attack->field_0x1C = AttackCallback(boost::bind(&Switch::OnAttack, this, _1));
+        attack->m_attackEnabled = false;
+        attack->m_damageEnabled = true;
+        attack->m_damageCallback = AttackCallback(boost::bind(&Switch::OnAttack, this, _1));
     }
 
     m_target = fn_801E72DC(0x800);
@@ -180,23 +180,23 @@ void Switch::OnRelease(ColliDetectArgs &args) {
 }
 
 void Switch::OnAttack(AttackCallbackParam &param) {
-    param.field_0x54 = 5;
+    param.m_result = 5;
 
     if (m_flags.Test(0)) {
         return;
     }
 
-    if (boost::shared_ptr<CharaColliAttack> attack = param.field_0x0.lock()) {
-        if ((attack->field_0x40 & 0x240) == 0) {
+    if (boost::shared_ptr<CharaColliAttack> attack = param.m_attacker.lock()) {
+        if ((attack->m_kindFlags & 0x240) == 0) {
             /* Matching workaround: 5 is stored again here, as in the original (stw at 0x80123204
              * and again at 0x80123268); without this store OnAttack is 2 words shorter. Revisit
              * when the original form of this check is known. */
-            param.field_0x54 = 5;
+            param.m_result = 5;
             return;
         }
     }
 
-    param.field_0x54 = 1;
+    param.m_result = 1;
 
     switch (m_type) {
     case TYPE_ON_OFF:

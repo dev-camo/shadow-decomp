@@ -39,7 +39,7 @@ class PlayerCharaColli {
     void Enable();
     void Disable();
     /* Counts the attacks of the player that are going on: true adds one, false takes one away.
-     * While there is one, the defense of the collision (CharaColliAttack::field_0x3C) is 2 instead
+     * While there is one, the defense of the collision (CharaColliAttack::m_defense) is 2 instead
      * of 0. */
     void SetAttacking(bool attacking);
     /* Finds what the player touches: sets the player's touch flags (see PlayerTouch) and the

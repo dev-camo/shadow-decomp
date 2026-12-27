@@ -51,7 +51,8 @@ ElecCristalWall::ElecCristalWall(Task *parent, SetAdapter *owner) : Gadget(paren
 
     boost::weak_ptr<CharaColliAttack> weakAttack = m_model->CreateAttack(0);
     if (boost::shared_ptr<CharaColliAttack> attack = weakAttack.lock()) {
-        attack->fn_80096B64(1, AttackCallback(boost::bind(&ElecCristalWall::OnAttack, this, _1)));
+        attack->SetDamageCallback(
+            1, AttackCallback(boost::bind(&ElecCristalWall::OnAttack, this, _1)));
     }
 
     CopyFromOwner(m_owner);
@@ -254,15 +255,15 @@ void ElecCristalWall::OnAttack(AttackCallbackParam &param) {
 
         m_health--;
         if (m_health <= 0) {
-            param.field_0x54 = 3;
+            param.m_result = 3;
             m_state = STATE_HEALTH_USED_UP;
             AudioManager::Instance()->Play(0x7241, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
         } else {
-            param.field_0x54 = 1;
+            param.m_result = 1;
             AudioManager::Instance()->Play(0x7240, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
         }
     } else {
-        param.field_0x54 = 1;
+        param.m_result = 1;
     }
 }
 

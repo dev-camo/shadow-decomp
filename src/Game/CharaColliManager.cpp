@@ -466,58 +466,60 @@ void CharaColliManager::RunAttackCallbacks(CharaColliBase *first, CharaColliBase
     if (firstColli != 0 && firstAttack != 0 && secondColli != 0 && secondAttack != 0) {
         AttackCallbackParam param;
         /* first hits second. */
-        if (firstAttack->field_0x54 && secondAttack->field_0x55 &&
-            !firstAttack->HasHit(secondColli->GetAttack()) && !firstAttack->field_0x10.IsEmpty() &&
-            !secondAttack->field_0x1C.IsEmpty() &&
-            firstAttack->field_0x38 > secondAttack->field_0x3C) {
-            param.m_damage = firstAttack->field_0x34;
-            param.field_0x0 = firstLocked;
-            param.field_0x8 = secondLocked;
-            param.field_0x10 = firstResult->field_0x8;
+        if (firstAttack->m_attackEnabled && secondAttack->m_damageEnabled &&
+            !firstAttack->HasHit(secondColli->GetAttack()) &&
+            !firstAttack->m_hitBeforeCallback.IsEmpty() &&
+            !secondAttack->m_damageCallback.IsEmpty() &&
+            firstAttack->m_strength > secondAttack->m_defense) {
+            param.m_damage = firstAttack->m_damage;
+            param.m_attacker = firstLocked;
+            param.m_defender = secondLocked;
+            param.m_attackerRange = firstResult->field_0x8;
             /* FindResult returns null when second has no result for first, and the result is read
              * unchecked: it must exist. */
             if (secondResult == 0) {
                 secondResult = FindResult(second, first);
             }
-            param.field_0x14 = secondResult->field_0x8;
-            param.field_0x18 = GetHitPoint(firstResult);
-            param.field_0x24 = GetHitNormal(firstResult);
-            param.field_0x30 = 0;
-            param.field_0x58 = payload;
-            firstAttack->field_0x10(param);
-            if (!param.field_0x30) {
-                secondAttack->field_0x1C(param);
+            param.m_defenderRange = secondResult->field_0x8;
+            param.m_point = GetHitPoint(firstResult);
+            param.m_normal = GetHitNormal(firstResult);
+            param.m_isCancelled = false;
+            param.m_payload = payload;
+            firstAttack->m_hitBeforeCallback(param);
+            if (!param.m_isCancelled) {
+                secondAttack->m_damageCallback(param);
             }
-            if (!param.field_0x30) {
-                firstAttack->field_0x28(param);
+            if (!param.m_isCancelled) {
+                firstAttack->m_hitAfterCallback(param);
             }
         }
         /* second hits first, seen from second's result. The original stores the two ranges as
-         * above, although the attacker is second here: field_0x10, the attacker's range, gets
-         * first's range and field_0x14 second's. */
-        if (firstAttack->field_0x55 && secondAttack->field_0x54 &&
-            !secondAttack->HasHit(firstColli->GetAttack()) && !secondAttack->field_0x10.IsEmpty() &&
-            !firstAttack->field_0x1C.IsEmpty() &&
-            firstAttack->field_0x3C < secondAttack->field_0x38) {
-            param.m_damage = secondAttack->field_0x34;
-            param.field_0x0 = secondLocked;
-            param.field_0x8 = firstLocked;
-            param.field_0x10 = firstResult->field_0x8;
+         * above, although the attacker is second here: m_attackerRange gets first's range and
+         * m_defenderRange second's. */
+        if (firstAttack->m_damageEnabled && secondAttack->m_attackEnabled &&
+            !secondAttack->HasHit(firstColli->GetAttack()) &&
+            !secondAttack->m_hitBeforeCallback.IsEmpty() &&
+            !firstAttack->m_damageCallback.IsEmpty() &&
+            firstAttack->m_defense < secondAttack->m_strength) {
+            param.m_damage = secondAttack->m_damage;
+            param.m_attacker = secondLocked;
+            param.m_defender = firstLocked;
+            param.m_attackerRange = firstResult->field_0x8;
             /* The same requirement as above: second must have a result for first. */
             if (secondResult == 0) {
                 secondResult = FindResult(second, first);
             }
-            param.field_0x14 = secondResult->field_0x8;
-            param.field_0x18 = GetHitPoint(secondResult);
-            param.field_0x24 = GetHitNormal(secondResult);
-            param.field_0x30 = 0;
-            param.field_0x58 = payload;
-            secondAttack->field_0x10(param);
-            if (!param.field_0x30) {
-                firstAttack->field_0x1C(param);
+            param.m_defenderRange = secondResult->field_0x8;
+            param.m_point = GetHitPoint(secondResult);
+            param.m_normal = GetHitNormal(secondResult);
+            param.m_isCancelled = false;
+            param.m_payload = payload;
+            secondAttack->m_hitBeforeCallback(param);
+            if (!param.m_isCancelled) {
+                firstAttack->m_damageCallback(param);
             }
-            if (!param.field_0x30) {
-                secondAttack->field_0x28(param);
+            if (!param.m_isCancelled) {
+                secondAttack->m_hitAfterCallback(param);
             }
         }
     }
@@ -546,44 +548,46 @@ void CharaColliManager::RunAttackCallbacks(boost::weak_ptr<CharaColliAttack> att
     CharaColliAttack *targetAttack = targetLocked.get();
     if (targetColli != 0 && targetAttack != 0) {
         AttackCallbackParam param;
-        /* attack hits the target. Its own range (field_0x10) is not known and stays unset. */
-        if (ownAttack->field_0x54 && targetAttack->field_0x55 &&
-            !ownAttack->HasHit(targetColli->GetAttack()) && !ownAttack->field_0x10.IsEmpty() &&
-            !targetAttack->field_0x1C.IsEmpty() &&
-            ownAttack->field_0x38 > targetAttack->field_0x3C) {
-            param.m_damage = ownAttack->field_0x34;
-            param.field_0x0 = attack;
-            param.field_0x8 = targetLocked;
-            param.field_0x14 = result->field_0xC;
-            param.field_0x18 = GetHitPoint(result);
-            param.field_0x24 = GetHitNormal(result);
-            param.field_0x30 = 0;
-            param.field_0x58 = payload;
-            ownAttack->field_0x10(param);
-            if (!param.field_0x30) {
-                targetAttack->field_0x1C(param);
+        /* attack hits the target. Its own range (m_attackerRange) is not known and stays unset. */
+        if (ownAttack->m_attackEnabled && targetAttack->m_damageEnabled &&
+            !ownAttack->HasHit(targetColli->GetAttack()) &&
+            !ownAttack->m_hitBeforeCallback.IsEmpty() &&
+            !targetAttack->m_damageCallback.IsEmpty() &&
+            ownAttack->m_strength > targetAttack->m_defense) {
+            param.m_damage = ownAttack->m_damage;
+            param.m_attacker = attack;
+            param.m_defender = targetLocked;
+            param.m_defenderRange = result->field_0xC;
+            param.m_point = GetHitPoint(result);
+            param.m_normal = GetHitNormal(result);
+            param.m_isCancelled = false;
+            param.m_payload = payload;
+            ownAttack->m_hitBeforeCallback(param);
+            if (!param.m_isCancelled) {
+                targetAttack->m_damageCallback(param);
             }
-            if (!param.field_0x30) {
-                ownAttack->field_0x28(param);
+            if (!param.m_isCancelled) {
+                ownAttack->m_hitAfterCallback(param);
             }
         }
         /* The target's attack hits the object of attack. The range of the object that is hit
-         * (field_0x14), the point and the normal stay as they are. */
-        if (ownAttack->field_0x55 && targetAttack->field_0x54 && !targetAttack->HasHit(attack) &&
-            !targetAttack->field_0x10.IsEmpty() && !ownAttack->field_0x1C.IsEmpty() &&
-            ownAttack->field_0x3C < targetAttack->field_0x38) {
-            param.m_damage = targetAttack->field_0x34;
-            param.field_0x0 = targetLocked;
-            param.field_0x8 = attack;
-            param.field_0x10 = result->field_0xC;
-            param.field_0x30 = 0;
-            param.field_0x58 = payload;
-            targetAttack->field_0x10(param);
-            if (!param.field_0x30) {
-                ownAttack->field_0x1C(param);
+         * (m_defenderRange), the point and the normal stay as they are. */
+        if (ownAttack->m_damageEnabled && targetAttack->m_attackEnabled &&
+            !targetAttack->HasHit(attack) && !targetAttack->m_hitBeforeCallback.IsEmpty() &&
+            !ownAttack->m_damageCallback.IsEmpty() &&
+            ownAttack->m_defense < targetAttack->m_strength) {
+            param.m_damage = targetAttack->m_damage;
+            param.m_attacker = targetLocked;
+            param.m_defender = attack;
+            param.m_attackerRange = result->field_0xC;
+            param.m_isCancelled = false;
+            param.m_payload = payload;
+            targetAttack->m_hitBeforeCallback(param);
+            if (!param.m_isCancelled) {
+                ownAttack->m_damageCallback(param);
             }
-            if (!param.field_0x30) {
-                targetAttack->field_0x28(param);
+            if (!param.m_isCancelled) {
+                targetAttack->m_hitAfterCallback(param);
             }
         }
     }
@@ -1011,7 +1015,7 @@ CharaColliManager::CreateAttack(boost::shared_ptr<CharaColliBase> collision) {
     if (colli != 0) {
         boost::shared_ptr<CharaColliAttack> attack(new CharaColliAttack());
         colli->field_0x38 = attack;
-        attack->field_0x0 = collision;
+        attack->m_collision = collision;
         attack->m_owner = colli->m_owner;
         return attack;
     }
@@ -1034,9 +1038,9 @@ bool CharaColliManager::SetDamageCallback(boost::weak_ptr<CharaColliAttack> atta
     if (object == 0) {
         return false;
     }
-    object->field_0x55 = 1;
-    object->field_0x3C = defense;
-    object->field_0x1C = callback;
+    object->m_damageEnabled = true;
+    object->m_defense = defense;
+    object->m_damageCallback = callback;
     return true;
 }
 
@@ -1071,7 +1075,7 @@ bool CharaColliManager::HasDamageCallback(CollisionResult *result) {
             if (!attack.expired()) {
                 boost::shared_ptr<CharaColliAttack> locked(attack);
                 if (locked) {
-                    return !locked->field_0x1C.IsEmpty();
+                    return !locked->m_damageCallback.IsEmpty();
                 }
             }
         }

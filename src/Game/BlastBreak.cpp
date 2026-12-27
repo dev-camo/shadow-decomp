@@ -35,9 +35,9 @@ BlastBreak::BlastBreak(Task *parent, SetAdapter *owner) : Gadget(parent, owner) 
         boost::weak_ptr<CharaColliAttack> attackRef = m_model->CreateAttack("col");
 
         if (boost::shared_ptr<CharaColliAttack> attack = attackRef.lock()) {
-            attack->field_0x54 = 0;
-            attack->field_0x55 = 1;
-            attack->field_0x1C = AttackCallback(boost::bind(&BlastBreak::OnAttack, this, _1));
+            attack->m_attackEnabled = false;
+            attack->m_damageEnabled = true;
+            attack->m_damageCallback = AttackCallback(boost::bind(&BlastBreak::OnAttack, this, _1));
         }
     }
 
@@ -86,9 +86,9 @@ void BlastBreak::UpdateModelMatrix() {
 
 void BlastBreak::OnAttack(AttackCallbackParam &param) {
     if (m_state == STATE_WAITING) {
-        if (boost::shared_ptr<CharaColliAttack> attack = param.field_0x0.lock()) {
-            if ((attack->field_0x40 & 0x10) == 0) {
-                param.field_0x54 = 5;
+        if (boost::shared_ptr<CharaColliAttack> attack = param.m_attacker.lock()) {
+            if ((attack->m_kindFlags & 0x10) == 0) {
+                param.m_result = 5;
                 return;
             }
 
@@ -96,13 +96,13 @@ void BlastBreak::OnAttack(AttackCallbackParam &param) {
                 AddScore(attacker, SCORE_BLAST_OBJ);
             }
 
-            param.field_0x54 = 3;
+            param.m_result = 3;
             m_state = STATE_HIT;
             return;
         }
     }
 
-    param.field_0x54 = 5;
+    param.m_result = 5;
 }
 
 extern "C" void fn_800EC99C(void) {

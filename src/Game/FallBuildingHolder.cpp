@@ -178,8 +178,8 @@ FallBuilding::FallBuilding(FallBuildingHolder *holder, SetAdapter *owner)
                 m_model->CreateAttack(m_config->field_0xC).lock();
 
             if (attack.get() != 0) {
-                attack->fn_80096B64(1,
-                                    AttackCallback(boost::bind(&FallBuilding::OnAttack, this, _1)));
+                attack->SetDamageCallback(
+                    1, AttackCallback(boost::bind(&FallBuilding::OnAttack, this, _1)));
             }
         }
 
@@ -191,8 +191,8 @@ FallBuilding::FallBuilding(FallBuildingHolder *holder, SetAdapter *owner)
                 m_model->CreateAttack(m_config->field_0x10).lock();
 
             if (attack.get() != 0) {
-                attack->fn_80096B64(1,
-                                    AttackCallback(boost::bind(&FallBuilding::OnAttack, this, _1)));
+                attack->SetDamageCallback(
+                    1, AttackCallback(boost::bind(&FallBuilding::OnAttack, this, _1)));
             }
         }
 
@@ -204,8 +204,8 @@ FallBuilding::FallBuilding(FallBuildingHolder *holder, SetAdapter *owner)
                 m_model->CreateAttack(m_config->field_0x14).lock();
 
             if (attack.get() != 0) {
-                attack->fn_80096B64(1,
-                                    AttackCallback(boost::bind(&FallBuilding::OnAttack, this, _1)));
+                attack->SetDamageCallback(
+                    1, AttackCallback(boost::bind(&FallBuilding::OnAttack, this, _1)));
             }
         }
     } else {
@@ -239,7 +239,7 @@ void FallBuilding::Update(float dt) {
                     m_model->CreateAttack(m_config->field_0x14).lock();
 
                 if (attack.get() != 0) {
-                    attack->field_0x55 = 0;
+                    attack->m_damageEnabled = false;
                 }
             }
 
@@ -380,10 +380,10 @@ void FallBuilding::UpdateModelMatrix() {
 
 void FallBuilding::OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param) {
     if (m_state == 0 && !m_flags.Test(0) && IsAttackedByPlayerOrNpc(param)) {
-        boost::shared_ptr<CharaColliAttack> attack = param.field_0x0.lock();
+        boost::shared_ptr<CharaColliAttack> attack = param.m_attacker.lock();
 
-        if (attack.get() != 0 && (attack->field_0x40 & 0x10) != 0) {
-            param.field_0x54 = 1;
+        if (attack.get() != 0 && (attack->m_kindFlags & 0x10) != 0) {
+            param.m_result = 1;
 
             if (m_config->field_0x18) {
                 StageStatus *stageStatus = StageStatus::Instance();
@@ -402,7 +402,7 @@ void FallBuilding::OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackPara
         }
     }
 
-    param.field_0x54 = 5;
+    param.m_result = 5;
 }
 
 const char *FallBuildingHolder::s_name = "FallBuildingHolder";

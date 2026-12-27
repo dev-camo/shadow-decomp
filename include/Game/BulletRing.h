@@ -58,8 +58,8 @@ class Ring : public BulletBase {
      * length (name inferred). */
     void UpdateCollision(const Vector3 &from, const Vector3 &to);
     /* Attack callbacks installed on m_attack (names inferred). The first writes the normalised
-     * velocity to param.field_0x34 and the bullet speed to param.field_0x4C; the second sets
-     * m_hit for attack kinds 1, 3 and 5. */
+     * velocity to param.m_direction and the bullet speed to param.m_speed; the second sets m_hit
+     * for attack kinds 1, 3 and 5. */
     void OnAttackCallback0(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     void OnAttackCallback1(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
 

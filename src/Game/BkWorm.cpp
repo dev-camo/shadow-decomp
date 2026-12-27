@@ -111,18 +111,18 @@ void BkWormBase::fn_801A7FA0() {
 }
 
 void BkWormBase::fn_801A8020(AttackCallbackParam *param) {
-    if (param->field_0x14 != 0 && param->field_0x14->field_0x20 == 0xBBF) {
+    if (param->m_defenderRange != 0 && param->m_defenderRange->field_0x20 == 0xBBF) {
         EnemyStatusCommon::fn_801A8020(param);
         return;
     }
-    if (!param->field_0x0.expired()) {
-        if (param->field_0x0.lock()->field_0x40 & 0x2B0) {
+    if (!param->m_attacker.expired()) {
+        if (param->m_attacker.lock()->m_kindFlags & 0x2B0) {
             EnemyStatusCommon::fn_801A8020(param);
             return;
         }
     }
     fn_8019AA40(this, 0x6025, true);
-    param->field_0x54 = 5;
+    param->m_result = 5;
 }
 
 void BkWormBase::fn_801919C0() {

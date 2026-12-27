@@ -51,7 +51,7 @@
 #include "Game/UnkHandleTable_80045E58.h"
 #include "Game/ItemIcon.h"
 #include "Game/MotionSystem.h"
-#include "Game/UnkNodePool_8005A91C.h"
+#include "Game/WeakListPool.h"
 #include "Game/UnkObject_80014534.h"
 #include "Game/UnkPackList_801702E4.h"
 #include "Game/UnkGameTime_801E45A4.h"
@@ -135,7 +135,7 @@ extern "C" void CreateSingletons(void) {
     SetManager::Instance();
     ResourceManager::Instance();
     UnkPtrListPoolSingleton_80028B30::Instance();
-    UnkAttackListPoolSingleton::Instance();
+    WeakListPoolSingleton::Instance();
     UnkProbeHitPool::Instance();
     SonicteamUSA::System::Collision::UnkResultPool::Instance();
     UnkResultListPool::Instance();

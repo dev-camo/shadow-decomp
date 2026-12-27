@@ -142,7 +142,8 @@ void CityGadget::SetupModel() {
         boost::shared_ptr<CharaColliAttack> attack(m_model->CreateAttack(m_type->modelId).lock());
 
         if (attack.get() != 0) {
-            attack->fn_80096B64(1, AttackCallback(boost::bind(&CityGadget::OnAttack, this, _1)));
+            attack->SetDamageCallback(1,
+                                      AttackCallback(boost::bind(&CityGadget::OnAttack, this, _1)));
         }
         break;
     }
@@ -182,16 +183,16 @@ void CityGadget::ApplyScale() {
 }
 
 void CityGadget::OnAttack(AttackCallbackParam &param) {
-    param.field_0x54 = 5;
+    param.m_result = 5;
     if (m_data->m_state == CityGadgetState::STATE_INTACT) {
-        boost::shared_ptr<CharaColliAttack> attack(param.field_0x0.lock());
+        boost::shared_ptr<CharaColliAttack> attack(param.m_attacker.lock());
 
-        if (attack.get() != 0 && (m_type->attackMask & attack->field_0x40)) {
-            param.field_0x54 = 1;
+        if (attack.get() != 0 && (m_type->attackMask & attack->m_kindFlags)) {
+            param.m_result = 1;
             m_health -= param.m_damage;
-            param.field_0x40 = param.field_0x24;
+            param.field_0x40 = param.m_normal;
             if (m_health < 0.0f || IsNearZero(m_health)) {
-                param.field_0x54 = 3;
+                param.m_result = 3;
 
                 boost::shared_ptr<CharInfo> attacker = GetAttacker(param);
                 if (attacker.get() != 0) {

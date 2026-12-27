@@ -120,7 +120,7 @@ void BirdBase::fn_801B6348(UnkHitArgs_801B6348 &args) {
 
     if (m_attackColli.get() != 0 && manager->HasDamageCallback(args.m_result)) {
         /* The payload is the hit's normal, which OnHitBefore and OnHitAfter read from
-         * AttackCallbackParam::field_0x58 while this call runs. */
+         * AttackCallbackParam::m_payload while this call runs. */
         manager->RunAttackCallbacks(m_attackColli, args.m_result, &normal);
     } else {
         ApplyImpactDamage(m_params->impactDamageScale, &point, &normal);
@@ -391,7 +391,7 @@ void BirdBase::OnHitBefore(AttackCallbackParam &param) {
     param.m_damage = damage;
 
     /* The payload is the hit normal that fn_801B6348 passes. */
-    const Vector3 *normal = static_cast<const Vector3 *>(param.field_0x58);
+    const Vector3 *normal = static_cast<const Vector3 *>(param.m_payload);
     if (normal != 0) {
         float facing = -Dot(m_velocity.Normalized(), *normal);
         if (facing <= 0.0f) {
@@ -410,7 +410,7 @@ void BirdBase::OnHitBefore(AttackCallbackParam &param) {
 void BirdBase::OnHitAfter(AttackCallbackParam &param) {
     float scale = 1.0f;
 
-    switch (param.field_0x54) {
+    switch (param.m_result) {
     case 1:
         scale = m_params->impactDamageScale;
         break;
@@ -418,9 +418,9 @@ void BirdBase::OnHitAfter(AttackCallbackParam &param) {
         break;
     }
     /* The payload is the hit normal that fn_801B6348 passes. */
-    const Vector3 *normal = static_cast<const Vector3 *>(param.field_0x58);
+    const Vector3 *normal = static_cast<const Vector3 *>(param.m_payload);
     if (normal != 0) {
-        ApplyImpactDamage(scale, &param.field_0x18, normal);
+        ApplyImpactDamage(scale, &param.m_point, normal);
     }
 }
 
@@ -449,11 +449,11 @@ void BirdBase::ApplyImpactDamage(float scale, const Vector3 *position, const Vec
 }
 
 void BirdBase::OnDamage(AttackCallbackParam &param) {
-    ApplyDamage(param.m_damage, &param.field_0x18, &param.field_0x24);
+    ApplyDamage(param.m_damage, &param.m_point, &param.m_normal);
     if (fn_801B64F8() <= 0.0f) {
-        param.field_0x54 = 3;
+        param.m_result = 3;
     } else {
-        param.field_0x54 = 1;
+        param.m_result = 1;
     }
 }
 

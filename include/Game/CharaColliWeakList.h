@@ -2,13 +2,13 @@
 #define GAME_CHARACOLLIWEAKLIST_H
 
 #include "Game/CharaColliBase.h"
-#include "Game/UnkNodePool_8005A91C.h"
+#include "Game/WeakListPool.h"
 #include "boost/weak_ptr.hpp"
 #include <dolphin/types.h>
 #include "layout_check.h"
 
-/* A node of CharaColliWeakList (name inferred): the layout of UnkAttackListNode_800535A4 with a
- * weak pointer to a collision object (constructor at USA (GUPE8P) 0x800C4D5C). */
+/* A node of CharaColliWeakList (name inferred): the layout of AttackWeakListNode with a weak
+ * pointer to a collision object (constructor at USA (GUPE8P) 0x800C4D5C). */
 class CharaColliWeakListNode {
   public:
     CharaColliWeakListNode() : m_ptr(0), m_prev(0), m_next(0), m_allocated(false) {}
@@ -27,7 +27,7 @@ class CharaColliWeakListNode {
 CHECK_SIZEOF(CharaColliWeakListNode, 0x18);
 
 /* Iterator over CharaColliWeakList nodes (name inferred; the same members as
- * UnkAttackListIterator_80054D4C, out-of-line copies at USA (GUPE8P) 0x800C4658..0x800C46CC). */
+ * AttackWeakListIterator, out-of-line copies at USA (GUPE8P) 0x800C4658..0x800C46CC). */
 class CharaColliWeakListIterator {
   public:
     CharaColliWeakListIterator() : m_node(0) {}
@@ -55,8 +55,8 @@ class CharaColliWeakListIterator {
 };
 CHECK_SIZEOF(CharaColliWeakListIterator, 0x4);
 
-inline void UnkNodePool_8005A91C::Free(CharaColliWeakListNode *node) {
-    UnkPoolNode_80050B4C *poolNode = reinterpret_cast<UnkPoolNode_80050B4C *>(node);
+inline void WeakListPool::Free(CharaColliWeakListNode *node) {
+    WeakListPoolNode *poolNode = reinterpret_cast<WeakListPoolNode *>(node);
     m_free->m_prev = poolNode;
     poolNode->m_next = m_free;
     poolNode->m_prev = 0;
@@ -66,8 +66,8 @@ inline void UnkNodePool_8005A91C::Free(CharaColliWeakListNode *node) {
 }
 
 /* The collision objects of one group of the CharaColliManager: a list of weak pointers that takes
- * its nodes from the attack list's pool (name inferred). Its code is UnkAttackList_8005A8C0's with
- * this element type, member for member and of the same sizes (constructor 0x800C7768, destructor
+ * its nodes from the attack list's pool (name inferred). Its code is AttackWeakList's with this
+ * element type, member for member and of the same sizes (constructor 0x800C7768, destructor
  * 0x800C77C4, Clear 0x800C7834, AllocateNode 0x800C4CBC). It is written as a class of its own
  * because the attack list cannot be a template: every file that includes the attack list reserves
  * the pool's statics, which the compiler does only for a non-template inline constructor (made a
@@ -77,7 +77,7 @@ class CharaColliWeakList {
   public:
     CharaColliWeakList() {
         CharaColliWeakListNode *node;
-        m_pool = UnkAttackListPoolSingleton::Instance();
+        m_pool = WeakListPoolSingleton::Instance();
         AllocateNode(&node);
         node->m_ptr = 0;
         m_first = m_end = node;
@@ -168,14 +168,14 @@ class CharaColliWeakList {
      * succeed. */
     void AllocateNode(CharaColliWeakListNode **out) {
         CharaColliWeakListNode *node;
-        UnkNodePool_8005A91C *pool = m_pool;
+        WeakListPool *pool = m_pool;
         node = reinterpret_cast<CharaColliWeakListNode *>(pool->m_free);
         if (pool->m_used == pool->m_capacity - 1) {
             node = 0;
         } else {
             node->m_next->m_prev = 0;
             pool->m_used++;
-            pool->m_free = reinterpret_cast<UnkPoolNode_80050B4C *>(node->m_next);
+            pool->m_free = reinterpret_cast<WeakListPoolNode *>(node->m_next);
             node->m_next = 0;
         }
         if (node == 0) {
@@ -185,7 +185,7 @@ class CharaColliWeakList {
         *out = node;
     }
 
-    /* 0x0 */ UnkNodePool_8005A91C *m_pool;
+    /* 0x0 */ WeakListPool *m_pool;
     /* 0x4 */ int m_count;
     /* 0x8 */ CharaColliWeakListNode *m_first;
     /* 0xC */ CharaColliWeakListNode *m_end; /* the empty node behind the last one */

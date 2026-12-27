@@ -55,9 +55,9 @@ void EnemyAttack::CreateCollision(const EnemyAttackParams &params) {
     m_attack = CharaColliManagerSingleton::Instance()->CreateAttack(m_colli);
 
     if (boost::shared_ptr<CharaColliAttack> attack = m_attack.lock()) {
-        attack->fn_80054DD0(4, 1.0f, params.field_0x4,
-                            AttackCallback(boost::bind(&EnemyAttack::OnHitBefore, this, _1)),
-                            AttackCallback(boost::bind(&EnemyAttack::OnHitAfter, this, _1)));
+        attack->SetAttack(4, 1.0f, params.kindFlags,
+                          AttackCallback(boost::bind(&EnemyAttack::OnHitBefore, this, _1)),
+                          AttackCallback(boost::bind(&EnemyAttack::OnHitAfter, this, _1)));
     }
 }
 
@@ -75,19 +75,19 @@ void EnemyAttack::SetPosition(const Vector3 *position) {
 }
 
 void EnemyAttack::OnHitBefore(AttackCallbackParam &param) {
-    boost::shared_ptr<CharInfo> owner = param.field_0x0.lock()->m_owner.lock();
-    param.field_0x34 = param.field_0x18 - owner->m_position;
+    boost::shared_ptr<CharInfo> owner = param.m_attacker.lock()->m_owner.lock();
+    param.m_direction = param.m_point - owner->m_position;
 
-    boost::shared_ptr<CharaColliAttack> attack = param.field_0x8.lock();
-    if (attack->field_0x3C == 2) {
-        param.field_0x30 = 1;
+    boost::shared_ptr<CharaColliAttack> attack = param.m_defender.lock();
+    if (attack->m_defense == 2) {
+        param.m_isCancelled = true;
     }
 }
 
 void EnemyAttack::OnHitAfter(AttackCallbackParam &param) {
-    if (param.field_0x54 & 1) {
+    if (param.m_result & 1) {
         if (boost::shared_ptr<CharaColliAttack> attack = m_attack.lock()) {
-            attack->fn_800532F8(param.field_0x8);
+            attack->AddHit(param.m_defender);
         }
     }
 }

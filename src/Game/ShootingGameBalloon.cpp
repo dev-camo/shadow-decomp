@@ -52,9 +52,9 @@ Balloon::Balloon(Task *parent, const UnkBalloonParam_8013B2C0 &param) : Task(par
     boost::weak_ptr<CharaColliAttack> weakAttack = m_model->CreateAttack(m_param.m_kind);
 
     if (boost::shared_ptr<CharaColliAttack> attack = weakAttack.lock()) {
-        attack->field_0x54 = 0;
-        attack->field_0x55 = 1;
-        attack->field_0x1C = AttackCallback(boost::bind(&Balloon::OnAttack, this, _1));
+        attack->m_attackEnabled = false;
+        attack->m_damageEnabled = true;
+        attack->m_damageCallback = AttackCallback(boost::bind(&Balloon::OnAttack, this, _1));
     }
 
     m_target = fn_801E72DC(0xC00);
@@ -145,17 +145,17 @@ void Balloon::UpdateModelMatrix() {
 
 void Balloon::OnAttack(AttackCallbackParam &param) {
     if (m_state == 1) {
-        if (boost::shared_ptr<CharaColliAttack> attack = param.field_0x0.lock()) {
-            if (attack->field_0x40 & 2) {
-                param.field_0x54 = 5;
+        if (boost::shared_ptr<CharaColliAttack> attack = param.m_attacker.lock()) {
+            if (attack->m_kindFlags & 2) {
+                param.m_result = 5;
                 return;
             }
         }
 
-        param.field_0x54 = 3;
+        param.m_result = 3;
         m_state = 2;
     } else {
-        param.field_0x54 = 5;
+        param.m_result = 5;
     }
 }
 

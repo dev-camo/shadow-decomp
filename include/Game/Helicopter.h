@@ -80,10 +80,10 @@ class Helicopter : public Gadget {
      * and 0x8400; UpdateModelMatrix places them), loads the model and calls its CreateModel,
      * SetupMotion, EnableMotionLoop, EnableMotionYMove, RequestMotion and EnableCollisionSetting,
      * and, when the attack object that the model's CreateAttack(0) returns still exists, installs
-     * OnAttack as that object's callback (fn_80096B64 with 1). Then it creates the two bar probes,
-     * wrapped in m_barCollisionA and m_barCollisionB with OnCollisionBarA and OnCollisionBarB as
-     * their collision callbacks, places everything, hands a particle control to the model's parts
-     * and starts sound 0x713B at the position. */
+     * OnAttack as that object's callback (SetDamageCallback with 1). Then it creates the two bar
+     * probes, wrapped in m_barCollisionA and m_barCollisionB with OnCollisionBarA and
+     * OnCollisionBarB as their collision callbacks, places everything, hands a particle control to
+     * the model's parts and starts sound 0x713B at the position. */
     Helicopter(Task *parent, SetAdapter *owner);
     /* Stops the sound before the members are destroyed. */
     virtual ~Helicopter();

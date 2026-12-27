@@ -38,8 +38,8 @@ static const float s_radius = MetersToUnits(5.0f);
 /* The direction that effect 0x27 is created with (name inferred). It is copy-constructed from a
  * temporary, as in the original (the call of the copy constructor at USA 0x8026EE80). */
 static Vector3 s_effectDirection = Vector3(0.0f, 0.0f, -1.0f);
-/* What OnHitBefore stores in the callback parameter's field_0x4C, where the bullets store their
- * speed (name inferred). */
+/* What OnHitBefore stores in the callback parameter's m_speed, where the bullets store their speed
+ * (name inferred). */
 static const float s_callbackSpeed = MetersToUnits(10.0f);
 
 /* Builds the matrix of the beam (name inferred): the identity moved to position, turned about y,
@@ -76,10 +76,10 @@ ArkLaser::ArkLaser(Task *parent, SetAdapter *owner) : Gadget(parent, owner), m_s
         boost::shared_ptr<CharaColliAttack> attack =
             CharaColliManagerSingleton::Instance()->CreateAttack(m_probe).lock();
 
-        attack->fn_80054DD0(4, 1.0f, 0x100,
-                            AttackCallback(boost::bind(&ArkLaser::OnHitBefore, this, _1)),
-                            AttackCallback(boost::bind(&ArkLaser::OnHitAfter, this, _1)));
-        attack->field_0x54 = 0;
+        attack->SetAttack(4, 1.0f, 0x100,
+                          AttackCallback(boost::bind(&ArkLaser::OnHitBefore, this, _1)),
+                          AttackCallback(boost::bind(&ArkLaser::OnHitAfter, this, _1)));
+        attack->m_attackEnabled = false;
         m_probe->UnkSlot2(-1);
     }
 
@@ -178,7 +178,7 @@ void ArkLaser::SetState(int state) {
         boost::shared_ptr<CharaColliAttack> attack =
             CharaColliManagerSingleton::Instance()->GetAttack(m_probe).lock();
 
-        attack->field_0x54 = 0;
+        attack->m_attackEnabled = false;
         m_probe->UnkSlot2(-1);
         m_sound.Stop();
         break;
@@ -197,7 +197,7 @@ void ArkLaser::SetState(int state) {
         boost::shared_ptr<CharaColliAttack> attack =
             CharaColliManagerSingleton::Instance()->GetAttack(m_probe).lock();
 
-        attack->field_0x54 = 1;
+        attack->m_attackEnabled = true;
         m_probe->UnkSlot1(-1);
         m_sound = PlayLoopAt(0x7738, &m_charInfo->m_position, this);
         break;
@@ -268,11 +268,11 @@ void ArkLaser::OnHitBefore(AttackCallbackParam &param) {
     halfAxis = matrix * halfAxis;
 
     Line axis(m_charInfo->m_position + halfAxis, m_charInfo->m_position - halfAxis);
-    Vector3 nearest(GetClosestPointOnSegment(&axis, &param.field_0x18));
+    Vector3 nearest(GetClosestPointOnSegment(&axis, &param.m_point));
 
-    param.field_0x34 = param.field_0x18 - nearest;
-    param.field_0x34.Normalize();
-    param.field_0x4C = s_callbackSpeed;
+    param.m_direction = param.m_point - nearest;
+    param.m_direction.Normalize();
+    param.m_speed = s_callbackSpeed;
     param.m_damage = 1.0f;
 }
 

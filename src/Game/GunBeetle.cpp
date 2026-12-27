@@ -184,8 +184,8 @@ GunBeetleBase::~GunBeetleBase() {
 
 /* While discharging, attacks without bit 4 of their flags are ignored. */
 void GunBeetleBase::fn_801A8020(SonicteamUSA::System::CharaColli::AttackCallbackParam *param) {
-    if (m_sparkState == 2 && !param->field_0x0.expired()) {
-        u32 bit4 = param->field_0x0.lock()->field_0x40 & 0x10;
+    if (m_sparkState == 2 && !param->m_attacker.expired()) {
+        u32 bit4 = param->m_attacker.lock()->m_kindFlags & 0x10;
         if (bit4 == 0) {
             return;
         }

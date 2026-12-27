@@ -136,17 +136,17 @@ void BulletGun::OnHit(const UnkResult_80051B58 &hit) {
 }
 
 void BulletGun::OnAttackCallback0(AttackCallbackParam &param) {
-    param.field_0x34 = m_motion.velocity.Normalized();
-    param.field_0x4C = m_speed;
+    param.m_direction = m_motion.velocity.Normalized();
+    param.m_speed = m_speed;
 }
 
 void BulletGun::OnAttackCallback1(AttackCallbackParam &param) {
-    m_attack->fn_800532F8(param.field_0x8);
-    UnkResult_80051B58 *result = static_cast<UnkResult_80051B58 *>(param.field_0x58);
-    result->field_0x38 = param.field_0x54;
+    m_attack->AddHit(param.m_defender);
+    UnkResult_80051B58 *result = static_cast<UnkResult_80051B58 *>(param.m_payload);
+    result->field_0x38 = param.m_result;
     /* The original emits a 9-entry jump table covering cases 0..8, with 0, 2, 4, 6, 7 and 8
      * empty. */
-    switch (param.field_0x54) {
+    switch (param.m_result) {
     case 1:
     case 3:
     case 5:

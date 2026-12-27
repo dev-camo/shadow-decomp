@@ -268,7 +268,8 @@ void DefenseSystem::ChangeState(int previous, int next) {
         boost::shared_ptr<CharaColliAttack> attack = m_model->CreateAttack(0).lock();
 
         if (attack.get() != 0) {
-            attack->fn_80096B64(1, AttackCallback(boost::bind(&DefenseSystem::OnAttack, this, _1)));
+            attack->SetDamageCallback(
+                1, AttackCallback(boost::bind(&DefenseSystem::OnAttack, this, _1)));
         }
         break;
     }
@@ -291,7 +292,8 @@ void DefenseSystem::ChangeState(int previous, int next) {
         boost::shared_ptr<CharaColliAttack> attack = m_model->CreateAttack(1).lock();
 
         if (attack.get() != 0) {
-            attack->fn_80096B64(1, AttackCallback(boost::bind(&DefenseSystem::OnAttack, this, _1)));
+            attack->SetDamageCallback(
+                1, AttackCallback(boost::bind(&DefenseSystem::OnAttack, this, _1)));
         }
         break;
     }
@@ -301,7 +303,7 @@ void DefenseSystem::ChangeState(int previous, int next) {
 }
 
 void DefenseSystem::OnAttack(AttackCallbackParam &param) {
-    param.field_0x54 = 1;
+    param.m_result = 1;
 
     if (m_setState->m_state == DefenseSystemSetState::STATE_DESTROYED) {
         return;
@@ -310,7 +312,7 @@ void DefenseSystem::OnAttack(AttackCallbackParam &param) {
     m_setState->m_health -= param.m_damage;
 
     if (m_setState->m_health < 0.0f || IsNearZero(m_setState->m_health)) {
-        param.field_0x54 = 3;
+        param.m_result = 3;
 
         boost::shared_ptr<CharInfo> attacker = GetAttacker(param);
 

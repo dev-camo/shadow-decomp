@@ -44,14 +44,13 @@ class AttackImpl {
     void fn_801B5858(const boost::shared_ptr<CharaColliBase> &probe);
     /* Releases the probe when there is one (0x801B5828). */
     void fn_801B5828();
-    /* When the attack object still exists, sets it up with fn_80054DD0 (3, 0.0f, 1 and
-     * callbacks that forward to the first two callbacks), then stores the two callbacks
-     * (0x801B5688). */
+    /* When the attack object still exists, sets it up with SetAttack (3, 0.0f, 1 and callbacks that
+     * forward to the first two callbacks), then stores the two callbacks (0x801B5688). */
     void fn_801B5688(const AttackCallback &callback0, const AttackCallback &callback1);
     /* Clears the first two callbacks (0x801B545C). */
     void fn_801B545C();
     /* When the attack object still exists, installs fn_801B4F04 as its callback with
-     * fn_80096B64 (0), then stores callback as the third callback (0x801B5108). */
+     * SetDamageCallback (0), then stores callback as the third callback (0x801B5108). */
     void fn_801B5108(const AttackCallback &callback);
     /* Clears the third callback (0x801B50C4). */
     void fn_801B50C4();
@@ -99,9 +98,9 @@ void AttackImpl::fn_801B5688(const AttackCallback &callback0, const AttackCallba
     boost::shared_ptr<CharaColliAttack> attack = m_attack.lock();
 
     if (attack) {
-        attack->fn_80054DD0(3, 0.0f, 1,
-                            AttackCallback(boost::bind(&AttackImpl::fn_801B507C, this, _1)),
-                            AttackCallback(boost::bind(&AttackImpl::fn_801B5034, this, _1)));
+        attack->SetAttack(3, 0.0f, 1,
+                          AttackCallback(boost::bind(&AttackImpl::fn_801B507C, this, _1)),
+                          AttackCallback(boost::bind(&AttackImpl::fn_801B5034, this, _1)));
     }
     field_0x14 = callback0;
     field_0x20 = callback1;
@@ -116,7 +115,8 @@ void AttackImpl::fn_801B5108(const AttackCallback &callback) {
     boost::shared_ptr<CharaColliAttack> attack = m_attack.lock();
 
     if (attack) {
-        attack->fn_80096B64(0, AttackCallback(boost::bind(&AttackImpl::fn_801B4F04, this, _1)));
+        attack->SetDamageCallback(0,
+                                  AttackCallback(boost::bind(&AttackImpl::fn_801B4F04, this, _1)));
     }
     field_0x2C = callback;
 }
@@ -138,7 +138,7 @@ void AttackImpl::fn_801B5034(AttackCallbackParam &param) {
 }
 
 void AttackImpl::fn_801B4F04(AttackCallbackParam &param) {
-    boost::shared_ptr<CharaColliAttack> attack = param.field_0x0.lock();
+    boost::shared_ptr<CharaColliAttack> attack = param.m_attacker.lock();
 
     if (attack && field_0x0 != 0) {
         boost::shared_ptr<CharInfo> attacker = attack->m_owner.lock();
@@ -148,11 +148,11 @@ void AttackImpl::fn_801B4F04(AttackCallbackParam &param) {
             int attackerUserID = attacker->GetUserID();
 
             if (attackerUserID == field_0x0->GetUserID()) {
-                param.field_0x54 = 8;
+                param.m_result = 8;
                 return;
             }
             if (attacker->GetCategory() == CharInfo::CATEGORY_NPC) {
-                param.field_0x54 = 8;
+                param.m_result = 8;
                 return;
             }
         }

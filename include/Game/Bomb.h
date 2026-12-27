@@ -200,10 +200,10 @@ class Bomb : public GadgetPickup::PickupBase {
      * STATE_BURST. Then stores m_charInfo's position in m_previousPosition and resets its
      * acceleration with Vector3::Clear. */
     void UpdateMotion(float dt);
-    /* The model's attack callback. In STATE_WAITING, when the attack object (param.field_0x0)
-     * locks: if bit 1 of its flags at 0x40 is set, stores 5 in param.field_0x54; otherwise keeps
-     * its owner as the breaker, enters STATE_BURST and stores 3 in param.field_0x54. In any other
-     * state, or when the attack object does not lock, stores 5 in param.field_0x54. */
+    /* The model's attack callback. In STATE_WAITING, when the attack object (param.m_attacker)
+     * locks: if bit 1 of its flags at 0x40 is set, stores 5 in param.m_result; otherwise keeps its
+     * owner as the breaker, enters STATE_BURST and stores 3 in param.m_result. In any other state,
+     * or when the attack object does not lock, stores 5 in param.m_result. */
     void OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* Moves m_charInfo to the grab matrix's translation, copies its position and rotation to the
      * bomb's own character info (PickupBase::SetTransform) and places the model (without testing

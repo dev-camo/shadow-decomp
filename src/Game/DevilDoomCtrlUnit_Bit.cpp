@@ -661,7 +661,7 @@ bool DevilDoomCtrlUnit_Bit::Update(float arg) {
 }
 
 void DevilDoomCtrlUnit_Bit::OnDamage(AttackCallbackParam &param) {
-    param.field_0x54 = 1;
+    param.m_result = 1;
     m_health -= param.m_damage;
     if (m_health <= 0.0f) {
         StageStatus::Instance()->m_gauges.Add(HeroDarkGauges::HERO,
@@ -695,10 +695,10 @@ bool DevilDoomCtrlUnit_Bit::Appear() {
         boost::weak_ptr<CharaColliAttack> attackWeak(manager->CreateAttack(m_probe));
         boost::shared_ptr<CharaColliAttack> attack(attackWeak.lock());
         if (attack) {
-            attack->field_0x54 = 0;
-            attack->field_0x3C = 1;
-            attack->field_0x55 = 1;
-            attack->field_0x1C = GetDamageCallback();
+            attack->m_attackEnabled = false;
+            attack->m_defense = 1;
+            attack->m_damageEnabled = true;
+            attack->m_damageCallback = GetDamageCallback();
         }
     }
     m_target = fn_801E72DC(0x800);
@@ -895,12 +895,12 @@ void DevilDoomCtrlUnit_BitLaser::Init() {
         boost::weak_ptr<CharaColliAttack> attackWeak(manager->CreateAttack(m_probe));
         boost::shared_ptr<CharaColliAttack> attack(attackWeak.lock());
         if (attack) {
-            attack->field_0x34 = 1.0f;
-            attack->field_0x38 = 4;
-            attack->field_0x40 = 0x40;
-            attack->field_0x54 = 1;
-            attack->field_0x10 = GetHitBeforeCallback();
-            attack->field_0x55 = 0;
+            attack->m_damage = 1.0f;
+            attack->m_strength = 4;
+            attack->m_kindFlags = 0x40;
+            attack->m_attackEnabled = true;
+            attack->m_hitBeforeCallback = GetHitBeforeCallback();
+            attack->m_damageEnabled = false;
         }
     }
 }
@@ -1007,8 +1007,8 @@ bool DevilDoomCtrlUnit_BitLaser::Update(float arg) {
 void DevilDoomCtrlUnit_BitLaser::OnHitBefore(AttackCallbackParam &param) {
     /* The original locks the attack twice and tests neither; the first lock keeps it alive for the
      * second, so the attack must still exist when the callback runs. */
-    boost::weak_ptr<CharaColliAttack> attackWeak(param.field_0x0);
+    boost::weak_ptr<CharaColliAttack> attackWeak(param.m_attacker);
     boost::shared_ptr<CharaColliAttack> attack(attackWeak.lock());
-    param.field_0x34 = param.field_0x18 - m_devilDoomParam->m_charInfo->m_position;
-    param.m_damage = attackWeak.lock()->field_0x34;
+    param.m_direction = param.m_point - m_devilDoomParam->m_charInfo->m_position;
+    param.m_damage = attackWeak.lock()->m_damage;
 }

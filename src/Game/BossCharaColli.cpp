@@ -52,12 +52,12 @@ UnkBossCharaColliImpl_8017956C::UnkBossCharaColliImpl_8017956C(BossVarParam *par
                     boost::shared_ptr<CharaColliAttack> attack = attackWeak.lock();
 
                     if (attack.get() != 0) {
-                        attack->field_0x34 = record->field_0xC;
-                        attack->field_0x38 = record->field_0x10;
-                        attack->field_0x40 = record->field_0x14;
-                        attack->field_0x54 = record->field_0x18;
-                        attack->field_0x3C = record->field_0x1C;
-                        attack->field_0x55 = record->field_0x20;
+                        attack->m_damage = record->damage;
+                        attack->m_strength = record->strength;
+                        attack->m_kindFlags = record->kindFlags;
+                        attack->m_attackEnabled = record->canAttack;
+                        attack->m_defense = record->defense;
+                        attack->m_damageEnabled = record->canBeHit;
                     }
                 }
                 record++;
@@ -87,14 +87,14 @@ void UnkBossCharaColliImpl_8017956C::Update(float arg) {
 
                 if (attack.get() != 0) {
                     if (m_param->field_0x18 != 0) {
-                        attack->field_0x55 = 0;
+                        attack->m_damageEnabled = false;
                     } else {
-                        attack->field_0x55 = record->field_0x20;
+                        attack->m_damageEnabled = record->canBeHit;
                     }
                     if (m_param->field_0x1A != 0) {
-                        attack->field_0x54 = 1;
+                        attack->m_attackEnabled = true;
                     } else {
-                        attack->field_0x54 = 0;
+                        attack->m_attackEnabled = false;
                     }
                 }
             }

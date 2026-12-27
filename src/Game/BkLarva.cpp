@@ -126,14 +126,14 @@ BkLarva::BkLarva(BkLarvaGenerator *generator, int index) : Task(generator), m_ge
         CharaColliManagerSingleton::Instance()->CreateAttack(m_collision);
     if (boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliAttack> attack =
             attackWeak.lock()) {
-        attack->field_0x34 = 1.0f;
-        attack->field_0x38 = 1;
-        attack->field_0x3C = 1;
-        attack->field_0x40 = 1;
-        attack->field_0x54 = 1;
-        attack->field_0x10 = AttackCallback(boost::bind(&BkLarva::fn_8018A644, this, _1));
-        attack->field_0x55 = 1;
-        attack->field_0x1C = AttackCallback(boost::bind(&BkLarva::fn_8018A41C, this, _1));
+        attack->m_damage = 1.0f;
+        attack->m_strength = 1;
+        attack->m_defense = 1;
+        attack->m_kindFlags = 1;
+        attack->m_attackEnabled = true;
+        attack->m_hitBeforeCallback = AttackCallback(boost::bind(&BkLarva::fn_8018A644, this, _1));
+        attack->m_damageEnabled = true;
+        attack->m_damageCallback = AttackCallback(boost::bind(&BkLarva::fn_8018A41C, this, _1));
     }
     if (m_generator->m_setData.appearType == 1) {
         objRpClumpForAllAtomicsToHide(field_0x44.fn_801A378C());
@@ -429,11 +429,11 @@ void BkLarva::fn_8018A6D0(CharCommand &command) {
     }
 }
 
-/* Records where the hit came from: param.field_0x34 = the hit point minus the attacker's
+/* Records where the hit came from: param.m_direction = the hit point minus the attacker's
  * position. */
 void BkLarva::fn_8018A644(SonicteamUSA::System::CharaColli::AttackCallbackParam &param) {
-    boost::shared_ptr<CharInfo> attacker = param.field_0x0.lock()->m_owner.lock();
-    param.field_0x34 = param.field_0x18 - attacker->m_position;
+    boost::shared_ptr<CharInfo> attacker = param.m_attacker.lock()->m_owner.lock();
+    param.m_direction = param.m_point - attacker->m_position;
 }
 
 /* The larva is hit: it is knocked away (away from the hit and up when the generator's up
@@ -441,10 +441,10 @@ void BkLarva::fn_8018A644(SonicteamUSA::System::CharaColli::AttackCallbackParam 
  * faces the hit, plays one of two sounds and effect 0x6C, reports the kill as the vacuum command
  * does and moves to state 4. Parameter row 9 of the enemy tables is the larva's. */
 void BkLarva::fn_8018A41C(SonicteamUSA::System::CharaColli::AttackCallbackParam &param) {
-    param.field_0x54 = 1;
+    param.m_result = 1;
     Vector3 velocity(0.0f, 0.0f, 0.0f);
     if (m_generator->m_up.y > 0.8f) {
-        velocity = param.field_0x34;
+        velocity = param.m_direction;
         velocity.y = 0.0f;
         velocity *= lbl_804CC604[ENEMY_BK_LARVA][0];
         velocity.y = 0.5f * (lbl_804CC424[ENEMY_BK_LARVA][6] * lbl_804CC604[ENEMY_BK_LARVA][1]);
@@ -453,16 +453,16 @@ void BkLarva::fn_8018A41C(SonicteamUSA::System::CharaColli::AttackCallbackParam 
         velocity *= 20.0f;
     }
     m_charInfo->m_velocity = velocity;
-    m_charInfo->m_rotation.y = std::atan2(param.field_0x34.x, param.field_0x34.z);
+    m_charInfo->m_rotation.y = std::atan2(param.m_direction.x, param.m_direction.z);
     if (static_cast<int>(2.0f * RandomFloat()) != 0) {
         AudioManager::Instance()->Play(0x6004, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
     } else {
         AudioManager::Instance()->Play(0x6005, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
     }
-    fn_801A1F54(&param.field_0x18, &param.field_0x24, 0x6C);
+    fn_801A1F54(&param.m_point, &param.m_normal, 0x6C);
     unsigned int flags = EnemyManager::COUNT_DEAD;
     boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliAttack> attack =
-        param.field_0x0.lock();
+        param.m_attacker.lock();
     if (attack.get() != 0) {
         boost::shared_ptr<CharInfo> attacker = attack->m_owner.lock();
         if (attacker.get() != 0) {

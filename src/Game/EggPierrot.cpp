@@ -234,10 +234,11 @@ PierrotBall::PierrotBall(EggPierrot *owner)
         boost::weak_ptr<CharaColliAttack> attackRef =
             CharaColliManagerSingleton::Instance()->CreateAttack(m_collision);
         if (boost::shared_ptr<CharaColliAttack> attack = attackRef.lock()) {
-            attack->fn_80054DD0(1, 1.0f, 1,
-                                AttackCallback(boost::bind(&PierrotBall::OnHitBefore, this, _1)),
-                                AttackCallback(boost::bind(&PierrotBall::OnHitAfter, this, _1)));
-            attack->fn_80096B64(1, AttackCallback(boost::bind(&PierrotBall::OnDamage, this, _1)));
+            attack->SetAttack(1, 1.0f, 1,
+                              AttackCallback(boost::bind(&PierrotBall::OnHitBefore, this, _1)),
+                              AttackCallback(boost::bind(&PierrotBall::OnHitAfter, this, _1)));
+            attack->SetDamageCallback(
+                1, AttackCallback(boost::bind(&PierrotBall::OnDamage, this, _1)));
         }
     }
     m_model.fn_801A3CA4(m_owner->GetResourceKey(), 2, 0);
@@ -377,23 +378,23 @@ void PierrotBall::UpdateRadius() {
 
 void PierrotBall::OnHitBefore(AttackCallbackParam &param) {
     // The attack object is locked without a test: this relies on it living through the callback.
-    boost::shared_ptr<CharInfo> attacker = param.field_0x0.lock()->m_owner.lock();
+    boost::shared_ptr<CharInfo> attacker = param.m_attacker.lock()->m_owner.lock();
     if (attacker) {
-        param.field_0x34 = param.field_0x18 - attacker->m_position;
+        param.m_direction = param.m_point - attacker->m_position;
     } else {
-        param.field_0x34 = g_zeroVector;
+        param.m_direction = g_zeroVector;
     }
     if (m_owner->IsDamageTimerActive()) {
-        boost::shared_ptr<CharInfo> target = param.field_0x8.lock()->m_owner.lock();
+        boost::shared_ptr<CharInfo> target = param.m_defender.lock()->m_owner.lock();
         if (target && target->GetCategory() == CharInfo::CATEGORY_PLAYER) {
-            param.field_0x30 = 1;
+            param.m_isCancelled = true;
         }
     }
 }
 
 void PierrotBall::OnDamage(AttackCallbackParam &param) {
     m_flags.Set(0);
-    param.field_0x54 = 1;
+    param.m_result = 1;
     m_radiusSpeedScale += 0.5f;
     if ((m_hp -= param.m_damage) < 0.0f) {
         m_flags.Set(1);

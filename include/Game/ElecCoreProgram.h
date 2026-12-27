@@ -61,9 +61,9 @@ class ElecCoreProgram : public Gadget {
     /* The character info's command handler; it ignores every command. */
     void OnCommand(CharCommand &command);
     /* The model attack object's callback. In state 0 with no hit being shown, it sets the "mat2"
-     * colour, shows the hit for 0.05 seconds and takes one hit; the last hit enters state 1,
-     * resets m_time, stores 3 in param.field_0x54 and plays sound 0x7241, the others store 1 and
-     * play sound 0x7240. In every other case the callback stores 8 in param.field_0x54. */
+     * colour, shows the hit for 0.05 seconds and takes one hit; the last hit enters state 1, resets
+     * m_time, stores 3 in param.m_result and plays sound 0x7241, the others store 1 and play sound
+     * 0x7240. In every other case the callback stores 8 in param.m_result. */
     void OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
 
     static const char *s_name;

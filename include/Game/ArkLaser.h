@@ -46,7 +46,7 @@ class ArkLaser : public Gadget {
      * ARKLASER.BIN (CreateGadgetModelInfo) and creates the probe: CreateCylinder with half the
      * length and s_radius as the floats, 0x140000, CULLING_GROUP_GADGET and 0, g_zeroVector, a
      * rotation of 90 degrees about x and 0. It then creates the probe's attack object
-     * (CreateAttack), gives it the two callbacks (fn_80054DD0(4, 1.0f, 0x100, OnHitBefore,
+     * (CreateAttack), gives it the two callbacks (SetAttack(4, 1.0f, 0x100, OnHitBefore,
      * OnHitAfter)), clears its byte at 0x54, calls the probe's UnkSlot2(-1) and sets state 1. The
      * locked attack pointer is used without a null test. */
     ArkLaser(Task *parent, SetAdapter *owner);

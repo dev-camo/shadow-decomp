@@ -103,11 +103,11 @@ void HomingAttack::Update(float dt) {
 
 void HomingAttack::OnAttackHit(SonicteamUSA::System::CharaColli::AttackCallbackParam &param) {
     boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliAttack> defender =
-        param.field_0x8.lock();
-    if (defender->field_0x3C == 2) {
+        param.m_defender.lock();
+    if (defender->m_defense == 2) {
         boost::shared_ptr<Target> target = m_target.lock();
         boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliAttack> attack =
-            param.field_0x8.lock();
+            param.m_defender.lock();
         if (target.get() != 0 && attack.get() != 0) {
             boost::shared_ptr<CharInfo> targetInfo = target->m_info.lock();
             boost::shared_ptr<CharInfo> defenderInfo = attack->m_owner.lock();
@@ -115,7 +115,7 @@ void HomingAttack::OnAttackHit(SonicteamUSA::System::CharaColli::AttackCallbackP
                 m_mode = MODE_HIGH_REBOUND;
             }
         }
-    } else if (param.field_0x54 & 1) {
+    } else if (param.m_result & 1) {
         m_mode = MODE_REBOUND;
     } else {
         m_mode = MODE_FALL;

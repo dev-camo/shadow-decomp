@@ -159,7 +159,7 @@ class CharaColliManager {
     /* Runs the attack callbacks of two objects that touch: those of first's attack on second and
      * those of second's attack on first. firstResult is first's result for second, secondResult is
      * second's result for first, looked up when null. payload is what the callbacks get as
-     * AttackCallbackParam::field_0x58. */
+     * AttackCallbackParam::m_payload. */
     void RunAttackCallbacks(CharaColliBase *first, CharaColliBase *second,
                             Collision::CollisionResult *firstResult,
                             Collision::CollisionResult *secondResult, void *payload);

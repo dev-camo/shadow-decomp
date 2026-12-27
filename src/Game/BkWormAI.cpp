@@ -229,7 +229,7 @@ float BkWormBase::fn_801832F8() {
 void EnemyAIState_BkWormAI_WaitAppear::Enter() {
     BkWormAI *ai = m_ai;
     ai->m_enemy->m_status->fn_8017B718(1);
-    ai->m_enemy->m_status->fn_8017B7D8(0, 0);
+    ai->m_enemy->m_status->fn_8017B7D8(false, false);
     ai->m_enemy->m_status->fn_801A7F64(false);
     m_ai->field_0x7C = 1;
     float time = m_ai->field_0x74->fn_801832F8();
@@ -259,7 +259,7 @@ void EnemyAIState_BkWormAI_WaitAppear::Exit() {}
 void EnemyAIState_BkWormAI_Appear::Enter() {
     BkWormAI *ai = m_ai;
     ai->m_enemy->m_status->fn_8017B718(0);
-    ai->m_enemy->m_status->fn_8017B7D8(1, 1);
+    ai->m_enemy->m_status->fn_8017B7D8(true, true);
     ai->m_enemy->m_status->fn_801A7F64(true);
     Unk801A4430 *display = m_ai->m_enemy->m_display->fn_8017CC74();
     display->m_enabled = true;
@@ -343,7 +343,7 @@ void EnemyAIState_BkWormAI_Move::Update() {
         if (m_ai->field_0x60.fn_8019F53C(&direction)) {
             m_ai->m_enemy->m_status->fn_8017B61C(5, true);
             m_ai->field_0x74->fn_801927CC(&m_ai->m_enemy->field_0x6C, 0);
-            m_ai->m_enemy->m_status->fn_8017B7D8(1, 0);
+            m_ai->m_enemy->m_status->fn_8017B7D8(true, false);
             m_ai->m_enemy->m_status->fn_801A7F64(false);
             m_ai->field_0x7C = 1;
             m_ai->field_0x24++;

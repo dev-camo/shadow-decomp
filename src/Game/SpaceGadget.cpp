@@ -115,7 +115,8 @@ void SpaceGadget::SetupModel() {
         boost::shared_ptr<CharaColliAttack> attack(m_model->CreateAttack(m_params.model).lock());
 
         if (attack.get() != 0) {
-            attack->fn_80096B64(1, AttackCallback(boost::bind(&SpaceGadget::OnAttack, this, _1)));
+            attack->SetDamageCallback(
+                1, AttackCallback(boost::bind(&SpaceGadget::OnAttack, this, _1)));
         }
     }
 }
@@ -132,13 +133,13 @@ void SpaceGadget::UpdateModelMatrix() {
 }
 
 void SpaceGadget::OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param) {
-    param.field_0x54 = 1;
+    param.m_result = 1;
 
     if (m_state != 1) {
         m_health -= param.m_damage;
 
         if (m_health < 0.0f || IsNearZero(m_health)) {
-            param.field_0x54 = 3;
+            param.m_result = 3;
 
             boost::shared_ptr<CharInfo> attacker(GetAttacker(param));
 

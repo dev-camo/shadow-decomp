@@ -124,8 +124,8 @@ class ContainerHard : public GadgetPickup::PickupBase {
     /* As ContainerNormal::UpdateMotion. */
     void UpdateMotion(float dt);
     /* The model's attack callback; as ContainerNormal::OnAttack, except that it stores 5 in
-     * param.field_0x54 when any of bits 0 to 2 of the attack object's flags at 0x40 is set (mask
-     * 7), not only bit 1. */
+     * param.m_result when any of bits 0 to 2 of the attack object's flags at 0x40 is set (mask 7),
+     * not only bit 1. */
     void OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* As ContainerNormal::SpawnDebris. */
     void SpawnDebris();

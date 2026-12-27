@@ -51,7 +51,7 @@ const int kFlameEffect = 0x19;
 class Torch : public Weapon::WeaponStickBase {
   public:
     Torch(const boost::weak_ptr<CharInfo> &owner, int kind, int resourceKey,
-          const UnkWeaponModelDesc_8006465C *desc, float arg2);
+          const UnkWeaponModelDesc_8006465C *desc, float damage);
     virtual ~Torch();
     virtual void fn_8005CFF0(const Vector3 *position, const UnkRotation3 *rotation);
     virtual void Update(float dt);
@@ -105,8 +105,8 @@ CHECK_OFFSETOF(TorchItem, m_flamePosition, 0x10);
 CHECK_SIZEOF(TorchItem, 0x24);
 
 Torch::Torch(const boost::weak_ptr<CharInfo> &owner, int kind, int resourceKey,
-             const UnkWeaponModelDesc_8006465C *desc, float arg2)
-    : WeaponStickBase(owner, kind, arg2) {
+             const UnkWeaponModelDesc_8006465C *desc, float damage)
+    : WeaponStickBase(owner, kind, damage) {
     m_hidden = false;
     field_0x1C = new WeaponModel(m_owner, resourceKey, desc);
     //! @bug m_flamePosition is unset here (Vector3's default constructor leaves it), yet
@@ -272,8 +272,8 @@ void Torch::SetupCollision() {
 
     boost::shared_ptr<CharaColliAttack> attack(attackRef.lock());
     if (attack.get() != 0) {
-        attack->fn_80054DD0(5, 0.0f, 0x400, AttackCallback(boost::bind(&Torch::OnAttack, this, _1)),
-                            AttackCallback(boost::bind(&Torch::OnAttackEnd, this, _1)));
+        attack->SetAttack(5, 0.0f, 0x400, AttackCallback(boost::bind(&Torch::OnAttack, this, _1)),
+                          AttackCallback(boost::bind(&Torch::OnAttackEnd, this, _1)));
         attack->m_owner = GetOwner();
     }
     m_colli->UnkSlot2(static_cast<u32>(-1));
@@ -288,11 +288,11 @@ void Torch::ResetCollision() {
 /* Sets the byte at 0x30 of param when the attacked character exists and is not a gadget (by its
  * category). */
 void Torch::OnAttack(AttackCallbackParam &param) {
-    boost::shared_ptr<CharaColliAttack> attack(param.field_0x8.lock());
+    boost::shared_ptr<CharaColliAttack> attack(param.m_defender.lock());
     if (attack.get() != 0) {
         boost::shared_ptr<CharInfo> target(attack->m_owner.lock());
         if (target.get() != 0 && target->GetCategory() != CharInfo::CATEGORY_GADGET) {
-            param.field_0x30 = 1;
+            param.m_isCancelled = true;
         }
     }
 }

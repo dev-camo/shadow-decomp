@@ -69,17 +69,16 @@ class Barrier : public PartsBase {
      * non-null. */
     virtual void Update(float dt);
 
-    /* Attack callback registered on m_attack (see CreateCollision): stores 5 in param.field_0x54,
-     * sets m_effectTimer to 0.25f, sets m_hitDir to the normalised vector from param.field_0x18 to
+    /* Attack callback registered on m_attack (see CreateCollision): stores 5 in param.m_result,
+     * sets m_effectTimer to 0.25f, sets m_hitDir to the normalised vector from param.m_point to
      * m_position, calls UpdateMatrix, starts effect 10 through m_diablon->m_effect->RequestEffect
      * when m_effect has expired (the effect borrows &m_matrix as its matrix source), sets
      * Diablon::FLAG_BARRIER_HIT, and plays sound 0x7E40 at m_diablon->m_position via
-     * AudioManager::Instance()->Play(...). Preconditions: this Barrier
-     * must still be alive when the callback runs, m_diablon and m_diablon->m_effect (when m_effect
-     * has expired) must be non-null, the sound manager must be initialised, and the spawned effect
-     * may only read m_matrix while this Barrier's storage remains valid (UpdateEffect's RequestStop
-     * clears the matrix source when m_effectTimer expires; ~Barrier only deactivates the effect).
-     */
+     * AudioManager::Instance()->Play(...). Preconditions: this Barrier must still be alive when the
+     * callback runs, m_diablon and m_diablon->m_effect (when m_effect has expired) must be
+     * non-null, the sound manager must be initialised, and the spawned effect may only read
+     * m_matrix while this Barrier's storage remains valid (UpdateEffect's RequestStop clears the
+     * matrix source when m_effectTimer expires; ~Barrier only deactivates the effect). */
     void OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* Resets m_probe when it is not null. */
     void DestroyCollision();
@@ -88,9 +87,9 @@ class Barrier : public PartsBase {
      * uninitialised local Vector3 in matching builds and a zeroed Vector3 in portable builds), sets
      * the probe's byte at 0x2C (m_probe is dereferenced without a null test, so CreateSphere must
      * succeed), registers an attack object via CreateAttack in m_attack, binds a raw `this` Barrier
-     * pointer into OnAttack through fn_80096B64(1, ...) when m_attack locks (so the callback may
-     * only run while this Barrier is alive), and calls UpdateCollision. On the constructor path in
-     * matching builds, UpdateCollision runs before m_scale is set and before the first Update
+     * pointer into OnAttack through SetDamageCallback(1, ...) when m_attack locks (so the callback
+     * may only run while this Barrier is alive), and calls UpdateCollision. On the constructor path
+     * in matching builds, UpdateCollision runs before m_scale is set and before the first Update
      * populates m_position; the first Update disables m_probe in STATE_DISABLE without updating its
      * transform, so the probe gets its first valid transform on activation (STATE_ENABLE sets
      * FLAG_BARRIER_ACTIVE and Update then calls UpdateCollision). */

@@ -117,9 +117,9 @@ Balloon::Balloon(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     boost::weak_ptr<CharaColliAttack> attackRef = m_model->CreateAttack("col");
 
     if (boost::shared_ptr<CharaColliAttack> attack = attackRef.lock()) {
-        attack->field_0x54 = 0;
-        attack->field_0x55 = 1;
-        attack->field_0x1C = AttackCallback(boost::bind(&Balloon::OnAttack, this, _1));
+        attack->m_attackEnabled = false;
+        attack->m_damageEnabled = true;
+        attack->m_damageCallback = AttackCallback(boost::bind(&Balloon::OnAttack, this, _1));
     }
 
     m_target = fn_801E7128(boost::weak_ptr<CharInfo>(m_charInfo), 0x880);
@@ -277,21 +277,21 @@ void Balloon::OnCollision(ColliDetectArgs &args) {
 
 void Balloon::OnAttack(AttackCallbackParam &param) {
     if (m_state == STATE_STRAIGHT || m_state == STATE_ROUNDTRIP || m_state == STATE_CIRCLE) {
-        if (boost::shared_ptr<CharaColliAttack> attack = param.field_0x0.lock()) {
-            if ((attack->field_0x40 & 0x240) == 0) {
-                param.field_0x54 = 5;
+        if (boost::shared_ptr<CharaColliAttack> attack = param.m_attacker.lock()) {
+            if ((attack->m_kindFlags & 0x240) == 0) {
+                param.m_result = 5;
                 return;
             }
         }
 
-        param.field_0x54 = 3;
+        param.m_result = 3;
 
         /* Matching workaround: the weak pointer is a local of its own block. The original
          * destroys it (0x800E6E50) before it stores state 4; declared in the enclosing block it
          * is destroyed after that store (5 words differ). Revisit if another form gives the
          * original's order. */
         {
-            boost::weak_ptr<CharaColliAttack> attackRef(param.field_0x0);
+            boost::weak_ptr<CharaColliAttack> attackRef(param.m_attacker);
 
             if (boost::shared_ptr<CharaColliAttack> attack = attackRef.lock()) {
                 if (boost::shared_ptr<CharInfo> attacker = attack->m_owner.lock()) {
@@ -306,7 +306,7 @@ void Balloon::OnAttack(AttackCallbackParam &param) {
 
         m_state = STATE_DONE;
     } else {
-        param.field_0x54 = 5;
+        param.m_result = 5;
     }
 }
 

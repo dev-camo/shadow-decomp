@@ -135,7 +135,7 @@ void BombingWall::SetupModel() {
     boost::shared_ptr<CharaColliAttack> attack = m_model->CreateAttack(0).lock();
 
     if (attack.get() != 0) {
-        attack->fn_80096B64(1, AttackCallback(boost::bind(&BombingWall::OnAttack, this, _1)));
+        attack->SetDamageCallback(1, AttackCallback(boost::bind(&BombingWall::OnAttack, this, _1)));
     }
 }
 
@@ -152,13 +152,13 @@ void BombingWall::UpdateModelMatrix() {
 }
 
 void BombingWall::OnAttack(AttackCallbackParam &param) {
-    param.field_0x54 = 5;
+    param.m_result = 5;
 
     if (m_state == 0) {
-        boost::shared_ptr<CharaColliAttack> attack = param.field_0x0.lock();
+        boost::shared_ptr<CharaColliAttack> attack = param.m_attacker.lock();
 
-        if (attack.get() != 0 && (attack->field_0x40 & 0x200)) {
-            param.field_0x54 = 3;
+        if (attack.get() != 0 && (attack->m_kindFlags & 0x200)) {
+            param.m_result = 3;
 
             boost::shared_ptr<CharInfo> attacker = GetAttacker(param);
 

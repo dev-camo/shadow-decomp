@@ -34,16 +34,19 @@ struct UnkBossParamRecordData {
 };
 CHECK_SIZEOF(UnkBossParamRecordData, 0x10);
 
+/* A collision object of a boss (placeholder name; the members' names are inferred). Its shape is
+ * the list field_0x0 or the entry field_0x4 of the boss's archive; the list of records ends with
+ * one that has neither. The members from damage on go to its CharaColliAttack. */
 struct UnkBossParamRecord {
     /* 0x00 */ const UnkBossParamRecordData *field_0x0;
     /* 0x04 */ s32 field_0x4;
     /* 0x08 */ s32 cullingGroup;
-    /* 0x0C */ float field_0xC;
-    /* 0x10 */ s32 field_0x10;
-    /* 0x14 */ s32 field_0x14;
-    /* 0x18 */ u8 field_0x18;
-    /* 0x1C */ s32 field_0x1C;
-    /* 0x20 */ u8 field_0x20;
+    /* 0x0C */ float damage;
+    /* 0x10 */ s32 strength;
+    /* 0x14 */ s32 kindFlags;
+    /* 0x18 */ bool canAttack;
+    /* 0x1C */ s32 defense;
+    /* 0x20 */ bool canBeHit;
 };
 CHECK_SIZEOF(UnkBossParamRecord, 0x24);
 

@@ -79,7 +79,7 @@ SlotSwitch::SlotSwitch(EggLastMech *mech, int index)
             CharaColliManagerSingleton::Instance()->CreateAttack(m_probe);
 
         if (boost::shared_ptr<CharaColliAttack> attack = attackWeak.lock()) {
-            attack->fn_80096B64(1, AttackCallback(boost::bind(&SlotSwitch::OnHit, this, _1)));
+            attack->SetDamageCallback(1, AttackCallback(boost::bind(&SlotSwitch::OnHit, this, _1)));
         }
     }
 
@@ -182,13 +182,13 @@ void SlotSwitch::Reset() {
 }
 
 void SlotSwitch::OnHit(AttackCallbackParam &param) {
-    boost::shared_ptr<CharaColliAttack> attack = param.field_0x0.lock();
-    if ((attack->field_0x40 & 8) == 0) {
-        param.field_0x54 = 5;
+    boost::shared_ptr<CharaColliAttack> attack = param.m_attacker.lock();
+    if ((attack->m_kindFlags & 8) == 0) {
+        param.m_result = 5;
         return;
     }
 
-    param.field_0x54 = 1;
+    param.m_result = 1;
     m_model->PlayMotion(0x10, 0.0f);
     m_mech->GetEffectController()->PlaySoundAtMech(0x7F33);
     m_mech->m_slotManager->StopSlotByPlayer(m_index);

@@ -135,16 +135,18 @@ FallingStoneHard::FallingStoneHard(SetAdapter *owner, StonePole *pole, u32 index
     boost::shared_ptr<CharaColliAttack> attack(m_attack.lock());
 
     if (attack.get() != 0) {
-        attack->field_0x54 = 0;
-        attack->field_0x34 = 1.0f;
-        attack->field_0x38 = 4;
-        attack->field_0x40 = 1;
-        attack->field_0x10 =
+        attack->m_attackEnabled = false;
+        attack->m_damage = 1.0f;
+        attack->m_strength = 4;
+        attack->m_kindFlags = 1;
+        attack->m_hitBeforeCallback =
             AttackCallback(boost::bind(&FallingStoneHard::SetPushDirection, this, _1));
-        attack->field_0x28 = AttackCallback(boost::bind(&FallingStoneHard::OnHit, this, _1));
-        attack->field_0x55 = 1;
-        attack->field_0x3C = 0;
-        attack->field_0x1C = AttackCallback(boost::bind(&FallingStoneHard::OnAttack, this, _1));
+        attack->m_hitAfterCallback =
+            AttackCallback(boost::bind(&FallingStoneHard::OnHit, this, _1));
+        attack->m_damageEnabled = true;
+        attack->m_defense = 0;
+        attack->m_damageCallback =
+            AttackCallback(boost::bind(&FallingStoneHard::OnAttack, this, _1));
     }
 }
 
@@ -185,7 +187,7 @@ void FallingStoneHard::OnFallStart() {
     boost::shared_ptr<CharaColliAttack> attack(m_attack.lock());
 
     if (attack.get() != 0) {
-        attack->field_0x54 = 1;
+        attack->m_attackEnabled = true;
     }
 
     if (m_object.get() != 0) {
@@ -203,29 +205,29 @@ void FallingStoneHard::OnStop() {
     boost::shared_ptr<CharaColliAttack> attack(m_attack.lock());
 
     if (attack.get() != 0) {
-        attack->field_0x54 = 0;
+        attack->m_attackEnabled = false;
     }
 }
 
 void FallingStoneHard::SetPushDirection(AttackCallbackParam &param) {
-    param.field_0x34 = *(m_pole->GetRollVelocity());
-    param.field_0x34 *= 1.0f;
-    param.field_0x4C = param.field_0x34.Length();
+    param.m_direction = *(m_pole->GetRollVelocity());
+    param.m_direction *= 1.0f;
+    param.m_speed = param.m_direction.Length();
 
-    param.field_0x34 = RotateY(param.field_0x34, m_pole->m_charInfo->m_rotation.y);
-    param.field_0x34.Normalize();
+    param.m_direction = RotateY(param.m_direction, m_pole->m_charInfo->m_rotation.y);
+    param.m_direction.Normalize();
     param.m_damage = 1.0f;
 }
 
 void FallingStoneHard::OnHit(AttackCallbackParam &param) {
-    if ((param.field_0x54 & 1) != 0 && !m_pole->IsStoneRemovalQueued(m_index)) {
+    if ((param.m_result & 1) != 0 && !m_pole->IsStoneRemovalQueued(m_index)) {
         Break();
         m_pole->QueueStoneRemoval(m_index);
     }
 }
 
 void FallingStoneHard::OnAttack(AttackCallbackParam &param) {
-    param.field_0x54 = 1;
+    param.m_result = 1;
 
     if (m_pole->m_state == 0 && !IsZero(param.m_damage)) {
         m_pole->Fall();
@@ -234,7 +236,7 @@ void FallingStoneHard::OnAttack(AttackCallbackParam &param) {
     m_health -= param.m_damage;
 
     if (m_health < 0.0001f) {
-        param.field_0x54 = 3;
+        param.m_result = 3;
 
         if (!m_pole->IsStoneRemovalQueued(m_index)) {
             /* The attacker's pointer is released before Break(), as in the original. */
@@ -261,9 +263,10 @@ FallingStoneSoft::FallingStoneSoft(SetAdapter *owner, StonePole *pole, u32 index
     boost::shared_ptr<CharaColliAttack> attack(m_attack.lock());
 
     if (attack.get() != 0) {
-        attack->field_0x54 = 0;
-        attack->field_0x55 = 1;
-        attack->field_0x1C = AttackCallback(boost::bind(&FallingStoneSoft::OnAttack, this, _1));
+        attack->m_attackEnabled = false;
+        attack->m_damageEnabled = true;
+        attack->m_damageCallback =
+            AttackCallback(boost::bind(&FallingStoneSoft::OnAttack, this, _1));
     }
 }
 
@@ -283,7 +286,7 @@ void FallingStoneSoft::Break() {
 }
 
 void FallingStoneSoft::OnAttack(AttackCallbackParam &param) {
-    param.field_0x54 = 1;
+    param.m_result = 1;
 
     if (m_pole->m_state == 0 && !IsZero(param.m_damage)) {
         m_pole->Fall();
@@ -562,15 +565,15 @@ void StonePole::CreateCollision() {
             CharaColliManagerSingleton::Instance()->CreateAttack(m_collision).lock());
 
         if (attack.get() != 0) {
-            attack->field_0x54 = 0;
-            attack->field_0x55 = 1;
-            attack->field_0x1C = AttackCallback(boost::bind(&StonePole::OnAttack, this, _1));
+            attack->m_attackEnabled = false;
+            attack->m_damageEnabled = true;
+            attack->m_damageCallback = AttackCallback(boost::bind(&StonePole::OnAttack, this, _1));
         }
     }
 }
 
 void StonePole::OnAttack(AttackCallbackParam &param) {
-    param.field_0x54 = 1;
+    param.m_result = 1;
 
     if (m_state == 0 && !IsZero(param.m_damage)) {
         Fall();

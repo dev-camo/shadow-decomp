@@ -107,9 +107,8 @@ class EnemyStatFunc {
     virtual bool WasDead() {
         return false;
     } // 0x6C
-    // 0x70; the base (0x801A8020) locks the CharaColliAttack weak pointer at 0x0 of its argument,
-    // stores 1 at 0x54 and reads the damage at 0x50: an attack callback parameter (pointer rather
-    // than reference is inferred).
+    // 0x70; the base (0x801A8020) locks m_attacker of its argument, stores 1 in m_result and reads
+    // m_damage (pointer rather than reference is inferred).
     virtual void fn_801A8020(SonicteamUSA::System::CharaColli::AttackCallbackParam *) {}
     virtual DamageDirection GetDamageDirection() const { // 0x74
         return DAMAGE_FRONT;
@@ -120,7 +119,7 @@ class EnemyStatFunc {
     } // 0x78
     // 0x7C and 0x90 are defined in the class: the DOL keeps the BkWormAI file's copies
     // (0x80182840 and 0x8018283C, USA), which follow their first caller there.
-    virtual void fn_8017B7D8(unsigned char, unsigned char) {}             // 0x7C
+    virtual void fn_8017B7D8(bool, bool) {}                               // 0x7C
     virtual void fn_8017B788(unsigned char) {}                            // 0x80
     virtual void fn_8017B790(unsigned int) {}                             // 0x84; raw word setter
     virtual void fn_8017B7B4(unsigned int) {}                             // 0x88; raw word setter

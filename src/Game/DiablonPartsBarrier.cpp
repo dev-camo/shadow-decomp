@@ -148,7 +148,7 @@ void Barrier::CreateCollision() {
     m_attack = manager->CreateAttack(m_probe);
     boost::shared_ptr<CharaColliAttack> attack(m_attack.lock());
     if (attack.get() != 0) {
-        attack->fn_80096B64(1, AttackCallback(boost::bind(&Barrier::OnAttack, this, _1)));
+        attack->SetDamageCallback(1, AttackCallback(boost::bind(&Barrier::OnAttack, this, _1)));
     }
 
     UpdateCollision();
@@ -161,9 +161,9 @@ void Barrier::DestroyCollision() {
 }
 
 void Barrier::OnAttack(AttackCallbackParam &param) {
-    param.field_0x54 = 5;
+    param.m_result = 5;
     m_effectTimer = 0.25f;
-    m_hitDir = (m_position - param.field_0x18).Normalized();
+    m_hitDir = (m_position - param.m_point).Normalized();
     UpdateMatrix();
     if (m_effect.expired()) {
         m_effect = m_diablon->m_effect->RequestEffect(&m_matrix, 10);

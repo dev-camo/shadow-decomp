@@ -119,10 +119,11 @@ BkChibiChaos::BkChibiChaos(BkChaos *owner) : m_owner(owner), m_flags(0) {
             CharaColliManagerSingleton::Instance()->CreateAttack(m_colli);
         if (boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliAttack> attack =
                 attackWeak.lock()) {
-            attack->fn_80054DD0(1, 1.0f, 1,
-                                AttackCallback(boost::bind(&BkChibiChaos::OnHitBefore, this, _1)),
-                                AttackCallback(boost::bind(&BkChibiChaos::OnHitAfter, this, _1)));
-            attack->fn_80096B64(1, AttackCallback(boost::bind(&BkChibiChaos::OnDamage, this, _1)));
+            attack->SetAttack(1, 1.0f, 1,
+                              AttackCallback(boost::bind(&BkChibiChaos::OnHitBefore, this, _1)),
+                              AttackCallback(boost::bind(&BkChibiChaos::OnHitAfter, this, _1)));
+            attack->SetDamageCallback(
+                1, AttackCallback(boost::bind(&BkChibiChaos::OnDamage, this, _1)));
         }
     }
     m_target = fn_801E7128(boost::weak_ptr<CharInfo>(m_charInfo), 0x20C80);
@@ -298,20 +299,20 @@ void BkChibiChaos::Update(float dt) {
     fn_800CCE38(m_target.get(), m_charInfo->m_position);
 }
 
-/* Stores the hit position relative to the attacker's position in field_0x34. */
+/* Stores the hit position relative to the attacker's position in m_direction. */
 void BkChibiChaos::OnHitBefore(SonicteamUSA::System::CharaColli::AttackCallbackParam &param) {
-    boost::shared_ptr<CharInfo> attacker = param.field_0x0.lock()->m_owner.lock();
-    param.field_0x34 = param.field_0x18 - attacker->m_position;
+    boost::shared_ptr<CharInfo> attacker = param.m_attacker.lock()->m_owner.lock();
+    param.m_direction = param.m_point - attacker->m_position;
 }
 
 /* A hit with damage (m_damage above zero) counts the chibi as taken (m_killedChibiCount), damages
- * the owner through OnChibiLost and sets the chibi's state to STATE_DEAD; field_0x54 gets 1 for
- * such a hit, 8 otherwise. */
+ * the owner through OnChibiLost and sets the chibi's state to STATE_DEAD; m_result gets 1 for such
+ * a hit, 8 otherwise. */
 void BkChibiChaos::OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &param) {
     if (param.m_damage > 0.0f) {
-        param.field_0x54 = 1;
+        param.m_result = 1;
         boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliAttack> attack =
-            param.field_0x0.lock();
+            param.m_attacker.lock();
         if (attack.get() != 0) {
             boost::shared_ptr<CharInfo> attacker = attack->m_owner.lock();
             m_owner->m_killedChibiCount++;
@@ -320,7 +321,7 @@ void BkChibiChaos::OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackPara
         }
         m_state = STATE_DEAD;
     } else {
-        param.field_0x54 = 8;
+        param.m_result = 8;
     }
 }
 

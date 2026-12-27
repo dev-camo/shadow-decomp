@@ -166,30 +166,30 @@ HeavyDogCtrlUnit_AttackCallback::HeavyDogCtrlUnit_AttackCallback(HeavyDogVarPara
             boost::weak_ptr<CharaColliAttack> attackWeak =
                 CharaColliManagerSingleton::Instance()->GetAttack(*it);
             boost::shared_ptr<CharaColliAttack> attack = attackWeak.lock();
-            attack->field_0x10 = GetHitBeforeCallback();
-            attack->field_0x1C = GetDamageCallback();
+            attack->m_hitBeforeCallback = GetHitBeforeCallback();
+            attack->m_damageCallback = GetDamageCallback();
         }
     }
 }
 
 void HeavyDogCtrlUnit_AttackCallbackBody::OnHitBefore(AttackCallbackParam &param) {
-    boost::shared_ptr<CharInfo> owner = param.field_0x0.lock()->m_owner.lock();
-    param.field_0x34 = param.field_0x18 - owner->m_position;
-    param.m_damage = param.field_0x0.lock()->field_0x34;
+    boost::shared_ptr<CharInfo> owner = param.m_attacker.lock()->m_owner.lock();
+    param.m_direction = param.m_point - owner->m_position;
+    param.m_damage = param.m_attacker.lock()->m_damage;
 }
 
 void HeavyDogCtrlUnit_AttackCallbackBody::OnDamage(AttackCallbackParam &param) {
     if (m_heavyDogParam->field_0x19) {
-        param.field_0x54 = 5;
+        param.m_result = 5;
         return;
     }
-    param.field_0x54 = 1;
+    param.m_result = 1;
 }
 
 void HeavyDogCtrlUnit_AttackCallbackCanopy::OnHitBefore(AttackCallbackParam &param) {
-    boost::shared_ptr<CharInfo> owner = param.field_0x0.lock()->m_owner.lock();
-    param.field_0x34 = param.field_0x18 - owner->m_position;
-    param.m_damage = param.field_0x0.lock()->field_0x34;
+    boost::shared_ptr<CharInfo> owner = param.m_attacker.lock()->m_owner.lock();
+    param.m_direction = param.m_point - owner->m_position;
+    param.m_damage = param.m_attacker.lock()->m_damage;
 }
 
 /* Hit callback of the canopy. The boss's health (field_0x24) loses the hit's damage. While
@@ -200,10 +200,10 @@ void HeavyDogCtrlUnit_AttackCallbackCanopy::OnHitBefore(AttackCallbackParam &par
  * or less of field_0x8 with this hit, or else 8 when the health is used up. */
 void HeavyDogCtrlUnit_AttackCallbackCanopy::OnDamage(AttackCallbackParam &param) {
     if (m_heavyDogParam->field_0x19) {
-        param.field_0x54 = 5;
+        param.m_result = 5;
         return;
     }
-    param.field_0x54 = 1;
+    param.m_result = 1;
     m_heavyDogParam->field_0x117 = 1;
     m_heavyDogParam->AddCtrlUnit(new BossCtrlUnit_DamageEff(m_heavyDogParam));
     StageStatus::Instance()->m_gauges.Add(
@@ -344,10 +344,10 @@ HeavyDogCtrlUnit_RocketLauncher::HeavyDogCtrlUnit_RocketLauncher(HeavyDogVarPara
                 boost::weak_ptr<CharaColliAttack> attackWeak(manager->CreateAttack(m_probe));
                 boost::shared_ptr<CharaColliAttack> attack = attackWeak.lock();
                 if (attack) {
-                    attack->field_0x54 = 0;
-                    attack->field_0x3C = 1;
-                    attack->field_0x55 = 1;
-                    attack->field_0x1C = GetDamageCallback();
+                    attack->m_attackEnabled = false;
+                    attack->m_defense = 1;
+                    attack->m_damageEnabled = true;
+                    attack->m_damageCallback = GetDamageCallback();
                 }
             } else {
                 m_index = -1;
@@ -475,10 +475,10 @@ bool HeavyDogCtrlUnit_RocketLauncher::Update(float arg) {
  * field_0x8, its state becomes 7. */
 void HeavyDogCtrlUnit_RocketLauncher::OnDamage(AttackCallbackParam &param) {
     if (m_heavyDogParam->field_0x19) {
-        param.field_0x54 = 5;
+        param.m_result = 5;
         return;
     }
-    param.field_0x54 = 1;
+    param.m_result = 1;
     m_heavyDogParam->field_0x117 = 1;
     StageStatus::Instance()->m_gauges.Add(
         HeroDarkGauges::DARK, (float)m_heavyDogParam->m_params.field_0x2C * param.m_damage);
@@ -824,11 +824,11 @@ bool HeavyDogCtrlUnit_Barrier::Update(float arg) {
             boost::weak_ptr<CharaColliAttack> attackWeak(manager->CreateAttack(m_probe));
             boost::shared_ptr<CharaColliAttack> attack = attackWeak.lock();
             if (attack) {
-                attack->field_0x34 = 1.0f;
-                attack->field_0x38 = 4;
-                attack->field_0x40 = 0x40;
-                attack->field_0x54 = 1;
-                attack->field_0x10 = GetHitBeforeCallback();
+                attack->m_damage = 1.0f;
+                attack->m_strength = 4;
+                attack->m_kindFlags = 0x40;
+                attack->m_attackEnabled = true;
+                attack->m_hitBeforeCallback = GetHitBeforeCallback();
             }
         }
     }
@@ -836,10 +836,10 @@ bool HeavyDogCtrlUnit_Barrier::Update(float arg) {
 }
 
 void HeavyDogCtrlUnit_Barrier::OnHitBefore(AttackCallbackParam &param) {
-    boost::weak_ptr<CharaColliAttack> attackWeak = param.field_0x0;
-    param.field_0x34 = param.field_0x18 - m_position;
+    boost::weak_ptr<CharaColliAttack> attackWeak = param.m_attacker;
+    param.m_direction = param.m_point - m_position;
     /* Locked without a test, as in the original: the attack calls this while it exists. */
-    param.m_damage = attackWeak.lock()->field_0x34;
+    param.m_damage = attackWeak.lock()->m_damage;
 }
 
 HeavyDogCtrlUnit_CheckLauncherNum::HeavyDogCtrlUnit_CheckLauncherNum(HeavyDogVarParam *param,

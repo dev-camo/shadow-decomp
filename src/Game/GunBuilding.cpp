@@ -131,12 +131,12 @@ void GunBuilding::OnAttack(AttackCallbackParam &param) {
     m_health -= param.m_damage;
     m_hitDelay = 0.05f;
     if (m_health <= 0.0f) {
-        param.field_0x54 = 3;
+        param.m_result = 3;
         m_state = 1;
         m_target.reset();
         SwitchManager::Instance()->SetState(m_comId, 0);
     } else {
-        param.field_0x54 = 1;
+        param.m_result = 1;
     }
 }
 

@@ -50,8 +50,8 @@ class BulletGun : public BulletBase {
     /* Plays the per-m_hitKind impact effect or spawns a CannonBomb (case 3) (name inferred). */
     void OnHit(const UnkResult_80051B58 &hit);
     /* Attack callbacks installed on m_attack (names inferred, numbered by slot). Callback 0 writes
-     * normalised velocity to param.field_0x34 and m_speed to param.field_0x4C; callback 1 records
-     * the hit target, copies param.field_0x54 to result->field_0x38, and sets m_hitResult and
+     * normalised velocity to param.m_direction and m_speed to param.m_speed; callback 1 records the
+     * hit target, copies param.m_result to result->field_0x38, and sets m_hitResult and
      * result->field_0x34 for attack kinds 1, 3 and 5. */
     void OnAttackCallback0(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     void OnAttackCallback1(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);

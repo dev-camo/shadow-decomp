@@ -189,7 +189,7 @@ class BirdBase : public TVehicleBase {
     /* Free flight (when FLAG_ON_PATH is clear). */
     void UpdateFreeFlight(float dt);
     /* Incoming-attack body probe callback: passes param.m_damage to ApplyDamage and sets
-     * param.field_0x54 to 3 when health is 0 or less, otherwise 1. */
+     * param.m_result to 3 when health is 0 or less, otherwise 1. */
     void OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* Computes self-damage from speed into normal scaled by scale and passes it to ApplyDamage. */
     void ApplyImpactDamage(float scale, const Vector3 *position, const Vector3 *normal);

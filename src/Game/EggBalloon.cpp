@@ -98,9 +98,9 @@ void SetEggBalloon::Initialize() {
     boost::weak_ptr<CharaColliAttack> attackRef = m_model->CreateAttack(0);
 
     if (boost::shared_ptr<CharaColliAttack> attack = attackRef.lock()) {
-        attack->field_0x54 = 0;
-        attack->field_0x55 = 1;
-        attack->field_0x1C = AttackCallback(boost::bind(&SetEggBalloon::OnAttack, this, _1));
+        attack->m_attackEnabled = false;
+        attack->m_damageEnabled = true;
+        attack->m_damageCallback = AttackCallback(boost::bind(&SetEggBalloon::OnAttack, this, _1));
     }
 
     FindFrames(0);
@@ -305,14 +305,14 @@ void SetEggBalloon::UnkSlot8() {
 }
 
 void SetEggBalloon::OnAttack(AttackCallbackParam &param) {
-    param.field_0x54 = 5;
+    param.m_result = 5;
 
     if (m_hitTimer > 0.0f) {
         return;
     }
 
-    if (boost::shared_ptr<CharaColliAttack> attack = param.field_0x0.lock()) {
-        if ((attack->field_0x40 & 0x3D0) == 0) {
+    if (boost::shared_ptr<CharaColliAttack> attack = param.m_attacker.lock()) {
+        if ((attack->m_kindFlags & 0x3D0) == 0) {
             return;
         }
 
@@ -320,7 +320,7 @@ void SetEggBalloon::OnAttack(AttackCallbackParam &param) {
         m_hitTimer = 0.5f;
 
         if (m_health > 0.0f) {
-            param.field_0x54 = 1;
+            param.m_result = 1;
 
             if (m_flags.Test(FLAG_HIT_SOUND)) {
                 AudioManager::Instance()->Play(0x754F, &m_charInfo->m_position, 0,
@@ -332,7 +332,7 @@ void SetEggBalloon::OnAttack(AttackCallbackParam &param) {
                 m_flags.Set(FLAG_HIT_SOUND);
             }
         } else {
-            param.field_0x54 = 3;
+            param.m_result = 3;
         }
     }
 }

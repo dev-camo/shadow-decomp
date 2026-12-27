@@ -44,7 +44,7 @@ namespace EggLastMech {
 class EggLastMech;
 
 /* The model frame whose position the boss's Target follows. SpawnBomb's bomb starts there, and an
- * attack callback whose part (param.field_0x14) has this frame id hurts the boss (name
+ * attack callback whose part (param.m_defenderRange) has this frame id hurts the boss (name
  * inferred). */
 static const int kTargetFrame = 0x36;
 
@@ -221,9 +221,9 @@ class SlotSwitch {
     SlotSwitch(EggLastMech *mech, int index);
     ~SlotSwitch();
     /* The probe's attack callback: an attack whose word at 0x40 has bit 3 set is accepted
-     * (param.field_0x54 = 1) and passes the hit to the boss, which then stops this switch for the
+     * (param.m_result = 1) and passes the hit to the boss, which then stops this switch for the
      * player's side (SlotManager::StopSlotByPlayer); any other attack is answered with 5. The
-     * attack locked from param.field_0x0 is used without a null check (USA (GUPE8P) 0x8032ECB4),
+     * attack locked from param.m_attacker is used without a null check (USA (GUPE8P) 0x8032ECB4),
      * so it must still be alive when the callback runs. */
     void OnHit(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* Makes the switch hittable again: sets m_hittable and the target's bit 0, enables the probe

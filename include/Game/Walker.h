@@ -84,20 +84,19 @@ class Walker : public TVehicleBase {
     static TVehicleBase *Create(int kind);
 
     /* The attack part's third callback: unless state 2 lets the hit pass (see below), passes the
-     * hit to fn_801AD7DC and sets the result (param.field_0x54) to 3 when fn_801B64F8 then
-     * returns 0 or less, otherwise to 1. In state 2, a hit from an attack object whose word at
-     * 0x38 is 1 or more and below m_position sets the result to 5 instead. */
+     * hit to fn_801AD7DC and sets the result (param.m_result) to 3 when fn_801B64F8 then returns 0
+     * or less, otherwise to 1. In state 2, a hit from an attack object whose word at 0x38 is 1 or
+     * more and below m_position sets the result to 5 instead. */
     void fn_801AD61C(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* The attack part's second callback; does nothing. */
     void fn_801AD6FC(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
-    /* The attack part's first callback. When the weak attack reference param.field_0x8 is live, it
-     * sets param.field_0x30 (the hit is ignored) if m_hitList already holds that attack, records
-     * the attack in m_hitList, and returns if param.field_0x30 is set, also when it was set before
-     * the call and the attack is new. With an expired reference the list and that early return are
-     * skipped. Then param.field_0x30 is set when the state is not 2 or when the hit
-     * (param.field_0x18) is not below m_position; otherwise the damage (param.m_damage) is set to
-     * 4, param.field_0x4C to the speed (the length of m_velocity) and param.field_0x34 to (0, -1,
-     * 0). */
+    /* The attack part's first callback. When the weak attack reference param.m_defender is live, it
+     * sets param.m_isCancelled (the hit is ignored) if m_hitList already holds that attack, records
+     * the attack in m_hitList, and returns if param.m_isCancelled is set, also when it was set
+     * before the call and the attack is new. With an expired reference the list and that early
+     * return are skipped. Then param.m_isCancelled is set when the state is not 2 or when the hit
+     * (param.m_point) is not below m_position; otherwise the damage (param.m_damage) is set to 4,
+     * param.m_speed to the speed (the length of m_velocity) and param.m_direction to (0, -1, 0). */
     void fn_801AD700(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* Damage of 1 or more creates effect 0x17 at position and, when field_0x108 is not above 0,
      * enters state 4, subtracts it from the float of the object at 0x98, sets field_0x108 to 2,

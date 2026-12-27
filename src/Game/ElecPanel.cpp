@@ -69,7 +69,7 @@ ElecPanel::ElecPanel(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
 
     boost::weak_ptr<CharaColliAttack> weakAttack = m_model->CreateAttack(0);
     if (boost::shared_ptr<CharaColliAttack> attack = weakAttack.lock()) {
-        attack->fn_80096B64(1, AttackCallback(boost::bind(&ElecPanel::OnAttack, this, _1)));
+        attack->SetDamageCallback(1, AttackCallback(boost::bind(&ElecPanel::OnAttack, this, _1)));
     }
 
     Vector3 size(7.5f, 1.0f, 7.5f);
@@ -279,7 +279,7 @@ void ElecPanel::OnCollisionEnd(ColliDetectArgs &args) {
 }
 
 void ElecPanel::OnAttack(AttackCallbackParam &param) {
-    param.field_0x54 = 5;
+    param.m_result = 5;
 
     if (SwitchManager::Instance()->GetState(m_comId) != 1) {
         std::set<boost::weak_ptr<CharInfo> >::iterator found;
@@ -306,8 +306,8 @@ void ElecPanel::OnAttack(AttackCallbackParam &param) {
             return;
         }
 
-        boost::shared_ptr<CharaColliAttack> attack(param.field_0x0);
-        if (attack && (attack->field_0x40 & 0xBC0)) {
+        boost::shared_ptr<CharaColliAttack> attack(param.m_attacker);
+        if (attack && (attack->m_kindFlags & 0xBC0)) {
             boost::shared_ptr<CharInfo> attacker(attack->m_owner);
             if (attacker && attacker->GetCategory() == CharInfo::CATEGORY_PLAYER) {
                 found = field_0x94.find(boost::weak_ptr<CharInfo>(attacker));

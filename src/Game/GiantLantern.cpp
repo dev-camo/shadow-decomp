@@ -75,10 +75,11 @@ GiantLantern::GiantLantern(Task *parent, SetAdapter *owner) : Gadget(parent, own
             CharaColliManagerSingleton::Instance()->CreateAttack(m_probe).lock());
 
         if (attack.get() != 0) {
-            attack->fn_80096B64(1, AttackCallback(boost::bind(&GiantLantern::OnAttack, this, _1)));
-            attack->fn_80054DD0(1, 1.0f, 0x401,
-                                AttackCallback(boost::bind(&GiantLantern::OnHitBefore, this, _1)),
-                                AttackCallback(boost::bind(&GiantLantern::OnHitAfter, this, _1)));
+            attack->SetDamageCallback(
+                1, AttackCallback(boost::bind(&GiantLantern::OnAttack, this, _1)));
+            attack->SetAttack(1, 1.0f, 0x401,
+                              AttackCallback(boost::bind(&GiantLantern::OnHitBefore, this, _1)),
+                              AttackCallback(boost::bind(&GiantLantern::OnHitAfter, this, _1)));
         }
     }
 
@@ -90,7 +91,7 @@ GiantLantern::GiantLantern(Task *parent, SetAdapter *owner) : Gadget(parent, own
             CharaColliManagerSingleton::Instance()->GetAttack(m_probe).lock());
 
         if (attack.get() != 0) {
-            attack->field_0x55 = 0;
+            attack->m_damageEnabled = false;
         }
     } else {
         m_object = GiMissionTarget::Create(MISSION_DARK, 0);
@@ -106,7 +107,7 @@ GiantLantern::GiantLantern(Task *parent, SetAdapter *owner) : Gadget(parent, own
             CharaColliManagerSingleton::Instance()->GetAttack(m_probe).lock());
 
         if (attack.get() != 0) {
-            attack->field_0x54 = 0;
+            attack->m_attackEnabled = false;
         }
     }
 }
@@ -147,8 +148,8 @@ void GiantLantern::UpdateBody(float dt) {
                 CharaColliManagerSingleton::Instance()->GetAttack(m_probe).lock());
 
             if (attack.get() != 0) {
-                attack->field_0x55 = 0;
-                attack->field_0x54 = 1;
+                attack->m_damageEnabled = false;
+                attack->m_attackEnabled = true;
             }
         }
 
@@ -204,22 +205,22 @@ void GiantLantern::UpdatePositions() {
 
 void GiantLantern::OnAttack(AttackCallbackParam &param) {
     if (!m_data->m_flags.Test(0) && IsAttackedByPlayerOrNpc(param)) {
-        boost::shared_ptr<CharaColliAttack> attack(param.field_0x0.lock());
+        boost::shared_ptr<CharaColliAttack> attack(param.m_attacker.lock());
 
-        if (attack.get() != 0 && (attack->field_0x40 & 0x400) != 0) {
+        if (attack.get() != 0 && (attack->m_kindFlags & 0x400) != 0) {
             m_flags.Set(0);
-            param.field_0x54 = 1;
+            param.m_result = 1;
             return;
         }
     }
 
-    param.field_0x54 = 5;
+    param.m_result = 5;
 }
 
 void GiantLantern::OnHitBefore(AttackCallbackParam &param) {
-    param.field_0x34 = param.field_0x18 - m_charInfo->m_position;
-    param.field_0x34.Normalize();
-    param.field_0x4C = 10.0f;
+    param.m_direction = param.m_point - m_charInfo->m_position;
+    param.m_direction.Normalize();
+    param.m_speed = 10.0f;
     param.m_damage = 1.0f;
 }
 

@@ -767,7 +767,7 @@ PlayerCharaColliImpl::PlayerCharaColliImpl(const boost::shared_ptr<PlayerBase> &
     m_attack = manager->CreateAttack(m_collision);
     boost::shared_ptr<CharaColliAttack> attack = m_attack.lock();
     if (attack) {
-        attack->fn_80096B64(0, boost::bind(&PlayerCharaColliImpl::OnDamage, this, _1));
+        attack->SetDamageCallback(0, boost::bind(&PlayerCharaColliImpl::OnDamage, this, _1));
     }
     Disable();
 }
@@ -795,9 +795,9 @@ void PlayerCharaColliImpl::SetAttacking(bool attacking) {
             m_attackCount--;
         }
         if (m_attackCount > 0) {
-            attack->field_0x3C = 2;
+            attack->m_defense = 2;
         } else {
-            attack->field_0x3C = 0;
+            attack->m_defense = 0;
         }
     }
 }
@@ -805,7 +805,7 @@ void PlayerCharaColliImpl::SetAttacking(bool attacking) {
 int PlayerCharaColliImpl::GetDefense() {
     boost::shared_ptr<CharaColliAttack> attack = m_attack.lock();
     if (attack) {
-        return attack->field_0x3C;
+        return attack->m_defense;
     }
     return 0;
 }
@@ -903,34 +903,34 @@ boost::weak_ptr<CharaColliAttack> PlayerCharaColliImpl::GetAttack() {
 }
 
 void PlayerCharaColliImpl::OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &param) {
-    boost::shared_ptr<CharaColliAttack> attacker = param.field_0x0.lock();
+    boost::shared_ptr<CharaColliAttack> attacker = param.m_attacker.lock();
     if (attacker) {
         boost::shared_ptr<CharInfo> owner = attacker->m_owner.lock();
         if (owner) {
             if (owner == m_player || m_player->m_options->Contains(owner)) {
-                param.field_0x54 = 8;
+                param.m_result = 8;
                 return;
             }
             if (owner->GetCategory() == CharInfo::CATEGORY_NPC) {
-                param.field_0x54 = 8;
+                param.m_result = 8;
                 return;
             }
             switch (m_player->GetCategory()) {
             case CharInfo::CATEGORY_NPC:
                 if (owner->GetCategory() == CharInfo::CATEGORY_PLAYER) {
-                    param.field_0x54 = 8;
+                    param.m_result = 8;
                     return;
                 }
                 break;
             case CharInfo::CATEGORY_ENEMY:
                 if (owner->GetCategory() == CharInfo::CATEGORY_ENEMY) {
-                    param.field_0x54 = 8;
+                    param.m_result = 8;
                     return;
                 }
                 /* fall through */
             default:
-                if (GetDefense() == 2 && attacker->field_0x38 == 3) {
-                    param.field_0x54 = 5;
+                if (GetDefense() == 2 && attacker->m_strength == 3) {
+                    param.m_result = 5;
                     return;
                 }
                 break;
@@ -942,14 +942,15 @@ void PlayerCharaColliImpl::OnDamage(SonicteamUSA::System::CharaColli::AttackCall
     }
     /* Unchecked contract: with the status bit HeatBarrier the original dereferences the locked
      * attacker without a null test (USA (GUPE8P) 0x80095E2C-0x80095E30). */
-    if (m_player->m_status.Test(PlayerStatus::HeatBarrier) && (attacker->field_0x40 & 0x200) != 0) {
-        param.field_0x54 = 8;
+    if (m_player->m_status.Test(PlayerStatus::HeatBarrier) &&
+        (attacker->m_kindFlags & 0x200) != 0) {
+        param.m_result = 8;
         return;
     }
     if (param.m_damage > 0.0f) {
-        m_player->ReceiveCommand(new DamageCommand(10.0f, param.field_0x34, 4));
+        m_player->ReceiveCommand(new DamageCommand(10.0f, param.m_direction, 4));
     }
-    param.field_0x54 = 1;
+    param.m_result = 1;
 }
 
 PlayerCharaColli::PlayerCharaColli(const boost::shared_ptr<PlayerBase> &player)

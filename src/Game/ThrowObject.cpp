@@ -122,10 +122,10 @@ class ThrowObjectImpl {
      * callbacks below and 6. */
     void CreateAttack(const boost::weak_ptr<CharInfo> &owner);
 
-    /* The two callbacks the attack object is created with, in the order of fn_8005A300's
-     * callback0 and callback1. The first stores the normalised velocity in the parameters'
-     * field_0x34 and the velocity's length in field_0x4C. The second, when the attack object
-     * exists, passes a copy of the parameters' field_0x8 to its fn_800532F8. */
+    /* The two callbacks the attack object is created with, in the order of fn_8005A300's callback0
+     * and callback1. The first stores the normalised velocity in the parameter's m_direction and
+     * the velocity's length in m_speed. The second, when the attack object exists, passes
+     * m_defender to its AddHit. */
     void OnAttackCallback0(AttackCallbackParam &param);
     void OnAttackCallback1(AttackCallbackParam &param);
 
@@ -194,13 +194,13 @@ void ThrowObjectImpl::CreateAttack(const boost::weak_ptr<CharInfo> &owner) {
 }
 
 void ThrowObjectImpl::OnAttackCallback0(AttackCallbackParam &param) {
-    param.field_0x34 = m_velocity.Normalized();
-    param.field_0x4C = m_velocity.Length();
+    param.m_direction = m_velocity.Normalized();
+    param.m_speed = m_velocity.Length();
 }
 
 void ThrowObjectImpl::OnAttackCallback1(AttackCallbackParam &param) {
     if (m_attack.get() != 0) {
-        m_attack->fn_800532F8(param.field_0x8);
+        m_attack->AddHit(param.m_defender);
     }
 }
 

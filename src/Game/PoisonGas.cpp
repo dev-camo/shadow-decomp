@@ -78,9 +78,9 @@ PoisonGas::PoisonGas(Task *parent, SetAdapter *owner)
             CharaColliManagerSingleton::Instance()->CreateAttack(probe);
 
         if (boost::shared_ptr<CharaColliAttack> attack = attackWeak.lock()) {
-            attack->field_0x54 = 0;
-            attack->field_0x55 = 1;
-            attack->field_0x1C = AttackCallback(boost::bind(&PoisonGas::OnAttack, this, _1));
+            attack->m_attackEnabled = false;
+            attack->m_damageEnabled = true;
+            attack->m_damageCallback = AttackCallback(boost::bind(&PoisonGas::OnAttack, this, _1));
         }
     }
 
@@ -160,20 +160,20 @@ void PoisonGas::OnCommand(CharCommand &command) {
 }
 
 void PoisonGas::OnAttack(AttackCallbackParam &param) {
-    param.field_0x54 = 5;
+    param.m_result = 5;
 
     if (m_state == 1) {
-        if (boost::shared_ptr<CharaColliAttack> attack = param.field_0x0.lock()) {
-            if ((attack->field_0x40 & 0x10) == 0) {
+        if (boost::shared_ptr<CharaColliAttack> attack = param.m_attacker.lock()) {
+            if ((attack->m_kindFlags & 0x10) == 0) {
                 /* Matching workaround: 5 is stored again although it was stored on entry, because
                  * the original's bytes contain this second store (USA (GUPE8P) 0x80110894); without
                  * it OnAttack is 44 words instead of 46. Revisit if the original form of this test
                  * is found. */
-                param.field_0x54 = 5;
+                param.m_result = 5;
                 return;
             }
 
-            param.field_0x54 = 3;
+            param.m_result = 3;
             m_state = 2;
         }
     }

@@ -358,26 +358,25 @@ Body::CreateAttack(const boost::shared_ptr<CharaColliBase> &collider, const Coll
     boost::shared_ptr<CharaColliAttack> locked = attack.lock();
     if (locked.get() != 0) {
         if (desc.receivesDamage) {
-            locked->fn_80096B64(1, AttackCallback(boost::bind(&Body::OnDamage, this, _1)));
+            locked->SetDamageCallback(1, AttackCallback(boost::bind(&Body::OnDamage, this, _1)));
         }
-        locked->fn_80054DD0(1, 1.0f, 1, AttackCallback(boost::bind(&Body::OnHitBefore, this, _1)),
-                            AttackCallback(boost::bind(&Body::OnHitAfter, this, _1)));
+        locked->SetAttack(1, 1.0f, 1, AttackCallback(boost::bind(&Body::OnHitBefore, this, _1)),
+                          AttackCallback(boost::bind(&Body::OnHitAfter, this, _1)));
         locked->m_owner = m_diablon;
     }
     return attack;
 }
 
-/* Gives the attack of each collider whose entry's attackGroup is group the value 4 in its
- * field_0x38, and the others 1. A locked attack that has not expired is trusted to be non-null
- * (unchecked). */
+/* Gives the attack of each collider whose entry's attackGroup is group the m_strength 4, and the
+ * others 1. A locked attack that has not expired is trusted to be non-null (unchecked). */
 void Body::SetAttackGroup(int group) {
     for (int i = 0; i < 8; i++) {
         if (!m_attacks[i].expired()) {
             boost::shared_ptr<CharaColliAttack> attack = m_attacks[i].lock();
             if (s_colliders[i].attackGroup == group) {
-                attack->field_0x38 = 4;
+                attack->m_strength = 4;
             } else {
-                attack->field_0x38 = 1;
+                attack->m_strength = 1;
             }
         }
     }
@@ -388,7 +387,7 @@ void Body::OnHitBefore(AttackCallbackParam &param) {}
 void Body::OnHitAfter(AttackCallbackParam &param) {}
 
 /* Broadcasts the hit's damage to the parts as an ActionDamage through Executer::SendAction when the
- * diablon's m_executer is set, marks the hit (field_0x54 = 1), starts the hit effect at the hit's
+ * diablon's m_executer is set, marks the hit (m_result = 1), starts the hit effect at the hit's
  * position, calls AddScore with SCORE_GUN_BOSS_DAMAGE for the owner of the attacking object when
  * both still exist, and plays the hit sound. The damage is converted to s32, so it must be in s32's
  * range; m_diablon and its m_frameTime must be live (the hit effect gets the scale), and a locked
@@ -397,11 +396,11 @@ void Body::OnDamage(AttackCallbackParam &param) {
     if (m_diablon->m_executer != 0) {
         m_diablon->m_executer->SendAction(ActionDamage(static_cast<s32>(param.m_damage)));
     }
-    param.field_0x54 = 1;
-    LaunchEffectAtDirection(EFFECT_LAUNCHER_COMMON, param.field_0x18, &param.field_0x24, 0x225,
+    param.m_result = 1;
+    LaunchEffectAtDirection(EFFECT_LAUNCHER_COMMON, param.m_point, &param.m_normal, 0x225,
                             &m_diablon->GetFrameTime()->scale);
-    if (!param.field_0x0.expired()) {
-        boost::shared_ptr<CharaColliAttack> attack = param.field_0x0.lock();
+    if (!param.m_attacker.expired()) {
+        boost::shared_ptr<CharaColliAttack> attack = param.m_attacker.lock();
         boost::shared_ptr<CharInfo> owner = attack->m_owner.lock();
         if (owner.get() != 0) {
             AddScore(owner, SCORE_GUN_BOSS_DAMAGE);

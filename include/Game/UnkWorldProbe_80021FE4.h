@@ -350,9 +350,8 @@ struct UnkProbeIterator_80027374 {
     UnkProbeIterator_80027374(SonicteamUSA::System::Collision::CollisionResult *start)
         : node(start) {}
 
-    /* Returns the result at this position (inferred from the ground sweep). The list
-     * owns the node. As with UnkAttackListIterator_80054D4C, compare with the end
-     * marker before dereferencing. */
+    /* Returns the result at this position (inferred from the ground sweep). The list owns the node.
+     * As with AttackWeakListIterator, compare with the end marker before dereferencing. */
     SonicteamUSA::System::Collision::CollisionResult *operator*() const {
         return node;
     }

@@ -115,9 +115,9 @@ Vine::Vine(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
          * search: they live in this block. */
         boost::weak_ptr<CharaColliAttack> weakAttack = m_models[0]->CreateAttack(s_vine);
         if (boost::shared_ptr<CharaColliAttack> attack = weakAttack.lock()) {
-            attack->field_0x54 = 0;
-            attack->field_0x55 = 1;
-            attack->field_0x1C = AttackCallback(boost::bind(&Vine::OnAttack, this, _1));
+            attack->m_attackEnabled = false;
+            attack->m_damageEnabled = true;
+            attack->m_damageCallback = AttackCallback(boost::bind(&Vine::OnAttack, this, _1));
         }
         m_models[1]->EnableCollisionSetting(s_seed, boost::weak_ptr<CharInfo>(m_charInfo));
         m_models[1]->DisableCollision(s_seed, -1);
@@ -258,9 +258,9 @@ void Vine::UpdateModelMatrix() {
 
 void Vine::OnAttack(AttackCallbackParam &param) {
     if (m_state == STATE_WAIT || m_state == STATE_ATTACK) {
-        if (boost::shared_ptr<CharaColliAttack> attack = param.field_0x0.lock()) {
-            if ((attack->field_0x40 & 0x3D1) == 0) {
-                param.field_0x54 = 5;
+        if (boost::shared_ptr<CharaColliAttack> attack = param.m_attacker.lock()) {
+            if ((attack->m_kindFlags & 0x3D1) == 0) {
+                param.m_result = 5;
                 return;
             }
         }
@@ -271,9 +271,9 @@ void Vine::OnAttack(AttackCallbackParam &param) {
         } else {
             SetState(STATE_DAMAGE);
         }
-        param.field_0x54 = 1;
+        param.m_result = 1;
     } else {
-        param.field_0x54 = 5;
+        param.m_result = 5;
     }
 }
 
@@ -721,11 +721,11 @@ void FireBallBlast::Update(float dt) {
                     CharaColliManagerSingleton::Instance()->CreateAttack(m_charCollision->m_probe);
 
                 if (boost::shared_ptr<CharaColliAttack> attack = weakAttack.lock()) {
-                    attack->field_0x54 = 1;
-                    attack->field_0x38 = 3;
-                    attack->field_0x34 = 2.0f;
-                    attack->field_0x40 = 1;
-                    attack->field_0x10 =
+                    attack->m_attackEnabled = true;
+                    attack->m_strength = 3;
+                    attack->m_damage = 2.0f;
+                    attack->m_kindFlags = 1;
+                    attack->m_hitBeforeCallback =
                         AttackCallback(boost::bind(&FireBallBlast::OnAttack, this, _1));
                 }
                 m_charCollision->m_probe->SetSize(m_radius, -2, 0.0f, 0.0f);

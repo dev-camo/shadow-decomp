@@ -147,7 +147,7 @@ void BASwitch::UpdateModelMatrix() {
 }
 
 void BASwitch::OnAttack(AttackCallbackParam &param) {
-    param.field_0x54 = 5;
+    param.m_result = 5;
     if (m_recoveryTime > 0.0f) {
         return;
     }
@@ -155,13 +155,13 @@ void BASwitch::OnAttack(AttackCallbackParam &param) {
         return;
     }
 
-    if (boost::shared_ptr<CharaColliAttack> attack = param.field_0x0.lock()) {
-        if ((attack->field_0x40 & 0x3D1) == 0) {
+    if (boost::shared_ptr<CharaColliAttack> attack = param.m_attacker.lock()) {
+        if ((attack->m_kindFlags & 0x3D1) == 0) {
             return;
         }
         m_recoveryTime = 2.0f;
         m_flags.Set(0);
-        param.field_0x54 = 1;
+        param.m_result = 1;
         Toggle();
     }
 }
@@ -210,9 +210,9 @@ void BASwitch::SetupModels() {
 
     boost::weak_ptr<CharaColliAttack> weakAttack = m_models[0]->CreateAttack(0);
     if (boost::shared_ptr<CharaColliAttack> attack = weakAttack.lock()) {
-        attack->field_0x54 = 0;
-        attack->field_0x55 = 1;
-        attack->field_0x1C = AttackCallback(boost::bind(&BASwitch::OnAttack, this, _1));
+        attack->m_attackEnabled = false;
+        attack->m_damageEnabled = true;
+        attack->m_damageCallback = AttackCallback(boost::bind(&BASwitch::OnAttack, this, _1));
     }
 
     for (int i = 0; i < 3; i++) {

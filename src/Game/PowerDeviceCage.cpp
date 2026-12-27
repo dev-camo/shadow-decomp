@@ -84,8 +84,8 @@ PowerDeviceCage::PowerDeviceCage(Task *parent, SetAdapter *owner)
         boost::shared_ptr<CharaColliAttack> attack = m_model->CreateAttack("AllColli").lock();
 
         if (attack.get() != 0) {
-            attack->fn_80096B64(1,
-                                AttackCallback(boost::bind(&PowerDeviceCage::OnAttack, this, _1)));
+            attack->SetDamageCallback(
+                1, AttackCallback(boost::bind(&PowerDeviceCage::OnAttack, this, _1)));
         }
     }
 
@@ -250,14 +250,14 @@ void PowerDeviceCage::OnCollision(ColliDetectArgs &args) {
 
 void PowerDeviceCage::OnAttack(AttackCallbackParam &param) {
     if (IsAttackedByPlayerOrNpc(param)) {
-        boost::shared_ptr<CharaColliAttack> attack = param.field_0x0.lock();
+        boost::shared_ptr<CharaColliAttack> attack = param.m_attacker.lock();
 
-        if (attack.get() != 0 && !(attack->field_0x40 & 2)) {
+        if (attack.get() != 0 && !(attack->m_kindFlags & 2)) {
             AudioManager::Instance()->Play(0x733C, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
         }
     }
 
-    param.field_0x54 = 5;
+    param.m_result = 5;
 }
 
 static GadgetParamInfo s_paramInfo[] = {

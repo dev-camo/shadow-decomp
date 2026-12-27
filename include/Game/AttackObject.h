@@ -18,16 +18,17 @@ struct AttackObjectParams {
     /* Defined in the struct: the original's copy (0x801910D4, USA) follows BkWingLarge's static
      * initializer. The parameters follow the fields in order; the position and rotation are taken
      * by value (the caller copies both). */
-    AttackObjectParams(float time, void *collision, RotateOrder order, int group, float arg10,
-                       int arg14, int arg18, int arg1C, Vector3 position, UnkRotation3 rotation) {
+    AttackObjectParams(float time, void *collision, RotateOrder order, int group, float damage,
+                       int strength, int kindFlags, int defense, Vector3 position,
+                       UnkRotation3 rotation) {
         field_0x0 = time;
         field_0x4 = collision;
         rotateOrder = order;
         cullingGroup = group;
-        field_0x10 = arg10;
-        field_0x14 = arg14;
-        field_0x18 = arg18;
-        field_0x1C = arg1C;
+        this->damage = damage;
+        this->strength = strength;
+        this->kindFlags = kindFlags;
+        this->defense = defense;
         field_0x20 = position;
         field_0x2C = rotation;
     }
@@ -40,16 +41,17 @@ struct AttackObjectParams {
     /* 0x04 */ void *field_0x4;
     /* 0x08 */ RotateOrder rotateOrder;
     /* 0x0C */ int cullingGroup; /* of the probe */
-    /* 0x10 */ float field_0x10; /* arg1 of the attack object's fn_80054DD0 */
-    /* 0x14 */ int field_0x14;   /* arg0 of the attack object's fn_80054DD0 */
-    /* 0x18 */ int field_0x18;   /* arg2 of the attack object's fn_80054DD0 */
-    /* The attack object's fn_80096B64 receives this and the third callback unless it is 6. */
-    /* 0x1C */ int field_0x1C;
+    /* What the attack object gets (SetAttack and SetDamageCallback). No attack is strong enough for
+     * a defense of 6: then the constructor installs no damage callback. */
+    /* 0x10 */ float damage;
+    /* 0x14 */ int strength;
+    /* 0x18 */ int kindFlags;
+    /* 0x1C */ int defense;
     /* 0x20 */ Vector3 field_0x20;      /* the initial position */
     /* 0x2C */ UnkRotation3 field_0x2C; /* the initial rotation */
 };
-CHECK_OFFSETOF(AttackObjectParams, field_0x10, 0x10);
-CHECK_OFFSETOF(AttackObjectParams, field_0x1C, 0x1C);
+CHECK_OFFSETOF(AttackObjectParams, damage, 0x10);
+CHECK_OFFSETOF(AttackObjectParams, defense, 0x1C);
 CHECK_OFFSETOF(AttackObjectParams, field_0x20, 0x20);
 CHECK_OFFSETOF(AttackObjectParams, field_0x2C, 0x2C);
 CHECK_SIZEOF(AttackObjectParams, 0x38);
@@ -67,8 +69,8 @@ class AttackObject {
      * m_params.field_0x4 is not null, the probe is created from it at m_position and m_rotation
      * (CharaColliManager::Create with rotateOrder and cullingGroup) without an owner. When the
      * probe exists and its attack object (CreateAttack) locks, the attack object gets the callbacks
-     * fn_80198EB8 and fn_80198EB4 (fn_80054DD0 with field_0x14, field_0x10 and field_0x18) and,
-     * unless field_0x1C is 6, fn_80198E80 (fn_80096B64 with field_0x1C). */
+     * fn_80198EB8 and fn_80198EB4 (SetAttack) and, unless its defense is 6, fn_80198E80
+     * (SetDamageCallback). */
     AttackObject(const AttackObjectParams &params);
     /* Releases the probe (fn_80198F24). */
     virtual ~AttackObject();
@@ -79,12 +81,12 @@ class AttackObject {
     virtual bool fn_80190C04() {
         return field_0x70;
     }
-    /* The first callback of the probe's attack object: stores param.field_0x18 minus m_position,
-     * normalised (Vector3::Normalized), in param.field_0x34 and calls fn_80190FA0. */
+    /* The first callback of the probe's attack object: stores param.m_point minus m_position,
+     * normalised (Vector3::Normalized), in param.m_direction and calls fn_80190FA0. */
     virtual void fn_80198EB8(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* The second callback of the probe's attack object; it does nothing. */
     virtual void fn_80198EB4(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
-    /* The third callback of the probe's attack object: stores 5 in param.field_0x54 and calls
+    /* The third callback of the probe's attack object: stores 5 in param.m_result and calls
      * fn_80190FCC. */
     virtual void fn_80198E80(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* Tests the segment from field_0x10 to m_position (fn_80021E24 with 1 and

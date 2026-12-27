@@ -760,24 +760,25 @@ void ThrowBombImpl::CreateCollision() {
             CharaColliManagerSingleton::Instance()->CreateAttack(m_colli);
 
         if (boost::shared_ptr<CharaColliAttack> attack = weakAttack.lock()) {
-            attack->field_0x54 = 0;
-            attack->field_0x55 = 1;
-            attack->field_0x1C = AttackCallback(boost::bind(&ThrowBombImpl::OnAttack, this, _1));
+            attack->m_attackEnabled = false;
+            attack->m_damageEnabled = true;
+            attack->m_damageCallback =
+                AttackCallback(boost::bind(&ThrowBombImpl::OnAttack, this, _1));
         }
     }
 }
 
 void ThrowBombImpl::OnAttack(AttackCallbackParam &param) {
     if (m_state == STATE_FLYING) {
-        if (boost::shared_ptr<CharaColliAttack> attack = param.field_0x0.lock()) {
-            if (attack->field_0x40 & 0x200) {
-                param.field_0x54 = 3;
+        if (boost::shared_ptr<CharaColliAttack> attack = param.m_attacker.lock()) {
+            if (attack->m_kindFlags & 0x200) {
+                param.m_result = 3;
                 Explode();
                 Kill();
             }
         }
     }
-    param.field_0x54 = 5;
+    param.m_result = 5;
 }
 
 void ThrowBombImpl::Explode() {

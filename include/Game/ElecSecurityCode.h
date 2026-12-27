@@ -14,10 +14,10 @@
 class ElecSecurityCodeGenerator;
 
 /* ElecSecurityCode (class name from RTTI): the objects that an ElecSecurityCodeGenerator keeps in
- * its list and updates. A code shows the SECURITY.BIN model entry of its type (0 to 2) and grows
- * in (state 0), then chases the nearest character info (state 1) until the callback installed with
- * fn_80096B64 runs (state 2). A code of type 0 or 1 then creates two codes of the next type on
- * either side of it, which first fly apart before they chase; a code of type 2 shows a break
+ * its list and updates. A code shows the SECURITY.BIN model entry of its type (0 to 2) and grows in
+ * (state 0), then chases the nearest character info (state 1) until the callback installed with
+ * SetDamageCallback runs (state 2). A code of type 0 or 1 then creates two codes of the next type
+ * on either side of it, which first fly apart before they chase; a code of type 2 shows a break
  * effect instead. Either way the generator deletes the code (behaviour inferred). Method names
  * marked "(name inferred)" are not original. It has no virtual functions. */
 class ElecSecurityCode {
@@ -32,14 +32,14 @@ class ElecSecurityCode {
      * then deletes it). */
     bool fn_80156C78(float dt);
 
-    /* The attack object's callback that fn_80096B64 installs (name inferred, as GiantLantern's):
-     * while the code chases, it answers the attack with 3 and moves to state 2; otherwise it
-     * answers 5. */
+    /* The attack object's callback that SetDamageCallback installs (name inferred, as
+     * GiantLantern's): while the code chases, it answers the attack with 3 and moves to state 2;
+     * otherwise it answers 5. */
     void OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
-    /* The first callback passed to fn_80054DD0: stores the character info's velocity, normalised,
-     * in param's field_0x34 and its length in field_0x4C; for a zero length, (0, 1, 0) and 1. */
+    /* The first callback passed to SetAttack: stores the character info's velocity, normalised, in
+     * param's m_direction and its length in m_speed; for a zero length, (0, 1, 0) and 1. */
     void fn_80156344(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
-    /* The second callback passed to fn_80054DD0; it does nothing. */
+    /* The second callback passed to SetAttack; it does nothing. */
     void fn_80156340(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* Starts the effect of model entry 9 at the character info (name inferred, as ElecFireWall's).
      */

@@ -349,8 +349,8 @@ void EggLastMech::InitModel() {
  * the resource's entries when it finds the resource, even when there is no model wrapper. Only when
  * there is both a model wrapper and a resource does it build the probe (CreateGeneralBone) from the
  * resource and the model wrapper's motion control, set the probe's byte at 0x2C and, when the
- * probe's attack object still exists, install OnHitBefore and OnHitAfter (fn_80054DD0) and OnDamage
- * (fn_80096B64) as its callbacks. */
+ * probe's attack object still exists, install OnHitBefore and OnHitAfter (SetAttack) and OnDamage
+ * (SetDamageCallback) as its callbacks. */
 void EggLastMech::InitCollision() {
     void *collision = fn_8019A890(RESOURCE_BOSS, 0x11);
     if (m_model && collision != 0) {
@@ -361,64 +361,64 @@ void EggLastMech::InitCollision() {
         boost::weak_ptr<CharaColliAttack> attackWeak =
             CharaColliManagerSingleton::Instance()->CreateAttack(m_probe);
         if (boost::shared_ptr<CharaColliAttack> attack = attackWeak.lock()) {
-            attack->fn_80054DD0(1, 1.0f, 1,
-                                AttackCallback(boost::bind(&EggLastMech::OnHitBefore, this, _1)),
-                                AttackCallback(boost::bind(&EggLastMech::OnHitAfter, this, _1)));
-            attack->fn_80096B64(1, AttackCallback(boost::bind(&EggLastMech::OnDamage, this, _1)));
+            attack->SetAttack(1, 1.0f, 1,
+                              AttackCallback(boost::bind(&EggLastMech::OnHitBefore, this, _1)),
+                              AttackCallback(boost::bind(&EggLastMech::OnHitAfter, this, _1)));
+            attack->SetDamageCallback(
+                1, AttackCallback(boost::bind(&EggLastMech::OnDamage, this, _1)));
         }
     }
 }
 
-/* Locks the owner (m_owner) of the attack object that param.field_0x0 locks to (that lock is used
- * without a test). When the owner still exists, sets param.field_0x30 to 1 if field_0x114 > 0 and
- * the owner's category is CATEGORY_PLAYER, and stores param.field_0x18 minus the owner's position
- * in param.field_0x34; otherwise zeroes param.field_0x34 (Vector3::Clear). */
+/* Locks the owner (m_owner) of the attack object that param.m_attacker locks to (that lock is used
+ * without a test). When the owner still exists, sets param.m_isCancelled if field_0x114 > 0 and the
+ * owner's category is CATEGORY_PLAYER, and stores param.m_point minus the owner's position in
+ * param.m_direction; otherwise zeroes param.m_direction (Vector3::Clear). */
 void EggLastMech::OnHitBefore(AttackCallbackParam &param) {
-    boost::shared_ptr<CharInfo> owner = param.field_0x0.lock()->m_owner.lock();
+    boost::shared_ptr<CharInfo> owner = param.m_attacker.lock()->m_owner.lock();
     if (owner) {
         if (field_0x114 > 0.0f && owner->GetCategory() == CharInfo::CATEGORY_PLAYER) {
-            param.field_0x30 = 1;
+            param.m_isCancelled = true;
         }
-        param.field_0x34 = param.field_0x18 - owner->m_position;
+        param.m_direction = param.m_point - owner->m_position;
         return;
     }
-    param.field_0x34.Clear();
+    param.m_direction.Clear();
 }
 
 void EggLastMech::OnHitAfter(AttackCallbackParam &param) {}
 
-/* Halves m_velocity. When param.field_0x0 has not expired and the field_0x40 of the attack object
- * it locks to has one of the bits 0xA10 set, sets param.field_0x54 to 1 and passes 0x6002
+/* Halves m_velocity. When param.m_attacker has not expired and the m_kindFlags of the attack object
+ * it locks to have one of the bits 0xA10 set, sets param.m_result to 1 and passes 0x6002
  * (RandomInt(2) nonzero) or 0x6003 to m_effectController->PlaySoundAtMech; otherwise, when
- * param.field_0x14 is not null and its field_0x20 is kTargetFrame, sets param.field_0x54 to 1 and
- * passes 0x7F36. Then, when param.field_0x54 is 1, it takes the damage (ApplyDamage) and passes
- * 0x225, param.field_0x18 and the angles of param.field_0x40 (GetAngleXY) to
- * LaunchEffectAtDirection; for any other value it sets param.field_0x54 to 5. m_effectController is
- * used without a test. */
+ * param.m_defenderRange is not null and its field_0x20 is kTargetFrame, sets param.m_result to 1
+ * and passes 0x7F36. Then, when param.m_result is 1, it takes the damage (ApplyDamage) and passes
+ * 0x225, param.m_point and the angles of param.field_0x40 (GetAngleXY) to LaunchEffectAtDirection;
+ * for any other value it sets param.m_result to 5. m_effectController is used without a test. */
 void EggLastMech::OnDamage(AttackCallbackParam &param) {
-    /* Read before the call: the original loads param.field_0x14 before Vector3::Scale. */
-    SonicteamUSA::System::Range::RangeBase *part = param.field_0x14;
+    /* Read before the call: the original loads param.m_defenderRange before Vector3::Scale. */
+    SonicteamUSA::System::Range::RangeBase *part = param.m_defenderRange;
     m_velocity *= 0.5f;
-    if (!param.field_0x0.expired() && (param.field_0x0.lock()->field_0x40 & 0xA10)) {
-        param.field_0x54 = 1;
+    if (!param.m_attacker.expired() && (param.m_attacker.lock()->m_kindFlags & 0xA10)) {
+        param.m_result = 1;
         if (RandomInt(2) != 0) {
             m_effectController->PlaySoundAtMech(0x6002);
         } else {
             m_effectController->PlaySoundAtMech(0x6003);
         }
     } else if (part != 0 && part->field_0x20 == kTargetFrame) {
-        param.field_0x54 = 1;
+        param.m_result = 1;
         m_effectController->PlaySoundAtMech(0x7F36);
     }
 
-    if (param.field_0x54 == 1) {
+    if (param.m_result == 1) {
         ApplyDamage(param);
         Vector3 angles(g_zeroVector);
         GetAngleXY(param.field_0x40, &angles.x, &angles.y);
-        LaunchEffectAtDirection(EFFECT_LAUNCHER_COMMON, param.field_0x18, &angles, 0x225,
+        LaunchEffectAtDirection(EFFECT_LAUNCHER_COMMON, param.m_point, &angles, 0x225,
                                 &GetFrameTime()->scale);
     } else {
-        param.field_0x54 = 5;
+        param.m_result = 5;
     }
 }
 

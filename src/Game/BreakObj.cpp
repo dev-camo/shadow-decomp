@@ -42,9 +42,9 @@ BreakObj::BreakObj(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
         boost::weak_ptr<CharaColliAttack> attackWeak = m_model->CreateAttack(m_loadedKind);
 
         if (boost::shared_ptr<CharaColliAttack> attack = attackWeak.lock()) {
-            attack->field_0x54 = 0;
-            attack->field_0x55 = 1;
-            attack->field_0x1C = AttackCallback(boost::bind(&BreakObj::OnAttack, this, _1));
+            attack->m_attackEnabled = false;
+            attack->m_damageEnabled = true;
+            attack->m_damageCallback = AttackCallback(boost::bind(&BreakObj::OnAttack, this, _1));
         }
     }
 
@@ -96,9 +96,10 @@ void BreakObj::ResetFromOwner(SetAdapter *owner) {
                 boost::weak_ptr<CharaColliAttack> attackWeak = m_model->CreateAttack(m_loadedKind);
 
                 if (boost::shared_ptr<CharaColliAttack> attack = attackWeak.lock()) {
-                    attack->field_0x54 = 0;
-                    attack->field_0x55 = 1;
-                    attack->field_0x1C = AttackCallback(boost::bind(&BreakObj::OnAttack, this, _1));
+                    attack->m_attackEnabled = false;
+                    attack->m_damageEnabled = true;
+                    attack->m_damageCallback =
+                        AttackCallback(boost::bind(&BreakObj::OnAttack, this, _1));
                 }
             }
         }
@@ -126,9 +127,9 @@ void BreakObj::UpdateModelMatrix() {
 
 void BreakObj::OnAttack(AttackCallbackParam &param) {
     if (m_state == STATE_WAITING) {
-        if (boost::shared_ptr<CharaColliAttack> attack = param.field_0x0.lock()) {
-            if ((attack->field_0x40 & 2) != 0) {
-                param.field_0x54 = 5;
+        if (boost::shared_ptr<CharaColliAttack> attack = param.m_attacker.lock()) {
+            if ((attack->m_kindFlags & 2) != 0) {
+                param.m_result = 5;
                 return;
             }
 
@@ -143,13 +144,13 @@ void BreakObj::OnAttack(AttackCallbackParam &param) {
                 }
             }
 
-            param.field_0x54 = 3;
+            param.m_result = 3;
             m_state = STATE_HIT;
             return;
         }
     }
 
-    param.field_0x54 = 5;
+    param.m_result = 5;
 }
 
 void BreakObj::StartBreakEffect() {

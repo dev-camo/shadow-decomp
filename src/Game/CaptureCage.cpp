@@ -82,9 +82,10 @@ CaptureCage::CaptureCage(Task *parent, SetAdapter *owner) : Gadget(parent, owner
         boost::weak_ptr<CharaColliAttack> attackRef = m_model->CreateAttack(0);
 
         if (boost::shared_ptr<CharaColliAttack> attack = attackRef.lock()) {
-            attack->field_0x54 = 0;
-            attack->field_0x55 = 1;
-            attack->field_0x1C = AttackCallback(boost::bind(&CaptureCage::OnAttack, this, _1));
+            attack->m_attackEnabled = false;
+            attack->m_damageEnabled = true;
+            attack->m_damageCallback =
+                AttackCallback(boost::bind(&CaptureCage::OnAttack, this, _1));
         }
     }
 
@@ -178,27 +179,27 @@ void CaptureCage::UpdateModelMatrix() {
 }
 
 void CaptureCage::OnAttack(AttackCallbackParam &param) {
-    param.field_0x54 = 5;
+    param.m_result = 5;
 
     if (m_state == STATE_INTACT) {
-        if (boost::shared_ptr<CharaColliAttack> attack = param.field_0x0.lock()) {
-            if ((attack->field_0x40 & 3) != 0) {
+        if (boost::shared_ptr<CharaColliAttack> attack = param.m_attacker.lock()) {
+            if ((attack->m_kindFlags & 3) != 0) {
                 /* The original stores 5 again here (0x800F3888). */
-                param.field_0x54 = 5;
+                param.m_result = 5;
                 return;
             }
 
             m_health -= param.m_damage;
 
             if (m_health <= 0.0f) {
-                param.field_0x54 = 3;
+                param.m_result = 3;
                 m_state = STATE_BREAKING;
 
                 if (boost::shared_ptr<CharInfo> attacker = attack->m_owner.lock()) {
                     AddScore(attacker, SCORE_CAPTURE_CAGE);
                 }
             } else {
-                param.field_0x54 = 1;
+                param.m_result = 1;
             }
 
             /* Matching workaround: this return ends the block of the locked attack object. The

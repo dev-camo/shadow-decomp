@@ -133,9 +133,9 @@ void Bomb::Explode() {
         boost::shared_ptr<CharaColliAttack> attack(m_attack.lock());
 
         if (attack.get() != 0) {
-            attack->fn_80054DD0(4, 1.0f, 0x100,
-                                AttackCallback(boost::bind(&Bomb::OnHitBefore, this, _1)),
-                                AttackCallback(boost::bind(&Bomb::OnHitAfter, this, _1)));
+            attack->SetAttack(4, 1.0f, 0x100,
+                              AttackCallback(boost::bind(&Bomb::OnHitBefore, this, _1)),
+                              AttackCallback(boost::bind(&Bomb::OnHitAfter, this, _1)));
             attack->m_owner = m_diablon;
         }
     }
@@ -153,8 +153,8 @@ void Bomb::UpdateProbe() {
 }
 
 void Bomb::OnHitBefore(AttackCallbackParam &param) {
-    param.field_0x34 = (param.field_0x18 - m_diablon->m_position).Normalized();
-    param.field_0x4C = 1.0f;
+    param.m_direction = (param.m_point - m_diablon->m_position).Normalized();
+    param.m_speed = 1.0f;
     param.m_damage = 1.0f;
 }
 

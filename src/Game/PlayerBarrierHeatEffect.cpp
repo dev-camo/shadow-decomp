@@ -32,7 +32,7 @@ static const float s_radius = MetersToUnits(2.0f);
 
 /* HeatEffect (class name from RTTI): a 0x50-byte Task subclass that sets the status bit
  * HeatBarrier, creates an attack collision sphere of radius s_radius around the player, tracks
- * recent attack hits in m_hitList (setting param.field_0x30 = 1 when an already-tracked attack hits
+ * recent attack hits in m_hitList (setting param.m_isCancelled when an already-tracked attack hits
  * again), and clears the status bit and releases the probe on destruction. */
 class HeatEffect : public Task {
   public:
@@ -53,8 +53,8 @@ class HeatEffect : public Task {
     virtual void Update(float /*dt*/);
 
   private:
-    /* Callback invoked on attack contact (name inferred): marks param.field_0x30 = 1 if
-     * param.field_0x8 is already tracked in m_hitList, then records param.field_0x8. */
+    /* Callback invoked on attack contact (name inferred): sets param.m_isCancelled if
+     * param.m_defender is already tracked in m_hitList, then records param.m_defender. */
     void OnAttack(AttackCallbackParam &param);
     /* Second attack callback (name inferred); no-op. */
     void OnHit(AttackCallbackParam &param);
@@ -94,11 +94,11 @@ void HeatEffect::Update(float /*dt*/) {
 }
 
 void HeatEffect::OnAttack(AttackCallbackParam &param) {
-    if (!param.field_0x8.expired()) {
-        if (m_hitList.Contains(param.field_0x8)) {
-            param.field_0x30 = 1;
+    if (!param.m_defender.expired()) {
+        if (m_hitList.Contains(param.m_defender)) {
+            param.m_isCancelled = true;
         }
-        m_hitList.Add(param.field_0x8);
+        m_hitList.Add(param.m_defender);
     }
 }
 
@@ -113,9 +113,9 @@ void HeatEffect::CreateCollision() {
     m_attack = manager->CreateAttack(m_collision).lock();
     boost::shared_ptr<CharaColliAttack> attack = m_attack.lock();
     if (attack.get() != 0) {
-        attack->fn_80054DD0(3, 1.0f, 0x200, boost::bind(&HeatEffect::OnAttack, this, _1),
-                            boost::bind(&HeatEffect::OnHit, this, _1));
-        attack->fn_800532F8(m_player->m_charaColli->GetAttack());
+        attack->SetAttack(3, 1.0f, 0x200, boost::bind(&HeatEffect::OnAttack, this, _1),
+                          boost::bind(&HeatEffect::OnHit, this, _1));
+        attack->AddHit(m_player->m_charaColli->GetAttack());
     }
 }
 

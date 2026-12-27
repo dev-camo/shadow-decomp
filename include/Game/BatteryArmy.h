@@ -80,10 +80,10 @@ class BatteryArmy : public TVehicleBase {
      * the point 200 units along the z axis of the world matrix of m_frames[2], then calls
      * UpdateAimEffect. */
     void OnCameraUpdate(CameraUpdateEventArgs &args);
-    /* The second callback of the probe's attack object (name inferred). Its result
-     * (param.field_0x54) is 5 unless m_state is 1, m_damageTimer is not above 0 and the attack
-     * object of param.field_0x0 still exists and has none of the bits 0x12 of its field_0x40 set.
-     * Then param.m_damage is subtracted from the float that fn_801B64F8 returns (fn_801B6510, which
+    /* The second callback of the probe's attack object (name inferred). Its result (param.m_result)
+     * is 5 unless m_state is 1, m_damageTimer is not above 0 and the attack object of
+     * param.m_attacker still exists and has none of the bits 0x12 of its m_kindFlags set. Then
+     * param.m_damage is subtracted from the float that fn_801B64F8 returns (fn_801B6510, which
      * clamps it), and the result is 3 when fn_801B64F8 then returns 0 or less (after the attack
      * object's owner, when that still exists, is passed to AddScore with SCORE_BATTERY_ARMY);
      * otherwise it is 1 when param.m_damage is above 0.9, which also shakes the camera for 0.5
@@ -98,8 +98,8 @@ class BatteryArmy : public TVehicleBase {
      * matrix (name inferred). */
     void UpdateModel();
     /* Installs OnAttack as the second callback of the attack object (CreateAttack) of the probe
-     * that fn_801B6380 returns, when that object exists, and sets its field_0x54 to 0 and
-     * field_0x55 to 1 (name inferred). */
+     * that fn_801B6380 returns, when that object exists, and sets its m_attackEnabled to false and
+     * m_damageEnabled to true (name inferred). */
     void SetUpAttack();
     /* The update of state 1 (name inferred). */
     void UpdateShooting(float dt);

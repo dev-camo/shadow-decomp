@@ -122,8 +122,8 @@ void GunLift::fn_801B634C() {
         boost::shared_ptr<CharaColliAttack> attack = m_turretModel->CreateAttack(1).lock();
 
         if (attack) {
-            attack->fn_80096B64(1, AttackCallback(boost::bind(&GunLift::OnAttack, this, _1)));
-            attack->field_0x55 = 0;
+            attack->SetDamageCallback(1, AttackCallback(boost::bind(&GunLift::OnAttack, this, _1)));
+            attack->m_damageEnabled = false;
         }
     }
 
@@ -131,8 +131,8 @@ void GunLift::fn_801B634C() {
         boost::shared_ptr<CharaColliAttack> attack = m_gunModel->CreateAttack(2).lock();
 
         if (attack) {
-            attack->fn_80096B64(1, AttackCallback(boost::bind(&GunLift::OnAttack, this, _1)));
-            attack->field_0x55 = 0;
+            attack->SetDamageCallback(1, AttackCallback(boost::bind(&GunLift::OnAttack, this, _1)));
+            attack->m_damageEnabled = false;
         }
     }
 
@@ -189,7 +189,7 @@ void GunLift::fn_801B62C4(const boost::weak_ptr<CharInfo> &character) {
                 CharaColliManagerSingleton::Instance()->GetAttack(probe).lock();
 
             if (attack) {
-                attack->field_0x55 = 1;
+                attack->m_damageEnabled = true;
             }
         }
     }
@@ -202,7 +202,7 @@ void GunLift::fn_801B62C4(const boost::weak_ptr<CharInfo> &character) {
                 CharaColliManagerSingleton::Instance()->GetAttack(probe).lock();
 
             if (attack) {
-                attack->field_0x55 = 1;
+                attack->m_damageEnabled = true;
             }
         }
     }
@@ -259,7 +259,7 @@ void GunLift::fn_801B6254() {
                 CharaColliManagerSingleton::Instance()->GetAttack(probe).lock();
 
             if (attack) {
-                attack->field_0x55 = 0;
+                attack->m_damageEnabled = false;
             }
         }
     }
@@ -272,7 +272,7 @@ void GunLift::fn_801B6254() {
                 CharaColliManagerSingleton::Instance()->GetAttack(probe).lock();
 
             if (attack) {
-                attack->field_0x55 = 0;
+                attack->m_damageEnabled = false;
             }
         }
     }
@@ -535,10 +535,10 @@ void GunLift::OnCameraUpdate(CameraUpdateEventArgs &args) {
 }
 
 void GunLift::OnAttack(AttackCallbackParam &param) {
-    param.field_0x54 = 5;
+    param.m_result = 5;
 
     if (field_0x70.Test(0)) {
-        param.field_0x54 = 1;
+        param.m_result = 1;
 
         boost::shared_ptr<CharInfo> character = fn_801B67C4().lock();
 

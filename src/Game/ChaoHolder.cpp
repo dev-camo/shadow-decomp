@@ -235,7 +235,7 @@ Chao::Chao(ChaoHolder *holder, SetAdapter *owner)
         CharaColliManagerSingleton::Instance()->CreateAttack(m_probe);
     boost::shared_ptr<CharaColliAttack> attack = attackWeak.lock();
 
-    attack->fn_80096B64(1, AttackCallback(boost::bind(&Chao::OnAttack, this, _1)));
+    attack->SetDamageCallback(1, AttackCallback(boost::bind(&Chao::OnAttack, this, _1)));
 
     m_object = fn_801E72DC(0x2000);
     UpdateModelMatrix();
@@ -461,7 +461,7 @@ void Chao::SetMotion(const ChaoMotion *motion, bool blend) {
 
 void Chao::OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param) {
     if (IsAttackedByPlayerOrNpc(param) && m_state != 3 && m_state != 2) {
-        param.field_0x54 = 1;
+        param.m_result = 1;
         m_state = 2;
         SetMotion(&m_entry->motions[2], false);
 
@@ -478,7 +478,7 @@ void Chao::OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param
             m_data->m_flags.Set(1);
         }
     } else {
-        param.field_0x54 = 8;
+        param.m_result = 8;
     }
 }
 

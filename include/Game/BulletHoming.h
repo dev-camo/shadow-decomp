@@ -60,9 +60,9 @@ class Homing : public BulletBase {
     /* Updates m_effect's position and rotation while live (name inferred). */
     void UpdateEffect();
     /* Attack callbacks installed on m_attack (names inferred, numbered by slot). Callback 0 writes
-     * normalised velocity to param.field_0x34 and speed to param.field_0x4C; callback 1 records
-     * the hit target, copies param.field_0x54 to result->field_0x38, and sets result->field_0x34
-     * for attack kinds 1, 3 and 5. */
+     * normalised velocity to param.m_direction and speed to param.m_speed; callback 1 records the
+     * hit target, copies param.m_result to result->field_0x38, and sets result->field_0x34 for
+     * attack kinds 1, 3 and 5. */
     void OnAttackCallback0(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     void OnAttackCallback1(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
 

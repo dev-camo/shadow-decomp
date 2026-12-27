@@ -87,8 +87,8 @@ Monster::Monster(Task *parent, SetAdapter *owner)
             CharaColliManagerSingleton::Instance()->CreateAttack(m_probe).lock();
 
         if (attack.get() != 0) {
-            attack->fn_80096B64(1, AttackCallback(boost::bind(&Monster::OnAttack, this, _1)));
-            attack->field_0x55 = 0;
+            attack->SetDamageCallback(1, AttackCallback(boost::bind(&Monster::OnAttack, this, _1)));
+            attack->m_damageEnabled = false;
         }
 
         m_probe->UnkSlot2(-1);
@@ -139,8 +139,8 @@ void Monster::UpdateBody(float dt) {
                     CharaColliManagerSingleton::Instance()->GetAttack(m_probe).lock();
 
                 if (attack.get() != 0) {
-                    attack->field_0x54 = 1;
-                    attack->field_0x55 = 1;
+                    attack->m_attackEnabled = true;
+                    attack->m_damageEnabled = true;
                 }
 
                 m_model->RequestMotion(0, 2);
@@ -346,10 +346,10 @@ void Monster::OnControl(int kind) {
 
 void Monster::OnAttack(AttackCallbackParam &param) {
     if (IsAttackedByPlayerOrNpc(param)) {
-        boost::shared_ptr<CharaColliAttack> attack = param.field_0x0.lock();
+        boost::shared_ptr<CharaColliAttack> attack = param.m_attacker.lock();
 
-        if (attack.get() != 0 && (attack->field_0x40 & 0x10)) {
-            param.field_0x54 = 3;
+        if (attack.get() != 0 && (attack->m_kindFlags & 0x10)) {
+            param.m_result = 3;
 
             /* The attacker's pointer is released before the sound plays. */
             {
@@ -364,7 +364,7 @@ void Monster::OnAttack(AttackCallbackParam &param) {
         }
     }
 
-    param.field_0x54 = 5;
+    param.m_result = 5;
 }
 
 static GadgetParamInfo s_paramInfo[] = {

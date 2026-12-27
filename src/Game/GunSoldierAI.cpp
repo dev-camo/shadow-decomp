@@ -360,7 +360,7 @@ void EnemyAIState_GunSoldierAI_Hinshi::Enter() {
     m_ai->field_0x28.fn_8019F9FC();
     m_ai->field_0x7C->fn_801972A8();
     m_ai->m_enemy->m_status->fn_8017B788(0);
-    m_ai->m_enemy->m_status->fn_8017B7D8(0, 1);
+    m_ai->m_enemy->m_status->fn_8017B7D8(false, true);
     if (m_ai->field_0x7C->field_0x357) {
         m_ai->m_enemy->m_status->fn_8017B61C(9, true);
     } else {
@@ -371,7 +371,7 @@ void EnemyAIState_GunSoldierAI_Hinshi::Enter() {
 }
 
 void EnemyAIState_GunSoldierAI_Hinshi::Update() {
-    m_ai->m_enemy->m_status->fn_8017B7D8(0, 1);
+    m_ai->m_enemy->m_status->fn_8017B7D8(false, true);
     if (m_ai->m_timer.IsExpired()) {
         float time = RandomRange(30.0f, 60.0f);
         m_ai->m_timer.Set(time);
@@ -381,21 +381,21 @@ void EnemyAIState_GunSoldierAI_Hinshi::Update() {
 
 void EnemyAIState_GunSoldierAI_Hinshi::Exit() {
     m_ai->field_0x28.fn_8019F9F0();
-    m_ai->m_enemy->m_status->fn_8017B7D8(1, 1);
+    m_ai->m_enemy->m_status->fn_8017B7D8(true, true);
     m_ai->m_enemy->m_status->fn_8017B788(1);
     m_ai->field_0x7C->fn_80197280();
 }
 
 void EnemyAIState_GunSoldierAI_Thanks::Enter() {
     m_ai->m_enemy->m_status->fn_8017B83C()->Set(13);
-    m_ai->m_enemy->m_status->fn_8017B7D8(0, 1);
+    m_ai->m_enemy->m_status->fn_8017B7D8(false, true);
     m_ai->field_0x28.fn_8019F9FC();
     m_ai->m_enemy->m_status->fn_8017B61C(13, true);
     m_ai->field_0x24 = 0;
 }
 
 void EnemyAIState_GunSoldierAI_Thanks::Update() {
-    m_ai->m_enemy->m_status->fn_8017B7D8(0, 1);
+    m_ai->m_enemy->m_status->fn_8017B7D8(false, true);
     m_ai->field_0x60.fn_8019F53C(m_ai->field_0x38.fn_8019F65C());
     switch (m_ai->field_0x24) {
     case 0:
@@ -427,7 +427,7 @@ void EnemyAIState_GunSoldierAI_Thanks::Update() {
 void EnemyAIState_GunSoldierAI_Thanks::Exit() {
     m_ai->field_0x28.fn_8019F9F0();
     m_ai->m_enemy->m_status->fn_8017B83C()->Reset(13);
-    m_ai->m_enemy->m_status->fn_8017B7D8(1, 1);
+    m_ai->m_enemy->m_status->fn_8017B7D8(true, true);
 }
 
 void EnemyAIState_GunSoldierAI_Caution::Enter() {

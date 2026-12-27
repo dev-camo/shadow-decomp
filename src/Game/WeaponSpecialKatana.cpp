@@ -63,10 +63,10 @@ ColorARGB s_trailColor(0xA5, 0, 0xFF);
 
 class Katana : public Weapon::WeaponStickBase {
   public:
-    /* kind and arg2 are passed on to WeaponStickBase. The original has no out-of-line constructor;
-     * the two Create functions expand it. */
-    Katana(const boost::weak_ptr<CharInfo> &owner, int kind, float arg2)
-        : Weapon::WeaponStickBase(owner, kind, arg2) {
+    /* kind and damage are passed on to WeaponStickBase. The original has no out-of-line
+     * constructor; the two Create functions expand it. */
+    Katana(const boost::weak_ptr<CharInfo> &owner, int kind, float damage)
+        : Weapon::WeaponStickBase(owner, kind, damage) {
         field_0x3C = false;
         field_0x1C = new WeaponModel(owner, &s_weaponModel);
         m_trail = 0;
