@@ -23,6 +23,11 @@ class GadgetCharInfo : public CharInfo {
      * North American Xbox release names the function in its check (0x177890). */
     void PrepareReceiveCommand();
 
+    /* Stores the matrix of the gadget's position and rotation, in its rotate order. Does nothing
+     * when matrix is null. The name is inferred; the North American Xbox release passes the object
+     * in ecx (0x177630), so it is a member. */
+    void GetMatrix(Matrix34 *matrix) const;
+
     /* Created by PrepareReceiveCommand or, in Spring, by the gadget's constructor. */
     /* 0x64 */ boost::shared_ptr<CharCommandUnit> m_commandUnit;
 };

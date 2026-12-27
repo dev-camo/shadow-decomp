@@ -45,8 +45,7 @@ class SecretDoor : public Gadget {
      * m_comId, and clears m_state, m_timer and m_keyCount; m_pendingLocks and m_flags keep their
      * values (name inferred). */
     void ReadOwner(SetAdapter *owner);
-    /* When the model exists, passes it the character info's world matrix (fn_8015CEA0) (name
-     * inferred). */
+    /* When the model exists, passes it the character info's matrix (name inferred). */
     void UpdateModelMatrix();
     /* Walks the model's parts (GadgetModelInfo::ForAllParts) and removes from its world the clump
      * of each part whose word at 0x8 is nonzero and whose clump is in a world, until count clumps

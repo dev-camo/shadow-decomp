@@ -345,10 +345,6 @@ extern boost::shared_ptr<CharInfo> lbl_805EE698;
 extern boost::shared_ptr<CharInfo> lbl_805EF980;
 
 extern "C" {
-/* Builds the character info's world matrix: the identity, then its position and its three
- * rotations, in the order that m_rotateOrder selects; does nothing when matrix is null
- * (behaviour inferred from its body). */
-void fn_8015CEA0(const CharInfo *info, Matrix34 *matrix);
 /* True for a player (CharInfo::CATEGORY_PLAYER) and for the two options of a player (defined in
  * Meteor.cpp; behaviour from its body). */
 bool fn_8021C958(const boost::shared_ptr<CharInfo> &info);

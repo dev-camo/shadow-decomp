@@ -58,8 +58,7 @@ class SetRailSwitch : public Gadget {
      * the owner's parameter block is 4 bytes (SetAdapter::GetParams), reads the com id, and clears
      * m_on and the hit delay; it leaves m_flags alone (name inferred). */
     void ReadOwner(SetAdapter *owner);
-    /* When there is a model, passes it the character info's matrix from fn_8015CEA0 (name
-     * inferred). */
+    /* When there is a model, passes it the character info's matrix (name inferred). */
     void UpdateModelMatrix();
     /* The callback of the model's attack object (name inferred). It stores 5 in param's word at
      * 0x54, and returns while the hit delay is above 0, when the attack object of param's first

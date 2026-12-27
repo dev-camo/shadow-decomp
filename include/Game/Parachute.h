@@ -61,8 +61,7 @@ class Parachute : public Task {
      * class). STATE_OPENING calls the model without testing its pointer. */
     virtual void Update(float dt);
 
-    /* When the model pointer is non-null, gives the model the character info's matrix
-     * (fn_8015CEA0). */
+    /* When the model pointer is non-null, gives the model the character info's matrix. */
     void UpdateModelMatrix();
     /* Advances the character info's position and velocity under its acceleration with
      * IntegrateMotion and lowers the position by 66 * dt. Sweeps the movement since the previous

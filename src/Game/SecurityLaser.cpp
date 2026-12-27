@@ -147,7 +147,7 @@ void SetSecurityLaser::ResetFromOwner(SetAdapter *owner) {
         Vector3 end(0.0f, 0.0f, m_length);
         Matrix34 matrix;
 
-        fn_8015CEA0(m_charInfo.get(), &matrix);
+        m_charInfo->GetMatrix(&matrix);
         end = matrix * end;
         DrawDebugLine(Line(m_charInfo->m_position, end), g_defaultDebugColor);
 
@@ -197,7 +197,7 @@ void SetSecurityLaser::UpdateModelMatrices() {
     if (m_model.get() != 0) {
         Matrix34 matrix;
 
-        fn_8015CEA0(m_charInfo.get(), &matrix);
+        m_charInfo->GetMatrix(&matrix);
         m_model->SetMatrix(&matrix);
     }
 

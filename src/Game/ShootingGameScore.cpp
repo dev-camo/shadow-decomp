@@ -216,7 +216,7 @@ void Score::CopyFromOwner(SetAdapter *owner) {
 void Score::UpdateModelMatrix() {
     Matrix34 matrix;
 
-    fn_8015CEA0(m_charInfo.get(), &matrix);
+    m_charInfo->GetMatrix(&matrix);
     m_model->SetMatrix(&matrix);
 }
 

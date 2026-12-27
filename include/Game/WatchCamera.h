@@ -147,8 +147,7 @@ class SetWatchCamera : public Gadget {
      * their values). Then sets the state, the timers, the sight's speed and the sight's state to 0,
      * clears all flags (also bit 2 and bit 4, see m_flags) and zeroes the sight's velocity. */
     void ReadOwner(SetAdapter *owner);
-    /* When there is a model, places it at the matrix that fn_8015CEA0 builds from the character
-     * info. */
+    /* When there is a model, places it at the character info's matrix. */
     void UpdateModelMatrix();
     /* When m_charCollision is not null, places its probe: the position offset by the gadget's
      * position, the angles converted to radians, and the size (passed with -2, as RainEffect passes
