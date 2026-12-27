@@ -58,7 +58,7 @@ static void MakeBeamMatrix(Matrix34 *matrix, const Vector3 *position, const Angl
 
 const char *ArkLaser::s_name = "ArkLaser";
 
-ArkLaser::ArkLaser(Task *parent, SetAdapter *owner) : Gadget(parent, owner), m_state(0) {
+ArkLaser::ArkLaser(Task *parent, SetAdapter *owner) : Gadget(parent, owner), m_state(STATE_INIT) {
     m_name = s_name;
     m_effect.reset();
 
@@ -83,7 +83,7 @@ ArkLaser::ArkLaser(Task *parent, SetAdapter *owner) : Gadget(parent, owner), m_s
         m_probe->UnkSlot2(-1);
     }
 
-    SetState(1);
+    SetState(STATE_CHARGE);
 }
 
 ArkLaser::~ArkLaser() {
@@ -112,38 +112,38 @@ void ArkLaser::Create(SetAdapter *owner) {
 
 void ArkLaser::UpdateBody(float dt) {
     switch (m_state) {
-    case 1:
+    case STATE_CHARGE:
         m_timer += dt;
         if (m_timer >= 1.0f) {
-            SetState(2);
+            SetState(STATE_OPEN);
         }
         break;
-    case 2:
+    case STATE_OPEN:
         if (stMtnControlWorkFlag(m_model->GetMotionPlayWork(0).lock().get(), 0, 3,
                                  ST_MTN_FLAG_CTRL_READ)) {
-            SetState(3);
+            SetState(STATE_SHOT);
         }
         break;
-    case 3:
+    case STATE_SHOT:
         m_timer += dt;
         if (m_timer >= m_params.shotSeconds) {
-            SetState(4);
+            SetState(STATE_CLOSE);
         }
         break;
-    case 4:
+    case STATE_CLOSE:
         if (stMtnControlWorkFlag(m_model->GetMotionPlayWork(0).lock().get(), 0, 3,
                                  ST_MTN_FLAG_CTRL_READ)) {
-            SetState(5);
+            SetState(STATE_WAIT);
         }
         break;
-    case 5:
+    case STATE_WAIT:
         m_timer += dt;
         if (m_timer >= m_params.waitSeconds) {
-            SetState(1);
+            SetState(STATE_CHARGE);
         }
         break;
-    case 6:
-        SetState(1);
+    case STATE_RESET:
+        SetState(STATE_CHARGE);
         break;
     }
 
@@ -152,7 +152,7 @@ void ArkLaser::UpdateBody(float dt) {
 
 void ArkLaser::ResetFromOwner(SetAdapter *owner) {
     CopyFromOwner(owner);
-    SetState(6);
+    SetState(STATE_RESET);
     UpdateModelMatrix();
     m_probe->SetSize(s_radius, -2, 0.0f, 0.5f * m_params.length);
     m_model->UpdateMotion();
@@ -172,9 +172,9 @@ void ArkLaser::UpdateModelMatrix() {
     m_model->SetMatrix(&matrix);
 }
 
-void ArkLaser::SetState(int state) {
+void ArkLaser::SetState(State state) {
     switch (m_state) {
-    case 3: {
+    case STATE_SHOT: {
         boost::shared_ptr<CharaColliAttack> attack =
             CharaColliManagerSingleton::Instance()->GetAttack(m_probe).lock();
 
@@ -186,14 +186,14 @@ void ArkLaser::SetState(int state) {
     }
 
     switch (state) {
-    case 1:
+    case STATE_CHARGE:
         m_timer = 0.0f;
         AudioManager::Instance()->Play(0x7737, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
         break;
-    case 5:
+    case STATE_WAIT:
         m_timer = 0.0f;
         break;
-    case 3: {
+    case STATE_SHOT: {
         boost::shared_ptr<CharaColliAttack> attack =
             CharaColliManagerSingleton::Instance()->GetAttack(m_probe).lock();
 
@@ -208,9 +208,9 @@ void ArkLaser::SetState(int state) {
     m_state = state;
 }
 
-void ArkLaser::OnStateChange(int previous, int next) {
+void ArkLaser::OnStateChange(State previous, State next) {
     switch (previous) {
-    case 1: {
+    case STATE_CHARGE: {
         boost::shared_ptr<EffectElement> effect = m_effect.lock();
 
         if (effect) {
@@ -219,14 +219,14 @@ void ArkLaser::OnStateChange(int previous, int next) {
         m_effect.reset();
         break;
     }
-    case 4:
+    case STATE_CLOSE:
         m_model->ReleaseAllMotions();
         m_model->DeleteAllModels();
         break;
     }
 
     switch (next) {
-    case 1:
+    case STATE_CHARGE:
         if (m_effect.expired()) {
             m_effect = PlayStageEffect(&m_charInfo->m_position, &s_effectDirection, 0x27);
 
@@ -241,16 +241,16 @@ void ArkLaser::OnStateChange(int previous, int next) {
             }
         }
         break;
-    case 2:
+    case STATE_OPEN:
         m_model->CreateModel(0, 0);
         m_model->SetupMotion(0);
         m_model->RequestMotion(0, 1);
         UpdateModelMatrix();
         break;
-    case 4:
+    case STATE_CLOSE:
         m_model->RequestMotion(0, 2);
         break;
-    case 6:
+    case STATE_RESET:
         m_model->ReleaseAllMotions();
         m_model->DeleteAllModels();
         break;
