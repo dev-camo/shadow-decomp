@@ -105,19 +105,19 @@ typedef struct GcaxRegion {
     /* 0x07 */ u8 velocityMax;
     /* 0x08 */ u8 keyMin;
     /* 0x09 */ u8 keyMax;
-    /* 0x0A */ u8 field_0xA;
+    /* 0x0A */ u8 directLevel;
     /* 0x0B */ u8 pan;
     /* 0x0C */ u8 rootKey;
     /* 0x0D */ u8 fineTune;
-    /* 0x0E */ u8 field_0xE;
-    /* 0x0F */ u8 field_0xF;
+    /* 0x0E */ u8 auxBus; /* 0 enables the aux A send */
+    /* 0x0F */ u8 auxLevel;
     /* 0x10 */ u8 attack;
     /* 0x11 */ u8 decay;
-    /* 0x12 */ u8 field_0x12;
+    /* 0x12 */ u8 sustainDecay;
     /* 0x13 */ u8 sustain;
     /* 0x14 */ u8 release;
     /* 0x15 */ u8 envScale;
-    /* 0x16 */ u8 field_0x16;
+    /* 0x16 */ u8 attenuation; /* linear attenuation: 0 loudest, 255 quietest */
     /* 0x17 */ u8 field_0x17[0x29];
 } GcaxRegion;
 CHECK_SIZEOF(GcaxRegion, 0x40);
@@ -135,6 +135,14 @@ struct GcaxNote;
 #define GCAX_VOICE_STARTED 0x2
 #define GCAX_VOICE_STOPPED 0x1
 
+/* Voice envelope states (names inferred from gcaxSndUpdateVoiceEnvelope). */
+#define GCAX_ENV_ATTACK 0
+#define GCAX_ENV_DECAY 1
+#define GCAX_ENV_SUSTAIN_START 2
+#define GCAX_ENV_SUSTAIN 3
+#define GCAX_ENV_RELEASE_START 4
+#define GCAX_ENV_RELEASE 5
+
 /* One AX voice playing a region of an instrument (0x10C bytes). */
 typedef struct GcaxVoice {
     /* 0x000 */ s32 flags; /* GCAX_VOICE_* */
@@ -145,9 +153,9 @@ typedef struct GcaxVoice {
     /* 0x014 */ f32 pitchRatio;
     /* 0x018 */ s32 bendRangeUp;
     /* 0x01C */ s32 bendRangeDown;
-    /* 0x020 */ s32 field_0x20;
-    /* 0x024 */ s32 field_0x24;
-    /* 0x028 */ s32 field_0x28;
+    /* 0x020 */ s32 directLevel;
+    /* 0x024 */ s32 pan;
+    /* 0x028 */ s32 attenuation;
     /* 0x02C */ f32 gainL;
     /* 0x030 */ f32 gainR;
     /* 0x034 */ AXVPB *vpb;
@@ -161,16 +169,16 @@ typedef struct GcaxVoice {
     /* 0x0B0 */ f32 envGain;
     /* 0x0B4 */ f32 attackTime;
     /* 0x0B8 */ f32 decayTime;
-    /* 0x0BC */ f32 field_0xBC;
+    /* 0x0BC */ f32 sustainDecayTime;
     /* 0x0C0 */ f32 releaseTime;
     /* 0x0C4 */ f32 sustainLevel;
     /* 0x0C8 */ f32 attackRate;
     /* 0x0CC */ f32 decayRate;
-    /* 0x0D0 */ f32 field_0xD0;
+    /* 0x0D0 */ f32 sustainDecayRate;
     /* 0x0D4 */ f32 releaseRate;
-    /* 0x0D8 */ s32 envState;
-    /* 0x0DC */ s32 field_0xDC;
-    /* 0x0E0 */ s32 field_0xE0;
+    /* 0x0D8 */ s32 envState; /* GCAX_ENV_* */
+    /* 0x0DC */ s32 auxBus;
+    /* 0x0E0 */ s32 auxLevel;
     /* 0x0E4 */ s32 startBank; /* gcaxSndStartRegionVoice's arguments, kept to restart the voice */
     /* 0x0E8 */ GcaxLayer *startLayer;
     /* 0x0EC */ GcaxBankHeader *startBankData;
@@ -211,8 +219,8 @@ typedef struct GcaxChannel {
     /* 0x14 */ s32 expression;
     /* 0x18 */ s32 pan;
     /* 0x1C */ s32 pitchBend;
-    /* 0x20 */ s32 field_0x20;
-    /* 0x24 */ s32 field_0x24;
+    /* 0x20 */ s32 surroundRear; /* surround: <= 64 front, > 64 rear (vAuxB); scales aux A */
+    /* 0x24 */ s32 surroundPan;  /* surround: 0 to 127 pan, or -1 to use channel pan */
     /* 0x28 */ s32 field_0x28;
     /* 0x2C */ s32 pitchBendOffset; /* pitchBend - 0x2000 */
     /* 0x30 */ f32 gainR;
@@ -294,7 +302,7 @@ typedef struct GcaxPlayer {
     /* 0x0024 */ f32 pitchScale;
     /* 0x0028 */ f32 field_0x28;
     /* 0x002C */ GcaxFade pitchFade;
-    /* 0x003C */ f32 field_0x3C;
+    /* 0x003C */ f32 auxSendOffset; /* added to aux A send gain; stays 0 in retail */
     /* 0x0040 */ OSTime pauseTime;
     /* 0x0048 */ GcaxSequence seq;
     /* 0x00A0 */ GcaxList notes; /* nodes whose data is a GcaxNote */
@@ -315,13 +323,13 @@ typedef struct GcaxWork {
     /* 0x00014 */ u8 field_0x14[0x4];
     /* 0x00018 */ OSTime time; /* of the current frame update */
     /* 0x00020 */ OSTime prevTime;
-    /* 0x00028 */ s32 elapsed; /* low word of time - the sequence's last time */
-    /* 0x0002C */ f32 field_0x2C;
+    /* 0x00028 */ s32 elapsed;      /* low word of time - the sequence's last time */
+    /* 0x0002C */ f32 masterGainDb; /* dB offset added to voice levels; stays 0 in retail */
     /* 0x00030 */ u8 field_0x30[0x8];
     /* 0x00038 */ s32 maxVoices;
     /* 0x0003C */ s32 acquiredVoices;
-    /* 0x00040 */ s32 frames; /* frame updates run from the AX callback */
-    /* 0x00044 */ s32 field_0x44;
+    /* 0x00040 */ s32 frames;          /* frame updates run from the AX callback */
+    /* 0x00044 */ s32 pauseKeepsNotes; /* 1: pause/resume keeps notes; else pause clears */
     /* 0x00048 */ u8 field_0x48[0x4];
     /* 0x0004C */ s32 noteCursor;
     /* 0x00050 */ s32 voiceCursor;
@@ -360,7 +368,7 @@ typedef struct GcaxWork {
     /* 0x13A3A */ u8 field_0x13A3A;
     /* 0x13A3B */ u8 lockedFrames; /* frame updates skipped while locked */
     /* 0x13A3C */ u8 field_0x13A3C[0x8];
-    /* 0x13A44 */ f32 field_0x13A44;
+    /* 0x13A44 */ f32 seqTickScale; /* multiplier on sequence frame ticks */
     /* 0x13A48 */ u8 field_0x13A48[0x4];
     /* 0x13A4C */ u8 silence[0x520]; /* 0x500 zero bytes at the first 32-byte boundary */
     /* 0x13F6C */ GcaxLoad loads[GCAX_LOADS];

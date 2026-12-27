@@ -24,9 +24,9 @@ void gcaxSndResetChannel(GcaxPlayer *player, int channel) {
     player->channels[channel].pan = 64;
     player->channels[channel].pitchBend = 0x2000;
     player->channels[channel].expression = 127;
-    player->channels[channel].field_0x20 = 0;
+    player->channels[channel].surroundRear = 0;
     player->channels[channel].field_0x28 = 0;
-    player->channels[channel].field_0x24 = -1;
+    player->channels[channel].surroundPan = -1;
     /* the original assigns the integer pattern 0x88888888 to all three fields; the two f32 fields
      * get it converted to float (a constant load plus stfs), field_0x38 as an integer (stw) */
     player->channels[channel].field_0x38 = 0x88888888;
@@ -162,8 +162,8 @@ static void gcaxSndNoteOff(GcaxPlayer *player, u8 channel, u8 key, u8 velocity) 
             } else {
                 for (ref = NULL; (ref = gcaxSndListNext(&note->voices, ref)) != NULL;) {
                     voice = ref->data;
-                    if (voice != NULL && voice->envState < 4) {
-                        voice->envState = 4;
+                    if (voice != NULL && voice->envState < GCAX_ENV_RELEASE_START) {
+                        voice->envState = GCAX_ENV_RELEASE_START;
                     }
                 }
             }
@@ -206,7 +206,7 @@ void gcaxSndControlChange(GcaxPlayer *player, u8 channel, u8 control, u8 value) 
         break;
     case 0x0A:
         player->channels[channel].pan = value;
-        player->channels[channel].field_0x24 = -1;
+        player->channels[channel].surroundPan = -1;
         gcaxSndUpdateMix(player, channel);
         break;
     case 0x0B:
@@ -214,7 +214,7 @@ void gcaxSndControlChange(GcaxPlayer *player, u8 channel, u8 control, u8 value) 
         gcaxSndUpdateMix(player, channel);
         break;
     case 0x3F:
-        player->channels[channel].field_0x20 = value;
+        player->channels[channel].surroundRear = value;
         gcaxSndUpdateMix(player, channel);
         break;
     case 0x3E:
@@ -229,8 +229,8 @@ void gcaxSndControlChange(GcaxPlayer *player, u8 channel, u8 control, u8 value) 
             route = 127;
             send = (127 - value) * 2;
         }
-        player->channels[channel].field_0x24 = send;
-        player->channels[channel].field_0x20 = route;
+        player->channels[channel].surroundPan = send;
+        player->channels[channel].surroundRear = route;
         gcaxSndUpdateMix(player, channel);
         break;
     case 0x40:
@@ -260,8 +260,8 @@ void gcaxSndPitchBend(GcaxPlayer *player, u8 channel, u16 bend) {
     gcaxSndUpdateBend(player, channel);
 }
 
-/* Called when a controller has changed a channel's volume, pan or expression, field_0x20 or
- * field_0x24. The body is empty in the prototype as well. */
+/* Called when a controller has changed a channel's volume, pan, expression, surroundRear or
+ * surroundPan. The body is empty in the prototype as well. */
 static void gcaxSndUpdateMix(GcaxPlayer *player, int channel) {}
 
 /* Updates a channel's pitch bend offset: the bend relative to its centre */

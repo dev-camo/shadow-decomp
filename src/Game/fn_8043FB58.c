@@ -64,7 +64,7 @@ void gcaxSndSeqUpdate(GcaxPlayer *player) {
 restart:
     seq->beatTime = 60.0f / seq->tempo;
     frameTicks = OSTicksToMicroseconds((u32)g_gcaxSndWork->elapsed);
-    frameTicks *= g_gcaxSndWork->field_0x13A44;
+    frameTicks *= g_gcaxSndWork->seqTickScale;
     frameTicks *= seq->division;
     frameTicks *= seq->tempo;
     frameTicks /= 60000000.0f;
@@ -258,7 +258,7 @@ void gcaxSndSeqPause(GcaxPlayer *player) {
         player->pauseTime = g_gcaxSndWork->time;
         player->state |= GCAX_PLAYER_PAUSED;
         if (player->notes.head != NULL) {
-            if (g_gcaxSndWork->field_0x44 == 1) {
+            if (g_gcaxSndWork->pauseKeepsNotes == 1) {
                 gcaxSndPauseNoteList(&player->notes);
             } else {
                 gcaxSndNoteListClear(&player->notes);
@@ -289,7 +289,7 @@ void gcaxSndSeqResume(GcaxPlayer *player) {
         player->seq.startTime += g_gcaxSndWork->time - player->pauseTime;
         player->seq.lastTime += g_gcaxSndWork->time - player->pauseTime;
         player->state &= ~GCAX_PLAYER_PAUSED;
-        if (g_gcaxSndWork->field_0x44 == 1) {
+        if (g_gcaxSndWork->pauseKeepsNotes == 1) {
             gcaxSndResumeNoteList(&player->notes);
         }
     }
