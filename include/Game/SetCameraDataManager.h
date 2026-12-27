@@ -136,7 +136,7 @@ CHECK_OFFSETOF(UnkSetCameraData_801C7D58, m_cameraParams, 0xB0);
  * list of UnkSetCameraData_801C7D58 entries. Other method and member names are inferred. */
 class SetCameraDataManager {
   public:
-    SetCameraDataManager(int stageId);
+    SetCameraDataManager(int stageNumber);
     ~SetCameraDataManager();
 
     void RequestFileLoad();
@@ -156,7 +156,7 @@ class SetCameraDataManager {
         return m_data.size();
     }
 
-    /* 0x00 */ int m_stageId;
+    /* 0x00 */ int m_stageNumber;
     /* 0x04 */ int m_state;
     /* 0x08 */ char m_path[0x20];
     /* 0x28 */ std::vector<UnkSetCameraData_801C7D58 *> m_data;

@@ -24,8 +24,8 @@ class StageTitleTask : public Task {
 };
 CHECK_SIZEOF(StageTitleTask, 0x28);
 
-bool UnkObject_80208D4C::Open(int stage) {
-    /* Room for the 30-character directory and base name, any int stage, a three-character
+bool UnkObject_80208D4C::Open(int stageNumber) {
+    /* Room for the 30-character directory and base name, any int stageNumber, a three-character
      * language suffix and ".txd"; the language index must be 0-5 (the table has six entries). */
     char textures[0x80];
 
@@ -36,7 +36,7 @@ bool UnkObject_80208D4C::Open(int stage) {
     if (g_gameState.currentStage.isBoss) {
         return false;
     }
-    sprintf(textures, "csdFiles/stageTitle/StageTitle%04d%s.txd", stage,
+    sprintf(textures, "csdFiles/stageTitle/StageTitle%04d%s.txd", stageNumber,
             g_languageSuffixes[g_gameState.languageSettings.language]);
     FileManager *files = FileManager::Instance();
     if (!files->m_exists(textures)) {

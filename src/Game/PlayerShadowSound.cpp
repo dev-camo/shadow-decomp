@@ -110,7 +110,7 @@ void Sound::PlaySound(int index) {
         }
         break;
     case 17:
-        if (g_gameState.currentStage.stageId == 710) {
+        if (g_gameState.currentStage.stageNumber == 710) {
             AudioManager::Instance()->PlaySerif(0x11, -1, -1);
         } else {
             AudioManager::Instance()->PlaySerif(3, -1, -1);

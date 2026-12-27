@@ -44,7 +44,7 @@ class UnkFogData_8016A4C8 : public Sonicteam::System::Singleton<UnkFogData_8016A
     bool Load();
     /* Sets m_state to 0 and releases the data when there is some (0x8016A240). */
     void Unload();
-    /* Formats "stg%04d/stg%04d.fog" with g_gameState.currentStage.stageId into m_path
+    /* Formats "stg%04d/stg%04d.fog" with g_gameState.currentStage.stageNumber into m_path
      * (0x8016A200). */
     void FormatPath();
 

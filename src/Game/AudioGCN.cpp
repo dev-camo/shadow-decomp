@@ -43,10 +43,10 @@ enum {
 /* The ARAM allocation stack given to ARInit. */
 static u32 s_aramStack[4] = {0, 0, 0, 0};
 
-/* The bank that LoadBank loads for BANK_STAGE, by the stage number it is given (struct and
- * table names inferred); the list ends at -1. */
+/* The bank that LoadBank loads for BANK_STAGE, by the number of the stage (struct and table names
+ * inferred); the list ends at -1. */
 struct StageBank {
-    /* 0x0 */ s32 stage;
+    /* 0x0 */ s32 stageNumber;
     /* 0x4 */ const char *path;
 };
 CHECK_SIZEOF(StageBank, 0x8);
@@ -168,12 +168,12 @@ bool AudioGCN::LoadBankFile(const char *path) {
     return true;
 }
 
-/* Loads the bank file of kind: BANK_SYSTEM, BANK_COMMON, BANK_WEAPONS, and BANK_ENEMY name one
- * file each, BANK_SHADOW..BANK_SUBDARK take the "_J" file in the JP area and the "_E" file
- * otherwise, and BANK_STAGE takes the file that s_stageBanks lists for stage (none when the stage
- * is not listed). Other kinds load nothing. The reverb is taken off before the load and put on
- * after it. Returns LoadBankFile's result, or false when nothing was loaded. */
-bool AudioGCN::LoadBank(int kind, int stage) {
+/* Loads the bank file of kind: BANK_SYSTEM, BANK_COMMON, BANK_WEAPONS, and BANK_ENEMY name one file
+ * each, BANK_SHADOW..BANK_SUBDARK take the "_J" file in the JP area and the "_E" file otherwise,
+ * and BANK_STAGE takes the file that s_stageBanks lists for stageNumber (none when the stage is not
+ * listed). Other kinds load nothing. The reverb is taken off before the load and put on after it.
+ * Returns LoadBankFile's result, or false when nothing was loaded. */
+bool AudioGCN::LoadBank(int kind, int stageNumber) {
     m_reverb.TurnOff();
 
     bool loaded = false;
@@ -212,8 +212,8 @@ bool AudioGCN::LoadBank(int kind, int stage) {
         loaded = LoadBankFile("sound/B6_ENEMY.mlt");
         break;
     case BANK_STAGE:
-        for (int i = 0; s_stageBanks[i].stage != -1; i++) {
-            if (stage == s_stageBanks[i].stage) {
+        for (int i = 0; s_stageBanks[i].stageNumber != -1; i++) {
+            if (stageNumber == s_stageBanks[i].stageNumber) {
                 loaded = LoadBankFile(s_stageBanks[i].path);
                 break;
             }

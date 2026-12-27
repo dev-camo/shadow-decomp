@@ -13,7 +13,7 @@ void SavePoints::Reset() {
 
     const UnkRecord_801E1A24 &record =
         TGameDefaultParam::Instance()->field_0x10[StageInfoTable::Instance()->FindIndex(
-            g_gameState.currentStage.GetStageId())];
+            g_gameState.currentStage.GetStageNumber())];
 
     for (int player = 0; player < 2; player++) {
         m_table.points[player][0].position = record.starts[player].position;

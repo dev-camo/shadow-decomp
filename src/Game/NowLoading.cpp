@@ -19,14 +19,14 @@ static NowLoading *s_instance;
 /* The colour that CNowLoadingThread clears the raster with (name inferred). */
 static RwRGBA s_clearColour = {0, 0, 0, 0};
 
-void NowLoading::Show(int stage) {
+void NowLoading::Show(int stageNumber) {
     if (g_gameState.currentStage.isBoss || g_gameState.currentStage.isTwoPlayer) {
-        stage = -1;
+        stageNumber = -1;
     }
     if (s_instance == NULL) {
         return;
     }
-    s_instance->m_stage = stage;
+    s_instance->m_stageNumber = stageNumber;
     if (s_instance->m_thread == NULL) {
         s_instance->m_requests |= NowLoading::REQUEST_SHOW;
         s_instance->m_flags &= ~FLAG_SUSPENDED;
@@ -90,7 +90,7 @@ void NowLoading::Update(float dt) {
     } else if (m_requests & REQUEST_SHOW) {
         RwRaster *raster = UnkSingleton_8000DCC0::Instance()->field_0x10;
         m_requests &= ~REQUEST_SHOW;
-        m_shownStage = m_stage;
+        m_shownStageNumber = m_stageNumber;
         Singleton<SaveMessageManager, CreateStatic<SaveMessageManager> >::Instance()
             ->HideImmediate();
         TaskManager::Instance()->GetTaskRoot(TaskRoot::Render)->m_flags |= FLAG_SUSPENDED;
@@ -100,23 +100,23 @@ void NowLoading::Update(float dt) {
             AudioManager::Instance()->PauseADX();
             AudioManager::Instance()->StopAllSerif();
         }
-        m_thread = new CNowLoadingThread(raster, m_stage);
-    } else if (m_stage != m_shownStage && m_stage >= 0) {
+        m_thread = new CNowLoadingThread(raster, m_stageNumber);
+    } else if (m_stageNumber != m_shownStageNumber && m_stageNumber >= 0) {
         if (m_thread != NULL) {
-            if (m_shownStage >= 0) {
+            if (m_shownStageNumber >= 0) {
                 UnkObject_80208D4C::Instance()->Destroy();
             }
-            if (m_stage >= 0) {
-                UnkObject_80208D4C::Instance()->Open(m_stage);
+            if (m_stageNumber >= 0) {
+                UnkObject_80208D4C::Instance()->Open(m_stageNumber);
             }
-            m_thread->m_stage = m_stage;
+            m_thread->m_stageNumber = m_stageNumber;
         }
-        m_shownStage = m_stage;
+        m_shownStageNumber = m_stageNumber;
     }
 }
 
-CNowLoadingThread::CNowLoadingThread(RwRaster *raster, int stage)
-    : Task(TaskManager::Instance()->GetTaskRoot(TaskRoot::System)), m_stage(stage),
+CNowLoadingThread::CNowLoadingThread(RwRaster *raster, int stageNumber)
+    : Task(TaskManager::Instance()->GetTaskRoot(TaskRoot::System)), m_stageNumber(stageNumber),
       m_destroyTitle(0) {
     m_name = "NowLoadingThread";
     SetUpdateWhilePaused();
@@ -124,8 +124,8 @@ CNowLoadingThread::CNowLoadingThread(RwRaster *raster, int stage)
     _rwObjectHasFrameSetFrame(m_camera, RwFrameCreate());
     m_camera->frameBuffer = raster;
     m_lastDrawTime = psMicroTimer();
-    if (stage >= 0) {
-        UnkObject_80208D4C::Instance()->Open(m_stage);
+    if (stageNumber >= 0) {
+        UnkObject_80208D4C::Instance()->Open(m_stageNumber);
     }
     field_0x30 = 1;
 }
@@ -134,7 +134,7 @@ CNowLoadingThread::~CNowLoadingThread() {
     if (s_instance != NULL) {
         s_instance->m_thread = NULL;
     }
-    if (m_stage >= 0) {
+    if (m_stageNumber >= 0) {
         if (m_destroyTitle == 0) {
             UnkObject_80208D4C::Instance()->Close();
         } else {
@@ -172,7 +172,7 @@ bool CNowLoadingThread::Draw() {
             RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void *)FALSE);
             RwRenderStateSet(rwRENDERSTATECULLMODE, (void *)rwCULLMODECULLNONE);
             RwRenderStateSet(rwRENDERSTATETEXTURERASTER, NULL);
-            if (m_stage < 0) {
+            if (m_stageNumber < 0) {
                 Singleton<LoadingCsdProject, CreateStatic<LoadingCsdProject> >::Instance()
                     ->UpdateAndDraw();
             } else {

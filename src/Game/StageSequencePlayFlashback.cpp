@@ -59,7 +59,7 @@ bool Phase::Impl::Update() {
         m_stage.reset();
         FlashbackEntry *entry = g_stageSequenceArgs.m_flashbackQueue.Front();
         if (entry != 0) {
-            if (entry->stageId == 0) {
+            if (entry->stageNumber == 0) {
                 char filename[32];
                 sprintf(filename, "E%04d.sfd", entry->eventId);
                 m_stage = boost::shared_ptr<StageBase::Base>(new StageMovie(filename));
@@ -67,7 +67,7 @@ bool Phase::Impl::Update() {
             } else {
                 Fill<u8>(g_gameState.displayFlags.isShown, 0, 3);
                 m_stage =
-                    boost::shared_ptr<StageBase::Base>(new StageManager(entry->stageId, false));
+                    boost::shared_ptr<StageBase::Base>(new StageManager(entry->stageNumber, false));
             }
             return true;
         }
@@ -102,7 +102,7 @@ bool Phase::Impl::BuildQueue() {
         while (EventMovieManager::Instance()->GetNext(&ev, EVENT_MOVIE_ANY, true)) {
             FlashbackEntry item;
             item.eventId = ev.movie.eventId;
-            item.stageId = ev.movie.stageId;
+            item.stageNumber = ev.movie.stageNumber;
             g_stageSequenceArgs.m_flashbackQueue.Push(item);
         }
 

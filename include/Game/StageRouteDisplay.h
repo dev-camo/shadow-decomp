@@ -19,9 +19,10 @@ struct RednerDrawArgs;
  * 0x1C-byte story route display session (constructor USA 0x80352448). */
 class StageRouteDisplay : public StageBase::Base {
   public:
-    /* Constructs a story route display for stageId. When stageId >= 700 (0x2BC) or (stageId % 100)
-     * / 10 != 0, leaves m_project null so Update() immediately returns EndMode::Exit. Otherwise
-     * acquires a layer in RenderLevel_SpriteFront (requires RenderLevelManager::Instance() and
+    /* Constructs a story route display for the stage with the number stageNumber. When stageNumber
+     * >= 700 or (stageNumber % 100) / 10 != 0, leaves m_project null so Update() immediately
+     * returns EndMode::Exit. Otherwise acquires a layer in RenderLevel_SpriteFront (requires
+     * RenderLevelManager::Instance() and
      * CreateRender(RenderLevelManager::Instance()->GetLevel(RenderLevel_SpriteFront)) non-null),
      * loads "CsdFiles/RouteDisplay" into a new Chao::CSD::CProject (requires live CSD allocator and
      * scenes "IconsBG", "Pics", "Arrows" with their stage/line/cursor nodes), hides all 22 stage
@@ -30,7 +31,7 @@ class StageRouteDisplay : public StageBase::Base {
      * non-null, field_0x0 <= 0x17, and each record index in 0..0x3A), positions the cursor on the
      * latest visited stage, calls NowLoading::Hide(), and fades in (FadeIn). Leaves m_elapsedTime
      * uninitialized in matching builds; portable builds zero it. */
-    explicit StageRouteDisplay(s32 stageId);
+    explicit StageRouteDisplay(s32 stageNumber);
     /* Deletes m_project if non-null and releases m_layer. The bound draw callback holds a raw
      * StageRouteDisplay * and must not outlive ~StageRouteDisplay(). */
     virtual ~StageRouteDisplay();

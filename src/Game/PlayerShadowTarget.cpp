@@ -88,7 +88,7 @@ void PlayerTarget::Impl::Init(PlayerTarget *parent, const boost::shared_ptr<Play
         u32 flags = target->m_flags;
         flags |= 0x90080;
         const StageInfo *record =
-            StageInfoTable::Instance()->FindRecord(g_gameState.currentStage.stageId);
+            StageInfoTable::Instance()->FindRecord(g_gameState.currentStage.stageNumber);
         if ((record->flags & StageInfo::FLAG_BOSS) != 0) {
             flags |= 0x2C00;
         }

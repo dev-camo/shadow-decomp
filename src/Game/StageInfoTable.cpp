@@ -8,8 +8,8 @@
 #include "Game/fn_80254E90.h"
 #include "Game/fn_8031E960.h"
 
-/* The records, laid out by hand to keep each stage together: stageId, name, flags; the stage's own
- * functions (initialize, resume, startOver, finish); {nextStage, missionId, goalMessage} of the
+/* The records, laid out by hand to keep each stage together: stageNumber, name, flags; the stage's
+ * own functions (initialize, resume, startOver, finish); {nextStage, missionId, goalMessage} of the
  * dark, the normal and the hero mission; hardMissionId, objectiveMessage, missionMessage and
  * goalEventColumn. */
 // clang-format off
@@ -159,21 +159,21 @@ const StageInfo StageInfoTable::s_records[0x3B] = {
 };
 // clang-format on
 
-const StageInfo *StageInfoTable::FindRecord(int stageId) {
-    if (stageId == -1) {
-        stageId = g_gameState.currentStage.stageId;
+const StageInfo *StageInfoTable::FindRecord(int stageNumber) {
+    if (stageNumber == -1) {
+        stageNumber = g_gameState.currentStage.stageNumber;
     }
     for (int i = 0; i < 0x3B; i++) {
-        if (stageId == s_records[i].stageId) {
+        if (stageNumber == s_records[i].stageNumber) {
             return &s_records[i];
         }
     }
     return 0;
 }
 
-int StageInfoTable::FindIndex(int stageId) {
+int StageInfoTable::FindIndex(int stageNumber) {
     for (int i = 0; i < 0x3B; i++) {
-        if (stageId == s_records[i].stageId) {
+        if (stageNumber == s_records[i].stageNumber) {
             return i;
         }
     }

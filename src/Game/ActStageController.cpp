@@ -20,7 +20,7 @@ namespace AudioController {
  * functions after it (declared in Game/ActStageController.h) also use. */
 class ActStageController : public Task {
   public:
-    ActStageController(Task *parent, int stage);
+    ActStageController(Task *parent, int stageNumber);
     virtual ~ActStageController();
     virtual void Update(float dt);
 
@@ -59,8 +59,8 @@ static StageSong s_stageSongs[] = {
 
 const char *ActStageController::s_name = "ActStageController";
 
-/* The stage number the controller was created for (name inferred). */
-static int s_stage;
+/* The number of the stage the controller was created for (name inferred). */
+static int s_stageNumber;
 /* Set once Update has started the song (name inferred). */
 static bool s_songStarted;
 /* Bit 0 is set by fn_801D3950 and cleared when Update starts the song (Update tests it only to pick
@@ -74,13 +74,13 @@ static char s_songFile[0x40];
 /* Picks the stage's song: the file s_stageSongs gives for the index of the stage's record (an index
  * of -1, no record, matches no entry), otherwise "sng_stg%04d.adx" with the stage number. The name
  * is then set to "" when the file manager's m_exists returns false for it. */
-ActStageController::ActStageController(Task *parent, int stage) : Task(parent) {
+ActStageController::ActStageController(Task *parent, int stageNumber) : Task(parent) {
     m_name = s_name;
-    s_stage = stage;
+    s_stageNumber = stageNumber;
     s_songStarted = false;
     s_flags.Clear();
 
-    int recordIndex = StageInfoTable::Instance()->FindIndex(s_stage);
+    int recordIndex = StageInfoTable::Instance()->FindIndex(s_stageNumber);
     const char *file = 0;
     for (int i = 0; s_stageSongs[i].recordIndex != -1; i++) {
         if (recordIndex == s_stageSongs[i].recordIndex) {
@@ -91,7 +91,7 @@ ActStageController::ActStageController(Task *parent, int stage) : Task(parent) {
     if (file != 0) {
         strcpy(s_songFile, file);
     } else {
-        sprintf(s_songFile, "sng_stg%04d.adx", s_stage);
+        sprintf(s_songFile, "sng_stg%04d.adx", s_stageNumber);
     }
 
     FileManager *manager = FileManager::Instance();
@@ -101,7 +101,7 @@ ActStageController::ActStageController(Task *parent, int stage) : Task(parent) {
 }
 
 ActStageController::~ActStageController() {
-    s_stage = 0;
+    s_stageNumber = 0;
     s_songStarted = false;
     strcpy(s_songFile, "");
     s_flags.Clear();
@@ -139,8 +139,8 @@ void ActStageController::Update(float) {
 
 extern "C" {
 
-void fn_801D3980(Task *parent, int stage) {
-    new ActStageController(parent, stage);
+void fn_801D3980(Task *parent, int stageNumber) {
+    new ActStageController(parent, stageNumber);
 }
 
 void fn_801D3950(void) {

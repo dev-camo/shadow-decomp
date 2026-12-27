@@ -79,20 +79,20 @@ void AudioManager::DestroyADXTask() {
     IsndADX::DestroyTask();
 }
 
-void AudioManager::SetStageSE(int stageIndex, int stageId, bool keepBgm) {
+void AudioManager::SetStageSE(int stageIndex, int stageNumber, bool keepBgm) {
     StopAll();
     ResetSE();
     if (!keepBgm) {
         IsndADX::BGM_Stop();
     }
     if (m_audio != 0 && stageIndex != -1) {
-        m_audio->LoadBank(IAudio::BANK_SHADOW, stageId);
-        m_audio->LoadBank(IAudio::BANK_SUBDARK, stageId);
-        m_audio->LoadBank(IAudio::BANK_SUBHERO, stageId);
-        m_audio->LoadBank(IAudio::BANK_ENEMY, stageId);
-        m_audio->LoadBank(IAudio::BANK_WEAPONS, stageId);
-        m_audio->LoadBank(IAudio::BANK_COMMON, stageId);
-        m_audio->LoadBank(IAudio::BANK_STAGE, stageId);
+        m_audio->LoadBank(IAudio::BANK_SHADOW, stageNumber);
+        m_audio->LoadBank(IAudio::BANK_SUBDARK, stageNumber);
+        m_audio->LoadBank(IAudio::BANK_SUBHERO, stageNumber);
+        m_audio->LoadBank(IAudio::BANK_ENEMY, stageNumber);
+        m_audio->LoadBank(IAudio::BANK_WEAPONS, stageNumber);
+        m_audio->LoadBank(IAudio::BANK_COMMON, stageNumber);
+        m_audio->LoadBank(IAudio::BANK_STAGE, stageNumber);
         m_table->LoadGroup(stageIndex, 7);
     }
     m_flags.Clear();

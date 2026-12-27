@@ -22,14 +22,14 @@ class UnkObject_80208D4C : public Sonicteam::System::Singleton<UnkObject_80208D4
     UnkObject_80208D4C();
 
     /* With the state 0: sets the state 4, then, unless g_gameState.currentStage.isBoss is set,
-     * formats the texture file name "csdFiles/stageTitle/StageTitle%04d%s.txd" from stage and the
-     * language suffix, and when FileManager::Instance() has that file loads the project with those
-     * textures, queues motions 1 and 2 on the "StageTitle" scene, starts motion 1 and sets the
-     * state 1. Returns true when the project loaded, whether or not attaching the textures
+     * formats the texture file name "csdFiles/stageTitle/StageTitle%04d%s.txd" from stageNumber and
+     * the language suffix, and when FileManager::Instance() has that file loads the project with
+     * those textures, queues motions 1 and 2 on the "StageTitle" scene, starts motion 1 and sets
+     * the state 1. Returns true when the project loaded, whether or not attaching the textures
      * succeeded (fn_8003F938 ignores that result); false otherwise, and at once in any other state.
      * A failed attempt leaves the state 4, so the title cannot open again until Destroy.
      * FileManager::Instance() must return a live file manager with a non-null m_exists. */
-    bool Open(int stage);
+    bool Open(int stageNumber);
     /* With the state not 0: sets the state 2 and creates the StageTitleTask in RenderLevel_OnFade
      * when there is none (an allocation failure leaves none), which needs a live
      * RenderLevelManager::Instance(). It does not check that Open succeeded: after a failed Open

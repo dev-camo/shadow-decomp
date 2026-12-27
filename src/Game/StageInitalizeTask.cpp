@@ -110,7 +110,7 @@ bool TStageInitalizeTask::SetupPlayers(bool spawnPlayers) {
         (blockManager->m_loading | (blockManager->m_waitFrames != 0)) == 0) {
         if (spawnPlayers == true) {
             const StageInfo *record =
-                StageInfoTable::Instance()->FindRecord(g_gameState.currentStage.stageId);
+                StageInfoTable::Instance()->FindRecord(g_gameState.currentStage.stageNumber);
             if ((record->flags & StageInfo::FLAG_TWO_PLAYER) == 0) {
                 Player::Shadow::Spawn(CHARACTER_SHADOW, 0, 0);
             } else {

@@ -789,7 +789,7 @@ void Grind::Play() {
         /* In the stages 302 and 404 (STG0302 and STG0404 in the names of the game's files) the
          * sound of grinding is 0x7503, started after sound 0x7502, instead of the player's sound
          * 0xB. The meanings of the sound ids are unknown. */
-        switch (g_gameState.currentStage.stageId) {
+        switch (g_gameState.currentStage.stageNumber) {
         case 302:
         case 404:
             AudioManager::Instance()->Play(0x7502, 0, 0);

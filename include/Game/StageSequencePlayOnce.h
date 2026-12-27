@@ -9,7 +9,7 @@ namespace StageSequence {
 namespace PlayOnce {
 
 /* StageSequence::PlayOnce::Phase (class name from RTTI, base StageSequence::StageSequenceBase):
- * 0x8-byte phase that runs a single stage (g_stageSequenceArgs.m_onceStageId) via an opaque
+ * 0x8-byte phase that runs a single stage (g_stageSequenceArgs.m_onceStageNumber) via an opaque
  * 0x8-byte Impl holding a boost::shared_ptr<StageBase::Base> (populated with a StageManager). */
 class Phase : public StageSequenceBase {
   public:

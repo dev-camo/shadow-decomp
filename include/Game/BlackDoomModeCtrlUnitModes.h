@@ -98,7 +98,7 @@ class BlackDoomModeCtrlUnit_GET_ATK : public BlackDoomCtrlUnit {
         m_blackDoomParam->m_moveAcceleration = 0.0f;
         m_blackDoomParam->m_turnStopped = 0;
         m_blackDoomParam->m_comboHits++;
-        switch (g_gameState.currentStage.stageId) {
+        switch (g_gameState.currentStage.stageNumber) {
         case 610:
             AudioManager::Instance()->PlaySerif(0xC0D, 0, -1);
             break;
@@ -192,7 +192,7 @@ class BlackDoomModeCtrlUnit_ATK_DISK : public BlackDoomCtrlUnit {
             m_hand = 1;
         }
 #endif
-        switch (g_gameState.currentStage.stageId) {
+        switch (g_gameState.currentStage.stageNumber) {
         case 610:
             UnkManager_80109D64::Instance()->EntryMessage(255, 0, 0, 0);
             break;
@@ -256,7 +256,7 @@ class BlackDoomModeCtrlUnit_ATK_METEOR : public BlackDoomCtrlUnit {
         m_dropping = false;
         m_charging = false;
         m_time = 0.0f;
-        switch (g_gameState.currentStage.stageId) {
+        switch (g_gameState.currentStage.stageNumber) {
         case 610:
             UnkManager_80109D64::Instance()->EntryMessage(256, 0, 0, 0);
             break;
@@ -324,7 +324,7 @@ class BlackDoomModeCtrlUnit_ATK_BOOMERANG : public BlackDoomCtrlUnit {
         AudioManager::Instance()->Play(0x8037, &m_blackDoomParam->m_charInfo->m_position, 0,
                                        SE_OPTION_POSITION);
         m_blackDoomParam->m_motionAttribute = 0;
-        switch (g_gameState.currentStage.stageId) {
+        switch (g_gameState.currentStage.stageNumber) {
         case 610:
             UnkManager_80109D64::Instance()->EntryMessage(257, 0, 0, 0);
             break;
@@ -356,7 +356,7 @@ class BlackDoomModeCtrlUnit_START : public BlackDoomCtrlUnit {
         m_blackDoomParam->AddCtrlUnit(
             new BossCtrlUnit_PlayCameraMotion(m_blackDoomParam, 16, 0.0f, 0.0f));
         m_blackDoomParam->field_0x1A = 0;
-        switch (g_gameState.currentStage.stageId) {
+        switch (g_gameState.currentStage.stageNumber) {
         case 610:
             UnkManager_80109D64::Instance()->EntryMessage(251, 0, 0, 0);
             break;
@@ -387,7 +387,7 @@ class BlackDoomModeCtrlUnit_BELOW_HALF : public BlackDoomCtrlUnit {
         m_blackDoomParam->AddCtrlUnit(
             new BossCtrlUnit_PlayCameraMotion(m_blackDoomParam, 14, 0.0f, 0.0f));
         m_blackDoomParam->field_0x1A = 0;
-        switch (g_gameState.currentStage.stageId) {
+        switch (g_gameState.currentStage.stageNumber) {
         case 610:
             UnkManager_80109D64::Instance()->EntryMessage(253, 0, 0, 0);
             break;
@@ -417,7 +417,7 @@ class BlackDoomModeCtrlUnit_DEATH : public BlackDoomCtrlUnit {
         m_blackDoomParam->AddCtrlUnit(
             new BossCtrlUnit_PlayCameraMotion(m_blackDoomParam, 15, 0.0f, 0.0f));
         m_blackDoomParam->field_0x1A = 0;
-        switch (g_gameState.currentStage.stageId) {
+        switch (g_gameState.currentStage.stageNumber) {
         case 610:
             UnkManager_80109D64::Instance()->EntryMessage(254, 0, 0, 0);
             break;

@@ -22,8 +22,8 @@ class Phase : public StageSequenceBase {
     virtual ~Phase();
     /* Updates m_impl's StageManager and returns true while that returns EndMode::Running. For
      * EndMode::Dark, Normal, Hero and Clear it creates the StageManager for
-     * g_stageSequenceArgs.m_battleOnceStageId anew, resets the rounds of g_gameState.sequence and
-     * roundWinner and returns true; for EndMode::Exit and any other end mode it returns false.
+     * g_stageSequenceArgs.m_battleOnceStageNumber anew, resets the rounds of g_gameState.sequence
+     * and roundWinner and returns true; for EndMode::Exit and any other end mode it returns false.
      * Requires m_impl and its StageManager to be non-null. */
     virtual bool Update();
     /* Calls StageManager::RequestExit() on m_impl's StageManager (requires m_impl and its

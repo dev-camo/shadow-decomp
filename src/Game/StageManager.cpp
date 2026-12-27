@@ -89,19 +89,19 @@ static void *s_pathData;
 static StageManager *s_currentStage;
 static UnkTable_8040E61C *s_pathTable;
 
-StageManager::StageManager(s32 stageId, bool isEventOnly)
+StageManager::StageManager(s32 stageNumber, bool isEventOnly)
     : StageBase::Base(StageBase::Kind::Stage), m_state(STATE_INITIALIZE), m_loadsPathData(true),
       m_isEventOnly(isEventOnly) {
     TBGReadManager::SetPaused(true);
     m_exitRequested = false;
-    g_gameState.currentStage.SetStage(stageId);
+    g_gameState.currentStage.SetStage(stageNumber);
     m_isInitialized = false;
     s_currentStage = this;
     StageTriggerEvent::Instance()->m_isEventOnly = isEventOnly;
     if (g_gameState.sequence.isFlashback || isEventOnly) {
         NowLoading::Show(-1);
     } else {
-        NowLoading::Show(g_gameState.currentStage.GetStageId());
+        NowLoading::Show(g_gameState.currentStage.GetStageNumber());
     }
     StageActionManager::Instance()->Reset();
     allInitialize();
@@ -181,7 +181,7 @@ bool StageManager::stageInitialize() {
     }
     if (!m_isEventOnly && !g_gameState.sequence.isFlashback &&
         !(StageInfoTable::Instance()->FindRecord(-1)->flags & StageInfo::FLAG_TWO_PLAYER)) {
-        fn_801D3980(setParent, g_gameState.currentStage.GetStageId());
+        fn_801D3980(setParent, g_gameState.currentStage.GetStageNumber());
     }
 
     Task *commandParent = TaskManager::Instance()->GetTaskRoot(TaskRoot::Command);
@@ -217,25 +217,25 @@ bool StageManager::stageInitialize() {
     m_isInitialized = false;
 
     AudioManager::Instance()->SetStageSE(g_gameState.currentStage.GetStageIndex(),
-                                         g_gameState.currentStage.GetStageId(),
+                                         g_gameState.currentStage.GetStageNumber(),
                                          g_gameState.sequence.keepBgm);
     if (m_isEventOnly || g_gameState.sequence.isFlashback) {
         AudioManager::Instance()->SetMute();
     }
 
     char stageName[32];
-    sprintf(stageName, "stg%04d", g_gameState.currentStage.GetStageId());
+    sprintf(stageName, "stg%04d", g_gameState.currentStage.GetStageNumber());
     m_messageDisp = boost::shared_ptr<TMessageDisp>(new TMessageDisp(stageName, true));
     UnkManager_80109D64::Instance()->Open(boost::weak_ptr<TMessageDisp>(m_messageDisp));
     Singleton<SaveMessageManager, CreateStatic<SaveMessageManager> >::Instance()->SetMessageDisp(
         boost::weak_ptr<TMessageDisp>(m_messageDisp));
 
-    SetManager::Instance()->Load(g_gameState.currentStage.GetStageId(),
+    SetManager::Instance()->Load(g_gameState.currentStage.GetStageNumber(),
                                  g_gameState.currentStage.GetStageIndex());
     EnemyManager::Instance()->Initialize();
     UnkTaskGroup_801D0A78::Instance()->fn_801D0940();
     Singleton<UnkFollowerManager_80099954, CreateStatic<UnkFollowerManager_80099954> >::Instance()
-        ->InitStage(g_gameState.currentStage.GetStageId());
+        ->InitStage(g_gameState.currentStage.GetStageNumber());
     UnkObject_801723E0::Instance();
     LoadLights();
     Vibration::Manager::Instance()->Start();
@@ -243,7 +243,7 @@ bool StageManager::stageInitialize() {
     fn_800C03AC();
 
     const StageInfo *record =
-        StageInfoTable::Instance()->FindRecord(g_gameState.currentStage.GetStageId());
+        StageInfoTable::Instance()->FindRecord(g_gameState.currentStage.GetStageNumber());
     if (record != 0 && record->initialize != 0) {
         record->initialize();
     }
@@ -276,7 +276,7 @@ bool StageManager::StartLoading() {
  * archive and removes the running action. Always returns true. */
 bool StageManager::stageFinalize() {
     const StageInfo *record =
-        StageInfoTable::Instance()->FindRecord(g_gameState.currentStage.GetStageId());
+        StageInfoTable::Instance()->FindRecord(g_gameState.currentStage.GetStageNumber());
 
     if (record != 0 && record->finish != 0) {
         record->finish();
@@ -379,7 +379,7 @@ boost::shared_ptr<TMessageDisp> LoadStageMessageDisp(const char *name) {
         } else {
             char stageName[32];
 
-            sprintf(stageName, "stg%04d", g_gameState.currentStage.GetStageId());
+            sprintf(stageName, "stg%04d", g_gameState.currentStage.GetStageNumber());
             s_currentStage->m_messageDisp =
                 boost::shared_ptr<TMessageDisp>(new TMessageDisp(stageName, true));
         }
@@ -423,7 +423,7 @@ static void PathDataCallback(int size, void *arg) {
     s_pathTable = new UnkTable_8040E61C(s_pathData);
     paths = static_cast<SonicteamUSA::System::UnkPathPoints_80016AAC **>(s_pathTable->field_0x14);
     UnkPathManager_8001B494::Instance()->LoadPaths(paths);
-    if (g_gameState.currentStage.GetStageId() == 403) {
+    if (g_gameState.currentStage.GetStageNumber() == 403) {
         Plane mirror(g_zeroVector, Vector3(1.0f, 0.0f, 0.0f));
 
         UnkPathManager_8001B494::Instance()->LoadTransformedPaths(
@@ -486,8 +486,8 @@ bool StageManager::LoadStageData(bool background) {
     s_pathData = 0;
     s_pathTable = 0;
     s_stageArchive = 0;
-    sprintf(path, "stg%04d/stg%04d_dat.one", g_gameState.currentStage.GetStageId(),
-            g_gameState.currentStage.GetStageId());
+    sprintf(path, "stg%04d/stg%04d_dat.one", g_gameState.currentStage.GetStageNumber(),
+            g_gameState.currentStage.GetStageNumber());
     s_stageArchive = new TOneFile(0, 0);
     if (s_stageArchive == 0) {
         return false;
@@ -522,7 +522,7 @@ void StageManager::ReleasePathData() {
 void StageManager::LoadLights() {
     CLIGHT::Instance()->m_appliedNum = -1;
     CLIGHT::Instance()->InitRegTable();
-    CLIGHT::Instance()->LoadStageLights(g_gameState.currentStage.GetStageId());
+    CLIGHT::Instance()->LoadStageLights(g_gameState.currentStage.GetStageNumber());
     CLIGHT::Instance()->CreateRegularLight();
 }
 

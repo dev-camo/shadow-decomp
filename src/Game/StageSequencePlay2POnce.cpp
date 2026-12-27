@@ -22,7 +22,7 @@ CHECK_SIZEOF(StageSequence::Play2POnce::Phase::Impl, 0x8);
 
 Phase::Impl::Impl() {
     m_stage = boost::shared_ptr<StageBase::Base>(
-        new StageManager(g_stageSequenceArgs.m_battleOnceStageId, false));
+        new StageManager(g_stageSequenceArgs.m_battleOnceStageNumber, false));
     Fill<u8>(g_gameState.displayFlags.isShown, 1, 3);
     g_gameState.sequence.roundCount = 1;
     g_gameState.sequence.playedRoundCount = 0;
@@ -43,7 +43,7 @@ bool Phase::Impl::Update() {
     case StageBase::EndMode::Clear:
         m_stage.reset();
         m_stage = boost::shared_ptr<StageBase::Base>(
-            new StageManager(g_stageSequenceArgs.m_battleOnceStageId, false));
+            new StageManager(g_stageSequenceArgs.m_battleOnceStageNumber, false));
         g_gameState.sequence.roundCount = 1;
         g_gameState.sequence.playedRoundCount = 0;
         g_gameState.sequence.secondPlayerWins = 0;

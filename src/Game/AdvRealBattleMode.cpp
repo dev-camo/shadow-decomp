@@ -99,11 +99,11 @@ CHECK_SIZEOF(Phase::phaseImpl, 0x4C);
 
 static const char *s_projectName = "csdFiles/BattleMode";
 
-/* The three 2P battle stage ids that StartThreeMatches writes to
- * g_stageSequenceArgs.m_battleThreeStageIds and StartSingleMatch picks one of for
- * m_battleOnceStageId (passed to StageManager in StageSequencePlay2POnce and
+/* The numbers of the three stages for two players. StartThreeMatches writes them to
+ * g_stageSequenceArgs.m_battleThreeStageNumbers, and StartSingleMatch picks one of them for
+ * m_battleOnceStageNumber (passed to StageManager in StageSequencePlay2POnce and
  * StageSequencePlay2PThree; name inferred). */
-static const int s_stageIds[3] = {800, 801, 802};
+static const int s_stageNumbers[3] = {800, 801, 802};
 
 Phase::phaseImpl::phaseImpl() : m_state(STATE_LOAD) {
     m_project = NULL;
@@ -721,22 +721,21 @@ void Phase::phaseImpl::UpdateDisplay() {
     }
 }
 
-/* Starts the one-stage battle sequence (MODE_2P_ONCE) with the selected stage id (name
- * inferred). */
+/* Starts the one-stage battle sequence (MODE_2P_ONCE) with the selected stage (name inferred). */
 void Phase::phaseImpl::StartSingleMatch() {
     UnkObject_801E59B8::Instance()->SetNextMode(UnkObject_801E59B8::MODE_STAGESEQUENCE);
     StageSequence::Manager::SetNextMode(StageSequence::Manager::MODE_2P_ONCE);
-    g_stageSequenceArgs.SetBattleOnceStageId(s_stageIds[m_settings.Get().matchOption - 1]);
+    g_stageSequenceArgs.SetBattleOnceStageNumber(s_stageNumbers[m_settings.Get().matchOption - 1]);
     g_gameState.sequence.Reset();
     Fill<u8>(g_gameState.displayFlags.isShown, 1, 3);
 }
 
-/* Starts the battle sequence (MODE_2P_THREE) with all three stage ids (name inferred). */
+/* Starts the battle sequence (MODE_2P_THREE) with all three stages (name inferred). */
 void Phase::phaseImpl::StartThreeMatches() {
     UnkObject_801E59B8::Instance()->SetNextMode(UnkObject_801E59B8::MODE_STAGESEQUENCE);
     StageSequence::Manager::SetNextMode(StageSequence::Manager::MODE_2P_THREE);
     for (int i = 0; i < 3; i++) {
-        g_stageSequenceArgs.m_battleThreeStageIds[i] = s_stageIds[i];
+        g_stageSequenceArgs.m_battleThreeStageNumbers[i] = s_stageNumbers[i];
     }
     g_gameState.sequence.Reset();
     Fill<u8>(g_gameState.displayFlags.isShown, 1, 3);

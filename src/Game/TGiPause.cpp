@@ -110,7 +110,7 @@ bool TGiPause::LoadProjects() {
             sprintf(name, "CsdFiles/pause/pauseBoss");
         } else {
             sprintf(name, "CsdFiles/pause/pause%04d",
-                    static_cast<int>(g_gameState.currentStage.stageId));
+                    static_cast<int>(g_gameState.currentStage.stageNumber));
         }
 
         if (LoadTextures(fn_800C02CC(name))) {

@@ -7,13 +7,12 @@
 #include "Game/Singleton.h"
 #include "layout_check.h"
 
-/* An event movie and the stage that follows it (name and field names inferred: the stage
- * sequences play "E%04d.sfd" for eventId and start StageManager(stageId) when stageId > 0). The
- * movie table of Game/EventMovieManager.cpp holds these, and entries copy them as one 8-byte
- * block. */
+/* An event movie and the stage that follows it (name and field names inferred: the stage sequences
+ * play "E%04d.sfd" for eventId and start StageManager(stageNumber) when stageNumber > 0). The movie
+ * table of Game/EventMovieManager.cpp holds these, and entries copy them as one 8-byte block. */
 struct EventMovie {
     /* 0x0 */ s32 eventId;
-    /* 0x4 */ s32 stageId;
+    /* 0x4 */ s32 stageNumber;
 };
 CHECK_SIZEOF(EventMovie, 0x8);
 

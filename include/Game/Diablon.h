@@ -26,7 +26,7 @@ class PartsBase;
  * g_diablonDefaultParams (USA (GUPE8P) 0x80558710, 0x805587F4 and 0x805588D8; struct, global and
  * all member names inferred). DiablonSet::CreateDiablon (0x802D8F54) passes one of them to
  * Diablon::Create (0x802D9B18) for Diablon::m_params: g_diablonStage611Params when
- * g_gameState.currentStage.stageId is 611, g_diablonStage613Params when it is 613 and
+ * g_gameState.currentStage.stageNumber is 611, g_diablonStage613Params when it is 613 and
  * g_diablonDefaultParams for any other value. The tables are 0xE4 bytes apart. */
 struct DiablonParams {
     /* The upper bound of Diablon::m_hp: CreateTasks starts m_hp at it, AddHp clamps m_hp to it and

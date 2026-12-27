@@ -14,8 +14,8 @@ class LifeCount {
     /* Adds amount, keeps the count between 0 and 99 and returns it. With an amount of 0 it only
      * returns the count and does not count as a change. */
     int Add(int amount);
-    /* Takes the count from the save data in hard mode and in story mode, but in stage 0x2C6 of
-     * story mode from g_gameState.sequence.lastStoryLives. In other modes sets it to 5. */
+    /* Takes the count from the save data in hard mode and in story mode, but in stage 710 of story
+     * mode from g_gameState.sequence.lastStoryLives. In other modes sets it to 5. */
     void Reset();
 
     /* 0x0 */ int m_count;

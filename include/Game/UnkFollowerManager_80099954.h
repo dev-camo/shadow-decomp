@@ -32,7 +32,7 @@ class UnkFollowerManager_80099954 {
      * no null check before RequestFileLoad), and spawns m_count StageCameraManager tasks under
      * UnkTaskGroup_801D0A78::Instance()->field_0x0 (assumes non-null task group and stage
      * record). */
-    void InitStage(int stageId);
+    void InitStage(int stageNumber);
     /* Forwards mode to ClearExternal on the manager for mode->field_0xA0 (requires live mode). */
     void fn_801CE9F4(boost::shared_ptr<SonicteamUSA::System::Camera::CameraMode> mode);
     /* Forwards mode and the values to SetExternal on the manager for mode->field_0xA0 (requires

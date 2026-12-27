@@ -46,7 +46,7 @@ bool Phase::Impl::Update() {
         if (m_round < 3) {
             m_stage.reset();
             m_stage = boost::shared_ptr<StageBase::Base>(new StageManager(
-                g_stageSequenceArgs.m_battleThreeStageIds[m_stageOrder[m_round]], false));
+                g_stageSequenceArgs.m_battleThreeStageNumbers[m_stageOrder[m_round]], false));
             Fill<u8>(g_gameState.displayFlags.isShown, 1, 3);
             m_round++;
         } else {
@@ -67,8 +67,8 @@ void Phase::Impl::RequestExit() {
 /* Shuffles the three 2P stages into m_stageOrder (excluding the previous set's last stage from slot
  * 0 when !m_isFirstSet) and starts round 0. Preserves the original unchecked upper edge:
  * RandomFloat() can round to 1.0f, in which case pick equals the eligible count and the scan exits
- * with chosen == 3, writing past available[3] (and reading past m_battleThreeStageIds[3] when i is
- * 0). */
+ * with chosen == 3, writing past available[3] (and reading past m_battleThreeStageNumbers[3] when i
+ * is 0). */
 void Phase::Impl::StartSet() {
     bool available[3];
     for (int i = 0; i < 3; ++i) {
@@ -111,7 +111,7 @@ void Phase::Impl::StartSet() {
 
     m_stage.reset();
     m_stage = boost::shared_ptr<StageBase::Base>(
-        new StageManager(g_stageSequenceArgs.m_battleThreeStageIds[m_stageOrder[0]], false));
+        new StageManager(g_stageSequenceArgs.m_battleThreeStageNumbers[m_stageOrder[0]], false));
     Fill<u8>(g_gameState.displayFlags.isShown, 1, 3);
     m_round = 1;
     g_gameState.sequence.roundCount = 3;

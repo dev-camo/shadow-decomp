@@ -82,9 +82,9 @@ class CLIGHT : public Sonicteam::System::Singleton<CLIGHT> {
     /* Destroys that world (RpWorldDestroy) when there is one (USA (GUPE8P) 0x80048790). */
     ~CLIGHT();
 
-    /* Loads the light file of stage ("stg%04d/stg%04d_light.bin") into the first 16 entries and
-     * returns whether it was read. */
-    bool LoadStageLights(int stage);
+    /* Loads the light file of the stage with the number stageNumber ("stg%04d/stg%04d_light.bin")
+     * into the first 16 entries and returns whether it was read. */
+    bool LoadStageLights(int stageNumber);
     /* Reads the light file at path into entries, or into m_regTable when entries is null: at most
      * 16 entries, fewer when the file is shorter. Returns false when the file cannot be read. */
     bool LoadLightData(REGLIGHT_STRUCT *entries, char *path);

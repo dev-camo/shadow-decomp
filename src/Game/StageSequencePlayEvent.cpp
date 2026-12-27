@@ -21,7 +21,7 @@ CHECK_SIZEOF(StageSequence::PlayEvent::Phase::Impl, 0x8);
 
 Phase::Impl::Impl()
     : m_stage(boost::shared_ptr<StageBase::Base>(
-          new StageManager(g_stageSequenceArgs.m_eventStageId, false))) {}
+          new StageManager(g_stageSequenceArgs.m_eventStageNumber, false))) {}
 
 Phase::Impl::~Impl() {}
 

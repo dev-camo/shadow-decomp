@@ -250,7 +250,7 @@ EggMecaCtrlUnit_FixLookCharCamera::EggMecaCtrlUnit_FixLookCharCamera(EggMecaVarP
 }
 
 /* The override of BossCtrlUnit_FixLookCharCamera::UpdateCondition, by stage
- * (g_gameState.currentStage.stageId; behaviour from the body, meanings inferred). d is the
+ * (g_gameState.currentStage.stageNumber; behaviour from the body, meanings inferred). d is the
  * horizontal distance of m_targetPosition from the origin. Stages 310 and 511 change the camera
  * only while the camera request is live and its mode is a CameraModeFixLookChar.
  * - 310: while d is above 250, m_behindOffset becomes m_params.cameraDistance plus 60 at d of 350
@@ -265,8 +265,8 @@ EggMecaCtrlUnit_FixLookCharCamera::EggMecaCtrlUnit_FixLookCharCamera(EggMecaVarP
  *   m_headOffset.
  * Every other stage, and every other case, returns true. */
 bool EggMecaCtrlUnit_FixLookCharCamera::UpdateCondition() {
-    s32 stage = g_gameState.currentStage.stageId;
-    if (stage == 310) {
+    s32 stageNumber = g_gameState.currentStage.stageNumber;
+    if (stageNumber == 310) {
         Vector3 horizontal(m_eggMecaParam->m_targetPosition);
         horizontal.y = 0.0f;
         float distance = horizontal.Length();
@@ -289,7 +289,7 @@ bool EggMecaCtrlUnit_FixLookCharCamera::UpdateCondition() {
                 }
             }
         }
-    } else if (stage == 411) {
+    } else if (stageNumber == 411) {
         boost::weak_ptr<ExternalCameraRequest> request = GetCameraRequest();
         if (!request.expired()) {
             boost::shared_ptr<ExternalCameraRequest> locked = request.lock();
@@ -305,7 +305,7 @@ bool EggMecaCtrlUnit_FixLookCharCamera::UpdateCondition() {
             return false;
         }
         return true;
-    } else if (stage == 511) {
+    } else if (stageNumber == 511) {
         Vector3 horizontal(m_eggMecaParam->m_targetPosition);
         horizontal.y = 0.0f;
         float distance = horizontal.Length();
@@ -531,7 +531,7 @@ EggMecaCtrlUnit_IronBall::EggMecaCtrlUnit_IronBall(EggMecaVarParam *param)
         }
     }
 
-    if (g_gameState.currentStage.stageId == 411) {
+    if (g_gameState.currentStage.stageNumber == 411) {
         source = static_cast<RpClump *>(ResourceManager::Instance()->GetData(RESOURCE_BOSS, 15));
         UnkRegistry_8010A458::Instance()->Register("IronBall", source);
         if (source != 0) {
@@ -1480,7 +1480,7 @@ EggMecaCtrlUnit_AdjustCircleArea::~EggMecaCtrlUnit_AdjustCircleArea() {}
 bool EggMecaCtrlUnit_AdjustCircleArea::Update(float arg) {
     Vector3 position(m_eggMecaParam->m_charInfo->m_position);
     position.y = 0.0f;
-    switch (g_gameState.currentStage.stageId) {
+    switch (g_gameState.currentStage.stageNumber) {
     case 310:
         if (position.x < -m_eggMecaParam->m_params.areaHalfWidth) {
             position.x = -m_eggMecaParam->m_params.areaHalfWidth;

@@ -52,7 +52,7 @@ void Dead::Initialize(Type::Id, const InitializeArgs &) {
     m_player->m_sound->PlaySound(sound);
     if (m_player->m_status.Test(PlayerStatus::FallDead)) {
         int effectId = -1;
-        switch (g_gameState.currentStage.stageId) {
+        switch (g_gameState.currentStage.stageNumber) {
         case 500:
             effectId = 0x272;
             break;

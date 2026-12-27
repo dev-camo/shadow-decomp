@@ -91,8 +91,8 @@ void HintController::ReadOwner(SetAdapter *owner) {
 } // namespace HintController
 
 /* The descriptor's first hook: loads stg<stage>/stg<stage>_hint.bin (the stage number is
- * g_gameState.currentStage.stageId) and, when the file is found, builds the table from it and keeps
- * its first array as the entries. Its signature is inferred from the descriptor's hook type
+ * g_gameState.currentStage.stageNumber) and, when the file is found, builds the table from it and
+ * keeps its first array as the entries. Its signature is inferred from the descriptor's hook type
  * (GadgetTypeInfo::initialize). */
 void HintController::HintController::Initialize() {
     /* A function-local static: the original has s_format$132 and its guard init$133 in .sbss. */
@@ -100,7 +100,8 @@ void HintController::HintController::Initialize() {
     char path[64];
     u32 size;
 
-    sprintf(path, s_format, g_gameState.currentStage.stageId, g_gameState.currentStage.stageId);
+    sprintf(path, s_format, g_gameState.currentStage.stageNumber,
+            g_gameState.currentStage.stageNumber);
     s_data = 0;
     s_table = 0;
     s_entries = 0;

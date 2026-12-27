@@ -46,7 +46,7 @@ extern const CharacterRecord g_characterTable[20];
  * asserts kind < 20). The SET_CHARACTOR gadget uses them with its "Characotr" parameter. */
 
 /* Returns the character's mission from the table, except that it returns MISSION_HERO for
- * CHARACTER_EGG_MONITOR while g_gameState.currentStage.stageId is 0x192. The gadget looks the
+ * CHARACTER_EGG_MONITOR while g_gameState.currentStage.stageNumber is 402. The gadget looks the
  * mission up with the result (fn_800740E4). */
 int GetCharacterMission(int character);
 /* Returns the name of character kind ("---" for 0, then "Sonic", "Tails", "Knuckles" and so on),

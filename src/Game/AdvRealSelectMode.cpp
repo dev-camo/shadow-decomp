@@ -115,8 +115,8 @@ class Phase::phaseImpl {
     void UpdateLoad();
     void UpdateSelect();
     void UpdateGrid(bool panelOpen);
-    void UpdateExpertStage(int stage, int picture, bool selected, bool panelOpen);
-    void UpdateExtraStage(int stage, int picture, int slot, bool selected, bool panelOpen);
+    void UpdateExpertStage(int stage, int stageNumber, bool selected, bool panelOpen);
+    void UpdateExtraStage(int stage, int stageNumber, int slot, bool selected, bool panelOpen);
     void UpdateExit();
     void UpdateStartStage();
     bool LoadProject();
@@ -126,7 +126,7 @@ class Phase::phaseImpl {
     void DrawInfoPanel();
     void TintIconsAndLines(bool clearIcons, bool clearLines);
     void UpdateKeyIcons(int stage);
-    void UpdateStoryStage(int stage, int picture, bool selected, bool panelOpen);
+    void UpdateStoryStage(int stage, int stageNumber, bool selected, bool panelOpen);
 
     /* 0x00 */ State m_state;
     /* 0x04 */ State m_nextState; /* the state ApplyNextState enters (name inferred) */
@@ -395,7 +395,7 @@ void Phase::phaseImpl::UpdateGrid(bool panelOpen) {
             int index = GetRouteBossIndex(column, row, false);
             if (index != -1) {
                 char name[0x20];
-                sprintf(name, "%04d", StageInfoTable::Instance()->GetRecord(index)->stageId);
+                sprintf(name, "%04d", StageInfoTable::Instance()->GetRecord(index)->stageNumber);
                 RCPtr<CNode> node = m_tours.GetTour(s_tourNames[2])->fn_8003CBEC()->GetNode(name);
                 if (node == lbl_805EE11C) {
                     continue;
@@ -417,7 +417,7 @@ void Phase::phaseImpl::UpdateGrid(bool panelOpen) {
                     if (s_settings.Get().expert || s_settings.Get().extra) {
                         selected = false;
                     }
-                    UpdateStoryStage(index, stage->stageId, selected, panelOpen);
+                    UpdateStoryStage(index, stage->stageNumber, selected, panelOpen);
                 }
             }
 
@@ -431,7 +431,7 @@ void Phase::phaseImpl::UpdateGrid(bool panelOpen) {
                     if (!s_settings.Get().expert) {
                         selected = false;
                     }
-                    UpdateExpertStage(index, stage->stageId, selected, panelOpen);
+                    UpdateExpertStage(index, stage->stageNumber, selected, panelOpen);
                 }
             }
         }
@@ -441,7 +441,7 @@ void Phase::phaseImpl::UpdateGrid(bool panelOpen) {
         if (index != -1) {
             const StageInfo *stage = StageInfoTable::Instance()->GetRecord(index);
             if (stage != NULL) {
-                UpdateExtraStage(index, stage->stageId, slot,
+                UpdateExtraStage(index, stage->stageNumber, slot,
                                  s_settings.Get().extra && slot == s_settings.Get().slot,
                                  panelOpen);
             }
@@ -452,9 +452,9 @@ void Phase::phaseImpl::UpdateGrid(bool panelOpen) {
 /* The rank icons of the three parts in the information panel. */
 static const char *s_rankNodes[3] = {"rank_dark", "rank_normal", "rank_hero"};
 
-/* Like UpdateExpertStage for extra stage slot (icon "1" to "10" of the "IconsBG" tour); picture is
- * unused (method and parameter names inferred). */
-void Phase::phaseImpl::UpdateExtraStage(int stage, int picture, int slot, bool selected,
+/* Like UpdateExpertStage for extra stage slot (icon "1" to "10" of the "IconsBG" tour); stageNumber
+ * is unused (method and parameter names inferred). */
+void Phase::phaseImpl::UpdateExtraStage(int stage, int stageNumber, int slot, bool selected,
                                         bool panelOpen) {
     char iconName[0x20];
     sprintf(iconName, "%d", slot + 1);
@@ -527,14 +527,15 @@ void Phase::phaseImpl::UpdateExtraStage(int stage, int picture, int slot, bool s
     }
 }
 
-/* Updates the expert icon of picture ("%04d" of the "Star" tour) for stage; when selected, moves
- * the half-size cursor onto it and fills in the panel with the second part's rank only; when
+/* Updates the expert icon of stageNumber ("%04d" of the "Star" tour) for stage; when selected,
+ * moves the half-size cursor onto it and fills in the panel with the second part's rank only; when
  * panelOpen is set (the stage's panel is open) also the keys, and the panel shows this stage in
  * PANEL_SINGLE_RANK_STAGE mode. Returns early when the icon is missing (method and parameter names
  * inferred). stage must index the stage table and the save records (unchecked). */
-void Phase::phaseImpl::UpdateExpertStage(int stage, int picture, bool selected, bool panelOpen) {
+void Phase::phaseImpl::UpdateExpertStage(int stage, int stageNumber, bool selected,
+                                         bool panelOpen) {
     char iconName[0x20];
-    sprintf(iconName, "%04d", picture);
+    sprintf(iconName, "%04d", stageNumber);
     RCPtr<CNode> icon = m_tours.GetTour(s_tourNames[2])->fn_8003CBEC()->GetNode(iconName);
     if (icon == lbl_805EE11C) {
         return;
@@ -604,18 +605,18 @@ void Phase::phaseImpl::UpdateExpertStage(int stage, int picture, bool selected, 
     }
 }
 
-/* Updates the stage icon of picture ("star%04d" and "pic%04d" of the "Star" tour) for stage: shows
- * the picture when the story check's word for the stage has bit 0 set, and the star only while save
- * data is present and every mission of the stage has rank A; when selected, moves the cursor onto
- * the star and fills in the panel (picture, key count, ranks; when panelOpen is set, the stage's
- * panel being open, also the keys and PANEL_STORY_STAGE mode), and makes the picture full size,
- * otherwise half size (method and parameter names inferred). Returns early when either node is
- * missing. stage must index the stage table and the save records (unchecked). */
-void Phase::phaseImpl::UpdateStoryStage(int stage, int picture, bool selected, bool panelOpen) {
+/* Updates the stage icon of stageNumber ("star%04d" and "pic%04d" of the "Star" tour) for stage:
+ * shows the picture when the story check's word for the stage has bit 0 set, and the star only
+ * while save data is present and every mission of the stage has rank A; when selected, moves the
+ * cursor onto the star and fills in the panel (picture, key count, ranks; when panelOpen is set,
+ * the stage's panel being open, also the keys and PANEL_STORY_STAGE mode), and makes the picture
+ * full size, otherwise half size (method and parameter names inferred). Returns early when either
+ * node is missing. stage must index the stage table and the save records (unchecked). */
+void Phase::phaseImpl::UpdateStoryStage(int stage, int stageNumber, bool selected, bool panelOpen) {
     char starName[0x20];
     char pictureName[0x20];
-    sprintf(starName, "star%04d", picture);
-    sprintf(pictureName, "pic%04d", picture);
+    sprintf(starName, "star%04d", stageNumber);
+    sprintf(pictureName, "pic%04d", stageNumber);
 
     RCPtr<CNode> star = m_tours.GetTour(s_tourNames[2])->fn_8003CBEC()->GetNode(starName);
     if (star == lbl_805EE11C) {
@@ -769,7 +770,7 @@ void Phase::phaseImpl::TintIconsAndLines(bool clearIcons, bool clearLines) {
             if (stage == NULL) {
                 continue;
             }
-            sprintf(name, "%04d", stage->stageId);
+            sprintf(name, "%04d", stage->stageNumber);
             if (clearIcons) {
                 m_tours.GetTour(s_tourNames[1])->fn_8003CBEC()->GetNode(name)->ClearTint();
             } else {
@@ -1073,7 +1074,7 @@ void Phase::phaseImpl::StartSelectedStage() {
         stage = StageInfoTable::Instance()->GetRecord(
             GetRouteStageIndex(settings.column, settings.row, false));
     }
-    g_stageSequenceArgs.m_onceStageId = stage->stageId;
+    g_stageSequenceArgs.m_onceStageNumber = stage->stageNumber;
     g_gameState.sequence.Reset();
     Fill<u8>(g_gameState.displayFlags.isShown, 1, 3);
 }

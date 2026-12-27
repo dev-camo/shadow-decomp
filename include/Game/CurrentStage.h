@@ -21,10 +21,10 @@ struct CurrentStage {
      * could be expanded as well. Four functions load the number before they call Instance, as the
      * compiler does with a getter's result: SavePoints::Reset (0x8016F518) and the stage manager's
      * LoadLights (0x80177410), stageFinalize (0x80177E20) and stageInitialize (0x80178278). Where
-     * it is loaded after that call, as at 0x800B7464 and 0x8017707C, the functions read stageId
+     * it is loaded after that call, as at 0x800B7464 and 0x8017707C, the functions read stageNumber
      * themselves. Revisit when a release with a copy turns up. */
-    s32 GetStageId() const {
-        return stageId;
+    s32 GetStageNumber() const {
+        return stageNumber;
     }
 
     /* The index of the stage's record, which SetStage stores. Matching workaround: an inferred
@@ -66,7 +66,7 @@ struct CurrentStage {
     void SetChaosControlActive(bool value);
     /* Sets the stage's number and index to -1 and clears isPlayStopped. */
     void Reset();
-    /* Stores number in stageId and the index of the stage-table record whose number it is
+    /* Stores number in stageNumber and the index of the stage-table record whose number it is
      * (FindIndex, -1 when there is none) in stageIndex. When the table address of that index is
      * null, which it never is, it calls Reset and returns false. Otherwise it takes isBoss,
      * isTwoPlayer, isLastBoss and isEvent from the record's flags, copies isBoss to
@@ -78,8 +78,8 @@ struct CurrentStage {
     /* The names of the members are inferred. The flags are bool: the PS2 release's SetStage
      * (SLUS-21261 0x4C0900) turns each bit into 0 or 1 before it stores it. */
 
-    /* The number of the stage, 100 for "City1" (see GetStageId). */
-    /* 0x00 */ s32 stageId;
+    /* The number of the stage, 100 for "City1" (see GetStageNumber). */
+    /* 0x00 */ s32 stageNumber;
     /* The index of the stage's record (see GetStageIndex). The PS2 release keeps it in one byte, so
      * the original has an enum of the stages here. */
     /* 0x04 */ s32 stageIndex;
