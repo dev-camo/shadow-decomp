@@ -113,11 +113,11 @@ void SetBKTank::Initialize() {
 
     m_hitTimer = 0.0f;
     m_timer = 0.0f;
-    field_0x28 = 0.0f;
-    field_0xA8 = false;
+    m_damageTimer = 0.0f;
+    m_damageEffectActive = false;
     m_stationary = true;
     m_moving = false;
-    field_0xAB = false;
+    m_speedExceeded = false;
     m_state = STATE_START;
     m_flags.Clear();
 }
@@ -165,10 +165,10 @@ void SetBKTank::Update(float dt) {
 
     /* The constant-first comparisons here and in OnDamage give the original's code; written the
      * other way round, they compile to different instructions. */
-    if (0.0f < field_0x28) {
-        field_0x28 -= dt;
-        if (field_0x28 < 0.0f) {
-            field_0x28 = 0.0f;
+    if (0.0f < m_damageTimer) {
+        m_damageTimer -= dt;
+        if (m_damageTimer < 0.0f) {
+            m_damageTimer = 0.0f;
 
             effect = m_effects[1].lock();
             if (effect.get() != 0) {
@@ -180,13 +180,13 @@ void SetBKTank::Update(float dt) {
                 effect->RequestStop();
                 effect.reset();
             }
-            field_0xA8 = false;
+            m_damageEffectActive = false;
         }
     }
 
-    if (field_0x28 == 0.0f) {
+    if (m_damageTimer == 0.0f) {
         m_target->SetFlags(1);
-        field_0x2C = 0;
+        m_jumpHomingHits = 0;
     }
 
     effect = m_effects[0].lock();
@@ -257,7 +257,7 @@ void SetBKTank::Update(float dt) {
 
     if (m_speed >= 1800.0f) {
         m_speed = 0.0f;
-        field_0xAB = true;
+        m_speedExceeded = true;
 
         /* Declared, then assigned: an initialised declaration here or in the stationary branch
          * below makes Update two instructions shorter than the original. */
@@ -273,8 +273,8 @@ void SetBKTank::Update(float dt) {
             stopped->ClearFlags(Effect::System::ELEMENT_ACTIVE);
             stopped.reset();
         }
-    } else if (field_0xAB) {
-        field_0xAB = false;
+    } else if (m_speedExceeded) {
+        m_speedExceeded = false;
 
         if (m_effects[0].expired()) {
             m_effects[0] = PlayStageEffect(GetNodeMatrix(), 0x11);
@@ -379,7 +379,7 @@ void SetBKTank::OnDamage(AttackCallbackParam &param) {
         }
 
         if (attack->m_kindFlags & (ATTACK_KIND_JUMP | ATTACK_KIND_HOMING_ATTACK)) {
-            if (++field_0x2C >= 3) {
+            if (++m_jumpHomingHits >= 3) {
                 m_target->ClearFlags(1);
                 return;
             }
@@ -389,7 +389,7 @@ void SetBKTank::OnDamage(AttackCallbackParam &param) {
 
         m_health -= param.m_damage;
         m_hitTimer = 0.05f;
-        field_0x28 = 2.0f;
+        m_damageTimer = 2.0f;
 
         if (149.98999f < m_health) {
             m_effects[3] = PlayStageEffect(&param.m_point, &param.m_normal, 0x71);
@@ -404,12 +404,12 @@ void SetBKTank::OnDamage(AttackCallbackParam &param) {
             AudioManager::Instance()->Play(0x7152, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
         }
 
-        if (!field_0xA8) {
+        if (!m_damageEffectActive) {
             if (149.98999f < m_health) {
-                field_0xA8 = true;
+                m_damageEffectActive = true;
                 m_effects[1] = PlayStageEffect(GetNodeMatrix(), 0x12);
             } else if (50.0f < m_health) {
-                field_0xA8 = true;
+                m_damageEffectActive = true;
                 m_effects[2] = PlayStageEffect(GetNodeMatrix(), 0x63);
             }
         } else if (149.98999f < previousHealth && m_health <= 149.98999f) {

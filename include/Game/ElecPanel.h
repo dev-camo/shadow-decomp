@@ -53,8 +53,7 @@ CHECK_SIZEOF(ElecPanelData, 0x8);
 
 /* ElecPanel (class name from RTTI; the gadget's descriptor is "ELEC_PANEL"): the gadget of the
  * PANEL.BIN model. A switch panel keeps its colour in the owner's ElecPanelData. Member names,
- * and the method names marked "(name inferred)", are not original. Work in progress: the members
- * whose use is not yet known keep placeholder names. */
+ * and the method names marked "(name inferred)", are not original. */
 class ElecPanel : public Gadget {
   public:
     ElecPanel(Task *parent, SetAdapter *owner);
@@ -103,10 +102,19 @@ class ElecPanel : public Gadget {
     /* 0x80 */ u8 m_comId;
     /* The panel's current colour; the manager compares it between the panels of a group. */
     /* 0x84 */ s32 m_colour;
-    /* 0x88 */ f32 field_0x88;
-    /* 0x8C */ f32 field_0x8C;
-    /* 0x90 */ u8 field_0x90;
-    /* 0x94 */ std::set<boost::weak_ptr<CharInfo> > field_0x94;
+    /* Cooldown timer (seconds): set to 0.3333 by OnCollision and OnCollisionEnd, counted down to 0
+     * in UpdateBody (for a move panel, only while waiting in m_moveState 0); blocks colour changes
+     * while above 0. */
+    /* 0x88 */ f32 m_cooldownTimer;
+    /* Fade progress from 0 to 1 once m_comId's switch state is 1; scales the "mat" RGBA by 255. */
+    /* 0x8C */ f32 m_activeFade;
+    /* Set to true after NextColour in OnCollision or OnDamage to prevent a second switch before
+     * UpdateBody clears it to false (uninitialized in matching builds; see constructor). */
+    /* 0x90 */ bool m_changedThisFrame;
+    /* The players that touched the panel in the last OnCollision and those that have hit it since:
+     * they do not switch it again. UpdateBody empties it while m_cooldownTimer is 0 (for a move
+     * panel, only while waiting in m_moveState 0). */
+    /* 0x94 */ std::set<boost::weak_ptr<CharInfo> > m_touchingChars;
 };
 CHECK_SIZEOF(ElecPanel, 0xA0);
 

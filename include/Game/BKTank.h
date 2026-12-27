@@ -60,27 +60,27 @@ class SetBKTank : public PathObject {
     enum Flag { FLAG_FINISHED = 0 };
 
     /* Stores 350 in m_health and constructs the members, which clears m_flags; the other scalar
-     * members are first set by Initialize or Update (field_0x2C and m_speed by Update). */
+     * members are first set by Initialize or Update (m_jumpHomingHits and m_speed by Update). */
     SetBKTank();
     /* Destroys the members only. */
     virtual ~SetBKTank();
 
     /* Computes m_speed, advances the model, m_particleCtrl and the timers, moves the effects 0, 9,
      * 7, 1, 2 and 6 to the GetNodeMatrix matrix (SetBaseMatrix) and runs the state (see State;
-     * leaving STATE_HEALTH_LOW also sets m_timer to 1.5). While field_0x28 is above 0 it subtracts
-     * dt from it, and only when the result is below 0 (USA (GUPE8P) 0x8031FACC) does it set
-     * field_0x28 to 0, request the effects 1 and 2 to stop (RequestStop) and clear field_0xA8: a
-     * result of exactly 0 requests no stop and leaves field_0xA8 as it was. Then, whenever
-     * field_0x28 is 0 (in that same update too, and after a result of exactly 0), it sets bit 0 of
-     * m_target's flags and clears field_0x2C. A speed of 1800 or more resets m_speed to 0 and stops
-     * the effects 0 and 7; once it is lower again, effect 0 (PlayStageEffect id 0x11) is created if
-     * it has expired and effect 8 (0x70) is created. On stopping, effect 9 (0x6F) is created if it
-     * has expired and effect 0 stops; on starting to move, effect 0 (0x11) is created if it has
-     * expired and effect 9 stops. Effect 7 stops when m_speed falls below 180. Sounds at the
-     * character info's position: 0x714F (AudioManager::Play) while stationary, 0x714D
-     * (AudioManager::Play) while moving and 0x7160 (AudioManager::Play) on starting to move.
-     * Stopping an effect here clears its ELEMENT_ACTIVE, and only effects that still exist are
-     * changed. */
+     * leaving STATE_HEALTH_LOW also sets m_timer to 1.5). While m_damageTimer is above 0 it
+     * subtracts dt from it, and only when the result is below 0 (USA (GUPE8P) 0x8031FACC) does it
+     * set m_damageTimer to 0, request the effects 1 and 2 to stop (RequestStop) and clear
+     * m_damageEffectActive: a result of exactly 0 requests no stop and leaves m_damageEffectActive
+     * as it was. Then, whenever m_damageTimer is 0 (in that same update too, and after a result of
+     * exactly 0), it sets bit 0 of m_target's flags and clears m_jumpHomingHits. A speed of 1800 or
+     * more resets m_speed to 0 and stops the effects 0 and 7; once it is lower again, effect 0
+     * (PlayStageEffect id 0x11) is created if it has expired and effect 8 (0x70) is created. On
+     * stopping, effect 9 (0x6F) is created if it has expired and effect 0 stops; on starting to
+     * move, effect 0 (0x11) is created if it has expired and effect 9 stops. Effect 7 stops when
+     * m_speed falls below 180. Sounds at the character info's position: 0x714F (AudioManager::Play)
+     * while stationary, 0x714D (AudioManager::Play) while moving and 0x7160 (AudioManager::Play) on
+     * starting to move. Stopping an effect here clears its ELEMENT_ACTIVE, and only effects that
+     * still exist are changed. */
     virtual void Update(float dt);
     /* Builds the character info (CreateGadgetCharInfo with ID_BK_TANK and "SetBKTank"), adds it to
      * the table of character infos (CharInfoTable::Add, result unused), sets its m_rotateOrder to
@@ -95,8 +95,9 @@ class SetBKTank : public PathObject {
      * probe's attack object (CreateAttack) still exists, gives that object the same attack with the
      * strength 0 and the same two callbacks, and installs OnDamage with the defense 1
      * (SetDamageCallback). Last, it places the model, keeps the character info's position in
-     * m_previousPosition, creates m_target, sets the three timers to 0, field_0xA8, m_moving and
-     * field_0xAB to false and m_stationary to true, resets the state and clears the flags. */
+     * m_previousPosition, creates m_target, sets the three timers to 0, m_damageEffectActive,
+     * m_moving and m_speedExceeded to false and m_stationary to true, resets the state and clears
+     * the flags. */
     virtual void Initialize();
     /* Removes the character info from the table of character infos (CharInfoTable::Remove) and
      * clears ELEMENT_ACTIVE of every effect that still exists. */
@@ -114,21 +115,21 @@ class SetBKTank : public PathObject {
 
     /* The damage callback (name inferred). An attack is blocked while m_hitTimer is above 0, when
      * its attack object no longer exists, and when it is only a body blow, a dash or fire. A jump
-     * or a homing attack increments field_0x2C, and when that is then 3 or more it clears bit 0 of
-     * m_target's flags (the pointer is not tested) and is blocked too. Otherwise the callback
-     * subtracts param's m_damage from m_health, sets m_hitTimer to 0.05 and field_0x28 to 2, and
+     * or a homing attack increments m_jumpHomingHits, and when that is then 3 or more it clears bit
+     * 0 of m_target's flags (the pointer is not tested) and is blocked too. Otherwise the callback
+     * subtracts param's m_damage from m_health, sets m_hitTimer to 0.05 and m_damageTimer to 2, and
      * creates an effect at param's m_point and m_normal (PlayStageEffect): effect 3 (0x71) when
      * m_health is now above 149.98999 (it also fetches the effect manager and discards it), effect
      * 4 (0x64) when it is above 50 and effect 6 (0x7F) otherwise, playing the sound 0x7150 for the
-     * first two and 0x7152 for the last. When field_0xA8 is clear, it creates effect 1 (0x12) when
-     * m_health is above 149.98999, or effect 2 (0x63) when it is above 50, and sets field_0xA8 in
-     * either case. When field_0xA8 is set and m_health has dropped from above 149.98999 to that or
-     * less in this hit, it requests effect 1 to stop (RequestStop) and creates effect 2 (0x63);
-     * otherwise, when it has dropped from above 50 to 50 or less, it requests effect 2 to stop,
-     * creates effect 5 (0x13) and plays the sound 0x7151. The result is ATTACK_RESULT_DAMAGED while
-     * m_health stays above 0 and ATTACK_RESULT_DESTROYED otherwise. The effects 1, 2 and 5 are
-     * created at the GetNodeMatrix matrix, the sounds play at the character info's position, and a
-     * stop is requested only when the effect still exists. */
+     * first two and 0x7152 for the last. When m_damageEffectActive is clear, it creates effect 1
+     * (0x12) when m_health is above 149.98999, or effect 2 (0x63) when it is above 50, and sets
+     * m_damageEffectActive in either case. When m_damageEffectActive is set and m_health has
+     * dropped from above 149.98999 to that or less in this hit, it requests effect 1 to stop
+     * (RequestStop) and creates effect 2 (0x63); otherwise, when it has dropped from above 50 to 50
+     * or less, it requests effect 2 to stop, creates effect 5 (0x13) and plays the sound 0x7151.
+     * The result is ATTACK_RESULT_DAMAGED while m_health stays above 0 and ATTACK_RESULT_DESTROYED
+     * otherwise. The effects 1, 2 and 5 are created at the GetNodeMatrix matrix, the sounds play at
+     * the character info's position, and a stop is requested only when the effect still exists. */
     void OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* The attack's callback before a hit (name inferred): stores (0, 1, 0) in param's m_direction
      * and 1 in m_speed and m_damage. */
@@ -163,10 +164,10 @@ class SetBKTank : public PathObject {
     /* 0x20 */ float m_hitTimer;
     /* 0x24 */ float m_timer; /* 1.5 on entering STATE_COUNTDOWN */
     /* 2 after an accepted hit; see Update for what happens when it runs out and while it is 0. */
-    /* 0x28 */ float field_0x28;
-    /* OnDamage counts the hits that pass its first tests and have a bit of 0xA in the attack's
-     * flags; Update clears it while field_0x28 is 0. */
-    /* 0x2C */ s32 field_0x2C;
+    /* 0x28 */ float m_damageTimer;
+    /* The jumps and homing attacks that have passed OnDamage's first tests; from the third on they
+     * are blocked. Update clears it while m_damageTimer is 0. */
+    /* 0x2C */ s32 m_jumpHomingHits;
     /* 0x30 */ s32 m_state;                  /* a State */
     /* 0x34 */ UnkBitFlags_80014E04 m_flags; /* Flag bits */
     /* fn_801E7128(the character info, 0x22C00), created by Initialize */
@@ -182,8 +183,8 @@ class SetBKTank : public PathObject {
      * 1, 2, 5, 8 and 9); nothing in this file creates effect 7. */
     /* 0x58 */ boost::weak_ptr<Effect::System::EffectElement> m_effects[10];
     /* Set when OnDamage creates effect 1 or 2; cleared by the Update in which subtracting dt leaves
-     * field_0x28 below 0 (not when it leaves exactly 0). */
-    /* 0xA8 */ bool field_0xA8;
+     * m_damageTimer below 0 (not when it leaves exactly 0). */
+    /* 0xA8 */ bool m_damageEffectActive;
     /* Whether the character info's position equalled m_previousPosition in the last Update (true
      * after Initialize). */
     /* 0xA9 */ bool m_stationary;
@@ -191,11 +192,11 @@ class SetBKTank : public PathObject {
      * m_speed). */
     /* 0xAA */ bool m_moving;
     /* Set when m_speed is 1800 or more; cleared by the next Update in which it is below 1800. */
-    /* 0xAB */ bool field_0xAB;
+    /* 0xAB */ bool m_speedExceeded;
 };
 CHECK_SIZEOF(SetBKTank, 0xAC);
 CHECK_OFFSETOF(SetBKTank, m_effects, 0x58);
-CHECK_OFFSETOF(SetBKTank, field_0xA8, 0xA8);
+CHECK_OFFSETOF(SetBKTank, m_damageEffectActive, 0xA8);
 
 /* Stage controller helpers called by Game/fn_8031E960.cpp (names and namespace placement inferred
  * from bodies and callers; cdecl in the North American Xbox release: CreateController at 0x1CFC60,
