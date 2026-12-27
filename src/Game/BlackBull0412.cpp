@@ -92,12 +92,12 @@ void BlackBull0412::Init() {
     new BossCtrl(this, &m_varParam);
 
     m_varParam.field_0x8 = 80.0f;
-    m_varParam.m_params.field_0x38 = 0.0f;
-    m_varParam.m_params.field_0x60 = m_varParam.m_params.field_0x44 = 500.0f;
+    m_varParam.m_params.knockOffDeflectAngle = 0.0f;
+    m_varParam.m_params.fireBallMaxDistance = m_varParam.m_params.fireWaveMaxRadius = 500.0f;
     m_varParam.field_0x24 = m_varParam.field_0x8;
     m_varParam.field_0x6C = g_bossEffectLaunchInfo;
-    m_varParam.field_0xFC = m_varParam.field_0x108 = m_varParam.m_charInfo->m_position;
-    m_varParam.field_0x123 = 0;
+    m_varParam.m_goalPosition = m_varParam.m_homePosition = m_varParam.m_charInfo->m_position;
+    m_varParam.m_faceVelocity = 0;
 
     m_varParam.AddCtrlUnit(new BlackBullCtrlUnit_AttackCallbackBody(&m_varParam, 0));
     m_varParam.AddCtrlUnit(new BlackBullCtrlUnit_AttackCallbackEye(&m_varParam, 1));
@@ -113,7 +113,7 @@ void BlackBull0412::Init() {
     m_varParam.AddCtrlUnit(new BossCtrlUnit_CheckFirstDamage(&m_varParam, 177, 2));
     m_varParam.AddCtrlUnit(new BossCtrlUnit_DispGauge(&m_varParam));
     m_varParam.AddCtrlUnit(new BossCtrlUnit_CheckEvent(&m_varParam));
-    m_varParam.AddCtrlUnit(new BossCtrlUnit_Shadow(&m_varParam, m_varParam.m_params.field_0x70));
+    m_varParam.AddCtrlUnit(new BossCtrlUnit_Shadow(&m_varParam, m_varParam.m_params.shadowSize));
 
     if (field_0x31) {
         m_varParam.field_0x14 = 2;

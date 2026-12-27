@@ -11,12 +11,13 @@
 class BlackBull0210VarParam : public BlackBullVarParam {
   public:
     BlackBull0210VarParam() {
-        field_0x18C = -1;
+        m_waypointIndex = -1;
     }
     virtual ~BlackBull0210VarParam() {}
 
     /* 0x188 */ u8 field_0x188[0x18C - 0x188]; // not accessed by the decompiled code
-    /* 0x18C */ s32 field_0x18C;               // set to -1 by the constructor; the type is inferred
+    /* Current index (0..7) into lbl_80583CC8, or -1 initially (name and signedness inferred). */
+    /* 0x18C */ s32 m_waypointIndex;
 };
 CHECK_SIZEOF(BlackBull0210VarParam, 0x190);
 
@@ -33,10 +34,10 @@ class BlackBull0210CtrlUnit : public BlackBullCtrlUnit {
 };
 CHECK_SIZEOF(BlackBull0210CtrlUnit, 0x20);
 
-/* Selects and blends movement motions from field_0x44 offsets based on field_0x118 (radians,
- * compared against m_params.field_0x14 and m_params.field_0x6C in degrees) and motion flags, after
- * clearing NpcManager::Instance()->field_0xC. Update requires non-null NpcManager::Instance(),
- * m_blackBull0210Param, and m_blackBull0210Param->field_0x3C. */
+/* Selects and blends movement motions from field_0x44 offsets based on m_remainingTurn (radians,
+ * compared against m_params.turnMotionAngle and m_params.turnHardAngle in degrees) and motion
+ * flags, after clearing NpcManager::Instance()->m_canAttack. Update requires non-null
+ * NpcManager::Instance(), m_blackBull0210Param, and m_blackBull0210Param->field_0x3C. */
 class BlackBull0210CtrlUnit_MoveMotion : public BlackBull0210CtrlUnit {
   public:
     BlackBull0210CtrlUnit_MoveMotion(BlackBull0210VarParam *param);
@@ -45,10 +46,10 @@ class BlackBull0210CtrlUnit_MoveMotion : public BlackBull0210CtrlUnit {
 };
 CHECK_SIZEOF(BlackBull0210CtrlUnit_MoveMotion, 0x20);
 
-/* Configures BossCtrlUnit_FixLookCharCamera defaults in its constructor and checks field_0x15C
- * against m_params.field_0x80 / m_params.field_0x84 and field_0x154 against
+/* Configures BossCtrlUnit_FixLookCharCamera defaults in its constructor and checks m_targetDistance
+ * against m_params.cameraMinDistance / m_params.cameraMaxDistance and m_playerPosition.y against
  * m_charInfo->m_position.y in UpdateCondition. UpdateCondition requires non-null
- * m_blackBull0210Param (and non-null m_charInfo when field_0x15C < m_params.field_0x80). */
+ * m_blackBull0210Param (and non-null m_charInfo when m_targetDistance < cameraMinDistance). */
 class BlackBull0210CtrlUnit_FixLookCharCamera : public BlackBull0210CtrlUnit,
                                                 public BossCtrlUnit_FixLookCharCamera {
   public:

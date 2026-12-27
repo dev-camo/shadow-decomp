@@ -21,20 +21,20 @@ bool BlackBull0210CtrlUnit_MoveMotion::Update(float arg) {
     NpcManager *manager = NpcManager::Instance();
     manager->m_canAttack = false;
 
-    if (m_blackBull0210Param->field_0x120 != 0 || m_blackBull0210Param->field_0x121 != 0) {
+    if (m_blackBull0210Param->m_moveStopped != 0 || m_blackBull0210Param->m_turnStopped != 0) {
         return false;
     }
 
     u32 targetOffset = 0;
     u32 current = stMtnGetMotionId(m_blackBull0210Param->field_0x3C, 0);
 
-    float absAngle = std::fabs(m_blackBull0210Param->field_0x118);
-    if (absAngle * (180.0f / g_pi) > m_blackBull0210Param->m_params.field_0x14) {
-        if (m_blackBull0210Param->field_0x118 <
-            -m_blackBull0210Param->m_params.field_0x6C * (g_pi / 180.0f)) {
+    float absAngle = std::fabs(m_blackBull0210Param->m_remainingTurn);
+    if (absAngle * (180.0f / g_pi) > m_blackBull0210Param->m_params.turnMotionAngle) {
+        if (m_blackBull0210Param->m_remainingTurn <
+            -m_blackBull0210Param->m_params.turnHardAngle * (g_pi / 180.0f)) {
             targetOffset = 12;
-        } else if (m_blackBull0210Param->field_0x118 >
-                   m_blackBull0210Param->m_params.field_0x6C * (g_pi / 180.0f)) {
+        } else if (m_blackBull0210Param->m_remainingTurn >
+                   m_blackBull0210Param->m_params.turnHardAngle * (g_pi / 180.0f)) {
             targetOffset = 11;
         } else if (current != static_cast<u16>(m_blackBull0210Param->field_0x44 + 7) &&
                    current != static_cast<u16>(m_blackBull0210Param->field_0x44 + 8) &&
@@ -87,12 +87,12 @@ BlackBull0210CtrlUnit_FixLookCharCamera::BlackBull0210CtrlUnit_FixLookCharCamera
 }
 
 bool BlackBull0210CtrlUnit_FixLookCharCamera::UpdateCondition() {
-    if (m_blackBull0210Param->field_0x15C < m_blackBull0210Param->m_params.field_0x80 &&
-        m_blackBull0210Param->field_0x150.y < m_blackBull0210Param->m_charInfo->m_position.y) {
+    if (m_blackBull0210Param->m_targetDistance < m_blackBull0210Param->m_params.cameraMinDistance &&
+        m_blackBull0210Param->m_playerPosition.y < m_blackBull0210Param->m_charInfo->m_position.y) {
         return false;
     }
 
-    if (m_blackBull0210Param->field_0x15C > m_blackBull0210Param->m_params.field_0x84) {
+    if (m_blackBull0210Param->m_targetDistance > m_blackBull0210Param->m_params.cameraMaxDistance) {
         return false;
     }
 

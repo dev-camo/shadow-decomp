@@ -67,22 +67,23 @@ void fn_80242F0C(Matrix34 *matrix, const Vector3 &target, float maxAngle) {
 BlackBullCtrlUnit_GetStatus::BlackBullCtrlUnit_GetStatus(BlackBullVarParam *param)
     : BossCtrlUnit(param), BlackBullCtrlUnit(param) {
     field_0x4 = 0;
-    //! @bug BlackBullVarParam leaves field_0x138 and field_0x144 unset. The only
+    //! @bug BlackBullVarParam leaves m_targetPosition and m_previousTargetPosition unset. The only
     //! player-dependent stores are this constructor's copy of the player position into
-    //! field_0x144 and Update's copy into field_0x138 (while field_0x122 is clear), each only
-    //! when the player can be locked. Update then subtracts field_0x144 from field_0x138 on
-    //! every call, before its own clamp of field_0x138 and its unconditional copy of
-    //! field_0x138 into field_0x144. So without a locked player here and on the first update,
-    //! the first subtraction reads unset values. Builds without SHADOW_MATCHING start both at
-    //! the boss's position (set by BlackBull0412::Init before it creates this unit).
+    //! m_previousTargetPosition and Update's copy into m_targetPosition (while m_targetLocked is
+    //! clear), each only when the player can be locked. Update then subtracts
+    //! m_previousTargetPosition from m_targetPosition on every call, before its own clamp of
+    //! m_targetPosition and its unconditional copy of m_targetPosition into
+    //! m_previousTargetPosition. So without a locked player here and on the first update, the first
+    //! subtraction reads unset values. Builds without SHADOW_MATCHING start both at the boss's
+    //! position (set by BlackBull0412::Init before it creates this unit).
 #ifndef SHADOW_MATCHING
-    m_blackBullParam->field_0x138 = m_blackBullParam->m_charInfo->m_position;
-    m_blackBullParam->field_0x144 = m_blackBullParam->m_charInfo->m_position;
+    m_blackBullParam->m_targetPosition = m_blackBullParam->m_charInfo->m_position;
+    m_blackBullParam->m_previousTargetPosition = m_blackBullParam->m_charInfo->m_position;
 #endif
     boost::weak_ptr<CharInfo> player = PlayerManager::Instance()->GetPlayer(g_player1Id);
     boost::shared_ptr<CharInfo> playerInfo = player.lock();
     if (playerInfo) {
-        m_blackBullParam->field_0x144 = playerInfo->m_position;
+        m_blackBullParam->m_previousTargetPosition = playerInfo->m_position;
     }
 }
 
@@ -92,37 +93,37 @@ bool BlackBullCtrlUnit_GetStatus::Update(float arg) {
     boost::weak_ptr<CharInfo> player = PlayerManager::Instance()->GetPlayer(g_player1Id);
     boost::shared_ptr<CharInfo> playerInfo = player.lock();
     if (playerInfo) {
-        m_blackBullParam->field_0x150 = playerInfo->m_position;
-        if (!m_blackBullParam->field_0x122) {
-            m_blackBullParam->field_0x138 = playerInfo->m_position;
+        m_blackBullParam->m_playerPosition = playerInfo->m_position;
+        if (!m_blackBullParam->m_targetLocked) {
+            m_blackBullParam->m_targetPosition = playerInfo->m_position;
         }
         if (IsPlayerGrinding(playerInfo)) {
-            m_blackBullParam->field_0x168 = 1;
+            m_blackBullParam->m_playerGrinding = 1;
         } else {
-            m_blackBullParam->field_0x168 = 0;
+            m_blackBullParam->m_playerGrinding = 0;
         }
         if (IsPlayerOnGround(playerInfo)) {
-            m_blackBullParam->field_0x169 = 1;
+            m_blackBullParam->m_playerOnGround = 1;
         } else {
-            m_blackBullParam->field_0x169 = 0;
+            m_blackBullParam->m_playerOnGround = 0;
         }
     }
 
-    Vector3 offset(m_blackBullParam->field_0x138 - m_blackBullParam->field_0x144);
-    if (offset.Length() > m_blackBullParam->m_params.field_0x68 * arg) {
-        offset = offset.Normalized() * m_blackBullParam->m_params.field_0x68 * arg;
-        m_blackBullParam->field_0x138 = m_blackBullParam->field_0x144 + offset;
+    Vector3 offset(m_blackBullParam->m_targetPosition - m_blackBullParam->m_previousTargetPosition);
+    if (offset.Length() > m_blackBullParam->m_params.targetFollowSpeed * arg) {
+        offset = offset.Normalized() * m_blackBullParam->m_params.targetFollowSpeed * arg;
+        m_blackBullParam->m_targetPosition = m_blackBullParam->m_previousTargetPosition + offset;
     }
-    m_blackBullParam->field_0x144 = m_blackBullParam->field_0x138;
+    m_blackBullParam->m_previousTargetPosition = m_blackBullParam->m_targetPosition;
 
-    offset = m_blackBullParam->field_0x138 - m_blackBullParam->m_charInfo->m_position;
+    offset = m_blackBullParam->m_targetPosition - m_blackBullParam->m_charInfo->m_position;
     offset.y = 0.0f;
-    m_blackBullParam->field_0x15C = offset.Length();
-    m_blackBullParam->field_0x160 =
-        std::atan2(-m_blackBullParam->field_0x138.x, -m_blackBullParam->field_0x138.z);
-    m_blackBullParam->field_0x164 = std::atan2(-offset.x, -offset.z);
-    m_blackBullParam->field_0x11C = std::atan2(-m_blackBullParam->m_charInfo->m_position.x,
-                                               -m_blackBullParam->m_charInfo->m_position.z);
+    m_blackBullParam->m_targetDistance = offset.Length();
+    m_blackBullParam->m_targetOrbitAngle =
+        std::atan2(-m_blackBullParam->m_targetPosition.x, -m_blackBullParam->m_targetPosition.z);
+    m_blackBullParam->m_targetAngle = std::atan2(-offset.x, -offset.z);
+    m_blackBullParam->m_orbitAngle = std::atan2(-m_blackBullParam->m_charInfo->m_position.x,
+                                                -m_blackBullParam->m_charInfo->m_position.z);
     return false;
 }
 
@@ -185,21 +186,22 @@ void BlackBullCtrlUnit_AttackCallbackEye::OnDamage(AttackCallbackParam &param) {
         m_blackBullParam->field_0x24 = 0.0f;
     }
     float health = m_blackBullParam->field_0x24;
-    m_blackBullParam->field_0x174 += param.m_damage;
-    StageStatus::Instance()->m_gauges.Add(
-        HeroDarkGauges::HERO, (float)m_blackBullParam->m_params.field_0x20 * param.m_damage);
+    m_blackBullParam->m_comboDamage += param.m_damage;
+    StageStatus::Instance()->m_gauges.Add(HeroDarkGauges::HERO,
+                                          (float)m_blackBullParam->m_params.heroGaugePerDamage *
+                                              param.m_damage);
 
     boost::shared_ptr<CharaColliAttack> attack = param.m_attacker.lock();
     if (attack->m_kindFlags & (ATTACK_KIND_BULLET | ATTACK_KIND_STICK | ATTACK_KIND_LASER |
                                ATTACK_KIND_EXPLOSION | ATTACK_KIND_HOMING_BULLET)) {
-        m_blackBullParam->field_0x178 += param.m_damage;
+        m_blackBullParam->m_weaponDamage += param.m_damage;
     }
     /* A hit with flag 8 also knocks the boss away from where it was hit. */
     if (attack->m_kindFlags & ATTACK_KIND_HOMING_ATTACK) {
         Vector3 push(param.m_direction);
         push.y = 0.0f;
         push.Normalize();
-        push *= m_blackBullParam->m_params.field_0x30;
+        push *= m_blackBullParam->m_params.knockOffSpeed;
         m_blackBullParam->AddCtrlUnit(new BlackBullCtrlUnit_KnockOff(m_blackBullParam, &push));
     }
     if (health <= 0.0f) {
@@ -245,40 +247,40 @@ BlackBullCtrlUnit_Move::BlackBullCtrlUnit_Move(BlackBullVarParam *param)
 BlackBullCtrlUnit_Move::~BlackBullCtrlUnit_Move() {}
 
 bool BlackBullCtrlUnit_Move::Update(float arg) {
-    float yaw = m_blackBullParam->field_0x164;
-    if (!m_blackBullParam->field_0x120) {
-        Vector3 offset(m_blackBullParam->field_0xFC - m_blackBullParam->m_charInfo->m_position);
-        Vector3 acceleration(offset * m_blackBullParam->m_params.field_0x0);
-        acceleration -= m_blackBullParam->field_0x128 * m_blackBullParam->m_params.field_0x4;
-        m_blackBullParam->field_0x128 += acceleration * arg;
-        m_blackBullParam->m_charInfo->m_position += m_blackBullParam->field_0x128 * arg;
-        if (m_blackBullParam->field_0x123 &&
-            m_blackBullParam->field_0x114 > m_blackBullParam->m_params.field_0x8) {
-            yaw = std::atan2(-m_blackBullParam->field_0x128.x, -m_blackBullParam->field_0x128.z);
+    float yaw = m_blackBullParam->m_targetAngle;
+    if (!m_blackBullParam->m_moveStopped) {
+        Vector3 offset(m_blackBullParam->m_goalPosition - m_blackBullParam->m_charInfo->m_position);
+        Vector3 acceleration(offset * m_blackBullParam->m_params.moveSpring);
+        acceleration -= m_blackBullParam->m_velocity * m_blackBullParam->m_params.moveDrag;
+        m_blackBullParam->m_velocity += acceleration * arg;
+        m_blackBullParam->m_charInfo->m_position += m_blackBullParam->m_velocity * arg;
+        if (m_blackBullParam->m_faceVelocity &&
+            m_blackBullParam->m_goalDistance > m_blackBullParam->m_params.arrivalDistance) {
+            yaw = std::atan2(-m_blackBullParam->m_velocity.x, -m_blackBullParam->m_velocity.z);
         }
     } else {
-        m_blackBullParam->field_0x128 = g_zeroVector;
+        m_blackBullParam->m_velocity = g_zeroVector;
     }
-    m_blackBullParam->field_0x114 =
-        (m_blackBullParam->field_0xFC - m_blackBullParam->m_charInfo->m_position).Length();
+    m_blackBullParam->m_goalDistance =
+        (m_blackBullParam->m_goalPosition - m_blackBullParam->m_charInfo->m_position).Length();
 
-    if (!m_blackBullParam->field_0x121) {
+    if (!m_blackBullParam->m_turnStopped) {
         float turn = yaw - m_blackBullParam->m_charInfo->m_rotation.y;
         while (std::fabs(turn) > g_pi) {
             turn += turn > 0.0f ? -2.0f * g_pi : 2.0f * g_pi;
         }
-        float acceleration = turn * m_blackBullParam->m_params.field_0xC;
-        acceleration -= m_blackBullParam->field_0x134 * m_blackBullParam->m_params.field_0x10;
-        m_blackBullParam->field_0x134 += acceleration * arg;
-        m_blackBullParam->m_charInfo->m_rotation.y += m_blackBullParam->field_0x134 * arg;
+        float acceleration = turn * m_blackBullParam->m_params.turnSpring;
+        acceleration -= m_blackBullParam->m_turnSpeed * m_blackBullParam->m_params.turnDrag;
+        m_blackBullParam->m_turnSpeed += acceleration * arg;
+        m_blackBullParam->m_charInfo->m_rotation.y += m_blackBullParam->m_turnSpeed * arg;
     } else {
-        m_blackBullParam->field_0x134 = 0.0f;
+        m_blackBullParam->m_turnSpeed = 0.0f;
     }
 
-    m_blackBullParam->field_0x118 = yaw - m_blackBullParam->m_charInfo->m_rotation.y;
-    while (std::fabs(m_blackBullParam->field_0x118) > g_pi) {
-        m_blackBullParam->field_0x118 +=
-            m_blackBullParam->field_0x118 > 0.0f ? -2.0f * g_pi : 2.0f * g_pi;
+    m_blackBullParam->m_remainingTurn = yaw - m_blackBullParam->m_charInfo->m_rotation.y;
+    while (std::fabs(m_blackBullParam->m_remainingTurn) > g_pi) {
+        m_blackBullParam->m_remainingTurn +=
+            m_blackBullParam->m_remainingTurn > 0.0f ? -2.0f * g_pi : 2.0f * g_pi;
     }
     return false;
 }
@@ -288,7 +290,7 @@ BlackBullCtrlUnit_KnockOff::BlackBullCtrlUnit_KnockOff(BlackBullVarParam *param,
     : BossCtrlUnit(param), BlackBullCtrlUnit(param) {
     field_0x4 = 2;
     m_velocity = *velocity;
-    if (m_blackBullParam->m_params.field_0x38 > 0.0f) {
+    if (m_blackBullParam->m_params.knockOffDeflectAngle > 0.0f) {
         Vector3 direction(*velocity);
         /* The arena axis the boss is furthest out along; near a diagonal, the one closer to the
          * push. */
@@ -316,7 +318,7 @@ BlackBullCtrlUnit_KnockOff::BlackBullCtrlUnit_KnockOff(BlackBullVarParam *param,
         float cosine = Dot(direction, side);
         Vector3 axis(Cross(direction, side));
         float angle = 0.5f * g_pi - SafeAcos(cosine);
-        float limit = m_blackBullParam->m_params.field_0x38 * (g_pi / 180.0f);
+        float limit = m_blackBullParam->m_params.knockOffDeflectAngle * (g_pi / 180.0f);
         if (angle > limit) {
             angle = limit;
         }
@@ -338,10 +340,10 @@ BlackBullCtrlUnit_KnockOff::~BlackBullCtrlUnit_KnockOff() {}
 
 bool BlackBullCtrlUnit_KnockOff::Update(float arg) {
     float speed = m_velocity.Length();
-    if (speed < m_blackBullParam->m_params.field_0x34) {
+    if (speed < m_blackBullParam->m_params.knockOffDecel) {
         return true;
     }
-    m_velocity *= 1.0f - m_blackBullParam->m_params.field_0x34 / speed;
+    m_velocity *= 1.0f - m_blackBullParam->m_params.knockOffDecel / speed;
     m_blackBullParam->m_charInfo->m_position += m_velocity * arg;
     return false;
 }
@@ -359,13 +361,13 @@ BlackBullCtrlUnit_AdjustEye::~BlackBullCtrlUnit_AdjustEye() {
 }
 
 bool BlackBullCtrlUnit_AdjustEye::Update(float arg) {
-    if (m_blackBullParam->field_0x170) {
-        m_weight += m_blackBullParam->m_params.field_0x28 * arg;
+    if (m_blackBullParam->m_eyeTrackEnabled) {
+        m_weight += m_blackBullParam->m_params.eyeTrackBlendRate * arg;
         if (m_weight > 1.0f) {
             m_weight = 1.0f;
         }
     } else {
-        m_weight -= m_blackBullParam->m_params.field_0x28 * arg;
+        m_weight -= m_blackBullParam->m_params.eyeTrackBlendRate * arg;
         if (m_weight < 0.0f) {
             m_weight = 0.0f;
         }
@@ -377,7 +379,7 @@ void BlackBullCtrlUnit_AdjustEye::OnMotionCallback(_stMtnCallbackParam &param) {
     Matrix34 node;
     MotionMatrixToMatrix34(&node, param.matrix);
     Matrix34 turned = node;
-    fn_80242F0C(&turned, m_blackBullParam->field_0x138, g_pi / 3.0f);
+    fn_80242F0C(&turned, m_blackBullParam->m_targetPosition, g_pi / 3.0f);
     Matrix34 blended = SlerpMatrix(&node, &turned, m_weight);
     Matrix34ToMotionMatrix(param.matrix, &blended);
 }
@@ -395,13 +397,13 @@ BlackBullCtrlUnit_AdjustNeck::~BlackBullCtrlUnit_AdjustNeck() {
 }
 
 bool BlackBullCtrlUnit_AdjustNeck::Update(float arg) {
-    if (m_blackBullParam->field_0x171) {
-        m_weight += m_blackBullParam->m_params.field_0x2C * arg;
+    if (m_blackBullParam->m_neckTrackEnabled) {
+        m_weight += m_blackBullParam->m_params.neckTrackBlendRate * arg;
         if (m_weight > 1.0f) {
             m_weight = 1.0f;
         }
     } else {
-        m_weight -= m_blackBullParam->m_params.field_0x2C * arg;
+        m_weight -= m_blackBullParam->m_params.neckTrackBlendRate * arg;
         if (m_weight < 0.0f) {
             m_weight = 0.0f;
         }
@@ -413,7 +415,7 @@ void BlackBullCtrlUnit_AdjustNeck::OnMotionCallback(_stMtnCallbackParam &param) 
     Matrix34 node;
     MotionMatrixToMatrix34(&node, param.matrix);
     Matrix34 turned = node;
-    Vector3 target(m_blackBullParam->field_0x138);
+    Vector3 target(m_blackBullParam->m_targetPosition);
     Vector3 position(node.At(0, 3), node.At(1, 3), node.At(2, 3));
 
     /* The target may be no higher than the node, less so the further away it is. */
@@ -425,9 +427,9 @@ void BlackBullCtrlUnit_AdjustNeck::OnMotionCallback(_stMtnCallbackParam &param) 
         target.y = limit;
     }
 
-    turned.RotateX(m_blackBullParam->field_0x16C * (g_pi / 180.0f));
+    turned.RotateX(m_blackBullParam->m_neckPitchOffset * (g_pi / 180.0f));
     fn_80242F0C(&turned, target, g_pi / 6.0f);
-    turned.RotateX(-m_blackBullParam->field_0x16C * (g_pi / 180.0f));
+    turned.RotateX(-m_blackBullParam->m_neckPitchOffset * (g_pi / 180.0f));
     Matrix34 blended = SlerpMatrix(&node, &turned, m_weight);
     Matrix34ToMotionMatrix(param.matrix, &blended);
 }
@@ -439,7 +441,7 @@ BlackBullCtrlUnit_FireBall::BlackBullCtrlUnit_FireBall(BlackBullVarParam *param,
     field_0x4 = 2;
     m_position = m_start = *position;
     m_velocity = *velocity;
-    m_radius = m_blackBullParam->m_params.field_0x58;
+    m_radius = m_blackBullParam->m_params.fireBallRadius;
     field_0x14 = 0.0f;
     m_kind = kind;
 
@@ -502,7 +504,7 @@ bool BlackBullCtrlUnit_FireBall::Update(float arg) {
         delete hits;
     }
 
-    if ((m_position - m_start).Length() > m_blackBullParam->m_params.field_0x60) {
+    if ((m_position - m_start).Length() > m_blackBullParam->m_params.fireBallMaxDistance) {
         return true;
     }
     AudioManager::Instance()->Play(0x7B37, &m_position, this, SE_OPTION_POSITION | SE_OPTION_RENEW,
@@ -511,7 +513,7 @@ bool BlackBullCtrlUnit_FireBall::Update(float arg) {
         switch (m_kind) {
         case 0:
             m_blackBullParam->AddCtrlUnit(new BlackBullCtrlUnit_FireExplosion(
-                m_blackBullParam, &m_position, m_blackBullParam->m_params.field_0x64));
+                m_blackBullParam, &m_position, m_blackBullParam->m_params.fireExplosionRadius));
             break;
         case 1:
             m_blackBullParam->AddCtrlUnit(
@@ -589,13 +591,13 @@ bool BlackBullCtrlUnit_FireExplosion::Update(float arg) {
         return true;
     }
 
-    Vector3 offset(m_blackBullParam->field_0x150 - m_center);
+    Vector3 offset(m_blackBullParam->m_playerPosition - m_center);
     if (offset.Length() < m_radius) {
         CharaColliManager *manager = CharaColliManagerSingleton::Instance();
-        AudioManager::Instance()->Play(0x7B39, &m_blackBullParam->field_0x150, 0,
+        AudioManager::Instance()->Play(0x7B39, &m_blackBullParam->m_playerPosition, 0,
                                        SE_OPTION_POSITION);
-        m_probe = manager->CreateSphere(m_blackBullParam->field_0x150, 10.0f, 0, CULLING_GROUP_BOSS,
-                                        0, g_noOwner, g_zeroVector);
+        m_probe = manager->CreateSphere(m_blackBullParam->m_playerPosition, 10.0f, 0,
+                                        CULLING_GROUP_BOSS, 0, g_noOwner, g_zeroVector);
         if (m_probe) {
             m_probe->SetField0x2C(1);
             boost::weak_ptr<CharaColliAttack> attackWeak(manager->CreateAttack(m_probe));
@@ -635,7 +637,7 @@ BlackBullCtrlUnit_WaveRingFire::BlackBullCtrlUnit_WaveRingFire(BlackBullVarParam
         effect->SetTimeScaleSource(&g_gameState.frameTime.character.scale);
     }
     m_scale = 0.0f;
-    m_growth = m_blackBullParam->m_params.field_0x40 / 120.0f;
+    m_growth = m_blackBullParam->m_params.fireWaveSpeed / 120.0f;
     m_matrix = g_identityMatrix;
     m_matrix.Scale(m_scale, 1.0f, m_scale);
     m_matrix.Translate(m_center);
@@ -666,18 +668,18 @@ bool BlackBullCtrlUnit_WaveRingFire::Update(float arg) {
     AudioManager::Instance()->Play(0x7B3A, &m_center, this, SE_OPTION_POSITION | SE_OPTION_RENEW, 0,
                                    3);
 
-    Vector3 offset(m_blackBullParam->field_0x150 - m_center);
+    Vector3 offset(m_blackBullParam->m_playerPosition - m_center);
     float height = offset.y;
     offset.y = 0.0f;
     float distance = offset.Length();
     if (120.0f * m_scale > distance &&
-        120.0f * m_scale - m_blackBullParam->m_params.field_0x4C < distance &&
-        std::fabs(height) < m_blackBullParam->m_params.field_0x48) {
+        120.0f * m_scale - m_blackBullParam->m_params.fireWaveThickness < distance &&
+        std::fabs(height) < m_blackBullParam->m_params.fireWaveHalfHeight) {
         CharaColliManager *manager = CharaColliManagerSingleton::Instance();
-        AudioManager::Instance()->Play(0x7B39, &m_blackBullParam->field_0x150, 0,
+        AudioManager::Instance()->Play(0x7B39, &m_blackBullParam->m_playerPosition, 0,
                                        SE_OPTION_POSITION);
-        m_probe = manager->CreateSphere(m_blackBullParam->field_0x150, 10.0f, 0, CULLING_GROUP_BOSS,
-                                        0, g_noOwner, g_zeroVector);
+        m_probe = manager->CreateSphere(m_blackBullParam->m_playerPosition, 10.0f, 0,
+                                        CULLING_GROUP_BOSS, 0, g_noOwner, g_zeroVector);
         if (m_probe) {
             m_probe->SetField0x2C(1);
             boost::weak_ptr<CharaColliAttack> attackWeak(manager->CreateAttack(m_probe));
@@ -692,18 +694,18 @@ bool BlackBullCtrlUnit_WaveRingFire::Update(float arg) {
         }
     }
 
-    if (120.0f * m_scale > m_blackBullParam->m_params.field_0x44) {
+    if (120.0f * m_scale > m_blackBullParam->m_params.fireWaveMaxRadius) {
         if (m_spawnWalls) {
             Vector3 position;
             Vector3 velocity;
             position = m_center;
             velocity = g_zeroVector;
             if (m_blackBullParam->m_charInfo->m_position.z < 0.0f) {
-                position.z += m_blackBullParam->m_params.field_0x44 - 60.0f;
-                velocity.z = m_blackBullParam->m_params.field_0x40;
+                position.z += m_blackBullParam->m_params.fireWaveMaxRadius - 60.0f;
+                velocity.z = m_blackBullParam->m_params.fireWaveSpeed;
             } else {
-                position.z -= m_blackBullParam->m_params.field_0x44 - 60.0f;
-                velocity.z = -m_blackBullParam->m_params.field_0x40;
+                position.z -= m_blackBullParam->m_params.fireWaveMaxRadius - 60.0f;
+                velocity.z = -m_blackBullParam->m_params.fireWaveSpeed;
             }
             m_blackBullParam->AddCtrlUnit(
                 new BlackBullCtrlUnit_WallFire(m_blackBullParam, &position, &velocity));
@@ -711,11 +713,11 @@ bool BlackBullCtrlUnit_WaveRingFire::Update(float arg) {
             position = m_center;
             velocity = g_zeroVector;
             if (m_blackBullParam->m_charInfo->m_position.x < 0.0f) {
-                position.x += m_blackBullParam->m_params.field_0x44 - 60.0f;
-                velocity.x = m_blackBullParam->m_params.field_0x40;
+                position.x += m_blackBullParam->m_params.fireWaveMaxRadius - 60.0f;
+                velocity.x = m_blackBullParam->m_params.fireWaveSpeed;
             } else {
-                position.x -= m_blackBullParam->m_params.field_0x44 - 60.0f;
-                velocity.x = -m_blackBullParam->m_params.field_0x40;
+                position.x -= m_blackBullParam->m_params.fireWaveMaxRadius - 60.0f;
+                velocity.x = -m_blackBullParam->m_params.fireWaveSpeed;
             }
             m_blackBullParam->AddCtrlUnit(
                 new BlackBullCtrlUnit_WallFire(m_blackBullParam, &position, &velocity));
@@ -777,15 +779,15 @@ bool BlackBullCtrlUnit_WallFire::Update(float arg) {
     matrix = g_identityMatrix;
     matrix.Translate(m_position);
     matrix.RotateY(m_yaw);
-    /* The variables' field_0x150 in the wall's frame. */
-    Vector3 local = matrix.Inverse().TransformPoint(m_blackBullParam->field_0x150);
+    /* The variables' m_playerPosition in the wall's frame. */
+    Vector3 local = matrix.Inverse().TransformPoint(m_blackBullParam->m_playerPosition);
     if (std::fabs(local.x) < 100.0f) {
-        if (std::fabs(local.y) < m_blackBullParam->m_params.field_0x48 &&
-            local.z < m_blackBullParam->m_params.field_0x4C - 60.0f && local.z > -60.0f) {
+        if (std::fabs(local.y) < m_blackBullParam->m_params.fireWaveHalfHeight &&
+            local.z < m_blackBullParam->m_params.fireWaveThickness - 60.0f && local.z > -60.0f) {
             CharaColliManager *manager = CharaColliManagerSingleton::Instance();
-            m_probe = manager->CreateSphere(m_blackBullParam->field_0x150, 10.0f, 0,
+            m_probe = manager->CreateSphere(m_blackBullParam->m_playerPosition, 10.0f, 0,
                                             CULLING_GROUP_BOSS, 0, g_noOwner, g_zeroVector);
-            AudioManager::Instance()->Play(0x7B39, &m_blackBullParam->field_0x150, 0,
+            AudioManager::Instance()->Play(0x7B39, &m_blackBullParam->m_playerPosition, 0,
                                            SE_OPTION_POSITION);
             if (m_probe) {
                 m_probe->SetField0x2C(1);
@@ -814,8 +816,8 @@ void BlackBullCtrlUnit_WallFire::OnHitBefore(AttackCallbackParam &param) {
 BlackBullCtrlUnit_Dizzy::BlackBullCtrlUnit_Dizzy(BlackBullVarParam *param)
     : BossCtrlUnit(param), BlackBullCtrlUnit(param) {
     field_0x4 = 2;
-    m_time = m_blackBullParam->m_params.field_0x78;
-    m_rate = m_blackBullParam->m_params.field_0x7C / m_time;
+    m_time = m_blackBullParam->m_params.dizzyDuration;
+    m_rate = m_blackBullParam->m_params.dizzyDropHeight / m_time;
 }
 
 BlackBullCtrlUnit_Dizzy::~BlackBullCtrlUnit_Dizzy() {}
@@ -824,11 +826,11 @@ bool BlackBullCtrlUnit_Dizzy::Update(float arg) {
     m_time -= arg;
     m_blackBullParam->m_charInfo->m_position.y -= arg * m_rate;
     if (m_time < 0.0f) {
-        m_blackBullParam->field_0x125 = 1;
+        m_blackBullParam->m_dizzyFinished = 1;
         return true;
     }
-    if (m_blackBullParam->field_0x174 > m_blackBullParam->m_params.field_0x74) {
-        m_blackBullParam->field_0x125 = 1;
+    if (m_blackBullParam->m_comboDamage > m_blackBullParam->m_params.maxComboDamage) {
+        m_blackBullParam->m_dizzyFinished = 1;
         return true;
     }
     return false;
@@ -879,7 +881,7 @@ void BlackBullCtrlUnit_CheckMotionAttribute::OnMotionEvent(u16 id, void *payload
         }
         break;
     case 0x5000:
-        m_blackBullParam->field_0x184 = payload;
+        m_blackBullParam->m_motionAttribute = payload;
         break;
     }
 }

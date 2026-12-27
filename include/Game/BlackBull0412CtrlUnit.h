@@ -7,172 +7,237 @@
 #include <dolphin/types.h>
 #include "layout_check.h"
 
-/* The settings of both Black Bull bosses at 0x74 of BlackBullVarParam (placeholder name; the
- * meanings of the values are unknown). In the PS2 release (SLUS-21261) the record has a constructor
- * of its own (0x4FBC00). */
-struct UnkBlackBullParams_80232D90 {
-    UnkBlackBullParams_80232D90() {
-        field_0x0 = 0.55f;
-        field_0x4 = 1.2f;
-        field_0x8 = 20.0f;
-        field_0xC = 1.5f;
-        field_0x10 = 1.5f;
-        field_0x14 = 10.0f;
-        field_0x18 = 5.0f;
-        field_0x1C = 0.5f;
-        field_0x20 = 500;
-        field_0x24 = 3;
-        field_0x28 = 3.0f;
-        field_0x2C = 2.0f;
-        field_0x30 = 200.0f;
-        field_0x34 = 10.0f;
-        field_0x38 = 0.0f;
-        field_0x3C = 80.0f;
-        field_0x40 = 300.0f;
-        field_0x44 = 200.0f;
-        field_0x48 = 15.0f;
-        field_0x4C = 40.0f;
-        field_0x50 = 3;
-        field_0x54 = 80.0f;
-        field_0x58 = 20.0f;
-        field_0x5C = 180.0f;
-        field_0x60 = 700.0f;
-        field_0x64 = 50.0f;
-        field_0x68 = 280.0f;
-        field_0x6C = 30.0f;
-        field_0x70 = 40.0f;
-        field_0x74 = 10.0f;
-        field_0x78 = 5.0f;
-        field_0x7C = 30.0f;
-        field_0x80 = 100.0f;
-        field_0x84 = 500.0f;
+/* The settings of both Black Bull bosses at 0x74 of BlackBullVarParam (struct and member names
+ * inferred from their uses across the Black Bull units). In the PS2 release (SLUS-21261) the record
+ * has a constructor of its own (0x4FBC00). BlackBull0210::Init sets fireExplosionRadius =
+ * fireBallRadius and knockOffDeflectAngle = 45.0f; BlackBull0412::Init sets knockOffDeflectAngle =
+ * 0.0f and fireBallMaxDistance = fireWaveMaxRadius = 500.0f. */
+struct BlackBullParams {
+    BlackBullParams() {
+        moveSpring = 0.55f;
+        moveDrag = 1.2f;
+        arrivalDistance = 20.0f;
+        turnSpring = 1.5f;
+        turnDrag = 1.5f;
+        turnMotionAngle = 10.0f;
+        waitTime = 5.0f;
+        hitInvincibleTime = 0.5f;
+        heroGaugePerDamage = 500;
+        maxComboHits = 3;
+        eyeTrackBlendRate = 3.0f;
+        neckTrackBlendRate = 2.0f;
+        knockOffSpeed = 200.0f;
+        knockOffDecel = 10.0f;
+        knockOffDeflectAngle = 0.0f;
+        closeRangeDistance = 80.0f;
+        fireWaveSpeed = 300.0f;
+        fireWaveMaxRadius = 200.0f;
+        fireWaveHalfHeight = 15.0f;
+        fireWaveThickness = 40.0f;
+        waveringShotCount = 3;
+        waveringBlendFrames = 80.0f;
+        fireBallRadius = 20.0f;
+        fireBallSpeed = 180.0f;
+        fireBallMaxDistance = 700.0f;
+        fireExplosionRadius = 50.0f;
+        targetFollowSpeed = 280.0f;
+        turnHardAngle = 30.0f;
+        shadowSize = 40.0f;
+        maxComboDamage = 10.0f;
+        dizzyDuration = 5.0f;
+        dizzyDropHeight = 30.0f;
+        cameraMinDistance = 100.0f;
+        cameraMaxDistance = 500.0f;
     }
 
-    /* 0x00 */ float field_0x0;
-    /* 0x04 */ float field_0x4;
-    /* 0x08 */ float field_0x8;
-    /* 0x0C */ float field_0xC;
-    /* 0x10 */ float field_0x10;
-    /* 0x14 */ float field_0x14;
-    /* 0x18 */ float field_0x18;
-    /* 0x1C */ float field_0x1C;
-    /* 0x20 */ int field_0x20;
-    /* 0x24 */ s32 field_0x24; // set to 3 with a word store; the type is inferred
-    /* 0x28 */ float field_0x28;
-    /* 0x2C */ float field_0x2C;
-    /* 0x30 */ float field_0x30;
-    /* 0x34 */ float field_0x34;
-    /* 0x38 */ float field_0x38;
-    /* 0x3C */ float field_0x3C;
-    /* 0x40 */ float field_0x40;
-    /* 0x44 */ float field_0x44;
-    /* 0x48 */ float field_0x48;
-    /* 0x4C */ float field_0x4C;
-    /* 0x50 */ s32 field_0x50; // set to 3 with a word store; the type is inferred
-    /* 0x54 */ float field_0x54;
-    /* 0x58 */ float field_0x58;
-    /* 0x5C */ float field_0x5C;
-    /* 0x60 */ float field_0x60;
-    /* 0x64 */ float field_0x64;
-    /* 0x68 */ float field_0x68;
-    /* 0x6C */ float field_0x6C;
-    /* 0x70 */ float field_0x70;
-    /* 0x74 */ float field_0x74;
-    /* 0x78 */ float field_0x78;
-    /* 0x7C */ float field_0x7C;
-    /* 0x80 */ float field_0x80;
-    /* 0x84 */ float field_0x84;
+    /* Damped-spring stiffness and velocity damping toward m_goalPosition in Move::Update. */
+    /* 0x00 */ float moveSpring;
+    /* 0x04 */ float moveDrag;
+    /* Threshold on m_goalDistance to finish CHASE/ESCAPE, and on incoming m_goalDistance to pick
+     * velocity yaw in Move::Update while !m_moveStopped and m_faceVelocity is set. */
+    /* 0x08 */ float arrivalDistance;
+    /* Damped-spring stiffness and angular damping for yaw turning in Move::Update. */
+    /* 0x0C */ float turnSpring;
+    /* 0x10 */ float turnDrag;
+    /* Yaw-error threshold (degrees) for MoveMotion turn checks and 0210 WAIT facing. */
+    /* 0x14 */ float turnMotionAngle;
+    /* Initial WAIT timer (seconds) when m_skipWaitDelay is clear (0210 ATK_CLOSERANGE bypasses
+     * it). */
+    /* 0x18 */ float waitTime;
+    /* Elapsed-time threshold in GET_ATK (seconds) to clear field_0x18 while 0210 combo damage is at
+     * or below the limit or 0412 hit count is below it. */
+    /* 0x1C */ float hitInvincibleTime;
+    /* Hero gauge points added per unit of eye damage in AttackCallbackEye::OnDamage. */
+    /* 0x20 */ int heroGaugePerDamage;
+    /* Homing-attack combo hit threshold for voice playback, DIZZY (0210), and ESCAPE (signedness
+     * inferred). */
+    /* 0x24 */ s32 maxComboHits;
+    /* Blend-weight rate per second for AdjustEye and AdjustNeck. */
+    /* 0x28 */ float eyeTrackBlendRate;
+    /* 0x2C */ float neckTrackBlendRate;
+    /* Initial homing-attack knockback speed, per-update speed loss, and max Y deflection (degrees)
+     * away from the chosen arena axis in KnockOff (near a diagonal, the push chooses the axis). */
+    /* 0x30 */ float knockOffSpeed;
+    /* 0x34 */ float knockOffDecel;
+    /* 0x38 */ float knockOffDeflectAngle;
+    /* Horizontal m_targetDistance threshold for ATK_CLOSERANGE and 0412 FixLookCharCamera. */
+    /* 0x3C */ float closeRangeDistance;
+    /* WaveRingFire expansion speed (divided by 120 for scale/sec) and WallFire travel speed. */
+    /* 0x40 */ float fireWaveSpeed;
+    /* WaveRingFire ending radius; WallFire spawns at +/- (fireWaveMaxRadius - 60) on X/Z. */
+    /* 0x44 */ float fireWaveMaxRadius;
+    /* Vertical half-thickness and radial/front-to-back thickness of WaveRingFire and WallFire. */
+    /* 0x48 */ float fireWaveHalfHeight;
+    /* 0x4C */ float fireWaveThickness;
+    /* Number of shots/rings and restart blend/rewind frames in ATK_WAVERING (waveringShotCount
+     * signedness inferred). */
+    /* 0x50 */ s32 waveringShotCount;
+    /* 0x54 */ float waveringBlendFrames;
+    /* FireBall sphere radius, launch speed, max travel distance, and FireExplosion max radius. */
+    /* 0x58 */ float fireBallRadius;
+    /* 0x5C */ float fireBallSpeed;
+    /* 0x60 */ float fireBallMaxDistance;
+    /* 0x64 */ float fireExplosionRadius;
+    /* Maximum speed at which m_targetPosition follows m_playerPosition in GetStatus::Update. */
+    /* 0x68 */ float targetFollowSpeed;
+    /* Yaw-error threshold (degrees) selecting left/right turn motions in MoveMotion. */
+    /* 0x6C */ float turnHardAngle;
+    /* Radius passed to BossCtrlUnit_Shadow in BlackBull0210::Init and BlackBull0412::Init. */
+    /* 0x70 */ float shadowSize;
+    /* Eye damage threshold in 0210 GET_ATK, GET_COMBO, WAIT, and Dizzy::Update. */
+    /* 0x74 */ float maxComboDamage;
+    /* Base duration (seconds) and drop height used to compute BlackBullCtrlUnit_Dizzy's vertical
+     * rate (dizzyDropHeight / dizzyDuration); each Update applies the full step before ending on
+     * negative time or m_comboDamage > maxComboDamage. */
+    /* 0x78 */ float dizzyDuration;
+    /* 0x7C */ float dizzyDropHeight;
+    /* Horizontal m_targetDistance bounds for BlackBull0210CtrlUnit_FixLookCharCamera (min applies
+     * only while m_playerPosition.y < boss.y). */
+    /* 0x80 */ float cameraMinDistance;
+    /* 0x84 */ float cameraMaxDistance;
 };
-CHECK_SIZEOF(UnkBlackBullParams_80232D90, 0x88);
+CHECK_SIZEOF(BlackBullParams, 0x88);
 
-/* Partial layout of BlackBullVarParam / BlackBull0412VarParam (names inferred from
- * BlackBullCtrlUnit and BlackBull0412CtrlUnit) covering fields accessed by
- * BlackBull0412CtrlUnit.cpp. */
+/* BlackBullVarParam (class name from RTTI, base BossVarParam): shared variables of the Black Bull
+ * bosses. Member names other than placeholders are inferred from their uses across the Black Bull
+ * units and shared boss VarParam conventions. */
 class BlackBullVarParam : public BossVarParam {
   public:
     BlackBullVarParam() {
         m_charInfo = boost::shared_ptr<BossCharInfo>(new BossCharInfo(CharInfo::ID_BLACK_BULL));
-        field_0x16C = -31.0f;
-        field_0x170 = 1;
-        field_0x171 = 1;
-        field_0x168 = 0;
-        field_0x169 = 0;
-        field_0x120 = 0;
-        field_0x121 = 0;
-        field_0x122 = 0;
-        field_0x123 = 1;
-        field_0x172 = 0;
-        field_0x125 = 0;
-        field_0x124 = 0;
-        field_0x17C = 0;
-        field_0x174 = 0.0f;
-        field_0x178 = 0.0f;
-        field_0x180 = -1;
-        field_0x184 = 0;
+        m_neckPitchOffset = -31.0f;
+        m_eyeTrackEnabled = 1;
+        m_neckTrackEnabled = 1;
+        m_playerGrinding = 0;
+        m_playerOnGround = 0;
+        m_moveStopped = 0;
+        m_turnStopped = 0;
+        m_targetLocked = 0;
+        m_faceVelocity = 1;
+        m_skipWaitDelay = 0;
+        m_dizzyFinished = 0;
+        m_dizzyActive = 0;
+        m_comboHits = 0;
+        m_comboDamage = 0.0f;
+        m_weaponDamage = 0.0f;
+        m_activeEventId = -1;
+        m_motionAttribute = 0;
     }
     virtual ~BlackBullVarParam() {}
 
-    /* 0x074 */ UnkBlackBullParams_80232D90 m_params;
-    /* 0x0FC */ Vector3 field_0xFC;
-    /* 0x108 */ Vector3 field_0x108;
-    /* 0x114 */ float field_0x114;
-    /* 0x118 */ float field_0x118;
-    /* 0x11C */ float field_0x11C;
-    /* 0x120 */ u8 field_0x120;
-    /* 0x121 */ u8 field_0x121;
-    /* 0x122 */ u8 field_0x122;
-    /* 0x123 */ u8 field_0x123;
-    /* 0x124 */ u8 field_0x124;
-    /* 0x125 */ u8 field_0x125;
+    /* 0x074 */ BlackBullParams m_params;
+    /* Destination point approached by Move::Update. */
+    /* 0x0FC */ Vector3 m_goalPosition;
+    /* Starting position copied from m_charInfo->m_position in BlackBull0210/0412::Init. */
+    /* 0x108 */ Vector3 m_homePosition;
+    /* Distance from boss to m_goalPosition updated after the movement step in Move::Update. */
+    /* 0x114 */ float m_goalDistance;
+    /* Wrapped difference yaw - m_charInfo->m_rotation.y in [-pi, pi] from Move::Update. */
+    /* 0x118 */ float m_remainingTurn;
+    /* Boss polar angle around the origin (atan2(-x, -z), radians) from GetStatus::Update. */
+    /* 0x11C */ float m_orbitAngle;
+    /* Nonzero disables linear spring movement in Move::Update and zeroes m_velocity. */
+    /* 0x120 */ u8 m_moveStopped;
+    /* Nonzero disables angular spring turning in Move::Update and zeroes m_turnSpeed. */
+    /* 0x121 */ u8 m_turnStopped;
+    /* Nonzero stops GetStatus::Update from overwriting m_targetPosition with the player. */
+    /* 0x122 */ u8 m_targetLocked;
+    /* While !m_moveStopped and incoming m_goalDistance > arrivalDistance, Move::Update selects
+     * velocity yaw as its target heading (turning still depends on !m_turnStopped). */
+    /* 0x123 */ u8 m_faceVelocity;
+    /* Set while BlackBullCtrlUnit_Dizzy is running; cleared when 0210 DIZZY leaves for ESCAPE. */
+    /* 0x124 */ u8 m_dizzyActive;
+    /* Set by BlackBullCtrlUnit_Dizzy when its timer expires or m_comboDamage exceeds limit. */
+    /* 0x125 */ u8 m_dizzyFinished;
     /* 0x126 */ u8 field_0x126[0x128 - 0x126];
-    /* 0x128 */ Vector3 field_0x128;
-    /* 0x134 */ float field_0x134;
-    /* 0x138 */ Vector3 field_0x138;
-    /* 0x144 */ Vector3 field_0x144;
-    /* 0x150 */ Vector3 field_0x150;
-    /* 0x15C */ float field_0x15C;
-    /* 0x160 */ float field_0x160;
-    /* 0x164 */ float field_0x164;
-    /* 0x168 */ u8 field_0x168;
-    /* 0x169 */ u8 field_0x169;
+    /* Linear velocity integrated by Move::Update (y also seeded by 0412 ESCAPE). */
+    /* 0x128 */ Vector3 m_velocity;
+    /* Angular yaw velocity (rad/sec) integrated by Move::Update. */
+    /* 0x134 */ float m_turnSpeed;
+    /* Rate-limited target position following m_playerPosition at m_params.targetFollowSpeed. */
+    /* 0x138 */ Vector3 m_targetPosition;
+    /* Previous update's m_targetPosition used to clamp step length in GetStatus::Update. */
+    /* 0x144 */ Vector3 m_previousTargetPosition;
+    /* Unsmoothed player position copied in GetStatus::Update. */
+    /* 0x150 */ Vector3 m_playerPosition;
+    /* Horizontal XZ distance from boss to m_targetPosition computed in GetStatus::Update. */
+    /* 0x15C */ float m_targetDistance;
+    /* Polar angle of m_targetPosition around the origin (radians) from GetStatus::Update. */
+    /* 0x160 */ float m_targetOrbitAngle;
+    /* Yaw angle from boss to m_targetPosition (radians) from GetStatus::Update. */
+    /* 0x164 */ float m_targetAngle;
+    /* Nonzero while IsPlayerGrinding / IsPlayerOnGround returned true in GetStatus::Update. */
+    /* 0x168 */ u8 m_playerGrinding;
+    /* 0x169 */ u8 m_playerOnGround;
     /* 0x16A */ u8 field_0x16A[0x16C - 0x16A];
-    /* 0x16C */ float field_0x16C;
-    /* 0x170 */ u8 field_0x170;
-    /* 0x171 */ u8 field_0x171;
-    /* 0x172 */ u8 field_0x172;
+    /* Fixed pitch offset (-31.0f degrees) applied around AdjustNeck's LookAt turn. */
+    /* 0x16C */ float m_neckPitchOffset;
+    /* Nonzero blends AdjustEye / AdjustNeck toward full tracking weight; 0 blends back to 0. */
+    /* 0x170 */ u8 m_eyeTrackEnabled;
+    /* 0x171 */ u8 m_neckTrackEnabled;
+    /* When nonzero, WAIT starts with 0 delay instead of m_params.waitTime, then clears it. */
+    /* 0x172 */ u8 m_skipWaitDelay;
     /* 0x173 */ u8 field_0x173; // not accessed by the decompiled code
-    /* 0x174 */ float field_0x174;
-    /* 0x178 */ float field_0x178;
-    /* The constructor stores 0 at 0x17C and -1 at 0x180 with word stores; the types are
-     * inferred. */
-    /* 0x17C */ s32 field_0x17C;
-    /* 0x180 */ s32 field_0x180;
-    /* The payload of motion event 0x5000 (see BlackBullCtrlUnit_CheckMotionAttribute). */
-    /* 0x184 */ void *field_0x184;
+    /* Eye damage accumulated since 0210 ESCAPE cleared it (compared against
+     * m_params.maxComboDamage). */
+    /* 0x174 */ float m_comboDamage;
+    /* Weapon eye damage accumulated since 0210 ESCAPE cleared it (0210 WAIT escapes if > 0). */
+    /* 0x178 */ float m_weaponDamage;
+    /* Homing-attack hit count incremented in GET_ATK and cleared by WAIT, GET_COMBO, and 0210 DIZZY
+     * (signedness inferred). */
+    /* 0x17C */ s32 m_comboHits;
+    /* Active SetControl event ID woken by 0210 WAIT (-1 when none; signedness inferred). */
+    /* 0x180 */ s32 m_activeEventId;
+    /* Payload of motion event 0x5000 (see BlackBullCtrlUnit_CheckMotionAttribute). */
+    /* 0x184 */ void *m_motionAttribute;
 };
 CHECK_SIZEOF(BlackBullVarParam, 0x188);
-CHECK_OFFSETOF(BlackBullVarParam, field_0x118, 0x118);
-CHECK_OFFSETOF(BlackBullVarParam, field_0x120, 0x120);
-CHECK_OFFSETOF(BlackBullVarParam, field_0x121, 0x121);
-CHECK_OFFSETOF(BlackBullVarParam, field_0x150, 0x150);
-CHECK_OFFSETOF(BlackBullVarParam, field_0x15C, 0x15C);
+CHECK_OFFSETOF(BlackBullVarParam, m_remainingTurn, 0x118);
+CHECK_OFFSETOF(BlackBullVarParam, m_moveStopped, 0x120);
+CHECK_OFFSETOF(BlackBullVarParam, m_turnStopped, 0x121);
+CHECK_OFFSETOF(BlackBullVarParam, m_playerPosition, 0x150);
+CHECK_OFFSETOF(BlackBullVarParam, m_targetDistance, 0x15C);
 
 /* The BlackBull0412 boss's own tuning values, set by its constructor (USA (GUPE8P) 0x80243BC4).
- * Placeholder name: the original type name is unknown. */
+ * Struct name is a placeholder (weak constructor symbol); member names are inferred. */
 struct UnkBlackBull0412Params_80243BC4 {
     UnkBlackBull0412Params_80243BC4()
-        : field_0x0(40.0f), field_0x4(95.0f), field_0x8(1000.0f), field_0xC(20.0f),
-          field_0x10(-6.0f, 2.0f, 0.0f), field_0x1C(6.0f, 2.0f, 0.0f), field_0x28(15.0f) {}
+        : waveringDropStep(40.0f), waveringStartHeight(95.0f), escapeAccel(1000.0f),
+          escapeHeight(20.0f), chargeProbeOffset0(-6.0f, 2.0f, 0.0f),
+          chargeProbeOffset1(6.0f, 2.0f, 0.0f), chargeProbeRadius(15.0f) {}
 
-    /* 0x00 */ float field_0x0;
-    /* 0x04 */ float field_0x4;
-    /* 0x08 */ float field_0x8;
-    /* 0x0C */ float field_0xC;
-    /* The points that BlackBull0412ModeCtrlUnit_ATK_CHARGE's two attack probes follow, in the
-     * frames of its motion callback's model nodes. */
-    /* 0x10 */ Vector3 field_0x10;
-    /* 0x1C */ Vector3 field_0x1C;
-    /* 0x28 */ float field_0x28;
+    /* Vertical drop per fire ring over ATK_WAVERING's restart blend, and initial height target over
+     * 1.25 seconds at ATK_WAVERING start. */
+    /* 0x00 */ float waveringDropStep;
+    /* 0x04 */ float waveringStartHeight;
+    /* Upward acceleration in 0412 ESCAPE and Y height that ends the upward climb phase. */
+    /* 0x08 */ float escapeAccel;
+    /* 0x0C */ float escapeHeight;
+    /* Local offsets of ATK_CHARGE's two attack probes in nodes 0x139D and 0x139F. */
+    /* 0x10 */ Vector3 chargeProbeOffset0;
+    /* 0x1C */ Vector3 chargeProbeOffset1;
+    /* Sphere radius of ATK_CHARGE's two attack probes. */
+    /* 0x28 */ float chargeProbeRadius;
 };
 CHECK_SIZEOF(UnkBlackBull0412Params_80243BC4, 0x2C);
 
@@ -181,7 +246,7 @@ class BlackBull0412VarParam : public BlackBullVarParam {
     BlackBull0412VarParam() {}
     virtual ~BlackBull0412VarParam() {}
 
-    /* 0x188 */ UnkBlackBull0412Params_80243BC4 field_0x188;
+    /* 0x188 */ UnkBlackBull0412Params_80243BC4 m_stageParams; /* name inferred */
     /* 0x1B4 */ u8 field_0x1B4[0x1B8 - 0x1B4]; // not accessed by the decompiled code
 };
 CHECK_SIZEOF(BlackBull0412VarParam, 0x1B8);
@@ -216,9 +281,9 @@ class BlackBull0412CtrlUnit : public BlackBullCtrlUnit {
 };
 CHECK_SIZEOF(BlackBull0412CtrlUnit, 0x20);
 
-/* Selects and blends movement motions from field_0x44 offsets based on field_0x118 (radians,
- * compared against m_params.field_0x14 and m_params.field_0x6C in degrees) and motion flags. Update
- * requires non-null m_blackBull0412Param and m_blackBull0412Param->field_0x3C. */
+/* Selects and blends movement motions from field_0x44 offsets based on m_remainingTurn (radians,
+ * compared against m_params.turnMotionAngle and m_params.turnHardAngle in degrees) and motion
+ * flags. Update requires non-null m_blackBull0412Param and m_blackBull0412Param->field_0x3C. */
 class BlackBull0412CtrlUnit_MoveMotion : public BlackBull0412CtrlUnit {
   public:
     BlackBull0412CtrlUnit_MoveMotion(BlackBull0412VarParam *param);
@@ -228,8 +293,8 @@ class BlackBull0412CtrlUnit_MoveMotion : public BlackBull0412CtrlUnit {
 CHECK_SIZEOF(BlackBull0412CtrlUnit_MoveMotion, 0x20);
 
 /* Updates BossCtrlUnit_FixLookCharCamera fields (field_0x8, field_0xC, field_0x18) from a
- * three-state selector (field_0x40) driven by field_0x154 and field_0x15C vs m_params.field_0x3C.
- * UpdateCondition requires non-null m_blackBull0412Param. */
+ * three-state selector (m_cameraState) driven by m_playerPosition.y and m_targetDistance vs
+ * m_params.closeRangeDistance. UpdateCondition requires non-null m_blackBull0412Param. */
 class BlackBull0412CtrlUnit_FixLookCharCamera : public BlackBull0412CtrlUnit,
                                                 public BossCtrlUnit_FixLookCharCamera {
   public:
@@ -238,7 +303,7 @@ class BlackBull0412CtrlUnit_FixLookCharCamera : public BlackBull0412CtrlUnit,
     virtual bool Update(float arg);
     virtual bool UpdateCondition();
 
-    /* 0x40 */ s32 field_0x40;
+    /* 0x40 */ s32 m_cameraState; /* 0 reset, 1 high player, 2 low player (name inferred) */
 };
 CHECK_SIZEOF(BlackBull0412CtrlUnit_FixLookCharCamera, 0x54);
 

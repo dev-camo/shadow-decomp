@@ -17,20 +17,20 @@ BlackBull0412CtrlUnit_MoveMotion::BlackBull0412CtrlUnit_MoveMotion(BlackBull0412
 BlackBull0412CtrlUnit_MoveMotion::~BlackBull0412CtrlUnit_MoveMotion() {}
 
 bool BlackBull0412CtrlUnit_MoveMotion::Update(float arg) {
-    if (m_blackBull0412Param->field_0x120 != 0 || m_blackBull0412Param->field_0x121 != 0) {
+    if (m_blackBull0412Param->m_moveStopped != 0 || m_blackBull0412Param->m_turnStopped != 0) {
         return false;
     }
 
     u32 targetOffset = 0;
     u32 current = stMtnGetMotionId(m_blackBull0412Param->field_0x3C, 0);
 
-    float absAngle = std::fabs(m_blackBull0412Param->field_0x118);
-    if (absAngle * (180.0f / g_pi) > m_blackBull0412Param->m_params.field_0x14) {
-        if (m_blackBull0412Param->field_0x118 <
-            -m_blackBull0412Param->m_params.field_0x6C * (g_pi / 180.0f)) {
+    float absAngle = std::fabs(m_blackBull0412Param->m_remainingTurn);
+    if (absAngle * (180.0f / g_pi) > m_blackBull0412Param->m_params.turnMotionAngle) {
+        if (m_blackBull0412Param->m_remainingTurn <
+            -m_blackBull0412Param->m_params.turnHardAngle * (g_pi / 180.0f)) {
             targetOffset = 15;
-        } else if (m_blackBull0412Param->field_0x118 >
-                   m_blackBull0412Param->m_params.field_0x6C * (g_pi / 180.0f)) {
+        } else if (m_blackBull0412Param->m_remainingTurn >
+                   m_blackBull0412Param->m_params.turnHardAngle * (g_pi / 180.0f)) {
             targetOffset = 11;
         } else if (current != static_cast<u16>(m_blackBull0412Param->field_0x44 + 7) &&
                    current != static_cast<u16>(m_blackBull0412Param->field_0x44 + 8) &&
@@ -77,39 +77,40 @@ bool BlackBull0412CtrlUnit_MoveMotion::Update(float arg) {
 BlackBull0412CtrlUnit_FixLookCharCamera::BlackBull0412CtrlUnit_FixLookCharCamera(
     BlackBull0412VarParam *param)
     : BossCtrlUnit(param), BlackBull0412CtrlUnit(param), BossCtrlUnit_FixLookCharCamera(param),
-      field_0x40(0) {}
+      m_cameraState(0) {}
 
 bool BlackBull0412CtrlUnit_FixLookCharCamera::UpdateCondition() {
-    if (m_blackBull0412Param->field_0x15C < m_blackBull0412Param->m_params.field_0x3C &&
-        m_blackBull0412Param->field_0x150.y < -30.0f) {
-        field_0x40 = 0;
+    if (m_blackBull0412Param->m_targetDistance <
+            m_blackBull0412Param->m_params.closeRangeDistance &&
+        m_blackBull0412Param->m_playerPosition.y < -30.0f) {
+        m_cameraState = 0;
         return false;
     }
 
-    switch (field_0x40) {
+    switch (m_cameraState) {
     case 0:
-        if (m_blackBull0412Param->field_0x150.y < -30.0f) {
+        if (m_blackBull0412Param->m_playerPosition.y < -30.0f) {
             field_0x8 = 80.0f;
             field_0xC = 20.0f;
             field_0x18 = g_zeroVector;
             field_0x18.y = -150.0f;
-            field_0x40 = 2;
+            m_cameraState = 2;
         } else {
             field_0x8 = 60.0f;
             field_0xC = 16.0f;
             field_0x18 = g_zeroVector;
-            field_0x40 = 1;
+            m_cameraState = 1;
         }
         break;
     case 1:
-        if (m_blackBull0412Param->field_0x150.y < -30.0f) {
-            field_0x40 = 0;
+        if (m_blackBull0412Param->m_playerPosition.y < -30.0f) {
+            m_cameraState = 0;
             return false;
         }
         break;
     case 2:
-        if (m_blackBull0412Param->field_0x150.y >= -30.0f) {
-            field_0x40 = 0;
+        if (m_blackBull0412Param->m_playerPosition.y >= -30.0f) {
+            m_cameraState = 0;
             return false;
         }
         break;

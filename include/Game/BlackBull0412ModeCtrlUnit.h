@@ -31,29 +31,29 @@
  * inline: the copies the linker keeps are those of BlackBull0412ModeCtrlUnit.cpp, which follow
  * CreateUnit. */
 
-/* Resets the counter that GET_COMBO and GET_ATK compare (field_0x17C) and sends the boss back to
- * its home point (field_0x108). Update counts field_0x10 down. */
+/* Resets the counter that GET_COMBO and GET_ATK compare (m_comboHits) and sends the boss back to
+ * its home point (m_homePosition). Update counts m_waitTimer down. */
 class BlackBull0412ModeCtrlUnit_WAIT : public BlackBull0412CtrlUnit {
   public:
     BlackBull0412ModeCtrlUnit_WAIT(BlackBull0412VarParam *param)
-        : BossCtrlUnit(param), BlackBull0412CtrlUnit(param), field_0x10(0.0f) {
-        m_blackBull0412Param->field_0x120 = 0;
-        m_blackBull0412Param->field_0x121 = 0;
-        m_blackBull0412Param->field_0x123 = 0;
+        : BossCtrlUnit(param), BlackBull0412CtrlUnit(param), m_waitTimer(0.0f) {
+        m_blackBull0412Param->m_moveStopped = 0;
+        m_blackBull0412Param->m_turnStopped = 0;
+        m_blackBull0412Param->m_faceVelocity = 0;
         m_blackBull0412Param->field_0x18 = 0;
-        m_blackBull0412Param->field_0x17C = 0;
-        if (!m_blackBull0412Param->field_0x172) {
-            field_0x10 = m_blackBull0412Param->m_params.field_0x18;
+        m_blackBull0412Param->m_comboHits = 0;
+        if (!m_blackBull0412Param->m_skipWaitDelay) {
+            m_waitTimer = m_blackBull0412Param->m_params.waitTime;
         }
-        m_blackBull0412Param->field_0x172 = 0;
-        m_blackBull0412Param->field_0xFC = m_blackBull0412Param->field_0x108;
+        m_blackBull0412Param->m_skipWaitDelay = 0;
+        m_blackBull0412Param->m_goalPosition = m_blackBull0412Param->m_homePosition;
     }
     virtual ~BlackBull0412ModeCtrlUnit_WAIT();
     virtual bool Update(float arg);
 
-    /* The time left before the next attack: the variables' m_params.field_0x18 unless the previous
-     * unit set field_0x172, 0 then. */
-    /* 0x10 */ float field_0x10;
+    /* Time left before the next attack: m_params.waitTime unless the previous unit set
+     * m_skipWaitDelay, 0 then (name inferred). */
+    /* 0x10 */ float m_waitTimer;
 };
 CHECK_SIZEOF(BlackBull0412ModeCtrlUnit_WAIT, 0x24);
 
@@ -63,25 +63,25 @@ class BlackBull0412ModeCtrlUnit_EDIT : public BlackBull0412CtrlUnit {
         : BossCtrlUnit(param), BlackBull0412CtrlUnit(param) {
         stMtnRequestSingleMotion(m_blackBull0412Param->field_0x3C,
                                  m_blackBull0412Param->field_0x44 + 5);
-        m_blackBull0412Param->field_0x120 = 1;
-        m_blackBull0412Param->field_0x121 = 1;
+        m_blackBull0412Param->m_moveStopped = 1;
+        m_blackBull0412Param->m_turnStopped = 1;
     }
     virtual ~BlackBull0412ModeCtrlUnit_EDIT();
     virtual bool Update(float arg);
 };
 CHECK_SIZEOF(BlackBull0412ModeCtrlUnit_EDIT, 0x20);
 
-/* Raises the boss: Update accelerates it upwards by the variables' field_0x190 until its height
- * reaches field_0x194. */
+/* Raises the boss: Update accelerates it upward by m_stageParams.escapeAccel until its height
+ * reaches m_stageParams.escapeHeight. */
 class BlackBull0412ModeCtrlUnit_ESCAPE : public BlackBull0412CtrlUnit {
   public:
     BlackBull0412ModeCtrlUnit_ESCAPE(BlackBull0412VarParam *param)
         : BossCtrlUnit(param), BlackBull0412CtrlUnit(param) {
-        m_blackBull0412Param->field_0x120 = 1;
+        m_blackBull0412Param->m_moveStopped = 1;
         m_blackBull0412Param->field_0x18 = 1;
-        m_blackBull0412Param->field_0x121 = 0;
-        m_blackBull0412Param->field_0x171 = 0;
-        //! @bug m_speed is not set here, but Update adds to it while the variables' field_0x120
+        m_blackBull0412Param->m_turnStopped = 0;
+        m_blackBull0412Param->m_neckTrackEnabled = 0;
+        //! @bug m_speed is not set here, but Update adds to it while the variables' m_moveStopped
         //! is set, which this constructor does: the first update starts from whatever the
         //! allocation held.
 #ifndef SHADOW_MATCHING
@@ -100,7 +100,7 @@ class BlackBull0412ModeCtrlUnit_GET_COMBO : public BlackBull0412CtrlUnit {
   public:
     BlackBull0412ModeCtrlUnit_GET_COMBO(BlackBull0412VarParam *param)
         : BossCtrlUnit(param), BlackBull0412CtrlUnit(param) {
-        m_blackBull0412Param->field_0x120 = 1;
+        m_blackBull0412Param->m_moveStopped = 1;
         stMtnPrepareBlendWithTarget(m_blackBull0412Param->field_0x3C, ST_MTN_BLEND_TYPE_TRANS, -1,
                                     -1);
         stMtnRequestSingleMotion(m_blackBull0412Param->field_0x3C,
@@ -113,7 +113,7 @@ class BlackBull0412ModeCtrlUnit_GET_COMBO : public BlackBull0412CtrlUnit {
 CHECK_SIZEOF(BlackBull0412ModeCtrlUnit_GET_COMBO, 0x20);
 
 /* Restarts the hit motion (field_0x44 + 6), blending into it unless it already plays, and counts
- * the hit (field_0x17C). */
+ * the hit (m_comboHits). */
 class BlackBull0412ModeCtrlUnit_GET_ATK : public BlackBull0412CtrlUnit {
   public:
     BlackBull0412ModeCtrlUnit_GET_ATK(BlackBull0412VarParam *param)
@@ -131,8 +131,8 @@ class BlackBull0412ModeCtrlUnit_GET_ATK : public BlackBull0412CtrlUnit {
             stMtnRequestCurrentFrame(m_blackBull0412Param->field_0x3C, 0, 0.0f);
         }
         m_blackBull0412Param->field_0x18 = 1;
-        m_blackBull0412Param->field_0x120 = 1;
-        m_blackBull0412Param->field_0x17C++;
+        m_blackBull0412Param->m_moveStopped = 1;
+        m_blackBull0412Param->m_comboHits++;
     }
     virtual ~BlackBull0412ModeCtrlUnit_GET_ATK();
     virtual bool Update(float arg);
@@ -152,9 +152,9 @@ class BlackBull0412ModeCtrlUnit_BELOW_HALF : public BlackBull0412CtrlUnit {
         stMtnRequestSingleMotion(m_blackBull0412Param->field_0x3C,
                                  m_blackBull0412Param->field_0x44 + 1);
         m_blackBull0412Param->field_0x18 = 1;
-        m_blackBull0412Param->field_0x171 = 0;
-        m_blackBull0412Param->field_0x120 = 1;
-        m_blackBull0412Param->field_0x121 = 1;
+        m_blackBull0412Param->m_neckTrackEnabled = 0;
+        m_blackBull0412Param->m_moveStopped = 1;
+        m_blackBull0412Param->m_turnStopped = 1;
         m_blackBull0412Param->AddCtrlUnit(
             new BossCtrlUnit_PlayCameraMotion(m_blackBull0412Param, 7, 0.0f, 0.0f));
         m_blackBull0412Param->field_0x1A = 0;
@@ -168,30 +168,30 @@ CHECK_SIZEOF(BlackBull0412ModeCtrlUnit_BELOW_HALF, 0x20);
 class BlackBull0412ModeCtrlUnit_DEATH : public BlackBull0412CtrlUnit {
   public:
     BlackBull0412ModeCtrlUnit_DEATH(BlackBull0412VarParam *param)
-        : BossCtrlUnit(param), BlackBull0412CtrlUnit(param), field_0x18(0) {
+        : BossCtrlUnit(param), BlackBull0412CtrlUnit(param), m_goalRequested(0) {
         stMtnRequestSingleMotion(m_blackBull0412Param->field_0x3C,
                                  m_blackBull0412Param->field_0x44 + 2);
         m_blackBull0412Param->m_charInfo->m_position.y = -60.0f;
         m_blackBull0412Param->field_0x18 = 1;
-        m_blackBull0412Param->field_0x170 = 0;
-        m_blackBull0412Param->field_0x171 = 0;
-        m_blackBull0412Param->field_0x120 = 1;
-        m_blackBull0412Param->field_0x121 = 1;
+        m_blackBull0412Param->m_eyeTrackEnabled = 0;
+        m_blackBull0412Param->m_neckTrackEnabled = 0;
+        m_blackBull0412Param->m_moveStopped = 1;
+        m_blackBull0412Param->m_turnStopped = 1;
         m_blackBull0412Param->AddCtrlUnit(
             new BossCtrlUnit_PlayCameraMotion(m_blackBull0412Param, 9, 0.0f, 0.0f));
         m_blackBull0412Param->field_0x1A = 0;
-        m_blackBull0412Param->field_0x184 = 0;
+        m_blackBull0412Param->m_motionAttribute = 0;
         UnkManager_80109D64::Instance()->EntryMessage(179, 2, 0, 0);
         fn_8034DF48(7, -2);
     }
     virtual ~BlackBull0412ModeCtrlUnit_DEATH();
     virtual bool Update(float arg);
 
-    /* The effect that Update creates when the variables' field_0x184 is set; the destructor
-     * requests its stop. */
-    /* 0x10 */ boost::weak_ptr<Effect::System::EffectElement> field_0x10;
-    /* Update sets it when it calls fn_80175EEC, and does nothing more while it is set. */
-    /* 0x18 */ u8 field_0x18;
+    /* Effect created when m_motionAttribute is set; the destructor requests its stop (name
+     * inferred). */
+    /* 0x10 */ boost::weak_ptr<Effect::System::EffectElement> m_effect;
+    /* Update sets it when calling fn_80175EEC, and skips the call while set (name inferred). */
+    /* 0x18 */ u8 m_goalRequested;
 };
 CHECK_SIZEOF(BlackBull0412ModeCtrlUnit_DEATH, 0x2C);
 
@@ -204,9 +204,9 @@ class BlackBull0412ModeCtrlUnit_ATK_BREATH : public BlackBull0412CtrlUnit {
         stMtnRequestBlendFrame(m_blackBull0412Param->field_0x3C, 0, 10.0f);
         stMtnRequestSingleMotion(m_blackBull0412Param->field_0x3C,
                                  m_blackBull0412Param->field_0x44 + 3);
-        m_blackBull0412Param->field_0x120 = 1;
-        m_blackBull0412Param->field_0x121 = 1;
-        m_blackBull0412Param->field_0x184 = 0;
+        m_blackBull0412Param->m_moveStopped = 1;
+        m_blackBull0412Param->m_turnStopped = 1;
+        m_blackBull0412Param->m_motionAttribute = 0;
     }
     virtual ~BlackBull0412ModeCtrlUnit_ATK_BREATH();
     virtual bool Update(float arg);
@@ -214,7 +214,7 @@ class BlackBull0412ModeCtrlUnit_ATK_BREATH : public BlackBull0412CtrlUnit {
 CHECK_SIZEOF(BlackBull0412ModeCtrlUnit_ATK_BREATH, 0x20);
 
 /* Starts the same motion as ATK_CLOSERANGE, clears its ring count and sets the vertical speed
- * that brings the boss to the height field_0x188.field_0x4 when Update's arguments add up to
+ * bringing the boss to height m_stageParams.waveringStartHeight when Update's arguments add up to
  * 1.25. */
 class BlackBull0412ModeCtrlUnit_ATK_WAVERING : public BlackBull0412CtrlUnit {
   public:
@@ -225,44 +225,44 @@ class BlackBull0412ModeCtrlUnit_ATK_WAVERING : public BlackBull0412CtrlUnit {
         stMtnRequestBlendFrame(m_blackBull0412Param->field_0x3C, 0, 10.0f);
         stMtnRequestSingleMotion(m_blackBull0412Param->field_0x3C,
                                  m_blackBull0412Param->field_0x44 + 4);
-        m_blackBull0412Param->field_0x170 = 0;
-        m_blackBull0412Param->field_0x171 = 0;
-        m_blackBull0412Param->field_0x120 = 1;
-        m_blackBull0412Param->field_0x121 = 0;
-        field_0x10 = 0;
-        m_speed = (m_blackBull0412Param->field_0x188.field_0x4 -
+        m_blackBull0412Param->m_eyeTrackEnabled = 0;
+        m_blackBull0412Param->m_neckTrackEnabled = 0;
+        m_blackBull0412Param->m_moveStopped = 1;
+        m_blackBull0412Param->m_turnStopped = 0;
+        m_shotCount = 0;
+        m_speed = (m_blackBull0412Param->m_stageParams.waveringStartHeight -
                    m_blackBull0412Param->m_charInfo->m_position.y) /
                   1.25f;
-        m_blackBull0412Param->field_0x184 = 0;
+        m_blackBull0412Param->m_motionAttribute = 0;
     }
     virtual ~BlackBull0412ModeCtrlUnit_ATK_WAVERING();
     virtual bool Update(float arg);
 
-    /* The fire rings sent so far; Update restarts the motion until it reaches the variables'
-     * m_params.field_0x50. */
-    /* 0x10 */ s32 field_0x10;
+    /* Fire rings sent so far; Update restarts the motion until reaching m_params.waveringShotCount
+     * (name inferred). */
+    /* 0x10 */ s32 m_shotCount;
     /* The vertical speed that Update applies to the boss (name inferred from its use). */
     /* 0x14 */ float m_speed;
 };
 CHECK_SIZEOF(BlackBull0412ModeCtrlUnit_ATK_WAVERING, 0x28);
 
 /* Charges at the player: Update moves the boss from m_start towards the target in the variables'
- * field_0x138 (following the player, field_0x150, while field_0x168 is set), stopping 95
- * units short of it, over the charge motion (field_0x44 + 12). When that motion
- * ends it plays field_0x44 + 13 with two attack probes of radius field_0x188.field_0x28 that the
- * motion callback moves to two model frames, then field_0x44 + 14, and requests WAIT. */
+ * m_targetPosition (following m_playerPosition while m_playerGrinding is set), stopping 95 units
+ * short of it, over the charge motion (field_0x44 + 12). When that motion ends it plays field_0x44
+ * + 13 with two attack probes of radius m_stageParams.chargeProbeRadius that the motion callback
+ * moves to two model frames, then field_0x44 + 14, and requests WAIT. */
 class BlackBull0412ModeCtrlUnit_ATK_CHARGE : public BlackBull0412CtrlUnit,
                                              public AttackCallbackContainer,
                                              public MotionCallbackContainer {
   public:
     BlackBull0412ModeCtrlUnit_ATK_CHARGE(BlackBull0412VarParam *param)
         : BossCtrlUnit(param), BlackBull0412CtrlUnit(param) {
-        m_blackBull0412Param->field_0x120 = 1;
-        m_blackBull0412Param->field_0x121 = 0;
-        m_blackBull0412Param->field_0x122 = 1;
+        m_blackBull0412Param->m_moveStopped = 1;
+        m_blackBull0412Param->m_turnStopped = 0;
+        m_blackBull0412Param->m_targetLocked = 1;
         m_state = 0;
         m_start = m_blackBull0412Param->m_charInfo->m_position;
-        m_blackBull0412Param->field_0x138.y = -20.0f;
+        m_blackBull0412Param->m_targetPosition.y = -20.0f;
         stMtnPrepareBlendWithTarget(m_blackBull0412Param->field_0x3C, ST_MTN_BLEND_TYPE_TRANS, -1,
                                     -1);
         stMtnRequestBlendFrame(m_blackBull0412Param->field_0x3C, 0, 10.0f);
@@ -296,11 +296,11 @@ class BlackBull0412ModeCtrlUnit_ATK_CLOSERANGE : public BlackBull0412CtrlUnit {
         stMtnRequestBlendFrame(m_blackBull0412Param->field_0x3C, 0, 10.0f);
         stMtnRequestSingleMotion(m_blackBull0412Param->field_0x3C,
                                  m_blackBull0412Param->field_0x44 + 4);
-        m_blackBull0412Param->field_0x170 = 0;
-        m_blackBull0412Param->field_0x171 = 0;
-        m_blackBull0412Param->field_0x120 = 1;
-        m_blackBull0412Param->field_0x121 = 0;
-        m_blackBull0412Param->field_0x184 = 0;
+        m_blackBull0412Param->m_eyeTrackEnabled = 0;
+        m_blackBull0412Param->m_neckTrackEnabled = 0;
+        m_blackBull0412Param->m_moveStopped = 1;
+        m_blackBull0412Param->m_turnStopped = 0;
+        m_blackBull0412Param->m_motionAttribute = 0;
     }
     virtual ~BlackBull0412ModeCtrlUnit_ATK_CLOSERANGE();
     virtual bool Update(float arg);
@@ -314,15 +314,15 @@ class BlackBull0412ModeCtrlUnit_START : public BlackBull0412CtrlUnit {
         stMtnRequestSingleMotion(m_blackBull0412Param->field_0x3C,
                                  m_blackBull0412Param->field_0x44 + 10);
         m_blackBull0412Param->field_0x18 = 1;
-        m_blackBull0412Param->field_0x171 = 0;
-        m_blackBull0412Param->field_0x120 = 1;
-        m_blackBull0412Param->field_0x121 = 1;
+        m_blackBull0412Param->m_neckTrackEnabled = 0;
+        m_blackBull0412Param->m_moveStopped = 1;
+        m_blackBull0412Param->m_turnStopped = 1;
         m_blackBull0412Param->AddCtrlUnit(new BossCtrlUnit_PlayCameraMotion(
             m_blackBull0412Param, 8, &g_zeroVector, &g_zeroRotation, 0.0f, 0.0f));
         m_blackBull0412Param->field_0x1A = 0;
         UnkManager_80109D64::Instance()->EntryMessage(176, 0, 0, 0);
         CreateCsdOneShot("CsdFiles/BChara_BBull", "bchara", "open");
-        m_blackBull0412Param->field_0x184 = 0;
+        m_blackBull0412Param->m_motionAttribute = 0;
     }
     virtual ~BlackBull0412ModeCtrlUnit_START();
     virtual bool Update(float arg);
