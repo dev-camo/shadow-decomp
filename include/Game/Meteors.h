@@ -44,8 +44,20 @@ CHECK_SIZEOF(UnkMeteorsParams_8021FCE4, 0x24);
  * marked "(name inferred)" are not original. */
 class Meteors {
   public:
+    /* m_state values (names inferred from Update and OnDamage). */
+    enum State { STATE_WAITING = 0, STATE_MOVING = 1, STATE_BROKEN = 2 };
+
+    /* m_flags bits (names inferred from Update, OnCollision, OnDamage and OnHitAfter). */
+    enum Flag {
+        /* Set by the constructor; the next Update enables model collision and clears it. */
+        FLAG_REQUEST_COLLISION = 0,
+        /* Set when the meteor should break up at Update's final check (in the same update when
+         * Update itself sets it). */
+        FLAG_REQUEST_BROKEN = 1
+    };
+
     Meteors(Task *task, const Vector3 &position, const Angle3 &rotation,
-            const UnkMeteorsParams_8021FCE4 &params, int state);
+            const UnkMeteorsParams_8021FCE4 &params, State state);
     ~Meteors();
 
     /* Runs the state machine for one frame (name inferred). */
@@ -69,12 +81,9 @@ class Meteors {
     void OnHitAfter(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
 
     /* 0x00 */ Task *m_task; /* the task that owns this object (name inferred) */
-    /* 0x04 */ s32 m_state;  /* 0 waiting, 1 moving, 2 broken up (inferred) */
+    /* 0x04 */ State m_state;
     /* 0x08 */ UnkMeteorsParams_8021FCE4 m_params;
-    /* Bit 0 (set by the constructor): the next update switches the model's collision on
-     * (EnableCollision); bit 1: the meteor breaks up at the update's final flag check, in the same
-     * update when the update itself sets it (inferred). */
-    /* 0x2C */ BitSet32 m_flags;
+    /* 0x2C */ BitSet32 m_flags; /* Flag bits */
     /* 0x30 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
     /* 0x38 */ boost::shared_ptr<Target> m_target;
     /* 0x40 */ boost::shared_ptr<GadgetModelInfo> m_model;
@@ -86,11 +95,11 @@ CHECK_SIZEOF(Meteors, 0x58);
 
 /* MeteorsTask (class name from RTTI): a task that owns a Meteors through a shared pointer. Its
  * constructor (0x8021E334) creates the Meteors from its arguments; state is the Meteors' initial
- * state (Meteor passes 1, so its fragments move at once). */
+ * state (Meteor passes Meteors::STATE_MOVING, so its fragments move at once). */
 class MeteorsTask : public Task {
   public:
     MeteorsTask(Task *parent, const Vector3 &position, const Angle3 &rotation,
-                const UnkMeteorsParams_8021FCE4 &params, int state);
+                const UnkMeteorsParams_8021FCE4 &params, Meteors::State state);
     virtual ~MeteorsTask();
     virtual void Update(float dt);
 

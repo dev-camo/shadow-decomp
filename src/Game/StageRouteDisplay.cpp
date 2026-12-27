@@ -26,7 +26,7 @@ StageRouteDisplay::StageRouteDisplay(s32 stageNumber)
     : StageBase::Base(StageBase::Kind::RouteDisplay), m_project(0) {
     //! @bug The constructor leaves m_elapsedTime uninitialized (no +0x14 store in USA (GUPE8P)
     //! 0x80352448, Japan (GUPJ8P) 0x80352A24, or PAL (GUPP8P) 0x80353250), and Update reads
-    //! and adds g_gameState.frameTime.play.time to it before state 0 resets it to 0.0f.
+    //! and adds g_gameState.frameTime.play.time to it before STATE_FADE_IN resets it to 0.0f.
     //! Portable builds initialize m_elapsedTime to 0.0f.
 #ifndef SHADOW_MATCHING
     m_elapsedTime = 0.0f;
@@ -130,7 +130,7 @@ StageRouteDisplay::StageRouteDisplay(s32 stageNumber)
 
     NowLoading::Hide();
     FadeIn(TRUE, 0.0f);
-    m_state = 0;
+    m_state = STATE_FADE_IN;
 }
 
 StageRouteDisplay::~StageRouteDisplay() {
@@ -147,7 +147,7 @@ StageBase::EndMode::Id StageRouteDisplay::Update() {
     m_elapsedTime += g_gameState.frameTime.play.time;
     RCPtr<CScene> scene;
     switch (m_state) {
-    case 0:
+    case STATE_FADE_IN:
         if (GetFadeState() == FadeManager::STATE_CLEAR) {
             scene = m_project->GetScene("IconsBG");
             scene->SetSpeed(1.0f);
@@ -156,11 +156,11 @@ StageBase::EndMode::Id StageRouteDisplay::Update() {
             scene = m_project->GetScene("Arrows");
             scene->SetSpeed(1.0f);
             m_elapsedTime = 0.0f;
-            m_state = 1;
+            m_state = STATE_PLAYING;
         }
         break;
 
-    case 1:
+    case STATE_PLAYING:
         scene = m_project->GetScene("Pics");
         if (m_elapsedTime > 2.0f) {
             scene->GetNode("cursor")->SetHidden(0);
@@ -171,13 +171,13 @@ StageBase::EndMode::Id StageRouteDisplay::Update() {
                 scene = m_project->GetScene("Arrows");
                 if (scene->IsPaused()) {
                     FadeOut(FALSE, TRUE, 1.0f);
-                    m_state = 2;
+                    m_state = STATE_FADE_OUT;
                 }
             }
         }
         break;
 
-    case 2:
+    case STATE_FADE_OUT:
         if (GetFadeState() == FadeManager::STATE_COVERED) {
             if (m_project != 0) {
                 delete m_project;
