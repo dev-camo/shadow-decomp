@@ -14,6 +14,15 @@
  * inferred (the virtual methods use Gadget's inferred names). */
 class FallRoad : public Gadget {
   public:
+    /* State values (names inferred from UpdateBody and CT0202FALLROAD00_ANIM.MTN). */
+    enum State {
+        STATE_WAIT = 0,
+        /* Plays motion 0 (shakes the road before it falls) until motion work flag 3 is set. */
+        STATE_SHAKING = 1,
+        STATE_FALLING = 2,
+        STATE_LANDED = 3
+    };
+
     FallRoad(Task *parent, SetAdapter *owner);
     virtual ~FallRoad();
     virtual void UpdateBody(float dt);
@@ -38,7 +47,7 @@ class FallRoad : public Gadget {
     /* 0x30 */ float m_height; /* the parameter "Height": how far above the owner the road starts */
     /* 0x34 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
     /* 0x3C */ GadgetModelInfo *m_model;
-    /* 0x40 */ s32 m_state;        /* 0 waiting, 1 motion, 2 falling, 3 landed (inferred) */
+    /* 0x40 */ State m_state;
     /* 0x44 */ u8 m_comId;         /* the owner's com id (SetAdapter::GetComId) */
     /* 0x48 */ Vector3 m_position; /* the falling position */
     /* 0x54 */ Vector3 m_velocity;

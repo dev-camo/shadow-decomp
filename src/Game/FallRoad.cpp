@@ -48,9 +48,9 @@ FallRoad::FallRoad(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     UpdateModelMatrix();
 
     if (m_height == 0.0f) {
-        m_state = 3;
+        m_state = STATE_LANDED;
     } else {
-        m_state = 0;
+        m_state = STATE_WAIT;
     }
     m_bounce = 0.0f;
     m_prevBounce = 0.0f;
@@ -69,14 +69,14 @@ void FallRoad::UpdateBody(float dt) {
     }
 
     switch (m_state) {
-    case 0:
+    case STATE_WAIT:
         if (SwitchManager::Instance()->GetState(m_comId) == 1) {
             m_model->RequestMotion(0);
-            m_state = 1;
+            m_state = STATE_SHAKING;
         }
         break;
 
-    case 1: {
+    case STATE_SHAKING: {
         boost::weak_ptr<_stMtnPlayWork> motion = m_model->GetMotionPlayWork(0);
 
         if (!motion.expired()) {
@@ -84,19 +84,19 @@ void FallRoad::UpdateBody(float dt) {
             _stMtnPlayWork *work = motion.lock().get();
 
             if (stMtnControlWorkFlag(work, 0, 3, ST_MTN_FLAG_CTRL_READ)) {
-                m_state = 2;
+                m_state = STATE_FALLING;
             }
         }
         break;
     }
 
-    case 2: {
+    case STATE_FALLING: {
         Vector3 acceleration(0.0f, -320.0f, 0.0f);
 
         IntegrateMotion(&m_position, &m_velocity, &acceleration, 1.0f, dt);
         if (m_position.y <= m_charInfo->m_position.y) {
             m_position.y = m_charInfo->m_position.y;
-            m_state = 3;
+            m_state = STATE_LANDED;
             m_bounce = -5.0f;
 
             m_particleCtrl = CreateGadgetParticleCtrl();
@@ -112,7 +112,7 @@ void FallRoad::UpdateBody(float dt) {
         break;
     }
 
-    case 3: {
+    case STATE_LANDED: {
         /* A damped oscillation of the model's height offset (behaviour inferred). */
         const float delta = m_bounce - m_prevBounce;
         const float nextBounce = 0.8f * delta + (-0.2f) * m_bounce;

@@ -45,7 +45,7 @@ BreakRoad::BreakRoad(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
 
     ReadOwner(m_owner);
     UpdateModelMatrix();
-    m_state = 0;
+    m_state = STATE_WAIT;
     m_timer = 0.0f;
 }
 
@@ -62,36 +62,36 @@ void BreakRoad::UpdateBody(float dt) {
     }
 
     switch (m_state) {
-    case 0:
+    case STATE_WAIT:
         if (SwitchManager::Instance()->GetState(m_comId) == 1) {
             m_model->DeleteAllModels();
             m_model->CreateModel(m_modelType, 0);
             m_model->SetupMotion(m_modelType);
             m_model->RequestMotion(m_modelType);
-            m_state = 1;
+            m_state = STATE_START_BREAK;
         }
         break;
 
-    case 1: {
+    case STATE_START_BREAK: {
         m_particleCtrl = CreateGadgetParticleCtrl();
         WeakGadgetParticleCtrl weakParticleCtrl;
         weakParticleCtrl.ptr = m_particleCtrl;
         m_model->ForAllParts(AddPartToParticleCtrl, &weakParticleCtrl);
         m_particleCtrl->Play(-1);
-        m_state = 2;
+        m_state = STATE_BREAKING;
         AudioManager::Instance()->Play(0x7154, 0, 0);
         break;
     }
 
-    case 2:
+    case STATE_BREAKING:
         m_timer += dt;
         if (m_timer >= 0.5f) {
             m_model->DisableAllCollisionSettings();
-            m_state = 3;
+            m_state = STATE_WAIT_MOTION_END;
         }
         break;
 
-    case 3: {
+    case STATE_WAIT_MOTION_END: {
         boost::weak_ptr<_stMtnPlayWork> motion = m_model->GetMotionPlayWork(m_modelType);
 
         if (!motion.expired()) {
@@ -168,7 +168,7 @@ void BreakRoad::OnDamage(AttackCallbackParam &param) {
 
     param.m_result = ATTACK_RESULT_DESTROYED;
     m_model->RequestMotion(m_modelType);
-    m_state = 2;
+    m_state = STATE_BREAKING;
 }
 
 void BreakRoad::Initialize() {

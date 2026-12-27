@@ -51,7 +51,7 @@ GunBuilding::GunBuilding(Task *parent, SetAdapter *owner) : Gadget(parent, owner
                                AttackCallback(boost::bind(&GunBuilding::OnDamage, this, _1)));
 
     UpdateModelMatrix();
-    m_state = 0;
+    m_state = STATE_INTACT;
     m_hitDelay = 0.0f;
     m_health = 10.0f;
     SwitchManager::Instance()->SetState(m_comId, 1);
@@ -75,20 +75,20 @@ void GunBuilding::UpdateBody(float dt) {
     }
 
     switch (m_state) {
-    case 0:
+    case STATE_INTACT:
         break;
 
-    case 1:
+    case STATE_BREAKING:
         ShowBreakEffect();
         m_model->DisableAllCollisionSettings();
         m_model->DeleteAllModels();
         m_model->CreateModel(1, 0);
         m_model->EnableCollisionSetting(1, boost::weak_ptr<CharInfo>(m_charInfo));
         fn_8034DE08(8, &m_charInfo->m_position, -2);
-        m_state = 2;
+        m_state = STATE_BROKEN;
         break;
 
-    case 2:
+    case STATE_BROKEN:
         if (m_probe.get() != 0) {
             m_probe.reset();
         }
@@ -132,7 +132,7 @@ void GunBuilding::OnDamage(AttackCallbackParam &param) {
     m_hitDelay = 0.05f;
     if (m_health <= 0.0f) {
         param.m_result = ATTACK_RESULT_DESTROYED;
-        m_state = 1;
+        m_state = STATE_BREAKING;
         m_target.reset();
         SwitchManager::Instance()->SetState(m_comId, 0);
     } else {

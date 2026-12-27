@@ -24,6 +24,16 @@ CHECK_SIZEOF(BombingWallParams, 0x8);
  * are inferred. */
 class BombingWall : public Gadget {
   public:
+    /* State values (names inferred from UpdateBody and OnDamage). */
+    enum State {
+        STATE_INTACT = 0,
+        /* Set by an accepted explosion attack in OnDamage; breaks the wall on the next update. */
+        STATE_BREAK_BY_ATTACK = 1,
+        /* Set in UpdateBody when the switch is on or a player enters range (type 0); breaks the
+         * wall on the next update. */
+        STATE_BREAK_BY_TRIGGER = 2
+    };
+
     BombingWall(Task *parent, SetAdapter *owner);
     virtual ~BombingWall();
     virtual void UpdateBody(float dt);
@@ -50,9 +60,7 @@ class BombingWall : public Gadget {
 
     static const char *s_name;
 
-    /* 0 standing; 1 (set by an accepted attack) and 2 (set by the switch or a character in range)
-     * both break the wall in the next update (inferred from UpdateBody and OnDamage). */
-    /* 0x30 */ s32 m_state;
+    /* 0x30 */ State m_state;
     /* 0x34 */ BombingWallParams m_params;
     /* 0x3C */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
     /* 0x44 */ boost::shared_ptr<GadgetModelInfo> m_model;

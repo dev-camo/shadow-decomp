@@ -13,6 +13,18 @@
  * inferred (the virtual methods use Gadget's inferred names). */
 class BreakRoad : public Gadget {
   public:
+    /* State values (names inferred from UpdateBody and OnDamage). */
+    enum State {
+        STATE_WAIT = 0,
+        /* Switch started the animated fall model and motion; next update starts particles and
+         * sound. */
+        STATE_START_BREAK = 1,
+        /* Breaking; counts m_timer to 0.5 s before disabling collision. */
+        STATE_BREAKING = 2,
+        /* Waiting for the fall motion's work flag 3 before deactivating and finishing. */
+        STATE_WAIT_MOTION_END = 3
+    };
+
     BreakRoad(Task *parent, SetAdapter *owner);
     virtual ~BreakRoad();
     virtual void UpdateBody(float dt);
@@ -44,15 +56,13 @@ class BreakRoad : public Gadget {
      * for null; the constructor, the state code in UpdateBody and OnDamage assume the allocation
      * succeeded. */
     /* 0x3C */ GadgetModelInfo *m_model;
-    /* 0 waiting for the switch, 1 motion started by the switch, 2 breaking, 3 waiting for the
-     * motion to end (inferred) */
-    /* 0x40 */ s32 m_state;
+    /* 0x40 */ State m_state;
     /* 0x44 */ u8 m_comId;      /* the owner's com id (SetAdapter::GetComId) */
-    /* 0x48 */ float m_timer;   /* the time spent in state 2 */
+    /* 0x48 */ float m_timer;   /* the time spent in STATE_BREAKING */
     /* 0x4C */ int m_modelType; /* the road type the model was set up for */
-    /* Created in state 1, after the switch starts the motion; an accepted attack skips state 1 and
-     * leaves it unset. Used without a null test (CreateGadgetParticleCtrl is assumed to
-     * succeed). */
+    /* Created in STATE_START_BREAK, after the switch starts the motion; an accepted attack skips
+     * STATE_START_BREAK and leaves it unset. Used without a null test (CreateGadgetParticleCtrl is
+     * assumed to succeed). */
     /* 0x50 */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> m_particleCtrl;
 };
 CHECK_SIZEOF(BreakRoad, 0x58);

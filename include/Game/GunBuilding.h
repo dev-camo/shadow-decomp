@@ -14,6 +14,15 @@
  * inferred (the virtual methods use Gadget's inferred names). */
 class GunBuilding : public Gadget {
   public:
+    /* State values (names inferred from UpdateBody and OnDamage). */
+    enum State {
+        STATE_INTACT = 0,
+        /* Health reached zero in OnDamage; next update shows the break effect and swaps to the
+         * ruined model. */
+        STATE_BREAKING = 1,
+        STATE_BROKEN = 2
+    };
+
     GunBuilding(Task *parent, SetAdapter *owner);
     virtual ~GunBuilding();
     virtual void UpdateBody(float dt);
@@ -44,8 +53,7 @@ class GunBuilding : public Gadget {
      * UpdateBody test it for null; the constructor and the break in UpdateBody assume the
      * allocation succeeded. */
     /* 0x38 */ GadgetModelInfo *m_model;
-    /* 0 standing, 1 broken by an attack, 2 broken (inferred) */
-    /* 0x3C */ s32 m_state;
+    /* 0x3C */ State m_state;
     /* 0x40 */ u8 m_comId; /* the owner's com id (SetAdapter::GetComId) */
     /* 0x44 */ float m_health;
     /* 0x48 */ float m_hitDelay; /* the time left before the next hit counts */
