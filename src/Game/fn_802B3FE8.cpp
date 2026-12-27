@@ -33,8 +33,8 @@ void PlayBulletHitEffect(int kind, const UnkResult_80051B58 &hit) {
         }
 
         if (effect >= 0) {
-            fn_8005E32C(hit.field_0x0, hit.field_0xC, effect,
-                        boost::weak_ptr<CharInfo>(g_noCharInfo));
+            Weapon::PlayEffect(hit.field_0x0, hit.field_0xC, effect,
+                               boost::weak_ptr<CharInfo>(g_noCharInfo));
         }
     }
 }

@@ -28,21 +28,11 @@ class AntiAircraftRifle : public WeaponGunBase {
     virtual void fn_8005CFF0(const Vector3 *position, const UnkRotation3 *rotation);
     /* Forwards field_0x1C unchecked after construction; requires a live model. */
     virtual void Update(float dt);
-    /* Fires a bullet of the kind m_kind from frame 0, plays shot effects at frame 0 (without an
-     * owner) and effect 0xDE at frame 1 (falling back to frame 0 when index 1 is out of range), and
-     * advances shot state. Requires a live field_0x1C model with usable frame-0 storage and the
-     * PlayShotEffects preconditions. When m_owner is live, fn_8005E418 makes the scale of its
-     * CharInfo::m_frameTime the time-scale source of effect 0xDE and releases the owner lock before
-     * returning; that storage must remain valid while the effect is updated (an expired owner falls
-     * back to global storage). */
+    /* Fires a bullet of the kind m_kind from the model's frame 0, plays the shot effects there
+     * (without an owner) and effect 0xDE at frame 1, and advances the shot state. */
     virtual float Shoot(const Vector3 &arg);
-    /* Fires a targeted bullet of the kind m_kind from frame 0, plays shot effects at frame 0
-     * (without an owner) and effect 0xDE at frame 1 (falling back to frame 0 when index 1 is out of
-     * range), and advances shot state. Requires a live field_0x1C model with usable frame-0 storage
-     * and the PlayShotEffects preconditions. When m_owner is live, fn_8005E418 makes the scale of
-     * its CharInfo::m_frameTime the time-scale source of effect 0xDE and releases the owner lock
-     * before returning; that storage must remain valid while the effect is updated (an expired
-     * owner falls back to global storage). */
+    /* Fires a targeted bullet of the kind m_kind from the model's frame 0, plays the shot effects
+     * there (without an owner) and effect 0xDE at frame 1, and advances the shot state. */
     virtual float ShootAt(const Vector3 &arg, const Vector3 &target);
 
     static WeaponBase *Create(const boost::weak_ptr<CharInfo> &owner);
@@ -50,11 +40,7 @@ class AntiAircraftRifle : public WeaponGunBase {
     static void Finalize();
     static void Initialize();
 
-    /* Plays sound 0x200B at matrix's translation (requiring a non-null matrix and a live sound
-     * manager from AudioManager::Instance()) and spawns effect 0x158 at matrix through fn_8005E418.
-     * When owner is live, fn_8005E418 makes the scale of its CharInfo::m_frameTime the time-scale
-     * source of the effect and releases the owner lock before returning; that storage must remain
-     * valid while the effect is updated (an expired owner falls back to global storage). */
+    /* Plays the sound and the effect of a shot at matrix, which must not be null. */
     static void PlayShotEffects(const Matrix34 *matrix, const boost::weak_ptr<CharInfo> &owner);
     /* Calls PlayShotEffects without an owner (same matrix and sound-manager preconditions). */
     static void PlayShotEffectsAt(const Matrix34 *matrix);
@@ -104,7 +90,7 @@ void AntiAircraftRifle::Update(float dt) {
 float AntiAircraftRifle::Shoot(const Vector3 &arg) {
     fn_80051C34(m_kind, fn_80069424(this, field_0x1C->GetFrameMatrix(0), arg));
     PlayShotEffects(field_0x1C->GetFrameMatrix(0), g_noCharInfo);
-    fn_8005E418(field_0x1C->GetFrameMatrix(1), 0xDE, m_owner);
+    PlayEffect(field_0x1C->GetFrameMatrix(1), 0xDE, m_owner);
     fn_8005EB94(1);
     return 1.0f / 6.0f;
 }
@@ -112,7 +98,7 @@ float AntiAircraftRifle::Shoot(const Vector3 &arg) {
 float AntiAircraftRifle::ShootAt(const Vector3 &arg, const Vector3 &target) {
     fn_80051C34(m_kind, fn_80069298(this, field_0x1C->GetFrameMatrix(0), arg, target));
     PlayShotEffects(field_0x1C->GetFrameMatrix(0), g_noCharInfo);
-    fn_8005E418(field_0x1C->GetFrameMatrix(1), 0xDE, m_owner);
+    PlayEffect(field_0x1C->GetFrameMatrix(1), 0xDE, m_owner);
     fn_8005EB94(1);
     return 1.0f / 6.0f;
 }
@@ -121,7 +107,7 @@ void AntiAircraftRifle::PlayShotEffects(const Matrix34 *matrix,
                                         const boost::weak_ptr<CharInfo> &owner) {
     Vector3 position = GetTranslation(matrix);
     AudioManager::Instance()->Play(0x200B, &position, 0, SE_OPTION_POSITION, 0, 0);
-    fn_8005E418(matrix, 0x158, owner);
+    PlayEffect(matrix, 0x158, owner);
 }
 
 void AntiAircraftRifle::Initialize() {

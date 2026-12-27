@@ -103,33 +103,33 @@ void BulletGun::Cleanup() {
 void BulletGun::OnHit(const UnkResult_80051B58 &hit) {
     switch (m_hitKind) {
     case 0:
-        fn_8005E32C(hit.field_0x0, hit.field_0xC, 0xD7, m_owner);
-        fn_8005E32C(hit.field_0x0, hit.field_0xC, 0xD8, m_owner);
+        PlayEffect(hit.field_0x0, hit.field_0xC, 0xD7, m_owner);
+        PlayEffect(hit.field_0x0, hit.field_0xC, 0xD8, m_owner);
         PlayBulletHitEffect(1, hit);
         break;
     case 1:
-        fn_8005E32C(hit.field_0x0, hit.field_0xC, 0xDD, m_owner);
+        PlayEffect(hit.field_0x0, hit.field_0xC, 0xDD, m_owner);
         PlayBulletHitEffect(2, hit);
         break;
     case 2:
-        fn_8005E32C(hit.field_0x0, hit.field_0xC, 0xD7, m_owner);
-        fn_8005E32C(hit.field_0x0, hit.field_0xC, 0xD8, m_owner);
+        PlayEffect(hit.field_0x0, hit.field_0xC, 0xD7, m_owner);
+        PlayEffect(hit.field_0x0, hit.field_0xC, 0xD8, m_owner);
         PlayBulletHitEffect(1, hit);
         break;
     case 3:
         CannonBomb::Create(this, 6, m_attack);
         break;
     case 4:
-        fn_8005E32C(hit.field_0x0, hit.field_0xC, 0x286, m_owner);
+        PlayEffect(hit.field_0x0, hit.field_0xC, 0x286, m_owner);
         break;
     case 5:
-        fn_8005E32C(hit.field_0x0, hit.field_0xC, 0x2FE, m_owner);
+        PlayEffect(hit.field_0x0, hit.field_0xC, 0x2FE, m_owner);
         break;
     case 6:
-        fn_8005E32C(hit.field_0x0, hit.field_0xC, 0x305, m_owner);
+        PlayEffect(hit.field_0x0, hit.field_0xC, 0x305, m_owner);
         break;
     case 7:
-        fn_8005E32C(hit.field_0x0, hit.field_0xC, 0x279, m_owner);
+        PlayEffect(hit.field_0x0, hit.field_0xC, 0x279, m_owner);
         PlayBulletHitEffect(1, hit);
         break;
     }
@@ -159,7 +159,7 @@ void BulletGun::OnHitAfter(AttackCallbackParam &param) {
 
 void BulletGun::StartEffect(int effectId) {
     if (effectId >= 0) {
-        m_effect = fn_8005E32C(m_motion.position, m_motion.velocity, effectId, m_owner);
+        m_effect = PlayEffect(m_motion.position, m_motion.velocity, effectId, m_owner);
     }
     UpdateEffect();
 }

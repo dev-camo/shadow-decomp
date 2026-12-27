@@ -39,12 +39,7 @@ class LightShot : public WeaponGunBase {
     static void Finalize();
     static void Initialize();
 
-    /* Plays sound 0x200F at frame 0 (requiring a live sound manager from AudioManager::Instance())
-     * and spawns effect 0x15E at frame 0 through fn_8005E418. Requires a live field_0x1C model with
-     * usable frame-0 storage (field_0x1C->GetFrameMatrix(0) is dereferenced by GetTranslation).
-     * When m_owner is live, fn_8005E418 makes the scale of its CharInfo::m_frameTime the time-scale
-     * source of the effect and releases the owner lock before returning; that storage must remain
-     * valid while the effect is updated (an expired owner falls back to global storage). */
+    /* Plays the sound and the effect of a shot at the model's frame 0. */
     void PlayShotEffects();
 
     static const char *s_name;
@@ -114,7 +109,7 @@ void LightShot::PlayShotEffects() {
     Vector3 position = GetTranslation(matrix);
 
     AudioManager::Instance()->Play(0x200F, &position, 0, SE_OPTION_POSITION, 0, 0);
-    fn_8005E418(field_0x1C->GetFrameMatrix(0), 0x15E, m_owner);
+    PlayEffect(field_0x1C->GetFrameMatrix(0), 0x15E, m_owner);
 }
 
 void LightShot::Initialize() {

@@ -40,8 +40,7 @@ class HeavyShot : public WeaponGunBase {
     static void Finalize();
     static void Initialize();
 
-    /* Passes sound 0x2012 at the position of the model's frame 0 to AudioManager::Play and creates
-     * effect 0x287 at that frame's matrix with fn_8005E418. */
+    /* Plays the sound and the effect of a shot at the model's frame 0. */
     void PlayShotEffects();
 
     static const char *s_name;
@@ -110,7 +109,7 @@ void HeavyShot::PlayShotEffects() {
     Vector3 position = GetTranslation(matrix);
 
     AudioManager::Instance()->Play(0x2012, &position, 0, SE_OPTION_POSITION, 0, 0);
-    fn_8005E418(field_0x1C->GetFrameMatrix(0), 0x287, m_owner);
+    PlayEffect(field_0x1C->GetFrameMatrix(0), 0x287, m_owner);
 }
 
 void HeavyShot::Initialize() {

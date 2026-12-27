@@ -53,7 +53,7 @@ class Homing : public BulletBase {
     /* Plays the hit effect (0xED) and, when the kind's sound id is non-negative, the hit sound
      * (name inferred). */
     void OnHit(const UnkResult_80051B58 &hit);
-    /* Launches the homing trail effect via fn_8005E374 (name inferred). */
+    /* Plays the trail effect effectId of launcher (name inferred). */
     void StartEffect(EffectLauncherIndex launcher, int effectId);
     /* Clears ELEMENT_ACTIVE on m_effect and resets it when live (name inferred). */
     void StopEffect();

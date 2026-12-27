@@ -42,9 +42,9 @@ class WeaponCannonBase : public WeaponBase {
     /* Returns the result of fn_80051AF0 for m_kind, parameters built the same way and 2.0. */
     virtual UnkResult_80051B58 fn_8005E014();
     /* Pure in this class; fn_8005E07C calls it after requesting the shot. The heal cannon's
-     * requests a sound at the position of the model's frame 0; the six other implementations
-     * found in USA (GUPE8P) (0x8005D308, 0x8005D5C0, 0x8005D838, 0x8005EAD0, 0x80069008 and
-     * 0x801F3D8C) also create effects with fn_8005E418 (name inferred from them). */
+     * requests a sound at the position of the model's frame 0; the six other implementations found
+     * in USA (GUPE8P) (0x8005D308, 0x8005D5C0, 0x8005D838, 0x8005EAD0, 0x80069008 and 0x801F3D8C)
+     * also play effects (name inferred from them). */
     virtual void PlayShotEffects() = 0;
 
     /* Returns field_0x38.

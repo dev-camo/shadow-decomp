@@ -10,11 +10,6 @@
  *   reads or binds it. StartVacuum passes &m_muzzlePos to PlayLoopFollowing, which borrows it for
  *   the looping sound until m_soundHandle.Stop() removes the handle (called by StopVacuum,
  *   StartVacuum before re-binding, and ~VacuumPod).
- * - OnEndVacuumObject and PlayShootEffects require a live sound manager from
- *   AudioManager::Instance().
- * - StartEffect and PlayShootEffects pass m_owner to fn_8005E468 / fn_8005E418, whose time-scale
- * storage is the scale of the locked owner's m_frameTime (or
- *   g_gameState.frameTime.play.scale when expired).
  * - In Update, a non-expired targetWeak from FindVacuumTarget must not expire before lock(), and
  *   any non-null value locked from WeaponBase::field_0x4 must point to a Weapon::WeaponVacuumBase
  *   (static_pointer_cast does not check the type; an empty pointer is passed on as empty).
@@ -233,7 +228,7 @@ const Matrix34 *VacuumPod::GetMuzzleMatrix() {
 }
 
 void VacuumPod::StartEffect() {
-    m_effect = fn_8005E468(field_0x1C->GetFrameMatrix(0), 0x13E, m_owner);
+    m_effect = PlayEffectFollowing(field_0x1C->GetFrameMatrix(0), 0x13E, m_owner);
     if (m_hidden && !m_effect.expired()) {
         m_effect.lock()->SetFlags(Effect::System::ELEMENT_HIDDEN);
     }
@@ -248,7 +243,7 @@ void VacuumPod::StopEffect() {
 
 void VacuumPod::PlayShootEffects() {
     field_0x1C->fn_80063258(1);
-    fn_8005E418(field_0x1C->GetFrameMatrix(0), 0x141, m_owner);
+    PlayEffect(field_0x1C->GetFrameMatrix(0), 0x141, m_owner);
     AudioManager::Instance()->Play(0x2027, &m_muzzlePos, 0, SE_OPTION_POSITION);
 }
 

@@ -37,8 +37,7 @@ class ShadowRifle : public Weapon::WeaponGunBase {
     static Weapon::WeaponBase *Create(const boost::weak_ptr<CharInfo> &owner);
     static Weapon::Item *CreateItem();
 
-    /* Passes sound 0xE030 at the position of the model's frame 0 to AudioManager::Play and creates
-     * effect 0x27D at that frame's matrix with fn_8005E418. */
+    /* Plays the sound and the effect of a shot at the model's frame 0. */
     void PlayShotEffects();
 
     static const char *s_name;
@@ -111,7 +110,7 @@ void ShadowRifle::PlayShotEffects() {
     Vector3 position = GetTranslation(matrix);
 
     AudioManager::Instance()->Play(0xE030, &position, 0, SE_OPTION_POSITION, 0, 0);
-    fn_8005E418(field_0x1C->GetFrameMatrix(0), 0x27D, m_owner);
+    Weapon::PlayEffect(field_0x1C->GetFrameMatrix(0), 0x27D, m_owner);
 }
 
 } // namespace

@@ -39,15 +39,7 @@ class AutoRifle : public WeaponGunBase {
     static void Finalize();
     static void Initialize();
 
-    /* Plays sound 0x200A at frame 0 (requiring a live sound manager from AudioManager::Instance())
-     * and spawns effects 0x152 (at frame 0) and 0xD0 (at frame 1, falling back to frame 0 when
-     * index 1 is out of range) through fn_8005E418. Requires a live field_0x1C model with usable
-     * frame-0 storage (field_0x1C->GetFrameMatrix(0) is dereferenced by GetTranslation, and
-     * field_0x1C->GetFrameMatrix(1) returns frame 0's matrix when the model has fewer than two
-     * frames). When m_owner is live, fn_8005E418 makes the scale of its CharInfo::m_frameTime the
-     * time-scale source of each effect and releases the owner lock before returning; that storage
-     * must remain valid while the effects are updated (an expired owner falls back to global
-     * storage). */
+    /* Plays the sound and the effects of a shot at the model's frames. */
     void PlayShotEffects();
 
     static const char *s_name;
@@ -111,8 +103,8 @@ void AutoRifle::PlayShotEffects() {
     Vector3 position = GetTranslation(matrix);
 
     AudioManager::Instance()->Play(0x200A, &position, 0, SE_OPTION_POSITION, 0, 0);
-    fn_8005E418(field_0x1C->GetFrameMatrix(0), 0x152, m_owner);
-    fn_8005E418(field_0x1C->GetFrameMatrix(1), 0xD0, m_owner);
+    PlayEffect(field_0x1C->GetFrameMatrix(0), 0x152, m_owner);
+    PlayEffect(field_0x1C->GetFrameMatrix(1), 0xD0, m_owner);
 }
 
 void AutoRifle::Initialize() {

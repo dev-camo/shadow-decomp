@@ -48,15 +48,7 @@ class AntiTankMissile : public WeaponLockonBase {
     static void Finalize();
     static void Initialize();
 
-    /* Plays sound 0x201E at frame 0 (requiring a live sound manager from AudioManager::Instance())
-     * and spawns effects 0x166 (at frame 2, falling back to frame 0 when index 2 is out of range)
-     * and 0x169 (at frame 0) through fn_8005E418. Requires a live field_0x1C model with usable
-     * frame-0 storage (field_0x1C->GetFrameMatrix(0) is dereferenced by GetTranslation, and
-     * field_0x1C->GetFrameMatrix(2) returns frame 0's matrix when the model has fewer than three
-     * frames). When m_owner is live, fn_8005E418 makes the scale of its CharInfo::m_frameTime the
-     * time-scale source of each effect and releases the owner lock before returning; that storage
-     * must remain valid while the effects are updated (an expired owner falls back to global
-     * storage). */
+    /* Plays the sound and the effects of a shot at the model's frames. */
     void PlayShotEffects();
 
     static const char *s_name;
@@ -135,8 +127,8 @@ void AntiTankMissile::PlayShotEffects() {
     Vector3 position = GetTranslation(matrix);
 
     AudioManager::Instance()->Play(0x201E, &position, 0, SE_OPTION_POSITION, 0, 0);
-    fn_8005E418(field_0x1C->GetFrameMatrix(2), 0x166, m_owner);
-    fn_8005E418(field_0x1C->GetFrameMatrix(0), 0x169, m_owner);
+    PlayEffect(field_0x1C->GetFrameMatrix(2), 0x166, m_owner);
+    PlayEffect(field_0x1C->GetFrameMatrix(0), 0x169, m_owner);
 }
 
 WeaponBase *AntiTankMissile::Create(const boost::weak_ptr<CharInfo> &owner) {

@@ -62,11 +62,11 @@ void Ring::Update(float dt) {
 }
 
 void Ring::PlayHitEffect() {
-    fn_8005E32C(m_motion.position, -m_motion.velocity.Normalized(), 0x126, m_owner);
+    PlayEffect(m_motion.position, -m_motion.velocity.Normalized(), 0x126, m_owner);
 }
 
 void Ring::StartEffect(int effectId) {
-    m_effect = fn_8005E32C(m_motion.position, m_motion.velocity, effectId, m_owner);
+    m_effect = PlayEffect(m_motion.position, m_motion.velocity, effectId, m_owner);
 }
 
 void Ring::StopEffect() {

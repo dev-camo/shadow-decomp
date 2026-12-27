@@ -23,12 +23,7 @@ class Grenade : public WeaponCannonBase {
   public:
     Grenade(const boost::weak_ptr<CharInfo> &owner);
     virtual ~Grenade();
-    /* Plays sound 0x2013 at frame 0 (requiring a live sound manager from AudioManager::Instance())
-     * and spawns effect 0xF2 at frame 0 through fn_8005E418. Requires a live field_0x1C model with
-     * usable frame-0 storage (field_0x1C->GetFrameMatrix(0) is dereferenced by GetTranslation).
-     * When m_owner is live, fn_8005E418 makes the scale of its CharInfo::m_frameTime the time-scale
-     * source of the effect and releases the owner lock before returning; that storage must remain
-     * valid while the effect is updated (an expired owner falls back to global storage). */
+    /* Plays the sound and the effect of a shot at the model's frame 0. */
     virtual void PlayShotEffects();
 
     static WeaponBase *Create(const boost::weak_ptr<CharInfo> &owner);
@@ -67,7 +62,7 @@ void Grenade::PlayShotEffects() {
     Vector3 position = GetTranslation(matrix);
 
     AudioManager::Instance()->Play(0x2013, &position, 0, SE_OPTION_POSITION, 0, 0);
-    fn_8005E418(field_0x1C->GetFrameMatrix(0), 0xF2, m_owner);
+    PlayEffect(field_0x1C->GetFrameMatrix(0), 0xF2, m_owner);
 }
 
 void Grenade::Initialize() {

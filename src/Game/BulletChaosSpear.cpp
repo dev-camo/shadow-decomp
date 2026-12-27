@@ -106,7 +106,7 @@ namespace ChaosSpear {
 
 void ChaosSpear::PlayHitEffect(const UnkResult_80051B58 &hit) {
     m_launcher->LaunchAtDirection(&hit.field_0x0, &hit.field_0xC, m_fullCharge ? 0x13 : 0x2AB,
-                                  fn_8005E4B8(m_owner));
+                                  GetTimeScaleSource(m_owner));
 }
 
 void ChaosSpear::StartEffect() {
@@ -120,7 +120,7 @@ void ChaosSpear::StartEffect() {
         id = 3;
     }
 
-    m_effect = m_launcher->Launch(id, fn_8005E4B8(m_owner));
+    m_effect = m_launcher->Launch(id, GetTimeScaleSource(m_owner));
     UpdateEffectMatrix();
 }
 
