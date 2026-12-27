@@ -19,6 +19,10 @@ namespace BDTrue {
 
 class BDTrue : public Gadget {
   public:
+    /* m_state values (names inferred): STATE_START after construction or a reset, STATE_RUN while
+     * active, STATE_END never set here (present in the original compare tree). */
+    enum State { STATE_START, STATE_RUN, STATE_END };
+
     BDTrue(Task *parent, SetAdapter *owner);
     virtual ~BDTrue();
     virtual void UpdateBody(float dt);
@@ -42,7 +46,7 @@ class BDTrue : public Gadget {
     /* 0x30 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
     /* 0x38 */ boost::shared_ptr<GadgetModelInfo> m_model;
     /* 0x40 */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> m_particleCtrl;
-    /* 0x48 */ s32 m_state; /* 0 until the first update after construction or a reset (inferred) */
+    /* 0x48 */ State m_state; /* STATE_START until first update after construction or a reset */
     /* 0x4C */ u32 field_0x4C;
 };
 CHECK_SIZEOF(BDTrue, 0x50);
@@ -81,14 +85,14 @@ void BDTrue::UpdateBody(float dt) {
         m_particleCtrl->Update(dt);
     }
 
-    /* The original's compare tree needs the labels 1 and 2 beside 0 (other label sets compile
-     * differently); states 1 and 2 do nothing here. */
+    /* The original's compare tree needs the labels STATE_RUN and STATE_END beside STATE_START
+     * (other label sets compile differently); STATE_RUN and STATE_END do nothing here. */
     switch (m_state) {
-    case 0:
-        m_state = 1;
+    case STATE_START:
+        m_state = STATE_RUN;
         break;
-    case 1:
-    case 2:
+    case STATE_RUN:
+    case STATE_END:
         break;
     }
 
@@ -106,7 +110,7 @@ void BDTrue::ResetFromOwner(SetAdapter *owner) {
 void BDTrue::CopyFromOwner(SetAdapter *owner) {
     owner->GetPosition(&m_charInfo->m_position);
     owner->GetRotation(&m_charInfo->m_rotation);
-    m_state = 0;
+    m_state = STATE_START;
 }
 
 void BDTrue::UpdateModelMatrix() {

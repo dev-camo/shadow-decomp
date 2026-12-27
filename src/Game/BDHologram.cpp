@@ -40,6 +40,11 @@ namespace BDHologram {
 
 class BDHologram : public Gadget {
   public:
+    /* m_state values (names inferred): STATE_START after construction or a reset, STATE_WAIT while
+     * waiting for the camera to come within the trigger distance, STATE_TRIGGERED once
+     * triggered. */
+    enum State { STATE_START, STATE_WAIT, STATE_TRIGGERED };
+
     BDHologram(Task *parent, SetAdapter *owner);
     virtual ~BDHologram();
     virtual void UpdateBody(float dt);
@@ -63,7 +68,7 @@ class BDHologram : public Gadget {
     /* 0x30 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
     /* 0x38 */ boost::shared_ptr<GadgetModelInfo> m_model;
     /* 0x40 */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> m_particleCtrl;
-    /* 0x48 */ s32 m_state; /* 0 until the first update after construction or a reset (inferred) */
+    /* 0x48 */ State m_state; /* STATE_START until first update after construction or a reset */
     /* 0x4C */ BDHologramParams m_params;
     /* 0x54 */ u32 field_0x54; /* in the allocation size (0x58); no code here touches it */
 };
@@ -101,13 +106,11 @@ void BDHologram::UpdateBody(float dt) {
         m_particleCtrl->Update(dt);
     }
 
-    /* States: 0 after construction or a reset, 1 while waiting for the camera to come within the
-     * distance, 2 once triggered (inferred). */
     switch (m_state) {
-    case 0:
-        m_state = 1;
+    case STATE_START:
+        m_state = STATE_WAIT;
         break;
-    case 1: {
+    case STATE_WAIT: {
         float triggerDistanceSquared = m_params.distance * m_params.distance;
 
         const Vector3 &camera = UnkManager_80009548::Instance()->GetStart(0);
@@ -121,7 +124,7 @@ void BDHologram::UpdateBody(float dt) {
             if (m_particleCtrl.get() != 0) {
                 m_particleCtrl.reset();
             }
-            m_state = 2;
+            m_state = STATE_TRIGGERED;
 
             int arg2 = fn_801FAAC4(MissionManager::Instance()->m_selected);
             if (arg2 != -1) {
@@ -134,7 +137,7 @@ void BDHologram::UpdateBody(float dt) {
         }
         break;
     }
-    case 2:
+    case STATE_TRIGGERED:
         break;
     }
 }
@@ -148,7 +151,7 @@ void BDHologram::CopyFromOwner(SetAdapter *owner) {
     owner->GetPosition(&m_charInfo->m_position);
     owner->GetRotation(&m_charInfo->m_rotation);
     owner->GetParams(&m_params, sizeof(m_params));
-    m_state = 0;
+    m_state = STATE_START;
 }
 
 void BDHologram::UpdateModelMatrix() {

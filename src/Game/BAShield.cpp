@@ -38,45 +38,43 @@ void BAShield::UpdateBody(float dt) {
         m_particleCtrl->Update(dt);
     }
 
-    /* States: 0 after construction or a reset, 1 while following the switch, 2 as the sibling
-     * BDHologram gadget sets it (never set here) (inferred). */
     switch (m_state) {
-    case 0:
-        m_state = 1;
+    case STATE_START:
+        m_state = STATE_RUN;
         break;
-    case 1:
+    case STATE_RUN:
         /* The original has its own copy of the flag and sound blocks in each branch. */
         if (m_type == 0) {
             if (BASwitch::IsSwitchOn(m_comId)) {
-                if (!m_flags.Test(0)) {
+                if (!m_flags.Test(FLAG_OFF)) {
                     TurnOff();
-                    m_flags.Set(0);
+                    m_flags.Set(FLAG_OFF);
                 }
             } else {
-                if (m_flags.Test(0)) {
+                if (m_flags.Test(FLAG_OFF)) {
                     TurnOn();
-                    m_flags.Reset(0);
+                    m_flags.Reset(FLAG_OFF);
                 }
                 AudioManager::Instance()->Play(0x793D, &m_charInfo->m_position, this,
                                                SE_OPTION_POSITION | SE_OPTION_RENEW, 0, 2);
             }
         } else {
             if (BASwitch::IsSwitchOn(m_comId)) {
-                if (m_flags.Test(0)) {
+                if (m_flags.Test(FLAG_OFF)) {
                     TurnOn();
-                    m_flags.Reset(0);
+                    m_flags.Reset(FLAG_OFF);
                 }
                 AudioManager::Instance()->Play(0x793D, &m_charInfo->m_position, this,
                                                SE_OPTION_POSITION | SE_OPTION_RENEW, 0, 2);
             } else {
-                if (!m_flags.Test(0)) {
+                if (!m_flags.Test(FLAG_OFF)) {
                     TurnOff();
-                    m_flags.Set(0);
+                    m_flags.Set(FLAG_OFF);
                 }
             }
         }
         break;
-    case 2:
+    case STATE_END:
         break;
     }
 }
@@ -111,7 +109,7 @@ void BAShield::CopyFromOwner(SetAdapter *owner) {
     owner->GetRotation(&m_charInfo->m_rotation);
     owner->GetParams(&m_type, sizeof(m_type));
     owner->GetComId(&m_comId);
-    m_state = 0;
+    m_state = STATE_START;
     m_flags.Clear();
 }
 

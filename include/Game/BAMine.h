@@ -34,8 +34,8 @@ CHECK_SIZEOF(BAMineParams, 0x10);
  * move and stays at the owner's position. Sound 0x7933 can play at two points of a movement, but
  * either can be skipped (see UpdateMove). The callbacks OnHitBefore and OnDamage, which the
  * constructor installs when the model has an attack object, can make it explode at the next update
- * once it is running (state 1): it creates a CommonBomb at its position, plays sound 0x7934 and
- * finishes. Command 0x14 in state 1 hands its model to fn_8033F0F8 and finishes it without an
+ * once it is running (STATE_RUN): it creates a CommonBomb at its position, plays sound 0x7934 and
+ * finishes. Command 0x14 in STATE_RUN hands its model to fn_8033F0F8 and finishes it without an
  * explosion; in any other state the command only gets marked (see OnCommand; behaviour inferred).
  * Method, member and constant names are inferred. */
 class BAMine : public Gadget {
@@ -53,9 +53,10 @@ class BAMine : public Gadget {
 
     BAMine(Task *parent, SetAdapter *owner);
     virtual ~BAMine();
-    /* Advances the model when the model pointer is non-null, then runs the state: 0 enters 1; 1
-     * moves the gadget and places the model (UpdateMove, UpdateModelMatrix); 2 finishes the
-     * gadget; 3 explodes and finishes it. */
+    /* Advances the model when the model pointer is non-null, then runs the state: STATE_START
+     * enters STATE_RUN; STATE_RUN moves the gadget and places the model (UpdateMove,
+     * UpdateModelMatrix); STATE_FINISH finishes the gadget; STATE_EXPLODE explodes and finishes
+     * it. */
     virtual void UpdateBody(float dt);
     /* Rereads the owner (ReadOwner), places the model (UpdateModelMatrix) and draws a debug line
      * from the character info's position to that position plus the offset. */
@@ -70,10 +71,10 @@ class BAMine : public Gadget {
 
     /* Copies the owner's position and its rotation (converted to radians). Copies the owner's
      * parameters only when the owner's parameter size equals sizeof(BAMineParams), 0x10
-     * (SetAdapter::GetParams); otherwise m_params keeps its previous values. Then enters state 0,
-     * keeps the position as the start of the movement, sets the angle speed to 360 / "second" (0
-     * when "second" is 0), restarts the timer, and sets MOVE_STILL in m_moveFlags when "second" is
-     * not positive and clears it otherwise. */
+     * (SetAdapter::GetParams); otherwise m_params keeps its previous values. Then enters
+     * STATE_START, keeps the position as the start of the movement, sets the angle speed to 360 /
+     * "second" (0 when "second" is 0), restarts the timer, and sets MOVE_STILL in m_moveFlags when
+     * "second" is not positive and clears it otherwise. */
     void ReadOwner(SetAdapter *owner);
     /* When the model pointer is non-null (OnCommand releases the model), places the model at the
      * character info's position, turned about the y axis by the character info's rotation. When
@@ -98,10 +99,10 @@ class BAMine : public Gadget {
     void OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* The attack object's callback before a hit: enters STATE_EXPLODE from STATE_RUN. */
     void OnHitBefore(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
-    /* The character info's command handler. Command 0x14, in state 1, calls the model's
+    /* The character info's command handler. Command 0x14, in STATE_RUN, calls the model's
      * DisableAllCollisionSettings, passes the command, the model, the character info's position and
-     * its rotation to fn_8033F0F8, releases the model and enters state 2. Every command is marked
-     * as received. */
+     * its rotation to fn_8033F0F8, releases the model and enters STATE_FINISH. Every command is
+     * marked as received. */
     void OnCommand(CharCommand &command);
 
     static const char *s_name;
@@ -109,7 +110,7 @@ class BAMine : public Gadget {
     /* 0x30 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
     /* 0x38 */ boost::shared_ptr<GadgetModelInfo> m_model;
     /* 0x40 */ boost::shared_ptr<Target> m_target;
-    /* 0x48 */ s32 m_state; /* a State; 0 until the first update after construction or a reset */
+    /* 0x48 */ State m_state; /* STATE_START until the first update after construction or reset */
     /* 0x4C */ BAMineParams m_params;
     /* 0x5C */ Vector3 m_startPosition; /* the owner's position */
     /* 0x68 */ float m_angleSpeed;      /* degrees per second */
