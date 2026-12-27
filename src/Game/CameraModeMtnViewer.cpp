@@ -8,8 +8,8 @@
 #include "Game/AngleConversion.h"
 #include "Game/CameraModeUser.h"
 #include "Game/Singleton.h"
-/* Matching workaround: the headers DefaultDebugListener.h, KeyboardManager.h and fn_8040D640.h, in
- * this order, for the start of the file's .sbss (USA 0x805EDF80-0x805EDF8C). It begins with the
+/* Matching workaround: the headers DefaultDebugListener.h, KeyboardManager.h and MouseManager.h,
+ * in this order, for the start of the file's .sbss (USA 0x805EDF80-0x805EDF8C). It begins with the
  * static pointers of the inline accessors fn_80049108, fn_80177D1C and fn_8034A1D4, in this order,
  * followed by the pointer of fn_80009208 (defined below) and the guard of the instance that it
  * constructs; the guards of the other three are in the files of their copies (0x805EE174,
@@ -28,7 +28,7 @@
  * names are found. */
 #include "Game/DefaultDebugListener.h"
 #include "Game/KeyboardManager.h"
-#include "Game/fn_8040D640.h"
+#include "Game/MouseManager.h"
 #include "Game/fn_8040D8DC.h"
 #include "Game/Geometry.h"
 /* Matching workaround: the manager's declaration supplies the last pointer in this file's
