@@ -42,6 +42,24 @@ class EffectElement;
 
 class HeavyDogCtrlUnit : public virtual BossCtrlUnit {
   public:
+    /* Mode numbers stored in BossVarParam::field_0xC and field_0x14 (names inferred from the
+     * HeavyDog0410ModeCtrlUnit_* and HeavyDog0510ModeCtrlUnit_* RTTI class names). */
+    enum Mode {
+        MODE_NONE = 0,
+        MODE_EDIT = 1,
+        MODE_WAIT = 2,
+        MODE_CHASE = 3,
+        MODE_ESCAPE = 4,
+        MODE_GET_ATK = 5,
+        MODE_START = 6,
+        MODE_BELOW_HALF = 7,
+        MODE_DESTROY = 8,
+        MODE_ATK_ROCKET = 9,
+        MODE_ATK_BARRIER = 10,
+        MODE_ATK_MINE = 11,
+        MODE_MOVETEST = 12
+    };
+
     //! @bug The virtual base is given m_heavyDogParam before it is set. The read never happens:
     //! HeavyDogCtrlUnit is abstract, so the most derived unit always constructs BossCtrlUnit
     //! itself.
