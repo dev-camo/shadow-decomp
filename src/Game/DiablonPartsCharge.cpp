@@ -78,20 +78,20 @@ void Charge::Update(float dt) {
     }
 }
 
-/* Kind 13 lowers the charge level by one; kind 14 lowers it by five, sets bit 0 of m_flags and
- * restarts the timer; kind 12 stops the level effect and clears Diablon::FLAG_CHARGING. m_diablon
- * must be live. */
+/* TYPE_CONSUME_BEAM_CHARGE lowers the charge level by one; TYPE_CONSUME_BOMB_CHARGE lowers it by
+ * five, sets bit 0 of m_flags and restarts the timer; TYPE_DEFEAT_START stops the level effect and
+ * clears Diablon::FLAG_CHARGING. m_diablon must be live. */
 void Charge::OnAction(const Action &action) {
     switch (action.m_type) {
-    case 13:
+    case Action::TYPE_CONSUME_BEAM_CHARGE:
         m_diablon->AddChargeLevel(-1);
         break;
-    case 14:
+    case Action::TYPE_CONSUME_BOMB_CHARGE:
         m_diablon->AddChargeLevel(-5);
         m_flags.Set(0);
         m_timer = 0.0f;
         break;
-    case 12:
+    case Action::TYPE_DEFEAT_START:
         StopLevelEffect();
         m_diablon->m_flags.Reset(Diablon::FLAG_CHARGING);
         break;

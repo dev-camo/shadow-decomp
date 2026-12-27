@@ -12,7 +12,8 @@ namespace Behavior {
 
 class Wipe : public BehaviorBase {
   public:
-    explicit Wipe(const boost::shared_ptr<Diablon> &diablon) : BehaviorBase(diablon, "Wipe", 5) {}
+    explicit Wipe(const boost::shared_ptr<Diablon> &diablon)
+        : BehaviorBase(diablon, "Wipe", Type::Wipe) {}
     virtual ~Wipe();
     virtual void Initialize(s32 previousId, const InitializeArgs &args);
     virtual void Exit(s32 nextId);
@@ -44,13 +45,13 @@ void Wipe::Exit(s32) {
 void Wipe::Update(float dt) {
     switch (m_state) {
     case 0:
-        m_diablon->m_executer->SendAction(Parts::Action(2));
+        m_diablon->m_executer->SendAction(Parts::Action(Parts::Action::TYPE_WIPE_START));
         UnkManager_80109D64::Instance()->EntryMessage(m_diablon->m_params->wipeMessageId, 0, 1, 0);
         ++m_state;
         break;
     case 1:
         if (m_diablon->m_flags.Test(Diablon::FLAG_BODY_MOTION_END)) {
-            m_diablon->m_executer->SendAction(Parts::Action(3));
+            m_diablon->m_executer->SendAction(Parts::Action(Parts::Action::TYPE_WIPE_ATTACK));
             ++m_state;
         }
         break;
@@ -60,12 +61,12 @@ void Wipe::Update(float dt) {
         }
         break;
     case 100:
-        m_diablon->m_executer->SendAction(Parts::Action(4));
+        m_diablon->m_executer->SendAction(Parts::Action(Parts::Action::TYPE_WIPE_END));
         ++m_state;
         break;
     case 101:
         if (m_diablon->m_flags.Test(Diablon::FLAG_BODY_MOTION_END)) {
-            m_diablon->m_executer->ChangeBehavior(InitializeArgs(1));
+            m_diablon->m_executer->ChangeBehavior(InitializeArgs(Type::Idle));
             ++m_state;
         }
         break;

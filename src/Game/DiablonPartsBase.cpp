@@ -20,7 +20,7 @@ inline void AppendChild(PartsBase *parent, PartsBase *child) {
 
 PartsBase::PartsBase(PartsBase *parent, const char *name, const boost::shared_ptr<Diablon> &diablon)
     : m_diablon(diablon), m_name(name), m_parent(parent), m_child(0), m_next(0), field_0x1C(0),
-      field_0x20(0) {
+      m_finished(0) {
     if (m_parent != 0) {
         AppendChild(m_parent, this);
     }
@@ -47,7 +47,7 @@ void PartsBase::UpdateChildren(float dt) {
     while (child != 0) {
         child->Update(dt);
         child->UpdateChildren(dt);
-        if (child->field_0x20 != 0) {
+        if (child->m_finished != 0) {
             PartsBase *next = child->m_next;
             delete child;
             child = next;

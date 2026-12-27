@@ -30,7 +30,7 @@ class Move : public BehaviorBase {
 };
 CHECK_SIZEOF(Boss::Diablon::Behavior::Move, 0x28);
 
-Move::Move(const boost::shared_ptr<Diablon> &diablon) : BehaviorBase(diablon, "Move", 2) {}
+Move::Move(const boost::shared_ptr<Diablon> &diablon) : BehaviorBase(diablon, "Move", Type::Move) {}
 
 Move::~Move() {}
 
@@ -43,11 +43,11 @@ void Move::Initialize(s32, const InitializeArgs &) {
     m_targetPos = m_diablon->m_target.lock()->m_position;
     if (GetTargetProjection() > m_diablon->m_params->moveApproachDist) {
         m_dir = 1.0f;
-        Parts::ActionMove action(0);
+        Parts::ActionMove action(Parts::ActionMove::DIRECTION_APPROACH);
         m_diablon->m_executer->SendAction(action);
     } else {
         m_dir = -1.0f;
-        Parts::ActionMove action(1);
+        Parts::ActionMove action(Parts::ActionMove::DIRECTION_RETREAT);
         m_diablon->m_executer->SendAction(action);
     }
     m_state = 0;
@@ -84,7 +84,7 @@ void Move::Update(float dt) {
     case 1:
         if (m_diablon->m_velocity.LengthSquared() < 9.0f) {
             m_diablon->m_velocity.Clear();
-            m_diablon->m_executer->ChangeBehavior(InitializeArgs(1));
+            m_diablon->m_executer->ChangeBehavior(InitializeArgs(Type::Idle));
             ++m_state;
         }
         break;

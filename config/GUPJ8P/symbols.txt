@@ -25474,7 +25474,7 @@ __ct__Q35boost6detail109sp_counted_base_impl<PQ44Boss7Diablon8Behavior4Idle,Q25b
 IsTargetRight__Q44Boss7Diablon8Behavior4IdleFv = .text:0x802D5904; // type:function size:0xFC
 Update__Q44Boss7Diablon8Behavior4IdleFf = .text:0x802D5A00; // type:function size:0x224
 __dt__Q44Boss7Diablon5Parts10ActionMoveFv = .text:0x802D5C24; // type:function size:0x5C scope:weak
-__ct__Q44Boss7Diablon5Parts10ActionMoveFl = .text:0x802D5C80; // type:function size:0x28 scope:weak
+__ct__Q44Boss7Diablon5Parts10ActionMoveFQ54Boss7Diablon5Parts10ActionMove9Direction = .text:0x802D5C80; // type:function size:0x28 scope:weak
 Exit__Q44Boss7Diablon8Behavior4IdleFl = .text:0x802D5CA8; // type:function size:0x58
 Initialize__Q44Boss7Diablon8Behavior4IdleFlRCQ44Boss7Diablon8Behavior14InitializeArgs = .text:0x802D5D00; // type:function size:0xAC
 __dt__Q44Boss7Diablon8Behavior4IdleFv = .text:0x802D5DAC; // type:function size:0x58
@@ -26144,7 +26144,7 @@ __cl__Q25boost45checked_deleter<Q44Boss7Diablon6Desire5Event>CFPQ44Boss7Diablon6
 __ct__Q35boost6detail107sp_counted_base_impl<PQ44Boss7Diablon6Desire5Event,Q25boost45checked_deleter<Q44Boss7Diablon6Desire5Event>>FPQ44Boss7Diablon6Desire5EventQ25boost45checked_deleter<Q44Boss7Diablon6Desire5Event> = .text:0x802E8578; // type:function size:0x34 scope:weak
 OnSelect__Q44Boss7Diablon6Desire5EventFv = .text:0x802E85AC; // type:function size:0x100
 __dt__Q44Boss7Diablon8Behavior19InitializeArgsEventFv = .text:0x802E86AC; // type:function size:0x5C scope:weak
-__ct__Q44Boss7Diablon8Behavior19InitializeArgsEventFl = .text:0x802E8708; // type:function size:0x28 scope:weak
+__ct__Q44Boss7Diablon8Behavior19InitializeArgsEventFQ44Boss7Diablon8Behavior7EventId = .text:0x802E8708; // type:function size:0x28 scope:weak
 Update__Q44Boss7Diablon6Desire5EventFf = .text:0x802E8730; // type:function size:0x140
 __dt__Q44Boss7Diablon6Desire5EventFv = .text:0x802E8870; // type:function size:0x58
 __dt__Q35boost6detail107sp_counted_base_impl<PQ44Boss7Diablon6Desire5Event,Q25boost45checked_deleter<Q44Boss7Diablon6Desire5Event>>Fv = .text:0x802E88C8; // type:function size:0x5C scope:weak

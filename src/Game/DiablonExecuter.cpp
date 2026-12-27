@@ -18,9 +18,9 @@
 namespace Boss {
 namespace Diablon {
 
-/* The behaviour descriptors by id; id 0 has none (the entries for 1 to 6 are declared in
- * DiablonBehaviorBase.h; name inferred). */
-static const Behavior::BehaviorDesc *s_behaviorDescs[7] = {
+/* The behaviour descriptors by id; Type::None has none (the entries for Type::Idle to Type::Event
+ * are declared in DiablonBehaviorBase.h; name inferred). */
+static const Behavior::BehaviorDesc *s_behaviorDescs[Behavior::Type::Max] = {
     0,
     &Behavior::g_idleBehaviorDesc,
     &Behavior::g_moveBehaviorDesc,
@@ -51,7 +51,7 @@ CHECK_SIZEOF(Executer::Impl, 0x40);
 
 /* Creates the behaviour with the given id from its descriptor, or returns an empty pointer when the
  * id has no descriptor or the descriptor no create function. The id indexes the table unchecked,
- * so it must be 0 to 6. */
+ * so it must be Type::None to Type::Event. */
 boost::shared_ptr<Behavior::BehaviorBase> Executer::Impl::CreateBehavior(s32 id) {
     const Behavior::BehaviorDesc *desc = s_behaviorDescs[id];
     if (desc != 0 && desc->create != 0) {
@@ -69,7 +69,7 @@ boost::shared_ptr<Behavior::BehaviorBase> Executer::Impl::CreateBehavior(s32 id)
  * bound, nested tests or an inline getter for the table. Revisit if a build with a copy turns
  * up. */
 inline void Executer::Impl::CallConstructionHooks() {
-    for (u32 i = 0; i < 7; i++) {
+    for (u32 i = 0; i < Behavior::Type::Max; i++) {
         const Behavior::BehaviorDesc *desc = s_behaviorDescs[i];
         if (desc != 0 && desc->onExecuterCreate != 0) {
             desc->onExecuterCreate(this);
@@ -79,7 +79,7 @@ inline void Executer::Impl::CallConstructionHooks() {
 
 /* Calls the second hook of every behaviour that has one. */
 inline void Executer::Impl::CallDestructionHooks() {
-    for (u32 i = 0; i < 7; i++) {
+    for (u32 i = 0; i < Behavior::Type::Max; i++) {
         const Behavior::BehaviorDesc *desc = s_behaviorDescs[i];
         if (desc != 0 && desc->onExecuterDestroy != 0) {
             desc->onExecuterDestroy(this);
@@ -96,7 +96,7 @@ Executer::Impl::Impl(const boost::shared_ptr<Diablon> &diablon) : m_diablon(diab
 
 Executer::Impl::~Impl() {
     if (m_behavior) {
-        m_behavior->Exit(7);
+        m_behavior->Exit(Behavior::Type::Max);
         m_behavior.reset();
     }
     CallDestructionHooks();
@@ -108,13 +108,13 @@ Executer::Impl::~Impl() {
 
 /* Replaces the current behaviour with the one for args.m_behaviorId (see CreateBehavior for the
  * id's range): the old behaviour's Exit gets the new id and the new behaviour's Initialize the old
- * one, with 7 for no behaviour. Always returns true. For id 6 (Event), args must be an
- * InitializeArgsEvent whose m_eventId is 0, 1 or 2: Event::Initialize downcasts the reference
- * without a check and indexes its three-entry event table with that field. */
+ * one, with Type::Max for no behaviour. Always returns true. For Type::Event, args must be an
+ * InitializeArgsEvent whose m_eventId is an EventId (0..2): Event::Initialize downcasts the
+ * reference without a check and indexes its three-entry event table with that field. */
 bool Executer::Impl::ChangeBehavior(const Behavior::InitializeArgs &args) {
     boost::shared_ptr<Behavior::BehaviorBase> next = CreateBehavior(args.m_behaviorId);
-    s32 previousId = m_behavior ? m_behavior->GetId() : 7;
-    s32 nextId = next ? next->GetId() : 7;
+    s32 previousId = m_behavior ? m_behavior->GetId() : Behavior::Type::Max;
+    s32 nextId = next ? next->GetId() : Behavior::Type::Max;
     if (m_behavior) {
         m_behavior->Exit(nextId);
     }
@@ -167,18 +167,19 @@ void Executer::ChangeBehavior(const Behavior::InitializeArgs &args) {
     m_impl->ChangeBehavior(args);
 }
 
-/* Meant to return the current behaviour's id, or 7 when there is none: Desire::Event compares the
- * result with 6 (Event). It always returns 7. The original calls the smart pointers' operator->
- * (0x802D9E90-0x802D9EAC), discards the behaviour pointer without loading m_id and returns 7 at
- * 0x802D9EB4. The discarded GetId() expression is a source inference: it gives those retained
- * calls, a direct m_id read does not, ChangeBehavior reads real ids through it, and Desire::Event's
- * comparisons with 6 show that an id was meant to be returned. */
+/* Meant to return the current behaviour's id, or Type::Max when there is none: Desire::Event
+ * compares the result with Type::Event. It always returns Type::Max. The original calls the smart
+ * pointers' operator-> (0x802D9E90-0x802D9EAC), discards the behaviour pointer without loading
+ * m_id and returns 7 at 0x802D9EB4. The discarded GetId() expression is a source inference: it
+ * gives those retained calls, a direct m_id read does not, ChangeBehavior reads real ids through
+ * it, and Desire::Event's comparisons with Type::Event show that an id was meant to be
+ * returned. */
 s32 Executer::GetBehaviorId() {
     if (m_impl->m_behavior) {
         //! @bug The id is not returned.
         m_impl->m_behavior->GetId();
     }
-    return 7;
+    return Behavior::Type::Max;
 }
 
 void Executer::SendAction(const Parts::Action &action) {

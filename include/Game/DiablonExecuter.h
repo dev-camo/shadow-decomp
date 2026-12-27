@@ -36,13 +36,14 @@ class Executer : public Task {
     void CreateParts();
     /* Broadcasts action to Diablon's parts tree. */
     void SendAction(const Parts::Action &action);
-    /* Meant to return the id of Diablon's active behavior, or 7 when there is none, but always
-     * returns 7 (an original bug, see the definition in DiablonExecuter.cpp). */
+    /* Meant to return the id of Diablon's active behavior, or Behavior::Type::Max when there is
+     * none, but always returns Behavior::Type::Max (an original bug, see DiablonExecuter.cpp). */
     s32 GetBehaviorId();
-    /* Requests a Diablon behavior transition. args.m_behaviorId must be 0 to 6 (it indexes the
-     * executer's descriptor table unchecked); for 6 (Event), args must be an InitializeArgsEvent
-     * with m_eventId 0, 1 or 2, which Event::Initialize reads through an unchecked downcast to
-     * index its three-entry table. */
+    /* Requests a Diablon behavior transition. args.m_behaviorId must be in
+     * Behavior::Type::None..Behavior::Type::Event (it indexes the executer's descriptor table
+     * unchecked); for Behavior::Type::Event, args must be an InitializeArgsEvent with an EventId
+     * (0..2), which Event::Initialize reads through an unchecked downcast to index its three-entry
+     * table. */
     void ChangeBehavior(const Behavior::InitializeArgs &args);
 
     /* The constructor (0x802DA1B0) allocates this 0x40-byte Impl object, constructs it when the

@@ -51,7 +51,7 @@ void Beam::Update(float dt) {
 /* Preconditions: m_diablon and m_diablon->m_executer must be non-null. */
 void Beam::OnSelect() {
     DiablonDesireBase::OnSelect();
-    m_diablon->m_executer->ChangeBehavior(Behavior::InitializeArgs(4));
+    m_diablon->m_executer->ChangeBehavior(Behavior::InitializeArgs(Behavior::Type::Beam));
     m_value = 0.0f;
 }
 

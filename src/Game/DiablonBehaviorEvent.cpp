@@ -30,7 +30,7 @@ namespace Boss {
 namespace Diablon {
 
 /* Boss::Diablon::ToUnderCommand (class name from RTTI, with CharCommand as its only base): the
- * command (id 0x501) that event 1 sends to m_diablon->m_partner. Its vtable
+ * command (id 0x501) that EVENT_TO_UNDER sends to m_diablon->m_partner. Its vtable
  * (0x805585E0) replaces only the destructor. Both members are inline, which places the vtable
  * and its RTTI after those of boost::bad_weak_ptr in .data and .sdata, as in the original. */
 class ToUnderCommand : public CharCommand {
@@ -67,11 +67,11 @@ class Event : public BehaviorBase {
     /* Loads the event's camera motion, creates m_cameraMode with both callbacks and requests the
      * external camera; does nothing when the event has no motion. */
     void StartCamera();
-    /* The messages at the end of event 1 and the end signal of event 2. */
+    /* The messages at the end of EVENT_TO_UNDER and the end signal of EVENT_DEFEAT. */
     void EndEvent();
-    /* The start of each event: event 0 shows the CSD file and its message, event 1 sends
-     * ToUnderCommand to m_diablon->m_partner and event 2 plays its messages, starts
-     * the parts' action 12 and creates the object of fn_8034DF48(7, -2). */
+    /* The start of each event: EVENT_INTRO shows the CSD file and its message, EVENT_TO_UNDER
+     * sends ToUnderCommand to m_diablon->m_partner and EVENT_DEFEAT plays its messages, sends the
+     * parts TYPE_DEFEAT_START and creates the object of fn_8034DF48(7, -2). */
     void StartEvent();
     /* True while m_diablon->m_partner still exists. */
     bool HasPartner();
@@ -82,10 +82,10 @@ class Event : public BehaviorBase {
     /* 0x28 */ float m_time;
     /* 0x2C */ float m_speed;
     /* Bit 0 is set while the demo runs (Exit then calls fn_80175EEC with StageAction::Play); bit 1
-     * once event 2 has sent its end signal (fn_80175EEC with StageAction::Goal). */
+     * once EVENT_DEFEAT has sent its end signal (fn_80175EEC with StageAction::Goal). */
     /* 0x30 */ UnkBitFlags_80014E04 m_flags;
     /* The index into s_events, from Initialize's InitializeArgsEvent. */
-    /* 0x34 */ s32 m_eventId;
+    /* 0x34 */ EventId m_eventId;
     /* The delay before the event starts. */
     /* 0x38 */ float m_timer;
     /* 0x3C */ s32 m_state;
@@ -105,10 +105,10 @@ struct EventDesc {
     /* Where m_target's character is placed. */
     Vec m_targetPosition;
     /* The parts' action when the event starts. */
-    s32 m_action;
+    Parts::Action::Type m_action;
     /* The camera motion (negative: none). */
     s32 m_motion;
-    /* The behaviour that follows the event (0: none). */
+    /* The behaviour that follows the event (Type::None: none). */
     s32 m_nextBehavior;
 };
 
@@ -122,28 +122,29 @@ const EventDesc s_events[3] = {
      {MetersToUnits(0.0f), MetersToUnits(0.0f), MetersToUnits(0.0f)},
      {MetersToUnits(0.0f), MetersToUnits(0.5f), MetersToUnits(6.0f)},
      {MetersToUnits(0.0f), MetersToUnits(0.5f), MetersToUnits(26.0f)},
+     Parts::Action::TYPE_EVENT_INTRO,
      15,
-     15,
-     1},
+     Type::Idle},
     {0.5f,
      {MetersToUnits(0.0f), MetersToUnits(0.0f), MetersToUnits(0.0f)},
      {MetersToUnits(-5.0f), MetersToUnits(0.5f), MetersToUnits(0.0f)},
      {MetersToUnits(0.0f), MetersToUnits(0.5f), MetersToUnits(26.0f)},
-     16,
+     Parts::Action::TYPE_EVENT_TO_UNDER,
      13,
-     1},
+     Type::Idle},
     {1.0f,
      {MetersToUnits(0.0f), MetersToUnits(0.0f), MetersToUnits(0.0f)},
      {MetersToUnits(5.0f), MetersToUnits(0.5f), MetersToUnits(0.0f)},
      {MetersToUnits(0.0f), MetersToUnits(0.5f), MetersToUnits(26.0f)},
-     17,
+     Parts::Action::TYPE_EVENT_DEFEAT,
      14,
-     0},
+     Type::None},
 };
 
 } // namespace
 
-Event::Event(const boost::shared_ptr<Diablon> &diablon) : BehaviorBase(diablon, "Event", 6) {
+Event::Event(const boost::shared_ptr<Diablon> &diablon)
+    : BehaviorBase(diablon, "Event", Type::Event) {
     m_motion = 0;
 }
 
@@ -193,14 +194,14 @@ void Event::Update(float dt) {
         break;
     case 2:
         m_speed = 60.0f * dt;
-        if (m_motion != 0 && !m_flags.Test(1) && m_eventId == 2 &&
+        if (m_motion != 0 && !m_flags.Test(1) && m_eventId == EVENT_DEFEAT &&
             m_time >= m_motion->field_0x8 - 60.0f) {
             m_flags.Set(1);
             UnkManager_80074470::Instance()->fn_80175EEC(StageAction::Goal, false);
         }
         if (m_motion == 0 || fn_80011B7C(m_motion, &m_time, &m_speed) != 0) {
             EndEvent();
-            if (s_events[m_eventId].m_nextBehavior != 0) {
+            if (s_events[m_eventId].m_nextBehavior != Type::None) {
                 m_diablon->m_executer->ChangeBehavior(
                     InitializeArgs(s_events[m_eventId].m_nextBehavior));
             }
@@ -213,16 +214,16 @@ bool Event::HasPartner() {
     return !m_diablon->m_partner.expired();
 }
 
-/* Preconditions: m_diablon and m_diablon->m_params must be non-null (event 2 also requires
+/* Preconditions: m_diablon and m_diablon->m_params must be non-null (EVENT_DEFEAT also requires
  * m_diablon->m_executer). */
 void Event::StartEvent() {
     UnkManager_80109D64 *manager = UnkManager_80109D64::Instance();
     switch (m_eventId) {
-    case 0:
+    case EVENT_INTRO:
         CreateCsdOneShot("CSDFiles/BChara_SandD", "bchara", "open");
         manager->EntryMessage(m_diablon->m_params->introMessageId, 0, 0, 0);
         break;
-    case 1: {
+    case EVENT_TO_UNDER: {
         m_diablon->m_flags.Set(Diablon::FLAG_TO_UNDER);
         boost::shared_ptr<CharInfo> character = m_diablon->m_partner.lock();
         if (character.get() != 0) {
@@ -230,7 +231,7 @@ void Event::StartEvent() {
         }
         break;
     }
-    case 2:
+    case EVENT_DEFEAT:
         if (m_flags.Test(0)) {
             manager->Enable();
         }
@@ -239,7 +240,7 @@ void Event::StartEvent() {
         if (m_flags.Test(0)) {
             manager->Disable();
         }
-        m_diablon->m_executer->SendAction(Parts::Action(12));
+        m_diablon->m_executer->SendAction(Parts::Action(Parts::Action::TYPE_DEFEAT_START));
         fn_8034DF48(7, -2);
         break;
     }
@@ -249,11 +250,12 @@ void Event::StartEvent() {
 void Event::EndEvent() {
     UnkManager_80109D64 *manager = UnkManager_80109D64::Instance();
     switch (m_eventId) {
-    case 0:
-        /* Event 0 does nothing here. The case is listed: without it the compiler compares
-         * against 2 first, where the original compares against 1 first as Update does. */
+    case EVENT_INTRO:
+        /* EVENT_INTRO does nothing here. The case is listed: without it the compiler compares
+         * against EVENT_DEFEAT first, where the original compares against EVENT_TO_UNDER first as
+         * Update does. */
         break;
-    case 1:
+    case EVENT_TO_UNDER:
         if (m_flags.Test(0)) {
             manager->Enable();
         }
@@ -263,7 +265,7 @@ void Event::EndEvent() {
             manager->Disable();
         }
         break;
-    case 2:
+    case EVENT_DEFEAT:
         if (!m_flags.Test(1)) {
             m_flags.Set(1);
             UnkManager_80074470::Instance()->fn_80175EEC(StageAction::Goal, false);
