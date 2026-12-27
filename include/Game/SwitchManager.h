@@ -2,7 +2,7 @@
 #define GAME_SWITCHMANAGER_H
 
 #include "Game/Singleton.h"
-#include "Game/UnkBitFlags_80014E04.h"
+#include "Game/BitSet.h"
 #include <dolphin/types.h>
 #include "layout_check.h"
 
@@ -52,7 +52,7 @@ class SwitchManager : public Sonicteam::System::Singleton<SwitchManager> {
         Entry() : state(0), flags(0) {}
 
         /* 0x0 */ u32 state;
-        /* 0x4 */ UnkBitFlags_80014E04 flags;
+        /* 0x4 */ BitSet32 flags;
     };
 
     CHECK_SIZEOF(Entry, 0x8);

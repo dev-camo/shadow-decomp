@@ -4,7 +4,7 @@
 #include "Game/Gadget.h"
 #include "Game/GadgetCharInfo.h"
 #include "Game/GadgetModelInfo.h"
-#include "Game/UnkBitFlags_80014E04.h"
+#include "Game/BitSet.h"
 #include "Game/fn_80169BB0.h"
 #include "Game/GadgetParticleCtrl.h"
 #include "Game/Geometry.h"
@@ -142,11 +142,11 @@ class Rocket {
     /* 0x28 */ Vector3 m_start; /* set by SetTransform */
     /* 0x34 */ Vector3 m_hangPosition;
     /* 0x40 */ Angle3 m_hangAngles;
-    /* 0x4C */ Vector3 m_velocity;           /* added to the position once per Move */
-    /* 0x58 */ float m_distanceSq;           /* the square of "distance" (SetDistance) */
-    /* 0x5C */ float m_timer;                /* seconds left in STATE_IGNITION and STATE_ARRIVED */
-    /* 0x60 */ s32 m_state;                  /* a State */
-    /* 0x64 */ UnkBitFlags_80014E04 m_flags; /* Flag bits */
+    /* 0x4C */ Vector3 m_velocity; /* added to the position once per Move */
+    /* 0x58 */ float m_distanceSq; /* the square of "distance" (SetDistance) */
+    /* 0x5C */ float m_timer;      /* seconds left in STATE_IGNITION and STATE_ARRIVED */
+    /* 0x60 */ s32 m_state;        /* a State */
+    /* 0x64 */ BitSet32 m_flags;   /* Flag bits */
     /* 0x68 */ boost::weak_ptr<Vibration::RequestHandle> field_0x68; /* from fn_80169B4C */
 };
 CHECK_SIZEOF(Rocket, 0x70);

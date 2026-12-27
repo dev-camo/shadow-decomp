@@ -130,8 +130,7 @@ CHECK_SIZEOF(UnkProbeContext_801B9ADC, 0x18);
 static bool IsProbeTarget(const UnkProbeFilterRecord *record);
 static bool fn_801B9CA8(TVehicleBase *vehicle, u32 mask, Vector3 *position, Vector3 *movement,
                         bool slide, boost::weak_ptr<CharInfo> *hitOwner, int maxHits,
-                        UnkBitFlags_80014E04 *flags, float radius, Vector3 *ground,
-                        Vector3 *hitPoint);
+                        BitSet32 *flags, float radius, Vector3 *ground, Vector3 *hitPoint);
 
 /* Matching workaround: stands for a class that this file includes. Which one is unknown. The
  * file's .bss also holds the stage action manager's static object and the record of its destructor,
@@ -1734,8 +1733,7 @@ static const float s_hitSeparation = MetersToUnits(0.002f);
  * to CharaColliBaseCharInfo in the owner lookup is not tested. */
 static bool fn_801B9CA8(TVehicleBase *vehicle, u32 mask, Vector3 *position, Vector3 *movement,
                         bool slide, boost::weak_ptr<CharInfo> *hitOwner, int maxHits,
-                        UnkBitFlags_80014E04 *flags, float radius, Vector3 *ground,
-                        Vector3 *hitPoint) {
+                        BitSet32 *flags, float radius, Vector3 *ground, Vector3 *hitPoint) {
     UnkWorld_80020D40 *world = ProbeWorldSingleton::Instance();
     CollisionResultList *hits;
     CollisionResultList *previousHits = 0;
@@ -1911,7 +1909,7 @@ static bool fn_801B9CA8(TVehicleBase *vehicle, u32 mask, Vector3 *position, Vect
 }
 
 bool TVehicleCarMove::fn_801B9BAC(Vector3 *hitPoint, Vector3 *ground, TVehicleBase *vehicle,
-                                  Vector3 *position, Vector3 *movement, UnkBitFlags_80014E04 *flags,
+                                  Vector3 *position, Vector3 *movement, BitSet32 *flags,
                                   const Vector3 *defaultGround, float radius) {
     boost::weak_ptr<CharInfo> hitOwner;
     flags->Reset(0);

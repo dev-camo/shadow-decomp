@@ -245,7 +245,7 @@ void FireRing::OnHitB(ColliDetectArgs &args) {
         if (m_passFlags.Test(2)) {
             if (m_passFlags.Test(0)) {
                 m_state = 2;
-                m_passFlags = UnkBitFlags_80014E04(0);
+                m_passFlags = BitSet32(0);
             }
         } else {
             m_passFlags.Set(1);

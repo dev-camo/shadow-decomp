@@ -10,7 +10,7 @@
 #include "Game/SetClumpWorld.h"
 #include "Game/TVehicleBase.h"
 #include "Game/ToRwMatrix.h"
-#include "Game/UnkBitFlags_80014E04.h"
+#include "Game/BitSet.h"
 #include "Game/GameState.h"
 #include "Game/fn_80169BB0.h"
 #include "Game/ResourceManager.h"
@@ -119,7 +119,7 @@ class VehicleModel::Impl {
     /* 0x04 */ s32 m_frameCount;
     /* 0x08 */ boost::scoped_array<Part> m_parts;
     /* 0x0C */ boost::scoped_array<Frame> m_frames;
-    /* 0x10 */ UnkBitFlags_80014E04 m_flags;
+    /* 0x10 */ BitSet32 m_flags;
     /* 0x14 */ s32 m_motion;
     /* 0x18 */ float m_blend;
     /* 0x1C */ const ExternalMotion *m_commands; /* borrowed from the descriptor */

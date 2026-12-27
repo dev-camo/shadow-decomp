@@ -6,7 +6,7 @@
 #include "Game/PlayerCommands.h"
 #include "Game/PlayerUtility.h"
 #include "Game/Task.h"
-#include "Game/UnkBitFlags_80014E04.h"
+#include "Game/BitSet.h"
 #include "boost/shared_ptr.hpp"
 #include "layout_check.h"
 
@@ -32,7 +32,7 @@ class AccelerateInput : public Task {
     /* 0x3C */ float m_timer;
     /* 0x40 */ int m_step;
     /* 0x44 */ u32 field_0x44;
-    /* 0x48 */ UnkBitFlagWord<u32> m_stateFlags;
+    /* 0x48 */ BitSet32 m_stateFlags;
 };
 CHECK_SIZEOF(AccelerateInput, 0x50);
 

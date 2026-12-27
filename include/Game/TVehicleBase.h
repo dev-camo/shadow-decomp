@@ -3,7 +3,7 @@
 
 #include "Game/CharInfo.h"
 #include "Game/CharaColliMoveArgs.h"
-#include "Game/UnkBitFlags_80014E04.h"
+#include "Game/BitSet.h"
 #include "Game/VehicleKind.h"
 #include "Game/Geometry.h"
 #include "boost/scoped_ptr.hpp"
@@ -224,7 +224,7 @@ class TVehicleBase : public CharInfo {
      * from it to m_position. */
     /* 0x64 */ Vector3 field_0x64;
     /* Bit 0 is set by fn_801B62C4 and reset by fn_801B6254. */
-    /* 0x70 */ UnkBitFlags_80014E04 field_0x70;
+    /* 0x70 */ BitSet32 field_0x70;
     /* Each of these tasks stores itself here in its constructor; Vehicle::VehicleTask's
      * destructor clears field_0x78. field_0x74 holds the vehicle's Vehicle::Effect task, declared
      * as a Task: a Vehicle::Effect declaration here would hide the global Effect namespace from

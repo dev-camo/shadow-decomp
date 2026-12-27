@@ -4,7 +4,7 @@
 #include "Game/PlayerBase.h"
 #include "Game/PlayerBehavior.h"
 #include "Game/PlayerMotionEventArgs.h"
-#include "Game/UnkBitFlags_80014E04.h"
+#include "Game/BitSet.h"
 #include "boost/shared_ptr.hpp"
 #include "layout_check.h"
 
@@ -53,8 +53,8 @@ class GroundAttack : public Behavior {
      * value 1 and FLAG_LAND with the value 5. */
     void OnMotionEvent(MotionEventArgs &event);
 
-    /* 0x1C */ int m_combination;            /* the number of the blow, from 1 on */
-    /* 0x20 */ UnkBitFlags_80014E04 m_flags; /* Flag */
+    /* 0x1C */ int m_combination; /* the number of the blow, from 1 on */
+    /* 0x20 */ BitSet32 m_flags;  /* Flag */
 };
 CHECK_SIZEOF(GroundAttack, 0x24);
 

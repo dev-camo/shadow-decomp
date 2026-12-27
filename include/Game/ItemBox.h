@@ -7,7 +7,7 @@
 #include "Game/GadgetModelInfo.h"
 #include "Game/Target.h"
 #include "Game/Task.h"
-#include "Game/UnkBitFlags_80014E04.h"
+#include "Game/BitSet.h"
 #include "Game/GadgetCharCollision.h"
 #include "Game/Render.h"
 #include "Game/VacuumObject.h"
@@ -126,7 +126,7 @@ class ItemBox {
     /* 0x50 */ float m_delay; /* seconds until the callbacks are set */
     /* Bit 0 is set by the constructor (see OnCommand), bit 1 marks the box as taken and bit 2 is
      * set once the callbacks are set. */
-    /* 0x54 */ UnkBitFlags_80014E04 m_flags;
+    /* 0x54 */ BitSet32 m_flags;
 };
 CHECK_SIZEOF(SetItem::ItemBox, 0x58);
 

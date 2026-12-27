@@ -30,7 +30,7 @@
 #include "Game/Target.h"
 #include "Game/Task.h"
 #include "Game/ToRwMatrix.h"
-#include "Game/UnkBitFlags_80014E04.h"
+#include "Game/BitSet.h"
 #include "Game/GameState.h"
 #include "Game/UnkManager_80009548.h"
 #include "Game/ResourceKey.h"
@@ -197,8 +197,8 @@ class ThrowBombImpl : public ThrowBomb, public boost::enable_shared_from_this<Th
 
     /* 0x0C */ Task *m_task; /* ThrowBombTask stores itself here */
     /* 0x10 */ s32 m_state;
-    /* 0x14 */ UnkBitFlags_80014E04 field_0x14;     /* cleared by the constructor only */
-    /* 0x18 */ UnkBitFlags_80014E04 m_contactFlags; /* bit 0: the last sweep hit something */
+    /* 0x14 */ BitSet32 field_0x14;     /* cleared by the constructor only */
+    /* 0x18 */ BitSet32 m_contactFlags; /* bit 0: the last sweep hit something */
     /* 0x1C */ Unk801A35AC m_model;
     /* 0x24 */ boost::shared_ptr<PickupCharInfo> m_charInfo;
     /* 0x2C */ boost::shared_ptr<CharaColliBase> m_colli;

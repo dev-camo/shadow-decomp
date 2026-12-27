@@ -5,7 +5,7 @@
 #include "Game/Gadget.h"
 #include "Game/GadgetCharInfo.h"
 #include "Game/GadgetModelInfo.h"
-#include "Game/UnkBitFlags_80014E04.h"
+#include "Game/BitSet.h"
 #include "Game/GadgetCharCollision.h"
 #include "Game/GadgetParticleCtrl.h"
 #include "boost/shared_ptr.hpp"
@@ -121,7 +121,7 @@ class SetBaseDoor : public Gadget {
     /* 0x8C */ boost::weak_ptr<_stMtnPlayWork> m_motion; /* m_motionModel's motion control */
     /* Bit 0: set by OnCollision, cleared at the start of each UpdateBody; bit 1: set while the
      * door opens or closes (the moving sound plays). ReadOwner clears both. */
-    /* 0x94 */ UnkBitFlags_80014E04 m_flags;
+    /* 0x94 */ BitSet32 m_flags;
 };
 CHECK_SIZEOF(SetBaseDoor, 0x98);
 

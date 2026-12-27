@@ -5,7 +5,7 @@
 #include "Game/Gadget.h"
 #include "Game/GadgetCharInfo.h"
 #include "Game/GadgetModelInfo.h"
-#include "Game/UnkBitFlags_80014E04.h"
+#include "Game/BitSet.h"
 #include "Game/GiMissionTarget.h"
 #include "Game/GadgetParticleCtrl.h"
 #include "boost/shared_ptr.hpp"
@@ -65,7 +65,7 @@ class SetMagmaGuard : public Gadget {
     /* Bits 0 to 2: set when the health falls to 10.8, 6 and 0 or below; bit 3: set when the
      * health is used up or the gadget starts destroyed, after which each update plays sound
      * 0x784C (inferred). Hides Task::m_flags. */
-    /* 0x60 */ UnkBitFlags_80014E04 m_flags;
+    /* 0x60 */ BitSet32 m_flags;
 };
 /* This layout uses 4 bytes of tail padding from Task's 8-byte alignment. */
 CHECK_SIZEOF(SetMagmaGuard, 0x68);

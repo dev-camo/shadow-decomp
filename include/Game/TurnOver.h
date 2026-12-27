@@ -7,7 +7,7 @@
 #include "Game/GadgetCharInfo.h"
 #include "Game/GadgetModelInfo.h"
 #include "Game/LineTarget.h"
-#include "Game/UnkBitFlags_80014E04.h"
+#include "Game/BitSet.h"
 #include "Game/GadgetCharCollision.h"
 #include "Game/GadgetData.h"
 #include "Game/GadgetParticleCtrl.h"
@@ -170,7 +170,7 @@ class TurnOverTask : public Gadget {
     /* Bit 1: set once STATE_LIFTING has made its lift-up sound request (whether or not the lookup
      * found a sound); an accepted command 14 clears it. The constructor starts it clear; ReadOwner
      * and ResetFromOwner do not touch it. */
-    /* 0x88 */ UnkBitFlags_80014E04 m_soundFlags;
+    /* 0x88 */ BitSet32 m_soundFlags;
 };
 /* This layout uses 4 bytes of tail padding from Task's 8-byte alignment. */
 CHECK_SIZEOF(TurnOverTask, 0x90);

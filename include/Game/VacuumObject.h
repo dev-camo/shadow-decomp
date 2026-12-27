@@ -2,7 +2,7 @@
 #define GAME_VACUUMOBJECT_H
 
 #include "Game/Task.h"
-#include "Game/UnkBitFlags_80014E04.h"
+#include "Game/BitSet.h"
 #include "Game/Geometry.h"
 #include "boost/scoped_ptr.hpp"
 #include "boost/shared_ptr.hpp"
@@ -79,7 +79,7 @@ class VacuumObject {
      * arrival at the target origin, bit 1 marks completion after Shoot (for kind 2) and bit 2
      * suppresses another request for the kind-2 arrival sound 0x2026 (set before calling Play). */
     Matrix34 *GetMatrix();
-    UnkBitFlags_80014E04 *GetFlags();
+    BitSet32 *GetFlags();
     /* Requests a stop on any live effect stored on m_impl (RequestStop, which sets its stop-request
      * bit and clears its transform sources), resets m_effect, and stores the weak pointer returned
      * by LaunchEffect for effect (which may be empty on failure; name inferred). */

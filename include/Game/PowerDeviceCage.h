@@ -3,7 +3,7 @@
 
 #include "Game/Gadget.h"
 #include "Game/SetAdapterState.h"
-#include "Game/UnkBitFlags_80014E04.h"
+#include "Game/BitSet.h"
 #include "Game/AudioLoopHandle.h"
 #include "boost/shared_ptr.hpp"
 #include "layout_check.h"
@@ -89,7 +89,7 @@ class PowerDeviceCage : public Gadget {
     /* 0x50 */ s32 m_state; /* 0 or 1 */
     /* Bit 0: a player has touched the cage; set by OnHitChar, cleared by the update that switches
      * to state 1. */
-    /* 0x54 */ UnkBitFlags_80014E04 m_flags;
+    /* 0x54 */ BitSet32 m_flags;
     /* 0x58 */ PowerDeviceCageParams m_params;
     /* 0x5C */ u8 m_comId; /* the owner's com id (SetAdapter::GetComId) */
     /* 0x60 */ AudioLoopHandle m_state0Sound;

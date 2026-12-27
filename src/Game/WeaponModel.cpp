@@ -4,7 +4,7 @@
 #include "Game/SetClumpWorld.h"
 #include "Game/Task.h"
 #include "Game/ToRwMatrix.h"
-#include "Game/UnkBitFlags_80014E04.h"
+#include "Game/BitSet.h"
 #include "Game/GameState.h"
 #include "Game/ResourceManager.h"
 #include "Game/MotionBinding.h"
@@ -118,7 +118,7 @@ class WeaponModel::Impl {
     /* 0x04 */ int m_frameCount;
     /* 0x08 */ boost::scoped_array<Part> m_parts;
     /* 0x0C */ boost::scoped_array<Frame> m_frames;
-    /* 0x10 */ UnkBitFlagWord<u32> m_flags;
+    /* 0x10 */ BitSet32 m_flags;
     /* 0x14 */ int m_motion;
     /* 0x18 */ RwFrame *m_rootFrame;
     /* 0x1C */ boost::weak_ptr<CharInfo> m_owner;

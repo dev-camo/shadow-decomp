@@ -9,7 +9,7 @@
 #include "Game/GadgetModelInfo.h"
 #include "Game/PathCtrl.h"
 #include "Game/TVehicleBase.h"
-#include "Game/UnkBitFlags_80014E04.h"
+#include "Game/BitSet.h"
 #include "Game/fn_80169BB0.h"
 #include "Game/AudioLoopHandle.h"
 #include "Game/GadgetParticleCtrl.h"
@@ -145,7 +145,7 @@ class GunLift : public TVehicleBase {
      * work locks and bit 0x400000 of its motion player 0's flags (stMtnControlWorkFlag flag 3) is
      * set, which the motion player also sets when a looping motion wraps. Names of the members
      * below inferred from these uses. */
-    /* 0x15C */ UnkBitFlags_80014E04 m_liftFlags;
+    /* 0x15C */ BitSet32 m_liftFlags;
     /* 0x160 */ float m_gunPitch;
     /* 0x164 */ float m_turretYaw;
     /* 0x168 */ float m_speed;

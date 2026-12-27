@@ -17,7 +17,7 @@
 #include "Game/SetAdapterState.h"
 #include "Game/UnkActor_800740E4.h"
 #include "Game/CharaColliAttack.h"
-#include "Game/UnkBitFlags_80014E04.h"
+#include "Game/BitSet.h"
 #include "Game/SetAdapter.h"
 #include "Game/SwitchManager.h"
 #include "Game/GiMissionTarget.h"
@@ -59,7 +59,7 @@ class CreamSetState : public SetAdapterState {
 
     virtual ~CreamSetState() {}
 
-    /* 0x04 */ UnkBitFlags_80014E04 m_flags;
+    /* 0x04 */ BitSet32 m_flags;
 };
 CHECK_SIZEOF(CreamSetState, 0x8);
 

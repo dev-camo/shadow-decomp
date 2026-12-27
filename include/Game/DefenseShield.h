@@ -7,7 +7,7 @@
 #include "Game/GadgetModelInfo.h"
 #include "Game/SetAdapterState.h"
 #include "Game/Target.h"
-#include "Game/UnkBitFlags_80014E04.h"
+#include "Game/BitSet.h"
 #include "Game/GadgetParticleCtrl.h"
 #include "boost/shared_ptr.hpp"
 #include "layout_check.h"
@@ -81,7 +81,7 @@ class DefenseShield : public Gadget {
     /* Requests that UpdateBody carries out when it runs (Gadget::Update skips it while
      * IsFinished returns true): bit 0 for state 2, bit 1 for state 3. Bit 1 takes priority and
      * clears both. */
-    /* 0x58 */ UnkBitFlags_80014E04 m_flags;
+    /* 0x58 */ BitSet32 m_flags;
     /* 0x5C */ u8 m_comId; /* the owner's com id (SetAdapter::GetComId) */
 };
 CHECK_SIZEOF(DefenseShield, 0x60);

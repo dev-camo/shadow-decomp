@@ -2,7 +2,7 @@
 #define GAME_WEAPONVACUUMBASE_H
 
 #include "Game/Target.h"
-#include "Game/UnkBitFlags_80014E04.h"
+#include "Game/BitSet.h"
 #include "Game/WeaponBase.h"
 #include "Game/Geometry.h"
 #include "boost/weak_ptr.hpp"
@@ -76,7 +76,7 @@ class WeaponVacuumBase : public WeaponBase {
      * arrival at the target origin) is set. */
     bool IsHeldObjectArrived();
 
-    /* 0x38 */ UnkBitFlags_80014E04 m_flags;
+    /* 0x38 */ BitSet32 m_flags;
     /* The North American Xbox release prints "VacuumingObjectCount is odd", in Japanese, when it
      * gets negative (0x2727B0). */
     /* 0x3C */ int m_vacuumingObjectCount;

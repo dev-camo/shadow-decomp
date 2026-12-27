@@ -3,7 +3,7 @@
 
 #include <dolphin/types.h>
 #include "Game/Singleton.h"
-#include "Game/UnkBitFlags_80014E04.h"
+#include "Game/BitSet.h"
 #include "Game/UnkGameTime_801E45A4.h"
 #include "Game/GameState.h"
 #include "layout_check.h"
@@ -87,7 +87,7 @@ struct UnkProgress_801E5040 {
      * 2) store them here when g_gameState.sequence.isHardMode is set, and LifeCount::Reset reads
      * them. */
     /* 0x70 */ s32 field_0x70;
-    /* 0x74 */ UnkBitFlagWord<u16> field_0x74;
+    /* 0x74 */ BitSet<u16> field_0x74;
 };
 CHECK_SIZEOF(UnkProgress_801E5040, 0x78);
 
@@ -101,13 +101,13 @@ struct UnkObject_801E5614 {
     /* 0x1699 */ u8 field_0x1699;
     /* 0x169C */ s32 field_0x169C;
     /* fn_801E515C returns whether the bit of its row number is set here (meaning unknown). */
-    /* 0x16A0 */ UnkBitFlagArray<512> field_0x16A0;
-    /* 0x16E0 */ UnkBitFlagWord<u16> field_0x16E0;
+    /* 0x16A0 */ BitArray<512> field_0x16A0;
+    /* 0x16E0 */ BitSet<u16> field_0x16E0;
     /* One bit for each of the 55 numbers of the file name table: fn_801E4F70 sets the bit of a
      * BGM or movie file name, and fn_801E4FE0 returns a number's BGM file name only when its bit
      * is set. */
-    /* 0x16E4 */ UnkBitFlagArray<512> field_0x16E4;
-    /* 0x1724 */ UnkBitFlagArray<256> field_0x1724;
+    /* 0x16E4 */ BitArray<512> field_0x16E4;
+    /* 0x1724 */ BitArray<256> field_0x1724;
 };
 CHECK_SIZEOF(UnkObject_801E5614, 0x1744);
 

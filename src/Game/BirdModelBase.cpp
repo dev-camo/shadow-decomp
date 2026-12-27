@@ -2,7 +2,7 @@
  * reverse address order (deferred inlining emits functions last-defined first). */
 #include "Game/BirdBase.h"
 #include "Game/TVehicleBase.h"
-#include "Game/UnkBitFlags_80014E04.h"
+#include "Game/BitSet.h"
 #include "Game/VehicleModel.h"
 #include "Game/ResourceKey.h"
 #include "Game/Geometry.h"
@@ -22,7 +22,7 @@ struct BirdModelBase::Impl {
     /* 0x00 */ State m_state;
     /* 0x04 */ s32 m_substate;
     /* 0x08 */ VehicleModel *m_model;
-    /* 0x0C */ UnkBitFlags_80014E04 m_flags;
+    /* 0x0C */ BitSet32 m_flags;
     /* 0x10 */ BirdBase *m_owner; /* borrowed */
 
     Impl(BirdBase *owner, const VehicleModelDesc *desc);

@@ -4,7 +4,7 @@
 #include "Game/CharaColliList.h"
 #include "Game/CollisionEffect.h"
 #include "Game/TVehicleBase.h"
-#include "Game/UnkBitFlags_80014E04.h"
+#include "Game/BitSet.h"
 #include "Game/Geometry.h"
 #include <dolphin/types.h>
 #include "layout_check.h"
@@ -52,7 +52,7 @@ class VehicleCharaColli {
     /* 0x00 */ Vector3 field_0x0;      /* cleared by the constructor; no reader known */
     /* 0x0C */ Vector3 m_groundNormal; /* the ground normal of the last move */
     /* 0x18 */ Vehicle::TVehicleBase *m_vehicle;
-    /* 0x1C */ UnkBitFlags_80014E04 m_flags;
+    /* 0x1C */ BitSet32 m_flags;
     /* 0x20 */ CollisionEffect m_effect;
     /* 0x24 */ bool m_effectEnabled;
 

@@ -8,7 +8,7 @@
 #include "Game/MotionUtility.h"
 #include "Game/SetClumpWorld.h"
 #include "Game/ToRwMatrix.h"
-#include "Game/UnkBitFlags_80014E04.h"
+#include "Game/BitSet.h"
 #include "Game/ResourceManager.h"
 #include "Game/MotionBinding.h"
 #include "Game/LandManager.h"
@@ -124,7 +124,7 @@ class Boss::Diablon::Parts::Model {
     /* 0x28 */ const ModelMotion *m_motions; /* borrowed from the description */
     /* 0x2C */ s32 m_frameCount;
     /* 0x30 */ boost::scoped_array<Frame> m_frames;
-    /* 0x34 */ UnkBitFlags_80014E04 m_flags;
+    /* 0x34 */ BitSet32 m_flags;
 
   private:
     void CreateClump(const ModelDesc *desc);
@@ -359,7 +359,7 @@ Matrix34 *ModelBase::GetFrameMatrix(int index) {
     return m_model->GetFrameMatrix(index);
 }
 
-UnkBitFlags_80014E04 *ModelBase::GetFlags() {
+BitSet32 *ModelBase::GetFlags() {
     return &m_model->m_flags;
 }
 

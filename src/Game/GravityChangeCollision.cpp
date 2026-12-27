@@ -11,7 +11,7 @@
 #include "Game/GadgetCollision.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/MetersToUnits.h"
-#include "Game/UnkBitFlags_80014E04.h"
+#include "Game/BitSet.h"
 #include "Game/SetAdapter.h"
 #include "Game/UnkGravity_80293928.h"
 #include "Game/CharaColliManager.h"
@@ -59,7 +59,7 @@ class GravityChangeCollision : public Gadget {
     /* 0x30 */ GravityChangeCollisionParams m_params;
     /* 0x40 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
     /* 0x48 */ boost::shared_ptr<CharaColliBase> m_probe;
-    /* 0x50 */ UnkBitFlags_80014E04 m_hitFlags; /* bit 0: a character touched the box (inferred) */
+    /* 0x50 */ BitSet32 m_hitFlags; /* bit 0: a character touched the box (inferred) */
     /* 0x54 */ u32 field_0x54;
 };
 CHECK_SIZEOF(GravityChangeCollision, 0x58);

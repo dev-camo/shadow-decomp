@@ -3,7 +3,7 @@
 
 #include "Game/PathObject.h"
 #include "Game/Target.h"
-#include "Game/UnkBitFlags_80014E04.h"
+#include "Game/BitSet.h"
 #include "Game/Geometry.h"
 #include "boost/shared_ptr.hpp"
 #include "rw/rwcore.h"
@@ -186,15 +186,15 @@ class SetEggBalloon : public PathObject {
     /* 0x01C */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> m_particleCtrl;
     /* From GiMissionTarget::Create(MISSION_HERO, 0). */
     /* 0x024 */ boost::shared_ptr<GiMissionTarget> field_0x24;
-    /* 0x02C */ float m_health;       /* 400 at construction */
-    /* 0x030 */ float m_hitTimer;     /* 0.5 after an accepted hit; hits are ignored above 0 */
-    /* 0x034 */ float m_fireTime;     /* the firing time left (OnCommand) */
-    /* 0x038 */ float m_shotTimer;    /* the time to the next shot or drop */
-    /* 0x03C */ float m_shotInterval; /* from OnCommand; 1 after Initialize */
-    /* 0x040 */ float m_timer;        /* the STATE_DEFEATED/STATE_COUNTDOWN timer */
-    /* 0x044 */ s32 m_state;          /* a State */
-    /* 0x048 */ UnkBitFlags_80014E04 m_flags; /* Flag bits */
-    /* 0x04C */ RwFrame *m_dropFrames[2];     /* frames 0x1E and 0x14 */
+    /* 0x02C */ float m_health;           /* 400 at construction */
+    /* 0x030 */ float m_hitTimer;         /* 0.5 after an accepted hit; hits are ignored above 0 */
+    /* 0x034 */ float m_fireTime;         /* the firing time left (OnCommand) */
+    /* 0x038 */ float m_shotTimer;        /* the time to the next shot or drop */
+    /* 0x03C */ float m_shotInterval;     /* from OnCommand; 1 after Initialize */
+    /* 0x040 */ float m_timer;            /* the STATE_DEFEATED/STATE_COUNTDOWN timer */
+    /* 0x044 */ s32 m_state;              /* a State */
+    /* 0x048 */ BitSet32 m_flags;         /* Flag bits */
+    /* 0x04C */ RwFrame *m_dropFrames[2]; /* frames 0x1E and 0x14 */
     /* 0x054 */ RwFrame *m_shotFrames[6];
     /* 0x06C */ RwFrame *m_aimFrames[6];   /* turned by m_angles */
     /* 0x084 */ RwFrame *m_sightFrames[6]; /* aimed from */

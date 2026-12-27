@@ -343,7 +343,7 @@ class NpcSonicType : public ControlBase {
     /* 0x20 */ TargetKind m_targetKind;  /* of m_target */
     /* 0x24 */ boost::weak_ptr<Target> m_target;
     /* 0x2C */ boost::shared_ptr<Npc> m_npc;
-    /* 0x34 */ UnkBitFlagWord<u32> m_flags;
+    /* 0x34 */ BitSet32 m_flags;
     /* 0x38 */ State m_state;
     /* 0x3C */ AttackJump *m_attackJump;
     /* 0x40 */ Vector3 m_point; /* where the NPC wants to go */

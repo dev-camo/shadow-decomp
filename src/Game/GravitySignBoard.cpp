@@ -9,7 +9,7 @@
 #include "Game/GadgetCharInfo.h"
 #include "Game/GadgetModelInfo.h"
 #include "Game/GadgetTypeInfo.h"
-#include "Game/UnkBitFlags_80014E04.h"
+#include "Game/BitSet.h"
 #include "Game/UnkGravity_80293928.h"
 #include "Game/AudioLoopHandle.h"
 #include "Game/NearZero.h"
@@ -53,7 +53,7 @@ class GravitySignBoard : public Gadget {
     /* 0 at rest, 1 while turning (inferred). */
     /* 0x40 */ s32 m_state;
     /* Bit 0 is set when the gravity direction differs from m_gravityIndex (inferred). */
-    /* 0x44 */ UnkBitFlags_80014E04 m_flags;
+    /* 0x44 */ BitSet32 m_flags;
     /* 0x48 */ s32 m_gravityIndex; /* the gravity direction that the model is turned to */
     /* 0x4C */ AudioLoopHandle m_sound;
     /* 0x68 */ float m_timer;       /* seconds into the current turn */

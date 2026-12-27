@@ -6,7 +6,7 @@
 #include "Game/EnemyTemplate.h"
 #include "Game/EnemyWalkerCommon.h"
 #include "Game/Task.h"
-#include "Game/UnkBitFlags_80014E04.h"
+#include "Game/BitSet.h"
 #include "Game/UnkEnemySetData.h"
 #include "Game/Geometry.h"
 #include "boost/shared_ptr.hpp"
@@ -180,10 +180,10 @@ class EggShadowAndroid : public EnemyWalkerCommon {
     /* 0x2A8 */ bool m_hitByHomingAttack;
     /* MOVE_HOMING is set from the RejectHoming state's Enter to its Exit; UpdatePosition reads
      * bit 0 and MOVE_HOMING. */
-    /* 0x2AC */ UnkBitFlags_80014E04 m_moveFlags;
+    /* 0x2AC */ BitSet32 m_moveFlags;
     /* DAMAGE_NO_HOMING is set by the Falling, HomingJump, RejectHoming and Jump states' Enter and
      * cleared by their Exit. */
-    /* 0x2B0 */ UnkBitFlags_80014E04 m_damageFlags;
+    /* 0x2B0 */ BitSet32 m_damageFlags;
     /* Effect 0x23 on m_jumpEffectMatrix (StartJumpEffect, StopJumpEffect). */
     /* 0x2B4 */ boost::weak_ptr<Effect::System::EffectElement> m_jumpEffect;
     /* Effect 0x24 on m_flightEffectMatrix (StartFlightEffect, StopFlightEffect). */

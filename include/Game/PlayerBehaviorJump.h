@@ -3,7 +3,7 @@
 
 #include "Game/PlayerBase.h"
 #include "Game/PlayerBehavior.h"
-#include "Game/UnkBitFlags_80014E04.h"
+#include "Game/BitSet.h"
 #include "Game/Geometry.h"
 #include "boost/shared_ptr.hpp"
 #include "layout_check.h"
@@ -72,12 +72,12 @@ class Jump : public Behavior {
      * character's effect for it (EFFECT_SLOT_JUMP), unless it is still running. */
     void StartSpin();
 
-    /* 0x1C */ int m_mode;        /* Mode */
-    /* 0x20 */ Vector3 m_jumpDir; /* the direction of the jump */
-    /* 0x2C */ float m_restTime;  /* seconds for which the button can still make the jump higher */
-    /* 0x30 */ UnkBitFlags_80014E04 m_flags; /* Flag */
-    /* 0x34 */ Vector3 m_facing;             /* see FLAG_KEEP_FACING */
-    /* 0x40 */ int m_noLandFrames;           /* frames until the ground counts */
+    /* 0x1C */ int m_mode;         /* Mode */
+    /* 0x20 */ Vector3 m_jumpDir;  /* the direction of the jump */
+    /* 0x2C */ float m_restTime;   /* seconds for which the button can still make the jump higher */
+    /* 0x30 */ BitSet32 m_flags;   /* Flag */
+    /* 0x34 */ Vector3 m_facing;   /* see FLAG_KEEP_FACING */
+    /* 0x40 */ int m_noLandFrames; /* frames until the ground counts */
 };
 CHECK_SIZEOF(Jump, 0x44);
 

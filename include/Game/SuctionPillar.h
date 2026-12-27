@@ -6,7 +6,7 @@
 #include "Game/GadgetCharInfo.h"
 #include "Game/GadgetModelInfo.h"
 #include "Game/Target.h"
-#include "Game/UnkBitFlags_80014E04.h"
+#include "Game/BitSet.h"
 #include "Game/fn_80169BB0.h"
 #include "Game/GadgetParticleCtrl.h"
 #include "Game/Geometry.h"
@@ -55,10 +55,10 @@ class SuctionPillar : public Gadget {
     /* 0 until the first update after construction or a reset, then 1 while waiting for the
      * command and rising, and 2 once the pillar has stopped (inferred). */
     /* 0x58 */ s32 m_state;
-    /* 0x5C */ Vector3 m_basePosition;       /* the owner's position, where the rise starts */
-    /* 0x68 */ UnkBitFlags_80014E04 m_flags; /* bit 0: the command has been received */
-    /* 0x6C */ float m_rise;                 /* the distance risen so far */
-    /* 0x70 */ s32 m_comId;                  /* the owner's com id (SetAdapter::GetComId) */
+    /* 0x5C */ Vector3 m_basePosition; /* the owner's position, where the rise starts */
+    /* 0x68 */ BitSet32 m_flags;       /* bit 0: the command has been received */
+    /* 0x6C */ float m_rise;           /* the distance risen so far */
+    /* 0x70 */ s32 m_comId;            /* the owner's com id (SetAdapter::GetComId) */
     /* 0x74 */ boost::weak_ptr<Vibration::RequestHandle> m_commandObject; /* fn_80169B1C's object */
 };
 /* This layout uses 4 bytes of tail padding from Task's 8-byte alignment. */

@@ -4,7 +4,7 @@
 #include "Game/Gadget.h"
 #include "Game/GadgetCharInfo.h"
 #include "Game/GadgetModelInfo.h"
-#include "Game/UnkBitFlags_80014E04.h"
+#include "Game/BitSet.h"
 #include "Game/GadgetCharCollision.h"
 #include "Game/AudioLoopHandle.h"
 #include "Game/Geometry.h"
@@ -129,7 +129,7 @@ class UpDownReel : public Gadget {
      * with pi and the character info's yaw added to y. */
     /* 0x84 */ Angle3 m_hangAngles;
     /* 0x90 */ boost::weak_ptr<CharInfo> m_rider; /* from the last accepted RideCommand */
-    /* 0x98 */ UnkBitFlags_80014E04 m_rideFlags;
+    /* 0x98 */ BitSet32 m_rideFlags;
     /* 0x9C */ AudioLoopHandle m_sound;
 };
 CHECK_SIZEOF(UpDownReel, 0xB8);

@@ -1,7 +1,7 @@
 #ifndef GAME_TVEHICLECARMOVE_H
 #define GAME_TVEHICLECARMOVE_H
 
-#include "Game/UnkBitFlags_80014E04.h"
+#include "Game/BitSet.h"
 #include "Game/AttackHitList.h"
 #include "Game/VehicleKind.h"
 #include "Game/Geometry.h"
@@ -48,7 +48,7 @@ struct UnkCarMoveWheel_801BF774 {
     /* fn_801B9B18 compares it with the body's vector at 0x1C. */
     /* 0x18 */ Vector3 field_0x18;
     /* Bit 0 is tested by fn_801B9B18. */
-    /* 0x24 */ UnkBitFlags_80014E04 field_0x24;
+    /* 0x24 */ BitSet32 field_0x24;
     /* 0x28 */ float field_0x28;
     /* 0x2C */ float field_0x2C;
     /* fn_801BE8B0 tests the second wheel's against 0.1f. */
@@ -211,7 +211,7 @@ class TVehicleCarMove {
     bool fn_801B995C(Sonicteam::System::Geometry::Line segment, Vector3 *point, u32 *kind);
     bool fn_801B9B18(const UnkCarMoveBody_801BF70C *body, const UnkCarMoveWheel_801BF774 *wheel);
     bool fn_801B9BAC(Vector3 *hitPoint, Vector3 *ground, TVehicleBase *vehicle, Vector3 *position,
-                     Vector3 *movement, UnkBitFlags_80014E04 *flags, const Vector3 *defaultGround,
+                     Vector3 *movement, BitSet32 *flags, const Vector3 *defaultGround,
                      float radius);
     void fn_801BC0E0(UnkCarMoveWheel_801BF774 *wheel, Vector3 *position, float dt);
     void fn_801BA5A8();

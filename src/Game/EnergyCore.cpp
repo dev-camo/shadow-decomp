@@ -19,7 +19,7 @@
 #include "Game/GadgetCommand.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/SharedConstants.h"
-#include "Game/UnkBitFlags_80014E04.h"
+#include "Game/BitSet.h"
 #include "Game/GadgetCharCollision.h"
 #include "Game/CharaColliManager.h"
 #include "Game/fn_80169BE4.h"
@@ -75,7 +75,7 @@ class EnergyCore {
     /* 0x08 */ boost::shared_ptr<GadgetCharCollision> m_charCollision;
     /* 0x10 */ boost::weak_ptr<Effect::System::EffectElement> m_effect;
     /* 0x18 */ s32 m_type;
-    /* 0x1C */ UnkBitFlags_80014E04 m_flags; /* bit 0 once a hit has led to an item request */
+    /* 0x1C */ BitSet32 m_flags; /* bit 0 once a hit has led to an item request */
 };
 CHECK_SIZEOF(EnergyCore, 0x20);
 

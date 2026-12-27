@@ -6,7 +6,7 @@
 #include "Game/GadgetData.h"
 #include "Game/HandleUser.h"
 #include <list>
-#include "Game/UnkBitFlags_80014E04.h"
+#include "Game/BitSet.h"
 #include "Game/ResourceKey.h"
 #include "Game/GadgetCharCollision.h"
 #include "Game/Callback.h"
@@ -304,7 +304,7 @@ class GadgetModelInfo {
     /* 0x30 */ GadgetBuilder::GadgetData *m_gadgetData;
     /* 0x34 */ const GadgetBuilder::ModelInfo *m_modelInfo; /* the model that was created last */
     /* 0x38 */ float m_noCallbackTime;
-    /* 0x3C */ UnkBitFlags_80014E04 m_flags;
+    /* 0x3C */ BitSet32 m_flags;
     /* 0x40 */ float m_blinkTime;
     /* 0x44 */ float m_opacity; /* of a fade */
     /* 0x48 */ float m_fadeSpeed;

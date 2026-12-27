@@ -132,7 +132,7 @@ void HealingUnit::Update(float dt) {
     m_charInfo->fn_801E413C(&targetPosition);
 }
 
-bool HealingUnit::TestFlags(const UnkBitFlags_80014E04 &flags) {
+bool HealingUnit::TestFlags(const BitSet32 &flags) {
     if (flags.Test(0) && m_flags.Test(FLAG_PICKED)) {
         return true;
     }

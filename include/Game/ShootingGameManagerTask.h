@@ -2,7 +2,7 @@
 #define GAME_SHOOTINGGAMEMANAGERTASK_H
 
 #include "Game/Task.h"
-#include "Game/UnkBitFlags_80014E04.h"
+#include "Game/BitSet.h"
 #include "Game/MotionRange.h"
 #include "boost/weak_ptr.hpp"
 #include <cstring>
@@ -45,7 +45,7 @@ struct UnkShootingGameEntry_8013D86C {
     /* 0x14 */ UnkShootingGameState m_state;
     /* Bit 0 is set once Finish has run (it then awards nothing); bit 1 is set by SetFlag and read
      * by TestFlag (meaning unknown). Start and Reset clear both. */
-    /* 0x18 */ UnkBitFlags_80014E04 m_flags;
+    /* 0x18 */ BitSet32 m_flags;
 };
 CHECK_SIZEOF(UnkShootingGameEntry_8013D86C, 0x1C);
 

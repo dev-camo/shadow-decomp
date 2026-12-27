@@ -5,7 +5,7 @@
 #include "Game/Gadget.h"
 #include "Game/GadgetCharInfo.h"
 #include "Game/GadgetModelInfo.h"
-#include "Game/UnkBitFlags_80014E04.h"
+#include "Game/BitSet.h"
 #include "Game/GadgetCharCollision.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
@@ -105,7 +105,7 @@ class CaptureCage : public Gadget {
     /* 0x54 */ s32 m_state;
     /* 0x58 */ float m_health; /* 5 after CopyFromOwner; lowered by OnDamage */
     /* 0x5C */ float m_timer;  /* 10 when the cage breaks, counted down by dt in STATE_CRASHING */
-    /* 0x60 */ UnkBitFlags_80014E04 m_stateFlags; /* Flag bits */
+    /* 0x60 */ BitSet32 m_stateFlags; /* Flag bits */
 };
 /* This layout uses 4 bytes of tail padding from Task's 8-byte alignment. */
 CHECK_SIZEOF(CaptureCage, 0x68);

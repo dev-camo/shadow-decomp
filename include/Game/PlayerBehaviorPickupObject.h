@@ -4,7 +4,7 @@
 #include "Game/PlayerBase.h"
 #include "Game/PlayerBehavior.h"
 #include "Game/PlayerMotionEventArgs.h"
-#include "Game/UnkBitFlags_80014E04.h"
+#include "Game/BitSet.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
 #include "layout_check.h"
@@ -73,8 +73,8 @@ class PickupObject : public Behavior {
     void OnMotionEvent(MotionEventArgs &event);
 
     /* 0x1C */ boost::weak_ptr<PickupCharInfo> m_object;
-    /* 0x24 */ UnkBitFlags_80014E04 m_flags; /* Flag */
-    /* 0x28 */ int m_mode;                   /* Mode */
+    /* 0x24 */ BitSet32 m_flags; /* Flag */
+    /* 0x28 */ int m_mode;       /* Mode */
 };
 CHECK_SIZEOF(PickupObject, 0x2C);
 

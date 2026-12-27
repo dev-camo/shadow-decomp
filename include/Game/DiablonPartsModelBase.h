@@ -2,7 +2,7 @@
 #define GAME_DIABLONPARTSMODELBASE_H
 
 #include "Game/DiablonPartsBase.h"
-#include "Game/UnkBitFlags_80014E04.h"
+#include "Game/BitSet.h"
 #include "Game/Geometry.h"
 #include "boost/scoped_ptr.hpp"
 #include "boost/shared_ptr.hpp"
@@ -62,7 +62,7 @@ class ModelBase : public PartsBase {
     virtual void Update(float dt);
 
     /* The model's motion flags (name inferred). */
-    UnkBitFlags_80014E04 *GetFlags();
+    BitSet32 *GetFlags();
     /* The matrix of the frame with this index in the description's nodeIds. index is signed and not
      * checked (0x802DB3FC): it must be in [0, nodeCount). The function's counterpart in the North
      * American Xbox release (0x10CF90) names it in a message about a wrong index. */

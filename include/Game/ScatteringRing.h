@@ -5,7 +5,7 @@
 #include "Game/GadgetCharInfo.h"
 #include "Game/Target.h"
 #include "Game/Task.h"
-#include "Game/UnkBitFlags_80014E04.h"
+#include "Game/BitSet.h"
 #include "Game/Render.h"
 #include "Game/Geometry.h"
 #include "boost/shared_ptr.hpp"
@@ -148,8 +148,8 @@ class ScatteringRing : public Task {
     /* 0x38 */ boost::shared_ptr<Target> m_target;
     /* 0x40 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
     /* 0x48 */ UnkRingParams_8011B170 m_param;
-    /* 0x80 */ float m_time; /* the time left before the ring finishes in any case */
-    /* 0x84 */ UnkBitFlags_80014E04 m_flags; /* hides Task::m_flags */
+    /* 0x80 */ float m_time;     /* the time left before the ring finishes in any case */
+    /* 0x84 */ BitSet32 m_flags; /* hides Task::m_flags */
 };
 CHECK_SIZEOF(ScatteringRing, 0x88);
 

@@ -2,7 +2,7 @@
  * names inferred). DiablonController and BossSonicWork each keep one manager. */
 #include "Game/BossDesireManager.h"
 #include "Game/DiablonDesireBase.h"
-#include "Game/UnkBitFlags_80014E04.h"
+#include "Game/BitSet.h"
 #include "boost/scoped_array.hpp"
 
 /* Definitions are in reverse address order because MWCC with -inline deferred emits functions
@@ -21,7 +21,7 @@ class DesireManager::Impl {
     /* 0x0 */ int m_count;
     /* FLAG_PAUSE_UPDATE suspends the desires' updates and FLAG_PAUSE_SELECT their selection,
      * except for desires that override it (their flags 2 and 3). */
-    /* 0x4 */ UnkBitFlags_80014E04 m_flags;
+    /* 0x4 */ BitSet32 m_flags;
     /* 0x8 */ boost::scoped_array<boost::shared_ptr<DesireBase> > m_desires;
 };
 CHECK_SIZEOF(DesireManager::Impl, 0xC);

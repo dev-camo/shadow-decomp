@@ -5,7 +5,7 @@
 #include "Game/Gadget.h"
 #include "Game/GadgetCharInfo.h"
 #include "Game/GadgetModelInfo.h"
-#include "Game/UnkBitFlags_80014E04.h"
+#include "Game/BitSet.h"
 #include "Game/MaterialState.h"
 #include "boost/shared_ptr.hpp"
 #include <dolphin/types.h>
@@ -88,7 +88,7 @@ class SetRailSwitch : public Gadget {
      * bits, so after a reset of a switch that was on, bit 1 stays set (and the sound keeps being
      * passed) while m_on is 0, and the next accepted attack sets m_on to 1 again (inferred). Hides
      * Task::m_flags. */
-    /* 0x58 */ UnkBitFlags_80014E04 m_flags;
+    /* 0x58 */ BitSet32 m_flags;
 };
 /* This layout uses 4 bytes of tail padding from Task's 8-byte alignment. */
 CHECK_SIZEOF(SetRailSwitch, 0x60);

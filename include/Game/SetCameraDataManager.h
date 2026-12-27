@@ -4,7 +4,7 @@
 #include "Game/CameraModeUser.h"
 #include "Game/CharaColliBase.h"
 #include "Game/ExternalCameraRequest.h"
-#include "Game/UnkBitFlags_80014E04.h"
+#include "Game/BitSet.h"
 #include "Game/Geometry.h"
 #include <dolphin/types.h>
 #include <vector>
@@ -92,7 +92,7 @@ struct UnkSetCameraData_801C7D58 {
      * written-out tests give these registers. */
     u32 GetEntryFlags() const {
         u32 flags = 0;
-        const UnkBitFlags_80014E04 &bits = m_setFlag;
+        const BitSet32 &bits = m_setFlag;
 
         if (bits.Test(SET_CAMERA_BIT_RESET_START)) {
             flags |= 0x1;
@@ -116,7 +116,7 @@ struct UnkSetCameraData_801C7D58 {
     /* 0x08 */ int m_level;
     /* The id under which PJSCameraFactory registers the camera adjuster. */
     /* 0x0C */ u32 m_adjustId;
-    /* 0x10 */ UnkBitFlags_80014E04 m_setFlag; /* UnkSetCameraBit_801C7D58 */
+    /* 0x10 */ BitSet32 m_setFlag; /* UnkSetCameraBit_801C7D58 */
     /* The editor's names are Null for 0 and ResetDefault for 1 (table at 0x500E1C). Compared as
      * signed with an int argument at 0x801C9D78. */
     /* 0x14 */ int m_command;

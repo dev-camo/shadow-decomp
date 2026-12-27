@@ -7,7 +7,7 @@
 #include "Game/GadgetCharInfo.h"
 #include "Game/GadgetModelInfo.h"
 #include "Game/Target.h"
-#include "Game/UnkBitFlags_80014E04.h"
+#include "Game/BitSet.h"
 #include "Game/GiMissionTarget.h"
 #include "Game/AudioLoopHandle.h"
 #include "Game/GadgetParticleCtrl.h"
@@ -85,7 +85,7 @@ class CityBombBig : public Gadget {
     /* 0x48 */ boost::shared_ptr<Target> m_target;
     /* 0x50 */ boost::shared_ptr<GiMissionTarget> m_missionTarget;
     /* 0x58 */ s32 m_state; /* a State */
-    /* 0x5C */ UnkBitFlags_80014E04 m_stateFlags;
+    /* 0x5C */ BitSet32 m_stateFlags;
     /* 0x60 */ float m_health;
     /* 0x64 */ float m_countdown; /* reduced by each update's time step in state 2 */
     /* 0x68 */ s32 m_comId;       /* the owner's com id (SetAdapter::GetComId) */

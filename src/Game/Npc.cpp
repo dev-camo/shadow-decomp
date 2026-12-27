@@ -52,7 +52,7 @@ class NpcImpl {
     bool CanMeet(const boost::shared_ptr<PlayerBase> &self,
                  const boost::weak_ptr<CharInfo> &player);
 
-    /* 0x00 */ UnkBitFlags_80014E04 m_flags;
+    /* 0x00 */ BitSet32 m_flags;
     /* 0x04 */ MissionType m_missionType;
     /* 0x08 */ float m_disappearRatio;
     /* 0x0C */ float m_maxDistance;

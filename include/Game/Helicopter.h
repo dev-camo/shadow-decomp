@@ -6,7 +6,7 @@
 #include "Game/GadgetCharInfo.h"
 #include "Game/GadgetModelInfo.h"
 #include "Game/Target.h"
-#include "Game/UnkBitFlags_80014E04.h"
+#include "Game/BitSet.h"
 #include "Game/GadgetCharCollision.h"
 #include "Game/AudioLoopHandle.h"
 #include "Game/GadgetParticleCtrl.h"
@@ -194,7 +194,7 @@ class Helicopter : public Gadget {
     /* 0x8C */ boost::shared_ptr<Target> m_target;     /* at the position */
     /* 0x94 */ boost::shared_ptr<Target> m_barTargetA; /* at the centre of bar A */
     /* 0x9C */ boost::shared_ptr<Target> m_barTargetB; /* at the centre of bar B */
-    /* 0xA4 */ UnkBitFlags_80014E04 m_states;          /* State bits */
+    /* 0xA4 */ BitSet32 m_states;                      /* State bits */
     /* 0xA8 */ s32 m_moveState;                        /* "Straight": 0 moving, 1 waiting */
     /* 0xAC */ s32 m_moveBack;                         /* "Straight": nonzero while moving back */
     /* 0xB0 */ float m_moveTimer; /* "Straight": seconds in the current move or wait */

@@ -8,7 +8,7 @@
 #include "Game/Meteor.h"
 #include "Game/Target.h"
 #include "Game/Task.h"
-#include "Game/UnkBitFlags_80014E04.h"
+#include "Game/BitSet.h"
 #include "Game/GadgetParticleCtrl.h"
 #include "Game/Geometry.h"
 #include "boost/shared_ptr.hpp"
@@ -74,7 +74,7 @@ class Meteors {
     /* Bit 0 (set by the constructor): the next update switches the model's collision on
      * (EnableCollision); bit 1: the meteor breaks up at the update's final flag check, in the same
      * update when the update itself sets it (inferred). */
-    /* 0x2C */ UnkBitFlags_80014E04 m_flags;
+    /* 0x2C */ BitSet32 m_flags;
     /* 0x30 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
     /* 0x38 */ boost::shared_ptr<Target> m_target;
     /* 0x40 */ boost::shared_ptr<GadgetModelInfo> m_model;

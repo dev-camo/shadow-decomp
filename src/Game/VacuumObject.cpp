@@ -9,7 +9,7 @@
 #include "Game/EffectLauncher.h"
 #include "Game/MetersToUnits.h"
 #include "Game/PlayerCommands.h"
-#include "Game/UnkBitFlags_80014E04.h"
+#include "Game/BitSet.h"
 #include "Game/AudioManager.h"
 #include "Game/WeaponVacuumBase.h"
 #include "Game/Geometry.h"
@@ -50,7 +50,7 @@ class VacuumObjectImpl {
     /* 0x64 */ float m_spinAccel;       /* change of the spin rate in degrees per second squared */
     /* 0x68 */ float m_initialDistance; /* m_offset length when SetPosition set it */
     /* 0x6C */ Angle3 m_rotation;
-    /* 0x78 */ UnkBitFlags_80014E04 m_flags;
+    /* 0x78 */ BitSet32 m_flags;
     /* 0x7C */ boost::weak_ptr<Effect::System::EffectElement> m_effect;
 };
 CHECK_SIZEOF(VacuumObjectImpl, 0x84);
@@ -199,7 +199,7 @@ void VacuumObject::SetEffect(int effect) {
     m_impl->m_effect = LaunchEffect(EFFECT_LAUNCHER_COMMON, effect, 0);
 }
 
-UnkBitFlags_80014E04 *VacuumObject::GetFlags() {
+BitSet32 *VacuumObject::GetFlags() {
     return &m_impl->m_flags;
 }
 

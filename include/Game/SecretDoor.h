@@ -5,7 +5,7 @@
 #include "Game/Gadget.h"
 #include "Game/GadgetCharInfo.h"
 #include "Game/GadgetModelInfo.h"
-#include "Game/UnkBitFlags_80014E04.h"
+#include "Game/BitSet.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
 #include "layout_check.h"
@@ -72,7 +72,7 @@ class SecretDoor : public Gadget {
     /* Bit 0 is set when the door starts to open (STATE_OPENING) and cleared in STATE_OPENING once
      * the model's motion has ended; while it is set, every update plays sound 0xE019. The
      * constructor clears every bit and ReadOwner does not touch them. */
-    /* 0x5C */ UnkBitFlags_80014E04 m_flags;
+    /* 0x5C */ BitSet32 m_flags;
 };
 CHECK_SIZEOF(SecretDoor, 0x60);
 

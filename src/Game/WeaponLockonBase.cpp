@@ -9,7 +9,7 @@
 #include "Game/LockonTarget.h"
 #include "Game/PlayerCommands.h"
 #include "Game/TargetManageTask.h"
-#include "Game/UnkBitFlags_80014E04.h"
+#include "Game/BitSet.h"
 #include "Game/WeaponLockonMark.h"
 #include "Game/Callback.h"
 #include "layout_check.h"
@@ -105,7 +105,7 @@ class LockonBaseImpl {
     }
 
     /* 0x00 */ WeaponLockonBase *m_owner;
-    /* 0x04 */ UnkBitFlagWord<u32> m_flags;
+    /* 0x04 */ BitSet32 m_flags;
     /* 0x08 */ Line m_ray;
     /* 0x20 */ float m_range;
     /* 0x24 */ ColorARGB m_debugColor;

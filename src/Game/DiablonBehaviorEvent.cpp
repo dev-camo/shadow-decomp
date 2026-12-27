@@ -16,7 +16,7 @@
 #include "Game/ExternalCameraRequest.h"
 #include "Game/MetersToUnits.h"
 #include "Game/UnkActor_800740E4.h"
-#include "Game/UnkBitFlags_80014E04.h"
+#include "Game/BitSet.h"
 #include "Game/UnkManager_80074470.h"
 #include "Game/fn_80169BB0.h"
 #include "Game/ResourceManager.h"
@@ -83,7 +83,7 @@ class Event : public BehaviorBase {
     /* 0x2C */ float m_speed;
     /* Bit 0 is set while the demo runs (Exit then calls fn_80175EEC with StageAction::Play); bit 1
      * once EVENT_DEFEAT has sent its end signal (fn_80175EEC with StageAction::Goal). */
-    /* 0x30 */ UnkBitFlags_80014E04 m_flags;
+    /* 0x30 */ BitSet32 m_flags;
     /* The index into s_events, from Initialize's InitializeArgsEvent. */
     /* 0x34 */ EventId m_eventId;
     /* The delay before the event starts. */

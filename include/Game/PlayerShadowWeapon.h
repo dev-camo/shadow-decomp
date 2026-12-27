@@ -2,7 +2,7 @@
 #define GAME_PLAYERSHADOWWEAPON_H
 
 #include "Game/PlayerWeaponBase.h"
-#include "Game/UnkBitFlags_80014E04.h"
+#include "Game/BitSet.h"
 #include "Game/Geometry.h"
 #include "boost/shared_ptr.hpp"
 #include "layout_check.h"
@@ -87,7 +87,7 @@ class ShadowWeapon : public WeaponBase {
     void EnableWeaponIK();
     void DropWeapon();
 
-    /* 0x30 */ UnkBitFlagWord<unsigned long> m_flags;
+    /* 0x30 */ BitSet32 m_flags;
     /* 0x34 */ boost::shared_ptr<Weapon::WeaponBase> m_weapon;
     /* 0x3C */ ControlWeaponBase *m_control;
     /* 0x40 */ Vector3 m_recoil;

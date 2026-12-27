@@ -81,7 +81,7 @@ void Finalize() {}
 static void OnCollision(CommandCollision::Args &args) {
     ColliDetectArgs *detectArgs = args.m_detectArgs;
     CommandCollision::Params *params = args.m_params;
-    UnkBitFlags_80014E04 *flags = args.m_flags;
+    BitSet32 *flags = args.m_flags;
 
     /* The second test is made only when the first fails, and one comparison then tests the result
      * of whichever call was last (0x803210D8-0x803210F8). */

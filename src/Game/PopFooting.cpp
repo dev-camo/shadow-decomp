@@ -11,7 +11,7 @@
 #include "Game/GadgetModelInfo.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/MetersToUnits.h"
-#include "Game/UnkBitFlags_80014E04.h"
+#include "Game/BitSet.h"
 #include "Game/AudioManager.h"
 #include "Game/ResourceRequest.h"
 #include "Game/Geometry.h"
@@ -72,7 +72,7 @@ class SetPopFooting : public Gadget {
     /* 0x68 */ Vector3 m_position;
     /* 0x74 */ float m_height; /* offset from m_position: 0 out, -s_hiddenDepth hidden */
     /* Bit 0 is set while the footing is in motion and plays the sound. */
-    /* 0x78 */ UnkBitFlags_80014E04 m_flags;
+    /* 0x78 */ BitSet32 m_flags;
     /* 0x7C */ u32 field_0x7C; /* never accessed; Create allocates 0x80 bytes */
 };
 CHECK_SIZEOF(SetPopFooting, 0x80);

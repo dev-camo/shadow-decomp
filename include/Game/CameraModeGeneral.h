@@ -4,7 +4,7 @@
 #include "Game/CameraModeUser.h"
 #include "Game/PJSCameraMode.h"
 #include "Game/PJSCameraTargetInfo.h"
-#include "Game/UnkBitFlags_80014E04.h"
+#include "Game/BitSet.h"
 #include "Game/UnkManager_80009548.h"
 #include "Game/Geometry.h"
 #include "boost/scoped_ptr.hpp"
@@ -105,9 +105,9 @@ struct UnkGeneralState_801C4594 {
     /* 0x70 */ CameraModeGeneral *field_0x70;
     /* 0x74 */ UnkCameraModePoints_8000AA70 field_0x74;
     /* 0xA8 */ UnkCameraModePoints_8000AA70 field_0xA8;
-    /* 0xDC */ UnkBitFlags_80014E04 field_0xDC;
-    /* 0xE0 */ UnkBitFlags_80014E04 field_0xE0;
-    /* 0xE4 */ UnkBitFlags_80014E04 field_0xE4;
+    /* 0xDC */ BitSet32 field_0xDC;
+    /* 0xE0 */ BitSet32 field_0xE0;
+    /* 0xE4 */ BitSet32 field_0xE4;
     /* 0xE8 */ Vector3 field_0xE8;
     /* 0xF4 */ float field_0xF4;
     /* 0xF8 */ float field_0xF8;

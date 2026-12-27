@@ -2,7 +2,7 @@
 #define GAME_PLAYERBEHAVIOREXTERNALCONTROL_H
 
 #include "Game/PlayerBehavior.h"
-#include "Game/UnkBitFlags_80014E04.h"
+#include "Game/BitSet.h"
 #include "Game/Geometry.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
@@ -72,8 +72,8 @@ class ExternalControl : public Behavior {
     /* 0x1C */ boost::weak_ptr<CharInfo> m_controller;
     /* 0x24 */ const Vector3 *m_position;
     /* 0x28 */ const Angle3 *m_rotation;
-    /* 0x2C */ u32 m_controlFlags;           /* ControlFlag */
-    /* 0x30 */ UnkBitFlags_80014E04 m_flags; /* Flag */
+    /* 0x2C */ u32 m_controlFlags; /* ControlFlag */
+    /* 0x30 */ BitSet32 m_flags;   /* Flag */
 };
 CHECK_SIZEOF(ExternalControl, 0x34);
 

@@ -3,7 +3,7 @@
 
 #include "Game/PathObject.h"
 #include "Game/Task.h"
-#include "Game/UnkBitFlags_80014E04.h"
+#include "Game/BitSet.h"
 #include "boost/shared_ptr.hpp"
 #include "layout_check.h"
 
@@ -77,7 +77,7 @@ class Controller : public Task {
     /* 0x3C */ State m_state;
     /* 0x40 */ float m_waitTime;
     /* bit 0: stopped for the wait time; bit 1: stopped until the next MoveStartCommand */
-    /* 0x44 */ UnkBitFlags_80014E04 m_flags;
+    /* 0x44 */ BitSet32 m_flags;
 };
 CHECK_SIZEOF(Controller, 0x48);
 

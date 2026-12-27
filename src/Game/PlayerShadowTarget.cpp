@@ -12,7 +12,7 @@
 #include "Game/PlayerWeaponBase.h"
 #include "Game/Target.h"
 #include "Game/TargetManageTask.h"
-#include "Game/UnkBitFlags_80014E04.h"
+#include "Game/BitSet.h"
 #include "Game/GameState.h"
 #include "Game/UnkObject_800B74B4.h"
 #include "Game/RsFramework.h"
@@ -47,7 +47,7 @@ class PlayerTarget::Impl {
      * aim. */
     void SearchTargets();
 
-    /* 0x00 */ UnkBitFlags_80014E04 m_flags; /* Flag */
+    /* 0x00 */ BitSet32 m_flags; /* Flag */
     /* What SetLookAtPosition has set, and the seconds that are left for it. */
     /* 0x04 */ float m_overrideTimer;
     /* 0x08 */ Vector3 m_overridePosition;

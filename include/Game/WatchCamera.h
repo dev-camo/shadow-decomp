@@ -6,7 +6,7 @@
 #include "Game/Gadget.h"
 #include "Game/GadgetCharInfo.h"
 #include "Game/GadgetModelInfo.h"
-#include "Game/UnkBitFlags_80014E04.h"
+#include "Game/BitSet.h"
 #include "Game/GadgetCharCollision.h"
 #include "Game/Geometry.h"
 #include "boost/shared_ptr.hpp"
@@ -54,7 +54,7 @@ class Sight {
 
     /* 0x00 */ Vector3 m_position;
     /* Bit 3 is set while the sight is hidden. */
-    /* 0x0C */ UnkBitFlags_80014E04 m_flags;
+    /* 0x0C */ BitSet32 m_flags;
     /* 0x10 */ boost::weak_ptr<Effect::System::EffectElement> m_effect;
 };
 CHECK_SIZEOF(Sight, 0x18);
@@ -222,7 +222,7 @@ class SetWatchCamera : public Gadget {
      * the constructor, after its ReadOwner call, so a later ResetFromOwner turns it off for good;
      * while it is set, when the motion still exists and stMtnGetEventData returns non-zero for
      * event 0x5001, the update tries to play the sound id it copies. */
-    /* 0x98 */ UnkBitFlags_80014E04 m_flags;
+    /* 0x98 */ BitSet32 m_flags;
     /* 0x9C */ boost::weak_ptr<PJSCamera::ExternalCameraRequest> m_cameraRequest;
     /* 0xA4 */ boost::shared_ptr<SonicteamUSA::System::Camera::CameraModeUser> m_cameraMode;
     /* Uninitialised until CanSeeTarget's first successful lock. */

@@ -3,7 +3,7 @@
 
 #include "Game/PlayerBase.h"
 #include "Game/PlayerBehavior.h"
-#include "Game/UnkBitFlags_80014E04.h"
+#include "Game/BitSet.h"
 #include "Game/Geometry.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
@@ -88,10 +88,10 @@ class DriveVehicle : public Behavior {
      * STATE_IDLE (blend 5.0f) and starts MODE_DRIVING. */
     void UpdateBoarding();
 
-    /* 0x1C */ int m_mode;                   /* Mode */
-    /* 0x20 */ UnkBitFlags_80014E04 m_flags; /* Flag */
-    /* 0x24 */ float m_passedTime;           /* seconds; starts again when the player sits down */
-    /* 0x28 */ Vector3 m_startPos;           /* before the jump onto the vehicle */
+    /* 0x1C */ int m_mode;         /* Mode */
+    /* 0x20 */ BitSet32 m_flags;   /* Flag */
+    /* 0x24 */ float m_passedTime; /* seconds; starts again when the player sits down */
+    /* 0x28 */ Vector3 m_startPos; /* before the jump onto the vehicle */
     /* 0x34 */ Angle3 m_startRot;
     /* 0x40 */ boost::weak_ptr<Vehicle::TVehicleBase> m_vehicle;
 };

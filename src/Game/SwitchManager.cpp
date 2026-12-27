@@ -2,7 +2,7 @@
  * (deferred inlining emits functions last-defined first). */
 #include <cstdio>
 
-#include "Game/UnkBitFlags_80014E04.h"
+#include "Game/BitSet.h"
 #include "Game/SwitchManager.h"
 
 void SwitchManager::Initialize() {

@@ -6,7 +6,7 @@
 #include "Game/GadgetCharInfo.h"
 #include "Game/GadgetModelInfo.h"
 #include "Game/Target.h"
-#include "Game/UnkBitFlags_80014E04.h"
+#include "Game/BitSet.h"
 #include "boost/shared_ptr.hpp"
 #include "layout_check.h"
 
@@ -77,7 +77,7 @@ class Switch : public Gadget {
      * checks; UpdateBody clears it at its end (0x80123694), so on every update where Gadget::Update
      * calls UpdateBody (it skips the call once IsFinished returns true), and ReadOwner (constructor
      * and ResetFromOwner) clears all the flags. */
-    /* 0x60 */ UnkBitFlags_80014E04 m_flags;
+    /* 0x60 */ BitSet32 m_flags;
 };
 /* This layout uses 4 bytes of tail padding from Task's 8-byte alignment. */
 CHECK_SIZEOF(Switch, 0x68);

@@ -3,7 +3,7 @@
 
 #include "Game/BirdBase.h"
 #include "Game/TVehicleBase.h"
-#include "Game/UnkBitFlags_80014E04.h"
+#include "Game/BitSet.h"
 #include "Game/WeaponLockonBase.h"
 #include "Game/Geometry.h"
 #include "boost/shared_ptr.hpp"
@@ -93,8 +93,8 @@ class AirBolt : public BirdBase {
 
     static const char *s_name;
 
-    /* 0x120 */ UnkBitFlags_80014E04 m_weaponFlags; /* WeaponFlag bits */
-    /* 0x124 */ Matrix34 m_weaponMatrices[7];       /* 0..5 muzzles, 6 base aim */
+    /* 0x120 */ BitSet32 m_weaponFlags;       /* WeaponFlag bits */
+    /* 0x124 */ Matrix34 m_weaponMatrices[7]; /* 0..5 muzzles, 6 base aim */
     /* 0x274 */ boost::shared_ptr<Weapon::WeaponLockonBase> m_weapon;
     /* 0x27C */ s32 m_weaponState; /* WeaponState values */
     /* 0x280 */ float m_cooldown;

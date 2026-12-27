@@ -11,7 +11,7 @@
 #include "Game/SetCameraDataManager.h"
 #include "Game/SharedConstants.h"
 #include "Game/StageCameraPostProcess.h"
-#include "Game/UnkBitFlags_80014E04.h"
+#include "Game/BitSet.h"
 #include "Game/UnkFollowerManager_80099954.h"
 #include "Game/GameState.h"
 #include "Game/NearZero.h"
@@ -192,7 +192,7 @@ class UnkStageCameraImpl_801CBB30 {
     /* Clears m_flags, the flags of one update (name inferred).
      * Matching workaround: an inline member inferred from the call site. The original calls
      * scoped_ptr's operator-> out of line for this statement only (USA 0x801C966C, copy at
-     * 0x801C969C) and then UnkBitFlags_80014E04::Clear on m_flags; the other m_impl-> calls in
+     * 0x801C969C) and then BitSet32::Clear on m_flags; the other m_impl-> calls in
      * StageCameraManager::Update expand the operator. This compiler keeps the operator out of line
      * only for the object argument of an inline call that is the whole statement; written as
      * m_impl->m_flags.Clear() the operator is expanded. Revisit when the original member is
@@ -216,10 +216,10 @@ class UnkStageCameraImpl_801CBB30 {
     /* Cleared at the end of every update. Bit 0: the state changed or the slot was released; bit
      * 1: UpdateSlot has work; bits 2 and 3: passed to UnkSlot4; bit 4: STATE_DEAD entered; bit 5:
      * release the slot. */
-    /* 0x70 */ UnkBitFlags_80014E04 m_flags;
+    /* 0x70 */ BitSet32 m_flags;
     /* Bit 0: the phase of the player's status bit ParallelMove is running; bit 1: m_slot was active
      * when it began. */
-    /* 0x74 */ UnkBitFlags_80014E04 m_flags2;
+    /* 0x74 */ BitSet32 m_flags2;
     /* 0x78 */ UnkCameraTrigger_801C8AD0 *m_currentTrigger;
     /* 0x7C */ boost::shared_ptr<SonicteamUSA::System::Camera::CameraRequest> m_entry;
     /* 0x84 */ std::list<boost::shared_ptr<ExternalCameraRequest> > m_requests;

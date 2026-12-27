@@ -6,7 +6,7 @@
 #include "Game/Gadget.h"
 #include "Game/GadgetCharInfo.h"
 #include "Game/GadgetModelInfo.h"
-#include "Game/UnkBitFlags_80014E04.h"
+#include "Game/BitSet.h"
 #include "Game/MaterialState.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
@@ -68,7 +68,7 @@ class Score : public Gadget {
     /* The material states of the score parts; null after a reset, until model 2 is set up. */
     /* 0x58 */ MaterialState *m_scoreMaterials[kScorePartCount];
     /* Bit 0: this panel's attack put the entry into state 1 (inferred). */
-    /* 0x98 */ UnkBitFlags_80014E04 m_hitFlags;
+    /* 0x98 */ BitSet32 m_hitFlags;
 };
 /* This layout uses 4 bytes of tail padding from Task's 8-byte alignment. */
 CHECK_SIZEOF(Score, 0xA0);

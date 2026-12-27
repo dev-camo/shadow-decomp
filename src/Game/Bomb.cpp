@@ -159,7 +159,7 @@ void Bomb::Update(float dt) {
     m_charInfo->fn_801E413C(&m_charInfo->m_position);
 }
 
-bool Bomb::TestFlags(const UnkBitFlags_80014E04 &flags) {
+bool Bomb::TestFlags(const BitSet32 &flags) {
     if (flags.Test(0) && m_flags.Test(FLAG_PICKED)) {
         return true;
     }

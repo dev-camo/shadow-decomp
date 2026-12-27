@@ -9,7 +9,7 @@
 #include "Game/GadgetPickup.h"
 #include "Game/PickupCharInfo.h"
 #include "Game/ScoreData.h"
-#include "Game/UnkBitFlags_80014E04.h"
+#include "Game/BitSet.h"
 #include "Game/Geometry.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
@@ -91,7 +91,7 @@ class ContainerHard : public GadgetPickup::PickupBase {
     /* As ContainerNormal::Reset. */
     virtual void Reset(SetAdapter *owner);
     /* True when bit 0 of flags and FLAG_PICKED are set, or bit 1 of flags and FLAG_DONE. */
-    virtual bool TestFlags(const UnkBitFlags_80014E04 &flags);
+    virtual bool TestFlags(const BitSet32 &flags);
 
     /* The descriptor's factory: builds a ContainerHard in a shared pointer, calls its Initialize
      * and Reset with owner and creates a GadgetPickup::SetPickupBaseTask for it under the Gadget
@@ -152,9 +152,9 @@ class ContainerHard : public GadgetPickup::PickupBase {
     /* 0xB4 */ float field_0xB4;   /* -320 after a throw or cast; scales field_0xB8 */
     /* 0xB8 */ Vector3 field_0xB8; /* the vector of the last of those commands */
     /* 0xC4 */ Vector3 m_previousPosition;
-    /* 0xD0 */ Matrix34 m_grabMatrix;         /* the last matrix of the grab position handler */
-    /* 0x100 */ UnkBitFlags_80014E04 m_flags; /* Flag bits */
-    /* 0x104 */ UnkBitFlags_80014E04 m_sweepFlags; /* passed to fn_801BFC28 */
+    /* 0xD0 */ Matrix34 m_grabMatrix;  /* the last matrix of the grab position handler */
+    /* 0x100 */ BitSet32 m_flags;      /* Flag bits */
+    /* 0x104 */ BitSet32 m_sweepFlags; /* passed to fn_801BFC28 */
 
   private:
     /* Reconstruction safeguard: Initialize binds OnCommand and OnSetGrabPosition, and LoadModel

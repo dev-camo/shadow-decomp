@@ -2,7 +2,7 @@
 #define GAME_PLAYERCONTROLBUKUU_H
 
 #include "Game/PlayerControl.h"
-#include "Game/UnkBitFlags_80014E04.h"
+#include "Game/BitSet.h"
 #include "boost/shared_ptr.hpp"
 #include "layout_check.h"
 
@@ -47,7 +47,7 @@ class Bukuu : public ControlBase {
     /* 0x14 */ boost::shared_ptr<SonicteamUSA::System::Camera::CameraRequest> m_cameraEntry;
     /* Bit 0 is set once Update has seen the player in the behaviour ExternalControl; Initialize
      * clears it. */
-    /* 0x1C */ UnkBitFlags_80014E04 m_flags;
+    /* 0x1C */ BitSet32 m_flags;
 };
 CHECK_SIZEOF(Bukuu, 0x20);
 

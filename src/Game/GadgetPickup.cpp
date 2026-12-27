@@ -33,7 +33,7 @@ PickupBaseTask::~PickupBaseTask() {}
 void PickupBaseTask::Update(float dt) {
     m_unit->Update(dt);
 
-    UnkBitFlags_80014E04 flags;
+    BitSet32 flags;
     flags.Set(1);
     if (m_unit->TestFlags(flags)) {
         Finish();
@@ -49,7 +49,7 @@ void PickupBaseTask::ResetFromOwner(SetAdapter *owner) {
 }
 
 bool PickupBaseTask::fn_801687A4() {
-    UnkBitFlags_80014E04 flags;
+    BitSet32 flags;
     flags.Set(0);
     flags.Set(1);
     return m_unit->TestFlags(flags);

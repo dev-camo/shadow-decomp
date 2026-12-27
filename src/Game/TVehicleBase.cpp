@@ -11,7 +11,7 @@
 #include "Game/CharInfo.h"
 #include "Game/MinMax.h"
 #include "Game/PlayerCommands.h"
-#include "Game/UnkBitFlags_80014E04.h"
+#include "Game/BitSet.h"
 #include "Game/GameState.h"
 #include "Game/UnkManager_80009548.h"
 #include "Game/UnkWorldProbe_80021FE4.h"

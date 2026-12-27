@@ -6,7 +6,7 @@
  * 0x805316AC, USA (GUPE8P)) and lists the bodies at 0x8018F8AC-0x8018F95C that its file emits. */
 #include "Game/AttackLevel.h"
 #include "Game/CharInfo.h"
-#include "Game/UnkBitFlags_80014E04.h"
+#include "Game/BitSet.h"
 
 namespace SonicteamUSA {
 namespace System {
@@ -135,8 +135,8 @@ class EnemyStatFunc {
     // The DOL's copy of the function is at 0x801875B8 (USA); its guard and object are the first
     // of the enemy headers' function-local statics in the EggPawn file's .sbss (0x805EF340 and
     // 0x805EF344).
-    virtual UnkBitFlags_80014E04 *fn_8017B83C() {
-        static UnkBitFlags_80014E04 flags;
+    virtual BitSet32 *fn_8017B83C() {
+        static BitSet32 flags;
         return &flags;
     }
     virtual float GetHp() const {

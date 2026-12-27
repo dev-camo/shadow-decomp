@@ -84,7 +84,7 @@ class UnkPathCtrl_8025FE00 {
     /* 0x68 */ float field_0x68; /* the constructor clears it; nothing else in the file uses it */
     /* 0x6C */ float m_targetYaw;
     /* bit 1: turning towards m_targetYaw in place; bit 2: place the character at the distance */
-    /* 0x70 */ UnkBitFlags_80014E04 m_flags;
+    /* 0x70 */ BitSet32 m_flags;
 };
 CHECK_SIZEOF(UnkPathCtrl_8025FE00, 0x74);
 

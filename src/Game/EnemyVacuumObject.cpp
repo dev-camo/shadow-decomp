@@ -7,7 +7,7 @@
 #include "Game/EnemyVacuumObject.h"
 #include "Game/EnemyVacuumBullet.h"
 #include "Game/EnemyRender.h"
-#include "Game/UnkBitFlags_80014E04.h"
+#include "Game/BitSet.h"
 #include "Game/VacuumObject.h"
 #include "Game/Geometry.h"
 #include "boost/weak_ptr.hpp"

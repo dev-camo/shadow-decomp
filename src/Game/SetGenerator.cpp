@@ -10,7 +10,7 @@
 #include "Game/MetersToUnits.h"
 #include "Game/PlayerCommands.h"
 #include "Game/SetAdapterState.h"
-#include "Game/UnkBitFlags_80014E04.h"
+#include "Game/BitSet.h"
 #include "Game/SetAdapter.h"
 #include "Game/SwitchManager.h"
 #include "Game/SetGeneratorManager.h"
@@ -76,7 +76,7 @@ class ManagerImpl {
     /* 0x04 */ float m_timer;
     /* 0x08 */ ManagerParams m_params;
     /* 0x14 */ SetAdapter *m_targetOwner;
-    /* 0x18 */ UnkBitFlags_80014E04 m_flags;
+    /* 0x18 */ BitSet32 m_flags;
 };
 CHECK_SIZEOF(ManagerImpl, 0x1C);
 

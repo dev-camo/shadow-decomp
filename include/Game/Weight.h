@@ -6,7 +6,7 @@
 #include "Game/Gadget.h"
 #include "Game/GadgetCharInfo.h"
 #include "Game/GadgetModelInfo.h"
-#include "Game/UnkBitFlags_80014E04.h"
+#include "Game/BitSet.h"
 #include "Game/GadgetCharCollision.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
@@ -133,7 +133,7 @@ class Weight : public Gadget {
     /* Bit 0 is set by OnPressCollision when it catches a character and cleared when the weight is
      * back at the top (after the EndExternalControlCommand attempt); the constructor and ReadOwner
      * clear all bits. m_target itself is not cleared. */
-    /* 0x94 */ UnkBitFlags_80014E04 m_holdFlags;
+    /* 0x94 */ BitSet32 m_holdFlags;
 };
 CHECK_SIZEOF(Weight, 0x98);
 

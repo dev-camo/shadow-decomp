@@ -5,7 +5,7 @@
 #include "Game/GadgetCharInfo.h"
 #include "Game/GadgetModelInfo.h"
 #include "Game/Task.h"
-#include "Game/UnkBitFlags_80014E04.h"
+#include "Game/BitSet.h"
 #include "Game/WeaponItem.h"
 #include "Game/WeaponKind.h"
 #include "Game/Geometry.h"
@@ -56,7 +56,7 @@ class Arms {
     /* 0x00 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
     /* 0x08 */ boost::shared_ptr<GadgetModelInfo> m_model;
     /* 0x10 */ boost::shared_ptr<Weapon::Item> m_item;
-    /* 0x18 */ UnkBitFlags_80014E04 m_flags;
+    /* 0x18 */ BitSet32 m_flags;
 };
 CHECK_SIZEOF(SetWeapon::Arms, 0x1C);
 
@@ -77,7 +77,7 @@ class WeaponTask : public Task {
     /* 0x30 */ float m_timer; /* seconds left */
     /* Bit 2 finishes the task, bit 3 is set from 3 seconds before the end, bit 4 once the item
      * blinks (inferred). */
-    /* 0x34 */ UnkBitFlags_80014E04 m_state;
+    /* 0x34 */ BitSet32 m_state;
 };
 CHECK_SIZEOF(SetWeapon::WeaponTask, 0x38);
 

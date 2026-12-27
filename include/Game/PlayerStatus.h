@@ -1,7 +1,7 @@
 #ifndef GAME_PLAYERSTATUS_H
 #define GAME_PLAYERSTATUS_H
 
-#include "Game/UnkBitFlags_80014E04.h"
+#include "Game/BitSet.h"
 
 /* The numbers of the bits in the three sets of flags that Player::PlayerBase has. */
 namespace Player {
@@ -94,7 +94,7 @@ enum Bit {
 } // namespace PlayerStatus
 
 /* The type of PlayerBase::m_status. */
-typedef UnkBitFlagArray<96> PlayerStatusFlags;
+typedef BitArray<96> PlayerStatusFlags;
 
 /* The bits of PlayerBase::m_abilities: what the player can do now. The behaviours set and reset
  * them when they start and end (names inferred). */

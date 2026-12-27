@@ -7,7 +7,7 @@
 #include "Game/GadgetCharInfo.h"
 #include "Game/GadgetModelInfo.h"
 #include "Game/Target.h"
-#include "Game/UnkBitFlags_80014E04.h"
+#include "Game/BitSet.h"
 #include "Game/GiMissionTarget.h"
 #include "Game/GadgetParticleCtrl.h"
 #include "boost/shared_ptr.hpp"
@@ -80,7 +80,7 @@ class SetSuperComputer : public Gadget {
     /* Bit 0: set once the gadget is destroyed, bit 1: set by every damage stage and cleared on
      * destruction; each update plays sound 0x7845 while bit 1 is set and 0x785F while bit 0 is
      * clear (inferred). Hides Task::m_flags. */
-    /* 0x70 */ UnkBitFlags_80014E04 m_flags;
+    /* 0x70 */ BitSet32 m_flags;
 };
 /* This layout uses 4 bytes of tail padding from Task's 8-byte alignment. */
 CHECK_SIZEOF(SetSuperComputer, 0x78);

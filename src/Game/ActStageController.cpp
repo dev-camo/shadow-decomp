@@ -4,7 +4,7 @@
  * are in reverse address order (deferred inlining emits functions last-defined first). */
 #include "Game/ActStageController.h"
 #include "Game/Task.h"
-#include "Game/UnkBitFlags_80014E04.h"
+#include "Game/BitSet.h"
 #include "Game/FileManager.h"
 #include "Game/GameState.h"
 #include "Game/UnkObject_800B74B4.h"
@@ -66,7 +66,7 @@ static bool s_songStarted;
 /* Bit 0 is set by fn_801D3950 and cleared when Update starts the song (Update tests it only to pick
  * between two identical calls); bit 1, set by fn_801D3928, keeps Update from starting the song. The
  * constructor and the destructor clear both (placeholder name). */
-static UnkBitFlags_80014E04 s_flags;
+static BitSet32 s_flags;
 /* The song's file name; "" before the first construction, when the file check failed, and after
  * destruction (name inferred). */
 static char s_songFile[0x40];

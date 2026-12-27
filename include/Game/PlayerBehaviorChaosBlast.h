@@ -4,7 +4,7 @@
 #include "Game/PlayerBase.h"
 #include "Game/PlayerBehavior.h"
 #include "Game/PlayerMotionEventArgs.h"
-#include "Game/UnkBitFlags_80014E04.h"
+#include "Game/BitSet.h"
 #include "boost/shared_ptr.hpp"
 #include "layout_check.h"
 
@@ -53,10 +53,10 @@ class ChaosBlast : public Behavior {
     /* The player's m_motionEventHandler: the motion event 0x5000 sets FLAG_CHARGED. */
     void OnMotionEvent(MotionEventArgs &event);
 
-    /* 0x1C */ int m_mode;                   /* Mode */
-    /* 0x20 */ UnkBitFlags_80014E04 m_flags; /* Flag */
-    /* 0x24 */ float m_radius;               /* of the attack */
-    /* 0x28 */ float m_timer;                /* seconds of MODE_BLAST, at most 1.5 */
+    /* 0x1C */ int m_mode;       /* Mode */
+    /* 0x20 */ BitSet32 m_flags; /* Flag */
+    /* 0x24 */ float m_radius;   /* of the attack */
+    /* 0x28 */ float m_timer;    /* seconds of MODE_BLAST, at most 1.5 */
 };
 CHECK_SIZEOF(ChaosBlast, 0x2C);
 

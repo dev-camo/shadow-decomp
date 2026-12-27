@@ -8,7 +8,7 @@
 #include "Game/GroundRecord.h"
 #include "Game/PlayerBase.h"
 #include "Game/TVehicleBase.h"
-#include "Game/UnkBitFlags_80014E04.h"
+#include "Game/BitSet.h"
 #include "Game/VehicleCharaColli.h"
 #include "Game/AudioLoopHandle.h"
 #include "Game/WeaponModel.h"
@@ -155,7 +155,7 @@ class AirSaucer : public TVehicleBase {
     /* 0x118 */ Angle3 m_baseRotation;
     /* 0x124 */ Quat m_bodyTilt;
     /* 0x134 */ Quat m_groundTilt;
-    /* 0x144 */ UnkBitFlags_80014E04 m_moveFlags;
+    /* 0x144 */ BitSet32 m_moveFlags;
     /* The body tilts toward this point as it follows the moving saucer. */
     /* 0x148 */ Vector3 m_tiltTarget;
     /* 0x154 */ float m_turnDamping;

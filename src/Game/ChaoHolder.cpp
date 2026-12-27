@@ -18,7 +18,7 @@
 #include "Game/SharedConstants.h"
 #include "Game/UnkActor_800740E4.h"
 #include "Game/CharaColliAttack.h"
-#include "Game/UnkBitFlags_80014E04.h"
+#include "Game/BitSet.h"
 #include "Game/SetAdapter.h"
 #include "Game/SwitchManager.h"
 #include "Game/GiMissionTarget.h"
@@ -92,7 +92,7 @@ class ChaoData : public SetAdapterState {
     ChaoData() : m_flags(0) {}
     virtual ~ChaoData() {}
 
-    /* 0x04 */ UnkBitFlags_80014E04 m_flags;
+    /* 0x04 */ BitSet32 m_flags;
     /* 0x08 */ Vector3 m_position;
 };
 CHECK_SIZEOF(ChaoData, 0x14);

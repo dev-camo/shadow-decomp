@@ -10,7 +10,7 @@
  * this, _1); their manager, invoker and copy functions come from the boost headers. */
 #include "Game/CharInfo.h"
 #include "Game/CharaColliAttack.h"
-#include "Game/UnkBitFlags_80014E04.h"
+#include "Game/BitSet.h"
 #include "Game/CharaColliManager.h"
 #include "Game/AudioManager.h"
 #include "Game/UnkWorldProbe_80021FE4.h"
@@ -83,7 +83,7 @@ class WeaponStickBaseImpl {
     /* 0x00 */ boost::shared_ptr<CharaColliAttack> m_attack;
     /* 0x08 */ WeaponStickBase *m_stick; /* the stick that holds this implementation */
     /* 0x0C */ Line m_lines[2];          /* the current line, then the previous one */
-    /* 0x3C */ UnkBitFlags_80014E04 m_flags;
+    /* 0x3C */ BitSet32 m_flags;
     /* 0x40 */ int m_hitCount;
     /* 0x44 */ float m_scale;          /* the model stretch: 1 at rest, 1.5 while attacking */
     /* 0x48 */ float m_damage;         /* of the attack object */

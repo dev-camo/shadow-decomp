@@ -8,7 +8,7 @@
 #include "Game/EnemyCharInfo.h"
 #include "Game/Task.h"
 #include "Game/EnemyMotionEventArg.h"
-#include "Game/UnkBitFlags_80014E04.h"
+#include "Game/BitSet.h"
 #include "Game/AudioLoopHandle.h"
 #include "Game/PathCtrl.h"
 #include "boost/enable_shared_from_this.hpp"
@@ -624,7 +624,7 @@ class EggLastMech : public EnemyCharInfo, public boost::enable_shared_from_this<
         return m_effectController;
     }
 
-    /* 0xC4 */ UnkBitFlags_80014E04 field_0xC4;
+    /* 0xC4 */ BitSet32 field_0xC4;
     /* The model wrapper that EnemyRender::Create builds. */
     /* 0xC8 */ boost::shared_ptr<EnemyRender> m_model;
     /* 0xD0 */ boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> m_probe;
@@ -653,7 +653,7 @@ class EggLastMech : public EnemyCharInfo, public boost::enable_shared_from_this<
     /* Current event index (0 to 7), set by AIState::BeginEvent. */
     /* 0x10C */ EventId m_currentEvent;
     /* Bit i is set once event i has started (AIState::BeginEvent). */
-    /* 0x110 */ UnkBitFlags_80014E04 m_playedEvents;
+    /* 0x110 */ BitSet32 m_playedEvents;
     /* Every update subtracts dt and clamps to 0; OnHitBefore tests whether it is > 0 (never set
      * nonzero in this file). */
     /* 0x114 */ float field_0x114;

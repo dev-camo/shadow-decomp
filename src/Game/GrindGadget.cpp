@@ -10,7 +10,7 @@
 #include "Game/GadgetModelInfo.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/PathCtrl.h"
-#include "Game/UnkBitFlags_80014E04.h"
+#include "Game/BitSet.h"
 #include "Game/SetAdapter.h"
 #include "Game/GameState.h"
 #include "Game/ResourceManager.h"
@@ -45,7 +45,7 @@ class GrindGadget : public Gadget {
     /* 0x30 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
     /* 0x38 */ boost::shared_ptr<GadgetModelInfo> m_model;
     /* 0x40 */ s32 field_0x40;
-    /* 0x44 */ UnkBitFlags_80014E04 m_pathFlags; /* bit 0: the path needs setting up (inferred) */
+    /* 0x44 */ BitSet32 m_pathFlags; /* bit 0: the path needs setting up (inferred) */
     /* 0x48 */ SonicteamUSA::System::PathCtrl m_path;
 };
 CHECK_SIZEOF(GrindGadget, 0xA0);

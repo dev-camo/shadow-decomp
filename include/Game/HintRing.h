@@ -5,7 +5,7 @@
 #include "Game/GadgetCharInfo.h"
 #include "Game/GadgetModelInfo.h"
 #include "Game/Target.h"
-#include "Game/UnkBitFlags_80014E04.h"
+#include "Game/BitSet.h"
 #include "Game/Render.h"
 #include "boost/shared_ptr.hpp"
 #include "layout_check.h"
@@ -103,7 +103,7 @@ class SetHintRing : public Gadget {
     /* 0 from ReadOwner and before each request, then UnkManager_80109D64::EntryMessage's result
      * when one is made. */
     /* 0x68 */ s32 m_messageId;
-    /* 0x6C */ UnkBitFlags_80014E04 m_flags;
+    /* 0x6C */ BitSet32 m_flags;
     /* 0x70 */ RpClump *m_clump; /* the clump of HINTRING01.DFF */
     /* 0x74 */ s32 m_comId;      /* the owner's com id (SetAdapter::GetComId) */
 };
