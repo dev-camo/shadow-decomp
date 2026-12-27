@@ -24,7 +24,7 @@ AirBolt::AirBolt(const boost::weak_ptr<CharInfo> &owner, Matrix34 *matrices)
 
 AirBolt::~AirBolt() {
     if (!m_lockonEffect.expired()) {
-        m_lockonEffect.lock()->ClearFlags(1);
+        m_lockonEffect.lock()->ClearFlags(Effect::System::ELEMENT_ACTIVE);
     }
 }
 
@@ -39,13 +39,13 @@ void AirBolt::Update(float dt) {
                 LaunchEffectFollowingMatrix(EFFECT_LAUNCHER_COMMON, &m_effectMatrix, 0x21B, 0);
         }
     } else if (!m_lockonEffect.expired()) {
-        m_lockonEffect.lock()->SetFlags(0x10);
+        m_lockonEffect.lock()->SetFlags(Effect::System::ELEMENT_STOP_REQUESTED);
         m_lockonEffect.reset();
     }
 }
 
-float AirBolt::OnFire(const boost::shared_ptr<LockonTarget> &target, int frameIndex) {
-    Matrix34 *matrix = &m_muzzleMatrices[frameIndex];
+float AirBolt::OnFire(const boost::shared_ptr<LockonTarget> &target, int shotIndex) {
+    Matrix34 *matrix = &m_muzzleMatrices[shotIndex];
     g_airBoltBulletDescription.create(MakeBulletParam(this, matrix, target));
     PlayShotSound(matrix);
     AddFiredCount(1);

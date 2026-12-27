@@ -20,22 +20,27 @@ namespace Weapon {
  * callers. */
 class WeaponVacuumBase : public WeaponBase {
   public:
+    /* The bit numbers of m_flags. */
+    enum Flag {
+        FLAG_VACUUMING = 0,
+        FLAG_SEARCH_PLAYERS = 1, /* the owner is not a player: only players are vacuumed */
+        FLAG_UNLIMITED_AMMO = 2  /* the objects cost no ammunition */
+    };
+
     WeaponVacuumBase(const boost::weak_ptr<CharInfo> &owner, Kind::Id kind);
     virtual ~WeaponVacuumBase() {}
     virtual void SetTransform(const Vector3 *position, const UnkRotation3 *rotation);
     virtual void Update(float dt);
-    /* Begins vacuuming: sets bit 0 of m_flags, and also sets bit 1 when GetOwner() locks to a
-     * CharInfo that is not of CATEGORY_PLAYER (name inferred). */
+    /* Start and stop vacuuming. StartVacuum sets FLAG_SEARCH_PLAYERS too when the owner is a
+     * character that is not a player. */
     virtual void StartVacuum();
-    /* Stops vacuuming: clears bits 0 and 1 of m_flags (name inferred). */
     virtual void StopVacuum();
-    /* Adds count to m_pendingUsedAmmo, which Update latches into m_usedAmmo (name inferred).
-     * VacuumObjectTask calls this on construction with m_impl->field_0x14 for kinds 1 and 2. */
-    virtual void OnStartVacuumObject(int count);
-    /* Adds count to field_0x54, which Update latches into field_0x50 (name inferred).
-     * VacuumObjectTask calls this on destruction with m_impl->field_0x14 for kinds 1 and 2;
-     * subclasses override it for completion audio and VacuumEgg fill/reward handling. */
-    virtual void OnEndVacuumObject(int count);
+    /* VacuumObjectTask calls these when an object of kind 1 or 2 starts to fly to the weapon and
+     * when its task ends, with the ammunition that the object costs. They add it to
+     * m_pendingUsedAmmo and to m_pendingVacuumedAmmo. VacuumPod and VacuumEgg also play a sound at
+     * the end, and VacuumEgg fills up. */
+    virtual void OnStartVacuumObject(int ammo);
+    virtual void OnEndVacuumObject(int ammo);
     /* When m_heldObject has not expired, launches it by calling Shoot with the model's frame 0 +Z
      * direction scaled by s_shootSpeed (30 m/s) plus *velocity (name inferred; ControlVacuum passes
      * the owner's velocity). */
@@ -51,10 +56,10 @@ class WeaponVacuumBase : public WeaponBase {
     /* Non-virtual helpers defined in the WeaponVacuumBase translation unit (names inferred). */
     /* Returns whether m_heldObject has not expired. */
     bool HasHeldObject();
-    /* Searches from one metre behind frame 0 along its +Z axis within radius and a cone (60 degree
-     * half-angle and KeepCategory(CATEGORY_PLAYER) when bit 1 of m_flags is set, else 30 degree
-     * half-angle) for the nearest target with Target::Status::Vacuum, except those of characters
-     * with the m_userID of a live owner, unless that is -1. */
+    /* Searches from one metre behind frame 0 along its +Z axis within radius and a cone (with
+     * FLAG_SEARCH_PLAYERS a half-angle of 60 degrees and KeepCategory(CATEGORY_PLAYER), else 30
+     * degrees) for the nearest target with Target::Status::Vacuum, except those of characters with
+     * the m_userID of a live owner, unless that is -1. */
     boost::weak_ptr<Target> FindVacuumTarget(float radius);
     /* Adds delta to m_vacuumingObjectCount. VacuumObjectTask passes 1 when it starts keeping an
      * object of kind 1 and -1 when it is destroyed. */
@@ -62,29 +67,27 @@ class WeaponVacuumBase : public WeaponBase {
     /* Stores object in m_heldObject. VacuumObjectTask passes its object for kind 2 and an empty
      * pointer when it is destroyed. */
     void SetHeldObject(const boost::weak_ptr<VacuumObject> &object);
-    /* Sets bit 2 of m_flags when set is true and clears it otherwise (ControlVacuum passes
-     * PlayerStatus::UnlimitedBullet). */
+    /* Sets or clears FLAG_UNLIMITED_AMMO. ControlVacuum passes PlayerStatus::UnlimitedBullet. */
     void SetUnlimitedAmmo(bool set);
-    /* Return m_usedAmmo (latched by Update) and m_vacuumingObjectCount. */
+    /* Return m_usedAmmo and m_vacuumingObjectCount. */
     int GetUsedAmmo();
     int GetVacuumingObjectCount();
     /* Returns false when m_heldObject has expired, otherwise whether bit 0 of its flags (GetFlags,
      * arrival at the target origin) is set. */
     bool IsHeldObjectArrived();
 
-    /* Bit 0: vacuuming active; bit 1: wide search cone / non-player owner; bit 2: unlimited
-     * ammunition. */
     /* 0x38 */ UnkBitFlags_80014E04 m_flags;
     /* The North American Xbox release prints "VacuumingObjectCount is odd", in Japanese, when it
      * gets negative (0x2727B0). */
     /* 0x3C */ int m_vacuumingObjectCount;
     /* 0x40 */ boost::weak_ptr<VacuumObject> m_heldObject;
+    /* The ammunition for the objects that started to fly to the weapon between the last two
+     * updates, and for those since the last one. */
     /* 0x48 */ int m_usedAmmo;
     /* 0x4C */ int m_pendingUsedAmmo;
-    /* Latched from field_0x54 in Update (no reader known); field_0x54 is accumulated by
-     * OnEndVacuumObject. */
-    /* 0x50 */ int field_0x50;
-    /* 0x54 */ int field_0x54;
+    /* The same for the objects whose tasks ended. Nothing reads it. */
+    /* 0x50 */ int m_vacuumedAmmo;
+    /* 0x54 */ int m_pendingVacuumedAmmo;
 };
 CHECK_SIZEOF(Weapon::WeaponVacuumBase, 0x58);
 

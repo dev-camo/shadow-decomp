@@ -33,7 +33,7 @@ class Stick : public WeaponStickBase {
     Stick(const boost::weak_ptr<CharInfo> &owner, Kind::Id kind, const WeaponModelDesc *desc)
         : WeaponStickBase(owner, kind, 2.0f) {
         m_model = new WeaponModel(owner, desc);
-        field_0x3C = false;
+        m_hidden = false;
         m_trail = 0;
     }
 
@@ -41,7 +41,7 @@ class Stick : public WeaponStickBase {
           const WeaponModelDesc *desc)
         : WeaponStickBase(owner, kind, 2.0f) {
         m_model = new WeaponModel(owner, resourceKey, desc);
-        field_0x3C = false;
+        m_hidden = false;
         m_trail = 0;
     }
 
@@ -50,18 +50,16 @@ class Stick : public WeaponStickBase {
     virtual void SetTransform(const Vector3 *position, const UnkRotation3 *rotation);
     /* Also advances the model and calls UpdateLine. */
     virtual void Update(float dt);
-    /* Show or hide the model and the trail, when they exist, and clear or set field_0x3C. */
+    /* Show or hide the model and the trail, when they exist. */
     virtual void Show();
     virtual void Hide();
-    /* Creates a 2-point trail borrowing m_points[0..1] when m_trail is null and field_0x3C is
-     * clear, immediately calls UpdateLine, and starts the base attack. */
+    /* StartAttack also creates the trail, unless the stick is hidden or has one already; EndAttack
+     * releases it. */
     virtual void StartAttack();
-    /* Releases m_trail (if non-null) and ends the base attack. */
     virtual void EndAttack();
 
-    /* Sets the stick's line to the positions of the model's frames 0 and 1. When there is a trail,
-     * copies them to m_points while fn_8004EAC0 returns true for the trail task, and otherwise
-     * forgets the trail. */
+    /* Sets the stick's line to the positions of the model's frames 0 and 1, which are the trail's
+     * points too. A trail that has finished is forgotten. */
     void UpdateLine();
 
     void ReleaseTrail() {
@@ -71,8 +69,8 @@ class Stick : public WeaponStickBase {
         }
     }
 
-    /* 0x3C */ bool field_0x3C;
-    /* 0x40 */ Vector3 m_points[2];
+    /* 0x3C */ bool m_hidden;
+    /* 0x40 */ Vector3 m_points[2]; /* the trail's points (its constructor gets them) */
     /* 0x58 */ Test::EffLocusMultiVtx *m_trail;
 };
 CHECK_SIZEOF(Weapon::Stick, 0x5C);
@@ -100,7 +98,7 @@ void Stick::Show() {
     if (m_trail != 0) {
         m_trail->Show();
     }
-    field_0x3C = false;
+    m_hidden = false;
 }
 
 void Stick::Hide() {
@@ -110,11 +108,11 @@ void Stick::Hide() {
     if (m_trail != 0) {
         m_trail->Hide();
     }
-    field_0x3C = true;
+    m_hidden = true;
 }
 
 void Stick::StartAttack() {
-    if (m_trail == 0 && !field_0x3C) {
+    if (m_trail == 0 && !m_hidden) {
         ColorARGB color(0x80, 0x20, 0x0);
         m_trail = new Test::EffLocusMultiVtx(10, 2, m_points, 0, color);
         UpdateLine();

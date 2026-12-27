@@ -45,7 +45,7 @@ class OmochaoGun : public Weapon::WeaponLaserBase {
     static const char *s_name01;
     static const char *s_name02;
 
-    /* 0x48 */ bool field_0x48;
+    /* 0x48 */ bool m_hidden;
     /* 0x4C */ boost::weak_ptr<Effect::System::EffectElement> m_effect;
 };
 CHECK_SIZEOF(OmochaoGun, 0x54);
@@ -73,13 +73,11 @@ OmochaoGun::OmochaoGun(const boost::weak_ptr<CharInfo> &owner, Weapon::Kind::Id 
                        const WeaponModelDesc *modelDesc)
     : Weapon::WeaponLaserBase(owner, kind) {
     m_type = Weapon::Type::Laser;
-    field_0x48 = false;
+    m_hidden = false;
     m_model = new WeaponModel(owner, modelDesc);
     RefreshEffect();
 }
 
-/* Destructor, Update, and RefreshEffect each test !m_effect.expired() before dereferencing
- * m_effect.lock(), requiring a non-expired m_effect to lock to a non-null EffectElement. */
 OmochaoGun::~OmochaoGun() {
     if (!m_effect.expired()) {
         m_effect.lock()->ClearFlags(Effect::System::ELEMENT_ACTIVE);
@@ -105,7 +103,7 @@ void OmochaoGun::Update(float dt) {
         RefreshEffect();
     }
     if (!m_effect.expired()) {
-        if (field_0x48) {
+        if (m_hidden) {
             m_effect.lock()->SetFlags(Effect::System::ELEMENT_HIDDEN);
         } else {
             m_effect.lock()->ClearFlags(Effect::System::ELEMENT_HIDDEN);
@@ -117,14 +115,14 @@ void OmochaoGun::Show() {
     if (m_model != 0) {
         m_model->Show();
     }
-    field_0x48 = false;
+    m_hidden = false;
 }
 
 void OmochaoGun::Hide() {
     if (m_model != 0) {
         m_model->Hide();
     }
-    field_0x48 = true;
+    m_hidden = true;
 }
 
 float OmochaoGun::Shoot(const Vector3 &shooterVelocity) {

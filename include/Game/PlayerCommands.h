@@ -227,17 +227,17 @@ CHECK_SIZEOF(WallJumpCommand, 0x28);
 /* VacuumCommand (class name from RTTI, with CharCommand as its only base): the command with the id
  * 0x14. Its constructor (0x801DB0D8) passes 0x14 and 4 to the base constructor, copies its first
  * two arguments to the weak pointers at 0x14 and 0x1C, default-constructs the weak pointer at 0x24
- * and stores its third argument at 0x2C; the creators allocate 0x30 bytes. The other constructor
- * (0x801DB004, which fn_8034085C calls at 0x80340984) also copies a weak pointer to 0x14, but
- * leaves the weak pointer at 0x1C empty, copies a weak pointer to a character info to 0x24 and
- * stores 1 at 0x2C. The ITEM_BOX gadget and VacuumObject's constructor (0x80238424), which reads
- * the members at 0x1C, 0x24 and 0x2C, take it; the RING gadget locks the weak pointer at 0x14 and
- * collects the first of its rings with bit 1 set whose target equals the locked pointer. */
+ * and stores ammo at 0x2C; the creators allocate 0x30 bytes. The other constructor (0x801DB004,
+ * which fn_8034085C calls at 0x80340984) also copies a weak pointer to 0x14, but leaves the weak
+ * pointer at 0x1C empty, copies a weak pointer to a character info to 0x24 and stores 1 at 0x2C.
+ * The ITEM_BOX gadget and VacuumObject's constructor (0x80238424), which reads the members at 0x1C,
+ * 0x24 and 0x2C, take it; the RING gadget locks the weak pointer at 0x14 and collects the first of
+ * its rings with bit 1 set whose target equals the locked pointer. */
 class VacuumCommand : public CharCommand {
   public:
     /* The constructor at 0x801DB0D8 (the const references are inferred). */
     VacuumCommand(const boost::weak_ptr<Target> &target,
-                  const boost::weak_ptr<Weapon::WeaponVacuumBase> &weapon, s32 arg2);
+                  const boost::weak_ptr<Weapon::WeaponVacuumBase> &weapon, s32 ammo);
     /* The constructor at 0x801DB004 (the const references are inferred). */
     VacuumCommand(const boost::weak_ptr<Target> &target, const boost::weak_ptr<CharInfo> &arg1);
     virtual const char *fn_801D9CA8() const; /* 0x801DAFFC */
@@ -255,7 +255,9 @@ class VacuumCommand : public CharCommand {
      * Weapon::WeaponVacuumBase's. */
     /* 0x1C */ boost::weak_ptr<Weapon::WeaponVacuumBase> m_weapon;
     /* 0x24 */ boost::weak_ptr<CharInfo> field_0x24;
-    /* 0x2C */ s32 field_0x2C;
+    /* The ammunition that the object costs the weapon: 1, or 0 when it is unlimited (name
+     * inferred). */
+    /* 0x2C */ s32 m_ammo;
 };
 CHECK_SIZEOF(VacuumCommand, 0x30);
 

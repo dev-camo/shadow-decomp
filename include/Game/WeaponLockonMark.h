@@ -13,22 +13,23 @@ namespace Weapon {
 
 class LockonMarkImpl;
 
-/* Weapon::LockonMark (class name from RTTI, with Task as its only base): the task that draws a
- * 2D lock-on reticle over a Target and notifies the target's CharInfo with AnnounceAttackCommand
- * on creation and destruction. Non-virtual method names are inferred. */
+/* Weapon::LockonMark (class name from RTTI, with Task as its only base): the task that draws the
+ * mark of a lock-on over its target. It tells the target's character when the mark appears and when
+ * it goes (AnnounceAttackCommand). The names of its functions and members are inferred. */
 class LockonMark : public Task {
   public:
-    /* Creates a LockonMark task under task root 15, allocates its LockonMarkImpl for
-     * target, and stores this into *ownerSlot when ownerSlot is non-null. */
+    /* The mark stores itself in *ownerSlot, unless that is null, and its destructor clears
+     * *ownerSlot. */
     LockonMark(LockonMark **ownerSlot, const boost::weak_ptr<Target> &target);
     virtual ~LockonMark();
-    /* Advances m_impl by dt and sets Task flag 1 when it finishes (requires non-null m_impl). */
+    /* Finishes the task once the mark has faded out, or at once when the target goes while the mark
+     * still fades in. */
     virtual void Update(float dt);
 
-    /* Sets the query point forwarded to Target::fn_801E73EC (LineTarget uses it to pick the
-     * closest point on its segment; USA (GUPE8P) 0x80061D10; requires non-null m_impl). */
+    /* The mark stands at the point of the target that is nearest to referencePos
+     * (Target::fn_801E73EC): a LineTarget is a line, any other target a point. */
     void SetReferencePosition(const Vector3 &referencePos);
-    /* Clears m_ownerSlot so the destructor does not write through it (USA (GUPE8P) 0x80061D04). */
+    /* After this the destructor leaves *ownerSlot alone. */
     void DetachOwner();
 
     /* 0x28 */ boost::scoped_ptr<LockonMarkImpl> m_impl;

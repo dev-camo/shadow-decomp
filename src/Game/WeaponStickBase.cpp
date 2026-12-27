@@ -35,6 +35,11 @@ namespace Weapon {
 /* Weapon::WeaponStickBaseImpl (class name from RTTI): the state of a weapon stick. */
 class WeaponStickBaseImpl {
   public:
+    /* The bit numbers of m_flags. */
+    enum Flag {
+        FLAG_ATTACKING = 0 /* the attack object exists */
+    };
+
     WeaponStickBaseImpl(const boost::weak_ptr<CharInfo> &owner, float damage);
     ~WeaponStickBaseImpl();
 
@@ -71,14 +76,14 @@ class WeaponStickBaseImpl {
 
     /* Whether the attack object exists (name inferred). */
     bool IsAttacking() const {
-        return m_flags.Test(0);
+        return m_flags.Test(FLAG_ATTACKING);
     }
 
     /* The member names are inferred. */
     /* 0x00 */ boost::shared_ptr<CharaColliAttack> m_attack;
-    /* 0x08 */ WeaponStickBase *m_stick;     /* the stick that holds this implementation */
-    /* 0x0C */ Line m_lines[2];              /* the current line, then the previous one */
-    /* 0x3C */ UnkBitFlags_80014E04 m_flags; /* bit 0 while the attack object exists */
+    /* 0x08 */ WeaponStickBase *m_stick; /* the stick that holds this implementation */
+    /* 0x0C */ Line m_lines[2];          /* the current line, then the previous one */
+    /* 0x3C */ UnkBitFlags_80014E04 m_flags;
     /* 0x40 */ int m_hitCount;
     /* 0x44 */ float m_scale;          /* the model stretch: 1 at rest, 1.5 while attacking */
     /* 0x48 */ float m_damage;         /* of the attack object */
@@ -218,14 +223,14 @@ void WeaponStickBaseImpl::CreateAttack() {
             AttackCallback(boost::bind(&WeaponStickBaseImpl::OnHitBefore, this, _1)),
             AttackCallback(boost::bind(&WeaponStickBaseImpl::OnHitAfter, this, _1)));
         m_attack->m_owner = m_stick->GetOwner();
-        m_flags.Set(0);
+        m_flags.Set(FLAG_ATTACKING);
     }
 }
 
 void WeaponStickBaseImpl::ReleaseAttack() {
     if (m_attack.get() != 0) {
         m_attack.reset();
-        m_flags.Reset(0);
+        m_flags.Reset(FLAG_ATTACKING);
     }
 }
 

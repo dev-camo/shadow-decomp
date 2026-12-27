@@ -42,7 +42,7 @@ class VacuumObjectImpl {
     /* 0x00 */ int m_kind;
     /* 0x04 */ boost::weak_ptr<Weapon::WeaponVacuumBase> m_weapon; /* VacuumCommand::m_weapon */
     /* 0x0C */ boost::weak_ptr<CharInfo> m_charInfo;               /* VacuumCommand::field_0x24 */
-    /* 0x14 */ int field_0x14; /* VacuumCommand::field_0x2C, passed on to the weapon */
+    /* 0x14 */ int m_ammo; /* VacuumCommand::m_ammo, passed on to the weapon */
     /* 0x18 */ Matrix34 m_matrix;
     /* 0x48 */ Vector3 m_offset;
     /* 0x54 */ Vector3 m_velocity;
@@ -153,7 +153,7 @@ boost::weak_ptr<CharInfo> VacuumObjectImpl::GetOwner() {
 VacuumObject::VacuumObject(int kind, VacuumCommand *command) : m_impl(new VacuumObjectImpl(kind)) {
     m_impl->m_weapon = command->m_weapon;
     m_impl->m_charInfo = command->field_0x24;
-    m_impl->field_0x14 = command->field_0x2C;
+    m_impl->m_ammo = command->m_ammo;
     m_impl->m_matrix = GetTargetMatrix();
 }
 
@@ -273,11 +273,11 @@ VacuumObjectTask::VacuumObjectTask(const boost::shared_ptr<VacuumObject> &object
             break;
         case 1:
             weapon->AddVacuumingObjectCount(1);
-            weapon->OnStartVacuumObject(m_object->m_impl->field_0x14);
+            weapon->OnStartVacuumObject(m_object->m_impl->m_ammo);
             break;
         case 2:
             weapon->SetHeldObject(m_object);
-            weapon->OnStartVacuumObject(m_object->m_impl->field_0x14);
+            weapon->OnStartVacuumObject(m_object->m_impl->m_ammo);
             break;
         }
     }
@@ -292,11 +292,11 @@ VacuumObjectTask::~VacuumObjectTask() {
             break;
         case 1:
             weapon->AddVacuumingObjectCount(-1);
-            weapon->OnEndVacuumObject(m_object->m_impl->field_0x14);
+            weapon->OnEndVacuumObject(m_object->m_impl->m_ammo);
             break;
         case 2:
             weapon->SetHeldObject(boost::weak_ptr<VacuumObject>());
-            weapon->OnEndVacuumObject(m_object->m_impl->field_0x14);
+            weapon->OnEndVacuumObject(m_object->m_impl->m_ammo);
             break;
         }
     }

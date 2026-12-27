@@ -60,7 +60,7 @@ class Katana : public Weapon::WeaponStickBase {
      * constructor; the two Create functions expand it. */
     Katana(const boost::weak_ptr<CharInfo> &owner, Weapon::Kind::Id kind, float damage)
         : Weapon::WeaponStickBase(owner, kind, damage) {
-        field_0x3C = false;
+        m_hidden = false;
         m_model = new WeaponModel(owner, &s_weaponModel);
         m_trail = 0;
     }
@@ -69,11 +69,11 @@ class Katana : public Weapon::WeaponStickBase {
     virtual void SetTransform(const Vector3 *position, const UnkRotation3 *rotation);
     /* Also advances the model and calls UpdateLine. */
     virtual void Update(float dt);
-    /* Show or hide the model and the trail, when they exist, and clear or set field_0x3C. */
+    /* Show or hide the model and the trail, when they exist. */
     virtual void Show();
     virtual void Hide();
-    /* StartAttack first creates the trail when there is none and field_0x3C is clear, then calls
-     * RequestBullet unless the stick is already attacking; EndAttack releases the trail first. */
+    /* StartAttack also creates the trail, unless the katana is hidden or has one already, and calls
+     * RequestBullet unless an attack is running; EndAttack releases the trail. */
     virtual void StartAttack();
     virtual void EndAttack();
     /* Plays sound 0xE024 + index (as a 16-bit id) at the weapon's position. */
@@ -85,9 +85,8 @@ class Katana : public Weapon::WeaponStickBase {
     static Weapon::WeaponBase *CreateKatana02(const boost::weak_ptr<CharInfo> &owner);
     static Weapon::Item *CreateKatana02Item();
 
-    /* Sets the stick's line to the positions of the model's frames 0 and 1. When there is a trail,
-     * copies them to m_points while fn_8004EAC0 returns true for the trail task, and otherwise
-     * forgets the trail. */
+    /* Sets the stick's line to the positions of the model's frames 0 and 1, which are the trail's
+     * points too. A trail that has finished is forgotten. */
     void UpdateLine();
     /* Shoots a bullet of m_kind (Weapon::Bullet::Create). MakeBulletParam builds its parameters
      * from a matrix at the owner's position, rotated by the owner's rotation in the owner's rotate
@@ -105,7 +104,7 @@ class Katana : public Weapon::WeaponStickBase {
         }
     }
 
-    /* 0x3C */ bool field_0x3C;     /* set by Hide, cleared by Show */
+    /* 0x3C */ bool m_hidden;
     /* 0x40 */ Vector3 m_points[2]; /* the trail's points (its constructor gets them) */
     /* 0x58 */ Test::EffLocusMultiVtx *m_trail;
 };
@@ -134,7 +133,7 @@ void Katana::Show() {
     if (m_trail != 0) {
         m_trail->Show();
     }
-    field_0x3C = false;
+    m_hidden = false;
 }
 
 void Katana::Hide() {
@@ -144,11 +143,11 @@ void Katana::Hide() {
     if (m_trail != 0) {
         m_trail->Hide();
     }
-    field_0x3C = true;
+    m_hidden = true;
 }
 
 void Katana::StartAttack() {
-    if (m_trail == 0 && !field_0x3C) {
+    if (m_trail == 0 && !m_hidden) {
         m_trail = new Test::EffLocusMultiVtx(10, 2, m_points, 0, s_trailColor);
         UpdateLine();
     }

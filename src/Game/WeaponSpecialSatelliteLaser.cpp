@@ -27,7 +27,7 @@ class SatelliteLaser : public Weapon::WeaponLockonBase {
     virtual void SetTransform(const Vector3 *position, const UnkRotation3 *rotation);
     virtual void Update(float dt);
     virtual void OnLockon();
-    virtual float OnFire(const boost::shared_ptr<Weapon::LockonTarget> &target, int frameIndex);
+    virtual float OnFire(const boost::shared_ptr<Weapon::LockonTarget> &target, int shotIndex);
 
     static Weapon::WeaponBase *Create01(const boost::weak_ptr<CharInfo> &owner);
     static Weapon::Item *CreateItem01();
@@ -86,11 +86,10 @@ void SatelliteLaser::Update(float dt) {
     TickLockon(dt);
 }
 
-float SatelliteLaser::OnFire(const boost::shared_ptr<Weapon::LockonTarget> &target,
-                             int frameIndex) {
+float SatelliteLaser::OnFire(const boost::shared_ptr<Weapon::LockonTarget> &target, int shotIndex) {
     if (GetTargetCount() > 0) {
         Weapon::Bullet::Create(
-            m_kind, Weapon::MakeBulletParam(this, m_model->GetFrameMatrix(frameIndex), target));
+            m_kind, Weapon::MakeBulletParam(this, m_model->GetFrameMatrix(shotIndex), target));
         AddFiredCount(1);
     }
     return s_fireInterval;

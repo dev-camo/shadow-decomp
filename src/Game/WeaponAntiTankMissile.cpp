@@ -32,12 +32,10 @@ class AntiTankMissile : public WeaponLockonBase {
      * bullet. */
     virtual void Update(float dt);
     virtual bool IsAlwaysAimed();
-    /* Plays lock-on sound 0x201D (requiring a live sound manager from
-     * AudioManager::Instance()). */
     virtual void OnLockon();
-    /* Fires a missile from the model's frame 2, whatever frameIndex is, and plays the effects of a
+    /* Fires a missile from the model's frame 2, whatever shotIndex is, and plays the effects of a
      * shot. */
-    virtual float OnFire(const boost::shared_ptr<LockonTarget> &target, int frameIndex);
+    virtual float OnFire(const boost::shared_ptr<LockonTarget> &target, int shotIndex);
 
     static WeaponBase *Create(const boost::weak_ptr<CharInfo> &owner);
     static Item *CreateItem();
@@ -106,8 +104,8 @@ void AntiTankMissile::Update(float dt) {
     TickLockon(dt);
 }
 
-float AntiTankMissile::OnFire(const boost::shared_ptr<LockonTarget> &target, int frameIndex) {
-    (void)frameIndex;
+float AntiTankMissile::OnFire(const boost::shared_ptr<LockonTarget> &target, int shotIndex) {
+    (void)shotIndex;
     Bullet::Create(m_kind, MakeBulletParam(this, m_model->GetFrameMatrix(2), target));
     PlayShotEffects();
     AddFiredCount(1);

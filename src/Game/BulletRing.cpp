@@ -79,7 +79,7 @@ void Ring::StopEffect() {
 
 void Ring::UpdateEffect() {
     boost::shared_ptr<EffectElement> effect(m_effect.lock());
-    if (effect.get() != 0 && !effect->HasFlags(1)) {
+    if (effect.get() != 0 && !effect->HasFlags(Effect::System::ELEMENT_ACTIVE)) {
         m_effect.reset();
     } else if (effect.get() != 0) {
         effect->SetBasePosition(m_motion.position);

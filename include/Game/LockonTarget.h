@@ -15,39 +15,34 @@ namespace Weapon {
  * Game/WeaponLockonMark.cpp. */
 class LockonMark;
 
-/* Weapon::LockonTarget (class name from the RTTI of its shared_ptr control block). Method names
- * are inferred from the implementations and callers. */
+/* Weapon::LockonTarget (class name from the RTTI of its shared_ptr control block): a target that a
+ * weapon or an enemy has locked on to, and the mark that shows it on the screen. The names of its
+ * functions and members are inferred. */
 class LockonTarget {
   public:
     LockonTarget();
     ~LockonTarget();
 
-    /* True when field_0x0 is live and bit 0 of its Target's m_flags is set (via fn_801E7094). */
+    /* True while the target exists and bit 0 of its m_flags is set (fn_801E7094). */
     bool IsValid();
-    /* Forwards referencePos to LockonMark::SetReferencePosition when live, or clears field_0x8 if
-     * gone. */
+    /* Passes referencePos on to the mark (LockonMark::SetReferencePosition), or forgets a mark that
+     * has finished. */
     void UpdateMarkReference(const Vector3 &referencePos);
-    /* Returns field_0x0: the body at USA (GUPE8P) 0x80061050 only returns, leaving the object's
-     * address as the result, and BulletSatelliteLaser::SatelliteLaser's constructor locks that
-     * result as a weak pointer to a Target. The const qualifiers are inferred. */
+    /* The body (USA (GUPE8P) 0x80061050) only returns, so the object's own address is the result: a
+     * reference to m_target. The const qualifiers are inferred. */
     const boost::weak_ptr<Target> &GetTarget() const;
-    /* Assigns object to field_0x0 (behaviour inferred from its body; the const reference is
-     * inferred, as the bytes do not distinguish it from a pointer). */
-    void SetTarget(const boost::weak_ptr<Target> &object);
-    /* Releases field_0x0 (calls boost::weak_ptr<Target>::reset). */
+    /* The const reference is inferred. */
+    void SetTarget(const boost::weak_ptr<Target> &target);
     void ResetTarget();
-    /* Creates the Weapon::LockonMark task, which stores itself in field_0x8 (behaviour
-     * inferred). */
+    /* Create and finish the mark. A mark stores itself in m_mark. */
     void CreateMark();
-    /* Detaches and finishes the LockonMark task in field_0x8 when non-null, then clears it. */
     void DestroyMark();
-    /* Sends an AnnounceAttackCommand(attacker, 3, 4) to the target's CharInfo when the target and
-     * its character info are live (behaviour inferred from its body). */
+    /* Sends an AnnounceAttackCommand(attacker, 3, 4) to the target's character, when there is
+     * one. */
     void AnnounceAttack(const boost::weak_ptr<CharInfo> &attacker);
 
-    /* 0x0 */ boost::weak_ptr<Target> field_0x0;
-    /* The mark that CreateMark creates stores itself here; the constructor clears it. */
-    /* 0x8 */ LockonMark *field_0x8;
+    /* 0x0 */ boost::weak_ptr<Target> m_target;
+    /* 0x8 */ LockonMark *m_mark;
 };
 CHECK_SIZEOF(Weapon::LockonTarget, 0xC);
 

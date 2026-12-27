@@ -247,12 +247,12 @@ const char *ThrowCommand::fn_801D9CA8() const {
 }
 
 VacuumCommand::VacuumCommand(const boost::weak_ptr<Target> &target,
-                             const boost::weak_ptr<Weapon::WeaponVacuumBase> &weapon, s32 arg2)
-    : CharCommand(20, 4), m_target(target), m_weapon(weapon), field_0x2C(arg2) {}
+                             const boost::weak_ptr<Weapon::WeaponVacuumBase> &weapon, s32 ammo)
+    : CharCommand(20, 4), m_target(target), m_weapon(weapon), m_ammo(ammo) {}
 
 VacuumCommand::VacuumCommand(const boost::weak_ptr<Target> &target,
                              const boost::weak_ptr<CharInfo> &arg1)
-    : CharCommand(20, 4), m_target(target), field_0x24(arg1), field_0x2C(1) {}
+    : CharCommand(20, 4), m_target(target), field_0x24(arg1), m_ammo(1) {}
 
 const char *VacuumCommand::fn_801D9CA8() const {
     return "Vacuum";
