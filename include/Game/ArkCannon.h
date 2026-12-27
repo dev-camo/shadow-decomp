@@ -6,7 +6,7 @@
 #include "Game/Gadget.h"
 #include "Game/GadgetCharInfo.h"
 #include "Game/GadgetModelInfo.h"
-#include "Game/UnkBitFlags_80014E04.h"
+#include "Game/BitSet.h"
 #include "Game/Target.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
@@ -74,7 +74,7 @@ class ArkCannon : public Gadget {
      * UpdateBody). */
     /* 0x64 */ int m_state;
     /* Bit 0 is set by every attack, bit 1 when the health is used up (inferred). */
-    /* 0x68 */ UnkBitFlags_80014E04 m_attackFlags;
+    /* 0x68 */ BitSet32 m_attackFlags;
     /* 0x6C */ float m_health;
     /* 0x70 */ float m_reloadTimer;
     /* 0x74 */ float m_shotTimer;

@@ -12,7 +12,7 @@
 #include "Game/PJSCameraTargetInfo.h"
 #include "Game/Player.h"
 #include "Game/PlayerBase.h"
-#include "Game/UnkBitFlags_80014E04.h"
+#include "Game/BitSet.h"
 #include "Game/UnkManager_80009548.h"
 #include "Game/UnkScreen_80272E94.h"
 #include "Game/UnkSingleton_8000DCC0.h"

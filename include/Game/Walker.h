@@ -6,7 +6,7 @@
 #include "Game/GroundRecord.h"
 #include "Game/PlayerBase.h"
 #include "Game/TVehicleBase.h"
-#include "Game/UnkBitFlags_80014E04.h"
+#include "Game/BitSet.h"
 #include "Game/AttackHitList.h"
 #include "Game/WalkerModel.h"
 #include "Game/VehicleCharaColli.h"
@@ -160,7 +160,7 @@ class Walker : public TVehicleBase {
     /* 0x0EC */ Vector3 field_0xEC;
     /* Cleared at the end of each update; AccelerateInputCommand adds its vector. */
     /* 0x0F8 */ Vector3 field_0xF8;
-    /* 0x104 */ UnkBitFlags_80014E04 field_0x104;
+    /* 0x104 */ BitSet32 field_0x104;
     /* Set to 2 by a hit that does damage; counts down in Update. */
     /* 0x108 */ float field_0x108;
     /* 0x10C */ AttackHitList m_hitList;

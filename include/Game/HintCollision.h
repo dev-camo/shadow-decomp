@@ -3,7 +3,7 @@
 
 #include "Game/Gadget.h"
 #include "Game/GadgetCharInfo.h"
-#include "Game/UnkBitFlags_80014E04.h"
+#include "Game/BitSet.h"
 #include "Game/GadgetCharCollision.h"
 #include "boost/shared_ptr.hpp"
 #include "layout_check.h"
@@ -109,7 +109,7 @@ class SetHintCollision : public Gadget {
     /* The owner's com id (SetAdapter::GetComId). */
     /* 0x74 */ s32 m_comId;
     /* Bit 0: NPCs count as well as players; bit 1: the message played. */
-    /* 0x78 */ UnkBitFlags_80014E04 m_hintFlags;
+    /* 0x78 */ BitSet32 m_hintFlags;
     /* 0x7C */ u8 field_0x7C[0x80 - 0x7C]; /* allocated by Create; not read by this file */
 };
 CHECK_SIZEOF(SetHintCollision, 0x80);

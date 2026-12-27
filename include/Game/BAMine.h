@@ -7,7 +7,7 @@
 #include "Game/GadgetCharInfo.h"
 #include "Game/GadgetModelInfo.h"
 #include "Game/Target.h"
-#include "Game/UnkBitFlags_80014E04.h"
+#include "Game/BitSet.h"
 #include "Game/Geometry.h"
 #include "boost/shared_ptr.hpp"
 #include "layout_check.h"
@@ -111,10 +111,10 @@ class BAMine : public Gadget {
     /* 0x40 */ boost::shared_ptr<Target> m_target;
     /* 0x48 */ s32 m_state; /* a State; 0 until the first update after construction or a reset */
     /* 0x4C */ BAMineParams m_params;
-    /* 0x5C */ Vector3 m_startPosition;          /* the owner's position */
-    /* 0x68 */ float m_angleSpeed;               /* degrees per second */
-    /* 0x6C */ float m_timer;                    /* seconds into the current movement */
-    /* 0x70 */ UnkBitFlags_80014E04 m_moveFlags; /* MoveFlag bits */
+    /* 0x5C */ Vector3 m_startPosition; /* the owner's position */
+    /* 0x68 */ float m_angleSpeed;      /* degrees per second */
+    /* 0x6C */ float m_timer;           /* seconds into the current movement */
+    /* 0x70 */ BitSet32 m_moveFlags;    /* MoveFlag bits */
 };
 /* This layout uses 4 bytes of tail padding from Task's 8-byte alignment. */
 CHECK_SIZEOF(BAMine, 0x78);

@@ -6,7 +6,7 @@
 #include "Game/GadgetCharInfo.h"
 #include "Game/GadgetModelInfo.h"
 #include "Game/Target.h"
-#include "Game/UnkBitFlags_80014E04.h"
+#include "Game/BitSet.h"
 #include "Game/GadgetCharCollision.h"
 #include "Game/SetGeneratorManager.h"
 #include "Game/GadgetParticleCtrl.h"
@@ -141,7 +141,7 @@ class BAGunShip : public Gadget {
      * 0x792E), cleared when the closing motion ends (state 7); while it is set, sound 0x792F is
      * passed to AudioManager::Play before the state switch of every update. ReadOwner, and so a
      * reset, changes only bits 0 and 2. */
-    /* 0xA8 */ UnkBitFlags_80014E04 m_gunFlags;
+    /* 0xA8 */ BitSet32 m_gunFlags;
 };
 /* This layout uses 4 bytes of tail padding from Task's 8-byte alignment. */
 CHECK_SIZEOF(BAGunShip, 0xB0);

@@ -134,7 +134,7 @@ void ContainerNormal::Update(float dt) {
     m_charInfo->fn_801E413C(&m_charInfo->m_position);
 }
 
-bool ContainerNormal::TestFlags(const UnkBitFlags_80014E04 &flags) {
+bool ContainerNormal::TestFlags(const BitSet32 &flags) {
     if (flags.Test(0) && m_flags.Test(FLAG_PICKED)) {
         return true;
     }

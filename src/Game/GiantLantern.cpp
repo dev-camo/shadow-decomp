@@ -50,7 +50,7 @@ class GiantLanternSetState : public SetAdapterState {
 
     virtual ~GiantLanternSetState() {}
 
-    /* 0x4 */ UnkBitFlags_80014E04 m_flags;
+    /* 0x4 */ BitSet32 m_flags;
 };
 CHECK_SIZEOF(GiantLanternSetState, 0x8);
 

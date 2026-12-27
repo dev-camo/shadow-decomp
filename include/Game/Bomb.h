@@ -8,7 +8,7 @@
 #include "Game/GadgetPickup.h"
 #include "Game/PickupCharInfo.h"
 #include "Game/Task.h"
-#include "Game/UnkBitFlags_80014E04.h"
+#include "Game/BitSet.h"
 #include "Game/GadgetCharCollision.h"
 #include "Game/Geometry.h"
 #include "boost/shared_ptr.hpp"
@@ -184,7 +184,7 @@ class Bomb : public GadgetPickup::PickupBase {
      * and rotation. */
     virtual void Reset(const Vector3 *position, const Angle3 *rotation);
     /* True when bit 0 of flags and FLAG_PICKED are set, or bit 1 of flags and FLAG_DONE. */
-    virtual bool TestFlags(const UnkBitFlags_80014E04 &flags);
+    virtual bool TestFlags(const BitSet32 &flags);
 
     /* The descriptor's factory: builds a Bomb in a shared pointer, calls its Initialize and Reset
      * with owner and creates a GadgetPickup::SetPickupBaseTask for it under the Gadget root (only
@@ -240,8 +240,8 @@ class Bomb : public GadgetPickup::PickupBase {
     /* 0xB0 */ Vector3 m_previousPosition;
     /* 0xBC */ Matrix34 m_grabMatrix;             /* the last matrix of the grab position handler */
     /* 0xEC */ boost::weak_ptr<CharInfo> m_owner; /* from the second constructor */
-    /* 0xF4 */ UnkBitFlags_80014E04 m_flags;      /* Flag bits */
-    /* 0xF8 */ UnkBitFlags_80014E04 m_sweepFlags; /* passed to fn_801BFC28 */
+    /* 0xF4 */ BitSet32 m_flags;                  /* Flag bits */
+    /* 0xF8 */ BitSet32 m_sweepFlags;             /* passed to fn_801BFC28 */
 };
 CHECK_SIZEOF(Bomb, 0xFC);
 

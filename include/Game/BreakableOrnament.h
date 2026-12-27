@@ -3,7 +3,7 @@
 
 #include "Game/CharaColliAttack.h"
 #include "Game/Gadget.h"
-#include "Game/UnkBitFlags_80014E04.h"
+#include "Game/BitSet.h"
 #include "Game/AudioLoopHandle.h"
 #include "boost/shared_ptr.hpp"
 #include "layout_check.h"
@@ -104,7 +104,7 @@ class BreakableOrnament : public Gadget {
      * when there is one, the particle control; when it is off and the model is hidden, it shows
      * them. The model pointer is not checked there. Bit 3 is set by IsFinished when
      * Gadget::IsOutOfRange reports and cleared by ReadOwner. */
-    /* 0x80 */ UnkBitFlags_80014E04 m_stateFlags;
+    /* 0x80 */ BitSet32 m_stateFlags;
 };
 /* This layout uses 4 bytes of tail padding from Task's 8-byte alignment. */
 CHECK_SIZEOF(BreakableOrnament, 0x88);

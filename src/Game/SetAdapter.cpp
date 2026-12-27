@@ -8,7 +8,7 @@
 #include "Game/GadgetTypeInfo.h"
 #include "Game/MetersToUnits.h"
 #include "Game/SetAdapterState.h"
-#include "Game/UnkBitFlags_80014E04.h"
+#include "Game/BitSet.h"
 #include "Game/AllocateMemory.h"
 #include "Game/SetAdapter.h"
 #include "Game/SetManager.h"
@@ -24,7 +24,7 @@ static const float s_rangeMargin = MetersToUnits(5.0f);
 /* The flags described with SuspendSetAdapters in Game/Gadget.h and their only bit (names
  * inferred). */
 enum { FLAG_SUSPENDED };
-static UnkBitFlags_80014E04 s_flags;
+static BitSet32 s_flags;
 
 void SetAdapter::GetPosition(Vector3 *position) {
     position->x = m_record->position.x;

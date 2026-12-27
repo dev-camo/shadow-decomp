@@ -2,7 +2,7 @@
 #define GAME_PJSCAMERACOLLISION_H
 
 #include "Game/CameraModeUser.h"
-#include "Game/UnkBitFlags_80014E04.h"
+#include "Game/BitSet.h"
 #include "Game/Geometry.h"
 #include "boost/shared_ptr.hpp"
 #include "layout_check.h"
@@ -55,7 +55,7 @@ class ProcessDeltaMoveNoLook : public ProcessBase {
                      const Vector3 *second);
 
     /* Bit 0 is set by UnkSlot0 and cleared by the next run (behaviour from those functions). */
-    /* 0x4 */ UnkBitFlags_80014E04 m_flags;
+    /* 0x4 */ BitSet32 m_flags;
     /* The mode's start point after the last run (name inferred). */
     /* 0x8 */ Vector3 m_lastStart;
 };

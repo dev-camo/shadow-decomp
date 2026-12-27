@@ -18,7 +18,7 @@
 #include "Game/SetAdapterState.h"
 #include "Game/Target.h"
 #include "Game/UnkActor_800740E4.h"
-#include "Game/UnkBitFlags_80014E04.h"
+#include "Game/BitSet.h"
 #include "Game/SetAdapter.h"
 #include "Game/GameState.h"
 #include "Game/UnkManager_80009548.h"
@@ -89,7 +89,7 @@ class PowerDeviceNaked : public Gadget {
     /* 0x64 */ s32 m_state;        /* 0 intact, 1 broken */
     /* Bit 0: the core has just been broken; bit 1: the core blinks after a hit; bit 2: the damage
      * level has changed. */
-    /* 0x68 */ UnkBitFlags_80014E04 m_flags;
+    /* 0x68 */ BitSet32 m_flags;
     /* 0x6C */ PowerDeviceNakedParams m_params;
     /* 0x70 */ u8 m_comId; /* the owner's com id (SetAdapter::GetComId) */
     /* 0x74 */ AudioLoopHandle m_sound;

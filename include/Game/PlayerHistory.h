@@ -2,7 +2,7 @@
 #define GAME_PLAYERHISTORY_H
 
 #include "Game/PlayerStatus.h"
-#include "Game/UnkBitFlags_80014E04.h"
+#include "Game/BitSet.h"
 #include "Game/Geometry.h"
 #include <dolphin/types.h>
 #include "layout_check.h"
@@ -29,7 +29,7 @@ struct PlayerHistoryRecord {
     /* 0x54 */ const char *behaviorName;
     /* 0x58 */ PlayerStatusFlags status;
     /* See PlayerTouch. */
-    /* 0x64 */ UnkBitFlags_80014E04 touchFlags;
+    /* 0x64 */ BitSet32 touchFlags;
     /* 0x68 */ u32 stageFrameCount;
     /* 0x6C */ float frameTime;
 };

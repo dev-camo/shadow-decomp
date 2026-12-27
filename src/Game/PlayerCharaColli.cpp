@@ -630,7 +630,7 @@ void MoveWithCollision(const boost::shared_ptr<Player::PlayerBase> &player,
 bool CanStartChaosControl(const Vector3 &position) {
     UnkWorld_80020D40 *probeWorld = ProbeWorldSingleton::Instance();
     CharaColliManager *manager = CharaColliManagerSingleton::Instance();
-    UnkBitFlags_80014E04 touchFlags;
+    BitSet32 touchFlags;
     touchFlags.Clear();
 
     UnkSphere_80021C04 sphere(&position, MetersToUnits(1.5f));

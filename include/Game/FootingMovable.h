@@ -7,7 +7,7 @@
 #include "Game/GadgetCharInfo.h"
 #include "Game/GadgetModelInfo.h"
 #include "Game/PathCtrl.h"
-#include "Game/UnkBitFlags_80014E04.h"
+#include "Game/BitSet.h"
 #include "Game/AudioLoopHandle.h"
 #include "Game/GadgetParticleCtrl.h"
 #include "Game/Geometry.h"
@@ -216,7 +216,7 @@ class FootingMovable : public Gadget {
     /* The time of the sync types: every update adds the time of the character info's m_frameTime to
      * it; it starts at g_gameState.clock.stageTime. */
     /* 0x160 */ float m_syncTime;
-    /* 0x164 */ UnkBitFlags_80014E04 m_flags; /* Flag bits */
+    /* 0x164 */ BitSet32 m_flags; /* Flag bits */
 };
 CHECK_SIZEOF(FootingMovable, 0x168);
 

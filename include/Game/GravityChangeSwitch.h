@@ -6,7 +6,7 @@
 #include "Game/GadgetCharInfo.h"
 #include "Game/GadgetModelInfo.h"
 #include "Game/Target.h"
-#include "Game/UnkBitFlags_80014E04.h"
+#include "Game/BitSet.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
 #include "layout_check.h"
@@ -73,7 +73,7 @@ class GravityChangeSwitch : public Gadget {
     /* 0x4C */ s32 m_state; /* 0 after CopyFromOwner, then 1 or 2 (see SetState) */
     /* Bit 0: set by OnCollision, cleared by the update that acts on it (inferred: a character
      * touched the model). The constructor initialises the flags to 0. */
-    /* 0x50 */ UnkBitFlags_80014E04 m_hitFlags;
+    /* 0x50 */ BitSet32 m_hitFlags;
     /* 0x54 */ boost::weak_ptr<Effect::System::EffectElement> m_effect;
     /* 0x5C */ u8 m_comId; /* the owner's com id (SetAdapter::GetComId) */
 };

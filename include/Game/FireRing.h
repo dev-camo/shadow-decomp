@@ -5,7 +5,7 @@
 #include "Game/Gadget.h"
 #include "Game/GadgetCharInfo.h"
 #include "Game/GadgetModelInfo.h"
-#include "Game/UnkBitFlags_80014E04.h"
+#include "Game/BitSet.h"
 #include "Game/GadgetCharCollision.h"
 #include "Game/GadgetParticleCtrl.h"
 #include "boost/shared_ptr.hpp"
@@ -60,7 +60,7 @@ class FireRing : public Gadget {
     /* 0x64 */ float m_timer;
     /* Bit 0: the character touched m_charCollisionA's probe first, bit 1: m_charCollisionB's, bit
      * 2: a character is passing (inferred). */
-    /* 0x68 */ UnkBitFlags_80014E04 m_passFlags;
+    /* 0x68 */ BitSet32 m_passFlags;
 };
 /* This layout uses 4 bytes of tail padding from Task's 8-byte alignment. */
 CHECK_SIZEOF(FireRing, 0x70);

@@ -4,7 +4,7 @@
 #include "Game/Gadget.h"
 #include "Game/GadgetCharInfo.h"
 #include "Game/GadgetModelInfo.h"
-#include "Game/UnkBitFlags_80014E04.h"
+#include "Game/BitSet.h"
 #include "Game/GadgetParticleCtrl.h"
 #include "boost/shared_ptr.hpp"
 #include "layout_check.h"
@@ -52,7 +52,7 @@ class BAShield : public Gadget {
     /* 0x4C */ s32 m_type;  /* the parameter "type" */
     /* 0x50 */ s32 m_modelType; /* m_type when the model's parts were last set up (inferred) */
     /* 0x54 */ s32 m_comId;
-    /* 0x58 */ UnkBitFlags_80014E04 m_flags; /* bit 0: turned off (inferred) */
+    /* 0x58 */ BitSet32 m_flags; /* bit 0: turned off (inferred) */
 };
 /* This layout uses 4 bytes of tail padding from Task's 8-byte alignment. */
 CHECK_SIZEOF(BAShield, 0x60);

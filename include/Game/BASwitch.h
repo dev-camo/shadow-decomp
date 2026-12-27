@@ -7,7 +7,7 @@
 #include "Game/GadgetCharInfo.h"
 #include "Game/GadgetModelInfo.h"
 #include "Game/Target.h"
-#include "Game/UnkBitFlags_80014E04.h"
+#include "Game/BitSet.h"
 #include "Game/GiMissionTarget.h"
 #include "Game/GadgetParticleCtrl.h"
 #include "boost/shared_ptr.hpp"
@@ -133,7 +133,7 @@ class BASwitch : public Gadget {
     /* Bit 0: the recovery time is running; bit 1: sound 0x793A is pending, set when the switch is
      * turned on and cleared when the base model's IsMotionEnd(0) reports true and the sound is
      * played (inferred). */
-    /* 0x84 */ UnkBitFlags_80014E04 m_flags;
+    /* 0x84 */ BitSet32 m_flags;
 };
 CHECK_SIZEOF(BASwitch, 0x88);
 

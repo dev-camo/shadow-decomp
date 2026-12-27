@@ -10,7 +10,7 @@
 #include "Game/NearZero.h"
 #include "Game/Task.h"
 #include "Game/SetWeapon.h"
-#include "Game/UnkBitFlags_80014E04.h"
+#include "Game/BitSet.h"
 #include "Game/UnkWorldProbe_80021FE4.h"
 #include "Game/Weapon.h"
 #include "Game/WeaponItem.h"
@@ -47,7 +47,7 @@ class Impl : public Task {
     /* 0x28 */ boost::shared_ptr<Weapon::Item> m_item;
     /* Passed to fn_801BFC68, which clears bit 0 and can set it again; Update reads bit 0 as
      * "ground found" (inferred). */
-    /* 0x30 */ UnkBitFlags_80014E04 m_sweepFlags;
+    /* 0x30 */ BitSet32 m_sweepFlags;
     /* fn_801BFC68 passes both to fn_801BFDD0, which assigns its probe's hit point and the hit's
      * vector at 0x20 to them when the probe hits; PutDown passes them to fn_8011E630. */
     /* 0x34 */ Vector3 m_landPosition;

@@ -2,7 +2,7 @@
 #define GAME_WALKERMODEL_H
 
 #include "Game/TVehicleBase.h"
-#include "Game/UnkBitFlags_80014E04.h"
+#include "Game/BitSet.h"
 #include "Game/Geometry.h"
 #include "boost/scoped_ptr.hpp"
 #include "layout_check.h"
@@ -17,8 +17,7 @@ namespace Vehicle {
  * boost::_bi::bind_t<void, boost::_mfi::mf1<void, Vehicle::WalkerModelImpl,
  * Vehicle::MotionEventArgs &>, ...> (USA 0x804EE4C0), whose bound object is the one that holds the
  * model at 0x14 and the flags at 0x18. Its layout is not recovered here: the members below only
- * show that it keeps an int at 0x0, a model (VehicleModel) at 0x14 and flags at 0x18
- * (UnkBitFlags_80014E04). */
+ * show that it keeps an int at 0x0, a model (VehicleModel) at 0x14 and flags at 0x18 (BitSet32). */
 class WalkerModelImpl;
 
 /* The 4-byte object that Vehicle::Walker allocates and keeps at 0xA0 (constructor at USA (GUPE8P)
@@ -62,7 +61,7 @@ class WalkerModel {
     static void RequestWalkerResources();
 
     /* 0x8020E034: the flags at 0x18 of the owned object. */
-    UnkBitFlags_80014E04 *GetFlags();
+    BitSet32 *GetFlags();
     /* 0x8020E040: the model's IsMotionFinished (whether its motion has ended). */
     bool IsMotionFinished();
     /* 0x8020E068: passes parameters to the model's SetMaterialParam. */

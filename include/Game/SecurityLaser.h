@@ -7,7 +7,7 @@
 #include "Game/Gadget.h"
 #include "Game/GadgetCharInfo.h"
 #include "Game/GadgetModelInfo.h"
-#include "Game/UnkBitFlags_80014E04.h"
+#include "Game/BitSet.h"
 #include "Game/Geometry.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
@@ -99,7 +99,7 @@ class SetSecurityLaser : public Gadget {
     /* 0xB8 */ boost::weak_ptr<Effect::System::EffectElement> m_effect;
     /* Bit 0: the beam stops at an object along it (type 0); bit 1: the effect and the loop
      * sound (types 0 and 2) (inferred). Hides Task::m_flags. */
-    /* 0xC0 */ UnkBitFlags_80014E04 m_flags;
+    /* 0xC0 */ BitSet32 m_flags;
 };
 /* This layout uses 4 bytes of tail padding from Task's 8-byte alignment. */
 CHECK_SIZEOF(SetSecurityLaser, 0xC8);

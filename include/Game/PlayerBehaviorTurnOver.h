@@ -80,7 +80,7 @@ class TurnOver : public Behavior {
     void SendCancelCommand();
 
     /* 0x1C */ boost::weak_ptr<CharInfo> m_targetInfo; /* the object */
-    /* 0x24 */ UnkBitFlagWord<u32> m_flags;            /* Flag */
+    /* 0x24 */ BitSet32 m_flags;                       /* Flag */
     /* 0x28 */ int m_mode;                             /* Mode */
 };
 CHECK_SIZEOF(TurnOver, 0x2C);

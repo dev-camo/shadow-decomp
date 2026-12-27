@@ -1,7 +1,7 @@
 #ifndef GAME_SETDATACONTROL_H
 #define GAME_SETDATACONTROL_H
 
-#include "Game/UnkBitFlags_80014E04.h"
+#include "Game/BitSet.h"
 #include "Game/SetAdapter.h"
 #include "Game/SetControl.h"
 #include "Game/SetFileFormat.h"
@@ -130,7 +130,7 @@ class SetDataControl {
     /* 0x420 */ u32 *m_parameters;
     /* The bytes of m_parameters in use. */
     /* 0x424 */ s32 m_parameterSize;
-    /* 0x428 */ UnkBitFlagWord<unsigned long> m_flags;
+    /* 0x428 */ BitSet32 m_flags;
 
   private:
     /* Resets every adapter and links adapter i to record i, then clears the records (name

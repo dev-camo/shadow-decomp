@@ -3,7 +3,7 @@
 
 #include "Game/PathObject.h"
 #include "Game/Task.h"
-#include "Game/UnkBitFlags_80014E04.h"
+#include "Game/BitSet.h"
 #include "boost/shared_ptr.hpp"
 #include <dolphin/types.h>
 #include "layout_check.h"
@@ -72,7 +72,7 @@ class Controller : public Task {
     /* 0x38 */ UnkPathCtrl_8025FE00 *m_pathControl;
     /* 0x3C */ State m_state;
     /* 0x40 */ float m_waitTime;
-    /* 0x44 */ UnkBitFlags_80014E04 m_flags; /* bit 0: Update does not advance the path control */
+    /* 0x44 */ BitSet32 m_flags; /* bit 0: Update does not advance the path control */
 
   private:
     /* Copying is unrecovered: an implicit copy would duplicate the owned pointer at 0x38 and the

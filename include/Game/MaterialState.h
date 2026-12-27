@@ -3,7 +3,7 @@
 
 #include "Game/ColorARGB.h"
 #include "Game/GadgetData.h"
-#include "Game/UnkBitFlags_80014E04.h"
+#include "Game/BitSet.h"
 #include <dolphin/types.h>
 #include "layout_check.h"
 
@@ -97,7 +97,7 @@ struct MaterialState {
     }
 
     /* 0x0 */ const GadgetBuilder::MaterialSetting *setting; /* or null */
-    /* 0x4 */ UnkBitFlags_80014E04 flags;                    /* see Flag */
+    /* 0x4 */ BitSet32 flags;                                /* see Flag */
     /* 0x8 */ u8 color[4];                                   /* alpha, red, green, blue */
     /* 0xC */ u8 fadeColor[4]; /* in the same order; only the alpha is used */
 };

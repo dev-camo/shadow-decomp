@@ -6,7 +6,7 @@
 #include "Game/GadgetCharInfo.h"
 #include "Game/SetAdapterState.h"
 #include "Game/Target.h"
-#include "Game/UnkBitFlags_80014E04.h"
+#include "Game/BitSet.h"
 #include "Game/Render.h"
 #include "Game/Geometry.h"
 #include "boost/shared_ptr.hpp"
@@ -80,7 +80,7 @@ struct UnkRingElement_8011464C {
     /* 0x38 */ boost::shared_ptr<Target> m_target;
     /* 0x40 */ boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> m_probe;
     /* 0x48 */ float m_suspendTime; /* the time left of the suspension */
-    /* 0x4C */ UnkBitFlags_80014E04 m_flags;
+    /* 0x4C */ BitSet32 m_flags;
 };
 CHECK_SIZEOF(UnkRingElement_8011464C, 0x50);
 
@@ -99,7 +99,7 @@ class RingState : public SetAdapterState {
      * made for has a clear bit, so it is treated the same way (name inferred). */
     void Apply(UnkRingElement_8011464C *rings, int count, bool ghost);
 
-    /* 0x04 */ UnkBitFlags_80014E04 m_bits[4];
+    /* 0x04 */ BitSet32 m_bits[4];
 };
 CHECK_SIZEOF(RingState, 0x14);
 
@@ -189,7 +189,7 @@ class Ring : public Gadget {
     /* 0x60 */ s32 m_state;
     /* Bit 0 is set while the state is 1, and OnDraw draws nothing while it is set. Hides
      * Task::m_flags. */
-    /* 0x64 */ UnkBitFlags_80014E04 m_flags;
+    /* 0x64 */ BitSet32 m_flags;
 };
 CHECK_SIZEOF(Ring, 0x68);
 

@@ -9,7 +9,7 @@
 #include "Game/Target.h"
 #include "Game/TargetManageTask.h"
 #include "Game/Task.h"
-#include "Game/UnkBitFlags_80014E04.h"
+#include "Game/BitSet.h"
 #include "Game/GameState.h"
 #include "Game/fn_80169BB0.h"
 #include "Game/Bullet.h"
@@ -104,7 +104,7 @@ class WalkerCannonModel::Impl {
     /* 0x038 */ BarrelState m_barrels[4];
     /* 0x168 */ TurretAim m_aim;
     /* WalkerCannonModel::Flag bits. */
-    /* 0x188 */ UnkBitFlags_80014E04 m_flags;
+    /* 0x188 */ BitSet32 m_flags;
     /* Seconds until the next shot. */
     /* 0x18C */ float m_fireTimer;
     /* The barrel that fires next, 0 to 3. */

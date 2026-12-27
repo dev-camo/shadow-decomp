@@ -7,7 +7,7 @@
 #include "Game/ExternalCameraRequest.h"
 #include "Game/GadgetModelInfo.h"
 #include "Game/TVehicleBase.h"
-#include "Game/UnkBitFlags_80014E04.h"
+#include "Game/BitSet.h"
 #include "Game/Geometry.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
@@ -136,7 +136,7 @@ class BatteryBlackKiller : public TVehicleBase {
     /* Bit 0: set by ControlVehicleCommand 6 and reset by UpdateShooting while m_shotTimer is above
      * 0; Shoot runs only while it is set. Bit 1: set once UpdateModel has looked up the frames.
      * fn_801B634C clears both. */
-    /* 0x1C4 */ UnkBitFlags_80014E04 m_flags;
+    /* 0x1C4 */ BitSet32 m_flags;
     /* 0x1C8 */ float m_shotTimer;
     /* Set to 2 by OnDamage (see there); attacks are blocked while it is above 0. */
     /* 0x1CC */ float m_damageTimer;

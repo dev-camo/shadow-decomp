@@ -3,7 +3,7 @@
 
 #include "Game/PathObject.h"
 #include "Game/Target.h"
-#include "Game/UnkBitFlags_80014E04.h"
+#include "Game/BitSet.h"
 #include "Game/Geometry.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
@@ -168,8 +168,8 @@ class SetBKTank : public PathObject {
     /* The jumps and homing attacks that have passed OnDamage's first tests; from the third on they
      * are blocked. Update clears it while m_damageTimer is 0. */
     /* 0x2C */ s32 m_jumpHomingHits;
-    /* 0x30 */ s32 m_state;                  /* a State */
-    /* 0x34 */ UnkBitFlags_80014E04 m_flags; /* Flag bits */
+    /* 0x30 */ s32 m_state;      /* a State */
+    /* 0x34 */ BitSet32 m_flags; /* Flag bits */
     /* fn_801E7128(the character info, 0x22C00), created by Initialize */
     /* 0x38 */ boost::shared_ptr<Target> m_target;
     /* The character info's position at the end of Initialize and of each Update. */

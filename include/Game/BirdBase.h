@@ -4,7 +4,7 @@
 #include "Game/TVehicleBase.h"
 #include "Game/UnkPathFollower_801B42E0.h"
 #include "Game/VehicleAttack.h"
-#include "Game/UnkBitFlags_80014E04.h"
+#include "Game/BitSet.h"
 #include "Game/VehicleModel.h"
 #include "Game/Geometry.h"
 #include "boost/scoped_ptr.hpp"
@@ -217,7 +217,7 @@ class BirdBase : public TVehicleBase {
     void UpdateJoinPath(float dt);
 
   public:
-    /* 0x09C */ UnkBitFlags_80014E04 m_flags;
+    /* 0x09C */ BitSet32 m_flags;
     /* 0x0A0 */ BirdModelBase *m_model;
     /* 0x0A4 */ Vector3 m_prevPosition;
     /* 0x0B0 */ Angle3 m_pathRotation;  /* rotation relative to path frame */
@@ -235,7 +235,7 @@ class BirdBase : public TVehicleBase {
     /* 0x104 */ UnkPathFollower_801B42E0 m_pathFollower;
     /* 0x108 */ Attack m_vehicleAttack;
     /* 0x10C */ boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliAttack> m_attackColli;
-    /* 0x114 */ UnkBitFlags_80014E04 m_sweepFlags;
+    /* 0x114 */ BitSet32 m_sweepFlags;
     /* 0x118 */ float m_damageCooldown;  /* remaining damage cooldown and blink timer */
     /* 0x11C */ float m_pathReturnTimer; /* idle time toward m_params->pathReturnDelay */
 };

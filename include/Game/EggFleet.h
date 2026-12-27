@@ -5,7 +5,7 @@
 #include "Game/ScoreData.h"
 #include "Game/SetAdapterState.h"
 #include "Game/Task.h"
-#include "Game/UnkBitFlags_80014E04.h"
+#include "Game/BitSet.h"
 #include "Game/AudioLoopHandle.h"
 #include "Game/Geometry.h"
 #include "boost/shared_ptr.hpp"
@@ -160,7 +160,7 @@ class EggFleet {
     /* 0x24 */ boost::shared_ptr<Target> field_0x24;
     /* 0x2C */ boost::shared_ptr<GiMissionTarget> field_0x2C;
     /* 0x34 */ s32 field_0x34;
-    /* 0x38 */ UnkBitFlags_80014E04 field_0x38;
+    /* 0x38 */ BitSet32 field_0x38;
     /* 0x3C */ float field_0x3C;
     /* 0x40 */ float field_0x40;
     /* 0x44 */ float field_0x44;
@@ -222,7 +222,7 @@ class EggCannon {
 
     /* 0x00 */ u32 m_index;
     /* 0x04 */ EggFleet *m_fleet;
-    /* 0x08 */ UnkBitFlagWord<unsigned long> field_0x8;
+    /* 0x08 */ BitSet32 field_0x8;
     /* 0x0C */ boost::shared_ptr<GadgetCharInfo> m_baseInfo;
     /* 0x14 */ boost::shared_ptr<GadgetCharInfo> m_barrelInfo;
     /* 0x1C */ boost::shared_ptr<GadgetModelInfo> m_baseModel;

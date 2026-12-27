@@ -6,7 +6,7 @@
 #include "Game/AngleConversion.h"
 #include "Game/GadgetModelInfo.h"
 #include "Game/MinMax.h"
-#include "Game/UnkBitFlags_80014E04.h"
+#include "Game/BitSet.h"
 #include "Game/ThrowContainer.h"
 #include "Game/Geometry.h"
 #include "boost/weak_ptr.hpp"

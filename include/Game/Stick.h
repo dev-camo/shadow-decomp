@@ -6,7 +6,7 @@
 #include "Game/Gadget.h"
 #include "Game/GadgetCharInfo.h"
 #include "Game/GadgetModelInfo.h"
-#include "Game/UnkBitFlags_80014E04.h"
+#include "Game/BitSet.h"
 #include "Game/AudioLoopHandle.h"
 #include "Game/GadgetParticleCtrl.h"
 #include "Game/WeaponKind.h"
@@ -104,7 +104,7 @@ class Stick : public Gadget {
     /* Bit 0 is set when the constructor finds a motion for the intact entry (SetupMotion) and
      * cleared otherwise; STATE_INTACT plays that motion's sound events while it is set. A reset
      * does not touch it. */
-    /* 0x84 */ UnkBitFlags_80014E04 m_motionFlags;
+    /* 0x84 */ BitSet32 m_motionFlags;
 };
 CHECK_SIZEOF(Stick, 0x88);
 

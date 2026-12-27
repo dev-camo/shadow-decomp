@@ -8,7 +8,7 @@
 #include "Game/GadgetPickup.h"
 #include "Game/PickupCharInfo.h"
 #include "Game/ScoreData.h"
-#include "Game/UnkBitFlags_80014E04.h"
+#include "Game/BitSet.h"
 #include "Game/Geometry.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
@@ -139,7 +139,7 @@ class ContainerNormal : public GadgetPickup::PickupBase {
      * SetTransform with m_charInfo's position and rotation and enters STATE_START. */
     virtual void Reset(SetAdapter *owner);
     /* True when bit 0 of flags and FLAG_PICKED are set, or bit 1 of flags and FLAG_DONE. */
-    virtual bool TestFlags(const UnkBitFlags_80014E04 &flags);
+    virtual bool TestFlags(const BitSet32 &flags);
 
     /* The descriptor's factory: builds a ContainerNormal in a shared pointer, calls its Initialize
      * and Reset with owner and creates a GadgetPickup::SetPickupBaseTask for it under the Gadget
@@ -233,14 +233,14 @@ class ContainerNormal : public GadgetPickup::PickupBase {
     /* 0xA8 */ float field_0xA8;   /* -320 after a pickup, throw or cast; scales field_0xAC */
     /* 0xAC */ Vector3 field_0xAC; /* the vector of the last of those commands */
     /* 0xB8 */ Vector3 m_previousPosition;
-    /* 0xC4 */ Vector3 field_0xC4;            /* set by a PickupCommand; nothing here reads it */
-    /* 0xD0 */ Vector3 field_0xD0;            /* set by a PickupCommand; nothing here reads it */
-    /* 0xDC */ Matrix34 m_grabMatrix;         /* the last matrix of the grab position handler */
-    /* 0x10C */ float field_0x10C;            /* set by a PickupCommand; nothing here reads it */
-    /* 0x110 */ float field_0x110;            /* set by a PickupCommand; nothing here reads it */
-    /* 0x114 */ UnkBitFlags_80014E04 m_flags; /* Flag bits */
-    /* 0x118 */ UnkBitFlags_80014E04 m_sweepFlags; /* passed to fn_801BFC28 */
-    /* 0x11C */ s32 m_state;                       /* a State */
+    /* 0xC4 */ Vector3 field_0xC4;     /* set by a PickupCommand; nothing here reads it */
+    /* 0xD0 */ Vector3 field_0xD0;     /* set by a PickupCommand; nothing here reads it */
+    /* 0xDC */ Matrix34 m_grabMatrix;  /* the last matrix of the grab position handler */
+    /* 0x10C */ float field_0x10C;     /* set by a PickupCommand; nothing here reads it */
+    /* 0x110 */ float field_0x110;     /* set by a PickupCommand; nothing here reads it */
+    /* 0x114 */ BitSet32 m_flags;      /* Flag bits */
+    /* 0x118 */ BitSet32 m_sweepFlags; /* passed to fn_801BFC28 */
+    /* 0x11C */ s32 m_state;           /* a State */
 };
 CHECK_SIZEOF(ContainerNormal, 0x120);
 

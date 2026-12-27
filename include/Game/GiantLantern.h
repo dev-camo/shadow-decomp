@@ -6,7 +6,7 @@
 #include "Game/EffectElement.h"
 #include "Game/Gadget.h"
 #include "Game/GadgetCharInfo.h"
-#include "Game/UnkBitFlags_80014E04.h"
+#include "Game/BitSet.h"
 #include "Game/GiMissionTarget.h"
 #include "Game/AudioLoopHandle.h"
 #include "boost/shared_ptr.hpp"
@@ -60,7 +60,7 @@ class GiantLantern : public Gadget {
     /* 0x40 */ boost::shared_ptr<GiMissionTarget> m_missionTarget;
     /* 0x48 */ boost::weak_ptr<Effect::System::EffectElement> m_effect;
     /* Bit 0 is set by OnDamage when the lantern is lit and consumed by UpdateBody. */
-    /* 0x50 */ UnkBitFlags_80014E04 m_flags;
+    /* 0x50 */ BitSet32 m_flags;
     /* 0x54 */ GiantLanternSetState *m_data;
     /* 0x58 */ AudioLoopHandle m_sound;
     /* 0x74 */ u8 m_comId; /* the owner's com id (SetAdapter::GetComId) */

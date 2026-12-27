@@ -3,7 +3,7 @@
 
 #include "Game/IsndCallSE.h"
 #include "Game/Singleton.h"
-#include "Game/UnkBitFlags_80014E04.h"
+#include "Game/BitSet.h"
 #include "Game/Geometry.h"
 #include <dolphin/types.h>
 #include "layout_check.h"
@@ -185,7 +185,7 @@ class AudioManager : public Sonicteam::System::Singleton<AudioManager> {
     /* 0x0C */ s8 m_nextSlot;
     /* 0x0D */ s8 m_nextSequenceSlot;
     /* 0x10 */ PauseMode m_pauseMode;
-    /* 0x14 */ UnkBitFlags_80014E04 m_flags;
+    /* 0x14 */ BitSet32 m_flags;
     /* 0x18 */ float m_ringDelay; /* the seconds until PlayRing plays its sound again */
 };
 CHECK_SIZEOF(AudioManager, 0x1C);

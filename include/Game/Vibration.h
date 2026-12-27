@@ -7,7 +7,7 @@
 #include <list>
 #include <vector>
 #include "Game/Singleton.h"
-#include "Game/UnkBitFlags_80014E04.h"
+#include "Game/BitSet.h"
 #include "Game/Task.h"
 #include "Game/Geometry.h"
 #include "boost/scoped_ptr.hpp"
@@ -169,7 +169,7 @@ class ServerGC : public Server {
     /* Requests a hard stop of the motor and clears m_strength and m_pulseAccum. */
     virtual void Stop();
 
-    /* 0x08 */ UnkBitFlagWord<unsigned long> m_flags;
+    /* 0x08 */ BitSet32 m_flags;
     /* 0x0C */ float m_strength;
     /* 0x10 */ float m_pulseAccum;
 };

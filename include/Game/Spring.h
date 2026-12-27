@@ -6,7 +6,7 @@
 #include "Game/GadgetCharInfo.h"
 #include "Game/GadgetModelInfo.h"
 #include "Game/Target.h"
-#include "Game/UnkBitFlags_80014E04.h"
+#include "Game/BitSet.h"
 #include "Game/UnkObject_801695B8.h"
 #include "Game/Geometry.h"
 #include "boost/shared_ptr.hpp"
@@ -59,7 +59,7 @@ class Spring : public Gadget {
     /* 0x50 */ SpringParams m_params;
     /* 0x58 */ Vector3 m_position; /* (0, 10, 0) in the model's frame */
     /* Bit 0 is set while the spring launches what it touches (inferred). */
-    /* 0x64 */ UnkBitFlags_80014E04 m_flags;
+    /* 0x64 */ BitSet32 m_flags;
 };
 CHECK_SIZEOF(Spring, 0x68);
 

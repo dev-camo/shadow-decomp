@@ -5,7 +5,7 @@
 #include "Game/GadgetCharInfo.h"
 #include "Game/GadgetModelInfo.h"
 #include "Game/Task.h"
-#include "Game/UnkBitFlags_80014E04.h"
+#include "Game/BitSet.h"
 #include "Game/Geometry.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
@@ -92,8 +92,8 @@ class Parachute : public Task {
     /* The position after UpdateMotion's sweep, before its drift clamp (copied at USA (GUPE8P)
      * 0x80292C34; the clamp stores follow at 0x80292D54 and 0x80292D68). */
     /* 0x50 */ Vector3 m_previousPosition;
-    /* 0x5C */ UnkBitFlags_80014E04 m_stateFlags; /* Flag bits */
-    /* 0x60 */ UnkBitFlags_80014E04 m_sweepFlags; /* passed to fn_801BFC28 */
+    /* 0x5C */ BitSet32 m_stateFlags; /* Flag bits */
+    /* 0x60 */ BitSet32 m_sweepFlags; /* passed to fn_801BFC28 */
     /* The creator allocates 0x68 bytes (USA (GUPE8P) 0x80292A90). In this source view the four
      * bytes after m_sweepFlags are alignment padding (the class is 8-byte aligned); whether the
      * original declares anything there is not known. */

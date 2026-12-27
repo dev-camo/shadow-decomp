@@ -6,7 +6,7 @@
 #include "Game/GadgetCharInfo.h"
 #include "Game/Render.h"
 #include "Game/Task.h"
-#include "Game/UnkBitFlags_80014E04.h"
+#include "Game/BitSet.h"
 #include "Game/Geometry.h"
 #include "boost/shared_ptr.hpp"
 #include "rw/rpworld.h"
@@ -88,7 +88,7 @@ class EggLastMechFeverRing : public Task {
     /* 0x30 */ boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> m_probe;
     /* 0x38 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
     /* 0x40 */ FeverRingState m_param;
-    /* 0x74 */ UnkBitFlagWord<u32> m_flags; /* hides Task::m_flags */
+    /* 0x74 */ BitSet32 m_flags; /* hides Task::m_flags */
 };
 CHECK_SIZEOF(EggLastMechFeverRing, 0x78);
 

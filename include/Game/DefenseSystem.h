@@ -7,7 +7,7 @@
 #include "Game/GadgetModelInfo.h"
 #include "Game/SetAdapterState.h"
 #include "Game/Target.h"
-#include "Game/UnkBitFlags_80014E04.h"
+#include "Game/BitSet.h"
 #include "Game/GiMissionTarget.h"
 #include "Game/AudioLoopHandle.h"
 #include "Game/GadgetParticleCtrl.h"
@@ -96,7 +96,7 @@ class DefenseSystem : public Gadget {
     /* 0x64 */ DefenseSystemSetState *m_setState; /* the owner's state object */
     /* Transitions that OnDamage queues for UpdateBody (inferred): bit 0 damage (health below or
      * nearly equal to 10), bit 1 destruction (health below or nearly equal to zero). */
-    /* 0x68 */ UnkBitFlags_80014E04 m_attackFlags;
+    /* 0x68 */ BitSet32 m_attackFlags;
     /* 0x6C */ u8 m_comId;    /* the owner's com id (SetAdapter::GetComId) */
     /* 0x70 */ float m_angle; /* the model's turn about the z axis, 12 degrees a second */
     /* 0x74 */ AudioLoopHandle m_sound;

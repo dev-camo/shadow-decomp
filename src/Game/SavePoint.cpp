@@ -69,7 +69,7 @@ namespace SavePoint {
 
 const char *PauseWatch::s_name = "PauseWatch::PauseWatch";
 
-PauseWatch::PauseWatch(Task *parent, UnkBitFlags_80014E04 *flags) : Task(parent) {
+PauseWatch::PauseWatch(Task *parent, BitSet32 *flags) : Task(parent) {
     m_name = s_name;
     m_gadgetFlags = flags;
     SetUpdateWhilePaused();

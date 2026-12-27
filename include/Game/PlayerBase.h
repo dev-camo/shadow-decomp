@@ -8,7 +8,7 @@
 #include "Game/PlayerMotionEventArgs.h"
 #include "Game/PlayerStatus.h"
 #include "Game/PlayerTargetBase.h"
-#include "Game/UnkBitFlags_80014E04.h"
+#include "Game/BitSet.h"
 #include "Game/UnkCharacterId.h"
 #include "Game/Geometry.h"
 #include "boost/scoped_ptr.hpp"
@@ -288,14 +288,14 @@ class PlayerBase : public PlayerObject {
      * on another one. */
     /* 0x09C */ float m_hangWaitTime;
     /* See PlayerAbility. */
-    /* 0x0A0 */ UnkBitFlags_80014E04 m_abilities;
+    /* 0x0A0 */ BitSet32 m_abilities;
     /* See PlayerTouch. The controller handles Damage, Dead and FallDead and resets them then;
      * MoveWithCollision resets Loop and NoCliffCheck before each move. */
-    /* 0x0A4 */ UnkBitFlags_80014E04 m_touchFlags;
+    /* 0x0A4 */ BitSet32 m_touchFlags;
     /* See PlayerStatus. */
     /* 0x0A8 */ PlayerStatusFlags m_status;
     /* The motion task copies the sixteen flags of its motion control work here. */
-    /* 0x0B4 */ UnkBitFlags_80014E04 m_motionWorkFlags;
+    /* 0x0B4 */ BitSet32 m_motionWorkFlags;
     /* The sum of the AccelerateInputCommands of this update: the direction in which the player is
      * steered, of length 1 at most (the executer shortens a longer one). */
     /* 0x0B8 */ Vector3 m_inputVector;
@@ -334,7 +334,7 @@ class PlayerBase : public PlayerObject {
     /* 0x1E4 */ Matrix34 m_normalMatrix;
     /* Nothing sets it. While its bit 1 is set, the player loses no rings (ScatterRings) and
      * Player::Shadow::ShadowExecuter's UpdateSuper takes none. */
-    /* 0x214 */ UnkBitFlags_80014E04 field_0x214;
+    /* 0x214 */ BitSet32 field_0x214;
     /* The state of the user's pad. Created by the constructor. */
     /* 0x218 */ boost::scoped_ptr<PlayerInput> m_input;
     /* Calls the executer's handler for each command. The constructor creates it; the executers'

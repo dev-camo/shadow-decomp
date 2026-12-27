@@ -3,7 +3,7 @@
 
 #include "Game/BulletBase.h"
 #include "Game/EffectLauncherIndex.h"
-#include "Game/UnkBitFlags_80014E04.h"
+#include "Game/BitSet.h"
 #include "Game/Bullet.h"
 #include "Game/BulletHit.h"
 #include "boost/shared_ptr.hpp"
@@ -106,7 +106,7 @@ class Homing : public BulletBase {
     /* 0x54 */ BulletModel *m_model;
     /* 0x58 */ boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliAttack> m_attack;
     /* 0x60 */ boost::weak_ptr<Effect::System::EffectElement> m_effect;
-    /* 0x68 */ UnkBitFlagWord<u32> m_flags;
+    /* 0x68 */ BitSet32 m_flags;
 };
 CHECK_SIZEOF(Weapon::Bullet::Homing, 0x6C);
 

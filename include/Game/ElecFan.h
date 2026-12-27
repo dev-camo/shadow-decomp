@@ -3,7 +3,7 @@
 
 #include "Game/Gadget.h"
 #include "Game/GadgetCharInfo.h"
-#include "Game/UnkBitFlags_80014E04.h"
+#include "Game/BitSet.h"
 #include "Game/Render.h"
 #include "Game/Geometry.h"
 #include "boost/shared_ptr.hpp"
@@ -50,7 +50,7 @@ class ElecFan : public Gadget {
     /* 0x4C */ u8 m_comId;
     /* Bit 0 is set in the frames in which the fan blows a character info and bit 2 while the fan
      * runs (its switch is on, or it has no com id) (inferred). */
-    /* 0x50 */ UnkBitFlags_80014E04 m_state;
+    /* 0x50 */ BitSet32 m_state;
     /* Unclassified storage in the original 0x58-byte allocation; no accesses are identified. */
     /* 0x54 */ unsigned char field_0x54[4];
 };

@@ -4,7 +4,7 @@
 #include "Game/Callback.h"
 #include "Game/CullingGroup.h"
 #include "Game/Gadget.h"
-#include "Game/UnkBitFlags_80014E04.h"
+#include "Game/BitSet.h"
 #include "Game/GadgetCharCollision.h"
 #include "boost/function.hpp"
 #include "boost/shared_ptr.hpp"
@@ -41,7 +41,7 @@ CHECK_SIZEOF(Params, 0x18);
 struct Args {
     /* 0x0 */ ColliDetectArgs *m_detectArgs;
     /* 0x4 */ Params *m_params;
-    /* 0x8 */ UnkBitFlags_80014E04 *m_flags;
+    /* 0x8 */ BitSet32 *m_flags;
 };
 CHECK_SIZEOF(Args, 0xC);
 
@@ -91,7 +91,7 @@ class CommandCollision : public Gadget {
     /* 0x4C */ Params m_params;
     /* 0x64 */ s32 m_state;
     /* The callback receives its address; the gadget files' callbacks set bit 0. */
-    /* 0x68 */ UnkBitFlags_80014E04 m_flags;
+    /* 0x68 */ BitSet32 m_flags;
     /* 0x6C */ s32 m_comId; /* the owner's com id (SetAdapter::GetComId) */
 
   private:

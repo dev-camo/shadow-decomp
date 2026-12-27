@@ -5,7 +5,7 @@
 #include "Game/Gadget.h"
 #include "Game/GadgetCharInfo.h"
 #include "Game/GadgetModelInfo.h"
-#include "Game/UnkBitFlags_80014E04.h"
+#include "Game/BitSet.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
 #include "layout_check.h"
@@ -73,7 +73,7 @@ class Catapult : public Gadget {
     /* Seconds left in state 3. */
     /* 0x68 */ float m_timer;
     /* Bit 0: launch at the next update; bit 1: set by command id 11 (inferred). */
-    /* 0x6C */ UnkBitFlags_80014E04 m_flags;
+    /* 0x6C */ BitSet32 m_flags;
 };
 CHECK_SIZEOF(Catapult, 0x70);
 

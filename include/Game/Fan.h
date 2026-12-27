@@ -5,7 +5,7 @@
 #include "Game/Gadget.h"
 #include "Game/GadgetCharInfo.h"
 #include "Game/GadgetModelInfo.h"
-#include "Game/UnkBitFlags_80014E04.h"
+#include "Game/BitSet.h"
 #include "Game/GadgetCharCollision.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
@@ -96,7 +96,7 @@ class Fan : public Gadget {
     /* Bit 0 is set in the frames in which the fan blows a character info, bit 2 while the fan
      * runs, bit 3 when it alternates on its timer and bit 4 for a sideways fan in stage 501
      * (inferred). */
-    /* 0x98 */ UnkBitFlags_80014E04 m_state;
+    /* 0x98 */ BitSet32 m_state;
     /* Unclassified storage in the original 0xA0-byte allocation; no accesses are identified. */
     /* 0x9C */ unsigned char field_0x9C[4];
 };

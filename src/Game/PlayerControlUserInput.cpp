@@ -18,7 +18,7 @@
 #include "Game/TVehicleBase.h"
 #include "Game/Target.h"
 #include "Game/UnkActor_800740E4.h"
-#include "Game/UnkBitFlags_80014E04.h"
+#include "Game/BitSet.h"
 #include "Game/GameState.h"
 #include "Game/PlayerPath.h"
 #include "Game/MissionManager.h"

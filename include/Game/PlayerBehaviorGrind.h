@@ -4,7 +4,7 @@
 #include "Game/PlayerBehavior.h"
 #include "Game/PlayerCalc.h"
 #include "Game/PlayerMotionEventArgs.h"
-#include "Game/UnkBitFlags_80014E04.h"
+#include "Game/BitSet.h"
 #include "Game/PlayerPath.h"
 #include "Game/Geometry.h"
 #include "layout_check.h"
@@ -125,10 +125,10 @@ class Grind : public Behavior {
     /* 0x40 */ Vector3 m_switchTargetPos;
     /* 0x4C */ Vector3 m_switchStartPos;
     /* 0x58 */ Path m_rail;
-    /* 0x60 */ float m_switchTimer;         /* seconds since the leap to the new rail began */
-    /* 0x64 */ float m_speed;               /* units a second */
-    /* 0x68 */ UnkBitFlagWord<u32> m_flags; /* Flag */
-    /* 0x6C */ int m_mode;                  /* Mode */
+    /* 0x60 */ float m_switchTimer; /* seconds since the leap to the new rail began */
+    /* 0x64 */ float m_speed;       /* units a second */
+    /* 0x68 */ BitSet32 m_flags;    /* Flag */
+    /* 0x6C */ int m_mode;          /* Mode */
 };
 CHECK_SIZEOF(Grind, 0x70);
 CHECK_OFFSETOF(Grind, m_jumpPos, 0x1C);

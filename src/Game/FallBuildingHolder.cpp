@@ -21,7 +21,7 @@
 #include "Game/GadgetTypeInfo.h"
 #include "Game/SetAdapterState.h"
 #include "Game/CharaColliAttack.h"
-#include "Game/UnkBitFlags_80014E04.h"
+#include "Game/BitSet.h"
 #include "Game/SetAdapter.h"
 #include "Game/GameState.h"
 #include "Game/UnkManager_80009548.h"
@@ -112,7 +112,7 @@ class FallBuilding {
     /* 0x04 */ const FallBuildingConfig *m_config; /* the entry for the holder's type */
     /* 0x08 */ FallBuildingData *m_data;
     /* 0x0C */ s32 m_state; /* 0 standing, 1 fallen at creation, 2 falling, 3 done (inferred) */
-    /* 0x10 */ UnkBitFlags_80014E04 m_flags;
+    /* 0x10 */ BitSet32 m_flags;
     /* 0x14 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
     /* 0x1C */ boost::shared_ptr<GadgetModelInfo> m_model;
     /* 0x24 */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> m_particleCtrl;

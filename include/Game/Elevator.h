@@ -6,7 +6,7 @@
 #include "Game/Gadget.h"
 #include "Game/GadgetCharInfo.h"
 #include "Game/GadgetModelInfo.h"
-#include "Game/UnkBitFlags_80014E04.h"
+#include "Game/BitSet.h"
 #include "Game/GadgetParticleCtrl.h"
 #include "Game/Geometry.h"
 #include "boost/shared_ptr.hpp"
@@ -130,12 +130,12 @@ class Elevator : public Gadget {
     /* The "model" parameter at construction or at the last accepted reload (never read here). */
     /* 0x54 */ s32 m_loadedModelIndex;
     /* 0x58 */ ElevatorParams m_params;
-    /* 0x68 */ s32 m_state;                     /* a State */
-    /* 0x6C */ Vector3 m_start;                 /* the position ReadOwner read */
-    /* 0x78 */ s32 m_comId;                     /* the owner's com id (SetAdapter::GetComId) */
-    /* 0x7C */ u16 m_endSound;                  /* passed to AudioManager::Play on arrival */
-    /* 0x7E */ u16 m_loopSound;                 /* passed to AudioManager::Play while moving */
-    /* 0x80 */ UnkBitFlags_80014E04 m_hitFlags; /* Flag bits */
+    /* 0x68 */ s32 m_state;         /* a State */
+    /* 0x6C */ Vector3 m_start;     /* the position ReadOwner read */
+    /* 0x78 */ s32 m_comId;         /* the owner's com id (SetAdapter::GetComId) */
+    /* 0x7C */ u16 m_endSound;      /* passed to AudioManager::Play on arrival */
+    /* 0x7E */ u16 m_loopSound;     /* passed to AudioManager::Play while moving */
+    /* 0x80 */ BitSet32 m_hitFlags; /* Flag bits */
 };
 /* This layout uses 4 bytes of tail padding from Task's 8-byte alignment. */
 CHECK_SIZEOF(Elevator, 0x88);

@@ -4,7 +4,7 @@
 #include "Game/CameraModeUser.h"
 #include "Game/AngleConversion.h"
 #include "Game/NearZero.h"
-#include "Game/UnkBitFlags_80014E04.h"
+#include "Game/BitSet.h"
 #include "Game/Geometry.h"
 #include <dolphin/types.h>
 

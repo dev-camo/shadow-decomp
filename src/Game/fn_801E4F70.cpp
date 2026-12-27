@@ -219,10 +219,10 @@ int UnkRecord_801E5684::fn_801E5700() const {
 }
 
 /* Matching workaround: stands in for a function that the linker removed. This file has the first
- * copies of UnkBitFlagWord<u16>'s Reset and Set (0x801E5810 and 0x801E5828 in USA (GUPE8P)), but
- * none of its remaining functions calls them. The PS2 release (SLUS-21261) has the two copies here
- * as well. Revisit if a build that keeps the function turns up. */
-void UnkDeadStripped_801E5810(UnkBitFlagWord<u16> *flags, int bit, bool value) {
+ * copies of BitSet<u16>'s Reset and Set (0x801E5810 and 0x801E5828 in USA (GUPE8P)), but none of
+ * its remaining functions calls them. The PS2 release (SLUS-21261) has the two copies here as well.
+ * Revisit if a build that keeps the function turns up. */
+void UnkDeadStripped_801E5810(BitSet<u16> *flags, int bit, bool value) {
     if (value) {
         flags->Set(bit);
     } else {

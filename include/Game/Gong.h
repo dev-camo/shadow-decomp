@@ -4,7 +4,7 @@
 #include "Game/Gadget.h"
 #include "Game/GadgetCharInfo.h"
 #include "Game/GadgetModelInfo.h"
-#include "Game/UnkBitFlags_80014E04.h"
+#include "Game/BitSet.h"
 #include "Game/Render.h"
 #include "Game/UnkObject_801695B8.h"
 #include "boost/shared_ptr.hpp"
@@ -87,7 +87,7 @@ class GongCSD : public Task {
     /* 0x28 */ boost::shared_ptr<Render> m_layer;
     /* 0x30 */ Chao::CSD::CProject *m_project;
     /* 0x34 */ float m_soundTimer;
-    /* 0x38 */ UnkBitFlags_80014E04 m_soundFlags; /* bit 0: repeat a sound every 0.2 seconds */
+    /* 0x38 */ BitSet32 m_soundFlags; /* bit 0: repeat a sound every 0.2 seconds */
 };
 /* This layout uses 4 bytes of tail padding from Task's 8-byte alignment. */
 CHECK_SIZEOF(GongCSD, 0x40);

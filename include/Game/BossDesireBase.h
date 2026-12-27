@@ -1,7 +1,7 @@
 #ifndef GAME_BOSSDESIREBASE_H
 #define GAME_BOSSDESIREBASE_H
 
-#include "Game/UnkBitFlags_80014E04.h"
+#include "Game/BitSet.h"
 #include <dolphin/types.h>
 #include "layout_check.h"
 
@@ -49,7 +49,7 @@ class DesireBase {
         return m_value >= 1.0f;
     }
 
-    /* 0x04 */ UnkBitFlags_80014E04 field_0x4;
+    /* 0x04 */ BitSet32 field_0x4;
     /* 0x08 */ const char *m_name;
     /* 0x0C */ s32 m_id;
     /* 0x10 */ float m_value;

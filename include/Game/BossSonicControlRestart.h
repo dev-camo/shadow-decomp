@@ -2,7 +2,7 @@
 #define GAME_BOSSSONICCONTROLRESTART_H
 
 #include "Game/PlayerControl.h"
-#include "Game/UnkBitFlags_80014E04.h"
+#include "Game/BitSet.h"
 #include "Game/BossDesireManager.h"
 #include "Game/Geometry.h"
 #include "boost/scoped_ptr.hpp"
@@ -133,7 +133,7 @@ struct BossSonicWork {
         m_flags.Reset(bit);
     }
 
-    /* 0x00 */ UnkBitFlagWord<u32> m_flags;
+    /* 0x00 */ BitSet32 m_flags;
     /* 0x04 */ WorkState m_state;
     /* 0x10 */ boost::weak_ptr<Npc> m_npc;
     /* 0x18 */ boost::weak_ptr<CharInfo> m_target;

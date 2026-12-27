@@ -4,7 +4,7 @@
 #include "Game/EnemyBaseAI.h"
 #include "Game/EnemyTemplate.h"
 #include "Game/EnemyWalkerCommon.h"
-#include "Game/UnkBitFlags_80014E04.h"
+#include "Game/BitSet.h"
 #include "Game/UnkEnemySetData.h"
 #include "Game/AudioLoopHandle.h"
 #include "Game/fn_801A35AC.h"
@@ -144,7 +144,7 @@ class PierrotBall {
     /* 0x38 */ float m_radiusSpeedScale;
     /* 0x3C */ AudioLoopHandle m_rollSound;
     /* Bit 0 set on damage; bit 1 set when m_hp drops below 0. */
-    /* 0x58 */ UnkBitFlagWord<unsigned long> m_flags;
+    /* 0x58 */ BitSet32 m_flags;
 };
 CHECK_SIZEOF(PierrotBall, 0x5C);
 

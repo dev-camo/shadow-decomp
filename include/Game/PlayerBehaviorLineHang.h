@@ -3,7 +3,7 @@
 
 #include "Game/PlayerBase.h"
 #include "Game/PlayerBehavior.h"
-#include "Game/UnkBitFlags_80014E04.h"
+#include "Game/BitSet.h"
 #include "Game/Geometry.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
@@ -107,8 +107,8 @@ class LineHang : public Behavior {
     /* 0x38 */ Vector3 m_streamUp;                   /* the player's up vector in a stream */
     /* 0x44 */ boost::weak_ptr<CharInfo> m_charInfo; /* to which the line belongs */
     /* 0x4C */ boost::weak_ptr<Sonicteam::System::Geometry::Line> m_line;
-    /* 0x54 */ UnkBitFlags_80014E04 m_flags; /* Flag */
-    /* 0x58 */ float m_blendTimer;           /* seconds until the player is at its place */
+    /* 0x54 */ BitSet32 m_flags;   /* Flag */
+    /* 0x58 */ float m_blendTimer; /* seconds until the player is at its place */
 };
 CHECK_SIZEOF(LineHang, 0x5C);
 

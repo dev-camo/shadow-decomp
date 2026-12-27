@@ -4,7 +4,7 @@
 #include "Game/Gadget.h"
 #include "Game/GadgetCharInfo.h"
 #include "Game/Task.h"
-#include "Game/UnkBitFlags_80014E04.h"
+#include "Game/BitSet.h"
 #include "Game/Geometry.h"
 #include "boost/shared_ptr.hpp"
 #include "layout_check.h"
@@ -47,7 +47,7 @@ class PickupBase : public GadgetCharInfo {
     virtual void Reset(const Vector3 *position, const Angle3 *rotation) {}
     /* PickupBaseTask's update passes flags with only bit 1 set and finishes the task when the
      * result is true; PickupBaseTask::fn_801687A4 passes bits 0 and 1. */
-    virtual bool TestFlags(const UnkBitFlags_80014E04 &flags) = 0;
+    virtual bool TestFlags(const BitSet32 &flags) = 0;
 
     /* 0x6C */ u8 field_0x6C[0x70 - 0x6C];
 };

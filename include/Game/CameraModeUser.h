@@ -2,7 +2,7 @@
 #define GAME_CAMERAMODEUSER_H
 
 #include "Game/Callback.h"
-#include "Game/UnkBitFlags_80014E04.h"
+#include "Game/BitSet.h"
 #include "Game/UnkViewAngles_80171D6C.h"
 #include "Game/Geometry.h"
 #include "boost/function.hpp"
@@ -347,7 +347,7 @@ class UnkCameraModePoints_8000AA70 {
     /* 0x1C */ UnkViewAngles_80171D6C m_viewAngles;
     /* 0x24 */ Vector3 m_up;
     /* Both constructors build it with no bits set; what uses it is not mapped. */
-    /* 0x30 */ UnkBitFlags_80014E04 field_0x30;
+    /* 0x30 */ BitSet32 field_0x30;
 };
 CHECK_OFFSETOF(UnkCameraModePoints_8000AA70, m_viewAngles, 0x1C);
 CHECK_OFFSETOF(UnkCameraModePoints_8000AA70, m_up, 0x24);

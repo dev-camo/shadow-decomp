@@ -9,7 +9,7 @@
 #include "Game/PlayerCommands.h"
 #include "Game/ThrowContainer.h"
 #include "Game/ThrowVacuumBomb.h"
-#include "Game/UnkBitFlags_80014E04.h"
+#include "Game/BitSet.h"
 #include "Game/VacuumObject.h"
 #include "Game/Geometry.h"
 #include "boost/shared_ptr.hpp"

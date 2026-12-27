@@ -16,7 +16,7 @@
 #include "Game/GadgetTypeInfo.h"
 #include "Game/SetAdapterState.h"
 #include "Game/CharaColliAttack.h"
-#include "Game/UnkBitFlags_80014E04.h"
+#include "Game/BitSet.h"
 #include "Game/EffectElement.h"
 #include "Game/SetAdapter.h"
 #include "Game/ResourceManager.h"
@@ -65,7 +65,7 @@ class CandleStickSetState : public SetAdapterState {
     }
 
     /* 0x04 */ float m_health;
-    /* 0x08 */ UnkBitFlags_80014E04 m_flags;
+    /* 0x08 */ BitSet32 m_flags;
 };
 CHECK_SIZEOF(CandleStickSetState, 0xC);
 
@@ -107,7 +107,7 @@ class CandleStick : public Gadget {
     /* 0x48 */ u8 m_comId; /* the owner's com id (SetAdapter::GetComId) */
     /* Set by OnDamage and consumed by UpdateBody: bit 0 the candle stick has broken, bit 1 it was
      * lit (behaviour inferred). */
-    /* 0x4C */ UnkBitFlags_80014E04 m_flags;
+    /* 0x4C */ BitSet32 m_flags;
     /* 0x50 */ CandleStickSetState *m_data;
     /* 0x54 */ CandleStickParams m_params;
     /* 0x58 */ AudioLoopHandle m_sound;

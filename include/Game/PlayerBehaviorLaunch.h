@@ -2,7 +2,7 @@
 #define GAME_PLAYERBEHAVIORLAUNCH_H
 
 #include "Game/PlayerBehavior.h"
-#include "Game/UnkBitFlags_80014E04.h"
+#include "Game/BitSet.h"
 #include "Game/Geometry.h"
 #include "boost/shared_ptr.hpp"
 #include <dolphin/types.h>
@@ -60,8 +60,8 @@ class Launch : public Behavior {
     static void OnFactoryCreate(const boost::shared_ptr<PlayerBase> &player);
 
   private:
-    /* 0x1C */ UnkBitFlags_80014E04 m_flags; /* Flag */
-    /* 0x20 */ Vector3 m_launchDir;          /* the direction in which the player was launched */
+    /* 0x1C */ BitSet32 m_flags;    /* Flag */
+    /* 0x20 */ Vector3 m_launchDir; /* the direction in which the player was launched */
 };
 CHECK_SIZEOF(Launch, 0x2C);
 

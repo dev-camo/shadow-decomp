@@ -2,7 +2,7 @@
 #define GAME_CHARCOMMANDMANAGER_H
 
 #include "Game/Singleton.h"
-#include "Game/UnkBitFlags_80014E04.h"
+#include "Game/BitSet.h"
 #include <dolphin/types.h>
 #include <vector>
 #include "layout_check.h"
@@ -53,7 +53,7 @@ class CharCommandManager {
     /* 0x0C */ std::vector<CharCommand *> field_0xC[2][7];
     /* Bit 0 is set by CharCommandManagerTask's constructor and cleared by its destructor and by
      * fn_801D9E4C; SendCommand accepts commands only while it is set. */
-    /* 0xB4 */ UnkBitFlags_80014E04 field_0xB4;
+    /* 0xB4 */ BitSet32 field_0xB4;
 
   private:
     /* Only CreateStatic::Create constructs the manager, as its function-local static. The

@@ -5,7 +5,7 @@
 #include "Game/Diablon.h"
 #include "Game/DiablonPartsModelBase.h"
 #include "Game/EffectElement.h"
-#include "Game/UnkBitFlags_80014E04.h"
+#include "Game/BitSet.h"
 #include "Game/AudioLoopHandle.h"
 #include "Game/Geometry.h"
 #include "boost/shared_ptr.hpp"
@@ -81,7 +81,7 @@ class Body : public ModelBase {
     /* 0x90 */ boost::weak_ptr<SonicteamUSA::System::CharaColli::CharaColliAttack> m_attacks[8];
     /* 0xD0 */ AudioLoopHandle m_sound;
     /* Bit 0 is set while Update steers the turn blend (TYPE_MOVE actions with a turn direction). */
-    /* 0xEC */ UnkBitFlags_80014E04 m_flags;
+    /* 0xEC */ BitSet32 m_flags;
     /* The blend ratio that Update passes to SetBlendRatio while bit 0 of m_flags is set. */
     /* 0xF0 */ float m_blendRatio;
 };

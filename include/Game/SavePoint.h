@@ -7,7 +7,7 @@
 #include "Game/GadgetModelInfo.h"
 #include "Game/SavePointSelect.h"
 #include "Game/Task.h"
-#include "Game/UnkBitFlags_80014E04.h"
+#include "Game/BitSet.h"
 #include "boost/shared_ptr.hpp"
 #include "layout_check.h"
 
@@ -89,7 +89,7 @@ class SavePoint : public Gadget {
      * its callbacks stores 2. */
     /* 0x48 */ s32 m_state;
     /* 0x4C */ s32 m_priority; /* the "priority" parameter */
-    /* 0x50 */ UnkBitFlags_80014E04 m_flags;
+    /* 0x50 */ BitSet32 m_flags;
 };
 /* This layout uses 4 bytes of tail padding from Task's 8-byte alignment. */
 CHECK_SIZEOF(SavePoint, 0x58);
@@ -101,7 +101,7 @@ CHECK_SIZEOF(SavePoint, 0x58);
 class PauseWatch : public Task {
   public:
     /* Stores flags and keeps the task running while the others are paused. */
-    PauseWatch(Task *parent, UnkBitFlags_80014E04 *flags);
+    PauseWatch(Task *parent, BitSet32 *flags);
     /* Clears m_gadgetFlags before Task's destructor runs. */
     virtual ~PauseWatch();
     /* Does nothing when m_gadgetFlags is null. */
@@ -109,7 +109,7 @@ class PauseWatch : public Task {
 
     static const char *s_name;
 
-    /* 0x28 */ UnkBitFlags_80014E04 *m_gadgetFlags; /* the gadget's m_flags */
+    /* 0x28 */ BitSet32 *m_gadgetFlags; /* the gadget's m_flags */
 };
 /* This layout uses 4 bytes of tail padding from Task's 8-byte alignment. */
 CHECK_SIZEOF(PauseWatch, 0x30);

@@ -7,7 +7,7 @@
 #include "Game/EffectElement.h"
 #include "Game/EffectLauncher.h"
 #include "Game/TVehicleBase.h"
-#include "Game/UnkBitFlags_80014E04.h"
+#include "Game/BitSet.h"
 #include "boost/weak_ptr.hpp"
 
 namespace Vehicle {
@@ -46,7 +46,7 @@ class Effect::Impl {
     void UpdateEffect();
 
     /* 0x00 */ boost::shared_ptr<TVehicleBase> m_vehicle;
-    /* 0x08 */ UnkBitFlagWord<unsigned long> m_flags;
+    /* 0x08 */ BitSet32 m_flags;
     /* 0x0C */ int m_stage;
     /* The model matrix the damage effect follows (borrowed from the vehicle's model). */
     /* 0x10 */ const Matrix34 *m_matrix;

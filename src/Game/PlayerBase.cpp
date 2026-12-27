@@ -19,7 +19,7 @@
 #include "Game/PlayerOption.h"
 #include "Game/PlayerTargetBase.h"
 #include "Game/Task.h"
-#include "Game/UnkBitFlags_80014E04.h"
+#include "Game/BitSet.h"
 #include "Game/CharacterResourceManager.h"
 #include "Game/StageStatus.h"
 #include "Game/MaterialParam.h"

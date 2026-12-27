@@ -7,7 +7,7 @@
 #include "Game/GadgetModelInfo.h"
 #include "Game/GadgetPickup.h"
 #include "Game/PickupCharInfo.h"
-#include "Game/UnkBitFlags_80014E04.h"
+#include "Game/BitSet.h"
 #include "Game/WeaponKind.h"
 #include "Game/Geometry.h"
 #include "boost/shared_ptr.hpp"
@@ -118,7 +118,7 @@ class ContainerWeapon : public GadgetPickup::PickupBase {
      * reloaded when m_params.kind changes. */
     virtual void Reset(SetAdapter *owner);
     /* True when bit 0 of flags and FLAG_PICKED are set, or bit 1 of flags and FLAG_DONE. */
-    virtual bool TestFlags(const UnkBitFlags_80014E04 &flags);
+    virtual bool TestFlags(const BitSet32 &flags);
 
     /* The descriptor's factory: builds a ContainerWeapon in a shared pointer, calls its Initialize
      * and Reset with owner and creates a GadgetPickup::SetPickupBaseTask for it under the Gadget
@@ -169,9 +169,9 @@ class ContainerWeapon : public GadgetPickup::PickupBase {
     /* 0xB0 */ float field_0xB0;   /* -320 after a throw or cast; scales field_0xB4 */
     /* 0xB4 */ Vector3 field_0xB4; /* the vector of the last of those commands */
     /* 0xC0 */ Vector3 m_previousPosition;
-    /* 0xCC */ Matrix34 m_grabMatrix;        /* the last matrix of the grab position handler */
-    /* 0xFC */ UnkBitFlags_80014E04 m_flags; /* Flag bits */
-    /* 0x100 */ UnkBitFlags_80014E04 m_sweepFlags; /* passed to fn_801BFC28 */
+    /* 0xCC */ Matrix34 m_grabMatrix;  /* the last matrix of the grab position handler */
+    /* 0xFC */ BitSet32 m_flags;       /* Flag bits */
+    /* 0x100 */ BitSet32 m_sweepFlags; /* passed to fn_801BFC28 */
 
   private:
     /* Reconstruction safeguard: Initialize binds OnCommand and OnSetGrabPosition, and LoadModel

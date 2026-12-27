@@ -15,7 +15,7 @@
 #include "Game/Render.h"
 #include "Game/Singleton.h"
 #include "Game/TCsdSystem.h"
-#include "Game/UnkBitFlags_80014E04.h"
+#include "Game/BitSet.h"
 #include "Game/UnkManager_80074470.h"
 #include "Game/SaveMessageManager.h"
 #include "Game/StageStatus.h"
@@ -130,7 +130,7 @@ class SavePointSelectImpl {
     /* 0x38 */ s32 m_count;
     /* 0x3C */ s32 m_currentSavePoint;
     /* 0x40 */ Entry m_entries[8];
-    /* 0x80 */ UnkBitFlagWord<unsigned long> m_flags;
+    /* 0x80 */ BitSet32 m_flags;
 
   private:
     void UpdateInput(float dt);

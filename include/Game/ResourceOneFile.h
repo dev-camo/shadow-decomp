@@ -4,7 +4,7 @@
 #include <cstring>
 #include "Game/Resource.h"
 #include "Game/UnkString_8004F888.h"
-#include "Game/UnkBitFlags_80014E04.h"
+#include "Game/BitSet.h"
 #include "layout_check.h"
 
 class TOneFile;
@@ -93,7 +93,7 @@ class ResourceOneFile : public Resource {
      * safe after a load that allocated them and before an unload. */
     /* 0x14 */ Record *m_records;
     /* 0x18 */ int m_recordCount;
-    /* 0x1C */ UnkBitFlags_80014E04 m_flags;
+    /* 0x1C */ BitSet32 m_flags;
     /* 0x20 */ ReadParam m_readParam;
 };
 CHECK_SIZEOF(ResourceOneFile::Record, 0x3C);

@@ -39,7 +39,7 @@ using GadgetBuilder::ModelPartInfo;
 using GadgetBuilder::MotionInfo;
 
 /* InitializeFlags sets flag 3, and nothing reads it (purpose unknown). */
-static UnkBitFlags_80014E04 s_flags;
+static BitSet32 s_flags;
 
 /* The texture dictionary that a part's texture animation needs loaded. */
 static const char *s_textureDictionary = "STG_GDT.TXD";

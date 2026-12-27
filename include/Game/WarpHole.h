@@ -6,7 +6,7 @@
 #include "Game/Gadget.h"
 #include "Game/GadgetCharInfo.h"
 #include "Game/Task.h"
-#include "Game/UnkBitFlags_80014E04.h"
+#include "Game/BitSet.h"
 #include "Game/Player.h"
 #include "Game/GadgetCharCollision.h"
 #include "Game/Geometry.h"
@@ -78,7 +78,7 @@ class ManagerTask : public Task {
     /* 0x44 */ s32 m_state;
     /* Bit 0 is set by the constructor when it sets the table entry; bit 1 is cleared by the
      * constructor and set when state 3 moves to 5. Nothing else changes them. */
-    /* 0x48 */ UnkBitFlags_80014E04 m_warpFlags;
+    /* 0x48 */ BitSet32 m_warpFlags;
 };
 /* This layout uses 4 bytes of tail padding from Task's 8-byte alignment. */
 CHECK_SIZEOF(WarpHole::ManagerTask, 0x50);

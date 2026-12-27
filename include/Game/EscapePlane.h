@@ -3,7 +3,7 @@
 
 #include "Game/PathObject.h"
 #include "Game/Target.h"
-#include "Game/UnkBitFlags_80014E04.h"
+#include "Game/BitSet.h"
 #include "boost/shared_ptr.hpp"
 #include "rw/rwcore.h"
 #include <dolphin/types.h>
@@ -141,7 +141,7 @@ class SetEscapePlane : public PathObject {
     /* 0x34 */ float m_hitTimer; /* 0.5 after an accepted hit; hits are ignored above 0 */
     /* 0x38 */ s32 m_state;      /* a State */
     /* 0x3C */ s32 m_hitRangeId; /* from OnDamage; SetStage tests it for 1, 3 and 5 */
-    /* 0x40 */ UnkBitFlags_80014E04 m_flags; /* Flag bits */
+    /* 0x40 */ BitSet32 m_flags; /* Flag bits */
     /* 0x44 */ RwFrame *m_frames[3];
     /* 0x50 */ boost::shared_ptr<Target> m_targets[3]; /* at m_frames */
 };

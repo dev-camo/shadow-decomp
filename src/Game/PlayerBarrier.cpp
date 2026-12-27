@@ -14,7 +14,7 @@
 #include "Game/PlayerEffect.h"
 #include "Game/PlayerMotion.h"
 #include "Game/Task.h"
-#include "Game/UnkBitFlags_80014E04.h"
+#include "Game/BitSet.h"
 #include "Game/AudioManager.h"
 #include "boost/scoped_ptr.hpp"
 #include "boost/shared_ptr.hpp"
@@ -74,7 +74,7 @@ class BarrierImpl {
 
     /* 0x00 */ boost::shared_ptr<PlayerBase> m_player;
     /* 0x08 */ Task *m_barrierTask;
-    /* 0x0C */ UnkBitFlags_80014E04 m_flags;
+    /* 0x0C */ BitSet32 m_flags;
     /* 0x10 */ Kind m_barrierKind;
     /* 0x14 */ float m_invincibleTimer;
 };

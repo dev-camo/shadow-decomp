@@ -262,8 +262,7 @@ static float fn_801BFDD0(Vehicle::TVehicleBase *vehicle, Vector3 *hitPoint, Vect
  * builds (0, 1, 0) in the slot above the scaled copy (0x801BFCFC-0x801BFD1C), where this compiler
  * places a local declared first; the second (0, 1, 0), for the dot product, is built anew. */
 bool fn_801BFC68(Vector3 *hitPoint, Vector3 *hitNormal, Vehicle::TVehicleBase *vehicle,
-                 Vector3 *position, Vector3 *movement, UnkBitFlags_80014E04 *flags, int mask,
-                 float radius) {
+                 Vector3 *position, Vector3 *movement, BitSet32 *flags, int mask, float radius) {
     u32 probeMask = mask | 0x1A93;
     boost::weak_ptr<CharInfo> hitOwner;
 
@@ -283,7 +282,7 @@ bool fn_801BFC68(Vector3 *hitPoint, Vector3 *hitNormal, Vehicle::TVehicleBase *v
 }
 
 bool fn_801BFC28(Vehicle::TVehicleBase *vehicle, Vector3 *position, Vector3 *movement,
-                 UnkBitFlags_80014E04 *flags, int mask, float radius) {
+                 BitSet32 *flags, int mask, float radius) {
     return fn_801BFC68(0, 0, vehicle, position, movement, flags, mask, radius);
 }
 

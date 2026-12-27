@@ -85,7 +85,7 @@ void Finalize() {}
 static void OnCollision(CommandCollision::Args &args) {
     ColliDetectArgs *detectArgs = args.m_detectArgs;
     CommandCollision::Params *params = args.m_params;
-    UnkBitFlags_80014E04 *flags = args.m_flags;
+    BitSet32 *flags = args.m_flags;
 
     bool hit = IsTouchedByPlayer(*detectArgs);
 

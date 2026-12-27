@@ -289,7 +289,7 @@ class EnemyStatusCommon : public virtual EnemyReferer, public EnemyStatFunc {
     virtual void AddRecoveryScore(const boost::shared_ptr<CharInfo> &);
     virtual void fn_801A84DC();
     virtual void fn_801A84D8();
-    virtual UnkBitFlags_80014E04 *fn_8017B83C() {
+    virtual BitSet32 *fn_8017B83C() {
         return &field_0x80;
     }
     virtual float GetHp() const {
@@ -338,7 +338,7 @@ class EnemyStatusCommon : public virtual EnemyReferer, public EnemyStatFunc {
     /* 0x77 */ unsigned char field_0x77;
     /* 0x78 */ float m_fullHp;
     /* 0x7C */ float m_hp;
-    /* 0x80 */ UnkBitFlags_80014E04 field_0x80;
+    /* 0x80 */ BitSet32 field_0x80;
     // EndStatusUpdate resets the direction to DAMAGE_NONE after the display update.
     /* 0x84 */ DamageDirection m_damageDirection;
     // Five current/previous flag pairs. The constructor gives both bytes of each pair the same

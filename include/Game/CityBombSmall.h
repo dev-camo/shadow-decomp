@@ -7,7 +7,7 @@
 #include "Game/GadgetCharInfo.h"
 #include "Game/GadgetModelInfo.h"
 #include "Game/Target.h"
-#include "Game/UnkBitFlags_80014E04.h"
+#include "Game/BitSet.h"
 #include "Game/GiMissionTarget.h"
 #include "Game/GadgetParticleCtrl.h"
 #include "Game/VacuumObject.h"
@@ -103,7 +103,7 @@ class CityBombSmall : public Gadget {
     /* Created by the constructor only when g_gameState.currentStage.stageIndex is 12. */
     /* 0x54 */ boost::shared_ptr<GiMissionTarget> m_missionTarget;
     /* 0x5C */ s32 m_state; /* a State */
-    /* 0x60 */ UnkBitFlags_80014E04 m_stateFlags;
+    /* 0x60 */ BitSet32 m_stateFlags;
     /* 0x64 */ float m_health;
     /* 0x68 */ float m_countdown; /* reduced by each update's time step in STATE_COUNTDOWN */
     /* 0x6C */ s32 m_comId;       /* the owner's com id (SetAdapter::GetComId) */

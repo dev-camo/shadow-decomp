@@ -7,7 +7,7 @@
 #include "Game/GadgetModelInfo.h"
 #include "Game/GadgetPickup.h"
 #include "Game/PickupCharInfo.h"
-#include "Game/UnkBitFlags_80014E04.h"
+#include "Game/BitSet.h"
 #include "Game/WeaponKind.h"
 #include "Game/Geometry.h"
 #include "boost/shared_ptr.hpp"
@@ -115,7 +115,7 @@ class ContainerSecret : public GadgetPickup::PickupBase {
      * m_charInfo, and enters STATE_START. */
     virtual void Reset(SetAdapter *owner);
     /* True when bit 0 of flags and FLAG_PICKED are set, or bit 1 of flags and FLAG_DONE. */
-    virtual bool TestFlags(const UnkBitFlags_80014E04 &flags);
+    virtual bool TestFlags(const BitSet32 &flags);
 
     /* The descriptor's factory: builds a ContainerSecret in a shared pointer, calls its Initialize
      * and Reset with owner and creates a GadgetPickup::SetPickupBaseTask for it under the Gadget
@@ -167,9 +167,9 @@ class ContainerSecret : public GadgetPickup::PickupBase {
     /* 0xA8 */ float field_0xA8;   /* -320 after a throw or cast; scales field_0xAC */
     /* 0xAC */ Vector3 field_0xAC; /* the vector of the last of those commands */
     /* 0xB8 */ Vector3 m_previousPosition;
-    /* 0xC4 */ Matrix34 m_grabMatrix;             /* the last matrix of the grab position handler */
-    /* 0xF4 */ UnkBitFlags_80014E04 m_flags;      /* Flag bits */
-    /* 0xF8 */ UnkBitFlags_80014E04 m_sweepFlags; /* passed to fn_801BFC28 */
+    /* 0xC4 */ Matrix34 m_grabMatrix; /* the last matrix of the grab position handler */
+    /* 0xF4 */ BitSet32 m_flags;      /* Flag bits */
+    /* 0xF8 */ BitSet32 m_sweepFlags; /* passed to fn_801BFC28 */
 };
 CHECK_SIZEOF(ContainerSecret, 0xFC);
 

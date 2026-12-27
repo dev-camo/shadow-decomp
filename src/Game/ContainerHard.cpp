@@ -129,7 +129,7 @@ void ContainerHard::Update(float dt) {
     m_charInfo->fn_801E413C(&m_charInfo->m_position);
 }
 
-bool ContainerHard::TestFlags(const UnkBitFlags_80014E04 &flags) {
+bool ContainerHard::TestFlags(const BitSet32 &flags) {
     if (flags.Test(0) && m_flags.Test(FLAG_PICKED)) {
         return true;
     }

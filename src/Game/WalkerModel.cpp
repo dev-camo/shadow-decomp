@@ -7,7 +7,7 @@
 #include "Game/EffectLauncher.h"
 #include "Game/TVehicleBase.h"
 #include "Game/Task.h"
-#include "Game/UnkBitFlags_80014E04.h"
+#include "Game/BitSet.h"
 #include "Game/GameState.h"
 #include "Game/VehicleModel.h"
 #include "Game/ResourceKey.h"
@@ -184,7 +184,7 @@ class WalkerModelImpl {
     /* 0x04 */ s32 m_substate;
     /* 0x08 */ u8 field_0x08[0xC]; /* not accessed in this file; type unknown */
     /* 0x14 */ VehicleModel *m_model;
-    /* 0x18 */ UnkBitFlags_80014E04 m_flags;
+    /* 0x18 */ BitSet32 m_flags;
     /* 0x1C */ TVehicleBase *m_owner; /* borrowed */
     /* 0x20 */ boost::weak_ptr<Effect::System::EffectElement> m_effect;
     /* 0x28 */ boost::weak_ptr<Effect::System::EffectElement> m_effects[2];
@@ -478,7 +478,7 @@ bool WalkerModel::IsMotionFinished() {
     return m_impl->m_model->IsMotionFinished();
 }
 
-UnkBitFlags_80014E04 *WalkerModel::GetFlags() {
+BitSet32 *WalkerModel::GetFlags() {
     return &m_impl->m_flags;
 }
 

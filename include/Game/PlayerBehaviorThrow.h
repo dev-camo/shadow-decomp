@@ -62,8 +62,8 @@ class Throw : public Behavior {
     /* The player's m_motionEventHandler: sets FLAG_RELEASE_OBJECT. */
     void OnMotionEvent(MotionEventArgs &event);
 
-    /* 0x1C */ int m_mode;                  /* Mode */
-    /* 0x20 */ UnkBitFlagWord<u32> m_flags; /* Flag */
+    /* 0x1C */ int m_mode;       /* Mode */
+    /* 0x20 */ BitSet32 m_flags; /* Flag */
 };
 CHECK_SIZEOF(Throw, 0x24);
 

@@ -3,7 +3,7 @@
 
 #include "Game/ExternalMotion.h"
 #include "Game/Task.h"
-#include "Game/UnkBitFlags_80014E04.h"
+#include "Game/BitSet.h"
 #include "Game/MaterialParam.h"
 #include "Game/Geometry.h"
 /* Ahead of boost/function.hpp: the compiler emits the members of class templates in the order in
@@ -266,7 +266,7 @@ class PlayerMotion : public Task {
 
     /* 0x028 */ boost::weak_ptr< ::Effect::System::EffectElement> m_effects[EFFECT_SLOT_MAX];
     /* 0x058 */ boost::shared_ptr<PlayerBase> m_owner;
-    /* 0x060 */ UnkBitFlags_80014E04 m_stateFlags;
+    /* 0x060 */ BitSet32 m_stateFlags;
     /* 0x064 */ u8 field_0x64[0xC]; /* nothing uses these bytes */
     /* The position and the rotation of the player. The first matrix is 0.12 m higher and 0.16 m
      * further ahead, where the middle of a rolled-up player is. */

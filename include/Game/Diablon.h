@@ -2,7 +2,7 @@
 #define GAME_DIABLON_H
 
 #include "Game/CharInfo.h"
-#include "Game/UnkBitFlags_80014E04.h"
+#include "Game/BitSet.h"
 #include "Game/MaterialParam.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
@@ -245,7 +245,7 @@ class Diablon : public CharInfo {
      * motion lookups (name inferred). */
     /* 0x84 */ s32 m_resourceKey;
     /* State flags (see Flag; name inferred). */
-    /* 0x88 */ UnkBitFlagArray<32> m_flags;
+    /* 0x88 */ BitArray<32> m_flags;
     /* The parameter table that Create stores (name inferred). */
     /* 0x8C */ const DiablonParams *m_params;
     /* Create stores the boss's own shared pointer here; CreateTasks locks it to hand the boss to

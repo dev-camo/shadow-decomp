@@ -4,7 +4,7 @@
 #include "Game/Diablon.h"
 #include "Game/DiablonPartsBase.h"
 #include "Game/EffectElement.h"
-#include "Game/UnkBitFlags_80014E04.h"
+#include "Game/BitSet.h"
 #include "Game/AudioLoopHandle.h"
 #include "Game/Geometry.h"
 #include "boost/shared_ptr.hpp"
@@ -55,7 +55,7 @@ class Charge : public PartsBase {
     /* 0x40 */ AudioLoopHandle m_sound;
     /* Bit 0 is set by TYPE_CONSUME_BOMB_CHARGE actions: the next charging update sends
      * m_params->chargeStartMessageId. */
-    /* 0x5C */ UnkBitFlags_80014E04 m_flags;
+    /* 0x5C */ BitSet32 m_flags;
 };
 CHECK_SIZEOF(Boss::Diablon::Parts::Charge, 0x60);
 
