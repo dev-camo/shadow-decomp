@@ -19,9 +19,9 @@ struct ArkLaserParams {
     /* The length of the beam: the model is scaled along y by it divided by 100, and the probe
      * gets half of it. */
     /* 0x0 */ float length;
-    /* The timer value at which state 3 ends. */
+    /* The timer value at which STATE_SHOT ends. */
     /* 0x4 */ float shotSeconds;
-    /* The timer value at which state 5 ends. */
+    /* The timer value at which STATE_WAIT ends. */
     /* 0x8 */ float waitSeconds;
 };
 CHECK_SIZEOF(ArkLaserParams, 0xC);
@@ -31,32 +31,45 @@ CHECK_SIZEOF(ArkLaserParams, 0xC);
  * inferred)" and the member names are not original, and the pointer and reference spellings of the
  * parameters are inferred.
  *
- * UpdateBody steps the states (m_state) and then passes dt to the model's Update. State 1 ends
- * after one second; state 2 ends when stMtnControlWorkFlag(work, 0, 3, ST_MTN_FLAG_CTRL_READ)
+ * UpdateBody steps the states (m_state) and then passes dt to the model's Update. STATE_CHARGE ends
+ * after one second; STATE_OPEN ends when stMtnControlWorkFlag(work, 0, 3, ST_MTN_FLAG_CTRL_READ)
  * returns non-zero, where work is the motion control of the model's motion 0 (GetMotionPlayWork(0),
- * locked and passed on without a null test); state 3 ends when the timer reaches shotSeconds; state
- * 4 ends on the same motion test as state 2; state 5 ends when the timer reaches waitSeconds and
- * leads back to state 1. State 6, which ResetFromOwner sets, leads to state 1 on the next update.
- * The three timed tests add dt to the timer first and are ordered comparisons (timer >= limit), so
- * they are false while either value is a NaN. SetState describes what each change does. */
+ * locked and passed on without a null test); STATE_SHOT ends when the timer reaches shotSeconds;
+ * STATE_CLOSE ends on the same motion test as STATE_OPEN; STATE_WAIT ends when the timer reaches
+ * waitSeconds and leads back to STATE_CHARGE. STATE_RESET, which ResetFromOwner sets, leads to
+ * STATE_CHARGE on the next update. The three timed tests add dt to the timer first and are ordered
+ * comparisons (timer >= limit), so they are false while either value is a NaN. SetState describes
+ * what each change does. */
 class ArkLaser : public Gadget {
   public:
-    /* Clears m_state, stores the class name, resets m_effect, creates the character info
-     * (CreateGadgetCharInfo with ID_ARK_LASER), reads the owner (CopyFromOwner), loads the model
-     * ARKLASER.BIN (CreateGadgetModelInfo) and creates the probe: CreateCylinder with half the
-     * length and s_radius as the floats, 0x140000, CULLING_GROUP_GADGET and 0, g_zeroVector, a
-     * rotation of 90 degrees about x and 0. It then creates the probe's attack object
-     * (CreateAttack), makes it a laser with the strength 4, the damage 1 and the two callbacks
-     * (SetAttack), switches its attack off (m_attackEnabled), calls the probe's UnkSlot2(-1) and
-     * sets state 1. The locked attack pointer is used without a null test. */
+    /* m_state values (names inferred from UpdateBody, SetState, OnStateChange, the parameter
+     * labels "ShotSec"/"WaitSec", and the motions in A10503ARKLASER.MTP). */
+    enum State {
+        STATE_INIT,   /* initial value before SetState(STATE_CHARGE) */
+        STATE_CHARGE, /* plays sound 0x7737 and effect 0x27 for one second */
+        STATE_OPEN,   /* creates the model and plays motion 1 ("a10503arklaser_shot") */
+        STATE_SHOT,  /* enables the laser attack and sound 0x7738 until timer reaches shotSeconds */
+        STATE_CLOSE, /* plays motion 2 ("a10503arklaser_close"), then removes the model */
+        STATE_WAIT,  /* waits waitSeconds before starting the next cycle */
+        STATE_RESET  /* set by ResetFromOwner; clears the model and enters STATE_CHARGE */
+    };
+
+    /* Initialises m_state to STATE_INIT, stores the class name, resets m_effect, creates the
+     * character info (CreateGadgetCharInfo with ID_ARK_LASER), reads the owner (CopyFromOwner),
+     * loads the model ARKLASER.BIN (CreateGadgetModelInfo) and creates the probe: CreateCylinder
+     * with half the length and s_radius as the floats, 0x140000, CULLING_GROUP_GADGET and 0,
+     * g_zeroVector, a rotation of 90 degrees about x and 0. It then creates the probe's attack
+     * object (CreateAttack), makes it a laser with the strength 4, the damage 1 and the two
+     * callbacks (SetAttack), switches its attack off (m_attackEnabled), calls the probe's
+     * UnkSlot2(-1) and sets STATE_CHARGE. The locked attack pointer is used without a null test. */
     ArkLaser(Task *parent, SetAdapter *owner);
     /* When m_effect has not expired: clears ELEMENT_ACTIVE of the effect if it locks, and resets
      * m_effect. Then stops m_sound. */
     virtual ~ArkLaser();
     virtual void UpdateBody(float dt);
-    /* Reads the owner again (CopyFromOwner), sets state 6, places the model (UpdateModelMatrix),
-     * calls the probe's SetSize(s_radius, -2, 0.0f, half the length), the model's UpdateMotion and
-     * the probe's DrawDebug. */
+    /* Reads the owner again (CopyFromOwner), sets STATE_RESET, places the model
+     * (UpdateModelMatrix), calls the probe's SetSize(s_radius, -2, 0.0f, half the length), the
+     * model's UpdateMotion and the probe's DrawDebug. */
     virtual void ResetFromOwner(SetAdapter *owner);
 
     /* Requests ARKLASER.BIN (name inferred). */
@@ -78,26 +91,27 @@ class ArkLaser : public Gadget {
     void OnHitBefore(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* The attack's callback after a hit (name inferred); it does nothing. */
     void OnHitAfter(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
-    /* Changes the state (name inferred). When the current state is 3, it first switches off the
-     * attack of the probe's attack object (m_attackEnabled, from CharaColliManager::GetAttack),
-     * calls the probe's UnkSlot2(-1) and stops m_sound. Then, for the new state 1, it clears the
-     * timer and requests sound 0x7737 at the character info's position (AudioManager::Play returns
-     * without it when its sound setup returns null); for 5, it clears the timer; for 3, it switches
-     * the attack on, calls the probe's UnkSlot1(-1) and starts sound 0x7738 at the character info's
-     * position in m_sound. Last it calls OnStateChange and stores the state. Both locked attack
-     * pointers are used without a null test. The timer is not cleared for the new state 3, so state
-     * 3 goes on counting from the value that state 1 left. */
-    void SetState(int state);
+    /* Changes the state (name inferred). When the current state is STATE_SHOT, it first switches
+     * off the attack of the probe's attack object (m_attackEnabled, from
+     * CharaColliManager::GetAttack), calls the probe's UnkSlot2(-1) and stops m_sound. Then, for
+     * the new STATE_CHARGE, it clears the timer and requests sound 0x7737 at the character info's
+     * position (AudioManager::Play returns without it when its sound setup returns null); for
+     * STATE_WAIT, it clears the timer; for STATE_SHOT, it switches the attack on, calls the probe's
+     * UnkSlot1(-1) and starts sound 0x7738 at the character info's position in m_sound. Last it
+     * calls OnStateChange and stores the state. Both locked attack pointers are used without a null
+     * test. The timer is not cleared for STATE_SHOT, so STATE_SHOT goes on counting from the value
+     * that STATE_CHARGE left. */
+    void SetState(State state);
     /* What the model and the effect do when the state changes (name inferred). For the previous
-     * state 1, it calls RequestStop on m_effect if it locks, and resets m_effect either way; for
-     * the previous state 4, it calls the model's ReleaseAllMotions and DeleteAllModels. Then, for
-     * the next state 1, only when m_effect has expired, it creates effect 0x27 at the character
-     * info's position with the direction (0, 0, -1) (PlayStageEffect) and, if the new effect locks,
-     * passes it the beam's matrix (SetBaseMatrix); for 2, it calls the model's CreateModel(0, 0),
-     * SetupMotion(0) and RequestMotion(0, 1) and places the model (UpdateModelMatrix); for 4, it
-     * calls the model's RequestMotion(0, 2); for 6, it calls the model's ReleaseAllMotions and
-     * DeleteAllModels. */
-    void OnStateChange(int previous, int next);
+     * STATE_CHARGE, it calls RequestStop on m_effect if it locks, and resets m_effect either way;
+     * for the previous STATE_CLOSE, it calls the model's ReleaseAllMotions and DeleteAllModels.
+     * Then, for the next STATE_CHARGE, only when m_effect has expired, it creates effect 0x27 at
+     * the character info's position with the direction (0, 0, -1) (PlayStageEffect) and, if the new
+     * effect locks, passes it the beam's matrix (SetBaseMatrix); for STATE_OPEN, it calls the
+     * model's CreateModel(0, 0), SetupMotion(0) and RequestMotion(0, 1) and places the model
+     * (UpdateModelMatrix); for STATE_CLOSE, it calls the model's RequestMotion(0, 2); for
+     * STATE_RESET, it calls the model's ReleaseAllMotions and DeleteAllModels. */
+    void OnStateChange(State previous, State next);
     /* Passes the beam's matrix (see MakeBeamMatrix in ArkLaser.cpp) to the model's SetMatrix (name
      * inferred). */
     void UpdateModelMatrix();
@@ -114,14 +128,14 @@ class ArkLaser : public Gadget {
     /* 0x44 */ boost::shared_ptr<GadgetModelInfo> m_model;
     /* The probe that the constructor creates with CreateCylinder. */
     /* 0x4C */ boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> m_probe;
-    /* Effect 0x27: created for the new state 1 and asked to stop when state 1 is left (see
+    /* Effect 0x27: created for STATE_CHARGE and asked to stop when STATE_CHARGE is left (see
      * OnStateChange). */
     /* 0x54 */ boost::weak_ptr<Effect::System::EffectElement> m_effect;
-    /* 0x5C */ int m_state;
-    /* The seconds that the states 1, 3 and 5 count. The constructor does not initialise it;
-     * SetState(1), which the constructor calls last, clears it. */
+    /* 0x5C */ State m_state;
+    /* The seconds that STATE_CHARGE, STATE_SHOT and STATE_WAIT count. The constructor does not
+     * initialise it; SetState(STATE_CHARGE), which the constructor calls last, clears it. */
     /* 0x60 */ float m_timer;
-    /* Sound 0x7738: started for the new state 3 and stopped when state 3 is left and by the
+    /* Sound 0x7738: started for STATE_SHOT and stopped when STATE_SHOT is left and by the
      * destructor. */
     /* 0x64 */ AudioLoopHandle m_sound;
 };

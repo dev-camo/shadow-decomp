@@ -28,6 +28,15 @@ CHECK_SIZEOF(ArkCannonParams, 0x8);
  * inferred. */
 class ArkCannon : public Gadget {
   public:
+    /* m_state values (names inferred from SetState and UpdateBody). */
+    enum State { STATE_WAIT, STATE_TURN, STATE_FIRE, STATE_RELOAD, STATE_DESTROYED };
+
+    /* m_attackFlags bits (names inferred). */
+    enum AttackFlag {
+        FLAG_DAMAGED,  /* set by every attack; nothing here reads it */
+        FLAG_DESTROYED /* set when health is used up */
+    };
+
     ArkCannon(Task *parent, SetAdapter *owner);
     virtual ~ArkCannon();
     virtual void UpdateBody(float dt);
@@ -58,7 +67,7 @@ class ArkCannon : public Gadget {
      * inferred). */
     void Fire(u32 index, boost::shared_ptr<CharInfo> target);
     /* Enters state and does its set-up (name inferred). */
-    void SetState(int state);
+    void SetState(State state);
     /* The attack object's callback (name inferred). */
     void OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
 
@@ -70,11 +79,8 @@ class ArkCannon : public Gadget {
     /* 0x48 */ boost::shared_ptr<Target> m_object;
     /* 0x50 */ std::vector<boost::shared_ptr<Target> > m_objects;
     /* 0x5C */ boost::weak_ptr<CharInfo> m_target; /* the character being aimed at */
-    /* 0 waiting, 1 turning, 2 firing, 3 reloading, 4 destroyed (inferred from SetState and
-     * UpdateBody). */
-    /* 0x64 */ int m_state;
-    /* Bit 0 is set by every attack, bit 1 when the health is used up (inferred). */
-    /* 0x68 */ BitSet32 m_attackFlags;
+    /* 0x64 */ State m_state;
+    /* 0x68 */ BitSet32 m_attackFlags; /* AttackFlag bits */
     /* 0x6C */ float m_health;
     /* 0x70 */ float m_reloadTimer;
     /* 0x74 */ float m_shotTimer;

@@ -44,7 +44,7 @@ const char *ArkCannon::s_name = "ArkCannon";
 static const float s_objectDistance = MetersToUnits(0.75f);
 
 ArkCannon::ArkCannon(Task *parent, SetAdapter *owner)
-    : Gadget(parent, owner), m_state(0), m_attackFlags(0) {
+    : Gadget(parent, owner), m_state(STATE_WAIT), m_attackFlags(0) {
     m_name = s_name;
     m_charInfo = CreateGadgetCharInfo(CharInfo::ID_ARK_CANNON, CharInfo::CATEGORY_GADGET);
     InitFromOwner(owner);
@@ -71,7 +71,7 @@ void ArkCannon::Create(SetAdapter *owner) {
 }
 
 void ArkCannon::UpdateBody(float dt) {
-    if (m_attackFlags.Test(1)) {
+    if (m_attackFlags.Test(FLAG_DESTROYED)) {
         m_model->DisableCollisionSetting(m_params.type);
         m_model->Hide();
         if (m_params.type == 0) {
@@ -97,34 +97,34 @@ void ArkCannon::UpdateBody(float dt) {
                 SetEffectCrash3D_R(&effect);
             }
         }
-        m_state = 4;
-        m_attackFlags.Reset(1);
+        m_state = STATE_DESTROYED;
+        m_attackFlags.Reset(FLAG_DESTROYED);
         m_owner->DeactivateAndKeepState();
         Finish();
         return;
     }
 
     switch (m_state) {
-    case 0:
+    case STATE_WAIT:
         if (IsTargetInRange()) {
-            SetState(1);
+            SetState(STATE_TURN);
         }
         break;
 
-    case 1: {
+    case STATE_TURN: {
         boost::shared_ptr<CharInfo> target = m_target.lock();
 
         if (target.get() != 0) {
             if (TurnToTarget(target, dt)) {
-                SetState(2);
+                SetState(STATE_FIRE);
             }
         } else {
-            SetState(3);
+            SetState(STATE_RELOAD);
         }
         break;
     }
 
-    case 2: {
+    case STATE_FIRE: {
         boost::shared_ptr<CharInfo> target = m_target.lock();
 
         if (target.get() != 0) {
@@ -132,7 +132,7 @@ void ArkCannon::UpdateBody(float dt) {
                 Fire(m_shotCount, target);
                 m_shotCount++;
                 if (m_shotCount >= 4) {
-                    SetState(3);
+                    SetState(STATE_RELOAD);
                 } else {
                     m_shotTimer = 0.5f;
                 }
@@ -140,20 +140,20 @@ void ArkCannon::UpdateBody(float dt) {
                 m_shotTimer -= dt;
             }
         } else {
-            SetState(3);
+            SetState(STATE_RELOAD);
         }
         break;
     }
 
-    case 3:
+    case STATE_RELOAD:
         if (IsTargetInRange()) {
             if (m_reloadTimer < 0.0f || IsNearZero(m_reloadTimer)) {
-                SetState(1);
+                SetState(STATE_TURN);
             } else {
                 m_reloadTimer -= dt;
             }
         } else {
-            SetState(0);
+            SetState(STATE_WAIT);
         }
         break;
     }
@@ -310,16 +310,16 @@ void ArkCannon::Fire(u32 index, boost::shared_ptr<CharInfo> target) {
     }
 }
 
-void ArkCannon::SetState(int state) {
+void ArkCannon::SetState(State state) {
     switch (state) {
-    case 1:
+    case STATE_TURN:
         m_target = PlayerManager::Instance()->GetNearestPlayer(&m_charInfo->m_position);
         break;
-    case 2:
+    case STATE_FIRE:
         m_shotTimer = 0.0f;
         m_shotCount = 0;
         break;
-    case 3:
+    case STATE_RELOAD:
         m_reloadTimer = 5.0f;
         m_target.reset();
         break;
@@ -330,9 +330,9 @@ void ArkCannon::SetState(int state) {
 void ArkCannon::OnDamage(AttackCallbackParam &param) {
     param.m_result = ATTACK_RESULT_DAMAGED;
 
-    if (m_state != 4) {
+    if (m_state != STATE_DESTROYED) {
         m_health -= param.m_damage;
-        m_attackFlags.Set(0);
+        m_attackFlags.Set(FLAG_DAMAGED);
 
         if (m_health < 0.0f || IsNearZero(m_health)) {
             param.m_result = ATTACK_RESULT_DESTROYED;
@@ -342,7 +342,7 @@ void ArkCannon::OnDamage(AttackCallbackParam &param) {
             if (attacker.get() != 0) {
                 AddScore(attacker, SCORE_ARK_CANNON);
             }
-            m_attackFlags.Set(1);
+            m_attackFlags.Set(FLAG_DESTROYED);
         }
     }
 }
