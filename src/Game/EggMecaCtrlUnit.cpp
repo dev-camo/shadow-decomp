@@ -64,7 +64,7 @@ using SonicteamUSA::System::Collision::CollisionResultList;
 
 EggMecaCtrlUnit_GetStatus::EggMecaCtrlUnit_GetStatus(EggMecaVarParam *param)
     : BossCtrlUnit(param), EggMecaCtrlUnit(param) {
-    field_0x4 = 0;
+    m_phase = 0;
 
     boost::weak_ptr<CharInfo> player = PlayerManager::Instance()->GetPlayer(g_player1Id);
     boost::shared_ptr<CharInfo> playerInfo = player.lock();
@@ -119,7 +119,7 @@ bool EggMecaCtrlUnit_GetStatus::Update(float arg) {
  * attack objects are not checked for null, and the variables must have at least the probes used. */
 EggMecaCtrlUnit_AttackCallback::EggMecaCtrlUnit_AttackCallback(EggMecaVarParam *param)
     : BossCtrlUnit(param), EggMecaCtrlUnit(param) {
-    field_0x4 = 0;
+    m_phase = 0;
 
     UnkPtrList_80028B30<CharaColliBase>::Iterator it;
     boost::weak_ptr<CharaColliAttack> attackWeak;
@@ -202,7 +202,7 @@ void EggMecaCtrlUnit_AttackCallback::OnHitBefore(AttackCallbackParam &param) {
 
 EggMecaCtrlUnit_Move::EggMecaCtrlUnit_Move(EggMecaVarParam *param)
     : BossCtrlUnit(param), EggMecaCtrlUnit(param) {
-    field_0x4 = 2;
+    m_phase = 2;
 }
 
 EggMecaCtrlUnit_Move::~EggMecaCtrlUnit_Move() {}
@@ -243,24 +243,25 @@ bool EggMecaCtrlUnit_Move::Update(float arg) {
 
 EggMecaCtrlUnit_FixLookCharCamera::EggMecaCtrlUnit_FixLookCharCamera(EggMecaVarParam *param)
     : BossCtrlUnit(param), EggMecaCtrlUnit(param), BossCtrlUnit_FixLookCharCamera(param) {
-    field_0x8 = m_eggMecaParam->m_params.cameraDistance;
-    field_0xC = m_eggMecaParam->m_params.cameraHeight;
-    field_0x18.y = m_eggMecaParam->m_params.cameraLookOffsetY;
-    field_0x18.z = m_eggMecaParam->m_params.cameraLookOffsetZ;
+    m_behindOffset = m_eggMecaParam->m_params.cameraDistance;
+    m_headOffset = m_eggMecaParam->m_params.cameraHeight;
+    m_offset.y = m_eggMecaParam->m_params.cameraLookOffsetY;
+    m_offset.z = m_eggMecaParam->m_params.cameraLookOffsetZ;
 }
 
 /* The override of BossCtrlUnit_FixLookCharCamera::UpdateCondition, by stage
  * (g_gameState.currentStage.stageId; behaviour from the body, meanings inferred). d is the
  * horizontal distance of m_targetPosition from the origin. Stages 310 and 511 change the camera
  * only while the camera request is live and its mode is a CameraModeFixLookChar.
- * - 310: while d is above 250, field_0x8 becomes m_params.cameraDistance plus 60 at d of 350 or
- *   more, and plus 60 * (d - 250) / 100 below, and is copied to the camera mode's m_behindOffset.
+ * - 310: while d is above 250, m_behindOffset becomes m_params.cameraDistance plus 60 at d of 350
+ *   or more, and plus 60 * (d - 250) / 100 below, and is copied to the camera mode's
+ *   m_behindOffset.
  * - 411: returns false when m_targetPosition.y is at least m_params.outOfReachHeight and
  *   m_targetPosition lies within the horizontal radius m_params.outOfReachRadius of the origin; the
  *   camera mode is looked up but not changed.
- * - 511: field_0xC becomes m_params.cameraHeight at d of 250 or more or while the health is below
- *   half. Otherwise (health at half or above) it is m_params.cameraHeight plus 12 at d of 225 or
- *   less, and plus 12 * (1 - (d - 225) / 25) in between. It is copied to the camera mode's
+ * - 511: m_headOffset becomes m_params.cameraHeight at d of 250 or more or while the health is
+ *   below half. Otherwise (health at half or above) it is m_params.cameraHeight plus 12 at d of 225
+ *   or less, and plus 12 * (1 - (d - 225) / 25) in between. It is copied to the camera mode's
  *   m_headOffset.
  * Every other stage, and every other case, returns true. */
 bool EggMecaCtrlUnit_FixLookCharCamera::UpdateCondition() {
@@ -277,13 +278,13 @@ bool EggMecaCtrlUnit_FixLookCharCamera::UpdateCondition() {
                 if (CameraModeFixLookChar *fixLook =
                         dynamic_cast<CameraModeFixLookChar *>(mode.get())) {
                     if (350.0f <= distance) {
-                        field_0x8 = 60.0f + m_eggMecaParam->m_params.cameraDistance;
-                        fixLook->m_behindOffset = field_0x8;
+                        m_behindOffset = 60.0f + m_eggMecaParam->m_params.cameraDistance;
+                        fixLook->m_behindOffset = m_behindOffset;
                     } else if (250.0f < distance) {
                         float ratio = distance - 250.0f;
                         ratio /= 100.0f;
-                        field_0x8 = 60.0f * ratio + m_eggMecaParam->m_params.cameraDistance;
-                        fixLook->m_behindOffset = field_0x8;
+                        m_behindOffset = 60.0f * ratio + m_eggMecaParam->m_params.cameraDistance;
+                        fixLook->m_behindOffset = m_behindOffset;
                     }
                 }
             }
@@ -316,16 +317,16 @@ bool EggMecaCtrlUnit_FixLookCharCamera::UpdateCondition() {
                     dynamic_cast<CameraModeFixLookChar *>(mode.get())) {
                 if (distance >= 250.0f ||
                     m_eggMecaParam->field_0x24 < 0.5f * m_eggMecaParam->field_0x8) {
-                    field_0xC = m_eggMecaParam->m_params.cameraHeight;
-                    fixLook->m_headOffset = field_0xC;
+                    m_headOffset = m_eggMecaParam->m_params.cameraHeight;
+                    fixLook->m_headOffset = m_headOffset;
                 } else if (distance <= 225.0f) {
-                    field_0xC = 12.0f + m_eggMecaParam->m_params.cameraHeight;
-                    fixLook->m_headOffset = field_0xC;
+                    m_headOffset = 12.0f + m_eggMecaParam->m_params.cameraHeight;
+                    fixLook->m_headOffset = m_headOffset;
                 } else {
                     float ratio = distance - 225.0f;
                     ratio /= 25.0f;
-                    field_0xC = 12.0f * (1.0f - ratio) + m_eggMecaParam->m_params.cameraHeight;
-                    fixLook->m_headOffset = field_0xC;
+                    m_headOffset = 12.0f * (1.0f - ratio) + m_eggMecaParam->m_params.cameraHeight;
+                    fixLook->m_headOffset = m_headOffset;
                 }
             }
         }
@@ -356,7 +357,7 @@ void EggMecaCtrlUnit_CheckMotionAttribute::OnMotionEvent(u16 id, void *payload) 
 
 EggMecaCtrlUnit_DispCanopy::EggMecaCtrlUnit_DispCanopy(EggMecaVarParam *param, int resourceIndex)
     : BossCtrlUnit(param), EggMecaCtrlUnit(param) {
-    field_0x4 = 3;
+    m_phase = 3;
     //! @bug The original leaves m_clump and m_frame unset; when the resource is missing it tests
     //! the unset m_clump here and Update tests both.
 #ifndef SHADOW_MATCHING
@@ -403,7 +404,7 @@ bool EggMecaCtrlUnit_DispCanopy::Update(float arg) {
 
 EggMecaCtrlUnit_DispEggman::EggMecaCtrlUnit_DispEggman(EggMecaVarParam *param, int resourceIndex)
     : BossCtrlUnit(param), EggMecaCtrlUnit(param) {
-    field_0x4 = 3;
+    m_phase = 3;
     //! @bug The original leaves m_clump and m_frame unset; when the resource is missing it tests
     //! the unset m_clump here and Update tests both.
 #ifndef SHADOW_MATCHING
@@ -450,7 +451,7 @@ bool EggMecaCtrlUnit_DispEggman::Update(float arg) {
 
 EggMecaCtrlUnit_DispEye::EggMecaCtrlUnit_DispEye(EggMecaVarParam *param)
     : BossCtrlUnit(param), EggMecaCtrlUnit(param) {
-    field_0x4 = 2;
+    m_phase = 2;
     if (m_eggMecaParam->field_0x3C != 0) {
         m_callback = boost::function1<void, _stMtnCallbackParam &>(
             boost::bind(&EggMecaCtrlUnit_DispEye::OnMotionNode, this, _1));
@@ -494,7 +495,7 @@ void EggMecaCtrlUnit_DispEye::OnMotionNode(_stMtnCallbackParam &param) {
 
 EggMecaCtrlUnit_IronBall::EggMecaCtrlUnit_IronBall(EggMecaVarParam *param)
     : BossCtrlUnit(param), EggMecaCtrlUnit(param), m_started(0) {
-    field_0x4 = 3;
+    m_phase = 3;
     m_auraMaterialParam = 0;
     m_materialParam = 0;
     //! @bug The original leaves m_clump and m_frame unset; when the resource is missing it tests
@@ -846,7 +847,7 @@ bool EggMecaCtrlUnit_IronBall::CalcThrowVelocity(const Vector3 *start, const Vec
 EggMecaCtrlUnit_Laser::EggMecaCtrlUnit_Laser(EggMecaVarParam *param, int index)
     : BossCtrlUnit(param), EggMecaCtrlUnit(param), m_pitch(0.0f), m_yaw(0.0f), m_roll(0.0f),
       m_started(0), m_index(index) {
-    field_0x4 = 3;
+    m_phase = 3;
     m_eggMecaParam->m_laserStates[m_index] = STATE_OFF;
     m_eggMecaParam->m_requestedLaserStates[m_index] = STATE_NONE;
     //! @bug The original leaves m_end, m_length and m_width unset. When the charge starts,
@@ -1094,7 +1095,7 @@ EggMecaCtrlUnit_Bomb::EggMecaCtrlUnit_Bomb(EggMecaVarParam *param, Vector3 cente
                                            float angularSpeed)
     : BossCtrlUnit(param), EggMecaCtrlUnit(param), m_center(center), m_angle(angle),
       m_angularSpeed(angularSpeed) {
-    field_0x4 = 3;
+    m_phase = 3;
     m_distance = m_eggMecaParam->m_params.bombStartDistance;
     UpdatePosition();
     m_effect = Effect::PJS::EffectManagerPJS::Instance()->Create(
@@ -1222,7 +1223,7 @@ void EggMecaCtrlUnit_Bomb::IntegrateDistance(float &position, float &velocity,
 
 EggMecaCtrlUnit_RollUpper::EggMecaCtrlUnit_RollUpper(EggMecaVarParam *param)
     : BossCtrlUnit(param), EggMecaCtrlUnit(param) {
-    field_0x4 = 2;
+    m_phase = 2;
     m_angle = 0.0f;
     m_angularVelocity = 0.0f;
     if (m_eggMecaParam->field_0x3C != 0) {
@@ -1321,7 +1322,7 @@ float EggMecaCtrlUnit_RollUpper::StepAngle(float target, float current, float st
 
 EggMecaCtrlUnit_ShockWave::EggMecaCtrlUnit_ShockWave(EggMecaVarParam *param, int effectIndex)
     : BossCtrlUnit(param), EggMecaCtrlUnit(param), m_time(0.0f), m_effectIndex(effectIndex) {
-    field_0x4 = 2;
+    m_phase = 2;
 
     Vector3 position;
     boost::shared_ptr<EffectElement> effect(Effect::PJS::EffectManagerPJS::Instance()->Create(
@@ -1395,7 +1396,7 @@ void EggMecaCtrlUnit_ShockWave::OnHitBefore(AttackCallbackParam &param) {}
 EggMecaCtrlUnit_DispAura::EggMecaCtrlUnit_DispAura(EggMecaVarParam *param)
     : BossCtrlUnit(param), EggMecaCtrlUnit(param), m_clump(0), m_motionBinding(0),
       m_materialParam(0) {
-    field_0x4 = 3;
+    m_phase = 3;
     RpClump *source =
         static_cast<RpClump *>(ResourceManager::Instance()->GetData(RESOURCE_BOSS, 7));
     UnkRegistry_8010A458::Instance()->Register("Aura", source);
@@ -1471,7 +1472,7 @@ bool EggMecaCtrlUnit_DispGuideCircle::Update(float arg) {
 
 EggMecaCtrlUnit_AdjustCircleArea::EggMecaCtrlUnit_AdjustCircleArea(EggMecaVarParam *param)
     : BossCtrlUnit(param), EggMecaCtrlUnit(param) {
-    field_0x4 = 2;
+    m_phase = 2;
 }
 
 EggMecaCtrlUnit_AdjustCircleArea::~EggMecaCtrlUnit_AdjustCircleArea() {}

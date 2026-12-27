@@ -29,7 +29,7 @@ using Effect::System::EffectLaunchInfo;
 
 BlackDoomCtrlUnit_AlterEgo::BlackDoomCtrlUnit_AlterEgo(BlackDoomVarParam *param)
     : BossCtrlUnit(param), BlackDoomCtrlUnit(param) {
-    field_0x4 = 2;
+    m_phase = 2;
     if (m_blackDoomParam->m_alterEgoCount >= m_blackDoomParam->kAlterEgoLimit) {
         m_slot = -1;
         return;

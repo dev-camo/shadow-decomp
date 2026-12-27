@@ -48,7 +48,7 @@ using SonicteamUSA::System::Collision::CollisionResultList;
 
 BlackDoomCtrlUnit_GetStatus::BlackDoomCtrlUnit_GetStatus(BlackDoomVarParam *param)
     : BossCtrlUnit(param), BlackDoomCtrlUnit(param) {
-    field_0x4 = 0;
+    m_phase = 0;
     //! @bug Nothing sets m_targetPosition, m_previousTargetPosition, m_playerPosition,
     //! m_sinceAttackTime or m_recentDamageTimer before this unit uses them: Update adds to the two
     //! timers before any reset, and reads m_targetPosition and m_previousTargetPosition even when
@@ -124,7 +124,7 @@ bool BlackDoomCtrlUnit_GetStatus::Update(float arg) {
 
 BlackDoomCtrlUnit_AttackCallback::BlackDoomCtrlUnit_AttackCallback(BlackDoomVarParam *param)
     : BossCtrlUnit(param), BlackDoomCtrlUnit(param) {
-    field_0x4 = 0;
+    m_phase = 0;
 
     UnkPtrList_80028B30<CharaColliBase>::Iterator it;
     int index;
@@ -203,7 +203,7 @@ static Vector3 s_waypoints[4] = {
 
 BlackDoomCtrlUnit_Move::BlackDoomCtrlUnit_Move(BlackDoomVarParam *param)
     : BossCtrlUnit(param), BlackDoomCtrlUnit(param) {
-    field_0x4 = 2;
+    m_phase = 2;
 }
 
 BlackDoomCtrlUnit_Move::~BlackDoomCtrlUnit_Move() {}
@@ -401,7 +401,7 @@ bool BlackDoomCtrlUnit_FixLookCharCamera::UpdateCondition() {
 BlackDoomCtrlUnit_Disk::BlackDoomCtrlUnit_Disk(BlackDoomVarParam *param, const Vector3 *position,
                                                Vector3 *velocity)
     : BossCtrlUnit(param), BlackDoomCtrlUnit(param) {
-    field_0x4 = 2;
+    m_phase = 2;
     m_position = *position;
 
     float speed = velocity->Length();
@@ -539,7 +539,7 @@ void BlackDoomCtrlUnit_Disk::OnHitBefore(AttackCallbackParam &param) {
 BlackDoomCtrlUnit_Meteor::BlackDoomCtrlUnit_Meteor(BlackDoomVarParam *param,
                                                    const Vector3 *position, const Vector3 *velocity)
     : BossCtrlUnit(param), BlackDoomCtrlUnit(param) {
-    field_0x4 = 2;
+    m_phase = 2;
     m_position = *position;
     m_velocity = *velocity;
 
@@ -652,7 +652,7 @@ BlackDoomCtrlUnit_Boomerang::BlackDoomCtrlUnit_Boomerang(BlackDoomVarParam *para
                                                          const Vector3 *position,
                                                          const Vector3 *velocity)
     : BossCtrlUnit(param), BlackDoomCtrlUnit(param) {
-    field_0x4 = 2;
+    m_phase = 2;
     m_position = *position;
     m_velocity = *velocity;
     m_radius = 40.0f;
@@ -792,7 +792,7 @@ void BlackDoomCtrlUnit_CheckMotionAttribute::OnMotionEvent(u16 id, void *payload
 
 BlackDoomCtrlUnit_DispEye::BlackDoomCtrlUnit_DispEye(BlackDoomVarParam *param)
     : BossCtrlUnit(param), BlackDoomCtrlUnit(param), m_clump(0), m_frame(0), m_materialParam(0) {
-    field_0x4 = 3;
+    m_phase = 3;
     RpClump *source =
         static_cast<RpClump *>(ResourceManager::Instance()->GetData(RESOURCE_BOSS, 6));
     if (source != 0) {
@@ -860,7 +860,7 @@ BlackDoomCtrlUnit::BlackDoomCtrlUnit(BlackDoomVarParam *param)
 BlackDoomCtrlUnit_DispAura::BlackDoomCtrlUnit_DispAura(BlackDoomVarParam *param)
     : BossCtrlUnit(param), BlackDoomCtrlUnit(param), m_clump(0), m_motionBinding(0),
       m_materialParam(0) {
-    field_0x4 = 3;
+    m_phase = 3;
     RpClump *source =
         static_cast<RpClump *>(ResourceManager::Instance()->GetData(RESOURCE_BOSS, 7));
     if (source != 0) {

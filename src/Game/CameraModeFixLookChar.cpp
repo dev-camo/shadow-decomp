@@ -19,7 +19,7 @@ using SonicteamUSA::System::Camera::CameraMode;
  * first two of that copy's m_float. */
 CameraModeFixLookChar::CameraModeFixLookChar(const UnkCameraModeParams_8000EBB0 *params, int arg1)
     : PJSCameraMode(params, arg1), m_behindOffset(60.0f), m_headOffset(0.0f),
-      field_0xBC(g_zeroVector) {
+      m_offset(g_zeroVector) {
     m_points = fn_8000B3B4(m_params);
     m_behindOffset = m_params.m_float[0];
     m_headOffset = m_params.m_float[1];
@@ -27,8 +27,8 @@ CameraModeFixLookChar::CameraModeFixLookChar(const UnkCameraModeParams_8000EBB0 
 
 CameraModeFixLookChar::~CameraModeFixLookChar() {}
 
-/* Does nothing unless field_0xB4 locks to a non-null character info. Then the end point is that
- * character info's position plus field_0xBC rotated by its rotation (RotateVector, in its rotate
+/* Does nothing unless m_target locks to a non-null character info. Then the end point is that
+ * character info's position plus m_offset rotated by its rotation (RotateVector, in its rotate
  * order), and is set with the current start point. Then, only when the character info that
  * PlayerManager::GetPlayerByUser returns for the word at 0xA0 locks to a non-null pointer: the
  * target point is that character info's position with m_headOffset added to its y; the start point
@@ -37,11 +37,11 @@ CameraModeFixLookChar::~CameraModeFixLookChar() {}
  * with the end point; and the collision process, when the shared pointer to it is not null, is run
  * with the target point and the second character info's position. */
 void CameraModeFixLookChar::UnkSlot1(SonicteamUSA::System::Camera::CameraRequest *, float) {
-    boost::shared_ptr<CharInfo> owner(field_0xB4.lock());
+    boost::shared_ptr<CharInfo> owner(m_target.lock());
 
     if (owner) {
         Vector3 end(owner->m_position +
-                    RotateVector(field_0xBC, &owner->m_rotation, owner->m_rotateOrder));
+                    RotateVector(m_offset, &owner->m_rotation, owner->m_rotateOrder));
 
         m_points.SetEnd(end);
 

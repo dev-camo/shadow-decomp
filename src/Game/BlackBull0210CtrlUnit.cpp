@@ -12,7 +12,7 @@
 
 BlackBull0210CtrlUnit_MoveMotion::BlackBull0210CtrlUnit_MoveMotion(BlackBull0210VarParam *param)
     : BossCtrlUnit(param), BlackBull0210CtrlUnit(param) {
-    field_0x4 = 2;
+    m_phase = 2;
 }
 
 BlackBull0210CtrlUnit_MoveMotion::~BlackBull0210CtrlUnit_MoveMotion() {}
@@ -81,9 +81,9 @@ bool BlackBull0210CtrlUnit_MoveMotion::Update(float arg) {
 BlackBull0210CtrlUnit_FixLookCharCamera::BlackBull0210CtrlUnit_FixLookCharCamera(
     BlackBull0210VarParam *param)
     : BossCtrlUnit(param), BlackBull0210CtrlUnit(param), BossCtrlUnit_FixLookCharCamera(param) {
-    field_0x8 = 60.0f;
-    field_0xC = 20.0f;
-    field_0x18 = g_zeroVector;
+    m_behindOffset = 60.0f;
+    m_headOffset = 20.0f;
+    m_offset = g_zeroVector;
 }
 
 bool BlackBull0210CtrlUnit_FixLookCharCamera::UpdateCondition() {

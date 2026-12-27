@@ -290,7 +290,7 @@ class BlackBull0412CtrlUnit_MoveMotion : public BlackBull0412CtrlUnit {
 };
 CHECK_SIZEOF(BlackBull0412CtrlUnit_MoveMotion, 0x20);
 
-/* Updates BossCtrlUnit_FixLookCharCamera fields (field_0x8, field_0xC, field_0x18) from a
+/* Updates BossCtrlUnit_FixLookCharCamera fields (m_behindOffset, m_headOffset, m_offset) from a
  * three-state selector (m_cameraState) driven by m_playerPosition.y and m_targetDistance vs
  * m_params.closeRangeDistance. UpdateCondition requires non-null m_blackBull0412Param. */
 class BlackBull0412CtrlUnit_FixLookCharCamera : public BlackBull0412CtrlUnit,
