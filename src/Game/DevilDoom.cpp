@@ -128,7 +128,7 @@ void DevilDoom::Init() {
 
 DevilDoom::~DevilDoom() {}
 
-GadgetTypeInfo lbl_8055B7A4 = {
+GadgetTypeInfo g_devilDoomGadgetTypeInfo = {
     "DEVIL_DOOM",
     DevilDoom::Initialize,
     DevilDoom::Finalize,

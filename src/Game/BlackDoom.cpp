@@ -138,7 +138,7 @@ void BlackDoom::Init() {
 
 BlackDoom::~BlackDoom() {}
 
-GadgetTypeInfo lbl_8054E2F8 = {
+GadgetTypeInfo g_blackDoomGadgetTypeInfo = {
     "BLACK_DOOM",
     BlackDoom::Initialize,
     BlackDoom::Finalize,

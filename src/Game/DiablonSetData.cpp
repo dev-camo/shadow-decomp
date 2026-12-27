@@ -204,7 +204,7 @@ void DiablonSet::Create(SetAdapter *owner) {
 
 void DiablonSet::fn_802D8BAC() {}
 
-GadgetTypeInfo lbl_80558BE0 = {
+GadgetTypeInfo g_diablonGadgetTypeInfo = {
     lbl_805EC460,
     DiablonSet::Initialize,
     DiablonSet::Finalize,
