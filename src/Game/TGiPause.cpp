@@ -11,7 +11,7 @@
 #include "Game/RsFramework.h"
 #include "Game/GameState.h"
 #include "Game/TCsdSystem.h"
-#include "Game/UnkObject_800B74B4.h"
+#include "Game/StageInfoTable.h"
 /* Matching workaround: this file appears to supply the singleton's cached pointer
  * (USA (GUPE8P) 0x805EE624), just after the last one-byte local. Including the class here
  * emits the pointer without the accessor. The next file would place it four bytes later.
@@ -71,14 +71,14 @@ void TGiPause::Update(float dt) {
 }
 
 /* The project is "CsdFiles/pause/pauseBoss" when g_gameState.currentStage.isBoss or
- * g_gameState.sequence.isHardMode is set, or when field_0x8 of the current stage's record has bit
- * 0x10 or bit 0x4 set; otherwise it is "CsdFiles/pause/pause". */
+ * g_gameState.sequence.isHardMode is set, or in a stage of the last story or for two players;
+ * otherwise it is "CsdFiles/pause/pause". */
 const char *TGiPause::GetPauseProjectPath() {
     static char path[32];
 
     if (g_gameState.currentStage.isBoss || g_gameState.sequence.isHardMode ||
-        (UnkObject_800B74B4::Instance()->FindRecord(-1)->field_0x8 & 0x10) ||
-        (UnkObject_800B74B4::Instance()->FindRecord(-1)->field_0x8 & 0x4)) {
+        (StageInfoTable::Instance()->FindRecord(-1)->flags & StageInfo::FLAG_LAST_STORY) ||
+        (StageInfoTable::Instance()->FindRecord(-1)->flags & StageInfo::FLAG_TWO_PLAYER)) {
         sprintf(path, "CsdFiles/pause/pauseBoss");
     } else {
         sprintf(path, "CsdFiles/pause/pause");
@@ -105,8 +105,8 @@ bool TGiPause::LoadProjects() {
         char name[32];
 
         if (g_gameState.currentStage.isBoss || g_gameState.sequence.isHardMode ||
-            (UnkObject_800B74B4::Instance()->FindRecord(-1)->field_0x8 & 0x10) ||
-            (UnkObject_800B74B4::Instance()->FindRecord(-1)->field_0x8 & 0x4)) {
+            (StageInfoTable::Instance()->FindRecord(-1)->flags & StageInfo::FLAG_LAST_STORY) ||
+            (StageInfoTable::Instance()->FindRecord(-1)->flags & StageInfo::FLAG_TWO_PLAYER)) {
             sprintf(name, "CsdFiles/pause/pauseBoss");
         } else {
             sprintf(name, "CsdFiles/pause/pause%04d",

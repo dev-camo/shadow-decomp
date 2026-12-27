@@ -19,7 +19,7 @@
 #include "Game/GadgetCommand.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/PlayerCommands.h"
-#include "Game/UnkObject_800B74B4.h"
+#include "Game/StageInfoTable.h"
 #include "Game/Geometry.h"
 #include "Game/TaskManager.h"
 #include "boost/bind.hpp"

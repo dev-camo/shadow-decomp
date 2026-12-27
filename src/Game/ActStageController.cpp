@@ -7,7 +7,7 @@
 #include "Game/BitSet.h"
 #include "Game/FileManager.h"
 #include "Game/GameState.h"
-#include "Game/UnkObject_800B74B4.h"
+#include "Game/StageInfoTable.h"
 #include "Game/AudioManager.h"
 #include "Game/StageManager.h"
 #include "layout_check.h"
@@ -80,7 +80,7 @@ ActStageController::ActStageController(Task *parent, int stage) : Task(parent) {
     s_songStarted = false;
     s_flags.Clear();
 
-    int recordIndex = UnkObject_800B74B4::Instance()->FindIndex(s_stage);
+    int recordIndex = StageInfoTable::Instance()->FindIndex(s_stage);
     const char *file = 0;
     for (int i = 0; s_stageSongs[i].recordIndex != -1; i++) {
         if (recordIndex == s_stageSongs[i].recordIndex) {

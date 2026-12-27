@@ -4,7 +4,7 @@
 #include "Game/SavePoints.h"
 #include "Game/GameState.h"
 #include "Game/TGameDefaultParam.h"
-#include "Game/UnkObject_800B74B4.h"
+#include "Game/StageInfoTable.h"
 
 void SavePoints::Reset() {
     m_currentIndex = 0;
@@ -12,7 +12,7 @@ void SavePoints::Reset() {
     m_savedTime = 0.0f;
 
     const UnkRecord_801E1A24 &record =
-        TGameDefaultParam::Instance()->field_0x10[UnkObject_800B74B4::Instance()->FindIndex(
+        TGameDefaultParam::Instance()->field_0x10[StageInfoTable::Instance()->FindIndex(
             g_gameState.currentStage.GetStageId())];
 
     for (int player = 0; player < 2; player++) {

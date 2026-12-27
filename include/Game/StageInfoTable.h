@@ -1,0 +1,141 @@
+#ifndef GAME_STAGEINFOTABLE_H
+#define GAME_STAGEINFOTABLE_H
+
+#include "Game/MissionType.h"
+#include "Game/Singleton.h"
+#include <dolphin/types.h>
+#include "layout_check.h"
+
+/* One of a stage's three missions in the table of the stages (name inferred, and the names of the
+ * members). The original has an enumeration of the stages for the first member and integers for the
+ * other two: the PS2 release (SLUS-21261) stores the {-2, -1, -1} at 0x7ED04C with FE 00 00 00 for
+ * the -2 and FF FF FF FF for each -1, so the first is a single byte there. */
+struct StageMission {
+    /* The index of the stage that follows in the story after this mission, -2 for none. */
+    /* 0x0 */ s32 nextStage;
+    /* The number of the mission in MissionManager's table, -1 when the stage has no such
+     * mission. */
+    /* 0x4 */ s32 missionId;
+    /* The message whose voice StageAction::GoalAction plays when the mission has been completed, -1
+     * for none. */
+    /* 0x8 */ s32 goalMessage;
+};
+CHECK_SIZEOF(StageMission, 0xC);
+
+/* One of the 0x3B records of the table of the stages (name inferred, and the names of the
+ * members). */
+struct StageInfo {
+    /* What kind of stage it is (names inferred). CurrentStage::SetStage copies FLAG_BOSS,
+     * FLAG_TWO_PLAYER, FLAG_LAST_BOSS and FLAG_EVENT into members of its own. */
+    enum {
+        FLAG_BOSS = 0x1,
+        /* StageAction::PlayAction gives each player a half of the screen. */
+        FLAG_SPLIT_SCREEN = 0x2,
+        FLAG_TWO_PLAYER = 0x4,
+        /* The player is Super Shadow from the start (TStageInitalizeTask) and has 50 rings
+         * (RingCount::Reset). */
+        FLAG_LAST_BOSS = 0x8,
+        /* Stages 700 and 710. */
+        FLAG_LAST_STORY = 0x10,
+        /* The stage only shows events. */
+        FLAG_EVENT = 0x20
+    };
+
+    /* The number of the stage, as in the names of its files: 100 for "stg0100". */
+    /* 0x00 */ s32 stageId;
+    /* The name of the stage's section in the parameter file (TGameDefaultParam::ParseLine). */
+    /* 0x04 */ const char *name;
+    /* 0x08 */ u32 flags;
+    /* The stage's own functions, or null. StageManager::stageInitialize calls initialize and
+     * stageFinalize calls finish, StageAction::ContinueAction calls resume and
+     * StageAction::RestartAction calls startOver. The functions of four stages in the North
+     * American Xbox release say which step they are, in Japanese ("the initialisation for stg0000
+     * was done", 0x2366E0-0x236A40). All functions return true and nothing reads the result, so the
+     * type bool is inferred. */
+    /* 0x0C */ bool (*initialize)();
+    /* 0x10 */ bool (*resume)();
+    /* 0x14 */ bool (*startOver)();
+    /* 0x18 */ bool (*finish)();
+    /* The three missions, by MissionType. The stage of a boss has none: the mission that ended the
+     * stage before it says which of the entries counts (StageSequence::PlayStory::Phase,
+     * StageAction::GoalAction). */
+    /* 0x1C */ StageMission missions[3];
+    /* The only mission of the stage in Expert Mode (g_gameState.sequence.isHardMode), -1 for
+     * none. */
+    /* 0x40 */ s32 hardMissionId;
+    /* The message that the pause menu shows for the selected mission, whose MissionType is the
+     * branch of the message; -1 for none. */
+    /* 0x44 */ s32 objectiveMessage;
+    /* The message that is played when another mission is selected in the pause menu
+     * (TPauseManager::fn_801E32C4), with the same branches; -1 for none. */
+    /* 0x48 */ s32 missionMessage;
+    /* The column of EventMovieManager's table of the goal events. */
+    /* 0x4C */ s32 goalEventColumn;
+};
+CHECK_SIZEOF(StageInfo, 0x50);
+
+/* The stages' own functions to which the table points, besides those that BASwitch.h,
+ * FrameEffectPool.h, fn_80254E90.h and fn_8031E960.h declare. Their names are inferred from the
+ * names of the stages in the table and from the steps (see StageInfo::initialize). */
+
+/* Stage 0, defined in Game/Stg0000.cpp. */
+bool OnPracticeStageFinish();
+bool OnPracticeStageStartOver();
+bool OnPracticeStageResume();
+bool OnPracticeStageInitialize();
+
+/* Stage 402, defined in Game/Stg0402.cpp. */
+bool OnCanyon2StageFinish();
+bool OnCanyon2StageStartOver();
+bool OnCanyon2StageResume();
+bool OnCanyon2StageInitialize();
+
+/* Stage 502, defined in Game/EggBalloonColi.cpp. */
+namespace EggBalloon {
+bool OnStageFinish();
+bool OnStageStartOver();
+bool OnStageResume();
+bool OnStageInitialize();
+} // namespace EggBalloon
+
+/* Stages 710, 403 and 200, defined in Game/fn_80286D4C.cpp. */
+bool OnBossLastStageFinish();
+bool OnBossLastStageStartOver();
+bool OnBossLastStageResume();
+bool OnBossLastStageInitialize();
+bool OnEWorldStageFinish();
+bool OnEWorldStageStartOver();
+bool OnEWorldStageResume();
+bool OnEWorldStageInitialize();
+bool OnCircuitStageFinish();
+bool OnCircuitStageStartOver();
+bool OnCircuitStageResume();
+bool OnCircuitStageInitialize();
+
+/* The table of the stages (name inferred; the class has no RTTI). It is empty by inference: the
+ * accessor constructs nothing and no function reads the object. The names of the methods are
+ * inferred from their bodies. */
+class StageInfoTable : public Sonicteam::System::Singleton<StageInfoTable> {
+  public:
+    /* The record at index, which is not checked. Inferred inline function: its callers read the
+     * index, call Instance and take the record's address without using the object, and several of
+     * them then compare that address with null. */
+    const StageInfo *GetRecord(int index) {
+        return &s_records[index];
+    }
+    /* The record of the stage with the number stageId, or null when there is none; -1 stands for
+     * the current stage, g_gameState.currentStage.stageId (0x80176C3C). */
+    const StageInfo *FindRecord(int stageId);
+    /* The index (0 to 0x3A) of the record of the stage with the number stageId, or -1 when there is
+     * none (0x80176C04). */
+    int FindIndex(int stageId);
+    /* The missionId of the record at index for missionType, a MissionType; neither is checked
+     * (0x80176BE4). */
+    s32 GetMissionId(int index, int missionType);
+
+    /* The table, at 0x804C4A18 in the USA release (name inferred). */
+    static const StageInfo s_records[0x3B];
+};
+CHECK_SIZEOF(StageInfoTable, 0x1);
+
+#endif

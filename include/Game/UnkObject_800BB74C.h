@@ -62,17 +62,17 @@ struct UnkProgress_801E5040 {
      * check. The index must be at most 0x17: folderStoryRoute indexes field_0x4 with 0 to it
      * unchecked (0x800BB5E0 and 0x800BB8B4). */
     /* 0x00 */ s32 field_0x0;
-    /* Record numbers (the index of a UnkRecord_801E5684 and of a UnkRecord_80176C3C).
-     * folderStoryRoute marks the stages whose number is among them. Its line code skips the
-     * numbers above 0x1B and colours the line node between the stages of each two consecutive
-     * remaining ones 0xFFFFFFC0 when the scene has that node (meaning unknown).
-     * UnkObject_800BB74C::fn_801E51E4 stores 5 in the first word of an object that it clears.
-     * The original has an enum here, whose enumerators are unknown: the PS2 release (SLUS-21261)
-     * copies each number as a byte (0x2D1B74). */
+    /* Record numbers (the index of a UnkRecord_801E5684 and of a StageInfo). folderStoryRoute marks
+     * the stages whose number is among them. Its line code skips the numbers above 0x1B and colours
+     * the line node between the stages of each two consecutive remaining ones 0xFFFFFFC0 when the
+     * scene has that node (meaning unknown). UnkObject_800BB74C::fn_801E51E4 stores 5 in the first
+     * word of an object that it clears. The original has an enum here, whose enumerators are
+     * unknown: the PS2 release (SLUS-21261) copies each number as a byte (0x2D1B74). */
     /* 0x04 */ s32 field_0x4[0x18];
     /* The lives of player 0 in story mode. GoalAction::SaveResult stores them here (0x80204E40) in
-     * the branch where it also extends field_0x4: the stage sequence mode is MODE_STORY and bit
-     * 0x10 of the word at 0x8 of the current stage record is clear. LifeCount::Reset reads them. */
+     * the branch where it also extends field_0x4: the stage sequence mode is MODE_STORY and the
+     * stage is not one of the last story (StageInfo::FLAG_LAST_STORY). LifeCount::Reset reads
+     * them. */
     /* 0x64 */ s32 field_0x64;
     /* How the last stage without a boss ended (name inferred), so EndMode::Dark, Normal or Hero:
      * GoalAction::SaveResult stores the action manager's end mode here in the same branch when

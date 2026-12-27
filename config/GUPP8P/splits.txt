@@ -2490,8 +2490,11 @@ Game/TFogSet.cpp:
 	.sbss       start:0x805F0300 end:0x805F0308
 	.sdata2     start:0x805F5C38 end:0x805F5C68
 
-Game/fn_8016A9E0.cpp:
-	.text       start:0x8016ADC4 end:0x8016AE74
+Game/Stg0000.cpp:
+	.text       start:0x8016ADC4 end:0x8016AE54
+
+Game/Stg0402.cpp:
+	.text       start:0x8016AE54 end:0x8016AE74
 
 Game/CountMission.cpp:
 	.text       start:0x8016AE74 end:0x8016B31C
@@ -2627,7 +2630,7 @@ Game/StageAction.cpp:
 	.sdata      start:0x805E7938 end:0x805E7A30
 	.sbss       start:0x805F0378 end:0x805F03B8
 
-Game/fn_80176BE4.cpp:
+Game/StageInfoTable.cpp:
 	.text       start:0x80176FC8 end:0x80177068
 	.rodata     start:0x804C5888 end:0x804C6D58
 	.sdata2     start:0x805F5E78 end:0x805F5EF0

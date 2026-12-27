@@ -150,9 +150,8 @@ CHECK_SIZEOF(BASwitch, 0x88);
 
 /* The table of switch records (USA (GUPE8P) 0x80584CE0, built by the static initialiser at
  * 0x80303704). Function names are inferred from their bodies and callers. */
-/* Stage 604 ("DoomsBase2") callbacks in UnkObject_800B74B4::s_records (m_initialize, m_resume,
- * m_startOver, m_finish at USA (GUPE8P) 0x804C5244); each updates the switch table and returns
- * true. */
+/* Stage 604 ("DoomsBase2") callbacks in StageInfoTable::s_records (initialize, resume, startOver,
+ * finish at USA (GUPE8P) 0x804C5244); each updates the switch table and returns true. */
 bool OnStageInitialize();
 bool OnStageResume();
 bool OnStageStartOver();

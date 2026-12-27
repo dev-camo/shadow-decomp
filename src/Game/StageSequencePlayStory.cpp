@@ -11,7 +11,7 @@
 #include "Game/SaveMessageManager.h"
 #include "Game/EventMovieManager.h"
 #include "Game/TMessageDisp.h"
-#include "Game/UnkObject_800B74B4.h"
+#include "Game/StageInfoTable.h"
 #include "Game/UnkObject_800BB74C.h"
 #include "boost/shared_ptr.hpp"
 #include "Game/StageRouteDisplay.h"
@@ -66,12 +66,10 @@ Phase::Impl::Impl() : m_state(0), m_saveTask(0), m_skipNextFlag(false) {
     }
     case StageSequenceArgs::STORY_CONTINUE: {
         UnkProgress_801E5040 *story = &save->field_0x0.field_0x30.progress;
-        m_nextStageId = UnkObject_800B74B4::Instance()
-                            ->GetRecord(story->field_0x4[story->field_0x0])
-                            ->field_0x0;
-        m_prevStageId = UnkObject_800B74B4::Instance()
-                            ->GetRecord(story->field_0x4[story->field_0x0 - 1])
-                            ->field_0x0;
+        m_nextStageId =
+            StageInfoTable::Instance()->GetRecord(story->field_0x4[story->field_0x0])->stageId;
+        m_prevStageId =
+            StageInfoTable::Instance()->GetRecord(story->field_0x4[story->field_0x0 - 1])->stageId;
         for (int i = 0; i < 0x14; i++) {
             g_gameState.sequence.metCharacters[i] = story->field_0x74.Test(i);
         }
@@ -123,8 +121,8 @@ bool Phase::Impl::Update() {
 void Phase::Impl::QueueTransitionEvents() {
     EventMovieManager::Instance()->SetAllKinds(EVENT_MOVIE_PRE_STAGE);
     EventMovieManager::Instance()->QueueStageMovies(
-        UnkObject_800B74B4::Instance()->FindIndex(m_prevStageId),
-        UnkObject_800B74B4::Instance()->FindIndex(m_nextStageId));
+        StageInfoTable::Instance()->FindIndex(m_prevStageId),
+        StageInfoTable::Instance()->FindIndex(m_nextStageId));
 }
 
 bool Phase::Impl::UpdatePreEvents() {
@@ -198,41 +196,41 @@ bool Phase::Impl::AdvanceStage(StageBase::EndMode::Id endMode) {
     UnkObject_800BB74C *save = UnkObject_800BB74C::Instance();
     dynamic_cast<StageManager *>(m_stage.get());
     s32 curIdx = g_gameState.currentStage.stageIndex;
-    const UnkRecord_80176C3C *rec = UnkObject_800B74B4::Instance()->GetRecord(curIdx);
-    if ((rec->field_0x8 & 1) != 0) {
+    const StageInfo *rec = StageInfoTable::Instance()->GetRecord(curIdx);
+    if ((rec->flags & StageInfo::FLAG_BOSS) != 0) {
         endMode = StageBase::EndMode::Clear;
     }
     s32 nextIdx;
     switch (endMode) {
     case StageBase::EndMode::Dark:
-        nextIdx = rec->field_0x1C[0][0];
+        nextIdx = rec->missions[MISSION_DARK].nextStage;
         break;
     case StageBase::EndMode::Normal:
-        nextIdx = rec->field_0x1C[1][0];
+        nextIdx = rec->missions[MISSION_NORMAL].nextStage;
         break;
     case StageBase::EndMode::Hero:
-        nextIdx = rec->field_0x1C[2][0];
+        nextIdx = rec->missions[MISSION_HERO].nextStage;
         break;
     case StageBase::EndMode::Clear:
         if (g_stageSequenceArgs.m_storyStart != StageSequenceArgs::STORY_LAST) {
-            int sub;
+            MissionType mission;
             switch (save->field_0x0.field_0x30.progress.lastEndMode) {
             case StageBase::EndMode::Dark:
-                sub = 0;
+                mission = MISSION_DARK;
                 break;
             case StageBase::EndMode::Normal:
-                sub = 1;
+                mission = MISSION_NORMAL;
                 break;
             case StageBase::EndMode::Hero:
-                sub = 2;
+                mission = MISSION_HERO;
                 break;
             default:
-                sub = 1;
+                mission = MISSION_NORMAL;
                 break;
             }
-            nextIdx = rec->field_0x1C[sub][0];
+            nextIdx = rec->missions[mission].nextStage;
         } else {
-            nextIdx = rec->field_0x1C[2][0];
+            nextIdx = rec->missions[MISSION_HERO].nextStage;
         }
         break;
     }
@@ -241,7 +239,7 @@ bool Phase::Impl::AdvanceStage(StageBase::EndMode::Id endMode) {
     if (nextIdx == -2) {
         m_nextStageId = -1;
     } else {
-        m_nextStageId = UnkObject_800B74B4::Instance()->GetRecord(nextIdx)->field_0x0;
+        m_nextStageId = StageInfoTable::Instance()->GetRecord(nextIdx)->stageId;
     }
     return true;
 }

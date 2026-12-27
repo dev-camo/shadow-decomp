@@ -16,7 +16,7 @@
 #include "Game/StageSequenceManager.h"
 #include "Game/TCsdSystem.h"
 #include "Game/GameState.h"
-#include "Game/UnkObject_800B74B4.h"
+#include "Game/StageInfoTable.h"
 #include "Game/UnkObject_801E59B8.h"
 #include "Game/UnkObject_80051734.h"
 #include "Game/AudioManager.h"
@@ -394,7 +394,7 @@ void Phase::phaseImpl::UpdateGrid(bool panelOpen) {
             int index = GetRouteBossIndex(column, row, false);
             if (index != -1) {
                 char name[0x20];
-                sprintf(name, "%04d", UnkObject_800B74B4::Instance()->GetRecord(index)->field_0x0);
+                sprintf(name, "%04d", StageInfoTable::Instance()->GetRecord(index)->stageId);
                 RCPtr<CNode> node = m_tours.GetTour(s_tourNames[2])->fn_8003CBEC()->GetNode(name);
                 if (node == lbl_805EE11C) {
                     continue;
@@ -408,7 +408,7 @@ void Phase::phaseImpl::UpdateGrid(bool panelOpen) {
 
             index = GetRouteStageIndex(column, row, false);
             if (index != -1) {
-                const UnkRecord_80176C3C *stage = UnkObject_800B74B4::Instance()->GetRecord(index);
+                const StageInfo *stage = StageInfoTable::Instance()->GetRecord(index);
                 if (stage != NULL) {
                     bool atCursor =
                         column == s_settings.Get().column && row == s_settings.Get().row;
@@ -416,13 +416,13 @@ void Phase::phaseImpl::UpdateGrid(bool panelOpen) {
                     if (s_settings.Get().expert || s_settings.Get().extra) {
                         selected = false;
                     }
-                    UpdateStoryStage(index, stage->field_0x0, selected, panelOpen);
+                    UpdateStoryStage(index, stage->stageId, selected, panelOpen);
                 }
             }
 
             index = GetRouteBossIndex(column, row, true);
             if (index != -1) {
-                const UnkRecord_80176C3C *stage = UnkObject_800B74B4::Instance()->GetRecord(index);
+                const StageInfo *stage = StageInfoTable::Instance()->GetRecord(index);
                 if (stage != NULL) {
                     bool atCursor =
                         column == s_settings.Get().column && row == s_settings.Get().row;
@@ -430,7 +430,7 @@ void Phase::phaseImpl::UpdateGrid(bool panelOpen) {
                     if (!s_settings.Get().expert) {
                         selected = false;
                     }
-                    UpdateExpertStage(index, stage->field_0x0, selected, panelOpen);
+                    UpdateExpertStage(index, stage->stageId, selected, panelOpen);
                 }
             }
         }
@@ -438,9 +438,9 @@ void Phase::phaseImpl::UpdateGrid(bool panelOpen) {
     for (int slot = 0; slot < 10; slot++) {
         int index = GetFinalStageIndex(slot, false);
         if (index != -1) {
-            const UnkRecord_80176C3C *stage = UnkObject_800B74B4::Instance()->GetRecord(index);
+            const StageInfo *stage = StageInfoTable::Instance()->GetRecord(index);
             if (stage != NULL) {
-                UpdateExtraStage(index, stage->field_0x0, slot,
+                UpdateExtraStage(index, stage->stageId, slot,
                                  s_settings.Get().extra && slot == s_settings.Get().slot,
                                  panelOpen);
             }
@@ -632,13 +632,13 @@ void Phase::phaseImpl::UpdateStoryStage(int stage, int picture, bool selected, b
     }
 
     UnkObject_800BB74C *save = UnkObject_800BB74C::Instance();
-    const UnkRecord_80176C3C *record = UnkObject_800B74B4::Instance()->GetRecord(stage);
+    const StageInfo *record = StageInfoTable::Instance()->GetRecord(stage);
     if (save != NULL &&
-        (record->field_0x1C[MISSION_DARK][1] == -1 ||
+        (record->missions[MISSION_DARK].missionId == -1 ||
          save->field_0x0.field_0x30.field_0x78[stage].field_0x4[MISSION_DARK].rank == RANK_A) &&
-        (record->field_0x1C[MISSION_NORMAL][1] == -1 ||
+        (record->missions[MISSION_NORMAL].missionId == -1 ||
          save->field_0x0.field_0x30.field_0x78[stage].field_0x4[MISSION_NORMAL].rank == RANK_A) &&
-        (record->field_0x1C[MISSION_HERO][1] == -1 ||
+        (record->missions[MISSION_HERO].missionId == -1 ||
          save->field_0x0.field_0x30.field_0x78[stage].field_0x4[MISSION_HERO].rank == RANK_A)) {
         star->SetHidden(0);
     } else {
@@ -764,11 +764,11 @@ void Phase::phaseImpl::TintIconsAndLines(bool clearIcons, bool clearLines) {
             if (index == -1) {
                 continue;
             }
-            const UnkRecord_80176C3C *stage = UnkObject_800B74B4::Instance()->GetRecord(index);
+            const StageInfo *stage = StageInfoTable::Instance()->GetRecord(index);
             if (stage == NULL) {
                 continue;
             }
-            sprintf(name, "%04d", stage->field_0x0);
+            sprintf(name, "%04d", stage->stageId);
             if (clearIcons) {
                 m_tours.GetTour(s_tourNames[1])->fn_8003CBEC()->GetNode(name)->ClearTint();
             } else {
@@ -784,7 +784,7 @@ void Phase::phaseImpl::TintIconsAndLines(bool clearIcons, bool clearLines) {
         if (index == -1) {
             continue;
         }
-        const UnkRecord_80176C3C *stage = UnkObject_800B74B4::Instance()->GetRecord(index);
+        const StageInfo *stage = StageInfoTable::Instance()->GetRecord(index);
         if (stage == NULL) {
             continue;
         }
@@ -1061,18 +1061,18 @@ void Phase::phaseImpl::StartSelectedStage() {
     const SelectValues &settings = s_settings.Get();
     UnkObject_801E59B8::Instance()->SetNextMode(UnkObject_801E59B8::MODE_STAGESEQUENCE);
     StageSequence::Manager::SetNextMode(StageSequence::Manager::MODE_ONCE);
-    const UnkRecord_80176C3C *stage;
+    const StageInfo *stage;
     if (s_settings.Get().expert) {
-        stage = UnkObject_800B74B4::Instance()->GetRecord(
+        stage = StageInfoTable::Instance()->GetRecord(
             GetRouteBossIndex(settings.column, settings.row, false));
     } else if (s_settings.Get().extra) {
-        stage = UnkObject_800B74B4::Instance()->GetRecord(
-            GetFinalStageIndex(s_settings.Get().slot, false));
+        stage =
+            StageInfoTable::Instance()->GetRecord(GetFinalStageIndex(s_settings.Get().slot, false));
     } else {
-        stage = UnkObject_800B74B4::Instance()->GetRecord(
+        stage = StageInfoTable::Instance()->GetRecord(
             GetRouteStageIndex(settings.column, settings.row, false));
     }
-    g_stageSequenceArgs.m_onceStageId = stage->field_0x0;
+    g_stageSequenceArgs.m_onceStageId = stage->stageId;
     g_gameState.sequence.Reset();
     Fill<u8>(g_gameState.displayFlags.isShown, 1, 3);
 }

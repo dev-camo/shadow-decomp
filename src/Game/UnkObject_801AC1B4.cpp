@@ -7,7 +7,7 @@
 
 #include <cstdio>
 #include <cstring>
-#include "Game/UnkObject_800B74B4.h"
+#include "Game/StageInfoTable.h"
 #include "Game/UnkObject_800BB74C.h"
 
 static char s_lineBuf[0x20];
@@ -47,10 +47,10 @@ bool SavedataAnalyzer::StoryCheck::fn_801ABDB8() {
                      * it (lwz/ori/stw); initialize to 0 in portable builds. */
                     value.field_0x8 = 0;
 #endif
-                    const UnkRecord_80176C3C *stage = UnkObject_800B74B4::Instance()->GetRecord(i);
-                    value.field_0x0 = stage->field_0x0;
-                    int next = stage->field_0x1C[j][0];
-                    value.field_0x4 = UnkObject_800B74B4::Instance()->GetRecord(next)->field_0x0;
+                    const StageInfo *stage = StageInfoTable::Instance()->GetRecord(i);
+                    value.field_0x0 = stage->stageId;
+                    int next = stage->missions[j].nextStage;
+                    value.field_0x4 = StageInfoTable::Instance()->GetRecord(next)->stageId;
                     value.field_0x8 |= 1;
 
                     std::sprintf(s_lineBuf, "line%3d-%3d", value.field_0x0, value.field_0x4);
@@ -76,9 +76,8 @@ bool SavedataAnalyzer::StoryCheck::fn_801ABDB8() {
          * (lwz/ori/stw); initialize to 0 in portable builds. */
         value.field_0x8 = 0;
 #endif
-        value.field_0x0 = UnkObject_800B74B4::Instance()->GetRecord(route->field_0x4[i])->field_0x0;
-        value.field_0x4 =
-            UnkObject_800B74B4::Instance()->GetRecord(route->field_0x4[i + 1])->field_0x0;
+        value.field_0x0 = StageInfoTable::Instance()->GetRecord(route->field_0x4[i])->stageId;
+        value.field_0x4 = StageInfoTable::Instance()->GetRecord(route->field_0x4[i + 1])->stageId;
         value.field_0x8 |= 2;
 
         std::sprintf(s_lineBuf, "line%3d-%3d", value.field_0x0, value.field_0x4);

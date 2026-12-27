@@ -1,10 +1,11 @@
-/* Stage callbacks that the stage table (Game/fn_80176BE4.cpp) points to. Definitions are in reverse
- * address order (deferred inlining emits functions last-defined first). The file boundary is
- * inferred: the original file may also hold the code that follows (USA (GUPE8P) 0x80286ED4 on). */
+/* Stage callbacks that the stage table (Game/StageInfoTable.cpp) points to. Definitions are in
+ * reverse address order (deferred inlining emits functions last-defined first). The file boundary
+ * is inferred: the original file may also hold the code that follows (USA (GUPE8P) 0x80286ED4
+ * on). */
 #include "Game/EffectLauncher.h"
 #include "Game/PlayerEffect.h"
 #include "Game/CharacterResourceManager.h"
-#include "Game/UnkObject_800B74B4.h"
+#include "Game/StageInfoTable.h"
 
 /* Circuit (stg0200), eWorld (stg0403) and BossLast (stg0710) stage callbacks (names inferred from
  * the stage table and the Japanese step messages in the North American Xbox release at

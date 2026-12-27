@@ -69,11 +69,10 @@ struct CurrentStage {
     /* Stores number in stageId and the index of the stage-table record whose number it is
      * (FindIndex, -1 when there is none) in stageIndex. When the table address of that index is
      * null, which it never is, it calls Reset and returns false. Otherwise it takes isBoss,
-     * isTwoPlayer, isLastBoss and isEvent from bits 0x1, 0x4, 0x8 and 0x20 of the record's
-     * field_0x8, copies isBoss to chaosControlSlowsTime, clears isDeathDisabled,
-     * isStartEventPending, goalTouched, isChaosControlActive and isSlowMotionActive and returns
-     * true. Unchecked: for a number that no record has, the index is -1 and the flags are read from
-     * the bytes before the table. */
+     * isTwoPlayer, isLastBoss and isEvent from the record's flags, copies isBoss to
+     * chaosControlSlowsTime, clears isDeathDisabled, isStartEventPending, goalTouched,
+     * isChaosControlActive and isSlowMotionActive and returns true. Unchecked: for a number that no
+     * record has, the index is -1 and the flags are read from the bytes before the table. */
     bool SetStage(int number);
 
     /* The names of the members are inferred. The flags are bool: the PS2 release's SetStage

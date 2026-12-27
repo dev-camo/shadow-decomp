@@ -45,7 +45,7 @@
 #include "Game/TPjsEventActionManager.h"
 #include "Game/CharCommandManager.h"
 #include "Game/CharInfoTable.h"
-#include "Game/UnkObject_800B74B4.h"
+#include "Game/StageInfoTable.h"
 #include "Game/AudioManager.h"
 #include "Game/CharaColliManager.h"
 #include "Game/CollisionEffect.h"
@@ -181,7 +181,7 @@ bool StageManager::stageInitialize() {
         g_gameState.currentStage.isStartEventPending = true;
     }
     if (!m_isEventOnly && !g_gameState.sequence.isFlashback &&
-        !(UnkObject_800B74B4::Instance()->FindRecord(-1)->field_0x8 & 4)) {
+        !(StageInfoTable::Instance()->FindRecord(-1)->flags & StageInfo::FLAG_TWO_PLAYER)) {
         fn_801D3980(setParent, g_gameState.currentStage.GetStageId());
     }
 
@@ -243,10 +243,10 @@ bool StageManager::stageInitialize() {
     UnkObject_801723E0::Instance()->Initialize();
     fn_800C03AC();
 
-    const UnkRecord_80176C3C *record =
-        UnkObject_800B74B4::Instance()->FindRecord(g_gameState.currentStage.GetStageId());
-    if (record != 0 && record->m_initialize != 0) {
-        record->m_initialize();
+    const StageInfo *record =
+        StageInfoTable::Instance()->FindRecord(g_gameState.currentStage.GetStageId());
+    if (record != 0 && record->initialize != 0) {
+        record->initialize();
     }
     SetStageCollisionEffect();
     m_fogSet = boost::shared_ptr<TFogSet>(
@@ -276,11 +276,11 @@ bool StageManager::StartLoading() {
 /* Runs the stage's own end function, shuts down the stage's systems, releases its data and its
  * archive and removes the running action. Always returns true. */
 bool StageManager::stageFinalize() {
-    const UnkRecord_80176C3C *record =
-        UnkObject_800B74B4::Instance()->FindRecord(g_gameState.currentStage.GetStageId());
+    const StageInfo *record =
+        StageInfoTable::Instance()->FindRecord(g_gameState.currentStage.GetStageId());
 
-    if (record != 0 && record->m_finish != 0) {
-        record->m_finish();
+    if (record != 0 && record->finish != 0) {
+        record->finish();
     }
     ResetStageCollisionEffect();
     Singleton<UnkManager_80117578, CreateStatic<UnkManager_80117578> >::Instance()->Close();

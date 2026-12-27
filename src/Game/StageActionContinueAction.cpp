@@ -15,7 +15,7 @@
 #include "Game/MissionManager.h"
 #include "Game/StageActionManager.h"
 #include "Game/StageStatus.h"
-#include "Game/UnkObject_800B74B4.h"
+#include "Game/StageInfoTable.h"
 #include "Game/SetManager.h"
 #include "Game/CLIGHT.h"
 #include "Game/GadgetMultiTrigerManager.h"
@@ -103,10 +103,10 @@ void ContinueAction::Update() {
             MissionManager::Instance()->fn_8016DF7C();
 #endif
             CLIGHT::Instance()->ClearNumPlayer();
-            const UnkRecord_80176C3C *record =
-                UnkObject_800B74B4::Instance()->FindRecord(g_gameState.currentStage.stageId);
-            if (record != 0 && record->m_resume != 0) {
-                record->m_resume();
+            const StageInfo *record =
+                StageInfoTable::Instance()->FindRecord(g_gameState.currentStage.stageId);
+            if (record != 0 && record->resume != 0) {
+                record->resume();
             }
             g_gameState.frameTime.field_0x24 = 1.0f;
             g_gameState.frameTime.character.scale = 1.0f;

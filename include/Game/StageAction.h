@@ -77,12 +77,12 @@ CHECK_SIZEOF(InitAction, 0x4);
 
 class PlayAction : public IAction {
   public:
-    /* Reads the stage record at g_gameState.currentStage.stageIndex unchecked (must be in 0..0x3A)
-     * to check bit 1 of the stage record's flags. On Japan and PAL builds, when bit 1 is set, also
-     * locks the hero and the dark gauge. */
+    /* Reads the stage record at g_gameState.currentStage.stageIndex unchecked (must be in 0..0x3A).
+     * In a stage with StageInfo::FLAG_SPLIT_SCREEN it divides the screen into a left and a right
+     * half and, on Japan and PAL builds, locks the hero and the dark gauge. */
     PlayAction();
     /* On Japan and PAL builds (#if !defined(VERSION_GUPE8P)), repeats the unchecked record lookup
-     * with g_gameState.currentStage.stageIndex to unlock both gauges when bit 1 is set;
+     * with g_gameState.currentStage.stageIndex to unlock both gauges in such a stage;
      * currentStage.stageIndex must remain in 0..0x3A and still identify the stage record whose
      * flags governed setup. */
     ~PlayAction();
@@ -152,7 +152,7 @@ class GoalAction : public IAction {
     /* Drives the 11-state goal sequence (0..10): white fade-out, goal event playback, result
      * screen, optional post-stage event, save-data update (SaveResult), and the request of the next
      * action (StageAction::Save or StageAction::End). Requires live sound manager, a live block
-     * manager, and a matching stage record from UnkObject_800B74B4::Instance()->FindRecord(-1). */
+     * manager, and a matching stage record from StageInfoTable::Instance()->FindRecord(-1). */
     virtual void Update(); /* 0x8020523C */
 
     /* Starts white fade-out (scale 3.0f), initializes m_state = 0 and m_timer = 60, selects
@@ -162,13 +162,13 @@ class GoalAction : public IAction {
     void InitGoal(); /* 0x802050A0 */
     /* Commits stage completion, route progression, rank/score/time records, secret keys, and A-rank
      * count to UnkObject_800BB74C::Instance() (name inferred). Preconditions: when the stage
-     * sequence mode is MODE_STORY and stage record bit 0x10 is clear, incoming signed
-     * data->field_0x0 must be in 0..0x16 (writes field_0x4[index] and field_0x4[index + 1]
-     * unchecked); on the stage-record path (g_gameState.sequence.isHardMode clear),
-     * g_gameState.currentStage.stageIndex must be in 0..0x3A (indexes 59 rows unchecked),
-     * m_missionType must be in 0..2 when g_gameState.currentStage.isBoss is clear, and
-     * g_gameState.clock.stageTime must be finite with a truncated value fitting in s32 for
-     * UnkGameTime_801E45A4(float). */
+     * sequence mode is MODE_STORY and the stage is not one of the last story
+     * (StageInfo::FLAG_LAST_STORY), incoming signed data->field_0x0 must be in 0..0x16 (writes
+     * field_0x4[index] and field_0x4[index + 1] unchecked); on the stage-record path
+     * (g_gameState.sequence.isHardMode clear), g_gameState.currentStage.stageIndex must be in
+     * 0..0x3A (indexes 59 rows unchecked), m_missionType must be in 0..2 when
+     * g_gameState.currentStage.isBoss is clear, and g_gameState.clock.stageTime must be finite with
+     * a truncated value fitting in s32 for UnkGameTime_801E45A4(float). */
     void SaveResult(); /* 0x80204D00 */
 
     /* 0x04 */ s32 m_timer;               /* name inferred; countdown/elapsed ticks */
@@ -200,9 +200,9 @@ class RestartAction : public IAction {
      * state 1 (m_timer = 2). State 1: after countdown, calls StageStatus::Reset(false), respawns
      * players (0..1) with useOffset = false, and enters state 2 (m_timer = 2). State 2: after
      * countdown, spawns TStageInitalizeTask(the Scene root, 2), requests StageAction::Init, resets
-     * owners/missions/switches/enemies/renderer/players, calls the stage record's m_startOver if
-     * non-null, sets the three time scales of g_gameState.frameTime to 1.0f, and calls
-     * GameClock::ResetStageTime. */
+     * owners/missions/switches/enemies/renderer/players, calls the stage's own startOver function
+     * (StageInfo) if it has one, sets the three time scales of g_gameState.frameTime to 1.0f, and
+     * calls GameClock::ResetStageTime. */
     virtual void Update(); /* 0x80205F28 */
     /* Returns true when m_state == 2. */
     virtual bool IsStageReset(); /* 0x80205F14 */
@@ -231,9 +231,9 @@ class ContinueAction : public IAction {
      * MissionManager::Instance()->fn_8016DF7C() on USA), respawns players (0..1), and enters state
      * 2 (m_timer = 2). State 2: after countdown, spawns TStageInitalizeTask(the Scene root, 2),
      * requests StageAction::Init, resets enemies (and calls
-     * MissionManager::Instance()->fn_8016DF7C() on Japan/PAL)/renderer, calls the stage record's
-     * m_resume if non-null, and sets character.scale and field_0x24 of g_gameState.frameTime to
-     * 1.0f. */
+     * MissionManager::Instance()->fn_8016DF7C() on Japan/PAL)/renderer, calls the stage's own
+     * resume function (StageInfo) if it has one, and sets character.scale and field_0x24 of
+     * g_gameState.frameTime to 1.0f. */
     virtual void Update(); /* 0x802043AC */
     /* Returns true when m_state == 2. */
     virtual bool IsStageReset(); /* 0x80204398 */
@@ -253,9 +253,9 @@ class DeadAction : public IAction {
     ~DeadAction();
 
     /* Reads the stage record at g_gameState.currentStage.stageIndex unchecked (must be in 0..0x3A)
-     * and requests StageAction::Result2P when bit 2 of field_0x8 is set; otherwise counts down
-     * m_timer from 30, starts a black fade (fn_80204874 + fn_80173878), and requests
-     * StageAction::Continue once fn_80044E10() returns STATE_COVERED. */
+     * and requests StageAction::Result2P in a stage for two players (StageInfo::FLAG_TWO_PLAYER);
+     * otherwise counts down m_timer from 30, starts a black fade (fn_80204874 + fn_80173878), and
+     * requests StageAction::Continue once fn_80044E10() returns STATE_COVERED. */
     virtual void Update(); /* 0x80204794 */
 
     /* 0x4 */ s32 m_state; /* name inferred; 0 = countdown, 1 = waiting for fade */
@@ -367,10 +367,10 @@ class TimeupAction : public IAction {
     ~TimeupAction();
 
     /* Reads the stage record at g_gameState.currentStage.stageIndex unchecked (must be in 0..0x3A)
-     * and requests StageAction::Result2P when bit 2 of field_0x8 is set; otherwise counts down
-     * m_timer from 1, starts a black fade (fn_80204874 + fn_80173878), and once fn_80044E10()
-     * returns STATE_COVERED requests StageAction::TryAgain when player 0 has no lives left and
-     * StageAction::Restart otherwise. */
+     * and requests StageAction::Result2P in a stage for two players (StageInfo::FLAG_TWO_PLAYER);
+     * otherwise counts down m_timer from 1, starts a black fade (fn_80204874 + fn_80173878), and
+     * once fn_80044E10() returns STATE_COVERED requests StageAction::TryAgain when player 0 has no
+     * lives left and StageAction::Restart otherwise. */
     virtual void Update(); /* 0x80351BDC */
 
     /* 0x4 */ s32 m_state; /* name inferred; 0 = countdown, 1 = waiting for fade */

@@ -13,7 +13,7 @@
 #include "Game/FileManager.h"
 #include "Game/GameState.h"
 #include "Game/MissionManager.h"
-#include "Game/UnkObject_800B74B4.h"
+#include "Game/StageInfoTable.h"
 #include "Game/AudioManager.h"
 #include "boost/bind.hpp"
 #include <dolphin/os.h>
@@ -189,9 +189,9 @@ char *TGameDefaultParam::ParseLine() {
             }
 
             for (int i = 0; i < 0x3B; i++) {
-                const UnkRecord_80176C3C *record = UnkObject_800B74B4::Instance()->GetRecord(i);
+                const StageInfo *record = StageInfoTable::Instance()->GetRecord(i);
 
-                if (record != 0 && strcmp(field_0x2E04 + 1, record->field_0x4) == 0) {
+                if (record != 0 && strcmp(field_0x2E04 + 1, record->name) == 0) {
                     field_0x2C50 = i;
                     return next;
                 }
@@ -568,9 +568,9 @@ void TGameDefaultParam::HandleStart2P(TGameDefaultParam *param) {
     }
 }
 
-/* Reads two numbers into the words at 0x8 and 0xC of an entry of MissionManager's mission
- * table, when it has the entry. The mission id is the selected stage record's field_0x40 when id is
- * 0x1A, otherwise the one that GetMission returns for level (0 to 2) of that record. */
+/* Reads two numbers into the words at 0x8 and 0xC of an entry of MissionManager's mission table,
+ * when it has the entry. The mission id is the selected stage record's hardMissionId when id is
+ * 0x1A, otherwise that of its mission level (0 to 2, a MissionType). */
 void TGameDefaultParam::ReadMissionCount(int level, int id) {
     int values[2];
 
@@ -579,10 +579,10 @@ void TGameDefaultParam::ReadMissionCount(int level, int id) {
         const UnkRecord_8016C508 *entry;
 
         if (id != 0x1A) {
-            mission = UnkObject_800B74B4::Instance()->GetMission(field_0x2C50, level);
+            mission = StageInfoTable::Instance()->GetMissionId(field_0x2C50, level);
             entry = MissionManager::Instance()->field_0x30.fn_8016C3D8(mission);
         } else {
-            mission = UnkObject_800B74B4::Instance()->GetRecord(field_0x2C50)->field_0x40;
+            mission = StageInfoTable::Instance()->GetRecord(field_0x2C50)->hardMissionId;
             entry = MissionManager::Instance()->field_0x30.fn_8016C3D8(mission);
         }
 

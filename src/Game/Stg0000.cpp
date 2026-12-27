@@ -1,29 +1,14 @@
-/* Stage callbacks that the stage table (Game/fn_80176BE4.cpp) points to. Definitions are in reverse
- * address order (deferred inlining emits functions last-defined first). */
+/* The own functions of stage 0, "Practice" (see StageInfo::initialize). The file name is inferred:
+ * the North American Xbox release calls the stage stg0000 in the messages of these functions, and
+ * it links the functions of each stage one after the other, in the order of the stages' numbers
+ * (0x2366E0 to 0x236A7F), so every stage has a file of its own. Definitions are in reverse address
+ * order (deferred inlining emits functions last-defined first). */
 #include "Game/EffectLauncher.h"
 #include "Game/CharacterResourceManager.h"
-#include "Game/UnkObject_800B74B4.h"
-
-extern "C" {
-
-bool fn_8016AA88(void) {
-    return true;
-}
-
-bool fn_8016AA80(void) {
-    return true;
-}
-
-bool fn_8016AA78(void) {
-    return true;
-}
-
-bool fn_8016AA70(void) {
-    return true;
-}
+#include "Game/StageInfoTable.h"
 
 /* Precondition: CharacterResourceManagerSingleton::Instance() must return a non-null manager. */
-bool fn_8016AA30(void) {
+bool OnPracticeStageInitialize() {
     CharacterResourceManagerSingleton::Instance()->AddRef(
         CharacterResourceManager::KIND_SUPER_SHADOW);
     LoadEffectLauncher(EFFECT_LAUNCHER_SUPER_SHADOW);
@@ -31,21 +16,19 @@ bool fn_8016AA30(void) {
     return true;
 }
 
-bool fn_8016AA28(void) {
+bool OnPracticeStageResume() {
     return true;
 }
 
-bool fn_8016AA20(void) {
+bool OnPracticeStageStartOver() {
     return true;
 }
 
 /* Precondition: CharacterResourceManagerSingleton::Instance() must return a non-null manager. */
-bool fn_8016A9E0(void) {
+bool OnPracticeStageFinish() {
     CharacterResourceManagerSingleton::Instance()->Release(
         CharacterResourceManager::KIND_SUPER_SHADOW);
     ReleaseEffectLauncher(EFFECT_LAUNCHER_SUPER_SHADOW);
     CharacterResourceManagerSingleton::Instance()->Release(CharacterResourceManager::KIND_ESHADOW);
     return true;
 }
-
-} // extern "C"

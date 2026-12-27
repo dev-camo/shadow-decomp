@@ -72,7 +72,7 @@
 #include "Game/TOneFileAsyncManager.h"
 #include "Game/UnkObject_8001C5C8.h"
 #include "Game/UnkObject_80051734.h"
-#include "Game/UnkObject_800B74B4.h"
+#include "Game/StageInfoTable.h"
 #include "Game/UnkObject_800BB74C.h"
 #include "Game/UnkObject_800C18AC.h"
 #include "Game/UnkObject_801E29CC.h"
@@ -216,7 +216,7 @@ extern "C" void CreateSingletons(void) {
     Singleton<SaveMessageManager, CreateStatic<SaveMessageManager> >::Instance();
     SetManager::Instance();
     StageActionManager::Instance();
-    UnkObject_800B74B4::Instance();
+    StageInfoTable::Instance();
     StageStatus::Instance();
     UnkManager_80178678::Instance();
     UnkObject_801723E0::Instance();

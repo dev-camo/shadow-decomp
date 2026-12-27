@@ -40,12 +40,12 @@ class UnkFrameEffectPool_803284B4 {
  * original class, which is unknown. */
 CHECK_SIZEOF(UnkFrameEffectPool_803284B4, 0x1);
 
-/* Stage-table callbacks (see UnkObject_800B74B4.h; names and return type inferred). The five
- * records are "PrisonIsland" (callbacks at 0x804C4D44 in USA (GUPE8P)), "Space" (0x804C5064),
- * "ARKPast2" (0x804C50B4), "DoomsBase1" (0x804C5154) and "EggmansBase" (0x804C51A4). Each record
- * holds four callbacks (m_initialize, m_resume, m_startOver and m_finish) from the highest address
- * to the lowest; each returns true. Nothing ties these functions to the class above except their
- * addresses; they may belong to separate stage files. */
+/* Stage-table callbacks (see StageInfoTable.h; names and return type inferred). The five records
+ * are "PrisonIsland" (callbacks at 0x804C4D44 in USA (GUPE8P)), "Space" (0x804C5064), "ARKPast2"
+ * (0x804C50B4), "DoomsBase1" (0x804C5154) and "EggmansBase" (0x804C51A4). Each record holds four
+ * callbacks (initialize, resume, startOver and finish) from the highest address to the lowest; each
+ * returns true. Nothing ties these functions to the class above except their addresses; they may
+ * belong to separate stage files. */
 /* PrisonIsland */
 bool OnPrisonIslandStageFinish();
 bool OnPrisonIslandStageStartOver();

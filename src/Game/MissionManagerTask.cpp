@@ -7,7 +7,7 @@
 #include "Game/GameState.h"
 #include "Game/MissionManager.h"
 #include "Game/StageActionManager.h"
-#include "Game/UnkObject_800B74B4.h"
+#include "Game/StageInfoTable.h"
 #include "Game/NpcManage.h"
 #include <vector>
 
@@ -37,10 +37,10 @@ void MissionManager::Initialize(Task *parent, int stageIndex) {
 
     if (g_gameState.sequence.isHardMode) {
         field_0x8[MISSION_NORMAL] = field_0x30.fn_8016B384(
-            UnkObject_800B74B4::Instance()->GetRecord(stageIndex)->field_0x40, MISSION_NORMAL);
+            StageInfoTable::Instance()->GetRecord(stageIndex)->hardMissionId, MISSION_NORMAL);
     } else {
         for (int i = 0; i < 3; i++) {
-            s32 id = UnkObject_800B74B4::Instance()->GetMission(field_0x4, i);
+            s32 id = StageInfoTable::Instance()->GetMissionId(field_0x4, i);
             field_0x8[i] = field_0x30.fn_8016B384(id, i);
         }
     }

@@ -4,7 +4,7 @@
 #include "Game/folderStoryRoute.h"
 #include <cstdio>
 #include "Game/GameState.h"
-#include "Game/UnkObject_800B74B4.h"
+#include "Game/StageInfoTable.h"
 #include "Game/UnkObject_800BB74C.h"
 
 using Chao::CSD::CNode;
@@ -156,11 +156,11 @@ void folderStoryRoute::fn_800BB7A4() {
 }
 
 /* Colours the line nodes that the "StoryRoute" scene has: 0x5499DBC0 on the four corners when the
- * byte at 0x0 of the line's part of its record is non-zero or, for a line to a boss, when its
- * bit is set, otherwise 0x96969680. Then, for the object's used record numbers (field_0x4)
- * that are 0x1B or below, takes field_0x0 of the word's record in the constant table and, from
- * the second such word on, colours the node "line%3d-%3d", named by that value of the previous
- * such word and of this one, 0xFFFFFFC0 when the scene has it. */
+ * byte at 0x0 of the line's part of its record is non-zero or, for a line to a boss, when its bit
+ * is set, otherwise 0x96969680. Then, for the object's used record numbers (field_0x4) that are
+ * 0x1B or below, takes the stage's number (StageInfo::stageId) and, from the second one on, colours
+ * the node "line%3d-%3d", named by the numbers of the previous stage and of this one, 0xFFFFFFC0
+ * when the scene has it. */
 void folderStoryRoute::fn_800BB3B4() {
     /* Constants of the function (inferred, as in fn_800BB7A4). */
     static const u32 lit = 0x5499DBC0;
@@ -211,7 +211,7 @@ void folderStoryRoute::fn_800BB3B4() {
             continue;
         }
 
-        int stage = UnkObject_800B74B4::Instance()->GetRecord(number)->field_0x0;
+        int stage = StageInfoTable::Instance()->GetRecord(number)->stageId;
 
         if (previous != -1) {
             char name[0x18];
@@ -232,41 +232,40 @@ void folderStoryRoute::fn_800BB3B4() {
     }
 }
 
-/* Places the three markers of the "SRIcons" scene. For each of the three entries of the record at
- * index g_gameState.currentStage.stageIndex of the stage table: when
- * g_gameState.currentStage.stageId is 600 or more it hides the entry's icon and shadow nodes.
- * Otherwise it takes the record that the entry's first word numbers and, when bit 0x1 of that
- * record's field_0x8 is set, the record that the same entry of that record numbers; then it moves
- * the icon node to the node named by the record's field_0x0 as four digits, and the shadow node 2
- * further in both directions, when the scene has that node.
+/* Places the three markers of the "SRIcons" scene, one for each mission of the current stage. When
+ * g_gameState.currentStage.stageId is 600 or more it hides the icon and shadow nodes. Otherwise it
+ * takes the stage that follows after the mission (StageMission::nextStage) and, when that is a
+ * boss's stage, the one that follows after the same mission there; then it moves the icon node to
+ * the node named by that stage's number in four digits, and the shadow node 2 further in both
+ * directions, when the scene has that node.
  *
- * Neither lookup checks its index, and nothing here ties field_0x0 to the record that field_0x4
- * selects. In the table, the entries' first words are record indices in the records at indices 5
- * to 34 and -2 in the others (indices 0 to 4 and 35 to 58: stages 0 to 3 and 5, 610 to 618, 710
- * and 800 and up). Starting from the records of stages below 600 among indices 5 to 34, both
- * lookups stay within the table's 0x3B records; for the records at indices 0 to 4 the first
+ * Neither lookup checks its index, and nothing here ties currentStage.stageId to the record that
+ * currentStage.stageIndex selects. In the table, nextStage is the index of a record in the records
+ * at indices 5 to 34 and -2 in the others (indices 0 to 4 and 35 to 58: stages 0 to 3 and 5, 610 to
+ * 618, 710 and 800 and up). Starting from the records of stages below 600 among indices 5 to 34,
+ * both lookups stay within the table's 0x3B records; for the records at indices 0 to 4 the first
  * lookup would take index -2. */
 void folderStoryRoute::fn_800BAF94() {
     int current = g_gameState.currentStage.stageIndex;
 
 #ifndef SHADOW_MATCHING
-    const int tableSize = static_cast<int>(sizeof(UnkObject_800B74B4::s_records) /
-                                           sizeof(UnkObject_800B74B4::s_records[0]));
+    const int tableSize =
+        static_cast<int>(sizeof(StageInfoTable::s_records) / sizeof(StageInfoTable::s_records[0]));
     if (current < 0 || current >= tableSize) {
         return;
     }
 #endif
-    const UnkRecord_80176C3C *record = UnkObject_800B74B4::Instance()->GetRecord(current);
+    const StageInfo *record = StageInfoTable::Instance()->GetRecord(current);
 
     for (int i = 0; i < 3; i++) {
-        int next = record->field_0x1C[i][0];
+        int next = record->missions[i].nextStage;
 
         //! @bug The original takes the address of record next before the >= 600 check, even when
         //! next is -2 (at indices 0 to 4 and 35 to 58 of the table), which forms a pointer before
         //! the table. Builds without SHADOW_MATCHING take it only on the < 600 branch and check
         //! the indices.
 #ifdef SHADOW_MATCHING
-        const UnkRecord_80176C3C *target = UnkObject_800B74B4::Instance()->GetRecord(next);
+        const StageInfo *target = StageInfoTable::Instance()->GetRecord(next);
 #endif
 
         if (g_gameState.currentStage.stageId >= 600) {
@@ -278,19 +277,18 @@ void folderStoryRoute::fn_800BAF94() {
             node->SetHidden(1);
         } else {
 #ifdef SHADOW_MATCHING
-            if (target->field_0x8 & 1) {
-                next = target->field_0x1C[i][0];
-                target = UnkObject_800B74B4::Instance()->GetRecord(next);
+            if (target->flags & StageInfo::FLAG_BOSS) {
+                next = target->missions[i].nextStage;
+                target = StageInfoTable::Instance()->GetRecord(next);
             }
 #else
-            const UnkRecord_80176C3C *target = (next >= 0 && next < tableSize)
-                                                   ? UnkObject_800B74B4::Instance()->GetRecord(next)
-                                                   : 0;
+            const StageInfo *target =
+                (next >= 0 && next < tableSize) ? StageInfoTable::Instance()->GetRecord(next) : 0;
 
-            if (target != 0 && (target->field_0x8 & 1)) {
-                next = target->field_0x1C[i][0];
+            if (target != 0 && (target->flags & StageInfo::FLAG_BOSS)) {
+                next = target->missions[i].nextStage;
                 target = (next >= 0 && next < tableSize)
-                             ? UnkObject_800B74B4::Instance()->GetRecord(next)
+                             ? StageInfoTable::Instance()->GetRecord(next)
                              : 0;
             }
 #endif
@@ -298,7 +296,7 @@ void folderStoryRoute::fn_800BAF94() {
             if (target != 0) {
                 char name[0x18];
 
-                sprintf(name, "%04d", static_cast<int>(target->field_0x0));
+                sprintf(name, "%04d", static_cast<int>(target->stageId));
 
                 RCPtr<CNode> place = m_icons.fn_8003CBEC()->GetNode(name);
 
