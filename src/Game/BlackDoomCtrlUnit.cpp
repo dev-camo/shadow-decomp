@@ -30,7 +30,7 @@
 #include "Game/ResourceManager.h"
 #include "Game/AudioManager.h"
 #include "Game/Random.h"
-#include "Game/UnkWorld_80021B08.h"
+#include "Game/CharaColliManager.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
 #include "rw/rpworld.h"
@@ -43,6 +43,7 @@ using Sonicteam::System::Geometry::Line;
 using SonicteamUSA::System::CharaColli::AttackCallbackParam;
 using SonicteamUSA::System::CharaColli::CharaColliAttack;
 using SonicteamUSA::System::CharaColli::CharaColliBase;
+using SonicteamUSA::System::CharaColli::CharaColliManager;
 using SonicteamUSA::System::Collision::CollisionResultList;
 
 BlackDoomCtrlUnit_GetStatus::BlackDoomCtrlUnit_GetStatus(BlackDoomVarParam *param)
@@ -131,7 +132,7 @@ BlackDoomCtrlUnit_AttackCallback::BlackDoomCtrlUnit_AttackCallback(BlackDoomVarP
          it != m_blackDoomParam->field_0x54->m_probes.End(); it++, index++) {
         if (index == 0) {
             boost::weak_ptr<CharaColliAttack> attackWeak =
-                WorldSingleton::Instance()->fn_800C42D0(*it);
+                CharaColliManagerSingleton::Instance()->fn_800C42D0(*it);
             boost::shared_ptr<CharaColliAttack> attack = attackWeak.lock();
             attack->field_0x10 = GetHitBeforeCallback();
             attack->field_0x1C = GetDamageCallback();
@@ -486,13 +487,13 @@ bool BlackDoomCtrlUnit_Disk::Update(float arg) {
 
     Vector3 player(m_matrix.Inverse().TransformPoint(m_blackDoomParam->m_playerPosition));
     if (player.Length() < m_radius && std::fabs(player.x) < 10.0f) {
-        UnkWorld_80021B08 *world = WorldSingleton::Instance();
+        CharaColliManager *manager = CharaColliManagerSingleton::Instance();
         AudioManager::Instance()->Play(0x8034, &m_position, 0, SE_OPTION_POSITION);
-        m_probe = world->fn_800C7EA8(m_blackDoomParam->m_playerPosition, 10.0f, 0, 4, 0, g_noOwner,
-                                     g_zeroVector);
+        m_probe = manager->fn_800C7EA8(m_blackDoomParam->m_playerPosition, 10.0f, 0, 4, 0,
+                                       g_noOwner, g_zeroVector);
         if (m_probe) {
             m_probe->SetField0x2C(1);
-            boost::weak_ptr<CharaColliAttack> attackWeak(world->fn_800C4374(m_probe));
+            boost::weak_ptr<CharaColliAttack> attackWeak(manager->fn_800C4374(m_probe));
             boost::shared_ptr<CharaColliAttack> attack = attackWeak.lock();
             if (attack) {
                 attack->field_0x34 = 1.0f;
@@ -549,12 +550,12 @@ BlackDoomCtrlUnit_Meteor::BlackDoomCtrlUnit_Meteor(BlackDoomVarParam *param,
         effect->SetTimeScaleSource(&g_gameState.frameTime.character.scale);
     }
 
-    UnkWorld_80021B08 *world = WorldSingleton::Instance();
-    m_probe = world->fn_800C7EA8(m_position, 8.0f, 0, 4, 0, g_noOwner, g_zeroVector);
+    CharaColliManager *manager = CharaColliManagerSingleton::Instance();
+    m_probe = manager->fn_800C7EA8(m_position, 8.0f, 0, 4, 0, g_noOwner, g_zeroVector);
     if (m_probe) {
         m_probe->SetField0x2C(1);
         m_probe->SetPosition(m_position);
-        boost::weak_ptr<CharaColliAttack> attackWeak(world->fn_800C4374(m_probe));
+        boost::weak_ptr<CharaColliAttack> attackWeak(manager->fn_800C4374(m_probe));
         boost::shared_ptr<CharaColliAttack> attack = attackWeak.lock();
         if (attack) {
             attack->field_0x34 = 1.0f;
@@ -738,13 +739,13 @@ bool BlackDoomCtrlUnit_Boomerang::Update(float arg) {
                                    0, 3);
     Vector3 offset(m_blackDoomParam->m_playerPosition - m_position);
     if (offset.Length() < m_radius && std::fabs(offset.y) < 10.0f) {
-        UnkWorld_80021B08 *world = WorldSingleton::Instance();
+        CharaColliManager *manager = CharaColliManagerSingleton::Instance();
         AudioManager::Instance()->Play(0x803A, &m_position, 0, SE_OPTION_POSITION);
-        m_probe = world->fn_800C7EA8(m_blackDoomParam->m_playerPosition, 10.0f, 0, 4, 0, g_noOwner,
-                                     g_zeroVector);
+        m_probe = manager->fn_800C7EA8(m_blackDoomParam->m_playerPosition, 10.0f, 0, 4, 0,
+                                       g_noOwner, g_zeroVector);
         if (m_probe) {
             m_probe->SetField0x2C(1);
-            boost::weak_ptr<CharaColliAttack> attackWeak(world->fn_800C4374(m_probe));
+            boost::weak_ptr<CharaColliAttack> attackWeak(manager->fn_800C4374(m_probe));
             boost::shared_ptr<CharaColliAttack> attack = attackWeak.lock();
             if (attack) {
                 attack->field_0x34 = 1.0f;

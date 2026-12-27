@@ -14,7 +14,7 @@
 #include "Game/fn_80169BB0.h"
 #include "Game/ResourceManager.h"
 #include "Game/GadgetData.h"
-#include "Game/UnkWorld_80021B08.h"
+#include "Game/CharaColliManager.h"
 #include "Game/ResourceRequest.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/TaskManager.h"
@@ -24,6 +24,7 @@
 
 using SonicteamUSA::System::CharaColli::AttackCallbackParam;
 using SonicteamUSA::System::CharaColli::CharaColliAttack;
+using SonicteamUSA::System::CharaColli::CharaColliManager;
 
 const char *GunBuilding::s_name = "GunBuilding";
 
@@ -42,11 +43,11 @@ GunBuilding::GunBuilding(Task *parent, SetAdapter *owner) : Gadget(parent, owner
     Vector3 position = matrix * Vector3(60.0f, 55.0f, 0.0f);
     fn_800CCE38(m_target.get(), position);
 
-    UnkWorld_80021B08 *world = WorldSingleton::Instance();
-    m_probe = world->fn_800C7EA8(position, 10.0f, 0x200, 10, 0, m_charInfo, g_zeroVector);
-    boost::weak_ptr<CharaColliAttack> attackWeak = world->fn_800C4374(m_probe);
-    world->fn_800C423C(attackWeak, 1,
-                       AttackCallback(boost::bind(&GunBuilding::OnAttack, this, _1)));
+    CharaColliManager *manager = CharaColliManagerSingleton::Instance();
+    m_probe = manager->fn_800C7EA8(position, 10.0f, 0x200, 10, 0, m_charInfo, g_zeroVector);
+    boost::weak_ptr<CharaColliAttack> attackWeak = manager->fn_800C4374(m_probe);
+    manager->fn_800C423C(attackWeak, 1,
+                         AttackCallback(boost::bind(&GunBuilding::OnAttack, this, _1)));
 
     UpdateModelMatrix();
     m_state = 0;

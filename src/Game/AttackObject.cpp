@@ -14,7 +14,7 @@
 #include "Game/CharInfo.h"
 #include "Game/GameState.h"
 #include "Game/UnkWorldProbe_80021FE4.h"
-#include "Game/UnkWorld_80021B08.h"
+#include "Game/CharaColliManager.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
@@ -37,13 +37,13 @@ AttackObject::AttackObject(const AttackObjectParams &params) : m_params(params) 
     field_0x74 = 0;
 
     if (m_params.field_0x4 != 0) {
-        m_probe = WorldSingleton::Instance()->fn_800C86A8(m_params.field_0x4, m_position,
-                                                          m_rotation, m_params.rotateOrder,
-                                                          m_params.field_0xC, 0, g_noOwner);
+        m_probe = CharaColliManagerSingleton::Instance()->fn_800C86A8(
+            m_params.field_0x4, m_position, m_rotation, m_params.rotateOrder, m_params.field_0xC, 0,
+            g_noOwner);
 
         if (m_probe) {
             boost::weak_ptr<CharaColliAttack> attackWeak =
-                WorldSingleton::Instance()->fn_800C4374(m_probe);
+                CharaColliManagerSingleton::Instance()->fn_800C4374(m_probe);
 
             if (boost::shared_ptr<CharaColliAttack> attack = attackWeak.lock()) {
                 attack->fn_80054DD0(
@@ -67,7 +67,7 @@ AttackObject::~AttackObject() {
 
 void AttackObject::fn_80198F24() {
     if (m_probe) {
-        WorldSingleton::Instance()->fn_800C78B0(&m_probe);
+        CharaColliManagerSingleton::Instance()->fn_800C78B0(&m_probe);
     }
 }
 

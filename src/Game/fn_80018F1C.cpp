@@ -9,7 +9,7 @@
 #include "Game/SharedConstants.h"
 #include <cmath>
 #include <cstring>
-#include "Game/UnkWorld_80021B08.h"
+#include "Game/CharaColliManager.h"
 /* Matching workaround: no function of this file uses the next four headers. The file's .sbss has
  * the static pointers of their singletons, in the reverse of this order (USA
  * 0x805EE014-0x805EE024), and the flag of the sound manager's static object (0x805EE010), whose

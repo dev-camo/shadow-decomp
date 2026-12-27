@@ -1428,7 +1428,7 @@ Game/CharaColliGeneralCharInfo.cpp:
 	.data       start:0x805230F0 end:0x805231C0
 	.sdata      start:0x805E5318 end:0x805E5338
 
-Game/fn_800C3ED4.cpp:
+Game/CharaColliManager.cpp:
 	.text       start:0x800C4280 end:0x800C9460
 	.rodata     start:0x804B6648 end:0x804B6CD0
 	.data       start:0x805231C0 end:0x80523280

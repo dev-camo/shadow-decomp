@@ -20,7 +20,7 @@
 #include "Game/ResourceManager.h"
 #include "Game/GadgetData.h"
 #include "Game/AudioManager.h"
-#include "Game/UnkWorld_80021B08.h"
+#include "Game/CharaColliManager.h"
 #include "Game/RpAtomicMCC.h"
 #include "Game/ResourceRequest.h"
 #include "Game/fn_8040_vector_types.h"
@@ -49,7 +49,7 @@ SetDoor::SetDoor(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
 
 SetDoor::~SetDoor() {
     if (m_probe.get() != 0) {
-        WorldSingleton::Instance()->fn_800C78B0(&m_probe);
+        CharaColliManagerSingleton::Instance()->fn_800C78B0(&m_probe);
     }
 }
 
@@ -72,8 +72,8 @@ void SetDoor::Init() {
     Vector3 center(m_params.x, m_params.y + m_params.height, m_params.z);
     Vector3 size(m_params.width, m_params.height, m_params.depth);
 
-    m_probe = WorldSingleton::Instance()->fn_800C7C34(m_charInfo, size, 0x40000, 10, 0, center,
-                                                      g_zeroRotation, ROTATE_ORDER_XYZ);
+    m_probe = CharaColliManagerSingleton::Instance()->fn_800C7C34(
+        m_charInfo, size, 0x40000, 10, 0, center, g_zeroRotation, ROTATE_ORDER_XYZ);
     ReadOwner(m_owner);
     UpdateModelMatrix();
 }
@@ -438,8 +438,8 @@ void SetMorphDoor::Init() {
     Vector3 center(m_params.x, m_params.y + m_params.height, m_params.z);
     Vector3 size(m_params.width, m_params.height, m_params.depth);
 
-    m_probe = WorldSingleton::Instance()->fn_800C7C34(m_charInfo, size, 0x40000, 10, 0, center,
-                                                      g_zeroRotation, ROTATE_ORDER_XYZ);
+    m_probe = CharaColliManagerSingleton::Instance()->fn_800C7C34(
+        m_charInfo, size, 0x40000, 10, 0, center, g_zeroRotation, ROTATE_ORDER_XYZ);
     ReadOwner(m_owner);
     UpdateModelMatrix();
 }

@@ -36,7 +36,7 @@
 #include "Game/UnkFollowerManager_80099954.h"
 #include "Game/GameState.h"
 #include "Game/GadgetCharCollision.h"
-#include "Game/UnkWorld_80021B08.h"
+#include "Game/CharaColliManager.h"
 #include "Game/ResourceManager.h"
 #include "Game/GadgetData.h"
 #include "Game/AudioLoopHandle.h"
@@ -204,8 +204,9 @@ Coaster::Coaster(Task *parent, SetAdapter *owner)
     BuildMatrices();
 
     {
-        boost::shared_ptr<CharaColliBase> probe = WorldSingleton::Instance()->fn_800C7EA8(
-            m_position, s_probeRadius, 0x100, 10, 0, g_noOwner, g_zeroVector);
+        boost::shared_ptr<CharaColliBase> probe =
+            CharaColliManagerSingleton::Instance()->fn_800C7EA8(m_position, s_probeRadius, 0x100,
+                                                                10, 0, g_noOwner, g_zeroVector);
 
         m_charCollision = CreateGadgetCharCollision(probe);
         m_charCollision->m_collisionCallback =

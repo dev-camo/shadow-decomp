@@ -15,7 +15,7 @@
 #include "Game/UnkParams_80051D10.h"
 #include "Game/UnkSingleton_8000DCC0.h"
 #include "Game/AudioManager.h"
-#include "Game/UnkWorld_80021B08.h"
+#include "Game/CharaColliManager.h"
 #include "Game/UnkWorldProbe_80021FE4.h"
 #include "Game/ResourceRequest.h"
 #include "Game/MotionControl.h"
@@ -58,9 +58,10 @@ SetWatchCamera::SetWatchCamera(Task *parent, SetAdapter *owner) : Gadget(parent,
          * constructor (0x800091EC). */
         Vector3 halfExtents = Vector3(0.0f, 0.0f, 0.0f);
 
-        boost::shared_ptr<CharaColliBase> probe = WorldSingleton::Instance()->fn_800C7D04(
-            m_charInfo->m_position, halfExtents, m_charInfo->m_rotation, ROTATE_ORDER_ZXY, 0x40100,
-            10, 0, g_noOwner, g_zeroVector, g_zeroRotation, ROTATE_ORDER_XYZ);
+        boost::shared_ptr<CharaColliBase> probe =
+            CharaColliManagerSingleton::Instance()->fn_800C7D04(
+                m_charInfo->m_position, halfExtents, m_charInfo->m_rotation, ROTATE_ORDER_ZXY,
+                0x40100, 10, 0, g_noOwner, g_zeroVector, g_zeroRotation, ROTATE_ORDER_XYZ);
 
         m_charCollision = CreateGadgetCharCollision(probe);
         m_charCollision->m_collisionCallback =

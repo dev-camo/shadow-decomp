@@ -17,7 +17,7 @@
 #include "Game/AudioManager.h"
 #include "Game/NearZero.h"
 #include "Game/UnkWorldProbe_80021FE4.h"
-#include "Game/UnkWorld_80021B08.h"
+#include "Game/CharaColliManager.h"
 #include "Game/VehicleEffect.h"
 #include "Game/VehicleResource.h"
 #include "Game/fn_80169BB0.h"
@@ -30,6 +30,7 @@
 
 using SonicteamUSA::System::CharaColli::AttackCallbackParam;
 using SonicteamUSA::System::CharaColli::CharaColliBase;
+using SonicteamUSA::System::CharaColli::CharaColliManager;
 using SonicteamUSA::System::Collision::CollisionResultList;
 
 namespace Vehicle {
@@ -112,15 +113,15 @@ void BirdBase::OnCommand(CharCommand *command) {
 }
 
 void BirdBase::fn_801B6348(UnkHitArgs_801B6348 &args) {
-    UnkWorld_80021B08 *world = WorldSingleton::Instance();
+    CharaColliManager *manager = CharaColliManagerSingleton::Instance();
     UnkProbeHit_8001E9BC *hit = args.m_result->GetHit();
     Vector3 normal(hit->GetNormal());
     Vector3 point(hit->GetPoint());
 
-    if (m_attackColli.get() != 0 && world->fn_800C3ED4(args.m_result)) {
+    if (m_attackColli.get() != 0 && manager->fn_800C3ED4(args.m_result)) {
         /* The payload is the hit's normal, which OnHitBefore and OnHitAfter read from
          * AttackCallbackParam::field_0x58 while this call runs. */
-        world->fn_800C40C4(m_attackColli, args.m_result, &normal);
+        manager->fn_800C40C4(m_attackColli, args.m_result, &normal);
     } else {
         ApplyImpactDamage(m_params->impactDamageScale, &point, &normal);
     }
@@ -224,9 +225,9 @@ void BirdBase::fn_801B62C4(const boost::weak_ptr<CharInfo> &character) {
     m_flags.Set(FLAG_LIMIT_ANGLES);
     m_flags.Set(FLAG_WORLD_COLLISION);
 
-    UnkWorld_80021B08 *world = WorldSingleton::Instance();
+    CharaColliManager *manager = CharaColliManagerSingleton::Instance();
     boost::shared_ptr<CharaColliBase> probe;
-    probe = world->fn_800C7DEC(GetSelf(), m_params->bodyRadius, 0, 1, 0, g_zeroVector);
+    probe = manager->fn_800C7DEC(GetSelf(), m_params->bodyRadius, 0, 1, 0, g_zeroVector);
     m_vehicleAttack.fn_801B4DAC(probe);
     m_vehicleAttack.fn_801B4D18(boost::bind(&BirdBase::OnDamage, this, _1));
 }
@@ -719,7 +720,7 @@ void BirdBase::UpdateRotation(float dt) {
 }
 
 void BirdBase::CheckNoInput() {
-    UnkWorld_80021B08 *world = WorldSingleton::Instance();
+    CharaColliManager *manager = CharaColliManagerSingleton::Instance();
     boost::shared_ptr<CharaColliBase> probe = m_vehicleAttack.fn_801B4D84();
 
     m_flags.Reset(FLAG_NO_INPUT);
@@ -729,7 +730,7 @@ void BirdBase::CheckNoInput() {
             for (UnkProbeIterator_80027374 iterator = hits->Begin(); iterator != hits->End();
                  iterator++) {
                 boost::weak_ptr<CharaColliBase> target = iterator.node->GetTarget();
-                boost::shared_ptr<CharInfo> charInfo = world->fn_800C4568(target).lock();
+                boost::shared_ptr<CharInfo> charInfo = manager->fn_800C4568(target).lock();
                 if (charInfo) {
                     /* SetCollision kind 10 ("NoInput") blocks steering input. */
                     switch (charInfo->GetId()) {

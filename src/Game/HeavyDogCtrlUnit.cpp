@@ -42,7 +42,7 @@
 #include "Game/UnkRegistry_8010A458.h"
 #include "Game/ResourceManager.h"
 #include "Game/AudioManager.h"
-#include "Game/UnkWorld_80021B08.h"
+#include "Game/CharaColliManager.h"
 #include "Game/UnkWorldProbe_80021FE4.h"
 #include "boost/bind.hpp"
 #include "boost/shared_ptr.hpp"
@@ -57,6 +57,7 @@ using SonicteamUSA::System::CharaColli::AttackCallbackParam;
 using SonicteamUSA::System::CharaColli::CharaColliAttack;
 using SonicteamUSA::System::CharaColli::CharaColliBase;
 using SonicteamUSA::System::CharaColli::CharaColliBaseCharInfo;
+using SonicteamUSA::System::CharaColli::CharaColliManager;
 
 #include "Game/UnkRangeDesc_80037668.h"
 #include "Game/UnkSphere_80035CEC.h"
@@ -163,7 +164,7 @@ HeavyDogCtrlUnit_AttackCallback::HeavyDogCtrlUnit_AttackCallback(HeavyDogVarPara
          it != m_heavyDogParam->field_0x54->m_probes.End(); it++, index++) {
         if (index == probe) {
             boost::weak_ptr<CharaColliAttack> attackWeak =
-                WorldSingleton::Instance()->fn_800C42D0(*it);
+                CharaColliManagerSingleton::Instance()->fn_800C42D0(*it);
             boost::shared_ptr<CharaColliAttack> attack = attackWeak.lock();
             attack->field_0x10 = GetHitBeforeCallback();
             attack->field_0x1C = GetDamageCallback();
@@ -331,15 +332,15 @@ HeavyDogCtrlUnit_RocketLauncher::HeavyDogCtrlUnit_RocketLauncher(HeavyDogVarPara
 
     if (m_heavyDogParam->m_charInfo && m_heavyDogParam->field_0x3C != 0) {
         if (m_heavyDogParam->field_0x13C != lbl_805F7558) {
-            UnkWorld_80021B08 *world = WorldSingleton::Instance();
+            CharaColliManager *manager = CharaColliManagerSingleton::Instance();
             UnkSphere_80035CEC sphere(Vector3(0.0f, 0.0f, 0.0f), 10.0f);
             /* One range and the terminating entry. */
             UnkRangeDesc_80037668 ranges[2] = {{{0, &sphere}, 0x100000, m_node}};
-            m_probe = world->fn_800C7F7C(m_heavyDogParam->m_charInfo, ranges,
-                                         m_heavyDogParam->field_0x3C, 4, 0);
+            m_probe = manager->fn_800C7F7C(m_heavyDogParam->m_charInfo, ranges,
+                                           m_heavyDogParam->field_0x3C, 4, 0);
             if (m_probe) {
                 m_probe->SetField0x2C(1);
-                boost::weak_ptr<CharaColliAttack> attackWeak(world->fn_800C4374(m_probe));
+                boost::weak_ptr<CharaColliAttack> attackWeak(manager->fn_800C4374(m_probe));
                 boost::shared_ptr<CharaColliAttack> attack = attackWeak.lock();
                 if (attack) {
                     attack->field_0x54 = 0;
@@ -814,12 +815,12 @@ bool HeavyDogCtrlUnit_Barrier::Update(float arg) {
     float height = std::fabs(offset.y);
     offset.y = 0.0f;
     if (offset.Length() < m_radius && height < 0.5f * m_heavyDogParam->m_params.field_0x60) {
-        UnkWorld_80021B08 *world = WorldSingleton::Instance();
-        m_probe = world->fn_800C7EA8(m_heavyDogParam->field_0x194, 10.0f, 0, 4, 0, g_noOwner,
-                                     g_zeroVector);
+        CharaColliManager *manager = CharaColliManagerSingleton::Instance();
+        m_probe = manager->fn_800C7EA8(m_heavyDogParam->field_0x194, 10.0f, 0, 4, 0, g_noOwner,
+                                       g_zeroVector);
         if (m_probe) {
             m_probe->SetField0x2C(1);
-            boost::weak_ptr<CharaColliAttack> attackWeak(world->fn_800C4374(m_probe));
+            boost::weak_ptr<CharaColliAttack> attackWeak(manager->fn_800C4374(m_probe));
             boost::shared_ptr<CharaColliAttack> attack = attackWeak.lock();
             if (attack) {
                 attack->field_0x34 = 1.0f;

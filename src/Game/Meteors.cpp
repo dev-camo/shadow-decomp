@@ -29,7 +29,7 @@
 #include "Game/GadgetData.h"
 #include "Game/AudioManager.h"
 #include "Game/NearZero.h"
-#include "Game/UnkWorld_80021B08.h"
+#include "Game/CharaColliManager.h"
 #include "Game/UnkWorldProbe_80021FE4.h"
 #include "Game/ResourceRequest.h"
 #include "Game/fn_8040_vector_types.h"

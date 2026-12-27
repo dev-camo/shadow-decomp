@@ -23,7 +23,7 @@
 #include "Game/ResourceManager.h"
 #include "Game/UnkResult_80051B58.h"
 #include "Game/AudioManager.h"
-#include "Game/UnkWorld_80021B08.h"
+#include "Game/CharaColliManager.h"
 #include "Game/VehicleTask.h"
 #include "Game/WeaponItem.h"
 #include "Game/ScatteringWeapon.h"
@@ -89,7 +89,8 @@ void BatteryArmy::fn_801B634C() {
 
 void BatteryArmy::SetUpAttack() {
     boost::shared_ptr<CharaColliBase> probe = fn_801B6380();
-    boost::weak_ptr<CharaColliAttack> attackRef = WorldSingleton::Instance()->fn_800C4374(probe);
+    boost::weak_ptr<CharaColliAttack> attackRef =
+        CharaColliManagerSingleton::Instance()->fn_800C4374(probe);
 
     if (boost::shared_ptr<CharaColliAttack> attack = attackRef.lock()) {
         attack->field_0x54 = 0;

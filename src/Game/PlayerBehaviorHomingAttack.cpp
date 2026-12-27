@@ -14,7 +14,7 @@
 #include "Game/PlayerMotion.h"
 #include "Game/SoundBase.h"
 #include "Game/Target.h"
-#include "Game/UnkWorld_80021B08.h"
+#include "Game/CharaColliManager.h"
 #include "Game/fn_802285A0.h"
 #include "boost/bind.hpp"
 #include <cmath>
@@ -168,9 +168,7 @@ void HomingAttack::TurnToTarget(float dt) {
 }
 
 void HomingAttack::OnCollision(CollisionEventArgs &args) {
-    if (!Sonicteam::System::Singleton<
-             UnkWorld_80021B08, Sonicteam::System::CreateStatic<UnkWorld_80021B08> >::Instance()
-             ->fn_800C3ED4(args.result)) {
+    if (!CharaColliManagerSingleton::Instance()->fn_800C3ED4(args.result)) {
         if (m_mode == MODE_ATTACK) {
             m_mode = MODE_FALL;
         }

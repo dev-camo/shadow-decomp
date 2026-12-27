@@ -8,7 +8,7 @@
 #include "Game/GadgetTypeInfo.h"
 #include "Game/MetersToUnits.h"
 #include "Game/AudioManager.h"
-#include "Game/UnkWorld_80021B08.h"
+#include "Game/CharaColliManager.h"
 #include "Game/UnkWorldProbe_80021FE4.h"
 #include "Game/ResourceRequest.h"
 #include "Game/fn_800EDA3C.h"
@@ -59,8 +59,9 @@ void BombServer::UpdateBody(float dt) {
         if (hits != 0) {
             for (UnkProbeIterator_80027374 iterator(hits->Begin()); iterator != hits->End();
                  iterator++) {
-                boost::shared_ptr<CharInfo> charInfo =
-                    WorldSingleton::Instance()->fn_800C4568(iterator.node->GetTarget()).lock();
+                boost::shared_ptr<CharInfo> charInfo = CharaColliManagerSingleton::Instance()
+                                                           ->fn_800C4568(iterator.node->GetTarget())
+                                                           .lock();
 
                 if (charInfo.get() != 0) {
                     if (charInfo->IsPlayerOrNpc()) {
@@ -168,8 +169,8 @@ void BombServer::SetupModel() {
 
     m_particleCtrl->PlayExternal(2);
 
-    m_probe = WorldSingleton::Instance()->fn_800C7DEC(m_charInfo, s_probeRadius, 0x50100, 8, 0,
-                                                      g_zeroVector);
+    m_probe = CharaColliManagerSingleton::Instance()->fn_800C7DEC(m_charInfo, s_probeRadius,
+                                                                  0x50100, 8, 0, g_zeroVector);
     if (m_state != 1) {
         m_probe->UnkSlot2(-1);
     }

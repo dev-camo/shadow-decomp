@@ -17,7 +17,7 @@
 #include "Game/PlayerBase.h"
 #include "Game/PlayerUtility.h"
 #include "Game/TaskManager.h"
-#include "Game/UnkWorld_80021B08.h"
+#include "Game/CharaColliManager.h"
 #include "Game/UnkWorldProbe_80021FE4.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
@@ -28,6 +28,7 @@ using Effect::System::EffectElement;
 using SonicteamUSA::System::CharaColli::AttackCallbackParam;
 using SonicteamUSA::System::CharaColli::CharaColliAttack;
 using SonicteamUSA::System::CharaColli::CharaColliBase;
+using SonicteamUSA::System::CharaColli::CharaColliManager;
 using SonicteamUSA::System::Collision::CollisionResultList;
 
 /* Nothing in this file reads this value. That it is a length is inferred: only 0.002 times 10 gives
@@ -88,9 +89,9 @@ static bool SweepSphere(Vector3 *position, const Vector3 &move, u32 flags, int a
     if (hits != 0) {
         hit = true;
 
-        UnkWorld_80021B08 *colliWorld = WorldSingleton::Instance();
+        CharaColliManager *manager = CharaColliManagerSingleton::Instance();
 
-        colliWorld->fn_800C4190(attack, hits, 0);
+        manager->fn_800C4190(attack, hits, 0);
         delete hits;
     }
 

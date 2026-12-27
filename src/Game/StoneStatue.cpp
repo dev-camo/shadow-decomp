@@ -19,7 +19,7 @@
 #include "Game/ResourceManager.h"
 #include "Game/AudioManager.h"
 #include "Game/NearZero.h"
-#include "Game/UnkWorld_80021B08.h"
+#include "Game/CharaColliManager.h"
 #include "Game/ResourceRequest.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/PlayerManager.h"
@@ -71,7 +71,7 @@ StoneStatue::StoneStatue(Task *parent, SetAdapter *owner)
     {
         boost::weak_ptr<CharaColliBase> probe(m_model->GetCollision(0));
 
-        m_attack = WorldSingleton::Instance()->fn_800C4374(probe.lock());
+        m_attack = CharaColliManagerSingleton::Instance()->fn_800C4374(probe.lock());
 
         boost::shared_ptr<CharaColliAttack> attack(m_attack.lock());
 

@@ -7,7 +7,7 @@
  * last-defined first). */
 #include "Game/SetCameraDataManager.h"
 #include "Game/CharInfo.h"
-#include "Game/UnkWorld_80021B08.h"
+#include "Game/CharaColliManager.h"
 
 using SonicteamUSA::System::CharaColli::CharaColliBase;
 
@@ -19,27 +19,27 @@ boost::shared_ptr<CharaColliBase> fn_801C8470(const UnkCameraShape_801C886C *sha
     boost::shared_ptr<CharaColliBase> probe;
     switch (range) {
     case UnkCameraShape_801C886C::RANGE_SPHERE:
-        probe = WorldSingleton::Instance()->fn_800C7EA8(shape->GetPos(), shape->m_size.v[0], 0, 0xE,
-                                                        0, g_noOwner, g_zeroVector);
+        probe = CharaColliManagerSingleton::Instance()->fn_800C7EA8(
+            shape->GetPos(), shape->m_size.v[0], 0, 0xE, 0, g_noOwner, g_zeroVector);
         break;
     case UnkCameraShape_801C886C::RANGE_BOX:
-        probe = WorldSingleton::Instance()->fn_800C7D04(
+        probe = CharaColliManagerSingleton::Instance()->fn_800C7D04(
             shape->GetPos(), Vector3(shape->m_size.v[0], shape->m_size.v[1], shape->m_size.v[2]),
             shape->GetRot(), ROTATE_ORDER_YXZ, 0, 0xE, 0, g_noOwner, g_zeroVector, g_zeroRotation,
             ROTATE_ORDER_XYZ);
         break;
     case UnkCameraShape_801C886C::RANGE_CYLINDER:
-        probe = WorldSingleton::Instance()->fn_800C7B4C(
+        probe = CharaColliManagerSingleton::Instance()->fn_800C7B4C(
             shape->GetPos(), shape->GetRot(), ROTATE_ORDER_YXZ, 0, 0xE, 0, g_noOwner, g_zeroVector,
             g_zeroRotation, ROTATE_ORDER_XYZ, shape->m_size.v[1], shape->m_size.v[0]);
         break;
     case UnkCameraShape_801C886C::RANGE_CAPSULE:
-        probe = WorldSingleton::Instance()->fn_800C799C(
+        probe = CharaColliManagerSingleton::Instance()->fn_800C799C(
             shape->GetPos(), shape->GetRot(), ROTATE_ORDER_YXZ, 0, 0xE, 0, g_noOwner, g_zeroVector,
             g_zeroRotation, ROTATE_ORDER_XYZ, shape->m_size.v[1], shape->m_size.v[0]);
         break;
     case UnkCameraShape_801C886C::RANGE_PLANE:
-        probe = WorldSingleton::Instance()->fn_800C7D04(
+        probe = CharaColliManagerSingleton::Instance()->fn_800C7D04(
             shape->GetPos(), Vector3(shape->m_size.v[0], shape->m_size.v[1], 0.0f), shape->GetRot(),
             ROTATE_ORDER_YXZ, 0, 0xE, 0, g_noOwner, g_zeroVector, g_zeroRotation, ROTATE_ORDER_XYZ);
         break;

@@ -26,12 +26,13 @@
 #include "Game/Singleton.h"
 #include "Game/CLIGHT.h"
 #include "Game/TaskManager.h"
-#include "Game/UnkWorld_80021B08.h"
+#include "Game/CharaColliManager.h"
 #include "Game/UnkWorldProbe_80021FE4.h"
 #include "boost/function.hpp"
 
 using Effect::System::EffectElement;
 using SonicteamUSA::System::CharaColli::CharaColliBase;
+using SonicteamUSA::System::CharaColli::CharaColliManager;
 using SonicteamUSA::System::Collision::CollisionResultList;
 
 /* The colour that UpdateDebug hands to the probe. */
@@ -89,7 +90,7 @@ void LightColli::UpdateBody(float) {
         target = iterator.node->GetTarget();
 
         if (boost::shared_ptr<CharaColliBase> collider = target.lock()) {
-            ownerRef = WorldSingleton::Instance()->fn_800C4568(collider);
+            ownerRef = CharaColliManagerSingleton::Instance()->fn_800C4568(collider);
 
             if (boost::shared_ptr<CharInfo> charInfo = ownerRef.lock()) {
                 if (charInfo->GetCategory() == CharInfo::CATEGORY_PLAYER &&
@@ -190,29 +191,29 @@ void LightColli::Create(SetAdapter *owner) {
 }
 
 void LightColli::CreateCollision() {
-    UnkWorld_80021B08 *world = WorldSingleton::Instance();
+    CharaColliManager *manager = CharaColliManagerSingleton::Instance();
 
     switch (m_params.shape) {
     case SHAPE_BOX: {
         Vector3 halfExtents(m_params.scaleX, m_params.scaleY, m_params.scaleZ);
         boost::shared_ptr<CharaColliBase> probe =
-            world->fn_800C7C34(m_charInfo, halfExtents, 0x40000, 10, 0, g_zeroVector,
-                               g_zeroRotation, ROTATE_ORDER_XYZ);
+            manager->fn_800C7C34(m_charInfo, halfExtents, 0x40000, 10, 0, g_zeroVector,
+                                 g_zeroRotation, ROTATE_ORDER_XYZ);
 
         m_charCollision = CreateGadgetCharCollision(probe);
         break;
     }
     case SHAPE_SPHERE: {
         boost::shared_ptr<CharaColliBase> probe =
-            world->fn_800C7DEC(m_charInfo, m_params.scaleX, 0x40000, 10, 0, g_zeroVector);
+            manager->fn_800C7DEC(m_charInfo, m_params.scaleX, 0x40000, 10, 0, g_zeroVector);
 
         m_charCollision = CreateGadgetCharCollision(probe);
         break;
     }
     case SHAPE_CYLINDER: {
         boost::shared_ptr<CharaColliBase> probe =
-            world->fn_800C7A84(m_charInfo, m_params.scaleZ, m_params.scaleX, 0x40000, 10, 0,
-                               g_zeroVector, g_zeroRotation, ROTATE_ORDER_XYZ);
+            manager->fn_800C7A84(m_charInfo, m_params.scaleZ, m_params.scaleX, 0x40000, 10, 0,
+                                 g_zeroVector, g_zeroRotation, ROTATE_ORDER_XYZ);
 
         m_charCollision = CreateGadgetCharCollision(probe);
         break;

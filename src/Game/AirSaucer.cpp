@@ -21,7 +21,7 @@
 #include "Game/ResourceManager.h"
 #include "Game/AudioManager.h"
 #include "Game/UnkWorldProbe_80021FE4.h"
-#include "Game/UnkWorld_80021B08.h"
+#include "Game/CharaColliManager.h"
 #include "Game/CharaColliMoveRecord.h"
 #include "Game/VehicleEffect.h"
 #include "Game/VehicleResource.h"
@@ -36,6 +36,7 @@
 using Player::SetLookAtPositionCommand;
 using SonicteamUSA::System::CharaColli::AttackCallbackParam;
 using SonicteamUSA::System::CharaColli::CharaColliBase;
+using SonicteamUSA::System::CharaColli::CharaColliManager;
 
 const char *Vehicle::AirSaucer::s_name = "AirSaucer";
 
@@ -200,14 +201,14 @@ void AirSaucer::OnCommand(CharCommand *command) {
 }
 
 void AirSaucer::fn_801B6348(UnkHitArgs_801B6348 &args) {
-    UnkWorld_80021B08 *world = WorldSingleton::Instance();
+    CharaColliManager *manager = CharaColliManagerSingleton::Instance();
     UnkProbeHit_8001E9BC *hit = args.m_result->GetHit();
     Vector3 normal(hit->GetNormal());
     Vector3 point(hit->GetPoint());
 
-    if (m_attack.get() != 0 && world->fn_800C3ED4(args.m_result) && !fn_801B67C4().expired()) {
+    if (m_attack.get() != 0 && manager->fn_800C3ED4(args.m_result) && !fn_801B67C4().expired()) {
         /* OnHitBefore and OnHitAfter borrow the normal through param.field_0x58. */
-        world->fn_800C40C4(m_attack, args.m_result, &normal);
+        manager->fn_800C40C4(m_attack, args.m_result, &normal);
     } else {
         ApplyCrashDamage(2.0f, &point, &normal);
     }
@@ -454,9 +455,9 @@ void AirSaucer::CreateIdleProbes() {
 }
 
 void AirSaucer::CreateMountedProbe() {
-    UnkWorld_80021B08 *world = WorldSingleton::Instance();
+    CharaColliManager *manager = CharaColliManagerSingleton::Instance();
     boost::shared_ptr<CharaColliBase> probe =
-        world->fn_800C7DEC(GetSelf(), 0.51f + s_saucerRideHeight, 0x302, 2, 0, g_zeroVector);
+        manager->fn_800C7DEC(GetSelf(), 0.51f + s_saucerRideHeight, 0x302, 2, 0, g_zeroVector);
 
     fn_801B6470(probe);
     fn_801B63D4(boost::shared_ptr<CharaColliBase>());

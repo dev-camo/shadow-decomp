@@ -36,8 +36,8 @@ CHECK_SIZEOF(BlockChangeParams, 0x1C);
 class BlockChange : public Task {
   public:
     BlockChange(Task *parent, SetAdapter *owner);
-    /* When there is a probe, passes it to fn_800C78B0 with the world object of WorldSingleton; then
-     * releases the owner as m_owner describes. */
+    /* When there is a probe, passes it to CharaColliManager::fn_800C78B0; then releases the owner
+     * as m_owner describes. */
     virtual ~BlockChange();
     /* With an owner: when SetAdapter::IsEditing and SetAdapter::IsChanged are both true, re-reads
      * the position and the parameters, moves the probe to the position and sets its radius (the

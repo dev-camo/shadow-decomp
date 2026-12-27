@@ -59,14 +59,14 @@ CHECK_SIZEOF(Callback, 0xC);
  * Member and helper names are inferred. */
 class CommandCollision : public Gadget {
   public:
-    /* Requires owner != 0 (passed directly to SetAdapter::GetParams and ReadOwner) and that
-     * WorldSingleton::Instance() returns a live probe world. The creation calls
-     * CreateGadgetCharInfo (m_charInfo), fn_800C7C34 (box probe) and CreateGadgetCharCollision
-     * (m_charCollision, with non-null m_charCollision->m_probe) must all succeed because the
-     * constructor and ReadOwner dereference them without null checks. The collision callback
-     * installed on m_charCollision binds raw this, so it must only run while this CommandCollision
-     * instance is alive. arg2 is forwarded to fn_800C7C34 when creating the box probe (the E_P_COLI
-     * gadget passes 8, E_B_COLI and BK_TANK_COLI pass 7; meaning unknown). */
+    /* Requires owner != 0 (passed directly to SetAdapter::GetParams and ReadOwner). The creation
+     * calls CreateGadgetCharInfo (m_charInfo), fn_800C7C34 (box probe) and
+     * CreateGadgetCharCollision (m_charCollision, with non-null m_charCollision->m_probe) must all
+     * succeed because the constructor and ReadOwner dereference them without null checks. The
+     * collision callback installed on m_charCollision binds raw this, so it must only run while
+     * this CommandCollision instance is alive. arg2 is forwarded to fn_800C7C34 when creating the
+     * box probe (the E_P_COLI gadget passes 8, E_B_COLI and BK_TANK_COLI pass 7; meaning
+     * unknown). */
     CommandCollision(Task *parent, SetAdapter *owner, int arg2);
     virtual ~CommandCollision();
     virtual void UpdateBody(float dt);  /* 0x802601EC */

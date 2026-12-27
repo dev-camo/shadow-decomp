@@ -28,7 +28,7 @@
 #include "Game/MaterialState.h"
 #include "Game/AudioManager.h"
 #include "Game/TaskManager.h"
-#include "Game/UnkWorld_80021B08.h"
+#include "Game/CharaColliManager.h"
 #include "Game/CharaColliMoveRecord.h"
 #include "Game/ResourceRequest.h"
 #include "Game/fn_8040_vector_types.h"
@@ -73,7 +73,7 @@ ElecPanel::ElecPanel(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     }
 
     Vector3 size(7.5f, 1.0f, 7.5f);
-    boost::shared_ptr<CharaColliBase> probe = WorldSingleton::Instance()->fn_800C7C34(
+    boost::shared_ptr<CharaColliBase> probe = CharaColliManagerSingleton::Instance()->fn_800C7C34(
         m_charInfo, size, 0x40000, 10, 0, Vector3(0.0f, -1.0f, 0.0f), g_zeroRotation,
         ROTATE_ORDER_XYZ);
     m_charCollision = CreateGadgetCharCollision(probe);
@@ -253,7 +253,7 @@ void ElecPanel::OnCollision(ColliDetectArgs &args) {
         UnkProbeIterator_80027374 hit;
         for (hit = args.m_hits->Begin(); hit != args.m_hits->End(); hit++) {
             boost::shared_ptr<CharInfo> info(
-                WorldSingleton::Instance()->fn_800C4568(hit.node->GetTarget()));
+                CharaColliManagerSingleton::Instance()->fn_800C4568(hit.node->GetTarget()));
             if (info && info->GetId() == CharInfo::ID_PLAYER &&
                 info->GetCategory() == CharInfo::CATEGORY_PLAYER) {
                 if (field_0x88 == 0.0f) {

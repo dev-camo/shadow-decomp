@@ -20,7 +20,7 @@
 #include "Game/ResourceManager.h"
 #include "Game/AudioManager.h"
 #include "Game/Random.h"
-#include "Game/UnkWorld_80021B08.h"
+#include "Game/CharaColliManager.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/TaskManager.h"
 #include "Game/ScoreData.h"
@@ -68,14 +68,14 @@ EggLastMechFeverRing::EggLastMechFeverRing(Task *parent, const FeverRingState &p
                                 "EggLastMechFeverRing");
     m_layer->m_drawCallback =
         RenderDrawCallback(boost::bind(&EggLastMechFeverRing::OnDraw, this, _1));
-    m_probe = WorldSingleton::Instance()->fn_800C7EA8(m_param.position, lbl_805F3CB0, 0x40000, 0xA,
-                                                      0, g_noOwner, g_zeroVector);
+    m_probe = CharaColliManagerSingleton::Instance()->fn_800C7EA8(
+        m_param.position, lbl_805F3CB0, 0x40000, 0xA, 0, g_noOwner, g_zeroVector);
     m_flags.Set(0);
 }
 
 EggLastMechFeverRing::~EggLastMechFeverRing() {
     if (m_probe.get() != 0) {
-        WorldSingleton::Instance()->fn_800C78B0(&m_probe);
+        CharaColliManagerSingleton::Instance()->fn_800C78B0(&m_probe);
     }
 }
 

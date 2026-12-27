@@ -96,8 +96,8 @@ class GadgetCharCollision {
 
     /* Constructs the members, stores probe and clears the flags and the time (0x8015C228). */
     GadgetCharCollision(boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> probe);
-    /* Clears the ignored types and, when there is a probe, passes it to fn_800C78B0 with the world
-     * object of WorldSingleton before the members are destroyed (0x8015C0CC). */
+    /* Clears the ignored types and, when there is a probe, passes it to
+     * CharaColliManager::fn_800C78B0 before the members are destroyed (0x8015C0CC). */
     ~GadgetCharCollision();
 
     /* Calls the callbacks for the probe's present hits; the gadgets call it in every update. The

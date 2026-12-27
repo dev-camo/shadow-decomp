@@ -15,7 +15,7 @@
 #include "Game/ResourceManager.h"
 #include "Game/GadgetData.h"
 #include "Game/AudioManager.h"
-#include "Game/UnkWorld_80021B08.h"
+#include "Game/CharaColliManager.h"
 #include "Game/ResourceRequest.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/TaskManager.h"
@@ -182,7 +182,7 @@ void SetDefenseWall::OnAttack(AttackCallbackParam &param) {
 void SetDefenseWall::SetupProbe() {
     Vector3 sizes(m_params.width, m_params.height, m_params.depth);
 
-    boost::shared_ptr<CharaColliBase> probe = WorldSingleton::Instance()->fn_800C7D04(
+    boost::shared_ptr<CharaColliBase> probe = CharaColliManagerSingleton::Instance()->fn_800C7D04(
         m_probePosition, sizes, m_probeRotation, ROTATE_ORDER_ZXY, 0x40100, 10, 0, g_noOwner,
         g_zeroVector, g_zeroRotation, ROTATE_ORDER_XYZ);
     m_charCollision = CreateGadgetCharCollision(probe);

@@ -6,7 +6,7 @@
 #include "Game/StageCameraManager.h"
 #include "Game/UnkManager_80009548.h"
 #include "Game/UnkWorldProbe_80021FE4.h"
-#include "Game/UnkWorld_80021B08.h"
+#include "Game/CharaColliManager.h"
 #include "Game/fn_801C7A20.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/PlayerManager.h"
@@ -96,8 +96,9 @@ void StageCameraPostProcess::Update(float) {
                     ProbeWorldSingleton::Instance()->fn_80021FE4(&segment, 2, 0xD, fn_801C7D04, 0));
                 if (hits.get() != 0) {
                     for (UnkProbeIterator_80027374 it(hits->Begin()); it != hits->End(); it++) {
-                        boost::shared_ptr<CharInfo> target(
-                            WorldSingleton::Instance()->fn_800C4568(it.node->GetTarget()).lock());
+                        boost::shared_ptr<CharInfo> target(CharaColliManagerSingleton::Instance()
+                                                               ->fn_800C4568(it.node->GetTarget())
+                                                               .lock());
                         if (target.get() != 0) {
                             m_currentHits.push_back(target);
                         }

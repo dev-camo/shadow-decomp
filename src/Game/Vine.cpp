@@ -32,7 +32,7 @@
 #include "Game/UnkFrameSearch_80169E8C.h"
 #include "Game/ResourceManager.h"
 #include "Game/AudioManager.h"
-#include "Game/UnkWorld_80021B08.h"
+#include "Game/CharaColliManager.h"
 #include "Game/MotionControl.h"
 #include "Game/ResourceRequest.h"
 #include "Game/fn_8040_vector_types.h"
@@ -593,7 +593,7 @@ FireBall::FireBall(Task *parent, const FireBallParam_8014EDBC &param) : Task(par
     {
         /* The original destroys probe before it clears m_state: it lives in this block. */
         boost::shared_ptr<CharaColliBase> probe =
-            WorldSingleton::Instance()->fn_800C81F4(m_charInfo, collision, 6, 0);
+            CharaColliManagerSingleton::Instance()->fn_800C81F4(m_charInfo, collision, 6, 0);
 
         m_charCollision = CreateGadgetCharCollision(probe);
         m_charCollision->m_collisionCallback =
@@ -688,7 +688,7 @@ FireBallBlast::FireBallBlast(Task *parent, const Vector3 *position) : Task(paren
     m_name = s_name;
     m_position = *position;
 
-    boost::shared_ptr<CharaColliBase> probe = WorldSingleton::Instance()->fn_800C7EA8(
+    boost::shared_ptr<CharaColliBase> probe = CharaColliManagerSingleton::Instance()->fn_800C7EA8(
         m_position, 1.0f, 0x40000, 6, 0, g_noOwner, g_zeroVector);
 
     m_charCollision = CreateGadgetCharCollision(probe);
@@ -718,7 +718,7 @@ void FireBallBlast::Update(float dt) {
             m_timer = 0.0f;
             if (m_charCollision.get() != 0) {
                 boost::weak_ptr<CharaColliAttack> weakAttack =
-                    WorldSingleton::Instance()->fn_800C4374(m_charCollision->m_probe);
+                    CharaColliManagerSingleton::Instance()->fn_800C4374(m_charCollision->m_probe);
 
                 if (boost::shared_ptr<CharaColliAttack> attack = weakAttack.lock()) {
                     attack->field_0x54 = 1;

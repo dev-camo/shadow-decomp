@@ -23,7 +23,7 @@
 #include "Game/GameState.h"
 #include "Game/MaterialState.h"
 #include "Game/AudioManager.h"
-#include "Game/UnkWorld_80021B08.h"
+#include "Game/CharaColliManager.h"
 #include "Game/ResourceRequest.h"
 #include "Game/TaskManager.h"
 #include "boost/bind.hpp"
@@ -218,7 +218,7 @@ ElecBarSub::ElecBarSub(ElecBar *parent) : m_parent(parent) {
     m_model->EnableMaterialSetting("mat2");
 
     UnkRotation3 rotation(0.0f, 0.5f * g_pi, 0.0f);
-    boost::shared_ptr<CharaColliBase> probe = WorldSingleton::Instance()->fn_800C78D4(
+    boost::shared_ptr<CharaColliBase> probe = CharaColliManagerSingleton::Instance()->fn_800C78D4(
         m_charInfo, 0x40000, 10, 0, g_zeroVector, rotation, ROTATE_ORDER_XYZ,
         0.5f * (10.0f * m_parent->m_params.scale), 2.0f);
     m_charCollision = CreateGadgetCharCollision(probe);

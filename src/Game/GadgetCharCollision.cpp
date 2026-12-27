@@ -5,7 +5,7 @@
 #include "Game/GadgetCharCollision.h"
 #include "Game/CharaColliBase.h"
 #include "Game/CharInfo.h"
-#include "Game/UnkWorld_80021B08.h"
+#include "Game/CharaColliManager.h"
 #include "Game/UnkWorldProbe_80021FE4.h"
 #include "boost/weak_ptr.hpp"
 
@@ -22,7 +22,7 @@ GadgetCharCollision::GadgetCharCollision(boost::shared_ptr<CharaColliBase> probe
 GadgetCharCollision::~GadgetCharCollision() {
     m_ignoredCharTypes.clear();
     if (m_probe) {
-        WorldSingleton::Instance()->fn_800C78B0(&m_probe);
+        CharaColliManagerSingleton::Instance()->fn_800C78B0(&m_probe);
     }
 }
 
@@ -82,7 +82,7 @@ bool GadgetCharCollision::AreAllIgnored(CollisionResultList *hits) {
     for (; iterator != hits->End(); ++iterator) {
         collider = iterator.node->GetTarget();
         if (boost::shared_ptr<CharaColliBase> probe = collider.lock()) {
-            ownerRef = WorldSingleton::Instance()->fn_800C4568(probe);
+            ownerRef = CharaColliManagerSingleton::Instance()->fn_800C4568(probe);
             if (boost::shared_ptr<CharInfo> charInfo = ownerRef.lock()) {
                 bool ignored = false;
                 std::vector<std::pair<CharInfo::Category, CharInfo::Id> >::iterator it =

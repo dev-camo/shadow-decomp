@@ -48,7 +48,7 @@
 #include "Game/CharInfoTable.h"
 #include "Game/UnkObject_800B74B4.h"
 #include "Game/AudioManager.h"
-#include "Game/UnkWorld_80021B08.h"
+#include "Game/CharaColliManager.h"
 #include "Game/CollisionEffect.h"
 #include "Game/EnemyManager.h"
 #include "Game/ScoreData.h"
@@ -306,7 +306,7 @@ bool StageManager::stageFinalize() {
     ReleaseEffectLauncher(EFFECT_LAUNCHER_BOSS);
     EnemyManager::Instance()->Finalize();
     SetManager::Instance()->Unload();
-    Singleton<UnkWorld_80021B08, CreateStatic<UnkWorld_80021B08> >::Instance()->fn_800C8B80();
+    CharaColliManagerSingleton::Instance()->fn_800C8B80();
     fn_80177494();
     fn_801773AC();
     Vibration::Manager::Instance()->Reset();

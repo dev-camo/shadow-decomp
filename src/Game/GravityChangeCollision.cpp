@@ -14,7 +14,7 @@
 #include "Game/UnkBitFlags_80014E04.h"
 #include "Game/SetAdapter.h"
 #include "Game/UnkGravity_80293928.h"
-#include "Game/UnkWorld_80021B08.h"
+#include "Game/CharaColliManager.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/TaskManager.h"
 #include "boost/shared_ptr.hpp"
@@ -75,7 +75,7 @@ GravityChangeCollision::GravityChangeCollision(Task *parent, SetAdapter *owner)
 
     Vector3 halfExtents(m_params.sizeX, m_params.sizeY, m_params.sizeZ);
 
-    m_probe = WorldSingleton::Instance()->fn_800C7C34(
+    m_probe = CharaColliManagerSingleton::Instance()->fn_800C7C34(
         m_charInfo, halfExtents, 0x140100, 7, 0, g_zeroVector, g_zeroRotation, ROTATE_ORDER_XYZ);
 }
 

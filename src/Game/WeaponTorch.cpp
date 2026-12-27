@@ -16,7 +16,7 @@
 #include "Game/Task.h"
 #include "Game/ResourceKey.h"
 #include "Game/WeaponModel.h"
-#include "Game/UnkWorld_80021B08.h"
+#include "Game/CharaColliManager.h"
 #include "Game/WeaponItem.h"
 #include "Game/WeaponStickBase.h"
 #include "Game/ResourceRequest.h"
@@ -31,6 +31,7 @@ using Effect::System::EffectElement;
 using SonicteamUSA::System::CharaColli::AttackCallbackParam;
 using SonicteamUSA::System::CharaColli::CharaColliAttack;
 using SonicteamUSA::System::CharaColli::CharaColliBase;
+using SonicteamUSA::System::CharaColli::CharaColliManager;
 
 /* The radius of the flame's attack collision (name inferred). */
 static const float s_flameRadius = MetersToUnits(1.0f);
@@ -263,11 +264,11 @@ void Torch::SetupCollision() {
         ResetCollision();
     }
 
-    UnkWorld_80021B08 *world = WorldSingleton::Instance();
-    m_colli =
-        world->fn_800C799C(g_zeroVector, g_zeroRotation, ROTATE_ORDER_XYZ, 0x40000, 3, 0, g_noOwner,
-                           g_zeroVector, g_zeroRotation, ROTATE_ORDER_XYZ, 0.0f, s_flameRadius);
-    boost::weak_ptr<CharaColliAttack> attackRef = world->fn_800C4374(m_colli);
+    CharaColliManager *manager = CharaColliManagerSingleton::Instance();
+    m_colli = manager->fn_800C799C(g_zeroVector, g_zeroRotation, ROTATE_ORDER_XYZ, 0x40000, 3, 0,
+                                   g_noOwner, g_zeroVector, g_zeroRotation, ROTATE_ORDER_XYZ, 0.0f,
+                                   s_flameRadius);
+    boost::weak_ptr<CharaColliAttack> attackRef = manager->fn_800C4374(m_colli);
 
     boost::shared_ptr<CharaColliAttack> attack(attackRef.lock());
     if (attack.get() != 0) {

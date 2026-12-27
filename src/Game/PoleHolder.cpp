@@ -22,7 +22,7 @@
 #include "Game/SetAdapter.h"
 #include "Game/ResourceManager.h"
 #include "Game/AudioManager.h"
-#include "Game/UnkWorld_80021B08.h"
+#include "Game/CharaColliManager.h"
 #include "Game/MotionRange.h"
 #include "Game/MotionUtility.h"
 #include "Game/NearZero.h"
@@ -554,12 +554,12 @@ void StonePole::CreateCollision() {
         void *collision =
             ResourceManager::Instance()->GetData(RESOURCE_STAGE_GADGET, "CN0000ROLLOBJECTNML.CCL");
 
-        m_collision = WorldSingleton::Instance()->fn_800C86A8(collision, m_charInfo->m_position,
-                                                              m_charInfo->m_rotation,
-                                                              ROTATE_ORDER_YXZ, 7, 0, g_noOwner);
+        m_collision = CharaColliManagerSingleton::Instance()->fn_800C86A8(
+            collision, m_charInfo->m_position, m_charInfo->m_rotation, ROTATE_ORDER_YXZ, 7, 0,
+            g_noOwner);
 
         boost::shared_ptr<CharaColliAttack> attack(
-            WorldSingleton::Instance()->fn_800C4374(m_collision).lock());
+            CharaColliManagerSingleton::Instance()->fn_800C4374(m_collision).lock());
 
         if (attack.get() != 0) {
             attack->field_0x54 = 0;

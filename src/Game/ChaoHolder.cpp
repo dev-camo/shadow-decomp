@@ -22,7 +22,7 @@
 #include "Game/SetAdapter.h"
 #include "Game/SwitchManager.h"
 #include "Game/GiMissionTarget.h"
-#include "Game/UnkWorld_80021B08.h"
+#include "Game/CharaColliManager.h"
 #include "Game/AudioManager.h"
 #include "Game/ResourceRequest.h"
 #include "Game/fn_8040_vector_types.h"
@@ -228,10 +228,11 @@ Chao::Chao(ChaoHolder *holder, SetAdapter *owner)
     m_model = CreateGadgetModelInfo(RESOURCE_STAGE_GADGET, m_entry->file);
     SetMotion(&m_entry->motions[m_state], false);
 
-    m_probe =
-        WorldSingleton::Instance()->fn_800C7DEC(m_charInfo, s_probeRadius, 2, 7, 0, g_zeroVector);
+    m_probe = CharaColliManagerSingleton::Instance()->fn_800C7DEC(m_charInfo, s_probeRadius, 2, 7,
+                                                                  0, g_zeroVector);
 
-    boost::weak_ptr<CharaColliAttack> attackWeak = WorldSingleton::Instance()->fn_800C4374(m_probe);
+    boost::weak_ptr<CharaColliAttack> attackWeak =
+        CharaColliManagerSingleton::Instance()->fn_800C4374(m_probe);
     boost::shared_ptr<CharaColliAttack> attack = attackWeak.lock();
 
     attack->fn_80096B64(1, AttackCallback(boost::bind(&Chao::OnAttack, this, _1)));

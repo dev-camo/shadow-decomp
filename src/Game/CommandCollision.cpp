@@ -3,7 +3,7 @@
 #include "Game/CharaColliBase.h"
 #include "Game/GadgetCharInfo.h"
 #include "Game/SwitchManager.h"
-#include "Game/UnkWorld_80021B08.h"
+#include "Game/CharaColliManager.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/bind.hpp"
 
@@ -27,8 +27,8 @@ CommandCollision::CommandCollision(Task *parent, SetAdapter *owner, int arg2)
     {
         Vector3 size = s_defaultBoxSize;
         boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> probe =
-            WorldSingleton::Instance()->fn_800C7C34(m_charInfo, size, 0x40000, arg2, 0,
-                                                    g_zeroVector, g_zeroRotation, ROTATE_ORDER_XYZ);
+            CharaColliManagerSingleton::Instance()->fn_800C7C34(
+                m_charInfo, size, 0x40000, arg2, 0, g_zeroVector, g_zeroRotation, ROTATE_ORDER_XYZ);
         m_charCollision = CreateGadgetCharCollision(probe);
         m_charCollision->m_collisionCallback =
             GadgetColliDetectCallback(boost::bind(&CommandCollision::OnColliDetect, this, _1));

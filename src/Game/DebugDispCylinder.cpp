@@ -3,7 +3,7 @@
  * first). */
 #include "Game/DebugDispCylinder.h"
 #include "Game/ToRwMatrix.h"
-#include "Game/UnkWorld_80021B08.h"
+#include "Game/CharaColliManager.h"
 #include "Game/RpAtomicMCC.h"
 #include <rw/rpworld.h>
 

@@ -12,7 +12,7 @@
 #include "Game/GadgetCallback.h"
 #include "Game/CharInfo.h"
 #include "Game/GadgetCharCollision.h"
-#include "Game/UnkWorld_80021B08.h"
+#include "Game/CharaColliManager.h"
 #include "Game/UnkWorldProbe_80021FE4.h"
 #include "boost/weak_ptr.hpp"
 
@@ -33,7 +33,7 @@ void ForEachHitOfCategory(ColliDetectArgs &args, ColliHitCallback callback, void
     for (; iterator != hits->End(); ++iterator) {
         target = iterator.node->GetTarget();
         if (boost::shared_ptr<CharaColliBase> collider = target.lock()) {
-            ownerRef = WorldSingleton::Instance()->fn_800C4568(collider);
+            ownerRef = CharaColliManagerSingleton::Instance()->fn_800C4568(collider);
             if (boost::shared_ptr<CharInfo> charInfo = ownerRef.lock()) {
                 if (category == charInfo->GetCategory() && callback != 0) {
                     callback(charInfo, context);
@@ -52,7 +52,7 @@ bool IsTouchedBy(ColliDetectArgs &args, CharInfo::Category category, CharInfo::I
     for (; iterator != hits->End(); ++iterator) {
         target = iterator.node->GetTarget();
         if (boost::shared_ptr<CharaColliBase> collider = target.lock()) {
-            ownerRef = WorldSingleton::Instance()->fn_800C4568(collider);
+            ownerRef = CharaColliManagerSingleton::Instance()->fn_800C4568(collider);
             if (boost::shared_ptr<CharInfo> charInfo = ownerRef.lock()) {
                 if (category == charInfo->GetCategory() && id == charInfo->GetId()) {
                     return true;
@@ -72,7 +72,7 @@ void ForEachRecoverableHit(ColliDetectArgs &args, ColliHitCallback callback, voi
     for (; iterator != hits->End(); ++iterator) {
         target = iterator.node->GetTarget();
         if (boost::shared_ptr<CharaColliBase> collider = target.lock()) {
-            ownerRef = WorldSingleton::Instance()->fn_800C4568(collider);
+            ownerRef = CharaColliManagerSingleton::Instance()->fn_800C4568(collider);
             if (boost::shared_ptr<CharInfo> charInfo = ownerRef.lock()) {
                 if (charInfo->CanRecover() && callback != 0) {
                     callback(charInfo, context);
@@ -91,7 +91,7 @@ bool IsTouchedByPlayerOrNpc(ColliDetectArgs &args) {
     for (; iterator != hits->End(); ++iterator) {
         target = iterator.node->GetTarget();
         if (boost::shared_ptr<CharaColliBase> collider = target.lock()) {
-            ownerRef = WorldSingleton::Instance()->fn_800C4568(collider);
+            ownerRef = CharaColliManagerSingleton::Instance()->fn_800C4568(collider);
             if (boost::shared_ptr<CharInfo> charInfo = ownerRef.lock()) {
                 if (charInfo->IsPlayerOrNpc()) {
                     return true;
@@ -111,7 +111,7 @@ void ForEachPlayerOrNpcHit(ColliDetectArgs &args, ColliHitCallback callback, voi
     for (; iterator != hits->End(); ++iterator) {
         target = iterator.node->GetTarget();
         if (boost::shared_ptr<CharaColliBase> collider = target.lock()) {
-            ownerRef = WorldSingleton::Instance()->fn_800C4568(collider);
+            ownerRef = CharaColliManagerSingleton::Instance()->fn_800C4568(collider);
             if (boost::shared_ptr<CharInfo> charInfo = ownerRef.lock()) {
                 if (charInfo->IsPlayerOrNpc() && callback != 0) {
                     callback(charInfo, context);
@@ -130,7 +130,7 @@ void ForEachPlayerCharacterHit(ColliDetectArgs &args, ColliHitCallback callback,
     for (; iterator != hits->End(); ++iterator) {
         target = iterator.node->GetTarget();
         if (boost::shared_ptr<CharaColliBase> collider = target.lock()) {
-            ownerRef = WorldSingleton::Instance()->fn_800C4568(collider);
+            ownerRef = CharaColliManagerSingleton::Instance()->fn_800C4568(collider);
             if (boost::shared_ptr<CharInfo> charInfo = ownerRef.lock()) {
                 if (charInfo->IsPlayerCharacter() && callback != 0) {
                     callback(charInfo, context);
@@ -149,7 +149,7 @@ bool IsTouchedByPlayer(ColliDetectArgs &args) {
     for (; iterator != hits->End(); ++iterator) {
         target = iterator.node->GetTarget();
         if (boost::shared_ptr<CharaColliBase> collider = target.lock()) {
-            ownerRef = WorldSingleton::Instance()->fn_800C4568(collider);
+            ownerRef = CharaColliManagerSingleton::Instance()->fn_800C4568(collider);
             if (boost::shared_ptr<CharInfo> charInfo = ownerRef.lock()) {
                 if (charInfo->IsPlayer()) {
                     return true;
@@ -169,7 +169,7 @@ void ForEachPlayerHit(ColliDetectArgs &args, ColliHitCallback callback, void *co
     for (; iterator != hits->End(); ++iterator) {
         target = iterator.node->GetTarget();
         if (boost::shared_ptr<CharaColliBase> collider = target.lock()) {
-            ownerRef = WorldSingleton::Instance()->fn_800C4568(collider);
+            ownerRef = CharaColliManagerSingleton::Instance()->fn_800C4568(collider);
             if (boost::shared_ptr<CharInfo> charInfo = ownerRef.lock()) {
                 if (charInfo->IsPlayer() && callback != 0) {
                     callback(charInfo, context);

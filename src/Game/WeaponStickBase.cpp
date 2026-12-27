@@ -11,7 +11,7 @@
 #include "Game/CharInfo.h"
 #include "Game/CharaColliAttack.h"
 #include "Game/UnkBitFlags_80014E04.h"
-#include "Game/UnkWorld_80021B08.h"
+#include "Game/CharaColliManager.h"
 #include "Game/AudioManager.h"
 #include "Game/UnkWorldProbe_80021FE4.h"
 #include "Game/WeaponStickBase.h"
@@ -196,8 +196,8 @@ void WeaponStickBaseImpl::SweepAttack() {
         segment.start = start;
         segment.end = (end - start).Normalized() * segmentLength + start;
 
-        CollisionResultList *hits =
-            WorldSingleton::Instance()->fn_800C5D74(&segment, field_0x4C, 1, 0, 0, 0, m_attack);
+        CollisionResultList *hits = CharaColliManagerSingleton::Instance()->fn_800C5D74(
+            &segment, field_0x4C, 1, 0, 0, 0, m_attack);
 
         /* The list is deleted without being read. */
         if (hits != 0) {

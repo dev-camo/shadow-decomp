@@ -17,7 +17,7 @@
 #include "Game/ResourceKey.h"
 #include "Game/AudioManager.h"
 #include "Game/UnkWorldProbe_80021FE4.h"
-#include "Game/UnkWorld_80021B08.h"
+#include "Game/CharaColliManager.h"
 #include "Game/SafeAcos.h"
 #include "Game/fn_8005E418.h"
 #include "Game/ResourceRequest.h"
@@ -32,6 +32,7 @@ using SonicteamUSA::System::CharaColli::AttackCallbackParam;
 using SonicteamUSA::System::CharaColli::CharaColliAttack;
 using SonicteamUSA::System::CharaColli::CharaColliBase;
 using SonicteamUSA::System::CharaColli::CharaColliBaseCharInfo;
+using SonicteamUSA::System::CharaColli::CharaColliManager;
 using SonicteamUSA::System::Collision::CollisionResult;
 using SonicteamUSA::System::Collision::CollisionResultList;
 
@@ -85,7 +86,7 @@ static UnkResult_80051B58 fn_800582AC(int arg0,
         if (target.get() != 0) {
             boost::shared_ptr<CharInfo> targetOwner(target->m_info.lock());
             if (targetOwner.get() != 0) {
-                UnkWorld_80021B08 *world = WorldSingleton::Instance();
+                CharaColliManager *manager = CharaColliManagerSingleton::Instance();
                 UnkWorld_80020D40 *probeWorld = ProbeWorldSingleton::Instance();
                 Line seg(*start, *end);
                 CollisionResultList *hits =
@@ -110,8 +111,8 @@ static UnkResult_80051B58 fn_800582AC(int arg0,
                             }
                         }
                         if (hitOwner == targetOwner && attack.get() != 0 &&
-                            world->fn_800C3ED4(node)) {
-                            world->fn_800C40C4(attack, node, &result);
+                            manager->fn_800C3ED4(node)) {
+                            manager->fn_800C40C4(attack, node, &result);
                             result.field_0x35 = 0;
                         }
                         if (result.field_0x34 != 0) {

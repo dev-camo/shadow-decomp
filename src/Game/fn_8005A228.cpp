@@ -8,13 +8,14 @@
 #include "Game/UnkParams_80051D10.h"
 #include "Game/UnkResult_80051B58.h"
 #include "Game/UnkWorldProbe_80021FE4.h"
-#include "Game/UnkWorld_80021B08.h"
+#include "Game/CharaColliManager.h"
 #include "Game/fn_8040_vector_types.h"
 
 using Sonicteam::System::Geometry::Line;
 using SonicteamUSA::System::CharaColli::CharaColliAttack;
 using SonicteamUSA::System::CharaColli::CharaColliBase;
 using SonicteamUSA::System::CharaColli::CharaColliBaseCharInfo;
+using SonicteamUSA::System::CharaColli::CharaColliManager;
 using SonicteamUSA::System::Collision::CollisionResult;
 using SonicteamUSA::System::Collision::CollisionResultList;
 
@@ -71,7 +72,7 @@ extern "C" UnkResult_80051B58 fn_8005B2F0(int arg0, const Vector3 *start, const 
             result.field_0x18 = *end - *start;
             result.field_0x2C = node->GetRangeAttr();
             result.field_0x30 = node->GetRangeKind();
-            if (WorldSingleton::Instance()->fn_800C3ED4(node)) {
+            if (CharaColliManagerSingleton::Instance()->fn_800C3ED4(node)) {
                 result.field_0x34 = 1;
                 result.field_0x35 = 0;
             } else {
@@ -122,9 +123,9 @@ extern "C" UnkResult_80051B58 fn_8005AFE4(int arg0, const Vector3 *start, const 
             result.field_0x18 = *end - *start;
             result.field_0x2C = node->GetRangeAttr();
             result.field_0x30 = node->GetRangeKind();
-            UnkWorld_80021B08 *world = WorldSingleton::Instance();
-            if (attack.get() != 0 && world->fn_800C3ED4(node)) {
-                world->fn_800C40C4(attack, node, &result);
+            CharaColliManager *manager = CharaColliManagerSingleton::Instance();
+            if (attack.get() != 0 && manager->fn_800C3ED4(node)) {
+                manager->fn_800C40C4(attack, node, &result);
                 result.field_0x35 = 0;
             } else {
                 result.field_0x34 = 1;
@@ -150,7 +151,7 @@ extern "C" UnkResult_80051B58 fn_8005A9D0(int arg0, const Vector3 *start, const 
         context = attack->m_owner.lock()->GetUserID();
     }
     UnkWorld_80020D40 *probeWorld = ProbeWorldSingleton::Instance();
-    UnkWorld_80021B08 *colliWorld = WorldSingleton::Instance();
+    CharaColliManager *manager = CharaColliManagerSingleton::Instance();
     CollisionResultList *hits = probeWorld->fn_80021FE4(&segment, 3, arg0, fn_8005B5A0,
                                                         reinterpret_cast<std::intptr_t>(&context));
     if (hits != 0) {
@@ -169,7 +170,7 @@ extern "C" UnkResult_80051B58 fn_8005A9D0(int arg0, const Vector3 *start, const 
                 if (attack.get() != 0 && !targetAttack.expired() && attack->HasHit(targetAttack)) {
                     continue;
                 }
-                if (colliWorld->fn_800C3ED4(node)) {
+                if (manager->fn_800C3ED4(node)) {
                     result.field_0x35 = 0;
                 }
             }
@@ -183,7 +184,7 @@ extern "C" UnkResult_80051B58 fn_8005A9D0(int arg0, const Vector3 *start, const 
             if (result.field_0x35 != 0) {
                 result.field_0x34 = 1;
             } else if (attack.get() != 0) {
-                colliWorld->fn_800C40C4(attack, node, &result);
+                manager->fn_800C40C4(attack, node, &result);
                 if (stopAtHit) {
                     result.field_0x34 = 1;
                 }

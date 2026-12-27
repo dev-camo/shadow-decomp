@@ -29,7 +29,7 @@
 #include "Game/ResourceManager.h"
 #include "Game/AudioManager.h"
 #include "Game/UnkWorldProbe_80021FE4.h"
-#include "Game/UnkWorld_80021B08.h"
+#include "Game/CharaColliManager.h"
 #include "Game/CharaColliMoveRecord.h"
 #include "Game/NearZero.h"
 #include "Game/VehicleEffect.h"
@@ -43,6 +43,7 @@
 using Player::SetLookAtPositionCommand;
 using SonicteamUSA::System::CharaColli::AttackCallbackParam;
 using SonicteamUSA::System::CharaColli::CharaColliBase;
+using SonicteamUSA::System::CharaColli::CharaColliManager;
 
 /* Two lengths (placeholder names; meanings inferred from their uses): lbl_805EF77C is the height of
  * m_position above the model (fn_801ACAB0) and part of the radius of the probe sphere
@@ -301,9 +302,9 @@ void Walker::fn_801B62C4(const boost::weak_ptr<CharInfo> &character) {
     /* The local pointer releases its reference before the sound call, as in the original. The
      * attack part keeps its own copy (fn_801B4DAC), which fn_801B6254 releases (fn_801B4D60). */
     {
-        UnkWorld_80021B08 *world = WorldSingleton::Instance();
+        CharaColliManager *manager = CharaColliManagerSingleton::Instance();
         boost::shared_ptr<CharaColliBase> probe;
-        probe = world->fn_800C7DEC(GetSelf(), lbl_805EF780, 0, 2, 0, g_zeroVector);
+        probe = manager->fn_800C7DEC(GetSelf(), lbl_805EF780, 0, 2, 0, g_zeroVector);
         field_0xA4.fn_801B4DAC(probe);
         field_0xA4.fn_801B4D3C(boost::bind(&Walker::fn_801AD700, this, _1),
                                boost::bind(&Walker::fn_801AD6FC, this, _1));
@@ -387,9 +388,9 @@ void Walker::fn_801ADCA8() {
 }
 
 void Walker::fn_801ADB50() {
-    UnkWorld_80021B08 *world = WorldSingleton::Instance();
+    CharaColliManager *manager = CharaColliManagerSingleton::Instance();
     boost::shared_ptr<CharaColliBase> probe =
-        world->fn_800C7DEC(GetSelf(), 0.51f + lbl_805EF77C, 0x80302, 2, 0, g_zeroVector);
+        manager->fn_800C7DEC(GetSelf(), 0.51f + lbl_805EF77C, 0x80302, 2, 0, g_zeroVector);
 
     fn_801B6470(probe);
     fn_801B63D4(boost::shared_ptr<CharaColliBase>());

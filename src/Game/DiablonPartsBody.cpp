@@ -32,7 +32,7 @@
 #include "Game/fn_80169BB0.h"
 #include "Game/ResourceManager.h"
 #include "Game/AudioManager.h"
-#include "Game/UnkWorld_80021B08.h"
+#include "Game/CharaColliManager.h"
 #include "Game/MotionControl.h"
 #include "Game/UnkManager_80109D64.h"
 #include "Game/ScoreData.h"
@@ -44,6 +44,7 @@ using Sonicteam::System::Geometry::Line;
 using SonicteamUSA::System::CharaColli::AttackCallbackParam;
 using SonicteamUSA::System::CharaColli::CharaColliAttack;
 using SonicteamUSA::System::CharaColli::CharaColliBase;
+using SonicteamUSA::System::CharaColli::CharaColliManager;
 using SonicteamUSA::System::Collision::CollisionResult;
 
 /* Nothing in this file reads this value; that it is a length is inferred. */
@@ -298,8 +299,8 @@ void Body::StopEffects() {
 
 /* Moves each existing collider to the matrix of its frame. */
 void Body::UpdateColliders() {
-    /* The original fetches the world here without using it. */
-    UnkWorld_80021B08 *world = WorldSingleton::Instance();
+    /* The original fetches the manager here without using it. */
+    CharaColliManager *manager = CharaColliManagerSingleton::Instance();
     for (int i = 0; i < 8; i++) {
         if (m_colliders[i].get() != 0) {
             Matrix34 *matrix = GetFrameMatrix(i + 13);
@@ -313,10 +314,10 @@ void Body::UpdateColliders() {
 void Body::CreateColliders() {
     /* The original fetches the resource manager here without using it. */
     ResourceManager *resources = ResourceManager::Instance();
-    UnkWorld_80021B08 *world = WorldSingleton::Instance();
+    CharaColliManager *manager = CharaColliManagerSingleton::Instance();
     for (int i = 0; i < 8; i++) {
-        m_colliders[i] = world->fn_800C7EA8(g_zeroVector, s_colliders[i].radius, 0x202, 4, 0,
-                                            m_diablon, g_zeroVector);
+        m_colliders[i] = manager->fn_800C7EA8(g_zeroVector, s_colliders[i].radius, 0x202, 4, 0,
+                                              m_diablon, g_zeroVector);
         if (m_colliders[i].get() != 0) {
             m_colliders[i]->SetField0x2C(1);
             m_attacks[i] = CreateAttack(m_colliders[i], s_colliders[i]);
@@ -328,10 +329,10 @@ void Body::CreateColliders() {
  * fn_800C799C creates (rotated a quarter turn about x, offset by 80 along z, with 80 and the
  * entry's radius as its dimensions), and its attack object. */
 void Body::ReplaceColliders() {
-    UnkWorld_80021B08 *world = WorldSingleton::Instance();
+    CharaColliManager *manager = CharaColliManagerSingleton::Instance();
     for (int i = 0; i < 8; i++) {
         if (s_colliders[i].field_0x4) {
-            m_colliders[i] = world->fn_800C799C(
+            m_colliders[i] = manager->fn_800C799C(
                 g_zeroVector,
                 UnkRotation3(DegreesToRadians(90.0f), DegreesToRadians(0.0f),
                              DegreesToRadians(0.0f)),
@@ -351,8 +352,8 @@ void Body::ReplaceColliders() {
  * not invoke them after the Body is destroyed. */
 boost::weak_ptr<CharaColliAttack>
 Body::CreateAttack(const boost::shared_ptr<CharaColliBase> &collider, const ColliderDesc &desc) {
-    UnkWorld_80021B08 *world = WorldSingleton::Instance();
-    boost::weak_ptr<CharaColliAttack> attack = world->fn_800C4374(collider);
+    CharaColliManager *manager = CharaColliManagerSingleton::Instance();
+    boost::weak_ptr<CharaColliAttack> attack = manager->fn_800C4374(collider);
     boost::shared_ptr<CharaColliAttack> locked = attack.lock();
     if (locked.get() != 0) {
         if (desc.receivesDamage) {

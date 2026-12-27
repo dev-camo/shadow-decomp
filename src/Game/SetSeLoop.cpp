@@ -15,7 +15,7 @@
 #include "Game/MinMax.h"
 #include "Game/AudioManager.h"
 #include "Game/NearZero.h"
-#include "Game/UnkWorld_80021B08.h"
+#include "Game/CharaColliManager.h"
 #include "Game/UnkWorldProbe_80021FE4.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/TaskManager.h"
@@ -45,8 +45,9 @@ void SetSeLoop::UpdateBody(float dt) {
     if (hits != 0) {
         for (UnkProbeIterator_80027374 iterator(hits->Begin()); iterator != hits->End();
              iterator++) {
-            boost::shared_ptr<CharInfo> charInfo =
-                WorldSingleton::Instance()->fn_800C4568(iterator.node->GetTarget()).lock();
+            boost::shared_ptr<CharInfo> charInfo = CharaColliManagerSingleton::Instance()
+                                                       ->fn_800C4568(iterator.node->GetTarget())
+                                                       .lock();
 
             if (charInfo.get() != 0 && charInfo->IsPlayer()) {
                 if (m_params.type == 0) {
@@ -145,19 +146,19 @@ void SetSeLoop::CreateCollision() {
 
     switch (m_params.rangeType) {
     case 0:
-        m_probe = WorldSingleton::Instance()->fn_800C7DEC(m_charInfo, m_params.colliParam0, 0x50100,
-                                                          0x10, 0, g_zeroVector);
+        m_probe = CharaColliManagerSingleton::Instance()->fn_800C7DEC(
+            m_charInfo, m_params.colliParam0, 0x50100, 0x10, 0, g_zeroVector);
         break;
     case 1: {
         Vector3 halfExtents(m_params.colliParam0, m_params.colliParam1, m_params.colliParam2);
 
-        m_probe =
-            WorldSingleton::Instance()->fn_800C7C34(m_charInfo, halfExtents, 0x50100, 0x10, 0,
-                                                    g_zeroVector, g_zeroRotation, ROTATE_ORDER_XYZ);
+        m_probe = CharaColliManagerSingleton::Instance()->fn_800C7C34(
+            m_charInfo, halfExtents, 0x50100, 0x10, 0, g_zeroVector, g_zeroRotation,
+            ROTATE_ORDER_XYZ);
         break;
     }
     case 3:
-        m_probe = WorldSingleton::Instance()->fn_800C7A84(
+        m_probe = CharaColliManagerSingleton::Instance()->fn_800C7A84(
             m_charInfo, m_params.colliParam2, m_params.colliParam0, 0x50100, 0x10, 0, g_zeroVector,
             g_zeroRotation, ROTATE_ORDER_XYZ);
         break;

@@ -28,7 +28,7 @@
 #include "Game/ResourceManager.h"
 #include "Game/AudioManager.h"
 #include "Game/NearZero.h"
-#include "Game/UnkWorld_80021B08.h"
+#include "Game/CharaColliManager.h"
 #include "Game/UnkWorldProbe_80021FE4.h"
 #include "Game/ResourceRequest.h"
 #include "Game/PlayerManager.h"
@@ -91,18 +91,20 @@ Helicopter::Helicopter(Task *parent, SetAdapter *owner) : Gadget(parent, owner),
         }
     }
     {
-        boost::shared_ptr<CharaColliBase> probeA = WorldSingleton::Instance()->fn_800C78D4(
-            m_charInfo, 0x10000002, 7, 0, s_barCenterA, g_zeroRotation, ROTATE_ORDER_XYZ,
-            s_barHalfLength, 1.0f);
+        boost::shared_ptr<CharaColliBase> probeA =
+            CharaColliManagerSingleton::Instance()->fn_800C78D4(
+                m_charInfo, 0x10000002, 7, 0, s_barCenterA, g_zeroRotation, ROTATE_ORDER_XYZ,
+                s_barHalfLength, 1.0f);
 
         probeA->SetField0x2C(1);
         m_barCollisionA = CreateGadgetCharCollision(probeA);
         m_barCollisionA->m_collisionCallback =
             GadgetColliDetectCallback(boost::bind(&Helicopter::OnCollisionBarA, this, _1));
 
-        boost::shared_ptr<CharaColliBase> probeB = WorldSingleton::Instance()->fn_800C78D4(
-            m_charInfo, 0x10000002, 7, 0, s_barCenterB, g_zeroRotation, ROTATE_ORDER_XYZ,
-            s_barHalfLength, 1.0f);
+        boost::shared_ptr<CharaColliBase> probeB =
+            CharaColliManagerSingleton::Instance()->fn_800C78D4(
+                m_charInfo, 0x10000002, 7, 0, s_barCenterB, g_zeroRotation, ROTATE_ORDER_XYZ,
+                s_barHalfLength, 1.0f);
 
         probeB->SetField0x2C(1);
         m_barCollisionB = CreateGadgetCharCollision(probeB);
@@ -412,7 +414,7 @@ void Helicopter::OnCollision(ColliDetectArgs &args, bool barA) {
     for (UnkProbeIterator_80027374 iterator(args.m_hits->Begin()); iterator != args.m_hits->End();
          iterator++) {
         boost::shared_ptr<CharInfo> charInfo =
-            WorldSingleton::Instance()->fn_800C4568(iterator.node->GetTarget()).lock();
+            CharaColliManagerSingleton::Instance()->fn_800C4568(iterator.node->GetTarget()).lock();
 
         if (charInfo.get() != 0 && player == charInfo) {
             Matrix34 matrix;

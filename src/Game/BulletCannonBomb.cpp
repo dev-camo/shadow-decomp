@@ -8,7 +8,7 @@
 #include "Game/MetersToUnits.h"
 #include "Game/UnkAttackList_8005A8C0.h"
 #include "Game/AudioManager.h"
-#include "Game/UnkWorld_80021B08.h"
+#include "Game/CharaColliManager.h"
 #include "Game/fn_8005E418.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/bind.hpp"
@@ -16,6 +16,7 @@
 
 using SonicteamUSA::System::CharaColli::AttackCallbackParam;
 using SonicteamUSA::System::CharaColli::CharaColliAttack;
+using SonicteamUSA::System::CharaColli::CharaColliManager;
 
 /* Per-kind explosion parameters (placeholder type/field names inferred from usage). */
 struct UnkCannonBombParam_8051DA28 {
@@ -70,7 +71,7 @@ void CannonBomb::Update(float dt) {
 void CannonBomb::SetupCollision(const BulletBase &parent,
                                 const boost::weak_ptr<CharaColliAttack> &prevAttack,
                                 float attackPower) {
-    UnkWorld_80021B08 *world = WorldSingleton::Instance();
+    CharaColliManager *manager = CharaColliManagerSingleton::Instance();
     if (m_colli.get() != 0) {
         ClearCollision();
     }
@@ -83,8 +84,9 @@ void CannonBomb::SetupCollision(const BulletBase &parent,
     pos.y = 0.0f;
     pos.z = 0.0f;
 #endif
-    m_colli = world->fn_800C7EA8(pos, 0.0f, 0, parent.field_0x34, 0, parent.m_owner, g_zeroVector);
-    m_attack = world->fn_800C4374(m_colli);
+    m_colli =
+        manager->fn_800C7EA8(pos, 0.0f, 0, parent.field_0x34, 0, parent.m_owner, g_zeroVector);
+    m_attack = manager->fn_800C4374(m_colli);
 
     boost::shared_ptr<CharaColliAttack> attack(m_attack.lock());
     if (attack.get() != 0) {

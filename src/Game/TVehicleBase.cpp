@@ -15,7 +15,7 @@
 #include "Game/GameState.h"
 #include "Game/UnkManager_80009548.h"
 #include "Game/UnkWorldProbe_80021FE4.h"
-#include "Game/UnkWorld_80021B08.h"
+#include "Game/CharaColliManager.h"
 #include "Game/VehicleCharaColliMove.h"
 #include "Game/VehicleEffect.h"
 #include "Game/VehicleTask.h"
@@ -29,6 +29,7 @@
 #include "layout_check.h"
 
 using SonicteamUSA::System::CharaColli::CharaColliBase;
+using SonicteamUSA::System::CharaColli::CharaColliManager;
 
 /* The time without a rider after which Vehicle::VehicleTask's update calls the vehicle's
  * fn_801B6220 (lbl_805E84D8) and after which it finishes the task (lbl_805E84DC), in the units of
@@ -51,9 +52,9 @@ class VehicleBaseImpl {
     explicit VehicleBaseImpl(int kind);
     ~VehicleBaseImpl();
 
-    /* Remove the probe at 0x18 from the world when there is one (0x801B6CF0), and create it from
-     * the resource for the vehicle's m_self with 10 (0x801B6D30). The same for the probe at 0x10
-     * with 2 (0x801B6E14 and 0x801B6E54). */
+    /* Release the probe at 0x18 when there is one (0x801B6CF0), and create it from the resource for
+     * the vehicle's m_self with 10 (0x801B6D30). The same for the probe at 0x10 with 2 (0x801B6E14
+     * and 0x801B6E54). */
     void fn_801B6CF0();
     void fn_801B6D30(TVehicleBase *vehicle, void *resource);
     void fn_801B6E14();
@@ -129,26 +130,26 @@ void VehicleBaseImpl::OnCommand(CharCommand &command) {
 
 /* vehicle must be live; resource is passed on unchecked. */
 void VehicleBaseImpl::fn_801B6E54(TVehicleBase *vehicle, void *resource) {
-    UnkWorld_80021B08 *world = WorldSingleton::Instance();
+    CharaColliManager *manager = CharaColliManagerSingleton::Instance();
 
-    field_0x10 = world->fn_800C81F4(vehicle->m_self, resource, 2, 0);
+    field_0x10 = manager->fn_800C81F4(vehicle->m_self, resource, 2, 0);
 }
 
 void VehicleBaseImpl::fn_801B6E14() {
     if (field_0x10) {
-        WorldSingleton::Instance()->fn_800C78B0(&field_0x10);
+        CharaColliManagerSingleton::Instance()->fn_800C78B0(&field_0x10);
     }
 }
 
 void VehicleBaseImpl::fn_801B6D30(TVehicleBase *vehicle, void *resource) {
-    UnkWorld_80021B08 *world = WorldSingleton::Instance();
+    CharaColliManager *manager = CharaColliManagerSingleton::Instance();
 
-    field_0x18 = world->fn_800C81F4(vehicle->m_self, resource, 10, 0);
+    field_0x18 = manager->fn_800C81F4(vehicle->m_self, resource, 10, 0);
 }
 
 void VehicleBaseImpl::fn_801B6CF0() {
     if (field_0x18) {
-        WorldSingleton::Instance()->fn_800C78B0(&field_0x18);
+        CharaColliManagerSingleton::Instance()->fn_800C78B0(&field_0x18);
     }
 }
 

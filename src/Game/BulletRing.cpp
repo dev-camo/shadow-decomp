@@ -7,7 +7,7 @@
 #include "Game/CharaColliBase.h"
 #include "Game/EffectElement.h"
 #include "Game/MetersToUnits.h"
-#include "Game/UnkWorld_80021B08.h"
+#include "Game/CharaColliManager.h"
 #include "Game/fn_8005E418.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/bind.hpp"
@@ -16,6 +16,7 @@
 using Effect::System::EffectElement;
 using SonicteamUSA::System::CharaColli::AttackCallbackParam;
 using SonicteamUSA::System::CharaColli::CharaColliAttack;
+using SonicteamUSA::System::CharaColli::CharaColliManager;
 
 /* Bullet speed and collision radius (names inferred). */
 static const float s_speed = MetersToUnits(10.0f);
@@ -87,13 +88,13 @@ void Ring::UpdateEffect() {
 }
 
 void Ring::SetupCollision(int arg0, boost::weak_ptr<CharInfo> owner, float attackPower) {
-    UnkWorld_80021B08 *world = WorldSingleton::Instance();
+    CharaColliManager *manager = CharaColliManagerSingleton::Instance();
     UnkRotation2 angles = ForwardToAngles(m_motion.velocity);
 
-    m_colli = world->fn_800C7B4C(g_zeroVector, UnkRotation3(angles, 0.0f), ROTATE_ORDER_XYZ,
-                                 0x40000, field_0x34, 0, owner, g_zeroVector, g_zeroRotation,
-                                 ROTATE_ORDER_XYZ, 0.0f, s_radius);
-    m_attack = world->fn_800C4374(m_colli);
+    m_colli = manager->fn_800C7B4C(g_zeroVector, UnkRotation3(angles, 0.0f), ROTATE_ORDER_XYZ,
+                                   0x40000, field_0x34, 0, owner, g_zeroVector, g_zeroRotation,
+                                   ROTATE_ORDER_XYZ, 0.0f, s_radius);
+    m_attack = manager->fn_800C4374(m_colli);
 
     boost::shared_ptr<CharaColliAttack> attack(m_attack.lock());
     if (attack.get() != 0) {

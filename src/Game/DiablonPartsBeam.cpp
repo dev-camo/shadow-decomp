@@ -5,7 +5,7 @@
 #include "Game/MetersToUnits.h"
 #include "Game/MinMax.h"
 #include "Game/AudioManager.h"
-#include "Game/UnkWorld_80021B08.h"
+#include "Game/CharaColliManager.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 #include <cmath>
@@ -13,6 +13,7 @@
 using Sonicteam::System::Geometry::Line;
 using SonicteamUSA::System::CharaColli::AttackCallbackParam;
 using SonicteamUSA::System::CharaColli::CharaColliAttack;
+using SonicteamUSA::System::CharaColli::CharaColliManager;
 using SonicteamUSA::System::Collision::CollisionResult;
 using SonicteamUSA::System::Collision::CollisionResultList;
 
@@ -211,13 +212,13 @@ void Beam::ApplyAttack() {
     if (m_attack.get() != 0) {
         Line segment(m_position, m_position + m_direction * m_length);
         UnkWorld_80020D40 *probeWorld = ProbeWorldSingleton::Instance();
-        UnkWorld_80021B08 *world = WorldSingleton::Instance();
+        CharaColliManager *manager = CharaColliManagerSingleton::Instance();
         CollisionResultList *hits = probeWorld->fn_80021FE4(&segment, 3, 6, 0, 0);
         if (hits != 0) {
             UnkProbeIterator_80027374 iterator(hits->Begin());
             while (iterator != hits->End()) {
                 CollisionResult *node = *iterator;
-                world->fn_800C40C4(m_attack, node, 0);
+                manager->fn_800C40C4(m_attack, node, 0);
                 iterator++;
             }
             delete hits;

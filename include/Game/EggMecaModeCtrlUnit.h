@@ -12,7 +12,7 @@
 #include "Game/UnkManager_80074470.h"
 #include "Game/AudioManager.h"
 #include "Game/UnkPtrList_80028B30.h"
-#include "Game/UnkWorld_80021B08.h"
+#include "Game/CharaColliManager.h"
 #include "Game/UnkWorldProbe_80021FE4.h"
 #include "Game/MotionUtility.h"
 #include "Game/fn_80169BB0.h"
