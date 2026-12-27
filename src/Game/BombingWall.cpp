@@ -34,7 +34,7 @@ BombingWall::BombingWall(Task *parent, SetAdapter *owner) : Gadget(parent, owner
     m_charInfo = CreateGadgetCharInfo(CharInfo::ID_BOMBING_WALL, CharInfo::CATEGORY_GADGET);
     ReadOwner(owner);
     m_model = CreateGadgetModelInfo(RESOURCE_STAGE_GADGET, "BOMBINGWALL.BIN");
-    m_object = fn_801E7128(boost::weak_ptr<CharInfo>(m_charInfo), 0xA000);
+    m_target = fn_801E7128(boost::weak_ptr<CharInfo>(m_charInfo), 0xA000);
     SetupModel();
     UpdateModelMatrix();
 }
@@ -149,7 +149,7 @@ void BombingWall::UpdateModelMatrix() {
     matrix.RotateX(m_charInfo->m_rotation.x);
     matrix.RotateZ(m_charInfo->m_rotation.z);
     m_model->SetMatrix(&matrix);
-    fn_800CCE38(m_object.get(), m_charInfo->m_position);
+    fn_800CCE38(m_target.get(), m_charInfo->m_position);
 }
 
 void BombingWall::OnDamage(AttackCallbackParam &param) {

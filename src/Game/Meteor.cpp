@@ -58,7 +58,7 @@ Meteor::Meteor(Task *parent, SetAdapter *owner) : Gadget(parent, owner), m_state
     m_name = s_name;
     m_charInfo = CreateGadgetCharInfo(CharInfo::ID_METEOR, CharInfo::CATEGORY_GADGET);
     ReadOwner(owner);
-    m_object = fn_801E72DC(0xA800);
+    m_target = fn_801E72DC(0xA800);
     m_model = CreateGadgetModelInfo(RESOURCE_STAGE_GADGET, "METEOR.BIN");
     m_model->CreateModel(0, 0);
     m_model->EnableMaterialSetting(0);
@@ -266,7 +266,7 @@ void Meteor::UpdateModelMatrix() {
     matrix.RotateX(m_charInfo->m_rotation.x);
     matrix.RotateZ(m_charInfo->m_rotation.z);
     m_model->SetMatrix(&matrix);
-    fn_800CCE38(m_object.get(), m_charInfo->m_position);
+    fn_800CCE38(m_target.get(), m_charInfo->m_position);
 }
 
 void Meteor::OnHitBefore(AttackCallbackParam &param) {

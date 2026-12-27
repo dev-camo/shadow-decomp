@@ -31,7 +31,8 @@ class ElecSmallCube : public Gadget {
     static const char *s_name;
     /* 0x30 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
     /* 0x38 */ GadgetModelInfo *m_model;
-    /* 0x3C */ int field_0x3C;
+    /* 0 standing and rotating, 1 destroyed on the next update (inferred). */
+    /* 0x3C */ int m_state;
     /* 0x40 */ float m_timer;
     /* 0x44 */ UnkRotation3 m_rotationFrom;
     /* 0x50 */ UnkRotation3 m_rotationTo;

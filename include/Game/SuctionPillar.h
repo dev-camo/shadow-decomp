@@ -39,7 +39,7 @@ class SuctionPillar : public Gadget {
     /* Copies the owner's position, rotation and com id, keeps the position as the base of the rise
      * and resets the state, the flags and the rise (name inferred). */
     void ReadOwner(SetAdapter *owner);
-    /* Places the model at the character info's position and rotation, and the two objects at
+    /* Places the model at the character info's position and rotation, and the two targets at
      * fixed offsets in the model's frame (name inferred). */
     void UpdateModelMatrix();
     /* The character info's command handler (name inferred): the first command with id 0x14 sets
@@ -50,7 +50,7 @@ class SuctionPillar : public Gadget {
 
     /* 0x30 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
     /* 0x38 */ boost::shared_ptr<GadgetModelInfo> m_model;
-    /* 0x40 */ boost::shared_ptr<Target> m_objects[2];
+    /* 0x40 */ boost::shared_ptr<Target> m_targets[2];
     /* 0x50 */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> m_particleCtrl;
     /* 0 until the first update after construction or a reset, then 1 while waiting for the
      * command and rising, and 2 once the pillar has stopped (inferred). */

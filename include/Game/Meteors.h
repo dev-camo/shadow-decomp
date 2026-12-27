@@ -54,7 +54,7 @@ class Meteors {
      * the path (name inferred). */
     void ReadOwner(SetAdapter *owner);
     /* Builds the model's matrix from the character info's position and rotation, and copies only
-     * the position to the object with fn_800CCE38 (name inferred). */
+     * the position to the target with fn_800CCE38 (name inferred). */
     void UpdateModelMatrix();
     /* The model's collision callback: breaks the meteor up when it touches an object whose word at
      * 0x1C has none of the bits 0x40018 (name inferred). */
@@ -76,7 +76,7 @@ class Meteors {
      * update when the update itself sets it (inferred). */
     /* 0x2C */ UnkBitFlags_80014E04 m_flags;
     /* 0x30 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
-    /* 0x38 */ boost::shared_ptr<Target> m_object;
+    /* 0x38 */ boost::shared_ptr<Target> m_target;
     /* 0x40 */ boost::shared_ptr<GadgetModelInfo> m_model;
     /* 0x48 */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> m_particleCtrl;
     /* 0x50 */ float m_timer;  /* counts the lifetime down while moving (inferred) */

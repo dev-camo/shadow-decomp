@@ -51,7 +51,7 @@ class DefenseShield : public Gadget {
 
     /* Reads the position, the rotation and the com id from the owner (name inferred). */
     void ReadOwner(SetAdapter *owner);
-    /* Places the model and the object at 0x40 at the character info (name inferred). */
+    /* Places the model and m_target at the character info (name inferred). */
     void UpdateModelMatrix();
     /* For previousState 1 to 3, releases the particle control and calls the model's DeleteAllModels
      * and DisableAllCollisionSettings; then sets up state and stores it in m_state (name
@@ -71,7 +71,7 @@ class DefenseShield : public Gadget {
     /* The names of the members below are inferred. */
     /* 0x30 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
     /* 0x38 */ boost::shared_ptr<GadgetModelInfo> m_model;
-    /* 0x40 */ boost::shared_ptr<Target> m_object;
+    /* 0x40 */ boost::shared_ptr<Target> m_target;
     /* Present in states 1 and 2. */
     /* 0x48 */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> m_particleCtrl;
     /* The owner's state object, read back with dynamic_cast by the constructor. */

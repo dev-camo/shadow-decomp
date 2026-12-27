@@ -40,7 +40,7 @@ ElecSmallCube::ElecSmallCube(Task *parent, SetAdapter *owner) : Gadget(parent, o
         break;
     }
 
-    field_0x3C = 0;
+    m_state = 0;
     m_timer = 0.0f;
     m_rotationFrom.x = RandomRange(-g_pi, g_pi);
     m_rotationFrom.y = RandomRange(-g_pi, g_pi);
@@ -60,7 +60,7 @@ void ElecSmallCube::UpdateBody(float dt) {
     if (m_model != 0) {
         m_model->Update(dt);
     }
-    switch (field_0x3C) {
+    switch (m_state) {
     case 0:
         UpdateRotation(dt);
         break;
@@ -146,7 +146,7 @@ void ElecSmallCube::PickNextRotation() {
 
 void ElecSmallCube::OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &param) {
     param.m_result = ATTACK_RESULT_DESTROYED;
-    field_0x3C = 1;
+    m_state = 1;
 }
 
 void ElecSmallCube::StartCrashEffect() {
