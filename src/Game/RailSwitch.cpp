@@ -61,27 +61,27 @@ SetRailSwitch::SetRailSwitch(Task *parent, SetAdapter *owner) : Gadget(parent, o
     if (lbl_8054B8E0[m_params.route].switched == 1) {
         m_model->RequestMotion(0, 2);
         m_material->SetColor(s_colors[1]);
-        m_flags.Set(1);
-        m_on = 1;
+        m_flags.Set(FLAG_ON_SOUND);
+        m_state = STATE_ON;
     } else {
         m_material->SetColor(s_colors[0]);
-        m_flags.Reset(1);
-        m_on = 0;
+        m_flags.Reset(FLAG_ON_SOUND);
+        m_state = STATE_OFF;
     }
 }
 
 SetRailSwitch::~SetRailSwitch() {}
 
 void SetRailSwitch::UpdateBody(float dt) {
-    if (m_flags.Test(0)) {
+    if (m_flags.Test(FLAG_SOUND_DELAY)) {
         m_soundTime -= dt;
         if (m_soundTime <= 0.0f) {
             AudioManager::Instance()->Play(0x7836, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
-            m_flags.Reset(0);
+            m_flags.Reset(FLAG_SOUND_DELAY);
         }
     }
 
-    if (m_flags.Test(1)) {
+    if (m_flags.Test(FLAG_ON_SOUND)) {
         AudioManager::Instance()->Play(0x7837, &m_charInfo->m_position, this,
                                        SE_OPTION_POSITION | SE_OPTION_RENEW, 0, 2);
     }
@@ -112,7 +112,7 @@ void SetRailSwitch::ReadOwner(SetAdapter *owner) {
     owner->GetRotation(&m_charInfo->m_rotation);
     owner->GetParams(&m_params, sizeof(m_params));
     owner->GetComId(&m_comId);
-    m_on = 0;
+    m_state = STATE_OFF;
     m_hitDelay = 0.0f;
 }
 
@@ -144,15 +144,15 @@ void SetRailSwitch::OnDamage(AttackCallbackParam &param) {
             return;
         }
 
-        m_on = m_on ? 0 : 1;
-        if (m_on == 1) {
+        m_state = m_state != STATE_OFF ? STATE_OFF : STATE_ON;
+        if (m_state == STATE_ON) {
             m_model->RequestMotion(0, 2);
             m_material->SetColor(s_colors[1]);
-            m_flags.Set(1);
+            m_flags.Set(FLAG_ON_SOUND);
         } else {
             m_model->RequestMotion(0, 1);
             m_material->SetColor(s_colors[0]);
-            m_flags.Reset(1);
+            m_flags.Reset(FLAG_ON_SOUND);
         }
 
         fn_80169B80(9, &m_charInfo->m_position);
@@ -168,7 +168,7 @@ void SetRailSwitch::OnDamage(AttackCallbackParam &param) {
 
         param.m_result = ATTACK_RESULT_DAMAGED;
         m_soundTime = 0.2f;
-        m_flags.Set(0);
+        m_flags.Set(FLAG_SOUND_DELAY);
         m_hitDelay = 1.0f;
     }
 }

@@ -24,6 +24,16 @@ using Sonicteam::System::Geometry::Line;
 
 class GravitySignBoard : public Gadget {
   public:
+    /* m_state values (names inferred from UpdateBody and ReadOwner). */
+    enum State { STATE_IDLE = 0, STATE_TURNING = 1 };
+
+    /* m_flags bits (name inferred from UpdateBody). */
+    enum Flag {
+        /* Set when GetStageGravityDirection differs from m_gravityIndex; the turn that starts in
+         * the same update clears it. */
+        FLAG_GRAVITY_CHANGED = 0
+    };
+
     GravitySignBoard(Task *parent, SetAdapter *owner);
     virtual ~GravitySignBoard();
     virtual void UpdateBody(float dt);
@@ -36,9 +46,8 @@ class GravitySignBoard : public Gadget {
     /* Creates the gadget under the Gadget root (name inferred). */
     static void Create(SetAdapter *owner);
 
-    /* Copies the owner's position and rotation into the character info, stops any turn in
-     * progress (m_state = 0), notes the current gravity direction and sets the turn to it (name
-     * inferred). */
+    /* Copies the owner's position and rotation into the character info, stops any turn in progress
+     * (STATE_IDLE), notes the current gravity direction and sets the turn to it (name inferred). */
     void ReadOwner(SetAdapter *owner);
     /* Takes the owner's rotation, applies the turn after it, stores the angles of the product in
      * the character info and places the model at the character info's position with that
@@ -50,10 +59,8 @@ class GravitySignBoard : public Gadget {
     /* 0x30 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
     /* 0x38 */ boost::shared_ptr<GadgetModelInfo> m_model;
     /* The names of the members below are inferred. */
-    /* 0 at rest, 1 while turning (inferred). */
-    /* 0x40 */ s32 m_state;
-    /* Bit 0 is set when the gravity direction differs from m_gravityIndex (inferred). */
-    /* 0x44 */ BitSet32 m_flags;
+    /* 0x40 */ State m_state;
+    /* 0x44 */ BitSet32 m_flags;   /* Flag bits */
     /* 0x48 */ s32 m_gravityIndex; /* the gravity direction that the model is turned to */
     /* 0x4C */ AudioLoopHandle m_sound;
     /* 0x68 */ float m_timer;       /* seconds into the current turn */
@@ -111,25 +118,25 @@ void GravitySignBoard::Create(SetAdapter *owner) {
 
 void GravitySignBoard::UpdateBody(float dt) {
     if (m_gravityIndex != GetStageGravityDirection()) {
-        m_flags.Set(0);
+        m_flags.Set(FLAG_GRAVITY_CHANGED);
     }
 
     /* The gravity direction changed: start turning from the current turn to the new direction. */
-    if (m_flags.Test(0)) {
+    if (m_flags.Test(FLAG_GRAVITY_CHANGED)) {
         m_turnFrom = m_turn;
         m_gravityIndex = GetStageGravityDirection();
         BuildTurnMatrix(&m_turnTo, Gravity::Utility::GetVector(m_gravityIndex));
         m_timer = 0.0f;
-        m_state = 1;
-        m_flags.Reset(0);
+        m_state = STATE_TURNING;
+        m_flags.Reset(FLAG_GRAVITY_CHANGED);
     }
 
     switch (m_state) {
-    case 1:
+    case STATE_TURNING:
         m_timer += dt;
         if (m_timer >= 0.5f) {
             BuildTurnMatrix(&m_turn, Gravity::Utility::GetVector(m_gravityIndex));
-            m_state = 0;
+            m_state = STATE_IDLE;
         } else {
             m_turn = SlerpMatrix(&m_turnFrom, &m_turnTo, m_timer / 0.5f);
         }
@@ -159,7 +166,7 @@ void GravitySignBoard::ResetFromOwner(SetAdapter *owner) {
 void GravitySignBoard::ReadOwner(SetAdapter *owner) {
     owner->GetPosition(&m_charInfo->m_position);
     owner->GetRotation(&m_charInfo->m_rotation);
-    m_state = 0;
+    m_state = STATE_IDLE;
     m_gravityIndex = GetStageGravityDirection();
     BuildTurnMatrix(&m_turn, Gravity::Utility::GetVector(m_gravityIndex));
 }

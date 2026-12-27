@@ -28,6 +28,17 @@ namespace SecurityLaser {
  * non-virtual methods are inferred from the code. */
 class SetSecurityLaser : public Gadget {
   public:
+    /* m_type parameter values (names from s_typeLabels). */
+    enum Type { TYPE_NORMAL = 0, TYPE_FIXED = 1, TYPE_FIXED_WITH_EFFECT = 2 };
+
+    /* m_flags bits (names inferred from ReadOwner, UpdateModelMatrices and UpdateBeam). */
+    enum Flag {
+        /* Set for TYPE_NORMAL: UpdateBeam probes for an object along the beam and shortens it. */
+        FLAG_CHECK_COLLISION = 0,
+        /* Set for TYPE_NORMAL and TYPE_FIXED_WITH_EFFECT: enables the end effect and loop sound. */
+        FLAG_EFFECT_AND_SOUND = 1
+    };
+
     SetSecurityLaser(Task *parent, SetAdapter *owner);
     virtual ~SetSecurityLaser();
     virtual void UpdateBody(float dt);
@@ -46,14 +57,15 @@ class SetSecurityLaser : public Gadget {
     void ReadOwner(SetAdapter *owner);
     /* Places the base at the character info and updates the beam; once the beam's frame is known,
      * places the beam model, scaled to the beam's length, and the end model, and plays the loop
-     * sound at the beam's end while flag bit 1 is set. Until then it looks the frame up (name
-     * inferred). */
+     * sound at the beam's end while FLAG_EFFECT_AND_SOUND is set. Until then it looks the frame up
+     * (name inferred). */
     void UpdateModelMatrices();
     /* Advances the movement and the swing by dt (name inferred). */
     void UpdateMotion(float dt);
     /* Sets the beam's segment from the frame along the gadget's rotation and the swing angle, cuts
-     * it at the object that fn_80021E24 finds while flag bit 0 is set, passes it to the attack
-     * object (Weapon::Bullet::TestHit) and moves the effect to the beam's end (name inferred). */
+     * it at the object that fn_80021E24 finds while FLAG_CHECK_COLLISION is set, passes it to the
+     * attack object (Weapon::Bullet::TestHit) and moves the effect to the beam's end (name
+     * inferred). */
     void UpdateBeam();
     /* Keeps the sound with the name of the base model and "_lp" behind it (name inferred). */
     void FindLoopSound();
@@ -81,7 +93,7 @@ class SetSecurityLaser : public Gadget {
     /* 0x68 */ float m_moveX;
     /* 0x6C */ float m_moveY;
     /* 0x70 */ float m_moveZ;
-    /* 0x74 */ s32 m_type;             /* "type": 0 "Normal", 1 "Fixed", 2 "Fixed w/Eff" */
+    /* 0x74 */ s32 m_type;             /* "type": a Type value */
     /* 0x78 */ s32 m_loadedModelIndex; /* the model entry the base was set up with */
     /* 0x7C */ float m_moveTimer;
     /* 0x80 */ float m_moveSpeed;      /* degrees of the movement's cycle per second */
@@ -97,9 +109,7 @@ class SetSecurityLaser : public Gadget {
     /* 0xAC */ u16 m_loopSoundId; /* -1 (0xFFFF) when there is none */
     /* 0xB0 */ boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliAttack> m_attack;
     /* 0xB8 */ boost::weak_ptr<Effect::System::EffectElement> m_effect;
-    /* Bit 0: the beam stops at an object along it (type 0); bit 1: the effect and the loop
-     * sound (types 0 and 2) (inferred). Hides Task::m_flags. */
-    /* 0xC0 */ BitSet32 m_flags;
+    /* 0xC0 */ BitSet32 m_flags; /* Flag bits (hides Task::m_flags) */
 };
 /* This layout uses 4 bytes of tail padding from Task's 8-byte alignment. */
 CHECK_SIZEOF(SetSecurityLaser, 0xC8);
