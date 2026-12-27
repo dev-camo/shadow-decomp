@@ -19,28 +19,28 @@ class EffLocusMultiVtxImpl;
  * names and constructor parameter names are inferred. */
 class EffLocusMultiVtx : public Task {
   public:
-    /* Creates the task in RenderLevel_Add. Each update with the flag lbl_805EE1DC clear adds a
-     * sample of the pointCount points at points (transformed by matrix when it is not null) and
-     * keeps the last capacity - 1 samples; while the flag is set, updates only redraw the samples
-     * already kept. The implementation object keeps the points and matrix addresses (0x802DF10C,
-     * 0x802DF114) and reads both on each such update while the points pointer is set
-     * (0x802DEF00-0x802DEF40, matrix passed to Matrix34::TransformPoint), so they must stay valid
-     * until DetachPoints clears that pointer; DetachPoints does not clear the matrix pointer.
-     * Neither count is checked: adding samples needs a positive capacity and pointCount, and the
-     * allocations are not tested. The vertices have color's red, green and blue, and its alpha
-     * scales theirs. The weapons pass a capacity of 10, their own points (two, or seven for
-     * Weapon::BlackSword) and no matrix. points and matrix are pointers (null-checked at 0x802DEF04
-     * and 0x802DEF14); their const qualifiers, and the const and reference spelling of color, are
-     * inferred. */
+    /* Creates the task in RenderLevel_Add. Each update while the tasks are not paused
+     * (g_tasksPaused) adds a sample of the pointCount points at points (transformed by matrix when
+     * it is not null) and keeps the last capacity - 1 samples; while they are paused, updates only
+     * redraw the samples already kept. The implementation object keeps the points and matrix
+     * addresses (0x802DF10C, 0x802DF114) and reads both on each such update while the points
+     * pointer is set (0x802DEF00-0x802DEF40, matrix passed to Matrix34::TransformPoint), so they
+     * must stay valid until DetachPoints clears that pointer; DetachPoints does not clear the
+     * matrix pointer. Neither count is checked: adding samples needs a positive capacity and
+     * pointCount, and the allocations are not tested. The vertices have color's red, green and
+     * blue, and its alpha scales theirs. The weapons pass a capacity of 10, their own points (two,
+     * or seven for Weapon::BlackSword) and no matrix. points and matrix are pointers (null-checked
+     * at 0x802DEF04 and 0x802DEF14); their const qualifiers, and the const and reference spelling
+     * of color, are inferred. */
     EffLocusMultiVtx(int capacity, int pointCount, const Vector3 *points, const Matrix34 *matrix,
                      const ColorARGB &color);
     virtual ~EffLocusMultiVtx();
     virtual void Update(float dt);
 
-    /* Clears the points pointer of the implementation object (0x802DE9F4), so that its update
-     * stops reading the points and the matrix. From then on each update with lbl_805EE1DC clear
-     * drops the oldest sample, and the task marks itself finished once none is left; while the
-     * flag is set, nothing is dropped and the remaining samples are redrawn. */
+    /* Clears the points pointer of the implementation object (0x802DE9F4), so that its update stops
+     * reading the points and the matrix. From then on each update while the tasks are not paused
+     * drops the oldest sample, and the task marks itself finished once none is left; while they are
+     * paused, nothing is dropped and the remaining samples are redrawn. */
     void DetachPoints();
     /* Hides the ribbon: the samples are still updated but not drawn. */
     void Hide();

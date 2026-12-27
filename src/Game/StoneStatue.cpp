@@ -241,7 +241,7 @@ void StoneStatue::OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam
     state->m_health -= param.m_damage;
 
     if (state->m_health < 0.0001f) {
-        if (fn_8004EAC0(this)) {
+        if (IsAlive()) {
             {
                 boost::shared_ptr<CharInfo> attacker(GetAttacker(param));
 

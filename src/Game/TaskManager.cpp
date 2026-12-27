@@ -32,21 +32,21 @@ TaskManager::~TaskManager() {
 
 void TaskManager::Update(float dt) {
     if (m_root != 0) {
-        fn_8004EC68(m_root, dt);
+        m_root->UpdateDescendants(dt);
     }
 }
 
 void TaskManager::Pause() {
-    lbl_805EE1DC = 1;
+    g_tasksPaused = true;
 }
 
 void TaskManager::Resume() {
-    lbl_805EE1DC = 0;
+    g_tasksPaused = false;
 }
 
 void TaskManager::ResetScene() {
     Reset(3);
-    fn_8004EC68(m_taskRoots[3], 0.0f);
+    m_taskRoots[3]->UpdateDescendants(0.0f);
     CreateSceneTaskRoots();
 }
 
@@ -55,7 +55,7 @@ Task *TaskManager::GetTaskRoot(int index) {
 }
 
 void TaskManager::Reset(int index) {
-    fn_8004EE88(m_taskRoots[index]);
+    m_taskRoots[index]->FinishDescendants();
 }
 
 void TaskManager::ResetSetObjects() {

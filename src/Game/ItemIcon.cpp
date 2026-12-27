@@ -161,9 +161,9 @@ ManagerUnit::~ManagerUnit() {
     Clear();
 }
 
-/* Counts the timer down by dt (not while lbl_805EE1DC pauses the game) while the running stage
- * action is StageAction::Play, StageAction::Pause or StageAction::Dead, and clears the row when it
- * runs out or in any other action. Does nothing for an empty row. */
+/* Counts the timer down by dt (not while the tasks are paused) while the running stage action is
+ * StageAction::Play, StageAction::Pause or StageAction::Dead, and clears the row when it runs out
+ * or in any other action. Does nothing for an empty row. */
 void ManagerUnit::Update(float dt) {
     if (!m_icons.empty()) {
         int action = UnkManager_80074470::Instance()->field_0x8;
@@ -171,7 +171,7 @@ void ManagerUnit::Update(float dt) {
             action != StageAction::Pause) {
             Clear();
         } else {
-            if (!lbl_805EE1DC) {
+            if (!g_tasksPaused) {
                 m_timer -= dt;
             }
             if (m_timer < 0.0f) {

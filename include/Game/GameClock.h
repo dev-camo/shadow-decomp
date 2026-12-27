@@ -19,8 +19,8 @@ struct GameClock {
     /* Clears stageFrameCount and stageTime. */
     void ResetStageTime();
     /* Advances the record by one frame of g_gameState's frame time; while paused (the caller passes
-     * lbl_805EE1DC) playFrameCount and stageFrameCount hold. */
-    void Update(u8 paused);
+     * g_tasksPaused) playFrameCount and stageFrameCount hold. */
+    void Update(bool paused);
     /* Clears every member. */
     void Init();
 

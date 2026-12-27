@@ -11,7 +11,7 @@
 #include <dolphin/types.h>
 #include "layout_check.h"
 #include "Game/Heap.h"
-#include "Game/UnkTickSource_8040ABC8.h"
+#include "Game/TickCounter.h"
 
 namespace Sonicteam {
 namespace System {
@@ -175,10 +175,10 @@ u32 Heap::GetFreeSize() {
 } // namespace System
 } // namespace Sonicteam
 
-UnkTickSource_8040ABC8::UnkTickSource_8040ABC8() {}
+TickCounter::TickCounter() {}
 
-UnkTickSource_8040ABC8::~UnkTickSource_8040ABC8() {}
+TickCounter::~TickCounter() {}
 
-UnkTick UnkTickSource_8040ABC8::GetTick() {
-    return UnkTick(OSGetTick());
+TickCount TickCounter::GetTick() {
+    return TickCount(OSGetTick());
 }

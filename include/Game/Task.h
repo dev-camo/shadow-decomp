@@ -3,78 +3,96 @@
 
 #include <dolphin/types.h>
 #include "layout_check.h"
-#include "Game/UnkTick.h"
+#include "Game/TickCount.h"
 
-/* Task (class name from RTTI): a node of the game's task tree. Each task links to its parent, its
- * neighbouring siblings and its first child; every constructor stores its class name in m_name. */
+/* Task (class name from RTTI): a node of the game's task tree. A task has a parent and a list of
+ * children; every constructor stores its class's name in m_name. TaskManager owns the root and
+ * updates the whole tree once per frame. The names of the functions and members are inferred. The
+ * North American Xbox release passes the task in ecx to the functions below, so they are members;
+ * it expands UpdateTimed in place. */
 class Task {
   public:
+    /* Bits of m_flags. */
+    enum {
+        /* The task has finished. The next update of the tree deletes it, unless the tasks are
+         * paused. */
+        FLAG_FINISHED = 0x1,
+        /* The task is suspended. NowLoading does this to itself and to the Render root. */
+        FLAG_SUSPENDED = 0x4,
+        /* A task with one of these bits is not updated, and neither is anything below it. */
+        FLAGS_NOT_UPDATED = 0xF,
+        /* The destructor has begun. */
+        FLAG_DELETING = 0x20,
+        /* The task is updated even while the tasks are paused (g_tasksPaused). */
+        FLAG_UPDATE_WHILE_PAUSED = 0x100,
+        /* The constructor is done. The two tasks that background threads create
+         * (TFileControlAsycManager and TExpandNotice) set it last, and their updates wait for
+         * it. */
+        FLAG_CONSTRUCTED = 0x8000
+    };
+
     /* 0x00 */ const char *m_name;
-    /* 0x04 */ u16 m_flags; /* 0x20 while being destroyed; 0x01 marks a finished task (inferred) */
+    /* 0x04 */ u16 m_flags;
+    /* The siblings. m_next is null in the last child, and m_prev of the first child is the last
+     * one. */
     /* 0x08 */ Task *m_prev;
     /* 0x0C */ Task *m_next;
     /* 0x10 */ Task *m_parent;
-    /* 0x14 */ Task *m_child;
+    /* 0x14 */ Task *m_child; /* the first one */
 
+    /* Appends the task to the children of parent. Without a parent it is the root of a tree. */
     Task(Task *parent);
+    /* Takes the task out of the tree. The North American Xbox release checks here that the task has
+     * no children left and is not deleted twice ("Task::~Task : exist child", "Task twice
+     * delete"). */
     virtual ~Task();
-    /* Per-frame entry point (name inferred). */
+    /* Does the task's work in a frame of dt seconds. */
     virtual void Update(float dt);
-    /* Sets flag 0x01, which marks the task finished (name inferred). An inline member in the
-     * original too: the PS2 release (SLUS-21261) has its copy at 0x2FB030. Where the task is reached
-     * through a smart pointer, as in the destructor of Vehicle::VehicleTask (USA (GUPE8P)
-     * 0x801B5D54), this compiler leaves the pointer's operator-> out of line, which it does only in
-     * the arguments of an inline call that is a whole statement. */
+    /* Ends the task: the next update of the tree that is not paused deletes it with everything
+     * below it. An inline member in the original too: the PS2 release (SLUS-21261) has its copy at
+     * 0x2FB030. Where the task is reached through a smart pointer, as in the destructor of
+     * Vehicle::VehicleTask (USA (GUPE8P) 0x801B5D54), this compiler leaves the pointer's operator->
+     * out of line, which it does only in the arguments of an inline call that is a whole
+     * statement. */
     void Finish() {
-        m_flags |= 1;
+        m_flags |= FLAG_FINISHED;
     }
-    /* Sets flag 0x100, with which fn_8004EC68 keeps updating the task while lbl_805EE1DC pauses
-     * the task tree (name inferred). Inline as well, with a copy at 0x3F0D10 in the PS2 release. The
-     * inline constructors of SonicteamUSA::System::Fade::FadeTask and FadeDrawTask (USA 0x80044200
-     * and 0x800441AC) call it, so this compiler does not expand them in fn_8004414C. */
+    /* Keeps the task running while the others are paused (g_tasksPaused). Inline as well, with a
+     * copy at 0x3F0D10 in the PS2 release. The inline constructors of
+     * SonicteamUSA::System::Fade::FadeTask and FadeDrawTask (USA 0x80044200 and 0x800441AC) call
+     * it, so this compiler does not expand them in fn_8004414C. */
     void SetUpdateWhilePaused() {
-        m_flags |= 0x100;
+        m_flags |= FLAG_UPDATE_WHILE_PAUSED;
     }
 
-    /* 0x1C */ u32 field_0x1C;
-    /* 0x20 */ UnkTick field_0x20;
+    /* Returns whether neither the task nor any task above it has finished. */
+    bool IsAlive();
+    /* Adds the number of all tasks below this one to *count. */
+    void CountDescendants(int *count);
+    /* Moves the task, with everything below it, to the end of the children of parent, or makes it a
+     * root when parent is null. */
+    void SetParent(Task *parent);
+    /* Updates the tasks below this one, each before its children, and deletes those that have
+     * finished. It passes over the tasks with FLAGS_NOT_UPDATED and everything below them. While
+     * the tasks are paused, it deletes nothing and updates only the tasks with
+     * FLAG_UPDATE_WHILE_PAUSED. */
+    void UpdateDescendants(float dt);
+    /* Updates the task and stores in m_updateTicks how long that took. */
+    void UpdateTimed(float dt);
+    /* Calls Finish for every task below this one. */
+    void FinishDescendants();
+
+    /* 0x20 */ TickCount m_updateTicks;
 };
 CHECK_SIZEOF(Task, 0x28);
 
-extern "C" {
-/* Frees lbl_805EE1E0 (if non-null) and deletes lbl_TickSource_805EE1E4 (behaviour from its body). */
-void fn_8004EA40(void);
-/* Allocates lbl_TickSource_805EE1E4; arg0 is unused (behaviour from its body; GameSystem.cpp
- * passes an int*). */
-void fn_8004EA88(int *arg0);
-/* True when neither the task nor any of its parents has flag 0x01 set (behaviour inferred from
- * its body). */
-bool fn_8004EAC0(Task *task);
-/* Adds the number of the task's descendants (children, their children and so on) to *count
- * (behaviour inferred from its body). */
-void fn_8004EAEC(Task *task, int *count);
-/* Unlinks task from its parent's children when it has a parent, stores parent as its parent and
- * appends it to parent's children, or, when parent is null, makes it its own m_prev with no m_next
- * (behaviour from its body). */
-void fn_8004EB80(Task *task, Task *parent);
-/* Walks task's child list: deletes children marked finished (flag 0x01) unless lbl_805EE1DC is set
- * or flag 0x20 is set (finishing and processing their subtrees first), updates active children
- * (only those with flag 0x100 while lbl_805EE1DC is set, using fn_8004EDAC if lbl_805EE1D4 is
- * non-zero), and recurses into every active child (behaviour from its body; RenderDiv::Update
- * calls it between the two split-screen passes). */
-void fn_8004EC68(Task *task, float dt);
-/* Records the tick difference around task->Update(dt) in task->field_0x20 (behaviour from its
- * body). */
-void fn_8004EDAC(Task *task, float dt);
-/* Returns second.ticks - first.ticks (behaviour from its body). */
-UnkTick fn_8004EE64(const UnkTick &second, const UnkTick &first);
-/* Recursively marks every descendant of task with flag 0x01 (finished) (behaviour inferred from
- * its body). */
-void fn_8004EE88(Task *task);
-}
+/* Create and delete the counter that UpdateTimed reads. The game calls them once, when it starts
+ * and when it ends. size points to the number 0x70000, perhaps the size of the buffer that
+ * FinalizeTaskSystem frees, but the function does not read it. */
+void InitializeTaskSystem(int *size);
+void FinalizeTaskSystem();
 
-/* Set while the task manager pauses the task tree (TaskManager::Pause and Resume; USA
- * (GUPE8P) .sbss 0x805EE1DC). */
-extern u8 lbl_805EE1DC;
+/* Whether the tasks are paused (TaskManager::Pause and Resume). */
+extern bool g_tasksPaused;
 
 #endif

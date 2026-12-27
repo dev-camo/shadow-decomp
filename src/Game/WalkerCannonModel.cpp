@@ -276,7 +276,7 @@ void WalkerCannonModel::Impl::Update(float dt) {
 #endif
     if (m_flags.Test(FLAG_BLINKING)) {
         /* Blinks: hidden on odd frames unless the game is paused. */
-        if (lbl_805EE1DC || !(g_gameState.clock.frameCount & 1)) {
+        if (g_tasksPaused || !(g_gameState.clock.frameCount & 1)) {
             Show();
         } else {
             Hide();

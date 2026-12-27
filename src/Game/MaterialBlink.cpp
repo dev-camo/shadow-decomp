@@ -48,7 +48,7 @@ void MaterialBlinkTask::Update(float dt) {
     /* Apply the colour on odd frames and reset it on even ones. While the task tree is paused the
      * colour stays reset and the time does not run down. */
     bool blink = true;
-    if (lbl_805EE1DC || !(g_gameState.clock.frameCount & 1)) {
+    if (g_tasksPaused || !(g_gameState.clock.frameCount & 1)) {
         blink = false;
     }
     if (blink) {
@@ -57,7 +57,7 @@ void MaterialBlinkTask::Update(float dt) {
         ResetColor();
     }
 
-    if (!lbl_805EE1DC) {
+    if (!g_tasksPaused) {
         m_time -= dt;
         if (m_time <= 0.0f) {
             Finish();

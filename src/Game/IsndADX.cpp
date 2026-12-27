@@ -253,15 +253,20 @@ void IsndADX::CreateTask() {
             BGMTask[i] = 0;
         }
         if (BGMWork[i]) {
-            /* The task is constructed only when operator new succeeds. On failure BGMTask[i] is
-             * null and is passed to fn_8004EAC0 without a test (0x801D81D8, unlike the voice loop
-             * below); fn_8004EAC0 returns true for null, so the null pointer and the work area are
-             * kept.
-             * When fn_8004EAC0 returns false (the constructor sets flag 0x01 when ADXT_Create
-             * fails), the pointer is cleared without deleting the task, and the work area the task
-             * still holds is freed. */
             BGMTask[i] = new TObjBGM(TaskManager::Instance()->GetTaskRoot(1), i, BGMWork[i]);
-            if (!fn_8004EAC0(BGMTask[i])) {
+            /* A task that could not be allocated counts as alive, so the null pointer and the work
+             * area stay. A task that has finished already is one whose constructor could not create
+             * its player (ADXT_Create): the pointer is cleared without deleting the task, and the
+             * work area that the task still holds is freed. */
+            //! @bug The original calls IsAlive without testing the pointer (USA (GUPE8P)
+            //! 0x801D81D8), unlike the loop below. The function tests its own object and returns
+            //! true for a null pointer, but such a call is undefined; portable builds test the
+            //! pointer first.
+#ifdef SHADOW_MATCHING
+            if (!BGMTask[i]->IsAlive()) {
+#else
+            if (BGMTask[i] && !BGMTask[i]->IsAlive()) {
+#endif
                 BGMTask[i] = 0;
                 FreeMemory(BGMWork[i]);
                 BGMWork[i] = 0;
@@ -274,11 +279,11 @@ void IsndADX::CreateTask() {
             SerifTask[i] = 0;
         }
         if (SerifWork[i]) {
-            /* Here a null task (failed operator new) and a false fn_8004EAC0 both clear the pointer
-             * and free the work area; a task that exists is not deleted. */
+            /* Here a null task (failed operator new) and a finished one both clear the pointer and
+             * free the work area; a task that exists is not deleted. */
             SerifTask[i] =
                 new TObjSERIF(TaskManager::Instance()->GetTaskRoot(1), i, SerifWork[i], 0);
-            if (!SerifTask[i] || !fn_8004EAC0(SerifTask[i])) {
+            if (!SerifTask[i] || !SerifTask[i]->IsAlive()) {
                 SerifTask[i] = 0;
                 FreeMemory(SerifWork[i]);
                 SerifWork[i] = 0;
@@ -586,8 +591,8 @@ TObjBGM::TObjBGM(Task *parent, s8 index, void *work) : Task(parent) {
     m_work = work;
     m_seamless = 0;
     m_adxt = ADXT_Create(2, m_work, BGM_WORK_SIZE);
-    /* On failure the task only sets flag 0x01 (which fn_8004EAC0 tests): m_index and the state that
-     * ResetParameter sets stay unset. */
+    /* On failure the task only finishes, which CreateTask finds out with IsAlive: m_index and the
+     * state that ResetParameter sets stay unset. */
     if (m_adxt == 0) {
         Finish();
         return;
@@ -918,8 +923,8 @@ TObjSERIF::TObjSERIF(Task *parent, s8 index, void *work, void *arg4) : Task(pare
     m_work = work;
     field_0x44 = arg4;
     m_adxt = ADXT_Create(1, m_work, SERIF_WORK_SIZE);
-    /* On failure the task only sets flag 0x01 (which fn_8004EAC0 tests): m_index and the state that
-     * ResetParameter sets stay unset. */
+    /* On failure the task only finishes, which CreateTask finds out with IsAlive: m_index and the
+     * state that ResetParameter sets stay unset. */
     if (m_adxt == 0) {
         Finish();
         return;

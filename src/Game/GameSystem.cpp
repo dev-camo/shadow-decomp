@@ -168,9 +168,9 @@ bool fn_801E2234(void) {
     Sonicteam::System::Singleton<UnkObject_80359424,
                                  Sonicteam::System::CreateStatic<UnkObject_80359424> >::Instance();
 
-    int arg = 0x70000;
+    int size = 0x70000;
 
-    fn_8004EA88(&arg);
+    InitializeTaskSystem(&size);
     UnkHandleTableSingleton_80045A00::Instance();
     TaskManager::Instance();
     RenderLevelManager::Instance();
@@ -256,7 +256,7 @@ bool fn_801E21E4(void) {
     AudioManager::Instance()->ReleaseCommonSE();
     AudioManager::Instance()->Finalize();
     UnkObjectSingleton_80051734::Instance()->Finalize();
-    fn_8004EA40();
+    FinalizeTaskSystem();
     return true;
 }
 
@@ -388,5 +388,5 @@ void UpdateFrameTime(void) {
     }
 
     g_gameState.frameTime.Update(elapsed / period, l_frameTime);
-    g_gameState.clock.Update(lbl_805EE1DC);
+    g_gameState.clock.Update(g_tasksPaused);
 }

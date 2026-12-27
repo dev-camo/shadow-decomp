@@ -134,7 +134,7 @@ bool LockonTarget::IsValid() {
 
 void LockonTarget::UpdateMarkReference(const Vector3 &referencePos) {
     if (m_mark != 0) {
-        if (!fn_8004EAC0(m_mark)) {
+        if (!m_mark->IsAlive()) {
             m_mark = 0;
         } else {
             m_mark->SetReferencePosition(referencePos);

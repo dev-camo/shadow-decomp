@@ -30,7 +30,7 @@ TFileControlAsycManager::TFileControlAsycManager(TBGRead *thread, Task *parent,
     m_request = *request;
     m_file = file;
     m_thread = thread;
-    m_flags |= 0x8000;
+    m_flags |= FLAG_CONSTRUCTED;
 }
 
 void TFileControlAsycManager::Create(TBGRead *thread, FileRequest *request, RtFile *file) {
@@ -38,7 +38,7 @@ void TFileControlAsycManager::Create(TBGRead *thread, FileRequest *request, RtFi
 }
 
 void TFileControlAsycManager::Update(float dt) {
-    if (m_flags & 0x8000) {
+    if (m_flags & FLAG_CONSTRUCTED) {
         if (m_thread != NULL) {
             m_thread = NULL;
         }

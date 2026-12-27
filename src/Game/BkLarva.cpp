@@ -513,7 +513,7 @@ BkLarvaGenerator::~BkLarvaGenerator() {
         m_owner->SetFlags(SetAdapter::FLAG_KEEP_STATE_ON_CONTINUE);
         m_owner->DeactivateAndKeepState();
     }
-    fn_8004EE88(this);
+    FinishDescendants();
     if (--s_count == 0) {
         for (int i = 4; i >= 0; i--) {
             stMtnDestroyPlayWork(s_motions[i]);
@@ -596,7 +596,7 @@ void BkLarvaGenerator::UpdateBody(float dt) {
             }
         }
         int count = 0;
-        fn_8004EAEC(this, &count);
+        CountDescendants(&count);
         if (count == 0) {
             Finish();
         }
@@ -606,7 +606,7 @@ void BkLarvaGenerator::UpdateBody(float dt) {
 }
 
 void BkLarvaGenerator::ResetFromOwner(SetAdapter *owner) {
-    fn_8004EE88(this);
+    FinishDescendants();
     ReadOwner(owner);
     m_spawnCount = 0;
     field_0x84 = 0;

@@ -81,13 +81,13 @@ class EffBeltImpl {
      * 0: with two points and an alpha of 255 it writes 0 to age 1 and 32 to age 0. With fewer
      * points than it covers, it goes on to negative ages, which Get does not check. */
     bool UpdateFade();
-    /* Draws the belt as one triangle strip per pair of neighbouring points, with source-alpha
-     * plus one blending, no culling, vertex alpha and no fog, and restores those five render states
+    /* Draws the belt as one triangle strip per pair of neighbouring points, with source-alpha plus
+     * one blending, no culling, vertex alpha and no fog, and restores those five render states
      * afterwards (name inferred). It also sets the texture raster to null and does not restore it.
      * When m_visible is set and there are two or more points, it reads the alpha of every point,
-     * the newest included. EffBelt::Update calls it even when lbl_805EE1DC skips UpdateFade or
-     * UpdateFade returns early, so those alphas must already hold values from 0 to 255: a slot
-     * added since the last UpdateFade keeps whatever alpha it had. */
+     * the newest included. EffBelt::Update calls it even when UpdateFade is skipped because the
+     * tasks are paused or UpdateFade returns early, so those alphas must already hold values from 0
+     * to 255: a slot added since the last UpdateFade keeps whatever alpha it had. */
     void Draw();
     /* Starts the fade-out (name inferred). Matching workaround: an inline member, because
      * EffBelt::Stop calls scoped_ptr's operator-> out of line (USA (GUPE8P) 0x802DDCA4, copy at
@@ -289,7 +289,7 @@ EffBelt::EffBelt(int pointCount, const ColorARGB &color, float width)
 EffBelt::~EffBelt() {}
 
 void EffBelt::Update(float) {
-    if (!lbl_805EE1DC) {
+    if (!g_tasksPaused) {
         if (!m_impl->UpdateFade()) {
             Finish();
         }

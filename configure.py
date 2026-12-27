@@ -320,7 +320,7 @@ cflags_library = [
 # Mecha canopy, Eggman, iron ball, shock wave and save-cycle check, load, save and memory-card
 # units, the boss control units, DiablonPartsBarrier, the gadget model info, the box range, Tails'
 # motion, CharaColliManager, CharInfo, Enemy, EnemyBaseAI, EnemyStatusCommon, EnemyWalkerAI,
-# EnemyWeapon, TVehicleCar, TVehicleCarMove, StageSequencePlayStory, StageRouteDisplay and
+# EnemyWeapon, IsndADX, TVehicleCar, TVehicleCarMove, StageSequencePlayStory, StageRouteDisplay and
 # TGiCommandWindow use defined alternatives in portable builds. Revisit if a common form reproduces
 # the original behaviour and bytes.
 cflags_guarded = (
@@ -1158,7 +1158,7 @@ config.libs = [
             Object(Matching, "Game/DeltaMorphAnimManagerTask.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PickupCharInfo.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_801DED34.cpp", cflags=cflags_game_cpp),
-            Object(Matching, "Game/IsndADX.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/IsndADX.cpp", cflags=cflags_guarded),
             # Game/AudioTableUnit.cpp, Game/IsndCallSE.cpp and Game/fn_801D9964.cpp are three files,
             # as their .sdata2 pools show (USA addresses): "" at 0x805F5E00 is followed by 7 zero
             # bytes before the 4-byte constant at 0x805F5E08 (one file would place it at

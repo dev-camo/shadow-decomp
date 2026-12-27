@@ -624,7 +624,7 @@ Belt::~Belt() {
 }
 
 void Belt::Update(float) {
-    if (m_belt == 0 || !fn_8004EAC0(m_belt)) {
+    if (m_belt == 0 || !m_belt->IsAlive()) {
         Finish();
     } else {
         m_belt->AddPoint(m_player->m_position);

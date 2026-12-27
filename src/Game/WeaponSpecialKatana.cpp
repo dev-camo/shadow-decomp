@@ -184,7 +184,7 @@ void Katana::UpdateLine() {
     SetLine(start, end);
 
     if (m_trail != 0) {
-        if (!fn_8004EAC0(m_trail)) {
+        if (!m_trail->IsAlive()) {
             m_trail = 0;
         } else {
             m_points[0] = start;

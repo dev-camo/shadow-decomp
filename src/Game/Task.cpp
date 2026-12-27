@@ -1,32 +1,31 @@
 /* Task is the class name from RTTI; the original source filename is unknown. */
 #include "Game/Task.h"
-#include "Game/UnkTickSource_8040ABC8.h"
+#include "Game/TickCounter.h"
 #ifndef VERSION_GUPE8P
 #include "Game/MemoryFunctions.h"
 #endif
 
-/* Counts the nesting depth of fn_8004EC68; nothing else reads it. */
-u32 lbl_805EE1D0;
-/* Non-zero selects the timed update through fn_8004EDAC; nothing in the USA code writes it. */
-s32 lbl_805EE1D4;
-u32 lbl_Task_805EE1D8;
-u8 lbl_805EE1DC;
-/* Only fn_8004EA40 touches this pointer, so its pointee type is unknown (hence ::operator delete). */
-void *lbl_805EE1E0;
-UnkTickSource_8040ABC8 *lbl_TickSource_805EE1E4;
-const char *lbl_805E3978 = "Task";
-
-UnkTick::UnkTick(u64 count) : ticks(count) {}
+/* How deep the calls of UpdateDescendants are nested. Nothing else reads it. */
+static u32 s_updateDepth;
+/* Whether UpdateDescendants measures the time of each task. Nothing in the game sets it. */
+static s32 s_isTimed;
+/* The number of tasks. Nothing reads it. */
+static u32 s_taskCount;
+bool g_tasksPaused;
+/* Nothing sets this pointer, so what it pointed to is unknown. */
+static void *lbl_805EE1E0;
+static TickCounter *s_tickCounter;
+static const char *s_name = "Task";
 
 Task::Task(Task *parent) {
     m_flags = 0;
 #if !defined(VERSION_GUPE8P)
     BeginCriticalRegion();
 #endif
-    field_0x20 = UnkTick(0ULL);
+    m_updateTicks = 0;
     m_parent = parent;
     m_child = 0;
-    m_name = lbl_805E3978;
+    m_name = s_name;
     if (parent == 0) {
         m_prev = this;
         m_next = 0;
@@ -43,7 +42,7 @@ Task::Task(Task *parent) {
             m_next = 0;
         }
     }
-    ++lbl_Task_805EE1D8;
+    ++s_taskCount;
 #if !defined(VERSION_GUPE8P)
     EndCriticalRegion();
 #endif
@@ -53,7 +52,7 @@ Task::~Task() {
 #if !defined(VERSION_GUPE8P)
     BeginCriticalRegion();
 #endif
-    m_flags |= 0x20;
+    m_flags |= FLAG_DELETING;
     if (m_parent != 0) {
         if (m_prev == this) {
             m_parent->m_child = 0;
@@ -72,119 +71,115 @@ Task::~Task() {
             }
         }
     }
-    --lbl_Task_805EE1D8;
+    --s_taskCount;
 #if !defined(VERSION_GUPE8P)
     EndCriticalRegion();
 #endif
 }
 
-void fn_8004EE88(Task *task) {
-    for (Task *child = task->m_child; child != 0; child = child->m_next) {
+void Task::FinishDescendants() {
+    for (Task *child = m_child; child != 0; child = child->m_next) {
         child->Finish();
-        fn_8004EE88(child);
+        child->FinishDescendants();
     }
 }
 
-UnkTick fn_8004EE64(const UnkTick &second, const UnkTick &first) {
-    UnkTick difference;
-    difference.ticks = second.ticks - first.ticks;
-    return difference;
+void Task::UpdateTimed(float dt) {
+    TickCount start;
+    TickCount end;
+
+    start = s_tickCounter->GetTick();
+    Update(dt);
+    end = s_tickCounter->GetTick();
+    m_updateTicks = end - start;
 }
 
-void fn_8004EDAC(Task *task, float dt) {
-    UnkTick first;
-    UnkTick second;
-
-    first = lbl_TickSource_805EE1E4->GetTick();
-    task->Update(dt);
-    second = lbl_TickSource_805EE1E4->GetTick();
-    task->field_0x20 = fn_8004EE64(second, first);
-}
-
-void fn_8004EC68(Task *task, float dt) {
-    ++lbl_805EE1D0;
-    Task *child = task->m_child;
-    while (task->m_child != 0 && child != 0) {
-        if ((child->m_flags & 0xF) != 0) {
-            if ((child->m_flags & 1) != 0 && lbl_805EE1DC == 0) {
-                child->m_flags &= ~1;
-                if ((child->m_flags & 0x20) == 0) {
-                    Task *dead = child;
+void Task::UpdateDescendants(float dt) {
+    ++s_updateDepth;
+    Task *child = m_child;
+    while (m_child != 0 && child != 0) {
+        if ((child->m_flags & FLAGS_NOT_UPDATED) != 0) {
+            if ((child->m_flags & FLAG_FINISHED) != 0 && !g_tasksPaused) {
+                child->m_flags &= ~FLAG_FINISHED;
+                if ((child->m_flags & FLAG_DELETING) == 0) {
+                    Task *finished = child;
                     child = child->m_next;
-                    while (dead->m_child != 0) {
-                        fn_8004EE88(dead);
-                        fn_8004EC68(dead, dt);
+                    while (finished->m_child != 0) {
+                        finished->FinishDescendants();
+                        finished->UpdateDescendants(dt);
                     }
-                    delete dead;
+                    delete finished;
                     continue;
                 }
             }
         } else {
-            if (lbl_805EE1DC == 0 || (child->m_flags & 0x100) != 0) {
-                if (lbl_805EE1D4 != 0) {
-                    fn_8004EDAC(child, dt);
+            if (!g_tasksPaused || (child->m_flags & FLAG_UPDATE_WHILE_PAUSED) != 0) {
+                if (s_isTimed != 0) {
+                    child->UpdateTimed(dt);
                 } else {
                     child->Update(dt);
                 }
             }
-            fn_8004EC68(child, dt);
+            child->UpdateDescendants(dt);
         }
         child = child->m_next;
     }
-    --lbl_805EE1D0;
+    --s_updateDepth;
 }
 
-void fn_8004EB80(Task *task, Task *parent) {
-    if (task->m_parent != 0) {
-        if (task->m_prev == task) {
-            task->m_parent->m_child = 0;
-        } else if (task->m_parent->m_child == task) {
-            task->m_parent->m_child = task->m_next;
-            task->m_prev->m_next = 0;
-            if (task->m_next != 0) {
-                task->m_next->m_prev = task->m_prev;
+void Task::SetParent(Task *parent) {
+    if (m_parent != 0) {
+        if (m_prev == this) {
+            m_parent->m_child = 0;
+        } else if (m_parent->m_child == this) {
+            m_parent->m_child = m_next;
+            m_prev->m_next = 0;
+            if (m_next != 0) {
+                m_next->m_prev = m_prev;
             }
         } else {
-            task->m_prev->m_next = task->m_next;
-            if (task->m_next != 0) {
-                task->m_next->m_prev = task->m_prev;
+            m_prev->m_next = m_next;
+            if (m_next != 0) {
+                m_next->m_prev = m_prev;
             } else {
-                task->m_parent->m_child->m_prev = task->m_prev;
+                m_parent->m_child->m_prev = m_prev;
             }
         }
     }
-    task->m_parent = parent;
+    m_parent = parent;
     if (parent == 0) {
-        task->m_prev = task;
-        task->m_next = 0;
+        m_prev = this;
+        m_next = 0;
     } else {
         Task *first_child = parent->m_child;
         if (first_child != 0) {
-            task->m_prev = first_child->m_prev;
-            task->m_next = 0;
-            first_child->m_prev->m_next = task;
-            first_child->m_prev = task;
+            m_prev = first_child->m_prev;
+            m_next = 0;
+            first_child->m_prev->m_next = this;
+            first_child->m_prev = this;
         } else {
-            task->m_prev = task;
-            parent->m_child = task;
-            task->m_next = 0;
+            m_prev = this;
+            parent->m_child = this;
+            m_next = 0;
         }
     }
 }
 
-void fn_8004EAEC(Task *task, int *count) {
-    Task *child = task->m_child;
-    while (task->m_child != 0 && child != 0) {
+void Task::CountDescendants(int *count) {
+    Task *child = m_child;
+    while (m_child != 0 && child != 0) {
         Task *current = child;
         child = child->m_next;
         ++(*count);
-        fn_8004EAEC(current, count);
+        current->CountDescendants(count);
     }
 }
 
-bool fn_8004EAC0(Task *task) {
+/* The loop tests the task itself too: IsndADX::CreateTask can pass a null pointer. */
+bool Task::IsAlive() {
+    Task *task = this;
     while (task != 0) {
-        if ((task->m_flags & 1) != 0) {
+        if ((task->m_flags & FLAG_FINISHED) != 0) {
             return false;
         }
         task = task->m_parent;
@@ -192,18 +187,17 @@ bool fn_8004EAC0(Task *task) {
     return true;
 }
 
-void fn_8004EA88(int *arg0) {
-    (void)arg0;
-    lbl_TickSource_805EE1E4 = new UnkTickSource_8040ABC8();
+void InitializeTaskSystem(int *size) {
+    s_tickCounter = new TickCounter();
 }
 
-void fn_8004EA40(void) {
+void FinalizeTaskSystem() {
     if (lbl_805EE1E0 != 0) {
         ::operator delete(lbl_805EE1E0);
         lbl_805EE1E0 = 0;
     }
-    delete lbl_TickSource_805EE1E4;
-    lbl_TickSource_805EE1E4 = 0;
+    delete s_tickCounter;
+    s_tickCounter = 0;
 }
 
 void Task::Update(float dt) {}
