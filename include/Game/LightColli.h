@@ -116,7 +116,7 @@ class LightColli : public Gadget {
     virtual void UpdateBody(float dt);
     /* When m_charCollision is not null, calls the probe's slot 18 and then m_charCollision's
      * DrawDebug (see the comment at the definition). */
-    virtual void fn_800CBC1C(float dt);
+    virtual void UpdateDebug(float dt);
     virtual void ResetFromOwner(SetAdapter *owner);
     /* As Gadget::IsFinished, except that a SWITCH_ON gadget with characters in its set does not
      * test IsOutOfRange. */

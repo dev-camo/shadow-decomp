@@ -70,7 +70,7 @@ class CommandCollision : public Gadget {
     CommandCollision(Task *parent, SetAdapter *owner, int arg2);
     virtual ~CommandCollision();
     virtual void UpdateBody(float dt);  /* 0x802601EC */
-    virtual void fn_800CBC1C(float dt); /* 0x802601C0 */
+    virtual void UpdateDebug(float dt); /* 0x802601C0 */
     /* Requires owner != 0 (forwarded to ReadOwner). If m_charCollision is non-null, requires
      * m_charCollision->m_probe != 0 before resizing the box probe and calling m_charCollision's
      * DrawDebug. */

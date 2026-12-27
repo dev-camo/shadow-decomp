@@ -133,7 +133,7 @@ class SetWatchCamera : public Gadget {
     virtual void UpdateBody(float dt);
     /* Calls m_charCollision's DrawDebug when m_charCollision is not null and draws a debug cross of
      * half length 20 at the look position; dt is not used. */
-    virtual void fn_800CBC1C(float dt);
+    virtual void UpdateDebug(float dt);
     /* Calls ReadOwner (which clears all flags but leaves a running camera mode and its request in
      * place), then places the model, calls the model's UpdateMotion when there is a model, and
      * places the probe. */

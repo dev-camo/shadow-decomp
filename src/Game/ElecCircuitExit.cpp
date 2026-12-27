@@ -22,7 +22,7 @@ class ElecCircuitExit : public Gadget {
     ElecCircuitExit(Task *parent, SetAdapter *owner);
     virtual ~ElecCircuitExit();
     virtual void UpdateBody(float dt);
-    virtual void fn_800CBC1C(float);
+    virtual void UpdateDebug(float);
     /* Re-reads the owner's settings (name inferred). */
     virtual void ResetFromOwner(SetAdapter *owner);
 
@@ -34,7 +34,8 @@ class ElecCircuitExit : public Gadget {
 
     /* Copies the owner's position, rotation and com id into the gadget (name inferred). */
     void CopyFromOwner(SetAdapter *owner);
-    void fn_802C8158();
+    /* Calls m_charCollision's DrawDebug when m_charCollision is not null (name inferred). */
+    void DrawDebug();
 
     static const char *s_name;
 
@@ -66,11 +67,11 @@ void ElecCircuitExit::ResetFromOwner(SetAdapter *owner) {
     CopyFromOwner(owner);
 }
 
-void ElecCircuitExit::fn_800CBC1C(float) {
-    fn_802C8158();
+void ElecCircuitExit::UpdateDebug(float) {
+    DrawDebug();
 }
 
-void ElecCircuitExit::fn_802C8158() {
+void ElecCircuitExit::DrawDebug() {
     if (m_charCollision.get() != 0) {
         m_charCollision->DrawDebug();
     }

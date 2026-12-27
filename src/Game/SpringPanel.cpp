@@ -183,7 +183,7 @@ void SpringPanel::ResetFromOwner(SetAdapter *owner) {
     }
 }
 
-void SpringPanel::fn_800CBC1C(float) {
+void SpringPanel::UpdateDebug(float) {
     UpdateColor();
 }
 

@@ -28,7 +28,7 @@ class ElecAccessPanel : public Gadget {
     virtual ~ElecAccessPanel();
     virtual void UpdateBody(float dt);
     /* Calls UpdateModelMatrix, then the model's UpdateMotion and DrawDebug. */
-    virtual void fn_800CBC1C(float);
+    virtual void UpdateDebug(float);
     virtual void ResetFromOwner(SetAdapter *owner);
 
     /* Requests ACCESS.BIN (name inferred). */

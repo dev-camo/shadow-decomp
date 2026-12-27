@@ -34,7 +34,7 @@ class SpringPanel : public Gadget {
     virtual ~SpringPanel();
     virtual void UpdateBody(float dt);
     /* Updates the colour of the "mat" part; the argument is not used (behaviour inferred). */
-    virtual void fn_800CBC1C(float);
+    virtual void UpdateDebug(float);
     virtual void ResetFromOwner(SetAdapter *owner);
 
     /* Creates the gadget under task root 11 (name inferred). */

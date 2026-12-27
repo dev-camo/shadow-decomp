@@ -55,7 +55,7 @@ class SetCollision : public Gadget {
     virtual ~SetCollision();
     virtual void UpdateBody(float dt);
     /* Calls m_charCollision's DrawDebug when m_charCollision is not null. */
-    virtual void fn_800CBC1C(float);
+    virtual void UpdateDebug(float);
     /* Copies the owner's settings (CopyFromOwner) and, when "form" or "kind" changed, releases
      * m_charCollision and creates the probe again; then passes "X", -2, "Y" and "Z" to the probe's
      * SetSize when m_charCollision is not null. */

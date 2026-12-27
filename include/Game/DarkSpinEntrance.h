@@ -15,7 +15,7 @@ class DarkSpinEntrance : public Gadget {
     DarkSpinEntrance(Task *parent, SetAdapter *owner);
     virtual ~DarkSpinEntrance();
     virtual void UpdateBody(float dt);
-    virtual void fn_800CBC1C(float);
+    virtual void UpdateDebug(float);
     virtual void ResetFromOwner(SetAdapter *owner);
 
     /* Descriptor hooks (names inferred): Initialize and Finalize are empty; Create spawns the

@@ -71,7 +71,7 @@ void ElecBar::ResetFromOwner(SetAdapter *owner) {
 }
 
 /* Updates every bar, then draws the box the bars move in (behaviour inferred). */
-void ElecBar::fn_800CBC1C(float dt) {
+void ElecBar::UpdateDebug(float dt) {
     std::set<ElecBarSub *>::iterator it;
 
     for (it = m_bars.begin(); it != m_bars.end(); it++) {

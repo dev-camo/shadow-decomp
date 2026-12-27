@@ -26,9 +26,11 @@ class Gadget : public Task {
     virtual void Update(float dt);
     /* Per-frame work of the concrete gadget (name inferred). */
     virtual void UpdateBody(float dt) = 0;
-    /* ElecBar's override passes dt on to its bars' updates; the other known overrides ignore it
-     * (parameter meaning inferred from that use). */
-    virtual void fn_800CBC1C(float dt);
+    /* Shows the gadget for debugging (name inferred): the overrides draw debug shapes, some after
+     * placing the gadget's parts. SpringPanel's only sets a colour, and HintController's does
+     * nothing. ElecBar's passes dt on to its bars; the others do not use it. Nothing calls this
+     * function, in the release or in the E3 2005 prototype (G9SJ8P). */
+    virtual void UpdateDebug(float dt);
     /* Re-reads the owner's settings (name inferred). */
     virtual void ResetFromOwner(SetAdapter *owner) = 0;
     /* Finishes the task and returns true when MustFinish or IsOutOfRange returns true (name

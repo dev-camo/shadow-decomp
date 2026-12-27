@@ -49,7 +49,7 @@ class Fan : public Gadget {
     virtual ~Fan();
     virtual void UpdateBody(float dt);
     /* Calls m_charCollision's DrawDebug when m_charCollision is not null. */
-    virtual void fn_800CBC1C(float);
+    virtual void UpdateDebug(float);
     virtual void ResetFromOwner(SetAdapter *owner);
 
     /* Create the gadget under task root 11 for the "FAN" and "FAN STAGE" descriptors (names

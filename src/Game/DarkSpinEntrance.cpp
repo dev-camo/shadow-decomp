@@ -50,7 +50,7 @@ void DarkSpinEntrance::ResetFromOwner(SetAdapter *owner) {
     UpdateProbe();
 }
 
-void DarkSpinEntrance::fn_800CBC1C(float) {
+void DarkSpinEntrance::UpdateDebug(float) {
     DrawDebug();
 }
 

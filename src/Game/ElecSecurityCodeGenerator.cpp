@@ -123,7 +123,7 @@ void ElecSecurityCodeGenerator::ResetFromOwner(SetAdapter *owner) {
     }
 }
 
-void ElecSecurityCodeGenerator::fn_800CBC1C(float) {
+void ElecSecurityCodeGenerator::UpdateDebug(float) {
     if (m_model == 0) {
         m_model = new GadgetModelInfo(RESOURCE_STAGE_GADGET, "SECURITY.BIN");
         m_loadedType = m_params.type;

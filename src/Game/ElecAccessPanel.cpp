@@ -159,7 +159,7 @@ void ElecAccessPanel::ResetFromOwner(SetAdapter *owner) {
     ReadOwner(owner);
 }
 
-void ElecAccessPanel::fn_800CBC1C(float) {
+void ElecAccessPanel::UpdateDebug(float) {
     UpdateModelMatrix();
     if (m_model != 0) {
         m_model->UpdateMotion();

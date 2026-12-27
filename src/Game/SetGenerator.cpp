@@ -235,7 +235,7 @@ class SetGenerator : public Gadget {
     SetGenerator(Task *parent, SetAdapter *owner);
     virtual ~SetGenerator();
     virtual void UpdateBody(float dt);
-    virtual void fn_800CBC1C(float dt);
+    virtual void UpdateDebug(float dt);
     virtual void ResetFromOwner(SetAdapter *owner);
 
     void ReadOwner(SetAdapter *owner);
@@ -327,7 +327,7 @@ void SetGenerator::UpdateBody(float dt) {
 }
 
 /* Precondition: m_charInfo must be non-null. */
-void SetGenerator::fn_800CBC1C(float dt) {
+void SetGenerator::UpdateDebug(float dt) {
     DrawDebugSphere(m_charInfo->m_position, g_colorGreen, s_debugRadius);
 }
 

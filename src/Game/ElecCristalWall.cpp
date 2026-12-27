@@ -200,7 +200,7 @@ void ElecCristalWall::ResetFromOwner(SetAdapter *owner) {
     }
 }
 
-void ElecCristalWall::fn_800CBC1C(float) {
+void ElecCristalWall::UpdateDebug(float) {
     m_owner->GetPosition(&m_position);
     m_rotation.x = m_rotation.y = m_rotation.z = 0.0f;
 

@@ -64,7 +64,7 @@ void CommandCollision::UpdateBody(float dt) {
     }
 }
 
-void CommandCollision::fn_800CBC1C(float dt) {
+void CommandCollision::UpdateDebug(float dt) {
     (void)dt;
     if (m_charCollision.get() != 0) {
         m_charCollision->DrawDebug();

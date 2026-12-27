@@ -75,7 +75,7 @@ void HintController::UpdateBody(float dt) {
     }
 }
 
-void HintController::fn_800CBC1C(float dt) {}
+void HintController::UpdateDebug(float dt) {}
 
 void HintController::ResetFromOwner(SetAdapter *owner) {}
 
