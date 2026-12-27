@@ -418,7 +418,7 @@ void SetItem::SetItemBoxTask::Create(SetAdapter *owner) {
 }
 
 /* The name of the item type, or null when type is not between 0 and 10 (name inferred).
- * fn_8010B7F8 is a separate function with the same body; fn_8010BB24 has the check expanded
+ * fn_8010B7F8 is a separate function with the same body; GetParamLabel has the check expanded
  * (0x8010BB30-0x8010BB5C, measured: calling fn_8010B7F8 there gives 14 words instead of 17). */
 static inline const char *GetItemName(int type) {
     if (type >= 0 && type < SetItem::ItemBox::kItemCount) {
@@ -427,9 +427,9 @@ static inline const char *GetItemName(int type) {
     return 0;
 }
 
-/* The label callback of the "item" parameter: the name of the item type the value selects, or null
- * (behaviour inferred). */
-static const char *fn_8010BB24(GadgetParamCursor *cursor) {
+/* The label callback of the "item" parameter (name inferred): the name of the item type the value
+ * selects, or null. */
+static const char *GetParamLabel(GadgetParamCursor *cursor) {
     if (cursor->m_index == 0) {
         return GetItemName(cursor->m_value);
     }
@@ -520,7 +520,7 @@ VacuumItemBox::~VacuumItemBox() {}
 } // namespace SetItem
 
 static GadgetParamInfo s_paramInfo[] = {
-    {PARAM_SINT32, "item", 0, 0, 10, 0.0f, 0.0f, 0.0f, fn_8010BB24, 0},
+    {PARAM_SINT32, "item", 0, 0, 10, 0.0f, 0.0f, 0.0f, GetParamLabel, 0},
     {PARAM_END},
 };
 

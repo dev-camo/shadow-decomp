@@ -367,12 +367,12 @@ void Container::ContainerSecret::Create(SetAdapter *owner) {
     new GadgetPickup::SetPickupBaseTask(parent, owner, unit);
 }
 
-/* The label callback of the "weapon" parameter, the table's entry 0 (behaviour inferred): the
- * weapon kind's name when fn_8005BF14 accepts the kind and the name is neither null nor empty,
- * otherwise "N/A". Returns null for any other entry. The original returns "N/A" in two places,
- * one for a kind without a name (USA (GUPE8P) 0x802780F0) and one for a rejected kind
- * (0x802780F8), so each case has its own return. */
-static const char *fn_8027807C(GadgetParamCursor *cursor) {
+/* The label callback of the "weapon" parameter, the table's entry 0 (name inferred): the weapon
+ * kind's name when fn_8005BF14 accepts the kind and the name is neither null nor empty, otherwise
+ * "N/A". Returns null for any other entry. The original returns "N/A" in two places, one for a kind
+ * without a name (USA (GUPE8P) 0x802780F0) and one for a rejected kind (0x802780F8), so each case
+ * has its own return. */
+static const char *GetParamLabel(GadgetParamCursor *cursor) {
     static const char *s_notAvailable = "N/A";
 
     if (cursor->m_index == 0) {
@@ -393,7 +393,7 @@ static const char *fn_8027807C(GadgetParamCursor *cursor) {
 }
 
 static GadgetParamInfo s_paramInfo[] = {
-    {PARAM_SINT32, "weapon", 1, 1, 71, 0.0f, 0.0f, 0.0f, fn_8027807C, 0},
+    {PARAM_SINT32, "weapon", 1, 1, 71, 0.0f, 0.0f, 0.0f, GetParamLabel, 0},
     {PARAM_END},
 };
 

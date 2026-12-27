@@ -501,13 +501,13 @@ static const char *s_weaponLabels[6] = {
     "Weapon : ROCKET4",   "Weapon : ROCKET8",       "Weapon : LASERRIFLE",
 };
 
-/* The label that fn_80194E44 returns for the entries it does not name itself. */
+/* The label that GetGunRobotParamLabel returns for the entries it does not name itself. */
 static char s_label[0x80];
 
-/* Label callback of the AppearType to Pos2_MoveSpeedRatio entries: labels for the AppearType
- * (recording it), WeaponType and BodyType values, the entry names of the OffsetPos entries unless
- * the appear type is WAIT_ACT, and otherwise the wait action label for the entry. */
-extern "C" const char *fn_80194E44(GadgetParamCursor *cursor) {
+/* Label callback of the AppearType to Pos2_MoveSpeedRatio entries (name inferred): labels for the
+ * AppearType (recording it), WeaponType and BodyType values, the entry names of the OffsetPos
+ * entries unless the appear type is WAIT_ACT, and otherwise the wait action label for the entry. */
+const char *GetGunRobotParamLabel(GadgetParamCursor *cursor) {
     static int s_appearType = 0;
     strcpy(s_label,
            WaitActParam<UnkGunRobotSetData_8019625C>::GetLabel(cursor, s_actionTypeLabels));
@@ -538,26 +538,26 @@ GadgetParamInfo lbl_80536F44[] = {
     {PARAM_SINGLE, "SearchHeight", 0, 0, 0, 100.0f, 0.0f, 65536.0f, GetParamName, 0},
     {PARAM_SINGLE, "SearchHeightOffset", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, GetParamName, 0},
     {PARAM_SINGLE, "MoveSpeedRatio", 0, 0, 0, 1.0f, 0.0f, 65536.0f, GetParamName, 0},
-    {PARAM_SINT32, "AppearType", 0, 0, 3, 0.0f, 0.0f, 0.0f, fn_80194E44, 0},
-    {PARAM_SINT32, "WeaponType", 0, 0, 5, 0.0f, 0.0f, 0.0f, fn_80194E44, 0},
-    {PARAM_SINT32, "BodyType", 0, 0, 1, 0.0f, 0.0f, 0.0f, fn_80194E44, 0},
-    {PARAM_SINGLE, "OffsetPos_X", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, fn_80194E44, 0},
-    {PARAM_SINGLE, "OffsetPos_Y", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, fn_80194E44, 0},
-    {PARAM_SINGLE, "OffsetPos_Z", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, fn_80194E44, 0},
-    {PARAM_SINT32, "WaitActMoveType", 0, 0, 3, 0.0f, 0.0f, 0.0f, fn_80194E44, 0},
-    {PARAM_SINGLE, "Pos0_ActionTime", 0, 0, 0, 3.0f, 0.0f, 65536.0f, fn_80194E44, 0},
-    {PARAM_SINT32, "Pos0_ActionType", 0, 0, 2, 0.0f, 0.0f, 0.0f, fn_80194E44, 0},
-    {PARAM_SINGLE, "Pos0_MoveSpeedRatio", 0, 0, 0, 1.0f, 0.0f, 65536.0f, fn_80194E44, 0},
-    {PARAM_SINGLE, "Pos1_X", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, fn_80194E44, 0},
-    {PARAM_SINGLE, "Pos1_Z", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, fn_80194E44, 0},
-    {PARAM_SINGLE, "Pos1_ActionTime", 0, 0, 0, 3.0f, 0.0f, 65536.0f, fn_80194E44, 0},
-    {PARAM_SINT32, "Pos1_ActionType", 0, 0, 2, 0.0f, 0.0f, 0.0f, fn_80194E44, 0},
-    {PARAM_SINGLE, "Pos1_MoveSpeedRatio", 0, 0, 0, 1.0f, 0.0f, 65536.0f, fn_80194E44, 0},
-    {PARAM_SINGLE, "Pos2_X", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, fn_80194E44, 0},
-    {PARAM_SINGLE, "Pos2_Z", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, fn_80194E44, 0},
-    {PARAM_SINGLE, "Pos2_ActionTime", 0, 0, 0, 3.0f, 0.0f, 65536.0f, fn_80194E44, 0},
-    {PARAM_SINT32, "Pos2_ActionType", 0, 0, 2, 0.0f, 0.0f, 0.0f, fn_80194E44, 0},
-    {PARAM_SINGLE, "Pos2_MoveSpeedRatio", 0, 0, 0, 1.0f, 0.0f, 65536.0f, fn_80194E44, 0},
+    {PARAM_SINT32, "AppearType", 0, 0, 3, 0.0f, 0.0f, 0.0f, GetGunRobotParamLabel, 0},
+    {PARAM_SINT32, "WeaponType", 0, 0, 5, 0.0f, 0.0f, 0.0f, GetGunRobotParamLabel, 0},
+    {PARAM_SINT32, "BodyType", 0, 0, 1, 0.0f, 0.0f, 0.0f, GetGunRobotParamLabel, 0},
+    {PARAM_SINGLE, "OffsetPos_X", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, GetGunRobotParamLabel, 0},
+    {PARAM_SINGLE, "OffsetPos_Y", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, GetGunRobotParamLabel, 0},
+    {PARAM_SINGLE, "OffsetPos_Z", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, GetGunRobotParamLabel, 0},
+    {PARAM_SINT32, "WaitActMoveType", 0, 0, 3, 0.0f, 0.0f, 0.0f, GetGunRobotParamLabel, 0},
+    {PARAM_SINGLE, "Pos0_ActionTime", 0, 0, 0, 3.0f, 0.0f, 65536.0f, GetGunRobotParamLabel, 0},
+    {PARAM_SINT32, "Pos0_ActionType", 0, 0, 2, 0.0f, 0.0f, 0.0f, GetGunRobotParamLabel, 0},
+    {PARAM_SINGLE, "Pos0_MoveSpeedRatio", 0, 0, 0, 1.0f, 0.0f, 65536.0f, GetGunRobotParamLabel, 0},
+    {PARAM_SINGLE, "Pos1_X", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, GetGunRobotParamLabel, 0},
+    {PARAM_SINGLE, "Pos1_Z", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, GetGunRobotParamLabel, 0},
+    {PARAM_SINGLE, "Pos1_ActionTime", 0, 0, 0, 3.0f, 0.0f, 65536.0f, GetGunRobotParamLabel, 0},
+    {PARAM_SINT32, "Pos1_ActionType", 0, 0, 2, 0.0f, 0.0f, 0.0f, GetGunRobotParamLabel, 0},
+    {PARAM_SINGLE, "Pos1_MoveSpeedRatio", 0, 0, 0, 1.0f, 0.0f, 65536.0f, GetGunRobotParamLabel, 0},
+    {PARAM_SINGLE, "Pos2_X", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, GetGunRobotParamLabel, 0},
+    {PARAM_SINGLE, "Pos2_Z", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, GetGunRobotParamLabel, 0},
+    {PARAM_SINGLE, "Pos2_ActionTime", 0, 0, 0, 3.0f, 0.0f, 65536.0f, GetGunRobotParamLabel, 0},
+    {PARAM_SINT32, "Pos2_ActionType", 0, 0, 2, 0.0f, 0.0f, 0.0f, GetGunRobotParamLabel, 0},
+    {PARAM_SINGLE, "Pos2_MoveSpeedRatio", 0, 0, 0, 1.0f, 0.0f, 65536.0f, GetGunRobotParamLabel, 0},
     {PARAM_END},
 };
 

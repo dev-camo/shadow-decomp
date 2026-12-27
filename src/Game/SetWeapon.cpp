@@ -244,9 +244,9 @@ void SetWeapon::SetWeaponTask::Create(SetAdapter *owner) {
     new SetWeaponTask(TaskManager::Instance()->GetTaskRoot(11), owner);
 }
 
-/* The label callback of the "weapon" parameter: the name of the weapon kind the value selects, or
- * "Not Used" when the kind is not available or its name is empty (behaviour inferred). */
-static const char *fn_8011EB88(GadgetParamCursor *cursor) {
+/* The label callback of the "weapon" parameter (name inferred): the name of the weapon kind the
+ * value selects, or "Not Used" when the kind is not available or its name is empty. */
+static const char *GetParamLabel(GadgetParamCursor *cursor) {
     static const char *s_notUsed = "Not Used";
 
     if (cursor->m_index == 0) {
@@ -324,7 +324,7 @@ extern "C" void fn_8011E630(const boost::shared_ptr<Weapon::Item> &item, const V
 }
 
 static GadgetParamInfo s_paramInfo[] = {
-    {PARAM_SINT32, "weapon", 1, 1, 71, 0.0f, 0.0f, 0.0f, fn_8011EB88, 0},
+    {PARAM_SINT32, "weapon", 1, 1, 71, 0.0f, 0.0f, 0.0f, GetParamLabel, 0},
     {PARAM_END},
 };
 

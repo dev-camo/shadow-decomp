@@ -311,8 +311,8 @@ void CircusBall::CircusBall::Create(SetAdapter *owner) {
 /* The names of the values of the "type" parameter. */
 static const char *s_typeLabels[2] = {"type : normal", "type : key"};
 
-/* The label callback of the descriptor's first parameter (behaviour inferred). */
-static const char *fn_8012F674(GadgetParamCursor *cursor) {
+/* The label callback of the descriptor's first parameter (name inferred). */
+static const char *GetParamLabel(GadgetParamCursor *cursor) {
     if (cursor->m_index == 0) {
         return s_typeLabels[cursor->m_value];
     }
@@ -321,7 +321,7 @@ static const char *fn_8012F674(GadgetParamCursor *cursor) {
 }
 
 static GadgetParamInfo s_paramInfo[] = {
-    {PARAM_SINT32, "type", 0, 0, 1, 0.0f, 0.0f, 0.0f, fn_8012F674, 0},
+    {PARAM_SINT32, "type", 0, 0, 1, 0.0f, 0.0f, 0.0f, GetParamLabel, 0},
     {PARAM_SINGLE, "level", 0, 0, 0, 0.0f, 0.0f, 15.0f, GetParamName, 0},
     {PARAM_SINGLE, "nocontrol time (sec)", 0, 0, 0, 0.0f, 0.0f, 3600.0f, GetParamName, 0},
     {PARAM_SINGLE, "angle", 0, 0, 0, 0.0f, 0.0f, 360.0f, GetParamName, 0},

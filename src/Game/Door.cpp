@@ -374,8 +374,8 @@ void Door::SetDoor::Create(SetAdapter *owner) {
 /* The names of the values of the "type" parameter. */
 static const char *s_typeLabels[2] = {"type : normal", "type : key"};
 
-/* The label callback of the descriptor's first parameter (behaviour inferred). */
-static const char *fn_80143F54(GadgetParamCursor *cursor) {
+/* The label callback of the descriptor's first parameter (name inferred). */
+static const char *GetParamLabel(GadgetParamCursor *cursor) {
     if (cursor->m_index == 0) {
         return s_typeLabels[cursor->m_value];
     }
@@ -384,7 +384,7 @@ static const char *fn_80143F54(GadgetParamCursor *cursor) {
 }
 
 static GadgetParamInfo s_paramInfo[] = {
-    {PARAM_SINT32, "type", 0, 0, 1, 0.0f, 0.0f, 0.0f, fn_80143F54, 0},
+    {PARAM_SINT32, "type", 0, 0, 1, 0.0f, 0.0f, 0.0f, GetParamLabel, 0},
     {PARAM_SINT32, "model", 0, 0, 256, 0.0f, 0.0f, 0.0f, GetParamName, 0},
     {PARAM_SINGLE, "width", 0, 0, 0, 100.0f, 1.0f, 10000.0f, GetParamName, 0},
     {PARAM_SINGLE, "height", 0, 0, 0, 100.0f, 1.0f, 10000.0f, GetParamName, 0},

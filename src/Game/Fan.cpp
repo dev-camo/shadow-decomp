@@ -494,9 +494,9 @@ static const char *s_yLabels[2] = {"Not in use", "height"};
 static const char *s_zLabels[2] = {"height", "depth"};
 static const char *s_idLabels[2] = {"Id -> Not Available", "Id -> Available"};
 
-/* The label callback of the descriptor's "type", "form", "X", "Y", "Z" and "Id" entries: the
- * labels of "X", "Y" and "Z" follow the form last shown (behaviour inferred). */
-static const char *fn_80102328(GadgetParamCursor *cursor) {
+/* The label callback of the descriptor's "type", "form", "X", "Y", "Z" and "Id" entries (name
+ * inferred): the labels of "X", "Y" and "Z" follow the form last shown. */
+static const char *GetParamLabel(GadgetParamCursor *cursor) {
     static s32 s_form = 0;
 
     if (cursor->m_index == 0) {
@@ -547,16 +547,16 @@ void Fan::Fan::CreateStage(SetAdapter *owner) {
 }
 
 static GadgetParamInfo s_paramInfo[] = {
-    {PARAM_SINT32, "type", 0, 0, 1, 0.0f, 0.0f, 0.0f, Fan::fn_80102328, 0},
-    {PARAM_SINT32, "form", 0, 0, 1, 0.0f, 0.0f, 0.0f, Fan::fn_80102328, 0},
-    {PARAM_SINGLE, "X", 0, 0, 0, 0.0f, 0.0f, 65536.0f, Fan::fn_80102328, 0},
-    {PARAM_SINGLE, "Y", 0, 0, 0, 0.0f, 0.0f, 65536.0f, Fan::fn_80102328, 0},
-    {PARAM_SINGLE, "Z", 0, 0, 0, 0.0f, 0.0f, 65536.0f, Fan::fn_80102328, 0},
+    {PARAM_SINT32, "type", 0, 0, 1, 0.0f, 0.0f, 0.0f, Fan::GetParamLabel, 0},
+    {PARAM_SINT32, "form", 0, 0, 1, 0.0f, 0.0f, 0.0f, Fan::GetParamLabel, 0},
+    {PARAM_SINGLE, "X", 0, 0, 0, 0.0f, 0.0f, 65536.0f, Fan::GetParamLabel, 0},
+    {PARAM_SINGLE, "Y", 0, 0, 0, 0.0f, 0.0f, 65536.0f, Fan::GetParamLabel, 0},
+    {PARAM_SINGLE, "Z", 0, 0, 0, 0.0f, 0.0f, 65536.0f, Fan::GetParamLabel, 0},
     {PARAM_SINGLE, "power", 0, 0, 0, 0.0f, 0.0f, 65536.0f, GetParamName, 0},
     {PARAM_SINGLE, "sec_active", 0, 0, 0, 0.0f, 0.0f, 65536.0f, GetParamName, 0},
     {PARAM_SINGLE, "sec_negative", 0, 0, 0, 0.0f, 0.0f, 65536.0f, GetParamName, 0},
     {PARAM_SINT32, "disp", 1, 0, 1, 0.0f, 0.0f, 0.0f, GetParamName, 0},
-    {PARAM_SINT32, "Id", -1, -1, 255, 0.0f, 0.0f, 0.0f, Fan::fn_80102328, 0},
+    {PARAM_SINT32, "Id", -1, -1, 255, 0.0f, 0.0f, 0.0f, Fan::GetParamLabel, 0},
     {PARAM_END},
 };
 

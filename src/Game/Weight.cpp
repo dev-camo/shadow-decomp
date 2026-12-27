@@ -413,8 +413,8 @@ void Weight::Weight::Create(SetAdapter *owner) {
 static const char *s_typeLabels[2] = {"type : Piston", "type : Fall"};
 static const char *s_switchLabels[2] = {"switch : disable", "switch : enable"};
 
-/* The label callback of the descriptor's "type" and "sw" parameters (behaviour inferred). */
-static const char *fn_8012AB88(GadgetParamCursor *cursor) {
+/* The label callback of the descriptor's "type" and "sw" parameters (name inferred). */
+static const char *GetParamLabel(GadgetParamCursor *cursor) {
     if (cursor->m_index == 0) {
         return s_typeLabels[cursor->m_value];
     }
@@ -426,12 +426,12 @@ static const char *fn_8012AB88(GadgetParamCursor *cursor) {
 }
 
 static GadgetParamInfo s_paramInfo[] = {
-    {PARAM_SINT32, "type", 0, 0, 1, 0.0f, 0.0f, 0.0f, fn_8012AB88, 0},
+    {PARAM_SINT32, "type", 0, 0, 1, 0.0f, 0.0f, 0.0f, GetParamLabel, 0},
     {PARAM_SINGLE, "height", 0, 0, 0, 0.0f, 0.0f, 65536.0f, GetParamName, 0},
     {PARAM_SINGLE, "intv upper(sec)", 0, 0, 0, 0.0f, 0.0f, 65536.0f, GetParamName, 0},
     {PARAM_SINGLE, "intv lower(sec)", 0, 0, 0, 0.0f, 0.0f, 65536.0f, GetParamName, 0},
     {PARAM_SINGLE, "intv damage(sec)", 0, 0, 0, 0.0f, 0.0f, 65536.0f, GetParamName, 0},
-    {PARAM_SINT32, "sw", 0, 0, 1, 0.0f, 0.0f, 0.0f, fn_8012AB88, 0},
+    {PARAM_SINT32, "sw", 0, 0, 1, 0.0f, 0.0f, 0.0f, GetParamLabel, 0},
     {PARAM_SINGLE, "scale X", 0, 0, 0, 1.0f, 1.0f, 65536.0f, GetParamName, 0},
     {PARAM_SINGLE, "scale Y", 0, 0, 0, 1.0f, 1.0f, 65536.0f, GetParamName, 0},
     {PARAM_SINGLE, "scale Z", 0, 0, 0, 1.0f, 1.0f, 65536.0f, GetParamName, 0},

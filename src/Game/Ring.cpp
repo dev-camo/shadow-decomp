@@ -591,9 +591,9 @@ static const char *s_param0Labels[4] = {"", "length", "radius", "length"};
 static const char *s_param1Labels[4] = {"", "", "", "height"};
 static const char *s_ghostLabels[2] = {"ghost off", "ghost on"};
 
-/* The label callback of the descriptor's "type", "param0", "param1" and "ghost" entries: the
- * labels of "param0" and "param1" follow the type last shown (behaviour inferred). */
-static const char *fn_801122A8(GadgetParamCursor *cursor) {
+/* The label callback of the descriptor's "type", "param0", "param1" and "ghost" entries (name
+ * inferred): the labels of "param0" and "param1" follow the type last shown. */
+static const char *GetParamLabel(GadgetParamCursor *cursor) {
     static s32 s_type = 0;
 
     if (cursor->m_index == 0) {
@@ -639,11 +639,11 @@ void RingState::Apply(UnkRingElement_8011464C *rings, int count, bool ghost) {
 } // namespace RegularRing
 
 static GadgetParamInfo s_paramInfo[] = {
-    {PARAM_SINT32, "type", 0, 0, 3, 0.0f, 0.0f, 0.0f, fn_801122A8, 0},
+    {PARAM_SINT32, "type", 0, 0, 3, 0.0f, 0.0f, 0.0f, GetParamLabel, 0},
     {PARAM_SINT32, "num", 1, 1, 128, 0.0f, 0.0f, 0.0f, GetParamName, 0},
-    {PARAM_SINGLE, "param0", 0, 0, 0, 0.0f, 0.0f, 65536.0f, fn_801122A8, 0},
-    {PARAM_SINGLE, "param1", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, fn_801122A8, 0},
-    {PARAM_SINT32, "ghost", 0, 0, 1, 0.0f, 0.0f, 0.0f, fn_801122A8, 0},
+    {PARAM_SINGLE, "param0", 0, 0, 0, 0.0f, 0.0f, 65536.0f, GetParamLabel, 0},
+    {PARAM_SINGLE, "param1", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, GetParamLabel, 0},
+    {PARAM_SINT32, "ghost", 0, 0, 1, 0.0f, 0.0f, 0.0f, GetParamLabel, 0},
     {PARAM_END},
 };
 

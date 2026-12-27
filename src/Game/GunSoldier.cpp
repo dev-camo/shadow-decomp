@@ -775,17 +775,17 @@ static const char *s_waitTypeLabels[4] = {
     "WaitType : KAMAE",
 };
 
-/* The label that fn_80196EA8 builds. */
+/* The label that GetGunSoldierParamLabel builds. */
 static char s_label[0x80];
 
-/* Label callback of the HaveShield to Pos2_MoveSpeedRatio entries. AppearType's own label records
- * its value; the other entries are named for that appear type: HINSHI (5) turns HaveShield into
- * the motion direction and hides the weapon, RANDOM_MOVE renames the position 0 entries and
- * position 1's wait time (Rand_..., RandomMoveRange), OFFSETPOS shows the offset as position 1's
- * X, Z and Y, LINEAR_MOVE and TRIANGLE_MOVE keep the names of the entries they use (position 2's
- * only for TRIANGLE_MOVE), STAND names position 0's wait type Stnd_..., and the entries an appear
- * type does not use get an empty label. */
-extern "C" const char *fn_80196EA8(GadgetParamCursor *cursor) {
+/* Label callback of the HaveShield to Pos2_MoveSpeedRatio entries (name inferred). AppearType's own
+ * label records its value; the other entries are named for that appear type: HINSHI (5) turns
+ * HaveShield into the motion direction and hides the weapon, RANDOM_MOVE renames the position 0
+ * entries and position 1's wait time (Rand_..., RandomMoveRange), OFFSETPOS shows the offset as
+ * position 1's X, Z and Y, LINEAR_MOVE and TRIANGLE_MOVE keep the names of the entries they use
+ * (position 2's only for TRIANGLE_MOVE), STAND names position 0's wait type Stnd_..., and the
+ * entries an appear type does not use get an empty label. */
+const char *GetGunSoldierParamLabel(GadgetParamCursor *cursor) {
     static int s_appearType = 0;
     switch (cursor->m_index) {
     case 7:
@@ -909,22 +909,25 @@ GadgetParamInfo lbl_805383A0[] = {
     {PARAM_SINGLE, "SearchHeight", 0, 0, 0, 100.0f, 0.0f, 65536.0f, GetParamName, 0},
     {PARAM_SINGLE, "SearchHeightOffset", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, GetParamName, 0},
     {PARAM_SINGLE, "MoveSpeedRatio", 0, 0, 0, 1.0f, 0.0f, 65536.0f, GetParamName, 0},
-    {PARAM_SINT32, "HaveShield", 0, 0, 1, 0.0f, 0.0f, 0.0f, fn_80196EA8, 0},
-    {PARAM_SINT32, "WeaponType", 0, 0, 6, 0.0f, 0.0f, 0.0f, fn_80196EA8, 0},
-    {PARAM_SINT32, "AppearType", 0, 0, 5, 0.0f, 0.0f, 0.0f, fn_80196EA8, 0},
-    {PARAM_SINT32, "Pos0_WaitType", 0, 0, 3, 0.0f, 0.0f, 0.0f, fn_80196EA8, 0},
-    {PARAM_SINGLE, "Pos0_WaitSec", 0, 0, 0, 1.0f, 0.0f, 65536.0f, fn_80196EA8, 0},
-    {PARAM_SINGLE, "Pos0_MoveSpeedRatio", 0, 0, 0, 1.0f, 0.0f, 65536.0f, fn_80196EA8, 0},
-    {PARAM_SINGLE, "Pos1_X", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, fn_80196EA8, 0},
-    {PARAM_SINGLE, "Pos1_Z", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, fn_80196EA8, 0},
-    {PARAM_SINT32, "Pos1_WaitType", 0, 0, 3, 0.0f, 0.0f, 0.0f, fn_80196EA8, 0},
-    {PARAM_SINGLE, "Pos1_WaitSec", 0, 0, 0, 1.0f, 0.0f, 65536.0f, fn_80196EA8, 0},
-    {PARAM_SINGLE, "Pos1_MoveSpeedRatio", 0, 0, 0, 1.0f, 0.0f, 65536.0f, fn_80196EA8, 0},
-    {PARAM_SINGLE, "Pos2_X", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, fn_80196EA8, 0},
-    {PARAM_SINGLE, "Pos2_Z", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, fn_80196EA8, 0},
-    {PARAM_SINT32, "Pos2_WaitType", 0, 0, 3, 0.0f, 0.0f, 0.0f, fn_80196EA8, 0},
-    {PARAM_SINGLE, "Pos2_WaitSec", 0, 0, 0, 1.0f, 0.0f, 65536.0f, fn_80196EA8, 0},
-    {PARAM_SINGLE, "Pos2_MoveSpeedRatio", 0, 0, 0, 1.0f, 0.0f, 65536.0f, fn_80196EA8, 0},
+    {PARAM_SINT32, "HaveShield", 0, 0, 1, 0.0f, 0.0f, 0.0f, GetGunSoldierParamLabel, 0},
+    {PARAM_SINT32, "WeaponType", 0, 0, 6, 0.0f, 0.0f, 0.0f, GetGunSoldierParamLabel, 0},
+    {PARAM_SINT32, "AppearType", 0, 0, 5, 0.0f, 0.0f, 0.0f, GetGunSoldierParamLabel, 0},
+    {PARAM_SINT32, "Pos0_WaitType", 0, 0, 3, 0.0f, 0.0f, 0.0f, GetGunSoldierParamLabel, 0},
+    {PARAM_SINGLE, "Pos0_WaitSec", 0, 0, 0, 1.0f, 0.0f, 65536.0f, GetGunSoldierParamLabel, 0},
+    {PARAM_SINGLE, "Pos0_MoveSpeedRatio", 0, 0, 0, 1.0f, 0.0f, 65536.0f, GetGunSoldierParamLabel,
+     0},
+    {PARAM_SINGLE, "Pos1_X", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, GetGunSoldierParamLabel, 0},
+    {PARAM_SINGLE, "Pos1_Z", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, GetGunSoldierParamLabel, 0},
+    {PARAM_SINT32, "Pos1_WaitType", 0, 0, 3, 0.0f, 0.0f, 0.0f, GetGunSoldierParamLabel, 0},
+    {PARAM_SINGLE, "Pos1_WaitSec", 0, 0, 0, 1.0f, 0.0f, 65536.0f, GetGunSoldierParamLabel, 0},
+    {PARAM_SINGLE, "Pos1_MoveSpeedRatio", 0, 0, 0, 1.0f, 0.0f, 65536.0f, GetGunSoldierParamLabel,
+     0},
+    {PARAM_SINGLE, "Pos2_X", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, GetGunSoldierParamLabel, 0},
+    {PARAM_SINGLE, "Pos2_Z", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, GetGunSoldierParamLabel, 0},
+    {PARAM_SINT32, "Pos2_WaitType", 0, 0, 3, 0.0f, 0.0f, 0.0f, GetGunSoldierParamLabel, 0},
+    {PARAM_SINGLE, "Pos2_WaitSec", 0, 0, 0, 1.0f, 0.0f, 65536.0f, GetGunSoldierParamLabel, 0},
+    {PARAM_SINGLE, "Pos2_MoveSpeedRatio", 0, 0, 0, 1.0f, 0.0f, 65536.0f, GetGunSoldierParamLabel,
+     0},
     {PARAM_END},
 };
 

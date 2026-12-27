@@ -502,9 +502,9 @@ static const char *s_moveParam2Labels[2] = {"MoveLengthZ", "InitPos (deg)"};
 static const char *s_moveSecLabels[2] = {"MoveSec", "Not Used"};
 static const char *s_pauseSecLabels[2] = {"PauseSec", "Not Used"};
 
-/* The label callback of the descriptor's entries: the labels of the parameters after "MoveType"
- * follow the value of the last "MoveType" label request (behaviour inferred). */
-static const char *fn_802F72A4(GadgetParamCursor *cursor) {
+/* The label callback of the descriptor's entries (name inferred): the labels of the parameters
+ * after "MoveType" follow the value of the last "MoveType" label request. */
+static const char *GetParamLabel(GadgetParamCursor *cursor) {
     static s32 s_moveType = 0;
 
     if (cursor->m_index == 0) {
@@ -526,12 +526,12 @@ static const char *fn_802F72A4(GadgetParamCursor *cursor) {
 }
 
 static GadgetParamInfo s_paramInfo[] = {
-    {PARAM_UINT32, "MoveType", 0, 0, 1, 0.0f, 0.0f, 0.0f, fn_802F72A4, 0},
-    {PARAM_SINGLE, "MoveParam0", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, fn_802F72A4, 0},
-    {PARAM_SINGLE, "MoveParam1", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, fn_802F72A4, 0},
-    {PARAM_SINGLE, "MoveParam2", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, fn_802F72A4, 0},
-    {PARAM_SINGLE, "MoveSec", 0, 0, 0, 0.0f, 0.0f, 65536.0f, fn_802F72A4, 0},
-    {PARAM_SINGLE, "PauseSec", 0, 0, 0, 0.0f, 0.0f, 65536.0f, fn_802F72A4, 0},
+    {PARAM_UINT32, "MoveType", 0, 0, 1, 0.0f, 0.0f, 0.0f, GetParamLabel, 0},
+    {PARAM_SINGLE, "MoveParam0", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, GetParamLabel, 0},
+    {PARAM_SINGLE, "MoveParam1", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, GetParamLabel, 0},
+    {PARAM_SINGLE, "MoveParam2", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, GetParamLabel, 0},
+    {PARAM_SINGLE, "MoveSec", 0, 0, 0, 0.0f, 0.0f, 65536.0f, GetParamLabel, 0},
+    {PARAM_SINGLE, "PauseSec", 0, 0, 0, 0.0f, 0.0f, 65536.0f, GetParamLabel, 0},
     {PARAM_END},
 };
 

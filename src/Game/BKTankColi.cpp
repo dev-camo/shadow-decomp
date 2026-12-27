@@ -27,11 +27,11 @@ static const char *s_typeLabels[4] = {"type : Move", "type : Stop", "type : Spee
 static const char *s_timeLabels[3] = {"no timer", "sec", "route"};
 static const char *s_valueLabels[3] = {"Not in Use", "speed", "rate(0.0 - 1.0)"};
 
-/* The label callback of the descriptor's last three parameters: the labels of the two floats
- * follow the value of the last "type" label request (behaviour inferred). The fifth is "route"
- * for the type 3 and otherwise "sec" when its value is above 0 and "no timer" when it is not; the
- * sixth is "speed" for the type 2, "rate(0.0 - 1.0)" for the type 3 and otherwise "Not in Use". */
-static const char *fn_803212B4(GadgetParamCursor *cursor) {
+/* The label callback of the descriptor's last three parameters (name inferred): the labels of the
+ * two floats follow the value of the last "type" label request. The fifth is "route" for the type 3
+ * and otherwise "sec" when its value is above 0 and "no timer" when it is not; the sixth is "speed"
+ * for the type 2, "rate(0.0 - 1.0)" for the type 3 and otherwise "Not in Use". */
+static const char *GetParamLabel(GadgetParamCursor *cursor) {
     static s32 s_type = 0;
 
     if (cursor->m_index == 3) {
@@ -147,9 +147,9 @@ static GadgetParamInfo s_paramInfo[] = {
     {PARAM_SINGLE, "X", 0, 0, 0, 40.0f, 1.0f, 10000.0f, GetParamName, 0},
     {PARAM_SINGLE, "Y", 0, 0, 0, 40.0f, 1.0f, 10000.0f, GetParamName, 0},
     {PARAM_SINGLE, "Z", 0, 0, 0, 40.0f, 1.0f, 10000.0f, GetParamName, 0},
-    {PARAM_SINT32, "type", 0, 0, 3, 0.0f, 0.0f, 0.0f, fn_803212B4, 0},
-    {PARAM_SINGLE, "sec", 0, 0, 0, 1.0f, 0.0f, 10000.0f, fn_803212B4, 0},
-    {PARAM_SINGLE, "Not in Use", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, fn_803212B4, 0},
+    {PARAM_SINT32, "type", 0, 0, 3, 0.0f, 0.0f, 0.0f, GetParamLabel, 0},
+    {PARAM_SINGLE, "sec", 0, 0, 0, 1.0f, 0.0f, 10000.0f, GetParamLabel, 0},
+    {PARAM_SINGLE, "Not in Use", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, GetParamLabel, 0},
     {PARAM_END},
 };
 

@@ -649,9 +649,10 @@ static const char *s_appearTypeLabels[2] = {
     "AppearType : DROP",
 };
 
-/* Label callback of the AppearType (9) and Offset_Y (10) entries: AppearType's label records its
- * value, and Offset_Y is labelled only for DROP (1); other entries get an empty label. */
-extern "C" const char *fn_8018958C(GadgetParamCursor *cursor) {
+/* Label callback of the AppearType (9) and Offset_Y (10) entries (name inferred): AppearType's
+ * label records its value, and Offset_Y is labelled only for DROP (1); other entries get an empty
+ * label. */
+const char *GetBkLarvaParamLabel(GadgetParamCursor *cursor) {
     static int s_appearType = 0;
     switch (cursor->m_index) {
     case 9:
@@ -676,8 +677,8 @@ static GadgetParamInfo s_paramInfo[] = {
     {PARAM_SINGLE, "MoveSpeedRatio", 0, 0, 0, 1.0f, 0.0f, 65536.0f, GetParamName, 0},
     {PARAM_SINT32, "Num", 10, 1, 100, 0.0f, 0.0f, 0.0f, GetParamName, 0},
     {PARAM_SINGLE, "AppearRange", 0, 0, 0, 30.0f, 0.0f, 65536.0f, GetParamName, 0},
-    {PARAM_SINT32, "AppearType", 0, 0, 1, 0.0f, 0.0f, 0.0f, fn_8018958C, 0},
-    {PARAM_SINGLE, "Offset_Y", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, fn_8018958C, 0},
+    {PARAM_SINT32, "AppearType", 0, 0, 1, 0.0f, 0.0f, 0.0f, GetBkLarvaParamLabel, 0},
+    {PARAM_SINGLE, "Offset_Y", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, GetBkLarvaParamLabel, 0},
     {PARAM_END},
 };
 

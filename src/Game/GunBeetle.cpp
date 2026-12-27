@@ -48,7 +48,7 @@ const Unk801A35ACEntry lbl_804C9CE8[2][2] = {
     {{5, -1}, {6, 2000}},
 };
 
-extern "C" const char *fn_80193DF8(GadgetParamCursor *cursor);
+const char *GetGunBeetleParamLabel(GadgetParamCursor *cursor);
 extern "C" void fn_80193AA0();
 extern "C" void fn_80193A78();
 
@@ -60,17 +60,17 @@ GadgetParamInfo lbl_80535D58[] = {
     {PARAM_SINGLE, "SearchHeight", 0, 0, 0, 100.0f, 0.0f, 65536.0f, GetParamName, 0},
     {PARAM_SINGLE, "SearchHeightOffset", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, GetParamName, 0},
     {PARAM_SINGLE, "MoveSpeedRatio", 0, 0, 0, 1.0f, 0.0f, 65536.0f, GetParamName, 0},
-    {PARAM_SINT32, "AppearType", 0, 0, 1, 0.0f, 0.0f, 0.0f, fn_80193DF8, 0},
-    {PARAM_SINT32, "ActionType", 0, 0, 2, 0.0f, 0.0f, 0.0f, fn_80193DF8, 0},
-    {PARAM_SINT32, "", 0, 0, 8, 0.0f, 0.0f, 0.0f, fn_80193DF8, 0},
-    {PARAM_SINGLE, "FloatWidth", 0, 0, 0, 0.0f, 0.0f, 65536.0f, fn_80193DF8, 0},
-    {PARAM_SINGLE, "AttackStart", 0, 0, 0, 0.4f, 0.0f, 1.0f, fn_80193DF8, 0},
-    {PARAM_SINGLE, "AttackEnd", 0, 0, 0, 0.6f, 0.0f, 1.0f, fn_80193DF8, 0},
+    {PARAM_SINT32, "AppearType", 0, 0, 1, 0.0f, 0.0f, 0.0f, GetGunBeetleParamLabel, 0},
+    {PARAM_SINT32, "ActionType", 0, 0, 2, 0.0f, 0.0f, 0.0f, GetGunBeetleParamLabel, 0},
+    {PARAM_SINT32, "", 0, 0, 8, 0.0f, 0.0f, 0.0f, GetGunBeetleParamLabel, 0},
+    {PARAM_SINGLE, "FloatWidth", 0, 0, 0, 0.0f, 0.0f, 65536.0f, GetGunBeetleParamLabel, 0},
+    {PARAM_SINGLE, "AttackStart", 0, 0, 0, 0.4f, 0.0f, 1.0f, GetGunBeetleParamLabel, 0},
+    {PARAM_SINGLE, "AttackEnd", 0, 0, 0, 0.6f, 0.0f, 1.0f, GetGunBeetleParamLabel, 0},
     {PARAM_SINT32, "PathMirror", 0, 0, 1, 0.0f, 0.0f, 0.0f, GetParamName, 0},
     {PARAM_SINT32, "BodyType", 0, 0, 1, 0.0f, 0.0f, 0.0f, GetParamName, 0},
-    {PARAM_SINT32, "WeaponType", 0, 0, 4, 0.0f, 0.0f, 0.0f, fn_80193DF8, 0},
-    {PARAM_SINGLE, "SparkDischarge", 0, 0, 0, 2.0f, 0.0f, 65536.0f, fn_80193DF8, 0},
-    {PARAM_SINGLE, "SparkWait", 0, 0, 0, 2.0f, 0.0f, 65536.0f, fn_80193DF8, 0},
+    {PARAM_SINT32, "WeaponType", 0, 0, 4, 0.0f, 0.0f, 0.0f, GetGunBeetleParamLabel, 0},
+    {PARAM_SINGLE, "SparkDischarge", 0, 0, 0, 2.0f, 0.0f, 65536.0f, GetGunBeetleParamLabel, 0},
+    {PARAM_SINGLE, "SparkWait", 0, 0, 0, 2.0f, 0.0f, 65536.0f, GetGunBeetleParamLabel, 0},
     {PARAM_END},
 };
 
@@ -380,9 +380,9 @@ int GunBeetleBase::fn_80180C58() const {
     return 2;
 }
 
-/* Label callback of the table's AppearType to AttackEnd, WeaponType, SparkDischarge and
- * SparkWait entries: returns an empty label. */
-extern "C" const char *fn_80193DF8(GadgetParamCursor *cursor) {
+/* Label callback of the table's AppearType to AttackEnd, WeaponType, SparkDischarge and SparkWait
+ * entries (name inferred): returns an empty label. */
+const char *GetGunBeetleParamLabel(GadgetParamCursor *cursor) {
     return "";
 }
 
