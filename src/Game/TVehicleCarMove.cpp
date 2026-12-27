@@ -256,7 +256,7 @@ void TVehicleCarMove::fn_801BEE58(int state, int arg) {
         break;
     case 2: {
         UnkObject_80051734 *object = UnkObjectSingleton_80051734::Instance();
-        field_0x260 = object->field_0x11C[arg];
+        field_0x260 = object->m_userPads[arg];
         field_0x268 = boost::shared_ptr<TVehicleCamera>(new TVehicleCamera(
             &field_0x2A8.field_0x0, &m_bodies[0].m_rotation, s_params[m_index].field_0x88));
         if (m_bodies[0].field_0x0 == 2 && field_0x29C != 5) {

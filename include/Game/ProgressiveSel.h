@@ -40,8 +40,8 @@ class ProgressiveSel {
     /* Advances the fades and the question by one frame. Returns FALSE when the screen has faded
      * out. */
     BOOL Update();
-    /* Copies the input of the first element whose word at 0x28 is 0 into input. Returns whether
-     * one was found. */
+    /* Copies the input of the first element whose status is 0 into input. Returns whether one was
+     * found. */
     static BOOL ReadInput(Fn8040DD24State *input);
     void SwitchVideoMode();
     void DrawQuestion();

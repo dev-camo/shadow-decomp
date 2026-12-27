@@ -332,7 +332,7 @@ bool Phase::phaseImpl::UpdateCharacterSelect() {
                 static_cast<UnkCharacterId>(m_settings.Get().cursor[0] + CHARACTER_SHADOW);
 #if defined(VERSION_GUPE8P)
             Singleton<UnkObject_80051734, CreateStatic<UnkObject_80051734> >::Instance()
-                ->field_0x11C[0] = GetLastDecidePad();
+                ->m_userPads[0] = GetLastDecidePad();
 #endif
             scene = m_project->GetScene("Cursor1P");
             scene->SetMotion("On");
@@ -397,7 +397,7 @@ bool Phase::phaseImpl::UpdateCharacterSelect() {
                 static_cast<UnkCharacterId>(m_settings.Get().cursor[1] + CHARACTER_SHADOW);
 #if defined(VERSION_GUPE8P)
             Singleton<UnkObject_80051734, CreateStatic<UnkObject_80051734> >::Instance()
-                ->field_0x11C[1] = GetLastDecidePad();
+                ->m_userPads[1] = GetLastDecidePad();
 #endif
             scene = m_project->GetScene("Cursor2P");
             scene->SetMotion("On");

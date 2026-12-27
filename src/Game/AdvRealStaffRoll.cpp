@@ -160,7 +160,7 @@ int StaffRollTask::Advance(float dt) {
     if ((m_noSkip == 0 &&
          (Singleton<UnkObject_80051734, CreateStatic<UnkObject_80051734> >::Instance()
               ->GetElement(4)
-              .field_0x8 &
+              .pressed &
           0x400) == 0x400) ||
         m_skip != 0) {
         return 0;

@@ -63,7 +63,7 @@ template <typename T> const T &Clamp(const T &value, const T &low, const T &high
  * indexed load where the original adds the pad offset first. Revisit when the original pad
  * interface is known. */
 static inline bool HasButtons(const UnkObject_80051734 &input, u32 pad, u32 mask) {
-    return (input.field_0x28[pad].field_0x8 & mask) == mask;
+    return (input.m_states[pad].pressed & mask) == mask;
 }
 
 TPauseManager::TPauseManager(Task *parent) : Task(parent) {
@@ -146,9 +146,9 @@ void TPauseManager::Update(float dt) {
     case PAUSE_STATE_MENU_PAD_1:
     case PAUSE_STATE_MENU_PAD_2:
         if (state != PAUSE_STATE_MENU_PAD_1) {
-            field_0x50 = UnkObjectSingleton_80051734::Instance()->field_0x11C[1];
+            field_0x50 = UnkObjectSingleton_80051734::Instance()->m_userPads[1];
         } else {
-            field_0x50 = UnkObjectSingleton_80051734::Instance()->field_0x11C[0];
+            field_0x50 = UnkObjectSingleton_80051734::Instance()->m_userPads[0];
         }
         switch (fn_801E3404()) {
         case 1:
@@ -183,7 +183,7 @@ void TPauseManager::Update(float dt) {
             break;
         case 2: {
             UnkObject_80051734 *object = UnkObjectSingleton_80051734::Instance();
-            if (field_0x50 == object->field_0x11C[1]) {
+            if (field_0x50 == object->m_userPads[1]) {
                 m_status.state = PAUSE_STATE_MENU_PAD_2;
             } else {
                 m_status.state = PAUSE_STATE_MENU_PAD_1;
@@ -201,7 +201,7 @@ void TPauseManager::Update(float dt) {
             break;
         case 2: {
             UnkObject_80051734 *object = UnkObjectSingleton_80051734::Instance();
-            if (field_0x50 == object->field_0x11C[1]) {
+            if (field_0x50 == object->m_userPads[1]) {
                 m_status.state = PAUSE_STATE_MENU_PAD_2;
             } else {
                 m_status.state = PAUSE_STATE_MENU_PAD_1;
@@ -232,7 +232,7 @@ void TPauseManager::fn_801E3B40(u32 pad) {
         UnkManager_80074470::Instance()->m_entry == StageAction::None &&
         fn_80044E10() == UnkManager_80044254::STATE_CLEAR &&
         m_status.state != PAUSE_STATE_DISABLED) {
-        field_0x54 = UnkObjectSingleton_80051734::Instance()->field_0x11C[1] == pad ? 1 : 0;
+        field_0x54 = UnkObjectSingleton_80051734::Instance()->m_userPads[1] == pad ? 1 : 0;
     }
 }
 
@@ -250,16 +250,16 @@ int TPauseManager::fn_801E3A28() {
         return -1;
     }
 
-    /* Both pad words at 0x11C must be 0 to 5: they index the element array unchecked at
-     * 0x801E3AB4 and 0x801E3B00 (USA). */
-    u32 pad = UnkObjectSingleton_80051734::Instance()->field_0x11C[0];
+    /* Both m_userPads words must be 0 to 5: they index m_states unchecked at 0x801E3AB4 and
+     * 0x801E3B00 (USA). */
+    u32 pad = UnkObjectSingleton_80051734::Instance()->m_userPads[0];
     if (field_0x4D) {
         if (HasButtons(*UnkObjectSingleton_80051734::Instance(), pad, 0x400)) {
             return 0;
         }
     }
     if (g_gameState.currentStage.isTwoPlayer) {
-        pad = UnkObjectSingleton_80051734::Instance()->field_0x11C[1];
+        pad = UnkObjectSingleton_80051734::Instance()->m_userPads[1];
         if (field_0x4D) {
             if (HasButtons(*UnkObjectSingleton_80051734::Instance(), pad, 0x400)) {
                 return 1;
@@ -284,14 +284,14 @@ int TPauseManager::fn_801E3404() {
      * and word 0 + 1 (lowered to 2 only when above it) index the record's field_0x1C unchecked at
      * 0x801E36BC and 0x801E378C (USA). This record and those of the later FindRecord calls are
      * used without a null test (first at 0x801E36BC, 0x801E378C, 0x801E3944, 0x801E3814,
-     * 0x801E382C and 0x801E38D4). The pad's word at 0x11C of UnkObject_80051734 must be 0 to 5: it
-     * indexes the element array unchecked (first at 0x801E3490). */
+     * 0x801E382C and 0x801E38D4). UnkObject_80051734::m_userPads must be 0 to 5: it indexes
+     * m_states unchecked (first at 0x801E3490). */
     const UnkRecord_80176C3C *record = UnkObject_800B74B4::Instance()->FindRecord(-1);
     u32 pad;
     if (m_status.state != PAUSE_STATE_MENU_PAD_1) {
-        pad = UnkObjectSingleton_80051734::Instance()->field_0x11C[1];
+        pad = UnkObjectSingleton_80051734::Instance()->m_userPads[1];
     } else {
-        pad = UnkObjectSingleton_80051734::Instance()->field_0x11C[0];
+        pad = UnkObjectSingleton_80051734::Instance()->m_userPads[0];
     }
 
     UnkObject_80051734 *object = UnkObjectSingleton_80051734::Instance();
@@ -480,8 +480,8 @@ void TPauseManager::fn_801E32C4() {
 }
 
 bool TPauseManager::fn_801E3260() {
-    /* The pad word must be 0 to 5: it indexes the element array unchecked at 0x801E3294 (USA). */
-    u32 pad = UnkObjectSingleton_80051734::Instance()->field_0x11C[0];
+    /* m_userPads[0] must be 0 to 5: it indexes m_states unchecked at 0x801E3294 (USA). */
+    u32 pad = UnkObjectSingleton_80051734::Instance()->m_userPads[0];
     if (field_0x4D) {
         if (HasButtons(*UnkObjectSingleton_80051734::Instance(), pad, 0x10)) {
             return true;

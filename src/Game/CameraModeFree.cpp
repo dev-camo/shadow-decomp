@@ -21,30 +21,29 @@ using SonicteamUSA::System::Camera::CameraMode;
 
 CameraModeFree::~CameraModeFree() {}
 
-/* Moves and turns the mode's points, with "element" for the first element of fn_80051734's object:
- * - when bit 0x8 of the element's word at 0x8 is set, multiplies m_moveSpeed by 5, and sets it to
- *   0.1 when the product is above 62.5;
- * - when element.field_0x10 (x) or element.field_0x14 (z) is not 0, the x and z of the movement are
+/* Moves and turns the mode's points, with "element" for m_states[0] of fn_80051734's object:
+ * - when bit 0x8 of element.pressed is set, multiplies m_moveSpeed by 5, and sets it to 0.1 when
+ *   the product is above 62.5;
+ * - when element.stick.x (x) or element.stick.y (z) is not 0, the x and z of the movement are
  *   m_moveSpeed * (c * x - s * z) and m_moveSpeed * (s * x + c * z), with c and s the cosine and
  *   sine of minus the y angle that GetAngles gives for the mode's points;
- * - when bit 0x1000 of the element's first word is set the y of the movement is m_moveSpeed,
- *   otherwise, when its bit 0x2000 is set, minus m_moveSpeed; the movement is added to both points;
+ * - when bit 0x1000 of element.held is set the y of the movement is m_moveSpeed, otherwise, when
+ *   its bit 0x2000 is set, minus m_moveSpeed; the movement is added to both points;
  * - turns the end point about the start point with SetAngles to the angles that GetAngles then
- *   gives, minus twice element.field_0x20 and element.field_0x1C, as degrees, for x and y; z is set
- *   to 0 when bits 0x10000 and 0x20000 of the element's first word are both set, otherwise
- *   decreased (bit 0x10000) or increased (bit 0x20000) by 0.25 degrees, and kept when neither is
- *   set.
+ *   gives, minus twice element.substick.y and element.substick.x, as degrees, for x and y; z is
+ *   set to 0 when bits 0x10000 and 0x20000 of element.held are both set, otherwise decreased (bit
+ *   0x10000) or increased (bit 0x20000) by 0.25 degrees, and kept when neither is set.
  * cos and sin are the double functions, as in the original (bl cos, bl sin and frsp at 0x801C1B3C
  * to 0x801C1B4C); cosf and sinf expand to the same calls but colour the registers differently
  * (measured). cosine and sine are declared before the test: declared inside its block, cosine and
  * the angle get each other's registers (measured). */
 void CameraModeFree::UnkSlot1(SonicteamUSA::System::Camera::CameraRequest *, float) {
-    float moveX = UnkObjectSingleton_80051734::Instance()->field_0x28[0].field_0x10.x;
-    float moveZ = UnkObjectSingleton_80051734::Instance()->field_0x28[0].field_0x10.y;
-    float turnY = UnkObjectSingleton_80051734::Instance()->field_0x28[0].field_0x1C.x;
-    float turnX = UnkObjectSingleton_80051734::Instance()->field_0x28[0].field_0x1C.y;
+    float moveX = UnkObjectSingleton_80051734::Instance()->m_states[0].stick.x;
+    float moveZ = UnkObjectSingleton_80051734::Instance()->m_states[0].stick.y;
+    float turnY = UnkObjectSingleton_80051734::Instance()->m_states[0].substick.x;
+    float turnX = UnkObjectSingleton_80051734::Instance()->m_states[0].substick.y;
 
-    if ((UnkObjectSingleton_80051734::Instance()->field_0x28[0].field_0x8 & 0x8) == 0x8) {
+    if ((UnkObjectSingleton_80051734::Instance()->m_states[0].pressed & 0x8) == 0x8) {
         m_moveSpeed *= 5.0f;
         if (m_moveSpeed > 62.5f) {
             m_moveSpeed = 0.1f;
@@ -67,9 +66,9 @@ void CameraModeFree::UnkSlot1(SonicteamUSA::System::Camera::CameraRequest *, flo
         move.z += m_moveSpeed * (sine * moveX + cosine * moveZ);
     }
 
-    if ((UnkObjectSingleton_80051734::Instance()->field_0x28[0].flags & 0x1000) == 0x1000) {
+    if ((UnkObjectSingleton_80051734::Instance()->m_states[0].held & 0x1000) == 0x1000) {
         move.y += m_moveSpeed;
-    } else if ((UnkObjectSingleton_80051734::Instance()->field_0x28[0].flags & 0x2000) == 0x2000) {
+    } else if ((UnkObjectSingleton_80051734::Instance()->m_states[0].held & 0x2000) == 0x2000) {
         move.y -= m_moveSpeed;
     }
 
@@ -77,14 +76,12 @@ void CameraModeFree::UnkSlot1(SonicteamUSA::System::Camera::CameraRequest *, flo
 
     UnkRotation3 angles = m_points.GetAngles();
 
-    if ((UnkObjectSingleton_80051734::Instance()->field_0x28[0].flags & 0x10000) == 0x10000 &&
-        (UnkObjectSingleton_80051734::Instance()->field_0x28[0].flags & 0x20000) == 0x20000) {
+    if ((UnkObjectSingleton_80051734::Instance()->m_states[0].held & 0x10000) == 0x10000 &&
+        (UnkObjectSingleton_80051734::Instance()->m_states[0].held & 0x20000) == 0x20000) {
         angles.z = DegreesToRadians(0.0f);
-    } else if ((UnkObjectSingleton_80051734::Instance()->field_0x28[0].flags & 0x10000) ==
-               0x10000) {
+    } else if ((UnkObjectSingleton_80051734::Instance()->m_states[0].held & 0x10000) == 0x10000) {
         angles.z -= DegreesToRadians(0.25f);
-    } else if ((UnkObjectSingleton_80051734::Instance()->field_0x28[0].flags & 0x20000) ==
-               0x20000) {
+    } else if ((UnkObjectSingleton_80051734::Instance()->m_states[0].held & 0x20000) == 0x20000) {
         angles.z += DegreesToRadians(0.25f);
     }
 

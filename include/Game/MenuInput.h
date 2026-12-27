@@ -6,7 +6,7 @@
 /* Menu button sets passed to IsMenuButtonPressed and IsMenuButtonRepeated (enum and function names
  * inferred from their callers across the AdvReal phases and the mask table in fn_803560C8.cpp).
  * The helpers in MenuInput.cpp map each value to itself without a range check, so callers must
- * pass 0 to 9 and pad 0 to 5. Pads 4 and 5 are the pads that UnkObject_80051734::field_0x11C
+ * pass 0 to 9 and pad 0 to 5. Pads 4 and 5 are the pads that UnkObject_80051734::m_userPads
  * selects for the first and second players. */
 enum MenuButton {
     MENU_BUTTON_START,

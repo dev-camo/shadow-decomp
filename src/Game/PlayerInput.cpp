@@ -24,7 +24,7 @@ PlayerInput::~PlayerInput() {}
 
 void PlayerInput::SetUser(int index) {
     const UnkObject_80051734 *mapping = UnkObjectSingleton_80051734::Instance();
-    m_padIndex = mapping->field_0x11C[index];
+    m_padIndex = mapping->m_userPads[index];
 
     if (m_padIndex < 2) {
         m_pad = fn_80009208()->GetEntry(m_padIndex);
@@ -40,7 +40,7 @@ void PlayerInput::Update(float dt) {
     m_buttons = 0;
     Fn8040DB6CEntry *entry = m_pad;
     if (entry != 0) {
-        u32 flags = entry->state.flags;
+        u32 flags = entry->state.held;
         const u32 *mask = m_buttonMasks;
         u32 bit = 1;
         for (int i = 0; i < 22; ++i) {
@@ -50,10 +50,10 @@ void PlayerInput::Update(float dt) {
             bit <<= 1;
             ++mask;
         }
-        m_stick.x = entry->state.field_0x10.x;
-        m_stick.y = entry->state.field_0x10.y;
-        m_subStick.x = entry->state.field_0x1C.x;
-        m_subStick.y = entry->state.field_0x1C.y;
+        m_stick.x = entry->state.stick.x;
+        m_stick.y = entry->state.stick.y;
+        m_subStick.x = entry->state.substick.x;
+        m_subStick.y = entry->state.substick.y;
         if (m_stick.LengthSquared() > 1.0f) {
             m_stick.Normalize();
         }

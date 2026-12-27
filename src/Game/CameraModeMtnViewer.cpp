@@ -65,13 +65,13 @@ namespace Camera {
 
 /* Moves the two points with the values of element 0 of the array of the one UnkEntryArray_8040DC5C
  * (behaviour from the body; what the element's bits and floats stand for is not established).
- * Does nothing when there is no element or when bit 0x4000 or bit 0x8000 of its flags is set.
+ * Does nothing when there is no element or when bit 0x4000 or bit 0x8000 of state.held is set.
  * Otherwise, with "offset" for the start point minus the end point:
  * - builds a matrix from the identity with three rotations in this order: about the y axis by
- *   the offset's yaw plus 2 degrees times field_0x1C.x, about the x axis by 2 degrees times
- *   field_0x1C.y, and about the y axis by minus the yaw; sets the start point to the end point
+ *   the offset's yaw plus 2 degrees times substick.x, about the x axis by 2 degrees times
+ *   substick.y, and about the y axis by minus the yaw; sets the start point to the end point
  *   plus the offset transformed by that matrix;
- * - adds to both points the vector (field_0x10.x, 0, field_0x10.y), transformed by the rotation
+ * - adds to both points the vector (stick.x, 0, stick.y), transformed by the rotation
  *   about the y axis by the new offset's yaw and scaled by a 25th of the new offset's length;
  * - adds half that scale to the y of both points when bit 0x40 is set and subtracts it when bit
  *   0x80 is set;
@@ -79,14 +79,14 @@ namespace Camera {
  *   and, when the offset is longer than 0.1 or the factor is above 1, sets the start point to
  *   the end point plus the offset times the factor.
  * It then stores both points in the mode.
- * Each bit test compares the masked flags with the mask, as the original does (rlwinm and
- * cmplwi at 0x80008E70); testing the masked flags alone gives 216 instructions instead of 222
+ * Each bit test compares the masked held word with the mask, as the original does (rlwinm and
+ * cmplwi at 0x80008E70); testing the masked word alone gives 216 instructions instead of 222
  * (measured). */
 void CameraModeMtnViewer::UnkSlot1(CameraRequest *, float) {
     Fn8040DB6CEntry *element = fn_80009208()->GetEntry(0);
 
-    if (element == NULL || (element->state.flags & 0x4000) == 0x4000 ||
-        (element->state.flags & 0x8000) == 0x8000) {
+    if (element == NULL || (element->state.held & 0x4000) == 0x4000 ||
+        (element->state.held & 0x8000) == 0x8000) {
         return;
     }
 
@@ -95,8 +95,8 @@ void CameraModeMtnViewer::UnkSlot1(CameraRequest *, float) {
     Vector3 end(m_points.m_end);
 
     {
-        float turnY = element->state.field_0x1C.x;
-        float turnX = element->state.field_0x1C.y;
+        float turnY = element->state.substick.x;
+        float turnX = element->state.substick.y;
         Matrix34 matrix(g_identityMatrix);
 
         offset = start - end;
@@ -112,8 +112,8 @@ void CameraModeMtnViewer::UnkSlot1(CameraRequest *, float) {
     float scale = (start - end).Length() / 25.0f;
 
     {
-        float moveX = element->state.field_0x10.x;
-        float moveZ = element->state.field_0x10.y;
+        float moveX = element->state.stick.x;
+        float moveZ = element->state.stick.y;
         Matrix34 matrix(g_identityMatrix);
 
         offset = start - end;
@@ -127,21 +127,21 @@ void CameraModeMtnViewer::UnkSlot1(CameraRequest *, float) {
         end += offset * scale;
     }
 
-    if ((element->state.flags & 0x40) == 0x40) {
+    if ((element->state.held & 0x40) == 0x40) {
         start.y += 0.5f * scale;
         end.y += 0.5f * scale;
     }
-    if ((element->state.flags & 0x80) == 0x80) {
+    if ((element->state.held & 0x80) == 0x80) {
         start.y -= 0.5f * scale;
         end.y -= 0.5f * scale;
     }
 
     float factor = 1.0f;
 
-    if ((element->state.flags & 0x1000) == 0x1000) {
+    if ((element->state.held & 0x1000) == 0x1000) {
         factor += 0.03f;
     }
-    if ((element->state.flags & 0x2000) == 0x2000) {
+    if ((element->state.held & 0x2000) == 0x2000) {
         factor -= 0.03f;
     }
     if ((start - end).Length() > 0.1f || factor > 1.0f) {

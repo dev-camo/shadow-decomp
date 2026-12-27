@@ -32,7 +32,7 @@ class Phase : public StageSequenceBase {
     /* Drives the 2-state movie test phase:
      * - If m_isFinished is set (via RequestExit), resets m_stage and returns false.
      * - state 0 (menu): polls pad 0's trigger word
-     *   (UnkObjectSingleton_80051734::Instance()->field_0x28[0].field_0x8; requires
+     *   (UnkObjectSingleton_80051734::Instance()->m_states[0].pressed; requires
      *   UnkObjectSingleton_80051734::Instance() non-null): bit 0x40 decrements selection (clamped
      *   >= 0), bit 0x80 increments selection (clamped to m_movieCount - 1 when >= m_movieCount),
      *   bit 0x400 launches StageMovie for m_movieNames[m_selectedIndex] and enters state 1.
