@@ -202,7 +202,7 @@ void EggPawnBase::fn_801A84DC() {
     }
     if (field_0x2E0 != 0) {
         float yaw = fn_8017C684(this)->y;
-        if (m_enemy->m_status->fn_8017B780() == 1) {
+        if (m_enemy->m_status->GetDamageDirection() == DAMAGE_BACK) {
             yaw = -yaw;
         }
         Vector3 offset = RotateY(Vector3(0.0f, 20.0f, 10.0f), yaw);
@@ -328,11 +328,11 @@ int EggPawnBase::fn_8017FA78() {
 }
 
 int EggPawnBase::fn_8019B4D0() const {
-    return m_status->fn_8017B780() == 0 ? 17 : 18;
+    return m_status->GetDamageDirection() == DAMAGE_FRONT ? 17 : 18;
 }
 
 int EggPawnBase::fn_80180C58() const {
-    return m_status->fn_8017B780() == 0 ? 19 : 20;
+    return m_status->GetDamageDirection() == DAMAGE_FRONT ? 19 : 20;
 }
 
 int EggPawnBase::fn_8019B4D8() {
@@ -465,7 +465,7 @@ void EggPawnBase::fn_801A8020(AttackCallbackParam *param) {
             param->field_0x54 = 1;
             if (field_0x2E4.lock()->fn_801A74E8()) {
                 fn_8019AA40(this, 0x6075, true);
-                field_0x75 = 1;
+                m_knockbackPending = true;
                 field_0x2E4.reset();
                 field_0x270 = false;
             } else {

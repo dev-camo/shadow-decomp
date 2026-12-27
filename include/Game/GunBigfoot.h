@@ -95,8 +95,8 @@ class GunBigfoot : public EnemyWalkerCommon {
     virtual void fn_801A7FA0();                                                             // 0x238
     virtual void fn_801A8020(SonicteamUSA::System::CharaColli::AttackCallbackParam *param); // 0x23C
     virtual ScoreId GetScoreId();                                                           // 0x240
-    virtual unsigned char fn_8017B748();                                                    // 0x244
-    virtual unsigned char fn_8017B770();                                                    // 0x248
+    virtual bool IsInAir();                                                                 // 0x244
+    virtual bool WasInAir();                                                                // 0x248
     virtual bool fn_801A84AC();                                                             // 0x24C
     virtual void fn_801A84DC();                                                             // 0x250
     virtual void fn_801919C0();                                                             // 0x254

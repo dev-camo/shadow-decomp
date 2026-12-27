@@ -4,6 +4,7 @@
 #include "Game/Callback.h"
 #include "Game/EnemyStatFunc.h"
 #include "Game/EnemyReferer.h"
+#include "Game/FlagHistory.h"
 #include "Game/MotionSequenceModule.h"
 #include "Game/ScoreData.h"
 #include "boost/shared_ptr.hpp"
@@ -65,11 +66,10 @@ class EnemyCharaColliModule {
     void fn_801A9844(bool arg0, bool arg1);
     /* Calls m_detectCallback with the hits of m_collision when there are any. */
     void fn_801A9910();
-    /* Bound as the attack collider's callbacks by fn_801A9C70 (behaviour from their bodies).
-     * fn_801A93B0 sets the result to 5 and passes the parameter to the enemy's status slot 0x70;
-     * fn_801A93EC stores in field_0x34 the hit position relative to the attacker and, when status
-     * slot 0x44 reports true, sets field_0x30 when the other collider's owner is a player
-     * (CATEGORY_PLAYER). */
+    /* fn_801A9C70 binds these callbacks to the attack collider. fn_801A93B0 sets the result
+     * to 5 and passes the parameter to fn_801A8020. fn_801A93EC stores the hit position
+     * relative to the attacker in field_0x34. If IsDamageTimerActive returns true and the
+     * other collider belongs to a player (CATEGORY_PLAYER), it sets field_0x30 to 1. */
     void fn_801A93B0(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     void fn_801A93EC(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* Creates the collision object (from the enemy's collision data when it has an entry, else a
@@ -108,10 +108,9 @@ class EnemyMotionSequenceModule : public MotionSequenceModule, public EnemyRefer
         field_0x40 = false;
     }
     virtual ~EnemyMotionSequenceModule() {}
-    /* Slot 0x0C (0x801A9314, USA). Reads the flags byte at 0x7 of the current entry. With flag 0x2
-     * set, returns true when slot 0x54 of the enemy's status interface returns false; otherwise,
-     * with flag 0x4 set, returns whether field_0x30 is greater than RandomInt(4) + 2; otherwise
-     * returns false. */
+    /* Slot 0x0C (USA (GUPE8P) 0x801A9314). With flag 0x2 set in the current entry's byte
+     * at 0x7, return !IsInAir(). Otherwise, with flag 0x4 set, return whether
+     * field_0x30 is greater than RandomInt(4) + 2. With neither flag set, return false. */
     virtual bool fn_800C954C();
     /* Slot 0x10 (0x801A9288, USA). Clears field_0x40 and selects the group whose index slot 0x48
      * of the enemy's parameter interface returns, as fn_800C9484 does. */
@@ -129,8 +128,6 @@ class EnemyMotionSequenceModule : public MotionSequenceModule, public EnemyRefer
 };
 CHECK_SIZEOF(EnemyMotionSequenceModule, 0x44);
 
-#include "Game/UnkFlagPair_801A86A8.h"
-
 /* Original RTTI name. Its vtable replaces all 44 EnemyStatFunc slots, then adds a pure slot (0xB8,
  * named after the first known implementation, BkWingSmallBase's), the virtual destructor (0xBC)
  * and five slots; the parameter lists of 0xC0-0xCC are not recovered. */
@@ -147,18 +144,18 @@ class EnemyStatusCommon : public virtual EnemyReferer, public EnemyStatFunc {
         field_0x6C = 0;
         field_0x6D = 1;
         field_0x70 = -1;
-        field_0x74 = 0;
-        field_0x75 = 0;
-        field_0x76 = 0;
+        m_damageTaken = false;
+        m_knockbackPending = false;
+        m_lethalDamage = false;
         field_0x77 = 1;
-        field_0x78 = 0.0f;
-        field_0x7C = 0.0f;
+        m_fullHp = 0.0f;
+        m_hp = 0.0f;
         field_0x88.Reset(false);
-        field_0x8A.Reset(false);
-        field_0x8C.Reset(false);
-        field_0x8E.Reset(false);
-        field_0x90.Reset(false);
-        field_0x94 = 0.0f;
+        m_damagedFlag.Reset(false);
+        m_knockedBackFlag.Reset(false);
+        m_inAirFlag.Reset(false);
+        m_deadFlag.Reset(false);
+        m_damageTimer = 0.0f;
     }
 
     // Matching workaround: slots 0xB8 and 0xBC are declared before the EnemyStatFunc overrides.
@@ -173,10 +170,10 @@ class EnemyStatusCommon : public virtual EnemyReferer, public EnemyStatFunc {
     virtual ~EnemyStatusCommon() {}
     virtual void fn_801A9138();
     virtual void fn_801A8CE8();
-    virtual void fn_801A86A8(float);
+    virtual void BeginStatusUpdate(float);
     virtual void fn_801A8440(float);
     virtual void fn_801A83D8(float);
-    virtual void fn_801A833C(float);
+    virtual void EndStatusUpdate(float);
     // The members defined in the class have no out-of-line definition: the DOL keeps the EggPawn
     // file's copies (0x8017B61C-0x8017B8D4, USA), among that file's copies for EggPawn's vtable,
     // in the order in which they are declared here (the order the compiler emits them in).
@@ -222,42 +219,42 @@ class EnemyStatusCommon : public virtual EnemyReferer, public EnemyStatFunc {
     virtual unsigned char fn_8017B728() {
         return field_0x6D;
     }
-    virtual bool fn_801A8494();
-    virtual unsigned char fn_8017B730() {
+    virtual bool IsDamageTimerActive();
+    virtual bool fn_8017B730() {
         return field_0x88.GetCurrent();
     }
-    virtual unsigned char fn_8017B738() {
-        return field_0x8A.GetCurrent();
+    virtual bool IsDamaged() {
+        return m_damagedFlag.GetCurrent();
     }
-    virtual unsigned char fn_8017B740() {
-        return field_0x8C.GetCurrent();
+    virtual bool IsKnockedBack() {
+        return m_knockedBackFlag.GetCurrent();
     }
-    virtual unsigned char fn_8017B748() {
-        return field_0x8E.GetCurrent();
+    virtual bool IsInAir() {
+        return m_inAirFlag.GetCurrent();
     }
-    virtual unsigned char fn_8017B750() {
-        return field_0x90.GetCurrent();
+    virtual bool IsDead() {
+        return m_deadFlag.GetCurrent();
     }
-    virtual unsigned char fn_8017B758() {
+    virtual bool fn_8017B758() {
         return field_0x88.GetPrevious();
     }
-    virtual unsigned char fn_8017B760() {
-        return field_0x8A.GetPrevious();
+    virtual bool WasDamaged() {
+        return m_damagedFlag.GetPrevious();
     }
-    virtual unsigned char fn_8017B768() {
-        return field_0x8C.GetPrevious();
+    virtual bool WasKnockedBack() {
+        return m_knockedBackFlag.GetPrevious();
     }
-    virtual unsigned char fn_8017B770() {
-        return field_0x8E.GetPrevious();
+    virtual bool WasInAir() {
+        return m_inAirFlag.GetPrevious();
     }
-    virtual unsigned char fn_8017B778() {
-        return field_0x90.GetPrevious();
+    virtual bool WasDead() {
+        return m_deadFlag.GetPrevious();
     }
     virtual void fn_801A8020(SonicteamUSA::System::CharaColli::AttackCallbackParam *);
-    virtual int fn_8017B780() const {
-        return field_0x84;
+    virtual DamageDirection GetDamageDirection() const {
+        return m_damageDirection;
     }
-    virtual bool fn_801A8388(float);
+    virtual bool TakeDamage(float);
     virtual void fn_8017B788(unsigned char value) {
         field_0x77 = value;
     }
@@ -293,16 +290,16 @@ class EnemyStatusCommon : public virtual EnemyReferer, public EnemyStatFunc {
     virtual UnkBitFlags_80014E04 *fn_8017B83C() {
         return &field_0x80;
     }
-    virtual float fn_8017B844() const {
-        return field_0x7C;
+    virtual float GetHp() const {
+        return m_hp;
     }
-    virtual float fn_8017B84C() {
-        return field_0x78;
+    virtual float GetFullHp() {
+        return m_fullHp;
     }
-    /* Adds dt to field_0x7C and limits it to slot 0xB0's value. */
-    virtual void fn_8017B854(float dt) {
-        if ((field_0x7C += dt) > fn_8017B84C()) {
-            field_0x7C = fn_8017B84C();
+    /* The recovery command adds its amount, capped at GetFullHp(). */
+    virtual void AddHp(float amount) {
+        if ((m_hp += amount) > GetFullHp()) {
+            m_hp = GetFullHp();
         }
     }
     virtual void fn_801A84D4();
@@ -312,13 +309,13 @@ class EnemyStatusCommon : public virtual EnemyReferer, public EnemyStatFunc {
     }
     virtual bool fn_801A84AC();
     virtual float fn_8017B8D4() {
-        return 0.5f * field_0x78;
+        return 0.5f * m_fullHp;
     }
     virtual void fn_801A8258(EnemyColliDetectArgs &);
 
-    /* Passes both flags to field_0x8.fn_801A9844. Inline: its copy (0x801A89CC, USA) stands behind
-     * fn_801A86A8 among the copies of the inline functions that fn_801A86A8 uses, and the PS2
-     * release (SLUS-21261) has no function for it. */
+    /* Passes both flags to field_0x8.fn_801A9844. Its copy (0x801A89CC, USA) follows
+     * BeginStatusUpdate among that function's other inline helpers. The PS2 release
+     * (SLUS-21261) has no separate function for it. */
     void fn_801A89CC(bool arg0, bool arg1) {
         field_0x8.fn_801A9844(arg0, arg1);
     }
@@ -331,22 +328,27 @@ class EnemyStatusCommon : public virtual EnemyReferer, public EnemyStatFunc {
     /* 0x6C */ unsigned char field_0x6C; /* the constructor stores 0 */
     /* 0x6D */ unsigned char field_0x6D; /* the constructor stores 1 */
     /* 0x70 */ int field_0x70;           /* the constructor stores -1 */
-    /* 0x74 */ bool field_0x74;
-    /* 0x75 */ unsigned char field_0x75;
-    /* 0x76 */ unsigned char field_0x76;
+    // EndStatusUpdate clears m_damageTaken and m_knockbackPending. Lethal damage blocks a
+    // second kill score from the attack callback until revival. Field names inferred.
+    /* 0x74 */ bool m_damageTaken;
+    /* 0x75 */ bool m_knockbackPending;
+    /* 0x76 */ bool m_lethalDamage;
     /* 0x77 */ unsigned char field_0x77;
-    /* 0x78 */ float field_0x78;
-    /* 0x7C */ float field_0x7C;
+    /* 0x78 */ float m_fullHp;
+    /* 0x7C */ float m_hp;
     /* 0x80 */ UnkBitFlags_80014E04 field_0x80;
-    /* 0x84 */ int field_0x84;
+    // EndStatusUpdate resets the direction to DAMAGE_NONE after the display update.
+    /* 0x84 */ DamageDirection m_damageDirection;
     // Five current/previous flag pairs. The constructor gives both bytes of each pair the same
     // value, one byte of .sdata per pair (USA 0x805E76E8-0x805E76EC).
-    /* 0x88 */ UnkFlagPair_801A86A8 field_0x88;
-    /* 0x8A */ UnkFlagPair_801A86A8 field_0x8A;
-    /* 0x8C */ UnkFlagPair_801A86A8 field_0x8C;
-    /* 0x8E */ UnkFlagPair_801A86A8 field_0x8E;
-    /* 0x90 */ UnkFlagPair_801A86A8 field_0x90;
-    /* 0x94 */ float field_0x94;
+    /* 0x88 */ FlagHistory field_0x88;
+    /* 0x8A */ FlagHistory m_damagedFlag;
+    /* 0x8C */ FlagHistory m_knockedBackFlag;
+    // BeginStatusUpdate samples !IsOnGround() before the movement update.
+    /* 0x8E */ FlagHistory m_inAirFlag;
+    /* 0x90 */ FlagHistory m_deadFlag;
+    // TakeDamage adds one second per positive hit. BeginStatusUpdate counts down to zero.
+    /* 0x94 */ float m_damageTimer;
 
   private:
     // Not copyable while the shared owner at 0x64 is stored as bytes (declared only, as in

@@ -17,14 +17,22 @@ class AttackCallbackParam;
 
 class EnemyStatFunc {
   public:
+    /* Direction of the damage reaction. The PS2 release (SLUS-21261) writes a signed byte at
+     * 0x84 (0x3C38B4, 0x3C3900, 0x3C3B40) and reads it at 0x377FD4. GameCube uses a word.
+     * The front reaction covers absolute yaw differences below 135 degrees. The enum and
+     * names are inferred. */
+    enum DamageDirection { DAMAGE_NONE = -1, DAMAGE_FRONT = 0, DAMAGE_BACK = 1 };
+
     virtual void fn_801A9138() {} // 0x08
     virtual void fn_801A8CE8() {} // 0x0C
-    virtual void fn_801A86A8(float) {
+    // The active SET task calls BeginStatusUpdate before the AI and EndStatusUpdate
+    // after movement and display. Frame and damage names inferred.
+    virtual void BeginStatusUpdate(float) {
     } // 0x10; float supported by original single-precision arithmetic
     virtual void fn_801A8440(float) {} // 0x14; float passed by TEnemySetBase::fn_8019B364
     virtual void fn_801A83D8(float) {
     } // 0x18; float supported by original single-precision arithmetic
-    virtual void fn_801A833C(float) {} // 0x1C; float passed by TEnemySetBase::fn_8019B364
+    virtual void EndStatusUpdate(float) {} // 0x1C; float passed by TEnemySetBase::fn_8019B364
     // 0x20; bool flag supported; exact original bool/byte spelling not unique. Slots 0x20 and 0x2C
     // are defined in the class: a unit that calls them through this class emits weak copies, and
     // the DOL keeps the EggPawnAI file's (0x8017DE34 and 0x8017DE3C, USA), which follow their
@@ -61,50 +69,53 @@ class EnemyStatFunc {
     virtual unsigned char fn_8017B728() {
         return 0;
     } // 0x40
-    virtual bool fn_801A8494() {
+    virtual bool IsDamageTimerActive() {
         return false;
     } // 0x44
-    virtual unsigned char fn_8017B730() {
-        return 0;
+    virtual bool fn_8017B730() {
+        return false;
     } // 0x48
     // 0x4C and 0x80 are defined in the class like 0x28: the DOL keeps the GunSoldierAI file's
     // copies (0x80187810 and 0x8018795C, USA), which follow their first callers there; the copy
     // of this class's vtable at 0x805316AC lists them.
-    virtual unsigned char fn_8017B738() {
-        return 0;
+    virtual bool IsDamaged() {
+        return false;
     }
-    virtual unsigned char fn_8017B740() {
-        return 0;
+    // Reports the start of knockback. The movement itself can span several frames.
+    virtual bool IsKnockedBack() {
+        return false;
     } // 0x50
-    virtual unsigned char fn_8017B748() {
-        return 0;
+    // BkNinja suppresses both air tests while warping and GunBigfoot while hovering.
+    virtual bool IsInAir() {
+        return false;
     } // 0x54
-    virtual unsigned char fn_8017B750() {
-        return 0;
+    virtual bool IsDead() {
+        return false;
     } // 0x58
-    virtual unsigned char fn_8017B758() {
-        return 0;
+    virtual bool fn_8017B758() {
+        return false;
     } // 0x5C
-    virtual unsigned char fn_8017B760() {
-        return 0;
+    virtual bool WasDamaged() {
+        return false;
     } // 0x60
-    virtual unsigned char fn_8017B768() {
-        return 0;
+    virtual bool WasKnockedBack() {
+        return false;
     } // 0x64
-    virtual unsigned char fn_8017B770() {
-        return 0;
+    virtual bool WasInAir() {
+        return false;
     } // 0x68
-    virtual unsigned char fn_8017B778() {
-        return 0;
+    virtual bool WasDead() {
+        return false;
     } // 0x6C
     // 0x70; the base (0x801A8020) locks the CharaColliAttack weak pointer at 0x0 of its argument,
     // stores 1 at 0x54 and reads the damage at 0x50: an attack callback parameter (pointer rather
     // than reference is inferred).
     virtual void fn_801A8020(SonicteamUSA::System::CharaColli::AttackCallbackParam *) {}
-    virtual int fn_8017B780() const { // 0x74
-        return 0;
+    virtual DamageDirection GetDamageDirection() const { // 0x74
+        return DAMAGE_FRONT;
     }
-    virtual bool fn_801A8388(float) {
+    // Returns true if a positive hit leaves no HP.
+    virtual bool TakeDamage(float) {
         return false;
     } // 0x78
     // 0x7C and 0x90 are defined in the class: the DOL keeps the BkWormAI file's copies
@@ -128,13 +139,13 @@ class EnemyStatFunc {
         static UnkBitFlags_80014E04 flags;
         return &flags;
     }
-    virtual float fn_8017B844() const {
+    virtual float GetHp() const {
         return 0.0f;
     } // 0xAC
-    virtual float fn_8017B84C() {
+    virtual float GetFullHp() {
         return 0.0f;
     } // 0xB0
-    virtual void fn_8017B854(float) {} // 0xB4
+    virtual void AddHp(float) {} // 0xB4
 };
 CHECK_SIZEOF(EnemyStatFunc, 0x4);
 

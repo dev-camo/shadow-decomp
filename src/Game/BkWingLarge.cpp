@@ -295,7 +295,7 @@ BkWingLarge::BkWingLarge(Task *parent, SetAdapter *owner)
 }
 
 BkWingLarge::~BkWingLarge() {
-    if (fn_8017B750() && fn_8017B8CC()) {
+    if (IsDead() && fn_8017B8CC()) {
         UpdateEnemyCounts(EnemyManager::COUNT_DEAD);
     }
 }
@@ -341,7 +341,7 @@ GadgetTypeInfo lbl_805326C0 = {
 const char *BkWingLarge::s_name = "BkWingLarge";
 
 float BkWingLargeBase::fn_8019B4E0() const {
-    if (m_enemy->m_status->fn_8017B750() && (m_setData.field_0x38 & 0xF)) {
+    if (m_enemy->m_status->IsDead() && (m_setData.field_0x38 & 0xF)) {
         return 10.0f;
     }
     return 0.0f;

@@ -21,8 +21,8 @@ class EnemyCtrlFunc {
     /* 0x00 */ Vector3 field_0x0;
     /* 0x0C */ UnkRotation3 field_0xC;
 
-    virtual void fn_8019B420();      // 0x08
-    virtual void fn_8019B424(float); // 0x0C
+    virtual void fn_8019B420();     // 0x08
+    virtual void UpdateCtrl(float); // 0x0C
     // 0x10 and 0x20 are defined in the class: the DOL keeps the EggPawn file's copies (0x8017C3C8
     // and 0x8017C680, USA), which follow their first callers there, and this class's vtable
     // (0x8053A4DC, USA) lists them.

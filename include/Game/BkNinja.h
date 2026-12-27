@@ -108,8 +108,8 @@ class BkNinja : public EnemyWalkerCommon {
     virtual void fn_801A7FA0();
     virtual void fn_801A8020(SonicteamUSA::System::CharaColli::AttackCallbackParam *param);
     virtual ScoreId GetScoreId();
-    virtual unsigned char fn_8017B748();
-    virtual unsigned char fn_8017B770();
+    virtual bool IsInAir();
+    virtual bool WasInAir();
     virtual float fn_8017B8D4();
     virtual void fn_801919C0();
     virtual void fn_8019B3A0();
@@ -172,7 +172,7 @@ class BkNinja : public EnemyWalkerCommon {
     /* 0x270 */ BkNinjaSetData m_setData;
     /* 0x2CC */ EnemyWeapon *m_weapon;
     /* 0x2D0 */ WarpPos m_warpPos;
-    /* Set during WaitWarp and MoveDisappear; fn_8017B748, fn_8017B770 and fn_8019B4E0 return 0
+    /* Set during WaitWarp and MoveDisappear; IsInAir, WasInAir and fn_8019B4E0 return 0
      * while it is set. */
     /* 0x2D4 */ bool m_warping;
     /* The vehicle the enemy rides (set by fn_8019B3A0 for APPEAR_AIR_SAUCER). */

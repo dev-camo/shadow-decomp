@@ -383,7 +383,7 @@ void PierrotBall::OnHitBefore(AttackCallbackParam &param) {
     } else {
         param.field_0x34 = g_zeroVector;
     }
-    if (m_owner->fn_801A8494()) {
+    if (m_owner->IsDamageTimerActive()) {
         boost::shared_ptr<CharInfo> target = param.field_0x8.lock()->m_owner.lock();
         if (target && target->GetCategory() == CharInfo::CATEGORY_PLAYER) {
             param.field_0x30 = 1;
@@ -506,8 +506,8 @@ void EggPierrot::fn_8019B3A0() {
     field_0x2DC = 0.0f;
 }
 
-void EggPierrot::fn_801A86A8(float dt) {
-    EnemyStatusCommon::fn_801A86A8(dt);
+void EggPierrot::BeginStatusUpdate(float dt) {
+    EnemyStatusCommon::BeginStatusUpdate(dt);
     if (!m_ball && m_targets && m_targets->GetTarget(0) &&
         !m_targets->GetTarget(0)->TestFlags(0x800)) {
         m_targets->GetTarget(0)->SetFlagWord(m_targets->GetTarget(0)->GetFlags() | 0x800);

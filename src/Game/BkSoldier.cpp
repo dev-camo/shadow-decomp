@@ -473,7 +473,7 @@ void BkSoldierBase::fn_8019B3A8(float dt) {
             field_0x34C.reset();
             field_0x270 = false;
         }
-    } else if (fn_8017B738() && !fn_8017B760()) {
+    } else if (IsDamaged() && !WasDamaged()) {
         fn_8019A954(this, 0x6015, true);
     }
     if (field_0x354 != 0) {
@@ -651,7 +651,7 @@ void BkSoldierBase::fn_801A8020(AttackCallbackParam *param) {
             param->field_0x54 = 1;
             if (field_0x34C.lock()->fn_801A74E8()) {
                 fn_8019AA40(this, 0x6077, true);
-                field_0x75 = 1;
+                m_knockbackPending = true;
                 field_0x34C.reset();
                 field_0x270 = false;
             } else {
@@ -663,7 +663,7 @@ void BkSoldierBase::fn_801A8020(AttackCallbackParam *param) {
     } else {
         EnemyStatusCommon::fn_801A8020(param);
     }
-    if (m_enemy->m_status->fn_8017B780() == 0) {
+    if (m_enemy->m_status->GetDamageDirection() == DAMAGE_FRONT) {
         field_0x358 = true;
     } else {
         field_0x358 = false;
@@ -729,7 +729,7 @@ void BkSoldierBase::fn_801A84DC() {
     }
     if (field_0x354 != 0) {
         float yaw = fn_8017C684(this)->y;
-        if (m_enemy->m_status->fn_8017B780() == 1) {
+        if (m_enemy->m_status->GetDamageDirection() == DAMAGE_BACK) {
             yaw = -yaw;
         }
         Vector3 offset = RotateY(Vector3(0.0f, 20.0f, 10.0f), yaw);

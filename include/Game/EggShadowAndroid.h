@@ -119,7 +119,7 @@ class EggShadowAndroid : public EnemyWalkerCommon {
     virtual void fn_801919C0();
     virtual void fn_8019B3A0();
     /* Runs the status handler and clears m_hitByHomingAttack. */
-    virtual void fn_801A833C(float dt);
+    virtual void EndStatusUpdate(float dt);
     /* Motion event 0x5000 with kind 2: ATTACK_EVENT_LOCKON prepares a shot (CreateLockonTarget)
      * and steps m_muzzleIndex through 0-7, ATTACK_EVENT_SHOOT fires it (ShootMissile). */
     virtual void fn_8019B408(EnemyMotionEventArg &event);
@@ -133,7 +133,7 @@ class EggShadowAndroid : public EnemyWalkerCommon {
     virtual int fn_8019B4C8();
     virtual int fn_8018019C() const;
     virtual int fn_8017FA78();
-    /* MOTION_DAMAGE_FRONT when status slot 0x74 returns 0, MOTION_DAMAGE_BACK otherwise. */
+    /* Selects MOTION_DAMAGE_FRONT for DAMAGE_FRONT and MOTION_DAMAGE_BACK otherwise. */
     virtual int fn_8019B4D0() const;
     virtual int fn_80180C58() const;
     /* 0 while m_noGravity is set, EnemyParamCommon's value otherwise. */

@@ -203,13 +203,12 @@ Vector3 GunRobot::GetWaitActPosition(WaitActPointIndex index) const {
     return position;
 }
 
-/* Drops the weapon with a push up and forward when the enemy is destroyed; the push is mirrored
- * when the status slot 0x74 reports 1. */
+/* On destruction, throw the weapon up and forward. A hit from behind reverses the yaw. */
 void GunRobot::fn_801A84DC() {
     EnemyStatusCommon::fn_801A84DC();
     if (m_weapon != 0) {
         float angle = fn_8017C684(this)->y;
-        if (m_enemy->m_status->fn_8017B780() == 1) {
+        if (m_enemy->m_status->GetDamageDirection() == DAMAGE_BACK) {
             angle = -angle;
         }
         Vector3 push = RotateY(Vector3(0.0f, 20.0f, 10.0f), angle);
@@ -303,7 +302,7 @@ bool GunRobot::fn_8019B40C(UnkEnemyDispEvent_8019B40C *event) {
         fn_8019AA40(this, 0x601D, true);
         return true;
     case 25:
-        if (m_enemy->m_movement->fn_8019588C()) {
+        if (m_enemy->m_movement->IsOnGround()) {
             field_0x2E5 = true;
         }
         return true;

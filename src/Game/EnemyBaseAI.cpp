@@ -309,11 +309,11 @@ void EnemyBaseAI::fn_8019B420() {
     fn_8019D4D8();
 }
 
-void EnemyBaseAI::fn_8019E798() {
+void EnemyBaseAI::PreUpdate() {
     field_0x38.field_0x8 = 0;
     m_timer.Update(m_deltaTime);
-    if (m_enemy->m_status->fn_8017B750()) {
-        if (!m_enemy->m_status->fn_8017B778()) {
+    if (m_enemy->m_status->IsDead()) {
+        if (!m_enemy->m_status->WasDead()) {
             field_0x28.fn_8019F9F0();
             fn_8019CCB4();
         }
@@ -322,26 +322,26 @@ void EnemyBaseAI::fn_8019E798() {
     } else if (m_enemy->m_status->fn_8017B83C()->Test(5)) {
         m_enemy->m_status->fn_8017B83C()->Reset(5);
         fn_8019CF6C();
-    } else if (m_enemy->m_status->fn_8017B740()) {
+    } else if (m_enemy->m_status->IsKnockedBack()) {
         field_0x28.fn_8019F9F0();
         fn_8019CE10();
     } else if (!m_enemy->m_movement->fn_8019B450()) {
-        if (m_enemy->m_status->fn_8017B748()) {
+        if (m_enemy->m_status->IsInAir()) {
             field_0x28.fn_8019F944(EnemyAIState_EnemyBaseAI_WaitFinishFalling::Instance());
         }
     }
 }
 
-void EnemyBaseAI::fn_8019E794() {}
+void EnemyBaseAI::PostUpdate() {}
 
-void EnemyBaseAI::fn_8019B424(float dt) {
+void EnemyBaseAI::UpdateCtrl(float dt) {
     m_deltaTime = dt;
-    fn_8019E798();
+    PreUpdate();
     if (field_0x28.field_0x4 != 0) {
         field_0x28.field_0x4->SetOwner(field_0x28.field_0x0);
         field_0x28.field_0x4->Update();
     }
-    fn_8019E794();
+    PostUpdate();
 }
 
 /* The character info's command handler (the constructor binds it when the enemy's character info
@@ -411,7 +411,7 @@ void EnemyBaseAI::fn_8019DC9C(CharCommand &command) {
         break;
     case 0x1A:
         if (g_gameState.clock.stageFrameCount - m_enemy->field_0xF8 < 10 &&
-            !m_enemy->m_status->fn_8017B83C()->Test(0xE) && !m_enemy->m_status->fn_8017B750()) {
+            !m_enemy->m_status->fn_8017B83C()->Test(0xE) && !m_enemy->m_status->IsDead()) {
             m_enemy->m_status->fn_8017B83C()->Set(0xE);
             field_0x28.fn_8019F9F0();
             field_0x28.fn_8019F944(EnemyAIState_EnemyBaseAI_CaptureWait::Instance());
@@ -423,7 +423,7 @@ void EnemyBaseAI::fn_8019DC9C(CharCommand &command) {
         // (0x8019E07C), which is never zero after the Set; case 0x1A tests the same bit with Test
         // before setting it.
         if (m_enemy->m_status->fn_8017B83C()->Set(0xE).m_bits != 0 &&
-            !m_enemy->m_status->fn_8017B750()) {
+            !m_enemy->m_status->IsDead()) {
             field_0x28.fn_8019F9F0();
             fn_8019D428();
         }
@@ -431,7 +431,7 @@ void EnemyBaseAI::fn_8019DC9C(CharCommand &command) {
         break;
     case 0x10: {
         RecoverCommand &recover = static_cast<RecoverCommand &>(command);
-        m_enemy->m_status->fn_8017B854(recover.m_amount);
+        m_enemy->m_status->AddHp(recover.m_amount);
         Matrix34 *matrix = m_enemy->m_display->fn_8019448C(m_enemy->m_parameter->fn_80192B58());
         if (matrix != 0) {
             fn_801A1ED8(matrix, 0x2AA);
@@ -897,7 +897,7 @@ void EnemyAIState_EnemyBaseAI_Recover::Enter() {
 }
 
 void EnemyAIState_EnemyBaseAI_Recover::Update() {
-    if (m_ai->m_timer.IsExpired() || m_ai->m_enemy->m_status->fn_8017B738()) {
+    if (m_ai->m_timer.IsExpired() || m_ai->m_enemy->m_status->IsDamaged()) {
         m_ai->fn_8019D428();
     } else if (m_ai->m_enemy->m_status->fn_8017B700()) {
         m_ai->m_enemy->m_status->fn_8017B61C(m_ai->m_enemy->m_parameter->fn_8017E14C(), true);

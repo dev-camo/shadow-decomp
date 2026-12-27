@@ -149,7 +149,7 @@ void BkWormBase::fn_801A84DC() {
 
 void BkWormBase::fn_8019B3A8(float dt) {
     EnemyWalkerCommon::fn_8019B3A8(dt);
-    if (!fn_8017B750() && fn_8017B738() && !fn_8017B760()) {
+    if (!IsDead() && IsDamaged() && !WasDamaged()) {
         AudioManager::Instance()->Play(0x602A, fn_8017C690(m_enemy), 0, SE_OPTION_POSITION);
     } else {
         if (m_enemy->IsInBoundary(*m_enemy->m_control->fn_8017C3C8())) {

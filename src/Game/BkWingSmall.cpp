@@ -59,7 +59,7 @@ void BkWingSmallBase::fn_801919C0() {
 
 void BkWingSmallBase::fn_8019B3A8(float dt) {
     EnemyDispCommon::fn_8019B3A8(dt);
-    if (fn_8017B750() && !fn_8017B778()) {
+    if (IsDead() && !WasDead()) {
         fn_8019A954(this, 0x6041, true);
     }
     if (m_enemy->IsInBoundary(*m_enemy->m_control->fn_8017C3C8())) {

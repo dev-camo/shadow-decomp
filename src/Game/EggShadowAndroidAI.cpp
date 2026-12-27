@@ -241,7 +241,7 @@ void EnemyAIState_EggShadowAndroidAI_Jump::Update() {
         }
         break;
     case 1:
-        if (fn_8028F324(m_ai->m_enemy)->y < 0.0f || m_ai->m_enemy->m_movement->fn_8019588C()) {
+        if (fn_8028F324(m_ai->m_enemy)->y < 0.0f || m_ai->m_enemy->m_movement->IsOnGround()) {
             m_ai->m_android->StopJumpEffect();
             m_ai->field_0x24 = 2;
         }

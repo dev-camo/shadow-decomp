@@ -194,7 +194,7 @@ void BkGiant::fn_801A84DC() {
     fn_8019A954(this, 0x6035, true);
     if (m_weapon != NULL) {
         float yaw = fn_8017C684(this)->y;
-        if (m_enemy->m_status->fn_8017B780() == 1) {
+        if (m_enemy->m_status->GetDamageDirection() == DAMAGE_BACK) {
             yaw = -yaw;
         }
         Vector3 offset = RotateY(Vector3(0.0f, 20.0f, 10.0f), yaw);
@@ -211,7 +211,7 @@ void BkGiant::fn_8019B3A8(float dt) {
     if (sinceHit > 10.0f) {
         m_hitCount = 0;
     }
-    if (fn_8017B738() && !fn_8017B760()) {
+    if (IsDamaged() && !WasDamaged()) {
         fn_8019A954(this, 0x6034, true);
     }
     float timer = m_voiceTimer - dt;

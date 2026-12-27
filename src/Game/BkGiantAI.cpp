@@ -124,8 +124,8 @@ BkGiantAI::BkGiantAI() {
 BkGiantAI::~BkGiantAI() {}
 
 /* After EnemyBaseAI's version: three counted hits (m_hitCount) start the RejectAttack state. */
-void BkGiantAI::fn_8019E798() {
-    EnemyBaseAI::fn_8019E798();
+void BkGiantAI::PreUpdate() {
+    EnemyBaseAI::PreUpdate();
     if (m_giant->m_hitCount >= 3) {
         m_giant->m_hitCount = 0;
         field_0x28.fn_8019F944(EnemyAIState_BkGiantAI_RejectAttack::Instance());

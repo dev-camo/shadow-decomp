@@ -36,7 +36,7 @@ class EggPierrot;
 class EggPierrotAI : public EnemyBaseAI {
   public:
     virtual ~EggPierrotAI();
-    virtual void fn_8019E798();
+    virtual void PreUpdate();
     virtual void fn_8019D4D8();
     virtual void fn_8019D428();
     virtual void fn_8019D1C8();
@@ -218,7 +218,7 @@ class EggPierrot : public EnemyWalkerCommon {
     virtual ~EggPierrot();
     virtual void fn_8019B3A8(float dt);                                                     // 0x234
     virtual void fn_801A7FA0();                                                             // 0x238
-    virtual void fn_801A86A8(float dt);                                                     // 0x23C
+    virtual void BeginStatusUpdate(float dt);                                               // 0x23C
     virtual void fn_8017B718(unsigned char value);                                          // 0x240
     virtual void fn_801A8020(SonicteamUSA::System::CharaColli::AttackCallbackParam *param); // 0x244
     virtual ScoreId GetScoreId();                                                           // 0x248

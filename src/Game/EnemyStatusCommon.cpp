@@ -200,7 +200,7 @@ void EnemyCharaColliModule::fn_801A93EC(AttackCallbackParam &param) {
     boost::shared_ptr<CharInfo> attacker = param.field_0x0.lock()->m_owner.lock();
     param.field_0x34 = param.field_0x18 - attacker->m_position;
 
-    if (m_enemy->m_status->fn_801A8494()) {
+    if (m_enemy->m_status->IsDamageTimerActive()) {
         boost::shared_ptr<CharInfo> other = param.field_0x8.lock()->m_owner.lock();
         if (other && other->GetCategory() == CharInfo::CATEGORY_PLAYER) {
             param.field_0x30 = 1;
@@ -221,7 +221,7 @@ bool EnemyMotionSequenceModule::fn_800C954C() {
     const UnkEnemyParaEntry_800C9178 *entry = &m_group->entries[m_entryIndex];
     int flags = entry->field_0x7;
     if (flags & 0x2) {
-        if (!m_enemy->m_status->fn_8017B748()) {
+        if (!m_enemy->m_status->IsInAir()) {
             result = true;
         }
     } else if (flags & 0x4) {
@@ -248,10 +248,10 @@ void EnemyStatusCommon::fn_801A9138() {
     //! @bug The first display update can read the hit direction before the end-of-frame reset.
     //! Portable builds start with the same value the reset uses.
 #ifndef SHADOW_MATCHING
-    field_0x84 = -1;
+    m_damageDirection = DAMAGE_NONE;
 #endif
     m_motionSequence.fn_801A9214();
-    field_0x78 = field_0x7C = m_enemy->m_parameter->fn_8019B4E8();
+    m_fullHp = m_hp = m_enemy->m_parameter->fn_8019B4E8();
     /* USA (GUPE8P) creates the target list here; Japan (GUPJ8P) and PAL (GUPP8P) create it in
      * fn_801A8CE8. */
 #if defined(VERSION_GUPE8P)
@@ -268,37 +268,37 @@ void EnemyStatusCommon::fn_801A8CE8() {
         boost::bind(&EnemyStatusCommon::fn_801A8258, this, _1));
 }
 
-void EnemyStatusCommon::fn_801A86A8(float dt) {
+void EnemyStatusCommon::BeginStatusUpdate(float dt) {
     *fn_801A89F0(m_enemy) = *fn_8017C690(m_enemy);
     fn_80181F0C(m_enemy)->Clear();
 
-    if ((field_0x94 -= dt) < 0.0f) {
-        field_0x94 = 0.0f;
+    if ((m_damageTimer -= dt) < 0.0f) {
+        m_damageTimer = 0.0f;
     }
 
     field_0x8.fn_801A9910();
 
-    field_0x8E.Set(!m_enemy->m_movement->fn_8019588C());
-    field_0x8A.Set(field_0x74);
+    m_inAirFlag.Set(!m_enemy->m_movement->IsOnGround());
+    m_damagedFlag.Set(m_damageTaken);
 
-    if (field_0x75) {
+    if (m_knockbackPending) {
         fn_801A84D4();
         m_enemy->m_movement->fn_8019B460();
-        field_0x8C.Set(true);
+        m_knockedBackFlag.Set(true);
     } else {
-        field_0x8C.Set(false);
+        m_knockedBackFlag.Set(false);
     }
 
     if (m_enemy->m_movement->fn_80187CBC() && m_enemy->m_status->fn_8017B720()) {
-        field_0x7C = 0.0f;
+        m_hp = 0.0f;
     }
-    if (field_0x7C > 0.0f) {
-        field_0x90.Set(false);
+    if (m_hp > 0.0f) {
+        m_deadFlag.Set(false);
     } else {
-        field_0x90.Set(true);
+        m_deadFlag.Set(true);
     }
 
-    if (fn_8017B750() && !fn_8017B778()) {
+    if (IsDead() && !WasDead()) {
         if (!fn_8017B8CC()) {
             UpdateEnemyCounts(EnemyManager::COUNT_DEAD);
         }
@@ -317,9 +317,9 @@ void EnemyStatusCommon::fn_801A86A8(float dt) {
             m_targets->fn_80319964();
         }
 #endif
-    } else if (!fn_8017B750() && fn_8017B778()) {
+    } else if (!IsDead() && WasDead()) {
         UpdateEnemyCounts(EnemyManager::COUNT_REVIVED);
-        field_0x76 = 0;
+        m_lethalDamage = false;
         field_0x80.Reset(0xC);
         fn_801A84D8();
         fn_801A89CC(true, true);
@@ -377,14 +377,14 @@ void EnemyStatusCommon::fn_801A84D8() {}
 void EnemyStatusCommon::fn_801A84D4() {}
 
 bool EnemyStatusCommon::fn_801A84AC() {
-    if (field_0x75 || field_0x76) {
+    if (m_knockbackPending || m_lethalDamage) {
         return true;
     }
     return false;
 }
 
-bool EnemyStatusCommon::fn_801A8494() {
-    return field_0x94 > 0.0f;
+bool EnemyStatusCommon::IsDamageTimerActive() {
+    return m_damageTimer > 0.0f;
 }
 
 void EnemyStatusCommon::fn_801A8440(float) {
@@ -396,25 +396,25 @@ void EnemyStatusCommon::fn_801A83D8(float dt) {
     m_motionSequence.fn_800C9178(model->GetControl(), model->m_firstMotionId, dt);
 }
 
-bool EnemyStatusCommon::fn_801A8388(float damage) {
+bool EnemyStatusCommon::TakeDamage(float damage) {
     if (damage > 0.0f) {
-        field_0x74 = 1;
-        field_0x94 += 1.0f;
-        if ((field_0x7C -= damage) <= 0.0f) {
-            field_0x7C = 0.0f;
+        m_damageTaken = true;
+        m_damageTimer += 1.0f;
+        if ((m_hp -= damage) <= 0.0f) {
+            m_hp = 0.0f;
             return true;
         }
     }
     return false;
 }
 
-void EnemyStatusCommon::fn_801A833C(float) {
+void EnemyStatusCommon::EndStatusUpdate(float) {
     if (m_targets) {
         m_targets->UpdatePositions();
     }
-    field_0x74 = 0;
-    field_0x75 = 0;
-    field_0x84 = -1;
+    m_damageTaken = false;
+    m_knockbackPending = false;
+    m_damageDirection = DAMAGE_NONE;
 }
 
 void EnemyStatusCommon::fn_801A8258(EnemyColliDetectArgs &args) {
@@ -439,32 +439,32 @@ void EnemyStatusCommon::fn_801A8020(AttackCallbackParam *param) {
     param->field_0x54 = 1;
     boost::shared_ptr<CharInfo> attacker = param->field_0x0.lock()->m_owner.lock();
 
-    float before = field_0x7C;
-    if (!field_0x76 && fn_801A8388(param->m_damage)) {
-        field_0x76 = 1;
+    float before = m_hp;
+    if (!m_lethalDamage && TakeDamage(param->m_damage)) {
+        m_lethalDamage = true;
         if (attacker) {
             AddKillScore(attacker);
             if (fn_8021C958(attacker)) {
                 field_0x80.Set(0xC);
             }
         }
-        field_0x75 = 1;
+        m_knockbackPending = true;
     }
     float threshold = fn_8017B8D4();
-    if (before > threshold && field_0x7C <= threshold) {
-        field_0x75 = 1;
+    if (before > threshold && m_hp <= threshold) {
+        m_knockbackPending = true;
     }
 
-    if (field_0x74) {
+    if (m_damageTaken) {
         m_enemy->m_display->fn_8019B414(param->field_0x18, param->field_0x34);
     }
     if (std::fabs(fn_8019B184(m_enemy, &param->field_0x34)) < 0.75f * g_pi) {
-        field_0x84 = 0;
+        m_damageDirection = DAMAGE_FRONT;
         if (fn_801A84AC()) {
             fn_8017C684(m_enemy)->y = fn_8019B1D8(m_enemy, param->field_0x34);
         }
     } else {
-        field_0x84 = 1;
+        m_damageDirection = DAMAGE_BACK;
         if (fn_801A84AC()) {
             fn_8017C684(m_enemy)->y = fn_8019B1D8(m_enemy, -param->field_0x34);
         }

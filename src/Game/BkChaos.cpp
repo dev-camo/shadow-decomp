@@ -564,8 +564,8 @@ void BkChaos::fn_801919C0() {
     }
 }
 
-void BkChaos::fn_801A86A8(float dt) {
-    EnemyStatusCommon::fn_801A86A8(dt);
+void BkChaos::BeginStatusUpdate(float dt) {
+    EnemyStatusCommon::BeginStatusUpdate(dt);
     if (m_bodyScale > 0.0f) {
         EnemyStatusCommon::field_0x8.fn_801A9540(0x1F40);
         EnemyStatusCommon::field_0x8.fn_801A95B4(15.0f * m_bodyScale);
@@ -685,9 +685,9 @@ void BkChaos::fn_801834D4() {
 }
 
 void BkChaos::OnChibiLost(boost::shared_ptr<CharInfo> attacker) {
-    field_0x7C -= GetDamagePerChibi();
-    if (field_0x7C <= 0.0f) {
-        field_0x76 = 1;
+    m_hp -= GetDamagePerChibi();
+    if (m_hp <= 0.0f) {
+        m_lethalDamage = true;
         if (attacker) {
             AddKillScore(attacker);
             if (fn_8021C958(attacker)) {
@@ -700,7 +700,7 @@ void BkChaos::OnChibiLost(boost::shared_ptr<CharInfo> attacker) {
 float BkChaos::GetDamagePerChibi() const {
     int remaining = GetChibiNum() - m_killedChibiCount;
     if (remaining > 0) {
-        return fn_8017B844() / remaining;
+        return GetHp() / remaining;
     }
     return m_setData.maxLife;
 }
@@ -744,7 +744,7 @@ int BkChaos::fn_8017FA78() {
 
 void BkChaos::fn_801A8020(SonicteamUSA::System::CharaColli::AttackCallbackParam *param) {
     EnemyStatusCommon::fn_801A8020(param);
-    if (field_0x76) {
+    if (m_lethalDamage) {
         for (std::list<BkChibiChaos *>::iterator it = m_chibis.begin(); it != m_chibis.end();
              ++it) {
             (*it)->m_state = BkChibiChaos::STATE_DEAD;

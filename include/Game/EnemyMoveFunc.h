@@ -17,7 +17,7 @@ class EnemyMoveFunc {
     }
     /* 0x14 */ virtual bool fn_8019B440();
     /* Defined in the class: the DOL keeps the GunRobot file's copy (0x8019588C, USA). */
-    /* 0x18 */ virtual bool fn_8019588C() {
+    /* 0x18 */ virtual bool IsOnGround() {
         return false;
     }
     /* 0x1C */ virtual bool fn_8019B448();
