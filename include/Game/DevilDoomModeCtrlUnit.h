@@ -41,7 +41,7 @@ class DevilDoomModeCtrlUnit_WAIT : public DevilDoomCtrlUnit {
             stMtnRequestSingleMotion(m_devilDoomParam->field_0x3C,
                                      m_devilDoomParam->field_0x44 + 4);
             stMtnRequestBlendFrame(m_devilDoomParam->field_0x3C, 0, 30.0f);
-            if (m_devilDoomParam->field_0x18F) {
+            if (m_devilDoomParam->m_motionMirrored) {
                 stMtnControlWorkFlag(m_devilDoomParam->field_0x3C, 0, ST_MTN_FLG_MIRROR,
                                      ST_MTN_FLAG_CTRL_SET);
             }
@@ -57,7 +57,7 @@ class DevilDoomModeCtrlUnit_EDIT : public DevilDoomCtrlUnit {
     DevilDoomModeCtrlUnit_EDIT(DevilDoomVarParam *param)
         : BossCtrlUnit(param), DevilDoomCtrlUnit(param) {
         stMtnRequestSingleMotion(m_devilDoomParam->field_0x3C, m_devilDoomParam->field_0x44 + 4);
-        m_devilDoomParam->field_0x18C = 1;
+        m_devilDoomParam->m_turnStopped = 1;
     }
     virtual ~DevilDoomModeCtrlUnit_EDIT();
     virtual bool Update(float arg);
@@ -71,40 +71,39 @@ class DevilDoomModeCtrlUnit_GET_ATK : public DevilDoomCtrlUnit {
         stMtnPrepareBlendWithTarget(m_devilDoomParam->field_0x3C, ST_MTN_BLEND_TYPE_TRANS, -1, -1);
         stMtnRequestBlendFrame(m_devilDoomParam->field_0x3C, 0, 30.0f);
         stMtnRequestSingleMotion(m_devilDoomParam->field_0x3C, m_devilDoomParam->field_0x44 + 13);
-        if (m_devilDoomParam->field_0x191[1]) {
+        if (m_devilDoomParam->m_eyeOpen[1]) {
             stMtnControlWorkFlag(m_devilDoomParam->field_0x3C, 0, ST_MTN_FLG_MIRROR,
                                  ST_MTN_FLAG_CTRL_SET);
         }
         m_devilDoomParam->field_0x18 = 1;
-        m_devilDoomParam->field_0x18C = 1;
-        m_devilDoomParam->field_0x194 = 0;
-        m_devilDoomParam->field_0x195 = 0;
-        if (!m_devilDoomParam->field_0x18E) {
+        m_devilDoomParam->m_turnStopped = 1;
+        m_devilDoomParam->m_eyeTrackEnabled = 0;
+        m_devilDoomParam->m_neckTrackEnabled = 0;
+        if (!m_devilDoomParam->m_firstHitCameraPlayed) {
             m_devilDoomParam->AddCtrlUnit(
                 new BossCtrlUnit_PlayCameraMotion(m_devilDoomParam, 16, 0.0f, 0.0f));
             m_devilDoomParam->field_0x1A = 0;
-            m_devilDoomParam->field_0x18E = 1;
+            m_devilDoomParam->m_firstHitCameraPlayed = 1;
         }
-        if (m_devilDoomParam->field_0x191[0]) {
-            field_0xC = 0;
+        if (m_devilDoomParam->m_eyeOpen[0]) {
+            m_openEye = 0;
         } else {
-            field_0xC = 1;
+            m_openEye = 1;
         }
-        field_0x10 = 0;
-        m_devilDoomParam->field_0x634 = 0;
+        m_eventStep = 0;
+        m_devilDoomParam->m_motionAttribute = 0;
         m_devilDoomParam->AddCtrlUnit(
             new DevilDoomCtrlUnit_DoomsEye(m_devilDoomParam, m_devilDoomParam->field_0x44 + 25));
     }
     virtual ~DevilDoomModeCtrlUnit_GET_ATK();
     virtual bool Update(float arg);
 
-    /* 0 when the variables' field_0x191[0] was set at construction, otherwise 1. Update clears
-     * field_0x191[field_0xC] on the first update that finds field_0x634 set and sets
-     * field_0x191[1 - field_0xC] on the second; the destructor does either that is still
-     * needed. The signedness is inferred. */
-    /* 0x0C */ s32 field_0xC;
-    /* Counts the updates that find field_0x634 set (only the first two act). */
-    /* 0x10 */ s32 field_0x10;
+    /* 0 when m_eyeOpen[0] was set at construction, otherwise 1. Update clears m_eyeOpen[m_openEye]
+     * on the first update that finds m_motionAttribute set and sets m_eyeOpen[1 - m_openEye] on the
+     * second; the destructor does either that is still needed (names and signedness inferred). */
+    /* 0x0C */ s32 m_openEye;
+    /* Counts the updates that find m_motionAttribute set (only the first two act). */
+    /* 0x10 */ s32 m_eventStep;
 };
 CHECK_SIZEOF(DevilDoomModeCtrlUnit_GET_ATK, 0x24);
 
@@ -115,12 +114,12 @@ class DevilDoomModeCtrlUnit_INVERSE : public DevilDoomCtrlUnit {
         stMtnPrepareBlendWithTarget(m_devilDoomParam->field_0x3C, ST_MTN_BLEND_TYPE_TRANS, -1, -1);
         stMtnRequestSingleMotion(m_devilDoomParam->field_0x3C, m_devilDoomParam->field_0x44 + 11);
         stMtnRequestBlendFrame(m_devilDoomParam->field_0x3C, 0, 30.0f);
-        if (m_devilDoomParam->field_0x18F) {
+        if (m_devilDoomParam->m_motionMirrored) {
             stMtnControlWorkFlag(m_devilDoomParam->field_0x3C, 0, ST_MTN_FLG_MIRROR,
                                  ST_MTN_FLAG_CTRL_SET);
         }
-        m_devilDoomParam->field_0x18C = 1;
-        m_devilDoomParam->field_0x634 = 0;
+        m_devilDoomParam->m_turnStopped = 1;
+        m_devilDoomParam->m_motionAttribute = 0;
     }
     virtual ~DevilDoomModeCtrlUnit_INVERSE();
     virtual bool Update(float arg);
@@ -140,21 +139,21 @@ class DevilDoomModeCtrlUnit_CHAOS_CONTROL : public DevilDoomCtrlUnit {
             stMtnRequestSingleMotion(m_devilDoomParam->field_0x3C,
                                      m_devilDoomParam->field_0x44 + 4);
             stMtnRequestBlendFrame(m_devilDoomParam->field_0x3C, 0, 30.0f);
-            if (m_devilDoomParam->field_0x18F) {
+            if (m_devilDoomParam->m_motionMirrored) {
                 stMtnControlWorkFlag(m_devilDoomParam->field_0x3C, 0, ST_MTN_FLG_MIRROR,
                                      ST_MTN_FLAG_CTRL_SET);
             }
         }
         m_devilDoomParam->field_0x18 = 1;
-        m_devilDoomParam->field_0x18C = 1;
+        m_devilDoomParam->m_turnStopped = 1;
         m_devilDoomParam->field_0x1B = 1;
-        m_devilDoomParam->field_0x19C = 0;
-        m_devilDoomParam->field_0x19A = 0;
-        if (m_devilDoomParam->field_0x199) {
-            field_0x10 = 1;
-            m_devilDoomParam->field_0x199 = 0;
+        m_devilDoomParam->m_attackPhase = 0;
+        m_devilDoomParam->m_wingsEnabled = 0;
+        if (m_devilDoomParam->m_warpForPsycho) {
+            m_warpForPsycho = 1;
+            m_devilDoomParam->m_warpForPsycho = 0;
         } else {
-            field_0x10 = 0;
+            m_warpForPsycho = 0;
         }
         UnkManager_80109D64::Instance()->EntryMessage(429, 0, 0, 0);
         AudioManager::Instance()->Play(0x8134, 0, 0);
@@ -163,13 +162,12 @@ class DevilDoomModeCtrlUnit_CHAOS_CONTROL : public DevilDoomCtrlUnit {
     virtual ~DevilDoomModeCtrlUnit_CHAOS_CONTROL();
     virtual bool Update(float arg);
 
-    /* Update adds its argument to it and compares the sum with m_params.field_0x20 (name
+    /* Update adds its argument to it and compares the sum with m_params.chaosControlDelay (names
      * inferred). */
     /* 0x0C */ float m_timer;
-    /* Set when the variables' field_0x199 was set at construction (the constructor then clears
-     * field_0x199). Once m_timer exceeds m_params.field_0x20, Update requests mode 7 when it is
-     * set, otherwise mode 2. */
-    /* 0x10 */ u8 field_0x10;
+    /* Copied from m_devilDoomParam->m_warpForPsycho at construction (then cleared there). Once
+     * m_timer exceeds m_params.chaosControlDelay, Update requests mode 7 when set, else mode 2. */
+    /* 0x10 */ u8 m_warpForPsycho;
 };
 CHECK_SIZEOF(DevilDoomModeCtrlUnit_CHAOS_CONTROL, 0x24);
 
@@ -181,20 +179,20 @@ class DevilDoomModeCtrlUnit_ATK_FIRE : public DevilDoomCtrlUnit {
         stMtnPrepareBlendWithTarget(m_devilDoomParam->field_0x3C, ST_MTN_BLEND_TYPE_TRANS, -1, -1);
         stMtnRequestSingleMotion(m_devilDoomParam->field_0x3C, m_devilDoomParam->field_0x44 + 1);
         stMtnRequestBlendFrame(m_devilDoomParam->field_0x3C, 0, 30.0f);
-        if (m_devilDoomParam->field_0x18F) {
+        if (m_devilDoomParam->m_motionMirrored) {
             stMtnControlWorkFlag(m_devilDoomParam->field_0x3C, 0, ST_MTN_FLG_MIRROR,
                                  ST_MTN_FLAG_CTRL_SET);
         }
         m_devilDoomParam->field_0x18 = 1;
-        m_devilDoomParam->field_0x18C = 0;
-        m_devilDoomParam->field_0x195 = 0;
+        m_devilDoomParam->m_turnStopped = 0;
+        m_devilDoomParam->m_neckTrackEnabled = 0;
         UnkManager_80109D64::Instance()->EntryMessage(428, 0, 0, 0);
     }
     virtual ~DevilDoomModeCtrlUnit_ATK_FIRE();
     virtual bool Update(float arg);
 
-    /* Update clears it when it switches from motion 1 to motion 2 and, while motion 2 plays,
-     * adds its argument to it and compares the sum with 800 / m_params.field_0xEC (name
+    /* Update clears it when it switches from motion 1 to motion 2 and, while motion 2 plays, adds
+     * its argument to it and compares the sum with 800 / m_params.fireBreathSpeed (name
      * inferred). */
     /* 0x0C */ float m_timer;
 };
@@ -202,73 +200,74 @@ CHECK_SIZEOF(DevilDoomModeCtrlUnit_ATK_FIRE, 0x20);
 
 class DevilDoomModeCtrlUnit_ATK_PSYCHO_PREPARE : public DevilDoomCtrlUnit {
   public:
-    /* When field_0x1F4 is below m_params.field_0x58 it only requests mode 5 and sets
-     * field_0x199; otherwise it sets field_0x1A0, field_0x19C and field_0x1A4 and blends to
-     * motion 5. */
+    /* When m_targetDistance is below m_params.psychoOrbitMaxRadius it only requests mode 5 and sets
+     * m_warpForPsycho; otherwise it sets m_lastAttackType, m_attackPhase and m_psychoTimer and
+     * blends to motion 5. */
     DevilDoomModeCtrlUnit_ATK_PSYCHO_PREPARE(DevilDoomVarParam *param)
         : BossCtrlUnit(param), DevilDoomCtrlUnit(param) {
         m_timer = 0.0f;
-        if (m_devilDoomParam->field_0x1F4 < m_devilDoomParam->m_params.field_0x58) {
+        if (m_devilDoomParam->m_targetDistance < m_devilDoomParam->m_params.psychoOrbitMaxRadius) {
             m_devilDoomParam->field_0x14 = 5; /* mode 5: CHAOS_CONTROL */
-            m_devilDoomParam->field_0x199 = 1;
+            m_devilDoomParam->m_warpForPsycho = 1;
             return;
         }
-        m_devilDoomParam->field_0x1A0 = 1;
-        m_devilDoomParam->field_0x19C = 1;
-        m_devilDoomParam->field_0x1A4 = m_devilDoomParam->m_params.field_0x30;
+        m_devilDoomParam->m_lastAttackType = 1;
+        m_devilDoomParam->m_attackPhase = 1;
+        m_devilDoomParam->m_psychoTimer = m_devilDoomParam->m_params.psychoDuration;
         stMtnPrepareBlendWithTarget(m_devilDoomParam->field_0x3C, ST_MTN_BLEND_TYPE_TRANS, -1, -1);
         stMtnRequestSingleMotion(m_devilDoomParam->field_0x3C, m_devilDoomParam->field_0x44 + 5);
         stMtnRequestBlendFrame(m_devilDoomParam->field_0x3C, 0, 30.0f);
-        if (m_devilDoomParam->field_0x18F) {
+        if (m_devilDoomParam->m_motionMirrored) {
             stMtnControlWorkFlag(m_devilDoomParam->field_0x3C, 0, ST_MTN_FLG_MIRROR,
                                  ST_MTN_FLAG_CTRL_SET);
         }
-        m_devilDoomParam->field_0x18C = 0;
-        m_devilDoomParam->field_0x634 = 0;
+        m_devilDoomParam->m_turnStopped = 0;
+        m_devilDoomParam->m_motionAttribute = 0;
     }
     virtual ~DevilDoomModeCtrlUnit_ATK_PSYCHO_PREPARE();
     virtual bool Update(float arg);
 
-    /* Update clears it when it switches from motion 5 to motion 6 and, while motion 6 plays,
-     * adds its argument to it and compares the sum with m_params.field_0x2C (name inferred). */
+    /* Update clears it when it switches from motion 5 to motion 6 and, while motion 6 plays, adds
+     * its argument to it and compares the sum with m_params.psychoPrepareTime (name inferred). */
     /* 0x0C */ float m_timer;
 };
 CHECK_SIZEOF(DevilDoomModeCtrlUnit_ATK_PSYCHO_PREPARE, 0x20);
 
 class DevilDoomModeCtrlUnit_ATK_PSYCHO_THROW : public DevilDoomCtrlUnit {
   public:
-    /* Blends to motion 9 when field_0x193 is set and clears it, otherwise to motion 8 and sets
+    /* Blends to motion 9 when m_secondThrowMotion is set and clears it, else motion 8 and sets
      * it. */
     DevilDoomModeCtrlUnit_ATK_PSYCHO_THROW(DevilDoomVarParam *param)
         : BossCtrlUnit(param), DevilDoomCtrlUnit(param) {
         stMtnPrepareBlendWithTarget(m_devilDoomParam->field_0x3C, ST_MTN_BLEND_TYPE_TRANS, -1, -1);
-        if (m_devilDoomParam->field_0x193) {
+        if (m_devilDoomParam->m_secondThrowMotion) {
             stMtnRequestSingleMotion(m_devilDoomParam->field_0x3C,
                                      m_devilDoomParam->field_0x44 + 9);
-            m_devilDoomParam->field_0x193 = 0;
+            m_devilDoomParam->m_secondThrowMotion = 0;
         } else {
             stMtnRequestSingleMotion(m_devilDoomParam->field_0x3C,
                                      m_devilDoomParam->field_0x44 + 8);
-            m_devilDoomParam->field_0x193 = 1;
+            m_devilDoomParam->m_secondThrowMotion = 1;
         }
         stMtnRequestBlendFrame(m_devilDoomParam->field_0x3C, 0, 30.0f);
-        if (m_devilDoomParam->field_0x18F) {
+        if (m_devilDoomParam->m_motionMirrored) {
             stMtnControlWorkFlag(m_devilDoomParam->field_0x3C, 0, ST_MTN_FLG_MIRROR,
                                  ST_MTN_FLAG_CTRL_SET);
         }
-        m_devilDoomParam->field_0x197 = 1;
-        m_devilDoomParam->field_0x634 = 0;
-        field_0xC = m_devilDoomParam->m_params.field_0x38 +
-                    m_devilDoomParam->field_0x1AC * (m_devilDoomParam->m_params.field_0x34 -
-                                                     m_devilDoomParam->m_params.field_0x38);
+        m_devilDoomParam->m_psychoSelectRequest = 1;
+        m_devilDoomParam->m_motionAttribute = 0;
+        m_throwDelay =
+            m_devilDoomParam->m_params.psychoThrowDelayMin +
+            m_devilDoomParam->m_healthRatio * (m_devilDoomParam->m_params.psychoThrowDelayMax -
+                                               m_devilDoomParam->m_params.psychoThrowDelayMin);
     }
     virtual ~DevilDoomModeCtrlUnit_ATK_PSYCHO_THROW();
     virtual bool Update(float arg);
 
-    /* m_params.field_0x38 plus field_0x1AC times (m_params.field_0x34 - m_params.field_0x38), set
-     * by the constructor; the destructor copies it to the variables' field_0x1A8 when it is
-     * greater than 0. */
-    /* 0x0C */ float field_0xC;
+    /* Linearly interpolated from psychoThrowDelayMin to psychoThrowDelayMax by m_healthRatio at
+     * construction; the destructor stores it in m_psychoThrowTimer when > 0, and Update restarts
+     * early when < 0 (name inferred). */
+    /* 0x0C */ float m_throwDelay;
 };
 CHECK_SIZEOF(DevilDoomModeCtrlUnit_ATK_PSYCHO_THROW, 0x20);
 
@@ -276,11 +275,11 @@ class DevilDoomModeCtrlUnit_ATK_BIT1 : public DevilDoomCtrlUnit {
   public:
     DevilDoomModeCtrlUnit_ATK_BIT1(DevilDoomVarParam *param)
         : BossCtrlUnit(param), DevilDoomCtrlUnit(param) {
-        m_devilDoomParam->field_0x1A0 = 2;
-        m_devilDoomParam->field_0x19C = 2;
-        m_devilDoomParam->field_0x628 = 1;
+        m_devilDoomParam->m_lastAttackType = 2;
+        m_devilDoomParam->m_attackPhase = 2;
+        m_devilDoomParam->m_bitPattern = 1;
         m_devilDoomParam->AddCtrlUnit(new DevilDoomCtrlUnit_BitAttackControl(m_devilDoomParam));
-        m_devilDoomParam->field_0x634 = 0;
+        m_devilDoomParam->m_motionAttribute = 0;
     }
     virtual ~DevilDoomModeCtrlUnit_ATK_BIT1();
     virtual bool Update(float arg);
@@ -291,11 +290,11 @@ class DevilDoomModeCtrlUnit_ATK_BIT2 : public DevilDoomCtrlUnit {
   public:
     DevilDoomModeCtrlUnit_ATK_BIT2(DevilDoomVarParam *param)
         : BossCtrlUnit(param), DevilDoomCtrlUnit(param) {
-        m_devilDoomParam->field_0x1A0 = 2;
-        m_devilDoomParam->field_0x19C = 2;
-        m_devilDoomParam->field_0x628 = 2;
+        m_devilDoomParam->m_lastAttackType = 2;
+        m_devilDoomParam->m_attackPhase = 2;
+        m_devilDoomParam->m_bitPattern = 2;
         m_devilDoomParam->AddCtrlUnit(new DevilDoomCtrlUnit_BitAttackControl(m_devilDoomParam));
-        m_devilDoomParam->field_0x634 = 0;
+        m_devilDoomParam->m_motionAttribute = 0;
         UnkManager_80109D64::Instance()->EntryMessage(427, 0, 0, 0);
     }
     virtual ~DevilDoomModeCtrlUnit_ATK_BIT2();
@@ -307,11 +306,11 @@ class DevilDoomModeCtrlUnit_ATK_BIT3 : public DevilDoomCtrlUnit {
   public:
     DevilDoomModeCtrlUnit_ATK_BIT3(DevilDoomVarParam *param)
         : BossCtrlUnit(param), DevilDoomCtrlUnit(param) {
-        m_devilDoomParam->field_0x1A0 = 2;
-        m_devilDoomParam->field_0x19C = 2;
-        m_devilDoomParam->field_0x628 = 3;
+        m_devilDoomParam->m_lastAttackType = 2;
+        m_devilDoomParam->m_attackPhase = 2;
+        m_devilDoomParam->m_bitPattern = 3;
         m_devilDoomParam->AddCtrlUnit(new DevilDoomCtrlUnit_BitAttackControl(m_devilDoomParam));
-        m_devilDoomParam->field_0x634 = 0;
+        m_devilDoomParam->m_motionAttribute = 0;
     }
     virtual ~DevilDoomModeCtrlUnit_ATK_BIT3();
     virtual bool Update(float arg);
@@ -323,17 +322,17 @@ class DevilDoomModeCtrlUnit_START : public DevilDoomCtrlUnit {
     DevilDoomModeCtrlUnit_START(DevilDoomVarParam *param)
         : BossCtrlUnit(param), DevilDoomCtrlUnit(param) {
         stMtnRequestSingleMotion(m_devilDoomParam->field_0x3C, m_devilDoomParam->field_0x44 + 10);
-        if (m_devilDoomParam->field_0x18F) {
+        if (m_devilDoomParam->m_motionMirrored) {
             stMtnControlWorkFlag(m_devilDoomParam->field_0x3C, 0, ST_MTN_FLG_MIRROR,
                                  ST_MTN_FLAG_CTRL_SET);
         }
         m_devilDoomParam->field_0x18 = 1;
-        m_devilDoomParam->field_0x18C = 1;
+        m_devilDoomParam->m_turnStopped = 1;
         m_devilDoomParam->AddCtrlUnit(
             new BossCtrlUnit_PlayCameraMotion(m_devilDoomParam, 17, 0.0f, 0.0f));
         m_devilDoomParam->field_0x1A = 0;
-        m_devilDoomParam->field_0x19C = 0;
-        m_devilDoomParam->field_0x19A = 0;
+        m_devilDoomParam->m_attackPhase = 0;
+        m_devilDoomParam->m_wingsEnabled = 0;
         UnkManager_80109D64::Instance()->EntryMessage(420, 0, 0, 0);
         AudioManager::Instance()->Play(0x8144, 0, 0);
         CreateCsdOneShot("CsdFiles/BChara_DevDoom", "bchara", "open");
@@ -345,12 +344,12 @@ CHECK_SIZEOF(DevilDoomModeCtrlUnit_START, 0x1C);
 
 class DevilDoomModeCtrlUnit_BELOW_HALF : public DevilDoomCtrlUnit {
   public:
-    /* When field_0x191[1] is set, the camera motion unit gets the character's position and its
+    /* When m_eyeOpen[1] is set, the camera motion unit gets the character's position and its
      * rotation with pi added to y; otherwise it is created without them. */
     DevilDoomModeCtrlUnit_BELOW_HALF(DevilDoomVarParam *param)
         : BossCtrlUnit(param), DevilDoomCtrlUnit(param) {
-        /* passCharPose keeps the result of the field_0x191[1] test for the camera motion: testing
-         * field_0x191[1] again there compiles to other code. */
+        /* passCharPose keeps the result of the m_eyeOpen[1] test for the camera motion: testing
+         * m_eyeOpen[1] again there compiles to other code. */
         bool passCharPose = false;
         stMtnPrepareBlendWithTarget(m_devilDoomParam->field_0x3C, ST_MTN_BLEND_TYPE_TRANS, -1, -1);
         stMtnRequestBlendFrame(m_devilDoomParam->field_0x3C, 0, 30.0f);
@@ -359,15 +358,15 @@ class DevilDoomModeCtrlUnit_BELOW_HALF : public DevilDoomCtrlUnit {
          * in all 38 instructions. Revisit if the motion request interface changes. */
         const u16 motionId = m_devilDoomParam->field_0x44 + 13;
         stMtnRequestSingleMotion(m_devilDoomParam->field_0x3C, motionId);
-        if (m_devilDoomParam->field_0x191[1]) {
+        if (m_devilDoomParam->m_eyeOpen[1]) {
             stMtnControlWorkFlag(m_devilDoomParam->field_0x3C, 0, ST_MTN_FLG_MIRROR,
                                  ST_MTN_FLAG_CTRL_SET);
             passCharPose = true;
         }
         m_devilDoomParam->field_0x18 = 1;
-        m_devilDoomParam->field_0x18C = 1;
-        m_devilDoomParam->field_0x194 = 0;
-        m_devilDoomParam->field_0x195 = 0;
+        m_devilDoomParam->m_turnStopped = 1;
+        m_devilDoomParam->m_eyeTrackEnabled = 0;
+        m_devilDoomParam->m_neckTrackEnabled = 0;
         if (passCharPose) {
             Vector3 position(m_devilDoomParam->m_charInfo->m_position);
             UnkRotation3 rotation(m_devilDoomParam->m_charInfo->m_rotation);
@@ -379,16 +378,16 @@ class DevilDoomModeCtrlUnit_BELOW_HALF : public DevilDoomCtrlUnit {
                 new BossCtrlUnit_PlayCameraMotion(m_devilDoomParam, 16, 0.0f, 0.0f));
         }
         m_devilDoomParam->field_0x1A = 0;
-        if (m_devilDoomParam->field_0x191[0]) {
-            field_0xC = 0;
+        if (m_devilDoomParam->m_eyeOpen[0]) {
+            m_openEye = 0;
         } else {
-            field_0xC = 1;
+            m_openEye = 1;
         }
-        field_0x10 = 0;
-        m_devilDoomParam->field_0x634 = 0;
+        m_eventStep = 0;
+        m_devilDoomParam->m_motionAttribute = 0;
         m_devilDoomParam->AddCtrlUnit(
             new DevilDoomCtrlUnit_DoomsEye(m_devilDoomParam, m_devilDoomParam->field_0x44 + 25));
-        m_devilDoomParam->field_0x19C = 0;
+        m_devilDoomParam->m_attackPhase = 0;
         UnkManager_80109D64::Instance()->EntryMessage(424, 0, 0, 0);
         AudioManager::Instance()->Play(0x8144, 0, 0);
         fn_8034DF48(12, -2);
@@ -396,9 +395,9 @@ class DevilDoomModeCtrlUnit_BELOW_HALF : public DevilDoomCtrlUnit {
     virtual ~DevilDoomModeCtrlUnit_BELOW_HALF();
     virtual bool Update(float arg);
 
-    /* As in DevilDoomModeCtrlUnit_GET_ATK (the signedness of field_0xC is inferred). */
-    /* 0x0C */ s32 field_0xC;
-    /* 0x10 */ s32 field_0x10;
+    /* As in DevilDoomModeCtrlUnit_GET_ATK (names and signedness inferred). */
+    /* 0x0C */ s32 m_openEye;
+    /* 0x10 */ s32 m_eventStep;
 };
 CHECK_SIZEOF(DevilDoomModeCtrlUnit_BELOW_HALF, 0x24);
 
@@ -408,15 +407,15 @@ class DevilDoomModeCtrlUnit_DEATH : public DevilDoomCtrlUnit {
     DevilDoomModeCtrlUnit_DEATH(DevilDoomVarParam *param)
         : BossCtrlUnit(param), DevilDoomCtrlUnit(param) {
         bool passCharPose = false;
-        field_0xC = 0;
+        m_goalRequested = 0;
         stMtnRequestSingleMotion(m_devilDoomParam->field_0x3C, m_devilDoomParam->field_0x44 + 14);
-        if (m_devilDoomParam->field_0x191[1]) {
+        if (m_devilDoomParam->m_eyeOpen[1]) {
             stMtnControlWorkFlag(m_devilDoomParam->field_0x3C, 0, ST_MTN_FLG_MIRROR,
                                  ST_MTN_FLAG_CTRL_SET);
             passCharPose = true;
         }
         m_devilDoomParam->field_0x18 = 1;
-        m_devilDoomParam->field_0x18C = 1;
+        m_devilDoomParam->m_turnStopped = 1;
         if (passCharPose) {
             Vector3 position(m_devilDoomParam->m_charInfo->m_position);
             UnkRotation3 rotation(m_devilDoomParam->m_charInfo->m_rotation);
@@ -428,8 +427,8 @@ class DevilDoomModeCtrlUnit_DEATH : public DevilDoomCtrlUnit {
                 new BossCtrlUnit_PlayCameraMotion(m_devilDoomParam, 15, 0.0f, 0.0f));
         }
         m_devilDoomParam->field_0x1A = 0;
-        m_devilDoomParam->field_0x19C = 0;
-        m_devilDoomParam->field_0x19A = 0;
+        m_devilDoomParam->m_attackPhase = 0;
+        m_devilDoomParam->m_wingsEnabled = 0;
         UnkManager_80109D64::Instance()->EntryMessage(425, 0, 0, 0);
         AudioManager::Instance()->Play(0x8145, 0, 0);
         fn_8034DF48(7, -2);
@@ -437,8 +436,8 @@ class DevilDoomModeCtrlUnit_DEATH : public DevilDoomCtrlUnit {
     virtual ~DevilDoomModeCtrlUnit_DEATH();
     virtual bool Update(float arg);
 
-    /* Update sets it when it calls fn_80175EEC, and does not call it again while it is set. */
-    /* 0x0C */ u8 field_0xC;
+    /* Update sets it when calling fn_80175EEC, and skips the call while set (name inferred). */
+    /* 0x0C */ u8 m_goalRequested;
 };
 CHECK_SIZEOF(DevilDoomModeCtrlUnit_DEATH, 0x20);
 

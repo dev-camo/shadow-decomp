@@ -32,7 +32,7 @@ bool DevilDoomModeCtrlUnit_DEATH::Update(float arg) {
         if (stMtnControlWorkFlag(m_devilDoomParam->field_0x3C, 0, 3, ST_MTN_FLAG_CTRL_READ) != 0) {
             stMtnRequestSingleMotion(m_devilDoomParam->field_0x3C,
                                      m_devilDoomParam->field_0x44 + 15);
-            if (m_devilDoomParam->field_0x191[1]) {
+            if (m_devilDoomParam->m_eyeOpen[1]) {
                 stMtnControlWorkFlag(m_devilDoomParam->field_0x3C, 0, ST_MTN_FLG_MIRROR,
                                      ST_MTN_FLAG_CTRL_SET);
             }
@@ -45,7 +45,7 @@ bool DevilDoomModeCtrlUnit_DEATH::Update(float arg) {
                 0) {
                 stMtnRequestSingleMotion(m_devilDoomParam->field_0x3C,
                                          m_devilDoomParam->field_0x44 + 16);
-                if (m_devilDoomParam->field_0x191[1]) {
+                if (m_devilDoomParam->m_eyeOpen[1]) {
                     stMtnControlWorkFlag(m_devilDoomParam->field_0x3C, 0, ST_MTN_FLG_MIRROR,
                                          ST_MTN_FLAG_CTRL_SET);
                 }
@@ -53,12 +53,12 @@ bool DevilDoomModeCtrlUnit_DEATH::Update(float arg) {
         } else {
             motionId = m_devilDoomParam->field_0x44 + 16;
             current = stMtnGetMotionId(m_devilDoomParam->field_0x3C, 0);
-            if (current == motionId && !field_0xC) {
+            if (current == motionId && !m_goalRequested) {
                 MotionRange range;
                 stMtnGetRange(m_devilDoomParam->field_0x3C, 0, &range);
                 if (range.currentFrame > range.endFrame - 60.0f) {
                     UnkManager_80074470::Instance()->fn_80175EEC(StageAction::Goal, false);
-                    field_0xC = 1;
+                    m_goalRequested = 1;
                 }
             }
         }
@@ -68,33 +68,33 @@ bool DevilDoomModeCtrlUnit_DEATH::Update(float arg) {
 
 DevilDoomModeCtrlUnit_BELOW_HALF::~DevilDoomModeCtrlUnit_BELOW_HALF() {
     m_devilDoomParam->field_0x18 = 0;
-    m_devilDoomParam->field_0x194 = 1;
-    m_devilDoomParam->field_0x195 = 1;
+    m_devilDoomParam->m_eyeTrackEnabled = 1;
+    m_devilDoomParam->m_neckTrackEnabled = 1;
     m_devilDoomParam->field_0x1A = 1;
-    /* Sets field_0x18F to field_0x191[0] != 0; the original tests both cases before storing, so
+    /* Sets m_motionMirrored to m_eyeOpen[0] != 0; the original tests both cases before storing, so
      * the form is kept. */
-    if (m_devilDoomParam->field_0x191[0] && !m_devilDoomParam->field_0x18F) {
-        m_devilDoomParam->field_0x18F = true;
-    } else if (!m_devilDoomParam->field_0x191[0] && m_devilDoomParam->field_0x18F) {
-        m_devilDoomParam->field_0x18F = false;
+    if (m_devilDoomParam->m_eyeOpen[0] && !m_devilDoomParam->m_motionMirrored) {
+        m_devilDoomParam->m_motionMirrored = true;
+    } else if (!m_devilDoomParam->m_eyeOpen[0] && m_devilDoomParam->m_motionMirrored) {
+        m_devilDoomParam->m_motionMirrored = false;
     }
 }
 
 bool DevilDoomModeCtrlUnit_BELOW_HALF::Update(float arg) {
-    if (m_devilDoomParam->field_0x634) {
-        switch (field_0x10) {
+    if (m_devilDoomParam->m_motionAttribute) {
+        switch (m_eventStep) {
         case 0:
-            m_devilDoomParam->field_0x19A = 0;
-            m_devilDoomParam->field_0x191[field_0xC] = 0;
+            m_devilDoomParam->m_wingsEnabled = 0;
+            m_devilDoomParam->m_eyeOpen[m_openEye] = 0;
             break;
         case 1:
-            m_devilDoomParam->field_0x19A = 1;
-            m_devilDoomParam->field_0x191[1 - field_0xC] = 1;
-            m_devilDoomParam->field_0x190 = !m_devilDoomParam->field_0x190;
+            m_devilDoomParam->m_wingsEnabled = 1;
+            m_devilDoomParam->m_eyeOpen[1 - m_openEye] = 1;
+            m_devilDoomParam->m_eyeMirrored = !m_devilDoomParam->m_eyeMirrored;
             break;
         }
-        field_0x10++;
-        m_devilDoomParam->field_0x634 = 0;
+        m_eventStep++;
+        m_devilDoomParam->m_motionAttribute = 0;
     }
     if (stMtnControlWorkFlag(m_devilDoomParam->field_0x3C, 0, 3, ST_MTN_FLAG_CTRL_READ) != 0) {
         m_devilDoomParam->field_0x14 = 2; /* mode 2: WAIT */
@@ -105,7 +105,7 @@ bool DevilDoomModeCtrlUnit_BELOW_HALF::Update(float arg) {
 DevilDoomModeCtrlUnit_START::~DevilDoomModeCtrlUnit_START() {
     m_devilDoomParam->field_0x18 = 0;
     m_devilDoomParam->field_0x1A = 1;
-    m_devilDoomParam->field_0x19A = 1;
+    m_devilDoomParam->m_wingsEnabled = 1;
     for (int i = 0; i < 3; i++) {
         m_devilDoomParam->AddCtrlUnit(new DevilDoomCtrlUnit_BitGroupControl(m_devilDoomParam, i));
     }
@@ -140,20 +140,21 @@ bool DevilDoomModeCtrlUnit_ATK_BIT1::Update(float arg) {
 }
 
 DevilDoomModeCtrlUnit_ATK_PSYCHO_THROW::~DevilDoomModeCtrlUnit_ATK_PSYCHO_THROW() {
-    if (field_0xC > 0.0f) {
-        m_devilDoomParam->field_0x1A8 = field_0xC;
+    if (m_throwDelay > 0.0f) {
+        m_devilDoomParam->m_psychoThrowTimer = m_throwDelay;
     }
 }
 
 bool DevilDoomModeCtrlUnit_ATK_PSYCHO_THROW::Update(float arg) {
-    if (m_devilDoomParam->field_0x634) {
-        m_devilDoomParam->field_0x198 = 1;
-        m_devilDoomParam->field_0x634 = 0;
+    if (m_devilDoomParam->m_motionAttribute) {
+        m_devilDoomParam->m_psychoThrowRequest = 1;
+        m_devilDoomParam->m_motionAttribute = 0;
     }
-    if (m_devilDoomParam->field_0x1A4 > 0.0f && m_devilDoomParam->field_0x196 && field_0xC < 0.0f) {
+    if (m_devilDoomParam->m_psychoTimer > 0.0f && m_devilDoomParam->m_psychoHasThrowable &&
+        m_throwDelay < 0.0f) {
         MotionRange range;
         stMtnGetRange(m_devilDoomParam->field_0x3C, 0, &range);
-        if (range.currentFrame > range.endFrame + 60.0f * field_0xC) {
+        if (range.currentFrame > range.endFrame + 60.0f * m_throwDelay) {
             m_devilDoomParam->field_0x14 = 8; /* mode 8: ATK_PSYCHO_THROW */
             return false;
         }
@@ -170,17 +171,17 @@ bool DevilDoomModeCtrlUnit_ATK_PSYCHO_PREPARE::Update(float arg) {
     u16 motionId = m_devilDoomParam->field_0x44 + 5;
     u16 current = stMtnGetMotionId(m_devilDoomParam->field_0x3C, 0);
     if (current == motionId) {
-        if (m_devilDoomParam->field_0x634) {
+        if (m_devilDoomParam->m_motionAttribute) {
             m_devilDoomParam->AddCtrlUnit(
                 new DevilDoomCtrlUnit_PsychoObjectControl(m_devilDoomParam));
-            m_devilDoomParam->field_0x634 = 0;
+            m_devilDoomParam->m_motionAttribute = 0;
             UnkManager_80109D64::Instance()->EntryMessage(426, 0, 0, 0);
             fn_8034DE74(8, -2, 3.0f);
         }
         if (stMtnControlWorkFlag(m_devilDoomParam->field_0x3C, 0, 3, ST_MTN_FLAG_CTRL_READ) != 0) {
             stMtnRequestSingleMotion(m_devilDoomParam->field_0x3C,
                                      m_devilDoomParam->field_0x44 + 6);
-            if (m_devilDoomParam->field_0x18F) {
+            if (m_devilDoomParam->m_motionMirrored) {
                 stMtnControlWorkFlag(m_devilDoomParam->field_0x3C, 0, ST_MTN_FLG_MIRROR,
                                      ST_MTN_FLAG_CTRL_SET);
             }
@@ -191,7 +192,7 @@ bool DevilDoomModeCtrlUnit_ATK_PSYCHO_PREPARE::Update(float arg) {
         current = stMtnGetMotionId(m_devilDoomParam->field_0x3C, 0);
         if (current == motionId) {
             m_timer += arg;
-            if (m_timer > m_devilDoomParam->m_params.field_0x2C) {
+            if (m_timer > m_devilDoomParam->m_params.psychoPrepareTime) {
                 m_devilDoomParam->field_0x14 = 8; /* mode 8: ATK_PSYCHO_THROW */
             }
         } else {
@@ -210,8 +211,8 @@ bool DevilDoomModeCtrlUnit_ATK_PSYCHO_PREPARE::Update(float arg) {
 
 DevilDoomModeCtrlUnit_ATK_FIRE::~DevilDoomModeCtrlUnit_ATK_FIRE() {
     m_devilDoomParam->field_0x18 = 0;
-    m_devilDoomParam->field_0x195 = 1;
-    m_devilDoomParam->field_0x630 = m_devilDoomParam->m_params.field_0xF0;
+    m_devilDoomParam->m_neckTrackEnabled = 1;
+    m_devilDoomParam->m_fireBreathTimer = m_devilDoomParam->m_params.fireBreathCooldown;
 }
 
 bool DevilDoomModeCtrlUnit_ATK_FIRE::Update(float arg) {
@@ -221,19 +222,19 @@ bool DevilDoomModeCtrlUnit_ATK_FIRE::Update(float arg) {
         if (stMtnControlWorkFlag(m_devilDoomParam->field_0x3C, 0, 3, ST_MTN_FLAG_CTRL_READ) != 0) {
             stMtnRequestSingleMotion(m_devilDoomParam->field_0x3C,
                                      m_devilDoomParam->field_0x44 + 2);
-            if (m_devilDoomParam->field_0x18F) {
+            if (m_devilDoomParam->m_motionMirrored) {
                 stMtnControlWorkFlag(m_devilDoomParam->field_0x3C, 0, ST_MTN_FLG_MIRROR,
                                      ST_MTN_FLAG_CTRL_SET);
             }
             m_timer = 0.0f;
-            m_devilDoomParam->field_0x18C = 1;
+            m_devilDoomParam->m_turnStopped = 1;
 
-            /* The breath unit gets the translation of node 1018 (when field_0x18F is set) or
+            /* The breath unit gets the translation of node 1018 (when m_motionMirrored is set) or
              * 1028 with y = 0, moved 30 units along the horizontal direction from the character's
-             * position to it, and that direction scaled by m_params.field_0xEC (Vector3::Normalize
-             * makes it the zero vector when it is too short to normalise). */
+             * position to it, and that direction scaled by m_params.fireBreathSpeed
+             * (Vector3::Normalize makes it the zero vector when it is too short to normalise). */
             MotionTransform *transform;
-            if (m_devilDoomParam->field_0x18F) {
+            if (m_devilDoomParam->m_motionMirrored) {
                 transform = stMtnGetNodeTransform(m_devilDoomParam->field_0x3C, 1018);
             } else {
                 transform = stMtnGetNodeTransform(m_devilDoomParam->field_0x3C, 1028);
@@ -247,7 +248,7 @@ bool DevilDoomModeCtrlUnit_ATK_FIRE::Update(float arg) {
             direction.y = 0.0f;
             direction.Normalize();
             position += direction * 30.0f;
-            direction *= m_devilDoomParam->m_params.field_0xEC;
+            direction *= m_devilDoomParam->m_params.fireBreathSpeed;
             m_devilDoomParam->AddCtrlUnit(
                 new DevilDoomCtrlUnit_FireBreath(m_devilDoomParam, &position, &direction));
         }
@@ -256,13 +257,13 @@ bool DevilDoomModeCtrlUnit_ATK_FIRE::Update(float arg) {
         current = stMtnGetMotionId(m_devilDoomParam->field_0x3C, 0);
         if (current == motionId) {
             m_timer += arg;
-            if (m_timer > 800.0f / m_devilDoomParam->m_params.field_0xEC) {
+            if (m_timer > 800.0f / m_devilDoomParam->m_params.fireBreathSpeed) {
                 stMtnPrepareBlendWithTarget(m_devilDoomParam->field_0x3C, ST_MTN_BLEND_TYPE_TRANS,
                                             -1, -1);
                 stMtnRequestSingleMotion(m_devilDoomParam->field_0x3C,
                                          m_devilDoomParam->field_0x44 + 3);
                 stMtnRequestBlendFrame(m_devilDoomParam->field_0x3C, 0, 30.0f);
-                if (m_devilDoomParam->field_0x18F) {
+                if (m_devilDoomParam->m_motionMirrored) {
                     stMtnControlWorkFlag(m_devilDoomParam->field_0x3C, 0, ST_MTN_FLG_MIRROR,
                                          ST_MTN_FLAG_CTRL_SET);
                 }
@@ -284,46 +285,48 @@ bool DevilDoomModeCtrlUnit_ATK_FIRE::Update(float arg) {
 DevilDoomModeCtrlUnit_CHAOS_CONTROL::~DevilDoomModeCtrlUnit_CHAOS_CONTROL() {
     m_devilDoomParam->field_0x18 = 0;
     m_devilDoomParam->field_0x1B = 0;
-    m_devilDoomParam->field_0x19A = 1;
+    m_devilDoomParam->m_wingsEnabled = 1;
     UnkManager_80109D64::Instance()->EntryMessage(430, 0, 0, 0);
 }
 
 bool DevilDoomModeCtrlUnit_CHAOS_CONTROL::Update(float arg) {
     float previousTimer = m_timer;
     m_timer += arg;
-    if (m_timer > m_devilDoomParam->m_params.field_0x20) {
-        /* When field_0x1D4 with y = 0 is longer than 0.0001, the character's position becomes
-         * that vector scaled to length m_params.field_0x4, negated when field_0x1F4 is below
-         * m_params.field_0x4. */
-        Vector3 position(m_devilDoomParam->field_0x1D4);
+    if (m_timer > m_devilDoomParam->m_params.chaosControlDelay) {
+        /* When m_targetPosition with y = 0 is longer than 0.0001, the character's position becomes
+         * that vector scaled to length m_params.chaosControlRadius, negated when m_targetDistance
+         * is below m_params.chaosControlRadius. */
+        Vector3 position(m_devilDoomParam->m_targetPosition);
         position.y = 0.0f;
         if (position.Length() > 0.0001) {
-            position = position.Normalized() * m_devilDoomParam->m_params.field_0x4;
-            if (m_devilDoomParam->field_0x1F4 < m_devilDoomParam->m_params.field_0x4) {
+            position = position.Normalized() * m_devilDoomParam->m_params.chaosControlRadius;
+            if (m_devilDoomParam->m_targetDistance <
+                m_devilDoomParam->m_params.chaosControlRadius) {
                 position = -position;
             }
             m_devilDoomParam->m_charInfo->m_position = position;
         }
 
-        Vector3 offset = m_devilDoomParam->field_0x1D4 - m_devilDoomParam->m_charInfo->m_position;
-        m_devilDoomParam->field_0x1F0 = std::atan2(-offset.x, -offset.z);
-        m_devilDoomParam->field_0x1EC = m_devilDoomParam->field_0x1F0;
-        if (m_devilDoomParam->field_0x18F) {
+        Vector3 offset =
+            m_devilDoomParam->m_targetPosition - m_devilDoomParam->m_charInfo->m_position;
+        m_devilDoomParam->m_targetAngle = std::atan2(-offset.x, -offset.z);
+        m_devilDoomParam->m_facingYaw = m_devilDoomParam->m_targetAngle;
+        if (m_devilDoomParam->m_motionMirrored) {
             m_devilDoomParam->m_charInfo->m_rotation.y =
-                m_devilDoomParam->field_0x1EC - 0.5f * g_pi;
+                m_devilDoomParam->m_facingYaw - 0.5f * g_pi;
         } else {
             m_devilDoomParam->m_charInfo->m_rotation.y =
-                m_devilDoomParam->field_0x1EC + 0.5f * g_pi;
+                m_devilDoomParam->m_facingYaw + 0.5f * g_pi;
         }
-        m_devilDoomParam->field_0x1F8 = 0.0f;
+        m_devilDoomParam->m_targetYawDelta = 0.0f;
         offset.y = 0.0f;
-        m_devilDoomParam->field_0x1F4 = offset.Length();
-        if (field_0x10) {
+        m_devilDoomParam->m_targetDistance = offset.Length();
+        if (m_warpForPsycho) {
             m_devilDoomParam->field_0x14 = 7; /* mode 7: ATK_PSYCHO_PREPARE */
         } else {
             m_devilDoomParam->field_0x14 = 2; /* mode 2: WAIT */
         }
-        if (previousTimer <= m_devilDoomParam->m_params.field_0x20) {
+        if (previousTimer <= m_devilDoomParam->m_params.chaosControlDelay) {
             AudioManager::Instance()->Play(0x8135, 0, 0);
         }
     }
@@ -333,23 +336,23 @@ bool DevilDoomModeCtrlUnit_CHAOS_CONTROL::Update(float arg) {
 DevilDoomModeCtrlUnit_INVERSE::~DevilDoomModeCtrlUnit_INVERSE() {}
 
 bool DevilDoomModeCtrlUnit_INVERSE::Update(float arg) {
-    if (m_devilDoomParam->field_0x634) {
-        /* Toggles field_0x18F, adds pi to field_0x1EC and sets field_0x1F8 to field_0x1F0 -
-         * field_0x1EC; while the absolute value of either angle is greater than pi, it adds
-         * -2 pi to it when it is greater than 0, otherwise 2 pi. */
-        m_devilDoomParam->field_0x18F = !m_devilDoomParam->field_0x18F;
-        m_devilDoomParam->field_0x1EC += g_pi;
-        while (std::fabs(m_devilDoomParam->field_0x1EC) > g_pi) {
-            m_devilDoomParam->field_0x1EC +=
-                m_devilDoomParam->field_0x1EC > 0.0f ? -2.0f * g_pi : 2.0f * g_pi;
+    if (m_devilDoomParam->m_motionAttribute) {
+        /* Toggles m_motionMirrored, adds pi to m_facingYaw and sets m_targetYawDelta to
+         * m_targetAngle - m_facingYaw; while the absolute value of either angle is greater than pi,
+         * it adds -2 pi to it when it is greater than 0, otherwise 2 pi. */
+        m_devilDoomParam->m_motionMirrored = !m_devilDoomParam->m_motionMirrored;
+        m_devilDoomParam->m_facingYaw += g_pi;
+        while (std::fabs(m_devilDoomParam->m_facingYaw) > g_pi) {
+            m_devilDoomParam->m_facingYaw +=
+                m_devilDoomParam->m_facingYaw > 0.0f ? -2.0f * g_pi : 2.0f * g_pi;
         }
-        m_devilDoomParam->field_0x1F8 =
-            m_devilDoomParam->field_0x1F0 - m_devilDoomParam->field_0x1EC;
-        while (std::fabs(m_devilDoomParam->field_0x1F8) > g_pi) {
-            m_devilDoomParam->field_0x1F8 +=
-                m_devilDoomParam->field_0x1F8 > 0.0f ? -2.0f * g_pi : 2.0f * g_pi;
+        m_devilDoomParam->m_targetYawDelta =
+            m_devilDoomParam->m_targetAngle - m_devilDoomParam->m_facingYaw;
+        while (std::fabs(m_devilDoomParam->m_targetYawDelta) > g_pi) {
+            m_devilDoomParam->m_targetYawDelta +=
+                m_devilDoomParam->m_targetYawDelta > 0.0f ? -2.0f * g_pi : 2.0f * g_pi;
         }
-        m_devilDoomParam->field_0x634 = 0;
+        m_devilDoomParam->m_motionAttribute = 0;
     }
     if (stMtnControlWorkFlag(m_devilDoomParam->field_0x3C, 0, 3, ST_MTN_FLAG_CTRL_READ) != 0) {
         m_devilDoomParam->field_0x14 = 2; /* mode 2: WAIT */
@@ -359,45 +362,45 @@ bool DevilDoomModeCtrlUnit_INVERSE::Update(float arg) {
 
 DevilDoomModeCtrlUnit_GET_ATK::~DevilDoomModeCtrlUnit_GET_ATK() {
     m_devilDoomParam->field_0x18 = 0;
-    m_devilDoomParam->field_0x194 = 1;
-    m_devilDoomParam->field_0x195 = 1;
+    m_devilDoomParam->m_eyeTrackEnabled = 1;
+    m_devilDoomParam->m_neckTrackEnabled = 1;
     /* The original tests each of the next two bytes and stores only when the store changes it;
      * the form is kept. */
     if (!m_devilDoomParam->field_0x1A) {
         m_devilDoomParam->field_0x1A = 1;
     }
-    if (m_devilDoomParam->field_0x191[field_0xC]) {
-        m_devilDoomParam->field_0x191[field_0xC] = 0;
+    if (m_devilDoomParam->m_eyeOpen[m_openEye]) {
+        m_devilDoomParam->m_eyeOpen[m_openEye] = 0;
     }
-    if (!m_devilDoomParam->field_0x191[1 - field_0xC]) {
-        m_devilDoomParam->field_0x191[1 - field_0xC] = 1;
-        m_devilDoomParam->field_0x190 = !m_devilDoomParam->field_0x190;
-        m_devilDoomParam->field_0x19A = 1;
+    if (!m_devilDoomParam->m_eyeOpen[1 - m_openEye]) {
+        m_devilDoomParam->m_eyeOpen[1 - m_openEye] = 1;
+        m_devilDoomParam->m_eyeMirrored = !m_devilDoomParam->m_eyeMirrored;
+        m_devilDoomParam->m_wingsEnabled = 1;
     }
-    /* Sets field_0x18F to field_0x191[0] != 0; the original tests both cases before storing, so
+    /* Sets m_motionMirrored to m_eyeOpen[0] != 0; the original tests both cases before storing, so
      * the form is kept. */
-    if (m_devilDoomParam->field_0x191[0] && !m_devilDoomParam->field_0x18F) {
-        m_devilDoomParam->field_0x18F = true;
-    } else if (!m_devilDoomParam->field_0x191[0] && m_devilDoomParam->field_0x18F) {
-        m_devilDoomParam->field_0x18F = false;
+    if (m_devilDoomParam->m_eyeOpen[0] && !m_devilDoomParam->m_motionMirrored) {
+        m_devilDoomParam->m_motionMirrored = true;
+    } else if (!m_devilDoomParam->m_eyeOpen[0] && m_devilDoomParam->m_motionMirrored) {
+        m_devilDoomParam->m_motionMirrored = false;
     }
 }
 
 bool DevilDoomModeCtrlUnit_GET_ATK::Update(float arg) {
-    if (m_devilDoomParam->field_0x634) {
-        switch (field_0x10) {
+    if (m_devilDoomParam->m_motionAttribute) {
+        switch (m_eventStep) {
         case 0:
-            m_devilDoomParam->field_0x19A = 0;
-            m_devilDoomParam->field_0x191[field_0xC] = 0;
+            m_devilDoomParam->m_wingsEnabled = 0;
+            m_devilDoomParam->m_eyeOpen[m_openEye] = 0;
             break;
         case 1:
-            m_devilDoomParam->field_0x19A = 1;
-            m_devilDoomParam->field_0x191[1 - field_0xC] = 1;
-            m_devilDoomParam->field_0x190 = !m_devilDoomParam->field_0x190;
+            m_devilDoomParam->m_wingsEnabled = 1;
+            m_devilDoomParam->m_eyeOpen[1 - m_openEye] = 1;
+            m_devilDoomParam->m_eyeMirrored = !m_devilDoomParam->m_eyeMirrored;
             break;
         }
-        field_0x10++;
-        m_devilDoomParam->field_0x634 = 0;
+        m_eventStep++;
+        m_devilDoomParam->m_motionAttribute = 0;
     }
     if (stMtnControlWorkFlag(m_devilDoomParam->field_0x3C, 0, 3, ST_MTN_FLAG_CTRL_READ) != 0) {
         m_devilDoomParam->field_0x14 = 2; /* mode 2: WAIT */
@@ -417,47 +420,47 @@ bool DevilDoomModeCtrlUnit_WAIT::Update(float arg) {
     /* The ATK_FIRE test is written out in both cases below: an inline function holding it stays an
      * out-of-line call (it calls std::fabs, which is inline as well), and the original makes no
      * call there. */
-    float limit = m_devilDoomParam->m_params.field_0x10 * (g_pi / 180.0f);
-    if (std::fabs(m_devilDoomParam->field_0x1F8) > limit) {
+    float limit = m_devilDoomParam->m_params.inverseAngle * (g_pi / 180.0f);
+    if (std::fabs(m_devilDoomParam->m_targetYawDelta) > limit) {
         m_devilDoomParam->field_0x14 = 4; /* mode 4: INVERSE */
         return false;
     }
 
-    switch (m_devilDoomParam->field_0x19C) {
+    switch (m_devilDoomParam->m_attackPhase) {
     case 1:
-        m_devilDoomParam->field_0x18C = 0;
-        if (!m_devilDoomParam->field_0x196) {
-            m_devilDoomParam->field_0x19C = 0;
+        m_devilDoomParam->m_turnStopped = 0;
+        if (!m_devilDoomParam->m_psychoHasThrowable) {
+            m_devilDoomParam->m_attackPhase = 0;
         }
-        if (m_devilDoomParam->field_0x1A4 < 0.0f) {
-            m_devilDoomParam->field_0x19C = 0;
+        if (m_devilDoomParam->m_psychoTimer < 0.0f) {
+            m_devilDoomParam->m_attackPhase = 0;
         }
-        if (m_devilDoomParam->field_0x1A8 < 0.0f) {
+        if (m_devilDoomParam->m_psychoThrowTimer < 0.0f) {
             m_devilDoomParam->field_0x14 = 8; /* mode 8: ATK_PSYCHO_THROW */
         }
         break;
     case 2:
-        m_devilDoomParam->field_0x18C = 1;
-        if (m_devilDoomParam->field_0x630 < 0.0f &&
-            std::fabs(m_devilDoomParam->field_0x1F8) <
-                m_devilDoomParam->m_params.field_0xF8 * (g_pi / 180.0f) &&
-            m_devilDoomParam->field_0x1F4 < m_devilDoomParam->m_params.field_0xF4) {
+        m_devilDoomParam->m_turnStopped = 1;
+        if (m_devilDoomParam->m_fireBreathTimer < 0.0f &&
+            std::fabs(m_devilDoomParam->m_targetYawDelta) <
+                m_devilDoomParam->m_params.frontHalfAngle * (g_pi / 180.0f) &&
+            m_devilDoomParam->m_targetDistance < m_devilDoomParam->m_params.fireBreathRange) {
             m_devilDoomParam->field_0x14 = 6; /* mode 6: ATK_FIRE */
             return false;
         }
         break;
     default:
-        if (m_devilDoomParam->field_0x630 < 0.0f &&
-            std::fabs(m_devilDoomParam->field_0x1F8) <
-                m_devilDoomParam->m_params.field_0xF8 * (g_pi / 180.0f) &&
-            m_devilDoomParam->field_0x1F4 < m_devilDoomParam->m_params.field_0xF4) {
+        if (m_devilDoomParam->m_fireBreathTimer < 0.0f &&
+            std::fabs(m_devilDoomParam->m_targetYawDelta) <
+                m_devilDoomParam->m_params.frontHalfAngle * (g_pi / 180.0f) &&
+            m_devilDoomParam->m_targetDistance < m_devilDoomParam->m_params.fireBreathRange) {
             m_devilDoomParam->field_0x14 = 6; /* mode 6: ATK_FIRE */
             return false;
         }
 
-        m_devilDoomParam->field_0x1A4 = 0.0f;
+        m_devilDoomParam->m_psychoTimer = 0.0f;
         float ratio = m_devilDoomParam->field_0x24 / m_devilDoomParam->field_0x8;
-        switch (m_devilDoomParam->field_0x1A0) {
+        switch (m_devilDoomParam->m_lastAttackType) {
         case 1:
             if (ratio > 0.75f) {
                 m_devilDoomParam->field_0x14 = 9; /* mode 9: ATK_BIT1 */
@@ -493,9 +496,9 @@ bool DevilDoomModeCtrlUnit_WAIT::Update(float arg) {
             break;
         default:
             if (RandomFloat() < 0.5f) {
-                m_devilDoomParam->field_0x1A0 = 1;
+                m_devilDoomParam->m_lastAttackType = 1;
             } else {
-                m_devilDoomParam->field_0x1A0 = 2;
+                m_devilDoomParam->m_lastAttackType = 2;
             }
             break;
         }

@@ -54,12 +54,13 @@ DevilDoomCtrlUnit_BitAttackControl::DevilDoomCtrlUnit_BitAttackControl(DevilDoom
         }
     }
 
-    switch (m_devilDoomParam->field_0x628) {
+    switch (m_devilDoomParam->m_bitPattern) {
     case 1:
         break;
     case 2:
         /* Stacks the groups at the heights in s_patternHeights with the third radius. */
-        m_timer = m_devilDoomParam->m_params.field_0xCC - m_devilDoomParam->m_params.field_0x98;
+        m_timer = m_devilDoomParam->m_params.bitPattern2GroupInterval -
+                  m_devilDoomParam->m_params.bitBlendTime;
         for (group = 0; group < 3; group++) {
             entry = &m_devilDoomParam->m_bitGroups[group];
             entry->m_position = g_zeroVector;
@@ -100,7 +101,7 @@ DevilDoomCtrlUnit_BitAttackControl::DevilDoomCtrlUnit_BitAttackControl(DevilDoom
         }
         break;
     default:
-        m_devilDoomParam->field_0x19C = 0;
+        m_devilDoomParam->m_attackPhase = 0;
         break;
     }
 }
@@ -113,17 +114,17 @@ DevilDoomCtrlUnit_BitAttackControl::~DevilDoomCtrlUnit_BitAttackControl() {
             m_devilDoomParam->m_bitGroups[group].m_slots[slot].m_done = 0;
         }
     }
-    if (m_devilDoomParam->field_0x19C == 2) {
-        m_devilDoomParam->field_0x19C = 0;
+    if (m_devilDoomParam->m_attackPhase == 2) {
+        m_devilDoomParam->m_attackPhase = 0;
     }
-    m_devilDoomParam->field_0x628 = 0;
+    m_devilDoomParam->m_bitPattern = 0;
 }
 
 bool DevilDoomCtrlUnit_BitAttackControl::Update(float arg) {
     int group;
     int slot;
 
-    if (m_devilDoomParam->field_0x19C != 2) {
+    if (m_devilDoomParam->m_attackPhase != 2) {
         Finish();
         return false;
     }
@@ -133,7 +134,7 @@ bool DevilDoomCtrlUnit_BitAttackControl::Update(float arg) {
     }
     m_timer += arg;
 
-    switch (m_devilDoomParam->field_0x628) {
+    switch (m_devilDoomParam->m_bitPattern) {
     case 1:
         /* Releases all groups at once. */
         for (group = 0; group < 3; group++) {
@@ -141,13 +142,13 @@ bool DevilDoomCtrlUnit_BitAttackControl::Update(float arg) {
                 m_devilDoomParam->m_bitGroups[group].m_hold = 0;
             }
         }
-        if (m_timer > m_devilDoomParam->m_params.field_0xB8) {
+        if (m_timer > m_devilDoomParam->m_params.bitPattern1Duration) {
             Finish();
         }
         break;
     case 2:
         AudioManager::Instance()->Play(0x8146, 0, this, SE_OPTION_RENEW, 0, 3);
-        if (m_timer > m_devilDoomParam->m_params.field_0xCC) {
+        if (m_timer > m_devilDoomParam->m_params.bitPattern2GroupInterval) {
             /* Releases the last held group; when none is held and every bit is done, the attack
              * ends. */
             for (group = 2; group >= 0; group--) {
@@ -180,19 +181,19 @@ bool DevilDoomCtrlUnit_BitAttackControl::Update(float arg) {
         }
         break;
     case 3:
-        if (m_timer > m_devilDoomParam->m_params.field_0x98) {
+        if (m_timer > m_devilDoomParam->m_params.bitBlendTime) {
             for (group = 0; group < 3; group++) {
                 if (m_devilDoomParam->m_bitGroups[group].m_hold) {
                     m_devilDoomParam->m_bitGroups[group].m_hold = 0;
                 }
             }
         }
-        if (m_timer > m_devilDoomParam->m_params.field_0xD4) {
+        if (m_timer > m_devilDoomParam->m_params.bitPattern3Duration) {
             Finish();
         }
         break;
     case 4:
-        if (m_timer > m_devilDoomParam->m_params.field_0x98) {
+        if (m_timer > m_devilDoomParam->m_params.bitBlendTime) {
             return true;
         }
         break;
@@ -221,7 +222,7 @@ void DevilDoomCtrlUnit_BitAttackControl::Finish() {
             matrix.RotateY(2.0f * g_pi / 8.0f);
         }
     }
-    m_devilDoomParam->field_0x628 = 4;
+    m_devilDoomParam->m_bitPattern = 4;
     m_timer = 0.0f;
 }
 
@@ -272,10 +273,11 @@ bool DevilDoomCtrlUnit_BitGroupControl::Update(float arg) {
     }
 
     /* Except in pattern 3, odd groups turn the other way. */
-    switch (m_devilDoomParam->field_0x628) {
+    switch (m_devilDoomParam->m_bitPattern) {
     default:
-        entry->m_rotation.y += (m_index % 2 ? -1.0f : 1.0f) *
-                               (arg * DegreesToRadians(m_devilDoomParam->m_params.field_0x8C));
+        entry->m_rotation.y +=
+            (m_index % 2 ? -1.0f : 1.0f) *
+            (arg * DegreesToRadians(m_devilDoomParam->m_params.bitIdleOrbitSpeed));
         if (entry->m_hold) {
             for (int slot = 0; slot < 8; slot++) {
                 entry->m_slots[slot].m_hold = 1;
@@ -287,8 +289,9 @@ bool DevilDoomCtrlUnit_BitGroupControl::Update(float arg) {
         }
         break;
     case 1:
-        entry->m_rotation.y += (m_index % 2 ? -1.0f : 1.0f) *
-                               (arg * DegreesToRadians(m_devilDoomParam->m_params.field_0xBC));
+        entry->m_rotation.y +=
+            (m_index % 2 ? -1.0f : 1.0f) *
+            (arg * DegreesToRadians(m_devilDoomParam->m_params.bitPattern1OrbitSpeed));
         if (entry->m_hold) {
             for (int slot = 0; slot < 8; slot++) {
                 entry->m_slots[slot].m_hold = 1;
@@ -300,8 +303,9 @@ bool DevilDoomCtrlUnit_BitGroupControl::Update(float arg) {
         }
         break;
     case 2:
-        entry->m_rotation.y += (m_index % 2 ? -1.0f : 1.0f) *
-                               (arg * DegreesToRadians(m_devilDoomParam->m_params.field_0xC4));
+        entry->m_rotation.y +=
+            (m_index % 2 ? -1.0f : 1.0f) *
+            (arg * DegreesToRadians(m_devilDoomParam->m_params.bitPattern2OrbitSpeed));
         if (entry->m_hold) {
             m_timer = 0.0f;
             for (int slot = 0; slot < 8; slot++) {
@@ -312,30 +316,31 @@ bool DevilDoomCtrlUnit_BitGroupControl::Update(float arg) {
                 entry->m_slots[slot].m_hold = 0;
             }
         }
-        /* Once released for longer than field_0x9C + field_0x98, the group's ring widens. */
+        /* Once released for longer than bitChargeTime + bitBlendTime, the group's ring widens. */
         if (m_timer >
-            m_devilDoomParam->m_params.field_0x9C + m_devilDoomParam->m_params.field_0x98) {
-            entry->m_scale.x += arg * m_devilDoomParam->m_params.field_0xC8;
-            entry->m_scale.z += arg * m_devilDoomParam->m_params.field_0xC8;
+            m_devilDoomParam->m_params.bitChargeTime + m_devilDoomParam->m_params.bitBlendTime) {
+            entry->m_scale.x += arg * m_devilDoomParam->m_params.bitPattern2ExpandRate;
+            entry->m_scale.z += arg * m_devilDoomParam->m_params.bitPattern2ExpandRate;
         }
         break;
     case 3:
-        entry->m_rotation.y += arg * DegreesToRadians(m_devilDoomParam->m_params.field_0xD8);
+        entry->m_rotation.y +=
+            arg * DegreesToRadians(m_devilDoomParam->m_params.bitPattern3OrbitSpeed);
         if (entry->m_hold) {
-            m_timer = m_devilDoomParam->m_params.field_0xDC;
+            m_timer = m_devilDoomParam->m_params.bitPattern3ReleaseInterval;
             for (int slot = 0; slot < 8; slot++) {
                 entry->m_slots[slot].m_hold = 1;
             }
-        } else if (m_timer > m_devilDoomParam->m_params.field_0xDC) {
-            /* Releases up to field_0xE4 held bits at random. */
+        } else if (m_timer > m_devilDoomParam->m_params.bitPattern3ReleaseInterval) {
+            /* Releases up to bitPattern3ReleaseCount held bits at random. */
             int held = 0;
             for (int slot = 0; slot < 8; slot++) {
                 if (entry->m_slots[slot].m_hold) {
                     held++;
                 }
             }
-            for (int count = m_devilDoomParam->m_params.field_0xE4; held != 0 && count != 0;
-                 held--, count--) {
+            for (int count = m_devilDoomParam->m_params.bitPattern3ReleaseCount;
+                 held != 0 && count != 0; held--, count--) {
                 /* A draw of 1.0f makes pick equal held, so the first such draw misses. held still
                  * drops, so a later draw of 1.0f can release a bit. */
                 int pick = (int)(held * RandomFloat());
@@ -354,14 +359,14 @@ bool DevilDoomCtrlUnit_BitGroupControl::Update(float arg) {
         break;
     }
 
-    /* Blends from the last pose to the group's place over field_0x98 (assumed positive). */
+    /* Blends from the last pose to the group's place over bitBlendTime (assumed positive). */
     float blend = entry->m_blend;
     if (blend < 0.0001) {
         m_previousPosition = m_position;
         m_previousRotation = m_rotation;
         m_previousScale = m_scale;
     }
-    blend += arg / m_devilDoomParam->m_params.field_0x98;
+    blend += arg / m_devilDoomParam->m_params.bitBlendTime;
     if (blend > 1.0f) {
         blend = 1.0f;
     }
@@ -448,16 +453,16 @@ bool DevilDoomCtrlUnit_Bit::Update(float arg) {
         m_nextState = 0;
         place->m_recall = 0;
         if (!place->m_hold && m_devilDoomParam->field_0x1A) {
-            switch (m_devilDoomParam->field_0x628) {
+            switch (m_devilDoomParam->m_bitPattern) {
             case 1:
                 /* Fires when the player is within 45 degrees of the bit, seen from the boss. */
-                if (m_timer < m_devilDoomParam->m_params.field_0x94) {
+                if (m_timer < m_devilDoomParam->m_params.bitFireCooldown) {
                     break;
                 }
                 {
                     Vector3 toBit(GetTranslation(&m_matrix) -
                                   m_devilDoomParam->m_charInfo->m_position);
-                    Vector3 toPlayer(m_devilDoomParam->field_0x1D4 -
+                    Vector3 toPlayer(m_devilDoomParam->m_targetPosition -
                                      m_devilDoomParam->m_charInfo->m_position);
                     float limit = std::cos(DegreesToRadians(45.0f));
                     toPlayer.y = 0.0f;
@@ -467,7 +472,7 @@ bool DevilDoomCtrlUnit_Bit::Update(float arg) {
                         m_state = 3;
                         m_nextState = 5;
                         m_timer = 0.0f;
-                        m_laserTarget = m_devilDoomParam->field_0x1D4;
+                        m_laserTarget = m_devilDoomParam->m_targetPosition;
                     }
                 }
                 break;
@@ -480,7 +485,7 @@ bool DevilDoomCtrlUnit_Bit::Update(float arg) {
             case 3: {
                 /* Fires when the player is on the bit's side of the boss, else holds. */
                 Vector3 toBit(GetTranslation(&m_matrix) - m_devilDoomParam->m_charInfo->m_position);
-                Vector3 toPlayer(m_devilDoomParam->field_0x1D4 -
+                Vector3 toPlayer(m_devilDoomParam->m_targetPosition -
                                  m_devilDoomParam->m_charInfo->m_position);
                 toPlayer.y = 0.0f;
                 toBit.y = 0.0f;
@@ -496,17 +501,17 @@ bool DevilDoomCtrlUnit_Bit::Update(float arg) {
             }
             default:
                 /* Fires when the player is near the bit. */
-                if (m_timer < m_devilDoomParam->m_params.field_0x94) {
+                if (m_timer < m_devilDoomParam->m_params.bitFireCooldown) {
                     break;
                 }
                 {
-                    Vector3 offset(m_devilDoomParam->field_0x1D4 - GetTranslation(&m_matrix));
-                    if (offset.Length() < m_devilDoomParam->m_params.field_0xAC) {
+                    Vector3 offset(m_devilDoomParam->m_targetPosition - GetTranslation(&m_matrix));
+                    if (offset.Length() < m_devilDoomParam->m_params.bitIdleFireRange) {
                         StartCharge();
                         m_state = 3;
                         m_nextState = 5;
                         m_timer = 0.0f;
-                        m_laserTarget = m_devilDoomParam->field_0x1D4;
+                        m_laserTarget = m_devilDoomParam->m_targetPosition;
                     }
                 }
                 break;
@@ -518,19 +523,19 @@ bool DevilDoomCtrlUnit_Bit::Update(float arg) {
             m_state = m_nextState;
             break;
         }
-        if (m_timer < m_devilDoomParam->m_params.field_0x9C) {
+        if (m_timer < m_devilDoomParam->m_params.bitChargeTime) {
             break;
         }
         {
-            switch (m_devilDoomParam->field_0x628) {
+            switch (m_devilDoomParam->m_bitPattern) {
             case 1:
             default:
                 /* A fixed laser at where the player was. */
                 m_laserStart = GetTranslation(&m_matrix);
                 m_laserTarget -= m_laserStart;
-                m_devilDoomParam->AddCtrlUnit(
-                    new DevilDoomCtrlUnit_BitLaser(m_devilDoomParam, m_laserStart, m_laserTarget,
-                                                   m_devilDoomParam->m_params.field_0xC0));
+                m_devilDoomParam->AddCtrlUnit(new DevilDoomCtrlUnit_BitLaser(
+                    m_devilDoomParam, m_laserStart, m_laserTarget,
+                    m_devilDoomParam->m_params.bitPattern1LaserLength));
                 m_state = 5;
                 break;
             case 2:
@@ -544,7 +549,7 @@ bool DevilDoomCtrlUnit_Bit::Update(float arg) {
                 m_laserStopped = 0;
                 m_devilDoomParam->AddCtrlUnit(new DevilDoomCtrlUnit_BitLaser(
                     m_devilDoomParam, &m_laserStart, &m_laserTarget, &m_laserStopped,
-                    m_devilDoomParam->m_params.field_0xD0));
+                    m_devilDoomParam->m_params.bitPattern2LaserLength));
                 m_state = 4;
                 m_nextState = 8;
                 m_timer = 0.0f;
@@ -553,9 +558,9 @@ bool DevilDoomCtrlUnit_Bit::Update(float arg) {
                 /* A fixed laser away from the boss. */
                 m_laserStart = GetTranslation(&m_matrix);
                 m_laserTarget = m_laserStart - m_devilDoomParam->m_charInfo->m_position;
-                m_devilDoomParam->AddCtrlUnit(
-                    new DevilDoomCtrlUnit_BitLaser(m_devilDoomParam, m_laserStart, m_laserTarget,
-                                                   m_devilDoomParam->m_params.field_0xE0));
+                m_devilDoomParam->AddCtrlUnit(new DevilDoomCtrlUnit_BitLaser(
+                    m_devilDoomParam, m_laserStart, m_laserTarget,
+                    m_devilDoomParam->m_params.bitPattern3LaserLength));
                 place->m_hold = 1;
                 m_state = 5;
                 break;
@@ -567,11 +572,11 @@ bool DevilDoomCtrlUnit_Bit::Update(float arg) {
             m_state = m_nextState;
             break;
         }
-        switch (m_devilDoomParam->field_0x628) {
+        switch (m_devilDoomParam->m_bitPattern) {
         case 2: {
             /* Ends when the bit is 100 further from the boss than the player. */
             Vector3 toBit(GetTranslation(&m_matrix) - m_devilDoomParam->m_charInfo->m_position);
-            Vector3 toPlayer(m_devilDoomParam->field_0x1D4 -
+            Vector3 toPlayer(m_devilDoomParam->m_targetPosition -
                              m_devilDoomParam->m_charInfo->m_position);
             toPlayer.y = 0.0f;
             toBit.y = 0.0f;
@@ -596,12 +601,12 @@ bool DevilDoomCtrlUnit_Bit::Update(float arg) {
     case 7:
         Remove();
         m_state = 10;
-        m_timer = m_devilDoomParam->m_params.field_0x90;
+        m_timer = m_devilDoomParam->m_params.bitRespawnTime;
         break;
     case 8:
         Remove();
         m_state = 9;
-        m_timer = m_devilDoomParam->m_params.field_0x90;
+        m_timer = m_devilDoomParam->m_params.bitRespawnTime;
         place->m_done = 1;
         break;
     case 9:
@@ -610,23 +615,23 @@ bool DevilDoomCtrlUnit_Bit::Update(float arg) {
         }
         break;
     case 10:
-        if (m_devilDoomParam->field_0x628 == 2) {
+        if (m_devilDoomParam->m_bitPattern == 2) {
             place->m_done = 1;
             m_state = 9;
-        } else if (m_timer > m_devilDoomParam->m_params.field_0x90) {
+        } else if (m_timer > m_devilDoomParam->m_params.bitRespawnTime) {
             m_state = 1;
         }
         break;
     }
 
-    /* Blends from the last pose to the bit's place over field_0x98 (assumed positive). */
+    /* Blends from the last pose to the bit's place over bitBlendTime (assumed positive). */
     float blend = place->m_blend;
     if (blend < 0.0001) {
         m_previousPosition = m_position;
         m_previousRotation = m_matrix;
         SetTranslation(&m_previousRotation, g_zeroVector);
     }
-    blend += arg / m_devilDoomParam->m_params.field_0x98;
+    blend += arg / m_devilDoomParam->m_params.bitBlendTime;
     if (blend > 1.0f) {
         blend = 1.0f;
     }
@@ -665,17 +670,17 @@ void DevilDoomCtrlUnit_Bit::OnDamage(AttackCallbackParam &param) {
     m_health -= param.m_damage;
     if (m_health <= 0.0f) {
         StageStatus::Instance()->m_gauges.Add(HeroDarkGauges::HERO,
-                                              m_devilDoomParam->m_params.field_0x88);
+                                              m_devilDoomParam->m_params.bitHeroGauge);
         m_state = 6;
     }
 }
 
 bool DevilDoomCtrlUnit_Bit::Appear() {
-    if (m_devilDoomParam->field_0x62C > 0.0f) {
+    if (m_devilDoomParam->m_bitAppearTimer > 0.0f) {
         return false;
     }
-    m_devilDoomParam->field_0x62C = m_devilDoomParam->m_params.field_0xB0;
-    m_health = m_devilDoomParam->m_params.field_0x84;
+    m_devilDoomParam->m_bitAppearTimer = m_devilDoomParam->m_params.bitAppearInterval;
+    m_health = m_devilDoomParam->m_params.bitHealth;
     m_matrix = g_identityMatrix;
 
     m_bodyEffect = Effect::PJS::EffectManagerPJS::Instance()->Create(
@@ -748,7 +753,7 @@ bool DevilDoomCtrlUnit_Bit::Appear() {
     m_spin.x = 1.0f - 2.0f * RandomFloat();
     m_spin.y = 1.0f - 2.0f * RandomFloat();
     m_spin.z = 1.0f - 2.0f * RandomFloat();
-    float speed = DegreesToRadians(m_devilDoomParam->m_params.field_0xB4);
+    float speed = DegreesToRadians(m_devilDoomParam->m_params.bitSpinSpeed);
     m_spin = m_spin.Normalized() * speed;
     m_devilDoomParam->m_bitGroups[m_group].m_slots[m_slot].m_active = 1;
     return true;
@@ -920,20 +925,20 @@ bool DevilDoomCtrlUnit_BitLaser::Update(float arg) {
         m_direction = *m_directionSource;
     }
 
-    /* The beam widens or narrows over the time in field_0xA4 (assumed positive). */
+    /* The beam widens or narrows over bitLaserScaleTime (assumed positive). */
     if (m_stopping) {
-        m_width -= arg / m_devilDoomParam->m_params.field_0xA4;
+        m_width -= arg / m_devilDoomParam->m_params.bitLaserScaleTime;
         if (m_width < 0.0f) {
             m_width = 0.0f;
             return true;
         }
     } else {
-        m_width += arg / m_devilDoomParam->m_params.field_0xA4;
+        m_width += arg / m_devilDoomParam->m_params.bitLaserScaleTime;
         if (m_width > 1.0f) {
             m_width = 1.0f;
         }
     }
-    m_length += arg * m_devilDoomParam->m_params.field_0xA0;
+    m_length += arg * m_devilDoomParam->m_params.bitLaserSpeed;
 
     /* The matrix's columns: right, up and forward along the direction. */
     Vector3 up(0.0f, 1.0f, 0.0f);
@@ -976,8 +981,8 @@ bool DevilDoomCtrlUnit_BitLaser::Update(float arg) {
             effect->RequestStop();
         }
         overshoot = m_length - m_maxLength;
-        Vector3 player(m_matrix.Inverse().TransformPoint(m_devilDoomParam->field_0x1D4));
-        if (overshoot > m_devilDoomParam->m_params.field_0xA8 && overshoot > player.z) {
+        Vector3 player(m_matrix.Inverse().TransformPoint(m_devilDoomParam->m_targetPosition));
+        if (overshoot > m_devilDoomParam->m_params.bitLaserMinOvershoot && overshoot > player.z) {
             m_stopping = 1;
         }
     } else {
