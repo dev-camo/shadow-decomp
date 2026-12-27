@@ -9,8 +9,8 @@
 #include "Game/VehicleTask.h"
 #include "Game/ResourceRequest.h"
 
-/* The parameters of this bird type (layout in BirdBase.h). */
-static Vehicle::BirdBase::BirdBaseParams lbl_8053B5E8 = {
+/* AirWing parameters for the BirdBase constructor (name inferred). */
+static Vehicle::BirdBase::BirdBaseParams s_params = {
     MetersToUnits(1.5f),
     MetersToUnits(1.4f),
     5.0f,
@@ -41,7 +41,7 @@ const char *Vehicle::BirdBase::AirWing::s_name = "AirWing";
 namespace Vehicle {
 namespace BirdBase {
 
-inline AirWing::AirWing(int kind) : BirdBase(kind, &lbl_8053B5E8) {}
+inline AirWing::AirWing(int kind) : BirdBase(kind, &s_params) {}
 
 AirWing::~AirWing() {
     Cleanup();
@@ -95,7 +95,7 @@ void AirWing::CreateModel() {
 void AirWing::Initialize() {
     printf("%s::Initialize\n", s_name);
     fn_801B4850(8);
-    fn_801B4204();
+    AirWingModel::LoadResources();
     RequestResourceByIndex(0x53, REQUEST_FILE);
     RequestResourceByIndex(0x54, REQUEST_FILE);
 }
@@ -111,7 +111,7 @@ TVehicleBase *AirWing::Create(int kind) {
 } // namespace BirdBase
 } // namespace Vehicle
 
-GadgetTypeInfo lbl_8053B644 = {
+GadgetTypeInfo g_airWingGadgetTypeInfo = {
     Vehicle::BirdBase::AirWing::s_name,
     Vehicle::BirdBase::AirWing::Initialize,
     Vehicle::BirdBase::AirWing::Finalize,
@@ -125,7 +125,7 @@ GadgetTypeInfo lbl_8053B644 = {
     0,
 };
 
-Vehicle::VehicleKindInfo lbl_805E8464 = {
+Vehicle::VehicleKindInfo g_airWingKindInfo = {
     Vehicle::BirdBase::AirWing::s_name,
     Vehicle::BirdBase::AirWing::Create,
 };

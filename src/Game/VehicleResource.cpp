@@ -21,11 +21,39 @@ using SonicteamUSA::System::CharaColli::CharaColliBase;
 using SonicteamUSA::System::CharaColli::CharaColliManager;
 using SonicteamUSA::System::Collision::CollisionResultList;
 
-GadgetTypeInfo lbl_8053BF10 = {
-    "VehicleDataStart", fn_801C0658, fn_801C0654, 0, 0, 0x80, 0x258C, 1, 0, 0, 0,
+/* The vehicle types between these entries add their files to the request list.
+ * The first entry clears it and the last registers the archive with that list.
+ * The hook names are inferred from the two slots in each descriptor. */
+void InitializeVehicleDataStart();
+void FinalizeVehicleDataStart();
+void InitializeVehicleDataEnd();
+void FinalizeVehicleDataEnd();
+
+GadgetTypeInfo g_vehicleDataStartGadgetTypeInfo = {
+    "VehicleDataStart",
+    InitializeVehicleDataStart,
+    FinalizeVehicleDataStart,
+    0,
+    0,
+    0x80,
+    0x258C,
+    1,
+    0,
+    0,
+    0,
 };
-GadgetTypeInfo lbl_8053BF34 = {
-    "VehicleDataEnd", fn_801C05F8, fn_801C05CC, 0, 0, 0x80, 0x258D, 1, 0, 0, 0,
+GadgetTypeInfo g_vehicleDataEndGadgetTypeInfo = {
+    "VehicleDataEnd",
+    InitializeVehicleDataEnd,
+    FinalizeVehicleDataEnd,
+    0,
+    0,
+    0x80,
+    0x258D,
+    1,
+    0,
+    0,
+    0,
 };
 
 void fn_801C0ADC(void) {}
@@ -87,20 +115,21 @@ void fn_801C067C(Vehicle::TVehicleBase *vehicle, boost::shared_ptr<CharaColliBas
     }
 }
 
-void fn_801C0658(void) {
+void InitializeVehicleDataStart() {
     ClearResourceRequests();
     fn_801B48B4();
 }
 
-void fn_801C0654(void) {}
+void FinalizeVehicleDataStart() {}
 
-void fn_801C05F8(void) {
+/* If allocation fails, Register receives a null request. */
+void InitializeVehicleDataEnd() {
     ResourceManager::Instance()->Register(
         RESOURCE_VEHICLE,
         new ResourceOneFileReq("common/vehicleResource.one", &g_resourceRequests));
 }
 
-void fn_801C05CC(void) {
+void FinalizeVehicleDataEnd() {
     ResourceManager::Instance()->Remove(RESOURCE_VEHICLE);
     fn_801B486C();
 }

@@ -59,7 +59,7 @@ struct UnkCarKindEntry_804CDBF0 {
 };
 CHECK_SIZEOF(Vehicle::UnkCarKindEntry_804CDBF0, 0xC);
 
-/* The data of a car kind (placeholder name), one per vehicle kind 1 to 4 in lbl_804CDAF8. */
+/* The four entries in g_vehicleCarKindData correspond to vehicle kinds 1 through 4. */
 struct VehicleCarKindData {
     /* The resource index of the kind's motion data (ResourceManager::GetMotionId gives
      * the car's m_motionBase). */
@@ -101,7 +101,7 @@ CHECK_SIZEOF(Vehicle::VehicleCarModels, 0xC8);
 
 /* Vehicle::TVehicleCar (class name from RTTI, with CharInfo and Vehicle::TVehicleBase as its
  * bases): the car vehicles, vehicle kinds 1 to 4 ("Normal Car", "Open Car", "Armed Car" and
- * "Bike"). It loads the models of its kind from lbl_804CDAF8 and leaves the movement to a
+ * "Bike"). It loads the models of its kind from g_vehicleCarKindData and leaves the movement to a
  * Vehicle::TVehicleCarMove, which it creates in its constructor and keeps for its lifetime.
  * The method names marked "(name inferred)" and the member names that are not placeholders are
  * inferred.
@@ -110,7 +110,7 @@ CHECK_SIZEOF(Vehicle::VehicleCarModels, 0xC8);
  * use it without a check. Rows and model indices must be 0 to 2; nothing checks them. */
 class TVehicleCar : public TVehicleBase {
   public:
-    /* kind must be 1 to 4: it indexes lbl_804CDAF8 without a check. */
+    /* kind must be 1 to 4: it indexes g_vehicleCarKindData without a check. */
     explicit TVehicleCar(int kind);
     virtual ~TVehicleCar();
 
@@ -199,9 +199,9 @@ class TVehicleCar : public TVehicleBase {
 };
 CHECK_SIZEOF(Vehicle::TVehicleCar, 0x174);
 
-/* The data of the vehicle kinds 1 to 4 (placeholder name). The car move's fn_801BA618 and
+/* The data of the vehicle kinds 1 to 4 (name inferred). The car move's fn_801BA618 and
  * fn_801BA6D4 read it too. */
-extern const VehicleCarKindData lbl_804CDAF8[4];
+extern const VehicleCarKindData g_vehicleCarKindData[4];
 
 /* The descriptor of a car kind's gadget type and the record of its vehicle kind, kept together
  * (placeholder name). */
@@ -213,9 +213,8 @@ CHECK_SIZEOF(Vehicle::VehicleCarKindInfo, 0x2C);
 
 } // namespace Vehicle
 
-/* The car kinds, in vehicle kind order (placeholder name). The central descriptor table
- * (g_gadgetTypeInfos) points to the m_gadget of each, the vehicle kind table (Game/fn_801B4850.cpp)
- * to the m_vehicle of each. */
-extern Vehicle::VehicleCarKindInfo lbl_8053B948[4];
+/* g_gadgetTypeInfos points to m_gadget and the vehicle kind table to m_vehicle.
+ * The four records follow the order of the vehicle kinds (name inferred). */
+extern Vehicle::VehicleCarKindInfo g_vehicleCarKindInfo[4];
 
 #endif

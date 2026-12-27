@@ -755,7 +755,7 @@ const char *Walker::s_name = "Walker";
 /* The descriptors of the gadget types "Walker" and "WalkerCannon" (layout in GadgetTypeInfo.h)
  * and the records of vehicle kinds 5 and 6. Their names are copied in by the static
  * initialiser. */
-GadgetTypeInfo lbl_8053B2D8 = {
+GadgetTypeInfo g_walkerGadgetTypeInfo = {
     Vehicle::Walker::s_name,
     Vehicle::Walker::Initialize,
     Vehicle::Walker::Finalize,
@@ -769,11 +769,11 @@ GadgetTypeInfo lbl_8053B2D8 = {
     0,
 };
 
-Vehicle::VehicleKindInfo lbl_805E83D8 = {Vehicle::Walker::s_name, Vehicle::Walker::Create};
+Vehicle::VehicleKindInfo g_walkerKindInfo = {Vehicle::Walker::s_name, Vehicle::Walker::Create};
 
 const char *Vehicle::WalkerCannon::s_name = "WalkerCannon";
 
-GadgetTypeInfo lbl_8053B2FC = {
+GadgetTypeInfo g_walkerCannonGadgetTypeInfo = {
     Vehicle::WalkerCannon::s_name,
     Vehicle::WalkerCannon::Initialize,
     Vehicle::WalkerCannon::Finalize,
@@ -787,5 +787,5 @@ GadgetTypeInfo lbl_8053B2FC = {
     0,
 };
 
-Vehicle::VehicleKindInfo lbl_805E83E4 = {Vehicle::WalkerCannon::s_name,
-                                         Vehicle::WalkerCannon::Create};
+Vehicle::VehicleKindInfo g_walkerCannonKindInfo = {Vehicle::WalkerCannon::s_name,
+                                                   Vehicle::WalkerCannon::Create};

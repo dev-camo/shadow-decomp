@@ -14,6 +14,9 @@ class AirWingModel : public BirdBase::BirdModelBase {
   public:
     explicit AirWingModel(BirdBase::BirdBase *owner);
     virtual ~AirWingModel();
+
+    /* Requests the model, skeleton and motion data, as in AirBoltModel (name inferred). */
+    static void LoadResources();
 };
 CHECK_SIZEOF(Vehicle::AirWingModel, 0x8);
 
@@ -46,8 +49,8 @@ class AirWing : public BirdBase {
      * destroyed. */
     void CreateModel();
 
-    /* Prints "%s::Initialize\n", registers vehicle kind 8 and AirWing model resources (0x53, 0x54)
-     * (name inferred). */
+    /* Enables vehicle kind 8, requests the model resources through LoadResources and
+     * requests collision files 0x53 and 0x54 (name inferred). */
     static void Initialize();
     /* Prints "%s::Finalize\n" (name inferred). */
     static void Finalize();
@@ -68,9 +71,5 @@ CHECK_SIZEOF(Vehicle::BirdBase::AirWing, 0x120);
 
 } // namespace BirdBase
 } // namespace Vehicle
-
-extern "C" {
-void fn_801B4204(void);
-}
 
 #endif

@@ -867,7 +867,7 @@ bool AirSaucer::fn_801B6234() {
 
 /* The descriptor of the gadget type "AirSaucer" (layout in GadgetTypeInfo.h). Its name, like the
  * name of the vehicle kind record below, is copied in by the static initialiser. */
-GadgetTypeInfo lbl_8053B4B0 = {
+GadgetTypeInfo g_airSaucerGadgetTypeInfo = {
     Vehicle::AirSaucer::s_name,
     Vehicle::AirSaucer::Initialize,
     Vehicle::AirSaucer::Finalize,
@@ -882,4 +882,5 @@ GadgetTypeInfo lbl_8053B4B0 = {
 };
 
 /* The record of vehicle kind 7. */
-Vehicle::VehicleKindInfo lbl_805E8440 = {Vehicle::AirSaucer::s_name, Vehicle::AirSaucer::Create};
+Vehicle::VehicleKindInfo g_airSaucerKindInfo = {Vehicle::AirSaucer::s_name,
+                                                Vehicle::AirSaucer::Create};
