@@ -37,17 +37,21 @@ CHECK_SIZEOF(StageBase::Base, 0x8);
 
 } // namespace StageBase
 
-/* StageManager (class name from RTTI, base StageBase::Base, vtable at USA 0x8052BE04): 0x2C-byte
- * controller managing an active stage session. Created by the StageSequence::*::Phase
- * implementations, which call Update each frame and RequestExit to request an early exit.
- * fn_80177D14 returns the current instance. */
+/* StageManager (class name from RTTI, base StageBase::Base, vtable at USA 0x8052BE04): one stage,
+ * from its start to its end. The stage sequences (StageSequence::*::Phase) create it, call Update
+ * each frame and RequestExit to leave the stage early. */
 class StageManager : public StageBase::Base {
   public:
-    StageManager(s32 stageId, bool arg1);
+    /* What Update does next (names inferred). An enumeration in the original too: the value is a
+     * word in the GameCube releases (USA (GUPE8P) 0x801786A8) and a single byte in the PS2 release
+     * (SLUS-21261, 0x2FBC80). */
+    enum State { STATE_INITIALIZE, STATE_START_LOADING, STATE_RUN, STATE_FINALIZE };
+
+    StageManager(s32 stageId, bool isEventOnly);
     virtual ~StageManager();
     virtual StageBase::EndMode::Id Update();
     /* Sets the end mode to EndMode::Exit, disables the pause menu and requests an early exit (USA
-     * 0x80178784). The running step requests StageAction::End once the action allows it. */
+     * 0x80178784). UpdateStage then requests StageAction::End once the running action allows it. */
     virtual void RequestExit();
 
     /* The constructor expands allInitialize and the destructor allFinalize. Their names are in the
@@ -56,40 +60,64 @@ class StageManager : public StageBase::Base {
     void allInitialize();
     void allFinalize();
 
-    /* The steps and helpers of Update. The North American Xbox release names stageInitialize and
-     * stageFinalize in the messages of the functions at 0x170850 and 0x170F30; the others have
-     * placeholder names. They are members because the original passes the manager in r3 to each,
+    /* The steps of Update and their helpers. The North American Xbox release names stageInitialize
+     * and stageFinalize in the messages of the functions at 0x170850 and 0x170F30; the other names
+     * are inferred. They are members because the original passes the manager in r3 to each,
      * including those whose bodies do not use it. */
-    void fn_801773AC();
-    void fn_801773E4();
-    void fn_80177494();
-    bool fn_801774B4(bool background);
-    bool fn_80177D88();
-    bool stageFinalize();
-    bool fn_80177FC8();
     bool stageInitialize();
+    bool StartLoading();
+    bool UpdateStage();
+    bool stageFinalize();
+    /* Makes stageFinalize the next step. */
+    void RequestFinalize();
+    bool LoadStageData(bool background);
+    /* Releases what StageDataCallback has loaded and kept: the paths. */
+    void ReleaseStageData();
+    void ReleasePathData();
+    void LoadLights();
+    void ReleaseLights();
 
-    /* The step Update is at: 0 and 1 start the stage, 2 runs it, 3 ends it (inferred). */
-    /* 0x08 */ s32 field_0x08;
-    /* 0x0C */ u8 m_exitRequested; /* Name inferred from RequestExit and fn_80177D88. */
-    /* 0x0D */ u8 field_0x0D[0x14 - 0x0D];
-    /* StageAction's wait step sets it once the players are frozen (meaning inferred). */
-    /* 0x14 */ u8 field_0x14;
-    /* 0x15 */ u8 field_0x15[0x18 - 0x15];
-    /* The stage's fog task, created by stageInitialize. */
-    /* 0x18 */ boost::shared_ptr<TFogSet> field_0x18;
-    /* The stage's message data (fn_8017792C loads it). */
-    /* 0x20 */ boost::shared_ptr<TMessageDisp> field_0x20;
-    /* fn_801775B0 loads the stage's path data only while it is set (meaning inferred). */
-    /* 0x28 */ u8 field_0x28;
-    /* 0x29 */ u8 field_0x29;
-    /* 0x2A */ u8 field_0x2A[0x2C - 0x2A];
+    /* 0x08 */ State m_state;
+    /* 0x0C */ bool m_exitRequested; /* Set by RequestExit (name inferred). */
+    /* Nothing reads or writes it. The PS2 release has a place for it too: m_exitRequested is at 9
+     * there and m_isInitialized at 0x10. */
+    /* 0x10 */ s32 field_0x10;
+    /* The stage is ready to be played: TStageInitalizeTask sets it when the blocks are loaded and
+     * the players are in their places. */
+    /* 0x14 */ bool m_isInitialized;
+    /* The stage's fog, created by stageInitialize. */
+    /* 0x18 */ boost::shared_ptr<TFogSet> m_fogSet;
+    /* The stage's messages, or those that LoadStageMessageDisp has loaded in their place. */
+    /* 0x20 */ boost::shared_ptr<TMessageDisp> m_messageDisp;
+    /* StageDataCallback loads the stage's paths only while it is set. The constructor sets it and
+     * nothing clears it. */
+    /* 0x28 */ bool m_loadsPathData;
+    /* The stage is loaded only as the scene of an event of the story: it is muted, its song does
+     * not start, and the player is put far away. */
+    /* 0x29 */ bool m_isEventOnly;
 };
 CHECK_OFFSETOF(StageManager, m_exitRequested, 0x0C);
-CHECK_OFFSETOF(StageManager, field_0x18, 0x18);
-CHECK_OFFSETOF(StageManager, field_0x20, 0x20);
-CHECK_OFFSETOF(StageManager, field_0x28, 0x28);
+CHECK_OFFSETOF(StageManager, m_isInitialized, 0x14);
+CHECK_OFFSETOF(StageManager, m_fogSet, 0x18);
+CHECK_OFFSETOF(StageManager, m_messageDisp, 0x20);
+CHECK_OFFSETOF(StageManager, m_loadsPathData, 0x28);
 CHECK_SIZEOF(StageManager, 0x2C);
+
+/* The functions through which the rest of the game asks for the running stage (names inferred). */
+
+/* The running stage, or null without one. */
+StageManager *GetStageManager();
+/* Whether there is a running stage and it is ready to be played (m_isInitialized). */
+bool IsStageInitialized();
+/* Whether there is a running stage and its archive has been read. */
+bool IsStageDataLoaded();
+/* The messages of the running stage; an empty pointer without a running stage. */
+boost::shared_ptr<TMessageDisp> GetStageMessageDisp();
+/* Replaces the messages of the running stage by those called name, or by the stage's own
+ * ("stgNNNN") when name is null, gives them to the managers that show messages and returns them. */
+boost::shared_ptr<TMessageDisp> LoadStageMessageDisp(const char *name);
+/* Closes the message manager and releases the messages of the running stage, which must exist. */
+void ReleaseStageMessageDisp();
 
 /* StageStaffroll (class name from RTTI, base StageBase::Base, vtable at USA 0x8055F5AC): 0x8-byte
  * credits/staffroll session (constructor USA 0x80353B90). */

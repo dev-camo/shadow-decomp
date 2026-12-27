@@ -44,7 +44,7 @@
 #include "Game/EnemyManager.h"
 #include "Game/ClumpUtility.h"
 #include "rw/rwcore.h"
-#include "Game/fn_80177CF8.h"
+#include "Game/StageManager.h"
 #include "Game/fn_8020D1E8.h"
 #include "Game/PlayerManager.h"
 #include "Game/Random.h"
@@ -547,7 +547,7 @@ void BkLarvaGenerator::UpdateBody(float dt) {
     case STATE_WAIT_RESOURCES:
         if (ResourceManager::Instance()->GetLoadState(RESOURCE_BK_LARVA) ==
                 Resource::LOAD_FINISHED &&
-            fn_80177CF8()) {
+            IsStageInitialized()) {
             Vector3 position;
             m_owner->GetPosition(&position);
             m_blockCount = TBlockManage::s_instances[0]->FindBlocks(&m_blocks, &position);

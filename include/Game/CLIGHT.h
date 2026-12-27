@@ -107,7 +107,7 @@ class CLIGHT : public Sonicteam::System::Singleton<CLIGHT> {
     void DestroyRegularLight();
     /* Deletes lights 2 to 7. */
     void DestroyAllSPLight();
-    /* Deletes all lights. Expanded in StageManager::fn_801773AC: in the PS2 release the accessor
+    /* Deletes all lights. Expanded in StageManager::ReleaseLights: in the PS2 release the accessor
      * stays a call there (0x2F9C18), as it does in the object expression of an expanded function
      * only; the next function (0x2F9C50) has it expanded. */
     void DestroyAllLight() {

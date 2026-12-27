@@ -117,9 +117,9 @@ class TOneFile {
 
     /* The archive's header, for the readers outside this class's file.
      * Matching workaround: the accessor and its name are inferred; no release has a copy. The stage
-     * manager's fn_801775B0 keeps the header in r27 (USA (GUPE8P) 0x801775E4), and with a direct
-     * read of m_header the compiler keeps it in r26. Revisit if a copy is found or a direct read
-     * gives r27. */
+     * manager's StageDataCallback keeps the header in r27 (USA (GUPE8P) 0x801775E4), and with a
+     * direct read of m_header the compiler keeps it in r26. Revisit if a copy is found or a direct
+     * read gives r27. */
     OneFileHeader *GetHeader() const {
         return m_header;
     }

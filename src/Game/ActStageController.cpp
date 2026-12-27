@@ -9,7 +9,7 @@
 #include "Game/GameState.h"
 #include "Game/UnkObject_800B74B4.h"
 #include "Game/AudioManager.h"
-#include "Game/fn_80177CF8.h"
+#include "Game/StageManager.h"
 #include "layout_check.h"
 #include <cstdio>
 #include <cstring>
@@ -108,7 +108,8 @@ ActStageController::~ActStageController() {
 }
 
 /* Starts the song once: only when g_gameState.currentStage.isStartEventPending is 0, flag 1 is
- * clear, the song has not started, the file name is not "" and fn_80177CF8 returns non-zero. */
+ * clear, the song has not started, the file name is not "" and the stage is ready to be played
+ * (IsStageInitialized). */
 void ActStageController::Update(float) {
     if (g_gameState.currentStage.isStartEventPending) {
         return;
@@ -122,7 +123,7 @@ void ActStageController::Update(float) {
     if (strcmp(s_songFile, "") == 0) {
         return;
     }
-    if (!fn_80177CF8()) {
+    if (!IsStageInitialized()) {
         return;
     }
 

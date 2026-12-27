@@ -33,11 +33,11 @@ class Controller : public Task {
     virtual ~Controller();
     /* Subtracts dt from the wait time, not below 0. Then, by state:
      * - loading: once ResourceManager::GetLoadState returns LOAD_FINISHED for RESOURCE_STAGE_GADGET
-     *   and fn_80177CF8 returns 1, initialises the object, creates the path control, updates it
-     *   once, places the model and goes on to moving;
-     * - moving, while the object pointer is not null and the wait time is not above 0: updates
-     *   the path control unless flag 0 is set, then places the model and updates the object. When
-     *   the path control reported the end of its path and its NextRoute returns false, the state
+     *   and IsStageInitialized returns true, initialises the object, creates the path control,
+     *   updates it once, places the model and goes on to moving;
+     * - moving, while the object pointer is not null and the wait time is not above 0: updates the
+     *   path control unless flag 0 is set, then places the model and updates the object. When the
+     *   path control reported the end of its path and its NextRoute returns false, the state
      *   becomes ended. When the object's IsFinished returns true, the state becomes finished;
      * - finished and ended: update the object if the pointer is not null, call AddCount(1, 0)
      *   (finished) or fn_8016B270 (ended) on the mission that fn_800740E4 returns for 0 if it

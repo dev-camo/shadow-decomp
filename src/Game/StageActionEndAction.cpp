@@ -1,6 +1,7 @@
 /* StageAction::EndAction (file name inferred from the class name). Definitions are in
  * reverse address order (deferred inlining emits functions last-defined first). */
 #include "Game/StageAction.h"
+#include "Game/StageManager.h"
 #include "Game/TOneFileAsyncManager.h"
 #include "Game/TPauseManager.h"
 #include "Game/GameState.h"
@@ -27,7 +28,7 @@ EndAction::EndAction() : m_flag(0), m_timer(10) {
 EndAction::~EndAction() {
     AudioManager::Instance()->ReleaseMute();
     g_gameState.splitScreen.screenMode = 0;
-    fn_80178778(fn_80177D14());
+    GetStageManager()->RequestFinalize();
 }
 
 void EndAction::Update() {

@@ -7,6 +7,7 @@
 #include "Game/TMessageDisp.h"
 #include "Game/TCsdSystem.h"
 #include "Game/UnkObject_800B74B4.h"
+#include "Game/StageManager.h"
 #include "Game/StageSequenceManager.h"
 #include "Game/TPauseManager.h"
 #include "Game/PalSel.h"
@@ -292,7 +293,7 @@ void folderPause::fn_800B9B2C() {
                 int number = UnkObject_800B74B4::Instance()->FindRecord(-1)->field_0x44;
 
                 if (number > 0) {
-                    boost::shared_ptr<TMessageDisp> data = fn_80177C80();
+                    boost::shared_ptr<TMessageDisp> data = GetStageMessageDisp();
 
                     if (data.get() != 0) {
                         data->m_fontHeight = lbl_805224C8[2];

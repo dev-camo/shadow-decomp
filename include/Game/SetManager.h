@@ -24,8 +24,8 @@ class SetManager : public Sonicteam::System::Singleton<SetManager> {
     void Unload();
 
     /* Creates the objects that are in range of the first camera, or of both cameras while
-     * g_gameState.currentStage.isTwoPlayer is set. Does nothing while m_enabled is 0, fn_80177CF8
-     * returns 0 or a resource is loading. dt is not used. */
+     * g_gameState.currentStage.isTwoPlayer is set. Does nothing while m_enabled is 0, the stage is
+     * not ready to be played (IsStageInitialized) or a resource is loading. dt is not used. */
     void Update(float dt);
 
     /* RestartAction and ContinueAction first call the function that has all objects finish, which

@@ -15,7 +15,6 @@
 #include "Game/TBlockManage.h"
 #include "Game/Task.h"
 #include "Game/UnkActor_800740E4.h"
-#include "Game/fn_80177CF8.h"
 #include "Game/BulletManagerTask.h"
 #include "Game/CharCommandManagerTask.h"
 #include "Game/CharaColliManageTask.h"
@@ -84,25 +83,23 @@
 using Sonicteam::System::CreateStatic;
 using Sonicteam::System::Singleton;
 
-/* The stage archive holds the input for the PATH.PTP read. Its result buffer and the
- * table built from that buffer live until fn_8017743C. Names are inferred. */
+/* The stage's archive, the data read from its PATH.PTP and the table over that data
+ * (ReleasePathData frees both), and the running stage. The names are inferred. */
 static TOneFile *s_stageArchive;
 static void *s_pathData;
 static StageManager *s_currentStage;
 static UnkTable_8040E61C *s_pathTable;
 
-/* Takes the path candidates whose first word has bit 22 set (behaviour from its body). */
-extern "C" bool fn_80177860(const UnkPathFilterRecord_8001CDA0 *record);
-
-StageManager::StageManager(s32 stageId, bool arg1)
-    : StageBase::Base(StageBase::Kind::Stage), field_0x08(0), field_0x28(1), field_0x29(arg1) {
+StageManager::StageManager(s32 stageId, bool isEventOnly)
+    : StageBase::Base(StageBase::Kind::Stage), m_state(STATE_INITIALIZE), m_loadsPathData(true),
+      m_isEventOnly(isEventOnly) {
     TBGReadManager::SetPaused(true);
-    m_exitRequested = 0;
+    m_exitRequested = false;
     g_gameState.currentStage.SetStage(stageId);
-    field_0x14 = 0;
+    m_isInitialized = false;
     s_currentStage = this;
-    UnkManager_80178678::Instance()->field_0x0 = arg1;
-    if (g_gameState.sequence.isFlashback || arg1) {
+    UnkManager_80178678::Instance()->field_0x0 = isEventOnly;
+    if (g_gameState.sequence.isFlashback || isEventOnly) {
         NowLoading::Show(-1);
     } else {
         NowLoading::Show(g_gameState.currentStage.GetStageId());
@@ -121,7 +118,7 @@ StageManager::~StageManager() {
 }
 
 void StageManager::allInitialize() {
-    field_0x08 = 0;
+    m_state = STATE_INITIALIZE;
     TBlockManage::ClearHandles();
 }
 
@@ -133,47 +130,45 @@ void StageManager::RequestExit() {
     StageActionManager *actionManager = StageActionManager::Instance();
     actionManager->m_endMode = StageBase::EndMode::Exit;
     TPauseManager::Instance()->Disable();
-    m_exitRequested = 1;
+    m_exitRequested = true;
 }
 
-/* Requests the ending step (behaviour from its body). */
-extern "C" void fn_80178778(StageManager *manager) {
-    manager->field_0x08 = 3;
+void StageManager::RequestFinalize() {
+    m_state = STATE_FINALIZE;
 }
 
-/* Runs the current step: starts the stage (steps 0 and 1, moving to 2 once loading has started),
- * runs it (2) or ends it (3, returning the action manager's end mode) (behaviour from its body). */
+/* Starts the stage, runs it and ends it. Returns EndMode::Running until the stage has ended, and
+ * then the end mode that the action manager holds. */
 StageBase::EndMode::Id StageManager::Update() {
-    switch (field_0x08) {
-    case 0:
+    switch (m_state) {
+    case STATE_INITIALIZE:
         if (stageInitialize()) {
-            field_0x08 = 2;
+            m_state = STATE_RUN;
             TPauseManager::Instance()->Enable();
             StageActionManager::Instance()->ChangeEntry(StageAction::Init, false);
         } else {
-            field_0x08 = 1;
+            m_state = STATE_START_LOADING;
         }
         break;
-    case 1:
-        if (fn_80177FC8()) {
-            field_0x08 = 2;
+    case STATE_START_LOADING:
+        if (StartLoading()) {
+            m_state = STATE_RUN;
             TPauseManager::Instance()->Enable();
             StageActionManager::Instance()->ChangeEntry(StageAction::Init, false);
         }
         break;
-    case 2:
-        fn_80177D88();
+    case STATE_RUN:
+        UpdateStage();
         break;
-    case 3:
+    case STATE_FINALIZE:
         stageFinalize();
         return StageActionManager::Instance()->m_endMode;
     }
     return StageBase::EndMode::Running;
 }
 
-/* The second start step of Update: creates the stage's tasks, sets up its systems, the stage
- * message data and the fog, then starts loading the stage data like fn_80177FC8 (behaviour from its
- * body). Returns whether loading started. */
+/* Creates the stage's tasks, sets up its systems, its messages and its fog, runs the stage's own
+ * start function and starts to load the stage's data. Returns whether the loading has started. */
 bool StageManager::stageInitialize() {
     StageStatus::Instance()->Reset(true);
 
@@ -185,7 +180,7 @@ bool StageManager::stageInitialize() {
     if (UnkManager_80178678::Instance()->HasPreStageEvent()) {
         g_gameState.currentStage.isStartEventPending = true;
     }
-    if (!field_0x29 && !g_gameState.sequence.isFlashback &&
+    if (!m_isEventOnly && !g_gameState.sequence.isFlashback &&
         !(UnkObject_800B74B4::Instance()->FindRecord(-1)->field_0x8 & 4)) {
         fn_801D3980(setParent, g_gameState.currentStage.GetStageId());
     }
@@ -220,21 +215,21 @@ bool StageManager::stageInitialize() {
     MissionManager::Instance()->Initialize(stageParent, g_gameState.currentStage.GetStageIndex());
     CreatePlayerPostManager(stageParent);
     TaskManager::Instance()->GetTaskRoot(TaskRoot::Scene);
-    field_0x14 = 0;
+    m_isInitialized = false;
 
     AudioManager::Instance()->SetStageSE(g_gameState.currentStage.GetStageIndex(),
                                          g_gameState.currentStage.GetStageId(),
                                          g_gameState.sequence.keepBgm);
-    if (field_0x29 || g_gameState.sequence.isFlashback) {
+    if (m_isEventOnly || g_gameState.sequence.isFlashback) {
         AudioManager::Instance()->SetMute();
     }
 
     char stageName[32];
     sprintf(stageName, "stg%04d", g_gameState.currentStage.GetStageId());
-    field_0x20 = boost::shared_ptr<TMessageDisp>(new TMessageDisp(stageName, true));
-    UnkManager_80109D64::Instance()->Open(boost::weak_ptr<TMessageDisp>(field_0x20));
+    m_messageDisp = boost::shared_ptr<TMessageDisp>(new TMessageDisp(stageName, true));
+    UnkManager_80109D64::Instance()->Open(boost::weak_ptr<TMessageDisp>(m_messageDisp));
     Singleton<SaveMessageManager, CreateStatic<SaveMessageManager> >::Instance()->SetMessageDisp(
-        boost::weak_ptr<TMessageDisp>(field_0x20));
+        boost::weak_ptr<TMessageDisp>(m_messageDisp));
 
     SetManager::Instance()->Load(g_gameState.currentStage.GetStageId(),
                                  g_gameState.currentStage.GetStageIndex());
@@ -243,7 +238,7 @@ bool StageManager::stageInitialize() {
     Singleton<UnkFollowerManager_80099954, CreateStatic<UnkFollowerManager_80099954> >::Instance()
         ->InitStage(g_gameState.currentStage.GetStageId());
     UnkObject_801723E0::Instance();
-    fn_801773E4();
+    LoadLights();
     Vibration::Manager::Instance()->Start();
     UnkObject_801723E0::Instance()->Initialize();
     fn_800C03AC();
@@ -254,10 +249,11 @@ bool StageManager::stageInitialize() {
         record->m_initialize();
     }
     SetStageCollisionEffect();
-    field_0x18 = boost::shared_ptr<TFogSet>(
+    m_fogSet = boost::shared_ptr<TFogSet>(
         new TFogSet(RenderLevelManager::Instance()->GetLevel(RenderLevel_Opeq), 0));
-    // The same load start as fn_80177FC8, written out here: the original repeats the body.
-    if (fn_801774B4(true)) {
+    /* The body of StartLoading, written out here in the original too: with a call of the function
+     * the compiler does not expand it. */
+    if (LoadStageData(true)) {
         g_gameState.frameTime.ResetTimeScales();
         g_gameState.clock.ResetStageTime();
         return true;
@@ -265,11 +261,11 @@ bool StageManager::stageInitialize() {
     return false;
 }
 
-/* The first start step of Update: starts loading the stage data in the background and, once it has
- * started, resets the game speed values and the stage clock (behaviour from its body). Returns
- * whether loading started. */
-bool StageManager::fn_80177FC8() {
-    if (fn_801774B4(true)) {
+/* Starts to load the stage's data in the background and, when that has started, resets the time
+ * scales and the stage's clock. Returns whether it has started; Update tries it again in the next
+ * frame until it has. */
+bool StageManager::StartLoading() {
+    if (LoadStageData(true)) {
         g_gameState.frameTime.ResetTimeScales();
         g_gameState.clock.ResetStageTime();
         return true;
@@ -277,9 +273,8 @@ bool StageManager::fn_80177FC8() {
     return false;
 }
 
-/* The ending step of Update: runs the current stage record's end callback, shuts down the stage's
- * systems, releases the stage data and the stage archive and resets the action manager (behaviour
- * from its body). Always returns true. */
+/* Runs the stage's own end function, shuts down the stage's systems, releases its data and its
+ * archive and removes the running action. Always returns true. */
 bool StageManager::stageFinalize() {
     const UnkRecord_80176C3C *record =
         UnkObject_800B74B4::Instance()->FindRecord(g_gameState.currentStage.GetStageId());
@@ -307,11 +302,11 @@ bool StageManager::stageFinalize() {
     EnemyManager::Instance()->Finalize();
     SetManager::Instance()->Unload();
     CharaColliManagerSingleton::Instance()->Finalize();
-    fn_80177494();
-    fn_801773AC();
+    ReleaseStageData();
+    ReleaseLights();
     Vibration::Manager::Instance()->Reset();
     MotionResourceReleaseAllInstances();
-    field_0x14 = 0;
+    m_isInitialized = false;
     if (s_stageArchive != 0) {
         delete s_stageArchive;
         s_stageArchive = 0;
@@ -320,9 +315,9 @@ bool StageManager::stageFinalize() {
     return true;
 }
 
-/* During an early exit, request StageAction::End in the actions StageAction::Play to
- * StageAction::Goal and StageAction::TryAgain to StageAction::Result2P. */
-bool StageManager::fn_80177D88() {
+/* Updates the running action. When an early exit is requested, it also requests StageAction::End as
+ * soon as one of the actions below runs. Always returns true. */
+bool StageManager::UpdateStage() {
     StageActionManager::Instance()->Update();
     if (m_exitRequested) {
         switch (StageActionManager::Instance()->m_actionId) {
@@ -342,92 +337,88 @@ bool StageManager::fn_80177D88() {
 }
 
 /* Matching workaround: stands in for a function that the linker removed. The file has the first
- * copy of the keyboard manager's accessor (USA (GUPE8P) 0x80177D1C, between fn_80177D14 and
- * fn_80177D88) and of the object that it creates (0x80580290), but nothing in the file calls the
+ * copy of the keyboard manager's accessor (USA (GUPE8P) 0x80177D1C, between GetStageManager and
+ * UpdateStage) and of the object that it creates (0x80580290), but nothing in the file calls the
  * accessor: its callers are in later files. The PS2 release has neither the function nor the
  * accessor there. Revisit if a build that keeps the function turns up. */
 Fn8040D608Object *UnkDeadStripped_80177D1C() {
     return fn_80177D1C()->GetEntry(0);
 }
 
-extern "C" StageManager *fn_80177D14(void) {
+StageManager *GetStageManager() {
     return s_currentStage;
 }
 
-extern "C" u8 fn_80177CF8(void) {
+bool IsStageInitialized() {
     if (s_currentStage != 0) {
-        return s_currentStage->field_0x14;
+        return s_currentStage->m_isInitialized;
     }
-    return 0;
+    return false;
 }
 
-/* Returns whether there is a current StageManager whose stage archive is loaded (behaviour from
- * its body). */
-extern "C" bool fn_80177CB8(void) {
+bool IsStageDataLoaded() {
     if (s_currentStage != 0 && s_stageArchive != 0) {
         return s_stageArchive->Exist();
     }
     return false;
 }
 
-extern "C" boost::shared_ptr<TMessageDisp> fn_80177C80(void) {
+boost::shared_ptr<TMessageDisp> GetStageMessageDisp() {
     if (s_currentStage != 0) {
-        return s_currentStage->field_0x20;
+        return s_currentStage->m_messageDisp;
     }
     return boost::shared_ptr<TMessageDisp>();
 }
 
-/* Loads the message data called name, or the current stage's "stgNNNN" data when name is null,
- * into the current StageManager, starts showing it and returns it. Requires a current stage. */
-extern "C" boost::shared_ptr<TMessageDisp> fn_8017792C(const char *name) {
+boost::shared_ptr<TMessageDisp> LoadStageMessageDisp(const char *name) {
     if (s_currentStage != 0) {
         UnkManager_80109D64::Instance()->Close();
-        s_currentStage->field_0x20.reset();
+        s_currentStage->m_messageDisp.reset();
         if (name != 0) {
-            s_currentStage->field_0x20 =
+            s_currentStage->m_messageDisp =
                 boost::shared_ptr<TMessageDisp>(new TMessageDisp(name, true));
         } else {
             char stageName[32];
 
             sprintf(stageName, "stg%04d", g_gameState.currentStage.GetStageId());
-            s_currentStage->field_0x20 =
+            s_currentStage->m_messageDisp =
                 boost::shared_ptr<TMessageDisp>(new TMessageDisp(stageName, true));
         }
         UnkManager_80109D64::Instance()->Open(
-            boost::weak_ptr<TMessageDisp>(s_currentStage->field_0x20));
+            boost::weak_ptr<TMessageDisp>(s_currentStage->m_messageDisp));
         Sonicteam::System::Singleton<
             SaveMessageManager, Sonicteam::System::CreateStatic<SaveMessageManager> >::Instance()
-            ->SetMessageDisp(boost::weak_ptr<TMessageDisp>(s_currentStage->field_0x20));
-        return s_currentStage->field_0x20;
+            ->SetMessageDisp(boost::weak_ptr<TMessageDisp>(s_currentStage->m_messageDisp));
+        return s_currentStage->m_messageDisp;
     }
-    //! @bug Without a current StageManager this still resets and returns the shared pointer at
-    //! 0x20 of the null pointer.
-    s_currentStage->field_0x20.reset();
+    //! @bug Without a running stage this still resets and returns the m_messageDisp of the null
+    //! pointer.
+    s_currentStage->m_messageDisp.reset();
     Sonicteam::System::Singleton<SaveMessageManager,
                                  Sonicteam::System::CreateStatic<SaveMessageManager> >::Instance()
         ->ClearMessageDisp();
-    return s_currentStage->field_0x20;
+    return s_currentStage->m_messageDisp;
 }
 
-/* Ends the message the current stage shows and releases the stage's message data (behaviour from
- * its body). */
-extern "C" void fn_8017786C(void) {
+void ReleaseStageMessageDisp() {
     StageManager *manager = s_currentStage;
 
     UnkManager_80109D64::Instance()->Close();
-    if (manager->field_0x20) {
-        manager->field_0x20.reset();
+    if (manager->m_messageDisp) {
+        manager->m_messageDisp.reset();
     }
 }
 
-extern "C" bool fn_80177860(const UnkPathFilterRecord_8001CDA0 *record) {
+/* Whether the path is one of those that stage 403 has a second time, mirrored: flag 0x400000 of the
+ * path (name inferred from this use). */
+static bool IsMirroredPath(const UnkPathFilterRecord_8001CDA0 *record) {
     return (record->field_0x0 >> 22) & 1;
 }
 
-/* Called when the stage's PATH.PTP data has been read: wraps it in a table and passes its paths
- * to the collision manager; stage 403 also places them along the x axis (behaviour from its
- * body; the meaning of stage 403 is not known). */
-extern "C" void fn_8017777C(int size, void *arg) {
+/* Called when the stage's PATH.PTP has been read: makes the table over the data and gives the paths
+ * to the path manager. Stage 403 gets the paths that IsMirroredPath accepts a second time, mirrored
+ * in the plane x = 0 (name inferred). */
+static void PathDataCallback(int size, void *arg) {
     SonicteamUSA::System::UnkPathPoints_80016AAC **paths;
 
     s_pathTable = new UnkTable_8040E61C(s_pathData);
@@ -437,15 +428,15 @@ extern "C" void fn_8017777C(int size, void *arg) {
         Plane mirror(g_zeroVector, Vector3(1.0f, 0.0f, 0.0f));
 
         UnkPathManager_8001B494::Instance()->LoadTransformedPaths(
-            paths, &g_zeroVector, g_zeroRotation, ROTATE_ORDER_XYZ, 0, mirror, fn_80177860, 0);
+            paths, &g_zeroVector, g_zeroRotation, ROTATE_ORDER_XYZ, 0, mirror, IsMirroredPath, 0);
     }
 }
 
-/* Called when the stage archive is loaded: loads the path data (PATH.PTP) in the background when
- * the manager's byte at 0x28 is set, and creates the block manager from each .BDT entry and
- * registers each .ADB entry (texture change data) with TTextureChangeManager (behaviour from its
- * body). */
-extern "C" void fn_801775B0(void *manager) {
+/* Called when the stage's archive has been read; the name is the text that it prints first ("stage
+ * data callback"). Loads the paths (PATH.PTP) in the background when m_loadsPathData is set,
+ * creates the block manager from each .BDT entry and registers each .ADB entry (texture changes)
+ * with TTextureChangeManager. */
+static void StageDataCallback(void *manager) {
     OneFileHeader *header;
 
     printf("ステージデータコールバック\n");
@@ -461,11 +452,11 @@ extern "C" void fn_801775B0(void *manager) {
         OneFileEntry *entry = &entries[index];
 
         if (strcmp(entry->name, "PATH.PTP") == 0) {
-            if (static_cast<StageManager *>(manager)->field_0x28) {
+            if (static_cast<StageManager *>(manager)->m_loadsPathData) {
                 printf("パスPATH.PTPの読み込み\n");
                 s_pathData = AllocateMemory(entry->size, HEAP_ETC);
                 if (s_pathData != 0) {
-                    s_stageArchive->OpenData(index, s_pathData, fn_8017777C, 0);
+                    s_stageArchive->OpenData(index, s_pathData, PathDataCallback, 0);
                 }
                 printf("パスPATH.PTPの読み込み完了\n");
             }
@@ -486,11 +477,11 @@ extern "C" void fn_801775B0(void *manager) {
     }
 }
 
-/* Opens the current stage's data archive, stgNNNN/stgNNNN_dat.one. With background set the read
- * is queued and fn_801775B0 runs when it finishes; the result is whether it was queued. Otherwise
- * the archive is read at once, fn_801775B0 runs and the result is true. It is false when the
- * archive object cannot be allocated (behaviour from its body). */
-bool StageManager::fn_801774B4(bool background) {
+/* Opens the stage's archive, stgNNNN/stgNNNN_dat.one. With background set the read is queued and
+ * StageDataCallback runs when it has finished; the result is whether it was queued. Otherwise the
+ * archive is read at once, StageDataCallback runs and the result is true. It is false when the
+ * archive object cannot be allocated. */
+bool StageManager::LoadStageData(bool background) {
     char path[24];
 
     s_pathData = 0;
@@ -504,21 +495,20 @@ bool StageManager::fn_801774B4(bool background) {
     }
     if (background) {
         printf("%s を裏読み開始\n", path);
-        return s_stageArchive->LoadOneFileAsync(path, fn_801775B0, this, 0, 0);
+        return s_stageArchive->LoadOneFileAsync(path, StageDataCallback, this, 0, 0);
     }
     printf("%s を完了読み開始\n", path);
     s_stageArchive->LoadOneFile(path);
-    fn_801775B0(this);
+    StageDataCallback(this);
     return true;
 }
 
-/* Forwards to fn_8017743C. */
-void StageManager::fn_80177494() {
-    fn_8017743C(this);
+void StageManager::ReleaseStageData() {
+    ReleasePathData();
 }
 
-/* Releases the stage's collision data, table and file (behaviour from its body). */
-extern "C" void fn_8017743C(StageManager *manager) {
+/* Removes the stage's paths from the path manager and frees their data. */
+void StageManager::ReleasePathData() {
     UnkPathManager_8001B494::Instance()->Clear();
     if (s_pathTable != 0) {
         delete s_pathTable;
@@ -530,15 +520,13 @@ extern "C" void fn_8017743C(StageManager *manager) {
     }
 }
 
-/* Loads the lights of the current stage (behaviour from its body). */
-void StageManager::fn_801773E4() {
+void StageManager::LoadLights() {
     CLIGHT::Instance()->m_appliedNum = -1;
     CLIGHT::Instance()->InitRegTable();
     CLIGHT::Instance()->LoadStageLights(g_gameState.currentStage.GetStageId());
     CLIGHT::Instance()->CreateRegularLight();
 }
 
-/* Destroys the scene's lights (behaviour from its body). */
-void StageManager::fn_801773AC() {
+void StageManager::ReleaseLights() {
     CLIGHT::Instance()->DestroyAllLight();
 }

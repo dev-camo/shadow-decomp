@@ -113,13 +113,4 @@ CHECK_OFFSETOF(TMessageDisp, m_fontHeight, 0x64);
 CHECK_OFFSETOF(TMessageDisp, m_alignment, 0x70);
 CHECK_SIZEOF(TMessageDisp, 0x74);
 
-extern "C" {
-/* Loads the message data called name, or the current stage's "stgNNNN" data when name is null,
- * into the current StageManager, starts showing it and returns it (USA 0x8017792C). */
-boost::shared_ptr<TMessageDisp> fn_8017792C(const char *name);
-/* Returns a copy of the current StageManager's message data, or an empty pointer when there is
- * no current StageManager (USA 0x80177C80). */
-boost::shared_ptr<TMessageDisp> fn_80177C80(void);
-}
-
 #endif

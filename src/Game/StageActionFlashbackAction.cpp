@@ -63,7 +63,7 @@ void FlashbackAction::Update() {
         }
         break;
     case 1:
-        if (fn_80177CB8()) {
+        if (IsStageDataLoaded()) {
             UnkObject_801723E0::Instance()->StartEvent(m_entry->eventId);
             g_stageSequenceArgs.m_flashbackQueue.Pop();
             m_state = 0;

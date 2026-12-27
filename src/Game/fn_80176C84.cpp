@@ -8,6 +8,7 @@
 #include "Game/NowLoading.h"
 #include "Game/GameState.h"
 #include "Game/StageActionManager.h"
+#include "Game/StageManager.h"
 #include "Game/StageStatus.h"
 /* Matching workaround: nothing in this file uses the next two headers. The first copies of the
  * instance pointers of UnkManager_80178678 and UnkObject_80208D4C (USA (GUPE8P) 0x805EF310 and
@@ -85,9 +86,9 @@ void TStageInitalizeTask::Update(float dt) {
     if (m_pendingMask == 0) {
         m_waitFrames++;
         if (m_waitFrames >= 3) {
-            StageManager *stageMgr = fn_80177D14();
+            StageManager *stageMgr = GetStageManager();
             if (stageMgr != 0) {
-                stageMgr->field_0x14 = 1;
+                stageMgr->m_isInitialized = true;
                 NowLoading::Hide();
                 PlayerManager::Instance()->HidePlayers();
                 PlayerManager::Instance()->ShowPlayers();
@@ -146,7 +147,7 @@ bool TStageInitalizeTask::fn_80176FE8(bool spawnPlayers) {
 
 extern "C" void fn_80176E84(bool useOffset) {
     StageStatus *stageStatus = StageStatus::Instance();
-    if (fn_80177D14()->field_0x29 != 0 || g_gameState.sequence.isFlashback) {
+    if (GetStageManager()->m_isEventOnly || g_gameState.sequence.isFlashback) {
         Vector3 pos(-100000.0f, -100000.0f, -100000.0f);
         WarpPlayer(g_player1Id, pos, stageStatus->m_savePoints.GetCurrentRotation(g_player1Id));
     } else if (useOffset == true) {

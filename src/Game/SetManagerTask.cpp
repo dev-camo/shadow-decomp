@@ -16,7 +16,7 @@
 #include "Game/SetManager.h"
 #include "Game/ResourceManager.h"
 #include "Game/SetFileName.h"
-#include "Game/fn_80177CF8.h"
+#include "Game/StageManager.h"
 #include "Game/Geometry.h"
 
 SetManager::SetManager() {
@@ -102,7 +102,7 @@ void SetManager::Continue() {
 }
 
 void SetManager::Update(float dt) {
-    if (m_enabled != 0 && m_dataControl != 0 && fn_80177CF8() &&
+    if (m_enabled != 0 && m_dataControl != 0 && IsStageInitialized() &&
         ResourceManager::Instance()->m_loadingCount == 0) {
         if (g_gameState.currentStage.isTwoPlayer) {
             const Vector3 &position0 = UnkManager_80009548::Instance()->GetStart(0);
