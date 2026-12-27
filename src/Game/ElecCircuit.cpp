@@ -1,7 +1,8 @@
-/* ElecCircuit (class name from RTTI): a gadget of the electric circuit puzzle that shows the
- * CIRCUIT.BIN model. File name inferred from the class. Method names marked "(name inferred)" are
- * not original. Definitions are in reverse address order (deferred inlining emits functions
- * last-defined first). */
+/* ElecCircuit (class name from RTTI): a door that opens once the switch of its com id is on
+ * (behaviour inferred). CIRCUIT.BIN has the closed door as model 0 ("circuit", with the collision
+ * "col") and the one that opens with a motion of its own as model 1 ("circuit2"). File name
+ * inferred from the class. Method names marked "(name inferred)" are not original. Definitions are
+ * in reverse address order (deferred inlining emits functions last-defined first). */
 #include "Game/Gadget.h"
 #include "Game/GadgetCharInfo.h"
 #include "Game/GadgetModelInfo.h"
@@ -13,6 +14,10 @@
 
 class ElecCircuit : public Gadget {
   public:
+    /* m_state values (names inferred from UpdateBody, ResetFromOwner and the models). Nothing
+     * stores STATE_UNUSED_2, but the original switch has a case for it. */
+    enum State { STATE_START = 0, STATE_CLOSED = 1, STATE_UNUSED_2 = 2, STATE_OPEN = 3 };
+
     ElecCircuit(Task *parent, SetAdapter *owner);
     virtual ~ElecCircuit();
     virtual void UpdateBody(float dt);
@@ -34,8 +39,8 @@ class ElecCircuit : public Gadget {
 
     /* 0x30 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
     /* 0x38 */ GadgetModelInfo *m_model;
-    /* 0x3C */ u8 m_comId;  /* the owner's com id (SetAdapter::GetComId) */
-    /* 0x40 */ s32 m_state; /* 0 new, 1 after a reset from the owner, 3 switched (inferred) */
+    /* 0x3C */ u8 m_comId; /* the owner's com id (SetAdapter::GetComId) */
+    /* 0x40 */ State m_state;
     /* 0x44 */ u32 field_0x44;
 };
 CHECK_SIZEOF(ElecCircuit, 0x48);
@@ -50,7 +55,7 @@ ElecCircuit::ElecCircuit(Task *parent, SetAdapter *owner) : Gadget(parent, owner
     m_model->CreateModel(0, 0);
     m_model->EnableCollisionSetting("col", m_charInfo);
     CopyFromOwner(m_owner);
-    m_state = 0;
+    m_state = STATE_START;
     UpdateModelMatrix();
 }
 
@@ -67,20 +72,20 @@ void ElecCircuit::UpdateBody(float dt) {
     }
 
     switch (m_state) {
-    case 0:
+    case STATE_START:
         if (SwitchManager::Instance()->GetState(m_comId) == 1) {
-            m_state = 3;
+            m_state = STATE_OPEN;
             m_model->DisableAllCollisionSettings();
             m_model->ReleaseAllMotions();
             m_model->DeleteAllModels();
             m_model->CreateModel(1, 0);
         } else {
-            m_state = 1;
+            m_state = STATE_CLOSED;
         }
         break;
-    case 1:
+    case STATE_CLOSED:
         if (SwitchManager::Instance()->GetState(m_comId) == 1) {
-            m_state = 3;
+            m_state = STATE_OPEN;
             m_model->DisableAllCollisionSettings();
             m_model->DeleteAllModels();
             m_model->CreateModel(1, 0);
@@ -88,8 +93,7 @@ void ElecCircuit::UpdateBody(float dt) {
             m_model->RequestMotion(0);
         }
         break;
-    case 2:
-        /* Nothing in this file stores 2, but the original switch emits a case for it. */
+    case STATE_UNUSED_2:
         break;
     }
 
@@ -98,7 +102,7 @@ void ElecCircuit::UpdateBody(float dt) {
 
 void ElecCircuit::ResetFromOwner(SetAdapter *owner) {
     CopyFromOwner(owner);
-    m_state = 1;
+    m_state = STATE_CLOSED;
     UpdateModelMatrix();
     if (m_model != 0) {
         m_model->UpdateMotion();

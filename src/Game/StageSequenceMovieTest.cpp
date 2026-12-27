@@ -24,6 +24,9 @@ namespace MovieTest {
 
 class phaseImpl {
   public:
+    /* m_state values (names inferred from Update and Draw). */
+    enum State { STATE_MENU = 0, STATE_PLAYING = 1 };
+
     phaseImpl();
     ~phaseImpl();
     void CollectMovieFiles();
@@ -40,7 +43,7 @@ class phaseImpl {
     /* 0x310 */ s32 m_movieCount;                           /* name inferred */
     /* 0x314 */ s32 m_selectedIndex;                        /* name inferred */
     /* 0x318 */ bool m_isFinished;                          /* name inferred */
-    /* 0x31C */ s32 m_state;                                /* name inferred; 0=menu, 1=playing */
+    /* 0x31C */ State m_state;                              /* name inferred */
 };
 CHECK_SIZEOF(phaseImpl, 0x320);
 
@@ -76,7 +79,7 @@ inline bool IsPadDown(u32 bits) {
 
 } // namespace
 
-phaseImpl::phaseImpl() : m_isFinished(false), m_state(0) {
+phaseImpl::phaseImpl() : m_isFinished(false), m_state(STATE_MENU) {
     CollectMovieFiles();
     m_layer = CreateRender(RenderLevelManager::Instance()->GetLevel(RenderLevel_Gindows));
     m_layer->m_drawCallback =
@@ -92,7 +95,7 @@ bool phaseImpl::Update() {
     }
 
     switch (m_state) {
-    case 0:
+    case STATE_MENU:
         if (IsPadUp(UnkObjectSingleton_80051734::Instance()->m_states[0].pressed)) {
             m_selectedIndex--;
             if (m_selectedIndex < 0) {
@@ -107,14 +110,14 @@ bool phaseImpl::Update() {
                    0x400) {
             m_stage = boost::shared_ptr<StageBase::Base>(
                 new StageMovie(m_movieNames[m_selectedIndex].c_str()));
-            m_state = 1;
+            m_state = STATE_PLAYING;
         }
         return true;
 
-    case 1:
+    case STATE_PLAYING:
         if (m_stage->Update() != StageBase::EndMode::Running) {
             m_stage.reset();
-            m_state = 0;
+            m_state = STATE_MENU;
         }
         return true;
     }
@@ -124,7 +127,7 @@ bool phaseImpl::Update() {
 
 void phaseImpl::Draw(RednerDrawArgs & /* args */) {
     switch (m_state) {
-    case 0:
+    case STATE_MENU:
         for (int i = 0; i < m_movieCount; i++) {
             char buf[64];
             if (i == m_selectedIndex) {
@@ -136,7 +139,7 @@ void phaseImpl::Draw(RednerDrawArgs & /* args */) {
         }
         break;
 
-    case 1:
+    case STATE_PLAYING:
         if (lbl_805EE0B0 != 0) {
             TMovieManager *mgr = lbl_805EE0B0;
             DrawMovieStat("frmid", mgr->m_frame.frmid, -13);

@@ -66,13 +66,6 @@ CHECK_SIZEOF(EventArgs, 0xC);
 /* The screen (see SavePointSelect.h). It keeps one CSD project per icon and draws them through its
  * own render layer. Member names are inferred.
  *
- * The flags in m_flags:
- * - 0: the player has chosen another save point and the closing motion has ended.
- * - 1: the player has cancelled and the closing motion has ended, or saving became blocked
- *   while the screen was closing (UpdateClosing sets it at once then).
- * - 2: the player has confirmed another save point (the closing motion runs).
- * - 3: the player has cancelled (the closing motion runs).
- *
  * How it must be used (from what the functions check and what they do not):
  * - count must be at most 8: the constructor fills that many entries and icon projects without a
  *   check, and at least one entry must be enabled, or the loops that skip disabled entries never
@@ -87,6 +80,27 @@ CHECK_SIZEOF(EventArgs, 0xC);
  *   destroyed. */
 class SavePointSelectImpl {
   public:
+    /* m_state values (names inferred from Update, UpdateInput and UpdateClosing). */
+    enum State {
+        STATE_DELAY_0 = 0, /* first warm-up update before reading input */
+        STATE_DELAY_1 = 1, /* second warm-up update before reading input */
+        STATE_INPUT = 2,
+        STATE_CLOSING = 3
+    };
+
+    /* m_flags bits (names inferred from IsSelected, IsCancelled, UpdateInput and UpdateClosing). */
+    enum Flag {
+        /* Set once the player confirmed another save point and the closing motion has ended. */
+        FLAG_SELECTED = 0,
+        /* Set once the player cancelled and the closing motion has ended, or saving became blocked
+         * while closing (UpdateClosing sets it at once then). */
+        FLAG_CANCELLED = 1,
+        /* Set when the player confirms another save point (the closing motion runs). */
+        FLAG_CONFIRM_PENDING = 2,
+        /* Set when the player cancels or saving becomes blocked (the closing motion runs). */
+        FLAG_CANCEL_PENDING = 3
+    };
+
     /* An icon of the screen: the save point's id and whether it may be chosen (the player has saved
      * there, or it is the current one). */
     struct Entry {
@@ -115,22 +129,22 @@ class SavePointSelectImpl {
         return m_entries[m_selection].m_id;
     }
     bool IsSelected() const {
-        return m_flags.Test(0);
+        return m_flags.Test(FLAG_SELECTED);
     }
     bool IsCancelled() const {
-        return m_flags.Test(1);
+        return m_flags.Test(FLAG_CANCELLED);
     }
 
     /* 0x00 */ boost::shared_ptr<Render> m_layer;
     /* 0x08 */ CProject *m_box;
     /* 0x0C */ CProject *m_icons[8];
     /* 0x2C */ CProject *m_shadow;
-    /* 0x30 */ s32 m_state;
+    /* 0x30 */ State m_state;
     /* 0x34 */ s32 m_selection;
     /* 0x38 */ s32 m_count;
     /* 0x3C */ s32 m_currentSavePoint;
     /* 0x40 */ Entry m_entries[8];
-    /* 0x80 */ BitSet32 m_flags;
+    /* 0x80 */ BitSet32 m_flags; /* Flag bits */
 
   private:
     void UpdateInput(float dt);
@@ -156,7 +170,7 @@ class SavePointSelectImpl {
 CHECK_SIZEOF(SavePointSelectImpl, 0x84);
 
 SavePointSelectImpl::SavePointSelectImpl(int count, int currentSavePoint) {
-    m_state = 0;
+    m_state = STATE_DELAY_0;
     m_selection = 0;
     m_count = count;
     m_currentSavePoint = currentSavePoint;
@@ -293,16 +307,16 @@ void SavePointSelectImpl::Update(float dt) {
     }
 
     switch (m_state) {
-    case 0:
-        m_state = 1;
+    case STATE_DELAY_0:
+        m_state = STATE_DELAY_1;
         break;
-    case 1:
-        m_state = 2;
+    case STATE_DELAY_1:
+        m_state = STATE_INPUT;
         break;
-    case 2:
+    case STATE_INPUT:
         UpdateInput(dt);
         break;
-    case 3:
+    case STATE_CLOSING:
         UpdateClosing(dt);
         break;
     }
@@ -311,20 +325,20 @@ void SavePointSelectImpl::Update(float dt) {
 /* Reads the buttons: A on another save point confirms it, A on the current one or B cancels, and
  * the left and right buttons (sets 5 and 6 of IsButtonSetTriggered; meaning inferred) move the
  * selection over the enabled entries. Once confirmed or cancelled (or once saving is blocked),
- * every icon plays its closing motion and the screen goes to state 3. */
+ * every icon plays its closing motion and the screen goes to STATE_CLOSING. */
 void SavePointSelectImpl::UpdateInput(float dt) {
     int previous = m_selection;
 
     if (IsButtonSetTriggered(1, 4)) {
         if (m_entries[m_selection].m_id == m_currentSavePoint) {
-            m_flags.Set(3);
+            m_flags.Set(FLAG_CANCEL_PENDING);
             AudioManager::Instance()->Play(0xE004, 0, 0);
         } else {
-            m_flags.Set(2);
+            m_flags.Set(FLAG_CONFIRM_PENDING);
             AudioManager::Instance()->Play(0xE003, 0, 0);
         }
     } else if (IsButtonSetTriggered(2, 4)) {
-        m_flags.Set(3);
+        m_flags.Set(FLAG_CANCEL_PENDING);
         AudioManager::Instance()->Play(0xE004, 0, 0);
     } else if (IsButtonSetTriggered(6, 4)) {
         m_selection++;
@@ -357,10 +371,10 @@ void SavePointSelectImpl::UpdateInput(float dt) {
     }
 
     if (IsSaveBlocked()) {
-        m_flags.Set(3);
+        m_flags.Set(FLAG_CANCEL_PENDING);
     }
 
-    if (m_flags.Test(2) || m_flags.Test(3)) {
+    if (m_flags.Test(FLAG_CONFIRM_PENDING) || m_flags.Test(FLAG_CANCEL_PENDING)) {
         if (m_shadow != 0) {
             m_shadow->RemoveAllScenes();
             delete m_shadow;
@@ -380,24 +394,24 @@ void SavePointSelectImpl::UpdateInput(float dt) {
             RCPtr<CScene> scene = m_box->CreateScene(s_boxScene, 1, 0);
             scene->SetEndRepeatType(Chao::CSD::MOTION_REPEAT_ONCE);
         }
-        m_state = 3;
+        m_state = STATE_CLOSING;
     }
 }
 
-/* Waits for the frame's closing motion to end, then sets flag 0 (confirmed) or 1 (cancelled).
- * When saving becomes blocked it sets flag 1 at once. */
+/* Waits for the frame's closing motion to end, then sets FLAG_SELECTED or FLAG_CANCELLED. When
+ * saving becomes blocked it sets FLAG_CANCELLED at once. */
 void SavePointSelectImpl::UpdateClosing(float dt) {
     if (IsSaveBlocked()) {
-        m_flags.Set(1);
+        m_flags.Set(FLAG_CANCELLED);
         return;
     }
     if (m_box != 0) {
         RCPtr<CScene> scene = m_box->GetScene(s_boxScene);
         if (scene->IsPaused()) {
-            if (m_flags.Test(2)) {
-                m_flags.Set(0);
-            } else if (m_flags.Test(3)) {
-                m_flags.Set(1);
+            if (m_flags.Test(FLAG_CONFIRM_PENDING)) {
+                m_flags.Set(FLAG_SELECTED);
+            } else if (m_flags.Test(FLAG_CANCEL_PENDING)) {
+                m_flags.Set(FLAG_CANCELLED);
             }
         }
     }

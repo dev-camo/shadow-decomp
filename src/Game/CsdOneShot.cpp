@@ -22,6 +22,16 @@
  * once playback finishes or m_stop is set. Method and member names are inferred. */
 class CsdOneShot : public Task {
   public:
+    /* m_state values (names inferred from Update, OnDraw, StartLoad and OnLoadComplete). Nothing
+     * stores STATE_UNUSED_0 or STATE_UNUSED_1. */
+    enum State {
+        STATE_UNUSED_0 = 0,
+        STATE_UNUSED_1 = 1,
+        STATE_LOADING = 2,
+        STATE_PLAYING = 3,
+        STATE_LOAD_FAILED = 4
+    };
+
     /* Constructs the task under parent, creates a draw layer on
      * RenderLevelManager::Instance()->GetLevel(RenderLevel_Sprite) (requires
      * RenderLevelManager::Instance() and the returned layer non-null), binds a raw `this` draw
@@ -36,37 +46,39 @@ class CsdOneShot : public Task {
      * dispatch once teardown starts or after the task is destroyed.
      *
      * Async-load ordering and rejection: StartLoad() fills a file-scope FileRequest with raw `this`
-     * in userData and calls the file manager's LoadAsync before setting m_state = 2 and calling
-     * InitManager::Register (requires TCsdSystem::Instance() and FileManager::Instance() non-null).
-     * LoadAsync copies the request into its queue, so the shared request must stay undisturbed
-     * through that copy; OnLoadComplete must dispatch only after StartLoad() finishes (otherwise
-     * m_state = 2 and InitManager::Register would overwrite the callback's state and unregister),
-     * and the task must remain live until OnLoadComplete returns. If LoadAsync rejects the request,
-     * StartLoad() still sets m_state = 2 and attempts registration (unlike a delivered buffer that
-     * fails TPjsCsd::fn_8003E750, which enters state 4, frees request->data, and unregisters). */
+     * in userData and calls the file manager's LoadAsync before setting m_state to STATE_LOADING
+     * and calling InitManager::Register (requires TCsdSystem::Instance() and
+     * FileManager::Instance() non-null). LoadAsync copies the request into its queue, so the shared
+     * request must stay undisturbed through that copy; OnLoadComplete must dispatch only after
+     * StartLoad() finishes (otherwise STATE_LOADING and InitManager::Register would overwrite the
+     * callback's state and unregister), and the task must remain live until OnLoadComplete returns.
+     * If LoadAsync rejects the request, StartLoad() still sets m_state to STATE_LOADING and
+     * attempts registration (unlike a delivered buffer that fails TPjsCsd::fn_8003E750, which
+     * enters STATE_LOAD_FAILED, frees request->data, and unregisters). */
     CsdOneShot(Task *parent, const char *fileName, const char *sceneName, const char *motionName);
     virtual ~CsdOneShot();
 
-    /* State 3 (playing): finishes the task when m_stop is true or m_csd.field_0x50 is false;
-     * otherwise advances m_csd via fn_8003FE2C(). Other states (including 2 = loading and 4 = load
-     * failed) are no-ops. */
+    /* STATE_PLAYING: finishes the task when m_stop is true or m_csd.field_0x50 is false; otherwise
+     * advances m_csd via fn_8003FE2C(). Other states (including STATE_LOADING and
+     * STATE_LOAD_FAILED) are no-ops. */
     virtual void Update(f32 deltaTime);
 
-    /* Draws m_csd via fn_8003FDF4() while m_state == 3. */
+    /* Draws m_csd via fn_8003FDF4() while m_state == STATE_PLAYING. */
     void OnDraw(RednerDrawArgs &args);
 
-    /* Queues the async load of m_fileName into the file-scope request struct, sets m_state = 2,
-     * and registers this task with InitManager via InitManager::Register(..., 1, "CsdOneShot"). */
+    /* Queues the async load of m_fileName into the file-scope request struct, sets m_state to
+     * STATE_LOADING, and registers this task with InitManager via InitManager::Register(..., 1,
+     * "CsdOneShot"). */
     void StartLoad();
 
     /* Async file-load callback (USA 0x80352E9C): loads the delivered buffer into m_csd, copies
-     * m_sceneName into m_csd.m_sceneName, queues and starts m_motionName (entering state 3 on
-     * success or state 4 on failure), frees request->data via FreeMemory, and unregisters the task
-     * from InitManager via InitManager::Unregister. Requires request and request->userData
+     * m_sceneName into m_csd.m_sceneName, queues and starts m_motionName (entering STATE_PLAYING on
+     * success or STATE_LOAD_FAILED on failure), frees request->data via FreeMemory, and unregisters
+     * the task from InitManager via InitManager::Unregister. Requires request and request->userData
      * non-null. */
     static void OnLoadComplete(FileRequest *request);
 
-    /* 0x028 */ s32 m_state; /* 2 = loading, 3 = playing, 4 = load failed */
+    /* 0x028 */ State m_state;
     /* 0x02C */ bool m_stop;
     /* 0x030 */ boost::shared_ptr<Render> m_layer;
     /* 0x038 */ TPjsCsd m_csd;
@@ -105,23 +117,23 @@ CsdOneShot::~CsdOneShot() {}
 
 void CsdOneShot::Update(f32) {
     switch (m_state) {
-    case 3:
+    case STATE_PLAYING:
         if (m_stop || !m_csd.field_0x50) {
             Finish();
         } else {
             m_csd.fn_8003FE2C();
         }
         break;
-    case 0:
-    case 1:
-    case 2:
-    case 4:
+    case STATE_UNUSED_0:
+    case STATE_UNUSED_1:
+    case STATE_LOADING:
+    case STATE_LOAD_FAILED:
         break;
     }
 }
 
 void CsdOneShot::OnDraw(RednerDrawArgs &) {
-    if (m_state == 3) {
+    if (m_state == STATE_PLAYING) {
         m_csd.fn_8003FDF4();
     }
 }
@@ -133,7 +145,7 @@ void CsdOneShot::StartLoad() {
     s_fileRequest.userData = this;
     s_fileRequest.callback = OnLoadComplete;
     FileManager::Instance()->LoadAsync(&s_fileRequest, READ_PRIORITY_NORMAL);
-    m_state = 2;
+    m_state = STATE_LOADING;
     InitManagerSingleton::Instance()->Register(this, 1, "CsdOneShot");
 }
 
@@ -144,9 +156,9 @@ void CsdOneShot::OnLoadComplete(FileRequest *request) {
         self->m_csd.fn_8003E388(self->m_motionName, true);
         self->m_csd.fn_8003FB10();
         self->m_csd.fn_8003FE2C();
-        self->m_state = 3;
+        self->m_state = STATE_PLAYING;
     } else {
-        self->m_state = 4;
+        self->m_state = STATE_LOAD_FAILED;
     }
     FreeMemory(request->data);
     InitManagerSingleton::Instance()->Unregister(self);

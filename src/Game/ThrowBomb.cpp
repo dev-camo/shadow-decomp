@@ -116,11 +116,17 @@ class ThrowBombImpl : public ThrowBomb, public boost::enable_shared_from_this<Th
   public:
     /* The values of m_state (names inferred). */
     enum State {
-        STATE_IDLE = 0,     /* not started yet */
-        STATE_FLYING = 1,   /* moves under gravity and bounces */
-        STATE_PICKED = 2,   /* moves to the picker's hands */
-        STATE_HELD = 3,     /* follows the grab matrix */
-        STATE_VACUUMED = 4, /* replaced by a VacuumThrowBomb */
+        STATE_IDLE = 0,    /* not started yet */
+        STATE_FLYING = 1,  /* moves under gravity and bounces */
+        STATE_PICKED = 2,  /* moves to the picker's hands */
+        STATE_HELD = 3,    /* follows the grab matrix */
+        STATE_VACUUMED = 4 /* replaced by a VacuumThrowBomb */
+    };
+
+    /* m_contactFlags bits (name inferred from Sweep). */
+    enum ContactFlag {
+        /* Set when the last sweep hit something. */
+        FLAG_HIT = 0
     };
 
     /* Kind 2 explodes with explosion type 3, the other kinds with type 0. Kind 0 loads the parts
@@ -196,9 +202,9 @@ class ThrowBombImpl : public ThrowBomb, public boost::enable_shared_from_this<Th
     }
 
     /* 0x0C */ Task *m_task; /* ThrowBombTask stores itself here */
-    /* 0x10 */ s32 m_state;
+    /* 0x10 */ State m_state;
     /* 0x14 */ BitSet32 field_0x14;     /* cleared by the constructor only */
-    /* 0x18 */ BitSet32 m_contactFlags; /* bit 0: the last sweep hit something */
+    /* 0x18 */ BitSet32 m_contactFlags; /* ContactFlag bits */
     /* 0x1C */ Unk801A35AC m_model;
     /* 0x24 */ boost::shared_ptr<PickupCharInfo> m_charInfo;
     /* 0x2C */ boost::shared_ptr<CharaColliBase> m_colli;
@@ -588,7 +594,7 @@ void ThrowBombImpl::Sweep(float dt) {
     }
 
     if (hits != 0) {
-        m_contactFlags.Set(0);
+        m_contactFlags.Set(FLAG_HIT);
         if (m_explodeOnTouch) {
             m_timer = 0.0f;
         }
