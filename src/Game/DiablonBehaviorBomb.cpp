@@ -32,14 +32,14 @@ Bomb::~Bomb() {}
 
 /* Precondition: m_diablon must be non-null. */
 void Bomb::Initialize(s32, const InitializeArgs &) {
-    m_diablon->field_0x88.Set(7);
+    m_diablon->m_flags.Set(Diablon::FLAG_PAUSE_DESIRE_UPDATE);
     m_active = false;
     m_state = 0;
 }
 
 /* Preconditions: m_diablon must be non-null; Initialize() must have initialized m_active. */
 void Bomb::Exit(s32) {
-    m_diablon->field_0x88.Reset(7);
+    m_diablon->m_flags.Reset(Diablon::FLAG_PAUSE_DESIRE_UPDATE);
     if (m_active && m_diablon->m_executer != 0) {
         Parts::Action action(10);
         m_diablon->m_executer->SendAction(action);
@@ -54,11 +54,11 @@ void Bomb::Update(float dt) {
     case 0:
         m_diablon->m_executer->SendAction(Parts::Action(8));
         m_active = true;
-        UnkManager_80109D64::Instance()->EntryMessage(m_diablon->m_params->field_0xB4, 0, 1, 0);
+        UnkManager_80109D64::Instance()->EntryMessage(m_diablon->m_params->bombMessageId, 0, 1, 0);
         ++m_state;
         break;
     case 1:
-        if (m_diablon->field_0x88.Test(4)) {
+        if (m_diablon->m_flags.Test(Diablon::FLAG_BODY_MOTION_END)) {
             m_diablon->m_executer->SendAction(Parts::Action(9));
             m_diablon->m_executer->SendAction(Parts::Action(14));
             m_timer = 0.0f;
@@ -67,7 +67,8 @@ void Bomb::Update(float dt) {
         break;
     case 2:
         m_timer += dt;
-        if (m_timer >= m_diablon->m_params->field_0x74 && m_diablon->field_0x88.Test(4)) {
+        if (m_timer >= m_diablon->m_params->bombGrowDuration &&
+            m_diablon->m_flags.Test(Diablon::FLAG_BODY_MOTION_END)) {
             m_state = 100;
         }
         break;

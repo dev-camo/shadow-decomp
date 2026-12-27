@@ -25,15 +25,16 @@ CHECK_SIZEOF(Boss::Diablon::Desire::Wipe, 0x1C);
 
 Wipe::~Wipe() {}
 
-/* Preconditions: m_diablon and m_diablon->m_params must be non-null; m_params->field_0x80 (fill
- * time) must be nonzero on the in-range-and-cone branch (divided by without a zero check). */
+/* Preconditions: m_diablon and m_diablon->m_params must be non-null;
+ * m_params->wipeDesireFillTime (fill time) must be nonzero on the in-range-and-cone branch
+ * (divided by without a zero check). */
 void Wipe::Update(float dt) {
-    if (!m_diablon->field_0x88.Test(0)) {
+    if (!m_diablon->m_flags.Test(Diablon::FLAG_TO_UNDER)) {
         m_value = 0.0f;
         return;
     }
     if (IsTargetInRangeAndCone()) {
-        AddValue(dt / m_diablon->m_params->field_0x80);
+        AddValue(dt / m_diablon->m_params->wipeDesireFillTime);
     } else {
         m_value = 0.0f;
     }
@@ -54,11 +55,11 @@ bool Wipe::IsTargetInRangeAndCone() {
         return false;
     }
     float dist = m_diablon->GetTargetDistanceXZ();
-    if (params->field_0x88 > dist || params->field_0x8C < dist) {
+    if (params->wipeMinDist > dist || params->wipeMaxDist < dist) {
         return false;
     }
     float dot = m_diablon->GetTargetForwardDot();
-    if (dot < std::cos(params->field_0x84 * (g_pi / 180.0f))) {
+    if (dot < std::cos(params->wipeConeHalfAngleDeg * (g_pi / 180.0f))) {
         return false;
     }
     return true;

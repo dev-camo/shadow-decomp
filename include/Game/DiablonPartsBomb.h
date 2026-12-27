@@ -49,9 +49,9 @@ class Bomb : public PartsBase {
     /* First the state:
      * - STATE_START: StartEffect, then StartGroundEffect, then enters STATE_WAITING.
      * - STATE_EXPLODE: Explode, then enters STATE_GROWING.
-     * - STATE_GROWING: with the diablon's m_params, adds dt * (field_0x70 - s_startRadius) /
-     *   field_0x74 to m_radius, then replaces m_radius by field_0x70 unless m_radius is less
-     *   (Min; a NaN radius is replaced too). The state does not change.
+     * - STATE_GROWING: with the diablon's m_params, adds dt * (bombMaxRadius - s_startRadius) /
+     *   bombGrowDuration to m_radius, then replaces m_radius by bombMaxRadius unless m_radius is
+     *   less (Min; a NaN radius is replaced too). The state does not change.
      * - STATE_STOP: StopEffect, then enters STATE_FINISHED.
      * - STATE_FINISHED: stores 1 in field_0x20 and returns, in every update in this state.
      * Then, in every state but STATE_FINISHED, UpdateMatrix and UpdateProbe. */

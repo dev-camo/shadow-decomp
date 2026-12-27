@@ -29,20 +29,20 @@ class Attack : public BossSonicDesireBase {
     virtual void OnSelect();
 
     /* Returns whether the target can be attacked (name inferred): it has not expired, Boss Sonic
-     * stands on the ground (IsPlayerOnGround), the target lies within m_params->field_0xE0 degrees
-     * of the direction Boss Sonic faces (PlayerBase::GetForward) and no further away than
-     * m_params->field_0xDC. */
+     * stands on the ground (IsPlayerOnGround), the target lies within
+     * m_params->sonicAttackConeHalfAngleDeg degrees of the direction Boss Sonic faces
+     * (PlayerBase::GetForward) and no further away than m_params->sonicAttackMaxDist. */
     bool CanAttack();
 };
 CHECK_SIZEOF(Attack, 0x1C);
 
 Attack::~Attack() {}
 
-/* While CanAttack holds, adds dt divided by m_params->field_0xD8, or 1 when that time is 0 or
- * less. */
+/* While CanAttack holds, adds dt divided by m_params->sonicAttackDesireFillTime, or 1 when that
+ * time is 0 or less. */
 void Attack::Update(float dt) {
     if (CanAttack()) {
-        float fillTime = m_work->m_params->field_0xD8;
+        float fillTime = m_work->m_params->sonicAttackDesireFillTime;
         m_value += fillTime <= 0.0f ? 1.0f : dt / fillTime;
     }
 }
@@ -66,10 +66,10 @@ bool Attack::CanAttack() {
     Vector3 forward(npc->GetForward());
     Vector3 offset(target->m_position - npc->m_position);
     float dot = Dot(forward, offset.Normalized());
-    if (dot < std::cos(DegreesToRadians(m_work->m_params->field_0xE0))) {
+    if (dot < std::cos(DegreesToRadians(m_work->m_params->sonicAttackConeHalfAngleDeg))) {
         return false;
     }
-    if (offset.Length() > m_work->m_params->field_0xDC) {
+    if (offset.Length() > m_work->m_params->sonicAttackMaxDist) {
         return false;
     }
     return true;

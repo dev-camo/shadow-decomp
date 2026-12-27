@@ -200,7 +200,7 @@ void Model::CreateClump(const ModelDesc *desc) {
     ResourceManager *resources = ResourceManager::Instance();
     LandManager *worlds = LandManager::Instance();
     m_clump =
-        static_cast<RpClump *>(resources->GetData(m_diablon->field_0x84, desc->clumpResourceId));
+        static_cast<RpClump *>(resources->GetData(m_diablon->m_resourceKey, desc->clumpResourceId));
     if (m_clump != 0) {
         m_clump = RpClumpClone(m_clump);
         objClumpHierarchyAttach(m_clump);
@@ -273,12 +273,12 @@ void Model::UpdateTransform() {
  * checked. */
 void Model::CreateMotion(const ModelDesc *desc) {
     ResourceManager *resources = ResourceManager::Instance();
-    m_motionBase = resources->GetMotionId(m_diablon->field_0x84, 0xC) - 1;
+    m_motionBase = resources->GetMotionId(m_diablon->m_resourceKey, 0xC) - 1;
     m_motionCount = desc->motionCount;
     m_motions = desc->motions;
     if (desc->boneResourceId >= 0) {
         m_player = stMtnCreatePlayWork(
-            resources->GetBoneId(m_diablon->field_0x84, desc->boneResourceId), 2);
+            resources->GetBoneId(m_diablon->m_resourceKey, desc->boneResourceId), 2);
         m_motionBinding = new MotionBinding(m_clump, m_player);
     }
 }

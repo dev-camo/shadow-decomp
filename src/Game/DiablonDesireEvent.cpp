@@ -26,8 +26,8 @@ CHECK_SIZEOF(Boss::Diablon::Desire::Event, 0x20);
 
 Event::~Event() {}
 
-/* Preconditions: m_diablon, m_diablon->m_executer, and m_diablon->m_params (with nonzero word
- * 0x00, read by Diablon::GetHpRatio) must be non-null. */
+/* Preconditions: m_diablon, m_diablon->m_executer, and m_diablon->m_params (with nonzero maxHp,
+ * read by Diablon::GetHpRatio) must be non-null. */
 void Event::Update(float dt) {
     (void)dt;
     switch (m_state) {

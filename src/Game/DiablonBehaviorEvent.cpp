@@ -30,7 +30,7 @@ namespace Boss {
 namespace Diablon {
 
 /* Boss::Diablon::ToUnderCommand (class name from RTTI, with CharCommand as its only base): the
- * command (id 0x501) that event 1 sends to the character at Diablon's 0x78. Its vtable
+ * command (id 0x501) that event 1 sends to m_diablon->m_partner. Its vtable
  * (0x805585E0) replaces only the destructor. Both members are inline, which places the vtable
  * and its RTTI after those of boost::bad_weak_ptr in .data and .sdata, as in the original. */
 class ToUnderCommand : public CharCommand {
@@ -70,10 +70,10 @@ class Event : public BehaviorBase {
     /* The messages at the end of event 1 and the end signal of event 2. */
     void EndEvent();
     /* The start of each event: event 0 shows the CSD file and its message, event 1 sends
-     * ToUnderCommand to the character at Diablon's 0x78 and event 2 plays its messages, starts
+     * ToUnderCommand to m_diablon->m_partner and event 2 plays its messages, starts
      * the parts' action 12 and creates the object of fn_8034DF48(7, -2). */
     void StartEvent();
-    /* True while the character at Diablon's 0x78 still exists. */
+    /* True while m_diablon->m_partner still exists. */
     bool HasPartner();
 
     /* 0x14 */ boost::weak_ptr<PJSCamera::ExternalCameraRequest> m_request;
@@ -100,7 +100,7 @@ struct EventDesc {
     float m_delay;
     /* The boss's position. */
     Vec m_position;
-    /* Where the character at Diablon's 0x78 is placed, turned by 180 degrees. */
+    /* Where m_diablon->m_partner is placed, turned by 180 degrees. */
     Vec m_characterPosition;
     /* Where m_target's character is placed. */
     Vec m_targetPosition;
@@ -152,8 +152,8 @@ Event::~Event() {}
 /* Preconditions: m_diablon must be non-null; args must be an InitializeArgsEvent whose event id
  * is 0, 1 or 2. */
 void Event::Initialize(s32, const InitializeArgs &args) {
-    m_diablon->field_0x88.Set(7);
-    m_diablon->field_0x88.Set(8);
+    m_diablon->m_flags.Set(Diablon::FLAG_PAUSE_DESIRE_UPDATE);
+    m_diablon->m_flags.Set(Diablon::FLAG_PAUSE_DESIRE_SELECT);
     m_eventId = static_cast<const InitializeArgsEvent &>(args).m_eventId;
     m_flags.Clear();
     StartEvent();
@@ -163,8 +163,8 @@ void Event::Initialize(s32, const InitializeArgs &args) {
 
 /* Preconditions: m_diablon must be non-null; Initialize() must have initialised m_flags. */
 void Event::Exit(s32) {
-    m_diablon->field_0x88.Reset(7);
-    m_diablon->field_0x88.Reset(8);
+    m_diablon->m_flags.Reset(Diablon::FLAG_PAUSE_DESIRE_UPDATE);
+    m_diablon->m_flags.Reset(Diablon::FLAG_PAUSE_DESIRE_SELECT);
     fn_801CEAD4(m_request);
     if (m_flags.Test(0)) {
         UnkManager_80074470::Instance()->fn_80175EEC(StageAction::Play, false);
@@ -210,7 +210,7 @@ void Event::Update(float dt) {
 }
 
 bool Event::HasPartner() {
-    return !m_diablon->field_0x78.expired();
+    return !m_diablon->m_partner.expired();
 }
 
 /* Preconditions: m_diablon and m_diablon->m_params must be non-null (event 2 also requires
@@ -220,11 +220,11 @@ void Event::StartEvent() {
     switch (m_eventId) {
     case 0:
         CreateCsdOneShot("CSDFiles/BChara_SandD", "bchara", "open");
-        manager->EntryMessage(m_diablon->m_params->field_0x90, 0, 0, 0);
+        manager->EntryMessage(m_diablon->m_params->introMessageId, 0, 0, 0);
         break;
     case 1: {
-        m_diablon->field_0x88.Set(0);
-        boost::shared_ptr<CharInfo> character = m_diablon->field_0x78.lock();
+        m_diablon->m_flags.Set(Diablon::FLAG_TO_UNDER);
+        boost::shared_ptr<CharInfo> character = m_diablon->m_partner.lock();
         if (character.get() != 0) {
             character->ReceiveCommand(new ToUnderCommand());
         }
@@ -234,8 +234,8 @@ void Event::StartEvent() {
         if (m_flags.Test(0)) {
             manager->Enable();
         }
-        manager->EntryMessage(m_diablon->m_params->field_0xA4, 0, 1, 0);
-        manager->EntryMessage(m_diablon->m_params->field_0xA8, 0, 0, 0);
+        manager->EntryMessage(m_diablon->m_params->defeatMessageId1, 0, 1, 0);
+        manager->EntryMessage(m_diablon->m_params->defeatMessageId2, 0, 0, 0);
         if (m_flags.Test(0)) {
             manager->Disable();
         }
@@ -257,8 +257,8 @@ void Event::EndEvent() {
         if (m_flags.Test(0)) {
             manager->Enable();
         }
-        manager->EntryMessage(m_diablon->m_params->field_0x9C, 0, 1, 0);
-        manager->EntryMessage(m_diablon->m_params->field_0xA0, 0, 0, 0);
+        manager->EntryMessage(m_diablon->m_params->toUnderMessageId1, 0, 1, 0);
+        manager->EntryMessage(m_diablon->m_params->toUnderMessageId2, 0, 0, 0);
         if (m_flags.Test(0)) {
             manager->Disable();
         }
@@ -277,7 +277,7 @@ void Event::EndEvent() {
  * m_cameraMode). */
 void Event::StartCamera() {
     ResourceManager *resources = ResourceManager::Instance();
-    int key = m_diablon->field_0x84;
+    int key = m_diablon->m_resourceKey;
     int motion = s_events[m_eventId].m_motion;
     if (motion < 0) {
         return;
@@ -318,7 +318,7 @@ void Event::PlaceCharacters() {
     m_diablon->m_position.z = event.m_position.z;
     m_diablon->m_rotation = UnkRotation3(ToRadians(0.0f), ToRadians(180.0f), ToRadians(0.0f));
 
-    boost::weak_ptr<CharInfo> character(m_diablon->field_0x78);
+    boost::weak_ptr<CharInfo> character(m_diablon->m_partner);
     if (!character.expired()) {
         WarpCharacter(
             character,

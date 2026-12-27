@@ -19,11 +19,11 @@ namespace Parts {
 /* Boss::Diablon::Parts::Barrier (class name from RTTI, with PartsBase as its only base): a part
  * that CreateBarrier creates around the matrix source it is given. Each Update tracks the
  * translation of *m_matrixSrc shifted up by s_yOffset, drives the barrier state machine from
- * m_diablon->field_0x88 bit 3 (enabling/disabling m_probe and m_diablon->field_0x88 bit 2, and
- * growing m_scale from 0.01f to 1.0f over 0.5 seconds), updates the sphere probe while bit 2 is
- * set, and updates the hit effect timer. Behaviour inferred; method and member names are inferred
- * unless they are placeholders, and so are the parameters' pointer, reference and const spellings.
- * */
+ * m_diablon->m_flags FLAG_BARRIER_REQUESTED (enabling/disabling m_probe and FLAG_BARRIER_ACTIVE,
+ * and growing m_scale from 0.01f to 1.0f over 0.5 seconds), updates the sphere probe while
+ * FLAG_BARRIER_ACTIVE is set, and updates the hit effect timer. Behaviour inferred; method and
+ * member names are inferred unless they are placeholders, and so are the parameters' pointer,
+ * reference and const spellings. */
 class Barrier : public PartsBase {
   public:
     /* The values of m_state (names inferred); no other value is stored. */
@@ -51,20 +51,20 @@ class Barrier : public PartsBase {
      * read m_matrix after this Barrier's storage is destroyed). */
     virtual ~Barrier();
     /* Updates m_position from *m_matrixSrc plus s_yOffset on Y, advances m_state:
-     * - STATE_DISABLE: clears m_diablon->field_0x88 bit 2, disables m_probe (UnkSlot2(-1)), sets
-     *   m_scale to 0.0f and increments m_state to STATE_IDLE.
-     * - STATE_IDLE: when m_diablon->field_0x88 bit 3 is set, enters STATE_DELAY and loads
-     *   m_delayTimer from m_diablon->m_params->field_0x08.
+     * - STATE_DISABLE: clears FLAG_BARRIER_ACTIVE, disables m_probe (UnkSlot2(-1)), sets m_scale
+     *   to 0.0f and increments m_state to STATE_IDLE.
+     * - STATE_IDLE: when FLAG_BARRIER_REQUESTED is set, enters STATE_DELAY and loads m_delayTimer
+     *   from m_diablon->m_params->barrierDelay.
      * - STATE_DELAY: counts m_delayTimer down by dt and increments m_state to STATE_ENABLE when
      *   m_delayTimer <= 0.0f.
-     * - STATE_ENABLE: sets m_diablon->field_0x88 bit 2, enables m_probe (UnkSlot1(-1)), sets
-     *   m_scale to 0.01f and increments m_state to STATE_GROWING.
+     * - STATE_ENABLE: sets FLAG_BARRIER_ACTIVE, enables m_probe (UnkSlot1(-1)), sets m_scale to
+     *   0.01f and increments m_state to STATE_GROWING.
      * - STATE_GROWING: adds dt / 0.5f to m_scale; when m_scale >= 1.0f, clamps it to 1.0f and
      *   increments m_state to STATE_ACTIVE; falls through to STATE_ACTIVE.
-     * - STATE_ACTIVE: when m_diablon->field_0x88 bit 3 is clear, resets m_state to STATE_DISABLE.
-     * Then calls UpdateCollision when m_diablon->field_0x88 bit 2 is set, and finally
-     * UpdateEffect(dt). Preconditions: m_matrixSrc, m_diablon, m_diablon->m_params (in
-     * STATE_IDLE when bit 3 is set) and m_probe (in STATE_DISABLE and STATE_ENABLE) must be
+     * - STATE_ACTIVE: when FLAG_BARRIER_REQUESTED is clear, resets m_state to STATE_DISABLE.
+     * Then calls UpdateCollision when FLAG_BARRIER_ACTIVE is set, and finally UpdateEffect(dt).
+     * Preconditions: m_matrixSrc, m_diablon, m_diablon->m_params (in STATE_IDLE when
+     * FLAG_BARRIER_REQUESTED is set) and m_probe (in STATE_DISABLE and STATE_ENABLE) must be
      * non-null. */
     virtual void Update(float dt);
 
@@ -72,7 +72,7 @@ class Barrier : public PartsBase {
      * sets m_effectTimer to 0.25f, sets m_hitDir to the normalised vector from param.field_0x18 to
      * m_position, calls UpdateMatrix, starts effect 10 through m_diablon->m_effect->RequestEffect
      * when m_effect has expired (the effect borrows &m_matrix as its matrix source), sets
-     * m_diablon->field_0x88 bit 5, and plays sound 0x7E40 at m_diablon->m_position via
+     * Diablon::FLAG_BARRIER_HIT, and plays sound 0x7E40 at m_diablon->m_position via
      * AudioManager::Instance()->Play(...). Preconditions: this Barrier
      * must still be alive when the callback runs, m_diablon and m_diablon->m_effect (when m_effect
      * has expired) must be non-null, the sound manager must be initialised, and the spawned effect

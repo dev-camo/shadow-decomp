@@ -29,7 +29,7 @@ Beam::Beam(PartsBase *parent, const boost::shared_ptr<Diablon> &diablon, Matrix3
     m_targetPosition = GetTranslation(m_sourceMatrix);
     m_length = 0.0f;
     m_elapsed = 0.0f;
-    m_aimDelay = m_diablon->m_params->field_0x4C;
+    m_aimDelay = m_diablon->m_params->beamAimDelay;
     m_state = STATE_START;
 }
 
@@ -78,7 +78,7 @@ void Beam::Update(float dt) {
         m_length = Min(m_length, s_maxLength);
 
         const DiablonParams *params = m_diablon->m_params;
-        float angle = DegreesToRadians(dt * params->field_0x54 / params->field_0x58);
+        float angle = DegreesToRadians(dt * params->beamSweepAngleDeg / params->beamSweepDuration);
         Matrix34 rotation = AxisAngleToMatrix(m_axis, angle);
         m_direction = rotation * m_direction;
 
@@ -91,7 +91,7 @@ void Beam::Update(float dt) {
         }
 
         m_elapsed += dt;
-        if (m_elapsed >= m_diablon->m_params->field_0x58) {
+        if (m_elapsed >= m_diablon->m_params->beamSweepDuration) {
             m_state = STATE_STOP;
         }
         break;
@@ -161,7 +161,7 @@ void Beam::Aim() {
     m_direction.z = -offset.Length();
     m_direction.Normalize();
 
-    float limit = DegreesToRadians(m_diablon->m_params->field_0x50);
+    float limit = DegreesToRadians(m_diablon->m_params->beamMaxPitchDeg);
     float cosine = std::cos(limit);
     if (-m_direction.z < cosine) {
         m_direction.z = -cosine;
@@ -176,7 +176,7 @@ void Beam::Aim() {
     m_axis.Normalize();
 
     Matrix34 rotation =
-        AxisAngleToMatrix(m_axis, ToRadians(-m_diablon->m_params->field_0x54 / 2.0f));
+        AxisAngleToMatrix(m_axis, ToRadians(-m_diablon->m_params->beamSweepAngleDeg / 2.0f));
     m_direction = rotation * m_direction;
 }
 

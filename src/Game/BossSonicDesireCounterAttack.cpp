@@ -24,11 +24,11 @@ CHECK_SIZEOF(CounterAttack, 0x1C);
 
 CounterAttack::~CounterAttack() {}
 
-/* While FLAG_COUNTER_ATTACK is set, adds dt divided by m_params->field_0xD4, or 1 when that time
- * is 0 or less. */
+/* While FLAG_COUNTER_ATTACK is set, adds dt divided by
+ * m_params->sonicCounterAttackDesireFillTime, or 1 when that time is 0 or less. */
 void CounterAttack::Update(float dt) {
     if (m_work->TestFlag(BossSonicWork::FLAG_COUNTER_ATTACK)) {
-        float fillTime = m_work->m_params->field_0xD4;
+        float fillTime = m_work->m_params->sonicCounterAttackDesireFillTime;
         m_value += fillTime <= 0.0f ? 1.0f : dt / fillTime;
     }
 }

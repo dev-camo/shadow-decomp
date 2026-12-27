@@ -25,13 +25,13 @@ namespace Diablon {
  * to 5. */
 static const s32 s_maxChargeLevel = 5;
 
-/* params must point to a valid table at the call: CreateTasks reads its field_0x00. The
- * allocation is not checked: when it fails only the constructor call is skipped, and the stores
- * that follow go through the null pointer. */
+/* params must point to a valid table at the call: CreateTasks reads its maxHp. The allocation is
+ * not checked: when it fails only the constructor call is skipped, and the stores that follow go
+ * through the null pointer. */
 boost::shared_ptr<Diablon> Diablon::Create(Task *parent, s32 resourceKey,
                                            const DiablonParams *params) {
     boost::shared_ptr<Diablon> diablon = boost::shared_ptr<Diablon>(new Diablon());
-    diablon->field_0x84 = resourceKey;
+    diablon->m_resourceKey = resourceKey;
     diablon->m_params = params;
     diablon->m_self = diablon;
     diablon->CreateTasks(parent);
@@ -44,7 +44,7 @@ boost::shared_ptr<Diablon> Diablon::Create(Task *parent, s32 resourceKey,
 void Diablon::CreateTasks(Task *parent) {
     boost::shared_ptr<Diablon> self = m_self.lock();
 
-    m_hp = m_params->field_0x00;
+    m_hp = m_params->maxHp;
     m_chargeLevel = 0;
 
     new Controller(TaskManager::Instance()->GetTaskRoot(7), self);
@@ -74,15 +74,15 @@ void Diablon::ReceiveCommand(CharCommand *command) {
     }
 }
 
-/* The ratio of m_hp to m_params->field_0x00, at most 1. */
+/* The ratio of m_hp to m_params->maxHp, at most 1. */
 float Diablon::GetHpRatio() {
-    float ratio = (float)m_hp / (float)m_params->field_0x00;
+    float ratio = (float)m_hp / (float)m_params->maxHp;
     return Min(ratio, 1.0f);
 }
 
 void Diablon::AddHp(s32 amount) {
     m_hp += amount;
-    m_hp = Clamp<s32>(m_hp, 0, m_params->field_0x00);
+    m_hp = Clamp<s32>(m_hp, 0, m_params->maxHp);
 }
 
 void Diablon::AddChargeLevel(s32 amount) {

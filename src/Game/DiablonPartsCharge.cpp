@@ -43,23 +43,23 @@ Charge::~Charge() {
  * StopLevelEffect only marks the level effect as asked to stop and does not detach those
  * sources. */
 void Charge::Update(float dt) {
-    if (m_diablon->field_0x88.Test(1) && m_diablon->m_chargeLevel < 5) {
+    if (m_diablon->m_flags.Test(Diablon::FLAG_CHARGING) && m_diablon->m_chargeLevel < 5) {
         if (m_flags.Test(0)) {
             m_flags.Reset(0);
             UnkManager_80109D64 *manager = UnkManager_80109D64::Instance();
-            manager->EntryMessage(m_diablon->m_params->field_0xB8, 0, 1, 0);
+            manager->EntryMessage(m_diablon->m_params->chargeStartMessageId, 0, 1, 0);
         }
         if (m_sound.m_owner == 0) {
             m_sound = PlayLoopFollowing(0x7E2E, &m_diablon->m_position, this);
         }
         m_timer += dt;
-        if (m_timer >= m_diablon->m_params->field_0x04) {
-            m_timer -= m_diablon->m_params->field_0x04;
+        if (m_timer >= m_diablon->m_params->chargeInterval) {
+            m_timer -= m_diablon->m_params->chargeInterval;
             m_diablon->AddChargeLevel(1);
             m_riseEffect = m_diablon->m_effect->RequestEffect(m_matrix, 0x1F);
             if (m_diablon->m_chargeLevel >= 5) {
                 UnkManager_80109D64 *manager = UnkManager_80109D64::Instance();
-                manager->EntryMessage(m_diablon->m_params->field_0xBC, 0, 1, 0);
+                manager->EntryMessage(m_diablon->m_params->chargeFullMessageId, 0, 1, 0);
                 AudioManager::Instance()->Play(0x7E2F, &m_diablon->m_position, 0,
                                                SE_OPTION_POSITION);
             }
@@ -79,8 +79,8 @@ void Charge::Update(float dt) {
 }
 
 /* Kind 13 lowers the charge level by one; kind 14 lowers it by five, sets bit 0 of m_flags and
- * restarts the timer; kind 12 stops the level effect and clears bit 1 of the diablon's field_0x88
- * (charging). m_diablon must be live. */
+ * restarts the timer; kind 12 stops the level effect and clears Diablon::FLAG_CHARGING. m_diablon
+ * must be live. */
 void Charge::OnAction(const Action &action) {
     switch (action.m_type) {
     case 13:
@@ -93,7 +93,7 @@ void Charge::OnAction(const Action &action) {
         break;
     case 12:
         StopLevelEffect();
-        m_diablon->field_0x88.Reset(1);
+        m_diablon->m_flags.Reset(Diablon::FLAG_CHARGING);
         break;
     }
 }

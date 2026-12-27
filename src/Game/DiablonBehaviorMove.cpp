@@ -37,11 +37,11 @@ Move::~Move() {}
 /* Preconditions: m_diablon, m_diablon->m_params, m_diablon->m_executer, and the locked
  * m_diablon->m_target must be non-null (lock() result is dereferenced without a null check). */
 void Move::Initialize(s32, const InitializeArgs &) {
-    m_diablon->field_0x88.Set(1);
-    m_diablon->field_0x88.Set(3);
-    m_diablon->field_0x88.Set(8);
+    m_diablon->m_flags.Set(Diablon::FLAG_CHARGING);
+    m_diablon->m_flags.Set(Diablon::FLAG_BARRIER_REQUESTED);
+    m_diablon->m_flags.Set(Diablon::FLAG_PAUSE_DESIRE_SELECT);
     m_targetPos = m_diablon->m_target.lock()->m_position;
-    if (GetTargetProjection() > m_diablon->m_params->field_0x30) {
+    if (GetTargetProjection() > m_diablon->m_params->moveApproachDist) {
         m_dir = 1.0f;
         Parts::ActionMove action(0);
         m_diablon->m_executer->SendAction(action);
@@ -55,9 +55,9 @@ void Move::Initialize(s32, const InitializeArgs &) {
 
 /* Precondition: m_diablon must be non-null. */
 void Move::Exit(s32) {
-    m_diablon->field_0x88.Reset(1);
-    m_diablon->field_0x88.Reset(3);
-    m_diablon->field_0x88.Reset(8);
+    m_diablon->m_flags.Reset(Diablon::FLAG_CHARGING);
+    m_diablon->m_flags.Reset(Diablon::FLAG_BARRIER_REQUESTED);
+    m_diablon->m_flags.Reset(Diablon::FLAG_PAUSE_DESIRE_SELECT);
 }
 
 /* Preconditions: m_diablon and m_diablon->m_params must be non-null; Initialize() must have
@@ -68,14 +68,14 @@ void Move::Update(float dt) {
     dir = RotateY(dir, m_diablon->m_rotation.y);
     switch (m_state) {
     case 0: {
-        m_diablon->m_acceleration = dir * m_diablon->m_params->field_0x24;
+        m_diablon->m_acceleration = dir * m_diablon->m_params->moveAccel;
         float dist = GetTargetProjection();
         if (m_dir > 0.0f) {
-            if (dist < m_diablon->m_params->field_0x2C) {
+            if (dist < m_diablon->m_params->moveApproachStopDist) {
                 ++m_state;
             }
         } else {
-            if (dist > m_diablon->m_params->field_0x34) {
+            if (dist > m_diablon->m_params->moveRetreatStopDist) {
                 ++m_state;
             }
         }
@@ -90,7 +90,7 @@ void Move::Update(float dt) {
         break;
     }
     IntegrateMotion(&m_diablon->m_position, &m_diablon->m_velocity, &m_diablon->m_acceleration,
-                    m_diablon->m_params->field_0x28, dt);
+                    m_diablon->m_params->moveDrag, dt);
     m_diablon->m_acceleration.Clear();
 }
 

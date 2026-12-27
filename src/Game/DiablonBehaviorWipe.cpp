@@ -30,13 +30,13 @@ Wipe::~Wipe() {}
 
 /* Precondition: m_diablon must be non-null. */
 void Wipe::Initialize(s32, const InitializeArgs &) {
-    m_diablon->field_0x88.Set(7);
+    m_diablon->m_flags.Set(Diablon::FLAG_PAUSE_DESIRE_UPDATE);
     m_state = 0;
 }
 
 /* Precondition: m_diablon must be non-null. */
 void Wipe::Exit(s32) {
-    m_diablon->field_0x88.Reset(7);
+    m_diablon->m_flags.Reset(Diablon::FLAG_PAUSE_DESIRE_UPDATE);
 }
 
 /* Preconditions: m_diablon, m_diablon->m_params, and m_diablon->m_executer must be non-null;
@@ -45,17 +45,17 @@ void Wipe::Update(float dt) {
     switch (m_state) {
     case 0:
         m_diablon->m_executer->SendAction(Parts::Action(2));
-        UnkManager_80109D64::Instance()->EntryMessage(m_diablon->m_params->field_0xAC, 0, 1, 0);
+        UnkManager_80109D64::Instance()->EntryMessage(m_diablon->m_params->wipeMessageId, 0, 1, 0);
         ++m_state;
         break;
     case 1:
-        if (m_diablon->field_0x88.Test(4)) {
+        if (m_diablon->m_flags.Test(Diablon::FLAG_BODY_MOTION_END)) {
             m_diablon->m_executer->SendAction(Parts::Action(3));
             ++m_state;
         }
         break;
     case 2:
-        if (m_diablon->field_0x88.Test(4)) {
+        if (m_diablon->m_flags.Test(Diablon::FLAG_BODY_MOTION_END)) {
             m_state = 100;
         }
         break;
@@ -64,7 +64,7 @@ void Wipe::Update(float dt) {
         ++m_state;
         break;
     case 101:
-        if (m_diablon->field_0x88.Test(4)) {
+        if (m_diablon->m_flags.Test(Diablon::FLAG_BODY_MOTION_END)) {
             m_diablon->m_executer->ChangeBehavior(InitializeArgs(1));
             ++m_state;
         }

@@ -26,13 +26,14 @@ CHECK_SIZEOF(Boss::Diablon::Desire::Move, 0x1C);
 
 Move::~Move() {}
 
-/* Preconditions: m_diablon and m_diablon->m_params must be non-null; m_params->field_0x20 (fill
- * time) must be nonzero on the in-cone, out-of-range branch (divided by without a zero check). */
+/* Preconditions: m_diablon and m_diablon->m_params must be non-null;
+ * m_params->moveDesireFillTime (fill time) must be nonzero on the in-cone, out-of-range branch
+ * (divided by without a zero check). */
 void Move::Update(float dt) {
-    if (m_diablon->field_0x88.Test(0)) {
+    if (m_diablon->m_flags.Test(Diablon::FLAG_TO_UNDER)) {
         if (IsTargetInCone()) {
             if (IsTargetOutOfRange()) {
-                AddValue(dt / m_diablon->m_params->field_0x20);
+                AddValue(dt / m_diablon->m_params->moveDesireFillTime);
             }
         } else if (m_value >= 1.0f) {
             m_value = 0.98f;
@@ -51,7 +52,7 @@ void Move::OnSelect() {
 bool Move::IsTargetInCone() const {
     const DiablonParams *params = m_diablon->m_params;
     float dot = m_diablon->GetTargetForwardDot();
-    return !(dot < std::cos(params->field_0x38 * (g_pi / 180.0f)));
+    return !(dot < std::cos(params->moveConeHalfAngleDeg * (g_pi / 180.0f)));
 }
 
 /* Preconditions: m_diablon and m_diablon->m_params must be non-null. */
@@ -62,10 +63,10 @@ bool Move::IsTargetOutOfRange() {
         return false;
     }
     float dist = m_diablon->GetTargetDistanceXZ();
-    if (params->field_0x40 < dist) {
+    if (params->moveMaxDist < dist) {
         return true;
     }
-    if (params->field_0x3C > dist) {
+    if (params->moveMinDist > dist) {
         return true;
     }
     return false;

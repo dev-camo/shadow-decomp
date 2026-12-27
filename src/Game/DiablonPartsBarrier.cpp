@@ -50,15 +50,15 @@ void Barrier::Update(float dt) {
 
     switch (m_state) {
     case STATE_DISABLE:
-        m_diablon->field_0x88.Reset(2);
+        m_diablon->m_flags.Reset(Diablon::FLAG_BARRIER_ACTIVE);
         m_probe->UnkSlot2(-1);
         m_scale = 0.0f;
         m_state++;
         break;
     case STATE_IDLE:
-        if (m_diablon->field_0x88.Test(3)) {
+        if (m_diablon->m_flags.Test(Diablon::FLAG_BARRIER_REQUESTED)) {
             m_state = STATE_DELAY;
-            m_delayTimer = m_diablon->m_params->field_0x08;
+            m_delayTimer = m_diablon->m_params->barrierDelay;
         }
         break;
     case STATE_DELAY:
@@ -68,7 +68,7 @@ void Barrier::Update(float dt) {
         }
         break;
     case STATE_ENABLE:
-        m_diablon->field_0x88.Set(2);
+        m_diablon->m_flags.Set(Diablon::FLAG_BARRIER_ACTIVE);
         m_probe->UnkSlot1(-1);
         m_scale = 0.01f;
         m_state++;
@@ -80,13 +80,13 @@ void Barrier::Update(float dt) {
             m_state++;
         }
     case STATE_ACTIVE:
-        if (!m_diablon->field_0x88.Test(3)) {
+        if (!m_diablon->m_flags.Test(Diablon::FLAG_BARRIER_REQUESTED)) {
             m_state = STATE_DISABLE;
         }
         break;
     }
 
-    if (m_diablon->field_0x88.Test(2)) {
+    if (m_diablon->m_flags.Test(Diablon::FLAG_BARRIER_ACTIVE)) {
         UpdateCollision();
     }
 
@@ -154,7 +154,7 @@ void Barrier::OnAttack(AttackCallbackParam &param) {
     if (m_effect.expired()) {
         m_effect = m_diablon->m_effect->RequestEffect(&m_matrix, 10);
     }
-    m_diablon->field_0x88.Set(5);
+    m_diablon->m_flags.Set(Diablon::FLAG_BARRIER_HIT);
     AudioManager::Instance()->Play(0x7E40, &m_diablon->m_position, 0, SE_OPTION_POSITION);
 }
 
