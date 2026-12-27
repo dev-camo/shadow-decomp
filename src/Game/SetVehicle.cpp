@@ -110,9 +110,9 @@ void SetVehicle::SetVehicleTask::Create(SetAdapter *owner) {
     new SetVehicleTask(TaskManager::Instance()->GetTaskRoot(11), owner);
 }
 
-/* The label callback of the "Vehicle" parameter: the name of the vehicle kind the value selects,
- * or "Not Available" when that name is empty (behaviour inferred). */
-static const char *fn_8011E0A0(GadgetParamCursor *cursor) {
+/* The label callback of the "Vehicle" parameter (name inferred): the name of the vehicle kind the
+ * value selects, or "Not Available" when that name is empty. */
+static const char *GetParamLabel(GadgetParamCursor *cursor) {
     static const char *s_notAvailable = "Not Available";
 
     if (cursor->m_index == 0) {
@@ -128,7 +128,7 @@ static const char *fn_8011E0A0(GadgetParamCursor *cursor) {
 }
 
 static GadgetParamInfo s_paramInfo[] = {
-    {PARAM_SINT32, "Vehicle", 1, 1, 13, 0.0f, 0.0f, 0.0f, fn_8011E0A0, 0},
+    {PARAM_SINT32, "Vehicle", 1, 1, 13, 0.0f, 0.0f, 0.0f, GetParamLabel, 0},
     {PARAM_END},
 };
 

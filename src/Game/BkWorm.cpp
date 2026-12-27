@@ -299,9 +299,9 @@ static const char *s_weaponTypeLabels[3] = {
     "WeaponType : BIG",
 };
 
-/* Label callback of the WeaponType entry: for entry 7 (WeaponType) it returns the label of the
- * entry's value, for any other entry an empty string. */
-extern "C" const char *fn_801921E8(GadgetParamCursor *cursor) {
+/* Label callback of the WeaponType entry (name inferred): for entry 7 (WeaponType) it returns the
+ * label of the entry's value, for any other entry an empty string. */
+const char *GetBkWormParamLabel(GadgetParamCursor *cursor) {
     switch (cursor->m_index) {
     case 7:
         return s_weaponTypeLabels[cursor->m_value];
@@ -354,7 +354,7 @@ static GadgetParamInfo s_paramInfo[] = {
     {PARAM_SINGLE, "SearchHeight", 0, 0, 0, 100.0f, 0.0f, 65536.0f, GetParamName, 0},
     {PARAM_SINGLE, "SearchHeightOffset", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, GetParamName, 0},
     {PARAM_SINGLE, "MoveSpeedRatio", 0, 0, 0, 1.0f, 0.0f, 65536.0f, GetParamName, 0},
-    {PARAM_SINT32, "WeaponType", 0, 0, 2, 0.0f, 0.0f, 0.0f, fn_801921E8, 0},
+    {PARAM_SINT32, "WeaponType", 0, 0, 2, 0.0f, 0.0f, 0.0f, GetBkWormParamLabel, 0},
     {PARAM_SINT32, "AttackTimes", 1, 1, 100, 0.0f, 0.0f, 0.0f, GetParamName, 0},
     {PARAM_SINGLE, "IntervalSec", 0, 0, 0, 3.0f, 0.0f, 65536.0f, GetParamName, 0},
     {PARAM_END},

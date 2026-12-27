@@ -140,8 +140,9 @@ float BkWingSmallBase::fn_8019166C() {
     return 120.0f;
 }
 
-/* Label callback of the table's AppearType to AttackEnd entries: returns an empty label. */
-extern "C" const char *fn_80191664(GadgetParamCursor *cursor) {
+/* Label callback of the table's AppearType to AttackEnd entries (name inferred): returns an empty
+ * label. */
+const char *GetBkWingSmallParamLabel(GadgetParamCursor *cursor) {
     return "";
 }
 
@@ -175,12 +176,12 @@ GadgetParamInfo lbl_80533840[] = {
     {PARAM_SINGLE, "SearchHeight", 0, 0, 0, 100.0f, 0.0f, 65536.0f, GetParamName, 0},
     {PARAM_SINGLE, "SearchHeightOffset", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, GetParamName, 0},
     {PARAM_SINGLE, "MoveSpeedRatio", 0, 0, 0, 1.0f, 0.0f, 65536.0f, GetParamName, 0},
-    {PARAM_SINT32, "AppearType", 0, 0, 1, 0.0f, 0.0f, 0.0f, fn_80191664, 0},
-    {PARAM_SINT32, "ActionType", 0, 0, 1, 0.0f, 0.0f, 0.0f, fn_80191664, 0},
-    {PARAM_SINT32, "", 0, 0, 8, 0.0f, 0.0f, 0.0f, fn_80191664, 0},
-    {PARAM_SINGLE, "FloatWidth", 0, 0, 0, 0.0f, 0.0f, 65536.0f, fn_80191664, 0},
-    {PARAM_SINGLE, "AttackStart", 0, 0, 0, 0.4f, 0.0f, 1.0f, fn_80191664, 0},
-    {PARAM_SINGLE, "AttackEnd", 0, 0, 0, 0.6f, 0.0f, 1.0f, fn_80191664, 0},
+    {PARAM_SINT32, "AppearType", 0, 0, 1, 0.0f, 0.0f, 0.0f, GetBkWingSmallParamLabel, 0},
+    {PARAM_SINT32, "ActionType", 0, 0, 1, 0.0f, 0.0f, 0.0f, GetBkWingSmallParamLabel, 0},
+    {PARAM_SINT32, "", 0, 0, 8, 0.0f, 0.0f, 0.0f, GetBkWingSmallParamLabel, 0},
+    {PARAM_SINGLE, "FloatWidth", 0, 0, 0, 0.0f, 0.0f, 65536.0f, GetBkWingSmallParamLabel, 0},
+    {PARAM_SINGLE, "AttackStart", 0, 0, 0, 0.4f, 0.0f, 1.0f, GetBkWingSmallParamLabel, 0},
+    {PARAM_SINGLE, "AttackEnd", 0, 0, 0, 0.6f, 0.0f, 1.0f, GetBkWingSmallParamLabel, 0},
     {PARAM_SINT32, "PathMirror", 0, 0, 1, 0.0f, 0.0f, 0.0f, GetParamName, 0},
     {PARAM_END},
 };

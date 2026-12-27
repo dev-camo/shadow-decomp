@@ -297,9 +297,9 @@ static const char *s_branchLabels[2] = {"Brunch Id", "Brunch Id -> Auto"};
 static const char *s_naviLabels[8] = {"navi H",   "navi D",   "navi E",     "navi H+D",
                                       "navi H+E", "navi D+E", "navi H+D+E", "navi None"};
 
-/* The label callback of the descriptor's "Brunch" and "navi" parameters (behaviour inferred). The
- * "navi" value is not range-checked. */
-static const char *fn_8010991C(GadgetParamCursor *cursor) {
+/* The label callback of the descriptor's "Brunch" and "navi" parameters (name inferred). The "navi"
+ * value is not range-checked. */
+static const char *GetParamLabel(GadgetParamCursor *cursor) {
     if (cursor->m_index == 1) {
         if (cursor->m_value >= 0) {
             return s_branchLabels[0];
@@ -317,10 +317,10 @@ static const char *fn_8010991C(GadgetParamCursor *cursor) {
 
 static GadgetParamInfo s_paramInfo[] = {
     {PARAM_SINT32, "Message Id", 0, 0, 65536, 0.0f, 0.0f, 0.0f, GetParamName, 0},
-    {PARAM_SINT32, "Brunch", -1, -1, 65536, 0.0f, 0.0f, 0.0f, fn_8010991C, 0},
+    {PARAM_SINT32, "Brunch", -1, -1, 65536, 0.0f, 0.0f, 0.0f, GetParamLabel, 0},
     {PARAM_SINGLE, "range", 0, 0, 0, 10.0f, 0.0f, 65536.0f, GetParamName, 0},
     {PARAM_SINGLE, "sec", 0, 0, 0, 0.0f, 0.0f, 65536.0f, GetParamName, 0},
-    {PARAM_SINT32, "navi", 7, 0, 7, 0.0f, 0.0f, 0.0f, fn_8010991C, 0},
+    {PARAM_SINT32, "navi", 7, 0, 7, 0.0f, 0.0f, 0.0f, GetParamLabel, 0},
     {PARAM_END},
 };
 

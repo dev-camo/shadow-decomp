@@ -457,8 +457,8 @@ void BAGunShip::BAGunShip::Create(SetAdapter *owner) {
 
 static const char *s_attackLabels[2] = {"attack OFF", "attack ON"};
 
-/* The label callback of the parameter "attack" (behaviour inferred). */
-static const char *fn_802FE218(GadgetParamCursor *cursor) {
+/* The label callback of the "attack" parameter (name inferred). */
+static const char *GetParamLabel(GadgetParamCursor *cursor) {
     if (cursor->m_index == 3) {
         if (cursor->m_value == 0) {
             return s_attackLabels[0];
@@ -474,7 +474,7 @@ static GadgetParamInfo s_paramInfo[] = {
     {PARAM_SINGLE, "radius", 0, 0, 0, 0.0f, 0.0f, 65536.0f, GetParamName, 0},
     {PARAM_SINGLE, "height", 0, 0, 0, 0.0f, 0.0f, 65536.0f, GetParamName, 0},
     {PARAM_SINGLE, "second", 0, 0, 0, 0.0f, 0.0f, 65536.0f, GetParamName, 0},
-    {PARAM_SINT32, "attack", 0, 0, 1, 0.0f, 0.0f, 0.0f, fn_802FE218, 0},
+    {PARAM_SINT32, "attack", 0, 0, 1, 0.0f, 0.0f, 0.0f, GetParamLabel, 0},
     {PARAM_SINGLE, "N/A", 0, 0, 0, 0.0f, 0.0f, 65536.0f, GetParamName, 0},
     {PARAM_SINT32, "ComId", -1, -1, 255, 0.0f, 0.0f, 0.0f, GetParamName, 0},
     {PARAM_SINT32, "num", 0, 0, 65536, 0.0f, 0.0f, 0.0f, GetParamName, 0},

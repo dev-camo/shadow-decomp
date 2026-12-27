@@ -212,9 +212,9 @@ static const char *s_blockTypeLabels[10] = {
 };
 static const char *s_collisionFlagLabels[2] = {"CollisionFlag< FALSE >", "CollisionFlag< TRUE  >"};
 
-/* The label callback of the descriptor's "BlockType" and "CollisionFlag" entries (behaviour
+/* The label callback of the descriptor's "BlockType" and "CollisionFlag" entries (name
  * inferred). */
-static const char *fn_801585DC(GadgetParamCursor *cursor) {
+static const char *GetParamLabel(GadgetParamCursor *cursor) {
     switch (cursor->m_index) {
     case 0:
         return s_blockTypeLabels[cursor->m_value];
@@ -226,13 +226,13 @@ static const char *fn_801585DC(GadgetParamCursor *cursor) {
 }
 
 static GadgetParamInfo s_paramInfo[] = {
-    {PARAM_SINT32, "BlockType", 0, 0, 9, 0.0f, 0.0f, 0.0f, fn_801585DC, 0},
+    {PARAM_SINT32, "BlockType", 0, 0, 9, 0.0f, 0.0f, 0.0f, GetParamLabel, 0},
     {PARAM_SINGLE, "Scale X", 0, 0, 0, 1.0f, 0.0f, 65536.0f, GetParamName, 0},
     {PARAM_SINGLE, "Scale Y", 0, 0, 0, 1.0f, 0.0f, 65536.0f, GetParamName, 0},
     {PARAM_SINGLE, "Scale Z", 0, 0, 0, 1.0f, 0.0f, 65536.0f, GetParamName, 0},
     {PARAM_SINGLE, "SearchRange", 0, 0, 0, 0.0f, 0.0f, 65536.0f, GetParamName, 0},
     {PARAM_SINGLE, "Initial Y", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, GetParamName, 0},
-    {PARAM_SINT32, "CollisionFlag", 0, 0, 1, 0.0f, 0.0f, 0.0f, fn_801585DC, 0},
+    {PARAM_SINT32, "CollisionFlag", 0, 0, 1, 0.0f, 0.0f, 0.0f, GetParamLabel, 0},
     {PARAM_END},
 };
 

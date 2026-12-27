@@ -619,9 +619,9 @@ static const char *s_param1Labels[7] = {"Y", "N/A", "N/A", "Y", "Y", "N/A", "Y"}
 static const char *s_param2Labels[7] = {"Z", "N/A", "N/A", "Z", "Z", "N/A", "Z"};
 
 /* The label callback of the descriptor's "type", "spd", "acc", "pause", "pos", "param0", "param1"
- * and "param2" entries: the labels of the parameters after "type" follow the value of the last
- * "type" label request (behaviour inferred). */
-static const char *fn_80149744(GadgetParamCursor *cursor) {
+ * and "param2" entries (name inferred): the labels of the parameters after "type" follow the value
+ * of the last "type" label request. */
+static const char *GetParamLabel(GadgetParamCursor *cursor) {
     static s32 s_type = 0;
 
     if (cursor->m_index == 1) {
@@ -648,14 +648,14 @@ static const char *fn_80149744(GadgetParamCursor *cursor) {
 
 static GadgetParamInfo s_paramInfo[] = {
     {PARAM_SINT32, "model", 0, 0, 65536, 0.0f, 0.0f, 0.0f, GetParamName, 0},
-    {PARAM_SINT32, "type", 0, 0, 6, 0.0f, 0.0f, 0.0f, fn_80149744, 0},
-    {PARAM_SINGLE, "spd", 0, 0, 0, 0.0f, 0.0f, 65536.0f, fn_80149744, 0},
-    {PARAM_SINGLE, "acc", 0, 0, 0, 0.0f, 0.0f, 65536.0f, fn_80149744, 0},
-    {PARAM_SINGLE, "pause", 0, 0, 0, 0.0f, 0.0f, 65536.0f, fn_80149744, 0},
-    {PARAM_SINGLE, "pos", 0, 0, 0, 0.0f, 0.0f, 65536.0f, fn_80149744, 0},
-    {PARAM_SINGLE, "param0", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, fn_80149744, 0},
-    {PARAM_SINGLE, "param1", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, fn_80149744, 0},
-    {PARAM_SINGLE, "param2", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, fn_80149744, 0},
+    {PARAM_SINT32, "type", 0, 0, 6, 0.0f, 0.0f, 0.0f, GetParamLabel, 0},
+    {PARAM_SINGLE, "spd", 0, 0, 0, 0.0f, 0.0f, 65536.0f, GetParamLabel, 0},
+    {PARAM_SINGLE, "acc", 0, 0, 0, 0.0f, 0.0f, 65536.0f, GetParamLabel, 0},
+    {PARAM_SINGLE, "pause", 0, 0, 0, 0.0f, 0.0f, 65536.0f, GetParamLabel, 0},
+    {PARAM_SINGLE, "pos", 0, 0, 0, 0.0f, 0.0f, 65536.0f, GetParamLabel, 0},
+    {PARAM_SINGLE, "param0", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, GetParamLabel, 0},
+    {PARAM_SINGLE, "param1", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, GetParamLabel, 0},
+    {PARAM_SINGLE, "param2", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, GetParamLabel, 0},
     {PARAM_SINGLE, "pause damage", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, GetParamName, 0},
     {PARAM_END},
 };

@@ -136,12 +136,12 @@ static const char *s_colliParam0Labels[4] = {"Radius", "HalfLengthX", "Radius", 
 static const char *s_colliParam1Labels[4] = {"Not Used", "HalfLengthY", "Not Used", "Not Used"};
 static const char *s_colliParam2Labels[4] = {"Not Used", "HalfLengthZ", "HalfLength", "HalfLength"};
 
-/* The label callback of every entry of the descriptor's table: "SEID" for the first entry, the
- * value's label for "TYPE" and "RangeType", and for the "ColliParam" entries the label for the
- * last "RangeType" value that it labelled (behaviour inferred). It also keeps the last "TYPE"
- * value, which no label uses. The values index the label arrays unchecked: only the table's
- * limits (1 and 3) keep them in range. */
-static const char *fn_8033CFF8(GadgetParamCursor *cursor) {
+/* The label callback of every entry of the descriptor's table (name inferred): "SEID" for the first
+ * entry, the value's label for "TYPE" and "RangeType", and for the "ColliParam" entries the label
+ * for the last "RangeType" value that it labelled. It also keeps the last "TYPE" value, which no
+ * label uses. The values index the label arrays unchecked: only the table's limits (1 and 3) keep
+ * them in range. */
+static const char *GetParamLabel(GadgetParamCursor *cursor) {
     static s32 s_type = 0;
     static s32 s_rangeType = 0;
 
@@ -165,12 +165,12 @@ static const char *fn_8033CFF8(GadgetParamCursor *cursor) {
 }
 
 static GadgetParamInfo s_paramInfo[] = {
-    {PARAM_HEX, "SEID", 0, 0, 0xFFFFF, 0.0f, 0.0f, 0.0f, fn_8033CFF8, 0},
-    {PARAM_SINT32, "TYPE", 0, 0, 1, 0.0f, 0.0f, 0.0f, fn_8033CFF8, 0},
-    {PARAM_SINT32, "RangeType", 0, 0, 3, 0.0f, 0.0f, 0.0f, fn_8033CFF8, 0},
-    {PARAM_SINGLE, "ColliParam0", 0, 0, 0, 10.0f, 0.0f, 65536.0f, fn_8033CFF8, 0},
-    {PARAM_SINGLE, "ColliParam1", 0, 0, 0, 0.0f, 0.0f, 65536.0f, fn_8033CFF8, 0},
-    {PARAM_SINGLE, "ColliParam2", 0, 0, 0, 0.0f, 0.0f, 65536.0f, fn_8033CFF8, 0},
+    {PARAM_HEX, "SEID", 0, 0, 0xFFFFF, 0.0f, 0.0f, 0.0f, GetParamLabel, 0},
+    {PARAM_SINT32, "TYPE", 0, 0, 1, 0.0f, 0.0f, 0.0f, GetParamLabel, 0},
+    {PARAM_SINT32, "RangeType", 0, 0, 3, 0.0f, 0.0f, 0.0f, GetParamLabel, 0},
+    {PARAM_SINGLE, "ColliParam0", 0, 0, 0, 10.0f, 0.0f, 65536.0f, GetParamLabel, 0},
+    {PARAM_SINGLE, "ColliParam1", 0, 0, 0, 0.0f, 0.0f, 65536.0f, GetParamLabel, 0},
+    {PARAM_SINGLE, "ColliParam2", 0, 0, 0, 0.0f, 0.0f, 65536.0f, GetParamLabel, 0},
     {PARAM_END},
 };
 

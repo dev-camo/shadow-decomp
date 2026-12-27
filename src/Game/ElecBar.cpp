@@ -128,8 +128,8 @@ void ElecBar::Create(SetAdapter *owner) {
 
 static const char *s_typeLabels[2] = {"type< Vertical   >", "type< Horizontal >"};
 
-/* The label callback of the descriptor's first parameter (behaviour inferred). */
-static const char *fn_801523B0(GadgetParamCursor *cursor) {
+/* The label callback of the descriptor's first parameter (name inferred). */
+static const char *GetParamLabel(GadgetParamCursor *cursor) {
     switch (cursor->m_index) {
     case 0:
         return s_typeLabels[cursor->m_value];
@@ -139,7 +139,7 @@ static const char *fn_801523B0(GadgetParamCursor *cursor) {
 }
 
 static GadgetParamInfo s_paramInfo[] = {
-    {PARAM_UINT32, "", 0, 0, 1, 0.0f, 0.0f, 0.0f, fn_801523B0, 0},
+    {PARAM_UINT32, "", 0, 0, 1, 0.0f, 0.0f, 0.0f, GetParamLabel, 0},
     {PARAM_SINGLE, "scale", 0, 0, 0, 1.0f, 0.0f, 65536.0f, GetParamName, 0},
     {PARAM_SINGLE, "offset", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, GetParamName, 0},
     {PARAM_SINGLE, "moving second", 0, 0, 0, 5.0f, 0.0f, 65536.0f, GetParamName, 0},

@@ -588,8 +588,8 @@ void ElecSearchLight::Create(SetAdapter *owner) {
 /* The names of the values of the "Type" parameter. */
 static const char *s_typeLabels[2] = {"NORMAL", "ENEMY_ID"};
 
-/* The label callback of the descriptor's "Type" entry (behaviour inferred). */
-static const char *fn_80153478(GadgetParamCursor *cursor) {
+/* The label callback of the descriptor's "Type" entry (name inferred). */
+static const char *GetParamLabel(GadgetParamCursor *cursor) {
     switch (cursor->m_index) {
     case 0:
         return s_typeLabels[cursor->m_value];
@@ -599,7 +599,7 @@ static const char *fn_80153478(GadgetParamCursor *cursor) {
 }
 
 static GadgetParamInfo s_paramInfo[] = {
-    {PARAM_SINT32, "Type", 0, 0, 1, 0.0f, 0.0f, 0.0f, fn_80153478, 0},
+    {PARAM_SINT32, "Type", 0, 0, 1, 0.0f, 0.0f, 0.0f, GetParamLabel, 0},
     {PARAM_SINGLE, "RotateRange", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, GetParamName, 0},
     {PARAM_SINGLE, "RotateSpeed", 0, 0, 0, 0.0f, 0.0f, 65536.0f, GetParamName, 0},
     {PARAM_SINGLE, "LightLength", 0, 0, 0, 100.0f, 40.0f, 1000.0f, GetParamName, 0},

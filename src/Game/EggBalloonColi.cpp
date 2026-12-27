@@ -36,10 +36,9 @@ static const char *s_timeLabels[3] = {"no timer", "sec", "route"};
 static const char *s_valueLabels[3] = {"attack timer", "speed", "rate(0.0 - 1.0)"};
 
 /* The label callback of the descriptor's last three parameters (name inferred): the labels of the
- * two floats follow the value of the last "type" label request (behaviour inferred). The fifth is
- * "route" for "SetPos" and otherwise "sec" when its value is above 0 and "no timer" when it is
- * not; the sixth is "speed" for "Accelerate", "rate(0.0 - 1.0)" for "SetPos" and otherwise
- * "attack timer". */
+ * two floats follow the value of the last "type" label request. The fifth is "route" for "SetPos"
+ * and otherwise "sec" when its value is above 0 and "no timer" when it is not; the sixth is "speed"
+ * for "Accelerate", "rate(0.0 - 1.0)" for "SetPos" and otherwise "attack timer". */
 static const char *GetParamLabel(GadgetParamCursor *cursor) {
     static s32 s_type = 0;
 

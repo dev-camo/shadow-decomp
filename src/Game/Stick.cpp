@@ -374,10 +374,10 @@ void Stick::Stick::Create(SetAdapter *owner) {
     new Stick(TaskManager::Instance()->GetTaskRoot(11), owner);
 }
 
-/* The label callback of the "weapon" parameter: for the cursor's entry 1, the name that
- * fn_8005BEEC gives for the value, or "Not Used" when that name is empty (the name is not checked
- * for null); null for any other entry (behaviour inferred). */
-static const char *fn_80121A2C(GadgetParamCursor *cursor) {
+/* The label callback of the "weapon" parameter (name inferred): for the cursor's entry 1, the name
+ * that fn_8005BEEC gives for the value, or "Not Used" when that name is empty (the name is not
+ * checked for null); null for any other entry. */
+static const char *GetParamLabel(GadgetParamCursor *cursor) {
     static const char *s_notUsed = "Not Used";
 
     if (cursor->m_index == 1) {
@@ -394,7 +394,7 @@ static const char *fn_80121A2C(GadgetParamCursor *cursor) {
 
 static GadgetParamInfo s_paramInfo[] = {
     {PARAM_SINT32, "model", 0, 0, 65536, 0.0f, 0.0f, 0.0f, GetParamName, 0},
-    {PARAM_SINT32, "weapon", 1, 1, 71, 0.0f, 0.0f, 0.0f, fn_80121A2C, 0},
+    {PARAM_SINT32, "weapon", 1, 1, 71, 0.0f, 0.0f, 0.0f, GetParamLabel, 0},
     {PARAM_END},
 };
 

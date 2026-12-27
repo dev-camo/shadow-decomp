@@ -385,12 +385,12 @@ void Container::ContainerHard::Create(SetAdapter *owner) {
 static const char *s_selectLabels[6] = {"None", "Item", "Weapon", "Ring", "HealUnit", "EnergyCore"};
 static const char *s_energyCoreLabels[3] = {"Hero", "Dark", "N/A"};
 
-/* The label callback of the "select" and "value" parameters (behaviour inferred). For "select" it
- * stores the value and returns its label. For "value" it reads the "select" value stored last:
- * for 1 (Item) and 2 (Weapon, only when fn_8005BF14 accepts the kind) it returns the name
- * when that is not null or empty; for 3 (Ring) it returns "Ring Num"; for 5 (EnergyCore) and a
- * value of 0 or 1 it returns "Hero" or "Dark". Every other case returns "N/A". */
-static const char *fn_800F95C0(GadgetParamCursor *cursor) {
+/* The label callback of the "select" and "value" parameters (name inferred). For "select" it stores
+ * the value and returns its label. For "value" it reads the "select" value stored last: for 1
+ * (Item) and 2 (Weapon, only when fn_8005BF14 accepts the kind) it returns the name when that is
+ * not null or empty; for 3 (Ring) it returns "Ring Num"; for 5 (EnergyCore) and a value of 0 or 1
+ * it returns "Hero" or "Dark". Every other case returns "N/A". */
+static const char *GetParamLabel(GadgetParamCursor *cursor) {
     static const char *s_ringNum = "Ring Num";
     static const char *s_notAvailable = "N/A";
     static s32 s_select = 0;
@@ -437,8 +437,8 @@ static const char *fn_800F95C0(GadgetParamCursor *cursor) {
 
 static GadgetParamInfo s_paramInfo[] = {
     {PARAM_SINT32, "model", 0, 0, 2, 0.0f, 0.0f, 0.0f, GetParamName, 0},
-    {PARAM_SINT32, "select", 0, 0, 6, 0.0f, 0.0f, 0.0f, fn_800F95C0, 0},
-    {PARAM_SINT32, "value", 0, 0, 3600, 0.0f, 0.0f, 0.0f, fn_800F95C0, 0},
+    {PARAM_SINT32, "select", 0, 0, 6, 0.0f, 0.0f, 0.0f, GetParamLabel, 0},
+    {PARAM_SINT32, "value", 0, 0, 3600, 0.0f, 0.0f, 0.0f, GetParamLabel, 0},
     {PARAM_END},
 };
 

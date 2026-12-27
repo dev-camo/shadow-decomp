@@ -385,10 +385,10 @@ static const char *s_xLabels[3] = {"X", "X", "Not Used"};
 static const char *s_yLabels[3] = {"Y", "Y", "Not Used"};
 static const char *s_zLabels[3] = {"Z", "Z", "Not Used"};
 
-/* The label callback of the descriptor's "type", "item", "radius", "X", "Y" and "Z" entries: the
- * labels of "radius", "X", "Y" and "Z" follow the value of the last "type" label request
- * (behaviour inferred). */
-static const char *fn_800E6990(GadgetParamCursor *cursor) {
+/* The label callback of the descriptor's "type", "item", "radius", "X", "Y" and "Z" entries (name
+ * inferred): the labels of "radius", "X", "Y" and "Z" follow the value of the last "type" label
+ * request. */
+static const char *GetParamLabel(GadgetParamCursor *cursor) {
     static s32 s_type = 0;
 
     if (cursor->m_index == 0) {
@@ -481,13 +481,13 @@ VacuumBalloon::~VacuumBalloon() {}
 } // namespace Balloon
 
 static GadgetParamInfo s_paramInfo[] = {
-    {PARAM_SINT32, "type", 0, 0, 2, 0.0f, 0.0f, 0.0f, fn_800E6990, 0},
-    {PARAM_SINT32, "item", 0, 0, 7, 0.0f, 0.0f, 0.0f, fn_800E6990, 0},
+    {PARAM_SINT32, "type", 0, 0, 2, 0.0f, 0.0f, 0.0f, GetParamLabel, 0},
+    {PARAM_SINT32, "item", 0, 0, 7, 0.0f, 0.0f, 0.0f, GetParamLabel, 0},
     {PARAM_SINGLE, "sec", 0, 0, 0, 0.0f, 0.0f, 3600.0f, GetParamName, 0},
-    {PARAM_SINGLE, "radius", 0, 0, 0, 0.0f, 0.0f, 65536.0f, fn_800E6990, 0},
-    {PARAM_SINGLE, "X", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, fn_800E6990, 0},
-    {PARAM_SINGLE, "Y", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, fn_800E6990, 0},
-    {PARAM_SINGLE, "Z", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, fn_800E6990, 0},
+    {PARAM_SINGLE, "radius", 0, 0, 0, 0.0f, 0.0f, 65536.0f, GetParamLabel, 0},
+    {PARAM_SINGLE, "X", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, GetParamLabel, 0},
+    {PARAM_SINGLE, "Y", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, GetParamLabel, 0},
+    {PARAM_SINGLE, "Z", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, GetParamLabel, 0},
     {PARAM_END},
 };
 
