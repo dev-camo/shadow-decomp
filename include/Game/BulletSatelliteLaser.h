@@ -11,13 +11,12 @@
 
 namespace BulletSatelliteLaser {
 
-/* BulletSatelliteLaser::SatelliteLaser (class name from RTTI, with Task as its only base): the task
- * that the bullet records of Weapon::Kind::SatelliteLaser01 and SatelliteLaser02 in the table
- * lbl_8051D720 create. At the position of the parameters' lock-on target it starts effect 0x28B and
- * plays sound 0xE027; once its timer, which starts at 1, has been counted down by the updates' time
- * steps, it creates a CommonBomb there for the owner, plays sound 0xE028, calls fn_8034DF48(7, -2)
- * and finishes. Without an owner or a target it finishes at once (behaviour inferred). Method and
- * member names are inferred. */
+/* BulletSatelliteLaser::SatelliteLaser (class name from RTTI, with Task as its only base): the shot
+ * of the weapon kinds SatelliteLaser01 and SatelliteLaser02. At the position of the parameters'
+ * lock-on target it starts effect 0x28B and plays sound 0xE027; once its timer, which starts at 1,
+ * has been counted down by the updates' time steps, it creates a CommonBomb there for the owner,
+ * plays sound 0xE028, calls fn_8034DF48(7, -2) and finishes. Without an owner or a target it
+ * finishes at once (behaviour inferred). Method and member names are inferred. */
 class SatelliteLaser : public Task {
   public:
     SatelliteLaser(const Weapon::Bullet::BulletParam &params, int kind);
@@ -25,10 +24,6 @@ class SatelliteLaser : public Task {
     /* Counts m_timer down by dt; when it reaches 0 or less, calls Explode and sets Task flag
      * 0x01. */
     virtual void Update(float dt);
-
-    /* The create functions of the two records: each allocates the task with kind 0 or 1. */
-    static void CreateKind0(const Weapon::Bullet::BulletParam *params);
-    static void CreateKind1(const Weapon::Bullet::BulletParam *params);
 
     /* Creates the CommonBomb at m_position for the owner (fn_801DD040) with type 0 and the value 10
      * for kind 0, and type 1 and the value 18 for any other kind; it hits gadgets and, for

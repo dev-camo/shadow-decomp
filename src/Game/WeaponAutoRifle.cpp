@@ -85,14 +85,14 @@ void AutoRifle::Update(float dt) {
 }
 
 float AutoRifle::Shoot(const Vector3 &arg) {
-    fn_80051C34(m_kind, fn_80069424(this, field_0x1C->GetFrameMatrix(0), arg));
+    Bullet::Create(m_kind, fn_80069424(this, field_0x1C->GetFrameMatrix(0), arg));
     PlayShotEffects();
     fn_8005EB94(1);
     return 0.1f;
 }
 
 float AutoRifle::ShootAt(const Vector3 &arg, const Vector3 &target) {
-    fn_80051C34(m_kind, fn_80069298(this, field_0x1C->GetFrameMatrix(0), arg, target));
+    Bullet::Create(m_kind, fn_80069298(this, field_0x1C->GetFrameMatrix(0), arg, target));
     PlayShotEffects();
     fn_8005EB94(1);
     return 0.1f;
@@ -110,13 +110,13 @@ void AutoRifle::PlayShotEffects() {
 void AutoRifle::Initialize() {
     printf("%s::Initialize\n", s_name);
     RequestResourceByIndex(0x3B, REQUEST_FILE);
-    fn_80051CC8(Kind::AutoRifle);
+    Bullet::Initialize(Kind::AutoRifle);
     SetAvailable(Kind::AutoRifle);
 }
 
 void AutoRifle::Finalize() {
     printf("%s::Finalize\n", s_name);
-    fn_80051C80(Kind::AutoRifle);
+    Bullet::Finalize(Kind::AutoRifle);
 }
 
 WeaponBase *AutoRifle::Create(const boost::weak_ptr<CharInfo> &owner) {

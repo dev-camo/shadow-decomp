@@ -115,15 +115,15 @@ class BatteryBlackKiller : public TVehicleBase {
      * turned about y by m_angles.y and then by m_rotation (in the order m_rotateOrder), normalised
      * (Vector3::Normalized) (name inferred). */
     void SendStartJump();
-    /* When m_frames[2] is set, passes the translation and the transformed z axis of its world
-     * matrix to fn_80051AF0 (Weapon::Kind::BKBattery, 5.0). When the result's field_0x34 is set and
-     * m_effect has not expired, shows the effect at the result's field_0x0; when it is clear and
-     * m_effect has not expired, hides the effect (name inferred). */
+    /* When m_frames[2] is set, asks what a bullet of Weapon::Kind::BKBattery would hit that flies
+     * from there along the frame's z axis for at most 5 seconds (Weapon::Bullet::EstimateHit). When
+     * it would hit something and m_effect has not expired, shows the effect at that place; when it
+     * would hit nothing and m_effect has not expired, hides the effect (name inferred). */
     void UpdateAimEffect();
-    /* When m_frames[2] is set, passes the translation and the transformed z axis of its world
-     * matrix to fn_80051C34 (Weapon::Kind::BKBattery), the world matrix converted by ToMatrix34 to
-     * Weapon::PlayShootEffect (the same kind) and kind 3 to fn_80169BB0. Returns 1 (name
-     * inferred). */
+    /* When m_frames[2] is set, shoots a bullet of Weapon::Kind::BKBattery from there along the
+     * frame's z axis (Weapon::Bullet::Create), passes the frame's world matrix, converted by
+     * ToMatrix34, to Weapon::PlayShootEffect (the same kind) and kind 3 to fn_80169BB0. Returns 1
+     * (name inferred). */
     float Shoot();
 
     /* 0x09C */ boost::shared_ptr<GadgetModelInfo> m_model;

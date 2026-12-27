@@ -87,96 +87,86 @@ class BulletParam {
 };
 CHECK_SIZEOF(BulletParam, 0x44);
 
+/* The bullet table: the description of the bullet that each weapon kind shoots. The functions index
+ * the table without a range check and require a kind below Weapon::Kind::Count. The kind None, the
+ * unused kinds 6 and 46, the weapons to strike with and the last four kinds have no description:
+ * for them Initialize, Finalize and Create do nothing, EstimateHit reports no hit and GetRange
+ * returns 0. The names are inferred; they follow those of the weapon table (Game/Weapon.h). */
+
+/* The description of a weapon's bullet. Any of its functions can be null. */
+struct Description {
+    /* The load and unload hooks of the weapon call these two. */
+    /* 0x00 */ void (*initialize)();
+    /* 0x04 */ void (*finalize)();
+    /* Creates the bullet. Nobody keeps the pointer: the bullet manager updates the bullet until it
+     * deletes itself. The satellite lasers are tasks instead. */
+    /* 0x08 */ void (*create)(const BulletParam &params);
+    /* Follows the path of a bullet for at most time seconds without creating one, and returns what
+     * it would hit. Only the kinds of Weapon::Bullet::Cannon and the two batteries have it. */
+    /* 0x0C */ BulletHit (*estimateHit)(const BulletParam &params, float time);
+    /* How far away the weapon's target can be. Most bullets also end there. */
+    /* 0x10 */ float range;
+};
+CHECK_SIZEOF(Description, 0x14);
+
+void Initialize(Kind::Id kind);
+void Finalize(Kind::Id kind);
+/* Shoots. That params is a reference, here and in the description, is inferred: the weapons pass
+ * the parameters that they have built for the call (USA (GUPE8P) 0x802F1A50 and 0x80350110). */
+void Create(Kind::Id kind, const BulletParam &params);
+/* Without an estimateHit in the description the result is BulletHit(false), no hit. */
+BulletHit EstimateHit(Kind::Id kind, const BulletParam &params, float time);
+float GetRange(Kind::Id kind);
+
 } // namespace Bullet
 } // namespace Weapon
 
-/* A 0x14-byte record of the table that fn_80051C34 indexes, whose function at 0x8 creates an object
- * from the parameters (placeholder names; behaviour inferred from fn_80056B8C, the function
- * lbl_8051DDC8 holds, which allocates a 0x6C-byte object; lbl_8051DDDC holds fn_80056B3C). These
- * two records hold null at 0x0, 0x4 and 0xC; other records in the same table hold functions there,
- * which fn_80051CC8, fn_80051C80 and fn_80051AF0 call when they are set. */
-struct UnkFactory_8051DDC8 {
-    /* fn_80051CC8 calls it without setting arguments; the known callees take none. */
-    /* 0x00 */ void (*field_0x0)();
-    /* fn_80051C80 calls it without setting arguments; the known callees take none. */
-    /* 0x04 */ void (*field_0x4)();
-    /* 0x08 */ void (*create)(const Weapon::Bullet::BulletParam *params);
-    /* Called by fn_80051AF0 with the parameters and a float; its result is returned by value. The
-     * reference spelling is inferred: EmbeddedBazooka::Bazooka passes a temporary built at the
-     * call (USA (GUPE8P) 0x80350110). */
-    /* 0x0C */ Weapon::Bullet::BulletHit (*field_0xC)(const Weapon::Bullet::BulletParam &params,
-                                                      float arg);
-    /* 0x10 */ float field_0x10;
-};
-CHECK_SIZEOF(UnkFactory_8051DDC8, 0x14);
-
-/* Bullet factory records referenced by the dispatch table in Game/Bullet.cpp. Gun, cannon, laser
- * and satellite laser factory names are inferred; remaining records keep placeholder names. */
-extern const UnkFactory_8051DDC8 g_bulletGunFactory0;
-extern const UnkFactory_8051DDC8 g_bulletGunFactory1;
-extern const UnkFactory_8051DDC8 g_bulletGunFactory2;
-extern const UnkFactory_8051DDC8 g_bulletGunFactory3;
-extern const UnkFactory_8051DDC8 g_bulletGunFactory4;
-extern const UnkFactory_8051DDC8 g_bulletGunFactory5;
-extern const UnkFactory_8051DDC8 g_bulletGunFactory6;
-extern const UnkFactory_8051DDC8 g_bulletGunFactory7;
-extern const UnkFactory_8051DDC8 g_bulletGunFactory8;
-extern const UnkFactory_8051DDC8 g_bulletGunFactory9;
-extern const UnkFactory_8051DDC8 g_bulletGunFactory10;
-extern const UnkFactory_8051DDC8 g_bulletGunFactory11;
-extern const UnkFactory_8051DDC8 g_bulletGunFactory12;
-extern const UnkFactory_8051DDC8 g_bulletGunFactory13;
-
-extern const UnkFactory_8051DDC8 g_bulletCannonFactory0;
-extern const UnkFactory_8051DDC8 g_bulletCannonFactory1;
-extern const UnkFactory_8051DDC8 g_bulletCannonFactory2;
-extern const UnkFactory_8051DDC8 g_bulletCannonFactory3;
-extern const UnkFactory_8051DDC8 g_bulletCannonFactory4;
-extern const UnkFactory_8051DDC8 g_bulletCannonFactory5;
-extern const UnkFactory_8051DDC8 g_bulletCannonFactory6;
-extern const UnkFactory_8051DDC8 g_bulletCannonFactory7;
-
-extern const UnkFactory_8051DDC8 lbl_8051DD14;
-extern const UnkFactory_8051DDC8 lbl_8051DD28;
-extern const UnkFactory_8051DDC8 lbl_8051DD3C;
-extern const UnkFactory_8051DDC8 lbl_8051DD50;
-extern const UnkFactory_8051DDC8 lbl_8051DD64;
-extern const UnkFactory_8051DDC8 lbl_8051DD78;
-
-extern UnkFactory_8051DDC8 lbl_8051DEB0;
-extern UnkFactory_8051DDC8 g_bulletLaserFactory0;
-extern UnkFactory_8051DDC8 g_bulletLaserFactory1;
-extern UnkFactory_8051DDC8 g_bulletLaserFactory2;
-extern UnkFactory_8051DDC8 g_bulletLaserFactory3;
-extern UnkFactory_8051DDC8 g_bulletLaserFactory4;
-extern UnkFactory_8051DDC8 g_bulletSatelliteLaserFactory0;
-extern UnkFactory_8051DDC8 g_bulletSatelliteLaserFactory1;
-extern UnkFactory_8051DDC8 lbl_8054DB70;
-
-/* The Weapon::AirBolt::AirBolt shots go through lbl_8051DD8C, the ArkCannon gadget's shots
- * through lbl_8051DDC8, and the EggLastMech boss's through lbl_8051DDDC. */
-extern const UnkFactory_8051DDC8 lbl_8051DD8C;
-/* EggShadowAndroid's shots (USA (GUPE8P) 0x8029CC48). */
-extern const UnkFactory_8051DDC8 lbl_8051DDA0;
-/* GunBigfoot's missiles (USA (GUPE8P) 0x802875D8). */
-extern const UnkFactory_8051DDC8 lbl_8051DDB4;
-extern const UnkFactory_8051DDC8 lbl_8051DDC8;
-extern const UnkFactory_8051DDC8 lbl_8051DDDC;
+/* The descriptions, in the order of the kinds. The VacuumPod and the two VacuumEggs share one. */
+extern const Weapon::Bullet::Description g_handGunBulletDescription;
+extern const Weapon::Bullet::Description g_subMachineGunBulletDescription;
+extern const Weapon::Bullet::Description g_autoRifleBulletDescription;
+extern const Weapon::Bullet::Description g_antiAircraftRifleBulletDescription;
+extern const Weapon::Bullet::Description g_vulcanBulletDescription;
+extern const Weapon::Bullet::Description g_eggGunBulletDescription;
+extern const Weapon::Bullet::Description g_lightShotBulletDescription;
+extern const Weapon::Bullet::Description g_flashShotBulletDescription;
+extern const Weapon::Bullet::Description g_ringShotBulletDescription;
+extern const Weapon::Bullet::Description g_heavyShotBulletDescription;
+extern const Weapon::Bullet::Description g_grenadeBulletDescription;
+extern const Weapon::Bullet::Description g_bazookaBulletDescription;
+extern const Weapon::Bullet::Description g_tankCannonBulletDescription;
+extern const Weapon::Bullet::Description g_blackBarrelBulletDescription;
+extern const Weapon::Bullet::Description g_bigBarrelBulletDescription;
+extern const Weapon::Bullet::Description g_eggBazookaBulletDescription;
+extern const Weapon::Bullet::Description g_antiTankMissileBulletDescription;
+extern const Weapon::Bullet::Description g_rocketLauncher4BulletDescription;
+extern const Weapon::Bullet::Description g_rocketLauncher8BulletDescription;
+extern const Weapon::Bullet::Description g_wormShooterBulletDescription;
+extern const Weapon::Bullet::Description g_wideWormShooterBulletDescription;
+extern const Weapon::Bullet::Description g_bigWormShooterBulletDescription;
+extern const Weapon::Bullet::Description g_vacuumBulletDescription;
+extern const Weapon::Bullet::Description g_laserRifleBulletDescription;
+extern const Weapon::Bullet::Description g_splitterBulletDescription;
+extern const Weapon::Bullet::Description g_reflectorBulletDescription;
+extern const Weapon::Bullet::Description g_gunBatteryBulletDescription;
+extern const Weapon::Bullet::Description g_bkBatteryBulletDescription;
+extern const Weapon::Bullet::Description g_katana01BulletDescription;
+extern const Weapon::Bullet::Description g_katana02BulletDescription;
+extern const Weapon::Bullet::Description g_satelliteLaser01BulletDescription;
+extern const Weapon::Bullet::Description g_satelliteLaser02BulletDescription;
+extern const Weapon::Bullet::Description g_omochaoGun01BulletDescription;
+extern const Weapon::Bullet::Description g_omochaoGun02BulletDescription;
+extern const Weapon::Bullet::Description g_healCannon01BulletDescription;
+extern const Weapon::Bullet::Description g_healCannon02BulletDescription;
+extern const Weapon::Bullet::Description g_shadowRifleBulletDescription;
+/* These five are not in the table: the only class that shoots them uses them directly. */
+extern const Weapon::Bullet::Description g_airBoltBulletDescription;
+extern const Weapon::Bullet::Description g_eggShadowAndroidBulletDescription;
+extern const Weapon::Bullet::Description g_gunBigfootBulletDescription;
+extern const Weapon::Bullet::Description g_arkCannonBulletDescription;
+extern const Weapon::Bullet::Description g_eggLastMechBulletDescription;
 
 extern "C" {
-/* Passes params to the function at 0x8 of the 0x14-byte record that the pointer at index kind of
- * the table lbl_8051D720 addresses, when the pointer and that function are set (behaviour inferred
- * from its body; the BA GUNSHIP gadget passes Weapon::Kind::BKBattery for its shots; requires a
- * kind below Weapon::Kind::Count). The bytes show only an address: Weapon::HeavyShot builds the
- * parameters that fn_80069424 or fn_80069298 returns at r1+0x8, passes that address and destroys
- * them right after the call (USA (GUPE8P) 0x802F1A50-0x802F1A68). The const reference spelling is
- * inferred; a pointer to a named or bound temporary gives the same code. */
-void fn_80051C34(Weapon::Kind::Id kind, const Weapon::Bullet::BulletParam &params);
-/* Call the function at 0x4 (fn_80051C80) or at 0x0 (fn_80051CC8) of the same record for kind when
- * the pointer and that function are set (behaviour from their bodies; requires a kind below
- * Weapon::Kind::Count). Weapon::HeavyShot's unload and load hooks pass Weapon::Kind::HeavyShot. */
-void fn_80051C80(Weapon::Kind::Id kind);
-void fn_80051CC8(Weapon::Kind::Id kind);
 /* Build the parameters of a bullet that the weapon fires from the position of matrix. The side is
  * Side::Player when the weapon's owner still exists and is a player (by its category), otherwise
  * Side::Enemy. The direction is the z axis of matrix for fn_80069424 and points to target for
@@ -189,14 +179,6 @@ Weapon::Bullet::BulletParam fn_80069424(const Weapon::WeaponBase *weapon, Matrix
                                         const Vector3 &shooterVelocity);
 Weapon::Bullet::BulletParam fn_80069298(const Weapon::WeaponBase *weapon, Matrix34 *matrix,
                                         const Vector3 &shooterVelocity, const Vector3 &target);
-/* Returns field_0x10 of the UnkFactory_8051DDC8 record for kind, or 0.0f if unset (USA (GUPE8P)
- * 0x80051AC8; requires 0 <= kind < 72). */
-float fn_80051AC8(Weapon::Kind::Id kind);
-/* Calls field_0xC of the UnkFactory_8051DDC8 record for kind with params and arg, or returns
- * BulletHit(false) if unset (USA (GUPE8P) 0x80051AF0; requires 0 <= kind < 72). Callers include
- * Game/BulletHit.h. */
-Weapon::Bullet::BulletHit fn_80051AF0(Weapon::Kind::Id kind,
-                                      const Weapon::Bullet::BulletParam &params, float arg);
 /* Returns 0 (USA 0x800690D8) and no-op (USA 0x800690E0). */
 int fn_800690D8(void);
 void fn_800690E0(void);

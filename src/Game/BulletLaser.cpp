@@ -89,14 +89,6 @@ class Laser : public Weapon::Bullet::BulletBase {
     void OnHitBefore(AttackCallbackParam &param);
     void OnHitAfter(AttackCallbackParam &param);
 
-    /* The creation functions of the five records g_bulletLaserFactory0 to g_bulletLaserFactory4
-     * (names inferred), for types 0 to 4: each allocates a Laser of its type with params. */
-    static void CreateType0(const Weapon::Bullet::BulletParam *params);
-    static void CreateType1(const Weapon::Bullet::BulletParam *params);
-    static void CreateType2(const Weapon::Bullet::BulletParam *params);
-    static void CreateType3(const Weapon::Bullet::BulletParam *params);
-    static void CreateType4(const Weapon::Bullet::BulletParam *params);
-
     /* The type's range, copied by the constructor. */
     /* 0x3C */ float m_range;
     /* The index into s_types, 0 to 4: only the creation functions construct a Laser, and nothing
@@ -293,41 +285,40 @@ void Laser::OnHitAfter(AttackCallbackParam &param) {
     }
 }
 
-void Laser::CreateType0(const Weapon::Bullet::BulletParam *params) {
-    new Laser(*params, 0);
+void CreateLaserRifleBullet(const Weapon::Bullet::BulletParam &params) {
+    new Laser(params, 0);
 }
 
-void Laser::CreateType1(const Weapon::Bullet::BulletParam *params) {
-    new Laser(*params, 1);
+void CreateSplitterBullet(const Weapon::Bullet::BulletParam &params) {
+    new Laser(params, 1);
 }
 
-void Laser::CreateType2(const Weapon::Bullet::BulletParam *params) {
-    new Laser(*params, 2);
+void CreateReflectorBullet(const Weapon::Bullet::BulletParam &params) {
+    new Laser(params, 2);
 }
 
-void Laser::CreateType3(const Weapon::Bullet::BulletParam *params) {
-    new Laser(*params, 3);
+void CreateOmochaoGun01Bullet(const Weapon::Bullet::BulletParam &params) {
+    new Laser(params, 3);
 }
 
-void Laser::CreateType4(const Weapon::Bullet::BulletParam *params) {
-    new Laser(*params, 4);
+void CreateOmochaoGun02Bullet(const Weapon::Bullet::BulletParam &params) {
+    new Laser(params, 4);
 }
 
 } // namespace
 
-/* Entries of the bullet table for the five laser types. */
-UnkFactory_8051DDC8 g_bulletLaserFactory0 = {
-    0, 0, Laser::CreateType0, 0, MetersToUnits(30.0f),
+const Weapon::Bullet::Description g_laserRifleBulletDescription = {
+    0, 0, CreateLaserRifleBullet, 0, MetersToUnits(30.0f),
 };
-UnkFactory_8051DDC8 g_bulletLaserFactory1 = {
-    0, 0, Laser::CreateType1, 0, MetersToUnits(40.0f),
+const Weapon::Bullet::Description g_splitterBulletDescription = {
+    0, 0, CreateSplitterBullet, 0, MetersToUnits(40.0f),
 };
-UnkFactory_8051DDC8 g_bulletLaserFactory2 = {
-    0, 0, Laser::CreateType2, 0, MetersToUnits(80.0f),
+const Weapon::Bullet::Description g_reflectorBulletDescription = {
+    0, 0, CreateReflectorBullet, 0, MetersToUnits(80.0f),
 };
-UnkFactory_8051DDC8 g_bulletLaserFactory3 = {
-    0, 0, Laser::CreateType3, 0, MetersToUnits(80.0f),
+const Weapon::Bullet::Description g_omochaoGun01BulletDescription = {
+    0, 0, CreateOmochaoGun01Bullet, 0, MetersToUnits(80.0f),
 };
-UnkFactory_8051DDC8 g_bulletLaserFactory4 = {
-    0, 0, Laser::CreateType4, 0, MetersToUnits(80.0f),
+const Weapon::Bullet::Description g_omochaoGun02BulletDescription = {
+    0, 0, CreateOmochaoGun02Bullet, 0, MetersToUnits(80.0f),
 };

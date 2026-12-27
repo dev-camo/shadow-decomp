@@ -31,7 +31,7 @@ class AutoRifle : public Weapon::WeaponGunBase {
     AutoRifle(const boost::weak_ptr<CharInfo> &owner,
               const boost::weak_ptr<Player::PlayerBase> &player);
     virtual ~AutoRifle();
-    /* Returns the rifle bullet factory's float. */
+    /* Returns the range of the auto rifle's bullet. */
     virtual float fn_8005CF14();
     virtual Vector3 fn_8005CEF8();
     virtual float GetShootReaction() {
@@ -61,7 +61,7 @@ class Bazooka : public Weapon::WeaponCannonBase {
     Bazooka(const boost::weak_ptr<CharInfo> &owner,
             const boost::weak_ptr<Player::PlayerBase> &player);
     virtual ~Bazooka();
-    /* Returns the bazooka bullet factory's float. */
+    /* Returns the range of the bazooka's bullet. */
     virtual float fn_8005CF14();
     virtual Vector3 fn_8005CEF8();
     virtual float GetShootReaction();
@@ -93,7 +93,7 @@ AutoRifle::AutoRifle(const boost::weak_ptr<CharInfo> &owner,
 AutoRifle::~AutoRifle() {}
 
 float AutoRifle::fn_8005CF14() {
-    return g_bulletGunFactory2.field_0x10;
+    return g_autoRifleBulletDescription.range;
 }
 
 Vector3 AutoRifle::fn_8005CEF8() {
@@ -104,10 +104,7 @@ float AutoRifle::Shoot(const Vector3 &arg) {
     if (!m_player.expired()) {
         Player::PlayerMotionNode *muzzle = m_player.lock()->m_motion->GetNode(kMuzzleNode);
         Player::PlayerMotionNode *second = m_player.lock()->m_motion->GetNode(kRifleSecondNode);
-        {
-            const Weapon::Bullet::BulletParam &params = fn_80069424(this, muzzle->matrix, arg);
-            g_bulletGunFactory2.create(&params);
-        }
+        g_autoRifleBulletDescription.create(fn_80069424(this, muzzle->matrix, arg));
         PlayShotEffects(muzzle->matrix, second->matrix);
         fn_8005EB94(1);
     }
@@ -118,11 +115,7 @@ float AutoRifle::ShootAt(const Vector3 &arg, const Vector3 &target) {
     if (!m_player.expired()) {
         Player::PlayerMotionNode *muzzle = m_player.lock()->m_motion->GetNode(kMuzzleNode);
         Player::PlayerMotionNode *second = m_player.lock()->m_motion->GetNode(kRifleSecondNode);
-        {
-            const Weapon::Bullet::BulletParam &params =
-                fn_80069298(this, muzzle->matrix, arg, target);
-            g_bulletGunFactory2.create(&params);
-        }
+        g_autoRifleBulletDescription.create(fn_80069298(this, muzzle->matrix, arg, target));
         PlayShotEffects(muzzle->matrix, second->matrix);
         fn_8005EB94(1);
     }
@@ -147,7 +140,7 @@ Bazooka::Bazooka(const boost::weak_ptr<CharInfo> &owner,
 Bazooka::~Bazooka() {}
 
 float Bazooka::fn_8005CF14() {
-    return g_bulletCannonFactory1.field_0x10;
+    return g_bazookaBulletDescription.range;
 }
 
 Vector3 Bazooka::fn_8005CEF8() {
@@ -157,10 +150,7 @@ Vector3 Bazooka::fn_8005CEF8() {
 float Bazooka::fn_8005E07C() {
     if (!m_player.expired()) {
         Player::PlayerMotionNode *muzzle = m_player.lock()->m_motion->GetNode(kMuzzleNode);
-        {
-            const Weapon::Bullet::BulletParam &params = fn_80069540(this, muzzle->matrix);
-            g_bulletCannonFactory1.create(&params);
-        }
+        g_bazookaBulletDescription.create(fn_80069540(this, muzzle->matrix));
         PlayShotEffects(muzzle->matrix);
         field_0x38 += 1;
     }
@@ -171,7 +161,7 @@ Weapon::Bullet::BulletHit Bazooka::fn_8005E014() {
     if (!m_player.expired()) {
         Player::PlayerMotionNode *muzzle = m_player.lock()->m_motion->GetNode(kMuzzleNode);
         if (muzzle->matrix != 0) {
-            return g_bulletCannonFactory1.field_0xC(fn_80069540(this, muzzle->matrix), 2.0f);
+            return g_bazookaBulletDescription.estimateHit(fn_80069540(this, muzzle->matrix), 2.0f);
         }
     }
     return Weapon::Bullet::BulletHit(false);

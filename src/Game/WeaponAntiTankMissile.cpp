@@ -29,9 +29,9 @@ class AntiTankMissile : public WeaponLockonBase {
     /* Forwards field_0x1C unchecked after construction; requires a live model. */
     virtual void fn_8005CFF0(const Vector3 *position, const UnkRotation3 *rotation);
     /* Advances the base lock-on weapon and field_0x1C model by dt, updates lock-on tracking from
-     * frame 1 (WeaponModel::GetFrameMatrix falls back to frame 0 when index 1 is out of range) with
-     * range fn_80051AC8(m_kind), and advances the lock-on timer. Requires a live field_0x1C
-     * model with usable frame-0 storage. */
+     * frame 1 (WeaponModel::GetFrameMatrix falls back to frame 0 when index 1 is out of range)
+     * within the bullet's range, and advances the lock-on timer. Requires a live field_0x1C model
+     * with usable frame-0 storage. */
     virtual void Update(float dt);
     /* Overrides WeaponBase::fn_8005C0DC (which returns false) to return true. */
     virtual bool fn_8005C0DC();
@@ -85,13 +85,13 @@ void AntiTankMissile::Initialize() {
     printf("%s::Initialize\n", s_name);
     RequestResourceByIndex(0x41, REQUEST_FILE);
     RequestResourceByIndex(0x42, REQUEST_FILE);
-    fn_80051CC8(Kind::AntiTankMissile);
+    Bullet::Initialize(Kind::AntiTankMissile);
     SetAvailable(Kind::AntiTankMissile);
 }
 
 void AntiTankMissile::Finalize() {
     printf("%s::Finalize\n", s_name);
-    fn_80051C80(Kind::AntiTankMissile);
+    Bullet::Finalize(Kind::AntiTankMissile);
 }
 
 AntiTankMissile::~AntiTankMissile() {
@@ -106,13 +106,13 @@ void AntiTankMissile::fn_8005CFF0(const Vector3 *position, const UnkRotation3 *r
 void AntiTankMissile::Update(float dt) {
     WeaponLockonBase::UpdateLockon(dt);
     field_0x1C->Update(dt);
-    SetSearchRay(field_0x1C->GetFrameMatrix(1), fn_80051AC8(m_kind));
+    SetSearchRay(field_0x1C->GetFrameMatrix(1), Bullet::GetRange(m_kind));
     TickLockon(dt);
 }
 
 float AntiTankMissile::OnFire(const boost::shared_ptr<LockonTarget> &target, int frameIndex) {
     (void)frameIndex;
-    fn_80051C34(m_kind, fn_800690E4(this, field_0x1C->GetFrameMatrix(2), target));
+    Bullet::Create(m_kind, fn_800690E4(this, field_0x1C->GetFrameMatrix(2), target));
     PlayShotEffects();
     AddFiredCount(1);
     return 0.25f;

@@ -321,7 +321,7 @@ float BatteryBlackKiller::Shoot() {
                                            Vector3(forward.x, forward.y, forward.z),
                                            Vector3(0.0f, 0.0f, 0.0f));
 
-        fn_80051C34(Weapon::Kind::BKBattery, params);
+        Weapon::Bullet::Create(Weapon::Kind::BKBattery, params);
         Weapon::PlayShootEffect(Weapon::Kind::BKBattery, ToMatrix34(ltm));
         fn_80169BB0(fn_801B66EC(), 3);
     }
@@ -340,7 +340,8 @@ void BatteryBlackKiller::UpdateAimEffect() {
                                            Vector3(ltm->pos.x, ltm->pos.y, ltm->pos.z),
                                            Vector3(forward.x, forward.y, forward.z),
                                            Vector3(0.0f, 0.0f, 0.0f));
-        Weapon::Bullet::BulletHit result = fn_80051AF0(Weapon::Kind::BKBattery, params, 5.0f);
+        Weapon::Bullet::BulletHit result =
+            Weapon::Bullet::EstimateHit(Weapon::Kind::BKBattery, params, 5.0f);
 
         if (result.m_isHit) {
             if (!m_effect.expired()) {

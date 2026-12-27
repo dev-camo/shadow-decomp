@@ -84,14 +84,14 @@ void EggGun::Update(float dt) {
 }
 
 float EggGun::Shoot(const Vector3 &arg) {
-    fn_80051C34(Kind::EggGun, fn_80069424(this, field_0x1C->GetFrameMatrix(0), arg));
+    Bullet::Create(Kind::EggGun, fn_80069424(this, field_0x1C->GetFrameMatrix(0), arg));
     PlayShotEffects();
     fn_8005EB94(1);
     return -1.0f;
 }
 
 float EggGun::ShootAt(const Vector3 &arg, const Vector3 &target) {
-    fn_80051C34(Kind::EggGun, fn_80069298(this, field_0x1C->GetFrameMatrix(0), arg, target));
+    Bullet::Create(Kind::EggGun, fn_80069298(this, field_0x1C->GetFrameMatrix(0), arg, target));
     PlayShotEffects();
     fn_8005EB94(1);
     return -1.0f;
@@ -120,13 +120,13 @@ void EggGun::Initialize() {
     printf("%s::Initialize\n", s_name);
     RequestResourceByIndex(0x32, REQUEST_FILE);
     RequestResourceByIndex(0x33, REQUEST_FILE);
-    fn_80051CC8(Kind::EggGun);
+    Bullet::Initialize(Kind::EggGun);
     SetAvailable(Kind::EggGun);
 }
 
 void EggGun::Finalize() {
     printf("%s::Finalize\n", s_name);
-    fn_80051C80(Kind::EggGun);
+    Bullet::Finalize(Kind::EggGun);
 }
 
 } // namespace Weapon

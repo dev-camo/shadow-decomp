@@ -29,7 +29,7 @@ AirBolt::~AirBolt() {
 
 void AirBolt::Update(float dt) {
     WeaponLockonBase::UpdateLockon(dt);
-    SetSearchRay(&m_muzzleMatrices[6], lbl_8051DD8C.field_0x10);
+    SetSearchRay(&m_muzzleMatrices[6], g_airBoltBulletDescription.range);
     TickLockon(dt);
     if (IsLockingOn()) {
         m_effectMatrix = m_muzzleMatrices[6] * Matrix34::RotationY(ToRadians(180.0f));
@@ -45,10 +45,7 @@ void AirBolt::Update(float dt) {
 
 float AirBolt::OnFire(const boost::shared_ptr<LockonTarget> &target, int frameIndex) {
     Matrix34 *matrix = &m_muzzleMatrices[frameIndex];
-    {
-        const Bullet::BulletParam &params = fn_800690E4(this, matrix, target);
-        lbl_8051DD8C.create(&params);
-    }
+    g_airBoltBulletDescription.create(fn_800690E4(this, matrix, target));
     PlayShotSound(matrix);
     AddFiredCount(1);
     return 0.25f;

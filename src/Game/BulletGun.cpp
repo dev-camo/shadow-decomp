@@ -180,115 +180,59 @@ void BulletGun::UpdateEffect() {
     }
 }
 
-} // namespace Bullet
-} // namespace Weapon
-
-extern "C" {
-void fn_80055B2C(const Weapon::Bullet::BulletParam *params);
-void fn_80055AD0(const Weapon::Bullet::BulletParam *params);
-void fn_80055A74(const Weapon::Bullet::BulletParam *params);
-void fn_80055A18(const Weapon::Bullet::BulletParam *params);
-void fn_800559BC(const Weapon::Bullet::BulletParam *params);
-void fn_80055960(const Weapon::Bullet::BulletParam *params);
-void fn_80055904(const Weapon::Bullet::BulletParam *params);
-void fn_800558A8(const Weapon::Bullet::BulletParam *params);
-void fn_8005584C(const Weapon::Bullet::BulletParam *params);
-void fn_800557F0(const Weapon::Bullet::BulletParam *params);
-void fn_80055794(const Weapon::Bullet::BulletParam *params);
-void fn_80055738(const Weapon::Bullet::BulletParam *params);
-void fn_800556DC(const Weapon::Bullet::BulletParam *params);
-Weapon::Bullet::BulletHit fn_800554C4(const Weapon::Bullet::BulletParam &params, float time);
-Weapon::Bullet::BulletHit fn_80055484(const Weapon::Bullet::BulletParam &params, float time);
+static void CreateHandGunBullet(const BulletParam &params) {
+    new BulletGun(params, 2.0f, g_handGunBulletDescription.range, s_speed, 0xE2, 0);
 }
 
-/* Bullet table entries for Weapon::Bullet::BulletGun variants (names inferred; three of the address
- * placeholders collide with unrelated GUPJ8P .data labels). */
-extern const UnkFactory_8051DDC8 g_bulletGunFactory0 = {0, 0, fn_80055B2C, 0, MetersToUnits(25.0f)};
-extern const UnkFactory_8051DDC8 g_bulletGunFactory1 = {0, 0, fn_80055AD0, 0, MetersToUnits(25.0f)};
-extern const UnkFactory_8051DDC8 g_bulletGunFactory2 = {0, 0, fn_80055A74, 0, MetersToUnits(40.0f)};
-extern const UnkFactory_8051DDC8 g_bulletGunFactory3 = {0, 0, fn_80055A18, 0, MetersToUnits(60.0f)};
-extern const UnkFactory_8051DDC8 g_bulletGunFactory4 = {0, 0, fn_80055A18, 0, MetersToUnits(60.0f)};
-extern const UnkFactory_8051DDC8 g_bulletGunFactory5 = {0, 0, fn_800559BC, 0, MetersToUnits(25.0f)};
-extern const UnkFactory_8051DDC8 g_bulletGunFactory6 = {0, 0, fn_80055960, 0, MetersToUnits(25.0f)};
-extern const UnkFactory_8051DDC8 g_bulletGunFactory7 = {0, 0, fn_80055904, 0, MetersToUnits(25.0f)};
-extern const UnkFactory_8051DDC8 g_bulletGunFactory8 = {0, 0, fn_800558A8, 0, MetersToUnits(40.0f)};
-extern const UnkFactory_8051DDC8 g_bulletGunFactory9 = {0, 0, fn_8005584C, fn_800554C4,
-                                                        MetersToUnits(200.0f)};
-extern const UnkFactory_8051DDC8 g_bulletGunFactory10 = {0, 0, fn_800557F0, fn_80055484,
-                                                         MetersToUnits(200.0f)};
-extern const UnkFactory_8051DDC8 g_bulletGunFactory11 = {0, 0, fn_80055794, 0,
-                                                         MetersToUnits(10.0f)};
-extern const UnkFactory_8051DDC8 g_bulletGunFactory12 = {0, 0, fn_80055738, 0,
-                                                         MetersToUnits(20.0f)};
-extern const UnkFactory_8051DDC8 g_bulletGunFactory13 = {0, 0, fn_800556DC, 0,
-                                                         MetersToUnits(60.0f)};
-
-extern "C" {
-
-/* Each factory creates a self-owning BulletGun registered with BulletManagerTask by BulletBase's
- * constructor. */
-void fn_80055B2C(const Weapon::Bullet::BulletParam *params) {
-    new Weapon::Bullet::BulletGun(*params, 2.0f, g_bulletGunFactory0.field_0x10, s_speed, 0xE2, 0);
+static void CreateSubMachineGunBullet(const BulletParam &params) {
+    new BulletGun(params, 2.0f, g_subMachineGunBulletDescription.range, s_speed, 0x1C3, 0);
 }
 
-void fn_80055AD0(const Weapon::Bullet::BulletParam *params) {
-    new Weapon::Bullet::BulletGun(*params, 2.0f, g_bulletGunFactory1.field_0x10, s_speed, 0x1C3, 0);
+static void CreateAutoRifleBullet(const BulletParam &params) {
+    new BulletGun(params, 4.0f, g_autoRifleBulletDescription.range, s_speed, 0xE6, 0);
 }
 
-void fn_80055A74(const Weapon::Bullet::BulletParam *params) {
-    new Weapon::Bullet::BulletGun(*params, 4.0f, g_bulletGunFactory2.field_0x10, s_speed, 0xE6, 0);
+static void CreateAntiAircraftRifleBullet(const BulletParam &params) {
+    new BulletGun(params, 6.0f, g_antiAircraftRifleBulletDescription.range, s_speed, 0xE6, 0);
 }
 
-void fn_80055A18(const Weapon::Bullet::BulletParam *params) {
-    new Weapon::Bullet::BulletGun(*params, 6.0f, g_bulletGunFactory3.field_0x10, s_speed, 0xE6, 0);
+static void CreateEggGunBullet(const BulletParam &params) {
+    new BulletGun(params, 2.0f, g_eggGunBulletDescription.range, s_speed, 0x185, 0);
 }
 
-void fn_800559BC(const Weapon::Bullet::BulletParam *params) {
-    new Weapon::Bullet::BulletGun(*params, 2.0f, g_bulletGunFactory5.field_0x10, s_speed, 0x185, 0);
+static void CreateLightShotBullet(const BulletParam &params) {
+    new BulletGun(params, 2.0f, g_lightShotBulletDescription.range, s_speed, 0xEA, 1);
 }
 
-void fn_80055960(const Weapon::Bullet::BulletParam *params) {
-    new Weapon::Bullet::BulletGun(*params, 2.0f, g_bulletGunFactory6.field_0x10, s_speed, 0xEA, 1);
+static void CreateFlashShotBullet(const BulletParam &params) {
+    new BulletGun(params, 2.0f, g_flashShotBulletDescription.range, s_speed, 0xEA, 1);
 }
 
-void fn_80055904(const Weapon::Bullet::BulletParam *params) {
-    new Weapon::Bullet::BulletGun(*params, 2.0f, g_bulletGunFactory7.field_0x10, s_speed, 0xEA, 1);
+static void CreateHeavyShotBullet(const BulletParam &params) {
+    new BulletGun(params, 5.0f, g_heavyShotBulletDescription.range, s_speed, 0x282, 1);
 }
 
-void fn_800558A8(const Weapon::Bullet::BulletParam *params) {
-    new Weapon::Bullet::BulletGun(*params, 5.0f, g_bulletGunFactory8.field_0x10, s_speed, 0x282, 1);
+static void CreateGunBatteryBullet(const BulletParam &params) {
+    new BulletGun(params, 6.0f, g_gunBatteryBulletDescription.range, s_speed, 0xE6, 2);
 }
 
-void fn_8005584C(const Weapon::Bullet::BulletParam *params) {
-    new Weapon::Bullet::BulletGun(*params, 6.0f, g_bulletGunFactory9.field_0x10, s_speed, 0xE6, 2);
+static void CreateBKBatteryBullet(const BulletParam &params) {
+    new BulletGun(params, 8.0f, g_bkBatteryBulletDescription.range, s_speed, 0x130, 3);
 }
 
-void fn_800557F0(const Weapon::Bullet::BulletParam *params) {
-    new Weapon::Bullet::BulletGun(*params, 8.0f, g_bulletGunFactory10.field_0x10, s_speed, 0x130,
-                                  3);
+static void CreateKatana01Bullet(const BulletParam &params) {
+    new BulletGun(params, 4.0f, g_katana01BulletDescription.range, s_speed, 0x1FA, 5);
 }
 
-void fn_80055794(const Weapon::Bullet::BulletParam *params) {
-    new Weapon::Bullet::BulletGun(*params, 4.0f, g_bulletGunFactory11.field_0x10, s_speed, 0x1FA,
-                                  5);
+static void CreateKatana02Bullet(const BulletParam &params) {
+    new BulletGun(params, 8.0f, g_katana02BulletDescription.range, s_speed, 0x2FA, 6);
 }
 
-void fn_80055738(const Weapon::Bullet::BulletParam *params) {
-    new Weapon::Bullet::BulletGun(*params, 8.0f, g_bulletGunFactory12.field_0x10, s_speed, 0x2FA,
-                                  6);
+static void CreateShadowRifleBullet(const BulletParam &params) {
+    new BulletGun(params, 32.0f, g_shadowRifleBulletDescription.range, s_speed, 0x277, 7);
 }
 
-void fn_800556DC(const Weapon::Bullet::BulletParam *params) {
-    new Weapon::Bullet::BulletGun(*params, 32.0f, g_bulletGunFactory13.field_0x10, s_speed, 0x277,
-                                  7);
-}
-}
-
-namespace Weapon {
-namespace Bullet {
-
-BulletHit BulletGun::TestTrajectory(const BulletParam &params, float range, float speed,
-                                    float time) {
+BulletHit BulletGun::EstimateHit(const BulletParam &params, float range, float speed, float time) {
     if (params.m_owner.expired()) {
         return BulletHit(false);
     }
@@ -326,18 +270,65 @@ BulletHit BulletGun::TestTrajectory(const BulletParam &params, float range, floa
     return BulletHit(false);
 }
 
+static BulletHit EstimateGunBatteryHit(const BulletParam &params, float time) {
+    return BulletGun::EstimateHit(params, g_gunBatteryBulletDescription.range, s_speed, time);
+}
+
+static BulletHit EstimateBKBatteryHit(const BulletParam &params, float time) {
+    return BulletGun::EstimateHit(params, g_bkBatteryBulletDescription.range, s_testSpeed, time);
+}
+
 } // namespace Bullet
 } // namespace Weapon
 
-extern "C" {
-
-Weapon::Bullet::BulletHit fn_800554C4(const Weapon::Bullet::BulletParam &params, float time) {
-    return Weapon::Bullet::BulletGun::TestTrajectory(params, g_bulletGunFactory9.field_0x10,
-                                                     s_speed, time);
-}
-
-Weapon::Bullet::BulletHit fn_80055484(const Weapon::Bullet::BulletParam &params, float time) {
-    return Weapon::Bullet::BulletGun::TestTrajectory(params, g_bulletGunFactory10.field_0x10,
-                                                     s_testSpeed, time);
-}
-}
+const Weapon::Bullet::Description g_handGunBulletDescription = {
+    0, 0, Weapon::Bullet::CreateHandGunBullet, 0, MetersToUnits(25.0f),
+};
+const Weapon::Bullet::Description g_subMachineGunBulletDescription = {
+    0, 0, Weapon::Bullet::CreateSubMachineGunBullet, 0, MetersToUnits(25.0f),
+};
+const Weapon::Bullet::Description g_autoRifleBulletDescription = {
+    0, 0, Weapon::Bullet::CreateAutoRifleBullet, 0, MetersToUnits(40.0f),
+};
+const Weapon::Bullet::Description g_antiAircraftRifleBulletDescription = {
+    0, 0, Weapon::Bullet::CreateAntiAircraftRifleBullet, 0, MetersToUnits(60.0f),
+};
+/* The vulcan shoots the bullets of the anti-aircraft rifle. */
+const Weapon::Bullet::Description g_vulcanBulletDescription = {
+    0, 0, Weapon::Bullet::CreateAntiAircraftRifleBullet, 0, MetersToUnits(60.0f),
+};
+const Weapon::Bullet::Description g_eggGunBulletDescription = {
+    0, 0, Weapon::Bullet::CreateEggGunBullet, 0, MetersToUnits(25.0f),
+};
+const Weapon::Bullet::Description g_lightShotBulletDescription = {
+    0, 0, Weapon::Bullet::CreateLightShotBullet, 0, MetersToUnits(25.0f),
+};
+const Weapon::Bullet::Description g_flashShotBulletDescription = {
+    0, 0, Weapon::Bullet::CreateFlashShotBullet, 0, MetersToUnits(25.0f),
+};
+const Weapon::Bullet::Description g_heavyShotBulletDescription = {
+    0, 0, Weapon::Bullet::CreateHeavyShotBullet, 0, MetersToUnits(40.0f),
+};
+const Weapon::Bullet::Description g_gunBatteryBulletDescription = {
+    0,
+    0,
+    Weapon::Bullet::CreateGunBatteryBullet,
+    Weapon::Bullet::EstimateGunBatteryHit,
+    MetersToUnits(200.0f),
+};
+const Weapon::Bullet::Description g_bkBatteryBulletDescription = {
+    0,
+    0,
+    Weapon::Bullet::CreateBKBatteryBullet,
+    Weapon::Bullet::EstimateBKBatteryHit,
+    MetersToUnits(200.0f),
+};
+const Weapon::Bullet::Description g_katana01BulletDescription = {
+    0, 0, Weapon::Bullet::CreateKatana01Bullet, 0, MetersToUnits(10.0f),
+};
+const Weapon::Bullet::Description g_katana02BulletDescription = {
+    0, 0, Weapon::Bullet::CreateKatana02Bullet, 0, MetersToUnits(20.0f),
+};
+const Weapon::Bullet::Description g_shadowRifleBulletDescription = {
+    0, 0, Weapon::Bullet::CreateShadowRifleBullet, 0, MetersToUnits(60.0f),
+};

@@ -85,13 +85,13 @@ void BigBarrel::Initialize() {
     RequestResourceByIndex(0xA, REQUEST_FILE);
     RequestResourceByIndex(0x8, REQUEST_FILE);
     RequestResourceByIndex(0x9, REQUEST_FILE);
-    fn_80051CC8(Kind::BigBarrel);
+    Bullet::Initialize(Kind::BigBarrel);
     SetAvailable(Kind::BigBarrel);
 }
 
 void BigBarrel::Finalize() {
     printf("%s::Finalize\n", s_name);
-    fn_80051C80(Kind::BigBarrel);
+    Bullet::Finalize(Kind::BigBarrel);
 }
 
 WeaponBase *BigBarrel::Create(const boost::weak_ptr<CharInfo> &owner) {

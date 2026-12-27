@@ -62,10 +62,9 @@ class BulletGun : public BulletBase {
     /* Updates m_effect's position and rotation while live (name inferred). */
     void UpdateEffect();
 
-    /* Steps a probe ray in 0.25s increments up to time and range, returning the first hit (name
-     * inferred). */
-    static BulletHit TestTrajectory(const BulletParam &params, float range, float speed,
-                                    float time);
+    /* Follows the path of a bullet in steps of 0.25 seconds, for at most time seconds and until it
+     * has gone range, and returns the first hit (name inferred). */
+    static BulletHit EstimateHit(const BulletParam &params, float range, float speed, float time);
 
     /* 0x3C */ int m_state;
     /* 0x40 */ float m_range;

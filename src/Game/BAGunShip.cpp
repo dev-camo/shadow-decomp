@@ -430,7 +430,7 @@ float BAGunShip::Shoot() {
                                            Weapon::Bullet::Side::Enemy, muzzle, direction,
                                            Vector3(0.0f, 0.0f, 0.0f));
 
-        fn_80051C34(Weapon::Kind::BKBattery, params);
+        Weapon::Bullet::Create(Weapon::Kind::BKBattery, params);
         AudioManager::Instance()->Play(0x7930, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
     }
 

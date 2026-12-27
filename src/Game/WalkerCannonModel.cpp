@@ -158,7 +158,7 @@ static Vector3 FindAimDirection(Matrix34 *matrix) {
         Vector3 point = target->fn_801E73EC(&position);
         float distanceSq = DistanceSquared(point, position);
         if (radius < 0.0f || distanceSq < radius * radius) {
-            float range = fn_80051AC8(Weapon::Kind::AntiAircraftRifle);
+            float range = Weapon::Bullet::GetRange(Weapon::Kind::AntiAircraftRifle);
             if (distanceSq < range * range) {
                 return (point - position).Normalized();
             }
@@ -298,7 +298,7 @@ void WalkerCannonModel::Impl::Update(float dt) {
             Weapon::Bullet::BulletParam params(
                 m_vehicle->fn_801B66EC(), Weapon::Bullet::Side::Player,
                 m_barrels[m_barrel].m_position, m_barrels[m_barrel].m_direction);
-            fn_80051C34(Weapon::Kind::AntiAircraftRifle, params);
+            Weapon::Bullet::Create(Weapon::Kind::AntiAircraftRifle, params);
             Matrix34 matrix = m_barrels[m_barrel].m_matrix;
             matrix.RotateY(DegreesToRadians(180.0f));
             Weapon::PlayShootEffect(Weapon::Kind::AntiAircraftRifle, matrix);

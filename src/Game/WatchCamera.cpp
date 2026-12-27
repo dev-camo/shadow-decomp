@@ -340,7 +340,7 @@ float SetWatchCamera::Shoot() {
                                        Weapon::Bullet::Side::Enemy, position, direction,
                                        Vector3(0.0f, 0.0f, 0.0f));
 
-    fn_80051C34(Weapon::Kind::GunBattery, params);
+    Weapon::Bullet::Create(Weapon::Kind::GunBattery, params);
     AudioManager::Instance()->Play(0x7840, 0, 0);
     return 1.0f / 12.0f;
 }

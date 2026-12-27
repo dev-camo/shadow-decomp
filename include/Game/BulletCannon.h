@@ -37,7 +37,8 @@ class Cannon : public BulletBase {
   public:
     /* Initializes motion, range and attack callbacks for kind (0..8) and runs an immediate
      * fn_8005B1F8 hit test. If that test reports a hit, calls OnHit() and deletes this before
-     * returning, so the pointer returned by new can be dangling; the factory helpers discard it. */
+     * returning, so the pointer returned by new can be dangling; the create functions of the bullet
+     * descriptions do not keep it. */
     Cannon(const BulletParam &params, int kind, float speed);
     virtual ~Cannon();
     /* Advances parabolic motion by dt, sweeps m_attack via fn_8005AFE4, and deletes this after
@@ -49,10 +50,10 @@ class Cannon : public BulletBase {
     /* Advances motion under gravity over dt seconds (name inferred). */
     static Weapon::Bullet::BulletPosition
     AdvanceMotion(const Weapon::Bullet::BulletPosition &motion, float dt);
-    /* Simulates the projectile trajectory up to maxTime seconds and returns the first hit result
-     * (name inferred). */
-    static BulletHit TestTrajectory(const BulletParam &params, float maxDistance, float speed,
-                                    float maxTime);
+    /* Follows the path of a bullet for at most maxTime seconds and until it has gone maxDistance,
+     * and returns the first hit (name inferred). */
+    static BulletHit EstimateHit(const BulletParam &params, float maxDistance, float speed,
+                                 float maxTime);
     /* The callbacks of m_attack (names inferred). OnHitBefore writes the normalised velocity to
      * param.m_direction and the speed to param.m_speed, and when param.m_damage is 0 it sets
      * m_isHit of the payload and param.m_isCancelled. OnHitAfter records the hit target, copies

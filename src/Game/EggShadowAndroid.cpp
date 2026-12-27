@@ -344,7 +344,7 @@ void EggShadowAndroid::ShootMissile() {
             Weapon::Bullet::BulletParam params(boost::weak_ptr<CharInfo>(fn_8017D014(m_enemy)),
                                                m_lockonTarget, Weapon::Bullet::Side::Enemy,
                                                position, direction, g_zeroVector);
-            lbl_8051DDA0.create(&params);
+            g_eggShadowAndroidBulletDescription.create(params);
             fn_8019AA40(this, 0x605E, true);
         }
         m_lockonTarget.reset();

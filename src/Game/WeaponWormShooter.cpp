@@ -43,7 +43,7 @@ class WormShooterBase : public Weapon::WeaponLockonBase {
     /* Forwards field_0x1C unchecked after construction; requires a live model. */
     virtual void fn_8005CFF0(const Vector3 *position, const UnkRotation3 *rotation);
     /* Advances the base lock-on weapon and the field_0x1C model by dt, updates lock-on tracking
-     * from frame 0 with range fn_80051AC8(m_kind) and advances the lock-on timer. Then it hides the
+     * from frame 0 within the bullet's range and advances the lock-on timer. Then it hides the
      * worms already fired (the first field_0x40), places the next ones up to GetTargetCount() at
      * frames i + 1 of the model (starting at field_0x40 + 1, so above frame 1 once worms were
      * fired) and shows them, and hides the rest up to GetMaxTargets(). Each of the three bounds
@@ -221,7 +221,7 @@ void WormShooterBase::fn_8005CFF0(const Vector3 *position, const UnkRotation3 *r
 void WormShooterBase::Update(float dt) {
     WeaponLockonBase::UpdateLockon(dt);
     field_0x1C->Update(dt);
-    SetSearchRay(field_0x1C->GetFrameMatrix(0), fn_80051AC8(m_kind));
+    SetSearchRay(field_0x1C->GetFrameMatrix(0), Weapon::Bullet::GetRange(m_kind));
     TickLockon(dt);
 
     int ready = GetTargetCount();
@@ -247,7 +247,7 @@ float WormShooterBase::OnFire(const boost::shared_ptr<Weapon::LockonTarget> &tar
                               int frameIndex) {
     Matrix34 *matrix = field_0x1C->GetFrameMatrix(frameIndex + 1);
     field_0x40 = frameIndex + 1;
-    fn_80051C34(m_kind, fn_800690E4(this, matrix, target));
+    Weapon::Bullet::Create(m_kind, fn_800690E4(this, matrix, target));
     PlayShotSound(m_kind, matrix, GetOwner());
     AddFiredCount(1);
     return 0.25f;
@@ -271,13 +271,13 @@ void WormShooterBase::Initialize() {
     RequestResourceByIndex(0x24, REQUEST_FILE);
     RequestResourceByIndex(0x29, REQUEST_FILE);
     RequestResourceByIndex(0x2D, REQUEST_FILE);
-    fn_80051CC8(Weapon::Kind::WormShooter);
+    Weapon::Bullet::Initialize(Weapon::Kind::WormShooter);
     Weapon::SetAvailable(Weapon::Kind::WormShooter);
 }
 
 void WormShooterBase::Finalize() {
     printf("%s::Finalize\n", s_name);
-    fn_80051C80(Weapon::Kind::WormShooter);
+    Weapon::Bullet::Finalize(Weapon::Kind::WormShooter);
 }
 
 Weapon::WeaponBase *WormShooterBase::Create(const boost::weak_ptr<CharInfo> &owner) {
@@ -299,13 +299,13 @@ void WormShooterBase::InitializeWide() {
     RequestResourceByIndex(0x26, REQUEST_FILE);
     RequestResourceByIndex(0x2A, REQUEST_FILE);
     RequestResourceByIndex(0x2D, REQUEST_FILE);
-    fn_80051CC8(Weapon::Kind::WideWormShooter);
+    Weapon::Bullet::Initialize(Weapon::Kind::WideWormShooter);
     Weapon::SetAvailable(Weapon::Kind::WideWormShooter);
 }
 
 void WormShooterBase::FinalizeWide() {
     printf("%s::Finalize\n", s_nameWide);
-    fn_80051C80(Weapon::Kind::WideWormShooter);
+    Weapon::Bullet::Finalize(Weapon::Kind::WideWormShooter);
 }
 
 Weapon::WeaponBase *WormShooterBase::CreateWide(const boost::weak_ptr<CharInfo> &owner) {
@@ -327,13 +327,13 @@ void WormShooterBase::InitializeBig() {
     RequestResourceByIndex(0x28, REQUEST_FILE);
     RequestResourceByIndex(0x2B, REQUEST_FILE);
     RequestResourceByIndex(0x2C, REQUEST_FILE);
-    fn_80051CC8(Weapon::Kind::BigWormShooter);
+    Weapon::Bullet::Initialize(Weapon::Kind::BigWormShooter);
     Weapon::SetAvailable(Weapon::Kind::BigWormShooter);
 }
 
 void WormShooterBase::FinalizeBig() {
     printf("%s::Finalize\n", s_nameBig);
-    fn_80051C80(Weapon::Kind::BigWormShooter);
+    Weapon::Bullet::Finalize(Weapon::Kind::BigWormShooter);
 }
 
 Weapon::WeaponBase *WormShooterBase::CreateBig(const boost::weak_ptr<CharInfo> &owner) {

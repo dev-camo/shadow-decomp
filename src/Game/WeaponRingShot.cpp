@@ -94,14 +94,14 @@ void RingShot::Update(float dt) {
 }
 
 float RingShot::Shoot(const Vector3 &arg) {
-    fn_80051C34(Kind::RingShot, fn_80069424(this, field_0x1C->GetFrameMatrix(0), arg));
+    Bullet::Create(Kind::RingShot, fn_80069424(this, field_0x1C->GetFrameMatrix(0), arg));
     PlayShotEffects();
     fn_8005EB94(1);
     return 1.0f;
 }
 
 float RingShot::ShootAt(const Vector3 &arg, const Vector3 &target) {
-    fn_80051C34(Kind::RingShot, fn_80069298(this, field_0x1C->GetFrameMatrix(0), arg, target));
+    Bullet::Create(Kind::RingShot, fn_80069298(this, field_0x1C->GetFrameMatrix(0), arg, target));
     PlayShotEffects();
     fn_8005EB94(1);
     return 1.0f;
@@ -122,7 +122,7 @@ void RingShot::Initialize() {
     RequestResourceByIndex(0x12, REQUEST_FILE);
     RequestResourceByIndex(0x5B, REQUEST_FILE);
     RequestResourceByIndex(0x6A, REQUEST_FILE);
-    fn_80051CC8(Kind::RingShot);
+    Bullet::Initialize(Kind::RingShot);
     SetAvailable(Kind::RingShot);
 }
 
@@ -146,7 +146,7 @@ void UnkDeadStripped_8006480C(Sonicteam::Gindows::Utility::VariableEditor::Varia
 
 void RingShot::Finalize() {
     printf("%s::Finalize\n", s_name);
-    fn_80051C80(Kind::RingShot);
+    Bullet::Finalize(Kind::RingShot);
 }
 
 WeaponBase *RingShot::Create(const boost::weak_ptr<CharInfo> &owner) {

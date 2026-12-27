@@ -101,7 +101,7 @@ float Splitter::ShootAt(const Vector3 &arg, const Vector3 &target) {
 }
 
 float Splitter::Fire(const Weapon::Bullet::BulletParam &params) {
-    fn_80051C34(Weapon::Kind::Splitter, params);
+    Weapon::Bullet::Create(Weapon::Kind::Splitter, params);
     PlayShotEffects();
     fn_8005EB94(1);
     return -1.0f;
@@ -121,13 +121,13 @@ void Splitter::Initialize() {
     RequestResourceByIndex(0x18, REQUEST_FILE);
     RequestResourceByIndex(0x19, REQUEST_FILE);
     RequestResourceByIndex(0x6C, REQUEST_FILE);
-    fn_80051CC8(Weapon::Kind::Splitter);
+    Weapon::Bullet::Initialize(Weapon::Kind::Splitter);
     Weapon::SetAvailable(Weapon::Kind::Splitter);
 }
 
 void Splitter::Finalize() {
     std::printf("%s::Finalize\n", s_name);
-    fn_80051C80(Weapon::Kind::Splitter);
+    Weapon::Bullet::Finalize(Weapon::Kind::Splitter);
 }
 
 Weapon::WeaponBase *Splitter::Create(const boost::weak_ptr<CharInfo> &owner) {

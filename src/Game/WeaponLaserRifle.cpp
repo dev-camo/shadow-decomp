@@ -85,10 +85,8 @@ void LaserRifle::Update(float dt) {
 }
 
 /* Shoot and ShootAt build the shot's parameters, copy field_0x3C into them and pass them to Fire.
- * Fire passes them to fn_80051C34, which calls the bullet factory only when the table entry for the
- * laser rifle and its creation function exist; whatever happens there, Fire then plays the sound
- * and the effect of a shot, calls fn_8005EB94(1) and returns -1.0f. All four use the model without
- * a test. */
+ * Fire creates the bullet, plays the sound and the effect of a shot, calls fn_8005EB94(1) and
+ * returns -1.0f. All four use the model without a test. */
 float LaserRifle::Shoot(const Vector3 &arg) {
     Weapon::Bullet::BulletParam params = fn_80069424(this, field_0x1C->GetFrameMatrix(0), arg);
     params.m_reflectCallback = field_0x3C;
@@ -103,7 +101,7 @@ float LaserRifle::ShootAt(const Vector3 &arg, const Vector3 &target) {
 }
 
 float LaserRifle::Fire(const Weapon::Bullet::BulletParam &params) {
-    fn_80051C34(Weapon::Kind::LaserRifle, params);
+    Weapon::Bullet::Create(Weapon::Kind::LaserRifle, params);
     PlayShotEffects();
     fn_8005EB94(1);
     return -1.0f;
@@ -121,13 +119,13 @@ void LaserRifle::Initialize() {
     RequestResourceByIndex(0x3E, REQUEST_FILE);
     RequestResourceByIndex(0x3F, REQUEST_FILE);
     RequestResourceByIndex(0x40, REQUEST_FILE);
-    fn_80051CC8(Weapon::Kind::LaserRifle);
+    Weapon::Bullet::Initialize(Weapon::Kind::LaserRifle);
     Weapon::SetAvailable(Weapon::Kind::LaserRifle);
 }
 
 void LaserRifle::Finalize() {
     std::printf("%s::Finalize\n", s_name);
-    fn_80051C80(Weapon::Kind::LaserRifle);
+    Weapon::Bullet::Finalize(Weapon::Kind::LaserRifle);
 }
 
 Weapon::WeaponBase *LaserRifle::Create(const boost::weak_ptr<CharInfo> &owner) {

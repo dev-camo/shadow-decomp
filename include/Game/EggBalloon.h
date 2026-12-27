@@ -28,8 +28,8 @@ namespace EggBalloon {
 /* EggBalloon::SetEggBalloon (class name from RTTI, with PathObject as its only base): the object of
  * EGGBALLOON.BIN that this file creates together with its EggBalloonController::Controller
  * (fn_8014565C); the EGG_BALLOON descriptor has no create function. While a command keeps its
- * firing time running it passes shots (fn_80051C34) from three of six frames or drop requests
- * (SpawnThrowBomb) from another frame; command kind 3 clears the other kinds' firing, aiming and
+ * firing time running it shoots from three of six frames (Weapon::Bullet::Create) or drops bombs
+ * from another frame (SpawnThrowBomb); command kind 3 clears the other kinds' firing, aiming and
  * drop flags, and either sets FLAG_KIND3 with a new firing time or, when that flag is already set,
  * adds to the firing time; Fire does nothing for it. While either aiming flag is set it turns three
  * of its six aim frames towards the nearest character (towards the zero vector when there is none),
@@ -126,12 +126,12 @@ class SetEggBalloon : public PathObject {
      * played at the character info's position; otherwise the result is ATTACK_RESULT_DESTROYED.
      * Every other attack is blocked. */
     void OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
-    /* For the shot frames 3-5 (FLAG_FIRE_3TO5) or else 0-2 (FLAG_FIRE_0TO2), passes the position of
-     * each frame whose pointer is not null and (0, 0, 1) transformed by the frame's matrix
-     * (RwV3dTransformVector) to fn_80051C34 (Weapon::Kind::EggBazooka) in a BulletParam with the
+    /* For the shot frames 3-5 (FLAG_FIRE_3TO5) or else 0-2 (FLAG_FIRE_0TO2), shoots a bullet of
+     * Weapon::Kind::EggBazooka (Weapon::Bullet::Create) from each frame whose pointer is not null,
+     * along (0, 0, 1) transformed by the frame's matrix (RwV3dTransformVector) and with the
      * character info as owner. It then returns 1 when m_shotInterval is 0 or less (<= 0) and
      * m_shotInterval otherwise, so a NaN interval is returned unchanged. Without either flag it
-     * passes nothing and returns 1. */
+     * shoots nothing and returns 1. */
     float FireShots();
     /* When m_dropFrames[0] is not null, passes its position, the velocity (0, -1, 0), the fuse
      * time 5 and a clear flag to SpawnThrowBomb (kind 0, task root 11). Returns 2 when

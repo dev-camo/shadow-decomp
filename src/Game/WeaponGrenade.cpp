@@ -68,13 +68,13 @@ void Grenade::PlayShotEffects() {
 void Grenade::Initialize() {
     printf("%s::Initialize\n", s_name);
     RequestResourceByIndex(0x35, REQUEST_FILE);
-    fn_80051CC8(Kind::Grenade);
+    Bullet::Initialize(Kind::Grenade);
     SetAvailable(Kind::Grenade);
 }
 
 void Grenade::Finalize() {
     printf("%s::Finalize\n", s_name);
-    fn_80051C80(Kind::Grenade);
+    Bullet::Finalize(Kind::Grenade);
 }
 
 WeaponBase *Grenade::Create(const boost::weak_ptr<CharInfo> &owner) {

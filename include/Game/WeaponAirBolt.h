@@ -25,20 +25,19 @@ class AirBolt : public WeaponLockonBase {
      * m_matrixSource pointer; this object's m_effectMatrix storage must remain valid while any
      * spawned effect can still read it). */
     virtual ~AirBolt();
-    /* Updates the base lock-on weapon, tracks lock-on from m_muzzleMatrices[6] using
-     * lbl_8051DD8C.field_0x10 as range, and spawns/stops effect 0x21B at m_effectMatrix. When
-     * lock-on ends, sets flag 0x10 directly and resets m_lockonEffect without clearing the
-     * effect's borrowed m_matrixSource pointer (unlike RequestStop); m_effectMatrix storage must
-     * therefore remain valid while any such effect can still read it, including after Update drops
-     * its weak_ptr. Requires m_muzzleMatrices to be non-null with at least 7 entries. */
+    /* Updates the base lock-on weapon, tracks lock-on from m_muzzleMatrices[6] within the bullet's
+     * range, and spawns/stops effect 0x21B at m_effectMatrix. When lock-on ends, sets flag 0x10
+     * directly and resets m_lockonEffect without clearing the effect's borrowed m_matrixSource
+     * pointer (unlike RequestStop); m_effectMatrix storage must therefore remain valid while any
+     * such effect can still read it, including after Update drops its weak_ptr. Requires
+     * m_muzzleMatrices to be non-null with at least 7 entries. */
     virtual void Update(float dt);
     /* Plays lock-on sound 0x2020 (requires a live sound manager from
      * AudioManager::Instance()). */
     virtual void OnLockon();
-    /* Fires a shot from m_muzzleMatrices[frameIndex] via lbl_8051DD8C.create, plays shot sound
-     * 0x201E at that matrix's translation via PlayShotSound, calls AddFiredCount(1), and returns
-     * 0.25f. Requires m_muzzleMatrices to be non-null with frameIndex in bounds,
-     * lbl_8051DD8C.create to be non-null, and a live sound manager from
+    /* Shoots a bullet at target from m_muzzleMatrices[frameIndex], plays shot sound 0x201E at that
+     * matrix's translation via PlayShotSound, calls AddFiredCount(1), and returns 0.25f. Requires
+     * m_muzzleMatrices to be non-null with frameIndex in bounds, and a live sound manager from
      * AudioManager::Instance(). */
     virtual float OnFire(const boost::shared_ptr<LockonTarget> &target, int frameIndex);
 

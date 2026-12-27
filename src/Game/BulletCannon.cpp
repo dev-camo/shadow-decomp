@@ -202,98 +202,49 @@ void Cannon::UpdateEffect() {
     }
 }
 
-} // namespace Bullet
-} // namespace Weapon
+/* In the E3 2005 prototype (G9SJ8P, such as 0x80070408) each of the five adds an editor for the
+ * constants of this file. The release has no such editors. */
+static void InitializeGrenadeBullet() {}
+static void InitializeBazookaBullet() {}
+static void InitializeTankCannonBullet() {}
+static void InitializeBlackBarrelBullet() {}
+static void InitializeBigBarrelBullet() {}
+static void FinalizeCannonBullet() {}
 
-extern "C" {
-void fn_80052BC0();
-void fn_80052BBC();
-void fn_80052BB8();
-void fn_80052BB4();
-void fn_80052BB0();
-void fn_80052BAC();
-void fn_80052B64(const Weapon::Bullet::BulletParam *params);
-void fn_80052B1C(const Weapon::Bullet::BulletParam *params);
-void fn_80052AD4(const Weapon::Bullet::BulletParam *params);
-void fn_80052A8C(const Weapon::Bullet::BulletParam *params);
-void fn_80052A44(const Weapon::Bullet::BulletParam *params);
-void fn_800529FC(const Weapon::Bullet::BulletParam *params);
-void fn_800529B4(const Weapon::Bullet::BulletParam *params);
-void fn_8005296C(const Weapon::Bullet::BulletParam *params);
-Weapon::Bullet::BulletHit fn_800525DC(const Weapon::Bullet::BulletParam &params, float time);
-Weapon::Bullet::BulletHit fn_800525A4(const Weapon::Bullet::BulletParam &params, float time);
-Weapon::Bullet::BulletHit fn_8005256C(const Weapon::Bullet::BulletParam &params, float time);
-Weapon::Bullet::BulletHit fn_80052534(const Weapon::Bullet::BulletParam &params, float time);
-Weapon::Bullet::BulletHit fn_800524FC(const Weapon::Bullet::BulletParam &params, float time);
-Weapon::Bullet::BulletHit fn_800524C4(const Weapon::Bullet::BulletParam &params, float time);
+static void CreateGrenadeBullet(const BulletParam &params) {
+    new Cannon(params, 0, s_speedSlow);
 }
 
-/* Bullet table entries for Weapon::Bullet::Cannon variants (names inferred; three of the address
- * placeholders collide with unrelated GUPP8P .data labels). */
-extern const UnkFactory_8051DDC8 g_bulletCannonFactory0 = {fn_80052BC0, fn_80052BAC, fn_80052B64,
-                                                           fn_800525DC, MetersToUnits(20.0f)};
-extern const UnkFactory_8051DDC8 g_bulletCannonFactory1 = {fn_80052BBC, fn_80052BAC, fn_80052B1C,
-                                                           fn_800525A4, MetersToUnits(30.0f)};
-extern const UnkFactory_8051DDC8 g_bulletCannonFactory2 = {fn_80052BB8, fn_80052BAC, fn_80052AD4,
-                                                           fn_8005256C, MetersToUnits(30.0f)};
-extern const UnkFactory_8051DDC8 g_bulletCannonFactory3 = {fn_80052BB4, fn_80052BAC, fn_80052A8C,
-                                                           fn_80052534, MetersToUnits(20.0f)};
-extern const UnkFactory_8051DDC8 g_bulletCannonFactory4 = {fn_80052BB0, fn_80052BAC, fn_80052A44,
-                                                           fn_800524FC, MetersToUnits(30.0f)};
-extern const UnkFactory_8051DDC8 g_bulletCannonFactory5 = {fn_80052BBC, fn_80052BAC, fn_800529FC,
-                                                           fn_800524C4, MetersToUnits(30.0f)};
-extern const UnkFactory_8051DDC8 g_bulletCannonFactory6 = {fn_80052BBC, fn_80052BAC, fn_800529B4,
-                                                           fn_800525A4, MetersToUnits(30.0f)};
-extern const UnkFactory_8051DDC8 g_bulletCannonFactory7 = {fn_80052BBC, fn_80052BAC, fn_8005296C,
-                                                           fn_800525A4, MetersToUnits(30.0f)};
-
-extern "C" {
-
-void fn_80052BC0() {}
-void fn_80052BBC() {}
-void fn_80052BB8() {}
-void fn_80052BB4() {}
-void fn_80052BB0() {}
-void fn_80052BAC() {}
-
-void fn_80052B64(const Weapon::Bullet::BulletParam *params) {
-    new Weapon::Bullet::Cannon(*params, 0, s_speedSlow);
+static void CreateBazookaBullet(const BulletParam &params) {
+    new Cannon(params, 1, s_speedFast);
 }
 
-void fn_80052B1C(const Weapon::Bullet::BulletParam *params) {
-    new Weapon::Bullet::Cannon(*params, 1, s_speedFast);
+static void CreateTankCannonBullet(const BulletParam &params) {
+    new Cannon(params, 2, s_speedFast);
 }
 
-void fn_80052AD4(const Weapon::Bullet::BulletParam *params) {
-    new Weapon::Bullet::Cannon(*params, 2, s_speedFast);
+static void CreateBlackBarrelBullet(const BulletParam &params) {
+    new Cannon(params, 3, s_speedSlow);
 }
 
-void fn_80052A8C(const Weapon::Bullet::BulletParam *params) {
-    new Weapon::Bullet::Cannon(*params, 3, s_speedSlow);
+static void CreateBigBarrelBullet(const BulletParam &params) {
+    new Cannon(params, 4, s_speedFast);
 }
 
-void fn_80052A44(const Weapon::Bullet::BulletParam *params) {
-    new Weapon::Bullet::Cannon(*params, 4, s_speedFast);
+static void CreateEggBazookaBullet(const BulletParam &params) {
+    new Cannon(params, 5, s_speedFast);
 }
 
-void fn_800529FC(const Weapon::Bullet::BulletParam *params) {
-    new Weapon::Bullet::Cannon(*params, 5, s_speedFast);
+static void CreateHealCannon01Bullet(const BulletParam &params) {
+    new Cannon(params, 7, s_speedFast);
 }
 
-void fn_800529B4(const Weapon::Bullet::BulletParam *params) {
-    new Weapon::Bullet::Cannon(*params, 7, s_speedFast);
+static void CreateHealCannon02Bullet(const BulletParam &params) {
+    new Cannon(params, 8, s_speedFast);
 }
 
-void fn_8005296C(const Weapon::Bullet::BulletParam *params) {
-    new Weapon::Bullet::Cannon(*params, 8, s_speedFast);
-}
-}
-
-namespace Weapon {
-namespace Bullet {
-
-BulletHit Cannon::TestTrajectory(const BulletParam &params, float maxDistance, float speed,
-                                 float maxTime) {
+BulletHit Cannon::EstimateHit(const BulletParam &params, float maxDistance, float speed,
+                              float maxTime) {
     if (params.m_owner.expired()) {
         return BulletHit(false);
     }
@@ -334,32 +285,86 @@ BulletHit Cannon::TestTrajectory(const BulletParam &params, float maxDistance, f
     return BulletHit(false);
 }
 
+static BulletHit EstimateGrenadeHit(const BulletParam &params, float time) {
+    return Cannon::EstimateHit(params, s_maxDistance, s_speedSlow, time);
+}
+
+static BulletHit EstimateBazookaHit(const BulletParam &params, float time) {
+    return Cannon::EstimateHit(params, s_maxDistance, s_speedFast, time);
+}
+
+static BulletHit EstimateTankCannonHit(const BulletParam &params, float time) {
+    return Cannon::EstimateHit(params, s_maxDistance, s_speedFast, time);
+}
+
+static BulletHit EstimateBlackBarrelHit(const BulletParam &params, float time) {
+    return Cannon::EstimateHit(params, s_maxDistance, s_speedSlow, time);
+}
+
+static BulletHit EstimateBigBarrelHit(const BulletParam &params, float time) {
+    return Cannon::EstimateHit(params, s_maxDistance, s_speedFast, time);
+}
+
+static BulletHit EstimateEggBazookaHit(const BulletParam &params, float time) {
+    return Cannon::EstimateHit(params, s_maxDistance, s_speedFast, time);
+}
+
 } // namespace Bullet
 } // namespace Weapon
 
-extern "C" {
-
-Weapon::Bullet::BulletHit fn_800525DC(const Weapon::Bullet::BulletParam &params, float time) {
-    return Weapon::Bullet::Cannon::TestTrajectory(params, s_maxDistance, s_speedSlow, time);
-}
-
-Weapon::Bullet::BulletHit fn_800525A4(const Weapon::Bullet::BulletParam &params, float time) {
-    return Weapon::Bullet::Cannon::TestTrajectory(params, s_maxDistance, s_speedFast, time);
-}
-
-Weapon::Bullet::BulletHit fn_8005256C(const Weapon::Bullet::BulletParam &params, float time) {
-    return Weapon::Bullet::Cannon::TestTrajectory(params, s_maxDistance, s_speedFast, time);
-}
-
-Weapon::Bullet::BulletHit fn_80052534(const Weapon::Bullet::BulletParam &params, float time) {
-    return Weapon::Bullet::Cannon::TestTrajectory(params, s_maxDistance, s_speedSlow, time);
-}
-
-Weapon::Bullet::BulletHit fn_800524FC(const Weapon::Bullet::BulletParam &params, float time) {
-    return Weapon::Bullet::Cannon::TestTrajectory(params, s_maxDistance, s_speedFast, time);
-}
-
-Weapon::Bullet::BulletHit fn_800524C4(const Weapon::Bullet::BulletParam &params, float time) {
-    return Weapon::Bullet::Cannon::TestTrajectory(params, s_maxDistance, s_speedFast, time);
-}
-}
+const Weapon::Bullet::Description g_grenadeBulletDescription = {
+    Weapon::Bullet::InitializeGrenadeBullet,
+    Weapon::Bullet::FinalizeCannonBullet,
+    Weapon::Bullet::CreateGrenadeBullet,
+    Weapon::Bullet::EstimateGrenadeHit,
+    MetersToUnits(20.0f),
+};
+const Weapon::Bullet::Description g_bazookaBulletDescription = {
+    Weapon::Bullet::InitializeBazookaBullet,
+    Weapon::Bullet::FinalizeCannonBullet,
+    Weapon::Bullet::CreateBazookaBullet,
+    Weapon::Bullet::EstimateBazookaHit,
+    MetersToUnits(30.0f),
+};
+const Weapon::Bullet::Description g_tankCannonBulletDescription = {
+    Weapon::Bullet::InitializeTankCannonBullet,
+    Weapon::Bullet::FinalizeCannonBullet,
+    Weapon::Bullet::CreateTankCannonBullet,
+    Weapon::Bullet::EstimateTankCannonHit,
+    MetersToUnits(30.0f),
+};
+const Weapon::Bullet::Description g_blackBarrelBulletDescription = {
+    Weapon::Bullet::InitializeBlackBarrelBullet,
+    Weapon::Bullet::FinalizeCannonBullet,
+    Weapon::Bullet::CreateBlackBarrelBullet,
+    Weapon::Bullet::EstimateBlackBarrelHit,
+    MetersToUnits(20.0f),
+};
+const Weapon::Bullet::Description g_bigBarrelBulletDescription = {
+    Weapon::Bullet::InitializeBigBarrelBullet,
+    Weapon::Bullet::FinalizeCannonBullet,
+    Weapon::Bullet::CreateBigBarrelBullet,
+    Weapon::Bullet::EstimateBigBarrelHit,
+    MetersToUnits(30.0f),
+};
+const Weapon::Bullet::Description g_eggBazookaBulletDescription = {
+    Weapon::Bullet::InitializeBazookaBullet,
+    Weapon::Bullet::FinalizeCannonBullet,
+    Weapon::Bullet::CreateEggBazookaBullet,
+    Weapon::Bullet::EstimateEggBazookaHit,
+    MetersToUnits(30.0f),
+};
+const Weapon::Bullet::Description g_healCannon01BulletDescription = {
+    Weapon::Bullet::InitializeBazookaBullet,
+    Weapon::Bullet::FinalizeCannonBullet,
+    Weapon::Bullet::CreateHealCannon01Bullet,
+    Weapon::Bullet::EstimateBazookaHit,
+    MetersToUnits(30.0f),
+};
+const Weapon::Bullet::Description g_healCannon02BulletDescription = {
+    Weapon::Bullet::InitializeBazookaBullet,
+    Weapon::Bullet::FinalizeCannonBullet,
+    Weapon::Bullet::CreateHealCannon02Bullet,
+    Weapon::Bullet::EstimateBazookaHit,
+    MetersToUnits(30.0f),
+};

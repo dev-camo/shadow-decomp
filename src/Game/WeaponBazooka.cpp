@@ -75,13 +75,13 @@ void Bazooka::Initialize() {
     printf("%s::Initialize\n", s_name);
     RequestResourceByIndex(0x36, REQUEST_FILE);
     RequestResourceByIndex(0x37, REQUEST_FILE);
-    fn_80051CC8(Kind::Bazooka);
+    Bullet::Initialize(Kind::Bazooka);
     SetAvailable(Kind::Bazooka);
 }
 
 void Bazooka::Finalize() {
     printf("%s::Finalize\n", s_name);
-    fn_80051C80(Kind::Bazooka);
+    Bullet::Finalize(Kind::Bazooka);
 }
 
 WeaponBase *Bazooka::Create(const boost::weak_ptr<CharInfo> &owner) {

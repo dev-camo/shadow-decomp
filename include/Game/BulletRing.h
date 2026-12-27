@@ -27,10 +27,9 @@ namespace Weapon {
 namespace Bullet {
 
 /* Weapon::Bullet::Ring (class name from RTTI, with Weapon::Bullet::BulletBase as its only direct
- * base): the ring bullet created by the bullet factory at lbl_8051DEB0. It flies along its motion
- * with a CharaColliBase probe/attack object and an effect, and destroys itself in Update once a hit
- * has set m_hit or once m_distance reaches m_range. Member names and non-virtual method names are
- * inferred from the bodies. */
+ * base): the bullet of the RingShot. It flies along its motion with a CharaColliBase probe/attack
+ * object and an effect, and destroys itself in Update once a hit has set m_hit or once m_distance
+ * reaches m_range. Member names and non-virtual method names are inferred from the bodies. */
 class Ring : public BulletBase {
   public:
     Ring(const BulletParam &params, float attackPower, float range, int effectId);
@@ -61,12 +60,6 @@ class Ring : public BulletBase {
      * ATTACK_RESULT_DAMAGED, ATTACK_RESULT_DESTROYED and ATTACK_RESULT_BLOCKED. */
     void OnHitBefore(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     void OnHitAfter(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
-
-    /* Factory entry hooks referenced by lbl_8051DEB0 (Create inferred; empty hooks keep placeholder
-     * names). */
-    static void Create(const BulletParam *params);
-    static void fn_80059434();
-    static void fn_80059438();
 
     /* 0x3C */ float m_range;
     /* 0x40 */ bool m_hit;

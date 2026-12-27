@@ -252,7 +252,7 @@ void BkWormBase::fn_80192608(Matrix34 *frame, const boost::shared_ptr<Weapon::Lo
         Weapon::Bullet::BulletParam params(boost::weak_ptr<CharInfo>(fn_8017D014(m_enemy)), target,
                                            Weapon::Bullet::Side::Enemy, position, direction,
                                            g_zeroVector);
-        fn_80051C34(kind, params);
+        Weapon::Bullet::Create(kind, params);
     }
 }
 

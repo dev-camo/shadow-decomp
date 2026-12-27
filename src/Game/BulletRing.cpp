@@ -133,24 +133,20 @@ void Ring::OnHitAfter(AttackCallbackParam &param) {
     }
 }
 
-void Ring::fn_80059438() {}
+static void InitializeRingShotBullet() {}
+static void FinalizeRingShotBullet() {}
 
-void Ring::fn_80059434() {}
-
-void Ring::Create(const BulletParam *params) {
-    /* BulletBase registers the bullet with BulletManagerTask, and Update deletes it on hit or
-     * range exhaustion, so the allocated object owns itself. */
-    new Ring(*params, 4.0f, 400.0f, 0x123);
+static void CreateRingShotBullet(const BulletParam &params) {
+    new Ring(params, 4.0f, 400.0f, 0x123);
 }
 
 } // namespace Bullet
 } // namespace Weapon
 
-/* Bullet table entry for Weapon::Bullet::Ring. */
-UnkFactory_8051DDC8 lbl_8051DEB0 = {
-    Weapon::Bullet::Ring::fn_80059438,
-    Weapon::Bullet::Ring::fn_80059434,
-    Weapon::Bullet::Ring::Create,
+const Weapon::Bullet::Description g_ringShotBulletDescription = {
+    Weapon::Bullet::InitializeRingShotBullet,
+    Weapon::Bullet::FinalizeRingShotBullet,
+    Weapon::Bullet::CreateRingShotBullet,
     0,
     MetersToUnits(40.0f),
 };

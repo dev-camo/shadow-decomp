@@ -41,7 +41,7 @@ class WeaponBase {
     /* The next two show and hide the model at 0x1C when it exists. */
     virtual void fn_8005CF64();
     virtual void fn_8005CF38();
-    /* Returns fn_80051AC8 of m_kind. */
+    /* Returns the range of the weapon's bullet (Weapon::Bullet::GetRange). */
     virtual float fn_8005CF14();
     /* Returns three constants (0, -1, -2.703125) as a vector. */
     virtual Vector3 fn_8005CEF8();

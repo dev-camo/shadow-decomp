@@ -328,102 +328,110 @@ void Homing::OnHitAfter(AttackCallbackParam &param) {
     }
 }
 
-} // namespace Bullet
-} // namespace Weapon
-
-extern "C" {
-void fn_80056EE8();
-void fn_80056EC0();
-void fn_80056E98();
-void fn_80056E94();
-void fn_80056E4C(const Weapon::Bullet::BulletParam *params);
-void fn_80056E04(const Weapon::Bullet::BulletParam *params);
-void fn_80056DBC(const Weapon::Bullet::BulletParam *params);
-void fn_80056D6C(const Weapon::Bullet::BulletParam *params);
-void fn_80056D1C(const Weapon::Bullet::BulletParam *params);
-void fn_80056CCC(const Weapon::Bullet::BulletParam *params);
-void fn_80056C7C(const Weapon::Bullet::BulletParam *params);
-void fn_80056C2C(const Weapon::Bullet::BulletParam *params);
-void fn_80056BDC(const Weapon::Bullet::BulletParam *params);
-void fn_80056B8C(const Weapon::Bullet::BulletParam *params);
-void fn_80056B3C(const Weapon::Bullet::BulletParam *params);
-}
-
-/* Bullet table entries for Weapon::Bullet::Homing variants (placeholder names). */
-extern const UnkFactory_8051DDC8 lbl_8051DD14 = {fn_80056EE8, fn_80056E94, fn_80056E4C, 0,
-                                                 MetersToUnits(30.0f)};
-extern const UnkFactory_8051DDC8 lbl_8051DD28 = {fn_80056EC0, fn_80056E94, fn_80056E04, 0,
-                                                 MetersToUnits(30.0f)};
-extern const UnkFactory_8051DDC8 lbl_8051DD3C = {fn_80056E98, fn_80056E94, fn_80056DBC, 0,
-                                                 MetersToUnits(30.0f)};
-extern const UnkFactory_8051DDC8 lbl_8051DD50 = {0, 0, fn_80056D6C, 0, MetersToUnits(30.0f)};
-extern const UnkFactory_8051DDC8 lbl_8051DD64 = {0, 0, fn_80056D1C, 0, MetersToUnits(30.0f)};
-extern const UnkFactory_8051DDC8 lbl_8051DD78 = {0, 0, fn_80056CCC, 0, MetersToUnits(30.0f)};
-extern const UnkFactory_8051DDC8 lbl_8051DD8C = {0, 0, fn_80056C7C, 0, MetersToUnits(200.0f)};
-extern const UnkFactory_8051DDC8 lbl_8051DDA0 = {0, 0, fn_80056C2C, 0, MetersToUnits(30.0f)};
-extern const UnkFactory_8051DDC8 lbl_8051DDB4 = {0, 0, fn_80056BDC, 0, MetersToUnits(30.0f)};
-extern const UnkFactory_8051DDC8 lbl_8051DDC8 = {0, 0, fn_80056B8C, 0, MetersToUnits(150.0f)};
-extern const UnkFactory_8051DDC8 lbl_8051DDDC = {0, 0, fn_80056B3C, 0, MetersToUnits(150.0f)};
-
-extern "C" {
-
-void fn_80056EE8() {
+/* Each requests the model of its missile. */
+static void InitializeAntiTankMissileBullet() {
     RequestResourceByIndex(0x2E, REQUEST_FILE);
 }
 
-void fn_80056EC0() {
+static void InitializeRocketLauncher4Bullet() {
     RequestResourceByIndex(0x2F, REQUEST_FILE);
 }
 
-void fn_80056E98() {
+static void InitializeRocketLauncher8Bullet() {
     RequestResourceByIndex(0x2F, REQUEST_FILE);
 }
 
-void fn_80056E94() {}
+static void FinalizeMissileBullet() {}
 
-/* Each factory creates a self-owning Homing bullet registered with BulletManagerTask by
- * BulletBase's constructor. */
-void fn_80056E4C(const Weapon::Bullet::BulletParam *params) {
-    new Weapon::Bullet::Homing(*params, 0, 300.0f);
+static void CreateAntiTankMissileBullet(const BulletParam &params) {
+    new Homing(params, 0, 300.0f);
 }
 
-void fn_80056E04(const Weapon::Bullet::BulletParam *params) {
-    new Weapon::Bullet::Homing(*params, 1, 300.0f);
+static void CreateRocketLauncher4Bullet(const BulletParam &params) {
+    new Homing(params, 1, 300.0f);
 }
 
-void fn_80056DBC(const Weapon::Bullet::BulletParam *params) {
-    new Weapon::Bullet::Homing(*params, 1, 300.0f);
+static void CreateRocketLauncher8Bullet(const BulletParam &params) {
+    new Homing(params, 1, 300.0f);
 }
 
-void fn_80056D6C(const Weapon::Bullet::BulletParam *params) {
-    new Weapon::Bullet::Homing(*params, 2, lbl_8051DD50.field_0x10);
+static void CreateWormShooterBullet(const BulletParam &params) {
+    new Homing(params, 2, g_wormShooterBulletDescription.range);
 }
 
-void fn_80056D1C(const Weapon::Bullet::BulletParam *params) {
-    new Weapon::Bullet::Homing(*params, 2, lbl_8051DD64.field_0x10);
+static void CreateWideWormShooterBullet(const BulletParam &params) {
+    new Homing(params, 2, g_wideWormShooterBulletDescription.range);
 }
 
-void fn_80056CCC(const Weapon::Bullet::BulletParam *params) {
-    new Weapon::Bullet::Homing(*params, 3, lbl_8051DD78.field_0x10);
+static void CreateBigWormShooterBullet(const BulletParam &params) {
+    new Homing(params, 3, g_bigWormShooterBulletDescription.range);
 }
 
-void fn_80056C7C(const Weapon::Bullet::BulletParam *params) {
-    new Weapon::Bullet::Homing(*params, 4, lbl_8051DD8C.field_0x10);
+static void CreateAirBoltBullet(const BulletParam &params) {
+    new Homing(params, 4, g_airBoltBulletDescription.range);
 }
 
-void fn_80056C2C(const Weapon::Bullet::BulletParam *params) {
-    new Weapon::Bullet::Homing(*params, 5, lbl_8051DDA0.field_0x10);
+static void CreateEggShadowAndroidBullet(const BulletParam &params) {
+    new Homing(params, 5, g_eggShadowAndroidBulletDescription.range);
 }
 
-void fn_80056BDC(const Weapon::Bullet::BulletParam *params) {
-    new Weapon::Bullet::Homing(*params, 6, lbl_8051DDB4.field_0x10);
+static void CreateGunBigfootBullet(const BulletParam &params) {
+    new Homing(params, 6, g_gunBigfootBulletDescription.range);
 }
 
-void fn_80056B8C(const Weapon::Bullet::BulletParam *params) {
-    new Weapon::Bullet::Homing(*params, 1, lbl_8051DDC8.field_0x10);
+static void CreateArkCannonBullet(const BulletParam &params) {
+    new Homing(params, 1, g_arkCannonBulletDescription.range);
 }
 
-void fn_80056B3C(const Weapon::Bullet::BulletParam *params) {
-    new Weapon::Bullet::Homing(*params, 7, lbl_8051DDDC.field_0x10);
+static void CreateEggLastMechBullet(const BulletParam &params) {
+    new Homing(params, 7, g_eggLastMechBulletDescription.range);
 }
-}
+
+} // namespace Bullet
+} // namespace Weapon
+
+const Weapon::Bullet::Description g_antiTankMissileBulletDescription = {
+    Weapon::Bullet::InitializeAntiTankMissileBullet,
+    Weapon::Bullet::FinalizeMissileBullet,
+    Weapon::Bullet::CreateAntiTankMissileBullet,
+    0,
+    MetersToUnits(30.0f),
+};
+const Weapon::Bullet::Description g_rocketLauncher4BulletDescription = {
+    Weapon::Bullet::InitializeRocketLauncher4Bullet,
+    Weapon::Bullet::FinalizeMissileBullet,
+    Weapon::Bullet::CreateRocketLauncher4Bullet,
+    0,
+    MetersToUnits(30.0f),
+};
+const Weapon::Bullet::Description g_rocketLauncher8BulletDescription = {
+    Weapon::Bullet::InitializeRocketLauncher8Bullet,
+    Weapon::Bullet::FinalizeMissileBullet,
+    Weapon::Bullet::CreateRocketLauncher8Bullet,
+    0,
+    MetersToUnits(30.0f),
+};
+const Weapon::Bullet::Description g_wormShooterBulletDescription = {
+    0, 0, Weapon::Bullet::CreateWormShooterBullet, 0, MetersToUnits(30.0f),
+};
+const Weapon::Bullet::Description g_wideWormShooterBulletDescription = {
+    0, 0, Weapon::Bullet::CreateWideWormShooterBullet, 0, MetersToUnits(30.0f),
+};
+const Weapon::Bullet::Description g_bigWormShooterBulletDescription = {
+    0, 0, Weapon::Bullet::CreateBigWormShooterBullet, 0, MetersToUnits(30.0f),
+};
+const Weapon::Bullet::Description g_airBoltBulletDescription = {
+    0, 0, Weapon::Bullet::CreateAirBoltBullet, 0, MetersToUnits(200.0f),
+};
+const Weapon::Bullet::Description g_eggShadowAndroidBulletDescription = {
+    0, 0, Weapon::Bullet::CreateEggShadowAndroidBullet, 0, MetersToUnits(30.0f),
+};
+const Weapon::Bullet::Description g_gunBigfootBulletDescription = {
+    0, 0, Weapon::Bullet::CreateGunBigfootBullet, 0, MetersToUnits(30.0f),
+};
+const Weapon::Bullet::Description g_arkCannonBulletDescription = {
+    0, 0, Weapon::Bullet::CreateArkCannonBullet, 0, MetersToUnits(150.0f),
+};
+const Weapon::Bullet::Description g_eggLastMechBulletDescription = {
+    0, 0, Weapon::Bullet::CreateEggLastMechBullet, 0, MetersToUnits(150.0f),
+};
