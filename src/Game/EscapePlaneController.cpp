@@ -36,15 +36,14 @@
 
 static const char *s_name = "EscapePlane::Controller";
 
-/* The routes that the ESCAPE_PLANE object follows in turn: two path numbers each, the second used
- * while the word at 0x8 is 1. A SwitchCommand toggles that word of the route it names, and the
- * RAIL SWITCH gadget reads it. */
+/* The routes that the ESCAPE_PLANE object follows in turn: two path numbers each, switchedPath used
+ * while switched is 1. A SwitchCommand toggles switched of the route it names, and the RAIL SWITCH
+ * gadget reads it. */
 static const int ROUTE_COUNT = 11;
 UnkRailRoute_8054B8E0 lbl_8054B8E0[ROUTE_COUNT] = {
-    {1, 1, 0, {1, 0, 0, 0}},   {2, 2, 0, {1, 0, 0, 0}},   {4, 3, 0, {0, 1, 0, 0}},
-    {5, 5, 0, {1, 1, 0, 0}},   {6, 6, 0, {1, 0, 0, 0}},   {7, 7, 0, {1, 0, 0, 0}},
-    {8, 9, 0, {0, 1, 0, 0}},   {10, 10, 0, {1, 1, 0, 0}}, {11, 11, 0, {1, 0, 0, 0}},
-    {12, 12, 0, {1, 0, 0, 0}}, {13, 13, 0, {1, 0, 0, 0}},
+    {1, 1, 0, 1, false},   {2, 2, 0, 1, false},   {4, 3, 0, 0, true},    {5, 5, 0, 1, true},
+    {6, 6, 0, 1, false},   {7, 7, 0, 1, false},   {8, 9, 0, 0, true},    {10, 10, 0, 1, true},
+    {11, 11, 0, 1, false}, {12, 12, 0, 1, false}, {13, 13, 0, 1, false},
 };
 
 /* Added to the yaw that the path gives: the plane faces backwards along it. */
@@ -66,16 +65,15 @@ class UnkPathCtrl_8025FE00 {
      * as the distance, and sets flag 2 so that the next Update places the character there. */
     void SetRoute(int route, float fraction);
     /* Goes on to the next route, keeping the speeds. Returns false when there is none or when
-     * SetupPath returns false for it. Sets flag 1 when the route's byte at 0xD is set; otherwise
+     * SetupPath returns false for it. Sets flag 1 when the route's turnInPlace is true; otherwise
      * places the character at the start of the path. */
     bool NextRoute(const boost::weak_ptr<CharInfo> &charInfo);
     /* Moves the character along the path; see the definition. Returns what AdvanceAlongPath
      * returns. */
     bool Update(const boost::weak_ptr<CharInfo> &charInfo);
-    /* Sets the speed and the target speed to 2, then sets up the path of the current route (the
-     * route's second path number when its switch word is 1, otherwise its first). When that path
-     * exists, clears the distance, takes the yaw at its start as the target yaw and returns
-     * true. */
+    /* Sets the speed and the target speed to 2, then sets up the path of the current route
+     * (switchedPath when switched is 1, otherwise defaultPath). When that path exists, clears the
+     * distance, takes the yaw at its start as the target yaw and returns true. */
     bool SetupPath();
 
     /* 0x00 */ SonicteamUSA::System::PathCtrl m_path;
@@ -101,7 +99,7 @@ CHECK_SIZEOF(UnkPathCtrl_8025FE00, 0x74);
  * front of the loop. Revisit if a build with a copy turns up. */
 static inline void ResetRoutes() {
     for (int i = 0; i < ROUTE_COUNT; i++) {
-        lbl_8054B8E0[i].field_0x8 = 0;
+        lbl_8054B8E0[i].switched = 0;
     }
 }
 
@@ -123,7 +121,7 @@ bool UnkPathCtrl_8025FE00::SetupPath() {
     m_speed = 2.0f;
 
     const UnkRailRoute_8054B8E0 &route = lbl_8054B8E0[m_route];
-    s32 pathNo = route.field_0x8 == 1 ? route.field_0x4 : route.field_0x0;
+    s32 pathNo = route.switched == 1 ? route.switchedPath : route.defaultPath;
 
     if (UnkPathManager_8001B494::Instance()->SelectPathByNumber(&m_path, pathNo)) {
         m_distance = 0.0f;
@@ -203,7 +201,7 @@ bool UnkPathCtrl_8025FE00::NextRoute(const boost::weak_ptr<CharInfo> &charInfo) 
     m_speed = speed;
     m_targetSpeed = targetSpeed;
 
-    if (lbl_8054B8E0[m_route].field_0xC[1]) {
+    if (lbl_8054B8E0[m_route].turnInPlace) {
         m_flags.Set(1);
     } else {
         m_flags.Reset(1);
@@ -390,7 +388,7 @@ void Controller::OnCommand(CharCommand &command) {
             s32 route = switchCommand->m_route;
 
             if (route >= 0 && route < ROUTE_COUNT) {
-                lbl_8054B8E0[route].field_0x8 = lbl_8054B8E0[route].field_0x8 == 1 ? 0 : 1;
+                lbl_8054B8E0[route].switched = lbl_8054B8E0[route].switched == 1 ? 0 : 1;
             }
         }
         break;

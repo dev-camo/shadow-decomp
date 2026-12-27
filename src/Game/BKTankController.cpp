@@ -30,14 +30,14 @@
 
 static const char *s_name = "BKTank::Controller";
 
-/* The routes that the BK_TANK object follows in turn: two path numbers each, the second used
- * while the word at 0x8 is 1. A SwitchCommand toggles that word of the route it names. */
+/* The routes that the BK_TANK object follows in turn: two path numbers each, switchedPath used
+ * while switched is 1. A SwitchCommand toggles switched of the route it names. */
 static const int ROUTE_COUNT = 4;
 static UnkRailRoute_8054B8E0 s_routes[ROUTE_COUNT] = {
-    {100, 100, 0, {1, 0, 0, 0}},
-    {101, 101, 0, {1, 0, 0, 0}},
-    {102, 102, 0, {1, 0, 0, 0}},
-    {104, 104, 0, {1, 0, 0, 0}},
+    {100, 100, 0, 1, false},
+    {101, 101, 0, 1, false},
+    {102, 102, 0, 1, false},
+    {104, 104, 0, 1, false},
 };
 
 /* The 0x70-byte object that BKTankController::Controller owns at 0x38 (placeholder name; the
@@ -67,8 +67,8 @@ class UnkPathControl_80322450 {
      * to that distance along the path with AdvanceAlongPath, whose result it returns. */
     bool Update(float dt, boost::weak_ptr<CharInfo> charInfo);
     /* Sets the speed and the target speed to 150 and the acceleration to 0, then sets up the path
-     * of the current route: the route's second path number when its switch word is 1, otherwise
-     * its first. When that path exists, clears the distance and returns true. */
+     * of the current route (switchedPath when switched is 1, otherwise defaultPath). When that path
+     * exists, clears the distance and returns true. */
     bool SetupPath();
     /* 0x00 */ SonicteamUSA::System::PathCtrl m_path;
     /* 0x58 */ s32 m_route;      /* index into the route table */
@@ -92,7 +92,7 @@ bool UnkPathControl_80322450::SetupPath() {
     m_acceleration = 0.0f;
 
     const UnkRailRoute_8054B8E0 &route = s_routes[m_route];
-    s32 pathNo = route.field_0x8 == 1 ? route.field_0x4 : route.field_0x0;
+    s32 pathNo = route.switched == 1 ? route.switchedPath : route.defaultPath;
 
     if (UnkPathManager_8001B494::Instance()->SelectPathByNumber(&m_path, pathNo)) {
         m_distance = 0.0f;
@@ -292,7 +292,7 @@ void Controller::OnCommand(CharCommand &command) {
             s32 route = switchCommand->m_route;
 
             if (route >= 0 && route < ROUTE_COUNT) {
-                s_routes[route].field_0x8 = s_routes[route].field_0x8 == 1 ? 0 : 1;
+                s_routes[route].switched = s_routes[route].switched == 1 ? 0 : 1;
             }
         }
         break;

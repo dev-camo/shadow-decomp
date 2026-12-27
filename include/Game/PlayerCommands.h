@@ -756,9 +756,10 @@ CHECK_SIZEOF(ResetCommand, 0x14);
  * and 4 to the base constructor and stores its argument at 0x14. It is defined in the class: its
  * only copy (0x80257C94) follows SetRailSwitch::OnDamage, its only caller. The RAIL SWITCH gadget
  * allocates one with its "route" parameter and passes it to a character info (a null pointer when
- * the allocation fails); the command handler fn_8025E9C0 uses the word at 0x14 as an index into the
- * table at 0x8054B8E0 under the conditions given in Game/UnkRailRoute_8054B8E0.h (the member name
- * is inferred from these uses). */
+ * the allocation fails); EscapePlaneController::Controller::OnCommand (and the command handlers in
+ * BKTankController.cpp and EggBalloonController.cpp) use m_route as an index into their route
+ * tables under the conditions given in Game/UnkRailRoute_8054B8E0.h (the member name is inferred
+ * from these uses). */
 class SwitchCommand : public CharCommand {
   public:
     SwitchCommand(s32 route) : CharCommand(9, 4), m_route(route) {}

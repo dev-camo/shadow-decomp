@@ -25,9 +25,9 @@ struct SetRailSwitchParams {
 CHECK_SIZEOF(SetRailSwitchParams, 0x4);
 
 /* RailSwitch::SetRailSwitch (class name from RTTI; the gadget's descriptor is "RAIL SWITCH"): a
- * switch with the model RAILSWITCH.BIN. At construction, when the word at 0x8 of its route's record
- * in lbl_8054B8E0 is 1, it shows itself on (0 and 2 passed to the model's RequestMotion, the second
- * of the file's two colours on the material "mat"), sets bit 1 of m_flags and sets m_on to 1;
+ * switch with the model RAILSWITCH.BIN. At construction, when switched of its route's record in
+ * lbl_8054B8E0 is 1, it shows itself on (0 and 2 passed to the model's RequestMotion, the second of
+ * the file's two colours on the material "mat"), sets bit 1 of m_flags and sets m_on to 1;
  * otherwise it gives the material the first colour without requesting a motion, clears bit 1 and
  * sets m_on to 0. An attack that OnDamage accepts toggles m_on. When m_on becomes 1, it passes 0
  * and 2 to RequestMotion, gives the material the second colour and sets bit 1; when m_on becomes 0,
