@@ -33,20 +33,20 @@ void WeaponCannonBase::SetTransform(const Vector3 *position, const UnkRotation3 
 }
 
 void WeaponCannonBase::Update(float dt) {
-    field_0x38 = 0;
+    m_firedCount = 0;
     if (m_model != 0) {
         m_model->Update(dt);
     }
 }
 
-float WeaponCannonBase::fn_8005E07C() {
+float WeaponCannonBase::Shoot() {
     Bullet::Create(m_kind, MakeBulletParam(this, m_model->GetFrameMatrix(0)));
     PlayShotEffects();
-    field_0x38 += 1;
+    m_firedCount += 1;
     return 0.5f;
 }
 
-Bullet::BulletHit WeaponCannonBase::fn_8005E014() {
+Bullet::BulletHit WeaponCannonBase::EstimateHit() {
     return Bullet::EstimateHit(m_kind, MakeBulletParam(this, m_model->GetFrameMatrix(0)), 2.0f);
 }
 

@@ -6,17 +6,17 @@
 namespace Weapon {
 
 WeaponGunBase::WeaponGunBase(const boost::weak_ptr<CharInfo> &owner, Kind::Id kind)
-    : WeaponBase(owner, kind, Type::Gun), field_0x38(0) {}
+    : WeaponBase(owner, kind, Type::Gun), m_firedCount(0) {}
 
 WeaponGunBase::~WeaponGunBase() {}
 
 void WeaponGunBase::Update(float dt) {
     (void)dt;
-    field_0x38 = 0;
+    m_firedCount = 0;
 }
 
-void WeaponGunBase::fn_8005EB94(int count) {
-    field_0x38 += count;
+void WeaponGunBase::AddFiredCount(int count) {
+    m_firedCount += count;
 }
 
 } // namespace Weapon

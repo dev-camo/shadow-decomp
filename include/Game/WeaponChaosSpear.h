@@ -14,7 +14,7 @@ namespace ChaosSpear {
 
 /* Weapon::ChaosSpear::ChaosSpear (class name from RTTI, with Weapon::WeaponGunBase as its only
  * direct base): the gun whose charge fires a Weapon::Bullet::ChaosSpear::ChaosSpear. The charge
- * starts with fn_8005C0D4, grows by dt in every update up to 3 and is fired by fn_8005C0CC. When
+ * starts with StartCharge, grows by dt in every update up to 3 and is fired by ShootCharged. When
  * the owner locks at the start of the charge, a charge effect is requested with m_matrix as its
  * matrix source; each update refreshes m_matrix from the owner only while the owner locks. Member
  * names and the names of the non-virtual methods are inferred from the code. */
@@ -33,15 +33,15 @@ class ChaosSpear : public WeaponGunBase {
     virtual float GetShootReaction();
     virtual float GetShootBrake();
     /* Do nothing and return -1. */
-    virtual float Shoot(const Vector3 &arg);
-    virtual float ShootAt(const Vector3 &arg, const Vector3 &target);
+    virtual float Shoot(const Vector3 &shooterVelocity);
+    virtual float Shoot(const Vector3 &shooterVelocity, const Vector3 &target);
     /* Fires the charged spear and ends the charge; returns 0. */
-    virtual float fn_8005C0CC(const Vector3 &arg);
+    virtual float ShootCharged(const Vector3 &shooterVelocity);
     /* Starts the charge, requests the sound 0x812F (PlayLoop) and, when the owner locks,
      * requests the charge effect. */
-    virtual void fn_8005C0D4();
+    virtual void StartCharge();
     /* Ends the charge without firing and stops its sound and effect. */
-    virtual void fn_8005C0D8();
+    virtual void StopCharge();
 
     /* Stops the charge effect when it still exists and releases it (name inferred). */
     void StopEffect();

@@ -71,8 +71,9 @@ class BulletParam {
                 const boost::shared_ptr<LockonTarget> &target, Side::Id side,
                 const Vector3 &position, const Vector3 &direction, const Vector3 &shooterVelocity);
     /* The copy constructor and destructor are implicit: the copy constructor's out-of-line copy
-     * (USA (GUPE8P) 0x80221790) follows its first caller, the laser rifle's ShootAt (0x802216F0),
-     * and the destructor's first kept copy is in Game/WeaponAntiAircraftRifle.cpp (0x8005C410). */
+     * (USA (GUPE8P) 0x80221790) follows its first caller, the laser rifle's shot at a target
+     * (0x802216F0), and the destructor's first kept copy is in Game/WeaponAntiAircraftRifle.cpp
+     * (0x8005C410). */
 
     /* 0x00 */ boost::weak_ptr<CharInfo> m_owner;
     /* 0x08 */ boost::shared_ptr<LockonTarget> m_target;

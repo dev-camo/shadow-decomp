@@ -57,15 +57,15 @@ Vector3 ChaosSpear::GetGripOffset() {
     return Vector3(0.0f, 0.0f, -3.1875f);
 }
 
-float ChaosSpear::Shoot(const Vector3 &arg) {
+float ChaosSpear::Shoot(const Vector3 &shooterVelocity) {
     return -1.0f;
 }
 
-float ChaosSpear::ShootAt(const Vector3 &arg, const Vector3 &target) {
+float ChaosSpear::Shoot(const Vector3 &shooterVelocity, const Vector3 &target) {
     return -1.0f;
 }
 
-float ChaosSpear::fn_8005C0CC(const Vector3 &arg) {
+float ChaosSpear::ShootCharged(const Vector3 &shooterVelocity) {
     Vector3 position;
     UnkRotation3 rotation;
 
@@ -86,7 +86,8 @@ float ChaosSpear::fn_8005C0CC(const Vector3 &arg) {
 
     float charge = m_charge / kMaxCharge;
     Weapon::Bullet::ChaosSpear::Create(
-        Bullet::BulletParam(charInfo, side, position, direction, arg), m_launcher, charge);
+        Bullet::BulletParam(charInfo, side, position, direction, shooterVelocity), m_launcher,
+        charge);
     m_sound.Stop();
 
     /* A full charge passes 0x10 to AudioManager::PlaySerif, requests sound 0x8130, passes 3 to
@@ -127,7 +128,7 @@ float ChaosSpear::fn_8005C0CC(const Vector3 &arg) {
     matrix.Scale(scale, scale, scale);
     m_launcher->LaunchAtMatrix(&matrix, effect, GetTimeScaleSource(charInfo));
 
-    fn_8005EB94(1);
+    AddFiredCount(1);
     m_charge = 0.0f;
     m_chargeSound = false;
     m_charging = false;
@@ -136,7 +137,7 @@ float ChaosSpear::fn_8005C0CC(const Vector3 &arg) {
     return 0.0f;
 }
 
-void ChaosSpear::fn_8005C0D4() {
+void ChaosSpear::StartCharge() {
     m_charge = 0.0f;
     m_chargeSound = false;
     m_charging = true;
@@ -145,7 +146,7 @@ void ChaosSpear::fn_8005C0D4() {
     StartEffect();
 }
 
-void ChaosSpear::fn_8005C0D8() {
+void ChaosSpear::StopCharge() {
     m_charge = 0.0f;
     m_chargeSound = false;
     m_charging = false;

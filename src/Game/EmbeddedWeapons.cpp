@@ -43,8 +43,8 @@ class AutoRifle : public Weapon::WeaponGunBase {
     }
     /* Both shoot from the player's muzzle node when the player still exists, play the shot
      * effects, count the shot and return 0.1 (the muzzle node's matrix must be valid). */
-    virtual float Shoot(const Vector3 &arg);
-    virtual float ShootAt(const Vector3 &arg, const Vector3 &target);
+    virtual float Shoot(const Vector3 &shooterVelocity);
+    virtual float Shoot(const Vector3 &shooterVelocity, const Vector3 &target);
 
     /* Plays sound 0x200A and effect 0x152 at muzzle and effect 0xD0 at second. */
     void PlayShotEffects(Matrix34 *muzzle, Matrix34 *second);
@@ -69,11 +69,11 @@ class Bazooka : public Weapon::WeaponCannonBase {
     virtual float GetShootBrake();
     /* Fires from the player's muzzle node when the player still exists (the node's matrix must
      * be valid), plays the shot effects, counts the shot and returns 0.5. */
-    virtual float fn_8005E07C();
+    virtual float Shoot();
     /* As WeaponCannonBase's, from the player's muzzle node; hits nothing when the player is gone or
      * the node has no matrix. */
-    virtual Weapon::Bullet::BulletHit fn_8005E014();
-    /* Empty: fn_8005E07C plays the effects itself. */
+    virtual Weapon::Bullet::BulletHit EstimateHit();
+    /* Empty: Shoot plays the effects itself. */
     virtual void PlayShotEffects();
 
     /* Plays sound 0x2015 and effect 0xF7 at muzzle. */
@@ -101,25 +101,26 @@ Vector3 AutoRifle::GetGripOffset() {
     return Vector3(0.0f, 0.0f, -3.1875f);
 }
 
-float AutoRifle::Shoot(const Vector3 &arg) {
-    if (!m_player.expired()) {
-        Player::PlayerMotionNode *muzzle = m_player.lock()->m_motion->GetNode(kMuzzleNode);
-        Player::PlayerMotionNode *second = m_player.lock()->m_motion->GetNode(kRifleSecondNode);
-        g_autoRifleBulletDescription.create(Weapon::MakeBulletParam(this, muzzle->matrix, arg));
-        PlayShotEffects(muzzle->matrix, second->matrix);
-        fn_8005EB94(1);
-    }
-    return 0.1f;
-}
-
-float AutoRifle::ShootAt(const Vector3 &arg, const Vector3 &target) {
+float AutoRifle::Shoot(const Vector3 &shooterVelocity) {
     if (!m_player.expired()) {
         Player::PlayerMotionNode *muzzle = m_player.lock()->m_motion->GetNode(kMuzzleNode);
         Player::PlayerMotionNode *second = m_player.lock()->m_motion->GetNode(kRifleSecondNode);
         g_autoRifleBulletDescription.create(
-            Weapon::MakeBulletParam(this, muzzle->matrix, arg, target));
+            Weapon::MakeBulletParam(this, muzzle->matrix, shooterVelocity));
         PlayShotEffects(muzzle->matrix, second->matrix);
-        fn_8005EB94(1);
+        AddFiredCount(1);
+    }
+    return 0.1f;
+}
+
+float AutoRifle::Shoot(const Vector3 &shooterVelocity, const Vector3 &target) {
+    if (!m_player.expired()) {
+        Player::PlayerMotionNode *muzzle = m_player.lock()->m_motion->GetNode(kMuzzleNode);
+        Player::PlayerMotionNode *second = m_player.lock()->m_motion->GetNode(kRifleSecondNode);
+        g_autoRifleBulletDescription.create(
+            Weapon::MakeBulletParam(this, muzzle->matrix, shooterVelocity, target));
+        PlayShotEffects(muzzle->matrix, second->matrix);
+        AddFiredCount(1);
     }
     return 0.1f;
 }
@@ -149,17 +150,17 @@ Vector3 Bazooka::GetGripOffset() {
     return Vector3(0.0f, 0.0f, -3.1875f);
 }
 
-float Bazooka::fn_8005E07C() {
+float Bazooka::Shoot() {
     if (!m_player.expired()) {
         Player::PlayerMotionNode *muzzle = m_player.lock()->m_motion->GetNode(kMuzzleNode);
         g_bazookaBulletDescription.create(Weapon::MakeBulletParam(this, muzzle->matrix));
         PlayShotEffects(muzzle->matrix);
-        field_0x38 += 1;
+        m_firedCount += 1;
     }
     return 0.5f;
 }
 
-Weapon::Bullet::BulletHit Bazooka::fn_8005E014() {
+Weapon::Bullet::BulletHit Bazooka::EstimateHit() {
     if (!m_player.expired()) {
         Player::PlayerMotionNode *muzzle = m_player.lock()->m_motion->GetNode(kMuzzleNode);
         if (muzzle->matrix != 0) {

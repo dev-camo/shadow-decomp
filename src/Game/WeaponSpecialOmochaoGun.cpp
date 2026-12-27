@@ -30,8 +30,8 @@ class OmochaoGun : public Weapon::WeaponLaserBase {
     virtual void Update(float dt);
     virtual void Show();
     virtual void Hide();
-    virtual float Shoot(const Vector3 &arg);
-    virtual float ShootAt(const Vector3 &arg, const Vector3 &target);
+    virtual float Shoot(const Vector3 &shooterVelocity);
+    virtual float Shoot(const Vector3 &shooterVelocity, const Vector3 &target);
 
     void RefreshEffect();
     float Fire(const Weapon::Bullet::BulletParam &params);
@@ -101,7 +101,7 @@ void OmochaoGun::Update(float dt) {
     if (m_model != 0) {
         m_model->Update(dt);
     }
-    if (field_0x38 > 0) {
+    if (m_firedCount > 0) {
         RefreshEffect();
     }
     if (!m_effect.expired()) {
@@ -127,17 +127,17 @@ void OmochaoGun::Hide() {
     field_0x48 = true;
 }
 
-float OmochaoGun::Shoot(const Vector3 &arg) {
+float OmochaoGun::Shoot(const Vector3 &shooterVelocity) {
     Weapon::Bullet::BulletParam params =
-        Weapon::MakeBulletParam(this, m_model->GetFrameMatrix(0), arg);
-    params.m_reflectCallback = field_0x3C;
+        Weapon::MakeBulletParam(this, m_model->GetFrameMatrix(0), shooterVelocity);
+    params.m_reflectCallback = m_reflectCallback;
     return Fire(params);
 }
 
-float OmochaoGun::ShootAt(const Vector3 &arg, const Vector3 &target) {
+float OmochaoGun::Shoot(const Vector3 &shooterVelocity, const Vector3 &target) {
     Weapon::Bullet::BulletParam params =
-        Weapon::MakeBulletParam(this, m_model->GetFrameMatrix(0), arg, target);
-    params.m_reflectCallback = field_0x3C;
+        Weapon::MakeBulletParam(this, m_model->GetFrameMatrix(0), shooterVelocity, target);
+    params.m_reflectCallback = m_reflectCallback;
     return Fire(params);
 }
 
@@ -151,7 +151,7 @@ void OmochaoGun::RefreshEffect() {
 float OmochaoGun::Fire(const Weapon::Bullet::BulletParam &params) {
     Weapon::Bullet::Create(m_kind, params);
     PlayShotSound();
-    fn_8005EB94(1);
+    AddFiredCount(1);
     return -1.0f;
 }
 
