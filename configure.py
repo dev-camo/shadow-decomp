@@ -319,9 +319,9 @@ cflags_library = [
 # builds. The three displays, fog loader, fog task, mission target, project cache and the Egg
 # Mecha canopy, Eggman, iron ball, shock wave and save-cycle check, load, save and memory-card
 # units, the boss control units, DiablonPartsBarrier, the gadget model info, the box range, Tails'
-# motion, CharInfo, Enemy, EnemyBaseAI, EnemyStatusCommon, EnemyWalkerAI, EnemyWeapon and
-# TVehicleCarMove use defined alternatives in portable builds. Revisit if a common form reproduces
-# the original behaviour and bytes.
+# motion, CharaColliManager, CharInfo, Enemy, EnemyBaseAI, EnemyStatusCommon, EnemyWalkerAI,
+# EnemyWeapon and TVehicleCarMove use defined alternatives in portable builds. Revisit if a common
+# form reproduces the original behaviour and bytes.
 cflags_guarded = (
     cflags_game_cpp if config.non_matching else [*cflags_game_cpp, "-DSHADOW_MATCHING"]
 )
@@ -1587,7 +1587,7 @@ config.libs = [
             Object(Matching, "Game/CharaColliGeneralCharInfo.cpp", cflags=cflags_game_cpp),
             # CharaColliManager with the inline copies that the file emits: USA (GUPE8P) .text
             # 0x800C3ED4-0x800C90B4.
-            Object(Matching, "Game/CharaColliManager.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/CharaColliManager.cpp", cflags=cflags_guarded),
             Object(Matching, "Game/CharaColliManageTask.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/MotionSequenceModule.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/SetAdapter.cpp", cflags=cflags_game_cpp),
