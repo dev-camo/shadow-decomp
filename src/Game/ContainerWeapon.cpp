@@ -139,7 +139,7 @@ bool ContainerWeapon::TestFlags(const UnkBitFlags_80014E04 &flags) {
     return false;
 }
 
-void ContainerWeapon::ResetFromOwner(SetAdapter *owner) {
+void ContainerWeapon::Reset(SetAdapter *owner) {
     s32 previousKind = m_params.kind;
 
     if (m_charInfo.get() != 0) {
@@ -365,7 +365,7 @@ void Container::ContainerWeapon::Create(SetAdapter *owner) {
         boost::shared_ptr<GadgetPickup::PickupBase>(new ContainerWeapon());
 
     unit->Initialize(owner);
-    unit->ResetFromOwner(owner);
+    unit->Reset(owner);
     new GadgetPickup::SetPickupBaseTask(parent, owner, unit);
 }
 

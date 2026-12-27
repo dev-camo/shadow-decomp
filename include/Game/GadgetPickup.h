@@ -37,11 +37,14 @@ class PickupBase : public GadgetCharInfo {
     virtual void Initialize(SetAdapter *owner) {}
     /* Called by PickupBaseTask's update with the update's dt. */
     virtual void Update(float dt) = 0;
-    /* The HEALING_UNIT gadget's Create calls it with its owner after Initialize. */
-    virtual void ResetFromOwner(SetAdapter *owner) = 0;
-    /* The unit factories call it with a position and a rotation after Initialize. This
-     * implementation (0x800EDB34) does nothing. */
-    virtual void ResetTransform(const Vector3 *position, const UnkRotation3 *rotation) {}
+    /* Place the object and start it anew. After Initialize, the Create functions of the gadgets
+     * pass their owner, and the unit factories a position and a rotation; the second function does
+     * nothing here (0x800EDB34). They have one name because the North American Xbox release has
+     * them the other way round in the tables of all six classes (Bomb::Bomb: 0x1894A0 for the
+     * position, then 0x189430 for the owner), and Microsoft's compiler reverses the order of
+     * overloaded virtual functions. */
+    virtual void Reset(SetAdapter *owner) = 0;
+    virtual void Reset(const Vector3 *position, const UnkRotation3 *rotation) {}
     /* PickupBaseTask's update passes flags with only bit 1 set and finishes the task when the
      * result is true; PickupBaseTask::fn_801687A4 passes bits 0 and 1. */
     virtual bool TestFlags(const UnkBitFlags_80014E04 &flags) = 0;
@@ -68,8 +71,7 @@ class PickupBaseTask : public Task {
     /* Returns the object's TestFlags for flags with bits 0 and 1 set (0x801687A4, behaviour from
      * its body). */
     bool fn_801687A4();
-    /* Calls the object's ResetFromOwner with owner (0x80168804, behaviour from its body; name
-     * inferred). */
+    /* Calls the object's Reset with owner (0x80168804, behaviour from its body; name inferred). */
     void ResetFromOwner(SetAdapter *owner);
 
     /* 0x28 */ boost::shared_ptr<PickupBase> m_unit;

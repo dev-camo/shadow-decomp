@@ -42,7 +42,7 @@ CHECK_SIZEOF(ContainerWeaponParams, 0x8);
  * - Where ContainerNormal passes its "select" and "value" parameters (fn_8027B338, fn_80254384 and
  *   fn_8033E828) it passes SELECT_WEAPON and its "weapon" parameter, and where ContainerNormal
  *   passes GetScoreId() (fn_8027B338, fn_80254384 and AddScore) it passes SCORE_CONTAINER_WEAPON.
- * - Initialize does not copy the owner's parameters; only ResetFromOwner does.
+ * - Initialize does not copy the owner's parameters; only Reset does.
  * - Of a PickupCommand's data it keeps only the picker; it does not record the command's vectors
  *   and float.
  * - A ThrowCommand does not call the model's DisableAllCollisionSettings before it hands the model
@@ -57,7 +57,7 @@ class ContainerWeapon : public GadgetPickup::PickupBase {
     /* The values of m_state (names inferred from what each state does; the same values as
      * ContainerNormal's). */
     enum State {
-        /* Entered by Initialize and ResetFromOwner. */
+        /* Entered by Initialize and Reset. */
         STATE_START = 0,
         STATE_WAITING = 1,
         STATE_PICKED = 2,
@@ -113,16 +113,16 @@ class ContainerWeapon : public GadgetPickup::PickupBase {
      * its weak pointer locks, to AddScore with SCORE_CONTAINER_WEAPON, then sets FLAG_DONE. It
      * stays in this state. */
     virtual void Update(float dt);
-    /* As ContainerNormal::ResetFromOwner, with m_params (copied by SetAdapter::GetParams only when
-     * the owner's parameter block is 8 bytes) in place of ContainerNormal's parameters: the model
-     * is reloaded when m_params.kind changes. */
-    virtual void ResetFromOwner(SetAdapter *owner);
+    /* As ContainerNormal::Reset, with m_params (copied by SetAdapter::GetParams only when the
+     * owner's parameter block is 8 bytes) in place of ContainerNormal's parameters: the model is
+     * reloaded when m_params.kind changes. */
+    virtual void Reset(SetAdapter *owner);
     /* True when bit 0 of flags and FLAG_PICKED are set, or bit 1 of flags and FLAG_DONE. */
     virtual bool TestFlags(const UnkBitFlags_80014E04 &flags);
 
     /* The descriptor's factory: builds a ContainerWeapon in a shared pointer, calls its Initialize
-     * and ResetFromOwner with owner and creates a GadgetPickup::SetPickupBaseTask for it under
-     * task root 11 (only when the allocation succeeds; the result is not kept). */
+     * and Reset with owner and creates a GadgetPickup::SetPickupBaseTask for it under task root 11
+     * (only when the allocation succeeds; the result is not kept). */
     static void Create(SetAdapter *owner);
 
     /* Releases m_behavior and calls the model's DisableAllCollisionSettings and DeleteAllModels,

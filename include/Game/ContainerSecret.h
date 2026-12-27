@@ -25,7 +25,7 @@ namespace Container {
  * gadget's Container::ContainerNormal (see Game/Container.h), whose states, flags and commands it
  * shares, with these differences (behaviour inferred from the code):
  * - Its model comes from the file CONTAINERSECRET.BIN and Initialize loads it once; it has no model
- *   parameter, so ResetFromOwner never reloads the model.
+ *   parameter, so Reset never reloads the model.
  * - Its one parameter is "weapon" (m_weapon). It passes MODEL_INDEX where ContainerNormal passes
  *   its "model" parameter (fn_8027B338, fn_80254384 and fn_8033E644), SELECT_SECRET and m_weapon
  *   where ContainerNormal passes its "select" and "value" parameters (fn_8027B338, fn_80254384 and
@@ -42,7 +42,7 @@ class ContainerSecret : public GadgetPickup::PickupBase {
     /* The values of m_state (names inferred from what each state does; the same values as
      * ContainerNormal's). */
     enum State {
-        /* Entered by Initialize and ResetFromOwner. */
+        /* Entered by Initialize and Reset. */
         STATE_START = 0,
         STATE_WAITING = 1,
         STATE_PICKED = 2,
@@ -113,13 +113,13 @@ class ContainerSecret : public GadgetPickup::PickupBase {
      * raises the position by
      * 10. Then calls SetTransform with m_charInfo's position and rotation, without testing
      * m_charInfo, and enters STATE_START. */
-    virtual void ResetFromOwner(SetAdapter *owner);
+    virtual void Reset(SetAdapter *owner);
     /* True when bit 0 of flags and FLAG_PICKED are set, or bit 1 of flags and FLAG_DONE. */
     virtual bool TestFlags(const UnkBitFlags_80014E04 &flags);
 
     /* The descriptor's factory: builds a ContainerSecret in a shared pointer, calls its Initialize
-     * and ResetFromOwner with owner and creates a GadgetPickup::SetPickupBaseTask for it under
-     * task root 11 (only when the allocation succeeds; the result is not kept). */
+     * and Reset with owner and creates a GadgetPickup::SetPickupBaseTask for it under task root 11
+     * (only when the allocation succeeds; the result is not kept). */
     static void Create(SetAdapter *owner);
 
     /* As ContainerNormal::UpdateMotion. */

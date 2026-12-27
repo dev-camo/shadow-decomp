@@ -169,7 +169,7 @@ bool Bomb::TestFlags(const UnkBitFlags_80014E04 &flags) {
     return false;
 }
 
-void Bomb::ResetFromOwner(SetAdapter *owner) {
+void Bomb::Reset(SetAdapter *owner) {
     if (m_charInfo.get() != 0) {
         owner->GetPosition(&m_charInfo->m_position);
         owner->GetRotation(&m_charInfo->m_rotation);
@@ -180,7 +180,7 @@ void Bomb::ResetFromOwner(SetAdapter *owner) {
     SetTransform(&m_charInfo->m_position, &m_charInfo->m_rotation);
 }
 
-void Bomb::ResetTransform(const Vector3 *position, const UnkRotation3 *rotation) {
+void Bomb::Reset(const Vector3 *position, const UnkRotation3 *rotation) {
     if (m_charInfo.get() != 0) {
         m_charInfo->m_position = *position;
         m_charInfo->m_rotation = *rotation;
@@ -421,7 +421,7 @@ void Bomb::Bomb::Create(SetAdapter *owner) {
         boost::shared_ptr<GadgetPickup::PickupBase>(new Bomb());
 
     unit->Initialize(owner);
-    unit->ResetFromOwner(owner);
+    unit->Reset(owner);
     new GadgetPickup::SetPickupBaseTask(parent, owner, unit);
 }
 
@@ -431,7 +431,7 @@ extern "C" void fn_800EDA3C(const Vector3 *position, const UnkRotation3 *rotatio
         boost::shared_ptr<GadgetPickup::PickupBase>(new Bomb::Bomb(owner));
 
     unit->Initialize(0);
-    unit->ResetTransform(position, rotation);
+    unit->Reset(position, rotation);
 
     Task *parent = TaskManager::Instance()->GetTaskRoot(11);
     GadgetPickup::PickupBaseTask *task = new GadgetPickup::PickupBaseTask(parent, unit);

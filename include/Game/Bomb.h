@@ -74,10 +74,10 @@ CHECK_SIZEOF(BombBlast, 0x48);
  * bursts by requesting a BombBlast (built only when its allocation succeeds). It keeps a
  * PickupCharInfo of its own (m_charInfo, also named "Bomb") with a target, the model of BOMB.BIN
  * and a ContainerBehavior. Behaviour inferred from the code:
- * - The update after Initialize, ResetFromOwner or ResetTransform (STATE_START) creates m_behavior,
- *   or resets it when it exists, and enters STATE_WAITING, where each update passes the position,
- *   lowered by 10, through m_behavior's SetTransform, Update and GetPosition when m_behavior is not
- *   null, and enters STATE_BURST when m_comId is > 0 and its switch is on (SwitchManager).
+ * - The update after Initialize or Reset (STATE_START) creates m_behavior, or resets it when it
+ *   exists, and enters STATE_WAITING, where each update passes the position, lowered by 10, through
+ *   m_behavior's SetTransform, Update and GetPosition when m_behavior is not null, and enters
+ *   STATE_BURST when m_comId is > 0 and its switch is on (SwitchManager).
  * - In STATE_WAITING with FLAG_PICKED clear a PickupCommand (id 0x11) makes it picked up (see
  *   OnCommand); the next update sends the picker a ReadyCommand only when the picker's weak pointer
  *   locks, and enters STATE_HELD either way. In STATE_HELD each update and each call of the grab
@@ -98,7 +98,7 @@ class Bomb : public GadgetPickup::PickupBase {
   public:
     /* The values of m_state (names inferred from what each state does). */
     enum State {
-        /* Entered by Initialize, ResetFromOwner and ResetTransform. */
+        /* Entered by Initialize and Reset. */
         STATE_START = 0,
         STATE_WAITING = 1,
         STATE_PICKED = 2,
@@ -178,17 +178,17 @@ class Bomb : public GadgetPickup::PickupBase {
      * rotation converted to radians (SetAdapter::GetRotation) to it, the owner's com id to m_comId
      * (SetAdapter::GetComId) and raises m_charInfo's position by 10. Then enters STATE_START and
      * calls SetTransform with m_charInfo's position and rotation. */
-    virtual void ResetFromOwner(SetAdapter *owner);
+    virtual void Reset(SetAdapter *owner);
     /* When m_charInfo is not null, copies *position and *rotation to it and raises its position by
      * 10. Then enters STATE_START, clears m_comId and calls SetTransform with m_charInfo's position
      * and rotation. */
-    virtual void ResetTransform(const Vector3 *position, const UnkRotation3 *rotation);
+    virtual void Reset(const Vector3 *position, const UnkRotation3 *rotation);
     /* True when bit 0 of flags and FLAG_PICKED are set, or bit 1 of flags and FLAG_DONE. */
     virtual bool TestFlags(const UnkBitFlags_80014E04 &flags);
 
-    /* The descriptor's factory: builds a Bomb in a shared pointer, calls its Initialize and
-     * ResetFromOwner with owner and creates a GadgetPickup::SetPickupBaseTask for it under task
-     * root 11 (only when the allocation succeeds; the result is not kept). */
+    /* The descriptor's factory: builds a Bomb in a shared pointer, calls its Initialize and Reset
+     * with owner and creates a GadgetPickup::SetPickupBaseTask for it under task root 11 (only when
+     * the allocation succeeds; the result is not kept). */
     static void Create(SetAdapter *owner);
 
     /* While FLAG_ACCELERATE is set, adds field_0xA4 * field_0xA0 to m_charInfo's acceleration.

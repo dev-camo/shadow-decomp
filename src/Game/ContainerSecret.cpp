@@ -162,7 +162,7 @@ bool ContainerSecret::TestFlags(const UnkBitFlags_80014E04 &flags) {
     return false;
 }
 
-void ContainerSecret::ResetFromOwner(SetAdapter *owner) {
+void ContainerSecret::Reset(SetAdapter *owner) {
     if (m_charInfo.get() != 0) {
         owner->GetPosition(&m_charInfo->m_position);
         owner->GetRotation(&m_charInfo->m_rotation);
@@ -359,7 +359,7 @@ void Container::ContainerSecret::Create(SetAdapter *owner) {
         boost::shared_ptr<GadgetPickup::PickupBase>(new ContainerSecret());
 
     unit->Initialize(owner);
-    unit->ResetFromOwner(owner);
+    unit->Reset(owner);
     new GadgetPickup::SetPickupBaseTask(parent, owner, unit);
 }
 
