@@ -48,24 +48,24 @@ using SonicteamUSA::System::Collision::CollisionResultList;
 BlackDoomCtrlUnit_GetStatus::BlackDoomCtrlUnit_GetStatus(BlackDoomVarParam *param)
     : BossCtrlUnit(param), BlackDoomCtrlUnit(param) {
     field_0x4 = 0;
-    //! @bug Nothing sets field_0x124, field_0x130, field_0x13C, field_0x158 or field_0x164 before
-    //! this unit uses them: Update adds to the two timers before any reset, and reads field_0x124
-    //! and field_0x130 even when it cannot lock the player, as this constructor may not. The
-    //! camera, disk and boomerang units read field_0x13C. Builds without SHADOW_MATCHING start
-    //! the positions at the boss's position (set by BlackDoom::Init before it creates this unit)
-    //! and the timers at 0.
+    //! @bug Nothing sets m_targetPosition, m_previousTargetPosition, m_playerPosition,
+    //! m_sinceAttackTime or m_recentDamageTimer before this unit uses them: Update adds to the two
+    //! timers before any reset, and reads m_targetPosition and m_previousTargetPosition even when
+    //! it cannot lock the player, as this constructor may not. The camera, disk and boomerang units
+    //! read m_playerPosition. Builds without SHADOW_MATCHING start the positions at the boss's
+    //! position (set by BlackDoom::Init before it creates this unit) and the timers at 0.
 #ifndef SHADOW_MATCHING
-    m_blackDoomParam->field_0x124 = m_blackDoomParam->m_charInfo->m_position;
-    m_blackDoomParam->field_0x130 = m_blackDoomParam->m_charInfo->m_position;
-    m_blackDoomParam->field_0x13C = m_blackDoomParam->m_charInfo->m_position;
-    m_blackDoomParam->field_0x158 = 0.0f;
-    m_blackDoomParam->field_0x164 = 0.0f;
+    m_blackDoomParam->m_targetPosition = m_blackDoomParam->m_charInfo->m_position;
+    m_blackDoomParam->m_previousTargetPosition = m_blackDoomParam->m_charInfo->m_position;
+    m_blackDoomParam->m_playerPosition = m_blackDoomParam->m_charInfo->m_position;
+    m_blackDoomParam->m_sinceAttackTime = 0.0f;
+    m_blackDoomParam->m_recentDamageTimer = 0.0f;
 #endif
 
     boost::weak_ptr<CharInfo> player = PlayerManager::Instance()->GetPlayer(g_player1Id);
     boost::shared_ptr<CharInfo> playerInfo = player.lock();
     if (playerInfo) {
-        m_blackDoomParam->field_0x130 = playerInfo->m_position;
+        m_blackDoomParam->m_previousTargetPosition = playerInfo->m_position;
     }
 }
 
@@ -75,48 +75,48 @@ bool BlackDoomCtrlUnit_GetStatus::Update(float arg) {
     boost::weak_ptr<CharInfo> player = PlayerManager::Instance()->GetPlayer(g_player1Id);
     boost::shared_ptr<CharInfo> playerInfo = player.lock();
     if (playerInfo) {
-        m_blackDoomParam->field_0x13C = playerInfo->m_position;
-        if (!m_blackDoomParam->field_0x102) {
-            m_blackDoomParam->field_0x124 = playerInfo->m_position;
+        m_blackDoomParam->m_playerPosition = playerInfo->m_position;
+        if (!m_blackDoomParam->m_targetFixed) {
+            m_blackDoomParam->m_targetPosition = playerInfo->m_position;
         }
         if (IsPlayerOnGround(playerInfo)) {
-            m_blackDoomParam->field_0x150 = 1;
+            m_blackDoomParam->m_playerOnGround = 1;
         } else {
-            m_blackDoomParam->field_0x150 = 0;
+            m_blackDoomParam->m_playerOnGround = 0;
         }
     }
 
-    Vector3 offset(m_blackDoomParam->field_0x124 - m_blackDoomParam->field_0x130);
-    if (offset.Length() > m_blackDoomParam->m_params.field_0x28 * arg) {
-        offset = offset.Normalized() * m_blackDoomParam->m_params.field_0x28 * arg;
-        m_blackDoomParam->field_0x124 = m_blackDoomParam->field_0x130 + offset;
+    Vector3 offset(m_blackDoomParam->m_targetPosition - m_blackDoomParam->m_previousTargetPosition);
+    if (offset.Length() > m_blackDoomParam->m_params.targetFollowSpeed * arg) {
+        offset = offset.Normalized() * m_blackDoomParam->m_params.targetFollowSpeed * arg;
+        m_blackDoomParam->m_targetPosition = m_blackDoomParam->m_previousTargetPosition + offset;
     }
-    m_blackDoomParam->field_0x130 = m_blackDoomParam->field_0x124;
+    m_blackDoomParam->m_previousTargetPosition = m_blackDoomParam->m_targetPosition;
 
-    offset = m_blackDoomParam->field_0x124 - m_blackDoomParam->m_charInfo->m_position;
+    offset = m_blackDoomParam->m_targetPosition - m_blackDoomParam->m_charInfo->m_position;
     offset.y = 0.0f;
-    m_blackDoomParam->field_0x148 = offset.Length();
-    m_blackDoomParam->field_0x14C = std::atan2(-offset.x, -offset.z);
+    m_blackDoomParam->m_targetDistance = offset.Length();
+    m_blackDoomParam->m_targetAngle = std::atan2(-offset.x, -offset.z);
 
-    m_blackDoomParam->field_0x158 += arg;
-    m_blackDoomParam->field_0x164 += arg;
-    if (m_blackDoomParam->field_0x164 > m_blackDoomParam->m_params.field_0x38) {
-        m_blackDoomParam->field_0x160 = 0.0f;
+    m_blackDoomParam->m_sinceAttackTime += arg;
+    m_blackDoomParam->m_recentDamageTimer += arg;
+    if (m_blackDoomParam->m_recentDamageTimer > m_blackDoomParam->m_params.recentDamageResetTime) {
+        m_blackDoomParam->m_recentDamage = 0.0f;
     }
-    if (m_blackDoomParam->field_0x160 > m_blackDoomParam->m_params.field_0x34) {
-        m_blackDoomParam->field_0x168 = 0.9f;
+    if (m_blackDoomParam->m_recentDamage > m_blackDoomParam->m_params.recentDamageThreshold) {
+        m_blackDoomParam->m_damageWaitScale = 0.9f;
     } else {
-        m_blackDoomParam->field_0x168 = 1.0f;
-        m_blackDoomParam->field_0x164 = 0.0f;
+        m_blackDoomParam->m_damageWaitScale = 1.0f;
+        m_blackDoomParam->m_recentDamageTimer = 0.0f;
     }
 
     float health = m_blackDoomParam->field_0x24 / m_blackDoomParam->field_0x8;
     if (health <= 0.25f) {
-        m_blackDoomParam->field_0x16C = 0.7f;
+        m_blackDoomParam->m_healthWaitScale = 0.7f;
     } else if (health <= 0.5f) {
-        m_blackDoomParam->field_0x16C = 0.85f;
+        m_blackDoomParam->m_healthWaitScale = 0.85f;
     } else {
-        m_blackDoomParam->field_0x16C = 1.0f;
+        m_blackDoomParam->m_healthWaitScale = 1.0f;
     }
     return false;
 }
@@ -170,10 +170,11 @@ void BlackDoomCtrlUnit_AttackCallback::OnDamage(AttackCallbackParam &param) {
         m_blackDoomParam->field_0x24 = 0.0f;
     }
     float health = m_blackDoomParam->field_0x24;
-    m_blackDoomParam->field_0x154 += param.m_damage;
-    m_blackDoomParam->field_0x160 += param.m_damage;
-    StageStatus::Instance()->m_gauges.Add(
-        HeroDarkGauges::HERO, (float)m_blackDoomParam->m_params.field_0x1C * param.m_damage);
+    m_blackDoomParam->m_comboDamage += param.m_damage;
+    m_blackDoomParam->m_recentDamage += param.m_damage;
+    StageStatus::Instance()->m_gauges.Add(HeroDarkGauges::HERO,
+                                          (float)m_blackDoomParam->m_params.heroGaugePerDamage *
+                                              param.m_damage);
 
     boost::shared_ptr<CharaColliAttack> attack = param.field_0x0.lock();
     if (health <= 0.0f) {
@@ -207,62 +208,63 @@ BlackDoomCtrlUnit_Move::BlackDoomCtrlUnit_Move(BlackDoomVarParam *param)
 BlackDoomCtrlUnit_Move::~BlackDoomCtrlUnit_Move() {}
 
 bool BlackDoomCtrlUnit_Move::Update(float arg) {
-    m_blackDoomParam->field_0x174 = m_blackDoomParam->m_charInfo->m_position;
-    m_blackDoomParam->field_0x180 = m_blackDoomParam->m_charInfo->m_rotation.y;
+    m_blackDoomParam->m_previousPosition = m_blackDoomParam->m_charInfo->m_position;
+    m_blackDoomParam->m_previousYaw = m_blackDoomParam->m_charInfo->m_rotation.y;
 
-    if (!m_blackDoomParam->field_0x100) {
-        float accel = m_blackDoomParam->field_0x104;
-        accel -= m_blackDoomParam->field_0x108 * m_blackDoomParam->m_params.field_0x4;
-        m_blackDoomParam->field_0x108 += accel * arg;
-        float distance = m_blackDoomParam->field_0x108 * arg;
+    if (!m_blackDoomParam->m_moveStopped) {
+        float accel = m_blackDoomParam->m_moveAcceleration;
+        accel -= m_blackDoomParam->m_moveSpeed * m_blackDoomParam->m_params.moveDrag;
+        m_blackDoomParam->m_moveSpeed += accel * arg;
+        float distance = m_blackDoomParam->m_moveSpeed * arg;
 
-        if (m_blackDoomParam->field_0x118 == 0) {
+        if (m_blackDoomParam->m_orbitDir == 0) {
             if (RandomFloat() < 0.5f) {
-                m_blackDoomParam->field_0x118 = -1;
+                m_blackDoomParam->m_orbitDir = -1;
             } else {
-                m_blackDoomParam->field_0x118 = 1;
+                m_blackDoomParam->m_orbitDir = 1;
             }
         }
-        if (m_blackDoomParam->field_0x110 == -1) {
-            m_blackDoomParam->field_0x110 = 4.0f * RandomFloat();
+        if (m_blackDoomParam->m_nextWaypoint == -1) {
+            m_blackDoomParam->m_nextWaypoint = 4.0f * RandomFloat();
             //! @bug RandomFloat can return 1.0f, so the first waypoint index can be 4, one past the
             //! end of s_waypoints, which the code below then reads. Builds without
             //! SHADOW_MATCHING cap the index at 3.
 #ifndef SHADOW_MATCHING
-            if (m_blackDoomParam->field_0x110 > 3) {
-                m_blackDoomParam->field_0x110 = 3;
+            if (m_blackDoomParam->m_nextWaypoint > 3) {
+                m_blackDoomParam->m_nextWaypoint = 3;
             }
 #endif
         }
 
         float height = m_blackDoomParam->m_charInfo->m_position.y;
-        if (m_blackDoomParam->field_0x10C == -1) {
+        if (m_blackDoomParam->m_orbitWaypoint == -1) {
             Vector3 offset(m_blackDoomParam->m_charInfo->m_position -
-                           s_waypoints[m_blackDoomParam->field_0x110]);
+                           s_waypoints[m_blackDoomParam->m_nextWaypoint]);
             offset.y = 0.0f;
-            m_blackDoomParam->field_0x11C = std::atan2(-offset.x, -offset.z);
+            m_blackDoomParam->m_orbitAngle = std::atan2(-offset.x, -offset.z);
 
-            float approach = m_blackDoomParam->m_params.field_0x8;
+            float approach = m_blackDoomParam->m_params.waypointOrbitRadius;
             if (approach < offset.Length()) {
                 approach = std::sqrt(offset.LengthSquared() - approach * approach);
-                float angle = std::atan(approach / m_blackDoomParam->m_params.field_0x8);
-                m_blackDoomParam->field_0x11C += m_blackDoomParam->field_0x118 * angle;
+                float angle = std::atan(approach / m_blackDoomParam->m_params.waypointOrbitRadius);
+                m_blackDoomParam->m_orbitAngle += m_blackDoomParam->m_orbitDir * angle;
             } else {
                 approach -= offset.Length();
             }
 
             if (distance > approach) {
-                m_blackDoomParam->field_0x11C += m_blackDoomParam->field_0x118 *
-                                                 (approach / m_blackDoomParam->m_params.field_0x8);
-                Vector3 direction(-std::sin(m_blackDoomParam->field_0x11C), 0.0f,
-                                  -std::cos(m_blackDoomParam->field_0x11C));
-                direction *= m_blackDoomParam->m_params.field_0x8;
+                m_blackDoomParam->m_orbitAngle +=
+                    m_blackDoomParam->m_orbitDir *
+                    (approach / m_blackDoomParam->m_params.waypointOrbitRadius);
+                Vector3 direction(-std::sin(m_blackDoomParam->m_orbitAngle), 0.0f,
+                                  -std::cos(m_blackDoomParam->m_orbitAngle));
+                direction *= m_blackDoomParam->m_params.waypointOrbitRadius;
                 m_blackDoomParam->m_charInfo->m_position =
-                    direction + s_waypoints[m_blackDoomParam->field_0x110];
-                m_blackDoomParam->field_0x10C = m_blackDoomParam->field_0x110;
+                    direction + s_waypoints[m_blackDoomParam->m_nextWaypoint];
+                m_blackDoomParam->m_orbitWaypoint = m_blackDoomParam->m_nextWaypoint;
 
                 int choice;
-                if (m_blackDoomParam->field_0x114 != -1) {
+                if (m_blackDoomParam->m_previousWaypoint != -1) {
                     choice = 2.0f * RandomFloat();
                 } else {
                     choice = 3.0f * RandomFloat();
@@ -270,105 +272,107 @@ bool BlackDoomCtrlUnit_Move::Update(float arg) {
                 int count;
                 int i;
                 for (i = 0, count = 0; i < 4; i++) {
-                    if (i != m_blackDoomParam->field_0x10C && i != m_blackDoomParam->field_0x114) {
+                    if (i != m_blackDoomParam->m_orbitWaypoint &&
+                        i != m_blackDoomParam->m_previousWaypoint) {
                         if (count == choice) {
-                            m_blackDoomParam->field_0x110 = i;
+                            m_blackDoomParam->m_nextWaypoint = i;
                             break;
                         }
                         count++;
                     }
                 }
             } else {
-                Vector3 direction(-std::sin(m_blackDoomParam->field_0x11C), 0.0f,
-                                  -std::cos(m_blackDoomParam->field_0x11C));
-                direction *= m_blackDoomParam->m_params.field_0x8;
-                direction += s_waypoints[m_blackDoomParam->field_0x110];
+                Vector3 direction(-std::sin(m_blackDoomParam->m_orbitAngle), 0.0f,
+                                  -std::cos(m_blackDoomParam->m_orbitAngle));
+                direction *= m_blackDoomParam->m_params.waypointOrbitRadius;
+                direction += s_waypoints[m_blackDoomParam->m_nextWaypoint];
                 offset = direction - m_blackDoomParam->m_charInfo->m_position;
                 offset.y = 0.0f;
                 m_blackDoomParam->m_charInfo->m_position += offset.Normalized() * distance;
             }
         } else {
-            Vector3 midpoint((s_waypoints[m_blackDoomParam->field_0x110] +
-                              s_waypoints[m_blackDoomParam->field_0x10C]) *
+            Vector3 midpoint((s_waypoints[m_blackDoomParam->m_nextWaypoint] +
+                              s_waypoints[m_blackDoomParam->m_orbitWaypoint]) *
                              0.5f);
-            Vector3 offset(midpoint - s_waypoints[m_blackDoomParam->field_0x10C]);
+            Vector3 offset(midpoint - s_waypoints[m_blackDoomParam->m_orbitWaypoint]);
             float exitAngle = std::atan2(-offset.x, -offset.z);
-            float radius = m_blackDoomParam->m_params.field_0x8;
-            exitAngle -= m_blackDoomParam->field_0x118 *
+            float radius = m_blackDoomParam->m_params.waypointOrbitRadius;
+            exitAngle -= m_blackDoomParam->m_orbitDir *
                          std::atan(std::sqrt(offset.LengthSquared() - radius * radius) /
-                                   m_blackDoomParam->m_params.field_0x8);
-            float turn = exitAngle - m_blackDoomParam->field_0x11C;
+                                   m_blackDoomParam->m_params.waypointOrbitRadius);
+            float turn = exitAngle - m_blackDoomParam->m_orbitAngle;
             while (std::fabs(turn) > g_pi) {
                 turn += turn > 0.0f ? -2.0f * g_pi : 2.0f * g_pi;
             }
 
-            if (std::fabs(turn * m_blackDoomParam->m_params.field_0x8) < distance) {
-                m_blackDoomParam->field_0x11C = exitAngle;
-                Vector3 direction(-std::sin(m_blackDoomParam->field_0x11C), 0.0f,
-                                  -std::cos(m_blackDoomParam->field_0x11C));
-                direction *= m_blackDoomParam->m_params.field_0x8;
-                direction += s_waypoints[m_blackDoomParam->field_0x10C];
-                distance -= turn * m_blackDoomParam->m_params.field_0x8;
+            if (std::fabs(turn * m_blackDoomParam->m_params.waypointOrbitRadius) < distance) {
+                m_blackDoomParam->m_orbitAngle = exitAngle;
+                Vector3 direction(-std::sin(m_blackDoomParam->m_orbitAngle), 0.0f,
+                                  -std::cos(m_blackDoomParam->m_orbitAngle));
+                direction *= m_blackDoomParam->m_params.waypointOrbitRadius;
+                direction += s_waypoints[m_blackDoomParam->m_orbitWaypoint];
+                distance -= turn * m_blackDoomParam->m_params.waypointOrbitRadius;
                 offset = midpoint - direction;
                 m_blackDoomParam->m_charInfo->m_position =
                     direction + offset.Normalized() * distance;
-                m_blackDoomParam->field_0x114 = m_blackDoomParam->field_0x10C;
-                m_blackDoomParam->field_0x10C = -1;
-                m_blackDoomParam->field_0x118 *= -1;
+                m_blackDoomParam->m_previousWaypoint = m_blackDoomParam->m_orbitWaypoint;
+                m_blackDoomParam->m_orbitWaypoint = -1;
+                m_blackDoomParam->m_orbitDir *= -1;
             } else {
-                m_blackDoomParam->field_0x11C += m_blackDoomParam->field_0x118 *
-                                                 (distance / m_blackDoomParam->m_params.field_0x8);
-                Vector3 direction(-std::sin(m_blackDoomParam->field_0x11C), 0.0f,
-                                  -std::cos(m_blackDoomParam->field_0x11C));
-                direction *= m_blackDoomParam->m_params.field_0x8;
+                m_blackDoomParam->m_orbitAngle +=
+                    m_blackDoomParam->m_orbitDir *
+                    (distance / m_blackDoomParam->m_params.waypointOrbitRadius);
+                Vector3 direction(-std::sin(m_blackDoomParam->m_orbitAngle), 0.0f,
+                                  -std::cos(m_blackDoomParam->m_orbitAngle));
+                direction *= m_blackDoomParam->m_params.waypointOrbitRadius;
                 m_blackDoomParam->m_charInfo->m_position =
-                    direction + s_waypoints[m_blackDoomParam->field_0x10C];
+                    direction + s_waypoints[m_blackDoomParam->m_orbitWaypoint];
             }
         }
 
         m_blackDoomParam->m_charInfo->m_position.y = height;
-        if (m_blackDoomParam->field_0x160 > m_blackDoomParam->m_params.field_0x34) {
+        if (m_blackDoomParam->m_recentDamage > m_blackDoomParam->m_params.recentDamageThreshold) {
             m_blackDoomParam->m_charInfo->m_position.y -=
-                m_blackDoomParam->m_params.field_0x3C * arg;
-            float lowest = m_blackDoomParam->field_0xF0.y - 40.0f;
+                m_blackDoomParam->m_params.verticalMoveSpeed * arg;
+            float lowest = m_blackDoomParam->m_homePosition.y - 40.0f;
             if (m_blackDoomParam->m_charInfo->m_position.y < lowest) {
                 m_blackDoomParam->m_charInfo->m_position.y = lowest;
             }
         } else {
             m_blackDoomParam->m_charInfo->m_position.y +=
-                m_blackDoomParam->m_params.field_0x3C * arg;
-            if (m_blackDoomParam->m_charInfo->m_position.y > m_blackDoomParam->field_0xF0.y) {
-                m_blackDoomParam->m_charInfo->m_position.y = m_blackDoomParam->field_0xF0.y;
+                m_blackDoomParam->m_params.verticalMoveSpeed * arg;
+            if (m_blackDoomParam->m_charInfo->m_position.y > m_blackDoomParam->m_homePosition.y) {
+                m_blackDoomParam->m_charInfo->m_position.y = m_blackDoomParam->m_homePosition.y;
             }
         }
     } else {
-        m_blackDoomParam->field_0x108 = 0.0f;
+        m_blackDoomParam->m_moveSpeed = 0.0f;
     }
 
-    if (!m_blackDoomParam->field_0x101) {
-        float turn = m_blackDoomParam->field_0x14C - m_blackDoomParam->m_charInfo->m_rotation.y;
+    if (!m_blackDoomParam->m_turnStopped) {
+        float turn = m_blackDoomParam->m_targetAngle - m_blackDoomParam->m_charInfo->m_rotation.y;
         while (std::fabs(turn) > g_pi) {
             turn += turn > 0.0f ? -2.0f * g_pi : 2.0f * g_pi;
         }
-        m_blackDoomParam->field_0x120 = m_blackDoomParam->m_params.field_0x10 * (g_pi / 180.0f);
-        if (std::fabs(turn) < m_blackDoomParam->field_0x120 * arg) {
+        m_blackDoomParam->m_turnSpeed = m_blackDoomParam->m_params.turnSpeed * (g_pi / 180.0f);
+        if (std::fabs(turn) < m_blackDoomParam->m_turnSpeed * arg) {
             m_blackDoomParam->m_charInfo->m_rotation.y += turn;
-            m_blackDoomParam->field_0x120 = 0.0f;
+            m_blackDoomParam->m_turnSpeed = 0.0f;
         } else {
             if (turn < 0.0f) {
-                m_blackDoomParam->field_0x120 = -m_blackDoomParam->field_0x120;
+                m_blackDoomParam->m_turnSpeed = -m_blackDoomParam->m_turnSpeed;
             }
-            m_blackDoomParam->m_charInfo->m_rotation.y += m_blackDoomParam->field_0x120 * arg;
+            m_blackDoomParam->m_charInfo->m_rotation.y += m_blackDoomParam->m_turnSpeed * arg;
         }
     } else {
-        m_blackDoomParam->field_0x120 = 0.0f;
+        m_blackDoomParam->m_turnSpeed = 0.0f;
     }
 
-    m_blackDoomParam->field_0xFC =
-        m_blackDoomParam->field_0x14C - m_blackDoomParam->m_charInfo->m_rotation.y;
-    while (std::fabs(m_blackDoomParam->field_0xFC) > g_pi) {
-        m_blackDoomParam->field_0xFC +=
-            m_blackDoomParam->field_0xFC > 0.0f ? -2.0f * g_pi : 2.0f * g_pi;
+    m_blackDoomParam->m_remainingTurn =
+        m_blackDoomParam->m_targetAngle - m_blackDoomParam->m_charInfo->m_rotation.y;
+    while (std::fabs(m_blackDoomParam->m_remainingTurn) > g_pi) {
+        m_blackDoomParam->m_remainingTurn +=
+            m_blackDoomParam->m_remainingTurn > 0.0f ? -2.0f * g_pi : 2.0f * g_pi;
     }
     return false;
 }
@@ -377,16 +381,17 @@ BlackDoomCtrlUnit_FixLookCharCamera::BlackDoomCtrlUnit_FixLookCharCamera(BlackDo
     : BossCtrlUnit(param), BlackDoomCtrlUnit(param), BossCtrlUnit_FixLookCharCamera(param) {}
 
 /* The override of BossCtrlUnit_FixLookCharCamera::UpdateCondition: returns false while the
- * variables' field_0x1B is set, and while field_0x13C lies below the boss and within the
- * horizontal distance m_params.field_0x24 of it; otherwise true (behaviour from the body). */
+ * variables' field_0x1B is set, and while m_playerPosition lies below the boss and within the
+ * horizontal distance m_params.cameraDisableDist of it; otherwise true (behaviour from the
+ * body). */
 bool BlackDoomCtrlUnit_FixLookCharCamera::UpdateCondition() {
-    Vector3 offset(m_blackDoomParam->field_0x13C - m_blackDoomParam->m_charInfo->m_position);
+    Vector3 offset(m_blackDoomParam->m_playerPosition - m_blackDoomParam->m_charInfo->m_position);
     float height = offset.y;
     offset.y = 0.0f;
     if (m_blackDoomParam->field_0x1B) {
         return false;
     }
-    if (height < 0.0f && offset.Length() < m_blackDoomParam->m_params.field_0x24) {
+    if (height < 0.0f && offset.Length() < m_blackDoomParam->m_params.cameraDisableDist) {
         return false;
     }
     return true;
@@ -431,9 +436,9 @@ BlackDoomCtrlUnit_Disk::~BlackDoomCtrlUnit_Disk() {
 }
 
 /* Removes the probe of the previous update and ends the unit; ends it as well once it has
- * travelled more than m_params.field_0x4C after landing or is more than 1500 from the origin.
- * Otherwise it moves the disk and, when the path hits the ground, plays the landing effect and
- * sound (behaviour from the body). */
+ * travelled more than m_params.diskMaxGroundTravel after landing or is more than 1500 from the
+ * origin. Otherwise it moves the disk and, when the path hits the ground, plays the landing effect
+ * and sound (behaviour from the body). */
 bool BlackDoomCtrlUnit_Disk::Update(float arg) {
     if (m_probe) {
         m_probe.reset();
@@ -441,15 +446,15 @@ bool BlackDoomCtrlUnit_Disk::Update(float arg) {
     }
     if (m_landed) {
         m_travel += arg * m_velocity.Length();
-        if (m_travel > m_blackDoomParam->m_params.field_0x4C) {
+        if (m_travel > m_blackDoomParam->m_params.diskMaxGroundTravel) {
             return true;
         }
     }
 
     Vector3 previous(m_position);
     m_position += m_velocity * arg;
-    if (m_position.y + m_effectOffset.y < m_blackDoomParam->field_0xF0.y - 40.0f) {
-        m_position.y = m_blackDoomParam->field_0xF0.y - 40.0f - m_effectOffset.y;
+    if (m_position.y + m_effectOffset.y < m_blackDoomParam->m_homePosition.y - 40.0f) {
+        m_position.y = m_blackDoomParam->m_homePosition.y - 40.0f - m_effectOffset.y;
         m_velocity.y = 0.0f;
     }
     m_previousPosition = m_position;
@@ -479,11 +484,11 @@ bool BlackDoomCtrlUnit_Disk::Update(float arg) {
     AudioManager::Instance()->Play(0x8033, &m_position, this, SE_OPTION_POSITION | SE_OPTION_RENEW,
                                    0, 3);
 
-    Vector3 player(m_matrix.Inverse().TransformPoint(m_blackDoomParam->field_0x13C));
+    Vector3 player(m_matrix.Inverse().TransformPoint(m_blackDoomParam->m_playerPosition));
     if (player.Length() < m_radius && std::fabs(player.x) < 10.0f) {
         UnkWorld_80021B08 *world = WorldSingleton::Instance();
         AudioManager::Instance()->Play(0x8034, &m_position, 0, SE_OPTION_POSITION);
-        m_probe = world->fn_800C7EA8(m_blackDoomParam->field_0x13C, 10.0f, 0, 4, 0, g_noOwner,
+        m_probe = world->fn_800C7EA8(m_blackDoomParam->m_playerPosition, 10.0f, 0, 4, 0, g_noOwner,
                                      g_zeroVector);
         if (m_probe) {
             m_probe->SetField0x2C(1);
@@ -648,12 +653,12 @@ BlackDoomCtrlUnit_Boomerang::BlackDoomCtrlUnit_Boomerang(BlackDoomVarParam *para
     m_velocity = *velocity;
     m_radius = 40.0f;
     m_time = 0.0f;
-    //! @bug field_0x40 is first set by Update after a move, or by the attack callback, but the
+    //! @bug m_lastPosition is first set by Update after a move, or by the attack callback, but the
     //! destructor plays its burst there. A unit destroyed before its first move (with the boss,
     //! or on the timeout path of the first update) reads it unset. Builds without
     //! SHADOW_MATCHING start it at the starting position.
 #ifndef SHADOW_MATCHING
-    field_0x40 = m_position;
+    m_lastPosition = m_position;
 #endif
 
     m_effect = Effect::PJS::EffectManagerPJS::Instance()->Create(
@@ -676,7 +681,7 @@ BlackDoomCtrlUnit_Boomerang::~BlackDoomCtrlUnit_Boomerang() {
                  ->Create(boost::shared_ptr<EffectLaunchInfo>(m_blackDoomParam->field_0x6C), 0x16)
                  .lock();
     if (effect) {
-        effect->SetBasePosition(field_0x40);
+        effect->SetBasePosition(m_lastPosition);
         effect->SetTimeScaleSource(&g_gameState.frameTime.character.scale);
     }
     if (m_probe) {
@@ -684,14 +689,14 @@ BlackDoomCtrlUnit_Boomerang::~BlackDoomCtrlUnit_Boomerang() {
     }
 }
 
-/* Ends the unit once m_time passes m_params.field_0x64 and after the update that created a
+/* Ends the unit once m_time passes m_params.boomerangLifetime and after the update that created a
  * probe. Otherwise it moves the boomerang; when the path hits the ground it moves to the hit
  * position, plays effect 0x16 and replaces the velocity with its negation rotated by
  * Matrix34::RotateY through twice the arcsine of the length of the cross product of the negated
  * direction and the ground's normal (behaviour from the body). */
 bool BlackDoomCtrlUnit_Boomerang::Update(float arg) {
     m_time += arg;
-    if (m_time > m_blackDoomParam->m_params.field_0x64) {
+    if (m_time > m_blackDoomParam->m_params.boomerangLifetime) {
         AudioManager::Instance()->Play(0x803A, &m_position, 0, SE_OPTION_POSITION);
         return true;
     }
@@ -702,7 +707,7 @@ bool BlackDoomCtrlUnit_Boomerang::Update(float arg) {
 
     Vector3 previous(m_position);
     m_position += m_velocity * arg;
-    field_0x40 = m_position;
+    m_lastPosition = m_position;
     Line segment(previous, m_position);
     CollisionResultList *hits = ProbeWorldSingleton::Instance()->fn_80021FE4(&segment, 1, 6, 0, 0);
     if (hits != 0) {
@@ -731,11 +736,11 @@ bool BlackDoomCtrlUnit_Boomerang::Update(float arg) {
 
     AudioManager::Instance()->Play(0x8038, &m_position, this, SE_OPTION_POSITION | SE_OPTION_RENEW,
                                    0, 3);
-    Vector3 offset(m_blackDoomParam->field_0x13C - m_position);
+    Vector3 offset(m_blackDoomParam->m_playerPosition - m_position);
     if (offset.Length() < m_radius && std::fabs(offset.y) < 10.0f) {
         UnkWorld_80021B08 *world = WorldSingleton::Instance();
         AudioManager::Instance()->Play(0x803A, &m_position, 0, SE_OPTION_POSITION);
-        m_probe = world->fn_800C7EA8(m_blackDoomParam->field_0x13C, 10.0f, 0, 4, 0, g_noOwner,
+        m_probe = world->fn_800C7EA8(m_blackDoomParam->m_playerPosition, 10.0f, 0, 4, 0, g_noOwner,
                                      g_zeroVector);
         if (m_probe) {
             m_probe->SetField0x2C(1);
@@ -758,7 +763,7 @@ void BlackDoomCtrlUnit_Boomerang::OnHitBefore(AttackCallbackParam &param) {
     param.field_0x34 = param.field_0x18 - m_position;
     /* Locked without a test, as in the original: the attack calls this while it exists. */
     param.m_damage = attackWeak.lock()->field_0x34;
-    field_0x40 = param.field_0x18;
+    m_lastPosition = param.field_0x18;
 }
 
 void BlackDoomCtrlUnit_CheckMotionAttribute::OnMotionEvent(u16 id, void *payload) {
@@ -774,7 +779,8 @@ void BlackDoomCtrlUnit_CheckMotionAttribute::OnMotionEvent(u16 id, void *payload
         }
         break;
     case 0x5000:
-        m_blackDoomParam->field_0x284 = static_cast<UnkMotionEventPayload_802A5A20 *>(payload);
+        m_blackDoomParam->m_motionAttribute =
+            static_cast<UnkMotionEventPayload_802A5A20 *>(payload);
         break;
     }
 }

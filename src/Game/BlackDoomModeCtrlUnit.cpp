@@ -28,11 +28,13 @@ BlackDoomModeCtrlUnit_MOVETEST::~BlackDoomModeCtrlUnit_MOVETEST() {}
 /* Releases the first alter ego slot once, sets the alter ego count from the settings when they
  * give one, and requests mode 2 at once. */
 bool BlackDoomModeCtrlUnit_MOVETEST::Update(float arg) {
-    m_blackDoomParam->field_0x104 = m_blackDoomParam->m_params.field_0x0;
-    if (m_blackDoomParam->field_0x188 == 0 && m_blackDoomParam->m_alterEgos[0].field_0x0 == 0) {
-        m_blackDoomParam->m_alterEgos[0].field_0x0 = 1;
-        if (m_blackDoomParam->m_params.field_0x68 >= 0) {
-            m_blackDoomParam->field_0x18C = m_blackDoomParam->m_params.field_0x68;
+    m_blackDoomParam->m_moveAcceleration = m_blackDoomParam->m_params.moveAcceleration;
+    if (m_blackDoomParam->m_activeAlterEgoCount == 0 &&
+        m_blackDoomParam->m_alterEgos[0].m_state == UnkBlackDoomAlterEgoSlot::STATE_IDLE) {
+        m_blackDoomParam->m_alterEgos[0].m_state = UnkBlackDoomAlterEgoSlot::STATE_SPAWN;
+        if (m_blackDoomParam->m_params.alterEgoCountOverride >= 0) {
+            m_blackDoomParam->m_targetAlterEgoCount =
+                m_blackDoomParam->m_params.alterEgoCountOverride;
         }
     }
     m_blackDoomParam->field_0x14 = 2;
@@ -40,7 +42,7 @@ bool BlackDoomModeCtrlUnit_MOVETEST::Update(float arg) {
 }
 
 BlackDoomModeCtrlUnit_DEATH::~BlackDoomModeCtrlUnit_DEATH() {
-    boost::shared_ptr<EffectElement> effect = field_0xC.lock();
+    boost::shared_ptr<EffectElement> effect = m_effect.lock();
     if (effect) {
         effect->RequestStop();
         effect.reset();
@@ -48,12 +50,12 @@ BlackDoomModeCtrlUnit_DEATH::~BlackDoomModeCtrlUnit_DEATH() {
 }
 
 bool BlackDoomModeCtrlUnit_DEATH::Update(float arg) {
-    if (!field_0x14) {
+    if (!m_goalRequested) {
         MotionRange range;
         stMtnGetRange(m_blackDoomParam->field_0x3C, 0, &range);
         if (range.currentFrame > range.endFrame - 60.0f) {
             UnkManager_80074470::Instance()->fn_80175EEC(StageAction::Goal, false);
-            field_0x14 = 1;
+            m_goalRequested = 1;
         }
     }
     return false;
@@ -105,21 +107,21 @@ BlackDoomModeCtrlUnit_ATK_BOOMERANG::~BlackDoomModeCtrlUnit_ATK_BOOMERANG() {
         effect->RequestStop();
         effect.reset();
     }
-    m_blackDoomParam->field_0x158 = 0.0f;
+    m_blackDoomParam->m_sinceAttackTime = 0.0f;
 }
 
 /* Keeps the effect above the boss. When the motion event arrives, throws a boomerang from below
- * the boss's height towards field_0x124 (on the ground plane, at the speed in the settings) and
- * stops the effect; requests mode 3 when the motion ends. */
+ * the boss's height towards m_targetPosition (on the ground plane, at the speed in the settings)
+ * and stops the effect; requests mode 3 when the motion ends. */
 bool BlackDoomModeCtrlUnit_ATK_BOOMERANG::Update(float arg) {
     m_effectPosition = m_blackDoomParam->m_charInfo->m_position;
-    m_effectPosition.y = 5.0f + (100.0f + m_blackDoomParam->field_0xF0.y);
-    if (m_blackDoomParam->field_0x284) {
+    m_effectPosition.y = 5.0f + (100.0f + m_blackDoomParam->m_homePosition.y);
+    if (m_blackDoomParam->m_motionAttribute) {
         Vector3 position(m_blackDoomParam->m_charInfo->m_position);
-        position.y = m_blackDoomParam->field_0xF0.y - 35.0f;
-        Vector3 velocity(m_blackDoomParam->field_0x124 - position);
+        position.y = m_blackDoomParam->m_homePosition.y - 35.0f;
+        Vector3 velocity(m_blackDoomParam->m_targetPosition - position);
         velocity.y = 0.0f;
-        velocity = velocity.Normalized() * m_blackDoomParam->m_params.field_0x58;
+        velocity = velocity.Normalized() * m_blackDoomParam->m_params.boomerangSpeed;
         m_blackDoomParam->AddCtrlUnit(
             new BlackDoomCtrlUnit_Boomerang(m_blackDoomParam, &position, &velocity));
         boost::shared_ptr<EffectElement> effect = m_effect.lock();
@@ -127,7 +129,7 @@ bool BlackDoomModeCtrlUnit_ATK_BOOMERANG::Update(float arg) {
             effect->RequestStop();
             effect.reset();
         }
-        m_blackDoomParam->field_0x284 = 0;
+        m_blackDoomParam->m_motionAttribute = 0;
         m_blackDoomParam->field_0x18 = 0;
     }
     if (stMtnControlWorkFlag(m_blackDoomParam->field_0x3C, 0, 3, ST_MTN_FLAG_CTRL_READ) != 0) {
@@ -145,12 +147,12 @@ BlackDoomModeCtrlUnit_ATK_METEOR::~BlackDoomModeCtrlUnit_ATK_METEOR() {
             effect.reset();
         }
     }
-    m_blackDoomParam->field_0x158 = 0.0f;
+    m_blackDoomParam->m_sinceAttackTime = 0.0f;
 }
 
 /* A motion event of kind 1 lights the point it names; one of kind 2 starts the drop. Then every
- * interval from the settings a meteor falls from a random point towards field_0x124, until none
- * is left, when it requests mode 3. */
+ * interval from the settings a meteor falls from a random point towards m_targetPosition, until
+ * none is left, when it requests mode 3. */
 bool BlackDoomModeCtrlUnit_ATK_METEOR::Update(float arg) {
     m_time -= arg;
     UpdatePoints();
@@ -159,7 +161,7 @@ bool BlackDoomModeCtrlUnit_ATK_METEOR::Update(float arg) {
                                        SE_OPTION_POSITION | SE_OPTION_RENEW, 0, 3);
     }
     if (!m_dropping) {
-        UnkMotionEventPayload_802A5A20 *event = m_blackDoomParam->field_0x284;
+        UnkMotionEventPayload_802A5A20 *event = m_blackDoomParam->m_motionAttribute;
         if (event) {
             if (event->field_0x0 == 1) {
                 /* The event's point index is used unchecked: the motion data must give 0 to 4. */
@@ -177,7 +179,7 @@ bool BlackDoomModeCtrlUnit_ATK_METEOR::Update(float arg) {
                 m_dropping = true;
                 m_blackDoomParam->field_0x18 = 0;
             }
-            m_blackDoomParam->field_0x284 = 0;
+            m_blackDoomParam->m_motionAttribute = 0;
         }
     }
     if (m_dropping && m_time < 0.0f) {
@@ -185,8 +187,8 @@ bool BlackDoomModeCtrlUnit_ATK_METEOR::Update(float arg) {
             m_blackDoomParam->field_0x14 = 3;
             return false;
         }
-        Vector3 velocity(m_blackDoomParam->field_0x124 - m_points[m_point]);
-        velocity = velocity.Normalized() * m_blackDoomParam->m_params.field_0x54;
+        Vector3 velocity(m_blackDoomParam->m_targetPosition - m_points[m_point]);
+        velocity = velocity.Normalized() * m_blackDoomParam->m_params.meteorSpeed;
         m_blackDoomParam->AddCtrlUnit(
             new BlackDoomCtrlUnit_Meteor(m_blackDoomParam, &m_points[m_point], &velocity));
         m_remaining--;
@@ -198,7 +200,7 @@ bool BlackDoomModeCtrlUnit_ATK_METEOR::Update(float arg) {
             m_point = 4;
         }
 #endif
-        m_time = m_blackDoomParam->m_params.field_0x50;
+        m_time = m_blackDoomParam->m_params.meteorDropInterval;
     }
     stMtnControlWorkFlag(m_blackDoomParam->field_0x3C, 0, 3, ST_MTN_FLAG_CTRL_READ);
     return false;
@@ -213,33 +215,33 @@ BlackDoomModeCtrlUnit_ATK_DISK::~BlackDoomModeCtrlUnit_ATK_DISK() {
             effect.reset();
         }
     }
-    m_blackDoomParam->field_0x158 = 0.0f;
+    m_blackDoomParam->m_sinceAttackTime = 0.0f;
 }
 
-/* When the motion event arrives, throws a disk from the current hand towards field_0x124 (on the
- * ground plane, at the speed in the settings) and switches hands; while disks are left it
+/* When the motion event arrives, throws a disk from the current hand towards m_targetPosition
+ * (on the ground plane, at the speed in the settings) and switches hands; while disks are left it
  * restarts the throw motion. Requests mode 3 when the motion ends. */
 bool BlackDoomModeCtrlUnit_ATK_DISK::Update(float arg) {
     UpdateHands();
     AudioManager::Instance()->Play(0x8031, &m_blackDoomParam->m_charInfo->m_position, this,
                                    SE_OPTION_POSITION | SE_OPTION_RENEW, 0, 3);
-    if (m_blackDoomParam->field_0x284) {
-        Vector3 velocity(m_blackDoomParam->field_0x124 - m_hands[m_hand]);
+    if (m_blackDoomParam->m_motionAttribute) {
+        Vector3 velocity(m_blackDoomParam->m_targetPosition - m_hands[m_hand]);
         velocity.y = 0.0f;
-        velocity = velocity.Normalized() * m_blackDoomParam->m_params.field_0x48;
+        velocity = velocity.Normalized() * m_blackDoomParam->m_params.diskSpeed;
         m_blackDoomParam->AddCtrlUnit(
             new BlackDoomCtrlUnit_Disk(m_blackDoomParam, &m_hands[m_hand], &velocity));
         m_remaining--;
-        m_blackDoomParam->field_0x284 = 0;
+        m_blackDoomParam->m_motionAttribute = 0;
         m_hand = m_hand == 0 ? 1 : 0;
         if (m_remaining != 0) {
             MotionRange range;
             stMtnGetRange(m_blackDoomParam->field_0x3C, 0, &range);
-            float blend = m_blackDoomParam->m_params.field_0x40;
-            if (blend > m_blackDoomParam->m_params.field_0x44) {
-                blend = m_blackDoomParam->m_params.field_0x44;
+            float blend = m_blackDoomParam->m_params.diskThrowRewindFrames;
+            if (blend > m_blackDoomParam->m_params.diskThrowMaxBlendFrames) {
+                blend = m_blackDoomParam->m_params.diskThrowMaxBlendFrames;
             }
-            float start = range.currentFrame - m_blackDoomParam->m_params.field_0x40;
+            float start = range.currentFrame - m_blackDoomParam->m_params.diskThrowRewindFrames;
             stMtnPrepareBlendWithTarget(m_blackDoomParam->field_0x3C, ST_MTN_BLEND_TYPE_TRANS, -1,
                                         -1);
             stMtnRequestBlendFrame(m_blackDoomParam->field_0x3C, 0, blend);
@@ -259,67 +261,69 @@ bool BlackDoomModeCtrlUnit_ATK_DISK::Update(float arg) {
 
 BlackDoomModeCtrlUnit_ATK_READY::~BlackDoomModeCtrlUnit_ATK_READY() {}
 
-/* State 0 waits for the variables' field_0x38 to reach 1. When field_0x188 is clear and the
- * first alter ego slot is idle, it releases that slot and sets the alter ego count field_0x18C:
- * from the settings when they give one (field_0x190 keeps its value), otherwise from the boss's
- * health, with the wait field_0x190 from the settings. At a quarter of the health or less the
- * count keeps its value unless it is above 6; then it is capped at 6 and the wait is raised to
- * at least 1 instead of being taken from the settings. State 1 waits until field_0x188 reaches
- * the count. State 2 starts with m_time at the wait, so the first choice is immediate. Each
- * choice picks an attack at random among those not chosen since the flags were last cleared
- * (disk, meteor, boomerang: modes 6, 7 and 8). When the count is not zero and the first alter
- * ego slot is waiting (4), the attack goes to the last waiting slot; otherwise the boss requests
- * it for itself, counts it in field_0x18C and shortens the wait by 0.2. When the draw rounds to
- * 1 no attack is chosen: the boss path then requests mode 0, and the alter-ego path changes no
- * slot. */
+/* State 0 waits for the variables' field_0x38 to reach 1. When m_activeAlterEgoCount is zero and
+ * the first alter ego slot is idle, it releases that slot and sets the alter ego count
+ * m_targetAlterEgoCount: from the settings when they give one (m_attackWait keeps its value),
+ * otherwise from the boss's health, with the wait m_attackWait from the settings. At a quarter of
+ * the health or less the count keeps its value unless it is above 6; then it is capped at 6 and
+ * the wait is raised to at least 1 instead of being taken from the settings. State 1 waits until
+ * m_activeAlterEgoCount reaches the count. State 2 starts with m_time at the wait, so the first
+ * choice is immediate. Each choice picks an attack at random among those not chosen since the
+ * flags were last cleared (disk, meteor, boomerang: modes 6, 7 and 8). When the count is not zero
+ * and the first alter ego slot is waiting (STATE_FOLLOW), the attack goes to the last waiting
+ * slot; otherwise the boss requests it for itself, counts it in m_targetAlterEgoCount and shortens
+ * the wait by 0.2. When the draw rounds to 1 no attack is chosen: the boss path then requests mode
+ * 0, and the alter-ego path changes no slot. */
 bool BlackDoomModeCtrlUnit_ATK_READY::Update(float arg) {
     switch (m_state) {
     case 0:
         if (m_blackDoomParam->field_0x38 < 1.0f) {
             break;
         }
-        if (m_blackDoomParam->field_0x188 == 0 && m_blackDoomParam->m_alterEgos[0].field_0x0 == 0) {
-            m_blackDoomParam->m_alterEgos[0].field_0x0 = 1;
-            if (m_blackDoomParam->m_params.field_0x68 >= 0) {
-                m_blackDoomParam->field_0x18C = m_blackDoomParam->m_params.field_0x68;
+        if (m_blackDoomParam->m_activeAlterEgoCount == 0 &&
+            m_blackDoomParam->m_alterEgos[0].m_state == UnkBlackDoomAlterEgoSlot::STATE_IDLE) {
+            m_blackDoomParam->m_alterEgos[0].m_state = UnkBlackDoomAlterEgoSlot::STATE_SPAWN;
+            if (m_blackDoomParam->m_params.alterEgoCountOverride >= 0) {
+                m_blackDoomParam->m_targetAlterEgoCount =
+                    m_blackDoomParam->m_params.alterEgoCountOverride;
             } else {
                 /* field_0x8 is assumed nonzero: the division is not guarded. */
                 float health = m_blackDoomParam->field_0x24 / m_blackDoomParam->field_0x8;
                 if (health > 0.75f) {
-                    m_blackDoomParam->field_0x18C = 0;
-                    m_blackDoomParam->field_0x190 = m_blackDoomParam->m_params.field_0x78;
+                    m_blackDoomParam->m_targetAlterEgoCount = 0;
+                    m_blackDoomParam->m_attackWait = m_blackDoomParam->m_params.attackSelectWait;
                 } else if (health > 0.5f) {
-                    m_blackDoomParam->field_0x18C = 1;
-                    m_blackDoomParam->field_0x190 = m_blackDoomParam->m_params.field_0x78;
+                    m_blackDoomParam->m_targetAlterEgoCount = 1;
+                    m_blackDoomParam->m_attackWait = m_blackDoomParam->m_params.attackSelectWait;
                 } else if (health > 0.25f) {
-                    m_blackDoomParam->field_0x18C = 2;
-                    m_blackDoomParam->field_0x190 = m_blackDoomParam->m_params.field_0x78;
-                } else if (m_blackDoomParam->field_0x18C > 6) {
-                    m_blackDoomParam->field_0x18C = 6;
-                    if (m_blackDoomParam->field_0x190 < 1.0f) {
-                        m_blackDoomParam->field_0x190 = 1.0f;
+                    m_blackDoomParam->m_targetAlterEgoCount = 2;
+                    m_blackDoomParam->m_attackWait = m_blackDoomParam->m_params.attackSelectWait;
+                } else if (m_blackDoomParam->m_targetAlterEgoCount > 6) {
+                    m_blackDoomParam->m_targetAlterEgoCount = 6;
+                    if (m_blackDoomParam->m_attackWait < 1.0f) {
+                        m_blackDoomParam->m_attackWait = 1.0f;
                     }
                 } else {
-                    m_blackDoomParam->field_0x190 = m_blackDoomParam->m_params.field_0x78;
+                    m_blackDoomParam->m_attackWait = m_blackDoomParam->m_params.attackSelectWait;
                 }
             }
         }
-        if (m_blackDoomParam->field_0x18C == 0) {
+        if (m_blackDoomParam->m_targetAlterEgoCount == 0) {
             m_state = 2;
-            m_time = m_blackDoomParam->field_0x190;
+            m_time = m_blackDoomParam->m_attackWait;
         } else {
             m_state = 1;
         }
         break;
     case 1:
-        if (m_blackDoomParam->field_0x188 >= m_blackDoomParam->field_0x18C) {
+        if (m_blackDoomParam->m_activeAlterEgoCount >= m_blackDoomParam->m_targetAlterEgoCount) {
             m_state = 2;
-            m_time = m_blackDoomParam->field_0x190;
+            m_time = m_blackDoomParam->m_attackWait;
         }
         break;
     case 2:
         m_time += arg;
-        if (m_time < m_blackDoomParam->field_0x190) {
+        if (m_time < m_blackDoomParam->m_attackWait) {
             break;
         }
         {
@@ -327,15 +331,15 @@ bool BlackDoomModeCtrlUnit_ATK_READY::Update(float arg) {
             int available = 0;
             m_time = 0.0f;
             for (i = 0; i < 3; i++) {
-                if (!m_blackDoomParam->field_0x170[i]) {
+                if (!m_blackDoomParam->m_attackUsed[i]) {
                     available++;
                 }
             }
             if (available == 0) {
                 available = 3;
-                m_blackDoomParam->field_0x170[2] = 0;
-                m_blackDoomParam->field_0x170[1] = 0;
-                m_blackDoomParam->field_0x170[0] = 0;
+                m_blackDoomParam->m_attackUsed[2] = 0;
+                m_blackDoomParam->m_attackUsed[1] = 0;
+                m_blackDoomParam->m_attackUsed[0] = 0;
             }
             /* RandomFloat() can round to 1.0f. Then choice equals available and no attack is
              * chosen: the boss path below requests mode 0 and the alter-ego path changes no slot
@@ -344,7 +348,7 @@ bool BlackDoomModeCtrlUnit_ATK_READY::Update(float arg) {
             int skipped;
             int mode = 0;
             for (i = 0, skipped = 0; i < 3; i++) {
-                if (!m_blackDoomParam->field_0x170[i]) {
+                if (!m_blackDoomParam->m_attackUsed[i]) {
                     if (skipped == choice) {
                         switch (i) {
                         case 0:
@@ -357,27 +361,32 @@ bool BlackDoomModeCtrlUnit_ATK_READY::Update(float arg) {
                             mode = 8;
                             break;
                         }
-                        m_blackDoomParam->field_0x170[i] = 1;
+                        m_blackDoomParam->m_attackUsed[i] = 1;
                         break;
                     }
                     skipped++;
                 }
             }
-            if (m_blackDoomParam->field_0x18C != 0 &&
-                m_blackDoomParam->m_alterEgos[0].field_0x0 == 4) {
+            if (m_blackDoomParam->m_targetAlterEgoCount != 0 &&
+                m_blackDoomParam->m_alterEgos[0].m_state ==
+                    UnkBlackDoomAlterEgoSlot::STATE_FOLLOW) {
                 /* The count is assumed to be at most the 10 slots: it is capped at 6 only in the
                  * low-health case of state 0, and the choices below increment it unchecked. */
-                for (i = m_blackDoomParam->field_0x18C - 1; i >= 0; i--) {
-                    if (m_blackDoomParam->m_alterEgos[i].field_0x0 == 4) {
+                for (i = m_blackDoomParam->m_targetAlterEgoCount - 1; i >= 0; i--) {
+                    if (m_blackDoomParam->m_alterEgos[i].m_state ==
+                        UnkBlackDoomAlterEgoSlot::STATE_FOLLOW) {
                         switch (mode) {
                         case 6:
-                            m_blackDoomParam->m_alterEgos[i].field_0x0 = 5;
+                            m_blackDoomParam->m_alterEgos[i].m_state =
+                                UnkBlackDoomAlterEgoSlot::STATE_ATK_DISK;
                             break;
                         case 7:
-                            m_blackDoomParam->m_alterEgos[i].field_0x0 = 6;
+                            m_blackDoomParam->m_alterEgos[i].m_state =
+                                UnkBlackDoomAlterEgoSlot::STATE_ATK_METEOR;
                             break;
                         case 8:
-                            m_blackDoomParam->m_alterEgos[i].field_0x0 = 7;
+                            m_blackDoomParam->m_alterEgos[i].m_state =
+                                UnkBlackDoomAlterEgoSlot::STATE_ATK_BOOMERANG;
                             break;
                         }
                         break;
@@ -385,8 +394,8 @@ bool BlackDoomModeCtrlUnit_ATK_READY::Update(float arg) {
                 }
             } else {
                 m_blackDoomParam->field_0x14 = mode;
-                m_blackDoomParam->field_0x18C++;
-                m_blackDoomParam->field_0x190 -= 0.2f;
+                m_blackDoomParam->m_targetAlterEgoCount++;
+                m_blackDoomParam->m_attackWait -= 0.2f;
             }
         }
         break;
@@ -398,15 +407,15 @@ BlackDoomModeCtrlUnit_GET_ATK::~BlackDoomModeCtrlUnit_GET_ATK() {
     m_blackDoomParam->field_0x18 = 0;
 }
 
-/* While the variables' field_0x18 is set, counts the time and clears it once the time passes the
- * limit in the settings and both timers are within theirs. Requests mode 3 when the motion ends;
- * near its end it slows the motion down. */
+/* While the variables' field_0x18 is set, counts the time and clears it once the time passes
+ * hitInvincibleTime and both m_comboDamage and m_sinceAttackTime are within their limits. Requests
+ * mode 3 when the motion ends; near its end it slows the motion down. */
 bool BlackDoomModeCtrlUnit_GET_ATK::Update(float arg) {
     if (m_blackDoomParam->field_0x18) {
         m_time += g_gameState.frameTime.play.time;
-        if (m_time > m_blackDoomParam->m_params.field_0x18 &&
-            m_blackDoomParam->field_0x154 <= m_blackDoomParam->m_params.field_0x2C &&
-            m_blackDoomParam->field_0x158 <= m_blackDoomParam->m_params.field_0x30) {
+        if (m_time > m_blackDoomParam->m_params.hitInvincibleTime &&
+            m_blackDoomParam->m_comboDamage <= m_blackDoomParam->m_params.maxComboDamage &&
+            m_blackDoomParam->m_sinceAttackTime <= m_blackDoomParam->m_params.maxComboTime) {
             m_blackDoomParam->field_0x18 = 0;
         }
     }
@@ -427,10 +436,10 @@ bool BlackDoomModeCtrlUnit_GET_ATK::Update(float arg) {
 BlackDoomModeCtrlUnit_GET_COMBO::~BlackDoomModeCtrlUnit_GET_COMBO() {}
 
 /* Requests mode 2 (with the variables' field_0x18 and field_0x1B set, playing sound 0x802E unless
- * field_0x1B already was) once a timer passes its limit in the settings or the hit count
- * reaches its limit. */
+ * field_0x1B already was) once m_comboDamage or m_sinceAttackTime passes its limit in the
+ * settings, or m_comboHits reaches its limit. */
 bool BlackDoomModeCtrlUnit_GET_COMBO::Update(float arg) {
-    if (m_blackDoomParam->field_0x154 > m_blackDoomParam->m_params.field_0x2C) {
+    if (m_blackDoomParam->m_comboDamage > m_blackDoomParam->m_params.maxComboDamage) {
         m_blackDoomParam->field_0x18 = 1;
         if (!m_blackDoomParam->field_0x1B) {
             AudioManager::Instance()->Play(0x802E, &m_blackDoomParam->m_charInfo->m_position, 0,
@@ -440,7 +449,7 @@ bool BlackDoomModeCtrlUnit_GET_COMBO::Update(float arg) {
         m_blackDoomParam->field_0x14 = 2;
         return false;
     }
-    if (m_blackDoomParam->field_0x15C >= m_blackDoomParam->m_params.field_0x20) {
+    if (m_blackDoomParam->m_comboHits >= m_blackDoomParam->m_params.maxComboHits) {
         m_blackDoomParam->field_0x18 = 1;
         if (!m_blackDoomParam->field_0x1B) {
             AudioManager::Instance()->Play(0x802E, &m_blackDoomParam->m_charInfo->m_position, 0,
@@ -450,7 +459,7 @@ bool BlackDoomModeCtrlUnit_GET_COMBO::Update(float arg) {
         m_blackDoomParam->field_0x14 = 2;
         return false;
     }
-    if (m_blackDoomParam->field_0x158 > m_blackDoomParam->m_params.field_0x30) {
+    if (m_blackDoomParam->m_sinceAttackTime > m_blackDoomParam->m_params.maxComboTime) {
         m_blackDoomParam->field_0x18 = 1;
         if (!m_blackDoomParam->field_0x1B) {
             AudioManager::Instance()->Play(0x802E, &m_blackDoomParam->m_charInfo->m_position, 0,
@@ -471,16 +480,16 @@ bool BlackDoomModeCtrlUnit_EDIT::Update(float arg) {
 BlackDoomModeCtrlUnit_WAIT::~BlackDoomModeCtrlUnit_WAIT() {}
 
 /* Requests mode 5 (ATK_READY) after the wait in the settings, scaled by the variables'
- * field_0x168 and field_0x16C, unless field_0x188 is set. */
+ * m_damageWaitScale and m_healthWaitScale, while m_activeAlterEgoCount is zero. */
 bool BlackDoomModeCtrlUnit_WAIT::Update(float arg) {
     m_time += arg;
-    float wait = m_blackDoomParam->m_params.field_0x14;
-    wait *= m_blackDoomParam->field_0x168;
-    wait *= m_blackDoomParam->field_0x16C;
+    float wait = m_blackDoomParam->m_params.waitTime;
+    wait *= m_blackDoomParam->m_damageWaitScale;
+    wait *= m_blackDoomParam->m_healthWaitScale;
     if (m_time < wait) {
         return false;
     }
-    if (m_blackDoomParam->field_0x188 == 0) {
+    if (m_blackDoomParam->m_activeAlterEgoCount == 0) {
         m_blackDoomParam->field_0x14 = 5;
     }
     return false;
