@@ -193,11 +193,11 @@ CreateChaosSpear(const boost::weak_ptr<CharInfo> &owner) {
 namespace Weapon {
 namespace ChaosSpear {
 
-float ChaosSpear::fn_8005CEB0() {
+float ChaosSpear::GetShootBrake() {
     return 0.0f;
 }
 
-float ChaosSpear::fn_8005CED4() {
+float ChaosSpear::GetShootReaction() {
     return 1.0f;
 }
 

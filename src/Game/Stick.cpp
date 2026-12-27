@@ -14,7 +14,7 @@
 #include "Game/ResourceManager.h"
 #include "Game/GadgetData.h"
 #include "Game/AudioManager.h"
-#include "Game/WeaponItem.h"
+#include "Game/Weapon.h"
 #include "Game/ResourceRequest.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/MotionControl.h"
@@ -364,14 +364,14 @@ void Stick::Stick::Create(SetAdapter *owner) {
     new Stick(TaskManager::Instance()->GetTaskRoot(11), owner);
 }
 
-/* The label callback of the "weapon" parameter (name inferred): for the cursor's entry 1, the name
- * that fn_8005BEEC gives for the value, or "Not Used" when that name is empty (the name is not
- * checked for null); null for any other entry. */
+/* The label callback of the "weapon" parameter (name inferred): for the cursor's entry 1, the
+ * weapon's name, or "Not Used" when that name is empty (the name is not checked for null); null for
+ * any other entry. */
 static const char *GetParamLabel(GadgetParamCursor *cursor) {
     static const char *s_notUsed = "Not Used";
 
     if (cursor->m_index == 1) {
-        const char *name = fn_8005BEEC(static_cast<Weapon::Kind::Id>(cursor->m_value));
+        const char *name = Weapon::GetName(static_cast<Weapon::Kind::Id>(cursor->m_value));
 
         if (strcmp(name, "") == 0) {
             return s_notUsed;

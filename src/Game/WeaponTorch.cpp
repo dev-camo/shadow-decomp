@@ -17,6 +17,7 @@
 #include "Game/ResourceKey.h"
 #include "Game/WeaponModel.h"
 #include "Game/CharaColliManager.h"
+#include "Game/Weapon.h"
 #include "Game/WeaponItem.h"
 #include "Game/WeaponStickBase.h"
 #include "Game/ResourceRequest.h"
@@ -364,7 +365,7 @@ const UnkWeaponModelDesc_8006465C s_itemModel = {s_itemParts, 1, s_itemNumbers, 
 void Initialize() {
     printf("%s::Initialize\n", s_name);
     RequestResourceByIndex(0x26, REQUEST_FILE);
-    fn_8005B760(Weapon::Kind::Torch0300);
+    Weapon::SetAvailable(Weapon::Kind::Torch0300);
 }
 
 void Finalize() {
@@ -388,8 +389,7 @@ GadgetTypeInfo g_Torch0300GadgetTypeInfo = {
     Torch0300::s_name, Torch0300::Initialize, Torch0300::Finalize, 0, 0, 0x80, 0x102, 4, 0, 0, 0,
 };
 
-/* The weapon description record for "Torch0300" (name inferred). */
-UnkWeaponDescription_8005B9D4 g_Torch0300Description = {
+Weapon::Description g_Torch0300Description = {
     Torch0300::s_name,
     Torch0300::Create,
     Torch0300::CreateItem,

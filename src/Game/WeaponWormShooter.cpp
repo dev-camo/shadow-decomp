@@ -16,6 +16,7 @@
 #include "Game/UnkParams_80051D10.h"
 #include "Game/AudioManager.h"
 #include "Game/WeaponModel.h"
+#include "Game/Weapon.h"
 #include "Game/WeaponItem.h"
 #include "Game/WeaponLockonBase.h"
 #include "Game/ResourceRequest.h"
@@ -276,7 +277,7 @@ void WormShooterBase::Initialize() {
     RequestResourceByIndex(0x29, REQUEST_FILE);
     RequestResourceByIndex(0x2D, REQUEST_FILE);
     fn_80051CC8(Weapon::Kind::WormShooter);
-    fn_8005B760(Weapon::Kind::WormShooter);
+    Weapon::SetAvailable(Weapon::Kind::WormShooter);
 }
 
 void WormShooterBase::Finalize() {
@@ -304,7 +305,7 @@ void WormShooterBase::InitializeWide() {
     RequestResourceByIndex(0x2A, REQUEST_FILE);
     RequestResourceByIndex(0x2D, REQUEST_FILE);
     fn_80051CC8(Weapon::Kind::WideWormShooter);
-    fn_8005B760(Weapon::Kind::WideWormShooter);
+    Weapon::SetAvailable(Weapon::Kind::WideWormShooter);
 }
 
 void WormShooterBase::FinalizeWide() {
@@ -332,7 +333,7 @@ void WormShooterBase::InitializeBig() {
     RequestResourceByIndex(0x2B, REQUEST_FILE);
     RequestResourceByIndex(0x2C, REQUEST_FILE);
     fn_80051CC8(Weapon::Kind::BigWormShooter);
-    fn_8005B760(Weapon::Kind::BigWormShooter);
+    Weapon::SetAvailable(Weapon::Kind::BigWormShooter);
 }
 
 void WormShooterBase::FinalizeBig() {
@@ -374,8 +375,7 @@ GadgetTypeInfo g_wormShooterGadgetTypeInfo = {
     0,
 };
 
-/* The weapon description of "WormShooter" (layout in WeaponItem.h). */
-UnkWeaponDescription_8005B9D4 g_wormShooterDescription = {
+Weapon::Description g_wormShooterDescription = {
     WormShooterBase::s_name,
     WormShooterBase::Create,
     WormShooterBase::CreateItem,
@@ -405,8 +405,7 @@ GadgetTypeInfo g_wideWormShooterGadgetTypeInfo = {
     0,
 };
 
-/* The weapon description of "WideWormShooter". */
-UnkWeaponDescription_8005B9D4 g_wideWormShooterDescription = {
+Weapon::Description g_wideWormShooterDescription = {
     WormShooterBase::s_nameWide,
     WormShooterBase::CreateWide,
     WormShooterBase::CreateItemWide,
@@ -436,8 +435,7 @@ GadgetTypeInfo g_bigWormShooterGadgetTypeInfo = {
     0,
 };
 
-/* The weapon description of "BigWormShooter". */
-UnkWeaponDescription_8005B9D4 g_bigWormShooterDescription = {
+Weapon::Description g_bigWormShooterDescription = {
     WormShooterBase::s_nameBig,
     WormShooterBase::CreateBig,
     WormShooterBase::CreateItemBig,

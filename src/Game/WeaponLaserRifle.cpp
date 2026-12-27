@@ -8,6 +8,7 @@
 #include "Game/UnkParams_80051D10.h"
 #include "Game/AudioManager.h"
 #include "Game/WeaponModel.h"
+#include "Game/Weapon.h"
 #include "Game/WeaponItem.h"
 #include "Game/WeaponLaserBase.h"
 #include "Game/WeaponEffect.h"
@@ -128,7 +129,7 @@ void LaserRifle::Initialize() {
     RequestResourceByIndex(0x3F, REQUEST_FILE);
     RequestResourceByIndex(0x40, REQUEST_FILE);
     fn_80051CC8(Weapon::Kind::LaserRifle);
-    fn_8005B760(Weapon::Kind::LaserRifle);
+    Weapon::SetAvailable(Weapon::Kind::LaserRifle);
 }
 
 void LaserRifle::Finalize() {
@@ -160,8 +161,7 @@ GadgetTypeInfo g_laserRifleGadgetTypeInfo = {
     0,
 };
 
-/* The weapon kind description (layout in WeaponItem.h). */
-UnkWeaponDescription_8005B9D4 g_laserRifleDescription = {
+Weapon::Description g_laserRifleDescription = {
     LaserRifle::s_name,
     LaserRifle::Create,
     LaserRifle::CreateItem,

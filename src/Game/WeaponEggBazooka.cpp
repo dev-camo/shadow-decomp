@@ -9,6 +9,7 @@
 #include "Game/AudioManager.h"
 #include "Game/WeaponModel.h"
 #include "Game/WeaponCannonBase.h"
+#include "Game/Weapon.h"
 #include "Game/WeaponItem.h"
 #include "Game/WeaponEffect.h"
 #include "Game/ResourceRequest.h"
@@ -77,7 +78,7 @@ void EggBazooka::Initialize() {
     RequestResourceByIndex(0x30, REQUEST_FILE);
     RequestResourceByIndex(0x31, REQUEST_FILE);
     fn_80051CC8(Kind::EggBazooka);
-    fn_8005B760(Kind::EggBazooka);
+    SetAvailable(Kind::EggBazooka);
 }
 
 void EggBazooka::Finalize() {
@@ -111,8 +112,7 @@ GadgetTypeInfo g_eggBazookaGadgetTypeInfo = {
     0,
 };
 
-/* The weapon kind description (layout in WeaponItem.h). */
-UnkWeaponDescription_8005B9D4 g_eggBazookaDescription = {
+Weapon::Description g_eggBazookaDescription = {
     Weapon::EggBazooka::s_name,
     Weapon::EggBazooka::Create,
     Weapon::EggBazooka::CreateItem,

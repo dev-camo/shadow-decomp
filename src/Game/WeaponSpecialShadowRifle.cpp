@@ -8,6 +8,7 @@
 #include "Game/AudioManager.h"
 #include "Game/WeaponModel.h"
 #include "Game/WeaponGunBase.h"
+#include "Game/Weapon.h"
 #include "Game/WeaponItem.h"
 #include "Game/WeaponEffect.h"
 #include "Game/ResourceRequest.h"
@@ -117,12 +118,10 @@ void ShadowRifle::PlayShotEffects() {
 
 namespace WeaponSpecialShadowRifle {
 
-/* Passes the six numbers of the model descriptions' parts (field_0x8 of each part, field_0xC of the
- * last one and the first word of the sub-part record) to RequestResourceByIndex, the bullet kind to
- * fn_80051CC8 and the weapon kind to fn_8005B760. Apart from the name it prints first,
- * Weapon::HeavyShot::Initialize makes the same calls for its numbers and kinds; that this is the
- * shadow rifle's load hook is inferred from that. WeaponSpecial::Initialize calls it after five
- * other functions. */
+/* Requests the six files that the model descriptions name, initializes the bullets and makes the
+ * kind available. That this is the shadow rifle's load hook is inferred from
+ * Weapon::HeavyShot::Initialize, which also makes these calls. WeaponSpecial::Initialize calls
+ * it. */
 void Initialize() {
     RequestResourceByIndex(0x50, REQUEST_FILE);
     RequestResourceByIndex(0x52, REQUEST_FILE);
@@ -131,12 +130,11 @@ void Initialize() {
     RequestResourceByIndex(0x65, REQUEST_FILE);
     RequestResourceByIndex(0x76, REQUEST_FILE);
     fn_80051CC8(Weapon::Kind::ShadowRifle);
-    fn_8005B760(Weapon::Kind::ShadowRifle);
+    Weapon::SetAvailable(Weapon::Kind::ShadowRifle);
 }
 
-/* Passes the bullet kind to fn_80051C80, as Weapon::HeavyShot::Finalize does for its kind; that
- * this is the unload hook is inferred from that. WeaponSpecial::Finalize calls it after five other
- * functions. */
+/* Passes its kind to fn_80051C80, as Weapon::HeavyShot::Finalize does; that this is the unload hook
+ * is inferred from that. WeaponSpecial::Finalize calls it. */
 void Finalize() {
     fn_80051C80(Weapon::Kind::ShadowRifle);
 }
@@ -155,16 +153,14 @@ Weapon::Item *ShadowRifle::CreateItem() {
 
 } // namespace
 
-/* The shadow rifle's weapon kind description (layout in WeaponItem.h). The first word of the kind's
- * record in the weapon table at 0x8051DF38 (the word at 0x8051E368, USA (GUPE8P)) points to it. */
-UnkWeaponDescription_8005B9D4 g_shadowRifleDescription = {
+Weapon::Description g_shadowRifleDescription = {
     ShadowRifle::s_name,
     ShadowRifle::Create,
     ShadowRifle::CreateItem,
     0,
     MetersToUnits(0.1f),
     MetersToUnits(0.5f),
-    0x14,
+    20,
     3,
     0x2002,
     0.0f,

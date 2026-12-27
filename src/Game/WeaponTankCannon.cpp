@@ -9,6 +9,7 @@
 #include "Game/AudioManager.h"
 #include "Game/WeaponModel.h"
 #include "Game/WeaponCannonBase.h"
+#include "Game/Weapon.h"
 #include "Game/WeaponItem.h"
 #include "Game/WeaponEffect.h"
 #include "Game/ResourceRequest.h"
@@ -84,7 +85,7 @@ void TankCannon::Initialize() {
     RequestResourceByIndex(0x62, REQUEST_FILE);
     RequestResourceByIndex(0x73, REQUEST_FILE);
     fn_80051CC8(Kind::TankCannon);
-    fn_8005B760(Kind::TankCannon);
+    SetAvailable(Kind::TankCannon);
 }
 
 void TankCannon::Finalize() {
@@ -123,8 +124,7 @@ GadgetTypeInfo g_tankCannonGadgetTypeInfo = {
     0,
 };
 
-/* The weapon description record for "TankCannon" (name inferred; USA 0x8051F8EC). */
-UnkWeaponDescription_8005B9D4 g_tankCannonDescription = {
+Weapon::Description g_tankCannonDescription = {
     Weapon::TankCannon::s_name,
     Weapon::TankCannon::Create,
     Weapon::TankCannon::CreateItem,

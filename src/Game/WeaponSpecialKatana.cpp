@@ -16,6 +16,7 @@
 #include "Game/UnkParams_80051D10.h"
 #include "Game/AudioManager.h"
 #include "Game/WeaponModel.h"
+#include "Game/Weapon.h"
 #include "Game/WeaponItem.h"
 #include "Game/WeaponStickBase.h"
 #include "Game/ResourceRequest.h"
@@ -199,23 +200,21 @@ void Katana::UpdateLine() {
 
 namespace WeaponSpecialKatana {
 
-/* Passes the two numbers of the model descriptions' parts (field_0x8 of each part) to
- * RequestResourceByIndex, and each weapon kind to fn_80051CC8 as a bullet kind and to fn_8005B760.
- * Apart from the name it prints first, Weapon::HeavyShot::Initialize makes the same calls for its
- * numbers and kinds; that this is the katana's load hook is inferred from that.
- * WeaponSpecial::Initialize calls it first, before five other functions. */
+/* Requests the two files that the model descriptions name, initializes the bullets of both kinds
+ * and makes the kinds available. That this is the katanas' load hook is inferred from
+ * Weapon::HeavyShot::Initialize, which also makes these calls. WeaponSpecial::Initialize calls
+ * it. */
 void Initialize() {
     RequestResourceByIndex(0x4B, REQUEST_FILE);
     RequestResourceByIndex(0x4C, REQUEST_FILE);
     fn_80051CC8(Weapon::Kind::Katana01);
     fn_80051CC8(Weapon::Kind::Katana02);
-    fn_8005B760(Weapon::Kind::Katana01);
-    fn_8005B760(Weapon::Kind::Katana02);
+    Weapon::SetAvailable(Weapon::Kind::Katana01);
+    Weapon::SetAvailable(Weapon::Kind::Katana02);
 }
 
-/* Passes each bullet kind to fn_80051C80, as Weapon::HeavyShot::Finalize does for its kind; that
- * this is the unload hook is inferred from that. WeaponSpecial::Finalize calls it first, before
- * five other functions. */
+/* Passes both kinds to fn_80051C80, as Weapon::HeavyShot::Finalize does with its kind; that this is
+ * the unload hook is inferred from that. WeaponSpecial::Finalize calls it. */
 void Finalize() {
     fn_80051C80(Weapon::Kind::Katana01);
     fn_80051C80(Weapon::Kind::Katana02);
@@ -246,8 +245,7 @@ Weapon::Item *Katana::CreateKatana02Item() {
 
 } // namespace
 
-/* The weapon kind descriptions of the two katanas (layout in WeaponItem.h). */
-UnkWeaponDescription_8005B9D4 g_katana01Description = {
+Weapon::Description g_katana01Description = {
     s_katana01Name,
     Katana::CreateKatana01,
     Katana::CreateKatana01Item,
@@ -262,7 +260,7 @@ UnkWeaponDescription_8005B9D4 g_katana01Description = {
     0.0f,
 };
 
-UnkWeaponDescription_8005B9D4 g_katana02Description = {
+Weapon::Description g_katana02Description = {
     s_katana02Name,
     Katana::CreateKatana02,
     Katana::CreateKatana02Item,

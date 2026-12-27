@@ -7,6 +7,7 @@
 #include "Game/UnkParams_80051D10.h"
 #include "Game/AudioManager.h"
 #include "Game/WeaponModel.h"
+#include "Game/Weapon.h"
 #include "Game/WeaponItem.h"
 #include "Game/WeaponLaserBase.h"
 #include "Game/WeaponEffect.h"
@@ -170,8 +171,8 @@ void Initialize() {
     RequestResourceByIndex(0x4F, REQUEST_FILE);
     fn_80051CC8(Weapon::Kind::OmochaoGun01);
     fn_80051CC8(Weapon::Kind::OmochaoGun02);
-    fn_8005B760(Weapon::Kind::OmochaoGun01);
-    fn_8005B760(Weapon::Kind::OmochaoGun02);
+    Weapon::SetAvailable(Weapon::Kind::OmochaoGun01);
+    Weapon::SetAvailable(Weapon::Kind::OmochaoGun02);
 }
 
 void Finalize() {}
@@ -198,8 +199,7 @@ Weapon::Item *OmochaoGun::CreateItem02() {
 
 } // namespace
 
-/* The descriptions of the two weapon kinds (layout in WeaponItem.h). */
-UnkWeaponDescription_8005B9D4 g_omochaoGun01Description = {
+Weapon::Description g_omochaoGun01Description = {
     OmochaoGun::s_name01,
     OmochaoGun::Create01,
     OmochaoGun::CreateItem01,
@@ -214,7 +214,7 @@ UnkWeaponDescription_8005B9D4 g_omochaoGun01Description = {
     0.0f,
 };
 
-UnkWeaponDescription_8005B9D4 g_omochaoGun02Description = {
+Weapon::Description g_omochaoGun02Description = {
     OmochaoGun::s_name02,
     OmochaoGun::Create02,
     OmochaoGun::CreateItem02,

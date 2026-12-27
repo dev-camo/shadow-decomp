@@ -22,7 +22,7 @@
 #include "Game/StageStatus.h"
 #include "Game/WeaponBase.h"
 #include "Game/WeaponModel.h"
-#include "Game/WeaponItem.h"
+#include "Game/Weapon.h"
 #include "Game/ScatteringWeapon.h"
 #include "Game/fn_80169BB0.h"
 
@@ -61,10 +61,10 @@ void ShadowWeapon::Update(float) {
 
     if (m_weapon && UnkSlot17()) {
         Vector3 kick(RotateY(s_maxRecoil, m_owner->m_target->GetSideAngle()));
-        m_recoil += kick * m_weapon->fn_8005CED4();
-        m_recoil += kick * fn_8005B904(m_weapon->GetKind());
+        m_recoil += kick * m_weapon->GetShootReaction();
+        m_recoil += kick * Weapon::GetShootReaction(m_weapon->GetKind());
 
-        int vibration = fn_8005B834(UnkSlot5());
+        int vibration = Weapon::GetVibrationKind(UnkSlot5());
         if (vibration != -1 && m_owner->GetUserID() != -1) {
             fn_8034DF48(vibration, m_owner->GetUserID());
         }
@@ -79,7 +79,7 @@ void ShadowWeapon::Update(float) {
 }
 
 void ShadowWeapon::UnkSlot2(Weapon::Kind::Id kind, int ammo) {
-    const unsigned short sound = fn_8005B954(kind);
+    const unsigned short sound = Weapon::GetPickupSound(kind);
     if (sound != 0xFFFF) {
         AudioManager::Instance()->Play(sound, 0, 0);
     }
@@ -87,7 +87,7 @@ void ShadowWeapon::UnkSlot2(Weapon::Kind::Id kind, int ammo) {
     if (m_weapon) {
         if (kind == m_weapon->GetKind()) {
             if (ammo < 0) {
-                ammo = fn_8005B9AC(kind);
+                ammo = Weapon::GetDefaultAmmo(kind);
             }
             AddAmmo(ammo);
             return;
@@ -102,7 +102,7 @@ void ShadowWeapon::fn_800ADDD8(const boost::shared_ptr<Weapon::WeaponBase> &weap
     if (m_weapon) {
         if (kind == m_weapon->GetKind()) {
             if (ammo < 0) {
-                ammo = fn_8005B9AC(kind);
+                ammo = Weapon::GetDefaultAmmo(kind);
             }
             AddAmmo(ammo);
             return;
@@ -285,7 +285,7 @@ void ShadowWeapon::SetWeapon(const boost::shared_ptr<Weapon::WeaponBase> &weapon
     m_weapon = weapon;
     if (m_weapon) {
         if (ammo < 0) {
-            ammo = fn_8005B9AC(m_weapon->m_kind);
+            ammo = Weapon::GetDefaultAmmo(m_weapon->m_kind);
         }
         SetAmmo(ammo);
     } else {
@@ -321,11 +321,11 @@ void ShadowWeapon::SetWeapon(const boost::shared_ptr<Weapon::WeaponBase> &weapon
         if (model && m_owner->m_motion) {
             model->SetMaterialParam(m_owner->m_motion->GetMaterialParam());
         }
-        m_owner->m_motion->SelectHandPair(fn_8005B984(m_weapon->m_kind));
+        m_owner->m_motion->SelectHandPair(Weapon::GetHandPair(m_weapon->m_kind));
         m_owner->m_motion->SetIKTarget(PlayerMotion::LIMB_LEFT_ARM,
                                        boost::bind(&ShadowWeapon::OnIKEvent, this, _1));
         m_gripOffset = m_weapon->fn_8005CEF8();
-        m_gripAngle = 90.0f * fn_8005B92C(m_weapon->m_kind);
+        m_gripAngle = 90.0f * Weapon::GetGripAngleRatio(m_weapon->m_kind);
 
         m_owner->m_status.Set(PlayerStatus::HasWeapon);
         if (!m_owner->m_status.Test(PlayerStatus::Super)) {
@@ -343,8 +343,9 @@ void ShadowWeapon::SetWeapon(const boost::shared_ptr<Weapon::WeaponBase> &weapon
 }
 
 void ShadowWeapon::CreateWeapon(Weapon::Kind::Id kind, int ammo) {
-    SetWeapon(fn_8005BBF4(m_owner->m_options->GetOption(PlayerOptions::OPTION_EXTERNAL), kind),
-              ammo);
+    SetWeapon(
+        Weapon::CreateWeapon(m_owner->m_options->GetOption(PlayerOptions::OPTION_EXTERNAL), kind),
+        ammo);
 }
 
 void ShadowWeapon::ReleaseWeapon() {

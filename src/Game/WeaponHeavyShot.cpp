@@ -9,6 +9,7 @@
 #include "Game/AudioManager.h"
 #include "Game/WeaponModel.h"
 #include "Game/WeaponGunBase.h"
+#include "Game/Weapon.h"
 #include "Game/WeaponItem.h"
 #include "Game/WeaponEffect.h"
 #include "Game/ResourceRequest.h"
@@ -119,7 +120,7 @@ void HeavyShot::Initialize() {
     RequestResourceByIndex(0x5F, REQUEST_FILE);
     RequestResourceByIndex(0x6E, REQUEST_FILE);
     fn_80051CC8(Kind::HeavyShot);
-    fn_8005B760(Kind::HeavyShot);
+    SetAvailable(Kind::HeavyShot);
 }
 
 void HeavyShot::Finalize() {
@@ -151,15 +152,14 @@ GadgetTypeInfo g_heavyShotGadgetTypeInfo = {
     0,
 };
 
-/* The weapon kind description (layout in WeaponItem.h). */
-UnkWeaponDescription_8005B9D4 g_heavyShotDescription = {
+Weapon::Description g_heavyShotDescription = {
     Weapon::HeavyShot::s_name,
     Weapon::HeavyShot::Create,
     Weapon::HeavyShot::CreateItem,
     0,
     MetersToUnits(0.1f),
     MetersToUnits(0.5f),
-    0x1E,
+    30,
     3,
     0x2003,
     0.0f,

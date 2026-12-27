@@ -9,6 +9,7 @@
 #include "Game/AudioManager.h"
 #include "Game/WeaponModel.h"
 #include "Game/WeaponGunBase.h"
+#include "Game/Weapon.h"
 #include "Game/WeaponItem.h"
 #include "Game/WeaponEffect.h"
 #include "Game/ResourceRequest.h"
@@ -88,7 +89,7 @@ void HandGun::Initialize() {
     RequestResourceByIndex(0x63, REQUEST_FILE);
     RequestResourceByIndex(0x74, REQUEST_FILE);
     fn_80051CC8(Kind::HandGun);
-    fn_8005B760(Kind::HandGun);
+    SetAvailable(Kind::HandGun);
 }
 
 void HandGun::Finalize() {
@@ -159,15 +160,14 @@ GadgetTypeInfo g_handGunGadgetTypeInfo = {
     0,
 };
 
-/* The weapon description record for "HandGun" (name inferred; USA 0x8051EB8C). */
-UnkWeaponDescription_8005B9D4 g_handGunDescription = {
+Weapon::Description g_handGunDescription = {
     Weapon::HandGun::s_name,
     Weapon::HandGun::Create,
     Weapon::HandGun::CreateItem,
     0,
     MetersToUnits(0.1f),
     MetersToUnits(0.5f),
-    0xA,
+    10,
     1,
     0x2002,
     0.0f,

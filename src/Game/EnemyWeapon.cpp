@@ -7,7 +7,7 @@
 #include "Game/WeaponModel.h"
 #include "Game/WeaponCannonBase.h"
 #include "Game/WeaponGunBase.h"
-#include "Game/WeaponItem.h"
+#include "Game/Weapon.h"
 #include "Game/WeaponLaserBase.h"
 #include "Game/WeaponLockonBase.h"
 #include "Game/WeaponStickBase.h"
@@ -37,7 +37,7 @@ void EnemyWeapon::fn_801AB754(Weapon::Kind::Id weaponKind) {
     if (m_weapon) {
         m_weapon.reset();
     }
-    m_weapon = fn_8005BBF4(m_owner, weaponKind);
+    m_weapon = Weapon::CreateWeapon(m_owner, weaponKind);
     if (m_weapon && m_weapon->field_0x1C != 0) {
         m_weapon->field_0x1C->SetMaterialParam(&m_materialParam);
     }

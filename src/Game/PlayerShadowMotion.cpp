@@ -25,7 +25,7 @@
 #include "Game/SharedConstants.h"
 #include "Game/ResourceManager.h"
 #include "Game/WeaponBase.h"
-#include "Game/WeaponItem.h"
+#include "Game/Weapon.h"
 #include "Game/MotionBinding.h"
 #include "Game/MotionUtility.h"
 #include "Game/SafeAcos.h"
@@ -645,7 +645,7 @@ void ShadowMotion::PostUpdateDefault() {
 }
 
 /* Stands in the pose for the player's weapon. A shot plays MOTION_SH_FIRE_M, or MOTION_SH_FIRE_S
- * when its recoil (fn_8005B904) is 0.7 or less. A negative parameter plays a short motion once:
+ * when its shoot reaction is 0.7 or less. A negative parameter plays a short motion once:
  * MOTION_SH_IDLE_F below -1.5, else MOTION_SH_IDLE_B. */
 void ShadowMotion::PreUpdateIdle() {
     switch (m_phase) {
@@ -677,7 +677,7 @@ void ShadowMotion::PreUpdateIdle() {
         }
     case 3:
         if (m_owner->m_weapon != 0 && m_owner->m_weapon->UnkSlot17()) {
-            if (fn_8005B904(m_owner->m_weapon->UnkSlot5()) > 0.7f) {
+            if (Weapon::GetShootReaction(m_owner->m_weapon->UnkSlot5()) > 0.7f) {
                 m_requestedMotions[0] = MOTION_SH_FIRE_M + (m_firstMotionId - 1);
             } else {
                 m_requestedMotions[0] = MOTION_SH_FIRE_S + (m_firstMotionId - 1);

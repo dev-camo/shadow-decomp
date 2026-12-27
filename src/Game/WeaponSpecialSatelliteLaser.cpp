@@ -6,6 +6,7 @@
 #include "Game/UnkParams_80051D10.h"
 #include "Game/AudioManager.h"
 #include "Game/WeaponModel.h"
+#include "Game/Weapon.h"
 #include "Game/WeaponItem.h"
 #include "Game/WeaponLockonBase.h"
 #include "Game/ResourceRequest.h"
@@ -106,8 +107,8 @@ void Initialize() {
     RequestResourceByIndex(0x4E, REQUEST_FILE);
     fn_80051CC8(Weapon::Kind::SatelliteLaser01);
     fn_80051CC8(Weapon::Kind::SatelliteLaser02);
-    fn_8005B760(Weapon::Kind::SatelliteLaser01);
-    fn_8005B760(Weapon::Kind::SatelliteLaser02);
+    Weapon::SetAvailable(Weapon::Kind::SatelliteLaser01);
+    Weapon::SetAvailable(Weapon::Kind::SatelliteLaser02);
 }
 
 void Finalize() {
@@ -133,8 +134,7 @@ Weapon::Item *SatelliteLaser::CreateItem02() {
 
 } // namespace WeaponSpecialSatelliteLaser
 
-/* The descriptions of the two weapon kinds (layout in WeaponItem.h). */
-UnkWeaponDescription_8005B9D4 g_satelliteLaser01Description = {
+Weapon::Description g_satelliteLaser01Description = {
     WeaponSpecialSatelliteLaser::SatelliteLaser::s_name01,
     WeaponSpecialSatelliteLaser::SatelliteLaser::Create01,
     WeaponSpecialSatelliteLaser::SatelliteLaser::CreateItem01,
@@ -149,7 +149,7 @@ UnkWeaponDescription_8005B9D4 g_satelliteLaser01Description = {
     0.0f,
 };
 
-UnkWeaponDescription_8005B9D4 g_satelliteLaser02Description = {
+Weapon::Description g_satelliteLaser02Description = {
     WeaponSpecialSatelliteLaser::SatelliteLaser::s_name02,
     WeaponSpecialSatelliteLaser::SatelliteLaser::Create02,
     WeaponSpecialSatelliteLaser::SatelliteLaser::CreateItem02,

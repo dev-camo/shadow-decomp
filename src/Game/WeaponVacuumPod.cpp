@@ -32,6 +32,7 @@
 #include "Game/AudioLoopHandle.h"
 #include "Game/AudioManager.h"
 #include "Game/WeaponModel.h"
+#include "Game/Weapon.h"
 #include "Game/WeaponItem.h"
 #include "Game/WeaponVacuumBase.h"
 #include "Game/WeaponEffect.h"
@@ -263,7 +264,7 @@ void VacuumPod::Initialize() {
     RequestResourceByIndex(0x71, REQUEST_FILE);
     RequestResourceByIndex(0x72, REQUEST_FILE);
     RequestResourceByIndex(0x6F, REQUEST_FILE);
-    fn_8005B760(Kind::VacuumPod);
+    SetAvailable(Kind::VacuumPod);
 }
 
 void VacuumPod::Finalize() {
@@ -294,8 +295,7 @@ GadgetTypeInfo g_vacuumPodGadgetTypeInfo = {
     0,
 };
 
-/* The weapon kind description (layout in WeaponItem.h). */
-UnkWeaponDescription_8005B9D4 g_vacuumPodDescription = {
+Weapon::Description g_vacuumPodDescription = {
     Weapon::VacuumPod::s_name,
     Weapon::VacuumPod::Create,
     Weapon::VacuumPod::CreateItem,

@@ -14,6 +14,7 @@
 #include "Game/Task.h"
 #include "Game/ResourceKey.h"
 #include "Game/WeaponModel.h"
+#include "Game/Weapon.h"
 #include "Game/WeaponItem.h"
 #include "Game/WeaponStickBase.h"
 #include "Game/ResourceRequest.h"
@@ -160,19 +161,19 @@ void Stick::UpdateLine() {
         printf("%s::Finalize\n", s_name);                                                          \
     }
 
-#define DEFINE_STICK_COMMON_TAIL(Variant, GadgetId, Desc18, Desc1C)                                \
+#define DEFINE_STICK_COMMON_TAIL(Variant, GadgetId, Ammo, HandPair)                                \
     GadgetTypeInfo g_##Variant##GadgetTypeInfo = {                                                 \
         Variant::s_name, Variant::Initialize, Variant::Finalize, 0, 0, 0x80, GadgetId, 4, 0, 0, 0, \
     };                                                                                             \
-    UnkWeaponDescription_8005B9D4 g_##Variant##Description = {                                     \
+    Weapon::Description g_##Variant##Description = {                                               \
         Variant::s_name,                                                                           \
         Variant::Create,                                                                           \
         Variant::CreateItem,                                                                       \
         0,                                                                                         \
         MetersToUnits(0.1f),                                                                       \
         MetersToUnits(0.5f),                                                                       \
-        Desc18,                                                                                    \
-        Desc1C,                                                                                    \
+        Ammo,                                                                                      \
+        HandPair,                                                                                  \
         0x2001,                                                                                    \
         0.0f,                                                                                      \
         0.0f,                                                                                      \
@@ -201,7 +202,7 @@ void Stick::UpdateLine() {
     };                                                                                             \
     DEFINE_STICK_ITEM_MODEL(2)
 
-#define DEFINE_STICK_DEFAULT_1PART(Variant, Res0, GadgetId, Desc18, Desc1C)                        \
+#define DEFINE_STICK_DEFAULT_1PART(Variant, Res0, GadgetId, Ammo, HandPair)                        \
     namespace {                                                                                    \
     namespace Variant {                                                                            \
     const char *s_name = #Variant;                                                                 \
@@ -209,7 +210,7 @@ void Stick::UpdateLine() {
     void Initialize() {                                                                            \
         printf("%s::Initialize\n", s_name);                                                        \
         RequestResourceByIndex(Res0, REQUEST_FILE);                                                \
-        fn_8005B760(Weapon::Kind::Variant);                                                        \
+        Weapon::SetAvailable(Weapon::Kind::Variant);                                               \
     }                                                                                              \
     DEFINE_STICK_COMMON_FINALIZE()                                                                 \
     Weapon::WeaponBase *Create(const boost::weak_ptr<CharInfo> &owner) {                           \
@@ -220,7 +221,7 @@ void Stick::UpdateLine() {
     }                                                                                              \
     }                                                                                              \
     }                                                                                              \
-    DEFINE_STICK_COMMON_TAIL(Variant, GadgetId, Desc18, Desc1C)
+    DEFINE_STICK_COMMON_TAIL(Variant, GadgetId, Ammo, HandPair)
 
 #define DEFINE_STICK_STAGE_1PART(Variant, Res0, GadgetId)                                          \
     namespace {                                                                                    \
@@ -230,7 +231,7 @@ void Stick::UpdateLine() {
     void Initialize() {                                                                            \
         printf("%s::Initialize\n", s_name);                                                        \
         RequestResourceByIndex(Res0, REQUEST_FILE);                                                \
-        fn_8005B760(Weapon::Kind::Variant);                                                        \
+        Weapon::SetAvailable(Weapon::Kind::Variant);                                               \
     }                                                                                              \
     DEFINE_STICK_COMMON_FINALIZE()                                                                 \
     Weapon::WeaponBase *Create(const boost::weak_ptr<CharInfo> &owner) {                           \
@@ -253,7 +254,7 @@ void Stick::UpdateLine() {
         printf("%s::Initialize\n", s_name);                                                        \
         RequestResourceByIndex(Res0, REQUEST_FILE);                                                \
         RequestResourceByIndex(Res1, REQUEST_FILE);                                                \
-        fn_8005B760(Weapon::Kind::Variant);                                                        \
+        Weapon::SetAvailable(Weapon::Kind::Variant);                                               \
     }                                                                                              \
     DEFINE_STICK_COMMON_FINALIZE()                                                                 \
     Weapon::WeaponBase *Create(const boost::weak_ptr<CharInfo> &owner) {                           \

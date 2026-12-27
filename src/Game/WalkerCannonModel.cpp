@@ -14,7 +14,7 @@
 #include "Game/fn_80169BB0.h"
 #include "Game/UnkParams_80051D10.h"
 #include "Game/ResourceManager.h"
-#include "Game/WeaponItem.h"
+#include "Game/Weapon.h"
 #include "Game/MotionBinding.h"
 #include "Game/SafeAcos.h"
 #include "Game/MaterialParam.h"
@@ -300,7 +300,7 @@ void WalkerCannonModel::Impl::Update(float dt) {
             fn_80051C34(Weapon::Kind::AntiAircraftRifle, params);
             Matrix34 matrix = m_barrels[m_barrel].m_matrix;
             matrix.RotateY(DegreesToRadians(180.0f));
-            fn_8005B84C(Weapon::Kind::AntiAircraftRifle, matrix);
+            Weapon::PlayShootEffect(Weapon::Kind::AntiAircraftRifle, matrix);
             m_barrels[m_barrel].m_recoil->m_active = 1;
         }
         if (!m_vehicle->fn_801B67C4().expired()) {

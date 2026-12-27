@@ -9,6 +9,7 @@
 #include "Game/AudioManager.h"
 #include "Game/WeaponModel.h"
 #include "Game/WeaponCannonBase.h"
+#include "Game/Weapon.h"
 #include "Game/WeaponItem.h"
 #include "Game/WeaponEffect.h"
 #include "Game/ResourceRequest.h"
@@ -83,7 +84,7 @@ void Bazooka::Initialize() {
     RequestResourceByIndex(0x36, REQUEST_FILE);
     RequestResourceByIndex(0x37, REQUEST_FILE);
     fn_80051CC8(Kind::Bazooka);
-    fn_8005B760(Kind::Bazooka);
+    SetAvailable(Kind::Bazooka);
 }
 
 void Bazooka::Finalize() {
@@ -122,8 +123,7 @@ GadgetTypeInfo g_bazookaGadgetTypeInfo = {
     0,
 };
 
-/* The weapon description record for "Bazooka" (name inferred; USA 0x8051E684). */
-UnkWeaponDescription_8005B9D4 g_bazookaDescription = {
+Weapon::Description g_bazookaDescription = {
     Weapon::Bazooka::s_name,
     Weapon::Bazooka::Create,
     Weapon::Bazooka::CreateItem,

@@ -6,6 +6,7 @@
 #include "Game/UnkParams_80051D10.h"
 #include "Game/AudioManager.h"
 #include "Game/WeaponModel.h"
+#include "Game/Weapon.h"
 #include "Game/WeaponItem.h"
 #include "Game/WeaponLaserBase.h"
 #include "Game/WeaponEffect.h"
@@ -127,7 +128,7 @@ void Reflector::Initialize() {
     RequestResourceByIndex(0x16, REQUEST_FILE);
     RequestResourceByIndex(0x6B, REQUEST_FILE);
     fn_80051CC8(Weapon::Kind::Reflector);
-    fn_8005B760(Weapon::Kind::Reflector);
+    Weapon::SetAvailable(Weapon::Kind::Reflector);
 }
 
 void Reflector::Finalize() {
@@ -149,8 +150,7 @@ GadgetTypeInfo g_reflectorGadgetTypeInfo = {
     Reflector::s_name, Reflector::Initialize, Reflector::Finalize, 0, 0, 0x80, 0x00F3, 4, 0, 0, 0,
 };
 
-/* The weapon kind description (layout in WeaponItem.h). */
-UnkWeaponDescription_8005B9D4 g_reflectorDescription = {
+Weapon::Description g_reflectorDescription = {
     Reflector::s_name,
     Reflector::Create,
     Reflector::CreateItem,

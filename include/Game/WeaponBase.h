@@ -47,10 +47,11 @@ class WeaponBase {
     virtual float fn_8005CF14();
     /* Returns three constants (0, -1, -2.703125) as a vector. */
     virtual Vector3 fn_8005CEF8();
-    /* Return fn_8005B904 and fn_8005B8DC of m_kind (shootReaction and the float at 0x2C of the
-     * kind's description). */
-    virtual float fn_8005CED4();
-    virtual float fn_8005CEB0();
+    /* The factor of a shot's recoil and the part of the player's speed that a shot takes away. The
+     * base returns the values of the kind's description (Weapon::GetShootReaction,
+     * Weapon::GetShootBrake). */
+    virtual float GetShootReaction();
+    virtual float GetShootBrake();
     /* Returns false (inline; first kept copy is in Game/WeaponAntiAircraftRifle.cpp at USA (GUPE8P)
      * 0x8005C0DC). bool: Player::Shadow::ShadowWeapon tests the low byte of the result
      * (0x8023AC64). */
@@ -90,14 +91,14 @@ class WeaponBase {
         return m_type;
     }
 
-    /* A weak pointer to the weapon itself: the weapon factory (fn_8005BBF4) stores the
+    /* A weak pointer to the weapon itself: Weapon::CreateWeapon stores the
      * shared_ptr<Weapon::WeaponBase> it creates here (USA (GUPE8P) 0x8005BC68), and the copy of
      * lock the vacuum weapons call (0x80226660) builds its result with that pointer type's
      * functions (0x8005BEDC, 0x8005BCA4, 0x8005BD24). */
     /* 0x04 */ boost::weak_ptr<WeaponBase> field_0x4;
     /* 0x0C */ boost::weak_ptr<CharInfo> m_owner; /* name inferred */
-    /* The index in the weapon table (Game/WeaponItem.h) and the class of the weapon. The North
-     * American Xbox release prints them as "Kind[%d]" and "type[%d]" (0xA1960, 0xA01C0). */
+    /* The index in the weapon table (Game/Weapon.h) and the class of the weapon. The North American
+     * Xbox release prints them as "Kind[%d]" and "type[%d]" (0xA1960, 0xA01C0). */
     /* 0x14 */ Kind::Id m_kind;
     /* 0x18 */ int m_type;              /* a Weapon::Type */
     /* 0x1C */ WeaponModel *field_0x1C; /* cleared by the constructor */

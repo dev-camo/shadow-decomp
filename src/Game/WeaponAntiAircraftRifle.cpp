@@ -10,6 +10,7 @@
 #include "Game/AudioManager.h"
 #include "Game/WeaponModel.h"
 #include "Game/WeaponGunBase.h"
+#include "Game/Weapon.h"
 #include "Game/WeaponItem.h"
 #include "Game/WeaponEffect.h"
 #include "Game/ResourceRequest.h"
@@ -127,7 +128,7 @@ void AntiAircraftRifle::Initialize() {
     printf("%s::Initialize\n", s_name);
     RequestResourceByIndex(0x3C, REQUEST_FILE);
     fn_80051CC8(Kind::AntiAircraftRifle);
-    fn_8005B760(Kind::AntiAircraftRifle);
+    SetAvailable(Kind::AntiAircraftRifle);
 }
 
 void AntiAircraftRifle::Finalize() {
@@ -164,15 +165,14 @@ GadgetTypeInfo g_antiAircraftRifleGadgetTypeInfo = {
     0,
 };
 
-/* The weapon description record for "AntiAircraftRifle" (name inferred; USA 0x8051E434). */
-UnkWeaponDescription_8005B9D4 g_antiAircraftRifleDescription = {
+Weapon::Description g_antiAircraftRifleDescription = {
     Weapon::AntiAircraftRifle::s_name,
     Weapon::AntiAircraftRifle::Create,
     Weapon::AntiAircraftRifle::CreateItem,
     Weapon::AntiAircraftRifle::PlayShotEffectsAt,
     MetersToUnits(0.1f),
     MetersToUnits(0.5f),
-    0x1E,
+    30,
     1,
     0x2002,
     0.66666f,
