@@ -132,7 +132,7 @@ void VehicleBaseImpl::OnCommand(CharCommand &command) {
 void VehicleBaseImpl::fn_801B6E54(TVehicleBase *vehicle, void *resource) {
     CharaColliManager *manager = CharaColliManagerSingleton::Instance();
 
-    field_0x10 = manager->Create(vehicle->m_self, resource, 2, 0);
+    field_0x10 = manager->Create(vehicle->m_self, resource, CULLING_GROUP_PLAYER, 0);
 }
 
 void VehicleBaseImpl::fn_801B6E14() {
@@ -144,7 +144,7 @@ void VehicleBaseImpl::fn_801B6E14() {
 void VehicleBaseImpl::fn_801B6D30(TVehicleBase *vehicle, void *resource) {
     CharaColliManager *manager = CharaColliManagerSingleton::Instance();
 
-    field_0x18 = manager->Create(vehicle->m_self, resource, 10, 0);
+    field_0x18 = manager->Create(vehicle->m_self, resource, CULLING_GROUP_TRIGGER, 0);
 }
 
 void VehicleBaseImpl::fn_801B6CF0() {

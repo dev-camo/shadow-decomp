@@ -19,11 +19,11 @@ namespace CharaColli {
  * (0x800C82FC). */
 class CharaColliGeneralCharInfo : public CharaColliGeneral {
   public:
-    /* The owner must be alive: the constructor uses the results of its three lock() calls without
-     * a null check. arg0 and arg1 are passed on unchanged to CharaColliGeneral's constructor
-     * (see CharaColliBody's constructor for their types). */
+    /* The owner must be alive: the constructor uses the results of its three lock() calls without a
+     * null check. group and id are passed on unchanged to CharaColliGeneral's constructor (see
+     * CharaColliBody's constructor for their types). */
     CharaColliGeneralCharInfo(boost::weak_ptr<CharInfo> owner, const UnkRangeDesc_80037668 *descs,
-                              u16 arg0, u16 arg1);
+                              u16 group, u16 id);
     /* Inline (form inferred: the bytes do not tell an empty inline destructor from an implicit
      * one): CharaColliGeneralBone's destructor expands it (0x800C3B04-0x800C3B20), and the
      * out-of-line copy that both vtables use (0x800C3C5C) is the one emitted last in

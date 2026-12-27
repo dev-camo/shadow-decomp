@@ -2,6 +2,7 @@
 #define GAME_UNKRESULT_80051B58_H
 
 #include "Game/CharaColliAttack.h"
+#include "Game/CullingGroup.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
@@ -49,34 +50,33 @@ CHECK_SIZEOF(UnkResult_80051B58, 0x3C);
 
 extern "C" {
 /* Tests attack against the objects that fn_80021FE4 finds along the segment from start to end
- * (flags 3, with arg0 as its next argument) and returns a result object (behaviour inferred; the
- * meanings of arg0 and of the result are unknown). */
+ * (flags 3 and the culling group) and returns a result object (behaviour inferred; the meaning of
+ * the result is unknown). */
 UnkResult_80051B58
-fn_8005AFE4(int arg0, const Vector3 *start, const Vector3 *end,
+fn_8005AFE4(int group, const Vector3 *start, const Vector3 *end,
             const boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliAttack> &attack);
 /* As fn_8005AFE4, with one more argument (USA (GUPE8P) 0x8005A9D0): when stopAtHit is nonzero, it
  * sets the result's field_0x34 once the callbacks for a hit have run (0x8005AD1C-0x8005AD28), so
  * that the test stops at the first object it hits (behaviour from its body; the parameter's name
  * and its bool type, read with clrlwi 24, are inferred). The laser bullet passes true. */
 UnkResult_80051B58
-fn_8005A9D0(int arg0, const Vector3 *start, const Vector3 *end,
+fn_8005A9D0(int group, const Vector3 *start, const Vector3 *end,
             const boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliAttack> &attack,
             bool stopAtHit);
 /* Returns a result built by the constructor at 0x80051B58 with 0 when the owner in params has
- * expired. Otherwise it calls fn_8005AFE4 with arg0 and attack on the segment that ends at
- * params' field_0x10 and starts at the point of the line through field_0x10 along field_0x1C
- * (normalised) nearest to the locked owner's position, so that it tests what lies between the
- * owner and the muzzle (USA (GUPE8P) 0x8005B1F8; behaviour from its body, the references are
- * inferred). */
+ * expired. Otherwise it calls fn_8005AFE4 with group and attack on the segment that ends at params'
+ * field_0x10 and starts at the point of the line through field_0x10 along field_0x1C (normalised)
+ * nearest to the locked owner's position, so that it tests what lies between the owner and the
+ * muzzle (USA (GUPE8P) 0x8005B1F8; behaviour from its body, the references are inferred). */
 UnkResult_80051B58
-fn_8005B1F8(const UnkParams_80051D10 &params, int arg0,
+fn_8005B1F8(const UnkParams_80051D10 &params, int group,
             const boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliAttack> &attack);
 /* Tests the segment from start to end without an attack object, excluding the hits of owners whose
  * m_userID is userID, unless that is -1 (USA (GUPE8P) 0x8005B2F0; behaviour from its body). */
-UnkResult_80051B58 fn_8005B2F0(int arg0, const Vector3 *start, const Vector3 *end, int userID);
+UnkResult_80051B58 fn_8005B2F0(int group, const Vector3 *start, const Vector3 *end, int userID);
 /* Like fn_8005B1F8, without an attack object: calls fn_8005B2F0 with the locked owner's m_userID
  * (USA (GUPE8P) 0x8005B490; behaviour from its body). */
-UnkResult_80051B58 fn_8005B490(const UnkParams_80051D10 &params, int arg0);
+UnkResult_80051B58 fn_8005B490(const UnkParams_80051D10 &params, int group);
 /* Returns the result of the function at 0xC of the record that fn_80051C34 uses for kind, called
  * with params and arg2, when the pointer and that function are set, and otherwise a result built
  * by the constructor at 0x80051B58 with 0 (behaviour from its body). The GunLift vehicle passes

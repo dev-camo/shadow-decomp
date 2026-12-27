@@ -146,20 +146,20 @@ void SetSeLoop::CreateCollision() {
     switch (m_params.rangeType) {
     case 0:
         m_probe = CharaColliManagerSingleton::Instance()->CreateSphere(
-            m_charInfo, m_params.colliParam0, 0x50100, 0x10, 0, g_zeroVector);
+            m_charInfo, m_params.colliParam0, 0x50100, CULLING_GROUP_SOUND, 0, g_zeroVector);
         break;
     case 1: {
         Vector3 halfExtents(m_params.colliParam0, m_params.colliParam1, m_params.colliParam2);
 
         m_probe = CharaColliManagerSingleton::Instance()->CreateBox(
-            m_charInfo, halfExtents, 0x50100, 0x10, 0, g_zeroVector, g_zeroRotation,
+            m_charInfo, halfExtents, 0x50100, CULLING_GROUP_SOUND, 0, g_zeroVector, g_zeroRotation,
             ROTATE_ORDER_XYZ);
         break;
     }
     case 3:
         m_probe = CharaColliManagerSingleton::Instance()->CreateCylinder(
-            m_charInfo, m_params.colliParam2, m_params.colliParam0, 0x50100, 0x10, 0, g_zeroVector,
-            g_zeroRotation, ROTATE_ORDER_XYZ);
+            m_charInfo, m_params.colliParam2, m_params.colliParam0, 0x50100, CULLING_GROUP_SOUND, 0,
+            g_zeroVector, g_zeroRotation, ROTATE_ORDER_XYZ);
         break;
     default:
         m_probe.reset();

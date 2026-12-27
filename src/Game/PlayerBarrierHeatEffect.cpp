@@ -107,7 +107,7 @@ void HeatEffect::OnHit(AttackCallbackParam & /*param*/) {}
 void HeatEffect::CreateCollision() {
     CharaColliManager *manager = CharaColliManagerSingleton::Instance();
     m_collision = manager->CreateSphere(
-        g_zeroVector, s_radius, 0x40000, 3, 0,
+        g_zeroVector, s_radius, 0x40000, CULLING_GROUP_PLAYER_ATTACK, 0,
         m_player->m_options->GetOption(Player::PlayerOptions::OPTION_EXTERNAL), g_zeroVector);
     m_collision->SetField0x2C(1);
     m_attack = manager->CreateAttack(m_collision).lock();

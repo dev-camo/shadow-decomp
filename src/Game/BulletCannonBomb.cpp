@@ -85,7 +85,7 @@ void CannonBomb::SetupCollision(const BulletBase &parent,
     pos.z = 0.0f;
 #endif
     m_colli =
-        manager->CreateSphere(pos, 0.0f, 0, parent.field_0x34, 0, parent.m_owner, g_zeroVector);
+        manager->CreateSphere(pos, 0.0f, 0, parent.m_cullingGroup, 0, parent.m_owner, g_zeroVector);
     m_attack = manager->CreateAttack(m_colli);
 
     boost::shared_ptr<CharaColliAttack> attack(m_attack.lock());

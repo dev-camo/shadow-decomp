@@ -18,12 +18,12 @@ struct AttackObjectParams {
     /* Defined in the struct: the original's copy (0x801910D4, USA) follows BkWingLarge's static
      * initializer. The parameters follow the fields in order; the position and rotation are taken
      * by value (the caller copies both). */
-    AttackObjectParams(float time, void *collision, RotateOrder order, int argC, float arg10,
+    AttackObjectParams(float time, void *collision, RotateOrder order, int group, float arg10,
                        int arg14, int arg18, int arg1C, Vector3 position, UnkRotation3 rotation) {
         field_0x0 = time;
         field_0x4 = collision;
         rotateOrder = order;
-        field_0xC = argC;
+        cullingGroup = group;
         field_0x10 = arg10;
         field_0x14 = arg14;
         field_0x18 = arg18;
@@ -39,7 +39,7 @@ struct AttackObjectParams {
      * CharaColliManager::Create when it is not null. */
     /* 0x04 */ void *field_0x4;
     /* 0x08 */ RotateOrder rotateOrder;
-    /* 0x0C */ int field_0xC;    /* the culling group of the probe */
+    /* 0x0C */ int cullingGroup; /* of the probe */
     /* 0x10 */ float field_0x10; /* arg1 of the attack object's fn_80054DD0 */
     /* 0x14 */ int field_0x14;   /* arg0 of the attack object's fn_80054DD0 */
     /* 0x18 */ int field_0x18;   /* arg2 of the attack object's fn_80054DD0 */
@@ -65,10 +65,10 @@ class AttackObject {
      * field_0x0 is replaced with 1/60. Clears the timer and field_0x70 to field_0x74 and sets both
      * positions to m_params.field_0x20 and both rotations to m_params.field_0x2C. When
      * m_params.field_0x4 is not null, the probe is created from it at m_position and m_rotation
-     * (CharaColliManager::Create with rotateOrder and the group field_0xC) without an owner. When
-     * the probe exists and its attack object (CreateAttack) locks, the attack object gets the
-     * callbacks fn_80198EB8 and fn_80198EB4 (fn_80054DD0 with field_0x14, field_0x10 and
-     * field_0x18) and, unless field_0x1C is 6, fn_80198E80 (fn_80096B64 with field_0x1C). */
+     * (CharaColliManager::Create with rotateOrder and cullingGroup) without an owner. When the
+     * probe exists and its attack object (CreateAttack) locks, the attack object gets the callbacks
+     * fn_80198EB8 and fn_80198EB4 (fn_80054DD0 with field_0x14, field_0x10 and field_0x18) and,
+     * unless field_0x1C is 6, fn_80198E80 (fn_80096B64 with field_0x1C). */
     AttackObject(const AttackObjectParams &params);
     /* Releases the probe (fn_80198F24). */
     virtual ~AttackObject();
@@ -87,9 +87,10 @@ class AttackObject {
     /* The third callback of the probe's attack object: stores 5 in param.field_0x54 and calls
      * fn_80190FCC. */
     virtual void fn_80198E80(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
-    /* Tests the segment from field_0x10 to m_position (fn_80021E24 with 1 and 6). When it meets
-     * something, returns fn_80190FF8 for the nearest hit and its node's range flags and deletes the
-     * node; otherwise returns 0. The int result is inferred. */
+    /* Tests the segment from field_0x10 to m_position (fn_80021E24 with 1 and
+     * CULLING_GROUP_ENEMY_ATTACK). When it meets something, returns fn_80190FF8 for the nearest hit
+     * and its node's range flags and deletes the node; otherwise returns 0. The int result is
+     * inferred. */
     virtual int fn_80198DD8();
     /* Adds g_gameState.frameTime.character.time to the timer and calls fn_80198D58 once the timer
      * is greater than m_params.field_0x0. The empty parameter list is inferred. */

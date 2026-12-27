@@ -503,8 +503,8 @@ bool DevilDoomCtrlUnit_PsychoObject::Update(float arg) {
             ResourceManager::Instance()->GetData(RESOURCE_BOSS, s_kinds[m_link.m_kind].m_collision);
         if (collision != 0) {
             CharaColliManager *manager = CharaColliManagerSingleton::Instance();
-            m_probe = manager->Create(collision, m_position, m_rotation, ROTATE_ORDER_XYZ, 4, 0,
-                                      g_noOwner);
+            m_probe = manager->Create(collision, m_position, m_rotation, ROTATE_ORDER_XYZ,
+                                      CULLING_GROUP_BOSS, 0, g_noOwner);
             if (m_probe) {
                 m_probe->SetField0x2C(1);
 

@@ -32,16 +32,16 @@ static const float s_searchRange = MetersToUnits(8.0f);
 static const float s_stuckDist = MetersToUnits(0.1f);
 #endif
 
-/* Whether a collision group is one of the two that the bodies of enemies and bosses have. The PS2
+/* Whether a culling group is one of the two that the bodies of enemies and bosses have. The PS2
  * release (SLUS-21261) keeps this function (0x3927A0; name inferred). */
 static inline bool IsEnemyGroup(u32 group) {
-    return group == 4 || group == 5;
+    return group == CULLING_GROUP_BOSS || group == CULLING_GROUP_ENEMY;
 }
 
 /* The light dash goes through enemies and bosses. The compiler keeps this function (0x80089884 in
  * USA (GUPE8P); name inferred). */
 static inline bool IsPassableColli(const SonicteamUSA::System::CharaColli::CharaColliBase *colli) {
-    return IsEnemyGroup(colli->GetKind());
+    return IsEnemyGroup(colli->GetGroup());
 }
 
 LightDash::LightDash(const boost::shared_ptr<PlayerBase> &player)
@@ -183,7 +183,8 @@ boost::weak_ptr<Target> LightDash::FindNextTarget(const Vector3 &position,
 bool LightDash::IsPathClear() {
     boost::weak_ptr<SonicteamUSA::System::CharaColli::CharaColliBaseCharInfo> colli;
     Line seg(m_player->m_position, m_targetPos);
-    if (FindLineHit(m_player, 0, 0, &colli, 0, 0, seg, 0, 0x1A93, 0x40000, 2) <= 0.0f) {
+    if (FindLineHit(m_player, 0, 0, &colli, 0, 0, seg, 0, 0x1A93, 0x40000, CULLING_GROUP_PLAYER) <=
+        0.0f) {
         return true;
     }
     if (!colli.expired()) {

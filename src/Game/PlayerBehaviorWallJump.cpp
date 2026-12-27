@@ -97,7 +97,7 @@ bool WallJump::HitsHangWall(const Vector3 &position, const Vector3 &offset) {
 #else
     u32 attr = 0;
 #endif
-    FindLineHit(m_player, 0, 0, 0, &attr, 0, seg, 0, 0x1A93, 0x40000, 2);
+    FindLineHit(m_player, 0, 0, 0, &attr, 0, seg, 0, 0x1A93, 0x40000, CULLING_GROUP_PLAYER);
     if (attr & g_wallHangAttribute) {
         return true;
     }

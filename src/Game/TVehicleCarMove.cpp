@@ -263,7 +263,7 @@ void TVehicleCarMove::fn_801BEE58(int state, int arg) {
             field_0x29C = 6;
         }
         const UnkCarMoveParam_8053BAF0 *param = &s_params[m_index];
-        fn_801BA854(0x200, 2, 1.25f, 1.25f, param->field_0x7C);
+        fn_801BA854(0x200, CULLING_GROUP_PLAYER, 1.25f, 1.25f, param->field_0x7C);
         field_0x280->fn_801B4DAC(field_0x278);
         field_0x280->fn_801B4D18(boost::bind(&TVehicleCarMove::fn_801BB5F4, this, _1));
         field_0x280->fn_801B4D3C(boost::bind(&TVehicleCarMove::fn_801BB554, this, _1),
@@ -1140,7 +1140,7 @@ void TVehicleCarMove::fn_801BC3F8() {
     segment.end = m_bodies[0].m_position;
     if (fn_801BFB70(segment)) {
         StopAttack();
-        fn_801BA854(0x203, 10, 1.0f, 1.0f, 1.0f);
+        fn_801BA854(0x203, CULLING_GROUP_TRIGGER, 1.0f, 1.0f, 1.0f);
         m_car->fn_801B5FA4();
     }
 }
@@ -1587,14 +1587,14 @@ void TVehicleCarMove::fn_801BAA4C() {
     size.x *= param->field_0x7C;
     size.z *= param->field_0x7C;
     field_0x270 = CharaColliManagerSingleton::Instance()->CreateBox(
-        owner, size, 0, 2, 0, center, g_zeroRotation, ROTATE_ORDER_XYZ);
+        owner, size, 0, CULLING_GROUP_PLAYER, 0, center, g_zeroRotation, ROTATE_ORDER_XYZ);
     m_car->fn_801B63D4(field_0x270);
     field_0x280 = new UnkVehicleAttack_801B4EBC;
     field_0x280->fn_801B4DD0(m_car);
-    fn_801BA854(0x203, 10, 1.0f, 1.0f, 1.0f);
+    fn_801BA854(0x203, CULLING_GROUP_TRIGGER, 1.0f, 1.0f, 1.0f);
 }
 
-void TVehicleCarMove::fn_801BA854(int flags, int arg4, float scaleX, float scaleY, float scaleZ) {
+void TVehicleCarMove::fn_801BA854(int flags, int group, float scaleX, float scaleY, float scaleZ) {
     const UnkCarMoveParam_8053BAF0 *param = &s_params[m_index];
     boost::weak_ptr<CharInfo> owner(boost::static_pointer_cast<CharInfo>(m_car->GetSelf().lock()));
     Vector3 size(*param->field_0x84);
@@ -1605,7 +1605,7 @@ void TVehicleCarMove::fn_801BA854(int flags, int arg4, float scaleX, float scale
     size.y *= scaleY;
     size.z *= scaleZ;
     field_0x278 = CharaColliManagerSingleton::Instance()->CreateBox(
-        owner, size, flags, arg4, 0, center, g_zeroRotation, ROTATE_ORDER_XYZ);
+        owner, size, flags, group, 0, center, g_zeroRotation, ROTATE_ORDER_XYZ);
     m_car->fn_801B6470(field_0x278);
 }
 
@@ -1657,7 +1657,7 @@ void TVehicleCarMove::fn_801BA5A8() {
     m_car->fn_801B6030(0);
     fn_801BEE58(1, 0);
     StopAttack();
-    fn_801BA854(0x203, 10, 1.0f, 1.0f, 1.0f);
+    fn_801BA854(0x203, CULLING_GROUP_TRIGGER, 1.0f, 1.0f, 1.0f);
 }
 
 int TVehicleCarMove::fn_801BA558(int kind) {
@@ -1759,7 +1759,7 @@ static bool fn_801B9CA8(TVehicleBase *vehicle, u32 mask, Vector3 *position, Vect
         again = false;
         Vector3 start(motion);
 
-        hits = world->fn_80021934(&sphere, &motion, 3, 1, previousHits, IsProbeTarget,
+        hits = world->fn_80021934(&sphere, &motion, 3, CULLING_GROUP_1, previousHits, IsProbeTarget,
                                   reinterpret_cast<std::intptr_t>(&context), false);
         sphere.m_center += motion;
         if (hitOwner != 0) {
@@ -1947,7 +1947,7 @@ bool TVehicleCarMove::fn_801B995C(Line segment, Vector3 *point, u32 *kind) {
     context.ignored2 = m_car->fn_801B6380();
     context.vehicle = 0;
 
-    CollisionResult *node = world->fn_80021E24(&segment, 3, 1, IsProbeTarget,
+    CollisionResult *node = world->fn_80021E24(&segment, 3, CULLING_GROUP_1, IsProbeTarget,
                                                reinterpret_cast<std::intptr_t>(&context));
     if (node != 0) {
         if (node->GetHit() != 0) {

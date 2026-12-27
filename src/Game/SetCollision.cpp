@@ -107,57 +107,57 @@ void SetCollision::CreateCollision() {
 
     boost::shared_ptr<CharaColliBase> probe;
     int flags = 0;
-    int group = 7;
+    int group = CULLING_GROUP_GADGET;
     CharInfo::Id charInfoId = CharInfo::ID_NONE;
 
     switch (m_params.kind) {
     case 0:
         flags = 0x102;
-        group = 7;
+        group = CULLING_GROUP_GADGET;
         break;
     case 1:
     case 2:
     case 11:
     case 12:
         flags = 0x40100;
-        group = 10;
+        group = CULLING_GROUP_TRIGGER;
         break;
     case 3:
         flags = 0x104;
-        group = 7;
+        group = CULLING_GROUP_GADGET;
         break;
     case 4:
         flags = 0x120;
-        group = 7;
+        group = CULLING_GROUP_GADGET;
         break;
     case 5:
         flags = 0x40100;
-        group = 10;
+        group = CULLING_GROUP_TRIGGER;
         charInfoId = CharInfo::ID_CHAOS_CONTROL_CANCEL_ON;
         break;
     case 6:
         flags = 0x40100;
-        group = 10;
+        group = CULLING_GROUP_TRIGGER;
         charInfoId = CharInfo::ID_CHAOS_CONTROL_CANCEL_OFF;
         break;
     case 7:
         flags = 0x40100;
-        group = 10;
+        group = CULLING_GROUP_TRIGGER;
         charInfoId = CharInfo::ID_CHAOS_CONTROL_STOP;
         break;
     case 8:
         flags = 0x40100;
-        group = 10;
+        group = CULLING_GROUP_TRIGGER;
         charInfoId = CharInfo::ID_FLY_END;
         break;
     case 9:
         flags = 0x40100;
-        group = 10;
+        group = CULLING_GROUP_TRIGGER;
         charInfoId = CharInfo::ID_LAUNCH_CONTINUE;
         break;
     case 10:
         flags = 0x40100;
-        group = 10;
+        group = CULLING_GROUP_TRIGGER;
         charInfoId = CharInfo::ID_NO_INPUT;
         break;
     }

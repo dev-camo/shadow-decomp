@@ -192,7 +192,7 @@ void FindGround(GroundRecord *record, const Vector3 &position, const Vector3 &di
     Line segment(position, position + direction);
     float distance = FindLineHit(boost::shared_ptr<Player::PlayerBase>(), &record->position,
                                  &record->normal, NULL, &record->attribute, &record->kind, segment,
-                                 ignored, 0x1A93, 0x40000, 0xC);
+                                 ignored, 0x1A93, 0x40000, CULLING_GROUP_GROUND_SEARCH);
     if (distance < 0.0f) {
         record->isFound = false;
         record->distance = 10000000.0f;

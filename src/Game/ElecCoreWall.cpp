@@ -92,8 +92,8 @@ ElecCoreWall::ElecCoreWall(Task *parent, SetAdapter *owner) : Gadget(parent, own
     m_layer->m_drawCallback = RenderDrawCallback(boost::bind(&ElecCoreWall::OnDraw, this, _1));
 
     boost::shared_ptr<CharaColliBase> probe = CharaColliManagerSingleton::Instance()->CreateBox(
-        m_charInfo, Vector3(900.0f, 1000.0f, 750.0f), 0x40000, 10, 0, g_zeroVector, g_zeroRotation,
-        ROTATE_ORDER_XYZ);
+        m_charInfo, Vector3(900.0f, 1000.0f, 750.0f), 0x40000, CULLING_GROUP_TRIGGER, 0,
+        g_zeroVector, g_zeroRotation, ROTATE_ORDER_XYZ);
     m_charCollision = CreateGadgetCharCollision(probe);
 
     m_charCollision->m_collisionCallback =

@@ -61,11 +61,11 @@ static bool IsSweepTarget(const UnkProbeFilterRecord *record) {
 }
 
 /* Sweeps a sphere of the given radius from position along a copy of move (fn_80021934 with the
- * flags 3, arg3 and IsSweepTarget, which gets flags and ignored as its filter). Afterwards it adds
+ * flags 3, group and IsSweepTarget, which gets flags and ignored as its filter). Afterwards it adds
  * the copy to the sphere's centre and stores the centre in position. When the sweep returns a hit
  * list, it passes attack and the list to RunAttackCallbacks and deletes the list. Returns whether
  * there was a list (name inferred). */
-static bool SweepSphere(Vector3 *position, const Vector3 &move, u32 flags, int arg3,
+static bool SweepSphere(Vector3 *position, const Vector3 &move, u32 flags, int group,
                         const boost::shared_ptr<CharaColliBase> &ignored,
                         const boost::shared_ptr<CharaColliAttack> &attack, float radius) {
     UnkWorld_80020D40 *world = ProbeWorldSingleton::Instance();
@@ -81,7 +81,7 @@ static bool SweepSphere(Vector3 *position, const Vector3 &move, u32 flags, int a
     CollisionResultList *hits;
     bool hit = false;
 
-    hits = world->fn_80021934(&sphere, &motion, 3, arg3, 0, IsSweepTarget,
+    hits = world->fn_80021934(&sphere, &motion, 3, group, 0, IsSweepTarget,
                               reinterpret_cast<std::intptr_t>(&filter), false);
 
     sphere.m_center += motion;

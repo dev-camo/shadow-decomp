@@ -33,10 +33,10 @@ class BombBlast : public Task {
     enum State { STATE_START = 0, STATE_WAITING = 1, STATE_GROWING = 2, STATE_FINISHED = 3 };
 
     /* Builds the Task under parent, sets the task name to s_name and copies *position to
-     * m_position. Creates the sphere probe there (CreateSphere with 0x40000, 0xF, 0, an empty
-     * owner, g_zeroVector and 1) and wraps it in m_charCollision, starts effect 0x19 at the
-     * position with the direction (0, 1, 0) without keeping it, and enters STATE_START with the
-     * timer and the radius at 0. */
+     * m_position. Creates the sphere probe there (CreateSphere with 0x40000,
+     * CULLING_GROUP_EXPLOSION, 0, an empty owner, g_zeroVector and 1) and wraps it in
+     * m_charCollision, starts effect 0x19 at the position with the direction (0, 1, 0) without
+     * keeping it, and enters STATE_START with the timer and the radius at 0. */
     BombBlast(Task *parent, const Vector3 *position);
     virtual ~BombBlast();
     /* First the state:

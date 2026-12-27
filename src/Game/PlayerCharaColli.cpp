@@ -146,8 +146,8 @@ static bool SweepSphere(Vector3 *outNormal, u32 normalMask, u32 includeMask, u32
             *outLastMotion = curMotion;
         }
         Vector3 stepMotion(curMotion);
-        hits = world->fn_80021934(&sphere, &curMotion, 3, 2, prevHits, FilterCallback,
-                                  reinterpret_cast<std::intptr_t>(&filter), 0);
+        hits = world->fn_80021934(&sphere, &curMotion, 3, CULLING_GROUP_PLAYER, prevHits,
+                                  FilterCallback, reinterpret_cast<std::intptr_t>(&filter), 0);
         if (prevHits != NULL) {
             delete prevHits;
             prevHits = NULL;
@@ -295,14 +295,14 @@ static void CheckGroundEffect(const boost::shared_ptr<Player::PlayerBase> &playe
     seg.end = position - player->m_normal * (player->GetRadius() - 0.1f);
     Vector3 hitPoint;
     Vector3 hitNormal;
-    float dist =
-        FindLineHit(player, &hitPoint, &hitNormal, NULL, &attr, &kind, seg, NULL, 0x24, 0x40000, 2);
+    float dist = FindLineHit(player, &hitPoint, &hitNormal, NULL, &attr, &kind, seg, NULL, 0x24,
+                             0x40000, CULLING_GROUP_PLAYER);
     if (dist <= 0.0f) {
         seg.start = player->m_previousPosition;
         seg.end = position;
         if (!IsNearZero(seg.start - seg.end)) {
             dist = FindLineHit(player, &hitPoint, &hitNormal, NULL, &attr, &kind, seg, NULL, 0x24,
-                               0x40000, 2);
+                               0x40000, CULLING_GROUP_PLAYER);
         }
     }
     if (dist >= 0.0f) {
@@ -337,8 +337,9 @@ static Vector3 ResolveOverlap(const boost::shared_ptr<Player::PlayerBase> &playe
     for (int i = 3; i > 0; i--) {
         CollisionResultList extraHits;
         UnkSphere_80021C04 sphere(&pos, probeRadius);
-        CollisionResultList *hits = world->fn_80021CA4(
-            &sphere, 1, 2, FilterCallback, reinterpret_cast<std::intptr_t>(&filter), &extraHits);
+        CollisionResultList *hits =
+            world->fn_80021CA4(&sphere, 1, CULLING_GROUP_PLAYER, FilterCallback,
+                               reinterpret_cast<std::intptr_t>(&filter), &extraHits);
         if (hits != NULL) {
             UnkProbeHit_8001E9BC *hit = hits->GetFirst()->GetHit();
             if (hit->GetDistance() < radius) {
@@ -355,7 +356,7 @@ static Vector3 ResolveOverlap(const boost::shared_ptr<Player::PlayerBase> &playe
             Line seg;
             seg.start = pos;
             seg.end = hit->GetPoint();
-            CollisionResult *ray = world->fn_80021E24(&seg, 1, 2, FilterCallback,
+            CollisionResult *ray = world->fn_80021E24(&seg, 1, CULLING_GROUP_PLAYER, FilterCallback,
                                                       reinterpret_cast<std::intptr_t>(&filter));
             if (ray != NULL) {
                 delete ray;
@@ -396,8 +397,8 @@ bool FindHangEdge(Vector3 *outPos, Vector3 *outNormal, boost::weak_ptr<CharInfo>
 #ifndef SHADOW_MATCHING
     topNormal.Clear();
 #endif
-    float topDist =
-        FindLineHit(player, NULL, &topNormal, NULL, NULL, NULL, seg, NULL, 1, 0x40000, 2);
+    float topDist = FindLineHit(player, NULL, &topNormal, NULL, NULL, NULL, seg, NULL, 1, 0x40000,
+                                CULLING_GROUP_PLAYER);
     if (Dot(topNormal, up) < 0.866f) {
         return false;
     }
@@ -410,8 +411,8 @@ bool FindHangEdge(Vector3 *outPos, Vector3 *outNormal, boost::weak_ptr<CharInfo>
         seg.end = seg.start + forward * (offsets.x + player->GetRadius());
 
         boost::weak_ptr<CharaColliBaseCharInfo> hitColli;
-        float wallDist =
-            FindLineHit(player, NULL, outNormal, &hitColli, NULL, NULL, seg, NULL, -1, 0x40200, 2);
+        float wallDist = FindLineHit(player, NULL, outNormal, &hitColli, NULL, NULL, seg, NULL, -1,
+                                     0x40200, CULLING_GROUP_PLAYER);
         if (outTarget != NULL) {
             boost::shared_ptr<CharaColliBaseCharInfo> locked = hitColli.lock();
             if (locked) {
@@ -534,7 +535,7 @@ void MoveWithCollision(const boost::shared_ptr<Player::PlayerBase> &player,
         Line seg(pos, pos + downOffset);
         Vector3 hitPoint;
         if (FindLineHit(player, &hitPoint, NULL, NULL, NULL, NULL, seg, NULL, includeMask, 0x40000,
-                        2) >= 0.0f) {
+                        CULLING_GROUP_PLAYER) >= 0.0f) {
             Vector3 snapPos(pos);
             Vector3 snapMotion;
             snapMotion = hitPoint - snapPos;
@@ -561,7 +562,7 @@ void MoveWithCollision(const boost::shared_ptr<Player::PlayerBase> &player,
         hitPoint = seg.end;
 #endif
         float dist = FindLineHit(player, &hitPoint, NULL, NULL, NULL, NULL, seg, NULL, includeMask,
-                                 0x40000, 2);
+                                 0x40000, CULLING_GROUP_PLAYER);
         downOffset = hitPoint - pos;
         downOffset -= downOffset.Normalized() * MetersToUnits(0.1f);
         if (dist < 0.0f) {
@@ -587,7 +588,7 @@ void MoveWithCollision(const boost::shared_ptr<Player::PlayerBase> &player,
                 Vector3 backPoint;
                 Vector3 backNormal;
                 if (FindLineHit(player, &backPoint, &backNormal, NULL, NULL, NULL, backSeg, NULL,
-                                includeMask, 0x40000, 2) > 0.0f &&
+                                includeMask, 0x40000, CULLING_GROUP_PLAYER) > 0.0f &&
                     Dot(backNormal, upDir) > 0.17364818f) {
                     canSnap = true;
                 }
@@ -633,7 +634,8 @@ bool CanStartChaosControl(const Vector3 &position) {
     touchFlags.Clear();
 
     UnkSphere_80021C04 sphere(&position, MetersToUnits(1.5f));
-    CollisionResultList *hits = probeWorld->fn_80021CA4(&sphere, 2, 0, NULL, 0, NULL);
+    CollisionResultList *hits =
+        probeWorld->fn_80021CA4(&sphere, 2, CULLING_GROUP_ALL, NULL, 0, NULL);
     if (hits != NULL) {
         for (UnkProbeIterator_80027374 it(hits->Begin()); it != hits->End(); it++) {
             boost::shared_ptr<CharaColliBase> base = it.node->GetTarget().lock();
@@ -679,8 +681,8 @@ bool FindCliffEdge(Vector3 *outPos, const boost::shared_ptr<Player::PlayerBase> 
             Vector3 down(player->m_up * -(0.2f + player->GetRadius()));
             seg.start = player->m_position + down;
             seg.end = player->m_previousPosition + down;
-            float dist =
-                FindLineHit(player, NULL, NULL, NULL, NULL, NULL, seg, NULL, 0x1A93, 0x40000, 2);
+            float dist = FindLineHit(player, NULL, NULL, NULL, NULL, NULL, seg, NULL, 0x1A93,
+                                     0x40000, CULLING_GROUP_PLAYER);
             if (dist > 0.0f) {
                 Vector3 back(seg.end - seg.start);
                 float backLen = back.Length();
@@ -703,7 +705,8 @@ bool HasHeadroom(const boost::shared_ptr<Player::PlayerBase> &player, float heig
     Line seg;
     seg.start = player->m_position;
     seg.end = player->m_position + player->GetUp() * height;
-    float dist = FindLineHit(player, NULL, NULL, NULL, NULL, NULL, seg, NULL, 0x1A93, 0x40000, 2);
+    float dist = FindLineHit(player, NULL, NULL, NULL, NULL, NULL, seg, NULL, 0x1A93, 0x40000,
+                             CULLING_GROUP_PLAYER);
     if (dist < 0.0f || dist > height) {
         return true;
     }
@@ -715,7 +718,8 @@ bool HasVerticalHeadroom(const boost::shared_ptr<Player::PlayerBase> &player, fl
     Line seg;
     seg.start = player->m_position;
     seg.end = player->m_position + player->m_worldUp * height;
-    float dist = FindLineHit(player, NULL, NULL, NULL, NULL, NULL, seg, NULL, 0x1A93, 0x40000, 2);
+    float dist = FindLineHit(player, NULL, NULL, NULL, NULL, NULL, seg, NULL, 0x1A93, 0x40000,
+                             CULLING_GROUP_PLAYER);
     if (dist < 0.0f || dist > height) {
         return true;
     }
@@ -756,9 +760,10 @@ CHECK_SIZEOF(PlayerCharaColliImpl, 0x2C);
 PlayerCharaColliImpl::PlayerCharaColliImpl(const boost::shared_ptr<PlayerBase> &player)
     : m_player(player), m_attackCount(0) {
     CharaColliManager *manager = CharaColliManagerSingleton::Instance();
-    m_collision = manager->CreateCapsule(
-        Vector3(0.0f, 0.0f, 0.0f), g_zeroRotation, ROTATE_ORDER_XYZ, 0x302, 2, 0, m_player,
-        g_zeroVector, g_zeroRotation, ROTATE_ORDER_XYZ, 10.0f, 1.1f * m_player->GetRadius());
+    m_collision =
+        manager->CreateCapsule(Vector3(0.0f, 0.0f, 0.0f), g_zeroRotation, ROTATE_ORDER_XYZ, 0x302,
+                               CULLING_GROUP_PLAYER, 0, m_player, g_zeroVector, g_zeroRotation,
+                               ROTATE_ORDER_XYZ, 10.0f, 1.1f * m_player->GetRadius());
     m_attack = manager->CreateAttack(m_collision);
     boost::shared_ptr<CharaColliAttack> attack = m_attack.lock();
     if (attack) {

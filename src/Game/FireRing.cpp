@@ -74,8 +74,9 @@ FireRing::FireRing(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
         Vector3 offset(0.0f, 0.0f, 14.0f);
         UnkRotation3 rotation = g_zeroRotation;
         boost::shared_ptr<CharaColliBase> probe =
-            CharaColliManagerSingleton::Instance()->CreateCylinder(
-                m_charInfo, 3.0f, 18.0f, 0x80000, 10, 0, offset, rotation, ROTATE_ORDER_YXZ);
+            CharaColliManagerSingleton::Instance()->CreateCylinder(m_charInfo, 3.0f, 18.0f, 0x80000,
+                                                                   CULLING_GROUP_TRIGGER, 0, offset,
+                                                                   rotation, ROTATE_ORDER_YXZ);
 
         m_charCollisionA = CreateGadgetCharCollision(probe);
         m_charCollisionA->m_collisionCallback =
@@ -86,8 +87,9 @@ FireRing::FireRing(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
         Vector3 offset(0.0f, 0.0f, -14.0f);
         UnkRotation3 rotation = g_zeroRotation;
         boost::shared_ptr<CharaColliBase> probe =
-            CharaColliManagerSingleton::Instance()->CreateCylinder(
-                m_charInfo, 3.0f, 18.0f, 0x80000, 10, 0, offset, rotation, ROTATE_ORDER_YXZ);
+            CharaColliManagerSingleton::Instance()->CreateCylinder(m_charInfo, 3.0f, 18.0f, 0x80000,
+                                                                   CULLING_GROUP_TRIGGER, 0, offset,
+                                                                   rotation, ROTATE_ORDER_YXZ);
 
         m_charCollisionB = CreateGadgetCharCollision(probe);
         m_charCollisionB->m_collisionCallback =

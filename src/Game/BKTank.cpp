@@ -92,7 +92,7 @@ void SetBKTank::Initialize() {
     }
 
     boost::shared_ptr<CharaColliBase> probe = CharaColliManagerSingleton::Instance()->CreateSphere(
-        m_charInfo, 56.0f, 0x100000, 5, 0, g_zeroVector);
+        m_charInfo, 56.0f, 0x100000, CULLING_GROUP_ENEMY, 0, g_zeroVector);
 
     m_charCollision = CreateGadgetCharCollision(probe);
     m_charCollision->EnableCollisionCallbacks();

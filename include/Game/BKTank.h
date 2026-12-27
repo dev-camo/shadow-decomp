@@ -90,10 +90,10 @@ class SetBKTank : public PathObject {
      * exists, it calls its UnkSlot20 with 0x100000 and -1; when the attack object that CreateAttack
      * makes for it still exists, it calls its fn_80054DD0 with 1, 1.0f, 1 and callbacks bound to
      * OnHitBefore and OnHitAfter. Then it creates a sphere probe of radius 56 around the character
-     * info (CreateSphere with 0x100000, 5, 0 and g_zeroVector), wraps it in m_charCollision with
-     * the callbacks enabled and, when the probe's attack object (CreateAttack) still exists, calls
-     * its fn_80054DD0 with 0, 1.0f, 1 and the same two callbacks, and installs OnAttack
-     * (fn_80096B64(1)). Last, it places the model, keeps the character info's position in
+     * info (CreateSphere with 0x100000, CULLING_GROUP_ENEMY, 0 and g_zeroVector), wraps it in
+     * m_charCollision with the callbacks enabled and, when the probe's attack object (CreateAttack)
+     * still exists, calls its fn_80054DD0 with 0, 1.0f, 1 and the same two callbacks, and installs
+     * OnAttack (fn_80096B64(1)). Last, it places the model, keeps the character info's position in
      * m_previousPosition, creates m_target, sets the three timers to 0, field_0xA8, m_moving and
      * field_0xAB to false and m_stationary to true, resets the state and clears the flags. */
     virtual void Initialize();

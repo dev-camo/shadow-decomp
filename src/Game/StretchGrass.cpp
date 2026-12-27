@@ -181,8 +181,8 @@ SetStretchGrass::SetStretchGrass(Task *parent, SetAdapter *owner)
     m_charInfo->m_commandUnit->m_handler =
         CharCommandHandler(boost::bind(&SetStretchGrass::OnCommand, this, _1));
 
-    m_probe = CharaColliManagerSingleton::Instance()->CreateSphere(m_charInfo, 10.0f, 0x40000, 10,
-                                                                   0, g_zeroVector);
+    m_probe = CharaColliManagerSingleton::Instance()->CreateSphere(
+        m_charInfo, 10.0f, 0x40000, CULLING_GROUP_TRIGGER, 0, g_zeroVector);
 
     m_layer =
         CreateNamedRender(RenderLevelManager::Instance()->GetLevel(RenderLevel_Opeq), s_layerName);

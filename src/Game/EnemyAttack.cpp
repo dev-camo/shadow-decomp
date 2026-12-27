@@ -49,8 +49,9 @@ void EnemyAttack::CreateCollision(const EnemyAttackParams &params) {
     /* One range and the terminating entry: CharaColliManager::Create takes the single-range
      * path. */
     UnkRangeDesc_80037668 ranges[2] = {{{params.shape.kind, params.shape.data}, 0x40000}};
-    m_colli = CharaColliManagerSingleton::Instance()->Create(ranges, g_zeroVector, g_zeroRotation,
-                                                             ROTATE_ORDER_ZXY, 6, 0, params.owner);
+    m_colli = CharaColliManagerSingleton::Instance()->Create(
+        ranges, g_zeroVector, g_zeroRotation, ROTATE_ORDER_ZXY, CULLING_GROUP_ENEMY_ATTACK, 0,
+        params.owner);
     m_attack = CharaColliManagerSingleton::Instance()->CreateAttack(m_colli);
 
     if (boost::shared_ptr<CharaColliAttack> attack = m_attack.lock()) {

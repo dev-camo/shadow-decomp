@@ -64,9 +64,9 @@ static const UnkBossParamRecordData s_recordData2[] = {
 };
 
 static UnkBossParamRecord s_records[] = {
-    {s_recordData0, -1, 4, 1.0f, 1, 1, 1, 1, 1},
-    {s_recordData1, -1, 4, 1.0f, 1, 1, 1, 1, 1},
-    {s_recordData2, -1, 4, 1.0f, 1, 1, 0, 1, 1},
+    {s_recordData0, -1, CULLING_GROUP_BOSS, 1.0f, 1, 1, 1, 1, 1},
+    {s_recordData1, -1, CULLING_GROUP_BOSS, 1.0f, 1, 1, 1, 1, 1},
+    {s_recordData2, -1, CULLING_GROUP_BOSS, 1.0f, 1, 1, 0, 1, 1},
     {0, -1, 0, 1.0f, 6, 0, 0, 6, 0},
 };
 

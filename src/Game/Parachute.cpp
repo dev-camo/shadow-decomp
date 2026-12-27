@@ -35,16 +35,17 @@ static const float s_groundDistance = MetersToUnits(2.0f);
 /* Two degrees in radians. No code reads it; the start-up function stores it (0x805F0330). */
 static const float s_unusedAngle = DegreesToRadians(2.0f);
 
-/* The predicate of UpdateMotion's probe (placeholder name): rejects the records whose target has
- * 1, 2 or 13 in the halfword at 0x4 (what those values stand for is unknown) and accepts every
+/* The predicate of UpdateMotion's probe (placeholder name): rejects the records whose target is in
+ * the group of the players or vehicles, in group 1 or in the cameras' group, and accepts every
  * other record, including those without a target. */
 static bool fn_802937E4(const UnkProbeFilterRecord *record) {
     const CharaColliBase *target = record->target;
 
     if (target != 0) {
-        u16 kind = target->field_0x4;
+        u16 group = target->m_group;
 
-        if (kind == 1 || kind == 2 || kind == 13) {
+        if (group == CULLING_GROUP_1 || group == CULLING_GROUP_PLAYER ||
+            group == CULLING_GROUP_CAMERA) {
             return false;
         }
     }
@@ -168,7 +169,7 @@ void Parachute::UpdateMotion(float dt) {
 
     Line segment(start, end);
     CollisionResult *hit =
-        ProbeWorldSingleton::Instance()->fn_80021E24(&segment, 3, 8, fn_802937E4, 0);
+        ProbeWorldSingleton::Instance()->fn_80021E24(&segment, 3, CULLING_GROUP_8, fn_802937E4, 0);
 
     if (hit != 0) {
         if (hit->GetHit() != 0) {

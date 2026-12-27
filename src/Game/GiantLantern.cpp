@@ -67,8 +67,8 @@ GiantLantern::GiantLantern(Task *parent, SetAdapter *owner) : Gadget(parent, own
     m_data = dynamic_cast<GiantLanternSetState *>(owner->m_adapterState);
     m_charInfo = CreateGadgetCharInfo(CharInfo::ID_GIANT_LANTERN, CharInfo::CATEGORY_GADGET);
     CopyFromOwner(owner);
-    m_probe = CharaColliManagerSingleton::Instance()->CreateSphere(m_charInfo, 30.0f, 0x40100, 7, 0,
-                                                                   g_zeroVector);
+    m_probe = CharaColliManagerSingleton::Instance()->CreateSphere(
+        m_charInfo, 30.0f, 0x40100, CULLING_GROUP_GADGET, 0, g_zeroVector);
 
     {
         boost::shared_ptr<CharaColliAttack> attack(

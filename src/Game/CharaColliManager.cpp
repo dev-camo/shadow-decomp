@@ -296,7 +296,7 @@ void CharaColliManager::Update() {
                 j = i + 1;
             }
             for (; j < m_groupCount; j++) {
-                if (m_groups[j].m_count == 0 || !m_groupTable.fn_80039CA0(j, i)) {
+                if (m_groups[j].m_count == 0 || !m_groupTable.Test(j, i)) {
                     continue;
                 }
                 if (j == i) {
@@ -594,7 +594,7 @@ CollisionResultList *CharaColliManager::FindHits(const Line *segment, u32 group,
                                                  UnkProbePredicate predicate, std::intptr_t context,
                                                  boost::weak_ptr<CharaColliAttack> attack) {
     for (int i = 0; i < m_groupCount; i++) {
-        if (m_groups[i].m_count == 0 || !m_groupTable.fn_80039CA0(group, i)) {
+        if (m_groups[i].m_count == 0 || !m_groupTable.Test(group, i)) {
             continue;
         }
         CharaColliWeakListIterator it;
@@ -664,7 +664,7 @@ CollisionResult *CharaColliManager::FindNearestHit(const Line *segment, u32 grou
     Line ray(*segment);
 
     for (i = 0; i < m_groupCount; i++) {
-        if (m_groups[i].m_count == 0 || !m_groupTable.fn_80039CA0(group, i)) {
+        if (m_groups[i].m_count == 0 || !m_groupTable.Test(group, i)) {
             continue;
         }
         CharaColliWeakListIterator it;
@@ -742,7 +742,7 @@ CollisionResultList *CharaColliManager::FindHits(const UnkSphere_80021C04 *spher
                                                  UnkProbePredicate predicate, std::intptr_t context,
                                                  boost::weak_ptr<CharaColliAttack> attack) {
     for (int i = 0; i < m_groupCount; i++) {
-        if (m_groups[i].m_count == 0 || !m_groupTable.fn_80039CA0(group, i)) {
+        if (m_groups[i].m_count == 0 || !m_groupTable.Test(group, i)) {
             continue;
         }
         CharaColliWeakListIterator it;
@@ -816,7 +816,7 @@ CollisionResultList *CharaColliManager::FindHitsAlongMotion(
     }
 
     for (int i = 0; i < m_groupCount; i++) {
-        if (m_groups[i].m_count == 0 || !m_groupTable.fn_80039CA0(group, i)) {
+        if (m_groups[i].m_count == 0 || !m_groupTable.Test(group, i)) {
             continue;
         }
         CharaColliWeakListIterator it;
@@ -921,13 +921,13 @@ CollisionResultList *CharaColliManager::FindHitsAlongMotion(
 
 void CharaColliManager::Add(boost::shared_ptr<CharaColliBase> collision) {
     CharaColliBase *object = collision.get();
-    m_groups[object->field_0x4].PushFront(collision);
+    m_groups[object->m_group].PushFront(collision);
 }
 
 void CharaColliManager::Remove(CharaColliBase *collision) {
     CharaColliWeakListIterator it;
     /* Drop the object and the expired ones from the list of its group. */
-    int group = collision->field_0x4;
+    int group = collision->m_group;
     CharaColliWeakListIterator next;
     for (it = m_groups[group].Begin(); it != m_groups[group].End(); it = next) {
         next = it;
@@ -942,7 +942,7 @@ void CharaColliManager::Remove(CharaColliBase *collision) {
     /* Drop the results for the object and for expired ones from the objects of the groups that
      * collide with its group. */
     for (int i = 0; i < m_groupCount; i++) {
-        if (m_groups[i].m_count == 0 || !m_groupTable.fn_80039CA0(group, i)) {
+        if (m_groups[i].m_count == 0 || !m_groupTable.Test(group, i)) {
             continue;
         }
         UnkProbeIterator_80027374 hit;

@@ -462,7 +462,8 @@ bool BlackDoomCtrlUnit_Disk::Update(float arg) {
     fn_80280B68();
 
     Line segment(previous, m_position);
-    CollisionResultList *hits = ProbeWorldSingleton::Instance()->fn_80021FE4(&segment, 1, 6, 0, 0);
+    CollisionResultList *hits =
+        ProbeWorldSingleton::Instance()->fn_80021FE4(&segment, 1, CULLING_GROUP_ENEMY_ATTACK, 0, 0);
     if (hits != 0) {
         UnkProbeHit_8001E9BC *hit = hits->GetFirst()->GetHit();
         boost::shared_ptr<EffectElement> effect =
@@ -489,8 +490,8 @@ bool BlackDoomCtrlUnit_Disk::Update(float arg) {
     if (player.Length() < m_radius && std::fabs(player.x) < 10.0f) {
         CharaColliManager *manager = CharaColliManagerSingleton::Instance();
         AudioManager::Instance()->Play(0x8034, &m_position, 0, SE_OPTION_POSITION);
-        m_probe = manager->CreateSphere(m_blackDoomParam->m_playerPosition, 10.0f, 0, 4, 0,
-                                        g_noOwner, g_zeroVector);
+        m_probe = manager->CreateSphere(m_blackDoomParam->m_playerPosition, 10.0f, 0,
+                                        CULLING_GROUP_BOSS, 0, g_noOwner, g_zeroVector);
         if (m_probe) {
             m_probe->SetField0x2C(1);
             boost::weak_ptr<CharaColliAttack> attackWeak(manager->CreateAttack(m_probe));
@@ -551,7 +552,8 @@ BlackDoomCtrlUnit_Meteor::BlackDoomCtrlUnit_Meteor(BlackDoomVarParam *param,
     }
 
     CharaColliManager *manager = CharaColliManagerSingleton::Instance();
-    m_probe = manager->CreateSphere(m_position, 8.0f, 0, 4, 0, g_noOwner, g_zeroVector);
+    m_probe =
+        manager->CreateSphere(m_position, 8.0f, 0, CULLING_GROUP_BOSS, 0, g_noOwner, g_zeroVector);
     if (m_probe) {
         m_probe->SetField0x2C(1);
         m_probe->SetPosition(m_position);
@@ -611,7 +613,8 @@ bool BlackDoomCtrlUnit_Meteor::Update(float arg) {
     Vector3 previous(m_position);
     m_position += m_velocity * arg;
     Line segment(previous, m_position);
-    CollisionResultList *hits = ProbeWorldSingleton::Instance()->fn_80021FE4(&segment, 1, 6, 0, 0);
+    CollisionResultList *hits =
+        ProbeWorldSingleton::Instance()->fn_80021FE4(&segment, 1, CULLING_GROUP_ENEMY_ATTACK, 0, 0);
     if (hits != 0) {
         m_position = hits->GetFirst()->GetHit()->GetPoint();
         delete hits;
@@ -710,7 +713,8 @@ bool BlackDoomCtrlUnit_Boomerang::Update(float arg) {
     m_position += m_velocity * arg;
     m_lastPosition = m_position;
     Line segment(previous, m_position);
-    CollisionResultList *hits = ProbeWorldSingleton::Instance()->fn_80021FE4(&segment, 1, 6, 0, 0);
+    CollisionResultList *hits =
+        ProbeWorldSingleton::Instance()->fn_80021FE4(&segment, 1, CULLING_GROUP_ENEMY_ATTACK, 0, 0);
     if (hits != 0) {
         UnkProbeHit_8001E9BC *hit = hits->GetFirst()->GetHit();
         m_position = hit->GetPoint();
@@ -741,8 +745,8 @@ bool BlackDoomCtrlUnit_Boomerang::Update(float arg) {
     if (offset.Length() < m_radius && std::fabs(offset.y) < 10.0f) {
         CharaColliManager *manager = CharaColliManagerSingleton::Instance();
         AudioManager::Instance()->Play(0x803A, &m_position, 0, SE_OPTION_POSITION);
-        m_probe = manager->CreateSphere(m_blackDoomParam->m_playerPosition, 10.0f, 0, 4, 0,
-                                        g_noOwner, g_zeroVector);
+        m_probe = manager->CreateSphere(m_blackDoomParam->m_playerPosition, 10.0f, 0,
+                                        CULLING_GROUP_BOSS, 0, g_noOwner, g_zeroVector);
         if (m_probe) {
             m_probe->SetField0x2C(1);
             boost::weak_ptr<CharaColliAttack> attackWeak(manager->CreateAttack(m_probe));

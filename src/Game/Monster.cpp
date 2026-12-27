@@ -78,9 +78,9 @@ Monster::Monster(Task *parent, SetAdapter *owner)
     m_model = CreateGadgetModelInfo(RESOURCE_STAGE_GADGET, "MONSTER.BIN");
     m_model->CreateModel(0, 0);
 
-    m_probe = CharaColliManagerSingleton::Instance()->CreateBox(m_charInfo, s_probeHalfExtents,
-                                                                0x10120, 6, 0, s_probeCenter,
-                                                                g_zeroRotation, ROTATE_ORDER_XYZ);
+    m_probe = CharaColliManagerSingleton::Instance()->CreateBox(
+        m_charInfo, s_probeHalfExtents, 0x10120, CULLING_GROUP_ENEMY_ATTACK, 0, s_probeCenter,
+        g_zeroRotation, ROTATE_ORDER_XYZ);
 
     {
         boost::shared_ptr<CharaColliAttack> attack =

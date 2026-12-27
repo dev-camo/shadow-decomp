@@ -69,8 +69,8 @@ ArkLaser::ArkLaser(Task *parent, SetAdapter *owner) : Gadget(parent, owner), m_s
     UnkRotation3 rotation(ToRadians(90.0f), 0.0f, 0.0f);
 
     m_probe = CharaColliManagerSingleton::Instance()->CreateCylinder(
-        m_charInfo, 0.5f * m_params.length, s_radius, 0x140000, 7, 0, g_zeroVector, rotation,
-        ROTATE_ORDER_XYZ);
+        m_charInfo, 0.5f * m_params.length, s_radius, 0x140000, CULLING_GROUP_GADGET, 0,
+        g_zeroVector, rotation, ROTATE_ORDER_XYZ);
 
     {
         boost::shared_ptr<CharaColliAttack> attack =

@@ -60,7 +60,7 @@ SetWatchCamera::SetWatchCamera(Task *parent, SetAdapter *owner) : Gadget(parent,
 
         boost::shared_ptr<CharaColliBase> probe = CharaColliManagerSingleton::Instance()->CreateBox(
             m_charInfo->m_position, halfExtents, m_charInfo->m_rotation, ROTATE_ORDER_ZXY, 0x40100,
-            10, 0, g_noOwner, g_zeroVector, g_zeroRotation, ROTATE_ORDER_XYZ);
+            CULLING_GROUP_TRIGGER, 0, g_noOwner, g_zeroVector, g_zeroRotation, ROTATE_ORDER_XYZ);
 
         m_charCollision = CreateGadgetCharCollision(probe);
         m_charCollision->m_collisionCallback =
@@ -316,8 +316,8 @@ bool SetWatchCamera::CanSeeTarget() {
         m_targetPosition = targetInfo->m_position;
 
         Line segment(start, end);
-        CollisionResult *node =
-            ProbeWorldSingleton::Instance()->fn_80021E24(&segment, 3, 13, IsSightBlocker, 0);
+        CollisionResult *node = ProbeWorldSingleton::Instance()->fn_80021E24(
+            &segment, 3, CULLING_GROUP_CAMERA, IsSightBlocker, 0);
 
         if (node != 0) {
             if (node->GetHit() != 0) {

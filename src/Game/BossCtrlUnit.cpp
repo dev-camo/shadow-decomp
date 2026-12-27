@@ -455,7 +455,7 @@ bool BossCtrlUnit_StageObject::Update(float arg) {
 #endif
     {
         Line toPlayer(camera, playerPosition);
-        hits = world->fn_80021FE4(&toPlayer, 1, 6, 0, 0);
+        hits = world->fn_80021FE4(&toPlayer, 1, CULLING_GROUP_ENEMY_ATTACK, 0, 0);
         if (hits != 0) {
             Vector3 hitPosition(hits->GetFirst()->GetHit()->GetPoint());
             if ((hitPosition - field_0x10).Length() < field_0xC) {
@@ -464,7 +464,7 @@ bool BossCtrlUnit_StageObject::Update(float arg) {
             delete hits;
         } else {
             Line toCamera(playerPosition, camera);
-            hits = world->fn_80021FE4(&toCamera, 1, 6, 0, 0);
+            hits = world->fn_80021FE4(&toCamera, 1, CULLING_GROUP_ENEMY_ATTACK, 0, 0);
             if (hits != 0) {
                 Vector3 hitPosition(hits->GetFirst()->GetHit()->GetPoint());
                 if ((hitPosition - field_0x10).Length() < field_0xC) {
@@ -509,7 +509,8 @@ bool BossCtrlUnit_Shadow::Update(float arg) {
     field_0x10.isFound = !m_param->field_0x1B;
     Line segment(m_param->m_charInfo->m_position,
                  m_param->m_charInfo->m_position + Vector3(0.0f, -1000.0f, 0.0f));
-    CollisionResultList *hits = ProbeWorldSingleton::Instance()->fn_80021FE4(&segment, 1, 12, 0, 0);
+    CollisionResultList *hits = ProbeWorldSingleton::Instance()->fn_80021FE4(
+        &segment, 1, CULLING_GROUP_GROUND_SEARCH, 0, 0);
     if (hits != 0) {
         UnkProbeHit_8001E9BC *hit = hits->GetFirst()->GetHit();
         field_0x10.position = hit->GetPoint();

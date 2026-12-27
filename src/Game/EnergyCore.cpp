@@ -106,7 +106,7 @@ EnergyCore::EnergyCore() {
         CreateGadgetCharInfo(CharInfo::ID_ENERGY_CORE, CharInfo::CATEGORY_GADGET, "EnergyCore");
 
     boost::shared_ptr<CharaColliBase> probe = CharaColliManagerSingleton::Instance()->CreateSphere(
-        m_charInfo, 10.0f, 0, 10, 0, g_zeroVector);
+        m_charInfo, 10.0f, 0, CULLING_GROUP_TRIGGER, 0, g_zeroVector);
     m_charCollision = CreateGadgetCharCollision(probe);
 
     m_charCollision->m_collisionCallback =

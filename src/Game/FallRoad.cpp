@@ -35,8 +35,8 @@ FallRoad::FallRoad(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     CharaColliManager *manager = CharaColliManagerSingleton::Instance();
     m_probe = manager->CreateBox(m_charInfo->m_position, Vector3(200.0f, 25.0f, 80.0f),
                                  UnkRotation3(0.0f, m_charInfo->m_rotation.y, 0.0f),
-                                 ROTATE_ORDER_XYZ, 1, 7, 0, m_charInfo, Vector3(0.0f, -25.0f, 0.0f),
-                                 g_zeroRotation, ROTATE_ORDER_XYZ);
+                                 ROTATE_ORDER_XYZ, 1, CULLING_GROUP_GADGET, 0, m_charInfo,
+                                 Vector3(0.0f, -25.0f, 0.0f), g_zeroRotation, ROTATE_ORDER_XYZ);
 
     m_position = m_charInfo->m_position;
     m_position.y += m_height;

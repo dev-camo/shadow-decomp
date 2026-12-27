@@ -197,7 +197,7 @@ void Meteors::Update(float dt) {
                 Vector3 motion = m_charInfo->m_velocity;
                 boost::shared_ptr<CollisionResultList> hits(
                     ProbeWorldSingleton::Instance()->fn_80021934(
-                        &sphere, &motion, 3, 0xF, 0, fn_8021FE5C,
+                        &sphere, &motion, 3, CULLING_GROUP_EXPLOSION, 0, fn_8021FE5C,
                         reinterpret_cast<std::intptr_t>(probe.get()), false));
                 if (hits.get() != 0) {
                     m_flags.Set(1);

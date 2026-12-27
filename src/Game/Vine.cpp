@@ -592,8 +592,8 @@ FireBall::FireBall(Task *parent, const FireBallParam_8014EDBC &param) : Task(par
         ResourceManager::Instance()->GetData(RESOURCE_STAGE_GADGET, "JG0000FVINEBALL.CCL");
     {
         /* The original destroys probe before it clears m_state: it lives in this block. */
-        boost::shared_ptr<CharaColliBase> probe =
-            CharaColliManagerSingleton::Instance()->Create(m_charInfo, collision, 6, 0);
+        boost::shared_ptr<CharaColliBase> probe = CharaColliManagerSingleton::Instance()->Create(
+            m_charInfo, collision, CULLING_GROUP_ENEMY_ATTACK, 0);
 
         m_charCollision = CreateGadgetCharCollision(probe);
         m_charCollision->m_collisionCallback =
@@ -689,7 +689,7 @@ FireBallBlast::FireBallBlast(Task *parent, const Vector3 *position) : Task(paren
     m_position = *position;
 
     boost::shared_ptr<CharaColliBase> probe = CharaColliManagerSingleton::Instance()->CreateSphere(
-        m_position, 1.0f, 0x40000, 6, 0, g_noOwner, g_zeroVector);
+        m_position, 1.0f, 0x40000, CULLING_GROUP_ENEMY_ATTACK, 0, g_noOwner, g_zeroVector);
 
     m_charCollision = CreateGadgetCharCollision(probe);
 

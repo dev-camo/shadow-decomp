@@ -128,17 +128,18 @@ void SetHintCollision::CreateCollision() {
 
     switch (m_params.form) {
     case 0:
-        probe = CharaColliManagerSingleton::Instance()->CreateSphere(m_charInfo, 1.0f, 0x40100, 10,
-                                                                     0, g_zeroVector);
+        probe = CharaColliManagerSingleton::Instance()->CreateSphere(
+            m_charInfo, 1.0f, 0x40100, CULLING_GROUP_TRIGGER, 0, g_zeroVector);
         break;
     case 1:
-        probe = CharaColliManagerSingleton::Instance()->CreateBox(m_charInfo, halfExtents, 0x40100,
-                                                                  10, 0, g_zeroVector,
-                                                                  g_zeroRotation, ROTATE_ORDER_XYZ);
+        probe = CharaColliManagerSingleton::Instance()->CreateBox(
+            m_charInfo, halfExtents, 0x40100, CULLING_GROUP_TRIGGER, 0, g_zeroVector,
+            g_zeroRotation, ROTATE_ORDER_XYZ);
         break;
     case 2:
         probe = CharaColliManagerSingleton::Instance()->CreateCylinder(
-            m_charInfo, 1.0f, 1.0f, 0x40100, 10, 0, g_zeroVector, g_zeroRotation, ROTATE_ORDER_XYZ);
+            m_charInfo, 1.0f, 1.0f, 0x40100, CULLING_GROUP_TRIGGER, 0, g_zeroVector, g_zeroRotation,
+            ROTATE_ORDER_XYZ);
         break;
     }
 

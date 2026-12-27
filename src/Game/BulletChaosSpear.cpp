@@ -68,7 +68,7 @@ void ChaosSpear::Update(float dt) {
     m_distance += Distance(motion.position, m_motion.position);
 
     UnkResult_80051B58 hit =
-        fn_8005AFE4(field_0x34, &m_motion.position, &motion.position, m_attack);
+        fn_8005AFE4(m_cullingGroup, &m_motion.position, &motion.position, m_attack);
 
     if (hit.field_0x34) {
         PlayHitEffect(hit);

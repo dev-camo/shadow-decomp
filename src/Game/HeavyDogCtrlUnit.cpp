@@ -336,8 +336,9 @@ HeavyDogCtrlUnit_RocketLauncher::HeavyDogCtrlUnit_RocketLauncher(HeavyDogVarPara
             UnkSphere_80035CEC sphere(Vector3(0.0f, 0.0f, 0.0f), 10.0f);
             /* One range and the terminating entry. */
             UnkRangeDesc_80037668 ranges[2] = {{{0, &sphere}, 0x100000, m_node}};
-            m_probe = manager->CreateGeneralBone(m_heavyDogParam->m_charInfo, ranges,
-                                                 m_heavyDogParam->field_0x3C, 4, 0);
+            m_probe =
+                manager->CreateGeneralBone(m_heavyDogParam->m_charInfo, ranges,
+                                           m_heavyDogParam->field_0x3C, CULLING_GROUP_BOSS, 0);
             if (m_probe) {
                 m_probe->SetField0x2C(1);
                 boost::weak_ptr<CharaColliAttack> attackWeak(manager->CreateAttack(m_probe));
@@ -816,8 +817,8 @@ bool HeavyDogCtrlUnit_Barrier::Update(float arg) {
     offset.y = 0.0f;
     if (offset.Length() < m_radius && height < 0.5f * m_heavyDogParam->m_params.field_0x60) {
         CharaColliManager *manager = CharaColliManagerSingleton::Instance();
-        m_probe = manager->CreateSphere(m_heavyDogParam->field_0x194, 10.0f, 0, 4, 0, g_noOwner,
-                                        g_zeroVector);
+        m_probe = manager->CreateSphere(m_heavyDogParam->field_0x194, 10.0f, 0, CULLING_GROUP_BOSS,
+                                        0, g_noOwner, g_zeroVector);
         if (m_probe) {
             m_probe->SetField0x2C(1);
             boost::weak_ptr<CharaColliAttack> attackWeak(manager->CreateAttack(m_probe));

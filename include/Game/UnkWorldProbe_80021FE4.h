@@ -1,6 +1,7 @@
 #ifndef GAME_UNKWORLDPROBE_80021FE4_H
 #define GAME_UNKWORLDPROBE_80021FE4_H
 
+#include "Game/CullingGroup.h"
 #include "Game/DebugDisp.h"
 #include "Game/RangeBase.h"
 #include "Game/Singleton.h"
@@ -506,8 +507,9 @@ class UnkWorld_80020D40 {
     ~UnkWorld_80020D40();
 
     /* The three queries below return a new list that the caller deletes, or 0 when they hit
-     * nothing. Bit 0 of flags selects the blocks and bit 1 the probes of group. predicate, unless
-     * it is 0, is asked before each test, with context in its record. */
+     * nothing. Bit 0 of flags selects the blocks and bit 1 the probes of the groups that meet group
+     * (CullingGroup). predicate, unless it is 0, is asked before each test, with context in its
+     * record. */
     /* Collects the hits along segment, ordered by their distance. */
     SonicteamUSA::System::Collision::CollisionResultList *
     fn_80021FE4(const Sonicteam::System::Geometry::Line *segment, int flags, int group,

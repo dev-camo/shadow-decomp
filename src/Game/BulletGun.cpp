@@ -36,7 +36,7 @@ BulletGun::BulletGun(const UnkParams_80051D10 &params, float attackPower, float 
                            AttackCallback(boost::bind(&BulletGun::OnAttackCallback1, this, _1)),
                            attackPower);
     if (m_hitKind >= 4 || m_hitKind < 2) {
-        UnkResult_80051B58 hit(fn_8005B1F8(params, field_0x34, m_attack));
+        UnkResult_80051B58 hit(fn_8005B1F8(params, m_cullingGroup, m_attack));
         if (hit.field_0x34 != 0) {
             OnHit(hit);
             delete this;
@@ -77,7 +77,8 @@ void BulletGun::UpdateFly(float dt) {
     m_distance += Distance(next.position, m_motion.position);
     m_hitResult = 2;
 
-    UnkResult_80051B58 hit(fn_8005AFE4(field_0x34, &m_motion.position, &next.position, m_attack));
+    UnkResult_80051B58 hit(
+        fn_8005AFE4(m_cullingGroup, &m_motion.position, &next.position, m_attack));
     if (hit.field_0x34 != 0) {
         OnHit(hit);
         next.position = hit.field_0x0;
@@ -303,11 +304,11 @@ UnkResult_80051B58 BulletGun::TestTrajectory(const UnkParams_80051D10 &params, f
     int userID = params.m_owner.lock()->GetUserID();
     Weapon::Bullet::BulletPosition cur(fn_8005A228(params, speed));
     Weapon::Bullet::BulletPosition next;
-    int colliGroup;
+    int group;
     if (params.field_0x34 == 0) {
-        colliGroup = 3;
+        group = CULLING_GROUP_PLAYER_ATTACK;
     } else {
-        colliGroup = 6;
+        group = CULLING_GROUP_ENEMY_ATTACK;
     }
     float dist = 0.0f;
 
@@ -316,7 +317,7 @@ UnkResult_80051B58 BulletGun::TestTrajectory(const UnkParams_80051D10 &params, f
         Line seg;
         next = AdvanceMotion(cur, 0.25f);
         {
-            UnkResult_80051B58 hit(fn_8005B2F0(colliGroup, &cur.position, &next.position, userID));
+            UnkResult_80051B58 hit(fn_8005B2F0(group, &cur.position, &next.position, userID));
             if (hit.field_0x34 != 0) {
                 return hit;
             }

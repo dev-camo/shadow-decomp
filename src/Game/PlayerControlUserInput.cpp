@@ -244,7 +244,8 @@ bool UserInput::fn_800A1664(const boost::weak_ptr<Target> &weakTarget) {
     float distSq = DistanceSquared(targetPos, m_player->m_position);
     Line seg(m_player->m_position, targetPos);
     boost::weak_ptr<SonicteamUSA::System::CharaColli::CharaColliBaseCharInfo> hitColli;
-    float hitDist = FindLineHit(m_player, 0, 0, &hitColli, 0, 0, seg, 0, 0x1A93, 0x40000, 2);
+    float hitDist =
+        FindLineHit(m_player, 0, 0, &hitColli, 0, 0, seg, 0, 0x1A93, 0x40000, CULLING_GROUP_PLAYER);
     //! @bug The second test compares a distance with a squared distance. When the target is more
     //! than about 1.6 units away, it fails even for a hit at the target itself, and only the test
     //! of the owner below lets that one pass.
@@ -272,7 +273,7 @@ bool UserInput::fn_800A14E4(const Vector3 &moveDir) {
         float distSq = DistanceSquared(targetPos, m_player->m_position);
         if (distSq < s_lightDashDistance * s_lightDashDistance) {
             Line seg(m_player->m_position, targetPos);
-            float hitDist = GetHitDistance(m_player, seg, 0, 0x1A93, 0x40000, 2);
+            float hitDist = GetHitDistance(m_player, seg, 0, 0x1A93, 0x40000, CULLING_GROUP_PLAYER);
             //! @bug The second test compares a distance with a squared distance. When the target
             //! is more than about 1.6 units away, it fails even for a hit at the target itself.
             if (hitDist <= 0.0f || hitDist >= distSq - 1.0f) {

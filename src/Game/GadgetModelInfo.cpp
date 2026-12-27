@@ -47,7 +47,12 @@ static const char *s_textureDictionary = "STG_GDT.TXD";
 /* What a collision setting selects: the rotate order for CharInfo::m_rotateOrder and the culling
  * group of the collision. The indices are not checked. */
 static const RotateOrder s_rotateOrders[] = {ROTATE_ORDER_XYZ, ROTATE_ORDER_YXZ, ROTATE_ORDER_ZXY};
-static const int s_cullingGroups[] = {0, 1, 2, 3, 4, 5, 6, 7, 8, 10, 11};
+static const int s_cullingGroups[] = {
+    CULLING_GROUP_ALL,           CULLING_GROUP_1,      CULLING_GROUP_PLAYER,
+    CULLING_GROUP_PLAYER_ATTACK, CULLING_GROUP_BOSS,   CULLING_GROUP_ENEMY,
+    CULLING_GROUP_ENEMY_ATTACK,  CULLING_GROUP_GADGET, CULLING_GROUP_8,
+    CULLING_GROUP_TRIGGER,       CULLING_GROUP_11,
+};
 
 /* The entry of the light table (CLIGHT) for each lightType of a part. */
 static const int s_partLightEntries[] = {4, 5, 6, 7, 0, 1, 2, 3, 8, 9, 10, 11, 12, 13, 14, 15};

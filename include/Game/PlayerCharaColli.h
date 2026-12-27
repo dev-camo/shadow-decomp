@@ -2,6 +2,7 @@
 #define GAME_PLAYERCHARACOLLI_H
 
 #include "Game/CharaColliList.h"
+#include "Game/CullingGroup.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/scoped_ptr.hpp"
 #include "boost/shared_ptr.hpp"

@@ -77,7 +77,7 @@ static bool HomingProbeFilter(const UnkProbeFilterRecord *record) {
     return (record->flags & 0x000C0018) == 0;
 }
 
-static UnkResult_80051B58 fn_800582AC(int arg0,
+static UnkResult_80051B58 fn_800582AC(int group,
                                       const boost::shared_ptr<Weapon::LockonTarget> &lockonTarget,
                                       const Vector3 *start, const Vector3 *end,
                                       const boost::shared_ptr<CharaColliAttack> &attack) {
@@ -90,7 +90,7 @@ static UnkResult_80051B58 fn_800582AC(int arg0,
                 UnkWorld_80020D40 *probeWorld = ProbeWorldSingleton::Instance();
                 Line seg(*start, *end);
                 CollisionResultList *hits =
-                    probeWorld->fn_80021FE4(&seg, 3, arg0, HomingProbeFilter, 0);
+                    probeWorld->fn_80021FE4(&seg, 3, group, HomingProbeFilter, 0);
                 if (hits != 0) {
                     UnkResult_80051B58 result(false);
                     for (UnkProbeIterator_80027374 it(hits->Begin()); it != hits->End(); it++) {
@@ -126,7 +126,7 @@ static UnkResult_80051B58 fn_800582AC(int arg0,
             }
         }
     }
-    return fn_8005AFE4(arg0, start, end, attack);
+    return fn_8005AFE4(group, start, end, attack);
 }
 
 static Vector3 SteerDirection(const Vector3 &curDir, const Vector3 &targetDir, float maxAngle);
@@ -243,9 +243,9 @@ void Homing::Update(float dt) {
 
     UnkResult_80051B58 hit(false);
     if (m_flags.Test(2)) {
-        hit = fn_800582AC(field_0x34, m_target, &m_motion.position, &next.position, m_attack);
+        hit = fn_800582AC(m_cullingGroup, m_target, &m_motion.position, &next.position, m_attack);
     } else {
-        hit = fn_8005AFE4(field_0x34, &m_motion.position, &next.position, m_attack);
+        hit = fn_8005AFE4(m_cullingGroup, &m_motion.position, &next.position, m_attack);
     }
 
     if (hit.field_0x34 != 0) {

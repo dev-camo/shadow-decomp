@@ -3,7 +3,7 @@
  * last-defined first). */
 #include "Game/CharaColliManageTask.h"
 #include "Game/CharaColliManager.h"
-#include "Game/fn_801DDDD4.h"
+#include "Game/CullingGroup.h"
 
 namespace SonicteamUSA {
 namespace System {
@@ -13,7 +13,7 @@ const char *CharaColliManageTask::s_name = "CharaColliManageTask";
 
 CharaColliManageTask::CharaColliManageTask(Task *parent) : Task(parent) {
     m_name = s_name;
-    fn_801DDDD4();
+    SetupCullingGroups();
 }
 
 CharaColliManageTask::~CharaColliManageTask() {}

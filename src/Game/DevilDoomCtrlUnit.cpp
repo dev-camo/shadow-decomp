@@ -531,9 +531,9 @@ DevilDoomCtrlUnit_FireBreath::DevilDoomCtrlUnit_FireBreath(DevilDoomVarParam *pa
     }
 
     CharaColliManager *manager = CharaColliManagerSingleton::Instance();
-    m_probe =
-        manager->CreateCapsule(m_position, g_zeroRotation, ROTATE_ORDER_XYZ, 0, 4, 0, g_noOwner,
-                               g_zeroVector, g_zeroRotation, ROTATE_ORDER_XYZ, 0.0f, 20.0f);
+    m_probe = manager->CreateCapsule(m_position, g_zeroRotation, ROTATE_ORDER_XYZ, 0,
+                                     CULLING_GROUP_BOSS, 0, g_noOwner, g_zeroVector, g_zeroRotation,
+                                     ROTATE_ORDER_XYZ, 0.0f, 20.0f);
     if (m_probe) {
         m_probe->SetField0x2C(1);
         boost::weak_ptr<CharaColliAttack> attackWeak(manager->CreateAttack(m_probe));
@@ -715,7 +715,7 @@ DevilDoomCtrlUnit_WingControl::DevilDoomCtrlUnit_WingControl(DevilDoomVarParam *
     CharaColliManager *manager = CharaColliManagerSingleton::Instance();
     m_probe = manager->CreateSphere(
         m_devilDoomParam->m_charInfo->m_position + Vector3(0.0f, 35.0f, 0.0f),
-        m_devilDoomParam->m_params.field_0x104, 0, 4, 0, g_noOwner, g_zeroVector);
+        m_devilDoomParam->m_params.field_0x104, 0, CULLING_GROUP_BOSS, 0, g_noOwner, g_zeroVector);
     if (m_probe) {
         m_probe->SetField0x2C(1);
         boost::weak_ptr<CharaColliAttack> attackWeak(manager->CreateAttack(m_probe));

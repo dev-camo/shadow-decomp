@@ -123,7 +123,8 @@ void Bomb::StartGroundEffect() {
 void Bomb::Explode() {
     CharaColliManager *manager = CharaColliManagerSingleton::Instance();
 
-    m_probe = manager->CreateSphere(g_zeroVector, 0.0f, 0x40000, 6, 0, m_diablon, g_zeroVector);
+    m_probe = manager->CreateSphere(g_zeroVector, 0.0f, 0x40000, CULLING_GROUP_ENEMY_ATTACK, 0,
+                                    m_diablon, g_zeroVector);
 
     if (m_probe.get() != 0) {
         m_probe->SetField0x2C(1);

@@ -92,8 +92,8 @@ Helicopter::Helicopter(Task *parent, SetAdapter *owner) : Gadget(parent, owner),
     {
         boost::shared_ptr<CharaColliBase> probeA =
             CharaColliManagerSingleton::Instance()->CreateCapsule(
-                m_charInfo, 0x10000002, 7, 0, s_barCenterA, g_zeroRotation, ROTATE_ORDER_XYZ,
-                s_barHalfLength, 1.0f);
+                m_charInfo, 0x10000002, CULLING_GROUP_GADGET, 0, s_barCenterA, g_zeroRotation,
+                ROTATE_ORDER_XYZ, s_barHalfLength, 1.0f);
 
         probeA->SetField0x2C(1);
         m_barCollisionA = CreateGadgetCharCollision(probeA);
@@ -102,8 +102,8 @@ Helicopter::Helicopter(Task *parent, SetAdapter *owner) : Gadget(parent, owner),
 
         boost::shared_ptr<CharaColliBase> probeB =
             CharaColliManagerSingleton::Instance()->CreateCapsule(
-                m_charInfo, 0x10000002, 7, 0, s_barCenterB, g_zeroRotation, ROTATE_ORDER_XYZ,
-                s_barHalfLength, 1.0f);
+                m_charInfo, 0x10000002, CULLING_GROUP_GADGET, 0, s_barCenterB, g_zeroRotation,
+                ROTATE_ORDER_XYZ, s_barHalfLength, 1.0f);
 
         probeB->SetField0x2C(1);
         m_barCollisionB = CreateGadgetCharCollision(probeB);

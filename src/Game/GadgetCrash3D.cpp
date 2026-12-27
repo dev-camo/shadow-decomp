@@ -119,7 +119,8 @@ void EffectCrash3DParams::FindGround() {
     end.y -= 1000.0f;
 
     Line segment(start, end);
-    CollisionResultList *hits = ProbeWorldSingleton::Instance()->fn_80021FE4(&segment, 1, 0, 0, 0);
+    CollisionResultList *hits =
+        ProbeWorldSingleton::Instance()->fn_80021FE4(&segment, 1, CULLING_GROUP_ALL, 0, 0);
     if (hits != 0 && hits->Size() > 0) {
         Vector3 point(hits->GetFirst()->GetHit()->GetPoint());
         groundY = point.y;

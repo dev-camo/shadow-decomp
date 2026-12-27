@@ -37,9 +37,9 @@ AttackObject::AttackObject(const AttackObjectParams &params) : m_params(params) 
     field_0x74 = 0;
 
     if (m_params.field_0x4 != 0) {
-        m_probe = CharaColliManagerSingleton::Instance()->Create(m_params.field_0x4, m_position,
-                                                                 m_rotation, m_params.rotateOrder,
-                                                                 m_params.field_0xC, 0, g_noOwner);
+        m_probe = CharaColliManagerSingleton::Instance()->Create(
+            m_params.field_0x4, m_position, m_rotation, m_params.rotateOrder, m_params.cullingGroup,
+            0, g_noOwner);
 
         if (m_probe) {
             boost::weak_ptr<CharaColliAttack> attackWeak =
@@ -87,7 +87,7 @@ int AttackObject::fn_80198DD8() {
     int result = 0;
     UnkWorld_80020D40 *world = ProbeWorldSingleton::Instance();
     Line segment(field_0x10, m_position);
-    CollisionResult *node = world->fn_80021E24(&segment, 1, 6, 0, 0);
+    CollisionResult *node = world->fn_80021E24(&segment, 1, CULLING_GROUP_ENEMY_ATTACK, 0, 0);
 
     if (node != 0) {
         /* The hit is read before GetRangeFlags is called, as in the original (USA (GUPE8P)

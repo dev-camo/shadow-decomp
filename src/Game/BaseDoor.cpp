@@ -44,7 +44,8 @@ SetBaseDoor::SetBaseDoor(Task *parent, SetAdapter *owner) : Gadget(parent, owner
         Vector3 center(m_params.x, m_params.y + m_params.height, m_params.z);
         Vector3 size(m_params.width, m_params.height, m_params.depth);
         boost::shared_ptr<CharaColliBase> probe = CharaColliManagerSingleton::Instance()->CreateBox(
-            m_charInfo, size, 0x40000, 10, 0, center, g_zeroRotation, ROTATE_ORDER_XYZ);
+            m_charInfo, size, 0x40000, CULLING_GROUP_TRIGGER, 0, center, g_zeroRotation,
+            ROTATE_ORDER_XYZ);
 
         m_charCollision = CreateGadgetCharCollision(probe);
         m_charCollision->m_collisionCallback =

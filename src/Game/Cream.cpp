@@ -116,8 +116,8 @@ Cream::Cream(Task *parent, SetAdapter *owner) : Gadget(parent, owner), m_touched
     m_model = CreateGadgetModelInfo(RESOURCE_STAGE_GADGET, "CREAM.BIN");
     m_model->CreateModel(0, 0);
 
-    m_probe = CharaColliManagerSingleton::Instance()->CreateSphere(m_charInfo, s_probeRadius, 2, 7,
-                                                                   0, g_zeroVector);
+    m_probe = CharaColliManagerSingleton::Instance()->CreateSphere(
+        m_charInfo, s_probeRadius, 2, CULLING_GROUP_GADGET, 0, g_zeroVector);
 
     boost::weak_ptr<CharaColliAttack> attackWeak =
         CharaColliManagerSingleton::Instance()->CreateAttack(m_probe);

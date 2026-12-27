@@ -21,17 +21,17 @@ namespace CharaColli {
 class CharaColliBody : public CharaColliBaseCharInfo {
   public:
     /* desc, position and rotation are passed on to the range factory (with ROTATE_ORDER_XYZ, not
-     * with order); arg0, arg1 and owner are passed on unchanged to CharaColliBaseCharInfo's
-     * constructor. arg0 is unsigned: the creator functions zero-extend it (clrlwi) right before
+     * with order); group, id and owner are passed on unchanged to CharaColliBaseCharInfo's
+     * constructor. group is unsigned: the creator functions zero-extend it (clrlwi) right before
      * they call this constructor, CharaColliBodyCharInfo's, CharaColliGeneralCharInfo's,
      * CharaColliGeneral's and CharaColliGeneralBone's, which all pass it down unchanged; the clrlwi
      * are at 0x800C8720, 0x800C8258, 0x800C8328, 0x800C87FC and 0x800C7FDC in USA (GUPE8P),
      * 0x800C8ACC, 0x800C8604, 0x800C86D4, 0x800C8BA8 and 0x800C8388 in Japan (GUPJ8P) and
-     * 0x800C8B08, 0x800C8640, 0x800C8710, 0x800C8BE4 and 0x800C83C4 in PAL (GUPP8P). arg1 is also
+     * 0x800C8B08, 0x800C8640, 0x800C8710, 0x800C8BE4 and 0x800C83C4 in PAL (GUPP8P). id is also
      * unsigned: both forms of CharaColliManager::Create forward their u16 argument without sign
      * extension. */
     CharaColliBody(const UnkRangeDesc_80037668 *desc, const Vector3 &position,
-                   const UnkRotation3 &rotation, RotateOrder order, u16 arg0, u16 arg1,
+                   const UnkRotation3 &rotation, RotateOrder order, u16 group, u16 id,
                    boost::weak_ptr<CharInfo> owner);
     virtual ~CharaColliBody();
 

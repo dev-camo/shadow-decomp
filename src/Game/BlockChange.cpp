@@ -32,7 +32,7 @@ BlockChange::BlockChange(Task *parent, SetAdapter *owner) : Task(parent) {
     }
     ReadOwner(m_owner);
     m_probe = CharaColliManagerSingleton::Instance()->CreateSphere(
-        m_position, m_params.radius, 0xC0100, 10, 0x35, g_noOwner, g_zeroVector);
+        m_position, m_params.radius, 0xC0100, CULLING_GROUP_TRIGGER, 0x35, g_noOwner, g_zeroVector);
 }
 
 BlockChange::~BlockChange() {

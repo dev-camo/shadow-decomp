@@ -85,7 +85,7 @@ static bool SweepSphere(Vector3 *outNormal, Vehicle::TVehicleBase *vehicle, Vect
     CollisionResultList *prevHits = NULL;
     UnkSphere_80021C04 sphere(position, s_sphereRadius);
     Vector3 curMotion(*motion);
-    int probeMode = 1;
+    int group = CULLING_GROUP_1;
     u32 groundAttr = 0;
     u32 groundKind = 0;
     ProbeFilterParam filter;
@@ -105,7 +105,7 @@ static bool SweepSphere(Vector3 *outNormal, Vehicle::TVehicleBase *vehicle, Vect
         }
         filter.rider = vehicle->fn_801B67C4();
         if (vehicle->field_0x70.Test(0)) {
-            probeMode = 2;
+            group = CULLING_GROUP_PLAYER;
         }
     }
 
@@ -116,7 +116,7 @@ static bool SweepSphere(Vector3 *outNormal, Vehicle::TVehicleBase *vehicle, Vect
     do {
         keepGoing = false;
         Vector3 stepMotion(curMotion);
-        hits = world->fn_80021934(&sphere, &curMotion, 3, probeMode, prevHits, FilterCallback,
+        hits = world->fn_80021934(&sphere, &curMotion, 3, group, prevHits, FilterCallback,
                                   reinterpret_cast<std::intptr_t>(&filter), 0);
         if (prevHits != NULL) {
             delete prevHits;
@@ -252,8 +252,9 @@ static Vector3 ResolveOverlap(const Vector3 *position, const Vector3 &up, float 
     for (int i = 3; i > 0; i--) {
         CollisionResultList extraHits;
         UnkSphere_80021C04 sphere(&pos, probeRadius);
-        CollisionResultList *hits = world->fn_80021CA4(
-            &sphere, 1, 2, FilterCallback, reinterpret_cast<std::intptr_t>(&filter), &extraHits);
+        CollisionResultList *hits =
+            world->fn_80021CA4(&sphere, 1, CULLING_GROUP_PLAYER, FilterCallback,
+                               reinterpret_cast<std::intptr_t>(&filter), &extraHits);
         if (hits != NULL) {
             UnkProbeHit_8001E9BC *hit = hits->GetFirst()->GetHit();
             if (hit->GetDistance() < radius) {
@@ -270,7 +271,7 @@ static Vector3 ResolveOverlap(const Vector3 *position, const Vector3 &up, float 
             Line seg;
             seg.start = pos;
             seg.end = hit->GetPoint();
-            CollisionResult *ray = world->fn_80021E24(&seg, 1, 2, FilterCallback,
+            CollisionResult *ray = world->fn_80021E24(&seg, 1, CULLING_GROUP_PLAYER, FilterCallback,
                                                       reinterpret_cast<std::intptr_t>(&filter));
             if (ray != NULL) {
                 delete ray;

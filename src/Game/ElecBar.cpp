@@ -219,7 +219,7 @@ ElecBarSub::ElecBarSub(ElecBar *parent) : m_parent(parent) {
 
     UnkRotation3 rotation(0.0f, 0.5f * g_pi, 0.0f);
     boost::shared_ptr<CharaColliBase> probe = CharaColliManagerSingleton::Instance()->CreateCapsule(
-        m_charInfo, 0x40000, 10, 0, g_zeroVector, rotation, ROTATE_ORDER_XYZ,
+        m_charInfo, 0x40000, CULLING_GROUP_TRIGGER, 0, g_zeroVector, rotation, ROTATE_ORDER_XYZ,
         0.5f * (10.0f * m_parent->m_params.scale), 2.0f);
     m_charCollision = CreateGadgetCharCollision(probe);
     m_charCollision->m_collisionCallback =

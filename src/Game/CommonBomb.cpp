@@ -69,12 +69,13 @@ class Bomb : public Task {
     virtual void Update(float dt);
 
     /* Releases the probe when m_probe is not null (through ReleaseProbe), creates a probe sphere at
-     * the zero vector with a radius of 0 for owner (CreateSphere with 0x100000, 0xF and 0; its
-     * center is the zero vector too) and stores it in m_probe, asks CreateAttack for its attack
-     * object and keeps it in m_attack. When that locks, passes 4, value, 0x200 and the callbacks
-     * fn_801DD1FC and fn_801DD158 to its fn_80054DD0. Then, in either case, moves the probe to
-     * *position and calls UpdateProbeSize. The probe pointer is not tested for null before that
-     * move (USA (GUPE8P) 0x801DD93C): this relies on CreateSphere returning a probe. */
+     * the zero vector with a radius of 0 for owner (CreateSphere with 0x100000,
+     * CULLING_GROUP_EXPLOSION and 0; its center is the zero vector too) and stores it in m_probe,
+     * asks CreateAttack for its attack object and keeps it in m_attack. When that locks, passes 4,
+     * value, 0x200 and the callbacks fn_801DD1FC and fn_801DD158 to its fn_80054DD0. Then, in
+     * either case, moves the probe to *position and calls UpdateProbeSize. The probe pointer is not
+     * tested for null before that move (USA (GUPE8P) 0x801DD93C): this relies on CreateSphere
+     * returning a probe. */
     void CreateProbe(const Vector3 *position, boost::weak_ptr<CharInfo> owner, float value);
     /* Resets m_probe when it is not null. */
     void ReleaseProbe();
@@ -142,7 +143,8 @@ void Bomb::CreateProbe(const Vector3 *position, boost::weak_ptr<CharInfo> owner,
         ReleaseProbe();
     }
 
-    m_probe = manager->CreateSphere(g_zeroVector, 0.0f, 0x100000, 0xF, 0, owner, g_zeroVector);
+    m_probe = manager->CreateSphere(g_zeroVector, 0.0f, 0x100000, CULLING_GROUP_EXPLOSION, 0, owner,
+                                    g_zeroVector);
     m_attack = manager->CreateAttack(m_probe);
 
     boost::shared_ptr<CharaColliAttack> attack(m_attack.lock());

@@ -32,9 +32,9 @@ DarkSpinEntrance::DarkSpinEntrance(Task *parent, SetAdapter *owner) : Gadget(par
     m_charInfo->m_rotateOrder = ROTATE_ORDER_ZXY;
 
     boost::shared_ptr<CharaColliBase> probe =
-        CharaColliManagerSingleton::Instance()->CreateCylinder(m_charInfo, 2.5f, m_radius, 0x40000,
-                                                               10, 0, g_zeroVector, s_probeRotation,
-                                                               ROTATE_ORDER_XYZ);
+        CharaColliManagerSingleton::Instance()->CreateCylinder(
+            m_charInfo, 2.5f, m_radius, 0x40000, CULLING_GROUP_TRIGGER, 0, g_zeroVector,
+            s_probeRotation, ROTATE_ORDER_XYZ);
     m_charCollision = CreateGadgetCharCollision(probe);
     m_charCollision->EnableCollisionCallbacks();
     ReadOwner(m_owner);

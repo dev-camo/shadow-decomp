@@ -23,10 +23,10 @@ class CharaColliGeneral : public CharaColliBaseCharInfo {
   public:
     /* descs is an array of range descriptions that ends with an entry whose word at 0x4 is null;
      * the constructor passes each of the others to the range factory with position, rotation and
-     * order. arg0, arg1 and owner are passed on unchanged to CharaColliBaseCharInfo's constructor
+     * order. group, id and owner are passed on unchanged to CharaColliBaseCharInfo's constructor
      * (see CharaColliBody's constructor for their types). */
     CharaColliGeneral(const UnkRangeDesc_80037668 *descs, const Vector3 &position,
-                      const UnkRotation3 &rotation, RotateOrder order, u16 arg0, u16 arg1,
+                      const UnkRotation3 &rotation, RotateOrder order, u16 group, u16 id,
                       boost::weak_ptr<CharInfo> owner);
     virtual ~CharaColliGeneral();
 

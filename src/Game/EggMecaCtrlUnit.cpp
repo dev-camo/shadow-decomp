@@ -796,8 +796,8 @@ bool EggMecaCtrlUnit_IronBall::Update(float arg) {
     UnkWorld_80020D40 *probeWorld = ProbeWorldSingleton::Instance();
     UnkSphere_80021C04 sphere(&m_previousPosition, radius);
     Vector3 motion(m_eggMecaParam->m_ironBallPosition - m_previousPosition);
-    CollisionResultList *hits =
-        probeWorld->fn_80021934(&sphere, &motion, 2, 6, 0, IsIronBallTarget, 0, false);
+    CollisionResultList *hits = probeWorld->fn_80021934(
+        &sphere, &motion, 2, CULLING_GROUP_ENEMY_ATTACK, 0, IsIronBallTarget, 0, false);
     if (hits != 0) {
         boost::shared_ptr<CharaColliAttack> attack(new CharaColliAttack);
         attack->fn_80054DD0(
@@ -942,7 +942,7 @@ void EggMecaCtrlUnit_Laser::UpdateBeam(bool attack) {
     m_previousEnd = m_end;
     m_end = end;
 
-    CollisionResultList *hits = world->fn_80021FE4(&segment, 3, 6, 0, 0);
+    CollisionResultList *hits = world->fn_80021FE4(&segment, 3, CULLING_GROUP_ENEMY_ATTACK, 0, 0);
     if (hits != 0) {
         UnkProbeIterator_80027374 it;
         UnkProbeIterator_80027374 next;
@@ -988,7 +988,7 @@ void EggMecaCtrlUnit_Laser::UpdateBeam(bool attack) {
         }
         UnkSphere_80021C04 sphere(&m_previousEnd, m_eggMecaParam->m_params.laserHitRadius);
         Vector3 motion(m_previousEnd - m_end);
-        hits = world->fn_80021934(&sphere, &motion, 2, 6, 0, 0, 0, false);
+        hits = world->fn_80021934(&sphere, &motion, 2, CULLING_GROUP_ENEMY_ATTACK, 0, 0, 0, false);
         if (hits != 0) {
             boost::shared_ptr<CharaColliAttack> sweepAttack(new CharaColliAttack);
             sweepAttack->fn_80054DD0(
@@ -1177,7 +1177,8 @@ bool EggMecaCtrlUnit_Bomb::Update(float arg) {
     UnkWorld_80020D40 *probeWorld = ProbeWorldSingleton::Instance();
     UnkSphere_80021C04 sphere(&m_previousPosition, radius);
     Vector3 motion(m_position - m_previousPosition);
-    CollisionResultList *hits = probeWorld->fn_80021934(&sphere, &motion, 2, 6, 0, 0, 0, false);
+    CollisionResultList *hits =
+        probeWorld->fn_80021934(&sphere, &motion, 2, CULLING_GROUP_ENEMY_ATTACK, 0, 0, 0, false);
     if (hits != 0) {
         boost::shared_ptr<CharaColliAttack> attack(new CharaColliAttack);
         attack->fn_80054DD0(
@@ -1343,7 +1344,8 @@ EggMecaCtrlUnit_ShockWave::EggMecaCtrlUnit_ShockWave(EggMecaVarParam *param, int
                                                 m_eggMecaParam->m_params.shakeAmplitude,
                                                 m_eggMecaParam->m_params.shakeFrequency, 0);
     m_probe = CharaColliManagerSingleton::Instance()->CreateSphere(
-        position, m_eggMecaParam->m_params.ironBallRadius, 0x40000, 6, 0, g_noOwner, g_zeroVector);
+        position, m_eggMecaParam->m_params.ironBallRadius, 0x40000, CULLING_GROUP_ENEMY_ATTACK, 0,
+        g_noOwner, g_zeroVector);
     m_probe->SetField0x2C(1);
     m_position = position;
     m_half = effectIndex == 7;

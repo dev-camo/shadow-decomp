@@ -50,16 +50,17 @@ namespace Bullet {
 
 /* Weapon::Bullet::BulletBase (class name from RTTI): the base of the bullets. Its constructor
  * (0x8005230C) and destructor (0x80052240) are out of line; the constructor copies field_0x34 of
- * the parameters to field_0x28 and the parameters' owner to m_owner, sets field_0x34 to 3 when
- * field_0x28 is 0 and to 6 otherwise, sets m_distance to 0 and passes the bullet to fn_80058B80
- * with the object that UnkManagerSingleton_800522A8::Instance() returns; the destructor passes it
- * to fn_80058B5C with the same object. Slot 1 of its vtable (0x8051D840) is null (a pure virtual
- * function). Member names are inferred where they are not placeholders; the reference parameter of
- * the constructor is inferred. */
+ * the parameters to field_0x28 and the parameters' owner to m_owner, sets m_cullingGroup to the
+ * group of a player's attacks when field_0x28 is 0 and to that of an enemy's otherwise, sets
+ * m_distance to 0 and passes the bullet to fn_80058B80 with the object that
+ * UnkManagerSingleton_800522A8::Instance() returns; the destructor passes it to fn_80058B5C with
+ * the same object. Slot 1 of its vtable (0x8051D840) is null (a pure virtual function). Member
+ * names are inferred where they are not placeholders; the reference parameter of the constructor is
+ * inferred. */
 class BulletBase {
   public:
     BulletBase(const UnkParams_80051D10 &params);
-    /* Copies motion, field_0x28, field_0x34 and m_owner from other, resets m_distance to 0 and
+    /* Copies motion, field_0x28, m_cullingGroup and m_owner from other, resets m_distance to 0 and
      * registers with the bullet list (USA (GUPE8P) 0x800523A4). */
     BulletBase(const BulletBase &other);
     virtual ~BulletBase();
@@ -69,8 +70,8 @@ class BulletBase {
     /* 0x04 */ Weapon::Bullet::BulletPosition m_motion;
     /* 0x28 */ int field_0x28;
     /* 0x2C */ boost::weak_ptr<CharInfo> m_owner;
-    /* Passed as the first argument of fn_8005AFE4 by Weapon::Bullet::ChaosSpear::ChaosSpear. */
-    /* 0x34 */ int field_0x34;
+    /* What the bullet's tests pass as their culling group. */
+    /* 0x34 */ int m_cullingGroup;
     /* Weapon::Bullet::ChaosSpear::ChaosSpear adds the length of each step to it. */
     /* 0x38 */ float m_distance;
 };

@@ -334,7 +334,7 @@ BombBlast::BombBlast(Task *parent, const Vector3 *position) : Task(parent) {
     m_position = *position;
 
     boost::shared_ptr<CharaColliBase> probe = CharaColliManagerSingleton::Instance()->CreateSphere(
-        m_position, 1.0f, 0x40000, 0xF, 0, g_noOwner, g_zeroVector);
+        m_position, 1.0f, 0x40000, CULLING_GROUP_EXPLOSION, 0, g_noOwner, g_zeroVector);
 
     m_charCollision = CreateGadgetCharCollision(probe);
 

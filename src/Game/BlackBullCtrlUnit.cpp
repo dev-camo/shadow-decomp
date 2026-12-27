@@ -456,7 +456,8 @@ BlackBullCtrlUnit_FireBall::BlackBullCtrlUnit_FireBall(BlackBullVarParam *param,
     }
 
     CharaColliManager *manager = CharaColliManagerSingleton::Instance();
-    m_probe = manager->CreateSphere(m_position, m_radius, 0, 4, 0, g_noOwner, g_zeroVector);
+    m_probe = manager->CreateSphere(m_position, m_radius, 0, CULLING_GROUP_BOSS, 0, g_noOwner,
+                                    g_zeroVector);
     if (m_probe) {
         m_probe->SetField0x2C(1);
         boost::weak_ptr<CharaColliAttack> attackWeak(manager->CreateAttack(m_probe));
@@ -492,7 +493,8 @@ bool BlackBullCtrlUnit_FireBall::Update(float arg) {
     m_position += m_velocity * arg;
 
     Line segment(previous, m_position);
-    CollisionResultList *hits = ProbeWorldSingleton::Instance()->fn_80021FE4(&segment, 1, 6, 0, 0);
+    CollisionResultList *hits =
+        ProbeWorldSingleton::Instance()->fn_80021FE4(&segment, 1, CULLING_GROUP_ENEMY_ATTACK, 0, 0);
     if (hits != 0) {
         m_position = hits->GetFirst()->GetHit()->GetPoint();
         landed = true;
@@ -591,8 +593,8 @@ bool BlackBullCtrlUnit_FireExplosion::Update(float arg) {
         CharaColliManager *manager = CharaColliManagerSingleton::Instance();
         AudioManager::Instance()->Play(0x7B39, &m_blackBullParam->field_0x150, 0,
                                        SE_OPTION_POSITION);
-        m_probe = manager->CreateSphere(m_blackBullParam->field_0x150, 10.0f, 0, 4, 0, g_noOwner,
-                                        g_zeroVector);
+        m_probe = manager->CreateSphere(m_blackBullParam->field_0x150, 10.0f, 0, CULLING_GROUP_BOSS,
+                                        0, g_noOwner, g_zeroVector);
         if (m_probe) {
             m_probe->SetField0x2C(1);
             boost::weak_ptr<CharaColliAttack> attackWeak(manager->CreateAttack(m_probe));
@@ -673,8 +675,8 @@ bool BlackBullCtrlUnit_WaveRingFire::Update(float arg) {
         CharaColliManager *manager = CharaColliManagerSingleton::Instance();
         AudioManager::Instance()->Play(0x7B39, &m_blackBullParam->field_0x150, 0,
                                        SE_OPTION_POSITION);
-        m_probe = manager->CreateSphere(m_blackBullParam->field_0x150, 10.0f, 0, 4, 0, g_noOwner,
-                                        g_zeroVector);
+        m_probe = manager->CreateSphere(m_blackBullParam->field_0x150, 10.0f, 0, CULLING_GROUP_BOSS,
+                                        0, g_noOwner, g_zeroVector);
         if (m_probe) {
             m_probe->SetField0x2C(1);
             boost::weak_ptr<CharaColliAttack> attackWeak(manager->CreateAttack(m_probe));
@@ -780,8 +782,8 @@ bool BlackBullCtrlUnit_WallFire::Update(float arg) {
         if (std::fabs(local.y) < m_blackBullParam->m_params.field_0x48 &&
             local.z < m_blackBullParam->m_params.field_0x4C - 60.0f && local.z > -60.0f) {
             CharaColliManager *manager = CharaColliManagerSingleton::Instance();
-            m_probe = manager->CreateSphere(m_blackBullParam->field_0x150, 10.0f, 0, 4, 0,
-                                            g_noOwner, g_zeroVector);
+            m_probe = manager->CreateSphere(m_blackBullParam->field_0x150, 10.0f, 0,
+                                            CULLING_GROUP_BOSS, 0, g_noOwner, g_zeroVector);
             AudioManager::Instance()->Play(0x7B39, &m_blackBullParam->field_0x150, 0,
                                            SE_OPTION_POSITION);
             if (m_probe) {

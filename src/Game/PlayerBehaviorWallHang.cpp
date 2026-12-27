@@ -199,7 +199,7 @@ bool WallHang::IsWallBeside() {
     Line seg;
     seg.start = m_player->m_position;
     seg.end = m_player->m_position - m_wallNormal * (s_wallCheckOffset + m_player->GetRadius());
-    return !(GetHitDistance(m_player, seg, 0, 0x1A93, 0x40000, 2) < 0.0f);
+    return !(GetHitDistance(m_player, seg, 0, 0x1A93, 0x40000, CULLING_GROUP_PLAYER) < 0.0f);
 }
 
 void WallHang::OnCollision(CollisionEventArgs &event) {

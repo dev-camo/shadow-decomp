@@ -41,7 +41,7 @@ extern "C" bool fn_8005B5A0(const UnkProbeFilterRecord *record) {
     return true;
 }
 
-extern "C" UnkResult_80051B58 fn_8005B490(const UnkParams_80051D10 &params, int arg0) {
+extern "C" UnkResult_80051B58 fn_8005B490(const UnkParams_80051D10 &params, int group) {
     if (params.m_owner.expired()) {
         return UnkResult_80051B58(false);
     }
@@ -50,10 +50,10 @@ extern "C" UnkResult_80051B58 fn_8005B490(const UnkParams_80051D10 &params, int 
     Vector3 dir = params.field_0x1C.Normalized();
     float dist = Dot(params.field_0x10 - owner->m_position, dir);
     Vector3 start = params.field_0x10 - dir * dist;
-    return fn_8005B2F0(arg0, &start, &params.field_0x10, params.m_owner.lock()->GetUserID());
+    return fn_8005B2F0(group, &start, &params.field_0x10, params.m_owner.lock()->GetUserID());
 }
 
-extern "C" UnkResult_80051B58 fn_8005B2F0(int arg0, const Vector3 *start, const Vector3 *end,
+extern "C" UnkResult_80051B58 fn_8005B2F0(int group, const Vector3 *start, const Vector3 *end,
                                           int userID) {
     Line segment(*start, *end);
     /* The original emits both stores (USA (GUPE8P) 0x8005B334); MWCC keeps the first store because
@@ -61,7 +61,7 @@ extern "C" UnkResult_80051B58 fn_8005B2F0(int arg0, const Vector3 *start, const 
     int context = -1;
     context = userID;
     CollisionResultList *hits = ProbeWorldSingleton::Instance()->fn_80021FE4(
-        &segment, 3, arg0, fn_8005B5A0, reinterpret_cast<std::intptr_t>(&context));
+        &segment, 3, group, fn_8005B5A0, reinterpret_cast<std::intptr_t>(&context));
     if (hits != 0) {
         UnkResult_80051B58 result(false);
         for (UnkProbeIterator_80027374 it(hits->Begin()); it != hits->End(); it++) {
@@ -91,7 +91,7 @@ extern "C" UnkResult_80051B58 fn_8005B2F0(int arg0, const Vector3 *start, const 
     return UnkResult_80051B58(false);
 }
 
-extern "C" UnkResult_80051B58 fn_8005B1F8(const UnkParams_80051D10 &params, int arg0,
+extern "C" UnkResult_80051B58 fn_8005B1F8(const UnkParams_80051D10 &params, int group,
                                           const boost::shared_ptr<CharaColliAttack> &attack) {
     if (params.m_owner.expired()) {
         return UnkResult_80051B58(false);
@@ -101,10 +101,10 @@ extern "C" UnkResult_80051B58 fn_8005B1F8(const UnkParams_80051D10 &params, int 
     Vector3 dir = params.field_0x1C.Normalized();
     float dist = Dot(params.field_0x10 - owner->m_position, dir);
     Vector3 start = params.field_0x10 - dir * dist;
-    return fn_8005AFE4(arg0, &start, &params.field_0x10, attack);
+    return fn_8005AFE4(group, &start, &params.field_0x10, attack);
 }
 
-extern "C" UnkResult_80051B58 fn_8005AFE4(int arg0, const Vector3 *start, const Vector3 *end,
+extern "C" UnkResult_80051B58 fn_8005AFE4(int group, const Vector3 *start, const Vector3 *end,
                                           const boost::shared_ptr<CharaColliAttack> &attack) {
     Line segment(*start, *end);
     int context = -1;
@@ -112,7 +112,7 @@ extern "C" UnkResult_80051B58 fn_8005AFE4(int arg0, const Vector3 *start, const 
         context = attack->m_owner.lock()->GetUserID();
     }
     CollisionResultList *hits = ProbeWorldSingleton::Instance()->fn_80021FE4(
-        &segment, 3, arg0, fn_8005B5A0, reinterpret_cast<std::intptr_t>(&context));
+        &segment, 3, group, fn_8005B5A0, reinterpret_cast<std::intptr_t>(&context));
     if (hits != 0) {
         UnkResult_80051B58 result(false);
         for (UnkProbeIterator_80027374 it(hits->Begin()); it != hits->End(); it++) {
@@ -142,7 +142,7 @@ extern "C" UnkResult_80051B58 fn_8005AFE4(int arg0, const Vector3 *start, const 
     return UnkResult_80051B58(false);
 }
 
-extern "C" UnkResult_80051B58 fn_8005A9D0(int arg0, const Vector3 *start, const Vector3 *end,
+extern "C" UnkResult_80051B58 fn_8005A9D0(int group, const Vector3 *start, const Vector3 *end,
                                           const boost::shared_ptr<CharaColliAttack> &attack,
                                           bool stopAtHit) {
     Line segment(*start, *end);
@@ -152,7 +152,7 @@ extern "C" UnkResult_80051B58 fn_8005A9D0(int arg0, const Vector3 *start, const 
     }
     UnkWorld_80020D40 *probeWorld = ProbeWorldSingleton::Instance();
     CharaColliManager *manager = CharaColliManagerSingleton::Instance();
-    CollisionResultList *hits = probeWorld->fn_80021FE4(&segment, 3, arg0, fn_8005B5A0,
+    CollisionResultList *hits = probeWorld->fn_80021FE4(&segment, 3, group, fn_8005B5A0,
                                                         reinterpret_cast<std::intptr_t>(&context));
     if (hits != 0) {
         UnkResult_80051B58 result(false);

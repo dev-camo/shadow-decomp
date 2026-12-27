@@ -8,10 +8,10 @@ using namespace SonicteamUSA::System::CharaColli;
 
 /* Requires a live owner: the lock() results are used without a null check (see the header). */
 CharaColliGeneralCharInfo::CharaColliGeneralCharInfo(boost::weak_ptr<CharInfo> owner,
-                                                     const UnkRangeDesc_80037668 *descs, u16 arg0,
-                                                     u16 arg1)
+                                                     const UnkRangeDesc_80037668 *descs, u16 group,
+                                                     u16 id)
     : CharaColliGeneral(descs, owner.lock()->m_position, owner.lock()->m_rotation,
-                        owner.lock()->m_rotateOrder, arg0, arg1, owner) {}
+                        owner.lock()->m_rotateOrder, group, id, owner) {}
 
 /* The same update as CharaColliBodyCharInfo's UnkSlot32, whose comments cover the owner's
  * lifetime and the source forms. */
