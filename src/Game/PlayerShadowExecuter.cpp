@@ -49,8 +49,8 @@ void ShadowExecuter::Update(float) {
  *   unless the status bit Invincible or InvincibleForTime is set or the behaviour is Damage
  *   already. DeadCommand (8) changes to Dead, JumpDashCommand (0x108) to JumpDash.
  *   StartUseWeaponCommand, CancelUseWeaponCommand and EndUseWeaponCommand (0x115 to 0x117) call
- *   slots 8, 9 and 10 of the player's weapon while the status bit HasWeapon is set. All of these
- *   are marked.
+ *   StartUse, CancelUse and EndUse of the player's weapon while the status bit HasWeapon is set.
+ *   All of these are marked.
  * - The command's own function (fn_801D9CFC), with the player.
  *
  * The player must have a behaviour when a DamageCommand comes (unchecked). */
@@ -107,19 +107,19 @@ void ShadowExecuter::OnCommand(CharCommand &command) {
         break;
     case 0x115:
         if (m_player->m_status.Test(PlayerStatus::HasWeapon)) {
-            m_player->m_weapon->UnkSlot8();
+            m_player->m_weapon->StartUse();
         }
         command.m_flags |= CharCommand::FLAG_RECEIVED;
         break;
     case 0x116:
         if (m_player->m_status.Test(PlayerStatus::HasWeapon)) {
-            m_player->m_weapon->UnkSlot9();
+            m_player->m_weapon->CancelUse();
         }
         command.m_flags |= CharCommand::FLAG_RECEIVED;
         break;
     case 0x117:
         if (m_player->m_status.Test(PlayerStatus::HasWeapon)) {
-            m_player->m_weapon->UnkSlot10();
+            m_player->m_weapon->EndUse();
         }
         command.m_flags |= CharCommand::FLAG_RECEIVED;
         break;

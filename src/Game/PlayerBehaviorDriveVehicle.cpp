@@ -83,8 +83,8 @@ void DriveVehicle::Initialize(Type::Id, const InitializeArgs &args) {
         m_player->m_options->GetOption(PlayerOptions::OPTION_EXTERNAL);
     vehicle->fn_801B66F4(shotOwner);
     if (m_player->m_status.Test(PlayerStatus::HasWeapon) &&
-        m_player->m_weapon->UnkSlot6() == Weapon::Type::Stick) {
-        m_player->m_weapon->UnkSlot11();
+        m_player->m_weapon->GetType() == Weapon::Type::Stick) {
+        m_player->m_weapon->CastWeapon();
     }
     m_vehicle = vehicleArgs.m_vehicle;
     m_player->m_vehicle = m_vehicle;

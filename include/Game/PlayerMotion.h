@@ -232,7 +232,7 @@ class PlayerMotion : public Task {
     bool IsAimed();
 
     /* SetLight chooses the light for the models. UpdateLight passes it on, or light 3 while the
-     * weapon fires (PlayerWeaponBase::UnkSlot17). */
+     * weapon fires (Player::WeaponBase::HasFired). */
     void SetLight(int lightNum);
     void UpdateLight();
 

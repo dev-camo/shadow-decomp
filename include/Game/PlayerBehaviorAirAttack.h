@@ -32,7 +32,8 @@ class AirAttack : public Behavior {
     /* False during another AirAttack. */
     virtual bool CanInitialize(Type::Id previousId, const InitializeArgs &args);
     /* Chooses the motion and the mode by the type of the weapon. Starts the weapon
-     * (PlayerWeaponBase::UnkSlot8), unless it is a stick, and the air jet (Effect::StartAirJet). */
+     * (Player::WeaponBase::StartUse), unless it is a stick, and the air jet
+     * (Effect::StartAirJet). */
     virtual void Initialize(Type::Id previousId, const InitializeArgs &args);
     virtual void Finalize(Type::Id nextId);
     /* Marks the commands of the attack button (StartAttack, 0x102, and EndAttack, 0x103) as

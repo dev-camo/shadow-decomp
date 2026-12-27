@@ -349,18 +349,16 @@ class TouchHangCommand : public PlayerCommand {
 CHECK_SIZEOF(TouchHangCommand, 0x28);
 
 /* The command that the SET_WEAPON gadget sends to the character that takes its weapon (id 0x11A).
- * The constructor passes 0x11A and the priority to the base constructor and stores the weapon kind
- * and arg1 (the weapon item's word at 0xC, meaning unknown). It is defined in the class: its only
- * copy (0x8011F478) follows Arms::OnCommand in the SET_WEAPON gadget's file, its only caller. The
- * destructor and the vtable are elsewhere. */
+ * It is defined in the class: the constructor's only copy (0x8011F478) follows Arms::OnCommand in
+ * the SET_WEAPON gadget's file, its only caller. The destructor and the vtable are elsewhere. */
 class AddWeaponCommand : public PlayerCommand {
   public:
-    AddWeaponCommand(Weapon::Kind::Id weaponKind, int arg1, int priority)
-        : PlayerCommand(0x11A, priority), m_weaponKind(weaponKind), field_0x18(arg1) {}
+    AddWeaponCommand(Weapon::Kind::Id weaponKind, int ammo, int priority)
+        : PlayerCommand(0x11A, priority), m_weaponKind(weaponKind), m_ammo(ammo) {}
     virtual void fn_801D9CFC(boost::weak_ptr<CharInfo> receiver); /* 0x8009B70C */
 
     /* 0x14 */ Weapon::Kind::Id m_weaponKind;
-    /* 0x18 */ int field_0x18;
+    /* 0x18 */ int m_ammo; /* negative: the kind's default amount */
 };
 CHECK_SIZEOF(AddWeaponCommand, 0x1C);
 

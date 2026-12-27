@@ -25,7 +25,7 @@ bool PickupWeapon::CanInitialize(Type::Id previousId, const InitializeArgs &args
     if (previousId == Type::PickupWeapon) {
         return false;
     }
-    if (pickupArgs->m_item.expired() && m_player->m_weapon->UnkSlot5() == Weapon::Kind::None) {
+    if (pickupArgs->m_item.expired() && m_player->m_weapon->GetKind() == Weapon::Kind::None) {
         return false;
     }
     return true;
@@ -43,7 +43,7 @@ void PickupWeapon::Initialize(Type::Id, const InitializeArgs &args) {
         if (m_player->m_status.Test(PlayerStatus::HasWeapon)) {
             m_player->m_motion->SetMotion(PlayerMotion::STATE_PICKUP_WEAPON, 0.0f);
             m_player->m_motion->SetAiming(false);
-            m_player->m_weapon->UnkSlot11();
+            m_player->m_weapon->CastWeapon();
             m_mode = MODE_PICKUP;
         } else {
             m_player->m_motion->SetMotion(PlayerMotion::STATE_PICKUP_WEAPON, 0.0f);
@@ -72,11 +72,11 @@ void PickupWeapon::Update(float) {
             m_mode = MODE_END;
             break;
         case MODE_CAST:
-            m_player->m_weapon->UnkSlot11();
+            m_player->m_weapon->CastWeapon();
             m_mode = MODE_END;
             break;
         case MODE_CHANGE_CAST:
-            m_player->m_weapon->UnkSlot11();
+            m_player->m_weapon->CastWeapon();
             m_mode = MODE_CHANGE_END;
             break;
         }

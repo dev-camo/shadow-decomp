@@ -39,12 +39,11 @@ ControlLockon::~ControlLockon() {
 }
 
 /* Steps the lock-on sequence (behaviour from the bytes; WeaponLockonBase method names are
- * inferred):
- * state 0 waits out the cooldown and then for FLAG_TRIGGER; state 1 waits for the player's motion
- * and starts locking on; state 2 stops locking on once the lock count reaches the ammunition left;
- * state 3 cancels on FLAG_CANCEL, or fires when the trigger is released; state 4 waits until the
- * weapon is done; state 100 returns to state 0. Shots fired cost ammunition and set FLAG_FIRED; an
- * owner left without ammunition gets its slot 11 call. */
+ * inferred): state 0 waits out the cooldown and then for FLAG_TRIGGER; state 1 waits for the
+ * player's motion and starts locking on; state 2 stops locking on once the lock count reaches the
+ * ammunition left; state 3 cancels on FLAG_CANCEL, or fires when the trigger is released; state 4
+ * waits until the weapon is done; state 100 returns to state 0. Shots fired cost ammunition and set
+ * FLAG_FIRED; without ammunition the player drops the weapon. */
 void ControlLockon::Update(float dt) {
     PlayerStageStatus *playerStatus =
         StageStatus::Instance()->GetPlayer(m_owner->m_owner->GetUserID());
@@ -103,7 +102,7 @@ void ControlLockon::Update(float dt) {
     }
 
     if (!m_owner->HasAmmo()) {
-        m_owner->UnkSlot11();
+        m_owner->CastWeapon();
     }
 }
 

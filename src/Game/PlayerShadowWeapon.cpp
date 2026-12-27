@@ -2,9 +2,9 @@
  * @unnamed@PlayerShadowWeaponGun_cpp@ and the like).
  *
  * The held weapon's kind and type are read through the accessors GetKind and GetType where the
- * original calls operator-> or GetKind's copy out of line, and in fn_800ADDD8, whose registers need
- * the enum that GetKind returns. Elsewhere the original reads them without a call; there this file
- * uses GetKind or the plain member. */
+ * original calls operator-> or GetKind's copy out of line, and in the AddWeapon that takes a
+ * weapon, whose registers need the enum that GetKind returns. Elsewhere the original reads them
+ * without a call; there this file uses GetKind or the plain member. */
 #include "Game/PlayerShadowWeapon.h"
 #include "Game/PlayerShadow.h"
 #include "Game/Player.h"
@@ -59,12 +59,12 @@ void ShadowWeapon::Update(float) {
         }
     }
 
-    if (m_weapon && UnkSlot17()) {
+    if (m_weapon && HasFired()) {
         Vector3 kick(RotateY(s_maxRecoil, m_owner->m_target->GetSideAngle()));
         m_recoil += kick * m_weapon->GetShootReaction();
         m_recoil += kick * Weapon::GetShootReaction(m_weapon->GetKind());
 
-        int vibration = Weapon::GetVibrationKind(UnkSlot5());
+        int vibration = Weapon::GetVibrationKind(GetKind());
         if (vibration != -1 && m_owner->GetUserID() != -1) {
             fn_8034DF48(vibration, m_owner->GetUserID());
         }
@@ -78,7 +78,7 @@ void ShadowWeapon::Update(float) {
     m_recoil *= 0.859375f;
 }
 
-void ShadowWeapon::UnkSlot2(Weapon::Kind::Id kind, int ammo) {
+void ShadowWeapon::AddWeapon(Weapon::Kind::Id kind, int ammo) {
     const unsigned short sound = Weapon::GetPickupSound(kind);
     if (sound != 0xFFFF) {
         AudioManager::Instance()->Play(sound, 0, 0);
@@ -97,7 +97,7 @@ void ShadowWeapon::UnkSlot2(Weapon::Kind::Id kind, int ammo) {
     CreateWeapon(kind, ammo);
 }
 
-void ShadowWeapon::fn_800ADDD8(const boost::shared_ptr<Weapon::WeaponBase> &weapon, int ammo) {
+void ShadowWeapon::AddWeapon(const boost::shared_ptr<Weapon::WeaponBase> &weapon, int ammo) {
     Weapon::Kind::Id kind = weapon->GetKind();
     if (m_weapon) {
         if (kind == m_weapon->GetKind()) {
@@ -112,49 +112,49 @@ void ShadowWeapon::fn_800ADDD8(const boost::shared_ptr<Weapon::WeaponBase> &weap
     SetWeapon(weapon, ammo);
 }
 
-boost::shared_ptr<Weapon::WeaponBase> ShadowWeapon::fn_800813B8() {
+boost::shared_ptr<Weapon::WeaponBase> ShadowWeapon::GetWeapon() {
     return m_weapon;
 }
 
-Weapon::Kind::Id ShadowWeapon::UnkSlot5() {
+Weapon::Kind::Id ShadowWeapon::GetKind() {
     if (m_weapon) {
         return m_weapon->GetKind();
     }
     return Weapon::Kind::None;
 }
 
-int ShadowWeapon::UnkSlot6() {
+int ShadowWeapon::GetType() {
     if (m_weapon) {
         return m_weapon->GetType();
     }
     return 0;
 }
 
-float ShadowWeapon::UnkSlot7() {
+float ShadowWeapon::GetRange() {
     if (m_weapon) {
         return m_weapon->GetRange();
     }
     return 0.0f;
 }
 
-void ShadowWeapon::UnkSlot8() {
+void ShadowWeapon::StartUse() {
     m_flags.Set(FLAG_TRIGGER);
     m_flags.Reset(FLAG_CANCEL);
     m_owner->m_status.Set(PlayerStatus::UseWeapon);
 }
 
-void ShadowWeapon::UnkSlot9() {
+void ShadowWeapon::CancelUse() {
     m_flags.Set(FLAG_CANCEL);
     m_flags.Reset(FLAG_TRIGGER);
     m_owner->m_status.Reset(PlayerStatus::UseWeapon);
 }
 
-void ShadowWeapon::UnkSlot10() {
+void ShadowWeapon::EndUse() {
     m_flags.Reset(FLAG_TRIGGER);
     m_owner->m_status.Reset(PlayerStatus::UseWeapon);
 }
 
-void ShadowWeapon::UnkSlot11() {
+void ShadowWeapon::CastWeapon() {
     if (!m_owner->m_status.Test(PlayerStatus::WeaponLocked)) {
         m_flags.Reset(FLAG_TRIGGER);
         m_owner->m_status.Reset(PlayerStatus::UseWeapon);
@@ -162,37 +162,37 @@ void ShadowWeapon::UnkSlot11() {
     }
 }
 
-void ShadowWeapon::UnkSlot12() {
+void ShadowWeapon::RemoveWeapon() {
     m_flags.Reset(FLAG_TRIGGER);
     m_owner->m_status.Reset(PlayerStatus::UseWeapon);
     ReleaseWeapon();
 }
 
-void ShadowWeapon::UnkSlot13() {
+void ShadowWeapon::Hide() {
     if (m_weapon) {
         m_weapon->Hide();
     }
 }
 
-void ShadowWeapon::UnkSlot14() {
+void ShadowWeapon::Show() {
     if (m_weapon) {
         m_weapon->Show();
     }
 }
 
-bool ShadowWeapon::UnkSlot15() {
+bool ShadowWeapon::CanAddAmmo() {
     return true;
 }
 
-bool ShadowWeapon::UnkSlot16() {
+bool ShadowWeapon::IsAttacking() {
     return m_flags.Test(FLAG_ATTACKING);
 }
 
-bool ShadowWeapon::UnkSlot17() {
+bool ShadowWeapon::HasFired() {
     return m_flags.Test(FLAG_FIRED);
 }
 
-bool ShadowWeapon::UnkSlot18() {
+bool ShadowWeapon::HasMeleeHit() {
     return m_flags.Test(FLAG_MELEE_HIT);
 }
 
@@ -337,7 +337,7 @@ void ShadowWeapon::SetWeapon(const boost::shared_ptr<Weapon::WeaponBase> &weapon
             }
         }
         if (m_owner->IsHidden()) {
-            UnkSlot13();
+            Hide();
         }
     }
 }

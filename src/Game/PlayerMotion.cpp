@@ -161,7 +161,7 @@ void PlayerMotion::SetLight(int lightNum) {
 }
 
 void PlayerMotion::UpdateLight() {
-    if (m_owner->m_weapon != 0 && m_owner->m_weapon->UnkSlot17()) {
+    if (m_owner->m_weapon != 0 && m_owner->m_weapon->HasFired()) {
         m_materialParam.lightNum = 3;
     } else {
         m_materialParam.lightNum = m_lightNum;
@@ -286,11 +286,11 @@ void PlayerMotion::DispatchMotionEvents() {
         }
     }
     if (m_owner->m_status.Test(PlayerStatus::HasWeapon) &&
-        m_owner->m_weapon->UnkSlot6() == Weapon::Type::Stick) {
+        m_owner->m_weapon->GetType() == Weapon::Type::Stick) {
         if (weaponAttack) {
-            m_owner->m_weapon->UnkSlot8();
+            m_owner->m_weapon->StartUse();
         } else {
-            m_owner->m_weapon->UnkSlot10();
+            m_owner->m_weapon->EndUse();
         }
     }
     for (int i = 0; i < 16; ++i) {

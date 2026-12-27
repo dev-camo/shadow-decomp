@@ -106,7 +106,7 @@ void ControlCannon::Update(float dt) {
 
     m_owner->AddAmmo(-m_weapon->GetFiredCount());
     if (!m_owner->HasAmmo()) {
-        m_owner->UnkSlot11();
+        m_owner->CastWeapon();
     } else {
         UpdateAimEffect();
     }
