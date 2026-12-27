@@ -2,7 +2,7 @@
  * (classes described in Game/CityBombSmall.h). File name inferred from the class. Definitions are
  * in reverse address order (deferred inlining emits functions last-defined first).
  *
- * The command handler and the attack callback are boost::function objects built with
+ * The command handler and the damage callback are boost::function objects built with
  * boost::bind(&CityBombSmall::Method, this, _1); their managers, invokers and copy functions come
  * from the boost headers. */
 #include "Game/CityBombSmall.h"
@@ -78,7 +78,7 @@ CityBombSmall::CityBombSmall(Task *parent, SetAdapter *owner)
 
         if (attack.get() != 0) {
             attack->SetDamageCallback(
-                1, AttackCallback(boost::bind(&CityBombSmall::OnAttack, this, _1)));
+                1, AttackCallback(boost::bind(&CityBombSmall::OnDamage, this, _1)));
         }
     }
 
@@ -286,7 +286,7 @@ void CityBombSmall::OnCommand(CharCommand &command) {
     command.m_flags |= CharCommand::FLAG_RECEIVED;
 }
 
-void CityBombSmall::OnAttack(AttackCallbackParam &param) {
+void CityBombSmall::OnDamage(AttackCallbackParam &param) {
     param.m_result = ATTACK_RESULT_BLOCKED;
     if (m_state == STATE_WAITING) {
         param.m_result = ATTACK_RESULT_DAMAGED;

@@ -80,7 +80,7 @@ PoisonGas::PoisonGas(Task *parent, SetAdapter *owner)
         if (boost::shared_ptr<CharaColliAttack> attack = attackWeak.lock()) {
             attack->m_attackEnabled = false;
             attack->m_damageEnabled = true;
-            attack->m_damageCallback = AttackCallback(boost::bind(&PoisonGas::OnAttack, this, _1));
+            attack->m_damageCallback = AttackCallback(boost::bind(&PoisonGas::OnDamage, this, _1));
         }
     }
 
@@ -159,7 +159,7 @@ void PoisonGas::OnCommand(CharCommand &command) {
     }
 }
 
-void PoisonGas::OnAttack(AttackCallbackParam &param) {
+void PoisonGas::OnDamage(AttackCallbackParam &param) {
     param.m_result = ATTACK_RESULT_BLOCKED;
 
     if (m_state == 1) {
@@ -167,7 +167,7 @@ void PoisonGas::OnAttack(AttackCallbackParam &param) {
             if ((attack->m_kindFlags & ATTACK_KIND_CHAOS_BLAST) == 0) {
                 /* Matching workaround: the result is stored again although it was stored on entry,
                  * because the original's bytes contain this second store (USA (GUPE8P) 0x80110894);
-                 * without it OnAttack is 44 words instead of 46. Revisit if the original form of
+                 * without it OnDamage is 44 words instead of 46. Revisit if the original form of
                  * this test is found. */
                 param.m_result = ATTACK_RESULT_BLOCKED;
                 return;

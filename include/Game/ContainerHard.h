@@ -28,7 +28,7 @@ namespace Container {
  * these differences (behaviour inferred from the code):
  * - Its model comes from the resource 0xCB.
  * - GetScoreId returns the rows of the hard containers.
- * - OnAttack blocks body blows, jumps and dashes, where ContainerNormal blocks only jumps.
+ * - OnDamage blocks body blows, jumps and dashes, where ContainerNormal blocks only jumps.
  * - Initialize does not copy the owner's parameters; only ResetFromOwner does.
  * - Of a PickupCommand's data it keeps only the picker; it does not record the command's vectors
  *   and float.
@@ -55,7 +55,7 @@ class ContainerHard : public GadgetPickup::PickupBase {
         STATE_FLYING = 5,
         /* Entered by a VacuumCommand; each update sets FLAG_DONE. */
         STATE_VACUUMED = 6,
-        /* Entered by OnAttack and by UpdateMotion's sweep test. */
+        /* Entered by OnDamage and by UpdateMotion's sweep test. */
         STATE_BROKEN = 7
     };
 
@@ -122,9 +122,9 @@ class ContainerHard : public GadgetPickup::PickupBase {
     void SpawnContents();
     /* As ContainerNormal::UpdateMotion. */
     void UpdateMotion(float dt);
-    /* The damage callback of the model; as ContainerNormal::OnAttack, except that it blocks body
+    /* The damage callback of the model; as ContainerNormal::OnDamage, except that it blocks body
      * blows and dashes too, not only jumps. */
-    void OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
+    void OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* As ContainerNormal::SpawnDebris. */
     void SpawnDebris();
     /* As ContainerNormal::UpdateHeldPosition. */
@@ -148,7 +148,7 @@ class ContainerHard : public GadgetPickup::PickupBase {
     /* 0x94 */ s32 m_state;      /* a State */
     /* 0x98 */ ContainerParams m_params;
     /* 0xA4 */ boost::weak_ptr<CharInfo> m_picker;  /* from the PickupCommand */
-    /* 0xAC */ boost::weak_ptr<CharInfo> m_breaker; /* from OnAttack or a ThrowCommand */
+    /* 0xAC */ boost::weak_ptr<CharInfo> m_breaker; /* from OnDamage or a ThrowCommand */
     /* 0xB4 */ float field_0xB4;   /* -320 after a throw or cast; scales field_0xB8 */
     /* 0xB8 */ Vector3 field_0xB8; /* the vector of the last of those commands */
     /* 0xC4 */ Vector3 m_previousPosition;
@@ -158,8 +158,8 @@ class ContainerHard : public GadgetPickup::PickupBase {
 
   private:
     /* Reconstruction safeguard: Initialize binds OnCommand and OnSetGrabPosition, and LoadModel
-     * binds OnAttack, to this object (in m_charInfo's handlers and the model's attack object), so
-     * a member-wise copy would share m_charInfo and m_model with handlers that still call the
+     * binds OnDamage, to this object (in m_charInfo's handlers and the model's attack object), so a
+     * member-wise copy would share m_charInfo and m_model with handlers that still call the
      * original. Declared and not defined. */
     ContainerHard(const ContainerHard &);
     ContainerHard &operator=(const ContainerHard &);

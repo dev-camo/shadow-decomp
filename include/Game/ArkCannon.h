@@ -43,7 +43,7 @@ class ArkCannon : public Gadget {
     /* Copies the owner's position, rotation and parameters, turns the range into game units and
      * resets the health, the timers and the shot count (name inferred). */
     void InitFromOwner(SetAdapter *owner);
-    /* Selects the model of the type and registers OnAttack with its attack object (name
+    /* Selects the model of the type and registers OnDamage with its attack object (name
      * inferred). */
     void SetupModel();
     /* Places the model and the objects at the character info's position and rotation (name
@@ -60,7 +60,7 @@ class ArkCannon : public Gadget {
     /* Enters state and does its set-up (name inferred). */
     void SetState(int state);
     /* The attack object's callback (name inferred). */
-    void OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
+    void OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
 
     static const char *s_name;
 

@@ -1,10 +1,10 @@
 /* The ESCAPE_PLANE gadget (classes described in Game/EscapePlane.h): EscapePlane::SetEscapePlane
- * and the functions that create and destroy it together with its
- * EscapePlaneController::Controller. File name inferred from the namespace. Definitions are in
- * reverse address order (deferred inlining emits functions last-defined first).
+ * and the functions that create and destroy it together with its EscapePlaneController::Controller.
+ * File name inferred from the namespace. Definitions are in reverse address order (deferred
+ * inlining emits functions last-defined first).
  *
  * The attack object's callback is a boost::function object built with
- * boost::bind(&SetEscapePlane::OnAttack, this, _1); its manager, invoker and copy functions come
+ * boost::bind(&SetEscapePlane::OnDamage, this, _1); its manager, invoker and copy functions come
  * from the boost headers. */
 #include "Game/EscapePlane.h"
 #include "Game/CharInfo.h"
@@ -70,7 +70,7 @@ void SetEscapePlane::Initialize() {
     if (boost::shared_ptr<CharaColliAttack> attack = attackRef.lock()) {
         attack->m_attackEnabled = false;
         attack->m_damageEnabled = true;
-        attack->m_damageCallback = AttackCallback(boost::bind(&SetEscapePlane::OnAttack, this, _1));
+        attack->m_damageCallback = AttackCallback(boost::bind(&SetEscapePlane::OnDamage, this, _1));
     }
 
     FindFrames();
@@ -244,7 +244,7 @@ void SetEscapePlane::UnkSlot8() {
     }
 }
 
-void SetEscapePlane::OnAttack(AttackCallbackParam &param) {
+void SetEscapePlane::OnDamage(AttackCallbackParam &param) {
     param.m_result = ATTACK_RESULT_BLOCKED;
 
     if (m_hitTimer > 0.0f) {

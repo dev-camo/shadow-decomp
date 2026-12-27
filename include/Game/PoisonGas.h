@@ -19,11 +19,11 @@ namespace PoisonGas {
  * without a model. It starts effect 0x8B at the owner's position and keeps a sphere probe of radius
  * 10 there with a GadgetCharCollision, and a Target. The constructor also asks CreateAttack for an
  * attack object on the probe; only when the returned weak pointer locks does it switch its attack
- * off (m_attackEnabled), open it to attacks (m_damageEnabled) and install OnAttack as its damage
+ * off (m_attackEnabled), open it to attacks (m_damageEnabled) and install OnDamage as its damage
  * callback. Each update first updates m_charCollision, whose collision callback (OnCollision) can
  * move the gadget to state 2, and then acts on the state: state 0 becomes waiting (state 1); in
  * state 2 it starts effect 0x29F at its position and finishes. A waiting gadget also moves to state
- * 2 on command id 0x14 (OnCommand) or a Chaos Blast (OnAttack). Behaviour inferred; method names
+ * 2 on command id 0x14 (OnCommand) or a Chaos Blast (OnDamage). Behaviour inferred; method names
  * marked "(name inferred)" are not original. */
 class PoisonGas : public Gadget {
   public:
@@ -53,7 +53,7 @@ class PoisonGas : public Gadget {
     void OnCommand(CharCommand &command);
     /* The damage callback (name inferred). A Chaos Blast moves the waiting gadget to state 2 and
      * gets ATTACK_RESULT_DESTROYED. Every other attack is blocked. */
-    void OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
+    void OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
 
     static const char *s_name;
 

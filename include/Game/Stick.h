@@ -27,7 +27,7 @@ CHECK_SIZEOF(StickParams, 0x8);
 
 /* Stick::Stick (class name from RTTI; the gadget's descriptor is "STICK"): an object of STICK.BIN
  * that shows the model its crash info names; without a crash info for its "model" parameter the
- * constructor calls Gadget::Deactivate and sets Task flag 0x01 instead. An attack that OnAttack
+ * constructor calls Gadget::Deactivate and sets Task flag 0x01 instead. An attack that OnDamage
  * accepts in STATE_INTACT breaks it: at the next update it starts the crash effect and switches to
  * the wreck model when the crash info names one; otherwise it releases the model, calls
  * Gadget::Deactivate and enters STATE_NO_MODEL. Either way m_timer becomes 0.5. m_timer counts down
@@ -61,7 +61,7 @@ class Stick : public Gadget {
      * jump, or whose attack object no longer exists, breaks the stick: the attacker, when there is
      * one, gets SCORE_STAGE_BREAK_OBJ, the result is ATTACK_RESULT_DESTROYED and the state becomes
      * STATE_HIT. Every other attack is blocked. */
-    void OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
+    void OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* Starts the crash effect (SetEffectCrash3D_R) with the clump of the crash part and plays the
      * crash sound, both at the stick's position plus the offset in their record (name inferred). */
     void StartCrashEffect();

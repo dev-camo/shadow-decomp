@@ -2,9 +2,8 @@
  * inferred from the class. Definitions are in reverse address order (deferred inlining emits
  * functions last-defined first).
  *
- * The attack callback is a boost::function object built with
- * boost::bind(&CityGadget::OnAttack, this, _1); its manager, invoker and copy functions come from
- * the boost headers. */
+ * The damage callback is a boost::function object built with boost::bind(&CityGadget::OnDamage,
+ * this, _1); its manager, invoker and copy functions come from the boost headers. */
 #include "Game/CityGadget.h"
 #include "Game/AttackKind.h"
 #include "Game/CharInfo.h"
@@ -153,7 +152,7 @@ void CityGadget::SetupModel() {
 
         if (attack.get() != 0) {
             attack->SetDamageCallback(1,
-                                      AttackCallback(boost::bind(&CityGadget::OnAttack, this, _1)));
+                                      AttackCallback(boost::bind(&CityGadget::OnDamage, this, _1)));
         }
         break;
     }
@@ -192,7 +191,7 @@ void CityGadget::ApplyScale() {
     }
 }
 
-void CityGadget::OnAttack(AttackCallbackParam &param) {
+void CityGadget::OnDamage(AttackCallbackParam &param) {
     param.m_result = ATTACK_RESULT_BLOCKED;
     if (m_data->m_state == CityGadgetState::STATE_INTACT) {
         boost::shared_ptr<CharaColliAttack> attack(param.m_attacker.lock());

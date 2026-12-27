@@ -2,9 +2,8 @@
  * "TARGETSWITCH"). File name inferred from the class. Definitions are in reverse address order
  * (deferred inlining emits functions last-defined first).
  *
- * The attack callback is a boost::function object built with
- * boost::bind(&TargetSwitch::OnAttack, this, _1); its manager, invoker and copy functions come from
- * the boost headers. */
+ * The damage callback is a boost::function object built with boost::bind(&TargetSwitch::OnDamage,
+ * this, _1); its manager, invoker and copy functions come from the boost headers. */
 #include "Game/TargetSwitch.h"
 #include "Game/AngleConversion.h"
 #include "Game/CharInfo.h"
@@ -38,7 +37,7 @@ TargetSwitch::TargetSwitch(Task *parent, SetAdapter *owner) : Gadget(parent, own
     if (boost::shared_ptr<CharaColliAttack> attack = weakAttack.lock()) {
         attack->m_attackEnabled = false;
         attack->m_damageEnabled = true;
-        attack->m_damageCallback = AttackCallback(boost::bind(&TargetSwitch::OnAttack, this, _1));
+        attack->m_damageCallback = AttackCallback(boost::bind(&TargetSwitch::OnDamage, this, _1));
     }
 
     m_model->SetupMotion("mtn");
@@ -175,7 +174,7 @@ void TargetSwitch::UpdatePosition(float angle) {
     m_charInfo->m_position = offset + start;
 }
 
-void TargetSwitch::OnAttack(AttackCallbackParam &param) {
+void TargetSwitch::OnDamage(AttackCallbackParam &param) {
     if (m_state != STATE_DESTROYED) {
         if (boost::shared_ptr<CharaColliAttack> attack = param.m_attacker.lock()) {
             if (attack->m_kindFlags & ATTACK_KIND_JUMP) {

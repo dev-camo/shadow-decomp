@@ -3,7 +3,7 @@
  *
  * The character info's command handler and the model attack object's callback are boost::function
  * objects built with boost::bind(&BreakWall::OnCommand, this, _1) and
- * boost::bind(&BreakWall::OnAttack, this, _1); their managers, invokers and copy functions come
+ * boost::bind(&BreakWall::OnDamage, this, _1); their managers, invokers and copy functions come
  * from the boost headers. */
 #include <cstdio>
 /* TNumEdit.h comes before CharaColliBaseCharInfo.h, in the order their names appear in the unit's
@@ -82,7 +82,7 @@ BreakWall::BreakWall(Task *parent, SetAdapter *owner) : Gadget(parent, owner), m
         if (boost::shared_ptr<CharaColliAttack> attack = weakAttack.lock()) {
             attack->m_attackEnabled = false;
             attack->m_damageEnabled = true;
-            attack->m_damageCallback = AttackCallback(boost::bind(&BreakWall::OnAttack, this, _1));
+            attack->m_damageCallback = AttackCallback(boost::bind(&BreakWall::OnDamage, this, _1));
         }
     }
 
@@ -155,7 +155,7 @@ void BreakWall::ResetFromOwner(SetAdapter *owner) {
         if (boost::shared_ptr<CharaColliAttack> attack = weakAttack.lock()) {
             attack->m_attackEnabled = false;
             attack->m_damageEnabled = true;
-            attack->m_damageCallback = AttackCallback(boost::bind(&BreakWall::OnAttack, this, _1));
+            attack->m_damageCallback = AttackCallback(boost::bind(&BreakWall::OnDamage, this, _1));
         }
     }
 
@@ -199,7 +199,7 @@ void BreakWall::OnCommand(CharCommand &command) {
     }
 }
 
-void BreakWall::OnAttack(AttackCallbackParam &param) {
+void BreakWall::OnDamage(AttackCallbackParam &param) {
     if (m_state == 1 || m_state == 2) {
         boost::weak_ptr<CharInfo> attacker;
 

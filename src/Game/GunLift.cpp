@@ -122,7 +122,7 @@ void GunLift::fn_801B634C() {
         boost::shared_ptr<CharaColliAttack> attack = m_turretModel->CreateAttack(1).lock();
 
         if (attack) {
-            attack->SetDamageCallback(1, AttackCallback(boost::bind(&GunLift::OnAttack, this, _1)));
+            attack->SetDamageCallback(1, AttackCallback(boost::bind(&GunLift::OnDamage, this, _1)));
             attack->m_damageEnabled = false;
         }
     }
@@ -131,7 +131,7 @@ void GunLift::fn_801B634C() {
         boost::shared_ptr<CharaColliAttack> attack = m_gunModel->CreateAttack(2).lock();
 
         if (attack) {
-            attack->SetDamageCallback(1, AttackCallback(boost::bind(&GunLift::OnAttack, this, _1)));
+            attack->SetDamageCallback(1, AttackCallback(boost::bind(&GunLift::OnDamage, this, _1)));
             attack->m_damageEnabled = false;
         }
     }
@@ -534,7 +534,7 @@ void GunLift::OnCameraUpdate(CameraUpdateEventArgs &args) {
     }
 }
 
-void GunLift::OnAttack(AttackCallbackParam &param) {
+void GunLift::OnDamage(AttackCallbackParam &param) {
     param.m_result = ATTACK_RESULT_BLOCKED;
 
     if (field_0x70.Test(0)) {

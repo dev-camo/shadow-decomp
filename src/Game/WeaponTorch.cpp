@@ -71,8 +71,8 @@ class Torch : public Weapon::WeaponStickBase {
     void UpdateCollision();
     void SetupCollision();
     void ResetCollision();
-    void OnAttack(AttackCallbackParam &param);
-    void OnAttackEnd(AttackCallbackParam &param);
+    void OnHitBefore(AttackCallbackParam &param);
+    void OnHitAfter(AttackCallbackParam &param);
 
     /* 0x3C */ Vector3 m_points[2]; /* the trail's points: model frames 0 and 1 */
     /* 0x54 */ Test::EffLocusMultiVtx *m_trail;
@@ -256,7 +256,7 @@ void Torch::UpdateCollision() {
 }
 
 /* Creates the flame's collision (dropping any earlier one) and its attack object, which calls
- * OnAttack and OnAttackEnd and is owned by the torch's owner, then leaves the collision inactive
+ * OnHitBefore and OnHitAfter and is owned by the torch's owner, then leaves the collision inactive
  * (UnkSlot2) until UpdateCollision activates it at the tip. CreateCapsule is assumed to return a
  * live collision: UnkSlot2 is called through it without a check. */
 void Torch::SetupCollision() {
@@ -273,8 +273,8 @@ void Torch::SetupCollision() {
     boost::shared_ptr<CharaColliAttack> attack(attackRef.lock());
     if (attack.get() != 0) {
         attack->SetAttack(5, 0.0f, ATTACK_KIND_FIRE,
-                          AttackCallback(boost::bind(&Torch::OnAttack, this, _1)),
-                          AttackCallback(boost::bind(&Torch::OnAttackEnd, this, _1)));
+                          AttackCallback(boost::bind(&Torch::OnHitBefore, this, _1)),
+                          AttackCallback(boost::bind(&Torch::OnHitAfter, this, _1)));
         attack->m_owner = GetOwner();
     }
     m_colli->UnkSlot2(static_cast<u32>(-1));
@@ -288,7 +288,7 @@ void Torch::ResetCollision() {
 
 /* Sets the byte at 0x30 of param when the attacked character exists and is not a gadget (by its
  * category). */
-void Torch::OnAttack(AttackCallbackParam &param) {
+void Torch::OnHitBefore(AttackCallbackParam &param) {
     boost::shared_ptr<CharaColliAttack> attack(param.m_defender.lock());
     if (attack.get() != 0) {
         boost::shared_ptr<CharInfo> target(attack->m_owner.lock());
@@ -298,7 +298,7 @@ void Torch::OnAttack(AttackCallbackParam &param) {
     }
 }
 
-void Torch::OnAttackEnd(AttackCallbackParam &) {}
+void Torch::OnHitAfter(AttackCallbackParam &) {}
 
 TorchItem::TorchItem(int resourceKey, const UnkWeaponModelDesc_8006465C *desc)
     : Item(resourceKey, desc) {

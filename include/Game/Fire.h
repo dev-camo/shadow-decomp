@@ -18,10 +18,10 @@ namespace Fire {
 /* Fire::Fire (class name from RTTI; the gadget's descriptor is "FIRE"): a fire without a model. It
  * starts effect 0xA6 at the owner's position and keeps a sphere probe of radius 10 there, with a
  * GadgetCharCollision and an attack object, and a Target. While it waits (state 1), command id
- * 0x14, a call of the attack object's first callback or a body blow, a dash, a Chaos Blast or a
- * stick moves it to state 2: on the next update it starts effect 0x29C at its position and
- * finishes. The first update after construction or a reset moves it from state 0 to waiting.
- * Behaviour inferred; method names marked "(name inferred)" are not original. */
+ * 0x14, a hit of its own attack (OnHitBefore) or an attack on it with a body blow, a dash, a Chaos
+ * Blast or a stick (OnDamage) moves it to state 2: on the next update it starts effect 0x29C at its
+ * position and finishes. The first update after construction or a reset moves it from state 0 to
+ * waiting. Behaviour inferred; method names marked "(name inferred)" are not original. */
 class Fire : public Gadget {
   public:
     Fire(Task *parent, SetAdapter *owner);
@@ -46,9 +46,9 @@ class Fire : public Gadget {
     /* The damage callback (name inferred). A body blow, a dash, a Chaos Blast or a stick moves a
      * waiting fire to state 2: the attacker, if any, gets SCORE_FIRE and the result is
      * ATTACK_RESULT_DESTROYED. Every other attack is blocked. */
-    void OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
-    /* The attack object's first callback (placeholder name): moves a waiting fire to state 2. */
-    void fn_80104040(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
+    void OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
+    /* The attack's callback before a hit (name inferred): moves a waiting fire to state 2. */
+    void OnHitBefore(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
 
     static const char *s_name;
 

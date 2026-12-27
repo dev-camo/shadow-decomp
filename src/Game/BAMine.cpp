@@ -54,9 +54,9 @@ BAMine::BAMine(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
         attack->m_attackEnabled = true;
         attack->m_strength = 1;
         attack->m_damage = 1.0f;
-        attack->m_hitBeforeCallback = AttackCallback(boost::bind(&BAMine::OnHit, this, _1));
+        attack->m_hitBeforeCallback = AttackCallback(boost::bind(&BAMine::OnHitBefore, this, _1));
         attack->m_damageEnabled = true;
-        attack->m_damageCallback = AttackCallback(boost::bind(&BAMine::OnAttack, this, _1));
+        attack->m_damageCallback = AttackCallback(boost::bind(&BAMine::OnDamage, this, _1));
     }
 
     m_target = fn_801E7128(m_charInfo, 0x880);
@@ -174,7 +174,7 @@ void BAMine::UpdateMove(float dt) {
     m_charInfo->m_position = m_startPosition + offset;
 }
 
-void BAMine::OnAttack(AttackCallbackParam &param) {
+void BAMine::OnDamage(AttackCallbackParam &param) {
     param.m_result = ATTACK_RESULT_BLOCKED;
     if (m_state == STATE_RUN) {
         if (boost::shared_ptr<CharaColliAttack> attack = param.m_attacker.lock()) {
@@ -190,7 +190,7 @@ void BAMine::OnAttack(AttackCallbackParam &param) {
     }
 }
 
-void BAMine::OnHit(AttackCallbackParam &param) {
+void BAMine::OnHitBefore(AttackCallbackParam &param) {
     if (m_state == STATE_RUN) {
         m_state = STATE_EXPLODE;
     }

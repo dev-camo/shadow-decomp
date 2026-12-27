@@ -57,11 +57,11 @@ class Ring : public BulletBase {
     /* Moves m_colli to the midpoint of from and to and sets its Z half-length to half the step
      * length (name inferred). */
     void UpdateCollision(const Vector3 &from, const Vector3 &to);
-    /* Attack callbacks installed on m_attack (names inferred). The first writes the normalised
-     * velocity to param.m_direction and the bullet speed to param.m_speed; the second sets m_hit
-     * for ATTACK_RESULT_DAMAGED, ATTACK_RESULT_DESTROYED and ATTACK_RESULT_BLOCKED. */
-    void OnAttackCallback0(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
-    void OnAttackCallback1(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
+    /* The callbacks of m_attack (names inferred). OnHitBefore writes the normalised velocity to
+     * param.m_direction and the bullet speed to param.m_speed; OnHitAfter sets m_hit for
+     * ATTACK_RESULT_DAMAGED, ATTACK_RESULT_DESTROYED and ATTACK_RESULT_BLOCKED. */
+    void OnHitBefore(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
+    void OnHitAfter(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
 
     /* Factory entry hooks referenced by lbl_8051DEB0 (Create inferred; empty hooks keep placeholder
      * names). */

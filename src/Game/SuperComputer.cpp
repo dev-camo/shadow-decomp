@@ -2,7 +2,7 @@
  * Definitions are in reverse address order (deferred inlining emits functions last-defined first).
  *
  * The model attack object's callback is a boost::function object built with
- * boost::bind(&SetSuperComputer::OnAttack, this, _1); its manager, invoker and copy functions come
+ * boost::bind(&SetSuperComputer::OnDamage, this, _1); its manager, invoker and copy functions come
  * from the boost headers. */
 #include "Game/SuperComputer.h"
 #include "Game/CharInfo.h"
@@ -55,7 +55,7 @@ SetSuperComputer::SetSuperComputer(Task *parent, SetAdapter *owner) : Gadget(par
         attack->m_attackEnabled = false;
         attack->m_damageEnabled = true;
         attack->m_damageCallback =
-            AttackCallback(boost::bind(&SetSuperComputer::OnAttack, this, _1));
+            AttackCallback(boost::bind(&SetSuperComputer::OnDamage, this, _1));
     }
 
     m_object2 = GiMissionTarget::Create(MISSION_DARK, 0);
@@ -187,7 +187,7 @@ inline bool SetSuperComputer::IsDamageable() const {
     return false;
 }
 
-void SetSuperComputer::OnAttack(AttackCallbackParam &param) {
+void SetSuperComputer::OnDamage(AttackCallbackParam &param) {
     param.m_result = ATTACK_RESULT_BLOCKED;
     if (m_recoveryTime > 0.0f) {
         return;

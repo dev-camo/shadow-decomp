@@ -59,10 +59,10 @@ CHECK_SIZEOF(FootingMovableParams, 0x28);
  *   path) set the angle to g_gameState.clock.stageFrameCount modulo the rounded "spd", or to 0
  *   unless "spd" >= 0.5 (so also for NaN) (purpose unknown). Type 3 waits for the switch of its com
  *   id, types 0 and 6 do when the id is > 0. While "pause damage" is > 0, some attacks on the
- *   model's attack object stop it for that many seconds. Only ResetFromOwner binds that attack
- *   callback (after a change of the "model" parameter); the constructor never does, so a gadget
- *   that is only constructed ignores attacks. Method, member and constant names are inferred, and
- *   so are the parameters' pointer, reference and const spellings. */
+ *   model's attack object stop it for that many seconds (OnDamage). Only ResetFromOwner installs
+ *   that damage callback (after a change of the "model" parameter); the constructor never does, so
+ *   a gadget that is only constructed ignores attacks. Method, member and constant names are
+ *   inferred, and so are the parameters' pointer, reference and const spellings. */
 class FootingMovable : public Gadget {
   public:
     /* The values of m_state (names inferred from what each state does). */
@@ -88,7 +88,7 @@ class FootingMovable : public Gadget {
      * of them, FLAG_SOUND and FLAG_SOUND_START included. */
     enum Flag {
         /* Set by ReadOwner when "pause damage" is > 0 (otherwise cleared) and when a damage pause
-         * ends; cleared when an attack starts one. OnAttack acts only while it is set. */
+         * ends; cleared when an attack starts one. OnDamage acts only while it is set. */
         FLAG_DAMAGE_PAUSE = 0,
         /* Set by MovePause when the angle passes 180 (with FLAG_TO_END) or 360 (with
          * FLAG_TO_START), together with m_timer = "pause". While it is set, STATE_NORMAL_PAUSE
@@ -121,7 +121,7 @@ class FootingMovable : public Gadget {
      * to at most GetModelCount() - 1, so -1 when there are none) as the new m_modelIndex, releases
      * the particle control, calls the model's DisableAllCollisionSettings and DeleteAllModels,
      * selects the entry and attaches the character info to its part as the constructor does, binds
-     * OnAttack to the part's attack object (GadgetModelInfo::CreateAttack) only when that still
+     * OnDamage to the part's attack object (GadgetModelInfo::CreateAttack) only when that still
      * exists, and writes the clamped value back to the owner (SetAdapter::SetParams). Then it
      * places the model, queues a debug line from the character info's position to that position
      * plus (param0, param1, param2) and calls the model's DrawDebug. */
@@ -157,7 +157,7 @@ class FootingMovable : public Gadget {
      * clears FLAG_DAMAGE_PAUSE and gets ATTACK_RESULT_DAMAGED. Every other attack is blocked. Only
      * ResetFromOwner binds it (after a change of the "model" parameter); the constructor never
      * does, so a gadget that is only constructed ignores attacks. */
-    void OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
+    void OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* While FLAG_SOUND is set: the first call (FLAG_SOUND_START) stops m_sound, keeps the position
      * and clears FLAG_SOUND_START. Later calls set the character info's velocity to the zero vector
      * when IsNearZero accepts dt as 0, otherwise to the movement since the last call divided by dt.

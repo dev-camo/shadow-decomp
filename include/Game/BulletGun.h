@@ -49,13 +49,12 @@ class BulletGun : public BulletBase {
     void Cleanup();
     /* Plays the per-m_hitKind impact effect or spawns a CannonBomb (case 3) (name inferred). */
     void OnHit(const UnkResult_80051B58 &hit);
-    /* Attack callbacks installed on m_attack (names inferred, numbered by slot). Callback 0 writes
-     * normalised velocity to param.m_direction and m_speed to param.m_speed; callback 1 records the
-     * hit target, copies param.m_result to result->field_0x38, and sets m_hitResult and
-     * result->field_0x34 for ATTACK_RESULT_DAMAGED, ATTACK_RESULT_DESTROYED and
-     * ATTACK_RESULT_BLOCKED. */
-    void OnAttackCallback0(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
-    void OnAttackCallback1(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
+    /* The callbacks of m_attack (names inferred). OnHitBefore writes the normalised velocity to
+     * param.m_direction and m_speed to param.m_speed; OnHitAfter records the hit target, copies
+     * param.m_result to result->field_0x38, and sets m_hitResult and result->field_0x34 for
+     * ATTACK_RESULT_DAMAGED, ATTACK_RESULT_DESTROYED and ATTACK_RESULT_BLOCKED. */
+    void OnHitBefore(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
+    void OnHitAfter(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* Launches effectId when non-negative and updates its transform (name inferred). */
     void StartEffect(int effectId);
     /* Stops and resets m_effect when still live (name inferred). */

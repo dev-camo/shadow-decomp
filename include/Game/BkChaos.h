@@ -132,10 +132,10 @@ class BkChaos : public EnemyFlyerCommon {
     /* Divides HP by ChibiNum minus m_killedChibiCount. A nonpositive difference gives
      * MaxLife. Vacuum captures leave m_killedChibiCount unchanged. */
     float GetDamagePerChibi() const;
-    /* Subtracts GetDamagePerChibi() from m_hp. At zero or below, sets m_lethalDamage,
-     * credits the attacker if present and sets flag 12 if fn_8021C958 accepts it. The chibis
-     * call it from their command and attack callbacks, which pass a copy of the attacker (by-value
-     * parameter: both callers copy the pointer into an argument temporary; name inferred). */
+    /* Subtracts GetDamagePerChibi() from m_hp. At zero or below, sets m_lethalDamage, credits the
+     * attacker if present and sets flag 12 if fn_8021C958 accepts it. The chibis call it from
+     * OnCommand and OnDamage, which pass a copy of the attacker (by-value parameter: both callers
+     * copy the pointer into an argument temporary; name inferred). */
     void OnChibiLost(boost::shared_ptr<CharInfo> attacker);
 
     /* Two entries of the set data (names inferred). The PS2 release (SLUS-21261) keeps a copy of
@@ -214,7 +214,7 @@ class BkChibiChaos {
     void Update(float dt);
     /* The command handler bound into the character info (name inferred). */
     void OnCommand(CharCommand &command);
-    /* The attack callbacks bound into the collision's attack object (names inferred). */
+    /* The callbacks of the collision's attack object (names inferred). */
     void OnHitBefore(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     void OnHitAfter(SonicteamUSA::System::CharaColli::AttackCallbackParam &param) {}
     void OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);

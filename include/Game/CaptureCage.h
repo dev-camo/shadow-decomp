@@ -37,19 +37,19 @@ namespace CaptureCage {
  * it in m_captured, which any later call can replace again, and sends it a BindCommand with the
  * cage's character info.
  *
- * The attack callback of the attack object of model part 0 (set only when the constructor could
- * attach the character info to part 0 and the attack object locks) acts in STATE_INTACT on an
- * attack that is neither a body blow nor a jump and whose attack object still exists: it subtracts
- * the attack's damage from m_health and, when m_health <= 0 (false for NaN), enters STATE_BREAKING
- * with ATTACK_RESULT_DESTROYED and gives the attacker, if there is one, SCORE_CAPTURE_CAGE;
- * otherwise the result is ATTACK_RESULT_DAMAGED. Every other attack is blocked.
+ * OnDamage, the damage callback of model part 0's attack object (set only when the constructor
+ * could attach the character info to part 0 and the attack object locks), acts in STATE_INTACT on
+ * an attack that is neither a body blow nor a jump and whose attack object still exists: it
+ * subtracts the attack's damage from m_health and, when m_health <= 0 (false for NaN), enters
+ * STATE_BREAKING with ATTACK_RESULT_DESTROYED and gives the attacker, if there is one,
+ * SCORE_CAPTURE_CAGE; otherwise the result is ATTACK_RESULT_DAMAGED. Every other attack is blocked.
  *
  * Each update first advances the model when there is one (GadgetModelInfo::Update, which can run
  * the collision callback), then by state: STATE_START enters STATE_INTACT; STATE_INTACT does
- * nothing (the attack callback acts in it); STATE_BREAKING (entered by the attack callback, handled
- * on the next update) calls the model's DisableAllCollisionSettings and DeleteAllModels, starts the
- * crash effect, passes 1 and 0 to the model's CreateModel, attempts to attach the character info to
- * part 1 (EnableCollisionSetting, result ignored), places the model, sets m_timer to 10 and enters
+ * nothing (OnDamage acts in it); STATE_BREAKING (entered by OnDamage, handled on the next update)
+ * calls the model's DisableAllCollisionSettings and DeleteAllModels, starts the crash effect,
+ * passes 1 and 0 to the model's CreateModel, attempts to attach the character info to part 1
+ * (EnableCollisionSetting, result ignored), places the model, sets m_timer to 10 and enters
  * STATE_CRASHING; then, unless m_captured has expired, sends the enemy a ReleaseCommand with the
  * cage's character info, resets m_captured and clears FLAG_CAPTURED; in either case it sets
  * FLAG_BROKEN. STATE_CRASHING subtracts dt from m_timer; then, while FLAG_BLINKING is clear, once
@@ -84,7 +84,7 @@ class CaptureCage : public Gadget {
      * rotation (name inferred). */
     void UpdateModelMatrix();
     /* The attack object's callback (name inferred; behaviour in the class comment). */
-    void OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
+    void OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* The model's collision callback (name inferred; behaviour in the class comment). */
     void OnCollision(ColliDetectArgs &args);
     /* When ResourceManager::GetData returns a clump for CAPTCAGECRSH01.DFF (key
@@ -103,7 +103,7 @@ class CaptureCage : public Gadget {
     /* 0x48 */ CaptureCageParams m_params;
     /* A State value (see the class comment). */
     /* 0x54 */ s32 m_state;
-    /* 0x58 */ float m_health; /* 5 after CopyFromOwner; lowered by the attack callback */
+    /* 0x58 */ float m_health; /* 5 after CopyFromOwner; lowered by OnDamage */
     /* 0x5C */ float m_timer;  /* 10 when the cage breaks, counted down by dt in STATE_CRASHING */
     /* 0x60 */ UnkBitFlags_80014E04 m_stateFlags; /* Flag bits */
 };

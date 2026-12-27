@@ -69,7 +69,7 @@ class StoneStatue : public Gadget {
     void TurnToCharacter(float dt);
     /* The attack object's callback (behaviour inferred): an attack takes its damage off the
      * remembered health, and a statue whose health is used up breaks. */
-    void OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
+    void OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* Plays the break sound and effect, calls fn_8011E938 when the statue is active and finishes
      * the gadget (name inferred). */
     void Break();

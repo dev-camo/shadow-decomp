@@ -54,7 +54,7 @@ class BlackDoomCtrlUnit_Boomerang : public BlackDoomCtrlUnit, public AttackCallb
     /* 0x20 */ boost::weak_ptr<Effect::System::EffectElement> m_effect;
     /* 0x28 */ Vector3 m_velocity;
     /* 0x34 */ Vector3 m_position;
-    /* Update stores the position after each move here, the attack callback the hit position. */
+    /* Update stores the position after each move here, OnHitBefore the hit position. */
     /* 0x40 */ Vector3 m_lastPosition;
     /* 0x4C */ u8 field_0x4C[0x58 - 0x4C]; /* unknown */
     /* 0x58 */ boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> m_probe;
@@ -75,7 +75,7 @@ class BlackDoomCtrlUnit_Meteor : public BlackDoomCtrlUnit, public AttackCallback
     virtual void OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
 
     /* 0x10 */ u8 field_0x10[0x14 - 0x10]; /* unknown */
-    /* Set by either attack callback; the next update ends the unit. */
+    /* Set by OnHitBefore and OnDamage; the next update ends the unit. */
     /* 0x14 */ u8 m_hit;
     /* 0x18 */ boost::weak_ptr<Effect::System::EffectElement> m_effect;
     /* 0x20 */ Vector3 m_velocity;

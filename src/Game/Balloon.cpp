@@ -71,7 +71,7 @@ struct BalloonHitContext {
 CHECK_SIZEOF(BalloonHitContext, 0x14);
 
 /* Gives the context's item to a character (name inferred): the callback for the players that touch
- * the balloon, also called directly for the character that attacks it (OnAttack) or draws it in
+ * the balloon, also called directly for the character that attacks it (OnDamage) or draws it in
  * with the vacuum (VacuumBalloon::OnArrived). Unless the context's done is set, sends the character
  * a Player::GetItemCommand with the item's s_itemKinds entry and a count (5, 10 or 20 for items 0,
  * 1 and 2, 1 for the others), starts the effect 0xA9 at the context's position, plays sound 0xE01D
@@ -119,7 +119,7 @@ Balloon::Balloon(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     if (boost::shared_ptr<CharaColliAttack> attack = attackRef.lock()) {
         attack->m_attackEnabled = false;
         attack->m_damageEnabled = true;
-        attack->m_damageCallback = AttackCallback(boost::bind(&Balloon::OnAttack, this, _1));
+        attack->m_damageCallback = AttackCallback(boost::bind(&Balloon::OnDamage, this, _1));
     }
 
     m_target = fn_801E7128(boost::weak_ptr<CharInfo>(m_charInfo), 0x880);
@@ -275,7 +275,7 @@ void Balloon::OnCollision(ColliDetectArgs &args) {
     }
 }
 
-void Balloon::OnAttack(AttackCallbackParam &param) {
+void Balloon::OnDamage(AttackCallbackParam &param) {
     if (m_state == STATE_STRAIGHT || m_state == STATE_ROUNDTRIP || m_state == STATE_CIRCLE) {
         if (boost::shared_ptr<CharaColliAttack> attack = param.m_attacker.lock()) {
             if ((attack->m_kindFlags & (ATTACK_KIND_BULLET | ATTACK_KIND_EXPLOSION)) == 0) {

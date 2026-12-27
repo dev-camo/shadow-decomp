@@ -91,7 +91,7 @@ class Vine : public Gadget {
      * expired, takes its damage from the health and gets ATTACK_RESULT_DAMAGED; the vine enters
      * STATE_DIE when the health is used up and STATE_DAMAGE otherwise. Every other attack is
      * blocked. */
-    void OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
+    void OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* When the first model and the launch frame (m_launchFrame) both exist, creates a
      * Vine::FireBall through FireBall::Create at that frame, flying towards m_targetPosition at a
      * speed of 3, and plays sound 0x7543 there; otherwise it does nothing. */
@@ -221,7 +221,7 @@ class FireBallBlast : public Task {
     static void Create(const Vector3 *position);
 
     /* The attack object's callback; it does nothing. */
-    void OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
+    void OnHitBefore(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
 
     static const char *s_name;
 

@@ -15,11 +15,11 @@ class ElecSecurityCodeGenerator;
 
 /* ElecSecurityCode (class name from RTTI): the objects that an ElecSecurityCodeGenerator keeps in
  * its list and updates. A code shows the SECURITY.BIN model entry of its type (0 to 2) and grows in
- * (state 0), then chases the nearest character info (state 1) until the callback installed with
- * SetDamageCallback runs (state 2). A code of type 0 or 1 then creates two codes of the next type
- * on either side of it, which first fly apart before they chase; a code of type 2 shows a break
- * effect instead. Either way the generator deletes the code (behaviour inferred). Method names
- * marked "(name inferred)" are not original. It has no virtual functions. */
+ * (state 0), then chases the nearest character info (state 1) until an attack hits it (OnDamage,
+ * state 2). A code of type 0 or 1 then creates two codes of the next type on either side of it,
+ * which first fly apart before they chase; a code of type 2 shows a break effect instead. Either
+ * way the generator deletes the code (behaviour inferred). Method names marked "(name inferred)"
+ * are not original. It has no virtual functions. */
 class ElecSecurityCode {
   public:
     /* The generator passes 0 as splitSide; a code that splits passes 1 and 2. rotation is a
@@ -34,12 +34,12 @@ class ElecSecurityCode {
 
     /* The damage callback (name inferred, as GiantLantern's): while the code chases, an attack gets
      * ATTACK_RESULT_DESTROYED and moves it to state 2; otherwise the attack is blocked. */
-    void OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
-    /* The first callback passed to SetAttack: stores the character info's velocity, normalised, in
+    void OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
+    /* The attack's callback before a hit: stores the character info's velocity, normalised, in
      * param's m_direction and its length in m_speed; for a zero length, (0, 1, 0) and 1. */
-    void fn_80156344(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
-    /* The second callback passed to SetAttack; it does nothing. */
-    void fn_80156340(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
+    void OnHitBefore(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
+    /* The attack's callback after a hit; it does nothing. */
+    void OnHitAfter(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* Starts the effect of model entry 9 at the character info (name inferred, as ElecFireWall's).
      */
     void ShowBreakEffect();

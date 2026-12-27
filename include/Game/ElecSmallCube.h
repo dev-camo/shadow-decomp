@@ -25,7 +25,7 @@ class ElecSmallCube : public Gadget {
     /* Advances the rotation interpolation (name inferred). */
     void UpdateRotation(float dt);
     /* Marks the cube for destruction when attacked (name inferred). */
-    void OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
+    void OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* Spawns the 3D crash debris effect from model entry 1 (name inferred). */
     void StartCrashEffect();
     static const char *s_name;

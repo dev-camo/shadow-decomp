@@ -29,13 +29,13 @@ CHECK_SIZEOF(BAMineParams, 0x10);
 /* BAMine::BAMine (class name from RTTI; the gadget's descriptor is "BA Mine"): the BAMINE.BIN
  * model, moving from the owner's position towards that position plus the offset (X, Y, Z) and back
  * along a cosine curve, one movement in a nominal "second" seconds: the update whose timer passes
- * "second" restarts it at 0 and discards the excess, so large time steps skip parts of the
- * movement (with "second" 1 and steps of 2 it stays at the start). With "second" not positive it
- * does not move and stays at the owner's position. Sound 0x7933 can play at two points of a
- * movement, but either can be skipped (see UpdateMove). The callbacks OnHit and OnAttack, which
- * the constructor installs when the model has an attack object, can make it explode at the next
- * update once it is running (state 1): it creates a CommonBomb at its position, plays sound 0x7934
- * and finishes. Command 0x14 in state 1 hands its model to fn_8033F0F8 and finishes it without an
+ * "second" restarts it at 0 and discards the excess, so large time steps skip parts of the movement
+ * (with "second" 1 and steps of 2 it stays at the start). With "second" not positive it does not
+ * move and stays at the owner's position. Sound 0x7933 can play at two points of a movement, but
+ * either can be skipped (see UpdateMove). The callbacks OnHitBefore and OnDamage, which the
+ * constructor installs when the model has an attack object, can make it explode at the next update
+ * once it is running (state 1): it creates a CommonBomb at its position, plays sound 0x7934 and
+ * finishes. Command 0x14 in state 1 hands its model to fn_8033F0F8 and finishes it without an
  * explosion; in any other state the command only gets marked (see OnCommand; behaviour inferred).
  * Method, member and constant names are inferred. */
 class BAMine : public Gadget {
@@ -95,9 +95,9 @@ class BAMine : public Gadget {
     /* The damage callback. In STATE_RUN, a body blow, a Chaos Blast, a bullet, a stick, a laser or
      * an explosion gets ATTACK_RESULT_DESTROYED and makes the mine explode (STATE_EXPLODE). Every
      * other attack is blocked. */
-    void OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
+    void OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* The attack object's callback before a hit: enters STATE_EXPLODE from STATE_RUN. */
-    void OnHit(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
+    void OnHitBefore(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* The character info's command handler. Command 0x14, in state 1, calls the model's
      * DisableAllCollisionSettings, passes the command, the model, the character info's position and
      * its rotation to fn_8033F0F8, releases the model and enters state 2. Every command is marked

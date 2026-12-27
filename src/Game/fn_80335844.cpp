@@ -22,8 +22,8 @@ AttackCallback AttackCallbackContainer::GetHitBeforeCallback() {
     return boost::bind(&AttackCallbackContainer::OnHitBefore, this, _1);
 }
 
-AttackCallback AttackCallbackContainer::fn_80335D6C() {
-    return boost::bind(&AttackCallbackContainer::fn_80233578, this, _1);
+AttackCallback AttackCallbackContainer::GetHitAfterCallback() {
+    return boost::bind(&AttackCallbackContainer::OnHitAfter, this, _1);
 }
 
 AttackCallback AttackCallbackContainer::GetDamageCallback() {

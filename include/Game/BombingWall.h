@@ -39,19 +39,19 @@ class BombingWall : public Gadget {
     /* Copies the owner's position, rotation, com id and parameters (name inferred). */
     void ReadOwner(SetAdapter *owner);
     /* Calls CreateModel(0, 0) (the entry with id 0 of the model's second table), attaches the
-     * character info to part 0 and registers OnAttack with that part's attack object (name
+     * character info to part 0 and registers OnDamage with that part's attack object (name
      * inferred). */
     void SetupModel();
     /* Places the model at the character info's position and rotation, and the object at its
      * position (name inferred). */
     void UpdateModelMatrix();
     /* The attack object's callback (name inferred). */
-    void OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
+    void OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
 
     static const char *s_name;
 
     /* 0 standing; 1 (set by an accepted attack) and 2 (set by the switch or a character in range)
-     * both break the wall in the next update (inferred from UpdateBody and OnAttack). */
+     * both break the wall in the next update (inferred from UpdateBody and OnDamage). */
     /* 0x30 */ s32 m_state;
     /* 0x34 */ BombingWallParams m_params;
     /* 0x3C */ boost::shared_ptr<GadgetCharInfo> m_charInfo;

@@ -32,7 +32,7 @@ class BreakRoad : public Gadget {
      * inferred). */
     void UpdateModelMatrix();
     /* The attack object's callback (name inferred). */
-    void OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
+    void OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
 
     static const char *s_name;
 
@@ -41,7 +41,7 @@ class BreakRoad : public Gadget {
     /* 0x30 */ int m_roadType;
     /* 0x34 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
     /* Owned. The destructor, UpdateModelMatrix, ResetFromOwner and the start of UpdateBody test it
-     * for null; the constructor, the state code in UpdateBody and OnAttack assume the allocation
+     * for null; the constructor, the state code in UpdateBody and OnDamage assume the allocation
      * succeeded. */
     /* 0x3C */ GadgetModelInfo *m_model;
     /* 0 waiting for the switch, 1 motion started by the switch, 2 breaking, 3 waiting for the

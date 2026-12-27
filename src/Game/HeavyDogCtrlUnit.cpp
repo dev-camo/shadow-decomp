@@ -151,9 +151,9 @@ bool HeavyDogCtrlUnit_GetStatus::Update(float arg) {
     return false;
 }
 
-/* Installs this unit's first and third attack callbacks (GetHitBeforeCallback and
- * GetDamageCallback) on the attack object of the variables' probe of index `probe`. The attack
- * object is not checked for null. */
+/* Installs OnHitBefore and OnDamage of this unit (GetHitBeforeCallback and GetDamageCallback) on
+ * the attack object of the variables' probe of index `probe`. The attack object is not checked for
+ * null. */
 HeavyDogCtrlUnit_AttackCallback::HeavyDogCtrlUnit_AttackCallback(HeavyDogVarParam *param, int probe)
     : BossCtrlUnit(param), HeavyDogCtrlUnit(param) {
     field_0x4 = 0;
@@ -304,13 +304,13 @@ bool HeavyDogCtrlUnit_Rotate::Update(float arg) {
 
 /* Takes the next launcher entry of the variables (m_index is -1 when all lbl_805F7558 (7) are taken
  * or a part could not be created). Every launcher except the last registers its node's motion
- * callback after creating a 10-unit sphere probe on node `node` and a lock-on target; the last
- * one only registers the callback.
+ * callback after creating a 10-unit sphere probe on node `node` and a lock-on target; the last one
+ * only registers the callback.
  *
  * When the probe or the target cannot be created, m_index becomes -1 after the entry was set up,
- * yet the motion callback is still registered, and a probe created before a failed target keeps
- * its hit callback. Update returns at once for such a launcher, but the two callbacks do not
- * check m_index (see their comments). */
+ * yet the motion callback is still registered, and a probe created before a failed target keeps its
+ * damage callback. Update returns at once for such a launcher, but the two callbacks do not check
+ * m_index (see their comments). */
 HeavyDogCtrlUnit_RocketLauncher::HeavyDogCtrlUnit_RocketLauncher(HeavyDogVarParam *param, int node)
     : BossCtrlUnit(param), HeavyDogCtrlUnit(param) {
     field_0x4 = 2;

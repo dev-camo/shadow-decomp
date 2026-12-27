@@ -657,10 +657,10 @@ BlackDoomCtrlUnit_Boomerang::BlackDoomCtrlUnit_Boomerang(BlackDoomVarParam *para
     m_velocity = *velocity;
     m_radius = 40.0f;
     m_time = 0.0f;
-    //! @bug m_lastPosition is first set by Update after a move, or by the attack callback, but the
-    //! destructor plays its burst there. A unit destroyed before its first move (with the boss,
-    //! or on the timeout path of the first update) reads it unset. Builds without
-    //! SHADOW_MATCHING start it at the starting position.
+    //! @bug m_lastPosition is first set by Update after a move, or by OnHitBefore, but the
+    //! destructor plays its burst there. A unit destroyed before its first move (with the boss, or
+    //! on the timeout path of the first update) reads it unset. Builds without SHADOW_MATCHING
+    //! start it at the starting position.
 #ifndef SHADOW_MATCHING
     m_lastPosition = m_position;
 #endif

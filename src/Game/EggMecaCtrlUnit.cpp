@@ -114,9 +114,9 @@ bool EggMecaCtrlUnit_GetStatus::Update(float arg) {
     return false;
 }
 
-/* Binds OnDamage to the second callback of the first probe's attack object and OnHitBefore to the
- * first callback of the second probe's, whose UnkSlot20 also gets 0x40004 and -1. The attack
- * objects are not checked for null, and the variables must have at least the probes used. */
+/* Installs OnDamage as the damage callback of the first probe's attack object, and OnHitBefore as
+ * the callback before a hit of the second probe's, whose UnkSlot20 also gets 0x40004 and -1. The
+ * attack objects are not checked for null, and the variables must have at least the probes used. */
 EggMecaCtrlUnit_AttackCallback::EggMecaCtrlUnit_AttackCallback(EggMecaVarParam *param)
     : BossCtrlUnit(param), EggMecaCtrlUnit(param) {
     field_0x4 = 0;

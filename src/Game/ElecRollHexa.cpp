@@ -27,7 +27,7 @@ ElecRollHexa::ElecRollHexa(Task *parent, SetAdapter *owner) : Gadget(parent, own
     boost::weak_ptr<CharaColliAttack> weakAttack = m_model->CreateAttack(0);
     if (boost::shared_ptr<CharaColliAttack> attack = weakAttack.lock()) {
         attack->SetDamageCallback(1,
-                                  AttackCallback(boost::bind(&ElecRollHexa::OnAttack, this, _1)));
+                                  AttackCallback(boost::bind(&ElecRollHexa::OnDamage, this, _1)));
     }
     CopyFromOwner(m_owner);
     //! @bug The first transform reads m_heightOffset at USA (GUPE8P) 0x80267378 before
@@ -99,7 +99,7 @@ void ElecRollHexa::UpdateMotion() {
     m_heightOffset = 2.5f * std::sin((2.0f * g_pi) * phase);
 }
 
-void ElecRollHexa::OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param) {
+void ElecRollHexa::OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &param) {
     param.m_result = ATTACK_RESULT_DESTROYED;
     m_state = 1;
 }

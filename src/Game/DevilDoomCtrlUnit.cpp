@@ -163,7 +163,7 @@ bool DevilDoomCtrlUnit_GetStatus::Update(float arg) {
     return false;
 }
 
-/* Hooks this unit's hit callback to the attack object of the boss's probe number index. */
+/* Installs OnDamage of this unit on the attack object of the boss's probe number index. */
 DevilDoomCtrlUnit_AttackCallback::DevilDoomCtrlUnit_AttackCallback(DevilDoomVarParam *param,
                                                                    int index)
     : BossCtrlUnit(param), DevilDoomCtrlUnit(param) {

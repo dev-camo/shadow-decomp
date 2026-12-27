@@ -698,7 +698,7 @@ bool DevilDoomCtrlUnit_PsychoObject::Update(float arg) {
     return false;
 }
 
-/* The first callback of the probe's attack: stores the hit position relative to the boss in
+/* The callback before a hit of the probe's attack: stores the hit position relative to the boss in
  * param.m_direction and the attack's damage in param.m_damage, and breaks the object (state 6). The
  * attack must still exist: the lock's result is used without a check. */
 void DevilDoomCtrlUnit_PsychoObject::OnHitBefore(AttackCallbackParam &param) {
@@ -708,9 +708,9 @@ void DevilDoomCtrlUnit_PsychoObject::OnHitBefore(AttackCallbackParam &param) {
     m_link.m_state = 6;
 }
 
-/* The third callback of the probe's attack: takes param.m_damage from the health, and when none is
- * left adds the kind's score, gives the player the kind's rings when the player's character can be
- * locked, and breaks the object (state 6). */
+/* The damage callback of the probe's attack object: takes param.m_damage from the health, and when
+ * none is left adds the kind's score, gives the player the kind's rings when the player's character
+ * can be locked, and breaks the object (state 6). */
 void DevilDoomCtrlUnit_PsychoObject::OnDamage(AttackCallbackParam &param) {
     param.m_result = ATTACK_RESULT_DAMAGED;
     m_health -= param.m_damage;

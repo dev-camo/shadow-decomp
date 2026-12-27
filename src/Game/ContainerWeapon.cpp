@@ -2,7 +2,7 @@
  * the class name. Definitions are in reverse address order (deferred inlining emits functions
  * last-defined first).
  *
- * The container's two character info handlers and its attack callback are boost::function objects
+ * The container's two character info handlers and its damage callback are boost::function objects
  * built with boost::bind(&ContainerWeapon::method, this, _1); their manager, invoker and copy
  * functions come from the boost headers. */
 #include <cstring>
@@ -287,7 +287,7 @@ void ContainerWeapon::SpawnDebris() {
     fn_8033E644(m_model, m_params.kind, &m_charInfo->m_position, &m_charInfo->m_rotation);
 }
 
-void ContainerWeapon::OnAttack(AttackCallbackParam &param) {
+void ContainerWeapon::OnDamage(AttackCallbackParam &param) {
     if (m_state == STATE_WAITING) {
         if (boost::shared_ptr<CharaColliAttack> attack = param.m_attacker.lock()) {
             if (attack->m_kindFlags & ATTACK_KIND_JUMP) {
@@ -338,7 +338,7 @@ void ContainerWeapon::LoadModel(int index) {
         attack->m_attackEnabled = false;
         attack->m_damageEnabled = true;
         attack->m_damageCallback =
-            AttackCallback(boost::bind(&ContainerWeapon::OnAttack, this, _1));
+            AttackCallback(boost::bind(&ContainerWeapon::OnDamage, this, _1));
     }
 }
 

@@ -103,7 +103,7 @@ void SetBKTank::Initialize() {
         attack->SetAttack(0, 1.0f, ATTACK_KIND_BODY,
                           AttackCallback(boost::bind(&SetBKTank::OnHitBefore, this, _1)),
                           AttackCallback(boost::bind(&SetBKTank::OnHitAfter, this, _1)));
-        attack->SetDamageCallback(1, AttackCallback(boost::bind(&SetBKTank::OnAttack, this, _1)));
+        attack->SetDamageCallback(1, AttackCallback(boost::bind(&SetBKTank::OnDamage, this, _1)));
     }
 
     UpdateModelMatrix();
@@ -162,7 +162,7 @@ void SetBKTank::Update(float dt) {
         m_timer = 0.0f;
     }
 
-    /* The constant-first comparisons here and in OnAttack give the original's code; written the
+    /* The constant-first comparisons here and in OnDamage give the original's code; written the
      * other way round, they compile to different instructions. */
     if (0.0f < field_0x28) {
         field_0x28 -= dt;
@@ -362,7 +362,7 @@ void SetBKTank::OnHitBefore(AttackCallbackParam &param) {
 
 void SetBKTank::OnHitAfter(AttackCallbackParam &param) {}
 
-void SetBKTank::OnAttack(AttackCallbackParam &param) {
+void SetBKTank::OnDamage(AttackCallbackParam &param) {
     param.m_result = ATTACK_RESULT_BLOCKED;
 
     if (m_hitTimer > 0.0f) {
@@ -471,7 +471,7 @@ void SetBKTank::SetStage(int stage) {
 
             if (boost::shared_ptr<CharaColliAttack> attack = attackRef.lock()) {
                 attack->SetDamageCallback(
-                    1, AttackCallback(boost::bind(&SetBKTank::OnAttack, this, _1)));
+                    1, AttackCallback(boost::bind(&SetBKTank::OnDamage, this, _1)));
             }
         }
         fn_8034DE08(8, &m_charInfo->m_position, -2);

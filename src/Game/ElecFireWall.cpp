@@ -130,8 +130,8 @@ void ElecFireWall::UpdateBody(float dt) {
     UpdateModelMatrix();
     ApplyScale();
 
-    /* State 4 returned above; this test sees it only if the attack callback (OnHitBefore) sets
-     * it during the two calls above, which is not known to happen. The original makes the test. */
+    /* State 4 returned above; this test sees it only if OnHitBefore sets it during the two calls
+     * above, which is not known to happen. The original makes the test. */
     if (m_state != 4) {
         if (m_height < -370.0f * m_params.scaleY) {
             m_partScaleY = 1.0f;

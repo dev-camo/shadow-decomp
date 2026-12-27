@@ -3,7 +3,7 @@
  * last-defined first).
  *
  * The callback of the attack object is a boost::function object built with
- * boost::bind(&Barrier::OnAttack, this, _1); its manager, invoker and copy functions come from the
+ * boost::bind(&Barrier::OnDamage, this, _1); its manager, invoker and copy functions come from the
  * boost headers. */
 #include "Game/DiablonPartsBarrier.h"
 #include "Game/CharInfo.h"
@@ -148,7 +148,7 @@ void Barrier::CreateCollision() {
     m_attack = manager->CreateAttack(m_probe);
     boost::shared_ptr<CharaColliAttack> attack(m_attack.lock());
     if (attack.get() != 0) {
-        attack->SetDamageCallback(1, AttackCallback(boost::bind(&Barrier::OnAttack, this, _1)));
+        attack->SetDamageCallback(1, AttackCallback(boost::bind(&Barrier::OnDamage, this, _1)));
     }
 
     UpdateCollision();
@@ -160,7 +160,7 @@ void Barrier::DestroyCollision() {
     }
 }
 
-void Barrier::OnAttack(AttackCallbackParam &param) {
+void Barrier::OnDamage(AttackCallbackParam &param) {
     param.m_result = ATTACK_RESULT_BLOCKED;
     m_effectTimer = 0.25f;
     m_hitDir = (m_position - param.m_point).Normalized();

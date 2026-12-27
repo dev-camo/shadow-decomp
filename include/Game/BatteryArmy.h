@@ -88,7 +88,7 @@ class BatteryArmy : public TVehicleBase {
      * the camera for 0.5 (when m_camera exists), makes the model blink (when there is one) and sets
      * m_damageTimer to 2. A smaller damage is taken as well, but the attack is blocked like all
      * others. */
-    void OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
+    void OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* When bit 1 of m_flags is clear and there is a model: finds the frames 0x7D2, 0x7D1, 0x7D0
      * and 0x7D3 (m_frames, keeping their modelling matrices; the found frames are not tested),
      * 0x7E4 (m_cameraFrame) and 0x7DA (field_0x1D4), and sets bit 1. Then, when there is a model,
@@ -96,7 +96,7 @@ class BatteryArmy : public TVehicleBase {
      * m_angles.y and m_frames[1] about x by m_angles.x, each when it is set and before its kept
      * matrix (name inferred). */
     void UpdateModel();
-    /* Installs OnAttack as the second callback of the attack object (CreateAttack) of the probe
+    /* Installs OnDamage as the damage callback of the attack object (CreateAttack) of the probe
      * that fn_801B6380 returns, when that object exists, and sets its m_attackEnabled to false and
      * m_damageEnabled to true (name inferred). */
     void SetUpAttack();
@@ -135,7 +135,7 @@ class BatteryArmy : public TVehicleBase {
      * looked up the frames. fn_801B634C clears both. */
     /* 0x1C8 */ UnkBitFlags_80014E04 m_flags;
     /* 0x1CC */ float m_shotTimer;
-    /* Set to 2 by OnAttack (see there); attacks are blocked while it is above 0. */
+    /* Set to 2 by OnDamage (see there); attacks are blocked while it is above 0. */
     /* 0x1D0 */ float m_damageTimer;
     /* 0x1D4 */ RwFrame *field_0x1D4;
     /* 0x1D8 */ RwFrame *m_cameraFrame;

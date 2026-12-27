@@ -47,9 +47,9 @@ CHECK_SIZEOF(BAGunShipParams, 0x24);
  * "interval" that Shoot returns; a shot needs the model's muzzle frame (see Shoot). ReadOwner sets
  * the shot timer to "interval"; in every state the update subtracts the time from it and sets it to
  * 0 only when the result is < 0 (a NaN stays). Some attacks take health from it in states 3 and 4
- * (see OnAttack). When the closing motion ends it only sets state 7 and clears bit 3 of m_gunFlags;
+ * (see OnDamage). When the closing motion ends it only sets state 7 and clears bit 3 of m_gunFlags;
  * the next UpdateBody calls Gadget::Deactivate and sets the finished flag (bit 0 of m_flags). After
- * OnAttack has set state 6, the state switch of UpdateBody calls StartCrashEffect, passes weapon
+ * OnDamage has set state 6, the state switch of UpdateBody calls StartCrashEffect, passes weapon
  * kind 0x10 to SpawnScatteringWeapon and kind 3 to fn_80169B80, calls Gadget::Deactivate and sets
  * the finished flag. It also drives a SetGenerator::Manager built from "ComId", "num" and "delay",
  * rebuilt on every update in state 0; the calls on it are skipped while its pointer is null.
@@ -87,7 +87,7 @@ class BAGunShip : public Gadget {
      * ATTACK_RESULT_DAMAGED and sound 0x7931 is played. Otherwise (also for a NaN) it is
      * ATTACK_RESULT_DESTROYED: the state becomes 6, the attacker, when there is one, gets
      * SCORE_DOOM_BA_GUN_SHIP, and sound 0x7932 is played. Every other attack is blocked. */
-    void OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
+    void OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* The collision callback of m_charCollision (name inferred): in state 2, the touch of a player
      * sets m_timer to 1 and the state to 1 and starts the opening motion. */
     void OnHit(ColliDetectArgs &args);
@@ -114,7 +114,7 @@ class BAGunShip : public Gadget {
     /* The state (names inferred from the code that sets them): 0 after construction or a reset, 1
      * opening (set by OnHit), 2 waiting for a hit on the probe, 3 open with the time limit
      * "second", 4 open without a time limit (bit 2 of m_gunFlags set), 5 closing, 6 broken (set by
-     * OnAttack; the next pass through UpdateBody's state switch runs the break), 7 closed, set when
+     * OnDamage; the next pass through UpdateBody's state switch runs the break), 7 closed, set when
      * the closing motion ends and awaiting the next UpdateBody, which calls Gadget::Deactivate and
      * sets the finished flag (bit 0 of m_flags). */
     /* 0x58 */ s32 m_state;
@@ -124,7 +124,7 @@ class BAGunShip : public Gadget {
     /* Cleared by ReadOwner; set to 1 by OnHit and counted down in state 1 while the model is
      * hidden; set to "second" when the opening motion ends and counted down in state 3. */
     /* 0x8C */ float m_timer;
-    /* OnAttack ignores attacks while it is > 0; an attack it accepts sets it to 0.5. Every update
+    /* OnDamage ignores attacks while it is > 0; an attack it accepts sets it to 0.5. Every update
      * subtracts the time from it and sets it to 0 only when the result is < 0 (a NaN stays). */
     /* 0x90 */ float m_hitTimer;
     /* 0x94 */ float m_health;

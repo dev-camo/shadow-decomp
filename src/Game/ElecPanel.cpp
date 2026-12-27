@@ -69,7 +69,7 @@ ElecPanel::ElecPanel(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
 
     boost::weak_ptr<CharaColliAttack> weakAttack = m_model->CreateAttack(0);
     if (boost::shared_ptr<CharaColliAttack> attack = weakAttack.lock()) {
-        attack->SetDamageCallback(1, AttackCallback(boost::bind(&ElecPanel::OnAttack, this, _1)));
+        attack->SetDamageCallback(1, AttackCallback(boost::bind(&ElecPanel::OnDamage, this, _1)));
     }
 
     Vector3 size(7.5f, 1.0f, 7.5f);
@@ -86,7 +86,7 @@ ElecPanel::ElecPanel(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     UpdateModelMatrix();
     ElecPanelManagerSingleton::Instance()->RegisterPanel(this);
     field_0x88 = 0.0f;
-    //! @bug field_0x90 is never initialised. OnAttack and OnCollision test it before anything
+    //! @bug field_0x90 is never initialised. OnDamage and OnCollision test it before anything
     //! clears it, and for a move panel (m_type 1) the first UpdateBody runs case 1, which does not
     //! clear it either; only UpdateBody's case 0 and the fixed panel's path store 0.
 #ifndef SHADOW_MATCHING
@@ -278,7 +278,7 @@ void ElecPanel::OnCollisionEnd(ColliDetectArgs &args) {
     }
 }
 
-void ElecPanel::OnAttack(AttackCallbackParam &param) {
+void ElecPanel::OnDamage(AttackCallbackParam &param) {
     param.m_result = ATTACK_RESULT_BLOCKED;
 
     if (SwitchManager::Instance()->GetState(m_comId) != 1) {

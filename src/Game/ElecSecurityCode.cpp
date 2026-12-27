@@ -84,10 +84,10 @@ ElecSecurityCode::ElecSecurityCode(s32 type, const Vector3 &position,
 
     if (boost::shared_ptr<CharaColliAttack> attack = m_attack.lock()) {
         attack->SetAttack(1, 1.0f, ATTACK_KIND_BODY,
-                          AttackCallback(boost::bind(&ElecSecurityCode::fn_80156344, this, _1)),
-                          AttackCallback(boost::bind(&ElecSecurityCode::fn_80156340, this, _1)));
+                          AttackCallback(boost::bind(&ElecSecurityCode::OnHitBefore, this, _1)),
+                          AttackCallback(boost::bind(&ElecSecurityCode::OnHitAfter, this, _1)));
         attack->SetDamageCallback(
-            1, AttackCallback(boost::bind(&ElecSecurityCode::OnAttack, this, _1)));
+            1, AttackCallback(boost::bind(&ElecSecurityCode::OnDamage, this, _1)));
         attack->m_attackEnabled = false;
 
         if (m_model != 0) {
@@ -396,7 +396,7 @@ void ElecSecurityCode::ShowBreakEffect() {
     }
 }
 
-void ElecSecurityCode::fn_80156344(AttackCallbackParam &param) {
+void ElecSecurityCode::OnHitBefore(AttackCallbackParam &param) {
     param.m_direction = m_charInfo->m_velocity;
     param.m_speed = param.m_direction.Length();
     param.m_direction.Normalize();
@@ -409,9 +409,9 @@ void ElecSecurityCode::fn_80156344(AttackCallbackParam &param) {
     }
 }
 
-void ElecSecurityCode::fn_80156340(AttackCallbackParam &param) {}
+void ElecSecurityCode::OnHitAfter(AttackCallbackParam &param) {}
 
-void ElecSecurityCode::OnAttack(AttackCallbackParam &param) {
+void ElecSecurityCode::OnDamage(AttackCallbackParam &param) {
     if (m_state == 1) {
         param.m_result = ATTACK_RESULT_DESTROYED;
         m_state = 2;

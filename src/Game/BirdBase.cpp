@@ -403,10 +403,10 @@ void BirdBase::OnHitBefore(AttackCallbackParam &param) {
     param.m_damage = std::floor(param.m_damage);
 }
 
-/* Case 3, which OnDamage stores when fn_801B64F8 returns 0 or less, changes nothing. The compiler
- * tests the value between the two cases first (USA (GUPE8P) 0x802CAB0C) and leaves a jump for the
- * values from 3 upwards that nothing reaches (0x802CAB24). The PS2 release (SLUS-21261) compares
- * with 3 and with 1 (0x5B1884, 0x5B1890). */
+/* ATTACK_RESULT_DESTROYED (3), which OnDamage stores when fn_801B64F8 returns 0 or less, changes
+ * nothing. The compiler tests the value between the two cases first (USA (GUPE8P) 0x802CAB0C) and
+ * leaves a jump for the values from 3 upwards that nothing reaches (0x802CAB24). The PS2 release
+ * (SLUS-21261) compares with 3 and with 1 (0x5B1884, 0x5B1890). */
 void BirdBase::OnHitAfter(AttackCallbackParam &param) {
     float scale = 1.0f;
 

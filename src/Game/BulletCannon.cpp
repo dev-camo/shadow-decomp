@@ -64,8 +64,8 @@ Cannon::Cannon(const UnkParams_80051D10 &params, int kind, float speed)
     m_motion = InitMotion(params, speed);
     m_range = s_cannonParams[m_kind].range;
     m_attack = fn_8005A300(params.field_0x34, params.m_owner,
-                           AttackCallback(boost::bind(&Cannon::OnAttackCallback0, this, _1)),
-                           AttackCallback(boost::bind(&Cannon::OnAttackCallback1, this, _1)),
+                           AttackCallback(boost::bind(&Cannon::OnHitBefore, this, _1)),
+                           AttackCallback(boost::bind(&Cannon::OnHitAfter, this, _1)),
                            s_cannonParams[m_kind].attackPower);
     UnkResult_80051B58 hit(fn_8005B1F8(params, m_cullingGroup, m_attack));
     if (hit.field_0x34 != 0) {
@@ -128,7 +128,7 @@ Weapon::Bullet::BulletPosition Cannon::AdvanceMotion(const Weapon::Bullet::Bulle
                                           UnkRotation3(ForwardToAngles(-nextVel), 0.0f));
 }
 
-void Cannon::OnAttackCallback0(AttackCallbackParam &param) {
+void Cannon::OnHitBefore(AttackCallbackParam &param) {
     param.m_direction = m_motion.velocity.Normalized();
     param.m_speed = m_motion.velocity.Length();
     if (0.0f == param.m_damage) {
@@ -138,7 +138,7 @@ void Cannon::OnAttackCallback0(AttackCallbackParam &param) {
     }
 }
 
-void Cannon::OnAttackCallback1(AttackCallbackParam &param) {
+void Cannon::OnHitAfter(AttackCallbackParam &param) {
     m_attack->AddHit(param.m_defender);
     UnkResult_80051B58 *result = static_cast<UnkResult_80051B58 *>(param.m_payload);
     result->field_0x38 = param.m_result;

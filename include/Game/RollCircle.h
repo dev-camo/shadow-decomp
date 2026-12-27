@@ -53,15 +53,15 @@ class RollCircleObj {
      * Once the health is below 0.0001, an object not yet queued passes the attacker's character
      * info (if any) to AddScore with SCORE_CANYON_TORNADO_OBJ and is queued for breaking, and the
      * attack gets ATTACK_RESULT_DESTROYED; otherwise it gets ATTACK_RESULT_DAMAGED. */
-    void OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
-    /* The two callbacks the object gives its attack object with SetAttack. The first passes the
+    void OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
+    /* The two callbacks the object gives its attack object with SetAttack. OnHitBefore passes the
      * character info's velocity, divided by g_gameState.frameTime.play.time, to the attacked object
      * as m_direction and m_speed, with a damage of 1. The direction is normalised with
      * Vector3::Normalize, which gives the zero vector for a vector shorter than 1e-6, so a
-     * stationary character passes a zero direction. The second queues the object for breaking when
+     * stationary character passes a zero direction. OnHitAfter queues the object for breaking when
      * the result has ATTACK_RESULT_FLAG_HIT (behaviour inferred). */
-    void fn_800D61C4(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
-    void fn_800D6170(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
+    void OnHitBefore(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
+    void OnHitAfter(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
 
     /* 0x00 */ u32 m_index; /* the object's place in the circle and in the health array */
     /* 0x04 */ RollCircle *m_holder;
@@ -79,10 +79,10 @@ CHECK_SIZEOF(RollCircleObj, 0x28);
  * kept in a RollCircleSetState that the owner remembers. The objects are created only on
  * construction and when ResetFromOwner rebuilds them (a changed model or object count also replaces
  * the state first); with the saved state reused, an object whose saved health is below 0.0001 is
- * not created. The second attack callback (fn_800D6170) can queue an object for breaking without
- * changing its health, so such an object can return when the objects are created again. When the
- * last object breaks, the gadget calls SetAdapter::Deactivate on its owner and finishes (behaviour
- * inferred). Method and member names are inferred unless they are placeholders. */
+ * not created. OnHitAfter can queue an object for breaking without changing its health, so such an
+ * object can return when the objects are created again. When the last object breaks, the gadget
+ * calls SetAdapter::Deactivate on its owner and finishes (behaviour inferred). Method and member
+ * names are inferred unless they are placeholders. */
 class RollCircle : public Gadget {
   public:
     typedef std::list<boost::shared_ptr<RollCircleObj> > ObjList;

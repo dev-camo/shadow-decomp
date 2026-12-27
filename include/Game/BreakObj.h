@@ -15,15 +15,15 @@ class AttackCallbackParam;
 } // namespace System
 } // namespace SonicteamUSA
 
-/* BreakObj (class name from RTTI; the gadget's descriptor is "BRK_OBJ"): a breakable object of
- * the BREAKOBJ.BIN model whose "kind" parameter selects the model entry; OnAttack names kinds 0 and
+/* BreakObj (class name from RTTI; the gadget's descriptor is "BRK_OBJ"): a breakable object of the
+ * BREAKOBJ.BIN model whose "kind" parameter selects the model entry; OnDamage names the kinds 0 and
  * 1. The constructor reads the kind (m_kind has no other initial value, so when the owner's
  * parameter size is not 4 it keeps what the allocation held), sets up the model entry of that kind
  * and, when attaching the character info to that entry's part (EnableCollisionSetting) returns true
- * and the part's attack object still exists, registers OnAttack with that attack object. The
+ * and the part's attack object still exists, registers OnDamage with that attack object. The
  * constructor does not check the model pointer before its own calls: a failed GadgetModelInfo
  * allocation stores null and the constructor still calls the model's CreateModel. The first update
- * after construction switches the state from 0 to 1; OnAttack switches an accepted attack's state 1
+ * after construction switches the state from 0 to 1; OnDamage switches an accepted attack's state 1
  * to 2, and the first update whose state switch then reads state 2 starts the break effect, calls
  * SetAdapter::Deactivate on the owner and sets Task flag 0x01 (behaviour inferred). Each update
  * runs the model update before that switch. All member names, and the method names marked "(name
@@ -43,7 +43,7 @@ class BreakObj : public Gadget {
      * (GadgetModelInfo::HasModel), it returns without calling the model's DrawDebug. When there is
      * such an entry, it stores the kind in m_loadedKind, calls the model's
      * DisableAllCollisionSettings and DeleteAllModels and sets up the new kind's entry as the
-     * constructor does (registering OnAttack under the same conditions). With an unchanged kind, or
+     * constructor does (registering OnDamage under the same conditions). With an unchanged kind, or
      * after that setup, it calls the model's DrawDebug. The state is left unchanged (name
      * inferred). */
     virtual void ResetFromOwner(SetAdapter *owner);
@@ -63,7 +63,7 @@ class BreakObj : public Gadget {
      * SCORE_BREAK_OBJ_GUN for kind 0 or SCORE_BREAK_OBJ_BK for kind 1 (nothing for another kind),
      * gets ATTACK_RESULT_DESTROYED and switches the state to STATE_HIT. Every other attack is
      * blocked. */
-    void OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
+    void OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* Does nothing without a model or without a model entry 1000 plus the kind
      * (GadgetModelInfo::GetPartInfo). Otherwise breaks the clump that ResourceManager::GetData
      * returns for the file the entry names (not checked) into pieces at the character info's place,

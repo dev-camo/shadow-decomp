@@ -79,7 +79,7 @@ void Bomb::Initialize(SetAdapter *owner) {
     if (boost::shared_ptr<CharaColliAttack> attack = weakAttack.lock()) {
         attack->m_attackEnabled = false;
         attack->m_damageEnabled = true;
-        attack->m_damageCallback = AttackCallback(boost::bind(&Bomb::OnAttack, this, _1));
+        attack->m_damageCallback = AttackCallback(boost::bind(&Bomb::OnDamage, this, _1));
     }
 
     m_state = STATE_START;
@@ -288,7 +288,7 @@ void Bomb::UpdateHeldPosition() {
     m_model->SetMatrix(&matrix);
 }
 
-void Bomb::OnAttack(AttackCallbackParam &param) {
+void Bomb::OnDamage(AttackCallbackParam &param) {
     if (m_state == STATE_WAITING) {
         if (boost::shared_ptr<CharaColliAttack> attack = param.m_attacker.lock()) {
             if (attack->m_kindFlags & ATTACK_KIND_JUMP) {
@@ -371,7 +371,7 @@ void BombBlast::Update(float dt) {
                     attack->m_damage = 4.0f;
                     attack->m_kindFlags = ATTACK_KIND_EXPLOSION;
                     attack->m_hitBeforeCallback =
-                        AttackCallback(boost::bind(&BombBlast::OnAttack, this, _1));
+                        AttackCallback(boost::bind(&BombBlast::OnHitBefore, this, _1));
                 }
                 m_charCollision->m_probe->SetSize(m_radius, -2, 0.0f, 0.0f);
             }
@@ -402,7 +402,7 @@ void BombBlast::Update(float dt) {
     }
 }
 
-void BombBlast::OnAttack(AttackCallbackParam &param) {}
+void BombBlast::OnHitBefore(AttackCallbackParam &param) {}
 
 } // namespace Bomb
 

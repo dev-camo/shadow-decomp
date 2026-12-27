@@ -1,9 +1,9 @@
 /* BkChaos, the BK_CHAOS enemy (class names from RTTI); original filename unknown. Definitions are
  * in reverse address order (deferred inlining emits functions last-defined first).
  *
- * The chibis' command handler and attack callbacks are boost::function objects built with
- * boost::bind(&BkChibiChaos::method, this, _1); their managers, invokers and copy functions come
- * from the boost headers. */
+ * The chibis' command handler and the callbacks of their attack objects are boost::function objects
+ * built with boost::bind(&BkChibiChaos::method, this, _1); their managers, invokers and copy
+ * functions come from the boost headers. */
 /* Matching workaround: CharaColliBaseCharInfo.h and TNumEdit.h are included only for the RTTI
  * records that their never-called stand-in functions emit (see the notes there); no code in this
  * file uses them. CharaColliBaseCharInfo.h comes first, in the order their names appear in the
@@ -89,11 +89,11 @@ const Unk801A35ACEntry s_chibiModelParts[3] = {
 
 /* Creates the character info (type 0xA3) with OnCommand as its command handler at the owner's
  * position, the model (resource key RESOURCE_BK_CHAOS), and, with the collision data 0xD of that
- * key, the collision probe with OnHitBefore and OnHitAfter as the attack callbacks and OnDamage as
- * the hit callback, then the target, and adds itself to the owner's list. With the owner's shape
- * type SHAPE_CHIBI it starts in STATE_FLOAT at a random point around the owner
- * (PlaceAtRandomPosition); with SHAPE_OYA it starts joined to the owner (STATE_IN_BODY, hidden,
- * collision and target off). */
+ * key, the collision probe with OnHitBefore, OnHitAfter and OnDamage as its attack object's
+ * callbacks, then the target, and adds itself to the owner's list. With the owner's shape type
+ * SHAPE_CHIBI it starts in STATE_FLOAT at a random point around the owner (PlaceAtRandomPosition);
+ * with SHAPE_OYA it starts joined to the owner (STATE_IN_BODY, hidden, collision and target
+ * off). */
 BkChibiChaos::BkChibiChaos(BkChaos *owner) : m_owner(owner), m_flags(0) {
     m_charInfo = CreateEnemyCharInfo(CharInfo::ID_BK_CHAOS);
     m_charInfo->fn_8019FD64(CharCommandHandler(boost::bind(&BkChibiChaos::OnCommand, this, _1)));

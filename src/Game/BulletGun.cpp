@@ -31,10 +31,10 @@ BulletGun::BulletGun(const UnkParams_80051D10 &params, float attackPower, float 
                      int effectId, int hitKind)
     : BulletBase(params), m_range(range), m_speed(speed), m_hitKind(hitKind) {
     m_motion = fn_8005A228(params, m_speed);
-    m_attack = fn_8005A300(params.field_0x34, params.m_owner,
-                           AttackCallback(boost::bind(&BulletGun::OnAttackCallback0, this, _1)),
-                           AttackCallback(boost::bind(&BulletGun::OnAttackCallback1, this, _1)),
-                           attackPower);
+    m_attack =
+        fn_8005A300(params.field_0x34, params.m_owner,
+                    AttackCallback(boost::bind(&BulletGun::OnHitBefore, this, _1)),
+                    AttackCallback(boost::bind(&BulletGun::OnHitAfter, this, _1)), attackPower);
     if (m_hitKind >= 4 || m_hitKind < 2) {
         UnkResult_80051B58 hit(fn_8005B1F8(params, m_cullingGroup, m_attack));
         if (hit.field_0x34 != 0) {
@@ -135,12 +135,12 @@ void BulletGun::OnHit(const UnkResult_80051B58 &hit) {
     }
 }
 
-void BulletGun::OnAttackCallback0(AttackCallbackParam &param) {
+void BulletGun::OnHitBefore(AttackCallbackParam &param) {
     param.m_direction = m_motion.velocity.Normalized();
     param.m_speed = m_speed;
 }
 
-void BulletGun::OnAttackCallback1(AttackCallbackParam &param) {
+void BulletGun::OnHitAfter(AttackCallbackParam &param) {
     m_attack->AddHit(param.m_defender);
     UnkResult_80051B58 *result = static_cast<UnkResult_80051B58 *>(param.m_payload);
     result->field_0x38 = param.m_result;

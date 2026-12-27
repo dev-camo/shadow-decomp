@@ -3,7 +3,7 @@
  * functions last-defined first).
  *
  * The model attack object's callback is a boost::function object built with
- * boost::bind(&SetRailSwitch::OnAttack, this, _1); its manager, invoker and copy functions come
+ * boost::bind(&SetRailSwitch::OnDamage, this, _1); its manager, invoker and copy functions come
  * from the boost headers. */
 #include "Game/RailSwitch.h"
 #include "Game/CharInfo.h"
@@ -51,7 +51,7 @@ SetRailSwitch::SetRailSwitch(Task *parent, SetAdapter *owner) : Gadget(parent, o
     if (boost::shared_ptr<CharaColliAttack> attack = weakAttack.lock()) {
         attack->m_attackEnabled = false;
         attack->m_damageEnabled = true;
-        attack->m_damageCallback = AttackCallback(boost::bind(&SetRailSwitch::OnAttack, this, _1));
+        attack->m_damageCallback = AttackCallback(boost::bind(&SetRailSwitch::OnDamage, this, _1));
     }
 
     UpdateModelMatrix();
@@ -125,7 +125,7 @@ void SetRailSwitch::UpdateModelMatrix() {
     }
 }
 
-void SetRailSwitch::OnAttack(AttackCallbackParam &param) {
+void SetRailSwitch::OnDamage(AttackCallbackParam &param) {
     param.m_result = ATTACK_RESULT_BLOCKED;
     if (m_hitDelay > 0.0f) {
         return;

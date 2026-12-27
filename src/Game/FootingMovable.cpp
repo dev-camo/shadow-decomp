@@ -2,7 +2,7 @@
  * class. Definitions are in reverse address order (deferred inlining emits functions last-defined
  * first).
  *
- * The character info's command handler and the attack callback of the model entry's attack object
+ * The character info's command handler and the damage callback of the model entry's attack object
  * are boost::function objects built with boost::bind(&FootingMovable::method, this, _1); their
  * managers, invokers and copy functions come from the boost headers. */
 #include <cmath>
@@ -363,7 +363,7 @@ void FootingMovable::ResetFromOwner(SetAdapter *owner) {
             attack->m_attackEnabled = false;
             attack->m_damageEnabled = true;
             attack->m_damageCallback =
-                AttackCallback(boost::bind(&FootingMovable::OnAttack, this, _1));
+                AttackCallback(boost::bind(&FootingMovable::OnDamage, this, _1));
         }
 
         m_params.model = m_modelIndex;
@@ -508,7 +508,7 @@ void FootingMovable::UpdateSound(float dt) {
     }
 }
 
-void FootingMovable::OnAttack(AttackCallbackParam &param) {
+void FootingMovable::OnDamage(AttackCallbackParam &param) {
     if (m_flags.Test(FLAG_DAMAGE_PAUSE)) {
         if (boost::shared_ptr<CharaColliAttack> attack = param.m_attacker.lock()) {
             if ((attack->m_kindFlags & (ATTACK_KIND_BULLET | ATTACK_KIND_LASER)) == 0) {

@@ -1,6 +1,6 @@
 /* SpaceGadget (class name from RTTI): a gadget that shows the model SPACEGADGET.BIN with the part
  * given by the parameter Model and turns it at the speeds RotDegSpdX, RotDegSpdY and RotDegSpdZ.
- * When the model has the entry Model + 1000, the part's attack object calls OnAttack; once the
+ * When the model has the entry Model + 1000, the part's attack object calls OnDamage; once the
  * health is used up, the gadget plays sound 0x774C, breaks the clump named by that entry into
  * pieces (SetEffectCrash3D_R) and marks itself finished (behaviour inferred). File name inferred
  * from the class. Method names marked "(name inferred)" are not original. Definitions are in
@@ -116,7 +116,7 @@ void SpaceGadget::SetupModel() {
 
         if (attack.get() != 0) {
             attack->SetDamageCallback(
-                1, AttackCallback(boost::bind(&SpaceGadget::OnAttack, this, _1)));
+                1, AttackCallback(boost::bind(&SpaceGadget::OnDamage, this, _1)));
         }
     }
 }
@@ -132,7 +132,7 @@ void SpaceGadget::UpdateModelMatrix() {
     m_model->SetMatrix(&matrix);
 }
 
-void SpaceGadget::OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param) {
+void SpaceGadget::OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &param) {
     param.m_result = ATTACK_RESULT_DAMAGED;
 
     if (m_state != 1) {

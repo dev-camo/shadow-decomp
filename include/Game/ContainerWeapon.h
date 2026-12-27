@@ -67,7 +67,7 @@ class ContainerWeapon : public GadgetPickup::PickupBase {
         STATE_FLYING = 5,
         /* Entered by a VacuumCommand; each update sets FLAG_DONE. */
         STATE_VACUUMED = 6,
-        /* Entered by OnAttack and by UpdateMotion's sweep test. */
+        /* Entered by OnDamage and by UpdateMotion's sweep test. */
         STATE_BROKEN = 7
     };
 
@@ -131,8 +131,8 @@ class ContainerWeapon : public GadgetPickup::PickupBase {
     void LoadModel(int index);
     /* As ContainerNormal::UpdateMotion. */
     void UpdateMotion(float dt);
-    /* The model's attack callback; as ContainerNormal::OnAttack. */
-    void OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
+    /* The model's damage callback; as ContainerNormal::OnDamage. */
+    void OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* Passes a copy of the model pointer, m_params.kind and m_charInfo's position and rotation to
      * fn_8033E644. */
     void SpawnDebris();
@@ -164,7 +164,7 @@ class ContainerWeapon : public GadgetPickup::PickupBase {
     /* 0x94 */ s32 m_state;      /* a State */
     /* 0x98 */ ContainerWeaponParams m_params;
     /* 0xA0 */ boost::weak_ptr<CharInfo> m_picker;  /* from the PickupCommand */
-    /* 0xA8 */ boost::weak_ptr<CharInfo> m_breaker; /* from OnAttack or a ThrowCommand */
+    /* 0xA8 */ boost::weak_ptr<CharInfo> m_breaker; /* from OnDamage or a ThrowCommand */
     /* 0xB0 */ float field_0xB0;   /* -320 after a throw or cast; scales field_0xB4 */
     /* 0xB4 */ Vector3 field_0xB4; /* the vector of the last of those commands */
     /* 0xC0 */ Vector3 m_previousPosition;
@@ -174,8 +174,8 @@ class ContainerWeapon : public GadgetPickup::PickupBase {
 
   private:
     /* Reconstruction safeguard: Initialize binds OnCommand and OnSetGrabPosition, and LoadModel
-     * binds OnAttack, to this object (in m_charInfo's handlers and the model's attack object), so
-     * a member-wise copy would share m_charInfo and m_model with handlers that still call the
+     * binds OnDamage, to this object (in m_charInfo's handlers and the model's attack object), so a
+     * member-wise copy would share m_charInfo and m_model with handlers that still call the
      * original. Declared and not defined. */
     ContainerWeapon(const ContainerWeapon &);
     ContainerWeapon &operator=(const ContainerWeapon &);

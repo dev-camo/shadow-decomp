@@ -145,7 +145,7 @@ EggCannonBullet::EggCannonBullet(Task *parent, const Vector3 &start, const Vecto
             m_model->CreateAttack("CannonBulletColli").lock();
         if (attack) {
             attack->SetDamageCallback(
-                1, AttackCallback(boost::bind(&EggCannonBullet::OnAttack, this, _1)));
+                1, AttackCallback(boost::bind(&EggCannonBullet::OnDamage, this, _1)));
         }
     }
 
@@ -259,7 +259,7 @@ void EggCannonBullet::OnCollision(ColliDetectArgs &args) {
     }
 }
 
-void EggCannonBullet::OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param) {
+void EggCannonBullet::OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &param) {
     param.m_result = ATTACK_RESULT_DESTROYED;
     if (m_state != 2) {
         m_state = 2;
@@ -509,8 +509,7 @@ EggFleet::EggFleet(FleetHolder *holder, SetAdapter *owner)
         if (attack) {
             attack->m_attackEnabled = false;
             attack->m_damageEnabled = true;
-            attack->m_damageCallback =
-                AttackCallback(boost::bind(&EggFleet::fn_800CCB48, this, _1));
+            attack->m_damageCallback = AttackCallback(boost::bind(&EggFleet::OnDamage, this, _1));
         }
     }
 
@@ -718,7 +717,7 @@ bool EggFleet::fn_800CCBBC() {
     return true;
 }
 
-void EggFleet::fn_800CCB48(SonicteamUSA::System::CharaColli::AttackCallbackParam &param) {
+void EggFleet::OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &param) {
     param.m_result = ATTACK_RESULT_DAMAGED;
     DamageCallback(param.m_damage, GetAttacker(param));
     if (field_0x38.Test(1)) {

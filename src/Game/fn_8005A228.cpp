@@ -202,15 +202,14 @@ extern "C" UnkResult_80051B58 fn_8005A9D0(int group, const Vector3 *start, const
     return UnkResult_80051B58(false);
 }
 
-extern "C" boost::shared_ptr<CharaColliAttack> fn_8005A300(int arg0,
-                                                           boost::weak_ptr<CharInfo> owner,
-                                                           AttackCallback callback0,
-                                                           AttackCallback callback1, float arg4) {
+extern "C" boost::shared_ptr<CharaColliAttack>
+fn_8005A300(int arg0, boost::weak_ptr<CharInfo> owner, AttackCallback hitBeforeCallback,
+            AttackCallback hitAfterCallback, float damage) {
     boost::shared_ptr<CharaColliAttack> attack =
         boost::shared_ptr<CharaColliAttack>(new CharaColliAttack());
 
     if (attack.get() != 0) {
-        attack->SetAttack(5, arg4, ATTACK_KIND_BULLET, callback0, callback1);
+        attack->SetAttack(5, damage, ATTACK_KIND_BULLET, hitBeforeCallback, hitAfterCallback);
         attack->m_owner = owner;
     }
 

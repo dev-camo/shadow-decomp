@@ -87,7 +87,7 @@ Helicopter::Helicopter(Task *parent, SetAdapter *owner) : Gadget(parent, owner),
 
         if (attack.get() != 0) {
             attack->SetDamageCallback(1,
-                                      AttackCallback(boost::bind(&Helicopter::OnAttack, this, _1)));
+                                      AttackCallback(boost::bind(&Helicopter::OnDamage, this, _1)));
         }
     }
     {
@@ -472,7 +472,7 @@ void Helicopter::ReleaseRider() {
     m_rider.reset();
 }
 
-void Helicopter::OnAttack(AttackCallbackParam &param) {
+void Helicopter::OnDamage(AttackCallbackParam &param) {
     param.m_result = ATTACK_RESULT_BLOCKED;
 
     boost::shared_ptr<CharaColliAttack> attack = param.m_attacker.lock();

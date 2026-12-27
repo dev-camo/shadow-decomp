@@ -1,11 +1,11 @@
-/* ThreatObjHolder (class name from RTTI): a gadget that keeps one ThreatObj, a breakable model
- * that receives attacks through a callback in the attack object of one of its model's parts, and
+/* ThreatObjHolder (class name from RTTI): a gadget that keeps one ThreatObj, a breakable model that
+ * receives attacks through a callback in the attack object of one of its model's parts, and
  * re-creates it when its "MODEL_TYPE" parameter changes. File name inferred from the class. Method
  * names marked "(name inferred)" are not original. Definitions are in reverse address order
  * (deferred inlining emits functions last-defined first).
  *
- * The callback is a boost::function object built with boost::bind(&ThreatObj::fn_8013F390, this,
- * _1); its manager, invoker and copy functions come from the boost headers. */
+ * The callback is a boost::function object built with boost::bind(&ThreatObj::OnDamage, this, _1);
+ * its manager, invoker and copy functions come from the boost headers. */
 #include <dolphin/types.h>
 #include "Game/CharInfo.h"
 #include "Game/DebugDisp.h"
@@ -87,7 +87,7 @@ class ThreatObj {
     bool IsCharacterInRange();
     /* The attack object's callback: an attack lowers the health; when the health falls
      * below zero or reaches (nearly) zero, the object breaks. */
-    void fn_8013F390(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
+    void OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
 
     /* 0x00 */ ThreatObjHolder *m_holder;
     /* 0x04 */ const ThreatObjModel *m_modelEntry;
@@ -199,7 +199,7 @@ void ThreatObj::Update(float dt) {
                     attack->m_attackEnabled = false;
                     attack->m_damageEnabled = true;
                     attack->m_damageCallback =
-                        AttackCallback(boost::bind(&ThreatObj::fn_8013F390, this, _1));
+                        AttackCallback(boost::bind(&ThreatObj::OnDamage, this, _1));
                 }
             }
 
@@ -287,7 +287,7 @@ bool ThreatObj::IsCharacterInRange() {
     return false;
 }
 
-void ThreatObj::fn_8013F390(SonicteamUSA::System::CharaColli::AttackCallbackParam &param) {
+void ThreatObj::OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &param) {
     if (m_state == 1) {
         m_health -= param.m_damage;
 

@@ -47,7 +47,7 @@ class BreakWall : public Gadget {
      * whose attack object is gone, which leaves the breaker empty. Once the health is used up the
      * wall breaks (ATTACK_RESULT_DESTROYED); until then an intact wall becomes a cracked one
      * (ATTACK_RESULT_DAMAGED). Every other attack is blocked. */
-    void OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
+    void OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* Starts the crash effect (SetEffectCrash3D_R) with the clump of the crash part and plays the
      * crash sound, both at the wall's position plus the offset in their record (name inferred). */
     void StartCrashEffect();

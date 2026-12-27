@@ -177,8 +177,8 @@ Homing::Homing(const UnkParams_80051D10 &params, int kind, float range)
     }
 
     m_attack = fn_8005A300(params.field_0x34, params.m_owner,
-                           AttackCallback(boost::bind(&Homing::OnAttackCallback0, this, _1)),
-                           AttackCallback(boost::bind(&Homing::OnAttackCallback1, this, _1)),
+                           AttackCallback(boost::bind(&Homing::OnHitBefore, this, _1)),
+                           AttackCallback(boost::bind(&Homing::OnHitAfter, this, _1)),
                            s_homingParams[m_kind].attackPower);
     if (m_attack.get() != 0) {
         m_attack->m_kindFlags |= ATTACK_KIND_HOMING_BULLET;
@@ -307,12 +307,12 @@ void Homing::UpdateEffect() {
     }
 }
 
-void Homing::OnAttackCallback0(AttackCallbackParam &param) {
+void Homing::OnHitBefore(AttackCallbackParam &param) {
     param.m_direction = m_motion.velocity.Normalized();
     param.m_speed = m_motion.velocity.Length();
 }
 
-void Homing::OnAttackCallback1(AttackCallbackParam &param) {
+void Homing::OnHitAfter(AttackCallbackParam &param) {
     m_attack->AddHit(param.m_defender);
     UnkResult_80051B58 *result = static_cast<UnkResult_80051B58 *>(param.m_payload);
     result->field_0x38 = param.m_result;

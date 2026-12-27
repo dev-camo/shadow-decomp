@@ -42,9 +42,10 @@ FruitTask::FruitTask(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
             attack->m_attackEnabled = true;
             attack->m_strength = 1;
             attack->m_damage = 1.0f;
-            attack->m_hitBeforeCallback = AttackCallback(boost::bind(&FruitTask::OnHit, this, _1));
+            attack->m_hitBeforeCallback =
+                AttackCallback(boost::bind(&FruitTask::OnHitBefore, this, _1));
             attack->m_damageEnabled = true;
-            attack->m_damageCallback = AttackCallback(boost::bind(&FruitTask::OnAttack, this, _1));
+            attack->m_damageCallback = AttackCallback(boost::bind(&FruitTask::OnDamage, this, _1));
         }
     }
 
@@ -135,7 +136,7 @@ void FruitTask::UpdateModelMatrix(const Vector3 *position, const UnkRotation3 *r
     }
 }
 
-void FruitTask::OnAttack(AttackCallbackParam &param) {
+void FruitTask::OnDamage(AttackCallbackParam &param) {
     if (m_state == STATE_WAITING) {
         if (boost::shared_ptr<CharaColliAttack> attack = param.m_attacker.lock()) {
             if ((attack->m_kindFlags & ATTACK_KIND_JUMP) != 0) {
@@ -156,7 +157,7 @@ void FruitTask::OnAttack(AttackCallbackParam &param) {
     param.m_result = ATTACK_RESULT_BLOCKED;
 }
 
-void FruitTask::OnHit(AttackCallbackParam &param) {
+void FruitTask::OnHitBefore(AttackCallbackParam &param) {
     if (m_state == STATE_WAITING) {
         m_state = STATE_HIT;
     }
@@ -194,7 +195,7 @@ bool FruitTask::SetupPart2000() {
                 attack->m_attackEnabled = false;
                 attack->m_damageEnabled = true;
                 attack->m_damageCallback =
-                    AttackCallback(boost::bind(&FruitTask::OnAttack, this, _1));
+                    AttackCallback(boost::bind(&FruitTask::OnDamage, this, _1));
             }
         }
 

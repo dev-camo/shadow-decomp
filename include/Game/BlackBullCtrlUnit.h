@@ -123,10 +123,10 @@ class BlackBullCtrlUnit_FireBall : public BlackBullCtrlUnit, public AttackCallba
 };
 CHECK_SIZEOF(BlackBullCtrlUnit_FireBall, 0x60);
 
-/* BlackBullCtrlUnit_AttackCallback (class name from RTTI): the base of the units that take the
- * hits on one of the boss's probes. Its constructor sets the two callbacks of the attack of probe
- * number index of the variables' field_0x54 to this unit's container functions. The destructor and
- * Update are inline; the copies the linker keeps are at USA (GUPE8P) 0x80232AB0 (destructor) and
+/* BlackBullCtrlUnit_AttackCallback (class name from RTTI): the base of the units that take the hits
+ * on one of the boss's probes. Its constructor installs OnHitBefore and OnDamage of this unit on
+ * the attack object of probe number index of the variables' field_0x54. The destructor and Update
+ * are inline; the copies the linker keeps are at USA (GUPE8P) 0x80232AB0 (destructor) and
  * 0x80233580 (Update). */
 class BlackBullCtrlUnit_AttackCallback : public BlackBullCtrlUnit, public AttackCallbackContainer {
   public:

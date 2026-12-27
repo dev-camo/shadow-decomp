@@ -53,13 +53,13 @@ class Cannon : public BulletBase {
      * (name inferred). */
     static UnkResult_80051B58 TestTrajectory(const UnkParams_80051D10 &params, float maxDistance,
                                              float speed, float maxTime);
-    /* Attack callbacks installed on m_attack (names inferred, numbered by slot). Callback 0 writes
-     * normalised velocity to param.m_direction, speed to param.m_speed, and when param.m_damage ==
-     * 0.0f sets result->field_0x34 = 1 and param.m_isCancelled = true; callback 1 records the hit
-     * target, copies param.m_result to result->field_0x38, and sets result->field_0x34 for
-     * ATTACK_RESULT_DAMAGED, ATTACK_RESULT_DESTROYED and ATTACK_RESULT_BLOCKED. */
-    void OnAttackCallback0(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
-    void OnAttackCallback1(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
+    /* The callbacks of m_attack (names inferred). OnHitBefore writes the normalised velocity to
+     * param.m_direction and the speed to param.m_speed, and when param.m_damage is 0 it sets
+     * result->field_0x34 and param.m_isCancelled. OnHitAfter records the hit target, copies
+     * param.m_result to result->field_0x38, and sets result->field_0x34 for ATTACK_RESULT_DAMAGED,
+     * ATTACK_RESULT_DESTROYED and ATTACK_RESULT_BLOCKED. */
+    void OnHitBefore(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
+    void OnHitAfter(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* Handles impact: for kinds 7 and 8 plays sound 0xE02E and spawns a HealingBlast via
      * fn_80107060; for other kinds spawns a CannonBomb carrying m_attack when hit.field_0x38 is
      * ATTACK_RESULT_DAMAGED or ATTACK_RESULT_DESTROYED (name inferred). */

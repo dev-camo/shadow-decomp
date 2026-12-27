@@ -1,11 +1,11 @@
 /* BASwitch::BASwitch (class name from RTTI; the gadget's descriptor is "BA Switch") and the table
  * of switch records that it keeps (behaviour in Game/BASwitch.h). File name inferred from the
- * class. Definitions are in reverse address order (deferred inlining emits functions
- * last-defined first).
+ * class. Definitions are in reverse address order (deferred inlining emits functions last-defined
+ * first).
  *
- * The command handler and the base model attack object's callback are boost::function objects
- * built with boost::bind(&BASwitch::OnCommand, this, _1) and boost::bind(&BASwitch::OnAttack,
- * this, _1); their managers, invokers and copy functions come from the boost headers. */
+ * The command handler and the base model attack object's callback are boost::function objects built
+ * with boost::bind(&BASwitch::OnCommand, this, _1) and boost::bind(&BASwitch::OnDamage, this, _1);
+ * their managers, invokers and copy functions come from the boost headers. */
 #include "Game/BASwitch.h"
 #include "Game/CharCommandUnit.h"
 #include "Game/CharInfo.h"
@@ -146,7 +146,7 @@ void BASwitch::UpdateModelMatrix() {
     }
 }
 
-void BASwitch::OnAttack(AttackCallbackParam &param) {
+void BASwitch::OnDamage(AttackCallbackParam &param) {
     param.m_result = ATTACK_RESULT_BLOCKED;
     if (m_recoveryTime > 0.0f) {
         return;
@@ -214,7 +214,7 @@ void BASwitch::SetupModels() {
     if (boost::shared_ptr<CharaColliAttack> attack = weakAttack.lock()) {
         attack->m_attackEnabled = false;
         attack->m_damageEnabled = true;
-        attack->m_damageCallback = AttackCallback(boost::bind(&BASwitch::OnAttack, this, _1));
+        attack->m_damageCallback = AttackCallback(boost::bind(&BASwitch::OnDamage, this, _1));
     }
 
     for (int i = 0; i < 3; i++) {

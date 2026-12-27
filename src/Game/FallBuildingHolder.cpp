@@ -106,7 +106,7 @@ class FallBuilding {
     /* Runs the state machine for one frame (name inferred). */
     void Update(float dt);
     /* The attack objects' callback (behaviour inferred): an accepted hit starts the fall. */
-    void OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
+    void OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
 
     /* 0x00 */ FallBuildingHolder *m_holder;
     /* 0x04 */ const FallBuildingConfig *m_config; /* the entry for the holder's type */
@@ -179,7 +179,7 @@ FallBuilding::FallBuilding(FallBuildingHolder *holder, SetAdapter *owner)
 
             if (attack.get() != 0) {
                 attack->SetDamageCallback(
-                    1, AttackCallback(boost::bind(&FallBuilding::OnAttack, this, _1)));
+                    1, AttackCallback(boost::bind(&FallBuilding::OnDamage, this, _1)));
             }
         }
 
@@ -192,7 +192,7 @@ FallBuilding::FallBuilding(FallBuildingHolder *holder, SetAdapter *owner)
 
             if (attack.get() != 0) {
                 attack->SetDamageCallback(
-                    1, AttackCallback(boost::bind(&FallBuilding::OnAttack, this, _1)));
+                    1, AttackCallback(boost::bind(&FallBuilding::OnDamage, this, _1)));
             }
         }
 
@@ -205,7 +205,7 @@ FallBuilding::FallBuilding(FallBuildingHolder *holder, SetAdapter *owner)
 
             if (attack.get() != 0) {
                 attack->SetDamageCallback(
-                    1, AttackCallback(boost::bind(&FallBuilding::OnAttack, this, _1)));
+                    1, AttackCallback(boost::bind(&FallBuilding::OnDamage, this, _1)));
             }
         }
     } else {
@@ -378,7 +378,7 @@ void FallBuilding::UpdateModelMatrix() {
     m_model->SetMatrix(&matrix);
 }
 
-void FallBuilding::OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param) {
+void FallBuilding::OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &param) {
     if (m_state == 0 && !m_flags.Test(0) && IsAttackedByPlayerOrNpc(param)) {
         boost::shared_ptr<CharaColliAttack> attack = param.m_attacker.lock();
 

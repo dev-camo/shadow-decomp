@@ -87,7 +87,7 @@ Monster::Monster(Task *parent, SetAdapter *owner)
             CharaColliManagerSingleton::Instance()->CreateAttack(m_probe).lock();
 
         if (attack.get() != 0) {
-            attack->SetDamageCallback(1, AttackCallback(boost::bind(&Monster::OnAttack, this, _1)));
+            attack->SetDamageCallback(1, AttackCallback(boost::bind(&Monster::OnDamage, this, _1)));
             attack->m_damageEnabled = false;
         }
 
@@ -344,7 +344,7 @@ void Monster::OnControl(int kind) {
     }
 }
 
-void Monster::OnAttack(AttackCallbackParam &param) {
+void Monster::OnDamage(AttackCallbackParam &param) {
     if (IsAttackedByPlayerOrNpc(param)) {
         boost::shared_ptr<CharaColliAttack> attack = param.m_attacker.lock();
 

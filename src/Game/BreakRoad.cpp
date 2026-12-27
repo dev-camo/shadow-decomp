@@ -39,7 +39,7 @@ BreakRoad::BreakRoad(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_model->EnableCollisionSetting(m_modelType, boost::weak_ptr<CharInfo>(m_charInfo));
     boost::weak_ptr<CharaColliAttack> attackWeak = m_model->CreateAttack(m_modelType);
     if (boost::shared_ptr<CharaColliAttack> attack = attackWeak.lock()) {
-        attack->SetDamageCallback(1, AttackCallback(boost::bind(&BreakRoad::OnAttack, this, _1)));
+        attack->SetDamageCallback(1, AttackCallback(boost::bind(&BreakRoad::OnDamage, this, _1)));
     }
 
     ReadOwner(m_owner);
@@ -129,7 +129,7 @@ void BreakRoad::ResetFromOwner(SetAdapter *owner) {
             boost::weak_ptr<CharaColliAttack> attackWeak = m_model->CreateAttack(m_modelType);
             if (boost::shared_ptr<CharaColliAttack> attack = attackWeak.lock()) {
                 attack->SetDamageCallback(
-                    1, AttackCallback(boost::bind(&BreakRoad::OnAttack, this, _1)));
+                    1, AttackCallback(boost::bind(&BreakRoad::OnDamage, this, _1)));
             }
 
             m_roadType = m_modelType;
@@ -156,7 +156,7 @@ void BreakRoad::UpdateModelMatrix() {
     }
 }
 
-void BreakRoad::OnAttack(AttackCallbackParam &param) {
+void BreakRoad::OnDamage(AttackCallbackParam &param) {
     /* Only a Chaos Blast, or a hit whose attack object is gone, breaks the road. */
     if (boost::shared_ptr<CharaColliAttack> attack = param.m_attacker.lock()) {
         if ((attack->m_kindFlags & ATTACK_KIND_CHAOS_BLAST) == 0) {

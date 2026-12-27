@@ -782,10 +782,10 @@ void AirSaucer::OnHitBefore(AttackCallbackParam &param) {
     param.m_damage = std::floor(param.m_damage);
 }
 
-/* Case 3, which OnDamage stores when fn_801B64F8 returns 0 or less, changes nothing. The
- * compiler tests the value between the two cases first (USA (GUPE8P) 0x801AF8FC) and leaves a jump
- * for the values from 3 upwards that nothing reaches (0x801AF914). The PS2 release (SLUS-21261)
- * compares with 3 and with 1 (0x419764, 0x419770). */
+/* ATTACK_RESULT_DESTROYED (3), which OnDamage stores when fn_801B64F8 returns 0 or less, changes
+ * nothing. The compiler tests the value between the two cases first (USA (GUPE8P) 0x801AF8FC) and
+ * leaves a jump for the values from 3 upwards that nothing reaches (0x801AF914). The PS2 release
+ * (SLUS-21261) compares with 3 and with 1 (0x419764, 0x419770). */
 void AirSaucer::OnHitAfter(AttackCallbackParam &param) {
     float damage = 1.0f;
 

@@ -25,18 +25,18 @@ class AttackCallbackParam;
 
 namespace EggBalloon {
 
-/* EggBalloon::SetEggBalloon (class name from RTTI, with PathObject as its only base): the object
- * of EGGBALLOON.BIN that this file creates together with its EggBalloonController::Controller
+/* EggBalloon::SetEggBalloon (class name from RTTI, with PathObject as its only base): the object of
+ * EGGBALLOON.BIN that this file creates together with its EggBalloonController::Controller
  * (fn_8014565C); the EGG_BALLOON descriptor has no create function. While a command keeps its
  * firing time running it passes shots (fn_80051C34) from three of six frames or drop requests
  * (SpawnThrowBomb) from another frame; command kind 3 clears the other kinds' firing, aiming and
  * drop flags, and either sets FLAG_KIND3 with a new firing time or, when that flag is already set,
- * adds to the firing time; Fire does nothing for it. While either aiming flag is set it turns
- * three of its six aim frames towards the nearest character (towards the zero vector when there is
- * none), and without one it turns all six back towards zero. Update runs Aim and Fire only when
+ * adds to the firing time; Fire does nothing for it. While either aiming flag is set it turns three
+ * of its six aim frames towards the nearest character (towards the zero vector when there is none),
+ * and without one it turns all six back towards zero. Update runs Aim and Fire only when
  * fn_80169CD0 returns false, whatever flags and firing time remain set. It switches to its second
  * model set once its health (400 at construction) falls below 300 (see Update, OnCommand, Aim and
- * OnAttack). Behaviour inferred; method, member and constant names are inferred unless PathObject
+ * OnDamage). Behaviour inferred; method, member and constant names are inferred unless PathObject
  * gives them, and so are the parameters' reference and const spellings. */
 class SetEggBalloon : public PathObject {
   public:
@@ -88,7 +88,7 @@ class SetEggBalloon : public PathObject {
     /* Builds the character info ("SetEggBalloon") and the model with its first set, attaches the
      * character info to the model's part 0 and, when the attack object of that part still exists,
      * switches its attack off (m_attackEnabled), opens it to attacks (m_damageEnabled) and installs
-     * OnAttack as its damage callback. Then it finds the frames (FindFrames(0)), creates field_0x24
+     * OnDamage as its damage callback. Then it finds the frames (FindFrames(0)), creates field_0x24
      * (GiMissionTarget::Create(MISSION_HERO, 0)) and passes it true and 300, keeps the aim frames'
      * matrices (FindMatrixFrames(0)), places the model, and resets the timers, m_shotInterval (1),
      * the state, the flags and the angles. */
@@ -125,7 +125,7 @@ class SetEggBalloon : public PathObject {
      * (FLAG_HIT_SOUND set, which it clears) or 0x754E (FLAG_HIT_SOUND clear, which it sets) is
      * played at the character info's position; otherwise the result is ATTACK_RESULT_DESTROYED.
      * Every other attack is blocked. */
-    void OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
+    void OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* For the shot frames 3-5 (FLAG_FIRE_3TO5) or else 0-2 (FLAG_FIRE_0TO2), passes the position
      * of each frame whose pointer is not null and (0, 0, 1) transformed by the frame's matrix
      * (RwV3dTransformVector) to fn_80051C34 (0x11) in an UnkParams_80051D10 with the character info

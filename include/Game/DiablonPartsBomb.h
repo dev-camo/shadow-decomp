@@ -61,9 +61,9 @@ class Bomb : public PartsBase {
      * next Update acts on the new state. */
     virtual void OnAction(const Action &action);
 
-    /* The attack object's second callback (see Explode); it does nothing. */
+    /* The attack's callback after a hit (see Explode); it does nothing. */
     void OnHitAfter(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
-    /* The attack object's first callback (see Explode): stores the normalised direction from the
+    /* The attack's callback before a hit (see Explode): stores the normalised direction from the
      * diablon's position to param's m_point in m_direction (the zero vector when that difference is
      * too short to normalise), and 1 in m_speed and m_damage. */
     void OnHitBefore(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);

@@ -43,11 +43,11 @@ class Score : public Gadget {
     /* Takes the model away before another one is selected: calls its DisableAllMaterialSettings,
      * DisableAllCollisionSettings, ReleaseAllMotions and DeleteAllModels (name inferred). */
     void ClearModel();
-    /* Selects model index, attaches the character info and registers OnAttack with the attack
+    /* Selects model index, attaches the character info and registers OnDamage with the attack
      * object of part 0; for model 2 it also fills m_scoreMaterials (name inferred). */
     void SetupModel(int index);
     /* The attack object's callback (name inferred). */
-    void OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
+    void OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
 
     static const char *s_name;
 

@@ -37,14 +37,14 @@ class SpaceGadget : public Gadget {
      * (name inferred). */
     void ReadOwner(SetAdapter *owner);
     /* Passes the part id m_params.model to CreateModel, attaches the character info to that part
-     * and, when the model has the entry m_params.model + 1000, registers OnAttack with the part's
+     * and, when the model has the entry m_params.model + 1000, registers OnDamage with the part's
      * attack object (name inferred). */
     void SetupModel();
     /* Places the model at the character info's position and rotation (name inferred). */
     void UpdateModelMatrix();
     /* Lowers the health by the attack's damage; once it is used up, passes the attacker to AddScore
      * with SCORE_STAGE_BREAK_OBJ and sets m_state to 1 (name inferred). */
-    void OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
+    void OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
 
     static const char *s_name;
 

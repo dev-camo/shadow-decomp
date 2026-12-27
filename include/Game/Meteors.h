@@ -59,11 +59,12 @@ class Meteors {
     /* The model's collision callback: breaks the meteor up when it touches an object whose word at
      * 0x1C has none of the bits 0x40018 (name inferred). */
     void OnCollision(ColliDetectArgs &args);
-    /* The callback of the attack object for an attack on it (name inferred). */
-    void OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
-    /* The two callbacks the meteor gives its attack object with SetAttack (names inferred); the
-     * first passes the meteor's direction, speed and a damage of 3 to the attacked object, the
-     * second breaks the meteor up when the result is ATTACK_RESULT_DAMAGED (behaviour inferred). */
+    /* The damage callback of the meteor's attack object (name inferred). */
+    void OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
+    /* The two callbacks the meteor gives its attack object with SetAttack (names inferred);
+     * OnHitBefore passes the meteor's direction, speed and a damage of 3 to the attacked object,
+     * OnHitAfter breaks the meteor up when the result is ATTACK_RESULT_DAMAGED (behaviour
+     * inferred). */
     void OnHitBefore(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     void OnHitAfter(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
 

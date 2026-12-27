@@ -56,9 +56,9 @@ Fire::Fire(Task *parent, SetAdapter *owner) : Gadget(parent, owner), m_scale(1.0
             attack->m_attackEnabled = true;
             attack->m_strength = 1;
             attack->m_damage = 1.0f;
-            attack->m_hitBeforeCallback = AttackCallback(boost::bind(&Fire::fn_80104040, this, _1));
+            attack->m_hitBeforeCallback = AttackCallback(boost::bind(&Fire::OnHitBefore, this, _1));
             attack->m_damageEnabled = true;
-            attack->m_damageCallback = AttackCallback(boost::bind(&Fire::OnAttack, this, _1));
+            attack->m_damageCallback = AttackCallback(boost::bind(&Fire::OnDamage, this, _1));
         }
     }
 
@@ -125,7 +125,7 @@ void Fire::OnCommand(CharCommand &command) {
     }
 }
 
-void Fire::OnAttack(AttackCallbackParam &param) {
+void Fire::OnDamage(AttackCallbackParam &param) {
     if (m_state == 1) {
         if (boost::shared_ptr<CharaColliAttack> attack = param.m_attacker.lock()) {
             if ((attack->m_kindFlags & (ATTACK_KIND_BODY | ATTACK_KIND_DASH |
@@ -147,7 +147,7 @@ void Fire::OnAttack(AttackCallbackParam &param) {
     param.m_result = ATTACK_RESULT_BLOCKED;
 }
 
-void Fire::fn_80104040(AttackCallbackParam &param) {
+void Fire::OnHitBefore(AttackCallbackParam &param) {
     if (m_state == 1) {
         m_state = 2;
     }

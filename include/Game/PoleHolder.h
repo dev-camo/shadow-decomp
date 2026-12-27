@@ -96,8 +96,8 @@ class FallingStoneSoft : public FallingStone {
     virtual void UpdateAttachments();
 
     /* The attack object's callback (behaviour inferred): passes the attack to the pole as
-     * StonePole::OnAttack does. */
-    void OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
+     * StonePole::OnDamage does. */
+    void OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
 };
 CHECK_SIZEOF(FallingStoneSoft, 0x2C);
 
@@ -119,14 +119,14 @@ class FallingStoneHard : public FallingStone {
     /* Moves the object and the rolling sound to the character info's position (name inferred). */
     virtual void UpdateAttachments();
 
-    /* The attack object's callbacks (behaviour inferred). OnAttack takes the attack's damage
-     * off the health, as StoneStatue::OnAttack does; OnHit breaks the stone when bit 0 of the
-     * result is set; SetPushDirection stores the stone's rolling direction, the length of the
+    /* The attack object's callbacks (behaviour inferred). OnDamage takes the attack's damage off
+     * the health, as StoneStatue::OnDamage does; OnHitAfter breaks the stone when the result has
+     * ATTACK_RESULT_FLAG_HIT; OnHitBefore stores the stone's rolling direction, the length of the
      * roll velocity (scaled by 1.0 first: the distance rolled in one second) and 1 in the
      * parameter. */
-    void OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
-    void OnHit(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
-    void SetPushDirection(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
+    void OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
+    void OnHitAfter(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
+    void OnHitBefore(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
 
     /* 0x2C */ boost::shared_ptr<Target> m_object;
     /* 0x34 */ float m_health;
@@ -159,8 +159,8 @@ class StonePole {
     /* Called when the fall motion has ended (name inferred). */
     virtual void OnFallEnd() {}
 
-    /* Builds the collision object and gives it the attack callback, unless it exists already
-     * (name inferred). */
+    /* Builds the collision object and installs its damage callback, unless it exists already (name
+     * inferred). */
     void CreateCollision();
     /* Queues a debug cylinder of the range (name inferred). */
     void DrawRange();
@@ -170,7 +170,7 @@ class StonePole {
     int IsCharacterInRange();
     /* The attack object's callback (behaviour inferred): an attack starts the fall of a standing
      * pole unless its damage is 0 (IsZero). */
-    void OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
+    void OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* Starts the fall: the stones' OnFallStart, the sound, the motion and the particle control
      * (name inferred). */
     void Fall();

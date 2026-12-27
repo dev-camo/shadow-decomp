@@ -68,7 +68,7 @@ struct MaterialState {
     }
 
     /* Copies a whole colour (name inferred). The North American Xbox release has this function at
-     * 0x1C6CF0: SetRailSwitch::OnAttack calls it there for one of its two colours (at 0x218E54) and
+     * 0x1C6CF0: SetRailSwitch::OnDamage calls it there for one of its two colours (at 0x218E54) and
      * expands it for the other, and the other callers expand it. The three GameCube images have no
      * copy: every caller expands it. */
     void SetColor(const ColorARGB &value) {

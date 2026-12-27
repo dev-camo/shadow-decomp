@@ -52,7 +52,7 @@ class SetDefenseWall : public Gadget {
     /* Places the model at the character info's matrix (name inferred). */
     void UpdateModelMatrix();
     /* The attack object's callback (name inferred). */
-    void OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
+    void OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* Creates the box probe from the probe position, rotation and sizes, and wraps it in
      * m_charCollision with OnCollision as its collision callback (name inferred). */
     void SetupProbe();

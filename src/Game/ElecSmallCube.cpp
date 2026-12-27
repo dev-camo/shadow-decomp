@@ -24,7 +24,7 @@ ElecSmallCube::ElecSmallCube(Task *parent, SetAdapter *owner) : Gadget(parent, o
     boost::weak_ptr<CharaColliAttack> weakAttack = m_model->CreateAttack(0);
     if (boost::shared_ptr<CharaColliAttack> attack = weakAttack.lock()) {
         attack->SetDamageCallback(1,
-                                  AttackCallback(boost::bind(&ElecSmallCube::OnAttack, this, _1)));
+                                  AttackCallback(boost::bind(&ElecSmallCube::OnDamage, this, _1)));
     }
 
     CopyFromOwner(m_owner);
@@ -144,7 +144,7 @@ void ElecSmallCube::PickNextRotation() {
     m_rotationTo.z += m_rotationFrom.z;
 }
 
-void ElecSmallCube::OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param) {
+void ElecSmallCube::OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &param) {
     param.m_result = ATTACK_RESULT_DESTROYED;
     field_0x3C = 1;
 }

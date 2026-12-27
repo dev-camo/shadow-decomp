@@ -146,7 +146,7 @@ void DefenseShield::ChangeState(int previousState, int state) {
 
         if (attack.get() != 0) {
             attack->SetDamageCallback(
-                1, AttackCallback(boost::bind(&DefenseShield::OnAttack, this, _1)));
+                1, AttackCallback(boost::bind(&DefenseShield::OnDamage, this, _1)));
         }
         break;
     }
@@ -172,7 +172,7 @@ void DefenseShield::ChangeState(int previousState, int state) {
 
         if (attack.get() != 0) {
             attack->SetDamageCallback(
-                1, AttackCallback(boost::bind(&DefenseShield::OnAttack, this, _1)));
+                1, AttackCallback(boost::bind(&DefenseShield::OnDamage, this, _1)));
         }
         break;
     }
@@ -188,7 +188,7 @@ void DefenseShield::ChangeState(int previousState, int state) {
     m_state = state;
 }
 
-void DefenseShield::OnAttack(AttackCallbackParam &param) {
+void DefenseShield::OnDamage(AttackCallbackParam &param) {
     param.m_result = ATTACK_RESULT_DAMAGED;
 
     if (m_state != 3) {

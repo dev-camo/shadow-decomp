@@ -3,7 +3,7 @@
  * last-defined first).
  *
  * The probe's and the model attack object's callbacks are boost::function objects built with
- * boost::bind(&SetDefenseWall::OnCollision, this, _1) and boost::bind(&SetDefenseWall::OnAttack,
+ * boost::bind(&SetDefenseWall::OnCollision, this, _1) and boost::bind(&SetDefenseWall::OnDamage,
  * this, _1); their managers, invokers and copy functions come from the boost headers. */
 #include "Game/DefenseWall.h"
 #include "Game/CharaColliBase.h"
@@ -48,7 +48,7 @@ SetDefenseWall::SetDefenseWall(Task *parent, SetAdapter *owner) : Gadget(parent,
     if (boost::shared_ptr<CharaColliAttack> attack = weakAttack.lock()) {
         attack->m_attackEnabled = false;
         attack->m_damageEnabled = true;
-        attack->m_damageCallback = AttackCallback(boost::bind(&SetDefenseWall::OnAttack, this, _1));
+        attack->m_damageCallback = AttackCallback(boost::bind(&SetDefenseWall::OnDamage, this, _1));
     }
 
     UpdateModelMatrix();
@@ -152,7 +152,7 @@ void SetDefenseWall::UpdateModelMatrix() {
     }
 }
 
-void SetDefenseWall::OnAttack(AttackCallbackParam &param) {
+void SetDefenseWall::OnDamage(AttackCallbackParam &param) {
     param.m_result = ATTACK_RESULT_BLOCKED;
     if (m_recoveryTime > 0.0f) {
         return;

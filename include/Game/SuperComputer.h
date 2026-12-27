@@ -49,7 +49,7 @@ class SetSuperComputer : public Gadget {
      * is not positive, a Chaos Blast, a bullet, a stick, a laser or an explosion takes its damage
      * from the health and gets ATTACK_RESULT_DAMAGED, or ATTACK_RESULT_DESTROYED once the health is
      * used up. Every other attack is blocked. */
-    void OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
+    void OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* True in states 1 to 4, the states in which attacks can damage the gadget (name inferred). */
     bool IsDamageable() const;
     /* Stage 0 creates the particle control (m_particleCtrl) for the model; stages 1 and 2 pass it

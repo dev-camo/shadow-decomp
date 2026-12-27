@@ -52,15 +52,15 @@ class AttackCallbackParam {
     /* 0x24 */ Vector3 m_normal;
     /* Set by a callback to skip the callbacks after it. */
     /* 0x30 */ bool m_isCancelled;
-    /* The direction in which the attack hits, set by the attacker's first callback: mostly from the
-     * attacker to m_point or along the attacker's velocity, and not always of length 1. Damage
-     * callbacks turn or push the target by it. */
+    /* The direction in which the attack hits, set by the attacker's callback before the hit: mostly
+     * from the attacker to m_point or along the attacker's velocity, and not always of length 1.
+     * Damage callbacks turn or push the target by it. */
     /* 0x34 */ Vector3 m_direction;
     /* The damage callbacks of CityBombSmall, CityBombBig and CityGadget copy m_normal here.
      * EggLastMech's damage callback gives its effect this direction, but no attack sets it. */
     /* 0x40 */ Vector3 field_0x40;
-    /* The attack's speed. The first callbacks of bullets, meteors and others set it; no damage
-     * callback reads it. */
+    /* The attack's speed. The callbacks before a hit of bullets, meteors and others set it; no
+     * damage callback reads it. */
     /* 0x4C */ float m_speed;
     /* What the hit takes from the health. EggCannon::DamageCallback of the North American Xbox
      * release prints it: "Damage:%f Hp:%f" (0x1C4AA0, USA (GUPE8P) 0x800CE5E4). */
@@ -72,11 +72,11 @@ class AttackCallbackParam {
     /* The payload that the caller of CharaColliManager::RunAttackCallbacks passed (stored at USA
      * (GUPE8P) 0x800C63E0 and 0x800C64D4). The callbacks run before that function returns, so what
      * it points to only has to live for that call. The manager does not know its type (void pointer
-     * inferred): the caller and the callbacks of its attack object agree on it. fn_8005AFE4 and
-     * fn_8005A9D0 pass their result object (UnkResult_80051B58), whose field_0x38 and field_0x34
-     * the last callbacks of the ChaosSpear and Laser bullets set; Vehicle::AirSaucer passes the
-     * hit's normal (Vector3), which its callbacks read; ThrowObject and DiablonPartsBeam pass
-     * null. */
+     * inferred): the caller and the callbacks of its attack object agree on it. The sweeps of the
+     * bullets (fn_8005AFE4, fn_8005A9D0 and one in BulletHoming.cpp) pass their result object
+     * (UnkResult_80051B58), whose field_0x38 and field_0x34 are set by OnHitAfter of the bullet;
+     * Vehicle::AirSaucer and Vehicle::BirdBase pass the hit's normal (Vector3), which their
+     * callbacks read; all others pass null. */
     /* 0x58 */ void *m_payload;
 };
 /* Checks only the recovered view; the complete native extent remains unknown. */
@@ -192,8 +192,8 @@ CHECK_SIZEOF(CharaColliAttack, 0x58);
 extern "C" {
 /* Factory scope and scalar spellings are inferred; arg0 is unused. */
 boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliAttack>
-fn_8005A300(int arg0, boost::weak_ptr<CharInfo> owner, AttackCallback callback0,
-            AttackCallback callback1, float arg4);
+fn_8005A300(int arg0, boost::weak_ptr<CharInfo> owner, AttackCallback hitBeforeCallback,
+            AttackCallback hitAfterCallback, float damage);
 }
 
 #endif

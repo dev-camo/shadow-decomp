@@ -101,7 +101,7 @@ void BatteryBlackKiller::SetUpAttack() {
         attack->m_attackEnabled = false;
         attack->m_damageEnabled = true;
         attack->m_damageCallback =
-            AttackCallback(boost::bind(&BatteryBlackKiller::OnAttack, this, _1));
+            AttackCallback(boost::bind(&BatteryBlackKiller::OnDamage, this, _1));
     }
 }
 
@@ -216,7 +216,7 @@ void BatteryBlackKiller::GetPosition(Vector3 *position, UnkRotation3 *rotation) 
     }
 }
 
-void BatteryBlackKiller::OnAttack(AttackCallbackParam &param) {
+void BatteryBlackKiller::OnDamage(AttackCallbackParam &param) {
     if (m_state == 1) {
         if (m_damageTimer > 0.0f) {
             param.m_result = ATTACK_RESULT_BLOCKED;

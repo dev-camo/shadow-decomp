@@ -2,7 +2,7 @@
  * the class name. Definitions are in reverse address order (deferred inlining emits functions
  * last-defined first).
  *
- * The container's two character info handlers and its attack callback are boost::function objects
+ * The container's two character info handlers and its damage callback are boost::function objects
  * built with boost::bind(&ContainerSecret::method, this, _1); their manager, invoker and copy
  * functions come from the boost headers. */
 /* Matching workaround: the unit's .data starts with the base lists of the type records of
@@ -73,7 +73,7 @@ void ContainerSecret::Initialize(SetAdapter *owner) {
         attack->m_attackEnabled = false;
         attack->m_damageEnabled = true;
         attack->m_damageCallback =
-            AttackCallback(boost::bind(&ContainerSecret::OnAttack, this, _1));
+            AttackCallback(boost::bind(&ContainerSecret::OnDamage, this, _1));
     }
 
     m_state = STATE_START;
@@ -301,7 +301,7 @@ void ContainerSecret::SpawnDebris() {
     fn_8033E644(m_model, MODEL_INDEX, &m_charInfo->m_position, &m_charInfo->m_rotation);
 }
 
-void ContainerSecret::OnAttack(AttackCallbackParam &param) {
+void ContainerSecret::OnDamage(AttackCallbackParam &param) {
     if (m_state == STATE_WAITING) {
         if (boost::shared_ptr<CharaColliAttack> attack = param.m_attacker.lock()) {
             if (attack->m_kindFlags & ATTACK_KIND_JUMP) {

@@ -44,7 +44,7 @@ CHECK_SIZEOF(SetItem::ItemBoxIcon, 0x28);
  * layer that draws the item's icon and a Target. A box of type 10 (Roulette) cycles through items
  * 0-8 while m_state is 2 (see Update). While bit 0 of m_flags is set and m_state is 1 or 2, a
  * player or NPC that touches the box, or the owner of an accepted attack on it, is given the item
- * shown (GiveItem; see OnCollision and OnAttack for the conditions); a VacuumCommand makes a
+ * shown (GiveItem; see OnCollision and OnDamage for the conditions); a VacuumCommand makes a
  * VacuumItemBox for the item instead (see OnCommand). Behaviour inferred; member names and method
  * names are inferred from the code. */
 class ItemBox {
@@ -83,7 +83,7 @@ class ItemBox {
     /* The damage callback (name inferred). While bit 0 of m_flags is set and m_state is 1 or 2, an
      * attacker that takes items (CharInfo::CanGetItem) gets the item shown (GiveItem), m_state
      * becomes 3 and the result is ATTACK_RESULT_DESTROYED. Every other attack is blocked. */
-    void OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
+    void OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* Loads the icon model of the item shown, or clears both icon models when the item has none
      * (name inferred). */
     void LoadIcon();
@@ -118,10 +118,10 @@ class ItemBox {
     /* 0x18 */ boost::shared_ptr<Target> m_target;
     /* 0x20 */ ItemBoxIcon m_icon;
     /* 0x48 */ s32 m_type;
-    /* 0 until the first update, which sets 1 (2 for a Roulette box, whose item shown becomes 0)
-     * and loads the icon; 3 once OnCollision or OnAttack has processed an item request (which
-     * does not guarantee that the character received the item) and 4 after a VacuumCommand. The
-     * next update after 3 or 4 sets bit 1 of m_flags. */
+    /* 0 until the first update, which sets 1 (2 for a Roulette box, whose item shown becomes 0) and
+     * loads the icon; 3 once OnCollision or OnDamage has processed an item request (which does not
+     * guarantee that the character received the item) and 4 after a VacuumCommand. The next update
+     * after 3 or 4 sets bit 1 of m_flags. */
     /* 0x4C */ s32 m_state;
     /* 0x50 */ float m_delay; /* seconds until the callbacks are set */
     /* Bit 0 is set by the constructor (see OnCommand), bit 1 marks the box as taken and bit 2 is

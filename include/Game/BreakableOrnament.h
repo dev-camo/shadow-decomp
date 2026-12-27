@@ -25,8 +25,8 @@ namespace ArtWork {
  * named by the crash info with the id of its "model" parameter (the result of CreateModel is
  * ignored) and starts with the health that the crash info gives. When the file has no crash info
  * with that id, the constructor calls Gadget::MarkError and Gadget::Deactivate, sets Task flag 0x01
- * and returns before it creates the model or installs the callback. The constructor installs the
- * attack callback only when attaching the character info (EnableCollisionSetting) returns true and
+ * and returns before it creates the model or installs OnDamage. The constructor installs that
+ * damage callback only when attaching the character info (EnableCollisionSetting) returns true and
  * the attack object still exists. While it is intact (state 1), a jump, or an attack whose attack
  * object has expired, is blocked; any other attack subtracts its damage from the health. When the
  * health is then <= 0 (a NaN health is not), the attack switches to state 2 and passes the attack
@@ -62,7 +62,7 @@ class BreakableOrnament : public Gadget {
      * 0.25 when the model pointer is non-null), and ATTACK_RESULT_BLOCKED when it is not (also for
      * a NaN damage). A NaN health takes the damage test. Outside state 1 every attack is blocked
      * and leaves the health unchanged. */
-    void OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
+    void OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* Returns at once when CurrentStage::IsTimeSlowed is true and CurrentStage::IsSlowMotionActive
      * false. Otherwise starts the crash effect (SetEffectCrash3D_R) with the clump of the crash
      * part (with m_stateFlags bit 1 set, the pieces bounce at the character info's height) and

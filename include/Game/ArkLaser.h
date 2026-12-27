@@ -68,16 +68,16 @@ class ArkLaser : public Gadget {
      * returns for index 11 as its parent. */
     static void Create(SetAdapter *owner);
 
-    /* The first callback of the probe's attack object (name inferred). It builds the beam's axis:
-     * the segment from the character info's position plus h to that position minus h, where h is
-     * (0, half the length, 0) turned by the character info's rotation (about y, x and z). It stores
-     * field_0x18 minus the segment point that GetClosestPointOnSegment returns for field_0x18 in
-     * field_0x34 (the closest point, except that for a segment with squared length below 0.0001
-     * GetClosestPointOnSegment takes the fraction 1, the second endpoint), normalises it in place
-     * (Vector3::Normalize, which makes it the zero vector when it is too short to normalise), and
-     * stores s_callbackSpeed in field_0x4C and 1 in m_damage. */
+    /* The attack's callback before a hit (name inferred). It builds the beam's axis: the segment
+     * from the character info's position plus h to that position minus h, where h is (0, half the
+     * length, 0) turned by the character info's rotation (about y, x and z). It stores
+     * param.m_point minus the segment point that GetClosestPointOnSegment returns for it in
+     * param.m_direction (the closest point, except that for a segment with squared length below
+     * 0.0001 GetClosestPointOnSegment takes the fraction 1, the second endpoint), normalises it in
+     * place (Vector3::Normalize, which makes it the zero vector when it is too short to normalise),
+     * and stores s_callbackSpeed in param.m_speed and 1 in param.m_damage. */
     void OnHitBefore(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
-    /* The second callback of the probe's attack object (name inferred); it does nothing. */
+    /* The attack's callback after a hit (name inferred); it does nothing. */
     void OnHitAfter(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* Changes the state (name inferred). When the current state is 3, it first switches off the
      * attack of the probe's attack object (m_attackEnabled, from CharaColliManager::GetAttack),

@@ -2,7 +2,7 @@
  * class name. Definitions are in reverse address order (deferred inlining emits functions
  * last-defined first).
  *
- * The container's two character info handlers and its attack callback are boost::function objects
+ * The container's two character info handlers and its damage callback are boost::function objects
  * built with boost::bind(&ContainerHard::method, this, _1); their manager, invoker and copy
  * functions come from the boost headers. */
 #include <cstring>
@@ -288,7 +288,7 @@ void ContainerHard::SpawnDebris() {
     fn_8033E644(m_model, m_params.model, &m_charInfo->m_position, &m_charInfo->m_rotation);
 }
 
-void ContainerHard::OnAttack(AttackCallbackParam &param) {
+void ContainerHard::OnDamage(AttackCallbackParam &param) {
     if (m_state == STATE_WAITING) {
         if (boost::shared_ptr<CharaColliAttack> attack = param.m_attacker.lock()) {
             if (attack->m_kindFlags & (ATTACK_KIND_BODY | ATTACK_KIND_JUMP | ATTACK_KIND_DASH)) {
@@ -342,7 +342,7 @@ void ContainerHard::LoadModel(int index) {
     if (boost::shared_ptr<CharaColliAttack> attack = weakAttack.lock()) {
         attack->m_attackEnabled = false;
         attack->m_damageEnabled = true;
-        attack->m_damageCallback = AttackCallback(boost::bind(&ContainerHard::OnAttack, this, _1));
+        attack->m_damageCallback = AttackCallback(boost::bind(&ContainerHard::OnDamage, this, _1));
     }
 }
 

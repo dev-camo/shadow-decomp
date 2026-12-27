@@ -3,7 +3,7 @@
  * first).
  *
  * The model attack object's callback and the two probes' collision callbacks are boost::function
- * objects built with boost::bind(&Weight::OnAttack, this, _1) and its siblings; their managers,
+ * objects built with boost::bind(&Weight::OnDamage, this, _1) and its siblings; their managers,
  * invokers and copy functions come from the boost headers. */
 /* Matching workaround: TNumEdit.h and CharaColliBaseCharInfo.h are included only for the RTTI
  * records that their never-called stand-in functions emit (see the notes there); no code in this
@@ -41,7 +41,7 @@ static Vector3 s_modelSize(30.0f, 15.0f, 20.0f);
 static Vector3 s_triggerSize(30.0f, 15.0f, 20.0f);
 static Vector3 s_pressSize(28.0f, 15.0f, 18.0f);
 
-/* The fall and rise steps per update, the full health (set by ReadOwner and again by OnAttack when
+/* The fall and rise steps per update, the full health (set by ReadOwner and again by OnDamage when
  * the pause starts) and how far above the owner's height a caught character is placed (names
  * inferred). */
 static const float s_fallStep = 2.5f;
@@ -107,7 +107,7 @@ Weight::Weight(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     if (boost::shared_ptr<CharaColliAttack> attack = weakAttack.lock()) {
         attack->m_attackEnabled = false;
         attack->m_damageEnabled = true;
-        attack->m_damageCallback = AttackCallback(boost::bind(&Weight::OnAttack, this, _1));
+        attack->m_damageCallback = AttackCallback(boost::bind(&Weight::OnDamage, this, _1));
     }
 
     /* Each probe is a local of its own block: the original releases the press probe right after
@@ -374,7 +374,7 @@ void Weight::OnTriggerCollision(ColliDetectArgs &args) {
     }
 }
 
-void Weight::OnAttack(AttackCallbackParam &param) {
+void Weight::OnDamage(AttackCallbackParam &param) {
     if (m_state != STATE_PAUSED) {
         if (boost::shared_ptr<CharaColliAttack> attack = param.m_attacker.lock()) {
             if (attack->m_kindFlags & ATTACK_KIND_JUMP) {

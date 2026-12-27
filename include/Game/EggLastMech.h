@@ -43,9 +43,8 @@ namespace EggLastMech {
 
 class EggLastMech;
 
-/* The model frame whose position the boss's Target follows. SpawnBomb's bomb starts there, and an
- * attack callback whose part (param.m_defenderRange) has this frame id hurts the boss (name
- * inferred). */
+/* The model frame whose position the boss's Target follows. SpawnBomb's bomb starts there, and a
+ * hit on the part with this frame id (param.m_defenderRange) hurts the boss (name inferred). */
 static const int kTargetFrame = 0x36;
 
 /* Boss enumerations (type and enumerator names inferred from the state classes, tables and
@@ -205,11 +204,11 @@ class EggLastMechSlotDisp2D {
 };
 CHECK_SIZEOF(EggLastMechSlotDisp2D, 0x4);
 
-/* EggLastMech::SlotSwitch (class name from the RTTI name of its attack callback's bind type,
- * USA (GUPE8P) 0x8050F044; Game/EggLastMechSlotSwitch.cpp): one of the three switches that
- * SlotManager creates with the boss and their index (0 to 2). Each turns a five-symbol reel
- * (m_reelPos) and carries its own model, probe, target and effect. Method and member names are
- * inferred from EggLastMechSlotSwitch.cpp. */
+/* EggLastMech::SlotSwitch (class name from the RTTI name of its damage callback's bind type, USA
+ * (GUPE8P) 0x8050F044; Game/EggLastMechSlotSwitch.cpp): one of the three switches that SlotManager
+ * creates with the boss and their index (0 to 2). Each turns a five-symbol reel (m_reelPos) and
+ * carries its own model, probe, target and effect. Method and member names are inferred from
+ * EggLastMechSlotSwitch.cpp. */
 class SlotSwitch {
   public:
     enum State { STATE_START, STATE_TURN, STATE_STOP, STATE_SETTLE, STATE_DONE };
@@ -224,7 +223,7 @@ class SlotSwitch {
      * the boss, which then stops this switch for the player's side (SlotManager::StopSlotByPlayer).
      * Every other attack is blocked. The attack locked from param.m_attacker is used without a null
      * check (USA (GUPE8P) 0x8032ECB4), so it must still be alive when the callback runs. */
-    void OnHit(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
+    void OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* Makes the switch hittable again: sets m_hittable and the target's bit 0, enables the probe
      * and returns to STATE_START. */
     void Reset();

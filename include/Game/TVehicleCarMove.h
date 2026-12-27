@@ -137,9 +137,9 @@ struct UnkCarMoveSub_801BF708 {
     /* fn_801BDA84 plays sound 0x2030 while it is set and clears it. */
     /* 0x14 */ u8 field_0x14;
     /* 0x15 */ u8 field_0x15[0x18 - 0x15];
-    /* fn_801BB554 stores fn_801BB698's result here and passes it on as the attack's damage. */
+    /* OnHitBefore stores fn_801BB698's result here and passes it on as the attack's damage. */
     /* 0x18 */ int field_0x18;
-    /* fn_801BB4B8 sets it and clears it after a hit of kind 1. */
+    /* OnHitAfter sets it, or clears it when the result is ATTACK_RESULT_DAMAGED. */
     /* 0x1C */ u8 field_0x1C;
     /* 0x1D */ u8 field_0x1D[0x20 - 0x1D];
 };
@@ -275,9 +275,9 @@ class TVehicleCarMove {
 
     /* The attack callbacks fn_801BEE58 binds (0x801BB5F4 through fn_801B4D18, the other two
      * through fn_801B4D3C). */
-    void fn_801BB4B8(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
-    void fn_801BB554(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
-    void fn_801BB5F4(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
+    void OnHitAfter(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
+    void OnHitBefore(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
+    void OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
 
   public:
     /* fn_801BE8B0 adds one at the end of each update it does not skip; fn_801BB01C compares it

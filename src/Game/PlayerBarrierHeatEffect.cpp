@@ -45,7 +45,7 @@ class HeatEffect : public Task {
     HeatEffect(Task *parent, const boost::shared_ptr<Player::PlayerBase> &player);
     /* Requires m_player non-null (clears the status bit without a null check). Attack dispatch must
      * stop before ~HeatEffect() runs, since DestroyCollision() only releases this task's probe
-     * reference and ~HeatEffect() then destroys m_hitList accessed by OnAttack(). */
+     * reference and ~HeatEffect() then destroys m_hitList accessed by OnHitBefore(). */
     virtual ~HeatEffect();
 
     /* Moves the probe to the player if the motion and the probe exist, then steps and prunes
@@ -53,11 +53,11 @@ class HeatEffect : public Task {
     virtual void Update(float /*dt*/);
 
   private:
-    /* Callback invoked on attack contact (name inferred): sets param.m_isCancelled if
+    /* The attack's callback before a hit (name inferred): sets param.m_isCancelled if
      * param.m_defender is already tracked in m_hitList, then records param.m_defender. */
-    void OnAttack(AttackCallbackParam &param);
-    /* Second attack callback (name inferred); no-op. */
-    void OnHit(AttackCallbackParam &param);
+    void OnHitBefore(AttackCallbackParam &param);
+    /* The attack's callback after a hit (name inferred); it does nothing. */
+    void OnHitAfter(AttackCallbackParam &param);
     /* Creates the attack probe and registers callbacks (name inferred). */
     void CreateCollision();
     /* Releases m_collision if non-null (name inferred). */
@@ -93,7 +93,7 @@ void HeatEffect::Update(float /*dt*/) {
     m_hitList.RemoveExpired();
 }
 
-void HeatEffect::OnAttack(AttackCallbackParam &param) {
+void HeatEffect::OnHitBefore(AttackCallbackParam &param) {
     if (!param.m_defender.expired()) {
         if (m_hitList.Contains(param.m_defender)) {
             param.m_isCancelled = true;
@@ -102,7 +102,7 @@ void HeatEffect::OnAttack(AttackCallbackParam &param) {
     }
 }
 
-void HeatEffect::OnHit(AttackCallbackParam & /*param*/) {}
+void HeatEffect::OnHitAfter(AttackCallbackParam & /*param*/) {}
 
 void HeatEffect::CreateCollision() {
     CharaColliManager *manager = CharaColliManagerSingleton::Instance();
@@ -114,8 +114,8 @@ void HeatEffect::CreateCollision() {
     boost::shared_ptr<CharaColliAttack> attack = m_attack.lock();
     if (attack.get() != 0) {
         attack->SetAttack(3, 1.0f, ATTACK_KIND_EXPLOSION,
-                          boost::bind(&HeatEffect::OnAttack, this, _1),
-                          boost::bind(&HeatEffect::OnHit, this, _1));
+                          boost::bind(&HeatEffect::OnHitBefore, this, _1),
+                          boost::bind(&HeatEffect::OnHitAfter, this, _1));
         attack->AddHit(m_player->m_charaColli->GetAttack());
     }
 }

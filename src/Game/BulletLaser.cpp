@@ -1,14 +1,14 @@
 /* Laser (class name from RTTI, with Weapon::Bullet::BulletBase as its only direct base): the shot
  * of the laser weapons. The file name and unnamed namespace come from the RTTI name
- * "@unnamed@BulletLaser_cpp@::Laser". The shot flies along its motion with an attack object and
- * an effect, plays a hit effect where it hits and, for hits that reflect it, either passes the hit
- * to the parameters' motion callback or reflects its velocity off the hit's normal. Member names
- * and the names of the methods other than the destructor and Update are inferred. Definitions are
- * in reverse address order (deferred inlining emits functions last-defined first).
+ * "@unnamed@BulletLaser_cpp@::Laser". The shot flies along its motion with an attack object and an
+ * effect, plays a hit effect where it hits and, for hits that reflect it, either passes the hit to
+ * the parameters' motion callback or reflects its velocity off the hit's normal. Member names and
+ * the names of the methods other than the destructor and Update are inferred. Definitions are in
+ * reverse address order (deferred inlining emits functions last-defined first).
  *
  * The attack object's two callbacks are boost::function objects built with
- * boost::bind(&Laser::OnAttackCallback0, this, _1) and the same for OnAttackCallback1; their
- * manager, invoker and copy functions come from the boost headers. */
+ * boost::bind(&Laser::OnHitBefore, this, _1) and the same for OnHitAfter; their manager, invoker
+ * and copy functions come from the boost headers. */
 #include "Game/BulletBase.h"
 #include "Game/CharaColliBaseCharInfo.h"
 #include "Game/CharaColliAttack.h"
@@ -36,8 +36,8 @@ namespace {
 
 /* One entry per laser type (names inferred from their uses). */
 struct LaserTypeInfo {
-    /* Passed as fn_8005A300's last argument. */
-    /* 0x00 */ float field_0x0;
+    /* What a hit takes from the health. */
+    /* 0x00 */ float damage;
     /* The speed of the motion, also stored in m_speed of the attack callback's parameter. */
     /* 0x04 */ float speed;
     /* The distance after which the shot destroys itself. */
@@ -72,9 +72,8 @@ class Laser : public Weapon::Bullet::BulletBase {
      * and passes the type's hitKind and the hit to PlayBulletHitEffect, which may request
      * another. */
     void PlayHitEffect(const UnkResult_80051B58 &hit);
-    /* Creates the attack object with the two callbacks and the type's field_0x0. The callbacks
-     * hold this raw Laser pointer: the shot must stay alive while the attack object can run
-     * them. */
+    /* Creates the attack object with the two callbacks and the type's damage. The callbacks hold
+     * this raw Laser pointer: the shot must stay alive while the attack object can run them. */
     void StartAttack();
     /* Stops the current effect and requests effect id at the motion's position along its
      * velocity, keeping the returned weak reference. The effect keeps the time-scale float that
@@ -85,14 +84,13 @@ class Laser : public Weapon::Bullet::BulletBase {
     /* While the effect locks: when it is no longer active, releases it; otherwise moves it to the
      * motion's position and rotation. */
     void UpdateEffect();
-    /* The two callbacks the attack object is created with, in the order of fn_8005A300's callback0
-     * and callback1. The first stores the normalised velocity in the parameter's m_direction and
-     * the type's speed in m_speed. The second passes m_defender to AddHit of the attack object when
-     * there is one, copies m_result to the result's field_0x38 and, when it is
-     * ATTACK_RESULT_DAMAGED, ATTACK_RESULT_DESTROYED or ATTACK_RESULT_BLOCKED, sets the result's
-     * field_0x34 to 1. */
-    void OnAttackCallback0(AttackCallbackParam &param);
-    void OnAttackCallback1(AttackCallbackParam &param);
+    /* The two callbacks that fn_8005A300 gives the attack object. OnHitBefore stores the normalised
+     * velocity in the parameter's m_direction and the type's speed in m_speed. OnHitAfter passes
+     * m_defender to AddHit of the attack object when there is one, copies m_result to the result's
+     * field_0x38 and, when it is ATTACK_RESULT_DAMAGED, ATTACK_RESULT_DESTROYED or
+     * ATTACK_RESULT_BLOCKED, sets the result's field_0x34 to 1. */
+    void OnHitBefore(AttackCallbackParam &param);
+    void OnHitAfter(AttackCallbackParam &param);
 
     /* The creation functions of the five records g_bulletLaserFactory0 to g_bulletLaserFactory4
      * (names inferred), for types 0 to 4: each allocates a Laser of its type with params. */
@@ -240,9 +238,9 @@ void Laser::PlayHitEffect(const UnkResult_80051B58 &hit) {
 void Laser::StartAttack() {
     const LaserTypeInfo &info = s_types[m_type];
 
-    m_attack = fn_8005A300(
-        field_0x28, m_owner, AttackCallback(boost::bind(&Laser::OnAttackCallback0, this, _1)),
-        AttackCallback(boost::bind(&Laser::OnAttackCallback1, this, _1)), info.field_0x0);
+    m_attack =
+        fn_8005A300(field_0x28, m_owner, AttackCallback(boost::bind(&Laser::OnHitBefore, this, _1)),
+                    AttackCallback(boost::bind(&Laser::OnHitAfter, this, _1)), info.damage);
 }
 
 void Laser::StartEffect(int id) {
@@ -271,12 +269,12 @@ void Laser::UpdateEffect() {
     }
 }
 
-void Laser::OnAttackCallback0(AttackCallbackParam &param) {
+void Laser::OnHitBefore(AttackCallbackParam &param) {
     param.m_direction = m_motion.velocity.Normalized();
     param.m_speed = s_types[m_type].speed;
 }
 
-void Laser::OnAttackCallback1(AttackCallbackParam &param) {
+void Laser::OnHitAfter(AttackCallbackParam &param) {
     if (m_attack.get() != 0) {
         m_attack->AddHit(param.m_defender);
     }

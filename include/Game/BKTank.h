@@ -33,14 +33,14 @@ namespace BKTank {
 
 /* BKTank::SetBKTank (class name from RTTI, with PathObject as its only base): the object of
  * BKTANK.BIN that this file creates together with its BKTankController::Controller (0x80321E44);
- * the BK_TANK descriptor has no create function. Hits lower its health (350 at construction).
- * At 50 or less it drops its sphere probe and installs OnAttack on its model's collision object
+ * the BK_TANK descriptor has no create function. Hits lower its health (350 at construction). At 50
+ * or less it drops its sphere probe and installs OnDamage on its model's collision object
  * (SetStage(0)); at 0 or less it breaks up (SetStage(1)) and starts a 1.5 second countdown, and
- * IsFinished becomes true one update after that has run out (see Update and OnAttack). It keeps
- * up to ten effects, six of which Update moves to node 10 of its model's motion, and plays sounds
- * that depend on whether its character info moved. Behaviour inferred; method, member and
- * constant names are inferred unless PathObject gives them, and so are the parameters' reference
- * and const spellings. */
+ * IsFinished becomes true one update after that has run out (see Update and OnDamage). It keeps up
+ * to ten effects, six of which Update moves to node 10 of its model's motion, and plays sounds that
+ * depend on whether its character info moved. Behaviour inferred; method, member and constant names
+ * are inferred unless PathObject gives them, and so are the parameters' reference and const
+ * spellings. */
 class SetBKTank : public PathObject {
   public:
     /* The values of m_state (names inferred from what each state does). Nothing stores 1. */
@@ -88,15 +88,15 @@ class SetBKTank : public PathObject {
      * EnableMotionLoop and RequestMotion; it creates the model's collision 0 for the character info
      * (EnableCollisionSetting) without testing the result. When that collision (GetCollision) still
      * exists, it calls its UnkSlot20 with 0x100000 and -1; when the attack object that CreateAttack
-     * makes for it still exists, it calls its SetAttack with 1, 1.0f, 1 and callbacks bound to
-     * OnHitBefore and OnHitAfter. Then it creates a sphere probe of radius 56 around the character
-     * info (CreateSphere with 0x100000, CULLING_GROUP_ENEMY, 0 and g_zeroVector), wraps it in
-     * m_charCollision with the callbacks enabled and, when the probe's attack object (CreateAttack)
-     * still exists, calls its SetAttack with 0, 1.0f, 1 and the same two callbacks, and installs
-     * OnAttack (SetDamageCallback(1)). Last, it places the model, keeps the character info's
-     * position in m_previousPosition, creates m_target, sets the three timers to 0, field_0xA8,
-     * m_moving and field_0xAB to false and m_stationary to true, resets the state and clears the
-     * flags. */
+     * makes for it still exists, it gives that object an attack with its body (strength 1, damage
+     * 1) and the callbacks OnHitBefore and OnHitAfter (SetAttack). Then it creates a sphere probe
+     * of radius 56 around the character info (CreateSphere with 0x100000, CULLING_GROUP_ENEMY, 0
+     * and g_zeroVector), wraps it in m_charCollision with the callbacks enabled and, when the
+     * probe's attack object (CreateAttack) still exists, gives that object the same attack with the
+     * strength 0 and the same two callbacks, and installs OnDamage with the defense 1
+     * (SetDamageCallback). Last, it places the model, keeps the character info's position in
+     * m_previousPosition, creates m_target, sets the three timers to 0, field_0xA8, m_moving and
+     * field_0xAB to false and m_stationary to true, resets the state and clears the flags. */
     virtual void Initialize();
     /* Removes the character info from the table of character infos (CharInfoTable::Remove) and
      * clears ELEMENT_ACTIVE of every effect that still exists. */
@@ -129,11 +129,11 @@ class SetBKTank : public PathObject {
      * m_health stays above 0 and ATTACK_RESULT_DESTROYED otherwise. The effects 1, 2 and 5 are
      * created at the GetNodeMatrix matrix, the sounds play at the character info's position, and a
      * stop is requested only when the effect still exists. */
-    void OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
-    /* The first callback passed to SetAttack (name inferred): stores (0, 1, 0) in param's
-     * m_direction and 1 in m_speed and m_damage. */
+    void OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
+    /* The attack's callback before a hit (name inferred): stores (0, 1, 0) in param's m_direction
+     * and 1 in m_speed and m_damage. */
     void OnHitBefore(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
-    /* The second callback passed to SetAttack (name inferred); it does nothing. */
+    /* The attack's callback after a hit (name inferred); it does nothing. */
     void OnHitAfter(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* When there is a model and the data has a part 1 (GadgetModelInfo::GetPartInfo), breaks the
      * clump that ResourceManager::GetData returns for the part's name (key RESOURCE_STAGE_GADGET;
@@ -143,7 +143,7 @@ class SetBKTank : public PathObject {
     void StartCrashEffect();
     /* Stage 0 resets m_charCollision and, when the model's collision 0
      * (GadgetModelInfo::GetCollision) still exists and CharaColliManager::GetAttack gives it an
-     * attack object that still exists, installs OnAttack there (SetDamageCallback(1)). Stage 1
+     * attack object that still exists, installs OnDamage there (SetDamageCallback(1)). Stage 1
      * calls StartCrashEffect and the model's ReleaseAllMotions and DeleteAllModels (the model
      * pointer is not tested) and clears ELEMENT_ACTIVE of the effects 7, 9 and 0 when they still
      * exist. Both pass 8, the character info's position and -2 to fn_8034DE08 and discard the
@@ -158,13 +158,13 @@ class SetBKTank : public PathObject {
     /* 0x0C */ boost::shared_ptr<GadgetModelInfo> m_model;
     /* Nothing in this file sets it; Update advances it by dt when it is not null. */
     /* 0x14 */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> m_particleCtrl;
-    /* 0x1C */ float m_health; /* 350 at construction; OnAttack subtracts param's m_damage */
-    /* 0.05 after an accepted hit; OnAttack ignores hits while it is above 0. */
+    /* 0x1C */ float m_health; /* 350 at construction; OnDamage subtracts param's m_damage */
+    /* 0.05 after an accepted hit; OnDamage ignores hits while it is above 0. */
     /* 0x20 */ float m_hitTimer;
     /* 0x24 */ float m_timer; /* 1.5 on entering STATE_COUNTDOWN */
     /* 2 after an accepted hit; see Update for what happens when it runs out and while it is 0. */
     /* 0x28 */ float field_0x28;
-    /* OnAttack counts the hits that pass its first tests and have a bit of 0xA in the attack's
+    /* OnDamage counts the hits that pass its first tests and have a bit of 0xA in the attack's
      * flags; Update clears it while field_0x28 is 0. */
     /* 0x2C */ s32 field_0x2C;
     /* 0x30 */ s32 m_state;                  /* a State */
@@ -181,8 +181,8 @@ class SetBKTank : public PathObject {
     /* Created by PlayStageEffect, with a position and a direction (3, 4 and 6) or with a matrix (0,
      * 1, 2, 5, 8 and 9); nothing in this file creates effect 7. */
     /* 0x58 */ boost::weak_ptr<Effect::System::EffectElement> m_effects[10];
-    /* Set when OnAttack creates effect 1 or 2; cleared by the Update in which subtracting dt
-     * leaves field_0x28 below 0 (not when it leaves exactly 0). */
+    /* Set when OnDamage creates effect 1 or 2; cleared by the Update in which subtracting dt leaves
+     * field_0x28 below 0 (not when it leaves exactly 0). */
     /* 0xA8 */ bool field_0xA8;
     /* Whether the character info's position equalled m_previousPosition in the last Update (true
      * after Initialize). */

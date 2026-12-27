@@ -10,7 +10,7 @@
 #include "layout_check.h"
 
 /* CityGadgetState (class name from RTTI, derived from SetAdapterState): what the owner keeps of a
- * CityGadget between its creations. The constructor enters STATE_INTACT; CityGadget's attack
+ * CityGadget between its creations. The constructor enters STATE_INTACT; CityGadget's damage
  * callback enters STATE_BREAKING when the health runs out, its update enters STATE_BROKEN when it
  * switches to the broken model, and its owner reset enters STATE_INTACT when the type changes
  * (behaviour inferred). */
@@ -100,7 +100,7 @@ class CityGadget : public Gadget {
     void ReadOwner(SetAdapter *owner);
     /* STATE_INTACT: shows the type's model (CreateModel with 0), attaches the character info to it
      * (EnableCollisionSetting) and, when the model's attack object for that id
-     * (GadgetModelInfo::CreateAttack) can be locked, passes OnAttack to its SetDamageCallback with
+     * (GadgetModelInfo::CreateAttack) can be locked, passes OnDamage to its SetDamageCallback with
      * 1. STATE_BROKEN: shows the broken model and attaches the character info. Other states:
      * nothing. */
     void SetupModel();
@@ -117,7 +117,7 @@ class CityGadget : public Gadget {
      * IsNearZero judges it, the result is ATTACK_RESULT_DESTROYED, the attacker (GetAttacker), when
      * there is one, gets SCORE_STAGE_BREAK_OBJ, and the state becomes STATE_BREAKING. Every other
      * attack is blocked. */
-    void OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
+    void OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
 
     static const char *s_name;
 

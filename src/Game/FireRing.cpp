@@ -67,7 +67,7 @@ FireRing::FireRing(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     if (boost::shared_ptr<CharaColliAttack> attack = attackWeak.lock()) {
         attack->m_attackEnabled = false;
         attack->m_damageEnabled = true;
-        attack->m_damageCallback = AttackCallback(boost::bind(&FireRing::OnAttack, this, _1));
+        attack->m_damageCallback = AttackCallback(boost::bind(&FireRing::OnDamage, this, _1));
     }
 
     {
@@ -201,7 +201,7 @@ void FireRing::UpdateModelMatrix() {
     }
 }
 
-void FireRing::OnAttack(AttackCallbackParam &param) {
+void FireRing::OnDamage(AttackCallbackParam &param) {
     if (m_state == 1) {
         if (boost::shared_ptr<CharaColliAttack> attack = param.m_attacker.lock()) {
             if ((attack->m_kindFlags & ATTACK_KIND_CHAOS_BLAST) == 0) {

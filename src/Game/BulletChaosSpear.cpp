@@ -4,8 +4,8 @@
  * last-defined first).
  *
  * The attack object's two callbacks are boost::function objects built with
- * boost::bind(&ChaosSpear::OnAttackCallback0, this, _1) and the same for OnAttackCallback1; their
- * manager, invoker and copy functions come from the boost headers. */
+ * boost::bind(&ChaosSpear::OnHitBefore, this, _1) and the same for OnHitAfter; their manager,
+ * invoker and copy functions come from the boost headers. */
 #include "Game/CharaColliBaseCharInfo.h"
 #include "Game/BulletChaosSpear.h"
 #include "Game/CharaColliAttack.h"
@@ -46,10 +46,10 @@ ChaosSpear::ChaosSpear(const UnkParams_80051D10 &params,
 
     field_0x5C = 14.0f * m_charge + 6.0f;
 
-    m_attack = fn_8005A300(params.field_0x34, params.m_owner,
-                           AttackCallback(boost::bind(&ChaosSpear::OnAttackCallback0, this, _1)),
-                           AttackCallback(boost::bind(&ChaosSpear::OnAttackCallback1, this, _1)),
-                           field_0x5C);
+    m_attack =
+        fn_8005A300(params.field_0x34, params.m_owner,
+                    AttackCallback(boost::bind(&ChaosSpear::OnHitBefore, this, _1)),
+                    AttackCallback(boost::bind(&ChaosSpear::OnHitAfter, this, _1)), field_0x5C);
 
     StartEffect();
 }
@@ -146,12 +146,12 @@ void ChaosSpear::UpdateEffectMatrix() {
     }
 }
 
-void ChaosSpear::OnAttackCallback0(AttackCallbackParam &param) {
+void ChaosSpear::OnHitBefore(AttackCallbackParam &param) {
     param.m_direction = m_motion.velocity.Normalized();
     param.m_speed = s_speed;
 }
 
-void ChaosSpear::OnAttackCallback1(AttackCallbackParam &param) {
+void ChaosSpear::OnHitAfter(AttackCallbackParam &param) {
     m_attack->AddHit(param.m_defender);
 
     /* The spear's attack test passes its result object as the payload. */

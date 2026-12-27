@@ -19,7 +19,7 @@ enum { TYPE_ON_OFF = 0, TYPE_ON_TOUCH = 1, TYPE_ON_ALWAYS = 2 };
 /* Switch::Switch (class name from RTTI; the gadget's descriptor is "SWITCH"): a switch made of
  * three models of resource 0xE1. SwitchManager keeps its state under its com id (1 on, any other
  * value off; inferred). OnTouch and OnRelease are the callbacks at 0x10 and 0x1C of the first
- * model. OnAttack is installed on that model's attack object (GadgetModelInfo::CreateAttack(0))
+ * model. OnDamage is installed on that model's attack object (GadgetModelInfo::CreateAttack(0))
  * only when the constructor's lock of it succeeds. When the model calls the two collision callbacks
  * is not established here: their names follow what their bodies do with the "type" parameter.
  * Behaviour inferred; method and member names marked "(name inferred)" are not original. */
@@ -57,7 +57,7 @@ class Switch : public Gadget {
      * Otherwise the result is ATTACK_RESULT_DAMAGED: an "OnOff" switch turns over as in OnTouch, an
      * "OnAlways" switch is set to 1 and other types keep their state (no sound in any case); then
      * ShowState runs and bit 0 of the flags is set. */
-    void OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
+    void OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* Shows m_onModel and hides m_offModel when the switch of the com id is on, otherwise the other
      * way round (name inferred). Neither model pointer is checked. */
     void ShowState();
@@ -73,10 +73,10 @@ class Switch : public Gadget {
     /* 0x50 */ boost::shared_ptr<Target> m_target; /* name inferred */
     /* 0x58 */ s32 m_type;                         /* the "type" parameter (TYPE_ values) */
     /* 0x5C */ u8 m_comId;                         /* the owner's com id (SetAdapter::GetComId) */
-    /* Bit 0 is set by OnTouch whenever it finds the bit clear and by OnAttack when it gets past
-     * its checks; UpdateBody clears it at its end (0x80123694), so on every update where
-     * Gadget::Update calls UpdateBody (it skips the call once IsFinished returns true), and
-     * ReadOwner (constructor and ResetFromOwner) clears all the flags. */
+    /* Bit 0 is set by OnTouch whenever it finds the bit clear and by OnDamage when it gets past its
+     * checks; UpdateBody clears it at its end (0x80123694), so on every update where Gadget::Update
+     * calls UpdateBody (it skips the call once IsFinished returns true), and ReadOwner (constructor
+     * and ResetFromOwner) clears all the flags. */
     /* 0x60 */ UnkBitFlags_80014E04 m_flags;
 };
 /* This layout uses 4 bytes of tail padding from Task's 8-byte alignment. */

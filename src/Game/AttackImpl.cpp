@@ -31,10 +31,10 @@ namespace Vehicle {
  * (every caller passes the vehicle that owns the UnkVehicleAttack_801B4EBC), the collision probe,
  * the probe's attack object and three callbacks (names inferred). The first two callbacks receive
  * the attack object's two callbacks (fn_801B5688); the third receives the attack object's other
- * callback unless fn_801B4F04 filters the hit out (fn_801B5108). The callbacks installed in the
- * attack object hold this object's raw pointer: the attack object must not call them after this
- * object is destroyed (the destructor releases the probe and clears the stored callbacks, but does
- * not remove the installed ones). The constructor leaves field_0x0 unset until fn_801B4DD0. */
+ * callback unless OnDamage filters the hit out (fn_801B5108). The callbacks installed in the attack
+ * object hold this object's raw pointer: the attack object must not call them after this object is
+ * destroyed (the destructor releases the probe and clears the stored callbacks, but does not remove
+ * the installed ones). The constructor leaves field_0x0 unset until fn_801B4DD0. */
 class AttackImpl {
   public:
     AttackImpl();
@@ -50,20 +50,20 @@ class AttackImpl {
     void fn_801B5688(const AttackCallback &callback0, const AttackCallback &callback1);
     /* Clears the first two callbacks (0x801B545C). */
     void fn_801B545C();
-    /* When the attack object still exists, installs fn_801B4F04 as its callback with
-     * SetDamageCallback (0), then stores callback as the third callback (0x801B5108). */
+    /* When the attack object still exists, installs OnDamage as its callback with SetDamageCallback
+     * (0), then stores callback as the third callback (0x801B5108). */
     void fn_801B5108(const AttackCallback &callback);
     /* Clears the third callback (0x801B50C4). */
     void fn_801B50C4();
     /* Pass param to the first (0x801B507C) and second (0x801B5034) callback when it is set. */
-    void fn_801B507C(AttackCallbackParam &param);
-    void fn_801B5034(AttackCallbackParam &param);
+    void OnHitBefore(AttackCallbackParam &param);
+    void OnHitAfter(AttackCallbackParam &param);
     /* When param's attack object and its owner (the attacker) still lock and field_0x0 is not null:
      * if the attacker's m_userID equals field_0x0's or the attacker is an NPC (CATEGORY_NPC), the
      * attack is ignored (ATTACK_RESULT_IGNORED) without calling the damage callback. In every other
      * case, calls the damage callback with param when one is set (0x801B4F04). field_0x0 must be
      * null or point to a live character info; it is tested for null only. */
-    void fn_801B4F04(AttackCallbackParam &param);
+    void OnDamage(AttackCallbackParam &param);
 
     /* 0x00 */ CharInfo *field_0x0;
     /* 0x04 */ boost::shared_ptr<CharaColliBase> m_probe;  /* name inferred */
@@ -100,8 +100,8 @@ void AttackImpl::fn_801B5688(const AttackCallback &callback0, const AttackCallba
 
     if (attack) {
         attack->SetAttack(3, 0.0f, ATTACK_KIND_BODY,
-                          AttackCallback(boost::bind(&AttackImpl::fn_801B507C, this, _1)),
-                          AttackCallback(boost::bind(&AttackImpl::fn_801B5034, this, _1)));
+                          AttackCallback(boost::bind(&AttackImpl::OnHitBefore, this, _1)),
+                          AttackCallback(boost::bind(&AttackImpl::OnHitAfter, this, _1)));
     }
     field_0x14 = callback0;
     field_0x20 = callback1;
@@ -116,8 +116,7 @@ void AttackImpl::fn_801B5108(const AttackCallback &callback) {
     boost::shared_ptr<CharaColliAttack> attack = m_attack.lock();
 
     if (attack) {
-        attack->SetDamageCallback(0,
-                                  AttackCallback(boost::bind(&AttackImpl::fn_801B4F04, this, _1)));
+        attack->SetDamageCallback(0, AttackCallback(boost::bind(&AttackImpl::OnDamage, this, _1)));
     }
     field_0x2C = callback;
 }
@@ -126,19 +125,19 @@ void AttackImpl::fn_801B50C4() {
     field_0x2C.Clear();
 }
 
-void AttackImpl::fn_801B507C(AttackCallbackParam &param) {
+void AttackImpl::OnHitBefore(AttackCallbackParam &param) {
     if (!field_0x14.IsEmpty()) {
         field_0x14(param);
     }
 }
 
-void AttackImpl::fn_801B5034(AttackCallbackParam &param) {
+void AttackImpl::OnHitAfter(AttackCallbackParam &param) {
     if (!field_0x20.IsEmpty()) {
         field_0x20(param);
     }
 }
 
-void AttackImpl::fn_801B4F04(AttackCallbackParam &param) {
+void AttackImpl::OnDamage(AttackCallbackParam &param) {
     boost::shared_ptr<CharaColliAttack> attack = param.m_attacker.lock();
 
     if (attack && field_0x0 != 0) {
