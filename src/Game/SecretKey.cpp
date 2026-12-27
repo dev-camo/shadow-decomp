@@ -245,9 +245,10 @@ extern "C" void fn_8011BE14(void) {
     UnkObject_800BB74C *object = UnkObject_800BB74C::Instance();
 
     if (object != 0) {
+        Stage::Id stage = g_gameState.currentStage.stage;
+
         for (int i = 0; i < KEY_COUNT; i++) {
-            s_keys[i] = object->field_0x0.field_0x30.field_0x78[g_gameState.currentStage.stageIndex]
-                            .field_0x4C[i];
+            s_keys[i] = object->field_0x0.field_0x30.field_0x78[stage].field_0x4C[i];
         }
     }
 }
@@ -256,12 +257,10 @@ extern "C" bool fn_8011BDA4(void) {
     UnkObject_800BB74C *object = UnkObject_800BB74C::Instance();
 
     if (object != 0) {
-        /* The original reads it once before the loop: the stores below may alias this s32, so a
-         * read inside the loop would be reloaded on every iteration. */
-        s32 index = g_gameState.currentStage.stageIndex;
+        Stage::Id stage = g_gameState.currentStage.stage;
 
         for (int i = 0; i < KEY_COUNT; i++) {
-            object->field_0x0.field_0x30.field_0x78[index].field_0x4C[i] = s_keys[i];
+            object->field_0x0.field_0x30.field_0x78[stage].field_0x4C[i] = s_keys[i];
         }
 
         return true;

@@ -225,7 +225,7 @@ void EggLastMechFeverRingGenerator::ThrowRing() {
     param.time = 9.0f;
     param.floor = lbl_805F3CB0;
 
-    if (g_gameState.currentStage.stageIndex == 0x28) {
+    if (g_gameState.currentStage.stage == Stage::BossEggmanRobbo_0615) {
         param.floor += 20.0f;
     }
 

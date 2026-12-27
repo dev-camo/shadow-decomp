@@ -87,10 +87,10 @@ bool Phase::Impl::BuildQueue() {
     fn_801E515C(UnkObject_800BB74C::Instance(), routeStages, routeId);
     g_stageSequenceArgs.m_flashbackQueue.Clear();
 
-    s32 prevStage = -1;
-    s32 curStage = 5;
+    Stage::Id prevStage = Stage::None;
+    Stage::Id curStage = Stage::City1;
 
-    while (prevStage != -2) {
+    while (prevStage != Stage::End) {
         EventMovieManager::Instance()->Clear();
         StageBase::EndMode::Id savedEndMode =
             UnkObject_800BB74C::Instance()->field_0x0.field_0x30.progress.lastEndMode;
@@ -110,29 +110,29 @@ bool Phase::Impl::BuildQueue() {
         if (routePos >= 7) {
             break;
         }
-        s32 nextStage = fn_801E5140(routePos, routeStages[routePos]);
-        if (nextStage == -2) {
+        Stage::Id nextStage = fn_801E5140(routePos, routeStages[routePos]);
+        if (nextStage == Stage::End) {
             break;
         }
 
-        const StageInfo *rec = StageInfoTable::Instance()->GetRecord(curStage);
+        const StageInfo *record = StageInfoTable::Instance()->GetRecord(curStage);
         bool matched = false;
         if (endMode != StageBase::EndMode::None) {
             switch (endMode) {
             case StageBase::EndMode::Dark:
-                curStage = rec->missions[MISSION_DARK].nextStage;
+                curStage = record->missions[MISSION_DARK].nextStage;
                 break;
             case StageBase::EndMode::Normal:
-                curStage = rec->missions[MISSION_NORMAL].nextStage;
+                curStage = record->missions[MISSION_NORMAL].nextStage;
                 break;
             case StageBase::EndMode::Hero:
-                curStage = rec->missions[MISSION_HERO].nextStage;
+                curStage = record->missions[MISSION_HERO].nextStage;
                 break;
             }
             endMode = StageBase::EndMode::None;
             routePos++;
         } else {
-            if (nextStage == 39) {
+            if (nextStage == Stage::BossEggmanRobbo_0614) {
                 if (routeStages[6] == 4) {
                     endMode = StageBase::EndMode::Dark;
                 } else if (routeStages[6] == 5) {
@@ -143,8 +143,8 @@ bool Phase::Impl::BuildQueue() {
                 routePos++;
             } else {
                 for (int i = 0; i < 3; ++i) {
-                    if (rec->missions[i].missionId != -1 &&
-                        rec->missions[i].nextStage == nextStage) {
+                    if (record->missions[i].missionId != -1 &&
+                        record->missions[i].nextStage == nextStage) {
                         curStage = nextStage;
                         matched = true;
                         routePos++;
@@ -152,10 +152,10 @@ bool Phase::Impl::BuildQueue() {
                 }
             }
             if (!matched) {
-                curStage = rec->missions[MISSION_DARK].nextStage;
-                const StageInfo *bossRec = StageInfoTable::Instance()->GetRecord(curStage);
+                curStage = record->missions[MISSION_DARK].nextStage;
+                const StageInfo *bossRecord = StageInfoTable::Instance()->GetRecord(curStage);
                 for (int i = 0; i < 3; ++i) {
-                    if (bossRec->missions[i].nextStage == nextStage) {
+                    if (bossRecord->missions[i].nextStage == nextStage) {
                         switch (i) {
                         case MISSION_DARK:
                             endMode = StageBase::EndMode::Dark;

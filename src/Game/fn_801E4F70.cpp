@@ -3,12 +3,11 @@
 #include "Game/UnkObject_800BB74C.h"
 
 /* The first part of the game-data code (USA 0x801E4F70 to 0x801E5840; the original file name is
- * unknown): the story progress object UnkObject_800BB74C with the classes of its members, the row
- * and record number tables and the BGM and movie file name tables. Definitions are in reverse
- * address order because MWCC with -inline deferred emits functions last-defined first. */
+ * unknown): the story progress object UnkObject_800BB74C with the classes of its members, the
+ * tables of rows and of stages and those of the BGM and movie file names. Definitions are in
+ * reverse address order because MWCC with -inline deferred emits functions last-defined first. */
 
-/* The original's 326 rows (meaning unknown): entry i of a row is an index into
- * l_recordNumbers[i]. */
+/* The original's 326 rows (meaning unknown): entry i of a row is an index into l_routeStages[i]. */
 static const s8 l_rows[326][7] = {
     {0, 0, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0, 1}, {0, 0, 0, 0, 0, 1, 2}, {0, 0, 0, 0, 0, 1, 3},
     {0, 0, 0, 0, 1, 0, 0}, {0, 0, 0, 0, 1, 0, 1}, {0, 0, 0, 0, 1, 1, 2}, {0, 0, 0, 0, 1, 1, 3},
@@ -94,12 +93,24 @@ static const s8 l_rows[326][7] = {
     {0, 2, 2, 4, 4, 4, 8}, {0, 2, 2, 4, 4, 4, 9},
 };
 
-/* Seven tables of ten record numbers, -1 where a table has fewer (the original's values). */
-static int l_recordNumbers[7][10] = {
-    {5, -1, -1, -1, -1, -1, -1, -1, -1, -1},  {6, 7, 8, -1, -1, -1, -1, -1, -1, -1},
-    {9, 10, 11, -1, -1, -1, -1, -1, -1, -1},  {12, 13, 14, 15, 16, -1, -1, -1, -1, -1},
-    {17, 18, 19, 20, 21, -1, -1, -1, -1, -1}, {22, 23, 24, 25, 26, -1, -1, -1, -1, -1},
-    {36, 35, 38, 37, 39, 39, 40, 41, 43, 42},
+/* Seven tables of up to ten stages, Stage::None where a table has fewer (name inferred). */
+static Stage::Id l_routeStages[7][10] = {
+    {Stage::City1, Stage::None, Stage::None, Stage::None, Stage::None, Stage::None, Stage::None,
+     Stage::None, Stage::None, Stage::None},
+    {Stage::Circuit, Stage::Canyon1, Stage::Highway, Stage::None, Stage::None, Stage::None,
+     Stage::None, Stage::None, Stage::None, Stage::None},
+    {Stage::HorrorCastle, Stage::PrisonIsland, Stage::Circus, Stage::None, Stage::None, Stage::None,
+     Stage::None, Stage::None, Stage::None, Stage::None},
+    {Stage::City2, Stage::ARKPast1, Stage::Canyon2, Stage::EWorld, Stage::Ruins, Stage::None,
+     Stage::None, Stage::None, Stage::None, Stage::None},
+    {Stage::ARKRuins1, Stage::Sky, Stage::Jungle, Stage::Space, Stage::ARKPast2, Stage::None,
+     Stage::None, Stage::None, Stage::None, Stage::None},
+    {Stage::GunsBase, Stage::DoomsBase1, Stage::EggmansBase, Stage::ARKRuins2, Stage::DoomsBase2,
+     Stage::None, Stage::None, Stage::None, Stage::None, Stage::None},
+    {Stage::BossSonic_0611, Stage::BossBlack_0610, Stage::BossSonic_0613,
+     Stage::BossEggmanRobbo_0612, Stage::BossEggmanRobbo_0614, Stage::BossEggmanRobbo_0614,
+     Stage::BossEggmanRobbo_0615, Stage::BossBlack_0616, Stage::BossSonic_0618,
+     Stage::BossBlack_0617},
 };
 
 /* The BGM file names by number (the original's strings). */
@@ -239,22 +250,22 @@ void UnkObject_800BB74C::fn_801E51E4(const UnkObject_801E55E0 *source) {
         memcpy(&field_0x0, source, sizeof(UnkObject_801E55E0));
     } else {
         memset(&field_0x0, 0, sizeof(UnkObject_801E55E0));
-        field_0x0.field_0x30.progress.field_0x4[0] = 5;
+        field_0x0.field_0x30.progress.field_0x4[0] = Stage::City1;
         field_0x0.field_0x18.language = g_gameState.languageSettings.language;
         field_0x0.field_0x18.field_0x4 = g_gameState.languageSettings.voiceLanguage;
         field_0x0.field_0x18.field_0x8 = g_gameState.soundMode.mode;
         field_0x0.field_0x18.field_0xC = g_gameState.optionFlags.IsRumbleEnabled();
     }
 
-    for (int record = 0; record < 0x3B; record++) {
+    for (int stage = 0; stage < Stage::Count; stage++) {
         for (int part = 0; part < 3; part++) {
-            field_0x0.field_0x30.field_0x78[record].field_0x4[part].rank = RANK_E;
-            field_0x0.field_0x30.field_0x78[record].field_0x4[part].field_0x8 =
+            field_0x0.field_0x30.field_0x78[stage].field_0x4[part].rank = RANK_E;
+            field_0x0.field_0x30.field_0x78[stage].field_0x4[part].field_0x8 =
                 UnkGameTime_801E45A4(99, 59, 99);
         }
 
         for (int i = 0; i < 5; i++) {
-            field_0x0.field_0x30.field_0x78[record].field_0x4C[i] = -1;
+            field_0x0.field_0x30.field_0x78[stage].field_0x4C[i] = -1;
         }
     }
 
@@ -280,8 +291,8 @@ bool fn_801E515C(UnkObject_800BB74C *object, s8 *entries, int row) {
     return object->field_0x0.field_0x30.field_0x16A0.Test(row);
 }
 
-int fn_801E5140(int table, int index) {
-    return l_recordNumbers[table][index];
+Stage::Id fn_801E5140(int table, int index) {
+    return l_routeStages[table][index];
 }
 
 int fn_801E5040(UnkObject_800BB74C *object) {
@@ -289,12 +300,12 @@ int fn_801E5040(UnkObject_800BB74C *object) {
 
     for (int row = 0; row < 326; row++) {
         for (int i = 0; i < 7; i++) {
-            /* Whether the record number that entry i selects is among the used ones. */
+            /* Whether the stage that entry i selects is among the progress's. */
             bool found = false;
 
             for (int used = 0; used <= progress->field_0x0; used++) {
-                if (progress->field_0x4[used] == l_recordNumbers[i][l_rows[row][i]]) {
-                    if (progress->field_0x4[used] == 0x27) {
+                if (progress->field_0x4[used] == l_routeStages[i][l_rows[row][i]]) {
+                    if (progress->field_0x4[used] == Stage::BossEggmanRobbo_0614) {
                         if (progress->lastEndMode == StageBase::EndMode::Dark &&
                             l_rows[row][i] == 4) {
                             found = true;

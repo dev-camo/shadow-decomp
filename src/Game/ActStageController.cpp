@@ -32,29 +32,29 @@ CHECK_SIZEOF(ActStageController, 0x28);
 
 using AudioController::ActStageController;
 
-/* A song file for a record of the stage table (type and member names inferred). */
+/* The song of a stage (type and member names inferred). */
 struct StageSong {
-    /* 0x0 */ int recordIndex; /* the index FindIndex returns */
+    /* 0x0 */ Stage::Id stage;
     /* 0x4 */ const char *file;
 };
 CHECK_SIZEOF(StageSong, 0x8);
 
-/* The songs that replace "sng_stg%04d.adx" for the stages whose record index is listed, ended by a
- * record index of -1 (name inferred). */
+/* The songs that replace "sng_stg%04d.adx" for some of the stages, ended by Stage::None (name
+ * inferred). */
 static StageSong s_stageSongs[] = {
-    {0x20, "sng_stg0210.adx"},
-    {0x1F, "sng_stg0310.adx"},
-    {0x22, "sng_stg0310.adx"},
-    {0x29, "sng_stg0610.adx"},
-    {0x2A, "sng_stg0610.adx"},
-    {0x26, "sng_stg0611.adx"},
-    {0x2B, "sng_stg0611.adx"},
-    {0x27, "sng_stg0612.adx"},
-    {0x28, "sng_stg0612.adx"},
-    {0x2D, "sng_stg0800.adx"},
-    {0x2E, "sng_stg0800.adx"},
-    {0x2F, "sng_stg0800.adx"},
-    {-1, ""},
+    {Stage::BossBK2, "sng_stg0210.adx"},
+    {Stage::BossEggMeka2, "sng_stg0310.adx"},
+    {Stage::BossEggMeka3, "sng_stg0310.adx"},
+    {Stage::BossBlack_0616, "sng_stg0610.adx"},
+    {Stage::BossBlack_0617, "sng_stg0610.adx"},
+    {Stage::BossSonic_0613, "sng_stg0611.adx"},
+    {Stage::BossSonic_0618, "sng_stg0611.adx"},
+    {Stage::BossEggmanRobbo_0614, "sng_stg0612.adx"},
+    {Stage::BossEggmanRobbo_0615, "sng_stg0612.adx"},
+    {Stage::GUN2P_0800, "sng_stg0800.adx"},
+    {Stage::GUN2P_0801, "sng_stg0800.adx"},
+    {Stage::GUN2P_0802, "sng_stg0800.adx"},
+    {Stage::None, ""},
 };
 
 const char *ActStageController::s_name = "ActStageController";
@@ -71,19 +71,19 @@ static BitSet32 s_flags;
  * destruction (name inferred). */
 static char s_songFile[0x40];
 
-/* Picks the stage's song: the file s_stageSongs gives for the index of the stage's record (an index
- * of -1, no record, matches no entry), otherwise "sng_stg%04d.adx" with the stage number. The name
- * is then set to "" when the file manager's m_exists returns false for it. */
+/* Picks the stage's song: the file that s_stageSongs gives for the stage (a number that no stage
+ * has gives Stage::None, which matches no entry), otherwise "sng_stg%04d.adx" with the stage's
+ * number. The name is then set to "" when the file manager's m_exists returns false for it. */
 ActStageController::ActStageController(Task *parent, int stageNumber) : Task(parent) {
     m_name = s_name;
     s_stageNumber = stageNumber;
     s_songStarted = false;
     s_flags.Clear();
 
-    int recordIndex = StageInfoTable::Instance()->FindIndex(s_stageNumber);
+    Stage::Id stage = StageInfoTable::Instance()->FindStage(s_stageNumber);
     const char *file = 0;
-    for (int i = 0; s_stageSongs[i].recordIndex != -1; i++) {
-        if (recordIndex == s_stageSongs[i].recordIndex) {
+    for (int i = 0; s_stageSongs[i].stage != Stage::None; i++) {
+        if (stage == s_stageSongs[i].stage) {
             file = s_stageSongs[i].file;
             break;
         }

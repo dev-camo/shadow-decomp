@@ -3,16 +3,17 @@
 
 #include "Game/MissionType.h"
 #include "Game/Singleton.h"
+#include "Game/StageId.h"
 #include <dolphin/types.h>
 #include "layout_check.h"
 
 /* One of a stage's three missions in the table of the stages (name inferred, and the names of the
- * members). The original has an enumeration of the stages for the first member and integers for the
- * other two: the PS2 release (SLUS-21261) stores the {-2, -1, -1} at 0x7ED04C with FE 00 00 00 for
- * the -2 and FF FF FF FF for each -1, so the first is a single byte there. */
+ * members). The original has the enumeration of the stages for the first member and integers for
+ * the other two: the PS2 release (SLUS-21261) stores the {Stage::End, -1, -1} at 0x7ED04C with FE
+ * 00 00 00 for the first and FF FF FF FF for each -1, so the first is a single byte there. */
 struct StageMission {
-    /* The index of the stage that follows in the story after this mission, -2 for none. */
-    /* 0x0 */ s32 nextStage;
+    /* The stage that follows in the story after this mission, Stage::End for none. */
+    /* 0x0 */ Stage::Id nextStage;
     /* The number of the mission in MissionManager's table, -1 when the stage has no such
      * mission. */
     /* 0x4 */ s32 missionId;
@@ -22,7 +23,7 @@ struct StageMission {
 };
 CHECK_SIZEOF(StageMission, 0xC);
 
-/* One of the 0x3B records of the table of the stages (name inferred, and the names of the
+/* The record of a stage in the table of the stages (name inferred, and the names of the
  * members). */
 struct StageInfo {
     /* What kind of stage it is (names inferred). CurrentStage::SetStage copies FLAG_BOSS,
@@ -117,24 +118,25 @@ bool OnCircuitStageInitialize();
  * inferred from their bodies. */
 class StageInfoTable : public Sonicteam::System::Singleton<StageInfoTable> {
   public:
-    /* The record at index, which is not checked. Inferred inline function: its callers read the
-     * index, call Instance and take the record's address without using the object, and several of
-     * them then compare that address with null. */
-    const StageInfo *GetRecord(int index) {
-        return &s_records[index];
+    /* The record of stage, which is not checked. Inferred inline function: its callers read the
+     * stage, call Instance and take the record's address without using the object, and several of
+     * them then compare that address with null. That it takes the enumeration can be seen in the
+     * PS2 release (SLUS-21261), where StageAction::GoalAction's SaveResult counts with an int and
+     * narrows it to a byte for this function alone (0x4CF418 and 0x4CF420). */
+    const StageInfo *GetRecord(Stage::Id stage) {
+        return &s_records[stage];
     }
     /* The record of the stage with the number stageNumber, or null when there is none; -1 stands
      * for the current stage, g_gameState.currentStage.stageNumber (0x80176C3C). */
     const StageInfo *FindRecord(int stageNumber);
-    /* The index (0 to 0x3A) of the record of the stage with the number stageNumber, or -1 when
-     * there is none (0x80176C04). */
-    int FindIndex(int stageNumber);
-    /* The missionId of the record at index for missionType, a MissionType; neither is checked
+    /* The stage with the number stageNumber, or Stage::None when there is none (0x80176C04). */
+    Stage::Id FindStage(int stageNumber);
+    /* The missionId of stage's record for missionType, a MissionType; neither is checked
      * (0x80176BE4). */
-    s32 GetMissionId(int index, int missionType);
+    s32 GetMissionId(Stage::Id stage, int missionType);
 
     /* The table, at 0x804C4A18 in the USA release (name inferred). */
-    static const StageInfo s_records[0x3B];
+    static const StageInfo s_records[Stage::Count];
 };
 CHECK_SIZEOF(StageInfoTable, 0x1);
 

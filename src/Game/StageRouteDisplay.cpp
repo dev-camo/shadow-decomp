@@ -101,8 +101,8 @@ StageRouteDisplay::StageRouteDisplay(s32 stageNumber)
     s32 prevStageNumber = 0;
     UnkObject_800BB74C *save = UnkObject_800BB74C::Instance();
     while (i <= save->field_0x0.field_0x30.progress.field_0x0) {
-        s32 recIdx = save->field_0x0.field_0x30.progress.field_0x4[i];
-        curStageNumber = StageInfoTable::Instance()->GetRecord(recIdx)->stageNumber;
+        Stage::Id stage = save->field_0x0.field_0x30.progress.field_0x4[i];
+        curStageNumber = StageInfoTable::Instance()->GetRecord(stage)->stageNumber;
         scene = m_project->GetScene("Pics");
         std::sprintf(name, "pic%04d", curStageNumber);
         node = scene->GetNode(name);

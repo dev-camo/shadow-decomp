@@ -32,7 +32,7 @@ SetManager::~SetManager() {
     m_enabled = 0;
 }
 
-void SetManager::Load(int stageNumber, int stageIndex) {
+void SetManager::Load(int stageNumber, Stage::Id stage) {
     char commonPath[32];
     char difficultyPath[32];
     char normalPath[32];
@@ -40,7 +40,7 @@ void SetManager::Load(int stageNumber, int stageIndex) {
 
     InitializeSetAdapterFlags();
     m_dataControl->LoadBitTable("setid.bin");
-    m_dataControl->SelectGadgetTypes(g_gadgetTypeInfos, stageIndex);
+    m_dataControl->SelectGadgetTypes(g_gadgetTypeInfos, stage);
     GetCommonSetFileName(commonPath, sizeof(commonPath), stageNumber);
     m_dataControl->Load(commonPath);
     if (g_gameState.sequence.isHardMode) {

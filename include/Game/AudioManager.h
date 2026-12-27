@@ -5,6 +5,7 @@
 #include "Game/Singleton.h"
 #include "Game/BitSet.h"
 #include "Game/Geometry.h"
+#include "Game/StageId.h"
 #include <dolphin/types.h>
 #include "layout_check.h"
 
@@ -62,9 +63,9 @@ class AudioManager : public Sonicteam::System::Singleton<AudioManager> {
     void ReleaseCommonSE();
     void CreateADXTask();
     void DestroyADXTask();
-    /* Stops all sound effects and loads those of a stage, unless stageIndex is -1. The music stops
-     * too unless keepBgm is set. */
-    void SetStageSE(int stageIndex, int stageNumber, bool keepBgm);
+    /* Stops all sound effects and loads those of a stage, unless stage is Stage::None. The music
+     * stops too unless keepBgm is set. */
+    void SetStageSE(Stage::Id stage, int stageNumber, bool keepBgm);
     /* Stops all sound effects and frees those of the stage. The music stops too unless keepBgm is
      * set. */
     void EndStageSE(bool keepBgm);

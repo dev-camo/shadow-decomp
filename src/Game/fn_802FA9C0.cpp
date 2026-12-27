@@ -37,49 +37,48 @@ static const int s_idsC[1] = {0x762};
 static const int s_idsB[1] = {0x758};
 static const int s_idsA[1] = {0x744};
 
-/* The messages of the five slots, one table for each stage that has them (in the order of the
- * stage switch below). */
-static const UnkMessageChoice_802FAAB8 s_messages0[5] = {
+/* The messages of the five slots, one table for each stage that has them (names inferred). */
+static const UnkMessageChoice_802FAAB8 s_city1Messages[5] = {
     {2, s_ids0}, {2, s_ids1}, {1, s_idsA}, {1, s_idsB}, {1, s_idsC}};
-static const UnkMessageChoice_802FAAB8 s_messages1[5] = {
+static const UnkMessageChoice_802FAAB8 s_canyon1Messages[5] = {
     {2, s_ids2}, {2, s_ids3}, {1, s_idsA}, {1, s_idsB}, {1, s_idsC}};
-static const UnkMessageChoice_802FAAB8 s_messages2[5] = {
+static const UnkMessageChoice_802FAAB8 s_highwayMessages[5] = {
     {2, s_ids4}, {2, s_ids5}, {1, s_idsA}, {1, s_idsB}, {1, s_idsC}};
-static const UnkMessageChoice_802FAAB8 s_messages3[5] = {
+static const UnkMessageChoice_802FAAB8 s_city2Messages[5] = {
     {2, s_ids6}, {2, s_ids7}, {1, s_idsA}, {1, s_idsB}, {1, s_idsC}};
-static const UnkMessageChoice_802FAAB8 s_messages4[5] = {
+static const UnkMessageChoice_802FAAB8 s_arkPast1Messages[5] = {
     {2, s_ids8}, {2, s_ids9}, {1, s_idsA}, {1, s_idsB}, {1, s_idsC}};
-static const UnkMessageChoice_802FAAB8 s_messages5[5] = {
+static const UnkMessageChoice_802FAAB8 s_ruinsMessages[5] = {
     {2, s_ids10}, {2, s_ids11}, {1, s_idsA}, {1, s_idsB}, {1, s_idsC}};
-static const UnkMessageChoice_802FAAB8 s_messages6[5] = {
+static const UnkMessageChoice_802FAAB8 s_skyMessages[5] = {
     {2, s_ids12}, {2, s_ids13}, {1, s_idsA}, {1, s_idsB}, {1, s_idsC}};
-static const UnkMessageChoice_802FAAB8 s_messages7[5] = {
+static const UnkMessageChoice_802FAAB8 s_arkPast2Messages[5] = {
     {2, s_ids14}, {2, s_ids15}, {1, s_idsA}, {1, s_idsB}, {1, s_idsC}};
-static const UnkMessageChoice_802FAAB8 s_messages8[5] = {
+static const UnkMessageChoice_802FAAB8 s_gunsBaseMessages[5] = {
     {2, s_ids16}, {2, s_ids17}, {1, s_idsA}, {1, s_idsB}, {1, s_idsC}};
 
-/* The message choice of slot index for the current stage (g_gameState.currentStage.stageIndex), or
- * null for a stage without messages (name inferred). */
+/* The message choice of slot index for the current stage, or null for a stage without messages
+ * (name inferred). */
 static const UnkMessageChoice_802FAAB8 *GetStageMessageChoice(int index) {
-    switch (g_gameState.currentStage.GetStageIndex()) {
-    case 5:
-        return &s_messages0[index];
-    case 7:
-        return &s_messages1[index];
-    case 8:
-        return &s_messages2[index];
-    case 12:
-        return &s_messages3[index];
-    case 13:
-        return &s_messages4[index];
-    case 16:
-        return &s_messages5[index];
-    case 18:
-        return &s_messages6[index];
-    case 21:
-        return &s_messages7[index];
-    case 22:
-        return &s_messages8[index];
+    switch (g_gameState.currentStage.GetStage()) {
+    case Stage::City1:
+        return &s_city1Messages[index];
+    case Stage::Canyon1:
+        return &s_canyon1Messages[index];
+    case Stage::Highway:
+        return &s_highwayMessages[index];
+    case Stage::City2:
+        return &s_city2Messages[index];
+    case Stage::ARKPast1:
+        return &s_arkPast1Messages[index];
+    case Stage::Ruins:
+        return &s_ruinsMessages[index];
+    case Stage::Sky:
+        return &s_skyMessages[index];
+    case Stage::ARKPast2:
+        return &s_arkPast2Messages[index];
+    case Stage::GunsBase:
+        return &s_gunsBaseMessages[index];
     }
     return 0;
 }

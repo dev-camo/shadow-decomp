@@ -19,7 +19,7 @@ Advertise::~Advertise() {}
 
 bool Advertise::UnkSlot1() {
     m_finished = 0;
-    AudioManager::Instance()->SetStageSE(-1, 0, 0);
+    AudioManager::Instance()->SetStageSE(Stage::None, 0, 0);
     switch (g_gameState.buildSettings.rom) {
     case ROM_ALPHA:
     case ROM_BETA:

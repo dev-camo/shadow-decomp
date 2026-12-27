@@ -40,8 +40,7 @@ class UnkCenFile_80329514 {
      * matches it restores s_keyIndex and returns false. Otherwise it chooses the base position
      * s_basePosition, stores the sum of the two positions in s_position and returns true.
      *
-     * The base position, where "the record" is the record of TGameDefaultParam that
-     * g_gameState.currentStage.stageIndex indexes:
+     * The base position, where "the record" is the current stage's record of TGameDefaultParam:
      * - When s_eventId is 950, 970, 972, 974, 976 or 978: the record's member at 0xB4.
      * - Otherwise, when the running stage action is StageAction::Goal or StageAction::Result2P: the
      *   record's member at 0xA8 when g_gameState.sequence.isHardMode is set; else the position of a

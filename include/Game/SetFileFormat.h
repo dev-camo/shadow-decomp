@@ -21,8 +21,8 @@ struct SetFileHeader {
 };
 CHECK_SIZEOF(SetFileHeader, 0xC);
 
-/* One entry of setid.bin (name inferred): a gadget kind and the stages that use it, one bit
- * per stage index (bit 31 of the first word is stage 0). SwapSetIdEntry swaps it. */
+/* One entry of setid.bin (name inferred): a gadget kind and the stages that use it, one bit for
+ * each Stage::Id (bit 31 of the first word is Stage::Practice). SwapSetIdEntry swaps it. */
 struct SetIdEntry {
     /* Compared with GadgetTypeInfo::id. */
     /* 0x0 */ u32 kind;

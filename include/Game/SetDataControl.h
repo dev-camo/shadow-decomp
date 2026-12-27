@@ -64,8 +64,10 @@ class SetDataControl {
     void FinalizeGadgetTypes(GadgetTypeInfo **types);
     void InitializeGadgetTypes(GadgetTypeInfo **types);
     /* Returns false when setid.bin is not loaded. Otherwise clears GadgetTypeInfo::FLAG_SELECTED of
-     * every type, sets it in the types that setid.bin lists for stage, and returns true. Unchecked:
-     * stage must be in [0, 64) (two mask words). */
+     * every type, sets it in the types that setid.bin lists for stage, and returns true. stage is a
+     * Stage::Id, but an int in the original: in the PS2 release (SLUS-21261) SetManager::Load
+     * extends its byte to a word for this call (0x2DAE38). Unchecked: it must be in [0, 64) (two
+     * mask words). */
     bool SelectGadgetTypes(GadgetTypeInfo **types, int stage);
     /* Creates the adapter's object with its type's create function when its record has neither
      * FLAG_HAS_TASK nor FLAG_ASLEEP and IsInRange accepts position; clears FLAG_REACTIVATE and

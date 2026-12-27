@@ -535,12 +535,13 @@ class EggLastMech : public EnemyCharInfo, public boost::enable_shared_from_this<
     static boost::shared_ptr<EggLastMech> Create(Task *task);
 
     /* For id -2, calls fn_801FABE4 on the message manager (UnkManager_80109D64); -1 does nothing.
-     * Any other id is passed to UnkManager_80109D64::EntryMessage plus 0x11E, 0x149 or 0x15D for
-     * the stages 37, 39 and 40 (g_gameState.currentStage.stageIndex; other stages pass nothing),
-     * with Enable called before and Disable after while the messages are disabled. It takes no
-     * object. That it is a static member of the boss is inferred, and so is its place in this file:
-     * it is the first function after the stage message file (Game/fn_802FA9C0.cpp), and nothing in
-     * the code places it on one side of that boundary. */
+     * Any other id is passed to UnkManager_80109D64::EntryMessage plus 0x11E in
+     * Stage::BossEggmanRobbo_0612, 0x149 in Stage::BossEggmanRobbo_0614 and 0x15D in
+     * Stage::BossEggmanRobbo_0615 (other stages pass nothing), with Enable called before and
+     * Disable after while the messages are disabled. It takes no object. That it is a static member
+     * of the boss is inferred, and so is its place in this file: it is the first function after the
+     * stage message file (Game/fn_802FA9C0.cpp), and nothing in the code places it on one side of
+     * that boundary. */
     static void ShowMessage(MessageId id);
 
     /* Reads the position and rotation from the owner, installs the command handler, builds the

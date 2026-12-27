@@ -344,24 +344,24 @@ void GoalAction::Update() {
             case ROM_ALPHA:
             case ROM_BETA:
             case ROM_FINAL:
-                switch (g_gameState.currentStage.stageIndex) {
-                case 0x23:
-                case 0x24:
-                case 0x25:
-                case 0x26:
-                case 0x27:
-                case 0x28:
-                case 0x29:
-                case 0x2A:
-                case 0x2B:
-                case 0x2C:
+                switch (g_gameState.currentStage.stage) {
+                case Stage::BossBlack_0610:
+                case Stage::BossSonic_0611:
+                case Stage::BossEggmanRobbo_0612:
+                case Stage::BossSonic_0613:
+                case Stage::BossEggmanRobbo_0614:
+                case Stage::BossEggmanRobbo_0615:
+                case Stage::BossBlack_0616:
+                case Stage::BossBlack_0617:
+                case Stage::BossSonic_0618:
+                case Stage::BossLast:
                     if (g_gameState.sequence.mode == StageSequence::Manager::MODE_STORY) {
                         StageActionManager::Instance()->ChangeEntry(StageAction::End, true);
                     } else {
                         StageActionManager::Instance()->ChangeEntry(StageAction::Save, true);
                     }
                     break;
-                case 0x1B:
+                case Stage::DoomsCore:
                     if (g_gameState.sequence.isHardMode) {
                         StageActionManager::Instance()->ChangeEntry(StageAction::End, true);
                     } else {
@@ -426,7 +426,7 @@ void GoalAction::SaveResult() {
             g_gameState.sequence.lastStoryLives =
                 StageStatus::Instance()->GetPlayer(0)->m_lives.m_count;
         } else {
-            data->field_0x4[data->field_0x0] = g_gameState.currentStage.stageIndex;
+            data->field_0x4[data->field_0x0] = g_gameState.currentStage.stage;
             data->field_0x0++;
             data->field_0x4[data->field_0x0] =
                 StageInfoTable::Instance()->FindRecord(-1)->missions[m_missionType].nextStage;
@@ -449,7 +449,7 @@ void GoalAction::SaveResult() {
     } else {
         MissionType slot = (g_gameState.currentStage.isBoss) ? MISSION_NORMAL : m_missionType;
         UnkRecord_801E5684 *stageRec =
-            &save->field_0x0.field_0x30.field_0x78[g_gameState.currentStage.stageIndex];
+            &save->field_0x0.field_0x30.field_0x78[g_gameState.currentStage.stage];
         stageRec->field_0x4[slot].field_0x0 = 1;
         stageRec->field_0x0++;
 
@@ -467,13 +467,14 @@ void GoalAction::SaveResult() {
         if (save->field_0x0.field_0x30.field_0x1699 == 0) {
             u8 allA = 1;
             s32 aCount = 0;
-            for (int stageIdx = 5; stageIdx <= 0x2B; ++stageIdx) {
-                if (stageIdx == 0x1B) {
+            for (int stage = Stage::City1; stage <= Stage::BossSonic_0618; ++stage) {
+                if (stage == Stage::DoomsCore) {
                     continue;
                 }
-                const StageInfo *rec = StageInfoTable::Instance()->GetRecord(stageIdx);
-                if ((rec->flags & StageInfo::FLAG_BOSS) != 0) {
-                    if (save->field_0x0.field_0x30.field_0x78[stageIdx]
+                const StageInfo *record =
+                    StageInfoTable::Instance()->GetRecord(static_cast<Stage::Id>(stage));
+                if ((record->flags & StageInfo::FLAG_BOSS) != 0) {
+                    if (save->field_0x0.field_0x30.field_0x78[stage]
                             .field_0x4[MISSION_NORMAL]
                             .rank == RANK_A) {
                         aCount++;
@@ -482,8 +483,8 @@ void GoalAction::SaveResult() {
                     }
                 } else {
                     for (int j = 0; j < 3; ++j) {
-                        if (rec->missions[j].missionId != -1) {
-                            if (save->field_0x0.field_0x30.field_0x78[stageIdx].field_0x4[j].rank ==
+                        if (record->missions[j].missionId != -1) {
+                            if (save->field_0x0.field_0x30.field_0x78[stage].field_0x4[j].rank ==
                                 RANK_A) {
                                 aCount++;
                             } else {

@@ -1,6 +1,7 @@
 #ifndef GAME_AUDIOTABLEUNIT_H
 #define GAME_AUDIOTABLEUNIT_H
 
+#include "Game/StageId.h"
 #include <dolphin/types.h>
 #include "layout_check.h"
 
@@ -89,7 +90,7 @@ class AudioTableUnit {
      * PlayerHero, PlayerDark and Enemy, and group 7 is the stage's file from the table in
      * Game/AudioTableUnit.cpp. Returns LoadTable's result, or false for another index or a stage
      * that is not in the table (name inferred). */
-    bool LoadGroup(int stage, int index);
+    bool LoadGroup(Stage::Id stage, int index);
     /* Unloads group index, then loads path into it with the file manager's Load and builds its
      * table and its record list. Returns false for an index outside 0 to 7 or when the file is not
      * found. The unload frees the old file (FreeMemory at USA 0x801D87CC), with the same

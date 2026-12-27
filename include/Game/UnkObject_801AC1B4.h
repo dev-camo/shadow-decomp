@@ -3,6 +3,7 @@
 
 #include <dolphin/types.h>
 #include <map>
+#include "Game/StageId.h"
 #include "Game/UnkString_8004F888.h"
 #include "layout_check.h"
 
@@ -36,14 +37,16 @@ class StoryCheck {
     /* Rebuilds field_0x4 and field_0x14 from field_0x0 (or UnkObject_800BB74C::Instance() when
      * field_0x0 is null). Returns false when no save object is available, true otherwise (the bool
      * return type is inferred from the 0/1 results in r3; all known callers ignore the return
-     * value). Preconditions: in the route at field_0x0.field_0x30 of the save object, the record
-     * indices field_0x4[0] up to and including field_0x4[count] (where count is the route's
-     * field_0x0), as well as the nextStage of each stage record's three missions, must be in
-     * 0..0x3A (indexed unchecked). */
+     * value). Unchecked: in the route at field_0x0.field_0x30 of the save object, the entries
+     * field_0x4[0] up to and including field_0x4[count] (where count is the route's field_0x0) must
+     * be stages. For a cleared mission that no stage follows (Stage::End), the number of the next
+     * stage is read from the bytes before the table of the stages. */
     bool fn_801ABDB8();
 
-    /* Returns field_0x14[index] without bounds checking (index must be in 0..0x3A). */
-    s32 fn_801AC1A4(int index);
+    /* The word of stage in field_0x14; stage is not checked. The original's parameter is the
+     * enumeration too: the PS2 release (SLUS-21261) narrows it to a byte before it indexes the
+     * words (0x45CB20). */
+    s32 fn_801AC1A4(Stage::Id stage);
 
   private:
     /* Reconstruction safeguards: the object owns its tree and the native copy contract is
@@ -55,9 +58,11 @@ class StoryCheck {
     /* Each node of the map holds the string and the three words. The search orders the strings with
      * std::less<std::string> (USA (GUPE8P) 0x801AC308). */
     /* 0x04 */ std::map<std::string, UnkValue_801AC810> field_0x4;
-    /* fn_801AC1A4 returns the word at an index (0x3B words fill the object; the count is inferred
-     * from the size). */
-    /* 0x14 */ s32 field_0x14[0x3B];
+    /* One word for each stage (behaviour from fn_801ABDB8): bit 0 when the stage's save record
+     * counts a goal (UnkRecord_801E5684::field_0x0), bit 1 when the route has passed the stage, bit
+     * 2 when it is the one that the route has reached. That there is one for each stage is inferred
+     * from the size. */
+    /* 0x14 */ s32 field_0x14[Stage::Count];
 };
 
 } // namespace SavedataAnalyzer

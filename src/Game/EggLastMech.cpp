@@ -608,14 +608,14 @@ void EggLastMech::ShowMessage(MessageId id) {
             paused = true;
             UnkManager_80109D64::Instance()->Enable();
         }
-        switch (g_gameState.currentStage.stageIndex) {
-        case 37:
+        switch (g_gameState.currentStage.stage) {
+        case Stage::BossEggmanRobbo_0612:
             UnkManager_80109D64::Instance()->EntryMessage(id + 0x11E, 0, 0, 0);
             break;
-        case 39:
+        case Stage::BossEggmanRobbo_0614:
             UnkManager_80109D64::Instance()->EntryMessage(id + 0x149, 0, 0, 0);
             break;
-        case 40:
+        case Stage::BossEggmanRobbo_0615:
             UnkManager_80109D64::Instance()->EntryMessage(id + 0x15D, 0, 0, 0);
             break;
         }

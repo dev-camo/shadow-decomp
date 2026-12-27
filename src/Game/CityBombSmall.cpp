@@ -82,7 +82,7 @@ CityBombSmall::CityBombSmall(Task *parent, SetAdapter *owner)
     }
 
     m_target = fn_801E7128(m_charInfo, 0xA480);
-    if (g_gameState.currentStage.stageIndex == 12) {
+    if (g_gameState.currentStage.stage == Stage::City2) {
         m_missionTarget = GiMissionTarget::Create(MISSION_HERO, 0);
         m_missionTarget->SetFarDistance(s_object2FarDistance);
         m_missionTarget->SetVisible(true);
@@ -133,7 +133,7 @@ GadgetTypeInfo g_cityBombSmallGadgetTypeInfo = {
 void CityBombSmall::UpdateBody(float dt) {
     switch (m_state) {
     case STATE_WAITING:
-        if (g_gameState.currentStage.stageIndex == 8) {
+        if (g_gameState.currentStage.stage == Stage::Highway) {
             CharInfoNode *node = CharInfoTableSingleton::Instance()->Find(CharInfo::ID_BK_TANK);
 
             if (node != 0) {

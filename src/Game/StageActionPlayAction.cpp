@@ -14,7 +14,7 @@ PlayAction::PlayAction() {
     FadeIn(TRUE, 0.0f);
     g_gameState.currentStage.SetStopped(false);
     g_gameState.frameTime.play.scale = 1.0f;
-    if ((StageInfoTable::Instance()->GetRecord(g_gameState.currentStage.stageIndex)->flags &
+    if ((StageInfoTable::Instance()->GetRecord(g_gameState.currentStage.stage)->flags &
          StageInfo::FLAG_SPLIT_SCREEN) != 0) {
         g_gameState.splitScreen.screenMode = 1;
         g_gameState.splitScreen.cameraUnitIndices[0] = 0;
@@ -35,7 +35,7 @@ PlayAction::PlayAction() {
 
 PlayAction::~PlayAction() {
 #if !defined(VERSION_GUPE8P)
-    if ((StageInfoTable::Instance()->GetRecord(g_gameState.currentStage.stageIndex)->flags &
+    if ((StageInfoTable::Instance()->GetRecord(g_gameState.currentStage.stage)->flags &
          StageInfo::FLAG_SPLIT_SCREEN) != 0) {
         StageStatus::Instance()->m_gauges.Unlock(HeroDarkGauges::HERO);
         StageStatus::Instance()->m_gauges.Unlock(HeroDarkGauges::DARK);

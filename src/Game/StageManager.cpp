@@ -201,9 +201,8 @@ bool StageManager::stageInitialize() {
     TaskManager::Instance()->GetTaskRoot(TaskRoot::Landscape);
     LandDispManager::CreateAll();
 
-    float mipmapK = TGameDefaultParam::Instance()
-                        ->field_0x10[g_gameState.currentStage.GetStageIndex()]
-                        .field_0xA4;
+    float mipmapK =
+        TGameDefaultParam::Instance()->field_0x10[g_gameState.currentStage.GetStage()].field_0xA4;
     g_gameState.splitScreen.mipmapK = mipmapK;
     LandManager::Instance()->m_mipmapK = mipmapK;
     fn_801D1E64(LandManager::Instance()->s_worldTable[0].disp);
@@ -211,12 +210,12 @@ bool StageManager::stageInitialize() {
     Task *stageParent = TaskManager::Instance()->GetTaskRoot(TaskRoot::PostManager);
     fn_801E769C(stageParent);
     Weapon::Bullet::CreateBulletManagerTask(stageParent);
-    MissionManager::Instance()->Initialize(stageParent, g_gameState.currentStage.GetStageIndex());
+    MissionManager::Instance()->Initialize(stageParent, g_gameState.currentStage.GetStage());
     CreatePlayerPostManager(stageParent);
     TaskManager::Instance()->GetTaskRoot(TaskRoot::Scene);
     m_isInitialized = false;
 
-    AudioManager::Instance()->SetStageSE(g_gameState.currentStage.GetStageIndex(),
+    AudioManager::Instance()->SetStageSE(g_gameState.currentStage.GetStage(),
                                          g_gameState.currentStage.GetStageNumber(),
                                          g_gameState.sequence.keepBgm);
     if (m_isEventOnly || g_gameState.sequence.isFlashback) {
@@ -231,7 +230,7 @@ bool StageManager::stageInitialize() {
         boost::weak_ptr<TMessageDisp>(m_messageDisp));
 
     SetManager::Instance()->Load(g_gameState.currentStage.GetStageNumber(),
-                                 g_gameState.currentStage.GetStageIndex());
+                                 g_gameState.currentStage.GetStage());
     EnemyManager::Instance()->Initialize();
     UnkTaskGroup_801D0A78::Instance()->fn_801D0940();
     Singleton<UnkFollowerManager_80099954, CreateStatic<UnkFollowerManager_80099954> >::Instance()
