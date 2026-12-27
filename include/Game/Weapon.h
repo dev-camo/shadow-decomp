@@ -48,9 +48,11 @@ struct Description {
 };
 CHECK_SIZEOF(Weapon::Description, 0x30);
 
-/* The hooks of the gadgets WeaponDataStart and WeaponDataEnd call these two. InitializeTable
- * returns what fn_800690D8 returns; FinalizeTable makes every kind unavailable. */
-int InitializeTable();
+/* The hooks of the gadgets WeaponDataStart and WeaponDataEnd call these two. InitializeTable only
+ * asks for the weapons' group in the variable editor, which creates it where the game has an editor
+ * (GetVariableGroup, Game/WeaponUtility.h); FinalizeTable deletes it and makes every kind
+ * unavailable. */
+void InitializeTable();
 void FinalizeTable();
 
 /* Makes the kind available. Each weapon's load hook calls it. */

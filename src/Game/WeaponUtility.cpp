@@ -83,10 +83,10 @@ Bullet::BulletParam MakeBulletParam(const WeaponBase *weapon, const Matrix34 *ma
     return Bullet::BulletParam(weapon->GetOwner(), target, side, pos, dir, shooterVelocity);
 }
 
-} // namespace Weapon
+void DeleteVariableGroup() {}
 
-void fn_800690E0(void) {}
-
-int fn_800690D8(void) {
+Sonicteam::Gindows::Utility::VariableEditor::VariableGroup *GetVariableGroup() {
     return 0;
 }
+
+} // namespace Weapon

@@ -6,6 +6,16 @@
 #include "Game/fn_8040_vector_types.h"
 #include "boost/shared_ptr.hpp"
 
+namespace Sonicteam {
+namespace Gindows {
+namespace Utility {
+namespace VariableEditor {
+class VariableGroup;
+} // namespace VariableEditor
+} // namespace Utility
+} // namespace Gindows
+} // namespace Sonicteam
+
 namespace Weapon {
 
 class LockonTarget;
@@ -30,13 +40,14 @@ Bullet::BulletParam MakeBulletParam(const WeaponBase *weapon, const Matrix34 *ma
 Bullet::BulletParam MakeBulletParam(const WeaponBase *weapon, const Matrix34 *matrix,
                                     const boost::shared_ptr<LockonTarget> &target);
 
-} // namespace Weapon
+/* The weapons' group in the variable editor (Game/VariableEditor.h). The released game has no
+ * editor: GetVariableGroup returns null, and DeleteVariableGroup does nothing. In the E3 2005
+ * prototype (G9SJ8P) the first one looks for the group "Weapon" and creates it when it is missing
+ * (0x800844F4), the files of the weapons and bullets put their tuned values into it, and the second
+ * one deletes it (0x80084574). The names are inferred. */
+Sonicteam::Gindows::Utility::VariableEditor::VariableGroup *GetVariableGroup();
+void DeleteVariableGroup();
 
-extern "C" {
-/* Returns 0. Weapon::InitializeTable calls it. */
-int fn_800690D8(void);
-/* Empty. Weapon::FinalizeTable calls it. */
-void fn_800690E0(void);
-}
+} // namespace Weapon
 
 #endif
