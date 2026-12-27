@@ -77,7 +77,7 @@ class Meteors {
     /* 0x30 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
     /* 0x38 */ boost::shared_ptr<Target> m_object;
     /* 0x40 */ boost::shared_ptr<GadgetModelInfo> m_model;
-    /* 0x48 */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> m_target;
+    /* 0x48 */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> m_particleCtrl;
     /* 0x50 */ float m_timer;  /* counts the lifetime down while moving (inferred) */
     /* 0x54 */ float m_health; /* 1 at start; attacks subtract their damage (inferred) */
 };

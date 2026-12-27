@@ -105,14 +105,14 @@ class BASwitch : public Gadget {
      * fn_800740E4 returns can be locked, and the table is written only when the id has a record or
      * a free record is left (SetSwitchRecordOff, SetSwitchRecordOn). Both play sound 0x7939. */
     void Toggle();
-    /* Loads the three models, gives the base model's attack object the callback OnAttack when
-     * its weak pointer can be locked, creates a target object for each model that exists and
-     * calls PlayRefExternal(-1) on each target that exists (name inferred). */
+    /* Loads the three models, gives the base model's attack object the callback OnAttack when its
+     * weak pointer can be locked, creates a particle control for each model that exists and calls
+     * PlayRefExternal(-1) on each control that exists (name inferred). */
     void SetupModels();
     /* With 1 (switched off) shows the blue part and hides the red one, with 2 (switched on) the
-     * other way round, and passes the change to the targets of those parts (fn_80166B70 on the
-     * shown part's target, fn_80166C70 on the hidden part's); each call is made only when its model
-     * or target exists, and other values do nothing (name inferred). */
+     * other way round, and passes the change to the particle controls of those parts (Show for the
+     * shown part, Hide for the hidden one); each call is made only when its model or particle
+     * control exists, and other values do nothing (name inferred). */
     void ShowState(int state);
     /* The character info's command handler: command id 0x14 turns the switch over (Toggle) and
      * starts the recovery time and sets bit 0 of the flags, unless bit 0 is already set; unlike
@@ -125,7 +125,7 @@ class BASwitch : public Gadget {
     /* 0x30 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
     /* 0x38 */ boost::shared_ptr<GadgetModelInfo> m_models[3]; /* the base, "blue" and "red" */
     /* 0x50 */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl>
-        m_targets[3];                                        /* one for each model */
+        m_particleCtrls[3];                                  /* one for each model */
     /* 0x68 */ boost::shared_ptr<GiMissionTarget> m_object2; /* name inferred */
     /* 0x70 */ s32 m_state;          /* 0 until the first update after construction or a reset */
     /* 0x74 */ float m_recoveryTime; /* seconds left in which attacks are rejected */

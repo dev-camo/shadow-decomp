@@ -22,8 +22,8 @@
  * STATE_WAITING that finds the flag set (the same one, when a character test sets it) starts the
  * countdown (STATE_COUNTDOWN). When the countdown runs out, the gadget requests a CommonBomb at its
  * position (fn_801DD0BC) and finishes. A VacuumCommand in STATE_WAITING with the flag clear creates
- * a VacuumCityBombSmall, which keeps its own references to the model, m_object2 and the part target
- * when its allocation succeeds; the gadget then releases its references and finishes (see
+ * a VacuumCityBombSmall, which keeps its own references to the model, m_object2 and the particle
+ * control when its allocation succeeds; the gadget then releases its references and finishes (see
  * OnCommand). Behaviour, method, member and constant names are inferred. */
 class CityBombSmall : public Gadget {
   public:
@@ -39,20 +39,20 @@ class CityBombSmall : public Gadget {
      * FLAG_TRIGGERED when the length of the character info's position minus that one's
      * (Vector3::Length) is below m_range. Then it makes the same test with the character info
      * nearest to the position (PlayerManager::GetNearestPlayer), when that one locks to a non-null
-     * pointer. When FLAG_TRIGGERED is set (by these tests or by OnAttack), it passes 2 to the part
-     * target's PlayExternal, plays sound 0x7131 at the character info's position, enters
+     * pointer. When FLAG_TRIGGERED is set (by these tests or by OnAttack), it passes 2 to the
+     * particle control's PlayExternal, plays sound 0x7131 at the character info's position, enters
      * STATE_COUNTDOWN and clears the flag. STATE_COUNTDOWN: subtracts dt from m_countdown. When the
      * result is below 0, or 0 as IsNearZero judges it, it calls the model's Hide and
-     * DisableAllCollisionSettings and the part target's fn_80166F88, passes an effect parameter
-     * block for the character info (with the resource that ResourceManager::GetData looks up for
+     * DisableAllCollisionSettings and the particle control's Stop, passes an effect parameter block
+     * for the character info (with the resource that ResourceManager::GetData looks up for
      * RESOURCE_STAGE_GADGET under the name of the model's entry 1000, which
      * GadgetModelInfo::GetPartInfo finds and the code reads without a test; the lookup result is
      * null when the resource is absent and is not tested; and the y coordinate of the position) to
      * fn_8015D93C, passes the position, 1, 7 and 8 to fn_801DD0BC (a CommonBomb request), plays
      * sound 0x714C there, turns the switch of its com id on (SwitchManager::SetStateAndKeep),
      * releases m_object2, calls SetAdapter::DeactivateAndKeepState on its owner and sets Task flag
-     * 0x01. In every state it then advances the model by dt when the model is not null, and the
-     * part target when the part target is not null. */
+     * 0x01. In every state it then advances the model and the particle control by dt, each when it
+     * is not null. */
     virtual void UpdateBody(float dt);
     /* Rereads the owner (ReadOwner) and places the model (UpdateModelMatrix); when the model is not
      * null, it calls the model's UpdateMotion and DrawDebug. */
@@ -76,15 +76,16 @@ class CityBombSmall : public Gadget {
     void UpdateModelMatrix();
     /* The character info's command handler. Command 0x14 (a VacuumCommand), only in STATE_WAITING
      * with FLAG_TRIGGERED clear: creates a VacuumCityBombSmall with the command, the model,
-     * m_object2 and the part target at the character info's position and rotation (fn_802F46E4;
-     * when the task's allocation fails, no task retains the vacuum object, and the creator releases
-     * it, with its references, before it returns), releases the gadget's own references to the
-     * model, the part target and m_object2 and enters STATE_VACUUMED; calls AddCount(1, 0) on the
-     * mission that fn_800740E4 returns for 2, only when it locks to a non-null pointer; turns the
-     * switch of its com id on (SwitchManager::SetStateAndKeep); passes the character info that
-     * PlayerManager::GetPlayerByUser returns for 0, when it locks to a non-null pointer, to
-     * AddScore with SCORE_CITY_SMALL_BOMB_2; calls SetAdapter::DeactivateAndKeepState on its owner
-     * and sets Task flag 0x01. Every command is marked as received. */
+     * m_object2 and the particle control at the character info's position and rotation
+     * (fn_802F46E4; when the task's allocation fails, no task retains the vacuum object, and the
+     * creator releases it, with its references, before it returns), releases the gadget's own
+     * references to the model, the particle control and m_object2 and enters STATE_VACUUMED; calls
+     * AddCount(1, 0) on the mission that fn_800740E4 returns for 2, only when it locks to a
+     * non-null pointer; turns the switch of its com id on (SwitchManager::SetStateAndKeep); passes
+     * the character info that PlayerManager::GetPlayerByUser returns for 0, when it locks to a
+     * non-null pointer, to AddScore with SCORE_CITY_SMALL_BOMB_2; calls
+     * SetAdapter::DeactivateAndKeepState on its owner and sets Task flag 0x01. Every command is
+     * marked as received. */
     void OnCommand(CharCommand &command);
     /* The callback that the constructor passes to the attack object's fn_80096B64. Stores 5 in the
      * parameter's field_0x54; in STATE_WAITING it stores 1 there instead, subtracts the parameter's
@@ -98,8 +99,7 @@ class CityBombSmall : public Gadget {
 
     /* 0x30 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
     /* 0x38 */ boost::shared_ptr<GadgetModelInfo> m_model;
-    /* 0x40 */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl>
-        m_target;             /* the model's part target */
+    /* 0x40 */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> m_particleCtrl;
     /* 0x48 */ float m_range; /* the "Range (point)" parameter */
     /* 0x4C */ boost::shared_ptr<Target> m_object;
     /* Created by the constructor only when g_gameState.currentStage.stageIndex is 12. */
@@ -113,18 +113,18 @@ class CityBombSmall : public Gadget {
 CHECK_SIZEOF(CityBombSmall, 0x70);
 
 /* VacuumCityBombSmall (class name from RTTI, with VacuumObject as its only base): the
- * CITY_BOMB_SMALL gadget's model, second object and part target while a character pulls it in
+ * CITY_BOMB_SMALL gadget's model, second object and particle control while a character pulls it in
  * (inferred from the names). Behaviour and member names are inferred. */
 class VacuumCityBombSmall : public VacuumObject {
   public:
     VacuumCityBombSmall(VacuumCommand *command, const boost::shared_ptr<GadgetModelInfo> &model,
                         const boost::shared_ptr<GiMissionTarget> &object2,
-                        const boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> &target);
+                        const boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> &particleCtrl);
     virtual ~VacuumCityBombSmall();
     /* Advances the base object by dt. When the model is not null, places it at the object's
      * position (GetPosition) turned by its rotation (GetRotation: y, then x, then z) and advances
      * it by dt; when m_object2 is not null, passes it the object's position plus (0,
-     * s_object2Height, 0) (GiMissionTarget::SetPosition); when the part target is not null,
+     * s_object2Height, 0) (GiMissionTarget::SetPosition); when the particle control is not null,
      * advances it by dt. */
     virtual void Update(float dt);
     /* Empty, as VacuumObject's own implementation is; the vtable still points at this class's
@@ -133,7 +133,7 @@ class VacuumCityBombSmall : public VacuumObject {
 
     /* 0x08 */ boost::shared_ptr<GadgetModelInfo> m_model;
     /* 0x10 */ boost::shared_ptr<GiMissionTarget> m_object2;
-    /* 0x18 */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> m_target;
+    /* 0x18 */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> m_particleCtrl;
 };
 CHECK_SIZEOF(VacuumCityBombSmall, 0x20);
 

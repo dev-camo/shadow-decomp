@@ -37,16 +37,14 @@ class SetMagma : public Gadget {
     SetMagma(Task *parent, SetAdapter *owner);
     virtual ~SetMagma();
     /* Advances the model when the model pointer is non-null, then runs the state: STATE_START
-     * enters STATE_WAIT and, when the model pointer is non-null, creates the part target and calls
-     * fn_80169D00 for the model's parts (GadgetModelInfo::ForAllParts) with a weak pointer to it as
-     * the callback data: for each part, when the pointer locks, the callback passes the target and
-     * the part's clump to fn_80166FDC. Then passes -1 to the target's PlayRefExternal when there is
-     * one. STATE_WAIT enters STATE_MOVE once the switch of the com id is on. STATE_MOVE moves the
-     * gadget (UpdateMove), entering STATE_END once that reports the end height passed, and places
-     * the model. STATE_END does nothing. */
+     * enters STATE_WAIT and, when the model pointer is non-null, creates the particle control and
+     * adds the model's parts to it (GadgetModelInfo::ForAllParts with AddPartToParticleCtrl). Then
+     * passes -1 to its PlayRefExternal when there is one. STATE_WAIT enters STATE_MOVE once the
+     * switch of the com id is on. STATE_MOVE moves the gadget (UpdateMove), entering STATE_END once
+     * that reports the end height passed, and places the model. STATE_END does nothing. */
     virtual void UpdateBody(float dt);
     /* Rereads the owner (ReadOwner) and places the model (UpdateModelMatrix). When there is a model
-     * and the parameter "model" has changed, it releases the part target, calls the model's
+     * and the parameter "model" has changed, it releases the particle control, calls the model's
      * DisableAllCollisionSettings and DeleteAllModels and requests the new entry as the constructor
      * does. Then draws a debug line from the character info's position to the end of the
      * movement. */
@@ -74,7 +72,7 @@ class SetMagma : public Gadget {
 
     /* 0x30 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
     /* 0x38 */ boost::shared_ptr<GadgetModelInfo> m_model;
-    /* 0x40 */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> m_target;
+    /* 0x40 */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> m_particleCtrl;
     /* 0x48 */ SetMagmaParams m_params;
     /* 0x54 */ s32 m_comId;             /* the owner's com id (SetAdapter::GetComId) */
     /* 0x58 */ s32 m_modelEntry;        /* the value of "model" last passed to CreateModel */

@@ -148,8 +148,8 @@ void PowerDeviceCage::UpdateBody(float dt) {
     UpdateModelMatrix();
     m_model->Update(dt);
 
-    if (m_target.get() != 0) {
-        m_target->fn_8016761C(dt);
+    if (m_particleCtrl.get() != 0) {
+        m_particleCtrl->Update(dt);
     }
 }
 
@@ -174,7 +174,7 @@ void PowerDeviceCage::ExitState(int state) {
     switch (state) {
     case 1:
         m_model->ReleaseAllMotions();
-        m_target.reset();
+        m_particleCtrl.reset();
         m_state1Sound.Stop();
         break;
 
@@ -195,14 +195,14 @@ void PowerDeviceCage::EnterState(int state) {
         m_model->EnableMotionLoop(m_params.model);
         m_model->EnableMotionYMove();
         m_model->RequestMotion(m_params.model);
-        m_target = fn_80166AF4();
+        m_particleCtrl = CreateGadgetParticleCtrl();
 
         {
-            UnkWeakHolder_800CC6C8 weakTarget;
+            WeakGadgetParticleCtrl weakParticleCtrl;
 
-            weakTarget.ptr = m_target;
-            m_model->ForAllParts(fn_80169D00, &weakTarget);
-            m_target->PlayRefExternal(0);
+            weakParticleCtrl.ptr = m_particleCtrl;
+            m_model->ForAllParts(AddPartToParticleCtrl, &weakParticleCtrl);
+            m_particleCtrl->PlayRefExternal(0);
         }
 
         m_state1Sound = PlayLoopAt(0x733A, &m_charInfo->m_position, this);

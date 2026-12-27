@@ -123,7 +123,7 @@ class TObjEffCrash3DR : public Task {
     /* 0x40 */ RpHAnimHierarchy *m_hierarchy;
     /* 0x44 */ RpClump *m_clump;
     /* 0x48 */ u32 field_0x48;
-    /* 0x4C */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> m_target;
+    /* 0x4C */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> m_particleCtrl;
 };
 CHECK_SIZEOF(TObjEffCrash3DR, 0x58);
 

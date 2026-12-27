@@ -30,7 +30,7 @@ CHECK_SIZEOF(MonsterParams, 0x10);
  * speed otherwise. Each update that finds that character moves it along the path by a step made
  * from the length of its previous displacement: the step moves towards the target speed multiplied
  * by the current dt, by at most the acceleration (the deceleration when the step shrinks)
- * multiplied by dt squared. It passes its motion's events 0x5000 and 0x5001 to its target object
+ * multiplied by dt squared. It passes its motion's events 0x5000 and 0x5001 to its particle control
  * and the sound player. An attack of a player or NPC with bit 0x10 of the attack object's word at
  * 0x40 finishes it (behaviour inferred). Method names marked "(name inferred)" are not original;
  * all member names are inferred. */
@@ -72,7 +72,7 @@ class Monster : public Gadget {
      * gives the step along the path; 150 units at first. */
     /* 0x64 */ float m_leadDistance;
     /* 0x68 */ u8 m_started; /* cleared by START; set by the first update in state 1 */
-    /* 0x6C */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> m_target;
+    /* 0x6C */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> m_particleCtrl;
 };
 /* This layout uses 4 bytes of tail padding from Task's 8-byte alignment. */
 CHECK_SIZEOF(Monster, 0x78);

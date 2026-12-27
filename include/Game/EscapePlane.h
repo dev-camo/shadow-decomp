@@ -63,7 +63,7 @@ class SetEscapePlane : public PathObject {
      * destroyed. */
     virtual ~SetEscapePlane();
 
-    /* Advances both models and field_0x1C, when each pointer is not null, by dt and counts
+    /* Advances both models and m_particleCtrl, when each pointer is not null, by dt and counts
      * m_hitTimer down to no less than 0. Then it runs the state:
      * - STATE_START enters STATE_STAGE0.
      * - STATE_STAGE0 to STATE_STAGE3 call SetStage with 0 to 3 once m_health is below 600, 400 or
@@ -81,9 +81,10 @@ class SetEscapePlane : public PathObject {
      * object of that part still exists, sets its bytes at 0x54 and 0x55 to 0 and 1 and installs
      * OnAttack as its callback. Then it finds the frames, creates field_0x24
      * (GiMissionTarget::Create(MISSION_DARK, 1)) and passes it true (GiMissionTarget::SetVisible),
-     * places the models, resets the timers, the state, field_0x3C and the flags, and, when there
-     * is a first model, creates field_0x1C and passes it to the model's parts (fn_80169D00); when
-     * field_0x1C is not null it passes it -1 (PlayRefExternal). */
+     * places the models, resets the timers, the state, field_0x3C and the flags, and, when there is
+     * a first model, creates m_particleCtrl and passes it to the model's parts
+     * (AddPartToParticleCtrl); when m_particleCtrl is not null it passes it -1
+     * (PlayRefExternal). */
     virtual void Initialize();
     virtual void UnkSlot3();
     /* When there is a second model, passes it a matrix built from the identity, translated by
@@ -99,7 +100,7 @@ class SetEscapePlane : public PathObject {
     /* A weak pointer to the character info. */
     virtual boost::weak_ptr<CharInfo> GetCharInfo();
     virtual void UnkSlot7();
-    /* When field_0x1C is not null, passes it 0x4B, 0x32 or 0x19 (PlayRefExternal) when m_health is
+    /* When m_particleCtrl is not null, passes it 75, 50 or 25 (PlayRefExternal) when m_health is
      * below 200, 400 or 600, and nothing from 600 up. */
     virtual void UnkSlot8();
 
@@ -111,13 +112,13 @@ class SetEscapePlane : public PathObject {
      * above 0 the result becomes 1 and it plays the sound 0x7830 at the character info's position,
      * otherwise the result becomes 3. */
     void OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
-    /* Stage 0 releases field_0x1C, the frames and the targets, calls the first model's
+    /* Stage 0 releases m_particleCtrl, the frames and the targets, calls the first model's
      * DeleteAllModels and CreateModel(1, 0) (the pointer is not tested), finds the frames again,
-     * places the models and, when there is a first model, creates field_0x1C again. Each stage then
-     * passes its values to field_0x1C (fn_80166E20, PlayRefExternal, Play) when it is not null and
-     * plays the sound 0x7832 at the character info's position. Stages 0-2 also pass 2, 4 or 6 to
-     * field_0x1C's Play when field_0x1C is not null and field_0x3C is 1, 3 or 5. Every call,
-     * whatever the stage, sets FLAG_STAGE_SOUND. */
+     * places the models and, when there is a first model, creates m_particleCtrl again. Each stage
+     * then passes its values to m_particleCtrl (Deactivate, PlayRefExternal, Play) when it is not
+     * null and plays the sound 0x7832 at the character info's position. Stages 0-2 also pass 2, 4
+     * or 6 to m_particleCtrl's Play when m_particleCtrl is not null and field_0x3C is 1, 3 or 5.
+     * Every call, whatever the stage, sets FLAG_STAGE_SOUND. */
     void SetStage(int stage);
     /* Keeps the frames with the ids of s_frameIds of the first model (not tested for null) as
      * m_frames and replaces each target with a new one (fn_801E72DC(0x800)) whose range is
@@ -132,7 +133,7 @@ class SetEscapePlane : public PathObject {
     /* 0x0C */ boost::shared_ptr<GadgetModelInfo> m_model;
     /* Passed 2 by Initialize (CreateModel). */
     /* 0x14 */ boost::shared_ptr<GadgetModelInfo> field_0x14;
-    /* 0x1C */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> field_0x1C;
+    /* 0x1C */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> m_particleCtrl;
     /* From GiMissionTarget::Create(MISSION_DARK, 1). */
     /* 0x24 */ boost::shared_ptr<GiMissionTarget> field_0x24;
     /* 0x2C */ float m_health;   /* 800 at construction */

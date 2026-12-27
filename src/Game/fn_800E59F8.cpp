@@ -55,7 +55,7 @@ ArtWork::Ornament::Ornament(Task *parent, SetAdapter *owner, const char *fileNam
 }
 
 ArtWork::Ornament::~Ornament() {
-    m_target.reset();
+    m_particleCtrl.reset();
     m_sound.Stop();
 }
 
@@ -63,20 +63,20 @@ void ArtWork::Ornament::UpdateBody(float dt) {
     if (m_model.get() != 0) {
         m_model->Update(dt);
     }
-    if (m_target.get() != 0) {
-        m_target->fn_8016761C(dt);
+    if (m_particleCtrl.get() != 0) {
+        m_particleCtrl->Update(dt);
     }
     switch (m_state) {
     case 0: {
         m_state = 1;
         if (m_model.get() != 0) {
-            m_target = fn_80166AF4();
-            UnkWeakHolder_800CC6C8 target;
-            target.ptr = m_target;
-            m_model->ForAllParts(fn_80169D00, &target);
+            m_particleCtrl = CreateGadgetParticleCtrl();
+            WeakGadgetParticleCtrl weakParticleCtrl;
+            weakParticleCtrl.ptr = m_particleCtrl;
+            m_model->ForAllParts(AddPartToParticleCtrl, &weakParticleCtrl);
         }
-        if (m_target.get() != 0) {
-            m_target->PlayRefExternal(-1);
+        if (m_particleCtrl.get() != 0) {
+            m_particleCtrl->PlayRefExternal(-1);
         }
         const char *modelName = m_crashInfo->GetModelName();
         GadgetBuilder::SoundInfo *soundInfo = GadgetBuilder::FindSoundInfo(m_gadgetData, modelName);
@@ -120,7 +120,7 @@ void ArtWork::Ornament::ResetFromOwner(SetAdapter *owner) {
     fn_800E5B18();
     if (m_model.get() != 0) {
         if (m_params.model != previousModel) {
-            m_target.reset();
+            m_particleCtrl.reset();
             m_sound.Stop();
             m_model->DisableAllCollisionSettings();
             m_model->ReleaseAllMotions();

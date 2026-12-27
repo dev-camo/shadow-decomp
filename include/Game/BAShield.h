@@ -34,20 +34,20 @@ class BAShield : public Gadget {
     /* Places the model at the character info's position, turned about the y axis by the character
      * info's rotation (name inferred). */
     void UpdateModelMatrix();
-    /* Replaces the target object, if there is one, and calls Play on the new one; calls the model's
-     * DisableCollision and plays sound 0x793C (name inferred). */
+    /* Replaces the particle control, if there is one, and calls Play on the new one; calls the
+     * model's DisableCollision and plays sound 0x793C (name inferred). */
     void TurnOff();
-    /* Replaces the target object, if there is one, and calls PlayRefExternal on the new one; calls
-     * the model's EnableCollision and plays sound 0x793B (name inferred). */
+    /* Replaces the particle control, if there is one, and calls PlayRefExternal on the new one;
+     * calls the model's EnableCollision and plays sound 0x793B (name inferred). */
     void TurnOn();
-    /* Creates the target object and hands it to the model's parts (name inferred). */
-    void CreateTarget();
+    /* Creates the particle control and hands it to the model's parts (name inferred). */
+    void CreateParticleCtrl();
 
     static const char *s_name;
 
     /* 0x30 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
     /* 0x38 */ boost::shared_ptr<GadgetModelInfo> m_model;
-    /* 0x40 */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> m_target;
+    /* 0x40 */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> m_particleCtrl;
     /* 0x48 */ s32 m_state; /* 0 until the first update after construction or a reset (inferred) */
     /* 0x4C */ s32 m_type;  /* the parameter "type" */
     /* 0x50 */ s32 m_modelType; /* m_type when the model's parts were last set up (inferred) */

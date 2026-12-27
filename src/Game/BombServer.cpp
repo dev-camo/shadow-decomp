@@ -83,7 +83,7 @@ void BombServer::UpdateBody(float dt) {
             m_timer -= dt;
             if (m_timer < 0.0f) {
                 m_probe->UnkSlot20(0x10302, -1);
-                m_target->Play(1);
+                m_particleCtrl->Play(1);
                 AudioManager::Instance()->Play(0x764F, &m_charInfo->m_position, 0,
                                                SE_OPTION_POSITION);
                 m_timer = 1.0f;
@@ -123,8 +123,8 @@ void BombServer::UpdateBody(float dt) {
     }
 
     m_model->Update(dt);
-    if (m_target.get() != 0) {
-        m_target->fn_8016761C(dt);
+    if (m_particleCtrl.get() != 0) {
+        m_particleCtrl->Update(dt);
     }
 }
 
@@ -156,17 +156,17 @@ void BombServer::SetupModel() {
     m_model->CreateModel(m_params.type, 0);
     UpdateModelMatrix();
 
-    m_target = fn_80166AF4();
+    m_particleCtrl = CreateGadgetParticleCtrl();
 
     /* The holder is destroyed before the call to PlayExternal. */
     {
-        UnkWeakHolder_800CC6C8 weakTarget;
+        WeakGadgetParticleCtrl weakParticleCtrl;
 
-        weakTarget.ptr = m_target;
-        m_model->ForAllParts(fn_80169D00, &weakTarget);
+        weakParticleCtrl.ptr = m_particleCtrl;
+        m_model->ForAllParts(AddPartToParticleCtrl, &weakParticleCtrl);
     }
 
-    m_target->PlayExternal(2);
+    m_particleCtrl->PlayExternal(2);
 
     m_probe = WorldSingleton::Instance()->fn_800C7DEC(m_charInfo, s_probeRadius, 0x50100, 8, 0,
                                                       g_zeroVector);

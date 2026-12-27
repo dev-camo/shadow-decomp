@@ -65,7 +65,7 @@ class FootingBreak : public Gadget {
     /* 0x68 */ boost::shared_ptr<GadgetModelInfo> m_model2;
     /* 0x70 */ float m_alpha;  /* the last value of a SetTransparentCommand for m_model */
     /* 0x74 */ float m_alpha2; /* the same for m_model2 */
-    /* 0x78 */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> m_target;
+    /* 0x78 */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> m_particleCtrl;
     /* State 1 hovers until the com id's state becomes 1, 2 waits "WaitSec", 3 waits two seconds,
      * 4 moves the first part, then 5 (type 0) waits a second before 6, or 7 (type 1) hovers both
      * parts (inferred). */

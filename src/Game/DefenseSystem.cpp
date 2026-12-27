@@ -174,8 +174,8 @@ void DefenseSystem::UpdateBody(float dt) {
     UpdateModelMatrix();
     m_model->Update(dt);
 
-    if (m_target.get() != 0) {
-        m_target->fn_8016761C(dt);
+    if (m_particleCtrl.get() != 0) {
+        m_particleCtrl->Update(dt);
     }
 }
 
@@ -226,9 +226,9 @@ void DefenseSystem::UpdateModelMatrix() {
 void DefenseSystem::ChangeState(int previous, int next) {
     switch (previous) {
     case DefenseSystemSetState::STATE_INTACT:
-        if (m_target.get() != 0) {
-            m_target->fn_80166F88();
-            m_target.reset();
+        if (m_particleCtrl.get() != 0) {
+            m_particleCtrl->Stop();
+            m_particleCtrl.reset();
         }
         m_model->ReleaseAllMotions();
         m_model->DeleteAllModels();
@@ -236,9 +236,9 @@ void DefenseSystem::ChangeState(int previous, int next) {
         break;
 
     case DefenseSystemSetState::STATE_DAMAGED:
-        if (m_target.get() != 0) {
-            m_target->fn_80166F88();
-            m_target.reset();
+        if (m_particleCtrl.get() != 0) {
+            m_particleCtrl->Stop();
+            m_particleCtrl.reset();
         }
         m_model->DeleteAllModels();
         m_model->DisableAllCollisionSettings();
@@ -254,13 +254,13 @@ void DefenseSystem::ChangeState(int previous, int next) {
         m_model->RequestMotion(0);
         UpdateModelMatrix();
 
-        m_target = fn_80166AF4();
+        m_particleCtrl = CreateGadgetParticleCtrl();
         {
-            UnkWeakHolder_800CC6C8 weakTarget;
+            WeakGadgetParticleCtrl weakParticleCtrl;
 
-            weakTarget.ptr = m_target;
-            m_model->ForAllParts(fn_80169D00, &weakTarget);
-            m_target->PlayExternal(-1);
+            weakParticleCtrl.ptr = m_particleCtrl;
+            m_model->ForAllParts(AddPartToParticleCtrl, &weakParticleCtrl);
+            m_particleCtrl->PlayExternal(-1);
         }
 
         m_model->EnableCollisionSetting(0, m_charInfo);
@@ -277,13 +277,13 @@ void DefenseSystem::ChangeState(int previous, int next) {
         m_model->CreateModel(1, 0);
         UpdateModelMatrix();
 
-        m_target = fn_80166AF4();
+        m_particleCtrl = CreateGadgetParticleCtrl();
         {
-            UnkWeakHolder_800CC6C8 weakTarget;
+            WeakGadgetParticleCtrl weakParticleCtrl;
 
-            weakTarget.ptr = m_target;
-            m_model->ForAllParts(fn_80169D00, &weakTarget);
-            m_target->PlayExternal(-1);
+            weakParticleCtrl.ptr = m_particleCtrl;
+            m_model->ForAllParts(AddPartToParticleCtrl, &weakParticleCtrl);
+            m_particleCtrl->PlayExternal(-1);
         }
 
         m_model->EnableCollisionSetting(1, m_charInfo);

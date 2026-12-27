@@ -35,6 +35,11 @@ using SonicteamUSA::System::Collision::CollisionResultList;
 
 namespace Door {
 
+/* The numbers of the emitters in the door models (names inferred): the first two show whether the
+ * door can be opened, the other two play when it starts to close or open. No door model on the USA
+ * disc (GUPE8P) has EMITTER_CLOSE. */
+enum { EMITTER_UNLOCKED = 501, EMITTER_LOCKED = 502, EMITTER_CLOSE = 503, EMITTER_OPEN = 504 };
+
 const char *SetDoor::s_name = "SetDoor";
 
 SetDoor::SetDoor(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
@@ -77,8 +82,8 @@ void SetDoor::UpdateBody(float dt) {
     if (m_model.get() != 0) {
         m_model->Update(dt);
     }
-    if (m_target.get() != 0) {
-        m_target->fn_8016761C(dt);
+    if (m_particleCtrl.get() != 0) {
+        m_particleCtrl->Update(dt);
     }
 
     switch (m_state) {
@@ -89,21 +94,19 @@ void SetDoor::UpdateBody(float dt) {
             SetState(2);
         }
 
-        m_target.reset();
-        m_target = fn_80166AF4();
+        m_particleCtrl.reset();
+        m_particleCtrl = CreateGadgetParticleCtrl();
         {
-            UnkWeakHolder_800CC6C8 weakTarget;
+            WeakGadgetParticleCtrl weakParticleCtrl;
 
-            weakTarget.ptr = m_target;
-            m_model->ForAllParts(fn_80169D00, &weakTarget);
+            weakParticleCtrl.ptr = m_particleCtrl;
+            m_model->ForAllParts(AddPartToParticleCtrl, &weakParticleCtrl);
         }
-        if (m_target.get() != 0) {
-            /* 0x1F5-0x1F8 are entry selectors for PlayRefExternal and Play (meaning unknown;
-             * Fan compares a global with 0x1F5 as well). */
+        if (m_particleCtrl.get() != 0) {
             if (m_state == 1) {
-                m_target->PlayRefExternal(0x1F6);
+                m_particleCtrl->PlayRefExternal(EMITTER_LOCKED);
             } else {
-                m_target->PlayRefExternal(0x1F5);
+                m_particleCtrl->PlayRefExternal(EMITTER_UNLOCKED);
             }
         }
         break;
@@ -112,9 +115,9 @@ void SetDoor::UpdateBody(float dt) {
         if (SwitchManager::Instance()->GetState(m_comId) == 1) {
             SetState(4);
             PlayMotion(1);
-            m_target->fn_80166D14();
-            m_target->PlayRefExternal(0x1F5);
-            m_target->Play(0x1F8);
+            m_particleCtrl->Clear();
+            m_particleCtrl->PlayRefExternal(EMITTER_UNLOCKED);
+            m_particleCtrl->Play(EMITTER_OPEN);
         }
         break;
 
@@ -123,7 +126,7 @@ void SetDoor::UpdateBody(float dt) {
             SetState(5);
             PlayMotion(1);
             PlayStateSound(1);
-            m_target->Play(0x1F8);
+            m_particleCtrl->Play(EMITTER_OPEN);
         }
         break;
 
@@ -139,7 +142,7 @@ void SetDoor::UpdateBody(float dt) {
             SetState(6);
             PlayMotion(2);
             PlayStateSound(4);
-            m_target->Play(0x1F7);
+            m_particleCtrl->Play(EMITTER_CLOSE);
         }
         break;
 

@@ -70,15 +70,15 @@ class Rocket {
     /* Passes field_0x68 to fn_8034DB60 before the members are destroyed. */
     ~Rocket();
 
-    /* Clears FLAG_TOUCHED, advances the model and the target object when their pointers are
+    /* Clears FLAG_TOUCHED, advances the model and the particle control when their pointers are
      * non-null, runs the state and places the model (UpdateModelMatrix) in every state.
      * - STATE_IGNITION: sends the rider, when it still exists, a TouchHangCommand with the hang
      *   position and angles; then counts the timer down by dt and, once it is < 0 (a NaN timer
      *   never is), calls the model's DisableAllCollisionSettings (without testing the model
-     *   pointer), enters STATE_FLYING, creates the target object (fn_80166AF4), hands it to the
-     *   model's parts (fn_80169D00) and calls its PlayRefExternal(-1), passes field_0x68 to
-     *   fn_8034DB60 unless it has expired, stores fn_80169B4C(m_rider, 11) in field_0x68 and plays
-     *   sound 0x100A (AudioManager::Play).
+     *   pointer), enters STATE_FLYING, creates the particle control (CreateGadgetParticleCtrl),
+     *   hands it to the model's parts (AddPartToParticleCtrl) and calls its PlayRefExternal(-1),
+     *   passes field_0x68 to fn_8034DB60 unless it has expired, stores fn_80169B4C(m_rider, 11) in
+     *   field_0x68 and plays sound 0x100A (AudioManager::Play).
      * - STATE_FLYING: when Move returns true, passes field_0x68 to fn_8034DB60, enters
      *   STATE_ARRIVED with the timer at 5, places the model, calls CreateParachute with the rider
      *   and the hang position and angles (it creates a Parachute task when its allocation succeeds)
@@ -138,7 +138,7 @@ class Rocket {
     /* 0x08 */ boost::shared_ptr<GadgetModelInfo> m_model;
     /* 0x10 */ boost::weak_ptr<CharInfo> m_owner; /* the base's character info */
     /* 0x18 */ boost::weak_ptr<CharInfo> m_rider; /* set by OnCollision */
-    /* 0x20 */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> m_target;
+    /* 0x20 */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> m_particleCtrl;
     /* 0x28 */ Vector3 m_start; /* set by SetTransform */
     /* 0x34 */ Vector3 m_hangPosition;
     /* 0x40 */ UnkRotation3 m_hangAngles;

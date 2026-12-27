@@ -114,12 +114,12 @@ Meteors::Meteors(Task *task, const Vector3 &position, const UnkRotation3 &rotati
     material->SetColor(s_startColor);
     UpdateModelMatrix();
 
-    m_target = fn_80166AF4();
+    m_particleCtrl = CreateGadgetParticleCtrl();
     {
-        UnkWeakHolder_800CC6C8 weakTarget;
-        weakTarget.ptr = m_target;
-        m_model->ForAllParts(fn_80169D00, &weakTarget);
-        m_target->PlayRefExternal(-1);
+        WeakGadgetParticleCtrl weakParticleCtrl;
+        weakParticleCtrl.ptr = m_particleCtrl;
+        m_model->ForAllParts(AddPartToParticleCtrl, &weakParticleCtrl);
+        m_particleCtrl->PlayRefExternal(-1);
     }
 
     m_model->EnableCollisionSetting(0, m_charInfo);
@@ -210,8 +210,8 @@ void Meteors::Update(float dt) {
         m_charInfo->m_rotation.z += m_params.m_rotateSpeed.z * dt;
         UpdateModelMatrix();
         m_model->Update(dt);
-        if (m_target.get() != 0) {
-            m_target->fn_8016761C(dt);
+        if (m_particleCtrl.get() != 0) {
+            m_particleCtrl->Update(dt);
         }
     }
 
@@ -222,9 +222,9 @@ void Meteors::Update(float dt) {
 
     if (m_flags.Test(1)) {
         m_model->DisableCollisionSetting(0);
-        if (m_target.get() != 0) {
-            m_target->fn_80166F88();
-            m_target.reset();
+        if (m_particleCtrl.get() != 0) {
+            m_particleCtrl->Stop();
+            m_particleCtrl.reset();
         }
         m_model->Hide();
 

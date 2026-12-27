@@ -37,9 +37,10 @@ struct UnkFleetConfig_80522CC8 {
     /* 0x04 */ float field_0x4;   /* subtracted from z for the lock-on target and sound position */
     /* 0x08 */ u32 m_cannonCount; /* name inferred */
     /* 0x0C */ const int *m_baseFrames; /* frame id of each cannon in the fleet's model */
-    /* 0x10 */ const int *field_0x10;   /* per-cannon id passed to GadgetParticleCtrl */
-    /* 0x14 */ u8 field_0x14;           /* 1 for the battle fleet, 0 for the mother ship */
-    /* 0x18 */ int field_0x18;          /* 5 for the battle fleet, -2 for the mother ship */
+    /* The number of the emitter that starts when the cannon is destroyed (name inferred). */
+    /* 0x10 */ const int *m_cannonEmitters;
+    /* 0x14 */ u8 field_0x14;     /* 1 for the battle fleet, 0 for the mother ship */
+    /* 0x18 */ int field_0x18;    /* 5 for the battle fleet, -2 for the mother ship */
     /* 0x1C */ ScoreId m_scoreId; /* passed to AddScore when the fleet is destroyed (inferred) */
     /* 0x20 */ u16 m_soundId;     /* the fleet's sound, started when it activates (name inferred) */
     /* 0x22 */ u16 m_fireSoundId; /* played when a cannon fires (name inferred) */
@@ -80,7 +81,7 @@ class EggCannonBullet : public Task {
     /* 0x28 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
     /* 0x30 */ boost::shared_ptr<GadgetModelInfo> m_model;
     /* 0x38 */ boost::shared_ptr<Target> m_target;
-    /* 0x40 */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> m_modelTarget;
+    /* 0x40 */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> m_particleCtrl;
     /* 0x48 */ s32 m_state; /* 2 once the shell has hit something */
     /* 0x4C */ Vector3 m_targetPosition;
     /* 0x58 */ Vector3 m_direction;
@@ -114,9 +115,9 @@ class EggFleet {
     void fn_800CC130();
     /* Removes the cannon with the given index, running its destruction (fn_800CE6BC) first. */
     void fn_800CC260(u32 index);
-    /* Sets the fleet up for its FleetHolder kind: the battle fleet (kind 0) drops its model
-     * target and runs fn_800CCCF8; the mother ship gets a new GadgetParticleCtrl bound to its
-     * model and drops field_0x24. Both play the kind's motion on the model. */
+    /* Sets the fleet up for its FleetHolder kind: the battle fleet (kind 0) drops its particle
+     * control and runs fn_800CCCF8; the mother ship gets a new one for its model and drops
+     * field_0x24. Both play the kind's motion on the model. */
     void fn_800CC4C4();
     /* Moves the model, the lock-on target, the mission target and the sound to the character
      * info's position and rotation. */
@@ -154,7 +155,7 @@ class EggFleet {
     /* 0x08 */ SetAdapter *field_0x8;
     /* 0x0C */ boost::shared_ptr<GadgetCharInfo> field_0xC;
     /* 0x14 */ boost::shared_ptr<GadgetModelInfo> field_0x14;
-    /* 0x1C */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> field_0x1C;
+    /* 0x1C */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> m_particleCtrl;
     /* 0x24 */ boost::shared_ptr<Target> field_0x24;
     /* 0x2C */ boost::shared_ptr<GiMissionTarget> field_0x2C;
     /* 0x34 */ s32 field_0x34;

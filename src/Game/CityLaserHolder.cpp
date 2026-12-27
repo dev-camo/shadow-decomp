@@ -56,13 +56,13 @@ struct CityLaserParams {
 };
 CHECK_SIZEOF(CityLaserParams, 0xC);
 
-/* Two words per mode (names inferred): the mask that the laser passes to fn_801DD0BC for each
- * bomb, and whether state 3 creates an GadgetParticle::GadgetParticleCtrl object. */
+/* Two words per mode (names inferred): the mask that the laser passes to fn_801DD0BC for each bomb,
+ * and whether state 3 plays the model's particle effects. */
 struct CityLaserConfig {
     /* (name inferred): a bit mask that the CommonBomb task tests against the category of the
      * character that is hit */
     /* 0x0 */ s32 bombFlags;
-    /* 0x4 */ u8 hasTarget;
+    /* 0x4 */ u8 playsEffects;
 };
 CHECK_SIZEOF(CityLaserConfig, 0x8);
 
@@ -100,7 +100,7 @@ class CityLaser {
     /* 0x0C */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
     /* 0x14 */ boost::shared_ptr<GadgetModelInfo> m_model;
     /* 0x1C */ boost::shared_ptr<CharaColliBase> m_probe;
-    /* 0x24 */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> m_target;
+    /* 0x24 */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> m_particleCtrl;
     /* 0x2C */ std::vector<boost::weak_ptr<CharaColliBase> > m_hits;
     /* 0x38 */ float m_timer;
     /* 0x3C */ u8 m_comId; /* the owner's com id (SetAdapter::GetComId) */
@@ -260,8 +260,8 @@ void CityLaser::Update(float dt) {
     }
 
     m_model->Update(dt);
-    if (m_target.get() != 0) {
-        m_target->fn_8016761C(dt);
+    if (m_particleCtrl.get() != 0) {
+        m_particleCtrl->Update(dt);
     }
 }
 
@@ -276,17 +276,17 @@ void CityLaser::ReadOwner(SetAdapter *owner) {
 void CityLaser::SetState(int state) {
     switch (m_state) {
     case 2:
-        if (m_target.get() != 0) {
-            m_target->fn_80166F88();
-            m_target.reset();
+        if (m_particleCtrl.get() != 0) {
+            m_particleCtrl->Stop();
+            m_particleCtrl.reset();
         }
         m_model->ReleaseMotion(0);
         m_model->DeleteAllModels();
         break;
     case 3:
-        if (m_target.get() != 0) {
-            m_target->fn_80166F88();
-            m_target.reset();
+        if (m_particleCtrl.get() != 0) {
+            m_particleCtrl->Stop();
+            m_particleCtrl.reset();
         }
         m_model->ReleaseMotion(1);
         m_model->DeleteAllModels();
@@ -305,12 +305,12 @@ void CityLaser::SetState(int state) {
         m_model->RequestMotion(0);
         UpdateModelMatrix();
         {
-            m_target = fn_80166AF4();
+            m_particleCtrl = CreateGadgetParticleCtrl();
 
-            UnkWeakHolder_800CC6C8 weakTarget;
-            weakTarget.ptr = m_target;
-            m_model->ForAllParts(fn_80169D00, &weakTarget);
-            m_target->PlayRefExternal(-1);
+            WeakGadgetParticleCtrl weakParticleCtrl;
+            weakParticleCtrl.ptr = m_particleCtrl;
+            m_model->ForAllParts(AddPartToParticleCtrl, &weakParticleCtrl);
+            m_particleCtrl->PlayRefExternal(-1);
         }
         AudioManager::Instance()->Play(0x7131, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
         AudioManager::Instance()->Play(0x7132, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
@@ -330,13 +330,13 @@ void CityLaser::SetState(int state) {
         SwitchManager::Instance()->SetState(m_comId, 1);
         SpawnBomb(&m_charInfo->m_position);
         UpdateModelMatrix();
-        if (m_config->hasTarget) {
-            m_target = fn_80166AF4();
+        if (m_config->playsEffects) {
+            m_particleCtrl = CreateGadgetParticleCtrl();
 
-            UnkWeakHolder_800CC6C8 weakTarget;
-            weakTarget.ptr = m_target;
-            m_model->ForAllParts(fn_80169D00, &weakTarget);
-            m_target->PlayRefExternal(-1);
+            WeakGadgetParticleCtrl weakParticleCtrl;
+            weakParticleCtrl.ptr = m_particleCtrl;
+            m_model->ForAllParts(AddPartToParticleCtrl, &weakParticleCtrl);
+            m_particleCtrl->PlayRefExternal(-1);
         }
         UnkManager_80009548::Instance()->StartShake(0.3f, 1.24f, 10.0f, 0);
         AudioManager::Instance()->Play(0x7133, &m_charInfo->m_position, 0, SE_OPTION_POSITION);

@@ -197,7 +197,7 @@ class FireBall : public Task {
     /* 0x28 */ RpClump *m_clump;
     /* 0x2C */ FireBallParam_8014EDBC m_param;
     /* 0x48 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
-    /* 0x50 */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> m_target;
+    /* 0x50 */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> m_particleCtrl;
     /* 0x58 */ boost::shared_ptr<GadgetCharCollision> m_charCollision;
     /* 0 after construction, 1 flying, 2 to blast at the next update, 3 finished. */
     /* 0x60 */ s32 m_state;

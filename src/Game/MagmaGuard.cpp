@@ -61,8 +61,8 @@ void SetMagmaGuard::UpdateBody(float dt) {
     if (m_model.get() != 0) {
         m_model->Update(dt);
     }
-    if (m_target.get() != 0) {
-        m_target->fn_8016761C(dt);
+    if (m_particleCtrl.get() != 0) {
+        m_particleCtrl->Update(dt);
     }
 
     m_recoveryTime -= dt;
@@ -73,11 +73,11 @@ void SetMagmaGuard::UpdateBody(float dt) {
     switch (m_state) {
     case 0: {
         if (m_model.get() != 0) {
-            m_target = fn_80166AF4();
+            m_particleCtrl = CreateGadgetParticleCtrl();
 
-            UnkWeakHolder_800CC6C8 weakTarget;
-            weakTarget.ptr = m_target;
-            m_model->ForAllParts(fn_80169D00, &weakTarget);
+            WeakGadgetParticleCtrl weakParticleCtrl;
+            weakParticleCtrl.ptr = m_particleCtrl;
+            m_model->ForAllParts(AddPartToParticleCtrl, &weakParticleCtrl);
         }
 
         u32 ownerFlags;
@@ -87,10 +87,10 @@ void SetMagmaGuard::UpdateBody(float dt) {
             /* The owner keeps the mark that case 2 sets: start destroyed (inferred). */
             SwitchManager::Instance()->SetState(m_comId, 1);
             m_model->RequestMotion(0, 1);
-            if (m_target.get() != 0) {
-                m_target->PlayRefExternal(1);
-                m_target->PlayRefExternal(2);
-                m_target->PlayRefExternal(3);
+            if (m_particleCtrl.get() != 0) {
+                m_particleCtrl->PlayRefExternal(1);
+                m_particleCtrl->PlayRefExternal(2);
+                m_particleCtrl->PlayRefExternal(3);
             }
             m_state = 3;
             m_flags.Set(3);
@@ -192,17 +192,17 @@ void SetMagmaGuard::OnAttack(AttackCallbackParam &param) {
         /* The products are computed in single precision: the first is stored as 0x412CCCCC, one
          * unit below the nearest float to 10.8. */
         if (!m_flags.Test(0) && m_health <= s_fullHealth * 0.9f) {
-            m_target->PlayRefExternal(1);
+            m_particleCtrl->PlayRefExternal(1);
             m_flags.Set(0);
         }
         if (!m_flags.Test(1) && m_health <= s_fullHealth * 0.5f) {
-            m_target->fn_80166E20(1);
-            m_target->PlayRefExternal(2);
+            m_particleCtrl->Deactivate(1);
+            m_particleCtrl->PlayRefExternal(2);
             m_flags.Set(1);
         }
         if (!m_flags.Test(2) && m_health <= 0.0f) {
-            m_target->fn_80166E20(2);
-            m_target->PlayRefExternal(3);
+            m_particleCtrl->Deactivate(2);
+            m_particleCtrl->PlayRefExternal(3);
             m_flags.Set(2);
         }
     }

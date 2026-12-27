@@ -131,11 +131,11 @@ void SetEggBalloon::Update(float dt) {
     if (m_model.get() != 0) {
         m_model->Update(dt);
     }
-    if (field_0x14.get() != 0) {
-        field_0x14->fn_8016761C(dt);
+    if (m_damageParticleCtrl.get() != 0) {
+        m_damageParticleCtrl->Update(dt);
     }
-    if (field_0x1C.get() != 0) {
-        field_0x1C->fn_8016761C(dt);
+    if (m_particleCtrl.get() != 0) {
+        m_particleCtrl->Update(dt);
     }
 
     bool running = true;
@@ -162,14 +162,14 @@ void SetEggBalloon::Update(float dt) {
     switch (m_state) {
     case STATE_START:
         if (m_model.get() != 0) {
-            field_0x1C = fn_80166AF4();
+            m_particleCtrl = CreateGadgetParticleCtrl();
 
-            UnkWeakHolder_800CC6C8 weakTarget;
-            weakTarget.ptr = field_0x1C;
-            m_model->ForAllParts(fn_80169D00, &weakTarget);
+            WeakGadgetParticleCtrl weakParticleCtrl;
+            weakParticleCtrl.ptr = m_particleCtrl;
+            m_model->ForAllParts(AddPartToParticleCtrl, &weakParticleCtrl);
         }
-        if (field_0x1C.get() != 0) {
-            field_0x1C->PlayRefExternal(0x29A);
+        if (m_particleCtrl.get() != 0) {
+            m_particleCtrl->PlayRefExternal(666);
         }
         m_state = STATE_STAGE0;
         break;
@@ -286,21 +286,21 @@ void SetEggBalloon::UnkSlot7() {}
 
 void SetEggBalloon::UnkSlot8() {
     if (m_health < 100.0f) {
-        if (field_0x14.get() != 0) {
-            field_0x14->PlayRefExternal(0x4B);
+        if (m_damageParticleCtrl.get() != 0) {
+            m_damageParticleCtrl->PlayRefExternal(75);
         }
     } else if (m_health < 200.0f) {
-        if (field_0x14.get() != 0) {
-            field_0x14->PlayRefExternal(0x32);
+        if (m_damageParticleCtrl.get() != 0) {
+            m_damageParticleCtrl->PlayRefExternal(50);
         }
     } else if (m_health < 300.0f) {
-        if (field_0x14.get() != 0) {
-            field_0x14->PlayRefExternal(0x19);
+        if (m_damageParticleCtrl.get() != 0) {
+            m_damageParticleCtrl->PlayRefExternal(25);
         }
     }
 
-    if (field_0x1C.get() != 0) {
-        field_0x1C->PlayRefExternal(0x29A);
+    if (m_particleCtrl.get() != 0) {
+        m_particleCtrl->PlayRefExternal(666);
     }
 }
 
@@ -341,8 +341,8 @@ void SetEggBalloon::SetStage(int stage) {
     switch (stage) {
     case 0:
         ReleaseFrames();
-        field_0x14.reset();
-        field_0x1C.reset();
+        m_damageParticleCtrl.reset();
+        m_particleCtrl.reset();
 
         m_model->ReleaseAllMotions();
         m_model->DeleteAllModels();
@@ -355,49 +355,49 @@ void SetEggBalloon::SetStage(int stage) {
         UpdateModelMatrix();
 
         if (m_model.get() != 0) {
-            UnkWeakHolder_800CC6C8 weakTarget;
+            WeakGadgetParticleCtrl weakParticleCtrl;
 
-            field_0x14 = fn_80166AF4();
-            weakTarget.ptr = field_0x14;
-            m_model->ForAllParts(fn_80169D00, &weakTarget);
+            m_damageParticleCtrl = CreateGadgetParticleCtrl();
+            weakParticleCtrl.ptr = m_damageParticleCtrl;
+            m_model->ForAllParts(AddPartToParticleCtrl, &weakParticleCtrl);
 
-            field_0x1C = fn_80166AF4();
-            weakTarget.ptr = field_0x1C;
-            m_model->ForAllParts(fn_80169D00, &weakTarget);
+            m_particleCtrl = CreateGadgetParticleCtrl();
+            weakParticleCtrl.ptr = m_particleCtrl;
+            m_model->ForAllParts(AddPartToParticleCtrl, &weakParticleCtrl);
         }
 
-        if (field_0x14.get() != 0) {
-            field_0x14->Play(0x19);
-            field_0x14->PlayRefExternal(0x19);
+        if (m_damageParticleCtrl.get() != 0) {
+            m_damageParticleCtrl->Play(25);
+            m_damageParticleCtrl->PlayRefExternal(25);
         }
-        if (field_0x1C.get() != 0) {
-            field_0x1C->PlayRefExternal(0x29A);
+        if (m_particleCtrl.get() != 0) {
+            m_particleCtrl->PlayRefExternal(666);
         }
         AudioManager::Instance()->Play(0x7550, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
         break;
 
     case 1:
-        if (field_0x14.get() != 0) {
-            field_0x14->Play(0x19);
-            field_0x14->Play(0x32);
-            field_0x14->PlayRefExternal(0x32);
+        if (m_damageParticleCtrl.get() != 0) {
+            m_damageParticleCtrl->Play(25);
+            m_damageParticleCtrl->Play(50);
+            m_damageParticleCtrl->PlayRefExternal(50);
         }
         AudioManager::Instance()->Play(0x7550, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
         break;
 
     case 2:
-        if (field_0x14.get() != 0) {
-            field_0x14->Play(0x19);
-            field_0x14->Play(0x32);
-            field_0x14->Play(0x4B);
-            field_0x14->PlayRefExternal(0x4B);
+        if (m_damageParticleCtrl.get() != 0) {
+            m_damageParticleCtrl->Play(25);
+            m_damageParticleCtrl->Play(50);
+            m_damageParticleCtrl->Play(75);
+            m_damageParticleCtrl->PlayRefExternal(75);
         }
         AudioManager::Instance()->Play(0x7550, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
         break;
 
     case 3:
-        if (field_0x14.get() != 0) {
-            field_0x14->Play(0x64);
+        if (m_damageParticleCtrl.get() != 0) {
+            m_damageParticleCtrl->Play(100);
         }
         AudioManager::Instance()->Play(0x7550, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
         break;

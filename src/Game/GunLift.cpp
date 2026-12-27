@@ -136,21 +136,21 @@ void GunLift::fn_801B634C() {
         }
     }
 
-    m_liftTarget = fn_80166AF4();
+    m_liftParticleCtrl = CreateGadgetParticleCtrl();
     {
-        UnkWeakHolder_800CC6C8 holder;
-        holder.ptr = m_liftTarget;
-        m_liftModel->ForAllParts(fn_80169D00, &holder);
+        WeakGadgetParticleCtrl weakParticleCtrl;
+        weakParticleCtrl.ptr = m_liftParticleCtrl;
+        m_liftModel->ForAllParts(AddPartToParticleCtrl, &weakParticleCtrl);
     }
 
-    m_turretTarget = fn_80166AF4();
+    m_turretParticleCtrl = CreateGadgetParticleCtrl();
     {
-        UnkWeakHolder_800CC6C8 holder;
-        holder.ptr = m_turretTarget;
-        m_turretModel->ForAllParts(fn_80169D00, &holder);
+        WeakGadgetParticleCtrl weakParticleCtrl;
+        weakParticleCtrl.ptr = m_turretParticleCtrl;
+        m_turretModel->ForAllParts(AddPartToParticleCtrl, &weakParticleCtrl);
     }
 
-    m_liftTarget->PlayRefExternal(0x1F4);
+    m_liftParticleCtrl->PlayRefExternal(500);
 
     m_camera = fn_80009704(0, 0);
     m_camera->m_callback = CameraUpdateCallback(boost::bind(&GunLift::OnCameraUpdate, this, _1));
@@ -214,14 +214,14 @@ void GunLift::fn_801B62C4(const boost::weak_ptr<CharInfo> &character) {
     m_gunModel->RequestMotion(2, 1);
     m_liftFlags.Set(4);
 
-    m_gunTarget.reset();
-    m_gunTarget = fn_80166AF4();
+    m_gunParticleCtrl.reset();
+    m_gunParticleCtrl = CreateGadgetParticleCtrl();
     {
-        UnkWeakHolder_800CC6C8 holder;
-        holder.ptr = m_gunTarget;
-        m_gunModel->ForAllParts(fn_80169D00, &holder);
+        WeakGadgetParticleCtrl weakParticleCtrl;
+        weakParticleCtrl.ptr = m_gunParticleCtrl;
+        m_gunModel->ForAllParts(AddPartToParticleCtrl, &weakParticleCtrl);
     }
-    m_gunTarget->PlayRefExternal(0x1F6);
+    m_gunParticleCtrl->PlayRefExternal(502);
 
     m_effect = fn_8015D794(&m_position, 0xCC);
     AudioManager::Instance()->Play(0x7637, &m_gunInfo->m_position, 0, SE_OPTION_POSITION);
@@ -246,7 +246,7 @@ void GunLift::fn_801B6254() {
         }
     }
     m_effect.reset();
-    m_gunTarget.reset();
+    m_gunParticleCtrl.reset();
 
     m_gunModel->ReleaseMotion(2);
     m_liftFlags.Reset(4);
@@ -386,7 +386,7 @@ void GunLift::Update(float dt) {
 
             if (m_shotTimer < 0.0f) {
                 fn_80051C34(0x1C, params);
-                m_gunTarget->Play(0x1F7);
+                m_gunParticleCtrl->Play(503);
                 AudioManager::Instance()->Play(0x200B, &muzzle, 0, SE_OPTION_POSITION);
                 m_shotTimer = 0.0625f;
                 fn_8034DB60(m_shotObject);
@@ -398,10 +398,10 @@ void GunLift::Update(float dt) {
     m_liftModel->Update(dt);
     m_turretModel->Update(dt);
     m_gunModel->Update(dt);
-    m_liftTarget->fn_8016761C(dt);
-    m_turretTarget->fn_8016761C(dt);
-    if (m_gunTarget.get() != 0) {
-        m_gunTarget->fn_8016761C(dt);
+    m_liftParticleCtrl->Update(dt);
+    m_turretParticleCtrl->Update(dt);
+    if (m_gunParticleCtrl.get() != 0) {
+        m_gunParticleCtrl->Update(dt);
     }
 }
 
@@ -545,7 +545,7 @@ void GunLift::OnAttack(AttackCallbackParam &param) {
         if (character) {
             character->ReceiveCommand(new DamageCommand(1.0f, Vector3(0.0f, 1.0f, 0.0f), 4));
         }
-        m_turretTarget->Play(0x1F5);
+        m_turretParticleCtrl->Play(501);
     }
 }
 

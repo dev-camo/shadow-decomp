@@ -59,7 +59,7 @@ class ElecBomb : public Gadget {
      * (inferred). */
     /* 0x40 */ s32 m_state;
     /* 0x44 */ boost::shared_ptr<CharInfo> field_0x44; /* only constructed and destroyed here */
-    /* 0x4C */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> m_target;
+    /* 0x4C */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> m_particleCtrl;
     /* 0x54 */ boost::shared_ptr<GiMissionTarget> m_object;
     /* Unclassified storage in the original 0x60-byte allocation; no accesses are identified. */
     /* 0x5C */ u8 field_0x5C[4];

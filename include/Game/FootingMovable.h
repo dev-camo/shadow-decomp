@@ -113,18 +113,18 @@ class FootingMovable : public Gadget {
     FootingMovable(Task *parent, SetAdapter *owner);
     /* Stops m_sound. */
     virtual ~FootingMovable();
-    /* Advances the model and the target object by dt when they exist, runs the state, then the
+    /* Advances the model and the particle control by dt when they exist, runs the state, then the
      * sound update (UpdateSound). */
     virtual void UpdateBody(float dt);
     /* Rereads the owner; without a model it returns there. When the "model" parameter differs from
      * m_modelIndex, it clamps the parameter to the model's entry count (first to at least 0, then
      * to at most GetModelCount() - 1, so -1 when there are none) as the new m_modelIndex, releases
-     * the target object, calls the model's DisableAllCollisionSettings and DeleteAllModels, selects
-     * the entry and attaches the character info to its part as the constructor does, binds OnAttack
-     * to the part's attack object (GadgetModelInfo::CreateAttack) only when that still exists, and
-     * writes the clamped value back to the owner (SetAdapter::SetParams). Then it places the model,
-     * queues a debug line from the character info's position to that position plus (param0, param1,
-     * param2) and calls the model's DrawDebug. */
+     * the particle control, calls the model's DisableAllCollisionSettings and DeleteAllModels,
+     * selects the entry and attaches the character info to its part as the constructor does, binds
+     * OnAttack to the part's attack object (GadgetModelInfo::CreateAttack) only when that still
+     * exists, and writes the clamped value back to the owner (SetAdapter::SetParams). Then it
+     * places the model, queues a debug line from the character info's position to that position
+     * plus (param0, param1, param2) and calls the model's DrawDebug. */
     virtual void ResetFromOwner(SetAdapter *owner);
 
     /* Creates the gadget under task root 11 when its allocation succeeds. */
@@ -133,19 +133,19 @@ class FootingMovable : public Gadget {
     /* Copies the owner's position and rotation (converted to radians) into the character info, its
      * parameters into m_params only when their size is sizeof(FootingMovableParams), 0x28
      * (SetAdapter::GetParams), and its com id into m_comId (SetAdapter::GetComId). Clears m_angle,
-     * all flags and the target object, sets FLAG_DAMAGE_PAUSE by "pause damage" and picks the first
-     * state by "type" (STATE_WAIT_SWITCH for type 3 and values outside 0 to 6, and for types 0 and
-     * 6 when the com id is > 0). Keeps the position in m_start, sets m_angleOffset to 180 - 180 *
-     * "pos" and m_syncTime to 0. */
+     * all flags and the particle control, sets FLAG_DAMAGE_PAUSE by "pause damage" and picks the
+     * first state by "type" (STATE_WAIT_SWITCH for type 3 and values outside 0 to 6, and for types
+     * 0 and 6 when the com id is > 0). Keeps the position in m_start, sets m_angleOffset to 180 -
+     * 180 * "pos" and m_syncTime to 0. */
     void ReadOwner(SetAdapter *owner);
     /* When there is a model, places it at the character info's position, turned by its
      * rotation. */
     void UpdateModelMatrix();
-    /* When there is no target object but a model, attempts to create the target object (fn_80166AF4
-     * returns an empty pointer when its allocation fails) and passes a weak pointer to it, possibly
-     * empty, to the model's parts (GadgetModelInfo::ForAllParts with fn_80169D00); then calls the
-     * target object's PlayRefExternal(-1) when there is one. */
-    void SetupTarget();
+    /* When there is no particle control but a model, attempts to create one
+     * (CreateGadgetParticleCtrl returns an empty pointer when its allocation fails) and passes a
+     * weak pointer to it, possibly empty, to the model's parts (GadgetModelInfo::ForAllParts with
+     * AddPartToParticleCtrl); then calls its PlayRefExternal(-1) when there is one. */
+    void SetupParticleCtrl();
     /* The character info's command handler: a SetTransparentCommand (id 0x17) with m_enable set
      * passes m_alpha to the model's SetOpacity and, for up to 16 ranges of the selected model
      * entry's probe (when it still exists), keeps each UnkSlot10 word in m_probeFlags and stores it
@@ -207,7 +207,7 @@ class FootingMovable : public Gadget {
     /* 0x7C */ float m_angle;
     /* 0x80 */ float m_timer; /* the remaining pause, in seconds */
     /* 0x84 */ SonicteamUSA::System::PathCtrl m_path;
-    /* 0xDC */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> m_target;
+    /* 0xDC */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> m_particleCtrl;
     /* 0xE4 */ Vector3 m_start;      /* the position ReadOwner read */
     /* 0xF0 */ s32 m_comId;          /* the owner's com id (SetAdapter::GetComId) */
     /* 0xF4 */ int m_probeFlags[16]; /* the probe words that OnCommand keeps */

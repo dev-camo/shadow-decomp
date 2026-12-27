@@ -57,8 +57,8 @@ class Researcher : public Gadget {
     /* Copies the owner's position, rotation and parameters and clears m_timer (name inferred). */
     void ReadOwner(SetAdapter *owner);
     /* Sets up the model's entries for the type, passes the character info to the model together
-     * with the type, places the model, creates m_target and passes it to the model's part callback
-     * fn_80169D00 (name inferred). */
+     * with the type, places the model, creates m_particleCtrl and passes it to the model's part
+     * callback AddPartToParticleCtrl (name inferred). */
     void SetupModel();
     /* Places the model at the character info's position, turned by its y rotation, and the object
      * at 0x48 at that position (name inferred). */
@@ -70,7 +70,7 @@ class Researcher : public Gadget {
 
     /* 0x30 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
     /* 0x38 */ boost::shared_ptr<GadgetModelInfo> m_model;
-    /* 0x40 */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> m_target;
+    /* 0x40 */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> m_particleCtrl;
     /* 0x48 */ boost::shared_ptr<Target> m_object;
     /* 0x50 */ boost::shared_ptr<GiMissionTarget> m_object2;
     /* 0x58 */ ResearcherParams m_params;

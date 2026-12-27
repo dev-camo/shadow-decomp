@@ -106,7 +106,7 @@ void FootingMovable::UpdateNormalStart(float dt) {
     /* The start phase from "spd" (see the class comment). */
     m_angle = ModuloRounded(g_gameState.clock.stageFrameCount, m_params.spd);
     m_state = STATE_NORMAL;
-    SetupTarget();
+    SetupParticleCtrl();
 }
 
 void FootingMovable::UpdatePathStart(float dt) {
@@ -119,7 +119,7 @@ void FootingMovable::UpdatePathStart(float dt) {
         m_angle = ModuloRounded(g_gameState.clock.stageFrameCount, m_params.spd);
         m_state = STATE_PATH;
     }
-    SetupTarget();
+    SetupParticleCtrl();
 }
 
 void FootingMovable::UpdateLoopPathStart(float dt) {
@@ -133,7 +133,7 @@ void FootingMovable::UpdateLoopPathStart(float dt) {
         m_charInfo->m_rotation.z = 0.0f;
         UpdateModelMatrix();
     }
-    SetupTarget();
+    SetupParticleCtrl();
 }
 
 void FootingMovable::UpdateNormal(float dt) {
@@ -197,7 +197,7 @@ void FootingMovable::UpdateNormalSyncStart(float dt) {
     MoveNormalSync(m_syncTime);
     UpdateModelMatrix();
     m_state = STATE_NORMAL_SYNC;
-    SetupTarget();
+    SetupParticleCtrl();
 }
 
 void FootingMovable::UpdateNormalSync(float dt) {
@@ -215,7 +215,7 @@ void FootingMovable::UpdatePathSyncStart(float dt) {
         UpdateModelMatrix();
     }
     m_syncTime = g_gameState.clock.stageTime;
-    SetupTarget();
+    SetupParticleCtrl();
 }
 
 void FootingMovable::UpdatePathSync(float dt) {
@@ -238,7 +238,7 @@ void FootingMovable::UpdateNormalPauseStart(float dt) {
     UpdateModelMatrix();
     m_flags.Set(FLAG_TO_END);
     m_state = STATE_NORMAL_PAUSE;
-    SetupTarget();
+    SetupParticleCtrl();
 }
 
 void FootingMovable::UpdateNormalPause(float dt) {
@@ -274,8 +274,8 @@ void FootingMovable::UpdateBody(float dt) {
     if (m_model.get() != 0) {
         m_model->Update(dt);
     }
-    if (m_target.get() != 0) {
-        m_target->fn_8016761C(dt);
+    if (m_particleCtrl.get() != 0) {
+        m_particleCtrl->Update(dt);
     }
 
     switch (m_state) {
@@ -351,7 +351,7 @@ void FootingMovable::ResetFromOwner(SetAdapter *owner) {
             m_modelIndex = count - 1;
         }
 
-        m_target.reset();
+        m_particleCtrl.reset();
         m_model->DisableAllCollisionSettings();
         m_model->DeleteAllModels();
         m_model->CreateModel(m_modelIndex, 1);
@@ -387,7 +387,7 @@ void FootingMovable::ReadOwner(SetAdapter *owner) {
     m_angle = 0.0f;
     m_type = m_params.type;
     m_flags.Clear();
-    m_target.reset();
+    m_particleCtrl.reset();
 
     if (m_params.pauseDamage > 0.0f) {
         m_flags.Set(FLAG_DAMAGE_PAUSE);
@@ -576,17 +576,17 @@ void FootingMovable::OnCommand(CharCommand &command) {
     command.m_flags |= CharCommand::FLAG_RECEIVED;
 }
 
-void FootingMovable::SetupTarget() {
-    if (m_target.get() == 0 && m_model.get() != 0) {
-        m_target = fn_80166AF4();
+void FootingMovable::SetupParticleCtrl() {
+    if (m_particleCtrl.get() == 0 && m_model.get() != 0) {
+        m_particleCtrl = CreateGadgetParticleCtrl();
 
-        UnkWeakHolder_800CC6C8 weakTarget;
+        WeakGadgetParticleCtrl weakParticleCtrl;
 
-        weakTarget.ptr = m_target;
-        m_model->ForAllParts(fn_80169D00, &weakTarget);
+        weakParticleCtrl.ptr = m_particleCtrl;
+        m_model->ForAllParts(AddPartToParticleCtrl, &weakParticleCtrl);
     }
-    if (m_target.get() != 0) {
-        m_target->PlayRefExternal(-1);
+    if (m_particleCtrl.get() != 0) {
+        m_particleCtrl->PlayRefExternal(-1);
     }
 }
 

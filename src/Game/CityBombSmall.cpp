@@ -47,18 +47,18 @@ static const float s_object2FarDistance = MetersToUnits(40.0f);
 
 const char *CityBombSmall::s_name = "CityBombSmall";
 
-/* Creates a VacuumCityBombSmall from command, model, object2 and target, keeps it in a
- * shared_ptr<VacuumObject> (when the allocation fails, the pointer is empty and the calls below
- * are still made through it), passes position and rotation to its virtual SetPosition and
- * SetRotation and creates a VacuumObjectTask for it, which is constructed only when the task's own
- * allocation succeeds (behaviour inferred; the original name is unknown). The signature is
- * inferred: the bytes give six integer register arguments, but not the pointer or reference
- * spellings or the const qualifiers. */
+/* Creates a VacuumCityBombSmall from command, model, object2 and particleCtrl, keeps it in a
+ * shared_ptr<VacuumObject> (when the allocation fails, the pointer is empty and the calls below are
+ * still made through it), passes position and rotation to its virtual SetPosition and SetRotation
+ * and creates a VacuumObjectTask for it, which is constructed only when the task's own allocation
+ * succeeds (behaviour inferred; the original name is unknown). The signature is inferred: the bytes
+ * give six integer register arguments, but not the pointer or reference spellings or the const
+ * qualifiers. */
 static void fn_802F46E4(VacuumCommand *command, const Vector3 *position,
                         const UnkRotation3 *rotation,
                         const boost::shared_ptr<GadgetModelInfo> &model,
                         const boost::shared_ptr<GiMissionTarget> &object2,
-                        const boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> &target);
+                        const boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> &particleCtrl);
 
 CityBombSmall::CityBombSmall(Task *parent, SetAdapter *owner)
     : Gadget(parent, owner), m_range(0.0f), m_state(STATE_WAITING) {
@@ -89,14 +89,14 @@ CityBombSmall::CityBombSmall(Task *parent, SetAdapter *owner)
     }
     UpdateModelMatrix();
 
-    m_target = fn_80166AF4();
+    m_particleCtrl = CreateGadgetParticleCtrl();
     {
-        UnkWeakHolder_800CC6C8 weakTarget;
+        WeakGadgetParticleCtrl weakParticleCtrl;
 
-        weakTarget.ptr = m_target;
-        m_model->ForAllParts(fn_80169D00, &weakTarget);
+        weakParticleCtrl.ptr = m_particleCtrl;
+        m_model->ForAllParts(AddPartToParticleCtrl, &weakParticleCtrl);
     }
-    m_target->PlayRefExternal(1);
+    m_particleCtrl->PlayRefExternal(1);
 }
 
 CityBombSmall::~CityBombSmall() {}
@@ -163,7 +163,7 @@ void CityBombSmall::UpdateBody(float dt) {
         }
 
         if (m_stateFlags.Test(FLAG_TRIGGERED)) {
-            m_target->PlayExternal(2);
+            m_particleCtrl->PlayExternal(2);
             AudioManager::Instance()->Play(0x7131, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
             m_state = STATE_COUNTDOWN;
             m_stateFlags.Reset(FLAG_TRIGGERED);
@@ -175,7 +175,7 @@ void CityBombSmall::UpdateBody(float dt) {
         if (m_countdown < 0.0f || IsNearZero(m_countdown)) {
             m_model->Hide();
             m_model->DisableAllCollisionSettings();
-            m_target->fn_80166F88();
+            m_particleCtrl->Stop();
 
             UnkEffectParams_8015F0B8 parameters(m_charInfo, 0);
             GadgetBuilder::ModelPartInfo *partInfo = m_model->GetPartInfo(1000);
@@ -200,8 +200,8 @@ void CityBombSmall::UpdateBody(float dt) {
     if (m_model.get() != 0) {
         m_model->Update(dt);
     }
-    if (m_target.get() != 0) {
-        m_target->fn_8016761C(dt);
+    if (m_particleCtrl.get() != 0) {
+        m_particleCtrl->Update(dt);
     }
 }
 
@@ -251,9 +251,9 @@ void CityBombSmall::OnCommand(CharCommand &command) {
     case 0x14: /* VacuumCommand */
         if (m_state == STATE_WAITING && !m_stateFlags.Test(FLAG_TRIGGERED)) {
             fn_802F46E4(static_cast<VacuumCommand *>(&command), &m_charInfo->m_position,
-                        &m_charInfo->m_rotation, m_model, m_object2, m_target);
+                        &m_charInfo->m_rotation, m_model, m_object2, m_particleCtrl);
             m_model.reset();
-            m_target.reset();
+            m_particleCtrl.reset();
             m_object2.reset();
             m_state = STATE_VACUUMED;
 
@@ -307,9 +307,9 @@ void CityBombSmall::OnAttack(AttackCallbackParam &param) {
 VacuumCityBombSmall::VacuumCityBombSmall(
     VacuumCommand *command, const boost::shared_ptr<GadgetModelInfo> &model,
     const boost::shared_ptr<GiMissionTarget> &object2,
-    const boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> &target)
+    const boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> &particleCtrl)
     : VacuumObject(fn_80237EDC(command), command), m_model(model), m_object2(object2),
-      m_target(target) {}
+      m_particleCtrl(particleCtrl) {}
 
 VacuumCityBombSmall::~VacuumCityBombSmall() {}
 
@@ -335,8 +335,8 @@ void VacuumCityBombSmall::Update(float dt) {
         m_object2->SetPosition(abovePosition);
     }
 
-    if (m_target.get() != 0) {
-        m_target->fn_8016761C(dt);
+    if (m_particleCtrl.get() != 0) {
+        m_particleCtrl->Update(dt);
     }
 }
 
@@ -346,9 +346,9 @@ static void fn_802F46E4(VacuumCommand *command, const Vector3 *position,
                         const UnkRotation3 *rotation,
                         const boost::shared_ptr<GadgetModelInfo> &model,
                         const boost::shared_ptr<GiMissionTarget> &object2,
-                        const boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> &target) {
-    boost::shared_ptr<VacuumObject> vacuumObject =
-        boost::shared_ptr<VacuumObject>(new VacuumCityBombSmall(command, model, object2, target));
+                        const boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> &particleCtrl) {
+    boost::shared_ptr<VacuumObject> vacuumObject = boost::shared_ptr<VacuumObject>(
+        new VacuumCityBombSmall(command, model, object2, particleCtrl));
 
     vacuumObject->SetPosition(position);
     vacuumObject->SetRotation(rotation);

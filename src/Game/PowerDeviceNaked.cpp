@@ -66,7 +66,7 @@ class PowerDeviceNaked : public Gadget {
      * there is one, m_object2 above it (name inferred). */
     void UpdateModelMatrix();
     /* Gives each core part that GadgetModelInfo::GetMaterialState finds the colour of the damage
-     * level and passes the level's id to m_target when there is one (name inferred). */
+     * level and passes the level's id to m_particleCtrl when there is one (name inferred). */
     void ApplyDamageLevel();
     /* Enters state 0 (the core is intact and can be attacked) or state 1 (the core is broken)
      * (name inferred). */
@@ -84,7 +84,7 @@ class PowerDeviceNaked : public Gadget {
     /* 0x40 */ boost::shared_ptr<GiMissionTarget> m_object2;
     /* 0x48 */ boost::shared_ptr<GadgetModelInfo> m_model; /* the base */
     /* 0x50 */ boost::shared_ptr<GadgetModelInfo> m_coreModel;
-    /* 0x58 */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> m_target;
+    /* 0x58 */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> m_particleCtrl;
     /* 0x60 */ float m_flashTimer; /* seconds of blinking left after a hit */
     /* 0x64 */ s32 m_state;        /* 0 intact, 1 broken */
     /* Bit 0: the core has just been broken; bit 1: the core blinks after a hit; bit 2: the damage
@@ -96,8 +96,9 @@ class PowerDeviceNaked : public Gadget {
 };
 CHECK_SIZEOF(PowerDeviceNaked, 0x90);
 
-/* The ids that ApplyDamageLevel passes to m_target for each damage level (name inferred). */
-static const s32 s_levelTargetIds[4] = {0, 1, 2, 3};
+/* The numbers that ApplyDamageLevel passes to m_particleCtrl for each damage level (name
+ * inferred). */
+static const s32 s_levelEmitterNums[4] = {0, 1, 2, 3};
 
 /* The state that the owner remembers between the creations of the gadget (class name from RTTI,
  * derived from SetAdapterState; member names inferred): the core's health, 12 when full, and
@@ -260,8 +261,8 @@ void PowerDeviceNaked::UpdateBody(float dt) {
     m_model->Update(dt);
     m_coreModel->Update(dt);
 
-    if (m_target.get() != 0) {
-        m_target->fn_8016761C(dt);
+    if (m_particleCtrl.get() != 0) {
+        m_particleCtrl->Update(dt);
     }
 }
 
@@ -309,13 +310,13 @@ void PowerDeviceNaked::EnterState(int state) {
         m_object2->SetVisible(true);
         UpdateModelMatrix();
         m_sound = PlayLoopAt(0x7339, &m_charInfo->m_position, this);
-        m_target = fn_80166AF4();
+        m_particleCtrl = CreateGadgetParticleCtrl();
 
         {
-            UnkWeakHolder_800CC6C8 weakTarget;
+            WeakGadgetParticleCtrl weakParticleCtrl;
 
-            weakTarget.ptr = m_target;
-            m_coreModel->ForAllParts(fn_80169D00, &weakTarget);
+            weakParticleCtrl.ptr = m_particleCtrl;
+            m_coreModel->ForAllParts(AddPartToParticleCtrl, &weakParticleCtrl);
         }
 
         ApplyDamageLevel();
@@ -325,8 +326,8 @@ void PowerDeviceNaked::EnterState(int state) {
     case 1:
         m_coreModel->Hide();
 
-        if (m_target.get() != 0) {
-            m_target->fn_80166F88();
+        if (m_particleCtrl.get() != 0) {
+            m_particleCtrl->Stop();
         }
 
         m_coreModel->DisableAllCollisionSettings();
@@ -385,9 +386,9 @@ void PowerDeviceNaked::ApplyDamageLevel() {
         material->SetColor(s_part1Colors[level]);
     }
 
-    if (m_target.get() != 0) {
-        m_target->fn_80166F88();
-        m_target->PlayRefExternal(s_levelTargetIds[level]);
+    if (m_particleCtrl.get() != 0) {
+        m_particleCtrl->Stop();
+        m_particleCtrl->PlayRefExternal(s_levelEmitterNums[level]);
     }
 }
 

@@ -64,7 +64,7 @@ class FruitTask : public Gadget {
 
     /* 0x30 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
     /* 0x38 */ boost::shared_ptr<GadgetModelInfo> m_model;
-    /* 0x40 */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> m_target;
+    /* 0x40 */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> m_particleCtrl;
     /* STATE_RESET after construction or a reset, STATE_WAITING until an attack, STATE_HIT
      * after it and STATE_PART_2000 once part 2000 has been set up. */
     /* 0x48 */ s32 m_state;

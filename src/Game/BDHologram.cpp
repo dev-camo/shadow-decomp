@@ -2,10 +2,11 @@
  * the BDHOLOGRAM.BIN model at the owner's position. While the camera is farther from the gadget
  * than the parameter "distance" (compared on the ground plane), it requests a sound at the gadget
  * each frame (AudioManager::Play reuses the sound it finds for this gadget, if any); once the
- * camera is within that distance, it drops its target object (m_target), plays the voice that the
- * parameter "voice id" selects and another sound, and goes quiet (behaviour inferred). File name
- * inferred from the class. Method names marked "(name inferred)" are not original. Definitions are
- * in reverse address order (deferred inlining emits functions last-defined first). */
+ * camera is within that distance, it drops its particle control (m_particleCtrl), plays the voice
+ * that the parameter "voice id" selects and another sound, and goes quiet (behaviour inferred).
+ * File name inferred from the class. Method names marked "(name inferred)" are not original.
+ * Definitions are in reverse address order (deferred inlining emits functions last-defined
+ * first). */
 #include "Game/Gadget.h"
 #include "Game/GadgetCharInfo.h"
 #include "Game/GadgetModelInfo.h"
@@ -61,7 +62,7 @@ class BDHologram : public Gadget {
 
     /* 0x30 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
     /* 0x38 */ boost::shared_ptr<GadgetModelInfo> m_model;
-    /* 0x40 */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> m_target;
+    /* 0x40 */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> m_particleCtrl;
     /* 0x48 */ s32 m_state; /* 0 until the first update after construction or a reset (inferred) */
     /* 0x4C */ BDHologramParams m_params;
     /* 0x54 */ u32 field_0x54; /* in the allocation size (0x58); no code here touches it */
@@ -78,14 +79,14 @@ BDHologram::BDHologram(Task *parent, SetAdapter *owner)
     m_model = CreateGadgetModelInfo(RESOURCE_STAGE_GADGET, s_modelFile);
     m_model->CreateModel(0, 0);
     if (m_model.get() != 0) {
-        m_target = fn_80166AF4();
+        m_particleCtrl = CreateGadgetParticleCtrl();
 
-        UnkWeakHolder_800CC6C8 weakTarget;
-        weakTarget.ptr = m_target;
-        m_model->ForAllParts(fn_80169D00, &weakTarget);
+        WeakGadgetParticleCtrl weakParticleCtrl;
+        weakParticleCtrl.ptr = m_particleCtrl;
+        m_model->ForAllParts(AddPartToParticleCtrl, &weakParticleCtrl);
     }
-    if (m_target.get() != 0) {
-        m_target->PlayRefExternal(-1);
+    if (m_particleCtrl.get() != 0) {
+        m_particleCtrl->PlayRefExternal(-1);
     }
     UpdateModelMatrix();
 }
@@ -96,8 +97,8 @@ void BDHologram::UpdateBody(float dt) {
     if (m_model.get() != 0) {
         m_model->Update(dt);
     }
-    if (m_target.get() != 0) {
-        m_target->fn_8016761C(dt);
+    if (m_particleCtrl.get() != 0) {
+        m_particleCtrl->Update(dt);
     }
 
     /* States: 0 after construction or a reset, 1 while waiting for the camera to come within the
@@ -117,8 +118,8 @@ void BDHologram::UpdateBody(float dt) {
         const Vector3 &difference = point - self;
 
         if (difference.LengthSquared() < triggerDistanceSquared) {
-            if (m_target.get() != 0) {
-                m_target.reset();
+            if (m_particleCtrl.get() != 0) {
+                m_particleCtrl.reset();
             }
             m_state = 2;
 

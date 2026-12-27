@@ -9,7 +9,7 @@
  * - fn_80169BE4: position must be non-null, and the camera manager must have unit 0 (also unit 1
  *   when g_gameState.currentStage.isTwoPlayer is non-zero).
  * - fn_80169CD0: UnkManager_80074470::Instance() must return non-null.
- * - fn_80169D00, fn_80169E8C, fn_80169F5C: part must be non-null (as supplied by
+ * - AddPartToParticleCtrl, fn_80169E8C, fn_80169F5C: part must be non-null (as supplied by
  *   GadgetModelInfo::ForAllParts); fn_80169F5C also requires non-null userData.
  * - fn_80169EF0: model must be non-null, and matrix must be non-null whenever a matching part and
  *   frame with a non-null LTM are found. */
@@ -144,12 +144,12 @@ extern "C" GadgetModelPart *fn_80169E8C(GadgetModelPart *part, void *userData) {
     return part;
 }
 
-extern "C" GadgetModelPart *fn_80169D00(GadgetModelPart *part, void *userData) {
+GadgetModelPart *AddPartToParticleCtrl(GadgetModelPart *part, void *userData) {
     if (userData != 0) {
-        boost::weak_ptr<GadgetParticle::GadgetParticleCtrl> *weakTarget =
-            static_cast<boost::weak_ptr<GadgetParticle::GadgetParticleCtrl> *>(userData);
-        if (boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> target = weakTarget->lock()) {
-            target->fn_80166FDC(part->clump);
+        WeakGadgetParticleCtrl *weakParticleCtrl = static_cast<WeakGadgetParticleCtrl *>(userData);
+        if (boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> particleCtrl =
+                weakParticleCtrl->ptr.lock()) {
+            particleCtrl->AddClump(part->clump);
         }
     }
     return part;

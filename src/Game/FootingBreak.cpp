@@ -121,14 +121,14 @@ void FootingBreak::UpdateBody(float dt) {
         break;
 
     case 3:
-        if (m_target.get() == 0) {
-            m_target = fn_80166AF4();
+        if (m_particleCtrl.get() == 0) {
+            m_particleCtrl = CreateGadgetParticleCtrl();
 
-            UnkWeakHolder_800CC6C8 weakTarget;
+            WeakGadgetParticleCtrl weakParticleCtrl;
 
-            weakTarget.ptr = m_target;
-            m_model->ForAllParts(fn_80169D00, &weakTarget);
-            m_target->Play(-1);
+            weakParticleCtrl.ptr = m_particleCtrl;
+            m_model->ForAllParts(AddPartToParticleCtrl, &weakParticleCtrl);
+            m_particleCtrl->Play(-1);
         }
         m_timer += dt;
         if (m_timer >= 2.0f) {
@@ -140,14 +140,14 @@ void FootingBreak::UpdateBody(float dt) {
         break;
 
     case 4:
-        if (m_target.get() == 0) {
-            m_target = fn_80166AF4();
+        if (m_particleCtrl.get() == 0) {
+            m_particleCtrl = CreateGadgetParticleCtrl();
 
-            UnkWeakHolder_800CC6C8 weakTarget;
+            WeakGadgetParticleCtrl weakParticleCtrl;
 
-            weakTarget.ptr = m_target;
-            m_model2->ForAllParts(fn_80169D00, &weakTarget);
-            m_target->Play(-1);
+            weakParticleCtrl.ptr = m_particleCtrl;
+            m_model2->ForAllParts(AddPartToParticleCtrl, &weakParticleCtrl);
+            m_particleCtrl->Play(-1);
         }
         m_timer += dt;
         ApplyMove(&m_charInfo->m_position, &m_moveStart, &m_moveDelta, m_timer, m_params.moveSec);
@@ -200,8 +200,8 @@ void FootingBreak::UpdateBody(float dt) {
 
     UpdateModelMatrix();
     m_model->Update(dt);
-    if (m_target.get() != 0) {
-        m_target->fn_8016761C(dt);
+    if (m_particleCtrl.get() != 0) {
+        m_particleCtrl->Update(dt);
     }
 }
 
@@ -335,9 +335,9 @@ void FootingBreak::SetupModels(int previousState, int state) {
         m_model->ReleaseAllMotions();
         m_model->DisableAllCollisionSettings();
         m_model->DeleteAllModels();
-        if (m_target.get() != 0) {
-            m_target->fn_80166F88();
-            m_target.reset();
+        if (m_particleCtrl.get() != 0) {
+            m_particleCtrl->Stop();
+            m_particleCtrl.reset();
         }
         break;
 
@@ -350,9 +350,9 @@ void FootingBreak::SetupModels(int previousState, int state) {
         break;
 
     case 4:
-        if (m_target.get() != 0) {
-            m_target->fn_80166F88();
-            m_target.reset();
+        if (m_particleCtrl.get() != 0) {
+            m_particleCtrl->Stop();
+            m_particleCtrl.reset();
         }
         m_model->DisableAllCollisionSettings();
         m_model->DeleteAllModels();
@@ -388,7 +388,7 @@ void FootingBreak::SetupModels(int previousState, int state) {
         m_model->EnableCollisionSetting(0, m_charInfo, 0);
         m_model->EnableCollisionSetting(1, m_charInfo, 0);
         m_model->RequestMotion(0);
-        m_target.reset();
+        m_particleCtrl.reset();
         break;
 
     case 5:
@@ -408,7 +408,7 @@ void FootingBreak::SetupModels(int previousState, int state) {
         m_model->EnableCollisionSetting(3, m_charInfo);
         m_model2->CreateModel(2, 1);
         m_model2->EnableCollisionSetting(4, m_charInfo2);
-        m_target.reset();
+        m_particleCtrl.reset();
         break;
 
     case 7:

@@ -32,8 +32,8 @@ namespace ArtWork {
  * from the health. When the health is then <= 0 (a NaN health is not), the attack switches to state
  * 2 and passes the attack object's owner (its character info) to AddScore with
  * SCORE_STAGE_BREAK_OBJ when that owner still exists. The next UpdateBody then attempts the crash
- * effect (StartCrashEffect), drops the part target, stops the sound and attempts to switch to the
- * wreck model (ShowBrokenModel), or finishes (Gadget::Deactivate, Task flag 0x01) when there is
+ * effect (StartCrashEffect), drops the particle control, stops the sound and attempts to switch to
+ * the wreck model (ShowBrokenModel), or finishes (Gadget::Deactivate, Task flag 0x01) when there is
  * none (behaviour inferred). Method and member names and the parameters' pointer and reference
  * spellings are inferred. */
 class BreakableOrnament : public Gadget {
@@ -73,16 +73,16 @@ class BreakableOrnament : public Gadget {
      * the data has a motion with its name, starts it (GadgetModelInfo::RequestMotion), with the
      * wreck's collision following it, and enters state 3; otherwise enters state 4, with the
      * collision when the crash info names one. The results of CreateModel, EnableCollisionSetting
-     * and RequestMotion are ignored. Then creates a new part target for the parts of the model
-     * (fn_80166AF4, fn_80169D00), starts the loop of the sound with the wreck model's name when
-     * there is one and returns true (name inferred). */
+     * and RequestMotion are ignored. Then creates a new particle control for the parts of the model
+     * (CreateGadgetParticleCtrl, AddPartToParticleCtrl), starts the loop of the sound with the
+     * wreck model's name when there is one and returns true (name inferred). */
     bool ShowBrokenModel();
 
     static const char *s_name;
 
     /* 0x30 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
     /* 0x38 */ boost::shared_ptr<GadgetModelInfo> m_model;
-    /* 0x40 */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> m_target;
+    /* 0x40 */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> m_particleCtrl;
     /* 0x48 */ GadgetBuilder::GadgetData *m_gadgetData; /* the data of the model's file */
     /* 0x4C */ boost::shared_ptr<GadgetBuilder::CrashInfoCtrl> m_crashInfo;
     /* 0x54 */ s32 m_modelIndex; /* the "model" parameter */
@@ -100,10 +100,10 @@ class BreakableOrnament : public Gadget {
      * and state 1 reads it. Every ReadOwner (constructor and reset) sets or clears bit 1 from
      * FLAG_TYPE_SPECIFIC of the owner's initial flags (SetAdapter::GetInitialFlags) and bit 2 from
      * whether the owner's com id is above 0. While bit 2 is set, UpdateBody reads the switch of
-     * that id (SwitchManager): when it is on and the model is not hidden, it calls the model's Hide
-     * and, when there is a part target, its fn_80166C70; when it is off and the model is hidden,
-     * Show and (with a part target) fn_80166B70. The model pointer is not checked there. Bit 3 is
-     * set by IsFinished when Gadget::IsOutOfRange reports and cleared by ReadOwner. */
+     * that id (SwitchManager): when it is on and the model is not hidden, it hides the model and,
+     * when there is one, the particle control; when it is off and the model is hidden, it shows
+     * them. The model pointer is not checked there. Bit 3 is set by IsFinished when
+     * Gadget::IsOutOfRange reports and cleared by ReadOwner. */
     /* 0x80 */ UnkBitFlags_80014E04 m_stateFlags;
 };
 /* This layout uses 4 bytes of tail padding from Task's 8-byte alignment. */

@@ -44,7 +44,7 @@ class FallRoad : public Gadget {
     /* 0x54 */ Vector3 m_velocity;
     /* 0x60 */ boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> m_probe;
     /* 0x68 */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl>
-        m_target;                  /* created on landing */
+        m_particleCtrl;            /* created on landing */
     /* 0x70 */ float m_bounce;     /* the model's vertical offset after landing */
     /* 0x74 */ float m_prevBounce; /* m_bounce of the previous frame */
 };

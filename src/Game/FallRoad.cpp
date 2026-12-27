@@ -97,11 +97,11 @@ void FallRoad::UpdateBody(float dt) {
             m_state = 3;
             m_bounce = -5.0f;
 
-            m_target = fn_80166AF4();
-            UnkWeakHolder_800CC6C8 weakTarget;
-            weakTarget.ptr = m_target;
-            m_model->ForAllParts(fn_80169D00, &weakTarget);
-            m_target->Play(-1);
+            m_particleCtrl = CreateGadgetParticleCtrl();
+            WeakGadgetParticleCtrl weakParticleCtrl;
+            weakParticleCtrl.ptr = m_particleCtrl;
+            m_model->ForAllParts(AddPartToParticleCtrl, &weakParticleCtrl);
+            m_particleCtrl->Play(-1);
 
             UnkManager_80009548::Instance()->StartShake(0.35f, 2.2f, 10.0f, 0);
             AudioManager::Instance()->Play(0x7155, &m_charInfo->m_position, 0, SE_OPTION_POSITION);

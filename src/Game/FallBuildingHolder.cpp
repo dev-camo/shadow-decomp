@@ -61,8 +61,8 @@ struct FallBuildingConfig {
     /* 0x10 */ s32 field_0x10; /* a second such part, or -1 */
     /* 0x14 */ s32 field_0x14; /* a third such part, or -1 */
     /* 0x18 */ u8 field_0x18;  /* when set, an accepted hit also adds to the dark gauge and score */
-    /* 0x19 */ u8 hasTarget;   /* the fall creates an GadgetParticle::GadgetParticleCtrl when set */
-    /* 0x1C */ s32 fallSound;  /* played when the fall starts, or -1 */
+    /* 0x19 */ u8 playsEffects; /* when set, the fall plays the model's particle effects */
+    /* 0x1C */ s32 fallSound;   /* played when the fall starts, or -1 */
     /* Played when the fall motion ends while flag 1 is set (only state 1 sets it, for a building
      * that had fallen already), or -1. */
     /* 0x20 */ s32 endSound;
@@ -115,7 +115,7 @@ class FallBuilding {
     /* 0x10 */ UnkBitFlags_80014E04 m_flags;
     /* 0x14 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
     /* 0x1C */ boost::shared_ptr<GadgetModelInfo> m_model;
-    /* 0x24 */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> m_target;
+    /* 0x24 */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> m_particleCtrl;
     /* 0x2C */ u8 m_comId; /* the owner's com id (SetAdapter::GetComId) */
 };
 CHECK_SIZEOF(FallBuilding, 0x30);
@@ -276,13 +276,13 @@ void FallBuilding::Update(float dt) {
                 fn_8015D93C(&effect);
             }
 
-            if (m_config->hasTarget) {
-                m_target = fn_80166AF4();
+            if (m_config->playsEffects) {
+                m_particleCtrl = CreateGadgetParticleCtrl();
 
-                UnkWeakHolder_800CC6C8 weakTarget;
-                weakTarget.ptr = m_target;
-                m_model->ForAllParts(fn_80169D00, &weakTarget);
-                m_target->Play(-1);
+                WeakGadgetParticleCtrl weakParticleCtrl;
+                weakParticleCtrl.ptr = m_particleCtrl;
+                m_model->ForAllParts(AddPartToParticleCtrl, &weakParticleCtrl);
+                m_particleCtrl->Play(-1);
             }
 
             if (m_config->fallSound != -1) {
@@ -356,8 +356,8 @@ void FallBuilding::Update(float dt) {
     }
 
     m_model->Update(dt);
-    if (m_target.get() != 0) {
-        m_target->fn_8016761C(dt);
+    if (m_particleCtrl.get() != 0) {
+        m_particleCtrl->Update(dt);
     }
 }
 

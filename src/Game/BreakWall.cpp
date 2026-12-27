@@ -39,11 +39,12 @@ namespace BreakWall {
 
 const char *BreakWall::s_name = "BreakWall";
 
-/* The cracked model's part callback: creates a part target for the part's clump and calls its
+/* The cracked model's part callback: creates a particle control for the part's clump and calls its
  * Play with -1 (name inferred). */
 static GadgetModelPart *CrackedPartCallback(GadgetModelPart *part, void *userData) {
     if (part->clump != 0) {
-        boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> target = fn_8016690C(part->clump);
+        boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> target =
+            CreateGadgetParticleCtrl(part->clump);
 
         target->Play(-1);
     }
@@ -95,21 +96,21 @@ void BreakWall::UpdateBody(float dt) {
     if (m_model.get() != 0) {
         m_model->Update(dt);
     }
-    if (m_target.get() != 0) {
-        m_target->fn_8016761C(dt);
+    if (m_particleCtrl.get() != 0) {
+        m_particleCtrl->Update(dt);
     }
 
     switch (m_state) {
     case 0:
         if (m_model.get() != 0) {
-            m_target = fn_80166AF4();
+            m_particleCtrl = CreateGadgetParticleCtrl();
 
-            UnkWeakHolder_800CC6C8 weakTarget;
-            weakTarget.ptr = m_target;
-            m_model->ForAllParts(fn_80169D00, &weakTarget);
+            WeakGadgetParticleCtrl weakParticleCtrl;
+            weakParticleCtrl.ptr = m_particleCtrl;
+            m_model->ForAllParts(AddPartToParticleCtrl, &weakParticleCtrl);
         }
-        if (m_target.get() != 0) {
-            m_target->PlayRefExternal(-1);
+        if (m_particleCtrl.get() != 0) {
+            m_particleCtrl->PlayRefExternal(-1);
         }
         m_state = 1;
         break;
@@ -134,7 +135,7 @@ void BreakWall::ResetFromOwner(SetAdapter *owner) {
     }
 
     if (m_modelIndex != m_loadedModelIndex) {
-        m_target.reset();
+        m_particleCtrl.reset();
         m_model->DisableAllCollisionSettings();
         m_model->DeleteAllModels();
         m_crashInfo.reset();
@@ -263,7 +264,7 @@ void BreakWall::StartCrashEffect() {
 
 bool BreakWall::ShowBrokenModel() {
     if (m_crashInfo.get() != 0 && m_crashInfo->GetWreckModelName() != 0) {
-        m_target.reset();
+        m_particleCtrl.reset();
         m_model->DisableAllCollisionSettings();
         m_model->DeleteAllModels();
         m_model->CreateModel(m_crashInfo->GetWreckModelName(), 0);
@@ -283,7 +284,7 @@ bool BreakWall::ShowCrackedModel() {
         return false;
     }
 
-    m_target.reset();
+    m_particleCtrl.reset();
 
     bool cracked = false;
     char name[64];

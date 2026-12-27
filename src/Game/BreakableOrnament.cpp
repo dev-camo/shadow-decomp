@@ -99,8 +99,8 @@ void BreakableOrnament::UpdateBody(float dt) {
     if (m_model.get() != 0) {
         m_model->Update(dt);
     }
-    if (m_target.get() != 0) {
-        m_target->fn_8016761C(dt);
+    if (m_particleCtrl.get() != 0) {
+        m_particleCtrl->Update(dt);
     }
 
     if (m_stateFlags.Test(2)) {
@@ -110,14 +110,14 @@ void BreakableOrnament::UpdateBody(float dt) {
         if (SwitchManager::Instance()->GetState(comId) == 1) {
             if (!m_model->IsHidden()) {
                 m_model->Hide();
-                if (m_target.get() != 0) {
-                    m_target->fn_80166C70();
+                if (m_particleCtrl.get() != 0) {
+                    m_particleCtrl->Hide();
                 }
             }
         } else if (m_model->IsHidden()) {
             m_model->Show();
-            if (m_target.get() != 0) {
-                m_target->fn_80166B70();
+            if (m_particleCtrl.get() != 0) {
+                m_particleCtrl->Show();
             }
         }
     }
@@ -126,14 +126,14 @@ void BreakableOrnament::UpdateBody(float dt) {
     case 0: {
         m_state = 1;
         if (m_model.get() != 0) {
-            m_target = fn_80166AF4();
+            m_particleCtrl = CreateGadgetParticleCtrl();
 
-            UnkWeakHolder_800CC6C8 weakTarget;
-            weakTarget.ptr = m_target;
-            m_model->ForAllParts(fn_80169D00, &weakTarget);
+            WeakGadgetParticleCtrl weakParticleCtrl;
+            weakParticleCtrl.ptr = m_particleCtrl;
+            m_model->ForAllParts(AddPartToParticleCtrl, &weakParticleCtrl);
         }
-        if (m_target.get() != 0) {
-            m_target->PlayRefExternal(-1);
+        if (m_particleCtrl.get() != 0) {
+            m_particleCtrl->PlayRefExternal(-1);
         }
 
         GadgetBuilder::SoundInfo *soundInfo =
@@ -173,7 +173,7 @@ void BreakableOrnament::UpdateBody(float dt) {
 
     case 2:
         StartCrashEffect();
-        m_target.reset();
+        m_particleCtrl.reset();
         m_sound.Stop();
         if (!ShowBrokenModel()) {
             Deactivate();
@@ -233,7 +233,7 @@ void BreakableOrnament::ResetFromOwner(SetAdapter *owner) {
     }
 
     if (m_modelIndex != previousModelIndex) {
-        m_target.reset();
+        m_particleCtrl.reset();
         m_sound.Stop();
         m_model->DisableAllCollisionSettings();
         m_model->ReleaseAllMotions();
@@ -423,14 +423,14 @@ bool BreakableOrnament::ShowBrokenModel() {
         }
 
         if (m_model.get() != 0) {
-            m_target = fn_80166AF4();
+            m_particleCtrl = CreateGadgetParticleCtrl();
 
-            UnkWeakHolder_800CC6C8 weakTarget;
-            weakTarget.ptr = m_target;
-            m_model->ForAllParts(fn_80169D00, &weakTarget);
+            WeakGadgetParticleCtrl weakParticleCtrl;
+            weakParticleCtrl.ptr = m_particleCtrl;
+            m_model->ForAllParts(AddPartToParticleCtrl, &weakParticleCtrl);
         }
-        if (m_target.get() != 0) {
-            m_target->PlayRefExternal(-1);
+        if (m_particleCtrl.get() != 0) {
+            m_particleCtrl->PlayRefExternal(-1);
         }
 
         GadgetBuilder::SoundInfo *soundInfo =
