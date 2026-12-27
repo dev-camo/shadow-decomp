@@ -9,7 +9,7 @@
 #include "Game/PlayerManage.h"
 #include "Game/PlayerUtility.h"
 #include "Game/UnkActor_800740E4.h"
-#include "Game/UnkManager_80074470.h"
+#include "Game/StageActionManager.h"
 #include "Game/AudioManager.h"
 #include "Game/UnkPtrList_80028B30.h"
 #include "Game/CharaColliManager.h"
@@ -980,8 +980,8 @@ class EggMecaModeCtrlUnit_DEATH : public EggMecaCtrlUnit {
     }
 
     /* When a motion event payload is pending (EggMecaVarParam::m_motionAttribute), calls
-     * fn_8034DF48(8, -2) and clears it; once at the end of the motion, calls
-     * fn_80175EEC(StageAction::Goal, false). */
+     * fn_8034DF48(8, -2) and clears it; once at the end of the motion, requests
+     * StageAction::Goal. */
     virtual bool Update(float arg) {
         if (m_eggMecaParam->m_motionAttribute) {
             fn_8034DF48(8, -2);
@@ -989,14 +989,14 @@ class EggMecaModeCtrlUnit_DEATH : public EggMecaCtrlUnit {
         }
         if (!m_finished &&
             stMtnControlWorkFlag(m_eggMecaParam->field_0x3C, 0, 3, ST_MTN_FLAG_CTRL_READ)) {
-            UnkManager_80074470::Instance()->fn_80175EEC(StageAction::Goal, false);
+            StageActionManager::Instance()->ChangeEntry(StageAction::Goal, false);
             m_finished = true;
         }
         return false;
     }
 
     /* 0x0C */ boost::weak_ptr<Effect::System::EffectElement> m_effect;
-    /* 0x14 */ bool m_finished; /* set by Update after it calls fn_80175EEC (name inferred) */
+    /* 0x14 */ bool m_finished; /* set by Update after the request (name inferred) */
 };
 CHECK_SIZEOF(EggMecaModeCtrlUnit_DEATH, 0x28);
 

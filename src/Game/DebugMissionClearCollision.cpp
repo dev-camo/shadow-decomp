@@ -1,11 +1,11 @@
 /* DebugMissionClearCollision (class name from RTTI): the debug counterpart of
  * MissionClearCollision. Once the character info that PlayerManager::GetPlayerByUser returns for 0
  * comes within 10 units of it, it finishes: for the parameter "0:DK 1:NM 2:HR 3:BOSS" set to 3 it
- * passes StageAction::Goal to fn_80175EEC; otherwise, when fn_800740E4 returns a mission for the
- * type whose word at 0xC is not 1, it stores 1 in the mission's byte at 0x14 and calls fn_8016B2A4
- * on it. Until then it turns about its y axis by a quarter turn per unit of dt and queues its debug
- * shapes (behaviour inferred). File name inferred from the class. Definitions are in reverse
- * address order (deferred inlining emits functions last-defined first). */
+ * requests StageAction::Goal; otherwise, when fn_800740E4 returns a mission for the type whose word
+ * at 0xC is not 1, it stores 1 in the mission's byte at 0x14 and calls fn_8016B2A4 on it. Until
+ * then it turns about its y axis by a quarter turn per unit of dt and queues its debug shapes
+ * (behaviour inferred). File name inferred from the class. Definitions are in reverse address order
+ * (deferred inlining emits functions last-defined first). */
 #include "Game/DebugMissionClearCollision.h"
 #include "Game/AngleConversion.h"
 #include "Game/DebugDisp.h"
@@ -16,7 +16,7 @@
  * reproduces. */
 #include "Game/TNumEdit.h"
 #include "Game/UnkActor_800740E4.h"
-#include "Game/UnkManager_80074470.h"
+#include "Game/StageActionManager.h"
 #include "Game/Geometry.h"
 #include "Game/MissionManager.h"
 #include "Game/PlayerManager.h"
@@ -107,7 +107,7 @@ void DebugMissionClearCollision::UpdateBody(float dt) {
             u32 type = m_params.type;
 
             if (type == 3) {
-                UnkManager_80074470::Instance()->fn_80175EEC(StageAction::Goal, false);
+                StageActionManager::Instance()->ChangeEntry(StageAction::Goal, false);
                 m_owner->Deactivate();
                 Finish();
                 return;

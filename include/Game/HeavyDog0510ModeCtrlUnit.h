@@ -11,7 +11,7 @@
 #include "Game/SharedConstants.h"
 #include "Game/UnkActor_800740E4.h"
 #include "Game/GameState.h"
-#include "Game/UnkManager_80074470.h"
+#include "Game/StageActionManager.h"
 #include "Game/fn_80169BB0.h"
 #include "Game/Geometry.h"
 #include "Game/MotionControl.h"
@@ -353,14 +353,14 @@ class HeavyDog0510ModeCtrlUnit_DESTROY : public HeavyDog0510CtrlUnit {
 
             stMtnGetRange(m_heavyDog0510Param->field_0x3C, 0, &range);
             if (range.currentFrame > range.endFrame - 60.0f) {
-                UnkManager_80074470::Instance()->fn_80175EEC(StageAction::Goal, false);
+                StageActionManager::Instance()->ChangeEntry(StageAction::Goal, false);
                 m_goalRequested = true;
             }
         }
         return false;
     }
 
-    /* Cleared by the constructor; set when Update calls fn_80175EEC (name inferred). */
+    /* Cleared by the constructor; set when Update requests StageAction::Goal (name inferred). */
     /* 0x10 */ bool m_goalRequested;
 };
 CHECK_SIZEOF(HeavyDog0510ModeCtrlUnit_DESTROY, 0x24);

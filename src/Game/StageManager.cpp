@@ -64,7 +64,7 @@
 #include "Game/Singleton.h"
 #include "Game/UnkManager_80117578.h"
 #include "Game/TTextureChangeManager.h"
-#include "Game/UnkManager_80074470.h"
+#include "Game/StageActionManager.h"
 #include "Game/UnkManager_80109D64.h"
 #include "Game/SaveMessageManager.h"
 #include "Game/TMessageDisp.h"
@@ -107,7 +107,7 @@ StageManager::StageManager(s32 stageId, bool arg1)
     } else {
         NowLoading::Show(g_gameState.currentStage.GetStageId());
     }
-    UnkManager_80074470::Instance()->fn_80175F18();
+    StageActionManager::Instance()->Reset();
     allInitialize();
     Singleton<UnkManager_80044254, CreateStatic<UnkManager_80044254> >::Instance()->SetAlpha(1.0f);
 }
@@ -130,7 +130,7 @@ void StageManager::allFinalize() {
 }
 
 void StageManager::RequestExit() {
-    UnkManager_80074470 *actionManager = UnkManager_80074470::Instance();
+    StageActionManager *actionManager = StageActionManager::Instance();
     actionManager->m_endMode = StageBase::EndMode::Exit;
     TPauseManager::Instance()->Disable();
     m_exitRequested = 1;
@@ -149,7 +149,7 @@ StageBase::EndMode::Id StageManager::Update() {
         if (stageInitialize()) {
             field_0x08 = 2;
             TPauseManager::Instance()->Enable();
-            UnkManager_80074470::Instance()->fn_80175EEC(StageAction::Init, false);
+            StageActionManager::Instance()->ChangeEntry(StageAction::Init, false);
         } else {
             field_0x08 = 1;
         }
@@ -158,7 +158,7 @@ StageBase::EndMode::Id StageManager::Update() {
         if (fn_80177FC8()) {
             field_0x08 = 2;
             TPauseManager::Instance()->Enable();
-            UnkManager_80074470::Instance()->fn_80175EEC(StageAction::Init, false);
+            StageActionManager::Instance()->ChangeEntry(StageAction::Init, false);
         }
         break;
     case 2:
@@ -166,7 +166,7 @@ StageBase::EndMode::Id StageManager::Update() {
         break;
     case 3:
         stageFinalize();
-        return UnkManager_80074470::Instance()->m_endMode;
+        return StageActionManager::Instance()->m_endMode;
     }
     return StageBase::EndMode::Running;
 }
@@ -316,16 +316,16 @@ bool StageManager::stageFinalize() {
         delete s_stageArchive;
         s_stageArchive = 0;
     }
-    UnkManager_80074470::Instance()->fn_80174504();
+    StageActionManager::Instance()->Clear();
     return true;
 }
 
 /* During an early exit, request StageAction::End in the actions StageAction::Play to
  * StageAction::Goal and StageAction::TryAgain to StageAction::Result2P. */
 bool StageManager::fn_80177D88() {
-    UnkManager_80074470::Instance()->fn_80174544();
+    StageActionManager::Instance()->Update();
     if (m_exitRequested) {
-        switch (UnkManager_80074470::Instance()->field_0x8) {
+        switch (StageActionManager::Instance()->m_actionId) {
         case StageAction::Play:
         case StageAction::Event:
         case StageAction::Pause:
@@ -334,7 +334,7 @@ bool StageManager::fn_80177D88() {
         case StageAction::Show:
         case StageAction::Flashback:
         case StageAction::Result2P:
-            UnkManager_80074470::Instance()->fn_80175EEC(StageAction::End, false);
+            StageActionManager::Instance()->ChangeEntry(StageAction::End, false);
             break;
         }
     }

@@ -3,7 +3,7 @@
 #include "Game/StageAction.h"
 #include "Game/GameState.h"
 #include "Game/UnkManager_80044254.h"
-#include "Game/UnkManager_80074470.h"
+#include "Game/StageActionManager.h"
 #include "Game/StageStatus.h"
 #include "Game/UnkObject_800B74B4.h"
 #include "Game/PlayerManager.h"
@@ -11,8 +11,8 @@
 namespace StageAction {
 
 TimeupAction::TimeupAction() : m_state(0) {
-    UnkManager_80074470 *mgr = UnkManager_80074470::Instance();
-    mgr->field_0x14 = 1;
+    StageActionManager *mgr = StageActionManager::Instance();
+    mgr->m_isLocked = true;
     PlayerManager::Instance()->EndAwake();
     PlayerManager::Instance()->StopChaosControl();
     m_timer = 1;
@@ -20,11 +20,11 @@ TimeupAction::TimeupAction() : m_state(0) {
 
 TimeupAction::~TimeupAction() {}
 
-void TimeupAction::fn_8017458C() {
+void TimeupAction::Update() {
     const UnkRecord_80176C3C *record =
         UnkObject_800B74B4::Instance()->GetRecord(g_gameState.currentStage.stageIndex);
     if (record != 0 && (record->field_0x8 & 4) != 0) {
-        UnkManager_80074470::Instance()->fn_80175EEC(StageAction::Result2P, true);
+        StageActionManager::Instance()->ChangeEntry(StageAction::Result2P, true);
         return;
     }
 
@@ -41,9 +41,9 @@ void TimeupAction::fn_8017458C() {
     case 1:
         if (fn_80044E10() == UnkManager_80044254::STATE_COVERED) {
             if (StageStatus::Instance()->GetPlayer(0)->m_lives.m_count == 0) {
-                UnkManager_80074470::Instance()->fn_80175EEC(StageAction::TryAgain, true);
+                StageActionManager::Instance()->ChangeEntry(StageAction::TryAgain, true);
             } else {
-                UnkManager_80074470::Instance()->fn_80175EEC(StageAction::Restart, true);
+                StageActionManager::Instance()->ChangeEntry(StageAction::Restart, true);
             }
         }
         break;

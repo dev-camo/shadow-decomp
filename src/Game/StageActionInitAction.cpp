@@ -3,11 +3,11 @@
 #include "Game/StageAction.h"
 #include "Game/GameState.h"
 #include "Game/UnkManager_80044254.h"
-#include "Game/UnkManager_80074470.h"
+#include "Game/StageActionManager.h"
 #include "Game/UnkManager_80178678.h"
 #include <dolphin/types.h>
 
-/* Stage init state read by InitAction::fn_8017458C and set to 1 by fn_80176C84.cpp. */
+/* Stage init state read by InitAction::Update and set to 1 by fn_80176C84.cpp. */
 s32 lbl_805EFC20;
 
 namespace StageAction {
@@ -22,17 +22,17 @@ InitAction::InitAction() {
 
 InitAction::~InitAction() {}
 
-void InitAction::fn_8017458C() {
+void InitAction::Update() {
     switch (lbl_805EFC20) {
     case 0:
         break;
     case 1:
         if (g_gameState.currentStage.isTwoPlayer) {
-            UnkManager_80074470::Instance()->fn_80175EEC(StageAction::Show, true);
+            StageActionManager::Instance()->ChangeEntry(StageAction::Show, true);
         } else if (g_gameState.sequence.isFlashback) {
-            UnkManager_80074470::Instance()->fn_80175EEC(StageAction::Flashback, true);
+            StageActionManager::Instance()->ChangeEntry(StageAction::Flashback, true);
         } else {
-            UnkManager_80074470::Instance()->fn_80175EEC(StageAction::Play, true);
+            StageActionManager::Instance()->ChangeEntry(StageAction::Play, true);
             UnkManager_80178678::Instance()->StartEvent(EVENT_MOVIE_PRE_STAGE);
             UnkManagerSingleton_80044254::Instance()->SetAlpha(1.0f);
         }

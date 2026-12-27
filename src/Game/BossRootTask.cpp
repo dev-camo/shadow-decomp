@@ -6,7 +6,7 @@
 #include "Game/DebugMissionClearCollision.h"
 #include "Game/Gadget.h"
 #include "Game/GameState.h"
-#include "Game/UnkManager_80074470.h"
+#include "Game/StageActionManager.h"
 #include "Game/ResourceManager.h"
 #include "Game/Geometry.h"
 
@@ -36,7 +36,7 @@ BossRootTask::~BossRootTask() {
 void BossRootTask::Update(float dt) {
     if (!m_initialized) {
         if (ResourceManager::Instance()->GetLoadState(RESOURCE_BOSS) == Resource::LOAD_FINISHED &&
-            UnkManager_80074470::Instance()->field_0x8 == StageAction::Play) {
+            StageActionManager::Instance()->m_actionId == StageAction::Play) {
             Init();
             m_initialized = true;
         } else {

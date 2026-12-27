@@ -7,7 +7,7 @@
 #include "Game/CharInfo.h"
 #include "Game/DebugMissionClearCollision.h"
 #include "Game/GadgetCharInfo.h"
-#include "Game/UnkManager_80074470.h"
+#include "Game/StageActionManager.h"
 #include "Game/AudioManager.h"
 #include "Game/fn_80136B5C.h"
 #include "Game/TaskManager.h"
@@ -147,19 +147,9 @@ void ManagerTask::Release() {
 
 ManagerTask::~ManagerTask() {}
 
-/* Returns the result of the current stage action's second virtual function, or true when the
- * manager has no action. */
-static bool fn_8013D33C(UnkManager_80074470 *manager) {
-    if (manager->m_action != 0) {
-        return manager->m_action->fn_8013D37C();
-    }
-
-    return true;
-}
-
 void ManagerTask::Update(float dt) {
-    if (UnkManager_80074470::Instance()->field_0x8 != StageAction::Play &&
-        fn_8013D33C(UnkManager_80074470::Instance())) {
+    if (StageActionManager::Instance()->m_actionId != StageAction::Play &&
+        StageActionManager::Instance()->IsStageReset()) {
         if (s_table != 0) {
             s_table->Clear();
         }

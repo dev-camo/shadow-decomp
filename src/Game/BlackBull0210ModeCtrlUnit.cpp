@@ -12,7 +12,7 @@
 #include "Game/SharedConstants.h"
 #include "Game/UnkActor_800740E4.h"
 #include "Game/GameState.h"
-#include "Game/UnkManager_80074470.h"
+#include "Game/StageActionManager.h"
 #include "Game/SetControl.h"
 #include "Game/Geometry.h"
 #include "Game/MotionControl.h"
@@ -168,7 +168,8 @@ BlackBull0210ModeCtrlUnit_DEATH::~BlackBull0210ModeCtrlUnit_DEATH() {
 }
 
 /* When m_motionAttribute is set, creates the effect of the variables' launch info at the boss's
- * position on the ground. Once within 60 frames of the motion's end, calls fn_80175EEC once. */
+ * position on the ground. Once within 60 frames of the motion's end, requests StageAction::Goal,
+ * just once. */
 bool BlackBull0210ModeCtrlUnit_DEATH::Update(float arg) {
     if (m_blackBull0210Param->m_motionAttribute) {
         m_effect = Effect::PJS::EffectManagerPJS::Instance()->Create(
@@ -186,7 +187,7 @@ bool BlackBull0210ModeCtrlUnit_DEATH::Update(float arg) {
         MotionRange range;
         stMtnGetRange(m_blackBull0210Param->field_0x3C, 0, &range);
         if (range.currentFrame > range.endFrame - 60.0f) {
-            UnkManager_80074470::Instance()->fn_80175EEC(StageAction::Goal, false);
+            StageActionManager::Instance()->ChangeEntry(StageAction::Goal, false);
             m_goalRequested = 1;
         }
     }

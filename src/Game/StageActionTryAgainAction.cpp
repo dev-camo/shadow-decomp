@@ -5,7 +5,7 @@
 #include "Game/StageAction.h"
 #include "Game/UnkActor_800740E4.h"
 #include "Game/GameState.h"
-#include "Game/UnkManager_80074470.h"
+#include "Game/StageActionManager.h"
 #include "Game/SaveMessageManager.h"
 #include "Game/UnkObject_800B74B4.h"
 #include "Game/UnkObject_800BB74C.h"
@@ -17,12 +17,12 @@
 namespace StageAction {
 
 TryAgainAction::TryAgainAction() : m_state(0) {
-    UnkManager_80074470 *mgr = UnkManager_80074470::Instance();
-    mgr->field_0x14 = 1;
+    StageActionManager *mgr = StageActionManager::Instance();
+    mgr->m_isLocked = true;
     g_gameState.currentStage.SetStopped(true);
     g_gameState.frameTime.play.scale = 0.0f;
     UnkManager_80109D64::Instance()->Disable();
-    mgr = UnkManager_80074470::Instance();
+    mgr = StageActionManager::Instance();
     mgr->m_endMode = StageBase::EndMode::Exit;
     PlayerManager::Instance()->StopChaosControl();
 }
@@ -30,17 +30,17 @@ TryAgainAction::TryAgainAction() : m_state(0) {
 TryAgainAction::~TryAgainAction() {
     g_gameState.frameTime.play.scale = 1.0f;
     UnkManager_80109D64::Instance()->Enable();
-    UnkManager_80074470 *mgr = UnkManager_80074470::Instance();
-    mgr->field_0x14 = 0;
+    StageActionManager *mgr = StageActionManager::Instance();
+    mgr->m_isLocked = false;
     GiGameOver::Close();
 }
 
-void TryAgainAction::fn_8017458C() {
+void TryAgainAction::Update() {
     if (g_gameState.sequence.isHardMode) {
         UnkObject_800BB74C *save = UnkObject_800BB74C::Instance();
         save->field_0x0.field_0x30.progress.field_0x6C = 0;
-        UnkManager_80074470::Instance()->fn_80175EEC(StageAction::Save, true);
-        UnkManager_80074470 *mgr = UnkManager_80074470::Instance();
+        StageActionManager::Instance()->ChangeEntry(StageAction::Save, true);
+        StageActionManager *mgr = StageActionManager::Instance();
         mgr->m_endMode = StageBase::EndMode::Exit;
         return;
     }
@@ -100,24 +100,24 @@ void TryAgainAction::fn_8017458C() {
     case 2:
         if (!GiGameOver::IsBusy()) {
             if (record != 0 && (record->field_0x8 & 4) != 0) {
-                UnkManager_80074470::Instance()->fn_80175EEC(StageAction::End, true);
+                StageActionManager::Instance()->ChangeEntry(StageAction::End, true);
                 if (m_selection) {
-                    UnkManager_80074470 *mgr = UnkManager_80074470::Instance();
+                    StageActionManager *mgr = StageActionManager::Instance();
                     mgr->m_endMode = StageBase::EndMode::Clear;
                 } else {
-                    UnkManager_80074470 *mgr = UnkManager_80074470::Instance();
+                    StageActionManager *mgr = StageActionManager::Instance();
                     mgr->m_endMode = StageBase::EndMode::Exit;
                 }
             } else if (m_selection) {
-                UnkManager_80074470::Instance()->fn_80175EEC(StageAction::Restart, true);
+                StageActionManager::Instance()->ChangeEntry(StageAction::Restart, true);
             } else {
-                UnkManager_80074470::Instance()->fn_80175EEC(StageAction::End, true);
+                StageActionManager::Instance()->ChangeEntry(StageAction::End, true);
             }
             m_state = 3;
         }
         break;
     case 4:
-        UnkManager_80074470::Instance()->fn_80175EEC(StageAction::End, true);
+        StageActionManager::Instance()->ChangeEntry(StageAction::End, true);
         break;
     }
 }

@@ -9,7 +9,7 @@
 #include "Game/GameState.h"
 #include "Game/Render.h"
 #include "Game/UnkManager_80044254.h"
-#include "Game/UnkManager_80074470.h"
+#include "Game/StageActionManager.h"
 #include "Game/TCsdSystem.h"
 #include "Game/AudioManager.h"
 #include "boost/bind.hpp"
@@ -48,7 +48,7 @@ ShowAction::~ShowAction() {
     AudioManager::Instance()->PlayBGM("sng_stg0800.adx");
 }
 
-void ShowAction::fn_8017458C() {
+void ShowAction::Update() {
     RCPtr<CScene> scene;
     switch (m_state) {
     case 0: {
@@ -173,7 +173,7 @@ void ShowAction::fn_8017458C() {
         }
         break;
     case 4:
-        UnkManager_80074470::Instance()->fn_80175EEC(StageAction::Play, true);
+        StageActionManager::Instance()->ChangeEntry(StageAction::Play, true);
         break;
     }
     if (m_project != 0 && m_sceneStarted) {

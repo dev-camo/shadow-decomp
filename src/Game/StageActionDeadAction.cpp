@@ -3,25 +3,25 @@
 #include "Game/StageAction.h"
 #include "Game/GameState.h"
 #include "Game/UnkManager_80044254.h"
-#include "Game/UnkManager_80074470.h"
+#include "Game/StageActionManager.h"
 #include "Game/UnkObject_800B74B4.h"
 #include <dolphin/types.h>
 
 namespace StageAction {
 
 DeadAction::DeadAction() : m_state(0) {
-    UnkManager_80074470 *manager = UnkManager_80074470::Instance();
-    manager->field_0x14 = true;
+    StageActionManager *manager = StageActionManager::Instance();
+    manager->m_isLocked = true;
     m_timer = 30;
 }
 
 DeadAction::~DeadAction() {}
 
-void DeadAction::fn_8017458C() {
+void DeadAction::Update() {
     const UnkRecord_80176C3C *record =
         UnkObject_800B74B4::Instance()->GetRecord(g_gameState.currentStage.stageIndex);
     if (record != 0 && (record->field_0x8 & 4) != 0) {
-        UnkManager_80074470::Instance()->fn_80175EEC(StageAction::Result2P, true);
+        StageActionManager::Instance()->ChangeEntry(StageAction::Result2P, true);
         return;
     }
 
@@ -37,7 +37,7 @@ void DeadAction::fn_8017458C() {
         break;
     case 1:
         if (fn_80044E10() == UnkManager_80044254::STATE_COVERED) {
-            UnkManager_80074470::Instance()->fn_80175EEC(StageAction::Continue, true);
+            StageActionManager::Instance()->ChangeEntry(StageAction::Continue, true);
         }
         break;
     }

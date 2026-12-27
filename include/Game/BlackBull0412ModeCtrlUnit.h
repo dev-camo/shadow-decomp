@@ -189,7 +189,8 @@ class BlackBull0412ModeCtrlUnit_DEATH : public BlackBull0412CtrlUnit {
     /* Effect created when m_motionAttribute is set; the destructor requests its stop (name
      * inferred). */
     /* 0x10 */ boost::weak_ptr<Effect::System::EffectElement> m_effect;
-    /* Update sets it when calling fn_80175EEC, and skips the call while set (name inferred). */
+    /* Update sets it when it requests StageAction::Goal, and requests nothing while it is set (name
+     * inferred). */
     /* 0x18 */ u8 m_goalRequested;
 };
 CHECK_SIZEOF(BlackBull0412ModeCtrlUnit_DEATH, 0x2C);

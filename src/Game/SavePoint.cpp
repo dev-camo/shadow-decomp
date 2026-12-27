@@ -25,7 +25,7 @@
 #include "Game/GameState.h"
 #include "Game/GadgetCharCollision.h"
 #include "Game/MissionManager.h"
-#include "Game/UnkManager_80074470.h"
+#include "Game/StageActionManager.h"
 #include "Game/StageStatus.h"
 #include "Game/SwitchManager.h"
 #include "Game/SaveMessageManager.h"
@@ -306,7 +306,7 @@ void SavePoint::OnSelect(SavePointSelect::Args &args) {
 void SavePoint::OnCancel(SavePointSelect::Args &args) {
     m_state = 2;
 
-    if (UnkManager_80074470::Instance()->field_0x8 != StageAction::Goal) {
+    if (StageActionManager::Instance()->m_actionId != StageAction::Goal) {
         g_gameState.currentStage.SetStopped(false);
     }
 
@@ -333,7 +333,7 @@ bool SavePoint::CanSave() {
         return false;
     }
 
-    if (UnkManager_80074470::Instance()->field_0x8 == StageAction::Goal) {
+    if (StageActionManager::Instance()->m_actionId == StageAction::Goal) {
         return false;
     }
 

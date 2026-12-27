@@ -12,7 +12,7 @@
 #include "Game/PlayerCommands.h"
 #include "Game/UnkActor_800740E4.h"
 #include "Game/GameState.h"
-#include "Game/UnkManager_80074470.h"
+#include "Game/StageActionManager.h"
 #include "Game/PlayerUtility.h"
 #include "Game/fn_802285A0.h"
 #include "Game/Geometry.h"
@@ -82,7 +82,7 @@ SetCharacterTask::~SetCharacterTask() {
 }
 
 void SetCharacterTask::UpdateBody(float dt) {
-    if (UnkManager_80074470::Instance()->field_0x8 == StageAction::Play) {
+    if (StageActionManager::Instance()->m_actionId == StageAction::Play) {
         SetCharacter(m_owner);
         Finish();
     }

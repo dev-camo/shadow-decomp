@@ -13,7 +13,7 @@
 #include "Game/GameState.h"
 #include "Game/UnkManager_80044254.h"
 #include "Game/MissionManager.h"
-#include "Game/UnkManager_80074470.h"
+#include "Game/StageActionManager.h"
 #include "Game/StageStatus.h"
 #include "Game/UnkObject_800B74B4.h"
 #include "Game/SetManager.h"
@@ -30,20 +30,20 @@
 namespace StageAction {
 
 ContinueAction::ContinueAction() : m_state(0), m_timer(0) {
-    UnkManager_80074470 *mgr = UnkManager_80074470::Instance();
-    mgr->field_0x14 = 1;
+    StageActionManager *mgr = StageActionManager::Instance();
+    mgr->m_isLocked = true;
     fn_80173878(1.0f, 0, 1);
     g_gameState.currentStage.SetStopped(true);
     g_gameState.frameTime.play.scale = 0.0f;
 }
 
 ContinueAction::~ContinueAction() {
-    UnkManager_80074470 *mgr = UnkManager_80074470::Instance();
-    mgr->field_0x14 = 0;
+    StageActionManager *mgr = StageActionManager::Instance();
+    mgr->m_isLocked = false;
     g_gameState.frameTime.play.scale = 1.0f;
 }
 
-void ContinueAction::fn_8017458C() {
+void ContinueAction::Update() {
     switch (m_state) {
     case 0:
         if (fn_80044E10() == UnkManager_80044254::STATE_COVERED) {
@@ -73,7 +73,7 @@ void ContinueAction::fn_8017458C() {
         if (m_timer-- < 0) {
             if (StageStatus::Instance()->GetPlayer(0)->m_lives.m_count == 0) {
                 SetManager::Instance()->Continue();
-                UnkManager_80074470::Instance()->fn_80175EEC(StageAction::TryAgain, true);
+                StageActionManager::Instance()->ChangeEntry(StageAction::TryAgain, true);
             } else {
                 StageStatus::Instance()->Continue();
 #if defined(VERSION_GUPE8P)
@@ -97,7 +97,7 @@ void ContinueAction::fn_8017458C() {
         if (m_timer-- < 0) {
             SetManager::Instance()->Continue();
             new TStageInitalizeTask(TaskManager::Instance()->GetTaskRoot(TaskRoot::Scene), 2);
-            UnkManager_80074470::Instance()->fn_80175EEC(StageAction::Init, true);
+            StageActionManager::Instance()->ChangeEntry(StageAction::Init, true);
             EnemyManager::Instance()->Continue();
 #if !defined(VERSION_GUPE8P)
             MissionManager::Instance()->fn_8016DF7C();
@@ -115,7 +115,7 @@ void ContinueAction::fn_8017458C() {
     }
 }
 
-bool ContinueAction::fn_8013D37C() {
+bool ContinueAction::IsStageReset() {
     if (m_state == 2) {
         return true;
     }

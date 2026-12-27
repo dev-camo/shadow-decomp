@@ -13,9 +13,11 @@ class CycleTask;
 
 namespace StageAction {
 
-/* The numbers of the stage actions, as UnkManager_80074470 uses them. The North American Xbox
+/* The numbers of the stage actions, as StageActionManager uses them. The North American Xbox
  * release prints each requested one as "Change Entry -> %s" with the enumerator, for example
- * "StageAction :: Play" (0x16DB80, table at 0x5012A0). The name of the type is inferred. */
+ * "StageAction :: Play" (0x16DB80, table at 0x5012A0). It is an enumeration in the original too:
+ * the manager stores a request as a word in the GameCube releases (USA (GUPE8P) 0x80175F10) and as
+ * a single byte in the PS2 release (SLUS-21261, 0x2F84F4). The name of the type is inferred. */
 enum ActionId {
     None,
     Reset,
@@ -36,36 +38,36 @@ enum ActionId {
     End
 };
 
-/* StageAction::IAction (class name from RTTI): the only base of the StageAction classes. Its vtable
- * (USA (GUPE8P) 0x80543CDC) has two slots and no destructor. The first, 0x8017458C, does nothing;
- * every action class replaces it. The second, 0x8013D37C, returns false; ContinueAction and
- * RestartAction each replace it with a function that returns whether their word at 0x4 is 2. The
- * meaning of both is unknown. The destructor is implicit and therefore not virtual: the concrete
- * destructors (for example InitAction's, 0x80205D10) store only their own vtable, as this compiler
- * emits for a base without a declared destructor, while a declared protected ~IAction() {} adds a
- * store of IAction's vtable (measured). The boost deleters in Game/StageAction.cpp destroy actions
- * through their concrete classes. */
+/* StageAction::IAction (class name from RTTI): the base of the StageAction classes. Its vtable (USA
+ * (GUPE8P) 0x80543CDC) has the two functions and no destructor. The destructor is implicit and
+ * therefore not virtual: the concrete destructors (for example InitAction's, 0x80205D10) store only
+ * their own vtable, as this compiler emits for a base without a declared destructor, while a
+ * declared protected ~IAction() {} adds a store of IAction's vtable (measured). The boost deleters
+ * in Game/StageAction.cpp destroy actions through their concrete classes. */
 class IAction {
   public:
-    virtual void fn_8017458C() {}
-    virtual bool fn_8013D37C() {
+    /* Runs the action for one frame (name inferred). Every action has its own. */
+    virtual void Update() {}
+    /* Whether the action has already put the players back to the start of the stage or to the last
+     * save point (name inferred). Only RestartAction and ContinueAction do that and have their own
+     * function; the shooting game then clears its table (ShootingGame::ManagerTask). */
+    virtual bool IsStageReset() {
         return false;
     }
 };
 
-/* The action classes (class names from RTTI) that the manager's fn_80174590 creates. Their
+/* The action classes (class names from RTTI) that StageActionManager::ApplyRequest creates. Their
  * constructors, destructors and overrides are defined elsewhere; the destructors are not virtual
- * (the boost deleters call them directly). Every action's vtable replaces IAction's first function
- * with its own (USA addresses in the comments); ContinueAction and RestartAction also
- * replace the second. Sizes are the ones fn_80174590 allocates; the members are not recovered
- * here. As safeguards for these partial views, copying and assignment are private and undefined;
- * the original copy behaviour is not established. */
+ * (the boost deleters call them directly). The numbers in the comments are USA addresses. Sizes are
+ * the ones ApplyRequest allocates; the members are not recovered here. As safeguards for these
+ * partial views, copying and assignment are private and undefined; the original copy behaviour is
+ * not established. */
 class InitAction : public IAction {
   public:
     InitAction();
     ~InitAction();
 
-    virtual void fn_8017458C(); /* 0x80205C70 */
+    virtual void Update(); /* 0x80205C70 */
 
   private:
     InitAction(const InitAction &);
@@ -85,7 +87,7 @@ class PlayAction : public IAction {
      * flags governed setup. */
     ~PlayAction();
 
-    virtual void fn_8017458C(); /* 0x80205DDC */
+    virtual void Update(); /* 0x80205DDC */
 
   private:
     PlayAction(const PlayAction &);
@@ -106,7 +108,7 @@ class EventAction : public IAction {
      * unfreezes players and the message manager. */
     ~EventAction();
 
-    virtual void fn_8017458C(); /* 0x80204B20 */
+    virtual void Update(); /* 0x80204B20 */
 
     /* 0x4 */ u8 m_savedIsShown; /* name inferred; saved g_gameState.displayFlags.isShown[0] */
     /* 0x5 */ u8 field_0x5[0x8 - 0x5];
@@ -126,7 +128,7 @@ class PauseAction : public IAction {
      * sound manager). */
     ~PauseAction();
 
-    virtual void fn_8017458C(); /* 0x80209024 */
+    virtual void Update(); /* 0x80209024 */
 
   private:
     PauseAction(const PauseAction &);
@@ -148,10 +150,10 @@ class GoalAction : public IAction {
     ~GoalAction();
 
     /* Drives the 11-state goal sequence (0..10): white fade-out, goal event playback, result
-     * screen, optional post-stage event, save-data update (SaveResult), and next action request
-     * (10 or 16). Requires live sound manager, a live block manager, and a matching stage record
-     * from UnkObject_800B74B4::Instance()->FindRecord(-1). */
-    virtual void fn_8017458C(); /* 0x8020523C */
+     * screen, optional post-stage event, save-data update (SaveResult), and the request of the next
+     * action (StageAction::Save or StageAction::End). Requires live sound manager, a live block
+     * manager, and a matching stage record from UnkObject_800B74B4::Instance()->FindRecord(-1). */
+    virtual void Update(); /* 0x8020523C */
 
     /* Starts white fade-out (scale 3.0f), initializes m_state = 0 and m_timer = 60, selects
      * m_missionType (0..2) from completed missions (or the save data's lastEndMode when
@@ -201,9 +203,9 @@ class RestartAction : public IAction {
      * owners/missions/switches/enemies/renderer/players, calls the stage record's m_startOver if
      * non-null, sets the three time scales of g_gameState.frameTime to 1.0f, and calls
      * GameClock::ResetStageTime. */
-    virtual void fn_8017458C(); /* 0x80205F28 */
+    virtual void Update(); /* 0x80205F28 */
     /* Returns true when m_state == 2. */
-    virtual bool fn_8013D37C(); /* 0x80205F14 */
+    virtual bool IsStageReset(); /* 0x80205F14 */
 
     /* 0x4 */ s32 m_state; /* name inferred; 0=fade, 1=reset, 2=init */
     /* 0x8 */ s32 m_timer; /* name inferred; countdown ticks */
@@ -232,9 +234,9 @@ class ContinueAction : public IAction {
      * MissionManager::Instance()->fn_8016DF7C() on Japan/PAL)/renderer, calls the stage record's
      * m_resume if non-null, and sets character.scale and field_0x24 of g_gameState.frameTime to
      * 1.0f. */
-    virtual void fn_8017458C(); /* 0x802043AC */
+    virtual void Update(); /* 0x802043AC */
     /* Returns true when m_state == 2. */
-    virtual bool fn_8013D37C(); /* 0x80204398 */
+    virtual bool IsStageReset(); /* 0x80204398 */
 
     /* 0x4 */ s32 m_state; /* name inferred; 0=fade, 1=reset, 2=init */
     /* 0x8 */ s32 m_timer; /* name inferred; countdown ticks */
@@ -254,7 +256,7 @@ class DeadAction : public IAction {
      * and requests StageAction::Result2P when bit 2 of field_0x8 is set; otherwise counts down
      * m_timer from 30, starts a black fade (fn_80204874 + fn_80173878), and requests
      * StageAction::Continue once fn_80044E10() returns STATE_COVERED. */
-    virtual void fn_8017458C(); /* 0x80204794 */
+    virtual void Update(); /* 0x80204794 */
 
     /* 0x4 */ s32 m_state; /* name inferred; 0 = countdown, 1 = waiting for fade */
     /* 0x8 */ s32 m_timer; /* name inferred; initialized to 30 */
@@ -281,7 +283,7 @@ class SaveAction : public IAction {
      * the task tree to keep the borrowed m_saveTask and its cycle (m_cycle) alive until this action
      * finishes m_saveTask). In m_state != 0, polls SaveMessageManager::IsHidden (requires its inner
      * object to be live) before requesting StageAction::End. */
-    virtual void fn_8017458C(); /* 0x802E5C60 */
+    virtual void Update(); /* 0x802E5C60 */
 
     /* 0x4 */ SaveCycle::CycleTask *m_saveTask; /* name inferred; borrowed task pointer */
     /* 0x8 */ s32 m_state;                      /* name inferred; 0=saving, 1=finishing */
@@ -312,7 +314,7 @@ class TryAgainAction : public IAction {
      * enters state 1 whenever GiGameOver::Create() returns true, including when allocating the
      * GiGameOver task fails and leaves no instance (SetChoice/IsBusy/Confirm/Close all tolerate
      * that). */
-    virtual void fn_8017458C(); /* 0x802E5E0C */
+    virtual void Update(); /* 0x802E5E0C */
 
     /* 0x4 */ s32 m_state;      /* name inferred; 0=init, 1=menu, 2=closing, 3=done, 4=fallback */
     /* 0x8 */ bool m_selection; /* name inferred; true = retry, false = quit */
@@ -344,7 +346,7 @@ class FlashbackAction : public IAction {
      * queue, and returns to state 0. The selected entry must remain at the front of
      * g_stageSequenceArgs.m_flashbackQueue (no external Pop, Clear, or queue rebuild) between
      * state 0 and state 1 so m_entry still refers to the same entry when launched and popped. */
-    virtual void fn_8017458C(); /* 0x80353BF4 */
+    virtual void Update(); /* 0x80353BF4 */
 
     /* 0x4 */ s32 m_state;             /* name inferred; 0 = poll queue, 1 = wait to launch */
     /* 0x8 */ FlashbackEntry *m_entry; /* name inferred; borrowed pointer from m_flashbackQueue */
@@ -369,7 +371,7 @@ class TimeupAction : public IAction {
      * m_timer from 1, starts a black fade (fn_80204874 + fn_80173878), and once fn_80044E10()
      * returns STATE_COVERED requests StageAction::TryAgain when player 0 has no lives left and
      * StageAction::Restart otherwise. */
-    virtual void fn_8017458C(); /* 0x80351BDC */
+    virtual void Update(); /* 0x80351BDC */
 
     /* 0x4 */ s32 m_state; /* name inferred; 0 = countdown, 1 = waiting for fade */
     /* 0x8 */ s32 m_timer; /* name inferred; initialized to 1 */
@@ -396,7 +398,7 @@ class EndAction : public IAction {
      * InitManagerSingleton::Instance()->HasActive(2) returns true, TOneFileAsyncManager still has
      * tasks or g_oneFileLoadCount is nonzero. Otherwise counts down to zero, requests
      * StageAction::Reset and unlocks stage action requests. */
-    virtual void fn_8017458C(); /* 0x80204950 */
+    virtual void Update(); /* 0x80204950 */
 
     /* 0x4 */ u8 m_flag;   /* name inferred */
     /* 0x8 */ s32 m_timer; /* name inferred; initialized to 10 */

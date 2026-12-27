@@ -8,7 +8,7 @@
  *   unchecked); fn_801695B8's Watcher ctor stores new WatcherImpl() in m_impl without checking it.
  * - fn_80169BE4: position must be non-null, and the camera manager must have unit 0 (also unit 1
  *   when g_gameState.currentStage.isTwoPlayer is non-zero).
- * - fn_80169CD0: UnkManager_80074470::Instance() must return non-null.
+ * - fn_80169CD0: StageActionManager::Instance() must return non-null.
  * - AddPartToParticleCtrl, fn_80169E8C, fn_80169F5C: part must be non-null (as supplied by
  *   GadgetModelInfo::ForAllParts); fn_80169F5C also requires non-null userData.
  * - fn_80169EF0: model must be non-null, and matrix must be non-null whenever a matching part and
@@ -18,7 +18,7 @@
 #include "Game/UnkFrameSearch_80169E8C.h"
 #include "Game/GameState.h"
 #include "Game/UnkManager_80009548.h"
-#include "Game/UnkManager_80074470.h"
+#include "Game/StageActionManager.h"
 #include "Game/UnkObject_801695B8.h"
 #include "Game/fn_80169BB0.h"
 #include "Game/GadgetParticleCtrl.h"
@@ -156,7 +156,7 @@ GadgetModelPart *AddPartToParticleCtrl(GadgetModelPart *part, void *userData) {
 }
 
 extern "C" bool fn_80169CD0(void) {
-    if (UnkManager_80074470::Instance()->field_0x8 == StageAction::Event) {
+    if (StageActionManager::Instance()->m_actionId == StageAction::Event) {
         return true;
     }
     return false;

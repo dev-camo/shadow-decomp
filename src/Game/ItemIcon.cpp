@@ -9,7 +9,7 @@
 #include "Game/Render.h"
 #include "Game/ColorARGB.h"
 #include "Game/Task.h"
-#include "Game/UnkManager_80074470.h"
+#include "Game/StageActionManager.h"
 #include "Game/ResourceManager.h"
 #include "Game/UnkScreen_80272E94.h"
 #include "Game/UnkSingleton_8000DCC0.h"
@@ -113,7 +113,7 @@ Icon::~Icon() {}
  * row as soon as the timer goes below 0, so the alpha stays in 0..255). The vertices are shared by
  * all icons; their u and v are set once by the singleton's constructor. */
 void Icon::Draw(RednerDrawArgs &) {
-    if (UnkManager_80074470::Instance()->field_0x8 == StageAction::Pause) {
+    if (StageActionManager::Instance()->m_actionId == StageAction::Pause) {
         return;
     }
     int screen = fn_80271D8C(UnkSingleton_8000DCC0::Instance(), m_unit->m_player);
@@ -166,7 +166,7 @@ ManagerUnit::~ManagerUnit() {
  * or in any other action. Does nothing for an empty row. */
 void ManagerUnit::Update(float dt) {
     if (!m_icons.empty()) {
-        int action = UnkManager_80074470::Instance()->field_0x8;
+        StageAction::ActionId action = StageActionManager::Instance()->m_actionId;
         if (action != StageAction::Play && action != StageAction::Dead &&
             action != StageAction::Pause) {
             Clear();

@@ -7,7 +7,7 @@
 #include "Game/PlayerUtility.h"
 #include "Game/NowLoading.h"
 #include "Game/GameState.h"
-#include "Game/UnkManager_80074470.h"
+#include "Game/StageActionManager.h"
 #include "Game/StageStatus.h"
 /* Matching workaround: nothing in this file uses the next two headers. The first copies of the
  * instance pointers of UnkManager_80178678 and UnkObject_80208D4C (USA (GUPE8P) 0x805EF310 and
@@ -185,9 +185,9 @@ void TStageKeyNoInput::Update(float dt) {
             0.0f == UnkObjectSingleton_80051734::Instance()->GetElement(4).stick.y) {
             m_elapsed += dt;
             if (m_elapsed >= m_timeout) {
-                UnkManager_80074470 *manager = UnkManager_80074470::Instance();
+                StageActionManager *manager = StageActionManager::Instance();
                 manager->m_endMode = StageBase::EndMode::Exit;
-                UnkManager_80074470::Instance()->fn_80175EEC(StageAction::End, false);
+                StageActionManager::Instance()->ChangeEntry(StageAction::End, false);
                 Finish();
             }
         } else {

@@ -9,7 +9,7 @@
 #include "Game/GameState.h"
 #include "Game/MissionManager.h"
 #include "Game/UnkManager_80044254.h"
-#include "Game/UnkManager_80074470.h"
+#include "Game/StageActionManager.h"
 #include "Game/SaveMessageManager.h"
 #include "Game/StageStatus.h"
 #include "Game/UnkObject_80051734.h"
@@ -135,7 +135,7 @@ void TPauseManager::Update(float dt) {
         if (!IsButtonSetHeld(1, field_0x50)) {
             fn_801E2EDC();
             m_status.state = PAUSE_STATE_READY;
-            UnkManager_80074470::Instance()->fn_80175EEC(StageAction::Play, true);
+            StageActionManager::Instance()->ChangeEntry(StageAction::Play, true);
         }
         break;
     case PAUSE_STATE_DISABLED:
@@ -161,7 +161,7 @@ void TPauseManager::Update(float dt) {
         case 3:
             fn_801E2F28();
             fn_801E2EDC();
-            UnkManager_80074470::Instance()->fn_80175EEC(StageAction::Restart, true);
+            StageActionManager::Instance()->ChangeEntry(StageAction::Restart, true);
             m_status.state = PAUSE_STATE_READY;
             break;
         case 4:
@@ -228,8 +228,8 @@ void TPauseManager::Update(float dt) {
 }
 
 void TPauseManager::fn_801E3B40(u32 pad) {
-    if (UnkManager_80074470::Instance()->field_0x8 == StageAction::Play &&
-        UnkManager_80074470::Instance()->m_entry == StageAction::None &&
+    if (StageActionManager::Instance()->m_actionId == StageAction::Play &&
+        StageActionManager::Instance()->m_entry == StageAction::None &&
         fn_80044E10() == UnkManager_80044254::STATE_CLEAR &&
         m_status.state != PAUSE_STATE_DISABLED) {
         field_0x54 = UnkObjectSingleton_80051734::Instance()->m_userPads[1] == pad ? 1 : 0;
@@ -237,10 +237,10 @@ void TPauseManager::fn_801E3B40(u32 pad) {
 }
 
 int TPauseManager::fn_801E3A28() {
-    if (UnkManager_80074470::Instance()->field_0x8 != StageAction::Play) {
+    if (StageActionManager::Instance()->m_actionId != StageAction::Play) {
         return -1;
     }
-    if (UnkManager_80074470::Instance()->m_entry != StageAction::None) {
+    if (StageActionManager::Instance()->m_entry != StageAction::None) {
         return -1;
     }
     if (fn_80044E10() != UnkManager_80044254::STATE_CLEAR) {
@@ -276,7 +276,7 @@ int TPauseManager::fn_801E3A28() {
 int TPauseManager::fn_801E3404() {
     if (field_0x4D == 0 ||
         !Singleton<SaveMessageManager, CreateStatic<SaveMessageManager> >::Instance()->IsHidden() ||
-        UnkManager_80074470::Instance()->field_0x8 == StageAction::Save) {
+        StageActionManager::Instance()->m_actionId == StageAction::Save) {
         return 0;
     }
 
@@ -451,15 +451,15 @@ int TPauseManager::fn_801E333C() const {
     case 1:
         return 3;
     case 2: {
-        UnkManager_80074470 *stage = UnkManager_80074470::Instance();
+        StageActionManager *stage = StageActionManager::Instance();
         stage->m_endMode = StageBase::EndMode::Exit;
         if (g_gameState.sequence.isHardMode) {
             UnkObject_800BB74C *route = UnkObject_800BB74C::Instance();
             route->field_0x0.field_0x30.progress.field_0x70 =
                 StageStatus::Instance()->GetPlayer(0)->m_lives.m_count;
-            UnkManager_80074470::Instance()->fn_80175EEC(StageAction::Save, true);
+            StageActionManager::Instance()->ChangeEntry(StageAction::Save, true);
         } else {
-            UnkManager_80074470::Instance()->fn_80175EEC(StageAction::End, true);
+            StageActionManager::Instance()->ChangeEntry(StageAction::End, true);
         }
         return 4;
     }
@@ -495,7 +495,7 @@ int TPauseManager::fn_801E31E8() {
         Singleton<SaveMessageManager, CreateStatic<SaveMessageManager> >::Instance()->PollMessage(
             0x13, field_0x50, 0)) {
     case ANSWER_2:
-        UnkManager_80074470::Instance()->fn_80175EEC(StageAction::Restart, true);
+        StageActionManager::Instance()->ChangeEntry(StageAction::Restart, true);
         return 1;
     case ANSWER_1:
         return 2;
@@ -508,15 +508,15 @@ int TPauseManager::fn_801E3120() {
         Singleton<SaveMessageManager, CreateStatic<SaveMessageManager> >::Instance()->PollMessage(
             0x14, field_0x50, 0)) {
     case ANSWER_2: {
-        UnkManager_80074470 *stage = UnkManager_80074470::Instance();
+        StageActionManager *stage = StageActionManager::Instance();
         stage->m_endMode = StageBase::EndMode::Exit;
         if (g_gameState.sequence.isHardMode) {
             UnkObject_800BB74C *route = UnkObject_800BB74C::Instance();
             route->field_0x0.field_0x30.progress.field_0x70 =
                 StageStatus::Instance()->GetPlayer(0)->m_lives.m_count;
-            UnkManager_80074470::Instance()->fn_80175EEC(StageAction::Save, true);
+            StageActionManager::Instance()->ChangeEntry(StageAction::Save, true);
         } else {
-            UnkManager_80074470::Instance()->fn_80175EEC(StageAction::End, true);
+            StageActionManager::Instance()->ChangeEntry(StageAction::End, true);
         }
         return 1;
     }
@@ -575,7 +575,7 @@ void TPauseManager::fn_801E2F88() {
     field_0x40 = 0.2f;
     AudioManager::Instance()->PauseADX();
     field_0x4C = 1;
-    UnkManager_80074470::Instance()->fn_80175EEC(StageAction::Pause, true);
+    StageActionManager::Instance()->ChangeEntry(StageAction::Pause, true);
     g_gameState.currentStage.isDeathDisabled = true;
 }
 
@@ -600,7 +600,7 @@ void TPauseManager::fn_801E2E88() {
     m_status.state = PAUSE_STATE_SUSPENDED;
     m_request = REQUEST_PAUSE;
     g_gameState.currentStage.SetStopped(true);
-    UnkManager_80074470::Instance()->fn_80175EEC(StageAction::Pause, true);
+    StageActionManager::Instance()->ChangeEntry(StageAction::Pause, true);
 }
 
 void TPauseManager::fn_801E2E30() {
@@ -608,5 +608,5 @@ void TPauseManager::fn_801E2E30() {
     m_status.state = PAUSE_STATE_READY;
     m_request = REQUEST_RESUME;
     g_gameState.currentStage.SetStopped(false);
-    UnkManager_80074470::Instance()->fn_80175EEC(StageAction::Play, true);
+    StageActionManager::Instance()->ChangeEntry(StageAction::Play, true);
 }

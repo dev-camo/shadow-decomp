@@ -8,7 +8,7 @@
 #include "Game/PlayerCharaColli.h"
 #include "Game/PlayerExecuter.h"
 #include "Game/PlayerMotion.h"
-#include "Game/UnkManager_80074470.h"
+#include "Game/StageActionManager.h"
 #include "Game/ResourceManager.h"
 #include "Game/Geometry.h"
 #include "boost/bind.hpp"
@@ -64,8 +64,8 @@ void FirstMeet::Update(float dt) {
 }
 
 bool FirstMeet::CanStartDemo() const {
-    UnkManager_80074470 *manager = UnkManager_80074470::Instance();
-    if (manager->field_0x8 == StageAction::Play && manager->m_entry == StageAction::None) {
+    StageActionManager *manager = StageActionManager::Instance();
+    if (manager->m_actionId == StageAction::Play && manager->m_entry == StageAction::None) {
         return true;
     }
     return false;
@@ -73,7 +73,7 @@ bool FirstMeet::CanStartDemo() const {
 
 void FirstMeet::StartDemo() {
     m_demoStarted = true;
-    UnkManager_80074470::Instance()->fn_80175EEC(StageAction::Event, false);
+    StageActionManager::Instance()->ChangeEntry(StageAction::Event, false);
     m_player->m_motion->SetMotion(PlayerMotion::STATE_FIRST_MEET, 0.0f);
     StartCamera();
     OpenNpcNameDisplay(m_npc->m_character);
@@ -83,7 +83,7 @@ void FirstMeet::EndDemo() {
     if (m_demoStarted) {
         m_demoStarted = false;
         fn_801CEAD4(m_request);
-        UnkManager_80074470::Instance()->fn_80175EEC(StageAction::Play, false);
+        StageActionManager::Instance()->ChangeEntry(StageAction::Play, false);
         CloseNpcNameDisplay();
     }
 }

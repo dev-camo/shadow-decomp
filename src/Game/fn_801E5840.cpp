@@ -61,7 +61,7 @@
 #include "Game/TTextureChangeManager.h"
 #include "Game/InitManager.h"
 #include "Game/UnkManager_80044254.h"
-#include "Game/UnkManager_80074470.h"
+#include "Game/StageActionManager.h"
 #include "Game/SaveMessageManager.h"
 #include "Game/StageStatus.h"
 #include "Game/UnkManager_80117578.h"
@@ -215,7 +215,7 @@ extern "C" void CreateSingletons(void) {
     SaveCycle::CardTaskOwner::Instance();
     Singleton<SaveMessageManager, CreateStatic<SaveMessageManager> >::Instance();
     SetManager::Instance();
-    UnkManager_80074470::Instance();
+    StageActionManager::Instance();
     UnkObject_800B74B4::Instance();
     StageStatus::Instance();
     UnkManager_80178678::Instance();
