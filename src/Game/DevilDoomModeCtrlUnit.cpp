@@ -427,19 +427,19 @@ bool DevilDoomModeCtrlUnit_WAIT::Update(float arg) {
     }
 
     switch (m_devilDoomParam->m_attackPhase) {
-    case 1:
+    case DevilDoomVarParam::ATTACK_PHASE_PSYCHO:
         m_devilDoomParam->m_turnStopped = 0;
         if (!m_devilDoomParam->m_psychoHasThrowable) {
-            m_devilDoomParam->m_attackPhase = 0;
+            m_devilDoomParam->m_attackPhase = DevilDoomVarParam::ATTACK_PHASE_NONE;
         }
         if (m_devilDoomParam->m_psychoTimer < 0.0f) {
-            m_devilDoomParam->m_attackPhase = 0;
+            m_devilDoomParam->m_attackPhase = DevilDoomVarParam::ATTACK_PHASE_NONE;
         }
         if (m_devilDoomParam->m_psychoThrowTimer < 0.0f) {
             m_devilDoomParam->field_0x14 = DevilDoomModeCtrlUnit::MODE_ATK_PSYCHO_THROW;
         }
         break;
-    case 2:
+    case DevilDoomVarParam::ATTACK_PHASE_BIT:
         m_devilDoomParam->m_turnStopped = 1;
         if (m_devilDoomParam->m_fireBreathTimer < 0.0f &&
             std::fabs(m_devilDoomParam->m_targetYawDelta) <
@@ -461,7 +461,7 @@ bool DevilDoomModeCtrlUnit_WAIT::Update(float arg) {
         m_devilDoomParam->m_psychoTimer = 0.0f;
         float ratio = m_devilDoomParam->field_0x24 / m_devilDoomParam->field_0x8;
         switch (m_devilDoomParam->m_lastAttackType) {
-        case 1:
+        case DevilDoomVarParam::ATTACK_PHASE_PSYCHO:
             if (ratio > 0.75f) {
                 m_devilDoomParam->field_0x14 = DevilDoomModeCtrlUnit::MODE_ATK_BIT1;
             } else if (ratio > 0.5f) {
@@ -489,16 +489,16 @@ bool DevilDoomModeCtrlUnit_WAIT::Update(float arg) {
                 }
             }
             break;
-        case 2:
+        case DevilDoomVarParam::ATTACK_PHASE_BIT:
             if (!g_gameState.currentStage.IsTimeSlowed()) {
                 m_devilDoomParam->field_0x14 = DevilDoomModeCtrlUnit::MODE_ATK_PSYCHO_PREPARE;
             }
             break;
         default:
             if (RandomFloat() < 0.5f) {
-                m_devilDoomParam->m_lastAttackType = 1;
+                m_devilDoomParam->m_lastAttackType = DevilDoomVarParam::ATTACK_PHASE_PSYCHO;
             } else {
-                m_devilDoomParam->m_lastAttackType = 2;
+                m_devilDoomParam->m_lastAttackType = DevilDoomVarParam::ATTACK_PHASE_BIT;
             }
             break;
         }

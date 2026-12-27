@@ -32,7 +32,7 @@ using SonicteamUSA::System::CharaColli::CharaColliAttack;
 using SonicteamUSA::System::CharaColli::CharaColliManager;
 
 /* The heights of the three groups above the boss, the radii of their rings, and the heights of the
- * groups in attack pattern 2 (names inferred). */
+ * groups in BIT_PATTERN_2 (names inferred). */
 static const float s_groupHeights[3] = {-40.0f, 20.0f, 80.0f};
 static const float s_groupRadii[3] = {180.0f, 200.0f, 180.0f};
 static const float s_patternHeights[3] = {120.0f, 100.0f, 80.0f};
@@ -55,9 +55,9 @@ DevilDoomCtrlUnit_BitAttackControl::DevilDoomCtrlUnit_BitAttackControl(DevilDoom
     }
 
     switch (m_devilDoomParam->m_bitPattern) {
-    case 1:
+    case DevilDoomVarParam::BIT_PATTERN_1:
         break;
-    case 2:
+    case DevilDoomVarParam::BIT_PATTERN_2:
         /* Stacks the groups at the heights in s_patternHeights with the third radius. */
         m_timer = m_devilDoomParam->m_params.bitPattern2GroupInterval -
                   m_devilDoomParam->m_params.bitBlendTime;
@@ -78,7 +78,7 @@ DevilDoomCtrlUnit_BitAttackControl::DevilDoomCtrlUnit_BitAttackControl(DevilDoom
             }
         }
         break;
-    case 3:
+    case DevilDoomVarParam::BIT_PATTERN_3:
         /* Puts the three groups in one ring with the second radius, each turned by a third of the
          * angle between two bits. */
         for (group = 0; group < 3; group++) {
@@ -101,7 +101,7 @@ DevilDoomCtrlUnit_BitAttackControl::DevilDoomCtrlUnit_BitAttackControl(DevilDoom
         }
         break;
     default:
-        m_devilDoomParam->m_attackPhase = 0;
+        m_devilDoomParam->m_attackPhase = DevilDoomVarParam::ATTACK_PHASE_NONE;
         break;
     }
 }
@@ -114,17 +114,17 @@ DevilDoomCtrlUnit_BitAttackControl::~DevilDoomCtrlUnit_BitAttackControl() {
             m_devilDoomParam->m_bitGroups[group].m_slots[slot].m_done = 0;
         }
     }
-    if (m_devilDoomParam->m_attackPhase == 2) {
-        m_devilDoomParam->m_attackPhase = 0;
+    if (m_devilDoomParam->m_attackPhase == DevilDoomVarParam::ATTACK_PHASE_BIT) {
+        m_devilDoomParam->m_attackPhase = DevilDoomVarParam::ATTACK_PHASE_NONE;
     }
-    m_devilDoomParam->m_bitPattern = 0;
+    m_devilDoomParam->m_bitPattern = DevilDoomVarParam::BIT_PATTERN_IDLE;
 }
 
 bool DevilDoomCtrlUnit_BitAttackControl::Update(float arg) {
     int group;
     int slot;
 
-    if (m_devilDoomParam->m_attackPhase != 2) {
+    if (m_devilDoomParam->m_attackPhase != DevilDoomVarParam::ATTACK_PHASE_BIT) {
         Finish();
         return false;
     }
@@ -135,7 +135,7 @@ bool DevilDoomCtrlUnit_BitAttackControl::Update(float arg) {
     m_timer += arg;
 
     switch (m_devilDoomParam->m_bitPattern) {
-    case 1:
+    case DevilDoomVarParam::BIT_PATTERN_1:
         /* Releases all groups at once. */
         for (group = 0; group < 3; group++) {
             if (m_devilDoomParam->m_bitGroups[group].m_hold) {
@@ -146,7 +146,7 @@ bool DevilDoomCtrlUnit_BitAttackControl::Update(float arg) {
             Finish();
         }
         break;
-    case 2:
+    case DevilDoomVarParam::BIT_PATTERN_2:
         AudioManager::Instance()->Play(0x8146, 0, this, SE_OPTION_RENEW, 0, 3);
         if (m_timer > m_devilDoomParam->m_params.bitPattern2GroupInterval) {
             /* Releases the last held group; when none is held and every bit is done, the attack
@@ -180,7 +180,7 @@ bool DevilDoomCtrlUnit_BitAttackControl::Update(float arg) {
             }
         }
         break;
-    case 3:
+    case DevilDoomVarParam::BIT_PATTERN_3:
         if (m_timer > m_devilDoomParam->m_params.bitBlendTime) {
             for (group = 0; group < 3; group++) {
                 if (m_devilDoomParam->m_bitGroups[group].m_hold) {
@@ -192,7 +192,7 @@ bool DevilDoomCtrlUnit_BitAttackControl::Update(float arg) {
             Finish();
         }
         break;
-    case 4:
+    case DevilDoomVarParam::BIT_PATTERN_FINISHING:
         if (m_timer > m_devilDoomParam->m_params.bitBlendTime) {
             return true;
         }
@@ -222,7 +222,7 @@ void DevilDoomCtrlUnit_BitAttackControl::Finish() {
             matrix.RotateY(2.0f * g_pi / 8.0f);
         }
     }
-    m_devilDoomParam->m_bitPattern = 4;
+    m_devilDoomParam->m_bitPattern = DevilDoomVarParam::BIT_PATTERN_FINISHING;
     m_timer = 0.0f;
 }
 
@@ -272,7 +272,7 @@ bool DevilDoomCtrlUnit_BitGroupControl::Update(float arg) {
         m_created = 1;
     }
 
-    /* Except in pattern 3, odd groups turn the other way. */
+    /* Except in BIT_PATTERN_3, odd groups turn the other way. */
     switch (m_devilDoomParam->m_bitPattern) {
     default:
         entry->m_rotation.y +=
@@ -288,7 +288,7 @@ bool DevilDoomCtrlUnit_BitGroupControl::Update(float arg) {
             }
         }
         break;
-    case 1:
+    case DevilDoomVarParam::BIT_PATTERN_1:
         entry->m_rotation.y +=
             (m_index % 2 ? -1.0f : 1.0f) *
             (arg * DegreesToRadians(m_devilDoomParam->m_params.bitPattern1OrbitSpeed));
@@ -302,7 +302,7 @@ bool DevilDoomCtrlUnit_BitGroupControl::Update(float arg) {
             }
         }
         break;
-    case 2:
+    case DevilDoomVarParam::BIT_PATTERN_2:
         entry->m_rotation.y +=
             (m_index % 2 ? -1.0f : 1.0f) *
             (arg * DegreesToRadians(m_devilDoomParam->m_params.bitPattern2OrbitSpeed));
@@ -323,7 +323,7 @@ bool DevilDoomCtrlUnit_BitGroupControl::Update(float arg) {
             entry->m_scale.z += arg * m_devilDoomParam->m_params.bitPattern2ExpandRate;
         }
         break;
-    case 3:
+    case DevilDoomVarParam::BIT_PATTERN_3:
         entry->m_rotation.y +=
             arg * DegreesToRadians(m_devilDoomParam->m_params.bitPattern3OrbitSpeed);
         if (entry->m_hold) {
@@ -406,7 +406,7 @@ DevilDoomCtrlUnit_Bit::DevilDoomCtrlUnit_Bit(DevilDoomVarParam *param, int group
     m_phase = 2;
     m_group = group;
     m_slot = slot;
-    m_state = 1;
+    m_state = STATE_APPEAR;
     //! @bug The original leaves m_timer and m_spin unset. Update adds to the timer from the first
     //! frame and tests it once the bit has appeared, and applies the spin before Appear sets it.
 #ifndef SHADOW_MATCHING
@@ -433,9 +433,10 @@ DevilDoomCtrlUnit_Bit::~DevilDoomCtrlUnit_Bit() {
     }
 }
 
-/* The states: 1 waits to appear, 2 aims at the player, 3 charges and fires, 4 waits while a
- * following laser runs, 5 stops the charge, 6 breaks, 7 and 8 remove the bit, 9 waits for the
- * attack to end and 10 waits to appear again. */
+/* Runs m_state: STATE_APPEAR waits to appear, STATE_AIM aims at the player, STATE_CHARGE charges
+ * and fires, STATE_LASER waits while a following laser runs, STATE_STOP_CHARGE stops the charge,
+ * STATE_BREAK breaks, STATE_REMOVE_RESPAWN (not entered) and STATE_REMOVE_DONE remove the bit,
+ * STATE_WAIT_DONE waits for the attack to end, and STATE_WAIT_RESPAWN waits to appear again. */
 bool DevilDoomCtrlUnit_Bit::Update(float arg) {
     if (m_devilDoomParam->field_0x24 <= 0.0f) {
         return true;
@@ -444,17 +445,17 @@ bool DevilDoomCtrlUnit_Bit::Update(float arg) {
     m_timer += arg;
 
     switch (m_state) {
-    case 1:
+    case STATE_APPEAR:
         if (Appear()) {
-            m_state = 2;
+            m_state = STATE_AIM;
         }
         break;
-    case 2:
-        m_nextState = 0;
+    case STATE_AIM:
+        m_nextState = STATE_NONE;
         place->m_recall = 0;
         if (!place->m_hold && m_devilDoomParam->field_0x1A) {
             switch (m_devilDoomParam->m_bitPattern) {
-            case 1:
+            case DevilDoomVarParam::BIT_PATTERN_1:
                 /* Fires when the player is within 45 degrees of the bit, seen from the boss. */
                 if (m_timer < m_devilDoomParam->m_params.bitFireCooldown) {
                     break;
@@ -469,20 +470,20 @@ bool DevilDoomCtrlUnit_Bit::Update(float arg) {
                     toBit.y = 0.0f;
                     if (Dot(toBit.Normalized(), toPlayer.Normalized()) > limit) {
                         StartCharge();
-                        m_state = 3;
-                        m_nextState = 5;
+                        m_state = STATE_CHARGE;
+                        m_nextState = STATE_STOP_CHARGE;
                         m_timer = 0.0f;
                         m_laserTarget = m_devilDoomParam->m_targetPosition;
                     }
                 }
                 break;
-            case 2:
+            case DevilDoomVarParam::BIT_PATTERN_2:
                 StartCharge();
-                m_state = 3;
-                m_nextState = 5;
+                m_state = STATE_CHARGE;
+                m_nextState = STATE_STOP_CHARGE;
                 m_timer = 0.0f;
                 break;
-            case 3: {
+            case DevilDoomVarParam::BIT_PATTERN_3: {
                 /* Fires when the player is on the bit's side of the boss, else holds. */
                 Vector3 toBit(GetTranslation(&m_matrix) - m_devilDoomParam->m_charInfo->m_position);
                 Vector3 toPlayer(m_devilDoomParam->m_targetPosition -
@@ -491,8 +492,8 @@ bool DevilDoomCtrlUnit_Bit::Update(float arg) {
                 toBit.y = 0.0f;
                 if (Dot(toBit.Normalized(), toPlayer.Normalized()) > 0.0f) {
                     StartCharge();
-                    m_state = 3;
-                    m_nextState = 5;
+                    m_state = STATE_CHARGE;
+                    m_nextState = STATE_STOP_CHARGE;
                     m_timer = 0.0f;
                 } else {
                     place->m_hold = 1;
@@ -508,8 +509,8 @@ bool DevilDoomCtrlUnit_Bit::Update(float arg) {
                     Vector3 offset(m_devilDoomParam->m_targetPosition - GetTranslation(&m_matrix));
                     if (offset.Length() < m_devilDoomParam->m_params.bitIdleFireRange) {
                         StartCharge();
-                        m_state = 3;
-                        m_nextState = 5;
+                        m_state = STATE_CHARGE;
+                        m_nextState = STATE_STOP_CHARGE;
                         m_timer = 0.0f;
                         m_laserTarget = m_devilDoomParam->m_targetPosition;
                     }
@@ -518,7 +519,7 @@ bool DevilDoomCtrlUnit_Bit::Update(float arg) {
             }
         }
         break;
-    case 3:
+    case STATE_CHARGE:
         if (place->m_recall || !m_devilDoomParam->field_0x1A) {
             m_state = m_nextState;
             break;
@@ -528,7 +529,7 @@ bool DevilDoomCtrlUnit_Bit::Update(float arg) {
         }
         {
             switch (m_devilDoomParam->m_bitPattern) {
-            case 1:
+            case DevilDoomVarParam::BIT_PATTERN_1:
             default:
                 /* A fixed laser at where the player was. */
                 m_laserStart = GetTranslation(&m_matrix);
@@ -536,9 +537,9 @@ bool DevilDoomCtrlUnit_Bit::Update(float arg) {
                 m_devilDoomParam->AddCtrlUnit(new DevilDoomCtrlUnit_BitLaser(
                     m_devilDoomParam, m_laserStart, m_laserTarget,
                     m_devilDoomParam->m_params.bitPattern1LaserLength));
-                m_state = 5;
+                m_state = STATE_STOP_CHARGE;
                 break;
-            case 2:
+            case DevilDoomVarParam::BIT_PATTERN_2:
                 /* A laser that points down (up for a group below the boss) and follows the
                  * bit. */
                 m_laserStart = GetTranslation(&m_matrix);
@@ -550,11 +551,11 @@ bool DevilDoomCtrlUnit_Bit::Update(float arg) {
                 m_devilDoomParam->AddCtrlUnit(new DevilDoomCtrlUnit_BitLaser(
                     m_devilDoomParam, &m_laserStart, &m_laserTarget, &m_laserStopped,
                     m_devilDoomParam->m_params.bitPattern2LaserLength));
-                m_state = 4;
-                m_nextState = 8;
+                m_state = STATE_LASER;
+                m_nextState = STATE_REMOVE_DONE;
                 m_timer = 0.0f;
                 break;
-            case 3:
+            case DevilDoomVarParam::BIT_PATTERN_3:
                 /* A fixed laser away from the boss. */
                 m_laserStart = GetTranslation(&m_matrix);
                 m_laserTarget = m_laserStart - m_devilDoomParam->m_charInfo->m_position;
@@ -562,18 +563,18 @@ bool DevilDoomCtrlUnit_Bit::Update(float arg) {
                     m_devilDoomParam, m_laserStart, m_laserTarget,
                     m_devilDoomParam->m_params.bitPattern3LaserLength));
                 place->m_hold = 1;
-                m_state = 5;
+                m_state = STATE_STOP_CHARGE;
                 break;
             }
         }
         break;
-    case 4:
+    case STATE_LASER:
         if (place->m_recall || !m_devilDoomParam->field_0x1A) {
             m_state = m_nextState;
             break;
         }
         switch (m_devilDoomParam->m_bitPattern) {
-        case 2: {
+        case DevilDoomVarParam::BIT_PATTERN_2: {
             /* Ends when the bit is 100 further from the boss than the player. */
             Vector3 toBit(GetTranslation(&m_matrix) - m_devilDoomParam->m_charInfo->m_position);
             Vector3 toPlayer(m_devilDoomParam->m_targetPosition -
@@ -588,38 +589,38 @@ bool DevilDoomCtrlUnit_Bit::Update(float arg) {
         }
         }
         break;
-    case 5:
+    case STATE_STOP_CHARGE:
         StopCharge();
-        m_state = 2;
+        m_state = STATE_AIM;
         m_timer = 0.0f;
         break;
-    case 6:
+    case STATE_BREAK:
         Break();
-        m_state = 10;
+        m_state = STATE_WAIT_RESPAWN;
         m_timer = 0.0f;
         break;
-    case 7:
+    case STATE_REMOVE_RESPAWN:
         Remove();
-        m_state = 10;
+        m_state = STATE_WAIT_RESPAWN;
         m_timer = m_devilDoomParam->m_params.bitRespawnTime;
         break;
-    case 8:
+    case STATE_REMOVE_DONE:
         Remove();
-        m_state = 9;
+        m_state = STATE_WAIT_DONE;
         m_timer = m_devilDoomParam->m_params.bitRespawnTime;
         place->m_done = 1;
         break;
-    case 9:
+    case STATE_WAIT_DONE:
         if (!place->m_done) {
-            m_state = 1;
+            m_state = STATE_APPEAR;
         }
         break;
-    case 10:
-        if (m_devilDoomParam->m_bitPattern == 2) {
+    case STATE_WAIT_RESPAWN:
+        if (m_devilDoomParam->m_bitPattern == DevilDoomVarParam::BIT_PATTERN_2) {
             place->m_done = 1;
-            m_state = 9;
+            m_state = STATE_WAIT_DONE;
         } else if (m_timer > m_devilDoomParam->m_params.bitRespawnTime) {
-            m_state = 1;
+            m_state = STATE_APPEAR;
         }
         break;
     }
@@ -671,7 +672,7 @@ void DevilDoomCtrlUnit_Bit::OnDamage(AttackCallbackParam &param) {
     if (m_health <= 0.0f) {
         StageStatus::Instance()->m_gauges.Add(HeroDarkGauges::HERO,
                                               m_devilDoomParam->m_params.bitHeroGauge);
-        m_state = 6;
+        m_state = STATE_BREAK;
     }
 }
 

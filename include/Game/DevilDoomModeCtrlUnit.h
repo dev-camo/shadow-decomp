@@ -147,7 +147,7 @@ class DevilDoomModeCtrlUnit_CHAOS_CONTROL : public DevilDoomCtrlUnit {
         m_devilDoomParam->field_0x18 = 1;
         m_devilDoomParam->m_turnStopped = 1;
         m_devilDoomParam->field_0x1B = 1;
-        m_devilDoomParam->m_attackPhase = 0;
+        m_devilDoomParam->m_attackPhase = DevilDoomVarParam::ATTACK_PHASE_NONE;
         m_devilDoomParam->m_wingsEnabled = 0;
         if (m_devilDoomParam->m_warpForPsycho) {
             m_warpForPsycho = 1;
@@ -212,8 +212,8 @@ class DevilDoomModeCtrlUnit_ATK_PSYCHO_PREPARE : public DevilDoomCtrlUnit {
             m_devilDoomParam->m_warpForPsycho = 1;
             return;
         }
-        m_devilDoomParam->m_lastAttackType = 1;
-        m_devilDoomParam->m_attackPhase = 1;
+        m_devilDoomParam->m_lastAttackType = DevilDoomVarParam::ATTACK_PHASE_PSYCHO;
+        m_devilDoomParam->m_attackPhase = DevilDoomVarParam::ATTACK_PHASE_PSYCHO;
         m_devilDoomParam->m_psychoTimer = m_devilDoomParam->m_params.psychoDuration;
         stMtnPrepareBlendWithTarget(m_devilDoomParam->field_0x3C, ST_MTN_BLEND_TYPE_TRANS, -1, -1);
         stMtnRequestSingleMotion(m_devilDoomParam->field_0x3C, m_devilDoomParam->field_0x44 + 5);
@@ -276,9 +276,9 @@ class DevilDoomModeCtrlUnit_ATK_BIT1 : public DevilDoomCtrlUnit {
   public:
     DevilDoomModeCtrlUnit_ATK_BIT1(DevilDoomVarParam *param)
         : BossCtrlUnit(param), DevilDoomCtrlUnit(param) {
-        m_devilDoomParam->m_lastAttackType = 2;
-        m_devilDoomParam->m_attackPhase = 2;
-        m_devilDoomParam->m_bitPattern = 1;
+        m_devilDoomParam->m_lastAttackType = DevilDoomVarParam::ATTACK_PHASE_BIT;
+        m_devilDoomParam->m_attackPhase = DevilDoomVarParam::ATTACK_PHASE_BIT;
+        m_devilDoomParam->m_bitPattern = DevilDoomVarParam::BIT_PATTERN_1;
         m_devilDoomParam->AddCtrlUnit(new DevilDoomCtrlUnit_BitAttackControl(m_devilDoomParam));
         m_devilDoomParam->m_motionAttribute = 0;
     }
@@ -291,9 +291,9 @@ class DevilDoomModeCtrlUnit_ATK_BIT2 : public DevilDoomCtrlUnit {
   public:
     DevilDoomModeCtrlUnit_ATK_BIT2(DevilDoomVarParam *param)
         : BossCtrlUnit(param), DevilDoomCtrlUnit(param) {
-        m_devilDoomParam->m_lastAttackType = 2;
-        m_devilDoomParam->m_attackPhase = 2;
-        m_devilDoomParam->m_bitPattern = 2;
+        m_devilDoomParam->m_lastAttackType = DevilDoomVarParam::ATTACK_PHASE_BIT;
+        m_devilDoomParam->m_attackPhase = DevilDoomVarParam::ATTACK_PHASE_BIT;
+        m_devilDoomParam->m_bitPattern = DevilDoomVarParam::BIT_PATTERN_2;
         m_devilDoomParam->AddCtrlUnit(new DevilDoomCtrlUnit_BitAttackControl(m_devilDoomParam));
         m_devilDoomParam->m_motionAttribute = 0;
         UnkManager_80109D64::Instance()->EntryMessage(427, 0, 0, 0);
@@ -307,9 +307,9 @@ class DevilDoomModeCtrlUnit_ATK_BIT3 : public DevilDoomCtrlUnit {
   public:
     DevilDoomModeCtrlUnit_ATK_BIT3(DevilDoomVarParam *param)
         : BossCtrlUnit(param), DevilDoomCtrlUnit(param) {
-        m_devilDoomParam->m_lastAttackType = 2;
-        m_devilDoomParam->m_attackPhase = 2;
-        m_devilDoomParam->m_bitPattern = 3;
+        m_devilDoomParam->m_lastAttackType = DevilDoomVarParam::ATTACK_PHASE_BIT;
+        m_devilDoomParam->m_attackPhase = DevilDoomVarParam::ATTACK_PHASE_BIT;
+        m_devilDoomParam->m_bitPattern = DevilDoomVarParam::BIT_PATTERN_3;
         m_devilDoomParam->AddCtrlUnit(new DevilDoomCtrlUnit_BitAttackControl(m_devilDoomParam));
         m_devilDoomParam->m_motionAttribute = 0;
     }
@@ -332,7 +332,7 @@ class DevilDoomModeCtrlUnit_START : public DevilDoomCtrlUnit {
         m_devilDoomParam->AddCtrlUnit(
             new BossCtrlUnit_PlayCameraMotion(m_devilDoomParam, 17, 0.0f, 0.0f));
         m_devilDoomParam->field_0x1A = 0;
-        m_devilDoomParam->m_attackPhase = 0;
+        m_devilDoomParam->m_attackPhase = DevilDoomVarParam::ATTACK_PHASE_NONE;
         m_devilDoomParam->m_wingsEnabled = 0;
         UnkManager_80109D64::Instance()->EntryMessage(420, 0, 0, 0);
         AudioManager::Instance()->Play(0x8144, 0, 0);
@@ -388,7 +388,7 @@ class DevilDoomModeCtrlUnit_BELOW_HALF : public DevilDoomCtrlUnit {
         m_devilDoomParam->m_motionAttribute = 0;
         m_devilDoomParam->AddCtrlUnit(
             new DevilDoomCtrlUnit_DoomsEye(m_devilDoomParam, m_devilDoomParam->field_0x44 + 25));
-        m_devilDoomParam->m_attackPhase = 0;
+        m_devilDoomParam->m_attackPhase = DevilDoomVarParam::ATTACK_PHASE_NONE;
         UnkManager_80109D64::Instance()->EntryMessage(424, 0, 0, 0);
         AudioManager::Instance()->Play(0x8144, 0, 0);
         fn_8034DF48(12, -2);
@@ -428,7 +428,7 @@ class DevilDoomModeCtrlUnit_DEATH : public DevilDoomCtrlUnit {
                 new BossCtrlUnit_PlayCameraMotion(m_devilDoomParam, 15, 0.0f, 0.0f));
         }
         m_devilDoomParam->field_0x1A = 0;
-        m_devilDoomParam->m_attackPhase = 0;
+        m_devilDoomParam->m_attackPhase = DevilDoomVarParam::ATTACK_PHASE_NONE;
         m_devilDoomParam->m_wingsEnabled = 0;
         UnkManager_80109D64::Instance()->EntryMessage(425, 0, 0, 0);
         AudioManager::Instance()->Play(0x8145, 0, 0);
