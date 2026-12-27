@@ -258,7 +258,8 @@ void ThrowObject::StartEffect(int id) {
         m_impl->m_effect.reset();
     }
 
-    m_impl->m_effect = fn_801D2BEC(0, &m_impl->m_position, &m_impl->m_rotation, id, 0);
+    m_impl->m_effect = LaunchEffectFollowingTransform(EFFECT_LAUNCHER_COMMON, &m_impl->m_position,
+                                                      &m_impl->m_rotation, id, 0);
 }
 
 void ThrowObject::OnRangeOver() {}

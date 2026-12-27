@@ -6,7 +6,7 @@
 #include "Game/PJSLauncher.h"
 #include "Game/GameState.h"
 
-/* Layout and member names inferred from lbl_804D0294 and fn_801D2DE8. */
+/* Layout and member names inferred from s_launcherEntries and LoadEffectLauncher. */
 struct LauncherArchiveEntry {
     /* 0x0 */ const char *path;
     /* 0x4 */ const char **stagePaths;
@@ -15,8 +15,8 @@ struct LauncherArchiveEntry {
 };
 CHECK_SIZEOF(LauncherArchiveEntry, 0x10);
 
-/* Boss effect archive paths indexed by (stageId - 0x1C) for stages 0x1C through 0x2C
- * (behaviour from fn_801D2DE8 and the 17-entry table at lbl_8053CCB8). */
+/* Boss effect archive paths indexed by (stageId - 0x1C) for stages 0x1C through 0x2C (behaviour
+ * from LoadEffectLauncher). */
 static const char *s_bossEffectPaths[] = {
     "enemy/boss/Boss0210.one",          /* 0x1C */
     "enemy/boss/Boss0310.one",          /* 0x1D */
@@ -37,8 +37,8 @@ static const char *s_bossEffectPaths[] = {
     "enemy/boss/BossDevilDoom.one",     /* 0x2C */
 };
 
-/* Archive specifications for the four launcher slots (indices 0..3). */
-static const LauncherArchiveEntry s_launcherEntries[] = {
+/* Archive specifications for the four launcher slots. */
+static const LauncherArchiveEntry s_launcherEntries[EFFECT_LAUNCHER_COUNT] = {
     {"common/CommonEffect.one", 0, -1, -1},
     {"enemy/boss/diabloneffect.one", 0, -1, -1},
     {"common/SShadowEffect.one", 0, -1, -1},
@@ -46,9 +46,9 @@ static const LauncherArchiveEntry s_launcherEntries[] = {
 };
 
 /* Static table of four launcher slots. */
-static boost::shared_ptr<Effect::PJS::Launcher> s_launchers[4];
+static boost::shared_ptr<Effect::PJS::Launcher> s_launchers[EFFECT_LAUNCHER_COUNT];
 
-void fn_801D2DE8(int index) {
+void LoadEffectLauncher(EffectLauncherIndex index) {
     if (s_launcherEntries[index].stagePaths != 0) {
         s32 stageId = g_gameState.currentStage.stageIndex;
         if (s_launcherEntries[index].minStageId > stageId ||
@@ -69,7 +69,7 @@ void fn_801D2DE8(int index) {
     }
 }
 
-void fn_801D2D14(int index) {
+void ReleaseEffectLauncher(EffectLauncherIndex index) {
     if (s_launchers[index]) {
         s_launchers[index]->m_refCount--;
         if (s_launchers[index]->m_refCount == 0) {
@@ -78,11 +78,11 @@ void fn_801D2D14(int index) {
     }
 }
 
-boost::shared_ptr<Effect::PJS::Launcher> fn_801D2CA4(int index) {
+boost::shared_ptr<Effect::PJS::Launcher> GetEffectLauncher(EffectLauncherIndex index) {
     return s_launchers[index];
 }
 
-bool fn_801D2C64(int index) {
+bool IsEffectLauncherLoaded(EffectLauncherIndex index) {
     if (s_launchers[index].get() == 0) {
         return false;
     } else {
@@ -90,35 +90,37 @@ bool fn_801D2C64(int index) {
     }
 }
 
-boost::weak_ptr<Effect::System::EffectElement> fn_801D2C28(int index, const Matrix34 *matrix,
-                                                           int id, const float *timeScale) {
+boost::weak_ptr<Effect::System::EffectElement>
+LaunchEffectFollowingMatrix(EffectLauncherIndex index, const Matrix34 *matrix, int id,
+                            const float *timeScale) {
     return s_launchers[index]->LaunchFollowingMatrix(matrix, id, timeScale);
 }
 
-boost::weak_ptr<Effect::System::EffectElement> fn_801D2BEC(int index, const Vector3 *translation,
-                                                           const Vector3 *rotation, int id,
-                                                           const float *timeScale) {
+boost::weak_ptr<Effect::System::EffectElement>
+LaunchEffectFollowingTransform(EffectLauncherIndex index, const Vector3 *translation,
+                               const Vector3 *rotation, int id, const float *timeScale) {
     return s_launchers[index]->LaunchFollowingTransform(translation, rotation, id, timeScale);
 }
 
-boost::weak_ptr<Effect::System::EffectElement> fn_801D2BB0(int index, int id,
-                                                           const float *timeScale) {
+boost::weak_ptr<Effect::System::EffectElement> LaunchEffect(EffectLauncherIndex index, int id,
+                                                            const float *timeScale) {
     return s_launchers[index]->Launch(id, timeScale);
 }
 
-boost::weak_ptr<Effect::System::EffectElement> fn_801D2B74(int index, const Matrix34 *matrix,
-                                                           int id, const float *timeScale) {
+boost::weak_ptr<Effect::System::EffectElement> LaunchEffectAtMatrix(EffectLauncherIndex index,
+                                                                    const Matrix34 *matrix, int id,
+                                                                    const float *timeScale) {
     return s_launchers[index]->LaunchAtMatrix(matrix, id, timeScale);
 }
 
-boost::weak_ptr<Effect::System::EffectElement> fn_801D2B38(int index, const Vector3 *position,
-                                                           const UnkRotation3 *rotation, int id,
-                                                           const float *timeScale) {
+boost::weak_ptr<Effect::System::EffectElement>
+LaunchEffectAtRotation(EffectLauncherIndex index, const Vector3 *position,
+                       const UnkRotation3 *rotation, int id, const float *timeScale) {
     return s_launchers[index]->LaunchAtRotation(position, rotation, id, timeScale);
 }
 
-boost::weak_ptr<Effect::System::EffectElement> fn_801D2AFC(int index, const Vector3 &position,
-                                                           const Vector3 *direction, int id,
-                                                           const float *timeScale) {
+boost::weak_ptr<Effect::System::EffectElement>
+LaunchEffectAtDirection(EffectLauncherIndex index, const Vector3 &position,
+                        const Vector3 *direction, int id, const float *timeScale) {
     return s_launchers[index]->LaunchAtDirection(&position, direction, id, timeScale);
 }

@@ -54,7 +54,7 @@ static GadgetParamInfo s_paramInfo[] = {
 void BlackDoom::Initialize() {
     ResourceManager::Instance()->Register(
         RESOURCE_BOSS, new ResourceOneFile("enemy/boss/BlackDoomOne.one", false));
-    g_bossEffectLaunchInfo = fn_801D2CA4(3);
+    g_bossEffectLaunchInfo = GetEffectLauncher(EFFECT_LAUNCHER_BOSS);
 }
 
 void BlackDoom::Finalize() {

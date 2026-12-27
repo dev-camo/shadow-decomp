@@ -21,7 +21,7 @@
 void BlackBull0412::Initialize() {
     ResourceManager::Instance()->Register(
         RESOURCE_BOSS, new ResourceOneFile("enemy/boss/BlackBull0412One.one", false));
-    g_bossEffectLaunchInfo = fn_801D2CA4(3);
+    g_bossEffectLaunchInfo = GetEffectLauncher(EFFECT_LAUNCHER_BOSS);
 }
 
 void BlackBull0412::Finalize() {

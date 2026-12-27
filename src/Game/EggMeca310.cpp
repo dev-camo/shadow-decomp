@@ -52,7 +52,7 @@ static GadgetParamInfo s_paramInfo[] = {
 void EggMeca310::Initialize() {
     ResourceManager::Instance()->Register(RESOURCE_BOSS,
                                           new ResourceOneFile("enemy/boss/EggMecaOne.one", false));
-    g_bossEffectLaunchInfo = fn_801D2CA4(3);
+    g_bossEffectLaunchInfo = GetEffectLauncher(EFFECT_LAUNCHER_BOSS);
 }
 
 void EggMeca310::Finalize() {

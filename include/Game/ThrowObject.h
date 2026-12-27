@@ -41,8 +41,8 @@ class ThrowObject : public Task {
      * after (2 words each). */
     boost::weak_ptr<CharInfo> GetOwner();
     /* When the effect has not expired, requests its stop and releases it; then keeps the effect
-     * that fn_801D2BEC returns for id, with the position and the direction angles as its
-     * translation and rotation arguments. */
+     * that LaunchEffectFollowingTransform returns for id, with the position and the direction
+     * angles as its translation and rotation arguments. */
     void StartEffect(int id);
     Vector3 GetPosition();
 

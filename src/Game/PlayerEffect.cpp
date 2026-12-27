@@ -1490,21 +1490,24 @@ boost::weak_ptr<EffectElement> Effect::LaunchEffectFollowingNode(PlayerMotion::N
 }
 
 boost::weak_ptr<EffectElement> Effect::LaunchEffectFollowingMatrix(const Matrix34 *matrix, int id) {
-    return fn_801D2C28(0, matrix, id, &m_impl->m_player->GetFrameTime()->scale);
+    return ::LaunchEffectFollowingMatrix(EFFECT_LAUNCHER_COMMON, matrix, id,
+                                         &m_impl->m_player->GetFrameTime()->scale);
 }
 
 boost::weak_ptr<EffectElement> Effect::LaunchEffectAtDirection(const Vector3 *position,
                                                                const Vector3 *direction, int id) {
-    return fn_801D2AFC(0, *position, direction, id, &m_impl->m_player->GetFrameTime()->scale);
+    return ::LaunchEffectAtDirection(EFFECT_LAUNCHER_COMMON, *position, direction, id,
+                                     &m_impl->m_player->GetFrameTime()->scale);
 }
 
 boost::weak_ptr<EffectElement>
 Effect::LaunchEffectAtRotation(const Vector3 *position, const UnkRotation3 *rotation, int id) {
-    return fn_801D2B38(0, position, rotation, id, &m_impl->m_player->GetFrameTime()->scale);
+    return ::LaunchEffectAtRotation(EFFECT_LAUNCHER_COMMON, position, rotation, id,
+                                    &m_impl->m_player->GetFrameTime()->scale);
 }
 
 boost::weak_ptr<EffectElement> Effect::LaunchEffect(int id) {
-    return fn_801D2BB0(0, id, &m_impl->m_player->GetFrameTime()->scale);
+    return ::LaunchEffect(EFFECT_LAUNCHER_COMMON, id, &m_impl->m_player->GetFrameTime()->scale);
 }
 
 } // namespace Player

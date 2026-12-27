@@ -217,7 +217,8 @@ void Body::OnAction(const Action &action) {
         fn_80336888(m_diablon->m_controller, &m_diablon->m_materialParam, 1.0f, 0.0f, 0.0f, 1.0f);
         break;
     case 12:
-        field_0x48 = fn_801D2C28(0, GetFrameMatrix(8), 0x228, &m_diablon->GetFrameTime()->scale);
+        field_0x48 = LaunchEffectFollowingMatrix(EFFECT_LAUNCHER_COMMON, GetFrameMatrix(8), 0x228,
+                                                 &m_diablon->GetFrameTime()->scale);
         AudioManager::Instance()->Play(0x7E42, &m_diablon->m_position, 0, SE_OPTION_POSITION);
         break;
     case 15:
@@ -395,7 +396,8 @@ void Body::OnDamage(AttackCallbackParam &param) {
         m_diablon->m_executer->SendAction(ActionDamage(static_cast<s32>(param.m_damage)));
     }
     param.field_0x54 = 1;
-    fn_801D2AFC(0, param.field_0x18, &param.field_0x24, 0x225, &m_diablon->GetFrameTime()->scale);
+    LaunchEffectAtDirection(EFFECT_LAUNCHER_COMMON, param.field_0x18, &param.field_0x24, 0x225,
+                            &m_diablon->GetFrameTime()->scale);
     if (!param.field_0x0.expired()) {
         boost::shared_ptr<CharaColliAttack> attack = param.field_0x0.lock();
         boost::shared_ptr<CharInfo> owner = attack->m_owner.lock();

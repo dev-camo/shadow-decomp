@@ -2,6 +2,7 @@
 #define GAME_BULLETHOMING_H
 
 #include "Game/BulletBase.h"
+#include "Game/EffectLauncherIndex.h"
 #include "Game/UnkBitFlags_80014E04.h"
 #include "Game/UnkParams_80051D10.h"
 #include "Game/UnkResult_80051B58.h"
@@ -53,7 +54,7 @@ class Homing : public BulletBase {
      * (name inferred). */
     void OnHit(const UnkResult_80051B58 &hit);
     /* Launches the homing trail effect via fn_8005E374 (name inferred). */
-    void StartEffect(int launcherIdx, int effectId);
+    void StartEffect(EffectLauncherIndex launcher, int effectId);
     /* Clears ELEMENT_ACTIVE on m_effect and resets it when live (name inferred). */
     void StopEffect();
     /* Updates m_effect's position and rotation while live (name inferred). */

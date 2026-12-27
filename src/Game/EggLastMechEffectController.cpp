@@ -13,16 +13,16 @@ namespace EggLastMech {
 
 namespace {
 
-/* An effect the boss starts in a slot: its id and the first argument of fn_801D2C28 (names
- * inferred from StartSlot). */
+/* An effect the boss starts in a slot: its id and its launcher (names inferred from StartSlot). */
 struct EffectSetting {
     int id;
-    int arg0;
+    EffectLauncherIndex launcher;
 };
 
 /* The effect for each mode (USA (GUPE8P) 0x8050FD68). */
 const EffectSetting s_effects[6] = {
-    {0x0D, 3}, {0x10, 3}, {0x98, 3}, {0x14, 3}, {0x17, 3}, {0x228, 0},
+    {0x0D, EFFECT_LAUNCHER_BOSS}, {0x10, EFFECT_LAUNCHER_BOSS}, {0x98, EFFECT_LAUNCHER_BOSS},
+    {0x14, EFFECT_LAUNCHER_BOSS}, {0x17, EFFECT_LAUNCHER_BOSS}, {0x228, EFFECT_LAUNCHER_COMMON},
 };
 
 /* The model frame each slot's effect follows (USA (GUPE8P) 0x8050FD98); slots 5 and 7 share frame
@@ -105,7 +105,8 @@ void EffectController::StartSlot(int slot, EffectMode mode) {
         StopSlot(slot);
         const ScaledTime *frameTime = m_mech->GetFrameTime();
         Matrix34 *matrix = m_mech->GetNodeMatrix(s_frames[slot]);
-        *effect = fn_801D2C28(setting.arg0, matrix, setting.id, &frameTime->scale);
+        *effect =
+            LaunchEffectFollowingMatrix(setting.launcher, matrix, setting.id, &frameTime->scale);
     }
 }
 

@@ -362,9 +362,9 @@ void BirdBase::ApplyDamage(float damage, const Vector3 *position, const Vector3 
     int vibration = -1;
 
     if (damage >= 1.0f) {
-        /* position must be non-null (unchecked, inferred precondition): fn_801D2AFC takes it by
-         * reference. */
-        fn_801D2AFC(0, *position, direction, 0x17, 0);
+        /* position must be non-null (unchecked, inferred precondition): LaunchEffectAtDirection
+         * takes it by reference. */
+        LaunchEffectAtDirection(EFFECT_LAUNCHER_COMMON, *position, direction, 0x17, 0);
         if (m_damageCooldown <= 0.0f) {
             m_model->ChangeState(BirdModelBase::STATE_DAMAGE);
             fn_801B6510(-std::floor(damage));

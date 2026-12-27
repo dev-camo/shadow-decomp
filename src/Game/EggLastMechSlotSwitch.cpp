@@ -83,7 +83,8 @@ SlotSwitch::SlotSwitch(EggLastMech *mech, int index)
         }
     }
 
-    m_effect = fn_801D2C28(3, GetNodeMatrix(), 7, &m_mech->GetFrameTime()->scale);
+    m_effect = LaunchEffectFollowingMatrix(EFFECT_LAUNCHER_BOSS, GetNodeMatrix(), 7,
+                                           &m_mech->GetFrameTime()->scale);
 }
 
 SlotSwitch::~SlotSwitch() {
@@ -159,7 +160,8 @@ void SlotSwitch::StopAt(SlotMark mark) {
         effect->SetMatrixSource(0);
         effect->RequestStop();
         m_effect.reset();
-        m_effect = fn_801D2C28(3, GetNodeMatrix(), 10, &m_mech->GetFrameTime()->scale);
+        m_effect = LaunchEffectFollowingMatrix(EFFECT_LAUNCHER_BOSS, GetNodeMatrix(), 10,
+                                               &m_mech->GetFrameTime()->scale);
     }
 }
 
@@ -170,7 +172,8 @@ void SlotSwitch::Reset() {
         effect->SetMatrixSource(0);
         effect->RequestStop();
         m_effect.reset();
-        m_effect = fn_801D2C28(3, GetNodeMatrix(), 7, &m_mech->GetFrameTime()->scale);
+        m_effect = LaunchEffectFollowingMatrix(EFFECT_LAUNCHER_BOSS, GetNodeMatrix(), 7,
+                                               &m_mech->GetFrameTime()->scale);
     }
 
     m_target->SetFlags(1);

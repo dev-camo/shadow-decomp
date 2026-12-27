@@ -393,7 +393,8 @@ void WalkerModelImpl::CreateModel() {
     } else {
         m_model = new VehicleModel(m_owner, RESOURCE_VEHICLE, &s_cannonDesc);
     }
-    m_effect = fn_801D2C28(0, GetMatrix(0), 0x243, &m_owner->GetFrameTime()->scale);
+    m_effect = LaunchEffectFollowingMatrix(EFFECT_LAUNCHER_COMMON, GetMatrix(0), 0x243,
+                                           &m_owner->GetFrameTime()->scale);
 }
 
 void WalkerModelImpl::DestroyModel() {
@@ -410,7 +411,8 @@ void WalkerModelImpl::DestroyModel() {
 
 void WalkerModelImpl::StartEffects() {
     for (int i = 0; i < 2; i++) {
-        m_effects[i] = fn_801D2C28(0, GetMatrix(i + 4), 0x1E0, &m_owner->GetFrameTime()->scale);
+        m_effects[i] = LaunchEffectFollowingMatrix(EFFECT_LAUNCHER_COMMON, GetMatrix(i + 4), 0x1E0,
+                                                   &m_owner->GetFrameTime()->scale);
     }
 }
 

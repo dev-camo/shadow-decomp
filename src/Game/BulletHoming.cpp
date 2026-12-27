@@ -40,7 +40,7 @@ using SonicteamUSA::System::Collision::CollisionResultList;
 struct HomingParams {
     /* 0x00 */ int modelResKey;
     /* 0x04 */ int modelResIdx;
-    /* 0x08 */ int effectLauncher;
+    /* 0x08 */ EffectLauncherIndex effectLauncher;
     /* 0x0C */ int effectId;
     /* 0x10 */ float attackPower;
     /* 0x14 */ int hitSoundId;
@@ -49,14 +49,14 @@ struct HomingParams {
 CHECK_SIZEOF(HomingParams, 0x1C);
 
 static const HomingParams s_homingParams[8] = {
-    {RESOURCE_WEAPON, 0x2E, 0, 0x1F0, 8.0f, 0x201F, 1},
-    {RESOURCE_WEAPON, 0x2F, 0, 0x1F0, 8.0f, 0x201F, 1},
-    {RESOURCE_WEAPON, -1, 0, 0x1C8, 8.0f, 0x2022, 0},
-    {RESOURCE_WEAPON, -1, 0, 0x1CC, 16.0f, 0x2023, 0},
-    {RESOURCE_WEAPON, -1, 0, 0x1C8, 4.0f, 0x2022, 0},
-    {RESOURCE_EGG_SHADOW_ANDROID, 0x4, 0, 0x10D, 4.0f, 0x201F, 1},
-    {RESOURCE_GUN_BIGFOOT, 0x6, 0, 0x1F0, 4.0f, 0x2022, 1},
-    {-1, -1, 3, 0, 4.0f, 0x201F, 1},
+    {RESOURCE_WEAPON, 0x2E, EFFECT_LAUNCHER_COMMON, 0x1F0, 8.0f, 0x201F, 1},
+    {RESOURCE_WEAPON, 0x2F, EFFECT_LAUNCHER_COMMON, 0x1F0, 8.0f, 0x201F, 1},
+    {RESOURCE_WEAPON, -1, EFFECT_LAUNCHER_COMMON, 0x1C8, 8.0f, 0x2022, 0},
+    {RESOURCE_WEAPON, -1, EFFECT_LAUNCHER_COMMON, 0x1CC, 16.0f, 0x2023, 0},
+    {RESOURCE_WEAPON, -1, EFFECT_LAUNCHER_COMMON, 0x1C8, 4.0f, 0x2022, 0},
+    {RESOURCE_EGG_SHADOW_ANDROID, 0x4, EFFECT_LAUNCHER_COMMON, 0x10D, 4.0f, 0x201F, 1},
+    {RESOURCE_GUN_BIGFOOT, 0x6, EFFECT_LAUNCHER_COMMON, 0x1F0, 4.0f, 0x2022, 1},
+    {-1, -1, EFFECT_LAUNCHER_BOSS, 0, 4.0f, 0x201F, 1},
 };
 
 /* Steering and speed constants (names inferred; s_group0* is used when field_0x28 == 0 and
@@ -283,8 +283,8 @@ void Homing::OnHit(const UnkResult_80051B58 &hit) {
     }
 }
 
-void Homing::StartEffect(int launcherIdx, int effectId) {
-    m_effect = fn_8005E374(launcherIdx, &m_motion.position, &m_motion.velocity, effectId, m_owner);
+void Homing::StartEffect(EffectLauncherIndex launcher, int effectId) {
+    m_effect = fn_8005E374(launcher, &m_motion.position, &m_motion.velocity, effectId, m_owner);
     /* The original constructs an unused ColorARGB(0xC8, 0xC8, 0xC8). */
     ColorARGB unusedColor(0xC8, 0xC8, 0xC8);
 }

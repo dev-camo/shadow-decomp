@@ -99,16 +99,15 @@ CHECK_OFFSETOF(EnemyDispCommon, field_0x3C, 0x3C);
 CHECK_SIZEOF(EnemyDispCommon, 0x44);
 
 /* Effect launchers defined in Game/fn_801A1E48.cpp, after EnemyDispCommon's file (behaviour
- * inferred from their bodies): each passes 0, its arguments and the address of
- * g_gameState.frameTime.character.scale to an effect creator and returns the effect. fn_801A1E48
- * forwards a matrix and id to fn_801D2C28, fn_801A1ED8 to fn_801D2B74, and fn_801A1F54 a position,
- * a second vector and id to fn_801D2AFC. The pointer spellings are inferred. */
+ * inferred from their bodies): each creates one of the common effects with the time scale
+ * g_gameState.frameTime.character.scale and returns it. fn_801A1E48 forwards a matrix and id to
+ * LaunchEffectFollowingMatrix, fn_801A1ED8 to LaunchEffectAtMatrix, and fn_801A1F54 a position, a
+ * direction and id to LaunchEffectAtDirection. The pointer spellings are inferred. */
 extern "C" {
 boost::weak_ptr<Effect::System::EffectElement> fn_801A1E48(const Matrix34 *matrix, int id);
 boost::weak_ptr<Effect::System::EffectElement> fn_801A1ED8(const Matrix34 *matrix, int id);
-/* As fn_801A1F54, through a different effect creator: passes position, vector and id to
- * fn_801D2BEC (behaviour from its body and BkWingLargeAirCutter's call, which passes its
- * position, angles and an effect id; pointer spelling inferred). */
+/* The effect follows position and vector, which is its rotation (LaunchEffectFollowingTransform).
+ * BkWingLargeAirCutter passes its position and its angles. */
 boost::weak_ptr<Effect::System::EffectElement> fn_801A1E8C(const Vector3 *position,
                                                            const Vector3 *vector, int id);
 boost::weak_ptr<Effect::System::EffectElement> fn_801A1F54(const Vector3 *position,

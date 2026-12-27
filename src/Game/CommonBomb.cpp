@@ -57,8 +57,8 @@ class Bomb : public Task {
   public:
     /* Builds the task under parent with the name "CommonBomb", copies *position into m_position,
      * stores type and mask, clears m_time, starts the type's effect at m_position with the zero
-     * vector as its second vector (fn_801D2AFC with 0 before the position and after the id; the
-     * effect is not kept), then calls CreateProbe with m_position, a copy of owner and value. */
+     * vector as its direction (LaunchEffectAtDirection; the effect is not kept), then calls
+     * CreateProbe with m_position, a copy of owner and value. */
     Bomb(Task *parent, const boost::weak_ptr<CharInfo> &owner, const Vector3 *position, int type,
          int mask, float value);
     /* Calls ReleaseProbe before the members are destroyed. */
@@ -118,7 +118,7 @@ Bomb::Bomb(Task *parent, const boost::weak_ptr<CharInfo> &owner, const Vector3 *
 
     Vector3 vector(0.0f, 0.0f, 0.0f);
 
-    fn_801D2AFC(0, m_position, &vector, s_types[m_type].effect, 0);
+    LaunchEffectAtDirection(EFFECT_LAUNCHER_COMMON, m_position, &vector, s_types[m_type].effect, 0);
     CreateProbe(&m_position, owner, value);
 }
 

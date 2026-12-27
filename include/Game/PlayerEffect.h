@@ -93,8 +93,8 @@ class Effect : public Task {
     void ClearBarrier();
     void ClearBarrierImmediate();
 
-    /* Each of the next functions creates effect id with launcher 0, the common effects, and returns
-     * it. The pointer is empty when no effect was created. The names follow the methods of
+    /* Each of the next functions creates effect id of the common effects and returns it. The
+     * pointer is empty when no effect was created. The names follow the methods of
      * Effect::PJS::Launcher (Game/EffectLauncher.h). The time scale is that of the player's
      * m_frameTime. CameraDemo multiplies its time step by it too. */
 
@@ -108,7 +108,7 @@ class Effect : public Task {
      * (unchecked). */
     boost::weak_ptr< ::Effect::System::EffectElement>
     LaunchEffectAtDirection(const Vector3 *position, const Vector3 *direction, int id);
-    /* At position, turned by rotation. */
+    /* At position, turned by the x and y angles of rotation (its z is not used). */
     boost::weak_ptr< ::Effect::System::EffectElement>
     LaunchEffectAtRotation(const Vector3 *position, const UnkRotation3 *rotation, int id);
     /* The effect has no place yet. */

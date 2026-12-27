@@ -53,7 +53,7 @@ bool OnEWorldStageFinish() {
 bool OnBossLastStageInitialize() {
     CharacterResourceManagerSingleton::Instance()->AddRef(
         CharacterResourceManager::KIND_SUPER_SHADOW);
-    fn_801D2DE8(2);
+    LoadEffectLauncher(EFFECT_LAUNCHER_SUPER_SHADOW);
     return true;
 }
 
@@ -68,6 +68,6 @@ bool OnBossLastStageStartOver() {
 bool OnBossLastStageFinish() {
     CharacterResourceManagerSingleton::Instance()->Release(
         CharacterResourceManager::KIND_SUPER_SHADOW);
-    fn_801D2D14(2);
+    ReleaseEffectLauncher(EFFECT_LAUNCHER_SUPER_SHADOW);
     return true;
 }

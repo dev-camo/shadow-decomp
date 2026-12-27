@@ -431,8 +431,9 @@ void EggShadowAndroid::StopBelt() {
  * without testing it, assuming the enemy's own character info is alive while the enemy is. */
 void EggShadowAndroid::StartJumpEffect() {
     if (m_jumpEffect.expired()) {
-        m_jumpEffect = fn_801D2C28(0, &m_jumpEffectMatrix, 0x23,
-                                   &fn_8017D014(this).lock()->GetFrameTime()->scale);
+        m_jumpEffect =
+            LaunchEffectFollowingMatrix(EFFECT_LAUNCHER_COMMON, &m_jumpEffectMatrix, 0x23,
+                                        &fn_8017D014(this).lock()->GetFrameTime()->scale);
     }
 }
 
@@ -445,8 +446,9 @@ void EggShadowAndroid::StopJumpEffect() {
 
 void EggShadowAndroid::StartFlightEffect() {
     if (m_flightEffect.expired()) {
-        m_flightEffect = fn_801D2C28(0, &m_flightEffectMatrix, 0x24,
-                                     &fn_8017D014(this).lock()->GetFrameTime()->scale);
+        m_flightEffect =
+            LaunchEffectFollowingMatrix(EFFECT_LAUNCHER_COMMON, &m_flightEffectMatrix, 0x24,
+                                        &fn_8017D014(this).lock()->GetFrameTime()->scale);
     }
 }
 
