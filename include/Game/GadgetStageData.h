@@ -22,29 +22,30 @@ extern "C" {
  * resource when the allocation fails) to ResourceManager::Register with RESOURCE_STAGE_GADGET. It
  * then formats "stg%04d/stg%04d_fx.one" the same way and, when that path passes the same test,
  * stores the launcher Effect::PJS::Launcher::Create creates for it as the launch info that
- * fn_80168A50, fn_80168B38 and fn_80168C48 use. Its second hook releases that launch info and
- * calls ResourceManager::Remove with RESOURCE_STAGE_GADGET. */
+ * PlayStageEffect uses. Its second hook releases that launch info and calls ResourceManager::Remove
+ * with RESOURCE_STAGE_GADGET. */
 void fn_80168FF4(void);
 void fn_80168FF0(void);
 void fn_80168E64(void);
 void fn_80168D68(void);
+}
 
-/* The next three functions create effect id with the stage's launch info, clear its ELEMENT_FLAG_4
- * and return it. The pointer is empty when no effect was created (behaviour from their bodies). */
+/* PlayStageEffect (name inferred) creates effect id of the stage's effect file, places it, clears
+ * its ELEMENT_FLAG_4 and returns it. The pointer is empty when no effect was created (behaviour
+ * from the bodies). */
 
 /* At position, turned by the angles of the opposite of direction. */
-boost::weak_ptr<Effect::System::EffectElement> fn_80168C48(const Vector3 *position,
-                                                           const Vector3 *direction, int id);
+boost::weak_ptr<Effect::System::EffectElement> PlayStageEffect(const Vector3 *position,
+                                                               const Vector3 *direction, int id);
 /* At position, turned by rotation. */
-boost::weak_ptr<Effect::System::EffectElement> fn_80168B38(const Vector3 *position,
-                                                           const UnkRotation3 *rotation, int id);
+boost::weak_ptr<Effect::System::EffectElement>
+PlayStageEffect(const Vector3 *position, const UnkRotation3 *rotation, int id);
 /* With matrix as its base transform (SetBaseMatrix). The const reference is inferred: the BK_TANK
  * gadget passes the matrix that BKTank::SetBKTank::GetNodeMatrix returns by value in place at its
  * eight calls (four in Update, four in OnAttack). A pointer parameter needs a name for that result:
  * a named matrix adds a copy of it at each call (three instructions more), and a named reference to
  * it sets up the two arguments in the other order (two words differ at each call) (both
  * measured). */
-boost::weak_ptr<Effect::System::EffectElement> fn_80168A50(const Matrix34 &matrix, int id);
-}
+boost::weak_ptr<Effect::System::EffectElement> PlayStageEffect(const Matrix34 &matrix, int id);
 
 #endif

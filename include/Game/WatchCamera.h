@@ -27,7 +27,7 @@ namespace WatchCamera {
 class Sight {
   public:
     /* Copies the position and tries to start effect 0x6A at it (the original passes the argument,
-     * not the copy, to fn_80168C48); when the effect exists, it follows the copy. */
+     * not the copy, to PlayStageEffect); when the effect exists, it follows the copy. */
     Sight(const Vector3 *position);
     /* Stops the effect when it still exists. */
     ~Sight();

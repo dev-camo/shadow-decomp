@@ -60,8 +60,8 @@ void fn_80168D68(void) {
     ResourceManager::Instance()->Remove(RESOURCE_STAGE_GADGET);
 }
 
-boost::weak_ptr<EffectElement> fn_80168C48(const Vector3 *position, const Vector3 *direction,
-                                           int id) {
+boost::weak_ptr<EffectElement> PlayStageEffect(const Vector3 *position, const Vector3 *direction,
+                                               int id) {
     boost::weak_ptr<EffectElement> result;
 
     result = Effect::PJS::EffectManagerPJS::Instance()->Create(s_stageLaunchInfo.get(), id);
@@ -82,8 +82,8 @@ boost::weak_ptr<EffectElement> fn_80168C48(const Vector3 *position, const Vector
     return result;
 }
 
-boost::weak_ptr<EffectElement> fn_80168B38(const Vector3 *position, const UnkRotation3 *rotation,
-                                           int id) {
+boost::weak_ptr<EffectElement> PlayStageEffect(const Vector3 *position,
+                                               const UnkRotation3 *rotation, int id) {
     boost::weak_ptr<EffectElement> result;
 
     result = Effect::PJS::EffectManagerPJS::Instance()->Create(s_stageLaunchInfo.get(), id);
@@ -99,7 +99,7 @@ boost::weak_ptr<EffectElement> fn_80168B38(const Vector3 *position, const UnkRot
     return result;
 }
 
-boost::weak_ptr<EffectElement> fn_80168A50(const Matrix34 &matrix, int id) {
+boost::weak_ptr<EffectElement> PlayStageEffect(const Matrix34 &matrix, int id) {
     boost::weak_ptr<EffectElement> result;
 
     result = Effect::PJS::EffectManagerPJS::Instance()->Create(s_stageLaunchInfo.get(), id);

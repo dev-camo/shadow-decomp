@@ -96,7 +96,7 @@ static void GiveItem(boost::shared_ptr<CharInfo> hit, void *context) {
 
         SendGetItemCommand(hit, s_itemKinds[give->item], count, true);
         AddScore(hit, s_scoreIds[give->item]);
-        fn_8015D794(&give->position, 0xA9);
+        PlayCommonEffect(&give->position, 0xA9);
         AudioManager::Instance()->Play(0xE01C, 0, 0);
 
         if (hit->IsPlayerCharacter() && !IsPlayerOnGround(hit)) {

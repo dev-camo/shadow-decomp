@@ -419,7 +419,7 @@ void Ring::CollectTouchedRings() {
                         WorldSingleton::Instance()->fn_800C78B0(&m_rings[i].m_probe);
                         fn_801E7108(m_rings[i].m_target);
                         m_rings[i].Take();
-                        fn_8015D794(&m_rings[i].m_position, 0x8A);
+                        PlayCommonEffect(&m_rings[i].m_position, 0x8A);
                     }
                 }
             }

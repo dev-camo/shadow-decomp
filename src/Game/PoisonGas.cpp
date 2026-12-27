@@ -63,7 +63,7 @@ PoisonGas::PoisonGas(Task *parent, SetAdapter *owner)
     m_charInfo->m_commandUnit->m_handler =
         CharCommandHandler(boost::bind(&PoisonGas::OnCommand, this, _1));
     ReadOwner(owner);
-    m_effect = fn_8015D794(&m_charInfo->m_position, 0x8B);
+    m_effect = PlayCommonEffect(&m_charInfo->m_position, 0x8B);
 
     {
         boost::shared_ptr<CharaColliBase> probe =
@@ -101,7 +101,7 @@ void PoisonGas::UpdateBody(float dt) {
         m_state = 1;
         break;
     case 2:
-        fn_8015D794(&m_charInfo->m_position, 0x29F);
+        PlayCommonEffect(&m_charInfo->m_position, 0x29F);
         Deactivate();
         Finish();
         break;

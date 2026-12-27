@@ -18,7 +18,7 @@ SetParticle::SetParticle(Task *parent, SetAdapter *owner) : Gadget(parent, owner
 
     Vector3 direction(0.0f, 1.0f, 0.0f);
 
-    m_effect = fn_80168C48(&m_charInfo->m_position, &direction, m_params.number);
+    m_effect = PlayStageEffect(&m_charInfo->m_position, &direction, m_params.number);
 
     if (!m_effect.expired()) {
         /* Here and below a named local tested with get(), not an if-declaration: that form
@@ -64,7 +64,7 @@ void SetParticle::ResetFromOwner(SetAdapter *owner) {
 
         Vector3 direction(0.0f, 1.0f, 0.0f);
 
-        m_effect = fn_80168C48(&m_charInfo->m_position, &direction, m_params.number);
+        m_effect = PlayStageEffect(&m_charInfo->m_position, &direction, m_params.number);
 
         if (!m_effect.expired()) {
             boost::shared_ptr<EffectElement> effect(m_effect.lock());

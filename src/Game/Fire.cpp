@@ -40,7 +40,7 @@ Fire::Fire(Task *parent, SetAdapter *owner) : Gadget(parent, owner), m_scale(1.0
     m_charInfo->m_commandUnit->m_handler =
         CharCommandHandler(boost::bind(&Fire::OnCommand, this, _1));
     ReadOwner(owner);
-    m_effect = fn_8015D794(&m_charInfo->m_position, 0xA6);
+    m_effect = PlayCommonEffect(&m_charInfo->m_position, 0xA6);
 
     {
         boost::shared_ptr<CharaColliBase> probe =
@@ -79,7 +79,7 @@ void Fire::UpdateBody(float dt) {
         m_state = 1;
         break;
     case 2:
-        fn_8015D794(&m_charInfo->m_position, 0x29C);
+        PlayCommonEffect(&m_charInfo->m_position, 0x29C);
         Deactivate();
         Finish();
         break;

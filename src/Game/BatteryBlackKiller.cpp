@@ -290,7 +290,7 @@ void BatteryBlackKiller::fn_801B62C4(const boost::weak_ptr<CharInfo> &character)
         CameraUpdateCallback(boost::bind(&BatteryBlackKiller::OnCameraUpdate, this, _1));
     m_cameraRequest = fn_801CED24(m_camera, 0, 0, 0, 0, 0, 0);
 
-    m_effect = fn_8015D794(&m_position, 0x17B);
+    m_effect = PlayCommonEffect(&m_position, 0x17B);
 }
 
 void BatteryBlackKiller::fn_801B6254() {
@@ -381,7 +381,7 @@ void BatteryBlackKiller::StartCrashEffect() {
         effect.field_0x54 = 1;
         effect.field_0x4C = 150;
         fn_8015D93C(&effect);
-        fn_8015D794(&effect.field_0x4, 0xB9);
+        PlayCommonEffect(&effect.field_0x4, 0xB9);
     }
 }
 

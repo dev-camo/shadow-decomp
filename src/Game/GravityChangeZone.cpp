@@ -101,7 +101,7 @@ void GravityChangeZone::UpdateBody(float dt) {
 
     if (m_hitFlags.Test(0)) {
         if (m_effect.expired()) {
-            m_effect = fn_80168C48(&m_charInfo->m_position, &s_effectDirection, 0xE);
+            m_effect = PlayStageEffect(&m_charInfo->m_position, &s_effectDirection, 0xE);
         }
 
         SetStageGravityDirection(m_params.gravity);

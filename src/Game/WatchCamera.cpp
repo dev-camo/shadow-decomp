@@ -454,7 +454,7 @@ Sight::Sight(const Vector3 *position) {
 
     Vector3 up(0.0f, 1.0f, 0.0f);
 
-    m_effect = fn_80168C48(position, &up, 0x6A);
+    m_effect = PlayStageEffect(position, &up, 0x6A);
     if (boost::shared_ptr<EffectElement> effect = m_effect.lock()) {
         effect->SetTranslationSource(&m_position);
     }
@@ -503,7 +503,7 @@ void Sight::SetEffect(int id) {
 
     Vector3 up(0.0f, 1.0f, 0.0f);
 
-    m_effect = fn_80168C48(&m_position, &up, id);
+    m_effect = PlayStageEffect(&m_position, &up, id);
     if (boost::shared_ptr<EffectElement> effect = m_effect.lock()) {
         effect->SetTranslationSource(&m_position);
     }

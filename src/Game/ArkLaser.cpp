@@ -228,7 +228,7 @@ void ArkLaser::OnStateChange(int previous, int next) {
     switch (next) {
     case 1:
         if (m_effect.expired()) {
-            m_effect = fn_80168C48(&m_charInfo->m_position, &s_effectDirection, 0x27);
+            m_effect = PlayStageEffect(&m_charInfo->m_position, &s_effectDirection, 0x27);
 
             boost::shared_ptr<EffectElement> effect = m_effect.lock();
 

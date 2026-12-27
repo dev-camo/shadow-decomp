@@ -14,7 +14,7 @@
 struct SetParticleParams {
     SetParticleParams() : number(0), scaleX(1.0f), scaleY(1.0f), scaleZ(1.0f) {}
 
-    /* 0x00 */ s32 number; /* the effect id passed to fn_80168C48 */
+    /* 0x00 */ s32 number; /* the effect id passed to PlayStageEffect */
     /* 0x04 */ float scaleX;
     /* 0x08 */ float scaleY;
     /* 0x0C */ float scaleZ;
@@ -22,14 +22,14 @@ struct SetParticleParams {
 CHECK_SIZEOF(SetParticleParams, 0x10);
 
 /* SetParticle (class name from RTTI; the gadget's descriptor is "PARTICLE"): an effect without a
- * model. The constructor starts effect "number" at the character info's position with the
- * direction (0, 1, 0) (fn_80168C48); when the effect's weak pointer is not expired and the effect
- * still locks, it stores the address of m_matrix as the effect's matrix source (SetMatrixSource).
+ * model. The constructor starts effect "number" at the character info's position with the direction
+ * (0, 1, 0) (PlayStageEffect); when the effect's weak pointer is not expired and the effect still
+ * locks, it stores the address of m_matrix as the effect's matrix source (SetMatrixSource).
  * m_matrix holds the owner's position, rotation and scale. A reset with another "number" first
  * clears the old effect's ELEMENT_ACTIVE flag, when its weak pointer is not expired and it still
- * locks, and resets the weak pointer (only when it was not expired), then starts the new effect
- * the same way. The destructor clears the flag and resets the pointer under the same conditions.
- * The update does nothing. Behaviour inferred; method names marked "(name inferred)" are not
+ * locks, and resets the weak pointer (only when it was not expired), then starts the new effect the
+ * same way. The destructor clears the flag and resets the pointer under the same conditions. The
+ * update does nothing. Behaviour inferred; method names marked "(name inferred)" are not
  * original. */
 class SetParticle : public Gadget {
   public:

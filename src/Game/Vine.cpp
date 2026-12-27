@@ -695,7 +695,7 @@ FireBallBlast::FireBallBlast(Task *parent, const Vector3 *position) : Task(paren
 
     Vector3 direction(0.0f, 1.0f, 0.0f);
 
-    fn_80168C48(&m_position, &direction, 0x1A);
+    PlayStageEffect(&m_position, &direction, 0x1A);
     m_state = 0;
     m_timer = 0.0f;
     m_radius = 0.0f;

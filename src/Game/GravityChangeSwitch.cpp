@@ -25,7 +25,7 @@ using Sonicteam::System::Geometry::Line;
 
 const char *GravityChangeSwitch::s_name = "GravityChangeSwitch";
 
-/* The direction passed to fn_80168C48 with the effect's position (0, 0, -1), copied from a
+/* The direction passed to PlayStageEffect with the effect's position (0, 0, -1), copied from a
  * temporary as the original's start-up function does. */
 static Vector3 s_effectDirection = Vector3(0.0f, 0.0f, -1.0f);
 
@@ -78,7 +78,7 @@ void GravityChangeSwitch::UpdateBody(float dt) {
 
     if (m_hitFlags.Test(0)) {
         if (m_effect.expired()) {
-            m_effect = fn_80168C48(&m_charInfo->m_position, &s_effectDirection, 0xE);
+            m_effect = PlayStageEffect(&m_charInfo->m_position, &s_effectDirection, 0xE);
         }
 
         SetStageGravityDirection(m_params.gravity);

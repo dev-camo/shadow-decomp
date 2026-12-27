@@ -60,7 +60,7 @@ SecretKey::SecretKey(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_model->EnableMotionYMove();
     m_model->EnableMotionLoop("mtn");
     m_model->RequestMotion(0);
-    m_effect = fn_8015D794(&m_charInfo->m_position, 0x8D);
+    m_effect = PlayCommonEffect(&m_charInfo->m_position, 0x8D);
     m_target = fn_801E7128(boost::weak_ptr<CharInfo>(m_charInfo), Target::Status::Vacuum);
     ReadOwner(m_owner);
     UpdateModelMatrix();

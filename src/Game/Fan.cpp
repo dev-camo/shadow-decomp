@@ -385,7 +385,7 @@ void Fan::UpdateRunning(float dt) {
         if (m_effect.expired()) {
             Vector3 direction(0.0f, 0.0f, -1.0f);
 
-            m_effect = fn_8015D7DC(&m_charInfo->m_position, &direction, 0xD9);
+            m_effect = PlayCommonEffect(&m_charInfo->m_position, &direction, 0xD9);
         }
 
         if (!m_motion.expired()) {

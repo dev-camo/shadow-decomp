@@ -108,17 +108,15 @@ CHECK_SIZEOF(AttackEndCommand, 0x18);
 
 } // namespace GadgetCommand
 
-extern "C" {
-/* The next three functions create effect id of the common effects (launcher 0) and return it. The
- * pointer is empty when no effect was created (behaviour from their bodies). */
+/* PlayCommonEffect (name inferred) creates effect id of the common effects (launcher 0) and returns
+ * it. The pointer is empty when no effect was created (behaviour from the bodies). */
 
-/* fn_801D2AFC: at position, turned by the angles of the opposite of direction. */
-boost::weak_ptr<Effect::System::EffectElement> fn_8015D7DC(const Vector3 *position,
-                                                           const Vector3 *direction, int id);
+/* At position, turned by the angles of the opposite of direction (fn_801D2AFC). */
+boost::weak_ptr<Effect::System::EffectElement> PlayCommonEffect(const Vector3 *position,
+                                                                const Vector3 *direction, int id);
 /* The same with the direction (0, 1, 0). */
-boost::weak_ptr<Effect::System::EffectElement> fn_8015D794(const Vector3 *position, int id);
-/* fn_801D2B74: at a copy of matrix (the SECRETDOOR gadget passes a frame's world matrix). */
-boost::weak_ptr<Effect::System::EffectElement> fn_8015D754(const Matrix34 *matrix, int id);
-}
+boost::weak_ptr<Effect::System::EffectElement> PlayCommonEffect(const Vector3 *position, int id);
+/* At a copy of matrix (fn_801D2B74); the SECRETDOOR gadget passes a frame's world matrix. */
+boost::weak_ptr<Effect::System::EffectElement> PlayCommonEffect(const Matrix34 *matrix, int id);
 
 #endif

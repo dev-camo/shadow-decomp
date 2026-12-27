@@ -70,8 +70,8 @@ class BreakObj : public Gadget {
      * character info with 1.3 at 0x34 and, at 0x44, the clump that ResourceManager::GetData returns
      * for the file the entry names (not checked). When that file name is BRKOBJGUNCRSH.DFF it then
      * passes sound 0x101C and the character info's position to AudioManager::Play; for any other
-     * name sound 0x101D, and then fn_8015D794 gets the character info's position raised by 10 on
-     * the y axis and 0xB9 (an effect, inferred; the returned weak pointer is discarded) (name
+     * name sound 0x101D, and then it plays the common effect 0xB9 at the character info's position
+     * raised by 10 on the y axis (PlayCommonEffect; the returned weak pointer is discarded) (name
      * inferred). */
     void StartBreakEffect();
 

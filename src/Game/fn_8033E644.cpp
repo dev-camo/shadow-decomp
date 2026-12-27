@@ -2,7 +2,7 @@
  * three debris clumps from model (modelIndex + 1000, +2000, +3000) via GadgetModelInfo::GetPartInfo
  * and ResourceManager::GetData, launches GadgetCrash3D debris via fn_8015D97C when at least one
  * clump is found, plays the sound with the id modelIndex in the model's data when there is one, and
- * spawns effect 0xB6 via fn_8015D794.
+ * plays the common effect 0xB6 (PlayCommonEffect).
  *
  * Preconditions (unchecked in the bytes): position and rotation must be non-null; model must be
  * non-null before the sound lookup (model->m_gadgetData is read without a null check even though
@@ -83,5 +83,5 @@ extern "C" void fn_8033E644(boost::shared_ptr<GadgetModelInfo> model, int modelI
         }
     }
 
-    fn_8015D794(position, 0xB6);
+    PlayCommonEffect(position, 0xB6);
 }

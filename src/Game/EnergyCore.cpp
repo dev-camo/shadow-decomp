@@ -134,7 +134,7 @@ void EnergyCore::SetTransform(Vector3 *position, UnkRotation3 *rotation) {
 
 void EnergyCore::SetType(int type) {
     m_type = type;
-    m_effect = fn_8015D794(&m_charInfo->m_position, s_effectIds[m_type]);
+    m_effect = PlayCommonEffect(&m_charInfo->m_position, s_effectIds[m_type]);
 }
 
 void EnergyCore::DrawDebug() {
@@ -180,9 +180,9 @@ void SetEnergyCoreTask::UpdateBody(float dt) {
 
     if (m_core->IsTouched()) {
         if (m_type == 0) {
-            fn_8015D794(&m_position, 0x2A1);
+            PlayCommonEffect(&m_position, 0x2A1);
         } else {
-            fn_8015D794(&m_position, 0x2A5);
+            PlayCommonEffect(&m_position, 0x2A5);
         }
 
         Deactivate();

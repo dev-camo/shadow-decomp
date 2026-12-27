@@ -17,13 +17,13 @@ extern "C" {
  *   rotation, probes the floor via fn_8015F358, and launches GadgetCrash3D debris via fn_8015D97C.
  * - Reads the model's data (model->m_gadgetData) unconditionally; if it is non-null and has a sound
  *   with the id modelIndex, plays it at position via AudioManager::Instance()->Play(...).
- * - Finally spawns effect 0xB6 at position via fn_8015D794.
+ * - Finally plays the common effect 0xB6 at position (PlayCommonEffect).
  *
  * - Preconditions (unchecked in the bytes): model must be non-null (model->m_gadgetData is read
  *   without a null check even though the earlier clump lookup tests model.get() != 0), position and
- *   rotation must be non-null (position is passed to fn_8015D794/AudioManager::Play and both are
- *   dereferenced when any debris clump is present), ResourceManager::Instance() must be live when
- *   there is a debris part, and AudioManager::Instance() must return a live sound manager when
+ *   rotation must be non-null (position is passed to PlayCommonEffect/AudioManager::Play and both
+ *   are dereferenced when any debris clump is present), ResourceManager::Instance() must be live
+ *   when there is a debris part, and AudioManager::Instance() must return a live sound manager when
  *   there is a sound.
  *
  * - Callers: CONTAINER, HRD_CONTAINER, SECRET CONTAINER (Game/ContainerSecret.h, modelIndex = 0),

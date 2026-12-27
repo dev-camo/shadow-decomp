@@ -23,8 +23,8 @@ namespace GadgetParticle {
 /* The values of ATTR_PTCL.PTCLCATEGORY: the file that has the effect (names inferred). In the
  * gadget models on the USA disc (GUPE8P) 1337 emitters have the first value and 8 the second. */
 enum {
-    CATEGORY_STAGE = 0, /* the stage's own effects (fn_80168C48) */
-    CATEGORY_COMMON = 1 /* common/CommonEffect.one (fn_8015D7DC) */
+    CATEGORY_STAGE = 0, /* the stage's own effects (PlayStageEffect) */
+    CATEGORY_COMMON = 1 /* common/CommonEffect.one (PlayCommonEffect) */
 };
 
 /* The bits of ATTR_PTCL.PTCLFLAG (names inferred). The models on that disc set the first two

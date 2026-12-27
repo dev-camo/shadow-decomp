@@ -33,7 +33,7 @@ using SonicteamUSA::System::CharaColli::AttackCallbackParam;
 using SonicteamUSA::System::CharaColli::CharaColliAttack;
 namespace Kind = ShootingGame::Kind;
 
-/* The effect that a burst balloon starts (the id passed to fn_80168C48), by kind. */
+/* The effect that a burst balloon starts (the id passed to PlayStageEffect), by kind. */
 static int s_effects[4] = {25, 31, 19, 14};
 
 const char *Balloon::s_name = "ShootingGame::Balloon";
@@ -106,7 +106,7 @@ void Balloon::Update(float dt) {
         Vector3 position = m_charInfo->m_position;
 
         Vector3 up(0.0f, 1.0f, 0.0f);
-        fn_80168C48(&position, &up, s_effects[m_param.m_kind]);
+        PlayStageEffect(&position, &up, s_effects[m_param.m_kind]);
 
         if (m_param.m_kind == Kind::B || m_param.m_kind == Kind::N) {
             AudioManager::Instance()->Play(0x7433, &m_charInfo->m_position, 0, SE_OPTION_POSITION);

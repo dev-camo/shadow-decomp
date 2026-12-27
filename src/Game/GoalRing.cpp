@@ -51,7 +51,7 @@ GoalRing::GoalRing(Task *parent, SetAdapter *owner) : Gadget(parent, owner), m_c
     m_model->EnableMotionLoop("ring");
     m_model->RequestMotion("ring");
     m_model->EnableMotionYMove();
-    m_effect = fn_8015D794(&m_charInfo->m_position, 0x8E);
+    m_effect = PlayCommonEffect(&m_charInfo->m_position, 0x8E);
 
     if (s_colorEffectIds[m_shownColor] != -1) {
         m_colorEffect = fn_801D2B38(0, &m_charInfo->m_position, &m_charInfo->m_rotation,
