@@ -1031,8 +1031,8 @@ CharaColliManager::GetAttack(boost::shared_ptr<CharaColliBase> collision) {
     return g_noAttack;
 }
 
-bool CharaColliManager::SetDamageCallback(boost::weak_ptr<CharaColliAttack> attack, int defense,
-                                          AttackCallback callback) {
+bool CharaColliManager::SetDamageCallback(boost::weak_ptr<CharaColliAttack> attack,
+                                          AttackLevel defense, AttackCallback callback) {
     boost::shared_ptr<CharaColliAttack> locked = attack.lock();
     CharaColliAttack *object = locked.get();
     if (object == 0) {

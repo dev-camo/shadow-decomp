@@ -2,6 +2,7 @@
 #define GAME_CHARACOLLIMANAGER_H
 
 #include "Game/AttackCallback.h"
+#include "Game/AttackLevel.h"
 #include "Game/BitTable.h"
 #include "Game/CharaColliBase.h"
 #include "Game/CharInfo.h"
@@ -240,7 +241,7 @@ class CharaColliManager {
     boost::weak_ptr<CharaColliAttack> GetAttack(boost::shared_ptr<CharaColliBase> collision);
     /* When attack still exists, opens its object to attacks with a strength above defense, for
      * which callback is called, and returns true; otherwise returns false. */
-    bool SetDamageCallback(boost::weak_ptr<CharaColliAttack> attack, int defense,
+    bool SetDamageCallback(boost::weak_ptr<CharaColliAttack> attack, AttackLevel defense,
                            AttackCallback callback);
     /* RunAttackCallbacks for attack and the object of every result in hits. */
     void RunAttackCallbacks(boost::weak_ptr<CharaColliAttack> attack,

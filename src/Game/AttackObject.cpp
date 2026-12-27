@@ -50,7 +50,7 @@ AttackObject::AttackObject(const AttackObjectParams &params) : m_params(params) 
                                   AttackCallback(boost::bind(&AttackObject::OnHitBefore, this, _1)),
                                   AttackCallback(boost::bind(&AttackObject::OnHitAfter, this, _1)));
 
-                if (m_params.defense != 6) {
+                if (m_params.defense != ATTACK_LEVEL_6) {
                     attack->SetDamageCallback(
                         m_params.defense,
                         AttackCallback(boost::bind(&AttackObject::OnDamage, this, _1)));

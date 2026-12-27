@@ -78,8 +78,9 @@ Meteor::Meteor(Task *parent, SetAdapter *owner) : Gadget(parent, owner), m_state
 
     boost::shared_ptr<CharaColliAttack> attack(m_model->CreateAttack(0).lock());
     if (attack.get() != 0) {
-        attack->SetDamageCallback(1, AttackCallback(boost::bind(&Meteor::OnDamage, this, _1)));
-        attack->SetAttack(4, 5.0f, ATTACK_KIND_BODY,
+        attack->SetDamageCallback(ATTACK_LEVEL_1,
+                                  AttackCallback(boost::bind(&Meteor::OnDamage, this, _1)));
+        attack->SetAttack(ATTACK_LEVEL_4, 5.0f, ATTACK_KIND_BODY,
                           AttackCallback(boost::bind(&Meteor::OnHitBefore, this, _1)),
                           AttackCallback(boost::bind(&Meteor::OnHitAfter, this, _1)));
     }

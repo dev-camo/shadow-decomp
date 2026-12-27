@@ -95,7 +95,7 @@ void AttackImpl::SetHitCallbacks(const AttackCallback &hitBeforeCallback,
     boost::shared_ptr<CharaColliAttack> attack = m_attack.lock();
 
     if (attack) {
-        attack->SetAttack(3, 0.0f, ATTACK_KIND_BODY,
+        attack->SetAttack(ATTACK_LEVEL_3, 0.0f, ATTACK_KIND_BODY,
                           AttackCallback(boost::bind(&AttackImpl::OnHitBefore, this, _1)),
                           AttackCallback(boost::bind(&AttackImpl::OnHitAfter, this, _1)));
     }
@@ -112,7 +112,8 @@ void AttackImpl::SetDamageCallback(const AttackCallback &callback) {
     boost::shared_ptr<CharaColliAttack> attack = m_attack.lock();
 
     if (attack) {
-        attack->SetDamageCallback(0, AttackCallback(boost::bind(&AttackImpl::OnDamage, this, _1)));
+        attack->SetDamageCallback(ATTACK_LEVEL_0,
+                                  AttackCallback(boost::bind(&AttackImpl::OnDamage, this, _1)));
     }
     m_damageCallback = callback;
 }

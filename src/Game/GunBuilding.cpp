@@ -47,7 +47,7 @@ GunBuilding::GunBuilding(Task *parent, SetAdapter *owner) : Gadget(parent, owner
     m_probe = manager->CreateSphere(position, 10.0f, 0x200, CULLING_GROUP_TRIGGER, 0, m_charInfo,
                                     g_zeroVector);
     boost::weak_ptr<CharaColliAttack> attackWeak = manager->CreateAttack(m_probe);
-    manager->SetDamageCallback(attackWeak, 1,
+    manager->SetDamageCallback(attackWeak, ATTACK_LEVEL_1,
                                AttackCallback(boost::bind(&GunBuilding::OnDamage, this, _1)));
 
     UpdateModelMatrix();

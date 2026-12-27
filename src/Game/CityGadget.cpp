@@ -151,7 +151,7 @@ void CityGadget::SetupModel() {
         boost::shared_ptr<CharaColliAttack> attack(m_model->CreateAttack(m_type->modelId).lock());
 
         if (attack.get() != 0) {
-            attack->SetDamageCallback(1,
+            attack->SetDamageCallback(ATTACK_LEVEL_1,
                                       AttackCallback(boost::bind(&CityGadget::OnDamage, this, _1)));
         }
         break;

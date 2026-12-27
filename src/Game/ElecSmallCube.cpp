@@ -23,7 +23,7 @@ ElecSmallCube::ElecSmallCube(Task *parent, SetAdapter *owner) : Gadget(parent, o
     m_model->EnableCollisionSetting("col", m_charInfo);
     boost::weak_ptr<CharaColliAttack> weakAttack = m_model->CreateAttack(0);
     if (boost::shared_ptr<CharaColliAttack> attack = weakAttack.lock()) {
-        attack->SetDamageCallback(1,
+        attack->SetDamageCallback(ATTACK_LEVEL_1,
                                   AttackCallback(boost::bind(&ElecSmallCube::OnDamage, this, _1)));
     }
 

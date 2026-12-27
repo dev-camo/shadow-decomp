@@ -148,7 +148,8 @@ void Barrier::CreateCollision() {
     m_attack = manager->CreateAttack(m_probe);
     boost::shared_ptr<CharaColliAttack> attack(m_attack.lock());
     if (attack.get() != 0) {
-        attack->SetDamageCallback(1, AttackCallback(boost::bind(&Barrier::OnDamage, this, _1)));
+        attack->SetDamageCallback(ATTACK_LEVEL_1,
+                                  AttackCallback(boost::bind(&Barrier::OnDamage, this, _1)));
     }
 
     UpdateCollision();

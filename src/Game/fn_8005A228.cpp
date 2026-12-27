@@ -209,7 +209,8 @@ fn_8005A300(int arg0, boost::weak_ptr<CharInfo> owner, AttackCallback hitBeforeC
         boost::shared_ptr<CharaColliAttack>(new CharaColliAttack());
 
     if (attack.get() != 0) {
-        attack->SetAttack(5, damage, ATTACK_KIND_BULLET, hitBeforeCallback, hitAfterCallback);
+        attack->SetAttack(ATTACK_LEVEL_5, damage, ATTACK_KIND_BULLET, hitBeforeCallback,
+                          hitAfterCallback);
         attack->m_owner = owner;
     }
 

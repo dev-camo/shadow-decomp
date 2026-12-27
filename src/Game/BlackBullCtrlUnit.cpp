@@ -465,11 +465,11 @@ BlackBullCtrlUnit_FireBall::BlackBullCtrlUnit_FireBall(BlackBullVarParam *param,
         boost::shared_ptr<CharaColliAttack> attack = attackWeak.lock();
         if (attack) {
             attack->m_damage = 1.0f;
-            attack->m_strength = 4;
+            attack->m_strength = ATTACK_LEVEL_4;
             attack->m_kindFlags = ATTACK_KIND_BULLET;
             attack->m_attackEnabled = true;
             attack->m_hitBeforeCallback = GetHitBeforeCallback();
-            attack->m_defense = 4;
+            attack->m_defense = ATTACK_LEVEL_4;
             attack->m_damageEnabled = true;
             attack->m_damageCallback = GetDamageCallback();
         }
@@ -602,7 +602,7 @@ bool BlackBullCtrlUnit_FireExplosion::Update(float arg) {
             boost::shared_ptr<CharaColliAttack> attack = attackWeak.lock();
             if (attack) {
                 attack->m_damage = 1.0f;
-                attack->m_strength = 4;
+                attack->m_strength = ATTACK_LEVEL_4;
                 attack->m_kindFlags = ATTACK_KIND_BULLET;
                 attack->m_attackEnabled = true;
                 attack->m_hitBeforeCallback = GetHitBeforeCallback();
@@ -684,7 +684,7 @@ bool BlackBullCtrlUnit_WaveRingFire::Update(float arg) {
             boost::shared_ptr<CharaColliAttack> attack = attackWeak.lock();
             if (attack) {
                 attack->m_damage = 1.0f;
-                attack->m_strength = 4;
+                attack->m_strength = ATTACK_LEVEL_4;
                 attack->m_kindFlags = ATTACK_KIND_BULLET;
                 attack->m_attackEnabled = true;
                 attack->m_hitBeforeCallback = GetHitBeforeCallback();
@@ -793,7 +793,7 @@ bool BlackBullCtrlUnit_WallFire::Update(float arg) {
                 boost::shared_ptr<CharaColliAttack> attack = attackWeak.lock();
                 if (attack) {
                     attack->m_damage = 1.0f;
-                    attack->m_strength = 4;
+                    attack->m_strength = ATTACK_LEVEL_4;
                     attack->m_kindFlags = ATTACK_KIND_BULLET;
                     attack->m_attackEnabled = true;
                     attack->m_hitBeforeCallback = GetHitBeforeCallback();

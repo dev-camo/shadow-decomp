@@ -123,7 +123,8 @@ Cream::Cream(Task *parent, SetAdapter *owner) : Gadget(parent, owner), m_touched
         CharaColliManagerSingleton::Instance()->CreateAttack(m_probe);
     boost::shared_ptr<CharaColliAttack> attack = attackWeak.lock();
 
-    attack->SetDamageCallback(1, AttackCallback(boost::bind(&Cream::OnDamage, this, _1)));
+    attack->SetDamageCallback(ATTACK_LEVEL_1,
+                              AttackCallback(boost::bind(&Cream::OnDamage, this, _1)));
 
     m_object = fn_801E72DC(0x2000);
     m_model->SetupMotion(0);

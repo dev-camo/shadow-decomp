@@ -135,7 +135,7 @@ bool BlackBull0412ModeCtrlUnit_ATK_CHARGE::Update(float arg) {
                     boost::shared_ptr<CharaColliAttack> attack = attackWeak.lock();
                     if (attack) {
                         attack->m_damage = 1.0f;
-                        attack->m_strength = 4;
+                        attack->m_strength = ATTACK_LEVEL_4;
                         attack->m_kindFlags = ATTACK_KIND_BULLET;
                         attack->m_attackEnabled = true;
                         attack->m_hitBeforeCallback = GetHitBeforeCallback();

@@ -137,14 +137,14 @@ FallingStoneHard::FallingStoneHard(SetAdapter *owner, StonePole *pole, u32 index
     if (attack.get() != 0) {
         attack->m_attackEnabled = false;
         attack->m_damage = 1.0f;
-        attack->m_strength = 4;
+        attack->m_strength = ATTACK_LEVEL_4;
         attack->m_kindFlags = ATTACK_KIND_BODY;
         attack->m_hitBeforeCallback =
             AttackCallback(boost::bind(&FallingStoneHard::OnHitBefore, this, _1));
         attack->m_hitAfterCallback =
             AttackCallback(boost::bind(&FallingStoneHard::OnHitAfter, this, _1));
         attack->m_damageEnabled = true;
-        attack->m_defense = 0;
+        attack->m_defense = ATTACK_LEVEL_0;
         attack->m_damageCallback =
             AttackCallback(boost::bind(&FallingStoneHard::OnDamage, this, _1));
     }

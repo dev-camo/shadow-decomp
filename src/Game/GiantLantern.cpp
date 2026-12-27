@@ -76,8 +76,8 @@ GiantLantern::GiantLantern(Task *parent, SetAdapter *owner) : Gadget(parent, own
 
         if (attack.get() != 0) {
             attack->SetDamageCallback(
-                1, AttackCallback(boost::bind(&GiantLantern::OnDamage, this, _1)));
-            attack->SetAttack(1, 1.0f, ATTACK_KIND_BODY | ATTACK_KIND_FIRE,
+                ATTACK_LEVEL_1, AttackCallback(boost::bind(&GiantLantern::OnDamage, this, _1)));
+            attack->SetAttack(ATTACK_LEVEL_1, 1.0f, ATTACK_KIND_BODY | ATTACK_KIND_FIRE,
                               AttackCallback(boost::bind(&GiantLantern::OnHitBefore, this, _1)),
                               AttackCallback(boost::bind(&GiantLantern::OnHitAfter, this, _1)));
         }

@@ -84,8 +84,8 @@ void EnemyCharaColliModule::fn_801A9C70() {
             CharaColliManagerSingleton::Instance()->CreateAttack(collision);
         if (boost::shared_ptr<CharaColliAttack> attack = attackRef.lock()) {
             attack->m_damage = 1.0f;
-            attack->m_strength = 1;
-            attack->m_defense = 1;
+            attack->m_strength = ATTACK_LEVEL_1;
+            attack->m_defense = ATTACK_LEVEL_1;
             attack->m_kindFlags = ATTACK_KIND_BODY;
             attack->m_attackEnabled = true;
             attack->m_damageEnabled = true;
@@ -126,7 +126,7 @@ void EnemyCharaColliModule::fn_801A9844(bool arg0, bool arg1) {
     }
 }
 
-void EnemyCharaColliModule::fn_801A9784(unsigned int value) {
+void EnemyCharaColliModule::SetAttackStrength(AttackLevel strength) {
     if (m_collision) {
         CharaColliBaseCharInfo *info = dynamic_cast<CharaColliBaseCharInfo *>(m_collision.get());
 
@@ -135,13 +135,13 @@ void EnemyCharaColliModule::fn_801A9784(unsigned int value) {
             boost::shared_ptr<CharaColliAttack> attack(attackRef.lock());
 
             if (attack) {
-                attack->m_strength = value;
+                attack->m_strength = strength;
             }
         }
     }
 }
 
-void EnemyCharaColliModule::fn_801A96C4(unsigned int value) {
+void EnemyCharaColliModule::SetDefense(AttackLevel defense) {
     if (m_collision) {
         CharaColliBaseCharInfo *info = dynamic_cast<CharaColliBaseCharInfo *>(m_collision.get());
 
@@ -150,7 +150,7 @@ void EnemyCharaColliModule::fn_801A96C4(unsigned int value) {
             boost::shared_ptr<CharaColliAttack> attack(attackRef.lock());
 
             if (attack) {
-                attack->m_defense = value;
+                attack->m_defense = defense;
             }
         }
     }

@@ -179,7 +179,7 @@ FallBuilding::FallBuilding(FallBuildingHolder *holder, SetAdapter *owner)
 
             if (attack.get() != 0) {
                 attack->SetDamageCallback(
-                    1, AttackCallback(boost::bind(&FallBuilding::OnDamage, this, _1)));
+                    ATTACK_LEVEL_1, AttackCallback(boost::bind(&FallBuilding::OnDamage, this, _1)));
             }
         }
 
@@ -192,7 +192,7 @@ FallBuilding::FallBuilding(FallBuildingHolder *holder, SetAdapter *owner)
 
             if (attack.get() != 0) {
                 attack->SetDamageCallback(
-                    1, AttackCallback(boost::bind(&FallBuilding::OnDamage, this, _1)));
+                    ATTACK_LEVEL_1, AttackCallback(boost::bind(&FallBuilding::OnDamage, this, _1)));
             }
         }
 
@@ -205,7 +205,7 @@ FallBuilding::FallBuilding(FallBuildingHolder *holder, SetAdapter *owner)
 
             if (attack.get() != 0) {
                 attack->SetDamageCallback(
-                    1, AttackCallback(boost::bind(&FallBuilding::OnDamage, this, _1)));
+                    ATTACK_LEVEL_1, AttackCallback(boost::bind(&FallBuilding::OnDamage, this, _1)));
             }
         }
     } else {

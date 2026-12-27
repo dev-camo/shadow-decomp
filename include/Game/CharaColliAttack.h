@@ -2,6 +2,7 @@
 #define GAME_CHARACOLLIATTACK_H
 
 #include "Game/AttackKind.h"
+#include "Game/AttackLevel.h"
 #include "Game/AttackResult.h"
 #include "Game/Callback.h"
 #include "Game/CharInfo.h"
@@ -107,8 +108,8 @@ namespace CharaColli {
 class CharaColliAttack {
   public:
     CharaColliAttack()
-        : m_damage(0.0f), m_strength(3), m_defense(0), m_kindFlags(0), m_attackEnabled(false),
-          m_damageEnabled(false) {}
+        : m_damage(0.0f), m_strength(ATTACK_LEVEL_3), m_defense(ATTACK_LEVEL_0), m_kindFlags(0),
+          m_attackEnabled(false), m_damageEnabled(false) {}
 
     /* Whether attack is in m_hits. Also true when attack no longer exists (USA (GUPE8P)
      * 0x8005AEAC). */
@@ -127,8 +128,8 @@ class CharaColliAttack {
     /* Lets the attack hit others. The place of damage in the parameter list is inferred: the body
      * stores the three values in this order, and AttackObject's constructor loads the float between
      * the two words (USA (GUPE8P) 0x8019954C). */
-    void SetAttack(int strength, float damage, int kindFlags, AttackCallback hitBeforeCallback,
-                   AttackCallback hitAfterCallback) {
+    void SetAttack(AttackLevel strength, float damage, int kindFlags,
+                   AttackCallback hitBeforeCallback, AttackCallback hitAfterCallback) {
         m_attackEnabled = true;
         m_strength = strength;
         m_damage = damage;
@@ -137,7 +138,7 @@ class CharaColliAttack {
         m_hitAfterCallback = hitAfterCallback;
     }
     /* Lets others hit the attack when their strength is above defense. */
-    void SetDamageCallback(int defense, const AttackCallback &callback) {
+    void SetDamageCallback(AttackLevel defense, const AttackCallback &callback) {
         m_damageEnabled = true;
         m_defense = defense;
         m_damageCallback = callback;
@@ -167,15 +168,8 @@ class CharaColliAttack {
     /* 0x1C */ CallbackSlot<void, AttackCallbackParam &> m_damageCallback;
     /* 0x28 */ CallbackSlot<void, AttackCallbackParam &> m_hitAfterCallback;
     /* 0x34 */ float m_damage;
-    /* An attack hits only what has a smaller defense. The strengths go from 0 to 5: mostly 1 for a
-     * touch, 3 for the player's own attacks, sticks and vehicles, 4 for the attacks of enemies and
-     * gadgets and 5 for bullets. Strength and defense are words here and single bytes in the PS2
-     * release (SLUS-21261, stored at 0x2ED070 and 0x2EACC8), as an enumeration would be; nothing
-     * names its values. */
-    /* 0x38 */ int m_strength;
-    /* Mostly 0 or 1; 2 for a player who attacks, 4 for what only a strength of 5 hits and 6 for
-     * what nothing hits. */
-    /* 0x3C */ int m_defense;
+    /* 0x38 */ AttackLevel m_strength;
+    /* 0x3C */ AttackLevel m_defense;
     /* What kind of attack it is. Unsigned (inferred): 0x80192F14 compares its masked bits with
      * cmplwi, which a signed field compared with an unsigned mask also gives. */
     /* 0x40 */ u32 m_kindFlags;

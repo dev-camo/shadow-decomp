@@ -81,7 +81,7 @@ ElecCoreProgram::ElecCoreProgram(Task *parent, SetAdapter *owner) : Gadget(paren
     boost::weak_ptr<CharaColliAttack> weakAttack = m_model->CreateAttack(0);
     if (boost::shared_ptr<CharaColliAttack> attack = weakAttack.lock()) {
         attack->SetDamageCallback(
-            0, AttackCallback(boost::bind(&ElecCoreProgram::OnDamage, this, _1)));
+            ATTACK_LEVEL_0, AttackCallback(boost::bind(&ElecCoreProgram::OnDamage, this, _1)));
     }
 
     m_model->EnableMaterialSetting("mat1");

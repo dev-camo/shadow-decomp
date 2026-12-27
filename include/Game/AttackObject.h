@@ -1,6 +1,7 @@
 #ifndef GAME_ATTACKOBJECT_H
 #define GAME_ATTACKOBJECT_H
 
+#include "Game/AttackLevel.h"
 #include "Game/CharaColliAttack.h"
 #include "Game/CharaColliBase.h"
 #include "Game/RotateOrder.h"
@@ -19,7 +20,7 @@ struct AttackObjectParams {
      * initializer. The parameters follow the fields in order; the position and rotation are taken
      * by value (the caller copies both). */
     AttackObjectParams(float time, void *collision, RotateOrder order, int group, float damage,
-                       int strength, int kindFlags, int defense, Vector3 position,
+                       AttackLevel strength, int kindFlags, AttackLevel defense, Vector3 position,
                        UnkRotation3 rotation) {
         field_0x0 = time;
         field_0x4 = collision;
@@ -44,9 +45,9 @@ struct AttackObjectParams {
     /* What the attack object gets (SetAttack and SetDamageCallback). No attack is strong enough for
      * a defense of 6: then the constructor installs no damage callback. */
     /* 0x10 */ float damage;
-    /* 0x14 */ int strength;
+    /* 0x14 */ AttackLevel strength;
     /* 0x18 */ int kindFlags;
-    /* 0x1C */ int defense;
+    /* 0x1C */ AttackLevel defense;
     /* 0x20 */ Vector3 field_0x20;      /* the initial position */
     /* 0x2C */ UnkRotation3 field_0x2C; /* the initial rotation */
 };

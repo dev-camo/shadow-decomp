@@ -540,7 +540,7 @@ DevilDoomCtrlUnit_FireBreath::DevilDoomCtrlUnit_FireBreath(DevilDoomVarParam *pa
         boost::shared_ptr<CharaColliAttack> attack(attackWeak.lock());
         if (attack) {
             attack->m_damage = 1.0f;
-            attack->m_strength = 4;
+            attack->m_strength = ATTACK_LEVEL_4;
             attack->m_kindFlags = ATTACK_KIND_BULLET;
             attack->m_attackEnabled = true;
             attack->m_hitBeforeCallback = GetHitBeforeCallback();
@@ -722,7 +722,7 @@ DevilDoomCtrlUnit_WingControl::DevilDoomCtrlUnit_WingControl(DevilDoomVarParam *
         boost::shared_ptr<CharaColliAttack> attack = attackWeak.lock();
         if (attack) {
             attack->m_attackEnabled = false;
-            attack->m_defense = 1;
+            attack->m_defense = ATTACK_LEVEL_1;
             attack->m_damageEnabled = true;
             attack->m_damageCallback = GetDamageCallback();
         }

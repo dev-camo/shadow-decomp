@@ -234,11 +234,11 @@ PierrotBall::PierrotBall(EggPierrot *owner)
         boost::weak_ptr<CharaColliAttack> attackRef =
             CharaColliManagerSingleton::Instance()->CreateAttack(m_collision);
         if (boost::shared_ptr<CharaColliAttack> attack = attackRef.lock()) {
-            attack->SetAttack(1, 1.0f, ATTACK_KIND_BODY,
+            attack->SetAttack(ATTACK_LEVEL_1, 1.0f, ATTACK_KIND_BODY,
                               AttackCallback(boost::bind(&PierrotBall::OnHitBefore, this, _1)),
                               AttackCallback(boost::bind(&PierrotBall::OnHitAfter, this, _1)));
             attack->SetDamageCallback(
-                1, AttackCallback(boost::bind(&PierrotBall::OnDamage, this, _1)));
+                ATTACK_LEVEL_1, AttackCallback(boost::bind(&PierrotBall::OnDamage, this, _1)));
         }
     }
     m_model.fn_801A3CA4(m_owner->GetResourceKey(), 2, 0);
