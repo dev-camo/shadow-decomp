@@ -51,7 +51,7 @@ Switch::Switch(Task *parent, SetAdapter *owner) : Gadget(parent, owner), m_type(
     if (boost::shared_ptr<CharaColliAttack> attack = attackWeak.lock()) {
         attack->m_attackEnabled = false;
         attack->m_damageEnabled = true;
-        attack->m_damageCallback = AttackCallback(boost::bind(&Switch::OnAttack, this, _1));
+        attack->m_damageCallback = AttackCallback(boost::bind(&Switch::OnDamage, this, _1));
     }
 
     m_target = fn_801E72DC(0x800);
@@ -159,13 +159,13 @@ void Switch::OnTouch(ColliDetectArgs &args) {
 
 void Switch::OnRelease(ColliDetectArgs &args) {
     /* Matching workaround: the switch lists all three values of the "type" parameter, the same
-     * three that OnTouch switches on (OnAttack switches on TYPE_ON_OFF and TYPE_ON_ALWAYS), and
-     * the TYPE_ON_OFF and TYPE_ON_ALWAYS cases are empty: a release changes nothing for those
-     * types. The empty cases are there only because they give the original's comparison tree
-     * (0x80123340-0x80123350: cmpwi 1, a beq to the TYPE_ON_TOUCH code, then bge, b and a
-     * second b past the switch). With the TYPE_ON_TOUCH case alone the function is 0x50 bytes
-     * against the original's 0x58 (2 words shorter), and an if is 0x4C. Revisit if another
-     * form gives the same tree. */
+     * three that OnTouch switches on (OnDamage switches on TYPE_ON_OFF and TYPE_ON_ALWAYS), and the
+     * TYPE_ON_OFF and TYPE_ON_ALWAYS cases are empty: a release changes nothing for those types.
+     * The empty cases are there only because they give the original's comparison tree
+     * (0x80123340-0x80123350: cmpwi 1, a beq to the TYPE_ON_TOUCH code, then bge, b and a second b
+     * past the switch). With the TYPE_ON_TOUCH case alone the function is 0x50 bytes against the
+     * original's 0x58 (2 words shorter), and an if is 0x4C. Revisit if another form gives the same
+     * tree. */
     switch (m_type) {
     case TYPE_ON_OFF:
         break;
@@ -179,7 +179,7 @@ void Switch::OnRelease(ColliDetectArgs &args) {
     ShowState();
 }
 
-void Switch::OnAttack(AttackCallbackParam &param) {
+void Switch::OnDamage(AttackCallbackParam &param) {
     param.m_result = ATTACK_RESULT_BLOCKED;
 
     if (m_flags.Test(0)) {
@@ -189,7 +189,7 @@ void Switch::OnAttack(AttackCallbackParam &param) {
     if (boost::shared_ptr<CharaColliAttack> attack = param.m_attacker.lock()) {
         if ((attack->m_kindFlags & (ATTACK_KIND_BULLET | ATTACK_KIND_EXPLOSION)) == 0) {
             /* Matching workaround: the result is stored again here, as in the original (stw at
-             * 0x80123204 and again at 0x80123268); without this store OnAttack is 2 words shorter.
+             * 0x80123204 and again at 0x80123268); without this store OnDamage is 2 words shorter.
              * Revisit when the original form of this check is known. */
             param.m_result = ATTACK_RESULT_BLOCKED;
             return;

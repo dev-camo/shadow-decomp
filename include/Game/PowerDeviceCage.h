@@ -75,7 +75,7 @@ class PowerDeviceCage : public Gadget {
     void OnCollision(ColliDetectArgs &args);
     /* The damage callback (name inferred): an attack of a player or NPC that is not a jump plays
      * sound 0x733C at the character info's position. Every attack is blocked. */
-    void OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
+    void OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
 
     static const char *s_name;
 

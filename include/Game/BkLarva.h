@@ -108,9 +108,10 @@ class BkLarva : public Task {
 
     /* Command handler (0x8018A6D0, USA; behaviour not yet read). */
     void fn_8018A6D0(CharCommand &command);
-    /* Attack callbacks: record the hit direction (0x8018A644, USA) and take the hit (0x8018A41C). */
-    void fn_8018A644(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
-    void fn_8018A41C(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
+    /* The callbacks of the collision's attack object (names inferred): OnHitBefore (0x8018A644,
+     * USA) stores the direction of the hit, OnDamage (0x8018A41C) takes the hit. */
+    void OnHitBefore(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
+    void OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* Places the larva at a random point around the generator (0x8018B3F0, USA). */
     void fn_8018B3F0();
     /* Pushes the larva out of what its collision touches (0x8018A92C, USA). */

@@ -64,7 +64,7 @@ class GunLift : public TVehicleBase {
     /* Clears the angles, the speed, the shot timer and the lift flags, passes 1.0f to fn_801B6504,
      * builds the character infos and models of the three parts (the turret model is attached to the
      * vehicle itself (GetSelf), not to m_turretInfo), passes the collision resource 0x79 to
-     * fn_801B641C, gives the turret's and the gun's attack objects OnAttack and sets their
+     * fn_801B641C, gives the turret's and the gun's attack objects OnDamage and sets their
      * m_damageEnabled to false (each only when its attack object locks), creates the lift's and the
      * turret's particle controls and m_camera with OnCameraUpdate. */
     virtual void fn_801B634C();
@@ -104,7 +104,7 @@ class GunLift : public TVehicleBase {
      * attack, or, while bit 0 of field_0x70 is set, gives it ATTACK_RESULT_DAMAGED; in that case it
      * also passes a new DamageCommand (null when the allocation fails) to the ReceiveCommand of the
      * character info at 0x80 when that still exists, and 501 to m_turretParticleCtrl's Play. */
-    void OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
+    void OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* The update callback of m_camera (name inferred). */
     void OnCameraUpdate(CameraUpdateEventArgs &args);
     /* Places the three parts and their character infos (name inferred). */

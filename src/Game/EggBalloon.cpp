@@ -1,10 +1,10 @@
 /* The EGG_BALLOON gadget (classes described in Game/EggBalloon.h): EggBalloon::SetEggBalloon and
- * the functions that create and destroy it together with its EggBalloonController::Controller.
- * File name inferred from the namespace. Definitions are in reverse address order (deferred
- * inlining emits functions last-defined first).
+ * the functions that create and destroy it together with its EggBalloonController::Controller. File
+ * name inferred from the namespace. Definitions are in reverse address order (deferred inlining
+ * emits functions last-defined first).
  *
  * The attack object's callback is a boost::function object built with
- * boost::bind(&SetEggBalloon::OnAttack, this, _1); its manager, invoker and copy functions come
+ * boost::bind(&SetEggBalloon::OnDamage, this, _1); its manager, invoker and copy functions come
  * from the boost headers. */
 #include "Game/EggBalloon.h"
 #include "Game/AdjustAngle.h"
@@ -100,7 +100,7 @@ void SetEggBalloon::Initialize() {
     if (boost::shared_ptr<CharaColliAttack> attack = attackRef.lock()) {
         attack->m_attackEnabled = false;
         attack->m_damageEnabled = true;
-        attack->m_damageCallback = AttackCallback(boost::bind(&SetEggBalloon::OnAttack, this, _1));
+        attack->m_damageCallback = AttackCallback(boost::bind(&SetEggBalloon::OnDamage, this, _1));
     }
 
     FindFrames(0);
@@ -304,7 +304,7 @@ void SetEggBalloon::UnkSlot8() {
     }
 }
 
-void SetEggBalloon::OnAttack(AttackCallbackParam &param) {
+void SetEggBalloon::OnDamage(AttackCallbackParam &param) {
     param.m_result = ATTACK_RESULT_BLOCKED;
 
     if (m_hitTimer > 0.0f) {
@@ -406,10 +406,10 @@ void SetEggBalloon::SetStage(int stage) {
     }
 }
 
-/* Matching workaround: the tables below are defined here, before the functions that use them,
- * not at the top of the file. The original's .rodata has the name of the bound attack callback's
- * type (created when Initialize, defined above, is parsed) before these tables; defined at the
- * top they come before it. Revisit if the original order of the file's definitions is found. */
+/* Matching workaround: the tables below are defined here, before the functions that use them, not
+ * at the top of the file. The original's .rodata has the name of the bound damage callback's type
+ * (created when Initialize, defined above, is parsed) before these tables; defined at the top they
+ * come before it. Revisit if the original order of the file's definitions is found. */
 /* The ids of the drop frames (name inferred). */
 static const s32 s_dropFrameIds[2] = {0x1E, 0x14};
 /* The ids of the parts whose frame 10 FindFrames keeps as shot frames, by set (name inferred). */

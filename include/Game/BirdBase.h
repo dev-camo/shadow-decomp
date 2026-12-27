@@ -50,7 +50,7 @@ struct BirdBaseParams {
     /* 0x44 */ float maxAttackDamage;      /* cap on outgoing ramming damage */
     /* 0x48 */ float impactSpeedDivisor;   /* speed divisor for self-damage on impact */
     /* 0x4C */ float maxImpactDamage;      /* cap on speed ratio for self-damage */
-    /* 0x50 */ float impactDamageScale;    /* damage multiplier on world/reply impact */
+    /* 0x50 */ float impactDamageScale;    /* scale for the world and for targets that go on */
     /* 0x54 */ float damageCooldown;       /* invincibility/blink duration after damage */
     /* 0x58 */ float pathReturnDelay;      /* idle time before auto-pulling to path (<0 off) */
 };
@@ -194,10 +194,12 @@ class BirdBase : public TVehicleBase {
     void OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* Computes self-damage from speed into normal scaled by scale and passes it to ApplyDamage. */
     void ApplyImpactDamage(float scale, const Vector3 *position, const Vector3 *normal);
-    /* Outgoing-attack reply callback: scales impact damage on reply 1 and calls
-     * ApplyImpactDamage. */
+    /* The callback after a hit of the sweep's attack: calls ApplyImpactDamage when the payload has
+     * the hit's normal, with the scale impactDamageScale for ATTACK_RESULT_DAMAGED and 1 for any
+     * other result. */
     void OnHitAfter(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
-    /* Outgoing-attack hit callback: computes ramming damage from speed and hit normal. */
+    /* The callback before a hit of the sweep's attack: computes the ramming damage from the speed
+     * and the hit normal. */
     void OnHitBefore(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* Takes damage: at 1 or more, once per cooldown (m_params->damageCooldown), loses health,
      * plays sound 0x205A and vibrates the controller harder. */

@@ -16,10 +16,10 @@ class AttackCallbackParam;
 } // namespace SonicteamUSA
 
 /* BlastBreak (class name from RTTI; the gadget's descriptor is "BREAK_BLAST"): a breakable object
- * of the BLASTBREAK.BIN model. The constructor registers OnAttack with the attack object of the
+ * of the BLASTBREAK.BIN model. The constructor registers OnDamage with the attack object of the
  * model's part "col" when attaching the character info to that part (EnableCollisionSetting)
  * returns true and the attack object still exists. ReadOwner sets the state to STATE_RESET; the
- * first update after that switches it to STATE_WAITING. OnAttack switches an accepted attack's
+ * first update after that switches it to STATE_WAITING. OnDamage switches an accepted attack's
  * STATE_WAITING to STATE_HIT, and the first update whose state switch then reads STATE_HIT calls
  * SetAdapter::Deactivate on the owner when there is one (Gadget::Deactivate) and sets Task flag
  * 0x01 (behaviour inferred). Each update advances the model when there is one
@@ -50,7 +50,7 @@ class BlastBreak : public Gadget {
     /* The damage callback of the part "col" (name inferred). In STATE_WAITING a Chaos Blast
      * switches the state to STATE_HIT and gets ATTACK_RESULT_DESTROYED, and its attacker, when
      * there is one, gets SCORE_BLAST_OBJ. Every other attack is blocked. */
-    void OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
+    void OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
 
     /* The values of m_state (names inferred, as in BreakObj, whose state machine is the same). */
     enum State { STATE_RESET = 0, STATE_WAITING = 1, STATE_HIT = 2 };

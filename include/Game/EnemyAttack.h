@@ -92,12 +92,12 @@ class EnemyAttack {
      * pointer (name inferred). */
     void SetPosition(const Vector3 *position);
 
-    /* The attack object's first callback (name inferred): stores param.m_point minus the position
+    /* The attack's callback before a hit (name inferred): stores param.m_point minus the position
      * of the owner of param.m_attacker in param.m_direction, and sets param.m_isCancelled when
      * param.m_defender is a player who attacks (m_defense is 2). Both attack objects and that owner
      * are used without a test. */
     void OnHitBefore(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
-    /* The attack object's second callback (name inferred): when param.m_result has
+    /* The attack's callback after a hit (name inferred): when param.m_result has
      * ATTACK_RESULT_FLAG_HIT and m_attack still exists, passes param.m_defender to its AddHit. */
     void OnHitAfter(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
 

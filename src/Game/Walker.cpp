@@ -307,9 +307,9 @@ void Walker::fn_801B62C4(const boost::weak_ptr<CharInfo> &character) {
         probe = manager->CreateSphere(GetSelf(), lbl_805EF780, 0, CULLING_GROUP_PLAYER, 0,
                                       g_zeroVector);
         field_0xA4.fn_801B4DAC(probe);
-        field_0xA4.fn_801B4D3C(boost::bind(&Walker::fn_801AD700, this, _1),
-                               boost::bind(&Walker::fn_801AD6FC, this, _1));
-        field_0xA4.fn_801B4D18(boost::bind(&Walker::fn_801AD61C, this, _1));
+        field_0xA4.fn_801B4D3C(boost::bind(&Walker::OnHitBefore, this, _1),
+                               boost::bind(&Walker::OnHitAfter, this, _1));
+        field_0xA4.fn_801B4D18(boost::bind(&Walker::OnDamage, this, _1));
     }
 
     AudioManager::Instance()->Play(0x204A, 0, 0);
@@ -451,7 +451,7 @@ void Walker::fn_801AD7DC(float damage, const Vector3 *position, const Vector3 *d
     }
 }
 
-void Walker::fn_801AD700(AttackCallbackParam &param) {
+void Walker::OnHitBefore(AttackCallbackParam &param) {
     if (!param.m_defender.expired()) {
         if (m_hitList.Contains(param.m_defender)) {
             param.m_isCancelled = true;
@@ -475,9 +475,9 @@ void Walker::fn_801AD700(AttackCallbackParam &param) {
     param.m_direction = Vector3(0.0f, -1.0f, 0.0f);
 }
 
-void Walker::fn_801AD6FC(AttackCallbackParam &param) {}
+void Walker::OnHitAfter(AttackCallbackParam &param) {}
 
-void Walker::fn_801AD61C(AttackCallbackParam &param) {
+void Walker::OnDamage(AttackCallbackParam &param) {
     if (!param.m_attacker.expired() && m_state == 2) {
         bool strong = param.m_attacker.lock()->m_strength >= 1;
 

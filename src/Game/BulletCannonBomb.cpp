@@ -91,8 +91,8 @@ void CannonBomb::SetupCollision(const BulletBase &parent,
     boost::shared_ptr<CharaColliAttack> attack(m_attack.lock());
     if (attack.get() != 0) {
         attack->SetAttack(5, attackPower, ATTACK_KIND_EXPLOSION,
-                          AttackCallback(boost::bind(&CannonBomb::OnAttackCallback0, this, _1)),
-                          AttackCallback(boost::bind(&CannonBomb::OnAttackCallback1, this, _1)));
+                          AttackCallback(boost::bind(&CannonBomb::OnHitBefore, this, _1)),
+                          AttackCallback(boost::bind(&CannonBomb::OnHitAfter, this, _1)));
         if (!prevAttack.expired()) {
             attack->CopyHits(prevAttack);
         }
@@ -113,9 +113,9 @@ void CannonBomb::UpdateCollision() {
     }
 }
 
-void CannonBomb::OnAttackCallback0(AttackCallbackParam &param) {}
+void CannonBomb::OnHitBefore(AttackCallbackParam &param) {}
 
-void CannonBomb::OnAttackCallback1(AttackCallbackParam &param) {
+void CannonBomb::OnHitAfter(AttackCallbackParam &param) {
     boost::shared_ptr<CharaColliAttack> attack(m_attack.lock());
     if (attack.get() != 0) {
         attack->AddHit(param.m_defender);

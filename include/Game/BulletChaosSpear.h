@@ -42,14 +42,14 @@ class ChaosSpear : public BulletBase {
      * units. */
     virtual void Update(float dt);
 
-    /* The two callbacks the attack object is created with, in the order of fn_8005A300's callback0
-     * and callback1 (names inferred). The first stores the normalised velocity in the parameter's
-     * m_direction and the speed (500 units a second) in m_speed. The second passes a copy of the
-     * parameter's m_defender to AddHit of the attack object (m_attack is not tested for null),
-     * copies m_result to the result's field_0x38 and, when it is ATTACK_RESULT_DAMAGED,
-     * ATTACK_RESULT_DESTROYED or ATTACK_RESULT_BLOCKED, sets the result's field_0x34 to 1. */
-    void OnAttackCallback0(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
-    void OnAttackCallback1(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
+    /* The two callbacks that fn_8005A300 gives the attack object (names inferred). OnHitBefore
+     * stores the normalised velocity in the parameter's m_direction and the speed (500 units a
+     * second) in m_speed. OnHitAfter passes a copy of the parameter's m_defender to AddHit of the
+     * attack object (m_attack is not tested for null), copies m_result to the result's field_0x38
+     * and, when it is ATTACK_RESULT_DAMAGED, ATTACK_RESULT_DESTROYED or ATTACK_RESULT_BLOCKED, sets
+     * the result's field_0x34 to 1. */
+    void OnHitBefore(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
+    void OnHitAfter(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* Only when the weak reference m_effect locks to a non-null effect (tested at USA (GUPE8P)
      * 0x802F1D24-0x802F1D2C; otherwise it writes nothing): builds a matrix at the motion's
      * position, applies Matrix34::RotateX with the first and Matrix34::RotateY with the second

@@ -72,7 +72,7 @@ class Bomb : public Task {
      * the zero vector with a radius of 0 for owner (CreateSphere with 0x100000,
      * CULLING_GROUP_EXPLOSION and 0; its center is the zero vector too) and stores it in m_probe,
      * asks CreateAttack for its attack object and keeps it in m_attack. When that locks, makes it
-     * an explosion with the strength 4, damage and the callbacks fn_801DD1FC and fn_801DD158
+     * an explosion with the strength 4, damage and the callbacks OnHitBefore and OnHitAfter
      * (SetAttack). Then, in either case, moves the probe to *position and calls UpdateProbeSize.
      * The probe pointer is not tested for null before that move (USA (GUPE8P) 0x801DD93C): this
      * relies on CreateSphere returning a probe. */
@@ -83,16 +83,15 @@ class Bomb : public Task {
      * SetSize (with -2, 0 and 0). The duration is not tested for zero (the division at USA
      * (GUPE8P) 0x801DD3E0); every entry of s_types has 0.5. */
     void UpdateProbeSize();
-    /* The attack object's first callback (see CreateProbe). When param.m_defender and that attack's
+    /* The attack's callback before a hit (see CreateProbe). When param.m_defender and that attack's
      * m_owner still exist, stores the owner's position minus m_position in m_direction and 100 in
      * m_speed. Then it returns without further change when bit 2 of m_mask is set and the owner's
      * category is CATEGORY_GADGET, when bit 1 is set and it is CATEGORY_ENEMY, or when bit 0 is set
      * and it is CATEGORY_PLAYER or CATEGORY_VEHICLE; otherwise it sets m_isCancelled. */
-    void fn_801DD1FC(AttackCallbackParam &param);
-    /* The attack object's second callback (see CreateProbe): when the result is
-     * ATTACK_RESULT_DAMAGED and m_attack locks, passes param.m_defender to the attack object's
-     * AddHit. */
-    void fn_801DD158(AttackCallbackParam &param);
+    void OnHitBefore(AttackCallbackParam &param);
+    /* The attack's callback after a hit (see CreateProbe): when the result is ATTACK_RESULT_DAMAGED
+     * and m_attack locks, passes param.m_defender to the attack object's AddHit. */
+    void OnHitAfter(AttackCallbackParam &param);
 
     /* 0x28 */ boost::shared_ptr<CharaColliBase> m_probe;
     /* 0x30 */ boost::weak_ptr<CharaColliAttack> m_attack;
@@ -151,8 +150,8 @@ void Bomb::CreateProbe(const Vector3 *position, boost::weak_ptr<CharInfo> owner,
 
     if (attack.get() != 0) {
         attack->SetAttack(4, damage, ATTACK_KIND_EXPLOSION,
-                          AttackCallback(boost::bind(&Bomb::fn_801DD1FC, this, _1)),
-                          AttackCallback(boost::bind(&Bomb::fn_801DD158, this, _1)));
+                          AttackCallback(boost::bind(&Bomb::OnHitBefore, this, _1)),
+                          AttackCallback(boost::bind(&Bomb::OnHitAfter, this, _1)));
     }
 
     m_probe->SetPosition(*position);
@@ -172,7 +171,7 @@ void Bomb::UpdateProbeSize() {
     }
 }
 
-void Bomb::fn_801DD1FC(AttackCallbackParam &param) {
+void Bomb::OnHitBefore(AttackCallbackParam &param) {
     if (!param.m_defender.expired()) {
         boost::shared_ptr<CharaColliAttack> attack;
 
@@ -202,7 +201,7 @@ void Bomb::fn_801DD1FC(AttackCallbackParam &param) {
     }
 }
 
-void Bomb::fn_801DD158(AttackCallbackParam &param) {
+void Bomb::OnHitAfter(AttackCallbackParam &param) {
     boost::shared_ptr<CharaColliAttack> attack;
 
     switch (param.m_result) {

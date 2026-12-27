@@ -1,9 +1,8 @@
 /* The Stick gadget (class described in Game/Stick.h). File name inferred from the class.
  * Definitions are in reverse address order (deferred inlining emits functions last-defined first).
  *
- * The attack object's callback is a boost::function object built with
- * boost::bind(&Stick::OnAttack, this, _1); its manager, invoker and copy functions come from the
- * boost headers. */
+ * The attack object's callback is a boost::function object built with boost::bind(&Stick::OnDamage,
+ * this, _1); its manager, invoker and copy functions come from the boost headers. */
 #include <cstring>
 #include "Game/Stick.h"
 #include "Game/CharInfo.h"
@@ -79,7 +78,7 @@ Stick::Stick(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
         if (boost::shared_ptr<CharaColliAttack> attack = weakAttack.lock()) {
             attack->m_attackEnabled = false;
             attack->m_damageEnabled = true;
-            attack->m_damageCallback = AttackCallback(boost::bind(&Stick::OnAttack, this, _1));
+            attack->m_damageCallback = AttackCallback(boost::bind(&Stick::OnDamage, this, _1));
         }
     }
 
@@ -234,7 +233,7 @@ void Stick::ResetFromOwner(SetAdapter *owner) {
             if (boost::shared_ptr<CharaColliAttack> attack = weakAttack.lock()) {
                 attack->m_attackEnabled = false;
                 attack->m_damageEnabled = true;
-                attack->m_damageCallback = AttackCallback(boost::bind(&Stick::OnAttack, this, _1));
+                attack->m_damageCallback = AttackCallback(boost::bind(&Stick::OnDamage, this, _1));
             }
         }
     }
@@ -263,7 +262,7 @@ void Stick::UpdateModelMatrix() {
     }
 }
 
-void Stick::OnAttack(AttackCallbackParam &param) {
+void Stick::OnDamage(AttackCallbackParam &param) {
     if (m_state == STATE_INTACT) {
         boost::weak_ptr<CharInfo> attacker;
 

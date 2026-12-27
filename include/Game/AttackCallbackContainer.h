@@ -18,15 +18,16 @@
  * SonicteamUSA::System::CharaColli::AttackCallbackParam &>, which gives the signature of the first
  * three. Boss control units install GetHitBeforeCallback as CharaColliAttack::m_hitBeforeCallback
  * and GetDamageCallback as m_damageCallback (names inferred from the calls in RunAttackCallbacks
- * and from the bosses' overrides). The uncalled middle slot (fn_80233578 / fn_80335D6C) keeps
- * placeholder names. */
+ * and from the bosses' overrides). Nothing calls the middle pair, OnHitAfter and
+ * GetHitAfterCallback. Its name is inferred from the other two: an attack object has three
+ * callbacks, and AttackObject declares its three in the same order. */
 class AttackCallbackContainer {
   public:
     virtual void OnHitBefore(SonicteamUSA::System::CharaColli::AttackCallbackParam &param) {}
-    virtual void fn_80233578(SonicteamUSA::System::CharaColli::AttackCallbackParam &param) {}
+    virtual void OnHitAfter(SonicteamUSA::System::CharaColli::AttackCallbackParam &param) {}
     virtual void OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &param) {}
     virtual AttackCallback GetHitBeforeCallback();
-    virtual AttackCallback fn_80335D6C();
+    virtual AttackCallback GetHitAfterCallback();
     virtual AttackCallback GetDamageCallback();
 };
 CHECK_SIZEOF(AttackCallbackContainer, 0x4);

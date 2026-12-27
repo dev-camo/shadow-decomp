@@ -34,13 +34,15 @@ int fn_801C0AD4(void) {
     return 0;
 }
 
-boost::shared_ptr<CharaColliAttack>
-fn_801C08F0(boost::weak_ptr<CharInfo> owner, AttackCallback callback0, AttackCallback callback1) {
+boost::shared_ptr<CharaColliAttack> fn_801C08F0(boost::weak_ptr<CharInfo> owner,
+                                                AttackCallback hitBeforeCallback,
+                                                AttackCallback hitAfterCallback) {
     boost::shared_ptr<CharaColliAttack> attack =
         boost::shared_ptr<CharaColliAttack>(new CharaColliAttack());
 
     if (attack.get() != 0) {
-        attack->SetAttack(3, 0.0f, ATTACK_KIND_BODY | ATTACK_KIND_VEHICLE, callback0, callback1);
+        attack->SetAttack(3, 0.0f, ATTACK_KIND_BODY | ATTACK_KIND_VEHICLE, hitBeforeCallback,
+                          hitAfterCallback);
         attack->m_owner = owner;
     }
 

@@ -95,7 +95,8 @@ class AirSaucer : public TVehicleBase {
     /* Ignore surfaces tilted more than about five degrees from vertical and nearly
      * vertical flight. Scale damage by speed and the approach to the surface. */
     void ApplyCrashDamage(float damage, const Vector3 *position, const Vector3 *normal);
-    /* On reply 1, double the base crash damage. No hit normal means no crash. */
+    /* When the result is ATTACK_RESULT_DAMAGED, double the base crash damage. No hit normal means
+     * no crash. */
     void OnHitAfter(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* Ramming damage is speed / 100 capped at 2, scaled by the approach angle when the
      * hit normal is available, then rounded down. */
@@ -104,7 +105,7 @@ class AirSaucer : public TVehicleBase {
      * Outside it, deduct the integer part and play the crash sound. The rider gets a
      * lighter vibration for hits above 0.3 and below 1. */
     void ApplyDamage(float damage, const Vector3 *position, const Vector3 *direction);
-    /* Bind the outgoing hit callbacks used by the vehicle sweep. */
+    /* Create the attack object of the vehicle's sweep with OnHitBefore and OnHitAfter. */
     void CreateSweepAttack();
     /* Replace the model and let the vehicle's effect task follow node 9000. */
     void CreateModel();

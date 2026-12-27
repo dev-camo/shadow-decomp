@@ -161,8 +161,8 @@ class Diablon : public CharInfo {
         /* Copied each frame by Parts::Body::Update from its motion player's work flag 3 (set when
          * a one-shot motion ends or a looping motion wraps); tested by Beam, Bomb and Wipe. */
         FLAG_BODY_MOTION_END = 4,
-        /* Set by Parts::Barrier::OnAttack when hit; tested and cleared by Behavior::Idle::Update
-         * to keep m_timer at least m_params->idleBarrierHitMinTime. */
+        /* Set by Parts::Barrier::OnDamage when hit; tested and cleared by Behavior::Idle::Update to
+         * keep m_timer at least m_params->idleBarrierHitMinTime. */
         FLAG_BARRIER_HIT = 5,
         /* Tested and set by Parts::Body::OnAction (kind 11) so the first-damage message pair plays
          * once. */

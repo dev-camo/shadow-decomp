@@ -305,8 +305,8 @@ struct CollisionResult {
 
     /* 0x00 */ boost::weak_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> target;
     /* The constructor's last argument (0x8001FBD8); every known caller passes 0. A range pointer:
-     * RunAttackCallbacks copies it into the attack callback parameter's range slots at 0x10 and
-     * 0x14. */
+     * RunAttackCallbacks copies it into m_attackerRange or m_defenderRange of the callbacks'
+     * parameter. */
     /* 0x08 */ SonicteamUSA::System::Range::RangeBase *field_0x8;
     /* The range that was hit. The destructor deletes it when bit 0x2 of the word at 0x20 is clear,
      * the word at 0x10 is 0, the pointer is not null and the range's word at 0x14 is -1. */

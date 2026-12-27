@@ -79,7 +79,7 @@ class Barrier : public PartsBase {
      * non-null, the sound manager must be initialised, and the spawned effect may only read
      * m_matrix while this Barrier's storage remains valid (UpdateEffect's RequestStop clears the
      * matrix source when m_effectTimer expires; ~Barrier only deactivates the effect). */
-    void OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
+    void OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* Resets m_probe when it is not null. */
     void DestroyCollision();
     /* Replaces any existing m_probe via DestroyCollision, creates a sphere probe with radius
@@ -87,7 +87,7 @@ class Barrier : public PartsBase {
      * uninitialised local Vector3 in matching builds and a zeroed Vector3 in portable builds), sets
      * the probe's byte at 0x2C (m_probe is dereferenced without a null test, so CreateSphere must
      * succeed), registers an attack object via CreateAttack in m_attack, binds a raw `this` Barrier
-     * pointer into OnAttack through SetDamageCallback(1, ...) when m_attack locks (so the callback
+     * pointer into OnDamage through SetDamageCallback(1, ...) when m_attack locks (so the callback
      * may only run while this Barrier is alive), and calls UpdateCollision. On the constructor path
      * in matching builds, UpdateCollision runs before m_scale is set and before the first Update
      * populates m_position; the first Update disables m_probe in STATE_DISABLE without updating its

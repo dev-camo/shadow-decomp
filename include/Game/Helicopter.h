@@ -54,7 +54,7 @@ CHECK_SIZEOF(HelicopterParams, 0x18);
  *   TouchHangCommand again. Command 12, or a rider that no longer exists, ends the ride
  *   (ReleaseRider). ReadOwner clears STATE_RIDDEN without calling ReleaseRider, which stops these
  *   sends but keeps the rider and leaves the callbacks of the bars' collisions disabled.
- * - Attacks lower its health from 10 (OnAttack); once destroyed, the next update shows the break
+ * - Attacks lower its health from 10 (OnDamage); once destroyed, the next update shows the break
  *   effect, ends the ride and finishes the gadget.
  * Method, member and constant names are inferred, and so are the parameters' pointer, reference and
  * const spellings unless a comment gives the evidence. */
@@ -66,7 +66,7 @@ class Helicopter : public Gadget {
     /* The bits of m_states (names inferred from where they are set and cleared). ReadOwner clears
      * all of them. */
     enum State {
-        /* Set by OnAttack when the health runs out; nothing else clears it. */
+        /* Set by OnDamage when the health runs out; nothing else clears it. */
         STATE_DESTROYED = 0,
         /* Set by OnCollision after it sends a TouchHangCommand; cleared by a RideCommand and by
          * ReleaseRider. */
@@ -80,7 +80,7 @@ class Helicopter : public Gadget {
      * and 0x8400; UpdateModelMatrix places them), loads the model and calls its CreateModel,
      * SetupMotion, EnableMotionLoop, EnableMotionYMove, RequestMotion and EnableCollisionSetting,
      * and, when the attack object that the model's CreateAttack(0) returns still exists, installs
-     * OnAttack as that object's callback (SetDamageCallback with 1). Then it creates the two bar
+     * OnDamage as that object's callback (SetDamageCallback with 1). Then it creates the two bar
      * probes, wrapped in m_barCollisionA and m_barCollisionB with OnCollisionBarA and
      * OnCollisionBarB as their collision callbacks, places everything, hands a particle control to
      * the model's parts and starts sound 0x713B at the position. */
@@ -180,7 +180,7 @@ class Helicopter : public Gadget {
      * health. When that is then below 0, or 0 as IsNearZero judges it, the result is
      * ATTACK_RESULT_DESTROYED, the attacker (GetAttacker), when there is one, gets
      * SCORE_CITY_HELICOPTER, and STATE_DESTROYED is set. Every other attack is blocked. */
-    void OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
+    void OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
 
     static const char *s_name;
 

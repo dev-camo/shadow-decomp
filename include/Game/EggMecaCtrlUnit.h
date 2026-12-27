@@ -67,9 +67,10 @@ class EggMecaCtrlUnit_AttackCallback : public EggMecaCtrlUnit {
     EggMecaCtrlUnit_AttackCallback(EggMecaVarParam *param);
     virtual ~EggMecaCtrlUnit_AttackCallback();
     virtual bool Update(float arg);
-    /* The first probe's second callback: the boss takes a hit (name inferred). */
+    /* The first probe's damage callback: the boss takes a hit (name inferred). */
     void OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
-    /* The second probe's first callback: body-contact attack (name inferred). */
+    /* The callback before a hit of the second probe's attack: the boss hits with its body (name
+     * inferred). */
     void OnHitBefore(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
 };
 CHECK_SIZEOF(EggMecaCtrlUnit_AttackCallback, 0x1C);
@@ -351,7 +352,7 @@ class EggMecaCtrlUnit_ShockWave : public EggMecaCtrlUnit {
     EggMecaCtrlUnit_ShockWave(EggMecaVarParam *param, int effectIndex);
     virtual ~EggMecaCtrlUnit_ShockWave();
     virtual bool Update(float arg);
-    /* The probe's attack callback; it does nothing (name inferred). */
+    /* The attack's callback before a hit; it does nothing (name inferred). */
     void OnHitBefore(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
 
     /* 0x0C */ boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> m_probe;

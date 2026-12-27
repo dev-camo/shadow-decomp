@@ -1,11 +1,10 @@
-/* ShootingGame::Score (class name from RTTI; the gadget's descriptor is "SHOOTING_PANEL";
- * behaviour in the class comment). File name inferred from the class. Method names marked
- * "(name inferred)" in the header are not original. Definitions are in reverse address order
- * (deferred inlining emits functions last-defined first).
+/* ShootingGame::Score (class name from RTTI; the gadget's descriptor is "SHOOTING_PANEL"; behaviour
+ * in the class comment). File name inferred from the class. Method names marked "(name inferred)"
+ * in the header are not original. Definitions are in reverse address order (deferred inlining emits
+ * functions last-defined first).
  *
- * The attack object's callback is a boost::function object built with
- * boost::bind(&Score::OnAttack, this, _1); its manager, invoker and copy functions come from the
- * boost headers. */
+ * The attack object's callback is a boost::function object built with boost::bind(&Score::OnDamage,
+ * this, _1); its manager, invoker and copy functions come from the boost headers. */
 #include "Game/ShootingGameScore.h"
 #include "Game/CharaColliAttack.h"
 #include "Game/ColorARGB.h"
@@ -220,7 +219,7 @@ void Score::UpdateModelMatrix() {
     m_model->SetMatrix(&matrix);
 }
 
-void Score::OnAttack(AttackCallbackParam &param) {
+void Score::OnDamage(AttackCallbackParam &param) {
     param.m_result = ATTACK_RESULT_BLOCKED;
 
     if (m_state == 1) {
@@ -276,7 +275,7 @@ void Score::SetupModel(int index) {
     if (boost::shared_ptr<CharaColliAttack> attack = weakAttack.lock()) {
         attack->m_attackEnabled = false;
         attack->m_damageEnabled = true;
-        attack->m_damageCallback = AttackCallback(boost::bind(&Score::OnAttack, this, _1));
+        attack->m_damageCallback = AttackCallback(boost::bind(&Score::OnDamage, this, _1));
     }
 
     if (index == 2) {

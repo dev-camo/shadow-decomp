@@ -68,7 +68,7 @@ BAGunShip::BAGunShip(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     if (boost::shared_ptr<CharaColliAttack> attack = attackWeak.lock()) {
         attack->m_attackEnabled = false;
         attack->m_damageEnabled = true;
-        attack->m_damageCallback = AttackCallback(boost::bind(&BAGunShip::OnAttack, this, _1));
+        attack->m_damageCallback = AttackCallback(boost::bind(&BAGunShip::OnDamage, this, _1));
     }
 
     {
@@ -356,7 +356,7 @@ void BAGunShip::OnHit(ColliDetectArgs &args) {
     }
 }
 
-void BAGunShip::OnAttack(AttackCallbackParam &param) {
+void BAGunShip::OnDamage(AttackCallbackParam &param) {
     param.m_result = ATTACK_RESULT_BLOCKED;
 
     if (m_hitTimer > 0.0f) {

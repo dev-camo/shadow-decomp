@@ -73,7 +73,7 @@ class PowerDeviceNaked : public Gadget {
     void EnterState(int state);
     /* The core attack object's callback (behaviour inferred): an accepted attack takes the attack's
      * damage from the core's health. */
-    void OnAttack(AttackCallbackParam &param);
+    void OnDamage(AttackCallbackParam &param);
 
     static const char *s_name;
 
@@ -299,7 +299,7 @@ void PowerDeviceNaked::EnterState(int state) {
 
             if (attack.get() != 0) {
                 attack->SetDamageCallback(
-                    1, AttackCallback(boost::bind(&PowerDeviceNaked::OnAttack, this, _1)));
+                    1, AttackCallback(boost::bind(&PowerDeviceNaked::OnDamage, this, _1)));
             }
         }
 
@@ -392,7 +392,7 @@ void PowerDeviceNaked::ApplyDamageLevel() {
     }
 }
 
-void PowerDeviceNaked::OnAttack(AttackCallbackParam &param) {
+void PowerDeviceNaked::OnDamage(AttackCallbackParam &param) {
     if (m_state == 0 && !m_flags.Test(0) && IsAttackedByPlayerOrNpc(param)) {
         boost::shared_ptr<CharaColliAttack> attack = param.m_attacker.lock();
 

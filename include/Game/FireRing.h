@@ -18,7 +18,7 @@ namespace FireRing {
  * shows the FIRERING.BIN model and has two probes, offset by (0, 0, 14) and (0, 0, -14). A
  * character that touches one probe and then the other has passed through the ring: the ring gives
  * it five rings (SendGetItemCommand), calls fn_80136B5C(1) and finishes once m_timer, set to 0.5,
- * has counted down. Some attacks finish it too (see OnAttack). Behaviour inferred; method names
+ * has counted down. Some attacks finish it too (see OnDamage). Behaviour inferred; method names
  * marked "(name inferred)" are not original. */
 class FireRing : public Gadget {
   public:
@@ -38,7 +38,7 @@ class FireRing : public Gadget {
     /* The damage callback of the model's part "ring" (name inferred). While the ring waits, a Chaos
      * Blast, or an attack whose attack object no longer exists, finishes it and gets
      * ATTACK_RESULT_DESTROYED. Every other attack is blocked. */
-    void OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
+    void OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* The collision callbacks of m_charCollisionA and m_charCollisionB (names inferred): with a
      * character in the hits, the first touch sets the pass flag of that side and remembers the
      * character; a touch after one on the other side sets the state "passed". */

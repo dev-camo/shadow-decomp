@@ -90,14 +90,14 @@ class CandleStick : public Gadget {
     void ReadOwner(SetAdapter *owner);
     /* Puts the model and the effect where the character info is (name inferred). */
     void UpdateModelMatrix();
-    /* Shows the model and the effect that the remembered state calls for, hooks the character
-     * info and the attack callback to the model and registers the com id with the switch counter
-     * (name inferred). */
+    /* Shows the model and the effect that the remembered state calls for, hooks the character info
+     * and the damage callback to the model and registers the com id with the switch counter (name
+     * inferred). */
     void ApplyState();
     /* The damage callback (behaviour inferred). A hit removes the attack's damage from the health;
      * when it is used up the candle stick breaks. An attack of a player or NPC with fire lights
      * it. */
-    void OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
+    void OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
 
     static const char *s_name;
 
@@ -105,7 +105,7 @@ class CandleStick : public Gadget {
     /* 0x38 */ boost::shared_ptr<GadgetModelInfo> m_model;
     /* 0x40 */ boost::weak_ptr<Effect::System::EffectElement> m_effect;
     /* 0x48 */ u8 m_comId; /* the owner's com id (SetAdapter::GetComId) */
-    /* Set by OnAttack and consumed by UpdateBody: bit 0 the candle stick has broken, bit 1 it was
+    /* Set by OnDamage and consumed by UpdateBody: bit 0 the candle stick has broken, bit 1 it was
      * lit (behaviour inferred). */
     /* 0x4C */ UnkBitFlags_80014E04 m_flags;
     /* 0x50 */ CandleStickSetState *m_data;
@@ -259,7 +259,7 @@ void CandleStick::ApplyState() {
 
         if (attack.get() != 0) {
             attack->SetDamageCallback(
-                1, AttackCallback(boost::bind(&CandleStick::OnAttack, this, _1)));
+                1, AttackCallback(boost::bind(&CandleStick::OnDamage, this, _1)));
         }
     }
 
@@ -286,7 +286,7 @@ void CandleStick::UpdateModelMatrix() {
     }
 }
 
-void CandleStick::OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param) {
+void CandleStick::OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &param) {
     param.m_result = ATTACK_RESULT_DAMAGED;
 
     if (!m_data->m_flags.Test(1) && IsAttackedByPlayerOrNpc(param)) {

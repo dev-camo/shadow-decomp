@@ -3,8 +3,8 @@
  * from the classes. Definitions are in reverse address order (deferred inlining emits functions
  * last-defined first).
  *
- * The vine model's attack callback, the fire ball's collision callback and the blast's attack
- * callback are boost::function objects built with boost::bind(&Class::Method, this, _1); their
+ * The vine model's damage callback, the fire ball's collision callback and the blast's callback
+ * before a hit are boost::function objects built with boost::bind(&Class::Method, this, _1); their
  * managers, invokers and copy functions come from the boost headers. */
 /* The unit's .rodata starts with what these headers produce, in this order: the type names of
  * TNumEdit.h at USA (GUPE8P) 0x804C1588, the axes of FrameRotationAxes.h at 0x804C15BC, the zero
@@ -117,7 +117,7 @@ Vine::Vine(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
         if (boost::shared_ptr<CharaColliAttack> attack = weakAttack.lock()) {
             attack->m_attackEnabled = false;
             attack->m_damageEnabled = true;
-            attack->m_damageCallback = AttackCallback(boost::bind(&Vine::OnAttack, this, _1));
+            attack->m_damageCallback = AttackCallback(boost::bind(&Vine::OnDamage, this, _1));
         }
         m_models[1]->EnableCollisionSetting(s_seed, boost::weak_ptr<CharInfo>(m_charInfo));
         m_models[1]->DisableCollision(s_seed, -1);
@@ -256,7 +256,7 @@ void Vine::UpdateModelMatrix() {
     }
 }
 
-void Vine::OnAttack(AttackCallbackParam &param) {
+void Vine::OnDamage(AttackCallbackParam &param) {
     if (m_state == STATE_WAIT || m_state == STATE_ATTACK) {
         if (boost::shared_ptr<CharaColliAttack> attack = param.m_attacker.lock()) {
             if ((attack->m_kindFlags &
@@ -728,7 +728,7 @@ void FireBallBlast::Update(float dt) {
                     attack->m_damage = 2.0f;
                     attack->m_kindFlags = ATTACK_KIND_BODY;
                     attack->m_hitBeforeCallback =
-                        AttackCallback(boost::bind(&FireBallBlast::OnAttack, this, _1));
+                        AttackCallback(boost::bind(&FireBallBlast::OnHitBefore, this, _1));
                 }
                 m_charCollision->m_probe->SetSize(m_radius, -2, 0.0f, 0.0f);
             }
@@ -759,7 +759,7 @@ void FireBallBlast::Update(float dt) {
     }
 }
 
-void FireBallBlast::OnAttack(AttackCallbackParam &param) {}
+void FireBallBlast::OnHitBefore(AttackCallbackParam &param) {}
 
 void FireBallBlast::Create(const Vector3 *position) {
     Task *parent = TaskManager::Instance()->GetTaskRoot(11);

@@ -81,7 +81,7 @@ class ElecPanel : public Gadget {
      * inferred). */
     void NextColour();
     /* The attack object's callback (name inferred). */
-    void OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
+    void OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* The probe's callbacks for each hit and for the end of the hits (names inferred). */
     void OnCollision(ColliDetectArgs &args);
     void OnCollisionEnd(ColliDetectArgs &args);

@@ -49,7 +49,7 @@ CHECK_SIZEOF(ContainerParams, 0xC);
  * - In STATE_HELD a ThrowCommand (0x13) passes the model and the parameters to fn_8027B338,
  *   releases the model and enters STATE_THROWN; a CastCommand (0x12) starts STATE_FLYING, where
  *   UpdateMotion moves it and its sweep test, when fn_801BFC28 reports true, enters STATE_BROKEN.
- * - In STATE_WAITING an attack that is not a jump enters STATE_BROKEN (see OnAttack); the update in
+ * - In STATE_WAITING an attack that is not a jump enters STATE_BROKEN (see OnDamage); the update in
  *   STATE_BROKEN calls SpawnDebris (fn_8033E644, which uses the model's entries only when the model
  *   is not null) and SpawnContents (fn_8033E828, which creates nothing for select 0 and lowers the
  *   position by 10 for select 4), then sets FLAG_DONE (see Update).
@@ -73,7 +73,7 @@ class ContainerNormal : public GadgetPickup::PickupBase {
         STATE_FLYING = 5,
         /* Entered by a VacuumCommand; each update sets FLAG_DONE. */
         STATE_VACUUMED = 6,
-        /* Entered by OnAttack and by UpdateMotion's sweep test. */
+        /* Entered by OnDamage and by UpdateMotion's sweep test. */
         STATE_BROKEN = 7
     };
 
@@ -167,7 +167,7 @@ class ContainerNormal : public GadgetPickup::PickupBase {
     /* Loads the model from the resource 0xCA (CreateGadgetModelInfo) and calls its CreateModel with
      * index and 1 and its EnableCollisionSetting with "col" and m_charInfo; when the attack object
      * of the model's entry 0 locks, switches its attack off (m_attackEnabled), opens it to attacks
-     * (m_damageEnabled) and installs OnAttack as its damage callback. */
+     * (m_damageEnabled) and installs OnDamage as its damage callback. */
     void LoadModel(int index);
     /* Passes m_params.select, m_params.value and m_charInfo's position and rotation to
      * fn_8033E828. */
@@ -183,7 +183,7 @@ class ContainerNormal : public GadgetPickup::PickupBase {
     /* The damage callback of the model. In STATE_WAITING, an attack that is not a jump and whose
      * attack object still exists makes its owner the breaker, enters STATE_BROKEN and gets
      * ATTACK_RESULT_DESTROYED. Every other attack is blocked. */
-    void OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
+    void OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* Passes a copy of the model pointer, m_params.model and m_charInfo's position and rotation to
      * fn_8033E644. */
     void SpawnDebris();
@@ -228,7 +228,7 @@ class ContainerNormal : public GadgetPickup::PickupBase {
     /* 0x80 */ boost::shared_ptr<ContainerBehavior> m_behavior;
     /* 0x88 */ s32 m_modelIndex; /* the m_params.model last passed to LoadModel */
     /* 0x8C */ ContainerParams m_params;
-    /* 0x98 */ boost::weak_ptr<CharInfo> m_breaker; /* from OnAttack or a ThrowCommand */
+    /* 0x98 */ boost::weak_ptr<CharInfo> m_breaker; /* from OnDamage or a ThrowCommand */
     /* 0xA0 */ boost::weak_ptr<CharInfo> m_picker;  /* from the PickupCommand */
     /* 0xA8 */ float field_0xA8;   /* -320 after a pickup, throw or cast; scales field_0xAC */
     /* 0xAC */ Vector3 field_0xAC; /* the vector of the last of those commands */

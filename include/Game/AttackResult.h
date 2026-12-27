@@ -4,7 +4,7 @@
 /* What an object answers to an attack: its damage callback stores the value in
  * AttackCallbackParam::m_result, and the attacker's callback after the hit reads it there. The
  * names are inferred. The original has an enumeration here too: the value is a word in the GameCube
- * releases (USA (GUPE8P) 0x800F382C, CaptureCage::OnAttack) and a single byte in the PS2 release
+ * releases (USA (GUPE8P) 0x800F382C, CaptureCage::OnDamage) and a single byte in the PS2 release
  * (SLUS-21261, 0x335508), as the enumerations of the two compilers are. */
 enum AttackResult {
     /* No damage callback has answered. */

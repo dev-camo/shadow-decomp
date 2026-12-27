@@ -18,7 +18,7 @@
  * CITYBOMBSMALL.BIN model with one gadget parameter, "Range (point)" (m_range). Reading the owner
  * puts it in STATE_WAITING with a health of 5 and a countdown of 1. In STATE_WAITING,
  * FLAG_TRIGGERED gets set by a character within m_range (see UpdateBody) or by the attack after
- * which the health is below 0, or 0 as IsNearZero judges it (see OnAttack); the update in
+ * which the health is below 0, or 0 as IsNearZero judges it (see OnDamage); the update in
  * STATE_WAITING that finds the flag set (the same one, when a character test sets it) starts the
  * countdown (STATE_COUNTDOWN). When the countdown runs out, the gadget requests a CommonBomb at its
  * position (fn_801DD0BC) and finishes. A VacuumCommand in STATE_WAITING with the flag clear creates
@@ -39,7 +39,7 @@ class CityBombSmall : public Gadget {
      * FLAG_TRIGGERED when the length of the character info's position minus that one's
      * (Vector3::Length) is below m_range. Then it makes the same test with the character info
      * nearest to the position (PlayerManager::GetNearestPlayer), when that one locks to a non-null
-     * pointer. When FLAG_TRIGGERED is set (by these tests or by OnAttack), it passes 2 to the
+     * pointer. When FLAG_TRIGGERED is set (by these tests or by OnDamage), it passes 2 to the
      * particle control's PlayExternal, plays sound 0x7131 at the character info's position, enters
      * STATE_COUNTDOWN and clears the flag. STATE_COUNTDOWN: subtracts dt from m_countdown. When the
      * result is below 0, or 0 as IsNearZero judges it, it calls the model's Hide and
@@ -91,7 +91,7 @@ class CityBombSmall : public Gadget {
      * health is then below 0, or 0 as IsNearZero judges it, the result is ATTACK_RESULT_DESTROYED
      * and, unless FLAG_TRIGGERED is already set, the attacker (GetAttacker), when there is one,
      * gets SCORE_CITY_SMALL_BOMB_1 and the flag is set. Outside that state attacks are blocked. */
-    void OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
+    void OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
 
     static const char *s_name;
 

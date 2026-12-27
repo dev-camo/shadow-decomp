@@ -45,10 +45,10 @@ class CannonBomb : public BulletBase {
     /* Updates m_colli position to m_motion.position and scales its radius to
      * m_maxRadius * m_timer / duration (name inferred). */
     void UpdateCollision();
-    /* Attack callbacks installed on m_attack (names inferred, numbered by slot). Callback 0
-     * (slot 0) is empty; callback 1 (slot 1) records the hit target in m_attack's hit list. */
-    void OnAttackCallback0(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
-    void OnAttackCallback1(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
+    /* The callbacks of m_attack (names inferred). OnHitBefore is empty; OnHitAfter records the hit
+     * target in m_attack's hit list. */
+    void OnHitBefore(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
+    void OnHitAfter(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
 
     /* Allocates a self-owning CannonBomb (deleted by its own Update; name inferred; parent must be
      * non-null, unchecked). */

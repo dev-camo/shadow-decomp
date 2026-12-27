@@ -59,12 +59,12 @@ class Homing : public BulletBase {
     void StopEffect();
     /* Updates m_effect's position and rotation while live (name inferred). */
     void UpdateEffect();
-    /* Attack callbacks installed on m_attack (names inferred, numbered by slot). Callback 0 writes
-     * normalised velocity to param.m_direction and speed to param.m_speed; callback 1 records the
-     * hit target, copies param.m_result to result->field_0x38, and sets result->field_0x34 for
-     * ATTACK_RESULT_DAMAGED, ATTACK_RESULT_DESTROYED and ATTACK_RESULT_BLOCKED. */
-    void OnAttackCallback0(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
-    void OnAttackCallback1(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
+    /* The callbacks of m_attack (names inferred). OnHitBefore writes the normalised velocity to
+     * param.m_direction and the speed to param.m_speed; OnHitAfter records the hit target, copies
+     * param.m_result to result->field_0x38, and sets result->field_0x34 for ATTACK_RESULT_DAMAGED,
+     * ATTACK_RESULT_DESTROYED and ATTACK_RESULT_BLOCKED. */
+    void OnHitBefore(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
+    void OnHitAfter(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
 
     /* 0x3C */ boost::shared_ptr<LockonTarget> m_target;
     /* 0x44 */ float m_range;

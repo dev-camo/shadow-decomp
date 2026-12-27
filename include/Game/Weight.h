@@ -105,7 +105,7 @@ class Weight : public Gadget {
      * it also passes to UnkSlot17 as (0, that height, 0). */
     void ApplyScale();
     /* The model attack object's callback (behaviour in the class comment). */
-    void OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
+    void OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* The press probe's collision callback: while the weight falls (STATE_FALL), passes the hits to
      * the catching callback with the owner's height; when that callback caught a character, sets
      * bit 0 of m_holdFlags and keeps the last character caught in m_target. */
@@ -119,7 +119,7 @@ class Weight : public Gadget {
     /* 0x30 */ boost::shared_ptr<GadgetModelInfo> m_model;
     /* 0x38 */ WeightParams m_params;
     /* 0x5C */ s32 m_state; /* a State */
-    /* The state that STATE_PAUSED returns to: OnAttack saves m_state here when the pause starts,
+    /* The state that STATE_PAUSED returns to: OnDamage saves m_state here when the pause starts,
      * and ReadOwner sets it to the starting state. */
     /* 0x60 */ s32 m_resumeState;
     /* 0x64 */ float m_timer;

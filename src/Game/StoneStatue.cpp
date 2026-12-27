@@ -79,7 +79,7 @@ StoneStatue::StoneStatue(Task *parent, SetAdapter *owner)
             attack->m_attackEnabled = false;
             attack->m_damageEnabled = true;
             attack->m_damageCallback =
-                AttackCallback(boost::bind(&StoneStatue::OnAttack, this, _1));
+                AttackCallback(boost::bind(&StoneStatue::OnDamage, this, _1));
         }
     }
 
@@ -235,7 +235,7 @@ void StoneStatue::TurnToCharacter(float dt) {
     }
 }
 
-void StoneStatue::OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param) {
+void StoneStatue::OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &param) {
     StoneStatueSetState *state = dynamic_cast<StoneStatueSetState *>(m_owner->m_adapterState);
 
     state->m_health -= param.m_damage;

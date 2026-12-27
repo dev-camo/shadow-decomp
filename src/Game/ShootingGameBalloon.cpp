@@ -1,12 +1,12 @@
-/* The PARK_BALLOON gadget: ShootingGame::BalloonGenerator and the ShootingGame::Balloon objects
- * it creates (class names from RTTI), with the RandomSampling instances that choose their kinds
- * and angles. File name inferred from the classes and the gadget's resource file. Method names
- * marked "(name inferred)" in the header are not original. Definitions are in reverse address
- * order (deferred inlining emits functions last-defined first).
+/* The PARK_BALLOON gadget: ShootingGame::BalloonGenerator and the ShootingGame::Balloon objects it
+ * creates (class names from RTTI), with the RandomSampling instances that choose their kinds and
+ * angles. File name inferred from the classes and the gadget's resource file. Method names marked
+ * "(name inferred)" in the header are not original. Definitions are in reverse address order
+ * (deferred inlining emits functions last-defined first).
  *
- * The generator's command handler and the balloon's attack callback are boost::function objects
+ * The generator's command handler and the balloon's damage callback are boost::function objects
  * built with boost::bind(&BalloonGenerator::OnCommand, this, _1) and
- * boost::bind(&Balloon::OnAttack, this, _1); their manager, invoker and copy functions come from
+ * boost::bind(&Balloon::OnDamage, this, _1); their manager, invoker and copy functions come from
  * the boost headers. */
 #include "Game/ShootingGameBalloon.h"
 #include "Game/CharCommandUnit.h"
@@ -54,7 +54,7 @@ Balloon::Balloon(Task *parent, const UnkBalloonParam_8013B2C0 &param) : Task(par
     if (boost::shared_ptr<CharaColliAttack> attack = weakAttack.lock()) {
         attack->m_attackEnabled = false;
         attack->m_damageEnabled = true;
-        attack->m_damageCallback = AttackCallback(boost::bind(&Balloon::OnAttack, this, _1));
+        attack->m_damageCallback = AttackCallback(boost::bind(&Balloon::OnDamage, this, _1));
     }
 
     m_target = fn_801E72DC(0xC00);
@@ -143,7 +143,7 @@ void Balloon::UpdateModelMatrix() {
     }
 }
 
-void Balloon::OnAttack(AttackCallbackParam &param) {
+void Balloon::OnDamage(AttackCallbackParam &param) {
     if (m_state == 1) {
         if (boost::shared_ptr<CharaColliAttack> attack = param.m_attacker.lock()) {
             if (attack->m_kindFlags & ATTACK_KIND_JUMP) {

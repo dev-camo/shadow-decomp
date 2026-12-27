@@ -74,7 +74,7 @@ struct ItemBoxHitContext {
 CHECK_SIZEOF(ItemBoxHitContext, 0x14);
 
 /* Gives the context's item to a character (name inferred): the callback for the players and NPCs
- * that touch the box, also called directly for the character that attacks it (OnAttack) or draws it
+ * that touch the box, also called directly for the character that attacks it (OnDamage) or draws it
  * in with the vacuum (VacuumItemBox::OnArrived). Unless the context's done is set, sends the
  * character a Player::GetItemCommand with the item's s_itemKinds entry and a count (5, 10 or 20 for
  * items 0, 1 and 2, 1 for the others), passes the item's s_scoreIds entry to AddScore, starts the
@@ -156,7 +156,7 @@ void ItemBox::Update(float dt) {
         if (boost::shared_ptr<CharaColliAttack> attack = attackRef.lock()) {
             attack->m_attackEnabled = false;
             attack->m_damageEnabled = true;
-            attack->m_damageCallback = AttackCallback(boost::bind(&ItemBox::OnAttack, this, _1));
+            attack->m_damageCallback = AttackCallback(boost::bind(&ItemBox::OnDamage, this, _1));
         }
 
         m_flags.Set(2);
@@ -235,7 +235,7 @@ void ItemBox::OnCollision(ColliDetectArgs &args) {
     }
 }
 
-void ItemBox::OnAttack(AttackCallbackParam &param) {
+void ItemBox::OnDamage(AttackCallbackParam &param) {
     param.m_result = ATTACK_RESULT_BLOCKED;
 
     if (m_flags.Test(0) && (m_state == 1 || m_state == 2)) {

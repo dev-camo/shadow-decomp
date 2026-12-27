@@ -83,10 +83,9 @@ class HeavyDog0410CtrlUnit_Mine : public HeavyDog0410CtrlUnit, public AttackCall
                               const Vector3 *velocity, const Vector3 *destination);
     virtual ~HeavyDog0410CtrlUnit_Mine();
     virtual bool Update(float arg);
-    /* Overrides container slot 2 (0x8026C7C4; the container's vtable reaches it through the
-     * adjustment thunk 0x8026D50C). When the constructor gets a probe and the probe's attack
-     * object still exists, it gives the binding of this slot (GetDamageCallback) to that attack
-     * object as its second callback. */
+    /* Overrides the container's damage callback (0x8026C7C4; the container's vtable reaches it
+     * through the adjustment thunk 0x8026D50C). When the constructor gets a probe and the probe's
+     * attack object still exists, it installs this function there (GetDamageCallback). */
     virtual void OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
 
     /* Clones of resources 8 and 9 of resource key RESOURCE_BOSS, and their frames (names inferred).

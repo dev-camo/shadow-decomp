@@ -1,12 +1,12 @@
 /* ThrowObject (class name from RTTI) and ThrowObjectImpl (class name from the RTTI name of its
- * bound callbacks): a task that moves a position under a constant acceleration and sweeps a
- * sphere along each step (described in Game/ThrowObject.h). File name inferred from the class.
- * Method and member names are inferred. Definitions are in reverse address order (deferred
- * inlining emits functions last-defined first).
+ * bound callbacks): a task that moves a position under a constant acceleration and sweeps a sphere
+ * along each step (described in Game/ThrowObject.h). File name inferred from the class. Method and
+ * member names are inferred. Definitions are in reverse address order (deferred inlining emits
+ * functions last-defined first).
  *
  * The attack object's two callbacks are boost::function objects built with
- * boost::bind(&ThrowObjectImpl::OnAttackCallback0, this, _1) and the same for OnAttackCallback1;
- * their manager, invoker and copy functions come from the boost headers. */
+ * boost::bind(&ThrowObjectImpl::OnHitBefore, this, _1) and the same for OnHitAfter; their manager,
+ * invoker and copy functions come from the boost headers. */
 #include "Game/ThrowObject.h"
 #include "Game/CharInfo.h"
 #include "Game/CharaColliAttack.h"
@@ -119,15 +119,14 @@ class ThrowObjectImpl {
      * returns true. */
     bool Sweep(float dt);
     /* Stores in m_attack the attack object that fn_8005A300 creates for owner with the two
-     * callbacks below and 6. */
+     * callbacks below and a damage of 6. */
     void CreateAttack(const boost::weak_ptr<CharInfo> &owner);
 
-    /* The two callbacks the attack object is created with, in the order of fn_8005A300's callback0
-     * and callback1. The first stores the normalised velocity in the parameter's m_direction and
-     * the velocity's length in m_speed. The second, when the attack object exists, passes
-     * m_defender to its AddHit. */
-    void OnAttackCallback0(AttackCallbackParam &param);
-    void OnAttackCallback1(AttackCallbackParam &param);
+    /* The two callbacks that fn_8005A300 gives the attack object. OnHitBefore stores the normalised
+     * velocity in the parameter's m_direction and the velocity's length in m_speed. OnHitAfter,
+     * when the attack object exists, passes m_defender to its AddHit. */
+    void OnHitBefore(AttackCallbackParam &param);
+    void OnHitAfter(AttackCallbackParam &param);
 
     /* Sweep passes its lock to SweepSphere as the collision object to skip. Nothing assigns it
      * (the class is used in this file only), so that lock is always empty. */
@@ -188,17 +187,17 @@ bool ThrowObjectImpl::Sweep(float dt) {
 }
 
 void ThrowObjectImpl::CreateAttack(const boost::weak_ptr<CharInfo> &owner) {
-    m_attack = fn_8005A300(
-        0, owner, AttackCallback(boost::bind(&ThrowObjectImpl::OnAttackCallback0, this, _1)),
-        AttackCallback(boost::bind(&ThrowObjectImpl::OnAttackCallback1, this, _1)), 6.0f);
+    m_attack =
+        fn_8005A300(0, owner, AttackCallback(boost::bind(&ThrowObjectImpl::OnHitBefore, this, _1)),
+                    AttackCallback(boost::bind(&ThrowObjectImpl::OnHitAfter, this, _1)), 6.0f);
 }
 
-void ThrowObjectImpl::OnAttackCallback0(AttackCallbackParam &param) {
+void ThrowObjectImpl::OnHitBefore(AttackCallbackParam &param) {
     param.m_direction = m_velocity.Normalized();
     param.m_speed = m_velocity.Length();
 }
 
-void ThrowObjectImpl::OnAttackCallback1(AttackCallbackParam &param) {
+void ThrowObjectImpl::OnHitAfter(AttackCallbackParam &param) {
     if (m_attack.get() != 0) {
         m_attack->AddHit(param.m_defender);
     }

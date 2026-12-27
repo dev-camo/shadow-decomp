@@ -95,7 +95,7 @@ void BatteryArmy::SetUpAttack() {
     if (boost::shared_ptr<CharaColliAttack> attack = attackRef.lock()) {
         attack->m_attackEnabled = false;
         attack->m_damageEnabled = true;
-        attack->m_damageCallback = AttackCallback(boost::bind(&BatteryArmy::OnAttack, this, _1));
+        attack->m_damageCallback = AttackCallback(boost::bind(&BatteryArmy::OnDamage, this, _1));
     }
 }
 
@@ -208,7 +208,7 @@ void BatteryArmy::GetPosition(Vector3 *position, UnkRotation3 *rotation) {
     }
 }
 
-void BatteryArmy::OnAttack(AttackCallbackParam &param) {
+void BatteryArmy::OnDamage(AttackCallbackParam &param) {
     if (m_state == 1) {
         if (m_damageTimer > 0.0f) {
             param.m_result = ATTACK_RESULT_BLOCKED;

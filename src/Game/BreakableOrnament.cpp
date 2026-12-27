@@ -4,8 +4,8 @@
  * functions last-defined first).
  *
  * The model attack object's callback is a boost::function object built with
- * boost::bind(&BreakableOrnament::OnAttack, this, _1); its manager, invoker and copy functions
- * come from the boost headers. */
+ * boost::bind(&BreakableOrnament::OnDamage, this, _1); its manager, invoker and copy functions come
+ * from the boost headers. */
 #include "Game/BreakableOrnament.h"
 #include "Game/CharInfo.h"
 #include "Game/CrashInfoCtrl.h"
@@ -80,7 +80,7 @@ BreakableOrnament::BreakableOrnament(Task *parent, SetAdapter *owner, const char
             attack->m_attackEnabled = false;
             attack->m_damageEnabled = true;
             attack->m_damageCallback =
-                AttackCallback(boost::bind(&BreakableOrnament::OnAttack, this, _1));
+                AttackCallback(boost::bind(&BreakableOrnament::OnDamage, this, _1));
         }
     }
 
@@ -270,7 +270,7 @@ void BreakableOrnament::ResetFromOwner(SetAdapter *owner) {
                 attack->m_attackEnabled = false;
                 attack->m_damageEnabled = true;
                 attack->m_damageCallback =
-                    AttackCallback(boost::bind(&BreakableOrnament::OnAttack, this, _1));
+                    AttackCallback(boost::bind(&BreakableOrnament::OnDamage, this, _1));
             }
         }
 
@@ -320,7 +320,7 @@ void BreakableOrnament::UpdateModelMatrix() {
     }
 }
 
-void BreakableOrnament::OnAttack(AttackCallbackParam &param) {
+void BreakableOrnament::OnDamage(AttackCallbackParam &param) {
     if (m_state == 1) {
         if (boost::shared_ptr<CharaColliAttack> attack = param.m_attacker.lock()) {
             if ((attack->m_kindFlags & ATTACK_KIND_JUMP) != 0) {

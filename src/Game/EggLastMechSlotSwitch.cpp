@@ -1,9 +1,9 @@
-/* EggLastMech::SlotSwitch (Game/EggLastMech.h), the three switches of the boss's slot machine.
- * File name inferred from the class name in RTTI. Definitions are in reverse address order
- * (deferred inlining emits functions last-defined first).
+/* EggLastMech::SlotSwitch (Game/EggLastMech.h), the three switches of the boss's slot machine. File
+ * name inferred from the class name in RTTI. Definitions are in reverse address order (deferred
+ * inlining emits functions last-defined first).
  *
  * The callback it hands to the probe's attack object is a boost::function built with
- * boost::bind(&SlotSwitch::OnHit, this, _1); its manager, invoker and copy functions come from
+ * boost::bind(&SlotSwitch::OnDamage, this, _1); its manager, invoker and copy functions come from
  * the boost headers. */
 #include "Game/EggLastMech.h"
 #include "Game/AngleConversion.h"
@@ -79,7 +79,8 @@ SlotSwitch::SlotSwitch(EggLastMech *mech, int index)
             CharaColliManagerSingleton::Instance()->CreateAttack(m_probe);
 
         if (boost::shared_ptr<CharaColliAttack> attack = attackWeak.lock()) {
-            attack->SetDamageCallback(1, AttackCallback(boost::bind(&SlotSwitch::OnHit, this, _1)));
+            attack->SetDamageCallback(1,
+                                      AttackCallback(boost::bind(&SlotSwitch::OnDamage, this, _1)));
         }
     }
 
@@ -181,7 +182,7 @@ void SlotSwitch::Reset() {
     m_state = STATE_START;
 }
 
-void SlotSwitch::OnHit(AttackCallbackParam &param) {
+void SlotSwitch::OnDamage(AttackCallbackParam &param) {
     boost::shared_ptr<CharaColliAttack> attack = param.m_attacker.lock();
     if ((attack->m_kindFlags & ATTACK_KIND_HOMING_ATTACK) == 0) {
         param.m_result = ATTACK_RESULT_BLOCKED;

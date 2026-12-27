@@ -4,9 +4,9 @@
  * RTTI; the file name is inferred from the interface. Definitions are in reverse address order
  * (deferred inlining emits functions last-defined first).
  *
- * The bomb's two character info handlers and its attack callback are boost::function objects
- * built with boost::bind(&ThrowBombImpl::method, this, _1); their managers, invokers and copy
- * functions come from the boost headers, and so do the shared pointer and enable_shared_from_this
+ * The bomb's two character info handlers and its damage callback are boost::function objects built
+ * with boost::bind(&ThrowBombImpl::method, this, _1); their managers, invokers and copy functions
+ * come from the boost headers, and so do the shared pointer and enable_shared_from_this
  * functions. */
 #include "Game/ThrowBomb.h"
 #include "Game/CharCommandUnit.h"
@@ -109,7 +109,7 @@ static inline int GetStageGroup() {
  *
  * Unchecked: CreateCollision keeps whatever CreateSphere returns, which can be null, but Release
  * and the pickup, throw, cast and vacuum commands call m_colli's slots without a check, so they
- * require the collision object that Launch creates. The handlers and the attack callback bind the
+ * require the collision object that Launch creates. The handlers and the damage callback bind the
  * raw this pointer: their owners must not call them after the bomb is destroyed. Member and method
  * names are inferred from the code. */
 class ThrowBombImpl : public ThrowBomb, public boost::enable_shared_from_this<ThrowBombImpl> {
@@ -154,7 +154,7 @@ class ThrowBombImpl : public ThrowBomb, public boost::enable_shared_from_this<Th
     /* The damage callback: while the bomb flies, an explosion sets it off
      * (ATTACK_RESULT_DESTROYED). ATTACK_RESULT_BLOCKED is stored last in every case, so it replaces
      * that result. */
-    void OnAttack(AttackCallbackParam &param);
+    void OnDamage(AttackCallbackParam &param);
     /* The character info handlers. Unchecked: the throw and cast commands turn their velocity with
      * m_grabMatrix, which only OnSetGrabPosition writes (the pickup command does not). They are
      * accepted in the picked, held and vacuumed states (m_state >= STATE_PICKED), and in each of them
@@ -764,12 +764,12 @@ void ThrowBombImpl::CreateCollision() {
             attack->m_attackEnabled = false;
             attack->m_damageEnabled = true;
             attack->m_damageCallback =
-                AttackCallback(boost::bind(&ThrowBombImpl::OnAttack, this, _1));
+                AttackCallback(boost::bind(&ThrowBombImpl::OnDamage, this, _1));
         }
     }
 }
 
-void ThrowBombImpl::OnAttack(AttackCallbackParam &param) {
+void ThrowBombImpl::OnDamage(AttackCallbackParam &param) {
     if (m_state == STATE_FLYING) {
         if (boost::shared_ptr<CharaColliAttack> attack = param.m_attacker.lock()) {
             if (attack->m_kindFlags & ATTACK_KIND_EXPLOSION) {

@@ -49,7 +49,7 @@ CHECK_SIZEOF(BalloonParams, 0x1C);
  * (STATE_CIRCLE, for every "type" other than TYPE_STRAIGHT and TYPE_ROUNDTRIP) circles the owner's
  * position at "radius" about the y axis; both reset m_timer to 0 when it becomes > "sec".
  * STATE_DONE calls SetAdapter::Deactivate on the owner when there is one (Gadget::Deactivate) and
- * sets bit 0 of the task flags. OnCollision, OnAttack and OnCommand set STATE_DONE when the balloon
+ * sets bit 0 of the task flags. OnCollision, OnDamage and OnCommand set STATE_DONE when the balloon
  * is used (see each). Method and member names are inferred from the code. */
 class Balloon : public Gadget {
   public:
@@ -86,7 +86,7 @@ class Balloon : public Gadget {
      * explosion bursts the balloon, and so does an attack whose attack object no longer exists: the
      * attacker, when there is one, is given the "item" (GiveItem), m_state becomes STATE_DONE and
      * the result is ATTACK_RESULT_DESTROYED. Every other attack is blocked. */
-    void OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
+    void OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* The character info's command handler. Only command 0x14 (a VacuumCommand) is handled: when
      * there is a model, it calls the model's DisableAllCollisionSettings, creates a VacuumBalloon
      * with the command, a copy of the model pointer and the "item" parameter at the character

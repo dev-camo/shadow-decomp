@@ -265,9 +265,9 @@ void TVehicleCarMove::fn_801BEE58(int state, int arg) {
         const UnkCarMoveParam_8053BAF0 *param = &s_params[m_index];
         fn_801BA854(0x200, CULLING_GROUP_PLAYER, 1.25f, 1.25f, param->field_0x7C);
         field_0x280->fn_801B4DAC(field_0x278);
-        field_0x280->fn_801B4D18(boost::bind(&TVehicleCarMove::fn_801BB5F4, this, _1));
-        field_0x280->fn_801B4D3C(boost::bind(&TVehicleCarMove::fn_801BB554, this, _1),
-                                 boost::bind(&TVehicleCarMove::fn_801BB4B8, this, _1));
+        field_0x280->fn_801B4D18(boost::bind(&TVehicleCarMove::OnDamage, this, _1));
+        field_0x280->fn_801B4D3C(boost::bind(&TVehicleCarMove::OnHitBefore, this, _1),
+                                 boost::bind(&TVehicleCarMove::OnHitAfter, this, _1));
         field_0x2A8.field_0xD = 1;
         break;
     }
@@ -1198,16 +1198,16 @@ void TVehicleCarMove::fn_801BBFB0(UnkSphere_80021C04 *sphere, Vector3 *motion,
  * travel (the front one when the speed is positive) from its previous position towards its target
  * (fn_801BC0E0), clips the other wheel's move against it (fn_801BBFB0) and sweeps that one too. The
  * line between the two wheels gives the yaw and pitch, and the ground normals of the wheels on the
- * ground (fn_801B9B18), or the body's up vector when neither is, give the roll, which is eased
- * back to level in the air. From these it rebuilds the rotation, the up vector, the position (the
- * wheels' midpoint raised by the parameter at 0x90 along the up vector) and, for a step longer
- * than 0, the velocity, the speed (negative when moving backwards) and the wheels' velocities. It
- * then eases the parts' angles (0x8C) towards the body's, leans the body into the turn, updates
- * each wheel's time in the air and sets field_0x23C's flag on landing after at least
- * lbl_805E8588 seconds. While that flag is set and neither wheel is on the ground, it passes -5 to
- * the car's fn_801B6510 (as the attack callback fn_801BB5F4 passes the negated damage), restarts
- * the body's timer at 0x40 at 60, plays sound 0x202F and clamps the car's fn_801B64F8 value at 0.
- * The pitch that GetAngleXZ returns is not used. */
+ * ground (fn_801B9B18), or the body's up vector when neither is, give the roll, which is eased back
+ * to level in the air. From these it rebuilds the rotation, the up vector, the position (the
+ * wheels' midpoint raised by the parameter at 0x90 along the up vector) and, for a step longer than
+ * 0, the velocity, the speed (negative when moving backwards) and the wheels' velocities. It then
+ * eases the parts' angles (0x8C) towards the body's, leans the body into the turn, updates each
+ * wheel's time in the air and sets field_0x23C's flag on landing after at least lbl_805E8588
+ * seconds. While that flag is set and neither wheel is on the ground, it passes -5 to the car's
+ * fn_801B6510 (as the damage callback OnDamage passes the negated damage), restarts the body's
+ * timer at 0x40 at 60, plays sound 0x202F and clamps the car's fn_801B64F8 value at 0. The pitch
+ * that GetAngleXZ returns is not used. */
 void TVehicleCarMove::fn_801BB834(float dt) {
     const UnkCarMoveParam_8053BAF0 *param = &s_params[m_index];
     UnkCarMoveBody_801BF70C *body = &m_bodies[0];
@@ -1377,7 +1377,7 @@ int TVehicleCarMove::fn_801BB698() const {
     return damage;
 }
 
-void TVehicleCarMove::fn_801BB5F4(AttackCallbackParam &param) {
+void TVehicleCarMove::OnDamage(AttackCallbackParam &param) {
     if (m_bodies[0].field_0x40 == 0) {
         m_car->fn_801B6510(-param.m_damage);
         if (m_car->fn_801B64F8() > 0.0f) {
@@ -1393,7 +1393,7 @@ void TVehicleCarMove::fn_801BB5F4(AttackCallbackParam &param) {
     }
 }
 
-void TVehicleCarMove::fn_801BB554(AttackCallbackParam &param) {
+void TVehicleCarMove::OnHitBefore(AttackCallbackParam &param) {
     if (!param.m_defender.expired()) {
         if (m_hitList.Contains(param.m_defender)) {
             param.m_isCancelled = true;
@@ -1407,7 +1407,7 @@ void TVehicleCarMove::fn_801BB554(AttackCallbackParam &param) {
     param.m_damage = field_0x23C.field_0x18;
 }
 
-void TVehicleCarMove::fn_801BB4B8(AttackCallbackParam &param) {
+void TVehicleCarMove::OnHitAfter(AttackCallbackParam &param) {
     field_0x23C.field_0x1C = 1;
     switch (param.m_result) {
     case ATTACK_RESULT_DAMAGED:

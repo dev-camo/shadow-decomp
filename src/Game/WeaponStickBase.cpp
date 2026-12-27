@@ -52,12 +52,12 @@ class WeaponStickBaseImpl {
     /* Releases the attack object and clears the mark (name inferred). */
     void ReleaseAttack();
 
-    /* The two callbacks the attack object calls. The first sets m_direction to the way from the
-     * owner to m_point, only when the owner's character info still exists. The second does nothing
+    /* The two callbacks the attack object calls. OnHitBefore sets m_direction to the way from the
+     * owner to m_point, only when the owner's character info still exists. OnHitAfter does nothing
      * unless the result has ATTACK_RESULT_FLAG_HIT; then it passes m_defender to AddHit of the
      * attack object when that exists, and counts the hit either way (behaviour inferred). */
-    void fn_80067B7C(AttackCallbackParam &param);
-    void fn_80067B0C(AttackCallbackParam &param);
+    void OnHitBefore(AttackCallbackParam &param);
+    void OnHitAfter(AttackCallbackParam &param);
 
     /* Records the stick that holds this implementation (name inferred). */
     void SetStick(WeaponStickBase *stick) {
@@ -215,8 +215,8 @@ void WeaponStickBaseImpl::CreateAttack() {
     if (m_attack.get() != 0) {
         m_attack->SetAttack(
             m_strength, m_damage, ATTACK_KIND_STICK,
-            AttackCallback(boost::bind(&WeaponStickBaseImpl::fn_80067B7C, this, _1)),
-            AttackCallback(boost::bind(&WeaponStickBaseImpl::fn_80067B0C, this, _1)));
+            AttackCallback(boost::bind(&WeaponStickBaseImpl::OnHitBefore, this, _1)),
+            AttackCallback(boost::bind(&WeaponStickBaseImpl::OnHitAfter, this, _1)));
         m_attack->m_owner = m_stick->GetOwner();
         m_flags.Set(0);
     }
@@ -229,7 +229,7 @@ void WeaponStickBaseImpl::ReleaseAttack() {
     }
 }
 
-void WeaponStickBaseImpl::fn_80067B7C(AttackCallbackParam &param) {
+void WeaponStickBaseImpl::OnHitBefore(AttackCallbackParam &param) {
     boost::shared_ptr<CharInfo> charInfo(param.m_attacker.lock()->m_owner.lock());
 
     if (charInfo.get() != 0) {
@@ -237,7 +237,7 @@ void WeaponStickBaseImpl::fn_80067B7C(AttackCallbackParam &param) {
     }
 }
 
-void WeaponStickBaseImpl::fn_80067B0C(AttackCallbackParam &param) {
+void WeaponStickBaseImpl::OnHitAfter(AttackCallbackParam &param) {
     if (param.m_result & ATTACK_RESULT_FLAG_HIT) {
         if (m_attack.get() != 0) {
             m_attack->AddHit(param.m_defender);

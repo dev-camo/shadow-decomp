@@ -753,7 +753,7 @@ CHECK_SIZEOF(ResetCommand, 0x14);
 /* SwitchCommand (class name from the RTTI of its vtable at 0x8053D404, with CharCommand as its only
  * base); its overrides and its vtable are defined in Game/fn_801DA804.cpp. The constructor passes 9
  * and 4 to the base constructor and stores its argument at 0x14. It is defined in the class: its
- * only copy (0x80257C94) follows SetRailSwitch::OnAttack, its only caller. The RAIL SWITCH gadget
+ * only copy (0x80257C94) follows SetRailSwitch::OnDamage, its only caller. The RAIL SWITCH gadget
  * allocates one with its "route" parameter and passes it to a character info (a null pointer when
  * the allocation fails); the command handler fn_8025E9C0 uses the word at 0x14 as an index into the
  * table at 0x8054B8E0 under the conditions given in Game/UnkRailRoute_8054B8E0.h (the member name

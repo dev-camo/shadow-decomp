@@ -46,10 +46,10 @@ class Meteor : public Gadget {
     /* Places the model at the character info's position and rotation, and moves the object to
      * the character info's position only (name inferred). */
     void UpdateModelMatrix();
-    /* The callback of the meteor's attack object for an attack on it (name inferred). */
-    void OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
-    /* The two callbacks the meteor gives its attack object with SetAttack (names inferred); the
-     * first passes the meteor's direction, speed and a damage of 5 to the attacked object
+    /* The damage callback of the meteor's attack object (name inferred). */
+    void OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
+    /* The two callbacks the meteor gives its attack object with SetAttack (names inferred);
+     * OnHitBefore passes the meteor's direction, speed and a damage of 5 to the attacked object
      * (behaviour inferred). */
     void OnHitBefore(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     void OnHitAfter(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);

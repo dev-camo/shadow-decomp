@@ -29,10 +29,10 @@ namespace EscapePlane {
  * of ESCAPEPLANE.BIN that this file creates together with its EscapePlaneController::Controller
  * (CreateController); the ESCAPE_PLANE descriptor has no create function. It keeps two models of
  * the file and three frames of the first with a Target at each. Hits lower its health (800 at
- * construction); below 600, 400 and 200 and at 0 or less it moves to the next stage, and
- * IsFinished becomes true once a 4 second countdown after the last stage has run out (see Update,
- * OnAttack and SetStage). Behaviour inferred; method, member and constant names are inferred
- * unless PathObject gives them, and so are the parameters' reference and const spellings. */
+ * construction); below 600, 400 and 200 and at 0 or less it moves to the next stage, and IsFinished
+ * becomes true once a 4 second countdown after the last stage has run out (see Update, OnDamage and
+ * SetStage). Behaviour inferred; method, member and constant names are inferred unless PathObject
+ * gives them, and so are the parameters' reference and const spellings. */
 class SetEscapePlane : public PathObject {
   public:
     /* The values of m_state (names inferred from what each state does). Nothing stores 1. */
@@ -79,7 +79,7 @@ class SetEscapePlane : public PathObject {
      * the first model's part 0 (EnableCollisionSetting) without testing the result (nothing is
      * attached when the character info has expired or the model has no part 0) and, when the attack
      * object of that part still exists, switches its attack off (m_attackEnabled), opens it to
-     * attacks (m_damageEnabled) and installs OnAttack as its damage callback. Then it finds the
+     * attacks (m_damageEnabled) and installs OnDamage as its damage callback. Then it finds the
      * frames, creates field_0x24 (GiMissionTarget::Create(MISSION_DARK, 1)) and passes it true
      * (GiMissionTarget::SetVisible), places the models, resets the timers, the state, field_0x3C
      * and the flags, and, when there is a first model, creates m_particleCtrl and passes it to the
@@ -110,7 +110,7 @@ class SetEscapePlane : public PathObject {
      * or 0 without a range). While m_health stays above 0 the result is ATTACK_RESULT_DAMAGED and
      * the sound 0x7830 is played at the character info's position; otherwise the result is
      * ATTACK_RESULT_DESTROYED. Every other attack is blocked. */
-    void OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
+    void OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* Stage 0 releases m_particleCtrl, the frames and the targets, calls the first model's
      * DeleteAllModels and CreateModel(1, 0) (the pointer is not tested), finds the frames again,
      * places the models and, when there is a first model, creates m_particleCtrl again. Each stage
@@ -139,7 +139,7 @@ class SetEscapePlane : public PathObject {
     /* 0x30 */ float m_timer;    /* the STATE_DEFEATED/STATE_COUNTDOWN timer */
     /* 0x34 */ float m_hitTimer; /* 0.5 after an accepted hit; hits are ignored above 0 */
     /* 0x38 */ s32 m_state;      /* a State */
-    /* 0x3C */ s32 field_0x3C;   /* from OnAttack; SetStage tests it for 1, 3 and 5 */
+    /* 0x3C */ s32 field_0x3C;   /* from OnDamage; SetStage tests it for 1, 3 and 5 */
     /* 0x40 */ UnkBitFlags_80014E04 m_flags; /* Flag bits */
     /* 0x44 */ RwFrame *m_frames[3];
     /* 0x50 */ boost::shared_ptr<Target> m_targets[3]; /* at m_frames */

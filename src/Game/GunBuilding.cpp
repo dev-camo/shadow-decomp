@@ -48,7 +48,7 @@ GunBuilding::GunBuilding(Task *parent, SetAdapter *owner) : Gadget(parent, owner
                                     g_zeroVector);
     boost::weak_ptr<CharaColliAttack> attackWeak = manager->CreateAttack(m_probe);
     manager->SetDamageCallback(attackWeak, 1,
-                               AttackCallback(boost::bind(&GunBuilding::OnAttack, this, _1)));
+                               AttackCallback(boost::bind(&GunBuilding::OnDamage, this, _1)));
 
     UpdateModelMatrix();
     m_state = 0;
@@ -123,7 +123,7 @@ void GunBuilding::UpdateModelMatrix() {
     }
 }
 
-void GunBuilding::OnAttack(AttackCallbackParam &param) {
+void GunBuilding::OnDamage(AttackCallbackParam &param) {
     if (m_hitDelay > 0.0f) {
         return;
     }

@@ -114,11 +114,11 @@ class TurnOverTask : public Gadget {
      * - ScoreCommand (id 28), in any state: while m_user still locks, passes it a new ScoreCommand
      *   with the received one's numbers (a null pointer when the allocation fails). */
     void OnCommand(CharCommand &command);
-    /* The first callback passed to SetAttack: sets param.m_isCancelled when the attack object of
+    /* The attack's callback before a hit: sets param.m_isCancelled when the attack object of
      * param's m_defender and its owner still exist and the owner's category is CATEGORY_PLAYER. */
-    void fn_80125F1C(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
-    /* The second callback passed to SetAttack; it does nothing. */
-    void fn_80125F18(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
+    void OnHitBefore(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
+    /* The attack's callback after a hit; it does nothing. */
+    void OnHitAfter(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* Builds the probe of the model entry from its collision file
      * (GadgetModelInfo::GetCollisionData) and its motion control
      * (GadgetModelInfo::GetMotionPlayWork) with CreateGeneralBone, only when the file is not null

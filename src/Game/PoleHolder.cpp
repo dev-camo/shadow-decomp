@@ -140,13 +140,13 @@ FallingStoneHard::FallingStoneHard(SetAdapter *owner, StonePole *pole, u32 index
         attack->m_strength = 4;
         attack->m_kindFlags = ATTACK_KIND_BODY;
         attack->m_hitBeforeCallback =
-            AttackCallback(boost::bind(&FallingStoneHard::SetPushDirection, this, _1));
+            AttackCallback(boost::bind(&FallingStoneHard::OnHitBefore, this, _1));
         attack->m_hitAfterCallback =
-            AttackCallback(boost::bind(&FallingStoneHard::OnHit, this, _1));
+            AttackCallback(boost::bind(&FallingStoneHard::OnHitAfter, this, _1));
         attack->m_damageEnabled = true;
         attack->m_defense = 0;
         attack->m_damageCallback =
-            AttackCallback(boost::bind(&FallingStoneHard::OnAttack, this, _1));
+            AttackCallback(boost::bind(&FallingStoneHard::OnDamage, this, _1));
     }
 }
 
@@ -209,7 +209,7 @@ void FallingStoneHard::OnStop() {
     }
 }
 
-void FallingStoneHard::SetPushDirection(AttackCallbackParam &param) {
+void FallingStoneHard::OnHitBefore(AttackCallbackParam &param) {
     param.m_direction = *(m_pole->GetRollVelocity());
     param.m_direction *= 1.0f;
     param.m_speed = param.m_direction.Length();
@@ -219,14 +219,14 @@ void FallingStoneHard::SetPushDirection(AttackCallbackParam &param) {
     param.m_damage = 1.0f;
 }
 
-void FallingStoneHard::OnHit(AttackCallbackParam &param) {
+void FallingStoneHard::OnHitAfter(AttackCallbackParam &param) {
     if ((param.m_result & ATTACK_RESULT_FLAG_HIT) != 0 && !m_pole->IsStoneRemovalQueued(m_index)) {
         Break();
         m_pole->QueueStoneRemoval(m_index);
     }
 }
 
-void FallingStoneHard::OnAttack(AttackCallbackParam &param) {
+void FallingStoneHard::OnDamage(AttackCallbackParam &param) {
     param.m_result = ATTACK_RESULT_DAMAGED;
 
     if (m_pole->m_state == 0 && !IsZero(param.m_damage)) {
@@ -266,7 +266,7 @@ FallingStoneSoft::FallingStoneSoft(SetAdapter *owner, StonePole *pole, u32 index
         attack->m_attackEnabled = false;
         attack->m_damageEnabled = true;
         attack->m_damageCallback =
-            AttackCallback(boost::bind(&FallingStoneSoft::OnAttack, this, _1));
+            AttackCallback(boost::bind(&FallingStoneSoft::OnDamage, this, _1));
     }
 }
 
@@ -285,7 +285,7 @@ void FallingStoneSoft::Break() {
     SetEffectCrash3D_R(&breakEffect);
 }
 
-void FallingStoneSoft::OnAttack(AttackCallbackParam &param) {
+void FallingStoneSoft::OnDamage(AttackCallbackParam &param) {
     param.m_result = ATTACK_RESULT_DAMAGED;
 
     if (m_pole->m_state == 0 && !IsZero(param.m_damage)) {
@@ -567,12 +567,12 @@ void StonePole::CreateCollision() {
         if (attack.get() != 0) {
             attack->m_attackEnabled = false;
             attack->m_damageEnabled = true;
-            attack->m_damageCallback = AttackCallback(boost::bind(&StonePole::OnAttack, this, _1));
+            attack->m_damageCallback = AttackCallback(boost::bind(&StonePole::OnDamage, this, _1));
         }
     }
 }
 
-void StonePole::OnAttack(AttackCallbackParam &param) {
+void StonePole::OnDamage(AttackCallbackParam &param) {
     param.m_result = ATTACK_RESULT_DAMAGED;
 
     if (m_state == 0 && !IsZero(param.m_damage)) {

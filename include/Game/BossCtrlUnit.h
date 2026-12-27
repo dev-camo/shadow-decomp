@@ -235,9 +235,9 @@ class BossCtrlUnit_PlayCameraMotion : public BossCtrlUnit {
 CHECK_SIZEOF(BossCtrlUnit_PlayCameraMotion, 0x54);
 
 /* BossCtrlUnit_DamageEff: constructor at 0x80292528. It sets field_0x4 to 2 and passes the
- * variables' field_0x34 and m_materialParam with four float constants to fn_80336888. The Egg Mecha
- * attack callback creates one for each hit (0x802A63CC). The region from 0xC is not set by the
- * constructor and not mapped. */
+ * variables' field_0x34 and m_materialParam with four float constants to fn_80336888. The Egg
+ * Mecha's damage callback creates one for each hit (0x802A63CC). The region from 0xC is not set by
+ * the constructor and not mapped. */
 class BossCtrlUnit_DamageEff : public BossCtrlUnit {
   public:
     BossCtrlUnit_DamageEff(BossVarParam *param);

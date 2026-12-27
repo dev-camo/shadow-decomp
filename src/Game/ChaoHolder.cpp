@@ -122,7 +122,7 @@ class Chao {
      * in state 2 or 3 gets ATTACK_RESULT_DAMAGED and switches the Chao to state 2 and its motion;
      * the first such attack also passes the attacker to AddScore with SCORE_PARK_CHAO and plays a
      * sound. Every other attack is ignored (ATTACK_RESULT_IGNORED). */
-    void OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
+    void OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
 
     /* 0x00 */ ChaoHolder *m_holder;
     /* 0x04 */ const ChaoModelEntry *m_entry;
@@ -235,7 +235,7 @@ Chao::Chao(ChaoHolder *holder, SetAdapter *owner)
         CharaColliManagerSingleton::Instance()->CreateAttack(m_probe);
     boost::shared_ptr<CharaColliAttack> attack = attackWeak.lock();
 
-    attack->SetDamageCallback(1, AttackCallback(boost::bind(&Chao::OnAttack, this, _1)));
+    attack->SetDamageCallback(1, AttackCallback(boost::bind(&Chao::OnDamage, this, _1)));
 
     m_object = fn_801E72DC(0x2000);
     UpdateModelMatrix();
@@ -459,7 +459,7 @@ void Chao::SetMotion(const ChaoMotion *motion, bool blend) {
     m_motion = motion;
 }
 
-void Chao::OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param) {
+void Chao::OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &param) {
     if (IsAttackedByPlayerOrNpc(param) && m_state != 3 && m_state != 2) {
         param.m_result = ATTACK_RESULT_DAMAGED;
         m_state = 2;

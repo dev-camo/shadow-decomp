@@ -64,7 +64,7 @@ class DefenseShield : public Gadget {
      * request for state 3 pending, a health below 5 or within 0.0001 of it requests state 2, and a
      * damage of 1 or more plays the sound 0x7733. UpdateBody carries out the requests when it runs;
      * a request for state 3 overrides one for state 2. */
-    void OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
+    void OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
 
     static const char *s_name;
 

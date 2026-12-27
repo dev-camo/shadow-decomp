@@ -46,8 +46,8 @@ class BombBlast : public Task {
      * - STATE_WAITING: adds dt to the timer; once it is >= 0.13 (a NaN timer never is), enters
      *   STATE_GROWING with the timer at 0 and, when m_charCollision is not null, creates the
      *   probe's attack object (CreateAttack) and, when that locks, enables its attack, an explosion
-     *   with the strength 3 and the damage 4, and installs OnAttack as the callback before a hit;
-     *   then, still only when m_charCollision is not null, passes the radius to the probe's
+     *   with the strength 3 and the damage 4, and installs OnHitBefore as the callback before a
+     *   hit; then, still only when m_charCollision is not null, passes the radius to the probe's
      *   SetSize.
      * - STATE_GROWING: adds dt to the timer and, once it is >= 0.87, sets it to 0.87 and enters
      *   STATE_FINISHED; sets the radius to (50 - 5) / 0.87 * timer + 5, limited to 50 once it is >=
@@ -57,7 +57,7 @@ class BombBlast : public Task {
     virtual void Update(float dt);
 
     /* The attack object's callback; it does nothing. */
-    void OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
+    void OnHitBefore(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
 
     static const char *s_name;
 
@@ -85,7 +85,7 @@ CHECK_SIZEOF(BombBlast, 0x48);
  * - In STATE_HELD a ThrowCommand (0x13) or CastCommand (0x12) starts STATE_FLYING: UpdateMotion
  *   moves it under an acceleration and passes its movement to fn_801BFC28, whose true result enters
  *   STATE_BURST.
- * - In STATE_WAITING an attack that is not a jump enters STATE_BURST (see OnAttack).
+ * - In STATE_WAITING an attack that is not a jump enters STATE_BURST (see OnDamage).
  * - Each update in STATE_BURST asks fn_800ED9E8 for a BombBlast at its position (constructed only
  *   when its allocation succeeds), passes the breaker to AddScore with SCORE_BOMB when the
  *   breaker's weak pointer locks, and sets FLAG_DONE.
@@ -105,7 +105,7 @@ class Bomb : public GadgetPickup::PickupBase {
         STATE_HELD = 3,
         /* Entered by a ThrowCommand or a CastCommand. */
         STATE_FLYING = 4,
-        /* Entered by OnAttack, by UpdateMotion's sweep test and by Update in STATE_WAITING. */
+        /* Entered by OnDamage, by UpdateMotion's sweep test and by Update in STATE_WAITING. */
         STATE_BURST = 5,
         /* Entered by a VacuumCommand. */
         STATE_VACUUMED = 6
@@ -146,7 +146,7 @@ class Bomb : public GadgetPickup::PickupBase {
      * CATEGORY_GADGET and installs OnSetGrabPosition as its grab position handler; loads the model
      * from BOMB.BIN and calls its CreateModel(0, 0) and its EnableCollisionSetting with "col" and
      * m_charInfo; when the attack object of the model's entry 0 locks, switches its attack off
-     * (m_attackEnabled), opens it to attacks (m_damageEnabled) and installs OnAttack as its damage
+     * (m_attackEnabled), opens it to attacks (m_damageEnabled) and installs OnDamage as its damage
      * callback. Then enters STATE_START, clears m_comId and calls SetTransform with m_charInfo's
      * position and rotation. The attack object is used only when its weak pointer locks; none of
      * the other pointers is tested for null. */
@@ -202,7 +202,7 @@ class Bomb : public GadgetPickup::PickupBase {
     /* The damage callback of the model. In STATE_WAITING, an attack that is not a jump and whose
      * attack object still exists makes its owner the breaker, enters STATE_BURST and gets
      * ATTACK_RESULT_DESTROYED. Every other attack is blocked. */
-    void OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
+    void OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* Moves m_charInfo to the grab matrix's translation, copies its position and rotation to the
      * bomb's own character info (PickupBase::SetTransform) and places the model (without testing
      * the model pointer) with a copy of the grab matrix moved by (0, 10, 0) along its own axes
@@ -234,7 +234,7 @@ class Bomb : public GadgetPickup::PickupBase {
     /* 0x88 */ s32 m_state;                         /* a State */
     /* 0x8C */ s32 m_comId;                         /* the owner's com id (SetAdapter::GetComId) */
     /* 0x90 */ boost::weak_ptr<CharInfo> m_picker;  /* from the PickupCommand */
-    /* 0x98 */ boost::weak_ptr<CharInfo> m_breaker; /* from OnAttack or a ThrowCommand */
+    /* 0x98 */ boost::weak_ptr<CharInfo> m_breaker; /* from OnDamage or a ThrowCommand */
     /* 0xA0 */ float field_0xA0;   /* -320 after a throw or cast; scales field_0xA4 */
     /* 0xA4 */ Vector3 field_0xA4; /* the vector of the ThrowCommand or CastCommand */
     /* 0xB0 */ Vector3 m_previousPosition;

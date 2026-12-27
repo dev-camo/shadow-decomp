@@ -85,7 +85,7 @@ PowerDeviceCage::PowerDeviceCage(Task *parent, SetAdapter *owner)
 
         if (attack.get() != 0) {
             attack->SetDamageCallback(
-                1, AttackCallback(boost::bind(&PowerDeviceCage::OnAttack, this, _1)));
+                1, AttackCallback(boost::bind(&PowerDeviceCage::OnDamage, this, _1)));
         }
     }
 
@@ -248,7 +248,7 @@ void PowerDeviceCage::OnCollision(ColliDetectArgs &args) {
     }
 }
 
-void PowerDeviceCage::OnAttack(AttackCallbackParam &param) {
+void PowerDeviceCage::OnDamage(AttackCallbackParam &param) {
     if (IsAttackedByPlayerOrNpc(param)) {
         boost::shared_ptr<CharaColliAttack> attack = param.m_attacker.lock();
 

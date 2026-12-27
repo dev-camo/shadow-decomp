@@ -65,7 +65,7 @@ class ElecCoreProgram : public Gadget {
      * m_time, gets ATTACK_RESULT_DESTROYED and plays sound 0x7241, the others get
      * ATTACK_RESULT_DAMAGED and play sound 0x7240. In every other case the attack is ignored
      * (ATTACK_RESULT_IGNORED). */
-    void OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
+    void OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
 
     static const char *s_name;
 

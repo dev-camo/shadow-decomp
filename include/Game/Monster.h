@@ -53,7 +53,7 @@ class Monster : public Gadget {
      * each plays sound 0x744F when it acts. */
     void OnControl(int kind);
     /* The callback of the probe's attack object (name inferred). */
-    void OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
+    void OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
 
     static const char *s_name;
 

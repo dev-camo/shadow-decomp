@@ -44,7 +44,7 @@ CHECK_SIZEOF(DefenseSystemSetState, 0xC);
  * more Targets around it and a second object (GiMissionTarget::Create) that the constructor places
  * above the gadget's position (ResetFromOwner does not move it). Its state and health are stored in
  * a DefenseSystemSetState that the owner holds. Outside the destroyed state, attacks subtract their
- * damage from the health, 50 at first, and OnAttack queues the transitions in m_attackFlags: the
+ * damage from the health, 50 at first, and OnDamage queues the transitions in m_attackFlags: the
  * destruction flag when the health is below zero or nearly zero (IsNearZero); otherwise, in the
  * intact state with no destruction queued, the damage flag when it is below 10 or nearly equal to
  * 10 (IsNearEqual). UpdateBody acts on them when it next runs (Gadget::Update skips it once
@@ -78,12 +78,12 @@ class DefenseSystem : public Gadget {
     void UpdateModelMatrix();
     /* Leaves state previous and enters state next (DefenseSystemSetState's STATE_ values), then
      * stores next in the set state. Only STATE_INTACT and STATE_DAMAGED select a model entry (0 and
-     * 1) and create the particle control; for them OnAttack is registered with the entry's attack
+     * 1) and create the particle control; for them OnDamage is registered with the entry's attack
      * object only when that object's weak handle locks. Entering another state only stores it,
      * after the work for the state it leaves (name inferred). */
     void ChangeState(int previous, int next);
     /* The attack object's callback (name inferred). */
-    void OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
+    void OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
 
     static const char *s_name;
 
@@ -94,7 +94,7 @@ class DefenseSystem : public Gadget {
     /* 0x54 */ boost::shared_ptr<GiMissionTarget> m_object2;      /* placed above it at first */
     /* 0x5C */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> m_particleCtrl;
     /* 0x64 */ DefenseSystemSetState *m_setState; /* the owner's state object */
-    /* Transitions that OnAttack queues for UpdateBody (inferred): bit 0 damage (health below or
+    /* Transitions that OnDamage queues for UpdateBody (inferred): bit 0 damage (health below or
      * nearly equal to 10), bit 1 destruction (health below or nearly equal to zero). */
     /* 0x68 */ UnkBitFlags_80014E04 m_attackFlags;
     /* 0x6C */ u8 m_comId;    /* the owner's com id (SetAdapter::GetComId) */

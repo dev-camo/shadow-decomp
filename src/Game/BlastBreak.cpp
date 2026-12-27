@@ -1,10 +1,8 @@
-/* The BREAK_BLAST gadget (class described in Game/BlastBreak.h). File name inferred from the
- * class. Definitions are in reverse address order (deferred inlining emits functions last-defined
- * first).
+/* The BREAK_BLAST gadget (class described in Game/BlastBreak.h). File name inferred from the class.
+ * Definitions are in reverse address order (deferred inlining emits functions last-defined first).
  *
- * The attack callback is a boost::function object built with
- * boost::bind(&BlastBreak::OnAttack, this, _1); its manager, invoker and copy functions come from
- * the boost headers. */
+ * The damage callback is a boost::function object built with boost::bind(&BlastBreak::OnDamage,
+ * this, _1); its manager, invoker and copy functions come from the boost headers. */
 #include "Game/BlastBreak.h"
 #include "Game/CharInfo.h"
 #include "Game/CharaColliAttack.h"
@@ -37,7 +35,7 @@ BlastBreak::BlastBreak(Task *parent, SetAdapter *owner) : Gadget(parent, owner) 
         if (boost::shared_ptr<CharaColliAttack> attack = attackRef.lock()) {
             attack->m_attackEnabled = false;
             attack->m_damageEnabled = true;
-            attack->m_damageCallback = AttackCallback(boost::bind(&BlastBreak::OnAttack, this, _1));
+            attack->m_damageCallback = AttackCallback(boost::bind(&BlastBreak::OnDamage, this, _1));
         }
     }
 
@@ -84,7 +82,7 @@ void BlastBreak::UpdateModelMatrix() {
     }
 }
 
-void BlastBreak::OnAttack(AttackCallbackParam &param) {
+void BlastBreak::OnDamage(AttackCallbackParam &param) {
     if (m_state == STATE_WAITING) {
         if (boost::shared_ptr<CharaColliAttack> attack = param.m_attacker.lock()) {
             if ((attack->m_kindFlags & ATTACK_KIND_CHAOS_BLAST) == 0) {

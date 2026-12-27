@@ -196,7 +196,7 @@ void ArkCannon::SetupModel() {
     boost::shared_ptr<CharaColliAttack> attack = m_model->CreateAttack(m_params.type).lock();
 
     if (attack.get() != 0) {
-        attack->SetDamageCallback(1, AttackCallback(boost::bind(&ArkCannon::OnAttack, this, _1)));
+        attack->SetDamageCallback(1, AttackCallback(boost::bind(&ArkCannon::OnDamage, this, _1)));
     }
 }
 
@@ -330,7 +330,7 @@ void ArkCannon::SetState(int state) {
     m_state = state;
 }
 
-void ArkCannon::OnAttack(AttackCallbackParam &param) {
+void ArkCannon::OnDamage(AttackCallbackParam &param) {
     param.m_result = ATTACK_RESULT_DAMAGED;
 
     if (m_state != 4) {

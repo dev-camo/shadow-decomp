@@ -2,8 +2,8 @@
  * Definitions are in reverse address order (deferred inlining emits functions last-defined first).
  *
  * The attack object's two callbacks are boost::function objects built with
- * boost::bind(&SetSecurityLaser::OnAttackCallback0, this, _1) and the same for OnAttackCallback1;
- * their manager, invoker and copy functions come from the boost headers. */
+ * boost::bind(&SetSecurityLaser::OnHitBefore, this, _1) and the same for OnHitAfter; their manager,
+ * invoker and copy functions come from the boost headers. */
 /* TNumEdit.h comes before CharaColliBaseCharInfo.h, in the order their names appear in the unit's
  * .rodata (alphabetical order would reverse them). */
 #include "Game/GadgetParamCursor.h"
@@ -80,10 +80,10 @@ SetSecurityLaser::SetSecurityLaser(Task *parent, SetAdapter *owner)
     m_model->EnableCollisionSetting(m_loadedModelIndex, boost::weak_ptr<CharInfo>(m_charInfo));
     m_colli = m_model->GetCollision(m_loadedModelIndex);
 
-    m_attack = fn_8005A300(
-        1, boost::weak_ptr<CharInfo>(m_charInfo),
-        AttackCallback(boost::bind(&SetSecurityLaser::OnAttackCallback0, this, _1)),
-        AttackCallback(boost::bind(&SetSecurityLaser::OnAttackCallback1, this, _1)), 1.0f);
+    m_attack =
+        fn_8005A300(1, boost::weak_ptr<CharInfo>(m_charInfo),
+                    AttackCallback(boost::bind(&SetSecurityLaser::OnHitBefore, this, _1)),
+                    AttackCallback(boost::bind(&SetSecurityLaser::OnHitAfter, this, _1)), 1.0f);
 
     if (m_flags.Test(1)) {
         Vector3 position = m_charInfo->m_position;
@@ -361,9 +361,9 @@ void SetSecurityLaser::FindLoopSound() {
     }
 }
 
-void SetSecurityLaser::OnAttackCallback0(AttackCallbackParam &param) {}
+void SetSecurityLaser::OnHitBefore(AttackCallbackParam &param) {}
 
-void SetSecurityLaser::OnAttackCallback1(AttackCallbackParam &param) {}
+void SetSecurityLaser::OnHitAfter(AttackCallbackParam &param) {}
 
 } // namespace SecurityLaser
 

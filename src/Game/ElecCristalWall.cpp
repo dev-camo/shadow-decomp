@@ -2,7 +2,7 @@
  * Definitions are in reverse address order (deferred inlining emits functions last-defined first).
  *
  * The model attack object's callback is a boost::function object built with
- * boost::bind(&ElecCristalWall::OnAttack, this, _1); its manager, invoker and copy functions come
+ * boost::bind(&ElecCristalWall::OnDamage, this, _1); its manager, invoker and copy functions come
  * from the boost headers. */
 #include "Game/ElecCristalWall.h"
 #include "Game/AngleConversion.h"
@@ -52,7 +52,7 @@ ElecCristalWall::ElecCristalWall(Task *parent, SetAdapter *owner) : Gadget(paren
     boost::weak_ptr<CharaColliAttack> weakAttack = m_model->CreateAttack(0);
     if (boost::shared_ptr<CharaColliAttack> attack = weakAttack.lock()) {
         attack->SetDamageCallback(
-            1, AttackCallback(boost::bind(&ElecCristalWall::OnAttack, this, _1)));
+            1, AttackCallback(boost::bind(&ElecCristalWall::OnDamage, this, _1)));
     }
 
     CopyFromOwner(m_owner);
@@ -243,7 +243,7 @@ void ElecCristalWall::UpdateModelMatrix() {
     }
 }
 
-void ElecCristalWall::OnAttack(AttackCallbackParam &param) {
+void ElecCristalWall::OnDamage(AttackCallbackParam &param) {
     if (m_flashTime == 0.0f && m_state == STATE_APPEARED) {
         MaterialState *material = m_model->GetMaterialState("mat");
         if (material != 0) {

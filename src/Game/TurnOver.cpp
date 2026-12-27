@@ -357,7 +357,7 @@ void TurnOverTask::OnCommand(CharCommand &command) {
     }
 }
 
-void TurnOverTask::fn_80125F1C(AttackCallbackParam &param) {
+void TurnOverTask::OnHitBefore(AttackCallbackParam &param) {
     boost::shared_ptr<CharaColliAttack> attack = param.m_defender.lock();
 
     if (attack.get() != 0) {
@@ -375,7 +375,7 @@ void TurnOverTask::fn_80125F1C(AttackCallbackParam &param) {
     }
 }
 
-void TurnOverTask::fn_80125F18(AttackCallbackParam &param) {}
+void TurnOverTask::OnHitAfter(AttackCallbackParam &param) {}
 
 void TurnOverTask::CreateProbe() {
     void *collision = m_model->GetCollisionData(m_modelIndex);
@@ -390,12 +390,11 @@ void TurnOverTask::CreateProbe() {
                 CharaColliManagerSingleton::Instance()->CreateAttack(probe);
 
             if (boost::shared_ptr<CharaColliAttack> attack = attackWeak.lock()) {
-                attack->SetAttack(
-                    3, 999.0f,
-                    ATTACK_KIND_BULLET | ATTACK_KIND_STICK | ATTACK_KIND_LASER |
-                        ATTACK_KIND_EXPLOSION | ATTACK_KIND_HOMING_BULLET,
-                    AttackCallback(boost::bind(&TurnOverTask::fn_80125F1C, this, _1)),
-                    AttackCallback(boost::bind(&TurnOverTask::fn_80125F18, this, _1)));
+                attack->SetAttack(3, 999.0f,
+                                  ATTACK_KIND_BULLET | ATTACK_KIND_STICK | ATTACK_KIND_LASER |
+                                      ATTACK_KIND_EXPLOSION | ATTACK_KIND_HOMING_BULLET,
+                                  AttackCallback(boost::bind(&TurnOverTask::OnHitBefore, this, _1)),
+                                  AttackCallback(boost::bind(&TurnOverTask::OnHitAfter, this, _1)));
             }
 
             m_charCollision = CreateGadgetCharCollision(probe);

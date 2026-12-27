@@ -136,7 +136,7 @@ Meteors::Meteors(Task *task, const Vector3 &position, const UnkRotation3 &rotati
 
     boost::shared_ptr<CharaColliAttack> attack(m_model->CreateAttack(0).lock());
     if (attack.get() != 0) {
-        attack->SetDamageCallback(4, AttackCallback(boost::bind(&Meteors::OnAttack, this, _1)));
+        attack->SetDamageCallback(4, AttackCallback(boost::bind(&Meteors::OnDamage, this, _1)));
         attack->SetAttack(1, 3.0f, ATTACK_KIND_BODY,
                           AttackCallback(boost::bind(&Meteors::OnHitBefore, this, _1)),
                           AttackCallback(boost::bind(&Meteors::OnHitAfter, this, _1)));
@@ -304,7 +304,7 @@ void Meteors::OnHitAfter(AttackCallbackParam &param) {
     }
 }
 
-void Meteors::OnAttack(AttackCallbackParam &param) {
+void Meteors::OnDamage(AttackCallbackParam &param) {
     param.m_result = ATTACK_RESULT_DAMAGED;
     if (m_state != 2) {
         m_health -= param.m_damage;

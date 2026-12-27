@@ -85,7 +85,7 @@ CaptureCage::CaptureCage(Task *parent, SetAdapter *owner) : Gadget(parent, owner
             attack->m_attackEnabled = false;
             attack->m_damageEnabled = true;
             attack->m_damageCallback =
-                AttackCallback(boost::bind(&CaptureCage::OnAttack, this, _1));
+                AttackCallback(boost::bind(&CaptureCage::OnDamage, this, _1));
         }
     }
 
@@ -178,7 +178,7 @@ void CaptureCage::UpdateModelMatrix() {
     }
 }
 
-void CaptureCage::OnAttack(AttackCallbackParam &param) {
+void CaptureCage::OnDamage(AttackCallbackParam &param) {
     param.m_result = ATTACK_RESULT_BLOCKED;
 
     if (m_state == STATE_INTACT) {

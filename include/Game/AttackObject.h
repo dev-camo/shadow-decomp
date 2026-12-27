@@ -69,7 +69,7 @@ class AttackObject {
      * m_params.field_0x4 is not null, the probe is created from it at m_position and m_rotation
      * (CharaColliManager::Create with rotateOrder and cullingGroup) without an owner. When the
      * probe exists and its attack object (CreateAttack) locks, the attack object gets the callbacks
-     * fn_80198EB8 and fn_80198EB4 (SetAttack) and, unless its defense is 6, fn_80198E80
+     * OnHitBefore and OnHitAfter (SetAttack) and, unless its defense is 6, OnDamage
      * (SetDamageCallback). */
     AttackObject(const AttackObjectParams &params);
     /* Releases the probe (fn_80198F24). */
@@ -81,13 +81,13 @@ class AttackObject {
     virtual bool fn_80190C04() {
         return field_0x70;
     }
-    /* The first callback of the probe's attack object: stores param.m_point minus m_position,
-     * normalised (Vector3::Normalized), in param.m_direction and calls fn_80190FA0. */
-    virtual void fn_80198EB8(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
-    /* The second callback of the probe's attack object; it does nothing. */
-    virtual void fn_80198EB4(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
-    /* The damage callback of the probe's attack object: blocks the attack and calls fn_80190FCC. */
-    virtual void fn_80198E80(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
+    /* The attack's callback before a hit: stores param.m_point minus m_position, normalised
+     * (Vector3::Normalized), in param.m_direction and calls fn_80190FA0. */
+    virtual void OnHitBefore(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
+    /* The attack's callback after a hit; it does nothing. */
+    virtual void OnHitAfter(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
+    /* The damage callback: blocks the attack and calls fn_80190FCC. */
+    virtual void OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* Tests the segment from field_0x10 to m_position (fn_80021E24 with 1 and
      * CULLING_GROUP_ENEMY_ATTACK). When it meets something, returns fn_80190FF8 for the nearest hit
      * and its node's range flags and deletes the node; otherwise returns 0. The int result is

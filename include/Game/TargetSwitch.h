@@ -30,7 +30,7 @@ CHECK_SIZEOF(TargetSwitchParams, 0x18);
  * offset (X, Y, Z) along a cosine curve and back, a nominal "sec" seconds per movement, waiting
  * "pause" seconds after each leg's threshold is crossed, at the position that update computed,
  * which is not clamped to the endpoint (see UpdateBody); unless "sec" > 0 it stays at the owner's
- * position. Each attack it accepts (see OnAttack) takes the attack's damage from the hit points and
+ * position. Each attack it accepts (see OnDamage) takes the attack's damage from the hit points and
  * recolours the model; once they are <= 0, the next update turns the switch of the owner's com id
  * on (SwitchManager) when m_owner is set and finishes the gadget (see UpdateBody; behaviour
  * inferred). Method, member and constant names and the parameters' pointer and reference spellings
@@ -84,7 +84,7 @@ class TargetSwitch : public Gadget {
      * and it tries to play sound 0x100F; otherwise (a NaN included) the result is
      * ATTACK_RESULT_DAMAGED and it tries to play sound 0x100E. Then it calls the model's
      * RequestMotion(0) when the model pointer is non-null and recolours the model (SetColor). */
-    void OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
+    void OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* When the model pointer is non-null, calls the model's DisableAllMaterialSettings and passes
      * it a name for the hit points to EnableMaterialSetting (a colour, inferred from the words):
      * "purple" from 8, "blue" from 6, "green" from 4, "yellow" from 2 and "red" below 2 (each

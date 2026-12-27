@@ -52,7 +52,7 @@ class ContainerSecret : public GadgetPickup::PickupBase {
         STATE_FLYING = 5,
         /* Entered by a VacuumCommand; each update sets FLAG_DONE. */
         STATE_VACUUMED = 6,
-        /* Entered by OnAttack and by UpdateMotion's sweep test. */
+        /* Entered by OnDamage and by UpdateMotion's sweep test. */
         STATE_BROKEN = 7
     };
 
@@ -96,7 +96,7 @@ class ContainerSecret : public GadgetPickup::PickupBase {
      * the model from CONTAINERSECRET.BIN (CreateGadgetModelInfo with RESOURCE_COMMON_GADGET), calls
      * its CreateModel with MODEL_INDEX and 1 and its EnableCollisionSetting with 0 and m_charInfo
      * and, when the attack object of the model's part 0 locks, switches its attack off
-     * (m_attackEnabled), opens it to attacks (m_damageEnabled) and installs OnAttack as its damage
+     * (m_attackEnabled), opens it to attacks (m_damageEnabled) and installs OnDamage as its damage
      * callback. Last it enters STATE_START and calls SetTransform with m_charInfo's position and
      * rotation. It does not use owner, and it does not test the model or m_charInfo for null. */
     virtual void Initialize(SetAdapter *owner);
@@ -123,8 +123,8 @@ class ContainerSecret : public GadgetPickup::PickupBase {
 
     /* As ContainerNormal::UpdateMotion. */
     void UpdateMotion(float dt);
-    /* The model's attack callback; as ContainerNormal::OnAttack. */
-    void OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
+    /* The model's damage callback; as ContainerNormal::OnDamage. */
+    void OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* Passes a copy of the model pointer, MODEL_INDEX and m_charInfo's position and rotation to
      * fn_8033E644. */
     void SpawnDebris();
@@ -163,7 +163,7 @@ class ContainerSecret : public GadgetPickup::PickupBase {
      * entry's field_0x10, an integer limit by inference (see Game/GadgetTypeInfo.h), is 0x47. */
     /* 0x94 */ s32 m_weapon;
     /* 0x98 */ boost::weak_ptr<CharInfo> m_picker;  /* from the PickupCommand */
-    /* 0xA0 */ boost::weak_ptr<CharInfo> m_breaker; /* from OnAttack or a ThrowCommand */
+    /* 0xA0 */ boost::weak_ptr<CharInfo> m_breaker; /* from OnDamage or a ThrowCommand */
     /* 0xA8 */ float field_0xA8;   /* -320 after a throw or cast; scales field_0xAC */
     /* 0xAC */ Vector3 field_0xAC; /* the vector of the last of those commands */
     /* 0xB8 */ Vector3 m_previousPosition;

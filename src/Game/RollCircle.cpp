@@ -82,10 +82,10 @@ RollCircleObj::RollCircleObj(SetAdapter *owner, RollCircle *holder, u32 index)
 
         if (attack.get() != 0) {
             attack->SetDamageCallback(
-                4, AttackCallback(boost::bind(&RollCircleObj::OnAttack, this, _1)));
+                4, AttackCallback(boost::bind(&RollCircleObj::OnDamage, this, _1)));
             attack->SetAttack(4, 1.0f, ATTACK_KIND_BODY,
-                              AttackCallback(boost::bind(&RollCircleObj::fn_800D61C4, this, _1)),
-                              AttackCallback(boost::bind(&RollCircleObj::fn_800D6170, this, _1)));
+                              AttackCallback(boost::bind(&RollCircleObj::OnHitBefore, this, _1)),
+                              AttackCallback(boost::bind(&RollCircleObj::OnHitAfter, this, _1)));
         }
     }
 
@@ -150,7 +150,7 @@ void RollCircleObj::Break() {
     AudioManager::Instance()->Play(0x7330, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
 }
 
-void RollCircleObj::fn_800D61C4(AttackCallbackParam &param) {
+void RollCircleObj::OnHitBefore(AttackCallbackParam &param) {
     param.m_direction = m_charInfo->m_velocity;
     param.m_direction /= g_gameState.frameTime.play.time;
     param.m_speed = param.m_direction.Length();
@@ -158,7 +158,7 @@ void RollCircleObj::fn_800D61C4(AttackCallbackParam &param) {
     param.m_damage = 1.0f;
 }
 
-void RollCircleObj::fn_800D6170(AttackCallbackParam &param) {
+void RollCircleObj::OnHitAfter(AttackCallbackParam &param) {
     if (param.m_result & ATTACK_RESULT_FLAG_HIT) {
         if (!m_holder->IsQueued(m_index)) {
             m_holder->Queue(m_index);
@@ -166,7 +166,7 @@ void RollCircleObj::fn_800D6170(AttackCallbackParam &param) {
     }
 }
 
-void RollCircleObj::OnAttack(AttackCallbackParam &param) {
+void RollCircleObj::OnDamage(AttackCallbackParam &param) {
     float *healths = dynamic_cast<RollCircleSetState *>(m_owner->m_adapterState)->m_healths;
 
     healths[m_index] -= param.m_damage;

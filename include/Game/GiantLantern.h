@@ -44,12 +44,12 @@ class GiantLantern : public Gadget {
     /* The damage callback (behaviour inferred): a player or NPC (IsAttackedByPlayerOrNpc) who
      * attacks with fire lights the lantern while it is unlit and gets ATTACK_RESULT_DAMAGED. Every
      * other attack is blocked. */
-    void OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
-    /* The first callback passed to SetAttack (name inferred): stores the normalised direction from
-     * the character info's position to param's m_point in m_direction, 10 in m_speed and 1 in
+    void OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
+    /* The attack's callback before a hit (name inferred): stores the normalised direction from the
+     * character info's position to param's m_point in m_direction, 10 in m_speed and 1 in
      * m_damage. */
     void OnHitBefore(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
-    /* The second callback passed to SetAttack (name inferred); it does nothing. */
+    /* The attack's callback after a hit (name inferred); it does nothing. */
     void OnHitAfter(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
 
     static const char *s_name;
@@ -59,7 +59,7 @@ class GiantLantern : public Gadget {
     /* Present while the lantern is unlit. */
     /* 0x40 */ boost::shared_ptr<GiMissionTarget> m_object;
     /* 0x48 */ boost::weak_ptr<Effect::System::EffectElement> m_effect;
-    /* Bit 0 is set by OnAttack when the lantern is lit and consumed by UpdateBody. */
+    /* Bit 0 is set by OnDamage when the lantern is lit and consumed by UpdateBody. */
     /* 0x50 */ UnkBitFlags_80014E04 m_flags;
     /* 0x54 */ GiantLanternSetState *m_data;
     /* 0x58 */ AudioLoopHandle m_sound;

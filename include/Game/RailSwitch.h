@@ -29,7 +29,7 @@ CHECK_SIZEOF(SetRailSwitchParams, 0x4);
  * in lbl_8054B8E0 is 1, it shows itself on (0 and 2 passed to the model's RequestMotion, the second
  * of the file's two colours on the material "mat"), sets bit 1 of m_flags and sets m_on to 1;
  * otherwise it gives the material the first colour without requesting a motion, clears bit 1 and
- * sets m_on to 0. An attack that OnAttack accepts toggles m_on. When m_on becomes 1, it passes 0
+ * sets m_on to 0. An attack that OnDamage accepts toggles m_on. When m_on becomes 1, it passes 0
  * and 2 to RequestMotion, gives the material the second colour and sets bit 1; when m_on becomes 0,
  * it passes 0 and 1, gives the material the first colour and clears bit 1. Either way it then
  * attempts to create a vibration request of kind 9 with fn_80169B80 at its character info's
@@ -65,7 +65,7 @@ class SetRailSwitch : public Gadget {
      * a damage of 0.9 or more (or NaN) it also toggles the switch (see the class), gets
      * ATTACK_RESULT_DAMAGED and sets m_soundTime to 0.2 and bit 0 of m_flags. Every other attack is
      * blocked. */
-    void OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
+    void OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
 
     static const char *s_name;
 
@@ -74,7 +74,7 @@ class SetRailSwitch : public Gadget {
     /* Counts down by dt while bit 0 of m_flags is set; when it falls to 0 or below, the update
      * attempts to play sound 0x7836 and clears bit 0 (name inferred). */
     /* 0x40 */ float m_soundTime;
-    /* Counts down by dt to 0; OnAttack ignores attacks while it is above 0 (name inferred). */
+    /* Counts down by dt to 0; OnDamage ignores attacks while it is above 0 (name inferred). */
     /* 0x44 */ float m_hitDelay;
     /* 0x48 */ s32 m_comId; /* the owner's com id (SetAdapter::GetComId); not used here */
     /* Set to 1 or 0 at construction from the route's record and toggled by accepted attacks;

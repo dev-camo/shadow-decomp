@@ -75,7 +75,7 @@ class CityBombBig : public Gadget {
      * health is then below 0, or 0 as IsNearZero judges it, the result is ATTACK_RESULT_DESTROYED
      * and, unless bit 0 of m_stateFlags is already set, the attacker (GetAttacker), when there is
      * one, gets SCORE_CITY_BIG_BOMB and the bit is set. Outside that state attacks are blocked. */
-    void OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
+    void OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
 
     static const char *s_name;
 

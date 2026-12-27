@@ -14,7 +14,7 @@ namespace Fruit {
 /* Fruit::FruitTask (class name from RTTI; the gadget's descriptor is "Fruit"): shows the model of
  * resource 0xD3 and attaches the character info to its part 0; when that succeeds and the part's
  * attack object still exists, the constructor installs two callbacks on that attack object. While
- * the gadget waits (STATE_WAITING), OnHit, or OnAttack for an accepted attack, switches it to
+ * the gadget waits (STATE_WAITING), OnHitBefore, or OnDamage for an accepted attack, switches it to
  * STATE_HIT. At the next update UpdateBody tries the break effect of the model's entry 1000 with
  * sound 0x1022 (only when the model and that entry exist). When the model has an entry 2000, it
  * then sets up part 2000 (SetupPart2000) and stays in STATE_PART_2000; otherwise it passes the
@@ -37,15 +37,14 @@ class FruitTask : public Gadget {
     /* Places the model, when there is one, at position, turned by the y, x and z angles of
      * rotation (name inferred). */
     void UpdateModelMatrix(const Vector3 *position, const UnkRotation3 *rotation);
-    /* The callback in the first callback member (0x10) of part 0's attack object (name
-     * inferred; FallingStoneHard's OnHit sits in the third member, 0x28): in STATE_WAITING,
-     * switches the state to STATE_HIT; in any other state it does nothing. */
-    void OnHit(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
+    /* The callback before a hit of part 0's attack (name inferred): in STATE_WAITING, switches the
+     * state to STATE_HIT; in any other state it does nothing. */
+    void OnHitBefore(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* The damage callback of parts 0 and 2000 (name inferred). In STATE_WAITING, an attack that is
      * not a jump and whose attack object still exists gives its owner, when there is one,
      * SCORE_FRUIT, gets ATTACK_RESULT_DESTROYED and switches the state to STATE_HIT. Every other
      * attack is blocked. */
-    void OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
+    void OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* Breaks the clump of the file that the model's entry 1000 names into pieces
      * (SetEffectCrash3D_R), then passes sound 0x1022 and the character info's position to
      * AudioManager::Play to play it; nothing happens without a model or that entry (name
@@ -54,7 +53,7 @@ class FruitTask : public Gadget {
     /* When the data has a model 2000 (GadgetModelInfo::HasModel), calls the model's
      * DisableAllCollisionSettings and DeleteAllModels, creates model 2000 and its collision for the
      * character info; when that succeeds and the attack object of the collision still exists,
-     * registers OnAttack with that attack object. Then places the model and returns true. Otherwise
+     * registers OnDamage with that attack object. Then places the model and returns true. Otherwise
      * returns false without any of these calls (name inferred). The model pointer is not checked
      * here. */
     bool SetupPart2000();

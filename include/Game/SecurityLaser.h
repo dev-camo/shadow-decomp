@@ -57,10 +57,10 @@ class SetSecurityLaser : public Gadget {
     void UpdateBeam();
     /* Keeps the sound with the name of the base model and "_lp" behind it (name inferred). */
     void FindLoopSound();
-    /* The two callbacks the attack object is created with, in the order of fn_8005A300's
-     * callback0 and callback1. Both are empty (names inferred). */
-    void OnAttackCallback0(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
-    void OnAttackCallback1(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
+    /* The two callbacks that fn_8005A300 gives the attack object. Both are empty (names
+     * inferred). */
+    void OnHitBefore(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
+    void OnHitAfter(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
 
     static const char *s_name;
 

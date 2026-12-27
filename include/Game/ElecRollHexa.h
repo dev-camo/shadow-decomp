@@ -28,7 +28,7 @@ class ElecRollHexa : public Gadget {
     void UpdateMotion();
     /* The damage callback, for attacks with a strength above 1: the result is
      * ATTACK_RESULT_DESTROYED and m_state becomes 1 (name inferred). */
-    void OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
+    void OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* Plays sound 0x7241 and spawns break debris from model part 1 (name inferred). */
     void ShowBreakEffect();
     static const char *s_name;

@@ -99,8 +99,8 @@ void Ring::SetupCollision(int arg0, boost::weak_ptr<CharInfo> owner, float attac
     boost::shared_ptr<CharaColliAttack> attack(m_attack.lock());
     if (attack.get() != 0) {
         attack->SetAttack(5, attackPower, ATTACK_KIND_BULLET,
-                          AttackCallback(boost::bind(&Ring::OnAttackCallback0, this, _1)),
-                          AttackCallback(boost::bind(&Ring::OnAttackCallback1, this, _1)));
+                          AttackCallback(boost::bind(&Ring::OnHitBefore, this, _1)),
+                          AttackCallback(boost::bind(&Ring::OnHitAfter, this, _1)));
         attack->m_owner = owner;
     }
     UpdateCollision(m_motion.position, m_motion.position);
@@ -115,12 +115,12 @@ void Ring::UpdateCollision(const Vector3 &from, const Vector3 &to) {
     }
 }
 
-void Ring::OnAttackCallback0(AttackCallbackParam &param) {
+void Ring::OnHitBefore(AttackCallbackParam &param) {
     param.m_direction = m_motion.velocity.Normalized();
     param.m_speed = s_speed;
 }
 
-void Ring::OnAttackCallback1(AttackCallbackParam &param) {
+void Ring::OnHitAfter(AttackCallbackParam &param) {
     /* An object that ignores the attack does not stop the ring. */
     switch (param.m_result) {
     case ATTACK_RESULT_DAMAGED:

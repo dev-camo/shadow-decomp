@@ -83,7 +83,7 @@ class Cream : public Gadget {
     void SetMotion(int motion);
     /* The attack object's callback (behaviour inferred): an accepted attack plays the attack
      * motion and is reported once. */
-    void OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
+    void OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
 
     static const char *s_name;
 
@@ -123,7 +123,7 @@ Cream::Cream(Task *parent, SetAdapter *owner) : Gadget(parent, owner), m_touched
         CharaColliManagerSingleton::Instance()->CreateAttack(m_probe);
     boost::shared_ptr<CharaColliAttack> attack = attackWeak.lock();
 
-    attack->SetDamageCallback(1, AttackCallback(boost::bind(&Cream::OnAttack, this, _1)));
+    attack->SetDamageCallback(1, AttackCallback(boost::bind(&Cream::OnDamage, this, _1)));
 
     m_object = fn_801E72DC(0x2000);
     m_model->SetupMotion(0);
@@ -260,7 +260,7 @@ void Cream::SetMotion(int motion) {
     m_model->RequestMotion(0, motion);
 }
 
-void Cream::OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param) {
+void Cream::OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &param) {
     if (IsAttackedByPlayerOrNpc(param) && m_state != 4 && m_state != 3) {
         param.m_result = ATTACK_RESULT_DAMAGED;
         m_state = 3;

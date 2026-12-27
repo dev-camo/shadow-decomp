@@ -1,10 +1,9 @@
 /* The ELEC_CORE gadget (behaviour in the class comment). File name inferred from the class.
  * Definitions are in reverse address order (deferred inlining emits functions last-defined first).
  *
- * The command handler and the model attack object's callback are boost::function objects built
- * with boost::bind(&ElecCoreProgram::OnCommand, this, _1) and
- * boost::bind(&ElecCoreProgram::OnAttack, this, _1); their manager, invoker and copy functions
- * come from the boost headers. */
+ * The command handler and the model attack object's callback are boost::function objects built with
+ * boost::bind(&ElecCoreProgram::OnCommand, this, _1) and boost::bind(&ElecCoreProgram::OnDamage,
+ * this, _1); their manager, invoker and copy functions come from the boost headers. */
 /* Matching workaround: the unit's .data holds the base lists of the type records of TNumEdit's
  * and CharaColliBase's derived classes, which these two headers emit through their stand-in
  * inline functions (see TNumEdit.h). TNumEdit.h comes before CharaColliBaseCharInfo.h, in the
@@ -82,7 +81,7 @@ ElecCoreProgram::ElecCoreProgram(Task *parent, SetAdapter *owner) : Gadget(paren
     boost::weak_ptr<CharaColliAttack> weakAttack = m_model->CreateAttack(0);
     if (boost::shared_ptr<CharaColliAttack> attack = weakAttack.lock()) {
         attack->SetDamageCallback(
-            0, AttackCallback(boost::bind(&ElecCoreProgram::OnAttack, this, _1)));
+            0, AttackCallback(boost::bind(&ElecCoreProgram::OnDamage, this, _1)));
     }
 
     m_model->EnableMaterialSetting("mat1");
@@ -375,7 +374,7 @@ void ElecCoreProgram::UpdateBreakScale() {
     }
 }
 
-void ElecCoreProgram::OnAttack(AttackCallbackParam &param) {
+void ElecCoreProgram::OnDamage(AttackCallbackParam &param) {
     if (m_hitTime == 0.0f && m_state == 0) {
         MaterialState *mat2 = m_model->GetMaterialState("mat2");
         if (mat2 != 0) {

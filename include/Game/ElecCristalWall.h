@@ -61,7 +61,7 @@ class ElecCristalWall : public Gadget {
      * with sound 0x7241, when that uses up the health (the wall breaks at the next update),
      * otherwise ATTACK_RESULT_DAMAGED, with sound 0x7240. Every other attack gets
      * ATTACK_RESULT_DAMAGED too, but does nothing. */
-    void OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
+    void OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* Shows the break effect of model entry 1. */
     void ShowBreakEffect();
 
@@ -82,7 +82,7 @@ class ElecCristalWall : public Gadget {
     /* 0x48 */ u8 m_comId;
     /* STATE_RESET after construction or a reset, STATE_WAITING while waiting for the com id,
      * STATE_APPEARING during the appearance, STATE_APPEARED afterwards and STATE_HEALTH_USED_UP
-     * once OnAttack has taken the last health (the wall breaks at the next update). */
+     * once OnDamage has taken the last health (the wall breaks at the next update). */
     /* 0x4C */ State m_state;
     /* 0x50 */ float m_appearTime; /* 0 to 1 over the appearance, in seconds */
     /* 0x54 */ s32 m_health;       /* 6 after construction */

@@ -46,7 +46,7 @@ class SetMagmaGuard : public Gadget {
     /* The damage callback of the model (name inferred). In state 1 and while m_recoveryTime is not
      * positive, a body blow, a Chaos Blast, a bullet, a stick, a laser or an explosion takes its
      * damage from the health and gets ATTACK_RESULT_DAMAGED. Every other attack is blocked. */
-    void OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
+    void OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
 
     static const char *s_name;
 

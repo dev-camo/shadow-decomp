@@ -69,7 +69,8 @@ void fn_801C067C(Vehicle::TVehicleBase *vehicle,
  * std::bad_alloc through boost::throw_exception. The parameter spellings follow fn_8005A300, which
  * has the same shape. */
 boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliAttack>
-fn_801C08F0(boost::weak_ptr<CharInfo> owner, AttackCallback callback0, AttackCallback callback1);
+fn_801C08F0(boost::weak_ptr<CharInfo> owner, AttackCallback hitBeforeCallback,
+            AttackCallback hitAfterCallback);
 }
 
 #endif

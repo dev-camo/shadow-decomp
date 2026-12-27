@@ -24,11 +24,11 @@ CHECK_SIZEOF(ElecFireWallParams, 0x14);
 
 /* ElecFireWall (class name from RTTI; the gadget's descriptor is "ELEC_FIREWALL"): a wall of the
  * FIREWALL.BIN model that starts at its "Initial Y" offset or 100 times its y scale below its
- * position, whichever is lower. Once the nearest character info comes within its search range,
- * it rises to 100 times its y scale below its position, jumps 3% of that depth higher and settles
- * back there. When the first callback of its attack object runs, the wall breaks up with an
- * effect and a sound and finishes (behaviour inferred). Method names marked "(name inferred)" are
- * not original. */
+ * position, whichever is lower. Once the nearest character info comes within its search range, it
+ * rises to 100 times its y scale below its position, jumps 3% of that depth higher and settles back
+ * there. When its attack hits something (OnHitBefore), the wall breaks up with an effect and a
+ * sound and finishes (behaviour inferred). Method names marked "(name inferred)" are not
+ * original. */
 class ElecFireWall : public Gadget {
   public:
     ElecFireWall(Task *parent, SetAdapter *owner);
@@ -62,10 +62,10 @@ class ElecFireWall : public Gadget {
     void UpdatePartFrame();
     /* Shows the break effect of model entry 3 and plays a sound (name inferred). */
     void ShowBreakEffect();
-    /* The two callbacks the wall gives its attack object with SetAttack (names inferred). The first
-     * passes the character info's velocity to the attacked object as a direction and a length (the
-     * unit y vector and 1 for a zero vector) and lets the wall break up in the next update
-     * (behaviour inferred); the second does nothing. */
+    /* The two callbacks the wall gives its attack object with SetAttack (names inferred).
+     * OnHitBefore passes the character info's velocity to the attacked object as a direction and a
+     * length (the unit y vector and 1 for a zero vector) and lets the wall break up in the next
+     * update (behaviour inferred); OnHitAfter does nothing. */
     void OnHitBefore(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     void OnHitAfter(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
 
