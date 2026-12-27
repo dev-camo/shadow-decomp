@@ -58,14 +58,14 @@ class SetDataControl {
      * record's kind, or -1. Unchecked: m_types must be set (the North American Xbox release has a
      * check here). */
     void SetUpSetAdapter();
-    /* For each type up to the null entry that has bit 0 of field_0x1B set, call its finalize
+    /* For each type up to the null entry that has GadgetTypeInfo::FLAG_SELECTED, call its finalize
      * (FinalizeGadgetTypes) or initialize (InitializeGadgetTypes) when set; InitializeGadgetTypes
      * also stores the number of types in m_typeCount. */
     void FinalizeGadgetTypes(GadgetTypeInfo **types);
     void InitializeGadgetTypes(GadgetTypeInfo **types);
-    /* Returns false when setid.bin is not loaded. Otherwise clears bit 0 of field_0x1B of every
-     * type, sets it in the types that setid.bin lists for stage, and returns true. Unchecked: stage
-     * must be in [0, 64) (two mask words). */
+    /* Returns false when setid.bin is not loaded. Otherwise clears GadgetTypeInfo::FLAG_SELECTED of
+     * every type, sets it in the types that setid.bin lists for stage, and returns true. Unchecked:
+     * stage must be in [0, 64) (two mask words). */
     bool SelectGadgetTypes(GadgetTypeInfo **types, int stage);
     /* Creates the adapter's object with its type's create function when its record has neither
      * FLAG_HAS_TASK nor FLAG_ASLEEP and IsInRange accepts position; clears FLAG_REACTIVATE and
@@ -117,8 +117,8 @@ class SetDataControl {
     /* 0x00C */ s32 m_setIdCount;
     /* The entries of setid.bin, allocated by LoadBitTable. */
     /* 0x010 */ SetIdEntry *m_setIds;
-    /* The gadget type table (lbl_8052B080), null until the first stage is loaded; unloading a
-     * stage does not clear it. */
+    /* g_gadgetTypeInfos, null until the first stage is loaded; unloading a stage does not clear
+     * it. */
     /* 0x014 */ GadgetTypeInfo **m_types;
     /* ADAPTER_COUNT adapters; adapter i uses record i. */
     /* 0x018 */ SetAdapter *m_adapters;

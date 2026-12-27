@@ -161,6 +161,6 @@ static GadgetParamInfo lbl_80523F00[] = {
 };
 
 GadgetTypeInfo lbl_80523F50 = {
-    "TORNADO_COLLI", fn_800DF91C, fn_800DF918, TornadoCollision::Create, 0, 0, 0x835, 1, 0, 0x14,
+    "TORNADO_COLLI", fn_800DF91C, fn_800DF918, TornadoCollision::Create, 0, 0, 0x835, 1, 0, 20,
     lbl_80523F00,
 };

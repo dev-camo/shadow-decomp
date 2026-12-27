@@ -1,8 +1,9 @@
-/* The table of all gadget types, a debug cross helper and an item-command sender, between
- * GadgetCrash3D and GadgetModelInfo (placeholder file name). That the table belongs to this file is
- * inferred: in USA (GUPE8P) and in the PS2 release (SLUS-21261, 0x789230) it lies between the data
- * of those two, and no other file's code stands between theirs. Definitions are in reverse address
- * order (deferred inlining emits functions last-defined first). */
+/* The table of all gadget types, and two functions that gadgets use. The file name is inferred:
+ * here the files are linked in alphabetical order, and this one lies between GadgetCrash3D and
+ * GadgetModelInfo. That the table belongs to it is inferred too: in USA (GUPE8P) and in the PS2
+ * release (SLUS-21261, 0x789230) it lies between the data of those two, and no other file's code
+ * stands between theirs. Definitions are in reverse address order (deferred inlining emits
+ * functions last-defined first). */
 #include "Game/CharInfo.h"
 #include "Game/DebugDisp.h"
 #include "Game/GadgetCharInfo.h"
@@ -19,9 +20,8 @@
 
 using Sonicteam::System::Geometry::Line;
 
-/* The gadget types, by the index that SetAdapter::GetParamBlock gets from the owner. Behind each
- * entry stand its index and the name in its descriptor, if it has one. */
-GadgetTypeInfo *lbl_8052B080[] = {
+/* Behind each entry stands its index, and for most types the name in the descriptor. */
+GadgetTypeInfo *g_gadgetTypeInfos[] = {
     &lbl_8052AFC8,                                       /* 0x000 GadgetCommonDataStart */
     &g_sampleGadgetTypeInfo,                             /* 0x001 Sample */
     &lbl_80525470,                                       /* 0x002 CONTAINER */

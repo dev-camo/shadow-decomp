@@ -4,6 +4,7 @@
 #include "Game/GadgetTypeInfo.h"
 #include "Game/ResourceOneFile.h"
 #include "Game/ResourceManager.h"
+#include "Game/SetAdapter.h"
 #include "Game/TaskManager.h"
 
 GadgetTypeInfo g_eggLastMechGadgetTypeInfo = {
@@ -12,7 +13,7 @@ GadgetTypeInfo g_eggLastMechGadgetTypeInfo = {
     EggLastMech::EggLastMechTask::Finalize,
     EggLastMech::EggLastMechTask::Create,
     0,
-    0x800,
+    SetAdapter::FLAG_ALWAYS_IN_RANGE,
     0xBD,
     2,
     0,

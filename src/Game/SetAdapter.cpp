@@ -89,7 +89,7 @@ void SetAdapter::SetParams(const void *params, int size) {
 }
 
 void *SetAdapter::GetParamBlock() {
-    if (lbl_8052B080[m_typeIndex]->params != 0 && m_record->parameters != 0) {
+    if (g_gadgetTypeInfos[m_typeIndex]->params != 0 && m_record->parameters != 0) {
         return m_record->parameters;
     }
     return 0;

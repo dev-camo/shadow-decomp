@@ -38,10 +38,13 @@ CHECK_SIZEOF(GadgetParamInfo, 0x28);
 /* The usual label callback: returns the name of the cursor's entry (name inferred). */
 const char *GetParamName(GadgetParamCursor *cursor);
 
-/* Per-gadget-type descriptor (name inferred). Each gadget unit defines one, and a central table
- * lists them all. The layout comes from the descriptors in the data; field meanings beyond the
- * name, the two hooks and the factory are unknown, as are the hooks' parameters. */
+/* The descriptor of a gadget type (name inferred). Each gadget's file defines one, and
+ * g_gadgetTypeInfos lists them all. */
 struct GadgetTypeInfo {
+    /* The present stage has objects of the type or needs what it loads
+     * (SetDataControl::SelectGadgetTypes). */
+    enum { FLAG_SELECTED = 0x1 };
+
     /* 0x00 */ const char *name; /* registered type name, e.g. "ELEC_EXIT" */
     /* The two hooks: the first loads what the gadgets of the type need, the second frees it. The
      * hooks that print their own name, those of the weapons and vehicles, print "%s::Initialize"
@@ -50,21 +53,36 @@ struct GadgetTypeInfo {
     /* 0x08 */ void (*finalize)(void);
     /* 0x0C */ void (*create)(SetAdapter *owner);
     /* Null, or an empty function in the descriptors of the BLACK_BULL, HEAVY_DOG, BLACK_DOOM,
-     * EGG_MECA, DEVIL_DOOM and DIABLON bosses. The signature is inferred: the targets are empty
-     * and no caller has been identified, so the parameters and the result are unknown. */
+     * EGG_MECA, DEVIL_DOOM and DIABLON bosses. Nothing calls it, so its parameters and its result
+     * are unknown. */
     /* 0x10 */ void (*field_0x10)(void);
-    /* 0x14 */ u32 field_0x14;
-    /* 0x18 */ u16 id; /* meaning unknown */
-    /* 0x1A */ u8 field_0x1A;
-    /* 0x1B */ u8 field_0x1B;
-    /* 0x1C */ u8 field_0x1C;
+    /* The flags (SetAdapter::Flag) that an object of the type gets as a rule. No code reads them;
+     * the name is inferred from the set files of the USA disc (GUPE8P). FLAG_ALWAYS_IN_RANGE stands
+     * in five descriptors: 128 of the 164 objects of these types have it, and 9 of the 26372
+     * others. FLAG_SAVED stands in that of the save points: 27 of the 166 have it, and no other
+     * object. 0x80 stands in 82 descriptors without a create function; the set files have no object
+     * of these types. */
+    /* 0x14 */ u32 defaultFlags;
+    /* The number of the type in the set files (SetAdapterRecord::kind) and in setid.bin. */
+    /* 0x18 */ u16 id;
+    /* 1 for gadgets, 2 for enemies and bosses, 4 for types that only load resources, such as the
+     * weapons and the partners. No code reads it (name inferred). */
+    /* 0x1A */ u8 category;
+    /* FLAG_SELECTED, or 0x80 from the start in the descriptors of EGG_BALLOON, BK_TANK and
+     * ESCAPE_PLANE (meaning unknown). */
+    /* 0x1B */ u8 flags;
+    /* The range (SetAdapterRecord::range) that an object of the type gets as a rule. No code reads
+     * it; the name is inferred from the set files. Of the types that have objects there, 10 of the
+     * 15 with 5 here have 5 as the most frequent range of their objects, 3 of the 4 with 20 have 20
+     * and 97 of the 168 with 10 have 10. */
+    /* 0x1C */ u8 defaultRange;
     /* 0x20 */ const GadgetParamInfo *params; /* null or empty if no parameters */
 };
 CHECK_SIZEOF(GadgetTypeInfo, 0x24);
 
-/* The central table of descriptors (Game/fn_8015F5D8.cpp), ended by a null entry.
- * SetAdapter::GetParamBlock indexes it with the owner's m_typeIndex. */
-extern GadgetTypeInfo *lbl_8052B080[];
+/* All gadget types (Game/GadgetList.cpp; name inferred), with a null entry at the end.
+ * SetAdapter::m_typeIndex is an index into it. */
+extern GadgetTypeInfo *g_gadgetTypeInfos[];
 
 /* The table's descriptors in its order, each defined in the file of its gadget. The names are
  * placeholders after the addresses in USA (GUPE8P), or inferred; the table's comments have the

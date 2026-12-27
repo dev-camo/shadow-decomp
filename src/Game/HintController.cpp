@@ -143,7 +143,7 @@ GadgetTypeInfo g_hintControllerGadgetTypeInfo = {
     HintController::HintController::Finalize,
     HintController::HintController::Create,
     0,
-    0x800,
+    SetAdapter::FLAG_ALWAYS_IN_RANGE,
     0x2596,
     1,
     0,
