@@ -50,9 +50,9 @@ CHECK_SIZEOF(HelicopterParams, 0x18);
  * - When a hit of one of the two bar probes is the character of g_player1Id, it sends that
  *   character a TouchHangCommand with the nearest point of the bar (OnCollision). A RideCommand
  *   received after that makes the command's own weak rider the rider, without checking that it is
- *   the character the bar hit; while STATE_RIDDEN is set, every update sends the rider a
+ *   the character the bar hit; while FLAG_RIDDEN is set, every update sends the rider a
  *   TouchHangCommand again. Command 12, or a rider that no longer exists, ends the ride
- *   (ReleaseRider). ReadOwner clears STATE_RIDDEN without calling ReleaseRider, which stops these
+ *   (ReleaseRider). ReadOwner clears FLAG_RIDDEN without calling ReleaseRider, which stops these
  *   sends but keeps the rider and leaves the callbacks of the bars' collisions disabled.
  * - Attacks lower its health from 10 (OnDamage); once destroyed, the next update shows the break
  *   effect, ends the ride and finishes the gadget.
@@ -63,16 +63,21 @@ class Helicopter : public Gadget {
     /* The values of HelicopterParams::moveType (names from the label strings). */
     enum MoveType { MOVE_STRAIGHT = 0, MOVE_CIRCLE = 1 };
 
-    /* The bits of m_states (names inferred from where they are set and cleared). ReadOwner clears
+    /* What a "Straight" movement does and which way it goes (names inferred from MoveStraight;
+     * FootingRoll moves in the same way). */
+    enum MovePhase { MOVE_PHASE_MOVING = 0, MOVE_PHASE_PAUSED = 1 };
+    enum Direction { DIRECTION_FORWARD = 0, DIRECTION_BACK = 1 };
+
+    /* The bits of m_flags (names inferred from where they are set and cleared). ReadOwner clears
      * all of them. */
-    enum State {
+    enum Flag {
         /* Set by OnDamage when the health runs out; nothing else clears it. */
-        STATE_DESTROYED = 0,
+        FLAG_DESTROYED = 0,
         /* Set by OnCollision after it sends a TouchHangCommand; cleared by a RideCommand and by
          * ReleaseRider. */
-        STATE_TOUCHED = 1,
-        /* Set by a RideCommand received while STATE_TOUCHED is set; cleared by ReleaseRider. */
-        STATE_RIDDEN = 2
+        FLAG_TOUCHED = 1,
+        /* Set by a RideCommand received while FLAG_TOUCHED is set; cleared by ReleaseRider. */
+        FLAG_RIDDEN = 2
     };
 
     /* Builds the character info (id 0x53) with its command handler (OnCommand), reads the owner
@@ -87,7 +92,7 @@ class Helicopter : public Gadget {
     Helicopter(Task *parent, SetAdapter *owner);
     /* Stops the sound before the members are destroyed. */
     virtual ~Helicopter();
-    /* When STATE_DESTROYED is set: releases the particle control (when there is one), calls the
+    /* When FLAG_DESTROYED is set: releases the particle control (when there is one), calls the
      * model's Hide and DisableAllCollisionSettings, starts the crash effect at the character info's
      * place (SetEffectCrash3D_R, with the resource that ResourceManager::GetData looks up for key 1
      * under the name of the model's entry 1000, which GadgetModelInfo::GetPartInfo finds and the
@@ -97,7 +102,7 @@ class Helicopter : public Gadget {
      * SetAdapter::DeactivateUntilOutOfRange with the owner and finishes the task. Otherwise moves
      * (MoveStraight or MoveCircle by the move type; other values do not move), stores the movement
      * divided by dt as the character info's velocity (the zero vector when IsNearZero reports dt as
-     * 0) and tilts (UpdateTilt). Then, with STATE_RIDDEN set, sends the rider a TouchHangCommand
+     * 0) and tilts (UpdateTilt). Then, with FLAG_RIDDEN set, sends the rider a TouchHangCommand
      * while it still exists and ends the ride otherwise; places everything and updates the model,
      * m_barCollisionA, m_barCollisionB and the particle control (when there is one). */
     virtual void UpdateBody(float dt);
@@ -120,21 +125,21 @@ class Helicopter : public Gadget {
      * otherwise m_params keeps its previous values. For "Circle" it then moves the position by
      * (0, 0, -"CircleRadius") turned about y by "InitPos" degrees and, unless IsNearZero reports
      * the radius or the speed as 0, turns the yaw along the circle (the other way for a negative
-     * speed). Last it clears the states, starts moving forward from the beginning, and sets the
+     * speed). Last it clears the flags, starts moving forward from the beginning, and sets the
      * health to 10 and the turn speed to 0. */
     void ReadOwner(SetAdapter *owner);
     /* Places the model at the position, turned about y and x by the rotation, the first Target at
-     * the position and the bar Targets at the bar centres. With STATE_RIDDEN set it also moves
-     * the hang position with the model (m_hangOffset) and points the hang angles from the
-     * position towards it in the horizontal plane. */
+     * the position and the bar Targets at the bar centres. With FLAG_RIDDEN set it also moves the
+     * hang position with the model (m_hangOffset) and points the hang angles from the position
+     * towards it in the horizontal plane. */
     void UpdateModelMatrix();
-    /* "Straight": adds dt to the timer. Moving (m_moveState 0): while the timer is below "MoveSec"
-     * and IsNearZero does not report "MoveSec" as 0, places the gadget at the owner's position plus
-     * the "MoveLength" vector times 0.5 * (1 - cos(pi * timer / "MoveSec")), or times 1 minus that
-     * while m_moveBack is set; otherwise zeroes the timer and starts waiting (m_moveState 1)
-     * without moving the gadget, so it waits at the last sampled position, not at the end of the
-     * vector. Waiting: once the timer is above "PauseSec", zeroes it, flips m_moveBack and moves
-     * again. */
+    /* "Straight": adds dt to the timer. Moving (MOVE_PHASE_MOVING): while the timer is below
+     * "MoveSec" and IsNearZero does not report "MoveSec" as 0, places the gadget at the owner's
+     * position plus the "MoveLength" vector times 0.5 * (1 - cos(pi * timer / "MoveSec")), or times
+     * 1 minus that while m_moveDirection is DIRECTION_BACK; otherwise zeroes the timer and pauses
+     * (MOVE_PHASE_PAUSED) without moving the gadget, so it stays at the last sampled position, not
+     * at the end of the vector. Paused: once the timer is above "PauseSec", zeroes it, flips
+     * m_moveDirection and moves again. */
     void MoveStraight(float dt);
     /* "Circle": unless IsNearZero reports "MoveSpd" as 0, normalises the offset from the owner's
      * position, turns it about y by "MoveSpd" * dt / "CircleRadius" radians and multiplies it by
@@ -165,21 +170,21 @@ class Helicopter : public Gadget {
      * character info that PlayerManager::GetPlayer returns for g_player1Id (only when that one
      * still exists), sets the hang position to the point of the bar (in the gadget's current
      * placement) nearest the gadget's position, keeps it in the model's space (m_hangOffset), sends
-     * that character a TouchHangCommand, sets STATE_TOUCHED and stops. */
+     * that character a TouchHangCommand, sets FLAG_TOUCHED and stops. */
     void OnCollision(ColliDetectArgs &args, bool barA);
-    /* The character info's command handler. Command 11 (a RideCommand), only while STATE_TOUCHED is
+    /* The character info's command handler. Command 11 (a RideCommand), only while FLAG_TOUCHED is
      * set: clears it, makes the command's rider the rider, disables the callbacks of both bars'
-     * collisions and sets STATE_RIDDEN. Command 12: ReleaseRider. Marks every command as
+     * collisions and sets FLAG_RIDDEN. Command 12: ReleaseRider. Marks every command as
      * received. */
     void OnCommand(CharCommand &command);
-    /* Clears STATE_RIDDEN and STATE_TOUCHED, enables the callbacks of both bars' collisions again,
+    /* Clears FLAG_RIDDEN and FLAG_TOUCHED, enables the callbacks of both bars' collisions again,
      * but only after 1 second (DisableCollisionCallbacks with a time), and resets the rider. */
     void ReleaseRider();
     /* The damage callback. An attack that is not a jump and whose attack object still exists gets
-     * ATTACK_RESULT_DAMAGED and, unless STATE_DESTROYED is already set, takes its damage from the
+     * ATTACK_RESULT_DAMAGED and, unless FLAG_DESTROYED is already set, takes its damage from the
      * health. When that is then below 0, or 0 as IsNearZero judges it, the result is
      * ATTACK_RESULT_DESTROYED, the attacker (GetAttacker), when there is one, gets
-     * SCORE_CITY_HELICOPTER, and STATE_DESTROYED is set. Every other attack is blocked. */
+     * SCORE_CITY_HELICOPTER, and FLAG_DESTROYED is set. Every other attack is blocked. */
     void OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
 
     static const char *s_name;
@@ -194,10 +199,10 @@ class Helicopter : public Gadget {
     /* 0x8C */ boost::shared_ptr<Target> m_target;     /* at the position */
     /* 0x94 */ boost::shared_ptr<Target> m_barTargetA; /* at the centre of bar A */
     /* 0x9C */ boost::shared_ptr<Target> m_barTargetB; /* at the centre of bar B */
-    /* 0xA4 */ BitSet32 m_states;                      /* State bits */
-    /* 0xA8 */ s32 m_moveState;                        /* "Straight": 0 moving, 1 waiting */
-    /* 0xAC */ s32 m_moveBack;                         /* "Straight": nonzero while moving back */
-    /* 0xB0 */ float m_moveTimer; /* "Straight": seconds in the current move or wait */
+    /* 0xA4 */ BitSet32 m_flags;                       /* Flag bits */
+    /* 0xA8 */ MovePhase m_movePhase;
+    /* 0xAC */ Direction m_moveDirection;
+    /* 0xB0 */ float m_moveTimer; /* "Straight": seconds in the current move or pause */
     /* 0xB4 */ float m_health;
     /* 0xB8 */ float m_turnSpeed; /* radians a second */
     /* 0xBC */ boost::weak_ptr<CharInfo> m_rider;

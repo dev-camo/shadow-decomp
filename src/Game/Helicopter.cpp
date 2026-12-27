@@ -62,7 +62,7 @@ static Line s_barB(s_barCenterB + Vector3(0.0f, 0.0f, s_barHalfLength),
 
 const char *Helicopter::s_name = "Helicopter";
 
-Helicopter::Helicopter(Task *parent, SetAdapter *owner) : Gadget(parent, owner), m_states(0) {
+Helicopter::Helicopter(Task *parent, SetAdapter *owner) : Gadget(parent, owner), m_flags(0) {
     m_name = s_name;
     m_charInfo = CreateGadgetCharInfo(CharInfo::ID_HELICOPTER, CharInfo::CATEGORY_GADGET);
     m_charInfo->PrepareReceiveCommand();
@@ -141,7 +141,7 @@ void Helicopter::Create(SetAdapter *owner) {
 }
 
 void Helicopter::UpdateBody(float dt) {
-    if (m_states.Test(STATE_DESTROYED)) {
+    if (m_flags.Test(FLAG_DESTROYED)) {
         if (m_particleCtrl.get() != 0) {
             m_particleCtrl->Stop();
             m_particleCtrl.reset();
@@ -186,7 +186,7 @@ void Helicopter::UpdateBody(float dt) {
         UpdateTilt(dt);
     }
 
-    if (m_states.Test(STATE_RIDDEN)) {
+    if (m_flags.Test(FLAG_RIDDEN)) {
         boost::shared_ptr<CharInfo> rider = m_rider.lock();
 
         if (rider.get() != 0) {
@@ -260,9 +260,9 @@ void Helicopter::ReadOwner(SetAdapter *owner) {
         }
     }
 
-    m_states.Clear();
-    m_moveState = 0;
-    m_moveBack = 0;
+    m_flags.Clear();
+    m_movePhase = MOVE_PHASE_MOVING;
+    m_moveDirection = DIRECTION_FORWARD;
     m_moveTimer = 0.0f;
     m_health = 10.0f;
     m_turnSpeed = 0.0f;
@@ -281,7 +281,7 @@ void Helicopter::UpdateModelMatrix() {
     fn_800CCE38(m_barTargetA.get(), matrix * s_barCenterA);
     fn_800CCE38(m_barTargetB.get(), matrix * s_barCenterB);
 
-    if (m_states.Test(STATE_RIDDEN)) {
+    if (m_flags.Test(FLAG_RIDDEN)) {
         m_hangPosition = matrix * m_hangOffset;
 
         Vector3 direction = m_hangPosition - m_charInfo->m_position;
@@ -295,8 +295,8 @@ void Helicopter::UpdateModelMatrix() {
 void Helicopter::MoveStraight(float dt) {
     m_moveTimer += dt;
 
-    switch (m_moveState) {
-    case 0:
+    switch (m_movePhase) {
+    case MOVE_PHASE_MOVING:
         if (m_moveTimer < m_params.moveSec && !IsNearZero(m_params.moveSec)) {
             float phase = m_moveTimer / m_params.moveSec;
             float wave = std::cos(phase * g_pi);
@@ -304,26 +304,26 @@ void Helicopter::MoveStraight(float dt) {
             Vector3 move(m_params.moveParam0, m_params.moveParam1, m_params.moveParam2);
 
             m_owner->GetPosition(&m_charInfo->m_position);
-            if (m_moveBack == 0) {
+            if (m_moveDirection == DIRECTION_FORWARD) {
                 m_charInfo->m_position += move * progress;
             } else {
                 m_charInfo->m_position = m_charInfo->m_position + move * (1.0f - progress);
             }
         } else {
             m_moveTimer = 0.0f;
-            m_moveState = 1;
+            m_movePhase = MOVE_PHASE_PAUSED;
         }
         break;
 
-    case 1:
+    case MOVE_PHASE_PAUSED:
         if (m_moveTimer > m_params.pauseSec) {
             m_moveTimer = 0.0f;
-            if (m_moveBack == 0) {
-                m_moveBack = 1;
+            if (m_moveDirection == DIRECTION_FORWARD) {
+                m_moveDirection = DIRECTION_BACK;
             } else {
-                m_moveBack = 0;
+                m_moveDirection = DIRECTION_FORWARD;
             }
-            m_moveState = 0;
+            m_movePhase = MOVE_PHASE_MOVING;
         }
         break;
     }
@@ -434,7 +434,7 @@ void Helicopter::OnCollision(ColliDetectArgs &args, bool barA) {
 
             m_hangOffset = inverse * m_hangPosition;
             SendTouchHang(player);
-            m_states.Set(STATE_TOUCHED);
+            m_flags.Set(FLAG_TOUCHED);
             return;
         }
     }
@@ -443,12 +443,12 @@ void Helicopter::OnCollision(ColliDetectArgs &args, bool barA) {
 void Helicopter::OnCommand(CharCommand &command) {
     switch (command.m_type) {
     case 11:
-        if (m_states.Test(STATE_TOUCHED)) {
-            m_states.Reset(STATE_TOUCHED);
+        if (m_flags.Test(FLAG_TOUCHED)) {
+            m_flags.Reset(FLAG_TOUCHED);
             m_rider = static_cast<RideCommand &>(command).m_rider;
             m_barCollisionA->DisableCollisionCallbacks();
             m_barCollisionB->DisableCollisionCallbacks();
-            m_states.Set(STATE_RIDDEN);
+            m_flags.Set(FLAG_RIDDEN);
         }
         break;
     case 12:
@@ -459,8 +459,8 @@ void Helicopter::OnCommand(CharCommand &command) {
 }
 
 void Helicopter::ReleaseRider() {
-    m_states.Reset(STATE_RIDDEN);
-    m_states.Reset(STATE_TOUCHED);
+    m_flags.Reset(FLAG_RIDDEN);
+    m_flags.Reset(FLAG_TOUCHED);
     m_barCollisionA->EnableCollisionCallbacks();
     m_barCollisionB->EnableCollisionCallbacks();
     m_barCollisionA->DisableCollisionCallbacks(1.0f);
@@ -475,7 +475,7 @@ void Helicopter::OnDamage(AttackCallbackParam &param) {
 
     if (attack.get() != 0 && (attack->m_kindFlags & ATTACK_KIND_JUMP) == 0) {
         param.m_result = ATTACK_RESULT_DAMAGED;
-        if (!m_states.Test(STATE_DESTROYED)) {
+        if (!m_flags.Test(FLAG_DESTROYED)) {
             m_health -= param.m_damage;
             if (m_health < 0.0f || IsNearZero(m_health)) {
                 param.m_result = ATTACK_RESULT_DESTROYED;
@@ -485,7 +485,7 @@ void Helicopter::OnDamage(AttackCallbackParam &param) {
                 if (attacker.get() != 0) {
                     AddScore(attacker, SCORE_CITY_HELICOPTER);
                 }
-                m_states.Set(STATE_DESTROYED);
+                m_flags.Set(FLAG_DESTROYED);
             }
         }
     }
