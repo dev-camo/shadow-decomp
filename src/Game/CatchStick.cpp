@@ -8,6 +8,7 @@
  * unit's .data, .sdata and .rodata, so TNumEdit.h is included before CharaColliBaseCharInfo.h.
  * Matching workaround: the headers' stand-in inline functions (see TNumEdit.h) emit that RTTI
  * data; revisit when the original inline functions or their real callers are recovered. */
+#include "Game/GadgetParamCursor.h"
 #include "Game/TNumEdit.h"
 #include "Game/CharaColliBaseCharInfo.h"
 #include "Game/CatchStick.h"
@@ -19,7 +20,6 @@
 #include "Game/PlayerBase.h"
 #include "Game/PlayerCommands.h"
 #include "Game/PlayerHistory.h"
-#include "Game/UnkParamCursor_800CBC20.h"
 #include "Game/TaskManager.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "boost/bind.hpp"
@@ -160,8 +160,8 @@ void CatchStick::Create(SetAdapter *owner) {
 }
 
 static GadgetParamInfo s_paramInfo[] = {
-    {4, "length", 0, 0, 0, 10.0f, 1.0f, 65536.0f, fn_800CBC20, 0},
-    {0},
+    {PARAM_SINGLE, "length", 0, 0, 0, 10.0f, 1.0f, 65536.0f, GetParamName, 0},
+    {PARAM_END},
 };
 
 GadgetTypeInfo lbl_80525278 = {

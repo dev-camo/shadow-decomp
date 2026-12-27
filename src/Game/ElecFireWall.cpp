@@ -295,12 +295,12 @@ void ElecFireWall::Create(SetAdapter *owner) {
 }
 
 static GadgetParamInfo s_paramInfo[] = {
-    {4, "Scale X", 0, 0, 0, 1.0f, 0.0f, 65536.0f, fn_800CBC20, 0},
-    {4, "Scale Y", 0, 0, 0, 1.0f, 0.0f, 65536.0f, fn_800CBC20, 0},
-    {4, "Scale Z", 0, 0, 0, 1.0f, 0.0f, 65536.0f, fn_800CBC20, 0},
-    {4, "SearchRange", 0, 0, 0, 0.0f, 0.0f, 65536.0f, fn_800CBC20, 0},
-    {4, "Initial Y", 0, 0, 0, -370.0f, -65536.0f, 0.0f, fn_800CBC20, 0},
-    {0},
+    {PARAM_SINGLE, "Scale X", 0, 0, 0, 1.0f, 0.0f, 65536.0f, GetParamName, 0},
+    {PARAM_SINGLE, "Scale Y", 0, 0, 0, 1.0f, 0.0f, 65536.0f, GetParamName, 0},
+    {PARAM_SINGLE, "Scale Z", 0, 0, 0, 1.0f, 0.0f, 65536.0f, GetParamName, 0},
+    {PARAM_SINGLE, "SearchRange", 0, 0, 0, 0.0f, 0.0f, 65536.0f, GetParamName, 0},
+    {PARAM_SINGLE, "Initial Y", 0, 0, 0, -370.0f, -65536.0f, 0.0f, GetParamName, 0},
+    {PARAM_END},
 };
 
 GadgetTypeInfo lbl_80542218 = {

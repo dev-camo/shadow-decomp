@@ -757,18 +757,18 @@ void PoleHolder::CreatePole(SetAdapter *owner) {
 }
 
 static GadgetParamInfo s_paramInfo[] = {
-    {2, "0:FLAT 1:SLOPE 2:AIR", 0, 0, 2, 0.0f, 0.0f, 0.0f, fn_800CBC20, 0},
-    {2, "FALL L/R 0:L 1:R", 0, 0, 1, 0.0f, 0.0f, 0.0f, fn_800CBC20, 0},
-    {4, "RANGE_R m", 0, 0, 0, 10.0f, 0.0f, 65536.0f, fn_800CBC20, 0},
-    {4, "RANGE_HEIGHT m", 0, 0, 0, 15.0f, 0.0f, 65536.0f, fn_800CBC20, 0},
-    {4, "ROLLING_SPD m/sec", 0, 0, 0, 5.0f, 0.0f, 65536.0f, fn_800CBC20, 0},
-    {4, "ROLLING_DISTANCE m", 0, 0, 0, 50.0f, 0.0f, 65536.0f, fn_800CBC20, 0},
-    {2, "STEP_2 0:SOFT 1:HARD", 1, 0, 1, 0.0f, 0.0f, 0.0f, fn_800CBC20, 0},
-    {2, "STEP_3 0:SOFT 1:HARD", 0, 0, 1, 0.0f, 0.0f, 0.0f, fn_800CBC20, 0},
-    {2, "STEP_4 0:SOFT 1:HARD", 1, 0, 1, 0.0f, 0.0f, 0.0f, fn_800CBC20, 0},
-    {2, "STEP_5 0:SOFT 1:HARD", 0, 0, 1, 0.0f, 0.0f, 0.0f, fn_800CBC20, 0},
-    {2, "STEP_6 0:SOFT 1:HARD", 1, 0, 1, 0.0f, 0.0f, 0.0f, fn_800CBC20, 0},
-    {0},
+    {PARAM_UINT32, "0:FLAT 1:SLOPE 2:AIR", 0, 0, 2, 0.0f, 0.0f, 0.0f, GetParamName, 0},
+    {PARAM_UINT32, "FALL L/R 0:L 1:R", 0, 0, 1, 0.0f, 0.0f, 0.0f, GetParamName, 0},
+    {PARAM_SINGLE, "RANGE_R m", 0, 0, 0, 10.0f, 0.0f, 65536.0f, GetParamName, 0},
+    {PARAM_SINGLE, "RANGE_HEIGHT m", 0, 0, 0, 15.0f, 0.0f, 65536.0f, GetParamName, 0},
+    {PARAM_SINGLE, "ROLLING_SPD m/sec", 0, 0, 0, 5.0f, 0.0f, 65536.0f, GetParamName, 0},
+    {PARAM_SINGLE, "ROLLING_DISTANCE m", 0, 0, 0, 50.0f, 0.0f, 65536.0f, GetParamName, 0},
+    {PARAM_UINT32, "STEP_2 0:SOFT 1:HARD", 1, 0, 1, 0.0f, 0.0f, 0.0f, GetParamName, 0},
+    {PARAM_UINT32, "STEP_3 0:SOFT 1:HARD", 0, 0, 1, 0.0f, 0.0f, 0.0f, GetParamName, 0},
+    {PARAM_UINT32, "STEP_4 0:SOFT 1:HARD", 1, 0, 1, 0.0f, 0.0f, 0.0f, GetParamName, 0},
+    {PARAM_UINT32, "STEP_5 0:SOFT 1:HARD", 0, 0, 1, 0.0f, 0.0f, 0.0f, GetParamName, 0},
+    {PARAM_UINT32, "STEP_6 0:SOFT 1:HARD", 1, 0, 1, 0.0f, 0.0f, 0.0f, GetParamName, 0},
+    {PARAM_END},
 };
 
 GadgetTypeInfo lbl_8052383C = {

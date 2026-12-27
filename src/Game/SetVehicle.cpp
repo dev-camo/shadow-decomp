@@ -6,9 +6,9 @@
  * emits functions last-defined first). */
 #include <cstring>
 #include "Game/SetVehicle.h"
+#include "Game/GadgetParamCursor.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/SwitchManager.h"
-#include "Game/UnkParamCursor_800CBC20.h"
 #include "Game/TaskManager.h"
 #include "Game/VehicleTask.h"
 
@@ -112,7 +112,7 @@ void SetVehicle::SetVehicleTask::Create(SetAdapter *owner) {
 
 /* The label callback of the "Vehicle" parameter: the name of the vehicle kind the value selects,
  * or "Not Available" when that name is empty (behaviour inferred). */
-static const char *fn_8011E0A0(UnkParamCursor_800CBC20 *cursor) {
+static const char *fn_8011E0A0(GadgetParamCursor *cursor) {
     static const char *s_notAvailable = "Not Available";
 
     if (cursor->m_index == 0) {
@@ -128,8 +128,8 @@ static const char *fn_8011E0A0(UnkParamCursor_800CBC20 *cursor) {
 }
 
 static GadgetParamInfo s_paramInfo[] = {
-    {1, "Vehicle", 1, 1, 13, 0.0f, 0.0f, 0.0f, fn_8011E0A0, 0},
-    {0},
+    {PARAM_SINT32, "Vehicle", 1, 1, 13, 0.0f, 0.0f, 0.0f, fn_8011E0A0, 0},
+    {PARAM_END},
 };
 
 GadgetTypeInfo lbl_80527670 = {

@@ -111,14 +111,14 @@ void BlockChange::Update(float dt) {
 }
 
 static GadgetParamInfo s_paramInfo[] = {
-    {1, "Type", 0, 0, 0, 0.0f, 0.0f, 0.0f, fn_800CBC20, 0},
-    {1, "On/Off", 0, 0, 1, 0.0f, 0.0f, 0.0f, fn_800CBC20, 0},
-    {4, "Radius", 0, 0, 0, 10.0f, 1.0f, 10000.0f, fn_800CBC20, 0},
-    {1, "BLOCK", 0xFFFFFFFF, 0xFFFFFFFF, 99, 0.0f, 0.0f, 0.0f, fn_800CBC20, 0},
-    {1, "BLOCK", 0xFFFFFFFF, 0xFFFFFFFF, 99, 0.0f, 0.0f, 0.0f, fn_800CBC20, 0},
-    {1, "BLOCK", 0xFFFFFFFF, 0xFFFFFFFF, 99, 0.0f, 0.0f, 0.0f, fn_800CBC20, 0},
-    {1, "BLOCK", 0xFFFFFFFF, 0xFFFFFFFF, 99, 0.0f, 0.0f, 0.0f, fn_800CBC20, 0},
-    {0},
+    {PARAM_SINT32, "Type", 0, 0, 0, 0.0f, 0.0f, 0.0f, GetParamName, 0},
+    {PARAM_SINT32, "On/Off", 0, 0, 1, 0.0f, 0.0f, 0.0f, GetParamName, 0},
+    {PARAM_SINGLE, "Radius", 0, 0, 0, 10.0f, 1.0f, 10000.0f, GetParamName, 0},
+    {PARAM_SINT32, "BLOCK", -1, -1, 99, 0.0f, 0.0f, 0.0f, GetParamName, 0},
+    {PARAM_SINT32, "BLOCK", -1, -1, 99, 0.0f, 0.0f, 0.0f, GetParamName, 0},
+    {PARAM_SINT32, "BLOCK", -1, -1, 99, 0.0f, 0.0f, 0.0f, GetParamName, 0},
+    {PARAM_SINT32, "BLOCK", -1, -1, 99, 0.0f, 0.0f, 0.0f, GetParamName, 0},
+    {PARAM_END},
 };
 
 GadgetTypeInfo lbl_80524BD4 = {

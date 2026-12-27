@@ -8,6 +8,7 @@
 #include "Game/EnemyCharInfo.h"
 #include "Game/EnemyWeapon.h"
 #include "Game/Gadget.h"
+#include "Game/GadgetParamCursor.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/LockonTarget.h"
 #include "Game/MotionUtility.h"
@@ -17,7 +18,6 @@
 #include "Game/EnemyRender.h"
 #include "Game/UnkEnemyParaData_8017B8E4.h"
 #include "Game/UnkManager_80009548.h"
-#include "Game/UnkParamCursor_800CBC20.h"
 #include "Game/UnkParams_80051D10.h"
 #include "Game/ResourceManager.h"
 #include "Game/AudioManager.h"
@@ -33,7 +33,7 @@ using SonicteamUSA::System::CharaColli::AttackCallbackParam;
 
 namespace GunBigfoot {
 
-const char *GetGunBigfootParamLabel(UnkParamCursor_800CBC20 *cursor);
+const char *GetGunBigfootParamLabel(GadgetParamCursor *cursor);
 
 /* Parameter groups passed to EnemyParamCommon's slot 0x40 (names inferred; layout from its
  * readers). */
@@ -111,17 +111,17 @@ static const char *s_appearTypeLabels[5] = {
 };
 
 static GadgetParamInfo s_paramInfo[] = {
-    {4, "MoveRange", 0, 0, 0, 200.0f, 0.0f, 65536.0f, fn_800CBC20, 0},
-    {4, "SearchRange", 0, 0, 0, 0.0f, 0.0f, 65536.0f, fn_800CBC20, 0},
-    {4, "SearchAngle", 0, 0, 0, 0.0f, -360.0f, 360.0f, fn_800CBC20, 0},
-    {4, "SearchWidth", 0, 0, 0, 100.0f, 0.0f, 65536.0f, fn_800CBC20, 0},
-    {4, "SearchHeight", 0, 0, 0, 100.0f, 0.0f, 65536.0f, fn_800CBC20, 0},
-    {4, "SearchHeightOffset", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, fn_800CBC20, 0},
-    {4, "MoveSpeedRatio", 0, 0, 0, 1.0f, 0.0f, 65536.0f, fn_800CBC20, 0},
-    {1, "AppearType", 0, 0, 4, 0.0f, 0.0f, 0.0f, GetGunBigfootParamLabel, 0},
-    {1, "WeaponType", 0, 0, 1, 0.0f, 0.0f, 0.0f, GetGunBigfootParamLabel, 0},
-    {4, "OffsetPos_Y", 0, 0, 0, 0.0f, 0.0f, 65536.0f, GetGunBigfootParamLabel, 0},
-    {0, 0, 0, 0, 0, 0.0f, 0.0f, 0.0f, 0, 0},
+    {PARAM_SINGLE, "MoveRange", 0, 0, 0, 200.0f, 0.0f, 65536.0f, GetParamName, 0},
+    {PARAM_SINGLE, "SearchRange", 0, 0, 0, 0.0f, 0.0f, 65536.0f, GetParamName, 0},
+    {PARAM_SINGLE, "SearchAngle", 0, 0, 0, 0.0f, -360.0f, 360.0f, GetParamName, 0},
+    {PARAM_SINGLE, "SearchWidth", 0, 0, 0, 100.0f, 0.0f, 65536.0f, GetParamName, 0},
+    {PARAM_SINGLE, "SearchHeight", 0, 0, 0, 100.0f, 0.0f, 65536.0f, GetParamName, 0},
+    {PARAM_SINGLE, "SearchHeightOffset", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, GetParamName, 0},
+    {PARAM_SINGLE, "MoveSpeedRatio", 0, 0, 0, 1.0f, 0.0f, 65536.0f, GetParamName, 0},
+    {PARAM_SINT32, "AppearType", 0, 0, 4, 0.0f, 0.0f, 0.0f, GetGunBigfootParamLabel, 0},
+    {PARAM_SINT32, "WeaponType", 0, 0, 1, 0.0f, 0.0f, 0.0f, GetGunBigfootParamLabel, 0},
+    {PARAM_SINGLE, "OffsetPos_Y", 0, 0, 0, 0.0f, 0.0f, 65536.0f, GetGunBigfootParamLabel, 0},
+    {PARAM_END},
 };
 
 /* Descriptor for the "GUN_BIGFOOT" gadget type (name inferred). */
@@ -451,7 +451,7 @@ GunBigfootTask::~GunBigfootTask() {}
 /* Label callback of the AppearType, WeaponType and OffsetPos_Y entries: the labels of the two
  * types (recording the appear type), the entry's own name for OffsetPos_Y with APPEAR_DROP, and
  * "MoveWidth" for it with the two hovering types (name inferred). */
-const char *GetGunBigfootParamLabel(UnkParamCursor_800CBC20 *cursor) {
+const char *GetGunBigfootParamLabel(GadgetParamCursor *cursor) {
     static int s_appearType = 0;
     switch (cursor->m_index) {
     case 7:

@@ -183,9 +183,9 @@ void ElecSecurityCodeGenerator::Create(SetAdapter *owner) {
 }
 
 static GadgetParamInfo s_paramInfo[] = {
-    {1, "type", 0, 0, 2, 0.0f, 0.0f, 0.0f, fn_800CBC20, 0},
-    {4, "range", 0, 0, 0, 50.0f, 0.0f, 65536.0f, fn_800CBC20, 0},
-    {0},
+    {PARAM_SINT32, "type", 0, 0, 2, 0.0f, 0.0f, 0.0f, GetParamName, 0},
+    {PARAM_SINGLE, "range", 0, 0, 0, 50.0f, 0.0f, 65536.0f, GetParamName, 0},
+    {PARAM_END},
 };
 
 GadgetTypeInfo lbl_8052AAF0 = {

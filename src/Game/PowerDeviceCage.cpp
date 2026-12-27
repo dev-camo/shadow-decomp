@@ -261,8 +261,8 @@ void PowerDeviceCage::OnAttack(AttackCallbackParam &param) {
 }
 
 static GadgetParamInfo s_paramInfo[] = {
-    {2, "MODEL 0:Out 1:In", 0, 0, 1, 0.0f, 0.0f, 0.0f, fn_800CBC20, 0},
-    {0},
+    {PARAM_UINT32, "MODEL 0:Out 1:In", 0, 0, 1, 0.0f, 0.0f, 0.0f, GetParamName, 0},
+    {PARAM_END},
 };
 
 GadgetTypeInfo lbl_80523090 = {

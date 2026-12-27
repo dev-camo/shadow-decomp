@@ -10,6 +10,7 @@
  * +0x0C, +0x18, +0x24).
  * Matching workaround: the headers' stand-in inline functions (see TNumEdit.h) emit those records;
  * revisit when the original inline functions or their real callers are recovered. */
+#include "Game/GadgetParamCursor.h"
 #include "Game/TNumEdit.h"
 #include "Game/CharaColliBaseCharInfo.h"
 #include "Game/AdjustAngle.h"
@@ -35,7 +36,6 @@
 #include "Game/UnkFollowerManager_80099954.h"
 #include "Game/GameState.h"
 #include "Game/GadgetCharCollision.h"
-#include "Game/UnkParamCursor_800CBC20.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/ResourceManager.h"
 #include "Game/GadgetData.h"
@@ -735,12 +735,12 @@ void Coaster::OnCommand(CharCommand &command) {
 }
 
 static GadgetParamInfo s_paramInfo[] = {
-    {2, "PATH_NO", 0, 0, 100, 0.0f, 0.0f, 0.0f, fn_800CBC20, 0},
-    {4, "MOVE_SPPED m/sec", 0, 0, 0, 50.0f, 0.01f, 65536.0f, fn_800CBC20, 0},
-    {4, "LAUNCH_SPD m/sec", 0, 0, 0, 0.0f, 0.0f, 65536.0f, fn_800CBC20, 0},
-    {4, "LAUNCH_ANG deg", 0, 0, 0, 0.0f, -90.0f, 90.0f, fn_800CBC20, 0},
-    {4, "LAUNCH_NO_CTRL_TIME sec", 0, 0, 0, 0.0f, 0.0f, 100.0f, fn_800CBC20, 0},
-    {0},
+    {PARAM_UINT32, "PATH_NO", 0, 0, 100, 0.0f, 0.0f, 0.0f, GetParamName, 0},
+    {PARAM_SINGLE, "MOVE_SPPED m/sec", 0, 0, 0, 50.0f, 0.01f, 65536.0f, GetParamName, 0},
+    {PARAM_SINGLE, "LAUNCH_SPD m/sec", 0, 0, 0, 0.0f, 0.0f, 65536.0f, GetParamName, 0},
+    {PARAM_SINGLE, "LAUNCH_ANG deg", 0, 0, 0, 0.0f, -90.0f, 90.0f, GetParamName, 0},
+    {PARAM_SINGLE, "LAUNCH_NO_CTRL_TIME sec", 0, 0, 0, 0.0f, 0.0f, 100.0f, GetParamName, 0},
+    {PARAM_END},
 };
 
 GadgetTypeInfo lbl_805289AC = {

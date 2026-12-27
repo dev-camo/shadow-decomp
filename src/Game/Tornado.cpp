@@ -368,17 +368,17 @@ void Tornado::DrawRange() {
 }
 
 static GadgetParamInfo s_paramInfo[] = {
-    {2, "TURN 0:L 1:R", 0, 0, 1, 0.0f, 0.0f, 0.0f, fn_800CBC20, 0},
-    {4, "TURN_SPEED m/s", 0, 0, 0, 50.0f, 0.1f, 65536.0f, fn_800CBC20, 0},
-    {4, "UP_SPEED m/s", 0, 0, 0, 20.0f, 0.1f, 65536.0f, fn_800CBC20, 0},
-    {4, "CYLINDER_R m", 0, 0, 0, 20.0f, 1.0f, 65536.0f, fn_800CBC20, 0},
-    {4, "CYLINDER_Y m", 0, 0, 0, 40.0f, 1.0f, 65536.0f, fn_800CBC20, 0},
-    {4, "CYLINDER_OFFSET_Y m", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, fn_800CBC20, 0},
-    {4, "LAUNCH_X deg", 0, 0, 0, -30.0f, -180.0f, 180.0f, fn_800CBC20, 0},
-    {4, "LAUNCH_Y deg", 0, 0, 0, 0.0f, -180.0f, 180.0f, fn_800CBC20, 0},
-    {4, "LAUNCH_SPEED m/s", 0, 0, 0, 100.0f, 0.1f, 65536.0f, fn_800CBC20, 0},
-    {4, "NO_CONTROL sec", 0, 0, 0, 3.0f, 0.0f, 65536.0f, fn_800CBC20, 0},
-    {0},
+    {PARAM_UINT32, "TURN 0:L 1:R", 0, 0, 1, 0.0f, 0.0f, 0.0f, GetParamName, 0},
+    {PARAM_SINGLE, "TURN_SPEED m/s", 0, 0, 0, 50.0f, 0.1f, 65536.0f, GetParamName, 0},
+    {PARAM_SINGLE, "UP_SPEED m/s", 0, 0, 0, 20.0f, 0.1f, 65536.0f, GetParamName, 0},
+    {PARAM_SINGLE, "CYLINDER_R m", 0, 0, 0, 20.0f, 1.0f, 65536.0f, GetParamName, 0},
+    {PARAM_SINGLE, "CYLINDER_Y m", 0, 0, 0, 40.0f, 1.0f, 65536.0f, GetParamName, 0},
+    {PARAM_SINGLE, "CYLINDER_OFFSET_Y m", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, GetParamName, 0},
+    {PARAM_SINGLE, "LAUNCH_X deg", 0, 0, 0, -30.0f, -180.0f, 180.0f, GetParamName, 0},
+    {PARAM_SINGLE, "LAUNCH_Y deg", 0, 0, 0, 0.0f, -180.0f, 180.0f, GetParamName, 0},
+    {PARAM_SINGLE, "LAUNCH_SPEED m/s", 0, 0, 0, 100.0f, 0.1f, 65536.0f, GetParamName, 0},
+    {PARAM_SINGLE, "NO_CONTROL sec", 0, 0, 0, 3.0f, 0.0f, 65536.0f, GetParamName, 0},
+    {PARAM_END},
 };
 
 GadgetTypeInfo lbl_80523E08 = {

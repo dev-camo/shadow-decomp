@@ -10,12 +10,12 @@
 #include "Game/AngleConversion.h"
 #include "Game/CharCommandUnit.h"
 #include "Game/CharInfo.h"
+#include "Game/GadgetParamCursor.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/ItemBox.h"
 #include "Game/MetersToUnits.h"
 #include "Game/PlayerCommands.h"
 #include "Game/Target.h"
-#include "Game/UnkParamCursor_800CBC20.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/VacuumContainer.h"
 #include "Game/WeaponItem.h"
@@ -401,7 +401,7 @@ static const char *s_energyCoreLabels[3] = {"Hero", "Dark", "N/A"};
  * for 1 (Item) and 2 (Weapon, only when fn_8005BF14 accepts the kind) it returns the name
  * when that is not null or empty; for 3 (Ring) it returns "Ring Num"; for 5 (EnergyCore) and a
  * value of 0 or 1 it returns "Hero" or "Dark". Every other case returns "N/A". */
-static const char *fn_800F64D0(UnkParamCursor_800CBC20 *cursor) {
+static const char *fn_800F64D0(GadgetParamCursor *cursor) {
     static const char *s_ringNum = "Ring Num";
     static const char *s_notAvailable = "N/A";
     static s32 s_select = 0;
@@ -447,10 +447,10 @@ static const char *fn_800F64D0(UnkParamCursor_800CBC20 *cursor) {
 }
 
 static GadgetParamInfo s_paramInfo[] = {
-    {1, "model", 0, 0, 2, 0.0f, 0.0f, 0.0f, fn_800CBC20, 0},
-    {1, "select", 0, 0, 6, 0.0f, 0.0f, 0.0f, fn_800F64D0, 0},
-    {1, "value", 0, 0, 0xE10, 0.0f, 0.0f, 0.0f, fn_800F64D0, 0},
-    {0},
+    {PARAM_SINT32, "model", 0, 0, 2, 0.0f, 0.0f, 0.0f, GetParamName, 0},
+    {PARAM_SINT32, "select", 0, 0, 6, 0.0f, 0.0f, 0.0f, fn_800F64D0, 0},
+    {PARAM_SINT32, "value", 0, 0, 3600, 0.0f, 0.0f, 0.0f, fn_800F64D0, 0},
+    {PARAM_END},
 };
 
 GadgetTypeInfo lbl_80525470 = {

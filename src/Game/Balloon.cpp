@@ -12,6 +12,7 @@
  * file uses them. TNumEdit.h comes first, in the order their names appear in the unit's .rodata
  * (alphabetical order would reverse them). Revisit when the original inline functions or their
  * real callers are recovered. */
+#include "Game/GadgetParamCursor.h"
 #include "Game/TNumEdit.h"
 #include "Game/CharaColliBaseCharInfo.h"
 #include "Game/Balloon.h"
@@ -24,7 +25,6 @@
 #include "Game/GadgetTypeInfo.h"
 #include "Game/MinMax.h"
 #include "Game/PlayerCommands.h"
-#include "Game/UnkParamCursor_800CBC20.h"
 #include "Game/AudioManager.h"
 #include "Game/ResourceRequest.h"
 #include "Game/fn_8040_vector_types.h"
@@ -388,7 +388,7 @@ static const char *s_zLabels[3] = {"Z", "Z", "Not Used"};
 /* The label callback of the descriptor's "type", "item", "radius", "X", "Y" and "Z" entries: the
  * labels of "radius", "X", "Y" and "Z" follow the value of the last "type" label request
  * (behaviour inferred). */
-static const char *fn_800E6990(UnkParamCursor_800CBC20 *cursor) {
+static const char *fn_800E6990(GadgetParamCursor *cursor) {
     static s32 s_type = 0;
 
     if (cursor->m_index == 0) {
@@ -481,14 +481,14 @@ VacuumBalloon::~VacuumBalloon() {}
 } // namespace Balloon
 
 static GadgetParamInfo s_paramInfo[] = {
-    {1, "type", 0, 0, 2, 0.0f, 0.0f, 0.0f, fn_800E6990, 0},
-    {1, "item", 0, 0, 7, 0.0f, 0.0f, 0.0f, fn_800E6990, 0},
-    {4, "sec", 0, 0, 0, 0.0f, 0.0f, 3600.0f, fn_800CBC20, 0},
-    {4, "radius", 0, 0, 0, 0.0f, 0.0f, 65536.0f, fn_800E6990, 0},
-    {4, "X", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, fn_800E6990, 0},
-    {4, "Y", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, fn_800E6990, 0},
-    {4, "Z", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, fn_800E6990, 0},
-    {0},
+    {PARAM_SINT32, "type", 0, 0, 2, 0.0f, 0.0f, 0.0f, fn_800E6990, 0},
+    {PARAM_SINT32, "item", 0, 0, 7, 0.0f, 0.0f, 0.0f, fn_800E6990, 0},
+    {PARAM_SINGLE, "sec", 0, 0, 0, 0.0f, 0.0f, 3600.0f, GetParamName, 0},
+    {PARAM_SINGLE, "radius", 0, 0, 0, 0.0f, 0.0f, 65536.0f, fn_800E6990, 0},
+    {PARAM_SINGLE, "X", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, fn_800E6990, 0},
+    {PARAM_SINGLE, "Y", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, fn_800E6990, 0},
+    {PARAM_SINGLE, "Z", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, fn_800E6990, 0},
+    {PARAM_END},
 };
 
 GadgetTypeInfo lbl_80524708 = {

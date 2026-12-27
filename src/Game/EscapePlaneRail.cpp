@@ -163,9 +163,9 @@ void EscapePlaneRail::EscapePlaneRail::Create(SetAdapter *owner) {
 }
 
 static GadgetParamInfo s_paramInfo[] = {
-    {4, "dist", 0, 0, 0, 0.0f, 0.0f, 65536.0f, fn_800CBC20, 0},
-    {4, "speed", 0, 0, 0, 0.0f, 0.0f, 65536.0f, fn_800CBC20, 0},
-    {0},
+    {PARAM_SINGLE, "dist", 0, 0, 0, 0.0f, 0.0f, 65536.0f, GetParamName, 0},
+    {PARAM_SINGLE, "speed", 0, 0, 0, 0.0f, 0.0f, 65536.0f, GetParamName, 0},
+    {PARAM_END},
 };
 
 /* Descriptor for the "PLANE RAIL" gadget type (name inferred). */

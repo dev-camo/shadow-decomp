@@ -554,10 +554,10 @@ void Vine::Vine::Create(SetAdapter *owner) {
 }
 
 static GadgetParamInfo s_paramInfo[] = {
-    {4, "radius", 0, 0, 0, 100.0f, 1.0f, 10000.0f, fn_800CBC20, 0},
-    {4, "attack sec", 0, 0, 0, 1.0f, 0.0f, 10000.0f, fn_800CBC20, 0},
-    {4, "revive sec", 0, 0, 0, 1.0f, 0.0f, 10000.0f, fn_800CBC20, 0},
-    {0},
+    {PARAM_SINGLE, "radius", 0, 0, 0, 100.0f, 1.0f, 10000.0f, GetParamName, 0},
+    {PARAM_SINGLE, "attack sec", 0, 0, 0, 1.0f, 0.0f, 10000.0f, GetParamName, 0},
+    {PARAM_SINGLE, "revive sec", 0, 0, 0, 1.0f, 0.0f, 10000.0f, GetParamName, 0},
+    {PARAM_END},
 };
 
 GadgetTypeInfo lbl_8052A494 = {

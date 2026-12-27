@@ -368,11 +368,11 @@ void Monster::OnAttack(AttackCallbackParam &param) {
 }
 
 static GadgetParamInfo s_paramInfo[] = {
-    {4, "MIN_SPPED m/sec", 0, 0, 0, 30.0f, 0.0f, 65536.0f, fn_800CBC20, 0},
-    {4, "MAX_SPPED m/sec", 0, 0, 0, 50.0f, 0.0f, 65536.0f, fn_800CBC20, 0},
-    {4, "ACCEL m/sec^2", 0, 0, 0, 100.0f, 0.0f, 65536.0f, fn_800CBC20, 0},
-    {4, "DECEL m/sec^2", 0, 0, 0, 150.0f, 0.0f, 65536.0f, fn_800CBC20, 0},
-    {0},
+    {PARAM_SINGLE, "MIN_SPPED m/sec", 0, 0, 0, 30.0f, 0.0f, 65536.0f, GetParamName, 0},
+    {PARAM_SINGLE, "MAX_SPPED m/sec", 0, 0, 0, 50.0f, 0.0f, 65536.0f, GetParamName, 0},
+    {PARAM_SINGLE, "ACCEL m/sec^2", 0, 0, 0, 100.0f, 0.0f, 65536.0f, GetParamName, 0},
+    {PARAM_SINGLE, "DECEL m/sec^2", 0, 0, 0, 150.0f, 0.0f, 65536.0f, GetParamName, 0},
+    {PARAM_END},
 };
 
 GadgetTypeInfo lbl_80528DEC = {

@@ -244,10 +244,10 @@ void PopFooting::SetPopFooting::Create(SetAdapter *owner) {
 }
 
 static GadgetParamInfo s_paramInfo[] = {
-    {1, "model", 0, 0, 1, 0.0f, 0.0f, 0.0f, fn_800CBC20, 0},
-    {4, "sec_begin", 0, 0, 0, 1.0f, -65536.0f, 65536.0f, fn_800CBC20, 0},
-    {4, "sec_wait", 0, 0, 0, 1.0f, -65536.0f, 65536.0f, fn_800CBC20, 0},
-    {0},
+    {PARAM_SINT32, "model", 0, 0, 1, 0.0f, 0.0f, 0.0f, GetParamName, 0},
+    {PARAM_SINGLE, "sec_begin", 0, 0, 0, 1.0f, -65536.0f, 65536.0f, GetParamName, 0},
+    {PARAM_SINGLE, "sec_wait", 0, 0, 0, 1.0f, -65536.0f, 65536.0f, GetParamName, 0},
+    {PARAM_END},
 };
 
 GadgetTypeInfo lbl_80546BA0 = {

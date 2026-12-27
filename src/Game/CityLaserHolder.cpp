@@ -424,10 +424,10 @@ void CityLaserHolder::CopyFromOwner(SetAdapter *owner) {
 }
 
 static GadgetParamInfo lbl_80524000[] = {
-    {1, "0:NORMAL 1:RENDITION", 0, 0, 1, 0.0f, 0.0f, 0.0f, fn_800CBC20, 0},
-    {4, "RANGE_LENGTH (m)", 0, 0, 0, 20.0f, 0.1f, 200.0f, fn_800CBC20, 0},
-    {4, "TIMER (sec)", 0, 0, 0, 2.0f, 0.0f, 20.0f, fn_800CBC20, 0},
-    {0},
+    {PARAM_SINT32, "0:NORMAL 1:RENDITION", 0, 0, 1, 0.0f, 0.0f, 0.0f, GetParamName, 0},
+    {PARAM_SINGLE, "RANGE_LENGTH (m)", 0, 0, 0, 20.0f, 0.1f, 200.0f, GetParamName, 0},
+    {PARAM_SINGLE, "TIMER (sec)", 0, 0, 0, 2.0f, 0.0f, 20.0f, GetParamName, 0},
+    {PARAM_END},
 };
 
 GadgetTypeInfo lbl_805240A0 = {

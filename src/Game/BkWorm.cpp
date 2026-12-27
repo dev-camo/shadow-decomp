@@ -8,6 +8,7 @@
 #include "Game/EffectElement.h"
 #include "Game/EnemyCharInfo.h"
 #include "Game/Gadget.h"
+#include "Game/GadgetParamCursor.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/LockonTarget.h"
 #include "Game/PlayerBase.h"
@@ -15,7 +16,6 @@
 #include "Game/GameState.h"
 #include "Game/UnkManager_80009548.h"
 #include "Game/fn_80169BB0.h"
-#include "Game/UnkParamCursor_800CBC20.h"
 #include "Game/UnkParams_80051D10.h"
 #include "Game/ResourceManager.h"
 #include "Game/AudioManager.h"
@@ -301,7 +301,7 @@ static const char *s_weaponTypeLabels[3] = {
 
 /* Label callback of the WeaponType entry: for entry 7 (WeaponType) it returns the label of the
  * entry's value, for any other entry an empty string. */
-extern "C" const char *fn_801921E8(UnkParamCursor_800CBC20 *cursor) {
+extern "C" const char *fn_801921E8(GadgetParamCursor *cursor) {
     switch (cursor->m_index) {
     case 7:
         return s_weaponTypeLabels[cursor->m_value];
@@ -347,17 +347,17 @@ void BkWorm::Create(SetAdapter *owner) {
 }
 
 static GadgetParamInfo s_paramInfo[] = {
-    {4, "MoveRange", 0, 0, 0, 200.0f, 0.0f, 65536.0f, fn_800CBC20, 0},
-    {4, "SearchRange", 0, 0, 0, 0.0f, 0.0f, 65536.0f, fn_800CBC20, 0},
-    {4, "SearchAngle", 0, 0, 0, 0.0f, -360.0f, 360.0f, fn_800CBC20, 0},
-    {4, "SearchWidth", 0, 0, 0, 100.0f, 0.0f, 65536.0f, fn_800CBC20, 0},
-    {4, "SearchHeight", 0, 0, 0, 100.0f, 0.0f, 65536.0f, fn_800CBC20, 0},
-    {4, "SearchHeightOffset", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, fn_800CBC20, 0},
-    {4, "MoveSpeedRatio", 0, 0, 0, 1.0f, 0.0f, 65536.0f, fn_800CBC20, 0},
-    {1, "WeaponType", 0, 0, 2, 0.0f, 0.0f, 0.0f, fn_801921E8, 0},
-    {1, "AttackTimes", 1, 1, 100, 0.0f, 0.0f, 0.0f, fn_800CBC20, 0},
-    {4, "IntervalSec", 0, 0, 0, 3.0f, 0.0f, 65536.0f, fn_800CBC20, 0},
-    {0, 0, 0, 0, 0, 0.0f, 0.0f, 0.0f, 0, 0},
+    {PARAM_SINGLE, "MoveRange", 0, 0, 0, 200.0f, 0.0f, 65536.0f, GetParamName, 0},
+    {PARAM_SINGLE, "SearchRange", 0, 0, 0, 0.0f, 0.0f, 65536.0f, GetParamName, 0},
+    {PARAM_SINGLE, "SearchAngle", 0, 0, 0, 0.0f, -360.0f, 360.0f, GetParamName, 0},
+    {PARAM_SINGLE, "SearchWidth", 0, 0, 0, 100.0f, 0.0f, 65536.0f, GetParamName, 0},
+    {PARAM_SINGLE, "SearchHeight", 0, 0, 0, 100.0f, 0.0f, 65536.0f, GetParamName, 0},
+    {PARAM_SINGLE, "SearchHeightOffset", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, GetParamName, 0},
+    {PARAM_SINGLE, "MoveSpeedRatio", 0, 0, 0, 1.0f, 0.0f, 65536.0f, GetParamName, 0},
+    {PARAM_SINT32, "WeaponType", 0, 0, 2, 0.0f, 0.0f, 0.0f, fn_801921E8, 0},
+    {PARAM_SINT32, "AttackTimes", 1, 1, 100, 0.0f, 0.0f, 0.0f, GetParamName, 0},
+    {PARAM_SINGLE, "IntervalSec", 0, 0, 0, 3.0f, 0.0f, 65536.0f, GetParamName, 0},
+    {PARAM_END},
 };
 
 GadgetTypeInfo lbl_80534AE4 = {

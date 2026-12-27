@@ -8,13 +8,13 @@
  * unit's .data, .sdata and .rodata, so TNumEdit.h is included before CharaColliBaseCharInfo.h.
  * Matching workaround: the headers' stand-in inline functions (see TNumEdit.h) emit that RTTI
  * data; revisit when the original inline functions or their real callers are recovered. */
+#include "Game/GadgetParamCursor.h"
 #include "Game/TNumEdit.h"
 #include "Game/CharaColliBaseCharInfo.h"
 #include "Game/Switch.h"
 #include "Game/CharInfo.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/SwitchManager.h"
-#include "Game/UnkParamCursor_800CBC20.h"
 #include "Game/AudioManager.h"
 #include "Game/ResourceRequest.h"
 #include "Game/fn_8040_vector_types.h"
@@ -244,7 +244,7 @@ void Switch::Switch::Create(SetAdapter *owner) {
 static const char *s_typeLabels[3] = {"type : OnOff", "type : OnTouch", "type : OnAlways"};
 
 /* The label callback of the descriptor's parameter (behaviour inferred). */
-static const char *fn_801230D4(UnkParamCursor_800CBC20 *cursor) {
+static const char *fn_801230D4(GadgetParamCursor *cursor) {
     if (cursor->m_index == 0) {
         return s_typeLabels[cursor->m_value];
     }
@@ -253,8 +253,8 @@ static const char *fn_801230D4(UnkParamCursor_800CBC20 *cursor) {
 }
 
 static GadgetParamInfo s_paramInfo[] = {
-    {1, "type", 0, 0, 2, 0.0f, 0.0f, 0.0f, fn_801230D4, 0},
-    {0},
+    {PARAM_SINT32, "type", 0, 0, 2, 0.0f, 0.0f, 0.0f, fn_801230D4, 0},
+    {PARAM_END},
 };
 
 GadgetTypeInfo lbl_80527B40 = {

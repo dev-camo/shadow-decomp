@@ -9,11 +9,11 @@
 #include "Game/CharInfo.h"
 #include "Game/Gadget.h"
 #include "Game/GadgetModelInfo.h"
+#include "Game/GadgetParamCursor.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/MetersToUnits.h"
 #include "Game/UnkTaskGroup_801D0A78.h"
 #include "Game/UnkManager_80009548.h"
-#include "Game/UnkParamCursor_800CBC20.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/UnkSingleton_8000DCC0.h"
 #include "Game/AudioLoopHandle.h"
@@ -186,10 +186,10 @@ void RainEffect::UpdateModelMatrix() {
 }
 
 static GadgetParamInfo s_paramInfo[] = {
-    {4, "COLLI_WIDTH m", 0, 0, 0, 20.0f, 0.0f, 65536.0f, fn_800CBC20, 0},
-    {4, "COLLI_HEIGHT m", 0, 0, 0, 20.0f, 0.0f, 65536.0f, fn_800CBC20, 0},
-    {4, "COLLI_DEPTH m", 0, 0, 0, 20.0f, 0.0f, 65536.0f, fn_800CBC20, 0},
-    {0},
+    {PARAM_SINGLE, "COLLI_WIDTH m", 0, 0, 0, 20.0f, 0.0f, 65536.0f, GetParamName, 0},
+    {PARAM_SINGLE, "COLLI_HEIGHT m", 0, 0, 0, 20.0f, 0.0f, 65536.0f, GetParamName, 0},
+    {PARAM_SINGLE, "COLLI_DEPTH m", 0, 0, 0, 20.0f, 0.0f, 65536.0f, GetParamName, 0},
+    {PARAM_END},
 };
 
 GadgetTypeInfo lbl_805232D8 = {

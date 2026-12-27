@@ -83,7 +83,7 @@ static UnkBossParamRecord3 s_record3 = {&s_vector1, 50.0f};
 static UnkBossParamTable s_paramTable = {3, 4, 5, 1, 2, s_records, s_record2, &s_record3};
 
 static GadgetParamInfo s_paramInfo[] = {
-    {0},
+    {PARAM_END},
 };
 
 void BlackBull0210::Init() {

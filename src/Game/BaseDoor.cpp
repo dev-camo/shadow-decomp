@@ -9,9 +9,9 @@
 #include "Game/CharInfo.h"
 #include "Game/CharaColliBase.h"
 #include "Game/GadgetCallback.h"
+#include "Game/GadgetParamCursor.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/SwitchManager.h"
-#include "Game/UnkParamCursor_800CBC20.h"
 #include "Game/AudioManager.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/MotionControl.h"
@@ -297,7 +297,7 @@ void SetBaseDoor::ShowModels(int open) {
 static const char *s_typeLabels[2] = {"type : normal", "type : key"};
 
 /* The label callback of the descriptor's first parameter (name inferred). */
-static const char *GetParamLabel(UnkParamCursor_800CBC20 *cursor) {
+static const char *GetParamLabel(GadgetParamCursor *cursor) {
     if (cursor->m_index == 0) {
         return s_typeLabels[cursor->m_value];
     }
@@ -322,15 +322,15 @@ void Door::SetBaseDoor::Create(SetAdapter *owner) {
 }
 
 static GadgetParamInfo s_paramInfo[] = {
-    {1, "type", 0, 0, 1, 0.0f, 0.0f, 0.0f, GetParamLabel, 0},
-    {1, "model", 0, 0, 2, 0.0f, 0.0f, 0.0f, fn_800CBC20, 0},
-    {4, "width", 0, 0, 0, 100.0f, 1.0f, 10000.0f, fn_800CBC20, 0},
-    {4, "height", 0, 0, 0, 100.0f, 1.0f, 10000.0f, fn_800CBC20, 0},
-    {4, "depth", 0, 0, 0, 100.0f, 1.0f, 10000.0f, fn_800CBC20, 0},
-    {4, "X", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, fn_800CBC20, 0},
-    {4, "Y", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, fn_800CBC20, 0},
-    {4, "Z", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, fn_800CBC20, 0},
-    {0},
+    {PARAM_SINT32, "type", 0, 0, 1, 0.0f, 0.0f, 0.0f, GetParamLabel, 0},
+    {PARAM_SINT32, "model", 0, 0, 2, 0.0f, 0.0f, 0.0f, GetParamName, 0},
+    {PARAM_SINGLE, "width", 0, 0, 0, 100.0f, 1.0f, 10000.0f, GetParamName, 0},
+    {PARAM_SINGLE, "height", 0, 0, 0, 100.0f, 1.0f, 10000.0f, GetParamName, 0},
+    {PARAM_SINGLE, "depth", 0, 0, 0, 100.0f, 1.0f, 10000.0f, GetParamName, 0},
+    {PARAM_SINGLE, "X", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, GetParamName, 0},
+    {PARAM_SINGLE, "Y", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, GetParamName, 0},
+    {PARAM_SINGLE, "Z", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, GetParamName, 0},
+    {PARAM_END},
 };
 
 GadgetTypeInfo g_baseDoorGadgetTypeInfo = {

@@ -185,10 +185,10 @@ void ElecFan::Create(SetAdapter *owner) {
 }
 
 static GadgetParamInfo s_paramInfo[] = {
-    {4, "height", 0, 0, 0, 15.0f, 0.1f, 65536.0f, fn_800CBC20, 0},
-    {4, "radius", 0, 0, 0, 25.0f, 0.1f, 65536.0f, fn_800CBC20, 0},
-    {4, "power", 0, 0, 0, 0.0f, 0.0f, 65536.0f, fn_800CBC20, 0},
-    {0},
+    {PARAM_SINGLE, "height", 0, 0, 0, 15.0f, 0.1f, 65536.0f, GetParamName, 0},
+    {PARAM_SINGLE, "radius", 0, 0, 0, 25.0f, 0.1f, 65536.0f, GetParamName, 0},
+    {PARAM_SINGLE, "power", 0, 0, 0, 0.0f, 0.0f, 65536.0f, GetParamName, 0},
+    {PARAM_END},
 };
 
 GadgetTypeInfo g_elecFanGadgetTypeInfo = {

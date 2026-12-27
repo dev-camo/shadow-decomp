@@ -175,8 +175,8 @@ void BAShield::Create(SetAdapter *owner) {
 } // namespace BAShield
 
 static GadgetParamInfo s_paramInfo[] = {
-    {1, "type", 0, 0, 2, 0.0f, 0.0f, 0.0f, fn_800CBC20, 0},
-    {0},
+    {PARAM_SINT32, "type", 0, 0, 2, 0.0f, 0.0f, 0.0f, GetParamName, 0},
+    {PARAM_END},
 };
 
 /* Descriptor for the "BA Shield" gadget type (name inferred). */

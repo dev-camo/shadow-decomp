@@ -12,6 +12,7 @@
  * ToRwV3d.h (USA (GUPE8P) 0x804BB9B0), which CharaColliBaseCharInfo.h includes through
  * RangeBase.h, and the CharaColliBase names. Revisit when the original inline functions or their
  * real callers are recovered. */
+#include "Game/GadgetParamCursor.h"
 #include "Game/TNumEdit.h"
 #include "Game/FrameRotationAxes.h"
 #include "Game/CharaColliBaseCharInfo.h"
@@ -26,7 +27,6 @@
 #include "Game/MissionManager.h"
 #include "Game/UnkManager_80109D64.h"
 #include "Game/SwitchManager.h"
-#include "Game/UnkParamCursor_800CBC20.h"
 #include "Game/UnkRegistry_8010A458.h"
 #include "Game/ResourceManager.h"
 #include "Game/AudioManager.h"
@@ -299,7 +299,7 @@ static const char *s_naviLabels[8] = {"navi H",   "navi D",   "navi E",     "nav
 
 /* The label callback of the descriptor's "Brunch" and "navi" parameters (behaviour inferred). The
  * "navi" value is not range-checked. */
-static const char *fn_8010991C(UnkParamCursor_800CBC20 *cursor) {
+static const char *fn_8010991C(GadgetParamCursor *cursor) {
     if (cursor->m_index == 1) {
         if (cursor->m_value >= 0) {
             return s_branchLabels[0];
@@ -316,12 +316,12 @@ static const char *fn_8010991C(UnkParamCursor_800CBC20 *cursor) {
 }
 
 static GadgetParamInfo s_paramInfo[] = {
-    {1, "Message Id", 0, 0, 0x10000, 0.0f, 0.0f, 0.0f, fn_800CBC20, 0},
-    {1, "Brunch", 0xFFFFFFFF, 0xFFFFFFFF, 0x10000, 0.0f, 0.0f, 0.0f, fn_8010991C, 0},
-    {4, "range", 0, 0, 0, 10.0f, 0.0f, 65536.0f, fn_800CBC20, 0},
-    {4, "sec", 0, 0, 0, 0.0f, 0.0f, 65536.0f, fn_800CBC20, 0},
-    {1, "navi", 7, 0, 7, 0.0f, 0.0f, 0.0f, fn_8010991C, 0},
-    {0},
+    {PARAM_SINT32, "Message Id", 0, 0, 65536, 0.0f, 0.0f, 0.0f, GetParamName, 0},
+    {PARAM_SINT32, "Brunch", -1, -1, 65536, 0.0f, 0.0f, 0.0f, fn_8010991C, 0},
+    {PARAM_SINGLE, "range", 0, 0, 0, 10.0f, 0.0f, 65536.0f, GetParamName, 0},
+    {PARAM_SINGLE, "sec", 0, 0, 0, 0.0f, 0.0f, 65536.0f, GetParamName, 0},
+    {PARAM_SINT32, "navi", 7, 0, 7, 0.0f, 0.0f, 0.0f, fn_8010991C, 0},
+    {PARAM_END},
 };
 
 GadgetTypeInfo lbl_80526490 = {

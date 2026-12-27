@@ -8,6 +8,7 @@
  * Matching workaround: the headers' stand-in inline functions (see TNumEdit.h) emit the type
  * names, and EffectLauncher.h is included only for its zero template. Revisit when the original
  * inline functions or their real callers are recovered. */
+#include "Game/GadgetParamCursor.h"
 #include "Game/TNumEdit.h"
 #include "Game/CharaColliBaseCharInfo.h"
 #include "Game/FrameRotationAxes.h"
@@ -26,7 +27,6 @@
 #include "Game/ResourceOneFile.h"
 #include "Game/GameState.h"
 #include "Game/EnemyManager.h"
-#include "Game/UnkParamCursor_800CBC20.h"
 #include "Game/TVehicleBase.h"
 #include "Game/VehicleTask.h"
 #include "Game/AudioManager.h"
@@ -764,11 +764,11 @@ void BkSoldierBase::fn_8019B43C(float dt) {
  * 0 and 1, TRIANGLE_MOVE all three. RANDOM_MOVE uses Rand_ for position 0 and Pos1_WaitSec for
  * RandomMoveRange. OFFSETPOS and WARP label Pos1_WaitSec as Pos1_Y, the vertical offset.
  * Entries the mode does not use get an empty label. */
-const char *GetBkSoldierParamLabel(UnkParamCursor_800CBC20 *cursor) {
+const char *GetBkSoldierParamLabel(GadgetParamCursor *cursor) {
     static int s_appearType = 0;
 
     //! @bug The original passes an integer to %f. Portable builds use the float field for these
-    //! type 4 entries. Bind a reference so other entries never read the speed ratio.
+    //! PARAM_SINGLE entries. Bind a reference so other entries never read the speed ratio.
 #ifdef SHADOW_MATCHING
     const s32 &moveSpeedRatio = cursor->m_value;
 #else
@@ -879,31 +879,31 @@ void BkSoldier::Create(SetAdapter *owner) {
 }
 
 static GadgetParamInfo s_paramInfo[] = {
-    {4, "MoveRange", 0, 0, 0, 200.0f, 0.0f, 65536.0f, fn_800CBC20, 0},
-    {4, "SearchRange", 0, 0, 0, 0.0f, 0.0f, 65536.0f, fn_800CBC20, 0},
-    {4, "SearchAngle", 0, 0, 0, 0.0f, -360.0f, 360.0f, fn_800CBC20, 0},
-    {4, "SearchWidth", 0, 0, 0, 100.0f, 0.0f, 65536.0f, fn_800CBC20, 0},
-    {4, "SearchHeight", 0, 0, 0, 100.0f, 0.0f, 65536.0f, fn_800CBC20, 0},
-    {4, "SearchHeightOffset", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, fn_800CBC20, 0},
-    {4, "MoveSpeedRatio", 0, 0, 0, 1.0f, 0.0f, 65536.0f, fn_800CBC20, 0},
-    {1, "HaveShield", 0, 0, 1, 0.0f, 0.0f, 0.0f, fn_800CBC20, 0},
-    {1, "WeaponType", 0, 0, 8, 0.0f, 0.0f, 0.0f, GetBkSoldierParamLabel, 0},
-    {1, "AppearType", 0, 0, 5, 0.0f, 0.0f, 0.0f, GetBkSoldierParamLabel, 0},
-    {1, "Pos0_WaitType", 0, 0, 2, 0.0f, 0.0f, 0.0f, GetBkSoldierParamLabel, 0},
-    {4, "Pos0_WaitSec", 0, 0, 0, 1.0f, 0.0f, 65536.0f, GetBkSoldierParamLabel, 0},
-    {4, "Pos0_MoveSpeedRatio", 0, 0, 0, 1.0f, 0.0f, 65536.0f, GetBkSoldierParamLabel, 0},
-    {4, "Pos1_X", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, GetBkSoldierParamLabel, 0},
-    {4, "Pos1_Z", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, GetBkSoldierParamLabel, 0},
-    {1, "Pos1_WaitType", 0, 0, 2, 0.0f, 0.0f, 0.0f, GetBkSoldierParamLabel, 0},
-    {4, "Pos1_WaitSec", 0, 0, 0, 1.0f, 0.0f, 65536.0f, GetBkSoldierParamLabel, 0},
-    {4, "Pos1_MoveSpeedRatio", 0, 0, 0, 1.0f, 0.0f, 65536.0f, GetBkSoldierParamLabel, 0},
-    {4, "Pos2_X", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, GetBkSoldierParamLabel, 0},
-    {4, "Pos2_Z", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, GetBkSoldierParamLabel, 0},
-    {1, "Pos2_WaitType", 0, 0, 2, 0.0f, 0.0f, 0.0f, GetBkSoldierParamLabel, 0},
-    {4, "Pos2_WaitSec", 0, 0, 0, 1.0f, 0.0f, 65536.0f, GetBkSoldierParamLabel, 0},
-    {4, "Pos2_MoveSpeedRatio", 0, 0, 0, 1.0f, 0.0f, 65536.0f, GetBkSoldierParamLabel, 0},
-    {1, "RideAirSaucer", 0, 0, 1, 0.0f, 0.0f, 0.0f, fn_800CBC20, 0},
-    {0, 0, 0, 0, 0, 0.0f, 0.0f, 0.0f, 0, 0},
+    {PARAM_SINGLE, "MoveRange", 0, 0, 0, 200.0f, 0.0f, 65536.0f, GetParamName, 0},
+    {PARAM_SINGLE, "SearchRange", 0, 0, 0, 0.0f, 0.0f, 65536.0f, GetParamName, 0},
+    {PARAM_SINGLE, "SearchAngle", 0, 0, 0, 0.0f, -360.0f, 360.0f, GetParamName, 0},
+    {PARAM_SINGLE, "SearchWidth", 0, 0, 0, 100.0f, 0.0f, 65536.0f, GetParamName, 0},
+    {PARAM_SINGLE, "SearchHeight", 0, 0, 0, 100.0f, 0.0f, 65536.0f, GetParamName, 0},
+    {PARAM_SINGLE, "SearchHeightOffset", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, GetParamName, 0},
+    {PARAM_SINGLE, "MoveSpeedRatio", 0, 0, 0, 1.0f, 0.0f, 65536.0f, GetParamName, 0},
+    {PARAM_SINT32, "HaveShield", 0, 0, 1, 0.0f, 0.0f, 0.0f, GetParamName, 0},
+    {PARAM_SINT32, "WeaponType", 0, 0, 8, 0.0f, 0.0f, 0.0f, GetBkSoldierParamLabel, 0},
+    {PARAM_SINT32, "AppearType", 0, 0, 5, 0.0f, 0.0f, 0.0f, GetBkSoldierParamLabel, 0},
+    {PARAM_SINT32, "Pos0_WaitType", 0, 0, 2, 0.0f, 0.0f, 0.0f, GetBkSoldierParamLabel, 0},
+    {PARAM_SINGLE, "Pos0_WaitSec", 0, 0, 0, 1.0f, 0.0f, 65536.0f, GetBkSoldierParamLabel, 0},
+    {PARAM_SINGLE, "Pos0_MoveSpeedRatio", 0, 0, 0, 1.0f, 0.0f, 65536.0f, GetBkSoldierParamLabel, 0},
+    {PARAM_SINGLE, "Pos1_X", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, GetBkSoldierParamLabel, 0},
+    {PARAM_SINGLE, "Pos1_Z", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, GetBkSoldierParamLabel, 0},
+    {PARAM_SINT32, "Pos1_WaitType", 0, 0, 2, 0.0f, 0.0f, 0.0f, GetBkSoldierParamLabel, 0},
+    {PARAM_SINGLE, "Pos1_WaitSec", 0, 0, 0, 1.0f, 0.0f, 65536.0f, GetBkSoldierParamLabel, 0},
+    {PARAM_SINGLE, "Pos1_MoveSpeedRatio", 0, 0, 0, 1.0f, 0.0f, 65536.0f, GetBkSoldierParamLabel, 0},
+    {PARAM_SINGLE, "Pos2_X", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, GetBkSoldierParamLabel, 0},
+    {PARAM_SINGLE, "Pos2_Z", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, GetBkSoldierParamLabel, 0},
+    {PARAM_SINT32, "Pos2_WaitType", 0, 0, 2, 0.0f, 0.0f, 0.0f, GetBkSoldierParamLabel, 0},
+    {PARAM_SINGLE, "Pos2_WaitSec", 0, 0, 0, 1.0f, 0.0f, 65536.0f, GetBkSoldierParamLabel, 0},
+    {PARAM_SINGLE, "Pos2_MoveSpeedRatio", 0, 0, 0, 1.0f, 0.0f, 65536.0f, GetBkSoldierParamLabel, 0},
+    {PARAM_SINT32, "RideAirSaucer", 0, 0, 1, 0.0f, 0.0f, 0.0f, GetParamName, 0},
+    {PARAM_END},
 };
 
 GadgetTypeInfo lbl_80530D68 = {

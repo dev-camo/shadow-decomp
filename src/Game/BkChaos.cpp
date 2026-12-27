@@ -10,6 +10,7 @@
  * unit's .rodata (USA (GUPE8P) 0x804FD518: CharaColliBase, then TNumEdit). Revisit when the
  * original inline functions or their real callers are recovered. */
 #include "Game/CharaColliBaseCharInfo.h"
+#include "Game/GadgetParamCursor.h"
 #include "Game/TNumEdit.h"
 #include "Game/BkChaos.h"
 #include "Game/AdjustAngle.h"
@@ -29,7 +30,6 @@
 #include "Game/MotionUtility.h"
 #include "Game/PlayerCommands.h"
 #include "Game/ResourceOneFile.h"
-#include "Game/UnkParamCursor_800CBC20.h"
 #include "Game/UnkRegistry_8010A458.h"
 #include "Game/ResourceManager.h"
 #include "Game/EnemyRender.h"
@@ -822,7 +822,7 @@ static const char *s_shapeTypeNames[2] = {"ShapeType : CHIBI", "ShapeType : OYA"
 /* Label callback of the ShapeType and CombineStartTime entries (name inferred). ShapeType shows
  * its value's name and remembers the value; CombineStartTime shows "Not Combine !" for a negative
  * time while the remembered shape type is SHAPE_CHIBI, and its own name otherwise. */
-const char *GetBkChaosParamLabel(UnkParamCursor_800CBC20 *cursor) {
+const char *GetBkChaosParamLabel(GadgetParamCursor *cursor) {
     static int shapeType = 0;
     switch (cursor->m_index) {
     case 7:
@@ -854,20 +854,20 @@ void BkChaosTask::Create(SetAdapter *owner) {
 }
 
 static GadgetParamInfo s_paramInfo[] = {
-    {4, "MoveRange", 0, 0, 0, 200.0f, 0.0f, 65536.0f, fn_800CBC20, 0},
-    {4, "SearchRange", 0, 0, 0, 0.0f, 0.0f, 65536.0f, fn_800CBC20, 0},
-    {4, "SearchAngle", 0, 0, 0, 0.0f, -360.0f, 360.0f, fn_800CBC20, 0},
-    {4, "SearchWidth", 0, 0, 0, 100.0f, 0.0f, 65536.0f, fn_800CBC20, 0},
-    {4, "SearchHeight", 0, 0, 0, 100.0f, 0.0f, 65536.0f, fn_800CBC20, 0},
-    {4, "SearchHeightOffset", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, fn_800CBC20, 0},
-    {4, "MaxLife", 0, 0, 0, 20.0f, 1.0f, 65536.0f, fn_800CBC20, 0},
-    {1, "ShapeType", 0, 0, 1, 0.0f, 0.0f, 0.0f, GetBkChaosParamLabel, 0},
-    {1, "ChibiNum", 2, 2, 65536, 0.0f, 0.0f, 0.0f, fn_800CBC20, 0},
-    {4, "MoveHeight", 0, 0, 0, 100.0f, 0.0f, 65536.0f, fn_800CBC20, 0},
-    {4, "MoveHeightOffset", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, fn_800CBC20, 0},
-    {4, "CombineStartTime", 0, 0, 0, 1.0f, -65536.0f, 65536.0f, GetBkChaosParamLabel, 0},
-    {4, "CombineTime", 0, 0, 0, 1.0f, 0.1f, 65536.0f, fn_800CBC20, 0},
-    {0, 0, 0, 0, 0, 0.0f, 0.0f, 0.0f, 0, 0},
+    {PARAM_SINGLE, "MoveRange", 0, 0, 0, 200.0f, 0.0f, 65536.0f, GetParamName, 0},
+    {PARAM_SINGLE, "SearchRange", 0, 0, 0, 0.0f, 0.0f, 65536.0f, GetParamName, 0},
+    {PARAM_SINGLE, "SearchAngle", 0, 0, 0, 0.0f, -360.0f, 360.0f, GetParamName, 0},
+    {PARAM_SINGLE, "SearchWidth", 0, 0, 0, 100.0f, 0.0f, 65536.0f, GetParamName, 0},
+    {PARAM_SINGLE, "SearchHeight", 0, 0, 0, 100.0f, 0.0f, 65536.0f, GetParamName, 0},
+    {PARAM_SINGLE, "SearchHeightOffset", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, GetParamName, 0},
+    {PARAM_SINGLE, "MaxLife", 0, 0, 0, 20.0f, 1.0f, 65536.0f, GetParamName, 0},
+    {PARAM_SINT32, "ShapeType", 0, 0, 1, 0.0f, 0.0f, 0.0f, GetBkChaosParamLabel, 0},
+    {PARAM_SINT32, "ChibiNum", 2, 2, 65536, 0.0f, 0.0f, 0.0f, GetParamName, 0},
+    {PARAM_SINGLE, "MoveHeight", 0, 0, 0, 100.0f, 0.0f, 65536.0f, GetParamName, 0},
+    {PARAM_SINGLE, "MoveHeightOffset", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, GetParamName, 0},
+    {PARAM_SINGLE, "CombineStartTime", 0, 0, 0, 1.0f, -65536.0f, 65536.0f, GetBkChaosParamLabel, 0},
+    {PARAM_SINGLE, "CombineTime", 0, 0, 0, 1.0f, 0.1f, 65536.0f, GetParamName, 0},
+    {PARAM_END},
 };
 
 /* Descriptor for the "BK_CHAOS" gadget type (name inferred). */

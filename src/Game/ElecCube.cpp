@@ -199,8 +199,8 @@ void ElecCube::ApplyScale() {
 }
 
 static GadgetParamInfo lbl_805458F0[] = {
-    {4, "Scale", 0, 0, 0, 1.0f, 0.0f, 65536.0f, fn_800CBC20, 0},
-    {0},
+    {PARAM_SINGLE, "Scale", 0, 0, 0, 1.0f, 0.0f, 65536.0f, GetParamName, 0},
+    {PARAM_END},
 };
 
 GadgetTypeInfo g_elecCubeGadgetTypeInfo = {

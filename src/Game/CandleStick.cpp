@@ -316,8 +316,8 @@ void CandleStick::OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam
 }
 
 static GadgetParamInfo s_paramInfo[] = {
-    {1, "SAME_COMID_SWITCH_NUM", 1, 1, 0x100, 0.0f, 0.0f, 0.0f, fn_800CBC20, 0},
-    {0},
+    {PARAM_SINT32, "SAME_COMID_SWITCH_NUM", 1, 1, 256, 0.0f, 0.0f, 0.0f, GetParamName, 0},
+    {PARAM_END},
 };
 
 GadgetTypeInfo lbl_805284B0 = {

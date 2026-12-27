@@ -10,6 +10,7 @@
  * original inline functions or their real callers are recovered. */
 #include "Game/EffectLauncher.h"
 #include "Game/CharaColliBaseCharInfo.h"
+#include "Game/GadgetParamCursor.h"
 #include "Game/TNumEdit.h"
 #include "Game/EggPawn.h"
 #include "Game/EnemyRender.h"
@@ -21,7 +22,6 @@
 #include "Game/ResourceOneFile.h"
 #include "Game/SharedConstants.h"
 #include "Game/fn_80169BB0.h"
-#include "Game/UnkParamCursor_800CBC20.h"
 #include "Game/ResourceManager.h"
 #include "Game/EnemyManager.h"
 #include "Game/fn_801A35AC.h"
@@ -524,7 +524,7 @@ static char s_label[0x80];
 /* Label callback of the WeaponType to Pos2_MoveSpeedRatio entries: labels for the WeaponType and
  * AppearType values (recording the appear type), the entry names of the OffsetPos entries unless
  * the appear type is WAIT_ACT, and otherwise WaitActParam's label for the entry. */
-extern "C" const char *fn_8017B8F4(UnkParamCursor_800CBC20 *cursor) {
+extern "C" const char *fn_8017B8F4(GadgetParamCursor *cursor) {
     static int s_appearType = 0;
     strcpy(s_label, WaitActParam<UnkEggPawnSetData_8017D620>::GetLabel(cursor, s_actionTypeLabels));
     switch (cursor->m_index) {
@@ -545,34 +545,34 @@ extern "C" const char *fn_8017B8F4(UnkParamCursor_800CBC20 *cursor) {
 }
 
 GadgetParamInfo lbl_8052BF5C[] = {
-    {4, "MoveRange", 0, 0, 0, 200.0f, 0.0f, 65536.0f, fn_800CBC20, 0},
-    {4, "SearchRange", 0, 0, 0, 0.0f, 0.0f, 65536.0f, fn_800CBC20, 0},
-    {4, "SearchAngle", 0, 0, 0, 0.0f, -360.0f, 360.0f, fn_800CBC20, 0},
-    {4, "SearchWidth", 0, 0, 0, 100.0f, 0.0f, 65536.0f, fn_800CBC20, 0},
-    {4, "SearchHeight", 0, 0, 0, 100.0f, 0.0f, 65536.0f, fn_800CBC20, 0},
-    {4, "SearchHeightOffset", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, fn_800CBC20, 0},
-    {4, "MoveSpeedRatio", 0, 0, 0, 1.0f, 0.0f, 65536.0f, fn_800CBC20, 0},
-    {1, "HaveShield", 0, 0, 1, 0.0f, 0.0f, 0.0f, fn_800CBC20, 0},
-    {1, "WeaponType", 0, 0, 3, 0.0f, 0.0f, 0.0f, fn_8017B8F4, 0},
-    {1, "AppearType", 0, 0, 3, 0.0f, 0.0f, 0.0f, fn_8017B8F4, 0},
-    {4, "OffsetPos_X", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, fn_8017B8F4, 0},
-    {4, "OffsetPos_Z", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, fn_8017B8F4, 0},
-    {4, "OffsetPos_Y", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, fn_8017B8F4, 0},
-    {1, "WaitActMoveType", 0, 0, 3, 0.0f, 0.0f, 0.0f, fn_8017B8F4, 0},
-    {4, "Pos0_ActionTime", 0, 0, 0, 3.0f, 0.0f, 65536.0f, fn_8017B8F4, 0},
-    {1, "Pos0_ActionType", 0, 0, 2, 0.0f, 0.0f, 0.0f, fn_8017B8F4, 0},
-    {4, "Pos0_MoveSpeedRatio", 0, 0, 0, 1.0f, 0.0f, 65536.0f, fn_8017B8F4, 0},
-    {4, "Pos1_X", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, fn_8017B8F4, 0},
-    {4, "Pos1_Z", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, fn_8017B8F4, 0},
-    {4, "Pos1_ActionTime", 0, 0, 0, 3.0f, 0.0f, 65536.0f, fn_8017B8F4, 0},
-    {1, "Pos1_ActionType", 0, 0, 2, 0.0f, 0.0f, 0.0f, fn_8017B8F4, 0},
-    {4, "Pos1_MoveSpeedRatio", 0, 0, 0, 1.0f, 0.0f, 65536.0f, fn_8017B8F4, 0},
-    {4, "Pos2_X", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, fn_8017B8F4, 0},
-    {4, "Pos2_Z", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, fn_8017B8F4, 0},
-    {4, "Pos2_ActionTime", 0, 0, 0, 3.0f, 0.0f, 65536.0f, fn_8017B8F4, 0},
-    {1, "Pos2_ActionType", 0, 0, 2, 0.0f, 0.0f, 0.0f, fn_8017B8F4, 0},
-    {4, "Pos2_MoveSpeedRatio", 0, 0, 0, 1.0f, 0.0f, 65536.0f, fn_8017B8F4, 0},
-    {0, 0, 0, 0, 0, 0.0f, 0.0f, 0.0f, 0, 0},
+    {PARAM_SINGLE, "MoveRange", 0, 0, 0, 200.0f, 0.0f, 65536.0f, GetParamName, 0},
+    {PARAM_SINGLE, "SearchRange", 0, 0, 0, 0.0f, 0.0f, 65536.0f, GetParamName, 0},
+    {PARAM_SINGLE, "SearchAngle", 0, 0, 0, 0.0f, -360.0f, 360.0f, GetParamName, 0},
+    {PARAM_SINGLE, "SearchWidth", 0, 0, 0, 100.0f, 0.0f, 65536.0f, GetParamName, 0},
+    {PARAM_SINGLE, "SearchHeight", 0, 0, 0, 100.0f, 0.0f, 65536.0f, GetParamName, 0},
+    {PARAM_SINGLE, "SearchHeightOffset", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, GetParamName, 0},
+    {PARAM_SINGLE, "MoveSpeedRatio", 0, 0, 0, 1.0f, 0.0f, 65536.0f, GetParamName, 0},
+    {PARAM_SINT32, "HaveShield", 0, 0, 1, 0.0f, 0.0f, 0.0f, GetParamName, 0},
+    {PARAM_SINT32, "WeaponType", 0, 0, 3, 0.0f, 0.0f, 0.0f, fn_8017B8F4, 0},
+    {PARAM_SINT32, "AppearType", 0, 0, 3, 0.0f, 0.0f, 0.0f, fn_8017B8F4, 0},
+    {PARAM_SINGLE, "OffsetPos_X", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, fn_8017B8F4, 0},
+    {PARAM_SINGLE, "OffsetPos_Z", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, fn_8017B8F4, 0},
+    {PARAM_SINGLE, "OffsetPos_Y", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, fn_8017B8F4, 0},
+    {PARAM_SINT32, "WaitActMoveType", 0, 0, 3, 0.0f, 0.0f, 0.0f, fn_8017B8F4, 0},
+    {PARAM_SINGLE, "Pos0_ActionTime", 0, 0, 0, 3.0f, 0.0f, 65536.0f, fn_8017B8F4, 0},
+    {PARAM_SINT32, "Pos0_ActionType", 0, 0, 2, 0.0f, 0.0f, 0.0f, fn_8017B8F4, 0},
+    {PARAM_SINGLE, "Pos0_MoveSpeedRatio", 0, 0, 0, 1.0f, 0.0f, 65536.0f, fn_8017B8F4, 0},
+    {PARAM_SINGLE, "Pos1_X", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, fn_8017B8F4, 0},
+    {PARAM_SINGLE, "Pos1_Z", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, fn_8017B8F4, 0},
+    {PARAM_SINGLE, "Pos1_ActionTime", 0, 0, 0, 3.0f, 0.0f, 65536.0f, fn_8017B8F4, 0},
+    {PARAM_SINT32, "Pos1_ActionType", 0, 0, 2, 0.0f, 0.0f, 0.0f, fn_8017B8F4, 0},
+    {PARAM_SINGLE, "Pos1_MoveSpeedRatio", 0, 0, 0, 1.0f, 0.0f, 65536.0f, fn_8017B8F4, 0},
+    {PARAM_SINGLE, "Pos2_X", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, fn_8017B8F4, 0},
+    {PARAM_SINGLE, "Pos2_Z", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, fn_8017B8F4, 0},
+    {PARAM_SINGLE, "Pos2_ActionTime", 0, 0, 0, 3.0f, 0.0f, 65536.0f, fn_8017B8F4, 0},
+    {PARAM_SINT32, "Pos2_ActionType", 0, 0, 2, 0.0f, 0.0f, 0.0f, fn_8017B8F4, 0},
+    {PARAM_SINGLE, "Pos2_MoveSpeedRatio", 0, 0, 0, 1.0f, 0.0f, 65536.0f, fn_8017B8F4, 0},
+    {PARAM_END},
 };
 
 GadgetTypeInfo lbl_8052C3BC = {

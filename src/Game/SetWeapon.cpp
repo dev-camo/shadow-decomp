@@ -13,9 +13,9 @@
 #include "Game/SetWeapon.h"
 #include "Game/CharCommandUnit.h"
 #include "Game/CharaColliBase.h"
+#include "Game/GadgetParamCursor.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/PlayerCommands.h"
-#include "Game/UnkParamCursor_800CBC20.h"
 #include "Game/UnkWorldProbe_80021FE4.h"
 #include "Game/ResourceRequest.h"
 #include "Game/fn_80169BE4.h"
@@ -246,7 +246,7 @@ void SetWeapon::SetWeaponTask::Create(SetAdapter *owner) {
 
 /* The label callback of the "weapon" parameter: the name of the weapon kind the value selects, or
  * "Not Used" when the kind is not available or its name is empty (behaviour inferred). */
-static const char *fn_8011EB88(UnkParamCursor_800CBC20 *cursor) {
+static const char *fn_8011EB88(GadgetParamCursor *cursor) {
     static const char *s_notUsed = "Not Used";
 
     if (cursor->m_index == 0) {
@@ -324,8 +324,8 @@ extern "C" void fn_8011E630(const boost::shared_ptr<Weapon::Item> &item, const V
 }
 
 static GadgetParamInfo s_paramInfo[] = {
-    {1, "weapon", 1, 1, 71, 0.0f, 0.0f, 0.0f, fn_8011EB88, 0},
-    {0},
+    {PARAM_SINT32, "weapon", 1, 1, 71, 0.0f, 0.0f, 0.0f, fn_8011EB88, 0},
+    {PARAM_END},
 };
 
 GadgetTypeInfo lbl_80527734 = {

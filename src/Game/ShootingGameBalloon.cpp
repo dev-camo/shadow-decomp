@@ -12,12 +12,12 @@
 #include "Game/CharCommandUnit.h"
 #include "Game/CharInfo.h"
 #include "Game/DebugDisp.h"
+#include "Game/GadgetParamCursor.h"
 #include "Game/GadgetStageData.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/PlayerCommands.h"
 #include "Game/SharedConstants.h"
 #include "Game/ShootingGameManagerTask.h"
-#include "Game/UnkParamCursor_800CBC20.h"
 #include "Game/AudioManager.h"
 #include "Game/ResourceRequest.h"
 #include "Game/TaskManager.h"
@@ -325,7 +325,7 @@ static const char *s_idLabels[2] = {"Id Off", "Id On"};
 
 /* The label callback of the "Rate" and "Id" parameters, entries 6 and 8 of the table below
  * (behaviour inferred): the four counts of Rate, or whether an Id is set. */
-static const char *fn_8013ADC4(UnkParamCursor_800CBC20 *cursor) {
+static const char *fn_8013ADC4(GadgetParamCursor *cursor) {
     static char s_buffer[64];
     /* A function-local static pointer, initialised on the first call: the object has its .sbss
      * pointer and guard flag. */
@@ -353,17 +353,17 @@ static const char *fn_8013ADC4(UnkParamCursor_800CBC20 *cursor) {
 }
 
 static GadgetParamInfo s_paramInfo[] = {
-    {4, "Height", 0, 0, 0, 10.0f, 0.0f, 3600.0f, fn_800CBC20, 0},
-    {4, "Radius", 0, 0, 0, 10.0f, 0.0f, 3600.0f, fn_800CBC20, 0},
-    {4, "MinSpeed", 0, 0, 0, 0.1f, 0.0f, 3600.0f, fn_800CBC20, 0},
-    {4, "MaxSpeed", 0, 0, 0, 1.0f, 0.0f, 3600.0f, fn_800CBC20, 0},
-    {1, "Num", 1, 1, 100, 0.0f, 0.0f, 0.0f, fn_800CBC20, 0},
-    {1, "MaxNum", 1, 1, 100, 0.0f, 0.0f, 0.0f, fn_800CBC20, 0},
+    {PARAM_SINGLE, "Height", 0, 0, 0, 10.0f, 0.0f, 3600.0f, GetParamName, 0},
+    {PARAM_SINGLE, "Radius", 0, 0, 0, 10.0f, 0.0f, 3600.0f, GetParamName, 0},
+    {PARAM_SINGLE, "MinSpeed", 0, 0, 0, 0.1f, 0.0f, 3600.0f, GetParamName, 0},
+    {PARAM_SINGLE, "MaxSpeed", 0, 0, 0, 1.0f, 0.0f, 3600.0f, GetParamName, 0},
+    {PARAM_SINT32, "Num", 1, 1, 100, 0.0f, 0.0f, 0.0f, GetParamName, 0},
+    {PARAM_SINT32, "MaxNum", 1, 1, 100, 0.0f, 0.0f, 0.0f, GetParamName, 0},
     /* The default counts B:N:E:G = 4:4:1:1. */
-    {3, "Rate", 0x04040101, 0, 0x7FFFFFFF, 0.0f, 0.0f, 0.0f, fn_8013ADC4, 0},
-    {4, "Sec", 0, 0, 0, 5.0f, 0.0f, 3600.0f, fn_800CBC20, 0},
-    {1, "Id", 0, 0, 255, 0.0f, 0.0f, 0.0f, fn_8013ADC4, 0},
-    {0},
+    {PARAM_HEX, "Rate", 0x04040101, 0, 0x7FFFFFFF, 0.0f, 0.0f, 0.0f, fn_8013ADC4, 0},
+    {PARAM_SINGLE, "Sec", 0, 0, 0, 5.0f, 0.0f, 3600.0f, GetParamName, 0},
+    {PARAM_SINT32, "Id", 0, 0, 255, 0.0f, 0.0f, 0.0f, fn_8013ADC4, 0},
+    {PARAM_END},
 };
 
 GadgetTypeInfo lbl_805291B8 = {

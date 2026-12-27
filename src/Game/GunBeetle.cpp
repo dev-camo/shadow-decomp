@@ -6,13 +6,13 @@
 #include "Game/EnemyWeapon.h"
 #include "Game/CharaColliAttack.h"
 #include "Game/Gadget.h"
+#include "Game/GadgetParamCursor.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/ResourceOneFile.h"
 #include "Game/ResourceManager.h"
 #include "Game/fn_801A35AC.h"
 #include "Game/fn_80209B58.h"
 #include "Game/AudioManager.h"
-#include "Game/UnkParamCursor_800CBC20.h"
 #include "Game/TaskManager.h"
 
 /* Weapon mounts and firing intervals, and the EnemyWeapon kind, by WeaponType (0-4). A kind of 0
@@ -48,30 +48,30 @@ const Unk801A35ACEntry lbl_804C9CE8[2][2] = {
     {{5, -1}, {6, 2000}},
 };
 
-extern "C" const char *fn_80193DF8(UnkParamCursor_800CBC20 *cursor);
+extern "C" const char *fn_80193DF8(GadgetParamCursor *cursor);
 extern "C" void fn_80193AA0();
 extern "C" void fn_80193A78();
 
 GadgetParamInfo lbl_80535D58[] = {
-    {4, "MoveRange", 0, 0, 0, 200.0f, 0.0f, 65536.0f, fn_800CBC20, 0},
-    {4, "SearchRange", 0, 0, 0, 0.0f, 0.0f, 65536.0f, fn_800CBC20, 0},
-    {4, "SearchAngle", 0, 0, 0, 0.0f, -360.0f, 360.0f, fn_800CBC20, 0},
-    {4, "SearchWidth", 0, 0, 0, 100.0f, 0.0f, 65536.0f, fn_800CBC20, 0},
-    {4, "SearchHeight", 0, 0, 0, 100.0f, 0.0f, 65536.0f, fn_800CBC20, 0},
-    {4, "SearchHeightOffset", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, fn_800CBC20, 0},
-    {4, "MoveSpeedRatio", 0, 0, 0, 1.0f, 0.0f, 65536.0f, fn_800CBC20, 0},
-    {1, "AppearType", 0, 0, 1, 0.0f, 0.0f, 0.0f, fn_80193DF8, 0},
-    {1, "ActionType", 0, 0, 2, 0.0f, 0.0f, 0.0f, fn_80193DF8, 0},
-    {1, "", 0, 0, 8, 0.0f, 0.0f, 0.0f, fn_80193DF8, 0},
-    {4, "FloatWidth", 0, 0, 0, 0.0f, 0.0f, 65536.0f, fn_80193DF8, 0},
-    {4, "AttackStart", 0, 0, 0, 0.4f, 0.0f, 1.0f, fn_80193DF8, 0},
-    {4, "AttackEnd", 0, 0, 0, 0.6f, 0.0f, 1.0f, fn_80193DF8, 0},
-    {1, "PathMirror", 0, 0, 1, 0.0f, 0.0f, 0.0f, fn_800CBC20, 0},
-    {1, "BodyType", 0, 0, 1, 0.0f, 0.0f, 0.0f, fn_800CBC20, 0},
-    {1, "WeaponType", 0, 0, 4, 0.0f, 0.0f, 0.0f, fn_80193DF8, 0},
-    {4, "SparkDischarge", 0, 0, 0, 2.0f, 0.0f, 65536.0f, fn_80193DF8, 0},
-    {4, "SparkWait", 0, 0, 0, 2.0f, 0.0f, 65536.0f, fn_80193DF8, 0},
-    {0, 0, 0, 0, 0, 0.0f, 0.0f, 0.0f, 0, 0},
+    {PARAM_SINGLE, "MoveRange", 0, 0, 0, 200.0f, 0.0f, 65536.0f, GetParamName, 0},
+    {PARAM_SINGLE, "SearchRange", 0, 0, 0, 0.0f, 0.0f, 65536.0f, GetParamName, 0},
+    {PARAM_SINGLE, "SearchAngle", 0, 0, 0, 0.0f, -360.0f, 360.0f, GetParamName, 0},
+    {PARAM_SINGLE, "SearchWidth", 0, 0, 0, 100.0f, 0.0f, 65536.0f, GetParamName, 0},
+    {PARAM_SINGLE, "SearchHeight", 0, 0, 0, 100.0f, 0.0f, 65536.0f, GetParamName, 0},
+    {PARAM_SINGLE, "SearchHeightOffset", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, GetParamName, 0},
+    {PARAM_SINGLE, "MoveSpeedRatio", 0, 0, 0, 1.0f, 0.0f, 65536.0f, GetParamName, 0},
+    {PARAM_SINT32, "AppearType", 0, 0, 1, 0.0f, 0.0f, 0.0f, fn_80193DF8, 0},
+    {PARAM_SINT32, "ActionType", 0, 0, 2, 0.0f, 0.0f, 0.0f, fn_80193DF8, 0},
+    {PARAM_SINT32, "", 0, 0, 8, 0.0f, 0.0f, 0.0f, fn_80193DF8, 0},
+    {PARAM_SINGLE, "FloatWidth", 0, 0, 0, 0.0f, 0.0f, 65536.0f, fn_80193DF8, 0},
+    {PARAM_SINGLE, "AttackStart", 0, 0, 0, 0.4f, 0.0f, 1.0f, fn_80193DF8, 0},
+    {PARAM_SINGLE, "AttackEnd", 0, 0, 0, 0.6f, 0.0f, 1.0f, fn_80193DF8, 0},
+    {PARAM_SINT32, "PathMirror", 0, 0, 1, 0.0f, 0.0f, 0.0f, GetParamName, 0},
+    {PARAM_SINT32, "BodyType", 0, 0, 1, 0.0f, 0.0f, 0.0f, GetParamName, 0},
+    {PARAM_SINT32, "WeaponType", 0, 0, 4, 0.0f, 0.0f, 0.0f, fn_80193DF8, 0},
+    {PARAM_SINGLE, "SparkDischarge", 0, 0, 0, 2.0f, 0.0f, 65536.0f, fn_80193DF8, 0},
+    {PARAM_SINGLE, "SparkWait", 0, 0, 0, 2.0f, 0.0f, 65536.0f, fn_80193DF8, 0},
+    {PARAM_END},
 };
 
 GadgetTypeInfo lbl_80536050 = {
@@ -382,7 +382,7 @@ int GunBeetleBase::fn_80180C58() const {
 
 /* Label callback of the table's AppearType to AttackEnd, WeaponType, SparkDischarge and
  * SparkWait entries: returns an empty label. */
-extern "C" const char *fn_80193DF8(UnkParamCursor_800CBC20 *cursor) {
+extern "C" const char *fn_80193DF8(GadgetParamCursor *cursor) {
     return "";
 }
 

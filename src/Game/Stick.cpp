@@ -7,11 +7,11 @@
 #include <cstring>
 #include "Game/Stick.h"
 #include "Game/CharInfo.h"
+#include "Game/GadgetParamCursor.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/MetersToUnits.h"
 #include "Game/SetWeapon.h"
 #include "Game/UnkEffectParams_8015F0B8.h"
-#include "Game/UnkParamCursor_800CBC20.h"
 #include "Game/ResourceManager.h"
 #include "Game/GadgetData.h"
 #include "Game/AudioManager.h"
@@ -377,7 +377,7 @@ void Stick::Stick::Create(SetAdapter *owner) {
 /* The label callback of the "weapon" parameter: for the cursor's entry 1, the name that
  * fn_8005BEEC gives for the value, or "Not Used" when that name is empty (the name is not checked
  * for null); null for any other entry (behaviour inferred). */
-static const char *fn_80121A2C(UnkParamCursor_800CBC20 *cursor) {
+static const char *fn_80121A2C(GadgetParamCursor *cursor) {
     static const char *s_notUsed = "Not Used";
 
     if (cursor->m_index == 1) {
@@ -393,9 +393,9 @@ static const char *fn_80121A2C(UnkParamCursor_800CBC20 *cursor) {
 }
 
 static GadgetParamInfo s_paramInfo[] = {
-    {1, "model", 0, 0, 0x10000, 0.0f, 0.0f, 0.0f, fn_800CBC20, 0},
-    {1, "weapon", 1, 1, 71, 0.0f, 0.0f, 0.0f, fn_80121A2C, 0},
-    {0},
+    {PARAM_SINT32, "model", 0, 0, 65536, 0.0f, 0.0f, 0.0f, GetParamName, 0},
+    {PARAM_SINT32, "weapon", 1, 1, 71, 0.0f, 0.0f, 0.0f, fn_80121A2C, 0},
+    {PARAM_END},
 };
 
 GadgetTypeInfo lbl_80527A10 = {

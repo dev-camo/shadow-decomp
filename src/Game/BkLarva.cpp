@@ -9,6 +9,7 @@
  * names; revisit when the original inline functions or their real callers are recovered. */
 #include "Game/AllocateMemory.h"
 #include "Game/CharaColliBaseCharInfo.h"
+#include "Game/GadgetParamCursor.h"
 #include "Game/TNumEdit.h"
 #include "Game/FrameRotationAxes.h"
 #include "Game/BkLarva.h"
@@ -36,7 +37,6 @@
 #include "Game/Task.h"
 #include "Game/SetAdapter.h"
 #include "Game/GameState.h"
-#include "Game/UnkParamCursor_800CBC20.h"
 #include "Game/ResourceManager.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/UnkWorldProbe_80021FE4.h"
@@ -651,7 +651,7 @@ static const char *s_appearTypeLabels[2] = {
 
 /* Label callback of the AppearType (9) and Offset_Y (10) entries: AppearType's label records its
  * value, and Offset_Y is labelled only for DROP (1); other entries get an empty label. */
-extern "C" const char *fn_8018958C(UnkParamCursor_800CBC20 *cursor) {
+extern "C" const char *fn_8018958C(GadgetParamCursor *cursor) {
     static int s_appearType = 0;
     switch (cursor->m_index) {
     case 9:
@@ -667,18 +667,18 @@ extern "C" const char *fn_8018958C(UnkParamCursor_800CBC20 *cursor) {
 }
 
 static GadgetParamInfo s_paramInfo[] = {
-    {4, "MoveRange", 0, 0, 0, 200.0f, 0.0f, 65536.0f, fn_800CBC20, 0},
-    {4, "SearchRange", 0, 0, 0, 0.0f, 0.0f, 65536.0f, fn_800CBC20, 0},
-    {4, "SearchAngle", 0, 0, 0, 0.0f, -360.0f, 360.0f, fn_800CBC20, 0},
-    {4, "SearchWidth", 0, 0, 0, 100.0f, 0.0f, 65536.0f, fn_800CBC20, 0},
-    {4, "SearchHeight", 0, 0, 0, 100.0f, 0.0f, 65536.0f, fn_800CBC20, 0},
-    {4, "SearchHeightOffset", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, fn_800CBC20, 0},
-    {4, "MoveSpeedRatio", 0, 0, 0, 1.0f, 0.0f, 65536.0f, fn_800CBC20, 0},
-    {1, "Num", 10, 1, 100, 0.0f, 0.0f, 0.0f, fn_800CBC20, 0},
-    {4, "AppearRange", 0, 0, 0, 30.0f, 0.0f, 65536.0f, fn_800CBC20, 0},
-    {1, "AppearType", 0, 0, 1, 0.0f, 0.0f, 0.0f, fn_8018958C, 0},
-    {4, "Offset_Y", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, fn_8018958C, 0},
-    {0, 0, 0, 0, 0, 0.0f, 0.0f, 0.0f, 0, 0},
+    {PARAM_SINGLE, "MoveRange", 0, 0, 0, 200.0f, 0.0f, 65536.0f, GetParamName, 0},
+    {PARAM_SINGLE, "SearchRange", 0, 0, 0, 0.0f, 0.0f, 65536.0f, GetParamName, 0},
+    {PARAM_SINGLE, "SearchAngle", 0, 0, 0, 0.0f, -360.0f, 360.0f, GetParamName, 0},
+    {PARAM_SINGLE, "SearchWidth", 0, 0, 0, 100.0f, 0.0f, 65536.0f, GetParamName, 0},
+    {PARAM_SINGLE, "SearchHeight", 0, 0, 0, 100.0f, 0.0f, 65536.0f, GetParamName, 0},
+    {PARAM_SINGLE, "SearchHeightOffset", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, GetParamName, 0},
+    {PARAM_SINGLE, "MoveSpeedRatio", 0, 0, 0, 1.0f, 0.0f, 65536.0f, GetParamName, 0},
+    {PARAM_SINT32, "Num", 10, 1, 100, 0.0f, 0.0f, 0.0f, GetParamName, 0},
+    {PARAM_SINGLE, "AppearRange", 0, 0, 0, 30.0f, 0.0f, 65536.0f, GetParamName, 0},
+    {PARAM_SINT32, "AppearType", 0, 0, 1, 0.0f, 0.0f, 0.0f, fn_8018958C, 0},
+    {PARAM_SINGLE, "Offset_Y", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, fn_8018958C, 0},
+    {PARAM_END},
 };
 
 extern "C" void fn_8018952C() {

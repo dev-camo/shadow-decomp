@@ -204,11 +204,11 @@ void CityGadget::OnAttack(AttackCallbackParam &param) {
 }
 
 static GadgetParamInfo s_paramInfo[] = {
-    {2, "Type", 0, 0, 4, 0.0f, 0.0f, 0.0f, fn_800CBC20, 0},
-    {4, "ScaleX", 0, 0, 0, 1.0f, 0.0f, 65536.0f, fn_800CBC20, 0},
-    {4, "ScaleY", 0, 0, 0, 1.0f, 0.0f, 65536.0f, fn_800CBC20, 0},
-    {4, "ScaleZ", 0, 0, 0, 1.0f, 0.0f, 65536.0f, fn_800CBC20, 0},
-    {0},
+    {PARAM_UINT32, "Type", 0, 0, 4, 0.0f, 0.0f, 0.0f, GetParamName, 0},
+    {PARAM_SINGLE, "ScaleX", 0, 0, 0, 1.0f, 0.0f, 65536.0f, GetParamName, 0},
+    {PARAM_SINGLE, "ScaleY", 0, 0, 0, 1.0f, 0.0f, 65536.0f, GetParamName, 0},
+    {PARAM_SINGLE, "ScaleZ", 0, 0, 0, 1.0f, 0.0f, 65536.0f, GetParamName, 0},
+    {PARAM_END},
 };
 
 GadgetTypeInfo g_cityGadgetGadgetTypeInfo = {

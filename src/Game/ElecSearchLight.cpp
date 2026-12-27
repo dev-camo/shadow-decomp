@@ -10,6 +10,7 @@
  * never-called stand-in functions emit (see the Matching workaround notes there); no code in this
  * file uses them. TNumEdit.h comes first, in the order their names appear in the unit's .rodata
  * (alphabetical order would reverse them). */
+#include "Game/GadgetParamCursor.h"
 #include "Game/TNumEdit.h"
 #include "Game/CharaColliBaseCharInfo.h"
 #include "Game/ElecSearchLight.h"
@@ -26,7 +27,6 @@
 #include "Game/GadgetCharCollision.h"
 #include "Game/SwitchManager.h"
 #include "Game/MaterialState.h"
-#include "Game/UnkParamCursor_800CBC20.h"
 #include "Game/ResourceManager.h"
 #include "Game/GadgetData.h"
 #include "Game/AudioManager.h"
@@ -589,7 +589,7 @@ void ElecSearchLight::Create(SetAdapter *owner) {
 static const char *s_typeLabels[2] = {"NORMAL", "ENEMY_ID"};
 
 /* The label callback of the descriptor's "Type" entry (behaviour inferred). */
-static const char *fn_80153478(UnkParamCursor_800CBC20 *cursor) {
+static const char *fn_80153478(GadgetParamCursor *cursor) {
     switch (cursor->m_index) {
     case 0:
         return s_typeLabels[cursor->m_value];
@@ -599,11 +599,11 @@ static const char *fn_80153478(UnkParamCursor_800CBC20 *cursor) {
 }
 
 static GadgetParamInfo s_paramInfo[] = {
-    {1, "Type", 0, 0, 1, 0.0f, 0.0f, 0.0f, fn_80153478, 0},
-    {4, "RotateRange", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, fn_800CBC20, 0},
-    {4, "RotateSpeed", 0, 0, 0, 0.0f, 0.0f, 65536.0f, fn_800CBC20, 0},
-    {4, "LightLength", 0, 0, 0, 100.0f, 40.0f, 1000.0f, fn_800CBC20, 0},
-    {0},
+    {PARAM_SINT32, "Type", 0, 0, 1, 0.0f, 0.0f, 0.0f, fn_80153478, 0},
+    {PARAM_SINGLE, "RotateRange", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, GetParamName, 0},
+    {PARAM_SINGLE, "RotateSpeed", 0, 0, 0, 0.0f, 0.0f, 65536.0f, GetParamName, 0},
+    {PARAM_SINGLE, "LightLength", 0, 0, 0, 100.0f, 40.0f, 1000.0f, GetParamName, 0},
+    {PARAM_END},
 };
 
 GadgetTypeInfo lbl_8052A8BC = {

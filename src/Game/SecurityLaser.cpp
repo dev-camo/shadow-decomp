@@ -6,6 +6,7 @@
  * their manager, invoker and copy functions come from the boost headers. */
 /* TNumEdit.h comes before CharaColliBaseCharInfo.h, in the order their names appear in the unit's
  * .rodata (alphabetical order would reverse them). */
+#include "Game/GadgetParamCursor.h"
 #include "Game/TNumEdit.h"
 #include "Game/CharaColliBaseCharInfo.h"
 #include "Game/GadgetStageData.h"
@@ -16,7 +17,6 @@
 #include "Game/GadgetTypeInfo.h"
 #include "Game/MetersToUnits.h"
 #include "Game/UnkFrameSearch_80169E8C.h"
-#include "Game/UnkParamCursor_800CBC20.h"
 #include "Game/ResourceManager.h"
 #include "Game/GadgetData.h"
 #include "Game/UnkResult_80051B58.h"
@@ -369,7 +369,7 @@ void SetSecurityLaser::OnAttackCallback1(AttackCallbackParam &param) {}
 static const char *s_typeLabels[3] = {"Normal", "Fixed", "Fixed w/Eff"};
 
 /* The label callback of the "type" entry, the ninth of the table (name inferred). */
-static const char *GetParamLabel(UnkParamCursor_800CBC20 *cursor) {
+static const char *GetParamLabel(GadgetParamCursor *cursor) {
     if (cursor->m_index == 8) {
         return s_typeLabels[cursor->m_value];
     }
@@ -391,16 +391,16 @@ void SecurityLaser::SetSecurityLaser::Create(SetAdapter *owner) {
 }
 
 static GadgetParamInfo s_paramInfo[] = {
-    {1, "model", 0, 0, 1, 0.0f, 0.0f, 0.0f, fn_800CBC20, 0},
-    {4, "length", 0, 0, 0, s_defaultLength, -65536.0f, 65536.0f, fn_800CBC20, 0},
-    {4, "rot time(sec)", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, fn_800CBC20, 0},
-    {4, "rot Y(deg)", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, fn_800CBC20, 0},
-    {4, "move sec", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, fn_800CBC20, 0},
-    {4, "X", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, fn_800CBC20, 0},
-    {4, "Y", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, fn_800CBC20, 0},
-    {4, "Z", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, fn_800CBC20, 0},
-    {1, "type", 0, 0, 2, 0.0f, 0.0f, 0.0f, GetParamLabel, 0},
-    {0},
+    {PARAM_SINT32, "model", 0, 0, 1, 0.0f, 0.0f, 0.0f, GetParamName, 0},
+    {PARAM_SINGLE, "length", 0, 0, 0, s_defaultLength, -65536.0f, 65536.0f, GetParamName, 0},
+    {PARAM_SINGLE, "rot time(sec)", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, GetParamName, 0},
+    {PARAM_SINGLE, "rot Y(deg)", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, GetParamName, 0},
+    {PARAM_SINGLE, "move sec", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, GetParamName, 0},
+    {PARAM_SINGLE, "X", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, GetParamName, 0},
+    {PARAM_SINGLE, "Y", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, GetParamName, 0},
+    {PARAM_SINGLE, "Z", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, GetParamName, 0},
+    {PARAM_SINT32, "type", 0, 0, 2, 0.0f, 0.0f, 0.0f, GetParamLabel, 0},
+    {PARAM_END},
 };
 
 GadgetTypeInfo lbl_80546DEC = {

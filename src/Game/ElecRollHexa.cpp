@@ -131,8 +131,8 @@ void ElecRollHexa::Create(SetAdapter *owner) {
 }
 
 static GadgetParamInfo lbl_8054C25C[] = {
-    {4, "RotateSpeed", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, fn_800CBC20, 0},
-    {0},
+    {PARAM_SINGLE, "RotateSpeed", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, GetParamName, 0},
+    {PARAM_END},
 };
 
 GadgetTypeInfo g_elecRollHexaGadgetTypeInfo = {

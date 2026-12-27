@@ -7,11 +7,11 @@
 #include "Game/ElecCristalWall.h"
 #include "Game/AngleConversion.h"
 #include "Game/DebugDisp.h"
+#include "Game/GadgetParamCursor.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/UnkEffectParams_8015F0B8.h"
 #include "Game/SwitchManager.h"
 #include "Game/MaterialState.h"
-#include "Game/UnkParamCursor_800CBC20.h"
 #include "Game/ResourceManager.h"
 #include "Game/GadgetData.h"
 #include "Game/AudioManager.h"
@@ -297,7 +297,7 @@ void ElecCristalWall::Create(SetAdapter *owner) {
 static const char *s_typeLabels[2] = {"type< Horizontal >", "type< Vertical   >"};
 
 /* The label callback of the descriptor's first parameter (name inferred). */
-static const char *GetParamLabel(UnkParamCursor_800CBC20 *cursor) {
+static const char *GetParamLabel(GadgetParamCursor *cursor) {
     switch (cursor->m_index) {
     case 0:
         return s_typeLabels[cursor->m_value];
@@ -307,10 +307,10 @@ static const char *GetParamLabel(UnkParamCursor_800CBC20 *cursor) {
 }
 
 static GadgetParamInfo s_paramInfo[] = {
-    {1, "", 0, 0, 1, 0.0f, 0.0f, 0.0f, GetParamLabel, 0},
-    {4, "AppearAngleX", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, fn_800CBC20, 0},
-    {4, "AppearAngleY", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, fn_800CBC20, 0},
-    {0},
+    {PARAM_SINT32, "", 0, 0, 1, 0.0f, 0.0f, 0.0f, GetParamLabel, 0},
+    {PARAM_SINGLE, "AppearAngleX", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, GetParamName, 0},
+    {PARAM_SINGLE, "AppearAngleY", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, GetParamName, 0},
+    {PARAM_END},
 };
 
 GadgetTypeInfo lbl_805424C4 = {

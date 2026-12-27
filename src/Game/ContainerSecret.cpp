@@ -11,6 +11,7 @@
  * the order of the two names they leave at the start of the unit's .rodata: TNumEdit, then
  * CharaColliBase. Revisit when the original inline functions or their real callers are
  * recovered. */
+#include "Game/GadgetParamCursor.h"
 #include "Game/TNumEdit.h"
 #include "Game/CharaColliBaseCharInfo.h"
 #include <cstring>
@@ -21,7 +22,6 @@
 #include "Game/MetersToUnits.h"
 #include "Game/PlayerCommands.h"
 #include "Game/Target.h"
-#include "Game/UnkParamCursor_800CBC20.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/VacuumContainer.h"
 #include "Game/WeaponItem.h"
@@ -372,7 +372,7 @@ void Container::ContainerSecret::Create(SetAdapter *owner) {
  * otherwise "N/A". Returns null for any other entry. The original returns "N/A" in two places,
  * one for a kind without a name (USA (GUPE8P) 0x802780F0) and one for a rejected kind
  * (0x802780F8), so each case has its own return. */
-static const char *fn_8027807C(UnkParamCursor_800CBC20 *cursor) {
+static const char *fn_8027807C(GadgetParamCursor *cursor) {
     static const char *s_notAvailable = "N/A";
 
     if (cursor->m_index == 0) {
@@ -393,8 +393,8 @@ static const char *fn_8027807C(UnkParamCursor_800CBC20 *cursor) {
 }
 
 static GadgetParamInfo s_paramInfo[] = {
-    {1, "weapon", 1, 1, 0x47, 0.0f, 0.0f, 0.0f, fn_8027807C, 0},
-    {0},
+    {PARAM_SINT32, "weapon", 1, 1, 71, 0.0f, 0.0f, 0.0f, fn_8027807C, 0},
+    {PARAM_END},
 };
 
 GadgetTypeInfo lbl_8054D744 = {

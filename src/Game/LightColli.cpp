@@ -13,6 +13,7 @@
  * boost/bind.hpp comes before LightColli.h because the original's copy of bind (USA (GUPE8P)
  * 0x801F00A8) stands before those of the map functions (0x801F0188): this compiler writes such
  * copies at the end of the file in the order of the templates' definitions. */
+#include "Game/GadgetParamCursor.h"
 #include "Game/TNumEdit.h"
 #include "Game/CharaColliBaseCharInfo.h"
 #include "boost/bind.hpp"
@@ -23,7 +24,6 @@
 #include "Game/GadgetTypeInfo.h"
 #include "Game/PlayerCommands.h"
 #include "Game/Singleton.h"
-#include "Game/UnkParamCursor_800CBC20.h"
 #include "Game/CLIGHT.h"
 #include "Game/TaskManager.h"
 #include "Game/UnkWorld_80021B08.h"
@@ -248,7 +248,7 @@ static s32 s_type = 0;
 static s32 s_lightFlag = 0;
 static s32 s_effectFlag = 0;
 
-static const char *GetParamLabel(UnkParamCursor_800CBC20 *cursor) {
+static const char *GetParamLabel(GadgetParamCursor *cursor) {
     if (s_shape < 0 || 2 < s_shape) {
         s_shape = 0;
     }
@@ -297,16 +297,16 @@ static const char *GetParamLabel(UnkParamCursor_800CBC20 *cursor) {
 }
 
 static GadgetParamInfo s_paramInfo[] = {
-    {1, "Type", 0, 0, 2, 0.0f, 0.0f, 0.0f, GetParamLabel, 0},
-    {1, "Shape", 0, 0, 2, 0.0f, 0.0f, 0.0f, GetParamLabel, 0},
-    {1, "LightFlag", 1, 0, 1, 0.0f, 0.0f, 0.0f, GetParamLabel, 0},
-    {1, "LightNumber", 0, 0, 15, 0.0f, 0.0f, 0.0f, GetParamLabel, 0},
-    {1, "EffectFlag", 0, 0, 1, 0.0f, 0.0f, 0.0f, GetParamLabel, 0},
-    {1, "EffectNumber", 0, 0, 0x10000, 0.0f, 0.0f, 0.0f, GetParamLabel, 0},
-    {4, "ScaleX", 0, 0, 0, 10.0f, 0.0f, 65536.0f, GetParamLabel, 0},
-    {4, "ScaleY", 0, 0, 0, 10.0f, 0.0f, 65536.0f, GetParamLabel, 0},
-    {4, "ScaleZ", 0, 0, 0, 10.0f, 0.0f, 65536.0f, GetParamLabel, 0},
-    {0},
+    {PARAM_SINT32, "Type", 0, 0, 2, 0.0f, 0.0f, 0.0f, GetParamLabel, 0},
+    {PARAM_SINT32, "Shape", 0, 0, 2, 0.0f, 0.0f, 0.0f, GetParamLabel, 0},
+    {PARAM_SINT32, "LightFlag", 1, 0, 1, 0.0f, 0.0f, 0.0f, GetParamLabel, 0},
+    {PARAM_SINT32, "LightNumber", 0, 0, 15, 0.0f, 0.0f, 0.0f, GetParamLabel, 0},
+    {PARAM_SINT32, "EffectFlag", 0, 0, 1, 0.0f, 0.0f, 0.0f, GetParamLabel, 0},
+    {PARAM_SINT32, "EffectNumber", 0, 0, 65536, 0.0f, 0.0f, 0.0f, GetParamLabel, 0},
+    {PARAM_SINGLE, "ScaleX", 0, 0, 0, 10.0f, 0.0f, 65536.0f, GetParamLabel, 0},
+    {PARAM_SINGLE, "ScaleY", 0, 0, 0, 10.0f, 0.0f, 65536.0f, GetParamLabel, 0},
+    {PARAM_SINGLE, "ScaleZ", 0, 0, 0, 10.0f, 0.0f, 65536.0f, GetParamLabel, 0},
+    {PARAM_END},
 };
 
 GadgetTypeInfo g_lightColliGadgetTypeInfo = {

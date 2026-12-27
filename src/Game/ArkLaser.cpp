@@ -279,10 +279,10 @@ void ArkLaser::OnHitBefore(AttackCallbackParam &param) {
 void ArkLaser::OnHitAfter(AttackCallbackParam &param) {}
 
 static GadgetParamInfo s_paramInfo[] = {
-    {4, "Length point", 0, 0, 0, 100.0f, 0.0f, 65536.0f, fn_800CBC20, 0},
-    {4, "ShotSec", 0, 0, 0, 2.0f, 0.0f, 65536.0f, fn_800CBC20, 0},
-    {4, "WaitSec", 0, 0, 0, 6.0f, 0.0f, 65536.0f, fn_800CBC20, 0},
-    {0},
+    {PARAM_SINGLE, "Length point", 0, 0, 0, 100.0f, 0.0f, 65536.0f, GetParamName, 0},
+    {PARAM_SINGLE, "ShotSec", 0, 0, 0, 2.0f, 0.0f, 65536.0f, GetParamName, 0},
+    {PARAM_SINGLE, "WaitSec", 0, 0, 0, 6.0f, 0.0f, 65536.0f, GetParamName, 0},
+    {PARAM_END},
 };
 
 GadgetTypeInfo lbl_8054CBA8 = {

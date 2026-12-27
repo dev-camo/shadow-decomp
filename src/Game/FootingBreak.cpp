@@ -472,15 +472,15 @@ void FootingBreak::OnCommand2(CharCommand &command) {
 }
 
 static GadgetParamInfo s_paramInfo[] = {
-    {2, "Type 0:Burst 1:Hover", 0, 0, 1, 0.0f, 0.0f, 0.0f, fn_800CBC20, 0},
-    {4, "WaitSec", 0, 0, 0, 2.0f, 0.0f, 65536.0f, fn_800CBC20, 0},
-    {4, "HoverLength point", 0, 0, 0, 20.0f, -65536.0f, 65536.0f, fn_800CBC20, 0},
-    {4, "HoverSec", 0, 0, 0, 6.0f, 0.0f, 65536.0f, fn_800CBC20, 0},
-    {4, "MoveLengthX point", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, fn_800CBC20, 0},
-    {4, "MoveLengthY point", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, fn_800CBC20, 0},
-    {4, "MoveLengthZ point", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, fn_800CBC20, 0},
-    {4, "MoveSec", 0, 0, 0, 5.0f, 0.0f, 65536.0f, fn_800CBC20, 0},
-    {0},
+    {PARAM_UINT32, "Type 0:Burst 1:Hover", 0, 0, 1, 0.0f, 0.0f, 0.0f, GetParamName, 0},
+    {PARAM_SINGLE, "WaitSec", 0, 0, 0, 2.0f, 0.0f, 65536.0f, GetParamName, 0},
+    {PARAM_SINGLE, "HoverLength point", 0, 0, 0, 20.0f, -65536.0f, 65536.0f, GetParamName, 0},
+    {PARAM_SINGLE, "HoverSec", 0, 0, 0, 6.0f, 0.0f, 65536.0f, GetParamName, 0},
+    {PARAM_SINGLE, "MoveLengthX point", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, GetParamName, 0},
+    {PARAM_SINGLE, "MoveLengthY point", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, GetParamName, 0},
+    {PARAM_SINGLE, "MoveLengthZ point", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, GetParamName, 0},
+    {PARAM_SINGLE, "MoveSec", 0, 0, 0, 5.0f, 0.0f, 65536.0f, GetParamName, 0},
+    {PARAM_END},
 };
 
 GadgetTypeInfo g_footingBreakGadgetTypeInfo = {

@@ -9,6 +9,7 @@
  * unit's .data, .sdata and .rodata, so TNumEdit.h is included before CharaColliBaseCharInfo.h.
  * Matching workaround: the headers' stand-in inline functions (see TNumEdit.h) emit that RTTI
  * data; revisit when the original inline functions or their real callers are recovered. */
+#include "Game/GadgetParamCursor.h"
 #include "Game/TNumEdit.h"
 #include "Game/CharaColliBaseCharInfo.h"
 #include "Game/GadgetCallback.h"
@@ -21,7 +22,6 @@
 #include "Game/DebugDisp.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/PlayerCommands.h"
-#include "Game/UnkParamCursor_800CBC20.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/ResourceRequest.h"
 #include "Game/TaskManager.h"
@@ -405,11 +405,11 @@ void UpDownReel::UpDownReel::Create(SetAdapter *owner) {
 }
 
 static GadgetParamInfo s_paramInfo[] = {
-    {4, "length", 0, 0, 0, 1.0f, 1.0f, 65536.0f, fn_800CBC20, 0},
-    {4, "pos", 0, 0, 0, 1.0f, 1.0f, 65536.0f, fn_800CBC20, 0},
-    {4, "angle", 0, 0, 0, 0.0f, -90.0f, 90.0f, fn_800CBC20, 0},
-    {4, "power", 0, 0, 0, 400.0f, 0.0f, 65536.0f, fn_800CBC20, 0},
-    {0},
+    {PARAM_SINGLE, "length", 0, 0, 0, 1.0f, 1.0f, 65536.0f, GetParamName, 0},
+    {PARAM_SINGLE, "pos", 0, 0, 0, 1.0f, 1.0f, 65536.0f, GetParamName, 0},
+    {PARAM_SINGLE, "angle", 0, 0, 0, 0.0f, -90.0f, 90.0f, GetParamName, 0},
+    {PARAM_SINGLE, "power", 0, 0, 0, 400.0f, 0.0f, 65536.0f, GetParamName, 0},
+    {PARAM_END},
 };
 
 GadgetTypeInfo lbl_80527FC0 = {

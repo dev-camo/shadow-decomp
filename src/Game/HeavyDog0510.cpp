@@ -77,7 +77,7 @@ static UnkBossParamRecord2 s_record2[] = {
 static UnkBossParamTable s_paramTable = {3, 4, 5, 1, 1, s_records, s_record2, 0};
 
 static GadgetParamInfo s_paramInfo[] = {
-    {0},
+    {PARAM_END},
 };
 
 void HeavyDog0510::Init() {

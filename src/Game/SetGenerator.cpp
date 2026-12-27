@@ -5,6 +5,7 @@
 #include "Game/DebugDisp.h"
 #include "Game/Gadget.h"
 #include "Game/GadgetCharInfo.h"
+#include "Game/GadgetParamCursor.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/MetersToUnits.h"
 #include "Game/PlayerCommands.h"
@@ -14,7 +15,6 @@
 #include "Game/SwitchManager.h"
 #include "Game/SetGeneratorManager.h"
 #include "Game/SetManager.h"
-#include "Game/UnkParamCursor_800CBC20.h"
 #include "Game/TaskManager.h"
 #include "Game/SetControl.h"
 #include "boost/shared_ptr.hpp"
@@ -357,12 +357,12 @@ void SetGenerator::Create(SetAdapter *owner) {
 } // namespace SetGenerator
 
 static GadgetParamInfo s_paramInfo[] = {
-    {1, "ComId", 0, 0, 0xFF, 0.0f, 0.0f, 0.0f, fn_800CBC20, 0},
-    {1, "Id", 0, 0, 0xFF, 0.0f, 0.0f, 0.0f, fn_800CBC20, 0},
-    {1, "num", 0, 0, 0x10000, 0.0f, 0.0f, 0.0f, fn_800CBC20, 0},
-    {4, "delay", 0, 0, 0, 0.0f, 0.0f, 65536.0f, fn_800CBC20, 0},
-    {1, "scoreId", 0, 0, 0x10000, 0.0f, 0.0f, 0.0f, fn_800CBC20, 0},
-    {0},
+    {PARAM_SINT32, "ComId", 0, 0, 255, 0.0f, 0.0f, 0.0f, GetParamName, 0},
+    {PARAM_SINT32, "Id", 0, 0, 255, 0.0f, 0.0f, 0.0f, GetParamName, 0},
+    {PARAM_SINT32, "num", 0, 0, 65536, 0.0f, 0.0f, 0.0f, GetParamName, 0},
+    {PARAM_SINGLE, "delay", 0, 0, 0, 0.0f, 0.0f, 65536.0f, GetParamName, 0},
+    {PARAM_SINT32, "scoreId", 0, 0, 65536, 0.0f, 0.0f, 0.0f, GetParamName, 0},
+    {PARAM_END},
 };
 
 /* Descriptor for the "SET GENERATOR" gadget type (name inferred). */

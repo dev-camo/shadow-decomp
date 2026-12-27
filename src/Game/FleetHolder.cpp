@@ -17,6 +17,7 @@
  * Revisit when the original inline functions behind that data are found. */
 #include "Game/CharaColliBaseCharInfo.h"
 #include "Game/GadgetCollision.h"
+#include "Game/GadgetParamCursor.h"
 #include "Game/TNumEdit.h"
 #include "Game/FleetHolder.h"
 #include "Game/EggFleet.h"
@@ -47,7 +48,6 @@
 #include "Game/ResourceManager.h"
 #include "Game/UnkEffectParams_8015F0B8.h"
 #include "Game/GadgetTypeInfo.h"
-#include "Game/UnkParamCursor_800CBC20.h"
 #include "Game/ResourceRequest.h"
 #include "Game/AngleConversion.h"
 #include "Game/DebugDisp.h"
@@ -886,7 +886,7 @@ void FleetHolder::fn_800CBC38(SetAdapter *owner) {
     m_params.moveSpeed = MetersToUnits(m_params.moveSpeed);
 }
 
-const char *fn_800CBC20(UnkParamCursor_800CBC20 *cursor) {
+const char *GetParamName(GadgetParamCursor *cursor) {
     return cursor->m_params[cursor->m_index].name;
 }
 
@@ -894,13 +894,13 @@ const char *fn_800CBC20(UnkParamCursor_800CBC20 *cursor) {
 void Gadget::fn_800CBC1C(float dt) {}
 
 static GadgetParamInfo s_paramInfo[] = {
-    {2, "0:BATTLE 1:MOTHER", 0, 0, 1, 0.0f, 0.0f, 0.0f, fn_800CBC20, 0},
-    {4, "RANGE_R m", 0, 0, 0, 100.0f, 0.0f, 65536.0f, fn_800CBC20, 0},
-    {4, "RANGE_HEIGHT m", 0, 0, 0, 50.0f, 0.0f, 65536.0f, fn_800CBC20, 0},
-    {4, "MOVE_LENGHT m", 0, 0, 0, 0.0f, 0.0f, 65536.0f, fn_800CBC20, 0},
-    {4, "MOVE_SPEED m/s", 0, 0, 0, 2.0f, 0.0f, 65536.0f, fn_800CBC20, 0},
-    {4, "FIRE_TIMING s", 0, 0, 0, 20.0f, 0.1f, 65536.0f, fn_800CBC20, 0},
-    {0},
+    {PARAM_UINT32, "0:BATTLE 1:MOTHER", 0, 0, 1, 0.0f, 0.0f, 0.0f, GetParamName, 0},
+    {PARAM_SINGLE, "RANGE_R m", 0, 0, 0, 100.0f, 0.0f, 65536.0f, GetParamName, 0},
+    {PARAM_SINGLE, "RANGE_HEIGHT m", 0, 0, 0, 50.0f, 0.0f, 65536.0f, GetParamName, 0},
+    {PARAM_SINGLE, "MOVE_LENGHT m", 0, 0, 0, 0.0f, 0.0f, 65536.0f, GetParamName, 0},
+    {PARAM_SINGLE, "MOVE_SPEED m/s", 0, 0, 0, 2.0f, 0.0f, 65536.0f, GetParamName, 0},
+    {PARAM_SINGLE, "FIRE_TIMING s", 0, 0, 0, 20.0f, 0.1f, 65536.0f, GetParamName, 0},
+    {PARAM_END},
 };
 
 GadgetTypeInfo lbl_80522E90 = {

@@ -284,7 +284,7 @@ void BkWingLargeBase::fn_801812C8() {
 }
 
 /* Label callback of the table's later entries: returns an empty label. */
-extern "C" const char *fn_80190068(UnkParamCursor_800CBC20 *cursor) {
+extern "C" const char *fn_80190068(GadgetParamCursor *cursor) {
     return "";
 }
 
@@ -315,22 +315,22 @@ void BkWingLarge::Create(SetAdapter *owner) {
 }
 
 GadgetParamInfo lbl_80532440[] = {
-    {4, "MoveRange", 0, 0, 0, 200.0f, 0.0f, 65536.0f, fn_800CBC20, 0},
-    {4, "SearchRange", 0, 0, 0, 0.0f, 0.0f, 65536.0f, fn_800CBC20, 0},
-    {4, "SearchAngle", 0, 0, 0, 0.0f, -360.0f, 360.0f, fn_800CBC20, 0},
-    {4, "SearchWidth", 0, 0, 0, 100.0f, 0.0f, 65536.0f, fn_800CBC20, 0},
-    {4, "SearchHeight", 0, 0, 0, 100.0f, 0.0f, 65536.0f, fn_800CBC20, 0},
-    {4, "SearchHeightOffset", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, fn_800CBC20, 0},
-    {4, "MoveSpeedRatio", 0, 0, 0, 1.0f, 0.0f, 65536.0f, fn_800CBC20, 0},
-    {1, "AppearType", 0, 0, 1, 0.0f, 0.0f, 0.0f, fn_80190068, 0},
-    {1, "ActionType", 0, 0, 1, 0.0f, 0.0f, 0.0f, fn_80190068, 0},
-    {1, "", 0, 0, 8, 0.0f, 0.0f, 0.0f, fn_80190068, 0},
-    {4, "FloatWidth", 0, 0, 0, 0.0f, 0.0f, 65536.0f, fn_80190068, 0},
-    {4, "AttackStart", 0, 0, 0, 0.4f, 0.0f, 1.0f, fn_80190068, 0},
-    {4, "AttackEnd", 0, 0, 0, 0.6f, 0.0f, 1.0f, fn_80190068, 0},
-    {1, "PathMirror", 0, 0, 1, 0.0f, 0.0f, 0.0f, fn_800CBC20, 0},
-    {3, "Type", 0, 0, 17, 0.0f, 0.0f, 0.0f, fn_80190068, 0},
-    {0, 0, 0, 0, 0, 0.0f, 0.0f, 0.0f, 0, 0},
+    {PARAM_SINGLE, "MoveRange", 0, 0, 0, 200.0f, 0.0f, 65536.0f, GetParamName, 0},
+    {PARAM_SINGLE, "SearchRange", 0, 0, 0, 0.0f, 0.0f, 65536.0f, GetParamName, 0},
+    {PARAM_SINGLE, "SearchAngle", 0, 0, 0, 0.0f, -360.0f, 360.0f, GetParamName, 0},
+    {PARAM_SINGLE, "SearchWidth", 0, 0, 0, 100.0f, 0.0f, 65536.0f, GetParamName, 0},
+    {PARAM_SINGLE, "SearchHeight", 0, 0, 0, 100.0f, 0.0f, 65536.0f, GetParamName, 0},
+    {PARAM_SINGLE, "SearchHeightOffset", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, GetParamName, 0},
+    {PARAM_SINGLE, "MoveSpeedRatio", 0, 0, 0, 1.0f, 0.0f, 65536.0f, GetParamName, 0},
+    {PARAM_SINT32, "AppearType", 0, 0, 1, 0.0f, 0.0f, 0.0f, fn_80190068, 0},
+    {PARAM_SINT32, "ActionType", 0, 0, 1, 0.0f, 0.0f, 0.0f, fn_80190068, 0},
+    {PARAM_SINT32, "", 0, 0, 8, 0.0f, 0.0f, 0.0f, fn_80190068, 0},
+    {PARAM_SINGLE, "FloatWidth", 0, 0, 0, 0.0f, 0.0f, 65536.0f, fn_80190068, 0},
+    {PARAM_SINGLE, "AttackStart", 0, 0, 0, 0.4f, 0.0f, 1.0f, fn_80190068, 0},
+    {PARAM_SINGLE, "AttackEnd", 0, 0, 0, 0.6f, 0.0f, 1.0f, fn_80190068, 0},
+    {PARAM_SINT32, "PathMirror", 0, 0, 1, 0.0f, 0.0f, 0.0f, GetParamName, 0},
+    {PARAM_HEX, "Type", 0, 0, 17, 0.0f, 0.0f, 0.0f, fn_80190068, 0},
+    {PARAM_END},
 };
 
 GadgetTypeInfo lbl_805326C0 = {

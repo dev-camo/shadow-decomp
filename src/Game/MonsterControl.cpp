@@ -100,11 +100,11 @@ void MonsterControl::DisableCollision() {
 }
 
 static GadgetParamInfo s_paramInfo[] = {
-    {1, "0:START 1:MISS 2:END", 0, 0, 2, 0.0f, 0.0f, 0.0f, fn_800CBC20, 0},
-    {4, "X_LENGTH m", 0, 0, 0, 10.0f, 0.0f, 65536.0f, fn_800CBC20, 0},
-    {4, "Y_LENGTH m", 0, 0, 0, 10.0f, 0.0f, 65536.0f, fn_800CBC20, 0},
-    {4, "Z_LENGTH m", 0, 0, 0, 10.0f, 0.0f, 65536.0f, fn_800CBC20, 0},
-    {0},
+    {PARAM_SINT32, "0:START 1:MISS 2:END", 0, 0, 2, 0.0f, 0.0f, 0.0f, GetParamName, 0},
+    {PARAM_SINGLE, "X_LENGTH m", 0, 0, 0, 10.0f, 0.0f, 65536.0f, GetParamName, 0},
+    {PARAM_SINGLE, "Y_LENGTH m", 0, 0, 0, 10.0f, 0.0f, 65536.0f, GetParamName, 0},
+    {PARAM_SINGLE, "Z_LENGTH m", 0, 0, 0, 10.0f, 0.0f, 65536.0f, GetParamName, 0},
+    {PARAM_END},
 };
 
 GadgetTypeInfo lbl_80528F9C = {

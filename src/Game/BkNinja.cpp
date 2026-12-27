@@ -7,6 +7,7 @@
 #include "Game/EnemyCharInfo.h"
 #include "Game/EnemyWeapon.h"
 #include "Game/Gadget.h"
+#include "Game/GadgetParamCursor.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/MetersToUnits.h"
 #include "Game/MotionUtility.h"
@@ -14,7 +15,6 @@
 #include "Game/SharedConstants.h"
 #include "Game/TVehicleBase.h"
 #include "Game/EnemyRender.h"
-#include "Game/UnkParamCursor_800CBC20.h"
 #include "Game/ResourceManager.h"
 #include "Game/UnkWorldProbe_80021FE4.h"
 #include "Game/VehicleTask.h"
@@ -607,7 +607,7 @@ BkNinjaTask::~BkNinjaTask() {}
 
 /* Label callback of AppearType, WaitInterval and the Pos0/Pos1 entries: always an empty string
  * (name inferred). */
-const char *GetBkNinjaParamLabel(UnkParamCursor_800CBC20 *cursor) {
+const char *GetBkNinjaParamLabel(GadgetParamCursor *cursor) {
     return "";
 }
 
@@ -627,30 +627,30 @@ void BkNinjaTask::Create(SetAdapter *owner) {
 const char *BkNinjaTask::s_name = "BkNinja";
 
 static GadgetParamInfo s_paramInfo[] = {
-    {4, "MoveRange", 0, 0, 0, 200.0f, 0.0f, 65536.0f, fn_800CBC20, 0},
-    {4, "SearchRange", 0, 0, 0, 0.0f, 0.0f, 65536.0f, fn_800CBC20, 0},
-    {4, "SearchAngle", 0, 0, 0, 0.0f, -360.0f, 360.0f, fn_800CBC20, 0},
-    {4, "SearchWidth", 0, 0, 0, 100.0f, 0.0f, 65536.0f, fn_800CBC20, 0},
-    {4, "SearchHeight", 0, 0, 0, 100.0f, 0.0f, 65536.0f, fn_800CBC20, 0},
-    {4, "SearchHeightOffset", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, fn_800CBC20, 0},
-    {4, "MoveSpeedRatio", 0, 0, 0, 1.0f, 0.0f, 65536.0f, fn_800CBC20, 0},
-    {1, "AppearType", 0, 0, 3, 0.0f, 0.0f, 0.0f, GetBkNinjaParamLabel, 0},
-    {1, "ShootCount", 1, 1, 65536, 0.0f, 0.0f, 0.0f, fn_800CBC20, 0},
-    {4, "AttackInterval", 0, 0, 0, 1.0f, 0.0f, 65536.0f, fn_800CBC20, 0},
-    {4, "WaitInterval", 0, 0, 0, 1.0f, 0.0f, 65536.0f, GetBkNinjaParamLabel, 0},
-    {4, "Pos0_X", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, GetBkNinjaParamLabel, 0},
-    {4, "Pos0_Y", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, GetBkNinjaParamLabel, 0},
-    {4, "Pos0_Z", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, GetBkNinjaParamLabel, 0},
-    {4, "Pos0_AngY", 0, 0, 0, 0.0f, -180.0f, 180.0f, GetBkNinjaParamLabel, 0},
-    {1, "Pos0_WaitType", 0, 0, 3, 0.0f, 0.0f, 0.0f, GetBkNinjaParamLabel, 0},
-    {4, "Pos0_DisappearTime", 0, 0, 0, 0.0f, 0.0f, 65536.0f, GetBkNinjaParamLabel, 0},
-    {4, "Pos1_X", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, GetBkNinjaParamLabel, 0},
-    {4, "Pos1_Y", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, GetBkNinjaParamLabel, 0},
-    {4, "Pos1_Z", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, GetBkNinjaParamLabel, 0},
-    {4, "Pos1_AngY", 0, 0, 0, 0.0f, -180.0f, 180.0f, GetBkNinjaParamLabel, 0},
-    {1, "Pos1_WaitType", 0, 0, 3, 0.0f, 0.0f, 0.0f, GetBkNinjaParamLabel, 0},
-    {4, "Pos1_DisappearTime", 0, 0, 0, 0.0f, 0.0f, 65536.0f, GetBkNinjaParamLabel, 0},
-    {0, 0, 0, 0, 0, 0.0f, 0.0f, 0.0f, 0, 0},
+    {PARAM_SINGLE, "MoveRange", 0, 0, 0, 200.0f, 0.0f, 65536.0f, GetParamName, 0},
+    {PARAM_SINGLE, "SearchRange", 0, 0, 0, 0.0f, 0.0f, 65536.0f, GetParamName, 0},
+    {PARAM_SINGLE, "SearchAngle", 0, 0, 0, 0.0f, -360.0f, 360.0f, GetParamName, 0},
+    {PARAM_SINGLE, "SearchWidth", 0, 0, 0, 100.0f, 0.0f, 65536.0f, GetParamName, 0},
+    {PARAM_SINGLE, "SearchHeight", 0, 0, 0, 100.0f, 0.0f, 65536.0f, GetParamName, 0},
+    {PARAM_SINGLE, "SearchHeightOffset", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, GetParamName, 0},
+    {PARAM_SINGLE, "MoveSpeedRatio", 0, 0, 0, 1.0f, 0.0f, 65536.0f, GetParamName, 0},
+    {PARAM_SINT32, "AppearType", 0, 0, 3, 0.0f, 0.0f, 0.0f, GetBkNinjaParamLabel, 0},
+    {PARAM_SINT32, "ShootCount", 1, 1, 65536, 0.0f, 0.0f, 0.0f, GetParamName, 0},
+    {PARAM_SINGLE, "AttackInterval", 0, 0, 0, 1.0f, 0.0f, 65536.0f, GetParamName, 0},
+    {PARAM_SINGLE, "WaitInterval", 0, 0, 0, 1.0f, 0.0f, 65536.0f, GetBkNinjaParamLabel, 0},
+    {PARAM_SINGLE, "Pos0_X", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, GetBkNinjaParamLabel, 0},
+    {PARAM_SINGLE, "Pos0_Y", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, GetBkNinjaParamLabel, 0},
+    {PARAM_SINGLE, "Pos0_Z", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, GetBkNinjaParamLabel, 0},
+    {PARAM_SINGLE, "Pos0_AngY", 0, 0, 0, 0.0f, -180.0f, 180.0f, GetBkNinjaParamLabel, 0},
+    {PARAM_SINT32, "Pos0_WaitType", 0, 0, 3, 0.0f, 0.0f, 0.0f, GetBkNinjaParamLabel, 0},
+    {PARAM_SINGLE, "Pos0_DisappearTime", 0, 0, 0, 0.0f, 0.0f, 65536.0f, GetBkNinjaParamLabel, 0},
+    {PARAM_SINGLE, "Pos1_X", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, GetBkNinjaParamLabel, 0},
+    {PARAM_SINGLE, "Pos1_Y", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, GetBkNinjaParamLabel, 0},
+    {PARAM_SINGLE, "Pos1_Z", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, GetBkNinjaParamLabel, 0},
+    {PARAM_SINGLE, "Pos1_AngY", 0, 0, 0, 0.0f, -180.0f, 180.0f, GetBkNinjaParamLabel, 0},
+    {PARAM_SINT32, "Pos1_WaitType", 0, 0, 3, 0.0f, 0.0f, 0.0f, GetBkNinjaParamLabel, 0},
+    {PARAM_SINGLE, "Pos1_DisappearTime", 0, 0, 0, 0.0f, 0.0f, 65536.0f, GetBkNinjaParamLabel, 0},
+    {PARAM_END},
 };
 
 /* Descriptor for the "BK_NINJA" gadget type (name inferred). */
