@@ -128,11 +128,11 @@ Helicopter::~Helicopter() {
     m_sound.Stop();
 }
 
-extern "C" void fn_802F8594(void) {
+void Helicopter::Initialize() {
     RequestResource("HELICOPTER.BIN", REQUEST_BIN);
 }
 
-extern "C" void fn_802F8590(void) {}
+void Helicopter::Finalize() {}
 
 void Helicopter::Create(SetAdapter *owner) {
     new Helicopter(TaskManager::Instance()->GetTaskRoot(11), owner);
@@ -535,5 +535,15 @@ static GadgetParamInfo s_paramInfo[] = {
 };
 
 GadgetTypeInfo lbl_8055A508 = {
-    "Helicopter", fn_802F8594, fn_802F8590, Helicopter::Create, 0, 0, 0xFA2, 1, 0, 10, s_paramInfo,
+    "Helicopter",
+    Helicopter::Initialize,
+    Helicopter::Finalize,
+    Helicopter::Create,
+    0,
+    0,
+    0xFA2,
+    1,
+    0,
+    10,
+    s_paramInfo,
 };

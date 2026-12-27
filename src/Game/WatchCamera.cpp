@@ -511,11 +511,11 @@ void Sight::SetEffect(int id) {
 
 } // namespace WatchCamera
 
-extern "C" void fn_80267D90(void) {
+void WatchCamera::SetWatchCamera::Initialize() {
     RequestResource("WATCHCAMERA.BIN", REQUEST_BIN);
 }
 
-extern "C" void fn_80267D8C(void) {}
+void WatchCamera::SetWatchCamera::Finalize() {}
 
 void WatchCamera::SetWatchCamera::Create(SetAdapter *owner) {
     Task *parent = TaskManager::Instance()->GetTaskRoot(14);
@@ -544,8 +544,8 @@ static GadgetParamInfo s_paramInfo[] = {
 
 GadgetTypeInfo lbl_8054C5A8 = {
     "WATCH CAMERA",
-    fn_80267D90,
-    fn_80267D8C,
+    WatchCamera::SetWatchCamera::Initialize,
+    WatchCamera::SetWatchCamera::Finalize,
     WatchCamera::SetWatchCamera::Create,
     0,
     0,

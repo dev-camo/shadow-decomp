@@ -86,12 +86,12 @@ Meteor::Meteor(Task *parent, SetAdapter *owner) : Gadget(parent, owner), m_state
 
 Meteor::~Meteor() {}
 
-extern "C" void fn_8021D330(void) {
+void Meteor::Initialize() {
     RequestResource("METEOR.BIN", REQUEST_BIN);
     RequestResource("METEORS.BIN", REQUEST_BIN);
 }
 
-extern "C" void fn_8021D32C(void) {}
+void Meteor::Finalize() {}
 
 void Meteor::Create(SetAdapter *owner) {
     new Meteor(TaskManager::Instance()->GetTaskRoot(11), owner);
@@ -110,7 +110,8 @@ static GadgetParamInfo s_paramInfo[] = {
 };
 
 GadgetTypeInfo lbl_80545BCC = {
-    "METEOR_L", fn_8021D330, fn_8021D32C, Meteor::Create, 0, 0, 0x138A, 1, 0, 10, s_paramInfo,
+    "METEOR_L", Meteor::Initialize, Meteor::Finalize, Meteor::Create, 0, 0, 0x138A, 1, 0,
+    10,         s_paramInfo,
 };
 
 void Meteor::UpdateBody(float dt) {

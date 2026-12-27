@@ -35,6 +35,10 @@ class ArkCannon : public Gadget {
 
     /* Creates the gadget under task root 11 (name inferred). */
     static void Create(SetAdapter *owner);
+    /* Requests ARKCANNON.BIN (name inferred). */
+    static void Initialize();
+    /* The descriptor's unload hook; does nothing (name inferred). */
+    static void Finalize();
 
     /* Copies the owner's position, rotation and parameters, turns the range into game units and
      * resets the health, the timers and the shot count (name inferred). */

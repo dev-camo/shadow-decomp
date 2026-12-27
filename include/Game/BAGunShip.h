@@ -65,6 +65,10 @@ class BAGunShip : public Gadget {
     /* Allocates the gadget under task root 11 and constructs it when the allocation succeeds (name
      * inferred). */
     static void Create(SetAdapter *owner);
+    /* Requests BAGUNSHIP.BIN (name inferred). */
+    static void Initialize();
+    /* The descriptor's unload hook; does nothing (name inferred). */
+    static void Finalize();
 
     /* Copies the owner's position and its rotation (converted to radians) into the character info,
      * the owner's parameters into m_params only when the owner's parameter size is 0x24

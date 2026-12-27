@@ -141,6 +141,10 @@ class SetWatchCamera : public Gadget {
 
     /* Creates the gadget under task root 14. */
     static void Create(SetAdapter *owner);
+    /* Requests WATCHCAMERA.BIN. */
+    static void Initialize();
+    /* The descriptor's unload hook; does nothing. */
+    static void Finalize();
 
     /* Copies the owner's position and rotation, and its parameters only when the owner's parameter
      * size equals sizeof(SetWatchCameraParams), 0x3C (SetAdapter::GetParams; otherwise they keep

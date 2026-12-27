@@ -60,11 +60,11 @@ ArkCannon::ArkCannon(Task *parent, SetAdapter *owner)
 
 ArkCannon::~ArkCannon() {}
 
-extern "C" void fn_80227DB8(void) {
+void ArkCannon::Initialize() {
     RequestResource("ARKCANNON.BIN", REQUEST_BIN);
 }
 
-extern "C" void fn_80227DB4(void) {}
+void ArkCannon::Finalize() {}
 
 void ArkCannon::Create(SetAdapter *owner) {
     new ArkCannon(TaskManager::Instance()->GetTaskRoot(11), owner);
@@ -357,5 +357,6 @@ static GadgetParamInfo s_paramInfo[] = {
 };
 
 GadgetTypeInfo lbl_8054669C = {
-    "ARKCANNON", fn_80227DB8, fn_80227DB4, ArkCannon::Create, 0, 0, 0x138E, 1, 0, 10, s_paramInfo,
+    "ARKCANNON", ArkCannon::Initialize, ArkCannon::Finalize, ArkCannon::Create, 0, 0, 0x138E, 1, 0,
+    10,          s_paramInfo,
 };
