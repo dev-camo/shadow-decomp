@@ -155,7 +155,7 @@ class BossVarParam {
     /* 0x68 */ UnkPtrList_80028B30<BossCtrlUnit> *m_ctrlUnits;
     /* The pointee type is inferred: boss code converts this pointer to a shared pointer to
      * EffectLaunchInfo for EffectManager::Create, and each boss's Init copies the shared launcher
- * (lbl_805F0240) into it. */
+     * (g_bossEffectLaunchInfo) into it. */
     /* 0x6C */ boost::shared_ptr<SonicteamUSA::System::Effect::EffectLaunchInfoUSA> field_0x6C;
 };
 CHECK_SIZEOF(BossVarParam, 0x74);

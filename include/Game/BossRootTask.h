@@ -49,9 +49,9 @@ class BossRootTask : public Task {
 };
 CHECK_SIZEOF(BossRootTask, 0x38);
 
-/* The effect launcher shared by the boss tasks (behaviour inferred): the BossRootTask file
+/* The effect launcher shared by the boss tasks (name and behaviour inferred): the BossRootTask file
  * constructs it at startup, every boss's load hook sets it from fn_801D2CA4(3), and its Init copies
  * it into BossVarParam::field_0x6C. */
-extern boost::shared_ptr<SonicteamUSA::System::Effect::EffectLaunchInfoUSA> lbl_805F0240;
+extern boost::shared_ptr<SonicteamUSA::System::Effect::EffectLaunchInfoUSA> g_bossEffectLaunchInfo;
 
 #endif

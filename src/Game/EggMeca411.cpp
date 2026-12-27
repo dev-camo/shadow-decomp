@@ -51,12 +51,12 @@ static GadgetParamInfo s_paramInfo[] = {
 void EggMeca411::Initialize() {
     ResourceManager::Instance()->Register(RESOURCE_BOSS,
                                           new ResourceOneFile("enemy/boss/EggMecaOne.one", false));
-    lbl_805F0240 = fn_801D2CA4(3);
+    g_bossEffectLaunchInfo = fn_801D2CA4(3);
 }
 
 void EggMeca411::Finalize() {
     ResourceManager::Instance()->Remove(RESOURCE_BOSS);
-    lbl_805F0240.reset();
+    g_bossEffectLaunchInfo.reset();
 }
 
 EggMeca411::EggMeca411(Task *parent, SetAdapter *owner, bool flag)
@@ -77,7 +77,7 @@ void EggMeca411::Init() {
     m_varParam.m_params.dashDistance = 200.0f;
     m_varParam.m_params.shootDistance = 400.0f;
     m_varParam.field_0x24 = m_varParam.field_0x8;
-    m_varParam.field_0x6C = lbl_805F0240;
+    m_varParam.field_0x6C = g_bossEffectLaunchInfo;
     m_varParam.m_destination = m_varParam.m_homePosition = m_varParam.m_charInfo->m_position;
 
     m_varParam.AddCtrlUnit(new EggMecaCtrlUnit_AttackCallback(&m_varParam));
