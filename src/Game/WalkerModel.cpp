@@ -211,7 +211,7 @@ WalkerModelImpl::~WalkerModelImpl() {
 void WalkerModelImpl::Update(float dt) {
     m_flags.Reset(WalkerModel::FLAG_JUMP_LAUNCH);
     if (m_flags.Test(WalkerModel::FLAG_BLINKING)) {
-        if (lbl_805EE1DC != 0 || (g_gameState.clock.frameCount & 1) == 0) {
+        if (g_tasksPaused || (g_gameState.clock.frameCount & 1) == 0) {
             ShowModel();
         } else {
             HideModel();

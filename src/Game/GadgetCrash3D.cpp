@@ -230,7 +230,7 @@ TObjEffCrash3D::TObjEffCrash3D(EffectCrash3DParams *params) : Task(params->paren
 /* Finishes once the task has no descendants left. */
 void TObjEffCrash3D::Update(float) {
     int count = 0;
-    fn_8004EAEC(this, &count);
+    CountDescendants(&count);
     if (count == 0) {
         Finish();
     }
@@ -518,7 +518,7 @@ TObjEffCrash3DR::~TObjEffCrash3DR() {
 /* Finishes once the task has no descendants left. */
 void TObjEffCrash3DR::Update(float) {
     int count = 0;
-    fn_8004EAEC(this, &count);
+    CountDescendants(&count);
     if (count == 0) {
         Finish();
     }

@@ -105,8 +105,8 @@ RenderDiv::RenderDiv(Task *parent) : Task(parent) {
 }
 
 /* Updates the active viewport and camera mode for single-screen (mode 0) or two-pass split-screen
- * (modes 1 and 2) rendering, calling fn_8004EC68 between the two passes; modes outside 0..2 are
- * ignored. */
+ * (modes 1 and 2) rendering, updating the tasks below this one between the two passes; modes
+ * outside 0..2 are ignored. */
 void RenderDiv::Update(float dt) {
     UnkSingleton_8000DCC0 *singleton = UnkSingleton_8000DCC0::Instance();
     g_gameState.splitScreen.userId = 0;
@@ -120,7 +120,7 @@ void RenderDiv::Update(float dt) {
         fn_80271D28(singleton, 1);
         fn_80271BA8(singleton,
                     g_gameState.splitScreen.cameraUnitIndices[g_gameState.splitScreen.userId]);
-        fn_8004EC68(this, dt);
+        UpdateDescendants(dt);
         g_gameState.splitScreen.screenType = 2;
         g_gameState.splitScreen.userId++;
         fn_80271D28(singleton, 2);
@@ -131,7 +131,7 @@ void RenderDiv::Update(float dt) {
         fn_80271D28(singleton, 3);
         fn_80271BA8(singleton,
                     g_gameState.splitScreen.cameraUnitIndices[g_gameState.splitScreen.userId]);
-        fn_8004EC68(this, dt);
+        UpdateDescendants(dt);
         g_gameState.splitScreen.screenType = 4;
         g_gameState.splitScreen.userId++;
         fn_80271D28(singleton, 4);

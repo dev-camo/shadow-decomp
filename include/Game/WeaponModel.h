@@ -70,8 +70,8 @@ class WeaponModel {
     void SetMaterialParam(const MaterialParam *parameters);
     void Show();
     void Hide();
-    /* Update shows a blinking model in one frame and hides it in the next; while lbl_805EE1DC
-     * pauses the game it stays visible. StopBlink shows it again. */
+    /* Update shows a blinking model in one frame and hides it in the next; while the tasks are
+     * paused it stays visible. StopBlink shows it again. */
     bool IsBlinking();
     void StopBlink();
     void StartBlink();

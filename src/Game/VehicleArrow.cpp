@@ -50,7 +50,7 @@ class VehicleArrowImpl {
     /* The draw layer's callback. Does nothing unless g_gameState.displayFlags.isShown[0] is set,
      * the arrow is visible and there is a project with the scene "VHArrow". It places the scene for
      * the current screen and returns without drawing when that fails; otherwise it updates the
-     * project by the frame's time, unless lbl_805EE1DC pauses the game, and draws it. */
+     * project by the frame's time, unless the tasks are paused, and draws it. */
     void OnDraw(RednerDrawArgs &args);
 
     /* 0x00 */ boost::shared_ptr<Render> m_layer;
@@ -167,7 +167,7 @@ void VehicleArrowImpl::OnDraw(RednerDrawArgs &args) {
                 }
             }
 
-            if (!lbl_805EE1DC) {
+            if (!g_tasksPaused) {
                 m_project->Update(args.dt);
             }
             m_project->Draw();

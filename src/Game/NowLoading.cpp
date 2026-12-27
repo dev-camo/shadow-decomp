@@ -29,7 +29,7 @@ void NowLoading::Show(int stage) {
     s_instance->m_stage = stage;
     if (s_instance->m_thread == NULL) {
         s_instance->m_requests |= NowLoading::REQUEST_SHOW;
-        s_instance->m_flags &= ~4;
+        s_instance->m_flags &= ~FLAG_SUSPENDED;
     } else if (s_instance->m_requests & NowLoading::REQUEST_HIDE) {
         s_instance->m_requests &= ~NowLoading::REQUEST_HIDE;
     }
@@ -44,7 +44,7 @@ void NowLoading::Hide() {
         nowLoading->m_requests |= NowLoading::REQUEST_HIDE;
     } else if (nowLoading->m_requests & NowLoading::REQUEST_SHOW) {
         nowLoading->m_requests &= ~NowLoading::REQUEST_SHOW;
-        s_instance->m_flags |= 4;
+        s_instance->m_flags |= FLAG_SUSPENDED;
     }
 }
 
@@ -59,7 +59,7 @@ NowLoading::NowLoading(Task *parent) : Task(parent), m_thread(NULL), m_requests(
     m_name = "NowLoadingTask";
     SetUpdateWhilePaused();
     s_instance = this;
-    m_flags |= 4;
+    m_flags |= FLAG_SUSPENDED;
 }
 
 NowLoading::~NowLoading() {
@@ -82,18 +82,18 @@ void NowLoading::Update(float dt) {
             m_thread = NULL;
         }
         m_requests &= ~REQUEST_HIDE;
-        TaskManager::Instance()->GetTaskRoot(5)->m_flags &= ~4;
+        TaskManager::Instance()->GetTaskRoot(5)->m_flags &= ~FLAG_SUSPENDED;
         lbl_805EF948 = 0;
         g_gameState.frameTime.noFrameWait = false;
         AudioManager::Instance()->ReleaseADX();
-        m_flags |= 4;
+        m_flags |= FLAG_SUSPENDED;
     } else if (m_requests & REQUEST_SHOW) {
         RwRaster *raster = UnkSingleton_8000DCC0::Instance()->field_0x10;
         m_requests &= ~REQUEST_SHOW;
         m_shownStage = m_stage;
         Singleton<SaveMessageManager, CreateStatic<SaveMessageManager> >::Instance()
             ->HideImmediate();
-        TaskManager::Instance()->GetTaskRoot(5)->m_flags |= 4;
+        TaskManager::Instance()->GetTaskRoot(5)->m_flags |= FLAG_SUSPENDED;
         lbl_805EF948 = 1;
         g_gameState.frameTime.noFrameWait = true;
         if (!g_gameState.sequence.keepBgm) {

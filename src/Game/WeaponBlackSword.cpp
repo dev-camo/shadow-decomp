@@ -165,7 +165,7 @@ void BlackSword::UpdateLine() {
     SetLine(start, end);
 
     if (m_trail != 0) {
-        if (!fn_8004EAC0(m_trail)) {
+        if (!m_trail->IsAlive()) {
             m_trail = 0;
         } else {
             Matrix34 matrix(Matrix34::Translation(m_trailPosition));

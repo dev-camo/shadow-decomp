@@ -166,13 +166,13 @@ Belt::~Belt() {
     }
 }
 
-/* Drops the belt once fn_8004EAC0 reports it gone and finishes the task without one; otherwise
- * adds the position of the owner's model frame 1 as the next point. The owner is not tested here,
- * unlike in the constructor and destructor: the owner's destructor clears the belt through
- * Belt::Stop, so this path only runs while the owner exists. The original tests the belt a second
- * time on the else path. */
+/* Drops the belt once it has finished and finishes the task without one; otherwise adds the
+ * position of the owner's model frame 1 as the next point. The owner is not tested here, unlike in
+ * the constructor and destructor: the owner's destructor clears the belt through Belt::Stop, so
+ * this path only runs while the owner exists. The original tests the belt a second time on the else
+ * path. */
 void Belt::Update(float dt) {
-    if (m_belt != NULL && !fn_8004EAC0(m_belt)) {
+    if (m_belt != NULL && !m_belt->IsAlive()) {
         m_belt = NULL;
     }
     if (m_belt == NULL) {

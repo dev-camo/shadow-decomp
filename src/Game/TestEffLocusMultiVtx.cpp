@@ -236,7 +236,7 @@ EffLocusMultiVtx::EffLocusMultiVtx(int capacity, int pointCount, const Vector3 *
 EffLocusMultiVtx::~EffLocusMultiVtx() {}
 
 void EffLocusMultiVtx::Update(float) {
-    if (!lbl_805EE1DC) {
+    if (!g_tasksPaused) {
         if (!m_impl->Update()) {
             Finish();
         }

@@ -38,12 +38,12 @@ bool CameraManagerUnit::HasRequest() {
     return !m_requests.empty();
 }
 
-/* Updates the unit by dt (behaviour from its body). While tasks are paused (lbl_805EE1DC), a
- * current request whose priority is from 0 to 0x400 stops the update. Otherwise the current
- * request's mode is updated, then every other live request flagged 2; the unit's view becomes the
- * adjuster's result (or the mode's view without an adjuster), shaken while a shake is active, and
- * the two matrices are rebuilt from it. When the current request has expired only the record at
- * 0xF8 is refreshed. The current request's mode and the target information must be live. */
+/* Updates the unit by dt (behaviour from its body). While the tasks are paused, a current request
+ * whose priority is from 0 to 0x400 stops the update. Otherwise the current request's mode is
+ * updated, then every other live request flagged 2; the unit's view becomes the adjuster's result
+ * (or the mode's view without an adjuster), shaken while a shake is active, and the two matrices
+ * are rebuilt from it. When the current request has expired only the record at 0xF8 is refreshed.
+ * The current request's mode and the target information must be live. */
 void CameraManagerUnit::Update(float dt) {
     if (!HasRequest()) {
         return;
@@ -52,7 +52,7 @@ void CameraManagerUnit::Update(float dt) {
     std::list<boost::weak_ptr<CameraRequest> >::iterator it = m_requests.begin();
     boost::shared_ptr<CameraRequest> current = it->lock();
     if (current) {
-        if (lbl_805EE1DC && current->m_priority >= 0 && current->m_priority <= 0x400) {
+        if (g_tasksPaused && current->m_priority >= 0 && current->m_priority <= 0x400) {
             return;
         }
 

@@ -42,7 +42,7 @@ class EffBelt : public Task {
             const ColorARGB &color, float width);
     virtual ~EffBelt();
     /* Fades the belt out after Stop and marks the task finished once its colour's alpha reaches 0
-     * (unless the flag lbl_805EE1DC is set), then draws it. */
+     * (unless the tasks are paused), then draws it. */
     virtual void Update(float dt);
 
     /* Starts the fade-out (name inferred). */

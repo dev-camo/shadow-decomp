@@ -35,7 +35,7 @@ class SetVehicleTask : public Gadget {
      * SetAdapter::DeactivateUntilOutOfRange (name and behaviour inferred). */
     void CheckVehicle() {
         if (m_vehicle != 0) {
-            if (!fn_8004EAC0(m_vehicle)) {
+            if (!m_vehicle->IsAlive()) {
                 m_vehicle = 0;
             } else if (m_vehicle->fn_801B5AA4() && m_vehicle->fn_801B5AD4()) {
                 m_vehicle = 0;

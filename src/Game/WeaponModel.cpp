@@ -163,7 +163,7 @@ void WeaponModel::Impl::SetMatrix(const Matrix34 *matrix) {
 
 void WeaponModel::Impl::Update(float dt) {
     if (m_flags.Test(FLAG_BLINKING)) {
-        if (lbl_805EE1DC != 0 || (g_gameState.clock.frameCount & 1) == 0) {
+        if (g_tasksPaused || (g_gameState.clock.frameCount & 1) == 0) {
             Show();
         } else {
             Hide();

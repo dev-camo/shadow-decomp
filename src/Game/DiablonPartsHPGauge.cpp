@@ -18,10 +18,9 @@ class HPGauge : public PartsBase {
     virtual ~HPGauge();
     virtual void Update(float dt);
 
-    /* The gauge task, created beneath the diablon's executer and owned by the task tree, which
-     * this part only borrows. Update clears it once fn_8004EAC0 finds flag 0x01 on the gauge or
-     * on any task above it, so a finishing executer clears it while the gauge itself still
-     * runs. */
+    /* The gauge task, created beneath the diablon's executer and owned by the task tree, which this
+     * part only borrows. Update clears it once the gauge or any task above it has finished, so a
+     * finishing executer clears it while the gauge itself still runs. */
     /* 0x24 */ TGiHPGaugeBoss *m_gauge;
 
   private:
@@ -45,12 +44,11 @@ HPGauge::HPGauge(PartsBase *parent, const boost::shared_ptr<Diablon> &diablon)
 HPGauge::~HPGauge() {}
 
 /* While the gauge is set, passes the boss's health ratio (Diablon::GetHpRatio) to the shared gauge
- * value (fn_800BE2DC), or clears the gauge once fn_8004EAC0 finds flag 0x01 on it or on a task
- * above it. The gauge and every task on its parent chain must still be live for that walk. dt is
- * not used. */
+ * value (fn_800BE2DC), or clears the gauge once it or a task above it has finished. The gauge and
+ * every task on its parent chain must still be live for that walk. dt is not used. */
 void HPGauge::Update(float dt) {
     if (m_gauge != 0) {
-        if (!fn_8004EAC0(m_gauge)) {
+        if (!m_gauge->IsAlive()) {
             m_gauge = 0;
         } else {
             fn_800BE2DC(m_diablon->GetHpRatio());

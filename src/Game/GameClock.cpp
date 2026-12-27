@@ -15,7 +15,7 @@ void GameClock::Init() {
     savedRemainingTime = 0.0f;
 }
 
-void GameClock::Update(u8 paused) {
+void GameClock::Update(bool paused) {
     frameCount++;
     if (!paused) {
         playFrameCount++;

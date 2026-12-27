@@ -70,7 +70,7 @@ SetPickupBaseTask::SetPickupBaseTask(Task *parent, SetAdapter *owner,
 SetPickupBaseTask::~SetPickupBaseTask() {
     if (m_task != 0) {
         Task *parent = TaskManager::Instance()->GetTaskRoot(15);
-        fn_8004EB80(m_task, parent);
+        m_task->SetParent(parent);
         m_task->Finish();
     }
 }
@@ -80,7 +80,7 @@ void SetPickupBaseTask::UpdateBody(float dt) {
         m_task->Update(dt);
         if (m_task->fn_801687A4()) {
             Task *parent = TaskManager::Instance()->GetTaskRoot(11);
-            fn_8004EB80(m_task, parent);
+            m_task->SetParent(parent);
             m_task = 0;
             Deactivate();
             Finish();

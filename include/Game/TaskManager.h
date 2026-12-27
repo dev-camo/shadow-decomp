@@ -26,7 +26,7 @@ class TaskManager : public Sonicteam::System::Singleton<TaskManager> {
 
     /* Updates the tree below the root task, when there is one. */
     void Update(float dt);
-    /* Set and clear lbl_805EE1DC: while it is set, only tasks marked with
+    /* Set and clear g_tasksPaused: while it is set, only tasks marked with
      * Task::SetUpdateWhilePaused are updated. */
     void Pause();
     void Resume();

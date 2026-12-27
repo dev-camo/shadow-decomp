@@ -96,7 +96,7 @@ void ManagerUnit::Impl::Update(int state, float dt) {
     float left = 0.0f;
     float right = left;
     bool vibrating = false;
-    if (lbl_805EE1DC == 0 && !m_requests.empty()) {
+    if (!g_tasksPaused && !m_requests.empty()) {
         bool hasCharacter = false;
         boost::shared_ptr<CharInfo> character;
         if (state == Manager::STATE_RUNNING && m_character != -1) {
