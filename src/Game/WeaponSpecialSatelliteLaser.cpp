@@ -41,23 +41,23 @@ CHECK_SIZEOF(SatelliteLaser, 0x3C);
 
 float SatelliteLaser::s_fireInterval = 0.25f;
 
-const UnkWeaponModelPart_8006465C s_weaponParts[2] = {
+const WeaponModelPartDesc s_weaponParts[2] = {
     {-1, 0x2328, 0x4D, -1, 0, 0},
     {0x233C, -1, 0x4E, -1, 0, 0},
 };
 
-const int s_weaponNumbers[2] = {0x2329, 0x2329};
+const int s_weaponNodeIds[2] = {0x2329, 0x2329};
 
-const UnkWeaponModelDesc_8006465C s_weaponModel = {s_weaponParts, 2, s_weaponNumbers, 2};
+const WeaponModelDesc s_weaponModel = {s_weaponParts, 2, s_weaponNodeIds, 2};
 
-const UnkWeaponModelPart_8006465C s_itemParts[2] = {
+const WeaponModelPartDesc s_itemParts[2] = {
     {-1, 0x801, 0x4D, -1, 0, 0},
     {0x233C, -1, 0x4E, -1, 0, 0},
 };
 
-const int s_itemNumbers[2] = {0x2328, 0x801};
+const int s_itemNodeIds[2] = {0x2328, 0x801};
 
-const UnkWeaponModelDesc_8006465C s_itemModel = {s_itemParts, 2, s_itemNumbers, 2};
+const WeaponModelDesc s_itemModel = {s_itemParts, 2, s_itemNodeIds, 2};
 
 const char *SatelliteLaser::s_name01 = "SatelliteLaser01";
 const char *SatelliteLaser::s_name02 = "SatelliteLaser02";
@@ -79,12 +79,12 @@ SatelliteLaser::~SatelliteLaser() {
  * falls back to it). */
 void SatelliteLaser::fn_8005CFF0(const Vector3 *position, const UnkRotation3 *rotation) {
     Weapon::WeaponBase::fn_8005CFF0(position, rotation);
-    field_0x1C->fn_800632E8(position, rotation);
+    field_0x1C->SetTransform(position, rotation);
 }
 
 void SatelliteLaser::Update(float dt) {
     Weapon::WeaponLockonBase::UpdateLockon(dt);
-    field_0x1C->fn_800632A0(dt);
+    field_0x1C->Update(dt);
     SetSearchRay(field_0x1C->GetFrameMatrix(1), fn_80051AC8(m_kind));
     TickLockon(dt);
 }

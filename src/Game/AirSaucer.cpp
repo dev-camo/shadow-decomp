@@ -49,15 +49,15 @@ static const float s_grindAttachDistance = MetersToUnits(0.8f);
 /* In vehicleResource.one, AIRSAUCER.BON names 9000 airsaucer and 9001 saucerbody.
  * The body plays airsaucer_fly, the first motion in AIRSAUCER.MTP. SAUCERLIGHT.DFF
  * attaches its node 9003 to the body. The effect task follows node 9000. */
-static const UnkWeaponModelSubPart_80063828 s_saucerMotions[1] = {
+static const WeaponModelMotionDesc s_saucerMotions[1] = {
     {0x5C, 0, 0},
 };
-static const UnkWeaponModelPart_8006465C s_saucerParts[2] = {
+static const WeaponModelPartDesc s_saucerParts[2] = {
     {-1, -1, 0x16, 3, s_saucerMotions, 1},
     {0x2329, 0x232B, 0x3E, -1, 0, 0},
 };
 static const int s_saucerNodeIds[1] = {0x2328};
-static const UnkWeaponModelDesc_8006465C s_saucerModelDesc = {s_saucerParts, 2, s_saucerNodeIds, 1};
+static const WeaponModelDesc s_saucerModelDesc = {s_saucerParts, 2, s_saucerNodeIds, 1};
 
 /* Limit the angle to maxAngle, then turn through half that angle. A near-zero
  * cross product snaps straight to the target, even for opposite directions. */
@@ -216,7 +216,7 @@ void AirSaucer::fn_801B6348(UnkHitArgs_801B6348 &args) {
 
 void AirSaucer::SetPosition(const Vector3 *position, const UnkRotation3 *rotation) {
     TVehicleBase::SetPosition(position, rotation);
-    m_model->fn_800632E8(position, rotation);
+    m_model->SetTransform(position, rotation);
     m_velocity.Clear();
     field_0x64 = m_position;
     m_baseRotation = m_rotation;
@@ -228,11 +228,11 @@ void AirSaucer::SetPosition(const Vector3 *position, const UnkRotation3 *rotatio
 
 void AirSaucer::Update(float dt) {
     if (m_damageTimer > 0.0f) {
-        m_model->fn_800631D0();
+        m_model->StartBlink();
         m_damageTimer -= dt;
         if (m_damageTimer <= 0.0f) {
             m_damageTimer = 0.0f;
-            m_model->fn_800631AC();
+            m_model->StopBlink();
         }
     }
 
@@ -363,8 +363,8 @@ void AirSaucer::Update(float dt) {
     m_rotation = ForwardUpToRotationZXY(matrix * Vector3(0.0f, 0.0f, -1.0f),
                                         matrix * Vector3(0.0f, 1.0f, 0.0f));
 
-    m_model->fn_800632E8(&m_position, &m_rotation);
-    m_model->fn_800632A0(dt);
+    m_model->SetTransform(&m_position, &m_rotation);
+    m_model->Update(dt);
 
     {
         CharaColliList ignored;
@@ -418,24 +418,24 @@ void AirSaucer::fn_801B6254() {
 }
 
 void AirSaucer::fn_801B6220() {
-    m_model->fn_800631D0();
+    m_model->StartBlink();
 }
 
 void AirSaucer::fn_801B621C() {
-    m_model->fn_800631AC();
+    m_model->StopBlink();
 }
 
 bool AirSaucer::fn_801B6214() {
-    return m_model->fn_80063178();
+    return m_model->IsBlinking();
 }
 
 void AirSaucer::fn_801B6210() {
-    m_model->fn_80063154();
+    m_model->Hide();
     m_vehicleAttack.DisableCollision();
 }
 
 void AirSaucer::fn_801B620C() {
-    m_model->fn_80063130();
+    m_model->Show();
     m_vehicleAttack.EnableCollision();
 }
 

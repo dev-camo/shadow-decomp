@@ -23,9 +23,9 @@ class HeavyShot : public WeaponGunBase {
   public:
     HeavyShot(const boost::weak_ptr<CharInfo> &owner);
     virtual ~HeavyShot();
-    /* Also passes position and rotation to fn_800632E8 of the model. */
+    /* Also places the model. */
     virtual void fn_8005CFF0(const Vector3 *position, const UnkRotation3 *rotation);
-    /* Also passes dt to fn_800632A0 of the model. */
+    /* Also advances the model. */
     virtual void Update(float dt);
     /* Pass the bullet parameters that fn_80069424 (Shoot) or fn_80069298 (ShootAt) builds at the
      * model's frame 0 to fn_80051C34 with the bullet kind, call PlayShotEffects, add 1 to
@@ -49,26 +49,26 @@ CHECK_SIZEOF(Weapon::HeavyShot, 0x3C);
 
 const char *HeavyShot::s_name = "HeavyShot";
 
-/* The model descriptions of the weapon and of its item (placeholder names, see WeaponModel.h). */
-static const UnkWeaponModelSubPart_80063828 s_partNumbers[1] = {{0x6E, 0, 0}};
+/* The model descriptions of the weapon and of its item. */
+static const WeaponModelMotionDesc s_motions[1] = {{0x6E, 0, 0}};
 
-static const UnkWeaponModelPart_8006465C s_weaponParts[2] = {
+static const WeaponModelPartDesc s_weaponParts[2] = {
     {-1, 0x2328, 0x13, -1, 0, 0},
-    {0x251C, -1, 0x1E, 0x5F, s_partNumbers, 1},
+    {0x251C, -1, 0x1E, 0x5F, s_motions, 1},
 };
 
-static const int s_weaponNumbers[1] = {0x2329};
+static const int s_weaponNodeIds[1] = {0x2329};
 
-static const UnkWeaponModelDesc_8006465C s_weaponModel = {s_weaponParts, 2, s_weaponNumbers, 1};
+static const WeaponModelDesc s_weaponModel = {s_weaponParts, 2, s_weaponNodeIds, 1};
 
-static const UnkWeaponModelPart_8006465C s_itemParts[2] = {
+static const WeaponModelPartDesc s_itemParts[2] = {
     {-1, 0x801, 0x13, -1, 0, 0},
-    {0x251C, -1, 0x1E, 0x5F, s_partNumbers, 1},
+    {0x251C, -1, 0x1E, 0x5F, s_motions, 1},
 };
 
-static const int s_itemNumbers[2] = {0x2328, 0x801};
+static const int s_itemNodeIds[2] = {0x2328, 0x801};
 
-static const UnkWeaponModelDesc_8006465C s_itemModel = {s_itemParts, 2, s_itemNumbers, 2};
+static const WeaponModelDesc s_itemModel = {s_itemParts, 2, s_itemNodeIds, 2};
 
 /* inline: the original has no out-of-line constructor; Create expands it. */
 inline HeavyShot::HeavyShot(const boost::weak_ptr<CharInfo> &owner)
@@ -82,12 +82,12 @@ HeavyShot::~HeavyShot() {
 
 void HeavyShot::fn_8005CFF0(const Vector3 *position, const UnkRotation3 *rotation) {
     WeaponGunBase::fn_8005CFF0(position, rotation);
-    field_0x1C->fn_800632E8(position, rotation);
+    field_0x1C->SetTransform(position, rotation);
 }
 
 void HeavyShot::Update(float dt) {
     WeaponGunBase::Update(dt);
-    field_0x1C->fn_800632A0(dt);
+    field_0x1C->Update(dt);
 }
 
 float HeavyShot::Shoot(const Vector3 &arg) {

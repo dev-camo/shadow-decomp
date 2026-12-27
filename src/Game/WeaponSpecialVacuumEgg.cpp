@@ -67,7 +67,7 @@ static int CalcFillStep(Weapon::Kind::Id kind, int count) {
 class VacuumEgg : public Weapon::WeaponVacuumBase {
   public:
     VacuumEgg(const boost::weak_ptr<CharInfo> &owner, Weapon::Kind::Id kind,
-              const UnkWeaponModelDesc_8006465C *desc);
+              const WeaponModelDesc *desc);
     virtual ~VacuumEgg();
     virtual void Update(float dt);
     virtual void fn_8005CF64();
@@ -106,32 +106,32 @@ CHECK_SIZEOF(VacuumEgg, 0x98);
 
 class VacuumEggItem : public Weapon::Item {
   public:
-    VacuumEggItem(const UnkWeaponModelDesc_8006465C *desc) : Weapon::Item(desc) {}
+    VacuumEggItem(const WeaponModelDesc *desc) : Weapon::Item(desc) {}
     virtual ~VacuumEggItem();
     virtual void SetAmmo(int ammo);
 };
 CHECK_SIZEOF(VacuumEggItem, 0x10);
 
-const UnkWeaponModelPart_8006465C s_weaponParts[2] = {
+const WeaponModelPartDesc s_weaponParts[2] = {
     {-1, 0x2328, 0x54, -1, 0, 0},
     {0x251C, -1, 0x55, -1, 0, 0},
 };
 
-const int s_weaponNumbers[2] = {0x2329, 0x251C};
+const int s_weaponNodeIds[2] = {0x2329, 0x251C};
 
-const UnkWeaponModelDesc_8006465C s_weaponModel = {s_weaponParts, 2, s_weaponNumbers, 2};
+const WeaponModelDesc s_weaponModel = {s_weaponParts, 2, s_weaponNodeIds, 2};
 
-const UnkWeaponModelPart_8006465C s_itemParts[2] = {
+const WeaponModelPartDesc s_itemParts[2] = {
     {-1, 0x801, 0x54, -1, 0, 0},
     {0x251C, -1, 0x55, -1, 0, 0},
 };
 
-const int s_itemNumbers[2] = {0x2328, 0x801};
+const int s_itemNodeIds[2] = {0x2328, 0x801};
 
-const UnkWeaponModelDesc_8006465C s_itemModel = {s_itemParts, 2, s_itemNumbers, 2};
+const WeaponModelDesc s_itemModel = {s_itemParts, 2, s_itemNodeIds, 2};
 
 VacuumEgg::VacuumEgg(const boost::weak_ptr<CharInfo> &owner, Weapon::Kind::Id kind,
-                     const UnkWeaponModelDesc_8006465C *desc)
+                     const WeaponModelDesc *desc)
     : Weapon::WeaponVacuumBase(owner, kind) {
     field_0x1C = new WeaponModel(m_owner, desc);
     m_scale = 1.0f;
@@ -220,14 +220,14 @@ void VacuumEgg::Update(float dt) {
 
 void VacuumEgg::fn_8005CF64() {
     if (field_0x1C != 0) {
-        field_0x1C->fn_80063130();
+        field_0x1C->Show();
     }
     m_hidden = false;
 }
 
 void VacuumEgg::fn_8005CF38() {
     if (field_0x1C != 0) {
-        field_0x1C->fn_80063154();
+        field_0x1C->Hide();
     }
     m_hidden = true;
 }
@@ -286,7 +286,7 @@ void VacuumEgg::SyncAmmo(int count) {
 void VacuumEgg::UpdateScale() {
     m_scale = 0.08f * m_count + 1.0f;
     Vector3 scale(m_scale, m_scale, m_scale);
-    field_0x1C->fn_800631FC(1, &scale);
+    field_0x1C->SetPartScale(1, &scale);
 }
 
 void VacuumEgg::StartEffect() {
@@ -310,7 +310,7 @@ void VacuumEggItem::SetAmmo(int ammo) {
     int step = CalcFillStep(m_kind, ammo);
     float s = 1.0f + 0.08f * step;
     Vector3 scale(s, s, s);
-    m_model->fn_800631FC(1, &scale);
+    m_model->SetPartScale(1, &scale);
 }
 
 } // namespace

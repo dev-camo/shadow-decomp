@@ -37,31 +37,31 @@ CHECK_SIZEOF(Weapon::BlackBarrel, 0x3C);
 
 const char *BlackBarrel::s_name = "BlackBarrel";
 
-static const UnkWeaponModelSubPart_80063828 s_barrelSubParts[1] = {
+static const WeaponModelMotionDesc s_barrelMotions[1] = {
     {0x66, 0, 0},
 };
 
-static const UnkWeaponModelPart_8006465C s_weaponParts[4] = {
+static const WeaponModelPartDesc s_weaponParts[4] = {
     {-1, 0x2328, 0x3, -1, 0, 0},
-    {0x251C, -1, 0x6, 0x57, s_barrelSubParts, 1},
+    {0x251C, -1, 0x6, 0x57, s_barrelMotions, 1},
     {0x251C, -1, 0x4, -1, 0, 0},
     {0x251C, -1, 0x5, -1, 0, 0},
 };
 
-static const int s_weaponNumbers[2] = {0x2329, 0x2329};
+static const int s_weaponNodeIds[2] = {0x2329, 0x2329};
 
-static const UnkWeaponModelDesc_8006465C s_weaponModel = {s_weaponParts, 4, s_weaponNumbers, 2};
+static const WeaponModelDesc s_weaponModel = {s_weaponParts, 4, s_weaponNodeIds, 2};
 
-static const UnkWeaponModelPart_8006465C s_itemParts[4] = {
+static const WeaponModelPartDesc s_itemParts[4] = {
     {-1, 0x801, 0x3, -1, 0, 0},
-    {0x251C, -1, 0x6, 0x57, s_barrelSubParts, 1},
+    {0x251C, -1, 0x6, 0x57, s_barrelMotions, 1},
     {0x251C, -1, 0x4, -1, 0, 0},
     {0x251C, -1, 0x5, -1, 0, 0},
 };
 
-static const int s_itemNumbers[2] = {0x2328, 0x801};
+static const int s_itemNodeIds[2] = {0x2328, 0x801};
 
-static const UnkWeaponModelDesc_8006465C s_itemModel = {s_itemParts, 4, s_itemNumbers, 2};
+static const WeaponModelDesc s_itemModel = {s_itemParts, 4, s_itemNodeIds, 2};
 
 /* inline: the original has no out-of-line constructor; Create expands it. */
 inline BlackBarrel::BlackBarrel(const boost::weak_ptr<CharInfo> &owner)

@@ -41,7 +41,7 @@ namespace Weapon {
 
 class VacuumPod : public WeaponVacuumBase {
   public:
-    VacuumPod(const boost::weak_ptr<CharInfo> &owner, const UnkWeaponModelDesc_8006465C *desc);
+    VacuumPod(const boost::weak_ptr<CharInfo> &owner, const WeaponModelDesc *desc);
     virtual ~VacuumPod();
     virtual void Update(float dt);
     virtual void fn_8005CF64();
@@ -76,42 +76,41 @@ const char *VacuumPod::s_name = "VacuumPod";
 /* How far the pod finds objects to pull (name inferred). */
 static const float s_vacuumRadius = MetersToUnits(20.0f);
 
-static const UnkWeaponModelSubPart_80063828 s_subParts1[3] = {
+static const WeaponModelMotionDesc s_motions1[3] = {
     {0x71, 0, 0},
     {0x70, 0, 0},
     {0x72, 0, 2},
 };
 
-static const UnkWeaponModelSubPart_80063828 s_subParts2[3] = {
+static const WeaponModelMotionDesc s_motions2[3] = {
     {0x6F, 0, 0},
     {0x6F, 0, 0},
     {0x6F, 0, 0},
 };
 
-static const UnkWeaponModelPart_8006465C s_weaponParts[4] = {
-    {-1, 0x2328, 0x1F, 0x60, s_subParts1, 3},
-    {0x251C, -1, 0x20, 0x61, s_subParts2, 3},
+static const WeaponModelPartDesc s_weaponParts[4] = {
+    {-1, 0x2328, 0x1F, 0x60, s_motions1, 3},
+    {0x251C, -1, 0x20, 0x61, s_motions2, 3},
     {0x26AC, -1, 0x22, -1, 0, 0},
     {0x2649, -1, 0x21, -1, 0, 0},
 };
 
-static const int s_weaponNumbers[1] = {0x2329};
+static const int s_weaponNodeIds[1] = {0x2329};
 
-static const UnkWeaponModelDesc_8006465C s_weaponModel = {s_weaponParts, 4, s_weaponNumbers, 1};
+static const WeaponModelDesc s_weaponModel = {s_weaponParts, 4, s_weaponNodeIds, 1};
 
-static const UnkWeaponModelPart_8006465C s_itemParts[4] = {
-    {-1, 0x801, 0x1F, 0x60, s_subParts1, 3},
-    {0x251C, -1, 0x20, 0x61, s_subParts2, 3},
+static const WeaponModelPartDesc s_itemParts[4] = {
+    {-1, 0x801, 0x1F, 0x60, s_motions1, 3},
+    {0x251C, -1, 0x20, 0x61, s_motions2, 3},
     {0x26AC, -1, 0x22, -1, 0, 0},
     {0x2649, -1, 0x21, -1, 0, 0},
 };
 
-static const int s_itemNumbers[2] = {0x2328, 0x801};
+static const int s_itemNodeIds[2] = {0x2328, 0x801};
 
-static const UnkWeaponModelDesc_8006465C s_itemModel = {s_itemParts, 4, s_itemNumbers, 2};
+static const WeaponModelDesc s_itemModel = {s_itemParts, 4, s_itemNodeIds, 2};
 
-VacuumPod::VacuumPod(const boost::weak_ptr<CharInfo> &owner,
-                     const UnkWeaponModelDesc_8006465C *desc)
+VacuumPod::VacuumPod(const boost::weak_ptr<CharInfo> &owner, const WeaponModelDesc *desc)
     : WeaponVacuumBase(owner, Kind::VacuumPod) {
     field_0x1C = new WeaponModel(m_owner, desc);
     m_cooldown = 0.0f;
@@ -185,14 +184,14 @@ void VacuumPod::Update(float dt) {
 
 void VacuumPod::fn_8005CF64() {
     if (field_0x1C != 0) {
-        field_0x1C->fn_80063130();
+        field_0x1C->Show();
     }
     m_hidden = false;
 }
 
 void VacuumPod::fn_8005CF38() {
     if (field_0x1C != 0) {
-        field_0x1C->fn_80063154();
+        field_0x1C->Hide();
     }
     m_hidden = true;
 }
@@ -201,7 +200,7 @@ void VacuumPod::StartVacuum() {
     WeaponVacuumBase::StartVacuum();
     StartEffect();
     m_cooldown = 0.0f;
-    field_0x1C->fn_80063258(2);
+    field_0x1C->SetMotion(2);
     m_soundHandle.Stop();
     m_soundHandle = PlayLoopFollowing(0x2024, &m_muzzlePos, this);
 }
@@ -209,7 +208,7 @@ void VacuumPod::StartVacuum() {
 void VacuumPod::StopVacuum() {
     WeaponVacuumBase::StopVacuum();
     StopEffect();
-    field_0x1C->fn_80063258(0);
+    field_0x1C->SetMotion(0);
     m_soundHandle.Stop();
 }
 
@@ -242,7 +241,7 @@ void VacuumPod::StopEffect() {
 }
 
 void VacuumPod::PlayShootEffects() {
-    field_0x1C->fn_80063258(1);
+    field_0x1C->SetMotion(1);
     PlayEffect(field_0x1C->GetFrameMatrix(0), 0x141, m_owner);
     AudioManager::Instance()->Play(0x2027, &m_muzzlePos, 0, SE_OPTION_POSITION);
 }

@@ -25,8 +25,7 @@ class Bazooka : public WeaponCannonBase {
     virtual ~Bazooka();
     /* Overrides WeaponBase::fn_8005C0DC (which returns false) to return true. */
     virtual bool fn_8005C0DC();
-    /* Requests the model's motion 1 (fn_80063258) and plays the sound and the effects of a shot at
-     * its frames. */
+    /* Starts the model's motion 1 and plays the sound and the effects of a shot at its frames. */
     virtual void PlayShotEffects();
 
     static WeaponBase *Create(const boost::weak_ptr<CharInfo> &owner);
@@ -40,30 +39,30 @@ CHECK_SIZEOF(Weapon::Bazooka, 0x3C);
 
 const char *Bazooka::s_name = "Bazooka";
 
-static const UnkWeaponModelPart_8006465C s_weaponParts[2] = {
+static const WeaponModelPartDesc s_weaponParts[2] = {
     {-1, 0x2328, 0x36, -1, 0, 0},
     {0x233C, -1, 0x37, -1, 0, 0},
 };
 
-static const int s_weaponNumbers[2] = {0x2329, 0x2332};
+static const int s_weaponNodeIds[2] = {0x2329, 0x2332};
 
-static const UnkWeaponModelDesc_8006465C s_weaponModel = {s_weaponParts, 2, s_weaponNumbers, 2};
+static const WeaponModelDesc s_weaponModel = {s_weaponParts, 2, s_weaponNodeIds, 2};
 
-static const UnkWeaponModelPart_8006465C s_itemParts[2] = {
+static const WeaponModelPartDesc s_itemParts[2] = {
     {-1, 0x801, 0x36, -1, 0, 0},
     {0x233C, -1, 0x37, -1, 0, 0},
 };
 
-static const int s_itemNumbers[2] = {0x2328, 0x801};
+static const int s_itemNodeIds[2] = {0x2328, 0x801};
 
-static const UnkWeaponModelDesc_8006465C s_itemModel = {s_itemParts, 2, s_itemNumbers, 2};
+static const WeaponModelDesc s_itemModel = {s_itemParts, 2, s_itemNodeIds, 2};
 
 /* inline: the original has no out-of-line constructor; Create expands it. */
 inline Bazooka::Bazooka(const boost::weak_ptr<CharInfo> &owner)
     : WeaponCannonBase(owner, Kind::Bazooka, &s_weaponModel) {}
 
 void Bazooka::PlayShotEffects() {
-    field_0x1C->fn_80063258(1);
+    field_0x1C->SetMotion(1);
     Matrix34 *matrix = field_0x1C->GetFrameMatrix(0);
     Vector3 position = GetTranslation(matrix);
 

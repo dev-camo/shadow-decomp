@@ -57,23 +57,23 @@ CHECK_SIZEOF(Weapon::AntiTankMissile, 0x3C);
 
 const char *AntiTankMissile::s_name = "AntiTankMissile";
 
-static const UnkWeaponModelPart_8006465C s_weaponParts[2] = {
+static const WeaponModelPartDesc s_weaponParts[2] = {
     {-1, 0x2328, 0x41, -1, 0, 0},
     {0x233C, -1, 0x42, -1, 0, 0},
 };
 
-static const int s_weaponNumbers[3] = {0x2332, 0x2346, 0x2329};
+static const int s_weaponNodeIds[3] = {0x2332, 0x2346, 0x2329};
 
-static const UnkWeaponModelDesc_8006465C s_weaponModel = {s_weaponParts, 2, s_weaponNumbers, 3};
+static const WeaponModelDesc s_weaponModel = {s_weaponParts, 2, s_weaponNodeIds, 3};
 
-static const UnkWeaponModelPart_8006465C s_itemParts[2] = {
+static const WeaponModelPartDesc s_itemParts[2] = {
     {-1, 0x801, 0x41, -1, 0, 0},
     {0x233C, -1, 0x42, -1, 0, 0},
 };
 
-static const int s_itemNumbers[2] = {0x2328, 0x801};
+static const int s_itemNodeIds[2] = {0x2328, 0x801};
 
-static const UnkWeaponModelDesc_8006465C s_itemModel = {s_itemParts, 2, s_itemNumbers, 2};
+static const WeaponModelDesc s_itemModel = {s_itemParts, 2, s_itemNodeIds, 2};
 
 /* inline: the original has no out-of-line constructor; Create expands it. */
 inline AntiTankMissile::AntiTankMissile(const boost::weak_ptr<CharInfo> &owner)
@@ -100,12 +100,12 @@ AntiTankMissile::~AntiTankMissile() {
 
 void AntiTankMissile::fn_8005CFF0(const Vector3 *position, const UnkRotation3 *rotation) {
     WeaponLockonBase::fn_8005CFF0(position, rotation);
-    field_0x1C->fn_800632E8(position, rotation);
+    field_0x1C->SetTransform(position, rotation);
 }
 
 void AntiTankMissile::Update(float dt) {
     WeaponLockonBase::UpdateLockon(dt);
-    field_0x1C->fn_800632A0(dt);
+    field_0x1C->Update(dt);
     SetSearchRay(field_0x1C->GetFrameMatrix(1), fn_80051AC8(m_kind));
     TickLockon(dt);
 }

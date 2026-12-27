@@ -35,7 +35,7 @@ static float s_shotInterval = 0.25f;
 class RocketLauncher : public WeaponLockonBase {
   public:
     RocketLauncher(const boost::weak_ptr<CharInfo> &owner, int maxTargets, Kind::Id kind,
-                   const UnkWeaponModelDesc_8006465C *modelDesc);
+                   const WeaponModelDesc *modelDesc);
     virtual ~RocketLauncher();
     /* Forwards field_0x1C unchecked after construction; requires a live model. */
     virtual void fn_8005CFF0(const Vector3 *position, const UnkRotation3 *rotation);
@@ -73,8 +73,7 @@ class RocketLauncher : public WeaponLockonBase {
      * sound-manager preconditions). */
     static void PlayShotEffectsAt(const Matrix34 *matrix);
 
-    /* Requests the model's motion 0 (fn_80063258) and plays the effect of the backblast at its
-     * frame 0. */
+    /* Starts the model's motion 0 and plays the effect of the backblast at its frame 0. */
     void PlayBackblastEffects();
 
     static const char *s_name4;
@@ -87,50 +86,50 @@ CHECK_SIZEOF(Weapon::RocketLauncher, 0x3C);
 const char *RocketLauncher::s_name4 = "RocketLauncher4";
 int RocketLauncher::s_ammo4 = 12;
 
-static const UnkWeaponModelPart_8006465C s_weaponParts4[2] = {
+static const WeaponModelPartDesc s_weaponParts4[2] = {
     {-1, 0x2328, 0x43, -1, 0, 0},
     {0x233C, -1, 0x44, -1, 0, 0},
 };
 
-static const int s_weaponNumbers4[6] = {0x2332, 0x2346, 0x2329, 0x232A, 0x232B, 0x232C};
+static const int s_weaponNodeIds4[6] = {0x2332, 0x2346, 0x2329, 0x232A, 0x232B, 0x232C};
 
-static const UnkWeaponModelDesc_8006465C s_weaponModel4 = {s_weaponParts4, 2, s_weaponNumbers4, 6};
+static const WeaponModelDesc s_weaponModel4 = {s_weaponParts4, 2, s_weaponNodeIds4, 6};
 
-static const UnkWeaponModelPart_8006465C s_itemParts4[2] = {
+static const WeaponModelPartDesc s_itemParts4[2] = {
     {-1, 0x801, 0x43, -1, 0, 0},
     {0x233C, -1, 0x44, -1, 0, 0},
 };
 
-static const int s_itemNumbers4[2] = {0x2328, 0x801};
+static const int s_itemNodeIds4[2] = {0x2328, 0x801};
 
-static const UnkWeaponModelDesc_8006465C s_itemModel4 = {s_itemParts4, 2, s_itemNumbers4, 2};
+static const WeaponModelDesc s_itemModel4 = {s_itemParts4, 2, s_itemNodeIds4, 2};
 
 const char *RocketLauncher::s_name8 = "RocketLauncher8";
 int RocketLauncher::s_ammo8 = 24;
 
-static const UnkWeaponModelPart_8006465C s_weaponParts8[2] = {
+static const WeaponModelPartDesc s_weaponParts8[2] = {
     {-1, 0x2328, 0x45, -1, 0, 0},
     {0x233C, -1, 0x46, -1, 0, 0},
 };
 
-static const int s_weaponNumbers8[10] = {
+static const int s_weaponNodeIds8[10] = {
     0x2332, 0x2346, 0x2329, 0x232A, 0x232B, 0x232C, 0x232D, 0x232E, 0x232F, 0x2330,
 };
 
-static const UnkWeaponModelDesc_8006465C s_weaponModel8 = {s_weaponParts8, 2, s_weaponNumbers8, 10};
+static const WeaponModelDesc s_weaponModel8 = {s_weaponParts8, 2, s_weaponNodeIds8, 10};
 
-static const UnkWeaponModelPart_8006465C s_itemParts8[2] = {
+static const WeaponModelPartDesc s_itemParts8[2] = {
     {-1, 0x801, 0x45, -1, 0, 0},
     {0x233C, -1, 0x46, -1, 0, 0},
 };
 
-static const int s_itemNumbers8[2] = {0x2328, 0x801};
+static const int s_itemNodeIds8[2] = {0x2328, 0x801};
 
-static const UnkWeaponModelDesc_8006465C s_itemModel8 = {s_itemParts8, 2, s_itemNumbers8, 2};
+static const WeaponModelDesc s_itemModel8 = {s_itemParts8, 2, s_itemNodeIds8, 2};
 
 /* inline: the original has no out-of-line constructor; Create4 and Create8 expand it. */
 inline RocketLauncher::RocketLauncher(const boost::weak_ptr<CharInfo> &owner, int maxTargets,
-                                      Kind::Id kind, const UnkWeaponModelDesc_8006465C *modelDesc)
+                                      Kind::Id kind, const WeaponModelDesc *modelDesc)
     : WeaponLockonBase(owner, maxTargets, kind) {
     field_0x1C = new WeaponModel(owner, modelDesc);
 }
@@ -141,12 +140,12 @@ RocketLauncher::~RocketLauncher() {
 
 void RocketLauncher::fn_8005CFF0(const Vector3 *position, const UnkRotation3 *rotation) {
     WeaponLockonBase::fn_8005CFF0(position, rotation);
-    field_0x1C->fn_800632E8(position, rotation);
+    field_0x1C->SetTransform(position, rotation);
 }
 
 void RocketLauncher::Update(float dt) {
     WeaponLockonBase::UpdateLockon(dt);
-    field_0x1C->fn_800632A0(dt);
+    field_0x1C->Update(dt);
     SetSearchRay(field_0x1C->GetFrameMatrix(1), fn_80051AC8(m_kind));
     TickLockon(dt);
 }
@@ -173,7 +172,7 @@ void RocketLauncher::PlayShotEffects(Kind::Id kind, const Matrix34 *matrix,
 }
 
 void RocketLauncher::PlayBackblastEffects() {
-    field_0x1C->fn_80063258(0);
+    field_0x1C->SetMotion(0);
     PlayEffect(field_0x1C->GetFrameMatrix(0), 0x169, m_owner);
 }
 

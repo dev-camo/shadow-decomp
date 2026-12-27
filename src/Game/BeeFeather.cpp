@@ -13,17 +13,17 @@ namespace Player {
 namespace Npc {
 namespace Bee {
 
-/* The feather model's description: one part with one sub-part record (meanings of the words as
+/* The feather model's description: one part with one motion record (meanings of the words as
  * described in WeaponModel.h). */
-static const UnkWeaponModelSubPart_80063828 s_featherSubParts[1] = {
+static const WeaponModelMotionDesc s_featherMotions[1] = {
     {11, 14, 0},
 };
 
-static const UnkWeaponModelPart_8006465C s_featherParts[1] = {
-    {-1, -1, 3, 10, s_featherSubParts, 1},
+static const WeaponModelPartDesc s_featherParts[1] = {
+    {-1, -1, 3, 10, s_featherMotions, 1},
 };
 
-static const UnkWeaponModelDesc_8006465C s_featherModel = {s_featherParts, 1, 0, 0};
+static const WeaponModelDesc s_featherModel = {s_featherParts, 1, 0, 0};
 
 /* Feather's implementation object (name inferred; method names inferred from their bodies).
  * Requirements: owner must be non-null and have a motion (m_motion). The matrix of that motion's
@@ -82,8 +82,8 @@ void FeatherImpl::UpdateModel(float dt) {
         } else {
             matrix = *m_nodeMatrix;
         }
-        m_model->fn_800632C4(&matrix);
-        m_model->fn_800632A0(dt);
+        m_model->SetMatrix(&matrix);
+        m_model->Update(dt);
     }
 }
 
@@ -102,13 +102,13 @@ void Feather::CollectClumps(std::vector<void *> &) {}
 
 void Feather::Show() {
     if (m_impl->m_model != 0) {
-        m_impl->m_model->fn_80063130();
+        m_impl->m_model->Show();
     }
 }
 
 void Feather::Hide() {
     if (m_impl->m_model != 0) {
-        m_impl->m_model->fn_80063154();
+        m_impl->m_model->Hide();
     }
 }
 

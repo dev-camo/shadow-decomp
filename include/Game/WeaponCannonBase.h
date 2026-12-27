@@ -5,7 +5,7 @@
 #include "layout_check.h"
 
 class UnkResult_80051B58;
-struct UnkWeaponModelDesc_8006465C;
+struct WeaponModelDesc;
 
 namespace Weapon {
 
@@ -26,14 +26,12 @@ class WeaponCannonBase : public WeaponBase {
      * (0x8005E1EC; the const on desc and its pointer spelling are inferred as for WeaponModel's
      * constructor). */
     WeaponCannonBase(const boost::weak_ptr<CharInfo> &owner, Kind::Id kind,
-                     const UnkWeaponModelDesc_8006465C *desc);
+                     const WeaponModelDesc *desc);
     /* Deletes the model at field_0x1C (0x8005E17C). */
     virtual ~WeaponCannonBase();
-    /* Also passes position and rotation to fn_800632E8 of the model when there is one
-     * (0x8005E130). */
+    /* Also places the model when there is one (0x8005E130). */
     virtual void fn_8005CFF0(const Vector3 *position, const UnkRotation3 *rotation);
-    /* Clears field_0x38 and passes dt to fn_800632A0 of the model when there is one
-     * (0x8005E0FC). */
+    /* Clears field_0x38 and advances the model when there is one (0x8005E0FC). */
     virtual void Update(float dt);
     /* Passes the parameters that fn_80069540 builds from the weapon and the matrix of the model's
      * frame 0 to fn_80051C34 with m_kind, calls PlayShotEffects, adds 1 to field_0x38 and returns

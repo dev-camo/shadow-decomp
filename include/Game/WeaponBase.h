@@ -7,7 +7,6 @@
 #include "boost/weak_ptr.hpp"
 #include "layout_check.h"
 
-/* The model object a weapon may carry at 0x1C (placeholder name: the original class is unknown). */
 class WeaponModel;
 
 /* Forward declarations for Weapon::WeaponBase. */
@@ -35,12 +34,11 @@ class WeaponBase {
     virtual ~WeaponBase();
     /* Copies position into m_position and rotation into 0x2C to 0x34 (behaviour inferred). Both
      * position and rotation must be non-null (both are dereferenced unconditionally). The rotation
-     * type is inferred: the overrides of Weapon::DarkHammer and Weapon::HeavyShot pass the same
-     * argument to fn_800632E8 of their model, which Weapon::Item passes a rotation. */
+     * type is inferred: overrides pass the argument to WeaponModel::SetTransform. */
     virtual void fn_8005CFF0(const Vector3 *position, const UnkRotation3 *rotation);
     /* Per-frame entry point (name inferred); the base does nothing. */
     virtual void Update(float dt);
-    /* The next two pass the model at 0x1C to fn_80063130 and fn_80063154 when it exists. */
+    /* The next two show and hide the model at 0x1C when it exists. */
     virtual void fn_8005CF64();
     virtual void fn_8005CF38();
     /* Returns fn_80051AC8 of m_kind. */

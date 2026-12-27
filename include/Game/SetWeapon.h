@@ -40,9 +40,9 @@ class Arms {
      * distance to the camera, or also to the second one while g_gameState.currentStage.isTwoPlayer
      * is set, is below squaredDistance. */
     bool IsFarFromCameras(float squaredDistance);
-    /* Passes on to the item's fn_8005F09C when there is an item; WeaponTask calls it once, when
-     * its time falls to 3 seconds (purpose unknown). */
-    void fn_8011F350();
+    /* Makes the item blink when there is one; WeaponTask calls it once, when its time falls to 3
+     * seconds (name inferred). */
+    void StartBlink();
     /* The command handler of the character info: on a UseCommand, unless the weapon was taken
      * already, sends a Player::AddWeaponCommand for the item to the user, calls the model's
      * DisableCollisionSetting with 0 and sets bit 0 of m_flags (name inferred). */
@@ -75,8 +75,8 @@ class WeaponTask : public Task {
 
     /* 0x28 */ boost::shared_ptr<Arms> m_arms;
     /* 0x30 */ float m_timer; /* seconds left */
-    /* Bit 2 finishes the task, bit 3 is set from 3 seconds before the end, bit 4 once Arms's
-     * fn_8011F350 has been called (inferred). */
+    /* Bit 2 finishes the task, bit 3 is set from 3 seconds before the end, bit 4 once the item
+     * blinks (inferred). */
     /* 0x34 */ UnkBitFlags_80014E04 m_state;
 };
 CHECK_SIZEOF(SetWeapon::WeaponTask, 0x38);
