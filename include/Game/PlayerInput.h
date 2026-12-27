@@ -5,7 +5,13 @@
 #include <dolphin/types.h>
 #include "layout_check.h"
 
-struct Fn8040DB6CEntry;
+namespace Sonicteam {
+namespace System {
+namespace Peripheral {
+struct PadEntry;
+} // namespace Peripheral
+} // namespace System
+} // namespace Sonicteam
 
 namespace Player {
 
@@ -47,7 +53,7 @@ class PlayerInput {
     /* 0x00 */ Vector2 m_stick;
     /* 0x08 */ Vector2 m_subStick;
     /* The pad's state, or null when the user has no pad. */
-    /* 0x10 */ Fn8040DB6CEntry *m_pad;
+    /* 0x10 */ Sonicteam::System::Peripheral::PadEntry *m_pad;
     /* 0x14 */ u32 m_padIndex;
     /* One bit for each mask: which buttons are down or up, and which of them went down or up in
      * this update. */

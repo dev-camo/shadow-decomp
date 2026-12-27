@@ -10,6 +10,7 @@
 #include <cmath>
 
 using PJSCamera::CameraModeSetCamEdit;
+using Sonicteam::System::Peripheral::PadState;
 using SonicteamUSA::System::Camera::CameraMode;
 
 CameraModeSetCamEdit::CameraModeSetCamEdit(const UnkCameraModeParams_8000EBB0 *params, int arg1)
@@ -85,14 +86,14 @@ void CameraModeSetCamEdit::fn_801C593C() {
 
     if (field_0xC4 != 0 && field_0xCC != 0 &&
         (UnkObjectSingleton_80051734::Instance()->m_states[0].held & 0x10) == 0x10) {
-        const Fn8040DD24State &element = UnkObjectSingleton_80051734::Instance()->m_states[0];
+        const PadState &element = UnkObjectSingleton_80051734::Instance()->m_states[0];
 
         field_0xBC += 0.4f * (field_0xB8 * element.stick.y);
     }
 
     if (field_0xC0 != 0 &&
         (UnkObjectSingleton_80051734::Instance()->m_states[0].held & 0x8) == 0x8) {
-        const Fn8040DD24State &element = UnkObjectSingleton_80051734::Instance()->m_states[0];
+        const PadState &element = UnkObjectSingleton_80051734::Instance()->m_states[0];
 
         end.y += -field_0xB8 * element.stick.y;
     }

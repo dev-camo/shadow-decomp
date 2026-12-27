@@ -3,7 +3,7 @@
 
 /* Only USA (GUPE8P) and Japan (GUPJ8P) have this screen; PAL (GUPP8P) shows PalSel instead, and
  * its linker drops this code. */
-#include "Game/fn_8040DB6C.h"
+#include "Game/PadState.h"
 #include "layout_check.h"
 #include "rw/rwcore.h"
 
@@ -42,7 +42,7 @@ class ProgressiveSel {
     BOOL Update();
     /* Copies the input of the first element whose status is 0 into input. Returns whether one was
      * found. */
-    static BOOL ReadInput(Fn8040DD24State *input);
+    static BOOL ReadInput(Sonicteam::System::Peripheral::PadState *input);
     void SwitchVideoMode();
     void DrawQuestion();
     void DrawResult();

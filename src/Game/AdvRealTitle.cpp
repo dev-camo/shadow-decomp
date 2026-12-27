@@ -33,6 +33,7 @@ using Chao::CSD::CSceneList;
 using Chao::CSD::RCPtr;
 using Sonicteam::System::CreateStatic;
 using Sonicteam::System::Singleton;
+using Sonicteam::System::Peripheral::PadEntry;
 using SonicteamUSA::System::Fade::FadeManager;
 
 namespace AdvReal {
@@ -620,7 +621,7 @@ void Phase::phaseImpl::RefreshHardModeNodes() {
 bool Phase::phaseImpl::HasTwoPads() {
     unsigned int count = 0;
     for (unsigned int i = 0; i < 2; i++) {
-        Fn8040DB6CEntry *entry =
+        PadEntry *entry =
             Singleton<UnkObject_80051734, CreateStatic<UnkObject_80051734> >::Instance()
                 ->m_entries[i];
         if (entry != NULL && entry->status != 1) {

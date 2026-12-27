@@ -7,27 +7,30 @@
 #include "Game/ProgressiveSel.h"
 #include "Game/RsFramework.h"
 #include "Game/DiscError.h"
-#include "Game/fn_8040D8DC.h"
+#include "Game/PadManager.h"
 #include <dolphin/gx.h>
 #include <dolphin/os.h>
 #include <dolphin/pad.h>
 #include <dolphin/si.h>
 #include <dolphin/vi.h>
 
+using Sonicteam::System::Peripheral::PadEntry;
+using Sonicteam::System::Peripheral::PadState;
+
 /* Whether the question ended with progressive mode (name inferred). Execute stores it; no reader
  * is found. */
 static BOOL s_isProgressive;
 
-const Fn8040DD24State *GetPadEntryState(const Fn8040DB6CEntry *entry) {
+const PadState *GetPadEntryState(const PadEntry *entry) {
     return &entry->state;
 }
 
-BOOL ProgressiveSel::ReadInput(Fn8040DD24State *input) {
+BOOL ProgressiveSel::ReadInput(PadState *input) {
     BOOL found = FALSE;
 
     fn_80009208()->Update();
     for (unsigned int i = 0; i < fn_80009208()->GetCount(); i++) {
-        Fn8040DB6CEntry *entry = fn_80009208()->GetEntry(i);
+        PadEntry *entry = fn_80009208()->GetEntry(i);
         if (entry != NULL && entry->status == 0) {
             *input = *GetPadEntryState(entry);
             found = TRUE;
@@ -153,7 +156,7 @@ BOOL ProgressiveSel::Update() {
             return FALSE;
         }
     } else if (m_state == STATE_QUESTION) {
-        Fn8040DD24State input;
+        PadState input;
         BOOL timedOut = FALSE;
         BOOL pressed = ReadInput(&input);
 

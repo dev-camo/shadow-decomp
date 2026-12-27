@@ -5,6 +5,8 @@
 #include "Game/UnkObject_80051734.h"
 #include <dolphin/pad.h>
 
+using Sonicteam::System::Peripheral::PadEntry;
+
 namespace Vibration {
 
 ServerGC::ServerGC(int pad) : Server(pad), m_strength(0.0f), m_pulseAccum(0.0f) {
@@ -47,7 +49,7 @@ void ServerGC::Stop() {
 void ServerGC::Update(float dt) {
     int pad = m_pad;
     UnkObject_80051734 *input = UnkObjectSingleton_80051734::Instance();
-    Fn8040DB6CEntry *entry = input->m_entries[pad];
+    PadEntry *entry = input->m_entries[pad];
     if (entry != 0 && entry->status == 0) {
         if (m_flags.Test(FLAG_STOP_PENDING)) {
             if (m_flags.Test(FLAG_MOTOR_DRIVEN)) {
