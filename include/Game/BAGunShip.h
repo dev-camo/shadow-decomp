@@ -48,13 +48,13 @@ CHECK_SIZEOF(BAGunShipParams, 0x24);
  * the shot timer to "interval"; in every state the update subtracts the time from it and sets it to
  * 0 only when the result is < 0 (a NaN stays). Some attacks take health from it in states 3 and 4
  * (see OnDamage). When the closing motion ends it only sets state 7 and clears bit 3 of m_gunFlags;
- * the next UpdateBody calls Gadget::Deactivate and sets the finished flag (bit 0 of m_flags). After
- * OnDamage has set state 6, the state switch of UpdateBody calls StartCrashEffect, passes
- * Weapon::Kind::BigBarrel to SpawnScatteringWeapon and kind 3 to fn_80169B80, calls
- * Gadget::Deactivate and sets the finished flag. It also drives a SetGenerator::Manager built from
- * "ComId", "num" and "delay", rebuilt on every update in state 0; the calls on it are skipped while
- * its pointer is null. Behaviour inferred; method names marked "(name inferred)" and the
- * parameters' pointer and reference spellings are not original. */
+ * the next UpdateBody calls Gadget::Deactivate and finishes the task. After OnDamage has set state
+ * 6, the state switch of UpdateBody calls StartCrashEffect, passes Weapon::Kind::BigBarrel to
+ * SpawnScatteringWeapon and kind 3 to fn_80169B80, calls Gadget::Deactivate and finishes the task.
+ * It also drives a SetGenerator::Manager built from "ComId", "num" and "delay", rebuilt on every
+ * update in state 0; the calls on it are skipped while its pointer is null. Behaviour inferred;
+ * method names marked "(name inferred)" and the parameters' pointer and reference spellings are not
+ * original. */
 class BAGunShip : public Gadget {
   public:
     BAGunShip(Task *parent, SetAdapter *owner);
@@ -116,7 +116,7 @@ class BAGunShip : public Gadget {
      * "second", 4 open without a time limit (bit 2 of m_gunFlags set), 5 closing, 6 broken (set by
      * OnDamage; the next pass through UpdateBody's state switch runs the break), 7 closed, set when
      * the closing motion ends and awaiting the next UpdateBody, which calls Gadget::Deactivate and
-     * sets the finished flag (bit 0 of m_flags). */
+     * finishes the task. */
     /* 0x58 */ s32 m_state;
     /* 0x5C */ BAGunShipParams m_params;
     /* 0x80 */ s32 m_comId;

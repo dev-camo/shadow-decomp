@@ -51,8 +51,8 @@ class SecretKey : public Gadget {
     /* The model's collision callback: the touch of a player sets STATE_TAKEN, in any state (name
      * inferred). */
     void OnCollision(ColliDetectArgs &args);
-    /* Turns the switch of m_keyId on (SwitchManager), calls Gadget::Deactivate and sets Task flag
-     * 0x01 (name inferred). */
+    /* Turns the switch of m_keyId on (SwitchManager), calls Gadget::Deactivate and finishes the
+     * task (name inferred). */
     void Finish();
 
     static const char *s_name;

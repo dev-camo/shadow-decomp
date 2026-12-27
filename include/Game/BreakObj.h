@@ -25,8 +25,8 @@ class AttackCallbackParam;
  * allocation stores null and the constructor still calls the model's CreateModel. The first update
  * after construction switches the state from 0 to 1; OnDamage switches an accepted attack's state 1
  * to 2, and the first update whose state switch then reads state 2 starts the break effect, calls
- * SetAdapter::Deactivate on the owner and sets Task flag 0x01 (behaviour inferred). Each update
- * runs the model update before that switch. All member names, and the method names marked "(name
+ * SetAdapter::Deactivate on the owner and finishes the task (behaviour inferred). Each update runs
+ * the model update before that switch. All member names, and the method names marked "(name
  * inferred)", are not original; the parameters' pointer, reference and const spellings are
  * inferred. */
 class BreakObj : public Gadget {
@@ -35,8 +35,8 @@ class BreakObj : public Gadget {
     virtual ~BreakObj();
     /* Advances the model when there is one (GadgetModelInfo::Update), then reads the state: state 0
      * switches to state 1; state 2 calls StartBreakEffect, calls SetAdapter::Deactivate on the
-     * owner (the owner pointer is not checked) and sets Task flag 0x01; the other states do
-     * nothing. The model update runs before the state switch (name inferred). */
+     * owner (the owner pointer is not checked) and finishes the task; the other states do nothing.
+     * The model update runs before the state switch (name inferred). */
     virtual void UpdateBody(float dt);
     /* ReadOwner and UpdateModelMatrix, then nothing more without a model. When the kind read
      * differs from m_loadedKind and the table that CreateModel searches has no entry of that kind

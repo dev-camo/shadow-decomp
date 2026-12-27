@@ -34,10 +34,9 @@ class Phase : public AdvBase {
      *   on success or STATE_FINISHED on failure. Because "Op.sfd" is in the movie-ID lookup table,
      *   both paths that record it dereference UnkObject_800BB74C::Instance() and require it to be
      *   non-null.
-     * - STATE_PLAYING: while lbl_805EE0B0 is live, stops playback (m_flags |= 1) and enters
-     *   STATE_FINISHED if IsMenuButtonPressed(MENU_BUTTON_START, 4) returns true, otherwise
-     *   renders the frame via fn_80036570(0, 0, 1.0f, 1.0f); once lbl_805EE0B0 is null, enters
-     *   STATE_FINISHED.
+     * - STATE_PLAYING: while lbl_805EE0B0 is live, finishes it and enters STATE_FINISHED if
+     *   IsMenuButtonPressed(MENU_BUTTON_START, 4) returns true, otherwise renders the frame via
+     *   fn_80036570(0, 0, 1.0f, 1.0f); once lbl_805EE0B0 is null, enters STATE_FINISHED.
      * - STATE_FINISHED: no-op. */
     virtual bool Draw();
 

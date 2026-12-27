@@ -60,8 +60,8 @@ class UnkManager_80109D64 : public Sonicteam::System::Singleton<UnkManager_80109
      * indices from index through 35. HINTRING passes the result, 1000 times id plus
      * 100 times branch, to IsFinished. The game ignores arg3. */
     int EntryMessage(int id, int branch, int arg3, int index);
-    /* Marks m_task finished (flag 0x01) and clears it when set, then resets m_messageDisp (name
-     * and behaviour inferred; confirmed thiscall in the North American Xbox release at 0x58840). */
+    /* Finishes m_task and clears the pointer when there is one, then resets m_messageDisp (name and
+     * behaviour inferred; confirmed thiscall in the North American Xbox release at 0x58840). */
     void Close();
     /* Calls Close, stores data in m_messageDisp, creates a MessageTask in RenderLevel_SpriteFront
      * and resets the manager's state words (name and behaviour inferred; the parameter type follows
@@ -94,8 +94,7 @@ class UnkManager_80109D64 : public Sonicteam::System::Singleton<UnkManager_80109
      * StageMovie, StageAction::EventAction and StageAction::FlashbackAction set it to 1, and
      * their destructors and Open clear it. */
     /* 0x2D */ u8 m_useCutsceneLayout;
-    /* The task Open creates; Close marks it finished (flag 0x01) and clears this pointer (name
-     * inferred). */
+    /* The task Open creates; Close finishes it and clears this pointer (name inferred). */
     /* 0x30 */ MessageTask *m_task;
     /* The size is the extent of the static object in .bss (0x8057FA58-0x8057FA90 in the USA build);
      * whether its last bytes are padding is not established. */

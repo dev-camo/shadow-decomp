@@ -45,8 +45,8 @@ class CityBombBig : public Gadget {
      * g_gameState.sequence.isHardMode is set and for 0 otherwise, only when it locks to a non-null
      * pointer, turns the switch of its com id on (SwitchManager::SetStateAndKeep), shakes the
      * camera (duration 2.2, amplitude 3, frequency 15), releases m_missionTarget, calls
-     * SetAdapter::DeactivateAndKeepState on its owner and sets Task flag 0x01. In every state it
-     * then advances the model by dt and, when it is not null, the particle control. */
+     * SetAdapter::DeactivateAndKeepState on its owner and finishes the task. In every state it then
+     * advances the model by dt and, when it is not null, the particle control. */
     virtual void UpdateBody(float dt);
     /* Rereads the owner (ReadOwner), places the model (UpdateModelMatrix) and calls the model's
      * UpdateMotion and DrawDebug. */

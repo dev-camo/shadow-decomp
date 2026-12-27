@@ -117,7 +117,7 @@ void fn_803566D4(void) {
     }
 }
 
-/* Marks the task finished (bit 0 of m_flags) for its manager to destroy, and forgets it. */
+/* Finishes the task and forgets it. */
 void fn_803566B0(void) {
     if (s_task) {
         s_task->Finish();

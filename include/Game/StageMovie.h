@@ -27,7 +27,7 @@ class StageMovie : public StageBase::Base {
      * calls NowLoading::Hide(), and sets UnkManager_80109D64::Instance()->m_useCutsceneLayout = 1
      * (requires UnkManager_80109D64::Instance() non-null). */
     explicit StageMovie(const char *path);
-    /* Marks any live TMovieManager finished (m_flags |= 1), clears
+    /* Finishes the TMovieManager when there is one, clears
      * UnkManager_80109D64::Instance()->m_useCutsceneLayout = 0, destroys m_subtitles (freeing any
      * loaded script and calling UnkManager_80109D64::Instance()->Close()), and releases m_layer.
      * The bound draw callback holds a raw StageMovie * and must not outlive ~StageMovie(). */
@@ -41,10 +41,10 @@ class StageMovie : public StageBase::Base {
      *   256 for unchecked 256-bit bitset indexing); on success enters state 1 (fading in via
      *   fn_80173834(0.0f, 1)) or state 4 (m_fadeDelay = 0.5f) for event 1001 (0x3E9); on failure
      *   increments m_retryCount and enters state 2 once > 100.
-     * - state 1: while lbl_805EE0B0 is live, stops the movie (m_flags |= 1) if m_forceStop is set
-     *   or (!m_unskippable && (UnkObjectSingleton_80051734::Instance()->m_states[4].pressed &
-     *   0x400) == 0x400; requires UnkObjectSingleton_80051734::Instance() non-null when skippable);
-     *   once lbl_805EE0B0 is null, enters state 3 and returns 7.
+     * - state 1: while lbl_805EE0B0 is live, finishes it if m_forceStop is set or (!m_unskippable
+     *   && (UnkObjectSingleton_80051734::Instance()->m_states[4].pressed & 0x400) == 0x400;
+     *   requires UnkObjectSingleton_80051734::Instance() non-null when skippable); once
+     *   lbl_805EE0B0 is null, enters state 3 and returns 7.
      * - state 4: counts down m_fadeDelay by g_gameState.frameTime.character.time; when <= 0.0f,
      *   calls fn_80173834(0.0f, 1) and enters state 1. */
     virtual int UnkSlot1();

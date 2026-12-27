@@ -39,7 +39,7 @@ class Phase : public StageSequenceBase {
      *   2.
      * - state 2 (save): when m_saveTask is non-null (a borrowed task pointer), both m_saveTask and
      *   its cycle (m_cycle) must remain live until m_saveTask->IsCycleFinished() returns true, at
-     *   which point the phase marks the task finished (m_flags |= 1), clears m_saveTask, calls
+     *   which point the phase finishes the task, clears m_saveTask, calls
      *   SaveMessageManager::ClearMessageDisp, and enters state 3; if m_saveTask allocation failed
      *   (null), enters state 3 once SaveMessageManager::IsHidden reports completion.
      * - state 3 (finished): returns false (states 0..2 return true).

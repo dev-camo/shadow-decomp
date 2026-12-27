@@ -50,8 +50,8 @@ class CityBombSmall : public Gadget {
      * null when the resource is absent and is not tested; the pieces keep falling), passes the
      * position, 1, 7 and 8 to fn_801DD0BC (a CommonBomb request), plays sound 0x714C there, turns
      * the switch of its com id on (SwitchManager::SetStateAndKeep), releases m_missionTarget, calls
-     * SetAdapter::DeactivateAndKeepState on its owner and sets Task flag 0x01. In every state it
-     * then advances the model and the particle control by dt, each when it is not null. */
+     * SetAdapter::DeactivateAndKeepState on its owner and finishes the task. In every state it then
+     * advances the model and the particle control by dt, each when it is not null. */
     virtual void UpdateBody(float dt);
     /* Rereads the owner (ReadOwner) and places the model (UpdateModelMatrix); when the model is not
      * null, it calls the model's UpdateMotion and DrawDebug. */
@@ -83,7 +83,7 @@ class CityBombSmall : public Gadget {
      * non-null pointer; turns the switch of its com id on (SwitchManager::SetStateAndKeep); passes
      * the character info that PlayerManager::GetPlayerByUser returns for 0, when it locks to a
      * non-null pointer, to AddScore with SCORE_CITY_SMALL_BOMB_2; calls
-     * SetAdapter::DeactivateAndKeepState on its owner and sets Task flag 0x01. Every command is
+     * SetAdapter::DeactivateAndKeepState on its owner and finishes the task. Every command is
      * marked as received. */
     void OnCommand(CharCommand &command);
     /* The damage callback. In STATE_WAITING every attack takes its damage from the health

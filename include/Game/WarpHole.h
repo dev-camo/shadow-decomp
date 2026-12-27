@@ -53,7 +53,7 @@ class ManagerTask : public Task {
      *    UnkManager_80044254::FadeIn, plays sound 0xE015, moves to 5 and sets bit 1 of m_warpFlags.
      *    Otherwise it places the user again through WarpCharacter, if it still exists; without a
      *    block manager the task stays in this state.
-     * 5: finishes the task (Task flag 0x01) when bit 0 of m_warpFlags is clear.
+     * 5: finishes the task when bit 0 of m_warpFlags is clear.
      * After the switch, in the same update, it also finishes when bits 1 and 0 are both set, the
      * user has not expired and stands on the ground (IsPlayerOnGround); with bit 0 set this is the
      * only way to finish in this update (behaviour inferred). */

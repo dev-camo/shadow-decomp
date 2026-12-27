@@ -26,7 +26,7 @@ namespace Parachute {
  * - While FLAG_MOVING is set, every update moves the character info (see UpdateMotion). A hit
  *   within s_groundDistance below it, or the command 12, sets FLAG_RELEASED and starts
  *   STATE_RELEASE, which sends the rider a Player::CancelBehaviorCommand and is followed by
- *   STATE_FINISHED, where the task finishes (Task flag 0x01).
+ *   STATE_FINISHED, where the task finishes.
  * - Every command it sends is allocated with CharCommand's operator new and passed to
  *   ReceiveCommand even when the allocation returns null (USA (GUPE8P) 0x80292EE0, 0x80292FC0,
  *   0x802935F8).

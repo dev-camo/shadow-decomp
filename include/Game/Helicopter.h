@@ -94,7 +94,7 @@ class Helicopter : public Gadget {
      * code reads without a test; the lookup result is null when the resource is absent and is not
      * tested; the pieces keep falling), shakes the camera (duration 0.7, amplitude 1.6, frequency
      * 8), ends the ride (ReleaseRider), stops the sound, plays sound 0x713C at the position, calls
-     * SetAdapter::DeactivateUntilOutOfRange with the owner and sets Task flag 0x01. Otherwise moves
+     * SetAdapter::DeactivateUntilOutOfRange with the owner and finishes the task. Otherwise moves
      * (MoveStraight or MoveCircle by the move type; other values do not move), stores the movement
      * divided by dt as the character info's velocity (the zero vector when IsNearZero reports dt as
      * 0) and tilts (UpdateTilt). Then, with STATE_RIDDEN set, sends the rider a TouchHangCommand

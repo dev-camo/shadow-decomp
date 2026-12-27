@@ -36,9 +36,8 @@ class NpcNameDisplay : public Task, public TPjsCsd {
      * still queued either (see StartLoad). */
     virtual ~NpcNameDisplay();
 
-    /* Once the project has loaded (state 2): marks the task finished (m_flags |= 1) when
-     * m_closing is set, otherwise advances the project (fn_8003FE2C). Does nothing while it
-     * loads. */
+    /* Once the project has loaded (state 2): finishes the task when m_closing is set, otherwise
+     * advances the project (fn_8003FE2C). Does nothing while it loads. */
     virtual void Update(f32 deltaTime);
 
     /* In state 2 calls fn_8003FDF4, which draws only when the project exists and the global CSD

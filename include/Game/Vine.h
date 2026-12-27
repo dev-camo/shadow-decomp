@@ -176,8 +176,8 @@ CHECK_SIZEOF(FireBallParam_8014EDBC, 0x1C);
  * the lifetime, which only flying updates reduce, becomes negative the update also enters state 3
  * (still updating the clump and m_charCollision that time); in an update where the segment hits and
  * the lifetime runs out, the expiry overwrites the marked blast and no blast is created. State 3
- * sets the task's finished flag at the next update (behaviour inferred). Method and member names
- * are inferred. */
+ * finishes the task at the next update (behaviour inferred). Method and member names are
+ * inferred. */
 class FireBall : public Task {
   public:
     FireBall(Task *parent, const FireBallParam_8014EDBC &param);

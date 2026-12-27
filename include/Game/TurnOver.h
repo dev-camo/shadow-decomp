@@ -73,8 +73,8 @@ class TurnOverTask : public Gadget {
      *   particle control's Play (when there is one), for each event that stMtnGetEventData reports.
      * - STATE_WAITING: counts m_timer down (from the 2 seconds that the UseCommand set); once it is
      *   <= 0, sets it to 1.5, passes -1.0 to the model's StartBlink and enters STATE_FINISHING.
-     * - STATE_FINISHING: counts m_timer down; once it is <= 0, calls Gadget::Deactivate and sets
-     *   Task flag 0x01, at every such update. */
+     * - STATE_FINISHING: counts m_timer down; once it is <= 0, calls Gadget::Deactivate and
+     *   finishes the task. */
     virtual void UpdateBody(float dt);
     /* Rereads the owner (ReadOwner). When the parameter "model" has changed, releases the particle
      * control and m_charCollision and calls the model's DisableAllCollisionSettings,

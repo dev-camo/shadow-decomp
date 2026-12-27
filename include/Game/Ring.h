@@ -126,7 +126,7 @@ class Ring : public Gadget {
      * adds 0.01 to its phase (once per update, not scaled by dt) and adds 0.05 times the sine of
      * the new phase to its y rotation. When no ring is there, it calls
      * Gadget::DeactivateUntilOutOfRange if m_params.ghost == 1 and Gadget::Deactivate otherwise,
-     * and sets Task flag 0x01; otherwise it runs CollectTouchedRings. The state changes take effect
+     * and finishes the task; otherwise it runs CollectTouchedRings. The state changes take effect
      * in the next update. */
     virtual void UpdateBody(float dt);
     /* Reads the owner again. When m_params.num differs from m_count and is > 0, makes the rings

@@ -21,8 +21,7 @@ class SatelliteLaser : public Task {
   public:
     SatelliteLaser(const Weapon::Bullet::BulletParam &params, int kind);
     virtual ~SatelliteLaser();
-    /* Counts m_timer down by dt; when it reaches 0 or less, calls Explode and sets Task flag
-     * 0x01. */
+    /* Counts m_timer down by dt; when it reaches 0 or less, calls Explode and finishes the task. */
     virtual void Update(float dt);
 
     /* Creates the CommonBomb at m_position for the owner (fn_801DD040) with type 0 and the value 10

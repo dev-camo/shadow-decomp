@@ -35,11 +35,11 @@ extern u32 g_gameInfomationUnk_805EE690;
  * the normalized copy returned by RsPathnameCreate including NUL under 0x40 bytes; subsequent calls
  * overwrite the returned static buffer). */
 const char *fn_800C02CC(const char *name);
-/* Marks the active TGiPause task (g_giPause) finished (m_flags |= 1), clears g_giPause, and
- * returns true; returns false when g_giPause is null (behaviour inferred). */
+/* Finishes the active TGiPause task (g_giPause), clears g_giPause, and returns true; returns false
+ * when g_giPause is null (behaviour inferred). */
 bool fn_800C0358(void);
-/* Marks the active TGameInfomation task (g_gameInfomation) finished (m_flags |= 1) and clears
- * g_gameInfomation when non-null (behaviour inferred). */
+/* Finishes the active TGameInfomation task (g_gameInfomation) and clears g_gameInfomation when
+ * non-null (behaviour inferred). */
 void fn_800C0388(void);
 /* Creates the singleton TGameInfomation task under task root 3 and stores it in g_gameInfomation
  * when g_gameInfomation is null (behaviour inferred). */

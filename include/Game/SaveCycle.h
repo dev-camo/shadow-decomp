@@ -102,8 +102,8 @@ CHECK_SIZEOF(Phase, 0xC);
  * helper names are inferred. */
 class CycleTask : public Task {
   public:
-    /* Creates the cycle in mode, names the task "CycleTask" and sets bit 0x100 of the task
-     * flags. */
+    /* Creates the cycle in mode, names the task "CycleTask" and keeps it running while the other
+     * tasks are paused. */
     CycleTask(Task *parent, Mode mode);
     virtual ~CycleTask();
     /* Steps the cycle (Update), then calls Draw. It uses m_cycle without a null check: allocating

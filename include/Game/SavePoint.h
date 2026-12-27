@@ -100,7 +100,7 @@ CHECK_SIZEOF(SavePoint, 0x58);
  * g_gameState.isPaused is set (behaviour inferred; the member name is inferred). */
 class PauseWatch : public Task {
   public:
-    /* Stores flags and sets bit 0x100 of the task flags (meaning unknown). */
+    /* Stores flags and keeps the task running while the others are paused. */
     PauseWatch(Task *parent, UnkBitFlags_80014E04 *flags);
     /* Clears m_gadgetFlags before Task's destructor runs. */
     virtual ~PauseWatch();

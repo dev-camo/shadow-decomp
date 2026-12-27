@@ -18,8 +18,8 @@ class Sample : public Task {
     virtual ~Sample();
     /* With an owner: copies the owner's position to m_position when SetAdapter::IsEditing and
      * SetAdapter::IsChanged are both true (SetAdapter::IsEditing always returns false in this
-     * build, so this never runs), then marks the task finished (flag 0x01, inferred) when
-     * SetAdapter::MustFinish or else SetAdapter::IsOutOfRange is true. */
+     * build, so this never runs), then finishes the task when SetAdapter::MustFinish or else
+     * SetAdapter::IsOutOfRange is true. */
     virtual void Update(float dt);
 
     /* The descriptor's load hook; does nothing (name inferred). */

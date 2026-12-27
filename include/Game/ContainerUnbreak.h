@@ -27,8 +27,7 @@ class ContainerUnbreak : public Gadget {
         STATE_START = 0,
         /* Entered by the update in STATE_START. */
         STATE_WAITING = 1,
-        /* The update calls SetAdapter::Deactivate on m_owner and sets Task flag 0x01 (the finished
-         * flag, inferred). */
+        /* The update calls SetAdapter::Deactivate on m_owner and finishes the task. */
         STATE_FINISHED = 3
     };
 
@@ -49,7 +48,7 @@ class ContainerUnbreak : public Gadget {
      * way STATE_START then enters STATE_WAITING unconditionally. STATE_WAITING, while there is a
      * behaviour, lowers m_charInfo's position y by 10, passes the position and rotation to the
      * behaviour, updates it, copies its position back and raises y by 10 again; STATE_FINISHED
-     * calls SetAdapter::Deactivate on m_owner and sets Task flag 0x01. Last it calls
+     * calls SetAdapter::Deactivate on m_owner and finishes the task. Last it calls
      * UpdateModelMatrix. */
     virtual void UpdateBody(float dt);
     /* Calls ReadOwner. When there is a model: if m_kind differs from m_modelKind, stores the result

@@ -1,10 +1,9 @@
 #ifndef GAME_CSDONESHOT_H
 #define GAME_CSDONESHOT_H
 
-/* CsdOneShot (class name from RTTI, base Task, 0x138 bytes): task that asynchronously loads a
- * CSD project file, plays one named scene/motion to completion, and marks itself dead
- * (Task::m_flags |= 1). Defined in src/Game/CsdOneShot.cpp; callers only construct instances
- * through CreateCsdOneShot. */
+/* CsdOneShot (class name from RTTI, base Task, 0x138 bytes): task that asynchronously loads a CSD
+ * project file, plays one named scene/motion to completion, and finishes. Defined in
+ * src/Game/CsdOneShot.cpp; callers only construct instances through CreateCsdOneShot. */
 class CsdOneShot;
 
 /* Resolves file via TCsdSystem::Instance()->fn_800423B8(file, 0) and checks
