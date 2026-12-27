@@ -18,7 +18,8 @@
 #include "Game/ScatteringRing.h"
 #include "Game/UnkObject_800BB74C.h"
 #include "Game/ScatteringWeapon.h"
-#include "Game/SharedConstants.h"
+#include "Game/AngleConversion.h"
+#include "Game/MetersToUnits.h"
 #include "Game/fn_8040_vector_types.h"
 #include <dolphin/types.h>
 
@@ -30,14 +31,7 @@ extern "C" {
 
 void fn_8033E9A0(const Vector3 *position, const UnkRotation3 *rotation, const Vector3 *velocity,
                  int fallbackWeapon) {
-    /* Matching workaround: initializing the function-local static s_height from a local float
-     * preserves the one-time guarded initialization in .sbss (s_height$152 + init$153 at USA
-     * 0x805F0D28/0x805F0D2C and the guard branch at 0x8033E9C0..0x8033E9DC); a direct
-     * `static const float s_height = 10.0f;` folds into a compile-time constant in .sdata2 and
-     * drops both .sbss symbols and the guard code. Revisit when the original runtime initializer
-     * expression (e.g. a unit-conversion helper) is identified. */
-    float initHeight = 10.0f;
-    static const float s_height = initHeight;
+    static const float s_height = MetersToUnits(1.0f);
 
     int spawned = 0;
     UnkObject_800BB74C *save = UnkObject_800BB74C::Instance();
@@ -126,7 +120,7 @@ void fn_8033E9A0(const Vector3 *position, const UnkRotation3 *rotation, const Ve
                 Matrix34 matrix;
                 matrix.SetIdentity();
                 matrix.RotateY(rotation->y);
-                matrix.RotateY((60.0f * (float)i) * (g_pi / 180.0f));
+                matrix.RotateY(DegreesToRadians(60.0f * (float)i));
                 dir = matrix * dir;
                 dir *= 10.0f;
                 SpawnScatteringWeapon(pos, *rotation, dir, pWeapon[i], -1);
