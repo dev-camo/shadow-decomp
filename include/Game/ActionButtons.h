@@ -1,6 +1,7 @@
 #ifndef GAME_ACTIONBUTTONS_H
 #define GAME_ACTIONBUTTONS_H
 
+#include "Game/VehicleKind.h"
 #include "Game/WeaponKind.h"
 #include "layout_check.h"
 
@@ -40,7 +41,7 @@ class ActionButtons {
     CommandY GetCommandY() const;
     CommandB GetCommandB() const;
     CommandX GetCommandX() const;
-    void SetVehicleKind(int kind);
+    void SetVehicleKind(Vehicle::Kind::Id kind);
     void SetWeaponKind(Weapon::Kind::Id kind);
     void SetWeaponType(int type);
     void SetCommandY(CommandY command);
@@ -59,8 +60,8 @@ class ActionButtons {
     /* 0x10 */ int m_weaponType;
     /* 0x14 */ Weapon::Kind::Id m_weaponKind;
     /* The kind of the vehicle that the player drives or can get on
-     * (Vehicle::TVehicleBase::fn_801B6938), or 0. It picks the vehicle icon. */
-    /* 0x18 */ int m_vehicleKind;
+     * (Vehicle::TVehicleBase::GetKind), or Vehicle::Kind::None. It picks the vehicle icon. */
+    /* 0x18 */ Vehicle::Kind::Id m_vehicleKind;
 };
 CHECK_SIZEOF(ActionButtons, 0x1C);
 

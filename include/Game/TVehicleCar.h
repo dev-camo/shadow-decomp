@@ -3,7 +3,7 @@
 
 #include "Game/GadgetTypeInfo.h"
 #include "Game/TVehicleBase.h"
-#include "Game/VehicleTask.h"
+#include "Game/Vehicle.h"
 #include "Game/WorldIndex.h"
 #include "Game/fn_801B982C.h"
 #include "Game/fn_8040_vector_types.h"
@@ -59,7 +59,7 @@ struct UnkCarKindEntry_804CDBF0 {
 };
 CHECK_SIZEOF(Vehicle::UnkCarKindEntry_804CDBF0, 0xC);
 
-/* The four entries in g_vehicleCarKindData correspond to vehicle kinds 1 through 4. */
+/* The entries in g_vehicleCarKindData run from Kind::NormalCar through Kind::Bike. */
 struct VehicleCarKindData {
     /* The resource index of the kind's motion data (ResourceManager::GetMotionId gives
      * the car's m_motionBase). */
@@ -99,18 +99,18 @@ struct VehicleCarModels {
 CHECK_SIZEOF(Vehicle::VehicleCarModels, 0xC8);
 
 /* Vehicle::TVehicleCar (class name from RTTI, with CharInfo and Vehicle::TVehicleBase as its
- * bases): the car vehicles, vehicle kinds 1 to 4 ("Normal Car", "Open Car", "Armed Car" and
- * "Bike"). It loads the models of its kind from g_vehicleCarKindData and leaves the movement to a
- * Vehicle::TVehicleCarMove, which it creates in its constructor and keeps for its lifetime.
- * The method names marked "(name inferred)" and the member names that are not placeholders are
- * inferred.
- * Unchecked contracts: m_move holds the car move from the constructor on and is empty only when
- * its allocation failed; Update, SetPosition, GetPosition, OnCommand, fn_801B62C4 and fn_801B6254
- * use it without a check. Rows and model indices must be 0 to 2; nothing checks them. */
+ * bases): handles Kind::NormalCar through Kind::Bike. It loads the models for its kind from
+ * g_vehicleCarKindData. Its constructor creates a Vehicle::TVehicleCarMove to handle movement for
+ * the lifetime of the car. The method names marked "(name inferred)" and the member names that are
+ * not placeholders are inferred. Unchecked contracts: m_move holds the car move from the
+ * constructor on and is empty only when its allocation failed; Update, SetPosition, GetPosition,
+ * OnCommand, fn_801B62C4 and fn_801B6254 use it without a check. Rows and model indices must be 0
+ * to 2; nothing checks them. */
 class TVehicleCar : public TVehicleBase {
   public:
-    /* kind must be 1 to 4: it indexes g_vehicleCarKindData without a check. */
-    explicit TVehicleCar(int kind);
+    /* kind must be in the range Kind::NormalCar through Kind::Bike. It indexes g_vehicleCarKindData
+     * without a check. */
+    explicit TVehicleCar(Kind::Id kind);
     virtual ~TVehicleCar();
 
     /* Calls TVehicleBase's, then passes the same pointers to the car move's fn_801BABF8. Neither
@@ -132,19 +132,18 @@ class TVehicleCar : public TVehicleBase {
     /* Returns true (TVehicleBase's returns false). */
     virtual bool fn_801B6234();
 
-    /* The hooks of the car kinds' descriptors call these with their kind: they print
-     * "<descriptor name>::Initialize" or "<descriptor name>::Finalize". Initialize also sets the
-     * flag byte of the vehicle kind (fn_801B4850), requests the common resources (fn_801B98F0)
-     * and adds the kind's resources to the resource requests: its bones, its motion data, the
-     * m_model of each body model and the m_model and m_motionResource of each part, each one when
-     * it is not negative except the motion data (see VehicleCarModelData and the original bug at
-     * VehicleCarKindData::m_boneData). Finalize clears the common resources' request latch
-     * (fn_801B98E4). kind must be 1 to 4. */
-    static void Initialize(int kind);
-    static void Finalize(int kind);
+    /* The hooks of the car descriptors call these with their kind (Kind::NormalCar through
+     * Kind::Bike). They print "<descriptor name>::Initialize" or "<descriptor name>::Finalize".
+     * Initialize makes the kind available (Vehicle::SetAvailable), requests the common resources
+     * (fn_801B98F0) and requests the bones, motion data, body models and parts of this kind. It
+     * skips negative indices except for the motion data (see VehicleCarModelData and the original
+     * bug at VehicleCarKindData::m_boneData). Finalize clears the common resource request latch
+     * (fn_801B98E4). */
+    static void Initialize(Kind::Id kind);
+    static void Finalize(Kind::Id kind);
     /* Allocates a car for the vehicle kind and constructs it when the allocation succeeds (name
      * inferred). */
-    static TVehicleBase *Create(int kind);
+    static TVehicleBase *Create(Kind::Id kind);
 
     /* Releases all models (fn_801B9078), stores a random number below 5 in field_0x170, gets the
      * motion data and the bones of the kind (fn_801B90FC) and loads the body and the parts of row 0
@@ -198,15 +197,14 @@ class TVehicleCar : public TVehicleBase {
 };
 CHECK_SIZEOF(Vehicle::TVehicleCar, 0x174);
 
-/* The data of the vehicle kinds 1 to 4 (name inferred). The car move's fn_801BA618 and
- * fn_801BA6D4 read it too. */
+/* The data for Kind::NormalCar through Kind::Bike (name inferred). The car move functions
+ * fn_801BA618 and fn_801BA6D4 read it too. */
 extern const VehicleCarKindData g_vehicleCarKindData[4];
 
-/* The descriptor of a car kind's gadget type and the record of its vehicle kind, kept together
- * (placeholder name). */
+/* The gadget type descriptor and vehicle description for one car kind (name inferred). */
 struct VehicleCarKindInfo {
     /* 0x00 */ GadgetTypeInfo m_gadget;
-    /* 0x24 */ VehicleKindInfo m_vehicle;
+    /* 0x24 */ Description m_vehicle;
 };
 CHECK_SIZEOF(Vehicle::VehicleCarKindInfo, 0x2C);
 

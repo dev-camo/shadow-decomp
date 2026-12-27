@@ -28,6 +28,7 @@
 #include "Game/GameState.h"
 #include "Game/EnemyManager.h"
 #include "Game/TVehicleBase.h"
+#include "Game/Vehicle.h"
 #include "Game/VehicleTask.h"
 #include "Game/AudioManager.h"
 #include "Game/EnemyRender.h"
@@ -455,8 +456,9 @@ void BkSoldierBase::fn_8019B3A0() {
         field_0x354 = new EnemyWeapon(boost::weak_ptr<CharInfo>(fn_8017D014(this)),
                                       lbl_804C8A68[GetWeaponType()]);
     }
-    if (field_0x368.expired() && m_setData.rideAirSaucer != 0 && fn_801B4B5C(7)) {
-        Vehicle::VehicleTask *task = fn_801B48D4(7);
+    if (field_0x368.expired() && m_setData.rideAirSaucer != 0 &&
+        Vehicle::IsAvailable(Vehicle::Kind::AirSaucer)) {
+        Vehicle::VehicleTask *task = Vehicle::CreateVehicle(Vehicle::Kind::AirSaucer);
         if (task != 0) {
             task->fn_801B5D1C(m_enemy->m_set->fn_8017D788()->GetRangeWithMargin());
             task->fn_801B5D24(fn_8017C690(m_enemy), fn_8017C684(m_enemy));

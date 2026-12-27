@@ -12,6 +12,7 @@
 #include "Game/TEnemyAIState.h"
 #include "Game/EnemyRender.h"
 #include "Game/AudioManager.h"
+#include "Game/Vehicle.h"
 #include "Game/VehicleTask.h"
 #include "Game/fn_8040_vector_types.h"
 #include "layout_check.h"
@@ -160,11 +161,11 @@ void BkWingLargeAI::fn_8019CCB4() {
 }
 
 void BkWingLargeAI::CreateVehicle() {
-    int kind = 8;
+    Vehicle::Kind::Id kind = Vehicle::Kind::AirWing;
     if ((m_wing->m_setData.type >> 4) & 0xF) {
-        kind = 9;
+        kind = Vehicle::Kind::AirBolt;
     }
-    Vehicle::VehicleTask *task = fn_801B48D4(kind);
+    Vehicle::VehicleTask *task = Vehicle::CreateVehicle(kind);
     if (task != 0) {
         task->fn_801B5D24(fn_8017C690(m_enemy), fn_8017C684(m_enemy));
         task->fn_801B5CE8();

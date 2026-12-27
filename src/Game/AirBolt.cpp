@@ -10,7 +10,7 @@
 #include "Game/fn_80169BB0.h"
 #include "Game/ResourceManager.h"
 #include "Game/VehicleEffect.h"
-#include "Game/VehicleTask.h"
+#include "Game/Vehicle.h"
 #include "Game/WeaponAirBolt.h"
 #include "Game/ResourceRequest.h"
 
@@ -46,7 +46,7 @@ const char *Vehicle::BirdBase::AirBolt::s_name = "AirBolt";
 namespace Vehicle {
 namespace BirdBase {
 
-AirBolt::AirBolt(int kind) : BirdBase(kind, &s_params) {}
+AirBolt::AirBolt(Kind::Id kind) : BirdBase(kind, &s_params) {}
 
 AirBolt::~AirBolt() {
     Cleanup();
@@ -206,7 +206,7 @@ void AirBolt::ReleaseWeapon() {
 
 void AirBolt::Initialize() {
     printf("%s::Initialize\n", s_name);
-    fn_801B4850(9);
+    SetAvailable(Kind::AirBolt);
     AirBoltModel::LoadResources();
     RequestResourceByIndex(0x53, REQUEST_FILE);
     RequestResourceByIndex(0x54, REQUEST_FILE);
@@ -216,7 +216,7 @@ void AirBolt::Finalize() {
     printf("%s::Finalize\n", s_name);
 }
 
-TVehicleBase *AirBolt::Create(int kind) {
+TVehicleBase *AirBolt::Create(Kind::Id kind) {
     return new AirBolt(kind);
 }
 
@@ -239,7 +239,7 @@ GadgetTypeInfo g_airBoltGadgetTypeInfo = {
 };
 
 /* name inferred */
-Vehicle::VehicleKindInfo g_airBoltKindInfo = {
+Vehicle::Description g_airBoltDescription = {
     Vehicle::BirdBase::AirBolt::s_name,
     Vehicle::BirdBase::AirBolt::Create,
 };

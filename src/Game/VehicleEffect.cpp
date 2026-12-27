@@ -20,7 +20,7 @@ struct EffectIds {
     /* 0xC */ int destroyed;
 };
 
-/* By vehicle kind (TVehicleBase::fn_801B6938). */
+/* By vehicle kind (TVehicleBase::GetKind). */
 static const EffectIds s_effectIds[14] = {
     {{-1, -1, -1}, -1},         {{-1, 0x230, 0x237}, 0x72}, {{-1, 0x230, 0x237}, 0x72},
     {{-1, 0x230, 0x237}, 0x72}, {{-1, 0x2F3, 0x2F6}, 0x72}, {{-1, 0xD2, 0xD4}, 0x72},
@@ -93,7 +93,7 @@ void Effect::Impl::UpdateEffect() {
         m_effect.reset();
     }
 
-    int id = s_effectIds[m_vehicle->fn_801B6938()].damage[m_stage];
+    int id = s_effectIds[m_vehicle->GetKind()].damage[m_stage];
     if (id >= 0) {
         m_effect = LaunchEffectFollowingMatrix(EFFECT_LAUNCHER_COMMON, m_matrix, id,
                                                &m_vehicle->GetFrameTime()->scale);
@@ -120,7 +120,7 @@ void Effect::SetMatrix(const Matrix34 *matrix) {
 }
 
 void Effect::PlayDestroyedEffect(const Matrix34 *matrix) {
-    int id = s_effectIds[m_impl->m_vehicle->fn_801B6938()].destroyed;
+    int id = s_effectIds[m_impl->m_vehicle->GetKind()].destroyed;
     if (id >= 0) {
         LaunchEffectAtMatrix(EFFECT_LAUNCHER_COMMON, matrix, id,
                              &m_impl->m_vehicle->GetFrameTime()->scale);

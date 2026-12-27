@@ -76,8 +76,8 @@ class DriveVehicle : public Behavior {
     /* MODE_DRIVING: puts the player on its seat. */
     void UpdateSeat();
     /* Returns the player's place on the vehicle, or its present one when the vehicle does not exist
-     * any more. On an AirSaucer (vehicle kind 7) the player stays upright, and while FLAG_DRIVING
-     * is set its feet get their places too (PlayerMotion::SetIKTarget). */
+     * any more. On an AirSaucer the player stays upright, and while FLAG_DRIVING is set its feet
+     * get their places too (PlayerMotion::SetIKTarget). */
     void GetSeatTransform(Vector3 *position, UnkRotation3 *rotation);
     /* Sets FLAG_DRIVING and the status bit InVehicle and lets the vehicle know its driver
      * (fn_801B62C4) and the driver's material parameters. */

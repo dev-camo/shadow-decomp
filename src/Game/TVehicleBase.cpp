@@ -18,6 +18,7 @@
 #include "Game/CharaColliManager.h"
 #include "Game/VehicleCharaColliMove.h"
 #include "Game/VehicleEffect.h"
+#include "Game/Vehicle.h"
 #include "Game/VehicleTask.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/bind.hpp"
@@ -49,7 +50,7 @@ namespace Vehicle {
  * that sets bit 2 has to clear the time as well. */
 class VehicleBaseImpl {
   public:
-    explicit VehicleBaseImpl(int kind);
+    explicit VehicleBaseImpl(Kind::Id kind);
     ~VehicleBaseImpl();
 
     /* Release the probe at 0x18 when there is one (0x801B6CF0), and create it from the resource for
@@ -79,7 +80,7 @@ class VehicleBaseImpl {
         m_vehicle = vehicle;
     }
 
-    /* 0x00 */ int m_kind;
+    /* 0x00 */ Kind::Id m_kind;
     /* 0x04 */ float field_0x4;
     /* 0x08 */ float field_0x8;
     /* 0x0C */ TVehicleBase *m_vehicle;
@@ -94,7 +95,7 @@ CHECK_SIZEOF(Vehicle::VehicleBaseImpl, 0x2C);
  * holds this object's raw pointer, so the unit must not dispatch a command after this object is
  * destroyed (copies of m_unit included), and fn_801B6958 must have stored the vehicle before the
  * first dispatch (see OnCommand). */
-VehicleBaseImpl::VehicleBaseImpl(int kind) : m_kind(kind), field_0x4(0.0f), field_0x8(0.0f) {
+VehicleBaseImpl::VehicleBaseImpl(Kind::Id kind) : m_kind(kind), field_0x4(0.0f), field_0x8(0.0f) {
     m_unit = boost::shared_ptr<CharCommandUnit>(new CharCommandUnit);
     m_unit->m_handler = CharCommandHandler(boost::bind(&VehicleBaseImpl::OnCommand, this, _1));
 }
@@ -155,7 +156,8 @@ void VehicleBaseImpl::fn_801B6CF0() {
 
 /* The VehicleBaseImpl allocation is not checked: every function in this file that goes through
  * field_0x98 dereferences it. */
-TVehicleBase::TVehicleBase(int kind) : CharInfo(ID_VEHICLE), field_0x98(new VehicleBaseImpl(kind)) {
+TVehicleBase::TVehicleBase(Kind::Id kind)
+    : CharInfo(ID_VEHICLE), field_0x98(new VehicleBaseImpl(kind)) {
     m_category = CATEGORY_VEHICLE;
     field_0x74 = 0;
     field_0x78 = 0;
@@ -211,7 +213,7 @@ void TVehicleBase::fn_801B6944() {
     field_0x78->Finish();
 }
 
-int TVehicleBase::fn_801B6938() {
+Kind::Id TVehicleBase::GetKind() {
     return field_0x98->m_kind;
 }
 
@@ -497,7 +499,7 @@ bool TVehicleBase::fn_801B5EE4(float radius) {
  * when its allocation fails, no effect task is made. field_0x34 is left unset. */
 VehicleTask::VehicleTask(Task *parent, const boost::shared_ptr<TVehicleBase> &vehicle)
     : Task(parent), m_vehicle(vehicle), field_0x30(-1.0f) {
-    m_name = GetName(m_vehicle->fn_801B6938());
+    m_name = GetName(m_vehicle->GetKind());
     m_vehicle->field_0x78 = this;
     new Effect(this, m_vehicle);
     m_vehicle->fn_801B6958(boost::weak_ptr<TVehicleBase>(m_vehicle));
@@ -560,8 +562,8 @@ void VehicleTask::Update(float dt) {
     }
 }
 
-int VehicleTask::fn_801B5B08() {
-    return m_vehicle->fn_801B6938();
+Kind::Id VehicleTask::GetKind() {
+    return m_vehicle->GetKind();
 }
 
 bool VehicleTask::fn_801B5AD4() {

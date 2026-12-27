@@ -34,7 +34,7 @@
 #include "Game/NearZero.h"
 #include "Game/VehicleEffect.h"
 #include "Game/VehicleResource.h"
-#include "Game/VehicleTask.h"
+#include "Game/Vehicle.h"
 #include "Game/ScatteringWeapon.h"
 #include "Game/ResourceRequest.h"
 #include "boost/bind.hpp"
@@ -53,7 +53,7 @@ static const float lbl_805EF780 = MetersToUnits(1.0f);
 
 namespace Vehicle {
 
-Walker::Walker(int kind) : TVehicleBase(kind), m_cannon(0), m_model(0) {
+Walker::Walker(Kind::Id kind) : TVehicleBase(kind), m_cannon(0), m_model(0) {
     m_vehicleAttack.SetVehicle(this);
     field_0xF8.Clear();
     field_0xEC = Vector3(0.0f, 1.0f, 0.0f);
@@ -282,7 +282,7 @@ void Walker::Update(float dt) {
              * TVehicleBase). */
             static_cast<Effect *>(field_0x74)->PlayDestroyedEffect(m_model->GetFrameMatrix(0));
         }
-        if (fn_801B6938() == 6) {
+        if (GetKind() == Kind::WalkerCannon) {
             SpawnScatteringWeapon(m_position + Vector3(0.0f, 10.0f, 0.0f), m_rotation,
                                   Vector3(0.0f, 20.0f, 0.0f), Weapon::Kind::AntiAircraftRifle, -1);
         }
@@ -520,14 +520,14 @@ void Walker::fn_801AD3BC(float dt) {
     case 1:
         if (m_model->GetFlags()->Test(WalkerModel::FLAG_JUMP_LAUNCH)) {
             m_charaColli->ClearOnGround();
-            m_velocity += field_0xEC * (fn_801B6938() == 5 ? 400.0f : 200.0f);
+            m_velocity += field_0xEC * (GetKind() == Kind::Walker ? 400.0f : 200.0f);
             field_0xE0 = 2400.0f;
             m_step++;
         }
         return;
     case 2:
         if (field_0x104.Test(2)) {
-            m_acceleration += field_0xEC * (fn_801B6938() == 5 ? 500.0f : 250.0f);
+            m_acceleration += field_0xEC * (GetKind() == Kind::Walker ? 500.0f : 250.0f);
             field_0xDC += dt;
             if (field_0xDC >= 1.25f) {
                 field_0x104.Reset(2);
@@ -683,7 +683,7 @@ void Walker::fn_801ACB94() {
     }
 
     m_model = new WalkerModel(this);
-    if (fn_801B6938() == 6) {
+    if (GetKind() == Kind::WalkerCannon) {
         Matrix34 *frame = m_model->GetFrameMatrix(3);
         m_cannon = new WalkerCannonModel(this, frame);
     }
@@ -710,7 +710,7 @@ void Walker::fn_801ACAB0(float dt) {
 
 void Walker::Initialize() {
     printf("%s::Initialize\n", s_name);
-    fn_801B4850(5);
+    SetAvailable(Kind::Walker);
     WalkerModel::RequestWalkerResources();
     RequestResourceByIndex(0x2E, REQUEST_FILE);
     RequestResourceByIndex(0x2F, REQUEST_FILE);
@@ -720,13 +720,13 @@ void Walker::Finalize() {
     printf("%s::Finalize\n", s_name);
 }
 
-TVehicleBase *Walker::Create(int kind) {
+TVehicleBase *Walker::Create(Kind::Id kind) {
     return new Walker(kind);
 }
 
 void WalkerCannon::Initialize() {
     printf("%s::Initialize\n", s_name);
-    fn_801B4850(6);
+    SetAvailable(Kind::WalkerCannon);
     WalkerModel::RequestWalkerCannonResources();
     RequestResourceByIndex(0x2E, REQUEST_FILE);
     RequestResourceByIndex(0x2F, REQUEST_FILE);
@@ -736,7 +736,7 @@ void WalkerCannon::Finalize() {
     printf("%s::Finalize\n", s_name);
 }
 
-TVehicleBase *WalkerCannon::Create(int kind) {
+TVehicleBase *WalkerCannon::Create(Kind::Id kind) {
     return new Walker(kind);
 }
 
@@ -745,16 +745,15 @@ bool Walker::fn_801B6234() {
 }
 
 bool Walker::fn_801B624C() {
-    return fn_801B6938() == 6;
+    return GetKind() == Kind::WalkerCannon;
 }
 
 const char *Walker::s_name = "Walker";
 
 } // namespace Vehicle
 
-/* The descriptors of the gadget types "Walker" and "WalkerCannon" (layout in GadgetTypeInfo.h)
- * and the records of vehicle kinds 5 and 6. Their names are copied in by the static
- * initialiser. */
+/* The gadget descriptors and vehicle descriptions of Walker and WalkerCannon. The static
+ * initialiser copies in their names. */
 GadgetTypeInfo g_walkerGadgetTypeInfo = {
     Vehicle::Walker::s_name,
     Vehicle::Walker::Initialize,
@@ -769,7 +768,7 @@ GadgetTypeInfo g_walkerGadgetTypeInfo = {
     0,
 };
 
-Vehicle::VehicleKindInfo g_walkerKindInfo = {Vehicle::Walker::s_name, Vehicle::Walker::Create};
+Vehicle::Description g_walkerDescription = {Vehicle::Walker::s_name, Vehicle::Walker::Create};
 
 const char *Vehicle::WalkerCannon::s_name = "WalkerCannon";
 
@@ -787,5 +786,5 @@ GadgetTypeInfo g_walkerCannonGadgetTypeInfo = {
     0,
 };
 
-Vehicle::VehicleKindInfo g_walkerCannonKindInfo = {Vehicle::WalkerCannon::s_name,
-                                                   Vehicle::WalkerCannon::Create};
+Vehicle::Description g_walkerCannonDescription = {Vehicle::WalkerCannon::s_name,
+                                                  Vehicle::WalkerCannon::Create};

@@ -13,7 +13,7 @@
 #include "Game/ResourceManager.h"
 #include "Game/UnkWorldProbe_80021FE4.h"
 #include "Game/CharaColliManager.h"
-#include "Game/VehicleTask.h"
+#include "Game/Vehicle.h"
 #include "Game/Weapon.h"
 
 using SonicteamUSA::System::CharaColli::CharaColliAttack;
@@ -117,7 +117,7 @@ void fn_801C067C(Vehicle::TVehicleBase *vehicle, boost::shared_ptr<CharaColliBas
 
 void InitializeVehicleDataStart() {
     ClearResourceRequests();
-    fn_801B48B4();
+    Vehicle::InitializeTable();
 }
 
 void FinalizeVehicleDataStart() {}
@@ -131,5 +131,5 @@ void InitializeVehicleDataEnd() {
 
 void FinalizeVehicleDataEnd() {
     ResourceManager::Instance()->Remove(RESOURCE_VEHICLE);
-    fn_801B486C();
+    Vehicle::FinalizeTable();
 }

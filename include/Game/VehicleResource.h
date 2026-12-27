@@ -20,11 +20,10 @@ namespace Vehicle {
 class TVehicleBase;
 } // namespace Vehicle
 
-/* Helpers of the VehicleResource file that the vehicle kind table calls (placeholder names). */
 extern "C" {
-/* Returns 0 (the return type is inferred). fn_801B48B4 calls it. */
+/* Returns 0 (the return type is inferred). Vehicle::InitializeTable calls it. */
 int fn_801C0AD4(void);
-/* Empty. fn_801B486C calls it before clearing the flags of the vehicle kinds. */
+/* Empty. Vehicle::FinalizeTable calls it before clearing the flags of the vehicle kinds. */
 void fn_801C0ADC(void);
 }
 

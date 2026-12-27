@@ -13,10 +13,9 @@ namespace Vehicle {
 
 class TVehicleBase;
 
-/* Vehicle::CharaColliMove (class name from RTTI, with Task as its only base): a task that the
- * vehicle kind table's creation function (fn_801B48D4) creates for each new vehicle. It tracks the
- * moving collision surface the vehicle rides and applies its frame-to-frame transform to the
- * vehicle through a replaceable callback, like Player::CharaColliMove does for the player. */
+/* Vehicle::CreateVehicle creates this task alongside the vehicle task. It tracks the moving surface
+ * under the vehicle and applies its movement through a replaceable callback, as
+ * Player::CharaColliMove does for the player. The class name and Task base come from RTTI. */
 class CharaColliMove : public Task {
   public:
     class Impl;

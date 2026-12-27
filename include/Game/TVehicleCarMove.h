@@ -3,6 +3,7 @@
 
 #include "Game/UnkBitFlags_80014E04.h"
 #include "Game/AttackHitList.h"
+#include "Game/VehicleKind.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/shared_ptr.hpp"
 #include <dolphin/types.h>
@@ -166,15 +167,14 @@ CHECK_SIZEOF(Vehicle::UnkCarMoveSub_801BF6F0, 0x1C);
  * offsets or their functions' addresses unless noted. */
 class TVehicleCarMove {
   public:
-    /* Keeps car at 0x264 and index at 0x25C; index is the result of fn_801BA558 for the car's kind.
-     * */
+    /* Keeps car at 0x264 and the index from GetCarIndex at 0x25C. */
     TVehicleCarMove(TVehicleCar *car, int index);
     ~TVehicleCarMove();
 
-    /* Returns 0, 1, 2 and 3 for the vehicle kinds 1 to 4 and 0 for any other kind. */
-    static int fn_801BA558(int kind);
+    /* Maps the four car kinds to indices 0 through 3. Other kinds give 0 (name inferred). */
+    static int GetCarIndex(Kind::Id kind);
     /* Empty; the car kinds' first hooks call it with their kind. */
-    static void fn_801BF7C0(int kind);
+    static void fn_801BF7C0(Kind::Id kind);
 
     /* The car passes its new position and rotation here after storing them; the car move's own
      * code passes two null pointers (0x801BF568). */

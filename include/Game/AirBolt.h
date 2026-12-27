@@ -26,7 +26,7 @@ class AirBolt : public BirdBase {
      * m_weaponState in a word at 0x5AFC20, so the member stays s32). */
     enum WeaponState { WEAPON_IDLE = 0, WEAPON_LOCKING = 1, WEAPON_FIRING = 2, WEAPON_DONE = 100 };
 
-    explicit AirBolt(int kind);
+    explicit AirBolt(Kind::Id kind);
     virtual ~AirBolt();
     /* Reads the index-0 matrix of m_model (when m_model is non-null), writing its translation to
      * position and its angles for ROTATE_ORDER_ZXY (from the transformed +Y and -Z axes) to
@@ -83,13 +83,13 @@ class AirBolt : public BirdBase {
     /* Resets m_weapon when non-null. */
     void ReleaseWeapon();
 
-    /* Prints "%s::Initialize\n", registers vehicle kind 9, AirBoltModel::LoadResources, and
-     * collision resources (0x53, 0x54). */
+    /* Prints "%s::Initialize\n", makes Kind::AirBolt available and requests the model resources
+     * (AirBoltModel::LoadResources) and collision files 0x53 and 0x54. */
     static void Initialize();
     /* Prints "%s::Finalize\n". */
     static void Finalize();
     /* Allocates and returns a new AirBolt. */
-    static TVehicleBase *Create(int kind);
+    static TVehicleBase *Create(Kind::Id kind);
 
     static const char *s_name;
 

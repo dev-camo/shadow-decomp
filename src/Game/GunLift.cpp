@@ -23,7 +23,7 @@
 #include "Game/UnkResult_80051B58.h"
 #include "Game/AudioManager.h"
 #include "Game/CharaColliManager.h"
-#include "Game/VehicleTask.h"
+#include "Game/Vehicle.h"
 #include "Game/MotionControl.h"
 #include "Game/NearZero.h"
 #include "Game/ResourceRequest.h"
@@ -63,7 +63,7 @@ static Vector3 s_cameraOffset(0.0f, 13.039f, 0.3f);
 
 namespace Vehicle {
 
-GunLift::GunLift(int kind, int vehicleKind)
+GunLift::GunLift(int kind, Kind::Id vehicleKind)
     : TVehicleBase(vehicleKind), m_kind(kind), m_speeds(&s_speeds[kind]) {
     /* The base constructor has set the same category, and m_rotateOrder to 2; the original sets the
      * category again and replaces the 2 with 1. */
@@ -552,18 +552,18 @@ void GunLift::OnDamage(AttackCallbackParam &param) {
 }
 
 void GunLift::Initialize() {
-    fn_801B4850(12);
-    fn_801B4850(13);
+    SetAvailable(Kind::GunLiftExpress);
+    SetAvailable(Kind::GunLiftLocal);
     RequestResource("GUNLIFT.BIN", REQUEST_BIN);
 }
 
 void GunLift::Finalize() {}
 
-TVehicleBase *GunLift::CreateExpress(int vehicleKind) {
+TVehicleBase *GunLift::CreateExpress(Kind::Id vehicleKind) {
     return new GunLift(0, vehicleKind);
 }
 
-TVehicleBase *GunLift::CreateLocal(int vehicleKind) {
+TVehicleBase *GunLift::CreateLocal(Kind::Id vehicleKind) {
     return new GunLift(1, vehicleKind);
 }
 
@@ -577,9 +577,8 @@ bool GunLift::fn_801B624C() {
 
 } // namespace Vehicle
 
-/* The descriptor named "GunLift" has no create function: Initialize sets the flag bytes of the
- * vehicle kinds 12 and 13, whose entries in the vehicle kind table point to the two records
- * below, and adds GUNLIFT.BIN to the resource requests (RequestResource). */
+/* The "GunLift" gadget has no create function. Initialize makes both GunLiftExpress and
+ * GunLiftLocal available (Vehicle::SetAvailable) and requests GUNLIFT.BIN. */
 GadgetTypeInfo g_gunLiftGadgetTypeInfo = {"GunLift",
                                           Vehicle::GunLift::Initialize,
                                           Vehicle::GunLift::Finalize,
@@ -592,7 +591,6 @@ GadgetTypeInfo g_gunLiftGadgetTypeInfo = {"GunLift",
                                           0,
                                           0};
 
-/* The records of the vehicle kinds "GunLiftExpress" (12) and "GunLiftLocal" (13). The names are
- * copied in by the static initialiser. */
-Vehicle::VehicleKindInfo lbl_805ED118 = {s_expressName, Vehicle::GunLift::CreateExpress};
-Vehicle::VehicleKindInfo lbl_805ED120 = {s_localName, Vehicle::GunLift::CreateLocal};
+/* The static initialiser copies the names into the two gun lift descriptions. */
+Vehicle::Description g_gunLiftExpressDescription = {s_expressName, Vehicle::GunLift::CreateExpress};
+Vehicle::Description g_gunLiftLocalDescription = {s_localName, Vehicle::GunLift::CreateLocal};

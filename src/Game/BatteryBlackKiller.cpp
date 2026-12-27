@@ -24,7 +24,7 @@
 #include "Game/UnkResult_80051B58.h"
 #include "Game/AudioManager.h"
 #include "Game/CharaColliManager.h"
-#include "Game/VehicleTask.h"
+#include "Game/Vehicle.h"
 #include "Game/Weapon.h"
 #include "Game/ScatteringWeapon.h"
 #include "Game/ResourceRequest.h"
@@ -44,7 +44,7 @@ static const int s_frameIds[4] = {0x7D2, 0x7D1, 0x7D0, 0x7D3};
 
 namespace Vehicle {
 
-BatteryBlackKiller::BatteryBlackKiller(int kind)
+BatteryBlackKiller::BatteryBlackKiller(Kind::Id kind)
     : TVehicleBase(kind), m_state(0), m_shotTimer(0.0f) {
     m_category = CATEGORY_GADGET;
     m_damageTimer = 0.0f;
@@ -439,7 +439,7 @@ void BatteryBlackKiller::OnCameraUpdate(CameraUpdateEventArgs &args) {
 
 void BatteryBlackKiller::Initialize() {
     printf("%s::Initialize\n", s_name);
-    fn_801B4850(11);
+    SetAvailable(Kind::BatteryBlackKiller);
     RequestResourceByIndex(0xC4, REQUEST_BIN);
     RequestResourceByIndex(0x8, REQUEST_FILE);
 }
@@ -448,7 +448,7 @@ void BatteryBlackKiller::Finalize() {
     printf("%s::Finalize\n", s_name);
 }
 
-TVehicleBase *BatteryBlackKiller::Create(int kind) {
+TVehicleBase *BatteryBlackKiller::Create(Kind::Id kind) {
     return new BatteryBlackKiller(kind);
 }
 
@@ -482,6 +482,6 @@ GadgetTypeInfo lbl_80524920 = {
     0,
 };
 
-/* The record of vehicle kind 11. */
-Vehicle::VehicleKindInfo lbl_805E52E4 = {Vehicle::BatteryBlackKiller::s_name,
-                                         Vehicle::BatteryBlackKiller::Create};
+/* The description of Vehicle::Kind::BatteryBlackKiller. */
+Vehicle::Description g_batteryBlackKillerDescription = {Vehicle::BatteryBlackKiller::s_name,
+                                                        Vehicle::BatteryBlackKiller::Create};

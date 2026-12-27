@@ -17,6 +17,7 @@
 #include "Game/EnemyRender.h"
 #include "Game/ResourceManager.h"
 #include "Game/UnkWorldProbe_80021FE4.h"
+#include "Game/Vehicle.h"
 #include "Game/VehicleTask.h"
 #include "Game/fn_801A35AC.h"
 #include "Game/fn_801A4430.h"
@@ -329,8 +330,9 @@ void BkNinja::fn_8019B3A0() {
     }
     m_weapon =
         new EnemyWeapon(boost::weak_ptr<CharInfo>(fn_8017D014(this)), Weapon::Kind::Reflector);
-    if (m_vehicle.expired() && m_setData.appearType == APPEAR_AIR_SAUCER && fn_801B4B5C(7)) {
-        Vehicle::VehicleTask *task = fn_801B48D4(7);
+    if (m_vehicle.expired() && m_setData.appearType == APPEAR_AIR_SAUCER &&
+        Vehicle::IsAvailable(Vehicle::Kind::AirSaucer)) {
+        Vehicle::VehicleTask *task = Vehicle::CreateVehicle(Vehicle::Kind::AirSaucer);
         if (task != 0) {
             task->fn_801B5D1C(m_set->fn_8017D788()->GetRangeWithMargin());
             task->fn_801B5D24(fn_8017C690(this), fn_8017C684(this));

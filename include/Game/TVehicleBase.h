@@ -4,6 +4,7 @@
 #include "Game/CharInfo.h"
 #include "Game/CharaColliMoveArgs.h"
 #include "Game/UnkBitFlags_80014E04.h"
+#include "Game/VehicleKind.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/scoped_ptr.hpp"
 #include "boost/shared_ptr.hpp"
@@ -63,7 +64,7 @@ class TVehicleBase : public CharInfo {
   public:
     /* Passes ID_VEHICLE to CharInfo's constructor and kind to the constructor of the object at
      * 0x98, and sets the category to CATEGORY_VEHICLE and m_rotateOrder to 2. */
-    explicit TVehicleBase(int kind);
+    explicit TVehicleBase(Kind::Id kind);
     virtual ~TVehicleBase();
     /* Passes the command to the object at 0x98 (0x801B6B2C). */
     virtual void ReceiveCommand(CharCommand *command);
@@ -206,8 +207,8 @@ class TVehicleBase : public CharInfo {
      * then, unless it is marked, passes the command to fn_801DC97C of the character info at 0x80
      * when it has not expired and marks it (0x801B6860). */
     void fn_801B6860(CharCommand *command);
-    /* Returns the vehicle kind, the word at 0x0 of the object at 0x98 (0x801B6938). */
-    int fn_801B6938();
+    /* Returns the vehicle kind stored in VehicleBaseImpl (name inferred). */
+    Kind::Id GetKind();
     /* Returns a copy of m_self (name inferred). The game calls a copy that the linker kept from
      * another unit (0x800E8CD4). */
     boost::weak_ptr<TVehicleBase> GetSelf() const {

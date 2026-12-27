@@ -50,7 +50,7 @@ CHECK_SIZEOF(Vehicle::GunLiftSpeeds, 0x10);
  * spellings of the parameters are not original. */
 class GunLift : public TVehicleBase {
   public:
-    GunLift(int kind, int vehicleKind);
+    GunLift(int kind, Kind::Id vehicleKind);
     virtual ~GunLift();
 
     /* Sets up m_path at position (rotation is not used) and places the parts with
@@ -92,8 +92,8 @@ class GunLift : public TVehicleBase {
 
     /* Allocate a gun lift of kind 0 or 1 for the vehicle kind and construct it when the
      * allocation succeeds (names inferred). */
-    static TVehicleBase *CreateExpress(int vehicleKind);
-    static TVehicleBase *CreateLocal(int vehicleKind);
+    static TVehicleBase *CreateExpress(Kind::Id vehicleKind);
+    static TVehicleBase *CreateLocal(Kind::Id vehicleKind);
     /* The hooks of the descriptor named "GunLift". The North American Xbox release prints both
      * names for each of the two types (0x223400 and 0x2233C0); that they are members of this class
      * is inferred. */
