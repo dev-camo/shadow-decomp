@@ -24,12 +24,11 @@
 
 /* The units that the BLACK_BULL_0412 boss's mode unit (BlackBull0412ModeCtrlUnit, declared in
  * BlackBull0412CtrlUnit.h) creates, one for each mode (class names and bases from RTTI). As for
- * the other bosses, a unit requests the next mode by storing it in BossVarParam::field_0x14, and
- * BlackBull0412ModeCtrlUnit::CreateUnit maps it to a unit: 1 EDIT, 4 ESCAPE, 6 GET_COMBO,
- * 7 GET_ATK, 8 BELOW_HALF, 9 DEATH, 10 ATK_BREATH, 11 ATK_WAVERING, 12 ATK_CHARGE,
- * 13 ATK_CLOSERANGE, 14 START, and WAIT for any other value. The mode units' constructors are
- * inline: the copies the linker keeps are those of BlackBull0412ModeCtrlUnit.cpp, which follow
- * CreateUnit. */
+ * the other bosses, a unit requests the next mode by storing a BlackBullCtrlUnit::Mode value in
+ * BossVarParam::field_0x14, and BlackBull0412ModeCtrlUnit::CreateUnit maps it to a unit (WAIT for
+ * MODE_NONE, MODE_WAIT, MODE_CHASE, MODE_DIZZY, MODE_MOVETEST, or any other unhandled value). The
+ * mode units' constructors are inline: the copies the linker keeps are those of
+ * BlackBull0412ModeCtrlUnit.cpp, which follow CreateUnit. */
 
 /* Resets the counter that GET_COMBO and GET_ATK compare (m_comboHits) and sends the boss back to
  * its home point (m_homePosition). Update counts m_waitTimer down. */

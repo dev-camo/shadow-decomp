@@ -254,6 +254,29 @@ CHECK_SIZEOF(BlackBull0412VarParam, 0x1B8);
  * are borrowed from the caller and must remain valid for the unit's lifetime. */
 class BlackBullCtrlUnit : public virtual BossCtrlUnit {
   public:
+    /* Mode numbers stored in BossVarParam::field_0xC and field_0x14 (names inferred from the
+     * BlackBull0210ModeCtrlUnit_* and BlackBull0412ModeCtrlUnit_* RTTI class names). Both stages
+     * share one numbering: MODE_CHASE, MODE_DIZZY and MODE_MOVETEST have units only in
+     * BlackBull0210, and MODE_ATK_CHARGE only in BlackBull0412. */
+    enum Mode {
+        MODE_NONE = 0,
+        MODE_EDIT = 1,
+        MODE_WAIT = 2,
+        MODE_CHASE = 3,
+        MODE_ESCAPE = 4,
+        MODE_DIZZY = 5,
+        MODE_GET_COMBO = 6,
+        MODE_GET_ATK = 7,
+        MODE_BELOW_HALF = 8,
+        MODE_DEATH = 9,
+        MODE_ATK_BREATH = 10,
+        MODE_ATK_WAVERING = 11,
+        MODE_ATK_CHARGE = 12,
+        MODE_ATK_CLOSERANGE = 13,
+        MODE_START = 14,
+        MODE_MOVETEST = 15
+    };
+
     //! @bug The virtual base is given m_blackBullParam before it is set. The read never happens:
     //! BlackBullCtrlUnit is abstract, so the most derived unit always constructs BossCtrlUnit
     //! itself.

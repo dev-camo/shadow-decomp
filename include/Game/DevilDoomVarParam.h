@@ -323,7 +323,8 @@ struct DevilDoomVarParam : public BossVarParam {
     /* One-shot flags from ATK_PSYCHO_THROW to PsychoObjectControl to spin up and launch objects. */
     /* 0x197 */ u8 m_psychoSelectRequest;
     /* 0x198 */ u8 m_psychoThrowRequest;
-    /* Set by ATK_PSYCHO_PREPARE before CHAOS_CONTROL so CHAOS_CONTROL returns to mode 7. */
+    /* Set by ATK_PSYCHO_PREPARE before CHAOS_CONTROL so CHAOS_CONTROL returns to
+     * MODE_ATK_PSYCHO_PREPARE. */
     /* 0x199 */ u8 m_warpForPsycho;
     /* While 0, WingControl::Update zeroes m_openTimers for wings with remaining health. */
     /* 0x19A */ u8 m_wingsEnabled;

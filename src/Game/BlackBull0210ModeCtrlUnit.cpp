@@ -35,7 +35,7 @@ BlackBull0210ModeCtrlUnit_MOVETEST::~BlackBull0210ModeCtrlUnit_MOVETEST() {}
 bool BlackBull0210ModeCtrlUnit_MOVETEST::Update(float arg) {
     m_blackBull0210Param->m_goalPosition = m_blackBull0210Param->m_targetPosition;
     m_blackBull0210Param->m_goalPosition.y = m_blackBull0210Param->m_homePosition.y;
-    m_blackBull0210Param->field_0x14 = 2; /* mode 2: WAIT */
+    m_blackBull0210Param->field_0x14 = BlackBullCtrlUnit::MODE_WAIT;
     return false;
 }
 
@@ -53,7 +53,7 @@ bool BlackBull0210ModeCtrlUnit_START::Update(float arg) {
         m_blackBull0210Param->m_motionAttribute = 0;
     }
     if (stMtnControlWorkFlag(m_blackBull0210Param->field_0x3C, 0, 3, ST_MTN_FLAG_CTRL_READ) != 0) {
-        m_blackBull0210Param->field_0x14 = 2; /* mode 2: WAIT */
+        m_blackBull0210Param->field_0x14 = BlackBullCtrlUnit::MODE_WAIT;
         m_blackBull0210Param->m_skipWaitDelay = 1;
     }
     return false;
@@ -81,7 +81,7 @@ bool BlackBull0210ModeCtrlUnit_ATK_CLOSERANGE::Update(float arg) {
         m_blackBull0210Param->m_motionAttribute = 0;
     }
     if (stMtnControlWorkFlag(m_blackBull0210Param->field_0x3C, 0, 3, ST_MTN_FLAG_CTRL_READ) != 0) {
-        m_blackBull0210Param->field_0x14 = 2; /* mode 2: WAIT */
+        m_blackBull0210Param->field_0x14 = BlackBullCtrlUnit::MODE_WAIT;
     }
     return false;
 }
@@ -127,7 +127,7 @@ bool BlackBull0210ModeCtrlUnit_ATK_WAVERING::Update(float arg) {
         }
     }
     if (stMtnControlWorkFlag(m_blackBull0210Param->field_0x3C, 0, 3, ST_MTN_FLAG_CTRL_READ) != 0) {
-        m_blackBull0210Param->field_0x14 = 2; /* mode 2: WAIT */
+        m_blackBull0210Param->field_0x14 = BlackBullCtrlUnit::MODE_WAIT;
     }
     return false;
 }
@@ -154,7 +154,7 @@ bool BlackBull0210ModeCtrlUnit_ATK_BREATH::Update(float arg) {
         m_blackBull0210Param->m_motionAttribute = 0;
     }
     if (stMtnControlWorkFlag(m_blackBull0210Param->field_0x3C, 0, 3, ST_MTN_FLAG_CTRL_READ) != 0) {
-        m_blackBull0210Param->field_0x14 = 2; /* mode 2: WAIT */
+        m_blackBull0210Param->field_0x14 = BlackBullCtrlUnit::MODE_WAIT;
     }
     return false;
 }
@@ -221,7 +221,7 @@ bool BlackBull0210ModeCtrlUnit_BELOW_HALF::Update(float arg) {
         current = stMtnGetMotionId(m_blackBull0210Param->field_0x3C, 0);
         if (motionId == current && stMtnControlWorkFlag(m_blackBull0210Param->field_0x3C, 0, 6,
                                                         ST_MTN_FLAG_CTRL_READ) != 0) {
-            m_blackBull0210Param->field_0x14 = 4; /* mode 4: ESCAPE */
+            m_blackBull0210Param->field_0x14 = BlackBullCtrlUnit::MODE_ESCAPE;
         }
     }
     return false;
@@ -267,9 +267,9 @@ bool BlackBull0210ModeCtrlUnit_GET_ATK::Update(float arg) {
     if (stMtnControlWorkFlag(m_blackBull0210Param->field_0x3C, 0, 3, ST_MTN_FLAG_CTRL_READ) != 0) {
         stMtnAbortBlend(m_blackBull0210Param->field_0x3C, 0);
         if (m_blackBull0210Param->m_comboHits >= m_blackBull0210Param->m_params.maxComboHits) {
-            m_blackBull0210Param->field_0x14 = 5; /* mode 5: DIZZY */
+            m_blackBull0210Param->field_0x14 = BlackBullCtrlUnit::MODE_DIZZY;
         } else {
-            m_blackBull0210Param->field_0x14 = 6; /* mode 6: GET_COMBO */
+            m_blackBull0210Param->field_0x14 = BlackBullCtrlUnit::MODE_GET_COMBO;
         }
     } else {
         MotionRange range;
@@ -291,18 +291,18 @@ bool BlackBull0210ModeCtrlUnit_GET_COMBO::Update(float arg) {
     if (m_blackBull0210Param->m_comboDamage > m_blackBull0210Param->m_params.maxComboDamage) {
         m_blackBull0210Param->field_0x18 = 1;
         m_blackBull0210Param->m_comboHits = 0;
-        m_blackBull0210Param->field_0x14 = 4; /* mode 4: ESCAPE */
+        m_blackBull0210Param->field_0x14 = BlackBullCtrlUnit::MODE_ESCAPE;
         return false;
     }
     if (m_blackBull0210Param->m_comboHits >= m_blackBull0210Param->m_params.maxComboHits) {
         m_blackBull0210Param->field_0x18 = 1;
         m_blackBull0210Param->m_comboHits = 0;
-        m_blackBull0210Param->field_0x14 = 4; /* mode 4: ESCAPE */
+        m_blackBull0210Param->field_0x14 = BlackBullCtrlUnit::MODE_ESCAPE;
         return false;
     }
     if (m_blackBull0210Param->m_playerOnGround) {
         m_blackBull0210Param->m_comboHits = 0;
-        m_blackBull0210Param->field_0x14 = 4; /* mode 4: ESCAPE */
+        m_blackBull0210Param->field_0x14 = BlackBullCtrlUnit::MODE_ESCAPE;
     }
     return false;
 }
@@ -318,7 +318,7 @@ bool BlackBull0210ModeCtrlUnit_DIZZY::Update(float arg) {
         m_blackBull0210Param->field_0x18 = 1;
         m_blackBull0210Param->m_comboHits = 0;
         m_blackBull0210Param->m_dizzyActive = 0;
-        m_blackBull0210Param->field_0x14 = 4; /* mode 4: ESCAPE */
+        m_blackBull0210Param->field_0x14 = BlackBullCtrlUnit::MODE_ESCAPE;
     }
     return false;
 }
@@ -334,7 +334,7 @@ bool BlackBull0210ModeCtrlUnit_ESCAPE::Update(float arg) {
     m_blackBull0210Param->m_comboDamage = 0.0f;
     m_blackBull0210Param->m_weaponDamage = 0.0f;
     if (m_blackBull0210Param->m_goalDistance < m_blackBull0210Param->m_params.arrivalDistance) {
-        m_blackBull0210Param->field_0x14 = 2; /* mode 2: WAIT */
+        m_blackBull0210Param->field_0x14 = BlackBullCtrlUnit::MODE_WAIT;
         m_blackBull0210Param->m_skipWaitDelay = 1;
     }
     return false;
@@ -346,7 +346,7 @@ BlackBull0210ModeCtrlUnit_CHASE::~BlackBull0210ModeCtrlUnit_CHASE() {}
  * m_params.arrivalDistance. */
 bool BlackBull0210ModeCtrlUnit_CHASE::Update(float arg) {
     if (m_blackBull0210Param->m_goalDistance < m_blackBull0210Param->m_params.arrivalDistance) {
-        m_blackBull0210Param->field_0x14 = 2; /* mode 2: WAIT */
+        m_blackBull0210Param->field_0x14 = BlackBullCtrlUnit::MODE_WAIT;
         m_blackBull0210Param->m_skipWaitDelay = 1;
     }
     return false;
@@ -381,7 +381,7 @@ bool BlackBull0210ModeCtrlUnit_WAIT::Update(float arg) {
 
     if (m_blackBull0210Param->m_comboDamage > m_blackBull0210Param->m_params.maxComboDamage ||
         m_blackBull0210Param->m_weaponDamage > 0.0f) {
-        m_blackBull0210Param->field_0x14 = 4; /* mode 4: ESCAPE */
+        m_blackBull0210Param->field_0x14 = BlackBullCtrlUnit::MODE_ESCAPE;
         return false;
     }
     if (!m_blackBull0210Param->m_playerOnGround) {
@@ -389,17 +389,17 @@ bool BlackBull0210ModeCtrlUnit_WAIT::Update(float arg) {
     }
     if (m_blackBull0210Param->m_targetDistance <
         m_blackBull0210Param->m_params.closeRangeDistance) {
-        m_blackBull0210Param->field_0x14 = 13; /* mode 13: ATK_CLOSERANGE */
+        m_blackBull0210Param->field_0x14 = BlackBullCtrlUnit::MODE_ATK_CLOSERANGE;
         return false;
     }
     if (m_blackBull0210Param->field_0x24 / m_blackBull0210Param->field_0x8 <= 0.5f) {
         if (std::fabs(turn) > 0.5f * g_pi) {
-            m_blackBull0210Param->field_0x14 = 3; /* mode 3: CHASE */
+            m_blackBull0210Param->field_0x14 = BlackBullCtrlUnit::MODE_CHASE;
             return false;
         }
     } else {
         if (std::fabs(turn) > 0.25f * g_pi) {
-            m_blackBull0210Param->field_0x14 = 3; /* mode 3: CHASE */
+            m_blackBull0210Param->field_0x14 = BlackBullCtrlUnit::MODE_CHASE;
             return false;
         }
     }
@@ -426,44 +426,44 @@ bool BlackBull0210ModeCtrlUnit_WAIT::Update(float arg) {
         return false;
     }
     if (m_blackBull0210Param->field_0x24 / m_blackBull0210Param->field_0x8 <= 0.5f) {
-        m_blackBull0210Param->field_0x14 = 11; /* mode 11: ATK_WAVERING */
+        m_blackBull0210Param->field_0x14 = BlackBullCtrlUnit::MODE_ATK_WAVERING;
     } else {
-        m_blackBull0210Param->field_0x14 = 10; /* mode 10: ATK_BREATH */
+        m_blackBull0210Param->field_0x14 = BlackBullCtrlUnit::MODE_ATK_BREATH;
     }
     return false;
 }
 
-/* Modes 1, 3 to 11 and 13 to 15 select a unit; any other value, including 0, 2 and 12, gives
- * WAIT. */
+/* Modes 1, 3 to 11 and 13 to 15 select a unit; any other value, including MODE_NONE, MODE_WAIT
+ * and MODE_ATK_CHARGE, gives WAIT. */
 BossCtrlUnit *BlackBull0210ModeCtrlUnit::CreateUnit(int mode) {
     switch (mode) {
     default:
         return new BlackBull0210ModeCtrlUnit_WAIT(m_blackBull0210Param);
-    case 1:
+    case MODE_EDIT:
         return new BlackBull0210ModeCtrlUnit_EDIT(m_blackBull0210Param);
-    case 3:
+    case MODE_CHASE:
         return new BlackBull0210ModeCtrlUnit_CHASE(m_blackBull0210Param);
-    case 4:
+    case MODE_ESCAPE:
         return new BlackBull0210ModeCtrlUnit_ESCAPE(m_blackBull0210Param);
-    case 5:
+    case MODE_DIZZY:
         return new BlackBull0210ModeCtrlUnit_DIZZY(m_blackBull0210Param);
-    case 6:
+    case MODE_GET_COMBO:
         return new BlackBull0210ModeCtrlUnit_GET_COMBO(m_blackBull0210Param);
-    case 7:
+    case MODE_GET_ATK:
         return new BlackBull0210ModeCtrlUnit_GET_ATK(m_blackBull0210Param);
-    case 8:
+    case MODE_BELOW_HALF:
         return new BlackBull0210ModeCtrlUnit_BELOW_HALF(m_blackBull0210Param);
-    case 9:
+    case MODE_DEATH:
         return new BlackBull0210ModeCtrlUnit_DEATH(m_blackBull0210Param);
-    case 10:
+    case MODE_ATK_BREATH:
         return new BlackBull0210ModeCtrlUnit_ATK_BREATH(m_blackBull0210Param);
-    case 11:
+    case MODE_ATK_WAVERING:
         return new BlackBull0210ModeCtrlUnit_ATK_WAVERING(m_blackBull0210Param);
-    case 13:
+    case MODE_ATK_CLOSERANGE:
         return new BlackBull0210ModeCtrlUnit_ATK_CLOSERANGE(m_blackBull0210Param);
-    case 14:
+    case MODE_START:
         return new BlackBull0210ModeCtrlUnit_START(m_blackBull0210Param);
-    case 15:
+    case MODE_MOVETEST:
         return new BlackBull0210ModeCtrlUnit_MOVETEST(m_blackBull0210Param);
     }
 }

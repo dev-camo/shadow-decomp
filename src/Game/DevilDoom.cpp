@@ -124,9 +124,9 @@ void DevilDoom::Init() {
     m_varParam.AddCtrlUnit(new DevilDoomCtrlUnit_AdjustTarget(&m_varParam));
 
     if (field_0x31) {
-        m_varParam.field_0x14 = 2; /* mode 2: WAIT */
+        m_varParam.field_0x14 = DevilDoomModeCtrlUnit::MODE_WAIT;
     } else {
-        m_varParam.field_0x14 = 12; /* mode 12: START */
+        m_varParam.field_0x14 = DevilDoomModeCtrlUnit::MODE_START;
     }
 }
 

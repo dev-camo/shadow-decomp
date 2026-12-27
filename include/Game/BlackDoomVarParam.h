@@ -69,7 +69,7 @@ struct UnkBlackDoomParams_802835B8 {
     /* 0x18 */ float hitInvincibleTime;
     /* Hero gauge points added per unit of damage taken in AttackCallback::OnDamage. */
     /* 0x1C */ s32 heroGaugePerDamage;
-    /* Hit count (m_comboHits) at or above which GET_COMBO retreats to mode 2. */
+    /* Hit count (m_comboHits) at or above which GET_COMBO retreats to MODE_WAIT. */
     /* 0x20 */ s32 maxComboHits;
     /* Horizontal distance below which FixLookCharCamera disables itself when m_playerPosition is
      * below Black Doom. */

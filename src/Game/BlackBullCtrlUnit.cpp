@@ -205,16 +205,16 @@ void BlackBullCtrlUnit_AttackCallbackEye::OnDamage(AttackCallbackParam &param) {
         m_blackBullParam->AddCtrlUnit(new BlackBullCtrlUnit_KnockOff(m_blackBullParam, &push));
     }
     if (health <= 0.0f) {
-        m_blackBullParam->field_0x14 = 9;
+        m_blackBullParam->field_0x14 = BlackBullCtrlUnit::MODE_DEATH;
         return;
     }
     if (previousHealth / m_blackBullParam->field_0x8 > 0.5f &&
         health / m_blackBullParam->field_0x8 <= 0.5f) {
-        m_blackBullParam->field_0x14 = 8;
+        m_blackBullParam->field_0x14 = BlackBullCtrlUnit::MODE_BELOW_HALF;
         return;
     }
     if (attack->m_kindFlags & ATTACK_KIND_HOMING_ATTACK) {
-        m_blackBullParam->field_0x14 = 7;
+        m_blackBullParam->field_0x14 = BlackBullCtrlUnit::MODE_GET_ATK;
         return;
     }
 }

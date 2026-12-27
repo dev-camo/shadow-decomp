@@ -179,16 +179,16 @@ void BlackDoomCtrlUnit_AttackCallback::OnDamage(AttackCallbackParam &param) {
 
     boost::shared_ptr<CharaColliAttack> attack = param.m_attacker.lock();
     if (health <= 0.0f) {
-        m_blackDoomParam->field_0x14 = 0xB;
+        m_blackDoomParam->field_0x14 = BlackDoomCtrlUnit::MODE_DEATH;
         return;
     }
     if (previousHealth / m_blackDoomParam->field_0x8 >= 0.5f &&
         health / m_blackDoomParam->field_0x8 < 0.5f) {
-        m_blackDoomParam->field_0x14 = 0xA;
+        m_blackDoomParam->field_0x14 = BlackDoomCtrlUnit::MODE_BELOW_HALF;
         return;
     }
     if (attack->m_kindFlags & ATTACK_KIND_HOMING_ATTACK) {
-        m_blackDoomParam->field_0x14 = 4;
+        m_blackDoomParam->field_0x14 = BlackDoomCtrlUnit::MODE_GET_ATK;
         return;
     }
 }

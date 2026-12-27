@@ -187,8 +187,8 @@ DevilDoomCtrlUnit_AttackCallback::DevilDoomCtrlUnit_AttackCallback(DevilDoomVarP
 }
 
 /* A hit on an eye: ATTACK_RESULT_BLOCKED while field_0x19 is set, otherwise ATTACK_RESULT_DAMAGED
- * with the damage effect, and the boss's health drops by the damage. Then mode 0xE at no health,
- * 0xD when the health falls below half, otherwise 3 (behaviour inferred). */
+ * with the damage effect, and the boss's health drops by the damage. Then MODE_DEATH at no health,
+ * MODE_BELOW_HALF when the health falls below half, otherwise MODE_GET_ATK (behaviour inferred). */
 void DevilDoomCtrlUnit_AttackCallbackEye::OnDamage(AttackCallbackParam &param) {
     if (m_devilDoomParam->field_0x19) {
         param.m_result = ATTACK_RESULT_BLOCKED;
@@ -213,15 +213,15 @@ void DevilDoomCtrlUnit_AttackCallbackEye::OnDamage(AttackCallbackParam &param) {
                                   param.m_damage);
 
     if (health <= 0.0f) {
-        m_devilDoomParam->field_0x14 = 0xE;
+        m_devilDoomParam->field_0x14 = DevilDoomModeCtrlUnit::MODE_DEATH;
         return;
     }
     if (previousHealth / m_devilDoomParam->field_0x8 >= 0.5f &&
         health / m_devilDoomParam->field_0x8 < 0.5f) {
-        m_devilDoomParam->field_0x14 = 0xD;
+        m_devilDoomParam->field_0x14 = DevilDoomModeCtrlUnit::MODE_BELOW_HALF;
         return;
     }
-    m_devilDoomParam->field_0x14 = 3;
+    m_devilDoomParam->field_0x14 = DevilDoomModeCtrlUnit::MODE_GET_ATK;
 }
 
 /* Hits on an eye count only while that eye is open (m_eyeOpen); else ATTACK_RESULT_BLOCKED. */
@@ -463,8 +463,9 @@ DevilDoomCtrlUnit_CheckInterrupt::DevilDoomCtrlUnit_CheckInterrupt(DevilDoomVarP
 
 DevilDoomCtrlUnit_CheckInterrupt::~DevilDoomCtrlUnit_CheckInterrupt() {}
 
-/* Requests mode 5 when m_targetDistance leaves chaosControlMinDistance..chaosControlMaxDistance,
- * unless the check is off, time is slowed, or mode 5 is already running (behaviour inferred). */
+/* Requests MODE_CHAOS_CONTROL when m_targetDistance leaves
+ * chaosControlMinDistance..chaosControlMaxDistance, unless the check is off, time is slowed, or
+ * MODE_CHAOS_CONTROL is already running (behaviour inferred). */
 bool DevilDoomCtrlUnit_CheckInterrupt::Update(float arg) {
     if (!m_devilDoomParam->field_0x1A) {
         return false;
@@ -472,15 +473,15 @@ bool DevilDoomCtrlUnit_CheckInterrupt::Update(float arg) {
     if (g_gameState.currentStage.IsTimeSlowed()) {
         return false;
     }
-    if (m_devilDoomParam->field_0xC == 5) {
+    if (m_devilDoomParam->field_0xC == DevilDoomModeCtrlUnit::MODE_CHAOS_CONTROL) {
         return false;
     }
     if (m_devilDoomParam->m_targetDistance < m_devilDoomParam->m_params.chaosControlMinDistance) {
-        m_devilDoomParam->field_0x14 = 5;
+        m_devilDoomParam->field_0x14 = DevilDoomModeCtrlUnit::MODE_CHAOS_CONTROL;
         return false;
     }
     if (m_devilDoomParam->m_targetDistance > m_devilDoomParam->m_params.chaosControlMaxDistance) {
-        m_devilDoomParam->field_0x14 = 5;
+        m_devilDoomParam->field_0x14 = DevilDoomModeCtrlUnit::MODE_CHAOS_CONTROL;
         return false;
     }
     return false;

@@ -16,11 +16,11 @@
 #include "layout_check.h"
 
 /* The units that DevilDoomModeCtrlUnit (DevilDoomCtrlUnit.h) creates, one for each mode of the
- * DEVIL_DOOM boss (class names and bases from RTTI). The units request the next mode by storing it
- * in BossVarParam::field_0x14, which BossModeCtrlUnit::Update moves to field_0xC and passes to
- * CreateUnit (see BossVarParam; the word "mode" is inferred from the class names). The mode units'
- * constructors are inline: the copies the linker keeps are those of DevilDoomModeCtrlUnit.cpp,
- * which follow CreateUnit. Each unit uses the variables through
+ * DEVIL_DOOM boss (class names and bases from RTTI). The units request the next mode by storing a
+ * DevilDoomModeCtrlUnit::Mode value in BossVarParam::field_0x14, which BossModeCtrlUnit::Update
+ * moves to field_0xC and passes to CreateUnit (see BossVarParam; the word "mode" is inferred from
+ * the class names). The mode units' constructors are inline: the copies the linker keeps are those
+ * of DevilDoomModeCtrlUnit.cpp, which follow CreateUnit. Each unit uses the variables through
  * DevilDoomCtrlUnit::m_devilDoomParam; the parameter types are inferred from the boss task, which
  * passes its DevilDoomVarParam. The motions are numbered from the base id at
  * BossVarParam::field_0x44: a unit passes that word plus the motion's number as a 16-bit motion id.
@@ -166,7 +166,8 @@ class DevilDoomModeCtrlUnit_CHAOS_CONTROL : public DevilDoomCtrlUnit {
      * inferred). */
     /* 0x0C */ float m_timer;
     /* Copied from m_devilDoomParam->m_warpForPsycho at construction (then cleared there). Once
-     * m_timer exceeds m_params.chaosControlDelay, Update requests mode 7 when set, else mode 2. */
+     * m_timer exceeds m_params.chaosControlDelay, Update requests MODE_ATK_PSYCHO_PREPARE when
+     * set, else MODE_WAIT. */
     /* 0x10 */ u8 m_warpForPsycho;
 };
 CHECK_SIZEOF(DevilDoomModeCtrlUnit_CHAOS_CONTROL, 0x24);
@@ -200,14 +201,14 @@ CHECK_SIZEOF(DevilDoomModeCtrlUnit_ATK_FIRE, 0x20);
 
 class DevilDoomModeCtrlUnit_ATK_PSYCHO_PREPARE : public DevilDoomCtrlUnit {
   public:
-    /* When m_targetDistance is below m_params.psychoOrbitMaxRadius it only requests mode 5 and sets
-     * m_warpForPsycho; otherwise it sets m_lastAttackType, m_attackPhase and m_psychoTimer and
-     * blends to motion 5. */
+    /* When m_targetDistance is below m_params.psychoOrbitMaxRadius it only requests
+     * MODE_CHAOS_CONTROL and sets m_warpForPsycho; otherwise it sets m_lastAttackType,
+     * m_attackPhase and m_psychoTimer and blends to motion 5. */
     DevilDoomModeCtrlUnit_ATK_PSYCHO_PREPARE(DevilDoomVarParam *param)
         : BossCtrlUnit(param), DevilDoomCtrlUnit(param) {
         m_timer = 0.0f;
         if (m_devilDoomParam->m_targetDistance < m_devilDoomParam->m_params.psychoOrbitMaxRadius) {
-            m_devilDoomParam->field_0x14 = 5; /* mode 5: CHAOS_CONTROL */
+            m_devilDoomParam->field_0x14 = DevilDoomModeCtrlUnit::MODE_CHAOS_CONTROL;
             m_devilDoomParam->m_warpForPsycho = 1;
             return;
         }

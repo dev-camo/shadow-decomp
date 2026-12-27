@@ -29,6 +29,24 @@ class MotionBinding;
  * unit the boss creates constructs the virtual base itself, so that path is never taken. */
 class BlackDoomCtrlUnit : public virtual BossCtrlUnit {
   public:
+    /* Mode numbers stored in BossVarParam::field_0xC and field_0x14 (names inferred from the
+     * BlackDoomModeCtrlUnit_* RTTI class names). */
+    enum Mode {
+        MODE_NONE = 0,
+        MODE_EDIT = 1,
+        MODE_WAIT = 2,
+        MODE_GET_COMBO = 3,
+        MODE_GET_ATK = 4,
+        MODE_ATK_READY = 5,
+        MODE_ATK_DISK = 6,
+        MODE_ATK_METEOR = 7,
+        MODE_ATK_BOOMERANG = 8,
+        MODE_START = 9,
+        MODE_BELOW_HALF = 10,
+        MODE_DEATH = 11,
+        MODE_MOVETEST = 12
+    };
+
     BlackDoomCtrlUnit(BlackDoomVarParam *param);
     virtual ~BlackDoomCtrlUnit();
 
