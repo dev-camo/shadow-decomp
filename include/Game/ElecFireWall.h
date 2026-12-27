@@ -69,14 +69,24 @@ class ElecFireWall : public Gadget {
     void OnHitBefore(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     void OnHitAfter(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
 
+    /* The values of m_state (names inferred). */
+    enum State {
+        STATE_WAITING = 0,
+        STATE_RISING = 1,
+        STATE_SETTLING = 2,
+        STATE_AT_REST = 3,
+        STATE_BREAKING = 4
+    };
+
     static const char *s_name;
 
     /* 0x30 */ ElecFireWallParams m_params;
     /* 0x44 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
     /* 0x4C */ GadgetModelInfo *m_model;
-    /* The state (inferred from the update): 0 waiting for a character info in range, 1 rising,
-     * 2 settling with Integrate, 3 at rest, 4 breaking up (set by OnHitBefore). */
-    /* 0x50 */ s32 m_state;
+    /* The state (inferred from the update): STATE_WAITING waits for a character info in range,
+     * STATE_RISING rises, STATE_SETTLING settles with Integrate, STATE_AT_REST is at rest and
+     * STATE_BREAKING breaks up (set by OnHitBefore). */
+    /* 0x50 */ State m_state;
     /* Offset above the position, set from m_params.initialY: the constructor caps it at -100
      * times the y scale, ResetFromOwner does not. */
     /* 0x54 */ float m_height;

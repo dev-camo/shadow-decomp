@@ -58,7 +58,7 @@ ElecBarrier::ElecBarrier(Task *parent, SetAdapter *owner) : Gadget(parent, owner
         return;
     }
 
-    m_state = 0;
+    m_state = STATE_WAITING;
     UpdateModelMatrix();
 }
 
@@ -75,14 +75,14 @@ void ElecBarrier::UpdateBody(float dt) {
     }
 
     switch (m_state) {
-    case 0:
+    case STATE_WAITING:
         if (SwitchManager::Instance()->GetState(m_comId) == 1) {
-            m_state = 1;
+            m_state = STATE_FADING;
             m_timer = 0.0f;
             AudioManager::Instance()->Play(0x7242, 0, 0);
         }
         break;
-    case 1: {
+    case STATE_FADING: {
         m_timer += dt;
         if (m_timer > 1.0f) {
             Deactivate();
@@ -110,7 +110,7 @@ void ElecBarrier::UpdateBody(float dt) {
 
 void ElecBarrier::ResetFromOwner(SetAdapter *owner) {
     ReadOwner(owner);
-    m_state = 0;
+    m_state = STATE_WAITING;
     UpdateModelMatrix();
     if (m_model != 0) {
         m_model->UpdateMotion();

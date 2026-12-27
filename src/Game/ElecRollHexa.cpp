@@ -38,7 +38,7 @@ ElecRollHexa::ElecRollHexa(Task *parent, SetAdapter *owner) : Gadget(parent, own
     m_heightOffset = 0.0f;
 #endif
     UpdateModelMatrix();
-    m_state = 0;
+    m_state = STATE_IDLE;
     m_timer = 0.0f;
 }
 
@@ -54,10 +54,10 @@ void ElecRollHexa::UpdateBody(float dt) {
         m_model->Update(dt);
     }
     switch (m_state) {
-    case 0:
+    case STATE_IDLE:
         UpdateMotion();
         break;
-    case 1:
+    case STATE_BREAKING:
         ShowBreakEffect();
         Deactivate();
         Finish();
@@ -101,7 +101,7 @@ void ElecRollHexa::UpdateMotion() {
 
 void ElecRollHexa::OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &param) {
     param.m_result = ATTACK_RESULT_DESTROYED;
-    m_state = 1;
+    m_state = STATE_BREAKING;
 }
 
 void ElecRollHexa::ShowBreakEffect() {

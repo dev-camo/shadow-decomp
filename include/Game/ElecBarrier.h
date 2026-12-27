@@ -27,6 +27,9 @@ class ElecBarrier : public Gadget {
     /* Places the model at the character info's position and rotation (name inferred). */
     void UpdateModelMatrix();
 
+    /* The values of m_state (names inferred). */
+    enum State { STATE_WAITING = 0, STATE_FADING = 1 };
+
     static const char *s_name;
 
     /* 0x30 */ s32 m_barrierType; /* the parameter "BarrierType" (0-2) */
@@ -34,9 +37,9 @@ class ElecBarrier : public Gadget {
     /* 0x3C */ GadgetModelInfo *m_model;
     /* 0x40 */ u8 m_comId;      /* the owner's com id (SetAdapter::GetComId) */
     /* 0x44 */ s32 m_modelType; /* the barrier type the model was set up for (inferred) */
-    /* State 0 waits for the com id's state to become 1, state 1 fades the barrier out
+    /* STATE_WAITING waits for the com id's state to become 1, STATE_FADING fades the barrier out
      * (inferred). */
-    /* 0x48 */ s32 m_state;
+    /* 0x48 */ State m_state;
     /* 0x4C */ float m_timer;
 };
 CHECK_SIZEOF(ElecBarrier, 0x50);

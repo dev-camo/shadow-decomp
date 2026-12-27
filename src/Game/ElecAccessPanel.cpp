@@ -65,9 +65,10 @@ ElecAccessPanel::ElecAccessPanel(Task *parent, SetAdapter *owner) : Gadget(paren
         ElecAccessPanelData *data = new ElecAccessPanelData;
 
         owner->SetState(data);
-        data->m_state = 0;
-        m_state = 0;
-    } else if (dynamic_cast<ElecAccessPanelData *>(m_owner->m_adapterState)->m_state == 3) {
+        data->m_state = STATE_WAITING;
+        m_state = STATE_WAITING;
+    } else if (dynamic_cast<ElecAccessPanelData *>(m_owner->m_adapterState)->m_state ==
+               STATE_ACTIVE) {
         const u8 comId = m_comId;
 
         SwitchManager::Instance()->SetState(comId, 1);
@@ -83,15 +84,15 @@ ElecAccessPanel::ElecAccessPanel(Task *parent, SetAdapter *owner) : Gadget(paren
     ElecAccessPanelData *data = dynamic_cast<ElecAccessPanelData *>(m_owner->m_adapterState);
 
     if (SwitchManager::Instance()->GetState(m_comId) != 1) {
-        m_state = 0;
-        data->m_state = 0;
+        m_state = STATE_WAITING;
+        data->m_state = STATE_WAITING;
         m_model->ForAllParts(SetPartVisibility, 0);
         m_model->EnableCollisionSetting("col", boost::weak_ptr<CharInfo>(m_charInfo));
         m_model->m_collisionCallback =
             ColliDetectCallback(boost::bind(&ElecAccessPanel::OnCollision, this, _1));
     } else {
-        m_state = 3;
-        data->m_state = 3;
+        m_state = STATE_ACTIVE;
+        data->m_state = STATE_ACTIVE;
 
         MaterialState *material = m_model->GetMaterialState("mat");
 
@@ -113,13 +114,13 @@ void ElecAccessPanel::UpdateBody(float dt) {
     }
 
     switch (m_state) {
-    case 0:
+    case STATE_WAITING:
         break;
-    case 1:
+    case STATE_ACTIVATING:
         m_model->DisableAllCollisionSettings();
-        m_state = 2;
+        m_state = STATE_FADING;
         break;
-    case 2:
+    case STATE_FADING:
         m_timer += dt;
         if (m_timer >= 0.5f) {
             m_timer = 0.5f;
@@ -141,12 +142,12 @@ void ElecAccessPanel::UpdateBody(float dt) {
                 }
             }
             m_missionTarget.reset();
-            m_state = 3;
+            m_state = STATE_ACTIVE;
         }
         InterpolateMaterialColor(m_model->GetMaterialState("mat"), m_timer, 0.0f, 0.5f,
                                  s_fadeColorStart, s_fadeColorEnd);
         break;
-    case 3:
+    case STATE_ACTIVE:
         AudioManager::Instance()->Play(0x7249, &m_charInfo->m_position, this,
                                        SE_OPTION_POSITION | SE_OPTION_RENEW, 0, 5);
         break;
@@ -198,7 +199,7 @@ static GadgetModelPart *SetPartVisibility(GadgetModelPart *part, void *userData)
 }
 
 void ElecAccessPanel::Activate() {
-    m_state = 1;
+    m_state = STATE_ACTIVATING;
     m_timer = 0.0f;
     m_model->ForAllParts(SetPartVisibility, reinterpret_cast<void *>(1));
 
@@ -208,7 +209,7 @@ void ElecAccessPanel::Activate() {
 
     ElecAccessPanelData *data = dynamic_cast<ElecAccessPanelData *>(m_owner->m_adapterState);
 
-    data->m_state = 3;
+    data->m_state = STATE_ACTIVE;
     m_owner->KeepState();
 }
 

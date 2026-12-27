@@ -12,11 +12,12 @@
 #include "layout_check.h"
 
 /* ElecBombData (class name from RTTI, derived from SetAdapterState): what the owner keeps of an
- * ElecBomb between its creations. The constructor stores 0 in the state when it creates it and
- * restores the state from it otherwise, and the bomb stores 2 in it when it explodes (behaviour
- * inferred). */
+ * ElecBomb between its creations. The constructor stores ElecBomb::STATE_WAITING in the state when
+ * it creates it and restores the state from it otherwise, and the bomb stores
+ * ElecBomb::STATE_EXPLODED in it when it explodes (behaviour inferred). */
 class ElecBombData : public SetAdapterState {
   public:
+    /* Saved ElecBomb::State value (4-byte word in GameCube and PS2). */
     /* 0x04 */ s32 m_state;
 };
 CHECK_SIZEOF(ElecBombData, 0x8);
@@ -49,15 +50,18 @@ class ElecBomb : public Gadget {
      * that character info and SCORE_ELEC_BOMB to AddScore first (name and behaviour inferred). */
     bool IsCharacterNear();
 
+    /* The values of m_state (names inferred). */
+    enum State { STATE_WAITING = 0, STATE_EXPLODING = 1, STATE_EXPLODED = 2 };
+
     static const char *s_name;
 
     /* 0x30 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
     /* 0x38 */ GadgetModelInfo *m_model;
     /* Unclassified storage; no accesses are identified. */
     /* 0x3C */ u8 field_0x3C[4];
-    /* State 0 waits for a character to come near, state 1 explodes and state 2 has exploded
-     * (inferred). */
-    /* 0x40 */ s32 m_state;
+    /* STATE_WAITING waits for a character to come near, STATE_EXPLODING explodes and STATE_EXPLODED
+     * has exploded (inferred). */
+    /* 0x40 */ State m_state;
     /* 0x44 */ boost::shared_ptr<CharInfo> field_0x44; /* only constructed and destroyed here */
     /* 0x4C */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> m_particleCtrl;
     /* 0x54 */ boost::shared_ptr<GiMissionTarget> m_missionTarget;

@@ -95,7 +95,7 @@ ElecCoreProgram::ElecCoreProgram(Task *parent, SetAdapter *owner) : Gadget(paren
     m_model->EnableMaterialSetting("mat5");
 
     CopyFromOwner(m_owner);
-    m_state = 0;
+    m_state = STATE_IDLE;
     m_hitsLeft = 16;
     m_time = 0.0f;
     m_hitTime = 0.0f;
@@ -118,11 +118,11 @@ void ElecCoreProgram::UpdateBody(float dt) {
     RotateParts(dt);
 
     switch (m_state) {
-    case 0:
+    case STATE_IDLE:
         UpdateIdle(dt);
         break;
 
-    case 1:
+    case STATE_BREAKING:
         if (m_time >= 1.0f) {
             boost::shared_ptr<Mission::Mission> mission =
                 fn_800740E4(MissionManager::Instance(), MISSION_DARK).lock();
@@ -375,7 +375,7 @@ void ElecCoreProgram::UpdateBreakScale() {
 }
 
 void ElecCoreProgram::OnDamage(AttackCallbackParam &param) {
-    if (m_hitTime == 0.0f && m_state == 0) {
+    if (m_hitTime == 0.0f && m_state == STATE_IDLE) {
         MaterialState *mat2 = m_model->GetMaterialState("mat2");
         if (mat2 != 0) {
             mat2->SetColor(0x60, 0xC0, 0x40, 0x40);
@@ -385,7 +385,7 @@ void ElecCoreProgram::OnDamage(AttackCallbackParam &param) {
         m_hitsLeft--;
         if (m_hitsLeft <= 0) {
             param.m_result = ATTACK_RESULT_DESTROYED;
-            m_state = 1;
+            m_state = STATE_BREAKING;
             m_time = 0.0f;
             AudioManager::Instance()->Play(0x7241, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
         } else {

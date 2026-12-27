@@ -74,9 +74,9 @@ ElecFireWall::ElecFireWall(Task *parent, SetAdapter *owner) : Gadget(parent, own
     ApplyScale();
 
     if (m_params.initialY == 0.0f) {
-        m_state = 3;
+        m_state = STATE_AT_REST;
     } else {
-        m_state = 0;
+        m_state = STATE_WAITING;
     }
     m_speed = 0.0f;
     m_partScaleY = 1.0f;
@@ -96,31 +96,31 @@ void ElecFireWall::UpdateBody(float dt) {
     }
 
     switch (m_state) {
-    case 0:
+    case STATE_WAITING:
         if (IsCharInfoInRange()) {
-            m_state = 1;
+            m_state = STATE_RISING;
             AudioManager::Instance()->Play(0x723D, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
         }
         break;
 
-    case 1:
+    case STATE_RISING:
         Accelerate(&m_height, &m_speed, 200.0f, 2000.0f, dt);
         if (m_height > -100.0f * m_params.scaleY) {
             m_height = -97.0f * m_params.scaleY;
             m_speed *= 0.333f;
-            m_state = 2;
+            m_state = STATE_SETTLING;
         }
         break;
 
-    case 2:
+    case STATE_SETTLING:
         Integrate(&m_height, &m_speed, -1.0f * (m_height - -100.0f * m_params.scaleY), 25.0f, dt);
         if (std::fabs(m_speed) < 0.001667f) {
             m_height = -100.0f * m_params.scaleY;
-            m_state = 3;
+            m_state = STATE_AT_REST;
         }
         break;
 
-    case 4:
+    case STATE_BREAKING:
         ShowBreakEffect();
         Deactivate();
         Finish();
@@ -130,9 +130,9 @@ void ElecFireWall::UpdateBody(float dt) {
     UpdateModelMatrix();
     ApplyScale();
 
-    /* State 4 returned above; this test sees it only if OnHitBefore sets it during the two calls
-     * above, which is not known to happen. The original makes the test. */
-    if (m_state != 4) {
+    /* STATE_BREAKING returned above; this test sees it only if OnHitBefore sets it during the two
+     * calls above, which is not known to happen. The original makes the test. */
+    if (m_state != STATE_BREAKING) {
         if (m_height < -370.0f * m_params.scaleY) {
             m_partScaleY = 1.0f;
         } else {
@@ -168,7 +168,7 @@ void ElecFireWall::UpdatePartFrame() {
 
 void ElecFireWall::ResetFromOwner(SetAdapter *owner) {
     CopyFromOwner(owner);
-    m_state = 0;
+    m_state = STATE_WAITING;
     m_height = m_params.initialY;
     UpdateModelMatrix();
 
@@ -259,7 +259,7 @@ void ElecFireWall::OnHitBefore(AttackCallbackParam &param) {
         param.m_speed = 1.0f;
     }
 
-    m_state = 4;
+    m_state = STATE_BREAKING;
 }
 
 void ElecFireWall::OnHitAfter(AttackCallbackParam &param) {}

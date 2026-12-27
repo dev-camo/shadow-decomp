@@ -2,7 +2,7 @@
  * circuit area that shows ELECBOMB.BIN. When a character comes near, it plays a sound and switches
  * parts of the model; on the next frame it explodes: it passes -1 to its particle control's Play,
  * calls AddCount(1, 0) on the mission that fn_800740E4 returns for 0 when it locks to a non-null
- * pointer, releases its mission target, stores state 2 in the owner's ElecBombData, calls
+ * pointer, releases its mission target, stores STATE_EXPLODED in the owner's ElecBombData, calls
  * SetAdapter::KeepState, shakes the camera and calls fn_8034DE74 (behaviour inferred). File name
  * inferred from the class. Method names marked "(name inferred)" are not original. Definitions are
  * in reverse address order (deferred inlining emits functions last-defined first). */
@@ -41,16 +41,17 @@ ElecBomb::ElecBomb(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
         ElecBombData *data = new ElecBombData;
 
         owner->SetState(data);
-        data->m_state = 0;
-        m_state = 0;
+        data->m_state = STATE_WAITING;
+        m_state = STATE_WAITING;
     } else {
-        m_state = dynamic_cast<ElecBombData *>(m_owner->m_adapterState)->m_state;
+        m_state =
+            static_cast<State>(dynamic_cast<ElecBombData *>(m_owner->m_adapterState)->m_state);
     }
 
     m_model = new GadgetModelInfo(RESOURCE_STAGE_GADGET, "ELECBOMB.BIN");
     m_model->CreateModel(0, 0);
 
-    if (m_state == 0) {
+    if (m_state == STATE_WAITING) {
         if (m_model != 0) {
             m_particleCtrl = CreateGadgetParticleCtrl();
 
@@ -85,15 +86,15 @@ void ElecBomb::UpdateBody(float dt) {
     }
 
     switch (m_state) {
-    case 0:
+    case STATE_WAITING:
         if (IsCharacterNear()) {
-            m_state = 1;
+            m_state = STATE_EXPLODING;
             m_model->ForAllParts(SetPartVisibility, reinterpret_cast<void *>(0x3));
             m_model->ForAllParts(SetPartVisibility, reinterpret_cast<void *>(0x8004));
             AudioManager::Instance()->Play(0x7248, 0, 0);
         }
         break;
-    case 1: {
+    case STATE_EXPLODING: {
         m_particleCtrl->Play(-1);
         {
             boost::shared_ptr<Mission::Mission> mission =
@@ -104,17 +105,17 @@ void ElecBomb::UpdateBody(float dt) {
             }
         }
         m_missionTarget.reset();
-        m_state = 2;
+        m_state = STATE_EXPLODED;
 
         ElecBombData *data = dynamic_cast<ElecBombData *>(m_owner->m_adapterState);
 
-        data->m_state = 2;
+        data->m_state = STATE_EXPLODED;
         m_owner->KeepState();
         UnkManager_80009548::Instance()->StartShake(0.35f, 2.2f, 10.0f, 0);
         fn_8034DE74(8, -2, 2.0f);
         break;
     }
-    case 2:
+    case STATE_EXPLODED:
         break;
     }
 
@@ -123,7 +124,7 @@ void ElecBomb::UpdateBody(float dt) {
 
 void ElecBomb::ResetFromOwner(SetAdapter *owner) {
     ReadOwner(owner);
-    m_state = 0;
+    m_state = STATE_WAITING;
     UpdateModelMatrix();
     if (m_model != 0) {
         m_model->UpdateMotion();

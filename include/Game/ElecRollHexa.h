@@ -27,10 +27,14 @@ class ElecRollHexa : public Gadget {
     /* Advances m_timer and updates yaw rotation and vertical bobbing offset (name inferred). */
     void UpdateMotion();
     /* The damage callback, for attacks with a strength above 1: the result is
-     * ATTACK_RESULT_DESTROYED and m_state becomes 1 (name inferred). */
+     * ATTACK_RESULT_DESTROYED and m_state becomes STATE_BREAKING (name inferred). */
     void OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* Plays sound 0x7241 and spawns break debris from model part 1 (name inferred). */
     void ShowBreakEffect();
+
+    /* The values of m_state (names inferred). */
+    enum State { STATE_IDLE = 0, STATE_BREAKING = 1 };
+
     static const char *s_name;
 
     /* 0x30 */ float m_rotateSpeed;
@@ -38,7 +42,7 @@ class ElecRollHexa : public Gadget {
     /* 0x3C */ GadgetModelInfo *m_model;
     /* 0x40 */ float m_timer;
     /* 0x44 */ float m_heightOffset;
-    /* 0x48 */ int m_state; /* 0 rotating/bobbing, 1 breaking (name inferred) */
+    /* 0x48 */ State m_state; /* STATE_IDLE rotating/bobbing, STATE_BREAKING breaking (inferred) */
     /* Unclassified storage in the original 0x50-byte allocation; no accesses are identified. */
     /* 0x4C */ unsigned char field_0x4C[4];
 };
