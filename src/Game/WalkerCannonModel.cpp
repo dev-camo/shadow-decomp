@@ -12,7 +12,7 @@
 #include "Game/UnkBitFlags_80014E04.h"
 #include "Game/GameState.h"
 #include "Game/fn_80169BB0.h"
-#include "Game/UnkParams_80051D10.h"
+#include "Game/Bullet.h"
 #include "Game/ResourceManager.h"
 #include "Game/Weapon.h"
 #include "Game/MotionBinding.h"

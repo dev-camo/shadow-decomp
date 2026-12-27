@@ -2,7 +2,7 @@
  * inferred from the class. Definitions are in reverse address order (deferred inlining emits
  * functions last-defined first). */
 #include "Game/WeaponBase.h"
-#include "Game/UnkParams_80051D10.h"
+#include "Game/Bullet.h"
 #include "Game/WeaponModel.h"
 #include "Game/Weapon.h"
 

@@ -1,5 +1,5 @@
-#ifndef GAME_UNKPARAMS_80051D10_H
-#define GAME_UNKPARAMS_80051D10_H
+#ifndef GAME_BULLET_H
+#define GAME_BULLET_H
 
 #include "Game/Callback.h"
 #include "Game/WeaponKind.h"
@@ -96,9 +96,8 @@ struct UnkFactory_8051DDC8 {
 };
 CHECK_SIZEOF(UnkFactory_8051DDC8, 0x14);
 
-/* Bullet factory records referenced by the dispatch table in Game/fn_80051AC8.cpp.
- * Gun, cannon, laser and satellite laser factory names are inferred; remaining records keep
- * placeholder names. */
+/* Bullet factory records referenced by the dispatch table in Game/Bullet.cpp. Gun, cannon, laser
+ * and satellite laser factory names are inferred; remaining records keep placeholder names. */
 extern const UnkFactory_8051DDC8 g_bulletGunFactory0;
 extern const UnkFactory_8051DDC8 g_bulletGunFactory1;
 extern const UnkFactory_8051DDC8 g_bulletGunFactory2;

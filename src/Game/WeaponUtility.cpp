@@ -5,7 +5,7 @@
  * Definitions are in reverse address order (deferred inlining emits functions last-defined
  * first). */
 #include "Game/CharInfo.h"
-#include "Game/UnkParams_80051D10.h"
+#include "Game/Bullet.h"
 #include "Game/WeaponBase.h"
 
 UnkParams_80051D10 fn_80069540(const Weapon::WeaponBase *weapon, Matrix34 *matrix) {

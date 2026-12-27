@@ -2,7 +2,7 @@
 #define GAME_BULLETRING_H
 
 #include "Game/BulletBase.h"
-#include "Game/UnkParams_80051D10.h"
+#include "Game/Bullet.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
 #include "layout_check.h"

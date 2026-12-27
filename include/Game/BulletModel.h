@@ -1,5 +1,5 @@
-#ifndef GAME_UNKBULLETMODEL_8005930C_H
-#define GAME_UNKBULLETMODEL_8005930C_H
+#ifndef GAME_BULLETMODEL_H
+#define GAME_BULLETMODEL_H
 
 #include "layout_check.h"
 

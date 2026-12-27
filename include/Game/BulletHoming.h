@@ -4,8 +4,8 @@
 #include "Game/BulletBase.h"
 #include "Game/EffectLauncherIndex.h"
 #include "Game/UnkBitFlags_80014E04.h"
-#include "Game/UnkParams_80051D10.h"
-#include "Game/UnkResult_80051B58.h"
+#include "Game/Bullet.h"
+#include "Game/BulletHit.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
 #include <dolphin/types.h>

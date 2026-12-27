@@ -11,7 +11,7 @@
 #include "Game/Target.h"
 #include "Game/TargetManageTask.h"
 #include "Game/LaserReflectEventArgs.h"
-#include "Game/UnkParams_80051D10.h"
+#include "Game/Bullet.h"
 #include "Game/UnkSphere_80021C04.h"
 #include "Game/WeaponGunBase.h"
 #include "Game/WeaponLaserBase.h"

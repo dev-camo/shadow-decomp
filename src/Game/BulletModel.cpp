@@ -1,4 +1,8 @@
-#include "Game/UnkBulletModel_8005930C.h"
+/* The model of a homing bullet. File name inferred from the alphabetical link order of the North
+ * American Xbox release (see Game/Weapon.cpp), where the file stands between BulletMark.cpp and
+ * BulletRing.cpp (0x27AD20). Definitions are in reverse address order (deferred inlining emits
+ * functions last-defined first). */
+#include "Game/BulletModel.h"
 
 #include "Game/BulletBase.h"
 #include "Game/SetClumpWorld.h"

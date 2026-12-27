@@ -18,7 +18,7 @@
 #include "Game/EnemyRender.h"
 #include "Game/UnkEnemyParaData_8017B8E4.h"
 #include "Game/UnkManager_80009548.h"
-#include "Game/UnkParams_80051D10.h"
+#include "Game/Bullet.h"
 #include "Game/ResourceManager.h"
 #include "Game/AudioManager.h"
 #include "Game/fn_80169BB0.h"

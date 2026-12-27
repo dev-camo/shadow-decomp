@@ -5,7 +5,7 @@
 #include "Game/AngleConversion.h"
 #include "Game/ColorARGB.h"
 #include "Game/EffectLauncher.h"
-#include "Game/UnkParams_80051D10.h"
+#include "Game/Bullet.h"
 #include "Game/AudioManager.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/shared_ptr.hpp"

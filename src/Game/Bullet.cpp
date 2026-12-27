@@ -1,13 +1,15 @@
-/* Bullet factory dispatch table, UnkResult_80051B58(bool), and UnkParams_80051D10 constructors
- * (USA (GUPE8P) 0x80051AC8..0x80052240; original file name unknown). Definitions are in reverse
- * address order (deferred inlining emits functions last-defined first). */
+/* The table of the bullets and the functions that create bullets from it, UnkResult_80051B58(bool)
+ * and two constructors of UnkParams_80051D10. File name inferred from the alphabetical link order
+ * of the North American Xbox release (see Game/Weapon.cpp), where the files of the bullets follow
+ * those of the weapons and this one comes first (0x2746F0). Definitions are in reverse address
+ * order (deferred inlining emits functions last-defined first). */
 #include "Game/CharInfo.h"
 /* Nothing here uses TargetManageTask.h. The file's .sbss is the instance pointer of its manager
- * class (USA (GUPE8P) 0x805EE200), so the original file includes the class
- * (see Game/Singleton.h). */
+ * class (USA (GUPE8P) 0x805EE200), so the original file includes the class (see
+ * Game/Singleton.h). */
 #include "Game/TargetManageTask.h"
-#include "Game/UnkParams_80051D10.h"
-#include "Game/UnkResult_80051B58.h"
+#include "Game/Bullet.h"
+#include "Game/BulletHit.h"
 #include "Game/fn_8040_vector_types.h"
 
 /* The bullets' factories by the kind of the weapon (USA (GUPE8P) 0x8051D720..0x8051D840). */

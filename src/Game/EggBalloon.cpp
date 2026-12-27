@@ -24,7 +24,7 @@
 #include "Game/MissionManager.h"
 #include "Game/UnkManager_80109D64.h"
 #include "Game/GiMissionTarget.h"
-#include "Game/UnkParams_80051D10.h"
+#include "Game/Bullet.h"
 #include "Game/AudioManager.h"
 #include "Game/GadgetParticleCtrl.h"
 #include "Game/ClumpUtility.h"
