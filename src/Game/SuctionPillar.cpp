@@ -72,16 +72,16 @@ void SuctionPillar::UpdateBody(float dt) {
     }
 
     switch (m_state) {
-    case 0:
-        m_state = 1;
+    case STATE_START:
+        m_state = STATE_ACTIVE;
         break;
 
-    case 1:
-        if (m_flags.Test(0)) {
+    case STATE_ACTIVE:
+        if (m_flags.Test(FLAG_TRIGGERED)) {
             m_rise += 25.0f * dt;
             if (m_rise > s_riseLimit) {
                 m_rise = s_riseLimit;
-                m_state = 2;
+                m_state = STATE_STOPPED;
                 fn_8034DB60(m_commandObject);
                 AudioManager::Instance()->Play(0x793F, &m_charInfo->m_position, 0,
                                                SE_OPTION_POSITION);
@@ -102,8 +102,7 @@ void SuctionPillar::UpdateBody(float dt) {
         }
         break;
 
-    /* The pillar has stopped. */
-    case 2:
+    case STATE_STOPPED:
         break;
     }
 }
@@ -137,7 +136,7 @@ void SuctionPillar::ReadOwner(SetAdapter *owner) {
     owner->GetPosition(&m_charInfo->m_position);
     owner->GetRotation(&m_charInfo->m_rotation);
     owner->GetComId(&m_comId);
-    m_state = 0;
+    m_state = STATE_START;
     m_basePosition = m_charInfo->m_position;
     m_flags.Clear();
     m_rise = 0.0f;
@@ -172,8 +171,8 @@ void SuctionPillar::UpdateModelMatrix() {
 void SuctionPillar::OnCommand(CharCommand &command) {
     switch (command.m_type) {
     case 0x14:
-        if (!m_flags.Test(0)) {
-            m_flags.Set(0);
+        if (!m_flags.Test(FLAG_TRIGGERED)) {
+            m_flags.Set(FLAG_TRIGGERED);
             if (m_comId > 0) {
                 SwitchManager::Instance()->SetState(m_comId, 1);
             }

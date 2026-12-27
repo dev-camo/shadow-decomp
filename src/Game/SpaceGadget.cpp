@@ -24,7 +24,8 @@ using SonicteamUSA::System::CharaColli::CharaColliAttack;
 
 const char *SpaceGadget::s_name = "SpaceGadget";
 
-SpaceGadget::SpaceGadget(Task *parent, SetAdapter *owner) : Gadget(parent, owner), m_state(0) {
+SpaceGadget::SpaceGadget(Task *parent, SetAdapter *owner)
+    : Gadget(parent, owner), m_state(STATE_INTACT) {
     m_name = s_name;
     m_charInfo = CreateGadgetCharInfo(CharInfo::ID_SPACE_GADGET, CharInfo::CATEGORY_GADGET);
     ReadOwner(owner);
@@ -46,13 +47,13 @@ void SpaceGadget::Create(SetAdapter *owner) {
 
 void SpaceGadget::UpdateBody(float dt) {
     switch (m_state) {
-    case 0:
+    case STATE_INTACT:
         m_charInfo->m_rotation.x += m_params.rotSpdX * dt;
         m_charInfo->m_rotation.y += m_params.rotSpdY * dt;
         m_charInfo->m_rotation.z += m_params.rotSpdZ * dt;
         UpdateModelMatrix();
         break;
-    case 1: {
+    case STATE_BREAKING: {
         m_model->Hide();
         m_model->DisableAllCollisionSettings();
         AudioManager::Instance()->Play(0x774C, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
@@ -105,7 +106,7 @@ void SpaceGadget::ReadOwner(SetAdapter *owner) {
     m_params.rotSpdY *= g_pi / 180.0f;
     m_params.rotSpdZ *= g_pi / 180.0f;
     m_health = 1.0f;
-    m_state = 0;
+    m_state = STATE_INTACT;
 }
 
 void SpaceGadget::SetupModel() {
@@ -135,7 +136,7 @@ void SpaceGadget::UpdateModelMatrix() {
 void SpaceGadget::OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &param) {
     param.m_result = ATTACK_RESULT_DAMAGED;
 
-    if (m_state != 1) {
+    if (m_state != STATE_BREAKING) {
         m_health -= param.m_damage;
 
         if (m_health < 0.0f || IsNearZero(m_health)) {
@@ -147,7 +148,7 @@ void SpaceGadget::OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam
                 AddScore(attacker, SCORE_STAGE_BREAK_OBJ);
             }
 
-            m_state = 1;
+            m_state = STATE_BREAKING;
         }
     }
 }

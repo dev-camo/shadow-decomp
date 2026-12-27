@@ -77,9 +77,9 @@ void Finalize() {}
  * parameter "type": 0 a GadgetCommand::MoveStartCommand and 1 a GadgetCommand::MoveEndCommand with
  * the fifth parameter, 2 an AccelerateCommand with the vector (sixth parameter, 0, 0) and 3 a
  * SetPositionCommand with the vector (fifth parameter, sixth parameter, 0); other types send
- * nothing. Whether or not a command was sent, it then sets bit 0 of the CommandCollision's flags,
- * and the CommandCollision does not call it while that bit is set. Without such a touch it does
- * nothing. */
+ * nothing. Whether or not a command was sent, it then sets CommandCollision::FLAG_TRIGGERED in the
+ * CommandCollision's flags, and the CommandCollision does not call it while that bit is set.
+ * Without such a touch it does nothing. */
 static void OnCollision(CommandCollision::Args &args) {
     ColliDetectArgs *detectArgs = args.m_detectArgs;
     CommandCollision::Params *params = args.m_params;
@@ -129,7 +129,7 @@ static void OnCollision(CommandCollision::Args &args) {
                 }
             }
         }
-        flags->Set(0);
+        flags->Set(CommandCollision::FLAG_TRIGGERED);
     }
 }
 
