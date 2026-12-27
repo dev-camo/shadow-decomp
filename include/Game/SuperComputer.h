@@ -16,7 +16,7 @@
 namespace SuperComputer {
 
 /* SuperComputer::SetSuperComputer (class name from RTTI): a gadget, in the namespace
- * SuperComputer, that shows the SUPERCOMPUTER.BIN model with a second object
+ * SuperComputer, that shows the SUPERCOMPUTER.BIN model with a mission target
  * (GiMissionTarget::Create) and a Target above it. An attack subtracts its damage from a health of
  * 50. Below 37.5, 25 and 12.5 the gadget enters damage stages 0 to 2; at 0 or below it enters stage
  * 3, which starts the crash effect (StartCrashEffect) and switches to the wreck model. On the next
@@ -43,7 +43,7 @@ class SetSuperComputer : public Gadget {
      * (name inferred). */
     void CopyFromOwner(SetAdapter *owner);
     /* Places the model at the character info, turned about the y axis by the character info's
-     * rotation, and the second object and the Target above it (name inferred). */
+     * rotation, and the mission target and the Target above it (name inferred). */
     void UpdateModelMatrix();
     /* The damage callback of the model (name inferred). In states 1 to 4 and while m_recoveryTime
      * is not positive, a Chaos Blast, a bullet, a stick, a laser or an explosion takes its damage
@@ -67,8 +67,8 @@ class SetSuperComputer : public Gadget {
     /* 0x30 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
     /* 0x38 */ boost::shared_ptr<GadgetModelInfo> m_model;
     /* 0x40 */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> m_particleCtrl;
-    /* 0x48 */ boost::shared_ptr<GiMissionTarget> m_object2;
-    /* 0x50 */ boost::shared_ptr<Target> m_object;
+    /* 0x48 */ boost::shared_ptr<GiMissionTarget> m_missionTarget;
+    /* 0x50 */ boost::shared_ptr<Target> m_target;
     /* 0x58 */ GadgetBuilder::GadgetData *m_gadgetData; /* the data of the model's file */
     /* 0x5C */ boost::shared_ptr<GadgetBuilder::CrashInfoCtrl> m_crashInfo;
     /* 0 after construction or a reset, 1 to 4 while attacks can damage the gadget (one more for

@@ -41,7 +41,7 @@ class MissionClearCollision : public Gadget {
 
     /* 0x30 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
     /* 0x38 */ MissionClearCollisionParams m_params;
-    /* 0x40 */ boost::shared_ptr<GiMissionTarget> m_object; /* not created for type 1 */
+    /* 0x40 */ boost::shared_ptr<GiMissionTarget> m_missionTarget; /* not created for type 1 */
 };
 CHECK_SIZEOF(MissionClearCollision, 0x48);
 

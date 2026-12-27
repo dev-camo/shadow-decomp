@@ -40,8 +40,8 @@ class ElecAccessPanel : public Gadget {
 
     /* Reads the position, rotation and com id from the owner (name inferred). */
     void ReadOwner(SetAdapter *owner);
-    /* Places the model at the character info's position and y rotation, and the object 34 units
-     * above that position (name inferred). */
+    /* Places the model at the character info's position and y rotation, and the mission target 34
+     * units above that position (name inferred). */
     void UpdateModelMatrix();
     /* The model's collision callback: the touch of a player activates the panel (OnHitChar; name
      * inferred). */
@@ -63,7 +63,7 @@ class ElecAccessPanel : public Gadget {
      * sound 0x7249 to AudioManager::Play every frame (inferred). */
     /* 0x44 */ s32 m_state;
     /* 0x48 */ float m_timer;
-    /* 0x4C */ boost::shared_ptr<GiMissionTarget> m_object;
+    /* 0x4C */ boost::shared_ptr<GiMissionTarget> m_missionTarget;
 };
 CHECK_OFFSETOF(ElecAccessPanel, field_0x3D, 0x3D);
 /* This layout uses 4 bytes of tail padding from Task's 8-byte alignment. */

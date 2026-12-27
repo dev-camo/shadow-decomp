@@ -44,7 +44,7 @@ class CityBombBig : public Gadget {
      * AddCount(1, 0) on the mission that fn_800740E4 returns for 1 when
      * g_gameState.sequence.isHardMode is set and for 0 otherwise, only when it locks to a non-null
      * pointer, turns the switch of its com id on (SwitchManager::SetStateAndKeep), shakes the
-     * camera (duration 2.2, amplitude 3, frequency 15), releases m_object2, calls
+     * camera (duration 2.2, amplitude 3, frequency 15), releases m_missionTarget, calls
      * SetAdapter::DeactivateAndKeepState on its owner and sets Task flag 0x01. In every state it
      * then advances the model by dt and, when it is not null, the particle control. */
     virtual void UpdateBody(float dt);
@@ -63,9 +63,9 @@ class CityBombBig : public Gadget {
      * countdown (1), enters state 1 and clears m_stateFlags. */
     void ReadOwner(SetAdapter *owner);
     /* Places the model at the character info's position, turned about the y axis by the
-     * character info's rotation, and passes that position to m_object (fn_800CCE38). When
-     * m_object2 is not null, passes it the position s_objectHeight above the character info's
-     * position (GiMissionTarget::SetPosition). */
+     * character info's rotation, and passes that position to m_target (fn_800CCE38). When
+     * m_missionTarget is not null, passes it the position s_objectHeight above the character
+     * info's position (GiMissionTarget::SetPosition). */
     void UpdateModelMatrix();
     /* The character info's command handler: command 0x1A enters state 0 unless the state is 2,
      * command 0x1B enters state 1 only from state 0. Every command is marked as received. */
@@ -82,8 +82,8 @@ class CityBombBig : public Gadget {
     /* 0x30 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
     /* 0x38 */ boost::shared_ptr<GadgetModelInfo> m_model;
     /* 0x40 */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> m_particleCtrl;
-    /* 0x48 */ boost::shared_ptr<Target> m_object;
-    /* 0x50 */ boost::shared_ptr<GiMissionTarget> m_object2;
+    /* 0x48 */ boost::shared_ptr<Target> m_target;
+    /* 0x50 */ boost::shared_ptr<GiMissionTarget> m_missionTarget;
     /* 0x58 */ s32 m_state; /* a State */
     /* 0x5C */ UnkBitFlags_80014E04 m_stateFlags;
     /* 0x60 */ float m_health;

@@ -42,8 +42,8 @@ class ElecBomb : public Gadget {
 
     /* Reads the position and rotation from the owner (name inferred). */
     void ReadOwner(SetAdapter *owner);
-    /* Places the model at the character info's position and y rotation, and the object 170 units
-     * above it (name inferred). */
+    /* Places the model at the character info's position and y rotation, and the mission target 170
+     * units above it (name inferred). */
     void UpdateModelMatrix();
     /* Whether the character info nearest to the bomb is at most 150 units away; if so, it passes
      * that character info and SCORE_ELEC_BOMB to AddScore first (name and behaviour inferred). */
@@ -60,7 +60,7 @@ class ElecBomb : public Gadget {
     /* 0x40 */ s32 m_state;
     /* 0x44 */ boost::shared_ptr<CharInfo> field_0x44; /* only constructed and destroyed here */
     /* 0x4C */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> m_particleCtrl;
-    /* 0x54 */ boost::shared_ptr<GiMissionTarget> m_object;
+    /* 0x54 */ boost::shared_ptr<GiMissionTarget> m_missionTarget;
     /* Unclassified storage in the original 0x60-byte allocation; no accesses are identified. */
     /* 0x5C */ u8 field_0x5C[4];
 };

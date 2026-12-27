@@ -14,7 +14,7 @@
 namespace MagmaGuard {
 
 /* MagmaGuard::SetMagmaGuard (class name from RTTI; the gadget's descriptor is "MAGMA GUARD"): a
- * gadget, in the namespace MagmaGuard, that shows the MAGMAGUARD.BIN model with a second object
+ * gadget, in the namespace MagmaGuard, that shows the MAGMAGUARD.BIN model with a mission target
  * (GiMissionTarget::Create) above it. An attack subtracts its damage from a health of 12; when the
  * health falls to 10.8, 6 and 0 or below, the particle control (m_particleCtrl) is passed the
  * numbers 1, 2 and 3 through PlayRefExternal (the last two after the previous number through
@@ -40,7 +40,7 @@ class SetMagmaGuard : public Gadget {
     /* Copies the owner's position, rotation and com id into the gadget, restores the full health
      * and clears the flags (name inferred). */
     void CopyFromOwner(SetAdapter *owner);
-    /* Places the model at the character info's matrix and the second object above the character
+    /* Places the model at the character info's matrix and the mission target above the character
      * info's position (name inferred). */
     void UpdateModelMatrix();
     /* The damage callback of the model (name inferred). In state 1 and while m_recoveryTime is not
@@ -52,7 +52,7 @@ class SetMagmaGuard : public Gadget {
 
     /* 0x30 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
     /* 0x38 */ boost::shared_ptr<GadgetModelInfo> m_model;
-    /* 0x40 */ boost::shared_ptr<GiMissionTarget> m_object2;
+    /* 0x40 */ boost::shared_ptr<GiMissionTarget> m_missionTarget;
     /* 0 after construction or a reset, 1 while attacks can damage the gadget, 2 once the health
      * is used up, 3 when destroyed (inferred). */
     /* 0x48 */ s32 m_state;

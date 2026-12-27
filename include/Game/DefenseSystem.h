@@ -41,7 +41,7 @@ CHECK_SIZEOF(DefenseSystemSetState, 0xC);
 
 /* DefenseSystem (class name from RTTI; the gadget's descriptor is "DEFENSE_SYSTEM"): a gadget that
  * shows the DEFENSESYSTEM.BIN model turning about its z axis, with a Target at its position, four
- * more Targets around it and a second object (GiMissionTarget::Create) that the constructor places
+ * more Targets around it and a mission target (GiMissionTarget::Create) that the constructor places
  * above the gadget's position (ResetFromOwner does not move it). Its state and health are stored in
  * a DefenseSystemSetState that the owner holds. Outside the destroyed state, attacks subtract their
  * damage from the health, 50 at first, and OnDamage queues the transitions in m_attackFlags: the
@@ -89,9 +89,9 @@ class DefenseSystem : public Gadget {
 
     /* 0x30 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
     /* 0x38 */ boost::shared_ptr<GadgetModelInfo> m_model;
-    /* 0x40 */ std::vector<boost::shared_ptr<Target> > m_objects; /* around the gadget */
-    /* 0x4C */ boost::shared_ptr<Target> m_object;                /* at the gadget's position */
-    /* 0x54 */ boost::shared_ptr<GiMissionTarget> m_object2;      /* placed above it at first */
+    /* 0x40 */ std::vector<boost::shared_ptr<Target> > m_targets;  /* around the gadget */
+    /* 0x4C */ boost::shared_ptr<Target> m_target;                 /* at the gadget's position */
+    /* 0x54 */ boost::shared_ptr<GiMissionTarget> m_missionTarget; /* placed above it at first */
     /* 0x5C */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> m_particleCtrl;
     /* 0x64 */ DefenseSystemSetState *m_setState; /* the owner's state object */
     /* Transitions that OnDamage queues for UpdateBody (inferred): bit 0 damage (health below or

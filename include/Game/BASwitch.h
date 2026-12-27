@@ -89,8 +89,8 @@ class BASwitch : public Gadget {
      * clears the recovery time and the flags (name inferred). */
     void CopyFromOwner(SetAdapter *owner);
     /* Places each of the three models that exists at the character info's position, turned
-     * about the y axis by the character info's rotation, and each of the two objects that exists
-     * above that position (name inferred). */
+     * about the y axis by the character info's rotation, and the mission target and the Target
+     * above that position when each exists (name inferred). */
     void UpdateModelMatrix();
     /* The damage callback of the model (name inferred). In state 1, once the recovery time is over,
      * a body blow, a Chaos Blast, a bullet, a stick, a laser or an explosion turns the switch over,
@@ -124,12 +124,12 @@ class BASwitch : public Gadget {
     /* 0x30 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
     /* 0x38 */ boost::shared_ptr<GadgetModelInfo> m_models[3]; /* the base, "blue" and "red" */
     /* 0x50 */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl>
-        m_particleCtrls[3];                                  /* one for each model */
-    /* 0x68 */ boost::shared_ptr<GiMissionTarget> m_object2; /* name inferred */
+        m_particleCtrls[3];                                        /* one for each model */
+    /* 0x68 */ boost::shared_ptr<GiMissionTarget> m_missionTarget; /* name inferred */
     /* 0x70 */ s32 m_state;          /* 0 until the first update after construction or a reset */
     /* 0x74 */ float m_recoveryTime; /* seconds left in which attacks are rejected */
     /* 0x78 */ s32 m_comId;
-    /* 0x7C */ boost::shared_ptr<Target> m_object; /* name inferred */
+    /* 0x7C */ boost::shared_ptr<Target> m_target; /* name inferred */
     /* Bit 0: the recovery time is running; bit 1: sound 0x793A is pending, set when the switch is
      * turned on and cleared when the base model's IsMotionEnd(0) reports true and the sound is
      * played (inferred). */

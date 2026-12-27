@@ -1,9 +1,9 @@
 /* ElecAccessPanel (class name from RTTI; the gadget's descriptor is "ELEC_ACCESS"): a panel of the
- * electric circuit area that shows ACCESS.BIN with an object (GiMissionTarget::Create) above it.
- * When a character hits it while the state of its com id is not 1, it sets that state to 1,
+ * electric circuit area that shows ACCESS.BIN with a mission target (GiMissionTarget::Create) above
+ * it. When a character hits it while the state of its com id is not 1, it sets that state to 1,
  * switches the model's parts and fades the colour of the model's material setting "mat" from 0 to
  * FF over half a second; it then calls AddCount(1, 0) on the mission that fn_800740E4 returns when
- * it locks to a non-null pointer, releases the object and keeps passing sound 0x7249 to
+ * it locks to a non-null pointer, releases the mission target and keeps passing sound 0x7249 to
  * AudioManager::Play. The owner's ElecAccessPanelData keeps the state between creations (behaviour
  * inferred). File name inferred from the class. Method names marked "(name inferred)" are not
  * original. Definitions are in reverse address order (deferred inlining emits functions
@@ -75,9 +75,9 @@ ElecAccessPanel::ElecAccessPanel(Task *parent, SetAdapter *owner) : Gadget(paren
 
     m_model = new GadgetModelInfo(RESOURCE_STAGE_GADGET, "ACCESS.BIN");
     m_model->CreateModel(0, 0);
-    m_object = GiMissionTarget::Create(MISSION_HERO, 0);
-    m_object->SetFarDistance(1200.0f);
-    m_object->SetVisible(true);
+    m_missionTarget = GiMissionTarget::Create(MISSION_HERO, 0);
+    m_missionTarget->SetFarDistance(1200.0f);
+    m_missionTarget->SetVisible(true);
     m_model->EnableMaterialSetting("mat"); /* applies the "mat" entry; the result is unused */
 
     ElecAccessPanelData *data = dynamic_cast<ElecAccessPanelData *>(m_owner->m_adapterState);
@@ -140,7 +140,7 @@ void ElecAccessPanel::UpdateBody(float dt) {
                     mission->AddCount(1, 0);
                 }
             }
-            m_object.reset();
+            m_missionTarget.reset();
             m_state = 3;
         }
         InterpolateMaterialColor(m_model->GetMaterialState("mat"), m_timer, 0.0f, 0.5f,
@@ -174,11 +174,11 @@ void ElecAccessPanel::UpdateModelMatrix() {
         m_model->SetMatrix(&matrix);
     }
 
-    if (m_object.get() != 0) {
+    if (m_missionTarget.get() != 0) {
         Vector3 above(0.0f, 34.0f, 0.0f);
 
         const Vector3 &position = above + m_charInfo->m_position;
-        m_object->SetPosition(position);
+        m_missionTarget->SetPosition(position);
     }
 }
 

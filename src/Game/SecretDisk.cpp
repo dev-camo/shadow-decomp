@@ -22,7 +22,7 @@
 
 static const char *s_modelFile = "SECRETDISK.BIN";
 
-/* The height of the second object above the character info's position (name inferred). */
+/* The height of the mission target above the character info's position (name inferred). */
 static const float s_objectHeight = MetersToUnits(1.0f);
 
 namespace SecretDisk {
@@ -41,8 +41,8 @@ SecretDisk::SecretDisk(Task *parent, SetAdapter *owner) : Gadget(parent, owner) 
     m_model->SetupMotion(0);
     m_model->EnableMotionYMove();
     m_model->RequestMotion(0, 1);
-    m_object = GiMissionTarget::Create(MISSION_HERO, 0);
-    m_object->SetVisible(true);
+    m_missionTarget = GiMissionTarget::Create(MISSION_HERO, 0);
+    m_missionTarget->SetVisible(true);
     UpdateModelMatrix();
 }
 
@@ -109,10 +109,10 @@ void SecretDisk::UpdateModelMatrix() {
         m_charInfo->GetMatrix(&matrix);
         m_model->SetMatrix(&matrix);
     }
-    if (m_object.get() != 0) {
-        Vector3 objectPosition = m_charInfo->m_position;
-        objectPosition.y += s_objectHeight;
-        m_object->SetPosition(objectPosition);
+    if (m_missionTarget.get() != 0) {
+        Vector3 missionTargetPosition = m_charInfo->m_position;
+        missionTargetPosition.y += s_objectHeight;
+        m_missionTarget->SetPosition(missionTargetPosition);
     }
 }
 
