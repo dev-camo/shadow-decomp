@@ -1,7 +1,7 @@
 /* Weapon::AntiTankMissile (class name from RTTI, with Weapon::WeaponLockonBase as its only direct
- * base): a lock-on weapon of kind 0x12 (max 1 target). File name inferred from the class. The
- * names of the static and non-virtual methods are inferred from the code. Definitions are in
- * reverse address order (deferred inlining emits functions last-defined first). */
+ * base): a lock-on weapon (Kind::AntiTankMissile) for one target. File name inferred from the
+ * class. The names of the static and non-virtual methods are inferred from the code. Definitions
+ * are in reverse address order (deferred inlining emits functions last-defined first). */
 #include <cstdio>
 #include "Game/GadgetTypeInfo.h"
 #include "Game/MetersToUnits.h"
@@ -18,10 +18,8 @@
 
 namespace Weapon {
 
-/* The max target count, weapon kind, and bullet kind of the AntiTankMissile. */
+/* The number of targets that the AntiTankMissile can lock on to. */
 static const int kAntiTankMissileMaxTargets = 1;
-static const int kAntiTankMissileKind = 0x12;
-static const int kAntiTankMissileBulletKind = 0x12;
 
 class AntiTankMissile : public WeaponLockonBase {
   public:
@@ -86,7 +84,7 @@ static const UnkWeaponModelDesc_8006465C s_itemModel = {s_itemParts, 2, s_itemNu
 
 /* inline: the original has no out-of-line constructor; Create expands it. */
 inline AntiTankMissile::AntiTankMissile(const boost::weak_ptr<CharInfo> &owner)
-    : WeaponLockonBase(owner, kAntiTankMissileMaxTargets, kAntiTankMissileKind) {
+    : WeaponLockonBase(owner, kAntiTankMissileMaxTargets, Kind::AntiTankMissile) {
     field_0x1C = new WeaponModel(owner, &s_weaponModel);
 }
 
@@ -94,13 +92,13 @@ void AntiTankMissile::Initialize() {
     printf("%s::Initialize\n", s_name);
     RequestResourceByIndex(0x41, REQUEST_FILE);
     RequestResourceByIndex(0x42, REQUEST_FILE);
-    fn_80051CC8(kAntiTankMissileBulletKind);
-    fn_8005B760(kAntiTankMissileKind);
+    fn_80051CC8(Kind::AntiTankMissile);
+    fn_8005B760(Kind::AntiTankMissile);
 }
 
 void AntiTankMissile::Finalize() {
     printf("%s::Finalize\n", s_name);
-    fn_80051C80(kAntiTankMissileBulletKind);
+    fn_80051C80(Kind::AntiTankMissile);
 }
 
 AntiTankMissile::~AntiTankMissile() {

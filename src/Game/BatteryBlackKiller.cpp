@@ -320,8 +320,8 @@ float BatteryBlackKiller::Shoot() {
                                   Vector3(forward.x, forward.y, forward.z),
                                   Vector3(0.0f, 0.0f, 0.0f));
 
-        fn_80051C34(0x1D, params);
-        fn_8005B84C(0x1D, ToMatrix34(ltm));
+        fn_80051C34(Weapon::Kind::BKBattery, params);
+        fn_8005B84C(Weapon::Kind::BKBattery, ToMatrix34(ltm));
         fn_80169BB0(fn_801B66EC(), 3);
     }
 
@@ -338,7 +338,7 @@ void BatteryBlackKiller::UpdateAimEffect() {
         UnkParams_80051D10 params(fn_801B66EC(), 0, Vector3(ltm->pos.x, ltm->pos.y, ltm->pos.z),
                                   Vector3(forward.x, forward.y, forward.z),
                                   Vector3(0.0f, 0.0f, 0.0f));
-        UnkResult_80051B58 result = fn_80051AF0(0x1D, params, 5.0f);
+        UnkResult_80051B58 result = fn_80051AF0(Weapon::Kind::BKBattery, params, 5.0f);
 
         if (result.field_0x34 != 0) {
             if (!m_effect.expired()) {
@@ -407,7 +407,8 @@ void BatteryBlackKiller::Explode(float dt) {
     Vector3 position(m_position);
 
     position.y += 20.0f;
-    SpawnScatteringWeapon(position, m_rotation, Vector3(0.0f, 10.0f, 0.0f), 0xF, -1);
+    SpawnScatteringWeapon(position, m_rotation, Vector3(0.0f, 10.0f, 0.0f),
+                          Weapon::Kind::BlackBarrel, -1);
     fn_801B6944();
 }
 

@@ -1,11 +1,10 @@
 /* WormShooterBase (class name from RTTI, with Weapon::WeaponLockonBase as its only direct base):
- * the lock-on weapon of the three weapon kinds 0x15, 0x16 and 0x17, "WormShooter",
- * "WideWormShooter" and "BigWormShooter". The file name and the class's unnamed namespace come from
- * the RTTI name "@unnamed@WeaponWormShooter_cpp@::WormShooterBase". Besides its own model, the
- * weapon owns one worm model per lock-on target, which Update places at the frames of its model.
- * The names of the static and non-virtual methods and of the static members are inferred from the
- * code. Definitions are in reverse address order (deferred inlining emits functions last-defined
- * first). */
+ * the lock-on weapon of the three weapon kinds WormShooter, WideWormShooter and BigWormShooter. The
+ * file name and the class's unnamed namespace come from the RTTI name
+ * "@unnamed@WeaponWormShooter_cpp@::WormShooterBase". Besides its own model, the weapon owns one
+ * worm model per lock-on target, which Update places at the frames of its model. The names of the
+ * static and non-virtual methods and of the static members are inferred from the code. Definitions
+ * are in reverse address order (deferred inlining emits functions last-defined first). */
 #include <cstdio>
 #include "Game/CharInfo.h"
 #include "Game/GadgetTypeInfo.h"
@@ -27,13 +26,9 @@
 
 namespace {
 
-/* The weapon kind (also the bullet kind) and the number of lock-on targets of each of the three
- * weapons. */
-const int kWormShooterKind = 0x15;
+/* The number of targets that each of the three weapons can lock on to. */
 const int kWormShooterMaxTargets = 2;
-const int kWideWormShooterKind = 0x16;
 const int kWideWormShooterMaxTargets = 6;
-const int kBigWormShooterKind = 0x17;
 const int kBigWormShooterMaxTargets = 2;
 
 class WormShooterBase : public Weapon::WeaponLockonBase {
@@ -42,7 +37,7 @@ class WormShooterBase : public Weapon::WeaponLockonBase {
      * passing each worm to fn_80063154, which reads the worm's first word unchecked (USA
      * (GUPE8P) 0x80063160), so every allocation must succeed. The destructor deletes the worms;
      * m_worms frees the pointer array. */
-    WormShooterBase(const boost::weak_ptr<CharInfo> &owner, int kind, int maxTargets,
+    WormShooterBase(const boost::weak_ptr<CharInfo> &owner, Weapon::Kind::Id kind, int maxTargets,
                     const UnkWeaponModelDesc_8006465C *weaponModel,
                     const UnkWeaponModelDesc_8006465C *wormModel);
     virtual ~WormShooterBase();
@@ -92,7 +87,7 @@ class WormShooterBase : public Weapon::WeaponLockonBase {
     /* Plays sound 0x2021 at matrix's translation (requiring a non-null matrix and a live sound
      * manager from AudioManager::Instance()). kind and owner are not
      * used. */
-    static void PlayShotSound(int kind, const Matrix34 *matrix,
+    static void PlayShotSound(Weapon::Kind::Id kind, const Matrix34 *matrix,
                               const boost::weak_ptr<CharInfo> &owner);
 
     static const char *s_name;
@@ -199,8 +194,8 @@ const int s_itemNumbersBig[2] = {0x2328, 0x801};
 
 const UnkWeaponModelDesc_8006465C s_itemModelBig = {s_itemPartsBig, 3, s_itemNumbersBig, 2};
 
-WormShooterBase::WormShooterBase(const boost::weak_ptr<CharInfo> &owner, int kind, int maxTargets,
-                                 const UnkWeaponModelDesc_8006465C *weaponModel,
+WormShooterBase::WormShooterBase(const boost::weak_ptr<CharInfo> &owner, Weapon::Kind::Id kind,
+                                 int maxTargets, const UnkWeaponModelDesc_8006465C *weaponModel,
                                  const UnkWeaponModelDesc_8006465C *wormModel)
     : Weapon::WeaponLockonBase(owner, maxTargets, kind) {
     field_0x1C = new WeaponModel(owner, weaponModel);
@@ -266,7 +261,7 @@ void WormShooterBase::OnLockon() {
     AudioManager::Instance()->Play(0x2020, 0, 0);
 }
 
-void WormShooterBase::PlayShotSound(int kind, const Matrix34 *matrix,
+void WormShooterBase::PlayShotSound(Weapon::Kind::Id kind, const Matrix34 *matrix,
                                     const boost::weak_ptr<CharInfo> &owner) {
     (void)kind;
     (void)owner;
@@ -280,18 +275,18 @@ void WormShooterBase::Initialize() {
     RequestResourceByIndex(0x24, REQUEST_FILE);
     RequestResourceByIndex(0x29, REQUEST_FILE);
     RequestResourceByIndex(0x2D, REQUEST_FILE);
-    fn_80051CC8(kWormShooterKind);
-    fn_8005B760(kWormShooterKind);
+    fn_80051CC8(Weapon::Kind::WormShooter);
+    fn_8005B760(Weapon::Kind::WormShooter);
 }
 
 void WormShooterBase::Finalize() {
     printf("%s::Finalize\n", s_name);
-    fn_80051C80(kWormShooterKind);
+    fn_80051C80(Weapon::Kind::WormShooter);
 }
 
 Weapon::WeaponBase *WormShooterBase::Create(const boost::weak_ptr<CharInfo> &owner) {
-    return new WormShooterBase(owner, kWormShooterKind, kWormShooterMaxTargets, &s_weaponModel,
-                               &s_wormModel);
+    return new WormShooterBase(owner, Weapon::Kind::WormShooter, kWormShooterMaxTargets,
+                               &s_weaponModel, &s_wormModel);
 }
 
 Weapon::Item *WormShooterBase::CreateItem() {
@@ -299,7 +294,7 @@ Weapon::Item *WormShooterBase::CreateItem() {
 }
 
 void WormShooterBase::PlayShotSoundAt(const Matrix34 *matrix) {
-    PlayShotSound(kWormShooterKind, matrix, g_noCharInfo);
+    PlayShotSound(Weapon::Kind::WormShooter, matrix, g_noCharInfo);
 }
 
 void WormShooterBase::InitializeWide() {
@@ -308,17 +303,17 @@ void WormShooterBase::InitializeWide() {
     RequestResourceByIndex(0x26, REQUEST_FILE);
     RequestResourceByIndex(0x2A, REQUEST_FILE);
     RequestResourceByIndex(0x2D, REQUEST_FILE);
-    fn_80051CC8(kWideWormShooterKind);
-    fn_8005B760(kWideWormShooterKind);
+    fn_80051CC8(Weapon::Kind::WideWormShooter);
+    fn_8005B760(Weapon::Kind::WideWormShooter);
 }
 
 void WormShooterBase::FinalizeWide() {
     printf("%s::Finalize\n", s_nameWide);
-    fn_80051C80(kWideWormShooterKind);
+    fn_80051C80(Weapon::Kind::WideWormShooter);
 }
 
 Weapon::WeaponBase *WormShooterBase::CreateWide(const boost::weak_ptr<CharInfo> &owner) {
-    return new WormShooterBase(owner, kWideWormShooterKind, kWideWormShooterMaxTargets,
+    return new WormShooterBase(owner, Weapon::Kind::WideWormShooter, kWideWormShooterMaxTargets,
                                &s_weaponModelWide, &s_wormModelWide);
 }
 
@@ -327,7 +322,7 @@ Weapon::Item *WormShooterBase::CreateItemWide() {
 }
 
 void WormShooterBase::PlayShotSoundAtWide(const Matrix34 *matrix) {
-    PlayShotSound(kWideWormShooterKind, matrix, g_noCharInfo);
+    PlayShotSound(Weapon::Kind::WideWormShooter, matrix, g_noCharInfo);
 }
 
 void WormShooterBase::InitializeBig() {
@@ -336,17 +331,17 @@ void WormShooterBase::InitializeBig() {
     RequestResourceByIndex(0x28, REQUEST_FILE);
     RequestResourceByIndex(0x2B, REQUEST_FILE);
     RequestResourceByIndex(0x2C, REQUEST_FILE);
-    fn_80051CC8(kBigWormShooterKind);
-    fn_8005B760(kBigWormShooterKind);
+    fn_80051CC8(Weapon::Kind::BigWormShooter);
+    fn_8005B760(Weapon::Kind::BigWormShooter);
 }
 
 void WormShooterBase::FinalizeBig() {
     printf("%s::Finalize\n", s_nameBig);
-    fn_80051C80(kBigWormShooterKind);
+    fn_80051C80(Weapon::Kind::BigWormShooter);
 }
 
 Weapon::WeaponBase *WormShooterBase::CreateBig(const boost::weak_ptr<CharInfo> &owner) {
-    return new WormShooterBase(owner, kBigWormShooterKind, kBigWormShooterMaxTargets,
+    return new WormShooterBase(owner, Weapon::Kind::BigWormShooter, kBigWormShooterMaxTargets,
                                &s_weaponModelBig, &s_wormModelBig);
 }
 
@@ -355,7 +350,7 @@ Weapon::Item *WormShooterBase::CreateItemBig() {
 }
 
 void WormShooterBase::PlayShotSoundAtBig(const Matrix34 *matrix) {
-    PlayShotSound(kBigWormShooterKind, matrix, g_noCharInfo);
+    PlayShotSound(Weapon::Kind::BigWormShooter, matrix, g_noCharInfo);
 }
 
 bool WormShooterBase::fn_8005C0DC() {

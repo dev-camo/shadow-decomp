@@ -2,6 +2,7 @@
 #define GAME_UNKPARAMS_80051D10_H
 
 #include "Game/Callback.h"
+#include "Game/WeaponKind.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/function.hpp"
 #include "boost/shared_ptr.hpp"
@@ -152,17 +153,17 @@ extern const UnkFactory_8051DDC8 lbl_8051DDDC;
 extern "C" {
 /* Passes params to the function at 0x8 of the 0x14-byte record that the pointer at index kind of
  * the table lbl_8051D720 addresses, when the pointer and that function are set (behaviour inferred
- * from its body; the BA GUNSHIP gadget passes 0x1D for its shots; requires 0 <= kind < 72). The
- * bytes show only an address: Weapon::HeavyShot builds the block that fn_80069424 or fn_80069298
- * returns at r1+0x8, passes that address and destroys the block right after the call (USA (GUPE8P)
- * 0x802F1A50-0x802F1A68). The const reference spelling is inferred; a pointer to a named or bound
- * temporary gives the same code. */
-void fn_80051C34(int kind, const UnkParams_80051D10 &params);
+ * from its body; the BA GUNSHIP gadget passes Weapon::Kind::BKBattery for its shots; requires a
+ * kind below Weapon::Kind::Count). The bytes show only an address: Weapon::HeavyShot builds the
+ * block that fn_80069424 or fn_80069298 returns at r1+0x8, passes that address and destroys the
+ * block right after the call (USA (GUPE8P) 0x802F1A50-0x802F1A68). The const reference spelling is
+ * inferred; a pointer to a named or bound temporary gives the same code. */
+void fn_80051C34(Weapon::Kind::Id kind, const UnkParams_80051D10 &params);
 /* Call the function at 0x4 (fn_80051C80) or at 0x0 (fn_80051CC8) of the same record for kind when
- * the pointer and that function are set (behaviour from their bodies; requires 0 <= kind < 72).
- * Weapon::HeavyShot's unload and load hooks pass 0xB. */
-void fn_80051C80(int kind);
-void fn_80051CC8(int kind);
+ * the pointer and that function are set (behaviour from their bodies; requires a kind below
+ * Weapon::Kind::Count). Weapon::HeavyShot's unload and load hooks pass Weapon::Kind::HeavyShot. */
+void fn_80051C80(Weapon::Kind::Id kind);
+void fn_80051CC8(Weapon::Kind::Id kind);
 /* Build the parameters for a bullet of weapon from the position of matrix with the second
  * constructor above, arg as arg4 and arg2 0 when the weapon's owner locks and is a player (by its
  * category), otherwise 1 (behaviour from their bodies). Both require a non-null live weapon and a
@@ -178,10 +179,10 @@ UnkParams_80051D10 fn_80069298(const Weapon::WeaponBase *weapon, Matrix34 *matri
                                const Vector3 &arg, const Vector3 &target);
 /* Returns field_0x10 of the UnkFactory_8051DDC8 record for kind, or 0.0f if unset (USA (GUPE8P)
  * 0x80051AC8; requires 0 <= kind < 72). */
-float fn_80051AC8(int kind);
+float fn_80051AC8(Weapon::Kind::Id kind);
 /* Calls field_0xC of the UnkFactory_8051DDC8 record for kind with params and arg, or returns
  * UnkResult_80051B58(false) if unset (USA (GUPE8P) 0x80051AF0; requires 0 <= kind < 72). */
-UnkResult_80051B58 fn_80051AF0(int kind, const UnkParams_80051D10 &params, float arg);
+UnkResult_80051B58 fn_80051AF0(Weapon::Kind::Id kind, const UnkParams_80051D10 &params, float arg);
 /* Returns 0 (USA 0x800690D8) and no-op (USA 0x800690E0). */
 int fn_800690D8(void);
 void fn_800690E0(void);

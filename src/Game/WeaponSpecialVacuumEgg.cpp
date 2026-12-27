@@ -28,9 +28,6 @@
 
 namespace {
 
-const int kVacuumEgg01Kind = 61;
-const int kVacuumEgg02Kind = 62;
-
 static const float s_vacuumRadius = MetersToUnits(20.0f);
 
 /* The count that fills the egg and the number of items it then gives.
@@ -40,13 +37,13 @@ static const float s_vacuumRadius = MetersToUnits(20.0f);
  * expanded as well. And OnEndVacuumObject calls the inline getter GetKind (0x802776A4), which the
  * compiler expands unless the call is an argument of an expanded function; with the switch written
  * out there, 93 of its 107 words differ. Revisit when a release with a copy turns up. */
-static void GetCapacity(int kind, int *capacity, int *itemCount) {
+static void GetCapacity(Weapon::Kind::Id kind, int *capacity, int *itemCount) {
     switch (kind) {
-    case kVacuumEgg01Kind:
+    case Weapon::Kind::VacuumEgg01:
         *capacity = 20;
         *itemCount = 1;
         break;
-    case kVacuumEgg02Kind:
+    case Weapon::Kind::VacuumEgg02:
     default:
         *capacity = 30;
         *itemCount = 3;
@@ -54,7 +51,7 @@ static void GetCapacity(int kind, int *capacity, int *itemCount) {
     }
 }
 
-static int CalcFillStep(int kind, int count) {
+static int CalcFillStep(Weapon::Kind::Id kind, int count) {
     int capacity;
     int itemCount;
     GetCapacity(kind, &capacity, &itemCount);
@@ -68,7 +65,7 @@ static int CalcFillStep(int kind, int count) {
 
 class VacuumEgg : public Weapon::WeaponVacuumBase {
   public:
-    VacuumEgg(const boost::weak_ptr<CharInfo> &owner, int kind,
+    VacuumEgg(const boost::weak_ptr<CharInfo> &owner, Weapon::Kind::Id kind,
               const UnkWeaponModelDesc_8006465C *desc);
     virtual ~VacuumEgg();
     virtual void Update(float dt);
@@ -132,7 +129,7 @@ const int s_itemNumbers[2] = {0x2328, 0x801};
 
 const UnkWeaponModelDesc_8006465C s_itemModel = {s_itemParts, 2, s_itemNumbers, 2};
 
-VacuumEgg::VacuumEgg(const boost::weak_ptr<CharInfo> &owner, int kind,
+VacuumEgg::VacuumEgg(const boost::weak_ptr<CharInfo> &owner, Weapon::Kind::Id kind,
                      const UnkWeaponModelDesc_8006465C *desc)
     : Weapon::WeaponVacuumBase(owner, kind) {
     field_0x1C = new WeaponModel(m_owner, desc);
@@ -322,8 +319,8 @@ namespace WeaponSpecialVacuumEgg {
 void Initialize() {
     RequestResourceByIndex(0x54, REQUEST_FILE);
     RequestResourceByIndex(0x55, REQUEST_FILE);
-    fn_8005B760(kVacuumEgg01Kind);
-    fn_8005B760(kVacuumEgg02Kind);
+    fn_8005B760(Weapon::Kind::VacuumEgg01);
+    fn_8005B760(Weapon::Kind::VacuumEgg02);
 }
 
 void Finalize() {}
@@ -333,7 +330,7 @@ void Finalize() {}
 namespace {
 
 Weapon::WeaponBase *VacuumEgg::Create01(const boost::weak_ptr<CharInfo> &owner) {
-    return new VacuumEgg(owner, kVacuumEgg01Kind, &s_weaponModel);
+    return new VacuumEgg(owner, Weapon::Kind::VacuumEgg01, &s_weaponModel);
 }
 
 Weapon::Item *VacuumEgg::CreateItem01() {
@@ -341,7 +338,7 @@ Weapon::Item *VacuumEgg::CreateItem01() {
 }
 
 Weapon::WeaponBase *VacuumEgg::Create02(const boost::weak_ptr<CharInfo> &owner) {
-    return new VacuumEgg(owner, kVacuumEgg02Kind, &s_weaponModel);
+    return new VacuumEgg(owner, Weapon::Kind::VacuumEgg02, &s_weaponModel);
 }
 
 Weapon::Item *VacuumEgg::CreateItem02() {

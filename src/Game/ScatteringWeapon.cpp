@@ -34,7 +34,7 @@ class Impl : public Task {
      * creation functions below. When fn_8005B9D4 creates no item for weaponKind and ammo, the task
      * finishes at once. */
     Impl(Task *parent, const Vector3 &position, const UnkRotation3 &rotation,
-         const Vector3 &velocity, int weaponKind, int ammo);
+         const Vector3 &velocity, Weapon::Kind::Id weaponKind, int ammo);
     virtual ~Impl();
     /* Requires m_item to be set (the first test reads its field_0xC without a null check). The
      * constructor sets the finished flag when it gets no item; that Update is then not called for
@@ -62,7 +62,7 @@ class Impl : public Task {
 CHECK_SIZEOF(Impl, 0x80);
 
 Impl::Impl(Task *parent, const Vector3 &position, const UnkRotation3 &rotation,
-           const Vector3 &velocity, int weaponKind, int ammo)
+           const Vector3 &velocity, Weapon::Kind::Id weaponKind, int ammo)
     : Task(parent) {
     m_name = "ScatteringWeapon";
     /* As in the original, bit 1 is tested and the result discarded. */
@@ -187,7 +187,7 @@ void ClipToSurface(Vector3 *position, Vector3 *velocity, const Vector3 &origin) 
 
 /* See ScatteringWeapon.h. */
 void SpawnScatteringWeapon(const Vector3 &position, const UnkRotation3 &rotation,
-                           const Vector3 &velocity, int weaponKind, int ammo) {
+                           const Vector3 &velocity, Weapon::Kind::Id weaponKind, int ammo) {
     Task *parent = TaskManager::Instance()->GetTaskRoot(11);
     new Impl(parent, position, rotation, velocity, weaponKind, ammo);
 }
@@ -195,7 +195,7 @@ void SpawnScatteringWeapon(const Vector3 &position, const UnkRotation3 &rotation
 /* See ScatteringWeapon.h. */
 void SpawnScatteringWeaponClipped(const Vector3 &origin, const Vector3 &position,
                                   const UnkRotation3 &rotation, const Vector3 &velocity,
-                                  int weaponKind, int ammo) {
+                                  Weapon::Kind::Id weaponKind, int ammo) {
     Task *parent = TaskManager::Instance()->GetTaskRoot(11);
     Vector3 start(position);
     Vector3 speed(velocity);

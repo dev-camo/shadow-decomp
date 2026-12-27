@@ -138,7 +138,10 @@ const Unk801A35ACEntry lbl_805F5254[2] = {
 };
 
 /* EnemyWeapon kinds by field_0x278 (0x804C8A68, USA). */
-const int lbl_804C8A68[9] = {0, 31, 8, 9, 15, 26, 24, 11, 10};
+const Weapon::Kind::Id lbl_804C8A68[9] = {
+    Weapon::Kind::None,      Weapon::Kind::BlackSword,  Weapon::Kind::LightShot,
+    Weapon::Kind::FlashShot, Weapon::Kind::BlackBarrel, Weapon::Kind::Splitter,
+    Weapon::Kind::VacuumPod, Weapon::Kind::HeavyShot,   Weapon::Kind::RingShot};
 
 Matrix34 fn_8018F870(const UnkRotation3 *rotation, RotateOrder order) {
     Matrix34 matrix;

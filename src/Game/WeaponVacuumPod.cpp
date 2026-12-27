@@ -116,7 +116,7 @@ static const UnkWeaponModelDesc_8006465C s_itemModel = {s_itemParts, 4, s_itemNu
 
 VacuumPod::VacuumPod(const boost::weak_ptr<CharInfo> &owner,
                      const UnkWeaponModelDesc_8006465C *desc)
-    : WeaponVacuumBase(owner, 0x18) {
+    : WeaponVacuumBase(owner, Kind::VacuumPod) {
     field_0x1C = new WeaponModel(m_owner, desc);
     m_cooldown = 0.0f;
     m_hidden = false;
@@ -263,7 +263,7 @@ void VacuumPod::Initialize() {
     RequestResourceByIndex(0x71, REQUEST_FILE);
     RequestResourceByIndex(0x72, REQUEST_FILE);
     RequestResourceByIndex(0x6F, REQUEST_FILE);
-    fn_8005B760(0x18);
+    fn_8005B760(Kind::VacuumPod);
 }
 
 void VacuumPod::Finalize() {

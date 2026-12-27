@@ -11,13 +11,13 @@
 
 namespace BulletSatelliteLaser {
 
-/* BulletSatelliteLaser::SatelliteLaser (class name from RTTI, with Task as its only base): the
- * task that the bullet records 0x3B and 0x3C of the table lbl_8051D720 create. At the position of
- * the parameters' lock-on target it starts effect 0x28B and plays sound 0xE027; once its timer,
- * which starts at 1, has been counted down by the updates' time steps, it creates a CommonBomb
- * there for the owner, plays sound 0xE028, calls fn_8034DF48(7, -2) and finishes. Without an
- * owner or a target it finishes at once (behaviour inferred). Method and member names are
- * inferred. */
+/* BulletSatelliteLaser::SatelliteLaser (class name from RTTI, with Task as its only base): the task
+ * that the bullet records of Weapon::Kind::SatelliteLaser01 and SatelliteLaser02 in the table
+ * lbl_8051D720 create. At the position of the parameters' lock-on target it starts effect 0x28B and
+ * plays sound 0xE027; once its timer, which starts at 1, has been counted down by the updates' time
+ * steps, it creates a CommonBomb there for the owner, plays sound 0xE028, calls fn_8034DF48(7, -2)
+ * and finishes. Without an owner or a target it finishes at once (behaviour inferred). Method and
+ * member names are inferred. */
 class SatelliteLaser : public Task {
   public:
     SatelliteLaser(const UnkParams_80051D10 &params, int kind);

@@ -1,7 +1,7 @@
-/* Weapon::AutoRifle (class name from RTTI, with Weapon::WeaponGunBase as its only direct base):
- * a gun weapon of kind 3. File name inferred from the class. The names of the static and
- * non-virtual methods are inferred from the code. Definitions are in reverse address order
- * (deferred inlining emits functions last-defined first). */
+/* Weapon::AutoRifle (class name from RTTI, with Weapon::WeaponGunBase as its only direct base): a
+ * gun (Kind::AutoRifle). File name inferred from the class. The names of the static and non-virtual
+ * methods are inferred from the code. Definitions are in reverse address order (deferred inlining
+ * emits functions last-defined first). */
 #include <cstdio>
 #include "Game/GadgetTypeInfo.h"
 #include "Game/MetersToUnits.h"
@@ -17,10 +17,6 @@
 #include "layout_check.h"
 
 namespace Weapon {
-
-/* The weapon kind and bullet kind of the AutoRifle. */
-static const int kAutoRifleKind = 3;
-static const int kAutoRifleBulletKind = 3;
 
 class AutoRifle : public WeaponGunBase {
   public:
@@ -77,7 +73,7 @@ static const UnkWeaponModelDesc_8006465C s_itemModel = {s_itemParts, 1, s_itemNu
 
 /* inline: the original has no out-of-line constructor; Create expands it. */
 inline AutoRifle::AutoRifle(const boost::weak_ptr<CharInfo> &owner)
-    : WeaponGunBase(owner, kAutoRifleKind) {
+    : WeaponGunBase(owner, Kind::AutoRifle) {
     field_0x1C = new WeaponModel(owner, &s_weaponModel);
 }
 
@@ -121,13 +117,13 @@ void AutoRifle::PlayShotEffects() {
 void AutoRifle::Initialize() {
     printf("%s::Initialize\n", s_name);
     RequestResourceByIndex(0x3B, REQUEST_FILE);
-    fn_80051CC8(kAutoRifleBulletKind);
-    fn_8005B760(kAutoRifleKind);
+    fn_80051CC8(Kind::AutoRifle);
+    fn_8005B760(Kind::AutoRifle);
 }
 
 void AutoRifle::Finalize() {
     printf("%s::Finalize\n", s_name);
-    fn_80051C80(kAutoRifleBulletKind);
+    fn_80051C80(Kind::AutoRifle);
 }
 
 WeaponBase *AutoRifle::Create(const boost::weak_ptr<CharInfo> &owner) {

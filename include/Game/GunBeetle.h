@@ -36,8 +36,8 @@ struct UnkGunBeetleWeaponType_804C9C70 {
 CHECK_SIZEOF(UnkGunBeetleWeaponType_804C9C70, 0xC);
 
 /* The weapon a GunBeetle carries (placeholder type name, after the address of Create, USA). Every
- * WeaponType except 4 gets this record; its weapon object exists only for the types whose kind is
- * nonzero (0, 1 and 3). */
+ * WeaponType except 4 gets this record; its weapon object exists only for the types with a weapon
+ * kind (0, 1 and 3). */
 struct UnkGunBeetleWeapon_80194C84 {
     /* weaponType is the index of the WeaponType parameter. Defined in GunBeetle.cpp.
      * Matching workaround: an inferred inline constructor, of which no copy is known. Create stays

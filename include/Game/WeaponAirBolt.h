@@ -12,14 +12,14 @@ namespace Weapon {
 namespace AirBolt {
 
 /* Weapon::AirBolt::AirBolt (class and namespace names from RTTI, with Weapon::WeaponLockonBase as
- * its direct base): 0x78-byte lock-on weapon of kind 0x44 (max 6 targets) used by the AirBolt
- * vehicle. Borrows a 7-entry array of Matrix34 muzzle/lock-on matrices at 0x3C (entry 6 is
- * used for lock-on tracking and effect placement; entries 0..frameIndex are used when firing). */
+ * its direct base): the lock-on weapon of the vehicle AirBolt, for up to 6 targets (0x78 bytes).
+ * Borrows a 7-entry array of Matrix34 muzzle/lock-on matrices at 0x3C (entry 6 is used for lock-on
+ * tracking and effect placement; entries 0..frameIndex are used when firing). */
 class AirBolt : public WeaponLockonBase {
   public:
-    /* Constructs the weapon with max 6 targets, weapon kind 0x44, and borrowed muzzle matrix
-     * array matrices (must remain valid for the lifetime of this weapon and have at least 7
-     * entries). Calls SetDebugColor with the unit's lock-on color. */
+    /* Constructs the weapon with max 6 targets and borrowed muzzle matrix array matrices (must
+     * remain valid for the lifetime of this weapon and have at least 7 entries). Calls
+     * SetDebugColor with the unit's lock-on color. */
     AirBolt(const boost::weak_ptr<CharInfo> &owner, Matrix34 *matrices);
     /* Clears flag bit 0 on m_lockonEffect if still alive (without clearing the effect's borrowed
      * m_matrixSource pointer; this object's m_effectMatrix storage must remain valid while any

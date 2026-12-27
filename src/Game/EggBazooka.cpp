@@ -1,6 +1,6 @@
-/* Weapon::EggBazooka (class name from RTTI, with Weapon::WeaponCannonBase as its only direct
- * base): a cannon weapon of kind 0x11. File name inferred from the class. The names of the static
- * and non-virtual methods are inferred from the code. Definitions are in reverse address order
+/* Weapon::EggBazooka (class name from RTTI, with Weapon::WeaponCannonBase as its only direct base):
+ * a cannon (Kind::EggBazooka). File name inferred from the class. The names of the static and
+ * non-virtual methods are inferred from the code. Definitions are in reverse address order
  * (deferred inlining emits functions last-defined first). */
 #include <cstdio>
 #include "Game/GadgetTypeInfo.h"
@@ -17,10 +17,6 @@
 #include "layout_check.h"
 
 namespace Weapon {
-
-/* The weapon kind and bullet kind of the EggBazooka. */
-static const int kEggBazookaKind = 0x11;
-static const int kEggBazookaBulletKind = 0x11;
 
 class EggBazooka : public WeaponCannonBase {
   public:
@@ -63,7 +59,7 @@ static const UnkWeaponModelDesc_8006465C s_itemModel = {s_itemParts, 2, s_itemNu
 
 /* inline: the original has no out-of-line constructor; Create expands it. */
 inline EggBazooka::EggBazooka(const boost::weak_ptr<CharInfo> &owner)
-    : WeaponCannonBase(owner, kEggBazookaKind, &s_weaponModel) {}
+    : WeaponCannonBase(owner, Kind::EggBazooka, &s_weaponModel) {}
 
 void EggBazooka::PlayShotEffects() {
     field_0x1C->fn_80063258(1);
@@ -80,13 +76,13 @@ void EggBazooka::Initialize() {
     printf("%s::Initialize\n", s_name);
     RequestResourceByIndex(0x30, REQUEST_FILE);
     RequestResourceByIndex(0x31, REQUEST_FILE);
-    fn_80051CC8(kEggBazookaBulletKind);
-    fn_8005B760(kEggBazookaKind);
+    fn_80051CC8(Kind::EggBazooka);
+    fn_8005B760(Kind::EggBazooka);
 }
 
 void EggBazooka::Finalize() {
     printf("%s::Finalize\n", s_name);
-    fn_80051C80(kEggBazookaBulletKind);
+    fn_80051C80(Kind::EggBazooka);
 }
 
 WeaponBase *EggBazooka::Create(const boost::weak_ptr<CharInfo> &owner) {

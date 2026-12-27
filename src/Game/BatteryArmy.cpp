@@ -316,8 +316,8 @@ float BatteryArmy::Shoot() {
                                   Vector3(forward.x, forward.y, forward.z),
                                   Vector3(0.0f, 0.0f, 0.0f));
 
-        fn_80051C34(0x1C, params);
-        fn_8005B84C(0x1C, ToMatrix34(ltm));
+        fn_80051C34(Weapon::Kind::GunBattery, params);
+        fn_8005B84C(Weapon::Kind::GunBattery, ToMatrix34(ltm));
         fn_80169BB0(fn_801B66EC(), 2);
     }
 
@@ -334,7 +334,7 @@ void BatteryArmy::UpdateAimEffect() {
         UnkParams_80051D10 params(fn_801B66EC(), 0, Vector3(ltm->pos.x, ltm->pos.y, ltm->pos.z),
                                   Vector3(forward.x, forward.y, forward.z),
                                   Vector3(0.0f, 0.0f, 0.0f));
-        UnkResult_80051B58 result = fn_80051AF0(0x1C, params, 5.0f);
+        UnkResult_80051B58 result = fn_80051AF0(Weapon::Kind::GunBattery, params, 5.0f);
 
         if (result.field_0x34 != 0) {
             if (!m_effect.expired()) {
@@ -398,7 +398,8 @@ void BatteryArmy::Explode(float dt) {
     Vector3 position(m_position);
 
     position.y += 20.0f;
-    SpawnScatteringWeapon(position, m_rotation, Vector3(0.0f, 10.0f, 0.0f), 4, -1);
+    SpawnScatteringWeapon(position, m_rotation, Vector3(0.0f, 10.0f, 0.0f),
+                          Weapon::Kind::AntiAircraftRifle, -1);
     fn_801B6944();
 }
 

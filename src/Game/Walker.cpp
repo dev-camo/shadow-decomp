@@ -284,7 +284,7 @@ void Walker::Update(float dt) {
         }
         if (fn_801B6938() == 6) {
             SpawnScatteringWeapon(m_position + Vector3(0.0f, 10.0f, 0.0f), m_rotation,
-                                  Vector3(0.0f, 20.0f, 0.0f), 4, -1);
+                                  Vector3(0.0f, 20.0f, 0.0f), Weapon::Kind::AntiAircraftRifle, -1);
         }
         fn_801B6030(0);
         fn_801B6944();

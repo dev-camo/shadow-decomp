@@ -1,5 +1,5 @@
-/* Weapon::Grenade (class name from RTTI, with Weapon::WeaponCannonBase as its only direct base):
- * a cannon weapon of kind 0xC. File name inferred from the class. The names of the static and
+/* Weapon::Grenade (class name from RTTI, with Weapon::WeaponCannonBase as its only direct base): a
+ * cannon (Kind::Grenade). File name inferred from the class. The names of the static and
  * non-virtual methods are inferred from the code. Definitions are in reverse address order
  * (deferred inlining emits functions last-defined first). */
 #include <cstdio>
@@ -17,10 +17,6 @@
 #include "layout_check.h"
 
 namespace Weapon {
-
-/* The weapon kind and bullet kind of the Grenade. */
-static const int kGrenadeKind = 0xC;
-static const int kGrenadeBulletKind = 0xC;
 
 class Grenade : public WeaponCannonBase {
   public:
@@ -63,7 +59,7 @@ static const UnkWeaponModelDesc_8006465C s_itemModel = {s_itemParts, 1, s_itemNu
 
 /* inline: the original has no out-of-line constructor; Create expands it. */
 inline Grenade::Grenade(const boost::weak_ptr<CharInfo> &owner)
-    : WeaponCannonBase(owner, kGrenadeKind, &s_weaponModel) {}
+    : WeaponCannonBase(owner, Kind::Grenade, &s_weaponModel) {}
 
 void Grenade::PlayShotEffects() {
     Matrix34 *matrix = field_0x1C->GetFrameMatrix(0);
@@ -76,13 +72,13 @@ void Grenade::PlayShotEffects() {
 void Grenade::Initialize() {
     printf("%s::Initialize\n", s_name);
     RequestResourceByIndex(0x35, REQUEST_FILE);
-    fn_80051CC8(kGrenadeBulletKind);
-    fn_8005B760(kGrenadeKind);
+    fn_80051CC8(Kind::Grenade);
+    fn_8005B760(Kind::Grenade);
 }
 
 void Grenade::Finalize() {
     printf("%s::Finalize\n", s_name);
-    fn_80051C80(kGrenadeBulletKind);
+    fn_80051C80(Kind::Grenade);
 }
 
 WeaponBase *Grenade::Create(const boost::weak_ptr<CharInfo> &owner) {

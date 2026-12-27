@@ -35,9 +35,9 @@ const int lbl_804C97A8[6] = {0xBCE, 0xBCC, 0xBCD, 0xBD8, 0xBD6, 0xBD7};
 const int lbl_805F53B8[2] = {0xBCE, 0xBCD};
 
 const UnkBkWormWeapon_804C97C0 lbl_804C97C0[3] = {
-    {lbl_805F53B0, 2, 0x15},
-    {lbl_804C97A8, 6, 0x16},
-    {lbl_805F53B8, 2, 0x17},
+    {lbl_805F53B0, 2, Weapon::Kind::WormShooter},
+    {lbl_804C97A8, 6, Weapon::Kind::WideWormShooter},
+    {lbl_805F53B8, 2, Weapon::Kind::BigWormShooter},
 };
 
 /* Parameter groups passed to EnemyParamCommon's slot 0x40 (layout from its readers). */
@@ -243,7 +243,7 @@ void BkWormBase::fn_80192744(int index) {
 }
 
 void BkWormBase::fn_80192608(Matrix34 *frame, const boost::shared_ptr<Weapon::LockonTarget> &target,
-                             int kind) {
+                             Weapon::Kind::Id kind) {
     if (frame) {
         Vector3 position;
         GetTranslation(&position, frame);

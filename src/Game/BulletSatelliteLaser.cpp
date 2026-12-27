@@ -100,7 +100,7 @@ void SatelliteLaser::CreateKind1(const UnkParams_80051D10 *params) {
 
 } // namespace BulletSatelliteLaser
 
-/* Entries 0x3B and 0x3C of the table lbl_8051D720. */
+/* The entries of Weapon::Kind::SatelliteLaser01 and SatelliteLaser02 in the table lbl_8051D720. */
 UnkFactory_8051DDC8 g_bulletSatelliteLaserFactory0 = {
     0, 0, BulletSatelliteLaser::SatelliteLaser::CreateKind0, 0, MetersToUnits(30.0f),
 };

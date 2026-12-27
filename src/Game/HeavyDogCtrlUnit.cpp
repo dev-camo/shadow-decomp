@@ -377,16 +377,15 @@ HeavyDogCtrlUnit_RocketLauncher::~HeavyDogCtrlUnit_RocketLauncher() {
     }
 }
 
-/* Returns true for a launcher without an entry (m_index -1). A launcher whose entry's presence
- * byte (active) is clear drops its probe and target. A destroyed launcher clears its entry's
- * presence, spawns a pickup weapon (kind 0x13, ammo m_params.launcherDropAmmo) from its node away
- * from node 4010 (SpawnScatteringWeapon) and starts explosion effect 0xB there. Otherwise it
- * reloads for m_params.launcherReloadTime and, once loaded and asked to fire (m_aimed), fires a
- * rocket (shot kind 0x13) backwards from node m_node + 1 and hands the selection to the next
- * intact launcher. A launcher that is not firing starts aiming (m_aiming) when its entry's
- * fireRequested is set and the turn speed (m_turnSpeed) is below 0.0001; fireRequested is cleared
- * on every update that gets this far. Its target is lockable only while the variables' field_0x18
- * is clear. */
+/* Returns true for a launcher without an entry (m_index -1). A launcher whose entry's presence byte
+ * (active) is clear drops its probe and target. A destroyed launcher clears its entry's presence,
+ * spawns a pickup weapon (Weapon::Kind::RocketLauncher4, ammo m_params.launcherDropAmmo) from its
+ * node away from node 4010 (SpawnScatteringWeapon) and starts explosion effect 0xB there. Otherwise
+ * it reloads for m_params.launcherReloadTime and, once loaded and asked to fire (m_aimed), fires a
+ * rocket (the same kind) backwards from node m_node + 1 and hands the selection to the next intact
+ * launcher. A launcher that is not firing starts aiming (m_aiming) when its entry's fireRequested
+ * is set and the turn speed (m_turnSpeed) is below 0.0001; fireRequested is cleared on every update
+ * that gets this far. Its target is lockable only while the variables' field_0x18 is clear. */
 bool HeavyDogCtrlUnit_RocketLauncher::Update(float arg) {
     if (m_index < 0) {
         return true;
@@ -415,7 +414,7 @@ bool HeavyDogCtrlUnit_RocketLauncher::Update(float arg) {
                                &stMtnGetNodeTransform(m_heavyDogParam->field_0x3C, 4010)->matrix);
         Vector3 away(position - GetTranslation(&matrix));
         away = away.Normalized() * 20.0f;
-        SpawnScatteringWeapon(position, rotation, away, 0x13,
+        SpawnScatteringWeapon(position, rotation, away, Weapon::Kind::RocketLauncher4,
                               m_heavyDogParam->m_params.launcherDropAmmo);
         Vector3 effectVector(g_zeroVector);
         fn_801A1F54(&position, &effectVector, 0x72);
@@ -443,9 +442,9 @@ bool HeavyDogCtrlUnit_RocketLauncher::Update(float arg) {
         offset = matrix * offset;
         UnkParams_80051D10 shot(boost::weak_ptr<CharInfo>(m_heavyDogParam->m_charInfo),
                                 m_heavyDogParam->m_lockonTarget, 1, &matrix, &offset);
-        fn_80051C34(0x13, shot);
+        fn_80051C34(Weapon::Kind::RocketLauncher4, shot);
         matrix.RotateX(g_pi);
-        fn_8005B84C(0x13, matrix);
+        fn_8005B84C(Weapon::Kind::RocketLauncher4, matrix);
         m_loaded = 0;
         m_aimed = 0;
         m_aiming = 0;

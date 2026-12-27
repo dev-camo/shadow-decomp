@@ -23,22 +23,24 @@
 #include "Game/fn_8040_vector_types.h"
 #include <dolphin/types.h>
 
-static int s_specialWeaponIds[11] = {
-    0x39, 0x3A, 0x3B, 0x3C, 0x3D, 0x3E, 0x3F, 0x40, 0x41, 0x42, 0x43,
-};
+static Weapon::Kind::Id s_specialWeaponIds[11] = {
+    Weapon::Kind::Katana01,         Weapon::Kind::Katana02,     Weapon::Kind::SatelliteLaser01,
+    Weapon::Kind::SatelliteLaser02, Weapon::Kind::VacuumEgg01,  Weapon::Kind::VacuumEgg02,
+    Weapon::Kind::OmochaoGun01,     Weapon::Kind::OmochaoGun02, Weapon::Kind::HealCannon01,
+    Weapon::Kind::HealCannon02,     Weapon::Kind::ShadowRifle};
 
 extern "C" {
 
 void fn_8033E9A0(const Vector3 *position, const UnkRotation3 *rotation, const Vector3 *velocity,
-                 int fallbackWeapon) {
+                 Weapon::Kind::Id fallbackWeapon) {
     static const float s_height = MetersToUnits(1.0f);
 
     int spawned = 0;
     UnkObject_800BB74C *save = UnkObject_800BB74C::Instance();
     if (save != 0) {
-        int weapons[6];
+        Weapon::Kind::Id weapons[6];
         for (int i = 0; i < 6; ++i) {
-            weapons[i] = 0;
+            weapons[i] = Weapon::Kind::None;
         }
 
         {
@@ -113,9 +115,9 @@ void fn_8033E9A0(const Vector3 *position, const UnkRotation3 *rotation, const Ve
         Vector3 pos(*position);
         pos.y += s_height;
 
-        int *pWeapon = weapons;
+        Weapon::Kind::Id *pWeapon = weapons;
         for (int i = 0; i < 6; ++i) {
-            if (pWeapon[i] != 0) {
+            if (pWeapon[i] != Weapon::Kind::None) {
                 Vector3 dir(0.0f, 1.0f, -1.0f);
                 Matrix34 matrix;
                 matrix.SetIdentity();
@@ -148,7 +150,7 @@ void fn_8033E828(int select, int value, const Vector3 *position, const UnkRotati
     }
     case 2: {
         Vector3 vel(0.0f, 1.0f, 0.0f);
-        SpawnScatteringWeapon(*position, *rotation, vel, value, -1);
+        SpawnScatteringWeapon(*position, *rotation, vel, static_cast<Weapon::Kind::Id>(value), -1);
         break;
     }
     case 3: {
@@ -172,7 +174,7 @@ void fn_8033E828(int select, int value, const Vector3 *position, const UnkRotati
     }
     case 6: {
         Vector3 vel(0.0f, 1.0f, 0.0f);
-        fn_8033E9A0(position, rotation, &vel, value);
+        fn_8033E9A0(position, rotation, &vel, static_cast<Weapon::Kind::Id>(value));
         break;
     }
     }

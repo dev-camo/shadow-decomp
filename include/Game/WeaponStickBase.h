@@ -16,7 +16,7 @@ class WeaponStickBaseImpl;
 class WeaponStickBase : public WeaponBase {
   public:
     /* damage is that of the attack object. */
-    WeaponStickBase(const boost::weak_ptr<CharInfo> &owner, int kind, float damage);
+    WeaponStickBase(const boost::weak_ptr<CharInfo> &owner, Kind::Id kind, float damage);
     virtual ~WeaponStickBase();
     /* Sweeps the attack while attacking and updates the model stretch (name inferred). */
     virtual void Update(float dt);

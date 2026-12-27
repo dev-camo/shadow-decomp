@@ -327,7 +327,8 @@ void BkNinja::fn_8019B3A0() {
         delete m_weapon;
         m_weapon = 0;
     }
-    m_weapon = new EnemyWeapon(boost::weak_ptr<CharInfo>(fn_8017D014(this)), 27);
+    m_weapon =
+        new EnemyWeapon(boost::weak_ptr<CharInfo>(fn_8017D014(this)), Weapon::Kind::Reflector);
     if (m_vehicle.expired() && m_setData.appearType == APPEAR_AIR_SAUCER && fn_801B4B5C(7)) {
         Vehicle::VehicleTask *task = fn_801B48D4(7);
         if (task != 0) {

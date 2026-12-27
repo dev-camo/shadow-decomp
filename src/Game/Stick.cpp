@@ -176,7 +176,7 @@ void Stick::UpdateBody(float dt) {
     case STATE_DROP_WAIT:
         m_timer -= dt;
         if (m_timer <= 0.0f) {
-            const s32 weaponKind = m_params.weapon;
+            const Weapon::Kind::Id weaponKind = m_params.weapon;
             Vector3 position = m_charInfo->m_position;
             position.y += s_weaponHeight;
             fn_8011E938(weaponKind, &position, &m_charInfo->m_rotation);
@@ -188,7 +188,7 @@ void Stick::UpdateBody(float dt) {
         if (m_timer <= 0.0f) {
             Finish();
 
-            const s32 weaponKind = m_params.weapon;
+            const Weapon::Kind::Id weaponKind = m_params.weapon;
             Vector3 position = m_charInfo->m_position;
             position.y += s_weaponHeight;
             fn_8011E938(weaponKind, &position, &m_charInfo->m_rotation);
@@ -371,7 +371,7 @@ static const char *GetParamLabel(GadgetParamCursor *cursor) {
     static const char *s_notUsed = "Not Used";
 
     if (cursor->m_index == 1) {
-        const char *name = fn_8005BEEC(cursor->m_value);
+        const char *name = fn_8005BEEC(static_cast<Weapon::Kind::Id>(cursor->m_value));
 
         if (strcmp(name, "") == 0) {
             return s_notUsed;
@@ -384,7 +384,8 @@ static const char *GetParamLabel(GadgetParamCursor *cursor) {
 
 static GadgetParamInfo s_paramInfo[] = {
     {PARAM_SINT32, "model", 0, 0, 65536, 0.0f, 0.0f, 0.0f, GetParamName, 0},
-    {PARAM_SINT32, "weapon", 1, 1, 71, 0.0f, 0.0f, 0.0f, GetParamLabel, 0},
+    {PARAM_SINT32, "weapon", Weapon::Kind::HandGun, Weapon::Kind::HandGun, Weapon::Kind::Count - 1,
+     0.0f, 0.0f, 0.0f, GetParamLabel, 0},
     {PARAM_END},
 };
 

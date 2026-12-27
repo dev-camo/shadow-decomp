@@ -19,8 +19,6 @@
 
 namespace {
 
-const int kLaserRifleKind = 0x19;
-
 class LaserRifle : public Weapon::WeaponLaserBase {
   public:
     LaserRifle(const boost::weak_ptr<CharInfo> &owner,
@@ -67,7 +65,7 @@ const UnkWeaponModelDesc_8006465C s_itemModel = {s_itemParts, 3, s_itemNumbers, 
 
 LaserRifle::LaserRifle(const boost::weak_ptr<CharInfo> &owner,
                        const UnkWeaponModelDesc_8006465C *modelDesc)
-    : Weapon::WeaponLaserBase(owner, kLaserRifleKind) {
+    : Weapon::WeaponLaserBase(owner, Weapon::Kind::LaserRifle) {
     m_type = Weapon::Type::Laser;
     field_0x1C = new WeaponModel(owner, modelDesc);
 }
@@ -90,8 +88,8 @@ void LaserRifle::Update(float dt) {
 }
 
 /* Shoot and ShootAt build the shot's parameters, copy field_0x3C into them and pass them to Fire.
- * Fire passes them to fn_80051C34, which calls the bullet factory only when the table entry for
- * kind 0x19 and its creation function exist; whatever happens there, Fire then requests the sound
+ * Fire passes them to fn_80051C34, which calls the bullet factory only when the table entry for the
+ * laser rifle and its creation function exist; whatever happens there, Fire then requests the sound
  * and the effect (PlayShotEffects), calls fn_8005EB94(1) and returns -1.0f. All four require a
  * non-null field_0x1C with usable frame 0 storage (field_0x1C->GetFrameMatrix(0)) and a live audio
  * manager (AudioManager::Play). The effect that fn_8005E418 creates borrows its time-scale float
@@ -111,7 +109,7 @@ float LaserRifle::ShootAt(const Vector3 &arg, const Vector3 &target) {
 }
 
 float LaserRifle::Fire(const UnkParams_80051D10 &params) {
-    fn_80051C34(kLaserRifleKind, params);
+    fn_80051C34(Weapon::Kind::LaserRifle, params);
     PlayShotEffects();
     fn_8005EB94(1);
     return -1.0f;
@@ -129,13 +127,13 @@ void LaserRifle::Initialize() {
     RequestResourceByIndex(0x3E, REQUEST_FILE);
     RequestResourceByIndex(0x3F, REQUEST_FILE);
     RequestResourceByIndex(0x40, REQUEST_FILE);
-    fn_80051CC8(kLaserRifleKind);
-    fn_8005B760(kLaserRifleKind);
+    fn_80051CC8(Weapon::Kind::LaserRifle);
+    fn_8005B760(Weapon::Kind::LaserRifle);
 }
 
 void LaserRifle::Finalize() {
     std::printf("%s::Finalize\n", s_name);
-    fn_80051C80(kLaserRifleKind);
+    fn_80051C80(Weapon::Kind::LaserRifle);
 }
 
 Weapon::WeaponBase *LaserRifle::Create(const boost::weak_ptr<CharInfo> &owner) {

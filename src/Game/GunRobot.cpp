@@ -62,7 +62,9 @@ const UnkEnemyParaGroup_800C961C lbl_804CA13C[8] = {
 const UnkEnemyParaData_8017B8E4 lbl_805F54C0 = {lbl_804CA13C, 8};
 
 /* EnemyWeapon kind by WeaponType. */
-static const int s_weaponKinds[6] = {3, 4, 13, 19, 20, 25};
+static const Weapon::Kind::Id s_weaponKinds[6] = {
+    Weapon::Kind::AutoRifle,       Weapon::Kind::AntiAircraftRifle, Weapon::Kind::Bazooka,
+    Weapon::Kind::RocketLauncher4, Weapon::Kind::RocketLauncher8,   Weapon::Kind::LaserRifle};
 
 /* Display parts by BodyType. */
 const Unk801A35ACEntry lbl_804CA194[3] = {{3, -1}, {4, 30}, {5, 10}};

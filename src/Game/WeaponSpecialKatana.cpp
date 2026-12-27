@@ -1,5 +1,5 @@
 /* Katana (class name from RTTI, with Weapon::WeaponStickBase as its only direct base): the weapon
- * stick of the two weapon kinds "Katana01" and "Katana02". It strikes along the line between the
+ * stick of the two weapon kinds Katana01 and Katana02. It strikes along the line between the
  * positions of its model's frames 0 and 1 and can keep a Test::EffLocusMultiVtx task (the trail;
  * name inferred) on that line. StartAttack also passes bullet parameters to fn_80051C34 with the
  * weapon kind as the bullet kind unless the stick is already attacking. The file name and the
@@ -26,13 +26,6 @@
 #include "layout_check.h"
 
 namespace {
-
-/* The two weapon kinds of the katana, passed to WeaponStickBase and fn_8005B760. RequestBullet
- * passes the weapon's kind to fn_80051C34 as the bullet kind, so the kinds that the two
- * hooks below pass to fn_80051CC8 and fn_80051C80 are written with the same constants
- * (inferred). */
-const int kKatana01Kind = 0x39;
-const int kKatana02Kind = 0x3A;
 
 /* The model descriptions of the weapon and of its item, shared by both weapon kinds (placeholder
  * names, see WeaponModel.h). */
@@ -65,7 +58,7 @@ class Katana : public Weapon::WeaponStickBase {
   public:
     /* kind and damage are passed on to WeaponStickBase. The original has no out-of-line
      * constructor; the two Create functions expand it. */
-    Katana(const boost::weak_ptr<CharInfo> &owner, int kind, float damage)
+    Katana(const boost::weak_ptr<CharInfo> &owner, Weapon::Kind::Id kind, float damage)
         : Weapon::WeaponStickBase(owner, kind, damage) {
         field_0x3C = false;
         field_0x1C = new WeaponModel(owner, &s_weaponModel);
@@ -214,18 +207,18 @@ namespace WeaponSpecialKatana {
 void Initialize() {
     RequestResourceByIndex(0x4B, REQUEST_FILE);
     RequestResourceByIndex(0x4C, REQUEST_FILE);
-    fn_80051CC8(kKatana01Kind);
-    fn_80051CC8(kKatana02Kind);
-    fn_8005B760(kKatana01Kind);
-    fn_8005B760(kKatana02Kind);
+    fn_80051CC8(Weapon::Kind::Katana01);
+    fn_80051CC8(Weapon::Kind::Katana02);
+    fn_8005B760(Weapon::Kind::Katana01);
+    fn_8005B760(Weapon::Kind::Katana02);
 }
 
 /* Passes each bullet kind to fn_80051C80, as Weapon::HeavyShot::Finalize does for its kind; that
  * this is the unload hook is inferred from that. WeaponSpecial::Finalize calls it first, before
  * five other functions. */
 void Finalize() {
-    fn_80051C80(kKatana01Kind);
-    fn_80051C80(kKatana02Kind);
+    fn_80051C80(Weapon::Kind::Katana01);
+    fn_80051C80(Weapon::Kind::Katana02);
 }
 
 } // namespace WeaponSpecialKatana
@@ -236,7 +229,7 @@ namespace {
  * in the kind and the float that they pass to the constructor; the two item functions have the same
  * body. */
 Weapon::WeaponBase *Katana::CreateKatana01(const boost::weak_ptr<CharInfo> &owner) {
-    return new Katana(owner, kKatana01Kind, 4.0f);
+    return new Katana(owner, Weapon::Kind::Katana01, 4.0f);
 }
 
 Weapon::Item *Katana::CreateKatana01Item() {
@@ -244,7 +237,7 @@ Weapon::Item *Katana::CreateKatana01Item() {
 }
 
 Weapon::WeaponBase *Katana::CreateKatana02(const boost::weak_ptr<CharInfo> &owner) {
-    return new Katana(owner, kKatana02Kind, 8.0f);
+    return new Katana(owner, Weapon::Kind::Katana02, 8.0f);
 }
 
 Weapon::Item *Katana::CreateKatana02Item() {

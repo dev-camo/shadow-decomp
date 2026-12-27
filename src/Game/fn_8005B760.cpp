@@ -15,7 +15,7 @@ struct UnkWeaponTableEntry_8051DF38 {
 };
 CHECK_SIZEOF(UnkWeaponTableEntry_8051DF38, 0x10);
 
-UnkWeaponTableEntry_8051DF38 lbl_8051DF38[0x48] = {
+UnkWeaponTableEntry_8051DF38 lbl_8051DF38[Weapon::Kind::Count] = {
     {0, false, -1, false},
     {&g_handGunDescription, false, 0, true},
     {&g_subMachineGunDescription, false, 1, true},
@@ -90,13 +90,14 @@ UnkWeaponTableEntry_8051DF38 lbl_8051DF38[0x48] = {
     {0, true, -1, false},
 };
 
-int lbl_8051E3B8[4] = {0x44, 0x45, 0x46, 0x47};
+Weapon::Kind::Id lbl_8051E3B8[4] = {Weapon::Kind::AirBolt, Weapon::Kind::EmbeddedGun,
+                                    Weapon::Kind::EmbeddedBazooka, Weapon::Kind::ChaosSpear};
 
-extern "C" bool fn_8005BF14(int kind) {
+extern "C" bool fn_8005BF14(Weapon::Kind::Id kind) {
     return lbl_8051DF38[kind].available;
 }
 
-extern "C" const char *fn_8005BEEC(int kind) {
+extern "C" const char *fn_8005BEEC(Weapon::Kind::Id kind) {
     const UnkWeaponDescription_8005B9D4 *desc = lbl_8051DF38[kind].desc;
     if (desc != 0) {
         return desc->name;
@@ -105,7 +106,7 @@ extern "C" const char *fn_8005BEEC(int kind) {
 }
 
 extern "C" boost::shared_ptr<Weapon::WeaponBase> fn_8005BBF4(const boost::weak_ptr<CharInfo> &owner,
-                                                             int kind) {
+                                                             Weapon::Kind::Id kind) {
     if (!lbl_8051DF38[kind].available) {
         return boost::shared_ptr<Weapon::WeaponBase>();
     }
@@ -122,7 +123,7 @@ void Weapon::Item::fn_8005BBEC(int value) {
     field_0xC = value;
 }
 
-extern "C" boost::shared_ptr<Weapon::Item> fn_8005B9D4(int kind, int arg1) {
+extern "C" boost::shared_ptr<Weapon::Item> fn_8005B9D4(Weapon::Kind::Id kind, int arg1) {
     if (lbl_8051DF38[kind].available) {
         const UnkWeaponDescription_8005B9D4 *desc = lbl_8051DF38[kind].desc;
         if (desc != 0 && desc->createItem != 0) {
@@ -135,7 +136,7 @@ extern "C" boost::shared_ptr<Weapon::Item> fn_8005B9D4(int kind, int arg1) {
     return boost::shared_ptr<Weapon::Item>();
 }
 
-extern "C" int fn_8005B9AC(int kind) {
+extern "C" int fn_8005B9AC(Weapon::Kind::Id kind) {
     const UnkWeaponDescription_8005B9D4 *desc = lbl_8051DF38[kind].desc;
     if (desc != 0) {
         return desc->field_0x18;
@@ -143,7 +144,7 @@ extern "C" int fn_8005B9AC(int kind) {
     return 0;
 }
 
-extern "C" int fn_8005B984(int kind) {
+extern "C" int fn_8005B984(Weapon::Kind::Id kind) {
     const UnkWeaponDescription_8005B9D4 *desc = lbl_8051DF38[kind].desc;
     if (desc != 0) {
         return desc->field_0x1C;
@@ -151,7 +152,7 @@ extern "C" int fn_8005B984(int kind) {
     return 0;
 }
 
-extern "C" unsigned short fn_8005B954(int kind) {
+extern "C" unsigned short fn_8005B954(Weapon::Kind::Id kind) {
     const UnkWeaponDescription_8005B9D4 *desc = lbl_8051DF38[kind].desc;
     if (desc != 0) {
         return static_cast<unsigned short>(desc->field_0x20);
@@ -159,7 +160,7 @@ extern "C" unsigned short fn_8005B954(int kind) {
     return 0xFFFF;
 }
 
-extern "C" float fn_8005B92C(int kind) {
+extern "C" float fn_8005B92C(Weapon::Kind::Id kind) {
     const UnkWeaponDescription_8005B9D4 *desc = lbl_8051DF38[kind].desc;
     if (desc != 0) {
         return desc->field_0x24;
@@ -167,7 +168,7 @@ extern "C" float fn_8005B92C(int kind) {
     return 0.0f;
 }
 
-extern "C" float fn_8005B904(int kind) {
+extern "C" float fn_8005B904(Weapon::Kind::Id kind) {
     const UnkWeaponDescription_8005B9D4 *desc = lbl_8051DF38[kind].desc;
     if (desc != 0) {
         return desc->shootReaction;
@@ -175,7 +176,7 @@ extern "C" float fn_8005B904(int kind) {
     return 0.0f;
 }
 
-extern "C" float fn_8005B8DC(int kind) {
+extern "C" float fn_8005B8DC(Weapon::Kind::Id kind) {
     const UnkWeaponDescription_8005B9D4 *desc = lbl_8051DF38[kind].desc;
     if (desc != 0) {
         return desc->field_0x2C;
@@ -183,7 +184,7 @@ extern "C" float fn_8005B8DC(int kind) {
     return 0.0f;
 }
 
-extern "C" Vector2 fn_8005B898(int kind) {
+extern "C" Vector2 fn_8005B898(Weapon::Kind::Id kind) {
     const UnkWeaponDescription_8005B9D4 *desc = lbl_8051DF38[kind].desc;
     if (desc != 0) {
         return Vector2(desc->field_0x10, desc->field_0x14);
@@ -191,18 +192,18 @@ extern "C" Vector2 fn_8005B898(int kind) {
     return g_zeroVector2;
 }
 
-extern "C" void fn_8005B84C(int kind, const Matrix34 &matrix) {
+extern "C" void fn_8005B84C(Weapon::Kind::Id kind, const Matrix34 &matrix) {
     const UnkWeaponDescription_8005B9D4 *desc = lbl_8051DF38[kind].desc;
     if (desc != 0 && desc->shootEffect != 0) {
         desc->shootEffect(&matrix);
     }
 }
 
-extern "C" int fn_8005B834(int kind) {
+extern "C" int fn_8005B834(Weapon::Kind::Id kind) {
     return lbl_8051DF38[kind].field_0x8;
 }
 
-extern "C" bool fn_8005B81C(int kind) {
+extern "C" bool fn_8005B81C(Weapon::Kind::Id kind) {
     return lbl_8051DF38[kind].field_0xC;
 }
 
@@ -215,13 +216,13 @@ extern "C" void fn_8005B77C(void) {
     for (int i = 0; i < static_cast<int>(sizeof(lbl_8051DF38) / sizeof(lbl_8051DF38[0])); ++i) {
         lbl_8051DF38[i].available = false;
     }
-    /* The original clears the four indices in lbl_8051E3B8 (0x44..0x47) again even though the
-     * loop above already cleared every entry in lbl_8051DF38. */
+    /* The original clears the four kinds in lbl_8051E3B8 again even though the loop above already
+     * cleared every entry in lbl_8051DF38. */
     for (int i = 0; i < static_cast<int>(sizeof(lbl_8051E3B8) / sizeof(lbl_8051E3B8[0])); ++i) {
         lbl_8051DF38[lbl_8051E3B8[i]].available = false;
     }
 }
 
-extern "C" void fn_8005B760(int kind) {
+extern "C" void fn_8005B760(Weapon::Kind::Id kind) {
     lbl_8051DF38[kind].available = true;
 }

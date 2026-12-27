@@ -132,7 +132,8 @@ const Unk801A35ACEntry lbl_805F4F4C[1] = {
 };
 
 /* The weapon kind passed to EnemyWeapon's constructor for each weapon type. */
-const int lbl_804C62C4[4] = {0, 7, 17, 33};
+const Weapon::Kind::Id lbl_804C62C4[4] = {Weapon::Kind::None, Weapon::Kind::EggGun,
+                                          Weapon::Kind::EggBazooka, Weapon::Kind::EggSpear};
 
 const char *EggPawn::s_name = "EggPawn";
 

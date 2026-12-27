@@ -19,7 +19,7 @@ class LockonTarget;
  * inferred from LockonBaseImpl and call sites. */
 class WeaponLockonBase : public WeaponBase {
   public:
-    WeaponLockonBase(const boost::weak_ptr<CharInfo> &owner, int maxTargets, int kind);
+    WeaponLockonBase(const boost::weak_ptr<CharInfo> &owner, int maxTargets, Kind::Id kind);
     virtual ~WeaponLockonBase();
     virtual void OnLockon() = 0;
     virtual float OnFire(const boost::shared_ptr<LockonTarget> &target, int frameIndex) = 0;

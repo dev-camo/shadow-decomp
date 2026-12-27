@@ -49,12 +49,12 @@ CHECK_SIZEOF(BAGunShipParams, 0x24);
  * 0 only when the result is < 0 (a NaN stays). Some attacks take health from it in states 3 and 4
  * (see OnDamage). When the closing motion ends it only sets state 7 and clears bit 3 of m_gunFlags;
  * the next UpdateBody calls Gadget::Deactivate and sets the finished flag (bit 0 of m_flags). After
- * OnDamage has set state 6, the state switch of UpdateBody calls StartCrashEffect, passes weapon
- * kind 0x10 to SpawnScatteringWeapon and kind 3 to fn_80169B80, calls Gadget::Deactivate and sets
- * the finished flag. It also drives a SetGenerator::Manager built from "ComId", "num" and "delay",
- * rebuilt on every update in state 0; the calls on it are skipped while its pointer is null.
- * Behaviour inferred; method names marked "(name inferred)" and the parameters' pointer and
- * reference spellings are not original. */
+ * OnDamage has set state 6, the state switch of UpdateBody calls StartCrashEffect, passes
+ * Weapon::Kind::BigBarrel to SpawnScatteringWeapon and kind 3 to fn_80169B80, calls
+ * Gadget::Deactivate and sets the finished flag. It also drives a SetGenerator::Manager built from
+ * "ComId", "num" and "delay", rebuilt on every update in state 0; the calls on it are skipped while
+ * its pointer is null. Behaviour inferred; method names marked "(name inferred)" and the
+ * parameters' pointer and reference spellings are not original. */
 class BAGunShip : public Gadget {
   public:
     BAGunShip(Task *parent, SetAdapter *owner);
@@ -96,12 +96,12 @@ class BAGunShip : public Gadget {
      * (stMtnGetRotation) of the motion control of the model's part with id 0, or 0 without one
      * (name inferred). */
     void StartCrashEffect();
-    /* With a muzzle frame, passes kind 0x1D and a parameter block to fn_80051C34: the frame's
-     * position and the vector from there to the character that PlayerManager::GetPlayer returns for
-     * g_player1Id (to the origin when that character cannot be locked), with its y set to 0 when it
-     * is > 0 (a NaN y is left unchanged); then passes sound 0x7930 to AudioManager::Play. Without a
-     * muzzle frame nothing happens. Returns "interval" either way (a shot and its interval; name
-     * inferred). */
+    /* With a muzzle frame, passes Weapon::Kind::BKBattery and a parameter block to fn_80051C34: the
+     * frame's position and the vector from there to the character that PlayerManager::GetPlayer
+     * returns for g_player1Id (to the origin when that character cannot be locked), with its y set
+     * to 0 when it is > 0 (a NaN y is left unchanged); then passes sound 0x7930 to
+     * AudioManager::Play. Without a muzzle frame nothing happens. Returns "interval" either way (a
+     * shot and its interval; name inferred). */
     float Shoot();
 
     static const char *s_name;

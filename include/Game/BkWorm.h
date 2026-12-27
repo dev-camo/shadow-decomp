@@ -5,6 +5,7 @@
 #include "Game/BkWormAI.h"
 #include "Game/EnemyTemplate.h"
 #include "Game/UnkEnemySetData.h"
+#include "Game/WeaponKind.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
 #include "layout_check.h"
@@ -55,7 +56,7 @@ struct UnkBkWormWeapon_804C97C0 {
     /* 0x4 */ int count;
     /* Passed to fn_80051C34 with each shot and to SpawnScatteringWeapon as the weapon kind of the
      * drop. */
-    /* 0x8 */ int kind;
+    /* 0x8 */ Weapon::Kind::Id kind;
 };
 CHECK_SIZEOF(UnkBkWormWeapon_804C97C0, 0xC);
 
@@ -93,7 +94,7 @@ class BkWormBase : public EnemyWalkerCommon {
      * pointer at 0x38 as owner, target, 1, the frame's translation, the frame applied to (0, 0, -1)
      * and g_zeroVector (behaviour inferred). */
     void fn_80192608(Matrix34 *frame, const boost::shared_ptr<Weapon::LockonTarget> &target,
-                     int kind);
+                     Weapon::Kind::Id kind);
     /* Requests a stop of effect index of field_0x2A0 when its weak pointer still locks. */
     void fn_80192744(int index);
     /* Requests a stop of effect index of field_0x2A0 (fn_80192744), then stores in that slot the

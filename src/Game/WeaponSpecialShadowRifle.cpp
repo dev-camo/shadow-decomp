@@ -18,11 +18,6 @@
 
 namespace {
 
-/* The weapon kind of the shadow rifle, passed to WeaponGunBase and fn_8005B760. Shoot and ShootAt
- * pass the weapon's kind to fn_80051C34 as the bullet kind, so the kind that the two hooks
- * below pass to fn_80051CC8 and fn_80051C80 is written with the same constant (inferred). */
-const int kShadowRifleKind = 0x43;
-
 class ShadowRifle : public Weapon::WeaponGunBase {
   public:
     ShadowRifle(const boost::weak_ptr<CharInfo> &owner);
@@ -78,7 +73,7 @@ const UnkWeaponModelDesc_8006465C s_itemModel = {s_itemParts, 4, s_itemNumbers, 
 
 /* inline: the original has no out-of-line constructor; Create expands it. */
 inline ShadowRifle::ShadowRifle(const boost::weak_ptr<CharInfo> &owner)
-    : Weapon::WeaponGunBase(owner, kShadowRifleKind) {
+    : Weapon::WeaponGunBase(owner, Weapon::Kind::ShadowRifle) {
     field_0x1C = new WeaponModel(owner, &s_weaponModel);
 }
 
@@ -135,15 +130,15 @@ void Initialize() {
     RequestResourceByIndex(0x51, REQUEST_FILE);
     RequestResourceByIndex(0x65, REQUEST_FILE);
     RequestResourceByIndex(0x76, REQUEST_FILE);
-    fn_80051CC8(kShadowRifleKind);
-    fn_8005B760(kShadowRifleKind);
+    fn_80051CC8(Weapon::Kind::ShadowRifle);
+    fn_8005B760(Weapon::Kind::ShadowRifle);
 }
 
 /* Passes the bullet kind to fn_80051C80, as Weapon::HeavyShot::Finalize does for its kind; that
  * this is the unload hook is inferred from that. WeaponSpecial::Finalize calls it after five other
  * functions. */
 void Finalize() {
-    fn_80051C80(kShadowRifleKind);
+    fn_80051C80(Weapon::Kind::ShadowRifle);
 }
 
 } // namespace WeaponSpecialShadowRifle
@@ -160,9 +155,8 @@ Weapon::Item *ShadowRifle::CreateItem() {
 
 } // namespace
 
-/* The shadow rifle's weapon kind description (layout in WeaponItem.h). The first word of the record
- * of weapon kind 0x43 in the weapon table at 0x8051DF38 (the word at 0x8051E368, USA (GUPE8P))
- * points to it. */
+/* The shadow rifle's weapon kind description (layout in WeaponItem.h). The first word of the kind's
+ * record in the weapon table at 0x8051DF38 (the word at 0x8051E368, USA (GUPE8P)) points to it. */
 UnkWeaponDescription_8005B9D4 g_shadowRifleDescription = {
     ShadowRifle::s_name,
     ShadowRifle::Create,

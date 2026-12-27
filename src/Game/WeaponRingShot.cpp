@@ -1,7 +1,7 @@
 /* Weapon::RingShot (class name from RTTI, with Weapon::WeaponGunBase as its only direct base): a
- * gun weapon of kind 0xA. File name inferred from the class. The names of the static and
- * non-virtual methods are inferred from the code. Definitions are in reverse address order
- * (deferred inlining emits functions last-defined first). */
+ * gun (Kind::RingShot). File name inferred from the class. The names of the static and non-virtual
+ * methods are inferred from the code. Definitions are in reverse address order (deferred inlining
+ * emits functions last-defined first). */
 #include <cstdio>
 #include "Game/GadgetTypeInfo.h"
 #include "Game/MetersToUnits.h"
@@ -18,10 +18,6 @@
 #include "layout_check.h"
 
 namespace Weapon {
-
-/* The weapon kind and bullet kind of the RingShot. */
-static const int kRingShotKind = 0xA;
-static const int kRingShotBulletKind = 0xA;
 
 class RingShot : public WeaponGunBase {
   public:
@@ -83,7 +79,7 @@ static const UnkWeaponModelDesc_8006465C s_itemModel = {s_itemParts, 3, s_itemNu
 
 /* inline: the original has no out-of-line constructor; Create expands it. */
 inline RingShot::RingShot(const boost::weak_ptr<CharInfo> &owner)
-    : WeaponGunBase(owner, kRingShotKind) {
+    : WeaponGunBase(owner, Kind::RingShot) {
     field_0x1C = new WeaponModel(owner, &s_weaponModel);
 }
 
@@ -102,14 +98,14 @@ void RingShot::Update(float dt) {
 }
 
 float RingShot::Shoot(const Vector3 &arg) {
-    fn_80051C34(kRingShotBulletKind, fn_80069424(this, field_0x1C->GetFrameMatrix(0), arg));
+    fn_80051C34(Kind::RingShot, fn_80069424(this, field_0x1C->GetFrameMatrix(0), arg));
     PlayShotEffects();
     fn_8005EB94(1);
     return 1.0f;
 }
 
 float RingShot::ShootAt(const Vector3 &arg, const Vector3 &target) {
-    fn_80051C34(kRingShotBulletKind, fn_80069298(this, field_0x1C->GetFrameMatrix(0), arg, target));
+    fn_80051C34(Kind::RingShot, fn_80069298(this, field_0x1C->GetFrameMatrix(0), arg, target));
     PlayShotEffects();
     fn_8005EB94(1);
     return 1.0f;
@@ -130,8 +126,8 @@ void RingShot::Initialize() {
     RequestResourceByIndex(0x12, REQUEST_FILE);
     RequestResourceByIndex(0x5B, REQUEST_FILE);
     RequestResourceByIndex(0x6A, REQUEST_FILE);
-    fn_80051CC8(kRingShotBulletKind);
-    fn_8005B760(kRingShotKind);
+    fn_80051CC8(Kind::RingShot);
+    fn_8005B760(Kind::RingShot);
 }
 
 /* Matching workaround: stands in for a function that the linker removed. That it was in this file
@@ -154,7 +150,7 @@ void UnkDeadStripped_8006480C(Sonicteam::Gindows::Utility::VariableEditor::Varia
 
 void RingShot::Finalize() {
     printf("%s::Finalize\n", s_name);
-    fn_80051C80(kRingShotBulletKind);
+    fn_80051C80(Kind::RingShot);
 }
 
 WeaponBase *RingShot::Create(const boost::weak_ptr<CharInfo> &owner) {

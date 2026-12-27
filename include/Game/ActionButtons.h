@@ -1,6 +1,7 @@
 #ifndef GAME_ACTIONBUTTONS_H
 #define GAME_ACTIONBUTTONS_H
 
+#include "Game/WeaponKind.h"
 #include "layout_check.h"
 
 /* What the four buttons do now, and the weapon and the vehicle that TGiCommandWindow needs for the
@@ -40,7 +41,7 @@ class ActionButtons {
     CommandB GetCommandB() const;
     CommandX GetCommandX() const;
     void SetVehicleKind(int kind);
-    void SetWeaponKind(int kind);
+    void SetWeaponKind(Weapon::Kind::Id kind);
     void SetWeaponType(int type);
     void SetCommandY(CommandY command);
     void SetCommandB(CommandB command);
@@ -56,7 +57,7 @@ class ActionButtons {
     /* The type and the kind of the weapon that the player holds (Weapon::WeaponBase::GetType and
      * GetKind), or 0. The type picks the weapon icon. */
     /* 0x10 */ int m_weaponType;
-    /* 0x14 */ int m_weaponKind;
+    /* 0x14 */ Weapon::Kind::Id m_weaponKind;
     /* The kind of the vehicle that the player drives or can get on
      * (Vehicle::TVehicleBase::fn_801B6938), or 0. It picks the vehicle icon. */
     /* 0x18 */ int m_vehicleKind;

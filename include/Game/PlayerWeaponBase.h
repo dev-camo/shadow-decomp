@@ -31,7 +31,7 @@ class WeaponBase : public Task {
     virtual void Update(float dt) = 0;
     /* The override (0x8023B29C) compares arg0 with a word as a signed value and tests arg1 for
      * a negative value; the caller at 0x8009B7C0 passes two words and uses no result. */
-    virtual void UnkSlot2(int arg0, int arg1) = 0;
+    virtual void UnkSlot2(Weapon::Kind::Id kind, int ammo) = 0;
     /* Slot 3 (0x800ADDD8) is defined inline here: its weak copy is emitted after
      * PlayerShadow::Initialize in PlayerShadow.cpp and has an empty body. Slot 4 (0x800813B8) is
      * defined inline here: its weak copy is emitted after Grind::UpdateSpeed in
@@ -55,7 +55,7 @@ class WeaponBase : public Task {
     /* The overrides (0x8023B1B4, 0x8023B178) return the kind or the type of the weapon that the
      * member at 0x34 points to, or 0 without one; the callers compare the results as signed
      * words (0x8009B77C, 0x8008D670; 0x80081BF8 compares slot 6's with 5). */
-    virtual Weapon::WeaponKind UnkSlot5() = 0;
+    virtual Weapon::Kind::Id UnkSlot5() = 0;
     virtual int UnkSlot6() = 0;
     /* The override (0x8023B138) returns a float in f1: the result of a virtual function of the
      * object at 0x34, or the constant at 0x805F7318 without one. */

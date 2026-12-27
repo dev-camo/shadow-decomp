@@ -10,8 +10,8 @@
 #include "Game/UnkResult_80051B58.h"
 #include "Game/fn_8040_vector_types.h"
 
-/* Bullet factory dispatch table indexed by bullet kind (USA (GUPE8P) 0x8051D720..0x8051D840). */
-const UnkFactory_8051DDC8 *lbl_8051D720[72] = {
+/* The bullets' factories by the kind of the weapon (USA (GUPE8P) 0x8051D720..0x8051D840). */
+const UnkFactory_8051DDC8 *lbl_8051D720[Weapon::Kind::Count] = {
     0,
     &g_bulletGunFactory0,
     &g_bulletGunFactory1,
@@ -107,21 +107,21 @@ UnkParams_80051D10::UnkParams_80051D10(const boost::weak_ptr<CharInfo> &owner,
 
 extern "C" {
 
-void fn_80051CC8(int kind) {
+void fn_80051CC8(Weapon::Kind::Id kind) {
     const UnkFactory_8051DDC8 *entry = lbl_8051D720[kind];
     if (entry != 0 && entry->field_0x0 != 0) {
         entry->field_0x0();
     }
 }
 
-void fn_80051C80(int kind) {
+void fn_80051C80(Weapon::Kind::Id kind) {
     const UnkFactory_8051DDC8 *entry = lbl_8051D720[kind];
     if (entry != 0 && entry->field_0x4 != 0) {
         entry->field_0x4();
     }
 }
 
-void fn_80051C34(int kind, const UnkParams_80051D10 &params) {
+void fn_80051C34(Weapon::Kind::Id kind, const UnkParams_80051D10 &params) {
     const UnkFactory_8051DDC8 *entry = lbl_8051D720[kind];
     if (entry != 0 && entry->create != 0) {
         entry->create(&params);
@@ -140,7 +140,7 @@ UnkResult_80051B58::UnkResult_80051B58(bool hit)
 
 extern "C" {
 
-UnkResult_80051B58 fn_80051AF0(int kind, const UnkParams_80051D10 &params, float arg) {
+UnkResult_80051B58 fn_80051AF0(Weapon::Kind::Id kind, const UnkParams_80051D10 &params, float arg) {
     const UnkFactory_8051DDC8 *entry = lbl_8051D720[kind];
     if (entry != 0 && entry->field_0xC != 0) {
         return entry->field_0xC(params, arg);
@@ -148,7 +148,7 @@ UnkResult_80051B58 fn_80051AF0(int kind, const UnkParams_80051D10 &params, float
     return UnkResult_80051B58(false);
 }
 
-float fn_80051AC8(int kind) {
+float fn_80051AC8(Weapon::Kind::Id kind) {
     const UnkFactory_8051DDC8 *entry = lbl_8051D720[kind];
     if (entry != 0) {
         return entry->field_0x10;

@@ -29,14 +29,15 @@ namespace Weapon {
  * Member names and non-virtual method names are inferred from the code. */
 class Stick : public WeaponStickBase {
   public:
-    Stick(const boost::weak_ptr<CharInfo> &owner, int kind, const UnkWeaponModelDesc_8006465C *desc)
+    Stick(const boost::weak_ptr<CharInfo> &owner, Kind::Id kind,
+          const UnkWeaponModelDesc_8006465C *desc)
         : WeaponStickBase(owner, kind, 2.0f) {
         field_0x1C = new WeaponModel(owner, desc);
         field_0x3C = false;
         m_trail = 0;
     }
 
-    Stick(const boost::weak_ptr<CharInfo> &owner, int kind, int resourceKey,
+    Stick(const boost::weak_ptr<CharInfo> &owner, Kind::Id kind, int resourceKey,
           const UnkWeaponModelDesc_8006465C *desc)
         : WeaponStickBase(owner, kind, 2.0f) {
         field_0x1C = new WeaponModel(owner, resourceKey, desc);
@@ -200,7 +201,7 @@ void Stick::UpdateLine() {
     };                                                                                             \
     DEFINE_STICK_ITEM_MODEL(2)
 
-#define DEFINE_STICK_DEFAULT_1PART(Variant, WeaponKind, Res0, GadgetId, Desc18, Desc1C)            \
+#define DEFINE_STICK_DEFAULT_1PART(Variant, Res0, GadgetId, Desc18, Desc1C)                        \
     namespace {                                                                                    \
     namespace Variant {                                                                            \
     const char *s_name = #Variant;                                                                 \
@@ -208,11 +209,11 @@ void Stick::UpdateLine() {
     void Initialize() {                                                                            \
         printf("%s::Initialize\n", s_name);                                                        \
         RequestResourceByIndex(Res0, REQUEST_FILE);                                                \
-        fn_8005B760(WeaponKind);                                                                   \
+        fn_8005B760(Weapon::Kind::Variant);                                                        \
     }                                                                                              \
     DEFINE_STICK_COMMON_FINALIZE()                                                                 \
     Weapon::WeaponBase *Create(const boost::weak_ptr<CharInfo> &owner) {                           \
-        return new Weapon::Stick(owner, WeaponKind, &s_weaponModel);                               \
+        return new Weapon::Stick(owner, Weapon::Kind::Variant, &s_weaponModel);                    \
     }                                                                                              \
     Weapon::Item *CreateItem() {                                                                   \
         return new Weapon::Item(&s_itemModel);                                                     \
@@ -221,7 +222,7 @@ void Stick::UpdateLine() {
     }                                                                                              \
     DEFINE_STICK_COMMON_TAIL(Variant, GadgetId, Desc18, Desc1C)
 
-#define DEFINE_STICK_STAGE_1PART(Variant, WeaponKind, Res0, GadgetId)                              \
+#define DEFINE_STICK_STAGE_1PART(Variant, Res0, GadgetId)                                          \
     namespace {                                                                                    \
     namespace Variant {                                                                            \
     const char *s_name = #Variant;                                                                 \
@@ -229,11 +230,12 @@ void Stick::UpdateLine() {
     void Initialize() {                                                                            \
         printf("%s::Initialize\n", s_name);                                                        \
         RequestResourceByIndex(Res0, REQUEST_FILE);                                                \
-        fn_8005B760(WeaponKind);                                                                   \
+        fn_8005B760(Weapon::Kind::Variant);                                                        \
     }                                                                                              \
     DEFINE_STICK_COMMON_FINALIZE()                                                                 \
     Weapon::WeaponBase *Create(const boost::weak_ptr<CharInfo> &owner) {                           \
-        return new Weapon::Stick(owner, WeaponKind, RESOURCE_STAGE_GADGET, &s_weaponModel);        \
+        return new Weapon::Stick(owner, Weapon::Kind::Variant, RESOURCE_STAGE_GADGET,              \
+                                 &s_weaponModel);                                                  \
     }                                                                                              \
     Weapon::Item *CreateItem() {                                                                   \
         return new Weapon::Item(RESOURCE_STAGE_GADGET, &s_itemModel);                              \
@@ -242,7 +244,7 @@ void Stick::UpdateLine() {
     }                                                                                              \
     DEFINE_STICK_COMMON_TAIL(Variant, GadgetId, 4, 3)
 
-#define DEFINE_STICK_STAGE_2PART(Variant, WeaponKind, Res0, Res1, GadgetId)                        \
+#define DEFINE_STICK_STAGE_2PART(Variant, Res0, Res1, GadgetId)                                    \
     namespace {                                                                                    \
     namespace Variant {                                                                            \
     const char *s_name = #Variant;                                                                 \
@@ -251,11 +253,12 @@ void Stick::UpdateLine() {
         printf("%s::Initialize\n", s_name);                                                        \
         RequestResourceByIndex(Res0, REQUEST_FILE);                                                \
         RequestResourceByIndex(Res1, REQUEST_FILE);                                                \
-        fn_8005B760(WeaponKind);                                                                   \
+        fn_8005B760(Weapon::Kind::Variant);                                                        \
     }                                                                                              \
     DEFINE_STICK_COMMON_FINALIZE()                                                                 \
     Weapon::WeaponBase *Create(const boost::weak_ptr<CharInfo> &owner) {                           \
-        return new Weapon::Stick(owner, WeaponKind, RESOURCE_STAGE_GADGET, &s_weaponModel);        \
+        return new Weapon::Stick(owner, Weapon::Kind::Variant, RESOURCE_STAGE_GADGET,              \
+                                 &s_weaponModel);                                                  \
     }                                                                                              \
     Weapon::Item *CreateItem() {                                                                   \
         return new Weapon::Item(RESOURCE_STAGE_GADGET, &s_itemModel);                              \
@@ -264,26 +267,26 @@ void Stick::UpdateLine() {
     }                                                                                              \
     DEFINE_STICK_COMMON_TAIL(Variant, GadgetId, 4, 3)
 
-DEFINE_STICK_DEFAULT_1PART(SurvivalKnife, 0x1E, 0x47, 0xFA, 6, 2);
-DEFINE_STICK_DEFAULT_1PART(EggSpear, 0x21, 0x34, 0xFD, 6, 3);
-DEFINE_STICK_STAGE_1PART(Stick0100, 0x22, 0x3B, 0xFE);
-DEFINE_STICK_STAGE_2PART(Stick0200, 0x23, 0x2F, 0x30, 0xFF);
-DEFINE_STICK_STAGE_1PART(Stick0201, 0x24, 0x24, 0x100);
-DEFINE_STICK_STAGE_1PART(Stick0202, 0x25, 0x4D, 0x101);
-DEFINE_STICK_STAGE_2PART(Stick0301, 0x27, 0x32, 0x33, 0x103);
-DEFINE_STICK_STAGE_1PART(Stick0302, 0x28, 0x42, 0x104);
-DEFINE_STICK_STAGE_1PART(Stick0400, 0x29, 0x4E, 0x105);
-DEFINE_STICK_STAGE_2PART(Stick0401, 0x2A, 0x35, 0x36, 0x106);
-DEFINE_STICK_STAGE_1PART(Stick0402, 0x2B, 0x24, 0x107);
-DEFINE_STICK_STAGE_2PART(Stick0403, 0x2C, 0x2F, 0x30, 0x108);
-DEFINE_STICK_STAGE_2PART(Stick0404, 0x2D, 0x34, 0x35, 0x109);
-DEFINE_STICK_STAGE_1PART(Stick0501, 0x2F, 0x34, 0x10B);
-DEFINE_STICK_STAGE_1PART(Stick0502, 0x30, 0x2A, 0x10C);
-DEFINE_STICK_STAGE_2PART(Stick0503, 0x31, 0x4D, 0x4E, 0x10D);
-DEFINE_STICK_STAGE_2PART(Stick0504, 0x32, 0x34, 0x35, 0x10E);
-DEFINE_STICK_STAGE_1PART(Stick0600, 0x33, 0x35, 0x10F);
-DEFINE_STICK_STAGE_1PART(Stick0601, 0x34, 0x4C, 0x110);
-DEFINE_STICK_STAGE_1PART(Stick0602, 0x35, 0x4E, 0x111);
-DEFINE_STICK_STAGE_2PART(Stick0603, 0x36, 0x4B, 0x4C, 0x112);
-DEFINE_STICK_STAGE_1PART(Stick0604, 0x37, 0x4C, 0x113);
-DEFINE_STICK_STAGE_1PART(Stick0700, 0x38, 0x4C, 0x114);
+DEFINE_STICK_DEFAULT_1PART(SurvivalKnife, 0x47, 0xFA, 6, 2);
+DEFINE_STICK_DEFAULT_1PART(EggSpear, 0x34, 0xFD, 6, 3);
+DEFINE_STICK_STAGE_1PART(Stick0100, 0x3B, 0xFE);
+DEFINE_STICK_STAGE_2PART(Stick0200, 0x2F, 0x30, 0xFF);
+DEFINE_STICK_STAGE_1PART(Stick0201, 0x24, 0x100);
+DEFINE_STICK_STAGE_1PART(Stick0202, 0x4D, 0x101);
+DEFINE_STICK_STAGE_2PART(Stick0301, 0x32, 0x33, 0x103);
+DEFINE_STICK_STAGE_1PART(Stick0302, 0x42, 0x104);
+DEFINE_STICK_STAGE_1PART(Stick0400, 0x4E, 0x105);
+DEFINE_STICK_STAGE_2PART(Stick0401, 0x35, 0x36, 0x106);
+DEFINE_STICK_STAGE_1PART(Stick0402, 0x24, 0x107);
+DEFINE_STICK_STAGE_2PART(Stick0403, 0x2F, 0x30, 0x108);
+DEFINE_STICK_STAGE_2PART(Stick0404, 0x34, 0x35, 0x109);
+DEFINE_STICK_STAGE_1PART(Stick0501, 0x34, 0x10B);
+DEFINE_STICK_STAGE_1PART(Stick0502, 0x2A, 0x10C);
+DEFINE_STICK_STAGE_2PART(Stick0503, 0x4D, 0x4E, 0x10D);
+DEFINE_STICK_STAGE_2PART(Stick0504, 0x34, 0x35, 0x10E);
+DEFINE_STICK_STAGE_1PART(Stick0600, 0x35, 0x10F);
+DEFINE_STICK_STAGE_1PART(Stick0601, 0x4C, 0x110);
+DEFINE_STICK_STAGE_1PART(Stick0602, 0x4E, 0x111);
+DEFINE_STICK_STAGE_2PART(Stick0603, 0x4B, 0x4C, 0x112);
+DEFINE_STICK_STAGE_1PART(Stick0604, 0x4C, 0x113);
+DEFINE_STICK_STAGE_1PART(Stick0700, 0x4C, 0x114);

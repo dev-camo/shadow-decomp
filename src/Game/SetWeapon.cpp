@@ -171,7 +171,7 @@ void WeaponTask::Update(float dt) {
 }
 
 SetWeaponTask::SetWeaponTask(Task *parent, SetAdapter *owner)
-    : Gadget(parent, owner), m_weaponParam(1) {
+    : Gadget(parent, owner), m_weaponParam(Weapon::Kind::HandGun) {
     m_name = s_name;
     m_charInfo = CreateGadgetCharInfo(CharInfo::ID_WEAPON, CharInfo::CATEGORY_GADGET);
     ReadOwner(owner);
@@ -203,7 +203,7 @@ void SetWeaponTask::UpdateBody(float dt) {
 }
 
 void SetWeaponTask::ResetFromOwner(SetAdapter *owner) {
-    s32 previousKind = m_weaponKind;
+    Weapon::Kind::Id previousKind = m_weaponKind;
 
     ReadOwner(owner);
     UpdateArms();
@@ -250,7 +250,7 @@ static const char *GetParamLabel(GadgetParamCursor *cursor) {
     static const char *s_notUsed = "Not Used";
 
     if (cursor->m_index == 0) {
-        int kind = cursor->m_value;
+        Weapon::Kind::Id kind = static_cast<Weapon::Kind::Id>(cursor->m_value);
 
         if (fn_8005BF14(kind)) {
             const char *name = fn_8005BEEC(kind);
@@ -272,7 +272,8 @@ static bool fn_8011EB7C(const UnkProbeFilterRecord *record) {
     return record->flags & 1;
 }
 
-extern "C" void fn_8011E938(int kind, const Vector3 *position, UnkRotation3 *rotation) {
+extern "C" void fn_8011E938(Weapon::Kind::Id kind, const Vector3 *position,
+                            UnkRotation3 *rotation) {
     Vector3 ground = *position;
     Vector3 start;
     Vector3 end;
@@ -324,7 +325,8 @@ extern "C" void fn_8011E630(const boost::shared_ptr<Weapon::Item> &item, const V
 }
 
 static GadgetParamInfo s_paramInfo[] = {
-    {PARAM_SINT32, "weapon", 1, 1, 71, 0.0f, 0.0f, 0.0f, GetParamLabel, 0},
+    {PARAM_SINT32, "weapon", Weapon::Kind::HandGun, Weapon::Kind::HandGun, Weapon::Kind::Count - 1,
+     0.0f, 0.0f, 0.0f, GetParamLabel, 0},
     {PARAM_END},
 };
 

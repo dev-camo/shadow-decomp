@@ -2,6 +2,7 @@
 #define GAME_ENEMYWEAPON_H
 
 #include "Game/MaterialParam.h"
+#include "Game/WeaponKind.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
@@ -23,7 +24,7 @@ class EnemyWeapon {
      * weaponKind (fn_801AB754), then clears field_0x2C and sets m_materialParam.lightNum to 8.
      * weaponKind must be a valid weapon kind: fn_8005BBF4 indexes its table without a range
      * check. */
-    EnemyWeapon(const boost::weak_ptr<CharInfo> &owner, int weaponKind);
+    EnemyWeapon(const boost::weak_ptr<CharInfo> &owner, Weapon::Kind::Id weaponKind);
 
     /* fn_801AA830 and fn_801AA868 call slot 0x18 and slot 0x14 of the weapon when there is one
      * (fn_8005CF38 and fn_8005CF64 in Weapon::WeaponBase). */
@@ -74,7 +75,7 @@ class EnemyWeapon {
     /* Releases the weapon, creates the one of weaponKind for the owner (fn_8005BBF4) and, when it
      * has a model, passes m_materialParam to that model (WeaponModel::SetMaterialParam). weaponKind
      * is not range checked (see the constructor). */
-    void fn_801AB754(int weaponKind);
+    void fn_801AB754(Weapon::Kind::Id weaponKind);
 
     /* 0x00 */ unsigned char field_0x0; /* EggPawnBase clears it before calling fn_801AB3F0 */
     /* 0x04 */ boost::weak_ptr<CharInfo> m_owner;              /* name inferred */

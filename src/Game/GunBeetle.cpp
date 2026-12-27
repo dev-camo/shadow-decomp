@@ -15,14 +15,16 @@
 #include "Game/AudioManager.h"
 #include "Game/TaskManager.h"
 
-/* Weapon mounts and firing intervals, and the EnemyWeapon kind, by WeaponType (0-4). A kind of 0
- * means no weapon object. Type 2 is the spark type: its record holds the spark time. Type 4 gets
- * no weapon record at all (setup and reset skip it). */
+/* Weapon mounts and firing intervals, and the EnemyWeapon kind, by WeaponType (0-4).
+ * Weapon::Kind::None means no weapon object. Type 2 is the spark type: its record holds the spark
+ * time. Type 4 gets no weapon record at all (setup and reset skip it). */
 static const UnkGunBeetleWeaponType_804C9C70 s_weaponTypes[5] = {
     {0.0f, -3.0f, 0.15f}, {0.6f, -2.3f, 1.5f}, {0.0f, 0.0f, 5.0f},
     {0.0f, 0.0f, 0.15f},  {0.0f, 0.0f, 0.0f},
 };
-static const int s_weaponKinds[5] = {3, 19, 0, 2, 0};
+static const Weapon::Kind::Id s_weaponKinds[5] = {Weapon::Kind::AutoRifle,
+                                                  Weapon::Kind::RocketLauncher4, Weapon::Kind::None,
+                                                  Weapon::Kind::SubMachineGun, Weapon::Kind::None};
 
 /* Parameter groups passed to EnemyParamCommon's slot 0x40 (layout from its readers). */
 const UnkEnemyParaEntry_800C9178 lbl_804C9CC0[2] = {
@@ -84,7 +86,7 @@ inline UnkGunBeetleWeapon_80194C84::UnkGunBeetleWeapon_80194C84(
     const boost::weak_ptr<CharInfo> &owner, int weaponType) {
     m_type = &s_weaponTypes[weaponType];
     m_state = 0;
-    if (s_weaponKinds[weaponType] != 0) {
+    if (s_weaponKinds[weaponType] != Weapon::Kind::None) {
         m_weapon = new EnemyWeapon(owner, s_weaponKinds[weaponType]);
     } else {
         m_weapon = 0;
@@ -203,7 +205,7 @@ ScoreId GunBeetleBase::GetScoreId() {
 void GunBeetleBase::fn_801A84DC() {
     EnemyStatusCommon::fn_801A84DC();
     if (m_weapon != 0) {
-        if (s_weaponKinds[m_setData.weaponType] != 0) {
+        if (s_weaponKinds[m_setData.weaponType] != Weapon::Kind::None) {
             Vector3 offset = RotateY(Vector3(0.0f, 0.0f, 5.0f), fn_8017C684(this)->y);
             if (m_weapon->m_weapon != 0) {
                 m_weapon->m_weapon->fn_801AA8A0(offset);

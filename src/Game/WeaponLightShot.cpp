@@ -1,7 +1,7 @@
-/* Weapon::LightShot (class name from RTTI, with Weapon::WeaponGunBase as its only direct base):
- * a gun weapon of kind 8. File name inferred from the class. The names of the static and
- * non-virtual methods are inferred from the code. Definitions are in reverse address order
- * (deferred inlining emits functions last-defined first). */
+/* Weapon::LightShot (class name from RTTI, with Weapon::WeaponGunBase as its only direct base): a
+ * gun (Kind::LightShot). File name inferred from the class. The names of the static and non-virtual
+ * methods are inferred from the code. Definitions are in reverse address order (deferred inlining
+ * emits functions last-defined first). */
 #include <cstdio>
 #include "Game/GadgetTypeInfo.h"
 #include "Game/MetersToUnits.h"
@@ -17,10 +17,6 @@
 #include "layout_check.h"
 
 namespace Weapon {
-
-/* The weapon kind and bullet kind of the LightShot. */
-static const int kLightShotKind = 8;
-static const int kLightShotBulletKind = 8;
 
 class LightShot : public WeaponGunBase {
   public:
@@ -80,7 +76,7 @@ static const UnkWeaponModelDesc_8006465C s_itemModel = {s_itemParts, 2, s_itemNu
 
 /* inline: the original has no out-of-line constructor; Create expands it. */
 inline LightShot::LightShot(const boost::weak_ptr<CharInfo> &owner)
-    : WeaponGunBase(owner, kLightShotKind) {
+    : WeaponGunBase(owner, Kind::LightShot) {
     field_0x1C = new WeaponModel(owner, &s_weaponModel);
 }
 
@@ -99,15 +95,14 @@ void LightShot::Update(float dt) {
 }
 
 float LightShot::Shoot(const Vector3 &arg) {
-    fn_80051C34(kLightShotBulletKind, fn_80069424(this, field_0x1C->GetFrameMatrix(0), arg));
+    fn_80051C34(Kind::LightShot, fn_80069424(this, field_0x1C->GetFrameMatrix(0), arg));
     PlayShotEffects();
     fn_8005EB94(1);
     return 0.5f;
 }
 
 float LightShot::ShootAt(const Vector3 &arg, const Vector3 &target) {
-    fn_80051C34(kLightShotBulletKind,
-                fn_80069298(this, field_0x1C->GetFrameMatrix(0), arg, target));
+    fn_80051C34(Kind::LightShot, fn_80069298(this, field_0x1C->GetFrameMatrix(0), arg, target));
     PlayShotEffects();
     fn_8005EB94(1);
     return 0.5f;
@@ -127,13 +122,13 @@ void LightShot::Initialize() {
     RequestResourceByIndex(0xC, REQUEST_FILE);
     RequestResourceByIndex(0x59, REQUEST_FILE);
     RequestResourceByIndex(0x68, REQUEST_FILE);
-    fn_80051CC8(kLightShotBulletKind);
-    fn_8005B760(kLightShotKind);
+    fn_80051CC8(Kind::LightShot);
+    fn_8005B760(Kind::LightShot);
 }
 
 void LightShot::Finalize() {
     printf("%s::Finalize\n", s_name);
-    fn_80051C80(kLightShotBulletKind);
+    fn_80051C80(Kind::LightShot);
 }
 
 WeaponBase *LightShot::Create(const boost::weak_ptr<CharInfo> &owner) {
