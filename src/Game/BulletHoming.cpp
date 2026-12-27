@@ -60,8 +60,8 @@ static const HomingParams s_homingParams[8] = {
     {-1, -1, EFFECT_LAUNCHER_BOSS, 0, 4.0f, 0x201F, 1},
 };
 
-/* Steering and speed constants (names inferred; s_group0* is used when field_0x28 == 0 and
- * g_gameState.currentStage.isTwoPlayer == 0). */
+/* Steering and speed constants (names inferred; s_group0* belongs to bullets of Side::Player
+ * outside the two-player stages). */
 static float s_defaultSpeed = MetersToUnits(15.0f);
 static float s_defaultTurnRate = 40.0f;
 static float s_defaultTurnAccel = 0.0f;
@@ -77,10 +77,10 @@ static bool HomingProbeFilter(const UnkProbeFilterRecord *record) {
     return (record->flags & 0x000C0018) == 0;
 }
 
-static UnkResult_80051B58 fn_800582AC(int group,
-                                      const boost::shared_ptr<Weapon::LockonTarget> &lockonTarget,
-                                      const Vector3 *start, const Vector3 *end,
-                                      const boost::shared_ptr<CharaColliAttack> &attack) {
+static Weapon::Bullet::BulletHit
+fn_800582AC(int group, const boost::shared_ptr<Weapon::LockonTarget> &lockonTarget,
+            const Vector3 *start, const Vector3 *end,
+            const boost::shared_ptr<CharaColliAttack> &attack) {
     if (lockonTarget.get() != 0) {
         boost::shared_ptr<Target> target(lockonTarget->GetTarget().lock());
         if (target.get() != 0) {
@@ -92,15 +92,15 @@ static UnkResult_80051B58 fn_800582AC(int group,
                 CollisionResultList *hits =
                     probeWorld->fn_80021FE4(&seg, 3, group, HomingProbeFilter, 0);
                 if (hits != 0) {
-                    UnkResult_80051B58 result(false);
+                    Weapon::Bullet::BulletHit result(false);
                     for (UnkProbeIterator_80027374 it(hits->Begin()); it != hits->End(); it++) {
                         CollisionResult *node = *it;
                         UnkProbeHit_8001E9BC *hit = node->GetHit();
-                        result.field_0x0 = hit->GetPoint();
-                        result.field_0xC = hit->GetNormal();
-                        result.field_0x18 = *end - *start;
-                        result.field_0x2C = node->GetRangeAttr();
-                        result.field_0x30 = node->GetRangeKind();
+                        result.m_position = hit->GetPoint();
+                        result.m_normal = hit->GetNormal();
+                        result.m_movement = *end - *start;
+                        result.m_rangeAttr = node->GetRangeAttr();
+                        result.m_rangeKind = node->GetRangeKind();
                         boost::shared_ptr<CharaColliBase> colliBase(node->GetTarget().lock());
                         boost::shared_ptr<CharInfo> hitOwner;
                         if (colliBase.get() != 0) {
@@ -113,16 +113,16 @@ static UnkResult_80051B58 fn_800582AC(int group,
                         if (hitOwner == targetOwner && attack.get() != 0 &&
                             manager->HasDamageCallback(node)) {
                             manager->RunAttackCallbacks(attack, node, &result);
-                            result.field_0x35 = 0;
+                            result.m_isSurface = false;
                         }
-                        if (result.field_0x34 != 0) {
+                        if (result.m_isHit) {
                             break;
                         }
                     }
                     delete hits;
                     return result;
                 }
-                return UnkResult_80051B58(false);
+                return Weapon::Bullet::BulletHit(false);
             }
         }
     }
@@ -134,7 +134,7 @@ static Vector3 SteerDirection(const Vector3 &curDir, const Vector3 &targetDir, f
 namespace Weapon {
 namespace Bullet {
 
-Homing::Homing(const UnkParams_80051D10 &params, int kind, float range)
+Homing::Homing(const BulletParam &params, int kind, float range)
     : BulletBase(params), m_range(range), m_kind(kind) {
     m_target = params.m_target;
     if (m_target.get() != 0) {
@@ -147,7 +147,7 @@ Homing::Homing(const UnkParams_80051D10 &params, int kind, float range)
         m_turnRate = s_kind4TurnRate * (g_pi / 180.0f);
         m_turnAccel = s_kind4TurnAccel * (g_pi / 180.0f);
         m_flags.Set(2);
-    } else if (field_0x28 == 0 && !g_gameState.currentStage.isTwoPlayer) {
+    } else if (m_side == Side::Player && !g_gameState.currentStage.isTwoPlayer) {
         speed = s_group0Speed;
         m_turnRate = s_group0TurnRate * (g_pi / 180.0f);
         m_turnAccel = s_group0TurnAccel * (g_pi / 180.0f);
@@ -159,15 +159,15 @@ Homing::Homing(const UnkParams_80051D10 &params, int kind, float range)
         m_flags.Set(1);
     }
 
-    m_motion.position = params.field_0x10;
-    m_motion.rotation = AnglesToRotation(ForwardToAngles(-params.field_0x1C));
+    m_motion.position = params.m_position;
+    m_motion.rotation = AnglesToRotation(ForwardToAngles(-params.m_direction));
 
-    float fwdSpeed = Dot(params.field_0x28, params.field_0x1C.Normalized());
+    float fwdSpeed = Dot(params.m_shooterVelocity, params.m_direction.Normalized());
     float extraSpeed = 0.0f;
     if (fwdSpeed > extraSpeed) {
         extraSpeed = fwdSpeed;
     }
-    m_motion.velocity = params.field_0x1C.Normalized() * (speed + extraSpeed);
+    m_motion.velocity = params.m_direction.Normalized() * (speed + extraSpeed);
 
     if (s_homingParams[m_kind].modelResIdx >= 0) {
         m_model = new UnkBulletModel_8005930C(s_homingParams[m_kind].modelResKey,
@@ -176,7 +176,7 @@ Homing::Homing(const UnkParams_80051D10 &params, int kind, float range)
         m_model = 0;
     }
 
-    m_attack = fn_8005A300(params.field_0x34, params.m_owner,
+    m_attack = fn_8005A300(params.m_side, params.m_owner,
                            AttackCallback(boost::bind(&Homing::OnHitBefore, this, _1)),
                            AttackCallback(boost::bind(&Homing::OnHitAfter, this, _1)),
                            s_homingParams[m_kind].attackPower);
@@ -241,17 +241,17 @@ void Homing::Update(float dt) {
     Weapon::Bullet::BulletPosition next(AdvanceMotion(m_motion, dt));
     m_distance += Distance(next.position, m_motion.position);
 
-    UnkResult_80051B58 hit(false);
+    BulletHit hit(false);
     if (m_flags.Test(2)) {
         hit = fn_800582AC(m_cullingGroup, m_target, &m_motion.position, &next.position, m_attack);
     } else {
         hit = fn_8005AFE4(m_cullingGroup, &m_motion.position, &next.position, m_attack);
     }
 
-    if (hit.field_0x34 != 0) {
+    if (hit.m_isHit) {
         OnHit(hit);
         m_motion = next;
-        m_motion.position = hit.field_0x0;
+        m_motion.position = hit.m_position;
         delete this;
         return;
     }
@@ -269,17 +269,17 @@ void Homing::Update(float dt) {
     }
 
     if (m_flags.Test(1) && m_distance >= m_range) {
-        OnHit(UnkResult_80051B58(false, m_motion.position, m_motion.velocity.Normalized(),
-                                 m_motion.velocity));
+        OnHit(
+            BulletHit(false, m_motion.position, m_motion.velocity.Normalized(), m_motion.velocity));
         delete this;
     }
 }
 
-void Homing::OnHit(const UnkResult_80051B58 &hit) {
-    PlayEffect(hit.field_0x0, hit.field_0xC, 0xED, m_owner);
+void Homing::OnHit(const BulletHit &hit) {
+    PlayEffect(hit.m_position, hit.m_normal, 0xED, m_owner);
     int soundId = s_homingParams[m_kind].hitSoundId;
     if (soundId >= 0) {
-        AudioManager::Instance()->Play(static_cast<u16>(soundId), &hit.field_0x0, 0,
+        AudioManager::Instance()->Play(static_cast<u16>(soundId), &hit.m_position, 0,
                                        SE_OPTION_POSITION);
     }
 }
@@ -314,14 +314,14 @@ void Homing::OnHitBefore(AttackCallbackParam &param) {
 
 void Homing::OnHitAfter(AttackCallbackParam &param) {
     m_attack->AddHit(param.m_defender);
-    UnkResult_80051B58 *result = static_cast<UnkResult_80051B58 *>(param.m_payload);
-    result->field_0x38 = param.m_result;
+    BulletHit *result = static_cast<BulletHit *>(param.m_payload);
+    result->m_attackResult = param.m_result;
     /* An object that ignores the attack does not stop the bullet. */
     switch (param.m_result) {
     case ATTACK_RESULT_DAMAGED:
     case ATTACK_RESULT_DESTROYED:
     case ATTACK_RESULT_BLOCKED:
-        result->field_0x34 = 1;
+        result->m_isHit = true;
         break;
     case ATTACK_RESULT_IGNORED:
         break;
@@ -336,17 +336,17 @@ void fn_80056EE8();
 void fn_80056EC0();
 void fn_80056E98();
 void fn_80056E94();
-void fn_80056E4C(const UnkParams_80051D10 *params);
-void fn_80056E04(const UnkParams_80051D10 *params);
-void fn_80056DBC(const UnkParams_80051D10 *params);
-void fn_80056D6C(const UnkParams_80051D10 *params);
-void fn_80056D1C(const UnkParams_80051D10 *params);
-void fn_80056CCC(const UnkParams_80051D10 *params);
-void fn_80056C7C(const UnkParams_80051D10 *params);
-void fn_80056C2C(const UnkParams_80051D10 *params);
-void fn_80056BDC(const UnkParams_80051D10 *params);
-void fn_80056B8C(const UnkParams_80051D10 *params);
-void fn_80056B3C(const UnkParams_80051D10 *params);
+void fn_80056E4C(const Weapon::Bullet::BulletParam *params);
+void fn_80056E04(const Weapon::Bullet::BulletParam *params);
+void fn_80056DBC(const Weapon::Bullet::BulletParam *params);
+void fn_80056D6C(const Weapon::Bullet::BulletParam *params);
+void fn_80056D1C(const Weapon::Bullet::BulletParam *params);
+void fn_80056CCC(const Weapon::Bullet::BulletParam *params);
+void fn_80056C7C(const Weapon::Bullet::BulletParam *params);
+void fn_80056C2C(const Weapon::Bullet::BulletParam *params);
+void fn_80056BDC(const Weapon::Bullet::BulletParam *params);
+void fn_80056B8C(const Weapon::Bullet::BulletParam *params);
+void fn_80056B3C(const Weapon::Bullet::BulletParam *params);
 }
 
 /* Bullet table entries for Weapon::Bullet::Homing variants (placeholder names). */
@@ -383,47 +383,47 @@ void fn_80056E94() {}
 
 /* Each factory creates a self-owning Homing bullet registered with BulletManagerTask by
  * BulletBase's constructor. */
-void fn_80056E4C(const UnkParams_80051D10 *params) {
+void fn_80056E4C(const Weapon::Bullet::BulletParam *params) {
     new Weapon::Bullet::Homing(*params, 0, 300.0f);
 }
 
-void fn_80056E04(const UnkParams_80051D10 *params) {
+void fn_80056E04(const Weapon::Bullet::BulletParam *params) {
     new Weapon::Bullet::Homing(*params, 1, 300.0f);
 }
 
-void fn_80056DBC(const UnkParams_80051D10 *params) {
+void fn_80056DBC(const Weapon::Bullet::BulletParam *params) {
     new Weapon::Bullet::Homing(*params, 1, 300.0f);
 }
 
-void fn_80056D6C(const UnkParams_80051D10 *params) {
+void fn_80056D6C(const Weapon::Bullet::BulletParam *params) {
     new Weapon::Bullet::Homing(*params, 2, lbl_8051DD50.field_0x10);
 }
 
-void fn_80056D1C(const UnkParams_80051D10 *params) {
+void fn_80056D1C(const Weapon::Bullet::BulletParam *params) {
     new Weapon::Bullet::Homing(*params, 2, lbl_8051DD64.field_0x10);
 }
 
-void fn_80056CCC(const UnkParams_80051D10 *params) {
+void fn_80056CCC(const Weapon::Bullet::BulletParam *params) {
     new Weapon::Bullet::Homing(*params, 3, lbl_8051DD78.field_0x10);
 }
 
-void fn_80056C7C(const UnkParams_80051D10 *params) {
+void fn_80056C7C(const Weapon::Bullet::BulletParam *params) {
     new Weapon::Bullet::Homing(*params, 4, lbl_8051DD8C.field_0x10);
 }
 
-void fn_80056C2C(const UnkParams_80051D10 *params) {
+void fn_80056C2C(const Weapon::Bullet::BulletParam *params) {
     new Weapon::Bullet::Homing(*params, 5, lbl_8051DDA0.field_0x10);
 }
 
-void fn_80056BDC(const UnkParams_80051D10 *params) {
+void fn_80056BDC(const Weapon::Bullet::BulletParam *params) {
     new Weapon::Bullet::Homing(*params, 6, lbl_8051DDB4.field_0x10);
 }
 
-void fn_80056B8C(const UnkParams_80051D10 *params) {
+void fn_80056B8C(const Weapon::Bullet::BulletParam *params) {
     new Weapon::Bullet::Homing(*params, 1, lbl_8051DDC8.field_0x10);
 }
 
-void fn_80056B3C(const UnkParams_80051D10 *params) {
+void fn_80056B3C(const Weapon::Bullet::BulletParam *params) {
     new Weapon::Bullet::Homing(*params, 7, lbl_8051DDDC.field_0x10);
 }
 }

@@ -8,18 +8,16 @@
 namespace Weapon {
 namespace Bullet {
 
-/* The 0x84-byte record that a laser hit passes to the parameters' motion callback (class name from
- * the RTTI string of a bound function in Game/PlayerShadowWeaponGun.cpp; built at USA (GUPE8P)
- * 0x80220D24 in BulletLaser.cpp): the hit result, the shot's motion before the step, and that
- * motion moved to the hit's position. Its constructor
- * (0x80220F14) copies the three, and its destructor (0x80220EC8) destroys the hit result. */
+/* What a laser bullet passes to the m_reflectCallback of its BulletParam after a hit (class name
+ * from the RTTI string of a bound function in Game/PlayerShadowWeaponGun.cpp; built at USA (GUPE8P)
+ * 0x80220D24 in BulletLaser.cpp): the hit, the bullet's motion before the step, and that motion
+ * moved to the hit's position. */
 struct LaserReflectEventArgs {
-    LaserReflectEventArgs(const UnkResult_80051B58 &hit,
-                          const Weapon::Bullet::BulletPosition &motion,
+    LaserReflectEventArgs(const BulletHit &hit, const Weapon::Bullet::BulletPosition &motion,
                           const Weapon::Bullet::BulletPosition &next)
         : hit(hit), motion(motion), next(next) {}
 
-    /* 0x00 */ UnkResult_80051B58 hit;
+    /* 0x00 */ BulletHit hit;
     /* 0x3C */ Weapon::Bullet::BulletPosition motion;
     /* 0x60 */ Weapon::Bullet::BulletPosition next;
 };

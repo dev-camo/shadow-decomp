@@ -37,30 +37,28 @@ CHECK_SIZEOF(Weapon::Bullet::BulletPosition, 0x24);
 } // namespace Weapon
 
 extern "C" {
-/* Builds a motion from the bullet parameters: position is field_0x10 of params; velocity is
- * field_0x1C normalised and scaled by speed plus the dot product of field_0x28 with that unit
- * vector when the product is above 0; rotation is the pitch and yaw that ForwardToAngles gives for
- * the negated field_0x1C, with a zero roll (behaviour from its body; the name of the function is
- * unknown, the reference and the by-value result are inferred). */
-Weapon::Bullet::BulletPosition fn_8005A228(const UnkParams_80051D10 &params, float speed);
+/* Returns the motion with which a bullet starts: at the position of params, along their direction
+ * with the given speed, to which the part of the shooter's velocity along the direction is added
+ * when it is above 0, and turned to the pitch and yaw of the reversed direction with a zero roll
+ * (behaviour from its body; the name of the function is unknown, the reference and the by-value
+ * result are inferred). */
+Weapon::Bullet::BulletPosition fn_8005A228(const Weapon::Bullet::BulletParam &params, float speed);
 }
 
 namespace Weapon {
 namespace Bullet {
 
 /* Weapon::Bullet::BulletBase (class name from RTTI): the base of the bullets. Its constructor
- * (0x8005230C) and destructor (0x80052240) are out of line; the constructor copies field_0x34 of
- * the parameters to field_0x28 and the parameters' owner to m_owner, sets m_cullingGroup to the
- * group of a player's attacks when field_0x28 is 0 and to that of an enemy's otherwise, sets
- * m_distance to 0 and passes the bullet to fn_80058B80 with the object that
- * UnkManagerSingleton_800522A8::Instance() returns; the destructor passes it to fn_80058B5C with
- * the same object. Slot 1 of its vtable (0x8051D840) is null (a pure virtual function). Member
- * names are inferred where they are not placeholders; the reference parameter of the constructor is
- * inferred. */
+ * (0x8005230C) and destructor (0x80052240) are out of line; the constructor copies the parameters'
+ * side and owner, sets m_cullingGroup to the group of a player's attacks for Side::Player and to
+ * that of an enemy's otherwise, sets m_distance to 0 and passes the bullet to fn_80058B80 with the
+ * object that UnkManagerSingleton_800522A8::Instance() returns; the destructor passes it to
+ * fn_80058B5C with the same object. Slot 1 of its vtable (0x8051D840) is null (a pure virtual
+ * function). Member names are inferred, and so is the reference parameter of the constructor. */
 class BulletBase {
   public:
-    BulletBase(const UnkParams_80051D10 &params);
-    /* Copies motion, field_0x28, m_cullingGroup and m_owner from other, resets m_distance to 0 and
+    BulletBase(const BulletParam &params);
+    /* Copies motion, m_side, m_cullingGroup and m_owner from other, resets m_distance to 0 and
      * registers with the bullet list (USA (GUPE8P) 0x800523A4). */
     BulletBase(const BulletBase &other);
     virtual ~BulletBase();
@@ -68,7 +66,7 @@ class BulletBase {
     virtual void Update(float dt) = 0;
 
     /* 0x04 */ Weapon::Bullet::BulletPosition m_motion;
-    /* 0x28 */ int field_0x28;
+    /* 0x28 */ Side::Id m_side;
     /* 0x2C */ boost::weak_ptr<CharInfo> m_owner;
     /* What the bullet's tests pass as their culling group. */
     /* 0x34 */ int m_cullingGroup;

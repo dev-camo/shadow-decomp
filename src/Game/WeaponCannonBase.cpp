@@ -49,7 +49,7 @@ float WeaponCannonBase::fn_8005E07C() {
 
 /* Requires a live field_0x1C model with usable frame-0 storage (WeaponModel::GetFrameMatrix is
  * called unchecked). */
-UnkResult_80051B58 WeaponCannonBase::fn_8005E014() {
+Bullet::BulletHit WeaponCannonBase::fn_8005E014() {
     return fn_80051AF0(m_kind, fn_80069540(this, field_0x1C->GetFrameMatrix(0)), 2.0f);
 }
 

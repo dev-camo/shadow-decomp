@@ -1,8 +1,8 @@
-/* The table of the bullets and the functions that create bullets from it, UnkResult_80051B58(bool)
- * and two constructors of UnkParams_80051D10. File name inferred from the alphabetical link order
- * of the North American Xbox release (see Game/Weapon.cpp), where the files of the bullets follow
- * those of the weapons and this one comes first (0x2746F0). Definitions are in reverse address
- * order (deferred inlining emits functions last-defined first). */
+/* The table of the bullets and the functions that create bullets from it, BulletHit's constructor
+ * and two of BulletParam's. File name inferred from the alphabetical link order of the North
+ * American Xbox release (see Game/Weapon.cpp), where the files of the bullets follow those of the
+ * weapons and this one comes first (0x2746F0). Definitions are in reverse address order (deferred
+ * inlining emits functions last-defined first). */
 #include "Game/CharInfo.h"
 /* Nothing here uses TargetManageTask.h. The file's .sbss is the instance pointer of its manager
  * class (USA (GUPE8P) 0x805EE200), so the original file includes the class (see
@@ -88,23 +88,24 @@ const UnkFactory_8051DDC8 *lbl_8051D720[Weapon::Kind::Count] = {
     0,
 };
 
-UnkParams_80051D10::UnkParams_80051D10(const boost::weak_ptr<CharInfo> &owner, int arg2,
-                                       const Vector3 &position, const Vector3 &direction)
-    : m_owner(owner), m_target(), field_0x10(position), field_0x1C(direction), field_0x34(arg2) {
+Weapon::Bullet::BulletParam::BulletParam(const boost::weak_ptr<CharInfo> &owner, Side::Id side,
+                                         const Vector3 &position, const Vector3 &direction)
+    : m_owner(owner), m_target(), m_position(position), m_direction(direction), m_side(side) {
     boost::shared_ptr<CharInfo> locked = m_owner.lock();
     if (locked.get() != 0) {
-        field_0x28 = locked->m_velocity;
+        m_shooterVelocity = locked->m_velocity;
     } else {
-        field_0x28.Clear();
+        m_shooterVelocity.Clear();
     }
 }
 
-UnkParams_80051D10::UnkParams_80051D10(const boost::weak_ptr<CharInfo> &owner,
-                                       const boost::shared_ptr<Weapon::LockonTarget> &target,
-                                       int arg2, const Matrix34 *matrix, const Vector3 *arg4)
-    : m_owner(owner), m_target(target), field_0x28(*arg4), field_0x34(arg2) {
-    field_0x10 = GetTranslation(matrix);
-    field_0x1C = matrix->TransformDirection(Vector3(0.0f, 0.0f, -1.0f));
+Weapon::Bullet::BulletParam::BulletParam(const boost::weak_ptr<CharInfo> &owner,
+                                         const boost::shared_ptr<Weapon::LockonTarget> &target,
+                                         Side::Id side, const Matrix34 *matrix,
+                                         const Vector3 *shooterVelocity)
+    : m_owner(owner), m_target(target), m_shooterVelocity(*shooterVelocity), m_side(side) {
+    m_position = GetTranslation(matrix);
+    m_direction = matrix->TransformDirection(Vector3(0.0f, 0.0f, -1.0f));
 }
 
 extern "C" {
@@ -123,7 +124,7 @@ void fn_80051C80(Weapon::Kind::Id kind) {
     }
 }
 
-void fn_80051C34(Weapon::Kind::Id kind, const UnkParams_80051D10 &params) {
+void fn_80051C34(Weapon::Kind::Id kind, const Weapon::Bullet::BulletParam &params) {
     const UnkFactory_8051DDC8 *entry = lbl_8051D720[kind];
     if (entry != 0 && entry->create != 0) {
         entry->create(&params);
@@ -131,23 +132,24 @@ void fn_80051C34(Weapon::Kind::Id kind, const UnkParams_80051D10 &params) {
 }
 }
 
-UnkResult_80051B58::UnkResult_80051B58(bool hit)
-    : field_0x0(g_zeroVector), field_0xC(g_zeroVector), field_0x18(g_zeroVector), field_0x24(),
-      field_0x2C(0), field_0x30(0), field_0x34(hit), field_0x35(0) {
+Weapon::Bullet::BulletHit::BulletHit(bool isHit)
+    : m_position(g_zeroVector), m_normal(g_zeroVector), m_movement(g_zeroVector), m_charInfo(),
+      m_rangeAttr(0), m_rangeKind(0), m_isHit(isHit), m_isSurface(false) {
     //! @bug The original leaves this word unset. Homing::Update copies it even on a miss.
 #ifndef SHADOW_MATCHING
-    field_0x38 = 0;
+    m_attackResult = 0;
 #endif
 }
 
 extern "C" {
 
-UnkResult_80051B58 fn_80051AF0(Weapon::Kind::Id kind, const UnkParams_80051D10 &params, float arg) {
+Weapon::Bullet::BulletHit fn_80051AF0(Weapon::Kind::Id kind,
+                                      const Weapon::Bullet::BulletParam &params, float arg) {
     const UnkFactory_8051DDC8 *entry = lbl_8051D720[kind];
     if (entry != 0 && entry->field_0xC != 0) {
         return entry->field_0xC(params, arg);
     }
-    return UnkResult_80051B58(false);
+    return Weapon::Bullet::BulletHit(false);
 }
 
 float fn_80051AC8(Weapon::Kind::Id kind) {

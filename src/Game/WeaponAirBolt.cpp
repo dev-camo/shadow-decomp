@@ -46,7 +46,7 @@ void AirBolt::Update(float dt) {
 float AirBolt::OnFire(const boost::shared_ptr<LockonTarget> &target, int frameIndex) {
     Matrix34 *matrix = &m_muzzleMatrices[frameIndex];
     {
-        const UnkParams_80051D10 &params = fn_800690E4(this, matrix, target);
+        const Bullet::BulletParam &params = fn_800690E4(this, matrix, target);
         lbl_8051DD8C.create(&params);
     }
     PlayShotSound(matrix);

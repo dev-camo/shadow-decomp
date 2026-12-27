@@ -42,7 +42,7 @@ namespace Bullet {
  * inferred from the bodies. */
 class Homing : public BulletBase {
   public:
-    Homing(const UnkParams_80051D10 &params, int kind, float range);
+    Homing(const BulletParam &params, int kind, float range);
     virtual ~Homing();
     virtual void Update(float dt);
 
@@ -52,7 +52,7 @@ class Homing : public BulletBase {
                                                  float dt);
     /* Plays the hit effect (0xED) and, when the kind's sound id is non-negative, the hit sound
      * (name inferred). */
-    void OnHit(const UnkResult_80051B58 &hit);
+    void OnHit(const BulletHit &hit);
     /* Plays the trail effect effectId of launcher (name inferred). */
     void StartEffect(EffectLauncherIndex launcher, int effectId);
     /* Clears ELEMENT_ACTIVE on m_effect and resets it when live (name inferred). */
@@ -61,8 +61,8 @@ class Homing : public BulletBase {
     void UpdateEffect();
     /* The callbacks of m_attack (names inferred). OnHitBefore writes the normalised velocity to
      * param.m_direction and the speed to param.m_speed; OnHitAfter records the hit target, copies
-     * param.m_result to result->field_0x38, and sets result->field_0x34 for ATTACK_RESULT_DAMAGED,
-     * ATTACK_RESULT_DESTROYED and ATTACK_RESULT_BLOCKED. */
+     * param.m_result to m_attackResult of the payload, and sets its m_isHit for
+     * ATTACK_RESULT_DAMAGED, ATTACK_RESULT_DESTROYED and ATTACK_RESULT_BLOCKED. */
     void OnHitBefore(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     void OnHitAfter(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
 

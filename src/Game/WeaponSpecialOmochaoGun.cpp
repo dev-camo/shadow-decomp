@@ -33,7 +33,7 @@ class OmochaoGun : public Weapon::WeaponLaserBase {
     virtual float ShootAt(const Vector3 &arg, const Vector3 &target);
 
     void RefreshEffect();
-    float Fire(const UnkParams_80051D10 &params);
+    float Fire(const Weapon::Bullet::BulletParam &params);
     void PlayShotSound();
 
     static Weapon::WeaponBase *Create01(const boost::weak_ptr<CharInfo> &owner);
@@ -132,14 +132,15 @@ void OmochaoGun::fn_8005CF38() {
  * allocation in the constructor) and usable frame 0 storage (PlayShotSound also dereferences the
  * frame 0 pointer via GetTranslation). */
 float OmochaoGun::Shoot(const Vector3 &arg) {
-    UnkParams_80051D10 params = fn_80069424(this, field_0x1C->GetFrameMatrix(0), arg);
-    params.field_0x38 = field_0x3C;
+    Weapon::Bullet::BulletParam params = fn_80069424(this, field_0x1C->GetFrameMatrix(0), arg);
+    params.m_reflectCallback = field_0x3C;
     return Fire(params);
 }
 
 float OmochaoGun::ShootAt(const Vector3 &arg, const Vector3 &target) {
-    UnkParams_80051D10 params = fn_80069298(this, field_0x1C->GetFrameMatrix(0), arg, target);
-    params.field_0x38 = field_0x3C;
+    Weapon::Bullet::BulletParam params =
+        fn_80069298(this, field_0x1C->GetFrameMatrix(0), arg, target);
+    params.m_reflectCallback = field_0x3C;
     return Fire(params);
 }
 
@@ -150,7 +151,7 @@ void OmochaoGun::RefreshEffect() {
     m_effect = Weapon::PlayEffectFollowing(field_0x1C->GetFrameMatrix(0), 0x1DF, m_owner);
 }
 
-float OmochaoGun::Fire(const UnkParams_80051D10 &params) {
+float OmochaoGun::Fire(const Weapon::Bullet::BulletParam &params) {
     fn_80051C34(m_kind, params);
     PlayShotSound();
     fn_8005EB94(1);

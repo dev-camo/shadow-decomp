@@ -12,16 +12,16 @@ namespace Bullet {
 BulletBase::BulletBase(const BulletBase &other) {
     fn_80058B80(UnkManagerSingleton_800522A8::Instance(), this);
     m_motion = other.m_motion;
-    field_0x28 = other.field_0x28;
+    m_side = other.m_side;
     m_cullingGroup = other.m_cullingGroup;
     m_owner = other.m_owner;
     m_distance = 0.0f;
 }
 
-BulletBase::BulletBase(const UnkParams_80051D10 &params)
-    : field_0x28(params.field_0x34), m_owner(params.m_owner) {
+BulletBase::BulletBase(const BulletParam &params) : m_side(params.m_side), m_owner(params.m_owner) {
     fn_80058B80(UnkManagerSingleton_800522A8::Instance(), this);
-    m_cullingGroup = (field_0x28 == 0) ? CULLING_GROUP_PLAYER_ATTACK : CULLING_GROUP_ENEMY_ATTACK;
+    m_cullingGroup =
+        (m_side == Side::Player) ? CULLING_GROUP_PLAYER_ATTACK : CULLING_GROUP_ENEMY_ATTACK;
     m_distance = 0.0f;
 }
 

@@ -14,11 +14,11 @@
 
 namespace BulletSatelliteLaser {
 
-SatelliteLaser::SatelliteLaser(const UnkParams_80051D10 &params, int kind)
+SatelliteLaser::SatelliteLaser(const Weapon::Bullet::BulletParam &params, int kind)
     : Task(TaskManager::Instance()->GetTaskRoot(11)) {
     m_name = "SatelliteLaser";
     m_owner = params.m_owner;
-    field_0x38 = params.field_0x34;
+    m_side = params.m_side;
     m_kind = kind;
     m_timer = 1.0f;
 
@@ -60,8 +60,8 @@ void SatelliteLaser::Update(float dt) {
 void SatelliteLaser::Explode() {
     int mask = 4;
 
-    switch (field_0x38) {
-    case 0:
+    switch (m_side) {
+    case Weapon::Bullet::Side::Player:
         mask |= 2;
         break;
     default:
@@ -90,11 +90,11 @@ void SatelliteLaser::Explode() {
     fn_8034DF48(7, -2);
 }
 
-void SatelliteLaser::CreateKind0(const UnkParams_80051D10 *params) {
+void SatelliteLaser::CreateKind0(const Weapon::Bullet::BulletParam *params) {
     new SatelliteLaser(*params, 0);
 }
 
-void SatelliteLaser::CreateKind1(const UnkParams_80051D10 *params) {
+void SatelliteLaser::CreateKind1(const Weapon::Bullet::BulletParam *params) {
     new SatelliteLaser(*params, 1);
 }
 

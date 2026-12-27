@@ -32,7 +32,7 @@ namespace Weapon {
 namespace Bullet {
 namespace ChaosSpear {
 
-ChaosSpear::ChaosSpear(const UnkParams_80051D10 &params,
+ChaosSpear::ChaosSpear(const BulletParam &params,
                        const boost::shared_ptr<Effect::PJS::Launcher> &launcher, float charge)
     : BulletBase(params), m_launcher(launcher), m_charge(charge) {
     m_motion = fn_8005A228(params, s_speed);
@@ -47,7 +47,7 @@ ChaosSpear::ChaosSpear(const UnkParams_80051D10 &params,
     field_0x5C = 14.0f * m_charge + 6.0f;
 
     m_attack =
-        fn_8005A300(params.field_0x34, params.m_owner,
+        fn_8005A300(params.m_side, params.m_owner,
                     AttackCallback(boost::bind(&ChaosSpear::OnHitBefore, this, _1)),
                     AttackCallback(boost::bind(&ChaosSpear::OnHitAfter, this, _1)), field_0x5C);
 
@@ -67,18 +67,17 @@ void ChaosSpear::Update(float dt) {
 
     m_distance += Distance(motion.position, m_motion.position);
 
-    UnkResult_80051B58 hit =
-        fn_8005AFE4(m_cullingGroup, &m_motion.position, &motion.position, m_attack);
+    BulletHit hit = fn_8005AFE4(m_cullingGroup, &m_motion.position, &motion.position, m_attack);
 
-    if (hit.field_0x34) {
+    if (hit.m_isHit) {
         PlayHitEffect(hit);
-        motion.position = hit.field_0x0;
+        motion.position = hit.m_position;
     }
 
     m_motion = motion;
     UpdateEffectMatrix();
 
-    if (hit.field_0x34 || m_distance >= s_range) {
+    if (hit.m_isHit || m_distance >= s_range) {
         delete this;
     }
 }
@@ -104,8 +103,8 @@ namespace Weapon {
 namespace Bullet {
 namespace ChaosSpear {
 
-void ChaosSpear::PlayHitEffect(const UnkResult_80051B58 &hit) {
-    m_launcher->LaunchAtDirection(&hit.field_0x0, &hit.field_0xC, m_fullCharge ? 0x13 : 0x2AB,
+void ChaosSpear::PlayHitEffect(const BulletHit &hit) {
+    m_launcher->LaunchAtDirection(&hit.m_position, &hit.m_normal, m_fullCharge ? 0x13 : 0x2AB,
                                   GetTimeScaleSource(m_owner));
 }
 
@@ -154,16 +153,16 @@ void ChaosSpear::OnHitBefore(AttackCallbackParam &param) {
 void ChaosSpear::OnHitAfter(AttackCallbackParam &param) {
     m_attack->AddHit(param.m_defender);
 
-    /* The spear's attack test passes its result object as the payload. */
-    UnkResult_80051B58 *result = static_cast<UnkResult_80051B58 *>(param.m_payload);
+    /* The spear's test passes its BulletHit as the payload. */
+    BulletHit *result = static_cast<BulletHit *>(param.m_payload);
 
-    result->field_0x38 = param.m_result;
+    result->m_attackResult = param.m_result;
     /* An object that ignores the attack does not stop the spear. */
     switch (param.m_result) {
     case ATTACK_RESULT_DAMAGED:
     case ATTACK_RESULT_DESTROYED:
     case ATTACK_RESULT_BLOCKED:
-        result->field_0x34 = 1;
+        result->m_isHit = true;
         break;
     case ATTACK_RESULT_IGNORED:
         break;
@@ -174,8 +173,8 @@ float GetRange() {
     return s_range;
 }
 
-void Create(const UnkParams_80051D10 &params,
-            const boost::shared_ptr<Effect::PJS::Launcher> &launcher, float charge) {
+void Create(const BulletParam &params, const boost::shared_ptr<Effect::PJS::Launcher> &launcher,
+            float charge) {
     new ChaosSpear(params, launcher, charge);
 }
 

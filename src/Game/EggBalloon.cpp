@@ -686,8 +686,8 @@ float SetEggBalloon::FireShots() {
 
             Vector3 position(origin.x, origin.y, origin.z);
             Vector3 direction(forward.x, forward.y, forward.z);
-            UnkParams_80051D10 params(boost::weak_ptr<CharInfo>(m_charInfo), 1, position,
-                                      direction);
+            Weapon::Bullet::BulletParam params(boost::weak_ptr<CharInfo>(m_charInfo),
+                                               Weapon::Bullet::Side::Enemy, position, direction);
             fn_80051C34(Weapon::Kind::EggBazooka, params);
         }
     }

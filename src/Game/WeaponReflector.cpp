@@ -27,7 +27,7 @@ class Reflector : public Weapon::WeaponLaserBase {
     virtual float Shoot(const Vector3 &arg);
     virtual float ShootAt(const Vector3 &arg, const Vector3 &target);
 
-    float Fire(const UnkParams_80051D10 &params);
+    float Fire(const Weapon::Bullet::BulletParam &params);
     void PlayShotEffects();
 
     static Weapon::WeaponBase *Create(const boost::weak_ptr<CharInfo> &owner);
@@ -88,18 +88,19 @@ void Reflector::Update(float dt) {
 
 /* Shoot, ShootAt, Fire and PlayShotEffects use the model without a test. */
 float Reflector::Shoot(const Vector3 &arg) {
-    UnkParams_80051D10 params = fn_80069424(this, field_0x1C->GetFrameMatrix(0), arg);
-    params.field_0x38 = field_0x3C;
+    Weapon::Bullet::BulletParam params = fn_80069424(this, field_0x1C->GetFrameMatrix(0), arg);
+    params.m_reflectCallback = field_0x3C;
     return Fire(params);
 }
 
 float Reflector::ShootAt(const Vector3 &arg, const Vector3 &target) {
-    UnkParams_80051D10 params = fn_80069298(this, field_0x1C->GetFrameMatrix(0), arg, target);
-    params.field_0x38 = field_0x3C;
+    Weapon::Bullet::BulletParam params =
+        fn_80069298(this, field_0x1C->GetFrameMatrix(0), arg, target);
+    params.m_reflectCallback = field_0x3C;
     return Fire(params);
 }
 
-float Reflector::Fire(const UnkParams_80051D10 &params) {
+float Reflector::Fire(const Weapon::Bullet::BulletParam &params) {
     fn_80051C34(Weapon::Kind::Reflector, params);
     PlayShotEffects();
     fn_8005EB94(1);

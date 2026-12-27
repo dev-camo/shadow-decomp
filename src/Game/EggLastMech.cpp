@@ -566,10 +566,10 @@ void EggLastMech::FireMissile(SlotSide side, int index) {
             GetTranslation(&position, frame);
             Vector3 direction(0.0f, 0.0f, 1.0f);
             direction = frame->TransformDirection(direction);
-            /* The argument is an int: passing the bool side == SLOT_SIDE_BOSS masks it to 8 bits
-             * (rlwinm) where the original only shifts the comparison result (srwi). */
-            UnkParams_80051D10 params(owner, lockon, side == SLOT_SIDE_BOSS ? 1 : 0, position,
-                                      direction, g_zeroVector);
+            Weapon::Bullet::BulletParam params(
+                owner, lockon,
+                side == SLOT_SIDE_BOSS ? Weapon::Bullet::Side::Enemy : Weapon::Bullet::Side::Player,
+                position, direction, g_zeroVector);
             lbl_8051DDDC.create(&params);
             m_effectController->PlaySoundAtMech(0x201E);
             AudioManager::Instance()->Play(0x201D, 0, 0);

@@ -69,9 +69,9 @@ class Bazooka : public Weapon::WeaponCannonBase {
     /* Fires from the player's muzzle node when the player still exists (the node's matrix must
      * be valid), plays the shot effects, counts the shot and returns 0.5. */
     virtual float fn_8005E07C();
-    /* As WeaponCannonBase's, from the player's muzzle node; returns UnkResult_80051B58(false)
-     * when the player is gone or the node has no matrix. */
-    virtual UnkResult_80051B58 fn_8005E014();
+    /* As WeaponCannonBase's, from the player's muzzle node; hits nothing when the player is gone or
+     * the node has no matrix. */
+    virtual Weapon::Bullet::BulletHit fn_8005E014();
     /* Empty: fn_8005E07C plays the effects itself. */
     virtual void PlayShotEffects();
 
@@ -105,7 +105,7 @@ float AutoRifle::Shoot(const Vector3 &arg) {
         Player::PlayerMotionNode *muzzle = m_player.lock()->m_motion->GetNode(kMuzzleNode);
         Player::PlayerMotionNode *second = m_player.lock()->m_motion->GetNode(kRifleSecondNode);
         {
-            const UnkParams_80051D10 &params = fn_80069424(this, muzzle->matrix, arg);
+            const Weapon::Bullet::BulletParam &params = fn_80069424(this, muzzle->matrix, arg);
             g_bulletGunFactory2.create(&params);
         }
         PlayShotEffects(muzzle->matrix, second->matrix);
@@ -119,7 +119,8 @@ float AutoRifle::ShootAt(const Vector3 &arg, const Vector3 &target) {
         Player::PlayerMotionNode *muzzle = m_player.lock()->m_motion->GetNode(kMuzzleNode);
         Player::PlayerMotionNode *second = m_player.lock()->m_motion->GetNode(kRifleSecondNode);
         {
-            const UnkParams_80051D10 &params = fn_80069298(this, muzzle->matrix, arg, target);
+            const Weapon::Bullet::BulletParam &params =
+                fn_80069298(this, muzzle->matrix, arg, target);
             g_bulletGunFactory2.create(&params);
         }
         PlayShotEffects(muzzle->matrix, second->matrix);
@@ -157,7 +158,7 @@ float Bazooka::fn_8005E07C() {
     if (!m_player.expired()) {
         Player::PlayerMotionNode *muzzle = m_player.lock()->m_motion->GetNode(kMuzzleNode);
         {
-            const UnkParams_80051D10 &params = fn_80069540(this, muzzle->matrix);
+            const Weapon::Bullet::BulletParam &params = fn_80069540(this, muzzle->matrix);
             g_bulletCannonFactory1.create(&params);
         }
         PlayShotEffects(muzzle->matrix);
@@ -166,14 +167,14 @@ float Bazooka::fn_8005E07C() {
     return 0.5f;
 }
 
-UnkResult_80051B58 Bazooka::fn_8005E014() {
+Weapon::Bullet::BulletHit Bazooka::fn_8005E014() {
     if (!m_player.expired()) {
         Player::PlayerMotionNode *muzzle = m_player.lock()->m_motion->GetNode(kMuzzleNode);
         if (muzzle->matrix != 0) {
             return g_bulletCannonFactory1.field_0xC(fn_80069540(this, muzzle->matrix), 2.0f);
         }
     }
-    return UnkResult_80051B58(false);
+    return Weapon::Bullet::BulletHit(false);
 }
 
 void Bazooka::PlayShotEffects() {}

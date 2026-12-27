@@ -8,8 +8,6 @@
 #include "boost/weak_ptr.hpp"
 #include "layout_check.h"
 
-class UnkResult_80051B58;
-
 namespace SonicteamUSA {
 namespace System {
 namespace CharaColli {
@@ -25,29 +23,27 @@ namespace ChaosSpear {
 
 /* Weapon::Bullet::ChaosSpear::ChaosSpear (class name from RTTI, with Weapon::Bullet::BulletBase as
  * its only direct base): the spear that Weapon::ChaosSpear::ChaosSpear fires. It flies along its
- * motion with an attack object and an effect, and destroys itself in Update when the result of its
- * attack test has field_0x34 set (see UnkResult_80051B58) or once m_distance has reached the
- * distance GetRange returns. Member names and the names of the non-virtual methods are inferred
- * from the code. */
+ * motion with an attack object and an effect, and destroys itself in Update when it hits something
+ * or once m_distance has reached the distance GetRange returns. Member names and the names of the
+ * non-virtual methods are inferred from the code. */
 class ChaosSpear : public BulletBase {
   public:
     /* Clamps charge: from 0.9995 on, it becomes 1 and the charge counts as full. */
-    ChaosSpear(const UnkParams_80051D10 &params,
-               const boost::shared_ptr<Effect::PJS::Launcher> &launcher, float charge);
+    ChaosSpear(const BulletParam &params, const boost::shared_ptr<Effect::PJS::Launcher> &launcher,
+               float charge);
     virtual ~ChaosSpear();
     /* Moves the motion's position by velocity * dt, adds the step's length to m_distance and tests
-     * the attack along the step with fn_8005AFE4. When the result's field_0x34 is set, it plays the
-     * hit effect and moves the position to the result's field_0x0 instead. It then calls
-     * UpdateEffectMatrix and deletes the spear when field_0x34 is set or m_distance >= 400
-     * units. */
+     * the attack along the step with fn_8005AFE4. At a hit it plays the hit effect and moves the
+     * position to that of the hit instead. It then calls UpdateEffectMatrix and deletes the spear
+     * after a hit or when m_distance >= 400 units. */
     virtual void Update(float dt);
 
     /* The two callbacks that fn_8005A300 gives the attack object (names inferred). OnHitBefore
      * stores the normalised velocity in the parameter's m_direction and the speed (500 units a
      * second) in m_speed. OnHitAfter passes a copy of the parameter's m_defender to AddHit of the
-     * attack object (m_attack is not tested for null), copies m_result to the result's field_0x38
-     * and, when it is ATTACK_RESULT_DAMAGED, ATTACK_RESULT_DESTROYED or ATTACK_RESULT_BLOCKED, sets
-     * the result's field_0x34 to 1. */
+     * attack object (m_attack is not tested for null), copies m_result to m_attackResult of the
+     * payload and, when it is ATTACK_RESULT_DAMAGED, ATTACK_RESULT_DESTROYED or
+     * ATTACK_RESULT_BLOCKED, sets its m_isHit. */
     void OnHitBefore(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     void OnHitAfter(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* Only when the weak reference m_effect locks to a non-null effect (tested at USA (GUPE8P)
@@ -63,9 +59,9 @@ class ChaosSpear : public BulletBase {
      * empty) in m_effect and calls UpdateEffectMatrix, which updates the matrix only while that
      * reference locks (name inferred). */
     void StartEffect();
-    /* Requests an effect with the result's field_0x0 as position and field_0xC as direction (id
-     * 0x13 for a full charge, otherwise 0x2AB) and does not keep it (name inferred). */
-    void PlayHitEffect(const UnkResult_80051B58 &hit);
+    /* Requests an effect at the hit's position along its normal (id 0x13 for a full charge,
+     * otherwise 0x2AB) and does not keep it (name inferred). */
+    void PlayHitEffect(const BulletHit &hit);
 
     /* 0x3C */ boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliAttack> m_attack;
     /* 0x44 */ boost::weak_ptr<Effect::System::EffectElement> m_effect;
@@ -84,8 +80,8 @@ CHECK_SIZEOF(Weapon::Bullet::ChaosSpear::ChaosSpear, 0x64);
 /* Allocates 0x64 bytes and, when that succeeds, constructs a Weapon::Bullet::ChaosSpear::ChaosSpear
  * there with params, launcher and charge. The void return is inferred: the body leaves the
  * allocation or constructor result in r3, and the only caller discards it. */
-void Create(const UnkParams_80051D10 &params,
-            const boost::shared_ptr<Effect::PJS::Launcher> &launcher, float charge);
+void Create(const BulletParam &params, const boost::shared_ptr<Effect::PJS::Launcher> &launcher,
+            float charge);
 /* Returns the distance after which the spear destroys itself (40 metres). */
 float GetRange();
 

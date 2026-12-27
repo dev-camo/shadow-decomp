@@ -362,16 +362,17 @@ void GunLift::Update(float dt) {
         muzzle = m_gunMatrix * s_muzzleOffset;
         direction = m_gunMatrix.TransformDirection(direction);
 
-        UnkParams_80051D10 params(fn_801B66EC(), 0, muzzle, direction, m_liftInfo->m_velocity);
-        UnkResult_80051B58 result = fn_80051AF0(Weapon::Kind::GunBattery, params, 5.0f);
+        Weapon::Bullet::BulletParam params(fn_801B66EC(), Weapon::Bullet::Side::Player, muzzle,
+                                           direction, m_liftInfo->m_velocity);
+        Weapon::Bullet::BulletHit result = fn_80051AF0(Weapon::Kind::GunBattery, params, 5.0f);
 
-        if (result.field_0x34 != 0) {
+        if (result.m_isHit) {
             boost::shared_ptr<EffectElement> effect = m_effect.lock();
 
             if (effect) {
                 Matrix34 matrix(m_gunMatrix);
 
-                SetTranslation(&matrix, result.field_0x0);
+                SetTranslation(&matrix, result.m_position);
                 effect->ClearFlags(Effect::System::ELEMENT_HIDDEN);
                 effect->SetBaseMatrix(matrix);
             }

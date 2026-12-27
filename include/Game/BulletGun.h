@@ -34,8 +34,8 @@ namespace Bullet {
  * names and non-virtual method names are inferred from the bodies. */
 class BulletGun : public BulletBase {
   public:
-    BulletGun(const UnkParams_80051D10 &params, float attackPower, float range, float speed,
-              int effectId, int hitKind);
+    BulletGun(const BulletParam &params, float attackPower, float range, float speed, int effectId,
+              int hitKind);
     virtual ~BulletGun();
     virtual void Update(float dt);
 
@@ -48,11 +48,11 @@ class BulletGun : public BulletBase {
     /* Releases m_attack and stops m_effect (name inferred). */
     void Cleanup();
     /* Plays the per-m_hitKind impact effect or spawns a CannonBomb (case 3) (name inferred). */
-    void OnHit(const UnkResult_80051B58 &hit);
+    void OnHit(const BulletHit &hit);
     /* The callbacks of m_attack (names inferred). OnHitBefore writes the normalised velocity to
      * param.m_direction and m_speed to param.m_speed; OnHitAfter records the hit target, copies
-     * param.m_result to result->field_0x38, and sets m_hitResult and result->field_0x34 for
-     * ATTACK_RESULT_DAMAGED, ATTACK_RESULT_DESTROYED and ATTACK_RESULT_BLOCKED. */
+     * param.m_result to m_attackResult of the payload, and sets m_hitResult and the payload's
+     * m_isHit for ATTACK_RESULT_DAMAGED, ATTACK_RESULT_DESTROYED and ATTACK_RESULT_BLOCKED. */
     void OnHitBefore(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     void OnHitAfter(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* Launches effectId when non-negative and updates its transform (name inferred). */
@@ -64,8 +64,8 @@ class BulletGun : public BulletBase {
 
     /* Steps a probe ray in 0.25s increments up to time and range, returning the first hit (name
      * inferred). */
-    static UnkResult_80051B58 TestTrajectory(const UnkParams_80051D10 &params, float range,
-                                             float speed, float time);
+    static BulletHit TestTrajectory(const BulletParam &params, float range, float speed,
+                                    float time);
 
     /* 0x3C */ int m_state;
     /* 0x40 */ float m_range;

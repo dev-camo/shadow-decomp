@@ -336,8 +336,9 @@ float SetWatchCamera::Shoot() {
     Vector3 direction = m_sight->m_position - position;
     direction.Normalize();
 
-    UnkParams_80051D10 params(boost::weak_ptr<CharInfo>(m_charInfo), 1, position, direction,
-                              Vector3(0.0f, 0.0f, 0.0f));
+    Weapon::Bullet::BulletParam params(boost::weak_ptr<CharInfo>(m_charInfo),
+                                       Weapon::Bullet::Side::Enemy, position, direction,
+                                       Vector3(0.0f, 0.0f, 0.0f));
 
     fn_80051C34(Weapon::Kind::GunBattery, params);
     AudioManager::Instance()->Play(0x7840, 0, 0);

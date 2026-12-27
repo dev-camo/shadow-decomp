@@ -176,13 +176,13 @@ void ControlGun::AnnounceAttack() {
 }
 
 /* The motion after a hit of a bouncing laser (name inferred): the shot's next motion with the
- * velocity it had before the hit, reflected off the surface when the hit reflects (field_0x35).
- * The reflection keeps the speed only for a unit normal; nothing normalises the hit's normal. */
+ * velocity it had before the hit, reflected when a surface was hit (m_isSurface). The reflection
+ * keeps the speed only for a unit normal; nothing normalises the hit's normal. */
 Weapon::Bullet::BulletPosition ControlGun::Reflect(Weapon::Bullet::LaserReflectEventArgs &hit) {
     Weapon::Bullet::BulletPosition motion(hit.next);
-    if (hit.hit.field_0x35) {
+    if (hit.hit.m_isSurface) {
         motion.velocity = hit.motion.velocity -
-                          hit.hit.field_0xC * Dot(hit.motion.velocity, hit.hit.field_0xC) * 2.0f;
+                          hit.hit.m_normal * Dot(hit.motion.velocity, hit.hit.m_normal) * 2.0f;
     } else {
         motion.velocity = hit.motion.velocity;
     }
@@ -196,9 +196,9 @@ Weapon::Bullet::BulletPosition
 ControlGun::ReflectToTarget(Weapon::Bullet::LaserReflectEventArgs &hit) {
     Weapon::Bullet::BulletPosition motion(hit.next);
     Vector3 direction;
-    if (hit.hit.field_0x35) {
+    if (hit.hit.m_isSurface) {
         direction = hit.motion.velocity -
-                    hit.hit.field_0xC * Dot(hit.motion.velocity, hit.hit.field_0xC) * 2.0f;
+                    hit.hit.m_normal * Dot(hit.motion.velocity, hit.hit.m_normal) * 2.0f;
     } else {
         direction = hit.motion.velocity;
     }
@@ -208,17 +208,17 @@ ControlGun::ReflectToTarget(Weapon::Bullet::LaserReflectEventArgs &hit) {
         boost::shared_ptr<TargetSearchList> searchList(
             UnkTargetManager_80060058::Instance()->CreateSearchList());
         searchList->KeepFlags(0x800);
-        searchList->KeepInCone(hit.hit.field_0x0, direction, 0.0f);
-        searchList->ExcludeCharacter(hit.hit.field_0x24);
-        searchList->KeepInRange(hit.hit.field_0x0, s_aimRange);
-        boost::weak_ptr<Target> nearest = searchList->FindNearest(hit.hit.field_0x0);
+        searchList->KeepInCone(hit.hit.m_position, direction, 0.0f);
+        searchList->ExcludeCharacter(hit.hit.m_charInfo);
+        searchList->KeepInRange(hit.hit.m_position, s_aimRange);
+        boost::weak_ptr<Target> nearest = searchList->FindNearest(hit.hit.m_position);
         if (!nearest.expired()) {
             boost::shared_ptr<Target> target = nearest.lock();
             UnkSphere_80021C04 sphere;
-            sphere.m_center = target->fn_801E73EC(&hit.hit.field_0x0);
+            sphere.m_center = target->fn_801E73EC(&hit.hit.m_position);
             sphere.m_radius = 0.7f;
             DrawDebugSphere(sphere, g_defaultDebugColor);
-            direction = target->fn_801E73EC(&hit.hit.field_0x0) - hit.hit.field_0x0;
+            direction = target->fn_801E73EC(&hit.hit.m_position) - hit.hit.m_position;
         }
     }
 

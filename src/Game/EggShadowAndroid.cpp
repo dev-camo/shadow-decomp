@@ -341,8 +341,9 @@ void EggShadowAndroid::ShootMissile() {
             GetTranslation(&position, frame);
             Vector3 direction(0.0f, 0.0f, -1.0f);
             direction = frame->TransformDirection(direction);
-            UnkParams_80051D10 params(boost::weak_ptr<CharInfo>(fn_8017D014(m_enemy)),
-                                      m_lockonTarget, 1, position, direction, g_zeroVector);
+            Weapon::Bullet::BulletParam params(boost::weak_ptr<CharInfo>(fn_8017D014(m_enemy)),
+                                               m_lockonTarget, Weapon::Bullet::Side::Enemy,
+                                               position, direction, g_zeroVector);
             lbl_8051DDA0.create(&params);
             fn_8019AA40(this, 0x605E, true);
         }

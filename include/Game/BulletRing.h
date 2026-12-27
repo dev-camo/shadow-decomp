@@ -33,7 +33,7 @@ namespace Bullet {
  * inferred from the bodies. */
 class Ring : public BulletBase {
   public:
-    Ring(const UnkParams_80051D10 &params, float attackPower, float range, int effectId);
+    Ring(const BulletParam &params, float attackPower, float range, int effectId);
     virtual ~Ring();
     virtual void Update(float dt);
 
@@ -51,9 +51,8 @@ class Ring : public BulletBase {
      * flag bit 0 is clear (name inferred). */
     void UpdateEffect();
     /* Creates the bullet's collision probe and attack object and installs the two callbacks (name
-     * inferred). arg0 is unused (the constructor passes params.field_0x34, while the body passes
-     * m_cullingGroup to CreateCylinder). */
-    void SetupCollision(int arg0, boost::weak_ptr<CharInfo> owner, float attackPower);
+     * inferred). side is unused: the body passes m_cullingGroup to CreateCylinder. */
+    void SetupCollision(Side::Id side, boost::weak_ptr<CharInfo> owner, float attackPower);
     /* Moves m_colli to the midpoint of from and to and sets its Z half-length to half the step
      * length (name inferred). */
     void UpdateCollision(const Vector3 &from, const Vector3 &to);
@@ -65,7 +64,7 @@ class Ring : public BulletBase {
 
     /* Factory entry hooks referenced by lbl_8051DEB0 (Create inferred; empty hooks keep placeholder
      * names). */
-    static void Create(const UnkParams_80051D10 *params);
+    static void Create(const BulletParam *params);
     static void fn_80059434();
     static void fn_80059438();
 
