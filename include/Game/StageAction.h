@@ -275,8 +275,8 @@ class SaveAction : public IAction {
     SaveAction();
     ~SaveAction();
 
-    /* Waits until fn_80044E10() returns STATE_COVERED, loads "Save" message data via fn_8017792C,
-     * spawns SaveCycle::CycleTask under
+    /* Waits until fn_80044E10() returns STATE_COVERED, loads the "Save" messages
+     * (LoadStageMessageDisp), spawns SaveCycle::CycleTask under
      * RenderLevelManager::Instance()->GetLevel(RenderLevel_Gindows) (requires
      * RenderLevelManager::Instance() non-null), and sets m_started = true. Once started with
      * m_state == 0, polls m_saveTask->IsCycleFinished() (requires task allocation to succeed and
@@ -341,11 +341,11 @@ class FlashbackAction : public IAction {
     /* State 0: when no TPjsEventActionManager is active (UnkObject_801723E0::Instance()->field_0x0
      * == 0), peeks g_stageSequenceArgs.m_flashbackQueue.Front() into m_entry (borrowed pointer to
      * queue slot 0). If non-null and entry->stageId matches g_gameState.currentStage.stageId (and
-     * is non-zero), transitions to state 1; otherwise requests StageAction::End.
-     * State 1: when fn_80177CB8() returns true, launches m_entry->eventId via StartEvent, pops the
-     * queue, and returns to state 0. The selected entry must remain at the front of
-     * g_stageSequenceArgs.m_flashbackQueue (no external Pop, Clear, or queue rebuild) between
-     * state 0 and state 1 so m_entry still refers to the same entry when launched and popped. */
+     * is non-zero), transitions to state 1; otherwise requests StageAction::End. State 1: when the
+     * stage's archive has been read (IsStageDataLoaded), launches m_entry->eventId via StartEvent,
+     * pops the queue, and returns to state 0. The selected entry must remain at the front of
+     * g_stageSequenceArgs.m_flashbackQueue (no external Pop, Clear, or queue rebuild) between state
+     * 0 and state 1 so m_entry still refers to the same entry when launched and popped. */
     virtual void Update(); /* 0x80353BF4 */
 
     /* 0x4 */ s32 m_state;             /* name inferred; 0 = poll queue, 1 = wait to launch */
@@ -389,9 +389,9 @@ class EndAction : public IAction {
      * LandManager::Instance()->m_loadingStopped, and restricts sound via
      * AudioManager::Instance()->SetMute() (requires live sound manager). */
     EndAction();
-    /* Releases sound restriction via AudioManager::Instance()->ReleaseMute()
-     * (requires live sound manager), clears g_gameState.splitScreen.screenMode, and calls
-     * fn_80178778(fn_80177D14()). */
+    /* Releases sound restriction via AudioManager::Instance()->ReleaseMute() (requires live sound
+     * manager), clears g_gameState.splitScreen.screenMode, and has the stage end
+     * (StageManager::RequestFinalize). */
     ~EndAction();
 
     /* While fn_80044E10() returns STATE_COVERED, resets m_timer to 10 if
@@ -413,18 +413,5 @@ CHECK_SIZEOF(EndAction, 0xC);
 
 /* Only the vtable pointer: InitAction, PlayAction and PauseAction are 4-byte allocations. */
 CHECK_SIZEOF(StageAction::IAction, 0x4);
-
-extern "C" {
-/* Returns whether the current stage has loaded its archive (USA 0x80177CB8). */
-bool fn_80177CB8(void);
-/* Returns the current StageManager, or null when there is none (USA 0x80177D14). */
-StageManager *fn_80177D14(void);
-/* Teardown callback invoked by StageAction::EndAction::~EndAction (USA 0x80178778; requires
- * manager to be non-null). */
-void fn_80178778(StageManager *manager);
-/* Releases the stage's collision data, table and file; manager is not used (USA 0x8017743C). */
-void fn_8017743C(StageManager *manager);
-void fn_8017786C(void);
-}
 
 #endif

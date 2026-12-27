@@ -12,7 +12,7 @@
 #include "Game/TEnemySetBase.h"
 #include "Game/GameState.h"
 #include "Game/ResourceManager.h"
-#include "Game/fn_80177CF8.h"
+#include "Game/StageManager.h"
 
 TEnemySetBase::TEnemySetBase() : field_0x8(1) {
     field_0x14 = 0;
@@ -69,7 +69,7 @@ void TEnemySetBase::fn_8019B364(float dt) {
             Resource::LOAD_FINISHED) {
             break;
         }
-        if (!fn_80177CF8()) {
+        if (!IsStageInitialized()) {
             break;
         }
         Vector3 pos;

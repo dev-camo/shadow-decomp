@@ -24,7 +24,7 @@
 #include "Game/ResourceManager.h"
 #include "Game/AudioManager.h"
 #include "Game/GadgetParticleCtrl.h"
-#include "Game/fn_80177CF8.h"
+#include "Game/StageManager.h"
 #include "Game/Geometry.h"
 #include "Game/MissionManager.h"
 #include "boost/bind.hpp"
@@ -274,7 +274,7 @@ void Controller::Update(float dt) {
     case STATE_LOADING:
         if (ResourceManager::Instance()->GetLoadState(RESOURCE_STAGE_GADGET) ==
                 Resource::LOAD_FINISHED &&
-            fn_80177CF8() == 1) {
+            IsStageInitialized() == true) {
             m_object->Initialize();
             m_state = STATE_MOVING;
 

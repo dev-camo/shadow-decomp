@@ -33,8 +33,8 @@ class Controller : public Task {
     /* Subtracts dt from the wait time, not below 0, and returns while
      * g_gameState.currentStage.isPlayStopped is set. Otherwise, by state:
      * - loading: once ResourceManager::GetLoadState returns LOAD_FINISHED for RESOURCE_STAGE_GADGET
-     *   and fn_80177CF8 returns 1, initialises the object, creates the path control, updates it
-     *   once with the object's character info, places the model and goes on to moving;
+     *   and IsStageInitialized returns true, initialises the object, creates the path control,
+     *   updates it once with the object's character info, places the model and goes on to moving;
      * - moving, while the object pointer is not null and the wait time is not above 0: updates the
      *   path control unless flag 0 is set, then places the model and updates the object. When the
      *   path control reported the end of its path and its NextRoute returns false, fn_8016B270 is

@@ -6,6 +6,7 @@
 #include "Game/SecretKey.h"
 #include "Game/Singleton.h"
 #include "Game/StageAction.h"
+#include "Game/StageManager.h"
 #include "Game/StageSequenceManager.h"
 #include "Game/TGameInfomation.h"
 #include "Game/TPjsEventActionManager.h"
@@ -108,7 +109,7 @@ void GoalAction::Update() {
             m_state = 1;
             int metCharacter = NpcManager::Instance()->GetMetCharacter(m_missionType);
             int activeCharacter = NpcManager::Instance()->GetActiveCharacter();
-            fn_8017743C(fn_80177D14());
+            GetStageManager()->ReleasePathData();
             NpcManager::Instance()->Clear();
             CharacterResourceManagerSingleton::Instance()->UnloadAll();
             int eventId;
@@ -133,7 +134,7 @@ void GoalAction::Update() {
                 m_voiceId = 0x24E;
             } else {
                 const MessageEntry *entry = 0;
-                boost::shared_ptr<TMessageDisp> msgData = fn_80177C80();
+                boost::shared_ptr<TMessageDisp> msgData = GetStageMessageDisp();
                 if (msgData.get() != 0) {
                     entry = msgData->FindEntry(record->field_0x1C[m_missionType][2], 1, 0);
                 }
@@ -143,7 +144,7 @@ void GoalAction::Update() {
                     m_voiceId = -1;
                 }
             }
-            fn_8017786C();
+            ReleaseStageMessageDisp();
             UnkManager_80109D64 *msgMgr = UnkManager_80109D64::Instance();
             msgMgr->m_drawEnabled = 0;
             UnkObject_801723E0::Instance()->StartEvent(eventId);
@@ -285,7 +286,7 @@ void GoalAction::Update() {
             } else if (m_timer > 3 && UnkObject_801723E0::Instance()->field_0x0 == 0) {
                 if (UnkManager_80178678::Instance()->StartEvent(EVENT_MOVIE_POST_STAGE)) {
                     m_state = 8;
-                    fn_8017792C(0);
+                    LoadStageMessageDisp(0);
                     UnkManager_80109D64::Instance()->Disable();
                 } else {
                     m_state = 10;

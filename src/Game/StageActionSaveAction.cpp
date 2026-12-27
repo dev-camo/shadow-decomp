@@ -2,6 +2,7 @@
  * reverse address order (deferred inlining emits functions last-defined first). */
 #include "Game/Singleton.h"
 #include "Game/StageAction.h"
+#include "Game/StageManager.h"
 #include "Game/StageSequencePlayHard.h"
 #include "Game/Render.h"
 #include "Game/UnkManager_80044254.h"
@@ -25,7 +26,7 @@ SaveAction::~SaveAction() {}
 void SaveAction::Update() {
     if (!m_started) {
         if (fn_80044E10() == UnkManager_80044254::STATE_COVERED) {
-            fn_8017792C("Save");
+            LoadStageMessageDisp("Save");
             m_saveTask = new SaveCycle::CycleTask(
                 RenderLevelManager::Instance()->GetLevel(RenderLevel_Gindows),
                 SaveCycle::MODE_SAVE);
