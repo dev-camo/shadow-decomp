@@ -94,10 +94,10 @@ void SetBKTank::Initialize() {
     boost::shared_ptr<CharaColliBase> probe =
         WorldSingleton::Instance()->fn_800C7DEC(m_charInfo, 56.0f, 0x100000, 5, 0, g_zeroVector);
 
-    m_handle = fn_8015B8C4(probe);
-    m_handle->ClearFlags(2);
+    m_charCollision = CreateGadgetCharCollision(probe);
+    m_charCollision->EnableCollisionCallbacks();
 
-    attackRef = WorldSingleton::Instance()->fn_800C4374(m_handle->m_probe);
+    attackRef = WorldSingleton::Instance()->fn_800C4374(m_charCollision->m_probe);
 
     if (boost::shared_ptr<CharaColliAttack> attack = attackRef.lock()) {
         attack->fn_80054DD0(0, 1.0f, 1,
@@ -457,7 +457,7 @@ void SetBKTank::StartCrashEffect() {
 void SetBKTank::SetStage(int stage) {
     switch (stage) {
     case 0: {
-        m_handle.reset();
+        m_charCollision.reset();
 
         boost::weak_ptr<CharaColliBase> colliRef = m_model->GetCollision(0);
         boost::shared_ptr<CharaColliBase> colli = colliRef.lock();

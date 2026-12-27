@@ -141,7 +141,7 @@ void RainEffect::ResetFromOwner(SetAdapter *owner) {
     ReadOwner(owner);
     UpdateProbe();
     UpdateModelMatrix();
-    m_probe->UnkSlot26();
+    m_probe->DrawDebug();
     m_model->UpdateMotion();
 }
 

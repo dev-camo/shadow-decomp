@@ -61,8 +61,8 @@ void SetDefenseWall::UpdateBody(float dt) {
     if (m_model.get() != 0) {
         m_model->Update(dt);
     }
-    if (m_handle.get() != 0) {
-        fn_8015BE9C(m_handle.get(), dt);
+    if (m_charCollision.get() != 0) {
+        m_charCollision->Update(dt);
     }
 
     m_recoveryTime -= dt;
@@ -118,11 +118,11 @@ void SetDefenseWall::ResetFromOwner(SetAdapter *owner) {
     ReadOwner(owner);
     UpdateModelMatrix();
 
-    if (m_handle.get() != 0) {
-        m_handle->m_probe->SetPosition(m_probePosition);
-        m_handle->m_probe->SetRotation(m_probeRotation);
-        m_handle->m_probe->SetSize(m_params.width, -2, m_params.height, m_params.depth);
-        fn_8015BE64(m_handle.get());
+    if (m_charCollision.get() != 0) {
+        m_charCollision->m_probe->SetPosition(m_probePosition);
+        m_charCollision->m_probe->SetRotation(m_probeRotation);
+        m_charCollision->m_probe->SetSize(m_params.width, -2, m_params.height, m_params.depth);
+        m_charCollision->DrawDebug();
     }
 }
 
@@ -185,9 +185,9 @@ void SetDefenseWall::SetupProbe() {
     boost::shared_ptr<CharaColliBase> probe = WorldSingleton::Instance()->fn_800C7D04(
         m_probePosition, sizes, m_probeRotation, ROTATE_ORDER_ZXY, 0x40100, 10, 0, lbl_805EE698,
         g_zeroVector, g_zeroRotation, ROTATE_ORDER_XYZ);
-    m_handle = fn_8015B8C4(probe);
+    m_charCollision = CreateGadgetCharCollision(probe);
 
-    m_handle->field_0x0 =
+    m_charCollision->m_collisionCallback =
         GadgetColliDetectCallback(boost::bind(&SetDefenseWall::OnCollision, this, _1));
 }
 

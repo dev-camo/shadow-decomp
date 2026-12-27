@@ -493,11 +493,11 @@ void CharaColliGeneral::UnkSlot18(const ColorARGB &) {
     }
 }
 
-void CharaColliGeneral::UnkSlot26() {
+void CharaColliGeneral::DrawDebug() {
     UnkSlot29();
     std::list<RangeBase *>::iterator it;
     for (it = m_ranges.begin(); it != m_ranges.end(); it++) {
-        (*it)->UnkSlot14();
+        (*it)->DrawDebug();
     }
 }
 

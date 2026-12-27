@@ -171,9 +171,10 @@ class CharaColliBase {
     virtual Range::RangeBase *UnkSlot25(const UnkSphere_80021C04 *sphere, Vector3 *motion,
                                         UnkProbeHitPart_8001E9E8 *info, UnkProbePredicate predicate,
                                         std::intptr_t context) = 0;
-    /* Called without arguments right after slot 16 by the GravityChangeCollision gadget (purpose
-     * unknown). */
-    virtual void UnkSlot26() = 0;
+    /* Calls slot 29 and then DrawDebug of each range. The name is inferred from slot 27, which does
+     * the same with the ranges' slot 15 and then draws the bounding sphere, and from the gadgets
+     * that call it next to DrawDebugLine. */
+    virtual void DrawDebug() = 0;
     virtual void UnkSlot27() = 0;
     /* At 0x80037920 in the base class. */
     virtual ~CharaColliBase();

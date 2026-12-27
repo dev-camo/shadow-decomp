@@ -29,10 +29,10 @@ CommandCollision::CommandCollision(Task *parent, SetAdapter *owner, int arg2)
         boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> probe =
             WorldSingleton::Instance()->fn_800C7C34(m_charInfo, size, 0x40000, arg2, 0,
                                                     g_zeroVector, g_zeroRotation, ROTATE_ORDER_XYZ);
-        m_handle = fn_8015B8C4(probe);
-        m_handle->field_0x0 =
+        m_charCollision = CreateGadgetCharCollision(probe);
+        m_charCollision->m_collisionCallback =
             GadgetColliDetectCallback(boost::bind(&CommandCollision::OnColliDetect, this, _1));
-        m_handle->m_probe->SetSize(m_params.m_x, -2, m_params.m_y, m_params.m_z);
+        m_charCollision->m_probe->SetSize(m_params.m_x, -2, m_params.m_y, m_params.m_z);
     }
 
     ReadOwner(owner);
@@ -41,8 +41,8 @@ CommandCollision::CommandCollision(Task *parent, SetAdapter *owner, int arg2)
 CommandCollision::~CommandCollision() {}
 
 void CommandCollision::UpdateBody(float dt) {
-    if (m_handle.get() != 0) {
-        fn_8015BE9C(m_handle.get(), dt);
+    if (m_charCollision.get() != 0) {
+        m_charCollision->Update(dt);
     }
 
     switch (m_state) {
@@ -66,16 +66,16 @@ void CommandCollision::UpdateBody(float dt) {
 
 void CommandCollision::fn_800CBC1C(float dt) {
     (void)dt;
-    if (m_handle.get() != 0) {
-        fn_8015BE64(m_handle.get());
+    if (m_charCollision.get() != 0) {
+        m_charCollision->DrawDebug();
     }
 }
 
 void CommandCollision::ResetFromOwner(SetAdapter *owner) {
     ReadOwner(owner);
-    if (m_handle.get() != 0) {
-        m_handle->m_probe->SetSize(m_params.m_x, -2, m_params.m_y, m_params.m_z);
-        fn_8015BE64(m_handle.get());
+    if (m_charCollision.get() != 0) {
+        m_charCollision->m_probe->SetSize(m_params.m_x, -2, m_params.m_y, m_params.m_z);
+        m_charCollision->DrawDebug();
     }
 }
 

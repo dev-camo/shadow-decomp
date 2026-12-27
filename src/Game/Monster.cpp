@@ -259,7 +259,7 @@ void Monster::UpdateBody(float dt) {
 
 void Monster::ResetFromOwner(SetAdapter *owner) {
     m_model->UpdateMotion();
-    m_probe->UnkSlot26();
+    m_probe->DrawDebug();
     ReadOwner(owner);
 }
 

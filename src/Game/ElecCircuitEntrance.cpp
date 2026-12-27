@@ -68,15 +68,15 @@ class ElecCircuitEntrance : public Gadget {
     /* The two collision callbacks, bound in the constructor (names inferred). */
     void OnCollision(ColliDetectArgs &args);
     void OnCollisionEnd(ColliDetectArgs &args);
-    /* Calls fn_8015BE64 on the handle target, then draws a debug capsule of half length 10 and
-     * radius 3.75 whose centre lies 10 units behind the entrance (name inferred). */
+    /* Calls m_charCollision's DrawDebug, then draws a debug capsule of half length 10 and radius
+     * 3.75 whose centre lies 10 units behind the entrance (name inferred). */
     void DrawDebug();
 
     static const char *s_name;
 
     /* 0x30 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
     /* 0x38 */ u8 m_comId; /* the owner's com id (SetAdapter::GetComId) */
-    /* 0x3C */ boost::shared_ptr<GadgetCharCollision> field_0x3C;
+    /* 0x3C */ boost::shared_ptr<GadgetCharCollision> m_charCollision;
     /* 0x44 */ boost::weak_ptr<CharInfo> field_0x44;
     /* 0x4C */ u32 field_0x4C;
 };
@@ -139,21 +139,21 @@ ElecCircuitEntrance::ElecCircuitEntrance(Task *parent, SetAdapter *owner) : Gadg
 
     boost::shared_ptr<CharaColliBase> probe = WorldSingleton::Instance()->fn_800C7A84(
         m_charInfo, 7.5f, 20.0f, 0x40000, 10, 0, g_zeroVector, s_probeRotation, ROTATE_ORDER_XYZ);
-    field_0x3C = fn_8015B8C4(probe);
+    m_charCollision = CreateGadgetCharCollision(probe);
 
-    field_0x3C->field_0x0 =
+    m_charCollision->m_collisionCallback =
         GadgetColliDetectCallback(boost::bind(&ElecCircuitEntrance::OnCollision, this, _1));
-    field_0x3C->field_0x18 =
+    m_charCollision->m_collisionEndCallback =
         GadgetColliDetectCallback(boost::bind(&ElecCircuitEntrance::OnCollisionEnd, this, _1));
 
-    field_0x3C->ClearFlags(2);
+    m_charCollision->EnableCollisionCallbacks();
     CopyFromOwner(m_owner);
 }
 
 ElecCircuitEntrance::~ElecCircuitEntrance() {}
 
 void ElecCircuitEntrance::UpdateBody(float dt) {
-    fn_8015BE9C(field_0x3C.get(), dt);
+    m_charCollision->Update(dt);
 }
 
 void ElecCircuitEntrance::ResetFromOwner(SetAdapter *owner) {
@@ -165,8 +165,8 @@ void ElecCircuitEntrance::fn_800CBC1C(float) {
 }
 
 void ElecCircuitEntrance::DrawDebug() {
-    if (field_0x3C.get() != 0) {
-        fn_8015BE64(field_0x3C.get());
+    if (m_charCollision.get() != 0) {
+        m_charCollision->DrawDebug();
 
         Vector3 position = g_zeroVector;
         fn_801F8040(&position.x, &position.z, m_charInfo->m_rotation.y, -10.0f);

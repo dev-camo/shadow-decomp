@@ -595,8 +595,8 @@ FireBall::FireBall(Task *parent, const FireBallParam_8014EDBC &param) : Task(par
         boost::shared_ptr<CharaColliBase> probe =
             WorldSingleton::Instance()->fn_800C81F4(m_charInfo, collision, 6, 0);
 
-        m_handle = fn_8015B8C4(probe);
-        m_handle->field_0x0 =
+        m_charCollision = CreateGadgetCharCollision(probe);
+        m_charCollision->m_collisionCallback =
             GadgetColliDetectCallback(boost::bind(&FireBall::OnCollision, this, _1));
     }
     m_state = 0;
@@ -644,8 +644,8 @@ void FireBall::Update(float dt) {
     }
 
     UpdateClumpPosition();
-    if (m_handle.get() != 0) {
-        fn_8015BE9C(m_handle.get(), dt);
+    if (m_charCollision.get() != 0) {
+        m_charCollision->Update(dt);
     }
     if (m_target.get() != 0) {
         m_target->fn_8016761C(dt);
@@ -691,7 +691,7 @@ FireBallBlast::FireBallBlast(Task *parent, const Vector3 *position) : Task(paren
     boost::shared_ptr<CharaColliBase> probe = WorldSingleton::Instance()->fn_800C7EA8(
         m_position, 1.0f, 0x40000, 6, 0, lbl_805EE698, g_zeroVector);
 
-    m_handle = fn_8015B8C4(probe);
+    m_charCollision = CreateGadgetCharCollision(probe);
 
     Vector3 direction(0.0f, 1.0f, 0.0f);
 
@@ -716,9 +716,9 @@ void FireBallBlast::Update(float dt) {
         if (m_timer >= 0.13f) {
             m_state = 2;
             m_timer = 0.0f;
-            if (m_handle.get() != 0) {
+            if (m_charCollision.get() != 0) {
                 boost::weak_ptr<CharaColliAttack> weakAttack =
-                    WorldSingleton::Instance()->fn_800C4374(m_handle->m_probe);
+                    WorldSingleton::Instance()->fn_800C4374(m_charCollision->m_probe);
 
                 if (boost::shared_ptr<CharaColliAttack> attack = weakAttack.lock()) {
                     attack->field_0x54 = 1;
@@ -728,7 +728,7 @@ void FireBallBlast::Update(float dt) {
                     attack->field_0x10 =
                         AttackCallback(boost::bind(&FireBallBlast::OnAttack, this, _1));
                 }
-                m_handle->m_probe->SetSize(m_radius, -2, 0.0f, 0.0f);
+                m_charCollision->m_probe->SetSize(m_radius, -2, 0.0f, 0.0f);
             }
         }
         break;
@@ -743,8 +743,8 @@ void FireBallBlast::Update(float dt) {
         if (m_radius >= 15.0f) {
             m_radius = 15.0f;
         }
-        if (m_handle.get() != 0) {
-            m_handle->m_probe->SetSize(m_radius, -2, 0.0f, 0.0f);
+        if (m_charCollision.get() != 0) {
+            m_charCollision->m_probe->SetSize(m_radius, -2, 0.0f, 0.0f);
         }
         break;
     case 3:
@@ -752,8 +752,8 @@ void FireBallBlast::Update(float dt) {
         break;
     }
 
-    if (m_handle.get() != 0) {
-        fn_8015BE9C(m_handle.get(), dt);
+    if (m_charCollision.get() != 0) {
+        m_charCollision->Update(dt);
     }
 }
 

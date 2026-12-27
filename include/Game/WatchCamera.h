@@ -131,8 +131,8 @@ class SetWatchCamera : public Gadget {
     SetWatchCamera(Task *parent, SetAdapter *owner);
     virtual ~SetWatchCamera();
     virtual void UpdateBody(float dt);
-    /* Passes the handle target to fn_8015BE64 when there is one (purpose unknown) and draws a debug
-     * cross of half length 20 at the look position; dt is not used. */
+    /* Calls m_charCollision's DrawDebug when m_charCollision is not null and draws a debug cross of
+     * half length 20 at the look position; dt is not used. */
     virtual void fn_800CBC1C(float dt);
     /* Calls ReadOwner (which clears all flags but leaves a running camera mode and its request in
      * place), then places the model, calls the model's UpdateMotion when there is a model, and
@@ -150,13 +150,13 @@ class SetWatchCamera : public Gadget {
     /* When there is a model, places it at the matrix that fn_8015CEA0 builds from the character
      * info. */
     void UpdateModelMatrix();
-    /* When there is a handle target, places its probe: the position offset by the gadget's
-     * position, the angles converted to radians, and the size (passed with -2, as RainEffect
-     * passes its size). */
+    /* When m_charCollision is not null, places its probe: the position offset by the gadget's
+     * position, the angles converted to radians, and the size (passed with -2, as RainEffect passes
+     * its size). */
     void UpdateProbe();
-    /* The handle target's callback: when a player is in the box, starts the camera unless bit 2 of
-     * the flags is set (then also hides the model when there is one, sets state 2, clears bit 0 and
-     * sets bit 2), and sets bit 1 (touched in this update). */
+    /* The collision callback of m_charCollision: when a player is in the box, starts the camera
+     * unless bit 2 of the flags is set (then also hides the model when there is one, sets state 2,
+     * clears bit 0 and sets bit 2), and sets bit 1 (touched in this update). */
     void OnCollision(ColliDetectArgs &args);
     /* Creates the camera mode with OnCameraUpdate as its callback, keeps the weak pointer that
      * fn_801CED24 returns for it (empty when no request was registered), and shows the monitor and
@@ -203,7 +203,7 @@ class SetWatchCamera : public Gadget {
 
     /* 0x30 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
     /* 0x38 */ boost::shared_ptr<GadgetModelInfo> m_model;
-    /* 0x40 */ boost::shared_ptr<GadgetCharCollision> m_handle;
+    /* 0x40 */ boost::shared_ptr<GadgetCharCollision> m_charCollision;
     /* The model's motion, whose sound events the update plays. */
     /* 0x48 */ boost::weak_ptr<_stMtnPlayWork> m_motion;
     /* 0 at the start, 1 inactive, 2 searching, 3 after CanSeeTarget has returned true in state 2

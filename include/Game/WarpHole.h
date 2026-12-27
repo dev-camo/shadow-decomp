@@ -97,13 +97,13 @@ struct UnkPartnerSearch_8012A028 {
 };
 CHECK_SIZEOF(WarpHole::UnkPartnerSearch_8012A028, 0x24);
 
-/* WarpHole::SetWarpHole (class name from RTTI; the gadget's descriptor is "WARP_HOLE"): a warp
- * hole with effect 0xE1 and a sphere probe of radius 20 (through a handle target) at the owner's
+/* WarpHole::SetWarpHole (class name from RTTI; the gadget's descriptor is "WARP_HOLE"): a warp hole
+ * with effect 0xE1 and a sphere probe of radius 20 (in a GadgetCharCollision) at the owner's
  * position. On a UseCommand (command id 0xD) in state 3, when its user still exists, it looks for
  * another owner of kind 0x1F with the same com id and, when it finds one and the user's character
- * info casts (dynamic_cast) to Player::Player, creates a ManagerTask that moves the user to
- * that owner's position (behaviour inferred). Member names and the names of the non-virtual
- * methods are inferred. */
+ * info casts (dynamic_cast) to Player::Player, creates a ManagerTask that moves the user to that
+ * owner's position (behaviour inferred). Member names and the names of the non-virtual methods are
+ * inferred. */
 class SetWarpHole : public Gadget {
   public:
     SetWarpHole(Task *parent, SetAdapter *owner);
@@ -128,7 +128,7 @@ class SetWarpHole : public Gadget {
     static const char *s_name;
 
     /* 0x30 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
-    /* 0x38 */ boost::shared_ptr<GadgetCharCollision> m_handle;         /* of the sphere probe */
+    /* 0x38 */ boost::shared_ptr<GadgetCharCollision> m_charCollision;  /* of the sphere probe */
     /* 0x40 */ boost::weak_ptr<Effect::System::EffectElement> m_effect; /* effect 0xE1 */
     /* 0 after construction or a reset; the next update moves it to 3, in which the hole can be
      * used. In state 4 the update returns to 3 once the table entry of the com id is clear, and

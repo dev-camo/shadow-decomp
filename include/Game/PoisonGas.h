@@ -15,16 +15,16 @@
 
 namespace PoisonGas {
 
-/* PoisonGas::PoisonGas (class name from RTTI; the gadget's descriptor is "POISON_GAS"): a gas
- * cloud without a model. It starts effect 0x8B at the owner's position and keeps a sphere probe of
- * radius 10 there with a handle target, and a Target. The constructor also asks fn_800C4374 for an
+/* PoisonGas::PoisonGas (class name from RTTI; the gadget's descriptor is "POISON_GAS"): a gas cloud
+ * without a model. It starts effect 0x8B at the owner's position and keeps a sphere probe of radius
+ * 10 there with a GadgetCharCollision, and a Target. The constructor also asks fn_800C4374 for an
  * attack object on the probe; only when the returned weak pointer locks does it set the attack's
- * bytes at 0x54 and 0x55 to 0 and 1 and install OnAttack as its callback. Each update first runs
- * the handle target (fn_8015BE9C), whose callback (OnCollision) can move the gadget to state 2,
- * and then acts on the state: state 0 becomes waiting (state 1); in state 2 it starts effect 0x29F
- * at its position and finishes. A waiting gadget also moves to state 2 on command id 0x14
- * (OnCommand) or an attack with bit 0x10 (OnAttack). Behaviour inferred; method names marked
- * "(name inferred)" are not original. */
+ * bytes at 0x54 and 0x55 to 0 and 1 and install OnAttack as its callback. Each update first updates
+ * m_charCollision, whose collision callback (OnCollision) can move the gadget to state 2, and then
+ * acts on the state: state 0 becomes waiting (state 1); in state 2 it starts effect 0x29F at its
+ * position and finishes. A waiting gadget also moves to state 2 on command id 0x14 (OnCommand) or
+ * an attack with bit 0x10 (OnAttack). Behaviour inferred; method names marked "(name inferred)" are
+ * not original. */
 class PoisonGas : public Gadget {
   public:
     PoisonGas(Task *parent, SetAdapter *owner);
@@ -42,9 +42,9 @@ class PoisonGas : public Gadget {
     /* Passes the character info's position to the effect, while it exists, and to the Target, when
      * there is one (name inferred). */
     void UpdatePositions();
-    /* The handle target's callback for the probe's hits (name inferred): when players or NPCs are
-     * in the gas, adds a score for each (AddTouchScore) and moves the gadget to state 2, whatever
-     * its state. */
+    /* The collision callback of m_charCollision (name inferred): when players or NPCs are in the
+     * gas, adds a score for each (AddTouchScore) and moves the gadget to state 2, whatever its
+     * state. */
     void OnCollision(ColliDetectArgs &args);
     /* Clears the effect's active flag while the effect exists (name inferred). */
     void StopEffect();
@@ -59,7 +59,7 @@ class PoisonGas : public Gadget {
     static const char *s_name;
 
     /* 0x30 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
-    /* 0x38 */ boost::shared_ptr<GadgetCharCollision> m_handle; /* of the sphere probe */
+    /* 0x38 */ boost::shared_ptr<GadgetCharCollision> m_charCollision; /* of the sphere probe */
     /* 0x40 */ boost::shared_ptr<Target> m_target;
     /* 0x48 */ boost::weak_ptr<Effect::System::EffectElement> m_effect; /* effect 0x8B */
     /* 0 after construction or a reset, 1 waiting, 2 finishing (inferred). */

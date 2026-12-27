@@ -839,7 +839,7 @@ namespace SonicteamUSA {
 namespace System {
 namespace Range {
 
-void RangeCapsule::UnkSlot14() {}
+void RangeCapsule::DrawDebug() {}
 
 void RangeCapsule::UnkSlot6(const UnkRotation3 *rotation) {
     m_capsule.m_rotation = *rotation;

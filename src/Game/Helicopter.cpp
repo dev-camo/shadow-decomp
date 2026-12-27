@@ -1,11 +1,10 @@
-/* The Helicopter gadget (class described in Game/Helicopter.h). File name inferred from the
- * class. Definitions are in reverse address order (deferred inlining emits functions last-defined
- * first).
+/* The Helicopter gadget (class described in Game/Helicopter.h). File name inferred from the class.
+ * Definitions are in reverse address order (deferred inlining emits functions last-defined first).
  *
- * The character info's command handler, the callbacks of the two bar handle targets and the
- * attack callback of the model's attack object are boost::function objects built with
- * boost::bind(&Helicopter::method, this, _1); their managers, invokers and copy functions come
- * from the boost headers. */
+ * The character info's command handler, the callbacks of the two bars' collisions and the attack
+ * callback of the model's attack object are boost::function objects built with
+ * boost::bind(&Helicopter::method, this, _1); their managers, invokers and copy functions come from
+ * the boost headers. */
 #include <cmath>
 /* Matching workaround: TNumEdit.h and CharaColliBaseCharInfo.h are included only for the RTTI
  * records that their never-called stand-in functions emit (see the notes there); no code in this
@@ -97,8 +96,8 @@ Helicopter::Helicopter(Task *parent, SetAdapter *owner) : Gadget(parent, owner),
             s_barHalfLength, 1.0f);
 
         probeA->SetField0x2C(1);
-        m_barHandleA = fn_8015B8C4(probeA);
-        m_barHandleA->field_0x0 =
+        m_barCollisionA = CreateGadgetCharCollision(probeA);
+        m_barCollisionA->m_collisionCallback =
             GadgetColliDetectCallback(boost::bind(&Helicopter::OnCollisionBarA, this, _1));
 
         boost::shared_ptr<CharaColliBase> probeB = WorldSingleton::Instance()->fn_800C78D4(
@@ -106,8 +105,8 @@ Helicopter::Helicopter(Task *parent, SetAdapter *owner) : Gadget(parent, owner),
             s_barHalfLength, 1.0f);
 
         probeB->SetField0x2C(1);
-        m_barHandleB = fn_8015B8C4(probeB);
-        m_barHandleB->field_0x0 =
+        m_barCollisionB = CreateGadgetCharCollision(probeB);
+        m_barCollisionB->m_collisionCallback =
             GadgetColliDetectCallback(boost::bind(&Helicopter::OnCollisionBarB, this, _1));
     }
 
@@ -197,8 +196,8 @@ void Helicopter::UpdateBody(float dt) {
 
     UpdateModelMatrix();
     m_model->Update(dt);
-    fn_8015BE9C(m_barHandleA.get(), dt);
-    fn_8015BE9C(m_barHandleB.get(), dt);
+    m_barCollisionA->Update(dt);
+    m_barCollisionB->Update(dt);
     if (m_effectTarget.get() != 0) {
         m_effectTarget->fn_8016761C(dt);
     }
@@ -449,8 +448,8 @@ void Helicopter::OnCommand(CharCommand &command) {
         if (m_states.Test(STATE_TOUCHED)) {
             m_states.Reset(STATE_TOUCHED);
             m_rider = static_cast<RideCommand &>(command).m_rider;
-            m_barHandleA->SetFlags(2);
-            m_barHandleB->SetFlags(2);
+            m_barCollisionA->DisableCollisionCallbacks();
+            m_barCollisionB->DisableCollisionCallbacks();
             m_states.Set(STATE_RIDDEN);
         }
         break;
@@ -464,10 +463,10 @@ void Helicopter::OnCommand(CharCommand &command) {
 void Helicopter::ReleaseRider() {
     m_states.Reset(STATE_RIDDEN);
     m_states.Reset(STATE_TOUCHED);
-    m_barHandleA->ClearFlags(2);
-    m_barHandleB->ClearFlags(2);
-    m_barHandleA->SuspendProbe(1.0f);
-    m_barHandleB->SuspendProbe(1.0f);
+    m_barCollisionA->EnableCollisionCallbacks();
+    m_barCollisionB->EnableCollisionCallbacks();
+    m_barCollisionA->DisableCollisionCallbacks(1.0f);
+    m_barCollisionB->DisableCollisionCallbacks(1.0f);
     m_rider.reset();
 }
 

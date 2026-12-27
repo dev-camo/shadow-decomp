@@ -168,16 +168,16 @@ CHECK_SIZEOF(FireBallParam_8014EDBC, 0x1C);
 
 /* Vine::FireBall (class name from RTTI): the fire ball that the vine shoots. A clone of the clump
  * JG0000FVINEBALL.DFF with the collision of JG0000FVINEBALL.CCL. Its first update sets the flying
- * state (1) without moving it; the clump and the collision handle are still updated in that update,
- * and the handle can already call the collision callback. Each flying update adds its velocity to
+ * state (1) without moving it; the clump and m_charCollision are still updated in that update, and
+ * m_charCollision can already call the collision callback. Each flying update adds its velocity to
  * the position unless the segment to its next position meets the world, in which case it moves to
  * the hit point and marks a blast; its probe's collision callback also marks a blast while it
  * flies. A marked blast creates a Vine::FireBallBlast at the next update and enters state 3. When
  * the lifetime, which only flying updates reduce, becomes negative the update also enters state 3
- * (still updating the clump and handles that time); in an update where the segment hits and the
- * lifetime runs out, the expiry overwrites the marked blast and no blast is created. State 3 sets
- * the task's finished flag at the next update (behaviour inferred). Method and member names are
- * inferred. */
+ * (still updating the clump and m_charCollision that time); in an update where the segment hits and
+ * the lifetime runs out, the expiry overwrites the marked blast and no blast is created. State 3
+ * sets the task's finished flag at the next update (behaviour inferred). Method and member names
+ * are inferred. */
 class FireBall : public Task {
   public:
     FireBall(Task *parent, const FireBallParam_8014EDBC &param);
@@ -198,7 +198,7 @@ class FireBall : public Task {
     /* 0x2C */ FireBallParam_8014EDBC m_param;
     /* 0x48 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
     /* 0x50 */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> m_target;
-    /* 0x58 */ boost::shared_ptr<GadgetCharCollision> m_handle;
+    /* 0x58 */ boost::shared_ptr<GadgetCharCollision> m_charCollision;
     /* 0 after construction, 1 flying, 2 to blast at the next update, 3 finished. */
     /* 0x60 */ s32 m_state;
 };
@@ -206,11 +206,11 @@ class FireBall : public Task {
 CHECK_SIZEOF(FireBall, 0x68);
 
 /* Vine::FireBallBlast (class name from RTTI): the blast of a fire ball, a probe sphere at a fixed
- * position. It plays sound 0x7544 and starts effect 0x1A. After 0.13 seconds, if it has a handle,
- * it requests an attack object for the handle's probe, configures the attack only if the returned
- * weak pointer locks, and sizes the probe to the radius. The radius, 5 from its first update,
- * grows to 15 over the next 0.87 seconds, resizing the probe only when the handle exists; then it
- * finishes (behaviour inferred). Method and member names are inferred. */
+ * position. It plays sound 0x7544 and starts effect 0x1A. After 0.13 seconds, if m_charCollision is
+ * not null, it requests an attack object for its probe, configures the attack only if the returned
+ * weak pointer locks, and sizes the probe to the radius. The radius, 5 from its first update, grows
+ * to 15 over the next 0.87 seconds, resizing the probe only when m_charCollision is not null; then
+ * it finishes (behaviour inferred). Method and member names are inferred. */
 class FireBallBlast : public Task {
   public:
     FireBallBlast(Task *parent, const Vector3 *position);
@@ -226,7 +226,7 @@ class FireBallBlast : public Task {
     static const char *s_name;
 
     /* 0x28 */ Vector3 m_position;
-    /* 0x34 */ boost::shared_ptr<GadgetCharCollision> m_handle;
+    /* 0x34 */ boost::shared_ptr<GadgetCharCollision> m_charCollision;
     /* 0x3C */ float m_radius;
     /* 0x40 */ float m_timer;
     /* 0 after construction, then 1, 2 while the radius grows, 3 finished. */

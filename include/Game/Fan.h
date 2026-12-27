@@ -48,7 +48,7 @@ class Fan : public Gadget {
     Fan(Task *parent, SetAdapter *owner, ResourceKey modelKey);
     virtual ~Fan();
     virtual void UpdateBody(float dt);
-    /* Calls fn_8015BE64 on the handle target when there is one (purpose unknown). */
+    /* Calls m_charCollision's DrawDebug when m_charCollision is not null. */
     virtual void fn_800CBC1C(float);
     virtual void ResetFromOwner(SetAdapter *owner);
 
@@ -62,7 +62,7 @@ class Fan : public Gadget {
     void CopyFromOwner(SetAdapter *owner);
     /* Places the model, and the effect when there is one, at the character info (name inferred). */
     void UpdateModelMatrix();
-    /* Creates the probe of the parameter "form" and the handle target, and binds OnCollision
+    /* Creates the probe of the parameter "form", wraps it in m_charCollision and binds OnCollision
      * (name inferred). */
     void CreateProbe();
     /* Follows the switch, starts or ends the effect, spins the motion up or down, and switches
@@ -74,14 +74,14 @@ class Fan : public Gadget {
      * inferred). The vectors are not const: with const pointers the compiler orders their loads
      * differently from the original. */
     bool IsInRange(Vector3 *position, Vector3 *center);
-    /* The handle target's callback while its probe has hits (name inferred). */
+    /* The collision callback of m_charCollision (name inferred). */
     void OnCollision(ColliDetectArgs &args);
 
     static const char *s_name;
 
     /* 0x30 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
     /* 0x38 */ boost::shared_ptr<GadgetModelInfo> m_model; /* FAN.BIN */
-    /* 0x40 */ boost::shared_ptr<GadgetCharCollision> m_handle;
+    /* 0x40 */ boost::shared_ptr<GadgetCharCollision> m_charCollision;
     /* 0x48 */ boost::weak_ptr<CharInfo> m_target; /* the character info the fan put in a stream */
     /* 0x50 */ boost::weak_ptr<Effect::System::EffectElement> m_effect;
     /* 0x58 */ boost::weak_ptr<_stMtnPlayWork> m_motion;

@@ -61,7 +61,7 @@ class RangeBox : public RangeBase {
     virtual bool UnkSlot13(const UnkSphere_80021C04 *sphere, Vector3 *motion,
                            UnkProbeHitPart_8001E9E8 *info);
     /* Empty in this class. */
-    virtual void UnkSlot14();
+    virtual void DrawDebug();
     /* Runs the test for other's kind (RangeBase's word at 0x14) from the table at 0x805E36A0:
      * sphere (0) or box (1). other must be one of those kinds, unchecked. */
     virtual bool UnkSlot16(RangeBase *other);

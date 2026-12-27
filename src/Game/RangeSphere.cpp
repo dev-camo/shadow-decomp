@@ -351,7 +351,7 @@ namespace SonicteamUSA {
 namespace System {
 namespace Range {
 
-void RangeSphere::UnkSlot14() {}
+void RangeSphere::DrawDebug() {}
 
 void RangeSphere::UnkSlot6(const UnkRotation3 *rotation) {}
 

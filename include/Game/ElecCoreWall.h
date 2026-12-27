@@ -35,10 +35,10 @@ class ElecCoreWall : public Gadget {
      * the 12 and 22 clumps from then on, and nothing while the timer is negative (name
      * inferred). */
     void OnDraw(RednerDrawArgs &args);
-    /* The handle target's callback while its probe has hits: sets the state to STATE_FORWARD when
-     * a character info is among the hits (name inferred). */
+    /* The collision callback of m_charCollision: sets the state to STATE_FORWARD when a character
+     * info is among the hits (name inferred). */
     void OnCollision(ColliDetectArgs &args);
-    /* The handle target's callback once the hits are gone: sets the state to STATE_BACKWARD
+    /* The callback of m_charCollision for the end of a collision: sets the state to STATE_BACKWARD
      * (name inferred). */
     void OnCollisionEnd(ColliDetectArgs &args);
 
@@ -51,7 +51,7 @@ class ElecCoreWall : public Gadget {
      * backwards and STATE_DONE once OnDraw has drawn the end of the animation in STATE_FORWARD. */
     /* 0x30 */ State m_state;
     /* 0x34 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
-    /* 0x3C */ boost::shared_ptr<GadgetCharCollision> m_handle;
+    /* 0x3C */ boost::shared_ptr<GadgetCharCollision> m_charCollision;
     /* 0x44 */ boost::shared_ptr<Render> m_layer;
     /* The clumps of DE0403COREWALL11.DFF, 21.DFF, 12.DFF and 22.DFF. */
     /* 0x4C */ RpClump *m_clump11;

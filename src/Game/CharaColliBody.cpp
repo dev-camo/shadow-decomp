@@ -231,9 +231,9 @@ void CharaColliBody::UnkSlot18(const ColorARGB &) {
     UnkSlot8(0);
 }
 
-void CharaColliBody::UnkSlot26() {
+void CharaColliBody::DrawDebug() {
     UnkSlot29();
-    UnkSlot8(0)->UnkSlot14();
+    UnkSlot8(0)->DrawDebug();
 }
 
 void CharaColliBody::UnkSlot27() {

@@ -21,11 +21,11 @@ class CatchStick : public Gadget {
   public:
     CatchStick(Task *parent, SetAdapter *owner);
     virtual ~CatchStick();
-    /* Runs the handle target's update (fn_8015BE9C) with dt; there is no null test. */
+    /* Updates m_charCollision with dt; there is no null test. */
     virtual void UpdateBody(float dt);
-    /* Re-reads the owner and places the line; when there is a handle target, also passes the
-     * probe's SetSize 2, -2, 0 and half of m_length, passes the target to fn_8015BE64 and draws the
-     * line as a debug line. */
+    /* Re-reads the owner and places the line; when m_charCollision is not null, also passes the
+     * probe's SetSize 2, -2, 0 and half of m_length, calls m_charCollision's DrawDebug and draws
+     * the line as a debug line. */
     virtual void ResetFromOwner(SetAdapter *owner);
 
     /* Creates the gadget under task root 11 (name inferred). */
@@ -50,7 +50,7 @@ class CatchStick : public Gadget {
 
     /* 0x30 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
     /* 0x38 */ float m_length; /* the "length" parameter */
-    /* 0x3C */ boost::shared_ptr<GadgetCharCollision> m_handle;
+    /* 0x3C */ boost::shared_ptr<GadgetCharCollision> m_charCollision;
     /* 0x44 */ boost::shared_ptr<Sonicteam::System::Geometry::Line> m_line;
 };
 /* This layout uses 4 bytes of tail padding from Task's 8-byte alignment. */

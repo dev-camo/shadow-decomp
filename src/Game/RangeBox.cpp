@@ -1069,7 +1069,7 @@ Vector3 RangeBox::UnkSlot23(int corner) {
     return point;
 }
 
-void RangeBox::UnkSlot14() {}
+void RangeBox::DrawDebug() {}
 
 void RangeBox::UnkSlot6(const UnkRotation3 *rotation) {
     m_box.m_rotation = *rotation;

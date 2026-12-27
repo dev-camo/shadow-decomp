@@ -110,11 +110,12 @@ class LightColli : public Gadget {
     LightColli(Task *parent, SetAdapter *owner);
     virtual ~LightColli();
     /* Collects the characters that the probe touches (see the comment at the definition). The hit
-     * list is read through m_handle and its probe without a null test, so CreateCollision must have
-     * created a handle with a live probe: the "Shape" parameter must be one of the three shapes. */
+     * list is read through m_charCollision and its probe without a null test, so CreateCollision
+     * must have created it with a live probe: the "Shape" parameter must be one of the three
+     * shapes. */
     virtual void UpdateBody(float dt);
-    /* When the handle exists, calls the probe's slot 18 and then passes the handle target to
-     * fn_8015BE64 (see the comment at the definition). */
+    /* When m_charCollision is not null, calls the probe's slot 18 and then m_charCollision's
+     * DrawDebug (see the comment at the definition). */
     virtual void fn_800CBC1C(float dt);
     virtual void ResetFromOwner(SetAdapter *owner);
     /* As Gadget::IsFinished, except that a SWITCH_ON gadget with characters in its set does not
@@ -126,8 +127,8 @@ class LightColli : public Gadget {
     /* Reads the owner's position, rotation and parameters and rebuilds m_matrix from the
      * position and rotation (name inferred). */
     void CopyFromOwner(SetAdapter *owner);
-    /* Creates the probe of the "Shape" parameter and its handle target (name inferred); any other
-     * shape leaves m_handle as it is. */
+    /* Creates the probe of the "Shape" parameter and wraps it in m_charCollision (name inferred);
+     * any other shape leaves m_charCollision as it is. */
     void CreateCollision();
 
     /* Descriptor hooks (names inferred): Initialize creates LightColliMasterTask when absent,
@@ -146,7 +147,7 @@ class LightColli : public Gadget {
     /* 0x68 */ boost::weak_ptr<Effect::System::EffectElement> m_effect;
     /* The gadget's placement, which the effect follows. */
     /* 0x70 */ Matrix34 m_matrix;
-    /* 0xA0 */ boost::shared_ptr<GadgetCharCollision> m_handle;
+    /* 0xA0 */ boost::shared_ptr<GadgetCharCollision> m_charCollision;
 };
 CHECK_SIZEOF(LightColli::Params, 0x24);
 CHECK_SIZEOF(LightColli, 0xA8);

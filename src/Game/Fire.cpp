@@ -46,7 +46,7 @@ Fire::Fire(Task *parent, SetAdapter *owner) : Gadget(parent, owner), m_scale(1.0
         boost::shared_ptr<CharaColliBase> probe =
             WorldSingleton::Instance()->fn_800C7DEC(m_charInfo, 10.0f, 0, 10, 0, g_zeroVector);
 
-        m_handle = fn_8015B8C4(probe);
+        m_charCollision = CreateGadgetCharCollision(probe);
 
         boost::weak_ptr<CharaColliAttack> attackWeak =
             WorldSingleton::Instance()->fn_800C4374(probe);
@@ -72,7 +72,7 @@ Fire::~Fire() {
 }
 
 void Fire::UpdateBody(float dt) {
-    fn_8015BE9C(m_handle.get(), dt);
+    m_charCollision->Update(dt);
 
     switch (m_state) {
     case 0:

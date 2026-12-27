@@ -301,9 +301,9 @@ class CharInfo {
      * pointer's operator-> out of line and reads the id in place (fn_801C067C at 0x801C0794,
      * Player::PlayerCharaColliImpl::Update at 0x8009616C and 0x80096268, CanStartChaosControl at
      * 0x80097178, Player::Control::UserInput at 0x800A0D60 and Vehicle::BirdBase::BirdBase at
-     * 0x802C9878). Switching on the member itself expands the operator in place. fn_8015BB28 needs
-     * this accessor as well (three words differ without it). No out-of-line copy of it is known.
-     * Revisit when the original accessor is identified. */
+     * 0x802C9878). Switching on the member itself expands the operator in place.
+     * GadgetCharCollision::AreAllIgnored needs this accessor as well (three words differ without
+     * it). No out-of-line copy of it is known. Revisit when the original accessor is identified. */
     Id GetId() const {
         return m_id;
     }

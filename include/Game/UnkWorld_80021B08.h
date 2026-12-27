@@ -223,7 +223,7 @@ class UnkWorld_80021B08 {
      * inferred from its body). The pointer is typed as the base class: the body reads only the
      * group through it and compares it with the probes that the entries refer to. */
     void fn_800C46DC(SonicteamUSA::System::CharaColli::CharaColliBase *probe);
-    /* Calls UnkSlot26 of every probe, which must all still exist (unchecked); the gadgets call it
+    /* Calls DrawDebug of every probe, which must all still exist (unchecked); the gadgets call it
      * where they draw their ranges for debugging (name inferred). The E3 2005 prototype (G9SJ8P)
      * has this function at 0x800EA608 and calls it once per frame from its TestNaitoTask. Here
      * nothing calls it, so the linker removes it, but the copies of the list and iterator functions

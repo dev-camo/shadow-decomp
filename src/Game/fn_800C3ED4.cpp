@@ -980,7 +980,7 @@ void UnkWorld_80021B08::DrawProbes() {
     for (int i = 0; i < field_0x4; i++) {
         UnkWorldEntryIterator_800C4658 it;
         for (it = field_0x0[i].Begin(); it != field_0x0[i].End(); it++) {
-            (*it).lock()->UnkSlot26();
+            (*it).lock()->DrawDebug();
         }
     }
 }

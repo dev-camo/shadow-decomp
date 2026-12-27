@@ -34,15 +34,15 @@ DarkSpinEntrance::DarkSpinEntrance(Task *parent, SetAdapter *owner) : Gadget(par
     boost::shared_ptr<CharaColliBase> probe =
         WorldSingleton::Instance()->fn_800C7A84(m_charInfo, 2.5f, m_radius, 0x40000, 10, 0,
                                                 g_zeroVector, s_probeRotation, ROTATE_ORDER_XYZ);
-    m_handle = fn_8015B8C4(probe);
-    m_handle->ClearFlags(2);
+    m_charCollision = CreateGadgetCharCollision(probe);
+    m_charCollision->EnableCollisionCallbacks();
     ReadOwner(m_owner);
 }
 
 DarkSpinEntrance::~DarkSpinEntrance() {}
 
 void DarkSpinEntrance::UpdateBody(float dt) {
-    fn_8015BE9C(m_handle.get(), dt);
+    m_charCollision->Update(dt);
 }
 
 void DarkSpinEntrance::ResetFromOwner(SetAdapter *owner) {
@@ -55,12 +55,12 @@ void DarkSpinEntrance::fn_800CBC1C(float) {
 }
 
 void DarkSpinEntrance::UpdateProbe() {
-    m_handle->m_probe->SetSize(m_radius, -2, 0.0f, 2.5f);
+    m_charCollision->m_probe->SetSize(m_radius, -2, 0.0f, 2.5f);
 }
 
 void DarkSpinEntrance::DrawDebug() {
-    if (m_handle.get() != 0) {
-        fn_8015BE64(m_handle.get());
+    if (m_charCollision.get() != 0) {
+        m_charCollision->DrawDebug();
 
         Matrix34 matrix(Matrix34::Translation(m_charInfo->m_position));
         matrix.RotateY(m_charInfo->m_rotation.y);

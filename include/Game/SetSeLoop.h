@@ -74,7 +74,7 @@ class SetSeLoop : public Gadget {
      * value (name inferred). Requires a character info. UpdateBody and ResetFromOwner use the
      * probe without checking for one either. */
     void CreateCollision();
-    /* Calls the probe's UnkSlot26 and, for "Type:FlatDamping", draws the range scaled by
+    /* Calls the probe's DrawDebug and, for "Type:FlatDamping", draws the range scaled by
      * "DampingRate" (the sphere's radius, the box's z half length or the cylinder's half length) in
      * a translucent magenta (name inferred). This is the nominal shape only; the degenerate cases
      * in the class comment are not drawn differently. The probe is not checked: CreateCollision

@@ -1,10 +1,9 @@
-/* The BASE DOOR gadget: Door::SetBaseDoor (behaviour in the class comment). File name inferred
- * from the class name. Definitions are in reverse address order (deferred inlining emits
- * functions last-defined first).
+/* The BASE DOOR gadget: Door::SetBaseDoor (behaviour in the class comment). File name inferred from
+ * the class name. Definitions are in reverse address order (deferred inlining emits functions
+ * last-defined first).
  *
- * The constructor binds OnCollision to the box probe's handle target with
- * boost::bind(&SetBaseDoor::OnCollision, this, _1); its manager, invoker and copy functions come
- * from the boost headers. */
+ * The constructor binds OnCollision to m_charCollision with boost::bind(&SetBaseDoor::OnCollision,
+ * this, _1); its manager, invoker and copy functions come from the boost headers. */
 #include "Game/BaseDoor.h"
 #include "Game/CharInfo.h"
 #include "Game/CharaColliBase.h"
@@ -47,8 +46,8 @@ SetBaseDoor::SetBaseDoor(Task *parent, SetAdapter *owner) : Gadget(parent, owner
         boost::shared_ptr<CharaColliBase> probe = WorldSingleton::Instance()->fn_800C7C34(
             m_charInfo, size, 0x40000, 10, 0, center, g_zeroRotation, ROTATE_ORDER_XYZ);
 
-        m_handle = fn_8015B8C4(probe);
-        m_handle->field_0x0 =
+        m_charCollision = CreateGadgetCharCollision(probe);
+        m_charCollision->m_collisionCallback =
             GadgetColliDetectCallback(boost::bind(&SetBaseDoor::OnCollision, this, _1));
     }
 
@@ -60,8 +59,8 @@ SetBaseDoor::~SetBaseDoor() {}
 
 void SetBaseDoor::UpdateBody(float dt) {
     m_flags.Reset(0);
-    if (m_handle.get() != 0) {
-        fn_8015BE9C(m_handle.get(), dt);
+    if (m_charCollision.get() != 0) {
+        m_charCollision->Update(dt);
     }
     if (m_model.get() != 0) {
         m_model->Update(dt);
@@ -200,12 +199,12 @@ void SetBaseDoor::ResetFromOwner(SetAdapter *owner) {
         m_model->DrawDebug();
     }
 
-    if (m_handle.get() != 0) {
+    if (m_charCollision.get() != 0) {
         Vector3 center(m_params.x, m_params.y + m_params.height, m_params.z);
 
-        m_handle->m_probe->UnkSlot17(&center, -2);
-        m_handle->m_probe->SetSize(m_params.width, -2, m_params.height, m_params.depth);
-        fn_8015BE64(m_handle.get());
+        m_charCollision->m_probe->UnkSlot17(&center, -2);
+        m_charCollision->m_probe->SetSize(m_params.width, -2, m_params.height, m_params.depth);
+        m_charCollision->DrawDebug();
     }
 }
 

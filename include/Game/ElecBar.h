@@ -35,10 +35,10 @@ CHECK_SIZEOF(ElecBarParams, 0x20);
  * takes its place in the gadget's cycle of m_period seconds, shifted by its phase and the
  * "synchronize" parameter: it fades in its materials while it moves out during the first part of
  * "moving second", stays lit while it moves on, fades out near the end of the move (when the
- * distance still to go is within "offset" times the appearing ratio, so only for a positive
- * offset) and hides for "hiding second". Hiding sets a flag in its handle that suspends hit
- * processing until the bar is lit again; the probe itself keeps being placed every update
- * (behaviour inferred). Method and member names are inferred. */
+ * distance still to go is within "offset" times the appearing ratio, so only for a positive offset)
+ * and hides for "hiding second". Hiding disables the callbacks of m_charCollision until the bar is
+ * lit again; the probe itself keeps being placed every update (behaviour inferred). Method and
+ * member names are inferred. */
 class ElecBarSub {
   public:
     ElecBarSub(ElecBar *parent);
@@ -61,7 +61,7 @@ class ElecBarSub {
     /* 0x00 */ ElecBar *m_parent;
     /* 0x04 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
     /* 0x0C */ GadgetModelInfo *m_model;
-    /* 0x10 */ boost::shared_ptr<GadgetCharCollision> m_handle;
+    /* 0x10 */ boost::shared_ptr<GadgetCharCollision> m_charCollision;
     /* The line between the bar's ends. */
     /* 0x18 */ boost::shared_ptr<Sonicteam::System::Geometry::Line> m_line;
     /* 0x20 */ boost::weak_ptr<CharInfo> m_rider; /* from the last RideCommand */

@@ -1,9 +1,9 @@
 /* The PoisonGas gadget (behaviour in the class comment). File name inferred from the class.
  * Definitions are in reverse address order (deferred inlining emits functions last-defined first).
  *
- * The character info's command handler, the handle target's callback and the attack object's
- * callback are boost::function objects built with boost::bind(&PoisonGas::method, this, _1); their
- * managers, invokers and copy functions come from the boost headers. */
+ * The character info's command handler, m_charCollision's callback and the attack object's callback
+ * are boost::function objects built with boost::bind(&PoisonGas::method, this, _1); their managers,
+ * invokers and copy functions come from the boost headers. */
 /* The RTTI data of TNumEdit.h comes before that of CharaColliBaseCharInfo.h at the start of the
  * unit's .data, .sdata and .rodata, so TNumEdit.h is included before CharaColliBaseCharInfo.h.
  * Matching workaround: the headers' stand-in inline functions (see TNumEdit.h) emit that RTTI
@@ -69,8 +69,8 @@ PoisonGas::PoisonGas(Task *parent, SetAdapter *owner)
         boost::shared_ptr<CharaColliBase> probe =
             WorldSingleton::Instance()->fn_800C7DEC(m_charInfo, 10.0f, 0, 10, 0, g_zeroVector);
 
-        m_handle = fn_8015B8C4(probe);
-        m_handle->field_0x0 =
+        m_charCollision = CreateGadgetCharCollision(probe);
+        m_charCollision->m_collisionCallback =
             GadgetColliDetectCallback(boost::bind(&PoisonGas::OnCollision, this, _1));
 
         boost::weak_ptr<CharaColliAttack> attackWeak =
@@ -94,7 +94,7 @@ PoisonGas::~PoisonGas() {
 }
 
 void PoisonGas::UpdateBody(float dt) {
-    fn_8015BE9C(m_handle.get(), dt);
+    m_charCollision->Update(dt);
 
     switch (m_state) {
     case 0:

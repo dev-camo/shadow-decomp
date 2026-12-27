@@ -62,10 +62,10 @@ SetWatchCamera::SetWatchCamera(Task *parent, SetAdapter *owner) : Gadget(parent,
             m_charInfo->m_position, halfExtents, m_charInfo->m_rotation, ROTATE_ORDER_ZXY, 0x40100,
             10, 0, lbl_805EE698, g_zeroVector, g_zeroRotation, ROTATE_ORDER_XYZ);
 
-        m_handle = fn_8015B8C4(probe);
-        m_handle->field_0x0 =
+        m_charCollision = CreateGadgetCharCollision(probe);
+        m_charCollision->m_collisionCallback =
             GadgetColliDetectCallback(boost::bind(&SetWatchCamera::OnCollision, this, _1));
-        fn_8015BDC4(m_handle.get(), CharInfo::CATEGORY_NPC, CharInfo::ID_PLAYER);
+        m_charCollision->IgnoreCharType(CharInfo::CATEGORY_NPC, CharInfo::ID_PLAYER);
         UpdateProbe();
     }
 
@@ -93,8 +93,8 @@ void SetWatchCamera::UpdateBody(float dt) {
     if (m_model.get() != 0) {
         m_model->Update(dt);
     }
-    if (m_handle.get() != 0) {
-        fn_8015BE9C(m_handle.get(), dt);
+    if (m_charCollision.get() != 0) {
+        m_charCollision->Update(dt);
     }
     if (m_monitor.get() != 0) {
         m_monitor->Update(dt);
@@ -111,9 +111,9 @@ void SetWatchCamera::UpdateBody(float dt) {
         m_sight->Update();
     }
 
-    /* Stops the camera in the first update in which OnCollision, called from fn_8015BE9C above,
-     * has not set bit 1, but only while bit 2 is set (ReadOwner clears it without stopping the
-     * camera). */
+    /* Stops the camera in the first update in which OnCollision, called from m_charCollision's
+     * Update above, has not set bit 1, but only while bit 2 is set (ReadOwner clears it without
+     * stopping the camera). */
     if (!m_flags.Test(1) && m_flags.Test(2)) {
         StopCamera();
         if (m_model.get() != 0) {
@@ -194,8 +194,8 @@ void SetWatchCamera::UpdateBody(float dt) {
 }
 
 void SetWatchCamera::fn_800CBC1C(float dt) {
-    if (m_handle.get() != 0) {
-        fn_8015BE64(m_handle.get());
+    if (m_charCollision.get() != 0) {
+        m_charCollision->DrawDebug();
     }
 
     Vector3 lookPosition(m_params.lookPosX, m_params.lookPosY, m_params.lookPosZ);
@@ -236,7 +236,7 @@ void SetWatchCamera::UpdateModelMatrix() {
 }
 
 void SetWatchCamera::UpdateProbe() {
-    if (m_handle.get() != 0) {
+    if (m_charCollision.get() != 0) {
         Vector3 position(m_params.posX, m_params.posY, m_params.posZ);
 
         position += m_charInfo->m_position;
@@ -247,9 +247,9 @@ void SetWatchCamera::UpdateProbe() {
         rotation.y = DegreesToRadians(m_params.angY);
         rotation.z = DegreesToRadians(m_params.angZ);
 
-        m_handle->m_probe->SetPosition(position);
-        m_handle->m_probe->SetRotation(rotation);
-        m_handle->m_probe->SetSize(m_params.width, -2, m_params.height, m_params.depth);
+        m_charCollision->m_probe->SetPosition(position);
+        m_charCollision->m_probe->SetRotation(rotation);
+        m_charCollision->m_probe->SetSize(m_params.width, -2, m_params.height, m_params.depth);
     }
 }
 

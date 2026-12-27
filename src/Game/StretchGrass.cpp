@@ -298,7 +298,7 @@ void SetStretchGrass::UpdateBody(float dt) {
 
             /* The constructor has already cleared both members; the original stores them again. */
             args.m_hits = hits;
-            args.field_0x4 = 0;
+            args.m_model = 0;
 
             StretchGrassHitContext context;
 
@@ -334,7 +334,7 @@ void SetStretchGrass::ResetFromOwner(SetAdapter *owner) {
     DrawDebugLine(Line(start, end), g_defaultDebugColor);
 
     if (m_probe.get() != 0) {
-        m_probe->UnkSlot26();
+        m_probe->DrawDebug();
     }
 }
 

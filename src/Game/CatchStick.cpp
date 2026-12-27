@@ -1,7 +1,7 @@
 /* The CATCHSTICK gadget (class described in Game/CatchStick.h). File name inferred from the class.
  * Definitions are in reverse address order (deferred inlining emits functions last-defined first).
  *
- * The callbacks it hands to the character info's command unit and to the probe's handle are
+ * The callbacks it hands to the character info's command unit and to m_charCollision are
  * boost::function objects built with boost::bind(&CatchStick::method, this, _1); their managers,
  * invokers and copy functions come from the boost headers. */
 /* The RTTI data of TNumEdit.h comes before that of CharaColliBaseCharInfo.h at the start of the
@@ -96,8 +96,8 @@ CatchStick::CatchStick(Task *parent, SetAdapter *owner) : Gadget(parent, owner) 
         m_charInfo, 0x40000, 10, 0, g_zeroVector, g_zeroRotation, ROTATE_ORDER_XYZ, 0.5f * m_length,
         2.0f);
 
-    m_handle = fn_8015B8C4(probe);
-    m_handle->field_0x0 =
+    m_charCollision = CreateGadgetCharCollision(probe);
+    m_charCollision->m_collisionCallback =
         GadgetColliDetectCallback(boost::bind(&CatchStick::OnCollision, this, _1));
     m_line = boost::shared_ptr<Line>(new Line);
     UpdateLine();
@@ -106,15 +106,15 @@ CatchStick::CatchStick(Task *parent, SetAdapter *owner) : Gadget(parent, owner) 
 CatchStick::~CatchStick() {}
 
 void CatchStick::UpdateBody(float dt) {
-    fn_8015BE9C(m_handle.get(), dt);
+    m_charCollision->Update(dt);
 }
 
 void CatchStick::ResetFromOwner(SetAdapter *owner) {
     ReadOwner(owner);
     UpdateLine();
-    if (m_handle.get() != 0) {
-        m_handle->m_probe->SetSize(2.0f, -2, 0.0f, 0.5f * m_length);
-        fn_8015BE64(m_handle.get());
+    if (m_charCollision.get() != 0) {
+        m_charCollision->m_probe->SetSize(2.0f, -2, 0.0f, 0.5f * m_length);
+        m_charCollision->DrawDebug();
         DrawDebugLine(*m_line, g_defaultDebugColor);
     }
 }

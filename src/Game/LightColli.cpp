@@ -75,7 +75,7 @@ LightColli::~LightColli() {
  * - SWITCH_ON: takes the character out of every SWITCH_ON gadget, then does the same as AREA;
  * - SWITCH_OFF: takes the character out of every SWITCH_ON gadget. */
 void LightColli::UpdateBody(float) {
-    CollisionResultList *hits = m_handle->m_probe->GetHits();
+    CollisionResultList *hits = m_charCollision->m_probe->GetHits();
     UnkProbeIterator_80027374 iterator;
     boost::weak_ptr<CharaColliBase> target;
     boost::weak_ptr<CharInfo> ownerRef;
@@ -120,19 +120,19 @@ void LightColli::ResetFromOwner(SetAdapter *owner) {
 
     CopyFromOwner(owner);
 
-    if (m_handle.get() != 0) {
+    if (m_charCollision.get() != 0) {
         if (shape != m_params.shape) {
             CreateCollision();
         }
 
-        m_handle->m_probe->SetSize(m_params.scaleX, -2, m_params.scaleY, m_params.scaleZ);
+        m_charCollision->m_probe->SetSize(m_params.scaleX, -2, m_params.scaleY, m_params.scaleZ);
     }
 }
 
 void LightColli::fn_800CBC1C(float) {
-    if (m_handle.get() != 0) {
-        m_handle->m_probe->UnkSlot18(s_debugColor);
-        fn_8015BE64(m_handle.get());
+    if (m_charCollision.get() != 0) {
+        m_charCollision->m_probe->UnkSlot18(s_debugColor);
+        m_charCollision->DrawDebug();
     }
 }
 
@@ -199,14 +199,14 @@ void LightColli::CreateCollision() {
             world->fn_800C7C34(m_charInfo, halfExtents, 0x40000, 10, 0, g_zeroVector,
                                g_zeroRotation, ROTATE_ORDER_XYZ);
 
-        m_handle = fn_8015B8C4(probe);
+        m_charCollision = CreateGadgetCharCollision(probe);
         break;
     }
     case SHAPE_SPHERE: {
         boost::shared_ptr<CharaColliBase> probe =
             world->fn_800C7DEC(m_charInfo, m_params.scaleX, 0x40000, 10, 0, g_zeroVector);
 
-        m_handle = fn_8015B8C4(probe);
+        m_charCollision = CreateGadgetCharCollision(probe);
         break;
     }
     case SHAPE_CYLINDER: {
@@ -214,7 +214,7 @@ void LightColli::CreateCollision() {
             world->fn_800C7A84(m_charInfo, m_params.scaleZ, m_params.scaleX, 0x40000, 10, 0,
                                g_zeroVector, g_zeroRotation, ROTATE_ORDER_XYZ);
 
-        m_handle = fn_8015B8C4(probe);
+        m_charCollision = CreateGadgetCharCollision(probe);
         break;
     }
     }

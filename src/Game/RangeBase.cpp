@@ -117,7 +117,7 @@ void RangeBase::fn_80028CA4() {
 
 void RangeBase::UnkSlot15() {}
 
-void RangeBase::UnkSlot14() {}
+void RangeBase::DrawDebug() {}
 
 RotateOrder RangeBase::GetRotateOrder() {
     return ROTATE_ORDER_XYZ;

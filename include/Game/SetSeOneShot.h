@@ -55,7 +55,7 @@ class SetSeOneShot : public Gadget {
     virtual void UpdateBody(float dt);
     /* Reads the owner again (ReadOwner); creates the probe again when "RangeType" changed,
      * otherwise passes "ColliParam0", -2, "ColliParam1" and "ColliParam2" to the probe's SetSize;
-     * then calls the probe's UnkSlot26. */
+     * then calls the probe's DrawDebug. */
     virtual void ResetFromOwner(SetAdapter *owner);
 
     /* Creates the gadget under task root 11 (name inferred). */

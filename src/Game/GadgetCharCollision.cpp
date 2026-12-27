@@ -1,7 +1,7 @@
 /* GadgetCharCollision (class name from the RTTI of its shared pointer's counter; the file name is
- * inferred from it): the object that passes a gadget probe's hits to the gadget's callbacks, and
- * the functions that create and update it. Definitions are in reverse address order (deferred
- * inlining emits functions last-defined first). */
+ * inferred from it): the object that passes a gadget probe's hits to the gadget's callbacks.
+ * Definitions are in reverse address order (deferred inlining emits functions last-defined
+ * first). */
 #include "Game/GadgetCharCollision.h"
 #include "Game/CharaColliBase.h"
 #include "Game/CharInfo.h"
@@ -15,67 +15,66 @@ using SonicteamUSA::System::Collision::CollisionResultList;
 GadgetCharCollision::GadgetCharCollision(boost::shared_ptr<CharaColliBase> probe) {
     m_probe = probe;
     m_flags = 0;
-    field_0x30 = 0.0f;
-    field_0x34.clear();
+    m_noCallbackTime = 0.0f;
+    m_ignoredCharTypes.clear();
 }
 
 GadgetCharCollision::~GadgetCharCollision() {
-    field_0x34.clear();
+    m_ignoredCharTypes.clear();
     if (m_probe) {
         WorldSingleton::Instance()->fn_800C78B0(&m_probe);
     }
 }
 
-extern "C" void fn_8015BE9C(GadgetCharCollision *target, float dt) {
-    if ((target->m_flags & 1) == 0 && (target->m_flags & 2) == 0) {
+void GadgetCharCollision::Update(float dt) {
+    if ((m_flags & FLAG_NO_CALLBACKS_FOR_TIME) == 0 && (m_flags & FLAG_NO_CALLBACKS) == 0) {
         GadgetColliDetectArgs args;
-        CollisionResultList *hits = target->m_probe->GetHits();
+        CollisionResultList *hits = m_probe->GetHits();
         if (hits != 0 && hits->Size() > 0) {
-            if (target->field_0x34.size() == 0 || !fn_8015BB28(target, hits)) {
-                if ((target->m_flags & 4) == 0) {
-                    if (!target->field_0xC.IsEmpty()) {
+            if (m_ignoredCharTypes.size() == 0 || !AreAllIgnored(hits)) {
+                if ((m_flags & FLAG_TOUCHING) == 0) {
+                    if (!m_collisionStartCallback.IsEmpty()) {
                         args.m_hits = hits;
-                        target->field_0xC(args);
+                        m_collisionStartCallback(args);
                     }
-                    target->m_flags |= 4;
+                    m_flags |= FLAG_TOUCHING;
                 }
-                if (!target->field_0x0.IsEmpty()) {
+                if (!m_collisionCallback.IsEmpty()) {
                     args.m_hits = hits;
-                    target->field_0x0(args);
+                    m_collisionCallback(args);
                 }
             }
-        } else if ((target->m_flags & 4) != 0) {
-            if (!target->field_0x18.IsEmpty()) {
+        } else if ((m_flags & FLAG_TOUCHING) != 0) {
+            if (!m_collisionEndCallback.IsEmpty()) {
                 args.m_hits = 0;
-                target->field_0x18(args);
+                m_collisionEndCallback(args);
             }
-            target->m_flags &= ~4;
+            m_flags &= ~FLAG_TOUCHING;
         }
     }
-    if ((target->m_flags & 1) != 0) {
-        if (target->field_0x30 > 0.0f) {
-            target->field_0x30 -= dt;
+    if ((m_flags & FLAG_NO_CALLBACKS_FOR_TIME) != 0) {
+        if (m_noCallbackTime > 0.0f) {
+            m_noCallbackTime -= dt;
         } else {
-            target->m_flags &= ~1;
+            m_flags &= ~FLAG_NO_CALLBACKS_FOR_TIME;
         }
     }
 }
 
-extern "C" void fn_8015BE64(GadgetCharCollision *target) {
-    if (target->m_probe) {
-        target->m_probe->UnkSlot26();
+void GadgetCharCollision::DrawDebug() {
+    if (m_probe) {
+        m_probe->DrawDebug();
     }
 }
 
-extern "C" void fn_8015BDC4(GadgetCharCollision *target, CharInfo::Category category,
-                            CharInfo::Id id) {
+void GadgetCharCollision::IgnoreCharType(CharInfo::Category category, CharInfo::Id id) {
     std::pair<CharInfo::Category, CharInfo::Id> type;
     type.first = category;
     type.second = id;
-    target->field_0x34.push_back(type);
+    m_ignoredCharTypes.push_back(type);
 }
 
-extern "C" bool fn_8015BB28(GadgetCharCollision *target, CollisionResultList *hits) {
+bool GadgetCharCollision::AreAllIgnored(CollisionResultList *hits) {
     UnkProbeIterator_80027374 iterator(hits->Begin());
     boost::weak_ptr<CharaColliBase> collider;
     boost::weak_ptr<CharInfo> ownerRef;
@@ -87,8 +86,8 @@ extern "C" bool fn_8015BB28(GadgetCharCollision *target, CollisionResultList *hi
             if (boost::shared_ptr<CharInfo> charInfo = ownerRef.lock()) {
                 bool ignored = false;
                 std::vector<std::pair<CharInfo::Category, CharInfo::Id> >::iterator it =
-                    target->field_0x34.begin();
-                for (; it != target->field_0x34.end(); it++) {
+                    m_ignoredCharTypes.begin();
+                for (; it != m_ignoredCharTypes.end(); it++) {
                     if (charInfo->GetCategory() == it->first && charInfo->GetId() == it->second) {
                         ignored = true;
                     }
@@ -102,9 +101,9 @@ extern "C" bool fn_8015BB28(GadgetCharCollision *target, CollisionResultList *hi
     return true;
 }
 
-extern "C" boost::shared_ptr<GadgetCharCollision>
-fn_8015B8C4(boost::shared_ptr<CharaColliBase> probe) {
-    boost::shared_ptr<GadgetCharCollision> target =
+boost::shared_ptr<GadgetCharCollision>
+CreateGadgetCharCollision(boost::shared_ptr<CharaColliBase> probe) {
+    boost::shared_ptr<GadgetCharCollision> collision =
         boost::shared_ptr<GadgetCharCollision>(new GadgetCharCollision(probe));
-    return target;
+    return collision;
 }

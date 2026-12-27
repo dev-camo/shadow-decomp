@@ -20,8 +20,8 @@ class SetAdapter;
 namespace HealingUnit {
 
 /* HealingUnit::HealingBlast (class name from RTTI, with Task as its only base): a task with a
- * character info ("HealingBlast") at a position, a sphere probe there with a handle target, and an
- * effect. The first time the handle target passes the probe's hits on, OnCollision sends the
+ * character info ("HealingBlast") at a position, a sphere probe there with a GadgetCharCollision,
+ * and an effect. The first time m_charCollision passes the probe's hits on, OnCollision sends the
  * character infos in them RecoverCommands (see OnCollision). The 1-second timer counts down from
  * the second update on; the update that finds it <= 0 enters STATE_FINISHED and the next one marks
  * the task finished. Created by fn_80107060. Method and member names are inferred, and so are the
@@ -36,9 +36,9 @@ class HealingBlast : public Task {
      * position. type 0 gives a probe radius of 20 and effect 0xC5, type 1 a radius of 40 and effect
      * 0x2DA, and any other value a radius of 0 and effect 0. Creates the sphere probe at the
      * character info's position (fn_800C7EA8 with 0x40000, 3, 0, an empty owner and g_zeroVector),
-     * wraps it in the handle target with OnCollision as its callback, starts the effect at the
-     * position with the direction (0, 1, 0), stores amount, enters STATE_START with the timer at 1
-     * and copies owner. */
+     * wraps it in m_charCollision with OnCollision as its collision callback, starts the effect at
+     * the position with the direction (0, 1, 0), stores amount, enters STATE_START with the timer
+     * at 1 and copies owner. */
     HealingBlast(Task *parent, const boost::weak_ptr<CharInfo> &owner, const Vector3 *position,
                  int type, float amount);
     /* Clears the effect's active flag while the effect exists, before the members are
@@ -46,20 +46,19 @@ class HealingBlast : public Task {
     virtual ~HealingBlast();
     /* First the state: STATE_START enters STATE_RUNNING; STATE_RUNNING counts the timer down by dt
      * and enters STATE_FINISHED once it is <= 0 (a NaN timer never is); STATE_FINISHED sets bit 0
-     * of the task flags (finished). Then, in every state, runs the handle target (fn_8015BE9C)
-     * when the handle pointer is not null; it can call OnCollision in the same update. */
+     * of the task flags (finished). Then, in every state, updates m_charCollision when it is not
+     * null, which can call OnCollision in the same update. */
     virtual void Update(float dt);
 
-    /* The handle target's callback for the probe's hits: sends everything in the probe that can
-     * recover a RecoverCommand with the owner and the amount (ForEachRecoverableHit, SendRecover).
-     * Then sets bit 1 of the handle target's flags, after which fn_8015BE9C no longer passes the
-     * probe's hits on, so this runs once. */
+    /* The collision callback of m_charCollision: sends everything in the probe that can recover a
+     * RecoverCommand with the owner and the amount (ForEachRecoverableHit, SendRecover). Then
+     * disables the callbacks of m_charCollision, so this runs once. */
     void OnCollision(ColliDetectArgs &args);
 
     static const char *s_name;
 
     /* 0x28 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
-    /* 0x30 */ boost::shared_ptr<GadgetCharCollision> m_handle; /* of the sphere probe */
+    /* 0x30 */ boost::shared_ptr<GadgetCharCollision> m_charCollision; /* of the sphere probe */
     /* 0x38 */ boost::weak_ptr<CharInfo> m_owner; /* the sender of the RecoverCommands */
     /* 0x40 */ boost::weak_ptr<Effect::System::EffectElement> m_effect;
     /* 0x48 */ s32 m_state;    /* a State */

@@ -48,7 +48,7 @@ class EnergyCore {
     EnergyCore();
     ~EnergyCore();
 
-    /* Passes dt to the handle target's update, fn_8015BE9C (name inferred). */
+    /* Updates m_charCollision (name inferred). */
     void Update(float dt);
     /* Places the character info and the effect (name inferred). The vectors are not const: the
      * original copies the rotation component by component, each load after the previous store,
@@ -56,11 +56,11 @@ class EnergyCore {
     void SetTransform(Vector3 *position, UnkRotation3 *rotation);
     /* Stores the type and starts the type's effect at the character info (name inferred). */
     void SetType(int type);
-    /* Calls fn_8015BE64 on the handle target (purpose unknown). */
-    void fn_801018C8();
+    /* Calls m_charCollision's DrawDebug (name inferred). */
+    void DrawDebug();
     /* Ends the effect (name inferred). */
     void StopEffect();
-    /* The handle target's callback while its probe has hits: gives the item to the first player
+    /* The collision callback of m_charCollision: gives the item to the first player
      * (ForEachPlayerHit, GiveItem) and sets bit 0 of m_flags (touched) once that is done (name
      * inferred). */
     void OnCollision(ColliDetectArgs &args);
@@ -72,7 +72,7 @@ class EnergyCore {
     }
 
     /* 0x00 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
-    /* 0x08 */ boost::shared_ptr<GadgetCharCollision> m_handle;
+    /* 0x08 */ boost::shared_ptr<GadgetCharCollision> m_charCollision;
     /* 0x10 */ boost::weak_ptr<Effect::System::EffectElement> m_effect;
     /* 0x18 */ s32 m_type;
     /* 0x1C */ UnkBitFlags_80014E04 m_flags; /* bit 0 once a hit has led to an item request */
@@ -107,9 +107,9 @@ EnergyCore::EnergyCore() {
 
     boost::shared_ptr<CharaColliBase> probe =
         WorldSingleton::Instance()->fn_800C7DEC(m_charInfo, 10.0f, 0, 10, 0, g_zeroVector);
-    m_handle = fn_8015B8C4(probe);
+    m_charCollision = CreateGadgetCharCollision(probe);
 
-    m_handle->field_0x0 =
+    m_charCollision->m_collisionCallback =
         GadgetColliDetectCallback(boost::bind(&EnergyCore::OnCollision, this, _1));
 }
 
@@ -118,7 +118,7 @@ EnergyCore::~EnergyCore() {
 }
 
 void EnergyCore::Update(float dt) {
-    fn_8015BE9C(m_handle.get(), dt);
+    m_charCollision->Update(dt);
 }
 
 void EnergyCore::SetTransform(Vector3 *position, UnkRotation3 *rotation) {
@@ -137,8 +137,8 @@ void EnergyCore::SetType(int type) {
     m_effect = fn_8015D794(&m_charInfo->m_position, s_effectIds[m_type]);
 }
 
-void EnergyCore::fn_801018C8() {
-    fn_8015BE64(m_handle.get());
+void EnergyCore::DrawDebug() {
+    m_charCollision->DrawDebug();
 }
 
 void EnergyCore::StopEffect() {
@@ -201,7 +201,7 @@ void SetEnergyCoreTask::ResetFromOwner(SetAdapter *owner) {
     }
 
     UpdateTransform();
-    m_core->fn_801018C8();
+    m_core->DrawDebug();
 }
 
 void SetEnergyCoreTask::UpdateTransform() {

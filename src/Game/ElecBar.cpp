@@ -221,8 +221,8 @@ ElecBarSub::ElecBarSub(ElecBar *parent) : m_parent(parent) {
     boost::shared_ptr<CharaColliBase> probe = WorldSingleton::Instance()->fn_800C78D4(
         m_charInfo, 0x40000, 10, 0, g_zeroVector, rotation, ROTATE_ORDER_XYZ,
         0.5f * (10.0f * m_parent->m_params.scale), 2.0f);
-    m_handle = fn_8015B8C4(probe);
-    m_handle->field_0x0 =
+    m_charCollision = CreateGadgetCharCollision(probe);
+    m_charCollision->m_collisionCallback =
         GadgetColliDetectCallback(boost::bind(&ElecBarSub::OnCollision, this, _1));
 
     m_charInfo->m_rotation.x = m_charInfo->m_rotation.z = 0.0f;
@@ -272,8 +272,8 @@ void ElecBarSub::Update(float dt) {
         material2->SetColor(value, value, value, value);
     } else if (m_time < m_parent->m_params.movingSecond) {
         if (m_state != 1) {
-            m_handle->ClearFlags(2);
-            m_handle->field_0x0 =
+            m_charCollision->EnableCollisionCallbacks();
+            m_charCollision->m_collisionCallback =
                 GadgetColliDetectCallback(boost::bind(&ElecBarSub::OnCollision, this, _1));
 
             MaterialState *material1 = m_model->GetMaterialState("mat1");
@@ -300,7 +300,7 @@ void ElecBarSub::Update(float dt) {
         }
     } else {
         if (m_state != 2) {
-            m_handle->SetFlags(2);
+            m_charCollision->DisableCollisionCallbacks();
 
             boost::shared_ptr<CharInfo> rider = m_rider.lock();
 
@@ -318,7 +318,7 @@ void ElecBarSub::Update(float dt) {
     }
 
     UpdateModelMatrix();
-    fn_8015BE9C(m_handle.get(), dt);
+    m_charCollision->Update(dt);
 }
 
 void ElecBarSub::CopyFromParent() {
@@ -360,7 +360,7 @@ void ElecBarSub::UpdateModelMatrix() {
         m_model->SetMatrix(&matrix);
     }
 
-    m_handle->m_probe->UnkSlot17(&offset, -2);
+    m_charCollision->m_probe->UnkSlot17(&offset, -2);
 }
 
 /* The time since the start of the current cycle.

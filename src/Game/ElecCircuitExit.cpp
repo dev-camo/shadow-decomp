@@ -40,7 +40,7 @@ class ElecCircuitExit : public Gadget {
 
     /* 0x30 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
     /* 0x38 */ u8 m_comId; /* the owner's com id (SetAdapter::GetComId) */
-    /* 0x3C */ boost::shared_ptr<GadgetCharCollision> field_0x3C;
+    /* 0x3C */ boost::shared_ptr<GadgetCharCollision> m_charCollision;
     /* 0x44 */ boost::weak_ptr<CharInfo> field_0x44;
     /* 0x4C */ u32 field_0x4C;
 };
@@ -71,8 +71,8 @@ void ElecCircuitExit::fn_800CBC1C(float) {
 }
 
 void ElecCircuitExit::fn_802C8158() {
-    if (field_0x3C.get() != 0) {
-        fn_8015BE64(field_0x3C.get());
+    if (m_charCollision.get() != 0) {
+        m_charCollision->DrawDebug();
     }
 }
 

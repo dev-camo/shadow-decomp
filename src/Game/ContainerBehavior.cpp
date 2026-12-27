@@ -30,13 +30,13 @@ ContainerBehavior::ContainerBehavior(const Vector3 *position,
     m_blockCheck = TBlockManage::CreateBlockCheck(&m_state.m_position);
 
     {
-        /* The original copies the static size into a local before the call and releases the
-         * probe handle before the stores below. */
+        /* The original copies the static size into a local before the call and releases its pointer
+         * to the probe before the stores below. */
         Vector3 probeSize = s_probeSize;
         boost::shared_ptr<CharaColliBase> probe = WorldSingleton::Instance()->fn_800C7D04(
             m_state.m_position, probeSize, m_state.m_rotation, ROTATE_ORDER_ZXY, 0x80002, 10, 0,
             lbl_805EE698, g_zeroVector, g_zeroRotation, ROTATE_ORDER_XYZ);
-        field_0x14 = fn_8015B8C4(probe);
+        m_charCollision = CreateGadgetCharCollision(probe);
     }
 
     field_0x40 = 1;
@@ -84,18 +84,18 @@ void ContainerBehavior::Update() {
         }
     }
 
-    if (field_0x14.get() != 0) {
-        field_0x14->m_probe->SetPosition(m_state.m_position);
-        field_0x14->m_probe->SetRotation(m_state.m_rotation);
+    if (m_charCollision.get() != 0) {
+        m_charCollision->m_probe->SetPosition(m_state.m_position);
+        m_charCollision->m_probe->SetRotation(m_state.m_rotation);
 
         /* Half the height above the ground. */
         float halfHeight = 0.5f * (m_state.m_position.y - m_state.field_0x1C);
         if (halfHeight > 0.0f) {
-            field_0x14->m_probe->SetSize(10.0f, -2, halfHeight, 10.0f);
+            m_charCollision->m_probe->SetSize(10.0f, -2, halfHeight, 10.0f);
         }
 
         Vector3 offset(0.0f, -halfHeight, 0.0f);
-        field_0x14->m_probe->UnkSlot17(&offset, -2);
+        m_charCollision->m_probe->UnkSlot17(&offset, -2);
     }
 }
 

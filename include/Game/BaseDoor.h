@@ -30,14 +30,14 @@ class SetBaseDoor : public Gadget {
   public:
     /* Reads the owner's parameters (SetAdapter::GetParams copies them only when the owner's block
      * is 0x20 bytes), creates the character info, loads the models and shows m_model, creates the
-     * box probe and its handle target, whose collision callback is OnCollision, and then reads the
-     * owner and places the models. */
+     * box probe and wraps it in m_charCollision, whose collision callback is OnCollision, and then
+     * reads the owner and places the models. */
     SetBaseDoor(Task *parent, SetAdapter *owner);
     virtual ~SetBaseDoor();
-    /* Clears bit 0 of m_flags and passes dt to the handle target (fn_8015BE9C, which runs
-     * OnCollision for the probe's hits and so may set the bit again), the two models and m_target,
-     * whichever are not null. While bit 1 of m_flags is set it plays the sound 0x7849 at the
-     * character info. Then, by m_state (each step only when its condition holds):
+    /* Clears bit 0 of m_flags and passes dt to the updates of m_charCollision (which runs
+     * OnCollision for the probe's hits and so may set the bit again), of the two models and of
+     * m_target, whichever are not null. While bit 1 of m_flags is set it plays the sound 0x7849 at
+     * the character info. Then, by m_state (each step only when its condition holds):
      * - 0: enters 1 for a key door and 2 otherwise; when m_model is not null, creates m_target
      *   (fn_80166AF4, which returns an empty pointer when its allocation fails) and walks the
      *   model's parts with GadgetModelInfo::ForAllParts, passing fn_80169D00 a weak pointer to
@@ -64,8 +64,8 @@ class SetBaseDoor : public Gadget {
     /* Reads the owner and places the models. When the "model" parameter then differs from
      * m_modelIndex, takes it as m_modelIndex, releases m_target and the models, loads the new
      * models, shows m_model and places the models again. Then, when m_model is not null, calls its
-     * UpdateMotion and DrawDebug, and when there is a handle target, moves its probe to the box
-     * given by the parameters (as the constructor does) and calls fn_8015BE64. */
+     * UpdateMotion and DrawDebug, and when m_charCollision is not null, moves its probe to the box
+     * given by the parameters (as the constructor does) and calls its DrawDebug. */
     virtual void ResetFromOwner(SetAdapter *owner);
 
     /* Requests BASEDOOR.BIN (name inferred). */
@@ -108,7 +108,7 @@ class SetBaseDoor : public Gadget {
     /* 0x30 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
     /* 0x38 */ boost::shared_ptr<GadgetModelInfo> m_model;
     /* 0x40 */ boost::shared_ptr<GadgetModelInfo> m_motionModel;
-    /* 0x48 */ boost::shared_ptr<GadgetCharCollision> m_handle;
+    /* 0x48 */ boost::shared_ptr<GadgetCharCollision> m_charCollision;
     /* 0x50 */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl>
         m_target; /* m_model's part clumps */
     /* 0x58 */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl>

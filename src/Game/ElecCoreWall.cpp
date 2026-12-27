@@ -8,7 +8,7 @@
  * from the class. Method names marked "(name inferred)" are not original. Definitions are in
  * reverse address order (deferred inlining emits functions last-defined first).
  *
- * The callbacks it hands to the draw layer and the handle target are boost::function objects built
+ * The callbacks it hands to the draw layer and to m_charCollision are boost::function objects built
  * with boost::bind(&ElecCoreWall::method, this, _1); their manager, invoker and copy functions come
  * from the boost headers. */
 /* ToRwV3d.h and FrameRotationAxes.h come first and TNumEdit.h before CharaColliBaseCharInfo.h: the
@@ -94,11 +94,11 @@ ElecCoreWall::ElecCoreWall(Task *parent, SetAdapter *owner) : Gadget(parent, own
     boost::shared_ptr<CharaColliBase> probe = WorldSingleton::Instance()->fn_800C7C34(
         m_charInfo, Vector3(900.0f, 1000.0f, 750.0f), 0x40000, 10, 0, g_zeroVector, g_zeroRotation,
         ROTATE_ORDER_XYZ);
-    m_handle = fn_8015B8C4(probe);
+    m_charCollision = CreateGadgetCharCollision(probe);
 
-    m_handle->field_0x0 =
+    m_charCollision->m_collisionCallback =
         GadgetColliDetectCallback(boost::bind(&ElecCoreWall::OnCollision, this, _1));
-    m_handle->field_0x18 =
+    m_charCollision->m_collisionEndCallback =
         GadgetColliDetectCallback(boost::bind(&ElecCoreWall::OnCollisionEnd, this, _1));
 
     CopyFromOwner(m_owner);
@@ -125,15 +125,15 @@ void ElecCoreWall::UpdateBody(float dt) {
         break;
     }
 
-    fn_8015BE9C(m_handle.get(), dt);
+    m_charCollision->Update(dt);
 }
 
 void ElecCoreWall::ResetFromOwner(SetAdapter *owner) {
     CopyFromOwner(owner);
-    if (m_handle.get() != 0) {
-        m_handle->m_probe->SetPosition(m_charInfo->m_position);
-        m_handle->m_probe->SetRotation(m_charInfo->m_rotation);
-        fn_8015BE64(m_handle.get());
+    if (m_charCollision.get() != 0) {
+        m_charCollision->m_probe->SetPosition(m_charInfo->m_position);
+        m_charCollision->m_probe->SetRotation(m_charInfo->m_rotation);
+        m_charCollision->DrawDebug();
     }
 }
 
