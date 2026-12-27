@@ -28,6 +28,9 @@ CHECK_SIZEOF(MeteorParams, 0x20);
  * "(name inferred)" are not original. */
 class Meteor : public Gadget {
   public:
+    /* State values (names inferred from UpdateBody and OnDamage). */
+    enum State { STATE_WAITING = 0, STATE_MOVING = 1, STATE_BREAKING = 2 };
+
     Meteor(Task *parent, SetAdapter *owner);
     virtual ~Meteor();
     virtual void UpdateBody(float dt);
@@ -61,7 +64,7 @@ class Meteor : public Gadget {
     /* 0x58 */ boost::shared_ptr<GadgetModelInfo> m_model;
     /* 0x60 */ boost::shared_ptr<Target> m_target;
     /* 0x68 */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> m_particleCtrl;
-    /* 0x70 */ s32 m_state;         /* 0 waiting, 1 moving, 2 breaking up (inferred) */
+    /* 0x70 */ State m_state;
     /* 0x74 */ Vector3 m_direction; /* the unit direction of the movement (inferred) */
     /* 0x80 */ float m_timer;       /* counts the lifetime down while moving (inferred) */
     /* 0x84 */ float m_health;      /* 1 at start; attacks subtract their damage (inferred) */

@@ -22,7 +22,8 @@ using Sonicteam::System::Geometry::Line;
 
 const char *FootingRoll::s_name = "FootingRoll";
 
-FootingRoll::FootingRoll(Task *parent, SetAdapter *owner) : Gadget(parent, owner), m_state(0) {
+FootingRoll::FootingRoll(Task *parent, SetAdapter *owner)
+    : Gadget(parent, owner), m_state(STATE_WAITING) {
     m_name = s_name;
 
     m_charInfo = CreateGadgetCharInfo(CharInfo::ID_FOOTING_ROLL, CharInfo::CATEGORY_GADGET);
@@ -50,14 +51,14 @@ void FootingRoll::Create(SetAdapter *owner) {
 }
 
 void FootingRoll::UpdateBody(float dt) {
-    if (m_state == 0) {
+    if (m_state == STATE_WAITING) {
         if (m_comId == 0 || SwitchManager::Instance()->GetState(m_comId) == 1) {
-            m_state = 1;
+            m_state = STATE_ACTIVE;
         }
-    } else if (m_state == 1) {
+    } else if (m_state == STATE_ACTIVE) {
         m_moveTimer += dt;
         switch (m_movePhase) {
-        case 0:
+        case MOVE_PHASE_MOVING:
             if (m_moveTimer < m_params.moveSec && !IsNearZero(m_params.moveSec)) {
                 float phase = m_moveTimer / m_params.moveSec;
                 float wave = std::cos(phase * g_pi);
@@ -67,26 +68,26 @@ void FootingRoll::UpdateBody(float dt) {
                 m_owner->GetPosition(&m_charInfo->m_position);
                 /* As the argument of operator+=, operator* stays a call in the forward leg. In the
                  * return leg it is inlined, as in the original. */
-                if (m_moveBack == 0) {
+                if (m_moveDirection == DIRECTION_FORWARD) {
                     m_charInfo->m_position += move * fraction;
                 } else {
                     m_charInfo->m_position = m_charInfo->m_position + move * (1.0f - fraction);
                 }
             } else {
                 m_moveTimer = 0.0f;
-                m_movePhase = 1;
+                m_movePhase = MOVE_PHASE_PAUSED;
             }
             break;
 
-        case 1:
+        case MOVE_PHASE_PAUSED:
             if (m_moveTimer > m_params.movePauseSec) {
                 m_moveTimer = 0.0f;
-                if (m_moveBack == 0) {
-                    m_moveBack = 1;
+                if (m_moveDirection == DIRECTION_FORWARD) {
+                    m_moveDirection = DIRECTION_BACK;
                 } else {
-                    m_moveBack = 0;
+                    m_moveDirection = DIRECTION_FORWARD;
                 }
-                m_movePhase = 0;
+                m_movePhase = MOVE_PHASE_MOVING;
             }
             break;
         }
@@ -98,7 +99,7 @@ void FootingRoll::UpdateBody(float dt) {
             break;
 
         case 1: {
-            float direction = m_turnBack == 0 ? 1.0f : -1.0f;
+            float direction = m_turnDirection == DIRECTION_FORWARD ? 1.0f : -1.0f;
 
             m_angle += direction * (m_params.rotSpd * dt);
             if (std::fabs(m_angle) > m_params.rotMax) {
@@ -107,10 +108,10 @@ void FootingRoll::UpdateBody(float dt) {
                 } else {
                     m_angle = -m_params.rotMax;
                 }
-                if (m_turnBack == 0) {
-                    m_turnBack = 1;
+                if (m_turnDirection == DIRECTION_FORWARD) {
+                    m_turnDirection = DIRECTION_BACK;
                 } else {
-                    m_turnBack = 0;
+                    m_turnDirection = DIRECTION_FORWARD;
                 }
             }
             break;
@@ -187,11 +188,11 @@ void FootingRoll::ReadOwner(SetAdapter *owner) {
     m_params.rotSpd *= g_pi / 180.0f;
     m_params.rotMax *= g_pi / 180.0f;
 
-    m_state = 0;
-    m_movePhase = 0;
+    m_state = STATE_WAITING;
+    m_movePhase = MOVE_PHASE_MOVING;
     m_moveTimer = 0.0f;
-    m_moveBack = 0;
-    m_turnBack = 0;
+    m_moveDirection = DIRECTION_FORWARD;
+    m_turnDirection = DIRECTION_FORWARD;
     m_angle = 0.0f;
 }
 

@@ -26,6 +26,9 @@ namespace WatchCamera {
  * through a shared pointer. Method names are inferred. */
 class Sight {
   public:
+    /* Bit indices in m_flags (name inferred from Show and Hide). */
+    enum Flag { FLAG_HIDDEN = 3 };
+
     /* Copies the position and tries to start effect 0x6A at it (the original passes the argument,
      * not the copy, to PlayStageEffect); when the effect exists, it follows the copy. */
     Sight(const Vector3 *position);
@@ -36,14 +39,13 @@ class Sight {
      * position; when the new effect exists, it follows the position. */
     void SetEffect(int id);
     /* Switches to effect 0x6A (SetEffect), the one the gadget shows while it searches, and calls
-     * Hide again when bit 3 is set (the sight is hidden). */
+     * Hide again when FLAG_HIDDEN is set. */
     void SetSearchEffect();
-    /* Switches to effect 0x6F (SetEffect), the one the gadget shows after CanSeeTarget has
-     * returned true in state 2 (also when there was no target to test), and calls Hide again when
-     * bit 3 is set (the sight is hidden). */
+    /* Switches to effect 0x6F (SetEffect), the one the gadget shows after CanSeeTarget has returned
+     * true in STATE_SEARCHING (also when there was no target to test), and calls Hide again when
+     * FLAG_HIDDEN is set. */
     void SetFoundEffect();
-    /* Show or hide the effect when it still exists. Show clears bit 3 of the flags and Hide sets
-     * it. */
+    /* Show or hide the effect when it still exists. Show clears FLAG_HIDDEN and Hide sets it. */
     void Show();
     void Hide();
     /* Copies the position. */
@@ -53,8 +55,7 @@ class Sight {
     void Update() {}
 
     /* 0x00 */ Vector3 m_position;
-    /* Bit 3 is set while the sight is hidden. */
-    /* 0x0C */ BitSet32 m_flags;
+    /* 0x0C */ BitSet32 m_flags; /* Flag bits */
     /* 0x10 */ boost::weak_ptr<Effect::System::EffectElement> m_effect;
 };
 CHECK_SIZEOF(Sight, 0x18);
@@ -114,20 +115,50 @@ struct SetWatchCameraParams {
 CHECK_SIZEOF(SetWatchCameraParams, 0x3C);
 
 /* WatchCamera::SetWatchCamera (class name from RTTI; the gadget's descriptor is "WATCH CAMERA"): a
- * security camera (behaviour inferred). While a player is in its collision box, the gadget runs a
- * camera mode at its position that looks at the look position, shows the monitor model instead of
- * its own and moves the sight around. While bit 2 of the flags is set, the camera stops in the
- * first update without one. ResetFromOwner clears that bit (ReadOwner) without withdrawing the
- * request or releasing the camera mode, so a camera that is running then is not stopped by that
- * check, and the next player in the box makes it call StartCamera again, which creates another
- * camera mode and asks fn_801CED24 for another request (registered only when its manager lookup
- * succeeds) without withdrawing the earlier request. Once CanSeeTarget has returned true in each
- * update until the 2-second timer is at most 0 (a false result returns to searching), the gadget
- * shoots towards the sight for one second without calling CanSeeTarget, at most once per update and
- * at least 1/12 second apart, unless the camera stops first. Method and member names are
- * inferred. */
+ * surveillance camera, as the English texts of stage 600 call it (behaviour inferred). While a
+ * player is in its collision box, the gadget runs a camera mode at its position that looks at the
+ * look position, shows the monitor model instead of its own and moves the sight around. While
+ * FLAG_CAMERA_ACTIVE is set, the camera stops in the first update without one. ResetFromOwner
+ * clears that bit (ReadOwner) without withdrawing the request or releasing the camera mode, so a
+ * camera that is running then is not stopped by that check, and the next player in the box makes it
+ * call StartCamera again, which creates another camera mode and asks fn_801CED24 for another
+ * request (registered only when its manager lookup succeeds) without withdrawing the earlier
+ * request. Once CanSeeTarget has returned true in each update until the 2-second timer is at most 0
+ * (a false result returns to searching), the gadget shoots towards the sight for one second without
+ * calling CanSeeTarget, at most once per update and at least 1/12 second apart, unless the camera
+ * stops first. Method and member names are inferred. */
 class SetWatchCamera : public Gadget {
   public:
+    /* State values (names inferred from UpdateBody, OnCollision, and ReadOwner). */
+    enum State {
+        STATE_START = 0,
+        STATE_INACTIVE = 1,
+        STATE_SEARCHING = 2,
+        /* Entered after CanSeeTarget returns true in STATE_SEARCHING (also when there is no target
+         * to test); returns to STATE_SEARCHING if lost or enters STATE_SHOOTING after 2 s. */
+        STATE_TRACKING = 3,
+        STATE_SHOOTING = 4,
+        /* Empty case in UpdateBody; never assigned. */
+        STATE_UNUSED_5 = 5
+    };
+
+    /* State values for WanderSight (names inferred from WanderSight). */
+    enum SightState { SIGHT_STATE_PICK_GOAL = 0, SIGHT_STATE_MOVE_TO_GOAL = 1 };
+
+    /* Bit indices in m_flags (names inferred from UpdateBody, OnCollision, and constructor).
+     * ReadOwner clears all bits. */
+    enum Flag {
+        /* Set on entering STATE_SHOOTING; cleared on leaving it, on StartCamera, and on stop. */
+        FLAG_SHOOTING = 0,
+        /* Cleared at the start of each UpdateBody and set by OnCollision for accepted hits. */
+        FLAG_TOUCHED = 1,
+        /* Set when OnCollision starts the camera and cleared when UpdateBody stops it. */
+        FLAG_CAMERA_ACTIVE = 2,
+        /* Set once in the constructor after ReadOwner (cleared for good by ResetFromOwner); polls
+         * motion event 0x5001 to play its sound id. */
+        FLAG_PLAY_MOTION_SOUND = 4
+    };
+
     SetWatchCamera(Task *parent, SetAdapter *owner);
     virtual ~SetWatchCamera();
     virtual void UpdateBody(float dt);
@@ -148,8 +179,9 @@ class SetWatchCamera : public Gadget {
 
     /* Copies the owner's position and rotation, and its parameters only when the owner's parameter
      * size equals sizeof(SetWatchCameraParams), 0x3C (SetAdapter::GetParams; otherwise they keep
-     * their values). Then sets the state, the timers, the sight's speed and the sight's state to 0,
-     * clears all flags (also bit 2 and bit 4, see m_flags) and zeroes the sight's velocity. */
+     * their values). Then sets the state to STATE_START, the timers and sight speed to 0, the
+     * sight state to SIGHT_STATE_PICK_GOAL, clears all flags (including FLAG_CAMERA_ACTIVE and
+     * FLAG_PLAY_MOTION_SOUND) and zeroes the sight's velocity. */
     void ReadOwner(SetAdapter *owner);
     /* When there is a model, places it at the character info's matrix. */
     void UpdateModelMatrix();
@@ -158,8 +190,8 @@ class SetWatchCamera : public Gadget {
      * its size). */
     void UpdateProbe();
     /* The collision callback of m_charCollision: when a player is in the box, starts the camera
-     * unless bit 2 of the flags is set (then also hides the model when there is one, sets state 2,
-     * clears bit 0 and sets bit 2), and sets bit 1 (touched in this update). */
+     * unless FLAG_CAMERA_ACTIVE is set (then also hides the model when there is one, sets
+     * STATE_SEARCHING, clears FLAG_SHOOTING and sets FLAG_CAMERA_ACTIVE), and sets FLAG_TOUCHED. */
     void OnCollision(ColliDetectArgs &args);
     /* Creates the camera mode with OnCameraUpdate as its callback, keeps the weak pointer that
      * fn_801CED24 returns for it (empty when no request was registered), and shows the monitor and
@@ -177,24 +209,24 @@ class SetWatchCamera : public Gadget {
      * deleted); otherwise returns true. That includes the case where the weak pointer does not
      * lock: m_targetPosition then keeps its earlier value (this file sets it only here), which is
      * uninitialised until a lock has succeeded, because its default constructor leaves it unset. In
-     * that case the update still enters state 3 from state 2, or does not return from state 3 to
-     * state 2 (it still moves on to state 4 when the timer is at most 0), and while the update
-     * stays in state 3, MoveSightToTarget moves the sight towards that position when there is a
-     * sight. */
+     * that case the update still enters STATE_TRACKING from STATE_SEARCHING, or does not return
+     * from STATE_TRACKING to STATE_SEARCHING (it still moves on to STATE_SHOOTING when the timer is
+     * at most 0), and while the update stays in STATE_TRACKING, MoveSightToTarget moves the sight
+     * towards that position when there is a sight. */
     bool CanSeeTarget();
     /* Shoots a bullet of Weapon::Kind::GunBattery (Weapon::Bullet::Create) from 20 units below the
      * gadget in the direction of the sight (the zero vector when the sight is too close to
      * normalise the difference; the sight is not checked for null). Then tries to play sound 0x7840
      * and returns 1/12, the time until the next shot. */
     float Shoot();
-    /* State 0: picks a goal at a random angle about the y axis and a random distance up to 60 from
-     * the position of the character info that PlayerManager::GetPlayerByUser finds (uninitialised
-     * when there is none or its weak pointer does not lock), and sets the sight's velocity to the
-     * unit vector towards the goal times 0.8 (the zero vector when the goal is too close to
-     * normalise the difference, Vector3::Normalized normalising a copy with Vector3::Normalize).
-     * State 1: adds the velocity to the sight position, then returns to state 0 when the new
-     * position is at most 5 units from the goal. In both states, then passes the sight position to
-     * the sight when there is one. */
+    /* SIGHT_STATE_PICK_GOAL: picks a goal at a random angle about the y axis and a random distance
+     * up to 60 from the position of the character info that PlayerManager::GetPlayerByUser finds
+     * (uninitialised when there is none or its weak pointer does not lock), and sets the sight's
+     * velocity to the unit vector towards the goal times 0.8 (the zero vector when the goal is too
+     * close to normalise the difference, Vector3::Normalized normalising a copy with
+     * Vector3::Normalize). SIGHT_STATE_MOVE_TO_GOAL: adds the velocity to the sight position, then
+     * returns to SIGHT_STATE_PICK_GOAL when the new position is at most 5 units from the goal. In
+     * both states, then passes the sight position to the sight when there is one. */
     void WanderSight();
     /* When there is a sight: adds 0.02 to m_sightSpeed (capped at 1), then moves the sight position
      * by that fraction of its offset to m_targetPosition (uninitialised until CanSeeTarget's first
@@ -208,28 +240,18 @@ class SetWatchCamera : public Gadget {
     /* 0x40 */ boost::shared_ptr<GadgetCharCollision> m_charCollision;
     /* The model's motion, whose sound events the update plays. */
     /* 0x48 */ boost::weak_ptr<_stMtnPlayWork> m_motion;
-    /* 0 at the start, 1 inactive, 2 searching, 3 after CanSeeTarget has returned true in state 2
-     * (also when there is no target to test), left for state 2 when it returns false or for state 4
-     * when the timer is at most 0, 4 shooting (state 5 does nothing). */
-    /* 0x50 */ s32 m_state;
+    /* 0x50 */ State m_state;
     /* 0x54 */ SetWatchCameraParams m_params;
-    /* 0x90 */ float m_timer; /* the time left in states 3 and 4 */
+    /* 0x90 */ float m_timer; /* the time left in STATE_TRACKING and STATE_SHOOTING */
     /* 0x94 */ float m_shotTimer;
-    /* ReadOwner clears all bits. Bit 0 (shooting) is set when state 4 starts and cleared when state
-     * 4 ends, when OnCollision starts the camera and when UpdateBody stops it. Bit 1 (touched) is
-     * cleared at the start of each update and set by OnCollision for accepted hits. Bit 2 is set
-     * when OnCollision starts the camera and cleared when UpdateBody stops it. Bit 4 is set once by
-     * the constructor, after its ReadOwner call, so a later ResetFromOwner turns it off for good;
-     * while it is set, when the motion still exists and stMtnGetEventData returns non-zero for
-     * event 0x5001, the update tries to play the sound id it copies. */
-    /* 0x98 */ BitSet32 m_flags;
+    /* 0x98 */ BitSet32 m_flags; /* Flag bits */
     /* 0x9C */ boost::weak_ptr<PJSCamera::ExternalCameraRequest> m_cameraRequest;
     /* 0xA4 */ boost::shared_ptr<SonicteamUSA::System::Camera::CameraModeUser> m_cameraMode;
     /* Uninitialised until CanSeeTarget's first successful lock. */
     /* 0xAC */ Vector3 m_targetPosition;
     /* 0xB8 */ boost::shared_ptr<Monitor> m_monitor;
-    /* 0xC0 */ s32 m_sightState; /* the state of WanderSight */
-    /* The fraction MoveSightToTarget moves, up to 1; set to 0 when state 3 is entered. */
+    /* 0xC0 */ SightState m_sightState; /* the state of WanderSight */
+    /* The fraction MoveSightToTarget moves, up to 1; set to 0 when STATE_TRACKING is entered. */
     /* 0xC4 */ float m_sightSpeed;
     /* 0xC8 */ Vector3 m_sightVelocity;
     /* 0xD4 */ Vector3 m_sightGoal;
