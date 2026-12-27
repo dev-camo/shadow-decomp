@@ -26,7 +26,7 @@ Phase::Impl::Impl()
 Phase::Impl::~Impl() {}
 
 bool Phase::Impl::Update() {
-    if (m_stage->UnkSlot1() == 1) {
+    if (m_stage->Update() == StageBase::EndMode::Running) {
         return true;
     } else {
         return false;
@@ -34,7 +34,7 @@ bool Phase::Impl::Update() {
 }
 
 void Phase::Impl::RequestExit() {
-    m_stage->UnkSlot2();
+    m_stage->RequestExit();
 }
 
 Phase::Phase() : m_impl(new Impl()) {}

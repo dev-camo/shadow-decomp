@@ -320,7 +320,7 @@ void Result2PAction::fn_8017458C() {
                     UnkManager_80074470::Instance()->fn_80175EEC(StageAction::TryAgain, true);
                 } else {
                     UnkManager_80074470 *mgr = UnkManager_80074470::Instance();
-                    mgr->field_0x10 = 4;
+                    mgr->m_endMode = StageBase::EndMode::Normal;
                     UnkManager_80074470::Instance()->fn_80175EEC(StageAction::End, true);
                 }
             }

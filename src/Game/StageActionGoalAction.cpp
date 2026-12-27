@@ -312,22 +312,22 @@ void GoalAction::fn_8017458C() {
         if (fn_80044E10() == UnkManager_80044254::STATE_COVERED) {
             if (g_gameState.currentStage.isBoss) {
                 UnkManager_80074470 *mgr = UnkManager_80074470::Instance();
-                mgr->field_0x10 = 6;
+                mgr->m_endMode = StageBase::EndMode::Clear;
             } else {
                 switch (m_missionType) {
                 case MISSION_DARK: {
                     UnkManager_80074470 *mgr = UnkManager_80074470::Instance();
-                    mgr->field_0x10 = 3;
+                    mgr->m_endMode = StageBase::EndMode::Dark;
                     break;
                 }
                 case MISSION_HERO: {
                     UnkManager_80074470 *mgr = UnkManager_80074470::Instance();
-                    mgr->field_0x10 = 5;
+                    mgr->m_endMode = StageBase::EndMode::Hero;
                     break;
                 }
                 case MISSION_NORMAL: {
                     UnkManager_80074470 *mgr = UnkManager_80074470::Instance();
-                    mgr->field_0x10 = 4;
+                    mgr->m_endMode = StageBase::EndMode::Normal;
                     break;
                 }
                 }
@@ -395,14 +395,14 @@ void GoalAction::InitGoal() {
             }
         }
     } else {
-        switch (UnkObject_800BB74C::Instance()->field_0x0.field_0x30.progress.field_0x68) {
-        case 3:
+        switch (UnkObject_800BB74C::Instance()->field_0x0.field_0x30.progress.lastEndMode) {
+        case StageBase::EndMode::Dark:
             m_missionType = MISSION_DARK;
             break;
-        case 4:
+        case StageBase::EndMode::Normal:
             m_missionType = MISSION_NORMAL;
             break;
-        case 5:
+        case StageBase::EndMode::Hero:
             m_missionType = MISSION_HERO;
             break;
         }
@@ -426,7 +426,7 @@ void GoalAction::SaveResult() {
             data->field_0x4[data->field_0x0] =
                 UnkObject_800B74B4::Instance()->FindRecord(-1)->field_0x1C[m_missionType][0];
             if (!g_gameState.currentStage.isBoss) {
-                data->field_0x68 = UnkManager_80074470::Instance()->field_0x10;
+                data->lastEndMode = UnkManager_80074470::Instance()->m_endMode;
             }
             for (int i = 0; i < 0x14; ++i) {
                 if (g_gameState.sequence.metCharacters[i] != 0) {

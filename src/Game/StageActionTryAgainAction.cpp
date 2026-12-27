@@ -23,7 +23,7 @@ TryAgainAction::TryAgainAction() : m_state(0) {
     g_gameState.frameTime.play.scale = 0.0f;
     UnkManager_80109D64::Instance()->Disable();
     mgr = UnkManager_80074470::Instance();
-    mgr->field_0x10 = 2;
+    mgr->m_endMode = StageBase::EndMode::Exit;
     PlayerManager::Instance()->StopChaosControl();
 }
 
@@ -41,7 +41,7 @@ void TryAgainAction::fn_8017458C() {
         save->field_0x0.field_0x30.progress.field_0x6C = 0;
         UnkManager_80074470::Instance()->fn_80175EEC(StageAction::Save, true);
         UnkManager_80074470 *mgr = UnkManager_80074470::Instance();
-        mgr->field_0x10 = 2;
+        mgr->m_endMode = StageBase::EndMode::Exit;
         return;
     }
 
@@ -103,10 +103,10 @@ void TryAgainAction::fn_8017458C() {
                 UnkManager_80074470::Instance()->fn_80175EEC(StageAction::End, true);
                 if (m_selection) {
                     UnkManager_80074470 *mgr = UnkManager_80074470::Instance();
-                    mgr->field_0x10 = 6;
+                    mgr->m_endMode = StageBase::EndMode::Clear;
                 } else {
                     UnkManager_80074470 *mgr = UnkManager_80074470::Instance();
-                    mgr->field_0x10 = 2;
+                    mgr->m_endMode = StageBase::EndMode::Exit;
                 }
             } else if (m_selection) {
                 UnkManager_80074470::Instance()->fn_80175EEC(StageAction::Restart, true);

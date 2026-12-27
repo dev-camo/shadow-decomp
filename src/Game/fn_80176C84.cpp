@@ -186,7 +186,7 @@ void TStageKeyNoInput::Update(float dt) {
             m_elapsed += dt;
             if (m_elapsed >= m_timeout) {
                 UnkManager_80074470 *manager = UnkManager_80074470::Instance();
-                manager->field_0x10 = 2;
+                manager->m_endMode = StageBase::EndMode::Exit;
                 UnkManager_80074470::Instance()->fn_80175EEC(StageAction::End, false);
                 Finish();
             }

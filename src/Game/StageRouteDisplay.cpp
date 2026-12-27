@@ -21,9 +21,10 @@ using Chao::CSD::CProject;
 using Chao::CSD::CScene;
 using Chao::CSD::RCPtr;
 
-StageRouteDisplay::StageRouteDisplay(s32 stageId) : StageBase::Base(0), m_project(0) {
+StageRouteDisplay::StageRouteDisplay(s32 stageId)
+    : StageBase::Base(StageBase::Kind::RouteDisplay), m_project(0) {
     //! @bug The constructor leaves m_elapsedTime uninitialized (no +0x14 store in USA (GUPE8P)
-    //! 0x80352448, Japan (GUPJ8P) 0x80352A24, or PAL (GUPP8P) 0x80353250), and UnkSlot1 reads
+    //! 0x80352448, Japan (GUPJ8P) 0x80352A24, or PAL (GUPP8P) 0x80353250), and Update reads
     //! and adds g_gameState.frameTime.play.time to it before state 0 resets it to 0.0f.
     //! Portable builds initialize m_elapsedTime to 0.0f.
 #ifndef SHADOW_MATCHING
@@ -137,9 +138,9 @@ StageRouteDisplay::~StageRouteDisplay() {
     }
 }
 
-int StageRouteDisplay::UnkSlot1() {
+StageBase::EndMode::Id StageRouteDisplay::Update() {
     if (m_project == 0) {
-        return 2;
+        return StageBase::EndMode::Exit;
     }
     m_project->Update();
     m_elapsedTime += g_gameState.frameTime.play.time;
@@ -181,11 +182,11 @@ int StageRouteDisplay::UnkSlot1() {
                 delete m_project;
                 m_project = 0;
             }
-            return 2;
+            return StageBase::EndMode::Exit;
         }
         break;
     }
-    return 1;
+    return StageBase::EndMode::Running;
 }
 
 void StageRouteDisplay::Draw(RednerDrawArgs & /* args */) {

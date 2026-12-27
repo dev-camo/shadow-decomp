@@ -154,7 +154,7 @@ class GoalAction : public IAction {
     virtual void fn_8017458C(); /* 0x8020523C */
 
     /* Starts white fade-out (scale 3.0f), initializes m_state = 0 and m_timer = 60, selects
-     * m_missionType (0..2) from completed missions (or save-data field_0x68 when
+     * m_missionType (0..2) from completed missions (or the save data's lastEndMode when
      * g_gameState.currentStage.isBoss is set), and stores m_missionType in
      * g_gameState.currentStage.clearedMission (name inferred). */
     void InitGoal(); /* 0x802050A0 */
@@ -297,7 +297,7 @@ class TryAgainAction : public IAction {
   public:
     /* Locks stage action requests, stops the play (CurrentStage::SetStopped), sets
      * g_gameState.frameTime.play.scale = 0.0f, disables the messages
-     * (UnkManager_80109D64::Disable), sets UnkManager_80074470::Instance()->field_0x10 = 2, and
+     * (UnkManager_80109D64::Disable), sets the end mode of the action manager to EndMode::Exit, and
      * calls PlayerManager::StopChaosControl on players. */
     TryAgainAction();
     /* Restores g_gameState.frameTime.play.scale = 1.0f, enables the messages, unlocks stage action
@@ -305,12 +305,13 @@ class TryAgainAction : public IAction {
     ~TryAgainAction();
 
     /* When g_gameState.sequence.isHardMode is set, clears field_0x6C of the save data's
-     * UnkProgress_801E5040 (the one in its first half), requests StageAction::Save, and sets
-     * field_0x10 = 2. Otherwise reads the stage record at g_gameState.currentStage.stageIndex
-     * unchecked (must be in 0..0x3A) and drives the try-again menu (requires live sound manager
-     * from AudioManager::Instance() for menu sounds). State 0 enters state 1 whenever
-     * GiGameOver::Create() returns true, including when allocating the GiGameOver task fails and
-     * leaves no instance (SetChoice/IsBusy/Confirm/Close all tolerate that). */
+     * UnkProgress_801E5040 (the one in its first half), requests StageAction::Save, and sets the
+     * end mode to EndMode::Exit. Otherwise reads the stage record at
+     * g_gameState.currentStage.stageIndex unchecked (must be in 0..0x3A) and drives the try-again
+     * menu (requires live sound manager from AudioManager::Instance() for menu sounds). State 0
+     * enters state 1 whenever GiGameOver::Create() returns true, including when allocating the
+     * GiGameOver task fails and leaves no instance (SetChoice/IsBusy/Confirm/Close all tolerate
+     * that). */
     virtual void fn_8017458C(); /* 0x802E5E0C */
 
     /* 0x4 */ s32 m_state;      /* name inferred; 0=init, 1=menu, 2=closing, 3=done, 4=fallback */

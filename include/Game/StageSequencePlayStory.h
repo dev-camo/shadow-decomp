@@ -19,13 +19,15 @@ namespace PlayStory {
  *   matches m_nextStageId, then launches StageRouteDisplay(m_nextStageId) and enters state 2.
  * - 2: polls StageRouteDisplay until completion, then launches StageManager(m_nextStageId, false)
  *   and enters state 3.
- * - 3: polls StageManager; on stage completion (status 3..6), computes the next stage from the
- *   stage table and enters state 4; on exit/abort (status 2, 7, 9), ends the sequence.
+ * - 3: polls StageManager; on stage completion (EndMode::Dark, Normal, Hero and Clear), computes
+ *   the next stage from the stage table and enters state 4; any other end mode except
+ *   EndMode::Running ends the sequence.
  * - 4: plays post-stage events/movies (EVENT_MOVIE_POST_STAGE); once drained, enters state 0 if
  *   another stage follows (m_nextStageId >= 0), or launches StageStaffroll and enters state 5 at
  *   story end.
- * - 5: polls StageStaffroll until status 8, records completed route/ending bits, unlocks Last Story
- *   when >= 10 endings are set, starts the save UI + SaveCycle::CycleTask, and enters state 6.
+ * - 5: polls StageStaffroll until EndMode::Staffroll, records completed route/ending bits, unlocks
+ *   Last Story when >= 10 endings are set, starts the save UI + SaveCycle::CycleTask, and enters
+ *   state 6.
  * - 6: polls SaveCycle::CycleTask via IsCycleFinished (marking it done and nulling m_saveTask on
  *   completion), then waits for SaveMessageManager::IsHidden before returning false.
  *
@@ -36,8 +38,8 @@ namespace PlayStory {
  *   immediately). For STORY_CONTINUE, story->field_0x0 must be in 1..0x17 and both indexed stage
  *   records must be in 0..0x3A.
  * - RequestExit() dereferences m_impl and m_stage directly without null checks, even though
- *   construction and several transitions leave m_stage empty; callers may invoke RequestExit()
- *   only while m_stage holds a live stage, movie, route display, or staffroll.
+ *   construction and several transitions leave m_stage empty; callers may invoke RequestExit() only
+ *   while m_stage holds a live stage, movie, route display, or staffroll.
  * - AdvanceStage requires g_gameState.currentStage.stageIndex in 0..0x3A and any non-(-2) next
  *   stage index in 0..0x3A.
  * - SelectStaffroll requires UnkObject_800BB74C::Instance() non-null and routeId in 0..325 when

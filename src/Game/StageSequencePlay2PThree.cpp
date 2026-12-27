@@ -34,15 +34,15 @@ Phase::Impl::Impl() {
 Phase::Impl::~Impl() {}
 
 bool Phase::Impl::Update() {
-    switch (m_stage->UnkSlot1()) {
-    case 2:
+    switch (m_stage->Update()) {
+    case StageBase::EndMode::Exit:
         return false;
-    case 6:
+    case StageBase::EndMode::Clear:
         StartSet();
         return true;
-    case 3:
-    case 4:
-    case 5:
+    case StageBase::EndMode::Dark:
+    case StageBase::EndMode::Normal:
+    case StageBase::EndMode::Hero:
         if (m_round < 3) {
             m_stage.reset();
             m_stage = boost::shared_ptr<StageBase::Base>(new StageManager(
@@ -53,7 +53,7 @@ bool Phase::Impl::Update() {
             StartSet();
         }
         return true;
-    case 1:
+    case StageBase::EndMode::Running:
         return true;
     default:
         return false;
@@ -61,7 +61,7 @@ bool Phase::Impl::Update() {
 }
 
 void Phase::Impl::RequestExit() {
-    m_stage->UnkSlot2();
+    m_stage->RequestExit();
 }
 
 /* Shuffles the three 2P stages into m_stageOrder (excluding the previous set's last stage from slot

@@ -20,10 +20,10 @@ class Phase : public StageSequenceBase {
      * succeed before polling this phase. */
     Phase();
     virtual ~Phase();
-    /* Polls m_impl's StageManager and returns true only while StageManager::UnkSlot1() returns 1
-     * (requires m_impl and its StageManager to be non-null). */
+    /* Updates m_impl's StageManager and returns true only while StageManager::Update() returns
+     * EndMode::Running (requires m_impl and its StageManager to be non-null). */
     virtual bool Update();
-    /* Calls StageManager::UnkSlot2() on m_impl's StageManager (requires m_impl and its
+    /* Calls StageManager::RequestExit() on m_impl's StageManager (requires m_impl and its
      * StageManager to be non-null). */
     virtual void RequestExit();
 

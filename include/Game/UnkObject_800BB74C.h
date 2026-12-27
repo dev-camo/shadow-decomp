@@ -6,6 +6,7 @@
 #include "Game/BitSet.h"
 #include "Game/UnkGameTime_801E45A4.h"
 #include "Game/GameState.h"
+#include "Game/StageEndMode.h"
 #include "layout_check.h"
 
 /* One of the three 0x18-byte parts at 0x4 of a UnkRecord_801E5684 (placeholder name). The
@@ -73,12 +74,12 @@ struct UnkProgress_801E5040 {
      * the branch where it also extends field_0x4: the stage sequence mode is MODE_STORY and bit
      * 0x10 of the word at 0x8 of the current stage record is clear. LifeCount::Reset reads them. */
     /* 0x64 */ s32 field_0x64;
-    /* In the same branch, GoalAction::SaveResult stores the word at 0x10 of UnkManager_80074470
-     * here when g_gameState.currentStage.isBoss is clear (0x80204DE0). GoalAction::InitGoal takes
-     * 3, 4 and 5 as the dark, normal and hero mission, and fn_801E5040 compares it with 3 and 5 for
-     * record number 0x27. The original has an enum here too (a byte at 0x2D1BA4 in the PS2
-     * release); its other values are unknown. */
-    /* 0x68 */ s32 field_0x68;
+    /* How the last stage without a boss ended (name inferred), so EndMode::Dark, Normal or Hero:
+     * GoalAction::SaveResult stores the action manager's end mode here in the same branch when
+     * g_gameState.currentStage.isBoss is clear (0x80204DE0). GoalAction::InitGoal takes the mission
+     * of a boss stage from it, and fn_801E5040 compares it for record number 0x27. A single byte in
+     * the PS2 release (0x2D1BA4). */
+    /* 0x68 */ StageBase::EndMode::Id lastEndMode;
     /* GoalAction::SaveResult adds 1 to it when g_gameState.sequence.isHardMode is set (0x80204E60;
      * meaning unknown). */
     /* 0x6C */ s32 field_0x6C;
@@ -192,8 +193,8 @@ const char *fn_801E4FE0(UnkObject_800BB74C *object, u32 index);
 int fn_801E5038(UnkObject_800BB74C *object);
 /* The first of the 326 rows of the row table (USA 0x804D1690) whose seven entries all select, in
  * the seven tables at USA 0x8053D9B0, a record number that is among the object's used record
- * numbers; -1 when there is none. Record number 0x27 only counts for entry value 4 when
- * field_0x68 is 3 and for entry value 5 when field_0x68 is 5. Requires a live object whose
+ * numbers; -1 when there is none. Record number 0x27 only counts for entry value 4 when lastEndMode
+ * is EndMode::Dark and for entry value 5 when it is EndMode::Hero. Requires a live object whose
  * used-record index (progress.field_0x0) is at most 0x17, as for that member. */
 int fn_801E5040(UnkObject_800BB74C *object);
 /* The record number at index index of record number table table (USA 0x8053D9B0). Neither is range

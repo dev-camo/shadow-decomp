@@ -112,7 +112,7 @@ bool phaseImpl::Update() {
         return true;
 
     case 1:
-        if (m_stage->UnkSlot1() != 1) {
+        if (m_stage->Update() != StageBase::EndMode::Running) {
             m_stage.reset();
             m_state = 0;
         }

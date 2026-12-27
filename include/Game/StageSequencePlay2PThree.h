@@ -23,15 +23,16 @@ class Phase : public StageSequenceBase {
      * available[3] (and read past g_stageSequenceArgs.m_battleThreeStageIds[3] when i == 0). */
     Phase();
     virtual ~Phase();
-    /* Polls m_impl's StageManager: returns true for status 1, false for status 2 or any status
-     * outside 1..6, advances to the next stage in the 3-stage set (or starts a newly shuffled set
-     * once all 3 rounds have run) for statuses 3..5, and starts a newly shuffled set for status 6.
+    /* Updates m_impl's StageManager and returns true while that returns EndMode::Running. For
+     * EndMode::Dark, Normal and Hero it advances to the next stage in the 3-stage set (or starts a
+     * newly shuffled set once all 3 rounds have run), for EndMode::Clear it starts a newly shuffled
+     * set, both with the result true; for EndMode::Exit and any other end mode it returns false.
      * Requires m_impl and its StageManager to be non-null; when starting a subsequent set,
      * g_gameState.sequence.playedRoundCount must be in 1..3 so m_stageOrder[playedRoundCount - 1]
      * stays in bounds, and StartSet() carries the same RandomFloat() == 1.0f upper-edge hazard
      * noted on Phase(). */
     virtual bool Update();
-    /* Calls StageManager::UnkSlot2() on m_impl's StageManager (requires m_impl and its
+    /* Calls StageManager::RequestExit() on m_impl's StageManager (requires m_impl and its
      * StageManager to be non-null). */
     virtual void RequestExit();
 

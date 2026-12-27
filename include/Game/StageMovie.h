@@ -32,7 +32,8 @@ class StageMovie : public StageBase::Base {
      * loaded script and calling UnkManager_80109D64::Instance()->Close()), and releases m_layer.
      * The bound draw callback holds a raw StageMovie * and must not outlive ~StageMovie(). */
     virtual ~StageMovie();
-    /* Advances movie playback (states 0, 1, 4 return 1; states 2, 3, or any other return 7):
+    /* Advances movie playback (states 0, 1 and 4 return EndMode::Running; states 2, 3 and any other
+     * return EndMode::Movie):
      * - state 0: counts down m_startDelay to 0, then calls StartMovie() (which scans m_eventId from
      *   m_filename without checking sscanf; on fn_80036E78 success requires live save data
      *   UnkObject_800BB74C::Instance(), a live render layer from
@@ -44,12 +45,12 @@ class StageMovie : public StageBase::Base {
      * - state 1: while lbl_805EE0B0 is live, finishes it if m_forceStop is set or (!m_unskippable
      *   && (UnkObjectSingleton_80051734::Instance()->m_states[4].pressed & 0x400) == 0x400;
      *   requires UnkObjectSingleton_80051734::Instance() non-null when skippable); once
-     *   lbl_805EE0B0 is null, enters state 3 and returns 7.
+     *   lbl_805EE0B0 is null, enters state 3 and returns EndMode::Movie.
      * - state 4: counts down m_fadeDelay by g_gameState.frameTime.character.time; when <= 0.0f,
      *   calls fn_80173834(0.0f, 1) and enters state 1. */
-    virtual int UnkSlot1();
+    virtual StageBase::EndMode::Id Update();
     /* Requests early stop by setting m_forceStop = true (honored on the next state-1 update). */
-    virtual void UnkSlot2();
+    virtual void RequestExit();
 
   private:
     bool StartMovie();

@@ -32,7 +32,7 @@ struct Phase::Impl {
     bool UpdateRouteDisplay();
     bool UpdatePlaying();
     void RequestExit();
-    bool AdvanceStage(int status);
+    bool AdvanceStage(StageBase::EndMode::Id endMode);
     bool UpdatePostEvents();
     bool StartSave();
     void UpdateStaffroll();
@@ -146,10 +146,10 @@ bool Phase::Impl::UpdatePreEvents() {
             m_state = 2;
         }
     } else {
-        switch (m_stage->UnkSlot1()) {
-        case 1:
+        switch (m_stage->Update()) {
+        case StageBase::EndMode::Running:
             break;
-        case 9:
+        case StageBase::EndMode::Abort:
             return false;
         default:
             m_stage.reset();
@@ -164,66 +164,66 @@ bool Phase::Impl::UpdateRouteDisplay() {
         Fill<u8>(g_gameState.displayFlags.isShown, 1, 3);
         m_stage = boost::shared_ptr<StageBase::Base>(new StageManager(m_nextStageId, false));
         m_state = 3;
-    } else if (m_stage->UnkSlot1() != 1) {
+    } else if (m_stage->Update() != StageBase::EndMode::Running) {
         m_stage.reset();
     }
     return true;
 }
 
 bool Phase::Impl::UpdatePlaying() {
-    int status = m_stage->UnkSlot1();
-    switch (status) {
-    case 1:
+    StageBase::EndMode::Id endMode = m_stage->Update();
+    switch (endMode) {
+    case StageBase::EndMode::Running:
         return true;
-    case 2:
-    case 7:
+    case StageBase::EndMode::Exit:
+    case StageBase::EndMode::Movie:
         break;
-    case 3:
-    case 4:
-    case 5:
-    case 6:
+    case StageBase::EndMode::Dark:
+    case StageBase::EndMode::Normal:
+    case StageBase::EndMode::Hero:
+    case StageBase::EndMode::Clear:
         m_state = 4;
-        return AdvanceStage(status);
-    case 9:
+        return AdvanceStage(endMode);
+    case StageBase::EndMode::Abort:
         return false;
     }
     return false;
 }
 
 void Phase::Impl::RequestExit() {
-    m_stage->UnkSlot2();
+    m_stage->RequestExit();
 }
 
-bool Phase::Impl::AdvanceStage(int status) {
+bool Phase::Impl::AdvanceStage(StageBase::EndMode::Id endMode) {
     UnkObject_800BB74C *save = UnkObject_800BB74C::Instance();
     dynamic_cast<StageManager *>(m_stage.get());
     s32 curIdx = g_gameState.currentStage.stageIndex;
     const UnkRecord_80176C3C *rec = UnkObject_800B74B4::Instance()->GetRecord(curIdx);
     if ((rec->field_0x8 & 1) != 0) {
-        status = 6;
+        endMode = StageBase::EndMode::Clear;
     }
     s32 nextIdx;
-    switch (status) {
-    case 3:
+    switch (endMode) {
+    case StageBase::EndMode::Dark:
         nextIdx = rec->field_0x1C[0][0];
         break;
-    case 4:
+    case StageBase::EndMode::Normal:
         nextIdx = rec->field_0x1C[1][0];
         break;
-    case 5:
+    case StageBase::EndMode::Hero:
         nextIdx = rec->field_0x1C[2][0];
         break;
-    case 6:
+    case StageBase::EndMode::Clear:
         if (g_stageSequenceArgs.m_storyStart != StageSequenceArgs::STORY_LAST) {
             int sub;
-            switch (save->field_0x0.field_0x30.progress.field_0x68) {
-            case 3:
+            switch (save->field_0x0.field_0x30.progress.lastEndMode) {
+            case StageBase::EndMode::Dark:
                 sub = 0;
                 break;
-            case 4:
+            case StageBase::EndMode::Normal:
                 sub = 1;
                 break;
-            case 5:
+            case StageBase::EndMode::Hero:
                 sub = 2;
                 break;
             default:
@@ -278,10 +278,10 @@ bool Phase::Impl::UpdatePostEvents() {
             }
         }
     } else {
-        switch (m_stage->UnkSlot1()) {
-        case 1:
+        switch (m_stage->Update()) {
+        case StageBase::EndMode::Running:
             break;
-        case 9:
+        case StageBase::EndMode::Abort:
             return false;
         default:
             m_stage.reset();
@@ -323,7 +323,7 @@ bool Phase::Impl::StartSave() {
 }
 
 void Phase::Impl::UpdateStaffroll() {
-    if (m_stage->UnkSlot1() == 8) {
+    if (m_stage->Update() == StageBase::EndMode::Staffroll) {
         StartSave();
         m_state = 6;
     }

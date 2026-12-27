@@ -134,10 +134,10 @@ struct StageMovies {
 };
 
 /* Event movies of the stage transitions (QueueStageMovies): from prevStage (-1 for none) to
- * nextStage, under a condition (0 always, 1 or 2 a value of UnkObject_800BB74C's
- * progress.field_0x68, see QueueStageMovies), the movies queued with EVENT_MOVIE_PRE_STAGE and
- * EVENT_MOVIE_POST_STAGE. Kept non-const (with s_goalEvents and s_alternateGoalEvents below) so
- * they stay in writable .data as in the original. */
+ * nextStage, under a condition (0 always, 1 after the dark and 2 after the hero mission of the last
+ * stage without a boss, by progress.lastEndMode of UnkObject_800BB74C), the movies queued with
+ * EVENT_MOVIE_PRE_STAGE and EVENT_MOVIE_POST_STAGE. Kept non-const (with s_goalEvents and
+ * s_alternateGoalEvents below) so they stay in writable .data as in the original. */
 static StageMovies s_stageMovies[65] = {
     {-1, 5, 0, {{&s_eventMovieBit0, 0, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0, 0}}},
     {5, 6, 0, {{&s_eventMovieBit1, &s_eventMovieBit2, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0, 0}}},
@@ -286,11 +286,13 @@ void EventMovieManager::QueueStageMovies(s32 prevStage, s32 nextStage) {
                 break;
             }
             if (s_stageMovies[index].condition == 1 &&
-                UnkObject_800BB74C::Instance()->field_0x0.field_0x30.progress.field_0x68 == 3) {
+                UnkObject_800BB74C::Instance()->field_0x0.field_0x30.progress.lastEndMode ==
+                    StageBase::EndMode::Dark) {
                 break;
             }
             if (s_stageMovies[index].condition == 2 &&
-                UnkObject_800BB74C::Instance()->field_0x0.field_0x30.progress.field_0x68 == 5) {
+                UnkObject_800BB74C::Instance()->field_0x0.field_0x30.progress.lastEndMode ==
+                    StageBase::EndMode::Hero) {
                 break;
             }
         }

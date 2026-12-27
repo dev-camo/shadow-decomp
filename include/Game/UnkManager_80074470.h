@@ -3,6 +3,7 @@
 
 #include "Game/Singleton.h"
 #include "Game/StageAction.h"
+#include "Game/StageEndMode.h"
 #include "boost/shared_ptr.hpp"
 #include <dolphin/types.h>
 #include "layout_check.h"
@@ -40,8 +41,9 @@ class UnkManager_80074470 : public Sonicteam::System::Singleton<UnkManager_80074
     /* The number of the requested action; StageAction::None when there is no request (name inferred
      * from the North American Xbox release's text "Change Entry -> %s"). */
     /* 0x0C */ s32 m_entry;
-    /* Written and read only outside Game/StageAction.cpp; meaning unknown. */
-    /* 0x10 */ s32 field_0x10;
+    /* How the stage ends (name inferred): set by whoever requests StageAction::End or the save
+     * before it, and returned by StageManager::Update when the stage has ended. */
+    /* 0x10 */ StageBase::EndMode::Id m_endMode;
     /* While it is set, fn_80175EEC ignores requests whose flag is false. */
     /* 0x14 */ bool field_0x14;
     /* Cleared by fn_80174590 for StageAction::Reset, StageAction::Init, StageAction::Restart and
@@ -56,7 +58,7 @@ class UnkManager_80074470 : public Sonicteam::System::Singleton<UnkManager_80074
   private:
     /* Only CreateStatic<UnkManager_80074470>::Create() constructs the manager, once, in its
      * zero-filled static storage: the constructor sets only m_action, field_0x8 and field_0x14 and
-     * leaves m_entry, field_0x10, field_0x15 and field_0x17 to that zero fill. */
+     * leaves m_entry, m_endMode, field_0x15 and field_0x17 to that zero fill. */
     UnkManager_80074470();
     friend class Sonicteam::System::CreateStatic<UnkManager_80074470>;
 

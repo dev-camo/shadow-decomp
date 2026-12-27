@@ -20,8 +20,8 @@ struct RednerDrawArgs;
 class StageRouteDisplay : public StageBase::Base {
   public:
     /* Constructs a story route display for stageId. When stageId >= 700 (0x2BC) or (stageId % 100)
-     * / 10 != 0, leaves m_project null so UnkSlot1() immediately returns 2. Otherwise acquires a
-     * layer in RenderLevel_SpriteFront (requires RenderLevelManager::Instance() and
+     * / 10 != 0, leaves m_project null so Update() immediately returns EndMode::Exit. Otherwise
+     * acquires a layer in RenderLevel_SpriteFront (requires RenderLevelManager::Instance() and
      * CreateRender(RenderLevelManager::Instance()->GetLevel(RenderLevel_SpriteFront)) non-null),
      * loads "CsdFiles/RouteDisplay" into a new Chao::CSD::CProject (requires live CSD allocator and
      * scenes "IconsBG", "Pics", "Arrows" with their stage/line/cursor nodes), hides all 22 stage
@@ -34,8 +34,8 @@ class StageRouteDisplay : public StageBase::Base {
     /* Deletes m_project if non-null and releases m_layer. The bound draw callback holds a raw
      * StageRouteDisplay * and must not outlive ~StageRouteDisplay(). */
     virtual ~StageRouteDisplay();
-    /* Advances the route display (returns 1 while active, 2 when done):
-     * - Returns 2 immediately if m_project is null.
+    /* Advances the route display (returns EndMode::Running while active, EndMode::Exit when done):
+     * - Returns EndMode::Exit immediately if m_project is null.
      * - Updates m_project and accumulates g_gameState.frameTime.play.time into m_elapsedTime before
      *   the state switch (in matching builds, state 0 reads and adds to the uninitialized
      *   m_elapsedTime before resetting it to 0.0f at fade-in completion; portable builds start from
@@ -46,8 +46,8 @@ class StageRouteDisplay : public StageBase::Base {
      *   "Arrows" are all paused (m_paused != 0), starts fade-out via fn_80173878(1.0f, 0, 1) and
      *   enters state 2.
      * - state 2: once fn_80044E10() returns STATE_COVERED, deletes m_project, clears m_project = 0,
-     *   and returns 2. */
-    virtual int UnkSlot1();
+     *   and returns EndMode::Exit. */
+    virtual StageBase::EndMode::Id Update();
 
   private:
     void Draw(RednerDrawArgs &args);

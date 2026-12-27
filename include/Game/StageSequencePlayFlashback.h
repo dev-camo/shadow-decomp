@@ -35,9 +35,9 @@ class Phase : public StageSequenceBase {
      * (leaving the active session null), and false once finished (requires m_impl to be
      * non-null). */
     virtual bool Update();
-    /* Calls StageBase::Base::UnkSlot2() on m_impl's active stage session without a null check.
-     * In addition to m_impl being non-null, requires an active session to have been launched with
-     * a successful allocation before calling RequestExit(). */
+    /* Calls StageBase::Base::RequestExit() on m_impl's active stage session without a null check.
+     * In addition to m_impl being non-null, requires an active session to have been launched with a
+     * successful allocation before calling RequestExit(). */
     virtual void RequestExit();
 
     /* 0x4 */ boost::scoped_ptr<Impl> m_impl; /* name inferred */
