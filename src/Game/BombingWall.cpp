@@ -29,7 +29,8 @@ static const int s_breakEntries[2] = {1000, 1001};
 
 const char *BombingWall::s_name = "BombingWall";
 
-BombingWall::BombingWall(Task *parent, SetAdapter *owner) : Gadget(parent, owner), m_state(0) {
+BombingWall::BombingWall(Task *parent, SetAdapter *owner)
+    : Gadget(parent, owner), m_state(STATE_INTACT) {
     m_name = s_name;
     m_charInfo = CreateGadgetCharInfo(CharInfo::ID_BOMBING_WALL, CharInfo::CATEGORY_GADGET);
     ReadOwner(owner);
@@ -53,8 +54,8 @@ void BombingWall::Create(SetAdapter *owner) {
 
 void BombingWall::UpdateBody(float dt) {
     switch (m_state) {
-    case 1:
-    case 2: {
+    case STATE_BREAK_BY_ATTACK:
+    case STATE_BREAK_BY_TRIGGER: {
         EffectCrash3DRParams effect(m_charInfo, 0);
 
         effect.clump = static_cast<RpClump *>(ResourceManager::Instance()->GetData(
@@ -78,9 +79,9 @@ void BombingWall::UpdateBody(float dt) {
         break;
     }
 
-    case 0:
+    case STATE_INTACT:
         if (m_comId >= 1 && SwitchManager::Instance()->GetState(m_comId) == 1) {
-            m_state = 2;
+            m_state = STATE_BREAK_BY_TRIGGER;
             break;
         }
 
@@ -92,7 +93,7 @@ void BombingWall::UpdateBody(float dt) {
                 Vector3 distance = nearest->m_position - m_charInfo->m_position;
 
                 if (distance.Length() < m_params.range) {
-                    m_state = 2;
+                    m_state = STATE_BREAK_BY_TRIGGER;
                     break;
                 }
             }
@@ -111,7 +112,7 @@ void BombingWall::ResetFromOwner(SetAdapter *owner) {
     if (m_params.type != previous.type) {
         m_model->DeleteAllModels();
         m_model->DisableAllCollisionSettings();
-        m_state = 0;
+        m_state = STATE_INTACT;
         SetupModel();
     }
 
@@ -155,7 +156,7 @@ void BombingWall::UpdateModelMatrix() {
 void BombingWall::OnDamage(AttackCallbackParam &param) {
     param.m_result = ATTACK_RESULT_BLOCKED;
 
-    if (m_state == 0) {
+    if (m_state == STATE_INTACT) {
         boost::shared_ptr<CharaColliAttack> attack = param.m_attacker.lock();
 
         if (attack.get() != 0 && (attack->m_kindFlags & ATTACK_KIND_EXPLOSION)) {
@@ -167,7 +168,7 @@ void BombingWall::OnDamage(AttackCallbackParam &param) {
                 AddScore(attacker, SCORE_STAGE_BREAK_OBJ_HARD);
             }
 
-            m_state = 1;
+            m_state = STATE_BREAK_BY_ATTACK;
         }
     }
 }
