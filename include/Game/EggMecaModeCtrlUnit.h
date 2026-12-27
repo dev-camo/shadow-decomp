@@ -61,7 +61,7 @@ class EggMecaModeCtrlUnit_WAIT : public EggMecaCtrlUnit {
     virtual ~EggMecaModeCtrlUnit_WAIT() {}
 
     /* Does nothing while the player is dead (IsPlayerDead). Otherwise counts m_timer down to zero
-     * and then picks the next mode by stage (g_gameState.currentStage.stageId): stage 310 in
+     * and then picks the next mode by stage (g_gameState.currentStage.stageNumber): stage 310 in
      * ChooseNextMode310, stage 511 in ChooseNextMode511, and stage 411 here. In stage 411, while
      * the player is at or above m_params.outOfReachHeight, the boss moves (MODE_MOVE) at a distance
      * m_targetDistance of m_params.shootDistance or more and otherwise returns to MODE_WAIT unless
@@ -79,7 +79,7 @@ class EggMecaModeCtrlUnit_WAIT : public EggMecaCtrlUnit {
         if (m_timer < 0.0f) {
             m_timer = 0.0f;
         }
-        switch (g_gameState.currentStage.stageId) {
+        switch (g_gameState.currentStage.stageNumber) {
         case 310:
             ChooseNextMode310();
             break;
@@ -390,7 +390,7 @@ class EggMecaModeCtrlUnit_MOVE : public EggMecaCtrlUnit {
      * in m_dashStartPosition) closer than m_params.dashDistance, and shoots (MODE_ATK_SHOOT) at
      * m_params.shootDistance or more when m_ironBallReady is set (behaviour from the body). */
     void ChooseNextMode() {
-        if (g_gameState.currentStage.stageId == 411 &&
+        if (g_gameState.currentStage.stageNumber == 411 &&
             m_eggMecaParam->m_params.outOfReachHeight <= m_eggMecaParam->m_targetPosition.y) {
             if (m_eggMecaParam->m_targetDistance < m_eggMecaParam->m_params.dashDistance) {
                 m_eggMecaParam->field_0x14 = EggMecaModeCtrlUnit::MODE_WAIT;
@@ -534,7 +534,7 @@ class EggMecaModeCtrlUnit_ATK_SHOOT : public EggMecaCtrlUnit {
                 AudioManager::Instance()->Play(0x7C37, &m_eggMecaParam->m_charInfo->m_position, 0,
                                                SE_OPTION_POSITION);
                 m_eggMecaParam->m_turnStopped = 1;
-                switch (g_gameState.currentStage.stageId) {
+                switch (g_gameState.currentStage.stageNumber) {
                 case 310:
                     UnkManager_80109D64::Instance()->EntryMessage(0xC0, 0, 0, 0);
                     break;
@@ -728,7 +728,7 @@ class EggMecaModeCtrlUnit_ATK_JUMP : public EggMecaCtrlUnit {
         m_eggMecaParam->m_moveStopped = 1;
         m_eggMecaParam->m_turnStopped = 1;
         // Case 411 has no break, so stage 411 requests message 0xD7 twice.
-        switch (g_gameState.currentStage.stageId) {
+        switch (g_gameState.currentStage.stageNumber) {
         case 310:
             UnkManager_80109D64::Instance()->EntryMessage(0xBF, 0, 0, 0);
             break;
@@ -883,7 +883,7 @@ class EggMecaModeCtrlUnit_BELOW_HALF : public EggMecaCtrlUnit {
         m_eggMecaParam->field_0x1A = 0;
         m_eggMecaParam->m_auraVisible = 1;
         m_eggMecaParam->m_attacksCanceled = 1;
-        switch (g_gameState.currentStage.stageId) {
+        switch (g_gameState.currentStage.stageNumber) {
         case 310:
             UnkManager_80109D64::Instance()->EntryMessage(0xBD, 0, 0, 0);
             break;
@@ -948,7 +948,7 @@ class EggMecaModeCtrlUnit_DEATH : public EggMecaCtrlUnit {
         m_eggMecaParam->field_0x1A = 0;
         m_eggMecaParam->m_auraVisible = 1;
         m_eggMecaParam->m_attacksCanceled = 1;
-        switch (g_gameState.currentStage.stageId) {
+        switch (g_gameState.currentStage.stageNumber) {
         case 310:
             UnkManager_80109D64::Instance()->EntryMessage(0xBE, 0, 0, 0);
             break;

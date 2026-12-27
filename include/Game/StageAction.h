@@ -354,12 +354,13 @@ class FlashbackAction : public IAction {
 
     /* State 0: when no TPjsEventActionManager is active (UnkObject_801723E0::Instance()->field_0x0
      * == 0), peeks g_stageSequenceArgs.m_flashbackQueue.Front() into m_entry (borrowed pointer to
-     * queue slot 0). If non-null and entry->stageId matches g_gameState.currentStage.stageId (and
-     * is non-zero), transitions to state 1; otherwise requests StageAction::End. State 1: when the
-     * stage's archive has been read (IsStageDataLoaded), launches m_entry->eventId via StartEvent,
-     * pops the queue, and returns to state 0. The selected entry must remain at the front of
-     * g_stageSequenceArgs.m_flashbackQueue (no external Pop, Clear, or queue rebuild) between state
-     * 0 and state 1 so m_entry still refers to the same entry when launched and popped. */
+     * queue slot 0). If non-null and entry->stageNumber matches
+     * g_gameState.currentStage.stageNumber (and is non-zero), transitions to state 1; otherwise
+     * requests StageAction::End. State 1: when the stage's archive has been read
+     * (IsStageDataLoaded), launches m_entry->eventId via StartEvent, pops the queue, and returns to
+     * state 0. The selected entry must remain at the front of g_stageSequenceArgs.m_flashbackQueue
+     * (no external Pop, Clear, or queue rebuild) between state 0 and state 1 so m_entry still
+     * refers to the same entry when launched and popped. */
     virtual void Update(); /* 0x80353BF4 */
 
     /* 0x4 */ s32 m_state;             /* name inferred; 0 = poll queue, 1 = wait to launch */

@@ -158,9 +158,9 @@ void folderStoryRoute::fn_800BB7A4() {
 /* Colours the line nodes that the "StoryRoute" scene has: 0x5499DBC0 on the four corners when the
  * byte at 0x0 of the line's part of its record is non-zero or, for a line to a boss, when its bit
  * is set, otherwise 0x96969680. Then, for the object's used record numbers (field_0x4) that are
- * 0x1B or below, takes the stage's number (StageInfo::stageId) and, from the second one on, colours
- * the node "line%3d-%3d", named by the numbers of the previous stage and of this one, 0xFFFFFFC0
- * when the scene has it. */
+ * 0x1B or below, takes the stage's number (StageInfo::stageNumber) and, from the second one on,
+ * colours the node "line%3d-%3d", named by the numbers of the previous stage and of this one,
+ * 0xFFFFFFC0 when the scene has it. */
 void folderStoryRoute::fn_800BB3B4() {
     /* Constants of the function (inferred, as in fn_800BB7A4). */
     static const u32 lit = 0x5499DBC0;
@@ -211,12 +211,12 @@ void folderStoryRoute::fn_800BB3B4() {
             continue;
         }
 
-        int stage = StageInfoTable::Instance()->GetRecord(number)->stageId;
+        int stageNumber = StageInfoTable::Instance()->GetRecord(number)->stageNumber;
 
         if (previous != -1) {
             char name[0x18];
 
-            sprintf(name, "line%3d-%3d", previous, stage);
+            sprintf(name, "line%3d-%3d", previous, stageNumber);
 
             RCPtr<CNode> node = m_storyRoute.fn_8003CBEC()->GetNode(name);
 
@@ -227,24 +227,24 @@ void folderStoryRoute::fn_800BB3B4() {
             }
         }
 
-        previous = stage;
+        previous = stageNumber;
         index++;
     }
 }
 
 /* Places the three markers of the "SRIcons" scene, one for each mission of the current stage. When
- * g_gameState.currentStage.stageId is 600 or more it hides the icon and shadow nodes. Otherwise it
- * takes the stage that follows after the mission (StageMission::nextStage) and, when that is a
+ * g_gameState.currentStage.stageNumber is 600 or more it hides the icon and shadow nodes. Otherwise
+ * it takes the stage that follows after the mission (StageMission::nextStage) and, when that is a
  * boss's stage, the one that follows after the same mission there; then it moves the icon node to
  * the node named by that stage's number in four digits, and the shadow node 2 further in both
  * directions, when the scene has that node.
  *
- * Neither lookup checks its index, and nothing here ties currentStage.stageId to the record that
- * currentStage.stageIndex selects. In the table, nextStage is the index of a record in the records
- * at indices 5 to 34 and -2 in the others (indices 0 to 4 and 35 to 58: stages 0 to 3 and 5, 610 to
- * 618, 710 and 800 and up). Starting from the records of stages below 600 among indices 5 to 34,
- * both lookups stay within the table's 0x3B records; for the records at indices 0 to 4 the first
- * lookup would take index -2. */
+ * Neither lookup checks its index, and nothing here ties currentStage.stageNumber to the record
+ * that currentStage.stageIndex selects. In the table, nextStage is the index of a record in the
+ * records at indices 5 to 34 and -2 in the others (indices 0 to 4 and 35 to 58: stages 0 to 3 and
+ * 5, 610 to 618, 710 and 800 and up). Starting from the records of stages below 600 among indices 5
+ * to 34, both lookups stay within the table's 0x3B records; for the records at indices 0 to 4 the
+ * first lookup would take index -2. */
 void folderStoryRoute::fn_800BAF94() {
     int current = g_gameState.currentStage.stageIndex;
 
@@ -268,7 +268,7 @@ void folderStoryRoute::fn_800BAF94() {
         const StageInfo *target = StageInfoTable::Instance()->GetRecord(next);
 #endif
 
-        if (g_gameState.currentStage.stageId >= 600) {
+        if (g_gameState.currentStage.stageNumber >= 600) {
             RCPtr<CNode> node;
 
             node = m_icons.fn_8003CBEC()->GetNode(lbl_805224D8[i].node);
@@ -296,7 +296,7 @@ void folderStoryRoute::fn_800BAF94() {
             if (target != 0) {
                 char name[0x18];
 
-                sprintf(name, "%04d", static_cast<int>(target->stageId));
+                sprintf(name, "%04d", static_cast<int>(target->stageNumber));
 
                 RCPtr<CNode> place = m_icons.fn_8003CBEC()->GetNode(name);
 

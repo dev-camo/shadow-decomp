@@ -41,8 +41,8 @@ struct Phase::Impl {
 
     /* 0x00 */ s32 m_state;                                /* name inferred; 0..6 */
     /* 0x04 */ boost::shared_ptr<StageBase::Base> m_stage; /* name inferred */
-    /* 0x0C */ s32 m_nextStageId;                          /* name inferred */
-    /* 0x10 */ s32 m_prevStageId;                          /* name inferred */
+    /* 0x0C */ s32 m_nextStageNumber;                      /* name inferred */
+    /* 0x10 */ s32 m_prevStageNumber;                      /* name inferred */
     /* 0x14 */ SaveCycle::CycleTask *m_saveTask;           /* name inferred */
     /* 0x18 */ boost::shared_ptr<TMessageDisp> m_saveMsg;  /* name inferred */
     /* 0x20 */ bool m_skipNextFlag;                        /* name inferred */
@@ -53,10 +53,10 @@ Phase::Impl::Impl() : m_state(0), m_saveTask(0), m_skipNextFlag(false) {
     UnkObject_800BB74C *save = UnkObject_800BB74C::Instance();
     switch (g_stageSequenceArgs.m_storyStart) {
     case StageSequenceArgs::STORY_NEW: {
-        m_nextStageId = 100;
+        m_nextStageNumber = 100;
         save->field_0x0.field_0x30.progress.field_0x0 = 0;
         save->field_0x0.field_0x30.progress.field_0x4[0] = 5;
-        m_prevStageId = -1;
+        m_prevStageNumber = -1;
         UnkObject_800BB74C *resetSave = UnkObject_800BB74C::Instance();
         resetSave->field_0x0.field_0x30.progress.field_0x64 = 5;
         for (int i = 0; i < 0x14; i++) {
@@ -66,18 +66,19 @@ Phase::Impl::Impl() : m_state(0), m_saveTask(0), m_skipNextFlag(false) {
     }
     case StageSequenceArgs::STORY_CONTINUE: {
         UnkProgress_801E5040 *story = &save->field_0x0.field_0x30.progress;
-        m_nextStageId =
-            StageInfoTable::Instance()->GetRecord(story->field_0x4[story->field_0x0])->stageId;
-        m_prevStageId =
-            StageInfoTable::Instance()->GetRecord(story->field_0x4[story->field_0x0 - 1])->stageId;
+        m_nextStageNumber =
+            StageInfoTable::Instance()->GetRecord(story->field_0x4[story->field_0x0])->stageNumber;
+        m_prevStageNumber = StageInfoTable::Instance()
+                                ->GetRecord(story->field_0x4[story->field_0x0 - 1])
+                                ->stageNumber;
         for (int i = 0; i < 0x14; i++) {
             g_gameState.sequence.metCharacters[i] = story->field_0x74.Test(i);
         }
         break;
     }
     case StageSequenceArgs::STORY_LAST: {
-        m_nextStageId = 700;
-        m_prevStageId = -1;
+        m_nextStageNumber = 700;
+        m_prevStageNumber = -1;
         UnkObject_800BB74C *resetSave = UnkObject_800BB74C::Instance();
         resetSave->field_0x0.field_0x30.progress.field_0x64 = 5;
         for (int i = 0; i < 0x14; i++) {
@@ -121,18 +122,18 @@ bool Phase::Impl::Update() {
 void Phase::Impl::QueueTransitionEvents() {
     EventMovieManager::Instance()->SetAllKinds(EVENT_MOVIE_PRE_STAGE);
     EventMovieManager::Instance()->QueueStageMovies(
-        StageInfoTable::Instance()->FindIndex(m_prevStageId),
-        StageInfoTable::Instance()->FindIndex(m_nextStageId));
+        StageInfoTable::Instance()->FindIndex(m_prevStageNumber),
+        StageInfoTable::Instance()->FindIndex(m_nextStageNumber));
 }
 
 bool Phase::Impl::UpdatePreEvents() {
     if (m_stage.get() == 0) {
         EventMovieEntry entry;
         if (EventMovieManager::Instance()->GetNext(&entry, EVENT_MOVIE_PRE_STAGE, false) &&
-            entry.movie.stageId != m_nextStageId) {
-            if (entry.movie.stageId > 0) {
-                m_stage =
-                    boost::shared_ptr<StageBase::Base>(new StageManager(entry.movie.stageId, true));
+            entry.movie.stageNumber != m_nextStageNumber) {
+            if (entry.movie.stageNumber > 0) {
+                m_stage = boost::shared_ptr<StageBase::Base>(
+                    new StageManager(entry.movie.stageNumber, true));
             } else {
                 char path[0x20];
                 std::sprintf(path, "E%04d.sfd", entry.movie.eventId);
@@ -140,7 +141,7 @@ bool Phase::Impl::UpdatePreEvents() {
                 EventMovieManager::Instance()->GetNext(&entry, EVENT_MOVIE_PRE_STAGE, true);
             }
         } else {
-            m_stage = boost::shared_ptr<StageBase::Base>(new StageRouteDisplay(m_nextStageId));
+            m_stage = boost::shared_ptr<StageBase::Base>(new StageRouteDisplay(m_nextStageNumber));
             m_state = 2;
         }
     } else {
@@ -160,7 +161,7 @@ bool Phase::Impl::UpdatePreEvents() {
 bool Phase::Impl::UpdateRouteDisplay() {
     if (m_stage.get() == 0) {
         Fill<u8>(g_gameState.displayFlags.isShown, 1, 3);
-        m_stage = boost::shared_ptr<StageBase::Base>(new StageManager(m_nextStageId, false));
+        m_stage = boost::shared_ptr<StageBase::Base>(new StageManager(m_nextStageNumber, false));
         m_state = 3;
     } else if (m_stage->Update() != StageBase::EndMode::Running) {
         m_stage.reset();
@@ -235,11 +236,11 @@ bool Phase::Impl::AdvanceStage(StageBase::EndMode::Id endMode) {
         break;
     }
     m_stage.reset();
-    m_prevStageId = m_nextStageId;
+    m_prevStageNumber = m_nextStageNumber;
     if (nextIdx == -2) {
-        m_nextStageId = -1;
+        m_nextStageNumber = -1;
     } else {
-        m_nextStageId = StageInfoTable::Instance()->GetRecord(nextIdx)->stageId;
+        m_nextStageNumber = StageInfoTable::Instance()->GetRecord(nextIdx)->stageNumber;
     }
     return true;
 }
@@ -252,9 +253,9 @@ bool Phase::Impl::UpdatePostEvents() {
         EventMovieEntry entry;
         if (EventMovieManager::Instance()->GetNext(&entry, EVENT_MOVIE_POST_STAGE, false)) {
             EventMovieManager::Instance()->SetAllKinds(EVENT_MOVIE_PRE_STAGE);
-            if (entry.movie.stageId > 0) {
-                m_stage =
-                    boost::shared_ptr<StageBase::Base>(new StageManager(entry.movie.stageId, true));
+            if (entry.movie.stageNumber > 0) {
+                m_stage = boost::shared_ptr<StageBase::Base>(
+                    new StageManager(entry.movie.stageNumber, true));
             } else {
                 char path[0x20];
                 std::sprintf(path, "E%04d.sfd", entry.movie.eventId);
@@ -266,7 +267,7 @@ bool Phase::Impl::UpdatePostEvents() {
             }
         } else {
             m_stage.reset();
-            if (m_nextStageId < 0) {
+            if (m_nextStageNumber < 0) {
                 int firstTime;
                 int kind = SelectStaffroll(&firstTime);
                 m_stage = boost::shared_ptr<StageBase::Base>(new StageStaffroll(kind, firstTime));

@@ -25,10 +25,11 @@ CHECK_SIZEOF(SetCameraFileHeader, 0x18);
 
 } // namespace
 
-SetCameraDataManager::SetCameraDataManager(int stageId) : m_stageId(stageId), m_state(0) {
+SetCameraDataManager::SetCameraDataManager(int stageNumber)
+    : m_stageNumber(stageNumber), m_state(0) {
     m_data.clear();
     std::memset(m_path, 0, sizeof(m_path));
-    std::sprintf(m_path, "stg%04d/stg%04d_cam.dat", m_stageId, m_stageId);
+    std::sprintf(m_path, "stg%04d/stg%04d_cam.dat", m_stageNumber, m_stageNumber);
 }
 
 SetCameraDataManager::~SetCameraDataManager() {

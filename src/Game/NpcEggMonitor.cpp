@@ -64,7 +64,7 @@ boost::shared_ptr<Npc> NpcEggMonitor::Create() {
 NpcEggMonitor::NpcEggMonitor() : Npc(CATEGORY_NPC, CHARACTER_EGG_MONITOR, s_name, MISSION_DARK) {
     SetRadius(s_radius);
     SetCenterHeight(s_centerHeight);
-    if (g_gameState.currentStage.stageId == 402) {
+    if (g_gameState.currentStage.stageNumber == 402) {
         SetMissionType(MISSION_HERO);
     }
 }

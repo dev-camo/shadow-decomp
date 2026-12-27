@@ -52,8 +52,8 @@ void FlashbackAction::Update() {
             break;
         }
         m_entry = g_stageSequenceArgs.m_flashbackQueue.Front();
-        if (m_entry != 0 && m_entry->stageId != 0) {
-            if (m_entry->stageId == g_gameState.currentStage.stageId) {
+        if (m_entry != 0 && m_entry->stageNumber != 0) {
+            if (m_entry->stageNumber == g_gameState.currentStage.stageNumber) {
                 m_state = 1;
             } else {
                 StageActionManager::Instance()->ChangeEntry(StageAction::End, true);

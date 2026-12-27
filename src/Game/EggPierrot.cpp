@@ -681,7 +681,7 @@ const char *GetEggPierrotParamLabel(GadgetParamCursor *cursor) {
  * busou; others: pierro) and records the variant for the sound tables. */
 void EggPierrotTask::Initialize() {
     ResourceManager *resources = ResourceManager::Instance();
-    switch (g_gameState.currentStage.stageId) {
+    switch (g_gameState.currentStage.stageNumber) {
     case 300:
     case 301:
         s_variant = 1;

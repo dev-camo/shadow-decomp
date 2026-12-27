@@ -137,12 +137,12 @@ void DiablonSet::CreateBossSonic() {
     }
 }
 
-/* Stage 611 takes the first table, 613 the second and every other stage the third (the stage
- * word is g_gameState.currentStage.stageId). */
+/* Stage 611 takes the first table, 613 the second and every other stage the third
+ * (g_gameState.currentStage.stageNumber). */
 void DiablonSet::CreateDiablon() {
     if (m_diablon.expired()) {
         const Boss::Diablon::DiablonParams *params;
-        switch (g_gameState.currentStage.stageId) {
+        switch (g_gameState.currentStage.stageNumber) {
         case 611:
             params = &g_diablonStage611Params;
             break;

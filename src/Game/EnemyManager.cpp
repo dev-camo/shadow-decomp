@@ -276,7 +276,7 @@ int EnemyManager::GetDeadCount(EnemyGroup group) {
 }
 
 int GetGunSoldierDataIndex() {
-    switch (g_gameState.currentStage.stageId) {
+    switch (g_gameState.currentStage.stageNumber) {
     case 500:
     case 503:
         return 0;
@@ -302,8 +302,9 @@ int GetGunSoldierDataIndex() {
 }
 
 bool IsEggSpecificStage() {
-    if (g_gameState.currentStage.stageId == 300 || g_gameState.currentStage.stageId == 402 ||
-        g_gameState.currentStage.stageId == 403) {
+    if (g_gameState.currentStage.stageNumber == 300 ||
+        g_gameState.currentStage.stageNumber == 402 ||
+        g_gameState.currentStage.stageNumber == 403) {
         return true;
     }
     return false;

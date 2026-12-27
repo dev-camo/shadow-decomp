@@ -71,7 +71,7 @@ void ElecSecurityCodeGenerator::UpdateBody(float dt) {
             }
 
             if (field_0x3C.get() != 0) {
-                if (g_gameState.currentStage.stageId == 200) {
+                if (g_gameState.currentStage.stageNumber == 200) {
                     AddScore(field_0x3C, SCORE_ELEC_GUN_SECURITY);
                 } else {
                     AddScore(field_0x3C, SCORE_ELEC_EGG_SECURITY);

@@ -37,8 +37,8 @@ void fn_80168E64(void) {
     char gadgetPath[0x20];
     char effectPath[0x20];
 
-    sprintf(gadgetPath, "stg%04d/stg%04d_gdt.one", g_gameState.currentStage.stageId,
-            g_gameState.currentStage.stageId);
+    sprintf(gadgetPath, "stg%04d/stg%04d_gdt.one", g_gameState.currentStage.stageNumber,
+            g_gameState.currentStage.stageNumber);
 
     FileManager *files = FileManager::Instance();
     if (files->m_exists(gadgetPath)) {
@@ -46,8 +46,8 @@ void fn_80168E64(void) {
             RESOURCE_STAGE_GADGET, new ResourceOneFileReq(gadgetPath, &g_resourceRequests));
     }
 
-    sprintf(effectPath, "stg%04d/stg%04d_fx.one", g_gameState.currentStage.stageId,
-            g_gameState.currentStage.stageId);
+    sprintf(effectPath, "stg%04d/stg%04d_fx.one", g_gameState.currentStage.stageNumber,
+            g_gameState.currentStage.stageNumber);
 
     files = FileManager::Instance();
     if (files->m_exists(effectPath)) {

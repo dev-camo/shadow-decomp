@@ -10,20 +10,20 @@
 
 extern "C" {
 
-void GetCommonSetFileName(char *path, int size, int stage) {
-    sprintf(path, "stg%04d/stg%04d_cmn.dat", stage, stage);
+void GetCommonSetFileName(char *path, int size, int stageNumber) {
+    sprintf(path, "stg%04d/stg%04d_cmn.dat", stageNumber, stageNumber);
 }
 
-void GetNormalSetFileName(char *path, int size, int stage) {
-    sprintf(path, "stg%04d/stg%04d_nrm.dat", stage, stage);
+void GetNormalSetFileName(char *path, int size, int stageNumber) {
+    sprintf(path, "stg%04d/stg%04d_nrm.dat", stageNumber, stageNumber);
 }
 
-void GetHardSetFileName(char *path, int size, int stage) {
-    sprintf(path, "stg%04d/stg%04d_hrd.dat", stage, stage);
+void GetHardSetFileName(char *path, int size, int stageNumber) {
+    sprintf(path, "stg%04d/stg%04d_hrd.dat", stageNumber, stageNumber);
 }
 
-void GetDs1SetFileName(char *path, int size, int stage) {
-    sprintf(path, "stg%04d/stg%04d_ds1.dat", stage, stage);
+void GetDs1SetFileName(char *path, int size, int stageNumber) {
+    sprintf(path, "stg%04d/stg%04d_ds1.dat", stageNumber, stageNumber);
 }
 
 } // extern "C"

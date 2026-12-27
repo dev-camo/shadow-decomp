@@ -78,11 +78,11 @@ static const Unk801A35ACEntry s_parts[2] = {{7, -1}, {8, 2000}};
 static const float s_radius = MetersToUnits(0.32f);
 static const float s_gravity = MetersToUnits(-32.0f);
 
-/* The group of the current stage (g_gameState.currentStage.stageId) for the effects above: 0 for
- * stages 300 and 301, 1 for 501 and 602, 2 for 612, 614 and 615, and -1 for the others (the
+/* The group of the current stage (g_gameState.currentStage.stageNumber) for the effects above: 0
+ * for stages 300 and 301, 1 for 501 and 602, 2 for 612, 614 and 615, and -1 for the others (the
  * meaning of the groups is unknown; name inferred). */
 static inline int GetStageGroup() {
-    switch (g_gameState.currentStage.stageId) {
+    switch (g_gameState.currentStage.stageNumber) {
     case 300:
     case 301:
         return 0;

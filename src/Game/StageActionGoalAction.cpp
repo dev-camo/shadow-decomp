@@ -115,7 +115,7 @@ void GoalAction::Update() {
             NpcManager::Instance()->Clear();
             CharacterResourceManagerSingleton::Instance()->UnloadAll();
             int eventId;
-            if (g_gameState.sequence.isHardMode || g_gameState.currentStage.stageId == 0x2BC) {
+            if (g_gameState.sequence.isHardMode || g_gameState.currentStage.stageNumber == 700) {
                 eventId = 0x3D4;
             } else if ((StageInfoTable::Instance()->FindRecord(-1)->flags &
                         StageInfo::FLAG_LAST_BOSS) != 0) {
@@ -241,7 +241,7 @@ void GoalAction::Update() {
             if (GetFadeState() == FadeManager::STATE_COVERED) {
                 EventMovieEntry entry;
                 if (EventMovieManager::Instance()->GetNext(&entry, EVENT_MOVIE_POST_STAGE, false) &&
-                    entry.movie.stageId == g_gameState.currentStage.stageId) {
+                    entry.movie.stageNumber == g_gameState.currentStage.stageNumber) {
                     m_state = 7;
                     m_timer = 0;
                 } else {
@@ -259,7 +259,7 @@ void GoalAction::Update() {
             FadeOut(FALSE, TRUE, 1.0f);
             EventMovieEntry entry;
             if (EventMovieManager::Instance()->GetNext(&entry, EVENT_MOVIE_POST_STAGE, false) &&
-                entry.movie.stageId == g_gameState.currentStage.stageId) {
+                entry.movie.stageNumber == g_gameState.currentStage.stageNumber) {
                 m_state = 7;
                 m_timer = 0;
             } else {

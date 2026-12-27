@@ -20,7 +20,7 @@ class Phase : public StageSequenceBase {
      * StageManager without null checks, so both allocations must succeed before polling this phase.
      * Note that StartSet() multiplies RandomFloat() by the eligible stage count and truncates to a
      * target index; if RandomFloat() rounds to 1.0f, the scan can reach chosen == 3 and write past
-     * available[3] (and read past g_stageSequenceArgs.m_battleThreeStageIds[3] when i == 0). */
+     * available[3] (and read past g_stageSequenceArgs.m_battleThreeStageNumbers[3] when i == 0). */
     Phase();
     virtual ~Phase();
     /* Updates m_impl's StageManager and returns true while that returns EndMode::Running. For

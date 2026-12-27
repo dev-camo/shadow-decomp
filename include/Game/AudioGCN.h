@@ -44,7 +44,7 @@ class AudioGCN : public IAudio {
     AudioGCN();
     virtual ~AudioGCN();
     virtual bool LoadBankFile(const char *path);
-    virtual bool LoadBank(int kind, int stage);
+    virtual bool LoadBank(int kind, int stageNumber);
     virtual bool ReleaseBank(int kind);
     virtual void PlayVoice(s8 bank, s8 song, u8 priority, s8 player, s8 channel, float range);
     virtual void fn_801F2668();

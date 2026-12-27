@@ -178,7 +178,7 @@ void CallMessageEnemyDeadByPlayer(const boost::shared_ptr<Player::Npc::Npc> &npc
         if (character == CHARACTER_MARIA) {
             switch (group) {
             case ENEMY_GROUP_GUN:
-                if (g_gameState.currentStage.stageId == 504) {
+                if (g_gameState.currentStage.stageNumber == 504) {
                     index += 3;
                 }
                 break;

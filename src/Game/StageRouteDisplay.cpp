@@ -22,7 +22,7 @@ using Chao::CSD::CScene;
 using Chao::CSD::RCPtr;
 using SonicteamUSA::System::Fade::FadeManager;
 
-StageRouteDisplay::StageRouteDisplay(s32 stageId)
+StageRouteDisplay::StageRouteDisplay(s32 stageNumber)
     : StageBase::Base(StageBase::Kind::RouteDisplay), m_project(0) {
     //! @bug The constructor leaves m_elapsedTime uninitialized (no +0x14 store in USA (GUPE8P)
     //! 0x80352448, Japan (GUPJ8P) 0x80352A24, or PAL (GUPP8P) 0x80353250), and Update reads
@@ -31,11 +31,11 @@ StageRouteDisplay::StageRouteDisplay(s32 stageId)
 #ifndef SHADOW_MATCHING
     m_elapsedTime = 0.0f;
 #endif
-    if (stageId >= 700) {
+    if (stageNumber >= 700) {
         return;
     }
-    stageId = (stageId % 100) / 10;
-    if (stageId != 0) {
+    stageNumber = (stageNumber % 100) / 10;
+    if (stageNumber != 0) {
         return;
     }
 
@@ -97,14 +97,14 @@ StageRouteDisplay::StageRouteDisplay(s32 stageId)
     }
 
     int i = 0;
-    s32 curStageId;
-    s32 prevStageId = 0;
+    s32 curStageNumber;
+    s32 prevStageNumber = 0;
     UnkObject_800BB74C *save = UnkObject_800BB74C::Instance();
     while (i <= save->field_0x0.field_0x30.progress.field_0x0) {
         s32 recIdx = save->field_0x0.field_0x30.progress.field_0x4[i];
-        curStageId = StageInfoTable::Instance()->GetRecord(recIdx)->stageId;
+        curStageNumber = StageInfoTable::Instance()->GetRecord(recIdx)->stageNumber;
         scene = m_project->GetScene("Pics");
-        std::sprintf(name, "pic%04d", curStageId);
+        std::sprintf(name, "pic%04d", curStageNumber);
         node = scene->GetNode(name);
         if (!node) {
             i++;
@@ -118,13 +118,13 @@ StageRouteDisplay::StageRouteDisplay(s32 stageId)
         }
         if (i != 0) {
             scene = m_project->GetScene("Arrows");
-            std::sprintf(name, "line%03d-%03d", prevStageId, curStageId);
+            std::sprintf(name, "line%03d-%03d", prevStageNumber, curStageNumber);
             node = scene->GetNode(name);
             if (node != NULL) {
                 node->SetHidden(0);
             }
         }
-        prevStageId = curStageId;
+        prevStageNumber = curStageNumber;
         i++;
     }
 

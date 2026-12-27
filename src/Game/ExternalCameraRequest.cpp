@@ -76,7 +76,7 @@ void UnkFollowerManager_80099954::fn_801CE9F4(
     }
 }
 
-void UnkFollowerManager_80099954::InitStage(int stageId) {
+void UnkFollowerManager_80099954::InitStage(int stageNumber) {
     Task *parent = UnkTaskGroup_801D0A78::Instance()->field_0x0;
     if (StageInfoTable::Instance()->FindRecord(-1)->flags & StageInfo::FLAG_TWO_PLAYER) {
         m_count = 2;
@@ -85,7 +85,7 @@ void UnkFollowerManager_80099954::InitStage(int stageId) {
         m_count = 1;
     }
     if (m_setData == 0) {
-        m_setData = new SetCameraDataManager(stageId);
+        m_setData = new SetCameraDataManager(stageNumber);
         m_setData->RequestFileLoad();
     }
     for (int i = 0; i < m_count; ++i) {

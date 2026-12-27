@@ -100,7 +100,7 @@ void RestartAction::Update() {
             CLIGHT::Instance()->ClearNumPlayer();
             PlayerManager::Instance()->ShowPlayers();
             const StageInfo *record =
-                StageInfoTable::Instance()->FindRecord(g_gameState.currentStage.stageId);
+                StageInfoTable::Instance()->FindRecord(g_gameState.currentStage.stageNumber);
             if (record != 0 && record->startOver != 0) {
                 record->startOver();
             }

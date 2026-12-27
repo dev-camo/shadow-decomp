@@ -655,7 +655,7 @@ void Phase::phaseImpl::ShowClearedRoutes() {
     char name[16];
     int record;
     for (record = 5; record < 0x1B; record++) {
-        sprintf(name, "%04d", StageInfoTable::Instance()->GetRecord(record)->stageId);
+        sprintf(name, "%04d", StageInfoTable::Instance()->GetRecord(record)->stageNumber);
         node = m_tours.GetTour(s_sceneNames[2])->fn_8003CBEC()->GetNode(name);
         for (int corner = 0; corner < 4; corner++) {
             node->SetColor(corner, s_stageColor);
@@ -733,7 +733,7 @@ void Phase::phaseImpl::ShowClearedRoutes() {
         if (save->field_0x0.field_0x30.field_0x78[record].field_0x4[MISSION_DARK].field_0x0 ||
             save->field_0x0.field_0x30.field_0x78[record].field_0x4[MISSION_NORMAL].field_0x0 ||
             save->field_0x0.field_0x30.field_0x78[record].field_0x4[MISSION_HERO].field_0x0) {
-            sprintf(name, "%04d", StageInfoTable::Instance()->GetRecord(record)->stageId);
+            sprintf(name, "%04d", StageInfoTable::Instance()->GetRecord(record)->stageNumber);
             node = m_tours.GetTour(s_sceneNames[2])->fn_8003CBEC()->GetNode(name);
             for (int corner = 0; corner < 4; corner++) {
                 node->SetColor(corner, s_clearedStageColor);
@@ -772,7 +772,7 @@ void Phase::phaseImpl::ShowContinueRoute() {
     while (index <= save->field_0x0.field_0x30.progress.field_0x0) {
         number = save->field_0x0.field_0x30.progress.field_0x4[index];
         char name[8];
-        sprintf(name, "%04d", StageInfoTable::Instance()->GetRecord(number)->stageId);
+        sprintf(name, "%04d", StageInfoTable::Instance()->GetRecord(number)->stageNumber);
         node = m_tours.GetTour(s_sceneNames[2])->fn_8003CBEC()->GetNode(name);
         if (node != NULL) {
             node->SetPattern(1);

@@ -273,7 +273,7 @@ void Fan::CopyFromOwner(SetAdapter *owner) {
         m_charInfo->m_rotation.x = 90.0f * (g_pi / 180.0f);
     }
 
-    if (m_params.type == 1 && g_gameState.currentStage.stageId == 0x1F5) {
+    if (m_params.type == 1 && g_gameState.currentStage.stageNumber == 501) {
         m_state.Set(4);
     }
 }

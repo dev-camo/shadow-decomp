@@ -107,7 +107,7 @@ void ContinueAction::Update() {
 #endif
             CLIGHT::Instance()->ClearNumPlayer();
             const StageInfo *record =
-                StageInfoTable::Instance()->FindRecord(g_gameState.currentStage.stageId);
+                StageInfoTable::Instance()->FindRecord(g_gameState.currentStage.stageNumber);
             if (record != 0 && record->resume != 0) {
                 record->resume();
             }

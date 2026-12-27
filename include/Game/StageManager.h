@@ -47,7 +47,7 @@ class StageManager : public StageBase::Base {
      * (SLUS-21261, 0x2FBC80). */
     enum State { STATE_INITIALIZE, STATE_START_LOADING, STATE_RUN, STATE_FINALIZE };
 
-    StageManager(s32 stageId, bool isEventOnly);
+    StageManager(s32 stageNumber, bool isEventOnly);
     virtual ~StageManager();
     virtual StageBase::EndMode::Id Update();
     /* Sets the end mode to EndMode::Exit, disables the pause menu and requests an early exit (USA

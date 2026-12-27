@@ -62,7 +62,7 @@ Phase::Impl::Impl() : m_saveTask(0) {
     m_stage = boost::shared_ptr<StageBase::Base>(new StageManager(
         StageInfoTable::Instance()
             ->GetRecord(s_hardModeStages[save->field_0x0.field_0x30.progress.field_0x6C])
-            ->stageId,
+            ->stageNumber,
         false));
     m_state = 0;
 }
@@ -104,7 +104,7 @@ void Phase::Impl::UpdatePlaying() {
             m_stage = boost::shared_ptr<StageBase::Base>(new StageManager(
                 StageInfoTable::Instance()
                     ->GetRecord(s_hardModeStages[save->field_0x0.field_0x30.progress.field_0x6C])
-                    ->stageId,
+                    ->stageNumber,
                 false));
         } else {
             m_stage.reset();

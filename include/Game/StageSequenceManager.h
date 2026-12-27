@@ -7,12 +7,12 @@
 #include <dolphin/types.h>
 #include "layout_check.h"
 
-/* 0x8-byte cutscene/stage entry queued by StageSequence::PlayFlashback (names inferred).
- * When stageId == 0, PlayFlashback plays movie "E%04d.sfd" for eventId via StageMovie; otherwise
- * it launches StageManager(stageId, false). */
+/* 0x8-byte cutscene/stage entry queued by StageSequence::PlayFlashback (names inferred). When
+ * stageNumber == 0, PlayFlashback plays movie "E%04d.sfd" for eventId via StageMovie; otherwise it
+ * launches StageManager(stageNumber, false). */
 struct FlashbackEntry {
-    /* 0x0 */ s32 eventId; /* name inferred */
-    /* 0x4 */ s32 stageId; /* name inferred */
+    /* 0x0 */ s32 eventId;     /* name inferred */
+    /* 0x4 */ s32 stageNumber; /* name inferred */
 };
 CHECK_SIZEOF(FlashbackEntry, 0x8);
 
@@ -36,17 +36,17 @@ struct FlashbackQueue {
 CHECK_SIZEOF(FlashbackQueue, 0x204);
 
 /* The arguments of the stage sequences: the menus set them when they choose a sequence with
- * StageSequence::Manager::SetNextMode (struct, variable, enum, and member names inferred). That
- * the object belongs to Game/StageSequenceManager.cpp is inferred: its .bss lies between that of
+ * StageSequence::Manager::SetNextMode (struct, variable, enum, and member names inferred). That the
+ * object belongs to Game/StageSequenceManager.cpp is inferred: its .bss lies between that of
  * Game/DebugMissionClearCollision.cpp and Game/UnkRasterCache_802E0514.cpp, and in the PS2 release
  * (SLUS-21261) it is at 0x9F87F0, between the variables of Game/BirdBase.cpp (0x9F87E0) and of
  * Game/StageMovie.cpp (0x9F8A18).
  *
- * The members stand in the order of StageSequence::Manager::Mode: PlayOnce reads m_onceStageId,
- * PlayStory reads m_storyStart, PlayEvent reads m_eventStageId, Play2POnce reads
- * m_battleOnceStageId, Play2PThree reads m_battleThreeStageIds[0..2], field_0x1C is the slot of
- * MODE_MOVIE_TEST, PlayHard switches on m_hardStart, and PlayFlashback uses m_flashbackQueue
- * (0x24) and route index m_flashbackRouteId. */
+ * The members stand in the order of StageSequence::Manager::Mode: PlayOnce reads m_onceStageNumber,
+ * PlayStory reads m_storyStart, PlayEvent reads m_eventStageNumber, Play2POnce reads
+ * m_battleOnceStageNumber, Play2PThree reads m_battleThreeStageNumbers[0..2], field_0x1C is the
+ * slot of MODE_MOVIE_TEST, PlayHard switches on m_hardStart, and PlayFlashback uses
+ * m_flashbackQueue (0x24) and route index m_flashbackRouteId. */
 struct StageSequenceArgs {
     /* Story-mode start selection read by StageSequence::PlayStory (names inferred). In the PS2
      * release (SLUS-21261, record at 0x9F87F0), this member at +0x04 is a single byte (stored with
@@ -63,16 +63,16 @@ struct StageSequenceArgs {
     /* Matching workaround: an inferred inline member (name inferred). The battle menu's getter in
      * the argument stays a call (USA (GUPE8P) 0x802C0FC0), as the compiler leaves it when the whole
      * statement is one inline call. Revisit when a release with a copy turns up. */
-    void SetBattleOnceStageId(s32 value) {
-        m_battleOnceStageId = value;
+    void SetBattleOnceStageNumber(s32 value) {
+        m_battleOnceStageNumber = value;
     }
 
-    /* 0x000 */ s32 m_onceStageId;
+    /* 0x000 */ s32 m_onceStageNumber;
     /* 0x004 */ StoryStart m_storyStart;
     /* Read by StageSequence::PlayEvent; nothing in this image writes it. */
-    /* 0x008 */ s32 m_eventStageId;
-    /* 0x00C */ s32 m_battleOnceStageId;
-    /* 0x010 */ s32 m_battleThreeStageIds[3];
+    /* 0x008 */ s32 m_eventStageNumber;
+    /* 0x00C */ s32 m_battleOnceStageNumber;
+    /* 0x010 */ s32 m_battleThreeStageNumbers[3];
     /* Slot of MODE_MOVIE_TEST (one byte at 0x9F880C in the PS2 release); unread. */
     /* 0x01C */ s32 field_0x1C;
     /* 0x020 */ HardStart m_hardStart;

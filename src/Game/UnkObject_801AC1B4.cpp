@@ -48,9 +48,9 @@ bool SavedataAnalyzer::StoryCheck::fn_801ABDB8() {
                     value.field_0x8 = 0;
 #endif
                     const StageInfo *stage = StageInfoTable::Instance()->GetRecord(i);
-                    value.field_0x0 = stage->stageId;
+                    value.field_0x0 = stage->stageNumber;
                     int next = stage->missions[j].nextStage;
-                    value.field_0x4 = StageInfoTable::Instance()->GetRecord(next)->stageId;
+                    value.field_0x4 = StageInfoTable::Instance()->GetRecord(next)->stageNumber;
                     value.field_0x8 |= 1;
 
                     std::sprintf(s_lineBuf, "line%3d-%3d", value.field_0x0, value.field_0x4);
@@ -76,8 +76,9 @@ bool SavedataAnalyzer::StoryCheck::fn_801ABDB8() {
          * (lwz/ori/stw); initialize to 0 in portable builds. */
         value.field_0x8 = 0;
 #endif
-        value.field_0x0 = StageInfoTable::Instance()->GetRecord(route->field_0x4[i])->stageId;
-        value.field_0x4 = StageInfoTable::Instance()->GetRecord(route->field_0x4[i + 1])->stageId;
+        value.field_0x0 = StageInfoTable::Instance()->GetRecord(route->field_0x4[i])->stageNumber;
+        value.field_0x4 =
+            StageInfoTable::Instance()->GetRecord(route->field_0x4[i + 1])->stageNumber;
         value.field_0x8 |= 2;
 
         std::sprintf(s_lineBuf, "line%3d-%3d", value.field_0x0, value.field_0x4);

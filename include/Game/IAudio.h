@@ -37,8 +37,8 @@ class IAudio {
     virtual void fn_801D6090() {}
     virtual bool LoadBankFile(const char *path) = 0;
     /* AudioManager::SetStageSE calls it for kinds BANK_COMMON through BANK_STAGE with the stage's
-     * ID, LoadCommonSE with BANK_SYSTEM and 0. */
-    virtual bool LoadBank(int kind, int stage) = 0;
+     * number, LoadCommonSE with BANK_SYSTEM and 0. */
+    virtual bool LoadBank(int kind, int stageNumber) = 0;
     /* AudioManager::EndStageSE calls it for kinds BANK_COMMON through BANK_STAGE, ReleaseCommonSE
      * with BANK_SYSTEM. */
     virtual bool ReleaseBank(int kind) = 0;

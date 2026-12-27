@@ -64,7 +64,7 @@ class AudioManager : public Sonicteam::System::Singleton<AudioManager> {
     void DestroyADXTask();
     /* Stops all sound effects and loads those of a stage, unless stageIndex is -1. The music stops
      * too unless keepBgm is set. */
-    void SetStageSE(int stageIndex, int stageId, bool keepBgm);
+    void SetStageSE(int stageIndex, int stageNumber, bool keepBgm);
     /* Stops all sound effects and frees those of the stage. The music stops too unless keepBgm is
      * set. */
     void EndStageSE(bool keepBgm);

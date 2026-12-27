@@ -42,7 +42,7 @@ struct StageInfo {
     };
 
     /* The number of the stage, as in the names of its files: 100 for "stg0100". */
-    /* 0x00 */ s32 stageId;
+    /* 0x00 */ s32 stageNumber;
     /* The name of the stage's section in the parameter file (TGameDefaultParam::ParseLine). */
     /* 0x04 */ const char *name;
     /* 0x08 */ u32 flags;
@@ -123,12 +123,12 @@ class StageInfoTable : public Sonicteam::System::Singleton<StageInfoTable> {
     const StageInfo *GetRecord(int index) {
         return &s_records[index];
     }
-    /* The record of the stage with the number stageId, or null when there is none; -1 stands for
-     * the current stage, g_gameState.currentStage.stageId (0x80176C3C). */
-    const StageInfo *FindRecord(int stageId);
-    /* The index (0 to 0x3A) of the record of the stage with the number stageId, or -1 when there is
-     * none (0x80176C04). */
-    int FindIndex(int stageId);
+    /* The record of the stage with the number stageNumber, or null when there is none; -1 stands
+     * for the current stage, g_gameState.currentStage.stageNumber (0x80176C3C). */
+    const StageInfo *FindRecord(int stageNumber);
+    /* The index (0 to 0x3A) of the record of the stage with the number stageNumber, or -1 when
+     * there is none (0x80176C04). */
+    int FindIndex(int stageNumber);
     /* The missionId of the record at index for missionType, a MissionType; neither is checked
      * (0x80176BE4). */
     s32 GetMissionId(int index, int missionType);

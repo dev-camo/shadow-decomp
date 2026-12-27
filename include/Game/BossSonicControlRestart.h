@@ -97,7 +97,7 @@ CHECK_SIZEOF(WorkState, 0xC);
 struct BossSonicWork {
     /* Stores npc at 0x10 (BossSonic passes itself) and a new object at 0x3C, null when the
      * allocation fails; the destructor deletes it (USA 0x8033A6B8). At 0x2C it stores a table
-     * chosen by g_gameState.currentStage.stageId: g_diablonStage611Params for 611,
+     * chosen by g_gameState.currentStage.stageNumber: g_diablonStage611Params for 611,
      * g_diablonStage613Params for 613, g_diablonDefaultParams otherwise. */
     explicit BossSonicWork(const boost::weak_ptr<Npc> &npc);
     ~BossSonicWork();

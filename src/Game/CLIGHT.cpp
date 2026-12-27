@@ -208,11 +208,11 @@ CLIGHT::~CLIGHT() {
     }
 }
 
-bool CLIGHT::LoadStageLights(int stage) {
+bool CLIGHT::LoadStageLights(int stageNumber) {
     char path[32];
 
     /* Unchecked: the 32 bytes hold the path for a stage number of up to seven characters. */
-    sprintf(path, "stg%04d/stg%04d_light.bin", stage, stage);
+    sprintf(path, "stg%04d/stg%04d_light.bin", stageNumber, stageNumber);
     if (LoadLightData(NULL, path)) {
         /* LoadLightData has filled m_regTable itself, so this copies nothing. */
         AssignData(NULL);

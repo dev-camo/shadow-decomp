@@ -17,8 +17,8 @@ extern "C" {
 /* The hooks of the two records (behaviour from their bodies). GadgetStageDataStart's first hook
  * empties the resource request list g_resourceRequests (ClearResourceRequests); its second hook is
  * empty. GadgetStageDataEnd's first hook formats "stg%04d/stg%04d_gdt.one" with
- * g_gameState.currentStage.stageId for both numbers and, when the file manager's m_exists returns
- * true for that path, passes a ResourceOneFileReq for it with g_resourceRequests (or a null
+ * g_gameState.currentStage.stageNumber for both numbers and, when the file manager's m_exists
+ * returns true for that path, passes a ResourceOneFileReq for it with g_resourceRequests (or a null
  * resource when the allocation fails) to ResourceManager::Register with RESOURCE_STAGE_GADGET. It
  * then formats "stg%04d/stg%04d_fx.one" the same way and, when that path passes the same test,
  * stores the launcher Effect::PJS::Launcher::Create creates for it as the launch info that

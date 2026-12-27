@@ -117,7 +117,7 @@ Super::Impl::Impl(const boost::shared_ptr<PlayerBase> &player) : m_player(player
         m_player->m_motion->SetAlpha(0.0f);
     }
     m_player->m_status.Set(PlayerStatus::Super);
-    if (g_gameState.currentStage.stageId == 710) {
+    if (g_gameState.currentStage.stageNumber == 710) {
         m_player->m_status.Set(PlayerStatus::SuperFlight);
     }
     m_player->SetUnlimitedBullet(true);

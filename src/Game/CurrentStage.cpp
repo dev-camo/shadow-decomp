@@ -40,8 +40,8 @@ bool CurrentStage::SetStopped(bool set) {
 }
 
 bool CurrentStage::SetStage(int number) {
-    stageId = number;
-    stageIndex = StageInfoTable::Instance()->FindIndex(stageId);
+    stageNumber = number;
+    stageIndex = StageInfoTable::Instance()->FindIndex(stageNumber);
 
     const StageInfo *stage = StageInfoTable::Instance()->GetRecord(stageIndex);
 
@@ -64,7 +64,7 @@ bool CurrentStage::SetStage(int number) {
 }
 
 void CurrentStage::Reset() {
-    stageId = -1;
+    stageNumber = -1;
     stageIndex = -1;
     SetStopped(false);
 }

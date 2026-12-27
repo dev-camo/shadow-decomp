@@ -40,25 +40,25 @@ static const GroundEffect s_defaultEffects[16] = {
     {-1, -1, -1, -1},
 };
 
-/* The effect entry 14 takes in a stage (struct name inferred; the stage word is
- * g_gameState.currentStage.stageId). */
+/* The effect that entry 14 takes in the stage with the number stageNumber (struct and member names
+ * inferred). */
 struct StageCollisionEffect {
-    /* 0x00 */ s32 stage;
+    /* 0x00 */ s32 stageNumber;
     /* 0x04 */ GroundEffect effect;
 };
 CHECK_SIZEOF(StageCollisionEffect, 0x14);
 
 static StageCollisionEffect s_stageEffects[11] = {
-    {0x12D, {0x25D, -1, -1, 0x7012}},
-    {0x190, {0x268, 0x262, -1, 0x7012}},
-    {0x191, {0x247, 0x24D, -1, 0x7012}},
-    {0x192, {0x68, 0x61, -1, 0x7012}},
-    {0x194, {0x2B, 0x2F, -1, 0x7012}},
-    {0x1F7, {0x244, -1, -1, 0x7012}},
-    {0x1F8, {0x24C, 0x251, -1, 0x7012}},
-    {0x259, {-1, -1, 0x241, 0x7012}},
-    {0x25A, {-1, -1, 0x144, 0x7012}},
-    {0x322, {-1, -1, 0x242, 0x7012}},
+    {301, {0x25D, -1, -1, 0x7012}},
+    {400, {0x268, 0x262, -1, 0x7012}},
+    {401, {0x247, 0x24D, -1, 0x7012}},
+    {402, {0x68, 0x61, -1, 0x7012}},
+    {404, {0x2B, 0x2F, -1, 0x7012}},
+    {503, {0x244, -1, -1, 0x7012}},
+    {504, {0x24C, 0x251, -1, 0x7012}},
+    {601, {-1, -1, 0x241, 0x7012}},
+    {602, {-1, -1, 0x144, 0x7012}},
+    {802, {-1, -1, 0x242, 0x7012}},
     {-1, {-1, -1, -1, -1}},
 };
 
@@ -255,18 +255,18 @@ bool CollisionEffect::IsActive() {
 
 /* Sets entry 14 of both effect tables to the entry of the current stage in s_stageEffects (name
  * inferred; the empty signature is inferred, as for ResetStageCollisionEffect: neither reads an
- * argument register). The original searches 59 entries while the table has 11, the last with stage
- * -1, so a stage that is not in the table reads past it (USA (GUPE8P) 0x80344438). Portable builds
- * search the table's own entries. */
+ * argument register). The original searches 59 entries while the table has 11, the last with the
+ * number -1, so for a stage that is not in the table it reads past the end (USA (GUPE8P)
+ * 0x80344438). Portable builds search the table's own entries. */
 void SetStageCollisionEffect() {
 #ifdef SHADOW_MATCHING
     const int count = 59;
 #else
     const int count = sizeof(s_stageEffects) / sizeof(s_stageEffects[0]);
 #endif
-    int stage = g_gameState.currentStage.stageId;
+    int stageNumber = g_gameState.currentStage.stageNumber;
     for (int i = 0; i < count; i++) {
-        if (stage == s_stageEffects[i].stage) {
+        if (stageNumber == s_stageEffects[i].stageNumber) {
             s_effects[14] = s_stageEffects[i].effect;
             SetPlayerGroundEffect(14, s_effects[14].stepEffect, s_effects[14].footmarkEffect,
                                   s_effects[14].contactEffect, s_effects[14].stepSound);
