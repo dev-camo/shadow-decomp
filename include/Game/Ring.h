@@ -130,9 +130,9 @@ class Ring : public Gadget {
      * in the next update. */
     virtual void UpdateBody(float dt);
     /* Reads the owner again. When m_params.num differs from m_count and is > 0, makes the rings
-     * anew and places them; when it equals the count, places the existing rings again (if there
-     * are any); a num <= 0 that differs keeps the old rings. Then runs CollectTouchedRings,
-     * UpdatePositions and fn_80112A04. */
+     * anew and places them; when it equals the count, places the existing rings again (if there are
+     * any); a num <= 0 that differs keeps the old rings. Then runs CollectTouchedRings,
+     * UpdatePositions and DrawDebug. */
     virtual void ResetFromOwner(SetAdapter *owner);
 
     /* Creates the gadget under task root 11 (name inferred). */
@@ -161,8 +161,8 @@ class Ring : public Gadget {
     void CollectTouchedRings();
     /* Moves each ring's target and probe to the ring's position (name inferred). */
     void UpdatePositions();
-    /* Calls UnkSlot26 on the probe of each ring that has one (purpose unknown). */
-    void fn_80112A04();
+    /* Calls the probe's DrawDebug for each ring that has a probe (name inferred). */
+    void DrawDebug();
     /* Clears (ClearTargetFlags) or sets (SetTargetFlags) bit 0 of the flag word of the target of
      * each ring that is there and has a target (names inferred). */
     void ClearTargetFlags();

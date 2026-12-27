@@ -61,32 +61,33 @@ class CommandCollision : public Gadget {
   public:
     /* Requires owner != 0 (passed directly to SetAdapter::GetParams and ReadOwner) and that
      * WorldSingleton::Instance() returns a live probe world. The creation calls
-     * CreateGadgetCharInfo (m_charInfo), fn_800C7C34 (box probe) and fn_8015B8C4 (m_handle, with
-     * non-null m_handle->m_probe) must all succeed because the constructor and ReadOwner
-     * dereference them without null checks. The collision callback installed on m_handle binds raw
-     * this, so it must only run while this CommandCollision instance is alive. arg2 is forwarded to
-     * fn_800C7C34 when creating the box probe (the E_P_COLI gadget passes 8, E_B_COLI and
-     * BK_TANK_COLI pass 7; meaning unknown). */
+     * CreateGadgetCharInfo (m_charInfo), fn_800C7C34 (box probe) and CreateGadgetCharCollision
+     * (m_charCollision, with non-null m_charCollision->m_probe) must all succeed because the
+     * constructor and ReadOwner dereference them without null checks. The collision callback
+     * installed on m_charCollision binds raw this, so it must only run while this CommandCollision
+     * instance is alive. arg2 is forwarded to fn_800C7C34 when creating the box probe (the E_P_COLI
+     * gadget passes 8, E_B_COLI and BK_TANK_COLI pass 7; meaning unknown). */
     CommandCollision(Task *parent, SetAdapter *owner, int arg2);
     virtual ~CommandCollision();
     virtual void UpdateBody(float dt);  /* 0x802601EC */
     virtual void fn_800CBC1C(float dt); /* 0x802601C0 */
-    /* Requires owner != 0 (forwarded to ReadOwner). If m_handle is non-null, requires
-     * m_handle->m_probe != 0 before resizing the box probe and refreshing the handle target. */
+    /* Requires owner != 0 (forwarded to ReadOwner). If m_charCollision is non-null, requires
+     * m_charCollision->m_probe != 0 before resizing the box probe and calling m_charCollision's
+     * DrawDebug. */
     virtual void ResetFromOwner(SetAdapter *owner); /* 0x8026015C */
 
     /* Copies position, rotation, m_params and m_comId from owner, resets m_state to 0 and clears
      * m_flags (name inferred). Requires owner != 0 and m_charInfo != 0. */
     void ReadOwner(SetAdapter *owner);
-    /* Probe collision callback installed on m_handle (name inferred). Constructs a stack-local
-     * Args pointing to args, m_params and m_flags and passes it to m_callback while m_callback is
-     * non-empty and bit 0 of m_flags is clear. Borrowed pointers in Args remain valid only for
-     * the duration of the callback call. */
+    /* Probe collision callback installed on m_charCollision (name inferred). Constructs a
+     * stack-local Args pointing to args, m_params and m_flags and passes it to m_callback while
+     * m_callback is non-empty and bit 0 of m_flags is clear. Borrowed pointers in Args remain valid
+     * only for the duration of the callback call. */
     void OnColliDetect(ColliDetectArgs &args);
 
     /* 0x30 */ CallbackSlot<void, Args &> m_callback;
     /* 0x3C */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
-    /* 0x44 */ boost::shared_ptr<GadgetCharCollision> m_handle; /* of the box probe */
+    /* 0x44 */ boost::shared_ptr<GadgetCharCollision> m_charCollision; /* of the box probe */
     /* 0x4C */ Params m_params;
     /* 0x64 */ s32 m_state;
     /* The callback receives its address; the gadget files' callbacks set bit 0. */

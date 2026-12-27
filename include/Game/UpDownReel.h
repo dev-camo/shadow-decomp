@@ -46,9 +46,9 @@ CHECK_SIZEOF(UpDownReelParams, 0x10);
  *   degrees.
  * - Command id 12 sets RIDE_RELEASED and STATE_WAITING and stops the sound. The next update that
  *   finds both RIDE_RIDDEN and RIDE_RELEASED set calls Launch unless RIDE_NO_LAUNCH (command id 15)
- *   is set, then clears RIDE_RIDDEN and RIDE_RELEASED, forgets the rider and suspends the probe for
- *   1.0 (when there is a handle). Launch acts only while the rider still exists, and a RideCommand
- *   accepted before that update clears RIDE_RELEASED again.
+ *   is set, then clears RIDE_RIDDEN and RIDE_RELEASED, forgets the rider and disables the callbacks
+ *   of m_charCollision for 1 second (when it is not null). Launch acts only while the rider still
+ *   exists, and a RideCommand accepted before that update clears RIDE_RELEASED again.
  * Method and member names marked "(name inferred)" or described here are not original, and the
  * parameters' pointer, reference and const spellings are inferred. */
 class UpDownReel : public Gadget {
@@ -67,8 +67,8 @@ class UpDownReel : public Gadget {
      * length to "length", the state to STATE_WAITING, clears the ride flags and zeroes the handle's
      * rotation (name inferred). */
     void ReadOwner(SetAdapter *owner);
-    /* Places each model that exists; when part 1 exists, also the probe (when there is a handle),
-     * the line and the hang position (name inferred). */
+    /* Places each model that exists; when part 1 exists, also the probe (when m_charCollision is
+     * not null), the line and the hang position (name inferred). */
     void UpdateModelMatrix();
     /* When the rider still exists, sends it a ClrVelocityCommand, a SetVelocityCommand with the
      * launch velocity ((0, 0, 1) turned by "angle" about x and by the reel's yaw, times "power")
@@ -117,7 +117,7 @@ class UpDownReel : public Gadget {
     /* 0x44 */ UpDownReelParams m_params;
     /* 0x54 */ s32 m_state;
     /* 0x58 */ float m_ropeLength;
-    /* 0x5C */ boost::shared_ptr<GadgetCharCollision> m_handle;
+    /* 0x5C */ boost::shared_ptr<GadgetCharCollision> m_charCollision;
     /* The line across the handle, from (10, -14, 0) to (-10, -14, 0) in the handle's space. */
     /* 0x64 */ boost::shared_ptr<Sonicteam::System::Geometry::Line> m_line;
     /* The middle of m_line: the position in the TouchHangCommands. */

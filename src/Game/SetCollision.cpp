@@ -1,9 +1,9 @@
 /* The SetCollision gadget (behaviour in the class comment). File name inferred from the class.
  * Definitions are in reverse address order (deferred inlining emits functions last-defined first).
  *
- * The callbacks it hands to the handle target are boost::function objects built with
- * boost::bind(&SetCollision::method, this, _1); their manager, invoker and copy functions come
- * from the boost headers. */
+ * The callbacks it hands to m_charCollision are boost::function objects built with
+ * boost::bind(&SetCollision::method, this, _1); their manager, invoker and copy functions come from
+ * the boost headers. */
 /* The RTTI data of TNumEdit.h comes before that of CharaColliBaseCharInfo.h at the start of the
  * unit's .data, .sdata and .rodata, so TNumEdit.h is included before CharaColliBaseCharInfo.h.
  * Matching workaround: the headers' stand-in inline functions (see TNumEdit.h) emit that RTTI
@@ -39,16 +39,16 @@ SetCollision::SetCollision(Task *parent, SetAdapter *owner) : Gadget(parent, own
     CreateCollision();
     CopyFromOwner(owner);
 
-    if (m_params.appear == 1 && m_handle.get() != 0) {
-        m_handle->m_probe->UnkSlot2(-1);
+    if (m_params.appear == 1 && m_charCollision.get() != 0) {
+        m_charCollision->m_probe->UnkSlot2(-1);
     }
 }
 
 SetCollision::~SetCollision() {}
 
 void SetCollision::UpdateBody(float dt) {
-    if (m_handle.get() != 0) {
-        fn_8015BE9C(m_handle.get(), dt);
+    if (m_charCollision.get() != 0) {
+        m_charCollision->Update(dt);
     }
 
     switch (m_state) {
@@ -62,8 +62,8 @@ void SetCollision::UpdateBody(float dt) {
     case 1:
         if (SwitchManager::Instance()->GetState(m_params.id) == 1) {
             m_state = 2;
-            if (m_handle.get() != 0) {
-                m_handle->m_probe->UnkSlot1(-1);
+            if (m_charCollision.get() != 0) {
+                m_charCollision->m_probe->UnkSlot1(-1);
             }
         }
         break;
@@ -80,8 +80,8 @@ void SetCollision::UpdateBody(float dt) {
 }
 
 void SetCollision::fn_800CBC1C(float) {
-    if (m_handle.get() != 0) {
-        fn_8015BE64(m_handle.get());
+    if (m_charCollision.get() != 0) {
+        m_charCollision->DrawDebug();
     }
 }
 
@@ -92,12 +92,12 @@ void SetCollision::ResetFromOwner(SetAdapter *owner) {
     CopyFromOwner(owner);
 
     if (form != m_params.form || kind != m_params.kind) {
-        m_handle.reset();
+        m_charCollision.reset();
         CreateCollision();
     }
 
-    if (m_handle.get() != 0) {
-        m_handle->m_probe->SetSize(m_params.x, -2, m_params.y, m_params.z);
+    if (m_charCollision.get() != 0) {
+        m_charCollision->m_probe->SetSize(m_params.x, -2, m_params.y, m_params.z);
     }
 }
 
@@ -181,28 +181,28 @@ void SetCollision::CreateCollision() {
         m_charInfo->SetId(charInfoId);
     }
 
-    m_handle = fn_8015B8C4(probe);
+    m_charCollision = CreateGadgetCharCollision(probe);
 
     switch (m_params.kind) {
     case 1:
-        m_handle->field_0x0 = GadgetColliDetectCallback(
+        m_charCollision->m_collisionCallback = GadgetColliDetectCallback(
             boost::bind(&SetCollision::OnCollisionNotAvailable, this, _1));
         break;
     case 2:
-        m_handle->field_0x0 =
+        m_charCollision->m_collisionCallback =
             GadgetColliDetectCallback(boost::bind(&SetCollision::OnCollisionStart, this, _1));
         break;
     case 11:
-        m_handle->field_0x0 =
+        m_charCollision->m_collisionCallback =
             GadgetColliDetectCallback(boost::bind(&SetCollision::OnCollisionGoal, this, _1));
         break;
     case 12:
-        m_handle->field_0x0 =
+        m_charCollision->m_collisionCallback =
             GadgetColliDetectCallback(boost::bind(&SetCollision::OnCollisionOff, this, _1));
         break;
     }
 
-    m_handle->m_probe->SetSize(m_params.x, -2, m_params.y, m_params.z);
+    m_charCollision->m_probe->SetSize(m_params.x, -2, m_params.y, m_params.z);
 }
 
 void SetCollision::CopyFromOwner(SetAdapter *owner) {

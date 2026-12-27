@@ -87,7 +87,7 @@ void EggLastMechFeverRing::Update(float dt) {
             ColliDetectArgs args;
 
             args.m_hits = hits;
-            args.field_0x4 = 0;
+            args.m_model = 0;
 
             if (IsTouched(args)) {
                 AudioManager::Instance()->PlayRing();

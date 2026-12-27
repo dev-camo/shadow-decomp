@@ -76,8 +76,9 @@ FireRing::FireRing(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
         boost::shared_ptr<CharaColliBase> probe = WorldSingleton::Instance()->fn_800C7A84(
             m_charInfo, 3.0f, 18.0f, 0x80000, 10, 0, offset, rotation, ROTATE_ORDER_YXZ);
 
-        m_handleA = fn_8015B8C4(probe);
-        m_handleA->field_0x0 = GadgetColliDetectCallback(boost::bind(&FireRing::OnHitA, this, _1));
+        m_charCollisionA = CreateGadgetCharCollision(probe);
+        m_charCollisionA->m_collisionCallback =
+            GadgetColliDetectCallback(boost::bind(&FireRing::OnHitA, this, _1));
     }
 
     {
@@ -86,8 +87,9 @@ FireRing::FireRing(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
         boost::shared_ptr<CharaColliBase> probe = WorldSingleton::Instance()->fn_800C7A84(
             m_charInfo, 3.0f, 18.0f, 0x80000, 10, 0, offset, rotation, ROTATE_ORDER_YXZ);
 
-        m_handleB = fn_8015B8C4(probe);
-        m_handleB->field_0x0 = GadgetColliDetectCallback(boost::bind(&FireRing::OnHitB, this, _1));
+        m_charCollisionB = CreateGadgetCharCollision(probe);
+        m_charCollisionB->m_collisionCallback =
+            GadgetColliDetectCallback(boost::bind(&FireRing::OnHitB, this, _1));
     }
 
     UpdateModelMatrix();
@@ -100,8 +102,8 @@ void FireRing::UpdateBody(float dt) {
         m_model->Update(dt);
     }
 
-    fn_8015BE9C(m_handleA.get(), dt);
-    fn_8015BE9C(m_handleB.get(), dt);
+    m_charCollisionA->Update(dt);
+    m_charCollisionB->Update(dt);
     AudioManager::Instance()->Play(0x7444, &m_charInfo->m_position, this,
                                    SE_OPTION_POSITION | SE_OPTION_RENEW, 0, 2);
 
@@ -144,8 +146,8 @@ void FireRing::UpdateBody(float dt) {
 
         m_timer = 0.5f;
         m_state = 3;
-        m_handleA->SetFlags(2);
-        m_handleB->SetFlags(2);
+        m_charCollisionA->DisableCollisionCallbacks();
+        m_charCollisionB->DisableCollisionCallbacks();
         m_model->StartBlink(-1.0f);
 
         if (m_target.get() != 0) {
@@ -169,8 +171,8 @@ void FireRing::ResetFromOwner(SetAdapter *owner) {
 
     if (m_model.get() != 0) {
         m_model->DrawDebug();
-        fn_8015BE64(m_handleA.get());
-        fn_8015BE64(m_handleB.get());
+        m_charCollisionA->DrawDebug();
+        m_charCollisionB->DrawDebug();
     }
 }
 

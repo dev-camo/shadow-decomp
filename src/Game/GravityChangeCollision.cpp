@@ -111,7 +111,7 @@ void GravityChangeCollision::ResetFromOwner(SetAdapter *owner) {
     CopyFromOwner(owner);
     if (m_probe.get() != 0) {
         m_probe->SetSize(m_params.sizeX, -2, m_params.sizeY, m_params.sizeZ);
-        m_probe->UnkSlot26();
+        m_probe->DrawDebug();
     }
 
     /* Draws a debug line from the character info's position to the point 50 times the gravity

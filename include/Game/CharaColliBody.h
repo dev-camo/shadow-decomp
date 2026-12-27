@@ -61,7 +61,7 @@ class CharaColliBody : public CharaColliBaseCharInfo {
     virtual Range::RangeBase *UnkSlot25(const UnkSphere_80021C04 *sphere, Vector3 *motion,
                                         UnkProbeHitPart_8001E9E8 *info, UnkProbePredicate predicate,
                                         std::intptr_t context);
-    virtual void UnkSlot26();
+    virtual void DrawDebug();
     virtual void UnkSlot27();
     virtual void UnkSlot29();
     virtual bool UnkSlot30(CharaColliBase *other, Range::RangeBase **range,

@@ -91,7 +91,7 @@ class ElecPanel : public Gadget {
     /* 0x30 */ s32 m_type; /* copy of m_params.type */
     /* 0x34 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
     /* 0x3C */ GadgetModelInfo *m_model;
-    /* 0x40 */ boost::shared_ptr<GadgetCharCollision> m_collision;
+    /* 0x40 */ boost::shared_ptr<GadgetCharCollision> m_charCollision;
     /* 0x48 */ ElecPanelParams m_params;
     /* A move panel's state: 1 set up the move (ReadOwner sets it), 0 wait for the com id,
      * 2 move, 3 arrived. */

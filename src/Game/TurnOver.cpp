@@ -57,8 +57,8 @@ TurnOverTask::TurnOverTask(Task *parent, SetAdapter *owner, ResourceKey modelKey
                                     m_modelIndex);
     CreateProbe();
 
-    if (m_handle.get() != 0) {
-        m_handle->m_probe->UnkSlot2(-1);
+    if (m_charCollision.get() != 0) {
+        m_charCollision->m_probe->UnkSlot2(-1);
     }
 
     m_lineTarget = fn_801E29D8(boost::weak_ptr<CharInfo>(m_charInfo), 0x40);
@@ -96,8 +96,8 @@ void TurnOverTask::UpdateBody(float dt) {
         m_target->fn_8016761C(dt);
     }
 
-    if (m_handle.get() != 0) {
-        fn_8015BE9C(m_handle.get(), dt);
+    if (m_charCollision.get() != 0) {
+        m_charCollision->Update(dt);
     }
 
     switch (m_state) {
@@ -141,8 +141,8 @@ void TurnOverTask::UpdateBody(float dt) {
         if (m_motion.expired()) {
             m_state = STATE_WAITING;
 
-            if (m_handle.get() != 0) {
-                m_handle->m_probe->UnkSlot2(-1);
+            if (m_charCollision.get() != 0) {
+                m_charCollision->m_probe->UnkSlot2(-1);
             }
 
             fn_80169AEC(8, 2.0f, &m_charInfo->m_position);
@@ -152,8 +152,8 @@ void TurnOverTask::UpdateBody(float dt) {
             if (stMtnControlWorkFlag(motion.get(), 0, 3, ST_MTN_FLAG_CTRL_READ) != 0) {
                 m_state = STATE_WAITING;
 
-                if (m_handle.get() != 0) {
-                    m_handle->m_probe->UnkSlot2(-1);
+                if (m_charCollision.get() != 0) {
+                    m_charCollision->m_probe->UnkSlot2(-1);
                 }
             }
 
@@ -252,8 +252,8 @@ void TurnOverTask::ResetFromOwner(SetAdapter *owner) {
     m_model->UpdateMotion();
     m_model->DrawDebug();
 
-    if (m_handle.get() != 0) {
-        fn_8015BE64(m_handle.get());
+    if (m_charCollision.get() != 0) {
+        m_charCollision->DrawDebug();
     }
 }
 
@@ -332,8 +332,8 @@ void TurnOverTask::OnCommand(CharCommand &command) {
                 m_target->Play(2);
             }
 
-            if (m_handle.get() != 0) {
-                m_handle->m_probe->UnkSlot1(-1);
+            if (m_charCollision.get() != 0) {
+                m_charCollision->m_probe->UnkSlot1(-1);
             }
         }
         break;
@@ -395,13 +395,13 @@ void TurnOverTask::CreateProbe() {
                     AttackCallback(boost::bind(&TurnOverTask::fn_80125F18, this, _1)));
             }
 
-            m_handle = fn_8015B8C4(probe);
+            m_charCollision = CreateGadgetCharCollision(probe);
         }
     }
 }
 
 void TurnOverTask::ReleaseProbe() {
-    m_handle.reset();
+    m_charCollision.reset();
 }
 
 void TurnOverTask::PlaySound(int sound) {

@@ -156,7 +156,7 @@ void ArkLaser::ResetFromOwner(SetAdapter *owner) {
     UpdateModelMatrix();
     m_probe->SetSize(s_radius, -2, 0.0f, 0.5f * m_params.length);
     m_model->UpdateMotion();
-    m_probe->UnkSlot26();
+    m_probe->DrawDebug();
 }
 
 void ArkLaser::CopyFromOwner(SetAdapter *owner) {

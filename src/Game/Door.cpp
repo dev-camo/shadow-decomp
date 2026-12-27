@@ -182,7 +182,7 @@ void SetDoor::ResetFromOwner(SetAdapter *owner) {
 
         m_probe->UnkSlot17(&center, -2);
         m_probe->SetSize(m_params.width, -2, m_params.height, m_params.depth);
-        m_probe->UnkSlot26();
+        m_probe->DrawDebug();
     }
 }
 

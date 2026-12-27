@@ -53,8 +53,8 @@ class SetDefenseWall : public Gadget {
     void UpdateModelMatrix();
     /* The attack object's callback (name inferred). */
     void OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
-    /* Creates the box probe from the probe position, rotation and sizes, and binds OnCollision
-     * to its handle (name inferred). */
+    /* Creates the box probe from the probe position, rotation and sizes, and wraps it in
+     * m_charCollision with OnCollision as its collision callback (name inferred). */
     void SetupProbe();
     /* Starts the crash effect (fn_8015D93C) with the clump of the crash part, at the wall's
      * position plus the part's (name inferred). */
@@ -72,7 +72,7 @@ class SetDefenseWall : public Gadget {
 
     /* 0x30 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
     /* 0x38 */ boost::shared_ptr<GadgetModelInfo> m_model;
-    /* 0x40 */ boost::shared_ptr<GadgetCharCollision> m_handle;
+    /* 0x40 */ boost::shared_ptr<GadgetCharCollision> m_charCollision;
     /* 0x48 */ SetDefenseWallParams m_params;
     /* 0 after reading the owner, 1 waiting for the probe, 2 lowering, 3 lowered, 4 broken (the
      * next update shows the crash effect), 5 finished (inferred). */

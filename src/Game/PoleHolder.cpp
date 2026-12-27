@@ -454,7 +454,7 @@ void StonePole::ResetFromOwner(SetAdapter *owner) {
     m_model->DrawDebug();
 
     if (m_collision.get() != 0) {
-        m_collision->UnkSlot26();
+        m_collision->DrawDebug();
     }
 
     UnkSlot4();

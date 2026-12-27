@@ -29,11 +29,11 @@ MonsterControl::MonsterControl(Task *parent, SetAdapter *owner) : Gadget(parent,
     boost::shared_ptr<CharaColliBase> probe = WorldSingleton::Instance()->fn_800C7D04(
         m_position, lengths, m_rotation, ROTATE_ORDER_XYZ, 0x100, 10, 0, lbl_805EE698, g_zeroVector,
         g_zeroRotation, ROTATE_ORDER_XYZ);
-    m_handle = fn_8015B8C4(probe);
+    m_charCollision = CreateGadgetCharCollision(probe);
 
-    m_handle->field_0x0 =
+    m_charCollision->m_collisionCallback =
         GadgetColliDetectCallback(boost::bind(&MonsterControl::OnCollision, this, _1));
-    m_handle->ClearFlags(2);
+    m_charCollision->EnableCollisionCallbacks();
 }
 
 MonsterControl::~MonsterControl() {}
@@ -47,8 +47,8 @@ void MonsterControl::Create(SetAdapter *owner) {
 }
 
 void MonsterControl::UpdateBody(float dt) {
-    if (m_handle.get() != 0) {
-        fn_8015BE9C(m_handle.get(), dt);
+    if (m_charCollision.get() != 0) {
+        m_charCollision->Update(dt);
     }
 }
 
@@ -56,8 +56,8 @@ void MonsterControl::ResetFromOwner(SetAdapter *owner) {
     ReadOwner(owner);
     UpdateProbe();
 
-    if (m_handle.get() != 0) {
-        fn_8015BE64(m_handle.get());
+    if (m_charCollision.get() != 0) {
+        m_charCollision->DrawDebug();
     }
 }
 
@@ -71,10 +71,10 @@ void MonsterControl::ReadOwner(SetAdapter *owner) {
 }
 
 void MonsterControl::UpdateProbe() {
-    if (m_handle.get() != 0) {
-        m_handle->m_probe->SetPosition(m_position);
-        m_handle->m_probe->SetRotation(m_rotation);
-        m_handle->m_probe->SetSize(m_params.xLength, -2, m_params.yLength, m_params.zLength);
+    if (m_charCollision.get() != 0) {
+        m_charCollision->m_probe->SetPosition(m_position);
+        m_charCollision->m_probe->SetRotation(m_rotation);
+        m_charCollision->m_probe->SetSize(m_params.xLength, -2, m_params.yLength, m_params.zLength);
     }
 }
 
@@ -94,8 +94,8 @@ void MonsterControl::OnCollision(ColliDetectArgs &args) {
 }
 
 void MonsterControl::DisableCollision() {
-    if (m_handle.get() != 0) {
-        m_handle->SetFlags(2);
+    if (m_charCollision.get() != 0) {
+        m_charCollision->DisableCollisionCallbacks();
     }
 }
 

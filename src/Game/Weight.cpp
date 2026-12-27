@@ -116,9 +116,9 @@ Weight::Weight(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
         Vector3 pressSize = s_pressSize;
         boost::shared_ptr<CharaColliBase> probe = WorldSingleton::Instance()->fn_800C7C34(
             m_charInfo, pressSize, 4, 7, 0, g_zeroVector, g_zeroRotation, ROTATE_ORDER_XYZ);
-        m_pressHandle = fn_8015B8C4(probe);
+        m_pressCollision = CreateGadgetCharCollision(probe);
 
-        m_pressHandle->field_0x0 =
+        m_pressCollision->m_collisionCallback =
             GadgetColliDetectCallback(boost::bind(&Weight::OnPressCollision, this, _1));
     }
 
@@ -127,9 +127,9 @@ Weight::Weight(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
         boost::shared_ptr<CharaColliBase> probe = WorldSingleton::Instance()->fn_800C7D04(
             m_charInfo->m_position, triggerSize, m_charInfo->m_rotation, ROTATE_ORDER_ZXY, 0x40000,
             7, 0, lbl_805EE698, g_zeroVector, g_zeroRotation, ROTATE_ORDER_XYZ);
-        m_triggerHandle = fn_8015B8C4(probe);
+        m_triggerCollision = CreateGadgetCharCollision(probe);
 
-        m_triggerHandle->field_0x0 =
+        m_triggerCollision->m_collisionCallback =
             GadgetColliDetectCallback(boost::bind(&Weight::OnTriggerCollision, this, _1));
     }
 
@@ -178,8 +178,8 @@ void Weight::UpdateBody(float dt) {
         m_timer -= dt;
         if (m_timer <= 0.0f) {
             m_state = STATE_RISE;
-            if (m_pressHandle.get() != 0) {
-                m_pressHandle->m_probe->UnkSlot2(-1);
+            if (m_pressCollision.get() != 0) {
+                m_pressCollision->m_probe->UnkSlot2(-1);
             }
         }
         break;
@@ -202,8 +202,8 @@ void Weight::UpdateBody(float dt) {
                 m_state = STATE_TOP_WAIT_SWITCH;
             }
 
-            if (m_pressHandle.get() != 0) {
-                m_pressHandle->m_probe->UnkSlot1(-1);
+            if (m_pressCollision.get() != 0) {
+                m_pressCollision->m_probe->UnkSlot1(-1);
             }
         }
         break;
@@ -243,11 +243,11 @@ void Weight::UpdateBody(float dt) {
     if (m_model.get() != 0) {
         m_model->Update(dt);
     }
-    if (m_pressHandle.get() != 0) {
-        fn_8015BE9C(m_pressHandle.get(), dt);
+    if (m_pressCollision.get() != 0) {
+        m_pressCollision->Update(dt);
     }
-    if (m_triggerHandle.get() != 0) {
-        fn_8015BE9C(m_triggerHandle.get(), dt);
+    if (m_triggerCollision.get() != 0) {
+        m_triggerCollision->Update(dt);
     }
 }
 
@@ -260,11 +260,11 @@ void Weight::ResetFromOwner(SetAdapter *owner) {
         m_model->UpdateMotion();
         m_model->DrawDebug();
     }
-    if (m_pressHandle.get() != 0) {
-        fn_8015BE64(m_pressHandle.get());
+    if (m_pressCollision.get() != 0) {
+        m_pressCollision->DrawDebug();
     }
-    if (m_triggerHandle.get() != 0) {
-        fn_8015BE64(m_triggerHandle.get());
+    if (m_triggerCollision.get() != 0) {
+        m_triggerCollision->DrawDebug();
     }
 }
 
@@ -301,7 +301,7 @@ void Weight::UpdateModelMatrix() {
         m_model->SetMatrix(&matrix);
     }
 
-    if (m_triggerHandle.get() != 0) {
+    if (m_triggerCollision.get() != 0) {
         Vector3 position;
         UnkRotation3 rotation;
 
@@ -310,8 +310,8 @@ void Weight::UpdateModelMatrix() {
             m_owner->GetRotation(&rotation);
         }
 
-        m_triggerHandle->m_probe->SetPosition(position);
-        m_triggerHandle->m_probe->SetRotation(rotation);
+        m_triggerCollision->m_probe->SetPosition(position);
+        m_triggerCollision->m_probe->SetRotation(rotation);
     }
 }
 
@@ -328,23 +328,23 @@ void Weight::ApplyScale() {
         m_model->SetCollisionOffset(0, &offset, -2);
     }
 
-    if (m_pressHandle.get() != 0) {
+    if (m_pressCollision.get() != 0) {
         Vector3 size = s_pressSize;
         size.x *= m_params.scaleX;
         size.z *= m_params.scaleZ;
-        m_pressHandle->m_probe->SetSize(size.x, -2, size.y, size.z);
+        m_pressCollision->m_probe->SetSize(size.x, -2, size.y, size.z);
     }
 
-    if (m_triggerHandle.get() != 0) {
+    if (m_triggerCollision.get() != 0) {
         Vector3 size = s_triggerSize;
         size.x *= m_params.scaleX;
         size.y = 0.5f * m_params.height;
         size.z *= m_params.scaleZ;
-        m_triggerHandle->m_probe->SetSize(size.x, -2, size.y, size.z);
+        m_triggerCollision->m_probe->SetSize(size.x, -2, size.y, size.z);
 
         Vector3 offset(0.0f, size.y, 0.0f);
 
-        m_triggerHandle->m_probe->UnkSlot17(&offset, -2);
+        m_triggerCollision->m_probe->UnkSlot17(&offset, -2);
     }
 }
 

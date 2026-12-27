@@ -54,7 +54,7 @@ CHECK_SIZEOF(UnkState_800F9570, 0x20);
 class ContainerBehavior {
   public:
     /* Copies *position to the state's position, keeps model in m_model, builds m_blockCheck for the
-     * position and wraps a new box probe at the state's position and rotation in field_0x14
+     * position and wraps a new box probe at the state's position and rotation in m_charCollision
      * (0x800F9354; the parameter types are inferred: the BOMB gadget and the five container gadgets
      * pass their character info's position and a copy of their model pointer that they destroy
      * after the call). */
@@ -81,14 +81,14 @@ class ContainerBehavior {
      * Otherwise adds field_0x18 to the state's position.y. While field_0x40 is set, it then calls
      * ProbeGround for the segment from 5 above to 100 below the new position (ProbeGround makes the
      * query only while m_model locks, and returns 0 otherwise); for a result of 1 or 2 it raises y
-     * to field_0x1C when y is below it, and for 2 it first sets bit 0 of m_flags when
-     * y - field_0x1C < 5 (which also holds when y is below field_0x1C, before that raise) and
+     * to field_0x1C when y is below it, and for 2 it first sets bit 0 of m_flags when y -
+     * field_0x1C < 5 (which also holds when y is below field_0x1C, before that raise) and
      * afterwards clears field_0x40. While field_0x40 is clear, it raises y to field_0x1C when y is
      * below it and, if bit 0 of m_flags is clear, sets it and requests sound 0x1003 at the
-     * position. Then, when field_0x14 is set, it moves that probe to the position and rotation,
-     * passes it half the height above field_0x1C as its y size when that is greater than 0, and
-     * passes (0, -half that height, 0) to its UnkSlot17. Each of these comparisons is false for a
-     * NaN (0x800F9000; it takes no dt). */
+     * position. Then, when m_charCollision is set, it moves that probe to the position and
+     * rotation, passes it half the height above field_0x1C as its y size when that is greater than
+     * 0, and passes (0, -half that height, 0) to its UnkSlot17. Each of these comparisons is false
+     * for a NaN (0x800F9000; it takes no dt). */
     void Update();
     /* Asks fn_80021E24 (with 3 and 8) for the hit along the segment from start to end, skipping the
      * collision object that the model's GetCollision(0) returns (name inferred; the int return and
@@ -102,7 +102,7 @@ class ContainerBehavior {
     /* Built for the position by the constructor (CreateBlockCheck may leave it empty); Update does
      * nothing while it is set and IsCheckLoading is true for it. */
     /* 0x0C */ boost::shared_ptr<TBlockManage::forBlockCheck> m_blockCheck;
-    /* 0x14 */ boost::shared_ptr<GadgetCharCollision> field_0x14;
+    /* 0x14 */ boost::shared_ptr<GadgetCharCollision> m_charCollision;
     /* 0x1C */ UnkState_800F9570 m_state;
     /* 0x3C */ u32 m_flags; /* cleared by the constructor and Reset; Update sets bit 0 */
     /* While set (by the constructor and Reset), each Update that does not return early calls

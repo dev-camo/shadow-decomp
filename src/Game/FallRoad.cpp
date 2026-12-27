@@ -136,7 +136,7 @@ void FallRoad::ResetFromOwner(SetAdapter *owner) {
         m_model->UpdateMotion();
     }
     if (m_probe.get() != 0) {
-        m_probe->UnkSlot26();
+        m_probe->DrawDebug();
     }
 }
 

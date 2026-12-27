@@ -307,8 +307,8 @@ HealingBlast::HealingBlast(Task *parent, const boost::weak_ptr<CharInfo> &owner,
     boost::shared_ptr<CharaColliBase> probe = WorldSingleton::Instance()->fn_800C7EA8(
         m_charInfo->m_position, radius, 0x40000, 3, 0, lbl_805EE698, g_zeroVector);
 
-    m_handle = fn_8015B8C4(probe);
-    m_handle->field_0x0 =
+    m_charCollision = CreateGadgetCharCollision(probe);
+    m_charCollision->m_collisionCallback =
         GadgetColliDetectCallback(boost::bind(&HealingBlast::OnCollision, this, _1));
 
     Vector3 up(0.0f, 1.0f, 0.0f);
@@ -344,8 +344,8 @@ void HealingBlast::Update(float dt) {
         break;
     }
 
-    if (m_handle.get() != 0) {
-        fn_8015BE9C(m_handle.get(), dt);
+    if (m_charCollision.get() != 0) {
+        m_charCollision->Update(dt);
     }
 }
 
@@ -355,7 +355,7 @@ void HealingBlast::OnCollision(ColliDetectArgs &args) {
     context.m_owner = m_owner;
     context.m_amount = m_amount;
     ForEachRecoverableHit(args, SendRecover, &context);
-    m_handle->SetFlags(2);
+    m_charCollision->DisableCollisionCallbacks();
 }
 
 } // namespace HealingUnit

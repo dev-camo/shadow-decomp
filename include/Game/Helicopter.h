@@ -53,7 +53,7 @@ CHECK_SIZEOF(HelicopterParams, 0x18);
  *   the character the bar hit; while STATE_RIDDEN is set, every update sends the rider a
  *   TouchHangCommand again. Command 12, or a rider that no longer exists, ends the ride
  *   (ReleaseRider). ReadOwner clears STATE_RIDDEN without calling ReleaseRider, which stops these
- *   sends but keeps the rider and the handle targets' flag bits.
+ *   sends but keeps the rider and leaves the callbacks of the bars' collisions disabled.
  * - Attacks lower its health from 10 (OnAttack); once destroyed, the next update shows the break
  *   effect, ends the ride and finishes the gadget.
  * Method, member and constant names are inferred, and so are the parameters' pointer, reference and
@@ -81,9 +81,9 @@ class Helicopter : public Gadget {
      * SetupMotion, EnableMotionLoop, EnableMotionYMove, RequestMotion and EnableCollisionSetting,
      * and, when the attack object that the model's CreateAttack(0) returns still exists, installs
      * OnAttack as that object's callback (fn_80096B64 with 1). Then it creates the two bar probes,
-     * each with a handle target whose callback is OnCollisionBarA or OnCollisionBarB, places
-     * everything, hands a GadgetParticle::GadgetParticleCtrl to the model's parts and starts sound
-     * 0x713B at the position. */
+     * wrapped in m_barCollisionA and m_barCollisionB with OnCollisionBarA and OnCollisionBarB as
+     * their collision callbacks, places everything, hands a GadgetParticle::GadgetParticleCtrl to
+     * the model's parts and starts sound 0x713B at the position. */
     Helicopter(Task *parent, SetAdapter *owner);
     /* Stops the sound before the members are destroyed. */
     virtual ~Helicopter();
@@ -99,7 +99,7 @@ class Helicopter : public Gadget {
      * not move), stores the movement divided by dt as the character info's velocity (the zero
      * vector when IsNearZero reports dt as 0) and tilts (UpdateTilt). Then, with STATE_RIDDEN set,
      * sends the rider a TouchHangCommand while it still exists and ends the ride otherwise; places
-     * everything and updates the model, both handle targets and the
+     * everything and updates the model, m_barCollisionA, m_barCollisionB and the
      * GadgetParticle::GadgetParticleCtrl (when there is one). */
     virtual void UpdateBody(float dt);
     /* Rereads the owner and places everything, calls the model's UpdateMotion and DrawDebug and
@@ -153,7 +153,8 @@ class Helicopter : public Gadget {
      * fails; the send happens either way. rider is passed by value: the callers copy it into a
      * temporary. */
     void SendTouchHang(boost::shared_ptr<CharInfo> rider);
-    /* The handle targets' callbacks: OnCollision for bar A or bar B. */
+    /* The collision callbacks of m_barCollisionA and m_barCollisionB: OnCollision for bar A or bar
+     * B. */
     void OnCollisionBarA(ColliDetectArgs &args);
     void OnCollisionBarB(ColliDetectArgs &args);
     /* Does nothing without a hit list. Otherwise takes the character info that fn_800C4568 finds
@@ -164,11 +165,12 @@ class Helicopter : public Gadget {
      * TouchHangCommand, sets STATE_TOUCHED and stops. */
     void OnCollision(ColliDetectArgs &args, bool barA);
     /* The character info's command handler. Command 11 (a RideCommand), only while STATE_TOUCHED is
-     * set: clears it, makes the command's rider the rider, sets bit 1 of both handle targets' flags
-     * and sets STATE_RIDDEN. Command 12: ReleaseRider. Marks every command as received. */
+     * set: clears it, makes the command's rider the rider, disables the callbacks of both bars'
+     * collisions and sets STATE_RIDDEN. Command 12: ReleaseRider. Marks every command as
+     * received. */
     void OnCommand(CharCommand &command);
-    /* Clears STATE_RIDDEN and STATE_TOUCHED, clears bit 1 of both handle targets' flags,
-     * suspends both probes for 1 second and resets the rider. */
+    /* Clears STATE_RIDDEN and STATE_TOUCHED, enables the callbacks of both bars' collisions again,
+     * but only after 1 second (DisableCollisionCallbacks with a time), and resets the rider. */
     void ReleaseRider();
     /* The attack callback. Reports 5 unless the attack object still exists with bit 1 (0x2) of its
      * word at 0x40 clear: then it reports 1 and, unless STATE_DESTROYED is already set, subtracts
@@ -182,8 +184,8 @@ class Helicopter : public Gadget {
     /* 0x30 */ HelicopterParams m_params;
     /* 0x48 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
     /* 0x50 */ boost::shared_ptr<GadgetModelInfo> m_model;
-    /* 0x58 */ boost::shared_ptr<GadgetCharCollision> m_barHandleA;
-    /* 0x60 */ boost::shared_ptr<GadgetCharCollision> m_barHandleB;
+    /* 0x58 */ boost::shared_ptr<GadgetCharCollision> m_barCollisionA;
+    /* 0x60 */ boost::shared_ptr<GadgetCharCollision> m_barCollisionB;
     /* 0x68 */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> m_effectTarget;
     /* 0x70 */ AudioLoopHandle m_sound;                /* sound 0x713B */
     /* 0x8C */ boost::shared_ptr<Target> m_target;     /* at the position */

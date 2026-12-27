@@ -203,7 +203,7 @@ void Ring::ResetFromOwner(SetAdapter *owner) {
 
     CollectTouchedRings();
     UpdatePositions();
-    fn_80112A04();
+    DrawDebug();
 }
 
 void Ring::ReadOwner(SetAdapter *owner) {
@@ -404,7 +404,7 @@ void Ring::CollectTouchedRings() {
 
             if (hits != 0 && hits->Size() > 0) {
                 args.m_hits = hits;
-                args.field_0x4 = 0;
+                args.m_model = 0;
 
                 bool ghost = false;
                 if (m_rings[i].m_flags.Test(2)) {
@@ -439,10 +439,10 @@ void Ring::UpdatePositions() {
     }
 }
 
-void Ring::fn_80112A04() {
+void Ring::DrawDebug() {
     for (int i = 0; i < m_count; i++) {
         if (m_rings[i].m_probe.get() != 0) {
-            m_rings[i].m_probe->UnkSlot26();
+            m_rings[i].m_probe->DrawDebug();
         }
     }
 }

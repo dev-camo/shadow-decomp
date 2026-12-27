@@ -17,11 +17,11 @@ namespace Fire {
 
 /* Fire::Fire (class name from RTTI; the gadget's descriptor is "FIRE"): a fire without a model. It
  * starts effect 0xA6 at the owner's position and keeps a sphere probe of radius 10 there, with a
- * handle target and an attack object, and a Target. While it waits (state 1), command id 0x14, a
- * call of the attack object's first callback or an attack whose attack object has one of the bits
- * 0x95 in its word at 0x40 moves it to state 2: on the next update it starts effect 0x29C at its
- * position and finishes. The first update after construction or a reset moves it from state 0
- * to waiting. Behaviour inferred; method names marked "(name inferred)" are not original. */
+ * GadgetCharCollision and an attack object, and a Target. While it waits (state 1), command id
+ * 0x14, a call of the attack object's first callback or an attack whose attack object has one of
+ * the bits 0x95 in its word at 0x40 moves it to state 2: on the next update it starts effect 0x29C
+ * at its position and finishes. The first update after construction or a reset moves it from state
+ * 0 to waiting. Behaviour inferred; method names marked "(name inferred)" are not original. */
 class Fire : public Gadget {
   public:
     Fire(Task *parent, SetAdapter *owner);
@@ -54,7 +54,7 @@ class Fire : public Gadget {
     static const char *s_name;
 
     /* 0x30 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
-    /* 0x38 */ boost::shared_ptr<GadgetCharCollision> m_handle; /* of the sphere probe */
+    /* 0x38 */ boost::shared_ptr<GadgetCharCollision> m_charCollision; /* of the sphere probe */
     /* 0x40 */ boost::shared_ptr<Target> m_target;
     /* 0x48 */ boost::weak_ptr<Effect::System::EffectElement> m_effect; /* effect 0xA6 */
     /* 0 after construction or a reset, 1 waiting, 2 finishing (inferred). */

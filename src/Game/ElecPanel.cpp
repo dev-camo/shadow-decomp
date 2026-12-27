@@ -76,12 +76,12 @@ ElecPanel::ElecPanel(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     boost::shared_ptr<CharaColliBase> probe = WorldSingleton::Instance()->fn_800C7C34(
         m_charInfo, size, 0x40000, 10, 0, Vector3(0.0f, -1.0f, 0.0f), g_zeroRotation,
         ROTATE_ORDER_XYZ);
-    m_collision = fn_8015B8C4(probe);
-    m_collision->field_0x0 =
+    m_charCollision = CreateGadgetCharCollision(probe);
+    m_charCollision->m_collisionCallback =
         GadgetColliDetectCallback(boost::bind(&ElecPanel::OnCollision, this, _1));
-    m_collision->field_0x18 =
+    m_charCollision->m_collisionEndCallback =
         GadgetColliDetectCallback(boost::bind(&ElecPanel::OnCollisionEnd, this, _1));
-    m_collision->ClearFlags(2);
+    m_charCollision->EnableCollisionCallbacks();
 
     UpdateModelMatrix();
     ElecPanelManagerSingleton::Instance()->RegisterPanel(this);
@@ -185,7 +185,7 @@ void ElecPanel::UpdateBody(float dt) {
         }
     }
 
-    fn_8015BE9C(m_collision.get(), dt);
+    m_charCollision->Update(dt);
 }
 
 void ElecPanel::ResetFromOwner(SetAdapter *owner) {

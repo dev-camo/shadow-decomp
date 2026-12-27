@@ -42,38 +42,38 @@ CHECK_SIZEOF(SetHintCollisionParams, 0x28);
  * reports true, and optionally a Target with the bits that "flag" selects. Behaviour inferred;
  * method names are inferred.
  *
- * Each update first runs the handle target (fn_8015BE9C), when there is one, which can call
- * OnCollision and so set state 3 before the same update's switch runs; then: state 0 becomes state
- * 2 for "appear" 0 and state 1 for any other value; in state 1, once the switch of m_comId is on
- * (SwitchManager), it becomes state 2, calls the probe's UnkSlot1(-1) when there is a handle target
- * and sets bit 0 of the Target's flags when there is a Target; in state 2 with "appear" 0 it
- * becomes state 3 once that switch is on; in state 3 it calls Gadget::Deactivate and sets Task flag
- * 0x01. Only with "appear" exactly 1 does the constructor call the probe's UnkSlot2(-1) when there
- * is a handle target and clear bit 0 of the Target's flags when there is a Target. */
+ * Each update first updates m_charCollision, when it is not null, which can call OnCollision and so
+ * set state 3 before the same update's switch runs; then: state 0 becomes state 2 for "appear" 0
+ * and state 1 for any other value; in state 1, once the switch of m_comId is on (SwitchManager), it
+ * becomes state 2, calls the probe's UnkSlot1(-1) when m_charCollision is not null and sets bit 0
+ * of the Target's flags when there is a Target; in state 2 with "appear" 0 it becomes state 3 once
+ * that switch is on; in state 3 it calls Gadget::Deactivate and sets Task flag 0x01. Only with
+ * "appear" exactly 1 does the constructor call the probe's UnkSlot2(-1) when m_charCollision is not
+ * null and clear bit 0 of the Target's flags when there is a Target. */
 class SetHintCollision : public Gadget {
   public:
     SetHintCollision(Task *parent, SetAdapter *owner);
     /* Releases the Target from the target manager (fn_801E7108) before the members go. */
     virtual ~SetHintCollision();
     virtual void UpdateBody(float dt);
-    /* Calls fn_8015BE64 on the handle target when there is one (purpose unknown). */
+    /* Calls m_charCollision's DrawDebug when m_charCollision is not null. */
     virtual void fn_800CBC1C(float);
     /* Copies the owner's settings (CopyFromOwner) and moves the existing Target to the character
-     * info's position; then creates the probe again when "form" changed and the Target when
-     * "flag" changed (a Target created here is not moved again on this path); then passes "X",
-     * -2, "Y" and "Z" to the probe's SetSize when there is a handle target. */
+     * info's position; then creates the probe again when "form" changed and the Target when "flag"
+     * changed (a Target created here is not moved again on this path); then passes "X", -2, "Y" and
+     * "Z" to the probe's SetSize when m_charCollision is not null. */
     virtual void ResetFromOwner(SetAdapter *owner);
 
     /* Creates the gadget under task root 11. */
     static void Create(SetAdapter *owner);
 
-    /* The handle target's callback, a one-shot message request: unless bit 1 of m_hintFlags is set,
-     * when a player touches the probe, or an NPC while bit 0 of m_hintFlags is set, it requests
-     * "Message Id" with "Brunch" through UnkManager_80109D64::EntryMessage, or with a negative
-     * "Brunch" with the branch that the mission manager's field_0x20 holds (0-2; for other values
-     * it requests nothing). UnkManager_80109D64::EntryMessage's result is ignored, so a request
-     * that fails (-1) still counts. Either way it then sets bit 1 of m_hintFlags and the state 3,
-     * which consumes the activation; CopyFromOwner clears bit 1 again. */
+    /* The collision callback of m_charCollision, a one-shot message request: unless bit 1 of
+     * m_hintFlags is set, when a player touches the probe, or an NPC while bit 0 of m_hintFlags is
+     * set, it requests "Message Id" with "Brunch" through UnkManager_80109D64::EntryMessage, or
+     * with a negative "Brunch" with the branch that the mission manager's field_0x20 holds (0-2;
+     * for other values it requests nothing). UnkManager_80109D64::EntryMessage's result is ignored,
+     * so a request that fails (-1) still counts. Either way it then sets bit 1 of m_hintFlags and
+     * the state 3, which consumes the activation; CopyFromOwner clears bit 1 again. */
     void OnCollision(ColliDetectArgs &args);
     /* Releases the Target and sets bit 0 of m_hintFlags; then creates a Target (fn_801E72DC) whose
      * flags have "H" as 0x200000 and "D" as 0x400000: 0x200000 for "flag" 0 and 4, 0x400000 for
@@ -90,18 +90,18 @@ class SetHintCollision : public Gadget {
      * OnCollision. */
     void CopyFromOwner(SetAdapter *owner);
     /* Creates the probe of the parameter "form" (flags 0x40100, 10 after them), sets the id of the
-     * character info to ID_NONE when there is one, wraps the probe in a new handle target, binds
-     * OnCollision to it and passes "X", -2, "Y" and "Z" to the probe's SetSize. Requires "form" in
-     * 0-2 (the descriptor's range; other values leave the probe empty) and a live handle and probe
-     * from fn_8015B8C4, which are used without checks. The callback holds this gadget as a raw
-     * pointer: the handle target must not call it after the gadget is destroyed (the gadget owns
-     * the handle through m_handle). */
+     * character info to ID_NONE when there is one, wraps the probe in a new GadgetCharCollision,
+     * binds OnCollision to it and passes "X", -2, "Y" and "Z" to the probe's SetSize. Requires
+     * "form" in 0-2 (the descriptor's range; other values leave the probe empty) and that both
+     * objects could be created, because they are used without checks. The callback holds this
+     * gadget as a raw pointer: m_charCollision, which the gadget owns, must not call it after the
+     * gadget is destroyed. */
     void CreateCollision();
 
     static const char *s_name;
 
     /* 0x30 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
-    /* 0x38 */ boost::shared_ptr<GadgetCharCollision> m_handle; /* of the probe */
+    /* 0x38 */ boost::shared_ptr<GadgetCharCollision> m_charCollision; /* of the probe */
     /* 0x40 */ boost::shared_ptr<Target> m_target;
     /* 0x48 */ SetHintCollisionParams m_params;
     /* 0 after construction, 1 waiting for m_comId, 2 active, 3 finishing (inferred). */

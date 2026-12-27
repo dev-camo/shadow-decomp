@@ -86,8 +86,8 @@ class BAGunShip : public Gadget {
      * object's owner, if it can be locked, is passed to AddScore with SCORE_DOOM_BA_GUN_SHIP, and
      * sound 0x7932 is passed to AudioManager::Play. */
     void OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
-    /* The collision callback of m_handle (name inferred): in state 2, the touch of a player sets
-     * m_timer to 1 and the state to 1 and starts the opening motion. */
+    /* The collision callback of m_charCollision (name inferred): in state 2, the touch of a player
+     * sets m_timer to 1 and the state to 1 and starts the opening motion. */
     void OnHit(ColliDetectArgs &args);
     /* When the DM0000GUNSHIPBRK.DFF clump is loaded, fills an effect parameter block for the
      * character info and that clump, with the y of the effect's rotation taken from the angles
@@ -108,7 +108,7 @@ class BAGunShip : public Gadget {
     /* 0x30 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
     /* 0x38 */ boost::shared_ptr<GadgetModelInfo> m_model;
     /* 0x40 */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> m_target;
-    /* 0x48 */ boost::shared_ptr<GadgetCharCollision> m_handle;
+    /* 0x48 */ boost::shared_ptr<GadgetCharCollision> m_charCollision;
     /* 0x50 */ boost::shared_ptr<Target> m_object;
     /* The state (names inferred from the code that sets them): 0 after construction or a reset, 1
      * opening (set by OnHit), 2 waiting for a hit on the probe, 3 open with the time limit

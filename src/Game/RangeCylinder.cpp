@@ -1087,7 +1087,7 @@ bool TestCylinder(const RangeBase *range, const RangeBase *other) {
 
 } // namespace
 
-void RangeCylinder::UnkSlot14() {}
+void RangeCylinder::DrawDebug() {}
 
 void RangeCylinder::UnkSlot6(const UnkRotation3 *rotation) {
     m_cylinder.m_rotation = *rotation;

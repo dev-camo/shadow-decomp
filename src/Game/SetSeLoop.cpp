@@ -168,7 +168,7 @@ void SetSeLoop::CreateCollision() {
 }
 
 void SetSeLoop::DrawRange() {
-    m_probe->UnkSlot26();
+    m_probe->DrawDebug();
 
     if (m_params.type == 0) {
         ColorARGB color = g_colorMagenta;

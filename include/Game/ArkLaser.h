@@ -56,7 +56,7 @@ class ArkLaser : public Gadget {
     virtual void UpdateBody(float dt);
     /* Reads the owner again (CopyFromOwner), sets state 6, places the model (UpdateModelMatrix),
      * calls the probe's SetSize(s_radius, -2, 0.0f, half the length), the model's UpdateMotion and
-     * the probe's UnkSlot26. */
+     * the probe's DrawDebug. */
     virtual void ResetFromOwner(SetAdapter *owner);
 
     /* Requests ARKLASER.BIN (name inferred). */

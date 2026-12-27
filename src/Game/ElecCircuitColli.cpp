@@ -5,7 +5,7 @@
  * File name inferred from the class. Method names marked "(name inferred)" are not original.
  * Definitions are in reverse address order (deferred inlining emits functions last-defined first).
  *
- * The callbacks it hands to the handle target are boost::function objects built with
+ * The callbacks it hands to m_charCollision are boost::function objects built with
  * boost::bind(&ElecCircuitColli::method, this, _1); their manager, invoker and copy functions come
  * from the boost headers. */
 /* The RTTI data of TNumEdit.h comes before that of CharaColliBaseCharInfo.h at the start of the
@@ -47,7 +47,7 @@ static void OnHitChar(boost::shared_ptr<CharInfo> hit, void *arg) {
 
     if (hit.get() != 0 && context != 0) {
         if (!IsPlayerInElectricCircuit(hit)) {
-            context->m_owner->m_handle->m_probe->UnkSlot20(0x202, -1);
+            context->m_owner->m_charCollision->m_probe->UnkSlot20(0x202, -1);
         }
     }
 }
@@ -59,21 +59,21 @@ ElecCircuitColli::ElecCircuitColli(Task *parent, SetAdapter *owner) : Gadget(par
 
     boost::shared_ptr<CharaColliBase> probe = WorldSingleton::Instance()->fn_800C7C34(
         m_charInfo, lbl_80585778, 0x40000, 10, 0, g_zeroVector, g_zeroRotation, ROTATE_ORDER_XYZ);
-    m_handle = fn_8015B8C4(probe);
+    m_charCollision = CreateGadgetCharCollision(probe);
 
-    m_handle->field_0x0 =
+    m_charCollision->m_collisionCallback =
         GadgetColliDetectCallback(boost::bind(&ElecCircuitColli::OnCollision, this, _1));
-    m_handle->field_0x18 =
+    m_charCollision->m_collisionEndCallback =
         GadgetColliDetectCallback(boost::bind(&ElecCircuitColli::OnCollisionEnd, this, _1));
 
-    m_handle->ClearFlags(2);
+    m_charCollision->EnableCollisionCallbacks();
     CopyFromOwner(m_owner);
 }
 
 ElecCircuitColli::~ElecCircuitColli() {}
 
 void ElecCircuitColli::UpdateBody(float dt) {
-    fn_8015BE9C(m_handle.get(), dt);
+    m_charCollision->Update(dt);
 }
 
 void ElecCircuitColli::ResetFromOwner(SetAdapter *owner) {
@@ -85,8 +85,8 @@ void ElecCircuitColli::fn_800CBC1C(float) {
 }
 
 void ElecCircuitColli::fn_8033BC78() {
-    if (m_handle.get() != 0) {
-        fn_8015BE64(m_handle.get());
+    if (m_charCollision.get() != 0) {
+        m_charCollision->DrawDebug();
     }
 }
 
@@ -104,7 +104,7 @@ void ElecCircuitColli::OnCollision(ColliDetectArgs &args) {
 }
 
 void ElecCircuitColli::OnCollisionEnd(ColliDetectArgs &args) {
-    m_handle->m_probe->UnkSlot20(0x40000, -1);
+    m_charCollision->m_probe->UnkSlot20(0x40000, -1);
 }
 
 void ElecCircuitColli::Initialize() {}

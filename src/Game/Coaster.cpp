@@ -137,7 +137,7 @@ class Coaster : public Gadget {
     /* 0x38 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
     /* 0x40 */ boost::shared_ptr<Target> m_object;
     /* 0x48 */ boost::shared_ptr<GadgetModelInfo> m_model;
-    /* 0x50 */ boost::shared_ptr<GadgetCharCollision> m_handle;
+    /* 0x50 */ boost::shared_ptr<GadgetCharCollision> m_charCollision;
     /* 0x58 */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> m_target;
     /* States 0 and 3 wait at the path's current position, which is an end of the path after a
      * ride: from state 0 the next ride goes forward and from state 3 it goes in reverse. When a
@@ -182,7 +182,8 @@ static const CoasterStage s_stages[5] = {
 const char *Coaster::s_name = "Coaster";
 
 /* Construction assumes a live owner and successful creation of the follower, character info,
- * command unit, model, handle and probe. The three callbacks must not outlive this object. */
+ * command unit, model, probe and GadgetCharCollision. The three callbacks must not outlive this
+ * object. */
 Coaster::Coaster(Task *parent, SetAdapter *owner)
     : Gadget(parent, owner), m_state(0), m_reversed(0) {
     m_name = s_name;
@@ -206,8 +207,8 @@ Coaster::Coaster(Task *parent, SetAdapter *owner)
         boost::shared_ptr<CharaColliBase> probe = WorldSingleton::Instance()->fn_800C7EA8(
             m_position, s_probeRadius, 0x100, 10, 0, lbl_805EE698, g_zeroVector);
 
-        m_handle = fn_8015B8C4(probe);
-        m_handle->field_0x0 =
+        m_charCollision = CreateGadgetCharCollision(probe);
+        m_charCollision->m_collisionCallback =
             GadgetColliDetectCallback(boost::bind(&Coaster::OnCollision, this, _1));
     }
     m_object = fn_801E7128(boost::weak_ptr<CharInfo>(m_charInfo), 0x2000);
@@ -340,8 +341,8 @@ void Coaster::UpdateBody(float dt) {
                 } else {
                     m_state = 0;
                 }
-                m_handle->ClearFlags(2);
-                m_handle->SuspendProbe(0.4f);
+                m_charCollision->EnableCollisionCallbacks();
+                m_charCollision->DisableCollisionCallbacks(0.4f);
                 if (s_stage->field_0x12) {
                     m_model->ReleaseAllMotions();
                 }
@@ -395,7 +396,7 @@ void Coaster::UpdateBody(float dt) {
             m_sound.Stop();
 
             if (!s_stage->field_0x14) {
-                m_handle->ClearFlags(2);
+                m_charCollision->EnableCollisionCallbacks();
                 if (s_stage->field_0x12) {
                     m_model->ReleaseAllMotions();
                 }
@@ -432,9 +433,9 @@ void Coaster::UpdateBody(float dt) {
     if (m_target.get() != 0) {
         m_target->fn_8016761C(dt);
     }
-    if (m_handle.get() != 0) {
-        fn_8015BE9C(m_handle.get(), dt);
-        m_handle->m_probe->SetPosition(m_position);
+    if (m_charCollision.get() != 0) {
+        m_charCollision->Update(dt);
+        m_charCollision->m_probe->SetPosition(m_position);
     }
 }
 
@@ -445,14 +446,14 @@ void Coaster::ResetFromOwner(SetAdapter *owner) {
     if (previous.pathNo != m_params.pathNo) {
         m_state = 0;
         SetupPath();
-        m_handle->ClearFlags(2);
+        m_charCollision->EnableCollisionCallbacks();
     }
     BuildMatrices();
     UpdateModelMatrix();
     m_model->UpdateMotion();
     m_model->DrawDebug();
-    if (m_handle.get() != 0) {
-        fn_8015BE64(m_handle.get());
+    if (m_charCollision.get() != 0) {
+        m_charCollision->DrawDebug();
     }
 
     /* Draws a debug line from the position along the launch direction (behaviour inferred). */
@@ -582,8 +583,8 @@ void Coaster::BuildMatrices() {
 void Coaster::UpdateModelMatrix() {
     m_model->SetMatrix(&m_matrix);
     fn_800CCE38(m_object.get(), m_charInfo->m_position);
-    if (m_handle.get() != 0) {
-        m_handle->m_probe->SetPosition(m_position);
+    if (m_charCollision.get() != 0) {
+        m_charCollision->m_probe->SetPosition(m_position);
     }
 }
 
@@ -642,7 +643,7 @@ void Coaster::OnCommand(CharCommand &command) {
     switch (command.m_type) {
     case 0xB:
         if (m_state == 0 || m_state == 3) {
-            m_handle->SetFlags(2);
+            m_charCollision->DisableCollisionCallbacks();
             if (s_stage->field_0x12) {
                 m_model->SetupMotion(0);
                 m_model->EnableMotionLoop(0);

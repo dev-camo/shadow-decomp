@@ -78,8 +78,9 @@ BAGunShip::BAGunShip(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
             m_charInfo, m_params.height, m_params.radius, 0x40100, 10, 0, offset, rotation,
             ROTATE_ORDER_XYZ);
 
-        m_handle = fn_8015B8C4(probe);
-        m_handle->field_0x0 = GadgetColliDetectCallback(boost::bind(&BAGunShip::OnHit, this, _1));
+        m_charCollision = CreateGadgetCharCollision(probe);
+        m_charCollision->m_collisionCallback =
+            GadgetColliDetectCallback(boost::bind(&BAGunShip::OnHit, this, _1));
     }
 
     UnkFrameSearch_80169E8C search;
@@ -114,8 +115,8 @@ void BAGunShip::UpdateBody(float dt) {
     if (m_model.get() != 0) {
         m_model->Update(dt);
     }
-    if (m_handle.get() != 0) {
-        fn_8015BE9C(m_handle.get(), dt);
+    if (m_charCollision.get() != 0) {
+        m_charCollision->Update(dt);
     }
     if (m_target.get() != 0) {
         m_target->fn_8016761C(dt);
@@ -300,9 +301,9 @@ void BAGunShip::ResetFromOwner(SetAdapter *owner) {
         m_model->UpdateMotion();
     }
 
-    if (m_handle.get() != 0) {
-        m_handle->m_probe->SetSize(m_params.radius, -2, 0.0f, m_params.height);
-        fn_8015BE64(m_handle.get());
+    if (m_charCollision.get() != 0) {
+        m_charCollision->m_probe->SetSize(m_params.radius, -2, 0.0f, m_params.height);
+        m_charCollision->DrawDebug();
     }
 }
 

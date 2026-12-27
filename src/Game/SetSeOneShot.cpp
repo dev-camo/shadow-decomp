@@ -84,7 +84,7 @@ void SetSeOneShot::ResetFromOwner(SetAdapter *owner) {
     } else {
         m_probe->SetSize(m_params.colliParam0, -2, m_params.colliParam1, m_params.colliParam2);
     }
-    m_probe->UnkSlot26();
+    m_probe->DrawDebug();
 }
 
 void SetSeOneShot::ReadOwner(SetAdapter *owner) {

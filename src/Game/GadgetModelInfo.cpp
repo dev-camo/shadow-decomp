@@ -349,20 +349,20 @@ void GadgetModelInfo::Update(float dt) {
                 if (!(it->flags & CollisionEntry::TOUCHING)) {
                     if (!m_collisionStartCallback.IsEmpty()) {
                         args.m_hits = hits;
-                        args.field_0x4 = this;
+                        args.m_model = this;
                         m_collisionStartCallback(args);
                     }
                     it->flags |= CollisionEntry::TOUCHING;
                 }
                 if (!m_collisionCallback.IsEmpty()) {
                     args.m_hits = hits;
-                    args.field_0x4 = this;
+                    args.m_model = this;
                     m_collisionCallback(args);
                 }
             } else if (it->flags & CollisionEntry::TOUCHING) {
                 if (!m_collisionEndCallback.IsEmpty()) {
                     args.m_hits = 0;
-                    args.field_0x4 = this;
+                    args.m_model = this;
                     m_collisionEndCallback(args);
                 }
                 it->flags &= ~CollisionEntry::TOUCHING;

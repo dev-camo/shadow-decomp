@@ -35,17 +35,17 @@ CHECK_SIZEOF(SetCollisionParams, 0x1C);
  * and the integer after it in the probe factory's arguments (0x102 and 7 for kind 0, 0x104 and 7
  * for 3, 0x120 and 7 for 4, 0x40100 and 10 for 1, 2 and 5-12, 0 and 7 for any other value), the id
  * of the character info (CharInfo::ID_CHAOS_CONTROL_CANCEL_ON to ID_NO_INPUT for kinds 5-10,
- * ID_NONE otherwise) and, for kinds 1, 2, 11 and 12, the collision callback bound to the handle
- * target; the other kinds bind none. For a "form" outside 0-2 no probe is created, and the handle
- * target is given an empty probe pointer, which CreateCollision's SetSize call still uses.
+ * ID_NONE otherwise) and, for kinds 1, 2, 11 and 12, the collision callback of m_charCollision; the
+ * other kinds bind none. For a "form" outside 0-2 no probe is created, and m_charCollision is given
+ * an empty probe pointer, which CreateCollision's SetSize call still uses.
  *
- * Each update first runs the handle target (fn_8015BE9C), when there is one, whose callback can
- * move the gadget from state 2 to state 3 before the state is read; then: state 0 becomes state 2
- * for "appear" 0 and state 1 otherwise; in state 1, once the switch of "Id" is on (SwitchManager),
- * it becomes state 2 and, when there is a handle target, calls the probe's UnkSlot1(-1); in state 2
+ * Each update first updates m_charCollision, when it is not null, whose callback can move the
+ * gadget from state 2 to state 3 before the state is read; then: state 0 becomes state 2 for
+ * "appear" 0 and state 1 otherwise; in state 1, once the switch of "Id" is on (SwitchManager), it
+ * becomes state 2 and, when m_charCollision is not null, calls the probe's UnkSlot1(-1); in state 2
  * with "appear" 0 it becomes state 3 once that switch is on; in state 3 it calls Gadget::Deactivate
  * and sets Task flag 0x01. With "appear" 1 the constructor calls the probe's UnkSlot2(-1) when
- * there is a handle target. The "Start", "Goal" and "Off" callbacks act only in state 2 and only
+ * m_charCollision is not null. The "Start", "Goal" and "Off" callbacks act only in state 2 and only
  * when a player or NPC touches the probe, then move the gadget to state 3; the "Not Available"
  * callback does nothing. Behaviour inferred; method names marked "(name inferred)" are not
  * original. */
@@ -54,11 +54,11 @@ class SetCollision : public Gadget {
     SetCollision(Task *parent, SetAdapter *owner);
     virtual ~SetCollision();
     virtual void UpdateBody(float dt);
-    /* Calls fn_8015BE64 on the handle target when there is one (purpose unknown). */
+    /* Calls m_charCollision's DrawDebug when m_charCollision is not null. */
     virtual void fn_800CBC1C(float);
     /* Copies the owner's settings (CopyFromOwner) and, when "form" or "kind" changed, releases
-     * the handle target and creates the probe again; then passes "X", -2, "Y" and "Z" to the
-     * probe's SetSize when there is a handle target. */
+     * m_charCollision and creates the probe again; then passes "X", -2, "Y" and "Z" to the probe's
+     * SetSize when m_charCollision is not null. */
     virtual void ResetFromOwner(SetAdapter *owner);
 
     /* Creates the gadget under task root 11 (name inferred). */
@@ -70,12 +70,11 @@ class SetCollision : public Gadget {
     void CopyFromOwner(SetAdapter *owner);
     /* Creates the probe of the parameter "form" with the flags of "kind", sets the id of the
      * character info, when there is one, to that of "kind" (CharInfo::ID_CHAOS_CONTROL_CANCEL_ON to
-     * ID_NO_INPUT for kinds 5-10, ID_NONE otherwise), wraps the probe in a new handle target, binds
-     * the callback of "kind" for kinds 1, 2, 11 and 12 only and passes "X", -2, "Y" and "Z" to the
-     * probe's SetSize (name inferred). */
+     * ID_NO_INPUT for kinds 5-10, ID_NONE otherwise), wraps the probe in a new GadgetCharCollision,
+     * binds the callback of "kind" for kinds 1, 2, 11 and 12 only and passes "X", -2, "Y" and "Z"
+     * to the probe's SetSize (name inferred). */
     void CreateCollision();
-    /* The handle target's callback for kind 1 ("Not Available"); it does nothing (name
-     * inferred). */
+    /* The collision callback for kind 1 ("Not Available"); it does nothing (name inferred). */
     void OnCollisionNotAvailable(ColliDetectArgs &args);
     /* The callback for kind 2 ("Start"): in state 2, when a player or NPC touches the probe, turns
      * the switch of "Id" on and moves the gadget to state 3 (name inferred). */
@@ -91,7 +90,7 @@ class SetCollision : public Gadget {
     static const char *s_name;
 
     /* 0x30 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
-    /* 0x38 */ boost::shared_ptr<GadgetCharCollision> m_handle; /* of the probe */
+    /* 0x38 */ boost::shared_ptr<GadgetCharCollision> m_charCollision; /* of the probe */
     /* 0x40 */ SetCollisionParams m_params;
     /* 0 after construction, 1 waiting for "Id", 2 active, 3 finishing (inferred). */
     /* 0x5C */ s32 m_state;

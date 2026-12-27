@@ -38,8 +38,8 @@ class MonsterControl : public Gadget {
     void UpdateProbe();
     /* The probe's collision callback (name inferred). */
     void OnCollision(ColliDetectArgs &args);
-    /* Sets bit 1 of the handle's flags, so that fn_8015BE9C no longer processes the probe's hits
-     * (name inferred). MonsterCharInfo calls it after passing the kind on. */
+    /* Disables the callbacks of m_charCollision (name inferred). MonsterCharInfo calls it after
+     * passing the kind on. */
     void DisableCollision();
 
     static const char *s_name;
@@ -47,7 +47,7 @@ class MonsterControl : public Gadget {
     /* 0x30 */ Vector3 m_position;
     /* 0x3C */ UnkRotation3 m_rotation;
     /* 0x48 */ MonsterControlParams m_params;
-    /* 0x58 */ boost::shared_ptr<GadgetCharCollision> m_handle;
+    /* 0x58 */ boost::shared_ptr<GadgetCharCollision> m_charCollision;
 };
 CHECK_SIZEOF(MonsterControl, 0x60);
 

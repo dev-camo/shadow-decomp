@@ -25,19 +25,19 @@ class ElecCircuitColli : public Gadget {
 
     /* Copies the owner's position and rotation into the gadget (name inferred). */
     void CopyFromOwner(SetAdapter *owner);
-    /* Calls fn_8015BE64 on the handle target when there is one (purpose unknown). */
+    /* Calls m_charCollision's DrawDebug when m_charCollision is not null. */
     void fn_8033BC78();
-    /* The handle target's callback while its probe has hits: passes each character in the hits
-     * to OnHitChar (name inferred). */
+    /* The collision callback of m_charCollision: passes each character in the hits to OnHitChar
+     * (name inferred). */
     void OnCollision(ColliDetectArgs &args);
-    /* The handle target's callback once the hits are gone: passes 0x40000 and -1 to the probe's
-     * UnkSlot20 (name inferred). */
+    /* The callback of m_charCollision for the end of a collision: passes 0x40000 and -1 to the
+     * probe's UnkSlot20 (name inferred). */
     void OnCollisionEnd(ColliDetectArgs &args);
 
     static const char *s_name;
 
     /* 0x30 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
-    /* 0x38 */ boost::shared_ptr<GadgetCharCollision> m_handle;
+    /* 0x38 */ boost::shared_ptr<GadgetCharCollision> m_charCollision;
 };
 CHECK_SIZEOF(ElecCircuitColli, 0x40);
 

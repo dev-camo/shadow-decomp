@@ -119,7 +119,7 @@ SetWarpHole::SetWarpHole(Task *parent, SetAdapter *owner) : Gadget(parent, owner
         boost::shared_ptr<CharaColliBase> probe =
             WorldSingleton::Instance()->fn_800C7DEC(m_charInfo, 20.0f, 0, 10, 0, g_zeroVector);
 
-        m_handle = fn_8015B8C4(probe);
+        m_charCollision = CreateGadgetCharCollision(probe);
     }
 
     UpdateEffect();
@@ -130,7 +130,7 @@ SetWarpHole::~SetWarpHole() {
 }
 
 void SetWarpHole::UpdateBody(float dt) {
-    fn_8015BE9C(m_handle.get(), dt);
+    m_charCollision->Update(dt);
 
     switch (m_state) {
     case 0:

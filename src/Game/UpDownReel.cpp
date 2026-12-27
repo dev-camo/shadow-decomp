@@ -2,7 +2,7 @@
  * the namespace. Definitions are in reverse address order (deferred inlining emits functions
  * last-defined first).
  *
- * The callbacks it hands to the character info's command unit and to the probe's handle are
+ * The callbacks it hands to the character info's command unit and to m_charCollision are
  * boost::function objects built with boost::bind(&UpDownReel::method, this, _1); their manager,
  * invoker and copy functions come from the boost headers. */
 /* The RTTI data of TNumEdit.h comes before that of CharaColliBaseCharInfo.h at the start of the
@@ -88,8 +88,8 @@ UpDownReel::UpDownReel(Task *parent, SetAdapter *owner) : Gadget(parent, owner) 
     boost::shared_ptr<CharaColliBase> probe = WorldSingleton::Instance()->fn_800C7EA8(
         m_charInfo->m_position, 12.0f, 0x40000, 10, 0, lbl_805EE698, g_zeroVector);
 
-    m_handle = fn_8015B8C4(probe);
-    m_handle->field_0x0 =
+    m_charCollision = CreateGadgetCharCollision(probe);
+    m_charCollision->m_collisionCallback =
         GadgetColliDetectCallback(boost::bind(&UpDownReel::OnCollision, this, _1));
     m_line = boost::shared_ptr<Line>(new Line);
 
@@ -154,8 +154,8 @@ void UpDownReel::UpdateBody(float dt) {
 
     UpdateModelMatrix();
 
-    if (m_handle.get() != 0) {
-        fn_8015BE9C(m_handle.get(), dt);
+    if (m_charCollision.get() != 0) {
+        m_charCollision->Update(dt);
     }
 
     for (int i = 0; i < 3; i++) {
@@ -174,8 +174,8 @@ void UpDownReel::UpdateBody(float dt) {
             m_rideFlags.Reset(RIDE_RELEASED);
             m_rider.reset();
 
-            if (m_handle.get() != 0) {
-                m_handle->SuspendProbe(1.0f);
+            if (m_charCollision.get() != 0) {
+                m_charCollision->DisableCollisionCallbacks(1.0f);
             }
         } else if (boost::shared_ptr<CharInfo> rider = m_rider.lock()) {
             m_hangAngles = m_handleRotation;
@@ -219,8 +219,8 @@ void UpDownReel::ResetFromOwner(SetAdapter *owner) {
     ReadOwner(owner);
     UpdateModelMatrix();
 
-    if (m_handle.get() != 0) {
-        fn_8015BE64(m_handle.get());
+    if (m_charCollision.get() != 0) {
+        m_charCollision->DrawDebug();
     }
 
     /* Queues three debug lines, 20 long, along the x, y and z axes through the point 10 * "pos"
@@ -305,10 +305,10 @@ void UpDownReel::UpdateModelMatrix() {
         matrix.RotateY(m_handleRotation.y);
         m_models[1]->SetMatrix(&matrix);
 
-        if (m_handle.get() != 0) {
+        if (m_charCollision.get() != 0) {
             Vector3 probePosition(0.0f, -8.0f, 0.0f);
             probePosition = matrix * probePosition;
-            m_handle->m_probe->SetPosition(probePosition);
+            m_charCollision->m_probe->SetPosition(probePosition);
         }
 
         Vector3 right(10.0f, -14.0f, 0.0f);

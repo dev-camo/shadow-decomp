@@ -89,8 +89,10 @@ class RangeBase {
      * const. */
     virtual bool UnkSlot13(const UnkSphere_80021C04 *sphere, Vector3 *motion,
                            UnkProbeHitPart_8001E9E8 *info) = 0;
-    /* Empty in this class (0x80028C9C and 0x80028CA0). */
-    virtual void UnkSlot14();
+    /* Called by CharaColliBase's DrawDebug and its slot 27. Both functions are empty here
+     * (0x80028C9C and 0x80028CA0), and so is every range class's own DrawDebug, also in the E3 2005
+     * prototype (G9SJ8P) and the RC1 prototype (disc ID GUPP8P) (name inferred). */
+    virtual void DrawDebug();
     virtual void UnkSlot15();
     /* The two tests of one range against another in CharaColliBody's UnkSlot30: slot 17 when a hit
      * record is wanted for either side (each pointer may be null), slot 16 otherwise. */

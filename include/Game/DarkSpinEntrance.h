@@ -29,7 +29,7 @@ class DarkSpinEntrance : public Gadget {
     void ReadOwner(SetAdapter *owner);
     /* Passes the radius, -2, 0 and 2.5 to the probe's SetSize (name inferred). */
     void UpdateProbe();
-    /* Calls fn_8015BE64 on the handle target, then draws a debug capsule that is turned like the
+    /* Calls m_charCollision's DrawDebug, then draws a debug capsule that is turned like the
      * character info, with its centre half the radius behind it. The capsule's half length is half
      * the radius too, its own radius 1.25 (name inferred). */
     void DrawDebug();
@@ -37,7 +37,7 @@ class DarkSpinEntrance : public Gadget {
     static const char *s_name;
 
     /* 0x30 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
-    /* 0x38 */ boost::shared_ptr<GadgetCharCollision> m_handle;
+    /* 0x38 */ boost::shared_ptr<GadgetCharCollision> m_charCollision;
     /* 0x40 */ float m_radius; /* the "radius" parameter */
     /* Unclassified storage in the original 0x48-byte allocation; no accesses are identified. */
     /* 0x44 */ unsigned char field_0x44[4];

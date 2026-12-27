@@ -22,9 +22,9 @@ namespace Bomb {
 
 /* Bomb::BombBlast (class name from RTTI, with Task as its only base): the blast of a bomb, a probe
  * sphere at a fixed position. Its first update requests sound 0x1008 (AudioManager::Play plays
- * nothing when its sound setup returns null); after 0.13 seconds, when it has a probe handle, it
- * asks for an attack object for the probe (fn_800C4374 gives one only for a probe that passes its
- * dynamic cast) and grows the probe's radius from 5 to 50 over the next 0.87 seconds, then
+ * nothing when its sound setup returns null); after 0.13 seconds, when m_charCollision is not null,
+ * it asks for an attack object for the probe (fn_800C4374 gives one only for a probe that passes
+ * its dynamic cast) and grows the probe's radius from 5 to 50 over the next 0.87 seconds, then
  * finishes. Created by fn_800ED9E8 when its allocation succeeds. Method and member names are
  * inferred, and so are the parameters' pointer and const spellings. */
 class BombBlast : public Task {
@@ -34,9 +34,9 @@ class BombBlast : public Task {
 
     /* Builds the Task under parent, sets the task name to s_name and copies *position to
      * m_position. Creates the sphere probe there (fn_800C7EA8 with 0x40000, 0xF, 0, an empty owner,
-     * g_zeroVector and 1) and wraps it in the handle target, starts effect 0x19 at the position
-     * with the direction (0, 1, 0) without keeping it, and enters STATE_START with the timer and
-     * the radius at 0. */
+     * g_zeroVector and 1) and wraps it in m_charCollision, starts effect 0x19 at the position with
+     * the direction (0, 1, 0) without keeping it, and enters STATE_START with the timer and the
+     * radius at 0. */
     BombBlast(Task *parent, const Vector3 *position);
     virtual ~BombBlast();
     /* First the state:
@@ -44,17 +44,16 @@ class BombBlast : public Task {
      *   from AudioManager::Play (which plays nothing when its sound setup returns null) and enters
      *   STATE_WAITING.
      * - STATE_WAITING: adds dt to the timer; once it is >= 0.13 (a NaN timer never is), enters
-     *   STATE_GROWING with the timer at 0 and, when the handle pointer is not null, asks
-     *   fn_800C4374 for the probe's attack object (empty unless the probe passes its dynamic
-     *   cast) and, when that locks, stores 1 in its byte at 0x54, 3 in its word at 0x38, 4 in its
-     *   float at 0x34 and 0x200 in its word at 0x40 and installs OnAttack as its first callback;
-     *   then, still only with a handle, passes the radius to the probe's SetSize.
+     *   STATE_GROWING with the timer at 0 and, when m_charCollision is not null, asks fn_800C4374
+     *   for the probe's attack object (empty unless the probe passes its dynamic cast) and, when
+     *   that locks, stores 1 in its byte at 0x54, 3 in its word at 0x38, 4 in its float at 0x34 and
+     *   0x200 in its word at 0x40 and installs OnAttack as its first callback; then, still only
+     *   when m_charCollision is not null, passes the radius to the probe's SetSize.
      * - STATE_GROWING: adds dt to the timer and, once it is >= 0.87, sets it to 0.87 and enters
-     *   STATE_FINISHED; sets the radius to (50 - 5) / 0.87 * timer + 5, limited to 50 once it is
-     *   >= 50, and passes it to the probe's SetSize when the handle pointer is not null.
+     *   STATE_FINISHED; sets the radius to (50 - 5) / 0.87 * timer + 5, limited to 50 once it is >=
+     *   50, and passes it to the probe's SetSize when m_charCollision is not null.
      * - STATE_FINISHED: sets bit 0 of the task flags (finished).
-     * Then, in every state, runs the handle target (fn_8015BE9C) when the handle pointer is not
-     * null. */
+     * Then, in every state, updates m_charCollision when it is not null. */
     virtual void Update(float dt);
 
     /* The attack object's callback; it does nothing. */
@@ -63,7 +62,7 @@ class BombBlast : public Task {
     static const char *s_name;
 
     /* 0x28 */ Vector3 m_position;
-    /* 0x34 */ boost::shared_ptr<GadgetCharCollision> m_handle; /* of the sphere probe */
+    /* 0x34 */ boost::shared_ptr<GadgetCharCollision> m_charCollision; /* of the sphere probe */
     /* 0x3C */ float m_radius;
     /* 0x40 */ float m_timer;
     /* 0x44 */ s32 m_state; /* a State */

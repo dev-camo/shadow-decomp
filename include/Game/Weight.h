@@ -126,8 +126,8 @@ class Weight : public Gadget {
     /* 0x64 */ float m_timer;
     /* 0x68 */ float m_baseY; /* the owner's height: the bottom of the drop */
     /* 0x6C */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
-    /* 0x74 */ boost::shared_ptr<GadgetCharCollision> m_pressHandle;
-    /* 0x7C */ boost::shared_ptr<GadgetCharCollision> m_triggerHandle;
+    /* 0x74 */ boost::shared_ptr<GadgetCharCollision> m_pressCollision;
+    /* 0x7C */ boost::shared_ptr<GadgetCharCollision> m_triggerCollision;
     /* 0x84 */ boost::weak_ptr<CharInfo> m_target; /* the last character caught */
     /* 0x8C */ float m_health;
     /* 0x90 */ u8 m_comId; /* the owner's com id (SetAdapter::GetComId) */
