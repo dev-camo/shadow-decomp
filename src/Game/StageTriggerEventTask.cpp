@@ -4,7 +4,7 @@
 #include "Game/TPjsEventActionManager.h"
 #include "Game/FileManager.h"
 #include "Game/GameState.h"
-#include "Game/UnkManager_80044254.h"
+#include "Game/Fade.h"
 #include "Game/StageActionManager.h"
 #include "Game/UnkManager_80178678.h"
 #include "Game/EventMovieManager.h"
@@ -37,7 +37,7 @@ void StageTriggerEventTask::Update(float dt) {
         if (eventManager != 0 && !eventManager->field_0x34 && !m_fadeStarted &&
             eventManager->m_state == TPjsEventActionManager::STATE_PLAY) {
             m_fadeStarted = true;
-            fn_80173834(0.0f, 1);
+            FadeIn(TRUE, 0.0f);
         }
     }
 }

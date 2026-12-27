@@ -18,7 +18,7 @@
 #include "Game/PlayerCommands.h"
 #include "Game/SetAdapter.h"
 #include "Game/GameState.h"
-#include "Game/UnkManager_80044254.h"
+#include "Game/Fade.h"
 #include "Game/StageActionManager.h"
 #include "Game/SaveMessageManager.h"
 #include "Game/TBlockManage.h"
@@ -37,6 +37,7 @@ using Sonicteam::System::CreateStatic;
 using Sonicteam::System::Singleton;
 
 using SonicteamUSA::System::CharaColli::CharaColliBase;
+using SonicteamUSA::System::Fade::FadeManager;
 
 namespace WarpHole {
 
@@ -273,13 +274,12 @@ void ManagerTask::Update(float dt) {
 
     switch (m_state) {
     case 0:
-        UnkManagerSingleton_80044254::Instance()->FadeOut(1.0f, TRUE, TRUE);
+        FadeManagerSingleton::Instance()->FadeOut(TRUE, TRUE, 1.0f);
         m_state = 1;
         AudioManager::Instance()->Play(0xE014, 0, 0);
         break;
     case 1:
-        if (UnkManagerSingleton_80044254::Instance()->m_state ==
-            UnkManager_80044254::STATE_COVERED) {
+        if (FadeManagerSingleton::Instance()->GetState() == FadeManager::STATE_COVERED) {
             boost::shared_ptr<Player::Player> user = m_user.lock();
 
             if (user.get() != 0) {
@@ -316,7 +316,7 @@ void ManagerTask::Update(float dt) {
                 user->ReceiveCommand(new Player::EndExternalControlCommand(4));
             }
 
-            UnkManagerSingleton_80044254::Instance()->FadeIn(0.0f, TRUE);
+            FadeManagerSingleton::Instance()->FadeIn(TRUE, 0.0f);
             AudioManager::Instance()->Play(0xE015, 0, 0);
             m_state = 5;
             m_warpFlags.Set(1);

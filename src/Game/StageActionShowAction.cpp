@@ -8,7 +8,7 @@
 #include "Game/UnkCharacterId.h"
 #include "Game/GameState.h"
 #include "Game/Render.h"
-#include "Game/UnkManager_80044254.h"
+#include "Game/Fade.h"
 #include "Game/StageActionManager.h"
 #include "Game/TCsdSystem.h"
 #include "Game/AudioManager.h"
@@ -18,6 +18,7 @@
 using Chao::CSD::CProject;
 using Chao::CSD::CScene;
 using Chao::CSD::RCPtr;
+using SonicteamUSA::System::Fade::FadeManager;
 
 namespace StageAction {
 
@@ -86,7 +87,7 @@ void ShowAction::Update() {
     case 1:
         if (!m_sceneStarted) {
             if (UnkObject_801723E0::Instance()->field_0x0 != 0 &&
-                fn_80044E10() != UnkManager_80044254::STATE_CLEAR) {
+                GetFadeState() != FadeManager::STATE_CLEAR) {
                 break;
             }
             scene = m_project->GetScene("Start");
@@ -132,7 +133,7 @@ void ShowAction::Update() {
     case 2:
         if (!m_sceneStarted) {
             if (UnkObject_801723E0::Instance()->field_0x0 != 0 &&
-                fn_80044E10() != UnkManager_80044254::STATE_CLEAR) {
+                GetFadeState() != FadeManager::STATE_CLEAR) {
                 break;
             }
             scene = m_project->GetScene("Start");
@@ -144,7 +145,7 @@ void ShowAction::Update() {
             }
             m_sceneStarted = true;
         } else if (UnkObject_801723E0::Instance()->field_0x0 == 0) {
-            fn_80173834(0.0f, 1);
+            FadeIn(TRUE, 0.0f);
             g_gameState.frameTime.play.scale = 1.0f;
             g_gameState.splitScreen.screenMode = 1;
             g_gameState.splitScreen.cameraUnitIndices[0] = 0;
@@ -157,7 +158,7 @@ void ShowAction::Update() {
     case 3:
         scene = m_project->GetScene("Start");
         if (!m_sceneStarted) {
-            if (fn_80044E10() != UnkManager_80044254::STATE_CLEAR) {
+            if (GetFadeState() != FadeManager::STATE_CLEAR) {
                 break;
             }
             scene = m_project->GetScene("Start");

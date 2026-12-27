@@ -2,10 +2,12 @@
  * reverse address order (deferred inlining emits functions last-defined first). */
 #include "Game/StageAction.h"
 #include "Game/GameState.h"
-#include "Game/UnkManager_80044254.h"
+#include "Game/Fade.h"
 #include "Game/StageActionManager.h"
 #include "Game/StageInfoTable.h"
 #include <dolphin/types.h>
+
+using SonicteamUSA::System::Fade::FadeManager;
 
 namespace StageAction {
 
@@ -31,12 +33,12 @@ void DeadAction::Update() {
         if (m_timer == 0) {
             static const RwRGBA s_black = {0, 0, 0, 0};
             m_state = 1;
-            fn_80204874(&s_black);
-            fn_80173878(1.0f, 1, 1);
+            SetFadeColor(&s_black);
+            FadeOut(TRUE, TRUE, 1.0f);
         }
         break;
     case 1:
-        if (fn_80044E10() == UnkManager_80044254::STATE_COVERED) {
+        if (GetFadeState() == FadeManager::STATE_COVERED) {
             StageActionManager::Instance()->ChangeEntry(StageAction::Continue, true);
         }
         break;

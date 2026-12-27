@@ -60,7 +60,7 @@ class Task {
     /* Keeps the task running while the others are paused (g_tasksPaused). Inline as well, with a
      * copy at 0x3F0D10 in the PS2 release. The inline constructors of
      * SonicteamUSA::System::Fade::FadeTask and FadeDrawTask (USA 0x80044200 and 0x800441AC) call
-     * it, so this compiler does not expand them in fn_8004414C. */
+     * it, so this compiler does not expand them in InitializeFade. */
     void SetUpdateWhilePaused() {
         m_flags |= FLAG_UPDATE_WHILE_PAUSED;
     }

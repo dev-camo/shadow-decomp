@@ -2,11 +2,13 @@
  * reverse address order (deferred inlining emits functions last-defined first). */
 #include "Game/StageAction.h"
 #include "Game/GameState.h"
-#include "Game/UnkManager_80044254.h"
+#include "Game/Fade.h"
 #include "Game/StageActionManager.h"
 #include "Game/StageStatus.h"
 #include "Game/StageInfoTable.h"
 #include "Game/PlayerManager.h"
+
+using SonicteamUSA::System::Fade::FadeManager;
 
 namespace StageAction {
 
@@ -34,12 +36,12 @@ void TimeupAction::Update() {
         if (m_timer == 0) {
             m_state = 1;
             static const RwRGBA kBlack = {0, 0, 0, 0};
-            fn_80204874(&kBlack);
-            fn_80173878(1.0f, 0, 1);
+            SetFadeColor(&kBlack);
+            FadeOut(FALSE, TRUE, 1.0f);
         }
         break;
     case 1:
-        if (fn_80044E10() == UnkManager_80044254::STATE_COVERED) {
+        if (GetFadeState() == FadeManager::STATE_COVERED) {
             if (StageStatus::Instance()->GetPlayer(0)->m_lives.m_count == 0) {
                 StageActionManager::Instance()->ChangeEntry(StageAction::TryAgain, true);
             } else {

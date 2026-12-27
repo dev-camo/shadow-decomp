@@ -7,7 +7,7 @@
 #include "Game/TMovieManager.h"
 #include "Game/TPjsSceneTour.h"
 #include "Game/GameState.h"
-#include "Game/UnkManager_80044254.h"
+#include "Game/Fade.h"
 #include "Game/SaveMessageManager.h"
 #include "Game/AdvModeManager.h"
 #include "Game/MenuInput.h"
@@ -60,7 +60,7 @@ class Phase::phaseImpl {
 CHECK_SIZEOF(Phase::phaseImpl, 0x68);
 
 Phase::phaseImpl::phaseImpl() : m_loaded(false), m_frame(0), m_state(STATE_LOAD) {
-    fn_80173834(0.0f, 0);
+    FadeIn(FALSE, 0.0f);
 }
 
 /* STATE_SHOW shows the logo until its motion has stopped (then STATE_END requests MODE_MOVIE
@@ -130,7 +130,7 @@ void Phase::phaseImpl::UpdateLoad() {
         m_state = STATE_SHOW;
         Singleton<AdvBgmSelector, CreateStatic<AdvBgmSelector> >::Instance()->SelectBgm(
             AdvBgmSelector::BGM_NONE);
-        fn_80173834(0.0f, 1);
+        FadeIn(TRUE, 0.0f);
         m_loaded = true;
     } else {
         m_state = STATE_FAILED;

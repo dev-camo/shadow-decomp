@@ -150,8 +150,8 @@ class TPauseManager : public Task, public HandleUser {
      * stay, 2 to open the story route, or fn_801E333C's result (1, 3 or 4) for a confirmed
      * entry. */
     int fn_801E3404();
-    /* Returns -1 unless the running stage action is StageAction::Play, no action is requested,
-     * fn_80044E10 returns STATE_CLEAR and the menu is not disabled. Then it returns 0 when
+    /* Returns -1 unless the running stage action is StageAction::Play, no action is requested, the
+     * screen is clear (GetFadeState) and the menu is not disabled. Then it returns 0 when
      * field_0x4D is set and bit 0x400 of the first user pad's pressed word is set, 1 when
      * g_gameState.currentStage.isTwoPlayer and field_0x4D are set and that bit of the second user
      * pad's pressed word is set, otherwise field_0x54 when it is not negative, or -1. */

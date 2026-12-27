@@ -9,10 +9,12 @@
 #include "Game/TPjsEventActionFade.h"
 #include "Game/TPjsEventActionManager.h"
 #include "Game/GameState.h"
-#include "Game/UnkManager_80044254.h"
+#include "Game/Fade.h"
 #include "Game/DrawUtility.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
+
+using SonicteamUSA::System::Fade::FadeManager;
 
 /* The stop flag: set by Stop and cleared by Allow (name inferred). */
 static bool s_stopped;
@@ -35,21 +37,21 @@ void TPjsEventActionFade::Create(int kind) {
 }
 
 TPjsEventActionFade::TPjsEventActionFade(Task *parent, int kind)
-    : Task(parent), m_kind(kind), field_0x30(true) {
+    : Task(parent), m_kind(kind), m_isFadingOut(true) {
     m_name = "TPjsEventActionFade";
 
     switch (kind) {
     case 1:
-        field_0x2C = 1.0f / 6.0f;
-        fn_802051F8(field_0x2C);
-        fn_80204874(&s_kind1Color);
-        fn_80173878(1.0f, 0, 1);
+        m_duration = 1.0f / 6.0f;
+        SetFadeDuration(m_duration);
+        SetFadeColor(&s_kind1Color);
+        FadeOut(FALSE, TRUE, 1.0f);
         break;
     case 2:
-        field_0x2C = 1.0f / 12.0f;
-        fn_802051F8(field_0x2C);
-        fn_80204874(&s_kind2Color);
-        fn_80173878(1.0f, 0, 1);
+        m_duration = 1.0f / 12.0f;
+        SetFadeDuration(m_duration);
+        SetFadeColor(&s_kind2Color);
+        FadeOut(FALSE, TRUE, 1.0f);
         break;
     case 3:
         m_layer = CreateRender(RenderLevelManager::Instance()->GetLevel(RenderLevel_Trans));
@@ -81,12 +83,12 @@ void TPjsEventActionFade::Update(float dt) {
 
     switch (m_kind) {
     case 1:
-        if (field_0x30) {
-            if (fn_80044E10() == UnkManager_80044254::STATE_COVERED) {
-                field_0x30 = false;
-                fn_80173834(0.0f, 1);
+        if (m_isFadingOut) {
+            if (GetFadeState() == FadeManager::STATE_COVERED) {
+                m_isFadingOut = false;
+                FadeIn(TRUE, 0.0f);
             }
-        } else if (fn_80044E10() == UnkManager_80044254::STATE_CLEAR) {
+        } else if (GetFadeState() == FadeManager::STATE_CLEAR) {
             Finish();
         }
         break;
@@ -116,6 +118,6 @@ void TPjsEventActionFade::Stop() {
 }
 
 void TPjsEventActionFade::ResetFade() {
-    fn_802051F8(1.0f);
-    fn_80204874(&s_resetColor);
+    SetFadeDuration(1.0f);
+    SetFadeColor(&s_resetColor);
 }

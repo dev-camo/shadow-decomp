@@ -14,7 +14,7 @@
 #include "Game/EffectScreenParamsRW3.h"
 #include "Game/UnkGameTime_801E45A4.h"
 #include "Game/GameState.h"
-#include "Game/UnkManager_80044254.h"
+#include "Game/Fade.h"
 #include "Game/MissionManager.h"
 #include "Game/StageActionManager.h"
 #include "Game/CharacterResourceManager.h"
@@ -33,6 +33,8 @@
 #include "Game/UnkManager_80178678.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
+
+using SonicteamUSA::System::Fade::FadeManager;
 
 static inline bool IsEarlierTime(const UnkGameTime_801E45A4 &a, const UnkGameTime_801E45A4 &b) {
     if (a.m_minutes < b.m_minutes) {
@@ -83,12 +85,12 @@ GoalAction::~GoalAction() {
 void GoalAction::Update() {
     switch (m_state) {
     case 0:
-        if (fn_80044E10() == UnkManager_80044254::STATE_COVERED) {
+        if (GetFadeState() == FadeManager::STATE_COVERED) {
             m_timer -= g_gameState.frameTime.frameCount;
             if (m_timer > 0) {
                 return;
             }
-            fn_802051F8(1.0f);
+            SetFadeDuration(1.0f);
             const StageInfo *record = StageInfoTable::Instance()->FindRecord(-1);
             PlayerManager::Instance()->HidePlayers();
             Sonicteam::System::Singleton<
@@ -177,7 +179,7 @@ void GoalAction::Update() {
                 if (ev != 0) {
                     ev->SetScenePaused(false);
                 }
-                fn_80173834(0.0f, 1);
+                FadeIn(TRUE, 0.0f);
                 m_state = 3;
                 m_timer = 0xB4;
                 g_gameState.splitScreen.screenMode = 0;
@@ -234,9 +236,9 @@ void GoalAction::Update() {
         m_timer += g_gameState.frameTime.frameCount;
         if (m_timer > 0x12C) {
             static const RwRGBA s_black = {0, 0, 0, 0};
-            fn_80204874(&s_black);
-            fn_80173878(1.0f, 0, 1);
-            if (fn_80044E10() == UnkManager_80044254::STATE_COVERED) {
+            SetFadeColor(&s_black);
+            FadeOut(FALSE, TRUE, 1.0f);
+            if (GetFadeState() == FadeManager::STATE_COVERED) {
                 EventMovieEntry entry;
                 if (EventMovieManager::Instance()->GetNext(&entry, EVENT_MOVIE_POST_STAGE, false) &&
                     entry.movie.stageId == g_gameState.currentStage.stageId) {
@@ -253,8 +255,8 @@ void GoalAction::Update() {
                                                                   UnkManager_80117578> >::Instance()
                 ->IsFinished()) {
             static const RwRGBA s_black = {0, 0, 0, 0};
-            fn_80204874(&s_black);
-            fn_80173878(1.0f, 0, 1);
+            SetFadeColor(&s_black);
+            FadeOut(FALSE, TRUE, 1.0f);
             EventMovieEntry entry;
             if (EventMovieManager::Instance()->GetNext(&entry, EVENT_MOVIE_POST_STAGE, false) &&
                 entry.movie.stageId == g_gameState.currentStage.stageId) {
@@ -269,15 +271,15 @@ void GoalAction::Update() {
         m_timer += g_gameState.frameTime.frameCount;
         if (m_timer > 0x12C) {
             static const RwRGBA s_black = {0, 0, 0, 0};
-            fn_80204874(&s_black);
-            fn_80173878(1.0f, 0, 1);
-            if (fn_80044E10() == UnkManager_80044254::STATE_COVERED) {
+            SetFadeColor(&s_black);
+            FadeOut(FALSE, TRUE, 1.0f);
+            if (GetFadeState() == FadeManager::STATE_COVERED) {
                 m_state = 10;
             }
         }
         break;
     case 7:
-        if (fn_80044E10() == UnkManager_80044254::STATE_COVERED) {
+        if (GetFadeState() == FadeManager::STATE_COVERED) {
             if (m_timer == 0) {
                 g_gameState.sequence.canSkipEvent = true;
                 UnkObject_801723E0::Instance()->RequestSkip();
@@ -300,19 +302,19 @@ void GoalAction::Update() {
     case 8: {
         TPjsEventActionManager *ev = UnkObject_801723E0::Instance()->GetManager();
         if (ev != 0 && ev->m_state == TPjsEventActionManager::STATE_PLAY) {
-            fn_80173834(0.0f, 1);
+            FadeIn(TRUE, 0.0f);
             m_state = 9;
         }
         break;
     }
     case 9:
         if (UnkObject_801723E0::Instance()->field_0x0 == 0) {
-            fn_80173878(1.0f, 0, 1);
+            FadeOut(FALSE, TRUE, 1.0f);
             m_state = 10;
         }
         break;
     case 10:
-        if (fn_80044E10() == UnkManager_80044254::STATE_COVERED) {
+        if (GetFadeState() == FadeManager::STATE_COVERED) {
             if (g_gameState.currentStage.isBoss) {
                 StageActionManager *mgr = StageActionManager::Instance();
                 mgr->m_endMode = StageBase::EndMode::Clear;
@@ -383,9 +385,9 @@ void GoalAction::Update() {
 
 void GoalAction::InitGoal() {
     static const RwRGBA s_white = {255, 255, 255, 255};
-    fn_80204874(&s_white);
-    fn_802051F8(3.0f);
-    fn_80173878(1.0f, 0, 1);
+    SetFadeColor(&s_white);
+    SetFadeDuration(3.0f);
+    FadeOut(FALSE, TRUE, 1.0f);
     m_state = 0;
     m_timer = 0x3C;
     m_missionType = MISSION_NORMAL;

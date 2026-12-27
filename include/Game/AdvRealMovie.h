@@ -17,10 +17,10 @@ class Phase : public AdvBase {
   public:
     class phaseImpl;
 
-    /* Constructs the opening-movie phase and allocates its 0x4-byte phaseImpl (which sets
-     * state to STATE_START, releases the cached CSD projects via CsdProjectCache::ReleaseAll,
-     * starts fade-in via fn_80173834(0.0f, 0), and selects AdvBgmSelector::BGM_NONE). Update()
-     * and Draw() require m_impl to be non-null. */
+    /* Constructs the opening-movie phase and allocates its 0x4-byte phaseImpl (which sets state to
+     * STATE_START, releases the cached CSD projects via CsdProjectCache::ReleaseAll, fades in from
+     * a covered screen (FadeIn), and selects AdvBgmSelector::BGM_NONE). Update() and Draw() require
+     * m_impl to be non-null. */
     Phase();
     virtual ~Phase();
     /* Requests MODE_TITLE through AdvModeManager::RequestMode on every call while phaseImpl is

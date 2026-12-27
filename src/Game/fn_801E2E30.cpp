@@ -8,7 +8,7 @@
 #include "Game/UnkActor_800740E4.h"
 #include "Game/GameState.h"
 #include "Game/MissionManager.h"
-#include "Game/UnkManager_80044254.h"
+#include "Game/Fade.h"
 #include "Game/StageActionManager.h"
 #include "Game/SaveMessageManager.h"
 #include "Game/StageStatus.h"
@@ -26,6 +26,7 @@
 
 using Sonicteam::System::CreateStatic;
 using Sonicteam::System::Singleton;
+using SonicteamUSA::System::Fade::FadeManager;
 
 /* The class name that the constructor stores in m_name (placeholder name). */
 const char *lbl_805E8D18 = "TPauseManager";
@@ -230,8 +231,7 @@ void TPauseManager::Update(float dt) {
 void TPauseManager::fn_801E3B40(u32 pad) {
     if (StageActionManager::Instance()->m_actionId == StageAction::Play &&
         StageActionManager::Instance()->m_entry == StageAction::None &&
-        fn_80044E10() == UnkManager_80044254::STATE_CLEAR &&
-        m_status.state != PAUSE_STATE_DISABLED) {
+        GetFadeState() == FadeManager::STATE_CLEAR && m_status.state != PAUSE_STATE_DISABLED) {
         field_0x54 = UnkObjectSingleton_80051734::Instance()->m_userPads[1] == pad ? 1 : 0;
     }
 }
@@ -243,7 +243,7 @@ int TPauseManager::fn_801E3A28() {
     if (StageActionManager::Instance()->m_entry != StageAction::None) {
         return -1;
     }
-    if (fn_80044E10() != UnkManager_80044254::STATE_CLEAR) {
+    if (GetFadeState() != FadeManager::STATE_CLEAR) {
         return -1;
     }
     if (m_status.state == PAUSE_STATE_DISABLED) {

@@ -26,13 +26,12 @@ class Phase : public StageSequenceBase {
      * succeed before polling this phase. */
     Phase();
     virtual ~Phase();
-    /* Polls the active stage/movie session, handles Start-button skip when fade is clear
-     * (fn_80044E10() returns STATE_CLEAR; requires a live sound manager from
-     * AudioManager::Instance() for the skip sound 0xE004), and advances
-     * through g_stageSequenceArgs.m_flashbackQueue by launching StageMovie ("E%04d.sfd") or
-     * StageManager entries until the queue is exhausted or cancelled. Returns true once a queue
-     * entry is found even if allocating the corresponding StageMovie or StageManager fails
-     * (leaving the active session null), and false once finished (requires m_impl to be
+    /* Polls the active stage/movie session, handles Start-button skip while the screen is clear
+     * (GetFadeState; requires a live sound manager from AudioManager::Instance() for the skip sound
+     * 0xE004), and advances through g_stageSequenceArgs.m_flashbackQueue by launching StageMovie
+     * ("E%04d.sfd") or StageManager entries until the queue is exhausted or cancelled. Returns true
+     * once a queue entry is found even if allocating the corresponding StageMovie or StageManager
+     * fails (leaving the active session null), and false once finished (requires m_impl to be
      * non-null). */
     virtual bool Update();
     /* Calls StageBase::Base::RequestExit() on m_impl's active stage session without a null check.

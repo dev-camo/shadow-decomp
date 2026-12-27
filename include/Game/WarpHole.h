@@ -40,17 +40,17 @@ class ManagerTask : public Task {
     virtual ~ManagerTask();
     /* Each update first enables the pause menu when SaveMessageManager::IsHidden is false. Then, by
      * state:
-     * 0: passes 1.0f to UnkManager_80044254::FadeOut, plays sound 0xE014 and moves to 1.
-     * 1: once the fade's m_state is STATE_COVERED: if the user still exists, places it at
-     *    m_position with its own rotation through WarpCharacter (which has its own conditions) and,
-     *    when there is a block manager, stores 2 in its m_waitFrames; then moves to 2 and clears
-     *    m_counter (whether or not the user exists).
+     * 0: fades out with the logo (FadeManager::FadeOut), plays sound 0xE014 and moves to 1.
+     * 1: once the screen is covered: if the user still exists, places it at m_position with its own
+     *    rotation through WarpCharacter (which has its own conditions) and, when there is a block
+     *    manager, stores 2 in its m_waitFrames; then moves to 2 and clears m_counter (whether or
+     *    not the user exists).
      * 2: on the update that finds m_counter at 1 (the second in this state), when there is a block
      *    manager, calls its ForceUpdate and stores 2 in its m_waitFrames, then moves to 3 either
      *    way; m_counter counts every update in this state.
      * 3: when there is a block manager and both its m_waitFrames and its m_loading are 0, sends the
-     *    user, if it still exists, a Player::EndExternalControlCommand, passes 0.0f to
-     *    UnkManager_80044254::FadeIn, plays sound 0xE015, moves to 5 and sets bit 1 of m_warpFlags.
+     *    user, if it still exists, a Player::EndExternalControlCommand, fades in
+     *    (FadeManager::FadeIn), plays sound 0xE015, moves to 5 and sets bit 1 of m_warpFlags.
      *    Otherwise it places the user again through WarpCharacter, if it still exists; without a
      *    block manager the task stays in this state.
      * 5: finishes the task when bit 0 of m_warpFlags is clear.

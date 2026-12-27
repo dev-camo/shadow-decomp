@@ -12,7 +12,7 @@
 #include "Game/TCsdSystem.h"
 #include "Game/TPjsSceneTour.h"
 #include "Game/GameState.h"
-#include "Game/UnkManager_80044254.h"
+#include "Game/Fade.h"
 #include "Game/UnkObject_800BB74C.h"
 #include "Game/UnkObject_801E59B8.h"
 #include "Game/CsdProjectCache.h"
@@ -31,6 +31,7 @@ using Chao::CSD::CSceneList;
 using Chao::CSD::RCPtr;
 using Sonicteam::System::CreateStatic;
 using Sonicteam::System::Singleton;
+using SonicteamUSA::System::Fade::FadeManager;
 
 namespace AdvReal {
 namespace Synopsis {
@@ -496,7 +497,7 @@ Phase::phaseImpl::phaseImpl()
      * because there are no lines). Portable builds start it at zero. */
     m_voiceTimer = 0.0f;
 #endif
-    fn_80173834(0.0f, 1);
+    FadeIn(TRUE, 0.0f);
     Singleton<AdvBgmSelector, CreateStatic<AdvBgmSelector> >::Instance()->SelectBgm(
         AdvBgmSelector::BGM_SYNOPSIS);
 }
@@ -542,9 +543,9 @@ void Phase::phaseImpl::UpdateLoad() {
 /* Steps (name inferred): 0 opens "Button" and "Synopsis" and shows pattern 22; 1 builds the lines
  * once the opening motions have stopped; 2 waits for start on pad 4 or for the last line to have
  * played and faded out, then fades out (the button also plays sound 0xE004; the last line also
- * closes "Synopsis"); 3 ends the phase and requests MODE_NONE when fn_80044E10 returns
- * STATE_COVERED (the step stays 3, so this repeats while fn_80044E10 returns STATE_COVERED). Step
- * 2 requires m_tail non-null (see BuildLines's contract). */
+ * closes "Synopsis"); 3 ends the phase and requests MODE_NONE when the screen is covered
+ * (GetFadeState); the step stays 3, so this repeats while the screen stays covered. Step 2 requires
+ * m_tail non-null (see BuildLines's contract). */
 void Phase::phaseImpl::UpdatePlay() {
     switch (m_step) {
     case STEP_0:
@@ -570,16 +571,16 @@ void Phase::phaseImpl::UpdatePlay() {
         if (IsMenuButtonPressed(MENU_BUTTON_START, 4)) {
             m_step = STEP_3;
             AudioManager::Instance()->Play(0xE004, 0, 0);
-            fn_80173878(1.0f, 1, 1);
+            FadeOut(TRUE, TRUE, 1.0f);
         }
         if (m_tail->voice == 0 && m_tail->alpha <= 0.0f) {
             m_step = STEP_3;
             m_tours.GetTour(s_sceneNames[0])->fn_8003DA58("Close", 1);
-            fn_80173878(1.0f, 1, 1);
+            FadeOut(TRUE, TRUE, 1.0f);
         }
         break;
     case STEP_3:
-        if (fn_80044E10() == UnkManager_80044254::STATE_COVERED) {
+        if (GetFadeState() == FadeManager::STATE_COVERED) {
             ContinueStory();
             Singleton<AdvModeManager, CreateStatic<AdvModeManager> >::Instance()->RequestMode(
                 AdvModeManager::MODE_NONE);

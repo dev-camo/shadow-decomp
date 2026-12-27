@@ -20,7 +20,7 @@
  * something shows which file it is. */
 #include "Game/DeltaMorphAnimManagerTask.h"
 #include "Game/Singleton.h"
-#include "Game/UnkManager_80044254.h"
+#include "Game/Fade.h"
 #include "Game/UnkPackList_801702E4.h"
 #include "Game/FileManager.h"
 #include "Game/GameState.h"
@@ -40,6 +40,7 @@
 
 using Sonicteam::System::CreateStatic;
 using Sonicteam::System::Singleton;
+using SonicteamUSA::System::Fade::FadeManager;
 
 const char *TPjsEventActionManager::s_name = "TPjsEventActionManager";
 
@@ -140,7 +141,7 @@ void TPjsEventActionManager::RequestSkip() {
 static char lbl_80580240[0x20];
 
 void TPjsEventActionManager::Update(float) {
-    if (fn_80044E10() == UnkManager_80044254::STATE_CLEAR &&
+    if (GetFadeState() == FadeManager::STATE_CLEAR &&
         (UnkObjectSingleton_80051734::Instance()->GetElement(4).pressed & 0x400) == 0x400 &&
         !UnkObject_801723E0::Instance()->field_0x8 && g_gameState.sequence.canSkipEvent) {
         field_0x34 = true;
@@ -151,11 +152,11 @@ void TPjsEventActionManager::Update(float) {
             return;
         }
         TPjsEventActionFade::Stop();
-        fn_80173878(1.0f, 0, 1);
+        FadeOut(FALSE, TRUE, 1.0f);
         if (s_scenes[(m_slot + 1) % 2] == 0 ||
             s_scenes[GetNextSlot()]->m_loadState ==
                 TPjsEventActionScene::LOAD_STATE_LOAD_SCENE_FINISH) {
-            if (fn_80044E10() == UnkManager_80044254::STATE_COVERED) {
+            if (GetFadeState() == FadeManager::STATE_COVERED) {
                 Finish();
                 return;
             }
@@ -239,7 +240,7 @@ void TPjsEventActionManager::Update(float) {
             break;
         }
         m_state = STATE_CREATE_NEXT_SCENE;
-        fn_80173834(0.0f, 1);
+        FadeIn(TRUE, 0.0f);
         s_scenes[m_slot]->SetVisible(true);
         s_scenes[m_slot]->field_0x68 = false;
         break;
@@ -324,7 +325,7 @@ void TPjsEventActionManager::Update(float) {
         if (s_scenes[m_slot]->m_loadState == TPjsEventActionScene::LOAD_STATE_LOAD_SCENE_FINISH) {
             field_0x34 = true;
             m_state = STATE_CREATE_NEXT_SCENE;
-            fn_80173878(1.0f, 0, 1);
+            FadeOut(FALSE, TRUE, 1.0f);
         }
         break;
     case STATE_FINISH:

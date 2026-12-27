@@ -31,7 +31,7 @@
 #include "Game/GameState.h"
 #include "Game/UnkHandleTable_80045E58.h"
 #include "Game/Render.h"
-#include "Game/UnkManager_80044254.h"
+#include "Game/Fade.h"
 #include "Game/SaveMessageManager.h"
 #include "Game/MotionSystem.h"
 #include "Game/UnkObject_80051734.h"
@@ -223,8 +223,8 @@ bool fn_801E2234(void) {
     new ResourceManagerTask(TaskManager::Instance()->GetTaskRoot(TaskRoot::System));
     new SonicteamUSA::System::DebugDisp;
     LandManager::Instance();
-    fn_8004414C(TaskManager::Instance()->GetTaskRoot(TaskRoot::System),
-                RenderLevelManager::Instance()->GetLevel(RenderLevel_OnFade));
+    InitializeFade(TaskManager::Instance()->GetTaskRoot(TaskRoot::System),
+                   RenderLevelManager::Instance()->GetLevel(RenderLevel_OnFade));
     UnkRegistry_8010A458::Instance();
     new TextureUVAnimManagerTask(TaskManager::Instance()->GetTaskRoot(TaskRoot::System));
     UnkRegistry_801DE414Singleton::Instance();
@@ -251,7 +251,7 @@ bool fn_801E2234(void) {
 bool fn_801E21E4(void) {
     Rt2dClose();
     fn_8003723C();
-    fn_80044148();
+    FinalizeFade();
     AudioManager::Instance()->DestroyADXTask();
     AudioManager::Instance()->ReleaseCommonSE();
     AudioManager::Instance()->Finalize();

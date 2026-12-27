@@ -3,11 +3,13 @@
 #include "Game/StageManager.h"
 #include "Game/AdvRealStaffRoll.h"
 #include "Game/NowLoading.h"
-#include "Game/UnkManager_80044254.h"
+#include "Game/Fade.h"
+
+using SonicteamUSA::System::Fade::FadeManager;
 
 StageStaffroll::StageStaffroll(int arg0, int arg1) : StageBase::Base(StageBase::Kind::Staffroll) {
     NowLoading::Hide();
-    fn_80173834(0.0f, 1);
+    FadeIn(TRUE, 0.0f);
     AdvReal::StaffRoll::StaffRollTask::Create(arg0, arg1);
 }
 
@@ -15,8 +17,8 @@ StageStaffroll::~StageStaffroll() {}
 
 StageBase::EndMode::Id StageStaffroll::Update() {
     if (AdvReal::StaffRoll::StaffRollTask::IsFinished() != 0) {
-        fn_80173878(1.0f, 0, 1);
-        if (fn_80044E10() == UnkManager_80044254::STATE_COVERED) {
+        FadeOut(FALSE, TRUE, 1.0f);
+        if (GetFadeState() == FadeManager::STATE_COVERED) {
             return StageBase::EndMode::Staffroll;
         }
     }

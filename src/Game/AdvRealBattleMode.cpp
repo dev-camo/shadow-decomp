@@ -10,7 +10,7 @@
 #include "Game/StageSequenceManager.h"
 #include "Game/UnkCharacterId.h"
 #include "Game/GameState.h"
-#include "Game/UnkManager_80044254.h"
+#include "Game/Fade.h"
 #include "Game/MenuSettings.h"
 #include "Game/UnkObject_801E59B8.h"
 #include "Game/UnkObject_80051734.h"
@@ -29,6 +29,7 @@ using Chao::CSD::CSceneList;
 using Chao::CSD::RCPtr;
 using Sonicteam::System::CreateStatic;
 using Sonicteam::System::Singleton;
+using SonicteamUSA::System::Fade::FadeManager;
 
 namespace AdvReal {
 namespace BattleMode {
@@ -106,7 +107,7 @@ static const int s_stageIds[3] = {800, 801, 802};
 
 Phase::phaseImpl::phaseImpl() : m_state(STATE_LOAD) {
     m_project = NULL;
-    fn_80173834(0.0f, 1);
+    FadeIn(TRUE, 0.0f);
     field_0x48 = 0;
     field_0x44 = 0;
 }
@@ -578,11 +579,11 @@ bool Phase::phaseImpl::UpdateMatchSelect() {
 bool Phase::phaseImpl::UpdateClose() {
     switch (m_step) {
     case STEP_0:
-        fn_80173878(1.0f, 1, 1);
+        FadeOut(TRUE, TRUE, 1.0f);
         m_step = STEP_1;
         break;
     case STEP_1:
-        if (fn_80044E10() == UnkManager_80044254::STATE_COVERED) {
+        if (GetFadeState() == FadeManager::STATE_COVERED) {
             Singleton<AdvModeManager, CreateStatic<AdvModeManager> >::Instance()->RequestMode(
                 m_nextMode);
         }

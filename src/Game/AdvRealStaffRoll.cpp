@@ -5,7 +5,7 @@
 #include "Game/StageManager.h"
 #include "Game/TPauseManager.h"
 #include "Game/TPjsEventActionManager.h"
-#include "Game/UnkManager_80044254.h"
+#include "Game/Fade.h"
 #include "Game/UnkObject_80051734.h"
 #include "Game/AudioManager.h"
 #include "Game/StaffRollMovies.h"
@@ -86,9 +86,9 @@ StaffRollTask::StaffRollTask(Task *parent, s32 route, s32 noSkip)
         Finish();
     }
 
-    fn_802051F8(0.75f);
-    fn_80204874(&s_fadeColor);
-    Singleton<UnkManager_80044254, CreateStatic<UnkManager_80044254> >::Instance()->SetAlpha(1.0f);
+    SetFadeDuration(0.75f);
+    SetFadeColor(&s_fadeColor);
+    FadeManagerSingleton::Instance()->SetAlpha(1.0f);
     TPauseManager::Instance()->Disable();
 }
 
@@ -130,7 +130,7 @@ void StaffRollTask::Update(float dt) {
                 m_drawTask->m_movies = m_movies;
                 m_drawTask->m_text = m_text;
                 m_state = STATE_RUNNING;
-                fn_80173834(0.0f, 1);
+                FadeIn(TRUE, 0.0f);
                 AudioManager::Instance()->PlayBGM(s_songs[m_route]);
             }
         }
@@ -205,7 +205,7 @@ int StaffRollTask::Advance(float dt) {
                 }
             }
         } else if (left < 1.0f + fadeIn) {
-            fn_80173878(1.0f, 0, 1);
+            FadeOut(FALSE, TRUE, 1.0f);
         }
     }
     return 1;
