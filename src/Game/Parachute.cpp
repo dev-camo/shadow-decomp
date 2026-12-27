@@ -150,11 +150,7 @@ void Parachute::UpdateMotion(float dt) {
     Vector3 movement = m_charInfo->m_position - m_previousPosition;
     Vector3 position = m_previousPosition;
 
-    /* Matching workaround: the manager is fetched on its own and not used. The original calls the
-     * getter at this point and discards r3 (USA (GUPE8P) 0x80292BC8, before 0 is loaded as
-     * fn_801BFC28's first argument), as the other callers of fn_801BFC28 that pass 0 there do (see
-     * fn_801BFC28.h); the source form behind the call, probably a shared inline wrapper, is
-     * unknown. Revisit when the wrapper is recovered. */
+    /* The original fetches the manager here and does not use it (see fn_801BFC28.h). */
     CharaColliManagerSingleton::Instance();
     if (fn_801BFC28(0, &position, &movement, &m_sweepFlags, 0, 10.0f)) {
         m_charInfo->m_position = position;
