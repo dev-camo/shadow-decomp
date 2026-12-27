@@ -9,11 +9,13 @@ namespace System {
 namespace Effect {
 
 /* Original RTTI name. Extends EffectLocusRW3 with saved m_renderGroup state in m_savedRenderGroup
- * (name inferred; written by Update when m_commandFlags bits 1 and 2 are set, and restored when
- * bit 1 is set, bit 2 is clear, and m_renderGroup == 5). */
+ * (name inferred). On an active, unpaused effect, Update saves the current group when switching to
+ * glare group 5 and restores it when leaving that group (driven by COMMAND_GLARE_CHANGED and
+ * COMMAND_GLARE_ENABLED in m_commandFlags). */
 class EffectLocusUSA : public ::Effect::RW3::EffectLocusRW3 {
   public:
-    /* Requires non-null definition when m_flags bit 0 is set after base construction. */
+    /* Requires non-null definition when ELEMENT_ACTIVE is set in m_flags after base
+     * construction. */
     EffectLocusUSA(::Effect::System::UnkEffectElementData7 *definition,
                    ::Effect::System::EffectLaunchInfo *info,
                    ::Effect::System::EffectManager *manager);

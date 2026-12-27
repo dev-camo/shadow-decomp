@@ -35,12 +35,12 @@ class AdjustCosRot : public SonicteamUSA::System::Camera::CameraAdjust {
     virtual ~AdjustCosRot();
 
     /* UnkSlot1 stores the start point of the record at 0x30 minus the vector at 0x40 of the part at
-     * 0xF8 of the mode's camera unit. */
-    /* 0xB0 */ Vector3 field_0xB0;
+     * 0xF8 of the mode's camera unit (member names below inferred from UnkSlot1 and UnkSlot2). */
+    /* 0xB0 */ Vector3 m_startOffset;
     /* UnkSlot1 stores the end point of the record at 0x30 minus its start point, normalised with
-     * Vector3::Normalize, and the length before normalisation in field_0xC8. */
-    /* 0xBC */ Vector3 field_0xBC;
-    /* 0xC8 */ float field_0xC8;
+     * Vector3::Normalize, and the length before normalisation in m_distance. */
+    /* 0xBC */ Vector3 m_direction;
+    /* 0xC8 */ float m_distance;
 };
 CHECK_SIZEOF(AdjustCosRot, 0xCC);
 
