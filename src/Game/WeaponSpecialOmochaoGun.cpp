@@ -13,6 +13,7 @@
 #include "Game/WeaponEffect.h"
 #include "Game/ResourceRequest.h"
 #include "Game/WeaponSpecial.h"
+#include "Game/WeaponUtility.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
@@ -132,14 +133,15 @@ void OmochaoGun::fn_8005CF38() {
  * allocation in the constructor) and usable frame 0 storage (PlayShotSound also dereferences the
  * frame 0 pointer via GetTranslation). */
 float OmochaoGun::Shoot(const Vector3 &arg) {
-    Weapon::Bullet::BulletParam params = fn_80069424(this, field_0x1C->GetFrameMatrix(0), arg);
+    Weapon::Bullet::BulletParam params =
+        Weapon::MakeBulletParam(this, field_0x1C->GetFrameMatrix(0), arg);
     params.m_reflectCallback = field_0x3C;
     return Fire(params);
 }
 
 float OmochaoGun::ShootAt(const Vector3 &arg, const Vector3 &target) {
     Weapon::Bullet::BulletParam params =
-        fn_80069298(this, field_0x1C->GetFrameMatrix(0), arg, target);
+        Weapon::MakeBulletParam(this, field_0x1C->GetFrameMatrix(0), arg, target);
     params.m_reflectCallback = field_0x3C;
     return Fire(params);
 }

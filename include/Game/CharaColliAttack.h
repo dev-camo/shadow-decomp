@@ -74,7 +74,7 @@ class AttackCallbackParam {
      * (GUPE8P) 0x800C63E0 and 0x800C64D4). The callbacks run before that function returns, so what
      * it points to only has to live for that call. The manager does not know its type (void pointer
      * inferred): the caller and the callbacks of its attack object agree on it. The sweeps of the
-     * bullets (fn_8005AFE4, fn_8005A9D0 and one in BulletHoming.cpp) pass their BulletHit, whose
+     * bullets (Weapon::Bullet::TestHit, TestLaserHit and TestTargetHit) pass their BulletHit, whose
      * m_attackResult and m_isHit are set by OnHitAfter of the bullet; Vehicle::AirSaucer and
      * Vehicle::BirdBase pass the hit's normal (Vector3), which their callbacks read; all others
      * pass null. */
@@ -182,12 +182,5 @@ CHECK_SIZEOF(CharaColliAttack, 0x58);
 } // namespace CharaColli
 } // namespace System
 } // namespace SonicteamUSA
-
-extern "C" {
-/* Factory scope and scalar spellings are inferred; arg0 is unused. */
-boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliAttack>
-fn_8005A300(int arg0, boost::weak_ptr<CharInfo> owner, AttackCallback hitBeforeCallback,
-            AttackCallback hitAfterCallback, float damage);
-}
 
 #endif

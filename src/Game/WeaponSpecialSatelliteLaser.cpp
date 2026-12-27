@@ -11,6 +11,7 @@
 #include "Game/WeaponLockonBase.h"
 #include "Game/ResourceRequest.h"
 #include "Game/WeaponSpecial.h"
+#include "Game/WeaponUtility.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/weak_ptr.hpp"
 #include "layout_check.h"
@@ -92,8 +93,8 @@ void SatelliteLaser::Update(float dt) {
 float SatelliteLaser::OnFire(const boost::shared_ptr<Weapon::LockonTarget> &target,
                              int frameIndex) {
     if (GetTargetCount() > 0) {
-        Weapon::Bullet::Create(m_kind,
-                               fn_800690E4(this, field_0x1C->GetFrameMatrix(frameIndex), target));
+        Weapon::Bullet::Create(
+            m_kind, Weapon::MakeBulletParam(this, field_0x1C->GetFrameMatrix(frameIndex), target));
         AddFiredCount(1);
     }
     return s_fireInterval;

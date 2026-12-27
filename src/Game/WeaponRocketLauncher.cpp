@@ -19,6 +19,7 @@
 #include "Game/WeaponLockonBase.h"
 #include "Game/WeaponEffect.h"
 #include "Game/ResourceRequest.h"
+#include "Game/WeaponUtility.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/weak_ptr.hpp"
 #include "layout_check.h"
@@ -152,7 +153,7 @@ void RocketLauncher::Update(float dt) {
 
 float RocketLauncher::OnFire(const boost::shared_ptr<LockonTarget> &target, int frameIndex) {
     Matrix34 *matrix = field_0x1C->GetFrameMatrix(frameIndex + 2);
-    Bullet::Create(m_kind, fn_800690E4(this, matrix, target));
+    Bullet::Create(m_kind, MakeBulletParam(this, matrix, target));
     PlayBackblastEffects();
     PlayShotEffects(m_kind, matrix, GetOwner());
     AddFiredCount(1);

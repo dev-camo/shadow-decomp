@@ -3,6 +3,8 @@
  * Game/Weapon.cpp), where the file follows BulletSatelliteLaser.cpp (0x27BD60), and from
  * Game/WeaponUtility.cpp, its counterpart for the weapons. Definitions are in reverse address order
  * (deferred inlining emits functions last-defined first). */
+#include "Game/BulletUtility.h"
+
 #include "Game/BulletBase.h"
 #include "Game/CharInfo.h"
 #include "Game/CharaColliAttack.h"
@@ -24,9 +26,12 @@ using SonicteamUSA::System::CharaColli::CharaColliManager;
 using SonicteamUSA::System::Collision::CollisionResult;
 using SonicteamUSA::System::Collision::CollisionResultList;
 
+namespace Weapon {
+namespace Bullet {
+
 /* Unchecked contract: record->context is passed as an int * pointing to the CharInfo::m_userID of
  * the owners to ignore (or -1 to accept all owners). */
-extern "C" bool fn_8005B5A0(const UnkProbeFilterRecord *record) {
+static bool IsBulletTarget(const UnkProbeFilterRecord *record) {
     int *userID = reinterpret_cast<int *>(record->context);
     if ((record->flags & 0xC0018) != 0) {
         return false;
@@ -46,30 +51,28 @@ extern "C" bool fn_8005B5A0(const UnkProbeFilterRecord *record) {
     return true;
 }
 
-extern "C" Weapon::Bullet::BulletHit fn_8005B490(const Weapon::Bullet::BulletParam &params,
-                                                 int group) {
+BulletHit TestMuzzleHit(const BulletParam &params, int cullingGroup) {
     if (params.m_owner.expired()) {
-        return Weapon::Bullet::BulletHit(false);
+        return BulletHit(false);
     }
 
     boost::shared_ptr<CharInfo> owner = params.m_owner.lock();
     Vector3 dir = params.m_direction.Normalized();
     float dist = Dot(params.m_position - owner->m_position, dir);
     Vector3 start = params.m_position - dir * dist;
-    return fn_8005B2F0(group, &start, &params.m_position, params.m_owner.lock()->GetUserID());
+    return TestHit(cullingGroup, &start, &params.m_position, params.m_owner.lock()->GetUserID());
 }
 
-extern "C" Weapon::Bullet::BulletHit fn_8005B2F0(int group, const Vector3 *start,
-                                                 const Vector3 *end, int userID) {
+BulletHit TestHit(int cullingGroup, const Vector3 *start, const Vector3 *end, int userID) {
     Line segment(*start, *end);
     /* The original emits both stores (USA (GUPE8P) 0x8005B334); MWCC keeps the first store because
      * &context is passed to fn_80021FE4. */
     int context = -1;
     context = userID;
     CollisionResultList *hits = ProbeWorldSingleton::Instance()->fn_80021FE4(
-        &segment, 3, group, fn_8005B5A0, reinterpret_cast<std::intptr_t>(&context));
+        &segment, 3, cullingGroup, IsBulletTarget, reinterpret_cast<std::intptr_t>(&context));
     if (hits != 0) {
-        Weapon::Bullet::BulletHit result(false);
+        BulletHit result(false);
         for (UnkProbeIterator_80027374 it(hits->Begin()); it != hits->End(); it++) {
             CollisionResult *node = *it;
             UnkProbeHit_8001E9BC *hit = node->GetHit();
@@ -94,35 +97,33 @@ extern "C" Weapon::Bullet::BulletHit fn_8005B2F0(int group, const Vector3 *start
         delete hits;
         return result;
     }
-    return Weapon::Bullet::BulletHit(false);
+    return BulletHit(false);
 }
 
-extern "C" Weapon::Bullet::BulletHit
-fn_8005B1F8(const Weapon::Bullet::BulletParam &params, int group,
-            const boost::shared_ptr<CharaColliAttack> &attack) {
+BulletHit TestMuzzleHit(const BulletParam &params, int cullingGroup,
+                        const boost::shared_ptr<CharaColliAttack> &attack) {
     if (params.m_owner.expired()) {
-        return Weapon::Bullet::BulletHit(false);
+        return BulletHit(false);
     }
 
     boost::shared_ptr<CharInfo> owner = params.m_owner.lock();
     Vector3 dir = params.m_direction.Normalized();
     float dist = Dot(params.m_position - owner->m_position, dir);
     Vector3 start = params.m_position - dir * dist;
-    return fn_8005AFE4(group, &start, &params.m_position, attack);
+    return TestHit(cullingGroup, &start, &params.m_position, attack);
 }
 
-extern "C" Weapon::Bullet::BulletHit
-fn_8005AFE4(int group, const Vector3 *start, const Vector3 *end,
-            const boost::shared_ptr<CharaColliAttack> &attack) {
+BulletHit TestHit(int cullingGroup, const Vector3 *start, const Vector3 *end,
+                  const boost::shared_ptr<CharaColliAttack> &attack) {
     Line segment(*start, *end);
     int context = -1;
     if (attack.get() != 0 && !attack->m_owner.expired()) {
         context = attack->m_owner.lock()->GetUserID();
     }
     CollisionResultList *hits = ProbeWorldSingleton::Instance()->fn_80021FE4(
-        &segment, 3, group, fn_8005B5A0, reinterpret_cast<std::intptr_t>(&context));
+        &segment, 3, cullingGroup, IsBulletTarget, reinterpret_cast<std::intptr_t>(&context));
     if (hits != 0) {
-        Weapon::Bullet::BulletHit result(false);
+        BulletHit result(false);
         for (UnkProbeIterator_80027374 it(hits->Begin()); it != hits->End(); it++) {
             CollisionResult *node = *it;
             UnkProbeHit_8001E9BC *hit = node->GetHit();
@@ -147,13 +148,11 @@ fn_8005AFE4(int group, const Vector3 *start, const Vector3 *end,
         delete hits;
         return result;
     }
-    return Weapon::Bullet::BulletHit(false);
+    return BulletHit(false);
 }
 
-extern "C" Weapon::Bullet::BulletHit fn_8005A9D0(int group, const Vector3 *start,
-                                                 const Vector3 *end,
-                                                 const boost::shared_ptr<CharaColliAttack> &attack,
-                                                 bool stopAtHit) {
+BulletHit TestLaserHit(int cullingGroup, const Vector3 *start, const Vector3 *end,
+                       const boost::shared_ptr<CharaColliAttack> &attack, bool stopAtHit) {
     Line segment(*start, *end);
     int context = -1;
     if (attack.get() != 0 && !attack->m_owner.expired()) {
@@ -161,10 +160,10 @@ extern "C" Weapon::Bullet::BulletHit fn_8005A9D0(int group, const Vector3 *start
     }
     UnkWorld_80020D40 *probeWorld = ProbeWorldSingleton::Instance();
     CharaColliManager *manager = CharaColliManagerSingleton::Instance();
-    CollisionResultList *hits = probeWorld->fn_80021FE4(&segment, 3, group, fn_8005B5A0,
+    CollisionResultList *hits = probeWorld->fn_80021FE4(&segment, 3, cullingGroup, IsBulletTarget,
                                                         reinterpret_cast<std::intptr_t>(&context));
     if (hits != 0) {
-        Weapon::Bullet::BulletHit result(false);
+        BulletHit result(false);
         for (UnkProbeIterator_80027374 it(hits->Begin()); it != hits->End(); it++) {
             CollisionResult *node = *it;
             UnkProbeHit_8001E9BC *hit = node->GetHit();
@@ -208,12 +207,12 @@ extern "C" Weapon::Bullet::BulletHit fn_8005A9D0(int group, const Vector3 *start
         delete hits;
         return result;
     }
-    return Weapon::Bullet::BulletHit(false);
+    return BulletHit(false);
 }
 
-extern "C" boost::shared_ptr<CharaColliAttack>
-fn_8005A300(int arg0, boost::weak_ptr<CharInfo> owner, AttackCallback hitBeforeCallback,
-            AttackCallback hitAfterCallback, float damage) {
+boost::shared_ptr<CharaColliAttack> CreateAttack(Side::Id side, boost::weak_ptr<CharInfo> owner,
+                                                 AttackCallback hitBeforeCallback,
+                                                 AttackCallback hitAfterCallback, float damage) {
     boost::shared_ptr<CharaColliAttack> attack =
         boost::shared_ptr<CharaColliAttack>(new CharaColliAttack());
 
@@ -226,14 +225,15 @@ fn_8005A300(int arg0, boost::weak_ptr<CharInfo> owner, AttackCallback hitBeforeC
     return attack;
 }
 
-extern "C" Weapon::Bullet::BulletPosition fn_8005A228(const Weapon::Bullet::BulletParam &params,
-                                                      float speed) {
+BulletPosition InitMotion(const BulletParam &params, float speed) {
     float proj = Dot(params.m_shooterVelocity, params.m_direction.Normalized());
     float bonus = 0.0f;
     if (proj > bonus) {
         bonus = proj;
     }
-    return Weapon::Bullet::BulletPosition(params.m_position,
-                                          params.m_direction.Normalized() * (speed + bonus),
-                                          UnkRotation3(ForwardToAngles(-params.m_direction), 0.0f));
+    return BulletPosition(params.m_position, params.m_direction.Normalized() * (speed + bonus),
+                          UnkRotation3(ForwardToAngles(-params.m_direction), 0.0f));
 }
+
+} // namespace Bullet
+} // namespace Weapon

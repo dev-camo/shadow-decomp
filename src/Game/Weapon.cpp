@@ -8,6 +8,7 @@
 #include "Game/Weapon.h"
 #include "Game/WeaponBase.h"
 #include "Game/WeaponItem.h"
+#include "Game/WeaponUtility.h"
 #include "layout_check.h"
 
 namespace Weapon {

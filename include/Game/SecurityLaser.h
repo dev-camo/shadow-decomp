@@ -52,13 +52,13 @@ class SetSecurityLaser : public Gadget {
     /* Advances the movement and the swing by dt (name inferred). */
     void UpdateMotion(float dt);
     /* Sets the beam's segment from the frame along the gadget's rotation and the swing angle, cuts
-     * it at the object that fn_80021E24 finds while flag bit 0 is set, passes it to the
-     * attack object (fn_8005AFE4) and moves the effect to the beam's end (name inferred). */
+     * it at the object that fn_80021E24 finds while flag bit 0 is set, passes it to the attack
+     * object (Weapon::Bullet::TestHit) and moves the effect to the beam's end (name inferred). */
     void UpdateBeam();
     /* Keeps the sound with the name of the base model and "_lp" behind it (name inferred). */
     void FindLoopSound();
-    /* The two callbacks that fn_8005A300 gives the attack object. Both are empty (names
-     * inferred). */
+    /* The two callbacks that Weapon::Bullet::CreateAttack gives the attack object. Both are empty
+     * (names inferred). */
     void OnHitBefore(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     void OnHitAfter(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
 

@@ -13,6 +13,7 @@
 #include "Game/WeaponLockonBase.h"
 #include "Game/WeaponEffect.h"
 #include "Game/ResourceRequest.h"
+#include "Game/WeaponUtility.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/weak_ptr.hpp"
 #include "layout_check.h"
@@ -112,7 +113,7 @@ void AntiTankMissile::Update(float dt) {
 
 float AntiTankMissile::OnFire(const boost::shared_ptr<LockonTarget> &target, int frameIndex) {
     (void)frameIndex;
-    Bullet::Create(m_kind, fn_800690E4(this, field_0x1C->GetFrameMatrix(2), target));
+    Bullet::Create(m_kind, MakeBulletParam(this, field_0x1C->GetFrameMatrix(2), target));
     PlayShotEffects();
     AddFiredCount(1);
     return 0.25f;

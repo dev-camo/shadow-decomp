@@ -12,13 +12,13 @@ namespace Weapon {
 namespace Bullet {
 
 /* The 0x24-byte record at 0x4 of every Weapon::Bullet::BulletBase (class name from the RTTI string
- * of a bound function in Game/PlayerShadowWeaponGun.cpp). Its default constructor (0x80052390)
- * sets only rotation (to 0), the constructor at 0x80053878 copies its three arguments, the copy
- * constructor is at 0x80052914 and the assignment at 0x8005246C. Member names are inferred: fn_8005A228 sets velocity to a
- * direction scaled by a speed and rotation to a pitch and yaw with a zero roll, and
- * Weapon::Bullet::ChaosSpear::ChaosSpear moves position by velocity * dt. The type of rotation is
- * inferred: the copy constructor copies position and velocity through Vector3's out-of-line
- * copy constructor and rotation member by member, as UnkRotation3 is copied. */
+ * of a bound function in Game/PlayerShadowWeaponGun.cpp). Its default constructor (0x80052390) sets
+ * only rotation (to 0), the constructor at 0x80053878 copies its three arguments, the copy
+ * constructor is at 0x80052914 and the assignment at 0x8005246C. Member names are inferred:
+ * InitMotion sets velocity to a direction scaled by a speed and rotation to a pitch and yaw with a
+ * zero roll, and Weapon::Bullet::ChaosSpear::ChaosSpear moves position by velocity * dt. The type
+ * of rotation is inferred: the copy constructor copies position and velocity through Vector3's
+ * out-of-line copy constructor and rotation member by member, as UnkRotation3 is copied. */
 class BulletPosition {
   public:
     /* An inline function: the PS2 release (SLUS-21261) expands it in the call operator of the laser
@@ -33,33 +33,18 @@ class BulletPosition {
 };
 CHECK_SIZEOF(Weapon::Bullet::BulletPosition, 0x24);
 
-} // namespace Bullet
-} // namespace Weapon
-
-extern "C" {
-/* Returns the motion with which a bullet starts: at the position of params, along their direction
- * with the given speed, to which the part of the shooter's velocity along the direction is added
- * when it is above 0, and turned to the pitch and yaw of the reversed direction with a zero roll
- * (behaviour from its body; the name of the function is unknown, the reference and the by-value
- * result are inferred). */
-Weapon::Bullet::BulletPosition fn_8005A228(const Weapon::Bullet::BulletParam &params, float speed);
-}
-
-namespace Weapon {
-namespace Bullet {
-
 /* Weapon::Bullet::BulletBase (class name from RTTI): the base of the bullets. Its constructor
  * (0x8005230C) and destructor (0x80052240) are out of line; the constructor copies the parameters'
  * side and owner, sets m_cullingGroup to the group of a player's attacks for Side::Player and to
- * that of an enemy's otherwise, sets m_distance to 0 and passes the bullet to fn_80058B80 with the
- * object that UnkManagerSingleton_800522A8::Instance() returns; the destructor passes it to
- * fn_80058B5C with the same object. Slot 1 of its vtable (0x8051D840) is null (a pure virtual
- * function). Member names are inferred, and so is the reference parameter of the constructor. */
+ * that of an enemy's otherwise, sets m_distance to 0 and enters the bullet in the manager
+ * (BulletManager::Add); the destructor takes it out (BulletManager::Remove). Slot 1 of its vtable
+ * (0x8051D840) is null (a pure virtual function). Member names are inferred, and so is the
+ * reference parameter of the constructor. */
 class BulletBase {
   public:
     BulletBase(const BulletParam &params);
     /* Copies motion, m_side, m_cullingGroup and m_owner from other, resets m_distance to 0 and
-     * registers with the bullet list (USA (GUPE8P) 0x800523A4). */
+     * enters itself in the manager (USA (GUPE8P) 0x800523A4). */
     BulletBase(const BulletBase &other);
     virtual ~BulletBase();
     /* Weapon::Bullet::ChaosSpear::ChaosSpear moves its motion by dt (name inferred). */

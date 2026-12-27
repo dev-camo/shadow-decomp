@@ -33,12 +33,12 @@ class ChaosSpear : public BulletBase {
                float charge);
     virtual ~ChaosSpear();
     /* Moves the motion's position by velocity * dt, adds the step's length to m_distance and tests
-     * the attack along the step with fn_8005AFE4. At a hit it plays the hit effect and moves the
+     * the attack along the step with TestHit. At a hit it plays the hit effect and moves the
      * position to that of the hit instead. It then calls UpdateEffectMatrix and deletes the spear
      * after a hit or when m_distance >= 400 units. */
     virtual void Update(float dt);
 
-    /* The two callbacks that fn_8005A300 gives the attack object (names inferred). OnHitBefore
+    /* The two callbacks that CreateAttack gives the attack object (names inferred). OnHitBefore
      * stores the normalised velocity in the parameter's m_direction and the speed (500 units a
      * second) in m_speed. OnHitAfter passes a copy of the parameter's m_defender to AddHit of the
      * attack object (m_attack is not tested for null), copies m_result to m_attackResult of the
@@ -69,8 +69,8 @@ class ChaosSpear : public BulletBase {
     /* 0x50 */ boost::shared_ptr<Effect::PJS::Launcher> m_launcher;
     /* The constructor's charge, set to 1 from 0.9995 on. */
     /* 0x58 */ float m_charge;
-    /* 14 * m_charge + 6, passed as fn_8005A300's last argument. */
-    /* 0x5C */ float field_0x5C;
+    /* The attack's damage: 14 * m_charge + 6. */
+    /* 0x5C */ float m_damage;
     /* 0x60 */ bool m_fullCharge;
 };
 CHECK_SIZEOF(Weapon::Bullet::ChaosSpear::ChaosSpear, 0x64);

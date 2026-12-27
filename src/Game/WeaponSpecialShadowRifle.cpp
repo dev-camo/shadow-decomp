@@ -13,6 +13,7 @@
 #include "Game/WeaponEffect.h"
 #include "Game/ResourceRequest.h"
 #include "Game/WeaponSpecial.h"
+#include "Game/WeaponUtility.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/weak_ptr.hpp"
 #include "layout_check.h"
@@ -27,9 +28,8 @@ class ShadowRifle : public Weapon::WeaponGunBase {
     virtual void fn_8005CFF0(const Vector3 *position, const UnkRotation3 *rotation);
     /* Also advances the model. */
     virtual void Update(float dt);
-    /* Shoot a bullet from the model's frame 0, straight ahead (Shoot, with the parameters of
-     * fn_80069424) or at target (ShootAt, fn_80069298), call PlayShotEffects, add 1 to field_0x38
-     * and return 0.25. */
+    /* Shoot a bullet from the model's frame 0, straight ahead (Shoot) or at target (ShootAt), call
+     * PlayShotEffects, add 1 to field_0x38 and return 0.25. */
     virtual float Shoot(const Vector3 &arg);
     virtual float ShootAt(const Vector3 &arg, const Vector3 &target);
 
@@ -92,14 +92,16 @@ void ShadowRifle::Update(float dt) {
 }
 
 float ShadowRifle::Shoot(const Vector3 &arg) {
-    Weapon::Bullet::Create(m_kind, fn_80069424(this, field_0x1C->GetFrameMatrix(0), arg));
+    Weapon::Bullet::Create(m_kind,
+                           Weapon::MakeBulletParam(this, field_0x1C->GetFrameMatrix(0), arg));
     PlayShotEffects();
     fn_8005EB94(1);
     return 0.25f;
 }
 
 float ShadowRifle::ShootAt(const Vector3 &arg, const Vector3 &target) {
-    Weapon::Bullet::Create(m_kind, fn_80069298(this, field_0x1C->GetFrameMatrix(0), arg, target));
+    Weapon::Bullet::Create(
+        m_kind, Weapon::MakeBulletParam(this, field_0x1C->GetFrameMatrix(0), arg, target));
     PlayShotEffects();
     fn_8005EB94(1);
     return 0.25f;

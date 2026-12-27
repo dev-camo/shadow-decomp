@@ -5,13 +5,13 @@
 
 struct RpClump;
 struct RwFrame;
+
 namespace Weapon {
 namespace Bullet {
-class BulletPosition;
-} // namespace Bullet
-} // namespace Weapon
 
-/* RenderWare clump/frame wrapper used by bullets (placeholder name; original class name unknown).
+class BulletPosition;
+
+/* The model of a homing bullet (class name inferred from the file name, see Game/BulletModel.cpp).
  * Clones the clump returned by ResourceManager::GetData(resourceKey, resourceIndex), caches its
  * root frame, puts the clump in the world that its model asks for (GetClumpWorldParm), and removes
  * and destroys the clump on destruction.
@@ -19,19 +19,22 @@ class BulletPosition;
  * Unchecked contract: ResourceManager::Instance() must be non-null during construction; when
  * GetData returns a non-null clump, RpClumpClone must return a non-null clump whose world index is
  * in range for the land manager's 15-entry world table. */
-class UnkBulletModel_8005930C {
+class BulletModel {
   public:
-    UnkBulletModel_8005930C(int resourceKey, int resourceIndex);
-    ~UnkBulletModel_8005930C();
+    BulletModel(int resourceKey, int resourceIndex);
+    ~BulletModel();
 
     /* Updates m_frame->modelling from motion's position, Y rotation, and X rotation (name
      * inferred). Does nothing when m_frame is null. */
-    void UpdateTransform(const Weapon::Bullet::BulletPosition &motion);
+    void UpdateTransform(const BulletPosition &motion);
 
   private:
     /* 0x00 */ RpClump *m_clump;
     /* 0x04 */ RwFrame *m_frame;
 };
-CHECK_SIZEOF(UnkBulletModel_8005930C, 0x8);
+CHECK_SIZEOF(Weapon::Bullet::BulletModel, 0x8);
+
+} // namespace Bullet
+} // namespace Weapon
 
 #endif

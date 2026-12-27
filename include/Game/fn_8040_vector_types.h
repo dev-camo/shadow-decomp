@@ -108,9 +108,10 @@ float AngleBetween(const Vector3 *a, const Vector3 *b);
 
 /* Returns the pitch and the yaw that turn the forward direction into direction. The reference is
  * inferred (the code is that of a pointer parameter): the laser bullet's Update (USA (GUPE8P)
- * 0x80220DC4) and fn_8005A228 (0x8005A290) pass a negated vector in place, its temporary in the
- * slot below the expression's result as for an argument bound to a reference; a named vector passed
- * by address takes the slots the other way round (measured on the laser bullet). */
+ * 0x80220DC4) and Weapon::Bullet::InitMotion (0x8005A290) pass a negated vector in place, its
+ * temporary in the slot below the expression's result as for an argument bound to a reference; a
+ * named vector passed by address takes the slots the other way round (measured on the laser
+ * bullet). */
 UnkRotation2 ForwardToAngles(const Vector3 &direction);
 /* Returns the pitch and the yaw that turn the z axis (0, 0, 1) into direction. The reference is
  * inferred (the code is that of a pointer parameter): six of the seven calls pass a temporary built

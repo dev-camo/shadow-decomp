@@ -11,6 +11,7 @@
 #include "Game/WeaponLaserBase.h"
 #include "Game/WeaponEffect.h"
 #include "Game/ResourceRequest.h"
+#include "Game/WeaponUtility.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/weak_ptr.hpp"
 #include "layout_check.h"
@@ -88,14 +89,15 @@ void Reflector::Update(float dt) {
 
 /* Shoot, ShootAt, Fire and PlayShotEffects use the model without a test. */
 float Reflector::Shoot(const Vector3 &arg) {
-    Weapon::Bullet::BulletParam params = fn_80069424(this, field_0x1C->GetFrameMatrix(0), arg);
+    Weapon::Bullet::BulletParam params =
+        Weapon::MakeBulletParam(this, field_0x1C->GetFrameMatrix(0), arg);
     params.m_reflectCallback = field_0x3C;
     return Fire(params);
 }
 
 float Reflector::ShootAt(const Vector3 &arg, const Vector3 &target) {
     Weapon::Bullet::BulletParam params =
-        fn_80069298(this, field_0x1C->GetFrameMatrix(0), arg, target);
+        Weapon::MakeBulletParam(this, field_0x1C->GetFrameMatrix(0), arg, target);
     params.m_reflectCallback = field_0x3C;
     return Fire(params);
 }

@@ -27,7 +27,7 @@ FlashbackAction::FlashbackAction() : m_state(0) {
     }
 
     AudioManager::Instance()->SetMute();
-    fn_80058B38(UnkManagerSingleton_800522A8::Instance());
+    BulletManagerSingleton::Instance()->Clear();
     PlayerManager::Instance()->HidePlayers();
     UnkManager_80109D64 *msg = UnkManager_80109D64::Instance();
     msg->m_drawEnabled = 1;

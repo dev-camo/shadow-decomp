@@ -187,9 +187,8 @@ CHECK_SIZEOF(GoalAction, 0x20);
 class RestartAction : public IAction {
   public:
     /* Locks stage action requests, starts fade-out (fn_80173878(1.0f, 1, 1)), stops the play
-     * (CurrentStage::SetStopped), sets g_gameState.frameTime.play.scale = 0.0f, calls
-     * fn_80058B38(UnkManagerSingleton_800522A8::Instance()), and initializes m_state/m_timer =
-     * 0. */
+     * (CurrentStage::SetStopped), sets g_gameState.frameTime.play.scale = 0.0f, deletes all bullets
+     * (BulletManager::Clear), and initializes m_state/m_timer = 0. */
     RestartAction();
     /* Unlocks stage action requests, restores g_gameState.frameTime.play.scale = 1.0f, and resets
      * timer via g_gameState.clock.ResetStageTime(). */
@@ -414,13 +413,7 @@ CHECK_SIZEOF(EndAction, 0xC);
 /* Only the vtable pointer: InitAction, PlayAction and PauseAction are 4-byte allocations. */
 CHECK_SIZEOF(StageAction::IAction, 0x4);
 
-/* Forward declaration of the bullet manager defined in Game/BulletManagerTask.h. */
-struct UnkManager_800522A8;
-
 extern "C" {
-/* Clears all active bullets via UnkBulletList_80058C60::Clear on manager's implementation (USA
- * (GUPE8P) 0x80058B38; requires manager to be non-null). */
-void fn_80058B38(UnkManager_800522A8 *manager);
 /* Returns whether the current stage has loaded its archive (USA 0x80177CB8). */
 bool fn_80177CB8(void);
 /* Returns the current StageManager, or null when there is none (USA 0x80177D14). */

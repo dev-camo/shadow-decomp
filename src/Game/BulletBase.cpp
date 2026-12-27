@@ -10,7 +10,7 @@ namespace Weapon {
 namespace Bullet {
 
 BulletBase::BulletBase(const BulletBase &other) {
-    fn_80058B80(UnkManagerSingleton_800522A8::Instance(), this);
+    BulletManagerSingleton::Instance()->Add(this);
     m_motion = other.m_motion;
     m_side = other.m_side;
     m_cullingGroup = other.m_cullingGroup;
@@ -19,14 +19,14 @@ BulletBase::BulletBase(const BulletBase &other) {
 }
 
 BulletBase::BulletBase(const BulletParam &params) : m_side(params.m_side), m_owner(params.m_owner) {
-    fn_80058B80(UnkManagerSingleton_800522A8::Instance(), this);
+    BulletManagerSingleton::Instance()->Add(this);
     m_cullingGroup =
         (m_side == Side::Player) ? CULLING_GROUP_PLAYER_ATTACK : CULLING_GROUP_ENEMY_ATTACK;
     m_distance = 0.0f;
 }
 
 BulletBase::~BulletBase() {
-    fn_80058B5C(UnkManagerSingleton_800522A8::Instance(), this);
+    BulletManagerSingleton::Instance()->Remove(this);
 }
 
 } // namespace Bullet

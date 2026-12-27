@@ -10,6 +10,8 @@
  * boost::bind(&Laser::OnHitBefore, this, _1) and the same for OnHitAfter; their manager, invoker
  * and copy functions come from the boost headers. */
 #include "Game/BulletBase.h"
+#include "Game/BulletMark.h"
+#include "Game/BulletUtility.h"
 #include "Game/CharaColliBaseCharInfo.h"
 #include "Game/CharaColliAttack.h"
 #include "Game/EffectElement.h"
@@ -64,8 +66,8 @@ struct LaserParams {
     /* 0x10 */ int effectId;
     /* The effect requested at a hit; none when negative. */
     /* 0x14 */ int hitEffectId;
-    /* The kind passed to PlayBulletHitEffect at a hit. */
-    /* 0x18 */ int hitKind;
+    /* The mark that a hit leaves. */
+    /* 0x18 */ Weapon::Bullet::MarkKind::Id markKind;
 };
 CHECK_SIZEOF(LaserParams, 0x1C);
 
@@ -74,8 +76,8 @@ class Laser : public Weapon::Bullet::BulletBase {
     Laser(const Weapon::Bullet::BulletParam &params, LaserKind::Id kind);
     virtual ~Laser();
     /* Moves the motion by velocity * dt, adds the step's length to m_distance and tests the attack
-     * along the step with fn_8005A9D0, which stops at the first hit. At any hit it requests the hit
-     * effects and takes the previous motion moved to the hit's position. A hit on a surface
+     * along the step with TestLaserHit, which stops at the first hit. At any hit it requests the
+     * hit effects and takes the previous motion moved to the hit's position. A hit on a surface
      * (m_isSurface) counts against maxReflections and destroys the shot when that is reached. For
      * every hit that remains, the new motion comes from the motion callback when it is set;
      * otherwise the velocity is reflected off the hit's normal. The effect is then restarted along
@@ -84,7 +86,7 @@ class Laser : public Weapon::Bullet::BulletBase {
     virtual void Update(float dt);
 
     /* Requests the kind's hit effect, when it has one, at the hit's position along its normal, and
-     * passes the kind's hitKind and the hit to PlayBulletHitEffect, which may request another. */
+     * leaves the kind's mark (PlayMark). */
     void PlayHitEffect(const Weapon::Bullet::BulletHit &hit);
     /* Creates the attack object with the two callbacks and the kind's damage. The callbacks hold
      * this raw Laser pointer: the shot must stay alive while the attack object can run them. */
@@ -96,11 +98,11 @@ class Laser : public Weapon::Bullet::BulletBase {
     /* While the effect locks: when it is no longer active, releases it; otherwise moves it to the
      * motion's position and rotation. */
     void UpdateEffect();
-    /* The two callbacks that fn_8005A300 gives the attack object. OnHitBefore stores the normalised
-     * velocity in the parameter's m_direction and the kind's speed in m_speed. OnHitAfter passes
-     * m_defender to AddHit of the attack object when there is one, copies m_result to
-     * m_attackResult of the payload and, when it is ATTACK_RESULT_DAMAGED, ATTACK_RESULT_DESTROYED
-     * or ATTACK_RESULT_BLOCKED, sets its m_isHit. */
+    /* The two callbacks that Weapon::Bullet::CreateAttack gives the attack object. OnHitBefore
+     * stores the normalised velocity in the parameter's m_direction and the kind's speed in
+     * m_speed. OnHitAfter passes m_defender to AddHit of the attack object when there is one,
+     * copies m_result to m_attackResult of the payload and, when it is ATTACK_RESULT_DAMAGED,
+     * ATTACK_RESULT_DESTROYED or ATTACK_RESULT_BLOCKED, sets its m_isHit. */
     void OnHitBefore(AttackCallbackParam &param);
     void OnHitAfter(AttackCallbackParam &param);
 
@@ -124,11 +126,16 @@ const float s_reflectorSpeed = MetersToUnits(100.0f);
 const float s_omochaoGunSpeed = MetersToUnits(30.0f);
 
 const LaserParams s_laserParams[LaserKind::Count] = {
-    {3.0f, s_laserRifleSpeed, MetersToUnits(30.0f), 0, 0x19F, 0x1A3, 3},
-    {4.0f, s_splitterSpeed, MetersToUnits(40.0f), 0, 0x1AB, 0x1AC, 4},
-    {5.0f, s_reflectorSpeed, MetersToUnits(80.0f), 2, 0x1A1, 0x1A4, 5},
-    {6.0f, s_omochaoGunSpeed, MetersToUnits(80.0f), 10, 0x1F4, 0x201, 0},
-    {10.0f, s_omochaoGunSpeed, MetersToUnits(80.0f), 10, 0x1F4, 0x301, 0},
+    {3.0f, s_laserRifleSpeed, MetersToUnits(30.0f), 0, 0x19F, 0x1A3,
+     Weapon::Bullet::MarkKind::GunLaser},
+    {4.0f, s_splitterSpeed, MetersToUnits(40.0f), 0, 0x1AB, 0x1AC,
+     Weapon::Bullet::MarkKind::BkSplit},
+    {5.0f, s_reflectorSpeed, MetersToUnits(80.0f), 2, 0x1A1, 0x1A4,
+     Weapon::Bullet::MarkKind::BkRefract},
+    {6.0f, s_omochaoGunSpeed, MetersToUnits(80.0f), 10, 0x1F4, 0x201,
+     Weapon::Bullet::MarkKind::None},
+    {10.0f, s_omochaoGunSpeed, MetersToUnits(80.0f), 10, 0x1F4, 0x301,
+     Weapon::Bullet::MarkKind::None},
 };
 
 } // namespace
@@ -140,16 +147,17 @@ Laser::Laser(const Weapon::Bullet::BulletParam &params, LaserKind::Id kind)
     const LaserParams &info = s_laserParams[m_kind];
 
     m_range = info.range;
-    m_motion = fn_8005A228(params, info.speed);
+    m_motion = Weapon::Bullet::InitMotion(params, info.speed);
     m_callback = params.m_reflectCallback;
     m_reflections = 0;
 
     StartEffect(info.effectId);
     StartAttack();
 
-    /* fn_8005B1F8 tests the segment from the line point nearest the owner's position to the muzzle;
-     * it finds nothing when the owner has expired. A hit there destroys the shot at once. */
-    Weapon::Bullet::BulletHit hit = fn_8005B1F8(params, m_cullingGroup, m_attack);
+    /* TestMuzzleHit tests the segment that begins at the line's point nearest to the owner and ends
+     * at the muzzle; it finds nothing when the owner has expired. A hit there destroys the shot at
+     * once. */
+    Weapon::Bullet::BulletHit hit = Weapon::Bullet::TestMuzzleHit(params, m_cullingGroup, m_attack);
 
     if (hit.m_isHit) {
         PlayHitEffect(hit);
@@ -170,8 +178,8 @@ void Laser::Update(float dt) {
     m_distance += Distance(next.position, m_motion.position);
 
     {
-        Weapon::Bullet::BulletHit hit =
-            fn_8005A9D0(m_cullingGroup, &m_motion.position, &next.position, m_attack, true);
+        Weapon::Bullet::BulletHit hit = Weapon::Bullet::TestLaserHit(
+            m_cullingGroup, &m_motion.position, &next.position, m_attack, true);
 
         if (hit.m_isHit) {
             PlayHitEffect(hit);
@@ -236,15 +244,15 @@ void Laser::PlayHitEffect(const Weapon::Bullet::BulletHit &hit) {
         Weapon::PlayEffect(hit.m_position, hit.m_normal, s_laserParams[m_kind].hitEffectId,
                            m_owner);
     }
-    PlayBulletHitEffect(s_laserParams[m_kind].hitKind, hit);
+    Weapon::Bullet::PlayMark(s_laserParams[m_kind].markKind, hit);
 }
 
 void Laser::StartAttack() {
     const LaserParams &info = s_laserParams[m_kind];
 
-    m_attack =
-        fn_8005A300(m_side, m_owner, AttackCallback(boost::bind(&Laser::OnHitBefore, this, _1)),
-                    AttackCallback(boost::bind(&Laser::OnHitAfter, this, _1)), info.damage);
+    m_attack = Weapon::Bullet::CreateAttack(
+        m_side, m_owner, AttackCallback(boost::bind(&Laser::OnHitBefore, this, _1)),
+        AttackCallback(boost::bind(&Laser::OnHitAfter, this, _1)), info.damage);
 }
 
 void Laser::StartEffect(int id) {
@@ -288,7 +296,7 @@ void Laser::OnHitAfter(AttackCallbackParam &param) {
 
     result->m_attackResult = param.m_result;
     /* Nothing is set here for an object that ignores the attack, but the laser stops at it all the
-     * same: Update calls fn_8005A9D0 with stopAtHit, which sets m_isHit after the callbacks. */
+     * same: Update calls TestLaserHit with stopAtHit, which sets m_isHit after the callbacks. */
     switch (param.m_result) {
     case ATTACK_RESULT_DAMAGED:
     case ATTACK_RESULT_DESTROYED:

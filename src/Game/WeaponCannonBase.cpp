@@ -5,6 +5,7 @@
 #include "Game/Bullet.h"
 #include "Game/BulletHit.h"
 #include "Game/WeaponModel.h"
+#include "Game/WeaponUtility.h"
 
 namespace Weapon {
 
@@ -41,7 +42,7 @@ void WeaponCannonBase::Update(float dt) {
 /* Requires a live field_0x1C model with usable frame-0 storage (WeaponModel::GetFrameMatrix is
  * called unchecked). */
 float WeaponCannonBase::fn_8005E07C() {
-    Bullet::Create(m_kind, fn_80069540(this, field_0x1C->GetFrameMatrix(0)));
+    Bullet::Create(m_kind, MakeBulletParam(this, field_0x1C->GetFrameMatrix(0)));
     PlayShotEffects();
     field_0x38 += 1;
     return 0.5f;
@@ -50,7 +51,7 @@ float WeaponCannonBase::fn_8005E07C() {
 /* Requires a live field_0x1C model with usable frame-0 storage (WeaponModel::GetFrameMatrix is
  * called unchecked). */
 Bullet::BulletHit WeaponCannonBase::fn_8005E014() {
-    return Bullet::EstimateHit(m_kind, fn_80069540(this, field_0x1C->GetFrameMatrix(0)), 2.0f);
+    return Bullet::EstimateHit(m_kind, MakeBulletParam(this, field_0x1C->GetFrameMatrix(0)), 2.0f);
 }
 
 } // namespace Weapon

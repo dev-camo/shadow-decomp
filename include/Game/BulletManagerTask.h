@@ -8,32 +8,29 @@
 
 namespace Weapon {
 namespace Bullet {
+
 class BulletBase;
-struct UnkBulletList_80058C60;
-} // namespace Bullet
-} // namespace Weapon
 
-/* Bullet list manager returned by UnkManagerSingleton_800522A8::Instance() (placeholder name;
- * original class name unknown). Owns the BulletBase pointer list through boost::scoped_ptr. */
-struct UnkManager_800522A8 {
-    UnkManager_800522A8();
-    ~UnkManager_800522A8();
+/* The bullets of the stage. Every bullet enters itself in the constructors of BulletBase and takes
+ * itself out in the destructor. The class name is inferred from BulletManagerTask, the method names
+ * from the code. */
+class BulletManager {
+  public:
+    BulletManager();
+    ~BulletManager();
 
-    /* 0x00 */ boost::scoped_ptr<Weapon::Bullet::UnkBulletList_80058C60> m_impl;
+    void Add(BulletBase *bullet);
+    void Remove(BulletBase *bullet);
+    /* Deletes all bullets. */
+    void Clear();
+
+    class Impl;
+    /* 0x00 */ boost::scoped_ptr<Impl> m_impl;
 };
-CHECK_SIZEOF(UnkManager_800522A8, 0x4);
+CHECK_SIZEOF(Weapon::Bullet::BulletManager, 0x4);
 
-/* Singleton accessor kept in Game/BulletBase.cpp (USA (GUPE8P) 0x800522A8; placeholder typedef). */
-typedef Sonicteam::System::Singleton<UnkManager_800522A8,
-                                     Sonicteam::System::CreateStatic<UnkManager_800522A8> >
-    UnkManagerSingleton_800522A8;
-
-namespace Weapon {
-namespace Bullet {
-
-/* Weapon::Bullet::BulletManagerTask (class name from RTTI, task name "BulletManager"): updates all
- * active BulletBase instances each frame and destroys any remaining bullets when the task is
- * destroyed. */
+/* Weapon::Bullet::BulletManagerTask (class name from RTTI, task name "BulletManager"): updates the
+ * bullets every frame. Its destructor deletes those that are left. */
 class BulletManagerTask : public Task {
   public:
     BulletManagerTask(Task *parent);
@@ -42,22 +39,15 @@ class BulletManagerTask : public Task {
 };
 CHECK_SIZEOF(Weapon::Bullet::BulletManagerTask, 0x28);
 
+/* Creates the task under parent (name inferred). */
+Task *CreateBulletManagerTask(Task *parent);
+
 } // namespace Bullet
 } // namespace Weapon
 
-extern "C" {
-/* Allocates and constructs a Weapon::Bullet::BulletManagerTask under parent (USA (GUPE8P)
- * 0x80058A04). */
-Task *fn_80058A04(Task *parent);
-/* Registers bullet in manager's active bullet list (USA (GUPE8P) 0x80058B80; requires manager
- * non-null). */
-void fn_80058B80(UnkManager_800522A8 *manager, Weapon::Bullet::BulletBase *bullet);
-/* Removes bullet from manager's active bullet list (USA (GUPE8P) 0x80058B5C; requires manager
- * non-null). */
-void fn_80058B5C(UnkManager_800522A8 *manager, Weapon::Bullet::BulletBase *bullet);
-/* Clears all active bullets via UnkBulletList_80058C60::Clear on manager's implementation (USA
- * (GUPE8P) 0x80058B38; requires manager non-null). */
-void fn_80058B38(UnkManager_800522A8 *manager);
-}
+/* The one bullet manager (typedef name inferred). */
+typedef Sonicteam::System::Singleton<
+    Weapon::Bullet::BulletManager, Sonicteam::System::CreateStatic<Weapon::Bullet::BulletManager> >
+    BulletManagerSingleton;
 
 #endif

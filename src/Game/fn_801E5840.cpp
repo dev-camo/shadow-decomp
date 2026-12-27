@@ -130,7 +130,7 @@ CHECK_SIZEOF(UnkObject_801E5C8C, 0x8);
 extern "C" void CreateSingletons(void) {
     PlayerManager::Instance();
     NpcManager::Instance();
-    UnkManagerSingleton_800522A8::Instance();
+    BulletManagerSingleton::Instance();
     MissionManager::Instance();
     SetManager::Instance();
     ResourceManager::Instance();
@@ -232,7 +232,7 @@ extern "C" void CreateSingletons(void) {
     MissionManager::Instance();
     Singleton<LoadingCsdProject, CreateStatic<LoadingCsdProject> >::Instance();
     UnkCarResources::Instance();
-    UnkManagerSingleton_800522A8::Instance();
+    BulletManagerSingleton::Instance();
 }
 
 UnkObject_801E59B8::UnkObject_801E59B8() {

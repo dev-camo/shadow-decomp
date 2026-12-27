@@ -20,6 +20,7 @@
 #include "Game/WeaponStickBase.h"
 #include "Game/ResourceRequest.h"
 #include "Game/WeaponSpecial.h"
+#include "Game/WeaponUtility.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
@@ -88,9 +89,10 @@ class Katana : public Weapon::WeaponStickBase {
      * copies them to m_points while fn_8004EAC0 returns true for the trail task, and otherwise
      * forgets the trail. */
     void UpdateLine();
-    /* Shoots a bullet of m_kind (Weapon::Bullet::Create). fn_80069540 builds its parameters from a
-     * matrix at the owner's position, rotated by the owner's rotation in the owner's rotate order
-     * and then turned half a turn by Matrix34::RotateY. The locked owner is not tested for null. */
+    /* Shoots a bullet of m_kind (Weapon::Bullet::Create). MakeBulletParam builds its parameters
+     * from a matrix at the owner's position, rotated by the owner's rotation in the owner's rotate
+     * order and then turned half a turn by Matrix34::RotateY. The locked owner is not tested for
+     * null. */
     void RequestBullet();
 
     /* Calls the trail's DetachPoints, which stops it reading m_points, and forgets it, if there is
@@ -173,7 +175,7 @@ void Katana::RequestBullet() {
     matrix = GetRotatedMatrix(matrix, &owner->m_rotation, fn_801DBD00(owner->m_rotateOrder));
     matrix.RotateY(DegreesToRadians(180.0f));
 
-    Weapon::Bullet::Create(m_kind, fn_80069540(this, &matrix));
+    Weapon::Bullet::Create(m_kind, Weapon::MakeBulletParam(this, &matrix));
 }
 
 void Katana::UpdateLine() {

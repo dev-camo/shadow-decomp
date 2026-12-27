@@ -19,7 +19,7 @@
 #include "Game/UnkFrameSearch_80169E8C.h"
 #include "Game/ResourceManager.h"
 #include "Game/GadgetData.h"
-#include "Game/BulletHit.h"
+#include "Game/BulletUtility.h"
 #include "Game/AudioManager.h"
 #include "Game/UnkWorldProbe_80021FE4.h"
 #include "Game/ResourceRequest.h"
@@ -80,10 +80,10 @@ SetSecurityLaser::SetSecurityLaser(Task *parent, SetAdapter *owner)
     m_model->EnableCollisionSetting(m_loadedModelIndex, boost::weak_ptr<CharInfo>(m_charInfo));
     m_colli = m_model->GetCollision(m_loadedModelIndex);
 
-    m_attack =
-        fn_8005A300(1, boost::weak_ptr<CharInfo>(m_charInfo),
-                    AttackCallback(boost::bind(&SetSecurityLaser::OnHitBefore, this, _1)),
-                    AttackCallback(boost::bind(&SetSecurityLaser::OnHitAfter, this, _1)), 1.0f);
+    m_attack = Weapon::Bullet::CreateAttack(
+        Weapon::Bullet::Side::Enemy, boost::weak_ptr<CharInfo>(m_charInfo),
+        AttackCallback(boost::bind(&SetSecurityLaser::OnHitBefore, this, _1)),
+        AttackCallback(boost::bind(&SetSecurityLaser::OnHitAfter, this, _1)), 1.0f);
 
     if (m_flags.Test(1)) {
         Vector3 position = m_charInfo->m_position;
@@ -321,7 +321,7 @@ void SetSecurityLaser::UpdateBeam() {
         m_beamLength = 0.0f;
     }
 
-    fn_8005AFE4(CULLING_GROUP_GADGET, &start, &end, m_attack);
+    Weapon::Bullet::TestHit(CULLING_GROUP_GADGET, &start, &end, m_attack);
 
     if (!m_flags.Test(0) && m_flags.Test(1)) {
         hit = true;

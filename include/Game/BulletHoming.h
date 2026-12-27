@@ -11,8 +11,6 @@
 #include <dolphin/types.h>
 #include "layout_check.h"
 
-class UnkBulletModel_8005930C;
-
 namespace Effect {
 namespace System {
 class EffectElement;
@@ -33,6 +31,8 @@ namespace Weapon {
 class LockonTarget;
 
 namespace Bullet {
+
+class BulletModel;
 
 /* The kinds of Weapon::Bullet::Homing: the index into the parameters of the class. An enumeration
  * in the original too: the value is a word in the GameCube releases (USA (GUPE8P) 0x80057D50) and a
@@ -58,9 +58,9 @@ enum Id {
 /* Weapon::Bullet::Homing (class name from RTTI, with Weapon::Bullet::BulletBase as its only direct
  * base): homing missile/projectile used by lock-on weapons. Steers its velocity toward m_target
  * each update while m_target is valid, sweeps collision along the step (against the target's
- * CharInfo via fn_800582AC with FLAG_TARGET_ONLY, or fn_8005AFE4 otherwise), and detonates on hit
- * or with FLAG_LIMITED_RANGE once m_distance reaches m_range. Member names and non-virtual method
- * names are inferred from the bodies. */
+ * CharInfo with TestTargetHit when FLAG_TARGET_ONLY is set, otherwise with TestHit), and detonates
+ * on hit or with FLAG_LIMITED_RANGE once m_distance reaches m_range. Member names and non-virtual
+ * method names are inferred from the bodies. */
 class Homing : public BulletBase {
   public:
     /* The bits of m_flags (names inferred). */
@@ -68,7 +68,7 @@ class Homing : public BulletBase {
         /* The bullet ends at m_range. Also set when there is no target to follow any more. */
         FLAG_LIMITED_RANGE = 1,
         /* While the bullet has a target, it hits only that, not what is in between
-         * (fn_800582AC). */
+         * (TestTargetHit). */
         FLAG_TARGET_ONLY = 2
     };
 
@@ -103,7 +103,7 @@ class Homing : public BulletBase {
     /* 0x48 */ float m_rotateSpeed;
     /* 0x4C */ float m_rotateSpeedInc;
     /* 0x50 */ HomingKind::Id m_kind;
-    /* 0x54 */ UnkBulletModel_8005930C *m_model;
+    /* 0x54 */ BulletModel *m_model;
     /* 0x58 */ boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliAttack> m_attack;
     /* 0x60 */ boost::weak_ptr<Effect::System::EffectElement> m_effect;
     /* 0x68 */ UnkBitFlagWord<u32> m_flags;

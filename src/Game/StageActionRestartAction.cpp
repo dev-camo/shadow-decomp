@@ -36,7 +36,7 @@ RestartAction::RestartAction() : m_state(0), m_timer(0) {
     fn_80173878(1.0f, 1, 1);
     g_gameState.currentStage.SetStopped(true);
     g_gameState.frameTime.play.scale = 0.0f;
-    fn_80058B38(UnkManagerSingleton_800522A8::Instance());
+    BulletManagerSingleton::Instance()->Clear();
 }
 
 RestartAction::~RestartAction() {

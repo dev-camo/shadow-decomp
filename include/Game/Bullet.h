@@ -166,31 +166,4 @@ extern const Weapon::Bullet::Description g_gunBigfootBulletDescription;
 extern const Weapon::Bullet::Description g_arkCannonBulletDescription;
 extern const Weapon::Bullet::Description g_eggLastMechBulletDescription;
 
-extern "C" {
-/* Build the parameters of a bullet that the weapon fires from the position of matrix. The side is
- * Side::Player when the weapon's owner still exists and is a player (by its category), otherwise
- * Side::Enemy. The direction is the z axis of matrix for fn_80069424 and points to target for
- * fn_80069298 (behaviour from their bodies). Both require a non-null live weapon and a valid
- * non-null matrix, which nothing tests. The by-value return, the pointer, const and reference
- * spellings and the parameter names are inferred. Weapon::ChaosSpear::ChaosSpear::fn_8005C0CC
- * chooses the side in the same way in its own body, so the three may share an unidentified inline
- * helper. */
-Weapon::Bullet::BulletParam fn_80069424(const Weapon::WeaponBase *weapon, Matrix34 *matrix,
-                                        const Vector3 &shooterVelocity);
-Weapon::Bullet::BulletParam fn_80069298(const Weapon::WeaponBase *weapon, Matrix34 *matrix,
-                                        const Vector3 &shooterVelocity, const Vector3 &target);
-/* Returns 0 (USA 0x800690D8) and no-op (USA 0x800690E0). */
-int fn_800690D8(void);
-void fn_800690E0(void);
-/* As fn_80069424, for a weapon that locks on: the bullet gets target, and the shooter's velocity is
- * that of the weapon's owner when it is a player and 0 otherwise (USA (GUPE8P) 0x800690E4).
- * Requires a non-null live weapon and a valid non-null matrix. */
-Weapon::Bullet::BulletParam fn_800690E4(const Weapon::WeaponBase *weapon, Matrix34 *matrix,
-                                        const boost::shared_ptr<Weapon::LockonTarget> &target);
-/* As fn_80069424, but the shooter's velocity is that of the weapon's owner, or 0 when that is gone
- * (behaviour from its body; the by-value return and the pointer and const spellings are inferred,
- * as for fn_80069424). Requires a non-null live weapon and a valid non-null matrix. */
-Weapon::Bullet::BulletParam fn_80069540(const Weapon::WeaponBase *weapon, Matrix34 *matrix);
-}
-
 #endif

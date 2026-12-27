@@ -51,8 +51,8 @@ void fn_801C067C(Vehicle::TVehicleBase *vehicle,
  * pointee is not null, first sets the object up with SetAttack: ATTACK_KIND_BODY and
  * ATTACK_KIND_VEHICLE with the strength 3, the damage 0 and the two callbacks; then it stores owner
  * as its owner. If the shared count cannot be allocated, it deletes the object and reports
- * std::bad_alloc through boost::throw_exception. The parameter spellings follow fn_8005A300, which
- * has the same shape. */
+ * std::bad_alloc through boost::throw_exception. The parameter spellings follow
+ * Weapon::Bullet::CreateAttack, which has the same shape. */
 boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliAttack>
 fn_801C08F0(boost::weak_ptr<CharInfo> owner, AttackCallback hitBeforeCallback,
             AttackCallback hitAfterCallback);

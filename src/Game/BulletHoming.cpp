@@ -3,6 +3,7 @@
  * Definitions are in reverse address order (deferred inlining emits functions last-defined
  * first). */
 #include "Game/BulletHoming.h"
+#include "Game/BulletUtility.h"
 #include "Game/CharInfo.h"
 #include "Game/CharaColliAttack.h"
 #include "Game/CharaColliBaseCharInfo.h"
@@ -79,10 +80,13 @@ static bool HomingProbeFilter(const UnkProbeFilterRecord *record) {
     return (record->flags & 0x000C0018) == 0;
 }
 
+/* TestHit for a bullet that hits its target alone (name inferred): it goes through everything that
+ * does not belong to the target's owner, and of what does only an object with a damage callback can
+ * stop it. Without a target, or when its owner is gone, it is TestHit. */
 static Weapon::Bullet::BulletHit
-fn_800582AC(int group, const boost::shared_ptr<Weapon::LockonTarget> &lockonTarget,
-            const Vector3 *start, const Vector3 *end,
-            const boost::shared_ptr<CharaColliAttack> &attack) {
+TestTargetHit(int cullingGroup, const boost::shared_ptr<Weapon::LockonTarget> &lockonTarget,
+              const Vector3 *start, const Vector3 *end,
+              const boost::shared_ptr<CharaColliAttack> &attack) {
     if (lockonTarget.get() != 0) {
         boost::shared_ptr<Target> target(lockonTarget->GetTarget().lock());
         if (target.get() != 0) {
@@ -92,7 +96,7 @@ fn_800582AC(int group, const boost::shared_ptr<Weapon::LockonTarget> &lockonTarg
                 UnkWorld_80020D40 *probeWorld = ProbeWorldSingleton::Instance();
                 Line seg(*start, *end);
                 CollisionResultList *hits =
-                    probeWorld->fn_80021FE4(&seg, 3, group, HomingProbeFilter, 0);
+                    probeWorld->fn_80021FE4(&seg, 3, cullingGroup, HomingProbeFilter, 0);
                 if (hits != 0) {
                     Weapon::Bullet::BulletHit result(false);
                     for (UnkProbeIterator_80027374 it(hits->Begin()); it != hits->End(); it++) {
@@ -128,7 +132,7 @@ fn_800582AC(int group, const boost::shared_ptr<Weapon::LockonTarget> &lockonTarg
             }
         }
     }
-    return fn_8005AFE4(group, start, end, attack);
+    return Weapon::Bullet::TestHit(cullingGroup, start, end, attack);
 }
 
 static Vector3 SteerDirection(const Vector3 &curDir, const Vector3 &targetDir, float maxAngle);
@@ -172,13 +176,13 @@ Homing::Homing(const BulletParam &params, HomingKind::Id kind, float range)
     m_motion.velocity = params.m_direction.Normalized() * (speed + extraSpeed);
 
     if (s_homingParams[m_kind].modelResIdx >= 0) {
-        m_model = new UnkBulletModel_8005930C(s_homingParams[m_kind].modelResKey,
-                                              s_homingParams[m_kind].modelResIdx);
+        m_model =
+            new BulletModel(s_homingParams[m_kind].modelResKey, s_homingParams[m_kind].modelResIdx);
     } else {
         m_model = 0;
     }
 
-    m_attack = fn_8005A300(
+    m_attack = CreateAttack(
         params.m_side, params.m_owner, AttackCallback(boost::bind(&Homing::OnHitBefore, this, _1)),
         AttackCallback(boost::bind(&Homing::OnHitAfter, this, _1)), s_homingParams[m_kind].damage);
     if (m_attack.get() != 0) {
@@ -244,9 +248,9 @@ void Homing::Update(float dt) {
 
     BulletHit hit(false);
     if (m_flags.Test(FLAG_TARGET_ONLY)) {
-        hit = fn_800582AC(m_cullingGroup, m_target, &m_motion.position, &next.position, m_attack);
+        hit = TestTargetHit(m_cullingGroup, m_target, &m_motion.position, &next.position, m_attack);
     } else {
-        hit = fn_8005AFE4(m_cullingGroup, &m_motion.position, &next.position, m_attack);
+        hit = TestHit(m_cullingGroup, &m_motion.position, &next.position, m_attack);
     }
 
     if (hit.m_isHit) {
