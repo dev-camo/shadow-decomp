@@ -144,7 +144,7 @@ class TVehicleBase : public CharInfo {
     /* Returns a copy of the probe at 0x10 of the object at 0x98 (0x801B6350). */
     boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> fn_801B6350() const;
     /* Returns what fn_801B6F78 returns for the object at 0x98 (0x801B6380): BatteryArmy passes it
-     * to fn_800C4374 as the probe whose attack object it sets up (return type inferred from that
+     * to CreateAttack as the probe whose attack object it sets up (return type inferred from that
      * use). */
     boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> fn_801B6380() const;
     /* Calls fn_801B6E14 on the object at 0x98 (USA 0x801B63B0; requires field_0x98 to be

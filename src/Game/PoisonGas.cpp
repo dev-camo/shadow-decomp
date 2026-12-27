@@ -67,15 +67,15 @@ PoisonGas::PoisonGas(Task *parent, SetAdapter *owner)
 
     {
         boost::shared_ptr<CharaColliBase> probe =
-            CharaColliManagerSingleton::Instance()->fn_800C7DEC(m_charInfo, 10.0f, 0, 10, 0,
-                                                                g_zeroVector);
+            CharaColliManagerSingleton::Instance()->CreateSphere(m_charInfo, 10.0f, 0, 10, 0,
+                                                                 g_zeroVector);
 
         m_charCollision = CreateGadgetCharCollision(probe);
         m_charCollision->m_collisionCallback =
             GadgetColliDetectCallback(boost::bind(&PoisonGas::OnCollision, this, _1));
 
         boost::weak_ptr<CharaColliAttack> attackWeak =
-            CharaColliManagerSingleton::Instance()->fn_800C4374(probe);
+            CharaColliManagerSingleton::Instance()->CreateAttack(probe);
 
         if (boost::shared_ptr<CharaColliAttack> attack = attackWeak.lock()) {
             attack->field_0x54 = 0;

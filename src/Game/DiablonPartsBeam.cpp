@@ -218,7 +218,7 @@ void Beam::ApplyAttack() {
             UnkProbeIterator_80027374 iterator(hits->Begin());
             while (iterator != hits->End()) {
                 CollisionResult *node = *iterator;
-                manager->fn_800C40C4(m_attack, node, 0);
+                manager->RunAttackCallbacks(m_attack, node, 0);
                 iterator++;
             }
             delete hits;

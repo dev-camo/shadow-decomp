@@ -503,12 +503,12 @@ bool DevilDoomCtrlUnit_PsychoObject::Update(float arg) {
             ResourceManager::Instance()->GetData(RESOURCE_BOSS, s_kinds[m_link.m_kind].m_collision);
         if (collision != 0) {
             CharaColliManager *manager = CharaColliManagerSingleton::Instance();
-            m_probe = manager->fn_800C86A8(collision, m_position, m_rotation, ROTATE_ORDER_XYZ, 4,
-                                           0, g_noOwner);
+            m_probe = manager->Create(collision, m_position, m_rotation, ROTATE_ORDER_XYZ, 4, 0,
+                                      g_noOwner);
             if (m_probe) {
                 m_probe->SetField0x2C(1);
 
-                boost::weak_ptr<CharaColliAttack> attackWeak(manager->fn_800C4374(m_probe));
+                boost::weak_ptr<CharaColliAttack> attackWeak(manager->CreateAttack(m_probe));
                 boost::shared_ptr<CharaColliAttack> attack(attackWeak.lock());
                 if (attack) {
                     attack->field_0x34 = 1.0f;
@@ -545,7 +545,7 @@ bool DevilDoomCtrlUnit_PsychoObject::Update(float arg) {
 
         {
             boost::shared_ptr<CharaColliAttack> attack(
-                CharaColliManagerSingleton::Instance()->fn_800C42D0(m_probe).lock());
+                CharaColliManagerSingleton::Instance()->GetAttack(m_probe).lock());
             if (attack) {
                 attack->field_0x54 = 1;
             }

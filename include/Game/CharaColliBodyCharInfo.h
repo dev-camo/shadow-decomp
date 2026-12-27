@@ -17,11 +17,11 @@ namespace CharaColli {
  * ones that changed; SetPosition and SetRotation do nothing. */
 class CharaColliBodyCharInfo : public CharaColliBody {
   public:
-    /* owner is passed by value: the creator at 0x800C81F4 copies its weak pointer into a
-     * temporary for the call (0x800C8244). The owner must be alive: the constructor uses the
-     * results of its three lock() calls without a null check (it reads the rotate order at
-     * 0x800C1844; CharaColliBody's constructor reads the position and rotation). arg0 and arg1
-     * are passed on unchanged to CharaColliBody's constructor, whose comment covers their types. */
+    /* owner is passed by value: CharaColliManager::Create copies its weak pointer into a temporary
+     * for the call (0x800C8244). The owner must be alive: the constructor uses the results of its
+     * three lock() calls without a null check (it reads the rotate order at 0x800C1844;
+     * CharaColliBody's constructor reads the position and rotation). arg0 and arg1 are passed on
+     * unchanged to CharaColliBody's constructor, whose comment covers their types. */
     CharaColliBodyCharInfo(boost::weak_ptr<CharInfo> owner, const UnkRangeDesc_80037668 *desc,
                            u16 arg0, u16 arg1);
     virtual ~CharaColliBodyCharInfo();

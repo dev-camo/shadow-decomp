@@ -31,13 +31,13 @@ CHECK_SIZEOF(SetCollisionParams, 0x1C);
 /* SetCollision::SetCollision (class name from RTTI; the gadget's descriptor is "SETCOLLISION"): a
  * probe without a model, a sphere, box or cylinder by the parameter "form", sized by "X", "Y" and
  * "Z". The constructor copies the owner's parameter block (SetAdapter::GetParams, only when its
- * size is that of SetCollisionParams) before it creates the probe. "kind" selects the flags word
- * and the integer after it in the probe factory's arguments (0x102 and 7 for kind 0, 0x104 and 7
- * for 3, 0x120 and 7 for 4, 0x40100 and 10 for 1, 2 and 5-12, 0 and 7 for any other value), the id
- * of the character info (CharInfo::ID_CHAOS_CONTROL_CANCEL_ON to ID_NO_INPUT for kinds 5-10,
- * ID_NONE otherwise) and, for kinds 1, 2, 11 and 12, the collision callback of m_charCollision; the
- * other kinds bind none. For a "form" outside 0-2 no probe is created, and m_charCollision is given
- * an empty probe pointer, which CreateCollision's SetSize call still uses.
+ * size is that of SetCollisionParams) before it creates the probe. "kind" selects the flags and the
+ * culling group of the probe (0x102 and 7 for kind 0, 0x104 and 7 for 3, 0x120 and 7 for 4, 0x40100
+ * and 10 for 1, 2 and 5-12, 0 and 7 for any other value), the id of the character info
+ * (CharInfo::ID_CHAOS_CONTROL_CANCEL_ON to ID_NO_INPUT for kinds 5-10, ID_NONE otherwise) and, for
+ * kinds 1, 2, 11 and 12, the collision callback of m_charCollision; the other kinds bind none. For
+ * a "form" outside 0-2 no probe is created, and m_charCollision is given an empty probe pointer,
+ * which CreateCollision's SetSize call still uses.
  *
  * Each update first updates m_charCollision, when it is not null, whose callback can move the
  * gadget from state 2 to state 3 before the state is read; then: state 0 becomes state 2 for

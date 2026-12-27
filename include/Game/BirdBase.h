@@ -31,7 +31,7 @@ class BirdBase;
  * at BirdBase::m_params; struct and field names inferred from BirdBase.cpp). */
 struct BirdBaseParams {
     /* 0x00 */ float worldCollisionRadius; /* sphere radius for world/attack sweep (fn_801BFC28) */
-    /* 0x04 */ float bodyRadius;           /* sphere radius for body probe (fn_800C7DEC) */
+    /* 0x04 */ float bodyRadius;           /* sphere radius for body probe (CreateSphere) */
     /* 0x08 */ float drag;                 /* linear drag coefficient (IntegrateMotion) */
     /* 0x0C */ float baseAccel;            /* base forward acceleration and max pull cap */
     /* 0x10 */ float boostAccel;           /* boosted forward acceleration */

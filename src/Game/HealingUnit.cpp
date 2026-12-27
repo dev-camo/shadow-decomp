@@ -303,7 +303,7 @@ HealingBlast::HealingBlast(Task *parent, const boost::weak_ptr<CharInfo> &owner,
         break;
     }
 
-    boost::shared_ptr<CharaColliBase> probe = CharaColliManagerSingleton::Instance()->fn_800C7EA8(
+    boost::shared_ptr<CharaColliBase> probe = CharaColliManagerSingleton::Instance()->CreateSphere(
         m_charInfo->m_position, radius, 0x40000, 3, 0, g_noOwner, g_zeroVector);
 
     m_charCollision = CreateGadgetCharCollision(probe);

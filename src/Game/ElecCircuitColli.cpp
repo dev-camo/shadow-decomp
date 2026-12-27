@@ -37,7 +37,7 @@ CHECK_SIZEOF(ElecCircuitColliHitContext, 0xC);
 
 const char *ElecCircuitColli::s_name = "ElecCircuitColli";
 
-/* The half extents of the box probe (fn_800C7C34's halfExtents), built at startup. */
+/* The half extents of the box probe (CreateBox's halfExtents), built at startup. */
 static Vector3 lbl_80585778(100.0f, 100.0f, 45.0f);
 
 /* The touch of a player: when the player is not in an electric circuit (IsPlayerInElectricCircuit),
@@ -57,7 +57,7 @@ ElecCircuitColli::ElecCircuitColli(Task *parent, SetAdapter *owner) : Gadget(par
     m_charInfo = CreateGadgetCharInfo(CharInfo::ID_ELEC_CIRCUIT_COLLI, CharInfo::CATEGORY_GADGET,
                                       "ElecCircuitColli");
 
-    boost::shared_ptr<CharaColliBase> probe = CharaColliManagerSingleton::Instance()->fn_800C7C34(
+    boost::shared_ptr<CharaColliBase> probe = CharaColliManagerSingleton::Instance()->CreateBox(
         m_charInfo, lbl_80585778, 0x40000, 10, 0, g_zeroVector, g_zeroRotation, ROTATE_ORDER_XYZ);
     m_charCollision = CreateGadgetCharCollision(probe);
 

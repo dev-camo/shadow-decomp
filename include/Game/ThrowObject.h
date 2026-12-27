@@ -12,10 +12,10 @@ class ThrowObjectImpl;
 
 /* ThrowObject (class name from RTTI, with Task as its only direct base): a task that moves a
  * position under a constant acceleration, sweeps a sphere along each step and passes the sweep's
- * hit list, when there is one, with its attack object to fn_800C4190. ThrowContainer::Container,
- * ThrowVacuumBomb::Bomb and TEnemyVacuumBullet (EnemyVacuumBullet.cpp) derive from it (their RTTI
- * base lists). Its state is a ThrowObjectImpl (class name from the RTTI name of its bound
- * callbacks) that it owns. Method and member names are inferred. */
+ * hit list, when there is one, with its attack object to RunAttackCallbacks.
+ * ThrowContainer::Container, ThrowVacuumBomb::Bomb and TEnemyVacuumBullet (EnemyVacuumBullet.cpp)
+ * derive from it (their RTTI base lists). Its state is a ThrowObjectImpl (class name from the RTTI
+ * name of its bound callbacks) that it owns. Method and member names are inferred. */
 class ThrowObject : public Task {
   public:
     /* Creates the task under task root 11. radius is the radius of the swept sphere and range the

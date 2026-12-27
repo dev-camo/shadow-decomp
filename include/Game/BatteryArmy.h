@@ -97,7 +97,7 @@ class BatteryArmy : public TVehicleBase {
      * m_angles.y and m_frames[1] about x by m_angles.x, each when it is set and before its kept
      * matrix (name inferred). */
     void UpdateModel();
-    /* Installs OnAttack as the second callback of the attack object (fn_800C4374) of the probe
+    /* Installs OnAttack as the second callback of the attack object (CreateAttack) of the probe
      * that fn_801B6380 returns, when that object exists, and sets its field_0x54 to 0 and
      * field_0x55 to 1 (name inferred). */
     void SetUpAttack();

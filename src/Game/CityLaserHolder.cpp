@@ -233,7 +233,7 @@ void CityLaser::Update(float dt) {
                                 if (m_holder->m_params.mode == 1) {
                                     boost::shared_ptr<CharInfo> owner =
                                         CharaColliManagerSingleton::Instance()
-                                            ->fn_800C4568(target)
+                                            ->GetOwner(target)
                                             .lock();
 
                                     if (owner.get() != 0 && owner->GetId() == CharInfo::ID_PLAYER) {
@@ -292,7 +292,7 @@ void CityLaser::SetState(int state) {
         }
         m_model->ReleaseMotion(1);
         m_model->DeleteAllModels();
-        CharaColliManagerSingleton::Instance()->fn_800C78B0(&m_probe);
+        CharaColliManagerSingleton::Instance()->Release(&m_probe);
         m_hits.clear();
         break;
     }
@@ -326,7 +326,7 @@ void CityLaser::SetState(int state) {
         Vector3 offset(0.0f, halfLength, 0.0f);
         UnkRotation3 rotation(ToRadians(90.0f), 0.0f, 0.0f);
 
-        m_probe = CharaColliManagerSingleton::Instance()->fn_800C7A84(
+        m_probe = CharaColliManagerSingleton::Instance()->CreateCylinder(
             m_charInfo, halfLength, s_beamRadius, 0x40000, 15, 0, offset, rotation,
             ROTATE_ORDER_XYZ);
         SwitchManager::Instance()->SetState(m_comId, 1);

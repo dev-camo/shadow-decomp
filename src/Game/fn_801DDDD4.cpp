@@ -41,6 +41,6 @@ extern "C" void fn_801DDDD4(void) {
             }
         }
     }
-    CharaColliManagerSingleton::Instance()->fn_800C76C0(18);
+    CharaColliManagerSingleton::Instance()->SetGroupCount(18);
     CharaColliManagerSingleton::Instance()->m_groupTable = table;
 }

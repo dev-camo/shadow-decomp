@@ -90,7 +90,7 @@ void LightColli::UpdateBody(float) {
         target = iterator.node->GetTarget();
 
         if (boost::shared_ptr<CharaColliBase> collider = target.lock()) {
-            ownerRef = CharaColliManagerSingleton::Instance()->fn_800C4568(collider);
+            ownerRef = CharaColliManagerSingleton::Instance()->GetOwner(collider);
 
             if (boost::shared_ptr<CharInfo> charInfo = ownerRef.lock()) {
                 if (charInfo->GetCategory() == CharInfo::CATEGORY_PLAYER &&
@@ -197,23 +197,23 @@ void LightColli::CreateCollision() {
     case SHAPE_BOX: {
         Vector3 halfExtents(m_params.scaleX, m_params.scaleY, m_params.scaleZ);
         boost::shared_ptr<CharaColliBase> probe =
-            manager->fn_800C7C34(m_charInfo, halfExtents, 0x40000, 10, 0, g_zeroVector,
-                                 g_zeroRotation, ROTATE_ORDER_XYZ);
+            manager->CreateBox(m_charInfo, halfExtents, 0x40000, 10, 0, g_zeroVector,
+                               g_zeroRotation, ROTATE_ORDER_XYZ);
 
         m_charCollision = CreateGadgetCharCollision(probe);
         break;
     }
     case SHAPE_SPHERE: {
         boost::shared_ptr<CharaColliBase> probe =
-            manager->fn_800C7DEC(m_charInfo, m_params.scaleX, 0x40000, 10, 0, g_zeroVector);
+            manager->CreateSphere(m_charInfo, m_params.scaleX, 0x40000, 10, 0, g_zeroVector);
 
         m_charCollision = CreateGadgetCharCollision(probe);
         break;
     }
     case SHAPE_CYLINDER: {
         boost::shared_ptr<CharaColliBase> probe =
-            manager->fn_800C7A84(m_charInfo, m_params.scaleZ, m_params.scaleX, 0x40000, 10, 0,
-                                 g_zeroVector, g_zeroRotation, ROTATE_ORDER_XYZ);
+            manager->CreateCylinder(m_charInfo, m_params.scaleZ, m_params.scaleX, 0x40000, 10, 0,
+                                    g_zeroVector, g_zeroRotation, ROTATE_ORDER_XYZ);
 
         m_charCollision = CreateGadgetCharCollision(probe);
         break;

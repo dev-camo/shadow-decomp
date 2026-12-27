@@ -67,12 +67,12 @@ GiantLantern::GiantLantern(Task *parent, SetAdapter *owner) : Gadget(parent, own
     m_data = dynamic_cast<GiantLanternSetState *>(owner->m_adapterState);
     m_charInfo = CreateGadgetCharInfo(CharInfo::ID_GIANT_LANTERN, CharInfo::CATEGORY_GADGET);
     CopyFromOwner(owner);
-    m_probe = CharaColliManagerSingleton::Instance()->fn_800C7DEC(m_charInfo, 30.0f, 0x40100, 7, 0,
-                                                                  g_zeroVector);
+    m_probe = CharaColliManagerSingleton::Instance()->CreateSphere(m_charInfo, 30.0f, 0x40100, 7, 0,
+                                                                   g_zeroVector);
 
     {
         boost::shared_ptr<CharaColliAttack> attack(
-            CharaColliManagerSingleton::Instance()->fn_800C4374(m_probe).lock());
+            CharaColliManagerSingleton::Instance()->CreateAttack(m_probe).lock());
 
         if (attack.get() != 0) {
             attack->fn_80096B64(1, AttackCallback(boost::bind(&GiantLantern::OnAttack, this, _1)));
@@ -87,7 +87,7 @@ GiantLantern::GiantLantern(Task *parent, SetAdapter *owner) : Gadget(parent, own
         m_sound = PlayLoopAt(0x7430, &m_charInfo->m_position, this);
 
         boost::shared_ptr<CharaColliAttack> attack(
-            CharaColliManagerSingleton::Instance()->fn_800C42D0(m_probe).lock());
+            CharaColliManagerSingleton::Instance()->GetAttack(m_probe).lock());
 
         if (attack.get() != 0) {
             attack->field_0x55 = 0;
@@ -103,7 +103,7 @@ GiantLantern::GiantLantern(Task *parent, SetAdapter *owner) : Gadget(parent, own
         m_object->SetPosition(objectPosition);
 
         boost::shared_ptr<CharaColliAttack> attack(
-            CharaColliManagerSingleton::Instance()->fn_800C42D0(m_probe).lock());
+            CharaColliManagerSingleton::Instance()->GetAttack(m_probe).lock());
 
         if (attack.get() != 0) {
             attack->field_0x54 = 0;
@@ -144,7 +144,7 @@ void GiantLantern::UpdateBody(float dt) {
 
         {
             boost::shared_ptr<CharaColliAttack> attack(
-                CharaColliManagerSingleton::Instance()->fn_800C42D0(m_probe).lock());
+                CharaColliManagerSingleton::Instance()->GetAttack(m_probe).lock());
 
             if (attack.get() != 0) {
                 attack->field_0x55 = 0;

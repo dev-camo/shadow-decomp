@@ -18,7 +18,7 @@ namespace CharaColli {
 /* CharaColliGeneral (class name from RTTI, with CharaColliBaseCharInfo and CharaColliBase as
  * bases): a collision object with any number of ranges. Its constructor (0x800C36D8) creates one
  * range for each entry of a description array; most slots pass their work on to every range in
- * turn. The creator fn_800C86A8 allocates 0x6C bytes for it (0x800C87C8). */
+ * turn. CharaColliManager::Create allocates 0x6C bytes for it (0x800C87C8). */
 class CharaColliGeneral : public CharaColliBaseCharInfo {
   public:
     /* descs is an array of range descriptions that ends with an entry whose word at 0x4 is null;

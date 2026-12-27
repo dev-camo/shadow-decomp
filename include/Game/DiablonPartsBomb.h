@@ -70,12 +70,12 @@ class Bomb : public PartsBase {
     /* When the probe pointer is not null, moves the probe to m_position and passes m_radius to its
      * SetSize (with -2, 0 and 0). */
     void UpdateProbe();
-    /* Creates a probe sphere at the zero vector with a radius of 0 for the diablon (fn_800C7EA8
+    /* Creates a probe sphere at the zero vector with a radius of 0 for the diablon (CreateSphere
      * with 0x40000, 6 and 0) and stores it in m_probe; UpdateProbe moves and sizes it later. When
-     * the probe pointer is not null, sets the probe's byte at 0x2C, asks fn_800C4374 for its attack
-     * object and keeps it in m_attack; when that locks, passes 4, 1.0f, 0x100 and the callbacks
-     * OnHitBefore and OnHitAfter to its fn_80054DD0 and stores the diablon in its m_owner. Then,
-     * in either case, stops m_sound, requests sound 0x7E34 at the diablon's position
+     * the probe pointer is not null, sets the probe's byte at 0x2C, asks CreateAttack for its
+     * attack object and keeps it in m_attack; when that locks, passes 4, 1.0f, 0x100 and the
+     * callbacks OnHitBefore and OnHitAfter to its fn_80054DD0 and stores the diablon in its
+     * m_owner. Then, in either case, stops m_sound, requests sound 0x7E34 at the diablon's position
      * (AudioManager::Play plays nothing when its sound setup returns null) and asks fn_8034DE08 for
      * an object of kind 7 there with -2, discarding the result. */
     void Explode();

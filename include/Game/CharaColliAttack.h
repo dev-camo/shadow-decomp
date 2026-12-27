@@ -35,9 +35,11 @@ class AttackCallbackParam {
 
     /* 0x00 */ boost::weak_ptr<CharaColliAttack> field_0x0;
     /* 0x08 */ boost::weak_ptr<CharaColliAttack> field_0x8;
-    /* The ranges of field_0x0's and field_0x8's objects: fn_800C6220 stores the hit node's range,
-     * which belongs to the object that was hit, in field_0x14 when that object's attack is
-     * field_0x8 (USA (GUPE8P) 0x800C63A8) and in field_0x10 when it is field_0x0 (0x800C64C8). */
+    /* The ranges of field_0x0's and field_0x8's objects. When two objects touch,
+     * CharaColliManager::RunAttackCallbacks stores both, but when the second one hits the first it
+     * stores them the wrong way round. For an object that a query found it knows only that object's
+     * range and stores it in field_0x14 when that object is hit (USA (GUPE8P) 0x800C63A8) and in
+     * field_0x10 when it hits (0x800C64C8); the other member is left alone. */
     /* 0x10 */ Range::RangeBase *field_0x10;
     /* For field_0x14, BkWormBase's slot 0x70 (0x80192F14) compares its field_0x20 with 0xBBF, the
      * frame id (name inferred) it also passes to its display's fn_8019448C. */
@@ -66,16 +68,14 @@ class AttackCallbackParam {
      * FallBuilding 1 or 5, PoleHolder's pole and stones 1 or 3, BAGunShip 1, 3 or 5,
      * FootingMovable 1 or 5. */
     /* 0x54 */ s32 field_0x54; /* signed word: compared as a signed value by Meteors */
-    /* The payload of the caller that started the attack test. fn_800C40C4 forwards it unchanged
-     * (USA (GUPE8P) 0x800C4158-0x800C4160) to fn_800C6220, which stores it here (0x800C63E0,
-     * 0x800C64D4) in the parameter it builds on its own stack and does not read it; the
-     * callbacks it then calls run before it returns, so the payload only has to live for that
-     * call. The dispatch does not know its type (void pointer inferred): the caller and the
-     * callbacks of its attack object agree on it. fn_8005AFE4 and fn_8005A9D0 pass their result
-     * object (UnkResult_80051B58), whose field_0x38 and field_0x34 the second callbacks of the
-     * ChaosSpear and Laser bullets set; Vehicle::AirSaucer passes the hit's normal
-     * (Vector3), which its callbacks read; ThrowObject (through fn_800C4190) and
-     * DiablonPartsBeam pass null. */
+    /* The payload that the caller of CharaColliManager::RunAttackCallbacks passed (stored at USA
+     * (GUPE8P) 0x800C63E0 and 0x800C64D4). The callbacks run before that function returns, so what
+     * it points to only has to live for that call. The manager does not know its type (void pointer
+     * inferred): the caller and the callbacks of its attack object agree on it. fn_8005AFE4 and
+     * fn_8005A9D0 pass their result object (UnkResult_80051B58), whose field_0x38 and field_0x34
+     * the second callbacks of the ChaosSpear and Laser bullets set; Vehicle::AirSaucer passes the
+     * hit's normal (Vector3), which its callbacks read; ThrowObject and DiablonPartsBeam pass
+     * null. */
     /* 0x58 */ void *field_0x58;
 };
 /* Checks only the recovered view; the complete native extent remains unknown. */

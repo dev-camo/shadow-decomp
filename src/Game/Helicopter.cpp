@@ -43,8 +43,7 @@ using SonicteamUSA::System::CharaColli::CharaColliAttack;
 using SonicteamUSA::System::CharaColli::CharaColliBase;
 
 /* Half the length of each bar along z (name inferred): the bar segments end this far from the bar
- * centres, and the constructor passes it to fn_800C78D4 as the first float for both bar probes,
- * where the ELEC_BAR gadget passes half its bar length. */
+ * centres, and it is the half length of both bar probes. */
 static const float s_barHalfLength = 13.5f;
 
 /* The centres of the two bars and the bars as segments along z, in the model's space (names
@@ -92,7 +91,7 @@ Helicopter::Helicopter(Task *parent, SetAdapter *owner) : Gadget(parent, owner),
     }
     {
         boost::shared_ptr<CharaColliBase> probeA =
-            CharaColliManagerSingleton::Instance()->fn_800C78D4(
+            CharaColliManagerSingleton::Instance()->CreateCapsule(
                 m_charInfo, 0x10000002, 7, 0, s_barCenterA, g_zeroRotation, ROTATE_ORDER_XYZ,
                 s_barHalfLength, 1.0f);
 
@@ -102,7 +101,7 @@ Helicopter::Helicopter(Task *parent, SetAdapter *owner) : Gadget(parent, owner),
             GadgetColliDetectCallback(boost::bind(&Helicopter::OnCollisionBarA, this, _1));
 
         boost::shared_ptr<CharaColliBase> probeB =
-            CharaColliManagerSingleton::Instance()->fn_800C78D4(
+            CharaColliManagerSingleton::Instance()->CreateCapsule(
                 m_charInfo, 0x10000002, 7, 0, s_barCenterB, g_zeroRotation, ROTATE_ORDER_XYZ,
                 s_barHalfLength, 1.0f);
 
@@ -414,7 +413,7 @@ void Helicopter::OnCollision(ColliDetectArgs &args, bool barA) {
     for (UnkProbeIterator_80027374 iterator(args.m_hits->Begin()); iterator != args.m_hits->End();
          iterator++) {
         boost::shared_ptr<CharInfo> charInfo =
-            CharaColliManagerSingleton::Instance()->fn_800C4568(iterator.node->GetTarget()).lock();
+            CharaColliManagerSingleton::Instance()->GetOwner(iterator.node->GetTarget()).lock();
 
         if (charInfo.get() != 0 && player == charInfo) {
             Matrix34 matrix;

@@ -91,10 +91,10 @@ void Ring::SetupCollision(int arg0, boost::weak_ptr<CharInfo> owner, float attac
     CharaColliManager *manager = CharaColliManagerSingleton::Instance();
     UnkRotation2 angles = ForwardToAngles(m_motion.velocity);
 
-    m_colli = manager->fn_800C7B4C(g_zeroVector, UnkRotation3(angles, 0.0f), ROTATE_ORDER_XYZ,
-                                   0x40000, field_0x34, 0, owner, g_zeroVector, g_zeroRotation,
-                                   ROTATE_ORDER_XYZ, 0.0f, s_radius);
-    m_attack = manager->fn_800C4374(m_colli);
+    m_colli = manager->CreateCylinder(g_zeroVector, UnkRotation3(angles, 0.0f), ROTATE_ORDER_XYZ,
+                                      0x40000, field_0x34, 0, owner, g_zeroVector, g_zeroRotation,
+                                      ROTATE_ORDER_XYZ, 0.0f, s_radius);
+    m_attack = manager->CreateAttack(m_colli);
 
     boost::shared_ptr<CharaColliAttack> attack(m_attack.lock());
     if (attack.get() != 0) {

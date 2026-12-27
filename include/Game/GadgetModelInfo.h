@@ -194,8 +194,8 @@ class GadgetModelInfo {
     GetCollision(const char *name);
     /* The contents of the collision's file, or null. The collision does not have to exist. */
     void *GetCollisionData(int id);
-    /* Create the attack object of a collision (fn_800C4374). The pointer is empty when the
-     * collision does not exist. */
+    /* Create the attack object of a collision (CharaColliManager::CreateAttack). The pointer is
+     * empty when the collision does not exist. */
     boost::weak_ptr<SonicteamUSA::System::CharaColli::CharaColliAttack> CreateAttack(int id);
     boost::weak_ptr<SonicteamUSA::System::CharaColli::CharaColliAttack>
     CreateAttack(const char *name);
@@ -285,7 +285,7 @@ class GadgetModelInfo {
         enum { TOUCHING = 0x1 }; /* something touched it at the last update */
 
         CollisionEntry() : name(0), setting(0), flags(0) {}
-        /* Gives the collision back (fn_800C78B0) and clears the entry. */
+        /* Gives the collision back (CharaColliManager::Release) and clears the entry. */
         inline void Release();
 
         /* 0x00 */ const char *name;

@@ -51,12 +51,11 @@ CHECK_SIZEOF(EnemyAttackParams, 0x18);
  *
  * It holds one shared reference to the probe (m_colli) and a weak handle to its attack object
  * (m_attack). Releasing resets that shared reference and does nothing else
- * (CharaColliManager::fn_800C78B0), so it does not show that the probe is destroyed or that the
- * attack object stops calling back. The callbacks are bound to a raw this: the EnemyAttack must
- * stay alive and at one address for every call they get, including calls after a release while
- * another owner still holds the attack object. It is not copyable (a copy would share the probe and
- * the callbacks bound to the original); the user at 0x802ABE8C embeds one at 0x2A8 of its
- * object. */
+ * (CharaColliManager::Release), so it does not show that the probe is destroyed or that the attack
+ * object stops calling back. The callbacks are bound to a raw this: the EnemyAttack must stay alive
+ * and at one address for every call they get, including calls after a release while another owner
+ * still holds the attack object. It is not copyable (a copy would share the probe and the callbacks
+ * bound to the original); the user at 0x802ABE8C embeds one at 0x2A8 of its object. */
 class EnemyAttack {
   public:
     /* Leaves m_requested uninitialised, as the original does: a Request must come before the
@@ -81,12 +80,13 @@ class EnemyAttack {
      * placed at g_zeroVector with the rotation g_zeroRotation until SetPosition moves it, and, when
      * its attack object exists, gives that object the two callbacks below (name inferred). Requires
      * a supported params.shape.kind with readable data of that kind, and allocations that succeed:
-     * the probe factory uses its new object (0x800C8768), CharaColliBody::UnkSlot31 reads the range
-     * made for it, and fn_800C4374 receives the new probe without a null test and uses its own
-     * allocation (0x800C43E0). The later m_attack test cannot recover from those failures. */
+     * CharaColliManager::Create uses its new object (0x800C8768), CharaColliBody::UnkSlot31 reads
+     * the range made for it, and CreateAttack receives the new probe without a null test and uses
+     * its own allocation (0x800C43E0). The later m_attack test cannot recover from those
+     * failures. */
     void CreateCollision(const EnemyAttackParams &params);
-    /* Resets m_colli through fn_800C78B0 when it holds a probe; other holders can keep the probe
-     * and its attack object alive (name inferred). */
+    /* Resets m_colli through CharaColliManager::Release when it holds a probe; other holders can
+     * keep the probe and its attack object alive (name inferred). */
     void ReleaseCollision();
     /* Moves the probe to position when there is one; the probe copies the vector through the
      * pointer (name inferred). */

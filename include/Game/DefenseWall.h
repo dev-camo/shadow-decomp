@@ -17,7 +17,7 @@ namespace DefenseWall {
 struct SetDefenseWallParams {
     SetDefenseWallParams() : width(40.0f), height(40.0f), depth(40.0f), speed(4.0f) {}
 
-    /* 0x0 */ float width; /* the probe's sizes, passed in this order to fn_800C7D04 and SetSize */
+    /* 0x0 */ float width; /* the probe's sizes, passed in this order to CreateBox and SetSize */
     /* 0x4 */ float height;
     /* 0x8 */ float depth;
     /* 0xC */ float speed; /* m_offset shrinks by speed times dt at each update while lowering */

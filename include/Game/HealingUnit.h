@@ -35,7 +35,7 @@ class HealingBlast : public Task {
      * (CreateGadgetCharInfo with ID_HEALING_UNIT and "HealingBlast") and copies *position to its
      * position. type 0 gives a probe radius of 20 and effect 0xC5, type 1 a radius of 40 and effect
      * 0x2DA, and any other value a radius of 0 and effect 0. Creates the sphere probe at the
-     * character info's position (fn_800C7EA8 with 0x40000, 3, 0, an empty owner and g_zeroVector),
+     * character info's position (CreateSphere with 0x40000, 3, 0, an empty owner and g_zeroVector),
      * wraps it in m_charCollision with OnCollision as its collision callback, starts the effect at
      * the position with the direction (0, 1, 0), stores amount, enters STATE_START with the timer
      * at 1 and copies owner. */

@@ -123,11 +123,11 @@ void Bomb::StartGroundEffect() {
 void Bomb::Explode() {
     CharaColliManager *manager = CharaColliManagerSingleton::Instance();
 
-    m_probe = manager->fn_800C7EA8(g_zeroVector, 0.0f, 0x40000, 6, 0, m_diablon, g_zeroVector);
+    m_probe = manager->CreateSphere(g_zeroVector, 0.0f, 0x40000, 6, 0, m_diablon, g_zeroVector);
 
     if (m_probe.get() != 0) {
         m_probe->SetField0x2C(1);
-        m_attack = manager->fn_800C4374(m_probe);
+        m_attack = manager->CreateAttack(m_probe);
 
         boost::shared_ptr<CharaColliAttack> attack(m_attack.lock());
 

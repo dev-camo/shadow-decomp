@@ -204,12 +204,12 @@ void fn_8019A954(Enemy *enemy, int id, bool flag);
  * inferred). */
 AudioLoopHandle fn_8019A908(Enemy *enemy, u16 id, bool flag);
 /* Defined in Game/Enemy.cpp: {0x202, 0}. EggPierrot's ball passes the first word to its probe
- * (fn_800C7EA8) as the flags (meaning unknown). */
+ * (CreateSphere) as the flags (meaning unknown). */
 extern const u32 g_unk_805F56D0[2];
-/* Returns the resource that ResourceManager::GetData gives for key and index, or null,
- * after storing 0x202 in the word at 0x8 of each of its 0x10-byte entries up to the one whose word
- * at 0x4 is 0 (behaviour from its body). EggLastMech and BkChaos's chibis pass it to the probe
- * factories as the collision data. */
+/* Returns the resource that ResourceManager::GetData gives for key and index, or null, after
+ * storing 0x202 in the word at 0x8 of each of its 0x10-byte entries up to the one whose word at 0x4
+ * is 0 (behaviour from its body). EggLastMech and BkChaos's chibis pass it to CharaColliManager as
+ * the collision data. */
 void *fn_8019A890(int key, int index);
 void fn_8019A9DC(Enemy *enemy, int id, bool flag);
 void fn_8019AA40(Enemy *enemy, int id, bool flag);

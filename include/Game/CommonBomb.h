@@ -17,7 +17,7 @@ extern "C" {
  * empty weak pointer and the task are constructed only when the allocation of the task succeeds;
  * nothing else is done when it fails, and nothing is returned. */
 void fn_801DD0BC(const Vector3 *position, int type, int mask, float value);
-/* As fn_801DD0BC, with a copy of owner passed to the probe that the task creates (fn_800C7EA8).
+/* As fn_801DD0BC, with a copy of owner passed to the probe that the task creates (CreateSphere).
  * The task is constructed only when its allocation succeeds. The const reference is inferred; the
  * code is that of a pointer parameter. */
 void fn_801DD040(const boost::weak_ptr<CharInfo> &owner, const Vector3 *position, int type,

@@ -18,17 +18,17 @@ namespace SonicteamUSA {
 namespace System {
 namespace CharaColli {
 
-/* CharaColliBase (class name from RTTI, with no bases): the collision object that the probe
- * factories at 0x800C7A84-0x800C7EA8 return and that the touched-object lists refer to. Its
- * constructor (0x8003797C) stores the vtable at 0x0 and its two halfword arguments at 0x4 and 0x6,
- * constructs the hit list at 0xC, sets the bytes at 0x28, 0x29 and 0x2A to 1 and clears the byte
- * at 0x2C; the derived classes' own members start at 0x30.
+/* CharaColliBase (class name from RTTI, with no bases): the collision object that CharaColliManager
+ * creates and that the results of its tests refer to. Its constructor (0x8003797C) stores the
+ * vtable at 0x0 and its two halfword arguments at 0x4 and 0x6, constructs the hit list at 0xC, sets
+ * the bytes at 0x28, 0x29 and 0x2A to 1 and clears the byte at 0x2C; the derived classes' own
+ * members start at 0x30.
  *
  * The 32 virtual functions are declared in the order of the 0x88-byte vtable at 0x8051CDF0. The
- * slots that the vtable leaves null are pure. Slot names are inferred where a comment says so;
- * the UnkSlot placeholders are not understood. The parameter and return types of the non-pure
- * slots and of slots 8 and 9 follow their base or derived implementations and callers; the other
- * pure slots' signatures are not known unless a comment gives them.
+ * slots that the vtable leaves null are pure. Slot names are inferred where a comment says so; the
+ * UnkSlot placeholders are not understood. The parameter and return types of the non-pure slots and
+ * of slots 8 and 9 follow their base or derived implementations and callers; the other pure slots'
+ * signatures are not known unless a comment gives them.
  *
  * A selector picks a range by its field_0x20 (u32); -2 stands for the first range and -1 for all of
  * them. The selector type u32 is inferred: this class compares selectors with -2 as unsigned words
@@ -38,12 +38,12 @@ namespace CharaColli {
  * give the unsigned compare. */
 class CharaColliBase {
   public:
-    /* arg0 is unsigned: the creator functions zero-extend it (clrlwi) right before they call
-     * the constructors of CharaColliBody, CharaColliBodyCharInfo, CharaColliGeneral,
+    /* arg0 is unsigned: the creator functions zero-extend it (clrlwi) right before they call the
+     * constructors of CharaColliBody, CharaColliBodyCharInfo, CharaColliGeneral,
      * CharaColliGeneralCharInfo and CharaColliGeneralBone (0x800C8720, 0x800C8258, 0x800C87FC,
-     * 0x800C8328 and 0x800C7FDC in USA (GUPE8P)), and every function between those calls and
-     * this constructor passes it on unchanged. It is stored at 0x4 with a halfword store. arg1 is
-     * also unsigned: fn_800C81F4 and fn_800C86A8 pass their u16 parameter on without sign
+     * 0x800C8328 and 0x800C7FDC in USA (GUPE8P)), and every function between those calls and this
+     * constructor passes it on unchanged. It is stored at 0x4 with a halfword store. arg1 is also
+     * unsigned: both forms of CharaColliManager::Create pass their u16 parameter on without sign
      * extension (mr), while an s16 parameter emits extsh there. */
     CharaColliBase(u16 arg0, u16 arg1);
 
@@ -134,31 +134,31 @@ class CharaColliBase {
      * passes color (USA (GUPE8P) 0x801EF258), uses no result. CharaColliBody's (0x800C0A20)
      * calls slot 8 for index 0 and ignores color. */
     virtual void UnkSlot18(const ColorARGB &color) = 0;
-    /* The creators at 0x800C81F4 and 0x800C86A8 pass a weak pointer made from the new object's own
-     * shared pointer (0x800C8290-0x800C82A8, 0x800C875C-0x800C8774), and CharaColliBody and
-     * CharaColliGeneral hand it to their ranges (name of the parameter inferred). */
+    /* CharaColliManager::Create passes a weak pointer made from the new object's own shared pointer
+     * (0x800C8290-0x800C82A8, 0x800C875C-0x800C8774), and CharaColliBody and CharaColliGeneral hand
+     * it to their ranges (name of the parameter inferred). */
     virtual void UnkSlot19(boost::weak_ptr<CharaColliBase> owner) = 0;
     /* The ElecBarrier gadget calls it with 0x30302 or 0x30301 (by barrier type) and -1,
      * GravityChangeZone with 0x140100 and -1 on its zone model's probe, ElecCircuitColli with 0x202
      * or 0x40000 and -1, and BombServer with 0x10302 or 0x50100 and -1. ElecCircuitColli and
-     * BombServer create their probes with 0x40000 and 0x50100 as the factories' flags word, so it
-     * may re-apply a flags word (inferred; purpose unknown). The Door gadgets pass the word that
-     * UnkSlot10(0) returned, with bit 0x100 set or cleared, and -1; FootingMovable passes a range
-     * index as arg1 and, as arg0, the word that UnkSlot10 returned for that index, first with bit
-     * 0x100 set and later unchanged. */
+     * BombServer create their probes with the flags 0x40000 and 0x50100, so it may re-apply a flags
+     * word (inferred; purpose unknown). The Door gadgets pass the word that UnkSlot10(0) returned,
+     * with bit 0x100 set or cleared, and -1; FootingMovable passes a range index as arg1 and, as
+     * arg0, the word that UnkSlot10 returned for that index, first with bit 0x100 set and later
+     * unchanged. */
     virtual void UnkSlot20(int arg0, int arg1) = 0;
     /* CharaColliBody stores arg0 as its range's flags when the range's word at 0x20 equals
      * selector (0x800C089C). */
     virtual void UnkSlot21(int arg0, u32 selector) = 0;
     /* Tests against a segment (slots 22 and 23), a sphere (24) and a sphere moved along motion
      * (25). CharaColliBody's implementations (0x800C11B8, 0x800C1044, 0x800C0ECC, 0x800C0D20)
-     * return null when a non-null predicate rejects the filter record built for their range or
-     * when the target lies farther away than their float at 0x8, plus the sphere's radius for
-     * slot 24 and twice that radius for slot 25; otherwise they return slot 8's range for index 0
-     * if the range's own test (its slot 10, 11, 12 or 13), which receives info, reports a hit, and
-     * null if not. The callers at 0x800C5088-0x800C61F8 pass as info a hit record they
-     * constructed (0x8001FF00), a pointer they were given or null, and may pass null as predicate
-     * and context; no call of slot 23 was found there. */
+     * return null when a non-null predicate rejects the filter record built for their range or when
+     * the target lies farther away than their float at 0x8, plus the sphere's radius for slot 24
+     * and twice that radius for slot 25; otherwise they return slot 8's range for index 0 if the
+     * range's own test (its slot 10, 11, 12 or 13), which receives info, reports a hit, and null if
+     * not. The queries of CharaColliManager (IsHit and the Find functions) pass as info a hit
+     * record they constructed (0x8001FF00), a pointer they were given or null, and may pass null as
+     * predicate and context; none of them calls slot 23. */
     virtual Range::RangeBase *UnkSlot22(const Sonicteam::System::Geometry::Line *segment,
                                         UnkProbeHitPart_8001E9E8 *info, UnkProbePredicate predicate,
                                         std::intptr_t context) = 0;
@@ -179,17 +179,17 @@ class CharaColliBase {
     /* At 0x80037920 in the base class. */
     virtual ~CharaColliBase();
     virtual void UnkSlot29() = 0;
-    /* Tests the probe's range against each of other's ranges (CharaColliBody, 0x800C0A50). For
-     * each pair it compares the two ranges' signed words at 0x14 (0x800C0AB4-0x800C0AC8): the
-     * range with the higher value receives the virtual test, this probe's range when they are
-     * equal. On the first hit it stores this probe's range through range and other's through
-     * otherRange, whichever range received the test, and returns true. A side asks for a hit
-     * record when its byte at 0x2C is set and its range's word at 0x14 is 0: hit then receives a
-     * new hit made from the record filled for this probe if it asked, and otherHit one for other
-     * if it asked; each receives null when its allocation fails (0x800C0BE0-0x800C0BFC and the
-     * three like it). The slot of a side that did not ask is not written. When neither side
-     * asked, each of hit and otherHit that is not null receives null. The caller at
-     * 0x800C71DC-0x800C720C passes four zeroed slots. */
+    /* Tests the probe's range against each of other's ranges (CharaColliBody, 0x800C0A50). For each
+     * pair it compares the two ranges' signed words at 0x14 (0x800C0AB4-0x800C0AC8): the range with
+     * the higher value receives the virtual test, this probe's range when they are equal. On the
+     * first hit it stores this probe's range through range and other's through otherRange,
+     * whichever range received the test, and returns true. A side asks for a hit record when its
+     * byte at 0x2C is set and its range's word at 0x14 is 0: hit then receives a new hit made from
+     * the record filled for this probe if it asked, and otherHit one for other if it asked; each
+     * receives null when its allocation fails (0x800C0BE0-0x800C0BFC and the three like it). The
+     * slot of a side that did not ask is not written. When neither side asked, each of hit and
+     * otherHit that is not null receives null. CharaColliManager::Update passes four zeroed
+     * slots. */
     virtual bool UnkSlot30(CharaColliBase *other, Range::RangeBase **range,
                            Range::RangeBase **otherRange, UnkProbeHit_8001E9BC **hit,
                            UnkProbeHit_8001E9BC **otherHit) = 0;

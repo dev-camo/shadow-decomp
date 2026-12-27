@@ -31,13 +31,13 @@ BlockChange::BlockChange(Task *parent, SetAdapter *owner) : Task(parent) {
         m_owner->AttachTask(this);
     }
     ReadOwner(m_owner);
-    m_probe = CharaColliManagerSingleton::Instance()->fn_800C7EA8(
+    m_probe = CharaColliManagerSingleton::Instance()->CreateSphere(
         m_position, m_params.radius, 0xC0100, 10, 0x35, g_noOwner, g_zeroVector);
 }
 
 BlockChange::~BlockChange() {
     if (m_probe.get() != 0) {
-        CharaColliManagerSingleton::Instance()->fn_800C78B0(&m_probe);
+        CharaColliManagerSingleton::Instance()->Release(&m_probe);
     }
     if (m_owner != 0) {
         m_owner->DetachTask();
@@ -54,7 +54,7 @@ void BlockChange::ProcessHits(float) {
 
         if (boost::shared_ptr<CharaColliBase> collider = target.lock()) {
             boost::weak_ptr<CharInfo> ownerRef =
-                CharaColliManagerSingleton::Instance()->fn_800C4568(collider);
+                CharaColliManagerSingleton::Instance()->GetOwner(collider);
 
             if (boost::shared_ptr<CharInfo> charInfo = ownerRef.lock()) {
                 /* The original tests the pointer again here (USA (GUPE8P) 0x800ED67C), after the

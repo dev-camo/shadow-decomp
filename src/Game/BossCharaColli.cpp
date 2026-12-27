@@ -33,20 +33,20 @@ UnkBossCharaColliImpl_8017956C::UnkBossCharaColliImpl_8017956C(BossVarParam *par
         if (record != 0) {
             while (record->field_0x0 != 0 || record->field_0x4 != -1) {
                 if (record->field_0x0 != 0) {
-                    probe = manager->fn_800C7F7C(m_param->m_charInfo, record->field_0x0,
-                                                 m_param->field_0x3C, record->field_0x8, 0);
+                    probe = manager->CreateGeneralBone(m_param->m_charInfo, record->field_0x0,
+                                                       m_param->field_0x3C, record->field_0x8, 0);
                 }
                 if (record->field_0x4 != -1) {
                     void *collision =
                         ResourceManager::Instance()->GetData(RESOURCE_BOSS, record->field_0x4);
-                    probe = manager->fn_800C7F7C(m_param->m_charInfo, collision,
-                                                 m_param->field_0x3C, record->field_0x8, 0);
+                    probe = manager->CreateGeneralBone(m_param->m_charInfo, collision,
+                                                       m_param->field_0x3C, record->field_0x8, 0);
                 }
                 if (probe.get() != 0) {
                     probe->SetField0x2C(1);
                     m_probes.PushBack(probe);
 
-                    boost::weak_ptr<CharaColliAttack> attackWeak = manager->fn_800C4374(probe);
+                    boost::weak_ptr<CharaColliAttack> attackWeak = manager->CreateAttack(probe);
                     boost::shared_ptr<CharaColliAttack> attack = attackWeak.lock();
 
                     if (attack.get() != 0) {
@@ -80,7 +80,7 @@ void UnkBossCharaColliImpl_8017956C::Update(float arg) {
     for (it = m_probes.Begin(); it != m_probes.End(); it++) {
         if (*it) {
             if (field_0x14 != m_param->field_0x18) {
-                boost::weak_ptr<CharaColliAttack> attackWeak = manager->fn_800C42D0(*it);
+                boost::weak_ptr<CharaColliAttack> attackWeak = manager->GetAttack(*it);
                 boost::shared_ptr<CharaColliAttack> attack = attackWeak.lock();
 
                 if (attack.get() != 0) {

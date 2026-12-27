@@ -227,12 +227,12 @@ PierrotBall::PierrotBall(EggPierrot *owner)
     m_flags.Clear();
     m_rotation.Clear();
 
-    m_collision = CharaColliManagerSingleton::Instance()->fn_800C7EA8(
+    m_collision = CharaColliManagerSingleton::Instance()->CreateSphere(
         *fn_8017C690(m_owner), GetRadius(), g_unk_805F56D0[0], 4, 0, fn_8017D014(m_owner),
         g_zeroVector);
     if (m_collision) {
         boost::weak_ptr<CharaColliAttack> attackRef =
-            CharaColliManagerSingleton::Instance()->fn_800C4374(m_collision);
+            CharaColliManagerSingleton::Instance()->CreateAttack(m_collision);
         if (boost::shared_ptr<CharaColliAttack> attack = attackRef.lock()) {
             attack->fn_80054DD0(1, 1.0f, 1,
                                 AttackCallback(boost::bind(&PierrotBall::OnHitBefore, this, _1)),
@@ -247,7 +247,7 @@ PierrotBall::PierrotBall(EggPierrot *owner)
 
 PierrotBall::~PierrotBall() {
     if (m_collision) {
-        CharaColliManagerSingleton::Instance()->fn_800C78B0(&m_collision);
+        CharaColliManagerSingleton::Instance()->Release(&m_collision);
     }
     m_rollSound.Stop();
 }

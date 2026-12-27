@@ -118,10 +118,10 @@ void BirdBase::fn_801B6348(UnkHitArgs_801B6348 &args) {
     Vector3 normal(hit->GetNormal());
     Vector3 point(hit->GetPoint());
 
-    if (m_attackColli.get() != 0 && manager->fn_800C3ED4(args.m_result)) {
+    if (m_attackColli.get() != 0 && manager->HasDamageCallback(args.m_result)) {
         /* The payload is the hit's normal, which OnHitBefore and OnHitAfter read from
          * AttackCallbackParam::field_0x58 while this call runs. */
-        manager->fn_800C40C4(m_attackColli, args.m_result, &normal);
+        manager->RunAttackCallbacks(m_attackColli, args.m_result, &normal);
     } else {
         ApplyImpactDamage(m_params->impactDamageScale, &point, &normal);
     }
@@ -227,7 +227,7 @@ void BirdBase::fn_801B62C4(const boost::weak_ptr<CharInfo> &character) {
 
     CharaColliManager *manager = CharaColliManagerSingleton::Instance();
     boost::shared_ptr<CharaColliBase> probe;
-    probe = manager->fn_800C7DEC(GetSelf(), m_params->bodyRadius, 0, 1, 0, g_zeroVector);
+    probe = manager->CreateSphere(GetSelf(), m_params->bodyRadius, 0, 1, 0, g_zeroVector);
     m_vehicleAttack.fn_801B4DAC(probe);
     m_vehicleAttack.fn_801B4D18(boost::bind(&BirdBase::OnDamage, this, _1));
 }
@@ -730,7 +730,7 @@ void BirdBase::CheckNoInput() {
             for (UnkProbeIterator_80027374 iterator = hits->Begin(); iterator != hits->End();
                  iterator++) {
                 boost::weak_ptr<CharaColliBase> target = iterator.node->GetTarget();
-                boost::shared_ptr<CharInfo> charInfo = manager->fn_800C4568(target).lock();
+                boost::shared_ptr<CharInfo> charInfo = manager->GetOwner(target).lock();
                 if (charInfo) {
                     /* SetCollision kind 10 ("NoInput") blocks steering input. */
                     switch (charInfo->GetId()) {

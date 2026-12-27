@@ -43,12 +43,12 @@ class ArkLaser : public Gadget {
   public:
     /* Clears m_state, stores the class name, resets m_effect, creates the character info
      * (CreateGadgetCharInfo with ID_ARK_LASER), reads the owner (CopyFromOwner), loads the model
-     * ARKLASER.BIN (CreateGadgetModelInfo) and creates the probe: fn_800C7A84 with half the length
-     * and s_radius as the floats, 0x140000, 7 and 0, g_zeroVector, a rotation of 90 degrees about x
-     * and 0. It then creates the probe's attack object (fn_800C4374), gives it the two callbacks
-     * (fn_80054DD0(4, 1.0f, 0x100, OnHitBefore, OnHitAfter)), clears its byte at 0x54, calls the
-     * probe's UnkSlot2(-1) and sets state 1. The locked attack pointer is used without a null
-     * test. */
+     * ARKLASER.BIN (CreateGadgetModelInfo) and creates the probe: CreateCylinder with half the
+     * length and s_radius as the floats, 0x140000, 7 and 0, g_zeroVector, a rotation of 90 degrees
+     * about x and 0. It then creates the probe's attack object (CreateAttack), gives it the two
+     * callbacks (fn_80054DD0(4, 1.0f, 0x100, OnHitBefore, OnHitAfter)), clears its byte at 0x54,
+     * calls the probe's UnkSlot2(-1) and sets state 1. The locked attack pointer is used without a
+     * null test. */
     ArkLaser(Task *parent, SetAdapter *owner);
     /* When m_effect has not expired: clears ELEMENT_ACTIVE of the effect if it locks, and resets
      * m_effect. Then stops m_sound. */
@@ -80,14 +80,14 @@ class ArkLaser : public Gadget {
     /* The second callback of the probe's attack object (name inferred); it does nothing. */
     void OnHitAfter(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* Changes the state (name inferred). When the current state is 3, it first clears the byte at
-     * 0x54 of the probe's attack object (fn_800C42D0), calls the probe's UnkSlot2(-1) and stops
-     * m_sound. Then, for the new state 1, it clears the timer and requests sound 0x7737 at the
-     * character info's position (AudioManager::Play returns without it when its sound setup returns
-     * null); for 5, it clears the timer; for 3, it sets the attack object's
+     * 0x54 of the probe's attack object (CharaColliManager::GetAttack), calls the probe's
+     * UnkSlot2(-1) and stops m_sound. Then, for the new state 1, it clears the timer and requests
+     * sound 0x7737 at the character info's position (AudioManager::Play returns without it when its
+     * sound setup returns null); for 5, it clears the timer; for 3, it sets the attack object's
      * byte at 0x54 to 1, calls the probe's UnkSlot1(-1) and starts sound 0x7738 at the character
      * info's position in m_sound. Last it calls OnStateChange and stores the state. Both locked
-     * attack pointers are used without a null test. The timer is not cleared for the new state
-     * 3, so state 3 goes on counting from the value that state 1 left. */
+     * attack pointers are used without a null test. The timer is not cleared for the new state 3,
+     * so state 3 goes on counting from the value that state 1 left. */
     void SetState(int state);
     /* What the model and the effect do when the state changes (name inferred). For the previous
      * state 1, it calls RequestStop on m_effect if it locks, and resets m_effect either way; for
@@ -113,7 +113,7 @@ class ArkLaser : public Gadget {
     /* 0x30 */ ArkLaserParams m_params;
     /* 0x3C */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
     /* 0x44 */ boost::shared_ptr<GadgetModelInfo> m_model;
-    /* The probe that the constructor creates with fn_800C7A84. */
+    /* The probe that the constructor creates with CreateCylinder. */
     /* 0x4C */ boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> m_probe;
     /* Effect 0x27: created for the new state 1 and asked to stop when state 1 is left (see
      * OnStateChange). */

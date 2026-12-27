@@ -68,14 +68,14 @@ EggLastMechFeverRing::EggLastMechFeverRing(Task *parent, const FeverRingState &p
                                 "EggLastMechFeverRing");
     m_layer->m_drawCallback =
         RenderDrawCallback(boost::bind(&EggLastMechFeverRing::OnDraw, this, _1));
-    m_probe = CharaColliManagerSingleton::Instance()->fn_800C7EA8(
+    m_probe = CharaColliManagerSingleton::Instance()->CreateSphere(
         m_param.position, lbl_805F3CB0, 0x40000, 0xA, 0, g_noOwner, g_zeroVector);
     m_flags.Set(0);
 }
 
 EggLastMechFeverRing::~EggLastMechFeverRing() {
     if (m_probe.get() != 0) {
-        CharaColliManagerSingleton::Instance()->fn_800C78B0(&m_probe);
+        CharaColliManagerSingleton::Instance()->Release(&m_probe);
     }
 }
 

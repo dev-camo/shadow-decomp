@@ -97,7 +97,7 @@ void StageCameraPostProcess::Update(float) {
                 if (hits.get() != 0) {
                     for (UnkProbeIterator_80027374 it(hits->Begin()); it != hits->End(); it++) {
                         boost::shared_ptr<CharInfo> target(CharaColliManagerSingleton::Instance()
-                                                               ->fn_800C4568(it.node->GetTarget())
+                                                               ->GetOwner(it.node->GetTarget())
                                                                .lock());
                         if (target.get() != 0) {
                             m_currentHits.push_back(target);

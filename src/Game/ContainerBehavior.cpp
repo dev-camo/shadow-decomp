@@ -33,10 +33,9 @@ ContainerBehavior::ContainerBehavior(const Vector3 *position,
         /* The original copies the static size into a local before the call and releases its pointer
          * to the probe before the stores below. */
         Vector3 probeSize = s_probeSize;
-        boost::shared_ptr<CharaColliBase> probe =
-            CharaColliManagerSingleton::Instance()->fn_800C7D04(
-                m_state.m_position, probeSize, m_state.m_rotation, ROTATE_ORDER_ZXY, 0x80002, 10, 0,
-                g_noOwner, g_zeroVector, g_zeroRotation, ROTATE_ORDER_XYZ);
+        boost::shared_ptr<CharaColliBase> probe = CharaColliManagerSingleton::Instance()->CreateBox(
+            m_state.m_position, probeSize, m_state.m_rotation, ROTATE_ORDER_ZXY, 0x80002, 10, 0,
+            g_noOwner, g_zeroVector, g_zeroRotation, ROTATE_ORDER_XYZ);
         m_charCollision = CreateGadgetCharCollision(probe);
     }
 

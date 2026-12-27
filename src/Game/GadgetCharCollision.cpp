@@ -22,7 +22,7 @@ GadgetCharCollision::GadgetCharCollision(boost::shared_ptr<CharaColliBase> probe
 GadgetCharCollision::~GadgetCharCollision() {
     m_ignoredCharTypes.clear();
     if (m_probe) {
-        CharaColliManagerSingleton::Instance()->fn_800C78B0(&m_probe);
+        CharaColliManagerSingleton::Instance()->Release(&m_probe);
     }
 }
 
@@ -82,7 +82,7 @@ bool GadgetCharCollision::AreAllIgnored(CollisionResultList *hits) {
     for (; iterator != hits->End(); ++iterator) {
         collider = iterator.node->GetTarget();
         if (boost::shared_ptr<CharaColliBase> probe = collider.lock()) {
-            ownerRef = CharaColliManagerSingleton::Instance()->fn_800C4568(probe);
+            ownerRef = CharaColliManagerSingleton::Instance()->GetOwner(probe);
             if (boost::shared_ptr<CharInfo> charInfo = ownerRef.lock()) {
                 bool ignored = false;
                 std::vector<std::pair<CharInfo::Category, CharInfo::Id> >::iterator it =

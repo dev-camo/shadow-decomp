@@ -75,7 +75,7 @@ GravityChangeCollision::GravityChangeCollision(Task *parent, SetAdapter *owner)
 
     Vector3 halfExtents(m_params.sizeX, m_params.sizeY, m_params.sizeZ);
 
-    m_probe = CharaColliManagerSingleton::Instance()->fn_800C7C34(
+    m_probe = CharaColliManagerSingleton::Instance()->CreateBox(
         m_charInfo, halfExtents, 0x140100, 7, 0, g_zeroVector, g_zeroRotation, ROTATE_ORDER_XYZ);
 }
 

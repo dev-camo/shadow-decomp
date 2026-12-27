@@ -83,7 +83,7 @@ class WeaponStickBaseImpl {
     /* 0x40 */ int m_hitCount;
     /* 0x44 */ float m_scale;    /* the model stretch: 1 at rest, 1.5 while attacking */
     /* 0x48 */ float field_0x48; /* the constructor's arg1, passed on to the attack object */
-    /* 0x4C */ int field_0x4C;   /* passed to fn_800C5D74: 3 for a player's stick, else 6 */
+    /* 0x4C */ int field_0x4C;   /* the group for FindHits: 3 for a player's stick, else 6 */
     /* 0x50 */ int field_0x50;   /* passed to the attack object: 3 for a player's stick, else 4 */
 };
 CHECK_SIZEOF(Weapon::WeaponStickBaseImpl, 0x54);
@@ -196,7 +196,7 @@ void WeaponStickBaseImpl::SweepAttack() {
         segment.start = start;
         segment.end = (end - start).Normalized() * segmentLength + start;
 
-        CollisionResultList *hits = CharaColliManagerSingleton::Instance()->fn_800C5D74(
+        CollisionResultList *hits = CharaColliManagerSingleton::Instance()->FindHits(
             &segment, field_0x4C, 1, 0, 0, 0, m_attack);
 
         /* The list is deleted without being read. */

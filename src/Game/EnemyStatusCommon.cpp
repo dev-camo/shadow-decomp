@@ -37,7 +37,7 @@ EnemyCharaColliModule::~EnemyCharaColliModule() {
 
 void EnemyCharaColliModule::fn_801AA344() {
     if (m_collision) {
-        CharaColliManagerSingleton::Instance()->fn_800C78B0(&m_collision);
+        CharaColliManagerSingleton::Instance()->Release(&m_collision);
     }
 }
 
@@ -53,7 +53,7 @@ void EnemyCharaColliModule::fn_801A9C70() {
     if (index >= 0) {
         void *data = fn_8019A890(m_enemy->GetResourceKey(), index);
         if (data != 0) {
-            collision = CharaColliManagerSingleton::Instance()->fn_800C7F7C(
+            collision = CharaColliManagerSingleton::Instance()->CreateGeneralBone(
                 fn_8017D014(m_enemy), data, m_enemy->m_display->fn_8017CC74()->GetControl(), arg5,
                 0);
         }
@@ -66,11 +66,11 @@ void EnemyCharaColliModule::fn_801A9C70() {
         ranges[0].field_0xC = m_enemy->m_parameter->fn_80192B58();
 
         if (m_enemy->m_display->fn_8017CC74() != 0) {
-            collision = CharaColliManagerSingleton::Instance()->fn_800C7F7C(
+            collision = CharaColliManagerSingleton::Instance()->CreateGeneralBone(
                 fn_8017D014(m_enemy), ranges, m_enemy->m_display->fn_8017CC74()->GetControl(), arg5,
                 0);
         } else {
-            collision = CharaColliManagerSingleton::Instance()->fn_800C7DEC(
+            collision = CharaColliManagerSingleton::Instance()->CreateSphere(
                 fn_8017D014(m_enemy), *m_enemy->m_parameter->fn_8019B48C(), 0, arg5, 0,
                 g_zeroVector);
         }
@@ -81,7 +81,7 @@ void EnemyCharaColliModule::fn_801A9C70() {
         m_collision = collision;
 
         boost::weak_ptr<CharaColliAttack> attackRef =
-            CharaColliManagerSingleton::Instance()->fn_800C4374(collision);
+            CharaColliManagerSingleton::Instance()->CreateAttack(collision);
         if (boost::shared_ptr<CharaColliAttack> attack = attackRef.lock()) {
             attack->field_0x34 = 1.0f;
             attack->field_0x38 = 1;

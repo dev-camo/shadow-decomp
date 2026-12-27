@@ -739,7 +739,7 @@ bool GadgetModelInfo::EnableCollisionSettingSub(int index, boost::weak_ptr<CharI
     if (collisionData != 0) {
         CollisionEntry entry;
         entry.name = setting->name;
-        entry.collision = CharaColliManagerSingleton::Instance()->fn_800C81F4(
+        entry.collision = CharaColliManagerSingleton::Instance()->Create(
             info, collisionData, s_cullingGroups[setting->cullingGroup], 0);
         entry.setting = setting;
         m_collisions.push_back(entry);
@@ -785,7 +785,7 @@ bool GadgetModelInfo::EnableCollisionSetting(int index, boost::weak_ptr<CharInfo
     if (collisionData != 0) {
         CollisionEntry entry;
         entry.name = setting->name;
-        entry.collision = CharaColliManagerSingleton::Instance()->fn_800C7F7C(
+        entry.collision = CharaColliManagerSingleton::Instance()->CreateGeneralBone(
             info, collisionData, motion, s_cullingGroups[setting->cullingGroup], 0);
         entry.setting = setting;
         m_collisions.push_back(entry);
@@ -867,7 +867,7 @@ bool GadgetModelInfo::DisableCollisionSetting(const char *name) {
 
 inline void GadgetModelInfo::CollisionEntry::Release() {
     if (collision.get() != 0) {
-        CharaColliManagerSingleton::Instance()->fn_800C78B0(&collision);
+        CharaColliManagerSingleton::Instance()->Release(&collision);
     }
     name = 0;
     flags = 0;
@@ -942,7 +942,7 @@ GadgetModelInfo::CreateAttack(int id) {
     for (std::list<CollisionEntry>::iterator it = m_collisions.begin(); it != m_collisions.end();
          ++it) {
         if (id == it->setting->id) {
-            attack = CharaColliManagerSingleton::Instance()->fn_800C4374(it->collision);
+            attack = CharaColliManagerSingleton::Instance()->CreateAttack(it->collision);
             return attack;
         }
     }
@@ -955,7 +955,7 @@ GadgetModelInfo::CreateAttack(const char *name) {
     for (std::list<CollisionEntry>::iterator it = m_collisions.begin(); it != m_collisions.end();
          ++it) {
         if (strcmp(it->name, name) == 0) {
-            attack = CharaColliManagerSingleton::Instance()->fn_800C4374(it->collision);
+            attack = CharaColliManagerSingleton::Instance()->CreateAttack(it->collision);
             return attack;
         }
     }

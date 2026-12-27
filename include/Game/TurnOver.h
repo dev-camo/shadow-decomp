@@ -122,10 +122,10 @@ class TurnOverTask : public Gadget {
     void fn_80125F18(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* Builds the probe of the model entry from its collision file
      * (GadgetModelInfo::GetCollisionData) and its motion control
-     * (GadgetModelInfo::GetMotionPlayWork) with fn_800C7F7C, only when the file is not null and the
-     * motion control still locks; when the probe's attack object exists, gives it the two callbacks
-     * above with 3, 999.0f and 0xBC0 (fn_80054DD0); then wraps the probe in m_charCollision (name
-     * inferred). */
+     * (GadgetModelInfo::GetMotionPlayWork) with CreateGeneralBone, only when the file is not null
+     * and the motion control still locks; when the probe's attack object exists, gives it the two
+     * callbacks above with 3, 999.0f and 0xBC0 (fn_80054DD0); then wraps the probe in
+     * m_charCollision (name inferred). */
     void CreateProbe();
     /* Releases m_charCollision (name inferred). */
     void ReleaseProbe();

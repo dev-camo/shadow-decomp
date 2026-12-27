@@ -92,7 +92,7 @@ CatchStick::CatchStick(Task *parent, SetAdapter *owner) : Gadget(parent, owner) 
         CharCommandHandler(boost::bind(&CatchStick::OnCommand, this, _1));
     ReadOwner(m_owner);
 
-    boost::shared_ptr<CharaColliBase> probe = CharaColliManagerSingleton::Instance()->fn_800C78D4(
+    boost::shared_ptr<CharaColliBase> probe = CharaColliManagerSingleton::Instance()->CreateCapsule(
         m_charInfo, 0x40000, 10, 0, g_zeroVector, g_zeroRotation, ROTATE_ORDER_XYZ, 0.5f * m_length,
         2.0f);
 

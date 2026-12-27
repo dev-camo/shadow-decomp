@@ -49,7 +49,7 @@ SetDoor::SetDoor(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
 
 SetDoor::~SetDoor() {
     if (m_probe.get() != 0) {
-        CharaColliManagerSingleton::Instance()->fn_800C78B0(&m_probe);
+        CharaColliManagerSingleton::Instance()->Release(&m_probe);
     }
 }
 
@@ -72,7 +72,7 @@ void SetDoor::Init() {
     Vector3 center(m_params.x, m_params.y + m_params.height, m_params.z);
     Vector3 size(m_params.width, m_params.height, m_params.depth);
 
-    m_probe = CharaColliManagerSingleton::Instance()->fn_800C7C34(
+    m_probe = CharaColliManagerSingleton::Instance()->CreateBox(
         m_charInfo, size, 0x40000, 10, 0, center, g_zeroRotation, ROTATE_ORDER_XYZ);
     ReadOwner(m_owner);
     UpdateModelMatrix();
@@ -438,7 +438,7 @@ void SetMorphDoor::Init() {
     Vector3 center(m_params.x, m_params.y + m_params.height, m_params.z);
     Vector3 size(m_params.width, m_params.height, m_params.depth);
 
-    m_probe = CharaColliManagerSingleton::Instance()->fn_800C7C34(
+    m_probe = CharaColliManagerSingleton::Instance()->CreateBox(
         m_charInfo, size, 0x40000, 10, 0, center, g_zeroRotation, ROTATE_ORDER_XYZ);
     ReadOwner(m_owner);
     UpdateModelMatrix();

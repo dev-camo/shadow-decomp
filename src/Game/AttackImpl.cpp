@@ -86,7 +86,7 @@ void AttackImpl::fn_801B5858(const boost::shared_ptr<CharaColliBase> &probe) {
     CharaColliManager *manager = CharaColliManagerSingleton::Instance();
 
     m_probe = probe;
-    m_attack = manager->fn_800C4374(m_probe);
+    m_attack = manager->CreateAttack(m_probe);
 }
 
 void AttackImpl::fn_801B5828() {

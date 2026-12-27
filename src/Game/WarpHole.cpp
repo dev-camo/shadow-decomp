@@ -117,8 +117,8 @@ SetWarpHole::SetWarpHole(Task *parent, SetAdapter *owner) : Gadget(parent, owner
 
     {
         boost::shared_ptr<CharaColliBase> probe =
-            CharaColliManagerSingleton::Instance()->fn_800C7DEC(m_charInfo, 20.0f, 0, 10, 0,
-                                                                g_zeroVector);
+            CharaColliManagerSingleton::Instance()->CreateSphere(m_charInfo, 20.0f, 0, 10, 0,
+                                                                 g_zeroVector);
 
         m_charCollision = CreateGadgetCharCollision(probe);
     }

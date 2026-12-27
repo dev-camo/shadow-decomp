@@ -26,14 +26,14 @@ using SonicteamUSA::System::PathCtrl;
 using SonicteamUSA::System::CharaColli::AttackCallbackParam;
 using SonicteamUSA::System::CharaColli::CharaColliAttack;
 
-/* The half extents of the box probe (fn_800C7C34's halfExtents), 6 by 6 by 0.5 metres. */
+/* The half extents of the box probe, 6 by 6 by 0.5 metres. */
 static Vector3 s_probeHalfExtents(MetersToUnits(6.0f), MetersToUnits(6.0f), MetersToUnits(0.5f));
-/* The vector the constructor passes as fn_800C7C34's arg6, where ElecCircuitColli passes
- * g_zeroVector (not understood). */
-static Vector3 s_probeVector(0.0f, MetersToUnits(-5.0f), MetersToUnits(-6.0f));
-/* The absolute z of s_probeVector (60), which UpdateBody subtracts from the character's
+/* The centre of the box probe relative to the monster: 5 metres down and 6 metres along negative z,
+ * towards the character (see UpdateBody). */
+static Vector3 s_probeCenter(0.0f, MetersToUnits(-5.0f), MetersToUnits(-6.0f));
+/* The absolute z of s_probeCenter (60), which UpdateBody subtracts from the character's
  * distance. */
-static const float s_probeVectorDepth = std::fabs(s_probeVector.z);
+static const float s_probeCenterDepth = std::fabs(s_probeCenter.z);
 /* The initial m_leadDistance (15 metres) and the amount that a MISS takes off it (7.5 metres). */
 static const float s_leadDistance = MetersToUnits(15.0f);
 static const float s_missDistance = MetersToUnits(7.5f);
@@ -78,13 +78,13 @@ Monster::Monster(Task *parent, SetAdapter *owner)
     m_model = CreateGadgetModelInfo(RESOURCE_STAGE_GADGET, "MONSTER.BIN");
     m_model->CreateModel(0, 0);
 
-    m_probe = CharaColliManagerSingleton::Instance()->fn_800C7C34(m_charInfo, s_probeHalfExtents,
-                                                                  0x10120, 6, 0, s_probeVector,
-                                                                  g_zeroRotation, ROTATE_ORDER_XYZ);
+    m_probe = CharaColliManagerSingleton::Instance()->CreateBox(m_charInfo, s_probeHalfExtents,
+                                                                0x10120, 6, 0, s_probeCenter,
+                                                                g_zeroRotation, ROTATE_ORDER_XYZ);
 
     {
         boost::shared_ptr<CharaColliAttack> attack =
-            CharaColliManagerSingleton::Instance()->fn_800C4374(m_probe).lock();
+            CharaColliManagerSingleton::Instance()->CreateAttack(m_probe).lock();
 
         if (attack.get() != 0) {
             attack->fn_80096B64(1, AttackCallback(boost::bind(&Monster::OnAttack, this, _1)));
@@ -136,7 +136,7 @@ void Monster::UpdateBody(float dt) {
                 m_probe->UnkSlot1(-1);
 
                 boost::shared_ptr<CharaColliAttack> attack =
-                    CharaColliManagerSingleton::Instance()->fn_800C42D0(m_probe).lock();
+                    CharaColliManagerSingleton::Instance()->GetAttack(m_probe).lock();
 
                 if (attack.get() != 0) {
                     attack->field_0x54 = 1;
@@ -168,10 +168,10 @@ void Monster::UpdateBody(float dt) {
             Vector3 local = matrix * character->m_position;
             Vector3 position;
 
-            /* The character's distance along the monster's negative z axis, beyond the depth
-             * of s_probeVector (the position is taken into the model's space by the inverted
+            /* The character's distance along the monster's negative z axis, beyond the depth of
+             * s_probeCenter (the position is taken into the model's space by the inverted
              * matrix). */
-            float distance = -local.z - s_probeVectorDepth;
+            float distance = -local.z - s_probeCenterDepth;
             /* The step of the last update (the length of the movement in m_velocity) moves towards
              * the step of the minimum or maximum speed by at most the deceleration or acceleration
              * over dt. */

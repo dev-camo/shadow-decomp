@@ -72,7 +72,7 @@ extern "C" UnkResult_80051B58 fn_8005B2F0(int arg0, const Vector3 *start, const 
             result.field_0x18 = *end - *start;
             result.field_0x2C = node->GetRangeAttr();
             result.field_0x30 = node->GetRangeKind();
-            if (CharaColliManagerSingleton::Instance()->fn_800C3ED4(node)) {
+            if (CharaColliManagerSingleton::Instance()->HasDamageCallback(node)) {
                 result.field_0x34 = 1;
                 result.field_0x35 = 0;
             } else {
@@ -124,8 +124,8 @@ extern "C" UnkResult_80051B58 fn_8005AFE4(int arg0, const Vector3 *start, const 
             result.field_0x2C = node->GetRangeAttr();
             result.field_0x30 = node->GetRangeKind();
             CharaColliManager *manager = CharaColliManagerSingleton::Instance();
-            if (attack.get() != 0 && manager->fn_800C3ED4(node)) {
-                manager->fn_800C40C4(attack, node, &result);
+            if (attack.get() != 0 && manager->HasDamageCallback(node)) {
+                manager->RunAttackCallbacks(attack, node, &result);
                 result.field_0x35 = 0;
             } else {
                 result.field_0x34 = 1;
@@ -170,7 +170,7 @@ extern "C" UnkResult_80051B58 fn_8005A9D0(int arg0, const Vector3 *start, const 
                 if (attack.get() != 0 && !targetAttack.expired() && attack->HasHit(targetAttack)) {
                     continue;
                 }
-                if (manager->fn_800C3ED4(node)) {
+                if (manager->HasDamageCallback(node)) {
                     result.field_0x35 = 0;
                 }
             }
@@ -184,7 +184,7 @@ extern "C" UnkResult_80051B58 fn_8005A9D0(int arg0, const Vector3 *start, const 
             if (result.field_0x35 != 0) {
                 result.field_0x34 = 1;
             } else if (attack.get() != 0) {
-                manager->fn_800C40C4(attack, node, &result);
+                manager->RunAttackCallbacks(attack, node, &result);
                 if (stopAtHit) {
                     result.field_0x34 = 1;
                 }

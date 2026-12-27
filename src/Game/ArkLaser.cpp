@@ -68,13 +68,13 @@ ArkLaser::ArkLaser(Task *parent, SetAdapter *owner) : Gadget(parent, owner), m_s
 
     UnkRotation3 rotation(ToRadians(90.0f), 0.0f, 0.0f);
 
-    m_probe = CharaColliManagerSingleton::Instance()->fn_800C7A84(
+    m_probe = CharaColliManagerSingleton::Instance()->CreateCylinder(
         m_charInfo, 0.5f * m_params.length, s_radius, 0x140000, 7, 0, g_zeroVector, rotation,
         ROTATE_ORDER_XYZ);
 
     {
         boost::shared_ptr<CharaColliAttack> attack =
-            CharaColliManagerSingleton::Instance()->fn_800C4374(m_probe).lock();
+            CharaColliManagerSingleton::Instance()->CreateAttack(m_probe).lock();
 
         attack->fn_80054DD0(4, 1.0f, 0x100,
                             AttackCallback(boost::bind(&ArkLaser::OnHitBefore, this, _1)),
@@ -176,7 +176,7 @@ void ArkLaser::SetState(int state) {
     switch (m_state) {
     case 3: {
         boost::shared_ptr<CharaColliAttack> attack =
-            CharaColliManagerSingleton::Instance()->fn_800C42D0(m_probe).lock();
+            CharaColliManagerSingleton::Instance()->GetAttack(m_probe).lock();
 
         attack->field_0x54 = 0;
         m_probe->UnkSlot2(-1);
@@ -195,7 +195,7 @@ void ArkLaser::SetState(int state) {
         break;
     case 3: {
         boost::shared_ptr<CharaColliAttack> attack =
-            CharaColliManagerSingleton::Instance()->fn_800C42D0(m_probe).lock();
+            CharaColliManagerSingleton::Instance()->GetAttack(m_probe).lock();
 
         attack->field_0x54 = 1;
         m_probe->UnkSlot1(-1);

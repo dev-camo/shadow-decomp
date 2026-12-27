@@ -51,7 +51,7 @@ bool IsTouchedByPlayerOrNpc(CollisionResultList *hits) {
     if (hits != NULL) {
         for (UnkProbeIterator_80027374 it(hits->Begin()); it != hits->End(); it++) {
             boost::shared_ptr<CharInfo> info(
-                CharaColliManagerSingleton::Instance()->fn_800C4568(it.node->GetTarget()).lock());
+                CharaColliManagerSingleton::Instance()->GetOwner(it.node->GetTarget()).lock());
             if (info.get() != NULL && info->IsPlayerOrNpc()) {
                 return true;
             }
@@ -64,7 +64,7 @@ bool IsTouchedByPlayerCharacter(CollisionResultList *hits) {
     if (hits != NULL) {
         for (UnkProbeIterator_80027374 it(hits->Begin()); it != hits->End(); it++) {
             boost::shared_ptr<CharInfo> info(
-                CharaColliManagerSingleton::Instance()->fn_800C4568(it.node->GetTarget()).lock());
+                CharaColliManagerSingleton::Instance()->GetOwner(it.node->GetTarget()).lock());
             if (info.get() != NULL && info->IsPlayerCharacter()) {
                 return true;
             }

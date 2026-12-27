@@ -9,8 +9,9 @@ namespace System {
 namespace CharaColli {
 
 /* CharaColliManageTask (class name from RTTI, with Task as its only base): the task that updates
- * the CharaColliManager each frame (fn_800C6C80). stageInitialize creates it under task level 9
- * when a stage starts, and its constructor fills the manager's group table (fn_801DDDD4). */
+ * the CharaColliManager each frame (CharaColliManager::Update). stageInitialize creates it under
+ * task level 9 when a stage starts, and its constructor fills the manager's group table
+ * (fn_801DDDD4). */
 class CharaColliManageTask : public Task {
   public:
     CharaColliManageTask(Task *parent);

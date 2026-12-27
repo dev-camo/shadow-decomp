@@ -15,8 +15,8 @@ namespace CharaColli {
  * and CharaColliBase as bases): a CharaColliGeneral that follows its owner, as
  * CharaColliBodyCharInfo does for CharaColliBody. The constructor (0x800C3E04) takes the position,
  * the rotation and the rotate order from the owner, and UnkSlot32 copies the ones that changed;
- * SetPosition and SetRotation do nothing. A creator allocates 0x6C bytes for it (0x800C82FC) and
- * constructs it directly. */
+ * SetPosition and SetRotation do nothing. CharaColliManager::Create allocates 0x6C bytes for it
+ * (0x800C82FC). */
 class CharaColliGeneralCharInfo : public CharaColliGeneral {
   public:
     /* The owner must be alive: the constructor uses the results of its three lock() calls without

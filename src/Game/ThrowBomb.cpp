@@ -101,17 +101,17 @@ static inline int GetStageGroup() {
 /* ThrowBombImpl (class name from RTTI, with ThrowBomb at offset 0 and
  * enable_shared_from_this<ThrowBombImpl> at 4 as its bases): a bomb that falls, bounces off the
  * collision and explodes when its fuse runs out or when an attack with bit 0x200 hits it while it
- * flies. Touching something does not explode it at once: after Launch with the record's flag
- * set, a throw (not a cast) or a vacuum's release, a sweep that hits sets the fuse to zero, and the
- * bomb explodes and ends its task on a later Update whose dt takes the fuse below zero (UpdateTimer
- * does not count while play is stopped, and a zero dt leaves it at zero). A character can pick it
- * up, throw it, cast it or pull it in with a vacuum.
+ * flies. Touching something does not explode it at once: after Launch with the record's flag set, a
+ * throw (not a cast) or a vacuum's release, a sweep that hits sets the fuse to zero, and the bomb
+ * explodes and ends its task on a later Update whose dt takes the fuse below zero (UpdateTimer does
+ * not count while play is stopped, and a zero dt leaves it at zero). A character can pick it up,
+ * throw it, cast it or pull it in with a vacuum.
  *
- * Unchecked: CreateCollision keeps whatever fn_800C7DEC returns, which can be null, but Release and
- * the pickup, throw, cast and vacuum commands call m_colli's slots without a check, so they require
- * the collision object that Launch creates. The handlers and the attack callback bind the raw
- * this pointer: their owners must not call them after the bomb is destroyed. Member and method names
- * are inferred from the code. */
+ * Unchecked: CreateCollision keeps whatever CreateSphere returns, which can be null, but Release
+ * and the pickup, throw, cast and vacuum commands call m_colli's slots without a check, so they
+ * require the collision object that Launch creates. The handlers and the attack callback bind the
+ * raw this pointer: their owners must not call them after the bomb is destroyed. Member and method
+ * names are inferred from the code. */
 class ThrowBombImpl : public ThrowBomb, public boost::enable_shared_from_this<ThrowBombImpl> {
   public:
     /* The values of m_state (names inferred). */
@@ -127,8 +127,8 @@ class ThrowBombImpl : public ThrowBomb, public boost::enable_shared_from_this<Th
      * of s_parts, kind 1 the model of resource 0x14, index 3; kinds 1 and 2 attach their stage
      * group's effect (SetupModel). */
     ThrowBombImpl(int kind);
-    /* Stops the effect, releases the collision object (CharaColliManager::fn_800C78B0) and deletes
-     * the contact list. */
+    /* Stops the effect, releases the collision object (CharaColliManager::Release) and deletes the
+     * contact list. */
     virtual ~ThrowBombImpl();
 
     /* Places the model at matrix (node frame of m_model replaced by it) and moves the effect to
@@ -301,7 +301,7 @@ ThrowBombImpl::~ThrowBombImpl() {
         m_effect.reset();
     }
     if (m_colli.get() != 0) {
-        CharaColliManagerSingleton::Instance()->fn_800C78B0(&m_colli);
+        CharaColliManagerSingleton::Instance()->Release(&m_colli);
     }
 }
 
@@ -751,12 +751,12 @@ void ThrowBombImpl::CreateCharInfo() {
 }
 
 void ThrowBombImpl::CreateCollision() {
-    m_colli = CharaColliManagerSingleton::Instance()->fn_800C7DEC(m_charInfo, s_radius, 0x80, 7, 0,
-                                                                  g_zeroVector);
+    m_colli = CharaColliManagerSingleton::Instance()->CreateSphere(m_charInfo, s_radius, 0x80, 7, 0,
+                                                                   g_zeroVector);
 
     if (m_colli.get() != 0) {
         boost::weak_ptr<CharaColliAttack> weakAttack =
-            CharaColliManagerSingleton::Instance()->fn_800C4374(m_colli);
+            CharaColliManagerSingleton::Instance()->CreateAttack(m_colli);
 
         if (boost::shared_ptr<CharaColliAttack> attack = weakAttack.lock()) {
             attack->field_0x54 = 0;
