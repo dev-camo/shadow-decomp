@@ -49,8 +49,8 @@ class UnkManager_80074470 : public Sonicteam::System::Singleton<UnkManager_80074
     /* 0x15 */ u8 field_0x15[2];
     /* One byte per action number: for StageAction::Goal, StageAction::Save and StageAction::End,
      * fn_80174590 sets the byte before it releases the current action and allocates the new one.
-     * fn_80175EEC and the request in fn_80174504 and fn_80175F18 ignore an action whose byte is
-     * set. fn_80174590 keeps the request while the byte of StageAction::None is set. */
+     * fn_80175EEC ignores an action whose byte is set, so fn_80174590 keeps its request while the
+     * byte of StageAction::None is set. */
     /* 0x17 */ bool field_0x17[17];
 
   private:

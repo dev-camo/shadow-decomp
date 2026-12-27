@@ -16,14 +16,7 @@ void UnkManager_80074470::fn_80175F18() {
     memset(field_0x17, 0, sizeof(field_0x17));
     field_0x14 = false;
 
-    /* Matching workaround: the request keeps its tests of field_0x17[StageAction::Init] and
-     * field_0x14 although both bytes were just cleared and the request is always made. Evidence:
-     * the original loads and tests both bytes after the clear (USA (GUPE8P) 0x80175F44 and
-     * 0x80175F50). Revisit if a shared request form (the test-and-store sequence that fn_80174504
-     * also uses) is recovered. */
-    if (!field_0x17[StageAction::Init] && !field_0x14) {
-        m_entry = StageAction::Init;
-    }
+    fn_80175EEC(StageAction::Init, false);
 }
 
 void UnkManager_80074470::fn_80175EEC(int id, bool flag) {
@@ -116,9 +109,7 @@ void UnkManager_80074470::fn_80174590() {
         }
 
         field_0x8 = m_entry;
-        if (!field_0x17[StageAction::None]) {
-            m_entry = StageAction::None;
-        }
+        fn_80175EEC(StageAction::None, true);
     }
 }
 
@@ -131,9 +122,7 @@ void UnkManager_80074470::fn_80174544() {
 }
 
 void UnkManager_80074470::fn_80174504() {
-    if (!field_0x17[StageAction::Reset] && !field_0x14) {
-        m_entry = StageAction::Reset;
-    }
+    fn_80175EEC(StageAction::Reset, false);
 
     fn_80174590();
 }
