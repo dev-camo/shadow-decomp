@@ -14,7 +14,8 @@ namespace Behavior {
 
 class Idle : public BehaviorBase {
   public:
-    explicit Idle(const boost::shared_ptr<Diablon> &diablon) : BehaviorBase(diablon, "Idle", 1) {}
+    explicit Idle(const boost::shared_ptr<Diablon> &diablon)
+        : BehaviorBase(diablon, "Idle", Type::Idle) {}
     virtual ~Idle();
     virtual void Initialize(s32 previousId, const InitializeArgs &args);
     virtual void Exit(s32 nextId);
@@ -36,7 +37,7 @@ Idle::~Idle() {}
 
 /* Preconditions: m_diablon, m_diablon->m_executer, and m_diablon->m_params must be non-null. */
 void Idle::Initialize(s32, const InitializeArgs &) {
-    m_diablon->m_executer->SendAction(Parts::Action(0));
+    m_diablon->m_executer->SendAction(Parts::Action(Parts::Action::TYPE_IDLE));
     m_diablon->m_flags.Set(Diablon::FLAG_CHARGING);
     m_diablon->m_flags.Set(Diablon::FLAG_BARRIER_REQUESTED);
     m_diablon->m_flags.Set(Diablon::FLAG_PAUSE_DESIRE_SELECT);
@@ -68,12 +69,14 @@ void Idle::Update(float dt) {
 
     if (IsTargetRight()) {
         if (m_turnDir >= 0.0f) {
-            m_diablon->m_executer->SendAction(Parts::ActionMove(2));
+            m_diablon->m_executer->SendAction(
+                Parts::ActionMove(Parts::ActionMove::DIRECTION_TURN_RIGHT));
             m_turnDir = -1.0f;
         }
     } else {
         if (m_turnDir <= 0.0f) {
-            m_diablon->m_executer->SendAction(Parts::ActionMove(3));
+            m_diablon->m_executer->SendAction(
+                Parts::ActionMove(Parts::ActionMove::DIRECTION_TURN_LEFT));
             m_turnDir = 1.0f;
         }
     }

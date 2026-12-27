@@ -13,8 +13,25 @@ namespace Diablon {
 
 namespace Behavior {
 
+/* Behaviour ids indexing s_behaviorDescs in DiablonExecuter.cpp (names inferred from the
+ * Boss::Diablon::Behavior::* RTTI class names, in the form of Player::Behavior::Type). Type::None
+ * has no descriptor (used as EventDesc::m_nextBehavior when no behaviour follows); Type::Max is
+ * the table size and also stands for no behaviour (passed to Exit / Initialize and returned by
+ * Executer::GetBehaviorId). The behaviour id fields stay s32 rather than enum types: the PS2
+ * release (SLUS-21261) keeps them in words (sw at 0x5E1E14, lw at 0x5ADC7C, 0x5ADC9C and
+ * 0x5BB974), whereas enums that fit in a byte take one byte there. */
+namespace Type {
+enum Id { None = 0, Idle = 1, Move = 2, Bomb = 3, Beam = 4, Wipe = 5, Event = 6, Max = 7 };
+} // namespace Type
+
+/* Scripted event ids passed through InitializeArgsEvent (names inferred from
+ * Behavior::Event::StartEvent / EndEvent and Diablon::FLAG_TO_UNDER). An enum type: one byte in
+ * the PS2 release (SLUS-21261: sb at 0x5E1C7C, lbu at 0x5BB950), four bytes on GameCube. */
+enum EventId { EVENT_INTRO = 0, EVENT_TO_UNDER = 1, EVENT_DEFEAT = 2 };
+
 /* Boss::Diablon::Behavior::InitializeArgs (class name from RTTI, with no bases): carries the
- * next behavior id passed to Executer::ChangeBehavior (member name inferred). */
+ * next behavior id (a Behavior::Type::Id) passed to Executer::ChangeBehavior (member name
+ * inferred). */
 class InitializeArgs {
   public:
     explicit InitializeArgs(s32 behaviorId) : m_behaviorId(behaviorId) {}
@@ -29,10 +46,11 @@ CHECK_SIZEOF(Boss::Diablon::Behavior::InitializeArgs, 0x8);
  * name inferred). */
 class InitializeArgsEvent : public InitializeArgs {
   public:
-    explicit InitializeArgsEvent(s32 eventId) : InitializeArgs(6), m_eventId(eventId) {}
+    explicit InitializeArgsEvent(EventId eventId)
+        : InitializeArgs(Type::Event), m_eventId(eventId) {}
     virtual ~InitializeArgsEvent() {}
 
-    /* 0x8 */ s32 m_eventId;
+    /* 0x8 */ EventId m_eventId;
 };
 CHECK_SIZEOF(Boss::Diablon::Behavior::InitializeArgsEvent, 0xC);
 
@@ -45,8 +63,8 @@ class BehaviorBase {
     virtual ~BehaviorBase();
     /* The behaviour transition (USA (GUPE8P) 0x802DA29C) calls Exit on the current behaviour with
      * the next behaviour's id, then Initialize on the next one with the previous behaviour's id and
-     * the transition's arguments; either id is 7 when there is no behaviour (parameter names
-     * inferred). */
+     * the transition's arguments; either id is Type::Max when there is no behaviour
+     * (parameter names inferred). */
     virtual void Initialize(s32 previousId, const InitializeArgs &args) = 0;
     virtual void Exit(s32 nextId) = 0;
     virtual void Update(float dt) = 0;
@@ -85,7 +103,7 @@ struct BehaviorDesc {
     void (*onExecuterDestroy)(Executer::Impl *impl);
 };
 
-/* The entries for behaviours 1 to 6: Idle, Move, Bomb, Beam, Wipe and Event (names inferred). */
+/* The entries for Type::Idle to Type::Event (names inferred). */
 extern const BehaviorDesc g_idleBehaviorDesc;
 extern const BehaviorDesc g_moveBehaviorDesc;
 extern const BehaviorDesc g_bombBehaviorDesc;

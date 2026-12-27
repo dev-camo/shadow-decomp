@@ -12,7 +12,8 @@ namespace Behavior {
 
 class Bomb : public BehaviorBase {
   public:
-    explicit Bomb(const boost::shared_ptr<Diablon> &diablon) : BehaviorBase(diablon, "Bomb", 3) {}
+    explicit Bomb(const boost::shared_ptr<Diablon> &diablon)
+        : BehaviorBase(diablon, "Bomb", Type::Bomb) {}
     virtual ~Bomb();
     virtual void Initialize(s32 previousId, const InitializeArgs &args);
     virtual void Exit(s32 nextId);
@@ -41,7 +42,7 @@ void Bomb::Initialize(s32, const InitializeArgs &) {
 void Bomb::Exit(s32) {
     m_diablon->m_flags.Reset(Diablon::FLAG_PAUSE_DESIRE_UPDATE);
     if (m_active && m_diablon->m_executer != 0) {
-        Parts::Action action(10);
+        Parts::Action action(Parts::Action::TYPE_BOMB_END);
         m_diablon->m_executer->SendAction(action);
     }
 }
@@ -52,15 +53,16 @@ void Bomb::Exit(s32) {
 void Bomb::Update(float dt) {
     switch (m_state) {
     case 0:
-        m_diablon->m_executer->SendAction(Parts::Action(8));
+        m_diablon->m_executer->SendAction(Parts::Action(Parts::Action::TYPE_BOMB_START));
         m_active = true;
         UnkManager_80109D64::Instance()->EntryMessage(m_diablon->m_params->bombMessageId, 0, 1, 0);
         ++m_state;
         break;
     case 1:
         if (m_diablon->m_flags.Test(Diablon::FLAG_BODY_MOTION_END)) {
-            m_diablon->m_executer->SendAction(Parts::Action(9));
-            m_diablon->m_executer->SendAction(Parts::Action(14));
+            m_diablon->m_executer->SendAction(Parts::Action(Parts::Action::TYPE_BOMB_EXPLODE));
+            m_diablon->m_executer->SendAction(
+                Parts::Action(Parts::Action::TYPE_CONSUME_BOMB_CHARGE));
             m_timer = 0.0f;
             ++m_state;
         }
@@ -73,12 +75,12 @@ void Bomb::Update(float dt) {
         }
         break;
     case 100:
-        m_diablon->m_executer->SendAction(Parts::Action(10));
+        m_diablon->m_executer->SendAction(Parts::Action(Parts::Action::TYPE_BOMB_END));
         m_active = false;
         ++m_state;
         break;
     case 101:
-        m_diablon->m_executer->ChangeBehavior(InitializeArgs(1));
+        m_diablon->m_executer->ChangeBehavior(InitializeArgs(Type::Idle));
         ++m_state;
         break;
     }

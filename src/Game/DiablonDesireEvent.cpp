@@ -35,7 +35,7 @@ void Event::Update(float dt) {
         m_value += 1.0f;
         break;
     case 1:
-        if (m_diablon->m_executer->GetBehaviorId() != 6) {
+        if (m_diablon->m_executer->GetBehaviorId() != Behavior::Type::Event) {
             m_state = 100;
         }
         break;
@@ -45,7 +45,7 @@ void Event::Update(float dt) {
         }
         break;
     case 101:
-        if (m_diablon->m_executer->GetBehaviorId() != 6) {
+        if (m_diablon->m_executer->GetBehaviorId() != Behavior::Type::Event) {
             m_state = 200;
         }
         break;
@@ -55,7 +55,7 @@ void Event::Update(float dt) {
         }
         break;
     case 201:
-        if (m_diablon->m_executer->GetBehaviorId() != 6) {
+        if (m_diablon->m_executer->GetBehaviorId() != Behavior::Type::Event) {
             m_state = 300;
         }
         break;
@@ -69,15 +69,17 @@ void Event::OnSelect() {
     DiablonDesireBase::OnSelect();
     switch (m_state) {
     case 0:
-        m_diablon->m_executer->ChangeBehavior(Behavior::InitializeArgsEvent(0));
+        m_diablon->m_executer->ChangeBehavior(Behavior::InitializeArgsEvent(Behavior::EVENT_INTRO));
         ++m_state;
         break;
     case 100:
-        m_diablon->m_executer->ChangeBehavior(Behavior::InitializeArgsEvent(1));
+        m_diablon->m_executer->ChangeBehavior(
+            Behavior::InitializeArgsEvent(Behavior::EVENT_TO_UNDER));
         ++m_state;
         break;
     case 200:
-        m_diablon->m_executer->ChangeBehavior(Behavior::InitializeArgsEvent(2));
+        m_diablon->m_executer->ChangeBehavior(
+            Behavior::InitializeArgsEvent(Behavior::EVENT_DEFEAT));
         ++m_state;
         break;
     }

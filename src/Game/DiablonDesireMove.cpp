@@ -44,7 +44,7 @@ void Move::Update(float dt) {
 /* Preconditions: m_diablon and m_diablon->m_executer must be non-null. */
 void Move::OnSelect() {
     DiablonDesireBase::OnSelect();
-    m_diablon->m_executer->ChangeBehavior(Behavior::InitializeArgs(2));
+    m_diablon->m_executer->ChangeBehavior(Behavior::InitializeArgs(Behavior::Type::Move));
     m_value = 0.0f;
 }
 

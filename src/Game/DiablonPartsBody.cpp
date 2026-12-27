@@ -95,12 +95,12 @@ Body::Body(PartsBase *parent, const boost::shared_ptr<Diablon> &diablon, Matrix3
     CreateColliders();
 }
 
-/* The effect element behind field_0x48 is used only while it has not expired, and its locked
+/* The effect element behind m_defeatEffect is used only while it has not expired, and its locked
  * pointer is trusted to be non-null then (unchecked). */
 Body::~Body() {
     StopEffects();
-    if (!field_0x48.expired()) {
-        field_0x48.lock()->ClearFlags(::Effect::System::ELEMENT_ACTIVE);
+    if (!m_defeatEffect.expired()) {
+        m_defeatEffect.lock()->ClearFlags(::Effect::System::ELEMENT_ACTIVE);
     }
 }
 
@@ -141,10 +141,11 @@ void Body::Update(float dt) {
     }
 }
 
-/* Plays the motion of most action kinds; kind 12 requests effect 0x228 and sound 0x7E42 instead.
- * The casts trust m_type: kind 1 must be an ActionMove and kind 11 an ActionDamage (unchecked).
- * m_diablon, its m_params and m_controller must be live, and kinds 11 and 12 read the scale of the
- * diablon's m_frameTime, which must point at live storage. */
+/* Plays the motion of most action kinds; TYPE_DEFEAT_START requests effect 0x228 and sound 0x7E42
+ * instead. The casts trust m_type: TYPE_MOVE must be an ActionMove and TYPE_DAMAGE an ActionDamage
+ * (unchecked). m_diablon, its m_params and m_controller must be live, and TYPE_DAMAGE and
+ * TYPE_DEFEAT_START read the scale of the diablon's m_frameTime, which must point at live
+ * storage. */
 void Body::OnAction(const Action &action) {
     /* 0 while Diablon::FLAG_TO_UNDER is set and 1 while it is clear: selects one motion of each
      * pair below. */
@@ -152,20 +153,20 @@ void Body::OnAction(const Action &action) {
     m_flags.Reset(0);
 
     switch (action.m_type) {
-    case 0:
+    case Action::TYPE_IDLE:
         PlayMotion(variant, 20.0f);
         break;
-    case 1:
+    case Action::TYPE_MOVE:
         switch (static_cast<const ActionMove &>(action).m_direction) {
-        case 0:
+        case ActionMove::DIRECTION_APPROACH:
             PlayMotion(2, 30.0f);
             AudioManager::Instance()->Play(0x7E3A, &m_diablon->m_position, 0, SE_OPTION_POSITION);
             break;
-        case 1:
+        case ActionMove::DIRECTION_RETREAT:
             PlayMotion(3, 30.0f);
             AudioManager::Instance()->Play(0x7E3B, &m_diablon->m_position, 0, SE_OPTION_POSITION);
             break;
-        case 2:
+        case ActionMove::DIRECTION_TURN_RIGHT:
             PlayBlend(variant, variant + 4, 10.0f);
             m_flags.Set(0);
             m_blendRatio = 0.0f;
@@ -177,36 +178,36 @@ void Body::OnAction(const Action &action) {
             break;
         }
         break;
-    case 2:
+    case Action::TYPE_WIPE_START:
         PlayMotion(8, 10.0f);
         break;
-    case 3:
+    case Action::TYPE_WIPE_ATTACK:
         PlayMotion(9, 0.0f);
         break;
-    case 4:
+    case Action::TYPE_WIPE_END:
         PlayMotion(10, 0.0f);
         break;
-    case 5:
+    case Action::TYPE_BEAM_START:
         PlayMotion(variant + 11, 10.0f);
         CreateBeam(this, m_diablon, GetFrameMatrix(5));
         break;
-    case 6:
+    case Action::TYPE_BEAM_AIM:
         PlayMotion(variant + 13, 0.0f);
         break;
-    case 7:
+    case Action::TYPE_BEAM_END:
         PlayMotion(variant, 32.0f);
         break;
-    case 8:
+    case Action::TYPE_BOMB_START:
         PlayMotion(variant + 15, 10.0f);
         CreateBomb(this, m_diablon, GetFrameMatrix(8));
         break;
-    case 9:
+    case Action::TYPE_BOMB_EXPLODE:
         PlayMotion(variant + 17, 0.0f);
         break;
-    case 10:
+    case Action::TYPE_BOMB_END:
         PlayMotion(variant, 32.0f);
         break;
-    case 11:
+    case Action::TYPE_DAMAGE:
         PlayNodeBlend(22, 4030);
         m_diablon->AddHp(-static_cast<const ActionDamage &>(action).m_damage);
         if (!m_diablon->m_flags.Test(Diablon::FLAG_FIRST_DAMAGE)) {
@@ -217,19 +218,19 @@ void Body::OnAction(const Action &action) {
         }
         fn_80336888(m_diablon->m_controller, &m_diablon->m_materialParam, 1.0f, 0.0f, 0.0f, 1.0f);
         break;
-    case 12:
-        field_0x48 = LaunchEffectFollowingMatrix(EFFECT_LAUNCHER_COMMON, GetFrameMatrix(8), 0x228,
-                                                 &m_diablon->GetFrameTime()->scale);
+    case Action::TYPE_DEFEAT_START:
+        m_defeatEffect = LaunchEffectFollowingMatrix(EFFECT_LAUNCHER_COMMON, GetFrameMatrix(8),
+                                                     0x228, &m_diablon->GetFrameTime()->scale);
         AudioManager::Instance()->Play(0x7E42, &m_diablon->m_position, 0, SE_OPTION_POSITION);
         break;
-    case 15:
+    case Action::TYPE_EVENT_INTRO:
         PlayMotion(19, 0.0f);
         break;
-    case 16:
+    case Action::TYPE_EVENT_TO_UNDER:
         PlayMotion(20, 0.0f);
         ReplaceColliders();
         break;
-    case 17:
+    case Action::TYPE_EVENT_DEFEAT:
         PlayMotion(21, 0.0f);
         break;
     }
@@ -325,13 +326,13 @@ void Body::CreateColliders() {
     }
 }
 
-/* Replaces the sphere collider of each entry whose field_0x4 is set with the probe that
+/* Replaces the sphere collider of each entry whose replaceOnToUnder is set with the probe that
  * CreateCapsule creates (rotated a quarter turn about x, offset by 80 along z, with 80 and the
  * entry's radius as its dimensions), and its attack object. */
 void Body::ReplaceColliders() {
     CharaColliManager *manager = CharaColliManagerSingleton::Instance();
     for (int i = 0; i < 8; i++) {
-        if (s_colliders[i].field_0x4) {
+        if (s_colliders[i].replaceOnToUnder) {
             m_colliders[i] =
                 manager->CreateCapsule(g_zeroVector,
                                        UnkRotation3(DegreesToRadians(90.0f), DegreesToRadians(0.0f),

@@ -107,7 +107,7 @@ void Beam::Update(float dt) {
         m_state++;
         break;
     case STATE_FINISHED:
-        field_0x20 = 1;
+        m_finished = 1;
         return;
     }
 
@@ -117,12 +117,12 @@ void Beam::Update(float dt) {
 
 void Beam::OnAction(const Action &action) {
     switch (action.m_type) {
-    case 6:
+    case Action::TYPE_BEAM_AIM:
         if (m_state < STATE_AIM) {
             m_state = STATE_AIM;
         }
         break;
-    case 7:
+    case Action::TYPE_BEAM_END:
         if (m_state < STATE_STOP) {
             m_state = STATE_STOP;
         }

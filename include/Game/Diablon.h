@@ -89,10 +89,10 @@ struct DiablonParams {
     /* 0x88 */ float wipeMinDist;
     /* 0x8C */ float wipeMaxDist;
     /* Message/voice ids passed to UnkManager_80109D64::EntryMessage: Behavior::Event uses
-     * introMessageId (event 0), toUnderMessageId1/2 (event 1 at its end) and defeatMessageId1/2
-     * (event 2 at its start); Parts::Body uses firstDamageMessageId1/2 on the first damage hit
-     * (when FLAG_FIRST_DAMAGE is clear); Behavior::Wipe uses wipeMessageId, Behavior::Beam
-     * beamMessageId and Behavior::Bomb bombMessageId. */
+     * introMessageId (EVENT_INTRO), toUnderMessageId1/2 (EVENT_TO_UNDER at its end) and
+     * defeatMessageId1/2 (EVENT_DEFEAT at its start); Parts::Body uses firstDamageMessageId1/2 on
+     * the first damage hit (when FLAG_FIRST_DAMAGE is clear); Behavior::Wipe uses wipeMessageId,
+     * Behavior::Beam beamMessageId and Behavior::Bomb bombMessageId. */
     /* 0x90 */ s32 introMessageId;
     /* 0x94 */ s32 firstDamageMessageId1;
     /* 0x98 */ s32 firstDamageMessageId2;
@@ -104,7 +104,7 @@ struct DiablonParams {
     /* 0xB0 */ s32 beamMessageId;
     /* 0xB4 */ s32 bombMessageId;
     /* Message ids that Parts::Charge passes to UnkManager_80109D64::EntryMessage:
-     * chargeStartMessageId on its first charging update after a kind 14 action,
+     * chargeStartMessageId on its first charging update after a TYPE_CONSUME_BOMB_CHARGE action,
      * chargeFullMessageId when the charge level reaches 5. */
     /* 0xB8 */ s32 chargeStartMessageId;
     /* 0xBC */ s32 chargeFullMessageId;
@@ -145,12 +145,13 @@ class Diablon : public CharInfo {
   public:
     /* Bits of m_flags (all names inferred from their writers and readers). */
     enum Flag {
-        /* Set in Behavior::Event::StartEvent (event 1, <= 80% HP) alongside sending ToUnderCommand
-         * to m_partner; switches Body's motion variant, enables Desire::Move and Desire::Wipe, and
-         * switches Desire::Beam to its Under fill time and minimum-distance check. */
+        /* Set in Behavior::Event::StartEvent (EVENT_TO_UNDER, <= 80% HP) alongside sending
+         * ToUnderCommand to m_partner; switches Body's motion variant, enables Desire::Move and
+         * Desire::Wipe, and switches Desire::Beam to its Under fill time and minimum-distance
+         * check. */
         FLAG_TO_UNDER = 0,
-        /* Set by Behavior::Idle and Behavior::Move, cleared on Exit and by Parts::Charge action
-         * kind 12; lets Parts::Charge accumulate charge while m_chargeLevel < 5. */
+        /* Set by Behavior::Idle and Behavior::Move, cleared on Exit and by Parts::Charge on
+         * TYPE_DEFEAT_START; lets Parts::Charge accumulate charge while m_chargeLevel < 5. */
         FLAG_CHARGING = 1,
         /* Set and cleared by Parts::Barrier when enabling and disabling the barrier; tested by
          * Parts::Barrier (collision update) and Parts::Shoulder (barrier motion and effects). */
@@ -164,8 +165,8 @@ class Diablon : public CharInfo {
         /* Set by Parts::Barrier::OnDamage when hit; tested and cleared by Behavior::Idle::Update to
          * keep m_timer at least m_params->idleBarrierHitMinTime. */
         FLAG_BARRIER_HIT = 5,
-        /* Tested and set by Parts::Body::OnAction (kind 11) so the first-damage message pair plays
-         * once. */
+        /* Tested and set by Parts::Body::OnAction (TYPE_DAMAGE) so the first-damage message pair
+         * plays once. */
         FLAG_FIRST_DAMAGE = 6,
         /* Set by Beam, Bomb, Wipe and Event behaviors; forwarded by Controller::Impl::Update to
          * Boss::Desire::DesireManager::FLAG_PAUSE_UPDATE. */

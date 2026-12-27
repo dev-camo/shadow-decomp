@@ -21,14 +21,15 @@ namespace Parts {
  * CreateBomb creates at the translation of the matrix it is given. When its first update finds it
  * still in STATE_START (the constructor's state), it starts an effect with m_matrix as its matrix
  * source (kept in m_effect), a sound that follows the diablon's position, and a second effect that
- * it does not keep; an action of kind 9 or 10 that arrives before that update changes the state
- * (other kinds are ignored), and the update then takes the explode or stop case instead. An action
- * of kind 9 received before STATE_EXPLODE makes the next update explode the bomb: it creates a
- * probe sphere with an attack object, and the following updates grow the radius towards the
- * diablon's parameter. An action of kind 10 received before STATE_STOP makes the next update stop
- * the effect and the sound, and the update after that stores 1 in field_0x20 (whether or not the
- * bomb exploded). Behaviour inferred; method and member names are inferred unless they are
- * placeholders, and so are the parameters' pointer, reference and const spellings. */
+ * it does not keep; a TYPE_BOMB_EXPLODE or TYPE_BOMB_END action that arrives before that update
+ * changes the state (other kinds are ignored), and the update then takes the explode or stop case
+ * instead. A TYPE_BOMB_EXPLODE action received before STATE_EXPLODE makes the next update explode
+ * the bomb: it creates a probe sphere with an attack object, and the following updates grow the
+ * radius towards the diablon's parameter. A TYPE_BOMB_END action received before STATE_STOP makes
+ * the next update stop the effect and the sound, and the update after that stores 1 in m_finished
+ * (whether or not the bomb exploded). Behaviour inferred; method and member names are inferred
+ * unless they are placeholders, and so are the parameters' pointer, reference and const
+ * spellings. */
 class Bomb : public PartsBase {
   public:
     /* The values of m_state (names inferred); no other value is stored. */
@@ -53,12 +54,12 @@ class Bomb : public PartsBase {
      *   bombGrowDuration to m_radius, then replaces m_radius by bombMaxRadius unless m_radius is
      *   less (Min; a NaN radius is replaced too). The state does not change.
      * - STATE_STOP: StopEffect, then enters STATE_FINISHED.
-     * - STATE_FINISHED: stores 1 in field_0x20 and returns, in every update in this state.
+     * - STATE_FINISHED: stores 1 in m_finished and returns, in every update in this state.
      * Then, in every state but STATE_FINISHED, UpdateMatrix and UpdateProbe. */
     virtual void Update(float dt);
-    /* An action of kind 9 enters STATE_EXPLODE when m_state is less than STATE_EXPLODE; one of
-     * kind 10 enters STATE_STOP when m_state is less than STATE_STOP. Other kinds are ignored. The
-     * next Update acts on the new state. */
+    /* TYPE_BOMB_EXPLODE enters STATE_EXPLODE when m_state is less than STATE_EXPLODE; TYPE_BOMB_END
+     * enters STATE_STOP when m_state is less than STATE_STOP. Other kinds are ignored. The next
+     * Update acts on the new state. */
     virtual void OnAction(const Action &action);
 
     /* The attack's callback after a hit (see Explode); it does nothing. */

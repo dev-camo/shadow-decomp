@@ -64,7 +64,7 @@ void Bomb::Update(float dt) {
         m_state++;
         break;
     case STATE_FINISHED:
-        field_0x20 = 1;
+        m_finished = 1;
         return;
     }
 
@@ -74,12 +74,12 @@ void Bomb::Update(float dt) {
 
 void Bomb::OnAction(const Action &action) {
     switch (action.m_type) {
-    case 9:
+    case Action::TYPE_BOMB_EXPLODE:
         if (m_state < STATE_EXPLODE) {
             m_state = STATE_EXPLODE;
         }
         break;
-    case 10:
+    case Action::TYPE_BOMB_END:
         if (m_state < STATE_STOP) {
             m_state = STATE_STOP;
         }

@@ -42,9 +42,9 @@ class Charge : public PartsBase {
     /* The time charged towards the next level, in seconds. */
     /* 0x28 */ float m_timer;
     /* The level effect id that Update last selected from s_levelEffectIds (-1 at first). It is
-     * cached apart from m_levelEffect: a kind 12 action stops and forgets the effect but keeps the
+     * cached apart from m_levelEffect: TYPE_DEFEAT_START stops and forgets the effect but keeps the
      * id, and an empty effect request keeps it too, so Update requests an effect again only when
-     * the selected id changes to one that is not -1 (for example, not after a kind 12 action at
+     * the selected id changes to one that is not -1 (for example, not after TYPE_DEFEAT_START at
      * level 3 while the level stays at 3 or 4, whose ids are both 0x21). */
     /* 0x2C */ s32 m_levelEffectId;
     /* The effect started each time the level rises. */
@@ -53,7 +53,7 @@ class Charge : public PartsBase {
     /* 0x38 */ boost::weak_ptr< ::Effect::System::EffectElement> m_levelEffect;
     /* The charging sound, played while charging. */
     /* 0x40 */ AudioLoopHandle m_sound;
-    /* Bit 0 is set by kind 14 actions: the next charging update sends
+    /* Bit 0 is set by TYPE_CONSUME_BOMB_CHARGE actions: the next charging update sends
      * m_params->chargeStartMessageId. */
     /* 0x5C */ UnkBitFlags_80014E04 m_flags;
 };

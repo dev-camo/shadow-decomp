@@ -30,25 +30,24 @@ namespace Parts {
  * barrier parts at the matrices of its frames, starts four effects and a sound, and creates a
  * sphere collider with an attack object for each of the eight entries of its collider table;
  * the first entry's attack also reports hits on the boss (OnDamage). OnAction plays the motion of
- * most action kinds (kind 12 only requests effect 0x228 and sound 0x7E42) and creates the beam and
- * bomb parts. While bit 0 of m_flags is set, Update moves the motion blend toward the angle to the
- * target. It then moves the colliders to their frames and handles the motion events, and probes
- * the segment at the boss's x and z between the fixed world heights 10 and -10: when the probe
- * hits, it calls fn_80356400 at (boss x, 0.2, boss z), whatever the hit position or the boss's
- * height. The attack callbacks are bound to the raw Body pointer, so an attack that can still
- * invoke them needs the Body to be alive. Method and member
- * names are inferred, as are the pointer, reference and const spellings. The factory allocates
- * 0xF4 bytes. */
+ * most action kinds (TYPE_DEFEAT_START only requests effect 0x228 and sound 0x7E42) and creates the
+ * beam and bomb parts. While bit 0 of m_flags is set, Update moves the motion blend toward the
+ * angle to the target. It then moves the colliders to their frames and handles the motion events,
+ * and probes the segment at the boss's x and z between the fixed world heights 10 and -10: when the
+ * probe hits, it calls fn_80356400 at (boss x, 0.2, boss z), whatever the hit position or the
+ * boss's height. The attack callbacks are bound to the raw Body pointer, so an attack that can
+ * still invoke them needs the Body to be alive. Method and member names are inferred, as are the
+ * pointer, reference and const spellings. The factory allocates 0xF4 bytes. */
 class Body : public ModelBase {
   public:
     /* An entry of the collider table (USA (GUPE8P) 0x805019CC; member names inferred). Every entry
-     * gets a sphere collider of radius; ReplaceColliders replaces those of the entries whose
-     * field_0x4 is set. The attack of an entry whose receivesDamage is set reports hits to
-     * OnDamage, and SetAttackGroup raises the attacks of the entries whose attackGroup it is
-     * given. */
+     * gets a sphere collider of radius; ReplaceColliders (called on TYPE_EVENT_TO_UNDER) replaces
+     * those of the entries whose replaceOnToUnder is set. The attack of an entry whose
+     * receivesDamage is set reports hits to OnDamage, and SetAttackGroup raises the attacks of the
+     * entries whose attackGroup it is given. */
     struct ColliderDesc {
         /* 0x0 */ float radius;
-        /* 0x4 */ u8 field_0x4;
+        /* 0x4 */ u8 replaceOnToUnder;
         /* 0x5 */ u8 receivesDamage;
         /* 0x8 */ s32 attackGroup;
     };
@@ -74,13 +73,14 @@ class Body : public ModelBase {
 
     /* The effects that StartEffects starts at frames 9 to 12. */
     /* 0x28 */ boost::weak_ptr< ::Effect::System::EffectElement> m_effects[4];
-    /* The effect that OnAction starts at frame 8 for kind 12; the destructor deactivates it. */
-    /* 0x48 */ boost::weak_ptr< ::Effect::System::EffectElement> field_0x48;
+    /* The effect that OnAction starts at frame 8 for TYPE_DEFEAT_START; the destructor deactivates
+     * it. */
+    /* 0x48 */ boost::weak_ptr< ::Effect::System::EffectElement> m_defeatEffect;
     /* One collider and attack per entry of the collider table, at frames 13 to 20. */
     /* 0x50 */ boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> m_colliders[8];
     /* 0x90 */ boost::weak_ptr<SonicteamUSA::System::CharaColli::CharaColliAttack> m_attacks[8];
     /* 0xD0 */ AudioLoopHandle m_sound;
-    /* Bit 0 is set while Update steers the turn blend (kind 1 actions with a turn direction). */
+    /* Bit 0 is set while Update steers the turn blend (TYPE_MOVE actions with a turn direction). */
     /* 0xEC */ UnkBitFlags_80014E04 m_flags;
     /* The blend ratio that Update passes to SetBlendRatio while bit 0 of m_flags is set. */
     /* 0xF0 */ float m_blendRatio;
