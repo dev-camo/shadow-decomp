@@ -37,9 +37,10 @@ using Chao::CSD::RCPtr;
  *   the number displays as it is.
  * - The draw callback holds the raw `this`: the layer must not draw after the object is destroyed,
  *   so nothing else may keep the layer drawing once m_layer is released.
- * - The constructor leaves the windows' field_0x14 unset, as the original does: Update reads it to
- *   add the frame time, so it can be read before UpdateWindow first resets it. No other code uses
- *   the accumulated value.
+ * - In matching builds, the constructor leaves the windows' field_0x14 unset, as the original does:
+ *   Update reads it to add the frame time, so it can be read before UpdateWindow first resets it.
+ *   Portable builds initialize both field_0x14 timers to 0.0f. No other code uses the accumulated
+ *   value.
  * - Update and the draw callback require a live StageStatus::Instance(). In two-player play both
  *   projects must be non-null; otherwise player 0 and project 0 are used. Update reads the window
  *   scenes "Weapon" and "Car_BCom" only after checking them, but the scenes "CarMeter" and the
@@ -130,6 +131,14 @@ TGiCommandWindowImpl::TGiCommandWindowImpl() {
             m_windows[i].patterns[j].button = BUTTON_NONE;
         }
         m_windows[i].open = false;
+        //! @bug The constructor leaves both windows' field_0x14 uninitialized (no +0x24 or +0x3C
+        //! store in USA (GUPE8P) 0x801FF47C, Japan (GUPJ8P) 0x801FF798, or PAL (GUPP8P)
+        //! 0x801FF78C), and Update reads and adds dt to both on the first frame (USA 0x801FEC04,
+        //! Japan 0x801FEF20, PAL 0x801FEF14) before UpdateWindow can clear them. Portable builds
+        //! initialize field_0x14 to 0.0f.
+#ifndef SHADOW_MATCHING
+        m_windows[i].field_0x14 = 0.0f;
+#endif
     }
 
     m_projects[1] = 0;
