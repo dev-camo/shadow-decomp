@@ -25,8 +25,7 @@
 #include "Game/SetManagerTask.h"
 #include "Game/TFogSet.h"
 #include "Game/TGameDefaultParam.h"
-#include "Game/TStageInitalizeTask.h"
-#include "Game/TStageKeyNoInput.h"
+#include "Game/StageInitalizeTask.h"
 #include "Game/TargetManageTask.h"
 #include "Game/UnkFollowerManager_80099954.h"
 #include "Game/MissionManager.h"
@@ -71,7 +70,7 @@
 #include "Game/TOneFile.h"
 #include "Game/AllocateMemory.h"
 #include "Game/GameState.h"
-#include "Game/UnkManager_80178678.h"
+#include "Game/StageTriggerEvent.h"
 #include "Game/SetManager.h"
 #include "Game/UnkTable_8040E61C.h"
 #include "Game/CLIGHT.h"
@@ -98,7 +97,7 @@ StageManager::StageManager(s32 stageId, bool isEventOnly)
     g_gameState.currentStage.SetStage(stageId);
     m_isInitialized = false;
     s_currentStage = this;
-    UnkManager_80178678::Instance()->field_0x0 = isEventOnly;
+    StageTriggerEvent::Instance()->m_isEventOnly = isEventOnly;
     if (g_gameState.sequence.isFlashback || isEventOnly) {
         NowLoading::Show(-1);
     } else {
@@ -174,10 +173,10 @@ bool StageManager::stageInitialize() {
 
     Task *setParent = TaskManager::Instance()->GetTaskRoot(TaskRoot::Manager);
     new SetManagerTask(setParent);
-    new TStageInitalizeTask(setParent, 1);
+    new TStageInitalizeTask(setParent, TStageInitalizeTask::STEP_SPAWN_PLAYERS);
     LoadEffectLauncher(EFFECT_LAUNCHER_COMMON);
     LoadEffectLauncher(EFFECT_LAUNCHER_BOSS);
-    if (UnkManager_80178678::Instance()->HasPreStageEvent()) {
+    if (StageTriggerEvent::Instance()->HasPreStageEvent()) {
         g_gameState.currentStage.isStartEventPending = true;
     }
     if (!m_isEventOnly && !g_gameState.sequence.isFlashback &&

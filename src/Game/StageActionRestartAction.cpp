@@ -7,7 +7,7 @@
 #include "Game/PlayerUtility.h"
 #include "Game/Singleton.h"
 #include "Game/StageAction.h"
-#include "Game/TStageInitalizeTask.h"
+#include "Game/StageInitalizeTask.h"
 #include "Game/Task.h"
 #include "Game/UnkActor_800740E4.h"
 #include "Game/EffectScreenParamsRW3.h"
@@ -76,7 +76,7 @@ void RestartAction::Update() {
     case 1:
         if (m_timer-- < 0) {
             StageStatus::Instance()->Reset(false);
-            fn_80176E84(false);
+            PlacePlayers(false);
             for (int i = 0; i < 2; ++i) {
                 boost::weak_ptr<CharInfo> wp = PlayerManager::Instance()->GetPlayer(i);
                 boost::shared_ptr<CharInfo> sp = wp.lock();
@@ -90,7 +90,8 @@ void RestartAction::Update() {
         break;
     case 2:
         if (m_timer-- < 0) {
-            new TStageInitalizeTask(TaskManager::Instance()->GetTaskRoot(TaskRoot::Scene), 2);
+            new TStageInitalizeTask(TaskManager::Instance()->GetTaskRoot(TaskRoot::Scene),
+                                    TStageInitalizeTask::STEP_KEEP_PLAYERS);
             StageActionManager::Instance()->ChangeEntry(StageAction::Init, true);
             SetManager::Instance()->Restart();
             MissionManager::Instance()->fn_8016DEF4();

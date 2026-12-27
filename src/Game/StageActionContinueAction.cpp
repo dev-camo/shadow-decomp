@@ -6,7 +6,7 @@
 #include "Game/PlayerUtility.h"
 #include "Game/Singleton.h"
 #include "Game/StageAction.h"
-#include "Game/TStageInitalizeTask.h"
+#include "Game/StageInitalizeTask.h"
 #include "Game/Task.h"
 #include "Game/UnkActor_800740E4.h"
 #include "Game/EffectScreenParamsRW3.h"
@@ -82,7 +82,7 @@ void ContinueAction::Update() {
                 MissionManager::Instance()->fn_8016DF7C();
 #endif
                 NpcManager::Instance()->Continue();
-                fn_80176E84(true);
+                PlacePlayers(true);
                 for (int i = 0; i < 2; ++i) {
                     boost::weak_ptr<CharInfo> wp = PlayerManager::Instance()->GetPlayer(i);
                     boost::shared_ptr<CharInfo> sp = wp.lock();
@@ -98,7 +98,8 @@ void ContinueAction::Update() {
     case 2:
         if (m_timer-- < 0) {
             SetManager::Instance()->Continue();
-            new TStageInitalizeTask(TaskManager::Instance()->GetTaskRoot(TaskRoot::Scene), 2);
+            new TStageInitalizeTask(TaskManager::Instance()->GetTaskRoot(TaskRoot::Scene),
+                                    TStageInitalizeTask::STEP_KEEP_PLAYERS);
             StageActionManager::Instance()->ChangeEntry(StageAction::Init, true);
             EnemyManager::Instance()->Continue();
 #if !defined(VERSION_GUPE8P)

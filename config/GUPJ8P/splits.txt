@@ -2635,7 +2635,7 @@ Game/StageInfoTable.cpp:
 	.rodata     start:0x804C4E50 end:0x804C6320
 	.sdata2     start:0x805F53F8 end:0x805F5470
 
-Game/fn_80176C84.cpp:
+Game/StageInitalizeTask.cpp:
 	.text       start:0x8017702C end:0x80177724
 	.ctors      start:0x804AA3D4 end:0x804AA3D8
 	.rodata     start:0x804C6320 end:0x804C6348

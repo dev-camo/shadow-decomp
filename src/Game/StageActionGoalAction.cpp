@@ -30,7 +30,7 @@
 #include "Game/LandManager.h"
 #include "Game/NpcManage.h"
 #include "Game/PlayerManager.h"
-#include "Game/UnkManager_80178678.h"
+#include "Game/StageTriggerEvent.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
 
@@ -288,7 +288,7 @@ void GoalAction::Update() {
                     Sonicteam::System::CreateStatic<UnkManager_80117578> >::Instance()
                     ->Close();
             } else if (m_timer > 3 && UnkObject_801723E0::Instance()->field_0x0 == 0) {
-                if (UnkManager_80178678::Instance()->StartEvent(EVENT_MOVIE_POST_STAGE)) {
+                if (StageTriggerEvent::Instance()->StartEvent(EVENT_MOVIE_POST_STAGE)) {
                     m_state = 8;
                     LoadStageMessageDisp(0);
                     UnkManager_80109D64::Instance()->Disable();

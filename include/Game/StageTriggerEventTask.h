@@ -6,23 +6,23 @@
 #include "layout_check.h"
 
 /* StageTriggerEventTask (class name from RTTI, with Task as its only base): the 0x30-byte task that
- * UnkManager_80178678::StartEvent creates under the Scene root after it starts a stage event. Its
+ * StageTriggerEvent::StartEvent creates under the Scene root after it starts a stage event. Its
  * Update waits for the event to finish and then requests the next stage action (behaviour inferred
  * from its body). */
 class StageTriggerEventTask : public Task {
   public:
-    StageTriggerEventTask(Task *parent, bool flag) : Task(parent) {
-        field_0x28 = flag;
+    StageTriggerEventTask(Task *parent, bool isEventOnly) : Task(parent) {
+        m_isEventOnly = isEventOnly;
         m_fadeStarted = false;
         m_name = "StageTriggerEventTask";
     }
     virtual ~StageTriggerEventTask();
     virtual void Update(float dt);
 
-    /* Set from UnkManager_80178678::field_0x0 when StartEvent creates this task. When the event is
-     * over, Update requests StageAction::End when it is set and StageAction::Play otherwise
-     * (meaning unknown). */
-    /* 0x28 */ bool field_0x28;
+    /* The stage is only the scene of the event (StageTriggerEvent::m_isEventOnly; name inferred):
+     * when the event is over, Update requests StageAction::End then, and StageAction::Play
+     * otherwise. */
+    /* 0x28 */ bool m_isEventOnly;
     /* Set once Update has started the fade while the event plays, so that it starts it only once
      * (name inferred). */
     /* 0x29 */ bool m_fadeStarted;

@@ -1,24 +1,29 @@
+/* The task that sets a stage up and the one that ends it when nobody plays. The file name is
+ * inferred from the first class. It has no T because the files around it are linked in alphabetical
+ * order, in the North American Xbox release too: StageAction.cpp (0x16DB80), StageInfoTable.cpp
+ * (0x16F520), this file (0x16F5B0) and StageManager.cpp (0x16FCE0). Definitions are in reverse
+ * address order (deferred inlining emits functions last-defined first). */
 #include "Game/HandleUser.h"
 #include "Game/PlayerManage.h"
 #include "Game/PlayerShadow.h"
-#include "Game/TStageInitalizeTask.h"
-#include "Game/TStageKeyNoInput.h"
+#include "Game/StageInitalizeTask.h"
 #include "Game/Task.h"
 #include "Game/PlayerUtility.h"
 #include "Game/NowLoading.h"
 #include "Game/GameState.h"
+#include "Game/StageAction.h"
 #include "Game/StageActionManager.h"
 #include "Game/StageManager.h"
 #include "Game/StageStatus.h"
 /* Matching workaround: nothing in this file uses the next two headers. The first copies of the
- * instance pointers of UnkManager_80178678 and UnkObject_80208D4C (USA (GUPE8P) 0x805EF310 and
+ * instance pointers of StageTriggerEvent and UnkObject_80208D4C (USA (GUPE8P) 0x805EF310 and
  * 0x805EF314) stand between the .sbss of Game/StageAction.cpp and that of Game/StageManager.cpp.
  * This file and Game/StageInfoTable.cpp, the table of the stages, are linked there, so one of them
  * includes both classes (see Game/Singleton.h). That it is this one is inferred. Revisit if
  * something shows which file it is. The compiler emits these pointers in reverse order of the
  * classes' declarations, so StageTitleTask.h, which declares UnkObject_80208D4C, comes first. */
 #include "Game/StageTitleTask.h"
-#include "Game/UnkManager_80178678.h"
+#include "Game/StageTriggerEvent.h"
 #include "Game/TBGReadManager.h"
 #include "Game/TBlockManage.h"
 #include "Game/UnkObject_80051734.h"
@@ -26,12 +31,6 @@
 #include "Game/Geometry.h"
 #include "Game/PlayerManager.h"
 #include "layout_check.h"
-
-extern "C" {
-/* External helper (signature inferred from call site). */
-}
-
-extern s32 lbl_805EFC20;
 
 /* Matching workaround: nothing uses these two vectors. The file's static initialiser is empty
  * (0x801773A8), so it defines objects whose constructor does nothing; the linker removed the
@@ -41,73 +40,66 @@ extern s32 lbl_805EFC20;
 static Vector3 s_unusedVector0;
 static Vector3 s_unusedVector1;
 
-const char *lbl_805E6970 = "TStageInitalizeTask";
-
-/* Defined below; declared in Game/PlayerManage.h. */
+const char *TStageInitalizeTask::s_name = "TStageInitalizeTask";
 
 TStageInitalizeTask::~TStageInitalizeTask() {}
 
-TStageInitalizeTask::TStageInitalizeTask(Task *parent, u32 pendingMask) : Task(parent) {
-    m_name = lbl_805E6970;
-    m_pendingMask = pendingMask;
-    m_blockTriggered = 0;
+TStageInitalizeTask::TStageInitalizeTask(Task *parent, u32 pendingSteps) : Task(parent) {
+    m_name = s_name;
+    m_pendingSteps = pendingSteps;
+    m_blocksRequested = false;
     m_waitFrames = 0;
-    m_countdown = 0x1E;
+    m_countdown = 30;
     g_gameState.currentStage.SetStopped(true);
     SetUpdateWhilePaused();
 }
 
 void TStageInitalizeTask::Update(float dt) {
-    (void)dt;
     m_countdown--;
     if (m_countdown == 0) {
         TBGReadManager::SetPaused(false);
     }
-    if (m_blockTriggered == 0 && (m_pendingMask & 3) != 0) {
+    if (!m_blocksRequested && (m_pendingSteps & (STEP_SPAWN_PLAYERS | STEP_KEEP_PLAYERS)) != 0) {
         if (TBlockManage::s_instances[0] != 0) {
-            m_startPos = StageStatus::Instance()->m_savePoints.GetCurrentPosition(0);
-            TBlockManage::s_instances[0]->SetPosition(&m_startPos);
+            m_startPosition = StageStatus::Instance()->m_savePoints.GetCurrentPosition(0);
+            TBlockManage::s_instances[0]->SetPosition(&m_startPosition);
             TBlockManage::s_instances[0]->ForceUpdate();
-            m_blockTriggered = 1;
+            m_blocksRequested = true;
         } else {
             return;
         }
     }
-    if ((m_pendingMask & 1) != 0) {
-        if (fn_80176FE8(true)) {
-            m_pendingMask &= ~1U;
+    if ((m_pendingSteps & STEP_SPAWN_PLAYERS) != 0) {
+        if (SetupPlayers(true)) {
+            m_pendingSteps &= ~STEP_SPAWN_PLAYERS;
         }
     }
-    if ((m_pendingMask & 2) != 0) {
-        if (fn_80176FE8(false)) {
-            m_pendingMask &= ~2U;
+    if ((m_pendingSteps & STEP_KEEP_PLAYERS) != 0) {
+        if (SetupPlayers(false)) {
+            m_pendingSteps &= ~STEP_KEEP_PLAYERS;
         }
     }
-    if (m_pendingMask == 0) {
+    if (m_pendingSteps == 0) {
         m_waitFrames++;
         if (m_waitFrames >= 3) {
-            StageManager *stageMgr = GetStageManager();
-            if (stageMgr != 0) {
-                stageMgr->m_isInitialized = true;
+            StageManager *stageManager = GetStageManager();
+            if (stageManager != 0) {
+                stageManager->m_isInitialized = true;
                 NowLoading::Hide();
                 PlayerManager::Instance()->HidePlayers();
                 PlayerManager::Instance()->ShowPlayers();
             }
-            lbl_805EFC20 = 1;
+            StageAction::InitAction::s_state = StageAction::InitAction::STATE_READY;
             Finish();
         }
     }
 }
 
-/* Polls block readiness and, when ready, optionally spawns players and updates the block target
- * position. Native input requirements on the ready path:
- * - When spawnPlayers is true, FindRecord must return a non-null stage record for
- *   g_gameState.currentStage.stageId (dereferenced immediately without a null check).
- * - On the ready path in every region, TBlockManage::s_instances[0] must hold a live object:
- *   TBlockManage::SetPosition stores through its first argument without a null check, and in USA
- *   (GUPE8P) the readiness check tests the handle-derived TBlockManage pointer rather than
- *   TBlockManage::s_instances[0]. */
-bool TStageInitalizeTask::fn_80176FE8(bool spawnPlayers) {
+/* The function does not check what it uses: with spawnPlayers the stage must have a record in the
+ * table of the stages, and slot 0 must have a live block manager once the blocks are loaded. In USA
+ * (GUPE8P) it looks the manager up by its handle first, which gives null when the manager is
+ * gone. */
+bool TStageInitalizeTask::SetupPlayers(bool spawnPlayers) {
 #if defined(VERSION_GUPE8P)
     UnkHandle_80039ED4 handle = TBlockManage::GetHandle(0);
     TBlockManage *blockManager = dynamic_cast<TBlockManage *>(fn_80045A98(handle));
@@ -122,18 +114,18 @@ bool TStageInitalizeTask::fn_80176FE8(bool spawnPlayers) {
             if ((record->flags & StageInfo::FLAG_TWO_PLAYER) == 0) {
                 Player::Shadow::Spawn(CHARACTER_SHADOW, 0, 0);
             } else {
-                UnkCharacterId char0 = g_gameState.sequence.characters[0];
-                UnkCharacterId char1 = g_gameState.sequence.characters[1];
-                if (char0 > CHARACTER_2P_CANNON_GREEN || char0 < CHARACTER_SHADOW) {
-                    char0 = CHARACTER_SHADOW;
+                UnkCharacterId character1 = g_gameState.sequence.characters[0];
+                UnkCharacterId character2 = g_gameState.sequence.characters[1];
+                if (character1 > CHARACTER_2P_CANNON_GREEN || character1 < CHARACTER_SHADOW) {
+                    character1 = CHARACTER_SHADOW;
                 }
-                if (char1 > CHARACTER_2P_CANNON_GREEN || char1 < CHARACTER_SHADOW) {
-                    char1 = CHARACTER_SHADOW;
+                if (character2 > CHARACTER_2P_CANNON_GREEN || character2 < CHARACTER_SHADOW) {
+                    character2 = CHARACTER_SHADOW;
                 }
-                Player::Shadow::Spawn(char0, 0, 0);
-                Player::Shadow::Spawn(char1, 1, 1);
+                Player::Shadow::Spawn(character1, 0, 0);
+                Player::Shadow::Spawn(character2, 1, 1);
             }
-            fn_80176E84(spawnPlayers);
+            PlacePlayers(spawnPlayers);
         }
         const StageInfo *current = StageInfoTable::Instance()->FindRecord(-1);
         if (current != 0 && (current->flags & StageInfo::FLAG_LAST_BOSS) != 0) {
@@ -145,18 +137,19 @@ bool TStageInitalizeTask::fn_80176FE8(bool spawnPlayers) {
     return false;
 }
 
-extern "C" void fn_80176E84(bool useOffset) {
+void PlacePlayers(bool useOffset) {
     StageStatus *stageStatus = StageStatus::Instance();
     if (GetStageManager()->m_isEventOnly || g_gameState.sequence.isFlashback) {
-        Vector3 pos(-100000.0f, -100000.0f, -100000.0f);
-        WarpPlayer(g_player1Id, pos, stageStatus->m_savePoints.GetCurrentRotation(g_player1Id));
+        Vector3 farAway(-100000.0f, -100000.0f, -100000.0f);
+        WarpPlayer(g_player1Id, farAway, stageStatus->m_savePoints.GetCurrentRotation(g_player1Id));
     } else if (useOffset == true) {
         WarpPlayer(g_player1Id, stageStatus->m_savePoints.GetCurrentPosition(g_player1Id),
                    stageStatus->m_savePoints.GetCurrentRotation(g_player1Id));
 
-        const Vector3 &pos1 =
+        const Vector3 &besideStart =
             stageStatus->m_savePoints.GetCurrentPosition(g_player2Id) + Vector3(10.0f, 0.0f, 0.0f);
-        WarpPlayer(g_player2Id, pos1, stageStatus->m_savePoints.GetCurrentRotation(g_player2Id));
+        WarpPlayer(g_player2Id, besideStart,
+                   stageStatus->m_savePoints.GetCurrentRotation(g_player2Id));
     } else {
         WarpPlayer(g_player1Id, stageStatus->m_savePoints.GetCurrentPosition(g_player1Id),
                    stageStatus->m_savePoints.GetCurrentRotation(g_player1Id));
@@ -169,7 +162,7 @@ TStageKeyNoInput::TStageKeyNoInput(Task *parent, float timeout) : Task(parent) {
     m_name = "TStageKeyNoInput";
     m_timeout = timeout;
     m_elapsed = 0.0f;
-    m_delayFrames = 0x3C;
+    m_delayFrames = 60;
     SetUpdateWhilePaused();
 }
 
