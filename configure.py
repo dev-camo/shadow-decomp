@@ -1959,7 +1959,13 @@ config.libs = [
             # carries extab/extabindex entries (C++ exception tables); the default is off.
             Object(
                 Matching,
-                "Game/fn_8040ABC8.cpp",
+                "Game/TickCounter.cpp",
+                cflags=cflags_game_cpp,
+                extra_cflags=["-Cpp_exceptions on"],
+            ),
+            Object(
+                Matching,
+                "Game/Heap.cpp",
                 cflags=cflags_game_cpp,
                 extra_cflags=["-Cpp_exceptions on"],
             ),
@@ -2705,8 +2711,8 @@ config.progress_categories = [
 # USA DOL address ranges [start, end) of the src/Game units that are not core game
 # code, taken from the split layout. A unit is placed by the .text start address that
 # config/GUPE8P/splits.txt gives it, so renaming or merging a unit keeps its category.
-# Sonic Team middleware, from Sonicteam::System::Heap (Game/fn_8040ABC8.cpp) up to the
-# gcax library: Sonicteam::System::Peripheral, SonicUSA::System::Random, the stMtn*
+# Sonic Team middleware, from TickCounter (Game/TickCounter.cpp) up to the gcax
+# library: Sonicteam::System::Heap and Peripheral, SonicUSA::System::Random, the stMtn*
 # motion API and, for most of the range, the Effect::System and Effect::RW3 effect
 # library (EffectManager, EffectParticle, EffectRay, EffectLocus, the EffCmd*Exec
 # commands and their RW3 renderers):
