@@ -276,9 +276,9 @@ void SetBKTank::Update(float dt) {
         field_0xAB = false;
 
         if (m_effects[0].expired()) {
-            m_effects[0] = fn_80168A50(GetNodeMatrix(), 0x11);
+            m_effects[0] = PlayStageEffect(GetNodeMatrix(), 0x11);
         }
-        m_effects[8] = fn_80168A50(GetNodeMatrix(), 0x70);
+        m_effects[8] = PlayStageEffect(GetNodeMatrix(), 0x70);
     }
 
     const Vector3 &position = m_charInfo->m_position;
@@ -288,7 +288,7 @@ void SetBKTank::Update(float dt) {
     if (stationary) {
         if (!m_stationary) {
             if (m_effects[9].expired()) {
-                m_effects[9] = fn_80168A50(GetNodeMatrix(), 0x6F);
+                m_effects[9] = PlayStageEffect(GetNodeMatrix(), 0x6F);
             }
 
             boost::shared_ptr<EffectElement> stopped;
@@ -304,7 +304,7 @@ void SetBKTank::Update(float dt) {
     } else {
         if (m_stationary) {
             if (m_effects[0].expired()) {
-                m_effects[0] = fn_80168A50(GetNodeMatrix(), 0x11);
+                m_effects[0] = PlayStageEffect(GetNodeMatrix(), 0x11);
             }
 
             boost::shared_ptr<EffectElement> stopped = m_effects[9].lock();
@@ -388,25 +388,25 @@ void SetBKTank::OnAttack(AttackCallbackParam &param) {
         field_0x28 = 2.0f;
 
         if (149.98999f < m_health) {
-            m_effects[3] = fn_80168C48(&param.field_0x18, &param.field_0x24, 0x71);
+            m_effects[3] = PlayStageEffect(&param.field_0x18, &param.field_0x24, 0x71);
             /* The effect manager is fetched and not used. */
             Effect::PJS::EffectManagerPJS::Instance();
             AudioManager::Instance()->Play(0x7150, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
         } else if (50.0f < m_health) {
-            m_effects[4] = fn_80168C48(&param.field_0x18, &param.field_0x24, 0x64);
+            m_effects[4] = PlayStageEffect(&param.field_0x18, &param.field_0x24, 0x64);
             AudioManager::Instance()->Play(0x7150, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
         } else {
-            m_effects[6] = fn_80168C48(&param.field_0x18, &param.field_0x24, 0x7F);
+            m_effects[6] = PlayStageEffect(&param.field_0x18, &param.field_0x24, 0x7F);
             AudioManager::Instance()->Play(0x7152, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
         }
 
         if (!field_0xA8) {
             if (149.98999f < m_health) {
                 field_0xA8 = true;
-                m_effects[1] = fn_80168A50(GetNodeMatrix(), 0x12);
+                m_effects[1] = PlayStageEffect(GetNodeMatrix(), 0x12);
             } else if (50.0f < m_health) {
                 field_0xA8 = true;
-                m_effects[2] = fn_80168A50(GetNodeMatrix(), 0x63);
+                m_effects[2] = PlayStageEffect(GetNodeMatrix(), 0x63);
             }
         } else if (149.98999f < previousHealth && m_health <= 149.98999f) {
             boost::shared_ptr<EffectElement> effect = m_effects[1].lock();
@@ -415,7 +415,7 @@ void SetBKTank::OnAttack(AttackCallbackParam &param) {
                 effect->RequestStop();
                 effect.reset();
             }
-            m_effects[2] = fn_80168A50(GetNodeMatrix(), 0x63);
+            m_effects[2] = PlayStageEffect(GetNodeMatrix(), 0x63);
         } else if (50.0f < previousHealth && m_health <= 50.0f) {
             boost::shared_ptr<EffectElement> effect = m_effects[2].lock();
 
@@ -423,7 +423,7 @@ void SetBKTank::OnAttack(AttackCallbackParam &param) {
                 effect->RequestStop();
                 effect.reset();
             }
-            m_effects[5] = fn_80168A50(GetNodeMatrix(), 0x13);
+            m_effects[5] = PlayStageEffect(GetNodeMatrix(), 0x13);
             AudioManager::Instance()->Play(0x7151, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
         }
 

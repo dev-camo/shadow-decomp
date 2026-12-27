@@ -91,7 +91,7 @@ class ScatteringRing : public Task {
     /* In order, within one update:
      * - Once bit 0 of m_flags is set: when the probe exists and has hits (a list whose count at 0x4
      *   is > 0) and IsTouched returns true, tries to play sound 0xE00B (AudioManager::PlayRing),
-     *   passes the position and 0x8A to fn_8015D794 (an effect, inferred; the returned weak pointer
+     *   plays the common effect 0x8A at the position (PlayCommonEffect; the returned weak pointer
      *   is discarded), sets Task flag 0x01 and returns.
      * - Toggles bit 2 when bit 1 is set; otherwise sets bit 1 when m_param.time, before this
      *   update's subtraction, is <= 1.5 (a NaN time is not).

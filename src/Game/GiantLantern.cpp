@@ -30,7 +30,7 @@
 using SonicteamUSA::System::CharaColli::AttackCallbackParam;
 using SonicteamUSA::System::CharaColli::CharaColliAttack;
 
-/* The direction passed to fn_80168C48 with the effect's position (0, 0, -1), copied from a
+/* The direction passed to PlayStageEffect with the effect's position (0, 0, -1), copied from a
  * temporary as the original's start-up function does. */
 static Vector3 s_effectDirection = Vector3(0.0f, 0.0f, -1.0f);
 
@@ -83,7 +83,7 @@ GiantLantern::GiantLantern(Task *parent, SetAdapter *owner) : Gadget(parent, own
     }
 
     if (m_data->m_flags.Test(0)) {
-        m_effect = fn_80168C48(&m_charInfo->m_position, &s_effectDirection, 0x1E);
+        m_effect = PlayStageEffect(&m_charInfo->m_position, &s_effectDirection, 0x1E);
         m_sound = PlayLoopAt(0x7430, &m_charInfo->m_position, this);
 
         boost::shared_ptr<CharaColliAttack> attack(
@@ -136,7 +136,7 @@ void GiantLantern::Create(SetAdapter *owner) {
 void GiantLantern::UpdateBody(float dt) {
     if (m_flags.Test(0)) {
         if (m_effect.expired()) {
-            m_effect = fn_80168C48(&m_charInfo->m_position, &s_effectDirection, 0x1E);
+            m_effect = PlayStageEffect(&m_charInfo->m_position, &s_effectDirection, 0x1E);
         }
 
         AudioManager::Instance()->Play(0x7431, &m_charInfo->m_position, 0, SE_OPTION_POSITION);

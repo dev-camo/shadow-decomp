@@ -113,7 +113,7 @@ SetWarpHole::SetWarpHole(Task *parent, SetAdapter *owner) : Gadget(parent, owner
     m_charInfo->m_commandUnit->m_handler =
         CharCommandHandler(boost::bind(&SetWarpHole::OnCommand, this, _1));
     ReadOwner(m_owner);
-    m_effect = fn_8015D794(&m_charInfo->m_position, 0xE1);
+    m_effect = PlayCommonEffect(&m_charInfo->m_position, 0xE1);
 
     {
         boost::shared_ptr<CharaColliBase> probe =

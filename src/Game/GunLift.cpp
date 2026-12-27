@@ -223,7 +223,7 @@ void GunLift::fn_801B62C4(const boost::weak_ptr<CharInfo> &character) {
     }
     m_gunParticleCtrl->PlayRefExternal(502);
 
-    m_effect = fn_8015D794(&m_position, 0xCC);
+    m_effect = PlayCommonEffect(&m_position, 0xCC);
     AudioManager::Instance()->Play(0x7637, &m_gunInfo->m_position, 0, SE_OPTION_POSITION);
 }
 

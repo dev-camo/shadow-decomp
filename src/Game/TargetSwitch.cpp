@@ -108,7 +108,7 @@ void TargetSwitch::UpdateBody(float dt) {
             SwitchManager::Instance()->SetState(comId, 1);
             m_owner->Deactivate();
         }
-        fn_8015D794(&m_charInfo->m_position, 0xA9);
+        PlayCommonEffect(&m_charInfo->m_position, 0xA9);
         Finish();
         break;
     }

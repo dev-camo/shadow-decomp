@@ -73,13 +73,14 @@ class SetBKTank : public PathObject {
      * result of exactly 0 requests no stop and leaves field_0xA8 as it was. Then, whenever
      * field_0x28 is 0 (in that same update too, and after a result of exactly 0), it sets bit 0 of
      * m_target's flags and clears field_0x2C. A speed of 1800 or more resets m_speed to 0 and stops
-     * the effects 0 and 7; once it is lower again, effect 0 (fn_80168A50 id 0x11) is created if it
-     * has expired and effect 8 (0x70) is created. On stopping, effect 9 (0x6F) is created if it has
-     * expired and effect 0 stops; on starting to move, effect 0 (0x11) is created if it has expired
-     * and effect 9 stops. Effect 7 stops when m_speed falls below 180. Sounds at the character
-     * info's position: 0x714F (AudioManager::Play) while stationary, 0x714D (AudioManager::Play)
-     * while moving and 0x7160 (AudioManager::Play) on starting to move. Stopping an effect here
-     * clears its ELEMENT_ACTIVE, and only effects that still exist are changed. */
+     * the effects 0 and 7; once it is lower again, effect 0 (PlayStageEffect id 0x11) is created if
+     * it has expired and effect 8 (0x70) is created. On stopping, effect 9 (0x6F) is created if it
+     * has expired and effect 0 stops; on starting to move, effect 0 (0x11) is created if it has
+     * expired and effect 9 stops. Effect 7 stops when m_speed falls below 180. Sounds at the
+     * character info's position: 0x714F (AudioManager::Play) while stationary, 0x714D
+     * (AudioManager::Play) while moving and 0x7160 (AudioManager::Play) on starting to move.
+     * Stopping an effect here clears its ELEMENT_ACTIVE, and only effects that still exist are
+     * changed. */
     virtual void Update(float dt);
     /* Builds the character info (CreateGadgetCharInfo with ID_BK_TANK and "SetBKTank"), adds it to
      * the table of character infos (CharInfoTable::Add, result unused), sets its m_rotateOrder to
@@ -112,22 +113,22 @@ class SetBKTank : public PathObject {
 
     /* The callback that fn_80096B64 installs (name inferred). It first sets the result (param's
      * word at 0x54) to 5. When m_hitTimer is above 0, or the attack object no longer exists, or
-     * none of the bits 0x3FA of its word at 0x40 is set, nothing else happens. When one of the
-     * bits 0xA is set, it increments field_0x2C, and when that is then 3 or more it clears bit 0
-     * of m_target's flags (the pointer is not tested) and returns with the result still 5.
-     * Otherwise it subtracts param's m_damage from m_health, sets m_hitTimer to 0.05 and
-     * field_0x28 to 2, and creates an effect at param's field_0x18 and field_0x24 (fn_80168C48):
-     * effect 3 (0x71) when m_health is now above 149.98999 (it also fetches the effect manager
-     * and discards it), effect 4 (0x64) when it is above 50 and effect 6 (0x7F) otherwise,
-     * playing the sound 0x7150 for the first two and 0x7152 for the last. When field_0xA8 is
-     * clear, it creates effect 1 (0x12) when m_health is above 149.98999, or effect 2 (0x63) when
-     * it is above 50, and sets field_0xA8 in either case. When field_0xA8 is set and m_health has
-     * dropped from above 149.98999 to that or less in this hit, it requests effect 1 to stop
-     * (RequestStop) and creates effect 2 (0x63); otherwise, when it has dropped from above 50 to
-     * 50 or less, it requests effect 2 to stop, creates effect 5 (0x13) and plays the sound
-     * 0x7151. The result becomes 1 while m_health stays above 0 and 3 otherwise. The effects 1,
-     * 2 and 5 are created at the GetNodeMatrix matrix, the sounds play at the character info's
-     * position, and a stop is requested only when the effect still exists. */
+     * none of the bits 0x3FA of its word at 0x40 is set, nothing else happens. When one of the bits
+     * 0xA is set, it increments field_0x2C, and when that is then 3 or more it clears bit 0 of
+     * m_target's flags (the pointer is not tested) and returns with the result still 5. Otherwise
+     * it subtracts param's m_damage from m_health, sets m_hitTimer to 0.05 and field_0x28 to 2, and
+     * creates an effect at param's field_0x18 and field_0x24 (PlayStageEffect): effect 3 (0x71)
+     * when m_health is now above 149.98999 (it also fetches the effect manager and discards it),
+     * effect 4 (0x64) when it is above 50 and effect 6 (0x7F) otherwise, playing the sound 0x7150
+     * for the first two and 0x7152 for the last. When field_0xA8 is clear, it creates effect 1
+     * (0x12) when m_health is above 149.98999, or effect 2 (0x63) when it is above 50, and sets
+     * field_0xA8 in either case. When field_0xA8 is set and m_health has dropped from above
+     * 149.98999 to that or less in this hit, it requests effect 1 to stop (RequestStop) and creates
+     * effect 2 (0x63); otherwise, when it has dropped from above 50 to 50 or less, it requests
+     * effect 2 to stop, creates effect 5 (0x13) and plays the sound 0x7151. The result becomes 1
+     * while m_health stays above 0 and 3 otherwise. The effects 1, 2 and 5 are created at the
+     * GetNodeMatrix matrix, the sounds play at the character info's position, and a stop is
+     * requested only when the effect still exists. */
     void OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* The first callback passed to fn_80054DD0 (name inferred): stores (0, 1, 0) in param's
      * field_0x34 and 1 in field_0x4C and m_damage. */
@@ -177,8 +178,8 @@ class SetBKTank : public PathObject {
     /* 0x4C */ float m_speed;
     /* Of the sphere probe that Initialize creates; SetStage(0) resets it. */
     /* 0x50 */ boost::shared_ptr<GadgetCharCollision> m_charCollision;
-    /* Created by fn_80168C48 (3, 4 and 6) and fn_80168A50 (0, 1, 2, 5, 8 and 9); nothing in this
-     * file creates effect 7. */
+    /* Created by PlayStageEffect, with a position and a direction (3, 4 and 6) or with a matrix (0,
+     * 1, 2, 5, 8 and 9); nothing in this file creates effect 7. */
     /* 0x58 */ boost::weak_ptr<Effect::System::EffectElement> m_effects[10];
     /* Set when OnAttack creates effect 1 or 2; cleared by the Update in which subtracting dt
      * leaves field_0x28 below 0 (not when it leaves exactly 0). */

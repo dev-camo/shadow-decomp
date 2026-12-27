@@ -174,7 +174,7 @@ void BreakObj::StartBreakEffect() {
                 Vector3 position = m_charInfo->m_position;
 
                 position.y += 10.0f;
-                fn_8015D794(&position, 0xB9);
+                PlayCommonEffect(&position, 0xB9);
             }
         }
     }

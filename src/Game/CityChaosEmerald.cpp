@@ -81,7 +81,7 @@ void CityChaosEmerald::OnCollision(ColliDetectArgs &args) {
     if (IsTouchedByPlayerCharacter(args.m_hits)) {
         Vector3 direction(0.0f, 0.0f, -1.0f);
 
-        fn_80168C48(&m_charInfo->m_position, &direction, 0xC);
+        PlayStageEffect(&m_charInfo->m_position, &direction, 0xC);
         AudioManager::Instance()->Play(0xE017, 0, 0);
         g_gameState.currentStage.goalTouched = true;
         SwitchManager::Instance()->SetStateAndKeep(m_comId, 1);

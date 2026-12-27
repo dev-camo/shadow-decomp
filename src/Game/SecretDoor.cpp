@@ -77,7 +77,7 @@ static GadgetModelPart *RemoveLockPart(GadgetModelPart *part, void *userData) {
                         matrix.values[2][2] = ltm->at.z;
                         matrix.values[2][3] = ltm->pos.z;
 
-                        fn_8015D754(&matrix, 0x296);
+                        PlayCommonEffect(&matrix, 0x296);
                         AudioManager::Instance()->Play(0xE018, 0, 0);
                     }
                 }

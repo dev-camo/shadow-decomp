@@ -345,7 +345,7 @@ BombBlast::BombBlast(Task *parent, const Vector3 *position) : Task(parent) {
 
     Vector3 direction(0.0f, 1.0f, 0.0f);
 
-    fn_8015D7DC(&m_position, &direction, 0x19);
+    PlayCommonEffect(&m_position, &direction, 0x19);
     m_state = STATE_START;
     m_timer = 0.0f;
     m_radius = 0.0f;

@@ -77,7 +77,7 @@ void SecretDisk::UpdateBody(float dt) {
 
         Vector3 effectPosition = m_charInfo->m_position;
         effectPosition.y += -6.0f;
-        fn_80168B38(&effectPosition, &m_charInfo->m_rotation, 0x33);
+        PlayStageEffect(&effectPosition, &m_charInfo->m_rotation, 0x33);
         AudioManager::Instance()->Play(0xE017, 0, 0);
         DeactivateAndKeepState();
         Finish();

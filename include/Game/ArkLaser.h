@@ -93,7 +93,7 @@ class ArkLaser : public Gadget {
      * state 1, it calls RequestStop on m_effect if it locks, and resets m_effect either way; for
      * the previous state 4, it calls the model's ReleaseAllMotions and DeleteAllModels. Then, for
      * the next state 1, only when m_effect has expired, it creates effect 0x27 at the character
-     * info's position with the direction (0, 0, -1) (fn_80168C48) and, if the new effect locks,
+     * info's position with the direction (0, 0, -1) (PlayStageEffect) and, if the new effect locks,
      * passes it the beam's matrix (SetBaseMatrix); for 2, it calls the model's CreateModel(0, 0),
      * SetupMotion(0) and RequestMotion(0, 1) and places the model (UpdateModelMatrix); for 4, it
      * calls the model's RequestMotion(0, 2); for 6, it calls the model's ReleaseAllMotions and

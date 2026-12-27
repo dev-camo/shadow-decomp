@@ -312,7 +312,7 @@ HealingBlast::HealingBlast(Task *parent, const boost::weak_ptr<CharInfo> &owner,
         GadgetColliDetectCallback(boost::bind(&HealingBlast::OnCollision, this, _1));
 
     Vector3 up(0.0f, 1.0f, 0.0f);
-    m_effect = fn_8015D7DC(&m_charInfo->m_position, &up, effectId);
+    m_effect = PlayCommonEffect(&m_charInfo->m_position, &up, effectId);
 
     m_amount = amount;
     m_state = STATE_START;

@@ -91,7 +91,7 @@ void EggLastMechFeverRing::Update(float dt) {
 
             if (IsTouched(args)) {
                 AudioManager::Instance()->PlayRing();
-                fn_8015D794(&m_param.position, 0x8A);
+                PlayCommonEffect(&m_param.position, 0x8A);
                 Finish();
                 return;
             }

@@ -52,7 +52,7 @@ class GoalRing : public Gadget {
     /* 0x34 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
     /* 0x3C */ boost::shared_ptr<GadgetModelInfo> m_model;              /* GOALRING.BIN */
     /* 0x44 */ s32 m_color;                                             /* the parameter "color" */
-    /* 0x48 */ boost::weak_ptr<Effect::System::EffectElement> m_effect; /* fn_8015D794 id 0x8E */
+    /* 0x48 */ boost::weak_ptr<Effect::System::EffectElement> m_effect; /* the common effect 0x8E */
     /* 0x50 */ boost::weak_ptr<Effect::System::EffectElement> m_colorEffect;
     /* 0x58 */ AudioLoopHandle m_sound; /* sound 0xE00D */
 };

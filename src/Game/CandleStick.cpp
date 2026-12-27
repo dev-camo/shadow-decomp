@@ -38,9 +38,9 @@ using SonicteamUSA::System::CharaColli::CharaColliAttack;
 
 class CandleStick;
 
-/* The two startup vectors: the offset of the effect above the candle stick, and the second
- * argument of fn_80168C48 (names inferred from their uses). Each is copied from a temporary, as
- * the original's startup function does. */
+/* The two startup vectors: the offset of the effect above the candle stick, and the second argument
+ * of PlayStageEffect (names inferred from their uses). Each is copied from a temporary, as the
+ * original's startup function does. */
 static Vector3 s_effectOffset = Vector3(0.0f, 15.0f, 0.0f);
 static Vector3 s_effectArgument = Vector3(0.0f, 1.0f, 0.0f);
 
@@ -189,7 +189,7 @@ void CandleStick::UpdateBody(float dt) {
         m_model->EnableCollisionSetting(1, m_charInfo);
 
         const Vector3 &effectPosition = m_charInfo->m_position + s_effectOffset;
-        m_effect = fn_80168C48(&effectPosition, &s_effectArgument, 0x19);
+        m_effect = PlayStageEffect(&effectPosition, &s_effectArgument, 0x19);
         AudioManager::Instance()->Play(0x7431, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
         m_sound = PlayLoopAt(0x7430, &m_charInfo->m_position, this);
         GadgetMultiTrigerManagerSingleton::Instance()->fn_801658AC(m_comId, 1);
@@ -248,7 +248,7 @@ void CandleStick::ApplyState() {
         m_model->EnableCollisionSetting(1, m_charInfo);
 
         const Vector3 &effectPosition = m_charInfo->m_position + s_effectOffset;
-        m_effect = fn_80168C48(&effectPosition, &s_effectArgument, 0x19);
+        m_effect = PlayStageEffect(&effectPosition, &s_effectArgument, 0x19);
         m_sound = PlayLoopFollowing(0x7430, &m_charInfo->m_position, this);
     }
 

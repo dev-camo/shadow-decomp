@@ -125,10 +125,10 @@ void GadgetParticleCtrl::Play(int num) {
         boost::weak_ptr<Effect::System::EffectElement> element;
         switch (it->category) {
         case CATEGORY_STAGE:
-            element = fn_80168C48(&position, &direction, it->id);
+            element = PlayStageEffect(&position, &direction, it->id);
             break;
         case CATEGORY_COMMON:
-            element = fn_8015D7DC(&position, &direction, it->id);
+            element = PlayCommonEffect(&position, &direction, it->id);
             break;
         }
         boost::shared_ptr<Effect::System::EffectElement> effect = element.lock();
@@ -154,10 +154,10 @@ void GadgetParticleCtrl::PlayRef(int num) {
         Vector3 direction(0.0f, 0.0f, -1.0f);
         switch (it->category) {
         case CATEGORY_STAGE:
-            it->element = fn_80168C48(&position, &direction, it->id);
+            it->element = PlayStageEffect(&position, &direction, it->id);
             break;
         case CATEGORY_COMMON:
-            it->element = fn_8015D7DC(&position, &direction, it->id);
+            it->element = PlayCommonEffect(&position, &direction, it->id);
             break;
         }
         boost::shared_ptr<Effect::System::EffectElement> effect = it->element.lock();
@@ -186,10 +186,10 @@ void GadgetParticleCtrl::PlayExternal(int num) {
         Vector3 direction(0.0f, 0.0f, -1.0f);
         switch (it->category) {
         case CATEGORY_STAGE:
-            it->element = fn_80168C48(&position, &direction, it->id);
+            it->element = PlayStageEffect(&position, &direction, it->id);
             break;
         case CATEGORY_COMMON:
-            it->element = fn_8015D7DC(&position, &direction, it->id);
+            it->element = PlayCommonEffect(&position, &direction, it->id);
             break;
         }
         boost::shared_ptr<Effect::System::EffectElement> effect = it->element.lock();
@@ -217,10 +217,10 @@ void GadgetParticleCtrl::PlayRefExternal(int num) {
         Vector3 direction(0.0f, 0.0f, -1.0f);
         switch (it->category) {
         case CATEGORY_STAGE:
-            it->element = fn_80168C48(&position, &direction, it->id);
+            it->element = PlayStageEffect(&position, &direction, it->id);
             break;
         case CATEGORY_COMMON:
-            it->element = fn_8015D7DC(&position, &direction, it->id);
+            it->element = PlayCommonEffect(&position, &direction, it->id);
             break;
         }
         boost::shared_ptr<Effect::System::EffectElement> effect = it->element.lock();

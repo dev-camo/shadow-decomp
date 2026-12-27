@@ -156,8 +156,8 @@ class Ring : public Gadget {
     void PlaceRings(const RingParams &params);
     /* Collects each ring whose probe is touched by a player or NPC that takes items (IsTouched): in
      * ghost mode (m_params.ghost == 1) the ring gets bit 2, Suspend(1.0f) and the target flag word
-     * 8; otherwise its probe and target are released, bit 1 is cleared and fn_8015D794 gets its
-     * position and 0x8A (name inferred). */
+     * 8; otherwise its probe and target are released, bit 1 is cleared and PlayCommonEffect plays
+     * the common effect 0x8A at its position (name inferred). */
     void CollectTouchedRings();
     /* Moves each ring's target and probe to the ring's position (name inferred). */
     void UpdatePositions();
