@@ -10,12 +10,15 @@
 #include "boost/shared_ptr.hpp"
 #include "layout_check.h"
 
-/* ElecAccessPanelData (class name from RTTI, derived from SetAdapterState): what the owner keeps
- * of an ElecAccessPanel between its creations. The panel's constructor creates it with 0 and then
- * stores the state the panel starts in (0 or 3), and Activate stores 3; when the next constructor
- * finds 3, it sets the state of the com id to 1 (behaviour inferred). */
+/* ElecAccessPanelData (class name from RTTI, derived from SetAdapterState): what the owner keeps of
+ * an ElecAccessPanel between its creations. The panel's constructor creates it with
+ * ElecAccessPanel::STATE_WAITING and then stores the state the panel starts in
+ * (ElecAccessPanel::STATE_WAITING or ElecAccessPanel::STATE_ACTIVE), and Activate stores
+ * ElecAccessPanel::STATE_ACTIVE; when the next constructor finds ElecAccessPanel::STATE_ACTIVE, it
+ * sets the state of the com id to 1 (behaviour inferred). */
 class ElecAccessPanelData : public SetAdapterState {
   public:
+    /* Saved ElecAccessPanel::State value (4-byte word in GameCube and PS2). */
     /* 0x04 */ s32 m_state;
 };
 CHECK_SIZEOF(ElecAccessPanelData, 0x8);
@@ -46,11 +49,14 @@ class ElecAccessPanel : public Gadget {
     /* The model's collision callback: the touch of a player activates the panel (OnHitChar; name
      * inferred). */
     void OnCollision(ColliDetectArgs &args);
-    /* Moves the panel to state 1 with m_timer 0: calls the part callback with 1 for the model's
-     * parts, sets the colour of the material setting "mat" to 0, stores 3 in the owner's
-     * ElecAccessPanelData and calls SetAdapter::KeepState on the owner (name and behaviour
+    /* Moves the panel to STATE_ACTIVATING with m_timer 0: calls the part callback with 1 for the
+     * model's parts, sets the colour of the material setting "mat" to 0, stores STATE_ACTIVE in the
+     * owner's ElecAccessPanelData and calls SetAdapter::KeepState on the owner (name and behaviour
      * inferred). */
     void Activate();
+
+    /* The values of m_state (names inferred). */
+    enum State { STATE_WAITING = 0, STATE_ACTIVATING = 1, STATE_FADING = 2, STATE_ACTIVE = 3 };
 
     static const char *s_name;
 
@@ -58,10 +64,10 @@ class ElecAccessPanel : public Gadget {
     /* 0x34 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
     /* 0x3C */ u8 m_comId;         /* the owner's com id (SetAdapter::GetComId) */
     /* 0x3D */ u8 field_0x3D[0x4]; /* in the allocation size (0x58); no code here touches it */
-    /* State 0 waits for a hit, state 1 calls the model's DisableAllCollisionSettings and moves to
-     * state 2, state 2 fades the "mat" colour over half a second of m_timer and state 3 passes
-     * sound 0x7249 to AudioManager::Play every frame (inferred). */
-    /* 0x44 */ s32 m_state;
+    /* STATE_WAITING waits for a hit, STATE_ACTIVATING calls the model's DisableAllCollisionSettings
+     * and moves to STATE_FADING, STATE_FADING fades the "mat" colour over half a second of m_timer
+     * and STATE_ACTIVE passes sound 0x7249 to AudioManager::Play every frame (inferred). */
+    /* 0x44 */ State m_state;
     /* 0x48 */ float m_timer;
     /* 0x4C */ boost::shared_ptr<GiMissionTarget> m_missionTarget;
 };

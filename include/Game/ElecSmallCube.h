@@ -28,11 +28,14 @@ class ElecSmallCube : public Gadget {
     void OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* Spawns the 3D crash debris effect from model entry 1 (name inferred). */
     void StartCrashEffect();
+    /* The values of m_state (names inferred). */
+    enum State { STATE_IDLE = 0, STATE_BREAKING = 1 };
+
     static const char *s_name;
     /* 0x30 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
     /* 0x38 */ GadgetModelInfo *m_model;
-    /* 0 standing and rotating, 1 destroyed on the next update (inferred). */
-    /* 0x3C */ int m_state;
+    /* STATE_IDLE standing and rotating, STATE_BREAKING destroyed on the next update (inferred). */
+    /* 0x3C */ State m_state;
     /* 0x40 */ float m_timer;
     /* 0x44 */ UnkRotation3 m_rotationFrom;
     /* 0x50 */ UnkRotation3 m_rotationTo;

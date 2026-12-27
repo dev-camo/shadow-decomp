@@ -48,31 +48,34 @@ class ElecCoreProgram : public Gadget {
      * the y axis by its angle in m_partAngles, which advances by dt times its spin speed, on top
      * of the matrix its frame has when it is found. */
     void RotateParts(float dt);
-    /* State 0: advances m_time, pulses the "mat1" colour with a period of a third of a second
-     * and, unless a hit is being shown, sets the "mat2" colour from the hits left (16 to 9, 8 to
-     * 2, 1 or none); while a hit is shown it counts m_hitTime down to 0. */
+    /* STATE_IDLE: advances m_time, pulses the "mat1" colour with a period of a third of a second
+     * and, unless a hit is being shown, sets the "mat2" colour from the hits left (16 to 9, 8 to 2,
+     * 1 or none); while a hit is shown it counts m_hitTime down to 0. */
     void UpdateIdle(float dt);
-    /* State 1: advances m_time and fades the colours of the materials "mat1" to "mat5" over the
-     * second after the last hit. */
+    /* STATE_BREAKING: advances m_time and fades the colours of the materials "mat1" to "mat5" over
+     * the second after the last hit. */
     void UpdateBreakColors(float dt);
-    /* State 1: scales the frames of parts 0 and 8 by a factor that m_time takes through three
-     * linear stages, on top of the matrices the frames have when they are found. */
+    /* STATE_BREAKING: scales the frames of parts 0 and 8 by a factor that m_time takes through
+     * three linear stages, on top of the matrices the frames have when they are found. */
     void UpdateBreakScale();
     /* The character info's command handler; it ignores every command. */
     void OnCommand(CharCommand &command);
-    /* The model attack object's callback. In state 0 with no hit being shown, it sets the "mat2"
-     * colour, shows the hit for 0.05 seconds and takes one hit; the last hit enters state 1, resets
-     * m_time, gets ATTACK_RESULT_DESTROYED and plays sound 0x7241, the others get
+    /* The model attack object's callback. In STATE_IDLE with no hit being shown, it sets the "mat2"
+     * colour, shows the hit for 0.05 seconds and takes one hit; the last hit enters STATE_BREAKING,
+     * resets m_time, gets ATTACK_RESULT_DESTROYED and plays sound 0x7241, the others get
      * ATTACK_RESULT_DAMAGED and play sound 0x7240. In every other case the attack is ignored
      * (ATTACK_RESULT_IGNORED). */
     void OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
+
+    /* The values of m_state (names inferred). */
+    enum State { STATE_IDLE = 0, STATE_BREAKING = 1 };
 
     static const char *s_name;
 
     /* 0x030 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
     /* 0x038 */ GadgetModelInfo *m_model;
     /* 0x03C */ boost::shared_ptr<Target> m_target;
-    /* 0x044 */ s32 m_state; /* 0 waiting for hits, 1 breaking (inferred) */
+    /* 0x044 */ State m_state; /* STATE_IDLE waiting for hits, STATE_BREAKING breaking (inferred) */
     /* 0x048 */ s32 m_hitsLeft;
     /* 0x04C */ u8 field_0x4C[0x4]; /* no code here touches it */
     /* The frames of the model parts by id, and copies of their matrices taken when they are found
@@ -80,8 +83,8 @@ class ElecCoreProgram : public Gadget {
     /* 0x050 */ RwFrame *m_partFrames[9];
     /* 0x074 */ RwMatrix m_partMatrices[9];
     /* 0x2B4 */ float m_partAngles[9]; /* the y angles of the spinning parts (ids 3 to 7) */
-    /* 0x2D8 */ float m_time;          /* the pulse time in state 0, the break time in state 1 */
-    /* 0x2DC */ float m_hitTime;       /* how long the current hit is still shown */
+    /* 0x2D8 */ float m_time; /* the pulse time in STATE_IDLE, the break time in STATE_BREAKING */
+    /* 0x2DC */ float m_hitTime; /* how long the current hit is still shown */
     /* 0x2E0 */ boost::shared_ptr<GiMissionTarget> m_missionTarget;
 };
 CHECK_SIZEOF(ElecCoreProgram, 0x2E8);
