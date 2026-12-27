@@ -1,9 +1,6 @@
 /* The BK_TANK_COLI gadget: a CommandCollision whose callback sends a command to the character info
  * of the BK_TANK gadget's controller. File name inferred from the gadget's name. Definitions are
- * in reverse address order (deferred inlining emits functions last-defined first).
- *
- * NonMatching: the eight functions match; the order of the unit's .data does not (see
- * configure.py). */
+ * in reverse address order (deferred inlining emits functions last-defined first). */
 /* The RTTI data of TNumEdit.h comes before that of CharaColliBaseCharInfo.h at the start of the
  * unit's .data, .sdata and .rodata, so TNumEdit.h is included before CharaColliBaseCharInfo.h.
  * Matching workaround: the headers' stand-in inline functions (see TNumEdit.h) emit that RTTI
@@ -61,21 +58,27 @@ static const char *fn_803212B4(UnkParamCursor_800CBC20 *cursor) {
     return 0;
 }
 
-extern "C" void fn_803212B0(void) {}
+/* Descriptor hooks (names inferred): Initialize and Finalize are empty; Create spawns a
+ * CommandCollision under task root 11 and installs OnCollision. */
+namespace BKTankColi {
 
-extern "C" void fn_803212AC(void) {}
+void Initialize() {}
 
-/* The callback of the gadget's CommandCollision (name of the function unknown). When a player or
- * the BK_TANK gadget (ID_BK_TANK) touches the collision, it looks up the first character info in
- * CharInfoTable with ID_BK_TANK_CONTROLLER (that of a BKTankController::Controller). When there is
- * such an entry and its character info still exists, it sends that one a command chosen by the
- * parameter "type": 0 a GadgetCommand::MoveStartCommand and 1 a GadgetCommand::MoveEndCommand with
- * the fifth parameter, 2 an AccelerateCommand with the vector (sixth parameter, 0, fifth parameter)
- * and 3 a SetPositionCommand with the vector (fifth parameter, sixth parameter, 0); other types
- * send nothing. Whether or not a command was sent, it then sets bit 0 of the CommandCollision's
- * flags, and the CommandCollision does not call it while that bit is set. Without such a touch it
- * does nothing. */
-static void fn_803210B8(CommandCollision::Args &args) {
+void Finalize() {}
+
+} // namespace BKTankColi
+
+/* The callback of the gadget's CommandCollision (name inferred). When a player or the BK_TANK
+ * gadget (ID_BK_TANK) touches the collision, it looks up the first character info in CharInfoTable
+ * with ID_BK_TANK_CONTROLLER (that of a BKTankController::Controller). When there is such an entry
+ * and its character info still exists, it sends that one a command chosen by the parameter "type":
+ * 0 a GadgetCommand::MoveStartCommand and 1 a GadgetCommand::MoveEndCommand with the fifth
+ * parameter, 2 an AccelerateCommand with the vector (sixth parameter, 0, fifth parameter) and 3 a
+ * SetPositionCommand with the vector (fifth parameter, sixth parameter, 0); other types send
+ * nothing. Whether or not a command was sent, it then sets bit 0 of the CommandCollision's flags,
+ * and the CommandCollision does not call it while that bit is set. Without such a touch it does
+ * nothing. */
+static void OnCollision(CommandCollision::Args &args) {
     ColliDetectArgs *detectArgs = args.m_detectArgs;
     CommandCollision::Params *params = args.m_params;
     UnkBitFlags_80014E04 *flags = args.m_flags;
@@ -128,15 +131,17 @@ static void fn_803210B8(CommandCollision::Args &args) {
     }
 }
 
-/* The descriptor's create function: creates a CommandCollision under task root 11 and installs
- * the callback above. */
-extern "C" void fn_80320EE4(SetAdapter *owner) {
+namespace BKTankColi {
+
+void Create(SetAdapter *owner) {
     Task *parent = TaskManager::Instance()->GetTaskRoot(11);
     CommandCollision::CommandCollision *collision =
         new CommandCollision::CommandCollision(parent, owner, 7);
 
-    collision->m_callback = boost::bind(fn_803210B8, _1);
+    collision->m_callback = boost::bind(OnCollision, _1);
 }
+
+} // namespace BKTankColi
 
 static GadgetParamInfo s_paramInfo[] = {
     {4, "X", 0, 0, 0, 40.0f, 1.0f, 10000.0f, fn_800CBC20, 0},
@@ -148,6 +153,16 @@ static GadgetParamInfo s_paramInfo[] = {
     {0},
 };
 
-GadgetTypeInfo lbl_8055C7A0 = {
-    "BK_TANK_COLI", fn_803212B0, fn_803212AC, fn_80320EE4, 0, 0x800, 0x899, 1, 0, 10, s_paramInfo,
+GadgetTypeInfo g_bkTankColiGadgetTypeInfo = {
+    "BK_TANK_COLI",
+    BKTankColi::Initialize,
+    BKTankColi::Finalize,
+    BKTankColi::Create,
+    0,
+    0x800,
+    0x899,
+    1,
+    0,
+    10,
+    s_paramInfo,
 };
