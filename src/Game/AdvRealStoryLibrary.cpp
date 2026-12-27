@@ -860,9 +860,6 @@ void Phase::phaseImpl::UpdatePageDisplay() {
     left = m_tours.GetTour(s_sceneNames[4])->fn_8003CBEC()->GetNode("arrow_left");
     right = m_tours.GetTour(s_sceneNames[4])->fn_8003CBEC()->GetNode("arrow_right");
     if (left != NULL && right != NULL) {
-        /* Matching workaround: the page count read once into a local gives the original's
-         * register use in the last comparison (USA 0x802BA624); reading m_pageCount twice
-         * swaps its operands. Revisit if another form gives the same code. */
         int pageCount = m_pageCount;
         if (pageCount == 1) {
             for (int corner = 0; corner < 4; corner++) {

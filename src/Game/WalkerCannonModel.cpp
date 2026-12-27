@@ -167,12 +167,7 @@ static Vector3 FindAimDirection(Matrix34 *matrix) {
     return forward;
 }
 
-/* Motion callback of the recoiling bones (0x6E and 0x78; name inferred).
- *
- * Matching workaround: the two speeds are plain float locals. The original loads the frame time
- * before the speed constant in both branches (USA (GUPE8P) 0x80348434 and 0x80348468); the
- * product written with the literal in either order, as a const local or as a file-scope constant
- * loads the constant first. Revisit if another form gives the same load order. */
+/* Motion callback of the recoiling bones (0x6E and 0x78; name inferred). */
 static void RecoilNodeCallback(_stMtnCallbackParam *data) {
     WalkerCannonModel::Impl::BarrelRecoil *recoil =
         static_cast<WalkerCannonModel::Impl::BarrelRecoil *>(data->argument);

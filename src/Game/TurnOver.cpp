@@ -280,10 +280,6 @@ void TurnOverTask::UpdatePositions() {
     start.y += 1.0f;
     end.y += 1.0f;
 
-    /* Matching workaround: the segment is a named local, so its construction (USA (GUPE8P)
-     * 0x8012634C) comes before the load of m_lineTarget (0x80126350), as in the original; passed
-     * as a temporary, the line target is read first and 10 words differ. Revisit if another form
-     * gives the original's order. */
     Line segment(start, end);
 
     fn_801E2C9C(m_lineTarget.get(), segment);
