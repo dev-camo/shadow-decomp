@@ -59,7 +59,7 @@ SetBaseDoor::SetBaseDoor(Task *parent, SetAdapter *owner) : Gadget(parent, owner
 SetBaseDoor::~SetBaseDoor() {}
 
 void SetBaseDoor::UpdateBody(float dt) {
-    m_flags.Reset(0);
+    m_flags.Reset(FLAG_TOUCHED);
     if (m_charCollision.get() != 0) {
         m_charCollision->Update(dt);
     }
@@ -72,17 +72,17 @@ void SetBaseDoor::UpdateBody(float dt) {
     if (m_particleCtrl.get() != 0) {
         m_particleCtrl->Update(dt);
     }
-    if (m_flags.Test(1)) {
+    if (m_flags.Test(FLAG_MOVING)) {
         AudioManager::Instance()->Play(0x7849, &m_charInfo->m_position, this,
                                        SE_OPTION_POSITION | SE_OPTION_RENEW, 0, 2);
     }
 
     switch (m_state) {
-    case 0:
+    case STATE_START:
         if (m_params.type == 1) {
-            m_state = 1;
+            m_state = STATE_LOCKED;
         } else {
-            m_state = 2;
+            m_state = STATE_CLOSED;
         }
 
         if (m_model.get() != 0) {
@@ -106,9 +106,9 @@ void SetBaseDoor::UpdateBody(float dt) {
         }
         break;
 
-    case 1:
+    case STATE_LOCKED:
         if (SwitchManager::Instance()->GetState(m_comId) == 1) {
-            m_state = 5;
+            m_state = STATE_UNLOCKED;
             ShowModels(1);
             if (m_motionModel.get() != 0) {
                 m_motionModel->RequestMotion(m_modelIndex + MOTION_MODEL_OFFSET, 1);
@@ -123,8 +123,8 @@ void SetBaseDoor::UpdateBody(float dt) {
         }
         break;
 
-    case 2:
-        if (m_flags.Test(0)) {
+    case STATE_CLOSED:
+        if (m_flags.Test(FLAG_TOUCHED)) {
             ShowModels(1);
             if (m_motionModel.get() != 0) {
                 m_motionModel->RequestMotion(m_modelIndex + MOTION_MODEL_OFFSET, 1);
@@ -135,32 +135,32 @@ void SetBaseDoor::UpdateBody(float dt) {
             if (m_particleCtrl.get() != 0) {
                 m_particleCtrl->Hide();
             }
-            m_state = 3;
-            m_flags.Set(1);
+            m_state = STATE_OPENING;
+            m_flags.Set(FLAG_MOVING);
         }
         break;
 
-    case 3:
+    case STATE_OPENING:
         if (m_motionModel->IsMotionEnd(m_modelIndex + MOTION_MODEL_OFFSET)) {
-            m_state = 4;
-            m_flags.Reset(1);
+            m_state = STATE_OPEN;
+            m_flags.Reset(FLAG_MOVING);
             AudioManager::Instance()->Play(0x7847, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
         }
         break;
 
-    case 4:
-        if (!m_flags.Test(0)) {
+    case STATE_OPEN:
+        if (!m_flags.Test(FLAG_TOUCHED)) {
             if (m_motionModel.get() != 0) {
                 m_motionModel->RequestMotion(m_modelIndex + MOTION_MODEL_OFFSET, 2);
             }
-            m_state = 6;
-            m_flags.Set(1);
+            m_state = STATE_CLOSING;
+            m_flags.Set(FLAG_MOVING);
         }
         break;
 
-    case 6:
+    case STATE_CLOSING:
         if (m_motionModel->IsMotionEnd(m_modelIndex + MOTION_MODEL_OFFSET)) {
-            m_state = 2;
+            m_state = STATE_CLOSED;
             ShowModels(0);
 
             boost::weak_ptr<_stMtnPlayWork> motion = m_model->GetMotionPlayWork(m_modelIndex);
@@ -173,7 +173,7 @@ void SetBaseDoor::UpdateBody(float dt) {
             if (m_particleCtrl.get() != 0) {
                 m_particleCtrl->Show();
             }
-            m_flags.Reset(1);
+            m_flags.Reset(FLAG_MOVING);
             AudioManager::Instance()->Play(0x7847, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
         }
         break;
@@ -214,7 +214,7 @@ void SetBaseDoor::ReadOwner(SetAdapter *owner) {
     owner->GetRotation(&m_charInfo->m_rotation);
     owner->GetParams(&m_params, sizeof(m_params));
     owner->GetComId(&m_comId);
-    m_state = 0;
+    m_state = STATE_START;
     m_flags.Clear();
 }
 
@@ -232,7 +232,7 @@ void SetBaseDoor::UpdateModelMatrix() {
 
 void SetBaseDoor::OnCollision(ColliDetectArgs &args) {
     if (IsTouchedByPlayer(args)) {
-        m_flags.Set(0);
+        m_flags.Set(FLAG_TOUCHED);
     }
 }
 

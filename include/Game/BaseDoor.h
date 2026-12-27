@@ -17,48 +17,72 @@ struct _stMtnPlayWork;
 namespace Door {
 
 /* Door::SetBaseDoor (class name from RTTI; the gadget's descriptor is "BASE DOOR"): a door made of
- * two models from BASEDOOR.BIN, the entry its "model" parameter selects (m_model) and the entry
- * 1000 above it (m_motionModel), which plays the opening and closing motions. Only one of them is
- * shown at a time (ShowModels). Its parameters have the names, order and layout of the DOOR
- * gadget's, so it uses SetDoorParams. A key door (type 1) waits until the switch of its com id is
- * on (SwitchManager) and then opens for good; a normal door starts opening in an update in which a
- * player is in its box probe (see OnCollision; bit 0 of m_flags), and once it is open, it starts
- * closing in the first update without one. Member names, method names and the method signatures
- * (argument and return types, const qualifiers) are inferred from the code, except OnCollision's
- * type, which the RTTI of its boost::bind callback gives. */
+ * two models from BASEDOOR.BIN, the entry its "model" parameter selects (m_model; its name in the
+ * file ends in "_negative" or "_close") and the entry 1000 above it (m_motionModel; "_active" or
+ * "_open"), which plays the opening and closing motions. Only one of them is shown at a time
+ * (ShowModels). Its parameters have the names, order and layout of the DOOR gadget's, so it uses
+ * SetDoorParams. A key door (type 1) waits until the switch of its com id is on (SwitchManager) and
+ * then opens for good; a normal door starts opening in an update in which a player is in its box
+ * probe (see OnCollision; FLAG_TOUCHED in m_flags), and once it is open, it starts closing in the
+ * first update without one. Member names, method names and the method signatures (argument and
+ * return types, const qualifiers) are inferred from the code, except OnCollision's type, which the
+ * RTTI of its boost::bind callback gives. */
 class SetBaseDoor : public Gadget {
   public:
+    /* State values (names inferred from UpdateBody and ReadOwner). */
+    enum State {
+        STATE_START = 0,
+        STATE_LOCKED = 1,
+        STATE_CLOSED = 2,
+        STATE_OPENING = 3,
+        STATE_OPEN = 4,
+        /* A key door whose switch is on: it plays the opening motion and stays open. */
+        STATE_UNLOCKED = 5,
+        STATE_CLOSING = 6
+    };
+
+    /* Bit indices in m_flags (names inferred from UpdateBody and OnCollision). */
+    enum Flag {
+        /* Set by OnCollision, cleared at the start of each UpdateBody. */
+        FLAG_TOUCHED = 0,
+        /* Set in STATE_OPENING and STATE_CLOSING, where the door plays the sound 0x7849. A key door
+         * opens without it. */
+        FLAG_MOVING = 1
+    };
+
     /* Reads the owner's parameters (SetAdapter::GetParams copies them only when the owner's block
      * is 0x20 bytes), creates the character info, loads the models and shows m_model, creates the
      * box probe and wraps it in m_charCollision, whose collision callback is OnCollision, and then
      * reads the owner and places the models. */
     SetBaseDoor(Task *parent, SetAdapter *owner);
     virtual ~SetBaseDoor();
-    /* Clears bit 0 of m_flags and passes dt to the updates of m_charCollision (which runs
-     * OnCollision for the probe's hits and so may set the bit again), of the two models and of
-     * m_particleCtrl, whichever are not null. While bit 1 of m_flags is set it plays the sound
-     * 0x7849 at the character info. Then, by m_state (each step only when its condition holds):
-     * - 0: enters 1 for a key door and 2 otherwise; when m_model is not null, creates
-     *   m_particleCtrl (CreateGadgetParticleCtrl, which returns an empty pointer when its
-     *   allocation fails) and walks the model's parts with GadgetModelInfo::ForAllParts, passing
-     *   AddPartToParticleCtrl a weak pointer to m_particleCtrl (empty when m_particleCtrl is):
-     *   AddPartToParticleCtrl adds each part's clump to it when it exists. Then passes -1 to
+    /* Clears FLAG_TOUCHED and passes dt to the updates of m_charCollision (which runs OnCollision
+     * for the probe's hits and so may set the bit again), of the two models and of m_particleCtrl,
+     * whichever are not null. While FLAG_MOVING is set it plays the sound 0x7849 at the character
+     * info. Then, by m_state (each step only when its condition holds):
+     * - STATE_START: enters STATE_LOCKED for a key door and STATE_CLOSED otherwise; when m_model is
+     *   not null, creates m_particleCtrl (CreateGadgetParticleCtrl, which returns an empty pointer
+     *   when its allocation fails) and walks the model's parts with GadgetModelInfo::ForAllParts,
+     *   passing AddPartToParticleCtrl a weak pointer to m_particleCtrl (empty when m_particleCtrl
+     *   is): AddPartToParticleCtrl adds each part's clump to it when it exists. Then passes -1 to
      *   m_particleCtrl's PlayRefExternal when it exists; when m_motionModel is not null, does the
      *   same with m_motionParticleCtrl (without the PlayRefExternal call).
-     * - 1: when the switch of m_comId is on, enters 5 and shows m_motionModel, requests its motion
-     *   1, passes -1 to m_motionParticleCtrl's Play and calls m_particleCtrl's Hide (each only when
-     *   that object exists) and plays the sound 0x783C. State 5 has no step.
-     * - 2: when bit 0 of m_flags is set, shows m_motionModel, requests its motion 1, makes the same
-     *   two particle control calls as state 1, enters 3 and sets bit 1 of m_flags.
-     * - 3: when m_motionModel's motion has ended (GadgetModelInfo::IsMotionEnd), enters 4, clears
-     *   bit 1 of m_flags and plays the sound 0x7847.
-     * - 4: when bit 0 of m_flags is clear, requests m_motionModel's motion 2 (when the model
-     *   exists), enters 6 and sets bit 1 of m_flags.
-     * - 6: when m_motionModel's motion has ended, enters 2, shows m_model, sets the start frame of
-     *   m_model's motion to -1 when that motion is alive and locks, calls m_particleCtrl's Show
-     *   (when it exists), clears bit 1 of m_flags and plays the sound 0x7847.
-     * Last it places the models (UpdateModelMatrix). State 3 calls m_motionModel, and state 6 calls
-     * m_motionModel and m_model, without checking them. */
+     * - STATE_LOCKED: when the switch of m_comId is on, enters STATE_UNLOCKED and shows
+     *   m_motionModel, requests its motion 1, passes -1 to m_motionParticleCtrl's Play and calls
+     *   m_particleCtrl's Hide (each only when that object exists) and plays the sound 0x783C.
+     *   STATE_UNLOCKED has no step.
+     * - STATE_CLOSED: when FLAG_TOUCHED is set, shows m_motionModel, requests its motion 1, makes
+     *   the same two particle control calls as STATE_LOCKED, enters STATE_OPENING and sets
+     *   FLAG_MOVING.
+     * - STATE_OPENING: when m_motionModel's motion has ended (GadgetModelInfo::IsMotionEnd), enters
+     *   STATE_OPEN, clears FLAG_MOVING and plays the sound 0x7847.
+     * - STATE_OPEN: when FLAG_TOUCHED is clear, requests m_motionModel's motion 2 (when the model
+     *   exists), enters STATE_CLOSING and sets FLAG_MOVING.
+     * - STATE_CLOSING: when m_motionModel's motion has ended, enters STATE_CLOSED, shows m_model,
+     *   sets the start frame of m_model's motion to -1 when that motion is alive and locks, calls
+     *   m_particleCtrl's Show (when it exists), clears FLAG_MOVING and plays the sound 0x7847.
+     * Last it places the models (UpdateModelMatrix). STATE_OPENING calls m_motionModel, and
+     * STATE_CLOSING calls m_motionModel and m_model, without checking them. */
     virtual void UpdateBody(float dt);
     /* Reads the owner and places the models. When the "model" parameter then differs from
      * m_modelIndex, takes it as m_modelIndex, releases m_particleCtrl and the models, loads the new
@@ -91,15 +115,14 @@ class SetBaseDoor : public Gadget {
      * EnableMotionYMove is called again after m_motionModel is loaded. The models are used without
      * null checks. */
     void LoadModels(int index);
-    /* The collision callback of the box probe: sets bit 0 of m_flags when a player is in the
-     * box. */
+    /* The collision callback of the box probe: sets FLAG_TOUCHED when a player is in the box. */
     void OnCollision(ColliDetectArgs &args);
     /* When both models exist, places them at the character info, turned about the y axis by the
      * character info's rotation. The name, and the method not being const, are inferred: the
      * bytes do not show whether the original was const. */
     void UpdateModelMatrix();
     /* Copies the owner's position, rotation, parameters (only when the owner's block is 0x20
-     * bytes) and com id into the gadget, returns to state 0 and clears m_flags. */
+     * bytes) and com id into the gadget, returns to STATE_START and clears m_flags. */
     void ReadOwner(SetAdapter *owner);
 
     static const char *s_name;
@@ -113,15 +136,11 @@ class SetBaseDoor : public Gadget {
     /* 0x58 */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl>
         m_motionParticleCtrl; /* m_motionModel's effects */
     /* 0x60 */ SetDoorParams m_params;
-    /* 0 after reading the owner, 1 locked, 2 closed, 3 opening, 4 open, 6 closing, 5 unlocked
-     * (the key door has opened and stays open; inferred). */
-    /* 0x80 */ s32 m_state;
+    /* 0x80 */ State m_state;
     /* 0x84 */ s32 m_modelIndex; /* the entry of m_model; m_motionModel uses m_modelIndex + 1000 */
     /* 0x88 */ s32 m_comId;      /* the owner's com id (SetAdapter::GetComId) */
     /* 0x8C */ boost::weak_ptr<_stMtnPlayWork> m_motion; /* m_motionModel's motion control */
-    /* Bit 0: set by OnCollision, cleared at the start of each UpdateBody; bit 1: set while the
-     * door opens or closes (the moving sound plays). ReadOwner clears both. */
-    /* 0x94 */ BitSet32 m_flags;
+    /* 0x94 */ BitSet32 m_flags;                         /* Flag bits */
 };
 CHECK_SIZEOF(SetBaseDoor, 0x98);
 

@@ -31,6 +31,11 @@ CHECK_SIZEOF(FootingRollParams, 0x28);
  * or to and fro within "RotMax" (RotType 1) (behaviour inferred). */
 class FootingRoll : public Gadget {
   public:
+    /* The names of the three enumerations are inferred from UpdateBody. */
+    enum State { STATE_WAITING = 0, STATE_ACTIVE = 1 };
+    enum MovePhase { MOVE_PHASE_MOVING = 0, MOVE_PHASE_PAUSED = 1 };
+    enum Direction { DIRECTION_FORWARD = 0, DIRECTION_BACK = 1 };
+
     FootingRoll(Task *parent, SetAdapter *owner);
     virtual ~FootingRoll();
     virtual void UpdateBody(float dt);
@@ -60,14 +65,12 @@ class FootingRoll : public Gadget {
     /* 0x30 */ FootingRollParams m_params;
     /* 0x58 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
     /* 0x60 */ boost::shared_ptr<GadgetModelInfo> m_model;
-    /* 0 waits for the com id's state to become 1, 1 moves and turns (inferred). */
-    /* 0x68 */ s32 m_state;
-    /* 0 moves towards the other end, 1 pauses there for "MovePauseSec" (inferred). */
-    /* 0x6C */ s32 m_movePhase;
+    /* 0x68 */ State m_state;
+    /* 0x6C */ MovePhase m_movePhase;
     /* 0x70 */ float m_moveTimer;
-    /* 0x74 */ s32 m_moveBack; /* nonzero while moving back to the owner's position (inferred) */
-    /* 0x78 */ s32 m_turnBack; /* nonzero while turning back (RotType 1; inferred) */
-    /* 0x7C */ float m_angle;  /* radians about the axis "RotAxis" */
+    /* 0x74 */ Direction m_moveDirection;
+    /* 0x78 */ Direction m_turnDirection; /* used when RotType is 1 (RT) */
+    /* 0x7C */ float m_angle;             /* radians about the axis "RotAxis" */
     /* 0x80 */ u8 m_comId;
 };
 CHECK_SIZEOF(FootingRoll, 0x88);

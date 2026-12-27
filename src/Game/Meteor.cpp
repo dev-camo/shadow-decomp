@@ -54,7 +54,7 @@ static const float lbl_805EFD5C = MetersToUnits(10.0f);
 
 const char *Meteor::s_name = "Meteor";
 
-Meteor::Meteor(Task *parent, SetAdapter *owner) : Gadget(parent, owner), m_state(0) {
+Meteor::Meteor(Task *parent, SetAdapter *owner) : Gadget(parent, owner), m_state(STATE_WAITING) {
     m_name = s_name;
     m_charInfo = CreateGadgetCharInfo(CharInfo::ID_METEOR, CharInfo::CATEGORY_GADGET);
     ReadOwner(owner);
@@ -118,24 +118,24 @@ GadgetTypeInfo g_meteorGadgetTypeInfo = {
 
 void Meteor::UpdateBody(float dt) {
     switch (m_state) {
-    case 0: {
+    case STATE_WAITING: {
         boost::shared_ptr<CharInfo> nearest(
             PlayerManager::Instance()->GetNearestPlayer(&m_charInfo->m_position).lock());
         if (nearest.get() != 0) {
             Vector3 offset = nearest->m_position - m_charInfo->m_position;
             if (offset.Length() < m_params.range) {
-                m_state = 1;
+                m_state = STATE_MOVING;
             }
         }
         break;
     }
-    case 1: {
+    case STATE_MOVING: {
         m_charInfo->m_velocity = m_direction * (m_params.moveSpeed * dt);
         m_charInfo->m_position += m_charInfo->m_velocity;
 
         m_timer -= dt;
         if (m_timer < 0.0f) {
-            m_state = 2;
+            m_state = STATE_BREAKING;
         } else if (m_timer < 1.0f) {
             float t = 1.0f - m_timer;
             float red;
@@ -157,7 +157,7 @@ void Meteor::UpdateBody(float dt) {
         }
         break;
     }
-    case 2: {
+    case STATE_BREAKING: {
         m_model->DisableCollisionSetting(0);
         if (m_particleCtrl.get() != 0) {
             m_particleCtrl->Stop();
@@ -253,7 +253,7 @@ void Meteor::ReadOwner(SetAdapter *owner) {
     m_direction = RotateX(m_direction, m_params.directionX);
     m_direction = RotateY(m_direction, m_params.directionY);
 
-    m_state = 0;
+    m_state = STATE_WAITING;
     m_health = 1.0f;
 }
 
@@ -279,7 +279,7 @@ void Meteor::OnHitAfter(AttackCallbackParam &param) {}
 
 void Meteor::OnDamage(AttackCallbackParam &param) {
     param.m_result = ATTACK_RESULT_DAMAGED;
-    if (m_state != 2) {
+    if (m_state != STATE_BREAKING) {
         m_health -= param.m_damage;
         if (m_health < 0.0f || IsNearZero(m_health)) {
             param.m_result = ATTACK_RESULT_DESTROYED;
@@ -288,7 +288,7 @@ void Meteor::OnDamage(AttackCallbackParam &param) {
             if (attacker.get() != 0) {
                 AddScore(attacker, SCORE_ARK_METEOR);
             }
-            m_state = 2;
+            m_state = STATE_BREAKING;
         }
     }
 }

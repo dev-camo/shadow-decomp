@@ -80,7 +80,7 @@ SetWatchCamera::SetWatchCamera(Task *parent, SetAdapter *owner) : Gadget(parent,
     m_sight->Hide();
 
     m_motion = m_model->GetMotionPlayWork(0);
-    m_flags.Set(4);
+    m_flags.Set(FLAG_PLAY_MOTION_SOUND);
     UpdateModelMatrix();
 }
 
@@ -89,7 +89,7 @@ SetWatchCamera::~SetWatchCamera() {
 }
 
 void SetWatchCamera::UpdateBody(float dt) {
-    m_flags.Reset(1);
+    m_flags.Reset(FLAG_TOUCHED);
     if (m_model.get() != 0) {
         m_model->Update(dt);
     }
@@ -100,7 +100,7 @@ void SetWatchCamera::UpdateBody(float dt) {
         m_monitor->Update(dt);
     }
 
-    if (m_flags.Test(0)) {
+    if (m_flags.Test(FLAG_SHOOTING)) {
         m_shotTimer -= dt;
         if (m_shotTimer <= 0.0f) {
             m_shotTimer = Shoot();
@@ -112,32 +112,32 @@ void SetWatchCamera::UpdateBody(float dt) {
     }
 
     /* Stops the camera in the first update in which OnCollision, called from m_charCollision's
-     * Update above, has not set bit 1, but only while bit 2 is set (ReadOwner clears it without
-     * stopping the camera). */
-    if (!m_flags.Test(1) && m_flags.Test(2)) {
+     * Update above, has not set FLAG_TOUCHED, but only while FLAG_CAMERA_ACTIVE is set (ReadOwner
+     * clears it without stopping the camera). */
+    if (!m_flags.Test(FLAG_TOUCHED) && m_flags.Test(FLAG_CAMERA_ACTIVE)) {
         StopCamera();
         if (m_model.get() != 0) {
             m_model->Show();
         }
-        m_state = 1;
-        m_flags.Reset(0);
-        m_flags.Reset(2);
+        m_state = STATE_INACTIVE;
+        m_flags.Reset(FLAG_SHOOTING);
+        m_flags.Reset(FLAG_CAMERA_ACTIVE);
     }
 
     switch (m_state) {
-    case 0:
-        m_state = 1;
-        m_sightState = 0;
+    case STATE_START:
+        m_state = STATE_INACTIVE;
+        m_sightState = SIGHT_STATE_PICK_GOAL;
         if (m_sight.get() != 0) {
             m_sight->SetSearchEffect();
         }
         break;
-    case 1:
+    case STATE_INACTIVE:
         break;
-    case 2:
+    case STATE_SEARCHING:
         if (CanSeeTarget()) {
             m_timer = 2.0f;
-            m_state = 3;
+            m_state = STATE_TRACKING;
             m_sightSpeed = 0.0f;
             if (m_sight.get() != 0) {
                 m_sight->SetFoundEffect();
@@ -145,10 +145,10 @@ void SetWatchCamera::UpdateBody(float dt) {
         }
         WanderSight();
         break;
-    case 3:
+    case STATE_TRACKING:
         if (!CanSeeTarget()) {
-            m_state = 2;
-            m_sightState = 0;
+            m_state = STATE_SEARCHING;
+            m_sightState = SIGHT_STATE_PICK_GOAL;
             if (m_sight.get() != 0) {
                 m_sight->SetSearchEffect();
             }
@@ -156,30 +156,30 @@ void SetWatchCamera::UpdateBody(float dt) {
             m_timer -= dt;
             if (m_timer <= 0.0f) {
                 m_timer = 1.0f;
-                m_state = 4;
-                m_flags.Set(0);
+                m_state = STATE_SHOOTING;
+                m_flags.Set(FLAG_SHOOTING);
             }
         }
         MoveSightToTarget();
         break;
-    case 4:
+    case STATE_SHOOTING:
         m_timer -= dt;
         if (m_timer <= 0.0f) {
-            m_state = 2;
-            m_sightState = 0;
-            m_flags.Reset(0);
+            m_state = STATE_SEARCHING;
+            m_sightState = SIGHT_STATE_PICK_GOAL;
+            m_flags.Reset(FLAG_SHOOTING);
             if (m_sight.get() != 0) {
                 m_sight->SetSearchEffect();
             }
         }
         break;
-    case 5:
+    case STATE_UNUSED_5:
         break;
     }
 
     UpdateModelMatrix();
 
-    if (m_flags.Test(4)) {
+    if (m_flags.Test(FLAG_PLAY_MOTION_SOUND)) {
         if (boost::shared_ptr<_stMtnPlayWork> motion = m_motion.lock()) {
             /* stMtnGetEventData copies the event's data here; its first word is a sound id. The
              * size of the buffer (8 bytes) is inferred from the stack frame. */
@@ -217,12 +217,12 @@ void SetWatchCamera::ReadOwner(SetAdapter *owner) {
     owner->GetPosition(&m_charInfo->m_position);
     owner->GetRotation(&m_charInfo->m_rotation);
     owner->GetParams(&m_params, sizeof(m_params));
-    m_state = 0;
+    m_state = STATE_START;
     m_timer = 0.0f;
     m_shotTimer = 0.0f;
     m_flags.Clear();
     m_sightSpeed = 0.0f;
-    m_sightState = 0;
+    m_sightState = SIGHT_STATE_PICK_GOAL;
     m_sightVelocity.Clear();
 }
 
@@ -255,16 +255,16 @@ void SetWatchCamera::UpdateProbe() {
 
 void SetWatchCamera::OnCollision(ColliDetectArgs &args) {
     if (IsTouchedByPlayer(args)) {
-        if (!m_flags.Test(2)) {
+        if (!m_flags.Test(FLAG_CAMERA_ACTIVE)) {
             StartCamera();
             if (m_model.get() != 0) {
                 m_model->Hide();
             }
-            m_state = 2;
-            m_flags.Reset(0);
-            m_flags.Set(2);
+            m_state = STATE_SEARCHING;
+            m_flags.Reset(FLAG_SHOOTING);
+            m_flags.Set(FLAG_CAMERA_ACTIVE);
         }
-        m_flags.Set(1);
+        m_flags.Set(FLAG_TOUCHED);
     }
 }
 
@@ -347,7 +347,7 @@ float SetWatchCamera::Shoot() {
 
 void SetWatchCamera::WanderSight() {
     switch (m_sightState) {
-    case 0: {
+    case SIGHT_STATE_PICK_GOAL: {
         boost::weak_ptr<CharInfo> center = PlayerManager::Instance()->GetPlayerByUser(0);
         /* Uninitialised when there is no such character info (original behaviour). */
         Vector3 centerPosition;
@@ -375,14 +375,14 @@ void SetWatchCamera::WanderSight() {
         m_sightVelocity = m_sightGoal - m_sightPosition;
         m_sightVelocity = m_sightVelocity.Normalized();
         m_sightVelocity *= 0.8f;
-        m_sightState = 1;
+        m_sightState = SIGHT_STATE_MOVE_TO_GOAL;
         break;
     }
-    case 1: {
+    case SIGHT_STATE_MOVE_TO_GOAL: {
         m_sightPosition += m_sightVelocity;
         const Vector3 &difference = m_sightPosition - m_sightGoal;
         if (difference.Length() <= 5.0f) {
-            m_sightState = 0;
+            m_sightState = SIGHT_STATE_PICK_GOAL;
         }
         break;
     }
@@ -472,26 +472,26 @@ void Sight::Hide() {
     if (boost::shared_ptr<EffectElement> effect = m_effect.lock()) {
         effect->SetFlags(Effect::System::ELEMENT_HIDDEN);
     }
-    m_flags.Set(3);
+    m_flags.Set(FLAG_HIDDEN);
 }
 
 void Sight::Show() {
     if (boost::shared_ptr<EffectElement> effect = m_effect.lock()) {
         effect->ClearFlags(Effect::System::ELEMENT_HIDDEN);
     }
-    m_flags.Reset(3);
+    m_flags.Reset(FLAG_HIDDEN);
 }
 
 void Sight::SetFoundEffect() {
     SetEffect(0x6F);
-    if (m_flags.Test(3)) {
+    if (m_flags.Test(FLAG_HIDDEN)) {
         Hide();
     }
 }
 
 void Sight::SetSearchEffect() {
     SetEffect(0x6A);
-    if (m_flags.Test(3)) {
+    if (m_flags.Test(FLAG_HIDDEN)) {
         Hide();
     }
 }
