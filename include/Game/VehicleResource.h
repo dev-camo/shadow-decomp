@@ -55,9 +55,10 @@ void fn_801C05CC(void);
  * table) and, when that returns true, passes the character info's ReceiveCommand a new UseCommand
  * naming the vehicle (its GetSelf weak pointer) as the user. The command and the weak pointers for
  * it are constructed only when the allocation succeeds; otherwise a null command is passed. The
- * callers at 0x801AE8C4, 0x801B1CB8 and 0x802CBCB8 (USA (GUPE8P)) pass the probe that fn_801B4D84
- * returns and their own object as the vehicle; the one at 0x801BEA30 passes the probe of
- * TVehicleBase's fn_801B6380 and its pointer at 0x264 as the vehicle. */
+ * callers at 0x801AE8C4, 0x801B1CB8 and 0x802CBCB8 (USA (GUPE8P)) pass the collision object of
+ * their attack (Vehicle::Attack::GetCollision) and their own object as the vehicle; the one at
+ * 0x801BEA30 passes the probe of TVehicleBase's fn_801B6380 and its pointer at 0x264 as the
+ * vehicle. */
 void fn_801C067C(Vehicle::TVehicleBase *vehicle,
                  boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> probe);
 /* Allocates an attack object, constructed only when the allocation succeeds, and returns it in a

@@ -1,10 +1,9 @@
 /* The AirSaucer vehicle (class described in Game/AirSaucer.h). File name inferred from the class.
- * Definitions are in reverse address order (deferred inlining emits functions last-defined
- * first).
+ * Definitions are in reverse address order (deferred inlining emits functions last-defined first).
  *
- * The callbacks it hands to the attack object, to its attack part and to the CharaColliMove task
- * are boost::function objects built with boost::bind(&AirSaucer::method, this, _1); their
- * manager, invoker and copy functions come from the boost headers. */
+ * The callbacks it hands to the attack object, to m_vehicleAttack and to the CharaColliMove task
+ * are boost::function objects built with boost::bind(&AirSaucer::method, this, _1); their manager,
+ * invoker and copy functions come from the boost headers. */
 #include <cmath>
 #include <cstdio>
 #include "Game/AirSaucer.h"
@@ -82,7 +81,7 @@ static Vector3 TurnToward(const Vector3 &from, const Vector3 &to, float maxAngle
 namespace Vehicle {
 
 AirSaucer::AirSaucer(int kind) : TVehicleBase(kind), m_model(0) {
-    m_vehicleAttack.fn_801B4DD0(this);
+    m_vehicleAttack.SetVehicle(this);
     m_velocity.Clear();
     m_baseRotation.Clear();
     m_bodyTilt.SetIdentity();
@@ -388,7 +387,7 @@ void AirSaucer::Update(float dt) {
         fn_801B6944();
     }
 
-    fn_801C067C(this, m_vehicleAttack.fn_801B4D84());
+    fn_801C067C(this, m_vehicleAttack.GetCollision());
 
     if (!m_moveFlags.Test(FLAG_GRINDING) && m_charaColli->IsJustLanded() &&
         !fn_801B67C4().expired()) {
@@ -432,12 +431,12 @@ bool AirSaucer::fn_801B6214() {
 
 void AirSaucer::fn_801B6210() {
     m_model->fn_80063154();
-    m_vehicleAttack.fn_801B4C4C();
+    m_vehicleAttack.DisableCollision();
 }
 
 void AirSaucer::fn_801B620C() {
     m_model->fn_80063130();
-    m_vehicleAttack.fn_801B4CA0();
+    m_vehicleAttack.EnableCollision();
 }
 
 void AirSaucer::SetMaterialParam(const MaterialParam *parameters) {
@@ -451,8 +450,8 @@ void AirSaucer::CreateIdleProbes() {
 
     fn_801B641C(collision);
     fn_801B64B8(resources->GetData(RESOURCE_VEHICLE, 0x52));
-    m_vehicleAttack.fn_801B4CF4();
-    m_vehicleAttack.fn_801B4D60();
+    m_vehicleAttack.ClearDamageCallback();
+    m_vehicleAttack.ReleaseCollision();
 }
 
 void AirSaucer::CreateMountedProbe() {
@@ -462,8 +461,8 @@ void AirSaucer::CreateMountedProbe() {
 
     fn_801B6470(probe);
     fn_801B63D4(boost::shared_ptr<CharaColliBase>());
-    m_vehicleAttack.fn_801B4DAC(probe);
-    m_vehicleAttack.fn_801B4D18(boost::bind(&AirSaucer::OnDamage, this, _1));
+    m_vehicleAttack.SetCollision(probe);
+    m_vehicleAttack.SetDamageCallback(boost::bind(&AirSaucer::OnDamage, this, _1));
 }
 
 void AirSaucer::MoveWithCollision(float dt) {

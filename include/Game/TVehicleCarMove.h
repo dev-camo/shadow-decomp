@@ -13,7 +13,6 @@ class CollisionEffect;
 struct RpClump;
 struct RwFrame;
 struct UnkSphere_80021C04;
-class UnkVehicleAttack_801B4EBC;
 
 namespace SonicteamUSA {
 namespace System {
@@ -26,6 +25,7 @@ class CharaColliBase;
 
 namespace Vehicle {
 
+class Attack;
 class TVehicleCar;
 class TVehicleBase;
 class TVehicleCamera;
@@ -220,14 +220,14 @@ class TVehicleCarMove {
     void fn_801BAA4C();
     void fn_801BC284();
     void fn_801BF4E8();
-    /* Clears the attack's third callback and releases its probe. Matching workaround: an inferred
-     * inline member (name inferred), of which no copy is known. Three functions make the two calls
-     * one after the other (USA (GUPE8P) 0x801BA5DC, 0x801BC440 and 0x801BF500), and one of them,
-     * the short fn_801BF4E8, stays a call in the destructor (0x801BF59C), which the compiler does
-     * only to a function that contains a call that could be expanded as well. It is a member of
-     * this class and not of the attack's: the North American Xbox release loads the attack's
-     * pointer for each of the two calls (0x242DBE and 0x242DD1). Revisit when a release with a
-     * copy turns up. */
+    /* Clears the attack's damage callback and releases its collision object. Matching workaround:
+     * an inferred inline member (name inferred), of which no copy is known. Three functions make
+     * the two calls one after the other (USA (GUPE8P) 0x801BA5DC, 0x801BC440 and 0x801BF500), and
+     * one of them, the short fn_801BF4E8, stays a call in the destructor (0x801BF59C), which the
+     * compiler does only to a function that contains a call that could be expanded as well. It is a
+     * member of this class and not of the attack's: the North American Xbox release loads the
+     * attack's pointer for each of the two calls (0x242DBE and 0x242DD1). Revisit when a release
+     * with a copy turns up. */
     void StopAttack();
     /* Lower and raise the first body's tilt, the angle at 0x6C + 0xC (fn_801BDFA8 turns by its
      * negative about the x axis), by 0x78 of the car kind's record per unit of dt: down to 0 and up
@@ -273,8 +273,7 @@ class TVehicleCarMove {
     void fn_801BD800(float dt);
     void fn_801BDA84();
 
-    /* The attack callbacks fn_801BEE58 binds (0x801BB5F4 through fn_801B4D18, the other two
-     * through fn_801B4D3C). */
+    /* The callbacks that fn_801BEE58 passes to m_vehicleAttack. */
     void OnHitAfter(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     void OnHitBefore(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     void OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
@@ -294,7 +293,7 @@ class TVehicleCarMove {
     /* 0x270 */ boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> field_0x270;
     /* 0x278 */ boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> field_0x278;
     /* Owned: fn_801BF4E8 deletes it. */
-    /* 0x280 */ UnkVehicleAttack_801B4EBC *field_0x280;
+    /* 0x280 */ Attack *m_vehicleAttack;
     /* Vehicle::TVehicleCar::GetPosition returns these as its position and rotation. */
     /* 0x284 */ UnkCarMoveTransform_801B92D8 field_0x284;
     /* 0x29C */ int field_0x29C;

@@ -2,7 +2,7 @@
  * Game/BirdBase.h). File name inferred from the class. Definitions are in reverse address order
  * (deferred inlining emits functions last-defined first).
  *
- * The callbacks it hands to its attack object and its attack part are boost::function objects
+ * The callbacks it hands to its attack object and to m_vehicleAttack are boost::function objects
  * built with boost::bind(&BirdBase::method, this, _1); their manager, invoker and copy functions
  * come from the boost headers. */
 #include <cmath>
@@ -39,7 +39,7 @@ namespace BirdBase {
 BirdBase::BirdBase(int kind, const BirdBaseParams *params) : TVehicleBase(kind), m_params(params) {
     m_model = 0;
     m_camera = 0;
-    m_vehicleAttack.fn_801B4DD0(this);
+    m_vehicleAttack.SetVehicle(this);
     m_pathRotation.Clear();
     m_pathOffset.Clear();
     m_pathVelocity.Clear();
@@ -209,7 +209,7 @@ void BirdBase::Update(float dt) {
 
     m_model->SetTransform(&m_position, &m_rotation);
     m_model->Update(dt);
-    fn_801C067C(this, m_vehicleAttack.fn_801B4D84());
+    fn_801C067C(this, m_vehicleAttack.GetCollision());
     m_pathAccel.Clear();
     m_acceleration.Clear();
     m_steerInput.Clear();
@@ -229,14 +229,14 @@ void BirdBase::fn_801B62C4(const boost::weak_ptr<CharInfo> &character) {
     boost::shared_ptr<CharaColliBase> probe;
     probe =
         manager->CreateSphere(GetSelf(), m_params->bodyRadius, 0, CULLING_GROUP_1, 0, g_zeroVector);
-    m_vehicleAttack.fn_801B4DAC(probe);
-    m_vehicleAttack.fn_801B4D18(boost::bind(&BirdBase::OnDamage, this, _1));
+    m_vehicleAttack.SetCollision(probe);
+    m_vehicleAttack.SetDamageCallback(boost::bind(&BirdBase::OnDamage, this, _1));
 }
 
 void BirdBase::fn_801B6254() {
     TVehicleBase::fn_801B6254();
-    m_vehicleAttack.fn_801B4CF4();
-    m_vehicleAttack.fn_801B4D60();
+    m_vehicleAttack.ClearDamageCallback();
+    m_vehicleAttack.ReleaseCollision();
     m_flags.Reset(FLAG_ON_PATH);
     m_flags.Reset(FLAG_CAN_STEER);
     m_flags.Reset(FLAG_CLAMP_TO_PATH);
@@ -722,7 +722,7 @@ void BirdBase::UpdateRotation(float dt) {
 
 void BirdBase::CheckNoInput() {
     CharaColliManager *manager = CharaColliManagerSingleton::Instance();
-    boost::shared_ptr<CharaColliBase> probe = m_vehicleAttack.fn_801B4D84();
+    boost::shared_ptr<CharaColliBase> probe = m_vehicleAttack.GetCollision();
 
     m_flags.Reset(FLAG_NO_INPUT);
     if (probe) {

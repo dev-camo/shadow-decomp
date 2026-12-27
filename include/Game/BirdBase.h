@@ -233,7 +233,7 @@ class BirdBase : public TVehicleBase {
     /* 0x0FC */ State m_state;
     /* 0x100 */ AirWingCamera *m_camera;
     /* 0x104 */ UnkPathFollower_801B42E0 m_pathFollower;
-    /* 0x108 */ UnkVehicleAttack_801B4EBC m_vehicleAttack;
+    /* 0x108 */ Attack m_vehicleAttack;
     /* 0x10C */ boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliAttack> m_attackColli;
     /* 0x114 */ UnkBitFlags_80014E04 m_sweepFlags;
     /* 0x118 */ float m_damageCooldown;  /* remaining damage cooldown and blink timer */

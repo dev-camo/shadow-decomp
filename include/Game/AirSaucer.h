@@ -71,8 +71,8 @@ class AirSaucer : public TVehicleBase {
     virtual bool fn_801B6234();
     /* Pass m_model to fn_800631D0, fn_800631AC, fn_80063178 (whose result fn_801B6214 returns),
      * fn_80063154, fn_80063130 and WeaponModel::SetMaterialParam (with the parameters that
-     * SetMaterialParam gets); fn_801B6210 and fn_801B620C then call fn_801B4C4C and fn_801B4CA0 of
-     * m_vehicleAttack. */
+     * SetMaterialParam gets); fn_801B6210 and fn_801B620C then switch the attack's collision object
+     * off and on (DisableCollision and EnableCollision of m_vehicleAttack). */
     virtual void fn_801B6220();
     virtual void fn_801B621C();
     virtual bool fn_801B6214();
@@ -142,7 +142,7 @@ class AirSaucer : public TVehicleBase {
     /* The ground probe (FindGround) that Update makes each frame. */
     /* 0x0A4 */ GroundRecord m_ground;
     /* 0x0CC */ WeaponModel *m_model;
-    /* 0x0D0 */ UnkVehicleAttack_801B4EBC m_vehicleAttack;
+    /* 0x0D0 */ Attack m_vehicleAttack;
     /* 0x0D4 */ boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliAttack> m_attack;
     /* 0x0DC */ Vector3 m_up;
     /* 0x0E8 */ Vector3 m_railForward;
