@@ -29,7 +29,7 @@ class StageRouteDisplay : public StageBase::Base {
      * UnkObject_800BB74C::Instance()->field_0x0.field_0x30 (requires UnkObject_800BB74C::Instance()
      * non-null, field_0x0 <= 0x17, and each record index in 0..0x3A), positions the cursor on the
      * latest visited stage, calls NowLoading::Hide(), and starts fade-in via fn_80173834(0.0f, 1).
-     * Leaves m_elapsedTime uninitialized (matching original initialization order). */
+     * Leaves m_elapsedTime uninitialized in matching builds; portable builds zero it. */
     explicit StageRouteDisplay(s32 stageId);
     /* Deletes m_project if non-null and releases m_layer. The bound draw callback holds a raw
      * StageRouteDisplay * and must not outlive ~StageRouteDisplay(). */
@@ -37,8 +37,9 @@ class StageRouteDisplay : public StageBase::Base {
     /* Advances the route display (returns 1 while active, 2 when done):
      * - Returns 2 immediately if m_project is null.
      * - Updates m_project and accumulates g_gameState.frameTime.play.time into m_elapsedTime before
-     *   the state switch (so state 0 reads and adds to the uninitialized m_elapsedTime before
-     *   resetting it to 0.0f at fade-in completion; state 1's cursor timing uses the reset value).
+     *   the state switch (in matching builds, state 0 reads and adds to the uninitialized
+     *   m_elapsedTime before resetting it to 0.0f at fade-in completion; portable builds start from
+     *   0.0f; state 1's cursor timing uses the reset value).
      * - state 0: waits until fn_80044E10() returns STATE_CLEAR, then starts "IconsBG", "Pics", and
      *   "Arrows" at speed 1.0f, resets m_elapsedTime = 0.0f, and enters state 1.
      * - state 1: shows "cursor" in "Pics" once m_elapsedTime > 2.0f; once "Pics", "IconsBG", and

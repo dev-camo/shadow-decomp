@@ -45,9 +45,9 @@ namespace PlayStory {
  *   calls Set(ending) on the save data's 16-bit ending-flags word BEFORE testing whether that
  *   returned word is zero: for any ending in 0..9, this immediately sets the ending bit in save
  *   data (before StartSave later runs and sets it again) and makes the zero check false, so
- *   *outFirstTime is written as 0 rather than 1. When m_storyStart == STORY_LAST, SelectStaffroll
- *   returns 4 without writing *outFirstTime, so UpdatePostEvents forwards the uninitialized local
- *   int to StageStaffroll(4, firstTime).
+ *   *outFirstTime is written as 0 rather than 1. When m_storyStart == STORY_LAST, matching builds
+ *   return 4 without writing *outFirstTime, so UpdatePostEvents forwards the uninitialized local
+ *   int to StageStaffroll(4, firstTime); portable builds write 0 to *outFirstTime first.
  * - StartSave / UpdateSave: requires RenderLevelManager::Instance() non-null; m_saveTask and its
  *   inner object must remain live until m_saveTask->IsCycleFinished() returns true. If
  *   SaveCycle::CycleTask allocation fails (null), UpdateSave polls SaveMessageManager::IsHidden

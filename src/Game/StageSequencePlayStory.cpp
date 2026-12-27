@@ -371,6 +371,13 @@ int Phase::Impl::SelectStaffroll(int *outFirstTime) {
             return 0;
         }
     }
+    //! @bug STORY_LAST returns 4 without writing *outFirstTime (USA (GUPE8P) 0x802D0F94,
+    //! Japan (GUPJ8P) 0x802D14F8, PAL (GUPP8P) 0x802D14EC), leaving UpdatePostEvents's local
+    //! firstTime uninitialized when passed to StageStaffroll (StaffRollTask::m_noSkip).
+    //! Portable builds write 0 before returning 4.
+#ifndef SHADOW_MATCHING
+    *outFirstTime = 0;
+#endif
     return 4;
 }
 

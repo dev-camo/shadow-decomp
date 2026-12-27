@@ -22,6 +22,13 @@ using Chao::CSD::CScene;
 using Chao::CSD::RCPtr;
 
 StageRouteDisplay::StageRouteDisplay(s32 stageId) : StageBase::Base(0), m_project(0) {
+    //! @bug The constructor leaves m_elapsedTime uninitialized (no +0x14 store in USA (GUPE8P)
+    //! 0x80352448, Japan (GUPJ8P) 0x80352A24, or PAL (GUPP8P) 0x80353250), and UnkSlot1 reads
+    //! and adds g_gameState.frameTime.play.time to it before state 0 resets it to 0.0f.
+    //! Portable builds initialize m_elapsedTime to 0.0f.
+#ifndef SHADOW_MATCHING
+    m_elapsedTime = 0.0f;
+#endif
     if (stageId >= 700) {
         return;
     }
