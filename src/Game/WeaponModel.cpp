@@ -144,19 +144,19 @@ WeaponModel::Impl::~Impl() {
 }
 
 void WeaponModel::Impl::SetTransform(const Vector3 *position, const UnkRotation3 *rotation) {
-    RwFrame *frame = m_rootFrame;
+    RwMatrix *modelling = &m_rootFrame->modelling;
     Matrix34 matrix = Matrix34::Translation(*position);
     matrix.RotateY(rotation->y);
     matrix.RotateX(rotation->x);
     matrix.RotateZ(rotation->z);
-    frame->modelling = ToRwMatrix(matrix);
+    *modelling = ToRwMatrix(matrix);
     RwFrameUpdateObjects(m_rootFrame);
     UpdateParts(0.0f, 0.0f);
 }
 
 void WeaponModel::Impl::SetMatrix(const Matrix34 *matrix) {
-    RwFrame *frame = m_rootFrame;
-    frame->modelling = ToRwMatrix(*matrix);
+    RwMatrix *modelling = &m_rootFrame->modelling;
+    *modelling = ToRwMatrix(*matrix);
     RwFrameUpdateObjects(m_rootFrame);
     UpdateParts(0.0f, 0.0f);
 }
