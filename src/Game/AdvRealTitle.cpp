@@ -11,7 +11,7 @@
 #include "Game/TCsdSystem.h"
 #include "Game/TPjsSceneTour.h"
 #include "Game/GameState.h"
-#include "Game/UnkManager_80044254.h"
+#include "Game/Fade.h"
 #include "Game/SaveMessageManager.h"
 #include "Game/MenuSettings.h"
 #include "Game/UnkObject_80051734.h"
@@ -33,6 +33,7 @@ using Chao::CSD::CSceneList;
 using Chao::CSD::RCPtr;
 using Sonicteam::System::CreateStatic;
 using Sonicteam::System::Singleton;
+using SonicteamUSA::System::Fade::FadeManager;
 
 namespace AdvReal {
 namespace Title {
@@ -130,7 +131,7 @@ static const char *s_hardItems[2] = {"Hard_new", "Hard_Resume"};
 
 Phase::phaseImpl::phaseImpl()
     : m_state(STATE_WAIT), m_loaded(false), field_0x30(NULL), m_firstTitleDelay(4.2f) {
-    Singleton<UnkManager_80044254, CreateStatic<UnkManager_80044254> >::Instance()->SetAlpha(1.0f);
+    FadeManagerSingleton::Instance()->SetAlpha(1.0f);
 }
 
 Phase::phaseImpl::~phaseImpl() {
@@ -215,7 +216,7 @@ void Phase::phaseImpl::UpdateWait() {
 void Phase::phaseImpl::UpdateLoad() {
     if (LoadProject()) {
         StartScenes();
-        fn_80173834(0.0f, 1);
+        FadeIn(TRUE, 0.0f);
         m_loaded = true;
     } else {
         ChangeState(STATE_FAILED, true);
@@ -270,8 +271,8 @@ void Phase::phaseImpl::UpdateTitle() {
 
 /* Fades out, then stops the music and requests MODE_NONE (STATE_START_HARD; name inferred). */
 void Phase::phaseImpl::UpdateStartHard() {
-    fn_80173878(1.0f, 0, 1);
-    if (fn_80044E10() == UnkManager_80044254::STATE_COVERED) {
+    FadeOut(FALSE, TRUE, 1.0f);
+    if (GetFadeState() == FadeManager::STATE_COVERED) {
         Singleton<AdvBgmSelector, CreateStatic<AdvBgmSelector> >::Instance()->SelectBgm(
             AdvBgmSelector::BGM_NONE);
         Singleton<AdvModeManager, CreateStatic<AdvModeManager> >::Instance()->RequestMode(

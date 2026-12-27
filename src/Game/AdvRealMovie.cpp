@@ -3,7 +3,7 @@
 #include "Game/AdvRealMovie.h"
 #include "Game/Singleton.h"
 #include "Game/TMovieManager.h"
-#include "Game/UnkManager_80044254.h"
+#include "Game/Fade.h"
 #include "Game/UnkObject_800BB74C.h"
 #include "Game/CsdProjectCache.h"
 #include "Game/AdvModeManager.h"
@@ -37,7 +37,7 @@ Phase::phaseImpl::~phaseImpl() {}
 
 Phase::phaseImpl::phaseImpl() : m_state(STATE_START) {
     Singleton<CsdProjectCache, CreateStatic<CsdProjectCache> >::Instance()->ReleaseAll();
-    fn_80173834(0.0f, 0);
+    FadeIn(FALSE, 0.0f);
     Singleton<AdvBgmSelector, CreateStatic<AdvBgmSelector> >::Instance()->SelectBgm(
         AdvBgmSelector::BGM_NONE);
 }

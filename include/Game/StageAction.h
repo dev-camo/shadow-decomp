@@ -188,7 +188,7 @@ CHECK_SIZEOF(GoalAction, 0x20);
 
 class RestartAction : public IAction {
   public:
-    /* Locks stage action requests, starts fade-out (fn_80173878(1.0f, 1, 1)), stops the play
+    /* Locks stage action requests, fades out with the logo (FadeOut), stops the play
      * (CurrentStage::SetStopped), sets g_gameState.frameTime.play.scale = 0.0f, deletes all bullets
      * (BulletManager::Clear), and initializes m_state/m_timer = 0. */
     RestartAction();
@@ -196,7 +196,7 @@ class RestartAction : public IAction {
      * timer via g_gameState.clock.ResetStageTime(). */
     ~RestartAction();
 
-    /* State 0: once fn_80044E10() returns STATE_COVERED, clears messages/owners/effects and enters
+    /* State 0: once the screen is covered (GetFadeState), clears messages/owners/effects and enters
      * state 1 (m_timer = 2). State 1: after countdown, calls StageStatus::Reset(false), respawns
      * players (0..1) with useOffset = false, and enters state 2 (m_timer = 2). State 2: after
      * countdown, spawns TStageInitalizeTask(the Scene root, 2), requests StageAction::Init, resets
@@ -218,14 +218,13 @@ CHECK_SIZEOF(RestartAction, 0xC);
 
 class ContinueAction : public IAction {
   public:
-    /* Locks stage action requests, starts fade-out (fn_80173878(1.0f, 0, 1)), stops the play
-     * (CurrentStage::SetStopped), sets g_gameState.frameTime.play.scale = 0.0f, and initializes
-     * m_state/m_timer = 0. */
+    /* Locks stage action requests, fades out (FadeOut), stops the play (CurrentStage::SetStopped),
+     * sets g_gameState.frameTime.play.scale = 0.0f, and initializes m_state/m_timer = 0. */
     ContinueAction();
     /* Unlocks stage action requests and restores g_gameState.frameTime.play.scale = 1.0f. */
     ~ContinueAction();
 
-    /* State 0: once fn_80044E10() returns STATE_COVERED, clears messages/effects/owners/switch
+    /* State 0: once the screen is covered (GetFadeState), clears messages/effects/owners/switch
      * counter and enters state 1 (m_timer = 2). State 1: after countdown, requests
      * StageAction::TryAgain if player 0 has no lives left; otherwise resets stage state (including
      * MissionManager::Instance()->fn_8016DF7C() on USA), respawns players (0..1), and enters state
@@ -254,8 +253,8 @@ class DeadAction : public IAction {
 
     /* Reads the stage record at g_gameState.currentStage.stageIndex unchecked (must be in 0..0x3A)
      * and requests StageAction::Result2P in a stage for two players (StageInfo::FLAG_TWO_PLAYER);
-     * otherwise counts down m_timer from 30, starts a black fade (fn_80204874 + fn_80173878), and
-     * requests StageAction::Continue once fn_80044E10() returns STATE_COVERED. */
+     * otherwise counts down m_timer from 30, fades out to black (SetFadeColor, FadeOut), and
+     * requests StageAction::Continue once the screen is covered (GetFadeState). */
     virtual void Update(); /* 0x80204794 */
 
     /* 0x4 */ s32 m_state; /* name inferred; 0 = countdown, 1 = waiting for fade */
@@ -269,13 +268,13 @@ CHECK_SIZEOF(DeadAction, 0xC);
 
 class SaveAction : public IAction {
   public:
-    /* Stops sound via AudioManager::Instance()->StopBGM() (requires live
-     * sound manager), locks stage action requests, starts fade-out (fn_80173878(1.0f, 0, 1)), and
-     * initializes m_state = 0 and m_started = false. */
+    /* Stops sound via AudioManager::Instance()->StopBGM() (requires live sound manager), locks
+     * stage action requests, fades out (FadeOut), and initializes m_state = 0 and m_started =
+     * false. */
     SaveAction();
     ~SaveAction();
 
-    /* Waits until fn_80044E10() returns STATE_COVERED, loads the "Save" messages
+    /* Waits until the screen is covered (GetFadeState), loads the "Save" messages
      * (LoadStageMessageDisp), spawns SaveCycle::CycleTask under
      * RenderLevelManager::Instance()->GetLevel(RenderLevel_Gindows) (requires
      * RenderLevelManager::Instance() non-null), and sets m_started = true. Once started with
@@ -368,9 +367,9 @@ class TimeupAction : public IAction {
 
     /* Reads the stage record at g_gameState.currentStage.stageIndex unchecked (must be in 0..0x3A)
      * and requests StageAction::Result2P in a stage for two players (StageInfo::FLAG_TWO_PLAYER);
-     * otherwise counts down m_timer from 1, starts a black fade (fn_80204874 + fn_80173878), and
-     * once fn_80044E10() returns STATE_COVERED requests StageAction::TryAgain when player 0 has no
-     * lives left and StageAction::Restart otherwise. */
+     * otherwise counts down m_timer from 1, fades out to black with the logo (SetFadeColor,
+     * FadeOut), and once the screen is covered (GetFadeState) requests StageAction::TryAgain when
+     * player 0 has no lives left and StageAction::Restart otherwise. */
     virtual void Update(); /* 0x80351BDC */
 
     /* 0x4 */ s32 m_state; /* name inferred; 0 = countdown, 1 = waiting for fade */
@@ -384,9 +383,8 @@ CHECK_SIZEOF(TimeupAction, 0xC);
 
 class EndAction : public IAction {
   public:
-    /* Starts fade-out (fn_80173878(1.0f, 0, 1)), locks stage action requests, disables the pause
-     * menu (requires non-null TPauseManager), sets
-     * LandManager::Instance()->m_loadingStopped, and restricts sound via
+    /* Fades out (FadeOut), locks stage action requests, disables the pause menu (requires non-null
+     * TPauseManager), sets LandManager::Instance()->m_loadingStopped, and restricts sound via
      * AudioManager::Instance()->SetMute() (requires live sound manager). */
     EndAction();
     /* Releases sound restriction via AudioManager::Instance()->ReleaseMute() (requires live sound
@@ -394,7 +392,7 @@ class EndAction : public IAction {
      * (StageManager::RequestFinalize). */
     ~EndAction();
 
-    /* While fn_80044E10() returns STATE_COVERED, resets m_timer to 10 if
+    /* While the screen is covered (GetFadeState), resets m_timer to 10 if
      * InitManagerSingleton::Instance()->HasActive(2) returns true, TOneFileAsyncManager still has
      * tasks or g_oneFileLoadCount is nonzero. Otherwise counts down to zero, requests
      * StageAction::Reset and unlocks stage action requests. */

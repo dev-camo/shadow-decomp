@@ -28,8 +28,8 @@ class StageRouteDisplay : public StageBase::Base {
      * picture nodes, cursor, and 45 arrow nodes, then unhides visited stages and arrows along
      * UnkObject_800BB74C::Instance()->field_0x0.field_0x30 (requires UnkObject_800BB74C::Instance()
      * non-null, field_0x0 <= 0x17, and each record index in 0..0x3A), positions the cursor on the
-     * latest visited stage, calls NowLoading::Hide(), and starts fade-in via fn_80173834(0.0f, 1).
-     * Leaves m_elapsedTime uninitialized in matching builds; portable builds zero it. */
+     * latest visited stage, calls NowLoading::Hide(), and fades in (FadeIn). Leaves m_elapsedTime
+     * uninitialized in matching builds; portable builds zero it. */
     explicit StageRouteDisplay(s32 stageId);
     /* Deletes m_project if non-null and releases m_layer. The bound draw callback holds a raw
      * StageRouteDisplay * and must not outlive ~StageRouteDisplay(). */
@@ -40,13 +40,12 @@ class StageRouteDisplay : public StageBase::Base {
      *   the state switch (in matching builds, state 0 reads and adds to the uninitialized
      *   m_elapsedTime before resetting it to 0.0f at fade-in completion; portable builds start from
      *   0.0f; state 1's cursor timing uses the reset value).
-     * - state 0: waits until fn_80044E10() returns STATE_CLEAR, then starts "IconsBG", "Pics", and
+     * - state 0: waits until the screen is clear (GetFadeState), then starts "IconsBG", "Pics", and
      *   "Arrows" at speed 1.0f, resets m_elapsedTime = 0.0f, and enters state 1.
      * - state 1: shows "cursor" in "Pics" once m_elapsedTime > 2.0f; once "Pics", "IconsBG", and
-     *   "Arrows" are all paused (m_paused != 0), starts fade-out via fn_80173878(1.0f, 0, 1) and
-     *   enters state 2.
-     * - state 2: once fn_80044E10() returns STATE_COVERED, deletes m_project, clears m_project = 0,
-     *   and returns EndMode::Exit. */
+     *   "Arrows" are all paused (m_paused != 0), fades out (FadeOut) and enters state 2.
+     * - state 2: once the screen is covered (GetFadeState), deletes m_project, clears m_project =
+     *   0, and returns EndMode::Exit. */
     virtual StageBase::EndMode::Id Update();
 
   private:

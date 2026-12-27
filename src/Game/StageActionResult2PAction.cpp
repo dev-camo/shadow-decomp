@@ -12,7 +12,7 @@
 #include "Game/FileManager.h"
 #include "Game/GameState.h"
 #include "Game/Render.h"
-#include "Game/UnkManager_80044254.h"
+#include "Game/Fade.h"
 #include "Game/StageActionManager.h"
 #include "Game/StageStatus.h"
 #include "Game/TBlockManage.h"
@@ -26,6 +26,7 @@ using Chao::CSD::CProject;
 using Chao::CSD::CScene;
 using Chao::CSD::CTexList;
 using Chao::CSD::RCPtr;
+using SonicteamUSA::System::Fade::FadeManager;
 
 namespace StageAction {
 
@@ -160,13 +161,13 @@ void Result2PAction::Update() {
                 if (g_gameState.sequence.firstPlayerWins == winsNeeded ||
                     g_gameState.sequence.secondPlayerWins == winsNeeded) {
                     static const RwRGBA kWhite = {0xFF, 0xFF, 0xFF, 0xFF};
-                    fn_80204874(&kWhite);
+                    SetFadeColor(&kWhite);
                     m_result = 2;
                 } else {
                     static const RwRGBA kBlack = {0, 0, 0, 0};
-                    fn_80204874(&kBlack);
+                    SetFadeColor(&kBlack);
                 }
-                fn_80173878(1.0f, 0, 1);
+                FadeOut(FALSE, TRUE, 1.0f);
                 m_state = 5;
             }
         }
@@ -182,8 +183,8 @@ void Result2PAction::Update() {
     case 3:
         if (m_project->GetScene("Result")->IsPaused()) {
             static const RwRGBA kBlack = {0, 0, 0, 0};
-            fn_80204874(&kBlack);
-            fn_80173878(1.0f, 0, 1);
+            SetFadeColor(&kBlack);
+            FadeOut(FALSE, TRUE, 1.0f);
             m_state = 11;
         }
         break;
@@ -195,18 +196,18 @@ void Result2PAction::Update() {
             if (g_gameState.sequence.firstPlayerWins == winsNeeded ||
                 g_gameState.sequence.secondPlayerWins == winsNeeded) {
                 static const RwRGBA kWhite = {0xFF, 0xFF, 0xFF, 0xFF};
-                fn_80204874(&kWhite);
+                SetFadeColor(&kWhite);
                 m_result = 2;
             } else {
                 static const RwRGBA kBlack = {0, 0, 0, 0};
-                fn_80204874(&kBlack);
+                SetFadeColor(&kBlack);
             }
-            fn_80173878(1.0f, 0, 1);
+            FadeOut(FALSE, TRUE, 1.0f);
             m_state = 5;
         }
         break;
     case 5:
-        if (fn_80044E10() == UnkManager_80044254::STATE_COVERED) {
+        if (GetFadeState() == FadeManager::STATE_COVERED) {
             int eventId;
             switch (g_gameState.sequence.characters[g_gameState.roundWinner]) {
             case CHARACTER_SHADOW:
@@ -261,7 +262,7 @@ void Result2PAction::Update() {
                 if (ev != 0) {
                     ev->SetScenePaused(false);
                 }
-                fn_80173834(0.0f, 1);
+                FadeIn(TRUE, 0.0f);
                 g_gameState.splitScreen.screenMode = 0;
                 m_state = 8;
                 m_timer = 3.8f;
@@ -269,7 +270,7 @@ void Result2PAction::Update() {
         }
         break;
     case 8:
-        if (fn_80044E10() == UnkManager_80044254::STATE_CLEAR && m_project != 0) {
+        if (GetFadeState() == FadeManager::STATE_CLEAR && m_project != 0) {
             if (m_result == 2) {
                 scene = m_project->GetScene("Result");
                 scene->SetMotion("Winner");
@@ -296,21 +297,21 @@ void Result2PAction::Update() {
     case 9:
         if (m_timer < 0.0f) {
             static const RwRGBA kBlack = {0, 0, 0, 0};
-            fn_80204874(&kBlack);
-            fn_80173878(1.0f, 0, 1);
+            SetFadeColor(&kBlack);
+            FadeOut(FALSE, TRUE, 1.0f);
             m_state = 11;
         }
         break;
     case 10:
         if (m_timer < 0.0f) {
             static const RwRGBA kBlack = {0, 0, 0, 0};
-            fn_80204874(&kBlack);
-            fn_80173878(1.0f, 0, 1);
+            SetFadeColor(&kBlack);
+            FadeOut(FALSE, TRUE, 1.0f);
             m_state = 11;
         }
         break;
     case 11:
-        if (fn_80044E10() == UnkManager_80044254::STATE_COVERED) {
+        if (GetFadeState() == FadeManager::STATE_COVERED) {
             if (m_result == 0) {
                 StageActionManager::Instance()->ChangeEntry(StageAction::Restart, true);
             } else {

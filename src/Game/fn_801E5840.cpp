@@ -60,7 +60,7 @@
 #include "Game/UnkManager_80009548.h"
 #include "Game/TTextureChangeManager.h"
 #include "Game/InitManager.h"
-#include "Game/UnkManager_80044254.h"
+#include "Game/Fade.h"
 #include "Game/StageActionManager.h"
 #include "Game/SaveMessageManager.h"
 #include "Game/StageStatus.h"
@@ -160,7 +160,7 @@ extern "C" void CreateSingletons(void) {
     RangeTrianglePool::Instance();
     UnkLockSingleton::Instance();
     UnkObjectSingleton_80014534::Instance();
-    UnkManagerSingleton_80044254::Instance();
+    FadeManagerSingleton::Instance();
     FileManager::Instance();
     UnkHandleListPoolSingleton_80045AD0::Instance();
     UnkHandleTableSingleton_80045A00::Instance();

@@ -7,16 +7,18 @@
 #include "Game/GameState.h"
 #include "Game/TOneFile.h"
 #include "Game/InitManager.h"
-#include "Game/UnkManager_80044254.h"
+#include "Game/Fade.h"
 #include "Game/StageActionManager.h"
 #include "Game/AudioManager.h"
 #include "Game/LandManager.h"
 #include <dolphin/types.h>
 
+using SonicteamUSA::System::Fade::FadeManager;
+
 namespace StageAction {
 
 EndAction::EndAction() : m_flag(0), m_timer(10) {
-    fn_80173878(1.0f, 0, 1);
+    FadeOut(FALSE, TRUE, 1.0f);
     StageActionManager *manager = StageActionManager::Instance();
     manager->m_isLocked = true;
     TPauseManager::Instance()->Disable();
@@ -32,7 +34,7 @@ EndAction::~EndAction() {
 }
 
 void EndAction::Update() {
-    if (fn_80044E10() == UnkManager_80044254::STATE_COVERED) {
+    if (GetFadeState() == FadeManager::STATE_COVERED) {
         if (InitManagerSingleton::Instance()->HasActive(2) ||
             !TOneFileAsyncManagerSingleton::Instance()->IsEmpty() || g_oneFileLoadCount != 0) {
             if (!m_flag) {

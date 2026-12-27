@@ -11,7 +11,7 @@ namespace AdvReal {
 class AdvFolder : public Task {
   public:
     /* Prepares the shared advertise resources, requests the first advertise mode for the current
-     * stage sequence mode and starts a fade (fn_80173834(0.0f, 1)). */
+     * stage sequence mode and fades in (FadeIn). */
     AdvFolder(Task *parent);
     virtual ~AdvFolder();
     /* Updates the current phase and runs its second slot; when the first slot returns false,

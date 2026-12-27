@@ -10,7 +10,7 @@
 #include "Game/FileManager.h"
 #include "Game/GameState.h"
 #include "Game/Render.h"
-#include "Game/UnkManager_80044254.h"
+#include "Game/Fade.h"
 #include "Game/UnkManager_80109D64.h"
 #include "Game/EventMovieManager.h"
 #include "Game/TMessageDisp.h"
@@ -128,7 +128,7 @@ StageBase::EndMode::Id StageMovie::Update() {
         if (m_startDelay == 0) {
             if (StartMovie()) {
                 if (m_eventId != 0x3E9) {
-                    fn_80173834(0.0f, 1);
+                    FadeIn(TRUE, 0.0f);
                     m_state = 1;
                 } else {
                     m_state = 4;
@@ -160,7 +160,7 @@ StageBase::EndMode::Id StageMovie::Update() {
     case 4:
         m_fadeDelay -= g_gameState.frameTime.character.time;
         if (m_fadeDelay <= 0.0f) {
-            fn_80173834(0.0f, 1);
+            FadeIn(TRUE, 0.0f);
             m_state = 1;
         }
         return StageBase::EndMode::Running;

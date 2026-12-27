@@ -4,7 +4,7 @@
 #include "Game/Singleton.h"
 #include "Game/StageManager.h"
 #include "Game/GameState.h"
-#include "Game/UnkManager_80044254.h"
+#include "Game/Fade.h"
 #include "Game/EventMovieManager.h"
 #include "Game/StageInfoTable.h"
 #include "Game/UnkObject_800BB74C.h"
@@ -16,6 +16,8 @@
 #include <dolphin/types.h>
 #include <cstdio>
 #include "layout_check.h"
+
+using SonicteamUSA::System::Fade::FadeManager;
 
 namespace StageSequence {
 namespace PlayFlashback {
@@ -44,7 +46,7 @@ Phase::Impl::~Impl() {
 
 bool Phase::Impl::Update() {
     if (m_stage.get() != 0 && m_stage->Update() == StageBase::EndMode::Running) {
-        if (fn_80044E10() == UnkManager_80044254::STATE_CLEAR && !m_isCancelling &&
+        if (GetFadeState() == FadeManager::STATE_CLEAR && !m_isCancelling &&
             IsButtonSetTriggered(2, 4)) {
             AudioManager::Instance()->Play(0xE004, 0, 0);
             m_stage->RequestExit();

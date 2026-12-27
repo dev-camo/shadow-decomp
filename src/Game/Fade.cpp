@@ -2,7 +2,7 @@
  * (GUPE8P) 0x80044148..0x80044E34). File name inferred from the namespace of the two tasks
  * (RTTI). Definitions are in reverse address order (deferred inlining emits functions last-defined
  * first). */
-#include "Game/UnkManager_80044254.h"
+#include "Game/Fade.h"
 #include "Game/RsFramework.h"
 #include "Game/NowLoading.h"
 #include "rw/rtfsyst.h"
@@ -31,7 +31,7 @@ class FadeTask : public Task {
     }
     virtual ~FadeTask() {}
     virtual void Update(float dt) {
-        UnkManagerSingleton_80044254::Instance()->Update(dt);
+        FadeManagerSingleton::Instance()->Update(dt);
     }
 };
 CHECK_SIZEOF(FadeTask, 0x28);
@@ -45,21 +45,17 @@ class FadeDrawTask : public Task {
     }
     virtual ~FadeDrawTask() {}
     virtual void Update(float dt) {
-        if (fn_80044E10() != UnkManager_80044254::STATE_CLEAR) {
-            UnkManagerSingleton_80044254::Instance()->Draw();
+        if (GetFadeState() != FadeManager::STATE_CLEAR) {
+            FadeManagerSingleton::Instance()->Draw();
         }
     }
 };
 CHECK_SIZEOF(FadeDrawTask, 0x28);
 
-} // namespace Fade
-} // namespace System
-} // namespace SonicteamUSA
-
 /* The logo fades in at 5 per second once the screen has stayed covered for 0.4 seconds (while
  * NowLoading::IsShown returns 0), or at once in the last 0.2 seconds of a fade-out that shows it,
  * and fades out at the same speed otherwise. */
-void UnkManager_80044254::Update(float dt) {
+void FadeManager::Update(float dt) {
     float logoTimer = m_logoTimer;
     m_logoTimer = 0.0f;
 
@@ -108,7 +104,7 @@ void UnkManager_80044254::Update(float dt) {
     }
 }
 
-void UnkManager_80044254::Draw() {
+void FadeManager::Draw() {
     int index = 0;
     RwInt32 vertexAlpha;
     RwInt32 zTest;
@@ -149,7 +145,7 @@ void UnkManager_80044254::Draw() {
     RwRenderStateSet(rwRENDERSTATECULLMODE, (void *)cullMode);
 }
 
-void UnkManager_80044254::FadeIn(float target, BOOL fromCurrent) {
+void FadeManager::FadeIn(BOOL fromCurrent, float target) {
     m_showLogo = FALSE;
     if (fromCurrent) {
         if (m_state != STATE_CLEAR && m_state != STATE_FADING_IN) {
@@ -165,7 +161,7 @@ void UnkManager_80044254::FadeIn(float target, BOOL fromCurrent) {
     }
 }
 
-void UnkManager_80044254::FadeOut(float target, BOOL showLogo, BOOL fromCurrent) {
+void FadeManager::FadeOut(BOOL showLogo, BOOL fromCurrent, float target) {
     m_showLogo = showLogo;
     if (fromCurrent) {
         if (m_state != STATE_COVERED && m_state != STATE_FADING_OUT) {
@@ -181,7 +177,7 @@ void UnkManager_80044254::FadeOut(float target, BOOL showLogo, BOOL fromCurrent)
     }
 }
 
-void UnkManager_80044254::SetAlpha(float alpha) {
+void FadeManager::SetAlpha(float alpha) {
     m_alpha = alpha;
     if (alpha == 0.0f) {
         m_state = STATE_CLEAR;
@@ -191,13 +187,13 @@ void UnkManager_80044254::SetAlpha(float alpha) {
     UpdateVertexColors();
 }
 
-void UnkManager_80044254::SetColor(const RwRGBA *color) {
+void FadeManager::SetColor(const RwRGBA *color) {
     m_color = *color;
     UpdateVertexColors();
 }
 
 /* Builds the strips and the logo quad, then reads the logo. */
-UnkManager_80044254::UnkManager_80044254()
+FadeManager::FadeManager()
     : m_alpha(0.0f), m_duration(1.0f), m_rate(1.0f), m_color(s_black), m_state(STATE_CLEAR),
       m_logoTimer(0.0f), m_logoAlpha(0.0f), m_logoRaster(NULL), m_showLogo(FALSE) {
 
@@ -250,14 +246,14 @@ UnkManager_80044254::UnkManager_80044254()
     LoadLogo();
 }
 
-UnkManager_80044254::~UnkManager_80044254() {
+FadeManager::~FadeManager() {
     if (m_logoRaster != NULL) {
         RwRasterDestroy(m_logoRaster);
         m_logoRaster = NULL;
     }
 }
 
-void UnkManager_80044254::UpdateVertexColors() {
+void FadeManager::UpdateVertexColors() {
     RwInt32 alpha = 255.0f * m_alpha;
 
     for (int i = 0; i < 40; i++) {
@@ -278,7 +274,7 @@ void UnkManager_80044254::UpdateVertexColors() {
  * local declared at its first use, 37 words of the constructor differ. ReadTextureFile of the PAL
  * selection screen (Game/PalSel.cpp) reads its file with the same statements and has the same
  * order. Revisit if a form with first-use declarations gives the original's registers. */
-void UnkManager_80044254::LoadLogo() {
+void FadeManager::LoadLogo() {
     RwUInt32 size;
     char *path;
     RtFile *file;
@@ -323,10 +319,14 @@ void UnkManager_80044254::LoadLogo() {
     fn_804799B8(fileSystem, asyncMode);
 }
 
-extern "C" void fn_8004414C(Task *updateParent, Task *drawParent) {
-    UnkManagerSingleton_80044254::Instance();
+} // namespace Fade
+} // namespace System
+} // namespace SonicteamUSA
+
+void InitializeFade(Task *updateParent, Task *drawParent) {
+    FadeManagerSingleton::Instance();
     new SonicteamUSA::System::Fade::FadeTask(updateParent);
     new SonicteamUSA::System::Fade::FadeDrawTask(drawParent);
 }
 
-extern "C" void fn_80044148(void) {}
+void FinalizeFade() {}

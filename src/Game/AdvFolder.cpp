@@ -6,7 +6,7 @@
 #include "Game/Singleton.h"
 #include "Game/StageSequenceManager.h"
 #include "Game/TPjsEventActionManager.h"
-#include "Game/UnkManager_80044254.h"
+#include "Game/Fade.h"
 #include "Game/CsdProjectCache.h"
 #include "Game/AdvModeManager.h"
 #include "Game/AdvMessageManager.h"
@@ -22,7 +22,7 @@ AdvFolder::AdvFolder(Task *parent) : Task(parent) {
     m_name = "AdvReal::AdvFolder";
     SetUpdateWhilePaused();
     Initialize();
-    fn_80173834(0.0f, 1);
+    FadeIn(TRUE, 0.0f);
 }
 
 AdvFolder::~AdvFolder() {

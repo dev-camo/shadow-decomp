@@ -9,7 +9,7 @@
 #include "Game/AdvRealMemoryCheck.h"
 #include "Game/Singleton.h"
 #include "Game/GameState.h"
-#include "Game/UnkManager_80044254.h"
+#include "Game/Fade.h"
 #include "Game/SaveMessageManager.h"
 #include "Game/AdvModeManager.h"
 #include "Game/LoadingCsdProject.h"
@@ -20,6 +20,7 @@
 
 using Sonicteam::System::CreateStatic;
 using Sonicteam::System::Singleton;
+using SonicteamUSA::System::Fade::FadeManager;
 
 namespace AdvReal {
 namespace MemoryCheck {
@@ -46,7 +47,7 @@ class Phase::phaseImpl {
 CHECK_SIZEOF(Phase::phaseImpl, 0xC);
 
 Phase::phaseImpl::phaseImpl() : m_state(0) {
-    fn_80173834(0.0f, 0);
+    FadeIn(FALSE, 0.0f);
     m_check = new SaveCycle::CycleController(SaveCycle::MODE_CHECK);
     m_language = g_gameState.languageSettings.language;
 }
@@ -73,7 +74,7 @@ bool Phase::phaseImpl::Update() {
                     g_gameState.optionFlags.canSave = false;
                 }
                 m_state = 1;
-                fn_80173878(1.0f, 1, 1);
+                FadeOut(TRUE, TRUE, 1.0f);
             } else {
                 if (m_language != g_gameState.languageSettings.language) {
                     m_language = g_gameState.languageSettings.language;
@@ -88,7 +89,7 @@ bool Phase::phaseImpl::Update() {
         case 1:
             if (Singleton<SaveMessageManager, CreateStatic<SaveMessageManager> >::Instance()
                     ->IsHidden() &&
-                fn_80044E10() == UnkManager_80044254::STATE_COVERED) {
+                GetFadeState() == FadeManager::STATE_COVERED) {
                 Singleton<AdvModeManager, CreateStatic<AdvModeManager> >::Instance()->RequestMode(
                     AdvModeManager::MODE_LOGO);
             }

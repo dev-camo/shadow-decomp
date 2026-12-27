@@ -11,7 +11,7 @@
 #include "Game/UnkActor_800740E4.h"
 #include "Game/EffectScreenParamsRW3.h"
 #include "Game/GameState.h"
-#include "Game/UnkManager_80044254.h"
+#include "Game/Fade.h"
 #include "Game/MissionManager.h"
 #include "Game/StageActionManager.h"
 #include "Game/StageStatus.h"
@@ -27,12 +27,14 @@
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
 
+using SonicteamUSA::System::Fade::FadeManager;
+
 namespace StageAction {
 
 ContinueAction::ContinueAction() : m_state(0), m_timer(0) {
     StageActionManager *mgr = StageActionManager::Instance();
     mgr->m_isLocked = true;
-    fn_80173878(1.0f, 0, 1);
+    FadeOut(FALSE, TRUE, 1.0f);
     g_gameState.currentStage.SetStopped(true);
     g_gameState.frameTime.play.scale = 0.0f;
 }
@@ -46,7 +48,7 @@ ContinueAction::~ContinueAction() {
 void ContinueAction::Update() {
     switch (m_state) {
     case 0:
-        if (fn_80044E10() == UnkManager_80044254::STATE_COVERED) {
+        if (GetFadeState() == FadeManager::STATE_COVERED) {
             UnkManager_80109D64::Instance()->fn_801FABE4();
             Sonicteam::System::Singleton<
                 Effect::PJS::EffectManagerPJS,

@@ -125,9 +125,9 @@ class StageStaffroll : public StageBase::Base {
   public:
     StageStaffroll(int arg0, int arg1);
     virtual ~StageStaffroll();
-    /* Polls StaffRollTask::IsFinished(); once non-zero, starts the fade-out via fn_80173878(1.0f,
-     * 0, 1) and returns EndMode::Staffroll when fn_80044E10() returns STATE_COVERED; otherwise it
-     * returns EndMode::Running. */
+    /* Polls StaffRollTask::IsFinished(); once non-zero, fades out (FadeOut) and returns
+     * EndMode::Staffroll when the screen is covered (GetFadeState); otherwise it returns
+     * EndMode::Running. */
     virtual StageBase::EndMode::Id Update();
 };
 CHECK_SIZEOF(StageStaffroll, 0x8);

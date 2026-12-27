@@ -15,8 +15,8 @@ class Phase : public AdvBase {
   public:
     class phaseImpl;
 
-    /* Allocates the 0x68-byte phaseImpl, whose constructor calls fn_80173834(0.0f, 0); the
-     * fn_80173834(0.0f, 1) call comes later, after the project loads. */
+    /* Allocates the 0x68-byte phaseImpl, whose constructor calls FadeIn(FALSE, 0.0f); the call
+     * FadeIn(TRUE, 0.0f) comes later, after the project loads. */
     Phase();
     virtual ~Phase();
     /* Runs one step of the phase and always returns true (requires m_impl non-null). */

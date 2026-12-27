@@ -21,7 +21,7 @@
 #include "Game/UnkObject_80051734.h"
 #include "Game/AudioManager.h"
 #include "Game/TPjsSceneTour.h"
-#include "Game/UnkManager_80044254.h"
+#include "Game/Fade.h"
 #include "Game/MenuSettings.h"
 #include "Game/UnkObject_800BB74C.h"
 #include "Game/UnkObject_801AC1B4.h"
@@ -39,6 +39,7 @@ using Chao::CSD::CSceneList;
 using Chao::CSD::RCPtr;
 using Sonicteam::System::CreateStatic;
 using Sonicteam::System::Singleton;
+using SonicteamUSA::System::Fade::FadeManager;
 
 namespace AdvReal {
 namespace SelectMode {
@@ -152,7 +153,7 @@ Phase::phaseImpl::phaseImpl()
     : m_state(STATE_LOAD), m_storyCheck(boost::shared_ptr<SavedataAnalyzer::StoryCheck>(
                                new SavedataAnalyzer::StoryCheck(UnkObject_800BB74C::Instance()))) {
     memset(&m_panel, 0, sizeof(m_panel));
-    fn_80173834(0.0f, 1);
+    FadeIn(TRUE, 0.0f);
     m_storyCheck->fn_801ABDB8();
 }
 
@@ -189,7 +190,7 @@ void Phase::phaseImpl::ChangeState(State state, bool restart) {
     }
     s_settings.RequestRedraw();
     if (m_state == STATE_START_STAGE) {
-        fn_80173878(1.0f, 0, 1);
+        FadeOut(FALSE, TRUE, 1.0f);
     }
 }
 
@@ -989,7 +990,7 @@ void Phase::phaseImpl::UpdateExit() {
 /* STATE_START_STAGE (name inferred): once the fade is done, stops the music and requests
  * MODE_NONE. */
 void Phase::phaseImpl::UpdateStartStage() {
-    if (fn_80044E10() == UnkManager_80044254::STATE_COVERED) {
+    if (GetFadeState() == FadeManager::STATE_COVERED) {
         Singleton<AdvBgmSelector, CreateStatic<AdvBgmSelector> >::Instance()->SelectBgm(
             AdvBgmSelector::BGM_NONE);
         Singleton<AdvModeManager, CreateStatic<AdvModeManager> >::Instance()->RequestMode(

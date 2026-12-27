@@ -11,7 +11,7 @@
 #include "Game/TCsdSystem.h"
 #include "Game/TPjsSceneTour.h"
 #include "Game/GameState.h"
-#include "Game/UnkManager_80044254.h"
+#include "Game/Fade.h"
 #include "Game/UnkObject_80051734.h"
 #include "Game/StageInfoTable.h"
 #include "Game/UnkObject_800BB74C.h"
@@ -34,6 +34,7 @@ using Chao::CSD::CSceneList;
 using Chao::CSD::RCPtr;
 using Sonicteam::System::CreateStatic;
 using Sonicteam::System::Singleton;
+using SonicteamUSA::System::Fade::FadeManager;
 
 namespace AdvReal {
 namespace StoryLibrary {
@@ -107,7 +108,7 @@ static const char *const s_sceneNames[7] = {"Background", "StoryRoute", "SRIcons
 
 Phase::phaseImpl::phaseImpl(int openLibrary)
     : m_state(STATE_LOAD), m_openLibrary(openLibrary), m_item(0), m_entry(0), m_page(0) {
-    fn_80173834(0.0f, 1);
+    FadeIn(TRUE, 0.0f);
 }
 
 Phase::phaseImpl::~phaseImpl() {}
@@ -397,11 +398,11 @@ void Phase::phaseImpl::UpdateLibrary() {
 void Phase::phaseImpl::UpdateStart() {
     switch (m_step) {
     case STEP_0:
-        fn_80173878(1.0f, 1, 1);
+        FadeOut(TRUE, TRUE, 1.0f);
         m_step = STEP_2;
         break;
     case STEP_2:
-        if (fn_80044E10() == UnkManager_80044254::STATE_COVERED) {
+        if (GetFadeState() == FadeManager::STATE_COVERED) {
             Singleton<AdvBgmSelector, CreateStatic<AdvBgmSelector> >::Instance()->SelectBgm(
                 AdvBgmSelector::BGM_NONE);
             Singleton<AdvModeManager, CreateStatic<AdvModeManager> >::Instance()->RequestMode(
@@ -434,11 +435,11 @@ void Phase::phaseImpl::UpdateClose() {
 void Phase::phaseImpl::UpdateContinue() {
     switch (m_step) {
     case STEP_0:
-        fn_80173878(1.0f, 1, 1);
+        FadeOut(TRUE, TRUE, 1.0f);
         m_step = STEP_2;
         break;
     case STEP_2:
-        if (fn_80044E10() == UnkManager_80044254::STATE_COVERED) {
+        if (GetFadeState() == FadeManager::STATE_COVERED) {
             Singleton<CsdProjectCache, CreateStatic<CsdProjectCache> >::Instance()->ReleaseAll();
             Singleton<AdvModeManager, CreateStatic<AdvModeManager> >::Instance()->RequestMode(
                 AdvModeManager::MODE_SYNOPSIS);

@@ -15,7 +15,7 @@ class Phase : public AdvBase {
   public:
     class phaseImpl;
 
-    /* Allocates the 0x38-byte phaseImpl, which starts a fade (fn_80173834(0.0f, 1)) and selects
+    /* Allocates the 0x38-byte phaseImpl, which fades in (FadeIn) and selects
      * AdvBgmSelector::BGM_SYNOPSIS. */
     Phase();
     virtual ~Phase();

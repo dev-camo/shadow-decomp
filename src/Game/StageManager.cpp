@@ -33,7 +33,7 @@
 #include "Game/StageStatus.h"
 #include "Game/TPauseManager.h"
 #include "Game/TBGReadManager.h"
-#include "Game/UnkManager_80044254.h"
+#include "Game/Fade.h"
 #include "Game/NowLoading.h"
 #include "Game/EventMovieManager.h"
 #include "Game/UnkTaskGroup_801D0A78.h"
@@ -106,7 +106,7 @@ StageManager::StageManager(s32 stageId, bool isEventOnly)
     }
     StageActionManager::Instance()->Reset();
     allInitialize();
-    Singleton<UnkManager_80044254, CreateStatic<UnkManager_80044254> >::Instance()->SetAlpha(1.0f);
+    FadeManagerSingleton::Instance()->SetAlpha(1.0f);
 }
 
 StageManager::~StageManager() {

@@ -2,7 +2,7 @@
  * reverse address order (deferred inlining emits functions last-defined first). */
 #include "Game/StageAction.h"
 #include "Game/GameState.h"
-#include "Game/UnkManager_80044254.h"
+#include "Game/Fade.h"
 #include "Game/StageActionManager.h"
 #include "Game/UnkManager_80178678.h"
 #include <dolphin/types.h>
@@ -34,7 +34,7 @@ void InitAction::Update() {
         } else {
             StageActionManager::Instance()->ChangeEntry(StageAction::Play, true);
             UnkManager_80178678::Instance()->StartEvent(EVENT_MOVIE_PRE_STAGE);
-            UnkManagerSingleton_80044254::Instance()->SetAlpha(1.0f);
+            FadeManagerSingleton::Instance()->SetAlpha(1.0f);
         }
         break;
     }

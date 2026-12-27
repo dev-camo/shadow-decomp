@@ -12,7 +12,7 @@
 #include "Game/TGameDefaultParam.h"
 #include "Game/TPjsSceneTour.h"
 #include "Game/GameState.h"
-#include "Game/UnkManager_80044254.h"
+#include "Game/Fade.h"
 #include "Game/SaveMessageManager.h"
 #include "Game/MenuSettings.h"
 #include "Game/UnkObject_800BB74C.h"
@@ -33,6 +33,7 @@ using Chao::CSD::CSceneList;
 using Chao::CSD::RCPtr;
 using Sonicteam::System::CreateStatic;
 using Sonicteam::System::Singleton;
+using SonicteamUSA::System::Fade::FadeManager;
 
 namespace AdvReal {
 namespace Option {
@@ -251,7 +252,7 @@ CHECK_SIZEOF(Phase::phaseImpl, 0x38);
 Phase::phaseImpl::phaseImpl()
     : m_state(STATE_LOAD), m_ready(false), m_noSubtitle(false), m_languageOffset(false),
       m_noAudio(false), m_bgmPlaying(false), m_applied(false) {
-    fn_80173834(0.0f, 1);
+    FadeIn(TRUE, 0.0f);
     m_noAudio = true;
     s_settings.Get().LoadFromGameState(m_languageOffset);
     s_settings.Commit();
@@ -441,7 +442,7 @@ void Phase::phaseImpl::UpdateEdit() {
         case kRowSubtitle:
             if (AreSettingsChanged()) {
                 ChangeState(STATE_APPLY, true);
-                fn_80173878(1.0f, 0, 1);
+                FadeOut(FALSE, TRUE, 1.0f);
                 AudioManager::Instance()->Play(0xE003, 0, NULL);
             }
             break;
@@ -476,7 +477,7 @@ void Phase::phaseImpl::UpdateLoadSave() {
             current.LoadFromGameState(m_languageOffset);
             if (current.value[kRowSubtitle] != s_settings.m_committed.value[kRowSubtitle]) {
                 ChangeState(STATE_APPLY, true);
-                fn_80173878(1.0f, 0, 1);
+                FadeOut(FALSE, TRUE, 1.0f);
             } else {
                 s_settings.Commit();
                 ChangeState(STATE_BROWSE, true);
@@ -492,7 +493,7 @@ void Phase::phaseImpl::UpdateApply() {
     m_ready = true;
     switch (m_step) {
     case STEP_0:
-        if (fn_80044E10() == UnkManager_80044254::STATE_COVERED &&
+        if (GetFadeState() == FadeManager::STATE_COVERED &&
             Singleton<SaveMessageManager, CreateStatic<SaveMessageManager> >::Instance()
                 ->IsHidden()) {
             m_step = STEP_1;
@@ -502,17 +503,17 @@ void Phase::phaseImpl::UpdateApply() {
         ApplySettings();
         s_settings.Commit();
         m_step = STEP_3;
-        fn_80173834(0.0f, 1);
+        FadeIn(TRUE, 0.0f);
         break;
     case STEP_2:
         if (m_saveTask->IsCycleFinished()) {
             m_saveTask->Finish();
-            fn_80173834(0.0f, 1);
+            FadeIn(TRUE, 0.0f);
             m_step = STEP_3;
         }
         break;
     case STEP_3:
-        if (fn_80044E10() == UnkManager_80044254::STATE_CLEAR) {
+        if (GetFadeState() == FadeManager::STATE_CLEAR) {
             ChangeState(STATE_BROWSE, true);
         }
         break;
@@ -537,14 +538,14 @@ void Phase::phaseImpl::UpdateClose() {
                 m_step = STEP_2;
             } else {
                 m_step = STEP_3;
-                fn_80173834(0.0f, 1);
+                FadeIn(TRUE, 0.0f);
             }
         }
         break;
     case STEP_2:
         if (m_saveTask->IsCycleFinished()) {
             m_saveTask->Finish();
-            fn_80173834(0.0f, 1);
+            FadeIn(TRUE, 0.0f);
             m_step = STEP_3;
         }
         break;

@@ -5,12 +5,14 @@
 #include "Game/StageManager.h"
 #include "Game/StageSequencePlayHard.h"
 #include "Game/Render.h"
-#include "Game/UnkManager_80044254.h"
+#include "Game/Fade.h"
 #include "Game/StageActionManager.h"
 #include "Game/SaveMessageManager.h"
 #include "Game/TMessageDisp.h"
 #include "Game/AudioManager.h"
 #include "boost/shared_ptr.hpp"
+
+using SonicteamUSA::System::Fade::FadeManager;
 
 namespace StageAction {
 
@@ -18,14 +20,14 @@ SaveAction::SaveAction() : m_state(0), m_started(false) {
     AudioManager::Instance()->StopBGM();
     StageActionManager *mgr = StageActionManager::Instance();
     mgr->m_isLocked = true;
-    fn_80173878(1.0f, 0, 1);
+    FadeOut(FALSE, TRUE, 1.0f);
 }
 
 SaveAction::~SaveAction() {}
 
 void SaveAction::Update() {
     if (!m_started) {
-        if (fn_80044E10() == UnkManager_80044254::STATE_COVERED) {
+        if (GetFadeState() == FadeManager::STATE_COVERED) {
             LoadStageMessageDisp("Save");
             m_saveTask = new SaveCycle::CycleTask(
                 RenderLevelManager::Instance()->GetLevel(RenderLevel_Gindows),

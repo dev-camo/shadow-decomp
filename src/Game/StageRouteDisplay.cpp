@@ -8,7 +8,7 @@
 #include "Game/TGameInfomation.h"
 #include "Game/GameState.h"
 #include "Game/Render.h"
-#include "Game/UnkManager_80044254.h"
+#include "Game/Fade.h"
 #include "Game/TCsdSystem.h"
 #include "Game/StageInfoTable.h"
 #include "Game/UnkObject_800BB74C.h"
@@ -20,6 +20,7 @@ using Chao::CSD::CNode;
 using Chao::CSD::CProject;
 using Chao::CSD::CScene;
 using Chao::CSD::RCPtr;
+using SonicteamUSA::System::Fade::FadeManager;
 
 StageRouteDisplay::StageRouteDisplay(s32 stageId)
     : StageBase::Base(StageBase::Kind::RouteDisplay), m_project(0) {
@@ -128,7 +129,7 @@ StageRouteDisplay::StageRouteDisplay(s32 stageId)
     }
 
     NowLoading::Hide();
-    fn_80173834(0.0f, 1);
+    FadeIn(TRUE, 0.0f);
     m_state = 0;
 }
 
@@ -147,7 +148,7 @@ StageBase::EndMode::Id StageRouteDisplay::Update() {
     RCPtr<CScene> scene;
     switch (m_state) {
     case 0:
-        if (fn_80044E10() == UnkManager_80044254::STATE_CLEAR) {
+        if (GetFadeState() == FadeManager::STATE_CLEAR) {
             scene = m_project->GetScene("IconsBG");
             scene->SetSpeed(1.0f);
             scene = m_project->GetScene("Pics");
@@ -169,7 +170,7 @@ StageBase::EndMode::Id StageRouteDisplay::Update() {
             if (scene->IsPaused()) {
                 scene = m_project->GetScene("Arrows");
                 if (scene->IsPaused()) {
-                    fn_80173878(1.0f, 0, 1);
+                    FadeOut(FALSE, TRUE, 1.0f);
                     m_state = 2;
                 }
             }
@@ -177,7 +178,7 @@ StageBase::EndMode::Id StageRouteDisplay::Update() {
         break;
 
     case 2:
-        if (fn_80044E10() == UnkManager_80044254::STATE_COVERED) {
+        if (GetFadeState() == FadeManager::STATE_COVERED) {
             if (m_project != 0) {
                 delete m_project;
                 m_project = 0;

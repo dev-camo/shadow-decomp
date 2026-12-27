@@ -3,7 +3,7 @@
 #include "Game/StageAction.h"
 #include "Game/TPauseManager.h"
 #include "Game/GameState.h"
-#include "Game/UnkManager_80044254.h"
+#include "Game/Fade.h"
 #include "Game/StageStatus.h"
 #include "Game/StageInfoTable.h"
 #include <dolphin/types.h>
@@ -11,7 +11,7 @@
 namespace StageAction {
 
 PlayAction::PlayAction() {
-    fn_80173834(0.0f, 1);
+    FadeIn(TRUE, 0.0f);
     g_gameState.currentStage.SetStopped(false);
     g_gameState.frameTime.play.scale = 1.0f;
     if ((StageInfoTable::Instance()->GetRecord(g_gameState.currentStage.stageIndex)->flags &
