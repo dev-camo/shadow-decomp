@@ -45,27 +45,26 @@ class HealCannon : public Weapon::WeaponCannonBase {
 };
 CHECK_SIZEOF(HealCannon, 0x3C);
 
-/* The model descriptions of the weapon and of its item (placeholder names, see
- * WeaponModel.h); both weapon kinds use them. */
-const UnkWeaponModelPart_8006465C s_weaponParts[3] = {
+/* The model descriptions of the weapon and of its item; both weapon kinds use them. */
+const WeaponModelPartDesc s_weaponParts[3] = {
     {-1, 0x2328, 0x48, -1, 0, 0},
     {0x2328, -1, 0x4A, -1, 0, 0},
     {0x2328, -1, 0x49, -1, 0, 0},
 };
 
-const int s_weaponNumbers[1] = {0x2329};
+const int s_weaponNodeIds[1] = {0x2329};
 
-const UnkWeaponModelDesc_8006465C s_weaponModel = {s_weaponParts, 3, s_weaponNumbers, 1};
+const WeaponModelDesc s_weaponModel = {s_weaponParts, 3, s_weaponNodeIds, 1};
 
-const UnkWeaponModelPart_8006465C s_itemParts[3] = {
+const WeaponModelPartDesc s_itemParts[3] = {
     {-1, 0x801, 0x48, -1, 0, 0},
     {0x2328, -1, 0x4A, -1, 0, 0},
     {0x2328, -1, 0x49, -1, 0, 0},
 };
 
-const int s_itemNumbers[2] = {0x2328, 0x801};
+const int s_itemNodeIds[2] = {0x2328, 0x801};
 
-const UnkWeaponModelDesc_8006465C s_itemModel = {s_itemParts, 3, s_itemNumbers, 2};
+const WeaponModelDesc s_itemModel = {s_itemParts, 3, s_itemNodeIds, 2};
 
 const char *HealCannon::s_name01 = "HealCannon01";
 const char *HealCannon::s_name02 = "HealCannon02";

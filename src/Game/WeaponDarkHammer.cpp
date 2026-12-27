@@ -28,12 +28,11 @@ class DarkHammer : public WeaponStickBase {
   public:
     DarkHammer(const boost::weak_ptr<CharInfo> &owner);
     virtual ~DarkHammer();
-    /* Also passes position and rotation to fn_800632E8 of the model and keeps copies of them. */
+    /* Also places the model and keeps copies of position and rotation. */
     virtual void fn_8005CFF0(const Vector3 *position, const UnkRotation3 *rotation);
-    /* Also passes dt to fn_800632A0 of the model and calls UpdateLine. */
+    /* Also advances the model and calls UpdateLine. */
     virtual void Update(float dt);
-    /* Pass the model to fn_80063130 or fn_80063154 when it exists, as the base implementations do,
-     * call the trail's Show or Hide when there is a trail, and clear or set field_0x54. */
+    /* Show or hide the model and the trail, when they exist, and clear or set field_0x54. */
     virtual void fn_8005CF64();
     virtual void fn_8005CF38();
     /* StartAttack also creates the trail when there is none and field_0x54 is clear; EndAttack
@@ -74,26 +73,26 @@ CHECK_SIZEOF(Weapon::DarkHammer, 0x74);
 
 const char *DarkHammer::s_name = "DarkHammer";
 
-/* The model descriptions of the weapon and of its item (placeholder names, see WeaponModel.h). */
-static const UnkWeaponModelSubPart_80063828 s_partNumbers[1] = {{0x6D, 0, 0}};
+/* The model descriptions of the weapon and of its item. */
+static const WeaponModelMotionDesc s_motions[1] = {{0x6D, 0, 0}};
 
-static const UnkWeaponModelPart_8006465C s_weaponParts[2] = {
+static const WeaponModelPartDesc s_weaponParts[2] = {
     {-1, 0x2328, 0x1C, -1, 0, 0},
-    {0x233C, -1, 0x1D, 0x5E, s_partNumbers, 1},
+    {0x233C, -1, 0x1D, 0x5E, s_motions, 1},
 };
 
-static const int s_weaponNumbers[2] = {0x233C, 0x233D};
+static const int s_weaponNodeIds[2] = {0x233C, 0x233D};
 
-static const UnkWeaponModelDesc_8006465C s_weaponModel = {s_weaponParts, 2, s_weaponNumbers, 2};
+static const WeaponModelDesc s_weaponModel = {s_weaponParts, 2, s_weaponNodeIds, 2};
 
-static const UnkWeaponModelPart_8006465C s_itemParts[2] = {
+static const WeaponModelPartDesc s_itemParts[2] = {
     {-1, 0x801, 0x1C, -1, 0, 0},
-    {0x233C, -1, 0x1D, 0x5E, s_partNumbers, 1},
+    {0x233C, -1, 0x1D, 0x5E, s_motions, 1},
 };
 
-static const int s_itemNumbers[2] = {0x2328, 0x801};
+static const int s_itemNodeIds[2] = {0x2328, 0x801};
 
-static const UnkWeaponModelDesc_8006465C s_itemModel = {s_itemParts, 2, s_itemNumbers, 2};
+static const WeaponModelDesc s_itemModel = {s_itemParts, 2, s_itemNodeIds, 2};
 
 DarkHammer::DarkHammer(const boost::weak_ptr<CharInfo> &owner)
     : WeaponStickBase(owner, Kind::DarkHammer, 6.0f) {
@@ -109,20 +108,20 @@ DarkHammer::~DarkHammer() {
 
 void DarkHammer::fn_8005CFF0(const Vector3 *position, const UnkRotation3 *rotation) {
     WeaponStickBase::fn_8005CFF0(position, rotation);
-    field_0x1C->fn_800632E8(position, rotation);
+    field_0x1C->SetTransform(position, rotation);
     field_0x3C = *position;
     field_0x48 = *rotation;
 }
 
 void DarkHammer::Update(float dt) {
     WeaponStickBase::Update(dt);
-    field_0x1C->fn_800632A0(dt);
+    field_0x1C->Update(dt);
     UpdateLine();
 }
 
 void DarkHammer::fn_8005CF64() {
     if (field_0x1C != 0) {
-        field_0x1C->fn_80063130();
+        field_0x1C->Show();
     }
     if (m_trail != 0) {
         m_trail->Show();
@@ -132,7 +131,7 @@ void DarkHammer::fn_8005CF64() {
 
 void DarkHammer::fn_8005CF38() {
     if (field_0x1C != 0) {
-        field_0x1C->fn_80063154();
+        field_0x1C->Hide();
     }
     if (m_trail != 0) {
         m_trail->Hide();

@@ -20,7 +20,7 @@ namespace {
 
 class Reflector : public Weapon::WeaponLaserBase {
   public:
-    Reflector(const boost::weak_ptr<CharInfo> &owner, const UnkWeaponModelDesc_8006465C *modelDesc);
+    Reflector(const boost::weak_ptr<CharInfo> &owner, const WeaponModelDesc *modelDesc);
     virtual ~Reflector();
     virtual void fn_8005CFF0(const Vector3 *position, const UnkRotation3 *rotation);
     virtual void Update(float dt);
@@ -41,32 +41,31 @@ CHECK_SIZEOF(Reflector, 0x48);
 
 const char *Reflector::s_name = "Reflector";
 
-const UnkWeaponModelSubPart_80063828 s_subParts[1] = {
+const WeaponModelMotionDesc s_motions[1] = {
     {0x6B, 0, 0},
 };
 
-const UnkWeaponModelPart_8006465C s_weaponParts[3] = {
+const WeaponModelPartDesc s_weaponParts[3] = {
     {-1, 0x2328, 0x14, -1, 0, 0},
     {0x238C, -1, 0x15, -1, 0, 0},
-    {0x251C, -1, 0x16, 0x5C, s_subParts, 1},
+    {0x251C, -1, 0x16, 0x5C, s_motions, 1},
 };
 
-const int s_weaponNumbers[1] = {0x2329};
+const int s_weaponNodeIds[1] = {0x2329};
 
-const UnkWeaponModelDesc_8006465C s_weaponModel = {s_weaponParts, 3, s_weaponNumbers, 1};
+const WeaponModelDesc s_weaponModel = {s_weaponParts, 3, s_weaponNodeIds, 1};
 
-const UnkWeaponModelPart_8006465C s_itemParts[3] = {
+const WeaponModelPartDesc s_itemParts[3] = {
     {-1, 0x801, 0x14, -1, 0, 0},
     {0x238C, -1, 0x15, -1, 0, 0},
-    {0x251C, -1, 0x16, 0x5C, s_subParts, 1},
+    {0x251C, -1, 0x16, 0x5C, s_motions, 1},
 };
 
-const int s_itemNumbers[2] = {0x2328, 0x801};
+const int s_itemNodeIds[2] = {0x2328, 0x801};
 
-const UnkWeaponModelDesc_8006465C s_itemModel = {s_itemParts, 3, s_itemNumbers, 2};
+const WeaponModelDesc s_itemModel = {s_itemParts, 3, s_itemNodeIds, 2};
 
-Reflector::Reflector(const boost::weak_ptr<CharInfo> &owner,
-                     const UnkWeaponModelDesc_8006465C *modelDesc)
+Reflector::Reflector(const boost::weak_ptr<CharInfo> &owner, const WeaponModelDesc *modelDesc)
     : Weapon::WeaponLaserBase(owner, Weapon::Kind::Reflector) {
     m_type = Weapon::Type::Laser;
     field_0x1C = new WeaponModel(owner, modelDesc);
@@ -76,17 +75,15 @@ Reflector::~Reflector() {
     delete field_0x1C;
 }
 
-/* fn_8005CFF0 and Update require a non-null field_0x1C (successful model allocation in the
- * constructor); fn_8005CFF0 also requires non-null position and rotation inputs (forwarded to
- * WeaponBase::fn_8005CFF0 and fn_800632E8). */
+/* fn_8005CFF0 and Update use the model without a test. */
 void Reflector::fn_8005CFF0(const Vector3 *position, const UnkRotation3 *rotation) {
     Weapon::WeaponBase::fn_8005CFF0(position, rotation);
-    field_0x1C->fn_800632E8(position, rotation);
+    field_0x1C->SetTransform(position, rotation);
 }
 
 void Reflector::Update(float dt) {
     Weapon::WeaponGunBase::Update(dt);
-    field_0x1C->fn_800632A0(dt);
+    field_0x1C->Update(dt);
 }
 
 /* Shoot, ShootAt, Fire and PlayShotEffects use the model without a test. */

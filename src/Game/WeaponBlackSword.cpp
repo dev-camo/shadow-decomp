@@ -25,15 +25,12 @@ class BlackSword : public WeaponStickBase {
   public:
     BlackSword(const boost::weak_ptr<CharInfo> &owner);
     virtual ~BlackSword();
-    /* Copies position and rotation into field_0x40 and field_0x4C and forwards them to
-     * fn_800632E8(field_0x1C, ...). Requires a live field_0x1C model and non-null position and
-     * rotation pointers. */
+    /* Also places the model and keeps position and rotation in field_0x40 and field_0x4C. */
     virtual void fn_8005CFF0(const Vector3 *position, const UnkRotation3 *rotation);
     /* Advances the base stick and field_0x1C model by dt, then calls UpdateLine. Requires a live
      * field_0x1C model with usable frame-0 storage (see UpdateLine). */
     virtual void Update(float dt);
-    /* Forwards field_0x1C (if non-null) to fn_80063130/fn_80063154, notifies m_trail (if non-null)
-     * via Show/Hide, and clears or sets field_0x3C. */
+    /* Show or hide the model and the trail, when they exist, and clear or set field_0x3C. */
     virtual void fn_8005CF64();
     virtual void fn_8005CF38();
     /* Creates a 7-point trail borrowing m_points[0..6] when m_trail is null and field_0x3C is
@@ -80,23 +77,23 @@ CHECK_SIZEOF(Weapon::BlackSword, 0xB0);
 
 const char *BlackSword::s_name = "BlackSword";
 
-static const UnkWeaponModelPart_8006465C s_weaponParts[2] = {
+static const WeaponModelPartDesc s_weaponParts[2] = {
     {-1, 0x2328, 0x1A, -1, 0, 0},
     {0x233C, -1, 0x1B, -1, 0, 0},
 };
 
-static const int s_weaponNumbers[2] = {0x233C, 0x233D};
+static const int s_weaponNodeIds[2] = {0x233C, 0x233D};
 
-static const UnkWeaponModelDesc_8006465C s_weaponModel = {s_weaponParts, 2, s_weaponNumbers, 2};
+static const WeaponModelDesc s_weaponModel = {s_weaponParts, 2, s_weaponNodeIds, 2};
 
-static const UnkWeaponModelPart_8006465C s_itemParts[2] = {
+static const WeaponModelPartDesc s_itemParts[2] = {
     {-1, 0x801, 0x1A, -1, 0, 0},
     {0x233C, -1, 0x1B, -1, 0, 0},
 };
 
-static const int s_itemNumbers[2] = {0x2328, 0x801};
+static const int s_itemNodeIds[2] = {0x2328, 0x801};
 
-static const UnkWeaponModelDesc_8006465C s_itemModel = {s_itemParts, 2, s_itemNumbers, 2};
+static const WeaponModelDesc s_itemModel = {s_itemParts, 2, s_itemNodeIds, 2};
 
 void BlackSword::Initialize() {
     printf("%s::Initialize\n", s_name);
@@ -124,20 +121,20 @@ BlackSword::~BlackSword() {
 
 void BlackSword::fn_8005CFF0(const Vector3 *position, const UnkRotation3 *rotation) {
     WeaponStickBase::fn_8005CFF0(position, rotation);
-    field_0x1C->fn_800632E8(position, rotation);
+    field_0x1C->SetTransform(position, rotation);
     field_0x40 = *position;
     field_0x4C = *rotation;
 }
 
 void BlackSword::Update(float dt) {
     WeaponStickBase::Update(dt);
-    field_0x1C->fn_800632A0(dt);
+    field_0x1C->Update(dt);
     UpdateLine();
 }
 
 void BlackSword::fn_8005CF64() {
     if (field_0x1C != 0) {
-        field_0x1C->fn_80063130();
+        field_0x1C->Show();
     }
     if (m_trail != 0) {
         m_trail->Show();
@@ -147,7 +144,7 @@ void BlackSword::fn_8005CF64() {
 
 void BlackSword::fn_8005CF38() {
     if (field_0x1C != 0) {
-        field_0x1C->fn_80063154();
+        field_0x1C->Hide();
     }
     if (m_trail != 0) {
         m_trail->Hide();

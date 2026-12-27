@@ -49,29 +49,29 @@ CHECK_SIZEOF(Weapon::RingShot, 0x3C);
 
 const char *RingShot::s_name = "RingShot";
 
-static const UnkWeaponModelSubPart_80063828 s_ringShotSubParts[1] = {
+static const WeaponModelMotionDesc s_ringShotMotions[1] = {
     {0x6A, 0, 0},
 };
 
-static const UnkWeaponModelPart_8006465C s_weaponParts[3] = {
+static const WeaponModelPartDesc s_weaponParts[3] = {
     {-1, 0x2328, 0x10, -1, 0, 0},
-    {0x251C, -1, 0x11, 0x5B, s_ringShotSubParts, 1},
+    {0x251C, -1, 0x11, 0x5B, s_ringShotMotions, 1},
     {0x251C, -1, 0x12, -1, 0, 0},
 };
 
-static const int s_weaponNumbers[1] = {0x2329};
+static const int s_weaponNodeIds[1] = {0x2329};
 
-static const UnkWeaponModelDesc_8006465C s_weaponModel = {s_weaponParts, 3, s_weaponNumbers, 1};
+static const WeaponModelDesc s_weaponModel = {s_weaponParts, 3, s_weaponNodeIds, 1};
 
-static const UnkWeaponModelPart_8006465C s_itemParts[3] = {
+static const WeaponModelPartDesc s_itemParts[3] = {
     {-1, 0x2328, 0x10, -1, 0, 0},
-    {0x251C, -1, 0x11, 0x5B, s_ringShotSubParts, 1},
+    {0x251C, -1, 0x11, 0x5B, s_ringShotMotions, 1},
     {0x251C, -1, 0x12, -1, 0, 0},
 };
 
-static const int s_itemNumbers[2] = {0x2328, 0x801};
+static const int s_itemNodeIds[2] = {0x2328, 0x801};
 
-static const UnkWeaponModelDesc_8006465C s_itemModel = {s_itemParts, 3, s_itemNumbers, 2};
+static const WeaponModelDesc s_itemModel = {s_itemParts, 3, s_itemNodeIds, 2};
 
 /* inline: the original has no out-of-line constructor; Create expands it. */
 inline RingShot::RingShot(const boost::weak_ptr<CharInfo> &owner)
@@ -85,12 +85,12 @@ RingShot::~RingShot() {
 
 void RingShot::fn_8005CFF0(const Vector3 *position, const UnkRotation3 *rotation) {
     WeaponGunBase::fn_8005CFF0(position, rotation);
-    field_0x1C->fn_800632E8(position, rotation);
+    field_0x1C->SetTransform(position, rotation);
 }
 
 void RingShot::Update(float dt) {
     WeaponGunBase::Update(dt);
-    field_0x1C->fn_800632A0(dt);
+    field_0x1C->Update(dt);
 }
 
 float RingShot::Shoot(const Vector3 &arg) {

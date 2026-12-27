@@ -20,7 +20,7 @@ namespace {
 
 class Splitter : public Weapon::WeaponLaserBase {
   public:
-    Splitter(const boost::weak_ptr<CharInfo> &owner, const UnkWeaponModelDesc_8006465C *modelDesc);
+    Splitter(const boost::weak_ptr<CharInfo> &owner, const WeaponModelDesc *modelDesc);
     virtual ~Splitter();
     virtual void fn_8005CFF0(const Vector3 *position, const UnkRotation3 *rotation);
     virtual void Update(float dt);
@@ -41,32 +41,31 @@ CHECK_SIZEOF(Splitter, 0x48);
 
 const char *Splitter::s_name = "Splitter";
 
-const UnkWeaponModelSubPart_80063828 s_subParts[1] = {
+const WeaponModelMotionDesc s_motions[1] = {
     {0x6C, 0, 0},
 };
 
-const UnkWeaponModelPart_8006465C s_weaponParts[3] = {
+const WeaponModelPartDesc s_weaponParts[3] = {
     {-1, 0x2328, 0x17, -1, 0, 0},
     {0x251C, -1, 0x18, -1, 0, 0},
-    {0x251C, -1, 0x19, 0x5D, s_subParts, 1},
+    {0x251C, -1, 0x19, 0x5D, s_motions, 1},
 };
 
-const int s_weaponNumbers[1] = {0x2329};
+const int s_weaponNodeIds[1] = {0x2329};
 
-const UnkWeaponModelDesc_8006465C s_weaponModel = {s_weaponParts, 3, s_weaponNumbers, 1};
+const WeaponModelDesc s_weaponModel = {s_weaponParts, 3, s_weaponNodeIds, 1};
 
-const UnkWeaponModelPart_8006465C s_itemParts[3] = {
+const WeaponModelPartDesc s_itemParts[3] = {
     {-1, 0x801, 0x17, -1, 0, 0},
     {0x251C, -1, 0x18, -1, 0, 0},
-    {0x251C, -1, 0x19, 0x5D, s_subParts, 1},
+    {0x251C, -1, 0x19, 0x5D, s_motions, 1},
 };
 
-const int s_itemNumbers[2] = {0x2328, 0x801};
+const int s_itemNodeIds[2] = {0x2328, 0x801};
 
-const UnkWeaponModelDesc_8006465C s_itemModel = {s_itemParts, 3, s_itemNumbers, 2};
+const WeaponModelDesc s_itemModel = {s_itemParts, 3, s_itemNodeIds, 2};
 
-Splitter::Splitter(const boost::weak_ptr<CharInfo> &owner,
-                   const UnkWeaponModelDesc_8006465C *modelDesc)
+Splitter::Splitter(const boost::weak_ptr<CharInfo> &owner, const WeaponModelDesc *modelDesc)
     : Weapon::WeaponLaserBase(owner, Weapon::Kind::Splitter) {
     m_type = Weapon::Type::Laser;
     field_0x1C = new WeaponModel(owner, modelDesc);
@@ -76,17 +75,15 @@ Splitter::~Splitter() {
     delete field_0x1C;
 }
 
-/* fn_8005CFF0 and Update require a non-null field_0x1C (successful model allocation in the
- * constructor); fn_8005CFF0 also requires non-null position and rotation inputs (forwarded to
- * WeaponBase::fn_8005CFF0 and fn_800632E8). */
+/* fn_8005CFF0 and Update use the model without a test. */
 void Splitter::fn_8005CFF0(const Vector3 *position, const UnkRotation3 *rotation) {
     Weapon::WeaponBase::fn_8005CFF0(position, rotation);
-    field_0x1C->fn_800632E8(position, rotation);
+    field_0x1C->SetTransform(position, rotation);
 }
 
 void Splitter::Update(float dt) {
     Weapon::WeaponGunBase::Update(dt);
-    field_0x1C->fn_800632A0(dt);
+    field_0x1C->Update(dt);
 }
 
 /* Shoot, ShootAt, Fire and PlayShotEffects use the model without a test. */

@@ -48,29 +48,29 @@ CHECK_SIZEOF(Weapon::FlashShot, 0x3C);
 
 const char *FlashShot::s_name = "FlashShot";
 
-static const UnkWeaponModelSubPart_80063828 s_subParts[1] = {
+static const WeaponModelMotionDesc s_motions[1] = {
     {0x69, 0, 0},
 };
 
-static const UnkWeaponModelPart_8006465C s_weaponParts[3] = {
+static const WeaponModelPartDesc s_weaponParts[3] = {
     {-1, 0x2328, 0xD, -1, 0, 0},
-    {0x251C, -1, 0xE, 0x5A, s_subParts, 1},
+    {0x251C, -1, 0xE, 0x5A, s_motions, 1},
     {0x251C, -1, 0xF, -1, 0, 0},
 };
 
-static const int s_weaponNumbers[1] = {0x2329};
+static const int s_weaponNodeIds[1] = {0x2329};
 
-static const UnkWeaponModelDesc_8006465C s_weaponModel = {s_weaponParts, 3, s_weaponNumbers, 1};
+static const WeaponModelDesc s_weaponModel = {s_weaponParts, 3, s_weaponNodeIds, 1};
 
-static const UnkWeaponModelPart_8006465C s_itemParts[3] = {
+static const WeaponModelPartDesc s_itemParts[3] = {
     {-1, 0x801, 0xD, -1, 0, 0},
-    {0x251C, -1, 0xE, 0x5A, s_subParts, 1},
+    {0x251C, -1, 0xE, 0x5A, s_motions, 1},
     {0x251C, -1, 0xF, -1, 0, 0},
 };
 
-static const int s_itemNumbers[2] = {0x2328, 0x801};
+static const int s_itemNodeIds[2] = {0x2328, 0x801};
 
-static const UnkWeaponModelDesc_8006465C s_itemModel = {s_itemParts, 3, s_itemNumbers, 2};
+static const WeaponModelDesc s_itemModel = {s_itemParts, 3, s_itemNodeIds, 2};
 
 /* inline: the original has no out-of-line constructor; Create expands it. */
 inline FlashShot::FlashShot(const boost::weak_ptr<CharInfo> &owner)
@@ -84,12 +84,12 @@ FlashShot::~FlashShot() {
 
 void FlashShot::fn_8005CFF0(const Vector3 *position, const UnkRotation3 *rotation) {
     WeaponGunBase::fn_8005CFF0(position, rotation);
-    field_0x1C->fn_800632E8(position, rotation);
+    field_0x1C->SetTransform(position, rotation);
 }
 
 void FlashShot::Update(float dt) {
     WeaponGunBase::Update(dt);
-    field_0x1C->fn_800632A0(dt);
+    field_0x1C->Update(dt);
 }
 
 float FlashShot::Shoot(const Vector3 &arg) {

@@ -49,7 +49,7 @@ const int kFlameEffect = 0x19;
 class Torch : public Weapon::WeaponStickBase {
   public:
     Torch(const boost::weak_ptr<CharInfo> &owner, Weapon::Kind::Id kind, int resourceKey,
-          const UnkWeaponModelDesc_8006465C *desc, float damage);
+          const WeaponModelDesc *desc, float damage);
     virtual ~Torch();
     virtual void fn_8005CFF0(const Vector3 *position, const UnkRotation3 *rotation);
     virtual void Update(float dt);
@@ -88,7 +88,7 @@ CHECK_SIZEOF(Torch, 0x90);
 /* TorchItem (class name from RTTI): the torch's pickup, with the flame on its model frame 2. */
 class TorchItem : public Weapon::Item {
   public:
-    TorchItem(int resourceKey, const UnkWeaponModelDesc_8006465C *desc);
+    TorchItem(int resourceKey, const WeaponModelDesc *desc);
     virtual ~TorchItem();
     virtual void Update(float dt);
 
@@ -103,7 +103,7 @@ CHECK_OFFSETOF(TorchItem, m_flamePosition, 0x10);
 CHECK_SIZEOF(TorchItem, 0x24);
 
 Torch::Torch(const boost::weak_ptr<CharInfo> &owner, Weapon::Kind::Id kind, int resourceKey,
-             const UnkWeaponModelDesc_8006465C *desc, float damage)
+             const WeaponModelDesc *desc, float damage)
     : WeaponStickBase(owner, kind, damage) {
     m_hidden = false;
     field_0x1C = new WeaponModel(m_owner, resourceKey, desc);
@@ -131,18 +131,18 @@ Torch::~Torch() {
 
 void Torch::fn_8005CFF0(const Vector3 *position, const UnkRotation3 *rotation) {
     WeaponBase::fn_8005CFF0(position, rotation);
-    field_0x1C->fn_800632E8(position, rotation);
+    field_0x1C->SetTransform(position, rotation);
 }
 
 void Torch::Update(float dt) {
     WeaponStickBase::Update(dt);
-    field_0x1C->fn_800632A0(dt);
+    field_0x1C->Update(dt);
     UpdateLine();
 }
 
 void Torch::fn_8005CF64() {
     if (field_0x1C != 0) {
-        field_0x1C->fn_80063130();
+        field_0x1C->Show();
     }
     if (m_trail != 0) {
         m_trail->Show();
@@ -155,7 +155,7 @@ void Torch::fn_8005CF64() {
 
 void Torch::fn_8005CF38() {
     if (field_0x1C != 0) {
-        field_0x1C->fn_80063154();
+        field_0x1C->Hide();
     }
     if (m_trail != 0) {
         m_trail->Hide();
@@ -298,8 +298,7 @@ void Torch::OnHitBefore(AttackCallbackParam &param) {
 
 void Torch::OnHitAfter(AttackCallbackParam &) {}
 
-TorchItem::TorchItem(int resourceKey, const UnkWeaponModelDesc_8006465C *desc)
-    : Item(resourceKey, desc) {
+TorchItem::TorchItem(int resourceKey, const WeaponModelDesc *desc) : Item(resourceKey, desc) {
     //! @bug m_flamePosition stays unset until UpdateEffect, but Update calls StartEffect first, so
     //! the flame created on the first update is placed at the unset position (PlayStageEffect
     //! passes it to SetBasePosition, USA (GUPE8P) 0x80168D0C) before UpdateEffect moves it to
@@ -350,17 +349,17 @@ namespace Torch0300 {
 
 const char *s_name = "Torch0300";
 
-const UnkWeaponModelPart_8006465C s_weaponParts[1] = {
+const WeaponModelPartDesc s_weaponParts[1] = {
     {-1, 0x2328, 0x26, -1, 0, 0},
 };
-const int s_weaponNumbers[2] = {0x233C, 0x233D};
-const UnkWeaponModelDesc_8006465C s_weaponModel = {s_weaponParts, 1, s_weaponNumbers, 2};
+const int s_weaponNodeIds[2] = {0x233C, 0x233D};
+const WeaponModelDesc s_weaponModel = {s_weaponParts, 1, s_weaponNodeIds, 2};
 
-const UnkWeaponModelPart_8006465C s_itemParts[1] = {
+const WeaponModelPartDesc s_itemParts[1] = {
     {-1, 0x801, 0x26, -1, 0, 0},
 };
-const int s_itemNumbers[3] = {0x2328, 0x801, 0x233D};
-const UnkWeaponModelDesc_8006465C s_itemModel = {s_itemParts, 1, s_itemNumbers, 3};
+const int s_itemNodeIds[3] = {0x2328, 0x801, 0x233D};
+const WeaponModelDesc s_itemModel = {s_itemParts, 1, s_itemNodeIds, 3};
 
 void Initialize() {
     printf("%s::Initialize\n", s_name);

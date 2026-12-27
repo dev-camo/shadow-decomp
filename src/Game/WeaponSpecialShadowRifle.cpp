@@ -23,9 +23,9 @@ class ShadowRifle : public Weapon::WeaponGunBase {
   public:
     ShadowRifle(const boost::weak_ptr<CharInfo> &owner);
     virtual ~ShadowRifle();
-    /* Also passes position and rotation to fn_800632E8 of the model. */
+    /* Also places the model. */
     virtual void fn_8005CFF0(const Vector3 *position, const UnkRotation3 *rotation);
-    /* Also passes dt to fn_800632A0 of the model. */
+    /* Also advances the model. */
     virtual void Update(float dt);
     /* Pass the bullet parameters that fn_80069424 (Shoot) or fn_80069298 (ShootAt) builds at the
      * model's frame 0 to fn_80051C34 with m_kind as the bullet kind, call
@@ -46,30 +46,30 @@ CHECK_SIZEOF(ShadowRifle, 0x3C);
 
 const char *ShadowRifle::s_name = "ShadowRifle";
 
-/* The model descriptions of the weapon and of its item (placeholder names, see WeaponModel.h). */
-const UnkWeaponModelSubPart_80063828 s_partNumbers[1] = {{0x76, 0, 0}};
+/* The model descriptions of the weapon and of its item. */
+const WeaponModelMotionDesc s_motions[1] = {{0x76, 0, 0}};
 
-const UnkWeaponModelPart_8006465C s_weaponParts[4] = {
+const WeaponModelPartDesc s_weaponParts[4] = {
     {-1, 0x2328, 0x50, -1, 0, 0},
     {0x3E8, -1, 0x52, -1, 0, 0},
     {0x3E8, -1, 0x53, -1, 0, 0},
-    {0x3E9, -1, 0x51, 0x65, s_partNumbers, 1},
+    {0x3E9, -1, 0x51, 0x65, s_motions, 1},
 };
 
-const int s_weaponNumbers[1] = {0x2329};
+const int s_weaponNodeIds[1] = {0x2329};
 
-const UnkWeaponModelDesc_8006465C s_weaponModel = {s_weaponParts, 4, s_weaponNumbers, 1};
+const WeaponModelDesc s_weaponModel = {s_weaponParts, 4, s_weaponNodeIds, 1};
 
-const UnkWeaponModelPart_8006465C s_itemParts[4] = {
+const WeaponModelPartDesc s_itemParts[4] = {
     {-1, 0x801, 0x50, -1, 0, 0},
     {0x3E8, -1, 0x52, -1, 0, 0},
     {0x3E8, -1, 0x53, -1, 0, 0},
-    {0x3E9, -1, 0x51, 0x65, s_partNumbers, 1},
+    {0x3E9, -1, 0x51, 0x65, s_motions, 1},
 };
 
-const int s_itemNumbers[2] = {0x2328, 0x801};
+const int s_itemNodeIds[2] = {0x2328, 0x801};
 
-const UnkWeaponModelDesc_8006465C s_itemModel = {s_itemParts, 4, s_itemNumbers, 2};
+const WeaponModelDesc s_itemModel = {s_itemParts, 4, s_itemNodeIds, 2};
 
 /* inline: the original has no out-of-line constructor; Create expands it. */
 inline ShadowRifle::ShadowRifle(const boost::weak_ptr<CharInfo> &owner)
@@ -83,12 +83,12 @@ ShadowRifle::~ShadowRifle() {
 
 void ShadowRifle::fn_8005CFF0(const Vector3 *position, const UnkRotation3 *rotation) {
     Weapon::WeaponGunBase::fn_8005CFF0(position, rotation);
-    field_0x1C->fn_800632E8(position, rotation);
+    field_0x1C->SetTransform(position, rotation);
 }
 
 void ShadowRifle::Update(float dt) {
     Weapon::WeaponGunBase::Update(dt);
-    field_0x1C->fn_800632A0(dt);
+    field_0x1C->Update(dt);
 }
 
 float ShadowRifle::Shoot(const Vector3 &arg) {

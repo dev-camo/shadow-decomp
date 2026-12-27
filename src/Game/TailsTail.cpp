@@ -12,20 +12,20 @@ namespace Player {
 namespace Npc {
 namespace Tails {
 
-/* The tail model's description: one part with 21 sub-part records (meanings of the words as
- * described in WeaponModel.h). */
-static const UnkWeaponModelSubPart_80063828 s_tailSubParts[21] = {
+/* The tail model's description: one part with 21 motion records (meanings of the words as described
+ * in WeaponModel.h). */
+static const WeaponModelMotionDesc s_tailMotions[21] = {
     {11, 31, 0},  {11, 22, 1},  {11, 23, 2},  {11, 24, 3},  {11, 25, 4},  {11, 26, 5},
     {11, 27, 6},  {11, 28, 7},  {11, 29, 8},  {11, 30, 9},  {11, 32, 10}, {11, 33, 11},
     {11, 34, 12}, {11, 35, 13}, {11, 36, 14}, {11, 37, 15}, {11, 42, 16}, {11, 39, 17},
     {11, 38, 18}, {11, 40, 19}, {11, 41, 20},
 };
 
-static const UnkWeaponModelPart_8006465C s_tailParts[1] = {
-    {-1, -1, 3, 10, s_tailSubParts, 21},
+static const WeaponModelPartDesc s_tailParts[1] = {
+    {-1, -1, 3, 10, s_tailMotions, 21},
 };
 
-static const UnkWeaponModelDesc_8006465C s_tailModel = {s_tailParts, 1, 0, 0};
+static const WeaponModelDesc s_tailModel = {s_tailParts, 1, 0, 0};
 
 /* Tail's implementation object (name inferred; method names inferred from their bodies).
  * Requirements: owner must be non-null and have a motion (m_motion). The matrix of that motion's
@@ -88,8 +88,8 @@ void TailImpl::UpdateModel(float dt) {
         } else {
             matrix = *m_nodeMatrix;
         }
-        m_model->fn_800632C4(&matrix);
-        m_model->fn_800632A0(dt);
+        m_model->SetMatrix(&matrix);
+        m_model->Update(dt);
     }
 }
 
@@ -108,20 +108,20 @@ void Tail::CollectClumps(std::vector<void *> &) {}
 
 void Tail::SetMotion(int motion) {
     if (m_impl->m_model != 0) {
-        m_impl->m_model->fn_80063258(motion);
-        m_impl->m_model->fn_8006327C();
+        m_impl->m_model->SetMotion(motion);
+        m_impl->m_model->EnableMotionLoop();
     }
 }
 
 void Tail::Show() {
     if (m_impl->m_model != 0) {
-        m_impl->m_model->fn_80063130();
+        m_impl->m_model->Show();
     }
 }
 
 void Tail::Hide() {
     if (m_impl->m_model != 0) {
-        m_impl->m_model->fn_80063154();
+        m_impl->m_model->Hide();
     }
 }
 

@@ -9,7 +9,7 @@
 namespace Weapon {
 
 WeaponCannonBase::WeaponCannonBase(const boost::weak_ptr<CharInfo> &owner, Kind::Id kind,
-                                   const UnkWeaponModelDesc_8006465C *desc)
+                                   const WeaponModelDesc *desc)
     : WeaponBase(owner, kind, Type::Cannon) {
     if (desc != 0) {
         field_0x1C = new WeaponModel(owner, desc);
@@ -27,14 +27,14 @@ WeaponCannonBase::~WeaponCannonBase() {
 void WeaponCannonBase::fn_8005CFF0(const Vector3 *position, const UnkRotation3 *rotation) {
     WeaponBase::fn_8005CFF0(position, rotation);
     if (field_0x1C != 0) {
-        field_0x1C->fn_800632E8(position, rotation);
+        field_0x1C->SetTransform(position, rotation);
     }
 }
 
 void WeaponCannonBase::Update(float dt) {
     field_0x38 = 0;
     if (field_0x1C != 0) {
-        field_0x1C->fn_800632A0(dt);
+        field_0x1C->Update(dt);
     }
 }
 

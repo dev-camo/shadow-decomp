@@ -39,9 +39,8 @@ class Tail : public Task {
      * call them. */
     void Hide();
     void Show();
-    /* When the model was created, requests motion (fn_80063258) and enables looping
-     * (fn_8006327C). The Tails motion passes a word of its motion-state table here (name
-     * inferred). */
+    /* Starts motion and makes it loop, when the model was created. The Tails motion passes a word
+     * of its motion-state table here (name inferred). */
     void SetMotion(int motion);
     /* Does nothing. The Tails motion passes its list of objects here, as other motion files pass
      * theirs to the hand task; the parameter type and name follow that call (name inferred). */

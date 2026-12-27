@@ -76,9 +76,9 @@ Impl::Impl(Task *parent, const Vector3 &position, const UnkRotation3 &rotation,
         return;
     }
 
-    m_item->fn_8005F274(&g_zeroVector, &g_zeroRotation);
-    m_item->fn_8005F0F4(&m_position, &m_rotation, &position, &rotation);
-    m_item->fn_8005F274(&m_position, &m_rotation);
+    m_item->SetTransform(&g_zeroVector, &g_zeroRotation);
+    m_item->GetTransformFromGrip(&m_position, &m_rotation, &position, &rotation);
+    m_item->SetTransform(&m_position, &m_rotation);
 
     /* The target rotation points the item's -x axis along the horizontal part of that axis after
      * the start rotation (the +x axis when it is vertical). */
@@ -95,7 +95,7 @@ Impl::Impl(Task *parent, const Vector3 &position, const UnkRotation3 &rotation,
 
 Impl::~Impl() {}
 
-/* All time comparisons are strict. When the item's m_ammo is 0, the item gets fn_8005F09C once
+/* All time comparisons are strict. When the item's m_ammo is 0, the item starts to blink once
  * m_time exceeds 0.4 seconds, and the finished flag is set once the sweep reports ground or m_time
  * exceeds 0.8 seconds. Otherwise, when the sweep reports ground, the item is put down (PutDown) and
  * the finished flag is set. In both cases the flag is also set once m_time exceeds 10 seconds.
@@ -108,7 +108,7 @@ void Impl::Update(float dt) {
 
     if (m_item->m_ammo == 0) {
         if (m_time > 0.4f && m_item) {
-            m_item->fn_8005F09C();
+            m_item->StartBlink();
         }
         if (m_sweepFlags.Test(0) || m_time > 0.8f) {
             Finish();
@@ -123,7 +123,7 @@ void Impl::Update(float dt) {
     }
 
     if (m_item) {
-        m_item->fn_8005F274(&m_position, &m_rotation);
+        m_item->SetTransform(&m_position, &m_rotation);
         m_item->Update(dt);
     }
 }

@@ -34,24 +34,22 @@ const int kBigWormShooterMaxTargets = 2;
 
 class WormShooterBase : public Weapon::WeaponLockonBase {
   public:
-    /* Builds the weapon's model from weaponModel and maxTargets worm models from wormModel,
-     * passing each worm to fn_80063154, which reads the worm's first word unchecked (USA
-     * (GUPE8P) 0x80063160), so every allocation must succeed. The destructor deletes the worms;
-     * m_worms frees the pointer array. */
+    /* Builds the weapon's model from weaponModel and maxTargets worm models from wormModel, which
+     * it hides. The worms are used without a test, so every allocation must succeed. The destructor
+     * deletes the worms; m_worms frees the pointer array. */
     WormShooterBase(const boost::weak_ptr<CharInfo> &owner, Weapon::Kind::Id kind, int maxTargets,
-                    const UnkWeaponModelDesc_8006465C *weaponModel,
-                    const UnkWeaponModelDesc_8006465C *wormModel);
+                    const WeaponModelDesc *weaponModel, const WeaponModelDesc *wormModel);
     virtual ~WormShooterBase();
     /* Forwards field_0x1C unchecked after construction; requires a live model. */
     virtual void fn_8005CFF0(const Vector3 *position, const UnkRotation3 *rotation);
     /* Advances the base lock-on weapon and the field_0x1C model by dt, updates lock-on tracking
-     * from frame 0 with range fn_80051AC8(m_kind) and advances the lock-on timer. Then it
-     * passes the worms already fired (the first field_0x40) to fn_80063154, places the next ones
-     * up to GetTargetCount() at frames i + 1 of the model (starting at field_0x40 + 1, so above
-     * frame 1 once worms were fired) and passes them to fn_80063130, and passes the rest up to
-     * GetMaxTargets() to fn_80063154. Each of the three bounds (field_0x40, GetTargetCount() and
-     * GetMaxTargets()) must be within the lock-on count the worms were built for; none is
-     * checked, and the first two are used even when they exceed GetMaxTargets(). */
+     * from frame 0 with range fn_80051AC8(m_kind) and advances the lock-on timer. Then it hides the
+     * worms already fired (the first field_0x40), places the next ones up to GetTargetCount() at
+     * frames i + 1 of the model (starting at field_0x40 + 1, so above frame 1 once worms were
+     * fired) and shows them, and hides the rest up to GetMaxTargets(). Each of the three bounds
+     * (field_0x40, GetTargetCount() and GetMaxTargets()) must be within the lock-on count the worms
+     * were built for; none is checked, and the first two are used even when they exceed
+     * GetMaxTargets(). */
     virtual void Update(float dt);
     /* Overrides WeaponBase::fn_8005C0DC (which returns false) to return true. */
     virtual bool fn_8005C0DC();
@@ -59,12 +57,10 @@ class WormShooterBase : public Weapon::WeaponLockonBase {
      * AudioManager::Instance()). */
     virtual void OnLockon();
     /* Fires the worm at frame (frameIndex + 1) of the model, counts it as fired, plays the shot
-     * sound and advances the lock-on shot state; returns the time to the next shot. Requires a
-     * live field_0x1C model with a usable frame 0: WeaponModel::GetFrameMatrix calls
-     * UnkModel_8006465C::GetFrameMatrix, whose signed test (USA (GUPE8P) 0x80064150) sends an
-     * index at or above the frame count to frame 0, while a negative index is not caught.
-     * frameIndex + 1 becomes field_0x40, the next update's first loop bound, so it must not
-     * exceed the lock-on count. */
+     * sound and advances the lock-on shot state; returns the time to the next shot.
+     * WeaponModel::GetFrameMatrix gives the first frame when the model has no such frame.
+     * frameIndex + 1 becomes field_0x40, the next update's first loop bound, so it must not exceed
+     * the lock-on count. */
     virtual float OnFire(const boost::shared_ptr<Weapon::LockonTarget> &target, int frameIndex);
 
     static Weapon::WeaponBase *Create(const boost::weak_ptr<CharInfo> &owner);
@@ -110,100 +106,99 @@ CHECK_OFFSETOF(WormShooterBase, field_0x40, 0x40);
 const char *WormShooterBase::s_name = "WormShooter";
 int WormShooterBase::s_ammo = 6;
 
-const UnkWeaponModelPart_8006465C s_wormParts[1] = {
+const WeaponModelPartDesc s_wormParts[1] = {
     {-1, -1, 0x2D, -1, 0, 0},
 };
 
-const UnkWeaponModelDesc_8006465C s_wormModel = {s_wormParts, 1, 0, 0};
+const WeaponModelDesc s_wormModel = {s_wormParts, 1, 0, 0};
 
-const UnkWeaponModelPart_8006465C s_weaponParts[3] = {
+const WeaponModelPartDesc s_weaponParts[3] = {
     {-1, 0x2328, 0x29, -1, 0, 0},
     {0x238C, -1, 0x23, -1, 0, 0},
     {0x238C, -1, 0x24, -1, 0, 0},
 };
 
-const int s_weaponNumbers[3] = {0x2329, 0x2329, 0x232A};
+const int s_weaponNodeIds[3] = {0x2329, 0x2329, 0x232A};
 
-const UnkWeaponModelDesc_8006465C s_weaponModel = {s_weaponParts, 3, s_weaponNumbers, 3};
+const WeaponModelDesc s_weaponModel = {s_weaponParts, 3, s_weaponNodeIds, 3};
 
-const UnkWeaponModelPart_8006465C s_itemParts[3] = {
+const WeaponModelPartDesc s_itemParts[3] = {
     {-1, 0x801, 0x29, -1, 0, 0},
     {0x238C, -1, 0x23, -1, 0, 0},
     {0x238C, -1, 0x24, -1, 0, 0},
 };
 
-const int s_itemNumbers[2] = {0x2328, 0x801};
+const int s_itemNodeIds[2] = {0x2328, 0x801};
 
-const UnkWeaponModelDesc_8006465C s_itemModel = {s_itemParts, 3, s_itemNumbers, 2};
+const WeaponModelDesc s_itemModel = {s_itemParts, 3, s_itemNodeIds, 2};
 
 const char *WormShooterBase::s_nameWide = "WideWormShooter";
 int WormShooterBase::s_ammoWide = 0x12;
 
-const UnkWeaponModelPart_8006465C s_wormPartsWide[1] = {
+const WeaponModelPartDesc s_wormPartsWide[1] = {
     {-1, -1, 0x2D, -1, 0, 0},
 };
 
-const UnkWeaponModelDesc_8006465C s_wormModelWide = {s_wormPartsWide, 1, 0, 0};
+const WeaponModelDesc s_wormModelWide = {s_wormPartsWide, 1, 0, 0};
 
-const UnkWeaponModelPart_8006465C s_weaponPartsWide[3] = {
+const WeaponModelPartDesc s_weaponPartsWide[3] = {
     {-1, 0x2328, 0x2A, -1, 0, 0},
     {0x238C, -1, 0x25, -1, 0, 0},
     {0x238C, -1, 0x26, -1, 0, 0},
 };
 
-const int s_weaponNumbersWide[7] = {0x2329, 0x2329, 0x232A, 0x232B, 0x232C, 0x232D, 0x232E};
+const int s_weaponNodeIdsWide[7] = {0x2329, 0x2329, 0x232A, 0x232B, 0x232C, 0x232D, 0x232E};
 
-const UnkWeaponModelDesc_8006465C s_weaponModelWide = {s_weaponPartsWide, 3, s_weaponNumbersWide,
-                                                       7};
+const WeaponModelDesc s_weaponModelWide = {s_weaponPartsWide, 3, s_weaponNodeIdsWide, 7};
 
-const UnkWeaponModelPart_8006465C s_itemPartsWide[3] = {
+const WeaponModelPartDesc s_itemPartsWide[3] = {
     {-1, 0x801, 0x2A, -1, 0, 0},
     {0x238C, -1, 0x25, -1, 0, 0},
     {0x238C, -1, 0x26, -1, 0, 0},
 };
 
-const int s_itemNumbersWide[2] = {0x2328, 0x801};
+const int s_itemNodeIdsWide[2] = {0x2328, 0x801};
 
-const UnkWeaponModelDesc_8006465C s_itemModelWide = {s_itemPartsWide, 3, s_itemNumbersWide, 2};
+const WeaponModelDesc s_itemModelWide = {s_itemPartsWide, 3, s_itemNodeIdsWide, 2};
 
 const char *WormShooterBase::s_nameBig = "BigWormShooter";
 int WormShooterBase::s_ammoBig = 8;
 
-const UnkWeaponModelPart_8006465C s_wormPartsBig[1] = {
+const WeaponModelPartDesc s_wormPartsBig[1] = {
     {-1, -1, 0x2C, -1, 0, 0},
 };
 
-const UnkWeaponModelDesc_8006465C s_wormModelBig = {s_wormPartsBig, 1, 0, 0};
+const WeaponModelDesc s_wormModelBig = {s_wormPartsBig, 1, 0, 0};
 
-const UnkWeaponModelPart_8006465C s_weaponPartsBig[3] = {
+const WeaponModelPartDesc s_weaponPartsBig[3] = {
     {-1, 0x2328, 0x2B, -1, 0, 0},
     {0x238C, -1, 0x27, -1, 0, 0},
     {0x238C, -1, 0x28, -1, 0, 0},
 };
 
-const int s_weaponNumbersBig[3] = {0x2329, 0x2329, 0x232A};
+const int s_weaponNodeIdsBig[3] = {0x2329, 0x2329, 0x232A};
 
-const UnkWeaponModelDesc_8006465C s_weaponModelBig = {s_weaponPartsBig, 3, s_weaponNumbersBig, 3};
+const WeaponModelDesc s_weaponModelBig = {s_weaponPartsBig, 3, s_weaponNodeIdsBig, 3};
 
-const UnkWeaponModelPart_8006465C s_itemPartsBig[3] = {
+const WeaponModelPartDesc s_itemPartsBig[3] = {
     {-1, 0x801, 0x2B, -1, 0, 0},
     {0x238C, -1, 0x27, -1, 0, 0},
     {0x238C, -1, 0x28, -1, 0, 0},
 };
 
-const int s_itemNumbersBig[2] = {0x2328, 0x801};
+const int s_itemNodeIdsBig[2] = {0x2328, 0x801};
 
-const UnkWeaponModelDesc_8006465C s_itemModelBig = {s_itemPartsBig, 3, s_itemNumbersBig, 2};
+const WeaponModelDesc s_itemModelBig = {s_itemPartsBig, 3, s_itemNodeIdsBig, 2};
 
 WormShooterBase::WormShooterBase(const boost::weak_ptr<CharInfo> &owner, Weapon::Kind::Id kind,
-                                 int maxTargets, const UnkWeaponModelDesc_8006465C *weaponModel,
-                                 const UnkWeaponModelDesc_8006465C *wormModel)
+                                 int maxTargets, const WeaponModelDesc *weaponModel,
+                                 const WeaponModelDesc *wormModel)
     : Weapon::WeaponLockonBase(owner, maxTargets, kind) {
     field_0x1C = new WeaponModel(owner, weaponModel);
     m_worms.reset(new WeaponModel *[maxTargets]);
     for (int i = 0; i < maxTargets; i++) {
         WeaponModel *worm = new WeaponModel(owner, wormModel);
-        worm->fn_80063154();
+        worm->Hide();
         m_worms[i] = worm;
     }
     field_0x40 = 0;
@@ -220,12 +215,12 @@ WormShooterBase::~WormShooterBase() {
 
 void WormShooterBase::fn_8005CFF0(const Vector3 *position, const UnkRotation3 *rotation) {
     WeaponLockonBase::fn_8005CFF0(position, rotation);
-    field_0x1C->fn_800632E8(position, rotation);
+    field_0x1C->SetTransform(position, rotation);
 }
 
 void WormShooterBase::Update(float dt) {
     WeaponLockonBase::UpdateLockon(dt);
-    field_0x1C->fn_800632A0(dt);
+    field_0x1C->Update(dt);
     SetSearchRay(field_0x1C->GetFrameMatrix(0), fn_80051AC8(m_kind));
     TickLockon(dt);
 
@@ -235,16 +230,16 @@ void WormShooterBase::Update(float dt) {
     }
     int i;
     for (i = 0; i < field_0x40; i++) {
-        m_worms[i]->fn_80063154();
+        m_worms[i]->Hide();
     }
     for (; i < ready; i++) {
         Matrix34 *matrix = field_0x1C->GetFrameMatrix(i + 1);
-        m_worms[i]->fn_800632C4(matrix);
-        m_worms[i]->fn_80063130();
+        m_worms[i]->SetMatrix(matrix);
+        m_worms[i]->Show();
     }
     int count = GetMaxTargets();
     for (; i < count; i++) {
-        m_worms[i]->fn_80063154();
+        m_worms[i]->Hide();
     }
 }
 

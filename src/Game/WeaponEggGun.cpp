@@ -37,10 +37,7 @@ class EggGun : public WeaponGunBase {
     static void Finalize();
     static void Initialize();
 
-    /* Triggers field_0x1C->fn_80063258(1), plays sound 0x200E at frame 0, and spawns effects 0x147
-     * at frame 0 and 0xD1 at frame 1. Requires a live field_0x1C model with usable frame storage:
-     * field_0x1C->GetFrameMatrix(0) is dereferenced by GetTranslation, and frame 1 falls back to
-     * frame 0 in WeaponModel::GetFrameMatrix when absent. */
+    /* Starts the model's motion 1 and plays the sound and the effects of a shot at its frames. */
     void PlayShotEffects();
 
     static const char *s_name;
@@ -49,23 +46,23 @@ CHECK_SIZEOF(Weapon::EggGun, 0x3C);
 
 const char *EggGun::s_name = "EggGun";
 
-static const UnkWeaponModelPart_8006465C s_weaponParts[2] = {
+static const WeaponModelPartDesc s_weaponParts[2] = {
     {-1, 0x2328, 0x32, -1, 0, 0},
     {0x233C, -1, 0x33, -1, 0, 0},
 };
 
-static const int s_weaponNumbers[2] = {0x2329, 0x2332};
+static const int s_weaponNodeIds[2] = {0x2329, 0x2332};
 
-static const UnkWeaponModelDesc_8006465C s_weaponModel = {s_weaponParts, 2, s_weaponNumbers, 2};
+static const WeaponModelDesc s_weaponModel = {s_weaponParts, 2, s_weaponNodeIds, 2};
 
-static const UnkWeaponModelPart_8006465C s_itemParts[2] = {
+static const WeaponModelPartDesc s_itemParts[2] = {
     {-1, 0x801, 0x32, -1, 0, 0},
     {0x233C, -1, 0x33, -1, 0, 0},
 };
 
-static const int s_itemNumbers[2] = {0x2328, 0x801};
+static const int s_itemNodeIds[2] = {0x2328, 0x801};
 
-static const UnkWeaponModelDesc_8006465C s_itemModel = {s_itemParts, 2, s_itemNumbers, 2};
+static const WeaponModelDesc s_itemModel = {s_itemParts, 2, s_itemNodeIds, 2};
 
 /* inline: the original has no out-of-line constructor; Create expands it. */
 inline EggGun::EggGun(const boost::weak_ptr<CharInfo> &owner) : WeaponGunBase(owner, Kind::EggGun) {
@@ -78,12 +75,12 @@ EggGun::~EggGun() {
 
 void EggGun::fn_8005CFF0(const Vector3 *position, const UnkRotation3 *rotation) {
     WeaponGunBase::fn_8005CFF0(position, rotation);
-    field_0x1C->fn_800632E8(position, rotation);
+    field_0x1C->SetTransform(position, rotation);
 }
 
 void EggGun::Update(float dt) {
     WeaponGunBase::Update(dt);
-    field_0x1C->fn_800632A0(dt);
+    field_0x1C->Update(dt);
 }
 
 float EggGun::Shoot(const Vector3 &arg) {
@@ -101,7 +98,7 @@ float EggGun::ShootAt(const Vector3 &arg, const Vector3 &target) {
 }
 
 void EggGun::PlayShotEffects() {
-    field_0x1C->fn_80063258(1);
+    field_0x1C->SetMotion(1);
 
     Matrix34 *matrix = field_0x1C->GetFrameMatrix(0);
     Vector3 position = GetTranslation(matrix);

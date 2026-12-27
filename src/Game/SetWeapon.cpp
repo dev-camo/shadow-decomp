@@ -102,7 +102,7 @@ void Arms::UpdateModels() {
     if (m_item.get() != 0 && !m_flags.Test(1)) {
         Vector3 position = m_charInfo->m_position;
         position.y += 5.0f;
-        m_item->fn_8005F274(&position, &m_charInfo->m_rotation);
+        m_item->SetTransform(&position, &m_charInfo->m_rotation);
     }
 }
 
@@ -124,9 +124,9 @@ void Arms::OnCommand(CharCommand &command) {
     }
 }
 
-void Arms::fn_8011F350() {
+void Arms::StartBlink() {
     if (m_item.get() != 0) {
-        m_item->fn_8005F09C();
+        m_item->StartBlink();
     }
 }
 
@@ -152,7 +152,7 @@ void WeaponTask::Update(float dt) {
     }
 
     if (!m_state.Test(4) && m_state.Test(3)) {
-        m_arms->fn_8011F350();
+        m_arms->StartBlink();
         m_state.Set(4);
     }
 

@@ -30,8 +30,7 @@ namespace Weapon {
  * Member names and non-virtual method names are inferred from the code. */
 class Stick : public WeaponStickBase {
   public:
-    Stick(const boost::weak_ptr<CharInfo> &owner, Kind::Id kind,
-          const UnkWeaponModelDesc_8006465C *desc)
+    Stick(const boost::weak_ptr<CharInfo> &owner, Kind::Id kind, const WeaponModelDesc *desc)
         : WeaponStickBase(owner, kind, 2.0f) {
         field_0x1C = new WeaponModel(owner, desc);
         field_0x3C = false;
@@ -39,7 +38,7 @@ class Stick : public WeaponStickBase {
     }
 
     Stick(const boost::weak_ptr<CharInfo> &owner, Kind::Id kind, int resourceKey,
-          const UnkWeaponModelDesc_8006465C *desc)
+          const WeaponModelDesc *desc)
         : WeaponStickBase(owner, kind, 2.0f) {
         field_0x1C = new WeaponModel(owner, resourceKey, desc);
         field_0x3C = false;
@@ -87,18 +86,18 @@ Stick::~Stick() {
 
 void Stick::fn_8005CFF0(const Vector3 *position, const UnkRotation3 *rotation) {
     WeaponStickBase::fn_8005CFF0(position, rotation);
-    field_0x1C->fn_800632E8(position, rotation);
+    field_0x1C->SetTransform(position, rotation);
 }
 
 void Stick::Update(float dt) {
     WeaponStickBase::Update(dt);
-    field_0x1C->fn_800632A0(dt);
+    field_0x1C->Update(dt);
     UpdateLine();
 }
 
 void Stick::fn_8005CF64() {
     if (field_0x1C != 0) {
-        field_0x1C->fn_80063130();
+        field_0x1C->Show();
     }
     if (m_trail != 0) {
         m_trail->Show();
@@ -108,7 +107,7 @@ void Stick::fn_8005CF64() {
 
 void Stick::fn_8005CF38() {
     if (field_0x1C != 0) {
-        field_0x1C->fn_80063154();
+        field_0x1C->Hide();
     }
     if (m_trail != 0) {
         m_trail->Hide();
@@ -149,12 +148,12 @@ void Stick::UpdateLine() {
 } // namespace Weapon
 
 #define DEFINE_STICK_WEAPON_MODEL(PartCount)                                                       \
-    const int s_weaponNumbers[2] = {0x233C, 0x233D};                                               \
-    const UnkWeaponModelDesc_8006465C s_weaponModel = {s_weaponParts, PartCount, s_weaponNumbers, 2}
+    const int s_weaponNodeIds[2] = {0x233C, 0x233D};                                               \
+    const WeaponModelDesc s_weaponModel = {s_weaponParts, PartCount, s_weaponNodeIds, 2}
 
 #define DEFINE_STICK_ITEM_MODEL(PartCount)                                                         \
-    const int s_itemNumbers[2] = {0x2328, 0x801};                                                  \
-    const UnkWeaponModelDesc_8006465C s_itemModel = {s_itemParts, PartCount, s_itemNumbers, 2}
+    const int s_itemNodeIds[2] = {0x2328, 0x801};                                                  \
+    const WeaponModelDesc s_itemModel = {s_itemParts, PartCount, s_itemNodeIds, 2}
 
 #define DEFINE_STICK_COMMON_FINALIZE()                                                             \
     void Finalize() {                                                                              \
@@ -181,22 +180,22 @@ void Stick::UpdateLine() {
     }
 
 #define DEFINE_STICK_1PART_MODELS(Res0)                                                            \
-    const UnkWeaponModelPart_8006465C s_weaponParts[1] = {                                         \
+    const WeaponModelPartDesc s_weaponParts[1] = {                                                 \
         {-1, 0x2328, Res0, -1, 0, 0},                                                              \
     };                                                                                             \
     DEFINE_STICK_WEAPON_MODEL(1);                                                                  \
-    const UnkWeaponModelPart_8006465C s_itemParts[1] = {                                           \
+    const WeaponModelPartDesc s_itemParts[1] = {                                                   \
         {-1, 0x801, Res0, -1, 0, 0},                                                               \
     };                                                                                             \
     DEFINE_STICK_ITEM_MODEL(1)
 
 #define DEFINE_STICK_2PART_MODELS(Res0, Res1)                                                      \
-    const UnkWeaponModelPart_8006465C s_weaponParts[2] = {                                         \
+    const WeaponModelPartDesc s_weaponParts[2] = {                                                 \
         {-1, 0x2328, Res0, -1, 0, 0},                                                              \
         {0x233C, -1, Res1, -1, 0, 0},                                                              \
     };                                                                                             \
     DEFINE_STICK_WEAPON_MODEL(2);                                                                  \
-    const UnkWeaponModelPart_8006465C s_itemParts[2] = {                                           \
+    const WeaponModelPartDesc s_itemParts[2] = {                                                   \
         {-1, 0x801, Res0, -1, 0, 0},                                                               \
         {0x233C, -1, Res1, -1, 0, 0},                                                              \
     };                                                                                             \

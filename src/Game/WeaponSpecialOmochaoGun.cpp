@@ -23,7 +23,7 @@ namespace {
 class OmochaoGun : public Weapon::WeaponLaserBase {
   public:
     OmochaoGun(const boost::weak_ptr<CharInfo> &owner, Weapon::Kind::Id kind,
-               const UnkWeaponModelDesc_8006465C *modelDesc);
+               const WeaponModelDesc *modelDesc);
     virtual ~OmochaoGun();
     virtual void fn_8005CFF0(const Vector3 *position, const UnkRotation3 *rotation);
     virtual void Update(float dt);
@@ -49,21 +49,21 @@ class OmochaoGun : public Weapon::WeaponLaserBase {
 };
 CHECK_SIZEOF(OmochaoGun, 0x54);
 
-const UnkWeaponModelPart_8006465C s_weaponParts[1] = {
+const WeaponModelPartDesc s_weaponParts[1] = {
     {-1, 0x2328, 0x4F, -1, 0, 0},
 };
 
-const int s_weaponNumbers[1] = {0x2329};
+const int s_weaponNodeIds[1] = {0x2329};
 
-const UnkWeaponModelDesc_8006465C s_weaponModel = {s_weaponParts, 1, s_weaponNumbers, 1};
+const WeaponModelDesc s_weaponModel = {s_weaponParts, 1, s_weaponNodeIds, 1};
 
-const UnkWeaponModelPart_8006465C s_itemParts[1] = {
+const WeaponModelPartDesc s_itemParts[1] = {
     {-1, 0x801, 0x4F, -1, 0, 0},
 };
 
-const int s_itemNumbers[2] = {0x2328, 0x801};
+const int s_itemNodeIds[2] = {0x2328, 0x801};
 
-const UnkWeaponModelDesc_8006465C s_itemModel = {s_itemParts, 1, s_itemNumbers, 2};
+const WeaponModelDesc s_itemModel = {s_itemParts, 1, s_itemNodeIds, 2};
 
 const char *OmochaoGun::s_name01 = "OmochaoGun01";
 const char *OmochaoGun::s_name02 = "OmochaoGun02";
@@ -71,7 +71,7 @@ const char *OmochaoGun::s_name02 = "OmochaoGun02";
 /* Calls RefreshEffect immediately after allocating field_0x1C; requires successful model
  * allocation (field_0x1C != 0) and usable frame 0 storage (field_0x1C->GetFrameMatrix(0)). */
 OmochaoGun::OmochaoGun(const boost::weak_ptr<CharInfo> &owner, Weapon::Kind::Id kind,
-                       const UnkWeaponModelDesc_8006465C *modelDesc)
+                       const WeaponModelDesc *modelDesc)
     : Weapon::WeaponLaserBase(owner, kind) {
     m_type = Weapon::Type::Laser;
     field_0x48 = false;
@@ -93,14 +93,14 @@ OmochaoGun::~OmochaoGun() {
 void OmochaoGun::fn_8005CFF0(const Vector3 *position, const UnkRotation3 *rotation) {
     Weapon::WeaponBase::fn_8005CFF0(position, rotation);
     if (field_0x1C != 0) {
-        field_0x1C->fn_800632E8(position, rotation);
+        field_0x1C->SetTransform(position, rotation);
     }
 }
 
 void OmochaoGun::Update(float dt) {
     Weapon::WeaponGunBase::Update(dt);
     if (field_0x1C != 0) {
-        field_0x1C->fn_800632A0(dt);
+        field_0x1C->Update(dt);
     }
     if (field_0x38 > 0) {
         RefreshEffect();
@@ -116,14 +116,14 @@ void OmochaoGun::Update(float dt) {
 
 void OmochaoGun::fn_8005CF64() {
     if (field_0x1C != 0) {
-        field_0x1C->fn_80063130();
+        field_0x1C->Show();
     }
     field_0x48 = false;
 }
 
 void OmochaoGun::fn_8005CF38() {
     if (field_0x1C != 0) {
-        field_0x1C->fn_80063154();
+        field_0x1C->Hide();
     }
     field_0x48 = true;
 }

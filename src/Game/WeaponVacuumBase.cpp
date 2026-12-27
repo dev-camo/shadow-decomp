@@ -35,11 +35,11 @@ WeaponVacuumBase::WeaponVacuumBase(const boost::weak_ptr<CharInfo> &owner, Kind:
 
 void WeaponVacuumBase::fn_8005CFF0(const Vector3 *position, const UnkRotation3 *rotation) {
     WeaponBase::fn_8005CFF0(position, rotation);
-    field_0x1C->fn_800632E8(position, rotation);
+    field_0x1C->SetTransform(position, rotation);
 }
 
 void WeaponVacuumBase::Update(float dt) {
-    field_0x1C->fn_800632A0(dt);
+    field_0x1C->Update(dt);
     m_usedAmmo = m_pendingUsedAmmo;
     m_pendingUsedAmmo = 0;
     field_0x50 = field_0x54;
