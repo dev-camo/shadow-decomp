@@ -1,17 +1,13 @@
-/* Sonicteam::System::IHeap and Sonicteam::System::Heap (class names from RTTI): a first-fit
- * allocator over one buffer, and a small tick-count source that precedes it in the binary. The
- * original file name is unknown.
- * Method names marked "(name inferred)" are not original. Definitions are in reverse address
- * order (deferred inlining emits functions last-defined first). */
+/* Sonicteam::System::Heap (class name from RTTI): a first-fit allocator over one buffer. File name
+ * inferred from the class. The method names are inferred. Definitions are in reverse address order
+ * (deferred inlining emits functions last-defined first). */
 #include <algorithm>
 #include <cstdint>
 #include <cstring>
 
-#include <dolphin/os.h>
 #include <dolphin/types.h>
 #include "layout_check.h"
 #include "Game/Heap.h"
-#include "Game/TickCounter.h"
 
 namespace Sonicteam {
 namespace System {
@@ -174,11 +170,3 @@ u32 Heap::GetFreeSize() {
 
 } // namespace System
 } // namespace Sonicteam
-
-TickCounter::TickCounter() {}
-
-TickCounter::~TickCounter() {}
-
-TickCount TickCounter::GetTick() {
-    return TickCount(OSGetTick());
-}

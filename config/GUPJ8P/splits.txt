@@ -8561,10 +8561,15 @@ CRI/cft_lib.c:
 	.rodata     start:0x8051A8F8 end:0x8051A950
 	.bss        start:0x805E0D38 end:0x805E0D40
 
-Game/fn_8040ABC8.cpp:
-	extab       start:0x8000574C end:0x8000577C
-	extabindex  start:0x80007628 end:0x80007670
-	.text       start:0x8040B208 end:0x8040B674
+Game/TickCounter.cpp:
+	extab       start:0x8000574C end:0x8000575C
+	extabindex  start:0x80007628 end:0x80007640
+	.text       start:0x8040B208 end:0x8040B280
+
+Game/Heap.cpp:
+	extab       start:0x8000575C end:0x8000577C
+	extabindex  start:0x80007640 end:0x80007670
+	.text       start:0x8040B280 end:0x8040B674
 	.rodata     start:0x8051A950 end:0x8051A988
 	.data       start:0x8056A4E0 end:0x8056A518
 	.sdata      start:0x805EE320 end:0x805EE330
