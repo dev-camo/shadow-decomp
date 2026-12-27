@@ -19,18 +19,18 @@
 namespace Vehicle {
 
 /* Vehicle::Walker (class name from RTTI, with CharInfo and Vehicle::TVehicleBase as its bases):
- * the vehicle of the kinds "Walker" (vehicle kind 5) and "WalkerCannon" (vehicle kind 6), which
- * share this class. Its model is the object at 0xA0; the cannon kind also has the object at 0x9C,
- * built on the model's frame 3. Update steps m_state through six states (0 to 5), each of which
- * counts its own steps in m_step. The constructor leaves m_model null and allocates the object
- * at 0xA8; fn_801B634C builds the model, which Update, the placement (fn_801ACAB0) and the
- * members that forward to the model then use without a test. Update also needs the object at
- * m_charaColli: it tests it before UpdateEffect but calls its IsOnGround without a test. The method
- * names marked "(name inferred)", s_name and the member names that are not placeholders are
- * inferred, and so are the pointer and reference spellings of the parameters. */
+ * handles both Kind::Walker and Kind::WalkerCannon. Its model is the object at 0xA0; the cannon
+ * kind also has the object at 0x9C, built on the model's frame 3. Update steps m_state through six
+ * states (0 to 5), each of which counts its own steps in m_step. The constructor leaves m_model
+ * null and allocates the object at 0xA8; fn_801B634C builds the model, which Update, the placement
+ * (fn_801ACAB0) and the members that forward to the model then use without a test. Update also
+ * needs the object at m_charaColli: it tests it before UpdateEffect but calls its IsOnGround
+ * without a test. The method names marked "(name inferred)", s_name and the member names that are
+ * not placeholders are inferred, and so are the pointer and reference spellings of the
+ * parameters. */
 class Walker : public TVehicleBase {
   public:
-    explicit Walker(int kind);
+    explicit Walker(Kind::Id kind);
     virtual ~Walker();
 
     /* After TVehicleBase's: places the model (fn_801ACAB0 with 0), copies m_position to
@@ -57,7 +57,7 @@ class Walker : public TVehicleBase {
      * collision object of m_vehicleAttack, clears flags 0 and 1 of the cannon when there is one and
      * sets up the resources again (fn_801ADCA8). */
     virtual void fn_801B6254();
-    /* Whether the vehicle kind is 6 (WalkerCannon). */
+    /* Whether this is a Kind::WalkerCannon. */
     virtual bool fn_801B624C();
     /* Return true (TVehicleBase's return false). */
     virtual bool fn_801B6234();
@@ -74,14 +74,14 @@ class Walker : public TVehicleBase {
     virtual void SetMaterialParam(const MaterialParam *parameters);
 
     /* The hooks of the type's descriptor print "Walker::Initialize" and "Walker::Finalize";
-     * Initialize also sets the flag byte of vehicle kind 5 and adds the model's resources
-     * (WalkerModel::RequestWalkerResources) and the resources 0x2E and 0x2F to the resource
-     * requests. */
+     * Initialize also makes Kind::Walker available (Vehicle::SetAvailable) and adds the model's
+     * resources (WalkerModel::RequestWalkerResources) and the resources 0x2E and 0x2F to the
+     * resource requests. */
     static void Initialize();
     static void Finalize();
     /* Allocates a walker for the vehicle kind and constructs it when the allocation succeeds
      * (name inferred). */
-    static TVehicleBase *Create(int kind);
+    static TVehicleBase *Create(Kind::Id kind);
 
     /* The damage callback of m_vehicleAttack: passes the hit to fn_801AD7DC. The result is
      * ATTACK_RESULT_DESTROYED when fn_801B64F8 then returns 0 or less, otherwise
@@ -128,9 +128,9 @@ class Walker : public TVehicleBase {
      * (0, -lbl_805EF77C, 0) is turned by m_rotation before it is added), with m_rotation, and
      * advances it and the cannon by dt. Needs the model. */
     void fn_801ACAB0(float dt);
-    /* Replaces the model and the cannon (the cannon only for vehicle kind 6, on the model's
-     * frame 3) and passes the matrix of the model's frame 0 to the vehicle's effect task when
-     * there is one (Vehicle::Effect::SetMatrix). */
+    /* Replaces the model and the cannon (the cannon only for Kind::WalkerCannon, on the model's
+     * frame 3) and passes the matrix of the model's frame 0 to the vehicle's effect task when there
+     * is one (Vehicle::Effect::SetMatrix). */
     void fn_801ACB94();
     /* Destroys the model and the cannon. The North American Xbox release has a copy of this
      * function (0x254DF0), which the destructor and fn_801ACB94 call; the name is inferred.
@@ -178,18 +178,18 @@ class Walker : public TVehicleBase {
 };
 CHECK_SIZEOF(Vehicle::Walker, 0x118);
 
-/* The kind "WalkerCannon" (vehicle kind 6) builds a Vehicle::Walker; it has its own name, hooks
- * and creation function, which no RTTI names (struct and member names inferred). */
+/* Kind::WalkerCannon also builds a Vehicle::Walker. It has its own name, hooks and creation
+ * function, which no RTTI names (struct and member names inferred). */
 struct WalkerCannon {
-    /* Print "WalkerCannon::Initialize" and "WalkerCannon::Finalize"; Initialize also sets the
-     * flag byte of vehicle kind 6 and adds the model's resources
+    /* Print "WalkerCannon::Initialize" and "WalkerCannon::Finalize"; Initialize also makes
+     * Kind::WalkerCannon available (Vehicle::SetAvailable) and adds the model's resources
      * (WalkerModel::RequestWalkerCannonResources) and the resources 0x2E and 0x2F to the resource
      * requests. */
     static void Initialize();
     static void Finalize();
     /* Allocates a walker for the vehicle kind and constructs it when the allocation succeeds
      * (name inferred). */
-    static TVehicleBase *Create(int kind);
+    static TVehicleBase *Create(Kind::Id kind);
 
     static const char *s_name;
 };

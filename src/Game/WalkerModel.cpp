@@ -35,7 +35,7 @@ static const VehicleModelMotionDesc s_bodyMotions[16] = {
     {0x61, 0xA, 0xC}, {0x61, 0xB, 0xD}, {0x61, 0xC, 0}, {0x61, 0x7, 0xF},
 };
 
-/* The clumps of the walker (vehicle kind 5). */
+/* The clumps for Kind::Walker. */
 static const VehicleModelPartDesc s_walkerParts[4] = {
     {-1, 0x2D, 0xA, s_bodyMotions, 16},
     {1, 0x2A, -1, 0, 0},
@@ -49,7 +49,7 @@ static const VehicleModelDesc s_walkerDesc = {
     s_walkerParts, 4, s_walkerNodeIds, 6, s_motionCommands, 0x61, 0x64,
 };
 
-/* The clumps of the walker cannon (vehicle kind 6): the same body with other attachments. */
+/* The clumps for Kind::WalkerCannon use the same body with other attachments. */
 static const VehicleModelPartDesc s_cannonParts[4] = {
     {-1, 0x1C, 0x6, s_bodyMotions, 16},
     {1, 0x1B, -1, 0, 0},
@@ -75,8 +75,9 @@ namespace Vehicle {
  * at once, and the state handlers, SetState and the show/hide helpers use m_model unchecked. */
 class WalkerModelImpl {
   public:
-    /* owner must be non-null and outlive the object; its kind (fn_801B6938) must be 5 or 6 when the
-     * model is built, any other kind gets the walker cannon's descriptor. */
+    /* owner must be non-null and outlive the object. Its kind must be Kind::Walker or
+     * Kind::WalkerCannon when the model is built. Any other kind gets the walker cannon
+     * descriptor. */
     explicit WalkerModelImpl(TVehicleBase *owner);
     ~WalkerModelImpl();
 
@@ -381,7 +382,7 @@ void WalkerModelImpl::CreateModel() {
     if (m_model != 0) {
         DestroyModel();
     }
-    if (m_owner->fn_801B6938() == 5) {
+    if (m_owner->GetKind() == Kind::Walker) {
         m_model = new VehicleModel(m_owner, RESOURCE_VEHICLE, &s_walkerDesc);
     } else {
         m_model = new VehicleModel(m_owner, RESOURCE_VEHICLE, &s_cannonDesc);

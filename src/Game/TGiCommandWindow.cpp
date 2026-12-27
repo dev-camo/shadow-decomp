@@ -53,7 +53,7 @@ class TGiCommandWindowImpl {
     /* The patterns of the nodes "icon_gun" (the first six) and "icon_car" (the others). The names
      * are inferred from the pictures that the pattern lists of the two CSD projects select, and
      * from what the player holds or can do when each is shown: the weapon's type
-     * (Weapon::WeaponBase::GetType), the vehicle's kind (Vehicle::TVehicleBase::fn_801B6938) or the
+     * (Weapon::WeaponBase::GetType), the vehicle's kind (Vehicle::TVehicleBase::GetKind) or the
      * command that Player::Control::UserInput offers. */
     enum Icon {
         ICON_STICK,  /* a knife */
@@ -312,23 +312,23 @@ TGiCommandWindowImpl::GetVehiclePatterns(PlayerStageStatus *playerStatus) {
         patterns.button = BUTTON_A;
     case ActionButtons::COMMAND_B_GET_ON_VEHICLE:
         switch (playerStatus->m_buttons.m_vehicleKind) {
-        case 1:
-        case 2:
-        case 3:
+        case Vehicle::Kind::NormalCar:
+        case Vehicle::Kind::OpenCar:
+        case Vehicle::Kind::ArmedCar:
             patterns.icon = ICON_CAR;
             break;
-        case 4:
+        case Vehicle::Kind::Bike:
             patterns.icon = ICON_BIKE;
             break;
-        case 5:
-        case 6:
+        case Vehicle::Kind::Walker:
+        case Vehicle::Kind::WalkerCannon:
             patterns.icon = ICON_WALKER;
             break;
-        case 7:
+        case Vehicle::Kind::AirSaucer:
             patterns.icon = ICON_SAUCER;
             break;
-        case 8:
-        case 9:
+        case Vehicle::Kind::AirWing:
+        case Vehicle::Kind::AirBolt:
             patterns.icon = ICON_BIRD;
             break;
         }

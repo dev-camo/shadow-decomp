@@ -18,20 +18,20 @@
 namespace Vehicle {
 
 /* Vehicle::BatteryBlackKiller (class name from RTTI, with CharInfo and Vehicle::TVehicleBase as its
- * bases): the vehicle of the kind "BatteryBlackKiller" (vehicle kind 11), whose model is resource
- * 0xC4. Update steps m_state: 0 becomes 1 at the next update. In state 1 (UpdateShooting), when
- * m_shotTimer is above 0 the update subtracts dt from it and resets bit 0 of m_flags (set by
- * ControlVehicleCommand 6); otherwise, when that bit is set, Shoot runs (it fires only when
- * m_frames[2] is set) and its result (1) becomes m_shotTimer. A command 6 received while
- * m_shotTimer is above 0 therefore does not queue a shot. Whenever fn_801B64F8 returns 0 or less,
- * SendStartJump runs (it sends the command only when the weak pointer at 0x80 can be locked) and
- * the state becomes 2. In state 2 (Explode) every update calls StartCrashEffect, passes
- * Weapon::Kind::BlackBarrel to SpawnScatteringWeapon and calls fn_801B6944. Behaviour inferred. The
- * method names marked "(name inferred)", s_name and the member names that are not placeholders are
- * inferred, and the pointer and reference spellings of the parameters are inferred. */
+ * bases): the vehicle for Kind::BatteryBlackKiller, whose model is resource 0xC4. Update steps
+ * m_state: 0 becomes 1 at the next update. In state 1 (UpdateShooting), when m_shotTimer is above 0
+ * the update subtracts dt from it and resets bit 0 of m_flags (set by ControlVehicleCommand 6);
+ * otherwise, when that bit is set, Shoot runs (it fires only when m_frames[2] is set) and its
+ * result (1) becomes m_shotTimer. A command 6 received while m_shotTimer is above 0 therefore does
+ * not queue a shot. Whenever fn_801B64F8 returns 0 or less, SendStartJump runs (it sends the
+ * command only when the weak pointer at 0x80 can be locked) and the state becomes 2. In state 2
+ * (Explode) every update calls StartCrashEffect, passes Weapon::Kind::BlackBarrel to
+ * SpawnScatteringWeapon and calls fn_801B6944. Behaviour inferred. The method names marked "(name
+ * inferred)", s_name and the member names that are not placeholders are inferred, and the pointer
+ * and reference spellings of the parameters are inferred. */
 class BatteryBlackKiller : public TVehicleBase {
   public:
-    explicit BatteryBlackKiller(int kind);
+    explicit BatteryBlackKiller(Kind::Id kind);
     virtual ~BatteryBlackKiller();
 
     /* Calls TVehicleBase's and then, when there is a model, places it at position, turned about y
@@ -71,13 +71,14 @@ class BatteryBlackKiller : public TVehicleBase {
     virtual bool fn_801B623C();
 
     /* The hooks of the type's descriptor print "BatteryBlackKiller::Initialize" and
-     * "BatteryBlackKiller::Finalize"; Initialize also sets the flag byte of vehicle kind 11 and
-     * adds the resources 0xC4 and 0x8 to the resource requests (RequestResourceByIndex). */
+     * "BatteryBlackKiller::Finalize"; Initialize also makes Kind::BatteryBlackKiller available
+     * (Vehicle::SetAvailable) and adds the resources 0xC4 and 0x8 to the resource requests
+     * (RequestResourceByIndex). */
     static void Initialize();
     static void Finalize();
     /* Allocates a battery for the vehicle kind and constructs it when the allocation succeeds
      * (name inferred). */
-    static TVehicleBase *Create(int kind);
+    static TVehicleBase *Create(Kind::Id kind);
 
     /* The update callback of m_camera (name inferred). When m_camera exists, sets its start point
      * to the translation of the world matrix of m_cameraFrame and its end point to the point 55

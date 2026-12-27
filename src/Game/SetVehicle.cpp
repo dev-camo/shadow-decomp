@@ -10,6 +10,7 @@
 #include "Game/GadgetTypeInfo.h"
 #include "Game/SwitchManager.h"
 #include "Game/TaskManager.h"
+#include "Game/Vehicle.h"
 #include "Game/VehicleTask.h"
 
 using Vehicle::VehicleTask;
@@ -76,16 +77,16 @@ void SetVehicleTask::CreateVehicle() {
     }
 
     if (m_vehicle != 0) {
-        if (m_vehicle->fn_801B5B08() == m_vehicleKind) {
+        if (m_vehicle->GetKind() == m_vehicleKind) {
             return;
         }
         ReleaseVehicle();
     }
 
-    int kind = m_vehicleKind;
+    Vehicle::Kind::Id kind = static_cast<Vehicle::Kind::Id>(m_vehicleKind);
 
-    if (fn_801B4B5C(kind)) {
-        m_vehicle = fn_801B48D4(kind);
+    if (Vehicle::IsAvailable(kind)) {
+        m_vehicle = Vehicle::CreateVehicle(kind);
         if (m_vehicle != 0) {
             m_vehicle->fn_801B5D1C(m_owner->GetRangeWithMargin());
         }
@@ -116,7 +117,7 @@ static const char *GetParamLabel(GadgetParamCursor *cursor) {
     static const char *s_notAvailable = "Not Available";
 
     if (cursor->m_index == 0) {
-        const char *name = Vehicle::GetName(cursor->m_value);
+        const char *name = Vehicle::GetName(static_cast<Vehicle::Kind::Id>(cursor->m_value));
 
         if (strcmp(name, "") == 0) {
             return s_notAvailable;

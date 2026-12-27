@@ -205,7 +205,7 @@ static float lbl_805E85AC = 6.0f;
 static float lbl_805E85B0 = 18.0f;
 static float lbl_805E85B4 = 6.0f;
 
-void TVehicleCarMove::fn_801BF7C0(int kind) {}
+void TVehicleCarMove::fn_801BF7C0(Kind::Id kind) {}
 
 TVehicleCarMove::TVehicleCarMove(TVehicleCar *car, int index) : m_index(index), m_car(car) {
     memset(m_bodies, 0, sizeof(m_bodies));
@@ -1660,15 +1660,15 @@ void TVehicleCarMove::fn_801BA5A8() {
     fn_801BA854(0x203, CULLING_GROUP_TRIGGER, 1.0f, 1.0f, 1.0f);
 }
 
-int TVehicleCarMove::fn_801BA558(int kind) {
+int TVehicleCarMove::GetCarIndex(Kind::Id kind) {
     switch (kind) {
-    case 1:
+    case Kind::NormalCar:
         return 0;
-    case 2:
+    case Kind::OpenCar:
         return 1;
-    case 3:
+    case Kind::ArmedCar:
         return 2;
-    case 4:
+    case Kind::Bike:
         return 3;
     }
     return 0;

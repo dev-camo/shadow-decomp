@@ -22,8 +22,8 @@
 
 namespace {
 
-/* Where the player's right and left foot stand on the AirSaucer (vehicle kind 7): the position and
- * the rotation relative to the player's place on it (the names are inferred). */
+/* Position and rotation of each foot relative to where the player stands on the AirSaucer (names
+ * inferred). */
 struct FootOffset {
     FootOffset(const Vector3 &pos, const UnkRotation3 &rot) : position(pos), rotation(rot) {}
 
@@ -112,7 +112,7 @@ void DriveVehicle::Initialize(Type::Id, const InitializeArgs &args) {
     m_mode = MODE_BOARDING;
     PlayerStageStatus *playerStatus = StageStatus::Instance()->GetPlayer(m_player->GetUserID());
     if (playerStatus != 0) {
-        playerStatus->m_buttons.SetVehicleKind(vehicle->fn_801B6938());
+        playerStatus->m_buttons.SetVehicleKind(vehicle->GetKind());
         playerStatus->m_vehicle.SetMaxHealth(vehicle->fn_801B6564());
     }
 }
@@ -132,7 +132,7 @@ void DriveVehicle::Finalize(Type::Id) {
     }
     LeaveVehicle();
     PlayerStageStatus *playerStatus = StageStatus::Instance()->GetPlayer(m_player->GetUserID());
-    playerStatus->m_buttons.SetVehicleKind(0);
+    playerStatus->m_buttons.SetVehicleKind(Vehicle::Kind::None);
 }
 
 void DriveVehicle::OnCommand(CharCommand *command) {
@@ -213,8 +213,8 @@ void DriveVehicle::GetSeatTransform(Vector3 *position, UnkRotation3 *rotation) {
         mat.RotateX(rotation->x);
         mat.RotateZ(rotation->z);
         *position += mat * Vector3(0.0f, m_player->GetRadius(), 0.0f);
-        switch (vehicle->fn_801B6938()) {
-        case 7:
+        switch (vehicle->GetKind()) {
+        case Vehicle::Kind::AirSaucer:
             if (m_flags.Test(FLAG_DRIVING)) {
                 Matrix34 rightFoot(Matrix34::Translation(*position));
                 rightFoot.RotateY(rotation->y);

@@ -24,7 +24,7 @@
 #include "Game/UnkResult_80051B58.h"
 #include "Game/AudioManager.h"
 #include "Game/CharaColliManager.h"
-#include "Game/VehicleTask.h"
+#include "Game/Vehicle.h"
 #include "Game/Weapon.h"
 #include "Game/ScatteringWeapon.h"
 #include "Game/ResourceRequest.h"
@@ -44,7 +44,7 @@ static const int s_frameIds[4] = {0x7D2, 0x7D1, 0x7D0, 0x7D3};
 
 namespace Vehicle {
 
-BatteryArmy::BatteryArmy(int kind) : TVehicleBase(kind), m_state(0), m_shotTimer(0.0f) {
+BatteryArmy::BatteryArmy(Kind::Id kind) : TVehicleBase(kind), m_state(0), m_shotTimer(0.0f) {
     m_category = CATEGORY_GADGET;
     m_damageTimer = 0.0f;
     field_0x1D4 = 0;
@@ -431,7 +431,7 @@ void BatteryArmy::OnCameraUpdate(CameraUpdateEventArgs &args) {
 
 void BatteryArmy::Initialize() {
     printf("%s::Initialize\n", s_name);
-    fn_801B4850(10);
+    SetAvailable(Kind::BatteryArmy);
     RequestResourceByIndex(0xC3, REQUEST_BIN);
     RequestResourceByIndex(0xC, REQUEST_FILE);
 }
@@ -440,7 +440,7 @@ void BatteryArmy::Finalize() {
     printf("%s::Finalize\n", s_name);
 }
 
-TVehicleBase *BatteryArmy::Create(int kind) {
+TVehicleBase *BatteryArmy::Create(Kind::Id kind) {
     return new BatteryArmy(kind);
 }
 
@@ -474,6 +474,6 @@ GadgetTypeInfo lbl_80524840 = {
     0,
 };
 
-/* The record of vehicle kind 10. */
-Vehicle::VehicleKindInfo lbl_805E52AC = {Vehicle::BatteryArmy::s_name,
-                                         Vehicle::BatteryArmy::Create};
+/* The description of Vehicle::Kind::BatteryArmy. */
+Vehicle::Description g_batteryArmyDescription = {Vehicle::BatteryArmy::s_name,
+                                                 Vehicle::BatteryArmy::Create};

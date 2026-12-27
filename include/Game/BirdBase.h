@@ -150,7 +150,7 @@ class BirdBase : public TVehicleBase {
         FLAG_ON_PATH = 10         /* path-relative flight active */
     };
 
-    BirdBase(int kind, const BirdBaseParams *params);
+    BirdBase(Kind::Id kind, const BirdBaseParams *params);
     virtual ~BirdBase();
     virtual void SetPosition(const Vector3 *position, const UnkRotation3 *rotation);
     virtual void OnCommand(CharCommand *command);

@@ -24,7 +24,7 @@
 #include "Game/CharaColliMoveRecord.h"
 #include "Game/VehicleEffect.h"
 #include "Game/VehicleResource.h"
-#include "Game/VehicleTask.h"
+#include "Game/Vehicle.h"
 #include "Game/MotionUtility.h"
 #include "Game/NearZero.h"
 #include "Game/SafeAcos.h"
@@ -80,7 +80,7 @@ static Vector3 TurnToward(const Vector3 &from, const Vector3 &to, float maxAngle
 
 namespace Vehicle {
 
-AirSaucer::AirSaucer(int kind) : TVehicleBase(kind), m_model(0) {
+AirSaucer::AirSaucer(Kind::Id kind) : TVehicleBase(kind), m_model(0) {
     m_vehicleAttack.SetVehicle(this);
     m_velocity.Clear();
     m_baseRotation.Clear();
@@ -841,7 +841,7 @@ void AirSaucer::OnDamage(AttackCallbackParam &param) {
 
 void AirSaucer::Initialize() {
     printf("%s::Initialize\n", s_name);
-    fn_801B4850(7);
+    SetAvailable(Kind::AirSaucer);
     RequestResourceByIndex(0x16, REQUEST_FILE);
     RequestResourceByIndex(3, REQUEST_FILE);
     RequestResourceByIndex(0x5C, REQUEST_FILE);
@@ -855,7 +855,7 @@ void AirSaucer::Finalize() {
     printf("%s::Finalize\n", s_name);
 }
 
-TVehicleBase *AirSaucer::Create(int kind) {
+TVehicleBase *AirSaucer::Create(Kind::Id kind) {
     return new AirSaucer(kind);
 }
 
@@ -881,6 +881,6 @@ GadgetTypeInfo g_airSaucerGadgetTypeInfo = {
     0,
 };
 
-/* The record of vehicle kind 7. */
-Vehicle::VehicleKindInfo g_airSaucerKindInfo = {Vehicle::AirSaucer::s_name,
-                                                Vehicle::AirSaucer::Create};
+/* The description of Vehicle::Kind::AirSaucer. */
+Vehicle::Description g_airSaucerDescription = {Vehicle::AirSaucer::s_name,
+                                               Vehicle::AirSaucer::Create};

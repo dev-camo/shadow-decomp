@@ -21,7 +21,7 @@
 
 namespace Vehicle {
 
-/* Vehicle kind 7. The class name and bases come from RTTI. Method and member names,
+/* Kind::AirSaucer. The class name and bases come from RTTI. Method and member names,
  * pointer and reference spellings, and the names of the states and flags are inferred. */
 class AirSaucer : public TVehicleBase {
   public:
@@ -49,7 +49,7 @@ class AirSaucer : public TVehicleBase {
         FLAG_POSITION_SET = 6
     };
 
-    explicit AirSaucer(int kind);
+    explicit AirSaucer(Kind::Id kind);
     virtual ~AirSaucer();
 
     /* Place the model, reset its tilt and initialize the tilt target five units
@@ -79,14 +79,14 @@ class AirSaucer : public TVehicleBase {
     virtual void fn_801B620C();
     virtual void SetMaterialParam(const MaterialParam *parameters);
 
-    /* The hooks of the type's descriptor print "AirSaucer::Initialize" and
-     * "AirSaucer::Finalize"; Initialize also sets the flag byte of vehicle kind 7 and adds seven
+    /* The hooks of the type's descriptor print "AirSaucer::Initialize" and "AirSaucer::Finalize";
+     * Initialize also makes Kind::AirSaucer available (Vehicle::SetAvailable) and adds seven
      * resources to the resource requests (RequestResourceByIndex). */
     static void Initialize();
     static void Finalize();
     /* Allocates a saucer for the vehicle kind and constructs it when the allocation succeeds
      * (name inferred). */
-    static TVehicleBase *Create(int kind);
+    static TVehicleBase *Create(Kind::Id kind);
 
     /* The damage callback of the mounted probe: the result is ATTACK_RESULT_DESTROYED when the
      * health is zero or less after the hit, otherwise ATTACK_RESULT_DAMAGED. */

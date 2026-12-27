@@ -6,7 +6,7 @@
 #include "Game/MetersToUnits.h"
 #include "Game/ResourceManager.h"
 #include "Game/VehicleEffect.h"
-#include "Game/VehicleTask.h"
+#include "Game/Vehicle.h"
 #include "Game/ResourceRequest.h"
 
 /* AirWing parameters for the BirdBase constructor (name inferred). */
@@ -41,7 +41,7 @@ const char *Vehicle::BirdBase::AirWing::s_name = "AirWing";
 namespace Vehicle {
 namespace BirdBase {
 
-inline AirWing::AirWing(int kind) : BirdBase(kind, &s_params) {}
+inline AirWing::AirWing(Kind::Id kind) : BirdBase(kind, &s_params) {}
 
 AirWing::~AirWing() {
     Cleanup();
@@ -94,7 +94,7 @@ void AirWing::CreateModel() {
 
 void AirWing::Initialize() {
     printf("%s::Initialize\n", s_name);
-    fn_801B4850(8);
+    SetAvailable(Kind::AirWing);
     AirWingModel::LoadResources();
     RequestResourceByIndex(0x53, REQUEST_FILE);
     RequestResourceByIndex(0x54, REQUEST_FILE);
@@ -104,7 +104,7 @@ void AirWing::Finalize() {
     printf("%s::Finalize\n", s_name);
 }
 
-TVehicleBase *AirWing::Create(int kind) {
+TVehicleBase *AirWing::Create(Kind::Id kind) {
     return new AirWing(kind);
 }
 
@@ -125,7 +125,7 @@ GadgetTypeInfo g_airWingGadgetTypeInfo = {
     0,
 };
 
-Vehicle::VehicleKindInfo g_airWingKindInfo = {
+Vehicle::Description g_airWingDescription = {
     Vehicle::BirdBase::AirWing::s_name,
     Vehicle::BirdBase::AirWing::Create,
 };

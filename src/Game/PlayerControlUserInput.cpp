@@ -618,7 +618,7 @@ void UserInput::fn_8009FA8C(const CommandPair *cmdX, const CommandPair *cmdA,
             if (vehicle) {
                 commandB = ActionButtons::COMMAND_B_GET_ON_VEHICLE;
                 if (playerStatus != 0) {
-                    playerStatus->m_buttons.SetVehicleKind(vehicle->fn_801B6938());
+                    playerStatus->m_buttons.SetVehicleKind(vehicle->GetKind());
                 }
             }
             break;
