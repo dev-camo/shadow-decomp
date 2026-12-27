@@ -121,7 +121,7 @@ EffectParticleRW3::~EffectParticleRW3() {
 
 void EffectParticleRW3::Update(float deltaTime) {
     System::EffectParticle::Update(deltaTime);
-    if ((m_flags & System::ELEMENT_ACTIVE) != 0 && (m_flags & System::ELEMENT_FLAG_4) == 0 &&
+    if ((m_flags & System::ELEMENT_ACTIVE) != 0 && (m_flags & System::ELEMENT_PAUSED) == 0 &&
         m_count != 0) {
         if (m_frame != 0) {
             RwMatrix *matrix = &m_frame->modelling;
@@ -143,7 +143,7 @@ void EffectParticleRW3::Update(float deltaTime) {
 }
 
 void EffectParticleRW3::Render() {
-    if ((m_flags & System::ELEMENT_ACTIVE) != 0 && (m_flags & System::ELEMENT_FLAG_8) == 0 &&
+    if ((m_flags & System::ELEMENT_ACTIVE) != 0 && (m_flags & System::ELEMENT_HIDDEN) == 0 &&
         m_count != 0) {
         RpPTankLockStruct position;
         RpPTankLockStruct color;
@@ -269,7 +269,7 @@ EffectParticle3DRW3::~EffectParticle3DRW3() {
 
 void EffectParticle3DRW3::Update(float deltaTime) {
     System::EffectParticle::Update(deltaTime);
-    if ((m_flags & System::ELEMENT_ACTIVE) != 0 && (m_flags & System::ELEMENT_FLAG_4) == 0) {
+    if ((m_flags & System::ELEMENT_ACTIVE) != 0 && (m_flags & System::ELEMENT_PAUSED) == 0) {
         if (m_clump != 0) {
             System::EffectParticleExecUnit *particle = m_head;
             for (int i = 0; i < m_maxCount; i++) {
@@ -344,7 +344,7 @@ void EffectParticle3DRW3::Update(float deltaTime) {
 }
 
 void EffectParticle3DRW3::Render() {
-    if ((m_flags & System::ELEMENT_ACTIVE) == 0 || (m_flags & System::ELEMENT_FLAG_8) != 0) {
+    if ((m_flags & System::ELEMENT_ACTIVE) == 0 || (m_flags & System::ELEMENT_HIDDEN) != 0) {
         if (m_world != 0) {
             for (int i = 0; i < m_maxCount; i++) {
                 if (m_particles[i].clump != 0 && m_particles[i].inWorld != 0) {

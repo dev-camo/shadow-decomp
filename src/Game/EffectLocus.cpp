@@ -346,7 +346,7 @@ inline void EffectLocus::ExpireUnits(float deltaTime) {
     EffectLocusExecUnit *unit = m_head;
     while (unit != 0) {
         EffectLocusExecUnit *next = unit->m_next;
-        if ((m_flags & ELEMENT_FLAG_2) != 0) {
+        if ((m_flags & ELEMENT_UPDATED) != 0) {
             unit->m_age += deltaTime;
         }
         if (unit->m_age > lifetime) {
@@ -402,14 +402,14 @@ void EffectLocus::Update(float deltaTime) {
     if ((m_flags & ELEMENT_ACTIVE) == 0) {
         return;
     }
-    if ((m_flags & ELEMENT_FLAG_4) != 0) {
+    if ((m_flags & ELEMENT_PAUSED) != 0) {
         return;
     }
     m_addedCount = 0;
     m_removedCount = 0;
     const UnkEffectElementData7 *definition =
         static_cast<const UnkEffectElementData7 *>(m_definition);
-    if ((m_flags & ELEMENT_FLAG_2) != 0) {
+    if ((m_flags & ELEMENT_UPDATED) != 0) {
         m_elapsed += deltaTime;
     }
     if ((m_definitionFlags & 1) == 0 && m_elapsed > definition->duration + 0.0001f) {

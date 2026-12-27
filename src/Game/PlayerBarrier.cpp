@@ -116,9 +116,9 @@ void BarrierImpl::Update(float dt) {
             m_player->m_motion->m_effects[PlayerMotion::EFFECT_SLOT_BARRIER];
         if (!effect.expired()) {
             if (m_player->IsHidden()) {
-                effect.lock()->SetFlags(::Effect::System::ELEMENT_FLAG_8);
+                effect.lock()->SetFlags(::Effect::System::ELEMENT_HIDDEN);
             } else {
-                effect.lock()->ClearFlags(::Effect::System::ELEMENT_FLAG_8);
+                effect.lock()->ClearFlags(::Effect::System::ELEMENT_HIDDEN);
             }
         }
     }

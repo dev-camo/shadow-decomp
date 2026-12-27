@@ -265,7 +265,7 @@ void GunBeetleBase::fn_8019B3A8(float dt) {
             Matrix34 *frame = fn_8019448C(1000);
             m_effect = fn_801A1E48(frame, 0x7E);
             if (boost::shared_ptr<Effect::System::EffectElement> effect = m_effect.lock()) {
-                effect->ClearFlags(Effect::System::ELEMENT_FLAG_4);
+                effect->ClearFlags(Effect::System::ELEMENT_PAUSED);
             }
             if (m_sparkSound.m_owner == 0) {
                 m_sparkSound = fn_8019A908(this, 0x603A, true);

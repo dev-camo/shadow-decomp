@@ -42,8 +42,8 @@ class Sight {
      * returned true in state 2 (also when there was no target to test), and calls Hide again when
      * bit 3 is set (the sight is hidden). */
     void SetFoundEffect();
-    /* Clear (Show) or set (Hide) ELEMENT_FLAG_8 of the effect when it still exists, and bit 3 of
-     * the flags. */
+    /* Show or hide the effect when it still exists. Show clears bit 3 of the flags and Hide sets
+     * it. */
     void Show();
     void Hide();
     /* Copies the position. */

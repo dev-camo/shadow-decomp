@@ -43,7 +43,7 @@ void EffectRayRW3::Update(float deltaTime) {
     if ((m_flags & System::ELEMENT_ACTIVE) == 0) {
         return;
     }
-    if ((m_flags & System::ELEMENT_FLAG_4) != 0) {
+    if ((m_flags & System::ELEMENT_PAUSED) != 0) {
         return;
     }
     if (m_count == 0) {
@@ -52,7 +52,7 @@ void EffectRayRW3::Update(float deltaTime) {
 }
 
 void EffectRayRW3::Render() {
-    if ((m_flags & System::ELEMENT_ACTIVE) != 0 && (m_flags & System::ELEMENT_FLAG_8) == 0 &&
+    if ((m_flags & System::ELEMENT_ACTIVE) != 0 && (m_flags & System::ELEMENT_HIDDEN) == 0 &&
         m_count != 0) {
         EffectSystemRW3 *system =
             dynamic_cast<EffectSystemRW3 *>(System::EffectSystem::GetInstance());

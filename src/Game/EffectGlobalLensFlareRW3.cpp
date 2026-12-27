@@ -391,7 +391,7 @@ void EffectLensFlareRW3::Update(float deltaTime) {
     if ((m_flags & System::ELEMENT_ACTIVE) == 0) {
         return;
     }
-    if ((m_flags & System::ELEMENT_FLAG_4) != 0) {
+    if ((m_flags & System::ELEMENT_PAUSED) != 0) {
         return;
     }
     EffectManagerRW3 *manager = dynamic_cast<EffectManagerRW3 *>(m_manager);

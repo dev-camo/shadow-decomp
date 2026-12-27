@@ -49,7 +49,7 @@ EffectRayUSA::EffectRayUSA(::Effect::System::UnkEffectElementData6 *definition,
 void EffectRayUSA::Update(float dt) {
     ::Effect::RW3::EffectRayRW3::Update(dt);
     if ((m_flags & ::Effect::System::ELEMENT_ACTIVE) != 0 &&
-        (m_flags & ::Effect::System::ELEMENT_FLAG_4) == 0) {
+        (m_flags & ::Effect::System::ELEMENT_PAUSED) == 0) {
         if ((m_commandFlags & 2) != 0) {
             if ((m_commandFlags & 4) != 0) {
                 if (m_renderGroup != 5) {

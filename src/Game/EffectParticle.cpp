@@ -505,7 +505,7 @@ void EffectParticle::UpdateParticles(float deltaTime) {
         float lifetime = m_particleData->lifetime;
         for (EffectParticleExecUnit *particle = m_head; particle != 0;
              particle = particle->m_next) {
-            if ((m_flags & ELEMENT_FLAG_2) != 0) {
+            if ((m_flags & ELEMENT_UPDATED) != 0) {
                 particle->m_elapsed += deltaTime;
             }
             if (particle->m_elapsed > 0.0001f + lifetime) {
@@ -597,8 +597,8 @@ void EffectParticle::UpdateParticles(float deltaTime) {
 }
 
 void EffectParticle::Update(float deltaTime) {
-    if ((m_flags & ELEMENT_ACTIVE) != 0 && (m_flags & ELEMENT_FLAG_4) == 0) {
-        if ((m_flags & ELEMENT_FLAG_2) != 0) {
+    if ((m_flags & ELEMENT_ACTIVE) != 0 && (m_flags & ELEMENT_PAUSED) == 0) {
+        if ((m_flags & ELEMENT_UPDATED) != 0) {
             m_elapsed += deltaTime;
         }
         if ((m_definitionFlags & 1) == 0 && m_elapsed > 0.0001f + m_emitterData->duration) {

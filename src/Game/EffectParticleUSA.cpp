@@ -81,7 +81,7 @@ EffectParticleUSA::~EffectParticleUSA() {}
 void EffectParticleUSA::Update(float dt) {
     ::Effect::RW3::EffectParticleRW3::Update(dt);
     if ((m_flags & ::Effect::System::ELEMENT_ACTIVE) != 0 &&
-        (m_flags & ::Effect::System::ELEMENT_FLAG_4) == 0) {
+        (m_flags & ::Effect::System::ELEMENT_PAUSED) == 0) {
         if ((m_commandFlags & 2) != 0) {
             if ((m_commandFlags & 4) != 0) {
                 if (m_renderGroup != 5) {
@@ -183,7 +183,7 @@ EffectParticle3DUSA::~EffectParticle3DUSA() {
 void EffectParticle3DUSA::Update(float deltaTime) {
     ::Effect::RW3::EffectParticle3DRW3::Update(deltaTime);
     if ((m_flags & ::Effect::System::ELEMENT_ACTIVE) != 0 &&
-        (m_flags & ::Effect::System::ELEMENT_FLAG_4) == 0) {
+        (m_flags & ::Effect::System::ELEMENT_PAUSED) == 0) {
         if (m_clump != 0) {
             ::Effect::System::EffectParticleExecUnit *unit = m_head;
             for (int i = 0; i < m_maxCount; i++) {

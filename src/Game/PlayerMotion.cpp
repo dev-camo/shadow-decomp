@@ -89,9 +89,9 @@ void PlayerMotion::Update(float dt) {
         boost::shared_ptr< ::Effect::System::EffectElement> effect(m_effects[slots[i]].lock());
         if (effect) {
             if (hidden) {
-                effect->SetFlags(::Effect::System::ELEMENT_FLAG_8);
+                effect->SetFlags(::Effect::System::ELEMENT_HIDDEN);
             } else {
-                effect->ClearFlags(::Effect::System::ELEMENT_FLAG_8);
+                effect->ClearFlags(::Effect::System::ELEMENT_HIDDEN);
             }
         }
     }

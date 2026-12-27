@@ -116,9 +116,9 @@ void SpinDash::Update(float dt) {
         PlayerMotionNode *node = m_player->m_motion->GetNode(PlayerMotion::NODE_EFFECT);
         effect->SetBaseMatrix(*node->matrix);
         if (m_player->IsHidden()) {
-            effect->SetFlags(::Effect::System::ELEMENT_FLAG_8);
+            effect->SetFlags(::Effect::System::ELEMENT_HIDDEN);
         } else {
-            effect->ClearFlags(::Effect::System::ELEMENT_FLAG_8);
+            effect->ClearFlags(::Effect::System::ELEMENT_HIDDEN);
         }
     }
 

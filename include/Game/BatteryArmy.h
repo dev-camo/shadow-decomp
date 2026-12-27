@@ -112,9 +112,9 @@ class BatteryArmy : public TVehicleBase {
      * of the character info at 0x80 when that still exists (name inferred). */
     void SendStartJump();
     /* When m_frames[2] is set, passes the translation and the transformed z axis of its world
-     * matrix to fn_80051AF0 (kind 0x1C, 5.0). When the result's field_0x34 is set and m_effect
-     * has not expired, clears the effect's ELEMENT_FLAG_8 and moves it to the result's field_0x0;
-     * when it is clear and m_effect has not expired, sets that flag (name inferred). */
+     * matrix to fn_80051AF0 (kind 0x1C, 5.0). When the result's field_0x34 is set and m_effect has
+     * not expired, shows the effect at the result's field_0x0; when it is clear and m_effect has
+     * not expired, hides the effect (name inferred). */
     void UpdateAimEffect();
     /* When m_frames[2] is set, passes the translation and the transformed z axis of its world
      * matrix to fn_80051C34 (kind 0x1C), the world matrix converted by ToMatrix34 to fn_8005B84C

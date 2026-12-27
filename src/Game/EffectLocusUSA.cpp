@@ -16,7 +16,7 @@ EffectLocusUSA::EffectLocusUSA(::Effect::System::UnkEffectElementData7 *definiti
     : ::Effect::RW3::EffectLocusRW3(definition, info, manager) {
     m_size -= sizeof(::Effect::RW3::EffectLocusRW3);
     m_size += sizeof(EffectLocusUSA);
-    if ((m_flags & 1) == 0) {
+    if ((m_flags & ::Effect::System::ELEMENT_ACTIVE) == 0) {
         return;
     }
     switch (definition->blendMode) {
@@ -37,7 +37,8 @@ EffectLocusUSA::EffectLocusUSA(::Effect::System::UnkEffectElementData7 *definiti
 
 void EffectLocusUSA::Update(float dt) {
     ::Effect::RW3::EffectLocusRW3::Update(dt);
-    if ((m_flags & 1) != 0 && (m_flags & 4) == 0) {
+    if ((m_flags & ::Effect::System::ELEMENT_ACTIVE) != 0 &&
+        (m_flags & ::Effect::System::ELEMENT_PAUSED) == 0) {
         if ((m_commandFlags & 2) != 0) {
             if ((m_commandFlags & 4) != 0) {
                 if (m_renderGroup != 5) {

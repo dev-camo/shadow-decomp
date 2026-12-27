@@ -31,7 +31,7 @@ void fn_80168D68(void);
 }
 
 /* PlayStageEffect (name inferred) creates effect id of the stage's effect file, places it, clears
- * its ELEMENT_FLAG_4 and returns it. The pointer is empty when no effect was created (behaviour
+ * its ELEMENT_PAUSED and returns it. The pointer is empty when no effect was created (behaviour
  * from the bodies). */
 
 /* At position, turned by the angles of the opposite of direction. */

@@ -149,7 +149,7 @@ void Torch::fn_8005CF64() {
         m_trail->Show();
     }
     if (!m_flame.expired()) {
-        m_flame.lock()->ClearFlags(Effect::System::ELEMENT_FLAG_8);
+        m_flame.lock()->ClearFlags(Effect::System::ELEMENT_HIDDEN);
     }
     m_hidden = false;
 }
@@ -162,7 +162,7 @@ void Torch::fn_8005CF38() {
         m_trail->Hide();
     }
     if (!m_flame.expired()) {
-        m_flame.lock()->SetFlags(Effect::System::ELEMENT_FLAG_8);
+        m_flame.lock()->SetFlags(Effect::System::ELEMENT_HIDDEN);
     }
     m_hidden = true;
 }

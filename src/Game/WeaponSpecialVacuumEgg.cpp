@@ -213,9 +213,9 @@ void VacuumEgg::Update(float dt) {
 
     if (!m_effect.expired()) {
         if (m_hidden) {
-            m_effect.lock()->SetFlags(Effect::System::ELEMENT_FLAG_8);
+            m_effect.lock()->SetFlags(Effect::System::ELEMENT_HIDDEN);
         } else {
-            m_effect.lock()->ClearFlags(Effect::System::ELEMENT_FLAG_8);
+            m_effect.lock()->ClearFlags(Effect::System::ELEMENT_HIDDEN);
         }
     }
 }
@@ -294,7 +294,7 @@ void VacuumEgg::UpdateScale() {
 void VacuumEgg::StartEffect() {
     m_effect = fn_8005E468(field_0x1C->GetFrameMatrix(0), 0x13E, m_owner);
     if (m_hidden && !m_effect.expired()) {
-        m_effect.lock()->SetFlags(Effect::System::ELEMENT_FLAG_8);
+        m_effect.lock()->SetFlags(Effect::System::ELEMENT_HIDDEN);
     }
 }
 

@@ -755,15 +755,15 @@ bool EffCmdLaunchExec::Update(float deltaTime) {
         !child->HasFlags(ELEMENT_STOP_REQUESTED)) {
         child->RequestStop();
     }
-    if ((parent->m_flags & ELEMENT_FLAG_8) != 0 && !child->HasFlags(ELEMENT_FLAG_8)) {
-        child->SetFlags(ELEMENT_FLAG_8);
-    } else if ((parent->m_flags & ELEMENT_FLAG_8) == 0 && child->HasFlags(ELEMENT_FLAG_8)) {
-        child->ClearFlags(ELEMENT_FLAG_8);
+    if ((parent->m_flags & ELEMENT_HIDDEN) != 0 && !child->HasFlags(ELEMENT_HIDDEN)) {
+        child->SetFlags(ELEMENT_HIDDEN);
+    } else if ((parent->m_flags & ELEMENT_HIDDEN) == 0 && child->HasFlags(ELEMENT_HIDDEN)) {
+        child->ClearFlags(ELEMENT_HIDDEN);
     }
-    if ((parent->m_flags & ELEMENT_FLAG_4) != 0 && !child->HasFlags(ELEMENT_FLAG_4)) {
-        child->SetFlags(ELEMENT_FLAG_4);
-    } else if ((parent->m_flags & ELEMENT_FLAG_4) == 0 && child->HasFlags(ELEMENT_FLAG_4)) {
-        child->ClearFlags(ELEMENT_FLAG_4);
+    if ((parent->m_flags & ELEMENT_PAUSED) != 0 && !child->HasFlags(ELEMENT_PAUSED)) {
+        child->SetFlags(ELEMENT_PAUSED);
+    } else if ((parent->m_flags & ELEMENT_PAUSED) == 0 && child->HasFlags(ELEMENT_PAUSED)) {
+        child->ClearFlags(ELEMENT_PAUSED);
     }
     child->SetTimeScale(m_parent->GetTimeScale());
     if (!m_started) {
@@ -781,7 +781,7 @@ bool EffCmdLaunchExec::Update(float deltaTime) {
         }
         return true;
     }
-    if (child->HasFlags(ELEMENT_FLAG_4)) {
+    if (child->HasFlags(ELEMENT_PAUSED)) {
         return true;
     }
     m_elapsed += deltaTime;

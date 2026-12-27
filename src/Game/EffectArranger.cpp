@@ -188,7 +188,7 @@ void EffectArranger::Update(float deltaTime) {
     if ((m_flags & ELEMENT_ACTIVE) == 0) {
         return;
     }
-    if ((m_flags & ELEMENT_FLAG_4) != 0) {
+    if ((m_flags & ELEMENT_PAUSED) != 0) {
         EffectSystem::GetInstance()->SetPool(m_launchPool);
         EffectCommandExec *next;
         EffectCommandExec *command = m_commandHead;
@@ -222,7 +222,7 @@ void EffectArranger::Update(float deltaTime) {
     }
     const UnkEffectElementData3 *definition =
         static_cast<const UnkEffectElementData3 *>(m_definition);
-    if ((m_flags & ELEMENT_FLAG_2) != 0) {
+    if ((m_flags & ELEMENT_UPDATED) != 0) {
         m_elapsed += deltaTime;
     }
     if ((m_definitionFlags & 1) == 0 && m_elapsed > 0.0001f + definition->duration) {

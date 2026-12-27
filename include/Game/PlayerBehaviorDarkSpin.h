@@ -53,7 +53,7 @@ class DarkSpin : public Behavior {
     virtual void OnCommand(CharCommand *command);
     /* Runs the mode: MODE_START starts the effect, MODE_MOVE lasts until the end of the path, and
      * MODE_END ends the effect and the loop sound, plays the sound 0x1F and requests Jump along the
-     * path's up vector. The effect is hidden (ELEMENT_FLAG_8) as long as the player is. */
+     * path's up vector. The effect is hidden as long as the player is. */
     virtual void Update(float dt);
     virtual void PrintDebug();
 

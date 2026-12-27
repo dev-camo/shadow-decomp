@@ -294,7 +294,7 @@ void GadgetParticleCtrl::Hide() {
     for (std::vector<ParticleEmitter>::iterator it = m_emitters.begin(); it != m_emitters.end();
          ++it) {
         if (boost::shared_ptr<Effect::System::EffectElement> effect = it->element.lock()) {
-            effect->SetFlags(Effect::System::ELEMENT_FLAG_8);
+            effect->SetFlags(Effect::System::ELEMENT_HIDDEN);
         }
     }
 }
@@ -303,7 +303,7 @@ void GadgetParticleCtrl::Show() {
     for (std::vector<ParticleEmitter>::iterator it = m_emitters.begin(); it != m_emitters.end();
          ++it) {
         if (boost::shared_ptr<Effect::System::EffectElement> effect = it->element.lock()) {
-            effect->ClearFlags(Effect::System::ELEMENT_FLAG_8);
+            effect->ClearFlags(Effect::System::ELEMENT_HIDDEN);
         }
     }
 }

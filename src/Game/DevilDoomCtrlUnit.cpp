@@ -332,11 +332,11 @@ bool DevilDoomCtrlUnit_AdjustEye::Update(float arg) {
     boost::shared_ptr<EffectElement> effect = m_effect.lock();
     if (effect) {
         if (m_devilDoomParam->field_0x1B) {
-            effect->SetFlags(Effect::System::ELEMENT_FLAG_8);
+            effect->SetFlags(Effect::System::ELEMENT_HIDDEN);
         } else if (m_devilDoomParam->field_0x191[0] || m_devilDoomParam->field_0x191[1]) {
-            effect->ClearFlags(Effect::System::ELEMENT_FLAG_8);
+            effect->ClearFlags(Effect::System::ELEMENT_HIDDEN);
         } else {
-            effect->SetFlags(Effect::System::ELEMENT_FLAG_8);
+            effect->SetFlags(Effect::System::ELEMENT_HIDDEN);
         }
     }
     return false;

@@ -112,8 +112,8 @@ void ControlCannon::Update(float dt) {
     }
 }
 
-/* Creates the aiming effect (0x17B for weapon kinds 15 and 16, 0x177 otherwise) for the
- * character info at lbl_805EF980 and hides it (flag 8). */
+/* Creates the aiming effect (0x17B for weapon kinds 15 and 16, 0x177 otherwise) for the character
+ * info at lbl_805EF980 and hides it. */
 void ControlCannon::CreateAimEffect() {
     if (m_aimEffect.expired()) {
         int id;
@@ -128,7 +128,7 @@ void ControlCannon::CreateAimEffect() {
         }
         m_aimEffect = fn_8005E3D0(id, boost::weak_ptr<CharInfo>(lbl_805EF980));
         if (!m_aimEffect.expired()) {
-            m_aimEffect.lock()->SetFlags(Effect::System::ELEMENT_FLAG_8);
+            m_aimEffect.lock()->SetFlags(Effect::System::ELEMENT_HIDDEN);
         }
     }
 }
@@ -144,7 +144,7 @@ void ControlCannon::UpdateAimEffect() {
     }
 
     boost::shared_ptr<Effect::System::EffectElement> effect = m_aimEffect.lock();
-    effect->SetFlags(Effect::System::ELEMENT_FLAG_8);
+    effect->SetFlags(Effect::System::ELEMENT_HIDDEN);
 
     if (m_owner->m_owner->m_status.Test(Player::PlayerStatus::Drive)) {
         boost::shared_ptr<Vehicle::TVehicleBase> vehicle = m_owner->m_owner->m_vehicle.lock();
@@ -163,7 +163,7 @@ void ControlCannon::UpdateAimEffect() {
             Vector3 rotation(angles.x, angles.y, 0.0f);
             effect->SetBasePosition(hit.field_0x0);
             effect->SetBaseRotation(rotation);
-            effect->ClearFlags(Effect::System::ELEMENT_FLAG_8);
+            effect->ClearFlags(Effect::System::ELEMENT_HIDDEN);
         }
     }
 }

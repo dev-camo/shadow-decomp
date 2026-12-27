@@ -56,10 +56,11 @@ class EffectManager {
     /* 0x0C */ boost::shared_ptr<EffectElement> m_updateTail;
     /* 0x14 */ boost::shared_ptr<EffectElement> m_renderHead;
     /* 0x1C */ boost::shared_ptr<EffectElement> m_renderTail;
-    /* 0x24 */ unsigned char field_0x24;
-    /* When nonzero, Update skips updating active elements after removing inactive ones. The
-     * constructor clears it and nothing in the game sets it; only Update reads it. */
-    /* 0x25 */ unsigned char m_paused;
+    /* Two switches for all effects together (names inferred): Render draws none of them, and Update
+     * removes those that have ended but updates none. The constructor clears both, and nothing in
+     * the game sets them. */
+    /* 0x24 */ bool m_hidden;
+    /* 0x25 */ bool m_paused;
     /* Last error from Create / RelocateEffectFile: 0 none (also when the launch information has
      * no file data), 1 null info, 2 bad signature, 3 unsupported version, 4 id not found,
      * 5 element creation failed or inactive. */
