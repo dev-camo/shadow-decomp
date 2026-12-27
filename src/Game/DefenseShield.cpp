@@ -27,7 +27,7 @@ using SonicteamUSA::System::CharaColli::CharaColliAttack;
 const char *DefenseShield::s_name = "DefenseShield";
 
 DefenseShield::DefenseShield(Task *parent, SetAdapter *owner)
-    : Gadget(parent, owner), m_setState(0), m_state(0), m_flags(0), m_comId(0) {
+    : Gadget(parent, owner), m_setState(0), m_state(STATE_NONE), m_flags(0), m_comId(0) {
     m_name = s_name;
     m_charInfo = CreateGadgetCharInfo(CharInfo::ID_DEFENSE_SHIELD, CharInfo::CATEGORY_GADGET);
     ReadOwner(owner);
@@ -42,12 +42,12 @@ DefenseShield::DefenseShield(Task *parent, SetAdapter *owner)
 
     if (SwitchManager::Instance()->GetState(m_comId) == 1 || m_setState->m_health < 0.0f ||
         IsNearZero(m_setState->m_health)) {
-        ChangeState(m_state, 3);
+        ChangeState(m_state, STATE_BROKEN);
         m_target->ClearFlags(1);
     } else if (m_setState->m_health < 5.0f || IsNearEqual(m_setState->m_health, 5.0f)) {
-        ChangeState(m_state, 2);
+        ChangeState(m_state, STATE_DAMAGED);
     } else {
-        ChangeState(m_state, 1);
+        ChangeState(m_state, STATE_INTACT);
     }
 }
 
@@ -64,18 +64,18 @@ void DefenseShield::Create(SetAdapter *owner) {
 }
 
 void DefenseShield::UpdateBody(float dt) {
-    if (m_state != 3 && SwitchManager::Instance()->GetState(m_comId) == 1) {
-        m_flags.Set(1);
+    if (m_state != STATE_BROKEN && SwitchManager::Instance()->GetState(m_comId) == 1) {
+        m_flags.Set(FLAG_REQUEST_BROKEN);
     }
 
-    if (m_flags.Test(1)) {
+    if (m_flags.Test(FLAG_REQUEST_BROKEN)) {
         AudioManager::Instance()->Play(0x7734, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
-        ChangeState(m_state, 3);
-        m_flags.Reset(1);
-        m_flags.Reset(0);
-    } else if (m_flags.Test(0)) {
-        ChangeState(m_state, 2);
-        m_flags.Reset(0);
+        ChangeState(m_state, STATE_BROKEN);
+        m_flags.Reset(FLAG_REQUEST_BROKEN);
+        m_flags.Reset(FLAG_REQUEST_DAMAGED);
+    } else if (m_flags.Test(FLAG_REQUEST_DAMAGED)) {
+        ChangeState(m_state, STATE_DAMAGED);
+        m_flags.Reset(FLAG_REQUEST_DAMAGED);
     }
 
     UpdateModelMatrix();
@@ -111,11 +111,11 @@ void DefenseShield::UpdateModelMatrix() {
     fn_800CCE38(m_target.get(), m_charInfo->m_position);
 }
 
-void DefenseShield::ChangeState(int previousState, int state) {
+void DefenseShield::ChangeState(State previousState, State state) {
     switch (previousState) {
-    case 1:
-    case 2:
-    case 3:
+    case STATE_INTACT:
+    case STATE_DAMAGED:
+    case STATE_BROKEN:
         if (m_particleCtrl.get() != 0) {
             m_particleCtrl->Stop();
             m_particleCtrl.reset();
@@ -127,7 +127,7 @@ void DefenseShield::ChangeState(int previousState, int state) {
     }
 
     switch (state) {
-    case 1: {
+    case STATE_INTACT: {
         m_model->CreateModel(0, 0);
         UpdateModelMatrix();
         m_particleCtrl = CreateGadgetParticleCtrl();
@@ -151,9 +151,9 @@ void DefenseShield::ChangeState(int previousState, int state) {
         break;
     }
 
-    /* The original repeats state 1's setup here, with its own copy of each call and of the member
-     * pointer constant that the binding uses. */
-    case 2: {
+    /* The original repeats STATE_INTACT's setup here, with its own copy of each call and of the
+     * member pointer constant that the binding uses. */
+    case STATE_DAMAGED: {
         m_model->CreateModel(1, 0);
         UpdateModelMatrix();
         m_particleCtrl = CreateGadgetParticleCtrl();
@@ -177,7 +177,7 @@ void DefenseShield::ChangeState(int previousState, int state) {
         break;
     }
 
-    case 3:
+    case STATE_BROKEN:
         m_model->CreateModel(2, 0);
         UpdateModelMatrix();
         m_model->EnableCollisionSetting(1, m_charInfo);
@@ -191,7 +191,7 @@ void DefenseShield::ChangeState(int previousState, int state) {
 void DefenseShield::OnDamage(AttackCallbackParam &param) {
     param.m_result = ATTACK_RESULT_DAMAGED;
 
-    if (m_state != 3) {
+    if (m_state != STATE_BROKEN) {
         m_setState->m_health -= param.m_damage;
 
         if (m_setState->m_health < 0.0f || IsNearZero(m_setState->m_health)) {
@@ -203,10 +203,10 @@ void DefenseShield::OnDamage(AttackCallbackParam &param) {
                 AddScore(attacker, SCORE_ARK_DEFENSE_SHIELD);
             }
 
-            m_flags.Set(1);
-        } else if (m_state == 1 && !m_flags.Test(1)) {
+            m_flags.Set(FLAG_REQUEST_BROKEN);
+        } else if (m_state == STATE_INTACT && !m_flags.Test(FLAG_REQUEST_BROKEN)) {
             if (m_setState->m_health < 5.0f || IsNearEqual(m_setState->m_health, 5.0f)) {
-                m_flags.Set(0);
+                m_flags.Set(FLAG_REQUEST_DAMAGED);
             }
 
             if (param.m_damage >= 1.0f) {

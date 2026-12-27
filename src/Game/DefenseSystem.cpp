@@ -124,7 +124,7 @@ void DefenseSystem::Create(SetAdapter *owner) {
 }
 
 void DefenseSystem::UpdateBody(float dt) {
-    if (m_attackFlags.Test(1)) {
+    if (m_attackFlags.Test(FLAG_REQUEST_DESTROYED)) {
         EffectCrash3DRParams effect(m_charInfo, 0);
 
         effect.clump = static_cast<RpClump *>(
@@ -149,13 +149,13 @@ void DefenseSystem::UpdateBody(float dt) {
         AudioManager::Instance()->Play(0x7732, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
         m_owner->DeactivateAndKeepState();
         ChangeState(m_setState->m_state, DefenseSystemSetState::STATE_DESTROYED);
-        m_attackFlags.Reset(1);
-        m_attackFlags.Reset(0);
+        m_attackFlags.Reset(FLAG_REQUEST_DESTROYED);
+        m_attackFlags.Reset(FLAG_REQUEST_DAMAGED);
         Finish();
         return;
     }
 
-    if (m_attackFlags.Test(0)) {
+    if (m_attackFlags.Test(FLAG_REQUEST_DAMAGED)) {
         EffectCrash3DRParams effect(m_charInfo, 0);
 
         effect.clump = static_cast<RpClump *>(
@@ -167,7 +167,7 @@ void DefenseSystem::UpdateBody(float dt) {
 
         AudioManager::Instance()->Play(0x7732, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
         ChangeState(m_setState->m_state, DefenseSystemSetState::STATE_DAMAGED);
-        m_attackFlags.Reset(0);
+        m_attackFlags.Reset(FLAG_REQUEST_DAMAGED);
     }
 
     m_angle += dt * DegreesToRadians(12.0f);
@@ -223,7 +223,8 @@ void DefenseSystem::UpdateModelMatrix() {
     }
 }
 
-void DefenseSystem::ChangeState(int previous, int next) {
+void DefenseSystem::ChangeState(DefenseSystemSetState::State previous,
+                                DefenseSystemSetState::State next) {
     switch (previous) {
     case DefenseSystemSetState::STATE_INTACT:
         if (m_particleCtrl.get() != 0) {
@@ -319,11 +320,11 @@ void DefenseSystem::OnDamage(AttackCallbackParam &param) {
         if (attacker.get() != 0) {
             AddScore(attacker, SCORE_ARK_DEFENSE_SYSTEM);
         }
-        m_attackFlags.Set(1);
+        m_attackFlags.Set(FLAG_REQUEST_DESTROYED);
     } else if (m_setState->m_state == DefenseSystemSetState::STATE_INTACT &&
-               !m_attackFlags.Test(1)) {
+               !m_attackFlags.Test(FLAG_REQUEST_DESTROYED)) {
         if (m_setState->m_health < 10.0f || IsNearEqual(m_setState->m_health, 10.0f)) {
-            m_attackFlags.Set(0);
+            m_attackFlags.Set(FLAG_REQUEST_DAMAGED);
         }
     }
 

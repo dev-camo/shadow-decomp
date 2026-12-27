@@ -78,44 +78,44 @@ void SetSuperComputer::UpdateBody(float dt) {
         m_recoveryTime = 0.0f;
     }
 
-    if (m_flags.Test(1)) {
+    if (m_flags.Test(FLAG_DAMAGED_SOUND)) {
         AudioManager::Instance()->Play(0x7845, &m_charInfo->m_position, this,
                                        SE_OPTION_POSITION | SE_OPTION_RENEW, 0, 2);
     }
-    if (!m_flags.Test(0)) {
+    if (!m_flags.Test(FLAG_DESTROYED)) {
         AudioManager::Instance()->Play(0x785F, &m_charInfo->m_position, this,
                                        SE_OPTION_POSITION | SE_OPTION_RENEW, 0, 2);
     }
 
     switch (m_state) {
-    case 0:
-        m_state = 1;
+    case STATE_START:
+        m_state = STATE_INTACT;
         break;
-    case 1:
+    case STATE_INTACT:
         if (m_health < 37.5f) {
-            EnterDamageStage(0);
-            m_state = 2;
+            EnterDamageStage(DAMAGE_STAGE_1);
+            m_state = STATE_DAMAGED_1;
         }
         break;
-    case 2:
+    case STATE_DAMAGED_1:
         if (m_health < 25.0f) {
-            EnterDamageStage(1);
-            m_state = 3;
+            EnterDamageStage(DAMAGE_STAGE_2);
+            m_state = STATE_DAMAGED_2;
         }
         break;
-    case 3:
+    case STATE_DAMAGED_2:
         if (m_health < 12.5f) {
-            EnterDamageStage(2);
-            m_state = 4;
+            EnterDamageStage(DAMAGE_STAGE_3);
+            m_state = STATE_DAMAGED_3;
         }
         break;
-    case 4:
+    case STATE_DAMAGED_3:
         if (m_health <= 0.0f) {
-            EnterDamageStage(3);
-            m_state = 5;
+            EnterDamageStage(DAMAGE_STAGE_WRECK);
+            m_state = STATE_DESTROYING;
         }
         break;
-    case 5: {
+    case STATE_DESTROYING: {
         /* The inner scope releases the mission before the calls below. */
         {
             boost::shared_ptr<Mission::Mission> mission =
@@ -131,13 +131,13 @@ void SetSuperComputer::UpdateBody(float dt) {
         m_owner->GetComId(&comId);
         SwitchManager::Instance()->SetStateAndKeep(comId, 1);
         DeactivateAndKeepState();
-        m_state = 6;
-        m_flags.Reset(1);
-        m_flags.Set(0);
+        m_state = STATE_FINISHED;
+        m_flags.Reset(FLAG_DAMAGED_SOUND);
+        m_flags.Set(FLAG_DESTROYED);
         fn_801E7108(m_target);
         break;
     }
-    case 6:
+    case STATE_FINISHED:
         break;
     }
 
@@ -152,7 +152,7 @@ void SetSuperComputer::ResetFromOwner(SetAdapter *owner) {
 void SetSuperComputer::CopyFromOwner(SetAdapter *owner) {
     owner->GetPosition(&m_charInfo->m_position);
     owner->GetRotation(&m_charInfo->m_rotation);
-    m_state = 0;
+    m_state = STATE_START;
     m_health = 50.0f;
     m_recoveryTime = 0.0f;
 }
@@ -181,7 +181,8 @@ void SetSuperComputer::UpdateModelMatrix() {
 /* The if/return form: returning the condition directly compiles to a different compare
  * sequence. */
 inline bool SetSuperComputer::IsDamageable() const {
-    if (m_state == 1 || m_state == 2 || m_state == 3 || m_state == 4) {
+    if (m_state == STATE_INTACT || m_state == STATE_DAMAGED_1 || m_state == STATE_DAMAGED_2 ||
+        m_state == STATE_DAMAGED_3) {
         return true;
     }
     return false;
@@ -217,11 +218,12 @@ void SetSuperComputer::OnDamage(AttackCallbackParam &param) {
     }
 }
 
-void SetSuperComputer::EnterDamageStage(int stage) {
-    /* The original has its own copy of the particle control's setup in stages 0 and 3 and of the
-     * sound call in every stage; an inline helper for the setup is emitted out of line instead. */
+void SetSuperComputer::EnterDamageStage(DamageStage stage) {
+    /* The original has its own copy of the particle control's setup in DAMAGE_STAGE_1 and
+     * DAMAGE_STAGE_WRECK and of the sound call in every stage; an inline helper for the setup is
+     * emitted out of line instead. */
     switch (stage) {
-    case 0:
+    case DAMAGE_STAGE_1:
         if (m_model.get() != 0) {
             m_particleCtrl = CreateGadgetParticleCtrl();
 
@@ -234,21 +236,21 @@ void SetSuperComputer::EnterDamageStage(int stage) {
         }
         AudioManager::Instance()->Play(0x7843, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
         break;
-    case 1:
+    case DAMAGE_STAGE_2:
         if (m_particleCtrl.get() != 0) {
             m_particleCtrl->Deactivate(25);
             m_particleCtrl->PlayExternal(50);
         }
         AudioManager::Instance()->Play(0x7843, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
         break;
-    case 2:
+    case DAMAGE_STAGE_3:
         if (m_particleCtrl.get() != 0) {
             m_particleCtrl->Deactivate(50);
             m_particleCtrl->PlayExternal(75);
         }
         AudioManager::Instance()->Play(0x7843, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
         break;
-    case 3:
+    case DAMAGE_STAGE_WRECK:
         StartCrashEffect();
         m_particleCtrl.reset();
         m_model->DisableAllCollisionSettings();
@@ -269,7 +271,7 @@ void SetSuperComputer::EnterDamageStage(int stage) {
         break;
     }
 
-    m_flags.Set(1);
+    m_flags.Set(FLAG_DAMAGED_SOUND);
 }
 
 void SetSuperComputer::StartCrashEffect() {

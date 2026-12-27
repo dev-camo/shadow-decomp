@@ -23,7 +23,7 @@ class DefenseSystemSetState : public SetAdapterState {
   public:
     /* m_state values (names inferred from what each state does). The constructor of DefenseSystem
      * passes STATE_NONE as the state it leaves. */
-    enum { STATE_NONE, STATE_INTACT, STATE_DAMAGED, STATE_DESTROYED };
+    enum State { STATE_NONE, STATE_INTACT, STATE_DAMAGED, STATE_DESTROYED };
 
     DefenseSystemSetState();
     virtual ~DefenseSystemSetState() {}
@@ -34,7 +34,7 @@ class DefenseSystemSetState : public SetAdapterState {
         m_health = 50.0f;
     }
 
-    /* 0x4 */ s32 m_state; /* the gadget's state, a STATE_ value */
+    /* 0x4 */ State m_state;
     /* 0x8 */ float m_health;
 };
 CHECK_SIZEOF(DefenseSystemSetState, 0xC);
@@ -58,6 +58,12 @@ CHECK_SIZEOF(DefenseSystemSetState, 0xC);
  * are inferred. */
 class DefenseSystem : public Gadget {
   public:
+    /* m_attackFlags bits (names inferred): transitions that OnDamage queues for UpdateBody. */
+    enum AttackFlag {
+        FLAG_REQUEST_DAMAGED,  /* health below or nearly equal to 10 */
+        FLAG_REQUEST_DESTROYED /* health below or nearly equal to zero */
+    };
+
     DefenseSystem(Task *parent, SetAdapter *owner);
     virtual ~DefenseSystem();
     virtual void UpdateBody(float dt);
@@ -76,12 +82,12 @@ class DefenseSystem : public Gadget {
     /* Places the model at the character info's position and rotation, turned by m_angle about the
      * z axis, the Target at the position and the four Targets around it (name inferred). */
     void UpdateModelMatrix();
-    /* Leaves state previous and enters state next (DefenseSystemSetState's STATE_ values), then
-     * stores next in the set state. Only STATE_INTACT and STATE_DAMAGED select a model entry (0 and
-     * 1) and create the particle control; for them OnDamage is registered with the entry's attack
-     * object only when that object's weak handle locks. Entering another state only stores it,
-     * after the work for the state it leaves (name inferred). */
-    void ChangeState(int previous, int next);
+    /* Leaves state previous and enters state next, then stores next in the set state. Only
+     * STATE_INTACT and STATE_DAMAGED select a model entry (0 and 1) and create the particle
+     * control; for them OnDamage is registered with the entry's attack object only when that
+     * object's weak handle locks. Entering another state only stores it, after the work for the
+     * state it leaves (name inferred). */
+    void ChangeState(DefenseSystemSetState::State previous, DefenseSystemSetState::State next);
     /* The attack object's callback (name inferred). */
     void OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
 
@@ -94,10 +100,8 @@ class DefenseSystem : public Gadget {
     /* 0x54 */ boost::shared_ptr<GiMissionTarget> m_missionTarget; /* placed above it at first */
     /* 0x5C */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> m_particleCtrl;
     /* 0x64 */ DefenseSystemSetState *m_setState; /* the owner's state object */
-    /* Transitions that OnDamage queues for UpdateBody (inferred): bit 0 damage (health below or
-     * nearly equal to 10), bit 1 destruction (health below or nearly equal to zero). */
-    /* 0x68 */ BitSet32 m_attackFlags;
-    /* 0x6C */ u8 m_comId;    /* the owner's com id (SetAdapter::GetComId) */
+    /* 0x68 */ BitSet32 m_attackFlags;            /* AttackFlag bits */
+    /* 0x6C */ u8 m_comId;                        /* the owner's com id (SetAdapter::GetComId) */
     /* 0x70 */ float m_angle; /* the model's turn about the z axis, 12 degrees a second */
     /* 0x74 */ AudioLoopHandle m_sound;
 };
