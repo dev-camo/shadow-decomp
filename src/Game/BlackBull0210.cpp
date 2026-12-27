@@ -99,12 +99,12 @@ void BlackBull0210::Init() {
     if (g_gameState.buildSettings.rom == ROM_TGS) {
         m_varParam.field_0x8 = 40.0f;
     }
-    m_varParam.m_params.field_0x64 = m_varParam.m_params.field_0x58;
-    m_varParam.m_params.field_0x38 = 45.0f;
+    m_varParam.m_params.fireExplosionRadius = m_varParam.m_params.fireBallRadius;
+    m_varParam.m_params.knockOffDeflectAngle = 45.0f;
     m_varParam.field_0x24 = m_varParam.field_0x8;
     m_varParam.field_0x6C = g_bossEffectLaunchInfo;
-    m_varParam.field_0xFC = m_varParam.field_0x108 = m_varParam.m_charInfo->m_position;
-    m_varParam.field_0x123 = 1;
+    m_varParam.m_goalPosition = m_varParam.m_homePosition = m_varParam.m_charInfo->m_position;
+    m_varParam.m_faceVelocity = 1;
 
     m_varParam.AddCtrlUnit(new BlackBullCtrlUnit_AttackCallbackBody(&m_varParam, 0));
     m_varParam.AddCtrlUnit(new BlackBullCtrlUnit_AttackCallbackEye(&m_varParam, 1));
@@ -120,7 +120,7 @@ void BlackBull0210::Init() {
     m_varParam.AddCtrlUnit(new BlackBullCtrlUnit_CheckMotionAttribute(&m_varParam));
     m_varParam.AddCtrlUnit(new BossCtrlUnit_DispGauge(&m_varParam));
     m_varParam.AddCtrlUnit(new BossCtrlUnit_CheckEvent(&m_varParam));
-    m_varParam.AddCtrlUnit(new BossCtrlUnit_Shadow(&m_varParam, m_varParam.m_params.field_0x70));
+    m_varParam.AddCtrlUnit(new BossCtrlUnit_Shadow(&m_varParam, m_varParam.m_params.shadowSize));
 
     if (field_0x31) {
         m_varParam.field_0x14 = 2;
