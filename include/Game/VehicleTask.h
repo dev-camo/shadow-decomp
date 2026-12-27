@@ -60,15 +60,12 @@ const char *GetName(int kind);
 
 } // namespace Vehicle
 
-/* The records that the vehicle kind table points to, in table order (kinds 5 to 13; placeholder
- * names except g_airBoltKindInfo, which is inferred). The records of kinds 1 to 4 are the
- * m_vehicle members of lbl_8053B948 (TVehicleCar.h). lbl_805E83D8 and lbl_805E83E4 are defined in
- * Walker.cpp, lbl_805E8440 in AirSaucer.cpp, lbl_805E8464 in AirWing.cpp, g_airBoltKindInfo in
- * AirBolt.cpp, and the last four in BatteryArmy.cpp, BatteryBlackKiller.cpp and GunLift.cpp. */
-extern Vehicle::VehicleKindInfo lbl_805E83D8;
-extern Vehicle::VehicleKindInfo lbl_805E83E4;
-extern Vehicle::VehicleKindInfo lbl_805E8440;
-extern Vehicle::VehicleKindInfo lbl_805E8464;
+/* Kinds 5 to 13 in table order. Names for 5 to 9 are inferred. The four car kinds
+ * store their records next to their gadget descriptors in TVehicleCar.cpp. */
+extern Vehicle::VehicleKindInfo g_walkerKindInfo;
+extern Vehicle::VehicleKindInfo g_walkerCannonKindInfo;
+extern Vehicle::VehicleKindInfo g_airSaucerKindInfo;
+extern Vehicle::VehicleKindInfo g_airWingKindInfo;
 extern Vehicle::VehicleKindInfo g_airBoltKindInfo;
 extern Vehicle::VehicleKindInfo lbl_805E52AC;
 extern Vehicle::VehicleKindInfo lbl_805E52E4;

@@ -1622,7 +1622,7 @@ void TVehicleCarMove::fn_801BA770() {
 }
 
 inline RpClump *TVehicleCarMove::GetPartClump(int part) const {
-    const VehicleCarKindData &data = lbl_804CDAF8[m_index];
+    const VehicleCarKindData &data = g_vehicleCarKindData[m_index];
     if (data.field_0xF8[part].field_0x0) {
         return m_car->m_models.m_body[data.field_0xF8[part].field_0x4].m_clump;
     }
@@ -1630,7 +1630,7 @@ inline RpClump *TVehicleCarMove::GetPartClump(int part) const {
 }
 
 RwFrame *TVehicleCarMove::fn_801BA6D4(int part) const {
-    const VehicleCarKindData &data = lbl_804CDAF8[m_index];
+    const VehicleCarKindData &data = g_vehicleCarKindData[m_index];
     RpClump *clump = GetPartClump(part);
     if (clump != 0) {
         return nRenderWare::SearchFrameFromFrameID(

@@ -285,17 +285,17 @@ GadgetTypeInfo *g_gadgetTypeInfos[] = {
     &g_eggLastMechGadgetTypeInfo,                        /* 0x104 EGG_LASTMECH */
     &g_devilDoomGadgetTypeInfo,                          /* 0x105 DEVIL_DOOM */
     &g_enemyEntryEndGadgetTypeInfo,                      /* 0x106 EnemyEntryEnd */
-    &lbl_8053BF10,                                       /* 0x107 VehicleDataStart */
-    &lbl_8053B948[0].m_gadget,                           /* 0x108 Noraml Car */
-    &lbl_8053B948[1].m_gadget,                           /* 0x109 Open Car */
-    &lbl_8053B948[2].m_gadget,                           /* 0x10A Armed Car */
-    &lbl_8053B948[3].m_gadget,                           /* 0x10B Bike */
-    &lbl_8053B2D8,                                       /* 0x10C */
-    &lbl_8053B2FC,                                       /* 0x10D */
-    &lbl_8053B4B0,                                       /* 0x10E */
-    &lbl_8053B644,                                       /* 0x10F */
+    &g_vehicleDataStartGadgetTypeInfo,                   /* 0x107 VehicleDataStart */
+    &g_vehicleCarKindInfo[0].m_gadget,                   /* 0x108 Noraml Car */
+    &g_vehicleCarKindInfo[1].m_gadget,                   /* 0x109 Open Car */
+    &g_vehicleCarKindInfo[2].m_gadget,                   /* 0x10A Armed Car */
+    &g_vehicleCarKindInfo[3].m_gadget,                   /* 0x10B Bike */
+    &g_walkerGadgetTypeInfo,                             /* 0x10C */
+    &g_walkerCannonGadgetTypeInfo,                       /* 0x10D */
+    &g_airSaucerGadgetTypeInfo,                          /* 0x10E */
+    &g_airWingGadgetTypeInfo,                            /* 0x10F */
     &g_airBoltGadgetTypeInfo,                            /* 0x110 */
-    &lbl_8053BF34,                                       /* 0x111 VehicleDataEnd */
+    &g_vehicleDataEndGadgetTypeInfo,                     /* 0x111 VehicleDataEnd */
     &g_sonicGadgetTypeInfo,                              /* 0x112 Sonic */
     &g_tailsGadgetTypeInfo,                              /* 0x113 Tails */
     &g_knucklesGadgetTypeInfo,                           /* 0x114 Knuckles */

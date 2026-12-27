@@ -28,26 +28,12 @@ int fn_801C0AD4(void);
 void fn_801C0ADC(void);
 }
 
-/* The set-object types "VehicleDataStart" and "VehicleDataEnd" (names from their records). The
- * set-object type table at 0x8052B080 (USA (GUPE8P)) lists the first record at 0x8052B49C and the
- * second at 0x8052B4C4. */
-extern GadgetTypeInfo lbl_8053BF10;
-extern GadgetTypeInfo lbl_8053BF34;
+/* These entries bracket the vehicle types in g_gadgetTypeInfos (indices 0x107 and
+ * 0x111). Their names follow the strings in the two descriptors. */
+extern GadgetTypeInfo g_vehicleDataStartGadgetTypeInfo;
+extern GadgetTypeInfo g_vehicleDataEndGadgetTypeInfo;
 
-/* The original names are unknown (placeholder names); the behaviour comes from the bodies. */
 extern "C" {
-/* The hooks of the two records. VehicleDataStart's first hook resets the resource request list
- * g_resourceRequests (ClearResourceRequests) and calls fn_801B48B4 of the vehicle kind table; its
- * second hook is empty. VehicleDataEnd's first hook allocates a ResourceOneFileReq for
- * "common/vehicleResource.one" with g_resourceRequests, constructed only when the allocation
- * succeeds, and passes it (null when the allocation fails) to ResourceManager::Register with
- * RESOURCE_VEHICLE; its second hook calls ResourceManager::Remove with RESOURCE_VEHICLE and then
- * fn_801B486C of the vehicle kind table. */
-void fn_801C0658(void);
-void fn_801C0654(void);
-void fn_801C05F8(void);
-void fn_801C05CC(void);
-
 /* Does nothing unless the vehicle's character info (fn_801B67C4) still exists, probe holds a
  * collision object and that character can take weapons (CanPlayerPickUpWeapons). Then, for each hit
  * in the probe's hit list whose character info still exists and has ID_WEAPON (a weapon on the

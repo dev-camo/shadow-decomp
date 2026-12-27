@@ -22,7 +22,7 @@ using namespace Vehicle;
 
 namespace Vehicle {
 
-const VehicleCarKindData lbl_804CDAF8[4] = {
+const VehicleCarKindData g_vehicleCarKindData[4] = {
     {
         0x60,
         {8},
@@ -145,34 +145,34 @@ const VehicleCarKindData lbl_804CDAF8[4] = {
     },
 };
 
-static void fn_801B8AD0();
-static void fn_801B8AA4();
-static void fn_801B8A78();
-static void fn_801B8A4C();
-static void fn_801B88E4();
-static void fn_801B88C0();
-static void fn_801B889C();
-static void fn_801B8878();
+static void InitializeNormalCar();
+static void InitializeOpenCar();
+static void InitializeArmedCar();
+static void InitializeBike();
+static void FinalizeNormalCar();
+static void FinalizeOpenCar();
+static void FinalizeArmedCar();
+static void FinalizeBike();
 
 } // namespace Vehicle
 
 /* The gadget type descriptors (layout in GadgetTypeInfo.h) and vehicle kind records of the car
  * kinds. The descriptor of kind 1 is named "Noraml Car", its record "Normal Car". */
-VehicleCarKindInfo lbl_8053B948[4] = {
+VehicleCarKindInfo g_vehicleCarKindInfo[4] = {
     {
-        {"Noraml Car", fn_801B8AD0, fn_801B88E4, 0, 0, 0, 0x46, 1, 0, 0xA, 0},
+        {"Noraml Car", InitializeNormalCar, FinalizeNormalCar, 0, 0, 0, 0x46, 1, 0, 0xA, 0},
         {"Normal Car", TVehicleCar::Create},
     },
     {
-        {"Open Car", fn_801B8AA4, fn_801B88C0, 0, 0, 0, 0x47, 1, 0, 0xA, 0},
+        {"Open Car", InitializeOpenCar, FinalizeOpenCar, 0, 0, 0, 0x47, 1, 0, 0xA, 0},
         {"Open Car", TVehicleCar::Create},
     },
     {
-        {"Armed Car", fn_801B8A78, fn_801B889C, 0, 0, 0, 0x48, 1, 0, 0xA, 0},
+        {"Armed Car", InitializeArmedCar, FinalizeArmedCar, 0, 0, 0, 0x48, 1, 0, 0xA, 0},
         {"Armed Car", TVehicleCar::Create},
     },
     {
-        {"Bike", fn_801B8A4C, fn_801B8878, 0, 0, 0, 0x49, 1, 0, 0xA, 0},
+        {"Bike", InitializeBike, FinalizeBike, 0, 0, 0, 0x49, 1, 0, 0xA, 0},
         {"Bike", TVehicleCar::Create},
     },
 };
@@ -251,7 +251,7 @@ void TVehicleCar::fn_801B9184() {
 
 void TVehicleCar::fn_801B90FC() {
     ResourceManager *resources = ResourceManager::Instance();
-    const VehicleCarKindData &data = lbl_804CDAF8[fn_801B6938() - 1];
+    const VehicleCarKindData &data = g_vehicleCarKindData[fn_801B6938() - 1];
 
     if (data.m_boneData[0] >= 0) {
         m_models.m_boneIds[0] = resources->GetBoneId(RESOURCE_VEHICLE, data.m_boneData[0]);
@@ -275,7 +275,7 @@ void TVehicleCar::fn_801B9078() {
 
 void TVehicleCar::fn_801B8F04(int index) {
     ResourceManager *resources = ResourceManager::Instance();
-    const VehicleCarKindData &data = lbl_804CDAF8[fn_801B6938() - 1];
+    const VehicleCarKindData &data = g_vehicleCarKindData[fn_801B6938() - 1];
 
     if (m_models.m_body[index].m_clump == 0) {
         if (data.m_body[index].m_model >= 0) {
@@ -306,7 +306,7 @@ void TVehicleCar::fn_801B8F04(int index) {
 }
 
 void TVehicleCar::fn_801B8E90() {
-    const VehicleCarKindData &data = lbl_804CDAF8[fn_801B6938() - 1];
+    const VehicleCarKindData &data = g_vehicleCarKindData[fn_801B6938() - 1];
 
     for (int index = 0; index < 3; index++) {
         if (data.m_body[index].m_enabled) {
@@ -317,7 +317,7 @@ void TVehicleCar::fn_801B8E90() {
 
 void TVehicleCar::fn_801B8CEC(int row, int index) {
     ResourceManager *resources = ResourceManager::Instance();
-    const VehicleCarKindData &data = lbl_804CDAF8[fn_801B6938() - 1];
+    const VehicleCarKindData &data = g_vehicleCarKindData[fn_801B6938() - 1];
 
     if (m_models.m_parts[row][index].m_clump == 0) {
         if (data.m_parts[row][index].m_model >= 0) {
@@ -350,7 +350,7 @@ void TVehicleCar::fn_801B8CEC(int row, int index) {
 }
 
 void TVehicleCar::fn_801B8C68(int row) {
-    const VehicleCarKindData &data = lbl_804CDAF8[fn_801B6938() - 1];
+    const VehicleCarKindData &data = g_vehicleCarKindData[fn_801B6938() - 1];
 
     for (int index = 0; index < 3; index++) {
         if (data.m_parts[row][index].m_enabled) {
@@ -413,23 +413,23 @@ void TVehicleCar::fn_801B8AFC(int row) {
     }
 }
 
-/* The first hooks of the car kinds' descriptors (placeholder names). */
-static void fn_801B8AD0() {
+/* The first hooks of the car kinds' descriptors (names inferred). */
+static void InitializeNormalCar() {
     TVehicleCarMove::fn_801BF7C0(1);
     TVehicleCar::Initialize(1);
 }
 
-static void fn_801B8AA4() {
+static void InitializeOpenCar() {
     TVehicleCarMove::fn_801BF7C0(2);
     TVehicleCar::Initialize(2);
 }
 
-static void fn_801B8A78() {
+static void InitializeArmedCar() {
     TVehicleCarMove::fn_801BF7C0(3);
     TVehicleCar::Initialize(3);
 }
 
-static void fn_801B8A4C() {
+static void InitializeBike() {
     TVehicleCarMove::fn_801BF7C0(4);
     TVehicleCar::Initialize(4);
 }
@@ -439,27 +439,28 @@ void TVehicleCar::Initialize(int kind) {
     int index;
     int row;
 
-    printf("%s::Initialize\n", lbl_8053B948[kind - 1].m_gadget.name);
+    printf("%s::Initialize\n", g_vehicleCarKindInfo[kind - 1].m_gadget.name);
     fn_801B4850(kind);
     UnkCarResources::Instance()->fn_801B98F0();
 
     /* Original bug: m_boneData has one element (see VehicleCarKindData). */
     for (i = 0; i < 3; i++) {
-        if (lbl_804CDAF8[kind - 1].m_boneData[i] >= 0) {
-            RequestResourceByIndex(lbl_804CDAF8[kind - 1].m_boneData[i], REQUEST_FILE);
+        if (g_vehicleCarKindData[kind - 1].m_boneData[i] >= 0) {
+            RequestResourceByIndex(g_vehicleCarKindData[kind - 1].m_boneData[i], REQUEST_FILE);
         }
     }
-    RequestResourceByIndex(lbl_804CDAF8[kind - 1].m_motionData, REQUEST_FILE);
+    RequestResourceByIndex(g_vehicleCarKindData[kind - 1].m_motionData, REQUEST_FILE);
 
     /* Unlike the loaders, the original reads each s32 field once here (into a register), so these
      * copy it to a local (see VehicleCarModelData). */
     for (row = 0; row < 3; row++) {
         for (index = 0; index < 3; index++) {
-            s32 model = lbl_804CDAF8[kind - 1].m_parts[row][index].m_model;
+            s32 model = g_vehicleCarKindData[kind - 1].m_parts[row][index].m_model;
             if (model >= 0) {
                 RequestResourceByIndex(model, REQUEST_FILE);
             }
-            s32 motionResource = lbl_804CDAF8[kind - 1].m_parts[row][index].m_motionResource;
+            s32 motionResource =
+                g_vehicleCarKindData[kind - 1].m_parts[row][index].m_motionResource;
             if (motionResource >= 0) {
                 RequestResourceByIndex(motionResource, REQUEST_FILE);
             }
@@ -467,33 +468,33 @@ void TVehicleCar::Initialize(int kind) {
     }
 
     for (index = 0; index < 3; index++) {
-        s32 model = lbl_804CDAF8[kind - 1].m_body[index].m_model;
+        s32 model = g_vehicleCarKindData[kind - 1].m_body[index].m_model;
         if (model >= 0) {
             RequestResourceByIndex(model, REQUEST_FILE);
         }
     }
 }
 
-/* The second hooks of the car kinds' descriptors (placeholder names). */
-static void fn_801B88E4() {
+/* The second hooks of the car kinds' descriptors (names inferred). */
+static void FinalizeNormalCar() {
     TVehicleCar::Finalize(1);
 }
 
-static void fn_801B88C0() {
+static void FinalizeOpenCar() {
     TVehicleCar::Finalize(2);
 }
 
-static void fn_801B889C() {
+static void FinalizeArmedCar() {
     TVehicleCar::Finalize(3);
 }
 
-static void fn_801B8878() {
+static void FinalizeBike() {
     TVehicleCar::Finalize(4);
 }
 
 void TVehicleCar::Finalize(int kind) {
     UnkCarResources::Instance()->fn_801B98E4();
-    printf("%s::Finalize\n", lbl_8053B948[kind - 1].m_gadget.name);
+    printf("%s::Finalize\n", g_vehicleCarKindInfo[kind - 1].m_gadget.name);
 }
 
 TVehicleBase *TVehicleCar::Create(int kind) {
