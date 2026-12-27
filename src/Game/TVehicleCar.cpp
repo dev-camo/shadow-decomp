@@ -443,12 +443,26 @@ void TVehicleCar::Initialize(int kind) {
     fn_801B4850(kind);
     UnkCarResources::Instance()->fn_801B98F0();
 
-    /* Original bug: m_boneData has one element (see VehicleCarKindData). */
+    //! @bug The original reads two words past the only bone index. Use the fields
+    //! that follow it to keep the same requests in the same order.
+#ifdef SHADOW_MATCHING
     for (i = 0; i < 3; i++) {
         if (g_vehicleCarKindData[kind - 1].m_boneData[i] >= 0) {
             RequestResourceByIndex(g_vehicleCarKindData[kind - 1].m_boneData[i], REQUEST_FILE);
         }
     }
+#else
+    const VehicleCarKindData &data = g_vehicleCarKindData[kind - 1];
+    s32 files[3];
+    files[0] = data.m_boneData[0];
+    files[1] = data.m_body[0].m_model;
+    files[2] = data.m_body[0].m_world;
+    for (i = 0; i < 3; i++) {
+        if (files[i] >= 0) {
+            RequestResourceByIndex(files[i], REQUEST_FILE);
+        }
+    }
+#endif
     RequestResourceByIndex(g_vehicleCarKindData[kind - 1].m_motionData, REQUEST_FILE);
 
     /* Unlike the loaders, the original reads each s32 field once here (into a register), so these

@@ -64,11 +64,10 @@ struct VehicleCarKindData {
     /* The resource index of the kind's motion data (ResourceManager::GetMotionId gives
      * the car's m_motionBase). */
     /* 0x000 */ int m_motionData;
-    /* The resource index of the kind's bones (ResourceManager::GetBoneId gives the
-     * car's m_boneIds[0]). Original bug: it is declared with one element here because the models
-     * follow at 0x8, but Vehicle::TVehicleCar::Initialize reads three, so it also adds the model
-     * index and the world index of m_body[0] to the resource requests (USA (GUPE8P) loop at
-     * 0x801B8968). This relies on the compiler laying the members out without checks. */
+    /* ResourceManager::GetBoneId takes this index to get the car's m_boneIds[0].
+     * Only one index fits before m_body. The original Initialize reads three
+     * (USA (GUPE8P) 0x801B8968), so it also requests the files at m_body[0].m_model
+     * and m_body[0].m_world. Non-matching builds read those fields by name. */
     /* 0x004 */ int m_boneData[1];
     /* 0x008 */ VehicleCarModelData m_body[3];
     /* Three rows of three parts; the car loads one row (see Vehicle::TVehicleCar::fn_801B90C0). */
