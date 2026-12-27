@@ -54,12 +54,12 @@ static GadgetParamInfo s_paramInfo[] = {
 void BlackDoom::Initialize() {
     ResourceManager::Instance()->Register(
         RESOURCE_BOSS, new ResourceOneFile("enemy/boss/BlackDoomOne.one", false));
-    lbl_805F0240 = fn_801D2CA4(3);
+    g_bossEffectLaunchInfo = fn_801D2CA4(3);
 }
 
 void BlackDoom::Finalize() {
     ResourceManager::Instance()->Remove(RESOURCE_BOSS);
-    lbl_805F0240.reset();
+    g_bossEffectLaunchInfo.reset();
 }
 
 BlackDoom::BlackDoom(Task *parent, SetAdapter *owner, bool flag)
@@ -80,7 +80,7 @@ void BlackDoom::Init() {
      * chained assignment does not do. */
     m_varParam.field_0x8 = 100.0f;
     m_varParam.field_0x24 = m_varParam.field_0x8;
-    m_varParam.field_0x6C = lbl_805F0240;
+    m_varParam.field_0x6C = g_bossEffectLaunchInfo;
     m_varParam.field_0xF0 = m_varParam.m_charInfo->m_position;
 
     m_varParam.AddCtrlUnit(new BlackDoomCtrlUnit_AttackCallback(&m_varParam));

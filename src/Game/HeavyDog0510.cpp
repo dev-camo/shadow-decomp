@@ -30,12 +30,12 @@
 void HeavyDog0510::Initialize() {
     ResourceManager::Instance()->Register(
         RESOURCE_BOSS, new ResourceOneFile("enemy/boss/HeavyDog0510One.one", false));
-    lbl_805F0240 = fn_801D2CA4(3);
+    g_bossEffectLaunchInfo = fn_801D2CA4(3);
 }
 
 void HeavyDog0510::Finalize() {
     ResourceManager::Instance()->Remove(RESOURCE_BOSS);
-    lbl_805F0240.reset();
+    g_bossEffectLaunchInfo.reset();
 }
 
 void HeavyDog0510::Create(SetAdapter *owner) {
@@ -91,7 +91,7 @@ void HeavyDog0510::Init() {
     m_varParam.m_params.field_0x10 = 0.5f * m_varParam.m_params.field_0x60;
     m_varParam.field_0x24 = m_varParam.field_0x8;
     m_varParam.field_0xE8 = m_varParam.m_params.field_0x48;
-    m_varParam.field_0x6C = lbl_805F0240;
+    m_varParam.field_0x6C = g_bossEffectLaunchInfo;
     m_varParam.field_0xF8 = m_varParam.field_0xEC = m_varParam.m_charInfo->m_position;
     m_varParam.field_0x116 = 0;
 

@@ -28,12 +28,12 @@
 void DevilDoom::Initialize() {
     ResourceManager::Instance()->Register(
         RESOURCE_BOSS, new ResourceOneFile("enemy/boss/DevilDoomOne.one", false));
-    lbl_805F0240 = fn_801D2CA4(3);
+    g_bossEffectLaunchInfo = fn_801D2CA4(3);
 }
 
 void DevilDoom::Finalize() {
     ResourceManager::Instance()->Remove(RESOURCE_BOSS);
-    lbl_805F0240.reset();
+    g_bossEffectLaunchInfo.reset();
 }
 
 DevilDoom::DevilDoom(Task *parent, SetAdapter *owner, bool flag)
@@ -97,7 +97,7 @@ void DevilDoom::Init() {
      * chained assignment does not do. */
     m_varParam.field_0x8 = 200.0f;
     m_varParam.field_0x24 = m_varParam.field_0x8;
-    m_varParam.field_0x6C = lbl_805F0240;
+    m_varParam.field_0x6C = g_bossEffectLaunchInfo;
     m_varParam.field_0x1BC = lbl_805E07A0;
 
     m_varParam.AddCtrlUnit(new DevilDoomCtrlUnit_AttackCallbackEyeR(&m_varParam, 0));

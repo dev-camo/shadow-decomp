@@ -22,12 +22,12 @@
 void BlackBull0210::Initialize() {
     ResourceManager::Instance()->Register(
         RESOURCE_BOSS, new ResourceOneFile("enemy/boss/BlackBull0210One.one", false));
-    lbl_805F0240 = fn_801D2CA4(3);
+    g_bossEffectLaunchInfo = fn_801D2CA4(3);
 }
 
 void BlackBull0210::Finalize() {
     ResourceManager::Instance()->Remove(RESOURCE_BOSS);
-    lbl_805F0240.reset();
+    g_bossEffectLaunchInfo.reset();
 }
 
 void BlackBull0210::Create(SetAdapter *owner) {
@@ -98,7 +98,7 @@ void BlackBull0210::Init() {
     m_varParam.m_params.field_0x64 = m_varParam.m_params.field_0x58;
     m_varParam.m_params.field_0x38 = 45.0f;
     m_varParam.field_0x24 = m_varParam.field_0x8;
-    m_varParam.field_0x6C = lbl_805F0240;
+    m_varParam.field_0x6C = g_bossEffectLaunchInfo;
     m_varParam.field_0xFC = m_varParam.field_0x108 = m_varParam.m_charInfo->m_position;
     m_varParam.field_0x123 = 1;
 
