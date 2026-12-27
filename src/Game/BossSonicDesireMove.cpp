@@ -33,9 +33,10 @@ class Move : public BossSonicDesireBase {
      * is set, otherwise with SelectNormalGoal (names inferred). */
     void UpdateGoal();
     /* When the partner faces the target (within 90 degrees) and is closer to it than
-     * m_params->field_0xC4, picks the point 50 units in front of the partner. Otherwise picks the
-     * best of a point 10 units from the target towards Boss Sonic and two points to either side of
-     * the partner-target midpoint (SelectForwardCandidate; name inferred). */
+     * m_params->sonicMoveNearPartnerDist, picks the point 50 units in front of the partner.
+     * Otherwise picks the best of a point 10 units from the target towards Boss Sonic and two
+     * points to either side of the partner-target midpoint (SelectForwardCandidate; name
+     * inferred). */
     void SelectNormalGoal();
     /* Picks the best (SelectForwardCandidate) of two points to either side of the point 50 units
      * in front of the partner and, when Boss Sonic is in front of the partner, a point 10 units
@@ -101,11 +102,11 @@ static Vector3 SelectForwardCandidate(const boost::shared_ptr<Npc> &npc, const V
 Move::~Move() {}
 
 /* Refreshes the chosen point, then while m_state is ACTION_IDLE adds dt divided by
- * m_params->field_0xC0, or 1 when that time is 0 or less. */
+ * m_params->sonicMoveDesireFillTime, or 1 when that time is 0 or less. */
 void Move::Update(float dt) {
     UpdateGoal();
     if (m_work->m_state.GetCurrent() == WorkState::ACTION_IDLE) {
-        float fillTime = m_work->m_params->field_0xC0;
+        float fillTime = m_work->m_params->sonicMoveDesireFillTime;
         m_value += fillTime <= 0.0f ? 1.0f : dt / fillTime;
     }
 }
@@ -131,7 +132,7 @@ void Move::SelectNormalGoal() {
         boost::shared_ptr<CharInfo> partner = m_work->m_partner.lock();
         boost::shared_ptr<CharInfo> target = m_work->m_target.lock();
         if (IsWithinAngleXZ(partner, target, 90.0f * (g_pi / 180.0f)) &&
-            DistanceXZ(partner, target) < m_work->m_params->field_0xC4) {
+            DistanceXZ(partner, target) < m_work->m_params->sonicMoveNearPartnerDist) {
             m_work->m_moveGoal =
                 TransformOffsetXZ(partner, Vector3(0.0f, 0.0f, MetersToUnits(-5.0f)));
         } else {
@@ -143,7 +144,7 @@ void Move::SelectNormalGoal() {
                 target->m_position +
                 (npc->m_position - target->m_position).Normalized() * MetersToUnits(1.0f);
             Vector3 side(Cross((candidates[0] - midpoint).Normalized(), Vector3(0.0f, 1.0f, 0.0f)));
-            side = side.Normalized() * m_work->m_params->field_0xC8;
+            side = side.Normalized() * m_work->m_params->sonicMoveMidpointSideOffset;
             candidates[count++] = midpoint + side;
             candidates[count++] = midpoint - side;
             m_work->m_moveGoal = SelectForwardCandidate(npc, candidates, count);
@@ -165,8 +166,8 @@ void Move::SelectUnderGoal() {
         forward = RotateY(forward, partner->m_rotation.y);
         Vector3 side(Cross(forward, Vector3(0.0f, 1.0f, 0.0f)));
         forward.Normalize();
-        candidates[count++] = center + side * m_work->m_params->field_0xCC;
-        candidates[count++] = center - side * m_work->m_params->field_0xCC;
+        candidates[count++] = center + side * m_work->m_params->sonicMoveUnderSideOffset;
+        candidates[count++] = center - side * m_work->m_params->sonicMoveUnderSideOffset;
         if (Dot(npc->m_position - partner->m_position, forward) > 0.0f) {
             candidates[count++] =
                 target->m_position +

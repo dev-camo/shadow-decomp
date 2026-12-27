@@ -55,7 +55,7 @@ void Shoulder::Update(float dt) {
         m_state++;
         break;
     case STATE_BARRIER_OFF:
-        if (m_diablon->field_0x88.Test(2)) {
+        if (m_diablon->m_flags.Test(Diablon::FLAG_BARRIER_ACTIVE)) {
             m_state = STATE_BARRIER_ON_START;
         }
         break;
@@ -64,7 +64,7 @@ void Shoulder::Update(float dt) {
         m_state++;
         break;
     case STATE_BARRIER_ON:
-        if (!m_diablon->field_0x88.Test(2)) {
+        if (!m_diablon->m_flags.Test(Diablon::FLAG_BARRIER_ACTIVE)) {
             m_state = STATE_BARRIER_OFF_START;
         }
         break;

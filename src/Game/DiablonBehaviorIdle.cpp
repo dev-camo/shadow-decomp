@@ -37,19 +37,19 @@ Idle::~Idle() {}
 /* Preconditions: m_diablon, m_diablon->m_executer, and m_diablon->m_params must be non-null. */
 void Idle::Initialize(s32, const InitializeArgs &) {
     m_diablon->m_executer->SendAction(Parts::Action(0));
-    m_diablon->field_0x88.Set(1);
-    m_diablon->field_0x88.Set(3);
-    m_diablon->field_0x88.Set(8);
-    m_timer = m_diablon->m_params->field_0x0C;
+    m_diablon->m_flags.Set(Diablon::FLAG_CHARGING);
+    m_diablon->m_flags.Set(Diablon::FLAG_BARRIER_REQUESTED);
+    m_diablon->m_flags.Set(Diablon::FLAG_PAUSE_DESIRE_SELECT);
+    m_timer = m_diablon->m_params->idleTime;
     m_turnDir = 0.0f;
     m_yawVel = 0.0f;
 }
 
 /* Preconditions: m_diablon must be non-null. */
 void Idle::Exit(s32) {
-    m_diablon->field_0x88.Reset(1);
-    m_diablon->field_0x88.Reset(3);
-    m_diablon->field_0x88.Reset(8);
+    m_diablon->m_flags.Reset(Diablon::FLAG_CHARGING);
+    m_diablon->m_flags.Reset(Diablon::FLAG_BARRIER_REQUESTED);
+    m_diablon->m_flags.Reset(Diablon::FLAG_PAUSE_DESIRE_SELECT);
 }
 
 /* Preconditions: m_diablon, m_diablon->m_executer, and m_diablon->m_params must be non-null;
@@ -57,12 +57,12 @@ void Idle::Exit(s32) {
 void Idle::Update(float dt) {
     if (m_timer > 0.0f) {
         m_timer -= dt;
-        if (m_diablon->field_0x88.Test(5)) {
-            m_diablon->field_0x88.Reset(5);
-            m_timer = Max(m_timer, m_diablon->m_params->field_0x10);
+        if (m_diablon->m_flags.Test(Diablon::FLAG_BARRIER_HIT)) {
+            m_diablon->m_flags.Reset(Diablon::FLAG_BARRIER_HIT);
+            m_timer = Max(m_timer, m_diablon->m_params->idleBarrierHitMinTime);
         }
         if (m_timer <= 0.0f) {
-            m_diablon->field_0x88.Reset(8);
+            m_diablon->m_flags.Reset(Diablon::FLAG_PAUSE_DESIRE_SELECT);
         }
     }
 
@@ -78,13 +78,13 @@ void Idle::Update(float dt) {
         }
     }
 
-    float cosAngle = std::cos(DegreesToRadians(m_diablon->m_params->field_0x14));
+    float cosAngle = std::cos(DegreesToRadians(m_diablon->m_params->idleFacingHalfAngleDeg));
     if (m_diablon->GetTargetForwardDot() > cosAngle) {
         m_yawVel *= 0.5f;
     } else {
         const DiablonParams *params = m_diablon->m_params;
-        float accel = DegreesToRadians(params->field_0x18);
-        float maxSpeed = DegreesToRadians(params->field_0x1C);
+        float accel = DegreesToRadians(params->idleYawAccelDeg);
+        float maxSpeed = DegreesToRadians(params->idleYawMaxSpeedDeg);
         m_yawVel += dt * (m_turnDir * accel);
         float negMaxSpeed = -maxSpeed;
         m_yawVel = Clamp(m_yawVel, negMaxSpeed, maxSpeed);

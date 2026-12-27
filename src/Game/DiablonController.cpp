@@ -45,9 +45,9 @@ void Controller::Impl::RegisterDesires() {
 
 void Controller::Impl::Update(float dt) {
     m_desires.SetFlag(Boss::Desire::DesireManager::FLAG_PAUSE_UPDATE,
-                      m_diablon->field_0x88.Test(7));
+                      m_diablon->m_flags.Test(Diablon::FLAG_PAUSE_DESIRE_UPDATE));
     m_desires.SetFlag(Boss::Desire::DesireManager::FLAG_PAUSE_SELECT,
-                      m_diablon->field_0x88.Test(8));
+                      m_diablon->m_flags.Test(Diablon::FLAG_PAUSE_DESIRE_SELECT));
     m_desires.Update(dt);
 }
 

@@ -32,14 +32,14 @@ Beam::~Beam() {}
 
 /* Precondition: m_diablon must be non-null. */
 void Beam::Initialize(s32, const InitializeArgs &) {
-    m_diablon->field_0x88.Set(7);
+    m_diablon->m_flags.Set(Diablon::FLAG_PAUSE_DESIRE_UPDATE);
     m_active = false;
     m_state = 0;
 }
 
 /* Preconditions: m_diablon must be non-null; Initialize() must have initialized m_active. */
 void Beam::Exit(s32) {
-    m_diablon->field_0x88.Reset(7);
+    m_diablon->m_flags.Reset(Diablon::FLAG_PAUSE_DESIRE_UPDATE);
     if (m_active && m_diablon->m_executer != 0) {
         Parts::Action action(7);
         m_diablon->m_executer->SendAction(action);
@@ -57,17 +57,19 @@ void Beam::Update(float dt) {
         ++m_state;
         break;
     case 1:
-        if (m_diablon->field_0x88.Test(4)) {
+        if (m_diablon->m_flags.Test(Diablon::FLAG_BODY_MOTION_END)) {
             m_diablon->m_executer->SendAction(Parts::Action(6));
             m_diablon->m_executer->SendAction(Parts::Action(13));
-            UnkManager_80109D64::Instance()->EntryMessage(m_diablon->m_params->field_0xB0, 0, 1, 0);
+            UnkManager_80109D64::Instance()->EntryMessage(m_diablon->m_params->beamMessageId, 0, 1,
+                                                          0);
             m_timer = 0.0f;
             ++m_state;
         }
         break;
     case 2:
         m_timer += dt;
-        if (m_timer >= m_diablon->m_params->field_0x58 && m_diablon->field_0x88.Test(4)) {
+        if (m_timer >= m_diablon->m_params->beamSweepDuration &&
+            m_diablon->m_flags.Test(Diablon::FLAG_BODY_MOTION_END)) {
             m_state = 100;
         }
         break;

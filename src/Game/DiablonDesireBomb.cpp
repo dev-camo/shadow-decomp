@@ -23,13 +23,14 @@ CHECK_SIZEOF(Boss::Diablon::Desire::Bomb, 0x1C);
 
 Bomb::~Bomb() {}
 
-/* Preconditions: m_diablon and m_diablon->m_params must be non-null; m_params->field_0x6C (fill
- * time) must be nonzero on the active branch (divided by without a zero check). */
+/* Preconditions: m_diablon and m_diablon->m_params must be non-null;
+ * m_params->bombDesireFillTime (fill time) must be nonzero on the active branch (divided by
+ * without a zero check). */
 void Bomb::Update(float dt) {
     if (m_diablon->m_chargeLevel >= 5 && IsTargetInRange()) {
         boost::shared_ptr<CharInfo> target = m_diablon->m_target.lock();
         if (target) {
-            AddValue(dt / m_diablon->m_params->field_0x6C);
+            AddValue(dt / m_diablon->m_params->bombDesireFillTime);
         }
     }
 }
@@ -49,7 +50,7 @@ bool Bomb::IsTargetInRange() {
         return false;
     }
     float dist = m_diablon->GetTargetDistanceXZ();
-    if (params->field_0x78 > dist || params->field_0x7C < dist) {
+    if (params->bombMinDist > dist || params->bombMaxDist < dist) {
         return false;
     }
     return true;

@@ -120,9 +120,9 @@ void Body::Update(float dt) {
 
     ModelBase::Update(dt);
     if (GetFlags()->Test(3)) {
-        m_diablon->field_0x88.Set(4);
+        m_diablon->m_flags.Set(Diablon::FLAG_BODY_MOTION_END);
     } else {
-        m_diablon->field_0x88.Reset(4);
+        m_diablon->m_flags.Reset(Diablon::FLAG_BODY_MOTION_END);
     }
     UpdateColliders();
     HandleMotionEvents();
@@ -145,9 +145,9 @@ void Body::Update(float dt) {
  * m_diablon, its m_params and m_controller must be live, and kinds 11 and 12 read the scale of the
  * diablon's m_frameTime, which must point at live storage. */
 void Body::OnAction(const Action &action) {
-    /* 0 while bit 0 of the diablon's field_0x88 is set and 1 while it is clear: selects one motion
-     * of each pair below. */
-    int variant = m_diablon->field_0x88.Test(0) ? 0 : 1;
+    /* 0 while Diablon::FLAG_TO_UNDER is set and 1 while it is clear: selects one motion of each
+     * pair below. */
+    int variant = m_diablon->m_flags.Test(Diablon::FLAG_TO_UNDER) ? 0 : 1;
     m_flags.Reset(0);
 
     switch (action.m_type) {
@@ -208,11 +208,11 @@ void Body::OnAction(const Action &action) {
     case 11:
         PlayNodeBlend(22, 4030);
         m_diablon->AddHp(-static_cast<const ActionDamage &>(action).m_damage);
-        if (!m_diablon->field_0x88.Test(6)) {
-            m_diablon->field_0x88.Set(6);
+        if (!m_diablon->m_flags.Test(Diablon::FLAG_FIRST_DAMAGE)) {
+            m_diablon->m_flags.Set(Diablon::FLAG_FIRST_DAMAGE);
             UnkManager_80109D64 *manager = UnkManager_80109D64::Instance();
-            manager->EntryMessage(m_diablon->m_params->field_0x94, 0, 1, 0);
-            manager->EntryMessage(m_diablon->m_params->field_0x98, 0, 0, 0);
+            manager->EntryMessage(m_diablon->m_params->firstDamageMessageId1, 0, 1, 0);
+            manager->EntryMessage(m_diablon->m_params->firstDamageMessageId2, 0, 0, 0);
         }
         fn_80336888(m_diablon->m_controller, &m_diablon->m_materialParam, 1.0f, 0.0f, 0.0f, 1.0f);
         break;

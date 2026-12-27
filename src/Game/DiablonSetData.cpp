@@ -1,7 +1,7 @@
 /* The gadget that places the Diablon boss (descriptor name "Diablon"). Its task, the unnamed class
  * DiablonSet (class name from RTTI), waits until the boss resource file and PJS launcher 1 are
  * ready, then creates the boss character and, when no character 13 exists, a BossSonic NPC, which
- * it stores in the boss's field_0x78 (not m_target at 0x70) and lets appear. The descriptor's first
+ * it stores in the boss's m_partner (not m_target at 0x70) and lets appear. The descriptor's first
  * hook registers "enemy/boss/diablon.one" under key RESOURCE_BOSS, takes a reference to PJS
  * launcher 1 (fn_801D2DE8 creates the launcher only when its entry is empty) and adds a reference
  * to CharacterResourceManager::KIND_SONIC. The second hook releases the resource key and both
@@ -69,7 +69,7 @@ class DiablonSet : public Gadget {
      * check (name inferred). */
     void CreateDiablon();
     /* When no character 13 exists, creates a BossSonic NPC for the boss, makes it the boss's
-     * field_0x78 and lets it appear with a ShowCommand. The boss and the new NPC are dereferenced
+     * m_partner and lets it appear with a ShowCommand. The boss and the new NPC are dereferenced
      * without a check, so both must exist; the command is sent even when its allocation fails (name
      * inferred). */
     void CreateBossSonic();
@@ -131,7 +131,7 @@ void DiablonSet::CreateBossSonic() {
 
     if (character.expired()) {
         boost::shared_ptr<CharInfo> sonic = Player::Npc::BossSonic::Spawn(m_diablon.lock()).lock();
-        m_diablon.lock()->field_0x78 = sonic;
+        m_diablon.lock()->m_partner = sonic;
         sonic->ReceiveCommand(
             new Player::Npc::ShowCommand(Player::Npc::ShowCommand::REASON_PLACED, 4));
     }

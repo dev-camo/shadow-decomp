@@ -69,8 +69,8 @@ class ControlAI : public ControlBase {
      * read. */
     void FaceTarget(float dt);
     /* Runs towards m_moveGoal (ACTION_MOVE; name inferred) with an AccelerateInputCommand along
-     * the horizontal direction, scaled down within 40 units; once closer than m_params->field_0xD0
-     * it sets the state to ACTION_IDLE. */
+     * the horizontal direction, scaled down within 40 units; once closer than
+     * m_params->sonicMoveGoalStopDist it sets the state to ACTION_IDLE. */
     void MoveToGoal();
     /* Updates the work's desires (DesireManager::Update; name inferred). */
     void UpdateDesires(float dt);
@@ -192,7 +192,7 @@ void ControlAI::MoveToGoal() {
     if (distance < 40.0f) {
         direction *= distance / 40.0f;
     }
-    if (distance < m_work->m_params->field_0xD0) {
+    if (distance < m_work->m_params->sonicMoveGoalStopDist) {
         m_work->m_state.SetCurrent(WorkState::ACTION_IDLE);
     }
     m_npc->ReceiveCommand(new AccelerateInputCommand(direction, 4));

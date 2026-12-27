@@ -26,9 +26,9 @@ CHECK_SIZEOF(Boss::Diablon::Desire::Beam, 0x1C);
 
 Beam::~Beam() {}
 
-/* Preconditions: m_diablon and m_diablon->m_params must be non-null; m_params->field_0x44 and
- * m_params->field_0x48 (fill times) must be nonzero on the in-cone, in-range branch (divided by
- * without a zero check). */
+/* Preconditions: m_diablon and m_diablon->m_params must be non-null;
+ * m_params->beamDesireFillTimeUnder and m_params->beamDesireFillTimeNormal (fill times) must be
+ * nonzero on the in-cone, in-range branch (divided by without a zero check). */
 void Beam::Update(float dt) {
     if (m_diablon->m_chargeLevel <= 0) {
         m_value = 0.0f;
@@ -41,8 +41,9 @@ void Beam::Update(float dt) {
         return;
     }
     if (IsTargetInRange()) {
-        float fillTime = m_diablon->field_0x88.Test(0) ? m_diablon->m_params->field_0x44
-                                                       : m_diablon->m_params->field_0x48;
+        float fillTime = m_diablon->m_flags.Test(Diablon::FLAG_TO_UNDER)
+                             ? m_diablon->m_params->beamDesireFillTimeUnder
+                             : m_diablon->m_params->beamDesireFillTimeNormal;
         m_value += dt / fillTime;
     }
 }
@@ -58,7 +59,7 @@ void Beam::OnSelect() {
 bool Beam::IsTargetInCone() const {
     const DiablonParams *params = m_diablon->m_params;
     float dot = m_diablon->GetTargetForwardDot();
-    return !(dot < std::cos(params->field_0x5C * (g_pi / 180.0f)));
+    return !(dot < std::cos(params->beamConeHalfAngleDeg * (g_pi / 180.0f)));
 }
 
 /* Preconditions: m_diablon and m_diablon->m_params must be non-null. */
@@ -69,14 +70,14 @@ bool Beam::IsTargetInRange() {
         return false;
     }
     float dist = m_diablon->GetTargetDistanceXZ();
-    if (params->field_0x64 < dist) {
+    if (params->beamMaxDist < dist) {
         return false;
     }
-    if (m_diablon->field_0x88.Test(0)) {
-        if (params->field_0x60 > dist) {
+    if (m_diablon->m_flags.Test(Diablon::FLAG_TO_UNDER)) {
+        if (params->beamMinDistUnder > dist) {
             return false;
         }
-    } else if (params->field_0x68 > target->m_position.y) {
+    } else if (params->beamMinTargetYNormal > target->m_position.y) {
         return false;
     }
     return true;

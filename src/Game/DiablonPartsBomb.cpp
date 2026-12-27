@@ -54,8 +54,8 @@ void Bomb::Update(float dt) {
     case STATE_GROWING: {
         const DiablonParams *params = m_diablon->m_params;
 
-        m_radius += dt * (params->field_0x70 - s_startRadius) / params->field_0x74;
-        m_radius = Min(m_radius, params->field_0x70);
+        m_radius += dt * (params->bombMaxRadius - s_startRadius) / params->bombGrowDuration;
+        m_radius = Min(m_radius, params->bombMaxRadius);
         break;
     }
     case STATE_STOP:
