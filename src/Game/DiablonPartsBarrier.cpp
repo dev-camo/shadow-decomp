@@ -30,6 +30,13 @@ namespace Parts {
 Barrier::Barrier(PartsBase *parent, const boost::shared_ptr<Diablon> &diablon, Matrix34 *matrix)
     : PartsBase(parent, "Barrier", diablon) {
     m_matrixSrc = matrix;
+    //! @bug CreateCollision calls UpdateCollision before m_scale is set and before the first
+    //! Update populates m_position, leaving the probe's position and radius uninitialised until
+    //! activation. Portable builds start both at zero.
+#ifndef SHADOW_MATCHING
+    m_position.Clear();
+    m_scale = 0.0f;
+#endif
     CreateCollision();
     m_hitDir = Vector3(0.0f, 1.0f, 0.0f);
     m_effectTimer = 0.0f;
@@ -128,6 +135,11 @@ void Barrier::CreateCollision() {
     }
 
     Vector3 pos;
+    //! @bug Vector3's default constructor leaves pos uninitialised before fn_800C7EA8 creates the
+    //! sphere probe. Portable builds start pos at zero.
+#ifndef SHADOW_MATCHING
+    pos.Clear();
+#endif
     m_probe = world->fn_800C7EA8(pos, s_baseRadius, 0x202, 4, 0, m_diablon, g_zeroVector);
     m_probe->SetField0x2C(1);
 
