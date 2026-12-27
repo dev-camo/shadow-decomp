@@ -135,7 +135,7 @@ Weapon::Item *HealCannon::CreateItem02() {
  * of weapon kinds 0x41 and 0x42 in the weapon table at 0x8051DF38 (the words at 0x8051E348 and
  * 0x8051E358, USA (GUPE8P)) point to them. They differ in the name, the two creators and
  * field_0x18. */
-UnkWeaponDescription_8005B9D4 lbl_8054D200 = {
+UnkWeaponDescription_8005B9D4 g_healCannon01Description = {
     HealCannon::s_name01,
     HealCannon::Create01,
     HealCannon::CreateItem01,
@@ -150,7 +150,7 @@ UnkWeaponDescription_8005B9D4 lbl_8054D200 = {
     1.0f,
 };
 
-UnkWeaponDescription_8005B9D4 lbl_8054D230 = {
+UnkWeaponDescription_8005B9D4 g_healCannon02Description = {
     HealCannon::s_name02,
     HealCannon::Create02,
     HealCannon::CreateItem02,

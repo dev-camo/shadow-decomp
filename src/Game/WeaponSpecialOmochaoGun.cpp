@@ -202,7 +202,7 @@ Weapon::Item *OmochaoGun::CreateItem02() {
 } // namespace
 
 /* The descriptions of the two weapon kinds (layout in WeaponItem.h). */
-UnkWeaponDescription_8005B9D4 lbl_8054D380 = {
+UnkWeaponDescription_8005B9D4 g_omochaoGun01Description = {
     OmochaoGun::s_name01,
     OmochaoGun::Create01,
     OmochaoGun::CreateItem01,
@@ -217,7 +217,7 @@ UnkWeaponDescription_8005B9D4 lbl_8054D380 = {
     0.0f,
 };
 
-UnkWeaponDescription_8005B9D4 lbl_8054D3B0 = {
+UnkWeaponDescription_8005B9D4 g_omochaoGun02Description = {
     OmochaoGun::s_name02,
     OmochaoGun::Create02,
     OmochaoGun::CreateItem02,

@@ -137,7 +137,7 @@ Weapon::Item *SatelliteLaser::CreateItem02() {
 } // namespace WeaponSpecialSatelliteLaser
 
 /* The descriptions of the two weapon kinds (layout in WeaponItem.h). */
-UnkWeaponDescription_8005B9D4 lbl_8054D460 = {
+UnkWeaponDescription_8005B9D4 g_satelliteLaser01Description = {
     WeaponSpecialSatelliteLaser::SatelliteLaser::s_name01,
     WeaponSpecialSatelliteLaser::SatelliteLaser::Create01,
     WeaponSpecialSatelliteLaser::SatelliteLaser::CreateItem01,
@@ -152,7 +152,7 @@ UnkWeaponDescription_8005B9D4 lbl_8054D460 = {
     0.0f,
 };
 
-UnkWeaponDescription_8005B9D4 lbl_8054D490 = {
+UnkWeaponDescription_8005B9D4 g_satelliteLaser02Description = {
     WeaponSpecialSatelliteLaser::SatelliteLaser::s_name02,
     WeaponSpecialSatelliteLaser::SatelliteLaser::Create02,
     WeaponSpecialSatelliteLaser::SatelliteLaser::CreateItem02,

@@ -354,7 +354,7 @@ const char *VacuumEgg::s_name02 = "VacuumEgg02";
 } // namespace
 
 /* The descriptions of the two weapon kinds (layout in WeaponItem.h). */
-UnkWeaponDescription_8005B9D4 UnkVacuumEgg01Desc_8054D5B0 = {
+UnkWeaponDescription_8005B9D4 g_vacuumEgg01Description = {
     VacuumEgg::s_name01,
     VacuumEgg::Create01,
     VacuumEgg::CreateItem01,
@@ -369,7 +369,7 @@ UnkWeaponDescription_8005B9D4 UnkVacuumEgg01Desc_8054D5B0 = {
     1.0f,
 };
 
-UnkWeaponDescription_8005B9D4 UnkVacuumEgg02Desc_8054D5E0 = {
+UnkWeaponDescription_8005B9D4 g_vacuumEgg02Description = {
     VacuumEgg::s_name02,
     VacuumEgg::Create02,
     VacuumEgg::CreateItem02,
