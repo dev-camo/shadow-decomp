@@ -67,18 +67,18 @@ void SetCloseWall::UpdateBody(float dt) {
     }
 
     switch (m_state) {
-    case 0:
-        m_state = 1;
+    case STATE_START:
+        m_state = STATE_WAIT;
         break;
 
-    case 1:
+    case STATE_WAIT:
         break;
 
-    case 2: {
+    case STATE_CLOSING: {
         m_offset -= m_params.speed * dt;
         if (m_offset <= s_closedOffset) {
             m_offset = s_closedOffset;
-            m_state = 3;
+            m_state = STATE_CLOSED;
         }
 
         /* The same placement as in ReadOwner. The original has these calls in place in both
@@ -101,7 +101,7 @@ void SetCloseWall::UpdateBody(float dt) {
         break;
     }
 
-    case 3:
+    case STATE_CLOSED:
         break;
     }
 
@@ -118,7 +118,7 @@ void SetCloseWall::ReadOwner(SetAdapter *owner) {
     owner->GetRotation(&m_rotation);
     owner->GetParams(&m_params, sizeof(m_params));
 
-    m_state = 0;
+    m_state = STATE_START;
     m_offset = 0.5f * m_params.width;
 
     Matrix34 rotation;
@@ -159,8 +159,8 @@ void SetCloseWall::UpdateModelMatrices() {
 void SetCloseWall::OnCommand(CharCommand &command) {
     switch (command.m_type) {
     case 11:
-        if (m_state == 1) {
-            m_state = 2;
+        if (m_state == STATE_WAIT) {
+            m_state = STATE_CLOSING;
         }
         break;
     }
