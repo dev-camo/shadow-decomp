@@ -99,13 +99,13 @@ BAGunShip::BAGunShip(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
         m_model->ForAllParts(AddPartToParticleCtrl, &weakParticleCtrl);
     }
 
-    m_object = fn_801E72DC(0x800);
-    m_object->ClearFlags(1);
+    m_target = fn_801E72DC(0x800);
+    m_target->ClearFlags(1);
     UpdateModelMatrix();
 }
 
 BAGunShip::~BAGunShip() {
-    fn_801E7108(m_object);
+    fn_801E7108(m_target);
 }
 
 void BAGunShip::UpdateBody(float dt) {
@@ -128,19 +128,19 @@ void BAGunShip::UpdateBody(float dt) {
         m_shotTimer = 0.0f;
     }
 
-    if (m_gunFlags.Test(3)) {
+    if (m_gunFlags.Test(FLAG_ENGINE_SOUND)) {
         AudioManager::Instance()->Play(0x792F, &m_charInfo->m_position, this,
                                        SE_OPTION_POSITION | SE_OPTION_RENEW, 0, 2);
     }
 
     switch (m_state) {
-    case 0:
+    case STATE_INIT:
         if (m_comId > 0) {
             if (SwitchManager::Instance()->GetState(m_comId) == 1) {
-                m_state = 2;
+                m_state = STATE_WAIT_TRIGGER;
             }
         } else {
-            m_state = 2;
+            m_state = STATE_WAIT_TRIGGER;
         }
 
         if (!m_model->IsHidden()) {
@@ -159,7 +159,7 @@ void BAGunShip::UpdateBody(float dt) {
             m_generatorManager = SetGenerator::CreateManager(params);
         }
         break;
-    case 1:
+    case STATE_DESCENDING:
         if (m_model->IsHidden()) {
             m_timer -= dt;
 
@@ -176,18 +176,18 @@ void BAGunShip::UpdateBody(float dt) {
 
                 AudioManager::Instance()->Play(0x792E, &m_charInfo->m_position, 0,
                                                SE_OPTION_POSITION);
-                m_gunFlags.Set(3);
-                m_object->SetFlags(1);
+                m_gunFlags.Set(FLAG_ENGINE_SOUND);
+                m_target->SetFlags(1);
             }
         }
 
         if (!m_motion.expired()) {
             if (boost::shared_ptr<_stMtnPlayWork> motion = m_motion.lock()) {
                 if (stMtnControlWorkFlag(motion.get(), 0, 3, ST_MTN_FLAG_CTRL_READ)) {
-                    if (m_gunFlags.Test(2)) {
-                        m_state = 4;
+                    if (m_gunFlags.Test(FLAG_NO_TIME_LIMIT)) {
+                        m_state = STATE_STAY;
                     } else {
-                        m_state = 3;
+                        m_state = STATE_STAY_TIMED;
                     }
 
                     m_model->RequestMotion(0, 2);
@@ -201,25 +201,25 @@ void BAGunShip::UpdateBody(float dt) {
             }
         }
         break;
-    case 2:
+    case STATE_WAIT_TRIGGER:
         break;
-    case 3:
+    case STATE_STAY_TIMED:
         m_timer -= dt;
 
         if (m_timer <= 0.0f) {
             m_model->RequestMotion(0, 3);
-            m_state = 5;
+            m_state = STATE_ASCENDING;
 
             if (m_generatorManager.get() != 0) {
                 m_generatorManager->Disable();
             }
-        } else if (m_gunFlags.Test(0)) {
+        } else if (m_gunFlags.Test(FLAG_ATTACK)) {
             if (m_shotTimer <= 0.0f) {
                 m_shotTimer = Shoot();
-                m_gunFlags.Reset(1);
+                m_gunFlags.Reset(FLAG_CHARGE_EFFECT);
             } else if (m_shotTimer <= 1.0f) {
-                if (!m_gunFlags.Test(1)) {
-                    m_gunFlags.Set(1);
+                if (!m_gunFlags.Test(FLAG_CHARGE_EFFECT)) {
+                    m_gunFlags.Set(FLAG_CHARGE_EFFECT);
                     if (m_particleCtrl.get() != 0) {
                         m_particleCtrl->PlayRef(1);
                     }
@@ -227,15 +227,15 @@ void BAGunShip::UpdateBody(float dt) {
             }
         }
         break;
-    case 4:
-        /* The same shots as in case 3. */
-        if (m_gunFlags.Test(0)) {
+    case STATE_STAY:
+        /* The same shots as in STATE_STAY_TIMED. */
+        if (m_gunFlags.Test(FLAG_ATTACK)) {
             if (m_shotTimer <= 0.0f) {
                 m_shotTimer = Shoot();
-                m_gunFlags.Reset(1);
+                m_gunFlags.Reset(FLAG_CHARGE_EFFECT);
             } else if (m_shotTimer <= 1.0f) {
-                if (!m_gunFlags.Test(1)) {
-                    m_gunFlags.Set(1);
+                if (!m_gunFlags.Test(FLAG_CHARGE_EFFECT)) {
+                    m_gunFlags.Set(FLAG_CHARGE_EFFECT);
                     if (m_particleCtrl.get() != 0) {
                         m_particleCtrl->PlayRef(1);
                     }
@@ -243,17 +243,17 @@ void BAGunShip::UpdateBody(float dt) {
             }
         }
         break;
-    case 5:
+    case STATE_ASCENDING:
         if (!m_motion.expired()) {
             if (boost::shared_ptr<_stMtnPlayWork> motion = m_motion.lock()) {
                 if (stMtnControlWorkFlag(motion.get(), 0, 3, ST_MTN_FLAG_CTRL_READ)) {
-                    m_state = 7;
-                    m_gunFlags.Reset(3);
+                    m_state = STATE_GONE;
+                    m_gunFlags.Reset(FLAG_ENGINE_SOUND);
                 }
             }
         }
         break;
-    case 6: {
+    case STATE_BROKEN: {
         StartCrashEffect();
 
         // Copies of the position and rotation are passed: passing the members directly gives a
@@ -272,7 +272,7 @@ void BAGunShip::UpdateBody(float dt) {
         Finish();
         break;
     }
-    case 7:
+    case STATE_GONE:
         Deactivate();
         Finish();
         break;
@@ -304,22 +304,22 @@ void BAGunShip::ReadOwner(SetAdapter *owner) {
     owner->GetRotation(&m_charInfo->m_rotation);
     owner->GetParams(&m_params, sizeof(m_params));
     owner->GetComId(&m_comId);
-    m_state = 0;
+    m_state = STATE_INIT;
     m_timer = 0.0f;
     m_hitTimer = 0.0f;
     m_health = 40.0f;
     m_shotTimer = m_params.interval;
 
     if (m_params.attack != 0) {
-        m_gunFlags.Set(0);
+        m_gunFlags.Set(FLAG_ATTACK);
     } else {
-        m_gunFlags.Reset(0);
+        m_gunFlags.Reset(FLAG_ATTACK);
     }
 
     if (m_params.second <= 0.0f) {
-        m_gunFlags.Set(2);
+        m_gunFlags.Set(FLAG_NO_TIME_LIMIT);
     } else {
-        m_gunFlags.Reset(2);
+        m_gunFlags.Reset(FLAG_NO_TIME_LIMIT);
     }
 }
 
@@ -333,15 +333,15 @@ void BAGunShip::UpdateModelMatrix() {
         m_model->SetMatrix(&matrix);
     }
 
-    if (m_object.get() != 0) {
-        fn_800CCE38(m_object.get(), m_charInfo->m_position);
+    if (m_target.get() != 0) {
+        fn_800CCE38(m_target.get(), m_charInfo->m_position);
     }
 }
 
 void BAGunShip::OnHit(ColliDetectArgs &args) {
-    if (m_state == 2 && IsTouchedByPlayer(args)) {
+    if (m_state == STATE_WAIT_TRIGGER && IsTouchedByPlayer(args)) {
         m_timer = 1.0f;
-        m_state = 1;
+        m_state = STATE_DESCENDING;
         m_model->RequestMotion(0, 1);
         UpdateModelMatrix();
     }
@@ -354,7 +354,7 @@ void BAGunShip::OnDamage(AttackCallbackParam &param) {
         return;
     }
 
-    if (m_state == 3 || m_state == 4) {
+    if (m_state == STATE_STAY_TIMED || m_state == STATE_STAY) {
         if (boost::shared_ptr<CharaColliAttack> attack = param.m_attacker.lock()) {
             if ((attack->m_kindFlags &
                  (ATTACK_KIND_CHAOS_BLAST | ATTACK_KIND_BULLET | ATTACK_KIND_STICK |
@@ -371,7 +371,7 @@ void BAGunShip::OnDamage(AttackCallbackParam &param) {
                                                SE_OPTION_POSITION);
             } else {
                 param.m_result = ATTACK_RESULT_DESTROYED;
-                m_state = 6;
+                m_state = STATE_BROKEN;
 
                 if (boost::shared_ptr<CharInfo> attacker = attack->m_owner.lock()) {
                     AddScore(attacker, SCORE_DOOM_BA_GUN_SHIP);

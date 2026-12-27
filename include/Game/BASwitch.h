@@ -65,15 +65,25 @@ CHECK_SIZEOF(SwitchRecord, 0xC);
 
 /* BASwitch::BASwitch (class name from RTTI; the gadget's descriptor is "BA Switch"): a switch that
  * shows three models of BASWITCH.BIN: the base (entry 0), the entry "blue" and the entry "red". An
- * accepted attack (see OnDamage) or command id 0x14 while bit 0 of the flags is clear (see
- * OnCommand) turns the switch of its com id over (SwitchManager), plays a motion of the base and
- * shows the blue part while the switch is off and the red part while it is on. It also marks the
- * switch in the table of switch records when the id has a record or a free record is left, and
- * passes -1 (switched off) or 1 (switched on) to the mission that fn_800740E4 returns for 0 when
- * that mission still exists (behaviour inferred). Method and member names marked "(name inferred)"
- * are not original. */
+ * accepted attack (see OnDamage) or command id 0x14 while FLAG_RECOVERING is clear (see OnCommand)
+ * turns the switch of its com id over (SwitchManager), plays a motion of the base and shows the
+ * blue part while the switch is off and the red part while it is on. It also marks the switch in
+ * the table of switch records when the id has a record or a free record is left, and passes -1
+ * (switched off) or 1 (switched on) to the mission that fn_800740E4 returns for 0 when that mission
+ * still exists (behaviour inferred). Method and member names marked "(name inferred)" are not
+ * original. */
 class BASwitch : public Gadget {
   public:
+    /* m_state values (names inferred): STATE_START after construction or a reset, STATE_RUN while
+     * active, STATE_END never set here (present in the original dispatch). */
+    enum State { STATE_START, STATE_RUN, STATE_END };
+
+    /* m_flags bits (names inferred). */
+    enum Flag {
+        FLAG_RECOVERING,      /* the recovery time is running */
+        FLAG_PENDING_ON_SOUND /* sound 0x793A is pending until the base motion ends */
+    };
+
     BASwitch(Task *parent, SetAdapter *owner);
     virtual ~BASwitch();
     virtual void UpdateBody(float dt);
@@ -85,21 +95,22 @@ class BASwitch : public Gadget {
     /* Creates the gadget under the Gadget root (name inferred). */
     static void Create(SetAdapter *owner);
 
-    /* Copies the owner's position, rotation and com id into the gadget, returns to state 0 and
+    /* Copies the owner's position, rotation and com id into the gadget, returns to STATE_START and
      * clears the recovery time and the flags (name inferred). */
     void CopyFromOwner(SetAdapter *owner);
     /* Places each of the three models that exists at the character info's position, turned
      * about the y axis by the character info's rotation, and the mission target and the Target
      * above that position when each exists (name inferred). */
     void UpdateModelMatrix();
-    /* The damage callback of the model (name inferred). In state 1, once the recovery time is over,
-     * a body blow, a Chaos Blast, a bullet, a stick, a laser or an explosion turns the switch over,
-     * starts the recovery time and gets ATTACK_RESULT_DAMAGED. Every other attack is blocked. */
+    /* The damage callback of the model (name inferred). In STATE_RUN, once the recovery time is
+     * over, a body blow, a Chaos Blast, a bullet, a stick, a laser or an explosion turns the switch
+     * over, starts the recovery time and gets ATTACK_RESULT_DAMAGED. Every other attack is
+     * blocked. */
     void OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* Turns the switch of the com id over (name inferred). A switch whose state in the manager is 1
      * is set to 0: the base model gets motion 1 (GadgetModelInfo::RequestMotion), ShowState(1)
      * runs, the mission gets -1 and the switch is marked off in the table of switch records. Any
-     * other state is set to 1: motion 2, ShowState(2), the mission gets 1, bit 1 of the flags is
+     * other state is set to 1: motion 2, ShowState(2), the mission gets 1, FLAG_PENDING_ON_SOUND is
      * set and the switch is marked on. The mission is called only when the weak pointer that
      * fn_800740E4 returns can be locked, and the table is written only when the id has a record or
      * a free record is left (SetSwitchRecordOff, SetSwitchRecordOn). Both play sound 0x7939. */
@@ -114,8 +125,8 @@ class BASwitch : public Gadget {
      * control exists, and other values do nothing (name inferred). */
     void ShowState(int state);
     /* The character info's command handler: command id 0x14 turns the switch over (Toggle) and
-     * starts the recovery time and sets bit 0 of the flags, unless bit 0 is already set; unlike
-     * OnDamage it tests neither the recovery time nor the state. Every command is marked as
+     * starts the recovery time and sets FLAG_RECOVERING, unless FLAG_RECOVERING is already set;
+     * unlike OnDamage it tests neither the recovery time nor the state. Every command is marked as
      * received (name inferred). */
     void OnCommand(CharCommand &command);
 
@@ -126,13 +137,13 @@ class BASwitch : public Gadget {
     /* 0x50 */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl>
         m_particleCtrls[3];                                        /* one for each model */
     /* 0x68 */ boost::shared_ptr<GiMissionTarget> m_missionTarget; /* name inferred */
-    /* 0x70 */ s32 m_state;          /* 0 until the first update after construction or a reset */
+    /* 0x70 */ State m_state;        /* STATE_START until first update after construction/reset */
     /* 0x74 */ float m_recoveryTime; /* seconds left in which attacks are rejected */
     /* 0x78 */ s32 m_comId;
     /* 0x7C */ boost::shared_ptr<Target> m_target; /* name inferred */
-    /* Bit 0: the recovery time is running; bit 1: sound 0x793A is pending, set when the switch is
-     * turned on and cleared when the base model's IsMotionEnd(0) reports true and the sound is
-     * played (inferred). */
+    /* Flag bits. FLAG_RECOVERING: the recovery time is running; FLAG_PENDING_ON_SOUND: sound 0x793A
+     * is pending, set when the switch is turned on and cleared when the base model's IsMotionEnd(0)
+     * reports true and the sound is played (inferred). */
     /* 0x84 */ BitSet32 m_flags;
 };
 CHECK_SIZEOF(BASwitch, 0x88);

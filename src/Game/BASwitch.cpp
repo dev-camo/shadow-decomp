@@ -69,9 +69,9 @@ BASwitch::~BASwitch() {
 }
 
 void BASwitch::UpdateBody(float dt) {
-    if (m_flags.Test(1) && m_models[0]->IsMotionEnd(0)) {
+    if (m_flags.Test(FLAG_PENDING_ON_SOUND) && m_models[0]->IsMotionEnd(0)) {
         AudioManager::Instance()->Play(0x793A, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
-        m_flags.Reset(1);
+        m_flags.Reset(FLAG_PENDING_ON_SOUND);
     }
 
     for (int i = 0; i < 3; i++) {
@@ -88,17 +88,17 @@ void BASwitch::UpdateBody(float dt) {
     m_recoveryTime -= dt;
     if (m_recoveryTime <= 0.0f) {
         m_recoveryTime = 0.0f;
-        m_flags.Reset(0);
+        m_flags.Reset(FLAG_RECOVERING);
     }
 
     switch (m_state) {
-    case 0:
-        m_state = 1;
+    case STATE_START:
+        m_state = STATE_RUN;
         break;
-    case 1:
-    case 2:
-        /* State 1, set above, has nothing more to do; nothing in this file stores 2, but the
-         * original's dispatch tests for it. */
+    case STATE_RUN:
+    case STATE_END:
+        /* STATE_RUN, set above, has nothing more to do; nothing in this file stores STATE_END, but
+         * the original's dispatch tests for it. */
         break;
     }
 
@@ -114,7 +114,7 @@ void BASwitch::CopyFromOwner(SetAdapter *owner) {
     owner->GetPosition(&m_charInfo->m_position);
     owner->GetRotation(&m_charInfo->m_rotation);
     owner->GetComId(&m_comId);
-    m_state = 0;
+    m_state = STATE_START;
     m_recoveryTime = 0.0f;
     m_flags.Clear();
 }
@@ -150,7 +150,7 @@ void BASwitch::OnDamage(AttackCallbackParam &param) {
     if (m_recoveryTime > 0.0f) {
         return;
     }
-    if (m_state != 1) {
+    if (m_state != STATE_RUN) {
         return;
     }
 
@@ -161,7 +161,7 @@ void BASwitch::OnDamage(AttackCallbackParam &param) {
             return;
         }
         m_recoveryTime = 2.0f;
-        m_flags.Set(0);
+        m_flags.Set(FLAG_RECOVERING);
         param.m_result = ATTACK_RESULT_DAMAGED;
         Toggle();
     }
@@ -191,7 +191,7 @@ void BASwitch::Toggle() {
         if (mission.get() != 0) {
             mission->AddCount(1, 0);
         }
-        m_flags.Set(1);
+        m_flags.Set(FLAG_PENDING_ON_SOUND);
         SetSwitchRecordOn(m_comId);
     }
 
@@ -266,10 +266,10 @@ void BASwitch::ShowState(int state) {
 void BASwitch::OnCommand(CharCommand &command) {
     switch (command.m_type) {
     case 0x14:
-        if (!m_flags.Test(0)) {
+        if (!m_flags.Test(FLAG_RECOVERING)) {
             Toggle();
             m_recoveryTime = 2.0f;
-            m_flags.Set(0);
+            m_flags.Set(FLAG_RECOVERING);
         }
         break;
     }

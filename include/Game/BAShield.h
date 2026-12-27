@@ -17,6 +17,14 @@ namespace BAShield {
  * marked "(name inferred)" are not original. */
 class BAShield : public Gadget {
   public:
+    /* m_state values (names inferred): STATE_START after construction or a reset, STATE_RUN while
+     * following the switch, STATE_END never set here (present in the original dispatch; the
+     * sibling BDHologram gadget uses state 2 for STATE_TRIGGERED). */
+    enum State { STATE_START, STATE_RUN, STATE_END };
+
+    /* m_flags bits (name inferred). */
+    enum Flag { FLAG_OFF };
+
     BAShield(Task *parent, SetAdapter *owner);
     virtual ~BAShield();
     virtual void UpdateBody(float dt);
@@ -48,11 +56,11 @@ class BAShield : public Gadget {
     /* 0x30 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
     /* 0x38 */ boost::shared_ptr<GadgetModelInfo> m_model;
     /* 0x40 */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> m_particleCtrl;
-    /* 0x48 */ s32 m_state; /* 0 until the first update after construction or a reset (inferred) */
-    /* 0x4C */ s32 m_type;  /* the parameter "type" */
+    /* 0x48 */ State m_state;   /* STATE_START until the first update after construction or reset */
+    /* 0x4C */ s32 m_type;      /* the parameter "type" */
     /* 0x50 */ s32 m_modelType; /* m_type when the model's parts were last set up (inferred) */
     /* 0x54 */ s32 m_comId;
-    /* 0x58 */ BitSet32 m_flags; /* bit 0: turned off (inferred) */
+    /* 0x58 */ BitSet32 m_flags; /* Flag bits (FLAG_OFF: turned off, inferred) */
 };
 /* This layout uses 4 bytes of tail padding from Task's 8-byte alignment. */
 CHECK_SIZEOF(BAShield, 0x60);
