@@ -55,7 +55,7 @@ struct MouseSample {
 };
 CHECK_SIZEOF(MouseSample, 0x10);
 
-/* The mouse manager interface, owned by Fn8040D640Owner (Game/fn_8040D640.h). */
+/* The mouse manager interface, owned by MouseManager (Game/MouseManager.h). */
 class IMouseManagerImp {
   public:
     virtual ~IMouseManagerImp() {}

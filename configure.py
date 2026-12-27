@@ -806,27 +806,7 @@ config.libs = [
             Object(Matching, "Game/StageInfoTable.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/StageInitalizeTask.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/KeyboardManager.cpp", cflags=cflags_library),
-            Object(
-                Matching,
-                "Game/fn_8040D640.cpp",
-                cflags=cflags_game_cpp,
-                # The original unit retains 48 bytes of extab and 24 bytes of extabindex.
-                extra_cflags=["-Cpp_exceptions on"],
-            ),
-            Object(
-                Matching,
-                "Game/fn_8040D714.cpp",
-                cflags=cflags_game_cpp,
-                # The native destructors retain 16 bytes of extab and 24 bytes of extabindex.
-                extra_cflags=["-Cpp_exceptions on"],
-            ),
-            Object(
-                Matching,
-                "Game/fn_8040D7C4.cpp",
-                cflags=cflags_game_cpp,
-                # The native constructors retain 52 bytes of extab and 36 bytes of extabindex.
-                extra_cflags=["-Cpp_exceptions on"],
-            ),
+            Object(Matching, "Game/MouseManager.cpp", cflags=cflags_library),
             Object(Matching, "rw/plugin/collis/ctdata.c", cflags=cflags_game),
             Object(Matching, "rw/plugin/collis/colldata.c", cflags=cflags_game),
             Object(Matching, "rw/plugin/collis/collquery.c", cflags=cflags_game),

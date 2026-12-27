@@ -2,7 +2,7 @@
 #include "Game/PeripheralManagerImp.h"
 #include "Game/UnkObject_80051734.h"
 #include "Game/KeyboardManager.h"
-#include "Game/fn_8040D640.h"
+#include "Game/MouseManager.h"
 #include "Game/fn_8040D8DC.h"
 #include <cmath>
 #include <cstdlib>
@@ -55,7 +55,7 @@ void UnkObject_80051734::Initialize() {
     {
         std::auto_ptr<IMouseManagerImp> mouse(new Pad2MouseImplementor(3));
         fn_8034A1D4()->SetManager(mouse, 0);
-        fn_8034A1D4()->GetEntry(0)->fn_8040D850(1.5f);
+        fn_8034A1D4()->GetEntry(0)->SetMoveScale(1.5f);
     }
     {
         Implementor *keyboard = new Implementor(3);
