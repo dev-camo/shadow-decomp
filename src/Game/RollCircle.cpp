@@ -82,8 +82,8 @@ RollCircleObj::RollCircleObj(SetAdapter *owner, RollCircle *holder, u32 index)
 
         if (attack.get() != 0) {
             attack->SetDamageCallback(
-                4, AttackCallback(boost::bind(&RollCircleObj::OnDamage, this, _1)));
-            attack->SetAttack(4, 1.0f, ATTACK_KIND_BODY,
+                ATTACK_LEVEL_4, AttackCallback(boost::bind(&RollCircleObj::OnDamage, this, _1)));
+            attack->SetAttack(ATTACK_LEVEL_4, 1.0f, ATTACK_KIND_BODY,
                               AttackCallback(boost::bind(&RollCircleObj::OnHitBefore, this, _1)),
                               AttackCallback(boost::bind(&RollCircleObj::OnHitAfter, this, _1)));
         }

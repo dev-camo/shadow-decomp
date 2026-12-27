@@ -127,8 +127,8 @@ BkLarva::BkLarva(BkLarvaGenerator *generator, int index) : Task(generator), m_ge
     if (boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliAttack> attack =
             attackWeak.lock()) {
         attack->m_damage = 1.0f;
-        attack->m_strength = 1;
-        attack->m_defense = 1;
+        attack->m_strength = ATTACK_LEVEL_1;
+        attack->m_defense = ATTACK_LEVEL_1;
         attack->m_kindFlags = ATTACK_KIND_BODY;
         attack->m_attackEnabled = true;
         attack->m_hitBeforeCallback = AttackCallback(boost::bind(&BkLarva::OnHitBefore, this, _1));

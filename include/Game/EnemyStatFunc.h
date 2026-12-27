@@ -4,6 +4,7 @@
 /* Original RTTI name; all 44 slots (0x08-0xB4). Method types and qualifiers are inferred. Every
  * slot is defined in the class: the vtable is a weak copy (BkSoldier's file keeps it, at
  * 0x805316AC, USA (GUPE8P)) and lists the bodies at 0x8018F8AC-0x8018F95C that its file emits. */
+#include "Game/AttackLevel.h"
 #include "Game/CharInfo.h"
 #include "Game/UnkBitFlags_80014E04.h"
 
@@ -121,8 +122,8 @@ class EnemyStatFunc {
     // (0x80182840 and 0x8018283C, USA), which follow their first caller there.
     virtual void fn_8017B7D8(bool, bool) {}                               // 0x7C
     virtual void fn_8017B788(unsigned char) {}                            // 0x80
-    virtual void fn_8017B790(unsigned int) {}                             // 0x84; raw word setter
-    virtual void fn_8017B7B4(unsigned int) {}                             // 0x88; raw word setter
+    virtual void SetAttackStrength(AttackLevel) {}                        // 0x84
+    virtual void SetDefense(AttackLevel) {}                               // 0x88
     virtual void fn_8017B7FC(bool) {}                                     // 0x8C; boolean choice
     virtual void fn_801A7F64(bool) {}                                     // 0x90; boolean choice
     virtual void UpdateEnemyCounts(int) {}                                // 0x94

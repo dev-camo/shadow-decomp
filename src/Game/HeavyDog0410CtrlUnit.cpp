@@ -122,7 +122,7 @@ HeavyDog0410CtrlUnit_Mine::HeavyDog0410CtrlUnit_Mine(HeavyDog0410VarParam *param
         boost::shared_ptr<CharaColliAttack> attack(attackWeak.lock());
         if (attack) {
             attack->m_attackEnabled = false;
-            attack->m_defense = 1;
+            attack->m_defense = ATTACK_LEVEL_1;
             attack->m_damageEnabled = true;
             attack->m_damageCallback = GetDamageCallback();
         }

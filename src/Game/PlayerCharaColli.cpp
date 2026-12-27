@@ -737,7 +737,7 @@ class PlayerCharaColliImpl {
     void Enable();
     void Disable();
     void SetAttacking(bool attacking);
-    int GetDefense();
+    AttackLevel GetDefense();
     void Update();
     void SetTouchFilter(const boost::weak_ptr<CharInfo> &info);
     void ClearTouchFilter();
@@ -767,7 +767,8 @@ PlayerCharaColliImpl::PlayerCharaColliImpl(const boost::shared_ptr<PlayerBase> &
     m_attack = manager->CreateAttack(m_collision);
     boost::shared_ptr<CharaColliAttack> attack = m_attack.lock();
     if (attack) {
-        attack->SetDamageCallback(0, boost::bind(&PlayerCharaColliImpl::OnDamage, this, _1));
+        attack->SetDamageCallback(ATTACK_LEVEL_0,
+                                  boost::bind(&PlayerCharaColliImpl::OnDamage, this, _1));
     }
     Disable();
 }
@@ -795,19 +796,19 @@ void PlayerCharaColliImpl::SetAttacking(bool attacking) {
             m_attackCount--;
         }
         if (m_attackCount > 0) {
-            attack->m_defense = 2;
+            attack->m_defense = ATTACK_LEVEL_2;
         } else {
-            attack->m_defense = 0;
+            attack->m_defense = ATTACK_LEVEL_0;
         }
     }
 }
 
-int PlayerCharaColliImpl::GetDefense() {
+AttackLevel PlayerCharaColliImpl::GetDefense() {
     boost::shared_ptr<CharaColliAttack> attack = m_attack.lock();
     if (attack) {
         return attack->m_defense;
     }
-    return 0;
+    return ATTACK_LEVEL_0;
 }
 
 void PlayerCharaColliImpl::Update() {
@@ -929,7 +930,7 @@ void PlayerCharaColliImpl::OnDamage(SonicteamUSA::System::CharaColli::AttackCall
                 }
                 /* fall through */
             default:
-                if (GetDefense() == 2 && attacker->m_strength == 3) {
+                if (GetDefense() == ATTACK_LEVEL_2 && attacker->m_strength == ATTACK_LEVEL_3) {
                     param.m_result = ATTACK_RESULT_BLOCKED;
                     return;
                 }

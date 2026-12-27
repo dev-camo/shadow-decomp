@@ -55,7 +55,7 @@ void EnemyAttack::CreateCollision(const EnemyAttackParams &params) {
     m_attack = CharaColliManagerSingleton::Instance()->CreateAttack(m_colli);
 
     if (boost::shared_ptr<CharaColliAttack> attack = m_attack.lock()) {
-        attack->SetAttack(4, 1.0f, params.kindFlags,
+        attack->SetAttack(ATTACK_LEVEL_4, 1.0f, params.kindFlags,
                           AttackCallback(boost::bind(&EnemyAttack::OnHitBefore, this, _1)),
                           AttackCallback(boost::bind(&EnemyAttack::OnHitAfter, this, _1)));
     }
@@ -79,7 +79,7 @@ void EnemyAttack::OnHitBefore(AttackCallbackParam &param) {
     param.m_direction = param.m_point - owner->m_position;
 
     boost::shared_ptr<CharaColliAttack> attack = param.m_defender.lock();
-    if (attack->m_defense == 2) {
+    if (attack->m_defense == ATTACK_LEVEL_2) {
         param.m_isCancelled = true;
     }
 }

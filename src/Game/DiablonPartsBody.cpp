@@ -358,9 +358,10 @@ Body::CreateAttack(const boost::shared_ptr<CharaColliBase> &collider, const Coll
     boost::shared_ptr<CharaColliAttack> locked = attack.lock();
     if (locked.get() != 0) {
         if (desc.receivesDamage) {
-            locked->SetDamageCallback(1, AttackCallback(boost::bind(&Body::OnDamage, this, _1)));
+            locked->SetDamageCallback(ATTACK_LEVEL_1,
+                                      AttackCallback(boost::bind(&Body::OnDamage, this, _1)));
         }
-        locked->SetAttack(1, 1.0f, ATTACK_KIND_BODY,
+        locked->SetAttack(ATTACK_LEVEL_1, 1.0f, ATTACK_KIND_BODY,
                           AttackCallback(boost::bind(&Body::OnHitBefore, this, _1)),
                           AttackCallback(boost::bind(&Body::OnHitAfter, this, _1)));
         locked->m_owner = m_diablon;
@@ -375,9 +376,9 @@ void Body::SetAttackGroup(int group) {
         if (!m_attacks[i].expired()) {
             boost::shared_ptr<CharaColliAttack> attack = m_attacks[i].lock();
             if (s_colliders[i].attackGroup == group) {
-                attack->m_strength = 4;
+                attack->m_strength = ATTACK_LEVEL_4;
             } else {
-                attack->m_strength = 1;
+                attack->m_strength = ATTACK_LEVEL_1;
             }
         }
     }

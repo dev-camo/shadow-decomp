@@ -381,7 +381,7 @@ void TurnOverTask::CreateProbe() {
                 CharaColliManagerSingleton::Instance()->CreateAttack(probe);
 
             if (boost::shared_ptr<CharaColliAttack> attack = attackWeak.lock()) {
-                attack->SetAttack(3, 999.0f,
+                attack->SetAttack(ATTACK_LEVEL_3, 999.0f,
                                   ATTACK_KIND_BULLET | ATTACK_KIND_STICK | ATTACK_KIND_LASER |
                                       ATTACK_KIND_EXPLOSION | ATTACK_KIND_HOMING_BULLET,
                                   AttackCallback(boost::bind(&TurnOverTask::OnHitBefore, this, _1)),

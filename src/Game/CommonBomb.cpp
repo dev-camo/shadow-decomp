@@ -149,7 +149,7 @@ void Bomb::CreateProbe(const Vector3 *position, boost::weak_ptr<CharInfo> owner,
     boost::shared_ptr<CharaColliAttack> attack(m_attack.lock());
 
     if (attack.get() != 0) {
-        attack->SetAttack(4, damage, ATTACK_KIND_EXPLOSION,
+        attack->SetAttack(ATTACK_LEVEL_4, damage, ATTACK_KIND_EXPLOSION,
                           AttackCallback(boost::bind(&Bomb::OnHitBefore, this, _1)),
                           AttackCallback(boost::bind(&Bomb::OnHitAfter, this, _1)));
     }

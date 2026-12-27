@@ -52,7 +52,7 @@ BAMine::BAMine(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     boost::weak_ptr<CharaColliAttack> weakAttack = m_model->CreateAttack(0);
     if (boost::shared_ptr<CharaColliAttack> attack = weakAttack.lock()) {
         attack->m_attackEnabled = true;
-        attack->m_strength = 1;
+        attack->m_strength = ATTACK_LEVEL_1;
         attack->m_damage = 1.0f;
         attack->m_hitBeforeCallback = AttackCallback(boost::bind(&BAMine::OnHitBefore, this, _1));
         attack->m_damageEnabled = true;

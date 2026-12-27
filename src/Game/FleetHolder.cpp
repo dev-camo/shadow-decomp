@@ -145,7 +145,7 @@ EggCannonBullet::EggCannonBullet(Task *parent, const Vector3 &start, const Vecto
             m_model->CreateAttack("CannonBulletColli").lock();
         if (attack) {
             attack->SetDamageCallback(
-                1, AttackCallback(boost::bind(&EggCannonBullet::OnDamage, this, _1)));
+                ATTACK_LEVEL_1, AttackCallback(boost::bind(&EggCannonBullet::OnDamage, this, _1)));
         }
     }
 

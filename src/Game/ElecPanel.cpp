@@ -69,7 +69,8 @@ ElecPanel::ElecPanel(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
 
     boost::weak_ptr<CharaColliAttack> weakAttack = m_model->CreateAttack(0);
     if (boost::shared_ptr<CharaColliAttack> attack = weakAttack.lock()) {
-        attack->SetDamageCallback(1, AttackCallback(boost::bind(&ElecPanel::OnDamage, this, _1)));
+        attack->SetDamageCallback(ATTACK_LEVEL_1,
+                                  AttackCallback(boost::bind(&ElecPanel::OnDamage, this, _1)));
     }
 
     Vector3 size(7.5f, 1.0f, 7.5f);

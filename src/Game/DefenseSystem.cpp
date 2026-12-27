@@ -269,7 +269,7 @@ void DefenseSystem::ChangeState(int previous, int next) {
 
         if (attack.get() != 0) {
             attack->SetDamageCallback(
-                1, AttackCallback(boost::bind(&DefenseSystem::OnDamage, this, _1)));
+                ATTACK_LEVEL_1, AttackCallback(boost::bind(&DefenseSystem::OnDamage, this, _1)));
         }
         break;
     }
@@ -293,7 +293,7 @@ void DefenseSystem::ChangeState(int previous, int next) {
 
         if (attack.get() != 0) {
             attack->SetDamageCallback(
-                1, AttackCallback(boost::bind(&DefenseSystem::OnDamage, this, _1)));
+                ATTACK_LEVEL_1, AttackCallback(boost::bind(&DefenseSystem::OnDamage, this, _1)));
         }
         break;
     }

@@ -361,11 +361,11 @@ void EggLastMech::InitCollision() {
         boost::weak_ptr<CharaColliAttack> attackWeak =
             CharaColliManagerSingleton::Instance()->CreateAttack(m_probe);
         if (boost::shared_ptr<CharaColliAttack> attack = attackWeak.lock()) {
-            attack->SetAttack(1, 1.0f, ATTACK_KIND_BODY,
+            attack->SetAttack(ATTACK_LEVEL_1, 1.0f, ATTACK_KIND_BODY,
                               AttackCallback(boost::bind(&EggLastMech::OnHitBefore, this, _1)),
                               AttackCallback(boost::bind(&EggLastMech::OnHitAfter, this, _1)));
             attack->SetDamageCallback(
-                1, AttackCallback(boost::bind(&EggLastMech::OnDamage, this, _1)));
+                ATTACK_LEVEL_1, AttackCallback(boost::bind(&EggLastMech::OnDamage, this, _1)));
         }
     }
 }

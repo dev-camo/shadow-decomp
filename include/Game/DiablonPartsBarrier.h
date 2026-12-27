@@ -87,10 +87,10 @@ class Barrier : public PartsBase {
      * uninitialised local Vector3 in matching builds and a zeroed Vector3 in portable builds), sets
      * the probe's byte at 0x2C (m_probe is dereferenced without a null test, so CreateSphere must
      * succeed), registers an attack object via CreateAttack in m_attack, binds a raw `this` Barrier
-     * pointer into OnDamage through SetDamageCallback(1, ...) when m_attack locks (so the callback
-     * may only run while this Barrier is alive), and calls UpdateCollision. On the constructor path
-     * in matching builds, UpdateCollision runs before m_scale is set and before the first Update
-     * populates m_position; the first Update disables m_probe in STATE_DISABLE without updating its
+     * pointer into OnDamage at defense level 1 when m_attack locks (so the callback may only run
+     * while this Barrier is alive), and calls UpdateCollision. On the constructor path in matching
+     * builds, UpdateCollision runs before m_scale is set and before the first Update populates
+     * m_position; the first Update disables m_probe in STATE_DISABLE without updating its
      * transform, so the probe gets its first valid transform on activation (STATE_ENABLE sets
      * FLAG_BARRIER_ACTIVE and Update then calls UpdateCollision). */
     void CreateCollision();

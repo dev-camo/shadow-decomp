@@ -52,7 +52,7 @@ ElecCristalWall::ElecCristalWall(Task *parent, SetAdapter *owner) : Gadget(paren
     boost::weak_ptr<CharaColliAttack> weakAttack = m_model->CreateAttack(0);
     if (boost::shared_ptr<CharaColliAttack> attack = weakAttack.lock()) {
         attack->SetDamageCallback(
-            1, AttackCallback(boost::bind(&ElecCristalWall::OnDamage, this, _1)));
+            ATTACK_LEVEL_1, AttackCallback(boost::bind(&ElecCristalWall::OnDamage, this, _1)));
     }
 
     CopyFromOwner(m_owner);

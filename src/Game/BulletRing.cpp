@@ -98,7 +98,7 @@ void Ring::SetupCollision(int arg0, boost::weak_ptr<CharInfo> owner, float attac
 
     boost::shared_ptr<CharaColliAttack> attack(m_attack.lock());
     if (attack.get() != 0) {
-        attack->SetAttack(5, attackPower, ATTACK_KIND_BULLET,
+        attack->SetAttack(ATTACK_LEVEL_5, attackPower, ATTACK_KIND_BULLET,
                           AttackCallback(boost::bind(&Ring::OnHitBefore, this, _1)),
                           AttackCallback(boost::bind(&Ring::OnHitAfter, this, _1)));
         attack->m_owner = owner;

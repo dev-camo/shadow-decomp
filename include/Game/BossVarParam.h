@@ -1,6 +1,7 @@
 #ifndef GAME_BOSSVARPARAM_H
 #define GAME_BOSSVARPARAM_H
 
+#include "Game/AttackLevel.h"
 #include "Game/BossCharInfo.h"
 #include "Game/CullingGroup.h"
 #include "Game/EffectLaunchInfoUSA.h"
@@ -42,10 +43,10 @@ struct UnkBossParamRecord {
     /* 0x04 */ s32 field_0x4;
     /* 0x08 */ s32 cullingGroup;
     /* 0x0C */ float damage;
-    /* 0x10 */ s32 strength;
+    /* 0x10 */ AttackLevel strength;
     /* 0x14 */ s32 kindFlags;
     /* 0x18 */ bool canAttack;
-    /* 0x1C */ s32 defense;
+    /* 0x1C */ AttackLevel defense;
     /* 0x20 */ bool canBeHit;
 };
 CHECK_SIZEOF(UnkBossParamRecord, 0x24);

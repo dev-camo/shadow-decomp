@@ -78,7 +78,7 @@ CityBombSmall::CityBombSmall(Task *parent, SetAdapter *owner)
 
         if (attack.get() != 0) {
             attack->SetDamageCallback(
-                1, AttackCallback(boost::bind(&CityBombSmall::OnDamage, this, _1)));
+                ATTACK_LEVEL_1, AttackCallback(boost::bind(&CityBombSmall::OnDamage, this, _1)));
         }
     }
 

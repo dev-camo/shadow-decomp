@@ -262,7 +262,7 @@ void GunBeetleBase::fn_8019B3A8(float dt) {
         if ((m_sparkTimer -= dt) < 0.0f) {
             m_sparkState = 2;
             m_sparkTimer = m_setData.sparkDischarge;
-            m_enemy->m_status->fn_8017B790(4);
+            m_enemy->m_status->SetAttackStrength(ATTACK_LEVEL_4);
             Matrix34 *frame = fn_8019448C(1000);
             m_effect = fn_801A1E48(frame, 0x7E);
             if (boost::shared_ptr<Effect::System::EffectElement> effect = m_effect.lock()) {
@@ -277,7 +277,7 @@ void GunBeetleBase::fn_8019B3A8(float dt) {
         if ((m_sparkTimer -= dt) < 0.0f) {
             m_sparkState = 1;
             m_sparkTimer = m_setData.sparkWait;
-            m_enemy->m_status->fn_8017B790(1);
+            m_enemy->m_status->SetAttackStrength(ATTACK_LEVEL_1);
             // The original clears the matrix source before RequestStop clears it again.
             if (boost::shared_ptr<Effect::System::EffectElement> effect = m_effect.lock()) {
                 effect->SetMatrixSource(0);

@@ -64,7 +64,7 @@ CityBombBig::CityBombBig(Task *parent, SetAdapter *owner) : Gadget(parent, owner
 
         if (attack.get() != 0) {
             attack->SetDamageCallback(
-                1, AttackCallback(boost::bind(&CityBombBig::OnDamage, this, _1)));
+                ATTACK_LEVEL_1, AttackCallback(boost::bind(&CityBombBig::OnDamage, this, _1)));
         }
     }
 

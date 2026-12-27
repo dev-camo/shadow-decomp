@@ -367,7 +367,7 @@ void BombBlast::Update(float dt) {
 
                 if (boost::shared_ptr<CharaColliAttack> attack = weakAttack.lock()) {
                     attack->m_attackEnabled = true;
-                    attack->m_strength = 3;
+                    attack->m_strength = ATTACK_LEVEL_3;
                     attack->m_damage = 4.0f;
                     attack->m_kindFlags = ATTACK_KIND_EXPLOSION;
                     attack->m_hitBeforeCallback =

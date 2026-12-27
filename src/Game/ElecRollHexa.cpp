@@ -26,7 +26,7 @@ ElecRollHexa::ElecRollHexa(Task *parent, SetAdapter *owner) : Gadget(parent, own
     m_model->EnableCollisionSetting("col", m_charInfo);
     boost::weak_ptr<CharaColliAttack> weakAttack = m_model->CreateAttack(0);
     if (boost::shared_ptr<CharaColliAttack> attack = weakAttack.lock()) {
-        attack->SetDamageCallback(1,
+        attack->SetDamageCallback(ATTACK_LEVEL_1,
                                   AttackCallback(boost::bind(&ElecRollHexa::OnDamage, this, _1)));
     }
     CopyFromOwner(m_owner);

@@ -299,7 +299,8 @@ void PowerDeviceNaked::EnterState(int state) {
 
             if (attack.get() != 0) {
                 attack->SetDamageCallback(
-                    1, AttackCallback(boost::bind(&PowerDeviceNaked::OnDamage, this, _1)));
+                    ATTACK_LEVEL_1,
+                    AttackCallback(boost::bind(&PowerDeviceNaked::OnDamage, this, _1)));
             }
         }
 

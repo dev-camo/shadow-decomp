@@ -135,7 +135,8 @@ void BombingWall::SetupModel() {
     boost::shared_ptr<CharaColliAttack> attack = m_model->CreateAttack(0).lock();
 
     if (attack.get() != 0) {
-        attack->SetDamageCallback(1, AttackCallback(boost::bind(&BombingWall::OnDamage, this, _1)));
+        attack->SetDamageCallback(ATTACK_LEVEL_1,
+                                  AttackCallback(boost::bind(&BombingWall::OnDamage, this, _1)));
     }
 }
 

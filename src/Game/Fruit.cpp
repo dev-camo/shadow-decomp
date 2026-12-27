@@ -40,7 +40,7 @@ FruitTask::FruitTask(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
 
         if (boost::shared_ptr<CharaColliAttack> attack = attackWeak.lock()) {
             attack->m_attackEnabled = true;
-            attack->m_strength = 1;
+            attack->m_strength = ATTACK_LEVEL_1;
             attack->m_damage = 1.0f;
             attack->m_hitBeforeCallback =
                 AttackCallback(boost::bind(&FruitTask::OnHitBefore, this, _1));

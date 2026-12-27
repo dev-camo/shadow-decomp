@@ -204,7 +204,7 @@ void AttackImpl::CreateCollision() {
                 boost::static_pointer_cast<CharaColliBaseCharInfo>(prevColli);
             attack->CopyHits(prevCharInfo->GetAttack());
         }
-        attack->SetAttack(3, param.damage, param.kindFlags,
+        attack->SetAttack(ATTACK_LEVEL_3, param.damage, param.kindFlags,
                           boost::bind(&AttackImpl::OnHitBefore, this, _1),
                           boost::bind(&AttackImpl::OnHitAfter, this, _1));
         m_damage = param.damage;

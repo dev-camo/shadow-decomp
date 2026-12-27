@@ -86,7 +86,7 @@ void SetBKTank::Initialize() {
     boost::weak_ptr<CharaColliAttack> attackRef = m_model->CreateAttack(0);
 
     if (boost::shared_ptr<CharaColliAttack> attack = attackRef.lock()) {
-        attack->SetAttack(1, 1.0f, ATTACK_KIND_BODY,
+        attack->SetAttack(ATTACK_LEVEL_1, 1.0f, ATTACK_KIND_BODY,
                           AttackCallback(boost::bind(&SetBKTank::OnHitBefore, this, _1)),
                           AttackCallback(boost::bind(&SetBKTank::OnHitAfter, this, _1)));
     }
@@ -100,10 +100,11 @@ void SetBKTank::Initialize() {
     attackRef = CharaColliManagerSingleton::Instance()->CreateAttack(m_charCollision->m_probe);
 
     if (boost::shared_ptr<CharaColliAttack> attack = attackRef.lock()) {
-        attack->SetAttack(0, 1.0f, ATTACK_KIND_BODY,
+        attack->SetAttack(ATTACK_LEVEL_0, 1.0f, ATTACK_KIND_BODY,
                           AttackCallback(boost::bind(&SetBKTank::OnHitBefore, this, _1)),
                           AttackCallback(boost::bind(&SetBKTank::OnHitAfter, this, _1)));
-        attack->SetDamageCallback(1, AttackCallback(boost::bind(&SetBKTank::OnDamage, this, _1)));
+        attack->SetDamageCallback(ATTACK_LEVEL_1,
+                                  AttackCallback(boost::bind(&SetBKTank::OnDamage, this, _1)));
     }
 
     UpdateModelMatrix();
@@ -471,7 +472,7 @@ void SetBKTank::SetStage(int stage) {
 
             if (boost::shared_ptr<CharaColliAttack> attack = attackRef.lock()) {
                 attack->SetDamageCallback(
-                    1, AttackCallback(boost::bind(&SetBKTank::OnDamage, this, _1)));
+                    ATTACK_LEVEL_1, AttackCallback(boost::bind(&SetBKTank::OnDamage, this, _1)));
             }
         }
         fn_8034DE08(8, &m_charInfo->m_position, -2);

@@ -80,10 +80,10 @@ class WeaponStickBaseImpl {
     /* 0x0C */ Line m_lines[2];              /* the current line, then the previous one */
     /* 0x3C */ UnkBitFlags_80014E04 m_flags; /* bit 0 while the attack object exists */
     /* 0x40 */ int m_hitCount;
-    /* 0x44 */ float m_scale;      /* the model stretch: 1 at rest, 1.5 while attacking */
-    /* 0x48 */ float m_damage;     /* of the attack object */
-    /* 0x4C */ int m_cullingGroup; /* passed to FindHits */
-    /* 0x50 */ int m_strength;     /* of the attack object: 3 for a player's stick, else 4 */
+    /* 0x44 */ float m_scale;          /* the model stretch: 1 at rest, 1.5 while attacking */
+    /* 0x48 */ float m_damage;         /* of the attack object */
+    /* 0x4C */ int m_cullingGroup;     /* passed to FindHits */
+    /* 0x50 */ AttackLevel m_strength; /* of the attack object: 3 for a player's stick, else 4 */
 };
 CHECK_SIZEOF(Weapon::WeaponStickBaseImpl, 0x54);
 
@@ -97,10 +97,10 @@ WeaponStickBaseImpl::WeaponStickBaseImpl(const boost::weak_ptr<CharInfo> &owner,
 
     if (charInfo.get() != 0 && charInfo->GetCategory() == CharInfo::CATEGORY_PLAYER) {
         m_cullingGroup = CULLING_GROUP_PLAYER_ATTACK;
-        m_strength = 3;
+        m_strength = ATTACK_LEVEL_3;
     } else {
         m_cullingGroup = CULLING_GROUP_ENEMY_ATTACK;
-        m_strength = 4;
+        m_strength = ATTACK_LEVEL_4;
     }
 
     m_lines[0].start.Clear();

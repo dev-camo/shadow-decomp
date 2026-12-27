@@ -800,7 +800,7 @@ bool EggMecaCtrlUnit_IronBall::Update(float arg) {
     if (hits != 0) {
         boost::shared_ptr<CharaColliAttack> attack(new CharaColliAttack);
         attack->SetAttack(
-            4, 1.0f, ATTACK_KIND_BODY,
+            ATTACK_LEVEL_4, 1.0f, ATTACK_KIND_BODY,
             AttackCallback(boost::bind(&EggMecaCtrlUnit_IronBall::OnHitBefore, this, _1)),
             AttackCallback(boost::bind(&EggMecaCtrlUnit_IronBall::OnHitAfter, this, _1)));
         CharaColliManagerSingleton::Instance()->RunAttackCallbacks(attack, hits, 0);
@@ -960,7 +960,7 @@ void EggMecaCtrlUnit_Laser::UpdateBeam(bool attack) {
         if (attack) {
             boost::shared_ptr<CharaColliAttack> beamAttack(new CharaColliAttack);
             beamAttack->SetAttack(
-                4, m_eggMecaParam->m_params.laserDamage, ATTACK_KIND_BODY,
+                ATTACK_LEVEL_4, m_eggMecaParam->m_params.laserDamage, ATTACK_KIND_BODY,
                 AttackCallback(boost::bind(&EggMecaCtrlUnit_Laser::OnHitBefore, this, _1)),
                 AttackCallback(boost::bind(&EggMecaCtrlUnit_Laser::OnHitAfter, this, _1)));
             CharaColliManagerSingleton::Instance()->RunAttackCallbacks(beamAttack, hits, 0);
@@ -991,7 +991,7 @@ void EggMecaCtrlUnit_Laser::UpdateBeam(bool attack) {
         if (hits != 0) {
             boost::shared_ptr<CharaColliAttack> sweepAttack(new CharaColliAttack);
             sweepAttack->SetAttack(
-                4, m_eggMecaParam->m_params.laserDamage, ATTACK_KIND_BODY,
+                ATTACK_LEVEL_4, m_eggMecaParam->m_params.laserDamage, ATTACK_KIND_BODY,
                 AttackCallback(boost::bind(&EggMecaCtrlUnit_Laser::OnHitBefore, this, _1)),
                 AttackCallback(boost::bind(&EggMecaCtrlUnit_Laser::OnHitAfter, this, _1)));
             CharaColliManagerSingleton::Instance()->RunAttackCallbacks(sweepAttack, hits, 0);
@@ -1180,7 +1180,7 @@ bool EggMecaCtrlUnit_Bomb::Update(float arg) {
         probeWorld->fn_80021934(&sphere, &motion, 2, CULLING_GROUP_ENEMY_ATTACK, 0, 0, 0, false);
     if (hits != 0) {
         boost::shared_ptr<CharaColliAttack> attack(new CharaColliAttack);
-        attack->SetAttack(4, 1.0f, ATTACK_KIND_BODY,
+        attack->SetAttack(ATTACK_LEVEL_4, 1.0f, ATTACK_KIND_BODY,
                           AttackCallback(boost::bind(&EggMecaCtrlUnit_Bomb::OnHitBefore, this, _1)),
                           AttackCallback(boost::bind(&EggMecaCtrlUnit_Bomb::OnHitAfter, this, _1)));
         CharaColliManagerSingleton::Instance()->RunAttackCallbacks(attack, hits, 0);
@@ -1354,7 +1354,7 @@ EggMecaCtrlUnit_ShockWave::EggMecaCtrlUnit_ShockWave(EggMecaVarParam *param, int
             CharaColliManagerSingleton::Instance()->CreateAttack(m_probe));
         if (boost::shared_ptr<CharaColliAttack> attack = attackWeak.lock()) {
             attack->m_attackEnabled = true;
-            attack->m_strength = 4;
+            attack->m_strength = ATTACK_LEVEL_4;
             attack->m_damage = 4.0f;
             attack->m_kindFlags = ATTACK_KIND_EXPLOSION;
             attack->m_hitBeforeCallback =

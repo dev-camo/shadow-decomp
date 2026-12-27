@@ -82,7 +82,8 @@ Monster::Monster(Task *parent, SetAdapter *owner)
             CharaColliManagerSingleton::Instance()->CreateAttack(m_probe).lock();
 
         if (attack.get() != 0) {
-            attack->SetDamageCallback(1, AttackCallback(boost::bind(&Monster::OnDamage, this, _1)));
+            attack->SetDamageCallback(ATTACK_LEVEL_1,
+                                      AttackCallback(boost::bind(&Monster::OnDamage, this, _1)));
             attack->m_damageEnabled = false;
         }
 

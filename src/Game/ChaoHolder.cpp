@@ -235,7 +235,8 @@ Chao::Chao(ChaoHolder *holder, SetAdapter *owner)
         CharaColliManagerSingleton::Instance()->CreateAttack(m_probe);
     boost::shared_ptr<CharaColliAttack> attack = attackWeak.lock();
 
-    attack->SetDamageCallback(1, AttackCallback(boost::bind(&Chao::OnDamage, this, _1)));
+    attack->SetDamageCallback(ATTACK_LEVEL_1,
+                              AttackCallback(boost::bind(&Chao::OnDamage, this, _1)));
 
     m_object = fn_801E72DC(0x2000);
     UpdateModelMatrix();

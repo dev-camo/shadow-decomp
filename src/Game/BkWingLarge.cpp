@@ -98,7 +98,8 @@ FlyingObjectParams lbl_80532428 = {80.0f, {0}, 0.0f, 1, -1};
 static Vector3 lbl_80580C28(0.0f, 0.0f, 0.0f);
 static UnkRotation3 lbl_80580C34;
 static AttackObjectParams lbl_80580C40(5.0f, 0, ROTATE_ORDER_ZXY, CULLING_GROUP_ENEMY_ATTACK, 1.0f,
-                                       4, ATTACK_KIND_BULLET, 6, lbl_80580C28, lbl_80580C34);
+                                       ATTACK_LEVEL_4, ATTACK_KIND_BULLET, ATTACK_LEVEL_6,
+                                       lbl_80580C28, lbl_80580C34);
 
 BkWingLargeAirCutter *fn_80190EC8(const Vector3 &position, const UnkRotation3 &rotation) {
     lbl_80580C40.field_0x20 = position;

@@ -1,6 +1,7 @@
 #ifndef GAME_ENEMYSTATUSCOMMON_H
 #define GAME_ENEMYSTATUSCOMMON_H
 
+#include "Game/AttackLevel.h"
 #include "Game/Callback.h"
 #include "Game/EnemyStatFunc.h"
 #include "Game/EnemyReferer.h"
@@ -39,10 +40,9 @@ struct EnemyColliDetectArgs {
 };
 CHECK_SIZEOF(EnemyColliDetectArgs, 0x8);
 
-/* Original class name, from the type name of the boost::bind expression in this class's
- * fn_801A9C70 (.rodata 0x804CC9C0, USA (GUPE8P)), which binds one of its members to itself with an
- * AttackCallbackParam & argument. EnemyStatusCommon holds one at 0x08. The method names are
- * placeholders. */
+/* Original class name, from the type name of the boost::bind expression in this class's fn_801A9C70
+ * (.rodata 0x804CC9C0, USA (GUPE8P)), which binds one of its members to itself with an
+ * AttackCallbackParam & argument. EnemyStatusCommon holds one at 0x08. */
 class EnemyCharaColliModule {
   public:
     EnemyCharaColliModule();
@@ -59,8 +59,9 @@ class EnemyCharaColliModule {
     /* Passes -2, arg0 and a constant twice to slot 0x48 of the object at 0x4 when it is not null
      * (behaviour from its body). */
     void fn_801A95B4(float arg0);
-    void fn_801A96C4(unsigned int arg0);
-    void fn_801A9784(unsigned int arg0);
+    /* Set the levels on the collision object's attack, if it exists (names inferred). */
+    void SetDefense(AttackLevel defense);
+    void SetAttackStrength(AttackLevel strength);
     /* Stores arg0 in m_attackEnabled and arg1 in m_damageEnabled of the collision object's attack
      * while it exists, as fn_801A95F8 does. */
     void fn_801A9844(bool arg0, bool arg1);
@@ -259,11 +260,11 @@ class EnemyStatusCommon : public virtual EnemyReferer, public EnemyStatFunc {
     virtual void fn_8017B788(unsigned char value) {
         field_0x77 = value;
     }
-    virtual void fn_8017B790(unsigned int value) {
-        field_0x8.fn_801A9784(value);
+    virtual void SetAttackStrength(AttackLevel strength) {
+        field_0x8.SetAttackStrength(strength);
     }
-    virtual void fn_8017B7B4(unsigned int value) {
-        field_0x8.fn_801A96C4(value);
+    virtual void SetDefense(AttackLevel defense) {
+        field_0x8.SetDefense(defense);
     }
     virtual void fn_8017B7D8(bool arg0, bool arg1) {
         field_0x8.fn_801A95F8(arg0, arg1);

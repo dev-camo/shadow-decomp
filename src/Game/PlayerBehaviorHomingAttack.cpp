@@ -104,7 +104,7 @@ void HomingAttack::Update(float dt) {
 void HomingAttack::OnAttackHit(SonicteamUSA::System::CharaColli::AttackCallbackParam &param) {
     boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliAttack> defender =
         param.m_defender.lock();
-    if (defender->m_defense == 2) {
+    if (defender->m_defense == ATTACK_LEVEL_2) {
         boost::shared_ptr<Target> target = m_target.lock();
         boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliAttack> attack =
             param.m_defender.lock();

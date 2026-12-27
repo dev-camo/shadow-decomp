@@ -716,7 +716,7 @@ void FireBallBlast::Update(float dt) {
 
                 if (boost::shared_ptr<CharaColliAttack> attack = weakAttack.lock()) {
                     attack->m_attackEnabled = true;
-                    attack->m_strength = 3;
+                    attack->m_strength = ATTACK_LEVEL_3;
                     attack->m_damage = 2.0f;
                     attack->m_kindFlags = ATTACK_KIND_BODY;
                     attack->m_hitBeforeCallback =

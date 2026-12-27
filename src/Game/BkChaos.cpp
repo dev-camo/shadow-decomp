@@ -119,11 +119,11 @@ BkChibiChaos::BkChibiChaos(BkChaos *owner) : m_owner(owner), m_flags(0) {
             CharaColliManagerSingleton::Instance()->CreateAttack(m_colli);
         if (boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliAttack> attack =
                 attackWeak.lock()) {
-            attack->SetAttack(1, 1.0f, ATTACK_KIND_BODY,
+            attack->SetAttack(ATTACK_LEVEL_1, 1.0f, ATTACK_KIND_BODY,
                               AttackCallback(boost::bind(&BkChibiChaos::OnHitBefore, this, _1)),
                               AttackCallback(boost::bind(&BkChibiChaos::OnHitAfter, this, _1)));
             attack->SetDamageCallback(
-                1, AttackCallback(boost::bind(&BkChibiChaos::OnDamage, this, _1)));
+                ATTACK_LEVEL_1, AttackCallback(boost::bind(&BkChibiChaos::OnDamage, this, _1)));
         }
     }
     m_target = fn_801E7128(boost::weak_ptr<CharInfo>(m_charInfo), 0x20C80);

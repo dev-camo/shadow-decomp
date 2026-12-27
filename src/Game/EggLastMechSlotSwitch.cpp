@@ -79,7 +79,7 @@ SlotSwitch::SlotSwitch(EggLastMech *mech, int index)
             CharaColliManagerSingleton::Instance()->CreateAttack(m_probe);
 
         if (boost::shared_ptr<CharaColliAttack> attack = attackWeak.lock()) {
-            attack->SetDamageCallback(1,
+            attack->SetDamageCallback(ATTACK_LEVEL_1,
                                       AttackCallback(boost::bind(&SlotSwitch::OnDamage, this, _1)));
         }
     }
