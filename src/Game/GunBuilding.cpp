@@ -166,7 +166,7 @@ void GunBuilding::Create(SetAdapter *owner) {
     new GunBuilding(TaskManager::Instance()->GetTaskRoot(11), owner);
 }
 
-GadgetTypeInfo lbl_8055D0CC = {
+GadgetTypeInfo g_gunBuildingGadgetTypeInfo = {
     "GUN_BUILDING",
     GunBuilding::Initialize,
     GunBuilding::Finalize,

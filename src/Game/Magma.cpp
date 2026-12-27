@@ -152,7 +152,7 @@ static GadgetParamInfo s_paramInfo[] = {
     {0},
 };
 
-GadgetTypeInfo lbl_8054DC60 = {
+GadgetTypeInfo g_magmaGadgetTypeInfo = {
     "MAGMA",
     Magma::SetMagma::Initialize,
     Magma::SetMagma::Finalize,

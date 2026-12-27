@@ -177,7 +177,7 @@ static GadgetParamInfo s_paramInfo[] = {
     {0},
 };
 
-GadgetTypeInfo lbl_8055BEF4 = {
+GadgetTypeInfo g_bombingWallGadgetTypeInfo = {
     "BombingWall",
     BombingWall::Initialize,
     BombingWall::Finalize,

@@ -100,7 +100,7 @@ static GadgetParamInfo s_paramInfo[] = {
     {0},
 };
 
-GadgetTypeInfo lbl_805591D0 = {
+GadgetTypeInfo g_sampleGadgetTypeInfo = {
     "Sample", Sample::Initialize, Sample::Finalize, Sample::Create, 0, 0, 0x2586, 1, 0,
     10,       s_paramInfo,
 };

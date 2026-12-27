@@ -131,7 +131,7 @@ void GrindGadget::UpdateModelMatrix() {
     m_model->SetMatrix(&matrix);
 }
 
-GadgetTypeInfo lbl_80546700 = {
+GadgetTypeInfo g_grindGadgetGadgetTypeInfo = {
     "GRINDGADGET",
     GrindGadget::Initialize,
     GrindGadget::Finalize,

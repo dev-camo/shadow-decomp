@@ -174,6 +174,6 @@ static GadgetParamInfo s_paramInfo[] = {
     {0},
 };
 
-GadgetTypeInfo lbl_8055DA88 = {
+GadgetTypeInfo g_setSeOneShotGadgetTypeInfo = {
     "SET_SE_ONESHOT", 0, 0, SetSeOneShot::Create, 0, 0, 0x2598, 1, 0, 10, s_paramInfo,
 };
