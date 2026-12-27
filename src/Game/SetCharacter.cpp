@@ -5,6 +5,7 @@
 #include "Game/Gadget.h"
 #include "Game/CharInfo.h"
 #include "Game/DebugMissionClearCollision.h"
+#include "Game/GadgetParamCursor.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/MetersToUnits.h"
 #include "Game/Npc.h"
@@ -12,7 +13,6 @@
 #include "Game/UnkActor_800740E4.h"
 #include "Game/GameState.h"
 #include "Game/UnkManager_80074470.h"
-#include "Game/UnkParamCursor_800CBC20.h"
 #include "Game/PlayerUtility.h"
 #include "Game/fn_802285A0.h"
 #include "Game/fn_8040_vector_types.h"
@@ -160,7 +160,7 @@ void SetCharacterTask::Create(SetAdapter *owner) {
 
 /* The label callback of the "Characotr" parameter: the name of the character with this number, from
  * GetCharacterName (name inferred). */
-static const char *GetParamLabel(UnkParamCursor_800CBC20 *cursor) {
+static const char *GetParamLabel(GadgetParamCursor *cursor) {
     if (cursor->m_index == 0) {
         return GetCharacterName(cursor->m_value);
     }
@@ -169,9 +169,9 @@ static const char *GetParamLabel(UnkParamCursor_800CBC20 *cursor) {
 }
 
 static GadgetParamInfo s_paramInfo[] = {
-    {1, "Characotr", 1, 1, 19, 0.0f, 0.0f, 0.0f, GetParamLabel, 0},
-    {4, "ContactRange(m)", 0, 0, 0, 100.0f, 0.0f, 65536.0f, fn_800CBC20, 0},
-    {0},
+    {PARAM_SINT32, "Characotr", 1, 1, 19, 0.0f, 0.0f, 0.0f, GetParamLabel, 0},
+    {PARAM_SINGLE, "ContactRange(m)", 0, 0, 0, 100.0f, 0.0f, 65536.0f, GetParamName, 0},
+    {PARAM_END},
 };
 
 /* Descriptor for the "SET_CHARACTOR" gadget type (name inferred). */

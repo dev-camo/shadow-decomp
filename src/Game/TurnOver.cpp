@@ -460,9 +460,9 @@ void TurnOver::TurnOverTask::CreateTank(SetAdapter *owner) {
 }
 
 static GadgetParamInfo s_paramInfo[] = {
-    {1, "model", 0, 0, 0x10000, 0.0f, 0.0f, 0.0f, fn_800CBC20, 0},
-    {1, "blast", 0, 0, 0x10000, 0.0f, 0.0f, 0.0f, fn_800CBC20, 0},
-    {0},
+    {PARAM_SINT32, "model", 0, 0, 65536, 0.0f, 0.0f, 0.0f, GetParamName, 0},
+    {PARAM_SINT32, "blast", 0, 0, 65536, 0.0f, 0.0f, 0.0f, GetParamName, 0},
+    {PARAM_END},
 };
 
 GadgetTypeInfo lbl_80527E0C = {

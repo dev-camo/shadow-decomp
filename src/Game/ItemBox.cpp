@@ -17,12 +17,12 @@
 #include "Game/FrameRotationAxes.h"
 #include "Game/GadgetCallback.h"
 #include "Game/GadgetCommand.h"
+#include "Game/GadgetParamCursor.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/MetersToUnits.h"
 #include "Game/PlayerCommands.h"
 #include "Game/PlayerUtility.h"
 #include "Game/UnkManager_80009548.h"
-#include "Game/UnkParamCursor_800CBC20.h"
 #include "Game/ResourceManager.h"
 #include "Game/AudioManager.h"
 #include "Game/ResourceRequest.h"
@@ -429,7 +429,7 @@ static inline const char *GetItemName(int type) {
 
 /* The label callback of the "item" parameter: the name of the item type the value selects, or null
  * (behaviour inferred). */
-static const char *fn_8010BB24(UnkParamCursor_800CBC20 *cursor) {
+static const char *fn_8010BB24(GadgetParamCursor *cursor) {
     if (cursor->m_index == 0) {
         return GetItemName(cursor->m_value);
     }
@@ -520,8 +520,8 @@ VacuumItemBox::~VacuumItemBox() {}
 } // namespace SetItem
 
 static GadgetParamInfo s_paramInfo[] = {
-    {1, "item", 0, 0, 10, 0.0f, 0.0f, 0.0f, fn_8010BB24, 0},
-    {0},
+    {PARAM_SINT32, "item", 0, 0, 10, 0.0f, 0.0f, 0.0f, fn_8010BB24, 0},
+    {PARAM_END},
 };
 
 GadgetTypeInfo lbl_805265B0 = {

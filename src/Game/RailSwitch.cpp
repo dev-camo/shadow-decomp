@@ -186,8 +186,8 @@ void RailSwitch::SetRailSwitch::Create(SetAdapter *owner) {
 }
 
 static GadgetParamInfo s_paramInfo[] = {
-    {1, "route", 0, 0, 0x10000, 0.0f, 0.0f, 0.0f, fn_800CBC20, 0},
-    {0},
+    {PARAM_SINT32, "route", 0, 0, 65536, 0.0f, 0.0f, 0.0f, GetParamName, 0},
+    {PARAM_END},
 };
 
 GadgetTypeInfo g_railSwitchGadgetTypeInfo = {

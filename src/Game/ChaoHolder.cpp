@@ -532,10 +532,10 @@ void ChaoHolder::CreateChao(SetAdapter *owner) {
 const char *ChaoHolder::s_name = "ChaoHolder";
 
 static GadgetParamInfo s_paramInfo[] = {
-    {2, "0:CHAO 1:CHEEZ", 0, 0, 1, 0.0f, 0.0f, 0.0f, fn_800CBC20, 0},
-    {4, "MOVE_RADIUS m", 0, 0, 0, 1.0f, 0.0f, 65536.0f, fn_800CBC20, 0},
-    {4, "MOVE_SPPED m/sec", 0, 0, 0, 0.5f, -65536.0f, 65536.0f, fn_800CBC20, 0},
-    {0},
+    {PARAM_UINT32, "0:CHAO 1:CHEEZ", 0, 0, 1, 0.0f, 0.0f, 0.0f, GetParamName, 0},
+    {PARAM_SINGLE, "MOVE_RADIUS m", 0, 0, 0, 1.0f, 0.0f, 65536.0f, GetParamName, 0},
+    {PARAM_SINGLE, "MOVE_SPPED m/sec", 0, 0, 0, 0.5f, -65536.0f, 65536.0f, GetParamName, 0},
+    {PARAM_END},
 };
 
 GadgetTypeInfo lbl_805285D8 = {

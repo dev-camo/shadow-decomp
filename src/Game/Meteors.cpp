@@ -360,15 +360,15 @@ void MeteorsHolder::Create(SetAdapter *owner) {
 }
 
 static GadgetParamInfo s_paramInfo[] = {
-    {4, "RANGE m", 0, 0, 0, 50.0f, 0.0f, 65536.0f, fn_800CBC20, 0},
-    {4, "MOVE_SPD m/s", 0, 0, 0, 0.0f, 0.0f, 65536.0f, fn_800CBC20, 0},
-    {4, "DIRECTION_X deg", 0, 0, 0, 0.0f, -180.0f, 180.0f, fn_800CBC20, 0},
-    {4, "DIRECTION_Y deg", 0, 0, 0, 0.0f, -180.0f, 180.0f, fn_800CBC20, 0},
-    {4, "ROT_SPD_X deg/s", 0, 0, 0, 0.0f, -1080.0f, 1080.0f, fn_800CBC20, 0},
-    {4, "ROT_SPD_Z deg/s", 0, 0, 0, 0.0f, -1080.0f, 1080.0f, fn_800CBC20, 0},
-    {4, "ROT_SPD_Y deg/s", 0, 0, 0, 0.0f, -1080.0f, 1080.0f, fn_800CBC20, 0},
-    {4, "LIFETIME s", 0, 0, 0, 5.0f, 0.0f, 65536.0f, fn_800CBC20, 0},
-    {0},
+    {PARAM_SINGLE, "RANGE m", 0, 0, 0, 50.0f, 0.0f, 65536.0f, GetParamName, 0},
+    {PARAM_SINGLE, "MOVE_SPD m/s", 0, 0, 0, 0.0f, 0.0f, 65536.0f, GetParamName, 0},
+    {PARAM_SINGLE, "DIRECTION_X deg", 0, 0, 0, 0.0f, -180.0f, 180.0f, GetParamName, 0},
+    {PARAM_SINGLE, "DIRECTION_Y deg", 0, 0, 0, 0.0f, -180.0f, 180.0f, GetParamName, 0},
+    {PARAM_SINGLE, "ROT_SPD_X deg/s", 0, 0, 0, 0.0f, -1080.0f, 1080.0f, GetParamName, 0},
+    {PARAM_SINGLE, "ROT_SPD_Z deg/s", 0, 0, 0, 0.0f, -1080.0f, 1080.0f, GetParamName, 0},
+    {PARAM_SINGLE, "ROT_SPD_Y deg/s", 0, 0, 0, 0.0f, -1080.0f, 1080.0f, GetParamName, 0},
+    {PARAM_SINGLE, "LIFETIME s", 0, 0, 0, 5.0f, 0.0f, 65536.0f, GetParamName, 0},
+    {PARAM_END},
 };
 
 GadgetTypeInfo lbl_80545E40 = {

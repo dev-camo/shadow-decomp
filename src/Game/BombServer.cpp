@@ -199,8 +199,8 @@ void BombServer::OnCommand(CharCommand &command) {
 }
 
 static GadgetParamInfo s_paramInfo[] = {
-    {2, "Type 0:Bomb 1:HealUnit", 0, 0, 1, 0.0f, 0.0f, 0.0f, fn_800CBC20, 0},
-    {0},
+    {PARAM_UINT32, "Type 0:Bomb 1:HealUnit", 0, 0, 1, 0.0f, 0.0f, 0.0f, GetParamName, 0},
+    {PARAM_END},
 };
 
 GadgetTypeInfo g_bombServerGadgetTypeInfo = {

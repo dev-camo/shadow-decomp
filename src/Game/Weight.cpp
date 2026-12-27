@@ -10,6 +10,7 @@
  * file uses them. TNumEdit.h comes first, in the order their names appear in the unit's .rodata
  * (alphabetical order would reverse them). Revisit when the original inline functions or their
  * real callers are recovered. */
+#include "Game/GadgetParamCursor.h"
 #include "Game/TNumEdit.h"
 #include "Game/CharaColliBaseCharInfo.h"
 #include "Game/GadgetCallback.h"
@@ -17,7 +18,6 @@
 #include "Game/GadgetTypeInfo.h"
 #include "Game/PlayerCommands.h"
 #include "Game/SwitchManager.h"
-#include "Game/UnkParamCursor_800CBC20.h"
 #include "Game/AudioManager.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/ResourceRequest.h"
@@ -414,7 +414,7 @@ static const char *s_typeLabels[2] = {"type : Piston", "type : Fall"};
 static const char *s_switchLabels[2] = {"switch : disable", "switch : enable"};
 
 /* The label callback of the descriptor's "type" and "sw" parameters (behaviour inferred). */
-static const char *fn_8012AB88(UnkParamCursor_800CBC20 *cursor) {
+static const char *fn_8012AB88(GadgetParamCursor *cursor) {
     if (cursor->m_index == 0) {
         return s_typeLabels[cursor->m_value];
     }
@@ -426,16 +426,16 @@ static const char *fn_8012AB88(UnkParamCursor_800CBC20 *cursor) {
 }
 
 static GadgetParamInfo s_paramInfo[] = {
-    {1, "type", 0, 0, 1, 0.0f, 0.0f, 0.0f, fn_8012AB88, 0},
-    {4, "height", 0, 0, 0, 0.0f, 0.0f, 65536.0f, fn_800CBC20, 0},
-    {4, "intv upper(sec)", 0, 0, 0, 0.0f, 0.0f, 65536.0f, fn_800CBC20, 0},
-    {4, "intv lower(sec)", 0, 0, 0, 0.0f, 0.0f, 65536.0f, fn_800CBC20, 0},
-    {4, "intv damage(sec)", 0, 0, 0, 0.0f, 0.0f, 65536.0f, fn_800CBC20, 0},
-    {1, "sw", 0, 0, 1, 0.0f, 0.0f, 0.0f, fn_8012AB88, 0},
-    {4, "scale X", 0, 0, 0, 1.0f, 1.0f, 65536.0f, fn_800CBC20, 0},
-    {4, "scale Y", 0, 0, 0, 1.0f, 1.0f, 65536.0f, fn_800CBC20, 0},
-    {4, "scale Z", 0, 0, 0, 1.0f, 1.0f, 65536.0f, fn_800CBC20, 0},
-    {0},
+    {PARAM_SINT32, "type", 0, 0, 1, 0.0f, 0.0f, 0.0f, fn_8012AB88, 0},
+    {PARAM_SINGLE, "height", 0, 0, 0, 0.0f, 0.0f, 65536.0f, GetParamName, 0},
+    {PARAM_SINGLE, "intv upper(sec)", 0, 0, 0, 0.0f, 0.0f, 65536.0f, GetParamName, 0},
+    {PARAM_SINGLE, "intv lower(sec)", 0, 0, 0, 0.0f, 0.0f, 65536.0f, GetParamName, 0},
+    {PARAM_SINGLE, "intv damage(sec)", 0, 0, 0, 0.0f, 0.0f, 65536.0f, GetParamName, 0},
+    {PARAM_SINT32, "sw", 0, 0, 1, 0.0f, 0.0f, 0.0f, fn_8012AB88, 0},
+    {PARAM_SINGLE, "scale X", 0, 0, 0, 1.0f, 1.0f, 65536.0f, GetParamName, 0},
+    {PARAM_SINGLE, "scale Y", 0, 0, 0, 1.0f, 1.0f, 65536.0f, GetParamName, 0},
+    {PARAM_SINGLE, "scale Z", 0, 0, 0, 1.0f, 1.0f, 65536.0f, GetParamName, 0},
+    {PARAM_END},
 };
 
 GadgetTypeInfo lbl_80528344 = {

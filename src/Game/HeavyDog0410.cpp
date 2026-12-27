@@ -78,7 +78,7 @@ static UnkBossParamRecord3 s_record3 = {&s_vector1, 36.0f};
 static UnkBossParamTable s_paramTable = {3, 4, 5, 1, 1, s_records, s_record2, &s_record3};
 
 static GadgetParamInfo s_paramInfo[] = {
-    {0},
+    {PARAM_END},
 };
 
 void HeavyDog0410::Init() {

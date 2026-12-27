@@ -1,7 +1,7 @@
 #ifndef GAME_WAITACTPARAM_H
 #define GAME_WAITACTPARAM_H
 
-#include "Game/UnkParamCursor_800CBC20.h"
+#include "Game/GadgetParamCursor.h"
 #include "Game/WaitActTypes.h"
 #include "layout_check.h"
 #include <cstdio>
@@ -29,8 +29,7 @@ template <class SetData> class WaitActParam {
     static float GetActionTime(const SetData &setData, WaitActPointIndex index);
     static int GetActionType(const SetData &setData, WaitActPointIndex index);
     static float GetMoveSpeedRatio(const SetData &setData, WaitActPointIndex index);
-    static const char *GetLabel(UnkParamCursor_800CBC20 *cursor,
-                                const char *const *actionTypeLabels);
+    static const char *GetLabel(GadgetParamCursor *cursor, const char *const *actionTypeLabels);
 };
 
 /* Label callback helper for the wait action entries, WaitActMoveType (13) to Pos2_MoveSpeedRatio
@@ -41,7 +40,7 @@ template <class SetData> class WaitActParam {
  * type does not use get an empty label. The action type entries' labels are built from
  * actionTypeLabels and the entry's value. */
 template <class SetData>
-const char *WaitActParam<SetData>::GetLabel(UnkParamCursor_800CBC20 *cursor,
+const char *WaitActParam<SetData>::GetLabel(GadgetParamCursor *cursor,
                                             const char *const *actionTypeLabels) {
     static const char *s_waitActMoveTypeLabels[4] = {
         "WaitActMoveType : STAND",

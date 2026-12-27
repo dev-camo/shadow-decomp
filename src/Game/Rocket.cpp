@@ -417,9 +417,9 @@ void Rocket::RocketBase::Create(SetAdapter *owner) {
 }
 
 static GadgetParamInfo s_paramInfo[] = {
-    {4, "angle", 0, 0, 0, 0.0f, 0.0f, 360.0f, fn_800CBC20, 0},
-    {4, "distance", 0, 0, 0, 10.0f, 0.0f, 10000.0f, fn_800CBC20, 0},
-    {0},
+    {PARAM_SINGLE, "angle", 0, 0, 0, 0.0f, 0.0f, 360.0f, GetParamName, 0},
+    {PARAM_SINGLE, "distance", 0, 0, 0, 10.0f, 0.0f, 10000.0f, GetParamName, 0},
+    {PARAM_END},
 };
 
 GadgetTypeInfo lbl_80526D4C = {

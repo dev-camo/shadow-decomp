@@ -351,9 +351,9 @@ void ArkCannon::OnAttack(AttackCallbackParam &param) {
 }
 
 static GadgetParamInfo s_paramInfo[] = {
-    {2, "0:GRAND 1:AIR", 0, 0, 1, 0.0f, 0.0f, 0.0f, fn_800CBC20, 0},
-    {4, "RANGE m", 0, 0, 0, 50.0f, 0.0f, 65536.0f, fn_800CBC20, 0},
-    {0},
+    {PARAM_UINT32, "0:GRAND 1:AIR", 0, 0, 1, 0.0f, 0.0f, 0.0f, GetParamName, 0},
+    {PARAM_SINGLE, "RANGE m", 0, 0, 0, 50.0f, 0.0f, 65536.0f, GetParamName, 0},
+    {PARAM_END},
 };
 
 GadgetTypeInfo lbl_8054669C = {

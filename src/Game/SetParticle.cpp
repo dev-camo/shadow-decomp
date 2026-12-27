@@ -98,11 +98,11 @@ void SetParticle::Create(SetAdapter *owner) {
 }
 
 static GadgetParamInfo s_paramInfo[] = {
-    {1, "number", 0, 0xFFFF0000, 0x10000, 0.0f, 0.0f, 0.0f, fn_800CBC20, 0},
-    {4, "scale X", 0, 0, 0, 1.0f, 0.0f, 65536.0f, fn_800CBC20, 0},
-    {4, "scale Y", 0, 0, 0, 1.0f, 0.0f, 65536.0f, fn_800CBC20, 0},
-    {4, "scale Z", 0, 0, 0, 1.0f, 0.0f, 65536.0f, fn_800CBC20, 0},
-    {0},
+    {PARAM_SINT32, "number", 0, -65536, 65536, 0.0f, 0.0f, 0.0f, GetParamName, 0},
+    {PARAM_SINGLE, "scale X", 0, 0, 0, 1.0f, 0.0f, 65536.0f, GetParamName, 0},
+    {PARAM_SINGLE, "scale Y", 0, 0, 0, 1.0f, 0.0f, 65536.0f, GetParamName, 0},
+    {PARAM_SINGLE, "scale Z", 0, 0, 0, 1.0f, 0.0f, 65536.0f, GetParamName, 0},
+    {PARAM_END},
 };
 
 GadgetTypeInfo lbl_805275B8 = {

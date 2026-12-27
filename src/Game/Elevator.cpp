@@ -11,10 +11,10 @@
 #include "Game/CharInfo.h"
 #include "Game/DebugDisp.h"
 #include "Game/GadgetCallback.h"
+#include "Game/GadgetParamCursor.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/GadgetCharCollision.h"
 #include "Game/SwitchManager.h"
-#include "Game/UnkParamCursor_800CBC20.h"
 #include "Game/ResourceManager.h"
 #include "Game/GadgetData.h"
 #include "Game/AudioManager.h"
@@ -315,11 +315,11 @@ void Elevator::Elevator::Create(SetAdapter *owner) {
 }
 
 static GadgetParamInfo s_paramInfo[] = {
-    {1, "model", 0, 0, 0x10000, 0.0f, 0.0f, 0.0f, fn_800CBC20, 0},
-    {4, "distance", 0, 0, 0, 10.0f, -65536.0f, 65536.0f, fn_800CBC20, 0},
-    {4, "speed", 0, 0, 0, 0.5f, 0.0f, 65536.0f, fn_800CBC20, 0},
-    {4, "range", 0, 0, 0, 100.0f, 0.0f, 65536.0f, fn_800CBC20, 0},
-    {0},
+    {PARAM_SINT32, "model", 0, 0, 65536, 0.0f, 0.0f, 0.0f, GetParamName, 0},
+    {PARAM_SINGLE, "distance", 0, 0, 0, 10.0f, -65536.0f, 65536.0f, GetParamName, 0},
+    {PARAM_SINGLE, "speed", 0, 0, 0, 0.5f, 0.0f, 65536.0f, GetParamName, 0},
+    {PARAM_SINGLE, "range", 0, 0, 0, 100.0f, 0.0f, 65536.0f, GetParamName, 0},
+    {PARAM_END},
 };
 
 GadgetTypeInfo lbl_80529CB0 = {

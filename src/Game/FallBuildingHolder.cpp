@@ -463,8 +463,8 @@ void FallBuildingHolder::CreateBuilding(SetAdapter *owner) {
 }
 
 static GadgetParamInfo lbl_80524188[] = {
-    {1, "0:ANT15 1:ANT30 2:BLDG", 0, 0, 2, 0.0f, 0.0f, 0.0f, fn_800CBC20, 0},
-    {0},
+    {PARAM_SINT32, "0:ANT15 1:ANT30 2:BLDG", 0, 0, 2, 0.0f, 0.0f, 0.0f, GetParamName, 0},
+    {PARAM_END},
 };
 
 GadgetTypeInfo lbl_805241D8 = {

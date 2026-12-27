@@ -76,28 +76,28 @@ void Sample::Update(float dt) {
 }
 
 /* The label callback of the last parameter; returns null (name inferred). */
-static const char *GetParamLabel(UnkParamCursor_800CBC20 *cursor) {
+static const char *GetParamLabel(GadgetParamCursor *cursor) {
     return 0;
 }
 
 static GadgetParamInfo s_paramInfo[] = {
-    {4, "Single", 0, 0, 0, 0.0f, 0.0f, 100.0f, fn_800CBC20, 0},
-    {3, "Hex", 0, 0, 0x100, 0.0f, 0.0f, 0.0f, fn_800CBC20, 0},
-    {2, "Uint32", 0, 0, 100, 0.0f, 0.0f, 0.0f, fn_800CBC20, 0},
-    {1, "Sint32", 1, 0, 100, 0.0f, 0.0f, 0.0f, fn_800CBC20, 0},
-    {1, "Sint32", 2, 0, 100, 0.0f, 0.0f, 0.0f, fn_800CBC20, 0},
-    {1, "Sint32", 3, 0, 100, 0.0f, 0.0f, 0.0f, fn_800CBC20, 0},
-    {1, "Sint32", 4, 0, 100, 0.0f, 0.0f, 0.0f, fn_800CBC20, 0},
-    {1, "Sint32", 5, 0, 100, 0.0f, 0.0f, 0.0f, fn_800CBC20, 0},
-    {1, "Sint32", 6, 0, 100, 0.0f, 0.0f, 0.0f, fn_800CBC20, 0},
-    {1, "Sint32", 7, 0, 100, 0.0f, 0.0f, 0.0f, fn_800CBC20, 0},
-    {1, "Sint32", 8, 0, 100, 0.0f, 0.0f, 0.0f, fn_800CBC20, 0},
-    {1, "Sint32", 9, 0, 100, 0.0f, 0.0f, 0.0f, fn_800CBC20, 0},
-    {1, "Sint32", 10, 0, 100, 0.0f, 0.0f, 0.0f, fn_800CBC20, 0},
-    {1, "Sint32", 11, 0, 100, 0.0f, 0.0f, 0.0f, fn_800CBC20, 0},
-    {1, "Sint32", 12, 0, 100, 0.0f, 0.0f, 0.0f, fn_800CBC20, 0},
-    {1, "Sint32", 13, 0, 100, 0.0f, 0.0f, 0.0f, GetParamLabel, 0},
-    {0},
+    {PARAM_SINGLE, "Single", 0, 0, 0, 0.0f, 0.0f, 100.0f, GetParamName, 0},
+    {PARAM_HEX, "Hex", 0, 0, 0x100, 0.0f, 0.0f, 0.0f, GetParamName, 0},
+    {PARAM_UINT32, "Uint32", 0, 0, 100, 0.0f, 0.0f, 0.0f, GetParamName, 0},
+    {PARAM_SINT32, "Sint32", 1, 0, 100, 0.0f, 0.0f, 0.0f, GetParamName, 0},
+    {PARAM_SINT32, "Sint32", 2, 0, 100, 0.0f, 0.0f, 0.0f, GetParamName, 0},
+    {PARAM_SINT32, "Sint32", 3, 0, 100, 0.0f, 0.0f, 0.0f, GetParamName, 0},
+    {PARAM_SINT32, "Sint32", 4, 0, 100, 0.0f, 0.0f, 0.0f, GetParamName, 0},
+    {PARAM_SINT32, "Sint32", 5, 0, 100, 0.0f, 0.0f, 0.0f, GetParamName, 0},
+    {PARAM_SINT32, "Sint32", 6, 0, 100, 0.0f, 0.0f, 0.0f, GetParamName, 0},
+    {PARAM_SINT32, "Sint32", 7, 0, 100, 0.0f, 0.0f, 0.0f, GetParamName, 0},
+    {PARAM_SINT32, "Sint32", 8, 0, 100, 0.0f, 0.0f, 0.0f, GetParamName, 0},
+    {PARAM_SINT32, "Sint32", 9, 0, 100, 0.0f, 0.0f, 0.0f, GetParamName, 0},
+    {PARAM_SINT32, "Sint32", 10, 0, 100, 0.0f, 0.0f, 0.0f, GetParamName, 0},
+    {PARAM_SINT32, "Sint32", 11, 0, 100, 0.0f, 0.0f, 0.0f, GetParamName, 0},
+    {PARAM_SINT32, "Sint32", 12, 0, 100, 0.0f, 0.0f, 0.0f, GetParamName, 0},
+    {PARAM_SINT32, "Sint32", 13, 0, 100, 0.0f, 0.0f, 0.0f, GetParamLabel, 0},
+    {PARAM_END},
 };
 
 GadgetTypeInfo g_sampleGadgetTypeInfo = {

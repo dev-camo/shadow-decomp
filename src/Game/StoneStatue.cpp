@@ -295,11 +295,11 @@ void StoneStatue::DrawRange() {
 }
 
 static GadgetParamInfo s_paramInfo[] = {
-    {2, "ACTIVE 0:off 1:On", 0, 0, 1, 0.0f, 0.0f, 0.0f, fn_800CBC20, 0},
-    {2, "MIRROR 0:off 1:On", 0, 0, 1, 0.0f, 0.0f, 0.0f, fn_800CBC20, 0},
-    {4, "RANGE_RADIUS m", 0, 0, 0, 10.0f, 0.0f, 65536.0f, fn_800CBC20, 0},
-    {4, "RANGE_HEIGHT m", 0, 0, 0, 6.5f, 0.0f, 65536.0f, fn_800CBC20, 0},
-    {0},
+    {PARAM_UINT32, "ACTIVE 0:off 1:On", 0, 0, 1, 0.0f, 0.0f, 0.0f, GetParamName, 0},
+    {PARAM_UINT32, "MIRROR 0:off 1:On", 0, 0, 1, 0.0f, 0.0f, 0.0f, GetParamName, 0},
+    {PARAM_SINGLE, "RANGE_RADIUS m", 0, 0, 0, 10.0f, 0.0f, 65536.0f, GetParamName, 0},
+    {PARAM_SINGLE, "RANGE_HEIGHT m", 0, 0, 0, 6.5f, 0.0f, 65536.0f, GetParamName, 0},
+    {PARAM_END},
 };
 
 GadgetTypeInfo lbl_80523BE0 = {

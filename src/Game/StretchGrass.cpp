@@ -414,12 +414,12 @@ void StretchGrass::SetStretchGrass::Create(SetAdapter *owner) {
 }
 
 static GadgetParamInfo s_paramInfo[] = {
-    {4, "level", 0, 0, 0, 0.0f, 0.0f, 7.0f, fn_800CBC20, 0},
-    {4, "angle", 0, 0, 0, 0.0f, 0.0f, 360.0f, fn_800CBC20, 0},
-    {4, "sec", 0, 0, 0, 0.0f, 0.0f, 65536.0f, fn_800CBC20, 0},
-    {4, "length", 0, 0, 0, 4.0f, 1.0f, 65536.0f, fn_800CBC20, 0},
-    {4, "charge", 0, 0, 0, 0.0f, 0.0f, 65536.0f, fn_800CBC20, 0},
-    {0},
+    {PARAM_SINGLE, "level", 0, 0, 0, 0.0f, 0.0f, 7.0f, GetParamName, 0},
+    {PARAM_SINGLE, "angle", 0, 0, 0, 0.0f, 0.0f, 360.0f, GetParamName, 0},
+    {PARAM_SINGLE, "sec", 0, 0, 0, 0.0f, 0.0f, 65536.0f, GetParamName, 0},
+    {PARAM_SINGLE, "length", 0, 0, 0, 4.0f, 1.0f, 65536.0f, GetParamName, 0},
+    {PARAM_SINGLE, "charge", 0, 0, 0, 0.0f, 0.0f, 65536.0f, GetParamName, 0},
+    {PARAM_END},
 };
 
 GadgetTypeInfo lbl_8052A2F0 = {

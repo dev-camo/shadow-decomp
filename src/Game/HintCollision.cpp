@@ -8,6 +8,7 @@
 /* The RTTI data of TNumEdit.h comes before that of CharaColliBaseCharInfo.h at the start of the
  * unit's .data, .sdata and .rodata, so TNumEdit.h is included before CharaColliBaseCharInfo.h, as
  * in SetCollision.cpp. */
+#include "Game/GadgetParamCursor.h"
 #include "Game/TNumEdit.h"
 #include "Game/CharaColliBaseCharInfo.h"
 #include "Game/GadgetCallback.h"
@@ -19,7 +20,6 @@
 #include "Game/UnkActor_800740E4.h"
 #include "Game/MissionManager.h"
 #include "Game/SwitchManager.h"
-#include "Game/UnkParamCursor_800CBC20.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/UnkManager_80109D64.h"
@@ -263,7 +263,7 @@ static const char *s_appearLabels[2] = {"Disappear", "Appear"};
  * entries: the labels of "X", "Y" and "Z" follow the form last shown (behaviour inferred). The
  * tables are indexed without checks: the values must stay in the descriptor's ranges, 0-2 for
  * "form" (so also the remembered form), 0-7 for "flag" and 0-1 for "appear". */
-static const char *GetParamLabel(UnkParamCursor_800CBC20 *cursor) {
+static const char *GetParamLabel(GadgetParamCursor *cursor) {
     static s32 s_form = 0;
 
     if (cursor->m_index == 0) {
@@ -290,18 +290,17 @@ static const char *GetParamLabel(UnkParamCursor_800CBC20 *cursor) {
 }
 
 static GadgetParamInfo s_paramInfo[] = {
-    {1, "form", 0, 0, 2, 0.0f, 0.0f, 0.0f, GetParamLabel, 0},
-    {4, "X", 0, 0, 0, 10.0f, 0.1f, 65536.0f, GetParamLabel, 0},
-    {4, "Y", 0, 0, 0, 10.0f, 0.1f, 65536.0f, GetParamLabel, 0},
-    {4, "Z", 0, 0, 0, 10.0f, 0.1f, 65536.0f, GetParamLabel, 0},
-    {1, "Message Id", 0, 0, 0x10000, 0.0f, 0.0f, 0.0f, fn_800CBC20, 0},
-    {1, "Brunch", static_cast<u32>(-1), static_cast<u32>(-1), 0x10000, 0.0f, 0.0f, 0.0f,
-     GetParamLabel, 0},
-    {4, "range", 0, 0, 0, 10.0f, 0.0f, 65536.0f, fn_800CBC20, 0},
-    {4, "sec", 0, 0, 0, 0.0f, 0.0f, 65536.0f, fn_800CBC20, 0},
-    {1, "flag", 7, 0, 7, 0.0f, 0.0f, 0.0f, GetParamLabel, 0},
-    {1, "appear", 0, 0, 1, 0.0f, 0.0f, 0.0f, GetParamLabel, 0},
-    {0},
+    {PARAM_SINT32, "form", 0, 0, 2, 0.0f, 0.0f, 0.0f, GetParamLabel, 0},
+    {PARAM_SINGLE, "X", 0, 0, 0, 10.0f, 0.1f, 65536.0f, GetParamLabel, 0},
+    {PARAM_SINGLE, "Y", 0, 0, 0, 10.0f, 0.1f, 65536.0f, GetParamLabel, 0},
+    {PARAM_SINGLE, "Z", 0, 0, 0, 10.0f, 0.1f, 65536.0f, GetParamLabel, 0},
+    {PARAM_SINT32, "Message Id", 0, 0, 65536, 0.0f, 0.0f, 0.0f, GetParamName, 0},
+    {PARAM_SINT32, "Brunch", -1, -1, 65536, 0.0f, 0.0f, 0.0f, GetParamLabel, 0},
+    {PARAM_SINGLE, "range", 0, 0, 0, 10.0f, 0.0f, 65536.0f, GetParamName, 0},
+    {PARAM_SINGLE, "sec", 0, 0, 0, 0.0f, 0.0f, 65536.0f, GetParamName, 0},
+    {PARAM_SINT32, "flag", 7, 0, 7, 0.0f, 0.0f, 0.0f, GetParamLabel, 0},
+    {PARAM_SINT32, "appear", 0, 0, 1, 0.0f, 0.0f, 0.0f, GetParamLabel, 0},
+    {PARAM_END},
 };
 
 GadgetTypeInfo lbl_805440AC = {

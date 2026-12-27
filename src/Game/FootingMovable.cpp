@@ -11,6 +11,7 @@
  * file uses TNumEdit or CharaColliBaseCharInfo. TNumEdit.h comes first, in the order their names
  * appear in the unit's .rodata (alphabetical order would reverse them). Revisit when the original
  * inline functions or their real callers are recovered. */
+#include "Game/GadgetParamCursor.h"
 #include "Game/TNumEdit.h"
 #include "Game/CharaColliBaseCharInfo.h"
 #include "Game/FootingMovable.h"
@@ -24,7 +25,6 @@
 #include "Game/PlayerCommands.h"
 #include "Game/GameState.h"
 #include "Game/SwitchManager.h"
-#include "Game/UnkParamCursor_800CBC20.h"
 #include "Game/GadgetData.h"
 #include "Game/NearZero.h"
 #include "Game/ResourceRequest.h"
@@ -621,7 +621,7 @@ static const char *s_param2Labels[7] = {"Z", "N/A", "N/A", "Z", "Z", "N/A", "Z"}
 /* The label callback of the descriptor's "type", "spd", "acc", "pause", "pos", "param0", "param1"
  * and "param2" entries: the labels of the parameters after "type" follow the value of the last
  * "type" label request (behaviour inferred). */
-static const char *fn_80149744(UnkParamCursor_800CBC20 *cursor) {
+static const char *fn_80149744(GadgetParamCursor *cursor) {
     static s32 s_type = 0;
 
     if (cursor->m_index == 1) {
@@ -647,17 +647,17 @@ static const char *fn_80149744(UnkParamCursor_800CBC20 *cursor) {
 }
 
 static GadgetParamInfo s_paramInfo[] = {
-    {1, "model", 0, 0, 0x10000, 0.0f, 0.0f, 0.0f, fn_800CBC20, 0},
-    {1, "type", 0, 0, 6, 0.0f, 0.0f, 0.0f, fn_80149744, 0},
-    {4, "spd", 0, 0, 0, 0.0f, 0.0f, 65536.0f, fn_80149744, 0},
-    {4, "acc", 0, 0, 0, 0.0f, 0.0f, 65536.0f, fn_80149744, 0},
-    {4, "pause", 0, 0, 0, 0.0f, 0.0f, 65536.0f, fn_80149744, 0},
-    {4, "pos", 0, 0, 0, 0.0f, 0.0f, 65536.0f, fn_80149744, 0},
-    {4, "param0", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, fn_80149744, 0},
-    {4, "param1", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, fn_80149744, 0},
-    {4, "param2", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, fn_80149744, 0},
-    {4, "pause damage", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, fn_800CBC20, 0},
-    {0},
+    {PARAM_SINT32, "model", 0, 0, 65536, 0.0f, 0.0f, 0.0f, GetParamName, 0},
+    {PARAM_SINT32, "type", 0, 0, 6, 0.0f, 0.0f, 0.0f, fn_80149744, 0},
+    {PARAM_SINGLE, "spd", 0, 0, 0, 0.0f, 0.0f, 65536.0f, fn_80149744, 0},
+    {PARAM_SINGLE, "acc", 0, 0, 0, 0.0f, 0.0f, 65536.0f, fn_80149744, 0},
+    {PARAM_SINGLE, "pause", 0, 0, 0, 0.0f, 0.0f, 65536.0f, fn_80149744, 0},
+    {PARAM_SINGLE, "pos", 0, 0, 0, 0.0f, 0.0f, 65536.0f, fn_80149744, 0},
+    {PARAM_SINGLE, "param0", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, fn_80149744, 0},
+    {PARAM_SINGLE, "param1", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, fn_80149744, 0},
+    {PARAM_SINGLE, "param2", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, fn_80149744, 0},
+    {PARAM_SINGLE, "pause damage", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, GetParamName, 0},
+    {PARAM_END},
 };
 
 GadgetTypeInfo lbl_8052A0B0 = {

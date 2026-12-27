@@ -9,11 +9,11 @@
 #include "Game/ContainerWeapon.h"
 #include "Game/CharCommandUnit.h"
 #include "Game/CharInfo.h"
+#include "Game/GadgetParamCursor.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/MetersToUnits.h"
 #include "Game/PlayerCommands.h"
 #include "Game/Target.h"
-#include "Game/UnkParamCursor_800CBC20.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/VacuumContainer.h"
 #include "Game/WeaponItem.h"
@@ -378,7 +378,7 @@ void Container::ContainerWeapon::Create(SetAdapter *owner) {
  * otherwise "Not Used". Returns null for any other entry. The original returns "Not Used" in two
  * places, one for a kind without a name (USA (GUPE8P) 0x800FCA60) and one for a rejected kind
  * (0x800FCA68), so each case has its own return. */
-static const char *fn_800FC9E8(UnkParamCursor_800CBC20 *cursor) {
+static const char *fn_800FC9E8(GadgetParamCursor *cursor) {
     static const char *s_notUsed = "Not Used";
 
     if (cursor->m_index == 1) {
@@ -399,9 +399,9 @@ static const char *fn_800FC9E8(UnkParamCursor_800CBC20 *cursor) {
 }
 
 static GadgetParamInfo s_paramInfo[] = {
-    {1, "kind", 0, 0, 2, 0.0f, 0.0f, 0.0f, fn_800CBC20, 0},
-    {1, "weapon", 1, 1, 0x47, 0.0f, 0.0f, 0.0f, fn_800FC9E8, 0},
-    {0},
+    {PARAM_SINT32, "kind", 0, 0, 2, 0.0f, 0.0f, 0.0f, GetParamName, 0},
+    {PARAM_SINT32, "weapon", 1, 1, 71, 0.0f, 0.0f, 0.0f, fn_800FC9E8, 0},
+    {PARAM_END},
 };
 
 GadgetTypeInfo lbl_805258A4 = {

@@ -7,6 +7,7 @@
  * Matching workaround: the headers' stand-in inline functions (see TNumEdit.h) emit that RTTI
  * data; revisit when the original inline functions or their real callers are recovered. */
 #include "Game/CharaColliBaseCharInfo.h"
+#include "Game/GadgetParamCursor.h"
 #include "Game/TNumEdit.h"
 #include "Game/EggPierrot.h"
 #include "Game/AngleConversion.h"
@@ -26,7 +27,6 @@
 #include "Game/UnkEnemyParaData_8017B8E4.h"
 #include "Game/GameState.h"
 #include "Game/UnkManager_80009548.h"
-#include "Game/UnkParamCursor_800CBC20.h"
 #include "Game/ResourceManager.h"
 #include "Game/AudioManager.h"
 #include "Game/UnkWorld_80021B08.h"
@@ -46,7 +46,7 @@ using SonicteamUSA::System::CharaColli::CharaColliBase;
 
 namespace EggPierrot {
 
-const char *GetEggPierrotParamLabel(UnkParamCursor_800CBC20 *cursor);
+const char *GetEggPierrotParamLabel(GadgetParamCursor *cursor);
 
 /* Parameter groups passed to EnemyParamCommon's slot 0x40 (names inferred; layout from its
  * readers). */
@@ -658,7 +658,7 @@ static const char *s_appearTypeLabels[2] = {
 
 /* Label callback of the AppearType and OffsetPos entries: the label of the appear type (recording
  * it), and the entry's own name for the three offsets with APPEAR_OFFSET (name inferred). */
-const char *GetEggPierrotParamLabel(UnkParamCursor_800CBC20 *cursor) {
+const char *GetEggPierrotParamLabel(GadgetParamCursor *cursor) {
     static int s_appearType = 0;
     switch (cursor->m_index) {
     case 7:
@@ -711,20 +711,20 @@ void EggPierrotTask::Create(SetAdapter *owner) {
 }
 
 static GadgetParamInfo s_paramInfo[] = {
-    {4, "MoveRange", 0, 0, 0, 200.0f, 0.0f, 65536.0f, fn_800CBC20, 0},
-    {4, "SearchRange", 0, 0, 0, 0.0f, 0.0f, 65536.0f, fn_800CBC20, 0},
-    {4, "SearchAngle", 0, 0, 0, 0.0f, -360.0f, 360.0f, fn_800CBC20, 0},
-    {4, "SearchWidth", 0, 0, 0, 100.0f, 0.0f, 65536.0f, fn_800CBC20, 0},
-    {4, "SearchHeight", 0, 0, 0, 100.0f, 0.0f, 65536.0f, fn_800CBC20, 0},
-    {4, "SearchHeightOffset", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, fn_800CBC20, 0},
-    {4, "MoveSpeedRatio", 0, 0, 0, 1.0f, 0.0f, 65536.0f, fn_800CBC20, 0},
-    {1, "AppearType", 0, 0, 1, 0.0f, 0.0f, 0.0f, GetEggPierrotParamLabel, 0},
-    {1, "NOT_USE", 0, 0, 0, 0.0f, 0.0f, 0.0f, fn_800CBC20, 0},
-    {4, "BakudanTime", 0, 0, 0, 5.0f, 0.0f, 65536.0f, fn_800CBC20, 0},
-    {4, "OffsetPos_X", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, GetEggPierrotParamLabel, 0},
-    {4, "OffsetPos_Y", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, GetEggPierrotParamLabel, 0},
-    {4, "OffsetPos_Z", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, GetEggPierrotParamLabel, 0},
-    {0, 0, 0, 0, 0, 0.0f, 0.0f, 0.0f, 0, 0},
+    {PARAM_SINGLE, "MoveRange", 0, 0, 0, 200.0f, 0.0f, 65536.0f, GetParamName, 0},
+    {PARAM_SINGLE, "SearchRange", 0, 0, 0, 0.0f, 0.0f, 65536.0f, GetParamName, 0},
+    {PARAM_SINGLE, "SearchAngle", 0, 0, 0, 0.0f, -360.0f, 360.0f, GetParamName, 0},
+    {PARAM_SINGLE, "SearchWidth", 0, 0, 0, 100.0f, 0.0f, 65536.0f, GetParamName, 0},
+    {PARAM_SINGLE, "SearchHeight", 0, 0, 0, 100.0f, 0.0f, 65536.0f, GetParamName, 0},
+    {PARAM_SINGLE, "SearchHeightOffset", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, GetParamName, 0},
+    {PARAM_SINGLE, "MoveSpeedRatio", 0, 0, 0, 1.0f, 0.0f, 65536.0f, GetParamName, 0},
+    {PARAM_SINT32, "AppearType", 0, 0, 1, 0.0f, 0.0f, 0.0f, GetEggPierrotParamLabel, 0},
+    {PARAM_SINT32, "NOT_USE", 0, 0, 0, 0.0f, 0.0f, 0.0f, GetParamName, 0},
+    {PARAM_SINGLE, "BakudanTime", 0, 0, 0, 5.0f, 0.0f, 65536.0f, GetParamName, 0},
+    {PARAM_SINGLE, "OffsetPos_X", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, GetEggPierrotParamLabel, 0},
+    {PARAM_SINGLE, "OffsetPos_Y", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, GetEggPierrotParamLabel, 0},
+    {PARAM_SINGLE, "OffsetPos_Z", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, GetEggPierrotParamLabel, 0},
+    {PARAM_END},
 };
 
 /* Descriptor for the "EGG_PIERROT" gadget type (name inferred). */

@@ -176,9 +176,9 @@ void BDHologram::BDHologram::Create(SetAdapter *owner) {
 }
 
 static GadgetParamInfo s_paramInfo[] = {
-    {4, "distance", 0, 0, 0, s_defaultDistance, 0.0f, 65536.0f, fn_800CBC20, 0},
-    {1, "voice id", 0, 0, 0x10000, 0.0f, 0.0f, 0.0f, fn_800CBC20, 0},
-    {0},
+    {PARAM_SINGLE, "distance", 0, 0, 0, s_defaultDistance, 0.0f, 65536.0f, GetParamName, 0},
+    {PARAM_SINT32, "voice id", 0, 0, 65536, 0.0f, 0.0f, 0.0f, GetParamName, 0},
+    {PARAM_END},
 };
 
 GadgetTypeInfo g_bdHologramGadgetTypeInfo = {

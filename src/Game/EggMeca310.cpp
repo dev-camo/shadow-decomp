@@ -46,7 +46,7 @@ static UnkBossParamRecord2 s_record2[] = {
 static UnkBossParamTable s_paramTable = {6, 0x10, 0x13, 1, 2, s_records, s_record2, 0};
 
 static GadgetParamInfo s_paramInfo[] = {
-    {0},
+    {PARAM_END},
 };
 
 void EggMeca310::Initialize() {

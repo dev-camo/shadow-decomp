@@ -8,6 +8,7 @@
  * unit's .data, .sdata and .rodata, so TNumEdit.h is included before CharaColliBaseCharInfo.h.
  * Matching workaround: the headers' stand-in inline functions (see TNumEdit.h) emit that RTTI
  * data; revisit when the original inline functions or their real callers are recovered. */
+#include "Game/GadgetParamCursor.h"
 #include "Game/TNumEdit.h"
 #include "Game/CharaColliBaseCharInfo.h"
 #include "Game/BAGunShip.h"
@@ -20,7 +21,6 @@
 #include "Game/UnkFrameSearch_80169E8C.h"
 #include "Game/SwitchManager.h"
 #include "Game/fn_80169BB0.h"
-#include "Game/UnkParamCursor_800CBC20.h"
 #include "Game/UnkParams_80051D10.h"
 #include "Game/ResourceManager.h"
 #include "Game/AudioManager.h"
@@ -458,7 +458,7 @@ void BAGunShip::BAGunShip::Create(SetAdapter *owner) {
 static const char *s_attackLabels[2] = {"attack OFF", "attack ON"};
 
 /* The label callback of the parameter "attack" (behaviour inferred). */
-static const char *fn_802FE218(UnkParamCursor_800CBC20 *cursor) {
+static const char *fn_802FE218(GadgetParamCursor *cursor) {
     if (cursor->m_index == 3) {
         if (cursor->m_value == 0) {
             return s_attackLabels[0];
@@ -471,16 +471,16 @@ static const char *fn_802FE218(UnkParamCursor_800CBC20 *cursor) {
 }
 
 static GadgetParamInfo s_paramInfo[] = {
-    {4, "radius", 0, 0, 0, 0.0f, 0.0f, 65536.0f, fn_800CBC20, 0},
-    {4, "height", 0, 0, 0, 0.0f, 0.0f, 65536.0f, fn_800CBC20, 0},
-    {4, "second", 0, 0, 0, 0.0f, 0.0f, 65536.0f, fn_800CBC20, 0},
-    {1, "attack", 0, 0, 1, 0.0f, 0.0f, 0.0f, fn_802FE218, 0},
-    {4, "N/A", 0, 0, 0, 0.0f, 0.0f, 65536.0f, fn_800CBC20, 0},
-    {1, "ComId", 0xFFFFFFFF, 0xFFFFFFFF, 0xFF, 0.0f, 0.0f, 0.0f, fn_800CBC20, 0},
-    {1, "num", 0, 0, 0x10000, 0.0f, 0.0f, 0.0f, fn_800CBC20, 0},
-    {4, "delay", 0, 0, 0, 0.0f, 0.0f, 65536.0f, fn_800CBC20, 0},
-    {4, "interval", 0, 0, 0, 0.0f, 0.0f, 65536.0f, fn_800CBC20, 0},
-    {0},
+    {PARAM_SINGLE, "radius", 0, 0, 0, 0.0f, 0.0f, 65536.0f, GetParamName, 0},
+    {PARAM_SINGLE, "height", 0, 0, 0, 0.0f, 0.0f, 65536.0f, GetParamName, 0},
+    {PARAM_SINGLE, "second", 0, 0, 0, 0.0f, 0.0f, 65536.0f, GetParamName, 0},
+    {PARAM_SINT32, "attack", 0, 0, 1, 0.0f, 0.0f, 0.0f, fn_802FE218, 0},
+    {PARAM_SINGLE, "N/A", 0, 0, 0, 0.0f, 0.0f, 65536.0f, GetParamName, 0},
+    {PARAM_SINT32, "ComId", -1, -1, 255, 0.0f, 0.0f, 0.0f, GetParamName, 0},
+    {PARAM_SINT32, "num", 0, 0, 65536, 0.0f, 0.0f, 0.0f, GetParamName, 0},
+    {PARAM_SINGLE, "delay", 0, 0, 0, 0.0f, 0.0f, 65536.0f, GetParamName, 0},
+    {PARAM_SINGLE, "interval", 0, 0, 0, 0.0f, 0.0f, 65536.0f, GetParamName, 0},
+    {PARAM_END},
 };
 
 GadgetTypeInfo lbl_8055AA18 = {

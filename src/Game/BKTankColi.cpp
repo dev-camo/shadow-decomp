@@ -5,6 +5,7 @@
  * unit's .data, .sdata and .rodata, so TNumEdit.h is included before CharaColliBaseCharInfo.h.
  * Matching workaround: the headers' stand-in inline functions (see TNumEdit.h) emit that RTTI
  * data; revisit when the original inline functions or their real callers are recovered. */
+#include "Game/GadgetParamCursor.h"
 #include "Game/TNumEdit.h"
 #include "Game/CharaColliBaseCharInfo.h"
 #include "Game/CharInfo.h"
@@ -14,7 +15,6 @@
 #include "Game/GadgetCommand.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/PlayerCommands.h"
-#include "Game/UnkParamCursor_800CBC20.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/TaskManager.h"
 #include "boost/bind.hpp"
@@ -31,7 +31,7 @@ static const char *s_valueLabels[3] = {"Not in Use", "speed", "rate(0.0 - 1.0)"}
  * follow the value of the last "type" label request (behaviour inferred). The fifth is "route"
  * for the type 3 and otherwise "sec" when its value is above 0 and "no timer" when it is not; the
  * sixth is "speed" for the type 2, "rate(0.0 - 1.0)" for the type 3 and otherwise "Not in Use". */
-static const char *fn_803212B4(UnkParamCursor_800CBC20 *cursor) {
+static const char *fn_803212B4(GadgetParamCursor *cursor) {
     static s32 s_type = 0;
 
     if (cursor->m_index == 3) {
@@ -144,13 +144,13 @@ void Create(SetAdapter *owner) {
 } // namespace BKTankColi
 
 static GadgetParamInfo s_paramInfo[] = {
-    {4, "X", 0, 0, 0, 40.0f, 1.0f, 10000.0f, fn_800CBC20, 0},
-    {4, "Y", 0, 0, 0, 40.0f, 1.0f, 10000.0f, fn_800CBC20, 0},
-    {4, "Z", 0, 0, 0, 40.0f, 1.0f, 10000.0f, fn_800CBC20, 0},
-    {1, "type", 0, 0, 3, 0.0f, 0.0f, 0.0f, fn_803212B4, 0},
-    {4, "sec", 0, 0, 0, 1.0f, 0.0f, 10000.0f, fn_803212B4, 0},
-    {4, "Not in Use", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, fn_803212B4, 0},
-    {0},
+    {PARAM_SINGLE, "X", 0, 0, 0, 40.0f, 1.0f, 10000.0f, GetParamName, 0},
+    {PARAM_SINGLE, "Y", 0, 0, 0, 40.0f, 1.0f, 10000.0f, GetParamName, 0},
+    {PARAM_SINGLE, "Z", 0, 0, 0, 40.0f, 1.0f, 10000.0f, GetParamName, 0},
+    {PARAM_SINT32, "type", 0, 0, 3, 0.0f, 0.0f, 0.0f, fn_803212B4, 0},
+    {PARAM_SINGLE, "sec", 0, 0, 0, 1.0f, 0.0f, 10000.0f, fn_803212B4, 0},
+    {PARAM_SINGLE, "Not in Use", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, fn_803212B4, 0},
+    {PARAM_END},
 };
 
 GadgetTypeInfo g_bkTankColiGadgetTypeInfo = {

@@ -134,11 +134,11 @@ void GravityChangeCollision::CopyFromOwner(SetAdapter *owner) {
 }
 
 static GadgetParamInfo s_paramInfo[] = {
-    {4, "SIZE X m", 0, 0, 0, 10.0f, 0.0f, 65536.0f, fn_800CBC20, 0},
-    {4, "SIZE Y m", 0, 0, 0, 10.0f, 0.0f, 65536.0f, fn_800CBC20, 0},
-    {4, "SIZE Z m", 0, 0, 0, 10.0f, 0.0f, 65536.0f, fn_800CBC20, 0},
-    {1, "GRAVITY", 0, 0, 5, 0.0f, 0.0f, 0.0f, fn_800CBC20, 0},
-    {0},
+    {PARAM_SINGLE, "SIZE X m", 0, 0, 0, 10.0f, 0.0f, 65536.0f, GetParamName, 0},
+    {PARAM_SINGLE, "SIZE Y m", 0, 0, 0, 10.0f, 0.0f, 65536.0f, GetParamName, 0},
+    {PARAM_SINGLE, "SIZE Z m", 0, 0, 0, 10.0f, 0.0f, 65536.0f, GetParamName, 0},
+    {PARAM_SINT32, "GRAVITY", 0, 0, 5, 0.0f, 0.0f, 0.0f, GetParamName, 0},
+    {PARAM_END},
 };
 
 GadgetTypeInfo lbl_80548A30 = {

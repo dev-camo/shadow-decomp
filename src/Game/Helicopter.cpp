@@ -12,6 +12,7 @@
  * file uses TNumEdit or CharaColliBaseCharInfo. TNumEdit.h comes first, in the order their names
  * appear in the unit's .rodata (alphabetical order would reverse them). Revisit when the original
  * inline functions or their real callers are recovered. */
+#include "Game/GadgetParamCursor.h"
 #include "Game/TNumEdit.h"
 #include "Game/CharaColliBaseCharInfo.h"
 #include "Game/GadgetCollision.h"
@@ -25,7 +26,6 @@
 #include "Game/PlayerCommands.h"
 #include "Game/UnkEffectParams_8015F0B8.h"
 #include "Game/UnkManager_80009548.h"
-#include "Game/UnkParamCursor_800CBC20.h"
 #include "Game/ResourceManager.h"
 #include "Game/AudioManager.h"
 #include "Game/NearZero.h"
@@ -504,7 +504,7 @@ static const char *s_pauseSecLabels[2] = {"PauseSec", "Not Used"};
 
 /* The label callback of the descriptor's entries: the labels of the parameters after "MoveType"
  * follow the value of the last "MoveType" label request (behaviour inferred). */
-static const char *fn_802F72A4(UnkParamCursor_800CBC20 *cursor) {
+static const char *fn_802F72A4(GadgetParamCursor *cursor) {
     static s32 s_moveType = 0;
 
     if (cursor->m_index == 0) {
@@ -526,13 +526,13 @@ static const char *fn_802F72A4(UnkParamCursor_800CBC20 *cursor) {
 }
 
 static GadgetParamInfo s_paramInfo[] = {
-    {2, "MoveType", 0, 0, 1, 0.0f, 0.0f, 0.0f, fn_802F72A4, 0},
-    {4, "MoveParam0", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, fn_802F72A4, 0},
-    {4, "MoveParam1", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, fn_802F72A4, 0},
-    {4, "MoveParam2", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, fn_802F72A4, 0},
-    {4, "MoveSec", 0, 0, 0, 0.0f, 0.0f, 65536.0f, fn_802F72A4, 0},
-    {4, "PauseSec", 0, 0, 0, 0.0f, 0.0f, 65536.0f, fn_802F72A4, 0},
-    {0},
+    {PARAM_UINT32, "MoveType", 0, 0, 1, 0.0f, 0.0f, 0.0f, fn_802F72A4, 0},
+    {PARAM_SINGLE, "MoveParam0", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, fn_802F72A4, 0},
+    {PARAM_SINGLE, "MoveParam1", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, fn_802F72A4, 0},
+    {PARAM_SINGLE, "MoveParam2", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, fn_802F72A4, 0},
+    {PARAM_SINGLE, "MoveSec", 0, 0, 0, 0.0f, 0.0f, 65536.0f, fn_802F72A4, 0},
+    {PARAM_SINGLE, "PauseSec", 0, 0, 0, 0.0f, 0.0f, 65536.0f, fn_802F72A4, 0},
+    {PARAM_END},
 };
 
 GadgetTypeInfo lbl_8055A508 = {

@@ -56,9 +56,9 @@ void MissionClearCollision::Create(SetAdapter *owner) {
 }
 
 static GadgetParamInfo s_paramInfo[] = {
-    {2, "0:DK 1:NM 2:HR", 0, 0, 2, 0.0f, 0.0f, 0.0f, fn_800CBC20, 0},
-    {4, "COLLI_RADIUS point", 0, 0, 0, 50.0f, 0.0f, 65536.0f, fn_800CBC20, 0},
-    {0},
+    {PARAM_UINT32, "0:DK 1:NM 2:HR", 0, 0, 2, 0.0f, 0.0f, 0.0f, GetParamName, 0},
+    {PARAM_SINGLE, "COLLI_RADIUS point", 0, 0, 0, 50.0f, 0.0f, 65536.0f, GetParamName, 0},
+    {PARAM_END},
 };
 
 GadgetTypeInfo lbl_805470EC = {

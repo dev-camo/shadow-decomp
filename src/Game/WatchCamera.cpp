@@ -524,22 +524,22 @@ void WatchCamera::SetWatchCamera::Create(SetAdapter *owner) {
 }
 
 static GadgetParamInfo s_paramInfo[] = {
-    {4, "posX", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, fn_800CBC20, 0},
-    {4, "posY", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, fn_800CBC20, 0},
-    {4, "posZ", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, fn_800CBC20, 0},
-    {4, "angX", 0, 0, 0, 0.0f, 0.0f, 360.0f, fn_800CBC20, 0},
-    {4, "angY", 0, 0, 0, 0.0f, 0.0f, 360.0f, fn_800CBC20, 0},
-    {4, "angZ", 0, 0, 0, 0.0f, 0.0f, 360.0f, fn_800CBC20, 0},
-    {4, "width", 0, 0, 0, 10.0f, 0.0f, 65536.0f, fn_800CBC20, 0},
-    {4, "height", 0, 0, 0, 10.0f, 0.0f, 65536.0f, fn_800CBC20, 0},
-    {4, "depth", 0, 0, 0, 10.0f, 0.0f, 65536.0f, fn_800CBC20, 0},
-    {4, "lookPosX", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, fn_800CBC20, 0},
-    {4, "lookPosY", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, fn_800CBC20, 0},
-    {4, "lookPosZ", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, fn_800CBC20, 0},
-    {4, "lookAngX", 0, 0, 0, 0.0f, 0.0f, 360.0f, fn_800CBC20, 0},
-    {4, "lookAngY", 0, 0, 0, 0.0f, 0.0f, 360.0f, fn_800CBC20, 0},
-    {4, "lookAngZ", 0, 0, 0, 0.0f, 0.0f, 360.0f, fn_800CBC20, 0},
-    {0},
+    {PARAM_SINGLE, "posX", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, GetParamName, 0},
+    {PARAM_SINGLE, "posY", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, GetParamName, 0},
+    {PARAM_SINGLE, "posZ", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, GetParamName, 0},
+    {PARAM_SINGLE, "angX", 0, 0, 0, 0.0f, 0.0f, 360.0f, GetParamName, 0},
+    {PARAM_SINGLE, "angY", 0, 0, 0, 0.0f, 0.0f, 360.0f, GetParamName, 0},
+    {PARAM_SINGLE, "angZ", 0, 0, 0, 0.0f, 0.0f, 360.0f, GetParamName, 0},
+    {PARAM_SINGLE, "width", 0, 0, 0, 10.0f, 0.0f, 65536.0f, GetParamName, 0},
+    {PARAM_SINGLE, "height", 0, 0, 0, 10.0f, 0.0f, 65536.0f, GetParamName, 0},
+    {PARAM_SINGLE, "depth", 0, 0, 0, 10.0f, 0.0f, 65536.0f, GetParamName, 0},
+    {PARAM_SINGLE, "lookPosX", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, GetParamName, 0},
+    {PARAM_SINGLE, "lookPosY", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, GetParamName, 0},
+    {PARAM_SINGLE, "lookPosZ", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, GetParamName, 0},
+    {PARAM_SINGLE, "lookAngX", 0, 0, 0, 0.0f, 0.0f, 360.0f, GetParamName, 0},
+    {PARAM_SINGLE, "lookAngY", 0, 0, 0, 0.0f, 0.0f, 360.0f, GetParamName, 0},
+    {PARAM_SINGLE, "lookAngZ", 0, 0, 0, 0.0f, 0.0f, 360.0f, GetParamName, 0},
+    {PARAM_END},
 };
 
 GadgetTypeInfo lbl_8054C5A8 = {

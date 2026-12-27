@@ -213,10 +213,10 @@ void ElecFootingRotate::CreateObjs() {
 }
 
 static GadgetParamInfo s_paramInfo[] = {
-    {2, "OBJ_NUM", 4, 1, 0x20, 0.0f, 0.0f, 0.0f, fn_800CBC20, 0},
-    {4, "RADIUS m", 0, 0, 0, 20.0f, 1.0f, 65536.0f, fn_800CBC20, 0},
-    {4, "CIRCLE_SPD deg/sec", 0, 0, 0, 0.0f, -1080.0f, 1080.0f, fn_800CBC20, 0},
-    {0},
+    {PARAM_UINT32, "OBJ_NUM", 4, 1, 32, 0.0f, 0.0f, 0.0f, GetParamName, 0},
+    {PARAM_SINGLE, "RADIUS m", 0, 0, 0, 20.0f, 1.0f, 65536.0f, GetParamName, 0},
+    {PARAM_SINGLE, "CIRCLE_SPD deg/sec", 0, 0, 0, 0.0f, -1080.0f, 1080.0f, GetParamName, 0},
+    {PARAM_END},
 };
 
 GadgetTypeInfo g_elecFootingRotateGadgetTypeInfo = {

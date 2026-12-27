@@ -8,6 +8,7 @@
  * unit's .data, .sdata and .rodata, so TNumEdit.h is included before CharaColliBaseCharInfo.h.
  * Matching workaround: the headers' stand-in inline functions (see TNumEdit.h) emit that RTTI
  * data; revisit when the original inline functions or their real callers are recovered. */
+#include "Game/GadgetParamCursor.h"
 #include "Game/TNumEdit.h"
 #include "Game/CharaColliBaseCharInfo.h"
 #include "Game/ElecPanel.h"
@@ -25,7 +26,6 @@
 #include "Game/PlayerManager.h"
 #include "Game/SwitchManager.h"
 #include "Game/MaterialState.h"
-#include "Game/UnkParamCursor_800CBC20.h"
 #include "Game/AudioManager.h"
 #include "Game/TaskManager.h"
 #include "Game/UnkWorld_80021B08.h"
@@ -377,7 +377,7 @@ static const char *s_typeLabels[2] = {"Type : switch", "Type : move"};
 
 /* The descriptor's label callback: names the values of the colour (entry 0) and type (entry 1)
  * parameters. */
-static const char *GetParamLabel(UnkParamCursor_800CBC20 *cursor) {
+static const char *GetParamLabel(GadgetParamCursor *cursor) {
     if (cursor->m_index == 0) {
         return s_colourLabels[cursor->m_value];
     } else if (cursor->m_index == 1) {
@@ -387,13 +387,13 @@ static const char *GetParamLabel(UnkParamCursor_800CBC20 *cursor) {
 }
 
 static GadgetParamInfo s_paramInfo[] = {
-    {1, "Color", 0, 0, 3, 0.0f, 0.0f, 0.0f, GetParamLabel, 0},
-    {1, "Type", 0, 0, 1, 0.0f, 0.0f, 0.0f, GetParamLabel, 0},
-    {4, "Accell", 0, 0, 0, 0.0f, 0.0f, 65536.0f, fn_800CBC20, 0},
-    {4, "MoveVectorX", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, fn_800CBC20, 0},
-    {4, "MoveVectorY", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, fn_800CBC20, 0},
-    {4, "MoveVectorZ", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, fn_800CBC20, 0},
-    {0},
+    {PARAM_SINT32, "Color", 0, 0, 3, 0.0f, 0.0f, 0.0f, GetParamLabel, 0},
+    {PARAM_SINT32, "Type", 0, 0, 1, 0.0f, 0.0f, 0.0f, GetParamLabel, 0},
+    {PARAM_SINGLE, "Accell", 0, 0, 0, 0.0f, 0.0f, 65536.0f, GetParamName, 0},
+    {PARAM_SINGLE, "MoveVectorX", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, GetParamName, 0},
+    {PARAM_SINGLE, "MoveVectorY", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, GetParamName, 0},
+    {PARAM_SINGLE, "MoveVectorZ", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, GetParamName, 0},
+    {PARAM_END},
 };
 
 GadgetTypeInfo g_elecPanelGadgetTypeInfo = {

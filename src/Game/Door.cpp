@@ -12,11 +12,11 @@
 #include "Game/CharInfo.h"
 #include "Game/FrameRotationAxes.h"
 #include "Game/GadgetCallback.h"
+#include "Game/GadgetParamCursor.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/PlayerCommands.h"
 #include "Game/GadgetCharCollision.h"
 #include "Game/SwitchManager.h"
-#include "Game/UnkParamCursor_800CBC20.h"
 #include "Game/ResourceManager.h"
 #include "Game/GadgetData.h"
 #include "Game/AudioManager.h"
@@ -375,7 +375,7 @@ void Door::SetDoor::Create(SetAdapter *owner) {
 static const char *s_typeLabels[2] = {"type : normal", "type : key"};
 
 /* The label callback of the descriptor's first parameter (behaviour inferred). */
-static const char *fn_80143F54(UnkParamCursor_800CBC20 *cursor) {
+static const char *fn_80143F54(GadgetParamCursor *cursor) {
     if (cursor->m_index == 0) {
         return s_typeLabels[cursor->m_value];
     }
@@ -384,15 +384,15 @@ static const char *fn_80143F54(UnkParamCursor_800CBC20 *cursor) {
 }
 
 static GadgetParamInfo s_paramInfo[] = {
-    {1, "type", 0, 0, 1, 0.0f, 0.0f, 0.0f, fn_80143F54, 0},
-    {1, "model", 0, 0, 0x100, 0.0f, 0.0f, 0.0f, fn_800CBC20, 0},
-    {4, "width", 0, 0, 0, 100.0f, 1.0f, 10000.0f, fn_800CBC20, 0},
-    {4, "height", 0, 0, 0, 100.0f, 1.0f, 10000.0f, fn_800CBC20, 0},
-    {4, "depth", 0, 0, 0, 100.0f, 1.0f, 10000.0f, fn_800CBC20, 0},
-    {4, "X", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, fn_800CBC20, 0},
-    {4, "Y", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, fn_800CBC20, 0},
-    {4, "Z", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, fn_800CBC20, 0},
-    {0},
+    {PARAM_SINT32, "type", 0, 0, 1, 0.0f, 0.0f, 0.0f, fn_80143F54, 0},
+    {PARAM_SINT32, "model", 0, 0, 256, 0.0f, 0.0f, 0.0f, GetParamName, 0},
+    {PARAM_SINGLE, "width", 0, 0, 0, 100.0f, 1.0f, 10000.0f, GetParamName, 0},
+    {PARAM_SINGLE, "height", 0, 0, 0, 100.0f, 1.0f, 10000.0f, GetParamName, 0},
+    {PARAM_SINGLE, "depth", 0, 0, 0, 100.0f, 1.0f, 10000.0f, GetParamName, 0},
+    {PARAM_SINGLE, "X", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, GetParamName, 0},
+    {PARAM_SINGLE, "Y", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, GetParamName, 0},
+    {PARAM_SINGLE, "Z", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, GetParamName, 0},
+    {PARAM_END},
 };
 
 GadgetTypeInfo lbl_805299D4 = {

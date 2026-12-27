@@ -8,6 +8,7 @@
  * unit's .data, .sdata and .rodata, so TNumEdit.h is included before CharaColliBaseCharInfo.h.
  * Matching workaround: the headers' stand-in inline functions (see TNumEdit.h) emit that RTTI
  * data; revisit when the original inline functions or their real callers are recovered. */
+#include "Game/GadgetParamCursor.h"
 #include "Game/TNumEdit.h"
 #include "Game/CharaColliBaseCharInfo.h"
 #include "Game/GadgetCollision.h"
@@ -17,7 +18,6 @@
 #include "Game/GadgetTypeInfo.h"
 #include "Game/UnkManager_80074470.h"
 #include "Game/SwitchManager.h"
-#include "Game/UnkParamCursor_800CBC20.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/TaskManager.h"
@@ -271,7 +271,7 @@ static const char *s_appearLabels[3] = {"Disappear", "Appear", "No Use"};
 /* The label callback of the descriptor's "kind", "form", "X", "Y", "Z" and "appear" entries: the
  * labels of "X", "Y" and "Z" follow the form last shown (behaviour inferred). The kind last shown
  * is stored but not read. */
-static const char *fn_8011CB54(UnkParamCursor_800CBC20 *cursor) {
+static const char *fn_8011CB54(GadgetParamCursor *cursor) {
     static s32 s_kind = 0;
     static s32 s_form = 0;
 
@@ -295,14 +295,14 @@ static const char *fn_8011CB54(UnkParamCursor_800CBC20 *cursor) {
 }
 
 static GadgetParamInfo s_paramInfo[] = {
-    {1, "kind", 0, 0, 12, 0.0f, 0.0f, 0.0f, fn_8011CB54, 0},
-    {1, "form", 0, 0, 2, 0.0f, 0.0f, 0.0f, fn_8011CB54, 0},
-    {4, "X", 0, 0, 0, 10.0f, 0.1f, 65536.0f, fn_8011CB54, 0},
-    {4, "Y", 0, 0, 0, 10.0f, 0.1f, 65536.0f, fn_8011CB54, 0},
-    {4, "Z", 0, 0, 0, 10.0f, 0.1f, 65536.0f, fn_8011CB54, 0},
-    {1, "Id", 0, 0, 0xFF, 0.0f, 0.0f, 0.0f, fn_800CBC20, 0},
-    {1, "appear", 0, 0, 2, 0.0f, 0.0f, 0.0f, fn_8011CB54, 0},
-    {0},
+    {PARAM_SINT32, "kind", 0, 0, 12, 0.0f, 0.0f, 0.0f, fn_8011CB54, 0},
+    {PARAM_SINT32, "form", 0, 0, 2, 0.0f, 0.0f, 0.0f, fn_8011CB54, 0},
+    {PARAM_SINGLE, "X", 0, 0, 0, 10.0f, 0.1f, 65536.0f, fn_8011CB54, 0},
+    {PARAM_SINGLE, "Y", 0, 0, 0, 10.0f, 0.1f, 65536.0f, fn_8011CB54, 0},
+    {PARAM_SINGLE, "Z", 0, 0, 0, 10.0f, 0.1f, 65536.0f, fn_8011CB54, 0},
+    {PARAM_SINT32, "Id", 0, 0, 255, 0.0f, 0.0f, 0.0f, GetParamName, 0},
+    {PARAM_SINT32, "appear", 0, 0, 2, 0.0f, 0.0f, 0.0f, fn_8011CB54, 0},
+    {PARAM_END},
 };
 
 GadgetTypeInfo lbl_80527440 = {

@@ -11,6 +11,7 @@
 #include "Game/GadgetCallback.h"
 #include "Game/GadgetCharInfo.h"
 #include "Game/GadgetModelInfo.h"
+#include "Game/GadgetParamCursor.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/PlayerCommands.h"
 #include "Game/SharedConstants.h"
@@ -19,7 +20,6 @@
 #include "Game/SwitchManager.h"
 #include "Game/UnkObject_801695B8.h"
 #include "Game/fn_80169BB0.h"
-#include "Game/UnkParamCursor_800CBC20.h"
 #include "Game/ResourceManager.h"
 #include "Game/GadgetData.h"
 #include "Game/AudioManager.h"
@@ -312,7 +312,7 @@ void CircusBall::CircusBall::Create(SetAdapter *owner) {
 static const char *s_typeLabels[2] = {"type : normal", "type : key"};
 
 /* The label callback of the descriptor's first parameter (behaviour inferred). */
-static const char *fn_8012F674(UnkParamCursor_800CBC20 *cursor) {
+static const char *fn_8012F674(GadgetParamCursor *cursor) {
     if (cursor->m_index == 0) {
         return s_typeLabels[cursor->m_value];
     }
@@ -321,11 +321,11 @@ static const char *fn_8012F674(UnkParamCursor_800CBC20 *cursor) {
 }
 
 static GadgetParamInfo s_paramInfo[] = {
-    {1, "type", 0, 0, 1, 0.0f, 0.0f, 0.0f, fn_8012F674, 0},
-    {4, "level", 0, 0, 0, 0.0f, 0.0f, 15.0f, fn_800CBC20, 0},
-    {4, "nocontrol time (sec)", 0, 0, 0, 0.0f, 0.0f, 3600.0f, fn_800CBC20, 0},
-    {4, "angle", 0, 0, 0, 0.0f, 0.0f, 360.0f, fn_800CBC20, 0},
-    {0},
+    {PARAM_SINT32, "type", 0, 0, 1, 0.0f, 0.0f, 0.0f, fn_8012F674, 0},
+    {PARAM_SINGLE, "level", 0, 0, 0, 0.0f, 0.0f, 15.0f, GetParamName, 0},
+    {PARAM_SINGLE, "nocontrol time (sec)", 0, 0, 0, 0.0f, 0.0f, 3600.0f, GetParamName, 0},
+    {PARAM_SINGLE, "angle", 0, 0, 0, 0.0f, 0.0f, 360.0f, GetParamName, 0},
+    {PARAM_END},
 };
 
 GadgetTypeInfo lbl_80528744 = {

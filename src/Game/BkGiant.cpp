@@ -8,6 +8,7 @@
 #include "Game/EnemyCharInfo.h"
 #include "Game/EnemyWeapon.h"
 #include "Game/Gadget.h"
+#include "Game/GadgetParamCursor.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/ResourceOneFile.h"
 #include "Game/SharedConstants.h"
@@ -15,7 +16,6 @@
 #include "Game/Random.h"
 #include "Game/UnkEnemyParaData_8017B8E4.h"
 #include "Game/UnkManager_80009548.h"
-#include "Game/UnkParamCursor_800CBC20.h"
 #include "Game/ResourceManager.h"
 #include "Game/fn_80169BB0.h"
 #include "Game/fn_801A35AC.h"
@@ -29,7 +29,7 @@ using SonicteamUSA::System::CharaColli::CharaColliAttack;
 
 namespace BkGiant {
 
-const char *GetBkGiantParamLabel(UnkParamCursor_800CBC20 *cursor);
+const char *GetBkGiantParamLabel(GadgetParamCursor *cursor);
 
 /* Parameter groups passed to EnemyParamCommon's slot 0x40 (names inferred; layout from its
  * readers). */
@@ -97,19 +97,19 @@ static const char *s_appearTypeLabels[2] = {
 };
 
 static GadgetParamInfo s_paramInfo[] = {
-    {4, "MoveRange", 0, 0, 0, 200.0f, 0.0f, 65536.0f, fn_800CBC20, 0},
-    {4, "SearchRange", 0, 0, 0, 0.0f, 0.0f, 65536.0f, fn_800CBC20, 0},
-    {4, "SearchAngle", 0, 0, 0, 0.0f, -360.0f, 360.0f, fn_800CBC20, 0},
-    {4, "SearchWidth", 0, 0, 0, 100.0f, 0.0f, 65536.0f, fn_800CBC20, 0},
-    {4, "SearchHeight", 0, 0, 0, 100.0f, 0.0f, 65536.0f, fn_800CBC20, 0},
-    {4, "SearchHeightOffset", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, fn_800CBC20, 0},
-    {4, "MoveSpeedRatio", 0, 0, 0, 1.0f, 0.0f, 65536.0f, fn_800CBC20, 0},
-    {1, "AppearType", 0, 0, 1, 0.0f, 0.0f, 0.0f, GetBkGiantParamLabel, 0},
-    {1, "WeaponType", 0, 0, 2, 0.0f, 0.0f, 0.0f, GetBkGiantParamLabel, 0},
-    {4, "OffsetPos_Y", 0, 0, 0, 0.0f, 0.0f, 65536.0f, GetBkGiantParamLabel, 0},
+    {PARAM_SINGLE, "MoveRange", 0, 0, 0, 200.0f, 0.0f, 65536.0f, GetParamName, 0},
+    {PARAM_SINGLE, "SearchRange", 0, 0, 0, 0.0f, 0.0f, 65536.0f, GetParamName, 0},
+    {PARAM_SINGLE, "SearchAngle", 0, 0, 0, 0.0f, -360.0f, 360.0f, GetParamName, 0},
+    {PARAM_SINGLE, "SearchWidth", 0, 0, 0, 100.0f, 0.0f, 65536.0f, GetParamName, 0},
+    {PARAM_SINGLE, "SearchHeight", 0, 0, 0, 100.0f, 0.0f, 65536.0f, GetParamName, 0},
+    {PARAM_SINGLE, "SearchHeightOffset", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, GetParamName, 0},
+    {PARAM_SINGLE, "MoveSpeedRatio", 0, 0, 0, 1.0f, 0.0f, 65536.0f, GetParamName, 0},
+    {PARAM_SINT32, "AppearType", 0, 0, 1, 0.0f, 0.0f, 0.0f, GetBkGiantParamLabel, 0},
+    {PARAM_SINT32, "WeaponType", 0, 0, 2, 0.0f, 0.0f, 0.0f, GetBkGiantParamLabel, 0},
+    {PARAM_SINGLE, "OffsetPos_Y", 0, 0, 0, 0.0f, 0.0f, 65536.0f, GetBkGiantParamLabel, 0},
     // The original spells this entry's name "Gurad"; its label callback shows it for 1.
-    {1, "Gurad : ON", 1, 0, 1, 0.0f, 0.0f, 0.0f, GetBkGiantParamLabel, 0},
-    {0, 0, 0, 0, 0, 0.0f, 0.0f, 0.0f, 0, 0},
+    {PARAM_SINT32, "Gurad : ON", 1, 0, 1, 0.0f, 0.0f, 0.0f, GetBkGiantParamLabel, 0},
+    {PARAM_END},
 };
 
 /* Descriptor for the "BK_GIANT" gadget type (name inferred). */
@@ -361,7 +361,7 @@ BkGiantTask::~BkGiantTask() {}
 /* Label callback of the AppearType, WeaponType, OffsetPos_Y and guard entries: the labels of the
  * two types (recording the appear type), the entry's own name for OffsetPos_Y with APPEAR_DROP,
  * and "Guard : OFF" or the entry's own name for the guard (name inferred). */
-const char *GetBkGiantParamLabel(UnkParamCursor_800CBC20 *cursor) {
+const char *GetBkGiantParamLabel(GadgetParamCursor *cursor) {
     static int s_appearType = 0;
     switch (cursor->m_index) {
     case 7:

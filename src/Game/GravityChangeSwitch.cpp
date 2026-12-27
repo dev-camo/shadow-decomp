@@ -173,8 +173,8 @@ void GravityChangeSwitch::OnCollision(ColliDetectArgs &args) {
 }
 
 static GadgetParamInfo lbl_805488B4[] = {
-    {1, "GRAVITY", 0, 0, 5, 0.0f, 0.0f, 0.0f, fn_800CBC20, 0},
-    {0},
+    {PARAM_SINT32, "GRAVITY", 0, 0, 5, 0.0f, 0.0f, 0.0f, GetParamName, 0},
+    {PARAM_END},
 };
 
 GadgetTypeInfo g_gravityChangeSwitchGadgetTypeInfo = {

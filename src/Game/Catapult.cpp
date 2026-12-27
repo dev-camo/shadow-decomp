@@ -276,13 +276,13 @@ void Catapult::Catapult::Create(SetAdapter *owner) {
 }
 
 static GadgetParamInfo s_paramInfo[] = {
-    {1, "model", 0, 0, 1, 0.0f, 0.0f, 0.0f, fn_800CBC20, 0},
-    {4, "level", 0, 0, 0, 0.0f, 0.0f, 15.0f, fn_800CBC20, 0},
-    {4, "nocontrol time (sec)", 0, 0, 0, 0.0f, 0.0f, 3600.0f, fn_800CBC20, 0},
-    {4, "X", 0, 0, 0, 0.0f, 0.0f, 360.0f, fn_800CBC20, 0},
-    {4, "Y", 0, 0, 0, 0.0f, 0.0f, 360.0f, fn_800CBC20, 0},
-    {4, "Z", 0, 0, 0, 0.0f, 0.0f, 360.0f, fn_800CBC20, 0},
-    {0},
+    {PARAM_SINT32, "model", 0, 0, 1, 0.0f, 0.0f, 0.0f, GetParamName, 0},
+    {PARAM_SINGLE, "level", 0, 0, 0, 0.0f, 0.0f, 15.0f, GetParamName, 0},
+    {PARAM_SINGLE, "nocontrol time (sec)", 0, 0, 0, 0.0f, 0.0f, 3600.0f, GetParamName, 0},
+    {PARAM_SINGLE, "X", 0, 0, 0, 0.0f, 0.0f, 360.0f, GetParamName, 0},
+    {PARAM_SINGLE, "Y", 0, 0, 0, 0.0f, 0.0f, 360.0f, GetParamName, 0},
+    {PARAM_SINGLE, "Z", 0, 0, 0, 0.0f, 0.0f, 360.0f, GetParamName, 0},
+    {PARAM_END},
 };
 
 GadgetTypeInfo lbl_80529744 = {

@@ -6,8 +6,8 @@
 #include "Game/CharInfo.h"
 #include "Game/DebugDisp.h"
 #include "Game/GadgetAccelerate.h"
+#include "Game/GadgetParamCursor.h"
 #include "Game/GadgetTypeInfo.h"
-#include "Game/UnkParamCursor_800CBC20.h"
 #include "Game/AudioManager.h"
 #include "Game/ResourceRequest.h"
 #include "Game/fn_8040_vector_types.h"
@@ -214,7 +214,7 @@ static const char *s_collisionFlagLabels[2] = {"CollisionFlag< FALSE >", "Collis
 
 /* The label callback of the descriptor's "BlockType" and "CollisionFlag" entries (behaviour
  * inferred). */
-static const char *fn_801585DC(UnkParamCursor_800CBC20 *cursor) {
+static const char *fn_801585DC(GadgetParamCursor *cursor) {
     switch (cursor->m_index) {
     case 0:
         return s_blockTypeLabels[cursor->m_value];
@@ -226,14 +226,14 @@ static const char *fn_801585DC(UnkParamCursor_800CBC20 *cursor) {
 }
 
 static GadgetParamInfo s_paramInfo[] = {
-    {1, "BlockType", 0, 0, 9, 0.0f, 0.0f, 0.0f, fn_801585DC, 0},
-    {4, "Scale X", 0, 0, 0, 1.0f, 0.0f, 65536.0f, fn_800CBC20, 0},
-    {4, "Scale Y", 0, 0, 0, 1.0f, 0.0f, 65536.0f, fn_800CBC20, 0},
-    {4, "Scale Z", 0, 0, 0, 1.0f, 0.0f, 65536.0f, fn_800CBC20, 0},
-    {4, "SearchRange", 0, 0, 0, 0.0f, 0.0f, 65536.0f, fn_800CBC20, 0},
-    {4, "Initial Y", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, fn_800CBC20, 0},
-    {1, "CollisionFlag", 0, 0, 1, 0.0f, 0.0f, 0.0f, fn_801585DC, 0},
-    {0},
+    {PARAM_SINT32, "BlockType", 0, 0, 9, 0.0f, 0.0f, 0.0f, fn_801585DC, 0},
+    {PARAM_SINGLE, "Scale X", 0, 0, 0, 1.0f, 0.0f, 65536.0f, GetParamName, 0},
+    {PARAM_SINGLE, "Scale Y", 0, 0, 0, 1.0f, 0.0f, 65536.0f, GetParamName, 0},
+    {PARAM_SINGLE, "Scale Z", 0, 0, 0, 1.0f, 0.0f, 65536.0f, GetParamName, 0},
+    {PARAM_SINGLE, "SearchRange", 0, 0, 0, 0.0f, 0.0f, 65536.0f, GetParamName, 0},
+    {PARAM_SINGLE, "Initial Y", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, GetParamName, 0},
+    {PARAM_SINT32, "CollisionFlag", 0, 0, 1, 0.0f, 0.0f, 0.0f, fn_801585DC, 0},
+    {PARAM_END},
 };
 
 GadgetTypeInfo lbl_8052ACC0 = {

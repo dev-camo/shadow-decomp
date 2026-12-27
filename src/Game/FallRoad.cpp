@@ -170,8 +170,8 @@ void FallRoad::Create(SetAdapter *owner) {
 }
 
 static GadgetParamInfo lbl_8055CF38[] = {
-    {4, "Height", 0, 0, 0, 150.0f, 0.0f, 1000.0f, fn_800CBC20, 0},
-    {0},
+    {PARAM_SINGLE, "Height", 0, 0, 0, 150.0f, 0.0f, 1000.0f, GetParamName, 0},
+    {PARAM_END},
 };
 
 GadgetTypeInfo g_fallRoadGadgetTypeInfo = {

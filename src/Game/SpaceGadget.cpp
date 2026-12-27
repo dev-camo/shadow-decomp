@@ -152,11 +152,11 @@ void SpaceGadget::OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam
 }
 
 static GadgetParamInfo s_paramInfo[] = {
-    {2, "Model", 0, 0, 100, 0.0f, 0.0f, 0.0f, fn_800CBC20, 0},
-    {4, "RotDegSpdX", 0, 0, 0, 10.0f, 0.0f, 65536.0f, fn_800CBC20, 0},
-    {4, "RotDegSpdY", 0, 0, 0, 10.0f, 0.0f, 65536.0f, fn_800CBC20, 0},
-    {4, "RotDegSpdZ", 0, 0, 0, 10.0f, 0.0f, 65536.0f, fn_800CBC20, 0},
-    {0},
+    {PARAM_UINT32, "Model", 0, 0, 100, 0.0f, 0.0f, 0.0f, GetParamName, 0},
+    {PARAM_SINGLE, "RotDegSpdX", 0, 0, 0, 10.0f, 0.0f, 65536.0f, GetParamName, 0},
+    {PARAM_SINGLE, "RotDegSpdY", 0, 0, 0, 10.0f, 0.0f, 65536.0f, GetParamName, 0},
+    {PARAM_SINGLE, "RotDegSpdZ", 0, 0, 0, 10.0f, 0.0f, 65536.0f, GetParamName, 0},
+    {PARAM_END},
 };
 
 GadgetTypeInfo lbl_8054C72C = {

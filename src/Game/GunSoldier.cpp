@@ -5,6 +5,7 @@
  * the type names of CharaColliBaseCharInfo.h, which includes it through RangeBase.h. Matching
  * workaround: as in GunRobot.cpp and EggPawn.cpp, nothing else here uses the two headers; their
  * stand-in inline functions emit that data. Revisit with EggPawn's. */
+#include "Game/GadgetParamCursor.h"
 #include "Game/TNumEdit.h"
 #include "Game/CharaColliBaseCharInfo.h"
 #include "Game/GunSoldier.h"
@@ -14,7 +15,6 @@
 #include "Game/GadgetTypeInfo.h"
 #include "Game/MetersToUnits.h"
 #include "Game/UnkEnemyParaData_8017B8E4.h"
-#include "Game/UnkParamCursor_800CBC20.h"
 #include <cstdio>
 #include "Game/SetAdapter.h"
 #include "Game/CharaColliAttack.h"
@@ -785,7 +785,7 @@ static char s_label[0x80];
  * X, Z and Y, LINEAR_MOVE and TRIANGLE_MOVE keep the names of the entries they use (position 2's
  * only for TRIANGLE_MOVE), STAND names position 0's wait type Stnd_..., and the entries an appear
  * type does not use get an empty label. */
-extern "C" const char *fn_80196EA8(UnkParamCursor_800CBC20 *cursor) {
+extern "C" const char *fn_80196EA8(GadgetParamCursor *cursor) {
     static int s_appearType = 0;
     switch (cursor->m_index) {
     case 7:
@@ -902,30 +902,30 @@ void GunSoldier::Create(SetAdapter *owner) {
 }
 
 GadgetParamInfo lbl_805383A0[] = {
-    {4, "MoveRange", 0, 0, 0, 200.0f, 0.0f, 65536.0f, fn_800CBC20, 0},
-    {4, "SearchRange", 0, 0, 0, 0.0f, 0.0f, 65536.0f, fn_800CBC20, 0},
-    {4, "SearchAngle", 0, 0, 0, 0.0f, -360.0f, 360.0f, fn_800CBC20, 0},
-    {4, "SearchWidth", 0, 0, 0, 100.0f, 0.0f, 65536.0f, fn_800CBC20, 0},
-    {4, "SearchHeight", 0, 0, 0, 100.0f, 0.0f, 65536.0f, fn_800CBC20, 0},
-    {4, "SearchHeightOffset", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, fn_800CBC20, 0},
-    {4, "MoveSpeedRatio", 0, 0, 0, 1.0f, 0.0f, 65536.0f, fn_800CBC20, 0},
-    {1, "HaveShield", 0, 0, 1, 0.0f, 0.0f, 0.0f, fn_80196EA8, 0},
-    {1, "WeaponType", 0, 0, 6, 0.0f, 0.0f, 0.0f, fn_80196EA8, 0},
-    {1, "AppearType", 0, 0, 5, 0.0f, 0.0f, 0.0f, fn_80196EA8, 0},
-    {1, "Pos0_WaitType", 0, 0, 3, 0.0f, 0.0f, 0.0f, fn_80196EA8, 0},
-    {4, "Pos0_WaitSec", 0, 0, 0, 1.0f, 0.0f, 65536.0f, fn_80196EA8, 0},
-    {4, "Pos0_MoveSpeedRatio", 0, 0, 0, 1.0f, 0.0f, 65536.0f, fn_80196EA8, 0},
-    {4, "Pos1_X", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, fn_80196EA8, 0},
-    {4, "Pos1_Z", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, fn_80196EA8, 0},
-    {1, "Pos1_WaitType", 0, 0, 3, 0.0f, 0.0f, 0.0f, fn_80196EA8, 0},
-    {4, "Pos1_WaitSec", 0, 0, 0, 1.0f, 0.0f, 65536.0f, fn_80196EA8, 0},
-    {4, "Pos1_MoveSpeedRatio", 0, 0, 0, 1.0f, 0.0f, 65536.0f, fn_80196EA8, 0},
-    {4, "Pos2_X", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, fn_80196EA8, 0},
-    {4, "Pos2_Z", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, fn_80196EA8, 0},
-    {1, "Pos2_WaitType", 0, 0, 3, 0.0f, 0.0f, 0.0f, fn_80196EA8, 0},
-    {4, "Pos2_WaitSec", 0, 0, 0, 1.0f, 0.0f, 65536.0f, fn_80196EA8, 0},
-    {4, "Pos2_MoveSpeedRatio", 0, 0, 0, 1.0f, 0.0f, 65536.0f, fn_80196EA8, 0},
-    {0, 0, 0, 0, 0, 0.0f, 0.0f, 0.0f, 0, 0},
+    {PARAM_SINGLE, "MoveRange", 0, 0, 0, 200.0f, 0.0f, 65536.0f, GetParamName, 0},
+    {PARAM_SINGLE, "SearchRange", 0, 0, 0, 0.0f, 0.0f, 65536.0f, GetParamName, 0},
+    {PARAM_SINGLE, "SearchAngle", 0, 0, 0, 0.0f, -360.0f, 360.0f, GetParamName, 0},
+    {PARAM_SINGLE, "SearchWidth", 0, 0, 0, 100.0f, 0.0f, 65536.0f, GetParamName, 0},
+    {PARAM_SINGLE, "SearchHeight", 0, 0, 0, 100.0f, 0.0f, 65536.0f, GetParamName, 0},
+    {PARAM_SINGLE, "SearchHeightOffset", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, GetParamName, 0},
+    {PARAM_SINGLE, "MoveSpeedRatio", 0, 0, 0, 1.0f, 0.0f, 65536.0f, GetParamName, 0},
+    {PARAM_SINT32, "HaveShield", 0, 0, 1, 0.0f, 0.0f, 0.0f, fn_80196EA8, 0},
+    {PARAM_SINT32, "WeaponType", 0, 0, 6, 0.0f, 0.0f, 0.0f, fn_80196EA8, 0},
+    {PARAM_SINT32, "AppearType", 0, 0, 5, 0.0f, 0.0f, 0.0f, fn_80196EA8, 0},
+    {PARAM_SINT32, "Pos0_WaitType", 0, 0, 3, 0.0f, 0.0f, 0.0f, fn_80196EA8, 0},
+    {PARAM_SINGLE, "Pos0_WaitSec", 0, 0, 0, 1.0f, 0.0f, 65536.0f, fn_80196EA8, 0},
+    {PARAM_SINGLE, "Pos0_MoveSpeedRatio", 0, 0, 0, 1.0f, 0.0f, 65536.0f, fn_80196EA8, 0},
+    {PARAM_SINGLE, "Pos1_X", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, fn_80196EA8, 0},
+    {PARAM_SINGLE, "Pos1_Z", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, fn_80196EA8, 0},
+    {PARAM_SINT32, "Pos1_WaitType", 0, 0, 3, 0.0f, 0.0f, 0.0f, fn_80196EA8, 0},
+    {PARAM_SINGLE, "Pos1_WaitSec", 0, 0, 0, 1.0f, 0.0f, 65536.0f, fn_80196EA8, 0},
+    {PARAM_SINGLE, "Pos1_MoveSpeedRatio", 0, 0, 0, 1.0f, 0.0f, 65536.0f, fn_80196EA8, 0},
+    {PARAM_SINGLE, "Pos2_X", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, fn_80196EA8, 0},
+    {PARAM_SINGLE, "Pos2_Z", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, fn_80196EA8, 0},
+    {PARAM_SINT32, "Pos2_WaitType", 0, 0, 3, 0.0f, 0.0f, 0.0f, fn_80196EA8, 0},
+    {PARAM_SINGLE, "Pos2_WaitSec", 0, 0, 0, 1.0f, 0.0f, 65536.0f, fn_80196EA8, 0},
+    {PARAM_SINGLE, "Pos2_MoveSpeedRatio", 0, 0, 0, 1.0f, 0.0f, 65536.0f, fn_80196EA8, 0},
+    {PARAM_END},
 };
 
 const char *GunSoldier::s_name = "GunSoldier";

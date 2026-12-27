@@ -181,8 +181,8 @@ void BreakRoad::Create(SetAdapter *owner) {
 }
 
 static GadgetParamInfo lbl_8055D008[] = {
-    {1, "Road Type", 0, 0, 1, 0.0f, 0.0f, 0.0f, fn_800CBC20, 0},
-    {0},
+    {PARAM_SINT32, "Road Type", 0, 0, 1, 0.0f, 0.0f, 0.0f, GetParamName, 0},
+    {PARAM_END},
 };
 
 GadgetTypeInfo g_breakRoadGadgetTypeInfo = {
