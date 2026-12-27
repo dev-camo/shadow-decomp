@@ -48,13 +48,14 @@ class Walker : public TVehicleBase {
     /* Does nothing. TVehicleBase's version is empty too, and this one does not call it. */
     virtual void fn_801B6348(UnkHitArgs_801B6348 &args);
     virtual void Update(float dt);
-    /* After TVehicleBase's: enters state 0, creates the attack probe and passes it with
-     * OnHitBefore, OnHitAfter and OnDamage as its callbacks to field_0xA4, plays sound 0x204A, sets
-     * flag 0 of the cannon when there is one and creates the probe sphere (fn_801ADB50). */
+    /* After TVehicleBase's: enters state 0, creates the collision object of the attack and passes
+     * it to m_vehicleAttack with OnHitBefore, OnHitAfter and OnDamage as the callbacks, plays sound
+     * 0x204A, sets flag 0 of the cannon when there is one and creates the probe sphere
+     * (fn_801ADB50). */
     virtual void fn_801B62C4(const boost::weak_ptr<CharInfo> &character);
-    /* After TVehicleBase's: clears bits 2 and 3 of field_0x104, clears the attack part's third
-     * callback and probe, clears flags 0 and 1 of the cannon when there is one and sets up the
-     * resources again (fn_801ADCA8). */
+    /* After TVehicleBase's: clears bits 2 and 3 of field_0x104, clears the damage callback and the
+     * collision object of m_vehicleAttack, clears flags 0 and 1 of the cannon when there is one and
+     * sets up the resources again (fn_801ADCA8). */
     virtual void fn_801B6254();
     /* Whether the vehicle kind is 6 (WalkerCannon). */
     virtual bool fn_801B624C();
@@ -82,20 +83,21 @@ class Walker : public TVehicleBase {
      * (name inferred). */
     static TVehicleBase *Create(int kind);
 
-    /* The attack part's damage callback: passes the hit to fn_801AD7DC. The result is
+    /* The damage callback of m_vehicleAttack: passes the hit to fn_801AD7DC. The result is
      * ATTACK_RESULT_DESTROYED when fn_801B64F8 then returns 0 or less, otherwise
      * ATTACK_RESULT_DAMAGED. In state 2, a hit below m_position by an attack with a strength of 1
      * or more is blocked instead. */
     void OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
-    /* The attack part's second callback; does nothing. */
+    /* The callback of m_vehicleAttack after a hit; it does nothing. */
     void OnHitAfter(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
-    /* The attack part's first callback. When the weak attack reference param.m_defender is live, it
-     * sets param.m_isCancelled (the hit is ignored) if m_hitList already holds that attack, records
-     * the attack in m_hitList, and returns if param.m_isCancelled is set, also when it was set
-     * before the call and the attack is new. With an expired reference the list and that early
-     * return are skipped. Then param.m_isCancelled is set when the state is not 2 or when the hit
-     * (param.m_point) is not below m_position; otherwise the damage (param.m_damage) is set to 4,
-     * param.m_speed to the speed (the length of m_velocity) and param.m_direction to (0, -1, 0). */
+    /* The callback of m_vehicleAttack before a hit. When the weak attack reference param.m_defender
+     * is live, it sets param.m_isCancelled (the hit is ignored) if m_hitList already holds that
+     * attack, records the attack in m_hitList, and returns if param.m_isCancelled is set, also when
+     * it was set before the call and the attack is new. With an expired reference the list and that
+     * early return are skipped. Then param.m_isCancelled is set when the state is not 2 or when the
+     * hit (param.m_point) is not below m_position; otherwise the damage (param.m_damage) is set to
+     * 4, param.m_speed to the speed (the length of m_velocity) and param.m_direction to (0, -1,
+     * 0). */
     void OnHitBefore(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* Damage of 1 or more creates effect 0x17 at position and, when field_0x108 is not above 0,
      * enters state 4, subtracts it from the float of the object at 0x98, sets field_0x108 to 2,
@@ -143,7 +145,7 @@ class Walker : public TVehicleBase {
 
     /* 0x09C */ WalkerCannonModel *m_cannon;
     /* 0x0A0 */ WalkerModel *m_model;
-    /* 0x0A4 */ UnkVehicleAttack_801B4EBC field_0xA4;
+    /* 0x0A4 */ Attack m_vehicleAttack;
     /* 0x0A8 */ VehicleCharaColli *m_charaColli;
     /* The ground probe (FindGround) that Update makes each frame. */
     /* 0x0AC */ GroundRecord field_0xAC;

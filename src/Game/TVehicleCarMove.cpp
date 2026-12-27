@@ -236,13 +236,13 @@ void TVehicleCarMove::fn_801BF52C() {
 }
 
 inline void TVehicleCarMove::StopAttack() {
-    field_0x280->fn_801B4CF4();
-    field_0x280->fn_801B4D60();
+    m_vehicleAttack->ClearDamageCallback();
+    m_vehicleAttack->ReleaseCollision();
 }
 
 void TVehicleCarMove::fn_801BF4E8() {
     StopAttack();
-    delete field_0x280;
+    delete m_vehicleAttack;
 }
 
 void TVehicleCarMove::fn_801BEE58(int state, int arg) {
@@ -264,10 +264,10 @@ void TVehicleCarMove::fn_801BEE58(int state, int arg) {
         }
         const UnkCarMoveParam_8053BAF0 *param = &s_params[m_index];
         fn_801BA854(0x200, CULLING_GROUP_PLAYER, 1.25f, 1.25f, param->field_0x7C);
-        field_0x280->fn_801B4DAC(field_0x278);
-        field_0x280->fn_801B4D18(boost::bind(&TVehicleCarMove::OnDamage, this, _1));
-        field_0x280->fn_801B4D3C(boost::bind(&TVehicleCarMove::OnHitBefore, this, _1),
-                                 boost::bind(&TVehicleCarMove::OnHitAfter, this, _1));
+        m_vehicleAttack->SetCollision(field_0x278);
+        m_vehicleAttack->SetDamageCallback(boost::bind(&TVehicleCarMove::OnDamage, this, _1));
+        m_vehicleAttack->SetHitCallbacks(boost::bind(&TVehicleCarMove::OnHitBefore, this, _1),
+                                         boost::bind(&TVehicleCarMove::OnHitAfter, this, _1));
         field_0x2A8.field_0xD = 1;
         break;
     }
@@ -1589,8 +1589,8 @@ void TVehicleCarMove::fn_801BAA4C() {
     field_0x270 = CharaColliManagerSingleton::Instance()->CreateBox(
         owner, size, 0, CULLING_GROUP_PLAYER, 0, center, g_zeroRotation, ROTATE_ORDER_XYZ);
     m_car->fn_801B63D4(field_0x270);
-    field_0x280 = new UnkVehicleAttack_801B4EBC;
-    field_0x280->fn_801B4DD0(m_car);
+    m_vehicleAttack = new Attack;
+    m_vehicleAttack->SetVehicle(m_car);
     fn_801BA854(0x203, CULLING_GROUP_TRIGGER, 1.0f, 1.0f, 1.0f);
 }
 

@@ -1,8 +1,8 @@
 /* The Walker vehicle (class described in Game/Walker.h), which also serves the WalkerCannon kind.
- * File name inferred from the class. Definitions are in reverse address order (deferred
- * inlining emits functions last-defined first).
+ * File name inferred from the class. Definitions are in reverse address order (deferred inlining
+ * emits functions last-defined first).
  *
- * The callbacks it hands to its attack part and to the CharaColliMove task are boost::function
+ * The callbacks it hands to m_vehicleAttack and to the CharaColliMove task are boost::function
  * objects built with boost::bind(&Walker::method, this, _1); their manager, invoker and copy
  * functions come from the boost headers. */
 /* Matching workaround: TNumEdit.h and CharaColliBaseCharInfo.h are included only for the RTTI
@@ -54,7 +54,7 @@ static const float lbl_805EF780 = MetersToUnits(1.0f);
 namespace Vehicle {
 
 Walker::Walker(int kind) : TVehicleBase(kind), m_cannon(0), m_model(0) {
-    field_0xA4.fn_801B4DD0(this);
+    m_vehicleAttack.SetVehicle(this);
     field_0xF8.Clear();
     field_0xEC = Vector3(0.0f, 1.0f, 0.0f);
     field_0x108 = 0.0f;
@@ -264,7 +264,7 @@ void Walker::Update(float dt) {
     }
     fn_803563D0(&field_0xAC, 8.0f);
 
-    fn_801C067C(this, field_0xA4.fn_801B4D84());
+    fn_801C067C(this, m_vehicleAttack.GetCollision());
     m_hitList.Decrement(1);
     m_hitList.RemoveExpired();
 
@@ -299,17 +299,18 @@ void Walker::fn_801B62C4(const boost::weak_ptr<CharInfo> &character) {
     TVehicleBase::fn_801B62C4(character);
     ChangeState(0);
 
-    /* The local pointer releases its reference before the sound call, as in the original. The
-     * attack part keeps its own copy (fn_801B4DAC), which fn_801B6254 releases (fn_801B4D60). */
+    /* The local pointer releases its reference before the sound call, as in the original.
+     * m_vehicleAttack keeps its own copy (SetCollision), which fn_801B6254 releases
+     * (ReleaseCollision). */
     {
         CharaColliManager *manager = CharaColliManagerSingleton::Instance();
         boost::shared_ptr<CharaColliBase> probe;
         probe = manager->CreateSphere(GetSelf(), lbl_805EF780, 0, CULLING_GROUP_PLAYER, 0,
                                       g_zeroVector);
-        field_0xA4.fn_801B4DAC(probe);
-        field_0xA4.fn_801B4D3C(boost::bind(&Walker::OnHitBefore, this, _1),
-                               boost::bind(&Walker::OnHitAfter, this, _1));
-        field_0xA4.fn_801B4D18(boost::bind(&Walker::OnDamage, this, _1));
+        m_vehicleAttack.SetCollision(probe);
+        m_vehicleAttack.SetHitCallbacks(boost::bind(&Walker::OnHitBefore, this, _1),
+                                        boost::bind(&Walker::OnHitAfter, this, _1));
+        m_vehicleAttack.SetDamageCallback(boost::bind(&Walker::OnDamage, this, _1));
     }
 
     AudioManager::Instance()->Play(0x204A, 0, 0);
@@ -323,8 +324,8 @@ void Walker::fn_801B6254() {
     TVehicleBase::fn_801B6254();
     field_0x104.Reset(2);
     field_0x104.Reset(3);
-    field_0xA4.fn_801B4CF4();
-    field_0xA4.fn_801B4D60();
+    m_vehicleAttack.ClearDamageCallback();
+    m_vehicleAttack.ReleaseCollision();
     if (m_cannon != 0) {
         m_cannon->StopAim();
         m_cannon->StopFire();

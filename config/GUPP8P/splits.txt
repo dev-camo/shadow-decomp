@@ -3227,7 +3227,7 @@ Game/fn_801B4850.cpp:
 	.sbss       start:0x805F0890 end:0x805F0898
 	.sdata2     start:0x805F6AD8 end:0x805F6AE0
 
-Game/AttackImpl.cpp:
+Game/VehicleAttack.cpp:
 	.text       start:0x801B4FE4 end:0x801B5E44
 	.rodata     start:0x804CE7B0 end:0x804CE898
 	.data       start:0x8053C928 end:0x8053C950

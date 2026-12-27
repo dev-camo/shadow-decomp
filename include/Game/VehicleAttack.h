@@ -18,57 +18,57 @@ class CharaColliBase;
 } // namespace SonicteamUSA
 
 namespace Vehicle {
+
 class AttackImpl;
-}
 
-/* The attack part of a vehicle (placeholder name: the binary does not name the class): a scoped
- * pointer to a Vehicle::AttackImpl (defined in AttackImpl.cpp), to which every member forwards.
- * The constructor (0x801B4EBC) allocates the implementation object without checking the
- * allocation, which must succeed: every member dereferences it unchecked. The constructor leaves
- * the stored character uninitialized: fn_801B4DD0 must set it (to a live character info or null)
- * before fn_801B4D18 installs the filter. The attack object is held only weakly; the callbacks
- * installed in it hold a raw pointer to the implementation object and are never removed, so the
- * attack object must not call them after this object is destroyed. */
-class UnkVehicleAttack_801B4EBC {
+/* The attack of a vehicle (class name inferred: Player::Attack is the class in front of
+ * Player::AttackImpl, and this one is in front of Vehicle::AttackImpl). It creates the attack
+ * object of the vehicle's collision object and calls the vehicle's callbacks when that attack
+ * object reports a hit. An AttackImpl (defined in VehicleAttack.cpp) does the work.
+ *
+ * The constructor (USA (GUPE8P) 0x801B4EBC) allocates the AttackImpl without checking the
+ * allocation, which must succeed: every member dereferences it unchecked. It leaves the vehicle
+ * uninitialized: SetVehicle must set it (to a live character info or null) before
+ * SetDamageCallback is called. The attack object is held only weakly. The callbacks installed in it
+ * hold a raw pointer to the AttackImpl and are never removed, so the attack object must not call
+ * them after this object is destroyed. The method names are inferred. */
+class Attack {
   public:
-    UnkVehicleAttack_801B4EBC();
-    ~UnkVehicleAttack_801B4EBC();
+    Attack();
+    ~Attack();
 
-    /* Calls slot 2 (0x801B4C4C) or slot 1 (0x801B4CA0) of the probe with -1 when there is a
-     * probe. */
-    void fn_801B4C4C();
-    void fn_801B4CA0();
-    /* Clears the third callback (0x801B4CF4). */
-    void fn_801B4CF4();
-    /* Stores callback as the third callback, whether or not the attack object still exists;
-     * installs the hit filter in the attack object (SetDamageCallback with 0) only when its weak
-     * reference still locks (0x801B4D18). */
-    void fn_801B4D18(const AttackCallback &callback);
-    /* Stores callback0 and callback1 as the first two callbacks, whether or not the attack object
-     * still exists; only when its weak reference still locks, sets it up with SetAttack: body blows
-     * with the strength 3 and the damage 0, and two callbacks that forward to the stored ones
-     * (0x801B4D3C). */
-    void fn_801B4D3C(const AttackCallback &callback0, const AttackCallback &callback1);
-    /* Releases the probe when there is one (0x801B4D60). It does not reset the weak reference to
-     * the attack object or remove the callbacks installed in it. */
-    void fn_801B4D60();
-    /* Returns the probe (0x801B4D84). */
-    boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> fn_801B4D84();
-    /* Stores probe and keeps a weak reference to the attack object that
-     * CharaColliManager::CreateAttack returns for it (0x801B4DAC). */
-    void
-    fn_801B4DAC(const boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> &probe);
-    /* Stores character for the hit filter (0x801B4DD0). When param's attack object and its owner
-     * still lock and character is not null, the attack is ignored (ATTACK_RESULT_IGNORED) and the
-     * damage callback not called if the owner's m_userID equals character's or the owner is an NPC
-     * (CATEGORY_NPC); otherwise the filter calls the damage callback when one is set. Every caller
-     * passes its vehicle; character must stay live, or be null, while the filter can run. */
-    void fn_801B4DD0(CharInfo *character);
-    /* Returns the implementation object (0x801B4C44; name inferred). */
-    Vehicle::AttackImpl *GetImpl() const;
+    /* Switch the collision object off (CharaColliBase::UnkSlot2 with -1) and on (UnkSlot1), when
+     * there is one. */
+    void DisableCollision();
+    void EnableCollision();
+    void ClearDamageCallback();
+    /* Stores callback as the damage callback, whether or not the attack object still exists. Only
+     * when it does, AttackImpl::OnDamage is installed in it, with the defense 0; that function
+     * ignores some attacks (see SetVehicle) and calls callback for the others. */
+    void SetDamageCallback(const AttackCallback &callback);
+    /* Stores the callbacks before and after a hit, whether or not the attack object still exists.
+     * Only when it does, it gets an attack with the vehicle's body (ATTACK_KIND_BODY, strength 3,
+     * damage 0) whose callbacks call the stored ones. */
+    void SetHitCallbacks(const AttackCallback &hitBeforeCallback,
+                         const AttackCallback &hitAfterCallback);
+    /* Releases the collision object when there is one. The weak reference to the attack object and
+     * the callbacks installed in it stay. */
+    void ReleaseCollision();
+    boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> GetCollision();
+    /* Stores collision and keeps a weak reference to the attack object that
+     * CharaColliManager::CreateAttack returns for it. */
+    void SetCollision(
+        const boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> &collision);
+    /* Stores vehicle for AttackImpl::OnDamage, which ignores the attacks of its own user and of
+     * NPCs. Every caller passes its vehicle. It must stay live, or be null, while the attack object
+     * can call OnDamage. */
+    void SetVehicle(CharInfo *vehicle);
+    AttackImpl *GetImpl() const;
 
-    /* 0x0 */ boost::scoped_ptr<Vehicle::AttackImpl> m_impl;
+    /* 0x0 */ boost::scoped_ptr<AttackImpl> m_impl;
 };
-CHECK_SIZEOF(UnkVehicleAttack_801B4EBC, 0x4);
+CHECK_SIZEOF(Vehicle::Attack, 0x4);
+
+} // namespace Vehicle
 
 #endif
