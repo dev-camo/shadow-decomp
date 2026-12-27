@@ -273,17 +273,17 @@ GadgetTypeInfo *lbl_8052B080[] = {
     &lbl_8052C3BC,                                       /* 0x0F8 EGG_PAWN */
     &EggPierrot::g_eggPierrotGadgetTypeInfo,             /* 0x0F9 EGG_PIERROT */
     &EggShadowAndroid::g_eggShadowAndroidGadgetTypeInfo, /* 0x0FA EGG_SHADOWANDROID */
-    &lbl_80547374,                                       /* 0x0FB BLACK_BULL_0210 */
-    &lbl_80548404,                                       /* 0x0FC BLACK_BULL_0412 */
-    &lbl_80549164,                                       /* 0x0FD HEAVY_DOG_0410 */
-    &lbl_80549A34,                                       /* 0x0FE HEAVY_DOG_0510 */
-    &lbl_8054E2F8,                                       /* 0x0FF BLACK_DOOM */
-    &lbl_80559A74,                                       /* 0x100 EGG_MECA_0310 */
-    &lbl_8055994C,                                       /* 0x101 EGG_MECA_0411 */
-    &lbl_8055980C,                                       /* 0x102 EGG_MECA_0511 */
-    &lbl_80558BE0,                                       /* 0x103 */
-    &lbl_8055A7F8,                                       /* 0x104 EGG_LASTMECH */
-    &lbl_8055B7A4,                                       /* 0x105 DEVIL_DOOM */
+    &g_blackBull0210GadgetTypeInfo,                      /* 0x0FB BLACK_BULL_0210 */
+    &g_blackBull0412GadgetTypeInfo,                      /* 0x0FC BLACK_BULL_0412 */
+    &g_heavyDog0410GadgetTypeInfo,                       /* 0x0FD HEAVY_DOG_0410 */
+    &g_heavyDog0510GadgetTypeInfo,                       /* 0x0FE HEAVY_DOG_0510 */
+    &g_blackDoomGadgetTypeInfo,                          /* 0x0FF BLACK_DOOM */
+    &g_eggMeca310GadgetTypeInfo,                         /* 0x100 EGG_MECA_0310 */
+    &g_eggMeca411GadgetTypeInfo,                         /* 0x101 EGG_MECA_0411 */
+    &g_eggMeca511GadgetTypeInfo,                         /* 0x102 EGG_MECA_0511 */
+    &g_diablonGadgetTypeInfo,                            /* 0x103 Diablon */
+    &g_eggLastMechGadgetTypeInfo,                        /* 0x104 EGG_LASTMECH */
+    &g_devilDoomGadgetTypeInfo,                          /* 0x105 DEVIL_DOOM */
     &g_enemyEntryEndGadgetTypeInfo,                      /* 0x106 EnemyEntryEnd */
     &lbl_8053BF10,                                       /* 0x107 VehicleDataStart */
     &lbl_8053B948[0].m_gadget,                           /* 0x108 Noraml Car */

@@ -116,7 +116,7 @@ EggMecaVarParam::~EggMecaVarParam() {}
 
 EggMeca511::~EggMeca511() {}
 
-GadgetTypeInfo lbl_8055980C = {
+GadgetTypeInfo g_eggMeca511GadgetTypeInfo = {
     "EGG_MECA_0511",
     EggMeca511::Initialize,
     EggMeca511::Finalize,

@@ -142,7 +142,7 @@ void HeavyDog0410::Init() {
 
 HeavyDog0410::~HeavyDog0410() {}
 
-GadgetTypeInfo lbl_80549164 = {
+GadgetTypeInfo g_heavyDog0410GadgetTypeInfo = {
     "HEAVY_DOG_0410",
     HeavyDog0410::Initialize,
     HeavyDog0410::Finalize,

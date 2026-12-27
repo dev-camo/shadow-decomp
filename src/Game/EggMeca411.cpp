@@ -109,7 +109,7 @@ void EggMeca411::Init() {
 
 EggMeca411::~EggMeca411() {}
 
-GadgetTypeInfo lbl_8055994C = {
+GadgetTypeInfo g_eggMeca411GadgetTypeInfo = {
     "EGG_MECA_0411",
     EggMeca411::Initialize,
     EggMeca411::Finalize,

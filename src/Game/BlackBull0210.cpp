@@ -127,7 +127,7 @@ void BlackBull0210::Init() {
 
 BlackBull0210::~BlackBull0210() {}
 
-GadgetTypeInfo lbl_80547374 = {
+GadgetTypeInfo g_blackBull0210GadgetTypeInfo = {
     "BLACK_BULL_0210",
     BlackBull0210::Initialize,
     BlackBull0210::Finalize,

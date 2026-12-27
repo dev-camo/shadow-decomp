@@ -6,7 +6,7 @@
 #include "Game/ResourceManager.h"
 #include "Game/TaskManager.h"
 
-GadgetTypeInfo lbl_8055A7F8 = {
+GadgetTypeInfo g_eggLastMechGadgetTypeInfo = {
     "EGG_LASTMECH",
     EggLastMech::EggLastMechTask::Initialize,
     EggLastMech::EggLastMechTask::Finalize,
