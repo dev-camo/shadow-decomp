@@ -23,98 +23,100 @@ HeavyDog0510CtrlUnit_Move::HeavyDog0510CtrlUnit_Move(HeavyDog0510VarParam *param
 
 HeavyDog0510CtrlUnit_Move::~HeavyDog0510CtrlUnit_Move() {}
 
-/* While HeavyDogVarParam::field_0x114 is zero, moves the boss for the step arg (behaviour from
+/* While HeavyDogVarParam::m_moveStopped is zero, moves the boss for the step arg (behaviour from
  * the body; the meanings of the values are inferred):
- * - The vertical velocity field_0x11C.y gains (field_0xF8.y - height) * m_params.field_0x0 -
- *   velocity * m_params.field_0x4 per unit time, and the height follows it.
- * - field_0x1F8, set to the horizontal distance of the boss from the origin, takes the value of
- *   field_0x1F4 when the magnitude of their difference is below the step arg * field_0x1D8, and
- *   otherwise moves by the step towards field_0x1F4. The step's sign is not checked: a negative
- *   step moves it away from field_0x1F4.
- * - The angular velocity field_0x1FC gains angle * m_params.field_0x8 - field_0x1FC *
- *   m_params.field_0xC per unit time, where angle is field_0x104 - field_0x110 brought to a
- *   magnitude of at most pi by turns of 2 * pi; field_0x110 follows it and is wrapped the same
- *   way.
- * - The boss is placed at the distance field_0x1F8 and the angle field_0x110 around the origin,
- *   and the horizontal velocity is set to the angular part of that motion only (field_0x1FC
- *   times the tangent at the distance field_0x1F8); the change of field_0x1F8 is not included.
- * - field_0x128 gets the change of the velocity divided by arg, and field_0x118 grows by the
- *   length of the velocity scaled by arg (a length, so it grows even for a negative arg).
- * - While the length of the velocity is greater than m_params.field_0x14, sound 0x7D43 is passed
- *   to AudioManager::Play at the position of the boss with this unit as its owner.
- * While field_0x114 is not zero, field_0x11C and field_0x128 are set to the zero vector instead.
- * Either way field_0x108 gets the magnitude of field_0xF8.y minus the height, and the result is
- * false. */
+ * - The vertical velocity m_velocity.y gains (m_destination.y - height) * m_params.moveSpring -
+ *   velocity * m_params.moveDrag per unit time, and the height follows it.
+ * - m_orbitRadius, set to the horizontal distance of the boss from the origin, takes the value of
+ *   m_homeOrbitRadius when the magnitude of their difference is below the step
+ *   arg * m_orbitRadiusSpeed, and otherwise moves by the step towards m_homeOrbitRadius. The
+ *   step's sign is not checked: a negative step moves it away from m_homeOrbitRadius.
+ * - The angular velocity m_orbitAngularSpeed gains angle * m_params.orbitSpring -
+ *   m_orbitAngularSpeed * m_params.orbitDrag per unit time, where angle is m_destOrbitAngle -
+ *   m_orbitAngle brought to a magnitude of at most pi by turns of 2 * pi; m_orbitAngle follows it
+ *   and is wrapped the same way.
+ * - The boss is placed at the distance m_orbitRadius and the angle m_orbitAngle around the origin,
+ *   and the horizontal velocity is set to the angular part of that motion only
+ *   (m_orbitAngularSpeed times the tangent at the distance m_orbitRadius); the change of
+ *   m_orbitRadius is not included.
+ * - m_acceleration gets the change of the velocity divided by arg, and m_travelDistance grows by
+ *   the length of the velocity scaled by arg (a length, so it grows even for a negative arg).
+ * - While the length of the velocity is greater than m_params.moveSpeedThreshold, sound 0x7D43 is
+ *   passed to AudioManager::Play at the position of the boss with this unit as its owner.
+ * While m_moveStopped is not zero, m_velocity and m_acceleration are set to the zero vector
+ * instead. Either way m_destinationDistance gets the magnitude of m_destination.y minus the
+ * height, and the result is false. */
 bool HeavyDog0510CtrlUnit_Move::Update(float arg) {
-    if (!m_heavyDog0510Param->field_0x114) {
-        Vector3 previousVelocity(m_heavyDog0510Param->field_0x11C);
+    if (!m_heavyDog0510Param->m_moveStopped) {
+        Vector3 previousVelocity(m_heavyDog0510Param->m_velocity);
 
         /* The acceleration takes two statements here and for the angle below: the original
          * subtracts the damping product from the finished first product (fnmsubs), where a
          * single expression computes the damping product first and folds the other product
          * into the subtraction (fmsubs). */
         float heightDifference =
-            m_heavyDog0510Param->field_0xF8.y - m_heavyDog0510Param->m_charInfo->m_position.y;
-        float acceleration = heightDifference * m_heavyDog0510Param->m_params.field_0x0;
-        acceleration -=
-            m_heavyDog0510Param->field_0x11C.y * m_heavyDog0510Param->m_params.field_0x4;
-        m_heavyDog0510Param->field_0x11C.y += acceleration * arg;
-        m_heavyDog0510Param->m_charInfo->m_position.y += m_heavyDog0510Param->field_0x11C.y * arg;
+            m_heavyDog0510Param->m_destination.y - m_heavyDog0510Param->m_charInfo->m_position.y;
+        float acceleration = heightDifference * m_heavyDog0510Param->m_params.moveSpring;
+        acceleration -= m_heavyDog0510Param->m_velocity.y * m_heavyDog0510Param->m_params.moveDrag;
+        m_heavyDog0510Param->m_velocity.y += acceleration * arg;
+        m_heavyDog0510Param->m_charInfo->m_position.y += m_heavyDog0510Param->m_velocity.y * arg;
 
         Vector3 horizontal(m_heavyDog0510Param->m_charInfo->m_position);
         horizontal.y = 0.0f;
-        m_heavyDog0510Param->field_0x1F8 = horizontal.Length();
+        m_heavyDog0510Param->m_orbitRadius = horizontal.Length();
 
-        float difference = m_heavyDog0510Param->field_0x1F4 - m_heavyDog0510Param->field_0x1F8;
-        float step = arg * m_heavyDog0510Param->field_0x1D8;
+        float difference =
+            m_heavyDog0510Param->m_homeOrbitRadius - m_heavyDog0510Param->m_orbitRadius;
+        float step = arg * m_heavyDog0510Param->m_orbitRadiusSpeed;
         if (std::fabs(difference) < step) {
-            m_heavyDog0510Param->field_0x1F8 = m_heavyDog0510Param->field_0x1F4;
+            m_heavyDog0510Param->m_orbitRadius = m_heavyDog0510Param->m_homeOrbitRadius;
         } else {
             /* The original compares with a double zero here (lfd from an eight-byte constant);
              * 0.0f changes the code and the constants. */
-            m_heavyDog0510Param->field_0x1F8 += step * (difference > 0.0 ? 1.0f : -1.0f);
+            m_heavyDog0510Param->m_orbitRadius += step * (difference > 0.0 ? 1.0f : -1.0f);
         }
 
-        float angle = m_heavyDog0510Param->field_0x104 - m_heavyDog0510Param->field_0x110;
+        float angle = m_heavyDog0510Param->m_destOrbitAngle - m_heavyDog0510Param->m_orbitAngle;
         while (std::fabs(angle) > g_pi) {
             angle += angle > 0.0f ? -2.0f * g_pi : 2.0f * g_pi;
         }
-        float angularAcceleration = angle * m_heavyDog0510Param->m_params.field_0x8;
+        float angularAcceleration = angle * m_heavyDog0510Param->m_params.orbitSpring;
         angularAcceleration -=
-            m_heavyDog0510Param->field_0x1FC * m_heavyDog0510Param->m_params.field_0xC;
-        m_heavyDog0510Param->field_0x1FC += angularAcceleration * arg;
-        m_heavyDog0510Param->field_0x110 += m_heavyDog0510Param->field_0x1FC * arg;
-        while (std::fabs(m_heavyDog0510Param->field_0x110) > g_pi) {
-            m_heavyDog0510Param->field_0x110 +=
-                m_heavyDog0510Param->field_0x110 > 0.0f ? -2.0f * g_pi : 2.0f * g_pi;
+            m_heavyDog0510Param->m_orbitAngularSpeed * m_heavyDog0510Param->m_params.orbitDrag;
+        m_heavyDog0510Param->m_orbitAngularSpeed += angularAcceleration * arg;
+        m_heavyDog0510Param->m_orbitAngle += m_heavyDog0510Param->m_orbitAngularSpeed * arg;
+        while (std::fabs(m_heavyDog0510Param->m_orbitAngle) > g_pi) {
+            m_heavyDog0510Param->m_orbitAngle +=
+                m_heavyDog0510Param->m_orbitAngle > 0.0f ? -2.0f * g_pi : 2.0f * g_pi;
         }
 
         m_heavyDog0510Param->m_charInfo->m_position.x =
-            -m_heavyDog0510Param->field_0x1F8 * std::sin(m_heavyDog0510Param->field_0x110);
+            -m_heavyDog0510Param->m_orbitRadius * std::sin(m_heavyDog0510Param->m_orbitAngle);
         m_heavyDog0510Param->m_charInfo->m_position.z =
-            -m_heavyDog0510Param->field_0x1F8 * std::cos(m_heavyDog0510Param->field_0x110);
-        m_heavyDog0510Param->field_0x11C.x = -m_heavyDog0510Param->field_0x1F8 *
-                                             m_heavyDog0510Param->field_0x1FC *
-                                             std::cos(m_heavyDog0510Param->field_0x110);
-        m_heavyDog0510Param->field_0x11C.z = m_heavyDog0510Param->field_0x1F8 *
-                                             m_heavyDog0510Param->field_0x1FC *
-                                             std::sin(m_heavyDog0510Param->field_0x110);
+            -m_heavyDog0510Param->m_orbitRadius * std::cos(m_heavyDog0510Param->m_orbitAngle);
+        m_heavyDog0510Param->m_velocity.x = -m_heavyDog0510Param->m_orbitRadius *
+                                            m_heavyDog0510Param->m_orbitAngularSpeed *
+                                            std::cos(m_heavyDog0510Param->m_orbitAngle);
+        m_heavyDog0510Param->m_velocity.z = m_heavyDog0510Param->m_orbitRadius *
+                                            m_heavyDog0510Param->m_orbitAngularSpeed *
+                                            std::sin(m_heavyDog0510Param->m_orbitAngle);
 
-        m_heavyDog0510Param->field_0x128 =
-            (m_heavyDog0510Param->field_0x11C - previousVelocity) * (1.0f / arg);
-        m_heavyDog0510Param->field_0x118 += (m_heavyDog0510Param->field_0x11C * arg).Length();
+        m_heavyDog0510Param->m_acceleration =
+            (m_heavyDog0510Param->m_velocity - previousVelocity) * (1.0f / arg);
+        m_heavyDog0510Param->m_travelDistance += (m_heavyDog0510Param->m_velocity * arg).Length();
 
-        if (m_heavyDog0510Param->field_0x11C.Length() > m_heavyDog0510Param->m_params.field_0x14) {
+        if (m_heavyDog0510Param->m_velocity.Length() >
+            m_heavyDog0510Param->m_params.moveSpeedThreshold) {
             AudioManager::Instance()->Play(0x7D43, &m_heavyDog0510Param->m_charInfo->m_position,
                                            this, SE_OPTION_POSITION | SE_OPTION_RENEW, 0, 3);
         }
     } else {
-        m_heavyDog0510Param->field_0x11C = g_zeroVector;
-        m_heavyDog0510Param->field_0x128 = g_zeroVector;
+        m_heavyDog0510Param->m_velocity = g_zeroVector;
+        m_heavyDog0510Param->m_acceleration = g_zeroVector;
     }
 
-    m_heavyDog0510Param->field_0x108 = std::fabs(m_heavyDog0510Param->field_0xF8.y -
-                                                 m_heavyDog0510Param->m_charInfo->m_position.y);
+    m_heavyDog0510Param->m_destinationDistance = std::fabs(
+        m_heavyDog0510Param->m_destination.y - m_heavyDog0510Param->m_charInfo->m_position.y);
     return false;
 }
 
@@ -123,11 +125,11 @@ HeavyDog0510CtrlUnit_Bomb::HeavyDog0510CtrlUnit_Bomb(HeavyDog0510VarParam *param
                                                      const Vector3 *velocity)
     : BossCtrlUnit(param), HeavyDog0510CtrlUnit(param) {
     field_0x4 = 2;
-    m_bomb = CreateThrowBomb(m_heavyDog0510Param->field_0x200, 0);
+    m_bomb = CreateThrowBomb(m_heavyDog0510Param->m_bossTask, 0);
 
     boost::shared_ptr<ThrowBomb> bomb(m_bomb.lock());
     if (bomb) {
-        UnkParams_80145B58 params(*position, *velocity, m_heavyDog0510Param->field_0x1DC, true);
+        UnkParams_80145B58 params(*position, *velocity, m_heavyDog0510Param->m_bombFuseTime, true);
         bomb->Launch(&params);
     }
 }
@@ -152,66 +154,69 @@ bool HeavyDog0510CtrlUnit_Bomb::Update(float arg) {
 HeavyDog0510CtrlUnit_FixLookCharCamera::HeavyDog0510CtrlUnit_FixLookCharCamera(
     HeavyDog0510VarParam *param)
     : BossCtrlUnit(param), HeavyDog0510CtrlUnit(param), BossCtrlUnit_FixLookCharCamera(param) {
-    field_0x40 = 0;
+    m_state = 0;
 }
 
 /* The override of BossCtrlUnit_FixLookCharCamera::UpdateCondition (behaviour from the body; the
- * meanings of the values are unknown). It clears field_0x40 and returns false when field_0x1B0
- * is below m_params.field_0x3C and field_0x194.y is below the height of the boss, or when the
- * boss is above field_0x1F0 and field_0x194.y is below -52. Otherwise state 0 sets the base's
- * two floats and vector from field_0x194.y and returns true: below -52 they are 120, 30 and
- * (0, -80, 0) and the state becomes 3, above 200 they are 120, 30 and the zero vector (state
- * 1), and otherwise 60, 16 and the zero vector (state 2). States 1 to 3 return true until
- * field_0x194.y is below 200 (state 1), above 200 or below -52 (state 2) or above -52 (state
- * 3); they then clear the state and return false. The two tests at the top read the variables
- * through m_heavyDog0510Param and the states through m_heavyDogParam, as the original does. */
+ * meanings of the values are unknown). It clears m_state and returns false when m_targetDistance
+ * is below m_params.cameraDisableDist and m_playerPosition.y is below the height of the boss, or
+ * when the boss is above m_cameraDisableHeight and m_playerPosition.y is below -52. Otherwise
+ * state 0 sets the base's two floats and vector from m_playerPosition.y and returns true: below
+ * -52 they are 120, 30 and (0, -80, 0) and the state becomes 3, above 200 they are 120, 30 and the
+ * zero vector (state 1), and otherwise 60, 16 and the zero vector (state 2). States 1 to 3 return
+ * true until m_playerPosition.y is below 200 (state 1), above 200 or below -52 (state 2) or above
+ * -52 (state 3); they then clear the state and return false. The two tests at the top read the
+ * variables through m_heavyDog0510Param and the states through m_heavyDogParam, as the original
+ * does. */
 bool HeavyDog0510CtrlUnit_FixLookCharCamera::UpdateCondition() {
-    if (m_heavyDog0510Param->field_0x1B0 < m_heavyDog0510Param->m_params.field_0x3C &&
-        m_heavyDog0510Param->field_0x194.y < m_heavyDog0510Param->m_charInfo->m_position.y) {
-        field_0x40 = 0;
+    if (m_heavyDog0510Param->m_targetDistance < m_heavyDog0510Param->m_params.cameraDisableDist &&
+        m_heavyDog0510Param->m_playerPosition.y < m_heavyDog0510Param->m_charInfo->m_position.y) {
+        m_state = 0;
         return false;
     }
-    if (m_heavyDog0510Param->m_charInfo->m_position.y > m_heavyDog0510Param->field_0x1F0 &&
-        m_heavyDog0510Param->field_0x194.y < -52.0f) {
-        field_0x40 = 0;
+    if (m_heavyDog0510Param->m_charInfo->m_position.y >
+            m_heavyDog0510Param->m_cameraDisableHeight &&
+        m_heavyDog0510Param->m_playerPosition.y < -52.0f) {
+        m_state = 0;
         return false;
     }
 
-    switch (field_0x40) {
+    switch (m_state) {
     case 0:
-        if (m_heavyDogParam->field_0x194.y < -52.0f) {
+        if (m_heavyDogParam->m_playerPosition.y < -52.0f) {
             field_0x8 = 120.0f;
             field_0xC = 30.0f;
             field_0x18 = g_zeroVector;
             field_0x18.y = -80.0f;
-            field_0x40 = 3;
-        } else if (m_heavyDogParam->field_0x194.y > 200.0f) {
+            m_state = 3;
+        } else if (m_heavyDogParam->m_playerPosition.y > 200.0f) {
             field_0x8 = 120.0f;
             field_0xC = 30.0f;
             field_0x18 = g_zeroVector;
-            field_0x40 = 1;
+            m_state = 1;
         } else {
             field_0x8 = 60.0f;
             field_0xC = 16.0f;
             field_0x18 = g_zeroVector;
-            field_0x40 = 2;
+            m_state = 2;
         }
         break;
     case 1:
-        if (m_heavyDogParam->field_0x194.y < 200.0f) {
-            field_0x40 = 0;
+        if (m_heavyDogParam->m_playerPosition.y < 200.0f) {
+            m_state = 0;
             return false;
         }
         break;
     case 2:
-        if (m_heavyDogParam->field_0x194.y > 200.0f || m_heavyDogParam->field_0x194.y < -52.0f) {
-            field_0x40 = 0;
+        if (m_heavyDogParam->m_playerPosition.y > 200.0f ||
+            m_heavyDogParam->m_playerPosition.y < -52.0f) {
+            m_state = 0;
             return false;
         }
         break;
     case 3:
-        if (m_heavyDogParam->field_0x194.y > -52.0f) {
-            field_0x40 = 0;
+        if (m_heavyDogParam->m_playerPosition.y > -52.0f) {
+            m_state = 0;
             return false;
         }
         break;

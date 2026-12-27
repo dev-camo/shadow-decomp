@@ -59,14 +59,14 @@ class HeavyDog0510CtrlUnit_FixLookCharCamera : public HeavyDog0510CtrlUnit,
     virtual bool UpdateCondition();
 
     /* The state of UpdateCondition, 0 to 3 (see HeavyDog0510CtrlUnit.cpp); the constructor clears
-     * it. */
-    /* 0x40 */ s32 field_0x40;
+     * it (name inferred). */
+    /* 0x40 */ s32 m_state;
 };
 CHECK_SIZEOF(HeavyDog0510CtrlUnit_FixLookCharCamera, 0x54);
 
 /* Holds a weak pointer to a thrown bomb. The constructor creates the bomb under the boss task
  * (CreateThrowBomb, kind 0) and, when the weak pointer then locks, passes the bomb a record built
- * from position, velocity, HeavyDog0510VarParam::field_0x1DC and true. The destructor calls
+ * from position, velocity, HeavyDog0510VarParam::m_bombFuseTime and true. The destructor calls
  * ThrowBomb::Finish on the bomb when it still exists, and Update returns true once it no
  * longer does (the parameter names are inferred). */
 class HeavyDog0510CtrlUnit_Bomb : public HeavyDog0510CtrlUnit {

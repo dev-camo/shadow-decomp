@@ -26,8 +26,8 @@ using Effect::System::EffectElement;
 HeavyDog0410ModeCtrlUnit_MOVETEST::~HeavyDog0410ModeCtrlUnit_MOVETEST() {}
 
 bool HeavyDog0410ModeCtrlUnit_MOVETEST::Update(float arg) {
-    m_heavyDog0410Param->field_0xF8 = m_heavyDog0410Param->field_0x17C;
-    m_heavyDog0410Param->field_0xF8.y = 0.0f;
+    m_heavyDog0410Param->m_destination = m_heavyDog0410Param->m_targetPosition;
+    m_heavyDog0410Param->m_destination.y = 0.0f;
     m_heavyDog0410Param->field_0x14 = 2; /* mode 2: WAIT */
     return false;
 }
@@ -40,33 +40,33 @@ bool HeavyDog0410ModeCtrlUnit_ATK_MINE::Update(float arg) {
 }
 
 HeavyDog0410ModeCtrlUnit_ATK_BARRIER::~HeavyDog0410ModeCtrlUnit_ATK_BARRIER() {
-    m_heavyDog0410Param->field_0x1C0 = 0.0f;
+    m_heavyDog0410Param->m_energy = 0.0f;
 }
 
 bool HeavyDog0410ModeCtrlUnit_ATK_BARRIER::Update(float arg) {
-    m_heavyDog0410Param->field_0xF8 = m_heavyDog0410Param->m_charInfo->m_position;
+    m_heavyDog0410Param->m_destination = m_heavyDog0410Param->m_charInfo->m_position;
     m_timer += arg;
 
     switch (m_state) {
     case 0:
-        if (m_timer > 1.5f &&
-            m_heavyDog0410Param->field_0x11C.Length() < m_heavyDog0410Param->m_params.field_0x14) {
+        if (m_timer > 1.5f && m_heavyDog0410Param->m_velocity.Length() <
+                                  m_heavyDog0410Param->m_params.moveSpeedThreshold) {
             Vector3 position(m_heavyDog0410Param->m_charInfo->m_position);
-            if (m_heavyDog0410Param->field_0x194.y > 40.0f) {
-                position.y = 0.5f * m_heavyDog0410Param->m_params.field_0x60 + 40.0f;
+            if (m_heavyDog0410Param->m_playerPosition.y > 40.0f) {
+                position.y = 0.5f * m_heavyDog0410Param->m_params.barrierHeight + 40.0f;
             } else {
-                position.y = 0.5f * m_heavyDog0410Param->m_params.field_0x60;
+                position.y = 0.5f * m_heavyDog0410Param->m_params.barrierHeight;
             }
             m_heavyDog0410Param->AddCtrlUnit(
                 new HeavyDogCtrlUnit_Barrier(m_heavyDog0410Param, &position, true));
-            m_heavyDog0410Param->field_0x1C0 = -1.0f;
+            m_heavyDog0410Param->m_energy = -1.0f;
             m_state = 1;
             m_timer = 0.0f;
         }
         break;
     case 1:
-        m_heavyDog0410Param->field_0x118 = 0.0f;
-        if (m_timer > m_heavyDog0410Param->m_params.field_0x64) {
+        m_heavyDog0410Param->m_travelDistance = 0.0f;
+        if (m_timer > m_heavyDog0410Param->m_params.barrierDuration) {
             UnkManager_80109D64::Instance()->EntryMessage(227, 0, 0, 0);
             m_heavyDog0410Param->field_0x14 = 2; /* mode 2: WAIT */
         }
@@ -83,7 +83,7 @@ bool HeavyDog0410ModeCtrlUnit_ATK_ROCKET::Update(float arg) {
 }
 
 HeavyDog0410ModeCtrlUnit_DESTROY::~HeavyDog0410ModeCtrlUnit_DESTROY() {
-    boost::shared_ptr<EffectElement> effect = field_0x10.lock();
+    boost::shared_ptr<EffectElement> effect = m_effect.lock();
     if (effect) {
         effect->RequestStop();
         effect.reset();
@@ -91,12 +91,12 @@ HeavyDog0410ModeCtrlUnit_DESTROY::~HeavyDog0410ModeCtrlUnit_DESTROY() {
 }
 
 bool HeavyDog0410ModeCtrlUnit_DESTROY::Update(float arg) {
-    if (field_0x18 == 0) {
+    if (m_goalRequested == 0) {
         MotionRange range;
         stMtnGetRange(m_heavyDog0410Param->field_0x3C, 0, &range);
         if (range.currentFrame > range.endFrame - 60.0f) {
             UnkManager_80074470::Instance()->fn_80175EEC(StageAction::Goal, false);
-            field_0x18 = 1;
+            m_goalRequested = 1;
         }
     }
     return false;
@@ -106,8 +106,8 @@ HeavyDog0410ModeCtrlUnit_BELOW_HALF::~HeavyDog0410ModeCtrlUnit_BELOW_HALF() {
     stMtnRequestSingleMotion(m_heavyDog0410Param->field_0x3C, m_heavyDog0410Param->field_0x44 + 1);
     m_heavyDog0410Param->field_0x18 = 0;
     m_heavyDog0410Param->field_0x1A = 1;
-    m_heavyDog0410Param->field_0x1C4 *= 0.5f;
-    m_heavyDog0410Param->field_0x1C0 = m_heavyDog0410Param->field_0x1C4;
+    m_heavyDog0410Param->m_maxEnergy *= 0.5f;
+    m_heavyDog0410Param->m_energy = m_heavyDog0410Param->m_maxEnergy;
 }
 
 bool HeavyDog0410ModeCtrlUnit_BELOW_HALF::Update(float arg) {
@@ -136,8 +136,8 @@ HeavyDog0410ModeCtrlUnit_GET_ATK::~HeavyDog0410ModeCtrlUnit_GET_ATK() {
 
 bool HeavyDog0410ModeCtrlUnit_GET_ATK::Update(float arg) {
     if (m_heavyDog0410Param->field_0x18 != 0) {
-        field_0x10 += g_gameState.frameTime.play.time;
-        if (field_0x10 > m_heavyDog0410Param->m_params.field_0x24) {
+        m_timer += g_gameState.frameTime.play.time;
+        if (m_timer > m_heavyDog0410Param->m_params.hitInvincibleTime) {
             m_heavyDog0410Param->field_0x14 = 2; /* mode 2: WAIT */
         }
     }
@@ -163,7 +163,7 @@ bool HeavyDog0410ModeCtrlUnit_ESCAPE::Update(float arg) {
     int i;
 
     for (i = 0; i < 4; i++) {
-        offset = corners[i] - m_heavyDog0410Param->field_0x194;
+        offset = corners[i] - m_heavyDog0410Param->m_playerPosition;
         offset.y = 0.0f;
         float distance = offset.Length();
         if (distance < nearestDistance) {
@@ -175,10 +175,11 @@ bool HeavyDog0410ModeCtrlUnit_ESCAPE::Update(float arg) {
     bestDot = -1.0f;
     for (i = 0; i < 4; i++) {
         if (i != nearest) {
-            offset = m_heavyDog0410Param->m_charInfo->m_position - m_heavyDog0410Param->field_0x194;
+            offset =
+                m_heavyDog0410Param->m_charInfo->m_position - m_heavyDog0410Param->m_playerPosition;
             offset.y = 0.0f;
             offset.Normalize();
-            cornerOffset = corners[i] - m_heavyDog0410Param->field_0x194;
+            cornerOffset = corners[i] - m_heavyDog0410Param->m_playerPosition;
             cornerOffset.y = 0.0f;
             cornerOffset.Normalize();
             float dot = Dot(offset, cornerOffset);
@@ -195,8 +196,8 @@ bool HeavyDog0410ModeCtrlUnit_ESCAPE::Update(float arg) {
         offset.y = 0.0f;
         float angle = std::atan2(-offset.x, -offset.z);
 
-        /* From here to the store in field_0xF8, the steps of CHASE's Update with another angle and
-         * distance. They are written out in both places, as is the creation of the mine below
+        /* From here to the store in m_destination, the steps of CHASE's Update with another angle
+         * and distance. They are written out in both places, as is the creation of the mine below
          * (the steps of ATK_MINE's constructor): an inline function holding either block, which
          * uses the inline vector operators, stays an out-of-line call under the one-level
          * inlining this code is built with, and the original makes no call there. */
@@ -214,17 +215,18 @@ bool HeavyDog0410ModeCtrlUnit_ESCAPE::Update(float arg) {
             direction.x = 1.0f;
             direction.z = 1.0f;
         }
-        direction *= m_heavyDog0410Param->m_params.field_0x6C;
-        m_heavyDog0410Param->field_0xF8 = m_heavyDog0410Param->m_charInfo->m_position + direction;
+        direction *= m_heavyDog0410Param->m_params.escapeStepDistance;
+        m_heavyDog0410Param->m_destination =
+            m_heavyDog0410Param->m_charInfo->m_position + direction;
     }
 
-    if (m_heavyDog0410Param->field_0x1C0 >= m_heavyDog0410Param->field_0x1C4) {
+    if (m_heavyDog0410Param->m_energy >= m_heavyDog0410Param->m_maxEnergy) {
         m_heavyDog0410Param->field_0x14 = 2; /* mode 2: WAIT */
         UnkManager_80109D64::Instance()->EntryMessage(228, 0, 0, 0);
     }
 
-    if (m_heavyDog0410Param->field_0x1B0 < m_heavyDog0410Param->m_params.field_0x5C) {
-        if (m_heavyDog0410Param->field_0x118 > m_heavyDog0410Param->field_0x1D8) {
+    if (m_heavyDog0410Param->m_targetDistance < m_heavyDog0410Param->m_params.barrierRadius) {
+        if (m_heavyDog0410Param->m_travelDistance > m_heavyDog0410Param->m_mineDropDistance) {
             Matrix34 matrix;
             MotionTransform *transform =
                 stMtnGetNodeTransform(m_heavyDog0410Param->field_0x3C, 4500);
@@ -233,20 +235,20 @@ bool HeavyDog0410ModeCtrlUnit_ESCAPE::Update(float arg) {
             transform = stMtnGetNodeTransform(m_heavyDog0410Param->field_0x3C, 4010);
             MotionMatrixToMatrix34(&matrix, &transform->matrix);
             Vector3 nodePosition4010 = GetTranslation(&matrix);
-            Vector3 minePoint = m_heavyDog0410Param->field_0x194 - nodePosition4010;
-            minePoint =
-                minePoint.Normalized() * m_heavyDog0410Param->field_0x1DC + nodePosition4010;
-            Vector3 mineVector = m_heavyDog0410Param->field_0x194 - nodePosition4010;
+            Vector3 minePoint = m_heavyDog0410Param->m_playerPosition - nodePosition4010;
+            minePoint = minePoint.Normalized() * m_heavyDog0410Param->m_mineTargetDistance +
+                        nodePosition4010;
+            Vector3 mineVector = m_heavyDog0410Param->m_playerPosition - nodePosition4010;
             mineVector.y = 0.0f;
-            mineVector = mineVector.Normalized() * m_heavyDog0410Param->field_0x1E0;
-            mineVector.y = m_heavyDog0410Param->field_0x1E4;
-            mineVector += m_heavyDog0410Param->field_0x11C;
+            mineVector = mineVector.Normalized() * m_heavyDog0410Param->m_mineHorizontalSpeed;
+            mineVector.y = m_heavyDog0410Param->m_mineVerticalSpeed;
+            mineVector += m_heavyDog0410Param->m_velocity;
             m_heavyDog0410Param->AddCtrlUnit(new HeavyDog0410CtrlUnit_Mine(
                 m_heavyDog0410Param, &nodePosition4500, &mineVector, &minePoint));
-            m_heavyDog0410Param->field_0x118 = 0.0f;
+            m_heavyDog0410Param->m_travelDistance = 0.0f;
         }
     } else {
-        m_heavyDog0410Param->field_0x144[m_heavyDog0410Param->field_0x138].field_0x2 = 1;
+        m_heavyDog0410Param->m_launchers[m_heavyDog0410Param->m_selectedLauncher].fireRequested = 1;
     }
     return false;
 }
@@ -257,33 +259,33 @@ bool HeavyDog0410ModeCtrlUnit_CHASE::Update(float arg) {
     m_timer += arg;
 
     Vector3 direction(g_zeroVector);
-    if (m_heavyDog0410Param->field_0x1BC > 0.5f * g_pi) {
+    if (m_heavyDog0410Param->m_targetAngle > 0.5f * g_pi) {
         direction.x = -1.0f;
         direction.z = 1.0f;
-    } else if (m_heavyDog0410Param->field_0x1BC > 0.0f) {
+    } else if (m_heavyDog0410Param->m_targetAngle > 0.0f) {
         direction.x = -1.0f;
         direction.z = -1.0f;
-    } else if (m_heavyDog0410Param->field_0x1BC > 0.5f * -g_pi) {
+    } else if (m_heavyDog0410Param->m_targetAngle > 0.5f * -g_pi) {
         direction.x = 1.0f;
         direction.z = -1.0f;
     } else {
         direction.x = 1.0f;
         direction.z = 1.0f;
     }
-    direction *= m_heavyDog0410Param->m_params.field_0x68;
-    m_heavyDog0410Param->field_0xF8 = m_heavyDog0410Param->m_charInfo->m_position + direction;
+    direction *= m_heavyDog0410Param->m_params.chaseStepDistance;
+    m_heavyDog0410Param->m_destination = m_heavyDog0410Param->m_charInfo->m_position + direction;
 
-    if (m_timer > 1.5f &&
-        m_heavyDog0410Param->field_0x1B0 < m_heavyDog0410Param->m_params.field_0x5C - 30.0f) {
+    if (m_timer > 1.5f && m_heavyDog0410Param->m_targetDistance <
+                              m_heavyDog0410Param->m_params.barrierRadius - 30.0f) {
         m_heavyDog0410Param->field_0x14 = 10; /* mode 10: ATK_BARRIER */
     }
-    m_heavyDog0410Param->field_0x144[m_heavyDog0410Param->field_0x138].field_0x2 = 1;
+    m_heavyDog0410Param->m_launchers[m_heavyDog0410Param->m_selectedLauncher].fireRequested = 1;
     return false;
 }
 
 HeavyDog0410ModeCtrlUnit_EDIT::~HeavyDog0410ModeCtrlUnit_EDIT() {
-    m_heavyDog0410Param->field_0x114 = 0;
-    m_heavyDog0410Param->field_0x115 = 0;
+    m_heavyDog0410Param->m_moveStopped = 0;
+    m_heavyDog0410Param->m_turnStopped = 0;
 }
 
 bool HeavyDog0410ModeCtrlUnit_EDIT::Update(float arg) {
@@ -293,7 +295,7 @@ bool HeavyDog0410ModeCtrlUnit_EDIT::Update(float arg) {
 HeavyDog0410ModeCtrlUnit_WAIT::~HeavyDog0410ModeCtrlUnit_WAIT() {}
 
 bool HeavyDog0410ModeCtrlUnit_WAIT::Update(float arg) {
-    if (m_heavyDog0410Param->field_0x1C0 >= m_heavyDog0410Param->field_0x1C4) {
+    if (m_heavyDog0410Param->m_energy >= m_heavyDog0410Param->m_maxEnergy) {
         m_heavyDog0410Param->field_0x14 = 3; /* mode 3: CHASE */
     } else {
         m_heavyDog0410Param->field_0x14 = 4; /* mode 4: ESCAPE */

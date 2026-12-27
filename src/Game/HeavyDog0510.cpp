@@ -89,19 +89,19 @@ void HeavyDog0510::Init() {
     /* field_0x8 is stored and loaded back for field_0x24, which a chained assignment does not
      * do. */
     m_varParam.field_0x8 = 140.0f;
-    m_varParam.m_params.field_0x10 = 0.5f * m_varParam.m_params.field_0x60;
+    m_varParam.m_params.arrivalDistance = 0.5f * m_varParam.m_params.barrierHeight;
     m_varParam.field_0x24 = m_varParam.field_0x8;
-    m_varParam.field_0xE8 = m_varParam.m_params.field_0x48;
+    m_varParam.m_launcherHealth = m_varParam.m_params.launcherHealth;
     m_varParam.field_0x6C = g_bossEffectLaunchInfo;
-    m_varParam.field_0xF8 = m_varParam.field_0xEC = m_varParam.m_charInfo->m_position;
-    m_varParam.field_0x116 = 0;
+    m_varParam.m_destination = m_varParam.m_homePosition = m_varParam.m_charInfo->m_position;
+    m_varParam.m_faceVelocity = 0;
 
-    Vector3 horizontal(m_varParam.field_0xEC);
+    Vector3 horizontal(m_varParam.m_homePosition);
     horizontal.y = 0.0f;
-    m_varParam.field_0x1F4 = horizontal.Length();
-    m_varParam.field_0x110 = std::atan2(-horizontal.x, -horizontal.z);
-    m_varParam.field_0x104 = m_varParam.field_0x110;
-    m_varParam.field_0x200 = this;
+    m_varParam.m_homeOrbitRadius = horizontal.Length();
+    m_varParam.m_orbitAngle = std::atan2(-horizontal.x, -horizontal.z);
+    m_varParam.m_destOrbitAngle = m_varParam.m_orbitAngle;
+    m_varParam.m_bossTask = this;
 
     m_varParam.AddCtrlUnit(new HeavyDogCtrlUnit_AttackCallbackBody(&m_varParam, 0));
     m_varParam.AddCtrlUnit(new HeavyDogCtrlUnit_AttackCallbackCanopy(&m_varParam, 1));
@@ -127,7 +127,7 @@ void HeavyDog0510::Init() {
     m_varParam.AddCtrlUnit(new HeavyDogCtrlUnit_CheckMotionAttribute(&m_varParam));
     m_varParam.AddCtrlUnit(new HeavyDogCtrlUnit_DispCanopy(&m_varParam, 6));
     m_varParam.AddCtrlUnit(new HeavyDogCtrlUnit_DispEnergy(&m_varParam, 7));
-    m_varParam.AddCtrlUnit(new BossCtrlUnit_Shadow(&m_varParam, m_varParam.m_params.field_0x70));
+    m_varParam.AddCtrlUnit(new BossCtrlUnit_Shadow(&m_varParam, m_varParam.m_params.shadowSize));
 
     if (field_0x31) {
         m_varParam.field_0x14 = 2;

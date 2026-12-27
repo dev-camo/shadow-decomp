@@ -99,7 +99,7 @@ class HeavyDog0410CtrlUnit_Mine : public HeavyDog0410CtrlUnit, public AttackCall
      * state 3, but not when state 3 becomes state 4; OnDamage clears it on every call. */
     /* 0x28 */ float m_time;
     /* When the state was not 4 at its start, Update adds the acceleration (m_destination -
-     * m_position) * HeavyDog0410VarParam::field_0x1F4 - m_velocity * field_0x1F8 times its
+     * m_position) * HeavyDog0410VarParam::m_mineSpring - m_velocity * m_mineDrag times its
      * argument to m_velocity, and then m_velocity times its argument to m_position (names
      * inferred). */
     /* 0x2C */ Vector3 m_position;
