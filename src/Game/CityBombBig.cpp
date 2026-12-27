@@ -40,8 +40,8 @@
 using SonicteamUSA::System::CharaColli::AttackCallbackParam;
 using SonicteamUSA::System::CharaColli::CharaColliAttack;
 
-/* The height of m_object2 above the character info's position and the distance beyond which it is
- * not drawn (names inferred from their uses). */
+/* The height of m_missionTarget above the character info's position and the depth beyond which it
+ * is not drawn (names inferred from their uses). */
 static const float s_objectHeight = MetersToUnits(3.4f);
 static const float s_objectFarDistance = MetersToUnits(120.0f);
 
@@ -68,10 +68,10 @@ CityBombBig::CityBombBig(Task *parent, SetAdapter *owner) : Gadget(parent, owner
         }
     }
 
-    m_object = fn_801E7128(m_charInfo, 0xAC00);
-    m_object2 = GiMissionTarget::Create(MISSION_DARK, 0);
-    m_object2->SetFarDistance(s_objectFarDistance);
-    m_object2->SetVisible(true);
+    m_target = fn_801E7128(m_charInfo, 0xAC00);
+    m_missionTarget = GiMissionTarget::Create(MISSION_DARK, 0);
+    m_missionTarget->SetFarDistance(s_objectFarDistance);
+    m_missionTarget->SetVisible(true);
     UpdateModelMatrix();
 
     m_particleCtrl = CreateGadgetParticleCtrl();
@@ -160,7 +160,7 @@ void CityBombBig::UpdateBody(float dt) {
 
             SwitchManager::Instance()->SetStateAndKeep(m_comId, 1);
             UnkManager_80009548::Instance()->StartShake(2.2f, 3.0f, 15.0f, 0);
-            m_object2.reset();
+            m_missionTarget.reset();
             m_owner->DeactivateAndKeepState();
             Finish();
         }
@@ -197,13 +197,13 @@ void CityBombBig::UpdateModelMatrix() {
     matrix.Translate(m_charInfo->m_position);
     matrix.RotateY(m_charInfo->m_rotation.y);
     m_model->SetMatrix(&matrix);
-    fn_800CCE38(m_object.get(), m_charInfo->m_position);
+    fn_800CCE38(m_target.get(), m_charInfo->m_position);
 
-    if (m_object2.get() != 0) {
+    if (m_missionTarget.get() != 0) {
         Vector3 above(0.0f, s_objectHeight, 0.0f);
 
         const Vector3 &position = above + m_charInfo->m_position;
-        m_object2->SetPosition(position);
+        m_missionTarget->SetPosition(position);
     }
 }
 

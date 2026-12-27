@@ -58,12 +58,12 @@ static const DefenseSystemBreakModels s_breakModelsA10503 = {
 static const DefenseSystemBreakModels *s_breakModels = &s_breakModelsA10500;
 
 /* The number of Targets around the gadget (name inferred). */
-static const u32 kObjectCount = 4;
+static const u32 kTargetCount = 4;
 
 const char *DefenseSystem::s_name = "DefenseSystem";
 
-/* The distance of the Targets from the gadget, the height of the second object above it and the
- * distance beyond which that object is not drawn (names inferred from their uses). */
+/* The distance of the Targets from the gadget, the height of the mission target above it and the
+ * depth beyond which it is not drawn (names inferred from their uses). */
 static const float s_objectDistance = MetersToUnits(1.5f);
 static const float s_object2Height = MetersToUnits(6.0f);
 static const float s_object2FarDistance = MetersToUnits(80.0f);
@@ -78,20 +78,20 @@ DefenseSystem::DefenseSystem(Task *parent, SetAdapter *owner)
     m_charInfo = CreateGadgetCharInfo(CharInfo::ID_DEFENSE_SYSTEM, CharInfo::CATEGORY_GADGET);
     ReadOwner(owner);
 
-    m_object = fn_801E7128(m_charInfo, 0xA400);
-    m_objects.reserve(kObjectCount);
-    for (u32 i = 0; i < kObjectCount; i++) {
-        m_objects.push_back(fn_801E7128(m_charInfo, 0x8800));
+    m_target = fn_801E7128(m_charInfo, 0xA400);
+    m_targets.reserve(kTargetCount);
+    for (u32 i = 0; i < kTargetCount; i++) {
+        m_targets.push_back(fn_801E7128(m_charInfo, 0x8800));
     }
 
-    m_object2 = GiMissionTarget::Create(MISSION_DARK, 0);
-    m_object2->SetFarDistance(s_object2FarDistance);
-    m_object2->SetVisible(true);
+    m_missionTarget = GiMissionTarget::Create(MISSION_DARK, 0);
+    m_missionTarget->SetFarDistance(s_object2FarDistance);
+    m_missionTarget->SetVisible(true);
 
     Vector3 above(0.0f, s_object2Height, 0.0f);
 
-    const Vector3 &object2Position = above + m_charInfo->m_position;
-    m_object2->SetPosition(object2Position);
+    const Vector3 &missionTargetPosition = above + m_charInfo->m_position;
+    m_missionTarget->SetPosition(missionTargetPosition);
 
     m_model = CreateGadgetModelInfo(RESOURCE_STAGE_GADGET, "DEFENSESYSTEM.BIN");
 
@@ -145,7 +145,7 @@ void DefenseSystem::UpdateBody(float dt) {
             }
         }
 
-        m_object2->SetVisible(false);
+        m_missionTarget->SetVisible(false);
         AudioManager::Instance()->Play(0x7732, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
         m_owner->DeactivateAndKeepState();
         ChangeState(m_setState->m_state, DefenseSystemSetState::STATE_DESTROYED);
@@ -208,13 +208,13 @@ void DefenseSystem::UpdateModelMatrix() {
     matrix.RotateZ(m_charInfo->m_rotation.z);
     matrix.RotateZ(m_angle);
     m_model->SetMatrix(&matrix);
-    fn_800CCE38(m_object.get(), m_charInfo->m_position);
+    fn_800CCE38(m_target.get(), m_charInfo->m_position);
 
     /* The Targets stand around the gadget at even angles. */
-    std::vector<boost::shared_ptr<Target> >::iterator it = m_objects.begin();
-    const float step = DegreesToRadians(360.0f) / kObjectCount;
+    std::vector<boost::shared_ptr<Target> >::iterator it = m_targets.begin();
+    const float step = DegreesToRadians(360.0f) / kTargetCount;
 
-    for (u32 i = 0; it != m_objects.end(); ++i, ++it) {
+    for (u32 i = 0; it != m_targets.end(); ++i, ++it) {
         Vector3 offset(0.0f, s_objectDistance, 0.0f);
 
         offset = RotateZ(offset, step * i);

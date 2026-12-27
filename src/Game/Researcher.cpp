@@ -25,7 +25,7 @@
 #include "boost/function.hpp"
 #include "boost/weak_ptr.hpp"
 
-/* The height of the second object above the character info and the distance beyond which it is not
+/* The height of the mission target above the character info and the depth beyond which it is not
  * drawn (names inferred). */
 static const float s_object2Height = MetersToUnits(1.0f);
 static const float s_object2FarDistance = MetersToUnits(20.0f);
@@ -51,16 +51,16 @@ Researcher::Researcher(Task *parent, SetAdapter *owner) : Gadget(parent, owner),
         CharCommandHandler(boost::bind(&Researcher::OnCommand, this, _1));
     ReadOwner(owner);
     m_model = CreateGadgetModelInfo(RESOURCE_STAGE_GADGET, "RESEARCHER.BIN");
-    m_object = fn_801E7128(boost::weak_ptr<CharInfo>(m_charInfo), 0xA000);
+    m_target = fn_801E7128(boost::weak_ptr<CharInfo>(m_charInfo), 0xA000);
 
-    m_object2 = GiMissionTarget::Create(MISSION_HERO, 0);
-    m_object2->SetFarDistance(s_object2FarDistance);
-    m_object2->SetVisible(true);
+    m_missionTarget = GiMissionTarget::Create(MISSION_HERO, 0);
+    m_missionTarget->SetFarDistance(s_object2FarDistance);
+    m_missionTarget->SetVisible(true);
 
     Vector3 above(0.0f, s_object2Height, 0.0f);
     const Vector3 &position = m_charInfo->m_position + above;
 
-    m_object2->SetPosition(position);
+    m_missionTarget->SetPosition(position);
 
     SetupModel();
 }
@@ -165,7 +165,7 @@ void Researcher::UpdateModelMatrix() {
     matrix.Translate(m_charInfo->m_position);
     matrix.RotateY(m_charInfo->m_rotation.y);
     m_model->SetMatrix(&matrix);
-    fn_800CCE38(m_object.get(), m_charInfo->m_position);
+    fn_800CCE38(m_target.get(), m_charInfo->m_position);
 }
 
 void Researcher::OnCommand(CharCommand &command) {
@@ -186,7 +186,7 @@ void Researcher::OnCommand(CharCommand &command) {
                 }
             }
 
-            m_object2.reset();
+            m_missionTarget.reset();
 
             {
                 boost::shared_ptr<CharInfo> character =

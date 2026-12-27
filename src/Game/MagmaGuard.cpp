@@ -23,7 +23,7 @@
 using SonicteamUSA::System::CharaColli::AttackCallbackParam;
 using SonicteamUSA::System::CharaColli::CharaColliAttack;
 
-/* The height of the second object above the character info's position (name inferred). */
+/* The height of the mission target above the character info's position (name inferred). */
 static const float s_object2Height = MetersToUnits(9.4f);
 
 /* The health of an undamaged gadget (name inferred). */
@@ -50,8 +50,8 @@ SetMagmaGuard::SetMagmaGuard(Task *parent, SetAdapter *owner) : Gadget(parent, o
         attack->m_damageCallback = AttackCallback(boost::bind(&SetMagmaGuard::OnDamage, this, _1));
     }
 
-    m_object2 = GiMissionTarget::Create(MISSION_DARK, 0);
-    m_object2->SetVisible(true);
+    m_missionTarget = GiMissionTarget::Create(MISSION_DARK, 0);
+    m_missionTarget->SetVisible(true);
     UpdateModelMatrix();
 }
 
@@ -156,10 +156,10 @@ void SetMagmaGuard::UpdateModelMatrix() {
         m_charInfo->GetMatrix(&matrix);
         m_model->SetMatrix(&matrix);
     }
-    if (m_object2.get() != 0) {
-        Vector3 object2Position = m_charInfo->m_position;
-        object2Position.y += s_object2Height;
-        m_object2->SetPosition(object2Position);
+    if (m_missionTarget.get() != 0) {
+        Vector3 missionTargetPosition = m_charInfo->m_position;
+        missionTargetPosition.y += s_object2Height;
+        m_missionTarget->SetPosition(missionTargetPosition);
     }
 }
 

@@ -20,8 +20,8 @@ class GiantLanternSetState;
  * attack with fire lights the lantern. Once lit it starts an effect at its position, plays the
  * sounds 0x7431 and 0x7430, sets the state of its com id, calls AddCount(1, 0) on the mission that
  * fn_800740E4 returns for 0 when it locks to a non-null pointer, calls SetAdapter::KeepState on its
- * owner and drops the object (GiMissionTarget::Create) that it shows above itself while unlit
- * (behaviour inferred). Method and member names are inferred unless they are placeholders. */
+ * owner and drops the mission target (GiMissionTarget::Create) that it shows above itself while
+ * unlit (behaviour inferred). Method and member names are inferred unless they are placeholders. */
 class GiantLantern : public Gadget {
   public:
     GiantLantern(Task *parent, SetAdapter *owner);
@@ -39,7 +39,7 @@ class GiantLantern : public Gadget {
     void CopyFromOwner(SetAdapter *owner);
     /* Passes the character info's position to the effect's base transform (SetBasePosition) when
      * the weak effect reference has not expired and locks to a non-null effect, and, while there
-     * is an object, places it s_objectHeight above that position (name inferred). */
+     * is a mission target, places it s_objectHeight above that position (name inferred). */
     void UpdatePositions();
     /* The damage callback (behaviour inferred): a player or NPC (IsAttackedByPlayerOrNpc) who
      * attacks with fire lights the lantern while it is unlit and gets ATTACK_RESULT_DAMAGED. Every
@@ -57,7 +57,7 @@ class GiantLantern : public Gadget {
     /* 0x30 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
     /* 0x38 */ boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> m_probe;
     /* Present while the lantern is unlit. */
-    /* 0x40 */ boost::shared_ptr<GiMissionTarget> m_object;
+    /* 0x40 */ boost::shared_ptr<GiMissionTarget> m_missionTarget;
     /* 0x48 */ boost::weak_ptr<Effect::System::EffectElement> m_effect;
     /* Bit 0 is set by OnDamage when the lantern is lit and consumed by UpdateBody. */
     /* 0x50 */ UnkBitFlags_80014E04 m_flags;

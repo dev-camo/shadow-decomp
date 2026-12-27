@@ -28,7 +28,7 @@ using SonicteamUSA::System::CharaColli::CharaColliAttack;
 
 static const char *s_modelFile = "SUPERCOMPUTER.BIN";
 
-/* The heights of the second object and of the Target above the character info's position (names
+/* The heights of the mission target and of the Target above the character info's position (names
  * inferred). */
 static const float s_object2Height = MetersToUnits(10.0f);
 static const float s_objectHeight = MetersToUnits(5.0f);
@@ -58,14 +58,14 @@ SetSuperComputer::SetSuperComputer(Task *parent, SetAdapter *owner) : Gadget(par
             AttackCallback(boost::bind(&SetSuperComputer::OnDamage, this, _1));
     }
 
-    m_object2 = GiMissionTarget::Create(MISSION_DARK, 0);
-    m_object2->SetVisible(true);
-    m_object = fn_801E72DC(0x800);
+    m_missionTarget = GiMissionTarget::Create(MISSION_DARK, 0);
+    m_missionTarget->SetVisible(true);
+    m_target = fn_801E72DC(0x800);
     UpdateModelMatrix();
 }
 
 SetSuperComputer::~SetSuperComputer() {
-    fn_801E7108(m_object);
+    fn_801E7108(m_target);
 }
 
 void SetSuperComputer::UpdateBody(float dt) {
@@ -134,7 +134,7 @@ void SetSuperComputer::UpdateBody(float dt) {
         m_state = 6;
         m_flags.Reset(1);
         m_flags.Set(0);
-        fn_801E7108(m_object);
+        fn_801E7108(m_target);
         break;
     }
     case 6:
@@ -166,15 +166,15 @@ void SetSuperComputer::UpdateModelMatrix() {
         matrix.RotateY(m_charInfo->m_rotation.y);
         m_model->SetMatrix(&matrix);
     }
-    if (m_object2.get() != 0) {
-        Vector3 object2Position = m_charInfo->m_position;
-        object2Position.y += s_object2Height;
-        m_object2->SetPosition(object2Position);
+    if (m_missionTarget.get() != 0) {
+        Vector3 missionTargetPosition = m_charInfo->m_position;
+        missionTargetPosition.y += s_object2Height;
+        m_missionTarget->SetPosition(missionTargetPosition);
     }
-    if (m_object.get() != 0) {
-        Vector3 objectPosition = m_charInfo->m_position;
-        objectPosition.y += s_objectHeight;
-        fn_800CCE38(m_object.get(), objectPosition);
+    if (m_target.get() != 0) {
+        Vector3 targetPosition = m_charInfo->m_position;
+        targetPosition.y += s_objectHeight;
+        fn_800CCE38(m_target.get(), targetPosition);
     }
 }
 

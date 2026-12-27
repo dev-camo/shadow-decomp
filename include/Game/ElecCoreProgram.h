@@ -13,7 +13,7 @@
 #include "layout_check.h"
 
 /* ElecCoreProgram (class name from RTTI; the gadget's descriptor is "ELEC_CORE"): the core of the
- * electric circuit area, shown with the CORE.BIN model, a second object (GiMissionTarget::Create)
+ * electric circuit area, shown with the CORE.BIN model, a mission target (GiMissionTarget::Create)
  * and a Target. Five of its parts (ids 3 to 7) keep spinning; while it waits, its "mat1" material
  * pulses. An attack while it waits and no hit is being shown takes one of its 16 hits and flashes
  * its "mat2" material; otherwise the colour of "mat2" shows how many hits are left. When the last
@@ -42,7 +42,7 @@ class ElecCoreProgram : public Gadget {
     /* Copies the owner's position and rotation into the character info. */
     void CopyFromOwner(SetAdapter *owner);
     /* Places the model at the character info's position, turned about the y axis by its rotation,
-     * the Target at that position and the second object 34 units above it. */
+     * the Target at that position and the mission target 34 units above it. */
     void UpdateModelMatrix();
     /* Turns each spinning part (ids 3 to 7) about the z and x axes by its fixed angles and about
      * the y axis by its angle in m_partAngles, which advances by dt times its spin speed, on top
@@ -82,7 +82,7 @@ class ElecCoreProgram : public Gadget {
     /* 0x2B4 */ float m_partAngles[9]; /* the y angles of the spinning parts (ids 3 to 7) */
     /* 0x2D8 */ float m_time;          /* the pulse time in state 0, the break time in state 1 */
     /* 0x2DC */ float m_hitTime;       /* how long the current hit is still shown */
-    /* 0x2E0 */ boost::shared_ptr<GiMissionTarget> m_object2;
+    /* 0x2E0 */ boost::shared_ptr<GiMissionTarget> m_missionTarget;
 };
 CHECK_SIZEOF(ElecCoreProgram, 0x2E8);
 

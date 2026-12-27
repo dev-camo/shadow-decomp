@@ -13,7 +13,7 @@
 namespace SecretDisk {
 
 /* SecretDisk::SecretDisk (class name from RTTI): a gadget, in the namespace SecretDisk, that shows
- * the SECRETDISK.BIN model at the owner's position with a second object (GiMissionTarget::Create)
+ * the SECRETDISK.BIN model at the owner's position with a mission target (GiMissionTarget::Create)
  * above it. Once a player has touched the model, the gadget calls AddCount(1, 0) on the mission
  * that fn_800740E4 returns for 2 when it locks to a non-null pointer, starts an effect 6 units
  * below its position, plays a sound, calls SetAdapter::DeactivateAndKeepState on its owner (through
@@ -36,7 +36,7 @@ class SecretDisk : public Gadget {
     /* Copies the owner's position and rotation into the gadget and clears m_state (name
      * inferred). */
     void CopyFromOwner(SetAdapter *owner);
-    /* Places the model at the character info and, while there is one, the second object
+    /* Places the model at the character info and, while there is one, the mission target
      * s_objectHeight above the character info's position (name inferred). */
     void UpdateModelMatrix();
     /* The model's collision callback: in state 1, the touch of a player moves the gadget to state 2
@@ -47,7 +47,7 @@ class SecretDisk : public Gadget {
 
     /* 0x30 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
     /* 0x38 */ boost::shared_ptr<GadgetModelInfo> m_model;
-    /* 0x40 */ boost::shared_ptr<GiMissionTarget> m_object;
+    /* 0x40 */ boost::shared_ptr<GiMissionTarget> m_missionTarget;
     /* 0x48 */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> m_particleCtrl;
     /* 0 after construction or a reset, 1 while waiting for a hit, 2 once hit (inferred). */
     /* 0x50 */ s32 m_state;

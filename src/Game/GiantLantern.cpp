@@ -34,8 +34,8 @@ using SonicteamUSA::System::CharaColli::CharaColliAttack;
  * temporary as the original's start-up function does. */
 static Vector3 s_effectDirection = Vector3(0.0f, 0.0f, -1.0f);
 
-/* The height of the object above the character info's position and the distance beyond which it is
- * not drawn (names inferred from their uses). */
+/* The height of the mission target above the character info's position and the depth beyond which
+ * it is not drawn (names inferred from their uses). */
 static const float s_objectHeight = MetersToUnits(1.3f);
 static const float s_objectFarDistance = MetersToUnits(40.0f);
 
@@ -94,14 +94,14 @@ GiantLantern::GiantLantern(Task *parent, SetAdapter *owner) : Gadget(parent, own
             attack->m_damageEnabled = false;
         }
     } else {
-        m_object = GiMissionTarget::Create(MISSION_DARK, 0);
-        m_object->SetFarDistance(s_objectFarDistance);
-        m_object->SetVisible(true);
+        m_missionTarget = GiMissionTarget::Create(MISSION_DARK, 0);
+        m_missionTarget->SetFarDistance(s_objectFarDistance);
+        m_missionTarget->SetVisible(true);
 
         Vector3 above(0.0f, s_objectHeight, 0.0f);
 
-        const Vector3 &objectPosition = above + m_charInfo->m_position;
-        m_object->SetPosition(objectPosition);
+        const Vector3 &missionTargetPosition = above + m_charInfo->m_position;
+        m_missionTarget->SetPosition(missionTargetPosition);
 
         boost::shared_ptr<CharaColliAttack> attack(
             CharaColliManagerSingleton::Instance()->GetAttack(m_probe).lock());
@@ -166,7 +166,7 @@ void GiantLantern::UpdateBody(float dt) {
         }
 
         m_owner->KeepState();
-        m_object.reset();
+        m_missionTarget.reset();
         m_flags.Reset(0);
     }
 }
@@ -195,11 +195,11 @@ void GiantLantern::UpdatePositions() {
         }
     }
 
-    if (m_object.get() != 0) {
+    if (m_missionTarget.get() != 0) {
         Vector3 above(0.0f, s_objectHeight, 0.0f);
 
-        const Vector3 &objectPosition = above + m_charInfo->m_position;
-        m_object->SetPosition(objectPosition);
+        const Vector3 &missionTargetPosition = above + m_charInfo->m_position;
+        m_missionTarget->SetPosition(missionTargetPosition);
     }
 }
 

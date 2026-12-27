@@ -27,8 +27,7 @@ using SonicteamUSA::System::CharaColli::CharaColliAttack;
 
 static const char *s_modelFile = "BASWITCH.BIN";
 
-/* The heights of the target object and of the second object above the character info (names
- * inferred). */
+/* The heights of m_target and m_missionTarget above the character info (names inferred). */
 static const float s_objectHeight = MetersToUnits(1.0f);
 static const float s_object2Height = MetersToUnits(5.0f);
 
@@ -48,9 +47,9 @@ BASwitch::BASwitch(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     CopyFromOwner(owner);
     SetupModels();
 
-    m_object2 = GiMissionTarget::Create(MISSION_DARK, 0);
-    m_object2->SetVisible(true);
-    m_object = fn_801E7128(boost::weak_ptr<CharInfo>(m_charInfo), Target::Status::Vacuum);
+    m_missionTarget = GiMissionTarget::Create(MISSION_DARK, 0);
+    m_missionTarget->SetVisible(true);
+    m_target = fn_801E7128(boost::weak_ptr<CharInfo>(m_charInfo), Target::Status::Vacuum);
 
     if (IsSwitchRecordOn(m_comId)) {
         SwitchManager::Instance()->SetState(m_comId, 1);
@@ -66,7 +65,7 @@ BASwitch::BASwitch(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
 }
 
 BASwitch::~BASwitch() {
-    fn_801E7108(m_object);
+    fn_801E7108(m_target);
 }
 
 void BASwitch::UpdateBody(float dt) {
@@ -133,16 +132,16 @@ void BASwitch::UpdateModelMatrix() {
         }
     }
 
-    if (m_object2.get() != 0) {
+    if (m_missionTarget.get() != 0) {
         Vector3 position = m_charInfo->m_position;
         position.y += s_object2Height;
-        m_object2->SetPosition(position);
+        m_missionTarget->SetPosition(position);
     }
 
-    if (m_object.get() != 0) {
+    if (m_target.get() != 0) {
         Vector3 position = m_charInfo->m_position;
         position.y += s_objectHeight;
-        fn_800CCE38(m_object.get(), position);
+        fn_800CCE38(m_target.get(), position);
     }
 }
 
