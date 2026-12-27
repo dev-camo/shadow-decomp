@@ -107,7 +107,7 @@
 #include "Game/MissionManager.h"
 #include "Game/PlayerManager.h"
 #include "Game/UnkManager_80109D64.h"
-#include "Game/UnkManager_80178678.h"
+#include "Game/StageTriggerEvent.h"
 #include "Game/TaskManager.h"
 #include "boost/shared_ptr.hpp"
 #include <dolphin/types.h>
@@ -218,7 +218,7 @@ extern "C" void CreateSingletons(void) {
     StageActionManager::Instance();
     StageInfoTable::Instance();
     StageStatus::Instance();
-    UnkManager_80178678::Instance();
+    StageTriggerEvent::Instance();
     UnkObject_801723E0::Instance();
     EventMovieManager::Instance();
     Singleton<UnkPackList_801702E4, CreateStatic<UnkPackList_801702E4> >::Instance();

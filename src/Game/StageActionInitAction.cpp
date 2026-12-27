@@ -4,18 +4,17 @@
 #include "Game/GameState.h"
 #include "Game/Fade.h"
 #include "Game/StageActionManager.h"
-#include "Game/UnkManager_80178678.h"
+#include "Game/StageTriggerEvent.h"
 #include <dolphin/types.h>
 
-/* Stage init state read by InitAction::Update and set to 1 by fn_80176C84.cpp. */
-s32 lbl_805EFC20;
-
 namespace StageAction {
+
+InitAction::State InitAction::s_state;
 
 InitAction::InitAction() {
     g_gameState.currentStage.SetStopped(true);
     g_gameState.frameTime.play.scale = 0.0f;
-    lbl_805EFC20 = 0;
+    s_state = STATE_WAIT;
     g_gameState.splitScreen.screenMode = 0;
     g_gameState.currentStage.SetStopped(true);
 }
@@ -23,17 +22,17 @@ InitAction::InitAction() {
 InitAction::~InitAction() {}
 
 void InitAction::Update() {
-    switch (lbl_805EFC20) {
-    case 0:
+    switch (s_state) {
+    case STATE_WAIT:
         break;
-    case 1:
+    case STATE_READY:
         if (g_gameState.currentStage.isTwoPlayer) {
             StageActionManager::Instance()->ChangeEntry(StageAction::Show, true);
         } else if (g_gameState.sequence.isFlashback) {
             StageActionManager::Instance()->ChangeEntry(StageAction::Flashback, true);
         } else {
             StageActionManager::Instance()->ChangeEntry(StageAction::Play, true);
-            UnkManager_80178678::Instance()->StartEvent(EVENT_MOVIE_PRE_STAGE);
+            StageTriggerEvent::Instance()->StartEvent(EVENT_MOVIE_PRE_STAGE);
             FadeManagerSingleton::Instance()->SetAlpha(1.0f);
         }
         break;

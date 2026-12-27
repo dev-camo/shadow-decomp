@@ -18,10 +18,4 @@ class Player;
 extern s32 g_player1Id;
 extern s32 g_player2Id;
 
-/* Signatures inferred from the original callers and bodies. */
-extern "C" {
-/* Respawns active players using the stage spawn data (USA 0x80176E84). */
-void fn_80176E84(bool useOffset);
-}
-
 #endif

@@ -64,10 +64,24 @@ class IAction {
  * not established. */
 class InitAction : public IAction {
   public:
+    /* An enumeration in the original too: s_state is a word in the GameCube releases (USA (GUPE8P)
+     * 0x805EFC20) and a single byte in the PS2 release (SLUS-21261, sb at 0x2F9AB0), as the
+     * enumerations of the two compilers are. The names are inferred. */
+    enum State { STATE_WAIT, STATE_READY };
+
+    /* Stops the play (CurrentStage::SetStopped) and sets STATE_WAIT. */
     InitAction();
     ~InitAction();
 
+    /* In STATE_READY requests the action with which the stage begins: StageAction::Show in a stage
+     * for two players, StageAction::Flashback in a flashback, and StageAction::Play otherwise,
+     * where the event in front of the stage follows (StageTriggerEvent::StartEvent) and the screen
+     * is covered (FadeManager::SetAlpha). */
     virtual void Update(); /* 0x80205C70 */
+
+    /* TStageInitalizeTask sets STATE_READY when the stage is set up. That it is a static member is
+     * inferred. */
+    static State s_state;
 
   private:
     InitAction(const InitAction &);
@@ -197,9 +211,10 @@ class RestartAction : public IAction {
     ~RestartAction();
 
     /* State 0: once the screen is covered (GetFadeState), clears messages/owners/effects and enters
-     * state 1 (m_timer = 2). State 1: after countdown, calls StageStatus::Reset(false), respawns
-     * players (0..1) with useOffset = false, and enters state 2 (m_timer = 2). State 2: after
-     * countdown, spawns TStageInitalizeTask(the Scene root, 2), requests StageAction::Init, resets
+     * state 1 (m_timer = 2). State 1: after countdown, calls StageStatus::Reset(false), puts the
+     * players back to their start positions (PlacePlayers(false)) and resets them, and enters state
+     * 2 (m_timer = 2). State 2: after countdown, creates a TStageInitalizeTask that keeps the
+     * players, requests StageAction::Init, resets
      * owners/missions/switches/enemies/renderer/players, calls the stage's own startOver function
      * (StageInfo) if it has one, sets the three time scales of g_gameState.frameTime to 1.0f, and
      * calls GameClock::ResetStageTime. */
@@ -227,12 +242,12 @@ class ContinueAction : public IAction {
     /* State 0: once the screen is covered (GetFadeState), clears messages/effects/owners/switch
      * counter and enters state 1 (m_timer = 2). State 1: after countdown, requests
      * StageAction::TryAgain if player 0 has no lives left; otherwise resets stage state (including
-     * MissionManager::Instance()->fn_8016DF7C() on USA), respawns players (0..1), and enters state
-     * 2 (m_timer = 2). State 2: after countdown, spawns TStageInitalizeTask(the Scene root, 2),
-     * requests StageAction::Init, resets enemies (and calls
-     * MissionManager::Instance()->fn_8016DF7C() on Japan/PAL)/renderer, calls the stage's own
-     * resume function (StageInfo) if it has one, and sets character.scale and field_0x24 of
-     * g_gameState.frameTime to 1.0f. */
+     * MissionManager::Instance()->fn_8016DF7C() on USA), puts the players back to their start
+     * positions (PlacePlayers(true)) and resets them, and enters state 2 (m_timer = 2). State 2:
+     * after countdown, creates a TStageInitalizeTask that keeps the players, requests
+     * StageAction::Init, resets enemies (and calls MissionManager::Instance()->fn_8016DF7C() on
+     * Japan/PAL)/renderer, calls the stage's own resume function (StageInfo) if it has one, and
+     * sets character.scale and field_0x24 of g_gameState.frameTime to 1.0f. */
     virtual void Update(); /* 0x802043AC */
     /* Returns true when m_state == 2. */
     virtual bool IsStageReset(); /* 0x80204398 */

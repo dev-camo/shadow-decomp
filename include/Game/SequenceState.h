@@ -38,7 +38,7 @@ struct SequenceState {
      * then, with an ID of its own (MissionManagerTask), and the lives have their own count. */
     /* 0x59 */ bool isHardMode;
     /* StageSequence::PlayFlashback runs, which shows the movies and events of a route again.
-     * fn_80176E84 then puts player 0 far away, at (-100000, -100000, -100000). */
+     * PlacePlayers then puts player 0 far away, at (-100000, -100000, -100000). */
     /* 0x5A */ bool isFlashback;
     /* In the story, the lives of player 0 at the goal of a stage of the last story
      * (StageInfo::FLAG_LAST_STORY: "DoomsCore" and "BossLast"). "BossLast" starts with them
