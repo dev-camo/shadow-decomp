@@ -214,8 +214,8 @@ CHECK_SIZEOF(Vehicle::VehicleCarKindInfo, 0x2C);
 } // namespace Vehicle
 
 /* The car kinds, in vehicle kind order (placeholder name). The central descriptor table
- * (lbl_8052B080) points to the m_gadget of each, the vehicle kind table (Game/fn_801B4850.cpp) to
- * the m_vehicle of each. */
+ * (g_gadgetTypeInfos) points to the m_gadget of each, the vehicle kind table (Game/fn_801B4850.cpp)
+ * to the m_vehicle of each. */
 extern Vehicle::VehicleCarKindInfo lbl_8053B948[4];
 
 #endif

@@ -40,7 +40,7 @@ void SetManager::Load(int stageNumber, int stageIndex) {
 
     InitializeSetAdapterFlags();
     m_dataControl->LoadBitTable("setid.bin");
-    m_dataControl->SelectGadgetTypes(lbl_8052B080, stageIndex);
+    m_dataControl->SelectGadgetTypes(g_gadgetTypeInfos, stageIndex);
     GetCommonSetFileName(commonPath, sizeof(commonPath), stageNumber);
     m_dataControl->Load(commonPath);
     if (g_gameState.sequence.isHardMode) {
@@ -58,14 +58,14 @@ void SetManager::Load(int stageNumber, int stageIndex) {
     m_dataControl->Load(path, SetAdapter::FLAG_DS1_SET,
                         SetAdapter::FLAG_COMMON_SET | SetAdapter::FLAG_NORMAL_SET |
                             SetAdapter::FLAG_HARD_SET);
-    m_dataControl->InitializeGadgetTypes(lbl_8052B080);
-    m_dataControl->m_types = lbl_8052B080;
+    m_dataControl->InitializeGadgetTypes(g_gadgetTypeInfos);
+    m_dataControl->m_types = g_gadgetTypeInfos;
     m_dataControl->SetUpSetAdapter();
     m_enabled = 1;
 }
 
 void SetManager::Unload() {
-    m_dataControl->FinalizeGadgetTypes(lbl_8052B080);
+    m_dataControl->FinalizeGadgetTypes(g_gadgetTypeInfos);
     m_dataControl->Unload();
     m_dataControl->UnloadBitTable();
     FinalizeSetAdapterFlags();

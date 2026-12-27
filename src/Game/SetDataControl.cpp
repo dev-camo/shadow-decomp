@@ -383,14 +383,14 @@ bool SetDataControl::SelectGadgetTypes(GadgetTypeInfo **types, int stage) {
         return false;
     }
     for (int i = 0; types[i] != 0; i++) {
-        types[i]->field_0x1B &= ~1;
+        types[i]->flags &= ~GadgetTypeInfo::FLAG_SELECTED;
     }
     for (int i = 0; i < m_setIdCount; i++) {
         u32 mask = m_setIds[i].stageMask[stage / 32];
         if (mask & (1 << (31 - stage % 32))) {
             GadgetTypeInfo *type = FindType(types, m_setIds[i].kind);
             if (type != 0) {
-                type->field_0x1B |= 1;
+                type->flags |= GadgetTypeInfo::FLAG_SELECTED;
             }
         }
     }
@@ -400,7 +400,8 @@ bool SetDataControl::SelectGadgetTypes(GadgetTypeInfo **types, int stage) {
 void SetDataControl::InitializeGadgetTypes(GadgetTypeInfo **types) {
     int count = 0;
     for (; types[count] != 0; count++) {
-        if ((types[count]->field_0x1B & 1) && types[count]->initialize != 0) {
+        if ((types[count]->flags & GadgetTypeInfo::FLAG_SELECTED) &&
+            types[count]->initialize != 0) {
             types[count]->initialize();
         }
     }
@@ -409,7 +410,7 @@ void SetDataControl::InitializeGadgetTypes(GadgetTypeInfo **types) {
 
 void SetDataControl::FinalizeGadgetTypes(GadgetTypeInfo **types) {
     for (int i = 0; types[i] != 0; i++) {
-        if ((types[i]->field_0x1B & 1) && types[i]->finalize != 0) {
+        if ((types[i]->flags & GadgetTypeInfo::FLAG_SELECTED) && types[i]->finalize != 0) {
             types[i]->finalize();
         }
     }

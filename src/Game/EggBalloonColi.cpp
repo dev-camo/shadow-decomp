@@ -184,7 +184,7 @@ GadgetTypeInfo g_eggBalloonColiGadgetTypeInfo = {
     EggBalloonColi::Finalize,
     EggBalloonColi::Create,
     0,
-    0x800,
+    SetAdapter::FLAG_ALWAYS_IN_RANGE,
     0x1451,
     1,
     0,

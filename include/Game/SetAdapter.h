@@ -107,8 +107,8 @@ class SetAdapter {
      * size, with the same effect on FLAG_ERROR. */
     void SetParams(const void *params, int size);
     /* Returns the record's parameters themselves, or null when the object's type has no parameter
-     * table or the record no parameters. Unchecked: m_typeIndex must index lbl_8052B080, and the
-     * entry must not be null. */
+     * table or the record no parameters. Unchecked: m_typeIndex must index g_gadgetTypeInfos, and
+     * the entry must not be null. */
     void *GetParamBlock();
 
     /* Copy the record's flags, set or clear the bits given in them, and test whether they have all
@@ -180,7 +180,7 @@ class SetAdapter {
     /* 0x08 */ SetAdapter *m_next;
     /* The task registered with AttachTask. */
     /* 0x0C */ Task *m_task;
-    /* The index of the object's type in lbl_8052B080, or -1 (SetDataControl::SetUpSetAdapter
+    /* The index of the object's type in g_gadgetTypeInfos, or -1 (SetDataControl::SetUpSetAdapter
      * stores it; name inferred). */
     /* 0x10 */ int m_typeIndex;
     /* The object that SetState stores here, a SetAdapterState or a class derived from it (the

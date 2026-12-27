@@ -161,7 +161,7 @@ GadgetTypeInfo g_escapePlaneColiGadgetTypeInfo = {
     EscapePlaneColi::Finalize,
     EscapePlaneColi::Create,
     0,
-    0x800,
+    SetAdapter::FLAG_ALWAYS_IN_RANGE,
     0x13F2,
     1,
     0,

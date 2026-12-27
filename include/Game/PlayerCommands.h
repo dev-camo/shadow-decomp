@@ -366,7 +366,7 @@ CHECK_SIZEOF(AddWeaponCommand, 0x1C);
  * constructor, stores item and count at 0x14 and 0x18, and stores arg2 as a byte at 0x1C
  * (field_0x1C meaning unknown; parameter types inferred from fn_8015F6EC and the callers at
  * 0x80277764 and 0x80322DA4 in USA (GUPE8P)). It is defined in the class: its kept copy
- * (0x8015F760) follows fn_8015F6EC in fn_8015F5D8.cpp; the destructor (0x8009D3AC) and the vtable
+ * (0x8015F760) follows fn_8015F6EC in GadgetList.cpp; the destructor (0x8009D3AC) and the vtable
  * are elsewhere. */
 class GetItemCommand : public PlayerCommand {
   public:

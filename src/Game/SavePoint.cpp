@@ -368,6 +368,10 @@ static GadgetParamInfo s_paramInfo[] = {
 };
 
 GadgetTypeInfo lbl_80526EA0 = {
-    "SAVEPOINT", fn_80117468, fn_80117448, SavePoint::SavePoint::Create, 0, 0x200, 5, 1,
-    0,           10,          s_paramInfo,
+    "SAVEPOINT", fn_80117468,
+    fn_80117448, SavePoint::SavePoint::Create,
+    0,           SetAdapter::FLAG_SAVED,
+    5,           1,
+    0,           10,
+    s_paramInfo,
 };
