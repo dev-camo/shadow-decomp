@@ -313,11 +313,7 @@ void WalkerModelImpl::UpdateDamage(float dt) {
         }
         break;
     case 200:
-        /* Matching workaround: step 200 is listed as an empty case. With it the switch has the
-         * original's compare tree, which tests 201 with a bge to the end before the default
-         * branch (USA (GUPE8P) 0x8020ED60-0x8020ED6C); without it the function is 0xA8 bytes
-         * instead of 0xAC; no other value from 101 to 199, nor 202 or 300, gives that tree.
-         * Nothing in this file sets step 200 or 201. Revisit if the code that sets them is found. */
+        /* Nothing in this file sets step 200 or 201. */
         break;
     }
 }
@@ -337,10 +333,7 @@ void WalkerModelImpl::UpdateJump(float dt) {
         }
         break;
     case 2:
-        /* Matching workaround: the last step is listed as an empty case. With it the switch has
-         * the original's compare tree, an unreachable branch to the end after the default branch
-         * (USA (GUPE8P) 0x8020EA3C-0x8020EA44); without it the function is 0x10C bytes instead of
-         * 0x110. Revisit if another natural form gives that tree. */
+        /* The last step has nothing to do. */
         break;
     }
 }

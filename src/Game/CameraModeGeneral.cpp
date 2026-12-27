@@ -455,10 +455,7 @@ void UnkGeneralState_801C4594::fn_801C3994(float dt) {
 
 void UnkGeneralState_801C4594::fn_801C36FC(Vector3 *start, float dt) {
     if (!IsZero(field_0x130)) {
-        /* Matching workaround: an unused copy of *start. The original copies it with the
-         * out-of-line copy constructor into a stack slot that nothing reads (call at 0x801C3740 in
-         * USA (GUPE8P), to 0x4C(r1)); without the copy the function is three instructions
-         * shorter. Revisit if the original statement that made this copy is identified. */
+        /* Nothing reads this copy; the original makes it all the same. */
         Vector3 original(*start);
         float alongDelta;
         float across = dt * (field_0x130 * s_unk805EF8D8) + field_0xF4;

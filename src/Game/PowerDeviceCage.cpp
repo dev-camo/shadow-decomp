@@ -137,10 +137,7 @@ void PowerDeviceCage::UpdateBody(float dt) {
         }
         break;
 
-    /* Matching workaround: state 1 has no work of its own here, but the original's compare tree
-     * tests it first (cmpwi 1); without this arm UpdateBody is 0xC bytes shorter, and with an if
-     * on state 0 instead of the switch 0x10 bytes shorter. Revisit when the state 1 arm's body or
-     * the state enumeration is found. */
+    /* State 1, entered above, has no work of its own here. */
     case 1:
         break;
     }

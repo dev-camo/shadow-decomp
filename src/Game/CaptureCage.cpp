@@ -202,12 +202,6 @@ void CaptureCage::OnDamage(AttackCallbackParam &param) {
                 param.m_result = ATTACK_RESULT_DAMAGED;
             }
 
-            /* Matching workaround: this return ends the block of the locked attack object. The
-             * original destroys that pointer at the end of the block and branches to the end of
-             * the function (0x800F392C-0x800F3938), and destroys it again on its own for a failed
-             * lock (0x800F393C); without the return both paths share one destructor call (79
-             * words instead of the original's 83). Revisit if another form gives the original's
-             * layout. */
             return;
         }
     }

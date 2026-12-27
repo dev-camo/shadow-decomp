@@ -452,10 +452,7 @@ void FootingMovable::MovePause(float dt) {
     m_angle += dt * (20.0f * m_params.acc);
 
     Vector3 offset(m_params.param0, m_params.param1, m_params.param2);
-    /* Matching workaround: end is never read. The original computes it all the same (the calls
-     * to Vector3::Sum and the Vector3 copy constructor at USA (GUPE8P) 0x80149E60 and
-     * 0x80149E6C); without it the function is 93 words with two calls fewer instead of 100.
-     * Revisit when the original's use of end is understood. */
+    /* Nothing reads end; the original computes it all the same. */
     Vector3 end = m_start + offset;
     float halfLength = 0.5f * offset.Length();
 

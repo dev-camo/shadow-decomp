@@ -202,11 +202,8 @@ void SecretDoor::UpdateBody(float dt) {
         }
         break;
 
-    /* STATE_OPENING stores this state; nothing more happens in it until a reset (ReadOwner)
-     * returns to STATE_START.
-     * Matching workaround: the state is listed as an empty case. With it the switch has the
-     * original's compare tree; without it UpdateBody is 180 words instead of 181 and 149 of them
-     * differ. Revisit when the original's handling of this state is found. */
+    /* STATE_OPENING stores this state; nothing more happens in it until a reset (ReadOwner) returns
+     * to STATE_START. */
     case STATE_OPEN:
         break;
     }

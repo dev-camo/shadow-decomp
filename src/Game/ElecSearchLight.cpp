@@ -113,11 +113,6 @@ ElecSearchLight::~ElecSearchLight() {
     }
 }
 
-/* Matching workaround: the return inside the if repeats the final one. With one trailing return
- * the shift constant 1 goes to r3 instead of r5 and the prologue and epilogue are scheduled
- * differently (9 of the 23 words differ); an early return when the bit is clear makes the function
- * 0x60 bytes instead of 0x5C. Revisit if the original form of this callback (ElecBomb's
- * SetPartVisibility has the same body) is found. */
 static GadgetModelPart *fn_80154DA0(GadgetModelPart *part, void *userData) {
     /* userData carries the bit mask, not a pointer. */
     u32 mask = static_cast<u32>(reinterpret_cast<std::uintptr_t>(userData));

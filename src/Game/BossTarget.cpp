@@ -25,12 +25,7 @@
  * node that stMtnGetNodeTransform finds and a valid offset pointer. */
 UnkBossTargetImpl_8017B218::UnkBossTargetImpl_8017B218(BossVarParam *param) : m_param(param) {
     const UnkBossParamRecord2 *record = m_param->field_0x4->field_0x18;
-    /* Matching workaround: an unused shared_ptr<Target>. The original constructs a
-     * shared_ptr<Target> at stack offset 0x18 before the loop (USA (GUPE8P) 0x8017B248) and
-     * destroys it after the loop (0x8017B2BC), while the factory's result uses a separate temporary
-     * at 0x8; without this local the constructor is 0xAC bytes instead of 0xC0 and, compared by
-     * position, 43 of the original's 48 words differ. Revisit if a use of this pointer in the
-     * original source is found. */
+    /* Never used, but the original constructs and destroys it, too. */
     boost::shared_ptr<Target> target;
 
     while (record != 0 && record->field_0x0 != 0) {

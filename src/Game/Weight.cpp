@@ -232,10 +232,7 @@ void Weight::UpdateBody(float dt) {
         break;
 
     case STATE_INACTIVE:
-        /* Matching workaround: STATE_INACTIVE (set by ReadOwner when "height" <= 0) does nothing,
-         * but the original's jump table has an entry for it (nine entries, bounds check against 8);
-         * without this case the table stops at STATE_PAUSED (bounds check against 7). Revisit if a
-         * natural form produces the nine-entry table without it. */
+        /* ReadOwner sets this state when "height" <= 0; the weight does nothing in it. */
         break;
     }
 

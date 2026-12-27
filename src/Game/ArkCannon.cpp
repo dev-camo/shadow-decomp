@@ -271,11 +271,7 @@ bool ArkCannon::TurnToTarget(boost::shared_ptr<CharInfo> target, float dt) {
     forward.Normalize();
     direction.Normalize();
 
-    /* Turn by at most 45 degrees a second.
-     * Matching workaround: the limit is written out twice. The original stores it for the call
-     * only after the comparison; computing it once into a local (const or not) stores it before
-     * the comparison and changes 11 instruction words. Revisit if the original form of this
-     * limit is found. */
+    /* Turn by at most 45 degrees a second. */
     float angle = AngleBetween(&forward, &direction);
     if (angle < DegreesToRadians(45.0f * dt)) {
         facing = true;

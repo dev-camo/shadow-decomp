@@ -142,13 +142,8 @@ void UpDownReel::UpdateBody(float dt) {
         }
         break;
     case STATE_ARRIVED:
-        /* The ride stops in this state until command id 12 or ReadOwner sets STATE_WAITING;
-         * nothing moves the rope here.
-         * Matching workaround: the state is listed as an empty case. With it the switch has the
-         * original's shape, a compare with 2 first, then with 0, and an unreachable branch to the
-         * end after the default branch (USA (GUPE8P) 0x80127FBC-0x80127FD8); without it the switch
-         * compares with 1 first and UpdateBody is 204 words instead of 203. Revisit if the
-         * original's handling of this state is found. */
+        /* The ride stops in this state until command id 12 or ReadOwner sets STATE_WAITING; nothing
+         * moves the rope here. */
         break;
     }
 

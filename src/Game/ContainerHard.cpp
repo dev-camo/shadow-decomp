@@ -394,11 +394,7 @@ static const char *GetParamLabel(GadgetParamCursor *cursor) {
         s_select = cursor->m_value;
         return s_selectLabels[s_select];
     } else if (cursor->m_index == 2) {
-        /* Matching workaround: the empty branches for 0 (None) and 4 (HealUnit), which have no
-         * value label, reproduce the original's tests of those values (USA (GUPE8P) 0x800F965C
-         * and 0x800F96E8, each branching to the "N/A" return); a switch or explicit returns
-         * compile differently. Revisit if another gadget's label callback shows the source
-         * form. */
+        /* 0 (None) and 4 (HealUnit) have no value label. */
         if (s_select == 0) {
         } else if (s_select == 1) {
             const char *name = fn_8010B7F8(cursor->m_value);

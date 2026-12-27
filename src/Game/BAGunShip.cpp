@@ -86,10 +86,6 @@ BAGunShip::BAGunShip(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
 
     UnkFrameSearch_80169E8C search;
 
-    /* Matching workaround: frame is cleared again after the id is set, although the constructor
-     * has cleared it; the original stores 0 to it twice (the second store at USA (GUPE8P)
-     * 0x802FFA44, after the store of 7 to the id). Revisit if the original type of the search
-     * record or its initialisation is found. */
     search.id = 7;
     search.frame = 0;
     m_model->ForAllParts(fn_80169E8C, &search);
@@ -232,12 +228,7 @@ void BAGunShip::UpdateBody(float dt) {
         }
         break;
     case 4:
-        /* Matching workaround: the shot block of case 3 is written out again here, as the original
-         * has its own copy (its two Shoot calls are at USA (GUPE8P) 0x802FED64 and 0x802FEDF0).
-         * As an inline member function the block would be emitted out of line (it calls inline
-         * functions and the unit builds with -inline level=1), and falling through from case 3
-         * shrinks UpdateBody by 0x8C bytes. Revisit if the original's form of the block (a macro
-         * or an inline the compiler expands here) is found. */
+        /* The same shots as in case 3. */
         if (m_gunFlags.Test(0)) {
             if (m_shotTimer <= 0.0f) {
                 m_shotTimer = Shoot();

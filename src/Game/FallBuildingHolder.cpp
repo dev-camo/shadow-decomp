@@ -347,10 +347,7 @@ void FallBuilding::Update(float dt) {
         break;
     }
 
-    /* Matching workaround: an explicit empty case for the finished state, the 3 stored above. The
-     * original's compare tree tests 2 first, which the compiler builds for the case range 0 to 3;
-     * with cases 0 to 2 only, or with default: break, it tests 1 first and adds a compare with 3
-     * (366 words instead of 365). Revisit if the original's state values are found. */
+    /* The finished state, the 3 stored above. */
     case 3:
         break;
     }

@@ -165,10 +165,7 @@ void PoisonGas::OnDamage(AttackCallbackParam &param) {
     if (m_state == 1) {
         if (boost::shared_ptr<CharaColliAttack> attack = param.m_attacker.lock()) {
             if ((attack->m_kindFlags & ATTACK_KIND_CHAOS_BLAST) == 0) {
-                /* Matching workaround: the result is stored again although it was stored on entry,
-                 * because the original's bytes contain this second store (USA (GUPE8P) 0x80110894);
-                 * without it OnDamage is 44 words instead of 46. Revisit if the original form of
-                 * this test is found. */
+                /* The original stores the result again here (USA (GUPE8P) 0x80110894). */
                 param.m_result = ATTACK_RESULT_BLOCKED;
                 return;
             }
