@@ -3,7 +3,7 @@
 
 #include "Game/Gadget.h"
 #include "Game/GadgetCharCollision.h"
-#include "Game/fn_8040_vector_types.h"
+#include "Game/Geometry.h"
 #include "boost/shared_ptr.hpp"
 #include <dolphin/types.h>
 #include "layout_check.h"

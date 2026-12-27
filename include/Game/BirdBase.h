@@ -6,7 +6,7 @@
 #include "Game/VehicleAttack.h"
 #include "Game/UnkBitFlags_80014E04.h"
 #include "Game/VehicleModel.h"
-#include "Game/fn_8040_vector_types.h"
+#include "Game/Geometry.h"
 #include "boost/scoped_ptr.hpp"
 #include "boost/shared_ptr.hpp"
 #include <dolphin/types.h>

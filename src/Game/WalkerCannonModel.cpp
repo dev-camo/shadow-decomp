@@ -22,7 +22,7 @@
 #include "Game/LandManager.h"
 #include "Game/ClumpAttribute.h"
 #include "Game/NearZero.h"
-#include "Game/fn_8040_vector_types.h"
+#include "Game/Geometry.h"
 #include "Game/MotionControl.h"
 #include "Game/MotionUtility.h"
 #include "boost/shared_ptr.hpp"

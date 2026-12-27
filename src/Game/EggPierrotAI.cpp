@@ -4,7 +4,7 @@
 #include "Game/EnemyDispFunc.h"
 #include "Game/EnemyParaFunc.h"
 #include "Game/EnemyStatFunc.h"
-#include "Game/fn_8040_vector_types.h"
+#include "Game/Geometry.h"
 #include "layout_check.h"
 
 namespace EggPierrot {

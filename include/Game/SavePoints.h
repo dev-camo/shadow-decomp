@@ -1,7 +1,7 @@
 #ifndef GAME_SAVEPOINTS_H
 #define GAME_SAVEPOINTS_H
 
-#include "Game/fn_8040_vector_types.h"
+#include "Game/Geometry.h"
 #include <dolphin/types.h>
 #include "layout_check.h"
 

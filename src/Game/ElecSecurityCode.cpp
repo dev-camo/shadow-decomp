@@ -24,7 +24,7 @@
 #include "Game/GadgetData.h"
 #include "Game/AudioManager.h"
 #include "Game/fn_8026EE9C.h"
-#include "Game/fn_8040_vector_types.h"
+#include "Game/Geometry.h"
 #include "Game/PlayerManager.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"

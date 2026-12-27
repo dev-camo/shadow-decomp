@@ -9,7 +9,7 @@
 #include "Game/EnemyParaFunc.h"
 #include "Game/Target.h"
 #include "Game/UnkEnemyParaData_8017B8E4.h"
-#include "Game/fn_8040_vector_types.h"
+#include "Game/Geometry.h"
 #include "boost/weak_ptr.hpp"
 
 boost::shared_ptr<EnemyTarget> EnemyTarget::Create(Enemy *enemy,

@@ -14,7 +14,7 @@
 #include "Game/AudioManager.h"
 #include "Game/Vehicle.h"
 #include "Game/VehicleTask.h"
-#include "Game/fn_8040_vector_types.h"
+#include "Game/Geometry.h"
 #include "layout_check.h"
 
 class EnemyAIState_BkWingLargeAI_ResistVacuum : public TEnemyAIState {

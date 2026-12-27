@@ -7,7 +7,7 @@
 #include "Game/PJSCameraMode.h"
 #include "Game/PJSCameraTargetInfo.h"
 #include "Game/UnkManager_80009548.h"
-#include "Game/fn_8040_vector_types.h"
+#include "Game/Geometry.h"
 
 using PJSCamera::CameraModeFixLook;
 using SonicteamUSA::System::Camera::CameraMode;

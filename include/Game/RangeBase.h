@@ -7,7 +7,7 @@
  * in Game/FleetHolder.cpp). */
 #include "Game/RotateOrder.h"
 #include "Game/ToRwV3d.h"
-#include "Game/fn_8040_vector_types.h"
+#include "Game/Geometry.h"
 #include "boost/weak_ptr.hpp"
 #include <dolphin/types.h>
 #include "layout_check.h"

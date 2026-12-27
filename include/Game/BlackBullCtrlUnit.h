@@ -7,7 +7,7 @@
 #include "Game/MotionCallbackContainer.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
-#include "Game/fn_8040_vector_types.h"
+#include "Game/Geometry.h"
 #include <dolphin/types.h>
 #include "layout_check.h"
 

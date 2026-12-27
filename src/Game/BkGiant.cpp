@@ -20,7 +20,7 @@
 #include "Game/fn_80169BB0.h"
 #include "Game/fn_801A35AC.h"
 #include "Game/fn_801A4430.h"
-#include "Game/fn_8040_vector_types.h"
+#include "Game/Geometry.h"
 #include "Game/TaskManager.h"
 #include <cmath>
 

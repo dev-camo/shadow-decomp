@@ -18,7 +18,7 @@
 #include "Game/UnkActor_800740E4.h"
 #include "Game/ResourceManager.h"
 #include "Game/UnkSphere_80035CEC.h"
-#include "Game/fn_8040_vector_types.h"
+#include "Game/Geometry.h"
 #include "Game/UnkManager_80109D64.h"
 #include "Game/TaskManager.h"
 #include "boost/shared_ptr.hpp"

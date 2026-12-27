@@ -2,7 +2,7 @@
 #define GAME_GIMISSIONTARGET_H
 
 #include "Game/MissionType.h"
-#include "Game/fn_8040_vector_types.h"
+#include "Game/Geometry.h"
 #include "boost/scoped_ptr.hpp"
 #include "boost/shared_ptr.hpp"
 #include <dolphin/types.h>

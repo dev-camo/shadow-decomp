@@ -20,7 +20,7 @@
 #include "Game/VehicleEffect.h"
 #include "Game/Vehicle.h"
 #include "Game/VehicleTask.h"
-#include "Game/fn_8040_vector_types.h"
+#include "Game/Geometry.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 #include "boost/scoped_ptr.hpp"

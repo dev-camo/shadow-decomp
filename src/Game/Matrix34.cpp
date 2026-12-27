@@ -1,8 +1,10 @@
-/* The functions of the matrix class (the original file name is unknown). Definitions are in reverse
- * address order, because deferred inlining emits the last one first. Copy is inlined into the copy
- * constructor and the assignment, which stay calls (see cflags_library in configure.py). */
+/* The functions of Matrix34. Definitions are in reverse address order, because deferred inlining
+ * emits the last one first. Copy is inlined into the copy constructor and the assignment, which
+ * stay calls (see cflags_library in configure.py). The file name is inferred from the class: in the
+ * GameCube releases the files of the library are in alphabetical order here, and the names of the
+ * classes fit (Heap, Matrix34, MatrixStack, Plane, Quat, Vector2, Vector3). */
 #include "Game/SineCosine.h"
-#include "Game/fn_8040_vector_types.h"
+#include "Game/Geometry.h"
 
 /* Matching workaround: the original indexes all twelve floats as a single array. Using two
  * indices changes both accessors and the inlined copies. Portable builds keep each access

@@ -25,7 +25,7 @@
 #include "Game/GadgetMultiTrigerManager.h"
 #include "Game/NearZero.h"
 #include "Game/ResourceRequest.h"
-#include "Game/fn_8040_vector_types.h"
+#include "Game/Geometry.h"
 #include "Game/TaskManager.h"
 #include "Game/ScoreData.h"
 #include "boost/bind.hpp"

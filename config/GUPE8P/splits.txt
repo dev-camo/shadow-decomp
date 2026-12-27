@@ -496,11 +496,11 @@ Game/main.cpp:
 	.sbss       start:0x805EE170 end:0x805EE180
 	.sdata2     start:0x805F1C70 end:0x805F1C78
 
-Game/fn_8004924C.cpp:
+Game/Math.cpp:
 	.text       start:0x8004924C end:0x8004962C
 	.sdata2     start:0x805F1C78 end:0x805F1C80
 
-Game/fn_8004962C.cpp:
+Game/MatrixUtility.cpp:
 	.text       start:0x8004962C end:0x80049AF4
 	.sdata2     start:0x805F1C80 end:0x805F1C88
 
@@ -8580,7 +8580,7 @@ Game/Heap.cpp:
 Game/Pi.cpp:
 	.sdata2     start:0x805FAD38 end:0x805FAD40
 
-Game/fn_8040B034.cpp:
+Game/Matrix34.cpp:
 	extab       start:0x8000577C end:0x800057EC
 	extabindex  start:0x80007670 end:0x80007718
 	.text       start:0x8040B034 end:0x8040C204
@@ -8588,17 +8588,17 @@ Game/fn_8040B034.cpp:
 	.bss        start:0x805E0720 end:0x805E0780
 	.sdata2     start:0x805FAD40 end:0x805FAD50
 
-Game/fn_8040C204.cpp:
+Game/MatrixStack.cpp:
 	extab       start:0x800057EC end:0x80005818
 	extabindex  start:0x80007718 end:0x8000773C
 	.text       start:0x8040C204 end:0x8040C340
 
-Game/fn_8040C340.cpp:
+Game/Plane.cpp:
 	extab       start:0x80005818 end:0x80005828
 	extabindex  start:0x8000773C end:0x80007754
 	.text       start:0x8040C340 end:0x8040C3EC
 
-Game/fn_8040C3EC.cpp:
+Game/Quat.cpp:
 	extab       start:0x80005828 end:0x80005848
 	extabindex  start:0x80007754 end:0x80007784
 	.text       start:0x8040C3EC end:0x8040CB2C
@@ -8607,13 +8607,13 @@ Game/fn_8040C3EC.cpp:
 	.bss        start:0x805E0780 end:0x805E07A0
 	.sdata2     start:0x805FAD50 end:0x805FAD68
 
-Game/fn_8040CB2C.cpp:
+Game/RandomGenerator.cpp:
 	extab       start:0x80005848 end:0x80005850
 	extabindex  start:0x80007784 end:0x80007790
 	.text       start:0x8040CB2C end:0x8040CBF8
 	.sdata2     start:0x805FAD68 end:0x805FAD78
 
-Game/fn_8040CBF8.cpp:
+Game/Vector2.cpp:
 	extab       start:0x80005850 end:0x80005860
 	extabindex  start:0x80007790 end:0x800077A8
 	.text       start:0x8040CBF8 end:0x8040CD74
@@ -8621,7 +8621,7 @@ Game/fn_8040CBF8.cpp:
 	.sbss       start:0x805F1358 end:0x805F1360
 	.sdata2     start:0x805FAD78 end:0x805FAD80
 
-Game/fn_8040CD74.cpp:
+Game/Vector3.cpp:
 	extab       start:0x80005860 end:0x80005878
 	extabindex  start:0x800077A8 end:0x800077CC
 	.text       start:0x8040CD74 end:0x8040D044
@@ -8629,7 +8629,7 @@ Game/fn_8040CD74.cpp:
 	.bss        start:0x805E07A0 end:0x805E07B0
 	.sdata2     start:0x805FAD80 end:0x805FAD88
 
-Game/fn_8040D044.cpp:
+Game/Vector3Utility.cpp:
 	extab       start:0x80005878 end:0x800058A0
 	extabindex  start:0x800077CC end:0x80007808
 	.text       start:0x8040D044 end:0x8040D1E8
@@ -8718,7 +8718,7 @@ Game/UnkTable_8040E61C.cpp:
 	extabindex  start:0x800079A0 end:0x800079D0
 	.text       start:0x8040E4BC end:0x8040E970
 
-Game/fn_8040E970.cpp:
+Game/Angle.cpp:
 	extab       start:0x80005ABC end:0x80005AD4
 	extabindex  start:0x800079D0 end:0x800079F4
 	.text       start:0x8040E970 end:0x8040EA90
@@ -8735,19 +8735,19 @@ Game/Random.cpp:
 	.data       start:0x80569F08 end:0x80569F28
 	.bss        start:0x805E07C8 end:0x805E11A0
 
-Game/fn_8040EFA4.cpp:
+Game/Interpolation.cpp:
 	extab       start:0x80005B24 end:0x80005B44
 	extabindex  start:0x80007A6C end:0x80007A9C
 	.text       start:0x8040EFA4 end:0x8040F364
 	.rodata     start:0x8051A528 end:0x8051A530
 
-Game/fn_8040F364.cpp:
+Game/Geometry.cpp:
 	extab       start:0x80005B44 end:0x80005BE4
 	extabindex  start:0x80007A9C end:0x80007B8C
 	.text       start:0x8040F364 end:0x804103E8
 	.rodata     start:0x8051A530 end:0x8051A540
 
-Game/fn_804103E8.cpp:
+Game/IntegrateMotion.cpp:
 	extab       start:0x80005BE4 end:0x80005BEC
 	extabindex  start:0x80007B8C end:0x80007B98
 	.text       start:0x804103E8 end:0x80410630

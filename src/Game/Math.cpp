@@ -1,8 +1,13 @@
-/* The angles of a matrix's rotation for each rotate order, and the interpolation of an angle (the
- * original filename is unknown). */
+/* The angles of a matrix's rotation for each rotate order, and the interpolation of an angle.
+ *
+ * The file name is inferred from the link order. The GameCube releases and the North American Xbox
+ * release link the files of this folder in alphabetical order, without the T that some class names
+ * begin with: LandManager (the name in the game's own string), main, this file, MatrixUtility, and
+ * further on TMessageDisp, TOneFile, TPerfomance, Task and TTextureChange. So the name begins with
+ * letters between "ma" and "me". */
 #include "Game/SharedConstants.h"
 #include "Game/SineCosine.h"
-#include "Game/fn_8040_vector_types.h"
+#include "Game/Geometry.h"
 #include <cmath>
 
 void GetRotZXY(Angle3 *angles, const Matrix34 *matrix) {

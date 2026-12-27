@@ -18,7 +18,7 @@
 #include "Game/ClumpAttribute.h"
 #include "Game/PlayerUtility.h"
 #include "Game/fn_80169BB0.h"
-#include "Game/fn_8040_vector_types.h"
+#include "Game/Geometry.h"
 #include "Game/MotionControl.h"
 #include "Game/PlayerManage.h"
 #include "Game/SetClumpWorld.h"

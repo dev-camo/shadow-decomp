@@ -8,7 +8,7 @@
 #include "Game/ResourceManager.h"
 #include "Game/MotionBinding.h"
 #include "Game/MotionControl.h"
-#include "Game/fn_8040_vector_types.h"
+#include "Game/Geometry.h"
 #include "boost/shared_ptr.hpp"
 
 /* The boss's motion. The constructor creates it from the bone id that the boss resource gives for

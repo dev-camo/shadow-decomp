@@ -1,7 +1,7 @@
 #ifndef GAME_PLAYERTARGETBASE_H
 #define GAME_PLAYERTARGETBASE_H
 
-#include "Game/fn_8040_vector_types.h"
+#include "Game/Geometry.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
 #include "layout_check.h"

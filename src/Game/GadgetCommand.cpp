@@ -5,7 +5,7 @@
 #include "Game/GadgetCommand.h"
 #include "Game/EffectElement.h"
 #include "Game/EffectLauncher.h"
-#include "Game/fn_8040_vector_types.h"
+#include "Game/Geometry.h"
 
 boost::weak_ptr<Effect::System::EffectElement> PlayCommonEffect(const Vector3 *position,
                                                                 const Vector3 *direction, int id) {

@@ -19,7 +19,7 @@
 #include "Game/UnkWorldProbe_80021FE4.h"
 #include "Game/CharaColliManager.h"
 #include "Game/fn_801C7A20.h"
-#include "Game/fn_8040_vector_types.h"
+#include "Game/Geometry.h"
 #include "Game/PlayerManager.h"
 #include "boost/scoped_ptr.hpp"
 #include "boost/shared_ptr.hpp"

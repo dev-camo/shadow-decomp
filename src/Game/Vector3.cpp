@@ -1,4 +1,4 @@
-/* The functions of the three-component vector (the original file name is unknown). Definitions are
+/* The functions of Vector3 (file name inferred from the class, see Matrix34.cpp). Definitions are
  * in reverse address order, because deferred inlining emits the last one first. */
 #include "Game/Vector3.h"
 

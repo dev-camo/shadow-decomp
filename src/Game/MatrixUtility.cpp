@@ -1,10 +1,11 @@
-/* Vector and matrix math helpers (behaviour inferred; original names and filename unknown).
- * Definitions are in reverse address order because deferred inlining emits functions last-defined
- * first. */
+/* Matrices that turn about an axis, the translation of a matrix and a test of a vector. The names
+ * of the functions are inferred, and so is the file name, which fits the alphabetical link order
+ * (see Math.cpp). Definitions are in reverse address order, because deferred inlining emits the
+ * last one first. */
 #include <cmath>
 
 #include "Game/NearZero.h"
-#include "Game/fn_8040_vector_types.h"
+#include "Game/Geometry.h"
 
 void SetAxisAngleMatrix(Matrix34 *matrix, const Vector3 &axis, float angle) {
     float x = axis.x;

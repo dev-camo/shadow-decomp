@@ -1,7 +1,7 @@
 #ifndef GAME_ENEMYVACUUMOBJECT_H
 #define GAME_ENEMYVACUUMOBJECT_H
 
-#include "Game/fn_8040_vector_types.h"
+#include "Game/Geometry.h"
 #include "boost/shared_ptr.hpp"
 
 class EnemyRender;

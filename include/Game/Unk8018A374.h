@@ -2,7 +2,7 @@
 #define GAME_UNK8018A374_H
 
 #include "Game/UnkEnemySetData.h"
-#include "Game/fn_8040_vector_types.h"
+#include "Game/Geometry.h"
 #include "layout_check.h"
 #include <cstring>
 

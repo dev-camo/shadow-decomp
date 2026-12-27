@@ -1,7 +1,7 @@
 #ifndef GAME_COMMONBOMB_H
 #define GAME_COMMONBOMB_H
 
-#include "Game/fn_8040_vector_types.h"
+#include "Game/Geometry.h"
 #include "boost/weak_ptr.hpp"
 
 class CharInfo;

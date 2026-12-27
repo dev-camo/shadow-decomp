@@ -1,6 +1,7 @@
-#ifndef GAME_FN_8040_VECTOR_TYPES_H
-#define GAME_FN_8040_VECTOR_TYPES_H
+#ifndef GAME_GEOMETRY_H
+#define GAME_GEOMETRY_H
 
+#include "Game/Angle.h"
 #include "Game/Matrix34.h"
 #include "Game/Plane.h"
 #include "Game/Quat.h"
@@ -17,7 +18,7 @@ namespace Geometry {
  * allocates one, runs the default constructor and stores it in a shared pointer whose counter
  * (vtable at USA (GUPE8P) 0x80525328) names the type Sonicteam::System::Geometry::Line. The member
  * names are inferred from the constructor at 0x80020A20, which copies both points, and from the
- * closest-point code in fn_8040F364.cpp; ArkLaser::OnHitBefore constructs one and passes it to
+ * closest-point code in Geometry.cpp; ArkLaser::OnHitBefore constructs one and passes it to
  * GetClosestPointOnSegment. The default constructor leaves both points as they are, and the copy
  * constructor and the assignment copy them one after the other with the vector's copy constructor
  * and assignment; all three are called out of line (their copies at 0x80029DA4, 0x80021DE4 and
@@ -90,12 +91,6 @@ void GetRotZXY(Angle3 *angles, const Matrix34 *matrix);
 void GetRotYXZ(Angle3 *angles, const Matrix34 *matrix);
 void GetRotXYZ(Angle3 *angles, const Matrix34 *matrix);
 
-/* Single angles in radians (names inferred). */
-
-/* Returns the angle wrapped by whole turns into the range from -pi to pi. */
-float NormalizeAngle(float angle);
-/* Returns the angle wrapped by whole turns into the range from 0 to 2 * pi. */
-float NormalizeAnglePositive(float angle);
 /* Returns the angle between the two vectors, 0 to pi. */
 float AngleBetween(const Vector3 *a, const Vector3 *b);
 
@@ -174,14 +169,10 @@ inline float InterDivPosF(float from, float to, float a, float b) {
     return from + difference * a / (a + b);
 }
 
-/* The rotation whose three angles are 0, built at startup (name inferred). Beside it lies one of
- * two angles, g_zeroRotation2, which nothing uses. */
-extern Angle3 g_zeroRotation;
-
 /* Translations of matrices and rotations about an axis, whose angle is in radians (names inferred).
  * The axis is assumed to be of unit length; it is not normalised. Pointers must be non-null
  * (unchecked). GetMatrixTranslation, GetAxisAngleMatrix and SetAxisAngleMatrix are in
- * Game/fn_8004962C.cpp and repeat what the functions of Game/fn_8040F364.cpp do. */
+ * Game/MatrixUtility.cpp and repeat what the functions of Game/Geometry.cpp do. */
 
 /* Return or store the matrix's translation, its fourth column. */
 Vector3 GetTranslation(const Matrix34 *matrix);
@@ -228,7 +219,7 @@ void SplitVector(Vector3 *parallel, Vector3 *perpendicular, const Vector3 &vecto
                  const Vector3 &onto);
 /* Moves a position and its velocity on by duration under a constant acceleration and a drag
  * coefficient; without drag when it is not above 0 (name inferred; the formulas are in
- * fn_804103E8.cpp). */
+ * IntegrateMotion.cpp). */
 void IntegrateMotion(Vector3 *position, Vector3 *velocity, const Vector3 *acceleration, float drag,
                      float duration);
 

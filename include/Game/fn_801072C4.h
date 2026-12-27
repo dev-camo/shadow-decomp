@@ -2,7 +2,7 @@
 #define GAME_FN_801072C4_H
 
 #include "Game/CharInfo.h"
-#include "Game/fn_8040_vector_types.h"
+#include "Game/Geometry.h"
 #include "boost/weak_ptr.hpp"
 
 /* Builds a HealingUnit::HealingUnit (Game/HealingUnit.h) with owner in a shared pointer, calls its

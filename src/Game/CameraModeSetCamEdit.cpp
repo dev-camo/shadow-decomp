@@ -6,7 +6,7 @@
 #include "Game/CameraModeUser.h"
 #include "Game/PJSCameraMode.h"
 #include "Game/UnkObject_80051734.h"
-#include "Game/fn_8040_vector_types.h"
+#include "Game/Geometry.h"
 #include <cmath>
 
 using PJSCamera::CameraModeSetCamEdit;

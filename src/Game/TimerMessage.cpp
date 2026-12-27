@@ -9,7 +9,7 @@
 #include "Game/UnkActor_800740E4.h"
 #include "Game/MissionManager.h"
 #include "Game/NearZero.h"
-#include "Game/fn_8040_vector_types.h"
+#include "Game/Geometry.h"
 #include <algorithm>
 
 namespace Mission {

@@ -30,7 +30,7 @@
 #include "Game/Random.h"
 #include "Game/fn_8020D1E8.h"
 #include "Game/fn_802285A0.h"
-#include "Game/fn_8040_vector_types.h"
+#include "Game/Geometry.h"
 #include "layout_check.h"
 #include <cmath>
 #include <vector>

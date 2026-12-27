@@ -26,7 +26,7 @@
 #include "Game/ResourceManager.h"
 #include "Game/MotionBinding.h"
 #include "Game/ClumpUtility.h"
-#include "Game/fn_8040_vector_types.h"
+#include "Game/Geometry.h"
 #include "Game/MotionControl.h"
 
 namespace Player {

@@ -6,7 +6,7 @@
 #include "Game/GunBigfootAI.h"
 #include "Game/UnkEnemySetData.h"
 #include "Game/AudioLoopHandle.h"
-#include "Game/fn_8040_vector_types.h"
+#include "Game/Geometry.h"
 #include "layout_check.h"
 
 class EnemyWeapon;

@@ -45,7 +45,7 @@
 #include "Game/NearZero.h"
 #include "Game/UnkWorldProbe_80021FE4.h"
 #include "Game/ResourceRequest.h"
-#include "Game/fn_8040_vector_types.h"
+#include "Game/Geometry.h"
 #include "Game/PlayerManager.h"
 #include "Game/TaskManager.h"
 #include "boost/bind.hpp"

@@ -10,7 +10,7 @@
 #include "Game/UnkWorldProbe_80021FE4.h"
 #include "Game/ClumpUtility.h"
 #include "Game/LandManager.h"
-#include "Game/fn_8040CB58.h"
+#include "Game/RandomGenerator.h"
 #include "Game/ClumpAttribute.h"
 #include "Game/TaskManager.h"
 #include "rw/rphanim.h"
@@ -45,7 +45,7 @@ static RpAtomic *SearchAtomicFromFrameCallBack(RpAtomic *atomic, void *frame);
 /* The times of the pieces and s_findAtomic have their names from an unstripped PS2 binary of Sonic
  * Heroes, where the times have the same values (gMoveTime, gBlinkTime, gMoveTimeRnd and
  * sFindAtomic). The other names are inferred. */
-static Unk8040CB2C *s_random;
+static RandomGenerator *s_random;
 /* The times in updates that Initialize sets. A piece starts with s_moveTime and up to s_moveTimeRnd
  * more, a TObjEffCrash3DRChildObj only when its parameters give no time. A TObjEffCrash3DChildObj
  * that has almost stopped cuts its time to at most s_blinkTime. A TObjEffCrash3DRChildObj blinks
@@ -181,7 +181,7 @@ EffectCrash3DRParams::EffectCrash3DRParams(const boost::shared_ptr<CharInfo> &ch
 }
 
 void GadgetCrash3D::Initialize() {
-    s_random = new Unk8040CB2C(0);
+    s_random = new RandomGenerator(0);
     s_moveTime = 160;
     s_blinkTime = 45;
     s_moveTimeRnd = 55.0f;
@@ -252,22 +252,22 @@ TObjEffCrash3DChildObj::TObjEffCrash3DChildObj(Task *parent, const Vector3 *orig
     m_position = *origin;
     m_rotation = *rotation;
     m_rotateOrder = rotateOrder;
-    float random = s_random->fn_8040CB58();
+    float random = s_random->NextFloat();
     m_time = s_moveTime + (int)(random * s_moveTimeRnd);
     field_0x58 = 1.0f;
     m_groundY = groundY;
-    random = s_random->fn_8040CB58();
+    random = s_random->NextFloat();
     m_angularVelocity.x = 0.1f * (random - 0.5f) * (g_pi / 180.0f);
-    random = s_random->fn_8040CB58();
+    random = s_random->NextFloat();
     m_angularVelocity.y = 0.06f * (random - 0.5f) * (g_pi / 180.0f);
-    random = s_random->fn_8040CB58();
+    random = s_random->NextFloat();
     m_angularVelocity.z = 0.05f * (random - 0.5f) * (g_pi / 180.0f);
 
     switch (type) {
     case 1: {
-        random = s_random->fn_8040CB58();
+        random = s_random->NextFloat();
         m_rotation.x = 90.0f * (36.0f * (2.0f * (random - 0.5f))) * (g_pi / 180.0f);
-        random = s_random->fn_8040CB58();
+        random = s_random->NextFloat();
         float yaw = 90.0f * (36.0f * (2.0f * (random - 0.5f))) * (g_pi / 180.0f);
         m_rotation.y = rotation->y + yaw;
         m_rotation.z = 0.0f;
@@ -275,29 +275,29 @@ TObjEffCrash3DChildObj::TObjEffCrash3DChildObj(Task *parent, const Vector3 *orig
         matrix.SetIdentity();
         matrix.Translate(m_position);
         matrix.RotateY(rotation->y);
-        random = s_random->fn_8040CB58();
+        random = s_random->NextFloat();
         float angle = 30.0f * (2.0f * (random - 0.5f)) * (g_pi / 180.0f);
-        random = s_random->fn_8040CB58();
+        random = s_random->NextFloat();
         matrix.RotateY(angle + 16384.0f * (180.0f * (random - 0.5f)));
-        random = s_random->fn_8040CB58();
+        random = s_random->NextFloat();
         angle = 30.0f * (2.0f * (random - 0.5f)) * (g_pi / 180.0f);
-        random = s_random->fn_8040CB58();
+        random = s_random->NextFloat();
         matrix.RotateX(angle + 16384.0f * (180.0f * (random - 0.5f)));
         Vector3 offset(0.0f, radius, 0.0f);
         m_position = matrix * offset;
         break;
     }
     case 0: {
-        random = s_random->fn_8040CB58();
+        random = s_random->NextFloat();
         m_rotation.x = 360.0f * (2.0f * (random - 0.5f)) * (g_pi / 180.0f);
-        random = s_random->fn_8040CB58();
+        random = s_random->NextFloat();
         m_rotation.y = 360.0f * (2.0f * (random - 0.5f)) * (g_pi / 180.0f);
         m_rotation.z = 0.0f;
         Matrix34 matrix = Matrix34::Translation(m_position);
         matrix.RotateY(rotation->y);
-        random = s_random->fn_8040CB58();
+        random = s_random->NextFloat();
         matrix.RotateY(360.0f * (2.0f * (random - 0.5f)) * (g_pi / 180.0f));
-        random = s_random->fn_8040CB58();
+        random = s_random->NextFloat();
         matrix.RotateX(360.0f * (2.0f * (random - 0.5f)) * (g_pi / 180.0f));
         Vector3 offset(0.0f, radius, 0.0f);
         m_position = matrix * offset;
@@ -551,7 +551,7 @@ TObjEffCrash3DRChildObj::TObjEffCrash3DRChildObj(Task *parent, const Vector3 *or
     m_rotateOrder = rotateOrder;
     m_state = 1;
     if (time == 0) {
-        float random = s_random->fn_8040CB58();
+        float random = s_random->NextFloat();
         m_time = s_moveTime + (int)(random * s_moveTimeRnd);
     } else {
         m_time = time;
@@ -563,11 +563,11 @@ TObjEffCrash3DRChildObj::TObjEffCrash3DRChildObj(Task *parent, const Vector3 *or
     }
     field_0x64 = 1.0f;
     m_groundY = groundY;
-    float random = s_random->fn_8040CB58();
+    float random = s_random->NextFloat();
     m_angularVelocity.x = (2.0f * random - 1.0f) * (g_pi / 180.0f);
-    random = s_random->fn_8040CB58();
+    random = s_random->NextFloat();
     m_angularVelocity.y = (2.0f * random - 1.0f) * (g_pi / 180.0f);
-    random = s_random->fn_8040CB58();
+    random = s_random->NextFloat();
     m_angularVelocity.z = (2.0f * random - 1.0f) * (g_pi / 180.0f);
 
     Matrix34 matrix = Matrix34::Translation(*origin);

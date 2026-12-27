@@ -10,7 +10,7 @@
 #include "Game/fn_804110EC_allocator_hooks.h"
 #include "Game/fn_80410630_pack.h"
 #include "Game/fn_80411714_resource_groups.h"
-#include "Game/fn_8040_vector_types.h"
+#include "Game/Geometry.h"
 #include "Game/MotionRange.h"
 #include "Game/fn_8042_byte_order.h"
 #include "Game/fn_8042_name_registry.h"

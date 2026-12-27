@@ -5,7 +5,7 @@
 #include "Game/CameraAdjust.h"
 #include "Game/CameraModeUser.h"
 #include "Game/UnkManager_80009548.h"
-#include "Game/fn_8040_vector_types.h"
+#include "Game/Geometry.h"
 
 using PJSCamera::AdjustLinerWorld;
 using SonicteamUSA::System::Camera::CameraAdjust;

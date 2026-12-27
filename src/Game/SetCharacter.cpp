@@ -15,7 +15,7 @@
 #include "Game/UnkManager_80074470.h"
 #include "Game/PlayerUtility.h"
 #include "Game/fn_802285A0.h"
-#include "Game/fn_8040_vector_types.h"
+#include "Game/Geometry.h"
 #include "Game/NpcManage.h"
 #include "Game/NpcSpawn.h"
 #include "Game/MissionManager.h"

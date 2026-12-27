@@ -5,7 +5,7 @@
 #include "Game/Task.h"
 #include "Game/UnkBitFlags_80014E04.h"
 #include "Game/MaterialParam.h"
-#include "Game/fn_8040_vector_types.h"
+#include "Game/Geometry.h"
 /* Ahead of boost/function.hpp: the compiler emits the members of class templates in the order in
  * which the templates are defined, and WeaponLockonBase.cpp needs those of std::vector first. */
 #include <vector>

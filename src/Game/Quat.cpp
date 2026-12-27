@@ -1,11 +1,11 @@
-/* The functions of the quaternion (the original file name is unknown). Definitions are in reverse
- * address order, because deferred inlining emits the last one first. */
+/* The functions of Quat (file name inferred from the class, see Matrix34.cpp). Definitions are in
+ * reverse address order, because deferred inlining emits the last one first. */
 #include "Game/SineCosine.h"
-#include "Game/fn_8040_vector_types.h"
+#include "Game/Geometry.h"
 #include <cmath>
 
-Quat lbl_805E0780(0.0f, 0.0f, 0.0f, 0.0f);
-Quat lbl_805E0790(0.0f, 0.0f, 0.0f, 1.0f);
+Quat g_zeroQuat(0.0f, 0.0f, 0.0f, 0.0f);
+Quat g_identityQuat(0.0f, 0.0f, 0.0f, 1.0f);
 
 static const int nextIndex[3] = {1, 2, 0};
 

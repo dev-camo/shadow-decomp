@@ -10,7 +10,7 @@
 #include "Game/TargetManageTask.h"
 #include "Game/Bullet.h"
 #include "Game/BulletHit.h"
-#include "Game/fn_8040_vector_types.h"
+#include "Game/Geometry.h"
 
 namespace Weapon {
 namespace Bullet {

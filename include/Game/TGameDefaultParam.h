@@ -8,7 +8,7 @@
 #include "Game/Singleton.h"
 #include "Game/BuildSettings.h"
 #include "Game/MissionType.h"
-#include "Game/fn_8040_vector_types.h"
+#include "Game/Geometry.h"
 #include "boost/function.hpp"
 #include "layout_check.h"
 

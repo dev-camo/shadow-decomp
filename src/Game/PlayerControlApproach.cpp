@@ -9,7 +9,7 @@
 #include "Game/PlayerController.h"
 #include "Game/PlayerControlCommands.h"
 #include "Game/Target.h"
-#include "Game/fn_8040_vector_types.h"
+#include "Game/Geometry.h"
 
 namespace Player {
 namespace Control {

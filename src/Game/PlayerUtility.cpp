@@ -14,7 +14,7 @@
 #include "Game/ScatteringRing.h"
 #include "Game/SoundBase.h"
 #include "Game/StageStatus.h"
-#include "Game/fn_8040_vector_types.h"
+#include "Game/Geometry.h"
 #include "Game/PlayerManager.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"

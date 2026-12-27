@@ -6,7 +6,7 @@
 #include "Game/CameraModeUser.h"
 #include "Game/SharedConstants.h"
 #include "Game/UnkManager_80009548.h"
-#include "Game/fn_8040_vector_types.h"
+#include "Game/Geometry.h"
 #include <cmath>
 
 /* Matching workaround: stands in for a function that the linker removed. A copy of an inline

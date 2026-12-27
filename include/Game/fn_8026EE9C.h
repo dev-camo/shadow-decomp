@@ -2,7 +2,7 @@
 #define GAME_FN_8026EE9C_H
 
 #include "Game/UnkWorldProbe_80021FE4.h"
-#include "Game/fn_8040_vector_types.h"
+#include "Game/Geometry.h"
 
 extern "C" {
 /* Moves a sphere of the given radius from start to position through the world's collision

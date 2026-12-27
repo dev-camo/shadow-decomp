@@ -18,7 +18,7 @@
 #include "Game/StageStatus.h"
 #include "Game/NpcMessage.h"
 #include "Game/Random.h"
-#include "Game/fn_8040_vector_types.h"
+#include "Game/Geometry.h"
 #include "Game/NpcManage.h"
 #include <cmath>
 

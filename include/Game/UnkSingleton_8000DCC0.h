@@ -6,7 +6,7 @@
 #include "Game/Singleton.h"
 #include "Game/UnkScreen_80272E94.h"
 #include "Game/UnkViewAngles_80171D6C.h"
-#include "Game/fn_8040_vector_types.h"
+#include "Game/Geometry.h"
 #include "boost/shared_ptr.hpp"
 #include "layout_check.h"
 #include "rw/rwcore.h"

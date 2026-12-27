@@ -2,7 +2,7 @@
 #define GAME_HIDEDISTANTNPC_H
 
 #include "Game/PlayerBase.h"
-#include "Game/fn_8040_vector_types.h"
+#include "Game/Geometry.h"
 #include "boost/weak_ptr.hpp"
 
 /* Lets an NPC disappear that is farther away than Npc::GetMaxDistance (name inferred). Returns true

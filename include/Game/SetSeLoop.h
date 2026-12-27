@@ -4,7 +4,7 @@
 #include "Game/CharaColliBase.h"
 #include "Game/Gadget.h"
 #include "Game/GadgetCharInfo.h"
-#include "Game/fn_8040_vector_types.h"
+#include "Game/Geometry.h"
 #include "boost/shared_ptr.hpp"
 #include "layout_check.h"
 

@@ -21,7 +21,7 @@
 #include "Game/MissionManager.h"
 #include "Game/SwitchManager.h"
 #include "Game/CharaColliManager.h"
-#include "Game/fn_8040_vector_types.h"
+#include "Game/Geometry.h"
 #include "Game/UnkManager_80109D64.h"
 #include "Game/TaskManager.h"
 #include "boost/bind.hpp"

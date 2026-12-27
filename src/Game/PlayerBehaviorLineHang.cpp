@@ -17,7 +17,7 @@
 #include "Game/AudioManager.h"
 #include "Game/NearZero.h"
 #include "Game/fn_802285A0.h"
-#include "Game/fn_8040_vector_types.h"
+#include "Game/Geometry.h"
 #include <cmath>
 
 using Sonicteam::System::Geometry::Line;

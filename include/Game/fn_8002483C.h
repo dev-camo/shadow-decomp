@@ -1,7 +1,7 @@
 #ifndef GAME_FN_8002483C_H
 #define GAME_FN_8002483C_H
 
-#include "Game/fn_8040_vector_types.h"
+#include "Game/Geometry.h"
 #include "rw/rwcore.h"
 #include <cmath>
 

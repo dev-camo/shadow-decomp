@@ -2,7 +2,7 @@
 #define GAME_UNKCYLINDER_80034854_H
 
 #include "Game/RotateOrder.h"
-#include "Game/fn_8040_vector_types.h"
+#include "Game/Geometry.h"
 #include <rw/rwcore.h>
 #include "layout_check.h"
 

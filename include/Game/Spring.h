@@ -8,7 +8,7 @@
 #include "Game/Target.h"
 #include "Game/UnkBitFlags_80014E04.h"
 #include "Game/UnkObject_801695B8.h"
-#include "Game/fn_8040_vector_types.h"
+#include "Game/Geometry.h"
 #include "boost/shared_ptr.hpp"
 #include "layout_check.h"
 

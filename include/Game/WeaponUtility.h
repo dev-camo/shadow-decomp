@@ -3,7 +3,7 @@
 
 #include "Game/Bullet.h"
 #include "Game/Matrix34.h"
-#include "Game/fn_8040_vector_types.h"
+#include "Game/Geometry.h"
 #include "boost/shared_ptr.hpp"
 
 namespace Sonicteam {

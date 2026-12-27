@@ -1,7 +1,7 @@
 #ifndef GAME_MOTIONUTILITY_H
 #define GAME_MOTIONUTILITY_H
 
-#include "Game/fn_8040_vector_types.h"
+#include "Game/Geometry.h"
 
 typedef struct RwMatrixTag RwMatrix;
 

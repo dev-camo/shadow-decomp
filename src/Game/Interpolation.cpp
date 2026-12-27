@@ -1,7 +1,7 @@
-/* Interpolation of matrices, rotations, positions and angles (the original file name is unknown).
+/* Interpolation of matrices, rotations, positions and angles (file name inferred from that).
  * Definitions are in reverse address order (deferred inlining emits functions last-defined
  * first). */
-#include "Game/fn_8040_vector_types.h"
+#include "Game/Geometry.h"
 
 float LerpAngle(float from, float to, float t) {
     float difference = NormalizeAngle(to - from);

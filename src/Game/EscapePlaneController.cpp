@@ -25,7 +25,7 @@
 #include "Game/AudioManager.h"
 #include "Game/GadgetParticleCtrl.h"
 #include "Game/fn_80177CF8.h"
-#include "Game/fn_8040_vector_types.h"
+#include "Game/Geometry.h"
 #include "Game/MissionManager.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"

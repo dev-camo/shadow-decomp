@@ -7,7 +7,7 @@
 #include "Game/EnemyStatFunc.h"
 #include "Game/NearZero.h"
 #include "Game/SoldierCommonBase.h"
-#include "Game/fn_8040_vector_types.h"
+#include "Game/Geometry.h"
 
 EnemyAIState_SoldierCommonAI_WaitAction_Standing::EnemyAIState_SoldierCommonAI_WaitAction_Standing()
     : m_ai(0) {}

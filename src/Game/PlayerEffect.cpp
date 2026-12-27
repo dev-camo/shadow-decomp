@@ -37,7 +37,7 @@
 #include "Game/Random.h"
 #include "Game/UpdateClumpUVAnim.h"
 #include "Game/fn_802285A0.h"
-#include "Game/fn_8040_vector_types.h"
+#include "Game/Geometry.h"
 #include "Game/LandManager.h"
 #include "Game/ClumpAttribute.h"
 #include "boost/bind.hpp"

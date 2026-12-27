@@ -8,7 +8,7 @@
 #include "Game/PJSCameraMode.h"
 #include "Game/PJSCameraTargetInfo.h"
 #include "Game/UnkManager_80009548.h"
-#include "Game/fn_8040_vector_types.h"
+#include "Game/Geometry.h"
 
 using PJSCamera::CameraModeFixLook2;
 using PJSCamera::UnkFixLook2State_801C1804;

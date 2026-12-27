@@ -2,7 +2,7 @@
 #define GAME_DRAWUTILITY_H
 
 #include "Game/ColorARGB.h"
-#include "Game/fn_8040_vector_types.h"
+#include "Game/Geometry.h"
 #include "rw/rwcore.h"
 
 /* Draws the rectangle in the given colour at the device's near screen depth, as a triangle strip of

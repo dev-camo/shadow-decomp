@@ -11,7 +11,7 @@
 #include "Game/Random.h"
 #include "Game/TEnemyAIState.h"
 #include "Game/fn_801A4430.h"
-#include "Game/fn_8040_vector_types.h"
+#include "Game/Geometry.h"
 #include "layout_check.h"
 
 class EnemyAIState_BkWormAI_WaitAppear : public TEnemyAIState {

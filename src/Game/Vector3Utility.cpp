@@ -1,7 +1,8 @@
-/* Functions of three-component vectors that are not members (the original file name is unknown).
- * Definitions are in reverse address order, because deferred inlining emits the last one first. */
+/* The functions of Vector3.h that are not members (file name inferred; it fits the alphabetical
+ * order, see Matrix34.cpp). Definitions are in reverse address order, because deferred inlining
+ * emits the last one first. */
 #include "Game/SineCosine.h"
-#include "Game/fn_8040_vector_types.h"
+#include "Game/Geometry.h"
 
 float Distance(const Vector3 &left, const Vector3 &right) {
     return (left - right).Length();

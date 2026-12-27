@@ -3,7 +3,7 @@
 
 #include "Game/EffectLauncher.h"
 #include "Game/GadgetTypeInfo.h"
-#include "Game/fn_8040_vector_types.h"
+#include "Game/Geometry.h"
 #include "boost/weak_ptr.hpp"
 
 /* The set-object types "GadgetStageDataStart" and "GadgetStageDataEnd" (names from their records),

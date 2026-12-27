@@ -24,7 +24,7 @@
 #include "Game/GadgetParticleCtrl.h"
 #include "Game/ClumpUtility.h"
 #include "Game/fn_80169BE4.h"
-#include "Game/fn_8040_vector_types.h"
+#include "Game/Geometry.h"
 #include "boost/scoped_ptr.hpp"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"

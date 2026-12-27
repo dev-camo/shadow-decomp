@@ -6,7 +6,7 @@
 #include "Game/EnemyStatFunc.h"
 #include "Game/GunBigfoot.h"
 #include "Game/SharedConstants.h"
-#include "Game/fn_8040_vector_types.h"
+#include "Game/Geometry.h"
 #include "layout_check.h"
 #include <cmath>
 

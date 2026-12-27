@@ -15,7 +15,7 @@
 #include "Game/UnkSphere_80021C04.h"
 #include "Game/WeaponGunBase.h"
 #include "Game/WeaponLaserBase.h"
-#include "Game/fn_8040_vector_types.h"
+#include "Game/Geometry.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 #include "boost/shared_ptr.hpp"

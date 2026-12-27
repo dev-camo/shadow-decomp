@@ -11,7 +11,7 @@
 #include "Game/MetersToUnits.h"
 #include "Game/UnkActor_800740E4.h"
 #include "Game/GiMissionTarget.h"
-#include "Game/fn_8040_vector_types.h"
+#include "Game/Geometry.h"
 #include "Game/MissionManager.h"
 #include "Game/PlayerManager.h"
 #include "Game/TaskManager.h"

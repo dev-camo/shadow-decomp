@@ -352,7 +352,7 @@ void AirSaucer::Update(float dt) {
     float cosine = Dot(up, Vector3(0.0f, 1.0f, 0.0f));
     if (cosine < std::cos(DegreesToRadians(50.0f))) {
         float angle = std::acos(cosine);
-        rotation = Quat::Slerp(lbl_805E0790, rotation, DegreesToRadians(50.0f) / angle);
+        rotation = Quat::Slerp(g_identityQuat, rotation, DegreesToRadians(50.0f) / angle);
         matrix = g_identityMatrix;
         matrix.Rotate(rotation);
     }
@@ -603,7 +603,7 @@ void AirSaucer::UpdateBodyTilt(float dt) {
     Quat target;
     float cosine = Dot(up, towardsTarget);
     if (cosine >= 0.9998f) {
-        target = lbl_805E0790;
+        target = g_identityQuat;
     } else {
         target = Quat::FromAxisAngle(axis, SafeAcos(cosine));
     }
@@ -627,7 +627,7 @@ void AirSaucer::UpdateGroundTilt(float dt) {
     Quat target;
     float cosine = Dot(up, normal);
     if (cosine >= 0.9998f) {
-        target = lbl_805E0790;
+        target = g_identityQuat;
     } else {
         target = Quat::FromAxisAngle(axis, SafeAcos(cosine));
     }

@@ -7,7 +7,7 @@
 #include "Game/Callback.h"
 #include "Game/CharInfo.h"
 #include "Game/AttackWeakList.h"
-#include "Game/fn_8040_vector_types.h"
+#include "Game/Geometry.h"
 #include "boost/function.hpp"
 #include "boost/weak_ptr.hpp"
 #include <dolphin/types.h>

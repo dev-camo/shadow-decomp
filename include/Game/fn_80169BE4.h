@@ -1,7 +1,7 @@
 #ifndef GAME_FN_80169BE4_H
 #define GAME_FN_80169BE4_H
 
-#include "Game/fn_8040_vector_types.h"
+#include "Game/Geometry.h"
 
 extern "C" {
 /* Returns false when the squared distance from position to the camera (the start point of unit 0's

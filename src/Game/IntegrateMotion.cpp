@@ -1,8 +1,8 @@
-/* Motion integration under constant acceleration and linear drag (the unit's original file name is
- * unknown). The function name and the description of behaviour are inferred from the code. */
+/* Motion under constant acceleration and linear drag. The names of the function and of the file are
+ * inferred. */
 #include <cmath>
 
-#include "Game/fn_8040_vector_types.h"
+#include "Game/Geometry.h"
 
 /* Advances a position and a velocity by duration under a constant acceleration and a drag
  * coefficient. When drag is not positive (drag <= 0) the motion is the plain constant-acceleration
