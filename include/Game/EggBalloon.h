@@ -95,11 +95,11 @@ class SetEggBalloon : public PathObject {
      * the state, the flags and the angles. */
     virtual void Initialize();
     virtual void UnkSlot3();
-    /* When there is a model, passes it the character info's matrix (fn_8015CEA0). Turns each frame
-     * of m_aimFrames by its angles (y with RotateY, x with RotateX) and applies its kept matrix
-     * after them (RwFrameTransform with 2); the frame pointers are not tested. Moves field_0x24,
-     * when the pointer is not null, to 105 below the character info's position, and each target
-     * whose pointer is not null to the position of the matching m_aimFrames frame. */
+    /* When there is a model, passes it the character info's matrix. Turns each frame of m_aimFrames
+     * by its angles (y with RotateY, x with RotateX) and applies its kept matrix after them
+     * (RwFrameTransform with 2); the frame pointers are not tested. Moves field_0x24, when the
+     * pointer is not null, to 105 below the character info's position, and each target whose
+     * pointer is not null to the position of the matching m_aimFrames frame. */
     virtual void UpdateModelMatrix();
     /* Whether FLAG_FINISHED is set. */
     virtual bool IsFinished();

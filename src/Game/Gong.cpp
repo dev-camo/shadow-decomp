@@ -280,7 +280,7 @@ void Gong::UpdateModelMatrix() {
     if (m_model0.get() != 0 && m_model1.get() != 0 && m_model2.get() != 0) {
         Matrix34 matrix;
 
-        fn_8015CEA0(m_charInfo.get(), &matrix);
+        m_charInfo->GetMatrix(&matrix);
         m_model0->SetMatrix(&matrix);
         m_model1->SetMatrix(&matrix);
         m_model2->SetMatrix(&matrix);

@@ -99,8 +99,8 @@ class SetBKTank : public PathObject {
     /* Removes the character info from the table of character infos (CharInfoTable::Remove) and
      * clears ELEMENT_ACTIVE of every effect that still exists. */
     virtual void UnkSlot3();
-    /* When there is a model, places it at the matrix that fn_8015CEA0 builds from the character
-     * info; when m_target is not null, moves it to the character info's position. */
+    /* When there is a model, places it at the character info's matrix; when m_target is not null,
+     * moves it to the character info's position. */
     virtual void UpdateModelMatrix();
     /* Whether FLAG_FINISHED is set. */
     virtual bool IsFinished();

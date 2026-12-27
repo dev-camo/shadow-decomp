@@ -45,8 +45,7 @@ class BlastBreak : public Gadget {
     /* Copies the owner's position and rotation into the character info (whose pointer is not
      * checked) and sets the state to STATE_RESET (name inferred). */
     void ReadOwner(SetAdapter *owner);
-    /* When there is a model, passes it the character info's matrix from fn_8015CEA0 (name
-     * inferred). */
+    /* When there is a model, passes it the character info's matrix (name inferred). */
     void UpdateModelMatrix();
     /* The callback in the second callback member (0x1C) of the attack object of the part "col"
      * (name inferred). In STATE_WAITING, an attack whose attack object still exists and has bit

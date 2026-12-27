@@ -38,7 +38,7 @@ GunBuilding::GunBuilding(Task *parent, SetAdapter *owner) : Gadget(parent, owner
 
     m_target = fn_801E7128(boost::weak_ptr<CharInfo>(m_charInfo), 0x12C00);
     Matrix34 matrix;
-    fn_8015CEA0(m_charInfo.get(), &matrix);
+    m_charInfo->GetMatrix(&matrix);
     Vector3 position = matrix * Vector3(60.0f, 55.0f, 0.0f);
     fn_800CCE38(m_target.get(), position);
 

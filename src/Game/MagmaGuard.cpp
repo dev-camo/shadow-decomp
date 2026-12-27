@@ -153,7 +153,7 @@ void SetMagmaGuard::UpdateModelMatrix() {
     if (m_model.get() != 0) {
         Matrix34 matrix;
 
-        fn_8015CEA0(m_charInfo.get(), &matrix);
+        m_charInfo->GetMatrix(&matrix);
         m_model->SetMatrix(&matrix);
     }
     if (m_object2.get() != 0) {

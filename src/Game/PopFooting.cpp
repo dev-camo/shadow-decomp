@@ -207,11 +207,11 @@ void SetPopFooting::UpdateModelMatrices() {
     Matrix34 matrix2;
 
     if (m_model.get() != 0) {
-        fn_8015CEA0(m_charInfo.get(), &matrix);
+        m_charInfo->GetMatrix(&matrix);
         m_model->SetMatrix(&matrix);
     }
     if (m_model2.get() != 0) {
-        fn_8015CEA0(m_charInfo2.get(), &matrix2);
+        m_charInfo2->GetMatrix(&matrix2);
         m_model2->SetMatrix(&matrix2);
     }
 }
