@@ -21,7 +21,7 @@
 #include "Game/SharedConstants.h"
 #include "Game/UnkBitFlags_80014E04.h"
 #include "Game/GadgetCharCollision.h"
-#include "Game/UnkWorld_80021B08.h"
+#include "Game/CharaColliManager.h"
 #include "Game/fn_80169BE4.h"
 #include "Game/TaskManager.h"
 #include "boost/bind.hpp"
@@ -105,8 +105,8 @@ EnergyCore::EnergyCore() {
     m_charInfo =
         CreateGadgetCharInfo(CharInfo::ID_ENERGY_CORE, CharInfo::CATEGORY_GADGET, "EnergyCore");
 
-    boost::shared_ptr<CharaColliBase> probe =
-        WorldSingleton::Instance()->fn_800C7DEC(m_charInfo, 10.0f, 0, 10, 0, g_zeroVector);
+    boost::shared_ptr<CharaColliBase> probe = CharaColliManagerSingleton::Instance()->fn_800C7DEC(
+        m_charInfo, 10.0f, 0, 10, 0, g_zeroVector);
     m_charCollision = CreateGadgetCharCollision(probe);
 
     m_charCollision->m_collisionCallback =

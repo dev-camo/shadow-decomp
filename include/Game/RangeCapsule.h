@@ -5,7 +5,7 @@
 #include "Game/RotateOrder.h"
 #include "Game/UnkCapsule_80030A5C.h"
 #include "Game/UnkWorldProbe_80021FE4.h"
-#include "Game/UnkWorld_80021B08.h"
+#include "Game/CharaColliManager.h"
 #include "Game/fn_8040_vector_types.h"
 #include "layout_check.h"
 

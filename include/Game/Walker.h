@@ -111,9 +111,8 @@ class Walker : public TVehicleBase {
     /* Moves the walker from field_0x64 to m_position through m_charaColli; when that reports
      * IsOnGround and dt is not near zero, m_velocity becomes the movement over dt. */
     void fn_801ADA88(float dt);
-    /* Creates the walker's probe sphere in the world (fn_800C7DEC, radius lbl_805EF77C + 0.51)
-     * and stores it at 0x18 of the object at 0x98 (fn_801B6470), and clears the probe at 0x10 of
-     * that object. */
+    /* Creates the walker's probe sphere (fn_800C7DEC, radius lbl_805EF77C + 0.51) and stores it at
+     * 0x18 of the object at 0x98 (fn_801B6470), and clears the probe at 0x10 of that object. */
     void fn_801ADB50();
     /* Passes the resources 0x2E and 0x2F (ResourceManager::GetData with RESOURCE_VEHICLE) to
      * fn_801B641C and fn_801B64B8. */

@@ -2,7 +2,7 @@
  * described in Game/fn_8026EE9C.h). The original file name is unknown. Definitions are in reverse
  * address order (deferred inlining emits functions last-defined first). */
 #include "Game/fn_8026EE9C.h"
-#include "Game/UnkWorld_80021B08.h"
+#include "Game/CharaColliManager.h"
 #include "Game/NearZero.h"
 
 using SonicteamUSA::System::Collision::CollisionResultList;

@@ -14,7 +14,7 @@
 #include "Game/MetersToUnits.h"
 #include "Game/PlayerCommands.h"
 #include "Game/Target.h"
-#include "Game/UnkWorld_80021B08.h"
+#include "Game/CharaColliManager.h"
 #include "Game/fn_801072C4.h"
 #include "Game/fn_801BFC28.h"
 #include "Game/fn_8033F0F8.h"
@@ -255,13 +255,12 @@ void HealingUnit::UpdateMotion(float dt) {
         Vector3 movement = m_charInfo->m_position - m_previousPosition;
         Vector3 position = m_previousPosition;
 
-        /* Matching workaround: the world getter is called on its own and its result is unused.
-         * The original calls it at this point and discards r3 (USA (GUPE8P) 0x80107FBC, before
-         * 0 is loaded as fn_801BFC28's first argument), as all seven callers of fn_801BFC28 that
-         * pass 0 there do (see fn_801BFC28.h); the source form behind the call, probably a shared
-         * inline wrapper, is unknown. Revisit when one of those callers or the wrapper is
-         * recovered. */
-        WorldSingleton::Instance();
+        /* Matching workaround: the manager is fetched on its own and not used. The original calls
+         * the getter at this point and discards r3 (USA (GUPE8P) 0x80107FBC, before 0 is loaded as
+         * fn_801BFC28's first argument), as all seven callers of fn_801BFC28 that pass 0 there do
+         * (see fn_801BFC28.h); the source form behind the call, probably a shared inline wrapper,
+         * is unknown. Revisit when one of those callers or the wrapper is recovered. */
+        CharaColliManagerSingleton::Instance();
         if (fn_801BFC28(0, &position, &movement, &m_sweepFlags, 0, 10.0f)) {
             m_charInfo->m_position = position;
             m_charInfo->m_velocity = movement * (1.0f / dt);
@@ -304,7 +303,7 @@ HealingBlast::HealingBlast(Task *parent, const boost::weak_ptr<CharInfo> &owner,
         break;
     }
 
-    boost::shared_ptr<CharaColliBase> probe = WorldSingleton::Instance()->fn_800C7EA8(
+    boost::shared_ptr<CharaColliBase> probe = CharaColliManagerSingleton::Instance()->fn_800C7EA8(
         m_charInfo->m_position, radius, 0x40000, 3, 0, g_noOwner, g_zeroVector);
 
     m_charCollision = CreateGadgetCharCollision(probe);

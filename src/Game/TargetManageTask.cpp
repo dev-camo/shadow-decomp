@@ -6,7 +6,7 @@
  * Their names are inferred from what they do. */
 #include "Game/TargetManageTask.h"
 #include "Game/DebugDisp.h"
-#include "Game/UnkWorld_80021B08.h"
+#include "Game/CharaColliManager.h"
 #include "boost/bind.hpp"
 #include <algorithm>
 

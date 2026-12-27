@@ -18,7 +18,7 @@
 #include "Game/SafeAcos.h"
 #include "Game/MotionControl.h"
 #include "Game/UnkWorldProbe_80021FE4.h"
-#include "Game/UnkWorld_80021B08.h"
+#include "Game/CharaColliManager.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/PlayerManager.h"
 #include <cmath>
@@ -28,6 +28,7 @@ using Effect::System::EffectLaunchInfo;
 using SonicteamUSA::System::CharaColli::AttackCallbackParam;
 using SonicteamUSA::System::CharaColli::CharaColliAttack;
 using SonicteamUSA::System::CharaColli::CharaColliBase;
+using SonicteamUSA::System::CharaColli::CharaColliManager;
 using SonicteamUSA::System::Collision::CollisionResultList;
 #include "Game/AudioManager.h"
 
@@ -136,7 +137,7 @@ BlackBullCtrlUnit_AttackCallback::BlackBullCtrlUnit_AttackCallback(BlackBullVarP
          it != m_blackBullParam->field_0x54->m_probes.End(); it++, i++) {
         if (i == index) {
             boost::weak_ptr<CharaColliAttack> attackWeak =
-                WorldSingleton::Instance()->fn_800C42D0(*it);
+                CharaColliManagerSingleton::Instance()->fn_800C42D0(*it);
             boost::shared_ptr<CharaColliAttack> attack = attackWeak.lock();
             attack->field_0x10 = GetHitBeforeCallback();
             attack->field_0x1C = GetDamageCallback();
@@ -454,11 +455,11 @@ BlackBullCtrlUnit_FireBall::BlackBullCtrlUnit_FireBall(BlackBullVarParam *param,
         effect->SetTimeScaleSource(&g_gameState.frameTime.character.scale);
     }
 
-    UnkWorld_80021B08 *world = WorldSingleton::Instance();
-    m_probe = world->fn_800C7EA8(m_position, m_radius, 0, 4, 0, g_noOwner, g_zeroVector);
+    CharaColliManager *manager = CharaColliManagerSingleton::Instance();
+    m_probe = manager->fn_800C7EA8(m_position, m_radius, 0, 4, 0, g_noOwner, g_zeroVector);
     if (m_probe) {
         m_probe->SetField0x2C(1);
-        boost::weak_ptr<CharaColliAttack> attackWeak(world->fn_800C4374(m_probe));
+        boost::weak_ptr<CharaColliAttack> attackWeak(manager->fn_800C4374(m_probe));
         boost::shared_ptr<CharaColliAttack> attack = attackWeak.lock();
         if (attack) {
             attack->field_0x34 = 1.0f;
@@ -587,14 +588,14 @@ bool BlackBullCtrlUnit_FireExplosion::Update(float arg) {
 
     Vector3 offset(m_blackBullParam->field_0x150 - m_center);
     if (offset.Length() < m_radius) {
-        UnkWorld_80021B08 *world = WorldSingleton::Instance();
+        CharaColliManager *manager = CharaColliManagerSingleton::Instance();
         AudioManager::Instance()->Play(0x7B39, &m_blackBullParam->field_0x150, 0,
                                        SE_OPTION_POSITION);
-        m_probe = world->fn_800C7EA8(m_blackBullParam->field_0x150, 10.0f, 0, 4, 0, g_noOwner,
-                                     g_zeroVector);
+        m_probe = manager->fn_800C7EA8(m_blackBullParam->field_0x150, 10.0f, 0, 4, 0, g_noOwner,
+                                       g_zeroVector);
         if (m_probe) {
             m_probe->SetField0x2C(1);
-            boost::weak_ptr<CharaColliAttack> attackWeak(world->fn_800C4374(m_probe));
+            boost::weak_ptr<CharaColliAttack> attackWeak(manager->fn_800C4374(m_probe));
             boost::shared_ptr<CharaColliAttack> attack = attackWeak.lock();
             if (attack) {
                 attack->field_0x34 = 1.0f;
@@ -669,14 +670,14 @@ bool BlackBullCtrlUnit_WaveRingFire::Update(float arg) {
     if (120.0f * m_scale > distance &&
         120.0f * m_scale - m_blackBullParam->m_params.field_0x4C < distance &&
         std::fabs(height) < m_blackBullParam->m_params.field_0x48) {
-        UnkWorld_80021B08 *world = WorldSingleton::Instance();
+        CharaColliManager *manager = CharaColliManagerSingleton::Instance();
         AudioManager::Instance()->Play(0x7B39, &m_blackBullParam->field_0x150, 0,
                                        SE_OPTION_POSITION);
-        m_probe = world->fn_800C7EA8(m_blackBullParam->field_0x150, 10.0f, 0, 4, 0, g_noOwner,
-                                     g_zeroVector);
+        m_probe = manager->fn_800C7EA8(m_blackBullParam->field_0x150, 10.0f, 0, 4, 0, g_noOwner,
+                                       g_zeroVector);
         if (m_probe) {
             m_probe->SetField0x2C(1);
-            boost::weak_ptr<CharaColliAttack> attackWeak(world->fn_800C4374(m_probe));
+            boost::weak_ptr<CharaColliAttack> attackWeak(manager->fn_800C4374(m_probe));
             boost::shared_ptr<CharaColliAttack> attack = attackWeak.lock();
             if (attack) {
                 attack->field_0x34 = 1.0f;
@@ -778,14 +779,14 @@ bool BlackBullCtrlUnit_WallFire::Update(float arg) {
     if (std::fabs(local.x) < 100.0f) {
         if (std::fabs(local.y) < m_blackBullParam->m_params.field_0x48 &&
             local.z < m_blackBullParam->m_params.field_0x4C - 60.0f && local.z > -60.0f) {
-            UnkWorld_80021B08 *world = WorldSingleton::Instance();
-            m_probe = world->fn_800C7EA8(m_blackBullParam->field_0x150, 10.0f, 0, 4, 0, g_noOwner,
-                                         g_zeroVector);
+            CharaColliManager *manager = CharaColliManagerSingleton::Instance();
+            m_probe = manager->fn_800C7EA8(m_blackBullParam->field_0x150, 10.0f, 0, 4, 0, g_noOwner,
+                                           g_zeroVector);
             AudioManager::Instance()->Play(0x7B39, &m_blackBullParam->field_0x150, 0,
                                            SE_OPTION_POSITION);
             if (m_probe) {
                 m_probe->SetField0x2C(1);
-                boost::weak_ptr<CharaColliAttack> attackWeak(world->fn_800C4374(m_probe));
+                boost::weak_ptr<CharaColliAttack> attackWeak(manager->fn_800C4374(m_probe));
                 boost::shared_ptr<CharaColliAttack> attack = attackWeak.lock();
                 if (attack) {
                     attack->field_0x34 = 1.0f;

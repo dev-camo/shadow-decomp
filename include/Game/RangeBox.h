@@ -6,7 +6,7 @@
 #include "Game/ToRwV3d.h"
 #include "Game/UnkBox_8002DBC8.h"
 #include "Game/UnkWorldProbe_80021FE4.h"
-#include "Game/UnkWorld_80021B08.h"
+#include "Game/CharaColliManager.h"
 #include "Game/fn_8040_vector_types.h"
 #include "layout_check.h"
 

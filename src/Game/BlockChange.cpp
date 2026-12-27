@@ -7,7 +7,7 @@
 #include "Game/Player.h"
 #include "Game/TBlockManage.h"
 #include "Game/TaskManager.h"
-#include "Game/UnkWorld_80021B08.h"
+#include "Game/CharaColliManager.h"
 #include "Game/UnkWorldProbe_80021FE4.h"
 #include "boost/weak_ptr.hpp"
 
@@ -31,13 +31,13 @@ BlockChange::BlockChange(Task *parent, SetAdapter *owner) : Task(parent) {
         m_owner->AttachTask(this);
     }
     ReadOwner(m_owner);
-    m_probe = WorldSingleton::Instance()->fn_800C7EA8(m_position, m_params.radius, 0xC0100, 10,
-                                                      0x35, g_noOwner, g_zeroVector);
+    m_probe = CharaColliManagerSingleton::Instance()->fn_800C7EA8(
+        m_position, m_params.radius, 0xC0100, 10, 0x35, g_noOwner, g_zeroVector);
 }
 
 BlockChange::~BlockChange() {
     if (m_probe.get() != 0) {
-        WorldSingleton::Instance()->fn_800C78B0(&m_probe);
+        CharaColliManagerSingleton::Instance()->fn_800C78B0(&m_probe);
     }
     if (m_owner != 0) {
         m_owner->DetachTask();
@@ -53,7 +53,8 @@ void BlockChange::ProcessHits(float) {
         boost::weak_ptr<CharaColliBase> target = iterator.node->GetTarget();
 
         if (boost::shared_ptr<CharaColliBase> collider = target.lock()) {
-            boost::weak_ptr<CharInfo> ownerRef = WorldSingleton::Instance()->fn_800C4568(collider);
+            boost::weak_ptr<CharInfo> ownerRef =
+                CharaColliManagerSingleton::Instance()->fn_800C4568(collider);
 
             if (boost::shared_ptr<CharInfo> charInfo = ownerRef.lock()) {
                 /* The original tests the pointer again here (USA (GUPE8P) 0x800ED67C), after the

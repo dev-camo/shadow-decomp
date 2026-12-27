@@ -14,7 +14,7 @@
 #include "Game/MetersToUnits.h"
 #include "Game/UnkTaskGroup_801D0A78.h"
 #include "Game/UnkManager_80009548.h"
-#include "Game/UnkWorld_80021B08.h"
+#include "Game/CharaColliManager.h"
 #include "Game/UnkSingleton_8000DCC0.h"
 #include "Game/AudioLoopHandle.h"
 #include "Game/AudioManager.h"
@@ -86,7 +86,7 @@ RainEffect::RainEffect(Task *parent, SetAdapter *owner) : Gadget(parent, owner),
 
     Vector3 halfExtents(m_params.width, m_params.height, m_params.depth);
 
-    m_probe = WorldSingleton::Instance()->fn_800C7D04(
+    m_probe = CharaColliManagerSingleton::Instance()->fn_800C7D04(
         m_position, halfExtents, m_rotation, ROTATE_ORDER_XYZ, 0, 0xE, 0, g_noOwner, g_zeroVector,
         g_zeroRotation, ROTATE_ORDER_XYZ);
 }
@@ -108,7 +108,7 @@ void RainEffect::Create(SetAdapter *owner) {
 void RainEffect::UpdateBody(float dt) {
     UnkSphere_80021C04 sphere(&UnkManager_80009548::Instance()->GetStart(0), 0.0f);
 
-    if (WorldSingleton::Instance()->fn_800C5878(&sphere, m_probe, 0)) {
+    if (CharaColliManagerSingleton::Instance()->fn_800C5878(&sphere, m_probe, 0)) {
         if (m_state == 0) {
             m_model->Show();
             m_sound = PlayLoop(0x733E, this);

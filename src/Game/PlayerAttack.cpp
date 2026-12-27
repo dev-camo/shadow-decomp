@@ -16,7 +16,7 @@
 #include "Game/PlayerOption.h"
 #include "Game/Task.h"
 #include "Game/fn_80169BB0.h"
-#include "Game/UnkWorld_80021B08.h"
+#include "Game/CharaColliManager.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
@@ -32,6 +32,7 @@ using SonicteamUSA::System::CharaColli::AttackCallbackParam;
 using SonicteamUSA::System::CharaColli::CharaColliAttack;
 using SonicteamUSA::System::CharaColli::CharaColliBase;
 using SonicteamUSA::System::CharaColli::CharaColliBaseCharInfo;
+using SonicteamUSA::System::CharaColli::CharaColliManager;
 
 namespace {
 
@@ -173,17 +174,16 @@ void AttackImpl::UpdateTransform() {
 }
 
 void AttackImpl::CreateCollision() {
-    UnkWorld_80021B08 *world = Sonicteam::System::Singleton<
-        UnkWorld_80021B08, Sonicteam::System::CreateStatic<UnkWorld_80021B08> >::Instance();
+    CharaColliManager *manager = CharaColliManagerSingleton::Instance();
     const AttackParam &param = s_attackParams[m_kind];
     boost::shared_ptr<CharaColliBase> prevColli(m_colli);
     if (m_colli) {
         DestroyCollision();
     }
-    m_colli = world->fn_800C7EA8(g_zeroVector, param.radius, 0x40000, 3, 0,
-                                 m_player->m_options->GetOption(param.optionIndex), g_zeroVector);
+    m_colli = manager->fn_800C7EA8(g_zeroVector, param.radius, 0x40000, 3, 0,
+                                   m_player->m_options->GetOption(param.optionIndex), g_zeroVector);
     m_colli->SetField0x2C(1);
-    m_attack = world->fn_800C4374(m_colli);
+    m_attack = manager->fn_800C4374(m_colli);
     boost::shared_ptr<CharaColliAttack> attack = m_attack.lock();
     if (attack) {
         if (prevColli) {

@@ -3,7 +3,7 @@
  * reverse address order (deferred inlining emits functions last-defined first). */
 #include "Game/PathCtrl.h"
 #include "Game/SharedConstants.h"
-#include "Game/UnkWorld_80021B08.h"
+#include "Game/CharaColliManager.h"
 #include <cmath>
 
 namespace SonicteamUSA {

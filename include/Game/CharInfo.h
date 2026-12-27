@@ -337,7 +337,7 @@ class CharInfo {
 CHECK_SIZEOF(CharInfo, 0x64);
 
 /* Two pointers that are always empty (names inferred). The owner of a collision that has none,
- * which the functions of UnkWorld_80021B08 take and return (defined in
+ * which the functions of CharaColliManager take and return (defined in
  * CharaColliBaseCharInfo.cpp): */
 extern boost::shared_ptr<CharInfo> g_noOwner;
 /* The owner that callers pass for a shot or an effect that belongs to no character (defined in

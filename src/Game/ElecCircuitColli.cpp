@@ -18,7 +18,7 @@
 #include "Game/GadgetCallback.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/PlayerUtility.h"
-#include "Game/UnkWorld_80021B08.h"
+#include "Game/CharaColliManager.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/TaskManager.h"
 #include "boost/bind.hpp"
@@ -57,7 +57,7 @@ ElecCircuitColli::ElecCircuitColli(Task *parent, SetAdapter *owner) : Gadget(par
     m_charInfo = CreateGadgetCharInfo(CharInfo::ID_ELEC_CIRCUIT_COLLI, CharInfo::CATEGORY_GADGET,
                                       "ElecCircuitColli");
 
-    boost::shared_ptr<CharaColliBase> probe = WorldSingleton::Instance()->fn_800C7C34(
+    boost::shared_ptr<CharaColliBase> probe = CharaColliManagerSingleton::Instance()->fn_800C7C34(
         m_charInfo, lbl_80585778, 0x40000, 10, 0, g_zeroVector, g_zeroRotation, ROTATE_ORDER_XYZ);
     m_charCollision = CreateGadgetCharCollision(probe);
 

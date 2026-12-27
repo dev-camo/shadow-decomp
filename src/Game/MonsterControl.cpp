@@ -9,7 +9,7 @@
 #include "Game/MetersToUnits.h"
 #include "Game/MonsterCharInfo.h"
 #include "Game/TaskManager.h"
-#include "Game/UnkWorld_80021B08.h"
+#include "Game/CharaColliManager.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 #include "boost/weak_ptr.hpp"
@@ -26,7 +26,7 @@ MonsterControl::MonsterControl(Task *parent, SetAdapter *owner) : Gadget(parent,
      * so whether X_LENGTH, Y_LENGTH and Z_LENGTH are full or half lengths is not known. */
     Vector3 lengths(m_params.xLength, m_params.yLength, m_params.zLength);
 
-    boost::shared_ptr<CharaColliBase> probe = WorldSingleton::Instance()->fn_800C7D04(
+    boost::shared_ptr<CharaColliBase> probe = CharaColliManagerSingleton::Instance()->fn_800C7D04(
         m_position, lengths, m_rotation, ROTATE_ORDER_XYZ, 0x100, 10, 0, g_noOwner, g_zeroVector,
         g_zeroRotation, ROTATE_ORDER_XYZ);
     m_charCollision = CreateGadgetCharCollision(probe);

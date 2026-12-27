@@ -17,7 +17,7 @@
 #include "Game/UnkFrameSearch_80169E8C.h"
 #include "Game/fn_80169BB0.h"
 #include "Game/AudioManager.h"
-#include "Game/UnkWorld_80021B08.h"
+#include "Game/CharaColliManager.h"
 #include "Game/MotionControl.h"
 #include "Game/ResourceManager.h"
 #include "Game/ResourceRequest.h"
@@ -384,9 +384,10 @@ void TurnOverTask::CreateProbe() {
     if (collision != 0) {
         if (boost::shared_ptr<_stMtnPlayWork> motion = motionWeak.lock()) {
             boost::shared_ptr<CharaColliBase> probe =
-                WorldSingleton::Instance()->fn_800C7F7C(m_charInfo, collision, motion.get(), 3, 0);
+                CharaColliManagerSingleton::Instance()->fn_800C7F7C(m_charInfo, collision,
+                                                                    motion.get(), 3, 0);
             boost::weak_ptr<CharaColliAttack> attackWeak =
-                WorldSingleton::Instance()->fn_800C4374(probe);
+                CharaColliManagerSingleton::Instance()->fn_800C4374(probe);
 
             if (boost::shared_ptr<CharaColliAttack> attack = attackWeak.lock()) {
                 attack->fn_80054DD0(

@@ -28,7 +28,7 @@
 #include "Game/GameState.h"
 #include "Game/SwitchManager.h"
 #include "Game/AudioManager.h"
-#include "Game/UnkWorld_80021B08.h"
+#include "Game/CharaColliManager.h"
 #include "Game/MotionControl.h"
 #include "Game/ResourceRequest.h"
 #include "Game/fn_8040_vector_types.h"
@@ -334,9 +334,9 @@ void Fan::CreateProbe() {
 
     switch (m_params.form) {
     case 1:
-        probe =
-            WorldSingleton::Instance()->fn_800C7C34(m_charInfo, halfExtents, 0x40100, 10, 0,
-                                                    g_zeroVector, g_zeroRotation, ROTATE_ORDER_XYZ);
+        probe = CharaColliManagerSingleton::Instance()->fn_800C7C34(
+            m_charInfo, halfExtents, 0x40100, 10, 0, g_zeroVector, g_zeroRotation,
+            ROTATE_ORDER_XYZ);
         break;
     case 0: {
         /* The original stores all three components twice: the constructor's zeros, then the
@@ -344,8 +344,8 @@ void Fan::CreateProbe() {
         UnkRotation3 rotation;
 
         rotation.Set(90.0f * (g_pi / 180.0f), 0.0f, 0.0f);
-        probe = WorldSingleton::Instance()->fn_800C7A84(m_charInfo, 1.0f, 1.0f, 0x40100, 10, 0,
-                                                        g_zeroVector, rotation, ROTATE_ORDER_XYZ);
+        probe = CharaColliManagerSingleton::Instance()->fn_800C7A84(
+            m_charInfo, 1.0f, 1.0f, 0x40100, 10, 0, g_zeroVector, rotation, ROTATE_ORDER_XYZ);
         break;
     }
     }

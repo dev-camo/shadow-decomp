@@ -78,7 +78,7 @@ class HomingAttack : public Behavior {
     /* Turns the player towards the target, by m_turnRate * dt at most about each axis. */
     void TurnToTarget(float dt);
     /* The player's m_collisionEventHandler: ends the attack in MODE_FALL when the player meets
-     * something that cannot be hit (UnkWorld_80021B08::fn_800C3ED4). */
+     * something that cannot be hit (CharaColliManager::fn_800C3ED4). */
     void OnCollision(CollisionEventArgs &args);
 
     /* 0x1C */ int m_mode; /* Mode */

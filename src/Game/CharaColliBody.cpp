@@ -3,7 +3,7 @@
  * first). */
 #include "Game/CharaColliBody.h"
 #include "Game/DebugDisp.h"
-#include "Game/UnkWorld_80021B08.h"
+#include "Game/CharaColliManager.h"
 #include "Game/CollisionResultPool.h"
 
 using Sonicteam::System::Geometry::Line;

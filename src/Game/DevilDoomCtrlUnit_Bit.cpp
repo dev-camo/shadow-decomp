@@ -17,7 +17,7 @@
 #include "Game/GameState.h"
 #include "Game/StageStatus.h"
 #include "Game/AudioManager.h"
-#include "Game/UnkWorld_80021B08.h"
+#include "Game/CharaColliManager.h"
 #include "Game/MotionControl.h"
 #include "Game/Random.h"
 #include "Game/fn_8040_vector_types.h"
@@ -29,6 +29,7 @@ using Effect::System::EffectElement;
 using Effect::System::EffectLaunchInfo;
 using SonicteamUSA::System::CharaColli::AttackCallbackParam;
 using SonicteamUSA::System::CharaColli::CharaColliAttack;
+using SonicteamUSA::System::CharaColli::CharaColliManager;
 
 /* The heights of the three groups above the boss, the radii of their rings, and the heights of the
  * groups in attack pattern 2 (names inferred). */
@@ -685,13 +686,13 @@ bool DevilDoomCtrlUnit_Bit::Appear() {
         effect->SetTimeScaleSource(&g_gameState.frameTime.character.scale);
     }
 
-    UnkWorld_80021B08 *world = WorldSingleton::Instance();
+    CharaColliManager *manager = CharaColliManagerSingleton::Instance();
     m_probe =
-        world->fn_800C7EA8(GetTranslation(&m_matrix), 15.0f, 0x80, 4, 0, g_noOwner, g_zeroVector);
+        manager->fn_800C7EA8(GetTranslation(&m_matrix), 15.0f, 0x80, 4, 0, g_noOwner, g_zeroVector);
     if (m_probe) {
         m_probe->SetField0x2C(1);
 
-        boost::weak_ptr<CharaColliAttack> attackWeak(world->fn_800C4374(m_probe));
+        boost::weak_ptr<CharaColliAttack> attackWeak(manager->fn_800C4374(m_probe));
         boost::shared_ptr<CharaColliAttack> attack(attackWeak.lock());
         if (attack) {
             attack->field_0x54 = 0;
@@ -884,14 +885,14 @@ void DevilDoomCtrlUnit_BitLaser::Init() {
         effect->SetTimeScaleSource(&g_gameState.frameTime.character.scale);
     }
 
-    UnkWorld_80021B08 *world = WorldSingleton::Instance();
-    m_probe = world->fn_800C799C(m_start, g_zeroRotation, ROTATE_ORDER_XYZ, 0, 4, 0, g_noOwner,
-                                 g_zeroVector, g_zeroRotation, ROTATE_ORDER_XYZ, 0.5f * m_length,
-                                 m_width);
+    CharaColliManager *manager = CharaColliManagerSingleton::Instance();
+    m_probe = manager->fn_800C799C(m_start, g_zeroRotation, ROTATE_ORDER_XYZ, 0, 4, 0, g_noOwner,
+                                   g_zeroVector, g_zeroRotation, ROTATE_ORDER_XYZ, 0.5f * m_length,
+                                   m_width);
     if (m_probe) {
         m_probe->SetField0x2C(1);
 
-        boost::weak_ptr<CharaColliAttack> attackWeak(world->fn_800C4374(m_probe));
+        boost::weak_ptr<CharaColliAttack> attackWeak(manager->fn_800C4374(m_probe));
         boost::shared_ptr<CharaColliAttack> attack(attackWeak.lock());
         if (attack) {
             attack->field_0x34 = 1.0f;

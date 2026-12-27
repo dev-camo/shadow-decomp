@@ -10,7 +10,7 @@
 #include "Game/TornadoCharInfo.h"
 #include "Game/Player.h"
 #include "Game/TaskManager.h"
-#include "Game/UnkWorld_80021B08.h"
+#include "Game/CharaColliManager.h"
 #include "Game/UnkWorldProbe_80021FE4.h"
 #include "layout_check.h"
 
@@ -53,8 +53,8 @@ TornadoCollision::TornadoCollision(Task *parent, SetAdapter *owner) : Task(paren
         m_owner->GetPosition(&m_position);
         m_owner->GetParams(&m_radius, sizeof(m_radius));
         m_owner->GetComId(&m_comId);
-        m_target = WorldSingleton::Instance()->fn_800C7EA8(m_position, m_radius, 0x40100, 10, 0,
-                                                           g_noOwner, g_zeroVector);
+        m_target = CharaColliManagerSingleton::Instance()->fn_800C7EA8(
+            m_position, m_radius, 0x40100, 10, 0, g_noOwner, g_zeroVector);
     }
 }
 
@@ -108,8 +108,9 @@ void TornadoCollision::ProcessHits(float) {
         if (hits != 0) {
             for (UnkProbeIterator_80027374 iterator(hits->Begin()); iterator != hits->End();
                  iterator++) {
-                boost::shared_ptr<CharInfo> charInfo =
-                    WorldSingleton::Instance()->fn_800C4568(iterator.node->GetTarget()).lock();
+                boost::shared_ptr<CharInfo> charInfo = CharaColliManagerSingleton::Instance()
+                                                           ->fn_800C4568(iterator.node->GetTarget())
+                                                           .lock();
 
                 if (charInfo.get() != 0) {
                     /* Only players and NPCs are offered, not their options (these have other ids),

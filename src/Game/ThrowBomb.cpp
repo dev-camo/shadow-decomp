@@ -37,7 +37,7 @@
 #include "Game/fn_80169BB0.h"
 #include "Game/AudioManager.h"
 #include "Game/Random.h"
-#include "Game/UnkWorld_80021B08.h"
+#include "Game/CharaColliManager.h"
 #include "Game/UnkWorldProbe_80021FE4.h"
 #include "Game/VacuumObject.h"
 #include "Game/fn_801A35AC.h"
@@ -127,7 +127,7 @@ class ThrowBombImpl : public ThrowBomb, public boost::enable_shared_from_this<Th
      * of s_parts, kind 1 the model of resource 0x14, index 3; kinds 1 and 2 attach their stage
      * group's effect (SetupModel). */
     ThrowBombImpl(int kind);
-    /* Stops the effect, removes the collision object from the world (fn_800C78B0) and deletes
+    /* Stops the effect, releases the collision object (CharaColliManager::fn_800C78B0) and deletes
      * the contact list. */
     virtual ~ThrowBombImpl();
 
@@ -301,7 +301,7 @@ ThrowBombImpl::~ThrowBombImpl() {
         m_effect.reset();
     }
     if (m_colli.get() != 0) {
-        WorldSingleton::Instance()->fn_800C78B0(&m_colli);
+        CharaColliManagerSingleton::Instance()->fn_800C78B0(&m_colli);
     }
 }
 
@@ -751,12 +751,12 @@ void ThrowBombImpl::CreateCharInfo() {
 }
 
 void ThrowBombImpl::CreateCollision() {
-    m_colli =
-        WorldSingleton::Instance()->fn_800C7DEC(m_charInfo, s_radius, 0x80, 7, 0, g_zeroVector);
+    m_colli = CharaColliManagerSingleton::Instance()->fn_800C7DEC(m_charInfo, s_radius, 0x80, 7, 0,
+                                                                  g_zeroVector);
 
     if (m_colli.get() != 0) {
         boost::weak_ptr<CharaColliAttack> weakAttack =
-            WorldSingleton::Instance()->fn_800C4374(m_colli);
+            CharaColliManagerSingleton::Instance()->fn_800C4374(m_colli);
 
         if (boost::shared_ptr<CharaColliAttack> attack = weakAttack.lock()) {
             attack->field_0x54 = 0;

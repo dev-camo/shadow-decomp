@@ -24,7 +24,7 @@
 #include "Game/UnkParams_80051D10.h"
 #include "Game/ResourceManager.h"
 #include "Game/AudioManager.h"
-#include "Game/UnkWorld_80021B08.h"
+#include "Game/CharaColliManager.h"
 #include "Game/ScatteringWeapon.h"
 #include "Game/MotionControl.h"
 #include "Game/ResourceRequest.h"
@@ -74,9 +74,10 @@ BAGunShip::BAGunShip(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     {
         Vector3 offset(0.0f, 0.0f, 0.0f);
         UnkRotation3 rotation(ToRadians(90.0f), 0.0f, 0.0f);
-        boost::shared_ptr<CharaColliBase> probe = WorldSingleton::Instance()->fn_800C7A84(
-            m_charInfo, m_params.height, m_params.radius, 0x40100, 10, 0, offset, rotation,
-            ROTATE_ORDER_XYZ);
+        boost::shared_ptr<CharaColliBase> probe =
+            CharaColliManagerSingleton::Instance()->fn_800C7A84(m_charInfo, m_params.height,
+                                                                m_params.radius, 0x40100, 10, 0,
+                                                                offset, rotation, ROTATE_ORDER_XYZ);
 
         m_charCollision = CreateGadgetCharCollision(probe);
         m_charCollision->m_collisionCallback =

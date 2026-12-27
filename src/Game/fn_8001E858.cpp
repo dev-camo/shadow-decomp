@@ -11,7 +11,7 @@
 #include "Game/CollisionResultPool.h"
 #include "Game/CharaColliAttack.h"
 #include "Game/ToRwV3d.h"
-#include "Game/UnkWorld_80021B08.h"
+#include "Game/CharaColliManager.h"
 #include "Game/LandManager.h"
 #include "Game/fn_8040_vector_types.h"
 #include "rw/rpcollis.h"
@@ -82,8 +82,8 @@ CollisionResultList *UnkWorld_80020D40::fn_80021FE4(const Line *segment, int fla
         }
     }
     if (flags & 2) {
-        hits = WorldSingleton::Instance()->fn_800C5D74(segment, group, 1, hits, predicate, context,
-                                                       g_noAttack);
+        hits = CharaColliManagerSingleton::Instance()->fn_800C5D74(segment, group, 1, hits,
+                                                                   predicate, context, g_noAttack);
     }
     return hits;
 }
@@ -118,8 +118,8 @@ CollisionResult *UnkWorld_80020D40::fn_80021E24(const Line *segment, int flags, 
     }
     if (flags & 2) {
         CollisionResult *hit;
-        if ((hit = WorldSingleton::Instance()->fn_800C5938(&line, group, 1, predicate, context,
-                                                           g_noAttack)) != 0) {
+        if ((hit = CharaColliManagerSingleton::Instance()->fn_800C5938(&line, group, 1, predicate,
+                                                                       context, g_noAttack)) != 0) {
             if (nearest != 0) {
                 delete nearest;
             }
@@ -152,8 +152,8 @@ CollisionResultList *UnkWorld_80020D40::fn_80021CA4(const UnkSphere_80021C04 *sp
         }
     }
     if (flags & 2) {
-        hits = WorldSingleton::Instance()->fn_800C5478(sphere, group, 1, hits, predicate, context,
-                                                       g_noAttack);
+        hits = CharaColliManagerSingleton::Instance()->fn_800C5478(sphere, group, 1, hits,
+                                                                   predicate, context, g_noAttack);
     }
     return hits;
 }
@@ -182,11 +182,11 @@ CollisionResultList *UnkWorld_80020D40::fn_80021934(const UnkSphere_80021C04 *sp
     if (flags & 2) {
         UnkSphere_80021C04 moved(&sphere->m_center, sphere->m_radius);
         if (arg8) {
-            hits = WorldSingleton::Instance()->fn_800C4DE0(
+            hits = CharaColliManagerSingleton::Instance()->fn_800C4DE0(
                 &moved, motion, group, 1, hits, predicate, context, g_noAttack, previous);
         } else {
-            hits = WorldSingleton::Instance()->fn_800C4DE0(&moved, motion, group, 1, hits,
-                                                           predicate, context, g_noAttack, 0);
+            hits = CharaColliManagerSingleton::Instance()->fn_800C4DE0(
+                &moved, motion, group, 1, hits, predicate, context, g_noAttack, 0);
         }
     }
     return hits;

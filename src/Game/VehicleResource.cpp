@@ -12,12 +12,13 @@
 #include "Game/TVehicleBase.h"
 #include "Game/ResourceManager.h"
 #include "Game/UnkWorldProbe_80021FE4.h"
-#include "Game/UnkWorld_80021B08.h"
+#include "Game/CharaColliManager.h"
 #include "Game/VehicleTask.h"
 #include "Game/WeaponItem.h"
 
 using SonicteamUSA::System::CharaColli::CharaColliAttack;
 using SonicteamUSA::System::CharaColli::CharaColliBase;
+using SonicteamUSA::System::CharaColli::CharaColliManager;
 using SonicteamUSA::System::Collision::CollisionResultList;
 
 GadgetTypeInfo lbl_8053BF10 = {
@@ -47,7 +48,7 @@ fn_801C08F0(boost::weak_ptr<CharInfo> owner, AttackCallback callback0, AttackCal
 }
 
 void fn_801C067C(Vehicle::TVehicleBase *vehicle, boost::shared_ptr<CharaColliBase> probe) {
-    UnkWorld_80021B08 *world = WorldSingleton::Instance();
+    CharaColliManager *manager = CharaColliManagerSingleton::Instance();
 
     if (vehicle->fn_801B67C4().expired()) {
         return;
@@ -69,7 +70,7 @@ void fn_801C067C(Vehicle::TVehicleBase *vehicle, boost::shared_ptr<CharaColliBas
 
     for (UnkProbeIterator_80027374 iterator(hits->Begin()); iterator != hits->End(); iterator++) {
         boost::weak_ptr<CharaColliBase> target = iterator.node->GetTarget();
-        boost::shared_ptr<CharInfo> charInfo = world->fn_800C4568(target).lock();
+        boost::shared_ptr<CharInfo> charInfo = manager->fn_800C4568(target).lock();
 
         if (charInfo.get() != 0) {
             switch (charInfo->GetId()) {

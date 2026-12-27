@@ -4,7 +4,7 @@
 #include "Game/EnemyAttack.h"
 
 #include "Game/UnkRangeDesc_80037668.h"
-#include "Game/UnkWorld_80021B08.h"
+#include "Game/CharaColliManager.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 
@@ -48,9 +48,9 @@ void EnemyAttack::CreateCollision(const EnemyAttackParams &params) {
 
     /* One range and the terminating entry: fn_800C86A8 takes the single-range path. */
     UnkRangeDesc_80037668 ranges[2] = {{{params.shape.kind, params.shape.data}, 0x40000}};
-    m_colli = WorldSingleton::Instance()->fn_800C86A8(ranges, g_zeroVector, g_zeroRotation,
-                                                      ROTATE_ORDER_ZXY, 6, 0, params.owner);
-    m_attack = WorldSingleton::Instance()->fn_800C4374(m_colli);
+    m_colli = CharaColliManagerSingleton::Instance()->fn_800C86A8(
+        ranges, g_zeroVector, g_zeroRotation, ROTATE_ORDER_ZXY, 6, 0, params.owner);
+    m_attack = CharaColliManagerSingleton::Instance()->fn_800C4374(m_colli);
 
     if (boost::shared_ptr<CharaColliAttack> attack = m_attack.lock()) {
         attack->fn_80054DD0(4, 1.0f, params.field_0x4,
@@ -61,7 +61,7 @@ void EnemyAttack::CreateCollision(const EnemyAttackParams &params) {
 
 void EnemyAttack::ReleaseCollision() {
     if (m_colli) {
-        WorldSingleton::Instance()->fn_800C78B0(&m_colli);
+        CharaColliManagerSingleton::Instance()->fn_800C78B0(&m_colli);
     }
 }
 

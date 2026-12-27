@@ -9,7 +9,7 @@
 #include "Game/MetersToUnits.h"
 #include "Game/MonsterControl.h"
 #include "Game/AudioManager.h"
-#include "Game/UnkWorld_80021B08.h"
+#include "Game/CharaColliManager.h"
 #include "Game/ResourceRequest.h"
 #include "Game/MotionControl.h"
 #include "Game/NearZero.h"
@@ -78,13 +78,13 @@ Monster::Monster(Task *parent, SetAdapter *owner)
     m_model = CreateGadgetModelInfo(RESOURCE_STAGE_GADGET, "MONSTER.BIN");
     m_model->CreateModel(0, 0);
 
-    m_probe =
-        WorldSingleton::Instance()->fn_800C7C34(m_charInfo, s_probeHalfExtents, 0x10120, 6, 0,
-                                                s_probeVector, g_zeroRotation, ROTATE_ORDER_XYZ);
+    m_probe = CharaColliManagerSingleton::Instance()->fn_800C7C34(m_charInfo, s_probeHalfExtents,
+                                                                  0x10120, 6, 0, s_probeVector,
+                                                                  g_zeroRotation, ROTATE_ORDER_XYZ);
 
     {
         boost::shared_ptr<CharaColliAttack> attack =
-            WorldSingleton::Instance()->fn_800C4374(m_probe).lock();
+            CharaColliManagerSingleton::Instance()->fn_800C4374(m_probe).lock();
 
         if (attack.get() != 0) {
             attack->fn_80096B64(1, AttackCallback(boost::bind(&Monster::OnAttack, this, _1)));
@@ -136,7 +136,7 @@ void Monster::UpdateBody(float dt) {
                 m_probe->UnkSlot1(-1);
 
                 boost::shared_ptr<CharaColliAttack> attack =
-                    WorldSingleton::Instance()->fn_800C42D0(m_probe).lock();
+                    CharaColliManagerSingleton::Instance()->fn_800C42D0(m_probe).lock();
 
                 if (attack.get() != 0) {
                     attack->field_0x54 = 1;

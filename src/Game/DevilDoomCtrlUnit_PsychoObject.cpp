@@ -22,7 +22,7 @@
 #include "Game/StageStatus.h"
 #include "Game/ResourceManager.h"
 #include "Game/AudioManager.h"
-#include "Game/UnkWorld_80021B08.h"
+#include "Game/CharaColliManager.h"
 #include "Game/MaterialParam.h"
 #include "Game/ClumpUtility.h"
 #include "Game/LandManager.h"
@@ -40,6 +40,7 @@ using Effect::System::EffectElement;
 using Effect::System::EffectLaunchInfo;
 using SonicteamUSA::System::CharaColli::AttackCallbackParam;
 using SonicteamUSA::System::CharaColli::CharaColliAttack;
+using SonicteamUSA::System::CharaColli::CharaColliManager;
 
 /* A kind of psycho object (placeholder name; the member names are inferred from their uses). The
  * category selects the size in s_categoryAngles and how the object breaks; the resource numbers
@@ -501,13 +502,13 @@ bool DevilDoomCtrlUnit_PsychoObject::Update(float arg) {
         void *collision =
             ResourceManager::Instance()->GetData(RESOURCE_BOSS, s_kinds[m_link.m_kind].m_collision);
         if (collision != 0) {
-            UnkWorld_80021B08 *world = WorldSingleton::Instance();
-            m_probe = world->fn_800C86A8(collision, m_position, m_rotation, ROTATE_ORDER_XYZ, 4, 0,
-                                         g_noOwner);
+            CharaColliManager *manager = CharaColliManagerSingleton::Instance();
+            m_probe = manager->fn_800C86A8(collision, m_position, m_rotation, ROTATE_ORDER_XYZ, 4,
+                                           0, g_noOwner);
             if (m_probe) {
                 m_probe->SetField0x2C(1);
 
-                boost::weak_ptr<CharaColliAttack> attackWeak(world->fn_800C4374(m_probe));
+                boost::weak_ptr<CharaColliAttack> attackWeak(manager->fn_800C4374(m_probe));
                 boost::shared_ptr<CharaColliAttack> attack(attackWeak.lock());
                 if (attack) {
                     attack->field_0x34 = 1.0f;
@@ -544,7 +545,7 @@ bool DevilDoomCtrlUnit_PsychoObject::Update(float arg) {
 
         {
             boost::shared_ptr<CharaColliAttack> attack(
-                WorldSingleton::Instance()->fn_800C42D0(m_probe).lock());
+                CharaColliManagerSingleton::Instance()->fn_800C42D0(m_probe).lock());
             if (attack) {
                 attack->field_0x54 = 1;
             }

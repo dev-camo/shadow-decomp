@@ -6,7 +6,7 @@
 #include "Game/DebugDisp.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/SharedConstants.h"
-#include "Game/UnkWorld_80021B08.h"
+#include "Game/CharaColliManager.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/TaskManager.h"
 #include "boost/weak_ptr.hpp"
@@ -31,9 +31,9 @@ DarkSpinEntrance::DarkSpinEntrance(Task *parent, SetAdapter *owner) : Gadget(par
                                       "DarkSpinEntrance");
     m_charInfo->m_rotateOrder = ROTATE_ORDER_ZXY;
 
-    boost::shared_ptr<CharaColliBase> probe =
-        WorldSingleton::Instance()->fn_800C7A84(m_charInfo, 2.5f, m_radius, 0x40000, 10, 0,
-                                                g_zeroVector, s_probeRotation, ROTATE_ORDER_XYZ);
+    boost::shared_ptr<CharaColliBase> probe = CharaColliManagerSingleton::Instance()->fn_800C7A84(
+        m_charInfo, 2.5f, m_radius, 0x40000, 10, 0, g_zeroVector, s_probeRotation,
+        ROTATE_ORDER_XYZ);
     m_charCollision = CreateGadgetCharCollision(probe);
     m_charCollision->EnableCollisionCallbacks();
     ReadOwner(m_owner);

@@ -13,7 +13,7 @@
 #include "Game/GameState.h"
 #include "Game/ResourceManager.h"
 #include "Game/AudioManager.h"
-#include "Game/UnkWorld_80021B08.h"
+#include "Game/CharaColliManager.h"
 #include "Game/RpAtomicMCC.h"
 #include "Game/LandManager.h"
 #include "Game/ClumpAttribute.h"
@@ -27,6 +27,7 @@ using Effect::System::EffectElement;
 using Effect::System::EffectLaunchInfo;
 using SonicteamUSA::System::CharaColli::AttackCallbackParam;
 using SonicteamUSA::System::CharaColli::CharaColliAttack;
+using SonicteamUSA::System::CharaColli::CharaColliManager;
 
 HeavyDog0410CtrlUnit_Move::HeavyDog0410CtrlUnit_Move(HeavyDog0410VarParam *param)
     : BossCtrlUnit(param), HeavyDog0410CtrlUnit(param) {
@@ -110,12 +111,12 @@ HeavyDog0410CtrlUnit_Mine::HeavyDog0410CtrlUnit_Mine(HeavyDog0410VarParam *param
 
     m_charInfo = boost::shared_ptr<BossCharInfo>(new BossCharInfo(CharInfo::ID_HEAVY_DOG));
 
-    UnkWorld_80021B08 *probeWorld = WorldSingleton::Instance();
-    m_probe = probeWorld->fn_800C7EA8(m_position, 0.25f, 0x80, 4, 0, m_charInfo, g_zeroVector);
+    CharaColliManager *manager = CharaColliManagerSingleton::Instance();
+    m_probe = manager->fn_800C7EA8(m_position, 0.25f, 0x80, 4, 0, m_charInfo, g_zeroVector);
     if (m_probe) {
         m_probe->SetField0x2C(1);
 
-        boost::weak_ptr<CharaColliAttack> attackWeak(probeWorld->fn_800C4374(m_probe));
+        boost::weak_ptr<CharaColliAttack> attackWeak(manager->fn_800C4374(m_probe));
         boost::shared_ptr<CharaColliAttack> attack(attackWeak.lock());
         if (attack) {
             attack->field_0x54 = 0;

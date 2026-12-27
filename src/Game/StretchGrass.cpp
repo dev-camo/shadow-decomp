@@ -29,7 +29,7 @@
 #include "Game/fn_80169BB0.h"
 #include "Game/ResourceManager.h"
 #include "Game/AudioManager.h"
-#include "Game/UnkWorld_80021B08.h"
+#include "Game/CharaColliManager.h"
 #include "Game/UnkWorldProbe_80021FE4.h"
 #include "Game/ClumpUtility.h"
 #include "Game/RpAtomicMCC.h"
@@ -181,8 +181,8 @@ SetStretchGrass::SetStretchGrass(Task *parent, SetAdapter *owner)
     m_charInfo->m_commandUnit->m_handler =
         CharCommandHandler(boost::bind(&SetStretchGrass::OnCommand, this, _1));
 
-    m_probe =
-        WorldSingleton::Instance()->fn_800C7DEC(m_charInfo, 10.0f, 0x40000, 10, 0, g_zeroVector);
+    m_probe = CharaColliManagerSingleton::Instance()->fn_800C7DEC(m_charInfo, 10.0f, 0x40000, 10, 0,
+                                                                  g_zeroVector);
 
     m_layer =
         CreateNamedRender(RenderLevelManager::Instance()->GetLevel(RenderLevel_Opeq), s_layerName);
@@ -209,7 +209,7 @@ SetStretchGrass::SetStretchGrass(Task *parent, SetAdapter *owner)
 SetStretchGrass::~SetStretchGrass() {
     fn_801E7108(m_target);
     if (m_probe.get() != 0) {
-        WorldSingleton::Instance()->fn_800C78B0(&m_probe);
+        CharaColliManagerSingleton::Instance()->fn_800C78B0(&m_probe);
     }
 }
 

@@ -8,7 +8,7 @@
 #include "Game/PlayerHistory.h"
 #include "Game/UnkGravity_80293928.h"
 #include "Game/SwitchManager.h"
-#include "Game/UnkWorld_80021B08.h"
+#include "Game/CharaColliManager.h"
 #include "Game/NearZero.h"
 
 using Sonicteam::System::Geometry::Line;
@@ -189,12 +189,12 @@ bool UnkCameraTrigger_801C8AD0::CheckHit(boost::shared_ptr<CharInfo> charInfo,
                 boost::static_pointer_cast<Player::Player>(charInfo);
             Line segment(player->GetHistoryRecord(1)->position, player->m_position);
 
-            return WorldSingleton::Instance()->fn_800C6174(&segment, m_probe, 0);
+            return CharaColliManagerSingleton::Instance()->fn_800C6174(&segment, m_probe, 0);
         }
     } else {
         UnkSphere_80021C04 sphere(&charInfo->m_position, 0.0f);
 
-        return WorldSingleton::Instance()->fn_800C5878(&sphere, m_probe, 0);
+        return CharaColliManagerSingleton::Instance()->fn_800C5878(&sphere, m_probe, 0);
     }
     return false;
 }

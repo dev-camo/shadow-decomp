@@ -11,13 +11,14 @@
 #include "Game/UnkPtrList_80028B30.h"
 #include "Game/ResourceManager.h"
 #include "Game/UnkWorldProbe_80021FE4.h"
-#include "Game/UnkWorld_80021B08.h"
+#include "Game/CharaColliManager.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
 
 using SonicteamUSA::System::CharaColli::CharaColliAttack;
 using SonicteamUSA::System::CharaColli::CharaColliBase;
+using SonicteamUSA::System::CharaColli::CharaColliManager;
 using SonicteamUSA::System::Collision::CollisionResultList;
 
 /* The boss's resource is registered under key RESOURCE_BOSS (for example by HeavyDog0410's
@@ -26,26 +27,26 @@ UnkBossCharaColliImpl_8017956C::UnkBossCharaColliImpl_8017956C(BossVarParam *par
     : m_param(param), field_0x14(1) {
     if (m_param->m_charInfo.get() != 0 && m_param->field_0x3C != 0) {
         boost::shared_ptr<CharaColliBase> probe;
-        UnkWorld_80021B08 *world = WorldSingleton::Instance();
+        CharaColliManager *manager = CharaColliManagerSingleton::Instance();
         const UnkBossParamRecord *record = m_param->field_0x4->field_0x14;
 
         if (record != 0) {
             while (record->field_0x0 != 0 || record->field_0x4 != -1) {
                 if (record->field_0x0 != 0) {
-                    probe = world->fn_800C7F7C(m_param->m_charInfo, record->field_0x0,
-                                               m_param->field_0x3C, record->field_0x8, 0);
+                    probe = manager->fn_800C7F7C(m_param->m_charInfo, record->field_0x0,
+                                                 m_param->field_0x3C, record->field_0x8, 0);
                 }
                 if (record->field_0x4 != -1) {
                     void *collision =
                         ResourceManager::Instance()->GetData(RESOURCE_BOSS, record->field_0x4);
-                    probe = world->fn_800C7F7C(m_param->m_charInfo, collision, m_param->field_0x3C,
-                                               record->field_0x8, 0);
+                    probe = manager->fn_800C7F7C(m_param->m_charInfo, collision,
+                                                 m_param->field_0x3C, record->field_0x8, 0);
                 }
                 if (probe.get() != 0) {
                     probe->SetField0x2C(1);
                     m_probes.PushBack(probe);
 
-                    boost::weak_ptr<CharaColliAttack> attackWeak = world->fn_800C4374(probe);
+                    boost::weak_ptr<CharaColliAttack> attackWeak = manager->fn_800C4374(probe);
                     boost::shared_ptr<CharaColliAttack> attack = attackWeak.lock();
 
                     if (attack.get() != 0) {
@@ -74,12 +75,12 @@ UnkBossCharaColliImpl_8017956C::~UnkBossCharaColliImpl_8017956C() {
 void UnkBossCharaColliImpl_8017956C::Update(float arg) {
     UnkPtrList_80028B30<CharaColliBase>::Iterator it;
     const UnkBossParamRecord *record = m_param->field_0x4->field_0x14;
-    UnkWorld_80021B08 *world = WorldSingleton::Instance();
+    CharaColliManager *manager = CharaColliManagerSingleton::Instance();
 
     for (it = m_probes.Begin(); it != m_probes.End(); it++) {
         if (*it) {
             if (field_0x14 != m_param->field_0x18) {
-                boost::weak_ptr<CharaColliAttack> attackWeak = world->fn_800C42D0(*it);
+                boost::weak_ptr<CharaColliAttack> attackWeak = manager->fn_800C42D0(*it);
                 boost::shared_ptr<CharaColliAttack> attack = attackWeak.lock();
 
                 if (attack.get() != 0) {

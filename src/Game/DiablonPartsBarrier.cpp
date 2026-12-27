@@ -10,13 +10,14 @@
 #include "Game/DiablonEffect.h"
 #include "Game/MetersToUnits.h"
 #include "Game/AudioManager.h"
-#include "Game/UnkWorld_80021B08.h"
+#include "Game/CharaColliManager.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 
 using SonicteamUSA::System::CharaColli::AttackCallbackParam;
 using SonicteamUSA::System::CharaColli::CharaColliAttack;
+using SonicteamUSA::System::CharaColli::CharaColliManager;
 
 /* The radius of the base collision sphere and the vertical offset added to *m_matrixSrc's
  * translation (names inferred from their uses). */
@@ -128,7 +129,7 @@ void Barrier::UpdateCollision() {
 }
 
 void Barrier::CreateCollision() {
-    UnkWorld_80021B08 *world = WorldSingleton::Instance();
+    CharaColliManager *manager = CharaColliManagerSingleton::Instance();
 
     if (m_probe.get() != 0) {
         DestroyCollision();
@@ -140,10 +141,10 @@ void Barrier::CreateCollision() {
 #ifndef SHADOW_MATCHING
     pos.Clear();
 #endif
-    m_probe = world->fn_800C7EA8(pos, s_baseRadius, 0x202, 4, 0, m_diablon, g_zeroVector);
+    m_probe = manager->fn_800C7EA8(pos, s_baseRadius, 0x202, 4, 0, m_diablon, g_zeroVector);
     m_probe->SetField0x2C(1);
 
-    m_attack = world->fn_800C4374(m_probe);
+    m_attack = manager->fn_800C4374(m_probe);
     boost::shared_ptr<CharaColliAttack> attack(m_attack.lock());
     if (attack.get() != 0) {
         attack->fn_80096B64(1, AttackCallback(boost::bind(&Barrier::OnAttack, this, _1)));

@@ -46,12 +46,12 @@ struct EnemyAttackParams {
 CHECK_SIZEOF(EnemyAttackParams, 0x18);
 
 /* EnemyAttack (class name from the type name of the boost::bind objects its members make): a
- * reference to a probe and a handle to its attack object, kept while its owner requests the
- * attack every frame.
+ * reference to a probe and a handle to its attack object, kept while its owner requests the attack
+ * every frame.
  *
  * It holds one shared reference to the probe (m_colli) and a weak handle to its attack object
- * (m_attack). Releasing only resets that shared reference (fn_800C78B0 resets the pointer it is
- * given and does not use the world), so it does not show that the probe is destroyed or that the
+ * (m_attack). Releasing resets that shared reference and does nothing else
+ * (CharaColliManager::fn_800C78B0), so it does not show that the probe is destroyed or that the
  * attack object stops calling back. The callbacks are bound to a raw this: the EnemyAttack must
  * stay alive and at one address for every call they get, including calls after a release while
  * another owner still holds the attack object. It is not copyable (a copy would share the probe and

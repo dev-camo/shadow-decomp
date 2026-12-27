@@ -4,7 +4,7 @@
  * among this file's. The North American Xbox release has two copies of 0.0001f as well: this
  * file's functions use the one at 0x42B500, the next file's the one at 0x42B530. */
 #include "Game/RangeTriangle.h"
-#include "Game/UnkWorld_80021B08.h"
+#include "Game/CharaColliManager.h"
 #include "Game/fn_8002483C.h"
 #include "rw/rwmath.h"
 #include <algorithm>

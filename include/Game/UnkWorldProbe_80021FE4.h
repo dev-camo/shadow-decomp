@@ -248,8 +248,9 @@ struct CollisionResult {
     /* The node for a query result (0x8001FBD8). */
     CollisionResult(SonicteamUSA::System::Range::RangeBase *range, UnkProbeHit_8001E9BC *hit,
                     SonicteamUSA::System::Range::RangeBase *arg2);
-    /* The node for a probe that the collision world's tests hit (out-of-line copy at USA (GUPE8P)
-     * 0x800C53F0): it keeps a non-owning pointer to the probe while the probe still exists. */
+    /* The node for a probe that the tests of CharaColliManager hit (out-of-line copy at USA
+     * (GUPE8P) 0x800C53F0): it keeps a non-owning pointer to the probe while the probe still
+     * exists. */
     CollisionResult(boost::weak_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> probe,
                     SonicteamUSA::System::Range::RangeBase *range, UnkProbeHit_8001E9BC *hit,
                     SonicteamUSA::System::Range::RangeBase *arg3)
@@ -492,21 +493,20 @@ struct UnkProbePlane_80023AF0 {
 typedef std::list<UnkProbePlane_80023AF0> UnkProbeList_80023AF0;
 
 /* The stage's collision world (placeholder name): it searches the stage's blocks and the probes of
- * the second world (UnkWorld_80021B08). It has no members that the code reads: its creating
- * function (USA (GUPE8P) 0x80020D74) constructs nothing and registers the destructor (0x80022150),
- * which is defined out of line in Game/fn_8001E858.cpp. The empty inline constructor is inferred:
- * without a constructor the compiler expands the creating function into the accessor, while the
- * original keeps it as a function of its own.
- * The functions are members: the Xbox version takes the world in ecx for each of them, and they
- * remove only their other arguments from the stack. */
+ * CharaColliManager. It has no members that the code reads: its creating function (USA (GUPE8P)
+ * 0x80020D74) constructs nothing and registers the destructor (0x80022150), which is defined out of
+ * line in Game/fn_8001E858.cpp. The empty inline constructor is inferred: without a constructor the
+ * compiler expands the creating function into the accessor, while the original keeps it as a
+ * function of its own. The functions are members: the Xbox version takes the world in ecx for each
+ * of them, and they remove only their other arguments from the stack. */
 class UnkWorld_80020D40 {
   public:
     UnkWorld_80020D40() {}
     ~UnkWorld_80020D40();
 
     /* The three queries below return a new list that the caller deletes, or 0 when they hit
-     * nothing. Bit 0 of flags selects the blocks and bit 1 the second world's probes of group.
-     * predicate, unless it is 0, is asked before each test, with context in its record. */
+     * nothing. Bit 0 of flags selects the blocks and bit 1 the probes of group. predicate, unless
+     * it is 0, is asked before each test, with context in its record. */
     /* Collects the hits along segment, ordered by their distance. */
     SonicteamUSA::System::Collision::CollisionResultList *
     fn_80021FE4(const Sonicteam::System::Geometry::Line *segment, int flags, int group,

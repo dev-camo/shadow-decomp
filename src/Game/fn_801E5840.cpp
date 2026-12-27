@@ -97,7 +97,7 @@
 #include "Game/GadgetMultiTrigerManager.h"
 #include "Game/UnkVertexFormats_800144C8.h"
 #include "Game/CollisionResultPool.h"
-#include "Game/UnkWorld_80021B08.h"
+#include "Game/CharaColliManager.h"
 #include "Game/WaitInitialize.h"
 #include "Game/LandManager.h"
 #include "Game/EnemyManager.h"
@@ -205,7 +205,7 @@ extern "C" void CreateSingletons(void) {
     UnkTaskGroup_801D0A78::Instance();
     UnkFollowerManagerSingleton_80099954::Instance();
     UnkObject_800C18AC::Instance();
-    WorldSingleton::Instance();
+    CharaColliManagerSingleton::Instance();
     Singleton<Effect::PJS::EffectManagerPJS,
               CreateStatic<Effect::PJS::EffectManagerPJS> >::Instance();
     EnemyManager::Instance();

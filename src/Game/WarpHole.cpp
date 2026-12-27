@@ -25,7 +25,7 @@
 #include "Game/TPauseManager.h"
 #include "Game/Singleton.h"
 #include "Game/AudioManager.h"
-#include "Game/UnkWorld_80021B08.h"
+#include "Game/CharaColliManager.h"
 #include "Game/PlayerUtility.h"
 #include "Game/SetManager.h"
 #include "Game/TaskManager.h"
@@ -117,7 +117,8 @@ SetWarpHole::SetWarpHole(Task *parent, SetAdapter *owner) : Gadget(parent, owner
 
     {
         boost::shared_ptr<CharaColliBase> probe =
-            WorldSingleton::Instance()->fn_800C7DEC(m_charInfo, 20.0f, 0, 10, 0, g_zeroVector);
+            CharaColliManagerSingleton::Instance()->fn_800C7DEC(m_charInfo, 20.0f, 0, 10, 0,
+                                                                g_zeroVector);
 
         m_charCollision = CreateGadgetCharCollision(probe);
     }

@@ -22,7 +22,7 @@
 #include "Game/ResourceManager.h"
 #include "Game/UnkResult_80051B58.h"
 #include "Game/AudioManager.h"
-#include "Game/UnkWorld_80021B08.h"
+#include "Game/CharaColliManager.h"
 #include "Game/VehicleTask.h"
 #include "Game/MotionControl.h"
 #include "Game/NearZero.h"
@@ -186,7 +186,7 @@ void GunLift::fn_801B62C4(const boost::weak_ptr<CharInfo> &character) {
 
         if (probe) {
             boost::shared_ptr<CharaColliAttack> attack =
-                WorldSingleton::Instance()->fn_800C42D0(probe).lock();
+                CharaColliManagerSingleton::Instance()->fn_800C42D0(probe).lock();
 
             if (attack) {
                 attack->field_0x55 = 1;
@@ -199,7 +199,7 @@ void GunLift::fn_801B62C4(const boost::weak_ptr<CharInfo> &character) {
 
         if (probe) {
             boost::shared_ptr<CharaColliAttack> attack =
-                WorldSingleton::Instance()->fn_800C42D0(probe).lock();
+                CharaColliManagerSingleton::Instance()->fn_800C42D0(probe).lock();
 
             if (attack) {
                 attack->field_0x55 = 1;
@@ -256,7 +256,7 @@ void GunLift::fn_801B6254() {
 
         if (probe) {
             boost::shared_ptr<CharaColliAttack> attack =
-                WorldSingleton::Instance()->fn_800C42D0(probe).lock();
+                CharaColliManagerSingleton::Instance()->fn_800C42D0(probe).lock();
 
             if (attack) {
                 attack->field_0x55 = 0;
@@ -269,7 +269,7 @@ void GunLift::fn_801B6254() {
 
         if (probe) {
             boost::shared_ptr<CharaColliAttack> attack =
-                WorldSingleton::Instance()->fn_800C42D0(probe).lock();
+                CharaColliManagerSingleton::Instance()->fn_800C42D0(probe).lock();
 
             if (attack) {
                 attack->field_0x55 = 0;

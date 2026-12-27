@@ -18,7 +18,7 @@
 #include "Game/GadgetTypeInfo.h"
 #include "Game/UnkManager_80074470.h"
 #include "Game/SwitchManager.h"
-#include "Game/UnkWorld_80021B08.h"
+#include "Game/CharaColliManager.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/TaskManager.h"
 #include "boost/bind.hpp"
@@ -164,15 +164,15 @@ void SetCollision::CreateCollision() {
 
     switch (m_params.form) {
     case 0:
-        probe =
-            WorldSingleton::Instance()->fn_800C7DEC(m_charInfo, 1.0f, flags, arg, 0, g_zeroVector);
+        probe = CharaColliManagerSingleton::Instance()->fn_800C7DEC(m_charInfo, 1.0f, flags, arg, 0,
+                                                                    g_zeroVector);
         break;
     case 1:
-        probe = WorldSingleton::Instance()->fn_800C7C34(
+        probe = CharaColliManagerSingleton::Instance()->fn_800C7C34(
             m_charInfo, halfExtents, flags, arg, 0, g_zeroVector, g_zeroRotation, ROTATE_ORDER_XYZ);
         break;
     case 2:
-        probe = WorldSingleton::Instance()->fn_800C7A84(
+        probe = CharaColliManagerSingleton::Instance()->fn_800C7A84(
             m_charInfo, 1.0f, 1.0f, flags, arg, 0, g_zeroVector, g_zeroRotation, ROTATE_ORDER_XYZ);
         break;
     }

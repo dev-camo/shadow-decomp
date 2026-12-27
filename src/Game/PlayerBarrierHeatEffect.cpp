@@ -12,7 +12,7 @@
 #include "Game/PlayerOption.h"
 #include "Game/Task.h"
 #include "Game/AttackHitList.h"
-#include "Game/UnkWorld_80021B08.h"
+#include "Game/CharaColliManager.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/bind.hpp"
 #include "boost/shared_ptr.hpp"
@@ -23,6 +23,7 @@
 using SonicteamUSA::System::CharaColli::AttackCallbackParam;
 using SonicteamUSA::System::CharaColli::CharaColliAttack;
 using SonicteamUSA::System::CharaColli::CharaColliBase;
+using SonicteamUSA::System::CharaColli::CharaColliManager;
 
 namespace {
 
@@ -35,13 +36,12 @@ static const float s_radius = MetersToUnits(2.0f);
  * again), and clears the status bit and releases the probe on destruction. */
 class HeatEffect : public Task {
   public:
-    /* Requires player, player->m_options, and WorldSingleton::Instance() to be non-null;
-     * fn_800C7EA8 must return a non-null probe (m_collision->SetField0x2C(1) dereferences it
-     * immediately without a null check). When m_attack.lock() is non-null, also requires
-     * player->m_charaColli to be non-null. Binds raw `this` pointers into CharaColliAttack's
-     * callbacks, so attack dispatch must stop before teardown starts (resetting m_collision leaves
-     * any externally retained attack alive while ~HeatEffect() destroys m_hitList and this
-     * task). */
+    /* Requires player and player->m_options to be non-null; fn_800C7EA8 must return a non-null
+     * probe (m_collision->SetField0x2C(1) dereferences it immediately without a null check). When
+     * m_attack.lock() is non-null, also requires player->m_charaColli to be non-null. Binds raw
+     * `this` pointers into CharaColliAttack's callbacks, so attack dispatch must stop before
+     * teardown starts (resetting m_collision leaves any externally retained attack alive while
+     * ~HeatEffect() destroys m_hitList and this task). */
     HeatEffect(Task *parent, const boost::shared_ptr<Player::PlayerBase> &player);
     /* Requires m_player non-null (clears the status bit without a null check). Attack dispatch must
      * stop before ~HeatEffect() runs, since DestroyCollision() only releases this task's probe
@@ -105,12 +105,12 @@ void HeatEffect::OnAttack(AttackCallbackParam &param) {
 void HeatEffect::OnHit(AttackCallbackParam & /*param*/) {}
 
 void HeatEffect::CreateCollision() {
-    UnkWorld_80021B08 *world = WorldSingleton::Instance();
-    m_collision = world->fn_800C7EA8(
+    CharaColliManager *manager = CharaColliManagerSingleton::Instance();
+    m_collision = manager->fn_800C7EA8(
         g_zeroVector, s_radius, 0x40000, 3, 0,
         m_player->m_options->GetOption(Player::PlayerOptions::OPTION_EXTERNAL), g_zeroVector);
     m_collision->SetField0x2C(1);
-    m_attack = world->fn_800C4374(m_collision).lock();
+    m_attack = manager->fn_800C4374(m_collision).lock();
     boost::shared_ptr<CharaColliAttack> attack = m_attack.lock();
     if (attack.get() != 0) {
         attack->fn_80054DD0(3, 1.0f, 0x200, boost::bind(&HeatEffect::OnAttack, this, _1),
@@ -137,10 +137,10 @@ void HeatEffect::UpdateCollisionPosition() {
 
 /* Factory for HeatEffect (name inferred; USA (GUPE8P) 0x8033FBA0). Allocates and attaches a new
  * HeatEffect task to parent via Task(parent); caller owns the task via the Task tree (returns null
- * on outer task allocation failure). When allocation succeeds, requires player, player->m_options,
- * and WorldSingleton::Instance() to be non-null, requires probe creation via fn_800C7EA8 to succeed
- * (the constructor dereferences the returned probe immediately), and requires player->m_charaColli
- * to be non-null whenever m_attack.lock() succeeds. */
+ * on outer task allocation failure). When allocation succeeds, requires player and
+ * player->m_options to be non-null, requires probe creation via fn_800C7EA8 to succeed (the
+ * constructor dereferences the returned probe immediately), and requires player->m_charaColli to be
+ * non-null whenever m_attack.lock() succeeds. */
 namespace Player {
 Task *CreateBarrierHeatEffect(Task *parent, const boost::shared_ptr<PlayerBase> &player) {
     return new HeatEffect(parent, player);

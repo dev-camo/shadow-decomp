@@ -17,7 +17,7 @@
 #include "Game/GadgetTypeInfo.h"
 #include "Game/MetersToUnits.h"
 #include "Game/TaskManager.h"
-#include "Game/UnkWorld_80021B08.h"
+#include "Game/CharaColliManager.h"
 #include "Game/ScoreData.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
@@ -44,12 +44,13 @@ Fire::Fire(Task *parent, SetAdapter *owner) : Gadget(parent, owner), m_scale(1.0
 
     {
         boost::shared_ptr<CharaColliBase> probe =
-            WorldSingleton::Instance()->fn_800C7DEC(m_charInfo, 10.0f, 0, 10, 0, g_zeroVector);
+            CharaColliManagerSingleton::Instance()->fn_800C7DEC(m_charInfo, 10.0f, 0, 10, 0,
+                                                                g_zeroVector);
 
         m_charCollision = CreateGadgetCharCollision(probe);
 
         boost::weak_ptr<CharaColliAttack> attackWeak =
-            WorldSingleton::Instance()->fn_800C4374(probe);
+            CharaColliManagerSingleton::Instance()->fn_800C4374(probe);
 
         if (boost::shared_ptr<CharaColliAttack> attack = attackWeak.lock()) {
             attack->field_0x54 = 1;

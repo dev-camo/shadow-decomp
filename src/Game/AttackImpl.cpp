@@ -11,7 +11,7 @@
 #include "Game/CharInfo.h"
 #include "Game/CharaColliAttack.h"
 #include "Game/CharaColliBase.h"
-#include "Game/UnkWorld_80021B08.h"
+#include "Game/CharaColliManager.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 #include "boost/scoped_ptr.hpp"
@@ -23,6 +23,7 @@
 using SonicteamUSA::System::CharaColli::AttackCallbackParam;
 using SonicteamUSA::System::CharaColli::CharaColliAttack;
 using SonicteamUSA::System::CharaColli::CharaColliBase;
+using SonicteamUSA::System::CharaColli::CharaColliManager;
 
 namespace Vehicle {
 
@@ -39,7 +40,7 @@ class AttackImpl {
     AttackImpl();
     ~AttackImpl();
 
-    /* Stores probe and asks the world for its attack object (0x801B5858). */
+    /* Stores probe and asks the manager for its attack object (0x801B5858). */
     void fn_801B5858(const boost::shared_ptr<CharaColliBase> &probe);
     /* Releases the probe when there is one (0x801B5828). */
     void fn_801B5828();
@@ -82,10 +83,10 @@ AttackImpl::~AttackImpl() {
 }
 
 void AttackImpl::fn_801B5858(const boost::shared_ptr<CharaColliBase> &probe) {
-    UnkWorld_80021B08 *world = WorldSingleton::Instance();
+    CharaColliManager *manager = CharaColliManagerSingleton::Instance();
 
     m_probe = probe;
-    m_attack = world->fn_800C4374(m_probe);
+    m_attack = manager->fn_800C4374(m_probe);
 }
 
 void AttackImpl::fn_801B5828() {

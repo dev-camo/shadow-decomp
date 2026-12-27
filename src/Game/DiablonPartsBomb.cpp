@@ -12,13 +12,14 @@
 #include "Game/fn_80169BB0.h"
 #include "Game/MinMax.h"
 #include "Game/AudioManager.h"
-#include "Game/UnkWorld_80021B08.h"
+#include "Game/CharaColliManager.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 
 using SonicteamUSA::System::CharaColli::AttackCallbackParam;
 using SonicteamUSA::System::CharaColli::CharaColliAttack;
+using SonicteamUSA::System::CharaColli::CharaColliManager;
 
 /* The radius at which UpdateMatrix leaves the matrix unscaled, and the radius that the bomb starts
  * with and grows from (names inferred from their uses). */
@@ -120,13 +121,13 @@ void Bomb::StartGroundEffect() {
 }
 
 void Bomb::Explode() {
-    UnkWorld_80021B08 *world = WorldSingleton::Instance();
+    CharaColliManager *manager = CharaColliManagerSingleton::Instance();
 
-    m_probe = world->fn_800C7EA8(g_zeroVector, 0.0f, 0x40000, 6, 0, m_diablon, g_zeroVector);
+    m_probe = manager->fn_800C7EA8(g_zeroVector, 0.0f, 0x40000, 6, 0, m_diablon, g_zeroVector);
 
     if (m_probe.get() != 0) {
         m_probe->SetField0x2C(1);
-        m_attack = world->fn_800C4374(m_probe);
+        m_attack = manager->fn_800C4374(m_probe);
 
         boost::shared_ptr<CharaColliAttack> attack(m_attack.lock());
 

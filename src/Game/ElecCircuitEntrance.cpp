@@ -27,7 +27,7 @@
 #include "Game/GadgetCharCollision.h"
 #include "Game/PlayerPath.h"
 #include "Game/SwitchManager.h"
-#include "Game/UnkWorld_80021B08.h"
+#include "Game/CharaColliManager.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/fn_801F8040.h"
 #include "Game/TaskManager.h"
@@ -137,7 +137,7 @@ ElecCircuitEntrance::ElecCircuitEntrance(Task *parent, SetAdapter *owner) : Gadg
     m_charInfo = CreateGadgetCharInfo(CharInfo::ID_ELEC_ACCESS_PANEL, CharInfo::CATEGORY_GADGET,
                                       "ElecCircuitEntrance");
 
-    boost::shared_ptr<CharaColliBase> probe = WorldSingleton::Instance()->fn_800C7A84(
+    boost::shared_ptr<CharaColliBase> probe = CharaColliManagerSingleton::Instance()->fn_800C7A84(
         m_charInfo, 7.5f, 20.0f, 0x40000, 10, 0, g_zeroVector, s_probeRotation, ROTATE_ORDER_XYZ);
     m_charCollision = CreateGadgetCharCollision(probe);
 

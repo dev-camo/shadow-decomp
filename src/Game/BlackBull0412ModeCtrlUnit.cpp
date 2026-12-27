@@ -17,7 +17,7 @@
 #include "Game/GameState.h"
 #include "Game/UnkManager_80074470.h"
 #include "Game/AudioManager.h"
-#include "Game/UnkWorld_80021B08.h"
+#include "Game/CharaColliManager.h"
 #include "Game/SetControl.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/MotionControl.h"
@@ -30,6 +30,7 @@ using Effect::System::EffectLaunchInfo;
 using SonicteamUSA::System::CharaColli::AttackCallbackParam;
 using SonicteamUSA::System::CharaColli::CharaColliAttack;
 using SonicteamUSA::System::CharaColli::CharaColliBase;
+using SonicteamUSA::System::CharaColli::CharaColliManager;
 
 BlackBull0412ModeCtrlUnit_START::~BlackBull0412ModeCtrlUnit_START() {
     m_blackBull0412Param->field_0x18 = 0;
@@ -122,14 +123,14 @@ bool BlackBull0412ModeCtrlUnit_ATK_CHARGE::Update(float arg) {
             stMtnRequestSingleMotion(m_blackBull0412Param->field_0x3C,
                                      m_blackBull0412Param->field_0x44 + 13);
             m_state = 1;
-            UnkWorld_80021B08 *world = WorldSingleton::Instance();
+            CharaColliManager *manager = CharaColliManagerSingleton::Instance();
             for (int i = 0; i < 2; i++) {
-                m_probes[i] = world->fn_800C7EA8(m_blackBull0412Param->m_charInfo->m_position,
-                                                 m_blackBull0412Param->field_0x188.field_0x28, 0, 4,
-                                                 0, g_noOwner, g_zeroVector);
+                m_probes[i] = manager->fn_800C7EA8(m_blackBull0412Param->m_charInfo->m_position,
+                                                   m_blackBull0412Param->field_0x188.field_0x28, 0,
+                                                   4, 0, g_noOwner, g_zeroVector);
                 if (m_probes[i]) {
                     m_probes[i]->SetField0x2C(1);
-                    boost::weak_ptr<CharaColliAttack> attackWeak(world->fn_800C4374(m_probes[i]));
+                    boost::weak_ptr<CharaColliAttack> attackWeak(manager->fn_800C4374(m_probes[i]));
                     boost::shared_ptr<CharaColliAttack> attack = attackWeak.lock();
                     if (attack) {
                         attack->field_0x34 = 1.0f;

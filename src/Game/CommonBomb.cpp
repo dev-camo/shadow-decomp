@@ -14,7 +14,7 @@
 #include "Game/EffectLauncher.h"
 #include "Game/MetersToUnits.h"
 #include "Game/Task.h"
-#include "Game/UnkWorld_80021B08.h"
+#include "Game/CharaColliManager.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/TaskManager.h"
 #include "boost/bind.hpp"
@@ -26,6 +26,7 @@
 using SonicteamUSA::System::CharaColli::AttackCallbackParam;
 using SonicteamUSA::System::CharaColli::CharaColliAttack;
 using SonicteamUSA::System::CharaColli::CharaColliBase;
+using SonicteamUSA::System::CharaColli::CharaColliManager;
 
 namespace {
 
@@ -135,14 +136,14 @@ void Bomb::Update(float dt) {
 }
 
 void Bomb::CreateProbe(const Vector3 *position, boost::weak_ptr<CharInfo> owner, float value) {
-    UnkWorld_80021B08 *world = WorldSingleton::Instance();
+    CharaColliManager *manager = CharaColliManagerSingleton::Instance();
 
     if (m_probe.get() != 0) {
         ReleaseProbe();
     }
 
-    m_probe = world->fn_800C7EA8(g_zeroVector, 0.0f, 0x100000, 0xF, 0, owner, g_zeroVector);
-    m_attack = world->fn_800C4374(m_probe);
+    m_probe = manager->fn_800C7EA8(g_zeroVector, 0.0f, 0x100000, 0xF, 0, owner, g_zeroVector);
+    m_attack = manager->fn_800C4374(m_probe);
 
     boost::shared_ptr<CharaColliAttack> attack(m_attack.lock());
 

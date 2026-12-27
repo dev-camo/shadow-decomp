@@ -1585,9 +1585,9 @@ config.libs = [
             Object(Matching, "Game/CharaColliGeneral.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/CharaColliGeneralBone.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/CharaColliGeneralCharInfo.cpp", cflags=cflags_game_cpp),
-            # The collision world's probe creation and attack dispatch (UnkWorld_80021B08) with
-            # the inline copies the file emits: USA (GUPE8P) .text 0x800C3ED4-0x800C90B4.
-            Object(Matching, "Game/fn_800C3ED4.cpp", cflags=cflags_game_cpp),
+            # CharaColliManager with the inline copies that the file emits: USA (GUPE8P) .text
+            # 0x800C3ED4-0x800C90B4.
+            Object(Matching, "Game/CharaColliManager.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/CharaColliManageTask.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/MotionSequenceModule.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/SetAdapter.cpp", cflags=cflags_game_cpp),

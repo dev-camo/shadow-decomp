@@ -4,7 +4,7 @@
  * are in reverse address order (deferred inlining emits functions last-defined first). */
 #include "Game/GadgetCollision.h"
 #include "Game/CharaColliAttack.h"
-#include "Game/UnkWorld_80021B08.h"
+#include "Game/CharaColliManager.h"
 
 using Sonicteam::System::Geometry::Line;
 using SonicteamUSA::System::CharaColli::AttackCallbackParam;
@@ -51,7 +51,7 @@ bool IsTouchedByPlayerOrNpc(CollisionResultList *hits) {
     if (hits != NULL) {
         for (UnkProbeIterator_80027374 it(hits->Begin()); it != hits->End(); it++) {
             boost::shared_ptr<CharInfo> info(
-                WorldSingleton::Instance()->fn_800C4568(it.node->GetTarget()).lock());
+                CharaColliManagerSingleton::Instance()->fn_800C4568(it.node->GetTarget()).lock());
             if (info.get() != NULL && info->IsPlayerOrNpc()) {
                 return true;
             }
@@ -64,7 +64,7 @@ bool IsTouchedByPlayerCharacter(CollisionResultList *hits) {
     if (hits != NULL) {
         for (UnkProbeIterator_80027374 it(hits->Begin()); it != hits->End(); it++) {
             boost::shared_ptr<CharInfo> info(
-                WorldSingleton::Instance()->fn_800C4568(it.node->GetTarget()).lock());
+                CharaColliManagerSingleton::Instance()->fn_800C4568(it.node->GetTarget()).lock());
             if (info.get() != NULL && info->IsPlayerCharacter()) {
                 return true;
             }

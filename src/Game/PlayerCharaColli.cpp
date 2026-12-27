@@ -28,7 +28,7 @@
 #include "Game/PlayerOption.h"
 #include "Game/SharedConstants.h"
 #include "Game/UnkWorldProbe_80021FE4.h"
-#include "Game/UnkWorld_80021B08.h"
+#include "Game/CharaColliManager.h"
 #include "Game/CharaColliMoveRecord.h"
 #include "Game/NearZero.h"
 #include "Game/ScoreData.h"
@@ -41,6 +41,7 @@ namespace {
 using SonicteamUSA::System::CharaColli::CharaColliAttack;
 using SonicteamUSA::System::CharaColli::CharaColliBase;
 using SonicteamUSA::System::CharaColli::CharaColliBaseCharInfo;
+using SonicteamUSA::System::CharaColli::CharaColliManager;
 using SonicteamUSA::System::Collision::CollisionResult;
 using SonicteamUSA::System::Collision::CollisionResultList;
 
@@ -627,7 +628,7 @@ void MoveWithCollision(const boost::shared_ptr<Player::PlayerBase> &player,
 
 bool CanStartChaosControl(const Vector3 &position) {
     UnkWorld_80020D40 *probeWorld = ProbeWorldSingleton::Instance();
-    UnkWorld_80021B08 *colliWorld = WorldSingleton::Instance();
+    CharaColliManager *manager = CharaColliManagerSingleton::Instance();
     UnkBitFlags_80014E04 touchFlags;
     touchFlags.Clear();
 
@@ -637,7 +638,7 @@ bool CanStartChaosControl(const Vector3 &position) {
         for (UnkProbeIterator_80027374 it(hits->Begin()); it != hits->End(); it++) {
             boost::shared_ptr<CharaColliBase> base = it.node->GetTarget().lock();
             if (base) {
-                boost::shared_ptr<CharInfo> info = colliWorld->fn_800C4568(base).lock();
+                boost::shared_ptr<CharInfo> info = manager->fn_800C4568(base).lock();
                 if (info) {
                     switch (info->GetId()) {
                     case CharInfo::ID_CHAOS_CONTROL_CANCEL_ON:
@@ -754,11 +755,11 @@ CHECK_SIZEOF(PlayerCharaColliImpl, 0x2C);
 
 PlayerCharaColliImpl::PlayerCharaColliImpl(const boost::shared_ptr<PlayerBase> &player)
     : m_player(player), m_attackCount(0) {
-    UnkWorld_80021B08 *world = WorldSingleton::Instance();
-    m_collision = world->fn_800C799C(Vector3(0.0f, 0.0f, 0.0f), g_zeroRotation, ROTATE_ORDER_XYZ,
-                                     0x302, 2, 0, m_player, g_zeroVector, g_zeroRotation,
-                                     ROTATE_ORDER_XYZ, 10.0f, 1.1f * m_player->GetRadius());
-    m_attack = world->fn_800C4374(m_collision);
+    CharaColliManager *manager = CharaColliManagerSingleton::Instance();
+    m_collision = manager->fn_800C799C(Vector3(0.0f, 0.0f, 0.0f), g_zeroRotation, ROTATE_ORDER_XYZ,
+                                       0x302, 2, 0, m_player, g_zeroVector, g_zeroRotation,
+                                       ROTATE_ORDER_XYZ, 10.0f, 1.1f * m_player->GetRadius());
+    m_attack = manager->fn_800C4374(m_collision);
     boost::shared_ptr<CharaColliAttack> attack = m_attack.lock();
     if (attack) {
         attack->fn_80096B64(0, boost::bind(&PlayerCharaColliImpl::OnDamage, this, _1));
@@ -768,7 +769,7 @@ PlayerCharaColliImpl::PlayerCharaColliImpl(const boost::shared_ptr<PlayerBase> &
 
 PlayerCharaColliImpl::~PlayerCharaColliImpl() {
     if (m_collision) {
-        WorldSingleton::Instance()->fn_800C78B0(&m_collision);
+        CharaColliManagerSingleton::Instance()->fn_800C78B0(&m_collision);
     }
 }
 
@@ -815,13 +816,13 @@ void PlayerCharaColliImpl::Update() {
     float radius;
     {
         CollisionResultList *hitList = m_collision->GetHits();
-        UnkWorld_80021B08 *world = WorldSingleton::Instance();
+        CharaColliManager *manager = CharaColliManagerSingleton::Instance();
         boost::shared_ptr<CharInfo> filterInfo = m_touchFilter.lock();
         m_touchedCharInfo.reset();
 
         for (UnkProbeIterator_80027374 it(hitList->Begin()); it != hitList->End(); it++) {
             boost::weak_ptr<CharaColliBase> colliWeak = it.node->GetTarget();
-            boost::shared_ptr<CharInfo> info = world->fn_800C4568(colliWeak).lock();
+            boost::shared_ptr<CharInfo> info = manager->fn_800C4568(colliWeak).lock();
             if (info && !m_player->m_options->Contains(info)) {
                 switch (info->GetId()) {
                 case CharInfo::ID_CHAOS_CONTROL_CANCEL_ON:

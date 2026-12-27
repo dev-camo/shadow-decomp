@@ -8,13 +8,13 @@
  * invoker and copy functions come from the boost headers. */
 /* Matching workaround: CharaColliBaseCharInfo.h and TNumEdit.h are included only for the RTTI
  * records that their never-called stand-in functions emit (see the notes there); no code in this
- * file uses them (CharaColliBase itself comes with UnkWorld_80021B08.h). Without them the unit's
+ * file uses them (CharaColliBase itself comes with CharaColliManager.h). Without them the unit's
  * .data is 0x15C bytes instead of 0x18C, .sdata 0x88 instead of 0xB8 and .rodata 0x549 instead of
- * 0x5ED, and the .data offsets that InitCollision loads move down by 0x30.
- * CharaColliBaseCharInfo.h comes first, in the order their names appear in the unit's .rodata (USA
- * (GUPE8P) 0x8050A970: CharaColliBase, then TNumEdit); with TNumEdit.h first, the names in .rodata
- * and the RTTI records in .sdata change places. Revisit when the original inline functions or
- * their real callers are recovered. */
+ * 0x5ED, and the .data offsets that InitCollision loads move down by 0x30. CharaColliBaseCharInfo.h
+ * comes first, in the order their names appear in the unit's .rodata (USA (GUPE8P) 0x8050A970:
+ * CharaColliBase, then TNumEdit); with TNumEdit.h first, the names in .rodata and the RTTI records
+ * in .sdata change places. Revisit when the original inline functions or their real callers are
+ * recovered. */
 #include "Game/CharaColliBaseCharInfo.h"
 #include "Game/TNumEdit.h"
 #include "Game/EggLastMech.h"
@@ -41,7 +41,7 @@
 #include "Game/UnkParams_80051D10.h"
 #include "Game/ResourceManager.h"
 #include "Game/AudioManager.h"
-#include "Game/UnkWorld_80021B08.h"
+#include "Game/CharaColliManager.h"
 #include "Game/fn_801A35AC.h"
 #include "Game/fn_801A4430.h"
 #include "Game/fn_80209B58.h"
@@ -121,7 +121,7 @@ EggLastMech::~EggLastMech() {
         m_stateMachine = 0;
     }
     if (m_probe) {
-        WorldSingleton::Instance()->fn_800C78B0(&m_probe);
+        CharaColliManagerSingleton::Instance()->fn_800C78B0(&m_probe);
     }
     fn_800BE2EC(false);
 }
@@ -354,12 +354,12 @@ void EggLastMech::InitModel() {
 void EggLastMech::InitCollision() {
     void *collision = fn_8019A890(RESOURCE_BOSS, 0x11);
     if (m_model && collision != 0) {
-        m_probe = WorldSingleton::Instance()->fn_800C7F7C(GetWeakSelf(), collision,
-                                                          m_model->GetPlayWork(), 5, 0);
+        m_probe = CharaColliManagerSingleton::Instance()->fn_800C7F7C(GetWeakSelf(), collision,
+                                                                      m_model->GetPlayWork(), 5, 0);
         m_probe->SetField0x2C(1);
 
         boost::weak_ptr<CharaColliAttack> attackWeak =
-            WorldSingleton::Instance()->fn_800C4374(m_probe);
+            CharaColliManagerSingleton::Instance()->fn_800C4374(m_probe);
         if (boost::shared_ptr<CharaColliAttack> attack = attackWeak.lock()) {
             attack->fn_80054DD0(1, 1.0f, 1,
                                 AttackCallback(boost::bind(&EggLastMech::OnHitBefore, this, _1)),

@@ -16,7 +16,7 @@
 #include "Game/GadgetTypeInfo.h"
 #include "Game/AudioManager.h"
 #include "Game/PlayerUtility.h"
-#include "Game/UnkWorld_80021B08.h"
+#include "Game/CharaColliManager.h"
 #include "Game/fn_80136B5C.h"
 #include "Game/ResourceRequest.h"
 #include "Game/fn_8040_vector_types.h"
@@ -73,8 +73,9 @@ FireRing::FireRing(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     {
         Vector3 offset(0.0f, 0.0f, 14.0f);
         UnkRotation3 rotation = g_zeroRotation;
-        boost::shared_ptr<CharaColliBase> probe = WorldSingleton::Instance()->fn_800C7A84(
-            m_charInfo, 3.0f, 18.0f, 0x80000, 10, 0, offset, rotation, ROTATE_ORDER_YXZ);
+        boost::shared_ptr<CharaColliBase> probe =
+            CharaColliManagerSingleton::Instance()->fn_800C7A84(
+                m_charInfo, 3.0f, 18.0f, 0x80000, 10, 0, offset, rotation, ROTATE_ORDER_YXZ);
 
         m_charCollisionA = CreateGadgetCharCollision(probe);
         m_charCollisionA->m_collisionCallback =
@@ -84,8 +85,9 @@ FireRing::FireRing(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     {
         Vector3 offset(0.0f, 0.0f, -14.0f);
         UnkRotation3 rotation = g_zeroRotation;
-        boost::shared_ptr<CharaColliBase> probe = WorldSingleton::Instance()->fn_800C7A84(
-            m_charInfo, 3.0f, 18.0f, 0x80000, 10, 0, offset, rotation, ROTATE_ORDER_YXZ);
+        boost::shared_ptr<CharaColliBase> probe =
+            CharaColliManagerSingleton::Instance()->fn_800C7A84(
+                m_charInfo, 3.0f, 18.0f, 0x80000, 10, 0, offset, rotation, ROTATE_ORDER_YXZ);
 
         m_charCollisionB = CreateGadgetCharCollision(probe);
         m_charCollisionB->m_collisionCallback =
