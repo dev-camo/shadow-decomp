@@ -370,14 +370,14 @@ void GunLift::Update(float dt) {
                 Matrix34 matrix(m_gunMatrix);
 
                 SetTranslation(&matrix, result.field_0x0);
-                effect->ClearFlags(Effect::System::ELEMENT_FLAG_8);
+                effect->ClearFlags(Effect::System::ELEMENT_HIDDEN);
                 effect->SetBaseMatrix(matrix);
             }
         } else {
             boost::shared_ptr<EffectElement> effect = m_effect.lock();
 
             if (effect) {
-                effect->SetFlags(Effect::System::ELEMENT_FLAG_8);
+                effect->SetFlags(Effect::System::ELEMENT_HIDDEN);
             }
         }
 

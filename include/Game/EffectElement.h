@@ -14,13 +14,15 @@ class EffectManager;
 class EffectLaunchInfo;
 struct UnkEffectElementData;
 
-/* Flag names are inferred from the update and stop paths. */
+/* The flags of an effect. The names are inferred from the update, draw and stop paths. The effects
+ * that an EffectArranger launches take over its paused, hidden and stop flags, also while it is
+ * paused. */
 enum {
-    ELEMENT_ACTIVE = 1,
-    ELEMENT_FLAG_2 = 2,
-    ELEMENT_FLAG_4 = 4,
-    ELEMENT_FLAG_8 = 8,
-    ELEMENT_STOP_REQUESTED = 0x10
+    ELEMENT_ACTIVE = 1,           /* cleared when the effect ends; the manager then removes it */
+    ELEMENT_UPDATED = 2,          /* set after the first update; the time runs from the second on */
+    ELEMENT_PAUSED = 4,           /* the time of the effect stands still */
+    ELEMENT_HIDDEN = 8,           /* Render draws nothing */
+    ELEMENT_STOP_REQUESTED = 0x10 /* set by RequestStop */
 };
 
 /* Class name from RTTI. Method and member names are inferred where not placeholders. */

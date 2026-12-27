@@ -40,7 +40,7 @@ void EffectLocusRW3::Update(float deltaTime) {
     if ((m_flags & System::ELEMENT_ACTIVE) == 0) {
         return;
     }
-    if ((m_flags & System::ELEMENT_FLAG_4) != 0) {
+    if ((m_flags & System::ELEMENT_PAUSED) != 0) {
         return;
     }
     if (m_unitCount != 0 && m_previousUnit != 0 && (m_definitionFlags & 0x4000) == 0) {
@@ -49,7 +49,7 @@ void EffectLocusRW3::Update(float deltaTime) {
 }
 
 void EffectLocusRW3::Render() {
-    if ((m_flags & System::ELEMENT_ACTIVE) && !(m_flags & System::ELEMENT_FLAG_8) &&
+    if ((m_flags & System::ELEMENT_ACTIVE) && !(m_flags & System::ELEMENT_HIDDEN) &&
         m_unitCount != 0 && m_previousUnit) {
         if (m_definitionFlags & 0x4000) {
             BuildVertices();

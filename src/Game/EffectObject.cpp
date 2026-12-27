@@ -149,7 +149,7 @@ void EffectObject::Update(float deltaTime) {
     if (!(m_flags & ELEMENT_ACTIVE)) {
         return;
     }
-    if (m_flags & ELEMENT_FLAG_4) {
+    if (m_flags & ELEMENT_PAUSED) {
         return;
     }
     if ((m_flags & ELEMENT_STOP_REQUESTED) &&
@@ -159,7 +159,7 @@ void EffectObject::Update(float deltaTime) {
     }
     const UnkEffectElementData4 *definition =
         static_cast<const UnkEffectElementData4 *>(m_definition);
-    if (m_flags & ELEMENT_FLAG_2) {
+    if (m_flags & ELEMENT_UPDATED) {
         m_elapsed += deltaTime;
     }
     if (!(m_definitionFlags & 1) && m_elapsed > 0.0001f + definition->duration) {

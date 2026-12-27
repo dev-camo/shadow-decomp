@@ -11,7 +11,7 @@
  * the matrix, but keeps the float pointer that fn_8005E4B8 derives from owner as its time-scale
  * source (Effect::PJS::Launcher::LaunchAtMatrix stores it at 0x803056BC, USA), and the effect
  * manager copies that float into the effect's time scale when it updates the effect
- * (0x80425360-0x80425370); the manager skips its effect updates while its byte at 0x25 is set
+ * (0x80425360-0x80425370); the manager updates no effect while its m_paused is set
  * (0x80425328-0x8042534C). The pointer is the address of the scale of the owner's
  * CharInfo::m_frameTime, or of g_gameState.frameTime.play.scale when the owner has expired.
  * fn_8005E4B8 releases its lock on the character info before it returns, so nothing here keeps the

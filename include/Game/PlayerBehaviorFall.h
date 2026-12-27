@@ -36,7 +36,7 @@ class Fall : public Behavior {
     virtual void OnCommand(CharCommand *command);
     /* Moves the player, which the input can steer in the air. Requests EdgeHang for an edge that
      * FindHangEdge finds, and Landing when the ground is near (GetLandingDistance) or reached. The
-     * effect of the attack is hidden (ELEMENT_FLAG_8) as long as the player is. */
+     * effect of the attack is hidden as long as the player is. */
     virtual void Update(float dt);
 
     /* For the descriptor (see BehaviorDesc). */

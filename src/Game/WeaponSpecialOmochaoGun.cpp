@@ -109,9 +109,9 @@ void OmochaoGun::Update(float dt) {
     }
     if (!m_effect.expired()) {
         if (field_0x48) {
-            m_effect.lock()->SetFlags(Effect::System::ELEMENT_FLAG_8);
+            m_effect.lock()->SetFlags(Effect::System::ELEMENT_HIDDEN);
         } else {
-            m_effect.lock()->ClearFlags(Effect::System::ELEMENT_FLAG_8);
+            m_effect.lock()->ClearFlags(Effect::System::ELEMENT_HIDDEN);
         }
     }
 }

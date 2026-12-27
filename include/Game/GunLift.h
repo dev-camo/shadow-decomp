@@ -129,8 +129,8 @@ class GunLift : public TVehicleBase {
     /* Created by fn_801B62C4 for the gun and reset by fn_801B6254. */
     /* 0x13C */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> m_gunParticleCtrl;
     /* The effect 0xCC that fn_801B62C4 creates at m_position. While bit 0 of field_0x70 is set and
-     * the effect locks, Update moves it to the point that fn_80051AF0 reports and clears its
-     * ELEMENT_FLAG_8, or sets that flag when nothing is reported. */
+     * the effect locks, Update shows it at the point that fn_80051AF0 reports, or hides it when
+     * nothing is reported. */
     /* 0x144 */ boost::weak_ptr<Effect::System::EffectElement> m_effect;
     /* 0x14C */ boost::weak_ptr<PJSCamera::ExternalCameraRequest> m_cameraRequest;
     /* 0x154 */ boost::shared_ptr<SonicteamUSA::System::Camera::CameraModeUser> m_camera;

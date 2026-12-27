@@ -40,7 +40,7 @@ EffectObjectRW3::~EffectObjectRW3() {
 
 void EffectObjectRW3::Update(float deltaTime) {
     System::EffectObject::Update(deltaTime);
-    if ((m_flags & System::ELEMENT_ACTIVE) != 0 && (m_flags & System::ELEMENT_FLAG_4) == 0) {
+    if ((m_flags & System::ELEMENT_ACTIVE) != 0 && (m_flags & System::ELEMENT_PAUSED) == 0) {
         if (m_clump == 0) {
             m_flags &= ~System::ELEMENT_ACTIVE;
             return;
@@ -70,7 +70,7 @@ void EffectObjectRW3::Update(float deltaTime) {
 }
 
 void EffectObjectRW3::Render() {
-    if ((m_flags & System::ELEMENT_ACTIVE) == 0 || (m_flags & System::ELEMENT_FLAG_8) != 0) {
+    if ((m_flags & System::ELEMENT_ACTIVE) == 0 || (m_flags & System::ELEMENT_HIDDEN) != 0) {
         if (m_inWorld != 0) {
             RpWorld *world = RpClumpGetWorld(m_clump);
             if (world != 0) {

@@ -24,10 +24,10 @@ void EffectGlobalParam::Update(float deltaTime) {
     if ((m_flags & ELEMENT_ACTIVE) == 0) {
         return;
     }
-    if ((m_flags & ELEMENT_FLAG_4) != 0) {
+    if ((m_flags & ELEMENT_PAUSED) != 0) {
         return;
     }
-    if ((m_flags & ELEMENT_FLAG_2) != 0) {
+    if ((m_flags & ELEMENT_UPDATED) != 0) {
         m_elapsed += deltaTime;
     }
     if (m_elapsed > 0.0001f + m_duration) {

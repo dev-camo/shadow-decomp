@@ -74,7 +74,7 @@ class GadgetParticleCtrl {
      * messages of the functions at 0x17FA40, 0x17FCD0, 0x17FF30 and 0x1801A0; the other names are
      * inferred. */
 
-    /* Show or hide the kept effects (ELEMENT_FLAG_8). The BASwitch gadget calls Show for the part
+    /* Show or hide the kept effects (ELEMENT_HIDDEN). The BASwitch gadget calls Show for the part
      * it shows and Hide for the part it hides. */
     void Show();
     void Hide();

@@ -453,7 +453,7 @@ void EffectRay::UpdateRays(float deltaTime) {
     if ((m_definitionFlags & 0x100) == 0) {
         float lifetime = definition->lifetime;
         for (EffectRayExecUnit *ray = m_head; ray != 0; ray = ray->m_next) {
-            if ((m_flags & ELEMENT_FLAG_2) != 0) {
+            if ((m_flags & ELEMENT_UPDATED) != 0) {
                 ray->m_elapsed += deltaTime;
             }
             if (ray->m_elapsed > 0.0001f + lifetime) {
@@ -542,10 +542,10 @@ void EffectRay::UpdateRays(float deltaTime) {
 }
 
 void EffectRay::Update(float deltaTime) {
-    if ((m_flags & ELEMENT_ACTIVE) != 0 && (m_flags & ELEMENT_FLAG_4) == 0) {
+    if ((m_flags & ELEMENT_ACTIVE) != 0 && (m_flags & ELEMENT_PAUSED) == 0) {
         const UnkEffectElementData6 *definition =
             static_cast<const UnkEffectElementData6 *>(m_definition);
-        if ((m_flags & ELEMENT_FLAG_2) != 0) {
+        if ((m_flags & ELEMENT_UPDATED) != 0) {
             m_elapsed += deltaTime;
         }
         if ((m_definitionFlags & 1) == 0 && m_elapsed > 0.0001f + definition->emitter.duration) {

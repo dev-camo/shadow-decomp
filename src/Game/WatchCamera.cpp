@@ -469,14 +469,14 @@ Sight::~Sight() {
 
 void Sight::Hide() {
     if (boost::shared_ptr<EffectElement> effect = m_effect.lock()) {
-        effect->SetFlags(Effect::System::ELEMENT_FLAG_8);
+        effect->SetFlags(Effect::System::ELEMENT_HIDDEN);
     }
     m_flags.Set(3);
 }
 
 void Sight::Show() {
     if (boost::shared_ptr<EffectElement> effect = m_effect.lock()) {
-        effect->ClearFlags(Effect::System::ELEMENT_FLAG_8);
+        effect->ClearFlags(Effect::System::ELEMENT_HIDDEN);
     }
     m_flags.Reset(3);
 }

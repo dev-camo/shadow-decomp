@@ -78,7 +78,7 @@ void EffectElement::UpdateTransform(float deltaTime) {
     m_transform.RotateX(m_rotation.x);
     m_transform.Scale(m_scale);
     Vector3 position(m_transform.values[0][3], m_transform.values[1][3], m_transform.values[2][3]);
-    if ((m_flags & ELEMENT_FLAG_2) != 0) {
+    if ((m_flags & ELEMENT_UPDATED) != 0) {
         Vector3 difference;
         difference = position - m_previousTranslation;
         m_translationVelocity = difference * (1.0f / deltaTime);
@@ -86,7 +86,7 @@ void EffectElement::UpdateTransform(float deltaTime) {
     m_previousTranslation = position;
 }
 
-EffectManager::EffectManager() : field_0x24(0), m_paused(0), m_lastError(0) {}
+EffectManager::EffectManager() : m_hidden(false), m_paused(false), m_lastError(0) {}
 
 EffectManager::~EffectManager() {}
 
@@ -354,7 +354,7 @@ void EffectManager::Update(float deltaTime) {
         }
         current = next;
     }
-    if (m_paused != 0) {
+    if (m_paused) {
         return;
     }
     current = m_updateHead;
@@ -363,7 +363,7 @@ void EffectManager::Update(float deltaTime) {
             current->m_timeScale = *current->m_timeScaleSource;
         }
         current->Update(deltaTime * current->m_timeScale);
-        current->m_flags |= ELEMENT_FLAG_2;
+        current->m_flags |= ELEMENT_UPDATED;
         current = current->m_updateNext;
     }
 }
@@ -371,13 +371,13 @@ void EffectManager::Update(float deltaTime) {
 void EffectManager::Render(int group) {
     boost::shared_ptr<EffectElement> current(m_renderHead);
 
-    if (field_0x24 != 0) {
+    if (m_hidden) {
         while (current.get() != 0) {
             if (group == current->m_renderGroup) {
-                if (!current->HasFlags(ELEMENT_FLAG_8)) {
-                    current->SetFlags(ELEMENT_FLAG_8);
+                if (!current->HasFlags(ELEMENT_HIDDEN)) {
+                    current->SetFlags(ELEMENT_HIDDEN);
                     current->Render();
-                    current->ClearFlags(ELEMENT_FLAG_8);
+                    current->ClearFlags(ELEMENT_HIDDEN);
                 } else {
                     current->Render();
                 }

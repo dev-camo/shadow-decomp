@@ -43,19 +43,19 @@ class Launcher : public SonicteamUSA::System::Effect::EffectLaunchInfoUSA {
      * body; IsEffectLauncherLoaded returns it for set entries of s_launchers). */
     bool IsLoaded() const;
 
-    /* Ask the effect manager (EffectManager::Create(EffectLaunchInfo *, int)) for an effect with
-     * id and this launcher as its launch info and return it as a weak pointer, which may be empty.
+    /* Ask the effect manager (EffectManager::Create(EffectLaunchInfo *, int)) for an effect with id
+     * and this launcher as its launch info and return it as a weak pointer, which may be empty.
      * Only when the returned effect locks, LaunchFollowingMatrix keeps matrix as the effect's
-     * matrix source and LaunchAtMatrix copies the matrix into the effect (SetBaseMatrix); both
-     * then clear bit 2 of the effect's flags and, when timeScale is not null, store it as the
-     * effect's time-scale source (behaviour from their bodies; pointer spellings inferred). */
+     * matrix source and LaunchAtMatrix copies the matrix into the effect (SetBaseMatrix); both then
+     * clear the effect's ELEMENT_PAUSED and, when timeScale is not null, store it as the effect's
+     * time-scale source (behaviour from their bodies; pointer spellings inferred). */
     boost::weak_ptr<System::EffectElement> LaunchFollowingMatrix(const Matrix34 *matrix, int id,
                                                                  const float *timeScale);
     boost::weak_ptr<System::EffectElement> LaunchAtMatrix(const Matrix34 *matrix, int id,
                                                           const float *timeScale);
 
-    /* Ask for an effect in the same way without a matrix. Only when the returned effect locks,
-     * both clear bit 2 of its flags and store timeScale as above; LaunchAtDirection first passes
+    /* Ask for an effect in the same way without a matrix. Only when the returned effect locks, both
+     * clear its ELEMENT_PAUSED and store timeScale as above; LaunchAtDirection first passes
      * position to SetBasePosition and the pitch and yaw that ZAxisToAngles gives for the negated
      * direction, with a zero roll, to SetBaseRotation (behaviour from their bodies; the pointer
      * spellings are inferred). */
@@ -66,9 +66,9 @@ class Launcher : public SonicteamUSA::System::Effect::EffectLaunchInfoUSA {
 
     /* Ask for an effect in the same way. Only when the returned effect locks, LaunchAtRotation
      * passes position to SetBasePosition and the x and y of rotation, with a zero z, to
-     * SetBaseRotation, and LaunchFollowingTransform keeps translation and rotation as the
-     * effect's translation and rotation sources; both then clear bit 2 of the effect's flags and
-     * store timeScale as above (behaviour from their bodies; pointer spellings inferred). */
+     * SetBaseRotation, and LaunchFollowingTransform keeps translation and rotation as the effect's
+     * translation and rotation sources; both then clear the effect's ELEMENT_PAUSED and store
+     * timeScale as above (behaviour from their bodies; pointer spellings inferred). */
     boost::weak_ptr<System::EffectElement> LaunchAtRotation(const Vector3 *position,
                                                             const UnkRotation3 *rotation, int id,
                                                             const float *timeScale);

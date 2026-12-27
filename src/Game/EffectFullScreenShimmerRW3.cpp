@@ -529,7 +529,7 @@ EffectShimmerRW3::~EffectShimmerRW3() {
 
 void EffectShimmerRW3::Update(float deltaTime) {
     System::EffectShimmer::Update(deltaTime);
-    if ((m_flags & System::ELEMENT_ACTIVE) == 0 || (m_flags & System::ELEMENT_FLAG_4) != 0 ||
+    if ((m_flags & System::ELEMENT_ACTIVE) == 0 || (m_flags & System::ELEMENT_PAUSED) != 0 ||
         m_grid == 0 || m_vertices == 0) {
         return;
     }
@@ -575,7 +575,7 @@ void EffectShimmerRW3::Render() {
     if ((m_flags & System::ELEMENT_ACTIVE) == 0) {
         return;
     }
-    if ((m_flags & System::ELEMENT_FLAG_8) != 0) {
+    if ((m_flags & System::ELEMENT_HIDDEN) != 0) {
         return;
     }
     if (m_grid == 0 || m_vertices == 0) {

@@ -280,7 +280,7 @@ void SetSecurityLaser::UpdateBeam() {
     m_beamLength = m_length;
 
     /* Set when the beam ends at an object it hit, and always for type 2 ("Fixed w/Eff"); the effect
-     * at the beam's end has flag 8 cleared then and set otherwise (the flag's meaning is unknown). */
+     * at the beam's end is shown then and hidden otherwise. */
     bool hit = false;
     RwMatrix *ltm = RwFrameGetLTM(m_beamFrame);
     Vector3 start(0.0f, 0.0f, 0.0f);
@@ -332,9 +332,9 @@ void SetSecurityLaser::UpdateBeam() {
         if (effect.get() != 0) {
             effect->SetBasePosition(end);
             if (hit) {
-                effect->ClearFlags(Effect::System::ELEMENT_FLAG_8);
+                effect->ClearFlags(Effect::System::ELEMENT_HIDDEN);
             } else {
-                effect->SetFlags(Effect::System::ELEMENT_FLAG_8);
+                effect->SetFlags(Effect::System::ELEMENT_HIDDEN);
             }
         }
     }

@@ -61,13 +61,13 @@ EffectObjectUSA::EffectObjectUSA(::Effect::System::UnkEffectElementData4 *defini
     }
 }
 
-/* After the base update, while the element is active and not paused (m_flags bit 2) and has a
- * model, copies the element colour into m_materialParam as the constructor does and sets its
- * uvAnimTime to m_elapsed / 60.0f. */
+/* After the base update, while the element is active and not paused and has a model, copies the
+ * element colour into m_materialParam as the constructor does. Its uvAnimTime becomes m_elapsed /
+ * 60.0f. */
 void EffectObjectUSA::Update(float deltaTime) {
     ::Effect::RW3::EffectObjectRW3::Update(deltaTime);
     if ((m_flags & ::Effect::System::ELEMENT_ACTIVE) != 0 &&
-        (m_flags & ::Effect::System::ELEMENT_FLAG_4) == 0 && m_clump != 0) {
+        (m_flags & ::Effect::System::ELEMENT_PAUSED) == 0 && m_clump != 0) {
         RwRGBA color;
         color.red = (m_color[0] >> ::Effect::System::MATERIAL_FRACTION_BITS) & 0xFF;
         color.green = (m_color[1] >> ::Effect::System::MATERIAL_FRACTION_BITS) & 0xFF;

@@ -604,7 +604,7 @@ Belt::Belt(Task *parent, const boost::shared_ptr<PlayerBase> &player, float widt
         if (m_player->IsHidden()) {
             boost::shared_ptr<EffectElement> element = effect.lock();
             if (element.get() != 0) {
-                element->SetFlags(Effect::System::ELEMENT_FLAG_8);
+                element->SetFlags(Effect::System::ELEMENT_HIDDEN);
             }
         }
     }
@@ -1099,9 +1099,9 @@ void Footmark::Update(float) {
             element->SetBasePosition(position);
             element->SetBaseRotation(Vector3(angles.x, angles.y, 0.0f));
             if (m_player->IsHidden()) {
-                element->SetFlags(Effect::System::ELEMENT_FLAG_8);
+                element->SetFlags(Effect::System::ELEMENT_HIDDEN);
             } else {
-                element->ClearFlags(Effect::System::ELEMENT_FLAG_8);
+                element->ClearFlags(Effect::System::ELEMENT_HIDDEN);
             }
         }
     } else if (element.get() != 0) {
@@ -1175,9 +1175,9 @@ void RangeEffect::UpdateEffect(int index) {
         PlayerMotionNode *node = m_player->m_motion->GetNode(s_rangeEffects[index].node);
         element->SetBaseMatrix(*node->matrix);
         if (m_player->IsHidden()) {
-            element->SetFlags(Effect::System::ELEMENT_FLAG_8);
+            element->SetFlags(Effect::System::ELEMENT_HIDDEN);
         } else {
-            element->ClearFlags(Effect::System::ELEMENT_FLAG_8);
+            element->ClearFlags(Effect::System::ELEMENT_HIDDEN);
         }
     }
 }

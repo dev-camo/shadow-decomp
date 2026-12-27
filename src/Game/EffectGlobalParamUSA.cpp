@@ -61,18 +61,17 @@ EffectGlobalParamUSA::~EffectGlobalParamUSA() {
     }
 }
 
-/* After the base update, when m_flags has ELEMENT_ACTIVE set and ELEMENT_FLAG_4 clear, m_manager is
- * an EffectManagerUSA and the parameter record is of type 4, passes a copy of m_target4 to
- * fn_80028984. While m_progress is below 0.9999 the copy is blended first: field_0x0 is set when
- * either record's is, and field_0x4 and each of the red, blue and green bytes that differs from
- * m_initial4's becomes target * m_progress + initial * (1 - m_progress). field_0x1 and alpha are
- * passed on unchanged. */
+/* After the base update, when the effect is active and not paused, m_manager is an EffectManagerUSA
+ * and the parameter record is of type 4, passes a copy of m_target4 to fn_80028984. While
+ * m_progress is below 0.9999 the copy is blended first: field_0x0 is set when either record's is,
+ * and field_0x4 and each of the red, blue and green bytes that differs from m_initial4's becomes
+ * target * m_progress + initial * (1 - m_progress). field_0x1 and alpha are passed on unchanged. */
 void EffectGlobalParamUSA::Update(float dt) {
     ::Effect::RW3::EffectGlobalParamRW3::Update(dt);
     if ((m_flags & ::Effect::System::ELEMENT_ACTIVE) == 0) {
         return;
     }
-    if ((m_flags & ::Effect::System::ELEMENT_FLAG_4) != 0) {
+    if ((m_flags & ::Effect::System::ELEMENT_PAUSED) != 0) {
         return;
     }
     EffectManagerUSA *manager = dynamic_cast<EffectManagerUSA *>(m_manager);
