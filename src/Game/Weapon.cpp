@@ -221,12 +221,12 @@ bool CanPickUpInVehicle(Kind::Id kind) {
     return s_weaponTable[kind].canPickUpInVehicle;
 }
 
-int InitializeTable() {
-    return fn_800690D8();
+void InitializeTable() {
+    GetVariableGroup();
 }
 
 void FinalizeTable() {
-    fn_800690E0();
+    DeleteVariableGroup();
     for (u32 i = 0; i < sizeof(s_weaponTable) / sizeof(s_weaponTable[0]); i++) {
         s_weaponTable[i].available = false;
     }
