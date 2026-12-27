@@ -51,7 +51,7 @@
 #include "Game/EnemyManager.h"
 #include "Game/ScoreData.h"
 #include "Game/LandManager.h"
-#include "Game/fn_8040D608.h"
+#include "Game/KeyboardManager.h"
 #include "Game/fn_80411714_resource_groups.h"
 /* Matching workaround: nothing in this file uses the next header. The file's .sbss has the first
  * copy of its class's instance pointer (USA (GUPE8P) 0x805EF338), behind that of Vibration::Manager
@@ -339,7 +339,7 @@ bool StageManager::UpdateStage() {
  * UpdateStage) and of the object that it creates (0x80580290), but nothing in the file calls the
  * accessor: its callers are in later files. The PS2 release has neither the function nor the
  * accessor there. Revisit if a build that keeps the function turns up. */
-Fn8040D608Object *UnkDeadStripped_80177D1C() {
+Sonicteam::System::Peripheral::KeyboardEntry *UnkDeadStripped_80177D1C() {
     return fn_80177D1C()->GetEntry(0);
 }
 

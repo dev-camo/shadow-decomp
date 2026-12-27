@@ -8649,7 +8649,7 @@ Game/ColorARGB.cpp:
 	.ctors      start:0x804AA698 end:0x804AA69C
 	.sbss       start:0x805F1970 end:0x805F1998
 
-Game/fn_8040D3F0.cpp:
+Game/KeyboardManager.cpp:
 	extab       start:0x800058C0 end:0x80005928
 	extabindex  start:0x80007838 end:0x80007874
 	.text       start:0x8040DA30 end:0x8040DC80

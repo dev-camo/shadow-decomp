@@ -8,9 +8,9 @@
 #include "Game/AngleConversion.h"
 #include "Game/CameraModeUser.h"
 #include "Game/Singleton.h"
-/* Matching workaround: the headers DefaultDebugListener.h, fn_8040D608.h and fn_8040D640.h, in this
- * order, for the start of the file's .sbss (USA 0x805EDF80-0x805EDF8C). It begins with the static
- * pointers of the inline accessors fn_80049108, fn_80177D1C and fn_8034A1D4, in this order,
+/* Matching workaround: the headers DefaultDebugListener.h, KeyboardManager.h and fn_8040D640.h, in
+ * this order, for the start of the file's .sbss (USA 0x805EDF80-0x805EDF8C). It begins with the
+ * static pointers of the inline accessors fn_80049108, fn_80177D1C and fn_8034A1D4, in this order,
  * followed by the pointer of fn_80009208 (defined below) and the guard of the instance that it
  * constructs; the guards of the other three are in the files of their copies (0x805EE174,
  * 0x805EF331 and 0x805F0DA8). The compiler emits the function-local statics of an inline function
@@ -27,7 +27,7 @@
  * how the original declares that pointer is not established. Revisit when the original headers or
  * names are found. */
 #include "Game/DefaultDebugListener.h"
-#include "Game/fn_8040D608.h"
+#include "Game/KeyboardManager.h"
 #include "Game/fn_8040D640.h"
 #include "Game/fn_8040D8DC.h"
 #include "Game/Geometry.h"
