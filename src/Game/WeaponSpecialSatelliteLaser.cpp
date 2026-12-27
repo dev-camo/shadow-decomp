@@ -16,14 +16,11 @@
 
 namespace WeaponSpecialSatelliteLaser {
 
-const int kSatelliteLaser01Kind = 0x3B;
-const int kSatelliteLaser02Kind = 0x3C;
-
 ColorARGB s_lockonColor(0xAF, 0x00, 0xFF, 0x32);
 
 class SatelliteLaser : public Weapon::WeaponLockonBase {
   public:
-    SatelliteLaser(const boost::weak_ptr<CharInfo> &owner, int maxTargets, int kind);
+    SatelliteLaser(const boost::weak_ptr<CharInfo> &owner, int maxTargets, Weapon::Kind::Id kind);
     virtual ~SatelliteLaser();
     virtual void fn_8005CFF0(const Vector3 *position, const UnkRotation3 *rotation);
     virtual void Update(float dt);
@@ -65,7 +62,7 @@ const char *SatelliteLaser::s_name01 = "SatelliteLaser01";
 const char *SatelliteLaser::s_name02 = "SatelliteLaser02";
 
 inline SatelliteLaser::SatelliteLaser(const boost::weak_ptr<CharInfo> &owner, int maxTargets,
-                                      int kind)
+                                      Weapon::Kind::Id kind)
     : Weapon::WeaponLockonBase(owner, maxTargets, kind) {
     field_0x1C = new WeaponModel(owner, &s_weaponModel);
     SetDebugColor(s_lockonColor);
@@ -107,19 +104,19 @@ void SatelliteLaser::OnLockon() {
 void Initialize() {
     RequestResourceByIndex(0x4D, REQUEST_FILE);
     RequestResourceByIndex(0x4E, REQUEST_FILE);
-    fn_80051CC8(kSatelliteLaser01Kind);
-    fn_80051CC8(kSatelliteLaser02Kind);
-    fn_8005B760(kSatelliteLaser01Kind);
-    fn_8005B760(kSatelliteLaser02Kind);
+    fn_80051CC8(Weapon::Kind::SatelliteLaser01);
+    fn_80051CC8(Weapon::Kind::SatelliteLaser02);
+    fn_8005B760(Weapon::Kind::SatelliteLaser01);
+    fn_8005B760(Weapon::Kind::SatelliteLaser02);
 }
 
 void Finalize() {
-    fn_80051C80(kSatelliteLaser01Kind);
-    fn_80051C80(kSatelliteLaser02Kind);
+    fn_80051C80(Weapon::Kind::SatelliteLaser01);
+    fn_80051C80(Weapon::Kind::SatelliteLaser02);
 }
 
 Weapon::WeaponBase *SatelliteLaser::Create01(const boost::weak_ptr<CharInfo> &owner) {
-    return new SatelliteLaser(owner, 1, kSatelliteLaser01Kind);
+    return new SatelliteLaser(owner, 1, Weapon::Kind::SatelliteLaser01);
 }
 
 Weapon::Item *SatelliteLaser::CreateItem01() {
@@ -127,7 +124,7 @@ Weapon::Item *SatelliteLaser::CreateItem01() {
 }
 
 Weapon::WeaponBase *SatelliteLaser::Create02(const boost::weak_ptr<CharInfo> &owner) {
-    return new SatelliteLaser(owner, 2, kSatelliteLaser02Kind);
+    return new SatelliteLaser(owner, 2, Weapon::Kind::SatelliteLaser02);
 }
 
 Weapon::Item *SatelliteLaser::CreateItem02() {

@@ -76,7 +76,8 @@ const UnkEnemyParaData_8017B8E4 s_motionSequences = {s_motionGroups, 10};
 
 /* The weapon kind of each weapon type (BLACK_SWORD, DARK_HAMMER, BIG_BARREL), passed to
  * EnemyWeapon's constructor. */
-static const int s_weaponKinds[3] = {0x1F, 0x20, 0x10};
+static const Weapon::Kind::Id s_weaponKinds[3] = {
+    Weapon::Kind::BlackSword, Weapon::Kind::DarkHammer, Weapon::Kind::BigBarrel};
 
 /* The display model's single part. */
 static const Unk801A35ACEntry s_modelParts[1] = {

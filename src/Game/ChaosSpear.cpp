@@ -19,7 +19,8 @@ static const float kMaxCharge = 3.0f;
 namespace Weapon {
 namespace ChaosSpear {
 
-ChaosSpear::ChaosSpear(const boost::weak_ptr<CharInfo> &owner) : WeaponGunBase(owner, 0x47) {
+ChaosSpear::ChaosSpear(const boost::weak_ptr<CharInfo> &owner)
+    : WeaponGunBase(owner, Kind::ChaosSpear) {
     m_charge = 0.0f;
     m_chargeSound = false;
     m_charging = false;

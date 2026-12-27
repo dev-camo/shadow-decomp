@@ -1,10 +1,9 @@
 /* HealCannon (class name from RTTI, with Weapon::WeaponCannonBase as its only direct base): the
- * cannon of the two weapon kinds 0x41 and 0x42, "HealCannon01" and "HealCannon02". The file name
- * and the class's unnamed namespace come from the RTTI name
- * "@unnamed@WeaponSpecialHealCannon_cpp@::HealCannon". The names of the static methods and of
- * the static members are inferred from the code. Definitions are in reverse address order
- * (deferred inlining emits functions last-defined first), except fn_8005C0DC, whose in-class
- * definition is emitted before all of them. */
+ * cannon of the two weapon kinds HealCannon01 and HealCannon02. The file name and the class's
+ * unnamed namespace come from the RTTI name "@unnamed@WeaponSpecialHealCannon_cpp@::HealCannon".
+ * The names of the static methods and of the static members are inferred from the code. Definitions
+ * are in reverse address order (deferred inlining emits functions last-defined first), except
+ * fn_8005C0DC, whose in-class definition is emitted before all of them. */
 #include "Game/MetersToUnits.h"
 #include "Game/AudioManager.h"
 #include "Game/WeaponModel.h"
@@ -18,13 +17,9 @@
 
 namespace {
 
-/* The two weapon kinds of the heal cannon, passed to WeaponCannonBase and fn_8005B760. */
-const int kHealCannon01Kind = 0x41;
-const int kHealCannon02Kind = 0x42;
-
 class HealCannon : public Weapon::WeaponCannonBase {
   public:
-    HealCannon(const boost::weak_ptr<CharInfo> &owner, int kind);
+    HealCannon(const boost::weak_ptr<CharInfo> &owner, Weapon::Kind::Id kind);
     /* Defined out of class although it is empty: the original's destructor is the last function
      * before the start-up function, and an implicit or in-class one is emitted before
      * fn_8005C0DC instead. */
@@ -77,7 +72,7 @@ const char *HealCannon::s_name02 = "HealCannon02";
 /* inline: the original has no out-of-line constructor; Create01 and Create02 expand it. That the
  * weapon kind is a constructor parameter is inferred from the two factories, which differ only in
  * the kind they pass to WeaponCannonBase. */
-inline HealCannon::HealCannon(const boost::weak_ptr<CharInfo> &owner, int kind)
+inline HealCannon::HealCannon(const boost::weak_ptr<CharInfo> &owner, Weapon::Kind::Id kind)
     : Weapon::WeaponCannonBase(owner, kind, &s_weaponModel) {}
 
 HealCannon::~HealCannon() {}
@@ -102,8 +97,8 @@ void Initialize() {
     RequestResourceByIndex(0x48, REQUEST_FILE);
     RequestResourceByIndex(0x49, REQUEST_FILE);
     RequestResourceByIndex(0x4A, REQUEST_FILE);
-    fn_8005B760(kHealCannon01Kind);
-    fn_8005B760(kHealCannon02Kind);
+    fn_8005B760(Weapon::Kind::HealCannon01);
+    fn_8005B760(Weapon::Kind::HealCannon02);
 }
 
 /* Does nothing. WeaponSpecial::Finalize calls it after four other functions. */
@@ -114,7 +109,7 @@ void Finalize() {}
 namespace {
 
 Weapon::WeaponBase *HealCannon::Create01(const boost::weak_ptr<CharInfo> &owner) {
-    return new HealCannon(owner, kHealCannon01Kind);
+    return new HealCannon(owner, Weapon::Kind::HealCannon01);
 }
 
 Weapon::Item *HealCannon::CreateItem01() {
@@ -122,7 +117,7 @@ Weapon::Item *HealCannon::CreateItem01() {
 }
 
 Weapon::WeaponBase *HealCannon::Create02(const boost::weak_ptr<CharInfo> &owner) {
-    return new HealCannon(owner, kHealCannon02Kind);
+    return new HealCannon(owner, Weapon::Kind::HealCannon02);
 }
 
 Weapon::Item *HealCannon::CreateItem02() {
@@ -132,9 +127,8 @@ Weapon::Item *HealCannon::CreateItem02() {
 } // namespace
 
 /* The descriptions of the two weapon kinds (layout in WeaponItem.h). The first words of the records
- * of weapon kinds 0x41 and 0x42 in the weapon table at 0x8051DF38 (the words at 0x8051E348 and
- * 0x8051E358, USA (GUPE8P)) point to them. They differ in the name, the two creators and
- * field_0x18. */
+ * of the two kinds in the weapon table at 0x8051DF38 (the words at 0x8051E348 and 0x8051E358, USA
+ * (GUPE8P)) point to them. They differ in the name, the two creators and field_0x18. */
 UnkWeaponDescription_8005B9D4 g_healCannon01Description = {
     HealCannon::s_name01,
     HealCannon::Create01,

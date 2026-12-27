@@ -126,10 +126,10 @@ CHECK_SIZEOF(WalkerCannonModel::Impl::BarrelState, 0x4C);
 CHECK_SIZEOF(WalkerCannonModel::Impl::TurretAim, 0x20);
 CHECK_SIZEOF(WalkerCannonModel::Impl, 0x1C4);
 
-/* The direction from the turret bone's matrix to the nearest target that is in front of it, not
- * too far above or below and within weapon 4's range (and within the target's own radius, when
- * that is not negative); without one, the bone's forward direction with its height removed (name
- * inferred). */
+/* The direction from the turret bone's matrix to the nearest target that is in front of it, not too
+ * far above or below and within the range of Weapon::Kind::AntiAircraftRifle (and within the
+ * target's own radius, when that is not negative); without one, the bone's forward direction with
+ * its height removed (name inferred). */
 static Vector3 FindAimDirection(Matrix34 *matrix) {
     Vector3 position;
     Vector3 forward;
@@ -158,7 +158,7 @@ static Vector3 FindAimDirection(Matrix34 *matrix) {
         Vector3 point = target->fn_801E73EC(&position);
         float distanceSq = DistanceSquared(point, position);
         if (radius < 0.0f || distanceSq < radius * radius) {
-            float range = fn_80051AC8(4);
+            float range = fn_80051AC8(Weapon::Kind::AntiAircraftRifle);
             if (distanceSq < range * range) {
                 return (point - position).Normalized();
             }
@@ -297,10 +297,10 @@ void WalkerCannonModel::Impl::Update(float dt) {
         {
             UnkParams_80051D10 params(m_vehicle->fn_801B66EC(), 0, m_barrels[m_barrel].m_position,
                                       m_barrels[m_barrel].m_direction);
-            fn_80051C34(4, params);
+            fn_80051C34(Weapon::Kind::AntiAircraftRifle, params);
             Matrix34 matrix = m_barrels[m_barrel].m_matrix;
             matrix.RotateY(DegreesToRadians(180.0f));
-            fn_8005B84C(4, matrix);
+            fn_8005B84C(Weapon::Kind::AntiAircraftRifle, matrix);
             m_barrels[m_barrel].m_recoil->m_active = 1;
         }
         if (!m_vehicle->fn_801B67C4().expired()) {

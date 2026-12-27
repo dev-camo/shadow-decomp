@@ -1,5 +1,5 @@
 /* Weapon::SubMachineGun (class name from RTTI, with Weapon::WeaponGunBase as its only direct base):
- * a gun weapon of kind 2. File name inferred from the class. The names of the static and
+ * a gun (Kind::SubMachineGun). File name inferred from the class. The names of the static and
  * non-virtual methods are inferred from the code. Definitions are in reverse address order
  * (deferred inlining emits functions last-defined first). */
 #include <cstdio>
@@ -17,10 +17,6 @@
 #include "layout_check.h"
 
 namespace Weapon {
-
-/* The weapon kind and bullet kind of the SubMachineGun. */
-static const int kSubMachineGunKind = 2;
-static const int kSubMachineGunBulletKind = 2;
 
 class SubMachineGun : public WeaponGunBase {
   public:
@@ -77,20 +73,20 @@ static const UnkWeaponModelDesc_8006465C s_itemModel = {s_itemParts, 1, s_itemNu
 
 /* inline: the original has no out-of-line constructor; Create expands it. */
 inline SubMachineGun::SubMachineGun(const boost::weak_ptr<CharInfo> &owner)
-    : WeaponGunBase(owner, kSubMachineGunKind) {
+    : WeaponGunBase(owner, Kind::SubMachineGun) {
     field_0x1C = new WeaponModel(owner, &s_weaponModel);
 }
 
 void SubMachineGun::Initialize() {
     printf("%s::Initialize\n", s_name);
     RequestResourceByIndex(0x3A, REQUEST_FILE);
-    fn_80051CC8(kSubMachineGunBulletKind);
-    fn_8005B760(kSubMachineGunKind);
+    fn_80051CC8(Kind::SubMachineGun);
+    fn_8005B760(Kind::SubMachineGun);
 }
 
 void SubMachineGun::Finalize() {
     printf("%s::Finalize\n", s_name);
-    fn_80051C80(kSubMachineGunBulletKind);
+    fn_80051C80(Kind::SubMachineGun);
 }
 
 SubMachineGun::~SubMachineGun() {
@@ -108,15 +104,14 @@ void SubMachineGun::Update(float dt) {
 }
 
 float SubMachineGun::Shoot(const Vector3 &arg) {
-    fn_80051C34(kSubMachineGunBulletKind, fn_80069424(this, field_0x1C->GetFrameMatrix(0), arg));
+    fn_80051C34(Kind::SubMachineGun, fn_80069424(this, field_0x1C->GetFrameMatrix(0), arg));
     PlayShotEffects();
     fn_8005EB94(1);
     return 1.0f / 12.0f;
 }
 
 float SubMachineGun::ShootAt(const Vector3 &arg, const Vector3 &target) {
-    fn_80051C34(kSubMachineGunBulletKind,
-                fn_80069298(this, field_0x1C->GetFrameMatrix(0), arg, target));
+    fn_80051C34(Kind::SubMachineGun, fn_80069298(this, field_0x1C->GetFrameMatrix(0), arg, target));
     PlayShotEffects();
     fn_8005EB94(1);
     return 1.0f / 12.0f;

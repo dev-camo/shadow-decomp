@@ -8,6 +8,7 @@
 #include "Game/GadgetPickup.h"
 #include "Game/PickupCharInfo.h"
 #include "Game/UnkBitFlags_80014E04.h"
+#include "Game/WeaponKind.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
@@ -22,14 +23,14 @@ namespace Container {
 /* The WEAPON_CONTAINER gadget's parameters, in the order of its parameter table ("kind",
  * "weapon"; member names from the table). */
 struct ContainerWeaponParams {
-    ContainerWeaponParams() : kind(0), weapon(0) {}
+    ContainerWeaponParams() : kind(0), weapon(Weapon::Kind::None) {}
 
     /* The model's index, used where ContainerNormal uses its "model" parameter; the table entry's
      * field_0x10, an integer limit by inference (see Game/GadgetTypeInfo.h), is 2. */
     /* 0x0 */ s32 kind;
     /* A weapon kind, which the table's label callback names with fn_8005BEEC when fn_8005BF14
      * accepts it; the table entry's field_0x10 is 0x47. */
-    /* 0x4 */ s32 weapon;
+    /* 0x4 */ Weapon::Kind::Id weapon;
 };
 CHECK_SIZEOF(ContainerWeaponParams, 0x8);
 

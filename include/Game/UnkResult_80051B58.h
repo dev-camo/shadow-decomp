@@ -3,6 +3,7 @@
 
 #include "Game/CharaColliAttack.h"
 #include "Game/CullingGroup.h"
+#include "Game/WeaponKind.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
@@ -78,10 +79,10 @@ UnkResult_80051B58 fn_8005B2F0(int group, const Vector3 *start, const Vector3 *e
  * (USA (GUPE8P) 0x8005B490; behaviour from its body). */
 UnkResult_80051B58 fn_8005B490(const UnkParams_80051D10 &params, int group);
 /* Returns the result of the function at 0xC of the record that fn_80051C34 uses for kind, called
- * with params and arg2, when the pointer and that function are set, and otherwise a result built
- * by the constructor at 0x80051B58 with 0 (behaviour from its body). The GunLift vehicle passes
- * 0x1C and 5.0f. */
-UnkResult_80051B58 fn_80051AF0(int kind, const UnkParams_80051D10 &params, float arg2);
+ * with params and arg2, when the pointer and that function are set, and otherwise a result built by
+ * the constructor at 0x80051B58 with 0 (behaviour from its body). The GunLift vehicle passes
+ * Weapon::Kind::GunBattery and 5.0f. */
+UnkResult_80051B58 fn_80051AF0(Weapon::Kind::Id kind, const UnkParams_80051D10 &params, float arg2);
 }
 
 /* Requests a hit effect for a result whose field_0x34 and field_0x35 are set and whose field_0x2C

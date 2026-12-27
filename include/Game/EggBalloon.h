@@ -126,12 +126,12 @@ class SetEggBalloon : public PathObject {
      * played at the character info's position; otherwise the result is ATTACK_RESULT_DESTROYED.
      * Every other attack is blocked. */
     void OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
-    /* For the shot frames 3-5 (FLAG_FIRE_3TO5) or else 0-2 (FLAG_FIRE_0TO2), passes the position
-     * of each frame whose pointer is not null and (0, 0, 1) transformed by the frame's matrix
-     * (RwV3dTransformVector) to fn_80051C34 (0x11) in an UnkParams_80051D10 with the character info
-     * as owner. It then returns 1 when m_shotInterval is 0 or less (<= 0) and m_shotInterval
-     * otherwise, so a NaN interval is returned unchanged. Without either flag it passes nothing and
-     * returns 1. */
+    /* For the shot frames 3-5 (FLAG_FIRE_3TO5) or else 0-2 (FLAG_FIRE_0TO2), passes the position of
+     * each frame whose pointer is not null and (0, 0, 1) transformed by the frame's matrix
+     * (RwV3dTransformVector) to fn_80051C34 (Weapon::Kind::EggBazooka) in an UnkParams_80051D10
+     * with the character info as owner. It then returns 1 when m_shotInterval is 0 or less (<= 0)
+     * and m_shotInterval otherwise, so a NaN interval is returned unchanged. Without either flag it
+     * passes nothing and returns 1. */
     float FireShots();
     /* When m_dropFrames[0] is not null, passes its position, the velocity (0, -1, 0), the fuse
      * time 5 and a clear flag to SpawnThrowBomb (kind 0, task root 11). Returns 2 when

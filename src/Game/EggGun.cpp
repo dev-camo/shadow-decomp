@@ -1,5 +1,5 @@
-/* Weapon::EggGun (class name from RTTI, with Weapon::WeaponGunBase as its only direct base): a
- * gun weapon of kind 7. File name inferred from the class. The names of the static and non-virtual
+/* Weapon::EggGun (class name from RTTI, with Weapon::WeaponGunBase as its only direct base): a gun
+ * (Kind::EggGun). File name inferred from the class. The names of the static and non-virtual
  * methods are inferred from the code. Definitions are in reverse address order (deferred inlining
  * emits functions last-defined first). */
 #include <cstdio>
@@ -17,10 +17,6 @@
 #include "layout_check.h"
 
 namespace Weapon {
-
-/* The weapon kind and bullet kind of the EggGun. */
-static const int kEggGunKind = 7;
-static const int kEggGunBulletKind = 7;
 
 class EggGun : public WeaponGunBase {
   public:
@@ -71,7 +67,7 @@ static const int s_itemNumbers[2] = {0x2328, 0x801};
 static const UnkWeaponModelDesc_8006465C s_itemModel = {s_itemParts, 2, s_itemNumbers, 2};
 
 /* inline: the original has no out-of-line constructor; Create expands it. */
-inline EggGun::EggGun(const boost::weak_ptr<CharInfo> &owner) : WeaponGunBase(owner, kEggGunKind) {
+inline EggGun::EggGun(const boost::weak_ptr<CharInfo> &owner) : WeaponGunBase(owner, Kind::EggGun) {
     field_0x1C = new WeaponModel(owner, &s_weaponModel);
 }
 
@@ -90,14 +86,14 @@ void EggGun::Update(float dt) {
 }
 
 float EggGun::Shoot(const Vector3 &arg) {
-    fn_80051C34(kEggGunBulletKind, fn_80069424(this, field_0x1C->GetFrameMatrix(0), arg));
+    fn_80051C34(Kind::EggGun, fn_80069424(this, field_0x1C->GetFrameMatrix(0), arg));
     PlayShotEffects();
     fn_8005EB94(1);
     return -1.0f;
 }
 
 float EggGun::ShootAt(const Vector3 &arg, const Vector3 &target) {
-    fn_80051C34(kEggGunBulletKind, fn_80069298(this, field_0x1C->GetFrameMatrix(0), arg, target));
+    fn_80051C34(Kind::EggGun, fn_80069298(this, field_0x1C->GetFrameMatrix(0), arg, target));
     PlayShotEffects();
     fn_8005EB94(1);
     return -1.0f;
@@ -126,13 +122,13 @@ void EggGun::Initialize() {
     printf("%s::Initialize\n", s_name);
     RequestResourceByIndex(0x32, REQUEST_FILE);
     RequestResourceByIndex(0x33, REQUEST_FILE);
-    fn_80051CC8(kEggGunBulletKind);
-    fn_8005B760(kEggGunKind);
+    fn_80051CC8(Kind::EggGun);
+    fn_8005B760(Kind::EggGun);
 }
 
 void EggGun::Finalize() {
     printf("%s::Finalize\n", s_name);
-    fn_80051C80(kEggGunBulletKind);
+    fn_80051C80(Kind::EggGun);
 }
 
 } // namespace Weapon

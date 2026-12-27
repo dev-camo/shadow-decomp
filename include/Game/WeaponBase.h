@@ -31,7 +31,7 @@ class WeaponBase {
   public:
     /* Default-constructs field_0x4 and copies the owner, the kind and the type; field_0x1C and the
      * three floats at 0x2C are cleared and m_position is left unset (behaviour inferred). */
-    WeaponBase(const boost::weak_ptr<CharInfo> &owner, int kind, int type);
+    WeaponBase(const boost::weak_ptr<CharInfo> &owner, Kind::Id kind, int type);
     virtual ~WeaponBase();
     /* Copies position into m_position and rotation into 0x2C to 0x34 (behaviour inferred). Both
      * position and rotation must be non-null (both are dereferenced unconditionally). The rotation
@@ -73,7 +73,7 @@ class WeaponBase {
 
     /* The weapon kind (name inferred). The out-of-line copy the linker kept is at USA (GUPE8P)
      * 0x8023B548, behind ShadowWeapon::Update, which calls it. */
-    WeaponKind GetKind() const {
+    Kind::Id GetKind() const {
         return m_kind;
     }
 
@@ -98,7 +98,7 @@ class WeaponBase {
     /* 0x0C */ boost::weak_ptr<CharInfo> m_owner; /* name inferred */
     /* The index in the weapon table (Game/WeaponItem.h) and the class of the weapon. The North
      * American Xbox release prints them as "Kind[%d]" and "type[%d]" (0xA1960, 0xA01C0). */
-    /* 0x14 */ WeaponKind m_kind;
+    /* 0x14 */ Kind::Id m_kind;
     /* 0x18 */ int m_type;              /* a Weapon::Type */
     /* 0x1C */ WeaponModel *field_0x1C; /* cleared by the constructor */
     /* 0x20 */ Vector3 m_position;      /* the weapon's sounds play here (name inferred) */

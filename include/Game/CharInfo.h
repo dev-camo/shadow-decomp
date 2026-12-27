@@ -3,6 +3,7 @@
 
 #include "Game/FrameTime.h"
 #include "Game/RotateOrder.h"
+#include "Game/WeaponKind.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/PlayerManage.h"
 #include "boost/weak_ptr.hpp"
@@ -208,8 +209,8 @@ class CharInfo {
     /* 0x24 */ Vector3 m_acceleration;
     /* The order in which m_rotation turns the object about the axes. */
     /* 0x30 */ RotateOrder m_rotateOrder;
-    /* The kind of a weapon that lies on the ground (Game/SetWeapon.h), otherwise 0. */
-    /* 0x34 */ int m_weaponKind;
+    /* The kind of a weapon that lies on the ground (Game/SetWeapon.h), otherwise None. */
+    /* 0x34 */ Weapon::Kind::Id m_weaponKind;
 
     /* The category starts as CATEGORY_NONE; the derived classes and the factories set it. */
     CharInfo(Id id);

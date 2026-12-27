@@ -1,9 +1,9 @@
 /* Weapon::BlackSword (class name from RTTI, with Weapon::WeaponStickBase as its only direct base):
- * a weapon stick of kind 0x1F that strikes along the line between the positions of its model's
- * frames 0 and 1 and keeps a 7-point Test::EffLocusMultiVtx trail on the blade. File name inferred
- * from the class. Member names and the names of the static and non-virtual methods are inferred
- * from the code. Definitions are in reverse address order (deferred inlining emits functions
- * last-defined first). */
+ * a weapon stick (Kind::BlackSword) that strikes along the line between the positions of its
+ * model's frames 0 and 1 and keeps a 7-point Test::EffLocusMultiVtx trail on the blade. File name
+ * inferred from the class. Member names and the names of the static and non-virtual methods are
+ * inferred from the code. Definitions are in reverse address order (deferred inlining emits
+ * functions last-defined first). */
 #include <cstdio>
 #include "Game/ColorARGB.h"
 #include "Game/EffLocusMultiVtx.h"
@@ -19,9 +19,6 @@
 #include "layout_check.h"
 
 namespace Weapon {
-
-/* The weapon kind of the BlackSword (passed to WeaponStickBase as its kind). */
-static const int kBlackSwordKind = 0x1F;
 
 class BlackSword : public WeaponStickBase {
   public:
@@ -105,7 +102,7 @@ void BlackSword::Initialize() {
     RequestResourceByIndex(0x1A, REQUEST_FILE);
     RequestResourceByIndex(0x2, REQUEST_FILE);
     RequestResourceByIndex(0x1B, REQUEST_FILE);
-    fn_8005B760(kBlackSwordKind);
+    fn_8005B760(Kind::BlackSword);
 }
 
 void BlackSword::Finalize() {
@@ -113,7 +110,7 @@ void BlackSword::Finalize() {
 }
 
 BlackSword::BlackSword(const boost::weak_ptr<CharInfo> &owner)
-    : WeaponStickBase(owner, kBlackSwordKind, 4.0f) {
+    : WeaponStickBase(owner, Kind::BlackSword, 4.0f) {
     field_0x1C = new WeaponModel(owner, &s_weaponModel);
     field_0x3C = false;
     m_trail = 0;

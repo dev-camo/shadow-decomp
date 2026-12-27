@@ -8,8 +8,8 @@
 
 namespace Weapon {
 
-WeaponBase::WeaponBase(const boost::weak_ptr<CharInfo> &owner, int kind, int type)
-    : m_owner(owner), m_kind(static_cast<WeaponKind>(kind)), m_type(type), field_0x1C(0) {
+WeaponBase::WeaponBase(const boost::weak_ptr<CharInfo> &owner, Kind::Id kind, int type)
+    : m_owner(owner), m_kind(kind), m_type(type), field_0x1C(0) {
     field_0x2C = 0.0f;
     field_0x30 = 0.0f;
     field_0x34 = 0.0f;

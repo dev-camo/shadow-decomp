@@ -52,10 +52,10 @@ class ShadowWeapon : public WeaponBase {
     ShadowWeapon(Task *parent, const boost::shared_ptr<PlayerBase> &owner);
     virtual ~ShadowWeapon();
     virtual void Update(float dt);
-    virtual void UnkSlot2(int arg0, int arg1);
+    virtual void UnkSlot2(Weapon::Kind::Id kind, int ammo);
     virtual void fn_800ADDD8(const boost::shared_ptr<Weapon::WeaponBase> &arg0, int arg1);
     virtual boost::shared_ptr<Weapon::WeaponBase> fn_800813B8();
-    virtual Weapon::WeaponKind UnkSlot5();
+    virtual Weapon::Kind::Id UnkSlot5();
     virtual int UnkSlot6();
     virtual float UnkSlot7();
     virtual void UnkSlot8();
@@ -76,7 +76,7 @@ class ShadowWeapon : public WeaponBase {
     /* Non-virtual helpers (names inferred). */
     void OnIKEvent(IKEventArgs &args);
     void ReleaseWeapon();
-    void CreateWeapon(int kind, int ammo);
+    void CreateWeapon(Weapon::Kind::Id kind, int ammo);
     void SetWeapon(const boost::shared_ptr<Weapon::WeaponBase> &weapon, int ammo);
     void UpdateWeaponTransform();
     bool HasAmmo();

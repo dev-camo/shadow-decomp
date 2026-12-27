@@ -74,11 +74,11 @@ void Sound::PlayMotionSound(int index, int idOffset) {
         if (stick) {
             stick->PlaySound(idOffset);
             switch (stick->GetKind()) {
-            case 0x20:
+            case Weapon::Kind::DarkHammer:
                 fn_8034DF48(11, m_player->GetUserID());
                 break;
-            case 0x39:
-            case 0x3A:
+            case Weapon::Kind::Katana01:
+            case Weapon::Kind::Katana02:
                 fn_8034DF48(0, m_player->GetUserID());
                 break;
             }

@@ -17,7 +17,7 @@ namespace AirBolt {
 static ColorARGB s_lockonColor(0, 0, 0, 0);
 
 AirBolt::AirBolt(const boost::weak_ptr<CharInfo> &owner, Matrix34 *matrices)
-    : WeaponLockonBase(owner, 6, 0x44), m_muzzleMatrices(matrices) {
+    : WeaponLockonBase(owner, 6, Kind::AirBolt), m_muzzleMatrices(matrices) {
     SetDebugColor(s_lockonColor);
 }
 

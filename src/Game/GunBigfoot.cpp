@@ -85,7 +85,8 @@ const UnkEnemyParaData_8017B8E4 s_motionSequences = {s_motionGroups, 12};
 
 /* The weapon kind of each weapon type (VULCAN, MISSILE), passed to fn_80051C34 and
  * SpawnScatteringWeapon. */
-static const int s_weaponKinds[2] = {5, 0x14};
+static const Weapon::Kind::Id s_weaponKinds[2] = {Weapon::Kind::Vulcan,
+                                                  Weapon::Kind::RocketLauncher8};
 
 /* The display model's parts for each weapon type: the body and the gun on the frame 0xC81. */
 static const Unk801A35ACEntry s_modelParts[2][2] = {

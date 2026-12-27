@@ -8,6 +8,7 @@
 #include "Game/PlayerMotion.h"
 #include "Game/PlayerPath.h"
 #include "Game/RotateOrder.h"
+#include "Game/WeaponKind.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/weak_ptr.hpp"
 #include <dolphin/types.h>
@@ -352,11 +353,11 @@ CHECK_SIZEOF(TouchHangCommand, 0x28);
  * destructor and the vtable are elsewhere. */
 class AddWeaponCommand : public PlayerCommand {
   public:
-    AddWeaponCommand(int weaponKind, int arg1, int priority)
+    AddWeaponCommand(Weapon::Kind::Id weaponKind, int arg1, int priority)
         : PlayerCommand(0x11A, priority), m_weaponKind(weaponKind), field_0x18(arg1) {}
     virtual void fn_801D9CFC(boost::weak_ptr<CharInfo> receiver); /* 0x8009B70C */
 
-    /* 0x14 */ int m_weaponKind;
+    /* 0x14 */ Weapon::Kind::Id m_weaponKind;
     /* 0x18 */ int field_0x18;
 };
 CHECK_SIZEOF(AddWeaponCommand, 0x1C);

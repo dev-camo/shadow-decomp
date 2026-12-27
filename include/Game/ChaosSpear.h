@@ -20,7 +20,6 @@ namespace ChaosSpear {
  * names and the names of the non-virtual methods are inferred from the code. */
 class ChaosSpear : public WeaponGunBase {
   public:
-    /* Weapon kind 0x47. */
     ChaosSpear(const boost::weak_ptr<CharInfo> &owner);
     virtual ~ChaosSpear();
     /* Updates the base, grows the charge while charging and, when the owner locks, updates

@@ -5,7 +5,7 @@
 
 namespace Weapon {
 
-WeaponGunBase::WeaponGunBase(const boost::weak_ptr<CharInfo> &owner, int kind)
+WeaponGunBase::WeaponGunBase(const boost::weak_ptr<CharInfo> &owner, Kind::Id kind)
     : WeaponBase(owner, kind, Type::Gun), field_0x38(0) {}
 
 WeaponGunBase::~WeaponGunBase() {}

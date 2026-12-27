@@ -363,7 +363,7 @@ void GunLift::Update(float dt) {
         direction = m_gunMatrix.TransformDirection(direction);
 
         UnkParams_80051D10 params(fn_801B66EC(), 0, muzzle, direction, m_liftInfo->m_velocity);
-        UnkResult_80051B58 result = fn_80051AF0(0x1C, params, 5.0f);
+        UnkResult_80051B58 result = fn_80051AF0(Weapon::Kind::GunBattery, params, 5.0f);
 
         if (result.field_0x34 != 0) {
             boost::shared_ptr<EffectElement> effect = m_effect.lock();
@@ -387,7 +387,7 @@ void GunLift::Update(float dt) {
             m_shotTimer -= dt;
 
             if (m_shotTimer < 0.0f) {
-                fn_80051C34(0x1C, params);
+                fn_80051C34(Weapon::Kind::GunBattery, params);
                 m_gunParticleCtrl->Play(503);
                 AudioManager::Instance()->Play(0x200B, &muzzle, 0, SE_OPTION_POSITION);
                 m_shotTimer = 0.0625f;

@@ -112,14 +112,14 @@ void ControlCannon::Update(float dt) {
     }
 }
 
-/* Creates the aiming effect (0x17B for weapon kinds 15 and 16, 0x177 otherwise) without an owner
- * and hides it. */
+/* Creates the aiming effect (0x17B for the black and the big barrel, 0x177 otherwise) without an
+ * owner and hides it. */
 void ControlCannon::CreateAimEffect() {
     if (m_aimEffect.expired()) {
         int id;
         switch (m_weapon->GetKind()) {
-        case 15:
-        case 16:
+        case Weapon::Kind::BlackBarrel:
+        case Weapon::Kind::BigBarrel:
             id = 0x17B;
             break;
         default:

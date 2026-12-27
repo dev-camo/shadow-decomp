@@ -7,6 +7,7 @@
 #include "Game/Task.h"
 #include "Game/UnkBitFlags_80014E04.h"
 #include "Game/WeaponItem.h"
+#include "Game/WeaponKind.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/shared_ptr.hpp"
 #include "layout_check.h"
@@ -104,8 +105,8 @@ class SetWeaponTask : public Gadget {
     /* Holds the weapon's position and rotation (m_position, m_rotation), which ReadOwner fills
      * and UpdateArms passes on. */
     /* 0x38 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
-    /* 0x40 */ s32 m_weaponParam; /* the "weapon" parameter */
-    /* 0x44 */ s32 m_weaponKind;  /* m_weaponParam as last read */
+    /* 0x40 */ Weapon::Kind::Id m_weaponParam; /* the "weapon" parameter */
+    /* 0x44 */ Weapon::Kind::Id m_weaponKind;  /* m_weaponParam as last read */
 };
 CHECK_SIZEOF(SetWeapon::SetWeaponTask, 0x48);
 
@@ -119,10 +120,10 @@ void fn_8011E630(const boost::shared_ptr<Weapon::Item> &item, const Vector3 *pos
                  const Vector3 *direction);
 /* Creates a weapon item of the kind on the ground below position (the nearest hit of a probe 1000
  * units down, or position itself), with the given rotation, and keeps it there with a WeaponTask
- * (behaviour inferred; the original name is unknown). A breaking active stone statue passes 0x1F,
- * its position and its rotation; Stick::Stick::UpdateBody calls it twice as well (USA
- * (GUPE8P) 0x80122900 and 0x8012296C). rotation is passed on to Arms::SetTransform. */
-void fn_8011E938(int kind, const Vector3 *position, UnkRotation3 *rotation);
+ * (behaviour inferred; the original name is unknown). A breaking active stone statue passes
+ * Weapon::Kind::BlackSword, its position and its rotation; Stick::Stick::UpdateBody calls it twice
+ * as well (USA (GUPE8P) 0x80122900 and 0x8012296C). rotation is passed on to Arms::SetTransform. */
+void fn_8011E938(Weapon::Kind::Id kind, const Vector3 *position, UnkRotation3 *rotation);
 }
 
 #endif

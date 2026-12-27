@@ -8,7 +8,7 @@ void ActionButtons::Reset() {
     m_commandA = COMMAND_A_NONE;
     m_commandB = COMMAND_B_NONE;
     m_weaponType = 0;
-    m_weaponKind = 0;
+    m_weaponKind = Weapon::Kind::None;
     m_vehicleKind = 0;
 }
 
@@ -32,7 +32,7 @@ void ActionButtons::SetWeaponType(int type) {
     m_weaponType = type;
 }
 
-void ActionButtons::SetWeaponKind(int kind) {
+void ActionButtons::SetWeaponKind(Weapon::Kind::Id kind) {
     m_weaponKind = kind;
 }
 

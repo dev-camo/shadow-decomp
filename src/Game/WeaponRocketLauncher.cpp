@@ -1,8 +1,8 @@
 /* Weapon::RocketLauncher (class name from RTTI, with Weapon::WeaponLockonBase as its only direct
- * base): lock-on rocket launcher shared by RocketLauncher4 (lock-on 4, kind 0x13) and
- * RocketLauncher8 (lock-on 8, kind 0x14). File name inferred from the class. The names of the
- * static and non-virtual methods are inferred from the code. Definitions are in reverse address
- * order (deferred inlining emits functions last-defined first). */
+ * base): lock-on rocket launcher shared by RocketLauncher4 (4 targets) and RocketLauncher8 (8
+ * targets). File name inferred from the class. The names of the static and non-virtual methods are
+ * inferred from the code. Definitions are in reverse address order (deferred inlining emits
+ * functions last-defined first). */
 #include <cstdio>
 #include "Game/CharInfo.h"
 #include "Game/GadgetTypeInfo.h"
@@ -24,21 +24,16 @@
 
 namespace Weapon {
 
-/* Lock-on counts, weapon kinds, and bullet kinds for RocketLauncher4 and RocketLauncher8. */
+/* The numbers of targets that RocketLauncher4 and RocketLauncher8 can lock on to. */
 static const int kRocketLauncher4MaxTargets = 4;
-static const int kRocketLauncher4Kind = 0x13;
-static const int kRocketLauncher4BulletKind = 0x13;
-
 static const int kRocketLauncher8MaxTargets = 8;
-static const int kRocketLauncher8Kind = 0x14;
-static const int kRocketLauncher8BulletKind = 0x14;
 
 /* Non-const static shot interval stored in .sdata (0.25f; name inferred). */
 static float s_shotInterval = 0.25f;
 
 class RocketLauncher : public WeaponLockonBase {
   public:
-    RocketLauncher(const boost::weak_ptr<CharInfo> &owner, int maxTargets, int kind,
+    RocketLauncher(const boost::weak_ptr<CharInfo> &owner, int maxTargets, Kind::Id kind,
                    const UnkWeaponModelDesc_8006465C *modelDesc);
     virtual ~RocketLauncher();
     /* Forwards field_0x1C unchecked after construction; requires a live model. */
@@ -75,9 +70,9 @@ class RocketLauncher : public WeaponLockonBase {
      * When owner is live, fn_8005E418 makes the scale of its CharInfo::m_frameTime the time-scale
      * source of the effect and releases the owner lock before returning; that storage must remain
      * valid while the effect is updated (an expired owner falls back to global storage). */
-    static void PlayShotEffects(int kind, const Matrix34 *matrix,
+    static void PlayShotEffects(Kind::Id kind, const Matrix34 *matrix,
                                 const boost::weak_ptr<CharInfo> &owner);
-    /* Calls PlayShotEffects for kRocketLauncher4Kind without an owner (same matrix and
+    /* Calls PlayShotEffects for Kind::RocketLauncher4 without an owner (same matrix and
      * sound-manager preconditions). */
     static void PlayShotEffectsAt(const Matrix34 *matrix);
 
@@ -141,7 +136,7 @@ static const UnkWeaponModelDesc_8006465C s_itemModel8 = {s_itemParts8, 2, s_item
 
 /* inline: the original has no out-of-line constructor; Create4 and Create8 expand it. */
 inline RocketLauncher::RocketLauncher(const boost::weak_ptr<CharInfo> &owner, int maxTargets,
-                                      int kind, const UnkWeaponModelDesc_8006465C *modelDesc)
+                                      Kind::Id kind, const UnkWeaponModelDesc_8006465C *modelDesc)
     : WeaponLockonBase(owner, maxTargets, kind) {
     field_0x1C = new WeaponModel(owner, modelDesc);
 }
@@ -175,7 +170,7 @@ void RocketLauncher::OnLockon() {
     AudioManager::Instance()->Play(0x201D, 0, 0);
 }
 
-void RocketLauncher::PlayShotEffects(int kind, const Matrix34 *matrix,
+void RocketLauncher::PlayShotEffects(Kind::Id kind, const Matrix34 *matrix,
                                      const boost::weak_ptr<CharInfo> &owner) {
     (void)kind;
     Vector3 position = GetTranslation(matrix);
@@ -192,17 +187,17 @@ void RocketLauncher::Initialize4() {
     printf("%s::Initialize\n", s_name4);
     RequestResourceByIndex(0x43, REQUEST_FILE);
     RequestResourceByIndex(0x44, REQUEST_FILE);
-    fn_80051CC8(kRocketLauncher4BulletKind);
-    fn_8005B760(kRocketLauncher4Kind);
+    fn_80051CC8(Kind::RocketLauncher4);
+    fn_8005B760(Kind::RocketLauncher4);
 }
 
 void RocketLauncher::Finalize4() {
     printf("%s::Finalize\n", s_name4);
-    fn_80051C80(kRocketLauncher4BulletKind);
+    fn_80051C80(Kind::RocketLauncher4);
 }
 
 WeaponBase *RocketLauncher::Create4(const boost::weak_ptr<CharInfo> &owner) {
-    return new RocketLauncher(owner, kRocketLauncher4MaxTargets, kRocketLauncher4Kind,
+    return new RocketLauncher(owner, kRocketLauncher4MaxTargets, Kind::RocketLauncher4,
                               &s_weaponModel4);
 }
 
@@ -211,24 +206,24 @@ Item *RocketLauncher::CreateItem4() {
 }
 
 void RocketLauncher::PlayShotEffectsAt(const Matrix34 *matrix) {
-    PlayShotEffects(kRocketLauncher4Kind, matrix, g_noCharInfo);
+    PlayShotEffects(Kind::RocketLauncher4, matrix, g_noCharInfo);
 }
 
 void RocketLauncher::Initialize8() {
     printf("%s::Initialize\n", s_name8);
     RequestResourceByIndex(0x45, REQUEST_FILE);
     RequestResourceByIndex(0x46, REQUEST_FILE);
-    fn_80051CC8(kRocketLauncher8BulletKind);
-    fn_8005B760(kRocketLauncher8Kind);
+    fn_80051CC8(Kind::RocketLauncher8);
+    fn_8005B760(Kind::RocketLauncher8);
 }
 
 void RocketLauncher::Finalize8() {
     printf("%s::Finalize\n", s_name8);
-    fn_80051C80(kRocketLauncher8BulletKind);
+    fn_80051C80(Kind::RocketLauncher8);
 }
 
 WeaponBase *RocketLauncher::Create8(const boost::weak_ptr<CharInfo> &owner) {
-    return new RocketLauncher(owner, kRocketLauncher8MaxTargets, kRocketLauncher8Kind,
+    return new RocketLauncher(owner, kRocketLauncher8MaxTargets, Kind::RocketLauncher8,
                               &s_weaponModel8);
 }
 

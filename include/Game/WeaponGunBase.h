@@ -15,7 +15,7 @@ namespace Weapon {
 class WeaponGunBase : public WeaponBase {
   public:
     /* Clears field_0x38. */
-    WeaponGunBase(const boost::weak_ptr<CharInfo> &owner, int kind);
+    WeaponGunBase(const boost::weak_ptr<CharInfo> &owner, Kind::Id kind);
     virtual ~WeaponGunBase();
     /* Clears field_0x38. */
     virtual void Update(float dt);

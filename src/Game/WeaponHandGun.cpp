@@ -1,5 +1,5 @@
-/* Weapon::HandGun (class name from RTTI, with Weapon::WeaponGunBase as its only direct base): a
- * gun weapon of kind 1. File name inferred from the class. The names of the static and non-virtual
+/* Weapon::HandGun (class name from RTTI, with Weapon::WeaponGunBase as its only direct base): a gun
+ * (Kind::HandGun). File name inferred from the class. The names of the static and non-virtual
  * methods are inferred from the code. Definitions are in reverse address order (deferred inlining
  * emits functions last-defined first). */
 #include <cstdio>
@@ -17,10 +17,6 @@
 #include "layout_check.h"
 
 namespace Weapon {
-
-/* The weapon kind and bullet kind of the HandGun. */
-static const int kHandGunKind = 1;
-static const int kHandGunBulletKind = 1;
 
 class HandGun : public WeaponGunBase {
   public:
@@ -82,7 +78,7 @@ static const UnkWeaponModelDesc_8006465C s_itemModel = {s_itemParts, 1, s_itemNu
 
 /* inline: the original has no out-of-line constructor; Create expands it. */
 inline HandGun::HandGun(const boost::weak_ptr<CharInfo> &owner)
-    : WeaponGunBase(owner, kHandGunKind) {
+    : WeaponGunBase(owner, Kind::HandGun) {
     field_0x1C = new WeaponModel(owner, &s_weaponModel);
 }
 
@@ -91,13 +87,13 @@ void HandGun::Initialize() {
     RequestResourceByIndex(0x39, REQUEST_FILE);
     RequestResourceByIndex(0x63, REQUEST_FILE);
     RequestResourceByIndex(0x74, REQUEST_FILE);
-    fn_80051CC8(kHandGunBulletKind);
-    fn_8005B760(kHandGunKind);
+    fn_80051CC8(Kind::HandGun);
+    fn_8005B760(Kind::HandGun);
 }
 
 void HandGun::Finalize() {
     printf("%s::Finalize\n", s_name);
-    fn_80051C80(kHandGunBulletKind);
+    fn_80051C80(Kind::HandGun);
 }
 
 HandGun::~HandGun() {

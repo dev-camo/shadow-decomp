@@ -51,8 +51,9 @@ class ControlGun : public Player::Shadow::ControlWeaponBase {
     /* 0x14 */ int m_shots;      /* shots fired since the trigger was pressed */
 };
 
-/* For a laser, sets the motion callback that a hit calls: the kinds 25 and 26 bounce off the
- * surface, the kinds 27, 63 and 64 also turn to the nearest target. */
+/* For a laser, sets the motion callback that a hit calls: the laser rifle's and the splitter's
+ * shots bounce off the surface, those of the reflector and the Omochao guns also turn to the
+ * nearest target. */
 ControlGun::ControlGun(Player::Shadow::ShadowWeapon *owner,
                        const boost::shared_ptr<Weapon::WeaponBase> &weapon)
     : ControlWeaponBase(owner) {
@@ -64,13 +65,13 @@ ControlGun::ControlGun(Player::Shadow::ShadowWeapon *owner,
         boost::shared_ptr<Weapon::WeaponLaserBase> laser =
             boost::static_pointer_cast<Weapon::WeaponLaserBase>(m_weapon);
         switch (laser->GetKind()) {
-        case 25:
-        case 26:
+        case Weapon::Kind::LaserRifle:
+        case Weapon::Kind::Splitter:
             laser->SetMotionCallback(MotionCallback(boost::bind(&ControlGun::Reflect, this, _1)));
             break;
-        case 27:
-        case 63:
-        case 64:
+        case Weapon::Kind::Reflector:
+        case Weapon::Kind::OmochaoGun01:
+        case Weapon::Kind::OmochaoGun02:
             laser->SetMotionCallback(
                 MotionCallback(boost::bind(&ControlGun::ReflectToTarget, this, _1)));
             break;

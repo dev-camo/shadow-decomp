@@ -261,7 +261,7 @@ void BAGunShip::UpdateBody(float dt) {
         Vector3 position = m_charInfo->m_position;
         UnkRotation3 rotation = m_charInfo->m_rotation;
         Vector3 up(0.0f, 1.0f, 0.0f);
-        SpawnScatteringWeapon(position, rotation, up, 0x10, -1);
+        SpawnScatteringWeapon(position, rotation, up, Weapon::Kind::BigBarrel, -1);
 
         if (m_generatorManager.get() != 0) {
             m_generatorManager->Disable();
@@ -429,7 +429,7 @@ float BAGunShip::Shoot() {
         UnkParams_80051D10 params(boost::weak_ptr<CharInfo>(m_charInfo), 1, muzzle, direction,
                                   Vector3(0.0f, 0.0f, 0.0f));
 
-        fn_80051C34(0x1D, params);
+        fn_80051C34(Weapon::Kind::BKBattery, params);
         AudioManager::Instance()->Play(0x7930, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
     }
 

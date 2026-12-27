@@ -8,6 +8,7 @@
 #include "Game/GadgetPickup.h"
 #include "Game/PickupCharInfo.h"
 #include "Game/UnkBitFlags_80014E04.h"
+#include "Game/WeaponKind.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
@@ -161,7 +162,7 @@ class ContainerSecret : public GadgetPickup::PickupBase {
     /* The gadget's one parameter, "weapon" (name from its parameter table): a weapon kind, which
      * the table's label callback names with fn_8005BEEC when fn_8005BF14 accepts it. The table
      * entry's field_0x10, an integer limit by inference (see Game/GadgetTypeInfo.h), is 0x47. */
-    /* 0x94 */ s32 m_weapon;
+    /* 0x94 */ Weapon::Kind::Id m_weapon;
     /* 0x98 */ boost::weak_ptr<CharInfo> m_picker;  /* from the PickupCommand */
     /* 0xA0 */ boost::weak_ptr<CharInfo> m_breaker; /* from OnDamage or a ThrowCommand */
     /* 0xA8 */ float field_0xA8;   /* -320 after a throw or cast; scales field_0xAC */

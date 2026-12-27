@@ -1,5 +1,5 @@
 /* Weapon::BigBarrel (class name from RTTI, with Weapon::WeaponCannonBase as its only direct base):
- * a cannon weapon of kind 0x10. File name inferred from the class. The names of the static and
+ * a cannon (Kind::BigBarrel). File name inferred from the class. The names of the static and
  * non-virtual methods are inferred from the code. Definitions are in reverse address order
  * (deferred inlining emits functions last-defined first). */
 #include <cstdio>
@@ -17,10 +17,6 @@
 #include "layout_check.h"
 
 namespace Weapon {
-
-/* The weapon kind and bullet kind of the BigBarrel. */
-static const int kBigBarrelKind = 0x10;
-static const int kBigBarrelBulletKind = 0x10;
 
 class BigBarrel : public WeaponCannonBase {
   public:
@@ -75,7 +71,7 @@ static const UnkWeaponModelDesc_8006465C s_itemModel = {s_itemParts, 4, s_itemNu
 
 /* inline: the original has no out-of-line constructor; Create expands it. */
 inline BigBarrel::BigBarrel(const boost::weak_ptr<CharInfo> &owner)
-    : WeaponCannonBase(owner, kBigBarrelKind, &s_weaponModel) {}
+    : WeaponCannonBase(owner, Kind::BigBarrel, &s_weaponModel) {}
 
 void BigBarrel::PlayShotEffects() {
     Matrix34 *matrix = field_0x1C->GetFrameMatrix(0);
@@ -93,13 +89,13 @@ void BigBarrel::Initialize() {
     RequestResourceByIndex(0xA, REQUEST_FILE);
     RequestResourceByIndex(0x8, REQUEST_FILE);
     RequestResourceByIndex(0x9, REQUEST_FILE);
-    fn_80051CC8(kBigBarrelBulletKind);
-    fn_8005B760(kBigBarrelKind);
+    fn_80051CC8(Kind::BigBarrel);
+    fn_8005B760(Kind::BigBarrel);
 }
 
 void BigBarrel::Finalize() {
     printf("%s::Finalize\n", s_name);
-    fn_80051C80(kBigBarrelBulletKind);
+    fn_80051C80(Kind::BigBarrel);
 }
 
 WeaponBase *BigBarrel::Create(const boost::weak_ptr<CharInfo> &owner) {

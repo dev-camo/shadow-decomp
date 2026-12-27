@@ -1,5 +1,5 @@
 /* Weapon::HeavyShot (class name from RTTI, with Weapon::WeaponGunBase as its only direct base): a
- * gun that requests bullets of kind 0xB at its model's frame 0. File name inferred from the class.
+ * gun that requests bullets of its kind at its model's frame 0. File name inferred from the class.
  * The names of the static and non-virtual methods are inferred from the code. Definitions are in
  * reverse address order (deferred inlining emits functions last-defined first). */
 #include <cstdio>
@@ -17,12 +17,6 @@
 #include "layout_check.h"
 
 namespace Weapon {
-
-/* The weapon kind of the heavy shot (passed to WeaponGunBase as its kind). */
-static const int kHeavyShotKind = 0xB;
-
-/* The bullet kind passed to fn_80051C34, fn_80051CC8 and fn_80051C80. */
-static const int kHeavyShotBulletKind = 0xB;
 
 class HeavyShot : public WeaponGunBase {
   public:
@@ -78,7 +72,7 @@ static const UnkWeaponModelDesc_8006465C s_itemModel = {s_itemParts, 2, s_itemNu
 
 /* inline: the original has no out-of-line constructor; Create expands it. */
 inline HeavyShot::HeavyShot(const boost::weak_ptr<CharInfo> &owner)
-    : WeaponGunBase(owner, kHeavyShotKind) {
+    : WeaponGunBase(owner, Kind::HeavyShot) {
     field_0x1C = new WeaponModel(owner, &s_weaponModel);
 }
 
@@ -97,15 +91,14 @@ void HeavyShot::Update(float dt) {
 }
 
 float HeavyShot::Shoot(const Vector3 &arg) {
-    fn_80051C34(kHeavyShotBulletKind, fn_80069424(this, field_0x1C->GetFrameMatrix(0), arg));
+    fn_80051C34(Kind::HeavyShot, fn_80069424(this, field_0x1C->GetFrameMatrix(0), arg));
     PlayShotEffects();
     fn_8005EB94(1);
     return 0.125f;
 }
 
 float HeavyShot::ShootAt(const Vector3 &arg, const Vector3 &target) {
-    fn_80051C34(kHeavyShotBulletKind,
-                fn_80069298(this, field_0x1C->GetFrameMatrix(0), arg, target));
+    fn_80051C34(Kind::HeavyShot, fn_80069298(this, field_0x1C->GetFrameMatrix(0), arg, target));
     PlayShotEffects();
     fn_8005EB94(1);
     return 0.125f;
@@ -125,13 +118,13 @@ void HeavyShot::Initialize() {
     RequestResourceByIndex(0x1E, REQUEST_FILE);
     RequestResourceByIndex(0x5F, REQUEST_FILE);
     RequestResourceByIndex(0x6E, REQUEST_FILE);
-    fn_80051CC8(kHeavyShotBulletKind);
-    fn_8005B760(kHeavyShotKind);
+    fn_80051CC8(Kind::HeavyShot);
+    fn_8005B760(Kind::HeavyShot);
 }
 
 void HeavyShot::Finalize() {
     printf("%s::Finalize\n", s_name);
-    fn_80051C80(kHeavyShotBulletKind);
+    fn_80051C80(Kind::HeavyShot);
 }
 
 WeaponBase *HeavyShot::Create(const boost::weak_ptr<CharInfo> &owner) {

@@ -1,7 +1,7 @@
-/* Weapon::Vulcan (class name from RTTI, with Weapon::WeaponGunBase as its only direct base):
- * a gun weapon of kind 5. File name inferred from the class. The names of the static and
- * non-virtual methods are inferred from the code. Definitions are in reverse address order
- * (deferred inlining emits functions last-defined first). */
+/* Weapon::Vulcan (class name from RTTI, with Weapon::WeaponGunBase as its only direct base): a gun
+ * (Kind::Vulcan). File name inferred from the class. The names of the static and non-virtual
+ * methods are inferred from the code. Definitions are in reverse address order (deferred inlining
+ * emits functions last-defined first). */
 #include <cstdio>
 #include "Game/GadgetTypeInfo.h"
 #include "Game/MetersToUnits.h"
@@ -17,10 +17,6 @@
 #include "layout_check.h"
 
 namespace Weapon {
-
-/* The weapon kind and bullet kind of the Vulcan. */
-static const int kVulcanKind = 5;
-static const int kVulcanBulletKind = 5;
 
 class Vulcan : public WeaponGunBase {
   public:
@@ -81,7 +77,7 @@ static const int s_itemNumbers[2] = {0x2328, 0x801};
 static const UnkWeaponModelDesc_8006465C s_itemModel = {s_itemParts, 1, s_itemNumbers, 2};
 
 /* inline: the original has no out-of-line constructor; Create expands it. */
-inline Vulcan::Vulcan(const boost::weak_ptr<CharInfo> &owner) : WeaponGunBase(owner, kVulcanKind) {
+inline Vulcan::Vulcan(const boost::weak_ptr<CharInfo> &owner) : WeaponGunBase(owner, Kind::Vulcan) {
     field_0x1C = new WeaponModel(owner, &s_weaponModel);
 }
 
@@ -100,14 +96,14 @@ void Vulcan::Update(float dt) {
 }
 
 float Vulcan::Shoot(const Vector3 &arg) {
-    fn_80051C34(kVulcanBulletKind, fn_80069424(this, field_0x1C->GetFrameMatrix(0), arg));
+    fn_80051C34(Kind::Vulcan, fn_80069424(this, field_0x1C->GetFrameMatrix(0), arg));
     PlayShotEffects();
     fn_8005EB94(1);
     return 1.0f / 12.0f;
 }
 
 float Vulcan::ShootAt(const Vector3 &arg, const Vector3 &target) {
-    fn_80051C34(kVulcanBulletKind, fn_80069298(this, field_0x1C->GetFrameMatrix(0), arg, target));
+    fn_80051C34(Kind::Vulcan, fn_80069298(this, field_0x1C->GetFrameMatrix(0), arg, target));
     PlayShotEffects();
     fn_8005EB94(1);
     return 1.0f / 12.0f;
@@ -128,13 +124,13 @@ void Vulcan::Initialize() {
     RequestResourceByIndex(0x3D, REQUEST_FILE);
     RequestResourceByIndex(0x64, REQUEST_FILE);
     RequestResourceByIndex(0x75, REQUEST_FILE);
-    fn_80051CC8(kVulcanBulletKind);
-    fn_8005B760(kVulcanKind);
+    fn_80051CC8(Kind::Vulcan);
+    fn_8005B760(Kind::Vulcan);
 }
 
 void Vulcan::Finalize() {
     printf("%s::Finalize\n", s_name);
-    fn_80051C80(kVulcanBulletKind);
+    fn_80051C80(Kind::Vulcan);
 }
 
 WeaponBase *Vulcan::Create(const boost::weak_ptr<CharInfo> &owner) {

@@ -246,7 +246,8 @@ void WeaponStickBaseImpl::OnHitAfter(AttackCallbackParam &param) {
     }
 }
 
-WeaponStickBase::WeaponStickBase(const boost::weak_ptr<CharInfo> &owner, int kind, float damage)
+WeaponStickBase::WeaponStickBase(const boost::weak_ptr<CharInfo> &owner, Kind::Id kind,
+                                 float damage)
     : WeaponBase(owner, kind, Type::Stick), m_impl(new WeaponStickBaseImpl(owner, damage)) {
     m_impl->SetStick(this);
 }

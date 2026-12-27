@@ -45,7 +45,7 @@ static const char *s_modelFile = "CONTAINERSECRET.BIN";
 
 namespace Container {
 
-ContainerSecret::ContainerSecret() : PickupBase(ID_CONTAINER), m_weapon(0) {
+ContainerSecret::ContainerSecret() : PickupBase(ID_CONTAINER), m_weapon(Weapon::Kind::None) {
     SetName("ContainerSecret");
 }
 
@@ -372,7 +372,7 @@ static const char *GetParamLabel(GadgetParamCursor *cursor) {
     static const char *s_notAvailable = "N/A";
 
     if (cursor->m_index == 0) {
-        int kind = cursor->m_value;
+        Weapon::Kind::Id kind = static_cast<Weapon::Kind::Id>(cursor->m_value);
 
         if (fn_8005BF14(kind)) {
             const char *name = fn_8005BEEC(kind);
@@ -389,7 +389,8 @@ static const char *GetParamLabel(GadgetParamCursor *cursor) {
 }
 
 static GadgetParamInfo s_paramInfo[] = {
-    {PARAM_SINT32, "weapon", 1, 1, 71, 0.0f, 0.0f, 0.0f, GetParamLabel, 0},
+    {PARAM_SINT32, "weapon", Weapon::Kind::HandGun, Weapon::Kind::HandGun, Weapon::Kind::Count - 1,
+     0.0f, 0.0f, 0.0f, GetParamLabel, 0},
     {PARAM_END},
 };
 

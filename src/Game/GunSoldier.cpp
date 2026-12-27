@@ -207,7 +207,10 @@ const UnkEnemyParaGroup_800C961C lbl_804CAB40[35] = {
 const UnkEnemyParaData_8017B8E4 lbl_805F5600 = {lbl_804CAB40, 35};
 
 /* The EnemyWeapon kind for each weapon type (0 has no weapon). */
-static const int s_weaponKinds[7] = {0, 30, 1, 2, 3, 12, 18};
+static const Weapon::Kind::Id s_weaponKinds[7] = {
+    Weapon::Kind::None,           Weapon::Kind::SurvivalKnife, Weapon::Kind::HandGun,
+    Weapon::Kind::SubMachineGun,  Weapon::Kind::AutoRifle,     Weapon::Kind::Grenade,
+    Weapon::Kind::AntiTankMissile};
 
 GunSoldierBase::GunSoldierBase()
     : SoldierCommonBase(ENEMY_GUN_SOLDIER), m_weapon(0), field_0x354(false), field_0x355(false),

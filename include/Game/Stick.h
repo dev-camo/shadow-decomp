@@ -9,6 +9,7 @@
 #include "Game/UnkBitFlags_80014E04.h"
 #include "Game/AudioLoopHandle.h"
 #include "Game/GadgetParticleCtrl.h"
+#include "Game/WeaponKind.h"
 #include "boost/shared_ptr.hpp"
 #include "layout_check.h"
 
@@ -18,10 +19,10 @@ namespace Stick {
  * The constructor clears both; SetAdapter::GetParams then copies them from the owner only when the
  * owner's parameter size equals sizeof(StickParams), 8. */
 struct StickParams {
-    StickParams() : model(0), weapon(0) {}
+    StickParams() : model(0), weapon(Weapon::Kind::None) {}
 
-    /* 0x0 */ s32 model;  /* the id of the crash info in STICK.BIN */
-    /* 0x4 */ s32 weapon; /* the weapon kind passed to fn_8011E938 */
+    /* 0x0 */ s32 model;               /* the id of the crash info in STICK.BIN */
+    /* 0x4 */ Weapon::Kind::Id weapon; /* passed to fn_8011E938 */
 };
 CHECK_SIZEOF(StickParams, 0x8);
 

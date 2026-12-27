@@ -15,7 +15,7 @@ namespace Weapon {
  * null entries for Shoot and ShootAt. */
 class WeaponLaserBase : public WeaponGunBase {
   public:
-    WeaponLaserBase(const boost::weak_ptr<CharInfo> &owner, int kind)
+    WeaponLaserBase(const boost::weak_ptr<CharInfo> &owner, Kind::Id kind)
         : WeaponGunBase(owner, kind) {}
     virtual ~WeaponLaserBase() {}
 

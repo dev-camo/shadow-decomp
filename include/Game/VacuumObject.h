@@ -121,7 +121,7 @@ extern "C" {
  * and hands the result to VacuumObject's constructor. */
 int fn_80237EDC(VacuumCommand *command);
 /* Returns 1 when the command's weapon (VacuumCommand::m_weapon) has not expired and its kind is
- * 0x3D or 0x3E (VacuumEgg01 or VacuumEgg02), otherwise 2 (behaviour from its body).
+ * Weapon::Kind::VacuumEgg01 or VacuumEgg02, otherwise 2 (behaviour from its body).
  * VacuumContainer::Container passes its command and hands the result to VacuumObject's
  * constructor. */
 int fn_80237E34(VacuumCommand *command);

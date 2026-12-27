@@ -78,7 +78,7 @@ void ShadowWeapon::Update(float) {
     m_recoil *= 0.859375f;
 }
 
-void ShadowWeapon::UnkSlot2(int kind, int ammo) {
+void ShadowWeapon::UnkSlot2(Weapon::Kind::Id kind, int ammo) {
     const unsigned short sound = fn_8005B954(kind);
     if (sound != 0xFFFF) {
         AudioManager::Instance()->Play(sound, 0, 0);
@@ -98,7 +98,7 @@ void ShadowWeapon::UnkSlot2(int kind, int ammo) {
 }
 
 void ShadowWeapon::fn_800ADDD8(const boost::shared_ptr<Weapon::WeaponBase> &weapon, int ammo) {
-    int kind = weapon->GetKind();
+    Weapon::Kind::Id kind = weapon->GetKind();
     if (m_weapon) {
         if (kind == m_weapon->GetKind()) {
             if (ammo < 0) {
@@ -116,11 +116,11 @@ boost::shared_ptr<Weapon::WeaponBase> ShadowWeapon::fn_800813B8() {
     return m_weapon;
 }
 
-Weapon::WeaponKind ShadowWeapon::UnkSlot5() {
+Weapon::Kind::Id ShadowWeapon::UnkSlot5() {
     if (m_weapon) {
         return m_weapon->GetKind();
     }
-    return Weapon::WEAPON_KIND_NONE;
+    return Weapon::Kind::None;
 }
 
 int ShadowWeapon::UnkSlot6() {
@@ -342,7 +342,7 @@ void ShadowWeapon::SetWeapon(const boost::shared_ptr<Weapon::WeaponBase> &weapon
     }
 }
 
-void ShadowWeapon::CreateWeapon(int kind, int ammo) {
+void ShadowWeapon::CreateWeapon(Weapon::Kind::Id kind, int ammo) {
     SetWeapon(fn_8005BBF4(m_owner->m_options->GetOption(PlayerOptions::OPTION_EXTERNAL), kind),
               ammo);
 }
@@ -366,7 +366,7 @@ void ShadowWeapon::ReleaseWeapon() {
     PlayerStageStatus *playerStatus = StageStatus::Instance()->GetPlayer(m_owner->GetUserID());
     if (playerStatus) {
         playerStatus->m_buttons.SetWeaponType(0);
-        playerStatus->m_buttons.SetWeaponKind(0);
+        playerStatus->m_buttons.SetWeaponKind(Weapon::Kind::None);
     }
 }
 

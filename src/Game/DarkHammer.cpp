@@ -73,9 +73,6 @@ CHECK_SIZEOF(Weapon::DarkHammer, 0x74);
 
 const char *DarkHammer::s_name = "DarkHammer";
 
-/* The weapon kind of the dark hammer (passed to WeaponStickBase as its kind). */
-static const int kDarkHammerKind = 0x20;
-
 /* The model descriptions of the weapon and of its item (placeholder names, see WeaponModel.h). */
 static const UnkWeaponModelSubPart_80063828 s_partNumbers[1] = {{0x6D, 0, 0}};
 
@@ -98,7 +95,7 @@ static const int s_itemNumbers[2] = {0x2328, 0x801};
 static const UnkWeaponModelDesc_8006465C s_itemModel = {s_itemParts, 2, s_itemNumbers, 2};
 
 DarkHammer::DarkHammer(const boost::weak_ptr<CharInfo> &owner)
-    : WeaponStickBase(owner, kDarkHammerKind, 6.0f) {
+    : WeaponStickBase(owner, Kind::DarkHammer, 6.0f) {
     field_0x54 = false;
     field_0x1C = new WeaponModel(owner, &s_weaponModel);
     m_trail = 0;
@@ -178,7 +175,7 @@ void DarkHammer::Initialize() {
     RequestResourceByIndex(0x1D, REQUEST_FILE);
     RequestResourceByIndex(0x5E, REQUEST_FILE);
     RequestResourceByIndex(0x6D, REQUEST_FILE);
-    fn_8005B760(kDarkHammerKind);
+    fn_8005B760(Kind::DarkHammer);
 }
 
 void DarkHammer::Finalize() {

@@ -38,9 +38,6 @@ static const float s_flameRadius = MetersToUnits(1.0f);
 
 namespace {
 
-/* The weapon kind of Torch0300. */
-const int kTorchKind = 0x26;
-
 /* The flame effect of the torch and its item. */
 const int kFlameEffect = 0x19;
 
@@ -50,7 +47,7 @@ const int kFlameEffect = 0x19;
  * Weapon::Stick. */
 class Torch : public Weapon::WeaponStickBase {
   public:
-    Torch(const boost::weak_ptr<CharInfo> &owner, int kind, int resourceKey,
+    Torch(const boost::weak_ptr<CharInfo> &owner, Weapon::Kind::Id kind, int resourceKey,
           const UnkWeaponModelDesc_8006465C *desc, float damage);
     virtual ~Torch();
     virtual void fn_8005CFF0(const Vector3 *position, const UnkRotation3 *rotation);
@@ -104,7 +101,7 @@ class TorchItem : public Weapon::Item {
 CHECK_OFFSETOF(TorchItem, m_flamePosition, 0x10);
 CHECK_SIZEOF(TorchItem, 0x24);
 
-Torch::Torch(const boost::weak_ptr<CharInfo> &owner, int kind, int resourceKey,
+Torch::Torch(const boost::weak_ptr<CharInfo> &owner, Weapon::Kind::Id kind, int resourceKey,
              const UnkWeaponModelDesc_8006465C *desc, float damage)
     : WeaponStickBase(owner, kind, damage) {
     m_hidden = false;
@@ -367,7 +364,7 @@ const UnkWeaponModelDesc_8006465C s_itemModel = {s_itemParts, 1, s_itemNumbers, 
 void Initialize() {
     printf("%s::Initialize\n", s_name);
     RequestResourceByIndex(0x26, REQUEST_FILE);
-    fn_8005B760(kTorchKind);
+    fn_8005B760(Weapon::Kind::Torch0300);
 }
 
 void Finalize() {
@@ -375,7 +372,7 @@ void Finalize() {
 }
 
 Weapon::WeaponBase *Create(const boost::weak_ptr<CharInfo> &owner) {
-    return new Torch(owner, kTorchKind, RESOURCE_STAGE_GADGET, &s_weaponModel, 1.0f);
+    return new Torch(owner, Weapon::Kind::Torch0300, RESOURCE_STAGE_GADGET, &s_weaponModel, 1.0f);
 }
 
 Weapon::Item *CreateItem() {

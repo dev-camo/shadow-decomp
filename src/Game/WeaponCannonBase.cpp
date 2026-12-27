@@ -8,7 +8,7 @@
 
 namespace Weapon {
 
-WeaponCannonBase::WeaponCannonBase(const boost::weak_ptr<CharInfo> &owner, int kind,
+WeaponCannonBase::WeaponCannonBase(const boost::weak_ptr<CharInfo> &owner, Kind::Id kind,
                                    const UnkWeaponModelDesc_8006465C *desc)
     : WeaponBase(owner, kind, Type::Cannon) {
     if (desc != 0) {

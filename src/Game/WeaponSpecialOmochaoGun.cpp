@@ -19,12 +19,9 @@
 
 namespace {
 
-const int kOmochaoGun01Kind = 0x3F;
-const int kOmochaoGun02Kind = 0x40;
-
 class OmochaoGun : public Weapon::WeaponLaserBase {
   public:
-    OmochaoGun(const boost::weak_ptr<CharInfo> &owner, int kind,
+    OmochaoGun(const boost::weak_ptr<CharInfo> &owner, Weapon::Kind::Id kind,
                const UnkWeaponModelDesc_8006465C *modelDesc);
     virtual ~OmochaoGun();
     virtual void fn_8005CFF0(const Vector3 *position, const UnkRotation3 *rotation);
@@ -72,7 +69,7 @@ const char *OmochaoGun::s_name02 = "OmochaoGun02";
 
 /* Calls RefreshEffect immediately after allocating field_0x1C; requires successful model
  * allocation (field_0x1C != 0) and usable frame 0 storage (field_0x1C->GetFrameMatrix(0)). */
-OmochaoGun::OmochaoGun(const boost::weak_ptr<CharInfo> &owner, int kind,
+OmochaoGun::OmochaoGun(const boost::weak_ptr<CharInfo> &owner, Weapon::Kind::Id kind,
                        const UnkWeaponModelDesc_8006465C *modelDesc)
     : Weapon::WeaponLaserBase(owner, kind) {
     m_type = Weapon::Type::Laser;
@@ -171,10 +168,10 @@ namespace WeaponSpecialOmochaoGun {
 
 void Initialize() {
     RequestResourceByIndex(0x4F, REQUEST_FILE);
-    fn_80051CC8(kOmochaoGun01Kind);
-    fn_80051CC8(kOmochaoGun02Kind);
-    fn_8005B760(kOmochaoGun01Kind);
-    fn_8005B760(kOmochaoGun02Kind);
+    fn_80051CC8(Weapon::Kind::OmochaoGun01);
+    fn_80051CC8(Weapon::Kind::OmochaoGun02);
+    fn_8005B760(Weapon::Kind::OmochaoGun01);
+    fn_8005B760(Weapon::Kind::OmochaoGun02);
 }
 
 void Finalize() {}
@@ -184,7 +181,7 @@ void Finalize() {}
 namespace {
 
 Weapon::WeaponBase *OmochaoGun::Create01(const boost::weak_ptr<CharInfo> &owner) {
-    return new OmochaoGun(owner, kOmochaoGun01Kind, &s_weaponModel);
+    return new OmochaoGun(owner, Weapon::Kind::OmochaoGun01, &s_weaponModel);
 }
 
 Weapon::Item *OmochaoGun::CreateItem01() {
@@ -192,7 +189,7 @@ Weapon::Item *OmochaoGun::CreateItem01() {
 }
 
 Weapon::WeaponBase *OmochaoGun::Create02(const boost::weak_ptr<CharInfo> &owner) {
-    return new OmochaoGun(owner, kOmochaoGun02Kind, &s_weaponModel);
+    return new OmochaoGun(owner, Weapon::Kind::OmochaoGun02, &s_weaponModel);
 }
 
 Weapon::Item *OmochaoGun::CreateItem02() {

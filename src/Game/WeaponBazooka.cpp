@@ -1,5 +1,5 @@
-/* Weapon::Bazooka (class name from RTTI, with Weapon::WeaponCannonBase as its only direct base):
- * a cannon weapon of kind 0xD. File name inferred from the class. The names of the static and
+/* Weapon::Bazooka (class name from RTTI, with Weapon::WeaponCannonBase as its only direct base): a
+ * cannon (Kind::Bazooka). File name inferred from the class. The names of the static and
  * non-virtual methods are inferred from the code. Definitions are in reverse address order
  * (deferred inlining emits functions last-defined first). */
 #include <cstdio>
@@ -17,10 +17,6 @@
 #include "layout_check.h"
 
 namespace Weapon {
-
-/* The weapon kind and bullet kind of the Bazooka. */
-static const int kBazookaKind = 0xD;
-static const int kBazookaBulletKind = 0xD;
 
 class Bazooka : public WeaponCannonBase {
   public:
@@ -70,7 +66,7 @@ static const UnkWeaponModelDesc_8006465C s_itemModel = {s_itemParts, 2, s_itemNu
 
 /* inline: the original has no out-of-line constructor; Create expands it. */
 inline Bazooka::Bazooka(const boost::weak_ptr<CharInfo> &owner)
-    : WeaponCannonBase(owner, kBazookaKind, &s_weaponModel) {}
+    : WeaponCannonBase(owner, Kind::Bazooka, &s_weaponModel) {}
 
 void Bazooka::PlayShotEffects() {
     field_0x1C->fn_80063258(1);
@@ -86,13 +82,13 @@ void Bazooka::Initialize() {
     printf("%s::Initialize\n", s_name);
     RequestResourceByIndex(0x36, REQUEST_FILE);
     RequestResourceByIndex(0x37, REQUEST_FILE);
-    fn_80051CC8(kBazookaBulletKind);
-    fn_8005B760(kBazookaKind);
+    fn_80051CC8(Kind::Bazooka);
+    fn_8005B760(Kind::Bazooka);
 }
 
 void Bazooka::Finalize() {
     printf("%s::Finalize\n", s_name);
-    fn_80051C80(kBazookaBulletKind);
+    fn_80051C80(Kind::Bazooka);
 }
 
 WeaponBase *Bazooka::Create(const boost::weak_ptr<CharInfo> &owner) {

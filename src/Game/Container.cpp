@@ -415,7 +415,7 @@ static const char *GetParamLabel(GadgetParamCursor *cursor) {
                 return name;
             }
         } else if (s_select == 2) {
-            int kind = cursor->m_value;
+            Weapon::Kind::Id kind = static_cast<Weapon::Kind::Id>(cursor->m_value);
 
             if (fn_8005BF14(kind)) {
                 const char *name = fn_8005BEEC(kind);

@@ -25,7 +25,7 @@ bool PickupWeapon::CanInitialize(Type::Id previousId, const InitializeArgs &args
     if (previousId == Type::PickupWeapon) {
         return false;
     }
-    if (pickupArgs->m_item.expired() && m_player->m_weapon->UnkSlot5() == 0) {
+    if (pickupArgs->m_item.expired() && m_player->m_weapon->UnkSlot5() == Weapon::Kind::None) {
         return false;
     }
     return true;
