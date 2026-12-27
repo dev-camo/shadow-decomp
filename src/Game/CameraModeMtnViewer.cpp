@@ -8,8 +8,8 @@
 #include "Game/AngleConversion.h"
 #include "Game/CameraModeUser.h"
 #include "Game/Singleton.h"
-/* Matching workaround: the headers DefaultDebugListener.h, KeyboardManager.h and MouseManager.h,
- * in this order, for the start of the file's .sbss (USA 0x805EDF80-0x805EDF8C). It begins with the
+/* Matching workaround: the headers DefaultDebugListener.h, KeyboardManager.h and MouseManager.h, in
+ * this order, for the start of the file's .sbss (USA 0x805EDF80-0x805EDF8C). It begins with the
  * static pointers of the inline accessors fn_80049108, fn_80177D1C and fn_8034A1D4, in this order,
  * followed by the pointer of fn_80009208 (defined below) and the guard of the instance that it
  * constructs; the guards of the other three are in the files of their copies (0x805EE174,
@@ -29,7 +29,7 @@
 #include "Game/DefaultDebugListener.h"
 #include "Game/KeyboardManager.h"
 #include "Game/MouseManager.h"
-#include "Game/fn_8040D8DC.h"
+#include "Game/PadManager.h"
 #include "Game/Geometry.h"
 /* Matching workaround: the manager's declaration supplies the last pointer in this file's
  * .sbss (USA 0x805EDF94). Without it the first copy comes from CameraModeStop, after the guard
@@ -47,13 +47,16 @@ CameraModeMtnViewer::~CameraModeMtnViewer() {}
 } // namespace System
 } // namespace SonicteamUSA
 
-/* Returns the one UnkEntryArray_8040DC5C, which CreateStatic::Create constructs at the first call
- * (0x80009208); the name of the pointer is inferred. */
-UnkEntryArray_8040DC5C *fn_80009208(void) {
-    static UnkEntryArray_8040DC5C *s_instance;
+using Sonicteam::System::Peripheral::PadEntry;
+using Sonicteam::System::Peripheral::PadManager;
+
+/* Returns the one PadManager, which CreateStatic::Create constructs at the first call (0x80009208);
+ * the name of the pointer is inferred. */
+PadManager *fn_80009208(void) {
+    static PadManager *s_instance;
 
     if (s_instance == 0) {
-        s_instance = Sonicteam::System::CreateStatic<UnkEntryArray_8040DC5C>::Create();
+        s_instance = Sonicteam::System::CreateStatic<PadManager>::Create();
     }
 
     return s_instance;
@@ -63,27 +66,26 @@ namespace SonicteamUSA {
 namespace System {
 namespace Camera {
 
-/* Moves the two points with the values of element 0 of the array of the one UnkEntryArray_8040DC5C
- * (behaviour from the body; what the element's bits and floats stand for is not established).
- * Does nothing when there is no element or when bit 0x4000 or bit 0x8000 of state.held is set.
- * Otherwise, with "offset" for the start point minus the end point:
- * - builds a matrix from the identity with three rotations in this order: about the y axis by
- *   the offset's yaw plus 2 degrees times substick.x, about the x axis by 2 degrees times
- *   substick.y, and about the y axis by minus the yaw; sets the start point to the end point
- *   plus the offset transformed by that matrix;
- * - adds to both points the vector (stick.x, 0, stick.y), transformed by the rotation
- *   about the y axis by the new offset's yaw and scaled by a 25th of the new offset's length;
+/* Moves the two points with the values of element 0 of the array of the one PadManager (behaviour
+ * from the body; what the element's bits and floats stand for is not established). Does nothing
+ * when there is no element or when bit 0x4000 or bit 0x8000 of state.held is set. Otherwise, with
+ * "offset" for the start point minus the end point:
+ * - builds a matrix from the identity with three rotations in this order: about the y axis by the
+ *   offset's yaw plus 2 degrees times substick.x, about the x axis by 2 degrees times substick.y,
+ *   and about the y axis by minus the yaw; sets the start point to the end point plus the offset
+ *   transformed by that matrix;
+ * - adds to both points the vector (stick.x, 0, stick.y), transformed by the rotation about the y
+ *   axis by the new offset's yaw and scaled by a 25th of the new offset's length;
  * - adds half that scale to the y of both points when bit 0x40 is set and subtracts it when bit
  *   0x80 is set;
- * - takes a factor of 1, plus 0.03 when bit 0x1000 is set, minus 0.03 when bit 0x2000 is set,
- *   and, when the offset is longer than 0.1 or the factor is above 1, sets the start point to
- *   the end point plus the offset times the factor.
- * It then stores both points in the mode.
- * Each bit test compares the masked held word with the mask, as the original does (rlwinm and
- * cmplwi at 0x80008E70); testing the masked word alone gives 216 instructions instead of 222
- * (measured). */
+ * - takes a factor of 1, plus 0.03 when bit 0x1000 is set, minus 0.03 when bit 0x2000 is set, and,
+ *   when the offset is longer than 0.1 or the factor is above 1, sets the start point to the end
+ *   point plus the offset times the factor.
+ * It then stores both points in the mode. Each bit test compares the masked held word with the
+ * mask, as the original does (rlwinm and cmplwi at 0x80008E70); testing the masked word alone gives
+ * 216 instructions instead of 222 (measured). */
 void CameraModeMtnViewer::UnkSlot1(CameraRequest *, float) {
-    Fn8040DB6CEntry *element = fn_80009208()->GetEntry(0);
+    PadEntry *element = fn_80009208()->GetEntry(0);
 
     if (element == NULL || (element->state.held & 0x4000) == 0x4000 ||
         (element->state.held & 0x8000) == 0x8000) {

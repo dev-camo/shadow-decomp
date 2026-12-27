@@ -1,5 +1,5 @@
 #include "Game/PeripheralManagerImp.h"
-#include "Game/fn_8040D8DC.h"
+#include "Game/PadManager.h"
 
 namespace Sonicteam {
 namespace System {
@@ -8,7 +8,7 @@ namespace Peripheral {
 Pad2MouseImplementor::~Pad2MouseImplementor() {}
 
 bool Pad2MouseImplementor::Read(MouseSample *sample) {
-    Fn8040DB6CEntry *entry = fn_80009208()->GetEntry(m_pad);
+    PadEntry *entry = fn_80009208()->GetEntry(m_pad);
     if (entry) {
         sample->x = static_cast<int>(4.0f * entry->state.stick.x);
         sample->y = static_cast<int>(4.0f * entry->state.stick.y);

@@ -3,7 +3,7 @@
 #include "Game/UnkObject_80051734.h"
 #include "Game/KeyboardManager.h"
 #include "Game/MouseManager.h"
-#include "Game/fn_8040D8DC.h"
+#include "Game/PadManager.h"
 #include <cmath>
 #include <cstdlib>
 #include <cstring>
@@ -13,6 +13,7 @@ using Sonicteam::System::Peripheral::IKeyboardManagerImp;
 using Sonicteam::System::Peripheral::IManagerImp;
 using Sonicteam::System::Peripheral::IMouseManagerImp;
 using Sonicteam::System::Peripheral::Pad2MouseImplementor;
+using Sonicteam::System::Peripheral::PadState;
 using Sonicteam::System::Peripheral::Pad2Keyboard::Implementor;
 
 /* The buttons whose hold time m_holdFrames counts, in counter order: the four bits of the 0x3C0
@@ -150,7 +151,7 @@ void UnkObject_80051734::Update() {
     }
 
     if (m_userPads[0] >= 2 || m_userPads[1] >= 2) {
-        Fn8040DD24State *merged = &m_states[3];
+        PadState *merged = &m_states[3];
         merged->Reset();
         for (int pad = 0; pad < 2; pad++) {
             if (pad == m_userPads[0] || pad == m_userPads[1]) {

@@ -12,13 +12,16 @@ int IsPal50Hz(void) {
 #include "Game/DrawUtility.h"
 #include "Game/RsFramework.h"
 #include "Game/DiscError.h"
-#include "Game/fn_8040D8DC.h"
+#include "Game/PadManager.h"
 #include "rw/rtfsyst.h"
 #include <cstdint>
 #include <cstdio>
 #include <dolphin/gx.h>
 #include <dolphin/os.h>
 #include <dolphin/si.h>
+
+using Sonicteam::System::Peripheral::PadEntry;
+using Sonicteam::System::Peripheral::PadState;
 
 /* Sets rect's members (name inferred). */
 static inline void SetRect(RwRect *rect, RwInt32 x, RwInt32 y, RwInt32 w, RwInt32 h) {
@@ -348,12 +351,12 @@ BOOL PalSel::Update() {
             return FALSE;
         }
     } else if (m_state == STATE_MENU) {
-        Fn8040DD24State input;
+        PadState input;
         BOOL pressed = FALSE;
         input.pressed = 0;
         fn_80009208()->Update();
         for (unsigned int i = 0; i < fn_80009208()->GetCount(); i++) {
-            Fn8040DB6CEntry *entry = fn_80009208()->GetEntry(i);
+            PadEntry *entry = fn_80009208()->GetEntry(i);
             if (entry != NULL && entry->status == 0) {
                 pressed = TRUE;
                 input.pressed |= entry->state.pressed;

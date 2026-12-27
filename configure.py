@@ -1965,33 +1965,7 @@ config.libs = [
             Object(Matching, "Game/Vector3.cpp", cflags=cflags_library),
             Object(Matching, "Game/Vector3Utility.cpp", cflags=cflags_library),
             Object(Matching, "Game/ColorARGB.cpp", cflags=cflags_library),
-            # Pad manager, split by role while the poll still differs. Boundaries inferred.
-            Object(
-                Matching,
-                "Game/fn_8040D8DC.cpp",
-                cflags=cflags_game_cpp,
-                extra_cflags=["-Cpp_exceptions on"],
-            ),
-            Object(
-                Matching,
-                "Game/fn_8040D9EC.cpp",
-                cflags=cflags_game_cpp,
-                extra_cflags=["-Cpp_exceptions on"],
-            ),
-            Object(
-                Matching,
-                "Game/fn_8040DB6C.cpp",
-                cflags=cflags_game_cpp,
-                extra_cflags=["-Cpp_exceptions on"],
-            ),
-            Object(Matching, "Game/fn_8040DCE8.cpp"),
-            Object(
-                Matching,
-                "Game/fn_8040DD60.cpp",
-                cflags=cflags_game_cpp,
-                # Both stick functions have unwind records in the original.
-                extra_cflags=["-Cpp_exceptions on"],
-            ),
+            Object(Matching, "Game/PadManager.cpp", cflags=cflags_library),
             Object(
                 Matching,
                 "Game/Pad2MouseImplementor.cpp",

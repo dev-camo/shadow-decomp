@@ -2,7 +2,7 @@
 #define GAME_UNKOBJECT_80051734_H
 
 #include "Game/Singleton.h"
-#include "Game/fn_8040DB6C.h"
+#include "Game/PadState.h"
 #include <dolphin/types.h>
 #include "layout_check.h"
 
@@ -20,7 +20,7 @@ class UnkObject_80051734 {
     /* Returns element index of m_states (name inferred; TStageKeyNoInput::Update queries
      * element 4 through an inline accessor that evaluates UnkObjectSingleton_80051734::Instance()
      * before loading 0.0f). */
-    const Fn8040DD24State &GetElement(int index) const {
+    const Sonicteam::System::Peripheral::PadState &GetElement(int index) const {
         return m_states[index];
     }
 
@@ -102,10 +102,10 @@ class UnkObject_80051734 {
      * (0 when it is not held). */
     /* 0x000 */ short m_holdFrames[2][8];
     /* The input entries of fn_80009208's array that the two pads read (Initialize). */
-    /* 0x020 */ Fn8040DB6CEntry *m_entries[2];
+    /* 0x020 */ Sonicteam::System::Peripheral::PadEntry *m_entries[2];
     /* States 0 and 1 are the two pads, 3 their merge (Update), and 4 and 5 copies of the states
      * that m_userPads selects. State 2 is not written here. */
-    /* 0x028 */ Fn8040DD24State m_states[6];
+    /* 0x028 */ Sonicteam::System::Peripheral::PadState m_states[6];
     /* Set once Initialize has installed the managers. */
     /* 0x118 */ bool m_initialized;
     /* The pad indices copied to states 4 and 5: the pads of the two users (see

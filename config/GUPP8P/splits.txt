@@ -8640,31 +8640,12 @@ Game/MouseManager.cpp:
 	.text       start:0x8040E690 end:0x8040E92C
 	.sdata2     start:0x805FBE00 end:0x805FBE08
 
-Game/fn_8040D8DC.cpp:
-	extab       start:0x8000599C end:0x800059CC
-	extabindex  start:0x800078C8 end:0x800078E0
-	.text       start:0x8040E92C end:0x8040EA3C
+Game/PadManager.cpp:
+	extab       start:0x8000599C end:0x80005A24
+	extabindex  start:0x800078C8 end:0x80007934
+	.text       start:0x8040E92C end:0x8040EF60
 	.sdata      start:0x805EEDE8 end:0x805EEDF0
-
-Game/fn_8040D9EC.cpp:
-	extab       start:0x800059CC end:0x800059D4
-	extabindex  start:0x800078E0 end:0x800078EC
-	.text       start:0x8040EA3C end:0x8040EBBC
-
-Game/fn_8040DB6C.cpp:
-	extab       start:0x800059D4 end:0x80005A14
-	extabindex  start:0x800078EC end:0x8000791C
-	.text       start:0x8040EBBC end:0x8040ED38
-
-Game/fn_8040DCE8.cpp:
-	.text       start:0x8040ED38 end:0x8040EDB0
-	.sdata2     start:0x805FBE08 end:0x805FBE10
-
-Game/fn_8040DD60.cpp:
-	extab       start:0x80005A14 end:0x80005A24
-	extabindex  start:0x8000791C end:0x80007934
-	.text       start:0x8040EDB0 end:0x8040EF60
-	.sdata2     start:0x805FBE10 end:0x805FBE18
+	.sdata2     start:0x805FBE08 end:0x805FBE18
 
 Game/Pad2MouseImplementor.cpp:
 	extab       start:0x80005A24 end:0x80005A34

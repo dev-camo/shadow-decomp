@@ -2,7 +2,9 @@
 #include "Game/PlayerInput.h"
 #include "Game/MinMax.h"
 #include "Game/UnkObject_80051734.h"
-#include "Game/fn_8040D8DC.h"
+#include "Game/PadManager.h"
+
+using Sonicteam::System::Peripheral::PadEntry;
 
 namespace Player {
 
@@ -38,7 +40,7 @@ void PlayerInput::Update(float dt) {
     m_idleTime = Min(m_idleTime, 1000.0f);
     m_previousButtons = m_buttons;
     m_buttons = 0;
-    Fn8040DB6CEntry *entry = m_pad;
+    PadEntry *entry = m_pad;
     if (entry != 0) {
         u32 flags = entry->state.held;
         const u32 *mask = m_buttonMasks;

@@ -8,9 +8,9 @@ namespace SonicteamUSA {
 namespace System {
 namespace Camera {
 
-/* A camera mode that moves its two points with the values of the first element of
- * UnkEntryArray_8040DC5C. It adds no members (Create allocates 0xAC bytes). The virtual functions
- * are declared in the order of its vtable (0x8051C40C). */
+/* A camera mode that moves its two points with the values of the first element of PadManager. It
+ * adds no members (Create allocates 0xAC bytes). The virtual functions are declared in the order of
+ * its vtable (0x8051C40C). */
 class CameraModeMtnViewer : public CameraMode {
   public:
     CameraModeMtnViewer(const UnkCameraModeParams_8000EBB0 *params, int arg1)
