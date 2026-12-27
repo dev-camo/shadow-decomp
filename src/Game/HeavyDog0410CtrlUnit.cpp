@@ -36,30 +36,31 @@ HeavyDog0410CtrlUnit_Move::HeavyDog0410CtrlUnit_Move(HeavyDog0410VarParam *param
 
 HeavyDog0410CtrlUnit_Move::~HeavyDog0410CtrlUnit_Move() {}
 
-/* While HeavyDogVarParam::field_0x114 is zero, moves the boss for the step arg (behaviour from
- * the body; the meanings of the values are inferred): the acceleration field_0x128 becomes
- * (field_0xF8 - position) * m_params.field_0x0 - field_0x11C * m_params.field_0x4, the velocity
- * field_0x11C gains the acceleration times arg, the position of the boss gains the velocity times
- * arg, and field_0x118 grows by the length of the velocity times arg. While field_0x114 is not
- * zero, field_0x11C and field_0x128 are set to the zero vector instead. Either way field_0x108
- * gets the distance of the boss from field_0xF8, and the result is false. */
+/* While HeavyDogVarParam::m_moveStopped is zero, moves the boss for the step arg (behaviour from
+ * the body; the meanings of the values are inferred): the acceleration m_acceleration becomes
+ * (m_destination - position) * m_params.moveSpring - m_velocity * m_params.moveDrag, the velocity
+ * m_velocity gains the acceleration times arg, the position of the boss gains the velocity times
+ * arg, and m_travelDistance grows by the length of the velocity times arg. While m_moveStopped is
+ * not zero, m_velocity and m_acceleration are set to the zero vector instead. Either way
+ * m_destinationDistance gets the distance of the boss from m_destination, and the result is false.
+ */
 bool HeavyDog0410CtrlUnit_Move::Update(float arg) {
-    if (!m_heavyDog0410Param->field_0x114) {
-        Vector3 difference(m_heavyDog0410Param->field_0xF8 -
+    if (!m_heavyDog0410Param->m_moveStopped) {
+        Vector3 difference(m_heavyDog0410Param->m_destination -
                            m_heavyDog0410Param->m_charInfo->m_position);
-        m_heavyDog0410Param->field_0x128 = difference * m_heavyDog0410Param->m_params.field_0x0;
-        m_heavyDog0410Param->field_0x128 -=
-            m_heavyDog0410Param->field_0x11C * m_heavyDog0410Param->m_params.field_0x4;
-        m_heavyDog0410Param->field_0x11C += m_heavyDog0410Param->field_0x128 * arg;
-        m_heavyDog0410Param->m_charInfo->m_position += m_heavyDog0410Param->field_0x11C * arg;
-        m_heavyDog0410Param->field_0x118 += (m_heavyDog0410Param->field_0x11C * arg).Length();
+        m_heavyDog0410Param->m_acceleration = difference * m_heavyDog0410Param->m_params.moveSpring;
+        m_heavyDog0410Param->m_acceleration -=
+            m_heavyDog0410Param->m_velocity * m_heavyDog0410Param->m_params.moveDrag;
+        m_heavyDog0410Param->m_velocity += m_heavyDog0410Param->m_acceleration * arg;
+        m_heavyDog0410Param->m_charInfo->m_position += m_heavyDog0410Param->m_velocity * arg;
+        m_heavyDog0410Param->m_travelDistance += (m_heavyDog0410Param->m_velocity * arg).Length();
     } else {
-        m_heavyDog0410Param->field_0x11C = g_zeroVector;
-        m_heavyDog0410Param->field_0x128 = g_zeroVector;
+        m_heavyDog0410Param->m_velocity = g_zeroVector;
+        m_heavyDog0410Param->m_acceleration = g_zeroVector;
     }
 
-    m_heavyDog0410Param->field_0x108 =
-        (m_heavyDog0410Param->field_0xF8 - m_heavyDog0410Param->m_charInfo->m_position).Length();
+    m_heavyDog0410Param->m_destinationDistance =
+        (m_heavyDog0410Param->m_destination - m_heavyDog0410Param->m_charInfo->m_position).Length();
     return false;
 }
 
@@ -152,23 +153,24 @@ HeavyDog0410CtrlUnit_Mine::~HeavyDog0410CtrlUnit_Mine() {
 
 /* Adds arg to m_time and runs the state (behaviour from the body; what the states stand for is
  * inferred from it):
- * - 0: becomes state 2 and clears m_time once m_time is above HeavyDog0410VarParam::field_0x1E8.
+ * - 0: becomes state 2 and clears m_time once m_time is above HeavyDog0410VarParam::m_mineLifetime.
  * - 1: releases the Target when there is one and continues as state 2; the state stays 1 until that
  *   changes it.
- * - 2: becomes state 3 and clears m_time once m_time is above field_0x1EC. Until then the colour
- *   for the models gets alpha 0 while the number of whole tenths in m_time is even, and sound
- *   0x7D38 is passed to AudioManager::Play at the mine's position in the update where that number
- *   turns even.
+ * - 2: becomes state 3 and clears m_time once m_time is above m_mineBlinkDuration. Until then the
+ *   colour for the models gets alpha 0 while the number of whole tenths in m_time is even, and
+ *   sound 0x7D38 is passed to AudioManager::Play at the mine's position in the update where that
+ *   number turns even.
  * - 3: requests a CommonBomb at the mine's position (fn_801DD0BC with 0, 1 and 1.0), releases the
  *   Target and the probe when they exist and becomes state 4. This change does not clear m_time.
- * - 4: the colour gets alpha 0. Once m_time is above field_0x1F0 the function returns true at once,
- *   without the steps below; until then the mine does not move. The colour, white with alpha 255
- *   unless the state changed it, is then passed to SetClumpRenderColor for each model that exists.
- *   Unless the state was 4 at the start of the call, the mine then moves: the acceleration is
- *   (m_destination - m_position) * field_0x1F4 - m_velocity * field_0x1F8, m_velocity gains the
- *   acceleration times arg and m_position gains m_velocity times arg. The update that leaves state
- *   3 still moves the mine. Last each frame that exists, the Target when there is one and the probe
- *   when there is one are moved to m_position, and the result is false. */
+ * - 4: the colour gets alpha 0. Once m_time is above m_mineRemoveDelay the function returns true
+ *   at once, without the steps below; until then the mine does not move. The colour, white with
+ *   alpha 255 unless the state changed it, is then passed to SetClumpRenderColor for each model
+ *   that exists. Unless the state was 4 at the start of the call, the mine then moves: the
+ *   acceleration is (m_destination - m_position) * m_mineSpring - m_velocity * m_mineDrag,
+ *   m_velocity gains the acceleration times arg and m_position gains m_velocity times arg. The
+ *   update that leaves state 3 still moves the mine. Last each frame that exists, the Target when
+ *   there is one and the probe when there is one are moved to m_position, and the result is false.
+ */
 bool HeavyDog0410CtrlUnit_Mine::Update(float arg) {
     m_time += arg;
 
@@ -177,7 +179,7 @@ bool HeavyDog0410CtrlUnit_Mine::Update(float arg) {
 
     switch (m_state) {
     case 0:
-        if (m_time > m_heavyDog0410Param->field_0x1E8) {
+        if (m_time > m_heavyDog0410Param->m_mineLifetime) {
             m_state = 2;
             m_time = 0.0f;
         }
@@ -188,7 +190,7 @@ bool HeavyDog0410CtrlUnit_Mine::Update(float arg) {
         }
         /* fallthrough */
     case 2:
-        if (m_time > m_heavyDog0410Param->field_0x1EC) {
+        if (m_time > m_heavyDog0410Param->m_mineBlinkDuration) {
             m_state = 3;
             m_time = 0.0f;
         } else if (static_cast<int>(m_time / 0.1f) % 2 == 0) {
@@ -210,7 +212,7 @@ bool HeavyDog0410CtrlUnit_Mine::Update(float arg) {
         break;
     case 4:
         color.alpha = 0;
-        if (m_time > m_heavyDog0410Param->field_0x1F0) {
+        if (m_time > m_heavyDog0410Param->m_mineRemoveDelay) {
             return true;
         }
         stopped = true;
@@ -228,8 +230,8 @@ bool HeavyDog0410CtrlUnit_Mine::Update(float arg) {
 
     if (!stopped) {
         Vector3 difference(m_destination - m_position);
-        Vector3 acceleration(difference * m_heavyDog0410Param->field_0x1F4);
-        acceleration -= m_velocity * m_heavyDog0410Param->field_0x1F8;
+        Vector3 acceleration(difference * m_heavyDog0410Param->m_mineSpring);
+        acceleration -= m_velocity * m_heavyDog0410Param->m_mineDrag;
         m_velocity += acceleration * arg;
         m_position += m_velocity * arg;
     }

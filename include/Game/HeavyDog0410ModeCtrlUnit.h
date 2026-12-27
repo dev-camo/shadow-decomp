@@ -30,8 +30,8 @@ class HeavyDog0410ModeCtrlUnit_WAIT : public HeavyDog0410CtrlUnit {
   public:
     HeavyDog0410ModeCtrlUnit_WAIT(HeavyDog0410VarParam *param)
         : BossCtrlUnit(param), HeavyDog0410CtrlUnit(param) {
-        m_heavyDog0410Param->field_0x114 = 0;
-        m_heavyDog0410Param->field_0x115 = 0;
+        m_heavyDog0410Param->m_moveStopped = 0;
+        m_heavyDog0410Param->m_turnStopped = 0;
     }
     virtual ~HeavyDog0410ModeCtrlUnit_WAIT();
     virtual bool Update(float arg);
@@ -42,8 +42,8 @@ class HeavyDog0410ModeCtrlUnit_EDIT : public HeavyDog0410CtrlUnit {
   public:
     HeavyDog0410ModeCtrlUnit_EDIT(HeavyDog0410VarParam *param)
         : BossCtrlUnit(param), HeavyDog0410CtrlUnit(param) {
-        m_heavyDog0410Param->field_0x114 = 1;
-        m_heavyDog0410Param->field_0x115 = 1;
+        m_heavyDog0410Param->m_moveStopped = 1;
+        m_heavyDog0410Param->m_turnStopped = 1;
     }
     virtual ~HeavyDog0410ModeCtrlUnit_EDIT();
     virtual bool Update(float arg);
@@ -54,8 +54,8 @@ class HeavyDog0410ModeCtrlUnit_CHASE : public HeavyDog0410CtrlUnit {
   public:
     HeavyDog0410ModeCtrlUnit_CHASE(HeavyDog0410VarParam *param)
         : BossCtrlUnit(param), HeavyDog0410CtrlUnit(param) {
-        m_heavyDog0410Param->field_0x114 = 0;
-        m_heavyDog0410Param->field_0x115 = 0;
+        m_heavyDog0410Param->m_moveStopped = 0;
+        m_heavyDog0410Param->m_turnStopped = 0;
         m_timer = 0.0f;
     }
     virtual ~HeavyDog0410ModeCtrlUnit_CHASE();
@@ -70,8 +70,8 @@ class HeavyDog0410ModeCtrlUnit_ESCAPE : public HeavyDog0410CtrlUnit {
   public:
     HeavyDog0410ModeCtrlUnit_ESCAPE(HeavyDog0410VarParam *param)
         : BossCtrlUnit(param), HeavyDog0410CtrlUnit(param) {
-        m_heavyDog0410Param->field_0x114 = 0;
-        m_heavyDog0410Param->field_0x115 = 0;
+        m_heavyDog0410Param->m_moveStopped = 0;
+        m_heavyDog0410Param->m_turnStopped = 0;
     }
     virtual ~HeavyDog0410ModeCtrlUnit_ESCAPE();
     virtual bool Update(float arg);
@@ -83,15 +83,16 @@ class HeavyDog0410ModeCtrlUnit_GET_ATK : public HeavyDog0410CtrlUnit {
     HeavyDog0410ModeCtrlUnit_GET_ATK(HeavyDog0410VarParam *param)
         : BossCtrlUnit(param), HeavyDog0410CtrlUnit(param) {
         m_heavyDog0410Param->field_0x18 = 1;
-        m_heavyDog0410Param->field_0x114 = 1;
-        m_heavyDog0410Param->field_0x1D0++;
-        field_0x10 = 0.0f;
+        m_heavyDog0410Param->m_moveStopped = 1;
+        m_heavyDog0410Param->m_comboHits++;
+        m_timer = 0.0f;
     }
     virtual ~HeavyDog0410ModeCtrlUnit_GET_ATK();
     virtual bool Update(float arg);
 
-    /* Update adds g_gameState.frameTime.play.time to it while the variables' field_0x18 is set. */
-    /* 0x10 */ float field_0x10;
+    /* Update adds g_gameState.frameTime.play.time to it while the variables' field_0x18 is set
+     * (name inferred). */
+    /* 0x10 */ float m_timer;
 };
 CHECK_SIZEOF(HeavyDog0410ModeCtrlUnit_GET_ATK, 0x24);
 
@@ -104,8 +105,8 @@ class HeavyDog0410ModeCtrlUnit_START : public HeavyDog0410CtrlUnit {
         m_heavyDog0410Param->m_charInfo->m_position = g_zeroVector;
         m_heavyDog0410Param->m_charInfo->m_rotation = g_zeroRotation;
         m_heavyDog0410Param->field_0x18 = 1;
-        m_heavyDog0410Param->field_0x114 = 1;
-        m_heavyDog0410Param->field_0x115 = 1;
+        m_heavyDog0410Param->m_moveStopped = 1;
+        m_heavyDog0410Param->m_turnStopped = 1;
         m_heavyDog0410Param->AddCtrlUnit(new BossCtrlUnit_PlayCameraMotion(
             m_heavyDog0410Param, 14, &g_zeroVector, &g_zeroRotation, 0.0f, 0.0f));
         m_heavyDog0410Param->field_0x1A = 0;
@@ -124,8 +125,8 @@ class HeavyDog0410ModeCtrlUnit_BELOW_HALF : public HeavyDog0410CtrlUnit {
         stMtnRequestSingleMotion(m_heavyDog0410Param->field_0x3C,
                                  m_heavyDog0410Param->field_0x44 + 2);
         m_heavyDog0410Param->field_0x18 = 1;
-        m_heavyDog0410Param->field_0x114 = 1;
-        m_heavyDog0410Param->field_0x115 = 1;
+        m_heavyDog0410Param->m_moveStopped = 1;
+        m_heavyDog0410Param->m_turnStopped = 1;
         m_heavyDog0410Param->AddCtrlUnit(
             new BossCtrlUnit_PlayCameraMotion(m_heavyDog0410Param, 12, 0.0f, 0.0f));
         m_heavyDog0410Param->field_0x1A = 0;
@@ -141,14 +142,14 @@ class HeavyDog0410ModeCtrlUnit_DESTROY : public HeavyDog0410CtrlUnit {
   public:
     HeavyDog0410ModeCtrlUnit_DESTROY(HeavyDog0410VarParam *param)
         : BossCtrlUnit(param), HeavyDog0410CtrlUnit(param) {
-        field_0x18 = 0;
+        m_goalRequested = 0;
         stMtnRequestSingleMotion(m_heavyDog0410Param->field_0x3C,
                                  m_heavyDog0410Param->field_0x44 + 3);
         m_heavyDog0410Param->m_charInfo->m_position = g_zeroVector;
         m_heavyDog0410Param->m_charInfo->m_rotation = g_zeroRotation;
         m_heavyDog0410Param->field_0x18 = 1;
-        m_heavyDog0410Param->field_0x114 = 1;
-        m_heavyDog0410Param->field_0x115 = 1;
+        m_heavyDog0410Param->m_moveStopped = 1;
+        m_heavyDog0410Param->m_turnStopped = 1;
         m_heavyDog0410Param->AddCtrlUnit(new BossCtrlUnit_PlayCameraMotion(
             m_heavyDog0410Param, 13, &m_heavyDog0410Param->m_charInfo->m_position,
             &m_heavyDog0410Param->m_charInfo->m_rotation, 0.0f, 0.0f));
@@ -161,10 +162,11 @@ class HeavyDog0410ModeCtrlUnit_DESTROY : public HeavyDog0410CtrlUnit {
     virtual bool Update(float arg);
 
     /* Nothing in this file assigns it; the destructor requests a stop of the effect it refers to,
-     * if any. */
-    /* 0x10 */ boost::weak_ptr<Effect::System::EffectElement> field_0x10;
-    /* Update sets it when it calls fn_80175EEC, and does nothing more while it is set. */
-    /* 0x18 */ u8 field_0x18;
+     * if any (name inferred). */
+    /* 0x10 */ boost::weak_ptr<Effect::System::EffectElement> m_effect;
+    /* Update sets it when it calls fn_80175EEC, and does nothing more while it is set (name
+     * inferred). */
+    /* 0x18 */ u8 m_goalRequested;
 };
 CHECK_SIZEOF(HeavyDog0410ModeCtrlUnit_DESTROY, 0x2C);
 
@@ -172,7 +174,7 @@ class HeavyDog0410ModeCtrlUnit_ATK_ROCKET : public HeavyDog0410CtrlUnit {
   public:
     HeavyDog0410ModeCtrlUnit_ATK_ROCKET(HeavyDog0410VarParam *param)
         : BossCtrlUnit(param), HeavyDog0410CtrlUnit(param) {
-        m_heavyDog0410Param->field_0x144[m_heavyDog0410Param->field_0x138].field_0x2 = 1;
+        m_heavyDog0410Param->m_launchers[m_heavyDog0410Param->m_selectedLauncher].fireRequested = 1;
     }
     virtual ~HeavyDog0410ModeCtrlUnit_ATK_ROCKET();
     virtual bool Update(float arg);
@@ -183,18 +185,18 @@ class HeavyDog0410ModeCtrlUnit_ATK_BARRIER : public HeavyDog0410CtrlUnit {
   public:
     HeavyDog0410ModeCtrlUnit_ATK_BARRIER(HeavyDog0410VarParam *param)
         : BossCtrlUnit(param), HeavyDog0410CtrlUnit(param) {
-        m_heavyDog0410Param->field_0x114 = 0;
-        m_heavyDog0410Param->field_0x115 = 1;
+        m_heavyDog0410Param->m_moveStopped = 0;
+        m_heavyDog0410Param->m_turnStopped = 1;
         m_timer = 0.0f;
         UnkManager_80109D64::Instance()->EntryMessage(229, 0, 0, 0);
-        m_heavyDog0410Param->field_0x1C0 = m_heavyDog0410Param->field_0x1C4 + 1.0f;
+        m_heavyDog0410Param->m_energy = m_heavyDog0410Param->m_maxEnergy + 1.0f;
         m_state = 0;
     }
     virtual ~HeavyDog0410ModeCtrlUnit_ATK_BARRIER();
     virtual bool Update(float arg);
 
     /* 0x10 */ s32 m_state; /* the case of Update's switch, 0 or 1 (name inferred) */
-    /* Update adds its argument to it and compares the sum with 1.5 and m_params.field_0x64; it
+    /* Update adds its argument to it and compares the sum with 1.5 and m_params.barrierDuration; it
      * restarts from 0 when the state changes to 1 (name inferred). */
     /* 0x14 */ float m_timer;
 };
@@ -205,12 +207,12 @@ class HeavyDog0410ModeCtrlUnit_ATK_MINE : public HeavyDog0410CtrlUnit {
     HeavyDog0410ModeCtrlUnit_ATK_MINE(HeavyDog0410VarParam *param)
         : BossCtrlUnit(param), HeavyDog0410CtrlUnit(param) {
         /* The mine's arguments (local names inferred): arg1 is nodePosition4500, the translation
-         * of the motion's node 4500; arg3 is minePoint, the point field_0x1DC from node 4010's
-         * translation towards field_0x194; arg2 is mineVector, the horizontal direction from
-         * node 4010 towards field_0x194 scaled by field_0x1E0, with field_0x1E4 as its y, plus
-         * field_0x11C. Vector3::Normalized gives the zero vector for a difference shorter than
-         * 1e-6, so minePoint is then node 4010's translation and mineVector has no horizontal part
-         * before field_0x11C is added. */
+         * of the motion's node 4500; arg3 is minePoint, the point m_mineTargetDistance from node
+         * 4010's translation towards m_playerPosition; arg2 is mineVector, the horizontal
+         * direction from node 4010 towards m_playerPosition scaled by m_mineHorizontalSpeed, with
+         * m_mineVerticalSpeed as its y, plus m_velocity. Vector3::Normalized gives the zero vector
+         * for a difference shorter than 1e-6, so minePoint is then node 4010's translation and
+         * mineVector has no horizontal part before m_velocity is added. */
         Matrix34 matrix;
         MotionTransform *transform = stMtnGetNodeTransform(m_heavyDog0410Param->field_0x3C, 4500);
         MotionMatrixToMatrix34(&matrix, &transform->matrix);
@@ -218,13 +220,14 @@ class HeavyDog0410ModeCtrlUnit_ATK_MINE : public HeavyDog0410CtrlUnit {
         transform = stMtnGetNodeTransform(m_heavyDog0410Param->field_0x3C, 4010);
         MotionMatrixToMatrix34(&matrix, &transform->matrix);
         Vector3 nodePosition4010 = GetTranslation(&matrix);
-        Vector3 minePoint = m_heavyDog0410Param->field_0x194 - nodePosition4010;
-        minePoint = minePoint.Normalized() * m_heavyDog0410Param->field_0x1DC + nodePosition4010;
-        Vector3 mineVector = m_heavyDog0410Param->field_0x194 - nodePosition4010;
+        Vector3 minePoint = m_heavyDog0410Param->m_playerPosition - nodePosition4010;
+        minePoint =
+            minePoint.Normalized() * m_heavyDog0410Param->m_mineTargetDistance + nodePosition4010;
+        Vector3 mineVector = m_heavyDog0410Param->m_playerPosition - nodePosition4010;
         mineVector.y = 0.0f;
-        mineVector = mineVector.Normalized() * m_heavyDog0410Param->field_0x1E0;
-        mineVector.y = m_heavyDog0410Param->field_0x1E4;
-        mineVector += m_heavyDog0410Param->field_0x11C;
+        mineVector = mineVector.Normalized() * m_heavyDog0410Param->m_mineHorizontalSpeed;
+        mineVector.y = m_heavyDog0410Param->m_mineVerticalSpeed;
+        mineVector += m_heavyDog0410Param->m_velocity;
         m_heavyDog0410Param->AddCtrlUnit(new HeavyDog0410CtrlUnit_Mine(
             m_heavyDog0410Param, &nodePosition4500, &mineVector, &minePoint));
     }

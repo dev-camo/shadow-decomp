@@ -35,14 +35,14 @@ class HeavyDog0510ModeCtrlUnit_WAIT : public HeavyDog0510CtrlUnit {
   public:
     HeavyDog0510ModeCtrlUnit_WAIT(HeavyDog0510VarParam *param)
         : BossCtrlUnit(param), HeavyDog0510CtrlUnit(param) {
-        m_heavyDog0510Param->field_0x114 = 0;
-        m_heavyDog0510Param->field_0x115 = 0;
+        m_heavyDog0510Param->m_moveStopped = 0;
+        m_heavyDog0510Param->m_turnStopped = 0;
     }
 
     virtual ~HeavyDog0510ModeCtrlUnit_WAIT() {}
 
     virtual bool Update(float arg) {
-        if (m_heavyDog0510Param->field_0x1C0 >= m_heavyDog0510Param->field_0x1C4) {
+        if (m_heavyDog0510Param->m_energy >= m_heavyDog0510Param->m_maxEnergy) {
             m_heavyDog0510Param->field_0x14 = 3;
         } else {
             m_heavyDog0510Param->field_0x14 = 4;
@@ -56,11 +56,11 @@ class HeavyDog0510ModeCtrlUnit_EDIT : public HeavyDog0510CtrlUnit {
   public:
     HeavyDog0510ModeCtrlUnit_EDIT(HeavyDog0510VarParam *param)
         : BossCtrlUnit(param), HeavyDog0510CtrlUnit(param) {
-        m_heavyDog0510Param->field_0x114 = 1;
+        m_heavyDog0510Param->m_moveStopped = 1;
     }
 
     virtual ~HeavyDog0510ModeCtrlUnit_EDIT() {
-        m_heavyDog0510Param->field_0x114 = 0;
+        m_heavyDog0510Param->m_moveStopped = 0;
     }
 
     virtual bool Update(float arg) {
@@ -73,37 +73,39 @@ class HeavyDog0510ModeCtrlUnit_CHASE : public HeavyDog0510CtrlUnit {
   public:
     HeavyDog0510ModeCtrlUnit_CHASE(HeavyDog0510VarParam *param)
         : BossCtrlUnit(param), HeavyDog0510CtrlUnit(param) {
-        m_heavyDog0510Param->field_0x114 = 0;
-        m_heavyDog0510Param->field_0x115 = 0;
-        field_0x10 = 0.0f;
-        field_0x14 = 0;
+        m_heavyDog0510Param->m_moveStopped = 0;
+        m_heavyDog0510Param->m_turnStopped = 0;
+        m_timer = 0.0f;
+        m_bombCount = 0;
     }
 
     virtual ~HeavyDog0510ModeCtrlUnit_CHASE() {}
 
     virtual bool Update(float arg) {
-        field_0x10 += arg;
+        m_timer += arg;
 
-        m_heavyDog0510Param->field_0xF8.y = m_heavyDog0510Param->field_0x17C.y;
-        if (m_heavyDog0510Param->field_0xF8.y < 0.0f) {
-            m_heavyDog0510Param->field_0xF8.y = 0.0f;
-        } else if (m_heavyDog0510Param->field_0xF8.y > 200.0f) {
-            m_heavyDog0510Param->field_0xF8.y = 200.0f;
+        m_heavyDog0510Param->m_destination.y = m_heavyDog0510Param->m_targetPosition.y;
+        if (m_heavyDog0510Param->m_destination.y < 0.0f) {
+            m_heavyDog0510Param->m_destination.y = 0.0f;
+        } else if (m_heavyDog0510Param->m_destination.y > 200.0f) {
+            m_heavyDog0510Param->m_destination.y = 200.0f;
         }
 
-        if (m_heavyDog0510Param->field_0x17C.Length() < 10.0f) {
-            m_heavyDog0510Param->field_0x104 = m_heavyDog0510Param->field_0x1B8 + g_pi;
+        if (m_heavyDog0510Param->m_targetPosition.Length() < 10.0f) {
+            m_heavyDog0510Param->m_destOrbitAngle = m_heavyDog0510Param->m_targetOrbitAngle + g_pi;
         } else {
-            m_heavyDog0510Param->field_0x104 = m_heavyDog0510Param->field_0x1B8;
+            m_heavyDog0510Param->m_destOrbitAngle = m_heavyDog0510Param->m_targetOrbitAngle;
         }
 
-        if (m_heavyDog0510Param->field_0x1B0 < m_heavyDog0510Param->m_params.field_0x5C - 30.0f &&
-            m_heavyDog0510Param->field_0x1B4 < m_heavyDog0510Param->m_params.field_0x10) {
+        if (m_heavyDog0510Param->m_targetDistance <
+                m_heavyDog0510Param->m_params.barrierRadius - 30.0f &&
+            m_heavyDog0510Param->m_targetHeightDiff <
+                m_heavyDog0510Param->m_params.arrivalDistance) {
             m_heavyDog0510Param->field_0x14 = 10;
         }
 
-        if (m_heavyDog0510Param->field_0x17C.y < -52.0f) {
-            if (field_0x10 > m_heavyDog0510Param->field_0x1E0) {
+        if (m_heavyDog0510Param->m_targetPosition.y < -52.0f) {
+            if (m_timer > m_heavyDog0510Param->m_bombInterval) {
                 /* The same bomb as in HeavyDog0510ModeCtrlUnit_ATK_MINE's constructor. */
                 Matrix34 matrix;
                 MotionTransform *transform =
@@ -113,9 +115,9 @@ class HeavyDog0510ModeCtrlUnit_CHASE : public HeavyDog0510CtrlUnit {
                 Vector3 position(GetTranslation(&matrix));
                 Vector3 velocity(g_zeroVector - m_heavyDog0510Param->m_charInfo->m_position);
                 velocity.y = 0.0f;
-                velocity = velocity.Normalized() * m_heavyDog0510Param->field_0x1E8;
+                velocity = velocity.Normalized() * m_heavyDog0510Param->m_bombSpeed;
 
-                Vector3 offset(m_heavyDog0510Param->field_0x1EC * RandomFloat(), 0.0f, 0.0f);
+                Vector3 offset(m_heavyDog0510Param->m_bombSpread * RandomFloat(), 0.0f, 0.0f);
                 matrix = g_identityMatrix;
                 matrix.RotateY(g_pi * RandomFloat());
                 offset = matrix * offset;
@@ -124,24 +126,25 @@ class HeavyDog0510ModeCtrlUnit_CHASE : public HeavyDog0510CtrlUnit {
                 m_heavyDog0510Param->AddCtrlUnit(
                     new HeavyDog0510CtrlUnit_Bomb(m_heavyDog0510Param, &position, &velocity));
 
-                if (++field_0x14 >= m_heavyDog0510Param->field_0x1E4) {
-                    field_0x14 = 0;
-                    field_0x10 = 0.0f;
+                if (++m_bombCount >= m_heavyDog0510Param->m_bombBatchCount) {
+                    m_bombCount = 0;
+                    m_timer = 0.0f;
                 } else {
-                    field_0x10 = m_heavyDog0510Param->field_0x1E0 - 0.1f;
+                    m_timer = m_heavyDog0510Param->m_bombInterval - 0.1f;
                 }
             }
         } else {
-            m_heavyDog0510Param->field_0x144[m_heavyDog0510Param->field_0x138].field_0x2 = 1;
+            m_heavyDog0510Param->m_launchers[m_heavyDog0510Param->m_selectedLauncher]
+                .fireRequested = 1;
         }
         return false;
     }
 
-    /* 0x10 */ float field_0x10; /* cleared by the constructor; Update adds its argument */
-    /* Cleared by the constructor. Update's count of bomb creation attempts in the current batch:
-     * it is incremented after each attempt, even when the Bomb allocation fails, and cleared
-     * (with field_0x10) when it reaches or exceeds field_0x1E4. */
-    /* 0x14 */ s32 field_0x14;
+    /* 0x10 */ float m_timer; /* cleared by the constructor; Update adds its argument (inferred) */
+    /* Cleared by the constructor (name inferred). Update's count of bomb creation attempts in the
+     * current batch: incremented after each attempt, even when Bomb allocation fails, and cleared
+     * (with m_timer) when it reaches or exceeds m_bombBatchCount. */
+    /* 0x14 */ s32 m_bombCount;
 };
 CHECK_SIZEOF(HeavyDog0510ModeCtrlUnit_CHASE, 0x28);
 
@@ -149,38 +152,38 @@ class HeavyDog0510ModeCtrlUnit_ESCAPE : public HeavyDog0510CtrlUnit {
   public:
     HeavyDog0510ModeCtrlUnit_ESCAPE(HeavyDog0510VarParam *param)
         : BossCtrlUnit(param), HeavyDog0510CtrlUnit(param) {
-        m_heavyDog0510Param->field_0x114 = 0;
-        m_heavyDog0510Param->field_0x115 = 0;
-        m_heavyDog0510Param->field_0x104 = m_heavyDog0510Param->field_0x1B8 + g_pi;
-        m_heavyDog0510Param->field_0x117 = 0;
-        field_0x10 = 0.0f;
-        field_0x14 = 0;
+        m_heavyDog0510Param->m_moveStopped = 0;
+        m_heavyDog0510Param->m_turnStopped = 0;
+        m_heavyDog0510Param->m_destOrbitAngle = m_heavyDog0510Param->m_targetOrbitAngle + g_pi;
+        m_heavyDog0510Param->m_damaged = 0;
+        m_timer = 0.0f;
+        m_bombCount = 0;
     }
 
     virtual ~HeavyDog0510ModeCtrlUnit_ESCAPE() {}
 
     virtual bool Update(float arg) {
-        field_0x10 += arg;
+        m_timer += arg;
 
-        m_heavyDog0510Param->field_0xF8.y = m_heavyDog0510Param->field_0x17C.y;
-        if (m_heavyDog0510Param->field_0xF8.y < 0.0f) {
-            m_heavyDog0510Param->field_0xF8.y = 0.0f;
-        } else if (m_heavyDog0510Param->field_0xF8.y > 180.0f) {
-            m_heavyDog0510Param->field_0xF8.y = 180.0f;
+        m_heavyDog0510Param->m_destination.y = m_heavyDog0510Param->m_targetPosition.y;
+        if (m_heavyDog0510Param->m_destination.y < 0.0f) {
+            m_heavyDog0510Param->m_destination.y = 0.0f;
+        } else if (m_heavyDog0510Param->m_destination.y > 180.0f) {
+            m_heavyDog0510Param->m_destination.y = 180.0f;
         }
 
-        if (m_heavyDog0510Param->field_0x117) {
-            m_heavyDog0510Param->field_0x104 = m_heavyDog0510Param->field_0x1B8 + g_pi;
-            m_heavyDog0510Param->field_0x117 = 0;
+        if (m_heavyDog0510Param->m_damaged) {
+            m_heavyDog0510Param->m_destOrbitAngle = m_heavyDog0510Param->m_targetOrbitAngle + g_pi;
+            m_heavyDog0510Param->m_damaged = 0;
         }
 
-        if (m_heavyDog0510Param->field_0x1C0 >= m_heavyDog0510Param->field_0x1C4) {
+        if (m_heavyDog0510Param->m_energy >= m_heavyDog0510Param->m_maxEnergy) {
             m_heavyDog0510Param->field_0x14 = 2;
             UnkManager_80109D64::Instance()->EntryMessage(0xF1, 0, 0, 0);
         }
 
-        if (m_heavyDog0510Param->field_0x17C.y < -52.0f) {
-            if (field_0x10 > m_heavyDog0510Param->field_0x1E0) {
+        if (m_heavyDog0510Param->m_targetPosition.y < -52.0f) {
+            if (m_timer > m_heavyDog0510Param->m_bombInterval) {
                 /* The same bomb as in HeavyDog0510ModeCtrlUnit_ATK_MINE's constructor. */
                 Matrix34 matrix;
                 MotionTransform *transform =
@@ -190,9 +193,9 @@ class HeavyDog0510ModeCtrlUnit_ESCAPE : public HeavyDog0510CtrlUnit {
                 Vector3 position(GetTranslation(&matrix));
                 Vector3 velocity(g_zeroVector - m_heavyDog0510Param->m_charInfo->m_position);
                 velocity.y = 0.0f;
-                velocity = velocity.Normalized() * m_heavyDog0510Param->field_0x1E8;
+                velocity = velocity.Normalized() * m_heavyDog0510Param->m_bombSpeed;
 
-                Vector3 offset(m_heavyDog0510Param->field_0x1EC * RandomFloat(), 0.0f, 0.0f);
+                Vector3 offset(m_heavyDog0510Param->m_bombSpread * RandomFloat(), 0.0f, 0.0f);
                 matrix = g_identityMatrix;
                 matrix.RotateY(g_pi * RandomFloat());
                 offset = matrix * offset;
@@ -201,21 +204,22 @@ class HeavyDog0510ModeCtrlUnit_ESCAPE : public HeavyDog0510CtrlUnit {
                 m_heavyDog0510Param->AddCtrlUnit(
                     new HeavyDog0510CtrlUnit_Bomb(m_heavyDog0510Param, &position, &velocity));
 
-                if (++field_0x14 >= m_heavyDog0510Param->field_0x1E4) {
-                    field_0x14 = 0;
-                    field_0x10 = 0.0f;
+                if (++m_bombCount >= m_heavyDog0510Param->m_bombBatchCount) {
+                    m_bombCount = 0;
+                    m_timer = 0.0f;
                 } else {
-                    field_0x10 = m_heavyDog0510Param->field_0x1E0 - 0.1f;
+                    m_timer = m_heavyDog0510Param->m_bombInterval - 0.1f;
                 }
             }
         } else {
-            m_heavyDog0510Param->field_0x144[m_heavyDog0510Param->field_0x138].field_0x2 = 1;
+            m_heavyDog0510Param->m_launchers[m_heavyDog0510Param->m_selectedLauncher]
+                .fireRequested = 1;
         }
         return false;
     }
 
-    /* 0x10 */ float field_0x10; /* as in HeavyDog0510ModeCtrlUnit_CHASE */
-    /* 0x14 */ s32 field_0x14;   /* as in HeavyDog0510ModeCtrlUnit_CHASE */
+    /* 0x10 */ float m_timer;   /* as in HeavyDog0510ModeCtrlUnit_CHASE (name inferred) */
+    /* 0x14 */ s32 m_bombCount; /* as in HeavyDog0510ModeCtrlUnit_CHASE (name inferred) */
 };
 CHECK_SIZEOF(HeavyDog0510ModeCtrlUnit_ESCAPE, 0x28);
 
@@ -224,9 +228,9 @@ class HeavyDog0510ModeCtrlUnit_GET_ATK : public HeavyDog0510CtrlUnit {
     HeavyDog0510ModeCtrlUnit_GET_ATK(HeavyDog0510VarParam *param)
         : BossCtrlUnit(param), HeavyDog0510CtrlUnit(param) {
         m_heavyDog0510Param->field_0x18 = 1;
-        m_heavyDog0510Param->field_0x114 = 1;
-        m_heavyDog0510Param->field_0x1D0++;
-        field_0x10 = 0.0f;
+        m_heavyDog0510Param->m_moveStopped = 1;
+        m_heavyDog0510Param->m_comboHits++;
+        m_timer = 0.0f;
     }
 
     virtual ~HeavyDog0510ModeCtrlUnit_GET_ATK() {
@@ -235,8 +239,8 @@ class HeavyDog0510ModeCtrlUnit_GET_ATK : public HeavyDog0510CtrlUnit {
 
     virtual bool Update(float arg) {
         if (m_heavyDog0510Param->field_0x18) {
-            field_0x10 += g_gameState.frameTime.play.time;
-            if (field_0x10 > m_heavyDog0510Param->m_params.field_0x24) {
+            m_timer += g_gameState.frameTime.play.time;
+            if (m_timer > m_heavyDog0510Param->m_params.hitInvincibleTime) {
                 m_heavyDog0510Param->field_0x14 = 2;
             }
         }
@@ -244,8 +248,8 @@ class HeavyDog0510ModeCtrlUnit_GET_ATK : public HeavyDog0510CtrlUnit {
     }
 
     /* Cleared by the constructor; Update adds g_gameState.frameTime.play.time while
-     * BossVarParam::field_0x18 is set. */
-    /* 0x10 */ float field_0x10;
+     * BossVarParam::field_0x18 is set (name inferred). */
+    /* 0x10 */ float m_timer;
 };
 CHECK_SIZEOF(HeavyDog0510ModeCtrlUnit_GET_ATK, 0x24);
 
@@ -258,8 +262,8 @@ class HeavyDog0510ModeCtrlUnit_START : public HeavyDog0510CtrlUnit {
         m_heavyDog0510Param->m_charInfo->m_position = g_zeroVector;
         m_heavyDog0510Param->m_charInfo->m_rotation = g_zeroRotation;
         m_heavyDog0510Param->field_0x18 = 1;
-        m_heavyDog0510Param->field_0x114 = 1;
-        m_heavyDog0510Param->field_0x115 = 1;
+        m_heavyDog0510Param->m_moveStopped = 1;
+        m_heavyDog0510Param->m_turnStopped = 1;
         m_heavyDog0510Param->AddCtrlUnit(new BossCtrlUnit_PlayCameraMotion(
             m_heavyDog0510Param, 10, &g_zeroVector, &g_zeroRotation, 0.0f, 0.0f));
         m_heavyDog0510Param->field_0x1A = 0;
@@ -293,8 +297,8 @@ class HeavyDog0510ModeCtrlUnit_BELOW_HALF : public HeavyDog0510CtrlUnit {
         stMtnRequestSingleMotion(m_heavyDog0510Param->field_0x3C,
                                  m_heavyDog0510Param->field_0x44 + 4);
         m_heavyDog0510Param->field_0x18 = 1;
-        m_heavyDog0510Param->field_0x114 = 1;
-        m_heavyDog0510Param->field_0x115 = 1;
+        m_heavyDog0510Param->m_moveStopped = 1;
+        m_heavyDog0510Param->m_turnStopped = 1;
         m_heavyDog0510Param->AddCtrlUnit(
             new BossCtrlUnit_PlayCameraMotion(m_heavyDog0510Param, 8, 0.0f, 0.0f));
         m_heavyDog0510Param->field_0x1A = 0;
@@ -325,14 +329,14 @@ class HeavyDog0510ModeCtrlUnit_DESTROY : public HeavyDog0510CtrlUnit {
   public:
     HeavyDog0510ModeCtrlUnit_DESTROY(HeavyDog0510VarParam *param)
         : BossCtrlUnit(param), HeavyDog0510CtrlUnit(param) {
-        field_0x10 = false;
+        m_goalRequested = false;
         stMtnRequestSingleMotion(m_heavyDog0510Param->field_0x3C,
                                  m_heavyDog0510Param->field_0x44 + 2);
         m_heavyDog0510Param->m_charInfo->m_position = g_zeroVector;
         m_heavyDog0510Param->m_charInfo->m_rotation = g_zeroRotation;
         m_heavyDog0510Param->field_0x18 = 1;
-        m_heavyDog0510Param->field_0x114 = 1;
-        m_heavyDog0510Param->field_0x115 = 1;
+        m_heavyDog0510Param->m_moveStopped = 1;
+        m_heavyDog0510Param->m_turnStopped = 1;
         m_heavyDog0510Param->AddCtrlUnit(new BossCtrlUnit_PlayCameraMotion(
             m_heavyDog0510Param, 9, &g_zeroVector, &g_zeroRotation, 0.0f, 0.0f));
         m_heavyDog0510Param->field_0x1A = 0;
@@ -344,19 +348,20 @@ class HeavyDog0510ModeCtrlUnit_DESTROY : public HeavyDog0510CtrlUnit {
     virtual ~HeavyDog0510ModeCtrlUnit_DESTROY() {}
 
     virtual bool Update(float arg) {
-        if (!field_0x10) {
+        if (!m_goalRequested) {
             MotionRange range;
 
             stMtnGetRange(m_heavyDog0510Param->field_0x3C, 0, &range);
             if (range.currentFrame > range.endFrame - 60.0f) {
                 UnkManager_80074470::Instance()->fn_80175EEC(StageAction::Goal, false);
-                field_0x10 = true;
+                m_goalRequested = true;
             }
         }
         return false;
     }
 
-    /* 0x10 */ bool field_0x10; /* cleared by the constructor; set when Update calls fn_80175EEC */
+    /* Cleared by the constructor; set when Update calls fn_80175EEC (name inferred). */
+    /* 0x10 */ bool m_goalRequested;
 };
 CHECK_SIZEOF(HeavyDog0510ModeCtrlUnit_DESTROY, 0x24);
 
@@ -364,7 +369,7 @@ class HeavyDog0510ModeCtrlUnit_ATK_ROCKET : public HeavyDog0510CtrlUnit {
   public:
     HeavyDog0510ModeCtrlUnit_ATK_ROCKET(HeavyDog0510VarParam *param)
         : BossCtrlUnit(param), HeavyDog0510CtrlUnit(param) {
-        m_heavyDog0510Param->field_0x144[m_heavyDog0510Param->field_0x138].field_0x2 = 1;
+        m_heavyDog0510Param->m_launchers[m_heavyDog0510Param->m_selectedLauncher].fireRequested = 1;
     }
 
     virtual ~HeavyDog0510ModeCtrlUnit_ATK_ROCKET() {}
@@ -380,38 +385,38 @@ class HeavyDog0510ModeCtrlUnit_ATK_BARRIER : public HeavyDog0510CtrlUnit {
   public:
     HeavyDog0510ModeCtrlUnit_ATK_BARRIER(HeavyDog0510VarParam *param)
         : BossCtrlUnit(param), HeavyDog0510CtrlUnit(param) {
-        m_heavyDog0510Param->field_0x114 = 0;
-        m_heavyDog0510Param->field_0x115 = 1;
-        field_0x10 = 0.0f;
+        m_heavyDog0510Param->m_moveStopped = 0;
+        m_heavyDog0510Param->m_turnStopped = 1;
+        m_timer = 0.0f;
         UnkManager_80109D64::Instance()->EntryMessage(0xF2, 0, 0, 0);
-        m_heavyDog0510Param->field_0x1C0 = m_heavyDog0510Param->field_0x1C4 + 1.0f;
-        field_0x14 = 0;
+        m_heavyDog0510Param->m_energy = m_heavyDog0510Param->m_maxEnergy + 1.0f;
+        m_state = 0;
     }
 
     virtual ~HeavyDog0510ModeCtrlUnit_ATK_BARRIER() {
-        m_heavyDog0510Param->field_0x1C0 = 0.0f;
+        m_heavyDog0510Param->m_energy = 0.0f;
     }
 
     virtual bool Update(float arg) {
-        m_heavyDog0510Param->field_0xF8.y = m_heavyDog0510Param->m_charInfo->m_position.y;
-        m_heavyDog0510Param->field_0x104 = m_heavyDog0510Param->field_0x110;
-        field_0x10 += arg;
+        m_heavyDog0510Param->m_destination.y = m_heavyDog0510Param->m_charInfo->m_position.y;
+        m_heavyDog0510Param->m_destOrbitAngle = m_heavyDog0510Param->m_orbitAngle;
+        m_timer += arg;
 
-        switch (field_0x14) {
+        switch (m_state) {
         case 0:
-            if (field_0x10 > 1.5f && m_heavyDog0510Param->field_0x11C.Length() <
-                                         m_heavyDog0510Param->m_params.field_0x14) {
+            if (m_timer > 1.5f && m_heavyDog0510Param->m_velocity.Length() <
+                                      m_heavyDog0510Param->m_params.moveSpeedThreshold) {
                 Vector3 position(m_heavyDog0510Param->m_charInfo->m_position);
-                position.y += 0.5f * m_heavyDog0510Param->m_params.field_0x60;
+                position.y += 0.5f * m_heavyDog0510Param->m_params.barrierHeight;
                 m_heavyDog0510Param->AddCtrlUnit(
                     new HeavyDogCtrlUnit_Barrier(m_heavyDog0510Param, &position, false));
-                m_heavyDog0510Param->field_0x1C0 = -1.0f;
-                field_0x14 = 1;
-                field_0x10 = 0.0f;
+                m_heavyDog0510Param->m_energy = -1.0f;
+                m_state = 1;
+                m_timer = 0.0f;
             }
             break;
         case 1:
-            if (field_0x10 > m_heavyDog0510Param->m_params.field_0x64) {
+            if (m_timer > m_heavyDog0510Param->m_params.barrierDuration) {
                 UnkManager_80109D64::Instance()->EntryMessage(0xF0, 0, 0, 0);
                 m_heavyDog0510Param->field_0x14 = 2;
             }
@@ -420,8 +425,8 @@ class HeavyDog0510ModeCtrlUnit_ATK_BARRIER : public HeavyDog0510CtrlUnit {
         return false;
     }
 
-    /* 0x10 */ float field_0x10; /* cleared by the constructor; Update adds its argument */
-    /* 0x14 */ s32 field_0x14;   /* Update's state, 0 or 1; cleared by the constructor */
+    /* 0x10 */ float m_timer; /* cleared by the constructor; Update adds its argument (inferred) */
+    /* 0x14 */ s32 m_state;   /* Update's state, 0 or 1; cleared by the constructor (inferred) */
 };
 CHECK_SIZEOF(HeavyDog0510ModeCtrlUnit_ATK_BARRIER, 0x28);
 
@@ -433,8 +438,8 @@ class HeavyDog0510ModeCtrlUnit_ATK_MINE : public HeavyDog0510CtrlUnit {
          * allocation fails). Its position is the translation of the matrix that
          * MotionMatrixToMatrix34 makes from the transform of node 0x1194 of the boss's motion. Its
          * velocity (name inferred) is the direction from the boss's position to the origin without
-         * the y component, normalised by Vector3::Normalized and scaled by field_0x1E8, plus
-         * (field_0x1EC times a random factor, 0, 0) turned about the y axis by pi times another
+         * the y component, normalised by Vector3::Normalized and scaled by m_bombSpeed, plus
+         * (m_bombSpread times a random factor, 0, 0) turned about the y axis by pi times another
          * random factor (behaviour inferred). HeavyDog0510ModeCtrlUnit_CHASE and
          * HeavyDog0510ModeCtrlUnit_ESCAPE repeat these statements: an inline function holding them
          * is not expanded, as it calls other inline functions, whereas the original has the code in
@@ -446,9 +451,9 @@ class HeavyDog0510ModeCtrlUnit_ATK_MINE : public HeavyDog0510CtrlUnit {
         Vector3 position(GetTranslation(&matrix));
         Vector3 velocity(g_zeroVector - m_heavyDog0510Param->m_charInfo->m_position);
         velocity.y = 0.0f;
-        velocity = velocity.Normalized() * m_heavyDog0510Param->field_0x1E8;
+        velocity = velocity.Normalized() * m_heavyDog0510Param->m_bombSpeed;
 
-        Vector3 offset(m_heavyDog0510Param->field_0x1EC * RandomFloat(), 0.0f, 0.0f);
+        Vector3 offset(m_heavyDog0510Param->m_bombSpread * RandomFloat(), 0.0f, 0.0f);
         matrix = g_identityMatrix;
         matrix.RotateY(g_pi * RandomFloat());
         offset = matrix * offset;
@@ -475,8 +480,8 @@ class HeavyDog0510ModeCtrlUnit_MOVETEST : public HeavyDog0510CtrlUnit {
     virtual ~HeavyDog0510ModeCtrlUnit_MOVETEST() {}
 
     virtual bool Update(float arg) {
-        m_heavyDog0510Param->field_0xF8.y = m_heavyDog0510Param->field_0x17C.y;
-        m_heavyDog0510Param->field_0x104 = m_heavyDog0510Param->field_0x1B8;
+        m_heavyDog0510Param->m_destination.y = m_heavyDog0510Param->m_targetPosition.y;
+        m_heavyDog0510Param->m_destOrbitAngle = m_heavyDog0510Param->m_targetOrbitAngle;
         m_heavyDog0510Param->field_0x14 = 2;
         return false;
     }

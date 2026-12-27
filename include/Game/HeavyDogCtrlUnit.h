@@ -117,11 +117,11 @@ class HeavyDogCtrlUnit_RocketLauncher : public HeavyDogCtrlUnit,
 
     /* The time argument of the last Update. */
     /* 0x14 */ float m_frameTime;
-    /* The index of this launcher's entry in the variables' field_0x144, or -1 without one. */
+    /* The index of this launcher's entry in the variables' m_launchers, or -1 without one. */
     /* 0x18 */ s32 m_index;
     /* The model node of the launcher; its barrel is node m_node + 1. */
     /* 0x1C */ s32 m_node;
-    /* The time since the last shot, up to the variables' m_params.field_0x4C. */
+    /* The time since the last shot, up to the variables' m_params.launcherReloadTime. */
     /* 0x20 */ float m_reloadTime;
     /* The barrel's elevation. */
     /* 0x24 */ float m_aimAngle;
@@ -184,7 +184,7 @@ class HeavyDogCtrlUnit_CheckLauncherNum : public HeavyDogCtrlUnit {
 
     /* The sound that Update plays when the launcher count drops (name inferred from its use). */
     /* 0x0C */ s32 m_soundId;
-    /* The variables' field_0x140 at the last update. */
+    /* The variables' m_remainingLaunchers at the last update. */
     /* 0x10 */ s32 m_count;
 };
 CHECK_SIZEOF(HeavyDogCtrlUnit_CheckLauncherNum, 0x24);
@@ -198,7 +198,7 @@ class HeavyDogCtrlUnit_CheckMotionAttribute : public HeavyDogCtrlUnit,
     virtual bool Update(float arg) {
         return BossCtrlUnit_CheckMotionAttribute::Update(arg);
     }
-    /* Stores the payload of event 0x5000 at HeavyDogVarParam::field_0x1D4 (0x8024A590). */
+    /* Stores the payload of event 0x5000 at HeavyDogVarParam::m_motionAttribute (0x8024A590). */
     virtual void OnMotionEvent(u16 id, void *payload);
 };
 CHECK_SIZEOF(HeavyDogCtrlUnit_CheckMotionAttribute, 0x24);
