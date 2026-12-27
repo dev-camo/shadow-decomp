@@ -61,7 +61,7 @@ class EscapePlaneRail : public Gadget {
     /* 0x30 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
     /* 0x38 */ boost::shared_ptr<GadgetModelInfo> m_model;
     /* 0x40 */ EscapePlaneRailParams m_params;
-    /* 0x48 */ s32 m_state; /* State value (inferred) */
+    /* 0x48 */ State m_state;
     /* 0x4C */ s32 m_comId; /* the owner's com id (SetAdapter::GetComId) */
     /* 0x50 */ Vector3 m_startPosition;
     /* 0x5C */ u32 field_0x5C; /* in the allocation size (0x60); no code here touches it */
