@@ -55,23 +55,22 @@ CHECK_SIZEOF(LaserTypeInfo, 0x1C);
 
 class Laser : public Weapon::Bullet::BulletBase {
   public:
-    Laser(const UnkParams_80051D10 &params, int type);
+    Laser(const Weapon::Bullet::BulletParam &params, int type);
     virtual ~Laser();
-    /* Moves the motion by velocity * dt, adds the step's length to m_distance and tests the
-     * attack along the step with fn_8005A9D0, which stops at the first hit. At any hit (the
-     * result's field_0x34) it requests the hit effects and takes the previous motion moved to the
-     * hit's position. When the result's field_0x35 is also set, the hit counts against
-     * maxReflections and destroys the shot when that is reached. For every hit that remains, the
-     * new motion comes from the motion callback when it is set; otherwise the velocity is
-     * reflected off the hit's normal (field_0xC). The effect is then restarted along the new
-     * velocity, and only for field_0x35 is the attack object recreated. The shot is destroyed
-     * once m_distance reaches m_range. */
+    /* Moves the motion by velocity * dt, adds the step's length to m_distance and tests the attack
+     * along the step with fn_8005A9D0, which stops at the first hit. At any hit it requests the hit
+     * effects and takes the previous motion moved to the hit's position. A hit on a surface
+     * (m_isSurface) counts against maxReflections and destroys the shot when that is reached. For
+     * every hit that remains, the new motion comes from the motion callback when it is set;
+     * otherwise the velocity is reflected off the hit's normal. The effect is then restarted along
+     * the new velocity, and only after a hit on a surface is the attack object recreated. The shot
+     * is destroyed once m_distance reaches m_range. */
     virtual void Update(float dt);
 
     /* Requests the type's hit effect, when it has one, at the hit's position along its normal,
      * and passes the type's hitKind and the hit to PlayBulletHitEffect, which may request
      * another. */
-    void PlayHitEffect(const UnkResult_80051B58 &hit);
+    void PlayHitEffect(const Weapon::Bullet::BulletHit &hit);
     /* Creates the attack object with the two callbacks and the type's damage. The callbacks hold
      * this raw Laser pointer: the shot must stay alive while the attack object can run them. */
     void StartAttack();
@@ -84,19 +83,19 @@ class Laser : public Weapon::Bullet::BulletBase {
     void UpdateEffect();
     /* The two callbacks that fn_8005A300 gives the attack object. OnHitBefore stores the normalised
      * velocity in the parameter's m_direction and the type's speed in m_speed. OnHitAfter passes
-     * m_defender to AddHit of the attack object when there is one, copies m_result to the result's
-     * field_0x38 and, when it is ATTACK_RESULT_DAMAGED, ATTACK_RESULT_DESTROYED or
-     * ATTACK_RESULT_BLOCKED, sets the result's field_0x34 to 1. */
+     * m_defender to AddHit of the attack object when there is one, copies m_result to
+     * m_attackResult of the payload and, when it is ATTACK_RESULT_DAMAGED, ATTACK_RESULT_DESTROYED
+     * or ATTACK_RESULT_BLOCKED, sets its m_isHit. */
     void OnHitBefore(AttackCallbackParam &param);
     void OnHitAfter(AttackCallbackParam &param);
 
     /* The creation functions of the five records g_bulletLaserFactory0 to g_bulletLaserFactory4
      * (names inferred), for types 0 to 4: each allocates a Laser of its type with params. */
-    static void CreateType0(const UnkParams_80051D10 *params);
-    static void CreateType1(const UnkParams_80051D10 *params);
-    static void CreateType2(const UnkParams_80051D10 *params);
-    static void CreateType3(const UnkParams_80051D10 *params);
-    static void CreateType4(const UnkParams_80051D10 *params);
+    static void CreateType0(const Weapon::Bullet::BulletParam *params);
+    static void CreateType1(const Weapon::Bullet::BulletParam *params);
+    static void CreateType2(const Weapon::Bullet::BulletParam *params);
+    static void CreateType3(const Weapon::Bullet::BulletParam *params);
+    static void CreateType4(const Weapon::Bullet::BulletParam *params);
 
     /* The type's range, copied by the constructor. */
     /* 0x3C */ float m_range;
@@ -107,7 +106,7 @@ class Laser : public Weapon::Bullet::BulletBase {
     /* 0x44 */ int m_reflections;
     /* 0x48 */ boost::shared_ptr<CharaColliAttack> m_attack;
     /* 0x50 */ boost::weak_ptr<EffectElement> m_effect;
-    /* A copy of the parameters' field_0x38. */
+    /* A copy of the parameters' m_reflectCallback. */
     /* 0x58 */ LaserReflectCallbackHolder m_callback;
 };
 CHECK_SIZEOF(Laser, 0x64);
@@ -130,23 +129,23 @@ const LaserTypeInfo s_types[5] = {
 
 namespace {
 
-Laser::Laser(const UnkParams_80051D10 &params, int type) : BulletBase(params), m_type(type) {
+Laser::Laser(const Weapon::Bullet::BulletParam &params, int type)
+    : BulletBase(params), m_type(type) {
     const LaserTypeInfo &info = s_types[m_type];
 
     m_range = info.range;
     m_motion = fn_8005A228(params, info.speed);
-    m_callback = params.field_0x38;
+    m_callback = params.m_reflectCallback;
     m_reflections = 0;
 
     StartEffect(info.effectId);
     StartAttack();
 
-    /* fn_8005B1F8 tests the segment from the line point nearest the owner's position to the
-     * muzzle (params.field_0x10); its result is empty when the owner has expired. A hit there
-     * destroys the shot at once. */
-    UnkResult_80051B58 hit = fn_8005B1F8(params, m_cullingGroup, m_attack);
+    /* fn_8005B1F8 tests the segment from the line point nearest the owner's position to the muzzle;
+     * it finds nothing when the owner has expired. A hit there destroys the shot at once. */
+    Weapon::Bullet::BulletHit hit = fn_8005B1F8(params, m_cullingGroup, m_attack);
 
-    if (hit.field_0x34) {
+    if (hit.m_isHit) {
         PlayHitEffect(hit);
         /* Nothing holds the shot yet: the creation functions discard the pointer that new returns,
          * so the constructor may destroy it. */
@@ -165,15 +164,15 @@ void Laser::Update(float dt) {
     m_distance += Distance(next.position, m_motion.position);
 
     {
-        UnkResult_80051B58 hit =
+        Weapon::Bullet::BulletHit hit =
             fn_8005A9D0(m_cullingGroup, &m_motion.position, &next.position, m_attack, true);
 
-        if (hit.field_0x34) {
+        if (hit.m_isHit) {
             PlayHitEffect(hit);
             next = m_motion;
-            next.position = hit.field_0x0;
+            next.position = hit.m_position;
 
-            if (hit.field_0x35) {
+            if (hit.m_isSurface) {
                 m_reflections++;
                 if (m_reflections >= s_types[m_type].maxReflections) {
                     delete this;
@@ -187,7 +186,7 @@ void Laser::Update(float dt) {
             } else {
                 /* The reflection is exact only for a unit normal; nothing normalises the hit's
                  * normal here. */
-                const Vector3 &normal = hit.field_0xC;
+                const Vector3 &normal = hit.m_normal;
                 next.velocity = m_motion.velocity - normal * Dot(m_motion.velocity, normal) * 2.0f;
             }
 
@@ -197,7 +196,7 @@ void Laser::Update(float dt) {
             next.rotation = AnglesToRotation(ForwardToAngles(-next.velocity));
             StartEffect(s_types[m_type].effectId);
 
-            if (hit.field_0x35) {
+            if (hit.m_isSurface) {
                 StartAttack();
             }
         }
@@ -226,9 +225,9 @@ static Weapon::Bullet::BulletPosition AdvanceMotion(const Weapon::Bullet::Bullet
 
 namespace {
 
-void Laser::PlayHitEffect(const UnkResult_80051B58 &hit) {
+void Laser::PlayHitEffect(const Weapon::Bullet::BulletHit &hit) {
     if (s_types[m_type].hitEffectId >= 0) {
-        Weapon::PlayEffect(hit.field_0x0, hit.field_0xC, s_types[m_type].hitEffectId, m_owner);
+        Weapon::PlayEffect(hit.m_position, hit.m_normal, s_types[m_type].hitEffectId, m_owner);
     }
     PlayBulletHitEffect(s_types[m_type].hitKind, hit);
 }
@@ -237,7 +236,7 @@ void Laser::StartAttack() {
     const LaserTypeInfo &info = s_types[m_type];
 
     m_attack =
-        fn_8005A300(field_0x28, m_owner, AttackCallback(boost::bind(&Laser::OnHitBefore, this, _1)),
+        fn_8005A300(m_side, m_owner, AttackCallback(boost::bind(&Laser::OnHitBefore, this, _1)),
                     AttackCallback(boost::bind(&Laser::OnHitAfter, this, _1)), info.damage);
 }
 
@@ -277,40 +276,40 @@ void Laser::OnHitAfter(AttackCallbackParam &param) {
         m_attack->AddHit(param.m_defender);
     }
 
-    /* The laser's attack test passes its result object as the payload, used without a check. */
-    UnkResult_80051B58 *result = static_cast<UnkResult_80051B58 *>(param.m_payload);
+    /* The laser's test passes its BulletHit as the payload, used without a check. */
+    Weapon::Bullet::BulletHit *result = static_cast<Weapon::Bullet::BulletHit *>(param.m_payload);
 
-    result->field_0x38 = param.m_result;
+    result->m_attackResult = param.m_result;
     /* Nothing is set here for an object that ignores the attack, but the laser stops at it all the
-     * same: Update calls fn_8005A9D0 with stopAtHit, which sets field_0x34 after the callbacks. */
+     * same: Update calls fn_8005A9D0 with stopAtHit, which sets m_isHit after the callbacks. */
     switch (param.m_result) {
     case ATTACK_RESULT_DAMAGED:
     case ATTACK_RESULT_DESTROYED:
     case ATTACK_RESULT_BLOCKED:
-        result->field_0x34 = 1;
+        result->m_isHit = true;
         break;
     case ATTACK_RESULT_IGNORED:
         break;
     }
 }
 
-void Laser::CreateType0(const UnkParams_80051D10 *params) {
+void Laser::CreateType0(const Weapon::Bullet::BulletParam *params) {
     new Laser(*params, 0);
 }
 
-void Laser::CreateType1(const UnkParams_80051D10 *params) {
+void Laser::CreateType1(const Weapon::Bullet::BulletParam *params) {
     new Laser(*params, 1);
 }
 
-void Laser::CreateType2(const UnkParams_80051D10 *params) {
+void Laser::CreateType2(const Weapon::Bullet::BulletParam *params) {
     new Laser(*params, 2);
 }
 
-void Laser::CreateType3(const UnkParams_80051D10 *params) {
+void Laser::CreateType3(const Weapon::Bullet::BulletParam *params) {
     new Laser(*params, 3);
 }
 
-void Laser::CreateType4(const UnkParams_80051D10 *params) {
+void Laser::CreateType4(const Weapon::Bullet::BulletParam *params) {
     new Laser(*params, 4);
 }
 

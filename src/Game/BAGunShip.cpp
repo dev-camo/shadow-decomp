@@ -426,8 +426,9 @@ float BAGunShip::Shoot() {
             direction.y = 0.0f;
         }
 
-        UnkParams_80051D10 params(boost::weak_ptr<CharInfo>(m_charInfo), 1, muzzle, direction,
-                                  Vector3(0.0f, 0.0f, 0.0f));
+        Weapon::Bullet::BulletParam params(boost::weak_ptr<CharInfo>(m_charInfo),
+                                           Weapon::Bullet::Side::Enemy, muzzle, direction,
+                                           Vector3(0.0f, 0.0f, 0.0f));
 
         fn_80051C34(Weapon::Kind::BKBattery, params);
         AudioManager::Instance()->Play(0x7930, &m_charInfo->m_position, 0, SE_OPTION_POSITION);

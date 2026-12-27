@@ -27,17 +27,17 @@ static const float s_testSpeed = MetersToUnits(30.0f);
 namespace Weapon {
 namespace Bullet {
 
-BulletGun::BulletGun(const UnkParams_80051D10 &params, float attackPower, float range, float speed,
+BulletGun::BulletGun(const BulletParam &params, float attackPower, float range, float speed,
                      int effectId, int hitKind)
     : BulletBase(params), m_range(range), m_speed(speed), m_hitKind(hitKind) {
     m_motion = fn_8005A228(params, m_speed);
     m_attack =
-        fn_8005A300(params.field_0x34, params.m_owner,
+        fn_8005A300(params.m_side, params.m_owner,
                     AttackCallback(boost::bind(&BulletGun::OnHitBefore, this, _1)),
                     AttackCallback(boost::bind(&BulletGun::OnHitAfter, this, _1)), attackPower);
     if (m_hitKind >= 4 || m_hitKind < 2) {
-        UnkResult_80051B58 hit(fn_8005B1F8(params, m_cullingGroup, m_attack));
-        if (hit.field_0x34 != 0) {
+        BulletHit hit(fn_8005B1F8(params, m_cullingGroup, m_attack));
+        if (hit.m_isHit) {
             OnHit(hit);
             delete this;
             return;
@@ -77,11 +77,10 @@ void BulletGun::UpdateFly(float dt) {
     m_distance += Distance(next.position, m_motion.position);
     m_hitResult = 2;
 
-    UnkResult_80051B58 hit(
-        fn_8005AFE4(m_cullingGroup, &m_motion.position, &next.position, m_attack));
-    if (hit.field_0x34 != 0) {
+    BulletHit hit(fn_8005AFE4(m_cullingGroup, &m_motion.position, &next.position, m_attack));
+    if (hit.m_isHit) {
         OnHit(hit);
-        next.position = hit.field_0x0;
+        next.position = hit.m_position;
         m_state++;
     }
 
@@ -100,36 +99,36 @@ void BulletGun::Cleanup() {
     StopEffect();
 }
 
-void BulletGun::OnHit(const UnkResult_80051B58 &hit) {
+void BulletGun::OnHit(const BulletHit &hit) {
     switch (m_hitKind) {
     case 0:
-        PlayEffect(hit.field_0x0, hit.field_0xC, 0xD7, m_owner);
-        PlayEffect(hit.field_0x0, hit.field_0xC, 0xD8, m_owner);
+        PlayEffect(hit.m_position, hit.m_normal, 0xD7, m_owner);
+        PlayEffect(hit.m_position, hit.m_normal, 0xD8, m_owner);
         PlayBulletHitEffect(1, hit);
         break;
     case 1:
-        PlayEffect(hit.field_0x0, hit.field_0xC, 0xDD, m_owner);
+        PlayEffect(hit.m_position, hit.m_normal, 0xDD, m_owner);
         PlayBulletHitEffect(2, hit);
         break;
     case 2:
-        PlayEffect(hit.field_0x0, hit.field_0xC, 0xD7, m_owner);
-        PlayEffect(hit.field_0x0, hit.field_0xC, 0xD8, m_owner);
+        PlayEffect(hit.m_position, hit.m_normal, 0xD7, m_owner);
+        PlayEffect(hit.m_position, hit.m_normal, 0xD8, m_owner);
         PlayBulletHitEffect(1, hit);
         break;
     case 3:
         CannonBomb::Create(this, 6, m_attack);
         break;
     case 4:
-        PlayEffect(hit.field_0x0, hit.field_0xC, 0x286, m_owner);
+        PlayEffect(hit.m_position, hit.m_normal, 0x286, m_owner);
         break;
     case 5:
-        PlayEffect(hit.field_0x0, hit.field_0xC, 0x2FE, m_owner);
+        PlayEffect(hit.m_position, hit.m_normal, 0x2FE, m_owner);
         break;
     case 6:
-        PlayEffect(hit.field_0x0, hit.field_0xC, 0x305, m_owner);
+        PlayEffect(hit.m_position, hit.m_normal, 0x305, m_owner);
         break;
     case 7:
-        PlayEffect(hit.field_0x0, hit.field_0xC, 0x279, m_owner);
+        PlayEffect(hit.m_position, hit.m_normal, 0x279, m_owner);
         PlayBulletHitEffect(1, hit);
         break;
     }
@@ -142,15 +141,15 @@ void BulletGun::OnHitBefore(AttackCallbackParam &param) {
 
 void BulletGun::OnHitAfter(AttackCallbackParam &param) {
     m_attack->AddHit(param.m_defender);
-    UnkResult_80051B58 *result = static_cast<UnkResult_80051B58 *>(param.m_payload);
-    result->field_0x38 = param.m_result;
+    BulletHit *result = static_cast<BulletHit *>(param.m_payload);
+    result->m_attackResult = param.m_result;
     /* An object that ignores the attack does not stop the bullet. */
     switch (param.m_result) {
     case ATTACK_RESULT_DAMAGED:
     case ATTACK_RESULT_DESTROYED:
     case ATTACK_RESULT_BLOCKED:
         m_hitResult = 1;
-        result->field_0x34 = 1;
+        result->m_isHit = true;
         break;
     case ATTACK_RESULT_IGNORED:
         break;
@@ -185,21 +184,21 @@ void BulletGun::UpdateEffect() {
 } // namespace Weapon
 
 extern "C" {
-void fn_80055B2C(const UnkParams_80051D10 *params);
-void fn_80055AD0(const UnkParams_80051D10 *params);
-void fn_80055A74(const UnkParams_80051D10 *params);
-void fn_80055A18(const UnkParams_80051D10 *params);
-void fn_800559BC(const UnkParams_80051D10 *params);
-void fn_80055960(const UnkParams_80051D10 *params);
-void fn_80055904(const UnkParams_80051D10 *params);
-void fn_800558A8(const UnkParams_80051D10 *params);
-void fn_8005584C(const UnkParams_80051D10 *params);
-void fn_800557F0(const UnkParams_80051D10 *params);
-void fn_80055794(const UnkParams_80051D10 *params);
-void fn_80055738(const UnkParams_80051D10 *params);
-void fn_800556DC(const UnkParams_80051D10 *params);
-UnkResult_80051B58 fn_800554C4(const UnkParams_80051D10 &params, float time);
-UnkResult_80051B58 fn_80055484(const UnkParams_80051D10 &params, float time);
+void fn_80055B2C(const Weapon::Bullet::BulletParam *params);
+void fn_80055AD0(const Weapon::Bullet::BulletParam *params);
+void fn_80055A74(const Weapon::Bullet::BulletParam *params);
+void fn_80055A18(const Weapon::Bullet::BulletParam *params);
+void fn_800559BC(const Weapon::Bullet::BulletParam *params);
+void fn_80055960(const Weapon::Bullet::BulletParam *params);
+void fn_80055904(const Weapon::Bullet::BulletParam *params);
+void fn_800558A8(const Weapon::Bullet::BulletParam *params);
+void fn_8005584C(const Weapon::Bullet::BulletParam *params);
+void fn_800557F0(const Weapon::Bullet::BulletParam *params);
+void fn_80055794(const Weapon::Bullet::BulletParam *params);
+void fn_80055738(const Weapon::Bullet::BulletParam *params);
+void fn_800556DC(const Weapon::Bullet::BulletParam *params);
+Weapon::Bullet::BulletHit fn_800554C4(const Weapon::Bullet::BulletParam &params, float time);
+Weapon::Bullet::BulletHit fn_80055484(const Weapon::Bullet::BulletParam &params, float time);
 }
 
 /* Bullet table entries for Weapon::Bullet::BulletGun variants (names inferred; three of the address
@@ -228,58 +227,58 @@ extern "C" {
 
 /* Each factory creates a self-owning BulletGun registered with BulletManagerTask by BulletBase's
  * constructor. */
-void fn_80055B2C(const UnkParams_80051D10 *params) {
+void fn_80055B2C(const Weapon::Bullet::BulletParam *params) {
     new Weapon::Bullet::BulletGun(*params, 2.0f, g_bulletGunFactory0.field_0x10, s_speed, 0xE2, 0);
 }
 
-void fn_80055AD0(const UnkParams_80051D10 *params) {
+void fn_80055AD0(const Weapon::Bullet::BulletParam *params) {
     new Weapon::Bullet::BulletGun(*params, 2.0f, g_bulletGunFactory1.field_0x10, s_speed, 0x1C3, 0);
 }
 
-void fn_80055A74(const UnkParams_80051D10 *params) {
+void fn_80055A74(const Weapon::Bullet::BulletParam *params) {
     new Weapon::Bullet::BulletGun(*params, 4.0f, g_bulletGunFactory2.field_0x10, s_speed, 0xE6, 0);
 }
 
-void fn_80055A18(const UnkParams_80051D10 *params) {
+void fn_80055A18(const Weapon::Bullet::BulletParam *params) {
     new Weapon::Bullet::BulletGun(*params, 6.0f, g_bulletGunFactory3.field_0x10, s_speed, 0xE6, 0);
 }
 
-void fn_800559BC(const UnkParams_80051D10 *params) {
+void fn_800559BC(const Weapon::Bullet::BulletParam *params) {
     new Weapon::Bullet::BulletGun(*params, 2.0f, g_bulletGunFactory5.field_0x10, s_speed, 0x185, 0);
 }
 
-void fn_80055960(const UnkParams_80051D10 *params) {
+void fn_80055960(const Weapon::Bullet::BulletParam *params) {
     new Weapon::Bullet::BulletGun(*params, 2.0f, g_bulletGunFactory6.field_0x10, s_speed, 0xEA, 1);
 }
 
-void fn_80055904(const UnkParams_80051D10 *params) {
+void fn_80055904(const Weapon::Bullet::BulletParam *params) {
     new Weapon::Bullet::BulletGun(*params, 2.0f, g_bulletGunFactory7.field_0x10, s_speed, 0xEA, 1);
 }
 
-void fn_800558A8(const UnkParams_80051D10 *params) {
+void fn_800558A8(const Weapon::Bullet::BulletParam *params) {
     new Weapon::Bullet::BulletGun(*params, 5.0f, g_bulletGunFactory8.field_0x10, s_speed, 0x282, 1);
 }
 
-void fn_8005584C(const UnkParams_80051D10 *params) {
+void fn_8005584C(const Weapon::Bullet::BulletParam *params) {
     new Weapon::Bullet::BulletGun(*params, 6.0f, g_bulletGunFactory9.field_0x10, s_speed, 0xE6, 2);
 }
 
-void fn_800557F0(const UnkParams_80051D10 *params) {
+void fn_800557F0(const Weapon::Bullet::BulletParam *params) {
     new Weapon::Bullet::BulletGun(*params, 8.0f, g_bulletGunFactory10.field_0x10, s_speed, 0x130,
                                   3);
 }
 
-void fn_80055794(const UnkParams_80051D10 *params) {
+void fn_80055794(const Weapon::Bullet::BulletParam *params) {
     new Weapon::Bullet::BulletGun(*params, 4.0f, g_bulletGunFactory11.field_0x10, s_speed, 0x1FA,
                                   5);
 }
 
-void fn_80055738(const UnkParams_80051D10 *params) {
+void fn_80055738(const Weapon::Bullet::BulletParam *params) {
     new Weapon::Bullet::BulletGun(*params, 8.0f, g_bulletGunFactory12.field_0x10, s_speed, 0x2FA,
                                   6);
 }
 
-void fn_800556DC(const UnkParams_80051D10 *params) {
+void fn_800556DC(const Weapon::Bullet::BulletParam *params) {
     new Weapon::Bullet::BulletGun(*params, 32.0f, g_bulletGunFactory13.field_0x10, s_speed, 0x277,
                                   7);
 }
@@ -288,10 +287,10 @@ void fn_800556DC(const UnkParams_80051D10 *params) {
 namespace Weapon {
 namespace Bullet {
 
-UnkResult_80051B58 BulletGun::TestTrajectory(const UnkParams_80051D10 &params, float range,
-                                             float speed, float time) {
+BulletHit BulletGun::TestTrajectory(const BulletParam &params, float range, float speed,
+                                    float time) {
     if (params.m_owner.expired()) {
-        return UnkResult_80051B58(false);
+        return BulletHit(false);
     }
 
     /* params.m_owner was checked with expired() above. */
@@ -299,7 +298,7 @@ UnkResult_80051B58 BulletGun::TestTrajectory(const UnkParams_80051D10 &params, f
     Weapon::Bullet::BulletPosition cur(fn_8005A228(params, speed));
     Weapon::Bullet::BulletPosition next;
     int group;
-    if (params.field_0x34 == 0) {
+    if (params.m_side == Side::Player) {
         group = CULLING_GROUP_PLAYER_ATTACK;
     } else {
         group = CULLING_GROUP_ENEMY_ATTACK;
@@ -311,8 +310,8 @@ UnkResult_80051B58 BulletGun::TestTrajectory(const UnkParams_80051D10 &params, f
         Line seg;
         next = AdvanceMotion(cur, 0.25f);
         {
-            UnkResult_80051B58 hit(fn_8005B2F0(group, &cur.position, &next.position, userID));
-            if (hit.field_0x34 != 0) {
+            BulletHit hit(fn_8005B2F0(group, &cur.position, &next.position, userID));
+            if (hit.m_isHit) {
                 return hit;
             }
         }
@@ -324,7 +323,7 @@ UnkResult_80051B58 BulletGun::TestTrajectory(const UnkParams_80051D10 &params, f
         time -= 0.25f;
     }
 
-    return UnkResult_80051B58(false);
+    return BulletHit(false);
 }
 
 } // namespace Bullet
@@ -332,12 +331,12 @@ UnkResult_80051B58 BulletGun::TestTrajectory(const UnkParams_80051D10 &params, f
 
 extern "C" {
 
-UnkResult_80051B58 fn_800554C4(const UnkParams_80051D10 &params, float time) {
+Weapon::Bullet::BulletHit fn_800554C4(const Weapon::Bullet::BulletParam &params, float time) {
     return Weapon::Bullet::BulletGun::TestTrajectory(params, g_bulletGunFactory9.field_0x10,
                                                      s_speed, time);
 }
 
-UnkResult_80051B58 fn_80055484(const UnkParams_80051D10 &params, float time) {
+Weapon::Bullet::BulletHit fn_80055484(const Weapon::Bullet::BulletParam &params, float time) {
     return Weapon::Bullet::BulletGun::TestTrajectory(params, g_bulletGunFactory10.field_0x10,
                                                      s_testSpeed, time);
 }

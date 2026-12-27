@@ -9,17 +9,17 @@
 #include "Game/WeaponEffect.h"
 #include "boost/weak_ptr.hpp"
 
-/* The effect ids of hit kind 1, by the hit's field_0x30: only 1, 5 and 9 have one. */
+/* The effect ids of hit kind 1, by the hit's m_rangeKind: only 1, 5 and 9 have one. */
 static const int s_hitEffects[16] = {
     -1, 0x197, -1, -1, -1, 0x198, -1, -1, -1, 0x199, -1, -1, -1, -1, -1, -1,
 };
 
-void PlayBulletHitEffect(int kind, const UnkResult_80051B58 &hit) {
-    if (hit.field_0x34 && hit.field_0x35 && hit.field_0x2C != 0 && !(hit.field_0x2C & 0x20000)) {
+void PlayBulletHitEffect(int kind, const Weapon::Bullet::BulletHit &hit) {
+    if (hit.m_isHit && hit.m_isSurface && hit.m_rangeAttr != 0 && !(hit.m_rangeAttr & 0x20000)) {
         int effect = -1;
         switch (kind) {
         case 1:
-            effect = s_hitEffects[hit.field_0x30];
+            effect = s_hitEffects[hit.m_rangeKind];
             break;
         case 2:
             effect = 0x199;
@@ -36,7 +36,7 @@ void PlayBulletHitEffect(int kind, const UnkResult_80051B58 &hit) {
         }
 
         if (effect >= 0) {
-            Weapon::PlayEffect(hit.field_0x0, hit.field_0xC, effect,
+            Weapon::PlayEffect(hit.m_position, hit.m_normal, effect,
                                boost::weak_ptr<CharInfo>(g_noCharInfo));
         }
     }

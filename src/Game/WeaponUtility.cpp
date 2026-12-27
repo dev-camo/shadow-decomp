@@ -1,82 +1,82 @@
-/* Bullet-parameter constructors for UnkParams_80051D10 and weapon shot parameter builders
- * (fn_800690D8-fn_80069540). File name inferred from the alphabetical link order of the North
- * American Xbox release (see Game/Weapon.cpp), where the file stands between WeaponTorch.cpp and
- * WeaponVacuumBase.cpp (0x2722F0), and from the namespace GadgetUtility of the RTTI strings.
- * Definitions are in reverse address order (deferred inlining emits functions last-defined
- * first). */
+/* The parameters of the bullets that the weapons fire: two constructors of BulletParam and the
+ * functions that build one from a weapon (fn_800690E4-fn_80069540). File name inferred from the
+ * alphabetical link order of the North American Xbox release (see Game/Weapon.cpp), where the file
+ * stands between WeaponTorch.cpp and WeaponVacuumBase.cpp (0x2722F0), and from the namespace
+ * GadgetUtility of the RTTI strings. Definitions are in reverse address order (deferred inlining
+ * emits functions last-defined first). */
 #include "Game/CharInfo.h"
 #include "Game/Bullet.h"
 #include "Game/WeaponBase.h"
 
-UnkParams_80051D10 fn_80069540(const Weapon::WeaponBase *weapon, Matrix34 *matrix) {
+Weapon::Bullet::BulletParam fn_80069540(const Weapon::WeaponBase *weapon, Matrix34 *matrix) {
     Vector3 pos(GetTranslation(matrix));
     Vector3 dir(matrix->TransformDirection(Vector3(0.0f, 0.0f, 1.0f)));
     boost::shared_ptr<CharInfo> owner(weapon->GetOwner().lock());
-    int side;
+    Weapon::Bullet::Side::Id side;
     if (owner.get() != 0 && owner->GetCategory() == CharInfo::CATEGORY_PLAYER) {
-        side = 0;
+        side = Weapon::Bullet::Side::Player;
     } else {
-        side = 1;
+        side = Weapon::Bullet::Side::Enemy;
     }
-    return UnkParams_80051D10(weapon->GetOwner(), side, pos, dir);
+    return Weapon::Bullet::BulletParam(weapon->GetOwner(), side, pos, dir);
 }
 
-UnkParams_80051D10 fn_80069424(const Weapon::WeaponBase *weapon, Matrix34 *matrix,
-                               const Vector3 &arg) {
+Weapon::Bullet::BulletParam fn_80069424(const Weapon::WeaponBase *weapon, Matrix34 *matrix,
+                                        const Vector3 &shooterVelocity) {
     Vector3 pos(GetTranslation(matrix));
     Vector3 dir(matrix->TransformDirection(Vector3(0.0f, 0.0f, 1.0f)));
     boost::shared_ptr<CharInfo> owner(weapon->GetOwner().lock());
-    int side;
+    Weapon::Bullet::Side::Id side;
     if (owner.get() != 0 && owner->GetCategory() == CharInfo::CATEGORY_PLAYER) {
-        side = 0;
+        side = Weapon::Bullet::Side::Player;
     } else {
-        side = 1;
+        side = Weapon::Bullet::Side::Enemy;
     }
-    return UnkParams_80051D10(weapon->GetOwner(), side, pos, dir, arg);
+    return Weapon::Bullet::BulletParam(weapon->GetOwner(), side, pos, dir, shooterVelocity);
 }
 
-UnkParams_80051D10::UnkParams_80051D10(const boost::weak_ptr<CharInfo> &owner, int arg2,
-                                       const Vector3 &position, const Vector3 &direction,
-                                       const Vector3 &arg4)
-    : m_owner(owner), m_target(), field_0x10(position), field_0x1C(direction), field_0x28(arg4),
-      field_0x34(arg2) {}
+Weapon::Bullet::BulletParam::BulletParam(const boost::weak_ptr<CharInfo> &owner, Side::Id side,
+                                         const Vector3 &position, const Vector3 &direction,
+                                         const Vector3 &shooterVelocity)
+    : m_owner(owner), m_target(), m_position(position), m_direction(direction),
+      m_shooterVelocity(shooterVelocity), m_side(side) {}
 
-UnkParams_80051D10 fn_80069298(const Weapon::WeaponBase *weapon, Matrix34 *matrix,
-                               const Vector3 &arg, const Vector3 &target) {
+Weapon::Bullet::BulletParam fn_80069298(const Weapon::WeaponBase *weapon, Matrix34 *matrix,
+                                        const Vector3 &shooterVelocity, const Vector3 &target) {
     Vector3 pos(GetTranslation(matrix));
     Vector3 dir((target - pos).Normalized());
     boost::shared_ptr<CharInfo> owner(weapon->GetOwner().lock());
-    int side;
+    Weapon::Bullet::Side::Id side;
     if (owner.get() != 0 && owner->GetCategory() == CharInfo::CATEGORY_PLAYER) {
-        side = 0;
+        side = Weapon::Bullet::Side::Player;
     } else {
-        side = 1;
+        side = Weapon::Bullet::Side::Enemy;
     }
-    return UnkParams_80051D10(weapon->GetOwner(), side, pos, dir, arg);
+    return Weapon::Bullet::BulletParam(weapon->GetOwner(), side, pos, dir, shooterVelocity);
 }
 
-UnkParams_80051D10::UnkParams_80051D10(const boost::weak_ptr<CharInfo> &owner,
-                                       const boost::shared_ptr<Weapon::LockonTarget> &target,
-                                       int arg2, const Vector3 &position, const Vector3 &direction,
-                                       const Vector3 &arg4)
-    : m_owner(owner), m_target(target), field_0x10(position), field_0x1C(direction),
-      field_0x28(arg4), field_0x34(arg2) {}
+Weapon::Bullet::BulletParam::BulletParam(const boost::weak_ptr<CharInfo> &owner,
+                                         const boost::shared_ptr<Weapon::LockonTarget> &target,
+                                         Side::Id side, const Vector3 &position,
+                                         const Vector3 &direction, const Vector3 &shooterVelocity)
+    : m_owner(owner), m_target(target), m_position(position), m_direction(direction),
+      m_shooterVelocity(shooterVelocity), m_side(side) {}
 
-UnkParams_80051D10 fn_800690E4(const Weapon::WeaponBase *weapon, Matrix34 *matrix,
-                               const boost::shared_ptr<Weapon::LockonTarget> &target) {
-    Vector3 velocity;
+Weapon::Bullet::BulletParam fn_800690E4(const Weapon::WeaponBase *weapon, Matrix34 *matrix,
+                                        const boost::shared_ptr<Weapon::LockonTarget> &target) {
+    Vector3 shooterVelocity;
     Vector3 pos(GetTranslation(matrix));
     Vector3 dir(matrix->TransformDirection(Vector3(0.0f, 0.0f, 1.0f)));
     boost::shared_ptr<CharInfo> owner(weapon->GetOwner().lock());
-    int side;
+    Weapon::Bullet::Side::Id side;
     if (owner.get() != 0 && owner->GetCategory() == CharInfo::CATEGORY_PLAYER) {
-        side = 0;
-        velocity = owner->m_velocity;
+        side = Weapon::Bullet::Side::Player;
+        shooterVelocity = owner->m_velocity;
     } else {
-        side = 1;
-        velocity.Clear();
+        side = Weapon::Bullet::Side::Enemy;
+        shooterVelocity.Clear();
     }
-    return UnkParams_80051D10(weapon->GetOwner(), target, side, pos, dir, velocity);
+    return Weapon::Bullet::BulletParam(weapon->GetOwner(), target, side, pos, dir, shooterVelocity);
 }
 
 void fn_800690E0(void) {}

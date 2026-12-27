@@ -38,32 +38,32 @@ class Cannon : public BulletBase {
     /* Initializes motion, range and attack callbacks for kind (0..8) and runs an immediate
      * fn_8005B1F8 hit test. If that test reports a hit, calls OnHit() and deletes this before
      * returning, so the pointer returned by new can be dangling; the factory helpers discard it. */
-    Cannon(const UnkParams_80051D10 &params, int kind, float speed);
+    Cannon(const BulletParam &params, int kind, float speed);
     virtual ~Cannon();
     /* Advances parabolic motion by dt, sweeps m_attack via fn_8005AFE4, and deletes this after
      * OnHit() or once m_distance >= s_maxDistance. */
     virtual void Update(float dt);
 
     /* Builds the initial motion from params and launch speed (name inferred). */
-    static Weapon::Bullet::BulletPosition InitMotion(const UnkParams_80051D10 &params, float speed);
+    static Weapon::Bullet::BulletPosition InitMotion(const BulletParam &params, float speed);
     /* Advances motion under gravity over dt seconds (name inferred). */
     static Weapon::Bullet::BulletPosition
     AdvanceMotion(const Weapon::Bullet::BulletPosition &motion, float dt);
     /* Simulates the projectile trajectory up to maxTime seconds and returns the first hit result
      * (name inferred). */
-    static UnkResult_80051B58 TestTrajectory(const UnkParams_80051D10 &params, float maxDistance,
-                                             float speed, float maxTime);
+    static BulletHit TestTrajectory(const BulletParam &params, float maxDistance, float speed,
+                                    float maxTime);
     /* The callbacks of m_attack (names inferred). OnHitBefore writes the normalised velocity to
      * param.m_direction and the speed to param.m_speed, and when param.m_damage is 0 it sets
-     * result->field_0x34 and param.m_isCancelled. OnHitAfter records the hit target, copies
-     * param.m_result to result->field_0x38, and sets result->field_0x34 for ATTACK_RESULT_DAMAGED,
-     * ATTACK_RESULT_DESTROYED and ATTACK_RESULT_BLOCKED. */
+     * m_isHit of the payload and param.m_isCancelled. OnHitAfter records the hit target, copies
+     * param.m_result to m_attackResult of the payload, and sets its m_isHit for
+     * ATTACK_RESULT_DAMAGED, ATTACK_RESULT_DESTROYED and ATTACK_RESULT_BLOCKED. */
     void OnHitBefore(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     void OnHitAfter(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* Handles impact: for kinds 7 and 8 plays sound 0xE02E and spawns a HealingBlast via
-     * fn_80107060; for other kinds spawns a CannonBomb carrying m_attack when hit.field_0x38 is
+     * fn_80107060; for other kinds spawns a CannonBomb carrying m_attack when hit.m_attackResult is
      * ATTACK_RESULT_DAMAGED or ATTACK_RESULT_DESTROYED (name inferred). */
-    void OnHit(const UnkResult_80051B58 &hit);
+    void OnHit(const BulletHit &hit);
     /* Plays the trail effect of the bullet's kind, when it has one, and moves it to the bullet
      * (name inferred). */
     void StartEffect();

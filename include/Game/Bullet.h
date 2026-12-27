@@ -13,6 +13,7 @@
 class CharInfo;
 namespace Weapon {
 namespace Bullet {
+class BulletHit;
 class BulletPosition;
 /* Defined in Game/LaserReflectEventArgs.h. */
 struct LaserReflectEventArgs;
@@ -32,50 +33,62 @@ typedef boost::function1<Weapon::Bullet::BulletPosition, Weapon::Bullet::LaserRe
 typedef CallbackHolder<Weapon::Bullet::BulletPosition, Weapon::Bullet::LaserReflectEventArgs &>
     LaserReflectCallbackHolder;
 
-/* The 0x44-byte block that the constructors at 0x80051D10 and 0x800693AC build (placeholder name;
- * the original class is unknown). The first copies the owner and the lock-on target, stores the
- * translation of the matrix at 0x10, the matrix's rotation applied to a constant vector at 0x1C, a
- * copy of arg4 at 0x28 and arg2 at 0x34; the second copies the owner, leaves the lock-on target
- * empty, copies position, direction and arg4 to 0x10, 0x1C and 0x28 and stores arg2 at 0x34
- * (behaviour inferred). The destructor is at 0x8005C410. Taking the vectors of the second
- * constructor by reference is inferred from the temporary the BA GUNSHIP gadget passes. */
-class UnkParams_80051D10 {
+namespace Weapon {
+namespace Bullet {
+
+/* Whose bullet it is (names inferred): BulletBase chooses by it which objects the bullet can hit.
+ * The original has an enumeration here too: the value is a word in the GameCube releases (USA
+ * (GUPE8P) 0x80051D50) and a single byte in the PS2 release (SLUS-21261, 0x310E40), as the
+ * enumerations of the two compilers are. */
+namespace Side {
+enum Id {
+    /* The player, and the vehicles and guns that the player uses. */
+    Player = 0,
+    /* Every other shooter. */
+    Enemy = 1
+};
+} // namespace Side
+
+/* What a weapon passes on to make a bullet: who shoots at what, where the bullet starts and which
+ * way it flies (name inferred). The constructors only differ in what they take. That their vectors
+ * are references is inferred from the temporary that BAGunShip.cpp passes. */
+class BulletParam {
   public:
-    UnkParams_80051D10(const boost::weak_ptr<CharInfo> &owner,
-                       const boost::shared_ptr<Weapon::LockonTarget> &target, int arg2,
-                       const Matrix34 *matrix, const Vector3 *arg4);
-    UnkParams_80051D10(const boost::weak_ptr<CharInfo> &owner, int arg2, const Vector3 &position,
-                       const Vector3 &direction, const Vector3 &arg4);
-    /* The constructor at 0x80051FC8: copies the owner, leaves the lock-on target empty, copies
-     * position and direction to 0x10 and 0x1C and stores arg2 at 0x34; when the owner still locks,
-     * it copies the locked character info's velocity to 0x28, and otherwise sets 0x28 to the clear
-     * value (Vector3::Clear) (behaviour from its body; the reference parameters are inferred). */
-    UnkParams_80051D10(const boost::weak_ptr<CharInfo> &owner, int arg2, const Vector3 &position,
-                       const Vector3 &direction);
-    /* The constructor at 0x80069218: as the one at 0x800693AC, but it also copies target to 0x8
-     * (behaviour from its body; the reference parameters are inferred). */
-    UnkParams_80051D10(const boost::weak_ptr<CharInfo> &owner,
-                       const boost::shared_ptr<Weapon::LockonTarget> &target, int arg2,
-                       const Vector3 &position, const Vector3 &direction, const Vector3 &arg4);
+    /* The bullet starts at the translation of matrix and flies along its negative z axis (USA
+     * (GUPE8P) 0x80051D10). */
+    BulletParam(const boost::weak_ptr<CharInfo> &owner,
+                const boost::shared_ptr<LockonTarget> &target, Side::Id side,
+                const Matrix34 *matrix, const Vector3 *shooterVelocity);
+    /* Without a target (USA (GUPE8P) 0x800693AC). */
+    BulletParam(const boost::weak_ptr<CharInfo> &owner, Side::Id side, const Vector3 &position,
+                const Vector3 &direction, const Vector3 &shooterVelocity);
+    /* Without a target. The shooter's velocity comes from the owner, and is 0 when that is gone
+     * (USA (GUPE8P) 0x80051FC8). */
+    BulletParam(const boost::weak_ptr<CharInfo> &owner, Side::Id side, const Vector3 &position,
+                const Vector3 &direction);
+    /* USA (GUPE8P) 0x80069218. */
+    BulletParam(const boost::weak_ptr<CharInfo> &owner,
+                const boost::shared_ptr<LockonTarget> &target, Side::Id side,
+                const Vector3 &position, const Vector3 &direction, const Vector3 &shooterVelocity);
     /* The copy constructor and destructor are implicit: the copy constructor's out-of-line copy
      * (USA (GUPE8P) 0x80221790) follows its first caller, the laser rifle's ShootAt (0x802216F0),
      * and the destructor's first kept copy is in Game/WeaponAntiAircraftRifle.cpp (0x8005C410). */
 
     /* 0x00 */ boost::weak_ptr<CharInfo> m_owner;
-    /* 0x08 */ boost::shared_ptr<Weapon::LockonTarget> m_target;
-    /* 0x10 */ Vector3 field_0x10;
-    /* 0x1C */ Vector3 field_0x1C;
-    /* 0x28 */ Vector3 field_0x28;
-    /* 0x34 */ int field_0x34;
-    /* BkWormBase's stack frame at 0x80192608 leaves 0x44 bytes for the block (the other users'
-     * code is the same with 0x44 and 0x48). */
-    /* 0x38 */ LaserReflectCallbackHolder field_0x38;
+    /* 0x08 */ boost::shared_ptr<LockonTarget> m_target;
+    /* 0x10 */ Vector3 m_position;
+    /* 0x1C */ Vector3 m_direction;       /* of any length */
+    /* 0x28 */ Vector3 m_shooterVelocity; /* its part along m_direction makes the bullet faster */
+    /* 0x34 */ Side::Id m_side;
+    /* Gives a laser its new motion after a hit; the other bullets do not read it. BkWormBase's
+     * stack frame at 0x80192608 leaves 0x44 bytes for the whole object (the other users' code is
+     * the same with 0x44 and 0x48). */
+    /* 0x38 */ LaserReflectCallbackHolder m_reflectCallback;
 };
-CHECK_SIZEOF(UnkParams_80051D10, 0x44);
+CHECK_SIZEOF(BulletParam, 0x44);
 
-/* The object that the callback at 0xC of UnkFactory_8051DDC8 returns (placeholder name; the
- * original class is unknown). UnkResult_80051B58(false) constructs it when there is no callback. */
-class UnkResult_80051B58;
+} // namespace Bullet
+} // namespace Weapon
 
 /* A 0x14-byte record of the table that fn_80051C34 indexes, whose function at 0x8 creates an object
  * from the parameters (placeholder names; behaviour inferred from fn_80056B8C, the function
@@ -87,11 +100,12 @@ struct UnkFactory_8051DDC8 {
     /* 0x00 */ void (*field_0x0)();
     /* fn_80051C80 calls it without setting arguments; the known callees take none. */
     /* 0x04 */ void (*field_0x4)();
-    /* 0x08 */ void (*create)(const UnkParams_80051D10 *params);
+    /* 0x08 */ void (*create)(const Weapon::Bullet::BulletParam *params);
     /* Called by fn_80051AF0 with the parameters and a float; its result is returned by value. The
      * reference spelling is inferred: EmbeddedBazooka::Bazooka passes a temporary built at the
      * call (USA (GUPE8P) 0x80350110). */
-    /* 0x0C */ UnkResult_80051B58 (*field_0xC)(const UnkParams_80051D10 &params, float arg);
+    /* 0x0C */ Weapon::Bullet::BulletHit (*field_0xC)(const Weapon::Bullet::BulletParam &params,
+                                                      float arg);
     /* 0x10 */ float field_0x10;
 };
 CHECK_SIZEOF(UnkFactory_8051DDC8, 0x14);
@@ -154,46 +168,47 @@ extern "C" {
  * the table lbl_8051D720 addresses, when the pointer and that function are set (behaviour inferred
  * from its body; the BA GUNSHIP gadget passes Weapon::Kind::BKBattery for its shots; requires a
  * kind below Weapon::Kind::Count). The bytes show only an address: Weapon::HeavyShot builds the
- * block that fn_80069424 or fn_80069298 returns at r1+0x8, passes that address and destroys the
- * block right after the call (USA (GUPE8P) 0x802F1A50-0x802F1A68). The const reference spelling is
+ * parameters that fn_80069424 or fn_80069298 returns at r1+0x8, passes that address and destroys
+ * them right after the call (USA (GUPE8P) 0x802F1A50-0x802F1A68). The const reference spelling is
  * inferred; a pointer to a named or bound temporary gives the same code. */
-void fn_80051C34(Weapon::Kind::Id kind, const UnkParams_80051D10 &params);
+void fn_80051C34(Weapon::Kind::Id kind, const Weapon::Bullet::BulletParam &params);
 /* Call the function at 0x4 (fn_80051C80) or at 0x0 (fn_80051CC8) of the same record for kind when
  * the pointer and that function are set (behaviour from their bodies; requires a kind below
  * Weapon::Kind::Count). Weapon::HeavyShot's unload and load hooks pass Weapon::Kind::HeavyShot. */
 void fn_80051C80(Weapon::Kind::Id kind);
 void fn_80051CC8(Weapon::Kind::Id kind);
-/* Build the parameters for a bullet of weapon from the position of matrix with the second
- * constructor above, arg as arg4 and arg2 0 when the weapon's owner locks and is a player (by its
- * category), otherwise 1 (behaviour from their bodies). Both require a non-null live weapon and a
- * valid non-null matrix (both dereference matrix and call weapon->GetOwner() without null checks).
- * The direction is matrix applied to a constant vector (Matrix34::TransformDirection) for
- * fn_80069424, and the normalised difference target - position for fn_80069298. The by-value
- * return, the pointer, const and reference spellings and the parameter names are inferred.
- * Weapon::ChaosSpear::ChaosSpear::fn_8005C0CC computes arg2 with the same rule in its own body, so
- * the three may share an unidentified inline helper. */
-UnkParams_80051D10 fn_80069424(const Weapon::WeaponBase *weapon, Matrix34 *matrix,
-                               const Vector3 &arg);
-UnkParams_80051D10 fn_80069298(const Weapon::WeaponBase *weapon, Matrix34 *matrix,
-                               const Vector3 &arg, const Vector3 &target);
+/* Build the parameters of a bullet that the weapon fires from the position of matrix. The side is
+ * Side::Player when the weapon's owner still exists and is a player (by its category), otherwise
+ * Side::Enemy. The direction is the z axis of matrix for fn_80069424 and points to target for
+ * fn_80069298 (behaviour from their bodies). Both require a non-null live weapon and a valid
+ * non-null matrix, which nothing tests. The by-value return, the pointer, const and reference
+ * spellings and the parameter names are inferred. Weapon::ChaosSpear::ChaosSpear::fn_8005C0CC
+ * chooses the side in the same way in its own body, so the three may share an unidentified inline
+ * helper. */
+Weapon::Bullet::BulletParam fn_80069424(const Weapon::WeaponBase *weapon, Matrix34 *matrix,
+                                        const Vector3 &shooterVelocity);
+Weapon::Bullet::BulletParam fn_80069298(const Weapon::WeaponBase *weapon, Matrix34 *matrix,
+                                        const Vector3 &shooterVelocity, const Vector3 &target);
 /* Returns field_0x10 of the UnkFactory_8051DDC8 record for kind, or 0.0f if unset (USA (GUPE8P)
  * 0x80051AC8; requires 0 <= kind < 72). */
 float fn_80051AC8(Weapon::Kind::Id kind);
 /* Calls field_0xC of the UnkFactory_8051DDC8 record for kind with params and arg, or returns
- * UnkResult_80051B58(false) if unset (USA (GUPE8P) 0x80051AF0; requires 0 <= kind < 72). */
-UnkResult_80051B58 fn_80051AF0(Weapon::Kind::Id kind, const UnkParams_80051D10 &params, float arg);
+ * BulletHit(false) if unset (USA (GUPE8P) 0x80051AF0; requires 0 <= kind < 72). Callers include
+ * Game/BulletHit.h. */
+Weapon::Bullet::BulletHit fn_80051AF0(Weapon::Kind::Id kind,
+                                      const Weapon::Bullet::BulletParam &params, float arg);
 /* Returns 0 (USA 0x800690D8) and no-op (USA 0x800690E0). */
 int fn_800690D8(void);
 void fn_800690E0(void);
-/* Builds bullet parameters for a lock-on weapon from matrix and target (USA 0x800690E4); requires
- * a non-null live weapon and a valid non-null matrix (both are dereferenced unconditionally). */
-UnkParams_80051D10 fn_800690E4(const Weapon::WeaponBase *weapon, Matrix34 *matrix,
-                               const boost::shared_ptr<Weapon::LockonTarget> &target);
-/* As fn_80069424 without arg: the same position, direction and arg2, passed to the constructor at
- * 0x80051FC8 (the third above), which fills 0x28 itself (behaviour from its body; the by-value
- * return and the pointer and const spellings are inferred, as for fn_80069424). Requires a
- * non-null live weapon and a valid non-null matrix (both are dereferenced unconditionally). */
-UnkParams_80051D10 fn_80069540(const Weapon::WeaponBase *weapon, Matrix34 *matrix);
+/* As fn_80069424, for a weapon that locks on: the bullet gets target, and the shooter's velocity is
+ * that of the weapon's owner when it is a player and 0 otherwise (USA (GUPE8P) 0x800690E4).
+ * Requires a non-null live weapon and a valid non-null matrix. */
+Weapon::Bullet::BulletParam fn_800690E4(const Weapon::WeaponBase *weapon, Matrix34 *matrix,
+                                        const boost::shared_ptr<Weapon::LockonTarget> &target);
+/* As fn_80069424, but the shooter's velocity is that of the weapon's owner, or 0 when that is gone
+ * (behaviour from its body; the by-value return and the pointer and const spellings are inferred,
+ * as for fn_80069424). Requires a non-null live weapon and a valid non-null matrix. */
+Weapon::Bullet::BulletParam fn_80069540(const Weapon::WeaponBase *weapon, Matrix34 *matrix);
 }
 
 #endif

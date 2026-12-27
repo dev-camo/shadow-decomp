@@ -77,18 +77,16 @@ float ChaosSpear::fn_8005C0CC(const Vector3 &arg) {
     direction = RotateY(direction, rotation.y);
 
     boost::shared_ptr<CharInfo> charInfo(GetOwner().lock());
-    /* The block's arg2: 0 when the owner locks and is of CATEGORY_PLAYER, else 1 (as in
-     * fn_80069424). */
-    int arg2;
+    Bullet::Side::Id side;
     if (charInfo.get() != 0 && charInfo->GetCategory() == CharInfo::CATEGORY_PLAYER) {
-        arg2 = 0;
+        side = Bullet::Side::Player;
     } else {
-        arg2 = 1;
+        side = Bullet::Side::Enemy;
     }
 
     float charge = m_charge / kMaxCharge;
-    Weapon::Bullet::ChaosSpear::Create(UnkParams_80051D10(charInfo, arg2, position, direction, arg),
-                                       m_launcher, charge);
+    Weapon::Bullet::ChaosSpear::Create(
+        Bullet::BulletParam(charInfo, side, position, direction, arg), m_launcher, charge);
     m_sound.Stop();
 
     /* A full charge passes 0x10 to AudioManager::PlaySerif, requests sound 0x8130, passes 3 to

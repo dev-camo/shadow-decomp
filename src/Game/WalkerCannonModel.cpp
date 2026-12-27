@@ -295,8 +295,9 @@ void WalkerCannonModel::Impl::Update(float dt) {
     if (m_flags.Test(FLAG_FIRE) && m_fireTimer == 0.0f) {
         m_fireTimer = 0.25f;
         {
-            UnkParams_80051D10 params(m_vehicle->fn_801B66EC(), 0, m_barrels[m_barrel].m_position,
-                                      m_barrels[m_barrel].m_direction);
+            Weapon::Bullet::BulletParam params(
+                m_vehicle->fn_801B66EC(), Weapon::Bullet::Side::Player,
+                m_barrels[m_barrel].m_position, m_barrels[m_barrel].m_direction);
             fn_80051C34(Weapon::Kind::AntiAircraftRifle, params);
             Matrix34 matrix = m_barrels[m_barrel].m_matrix;
             matrix.RotateY(DegreesToRadians(180.0f));

@@ -1,8 +1,8 @@
-/* LaserRifle (class name from RTTI, with Weapon::WeaponLaserBase as its direct base). The file
- * name and unnamed namespace come from the RTTI name "@unnamed@WeaponLaserRifle_cpp@::LaserRifle".
- * The out-of-line copies of WeaponLaserBase's constructor and destructor and of
- * UnkParams_80051D10's copy constructor follow their first callers here. Definitions are in
- * reverse address order (deferred inlining emits functions last-defined first). */
+/* LaserRifle (class name from RTTI, with Weapon::WeaponLaserBase as its direct base). The file name
+ * and unnamed namespace come from the RTTI name "@unnamed@WeaponLaserRifle_cpp@::LaserRifle". The
+ * out-of-line copies of WeaponLaserBase's constructor and destructor and of BulletParam's copy
+ * constructor follow their first callers here. Definitions are in reverse address order (deferred
+ * inlining emits functions last-defined first). */
 #include "Game/GadgetTypeInfo.h"
 #include "Game/MetersToUnits.h"
 #include "Game/Bullet.h"
@@ -29,7 +29,7 @@ class LaserRifle : public Weapon::WeaponLaserBase {
     virtual float Shoot(const Vector3 &arg);
     virtual float ShootAt(const Vector3 &arg, const Vector3 &target);
 
-    float Fire(const UnkParams_80051D10 &params);
+    float Fire(const Weapon::Bullet::BulletParam &params);
     void PlayShotEffects();
 
     static Weapon::WeaponBase *Create(const boost::weak_ptr<CharInfo> &owner);
@@ -90,18 +90,19 @@ void LaserRifle::Update(float dt) {
  * and the effect of a shot, calls fn_8005EB94(1) and returns -1.0f. All four use the model without
  * a test. */
 float LaserRifle::Shoot(const Vector3 &arg) {
-    UnkParams_80051D10 params = fn_80069424(this, field_0x1C->GetFrameMatrix(0), arg);
-    params.field_0x38 = field_0x3C;
+    Weapon::Bullet::BulletParam params = fn_80069424(this, field_0x1C->GetFrameMatrix(0), arg);
+    params.m_reflectCallback = field_0x3C;
     return Fire(params);
 }
 
 float LaserRifle::ShootAt(const Vector3 &arg, const Vector3 &target) {
-    UnkParams_80051D10 params = fn_80069298(this, field_0x1C->GetFrameMatrix(0), arg, target);
-    params.field_0x38 = field_0x3C;
+    Weapon::Bullet::BulletParam params =
+        fn_80069298(this, field_0x1C->GetFrameMatrix(0), arg, target);
+    params.m_reflectCallback = field_0x3C;
     return Fire(params);
 }
 
-float LaserRifle::Fire(const UnkParams_80051D10 &params) {
+float LaserRifle::Fire(const Weapon::Bullet::BulletParam &params) {
     fn_80051C34(Weapon::Kind::LaserRifle, params);
     PlayShotEffects();
     fn_8005EB94(1);

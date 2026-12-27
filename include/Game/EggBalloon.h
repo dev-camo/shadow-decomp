@@ -128,9 +128,9 @@ class SetEggBalloon : public PathObject {
     void OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* For the shot frames 3-5 (FLAG_FIRE_3TO5) or else 0-2 (FLAG_FIRE_0TO2), passes the position of
      * each frame whose pointer is not null and (0, 0, 1) transformed by the frame's matrix
-     * (RwV3dTransformVector) to fn_80051C34 (Weapon::Kind::EggBazooka) in an UnkParams_80051D10
-     * with the character info as owner. It then returns 1 when m_shotInterval is 0 or less (<= 0)
-     * and m_shotInterval otherwise, so a NaN interval is returned unchanged. Without either flag it
+     * (RwV3dTransformVector) to fn_80051C34 (Weapon::Kind::EggBazooka) in a BulletParam with the
+     * character info as owner. It then returns 1 when m_shotInterval is 0 or less (<= 0) and
+     * m_shotInterval otherwise, so a NaN interval is returned unchanged. Without either flag it
      * passes nothing and returns 1. */
     float FireShots();
     /* When m_dropFrames[0] is not null, passes its position, the velocity (0, -1, 0), the fuse
