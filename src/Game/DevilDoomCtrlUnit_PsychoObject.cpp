@@ -128,28 +128,28 @@ DevilDoomCtrlUnit_PsychoObjectControl::DevilDoomCtrlUnit_PsychoObjectControl(
     m_created = 0;
 }
 
-/* Sets the state of every object still on the lists to 5. */
+/* Sets the state of every object still on the lists to STATE_FALL. */
 DevilDoomCtrlUnit_PsychoObjectControl::~DevilDoomCtrlUnit_PsychoObjectControl() {
     for (int i = 0; i < 2; i++) {
         UnkPsychoObjectLink_80323BDC *first = m_devilDoomParam->m_psychoObjects[i];
         if (first != 0) {
             for (UnkPsychoObjectLink_80323BDC *link = first; link != 0; link = link->m_next) {
-                link->m_state = 5;
+                link->m_state = UnkPsychoObjectLink_80323BDC::STATE_FALL;
             }
         }
     }
 }
 
-/* ATK_PSYCHO_PREPARE sets m_attackPhase to 1 for this attack. While it remains 1, request sound
- * 0x8136. On the first update, create the objects, shuffle them into two alternating lists and
- * request effect 0x34. A positive m_remainingTimeRatio adds category 0 objects. The other counts
- * come from s_objectCounts.
+/* ATK_PSYCHO_PREPARE sets m_attackPhase to ATTACK_PHASE_PSYCHO for this attack. While it remains
+ * there, request sound 0x8136. On the first update, create the objects, shuffle them into two
+ * alternating lists and request effect 0x34. A positive m_remainingTimeRatio adds category 0
+ * objects. The other counts come from s_objectCounts.
  *
  * Finish when neither list contains a category 2 or 3 object. Otherwise, if m_psychoSelectRequest
- * is set, send the first such object in alternating list order to state 2. Then, if
- * m_psychoThrowRequest is set, advance all objects in state 2 to state 3. */
+ * is set, send the first such object in alternating list order to STATE_WINDUP. Then, if
+ * m_psychoThrowRequest is set, advance all objects in STATE_WINDUP to STATE_THROW. */
 bool DevilDoomCtrlUnit_PsychoObjectControl::Update(float arg) {
-    if (m_devilDoomParam->m_attackPhase != 1) {
+    if (m_devilDoomParam->m_attackPhase != DevilDoomVarParam::ATTACK_PHASE_PSYCHO) {
         return true;
     }
 
@@ -274,7 +274,7 @@ bool DevilDoomCtrlUnit_PsychoObjectControl::Update(float arg) {
                 if (links[i] != 0) {
                     if (s_kinds[links[i]->m_kind].m_category >= 2) {
                         sent++;
-                        links[i]->m_state = 2;
+                        links[i]->m_state = UnkPsychoObjectLink_80323BDC::STATE_WINDUP;
                         if (sent >= 1) {
                             break;
                         }
@@ -293,8 +293,8 @@ bool DevilDoomCtrlUnit_PsychoObjectControl::Update(float arg) {
         for (int i = 0; i < 2; i++) {
             for (UnkPsychoObjectLink_80323BDC *link = m_devilDoomParam->m_psychoObjects[i];
                  link != 0; link = link->m_next) {
-                if (link->m_state == 2) {
-                    link->m_state = 3;
+                if (link->m_state == UnkPsychoObjectLink_80323BDC::STATE_WINDUP) {
+                    link->m_state = UnkPsychoObjectLink_80323BDC::STATE_THROW;
                 }
             }
         }
@@ -345,7 +345,7 @@ DevilDoomCtrlUnit_PsychoObject::DevilDoomCtrlUnit_PsychoObject(DevilDoomVarParam
     : BossCtrlUnit(param), DevilDoomCtrlUnit(param) {
     m_phase = 2;
     m_link.m_kind = kind;
-    m_link.m_state = 0;
+    m_link.m_state = UnkPsychoObjectLink_80323BDC::STATE_SPAWN;
     m_passChecked = 0;
 
     m_height =
@@ -495,7 +495,7 @@ bool DevilDoomCtrlUnit_PsychoObject::Update(float arg) {
     }
 
     switch (m_link.m_state) {
-    case 0: {
+    case UnkPsychoObjectLink_80323BDC::STATE_SPAWN: {
         m_position = GetOrbitPosition();
         m_position.y = (m_devilDoomParam->m_params.psychoSpawnMaxY -
                         m_devilDoomParam->m_params.psychoSpawnMinY) *
@@ -528,13 +528,13 @@ bool DevilDoomCtrlUnit_PsychoObject::Update(float arg) {
 
         m_velocity = g_zeroVector;
         m_velocity.y = m_devilDoomParam->m_params.psychoSpawnMaxSpeedY * RandomFloat();
-        m_link.m_state = 1;
+        m_link.m_state = UnkPsychoObjectLink_80323BDC::STATE_ORBIT;
         break;
     }
-    case 1:
+    case UnkPsychoObjectLink_80323BDC::STATE_ORBIT:
         FollowOrbit(arg);
         break;
-    case 2:
+    case UnkPsychoObjectLink_80323BDC::STATE_WINDUP:
         if (m_spinAcceleration.Length() < 0.0001) {
             m_spinAcceleration = m_spin.Normalized() *
                                  DegreesToRadians(m_devilDoomParam->m_params.psychoThrowSpinAccel);
@@ -542,7 +542,7 @@ bool DevilDoomCtrlUnit_PsychoObject::Update(float arg) {
         m_spin += arg * m_spinAcceleration;
         m_velocity = g_zeroVector;
         break;
-    case 3: {
+    case UnkPsychoObjectLink_80323BDC::STATE_THROW: {
         m_velocity = m_devilDoomParam->m_targetPosition - m_position;
         m_velocity = m_velocity.Normalized() * m_devilDoomParam->m_params.psychoThrowSpeed;
 
@@ -568,11 +568,11 @@ bool DevilDoomCtrlUnit_PsychoObject::Update(float arg) {
         }
         m_link.m_previous = 0;
         m_link.m_next = 0;
-        m_link.m_state = 4;
+        m_link.m_state = UnkPsychoObjectLink_80323BDC::STATE_FLYING;
         m_time = 0.0f;
         break;
     }
-    case 4:
+    case UnkPsychoObjectLink_80323BDC::STATE_FLYING:
         if (!m_passChecked) {
             Vector3 offset(m_devilDoomParam->m_playerPosition - m_position);
             if (Dot(offset, m_velocity) < 0.0f) {
@@ -587,7 +587,7 @@ bool DevilDoomCtrlUnit_PsychoObject::Update(float arg) {
             return true;
         }
         break;
-    case 5:
+    case UnkPsychoObjectLink_80323BDC::STATE_FALL:
         m_delay -= arg;
         if (m_delay > 0.0f) {
             FollowOrbit(arg);
@@ -617,7 +617,7 @@ bool DevilDoomCtrlUnit_PsychoObject::Update(float arg) {
             return true;
         }
         break;
-    case 6: {
+    case UnkPsychoObjectLink_80323BDC::STATE_BREAK: {
         if (s_kinds[m_link.m_kind].m_crashModel != -1) {
             RpClump *clump = static_cast<RpClump *>(ResourceManager::Instance()->GetData(
                 RESOURCE_BOSS, s_kinds[m_link.m_kind].m_crashModel));
@@ -702,18 +702,18 @@ bool DevilDoomCtrlUnit_PsychoObject::Update(float arg) {
 }
 
 /* The callback before a hit of the probe's attack: stores the hit position relative to the boss in
- * param.m_direction and the attack's damage in param.m_damage, and breaks the object (state 6). The
- * attack must still exist: the lock's result is used without a check. */
+ * param.m_direction and the attack's damage in param.m_damage, and breaks the object
+ * (STATE_BREAK). The attack must still exist: the lock's result is used without a check. */
 void DevilDoomCtrlUnit_PsychoObject::OnHitBefore(AttackCallbackParam &param) {
     boost::weak_ptr<CharaColliAttack> attackWeak(param.m_attacker);
     param.m_direction = param.m_point - m_devilDoomParam->m_charInfo->m_position;
     param.m_damage = attackWeak.lock()->m_damage;
-    m_link.m_state = 6;
+    m_link.m_state = UnkPsychoObjectLink_80323BDC::STATE_BREAK;
 }
 
 /* The damage callback of the probe's attack object: takes param.m_damage from the health, and when
  * none is left adds the kind's score, gives the player the kind's rings when the player's character
- * can be locked, and breaks the object (state 6). */
+ * can be locked, and breaks the object (STATE_BREAK). */
 void DevilDoomCtrlUnit_PsychoObject::OnDamage(AttackCallbackParam &param) {
     param.m_result = ATTACK_RESULT_DAMAGED;
     m_health -= param.m_damage;
@@ -727,7 +727,7 @@ void DevilDoomCtrlUnit_PsychoObject::OnDamage(AttackCallbackParam &param) {
             character->ReceiveCommand(
                 new Player::GetItemCommand(ITEM_RING, s_kinds[m_link.m_kind].m_ringCount, true, 4));
         }
-        m_link.m_state = 6;
+        m_link.m_state = UnkPsychoObjectLink_80323BDC::STATE_BREAK;
     }
 }
 

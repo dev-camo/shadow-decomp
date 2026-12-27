@@ -452,6 +452,23 @@ CHECK_SIZEOF(DevilDoomCtrlUnit_BitLaser, 0xDC);
  * are inferred from what the functions do with them. */
 class DevilDoomCtrlUnit_Bit : public DevilDoomCtrlUnit, public AttackCallbackContainer {
   public:
+    /* Values of m_state and m_nextState (names inferred from DevilDoomCtrlUnit_Bit::Update and
+     * OnDamage). An enum type: one byte in the PS2 release (SLUS-21261: lbu at 0x633328, sb at
+     * 0x63336C and 0x633370), four bytes on GameCube. */
+    enum State {
+        STATE_NONE = 0,
+        STATE_APPEAR = 1,
+        STATE_AIM = 2,
+        STATE_CHARGE = 3,
+        STATE_LASER = 4,
+        STATE_STOP_CHARGE = 5,
+        STATE_BREAK = 6,
+        STATE_REMOVE_RESPAWN = 7,
+        STATE_REMOVE_DONE = 8,
+        STATE_WAIT_DONE = 9,
+        STATE_WAIT_RESPAWN = 10
+    };
+
     DevilDoomCtrlUnit_Bit(DevilDoomVarParam *param, int group, int slot);
     virtual ~DevilDoomCtrlUnit_Bit();
     virtual bool Update(float arg);
@@ -481,9 +498,11 @@ class DevilDoomCtrlUnit_Bit : public DevilDoomCtrlUnit, public AttackCallbackCon
     /* The start and the direction or target of the bit's laser. */
     /* 0xA4 */ Vector3 m_laserStart;
     /* 0xB0 */ Vector3 m_laserTarget;
-    /* 0xBC */ int m_state;
-    /* The state that follows the attack. */
-    /* 0xC0 */ int m_nextState;
+    /* See Update. */
+    /* 0xBC */ State m_state;
+    /* State entered when a charge or following laser is cut short (m_recall set or field_0x1A
+     * clear), or when the following laser goes 100 beyond the player. */
+    /* 0xC0 */ State m_nextState;
     /* 0xC4 */ boost::weak_ptr<Effect::System::EffectElement> m_bodyEffect;
     /* 0xCC */ boost::weak_ptr<Effect::System::EffectElement> m_chargeEffect;
     /* 0xD4 */ boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> m_probe;

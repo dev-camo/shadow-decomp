@@ -257,9 +257,22 @@ CHECK_SIZEOF(UnkDevilDoomEntry_8030C820, 0x15C);
  * by m_angle, the size of each object's kind (m_kind) in degrees, and the object's Update
  * switches on m_state, which the control sets. */
 struct UnkPsychoObjectLink_80323BDC {
+    /* Values of m_state (names inferred from DevilDoomCtrlUnit_PsychoObject and
+     * DevilDoomCtrlUnit_PsychoObjectControl). An enum type: one byte in the PS2 release
+     * (SLUS-21261: lbu at 0x62DB3C), four bytes on GameCube. */
+    enum State {
+        STATE_SPAWN = 0,
+        STATE_ORBIT = 1,
+        STATE_WINDUP = 2,
+        STATE_THROW = 3,
+        STATE_FLYING = 4,
+        STATE_FALL = 5,
+        STATE_BREAK = 6
+    };
+
     /* 0x00 */ float m_angle;
     /* 0x04 */ s32 m_kind;
-    /* 0x08 */ s32 m_state;
+    /* 0x08 */ State m_state;
     /* 0x0C */ UnkPsychoObjectLink_80323BDC *m_next;
     /* 0x10 */ UnkPsychoObjectLink_80323BDC *m_previous;
 };
@@ -269,6 +282,24 @@ CHECK_SIZEOF(UnkPsychoObjectLink_80323BDC, 0x14);
  * the DEVIL_DOOM boss. Member names other than placeholders are inferred from their uses across the
  * DEVIL_DOOM control and mode units and shared boss VarParam conventions. */
 struct DevilDoomVarParam : public BossVarParam {
+    /* Active attack phase in m_attackPhase and last attack family started in m_lastAttackType
+     * (names inferred from DevilDoomModeCtrlUnit, DevilDoomCtrlUnit_Bit and
+     * DevilDoomCtrlUnit_PsychoObject). An enum type: one byte in the PS2 release (SLUS-21261:
+     * lbu at 0x61D364, 0x61D458 and 0x634C54; sb at 0x61D394 and 0x61D3AC), four bytes on
+     * GameCube. */
+    enum AttackPhase { ATTACK_PHASE_NONE = 0, ATTACK_PHASE_PSYCHO = 1, ATTACK_PHASE_BIT = 2 };
+
+    /* Active bit attack pattern in m_bitPattern (names inferred from DevilDoomModeCtrlUnit and
+     * DevilDoomCtrlUnit_Bit). An enum type: one byte in the PS2 release (SLUS-21261: lbu at
+     * 0x634C80), four bytes on GameCube. */
+    enum BitPattern {
+        BIT_PATTERN_IDLE = 0,
+        BIT_PATTERN_1 = 1,
+        BIT_PATTERN_2 = 2,
+        BIT_PATTERN_3 = 3,
+        BIT_PATTERN_FINISHING = 4
+    };
+
     DevilDoomVarParam() {
         m_charInfo = boost::shared_ptr<BossCharInfo>(new BossCharInfo(CharInfo::ID_DEVIL_DOOM));
         field_0x24 = 0.0f;
@@ -289,11 +320,11 @@ struct DevilDoomVarParam : public BossVarParam {
         m_wingsEnabled = 0;
         m_eyeAngles[0] = 0.0f;
         m_eyeAngles[1] = g_pi;
-        m_attackPhase = 0;
+        m_attackPhase = ATTACK_PHASE_NONE;
         m_psychoTimer = 0.0f;
         m_psychoObjects[1] = 0;
         m_psychoObjects[0] = 0;
-        m_bitPattern = 0;
+        m_bitPattern = BIT_PATTERN_IDLE;
         m_bitAppearTimer = 0.0f;
     }
     virtual ~DevilDoomVarParam() {}
@@ -328,12 +359,12 @@ struct DevilDoomVarParam : public BossVarParam {
     /* 0x199 */ u8 m_warpForPsycho;
     /* While 0, WingControl::Update zeroes m_openTimers for wings with remaining health. */
     /* 0x19A */ u8 m_wingsEnabled;
-    /* Active attack phase: 0 none, 1 psycho attack, 2 bit attack (signedness inferred). */
-    /* 0x19C */ s32 m_attackPhase;
-    /* Last attack family started: ATK_PSYCHO_PREPARE sets 1, ATK_BIT1..3 set 2; WAIT reads it to
-     * choose the next attack and picks 1 or 2 at random while it is neither (signedness
-     * inferred). */
-    /* 0x1A0 */ s32 m_lastAttackType;
+    /* Active attack phase. */
+    /* 0x19C */ AttackPhase m_attackPhase;
+    /* Last attack family started: ATK_PSYCHO_PREPARE sets ATTACK_PHASE_PSYCHO and ATK_BIT1..3 set
+     * ATTACK_PHASE_BIT; WAIT reads it to choose the next attack and picks either at random while
+     * it is neither. */
+    /* 0x1A0 */ AttackPhase m_lastAttackType;
     /* Remaining psycho-attack phase timer and cooldown before the next ATK_PSYCHO_THROW (sec). */
     /* 0x1A4 */ float m_psychoTimer;
     /* 0x1A8 */ float m_psychoThrowTimer;
@@ -372,8 +403,8 @@ struct DevilDoomVarParam : public BossVarParam {
     /* 0x20C */ UnkPsychoObjectLink_80323BDC *m_psychoObjects[2];
     /* The three groups of bits (name inferred). */
     /* 0x214 */ UnkDevilDoomEntry_8030C820 m_bitGroups[3];
-    /* Active bit attack pattern: 0 idle, 1..3 attacks, 4 finishing (signedness inferred). */
-    /* 0x628 */ s32 m_bitPattern;
+    /* Active bit attack pattern. */
+    /* 0x628 */ BitPattern m_bitPattern;
     /* Cooldown timers (seconds) for bit appearance and ATK_FIRE, decremented in GetStatus. */
     /* 0x62C */ float m_bitAppearTimer;
     /* 0x630 */ float m_fireBreathTimer;
