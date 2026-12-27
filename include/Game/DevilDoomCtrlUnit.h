@@ -212,7 +212,7 @@ class DevilDoomCtrlUnit_WingControl : public DevilDoomCtrlUnit,
     virtual void OnMotionCallback(_stMtnCallbackParam &param);
 
     /* The boss's command handler (name inferred): AnnounceAttackCommand (0x16) opens the facing
-     * wing for field_0x10C + field_0x110 seconds. */
+     * wing for wingOpenTime + wingHoldTime seconds. */
     void OnCommand(CharCommand &command);
     /* Returns the wing angle in degrees for the boss's current heading (name and behaviour
      * inferred). */
@@ -224,8 +224,8 @@ class DevilDoomCtrlUnit_WingControl : public DevilDoomCtrlUnit,
     /* Each wing's health (name inferred); a wing with none left shows an effect instead. */
     /* 0x1C */ float m_wingHealth[2];
     /* Countdown timer in seconds per wing while open and vulnerable to damage (name inferred; set
-     * by AnnounceAttackCommand (0x16), decremented in Update, and zeroed while field_0x19A is clear
-     * for a wing with health left). Left uninitialized by the constructor in matching builds
+     * by AnnounceAttackCommand (0x16), decremented in Update, and zeroed while m_wingsEnabled is
+     * clear for a wing with health left). Left uninitialized by the constructor in matching builds
      * (zeroed in portable builds). */
     /* 0x24 */ float m_openTimers[2];
     /* 0x2C */ _stMtnPlayWork *m_motions[2];
@@ -298,20 +298,25 @@ class DevilDoomCtrlUnit_FireBreath : public DevilDoomCtrlUnit, public AttackCall
     virtual bool Update(float arg);
     virtual void OnHitBefore(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
 
-    /* 0x10 */ u8 field_0x10;
-    /* 0x14 */ Vector3 field_0x14;
+    /* Set once m_targetPosition is behind the breath origin so Update advances m_position instead
+     * of m_tipPosition (member names below inferred). */
+    /* 0x10 */ u8 m_retracting;
+    /* Leading tip position of the breath. */
+    /* 0x14 */ Vector3 m_tipPosition;
     /* 0x20 */ Vector3 m_position;
     /* 0x2C */ Vector3 m_direction;
-    /* The point of the breath nearest to field_0x1C8 of the boss parameters (the sound source). */
-    /* 0x38 */ Vector3 field_0x38;
-    /* The breath matrix moved 50 units along its z axis (the first effect follows it). */
+    /* Point of the breath nearest to m_playerPosition (the sound source). */
+    /* 0x38 */ Vector3 m_soundPosition;
+    /* The breath matrix moved 50 units along its z axis (m_tipEffect follows it). */
     /* 0x44 */ Matrix34 m_effectMatrix;
     /* 0x74 */ Matrix34 m_matrix;
-    /* 0xA4 */ Matrix34 field_0xA4[16];
-    /* 0x3A4 */ int field_0x3A4;
-    /* 0x3A8 */ boost::weak_ptr<Effect::System::EffectElement> field_0x3A8;
-    /* 0x3B0 */ boost::weak_ptr<Effect::System::EffectElement> field_0x3B0;
-    /* 0x3B8 */ boost::weak_ptr<Effect::System::EffectElement> field_0x3B8[16];
+    /* Matrices for up to 16 fire segments spaced along the breath. */
+    /* 0xA4 */ Matrix34 m_segmentMatrices[16];
+    /* Number of active fire segments (0..16). */
+    /* 0x3A4 */ int m_segmentCount;
+    /* 0x3A8 */ boost::weak_ptr<Effect::System::EffectElement> m_tipEffect;
+    /* 0x3B0 */ boost::weak_ptr<Effect::System::EffectElement> m_baseEffect;
+    /* 0x3B8 */ boost::weak_ptr<Effect::System::EffectElement> m_segmentEffects[16];
     /* 0x438 */ boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> m_probe;
 };
 CHECK_SIZEOF(DevilDoomCtrlUnit_FireBreath, 0x450);
@@ -322,8 +327,8 @@ class DevilDoomCtrlUnit_PsychoObjectControl : public DevilDoomCtrlUnit {
     DevilDoomCtrlUnit_PsychoObjectControl(DevilDoomVarParam *param);
     virtual ~DevilDoomCtrlUnit_PsychoObjectControl();
     virtual bool Update(float arg);
-    /* Places the objects of each list side by side by angle and sets DevilDoomVarParam's
-     * field_0x196 when a list holds an object of category 2 or 3 (name inferred). */
+    /* Places the objects of each list side by side by angle and sets m_psychoHasThrowable when a
+     * list holds an object of category 2 or 3 (name inferred). */
     void ArrangeObjects();
 
     /* Set once Update has created the psycho objects (name inferred). */
@@ -423,7 +428,7 @@ CHECK_SIZEOF(DevilDoomCtrlUnit_BitLaser, 0xDC);
 
 /* One of the DEVIL_DOOM boss's bits (class name from RTTI): it appears at the nearest of three
  * points of the boss's model, moves to its place in its group (m_group, m_slot) and fires lasers at
- * the player by the attack pattern in DevilDoomVarParam::field_0x628. The member and method names
+ * the player by the attack pattern in DevilDoomVarParam::m_bitPattern. The member and method names
  * are inferred from what the functions do with them. */
 class DevilDoomCtrlUnit_Bit : public DevilDoomCtrlUnit, public AttackCallbackContainer {
   public:
@@ -451,7 +456,7 @@ class DevilDoomCtrlUnit_Bit : public DevilDoomCtrlUnit, public AttackCallbackCon
     /* The bit's position in its group's frame. */
     /* 0x80 */ Vector3 m_position;
     /* 0x8C */ Vector3 m_previousPosition;
-    /* The change of the bit's angles per frame. */
+    /* The change of the bit's angles in radians per second. */
     /* 0x98 */ Vector3 m_spin;
     /* The start and the direction or target of the bit's laser. */
     /* 0xA4 */ Vector3 m_laserStart;

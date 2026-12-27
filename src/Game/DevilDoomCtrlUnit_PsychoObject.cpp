@@ -69,7 +69,7 @@ CHECK_SIZEOF(UnkPsychoObjectKind_8055C9C0, 0x30);
  * the other categories follow in order (name inferred). */
 static const int s_kindCounts[4] = {1, 8, 3, 2};
 
-/* The number of objects of categories 1 to 3 for each value of DevilDoomVarParam::field_0x1B0
+/* The number of objects of categories 1 to 3 for each value of DevilDoomVarParam::m_healthQuarter
  * (name inferred); the first column, for category 0, is not read. */
 static int s_objectCounts[4][4] = {
     {0, 5, 10, 20},
@@ -122,9 +122,9 @@ DevilDoomCtrlUnit_PsychoObjectControl::DevilDoomCtrlUnit_PsychoObjectControl(
     DevilDoomVarParam *param)
     : BossCtrlUnit(param), DevilDoomCtrlUnit(param) {
     field_0x4 = 2;
-    m_devilDoomParam->field_0x196 = 0;
-    m_devilDoomParam->field_0x198 = 0;
-    m_devilDoomParam->field_0x197 = 0;
+    m_devilDoomParam->m_psychoHasThrowable = 0;
+    m_devilDoomParam->m_psychoThrowRequest = 0;
+    m_devilDoomParam->m_psychoSelectRequest = 0;
     m_created = 0;
 }
 
@@ -140,16 +140,16 @@ DevilDoomCtrlUnit_PsychoObjectControl::~DevilDoomCtrlUnit_PsychoObjectControl() 
     }
 }
 
-/* ATK_PSYCHO_PREPARE sets field_0x19C to 1 for this attack. While it remains 1, request
- * sound 0x8136. On the first update, create the objects, shuffle them into two alternating
- * lists and request effect 0x34. A positive field_0x1B4 adds category 0 objects. The other
- * counts come from s_objectCounts.
+/* ATK_PSYCHO_PREPARE sets m_attackPhase to 1 for this attack. While it remains 1, request sound
+ * 0x8136. On the first update, create the objects, shuffle them into two alternating lists and
+ * request effect 0x34. A positive m_remainingTimeRatio adds category 0 objects. The other counts
+ * come from s_objectCounts.
  *
- * Finish when neither list contains a category 2 or 3 object. Otherwise, if field_0x197
+ * Finish when neither list contains a category 2 or 3 object. Otherwise, if m_psychoSelectRequest
  * is set, send the first such object in alternating list order to state 2. Then, if
- * field_0x198 is set, advance all objects in state 2 to state 3. */
+ * m_psychoThrowRequest is set, advance all objects in state 2 to state 3. */
 bool DevilDoomCtrlUnit_PsychoObjectControl::Update(float arg) {
-    if (m_devilDoomParam->field_0x19C != 1) {
+    if (m_devilDoomParam->m_attackPhase != 1) {
         return true;
     }
 
@@ -164,9 +164,10 @@ bool DevilDoomCtrlUnit_PsychoObjectControl::Update(float arg) {
         int firstKind = 0;
         int total = 0;
 
-        if (m_devilDoomParam->field_0x1B4 > 0.0f) {
-            int count =
-                (int)(m_devilDoomParam->m_params.field_0x3C * m_devilDoomParam->field_0x1B4) + 1;
+        if (m_devilDoomParam->m_remainingTimeRatio > 0.0f) {
+            int count = (int)(m_devilDoomParam->m_params.psychoRingObjectCount *
+                              m_devilDoomParam->m_remainingTimeRatio) +
+                        1;
             total = count;
             for (; count != 0; count--) {
                 m_devilDoomParam->AddCtrlUnit(
@@ -175,7 +176,7 @@ bool DevilDoomCtrlUnit_PsychoObjectControl::Update(float arg) {
         }
 
         firstKind += s_kindCounts[0];
-        int count = s_objectCounts[m_devilDoomParam->field_0x1B0][1];
+        int count = s_objectCounts[m_devilDoomParam->m_healthQuarter][1];
         total += count;
         for (; count != 0; count--) {
             m_devilDoomParam->AddCtrlUnit(new DevilDoomCtrlUnit_PsychoObject(
@@ -183,7 +184,7 @@ bool DevilDoomCtrlUnit_PsychoObjectControl::Update(float arg) {
         }
 
         firstKind += s_kindCounts[1];
-        count = s_objectCounts[m_devilDoomParam->field_0x1B0][2];
+        count = s_objectCounts[m_devilDoomParam->m_healthQuarter][2];
         total += count;
         for (; count != 0; count--) {
             m_devilDoomParam->AddCtrlUnit(new DevilDoomCtrlUnit_PsychoObject(
@@ -191,7 +192,7 @@ bool DevilDoomCtrlUnit_PsychoObjectControl::Update(float arg) {
         }
 
         firstKind += s_kindCounts[2];
-        count = s_objectCounts[m_devilDoomParam->field_0x1B0][3];
+        count = s_objectCounts[m_devilDoomParam->m_healthQuarter][3];
         total += count;
         for (; count != 0; count--) {
             m_devilDoomParam->AddCtrlUnit(new DevilDoomCtrlUnit_PsychoObject(
@@ -246,8 +247,8 @@ bool DevilDoomCtrlUnit_PsychoObjectControl::Update(float arg) {
         boost::shared_ptr<EffectElement> effect(effectWeak.lock());
         if (effect) {
             Vector3 position(m_devilDoomParam->m_charInfo->m_position);
-            position.y = 0.5f * (m_devilDoomParam->m_params.field_0x44 +
-                                 m_devilDoomParam->m_params.field_0x40);
+            position.y = 0.5f * (m_devilDoomParam->m_params.psychoSpawnMaxY +
+                                 m_devilDoomParam->m_params.psychoSpawnMinY);
             effect->SetBasePosition(position);
             effect->SetTimeScaleSource(&g_gameState.frameTime.character.scale);
         }
@@ -259,12 +260,12 @@ bool DevilDoomCtrlUnit_PsychoObjectControl::Update(float arg) {
     }
 
     ArrangeObjects();
-    if (!m_devilDoomParam->field_0x196) {
+    if (!m_devilDoomParam->m_psychoHasThrowable) {
         return true;
     }
 
     int sent = 0;
-    if (m_devilDoomParam->field_0x197) {
+    if (m_devilDoomParam->m_psychoSelectRequest) {
         UnkPsychoObjectLink_80323BDC *links[2];
         links[0] = m_devilDoomParam->m_psychoObjects[0];
         links[1] = m_devilDoomParam->m_psychoObjects[1];
@@ -285,10 +286,10 @@ bool DevilDoomCtrlUnit_PsychoObjectControl::Update(float arg) {
                 break;
             }
         }
-        m_devilDoomParam->field_0x197 = 0;
+        m_devilDoomParam->m_psychoSelectRequest = 0;
     }
 
-    if (m_devilDoomParam->field_0x198) {
+    if (m_devilDoomParam->m_psychoThrowRequest) {
         for (int i = 0; i < 2; i++) {
             for (UnkPsychoObjectLink_80323BDC *link = m_devilDoomParam->m_psychoObjects[i];
                  link != 0; link = link->m_next) {
@@ -297,20 +298,20 @@ bool DevilDoomCtrlUnit_PsychoObjectControl::Update(float arg) {
                 }
             }
         }
-        m_devilDoomParam->field_0x198 = 0;
+        m_devilDoomParam->m_psychoThrowRequest = 0;
     }
     return false;
 }
 
 /* Gives each object of a list the angle of the one before it plus half the angles of both kinds
- * (the first object half its own), going one way on the first list and the other way on the
- * second, and sets field_0x196 when an object of category 2 or 3 is on a list. */
+ * (the first object half its own), going one way on the first list and the other way on the second,
+ * and sets m_psychoHasThrowable when an object of category 2 or 3 is on a list. */
 void DevilDoomCtrlUnit_PsychoObjectControl::ArrangeObjects() {
     UnkPsychoObjectLink_80323BDC *link;
     UnkPsychoObjectLink_80323BDC *previous;
     float direction;
 
-    m_devilDoomParam->field_0x196 = 0;
+    m_devilDoomParam->m_psychoHasThrowable = 0;
     for (int i = 0; i < 2; i++) {
         previous = 0;
         link = m_devilDoomParam->m_psychoObjects[i];
@@ -330,7 +331,7 @@ void DevilDoomCtrlUnit_PsychoObjectControl::ArrangeObjects() {
             }
             link->m_angle += direction * step;
             if (s_kinds[link->m_kind].m_category >= 2) {
-                m_devilDoomParam->field_0x196 = 1;
+                m_devilDoomParam->m_psychoHasThrowable = 1;
             }
             previous = link;
             link = link->m_next;
@@ -347,12 +348,14 @@ DevilDoomCtrlUnit_PsychoObject::DevilDoomCtrlUnit_PsychoObject(DevilDoomVarParam
     m_link.m_state = 0;
     m_passChecked = 0;
 
-    m_height = (m_devilDoomParam->m_params.field_0x50 - m_devilDoomParam->m_params.field_0x4C) *
+    m_height =
+        (m_devilDoomParam->m_params.psychoOrbitMaxY - m_devilDoomParam->m_params.psychoOrbitMinY) *
+            RandomFloat() +
+        m_devilDoomParam->m_params.psychoOrbitMinY;
+    m_radius = (m_devilDoomParam->m_params.psychoOrbitMaxRadius -
+                m_devilDoomParam->m_params.psychoOrbitMinRadius) *
                    RandomFloat() +
-               m_devilDoomParam->m_params.field_0x4C;
-    m_radius = (m_devilDoomParam->m_params.field_0x58 - m_devilDoomParam->m_params.field_0x54) *
-                   RandomFloat() +
-               m_devilDoomParam->m_params.field_0x54;
+               m_devilDoomParam->m_params.psychoOrbitMinRadius;
     m_health = s_kinds[m_link.m_kind].m_health;
 
     m_rotation.x = RandomFloat() * DegreesToRadians(360.0f);
@@ -361,17 +364,17 @@ DevilDoomCtrlUnit_PsychoObject::DevilDoomCtrlUnit_PsychoObject(DevilDoomVarParam
     m_spin.x = RandomFloat() * DegreesToRadians(360.0f);
     m_spin.y = RandomFloat() * DegreesToRadians(360.0f);
     m_spin.z = RandomFloat() * DegreesToRadians(360.0f);
-    m_spin = m_spin.Normalized() * DegreesToRadians(m_devilDoomParam->m_params.field_0x5C);
+    m_spin = m_spin.Normalized() * DegreesToRadians(m_devilDoomParam->m_params.psychoSpinSpeed);
     m_spinAcceleration = g_zeroVector;
 
-    m_bobPeriod = m_devilDoomParam->m_params.field_0x60;
-    m_bobHeight = m_devilDoomParam->m_params.field_0x64;
+    m_bobPeriod = m_devilDoomParam->m_params.psychoBobPeriod;
+    m_bobHeight = m_devilDoomParam->m_params.psychoBobHeight;
     m_time = 0.0f;
     m_bobPhase = m_bobPeriod * RandomFloat();
 
     m_delay = 0.0f;
     if (s_kinds[m_link.m_kind].m_category == 0) {
-        m_delay = m_devilDoomParam->m_params.field_0x80;
+        m_delay = m_devilDoomParam->m_params.psychoRingFallDelay;
     }
 
     if (*list == 0) {
@@ -494,10 +497,10 @@ bool DevilDoomCtrlUnit_PsychoObject::Update(float arg) {
     switch (m_link.m_state) {
     case 0: {
         m_position = GetOrbitPosition();
-        m_position.y =
-            (m_devilDoomParam->m_params.field_0x44 - m_devilDoomParam->m_params.field_0x40) *
-                RandomFloat() +
-            m_devilDoomParam->m_params.field_0x40;
+        m_position.y = (m_devilDoomParam->m_params.psychoSpawnMaxY -
+                        m_devilDoomParam->m_params.psychoSpawnMinY) *
+                           RandomFloat() +
+                       m_devilDoomParam->m_params.psychoSpawnMinY;
 
         void *collision =
             ResourceManager::Instance()->GetData(RESOURCE_BOSS, s_kinds[m_link.m_kind].m_collision);
@@ -524,7 +527,7 @@ bool DevilDoomCtrlUnit_PsychoObject::Update(float arg) {
         }
 
         m_velocity = g_zeroVector;
-        m_velocity.y = m_devilDoomParam->m_params.field_0x48 * RandomFloat();
+        m_velocity.y = m_devilDoomParam->m_params.psychoSpawnMaxSpeedY * RandomFloat();
         m_link.m_state = 1;
         break;
     }
@@ -533,15 +536,15 @@ bool DevilDoomCtrlUnit_PsychoObject::Update(float arg) {
         break;
     case 2:
         if (m_spinAcceleration.Length() < 0.0001) {
-            m_spinAcceleration =
-                m_spin.Normalized() * DegreesToRadians(m_devilDoomParam->m_params.field_0x70);
+            m_spinAcceleration = m_spin.Normalized() *
+                                 DegreesToRadians(m_devilDoomParam->m_params.psychoThrowSpinAccel);
         }
         m_spin += arg * m_spinAcceleration;
         m_velocity = g_zeroVector;
         break;
     case 3: {
-        m_velocity = m_devilDoomParam->field_0x1D4 - m_position;
-        m_velocity = m_velocity.Normalized() * m_devilDoomParam->m_params.field_0x74;
+        m_velocity = m_devilDoomParam->m_targetPosition - m_position;
+        m_velocity = m_velocity.Normalized() * m_devilDoomParam->m_params.psychoThrowSpeed;
 
         {
             boost::shared_ptr<CharaColliAttack> attack(
@@ -571,7 +574,7 @@ bool DevilDoomCtrlUnit_PsychoObject::Update(float arg) {
     }
     case 4:
         if (!m_passChecked) {
-            Vector3 offset(m_devilDoomParam->field_0x1C8 - m_position);
+            Vector3 offset(m_devilDoomParam->m_playerPosition - m_position);
             if (Dot(offset, m_velocity) < 0.0f) {
                 float distance = s_kinds[m_link.m_kind].m_category == 3 ? 250.0f : 100.0f;
                 if (offset.Length() < distance) {
@@ -580,7 +583,7 @@ bool DevilDoomCtrlUnit_PsychoObject::Update(float arg) {
                 m_passChecked = 1;
             }
         }
-        if (m_time > m_devilDoomParam->m_params.field_0x78) {
+        if (m_time > m_devilDoomParam->m_params.psychoThrowLifetime) {
             return true;
         }
         break;
@@ -607,7 +610,7 @@ bool DevilDoomCtrlUnit_PsychoObject::Update(float arg) {
         m_link.m_next = 0;
 
         Fall(arg);
-        if (m_position.y < m_devilDoomParam->m_params.field_0x44) {
+        if (m_position.y < m_devilDoomParam->m_params.psychoSpawnMaxY) {
             m_alphaSpeed = -1.0f;
         }
         if (m_alpha <= 0.0f) {
@@ -734,7 +737,7 @@ Vector3 DevilDoomCtrlUnit_PsychoObject::GetOrbitPosition() {
 
     matrix = g_identityMatrix;
     matrix.Translate(m_devilDoomParam->m_charInfo->m_position);
-    matrix.RotateY(m_devilDoomParam->field_0x1EC + m_link.m_angle);
+    matrix.RotateY(m_devilDoomParam->m_facingYaw + m_link.m_angle);
     position = matrix * position;
     position.y += m_height;
     position.y =
@@ -744,13 +747,13 @@ Vector3 DevilDoomCtrlUnit_PsychoObject::GetOrbitPosition() {
 
 void DevilDoomCtrlUnit_PsychoObject::FollowOrbit(float arg) {
     Vector3 offset(GetOrbitPosition() - m_position);
-    Vector3 acceleration(offset * m_devilDoomParam->m_params.field_0x68);
-    acceleration -= m_velocity * m_devilDoomParam->m_params.field_0x6C;
+    Vector3 acceleration(offset * m_devilDoomParam->m_params.psychoOrbitSpring);
+    acceleration -= m_velocity * m_devilDoomParam->m_params.psychoDrag;
     m_velocity += acceleration * arg;
 }
 
 void DevilDoomCtrlUnit_PsychoObject::Fall(float arg) {
-    Vector3 acceleration = Vector3(0.0f, m_devilDoomParam->m_params.field_0x7C, 0.0f);
-    acceleration -= m_velocity * m_devilDoomParam->m_params.field_0x6C;
+    Vector3 acceleration = Vector3(0.0f, m_devilDoomParam->m_params.psychoFallGravity, 0.0f);
+    acceleration -= m_velocity * m_devilDoomParam->m_params.psychoDrag;
     m_velocity += acceleration * arg;
 }
