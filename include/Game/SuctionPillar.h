@@ -24,6 +24,22 @@ namespace SuctionPillar {
  * names are inferred. */
 class SuctionPillar : public Gadget {
   public:
+    /* m_state values (names inferred from UpdateBody and ReadOwner). */
+    enum State {
+        /* Entered by ReadOwner; moves to STATE_ACTIVE on the first update. */
+        STATE_START = 0,
+        /* Waits for FLAG_TRIGGERED, then rises along local +z until reaching the rise limit. */
+        STATE_ACTIVE = 1,
+        /* The pillar has reached its rise limit and stopped. */
+        STATE_STOPPED = 2
+    };
+
+    /* Bit indices in m_flags (name inferred from OnCommand and UpdateBody). */
+    enum Flag {
+        /* Set on the first command 0x14; starts and sustains the rise in STATE_ACTIVE. */
+        FLAG_TRIGGERED = 0
+    };
+
     SuctionPillar(Task *parent, SetAdapter *owner);
     virtual ~SuctionPillar();
     virtual void UpdateBody(float dt);
@@ -39,11 +55,11 @@ class SuctionPillar : public Gadget {
     /* Copies the owner's position, rotation and com id, keeps the position as the base of the rise
      * and resets the state, the flags and the rise (name inferred). */
     void ReadOwner(SetAdapter *owner);
-    /* Places the model at the character info's position and rotation, and the two targets at
-     * fixed offsets in the model's frame (name inferred). */
+    /* Places the model at the character info's position and rotation, and the two targets at fixed
+     * offsets in the model's frame (name inferred). */
     void UpdateModelMatrix();
     /* The character info's command handler (name inferred): the first command with id 0x14 sets
-     * flag 0, which starts the rise. */
+     * FLAG_TRIGGERED, which starts the rise. */
     void OnCommand(CharCommand &command);
 
     static const char *s_name;
@@ -52,11 +68,9 @@ class SuctionPillar : public Gadget {
     /* 0x38 */ boost::shared_ptr<GadgetModelInfo> m_model;
     /* 0x40 */ boost::shared_ptr<Target> m_targets[2];
     /* 0x50 */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> m_particleCtrl;
-    /* 0 until the first update after construction or a reset, then 1 while waiting for the
-     * command and rising, and 2 once the pillar has stopped (inferred). */
-    /* 0x58 */ s32 m_state;
+    /* 0x58 */ State m_state;
     /* 0x5C */ Vector3 m_basePosition; /* the owner's position, where the rise starts */
-    /* 0x68 */ BitSet32 m_flags;       /* bit 0: the command has been received */
+    /* 0x68 */ BitSet32 m_flags;       /* Flag bits */
     /* 0x6C */ float m_rise;           /* the distance risen so far */
     /* 0x70 */ s32 m_comId;            /* the owner's com id (SetAdapter::GetComId) */
     /* 0x74 */ boost::weak_ptr<Vibration::RequestHandle> m_commandObject; /* fn_80169B1C's object */

@@ -33,11 +33,18 @@ struct Params {
 };
 CHECK_SIZEOF(Params, 0x18);
 
+/* Bit indices in CommandCollision::m_flags (name inferred from UpdateBody, OnColliDetect and the
+ * gadget callbacks). */
+enum Flag {
+    /* Set by a gadget callback on a hit, or by UpdateBody when m_comId's switch is on; stops
+     * further callback forwarding and advances STATE_ACTIVE to STATE_FINISHED. */
+    FLAG_TRIGGERED = 0
+};
+
 /* What CommandCollision passes to its callback (class name from the RTTI name of the bound
- * callback, "void (*)(CommandCollision::Args &)"): the arguments of its own collision callback,
- * its parameter block and its flags (0x80260078-0x80260090). The three members are addresses;
- * the bytes do not show whether they are pointers or references, and the member names are
- * inferred. */
+ * callback, "void (*)(CommandCollision::Args &)"): the arguments of its own collision callback, its
+ * parameter block and its flags (0x80260078-0x80260090). The three members are addresses; the bytes
+ * do not show whether they are pointers or references, and the member names are inferred. */
 struct Args {
     /* 0x0 */ ColliDetectArgs *m_detectArgs;
     /* 0x4 */ Params *m_params;
@@ -49,17 +56,20 @@ CHECK_SIZEOF(Args, 0xC);
 typedef boost::function1<void, Args &> Callback;
 CHECK_SIZEOF(Callback, 0xC);
 
-/* CommandCollision::CommandCollision (class name from RTTI, with Gadget as its base): a gadget
- * with a box probe sized from its parameters. OnColliDetect (0x8026003C) forwards collision hits
- * to m_callback with an Args struct pointing to the detect args, m_params and m_flags while
- * m_callback is non-empty and bit 0 of m_flags is clear. UpdateBody advances m_state:
- * - 0: advances to state 1.
- * - 1: when m_comId > 0 and its switch is on (SwitchManager), sets bit 0 of m_flags; when bit 0 of
- *   m_flags is set, advances to state 2.
- * - 2: calls Deactivate() and finishes the task.
+/* CommandCollision::CommandCollision (class name from RTTI, with Gadget as its base): a gadget with
+ * a box probe sized from its parameters. OnColliDetect (0x8026003C) forwards collision hits to
+ * m_callback with an Args struct pointing to the detect args, m_params and m_flags while m_callback
+ * is non-empty and FLAG_TRIGGERED is clear. UpdateBody advances m_state:
+ * - STATE_START: advances to STATE_ACTIVE.
+ * - STATE_ACTIVE: when m_comId > 0 and its switch is on (SwitchManager), sets FLAG_TRIGGERED; when
+ *   FLAG_TRIGGERED is set, advances to STATE_FINISHED.
+ * - STATE_FINISHED: calls Deactivate() and finishes the task.
  * Member and helper names are inferred. */
 class CommandCollision : public Gadget {
   public:
+    /* m_state values (names inferred from UpdateBody and ReadOwner). */
+    enum State { STATE_START = 0, STATE_ACTIVE = 1, STATE_FINISHED = 2 };
+
     /* Requires owner != 0 (passed directly to SetAdapter::GetParams and ReadOwner). The creation
      * calls CreateGadgetCharInfo (m_charInfo), CreateBox (box probe) and CreateGadgetCharCollision
      * (m_charCollision, with non-null m_charCollision->m_probe) must all succeed because the
@@ -76,12 +86,12 @@ class CommandCollision : public Gadget {
      * DrawDebug. */
     virtual void ResetFromOwner(SetAdapter *owner); /* 0x8026015C */
 
-    /* Copies position, rotation, m_params and m_comId from owner, resets m_state to 0 and clears
-     * m_flags (name inferred). Requires owner != 0 and m_charInfo != 0. */
+    /* Copies position, rotation, m_params and m_comId from owner, resets m_state to STATE_START and
+     * clears m_flags (name inferred). Requires owner != 0 and m_charInfo != 0. */
     void ReadOwner(SetAdapter *owner);
     /* Probe collision callback installed on m_charCollision (name inferred). Constructs a
      * stack-local Args pointing to args, m_params and m_flags and passes it to m_callback while
-     * m_callback is non-empty and bit 0 of m_flags is clear. Borrowed pointers in Args remain valid
+     * m_callback is non-empty and FLAG_TRIGGERED is clear. Borrowed pointers in Args remain valid
      * only for the duration of the callback call. */
     void OnColliDetect(ColliDetectArgs &args);
 
@@ -89,10 +99,10 @@ class CommandCollision : public Gadget {
     /* 0x3C */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
     /* 0x44 */ boost::shared_ptr<GadgetCharCollision> m_charCollision; /* of the box probe */
     /* 0x4C */ Params m_params;
-    /* 0x64 */ s32 m_state;
-    /* The callback receives its address; the gadget files' callbacks set bit 0. */
-    /* 0x68 */ BitSet32 m_flags;
-    /* 0x6C */ s32 m_comId; /* the owner's com id (SetAdapter::GetComId) */
+    /* 0x64 */ State m_state;
+    /* The callback receives its address; the gadget files' callbacks set FLAG_TRIGGERED. */
+    /* 0x68 */ BitSet32 m_flags; /* Flag bits */
+    /* 0x6C */ s32 m_comId;      /* the owner's com id (SetAdapter::GetComId) */
 
   private:
     /* Copying is unrecovered: an implicit copy would duplicate the task links (declared only, as

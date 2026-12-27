@@ -77,11 +77,11 @@ void Finalize() {}
 } // namespace EggBalloonColi
 
 /* The callback of the gadget's CommandCollision (name inferred), as in BKTankColi.cpp. It acts when
- * a player or the balloon (ID_EGG_BALLOON) touches the collision, and every such touch sets bit 0
- * of the CommandCollision's flags. When CharInfoTable also has a character info with
- * ID_EGG_BALLOON_CONTROLLER (that of an EggBalloonController::Controller) and its weak pointer is
- * still live, that character info is sent a command chosen by the parameter "type" (0 to 8; other
- * types send nothing). */
+ * a player or the balloon (ID_EGG_BALLOON) touches the collision, and every such touch sets
+ * CommandCollision::FLAG_TRIGGERED in the CommandCollision's flags. When CharInfoTable also has a
+ * character info with ID_EGG_BALLOON_CONTROLLER (that of an EggBalloonController::Controller) and
+ * its weak pointer is still live, that character info is sent a command chosen by the parameter
+ * "type" (0 to 8; other types send nothing). */
 static void OnCollision(CommandCollision::Args &args) {
     ColliDetectArgs *detectArgs = args.m_detectArgs;
     CommandCollision::Params *params = args.m_params;
@@ -152,7 +152,7 @@ static void OnCollision(CommandCollision::Args &args) {
                 }
             }
         }
-        flags->Set(0);
+        flags->Set(CommandCollision::FLAG_TRIGGERED);
     }
 }
 

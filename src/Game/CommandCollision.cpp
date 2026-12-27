@@ -47,18 +47,18 @@ void CommandCollision::UpdateBody(float dt) {
     }
 
     switch (m_state) {
-    case 0:
-        m_state = 1;
+    case STATE_START:
+        m_state = STATE_ACTIVE;
         break;
-    case 1:
+    case STATE_ACTIVE:
         if (m_comId > 0 && SwitchManager::Instance()->GetState(m_comId) == 1) {
-            m_flags.Set(0);
+            m_flags.Set(FLAG_TRIGGERED);
         }
-        if (m_flags.Test(0)) {
-            m_state = 2;
+        if (m_flags.Test(FLAG_TRIGGERED)) {
+            m_state = STATE_FINISHED;
         }
         break;
-    case 2:
+    case STATE_FINISHED:
         Deactivate();
         Finish();
         break;
@@ -85,12 +85,12 @@ void CommandCollision::ReadOwner(SetAdapter *owner) {
     owner->GetRotation(&m_charInfo->m_rotation);
     owner->GetParams(&m_params, sizeof(m_params));
     owner->GetComId(&m_comId);
-    m_state = 0;
+    m_state = STATE_START;
     m_flags.Clear();
 }
 
 void CommandCollision::OnColliDetect(ColliDetectArgs &args) {
-    if (!m_callback.IsEmpty() && !m_flags.Test(0)) {
+    if (!m_callback.IsEmpty() && !m_flags.Test(FLAG_TRIGGERED)) {
         Args callbackArgs;
         callbackArgs.m_detectArgs = &args;
         callbackArgs.m_params = &m_params;

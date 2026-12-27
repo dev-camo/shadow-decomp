@@ -21,6 +21,9 @@ CHECK_SIZEOF(SpaceGadgetParams, 0x10);
 /* Class name from RTTI; member names and method names marked "(name inferred)" are not original. */
 class SpaceGadget : public Gadget {
   public:
+    /* m_state values (names inferred from UpdateBody and OnDamage). */
+    enum State { STATE_INTACT = 0, STATE_BREAKING = 1 };
+
     SpaceGadget(Task *parent, SetAdapter *owner);
     virtual ~SpaceGadget();
     virtual void UpdateBody(float dt);
@@ -43,7 +46,7 @@ class SpaceGadget : public Gadget {
     /* Places the model at the character info's position and rotation (name inferred). */
     void UpdateModelMatrix();
     /* Lowers the health by the attack's damage; once it is used up, passes the attacker to AddScore
-     * with SCORE_STAGE_BREAK_OBJ and sets m_state to 1 (name inferred). */
+     * with SCORE_STAGE_BREAK_OBJ and sets m_state to STATE_BREAKING (name inferred). */
     void OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
 
     static const char *s_name;
@@ -52,7 +55,7 @@ class SpaceGadget : public Gadget {
     /* 0x40 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
     /* 0x48 */ boost::shared_ptr<GadgetModelInfo> m_model;
     /* The names of the members below are inferred. */
-    /* 0x50 */ s32 m_state; /* 1 once the health is used up, otherwise 0 */
+    /* 0x50 */ State m_state; /* STATE_BREAKING once health is used up, otherwise STATE_INTACT */
     /* 0x54 */ float m_health;
 };
 CHECK_SIZEOF(SpaceGadget, 0x58);
