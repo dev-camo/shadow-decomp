@@ -88,7 +88,7 @@ void AntiAircraftRifle::Update(float dt) {
 }
 
 float AntiAircraftRifle::Shoot(const Vector3 &arg) {
-    fn_80051C34(m_kind, fn_80069424(this, field_0x1C->GetFrameMatrix(0), arg));
+    Bullet::Create(m_kind, fn_80069424(this, field_0x1C->GetFrameMatrix(0), arg));
     PlayShotEffects(field_0x1C->GetFrameMatrix(0), g_noCharInfo);
     PlayEffect(field_0x1C->GetFrameMatrix(1), 0xDE, m_owner);
     fn_8005EB94(1);
@@ -96,7 +96,7 @@ float AntiAircraftRifle::Shoot(const Vector3 &arg) {
 }
 
 float AntiAircraftRifle::ShootAt(const Vector3 &arg, const Vector3 &target) {
-    fn_80051C34(m_kind, fn_80069298(this, field_0x1C->GetFrameMatrix(0), arg, target));
+    Bullet::Create(m_kind, fn_80069298(this, field_0x1C->GetFrameMatrix(0), arg, target));
     PlayShotEffects(field_0x1C->GetFrameMatrix(0), g_noCharInfo);
     PlayEffect(field_0x1C->GetFrameMatrix(1), 0xDE, m_owner);
     fn_8005EB94(1);
@@ -113,13 +113,13 @@ void AntiAircraftRifle::PlayShotEffects(const Matrix34 *matrix,
 void AntiAircraftRifle::Initialize() {
     printf("%s::Initialize\n", s_name);
     RequestResourceByIndex(0x3C, REQUEST_FILE);
-    fn_80051CC8(Kind::AntiAircraftRifle);
+    Bullet::Initialize(Kind::AntiAircraftRifle);
     SetAvailable(Kind::AntiAircraftRifle);
 }
 
 void AntiAircraftRifle::Finalize() {
     printf("%s::Finalize\n", s_name);
-    fn_80051C80(Kind::AntiAircraftRifle);
+    Bullet::Finalize(Kind::AntiAircraftRifle);
 }
 
 WeaponBase *AntiAircraftRifle::Create(const boost::weak_ptr<CharInfo> &owner) {

@@ -89,14 +89,14 @@ void Vulcan::Update(float dt) {
 }
 
 float Vulcan::Shoot(const Vector3 &arg) {
-    fn_80051C34(Kind::Vulcan, fn_80069424(this, field_0x1C->GetFrameMatrix(0), arg));
+    Bullet::Create(Kind::Vulcan, fn_80069424(this, field_0x1C->GetFrameMatrix(0), arg));
     PlayShotEffects();
     fn_8005EB94(1);
     return 1.0f / 12.0f;
 }
 
 float Vulcan::ShootAt(const Vector3 &arg, const Vector3 &target) {
-    fn_80051C34(Kind::Vulcan, fn_80069298(this, field_0x1C->GetFrameMatrix(0), arg, target));
+    Bullet::Create(Kind::Vulcan, fn_80069298(this, field_0x1C->GetFrameMatrix(0), arg, target));
     PlayShotEffects();
     fn_8005EB94(1);
     return 1.0f / 12.0f;
@@ -117,13 +117,13 @@ void Vulcan::Initialize() {
     RequestResourceByIndex(0x3D, REQUEST_FILE);
     RequestResourceByIndex(0x64, REQUEST_FILE);
     RequestResourceByIndex(0x75, REQUEST_FILE);
-    fn_80051CC8(Kind::Vulcan);
+    Bullet::Initialize(Kind::Vulcan);
     SetAvailable(Kind::Vulcan);
 }
 
 void Vulcan::Finalize() {
     printf("%s::Finalize\n", s_name);
-    fn_80051C80(Kind::Vulcan);
+    Bullet::Finalize(Kind::Vulcan);
 }
 
 WeaponBase *Vulcan::Create(const boost::weak_ptr<CharInfo> &owner) {

@@ -27,9 +27,9 @@ class HeavyShot : public WeaponGunBase {
     virtual void fn_8005CFF0(const Vector3 *position, const UnkRotation3 *rotation);
     /* Also advances the model. */
     virtual void Update(float dt);
-    /* Pass the bullet parameters that fn_80069424 (Shoot) or fn_80069298 (ShootAt) builds at the
-     * model's frame 0 to fn_80051C34 with the bullet kind, call PlayShotEffects, add 1 to
-     * field_0x38 and return 0.125. */
+    /* Shoot a bullet from the model's frame 0, straight ahead (Shoot, with the parameters of
+     * fn_80069424) or at target (ShootAt, fn_80069298), call PlayShotEffects, add 1 to field_0x38
+     * and return 0.125. */
     virtual float Shoot(const Vector3 &arg);
     virtual float ShootAt(const Vector3 &arg, const Vector3 &target);
 
@@ -91,14 +91,14 @@ void HeavyShot::Update(float dt) {
 }
 
 float HeavyShot::Shoot(const Vector3 &arg) {
-    fn_80051C34(Kind::HeavyShot, fn_80069424(this, field_0x1C->GetFrameMatrix(0), arg));
+    Bullet::Create(Kind::HeavyShot, fn_80069424(this, field_0x1C->GetFrameMatrix(0), arg));
     PlayShotEffects();
     fn_8005EB94(1);
     return 0.125f;
 }
 
 float HeavyShot::ShootAt(const Vector3 &arg, const Vector3 &target) {
-    fn_80051C34(Kind::HeavyShot, fn_80069298(this, field_0x1C->GetFrameMatrix(0), arg, target));
+    Bullet::Create(Kind::HeavyShot, fn_80069298(this, field_0x1C->GetFrameMatrix(0), arg, target));
     PlayShotEffects();
     fn_8005EB94(1);
     return 0.125f;
@@ -118,13 +118,13 @@ void HeavyShot::Initialize() {
     RequestResourceByIndex(0x1E, REQUEST_FILE);
     RequestResourceByIndex(0x5F, REQUEST_FILE);
     RequestResourceByIndex(0x6E, REQUEST_FILE);
-    fn_80051CC8(Kind::HeavyShot);
+    Bullet::Initialize(Kind::HeavyShot);
     SetAvailable(Kind::HeavyShot);
 }
 
 void HeavyShot::Finalize() {
     printf("%s::Finalize\n", s_name);
-    fn_80051C80(Kind::HeavyShot);
+    Bullet::Finalize(Kind::HeavyShot);
 }
 
 WeaponBase *HeavyShot::Create(const boost::weak_ptr<CharInfo> &owner) {

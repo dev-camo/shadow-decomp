@@ -101,7 +101,7 @@ float Reflector::ShootAt(const Vector3 &arg, const Vector3 &target) {
 }
 
 float Reflector::Fire(const Weapon::Bullet::BulletParam &params) {
-    fn_80051C34(Weapon::Kind::Reflector, params);
+    Weapon::Bullet::Create(Weapon::Kind::Reflector, params);
     PlayShotEffects();
     fn_8005EB94(1);
     return -1.0f;
@@ -121,13 +121,13 @@ void Reflector::Initialize() {
     RequestResourceByIndex(0x15, REQUEST_FILE);
     RequestResourceByIndex(0x16, REQUEST_FILE);
     RequestResourceByIndex(0x6B, REQUEST_FILE);
-    fn_80051CC8(Weapon::Kind::Reflector);
+    Weapon::Bullet::Initialize(Weapon::Kind::Reflector);
     Weapon::SetAvailable(Weapon::Kind::Reflector);
 }
 
 void Reflector::Finalize() {
     std::printf("%s::Finalize\n", s_name);
-    fn_80051C80(Weapon::Kind::Reflector);
+    Weapon::Bullet::Finalize(Weapon::Kind::Reflector);
 }
 
 Weapon::WeaponBase *Reflector::Create(const boost::weak_ptr<CharInfo> &owner) {

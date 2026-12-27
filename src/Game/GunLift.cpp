@@ -364,7 +364,8 @@ void GunLift::Update(float dt) {
 
         Weapon::Bullet::BulletParam params(fn_801B66EC(), Weapon::Bullet::Side::Player, muzzle,
                                            direction, m_liftInfo->m_velocity);
-        Weapon::Bullet::BulletHit result = fn_80051AF0(Weapon::Kind::GunBattery, params, 5.0f);
+        Weapon::Bullet::BulletHit result =
+            Weapon::Bullet::EstimateHit(Weapon::Kind::GunBattery, params, 5.0f);
 
         if (result.m_isHit) {
             boost::shared_ptr<EffectElement> effect = m_effect.lock();
@@ -388,7 +389,7 @@ void GunLift::Update(float dt) {
             m_shotTimer -= dt;
 
             if (m_shotTimer < 0.0f) {
-                fn_80051C34(Weapon::Kind::GunBattery, params);
+                Weapon::Bullet::Create(Weapon::Kind::GunBattery, params);
                 m_gunParticleCtrl->Play(503);
                 AudioManager::Instance()->Play(0x200B, &muzzle, 0, SE_OPTION_POSITION);
                 m_shotTimer = 0.0625f;

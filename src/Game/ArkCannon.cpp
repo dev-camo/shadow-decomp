@@ -305,7 +305,7 @@ void ArkCannon::Fire(u32 index, boost::shared_ptr<CharInfo> target) {
 
             Weapon::Bullet::BulletParam params(boost::weak_ptr<CharInfo>(m_charInfo), lockon,
                                                Weapon::Bullet::Side::Enemy, &matrix, &g_zeroVector);
-            lbl_8051DDC8.create(&params);
+            g_arkCannonBulletDescription.create(params);
         }
     }
 }

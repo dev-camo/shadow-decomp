@@ -54,8 +54,8 @@ struct UnkBkWormWeapon_804C97C0 {
     /* The model frames (name inferred) the shots start from: ids for the display's fn_8019448C. */
     /* 0x0 */ const int *frames;
     /* 0x4 */ int count;
-    /* Passed to fn_80051C34 with each shot and to SpawnScatteringWeapon as the weapon kind of the
-     * drop. */
+    /* The weapon kind of the bullets (Weapon::Bullet::Create) and of the weapon that the enemy
+     * drops (SpawnScatteringWeapon). */
     /* 0x8 */ Weapon::Kind::Id kind;
 };
 CHECK_SIZEOF(UnkBkWormWeapon_804C97C0, 0xC);
@@ -90,9 +90,10 @@ class BkWormBase : public EnemyWalkerCommon {
      * SetTarget with that object's Target and then its CreateMark, through the stored pointer
      * without testing it (behaviour inferred). */
     void fn_80192394();
-    /* When frame is not null, passes kind and a parameter block to fn_80051C34: the enemy's weak
-     * pointer at 0x38 as owner, target, 1, the frame's translation, the frame applied to (0, 0, -1)
-     * and g_zeroVector (behaviour inferred). */
+    /* When frame is not null, shoots a bullet of kind at target (Weapon::Bullet::Create). The owner
+     * is the enemy's weak pointer at 0x38, the side Side::Enemy, the position the frame's
+     * translation, the direction the frame applied to (0, 0, -1) and the shooter's velocity
+     * g_zeroVector (behaviour inferred). */
     void fn_80192608(Matrix34 *frame, const boost::shared_ptr<Weapon::LockonTarget> &target,
                      Weapon::Kind::Id kind);
     /* Requests a stop of effect index of field_0x2A0 when its weak pointer still locks. */

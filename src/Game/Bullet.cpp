@@ -12,42 +12,40 @@
 #include "Game/BulletHit.h"
 #include "Game/fn_8040_vector_types.h"
 
-/* The bullets' factories by the kind of the weapon (USA (GUPE8P) 0x8051D720..0x8051D840). */
-const UnkFactory_8051DDC8 *lbl_8051D720[Weapon::Kind::Count] = {
+namespace Weapon {
+namespace Bullet {
+
+static const Description *s_bulletTable[Kind::Count] = {
     0,
-    &g_bulletGunFactory0,
-    &g_bulletGunFactory1,
-    &g_bulletGunFactory2,
-    &g_bulletGunFactory3,
-    &g_bulletGunFactory4,
+    &g_handGunBulletDescription,
+    &g_subMachineGunBulletDescription,
+    &g_autoRifleBulletDescription,
+    &g_antiAircraftRifleBulletDescription,
+    &g_vulcanBulletDescription,
     0,
-    &g_bulletGunFactory5,
-    &g_bulletGunFactory6,
-    &g_bulletGunFactory7,
-    &lbl_8051DEB0,
-    &g_bulletGunFactory8,
-    &g_bulletCannonFactory0,
-    &g_bulletCannonFactory1,
-    &g_bulletCannonFactory2,
-    &g_bulletCannonFactory3,
-    &g_bulletCannonFactory4,
-    &g_bulletCannonFactory5,
-    &lbl_8051DD14,
-    &lbl_8051DD28,
-    &lbl_8051DD3C,
-    &lbl_8051DD50,
-    &lbl_8051DD64,
-    &lbl_8051DD78,
-    &lbl_8054DB70,
-    &g_bulletLaserFactory0,
-    &g_bulletLaserFactory1,
-    &g_bulletLaserFactory2,
-    &g_bulletGunFactory9,
-    &g_bulletGunFactory10,
-    0,
-    0,
-    0,
-    0,
+    &g_eggGunBulletDescription,
+    &g_lightShotBulletDescription,
+    &g_flashShotBulletDescription,
+    &g_ringShotBulletDescription,
+    &g_heavyShotBulletDescription,
+    &g_grenadeBulletDescription,
+    &g_bazookaBulletDescription,
+    &g_tankCannonBulletDescription,
+    &g_blackBarrelBulletDescription,
+    &g_bigBarrelBulletDescription,
+    &g_eggBazookaBulletDescription,
+    &g_antiTankMissileBulletDescription,
+    &g_rocketLauncher4BulletDescription,
+    &g_rocketLauncher8BulletDescription,
+    &g_wormShooterBulletDescription,
+    &g_wideWormShooterBulletDescription,
+    &g_bigWormShooterBulletDescription,
+    &g_vacuumBulletDescription,
+    &g_laserRifleBulletDescription,
+    &g_splitterBulletDescription,
+    &g_reflectorBulletDescription,
+    &g_gunBatteryBulletDescription,
+    &g_bkBatteryBulletDescription,
     0,
     0,
     0,
@@ -71,25 +69,29 @@ const UnkFactory_8051DDC8 *lbl_8051D720[Weapon::Kind::Count] = {
     0,
     0,
     0,
-    &g_bulletGunFactory11,
-    &g_bulletGunFactory12,
-    &g_bulletSatelliteLaserFactory0,
-    &g_bulletSatelliteLaserFactory1,
-    &lbl_8054DB70,
-    &lbl_8054DB70,
-    &g_bulletLaserFactory3,
-    &g_bulletLaserFactory4,
-    &g_bulletCannonFactory6,
-    &g_bulletCannonFactory7,
-    &g_bulletGunFactory13,
+    0,
+    0,
+    0,
+    0,
+    &g_katana01BulletDescription,
+    &g_katana02BulletDescription,
+    &g_satelliteLaser01BulletDescription,
+    &g_satelliteLaser02BulletDescription,
+    &g_vacuumBulletDescription,
+    &g_vacuumBulletDescription,
+    &g_omochaoGun01BulletDescription,
+    &g_omochaoGun02BulletDescription,
+    &g_healCannon01BulletDescription,
+    &g_healCannon02BulletDescription,
+    &g_shadowRifleBulletDescription,
     0,
     0,
     0,
     0,
 };
 
-Weapon::Bullet::BulletParam::BulletParam(const boost::weak_ptr<CharInfo> &owner, Side::Id side,
-                                         const Vector3 &position, const Vector3 &direction)
+BulletParam::BulletParam(const boost::weak_ptr<CharInfo> &owner, Side::Id side,
+                         const Vector3 &position, const Vector3 &direction)
     : m_owner(owner), m_target(), m_position(position), m_direction(direction), m_side(side) {
     boost::shared_ptr<CharInfo> locked = m_owner.lock();
     if (locked.get() != 0) {
@@ -99,40 +101,36 @@ Weapon::Bullet::BulletParam::BulletParam(const boost::weak_ptr<CharInfo> &owner,
     }
 }
 
-Weapon::Bullet::BulletParam::BulletParam(const boost::weak_ptr<CharInfo> &owner,
-                                         const boost::shared_ptr<Weapon::LockonTarget> &target,
-                                         Side::Id side, const Matrix34 *matrix,
-                                         const Vector3 *shooterVelocity)
+BulletParam::BulletParam(const boost::weak_ptr<CharInfo> &owner,
+                         const boost::shared_ptr<LockonTarget> &target, Side::Id side,
+                         const Matrix34 *matrix, const Vector3 *shooterVelocity)
     : m_owner(owner), m_target(target), m_shooterVelocity(*shooterVelocity), m_side(side) {
     m_position = GetTranslation(matrix);
     m_direction = matrix->TransformDirection(Vector3(0.0f, 0.0f, -1.0f));
 }
 
-extern "C" {
-
-void fn_80051CC8(Weapon::Kind::Id kind) {
-    const UnkFactory_8051DDC8 *entry = lbl_8051D720[kind];
-    if (entry != 0 && entry->field_0x0 != 0) {
-        entry->field_0x0();
+void Initialize(Kind::Id kind) {
+    const Description *description = s_bulletTable[kind];
+    if (description != 0 && description->initialize != 0) {
+        description->initialize();
     }
 }
 
-void fn_80051C80(Weapon::Kind::Id kind) {
-    const UnkFactory_8051DDC8 *entry = lbl_8051D720[kind];
-    if (entry != 0 && entry->field_0x4 != 0) {
-        entry->field_0x4();
+void Finalize(Kind::Id kind) {
+    const Description *description = s_bulletTable[kind];
+    if (description != 0 && description->finalize != 0) {
+        description->finalize();
     }
 }
 
-void fn_80051C34(Weapon::Kind::Id kind, const Weapon::Bullet::BulletParam &params) {
-    const UnkFactory_8051DDC8 *entry = lbl_8051D720[kind];
-    if (entry != 0 && entry->create != 0) {
-        entry->create(&params);
+void Create(Kind::Id kind, const BulletParam &params) {
+    const Description *description = s_bulletTable[kind];
+    if (description != 0 && description->create != 0) {
+        description->create(params);
     }
 }
-}
 
-Weapon::Bullet::BulletHit::BulletHit(bool isHit)
+BulletHit::BulletHit(bool isHit)
     : m_position(g_zeroVector), m_normal(g_zeroVector), m_movement(g_zeroVector), m_charInfo(),
       m_rangeAttr(0), m_rangeKind(0), m_isHit(isHit), m_isSurface(false) {
     //! @bug The original leaves this word unset. Homing::Update copies it even on a miss.
@@ -141,22 +139,21 @@ Weapon::Bullet::BulletHit::BulletHit(bool isHit)
 #endif
 }
 
-extern "C" {
-
-Weapon::Bullet::BulletHit fn_80051AF0(Weapon::Kind::Id kind,
-                                      const Weapon::Bullet::BulletParam &params, float arg) {
-    const UnkFactory_8051DDC8 *entry = lbl_8051D720[kind];
-    if (entry != 0 && entry->field_0xC != 0) {
-        return entry->field_0xC(params, arg);
+BulletHit EstimateHit(Kind::Id kind, const BulletParam &params, float time) {
+    const Description *description = s_bulletTable[kind];
+    if (description != 0 && description->estimateHit != 0) {
+        return description->estimateHit(params, time);
     }
-    return Weapon::Bullet::BulletHit(false);
+    return BulletHit(false);
 }
 
-float fn_80051AC8(Weapon::Kind::Id kind) {
-    const UnkFactory_8051DDC8 *entry = lbl_8051D720[kind];
-    if (entry != 0) {
-        return entry->field_0x10;
+float GetRange(Kind::Id kind) {
+    const Description *description = s_bulletTable[kind];
+    if (description != 0) {
+        return description->range;
     }
     return 0.0f;
 }
-}
+
+} // namespace Bullet
+} // namespace Weapon

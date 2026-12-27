@@ -48,7 +48,7 @@ void WeaponBase::fn_8005CF38() {
 }
 
 float WeaponBase::fn_8005CF14() {
-    return fn_80051AC8(m_kind);
+    return Bullet::GetRange(m_kind);
 }
 
 Vector3 WeaponBase::fn_8005CEF8() {

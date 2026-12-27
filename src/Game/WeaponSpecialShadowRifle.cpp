@@ -27,9 +27,9 @@ class ShadowRifle : public Weapon::WeaponGunBase {
     virtual void fn_8005CFF0(const Vector3 *position, const UnkRotation3 *rotation);
     /* Also advances the model. */
     virtual void Update(float dt);
-    /* Pass the bullet parameters that fn_80069424 (Shoot) or fn_80069298 (ShootAt) builds at the
-     * model's frame 0 to fn_80051C34 with m_kind as the bullet kind, call
-     * PlayShotEffects, add 1 to field_0x38 and return 0.25. */
+    /* Shoot a bullet from the model's frame 0, straight ahead (Shoot, with the parameters of
+     * fn_80069424) or at target (ShootAt, fn_80069298), call PlayShotEffects, add 1 to field_0x38
+     * and return 0.25. */
     virtual float Shoot(const Vector3 &arg);
     virtual float ShootAt(const Vector3 &arg, const Vector3 &target);
 
@@ -92,14 +92,14 @@ void ShadowRifle::Update(float dt) {
 }
 
 float ShadowRifle::Shoot(const Vector3 &arg) {
-    fn_80051C34(m_kind, fn_80069424(this, field_0x1C->GetFrameMatrix(0), arg));
+    Weapon::Bullet::Create(m_kind, fn_80069424(this, field_0x1C->GetFrameMatrix(0), arg));
     PlayShotEffects();
     fn_8005EB94(1);
     return 0.25f;
 }
 
 float ShadowRifle::ShootAt(const Vector3 &arg, const Vector3 &target) {
-    fn_80051C34(m_kind, fn_80069298(this, field_0x1C->GetFrameMatrix(0), arg, target));
+    Weapon::Bullet::Create(m_kind, fn_80069298(this, field_0x1C->GetFrameMatrix(0), arg, target));
     PlayShotEffects();
     fn_8005EB94(1);
     return 0.25f;
@@ -128,14 +128,14 @@ void Initialize() {
     RequestResourceByIndex(0x51, REQUEST_FILE);
     RequestResourceByIndex(0x65, REQUEST_FILE);
     RequestResourceByIndex(0x76, REQUEST_FILE);
-    fn_80051CC8(Weapon::Kind::ShadowRifle);
+    Weapon::Bullet::Initialize(Weapon::Kind::ShadowRifle);
     Weapon::SetAvailable(Weapon::Kind::ShadowRifle);
 }
 
-/* Passes its kind to fn_80051C80, as Weapon::HeavyShot::Finalize does; that this is the unload hook
- * is inferred from that. WeaponSpecial::Finalize calls it. */
+/* Finalizes the bullets. That this is the unload hook is inferred from Weapon::HeavyShot::Finalize,
+ * which also does that. WeaponSpecial::Finalize calls it. */
 void Finalize() {
-    fn_80051C80(Weapon::Kind::ShadowRifle);
+    Weapon::Bullet::Finalize(Weapon::Kind::ShadowRifle);
 }
 
 } // namespace WeaponSpecialShadowRifle

@@ -531,12 +531,12 @@ Vector3 EggLastMech::GetVectorToPlayer() {
 /* The frames that the missiles start from, by shot index. */
 static const int s_shotFrames[6] = {0x13BB, 0x13C5, 0x13BC, 0x13C6, 0x13BD, 0x13C7};
 
-/* Fires a missile through lbl_8051DDDC from the model frame that index selects. For SLOT_SIDE_BOSS
- * the owner is the boss and the lock-on target is the Target that m_player's m_target returns
- * (GetTarget), when m_player still exists, is a Player::PlayerBase and has that object. For
- * SLOT_SIDE_PLAYER the owner is what GetExternalOption returns for m_player and the target is the
- * boss's own Target. Nothing is fired when the owner or the target has expired, or when the
- * LockonTarget allocation fails; a fired shot also passes 0x201E to
+/* Fires a missile (g_eggLastMechBulletDescription) from the model frame that index selects. For
+ * SLOT_SIDE_BOSS the owner is the boss and the lock-on target is the Target that m_player's
+ * m_target returns (GetTarget), when m_player still exists, is a Player::PlayerBase and has that
+ * object. For SLOT_SIDE_PLAYER the owner is what GetExternalOption returns for m_player and the
+ * target is the boss's own Target. Nothing is fired when the owner or the target has expired, or
+ * when the LockonTarget allocation fails; a fired shot also passes 0x201E to
  * m_effectController->PlaySoundAtMech (without a test) and sound 0x201D to AudioManager::Play. */
 void EggLastMech::FireMissile(SlotSide side, int index) {
     boost::weak_ptr<CharInfo> owner;
@@ -570,7 +570,7 @@ void EggLastMech::FireMissile(SlotSide side, int index) {
                 owner, lockon,
                 side == SLOT_SIDE_BOSS ? Weapon::Bullet::Side::Enemy : Weapon::Bullet::Side::Player,
                 position, direction, g_zeroVector);
-            lbl_8051DDDC.create(&params);
+            g_eggLastMechBulletDescription.create(params);
             m_effectController->PlaySoundAtMech(0x201E);
             AudioManager::Instance()->Play(0x201D, 0, 0);
         }

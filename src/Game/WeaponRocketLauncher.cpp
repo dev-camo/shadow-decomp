@@ -40,9 +40,9 @@ class RocketLauncher : public WeaponLockonBase {
     /* Forwards field_0x1C unchecked after construction; requires a live model. */
     virtual void fn_8005CFF0(const Vector3 *position, const UnkRotation3 *rotation);
     /* Advances the base lock-on weapon and field_0x1C model by dt, updates lock-on tracking from
-     * frame 1 (WeaponModel::GetFrameMatrix falls back to frame 0 when index 1 is out of range) with
-     * range fn_80051AC8(m_kind), and advances the lock-on timer. Requires a live field_0x1C
-     * model with usable frame-0 storage. */
+     * frame 1 (WeaponModel::GetFrameMatrix falls back to frame 0 when index 1 is out of range)
+     * within the bullet's range, and advances the lock-on timer. Requires a live field_0x1C model
+     * with usable frame-0 storage. */
     virtual void Update(float dt);
     /* Overrides WeaponBase::fn_8005C0DC (which returns false) to return true. */
     virtual bool fn_8005C0DC();
@@ -146,13 +146,13 @@ void RocketLauncher::fn_8005CFF0(const Vector3 *position, const UnkRotation3 *ro
 void RocketLauncher::Update(float dt) {
     WeaponLockonBase::UpdateLockon(dt);
     field_0x1C->Update(dt);
-    SetSearchRay(field_0x1C->GetFrameMatrix(1), fn_80051AC8(m_kind));
+    SetSearchRay(field_0x1C->GetFrameMatrix(1), Bullet::GetRange(m_kind));
     TickLockon(dt);
 }
 
 float RocketLauncher::OnFire(const boost::shared_ptr<LockonTarget> &target, int frameIndex) {
     Matrix34 *matrix = field_0x1C->GetFrameMatrix(frameIndex + 2);
-    fn_80051C34(m_kind, fn_800690E4(this, matrix, target));
+    Bullet::Create(m_kind, fn_800690E4(this, matrix, target));
     PlayBackblastEffects();
     PlayShotEffects(m_kind, matrix, GetOwner());
     AddFiredCount(1);
@@ -180,13 +180,13 @@ void RocketLauncher::Initialize4() {
     printf("%s::Initialize\n", s_name4);
     RequestResourceByIndex(0x43, REQUEST_FILE);
     RequestResourceByIndex(0x44, REQUEST_FILE);
-    fn_80051CC8(Kind::RocketLauncher4);
+    Bullet::Initialize(Kind::RocketLauncher4);
     SetAvailable(Kind::RocketLauncher4);
 }
 
 void RocketLauncher::Finalize4() {
     printf("%s::Finalize\n", s_name4);
-    fn_80051C80(Kind::RocketLauncher4);
+    Bullet::Finalize(Kind::RocketLauncher4);
 }
 
 WeaponBase *RocketLauncher::Create4(const boost::weak_ptr<CharInfo> &owner) {
@@ -206,13 +206,13 @@ void RocketLauncher::Initialize8() {
     printf("%s::Initialize\n", s_name8);
     RequestResourceByIndex(0x45, REQUEST_FILE);
     RequestResourceByIndex(0x46, REQUEST_FILE);
-    fn_80051CC8(Kind::RocketLauncher8);
+    Bullet::Initialize(Kind::RocketLauncher8);
     SetAvailable(Kind::RocketLauncher8);
 }
 
 void RocketLauncher::Finalize8() {
     printf("%s::Finalize\n", s_name8);
-    fn_80051C80(Kind::RocketLauncher8);
+    Bullet::Finalize(Kind::RocketLauncher8);
 }
 
 WeaponBase *RocketLauncher::Create8(const boost::weak_ptr<CharInfo> &owner) {

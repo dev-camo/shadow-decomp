@@ -73,13 +73,13 @@ inline SubMachineGun::SubMachineGun(const boost::weak_ptr<CharInfo> &owner)
 void SubMachineGun::Initialize() {
     printf("%s::Initialize\n", s_name);
     RequestResourceByIndex(0x3A, REQUEST_FILE);
-    fn_80051CC8(Kind::SubMachineGun);
+    Bullet::Initialize(Kind::SubMachineGun);
     SetAvailable(Kind::SubMachineGun);
 }
 
 void SubMachineGun::Finalize() {
     printf("%s::Finalize\n", s_name);
-    fn_80051C80(Kind::SubMachineGun);
+    Bullet::Finalize(Kind::SubMachineGun);
 }
 
 SubMachineGun::~SubMachineGun() {
@@ -97,14 +97,15 @@ void SubMachineGun::Update(float dt) {
 }
 
 float SubMachineGun::Shoot(const Vector3 &arg) {
-    fn_80051C34(Kind::SubMachineGun, fn_80069424(this, field_0x1C->GetFrameMatrix(0), arg));
+    Bullet::Create(Kind::SubMachineGun, fn_80069424(this, field_0x1C->GetFrameMatrix(0), arg));
     PlayShotEffects();
     fn_8005EB94(1);
     return 1.0f / 12.0f;
 }
 
 float SubMachineGun::ShootAt(const Vector3 &arg, const Vector3 &target) {
-    fn_80051C34(Kind::SubMachineGun, fn_80069298(this, field_0x1C->GetFrameMatrix(0), arg, target));
+    Bullet::Create(Kind::SubMachineGun,
+                   fn_80069298(this, field_0x1C->GetFrameMatrix(0), arg, target));
     PlayShotEffects();
     fn_8005EB94(1);
     return 1.0f / 12.0f;

@@ -83,7 +83,7 @@ const UnkEnemyParaGroup_800C961C s_motionGroups[12] = {
 };
 const UnkEnemyParaData_8017B8E4 s_motionSequences = {s_motionGroups, 12};
 
-/* The weapon kind of each weapon type (VULCAN, MISSILE), passed to fn_80051C34 and
+/* The weapon kind of each weapon type (VULCAN, MISSILE), for the vulcan's bullets and for
  * SpawnScatteringWeapon. */
 static const Weapon::Kind::Id s_weaponKinds[2] = {Weapon::Kind::Vulcan,
                                                   Weapon::Kind::RocketLauncher8};
@@ -336,7 +336,7 @@ void GunBigfoot::FireVulcan() {
         Weapon::Bullet::BulletParam params(boost::weak_ptr<CharInfo>(fn_8017D014(m_enemy)),
                                            Weapon::Bullet::Side::Enemy, position, direction,
                                            g_zeroVector);
-        fn_80051C34(s_weaponKinds[m_setData.weaponType], params);
+        Weapon::Bullet::Create(s_weaponKinds[m_setData.weaponType], params);
         AudioManager::Instance()->Play(0x200C, &position, 0, SE_OPTION_POSITION);
     }
 }
@@ -366,7 +366,7 @@ void GunBigfoot::FireMissile() {
             Weapon::Bullet::BulletParam params(boost::weak_ptr<CharInfo>(fn_8017D014(m_enemy)),
                                                target, Weapon::Bullet::Side::Enemy, position,
                                                direction, g_zeroVector);
-            lbl_8051DDB4.create(&params);
+            g_gunBigfootBulletDescription.create(params);
         }
         if (++m_missileIndex >= 8) {
             m_missileIndex = 0;

@@ -74,13 +74,13 @@ void EggBazooka::Initialize() {
     printf("%s::Initialize\n", s_name);
     RequestResourceByIndex(0x30, REQUEST_FILE);
     RequestResourceByIndex(0x31, REQUEST_FILE);
-    fn_80051CC8(Kind::EggBazooka);
+    Bullet::Initialize(Kind::EggBazooka);
     SetAvailable(Kind::EggBazooka);
 }
 
 void EggBazooka::Finalize() {
     printf("%s::Finalize\n", s_name);
-    fn_80051C80(Kind::EggBazooka);
+    Bullet::Finalize(Kind::EggBazooka);
 }
 
 WeaponBase *EggBazooka::Create(const boost::weak_ptr<CharInfo> &owner) {

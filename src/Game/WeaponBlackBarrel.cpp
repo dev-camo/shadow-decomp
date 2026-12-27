@@ -83,13 +83,13 @@ void BlackBarrel::Initialize() {
     RequestResourceByIndex(0x6, REQUEST_FILE);
     RequestResourceByIndex(0x4, REQUEST_FILE);
     RequestResourceByIndex(0x5, REQUEST_FILE);
-    fn_80051CC8(Kind::BlackBarrel);
+    Bullet::Initialize(Kind::BlackBarrel);
     SetAvailable(Kind::BlackBarrel);
 }
 
 void BlackBarrel::Finalize() {
     printf("%s::Finalize\n", s_name);
-    fn_80051C80(Kind::BlackBarrel);
+    Bullet::Finalize(Kind::BlackBarrel);
 }
 
 WeaponBase *BlackBarrel::Create(const boost::weak_ptr<CharInfo> &owner) {

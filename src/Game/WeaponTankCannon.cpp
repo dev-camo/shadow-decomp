@@ -78,13 +78,13 @@ void TankCannon::Initialize() {
     RequestResourceByIndex(0x38, REQUEST_FILE);
     RequestResourceByIndex(0x62, REQUEST_FILE);
     RequestResourceByIndex(0x73, REQUEST_FILE);
-    fn_80051CC8(Kind::TankCannon);
+    Bullet::Initialize(Kind::TankCannon);
     SetAvailable(Kind::TankCannon);
 }
 
 void TankCannon::Finalize() {
     printf("%s::Finalize\n", s_name);
-    fn_80051C80(Kind::TankCannon);
+    Bullet::Finalize(Kind::TankCannon);
 }
 
 WeaponBase *TankCannon::Create(const boost::weak_ptr<CharInfo> &owner) {

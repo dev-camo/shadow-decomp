@@ -182,10 +182,10 @@ class SetWatchCamera : public Gadget {
      * stays in state 3, MoveSightToTarget moves the sight towards that position when there is a
      * sight. */
     bool CanSeeTarget();
-    /* Passes Weapon::Kind::GunBattery and a parameter block to fn_80051C34: the position 20 units
-     * below the gadget and the unit direction from there to the sight (the zero vector when the
-     * sight is too close to normalise the difference; a shot, inferred; the sight is not checked
-     * for null). Then tries to play sound 0x7840 and returns 1/12, the time until the next shot. */
+    /* Shoots a bullet of Weapon::Kind::GunBattery (Weapon::Bullet::Create) from 20 units below the
+     * gadget in the direction of the sight (the zero vector when the sight is too close to
+     * normalise the difference; the sight is not checked for null). Then tries to play sound 0x7840
+     * and returns 1/12, the time until the next shot. */
     float Shoot();
     /* State 0: picks a goal at a random angle about the y axis and a random distance up to 60 from
      * the position of the character info that PlayerManager::GetPlayerByUser finds (uninitialised

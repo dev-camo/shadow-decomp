@@ -443,7 +443,7 @@ bool HeavyDogCtrlUnit_RocketLauncher::Update(float arg) {
         Weapon::Bullet::BulletParam shot(boost::weak_ptr<CharInfo>(m_heavyDogParam->m_charInfo),
                                          m_heavyDogParam->m_lockonTarget,
                                          Weapon::Bullet::Side::Enemy, &matrix, &offset);
-        fn_80051C34(Weapon::Kind::RocketLauncher4, shot);
+        Weapon::Bullet::Create(Weapon::Kind::RocketLauncher4, shot);
         matrix.RotateX(g_pi);
         Weapon::PlayShootEffect(Weapon::Kind::RocketLauncher4, matrix);
         m_loaded = 0;

@@ -93,14 +93,14 @@ void FlashShot::Update(float dt) {
 }
 
 float FlashShot::Shoot(const Vector3 &arg) {
-    fn_80051C34(Kind::FlashShot, fn_80069424(this, field_0x1C->GetFrameMatrix(0), arg));
+    Bullet::Create(Kind::FlashShot, fn_80069424(this, field_0x1C->GetFrameMatrix(0), arg));
     PlayShotEffects();
     fn_8005EB94(1);
     return 1.0f / 12.0f;
 }
 
 float FlashShot::ShootAt(const Vector3 &arg, const Vector3 &target) {
-    fn_80051C34(Kind::FlashShot, fn_80069298(this, field_0x1C->GetFrameMatrix(0), arg, target));
+    Bullet::Create(Kind::FlashShot, fn_80069298(this, field_0x1C->GetFrameMatrix(0), arg, target));
     PlayShotEffects();
     fn_8005EB94(1);
     return 1.0f / 12.0f;
@@ -121,13 +121,13 @@ void FlashShot::Initialize() {
     RequestResourceByIndex(0xF, REQUEST_FILE);
     RequestResourceByIndex(0x5A, REQUEST_FILE);
     RequestResourceByIndex(0x69, REQUEST_FILE);
-    fn_80051CC8(Kind::FlashShot);
+    Bullet::Initialize(Kind::FlashShot);
     SetAvailable(Kind::FlashShot);
 }
 
 void FlashShot::Finalize() {
     printf("%s::Finalize\n", s_name);
-    fn_80051C80(Kind::FlashShot);
+    Bullet::Finalize(Kind::FlashShot);
 }
 
 WeaponBase *FlashShot::Create(const boost::weak_ptr<CharInfo> &owner) {

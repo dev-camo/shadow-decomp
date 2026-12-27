@@ -80,13 +80,13 @@ void HandGun::Initialize() {
     RequestResourceByIndex(0x39, REQUEST_FILE);
     RequestResourceByIndex(0x63, REQUEST_FILE);
     RequestResourceByIndex(0x74, REQUEST_FILE);
-    fn_80051CC8(Kind::HandGun);
+    Bullet::Initialize(Kind::HandGun);
     SetAvailable(Kind::HandGun);
 }
 
 void HandGun::Finalize() {
     printf("%s::Finalize\n", s_name);
-    fn_80051C80(Kind::HandGun);
+    Bullet::Finalize(Kind::HandGun);
 }
 
 HandGun::~HandGun() {
@@ -104,14 +104,14 @@ void HandGun::Update(float dt) {
 }
 
 float HandGun::Shoot(const Vector3 &arg) {
-    fn_80051C34(m_kind, fn_80069424(this, field_0x1C->GetFrameMatrix(0), arg));
+    Bullet::Create(m_kind, fn_80069424(this, field_0x1C->GetFrameMatrix(0), arg));
     PlayShotEffects();
     fn_8005EB94(1);
     return -1.0f;
 }
 
 float HandGun::ShootAt(const Vector3 &arg, const Vector3 &target) {
-    fn_80051C34(m_kind, fn_80069298(this, field_0x1C->GetFrameMatrix(0), arg, target));
+    Bullet::Create(m_kind, fn_80069298(this, field_0x1C->GetFrameMatrix(0), arg, target));
     PlayShotEffects();
     fn_8005EB94(1);
     return -1.0f;

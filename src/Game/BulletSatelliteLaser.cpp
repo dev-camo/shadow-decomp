@@ -1,6 +1,6 @@
-/* BulletSatelliteLaser::SatelliteLaser (class described in Game/BulletSatelliteLaser.h) and its two
- * bullet records. File name inferred from the namespace. Definitions are in reverse address order
- * (deferred inlining emits functions last-defined first). */
+/* BulletSatelliteLaser::SatelliteLaser (class described in Game/BulletSatelliteLaser.h) and the
+ * bullet descriptions of its two weapon kinds. File name inferred from the namespace. Definitions
+ * are in reverse address order (deferred inlining emits functions last-defined first). */
 #include "Game/BulletSatelliteLaser.h"
 #include "Game/CommonBomb.h"
 #include "Game/LockonTarget.h"
@@ -90,21 +90,19 @@ void SatelliteLaser::Explode() {
     fn_8034DF48(7, -2);
 }
 
-void SatelliteLaser::CreateKind0(const Weapon::Bullet::BulletParam *params) {
-    new SatelliteLaser(*params, 0);
+static void CreateSatelliteLaser01Bullet(const Weapon::Bullet::BulletParam &params) {
+    new SatelliteLaser(params, 0);
 }
 
-void SatelliteLaser::CreateKind1(const Weapon::Bullet::BulletParam *params) {
-    new SatelliteLaser(*params, 1);
+static void CreateSatelliteLaser02Bullet(const Weapon::Bullet::BulletParam &params) {
+    new SatelliteLaser(params, 1);
 }
 
 } // namespace BulletSatelliteLaser
 
-/* The entries of Weapon::Kind::SatelliteLaser01 and SatelliteLaser02 in the table lbl_8051D720. */
-UnkFactory_8051DDC8 g_bulletSatelliteLaserFactory0 = {
-    0, 0, BulletSatelliteLaser::SatelliteLaser::CreateKind0, 0, MetersToUnits(30.0f),
+const Weapon::Bullet::Description g_satelliteLaser01BulletDescription = {
+    0, 0, BulletSatelliteLaser::CreateSatelliteLaser01Bullet, 0, MetersToUnits(30.0f),
 };
-
-UnkFactory_8051DDC8 g_bulletSatelliteLaserFactory1 = {
-    0, 0, BulletSatelliteLaser::SatelliteLaser::CreateKind1, 0, MetersToUnits(30.0f),
+const Weapon::Bullet::Description g_satelliteLaser02BulletDescription = {
+    0, 0, BulletSatelliteLaser::CreateSatelliteLaser02Bullet, 0, MetersToUnits(30.0f),
 };

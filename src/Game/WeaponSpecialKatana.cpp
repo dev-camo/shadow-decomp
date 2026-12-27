@@ -1,12 +1,11 @@
 /* Katana (class name from RTTI, with Weapon::WeaponStickBase as its only direct base): the weapon
  * stick of the two weapon kinds Katana01 and Katana02. It strikes along the line between the
  * positions of its model's frames 0 and 1 and can keep a Test::EffLocusMultiVtx task (the trail;
- * name inferred) on that line. StartAttack also passes bullet parameters to fn_80051C34 with the
- * weapon kind as the bullet kind unless the stick is already attacking. The file name and the
- * class's unnamed namespace come from the RTTI name "@unnamed@WeaponSpecialKatana_cpp@::Katana".
- * Member names and the names of the static and non-virtual methods are inferred from the code.
- * Definitions are in reverse address order (deferred inlining emits functions last-defined
- * first). */
+ * name inferred) on that line. StartAttack also shoots a bullet of the weapon kind unless the stick
+ * is already attacking. The file name and the class's unnamed namespace come from the RTTI name
+ * "@unnamed@WeaponSpecialKatana_cpp@::Katana". Member names and the names of the static and
+ * non-virtual methods are inferred from the code. Definitions are in reverse address order
+ * (deferred inlining emits functions last-defined first). */
 #include "Game/AngleConversion.h"
 #include "Game/CharInfo.h"
 #include "Game/ColorARGB.h"
@@ -89,10 +88,9 @@ class Katana : public Weapon::WeaponStickBase {
      * copies them to m_points while fn_8004EAC0 returns true for the trail task, and otherwise
      * forgets the trail. */
     void UpdateLine();
-    /* Passes bullet parameters to fn_80051C34 with m_kind as the bullet kind. fn_80069540 builds
-     * them from a matrix at the owner's position, rotated by the owner's rotation in the owner's
-     * rotate order and then turned half a turn by Matrix34::RotateY. The locked owner is not tested
-     * for null. */
+    /* Shoots a bullet of m_kind (Weapon::Bullet::Create). fn_80069540 builds its parameters from a
+     * matrix at the owner's position, rotated by the owner's rotation in the owner's rotate order
+     * and then turned half a turn by Matrix34::RotateY. The locked owner is not tested for null. */
     void RequestBullet();
 
     /* Calls the trail's DetachPoints, which stops it reading m_points, and forgets it, if there is
@@ -175,7 +173,7 @@ void Katana::RequestBullet() {
     matrix = GetRotatedMatrix(matrix, &owner->m_rotation, fn_801DBD00(owner->m_rotateOrder));
     matrix.RotateY(DegreesToRadians(180.0f));
 
-    fn_80051C34(m_kind, fn_80069540(this, &matrix));
+    Weapon::Bullet::Create(m_kind, fn_80069540(this, &matrix));
 }
 
 void Katana::UpdateLine() {
@@ -205,17 +203,17 @@ namespace WeaponSpecialKatana {
 void Initialize() {
     RequestResourceByIndex(0x4B, REQUEST_FILE);
     RequestResourceByIndex(0x4C, REQUEST_FILE);
-    fn_80051CC8(Weapon::Kind::Katana01);
-    fn_80051CC8(Weapon::Kind::Katana02);
+    Weapon::Bullet::Initialize(Weapon::Kind::Katana01);
+    Weapon::Bullet::Initialize(Weapon::Kind::Katana02);
     Weapon::SetAvailable(Weapon::Kind::Katana01);
     Weapon::SetAvailable(Weapon::Kind::Katana02);
 }
 
-/* Passes both kinds to fn_80051C80, as Weapon::HeavyShot::Finalize does with its kind; that this is
- * the unload hook is inferred from that. WeaponSpecial::Finalize calls it. */
+/* Finalizes the bullets of both kinds. That this is the unload hook is inferred from
+ * Weapon::HeavyShot::Finalize, which also does that. WeaponSpecial::Finalize calls it. */
 void Finalize() {
-    fn_80051C80(Weapon::Kind::Katana01);
-    fn_80051C80(Weapon::Kind::Katana02);
+    Weapon::Bullet::Finalize(Weapon::Kind::Katana01);
+    Weapon::Bullet::Finalize(Weapon::Kind::Katana02);
 }
 
 } // namespace WeaponSpecialKatana

@@ -91,14 +91,14 @@ void LightShot::Update(float dt) {
 }
 
 float LightShot::Shoot(const Vector3 &arg) {
-    fn_80051C34(Kind::LightShot, fn_80069424(this, field_0x1C->GetFrameMatrix(0), arg));
+    Bullet::Create(Kind::LightShot, fn_80069424(this, field_0x1C->GetFrameMatrix(0), arg));
     PlayShotEffects();
     fn_8005EB94(1);
     return 0.5f;
 }
 
 float LightShot::ShootAt(const Vector3 &arg, const Vector3 &target) {
-    fn_80051C34(Kind::LightShot, fn_80069298(this, field_0x1C->GetFrameMatrix(0), arg, target));
+    Bullet::Create(Kind::LightShot, fn_80069298(this, field_0x1C->GetFrameMatrix(0), arg, target));
     PlayShotEffects();
     fn_8005EB94(1);
     return 0.5f;
@@ -118,13 +118,13 @@ void LightShot::Initialize() {
     RequestResourceByIndex(0xC, REQUEST_FILE);
     RequestResourceByIndex(0x59, REQUEST_FILE);
     RequestResourceByIndex(0x68, REQUEST_FILE);
-    fn_80051CC8(Kind::LightShot);
+    Bullet::Initialize(Kind::LightShot);
     SetAvailable(Kind::LightShot);
 }
 
 void LightShot::Finalize() {
     printf("%s::Finalize\n", s_name);
-    fn_80051C80(Kind::LightShot);
+    Bullet::Finalize(Kind::LightShot);
 }
 
 WeaponBase *LightShot::Create(const boost::weak_ptr<CharInfo> &owner) {

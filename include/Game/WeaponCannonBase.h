@@ -35,11 +35,11 @@ class WeaponCannonBase : public WeaponBase {
     virtual void fn_8005CFF0(const Vector3 *position, const UnkRotation3 *rotation);
     /* Clears field_0x38 and advances the model when there is one (0x8005E0FC). */
     virtual void Update(float dt);
-    /* Passes the parameters that fn_80069540 builds from the weapon and the matrix of the model's
-     * frame 0 to fn_80051C34 with m_kind, calls PlayShotEffects, adds 1 to field_0x38 and returns
+    /* Shoots a bullet of m_kind from the model's frame 0 (Weapon::Bullet::Create), with the
+     * parameters that fn_80069540 builds, calls PlayShotEffects, adds 1 to field_0x38 and returns
      * 0.5. */
     virtual float fn_8005E07C();
-    /* Returns the result of fn_80051AF0 for m_kind, parameters built the same way and 2.0. */
+    /* Returns what such a bullet would hit within 2 seconds (Weapon::Bullet::EstimateHit). */
     virtual Bullet::BulletHit fn_8005E014();
     /* Pure in this class; fn_8005E07C calls it after requesting the shot. The heal cannon's
      * requests a sound at the position of the model's frame 0; the six other implementations found

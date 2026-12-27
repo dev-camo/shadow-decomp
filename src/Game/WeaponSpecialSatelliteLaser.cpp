@@ -85,14 +85,15 @@ void SatelliteLaser::fn_8005CFF0(const Vector3 *position, const UnkRotation3 *ro
 void SatelliteLaser::Update(float dt) {
     Weapon::WeaponLockonBase::UpdateLockon(dt);
     field_0x1C->Update(dt);
-    SetSearchRay(field_0x1C->GetFrameMatrix(1), fn_80051AC8(m_kind));
+    SetSearchRay(field_0x1C->GetFrameMatrix(1), Weapon::Bullet::GetRange(m_kind));
     TickLockon(dt);
 }
 
 float SatelliteLaser::OnFire(const boost::shared_ptr<Weapon::LockonTarget> &target,
                              int frameIndex) {
     if (GetTargetCount() > 0) {
-        fn_80051C34(m_kind, fn_800690E4(this, field_0x1C->GetFrameMatrix(frameIndex), target));
+        Weapon::Bullet::Create(m_kind,
+                               fn_800690E4(this, field_0x1C->GetFrameMatrix(frameIndex), target));
         AddFiredCount(1);
     }
     return s_fireInterval;
@@ -105,15 +106,15 @@ void SatelliteLaser::OnLockon() {
 void Initialize() {
     RequestResourceByIndex(0x4D, REQUEST_FILE);
     RequestResourceByIndex(0x4E, REQUEST_FILE);
-    fn_80051CC8(Weapon::Kind::SatelliteLaser01);
-    fn_80051CC8(Weapon::Kind::SatelliteLaser02);
+    Weapon::Bullet::Initialize(Weapon::Kind::SatelliteLaser01);
+    Weapon::Bullet::Initialize(Weapon::Kind::SatelliteLaser02);
     Weapon::SetAvailable(Weapon::Kind::SatelliteLaser01);
     Weapon::SetAvailable(Weapon::Kind::SatelliteLaser02);
 }
 
 void Finalize() {
-    fn_80051C80(Weapon::Kind::SatelliteLaser01);
-    fn_80051C80(Weapon::Kind::SatelliteLaser02);
+    Weapon::Bullet::Finalize(Weapon::Kind::SatelliteLaser01);
+    Weapon::Bullet::Finalize(Weapon::Kind::SatelliteLaser02);
 }
 
 Weapon::WeaponBase *SatelliteLaser::Create01(const boost::weak_ptr<CharInfo> &owner) {

@@ -152,7 +152,7 @@ void OmochaoGun::RefreshEffect() {
 }
 
 float OmochaoGun::Fire(const Weapon::Bullet::BulletParam &params) {
-    fn_80051C34(m_kind, params);
+    Weapon::Bullet::Create(m_kind, params);
     PlayShotSound();
     fn_8005EB94(1);
     return -1.0f;
@@ -170,8 +170,8 @@ namespace WeaponSpecialOmochaoGun {
 
 void Initialize() {
     RequestResourceByIndex(0x4F, REQUEST_FILE);
-    fn_80051CC8(Weapon::Kind::OmochaoGun01);
-    fn_80051CC8(Weapon::Kind::OmochaoGun02);
+    Weapon::Bullet::Initialize(Weapon::Kind::OmochaoGun01);
+    Weapon::Bullet::Initialize(Weapon::Kind::OmochaoGun02);
     Weapon::SetAvailable(Weapon::Kind::OmochaoGun01);
     Weapon::SetAvailable(Weapon::Kind::OmochaoGun02);
 }
