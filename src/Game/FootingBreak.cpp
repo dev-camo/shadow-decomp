@@ -14,10 +14,10 @@
 #include "Game/FootingBreak.h"
 #include "Game/CharCommandUnit.h"
 #include "Game/DebugDisp.h"
+#include "Game/GadgetCrash3D.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/PlayerCommands.h"
 #include "Game/SharedConstants.h"
-#include "Game/UnkEffectParams_8015F0B8.h"
 #include "Game/SwitchManager.h"
 #include "Game/ResourceManager.h"
 #include "Game/AudioManager.h"
@@ -423,15 +423,15 @@ void FootingBreak::SetupModels(int previousState, int state) {
         m_model2->CreateModel(2, 0);
         m_model2->EnableCollisionSetting(4, m_charInfo2);
 
-        UnkEffectParams_8015F0B8 effect(m_charInfo, 0);
+        EffectCrash3DRParams effect(m_charInfo, 0);
 
-        effect.field_0x44 = static_cast<RpClump *>(
+        effect.clump = static_cast<RpClump *>(
             ResourceManager::Instance()->GetData(RESOURCE_STAGE_GADGET, s_breakClumpName));
-        effect.field_0x40 = m_charInfo->m_position.y;
-        effect.field_0x34 = 1.0f;
-        effect.field_0x4A = 0;
-        effect.field_0x54 = 1;
-        fn_8015D93C(&effect);
+        effect.groundY = m_charInfo->m_position.y;
+        effect.speed = 1.0f;
+        effect.bounce = 0;
+        effect.playsEffects = 1;
+        SetEffectCrash3D_R(&effect);
         break;
     }
     }

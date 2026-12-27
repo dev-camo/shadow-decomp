@@ -64,10 +64,10 @@ class BreakableOrnament : public Gadget {
      * and for a rejected attack, it reports 5 and leaves the health unchanged. */
     void OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* Returns at once when CurrentStage::IsTimeSlowed is true and CurrentStage::IsSlowMotionActive
-     * false. Otherwise starts the crash effect (fn_8015D93C) with the clump of the crash part (with
-     * m_stateFlags bit 1 set, its parameters also get the character info's height at 0x40 and 1 at
-     * 0x4A) and plays the crash sound, both at the ornament's position plus the offset in their
-     * record (name inferred). */
+     * false. Otherwise starts the crash effect (SetEffectCrash3D_R) with the clump of the crash
+     * part (with m_stateFlags bit 1 set, the pieces bounce at the character info's height) and
+     * plays the crash sound, both at the ornament's position plus the offset in their record (name
+     * inferred). */
     void StartCrashEffect();
     /* Returns false, without a change, when there is no wreck model. Otherwise switches to it. When
      * the data has a motion with its name, starts it (GadgetModelInfo::RequestMotion), with the

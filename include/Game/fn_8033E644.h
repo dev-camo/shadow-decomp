@@ -13,8 +13,8 @@ extern "C" {
  * - When model is non-null, looks up the parts modelIndex + 1000, +2000 and +3000 via
  *   GadgetModelInfo::GetPartInfo and gets the clump of each one that exists via
  *   ResourceManager::Instance()->GetData(RESOURCE_COMMON_GADGET, clumpFile).
- * - If at least one clump is resolved, fills an UnkEffectParams_8015F4AC from position and
- *   rotation, probes the floor via fn_8015F358, and launches GadgetCrash3D debris via fn_8015D97C.
+ * - If at least one clump is resolved, fills an EffectCrash3DParams from position and rotation,
+ *   looks for the ground (FindGround) and throws clones of the clumps with SetEffectCrash3D.
  * - Reads the model's data (model->m_gadgetData) unconditionally; if it is non-null and has a sound
  *   with the id modelIndex, plays it at position via AudioManager::Instance()->Play(...).
  * - Finally plays the common effect 0xB6 at position (PlayCommonEffect).

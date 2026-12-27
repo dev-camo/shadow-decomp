@@ -49,8 +49,8 @@ class BreakWall : public Gadget {
      * empty. Once the health is used up the wall breaks and the callback reports 3; otherwise an
      * intact wall is cracked and the callback reports 1. */
     void OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
-    /* Starts the crash effect (fn_8015D93C) with the clump of the crash part and plays the crash
-     * sound, both at the wall's position plus the offset in their record (name inferred). */
+    /* Starts the crash effect (SetEffectCrash3D_R) with the clump of the crash part and plays the
+     * crash sound, both at the wall's position plus the offset in their record (name inferred). */
     void StartCrashEffect();
     /* Switches to the wreck model and its collision and enters state 4; returns false, without a
      * change, when there is no wreck model (name inferred). */

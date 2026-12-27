@@ -7,8 +7,8 @@
 #include "Game/CharInfo.h"
 #include "Game/DebugDisp.h"
 #include "Game/GadgetCollision.h"
+#include "Game/GadgetCrash3D.h"
 #include "Game/GadgetTypeInfo.h"
-#include "Game/UnkEffectParams_8015F0B8.h"
 #include "Game/SwitchManager.h"
 #include "Game/ResourceManager.h"
 #include "Game/AudioManager.h"
@@ -55,15 +55,15 @@ void BombingWall::UpdateBody(float dt) {
     switch (m_state) {
     case 1:
     case 2: {
-        UnkEffectParams_8015F0B8 effect(m_charInfo, 0);
+        EffectCrash3DRParams effect(m_charInfo, 0);
 
-        effect.field_0x44 = static_cast<RpClump *>(ResourceManager::Instance()->GetData(
+        effect.clump = static_cast<RpClump *>(ResourceManager::Instance()->GetData(
             RESOURCE_STAGE_GADGET, m_model->GetPartInfo(s_breakEntries[m_params.type])->clumpFile));
-        effect.field_0x40 = m_charInfo->m_position.y;
-        effect.field_0x34 = 1.5f;
-        effect.field_0x4A = 0;
-        effect.field_0x54 = 1;
-        fn_8015D93C(&effect);
+        effect.groundY = m_charInfo->m_position.y;
+        effect.speed = 1.5f;
+        effect.bounce = 0;
+        effect.playsEffects = 1;
+        SetEffectCrash3D_R(&effect);
 
         AudioManager::Instance()->Play(0x764A, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
         m_model->Hide();

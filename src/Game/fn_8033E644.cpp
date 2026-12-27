@@ -1,8 +1,8 @@
 /* Container break-effect helper fn_8033E644 (USA (GUPE8P) 0x8033E644..0x8033E828): looks up up to
  * three debris clumps from model (modelIndex + 1000, +2000, +3000) via GadgetModelInfo::GetPartInfo
- * and ResourceManager::GetData, launches GadgetCrash3D debris via fn_8015D97C when at least one
- * clump is found, plays the sound with the id modelIndex in the model's data when there is one, and
- * plays the common effect 0xB6 (PlayCommonEffect).
+ * and ResourceManager::GetData, throws clones of them with SetEffectCrash3D when at least one is
+ * found, plays the sound with the id modelIndex in the model's data when there is one, and plays
+ * the common effect 0xB6 (PlayCommonEffect).
  *
  * Preconditions (unchecked in the bytes): position and rotation must be non-null; model must be
  * non-null before the sound lookup (model->m_gadgetData is read without a null check even though
@@ -20,12 +20,10 @@
 #include "boost/shared_ptr.hpp"
 #include <dolphin/types.h>
 
-static const float s_partZero = 0.0f;
-
-static UnkEffectPart_8055DB78 s_parts[3] = {
-    {&s_partZero, 3},
-    {&s_partZero, 2},
-    {&s_partZero, 2},
+static Crash3DObjs s_crashObjs[3] = {
+    {"", 3},
+    {"", 2},
+    {"", 2},
 };
 
 extern "C" void fn_8033E644(boost::shared_ptr<GadgetModelInfo> model, int modelIndex,
@@ -58,20 +56,20 @@ extern "C" void fn_8033E644(boost::shared_ptr<GadgetModelInfo> model, int modelI
     }
 
     if (count > 0) {
-        UnkEffectParams_8015F4AC params(0);
-        params.field_0x4 = *position;
-        params.field_0x10.x = rotation->x;
-        params.field_0x10.y = rotation->y;
-        params.field_0x10.z = rotation->z;
+        EffectCrash3DParams params(0);
+        params.position = *position;
+        params.rotation.x = rotation->x;
+        params.rotation.y = rotation->y;
+        params.rotation.z = rotation->z;
         params.rotateOrder = ROTATE_ORDER_ZXY;
-        params.field_0x2C = clumps;
-        params.field_0x30 = s_parts;
-        params.field_0x34 = 3;
-        params.field_0x1C = 1.5f;
-        params.field_0x24 = 1.0f;
-        params.field_0x28 = position->y - 10.0f;
-        params.fn_8015F358();
-        fn_8015D97C(&params);
+        params.clumps = clumps;
+        params.objs = s_crashObjs;
+        params.objCount = 3;
+        params.speed = 1.5f;
+        params.radius = 1.0f;
+        params.groundY = position->y - 10.0f;
+        params.FindGround();
+        SetEffectCrash3D(&params);
     }
 
     if (model->m_gadgetData != 0) {

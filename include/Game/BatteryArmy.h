@@ -105,7 +105,7 @@ class BatteryArmy : public TVehicleBase {
     void UpdateShooting(float dt);
     /* The update of state 2 (name inferred; dt is not used). */
     void Explode(float dt);
-    /* When resource 0xC is loaded (not null), starts the crash effect with it (fn_8015D93C),
+    /* When resource 0xC is loaded (not null), starts the crash effect with it (SetEffectCrash3D_R),
      * raised by 12, and creates effect 0xA9 at the effect's position (name inferred). */
     void StartCrashEffect();
     /* Passes a new Player::StartJumpCommand (null when the allocation fails) to the ReceiveCommand

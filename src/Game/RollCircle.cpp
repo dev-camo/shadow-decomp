@@ -14,11 +14,11 @@
 #include "Game/GadgetCollision.h"
 #include "Game/RollCircle.h"
 #include "Game/CharInfo.h"
+#include "Game/GadgetCrash3D.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/MetersToUnits.h"
 #include "Game/SetAdapterState.h"
 #include "Game/AngleConversion.h"
-#include "Game/UnkEffectParams_8015F0B8.h"
 #include "Game/SetAdapter.h"
 #include "Game/GameState.h"
 #include "Game/ResourceManager.h"
@@ -137,14 +137,14 @@ void RollCircleObj::UpdateModelMatrix() {
 }
 
 void RollCircleObj::Break() {
-    UnkEffectParams_8015F0B8 effect(m_charInfo, 0);
+    EffectCrash3DRParams effect(m_charInfo, 0);
 
-    effect.field_0x44 = static_cast<RpClump *>(ResourceManager::Instance()->GetData(
+    effect.clump = static_cast<RpClump *>(ResourceManager::Instance()->GetData(
         RESOURCE_STAGE_GADGET, s_breakFiles[m_holder->m_params.model]));
-    effect.field_0x34 = 1.0f;
-    effect.field_0x4A = 0;
-    effect.field_0x54 = 1;
-    fn_8015D93C(&effect);
+    effect.speed = 1.0f;
+    effect.bounce = 0;
+    effect.playsEffects = 1;
+    SetEffectCrash3D_R(&effect);
 
     AudioManager::Instance()->Play(0x7330, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
 }

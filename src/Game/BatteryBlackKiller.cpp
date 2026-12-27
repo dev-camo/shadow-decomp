@@ -12,9 +12,9 @@
 #include "Game/CharInfo.h"
 #include "Game/FrameRotationAxes.h"
 #include "Game/GadgetCommand.h"
+#include "Game/GadgetCrash3D.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/PlayerCommands.h"
-#include "Game/UnkEffectParams_8015F0B8.h"
 #include "Game/UnkFrameSearch_80169E8C.h"
 #include "Game/GameState.h"
 #include "Game/UnkManager_80009548.h"
@@ -373,15 +373,15 @@ void BatteryBlackKiller::StartCrashEffect() {
 
     if (clump != 0) {
         boost::shared_ptr<TVehicleBase> self = GetSelf().lock();
-        UnkEffectParams_8015F0B8 effect(self);
+        EffectCrash3DRParams effect(self);
 
-        effect.field_0x4.y += 10.0f;
-        effect.field_0x34 = 1.3f;
-        effect.field_0x44 = clump;
-        effect.field_0x54 = 1;
-        effect.field_0x4C = 150;
-        fn_8015D93C(&effect);
-        PlayCommonEffect(&effect.field_0x4, 0xB9);
+        effect.position.y += 10.0f;
+        effect.speed = 1.3f;
+        effect.clump = clump;
+        effect.playsEffects = 1;
+        effect.time = 150;
+        SetEffectCrash3D_R(&effect);
+        PlayCommonEffect(&effect.position, 0xB9);
     }
 }
 

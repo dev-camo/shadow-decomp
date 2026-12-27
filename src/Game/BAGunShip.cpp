@@ -15,9 +15,9 @@
 #include "Game/AngleConversion.h"
 #include "Game/CharInfo.h"
 #include "Game/GadgetCallback.h"
+#include "Game/GadgetCrash3D.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/MetersToUnits.h"
-#include "Game/UnkEffectParams_8015F0B8.h"
 #include "Game/UnkFrameSearch_80169E8C.h"
 #include "Game/SwitchManager.h"
 #include "Game/fn_80169BB0.h"
@@ -402,16 +402,16 @@ void BAGunShip::StartCrashEffect() {
             stMtnGetRotation(work.get(), &angles);
         }
 
-        UnkEffectParams_8015F0B8 effect(m_charInfo, 0);
+        EffectCrash3DRParams effect(m_charInfo, 0);
 
-        effect.field_0x34 = 1.3f;
-        effect.field_0x10.y = angles.y;
-        effect.field_0x44 = clump;
-        effect.field_0x54 = 1;
-        effect.field_0x4C = 150;
-        effect.field_0x40 = m_charInfo->m_position.y;
-        effect.field_0x4A = 0;
-        fn_8015D93C(&effect);
+        effect.speed = 1.3f;
+        effect.rotation.y = angles.y;
+        effect.clump = clump;
+        effect.playsEffects = 1;
+        effect.time = 150;
+        effect.groundY = m_charInfo->m_position.y;
+        effect.bounce = 0;
+        SetEffectCrash3D_R(&effect);
     }
 }
 

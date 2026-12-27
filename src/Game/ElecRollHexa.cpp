@@ -1,8 +1,8 @@
 /* ElecRollHexa (class name from RTTI); original filename unknown. */
 #include "Game/ElecRollHexa.h"
+#include "Game/GadgetCrash3D.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/SharedConstants.h"
-#include "Game/UnkEffectParams_8015F0B8.h"
 #include "Game/GameState.h"
 #include "Game/ResourceManager.h"
 #include "Game/GadgetData.h"
@@ -109,13 +109,13 @@ void ElecRollHexa::ShowBreakEffect() {
         GadgetBuilder::ModelPartInfo *partInfo = m_model->GetPartInfo(1);
         if (partInfo != 0) {
             ResourceManager *resources = ResourceManager::Instance();
-            UnkEffectParams_8015F0B8 parameters(m_charInfo, 0);
-            parameters.field_0x34 = 1.5f;
-            parameters.field_0x44 = static_cast<RpClump *>(
+            EffectCrash3DRParams parameters(m_charInfo, 0);
+            parameters.speed = 1.5f;
+            parameters.clump = static_cast<RpClump *>(
                 resources->GetData(RESOURCE_STAGE_GADGET, partInfo->clumpFile));
-            parameters.field_0x54 = 1;
-            parameters.field_0x4C = 150;
-            fn_8015D93C(&parameters);
+            parameters.playsEffects = 1;
+            parameters.time = 150;
+            SetEffectCrash3D_R(&parameters);
         }
     }
 }

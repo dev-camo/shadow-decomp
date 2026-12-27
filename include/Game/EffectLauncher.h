@@ -17,9 +17,10 @@
  * USA (GUPE8P) 0x804C166C, Japan (GUPJ8P) 0x804C1D04 and PAL (GUPP8P) 0x804C273C), always behind
  * the 0x1C bytes of ToRwV3d.h, which this header therefore includes. That they belong to this
  * header is inferred from what the files do. Seven of the 13 call the functions below, call those
- * of the gadgets that create an effect (PlayStageEffect, fn_8015D93C) or keep smart pointers to
- * effects; none of the 39 other files that keep their whole .rodata does. In the E3 2005 prototype
- * (G9SJ8P) it is 16 of 30 files and none of 29. Revisit if the function or its header is found. */
+ * of the gadgets that create an effect (PlayStageEffect, SetEffectCrash3D_R) or keep smart pointers
+ * to effects; none of the 39 other files that keep their whole .rodata does. In the E3 2005
+ * prototype (G9SJ8P) it is 16 of 30 files and none of 29. Revisit if the function or its header is
+ * found. */
 inline RwV3d UnkToRwV3d(const Vector3 *vector) {
     RwV3d result = {vector->x, vector->y, vector->z};
     return result;

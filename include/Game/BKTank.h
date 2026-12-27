@@ -135,11 +135,11 @@ class SetBKTank : public PathObject {
     void OnHitBefore(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* The second callback passed to fn_80054DD0 (name inferred); it does nothing. */
     void OnHitAfter(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
-    /* When there is a model and the data has a part 1 (GadgetModelInfo::GetPartInfo), passes
-     * fn_8015D93C a parameter block for the character info with 2 in field_0x34, the clump that
-     * ResourceManager::GetData returns for the part's name (key RESOURCE_STAGE_GADGET; not tested),
-     * 1 in field_0x54 and 150 in field_0x4C. In every case it then plays the sound 0x7153 at the
-     * character info's position. */
+    /* When there is a model and the data has a part 1 (GadgetModelInfo::GetPartInfo), breaks the
+     * clump that ResourceManager::GetData returns for the part's name (key RESOURCE_STAGE_GADGET;
+     * not tested) into pieces at the character info's place (SetEffectCrash3D_R): with a speed of 2
+     * and a time of 150, and the clump's particle effects play. In every case it then plays the
+     * sound 0x7153 at the character info's position. */
     void StartCrashEffect();
     /* Stage 0 resets m_charCollision and, when the model's collision 0
      * (GadgetModelInfo::GetCollision) still exists and fn_800C42D0 gives it an attack object that

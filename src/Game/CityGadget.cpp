@@ -9,8 +9,8 @@
 #include "Game/CharInfo.h"
 #include "Game/CharaColliBase.h"
 #include "Game/GadgetCollision.h"
+#include "Game/GadgetCrash3D.h"
 #include "Game/GadgetTypeInfo.h"
-#include "Game/UnkEffectParams_8015F0B8.h"
 #include "Game/SetAdapter.h"
 #include "Game/ResourceManager.h"
 #include "Game/GadgetData.h"
@@ -70,15 +70,15 @@ void CityGadget::Create(SetAdapter *owner) {
 void CityGadget::UpdateBody(float dt) {
     switch (m_data->m_state) {
     case CityGadgetState::STATE_BREAKING: {
-        UnkEffectParams_8015F0B8 parameters(m_charInfo, 0);
+        EffectCrash3DRParams parameters(m_charInfo, 0);
         GadgetBuilder::ModelPartInfo *partInfo = m_model->GetPartInfo(m_type->effectEntry);
-        parameters.field_0x44 = static_cast<RpClump *>(
+        parameters.clump = static_cast<RpClump *>(
             ResourceManager::Instance()->GetData(RESOURCE_STAGE_GADGET, partInfo->clumpFile));
-        parameters.field_0x40 = m_charInfo->m_position.y;
-        parameters.field_0x34 = 1.0f;
-        parameters.field_0x4A = m_ownerFlag;
-        parameters.field_0x54 = 1;
-        fn_8015D93C(&parameters);
+        parameters.groundY = m_charInfo->m_position.y;
+        parameters.speed = 1.0f;
+        parameters.bounce = m_ownerFlag;
+        parameters.playsEffects = 1;
+        SetEffectCrash3D_R(&parameters);
 
         AudioManager::Instance()->Play(m_type->sound, &m_charInfo->m_position, 0,
                                        SE_OPTION_POSITION);

@@ -11,13 +11,13 @@
 #include "Game/CharInfoTable.h"
 #include "Game/CommonBomb.h"
 #include "Game/GadgetCollision.h"
+#include "Game/GadgetCrash3D.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/MetersToUnits.h"
 #include "Game/MissionClearCollision.h"
 #include "Game/Mission.h"
 #include "Game/PlayerCommands.h"
 #include "Game/UnkActor_800740E4.h"
-#include "Game/UnkEffectParams_8015F0B8.h"
 #include "Game/GameState.h"
 #include "Game/SwitchManager.h"
 #include "Game/ResourceManager.h"
@@ -177,15 +177,15 @@ void CityBombSmall::UpdateBody(float dt) {
             m_model->DisableAllCollisionSettings();
             m_particleCtrl->Stop();
 
-            UnkEffectParams_8015F0B8 parameters(m_charInfo, 0);
+            EffectCrash3DRParams parameters(m_charInfo, 0);
             GadgetBuilder::ModelPartInfo *partInfo = m_model->GetPartInfo(1000);
-            parameters.field_0x44 = static_cast<RpClump *>(
+            parameters.clump = static_cast<RpClump *>(
                 ResourceManager::Instance()->GetData(RESOURCE_STAGE_GADGET, partInfo->clumpFile));
-            parameters.field_0x40 = m_charInfo->m_position.y;
-            parameters.field_0x34 = 1.0f;
-            parameters.field_0x4A = 0;
-            parameters.field_0x54 = 1;
-            fn_8015D93C(&parameters);
+            parameters.groundY = m_charInfo->m_position.y;
+            parameters.speed = 1.0f;
+            parameters.bounce = 0;
+            parameters.playsEffects = 1;
+            SetEffectCrash3D_R(&parameters);
 
             fn_801DD0BC(&m_charInfo->m_position, 1, 7, 8.0f);
             AudioManager::Instance()->Play(0x714C, &m_charInfo->m_position, 0, SE_OPTION_POSITION);

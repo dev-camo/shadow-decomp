@@ -10,9 +10,9 @@
 #include "Game/CharaColliAttack.h"
 #include "Game/GadgetCharInfo.h"
 #include "Game/GadgetCommand.h"
+#include "Game/GadgetCrash3D.h"
 #include "Game/GadgetModelInfo.h"
 #include "Game/GadgetTypeInfo.h"
-#include "Game/UnkEffectParams_8015F0B8.h"
 #include "Game/ResourceManager.h"
 #include "Game/GadgetData.h"
 #include "Game/AudioManager.h"
@@ -157,12 +157,12 @@ void BreakObj::StartBreakEffect() {
         GadgetBuilder::ModelPartInfo *partInfo = m_model->GetPartInfo(m_kind + 1000);
 
         if (partInfo != 0) {
-            UnkEffectParams_8015F0B8 parameters(m_charInfo, 0);
+            EffectCrash3DRParams parameters(m_charInfo, 0);
 
-            parameters.field_0x34 = 1.3f;
-            parameters.field_0x44 = static_cast<RpClump *>(
+            parameters.speed = 1.3f;
+            parameters.clump = static_cast<RpClump *>(
                 ResourceManager::Instance()->GetData(RESOURCE_COMMON_GADGET, partInfo->clumpFile));
-            fn_8015D93C(&parameters);
+            SetEffectCrash3D_R(&parameters);
 
             if (strcmp(partInfo->clumpFile, "BRKOBJGUNCRSH.DFF") == 0) {
                 AudioManager::Instance()->Play(0x101C, &m_charInfo->m_position, 0,

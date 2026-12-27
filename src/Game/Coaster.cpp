@@ -23,6 +23,7 @@
 #include "Game/Gadget.h"
 #include "Game/GadgetCharInfo.h"
 #include "Game/GadgetCollision.h"
+#include "Game/GadgetCrash3D.h"
 #include "Game/GadgetModelInfo.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/MetersToUnits.h"
@@ -32,7 +33,6 @@
 #include "Game/SharedConstants.h"
 #include "Game/AngleConversion.h"
 #include "Game/Target.h"
-#include "Game/UnkEffectParams_8015F0B8.h"
 #include "Game/UnkFollowerManager_80099954.h"
 #include "Game/GameState.h"
 #include "Game/GadgetCharCollision.h"
@@ -350,15 +350,15 @@ void Coaster::UpdateBody(float dt) {
                 m_model->DisableAllCollisionSettings();
                 m_model->Hide();
                 if (s_stage->effectFile != 0) {
-                    UnkEffectParams_8015F0B8 effect(m_charInfo, 0);
+                    EffectCrash3DRParams effect(m_charInfo, 0);
 
-                    effect.field_0x44 = static_cast<RpClump *>(ResourceManager::Instance()->GetData(
+                    effect.clump = static_cast<RpClump *>(ResourceManager::Instance()->GetData(
                         RESOURCE_STAGE_GADGET, s_stage->effectFile));
-                    effect.field_0x40 = m_charInfo->m_position.y;
-                    effect.field_0x34 = 1.0f;
-                    effect.field_0x4A = 0;
-                    effect.field_0x54 = 1;
-                    fn_8015D93C(&effect);
+                    effect.groundY = m_charInfo->m_position.y;
+                    effect.speed = 1.0f;
+                    effect.bounce = 0;
+                    effect.playsEffects = 1;
+                    SetEffectCrash3D_R(&effect);
                 }
                 m_owner->DeactivateUntilOutOfRange();
                 Finish();
@@ -409,15 +409,15 @@ void Coaster::UpdateBody(float dt) {
                 m_model->DisableAllCollisionSettings();
                 m_model->Hide();
                 if (s_stage->effectFile != 0) {
-                    UnkEffectParams_8015F0B8 effect(m_charInfo, 0);
+                    EffectCrash3DRParams effect(m_charInfo, 0);
 
-                    effect.field_0x44 = static_cast<RpClump *>(ResourceManager::Instance()->GetData(
+                    effect.clump = static_cast<RpClump *>(ResourceManager::Instance()->GetData(
                         RESOURCE_STAGE_GADGET, s_stage->effectFile));
-                    effect.field_0x40 = m_charInfo->m_position.y;
-                    effect.field_0x34 = 1.0f;
-                    effect.field_0x4A = 0;
-                    effect.field_0x54 = 1;
-                    fn_8015D93C(&effect);
+                    effect.groundY = m_charInfo->m_position.y;
+                    effect.speed = 1.0f;
+                    effect.bounce = 0;
+                    effect.playsEffects = 1;
+                    SetEffectCrash3D_R(&effect);
                 }
                 m_owner->DeactivateUntilOutOfRange();
                 Finish();

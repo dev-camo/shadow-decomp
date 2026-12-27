@@ -13,8 +13,8 @@
 #include "Game/CharaColliBaseCharInfo.h"
 #include "Game/Fruit.h"
 #include "Game/CharInfo.h"
+#include "Game/GadgetCrash3D.h"
 #include "Game/GadgetTypeInfo.h"
-#include "Game/UnkEffectParams_8015F0B8.h"
 #include "Game/ResourceManager.h"
 #include "Game/GadgetData.h"
 #include "Game/AudioManager.h"
@@ -168,14 +168,14 @@ void FruitTask::StartBreakEffect() {
 
         if (partInfo != 0) {
             ResourceManager *resources = ResourceManager::Instance();
-            UnkEffectParams_8015F0B8 parameters(m_charInfo, 0);
+            EffectCrash3DRParams parameters(m_charInfo, 0);
 
-            parameters.field_0x34 = 1.3f;
-            parameters.field_0x44 = static_cast<RpClump *>(
+            parameters.speed = 1.3f;
+            parameters.clump = static_cast<RpClump *>(
                 resources->GetData(RESOURCE_COMMON_GADGET, partInfo->clumpFile));
-            parameters.field_0x54 = 1;
-            parameters.field_0x4C = 150;
-            fn_8015D93C(&parameters);
+            parameters.playsEffects = 1;
+            parameters.time = 150;
+            SetEffectCrash3D_R(&parameters);
             AudioManager::Instance()->Play(0x1022, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
         }
     }

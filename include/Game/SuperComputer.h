@@ -58,8 +58,8 @@ class SetSuperComputer : public Gadget {
      * switches to the wreck model and creates a new particle control. Every stage plays sound
      * 0x7843 and sets flag bit 1 (name inferred). */
     void EnterDamageStage(int stage);
-    /* Starts the crash effect (fn_8015D93C) with the clump of the crash part, at the gadget's
-     * position plus the part's (name inferred). */
+    /* Starts the crash effect (SetEffectCrash3D_R) with the clump of the crash part, at the
+     * gadget's position plus the part's (name inferred). */
     void StartCrashEffect();
 
     static const char *s_name;

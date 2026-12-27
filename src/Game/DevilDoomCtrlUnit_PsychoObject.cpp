@@ -11,13 +11,13 @@
 #include "Game/EffectElement.h"
 #include "Game/EffectLauncher.h"
 #include "Game/EffectManagerPJS.h"
+#include "Game/GadgetCrash3D.h"
 #include "Game/PlayerCommands.h"
 #include "Game/PlayerManage.h"
 #include "Game/SetClumpWorld.h"
 #include "Game/SharedConstants.h"
 #include "Game/Target.h"
 #include "Game/ToRwMatrix.h"
-#include "Game/UnkEffectParams_8015F0B8.h"
 #include "Game/GameState.h"
 #include "Game/StageStatus.h"
 #include "Game/ResourceManager.h"
@@ -618,16 +618,16 @@ bool DevilDoomCtrlUnit_PsychoObject::Update(float arg) {
             RpClump *clump = static_cast<RpClump *>(ResourceManager::Instance()->GetData(
                 RESOURCE_BOSS, s_kinds[m_link.m_kind].m_crashModel));
             if (clump != 0) {
-                UnkEffectParams_8015F0B8 effect(
+                EffectCrash3DRParams effect(
                     boost::shared_ptr<CharInfo>(m_devilDoomParam->m_charInfo), 0);
-                effect.field_0x4 = m_position;
-                effect.field_0x10.x = m_rotation.x;
-                effect.field_0x10.y = m_rotation.y;
-                effect.field_0x10.z = m_rotation.z;
-                effect.field_0x34 = 1.3f;
-                effect.field_0x44 = clump;
-                effect.field_0x4C = 150;
-                fn_8015D93C(&effect);
+                effect.position = m_position;
+                effect.rotation.x = m_rotation.x;
+                effect.rotation.y = m_rotation.y;
+                effect.rotation.z = m_rotation.z;
+                effect.speed = 1.3f;
+                effect.clump = clump;
+                effect.time = 150;
+                SetEffectCrash3D_R(&effect);
             }
         }
 

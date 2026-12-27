@@ -63,8 +63,8 @@ class Stick : public Gadget {
      * object and that owner still exist, is passed to AddScore with SCORE_STAGE_BREAK_OBJ, the
      * callback reports 3 and the state becomes STATE_HIT. */
     void OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
-    /* Starts the crash effect (fn_8015D93C) with the clump of the crash part and plays the crash
-     * sound, both at the stick's position plus the offset in their record (name inferred). */
+    /* Starts the crash effect (SetEffectCrash3D_R) with the clump of the crash part and plays the
+     * crash sound, both at the stick's position plus the offset in their record (name inferred). */
     void StartCrashEffect();
     /* Returns false, changing nothing, when there is no wreck model. Otherwise switches to it. When
      * the data has a motion with its name, starts it (GadgetModelInfo::RequestMotion), with the

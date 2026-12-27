@@ -8,8 +8,8 @@
  * functions last-defined first). */
 #include "Game/GunBuilding.h"
 #include "Game/CharInfo.h"
+#include "Game/GadgetCrash3D.h"
 #include "Game/GadgetTypeInfo.h"
-#include "Game/UnkEffectParams_8015F0B8.h"
 #include "Game/SwitchManager.h"
 #include "Game/fn_80169BB0.h"
 #include "Game/ResourceManager.h"
@@ -144,14 +144,14 @@ void GunBuilding::ShowBreakEffect() {
 
         if (partInfo != 0) {
             ResourceManager *resources = ResourceManager::Instance();
-            UnkEffectParams_8015F0B8 effect(m_charInfo, 0);
+            EffectCrash3DRParams effect(m_charInfo, 0);
 
-            effect.field_0x34 = 1.5f;
-            effect.field_0x44 = static_cast<RpClump *>(
+            effect.speed = 1.5f;
+            effect.clump = static_cast<RpClump *>(
                 resources->GetData(RESOURCE_STAGE_GADGET, partInfo->clumpFile));
-            effect.field_0x54 = 1;
-            effect.field_0x4C = 150;
-            fn_8015D93C(&effect);
+            effect.playsEffects = 1;
+            effect.time = 150;
+            SetEffectCrash3D_R(&effect);
         }
     }
 }

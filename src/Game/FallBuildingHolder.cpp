@@ -15,13 +15,13 @@
 #include "Game/Gadget.h"
 #include "Game/GadgetCharInfo.h"
 #include "Game/GadgetCollision.h"
+#include "Game/GadgetCrash3D.h"
 #include "Game/GadgetModelInfo.h"
 #include "Game/MotionControl.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/SetAdapterState.h"
 #include "Game/CharaColliAttack.h"
 #include "Game/UnkBitFlags_80014E04.h"
-#include "Game/UnkEffectParams_8015F0B8.h"
 #include "Game/SetAdapter.h"
 #include "Game/GameState.h"
 #include "Game/UnkManager_80009548.h"
@@ -265,15 +265,15 @@ void FallBuilding::Update(float dt) {
             UpdateModelMatrix();
 
             if (m_config->effectPart != -1) {
-                UnkEffectParams_8015F0B8 effect(m_charInfo, 0);
+                EffectCrash3DRParams effect(m_charInfo, 0);
 
-                effect.field_0x44 = static_cast<RpClump *>(ResourceManager::Instance()->GetData(
+                effect.clump = static_cast<RpClump *>(ResourceManager::Instance()->GetData(
                     RESOURCE_STAGE_GADGET, m_model->GetPartInfo(m_config->effectPart)->clumpFile));
-                effect.field_0x40 = m_charInfo->m_position.y;
-                effect.field_0x34 = 1.0f;
-                effect.field_0x4A = 0;
-                effect.field_0x54 = 1;
-                fn_8015D93C(&effect);
+                effect.groundY = m_charInfo->m_position.y;
+                effect.speed = 1.0f;
+                effect.bounce = 0;
+                effect.playsEffects = 1;
+                SetEffectCrash3D_R(&effect);
             }
 
             if (m_config->playsEffects) {

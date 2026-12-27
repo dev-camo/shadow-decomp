@@ -15,10 +15,10 @@
 #include "Game/PoleHolder.h"
 #include "Game/CharInfo.h"
 #include "Game/DebugDisp.h"
+#include "Game/GadgetCrash3D.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/MetersToUnits.h"
 #include "Game/SharedConstants.h"
-#include "Game/UnkEffectParams_8015F0B8.h"
 #include "Game/SetAdapter.h"
 #include "Game/ResourceManager.h"
 #include "Game/AudioManager.h"
@@ -163,21 +163,21 @@ void FallingStoneHard::UpdateAttachments() {
 }
 
 void FallingStoneHard::Break() {
-    UnkEffectParams_8015F0B8 breakEffect(m_charInfo, 0);
+    EffectCrash3DRParams breakEffect(m_charInfo, 0);
 
-    breakEffect.field_0x44 = static_cast<RpClump *>(
+    breakEffect.clump = static_cast<RpClump *>(
         ResourceManager::Instance()->GetData(RESOURCE_STAGE_GADGET, "CN0000ROLLOBJECTHEADBRK.DFF"));
-    breakEffect.field_0x34 = 1.0f;
-    breakEffect.field_0x54 = 1;
+    breakEffect.speed = 1.0f;
+    breakEffect.playsEffects = 1;
 
     if (m_pole->m_holder->GetParams()->type == 0) {
-        breakEffect.field_0x4A = 1;
-        breakEffect.field_0x40 = m_pole->m_charInfo->m_position.y;
+        breakEffect.bounce = 1;
+        breakEffect.groundY = m_pole->m_charInfo->m_position.y;
     } else {
-        breakEffect.field_0x4A = 0;
+        breakEffect.bounce = 0;
     }
 
-    fn_8015D93C(&breakEffect);
+    SetEffectCrash3D_R(&breakEffect);
     AudioManager::Instance()->Play(0x7332, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
 }
 
@@ -272,14 +272,14 @@ FallingStoneSoft::~FallingStoneSoft() {}
 void FallingStoneSoft::UpdateAttachments() {}
 
 void FallingStoneSoft::Break() {
-    UnkEffectParams_8015F0B8 breakEffect(m_charInfo, 0);
+    EffectCrash3DRParams breakEffect(m_charInfo, 0);
 
-    breakEffect.field_0x44 = static_cast<RpClump *>(
+    breakEffect.clump = static_cast<RpClump *>(
         ResourceManager::Instance()->GetData(RESOURCE_STAGE_GADGET, "CN0000ROLLOBJECTNMLBRK.DFF"));
-    breakEffect.field_0x34 = 1.0f;
-    breakEffect.field_0x54 = 1;
-    breakEffect.field_0x4A = 0;
-    fn_8015D93C(&breakEffect);
+    breakEffect.speed = 1.0f;
+    breakEffect.playsEffects = 1;
+    breakEffect.bounce = 0;
+    SetEffectCrash3D_R(&breakEffect);
 }
 
 void FallingStoneSoft::OnAttack(AttackCallbackParam &param) {

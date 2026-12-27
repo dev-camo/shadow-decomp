@@ -14,9 +14,9 @@
 #include "Game/CaptureCage.h"
 #include "Game/CharInfo.h"
 #include "Game/GadgetCallback.h"
+#include "Game/GadgetCrash3D.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/PlayerCommands.h"
-#include "Game/UnkEffectParams_8015F0B8.h"
 #include "Game/ResourceManager.h"
 #include "Game/ResourceRequest.h"
 #include "Game/fn_8040_vector_types.h"
@@ -217,16 +217,16 @@ void CaptureCage::StartCrashEffect() {
         ResourceManager::Instance()->GetData(RESOURCE_COMMON_GADGET, s_crashFile));
 
     if (clump != 0) {
-        UnkEffectParams_8015F0B8 effect(m_charInfo, 0);
+        EffectCrash3DRParams effect(m_charInfo, 0);
 
-        effect.field_0x4.y += 20.0f;
-        effect.field_0x34 = 1.3f;
-        effect.field_0x44 = clump;
-        effect.field_0x54 = 1;
-        effect.field_0x4C = 150;
-        effect.field_0x40 = m_charInfo->m_position.y;
-        effect.field_0x4A = 1;
-        fn_8015D93C(&effect);
+        effect.position.y += 20.0f;
+        effect.speed = 1.3f;
+        effect.clump = clump;
+        effect.playsEffects = 1;
+        effect.time = 150;
+        effect.groundY = m_charInfo->m_position.y;
+        effect.bounce = 1;
+        SetEffectCrash3D_R(&effect);
     }
 }
 

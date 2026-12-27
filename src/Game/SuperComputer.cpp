@@ -6,10 +6,10 @@
  * from the boost headers. */
 #include "Game/SuperComputer.h"
 #include "Game/CharInfo.h"
+#include "Game/GadgetCrash3D.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/MetersToUnits.h"
 #include "Game/UnkActor_800740E4.h"
-#include "Game/UnkEffectParams_8015F0B8.h"
 #include "Game/MissionManager.h"
 #include "Game/SwitchManager.h"
 #include "Game/ResourceManager.h"
@@ -278,16 +278,16 @@ void SetSuperComputer::StartCrashEffect() {
                 ResourceManager::Instance()->GetData(RESOURCE_STAGE_GADGET, partInfo->clumpFile));
 
             if (clump != 0) {
-                UnkEffectParams_8015F0B8 parameters(m_charInfo, 0);
+                EffectCrash3DRParams parameters(m_charInfo, 0);
 
-                parameters.field_0x4.x += partInfo->position.x;
-                parameters.field_0x4.y += partInfo->position.y;
-                parameters.field_0x4.z += partInfo->position.z;
-                parameters.field_0x34 = 1.3f;
-                parameters.field_0x44 = clump;
-                parameters.field_0x54 = 1;
-                parameters.field_0x4C = 150;
-                fn_8015D93C(&parameters);
+                parameters.position.x += partInfo->position.x;
+                parameters.position.y += partInfo->position.y;
+                parameters.position.z += partInfo->position.z;
+                parameters.speed = 1.3f;
+                parameters.clump = clump;
+                parameters.playsEffects = 1;
+                parameters.time = 150;
+                SetEffectCrash3D_R(&parameters);
             }
         }
     }

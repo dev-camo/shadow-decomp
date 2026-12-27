@@ -24,11 +24,11 @@
 #include "Game/EffectElement.h"
 #include "Game/EffectManagerPJS.h"
 #include "Game/GadgetCharInfo.h"
+#include "Game/GadgetCrash3D.h"
 #include "Game/GadgetModelInfo.h"
 #include "Game/GadgetStageData.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/Target.h"
-#include "Game/UnkEffectParams_8015F0B8.h"
 #include "Game/GadgetCharCollision.h"
 #include "Game/fn_80169BB0.h"
 #include "Game/ResourceManager.h"
@@ -441,14 +441,14 @@ void SetBKTank::StartCrashEffect() {
 
         if (partInfo != 0) {
             ResourceManager *resources = ResourceManager::Instance();
-            UnkEffectParams_8015F0B8 parameters(m_charInfo, 0);
+            EffectCrash3DRParams parameters(m_charInfo, 0);
 
-            parameters.field_0x34 = 2.0f;
-            parameters.field_0x44 = static_cast<RpClump *>(
+            parameters.speed = 2.0f;
+            parameters.clump = static_cast<RpClump *>(
                 resources->GetData(RESOURCE_STAGE_GADGET, partInfo->clumpFile));
-            parameters.field_0x54 = 1;
-            parameters.field_0x4C = 150;
-            fn_8015D93C(&parameters);
+            parameters.playsEffects = 1;
+            parameters.time = 150;
+            SetEffectCrash3D_R(&parameters);
         }
     }
     AudioManager::Instance()->Play(0x7153, &m_charInfo->m_position, 0, SE_OPTION_POSITION);

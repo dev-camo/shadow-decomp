@@ -66,9 +66,9 @@ class BreakObj : public Gadget {
      * state to 2. Without an attack object, or outside state 1, the result is 5. */
     void OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* Does nothing without a model or without a model entry 1000 plus the kind
-     * (GadgetModelInfo::GetPartInfo). Otherwise passes fn_8015D93C a parameter block built from the
-     * character info with 1.3 at 0x34 and, at 0x44, the clump that ResourceManager::GetData returns
-     * for the file the entry names (not checked). When that file name is BRKOBJGUNCRSH.DFF it then
+     * (GadgetModelInfo::GetPartInfo). Otherwise breaks the clump that ResourceManager::GetData
+     * returns for the file the entry names (not checked) into pieces at the character info's place,
+     * with a speed of 1.3 (SetEffectCrash3D_R). When that file name is BRKOBJGUNCRSH.DFF it then
      * passes sound 0x101C and the character info's position to AudioManager::Play; for any other
      * name sound 0x101D, and then it plays the common effect 0xB9 at the character info's position
      * raised by 10 on the y axis (PlayCommonEffect; the returned weak pointer is discarded) (name
