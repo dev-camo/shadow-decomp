@@ -452,7 +452,7 @@ int TPauseManager::fn_801E333C() const {
         return 3;
     case 2: {
         UnkManager_80074470 *stage = UnkManager_80074470::Instance();
-        stage->field_0x10 = 2;
+        stage->m_endMode = StageBase::EndMode::Exit;
         if (g_gameState.sequence.isHardMode) {
             UnkObject_800BB74C *route = UnkObject_800BB74C::Instance();
             route->field_0x0.field_0x30.progress.field_0x70 =
@@ -509,7 +509,7 @@ int TPauseManager::fn_801E3120() {
             0x14, field_0x50, 0)) {
     case ANSWER_2: {
         UnkManager_80074470 *stage = UnkManager_80074470::Instance();
-        stage->field_0x10 = 2;
+        stage->m_endMode = StageBase::EndMode::Exit;
         if (g_gameState.sequence.isHardMode) {
             UnkObject_800BB74C *route = UnkObject_800BB74C::Instance();
             route->field_0x0.field_0x30.progress.field_0x70 =

@@ -95,7 +95,7 @@ static UnkTable_8040E61C *s_pathTable;
 extern "C" bool fn_80177860(const UnkPathFilterRecord_8001CDA0 *record);
 
 StageManager::StageManager(s32 stageId, bool arg1)
-    : StageBase::Base(1), field_0x08(0), field_0x28(1), field_0x29(arg1) {
+    : StageBase::Base(StageBase::Kind::Stage), field_0x08(0), field_0x28(1), field_0x29(arg1) {
     TBGReadManager::SetPaused(true);
     m_exitRequested = 0;
     g_gameState.currentStage.SetStage(stageId);
@@ -129,9 +129,9 @@ void StageManager::allFinalize() {
     /* only the two messages in the North American Xbox release */
 }
 
-void StageManager::UnkSlot2() {
+void StageManager::RequestExit() {
     UnkManager_80074470 *actionManager = UnkManager_80074470::Instance();
-    actionManager->field_0x10 = 2;
+    actionManager->m_endMode = StageBase::EndMode::Exit;
     TPauseManager::Instance()->Disable();
     m_exitRequested = 1;
 }
@@ -142,8 +142,8 @@ extern "C" void fn_80178778(StageManager *manager) {
 }
 
 /* Runs the current step: starts the stage (steps 0 and 1, moving to 2 once loading has started),
- * runs it (2) or ends it (3, returning the action manager's result) (behaviour from its body). */
-int StageManager::UnkSlot1() {
+ * runs it (2) or ends it (3, returning the action manager's end mode) (behaviour from its body). */
+StageBase::EndMode::Id StageManager::Update() {
     switch (field_0x08) {
     case 0:
         if (stageInitialize()) {
@@ -166,14 +166,14 @@ int StageManager::UnkSlot1() {
         break;
     case 3:
         stageFinalize();
-        return UnkManager_80074470::Instance()->field_0x10;
+        return UnkManager_80074470::Instance()->m_endMode;
     }
-    return 1;
+    return StageBase::EndMode::Running;
 }
 
-/* The second start step of UnkSlot1: creates the stage's tasks, sets up its systems, the stage
- * message data and the fog, then starts loading the stage data like fn_80177FC8 (behaviour from
- * its body). Returns whether loading started. */
+/* The second start step of Update: creates the stage's tasks, sets up its systems, the stage
+ * message data and the fog, then starts loading the stage data like fn_80177FC8 (behaviour from its
+ * body). Returns whether loading started. */
 bool StageManager::stageInitialize() {
     StageStatus::Instance()->Reset(true);
 
@@ -265,8 +265,8 @@ bool StageManager::stageInitialize() {
     return false;
 }
 
-/* The first start step of UnkSlot1: starts loading the stage data in the background and, once it
- * has started, resets the game speed values and the stage clock (behaviour from its body). Returns
+/* The first start step of Update: starts loading the stage data in the background and, once it has
+ * started, resets the game speed values and the stage clock (behaviour from its body). Returns
  * whether loading started. */
 bool StageManager::fn_80177FC8() {
     if (fn_801774B4(true)) {
@@ -277,7 +277,7 @@ bool StageManager::fn_80177FC8() {
     return false;
 }
 
-/* The ending step of UnkSlot1: runs the current stage record's end callback, shuts down the stage's
+/* The ending step of Update: runs the current stage record's end callback, shuts down the stage's
  * systems, releases the stage data and the stage archive and resets the action manager (behaviour
  * from its body). Always returns true. */
 bool StageManager::stageFinalize() {

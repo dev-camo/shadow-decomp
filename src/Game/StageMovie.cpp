@@ -100,8 +100,9 @@ void StageMovie::SubtitlePlayer::Update(s32 prevFrame, s32 curFrame) {
 }
 
 StageMovie::StageMovie(const char *path)
-    : StageBase::Base(2), m_curFrame(0), m_prevFrame(0), m_unskippable(true), m_startDelay(2),
-      m_retryCount(0), m_forceStop(false), m_state(0), m_subtitles(new SubtitlePlayer(path)) {
+    : StageBase::Base(StageBase::Kind::Movie), m_curFrame(0), m_prevFrame(0), m_unskippable(true),
+      m_startDelay(2), m_retryCount(0), m_forceStop(false), m_state(0),
+      m_subtitles(new SubtitlePlayer(path)) {
     NowLoading::Hide();
     strcpy(m_filename, path);
     UnkManager_80109D64 *msg = UnkManager_80109D64::Instance();
@@ -116,12 +117,12 @@ StageMovie::~StageMovie() {
     msg->m_useCutsceneLayout = 0;
 }
 
-/* Name inferred; original 8-byte helper at USA 0x802D2D38 called by ~StageMovie and UnkSlot1. */
+/* Name inferred; original 8-byte helper at USA 0x802D2D38 called by ~StageMovie and Update. */
 static TMovieManager *GetMovieManager() {
     return lbl_805EE0B0;
 }
 
-int StageMovie::UnkSlot1() {
+StageBase::EndMode::Id StageMovie::Update() {
     switch (m_state) {
     case 0:
         if (m_startDelay == 0) {
@@ -142,7 +143,7 @@ int StageMovie::UnkSlot1() {
         } else {
             m_startDelay--;
         }
-        return 1;
+        return StageBase::EndMode::Running;
 
     case 1:
         if (lbl_805EE0B0 != 0) {
@@ -151,7 +152,7 @@ int StageMovie::UnkSlot1() {
                 m_forceStop) {
                 GetMovieManager()->Finish();
             }
-            return 1;
+            return StageBase::EndMode::Running;
         }
         m_state = 3;
         break;
@@ -162,13 +163,13 @@ int StageMovie::UnkSlot1() {
             fn_80173834(0.0f, 1);
             m_state = 1;
         }
-        return 1;
+        return StageBase::EndMode::Running;
     }
 
-    return 7;
+    return StageBase::EndMode::Movie;
 }
 
-void StageMovie::UnkSlot2() {
+void StageMovie::RequestExit() {
     m_forceStop = true;
 }
 

@@ -295,11 +295,13 @@ int fn_801E5040(UnkObject_800BB74C *object) {
             for (int used = 0; used <= progress->field_0x0; used++) {
                 if (progress->field_0x4[used] == l_recordNumbers[i][l_rows[row][i]]) {
                     if (progress->field_0x4[used] == 0x27) {
-                        if (progress->field_0x68 == 3 && l_rows[row][i] == 4) {
+                        if (progress->lastEndMode == StageBase::EndMode::Dark &&
+                            l_rows[row][i] == 4) {
                             found = true;
                             break;
                         }
-                        if (progress->field_0x68 == 5 && l_rows[row][i] == 5) {
+                        if (progress->lastEndMode == StageBase::EndMode::Hero &&
+                            l_rows[row][i] == 5) {
                             found = true;
                             break;
                         }

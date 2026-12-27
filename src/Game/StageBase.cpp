@@ -4,14 +4,14 @@
 
 namespace StageBase {
 
-Base::Base(int kind) : m_kind(kind) {}
+Base::Base(Kind::Id kind) : m_kind(kind) {}
 
 Base::~Base() {}
 
-int Base::UnkSlot1() {
-    return 0;
+EndMode::Id Base::Update() {
+    return EndMode::None;
 }
 
-void Base::UnkSlot2() {}
+void Base::RequestExit() {}
 
 } // namespace StageBase

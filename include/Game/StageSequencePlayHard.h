@@ -28,13 +28,13 @@ class Phase : public StageSequenceBase {
     Phase();
     virtual ~Phase();
     /* Drives the 4-state Expert Mode sequence:
-     * - state 0 (playing): polls m_stage->UnkSlot1() (2 finishes immediately -> state 3; 3..6
-     *   advances to the next StageManager while save stage index < 23 as u32, or switches to
-     *   StageStaffroll(4, true), resets the stage index to 0, and enters state 1; 1 and any other
-     *   code keep running).
-     * - state 1 (staffroll): when m_stage->UnkSlot1() returns 8, allocates TMessageDisp ("Save",
-     *   true) (kept alive in Impl until ~Impl()), registers a weak_ptr to it with
-     *   SaveMessageManager::SetMessageDisp, spawns SaveCycle::CycleTask under
+     * - state 0 (playing): polls m_stage->Update() (EndMode::Exit finishes immediately -> state 3;
+     *   EndMode::Dark, Normal, Hero and Clear advance to the next StageManager while save stage
+     *   index < 23 as u32, or switch to StageStaffroll(4, true), reset the stage index to 0, and
+     *   enter state 1; EndMode::Running and any other end mode keep it running).
+     * - state 1 (staffroll): when m_stage->Update() returns EndMode::Staffroll, allocates
+     *   TMessageDisp ("Save", true) (kept alive in Impl until ~Impl()), registers a weak_ptr to it
+     *   with SaveMessageManager::SetMessageDisp, spawns SaveCycle::CycleTask under
      *   RenderLevelManager::Instance()->GetLevel(RenderLevel_Gindows) (unchecked), and enters state
      *   2.
      * - state 2 (save): when m_saveTask is non-null (a borrowed task pointer), both m_saveTask and
@@ -48,8 +48,8 @@ class Phase : public StageSequenceBase {
      * object to be non-null during states 1 and 2, and any non-null m_saveTask plus its inner
      * object to stay live until state 2 completes and marks it finished. */
     virtual bool Update();
-    /* Calls StageBase::Base::UnkSlot2() on m_impl's active stage session (requires m_impl and its
-     * stage session to be non-null). */
+    /* Calls StageBase::Base::RequestExit() on m_impl's active stage session (requires m_impl and
+     * its stage session to be non-null). */
     virtual void RequestExit();
 
     /* 0x4 */ boost::scoped_ptr<Impl> m_impl; /* name inferred */

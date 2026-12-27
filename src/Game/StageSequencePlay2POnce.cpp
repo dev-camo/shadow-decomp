@@ -34,13 +34,13 @@ Phase::Impl::Impl() {
 Phase::Impl::~Impl() {}
 
 bool Phase::Impl::Update() {
-    switch (m_stage->UnkSlot1()) {
-    case 2:
+    switch (m_stage->Update()) {
+    case StageBase::EndMode::Exit:
         return false;
-    case 3:
-    case 4:
-    case 5:
-    case 6:
+    case StageBase::EndMode::Dark:
+    case StageBase::EndMode::Normal:
+    case StageBase::EndMode::Hero:
+    case StageBase::EndMode::Clear:
         m_stage.reset();
         m_stage = boost::shared_ptr<StageBase::Base>(
             new StageManager(g_stageSequenceArgs.m_battleOnceStageId, false));
@@ -50,7 +50,7 @@ bool Phase::Impl::Update() {
         g_gameState.sequence.firstPlayerWins = 0;
         g_gameState.roundWinner = -2;
         return true;
-    case 1:
+    case StageBase::EndMode::Running:
         return true;
     default:
         return false;
@@ -58,7 +58,7 @@ bool Phase::Impl::Update() {
 }
 
 void Phase::Impl::RequestExit() {
-    m_stage->UnkSlot2();
+    m_stage->RequestExit();
 }
 
 Phase::Phase() : m_impl(new Impl()) {}

@@ -667,16 +667,16 @@ void Phase::phaseImpl::UpdateBackground() {
  * UnkObject_800BB74C, n = its field_0x0): the lines of the final stage field_0x4[n], then one line
  * for the stage field_0x4[n - 2] when n >= 2 and three for the stage field_0x4[n - 1] when n >= 1
  * (shorter routes have fewer previous stages). A stage that is not fixed takes its lines from the
- * entry that the following stages select (field_0x68 + 2 when the stage after it is the fixed final
- * stage). Then sets the scroll speed so that the lines take the sum of their durations (plus 0.5 s
- * each) to scroll their total spacing plus 280.
+ * entry that the following stages select (lastEndMode + 2 when the stage after it is the fixed
+ * final stage). Then sets the scroll speed so that the lines take the sum of their durations (plus
+ * 0.5 s each) to scroll their total spacing plus 280.
  *
  * Unchecked contract: n must be 0 to 23 (field_0x4 has 24 entries), and field_0x4[n] must be 6 to
  * 43 (it indexes both tables) but not 27: that row has no lines, so no node is added before the
- * i == 0 spacing store writes through the null m_tail (for every n, before the previous stages are
- * read). The record numbers before it must be 5 to 43. Every selected lines entry must not be -1
- * (that text id indexes s_lineVoices far before its start); for the field_0x68 + 2 case this needs
- * field_0x68 0 to 5. */
+ * spacing store for i == 0 writes through the null m_tail (for every n, before the previous stages
+ * are read). The record numbers before it must be 5 to 43. Every selected lines entry must not be
+ * -1 (that text id indexes s_lineVoices far before its start); for the lastEndMode + 2 case this
+ * needs lastEndMode 0 to 5. */
 void Phase::phaseImpl::BuildLines() {
     UnkObject_800BB74C *save = UnkObject_800BB74C::Instance();
     int language = 0;
@@ -716,7 +716,7 @@ void Phase::phaseImpl::BuildLines() {
         } else if (s_stageLines[nextIndex].fixed) {
             if (i == save->field_0x0.field_0x30.progress.field_0x0 - 1) {
                 first =
-                    s_stageLines[index].lines[save->field_0x0.field_0x30.progress.field_0x68 + 2];
+                    s_stageLines[index].lines[save->field_0x0.field_0x30.progress.lastEndMode + 2];
             } else {
                 int afterNext = save->field_0x0.field_0x30.progress.field_0x4[i + 2] - 5;
                 first = s_stageLines[index].lines[s_stageLines[afterNext].branch];

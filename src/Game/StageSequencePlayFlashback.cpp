@@ -43,11 +43,11 @@ Phase::Impl::~Impl() {
 }
 
 bool Phase::Impl::Update() {
-    if (m_stage.get() != 0 && m_stage->UnkSlot1() == 1) {
+    if (m_stage.get() != 0 && m_stage->Update() == StageBase::EndMode::Running) {
         if (fn_80044E10() == UnkManager_80044254::STATE_CLEAR && !m_isCancelling &&
             IsButtonSetTriggered(2, 4)) {
             AudioManager::Instance()->Play(0xE004, 0, 0);
-            m_stage->UnkSlot2();
+            m_stage->RequestExit();
             m_isCancelling = true;
         }
         return true;
@@ -74,11 +74,11 @@ bool Phase::Impl::Update() {
 }
 
 void Phase::Impl::RequestExit() {
-    m_stage->UnkSlot2();
+    m_stage->RequestExit();
 }
 
 bool Phase::Impl::BuildQueue() {
-    s32 branch = 0;
+    StageBase::EndMode::Id endMode = StageBase::EndMode::None;
     s32 routePos = 1;
     s8 routeStages[8];
     s32 routeId = g_stageSequenceArgs.m_flashbackRouteId;
@@ -90,10 +90,11 @@ bool Phase::Impl::BuildQueue() {
 
     while (prevStage != -2) {
         EventMovieManager::Instance()->Clear();
-        s32 savedBranch = UnkObject_800BB74C::Instance()->field_0x0.field_0x30.progress.field_0x68;
-        UnkObject_800BB74C::Instance()->field_0x0.field_0x30.progress.field_0x68 = branch;
+        StageBase::EndMode::Id savedEndMode =
+            UnkObject_800BB74C::Instance()->field_0x0.field_0x30.progress.lastEndMode;
+        UnkObject_800BB74C::Instance()->field_0x0.field_0x30.progress.lastEndMode = endMode;
         EventMovieManager::Instance()->QueueStageMovies(prevStage, curStage);
-        UnkObject_800BB74C::Instance()->field_0x0.field_0x30.progress.field_0x68 = savedBranch;
+        UnkObject_800BB74C::Instance()->field_0x0.field_0x30.progress.lastEndMode = savedEndMode;
 
         EventMovieEntry ev;
         while (EventMovieManager::Instance()->GetNext(&ev, EVENT_MOVIE_ANY, true)) {
@@ -114,26 +115,26 @@ bool Phase::Impl::BuildQueue() {
 
         const UnkRecord_80176C3C *rec = UnkObject_800B74B4::Instance()->GetRecord(curStage);
         bool matched = false;
-        if (branch != 0) {
-            switch (branch) {
-            case 3:
+        if (endMode != StageBase::EndMode::None) {
+            switch (endMode) {
+            case StageBase::EndMode::Dark:
                 curStage = rec->field_0x1C[0][0];
                 break;
-            case 4:
+            case StageBase::EndMode::Normal:
                 curStage = rec->field_0x1C[1][0];
                 break;
-            case 5:
+            case StageBase::EndMode::Hero:
                 curStage = rec->field_0x1C[2][0];
                 break;
             }
-            branch = 0;
+            endMode = StageBase::EndMode::None;
             routePos++;
         } else {
             if (nextStage == 39) {
                 if (routeStages[6] == 4) {
-                    branch = 3;
+                    endMode = StageBase::EndMode::Dark;
                 } else if (routeStages[6] == 5) {
-                    branch = 5;
+                    endMode = StageBase::EndMode::Hero;
                 }
                 curStage = nextStage;
                 matched = true;
@@ -155,13 +156,13 @@ bool Phase::Impl::BuildQueue() {
                     if (bossRec->field_0x1C[i][0] == nextStage) {
                         switch (i) {
                         case 0:
-                            branch = 3;
+                            endMode = StageBase::EndMode::Dark;
                             break;
                         case 1:
-                            branch = 4;
+                            endMode = StageBase::EndMode::Normal;
                             break;
                         case 2:
-                            branch = 5;
+                            endMode = StageBase::EndMode::Hero;
                             break;
                         }
                     }

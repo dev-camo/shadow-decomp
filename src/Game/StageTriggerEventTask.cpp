@@ -21,7 +21,7 @@ void StageTriggerEventTask::Update(float dt) {
     if (UnkObject_801723E0::Instance()->field_0x0 == 0) {
         if (field_0x28) {
             UnkManager_80074470 *stageManager = UnkManager_80074470::Instance();
-            stageManager->field_0x10 = 2;
+            stageManager->m_endMode = StageBase::EndMode::Exit;
             UnkManager_80074470::Instance()->fn_80175EEC(StageAction::End, false);
             Finish();
         } else {

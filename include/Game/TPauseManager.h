@@ -83,7 +83,7 @@ class TPauseManager : public Task, public HandleUser {
      * its three steps in place.
      *
      * Matching workaround: Enable is inferred, because no release has a copy. At six places,
-     * SavePoint::OnCancel (USA (GUPE8P) 0x8011764C) and StageManager::UnkSlot1 (0x801786E8) among
+     * SavePoint::OnCancel (USA (GUPE8P) 0x8011764C) and StageManager::Update (0x801786E8) among
      * them, Instance stays a call in front of the store of the state. The compiler leaves it there
      * when the whole statement is one inline call, as with Disable. Revisit when a release with a
      * copy turns up. */
@@ -126,9 +126,10 @@ class TPauseManager : public Task, public HandleUser {
      * and that object's halfword at 0x2 is 0x47. */
     void fn_801E30C4();
     /* Asks SaveMessageManager::PollMessage about id 0x14 for the pad in field_0x50. For the answer
-     * 2 it stores 2 in the word at 0x10 of UnkManager_80074470, requests StageAction::Save (after
-     * copying a word into UnkObject_800BB74C) when g_gameState.sequence.isHardMode is set and
-     * StageAction::End otherwise, and returns 1; it returns 2 for the answer 1 and 0 otherwise. */
+     * 2 it sets the stage action manager's end mode to EndMode::Exit, requests StageAction::Save
+     * (after copying a word into UnkObject_800BB74C) when g_gameState.sequence.isHardMode is set
+     * and StageAction::End otherwise, and returns 1; it returns 2 for the answer 1 and 0
+     * otherwise. */
     int fn_801E3120();
     /* Asks SaveMessageManager::PollMessage about id 0x13 for the pad in field_0x50: requests
      * StageAction::Restart and returns 1 for the answer 2, returns 2 for the answer 1 and 0

@@ -87,16 +87,16 @@ bool Phase::Impl::Update() {
 }
 
 void Phase::Impl::UpdatePlaying() {
-    switch (m_stage->UnkSlot1()) {
-    case 1:
+    switch (m_stage->Update()) {
+    case StageBase::EndMode::Running:
         break;
-    case 2:
+    case StageBase::EndMode::Exit:
         m_state = 3;
         break;
-    case 3:
-    case 4:
-    case 5:
-    case 6: {
+    case StageBase::EndMode::Dark:
+    case StageBase::EndMode::Normal:
+    case StageBase::EndMode::Hero:
+    case StageBase::EndMode::Clear: {
         UnkObject_800BB74C *save = UnkObject_800BB74C::Instance();
         if (static_cast<u32>(save->field_0x0.field_0x30.progress.field_0x6C) < 23) {
             m_stage.reset();
@@ -118,7 +118,7 @@ void Phase::Impl::UpdatePlaying() {
 }
 
 void Phase::Impl::UpdateStaffroll() {
-    if (m_stage->UnkSlot1() == 8) {
+    if (m_stage->Update() == StageBase::EndMode::Staffroll) {
         m_saveMessage = boost::shared_ptr<TMessageDisp>(new TMessageDisp("Save", true));
         Sonicteam::System::Singleton<
             SaveMessageManager, Sonicteam::System::CreateStatic<SaveMessageManager> >::Instance()
@@ -148,7 +148,7 @@ void Phase::Impl::UpdateSave() {
 }
 
 void Phase::Impl::RequestExit() {
-    m_stage->UnkSlot2();
+    m_stage->RequestExit();
 }
 
 Phase::Phase() : m_impl(new Impl()) {}
