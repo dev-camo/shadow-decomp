@@ -244,7 +244,7 @@ void Fan::ResetFromOwner(SetAdapter *owner) {
     }
 }
 
-void Fan::fn_800CBC1C(float) {
+void Fan::UpdateDebug(float) {
     if (m_charCollision.get() != 0) {
         m_charCollision->DrawDebug();
     }

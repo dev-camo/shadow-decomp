@@ -20,7 +20,7 @@ class ElecCristalWallSwitch : public Gadget {
     ElecCristalWallSwitch(Task *parent, SetAdapter *owner);
     virtual ~ElecCristalWallSwitch();
     virtual void UpdateBody(float dt);
-    virtual void fn_800CBC1C(float);
+    virtual void UpdateDebug(float);
     virtual void ResetFromOwner(SetAdapter *owner);
 
     /* Descriptor hooks (names inferred): Initialize and Finalize are empty; Create spawns the
@@ -68,7 +68,7 @@ void ElecCristalWallSwitch::ResetFromOwner(SetAdapter *owner) {
     CopyFromOwner(owner);
 }
 
-void ElecCristalWallSwitch::fn_800CBC1C(float) {
+void ElecCristalWallSwitch::UpdateDebug(float) {
     DrawDebugRange();
 }
 

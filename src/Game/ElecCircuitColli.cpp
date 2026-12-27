@@ -80,11 +80,11 @@ void ElecCircuitColli::ResetFromOwner(SetAdapter *owner) {
     CopyFromOwner(owner);
 }
 
-void ElecCircuitColli::fn_800CBC1C(float) {
-    fn_8033BC78();
+void ElecCircuitColli::UpdateDebug(float) {
+    DrawDebug();
 }
 
-void ElecCircuitColli::fn_8033BC78() {
+void ElecCircuitColli::DrawDebug() {
     if (m_charCollision.get() != 0) {
         m_charCollision->DrawDebug();
     }

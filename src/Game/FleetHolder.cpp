@@ -890,8 +890,7 @@ const char *GetParamName(GadgetParamCursor *cursor) {
     return cursor->m_params[cursor->m_index].name;
 }
 
-/* The base gadget's per-frame hook does nothing. */
-void Gadget::fn_800CBC1C(float dt) {}
+void Gadget::UpdateDebug(float dt) {}
 
 static GadgetParamInfo s_paramInfo[] = {
     {PARAM_UINT32, "0:BATTLE 1:MOTHER", 0, 0, 1, 0.0f, 0.0f, 0.0f, GetParamName, 0},

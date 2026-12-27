@@ -93,7 +93,7 @@ void SetHintCollision::UpdateBody(float dt) {
     }
 }
 
-void SetHintCollision::fn_800CBC1C(float) {
+void SetHintCollision::UpdateDebug(float) {
     if (m_charCollision.get() != 0) {
         m_charCollision->DrawDebug();
     }

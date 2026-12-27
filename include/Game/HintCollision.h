@@ -57,7 +57,7 @@ class SetHintCollision : public Gadget {
     virtual ~SetHintCollision();
     virtual void UpdateBody(float dt);
     /* Calls m_charCollision's DrawDebug when m_charCollision is not null. */
-    virtual void fn_800CBC1C(float);
+    virtual void UpdateDebug(float);
     /* Copies the owner's settings (CopyFromOwner) and moves the existing Target to the character
      * info's position; then creates the probe again when "form" changed and the Target when "flag"
      * changed (a Target created here is not moved again on this path); then passes "X", -2, "Y" and

@@ -37,7 +37,7 @@ class HintController : public Gadget {
     virtual ~HintController();
     virtual void UpdateBody(float dt);
     /* Empty. */
-    virtual void fn_800CBC1C(float dt);
+    virtual void UpdateDebug(float dt);
     /* Empty. */
     virtual void ResetFromOwner(SetAdapter *owner);
 

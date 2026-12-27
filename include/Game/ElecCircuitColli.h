@@ -14,7 +14,7 @@ class ElecCircuitColli : public Gadget {
     ElecCircuitColli(Task *parent, SetAdapter *owner);
     virtual ~ElecCircuitColli();
     virtual void UpdateBody(float dt);
-    virtual void fn_800CBC1C(float);
+    virtual void UpdateDebug(float);
     virtual void ResetFromOwner(SetAdapter *owner);
 
     /* Descriptor hooks (names inferred): both do nothing. */
@@ -25,8 +25,8 @@ class ElecCircuitColli : public Gadget {
 
     /* Copies the owner's position and rotation into the gadget (name inferred). */
     void CopyFromOwner(SetAdapter *owner);
-    /* Calls m_charCollision's DrawDebug when m_charCollision is not null. */
-    void fn_8033BC78();
+    /* Calls m_charCollision's DrawDebug when m_charCollision is not null (name inferred). */
+    void DrawDebug();
     /* The collision callback of m_charCollision: passes each character in the hits to OnHitChar
      * (name inferred). */
     void OnCollision(ColliDetectArgs &args);

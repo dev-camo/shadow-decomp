@@ -130,7 +130,7 @@ void ElecBomb::ResetFromOwner(SetAdapter *owner) {
     }
 }
 
-void ElecBomb::fn_800CBC1C(float) {
+void ElecBomb::UpdateDebug(float) {
     if (m_model != 0) {
         DrawDebugSphere(m_charInfo->m_position, g_defaultDebugColor, 150.0f);
     }

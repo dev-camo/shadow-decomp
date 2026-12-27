@@ -34,7 +34,7 @@ using Effect::System::EffectElement;
 using SonicteamUSA::System::CharaColli::CharaColliBase;
 using SonicteamUSA::System::Collision::CollisionResultList;
 
-/* The colour that fn_800CBC1C hands to the probe. */
+/* The colour that UpdateDebug hands to the probe. */
 static ColorARGB s_debugColor(0xE0, 0xC0, 0xFF, 0xFF);
 
 const char *LightColli::s_name = "LightColli";
@@ -129,7 +129,7 @@ void LightColli::ResetFromOwner(SetAdapter *owner) {
     }
 }
 
-void LightColli::fn_800CBC1C(float) {
+void LightColli::UpdateDebug(float) {
     if (m_charCollision.get() != 0) {
         m_charCollision->m_probe->UnkSlot18(s_debugColor);
         m_charCollision->DrawDebug();

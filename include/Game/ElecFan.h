@@ -27,7 +27,7 @@ class ElecFan : public Gadget {
     virtual ~ElecFan();
     virtual void UpdateBody(float dt);
     /* Draws the range of the fan as a debug cylinder (behaviour inferred). */
-    virtual void fn_800CBC1C(float);
+    virtual void UpdateDebug(float);
     virtual void ResetFromOwner(SetAdapter *owner);
 
     /* Allocates the gadget under task root 11 (name inferred). */

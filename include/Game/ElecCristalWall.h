@@ -39,7 +39,7 @@ class ElecCristalWall : public Gadget {
     /* Puts m_position back at the owner's position and clears m_rotation, draws the appear
      * direction (30 units long) from the character info's position as a debug line and calls the
      * model's DrawDebug (behaviour inferred). */
-    virtual void fn_800CBC1C(float);
+    virtual void UpdateDebug(float);
     virtual void ResetFromOwner(SetAdapter *owner);
 
     /* Requests WALL.BIN (name inferred). */

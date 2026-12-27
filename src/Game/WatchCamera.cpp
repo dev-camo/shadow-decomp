@@ -193,7 +193,7 @@ void SetWatchCamera::UpdateBody(float dt) {
     }
 }
 
-void SetWatchCamera::fn_800CBC1C(float dt) {
+void SetWatchCamera::UpdateDebug(float dt) {
     if (m_charCollision.get() != 0) {
         m_charCollision->DrawDebug();
     }

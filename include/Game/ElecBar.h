@@ -85,7 +85,7 @@ class ElecBar : public Gadget {
     ElecBar(Task *parent, SetAdapter *owner);
     virtual ~ElecBar();
     virtual void UpdateBody(float dt);
-    virtual void fn_800CBC1C(float dt);
+    virtual void UpdateDebug(float dt);
     virtual void ResetFromOwner(SetAdapter *owner);
 
     /* Creates the gadget under task root 11 (name inferred). */
