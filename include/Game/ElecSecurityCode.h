@@ -32,9 +32,8 @@ class ElecSecurityCode {
      * then deletes it). */
     bool fn_80156C78(float dt);
 
-    /* The attack object's callback that SetDamageCallback installs (name inferred, as
-     * GiantLantern's): while the code chases, it answers the attack with 3 and moves to state 2;
-     * otherwise it answers 5. */
+    /* The damage callback (name inferred, as GiantLantern's): while the code chases, an attack gets
+     * ATTACK_RESULT_DESTROYED and moves it to state 2; otherwise the attack is blocked. */
     void OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* The first callback passed to SetAttack: stores the character info's velocity, normalised, in
      * param's m_direction and its length in m_speed; for a zero length, (0, 1, 0) and 1. */

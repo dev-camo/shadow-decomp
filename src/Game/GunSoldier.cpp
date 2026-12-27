@@ -668,11 +668,10 @@ int GunSoldierBase::fn_8018D694() {
     return result;
 }
 
-/* Hit handling while the shield is held, skipped while defeated: an attack with flag 0x40 from
- * within a quarter turn of the enemy's facing is blocked (result 5) before the shield takes any
- * damage; other attacks without flag 0x4 damage the shield, which detaches when its hit points
- * reach zero (fn_801A74E8 then reports it detached). Then records whether to use the front
- * damage motion (field_0x357). */
+/* Hit handling while the shield is held, skipped while defeated: a bullet from within a quarter
+ * turn of the enemy's facing is blocked before the shield takes any damage; every other attack but
+ * a dash damages the shield, which detaches when its hit points reach zero (fn_801A74E8 then
+ * reports it detached). Then records whether to use the front damage motion (field_0x357). */
 void GunSoldierBase::fn_801A8020(AttackCallbackParam *param) {
     if (field_0x274 == 5) {
         return;
@@ -680,17 +679,17 @@ void GunSoldierBase::fn_801A8020(AttackCallbackParam *param) {
     m_recovered = false;
     boost::shared_ptr<CharaColliAttack> attack(param->m_attacker);
     if (!m_shield.expired() && attack) {
-        if (attack->m_kindFlags & 0x40) {
+        if (attack->m_kindFlags & ATTACK_KIND_BULLET) {
             if (std::fabs(fn_8019B184(m_enemy, &param->m_direction)) < 0.5f * g_pi) {
-                param->m_result = 5;
+                param->m_result = ATTACK_RESULT_BLOCKED;
                 fn_8017B83C()->Set(5);
                 fn_8019AA40(this, 0x6074, true);
                 return;
             }
         }
-        if (!(attack->m_kindFlags & 0x4)) {
+        if (!(attack->m_kindFlags & ATTACK_KIND_DASH)) {
             m_shield.lock()->fn_801A7508(param);
-            param->m_result = 1;
+            param->m_result = ATTACK_RESULT_DAMAGED;
             if (m_shield.lock()->fn_801A74E8()) {
                 fn_8019AA40(this, 0x6075, true);
                 m_knockbackPending = true;

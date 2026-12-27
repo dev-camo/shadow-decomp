@@ -128,8 +128,8 @@ void BreakObj::UpdateModelMatrix() {
 void BreakObj::OnAttack(AttackCallbackParam &param) {
     if (m_state == STATE_WAITING) {
         if (boost::shared_ptr<CharaColliAttack> attack = param.m_attacker.lock()) {
-            if ((attack->m_kindFlags & 2) != 0) {
-                param.m_result = 5;
+            if ((attack->m_kindFlags & ATTACK_KIND_JUMP) != 0) {
+                param.m_result = ATTACK_RESULT_BLOCKED;
                 return;
             }
 
@@ -144,13 +144,13 @@ void BreakObj::OnAttack(AttackCallbackParam &param) {
                 }
             }
 
-            param.m_result = 3;
+            param.m_result = ATTACK_RESULT_DESTROYED;
             m_state = STATE_HIT;
             return;
         }
     }
 
-    param.m_result = 5;
+    param.m_result = ATTACK_RESULT_BLOCKED;
 }
 
 void BreakObj::StartBreakEffect() {

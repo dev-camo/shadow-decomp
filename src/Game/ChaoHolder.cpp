@@ -118,10 +118,10 @@ class Chao {
     /* Shows a motion of the model, blending from the one shown before when blend is set (name
      * inferred). */
     void SetMotion(const ChaoMotion *motion, bool blend);
-    /* The attack object's callback (behaviour inferred). An attack of a player or NPC on a Chao
-     * that is not in state 2 or 3 is answered with 1 (the parameter's word at 0x54) and switches
-     * the Chao to state 2 and its motion; the first such attack also passes the attacker to
-     * AddScore with SCORE_PARK_CHAO and plays a sound. Every other attack is answered with 8. */
+    /* The damage callback (behaviour inferred). An attack of a player or NPC on a Chao that is not
+     * in state 2 or 3 gets ATTACK_RESULT_DAMAGED and switches the Chao to state 2 and its motion;
+     * the first such attack also passes the attacker to AddScore with SCORE_PARK_CHAO and plays a
+     * sound. Every other attack is ignored (ATTACK_RESULT_IGNORED). */
     void OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
 
     /* 0x00 */ ChaoHolder *m_holder;
@@ -461,7 +461,7 @@ void Chao::SetMotion(const ChaoMotion *motion, bool blend) {
 
 void Chao::OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param) {
     if (IsAttackedByPlayerOrNpc(param) && m_state != 3 && m_state != 2) {
-        param.m_result = 1;
+        param.m_result = ATTACK_RESULT_DAMAGED;
         m_state = 2;
         SetMotion(&m_entry->motions[2], false);
 
@@ -478,7 +478,7 @@ void Chao::OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param
             m_data->m_flags.Set(1);
         }
     } else {
-        param.m_result = 8;
+        param.m_result = ATTACK_RESULT_IGNORED;
     }
 }
 

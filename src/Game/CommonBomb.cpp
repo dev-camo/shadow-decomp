@@ -71,11 +71,11 @@ class Bomb : public Task {
     /* Releases the probe when m_probe is not null (through ReleaseProbe), creates a probe sphere at
      * the zero vector with a radius of 0 for owner (CreateSphere with 0x100000,
      * CULLING_GROUP_EXPLOSION and 0; its center is the zero vector too) and stores it in m_probe,
-     * asks CreateAttack for its attack object and keeps it in m_attack. When that locks, passes 4,
-     * damage, 0x200 and the callbacks fn_801DD1FC and fn_801DD158 to its SetAttack. Then, in either
-     * case, moves the probe to *position and calls UpdateProbeSize. The probe pointer is not tested
-     * for null before that move (USA (GUPE8P) 0x801DD93C): this relies on CreateSphere returning a
-     * probe. */
+     * asks CreateAttack for its attack object and keeps it in m_attack. When that locks, makes it
+     * an explosion with the strength 4, damage and the callbacks fn_801DD1FC and fn_801DD158
+     * (SetAttack). Then, in either case, moves the probe to *position and calls UpdateProbeSize.
+     * The probe pointer is not tested for null before that move (USA (GUPE8P) 0x801DD93C): this
+     * relies on CreateSphere returning a probe. */
     void CreateProbe(const Vector3 *position, boost::weak_ptr<CharInfo> owner, float damage);
     /* Resets m_probe when it is not null. */
     void ReleaseProbe();
@@ -89,8 +89,9 @@ class Bomb : public Task {
      * category is CATEGORY_GADGET, when bit 1 is set and it is CATEGORY_ENEMY, or when bit 0 is set
      * and it is CATEGORY_PLAYER or CATEGORY_VEHICLE; otherwise it sets m_isCancelled. */
     void fn_801DD1FC(AttackCallbackParam &param);
-    /* The attack object's second callback (see CreateProbe): when param.m_result is 1 and m_attack
-     * locks, passes param.m_defender to the attack object's AddHit. */
+    /* The attack object's second callback (see CreateProbe): when the result is
+     * ATTACK_RESULT_DAMAGED and m_attack locks, passes param.m_defender to the attack object's
+     * AddHit. */
     void fn_801DD158(AttackCallbackParam &param);
 
     /* 0x28 */ boost::shared_ptr<CharaColliBase> m_probe;
@@ -149,7 +150,7 @@ void Bomb::CreateProbe(const Vector3 *position, boost::weak_ptr<CharInfo> owner,
     boost::shared_ptr<CharaColliAttack> attack(m_attack.lock());
 
     if (attack.get() != 0) {
-        attack->SetAttack(4, damage, 0x200,
+        attack->SetAttack(4, damage, ATTACK_KIND_EXPLOSION,
                           AttackCallback(boost::bind(&Bomb::fn_801DD1FC, this, _1)),
                           AttackCallback(boost::bind(&Bomb::fn_801DD158, this, _1)));
     }
@@ -205,7 +206,7 @@ void Bomb::fn_801DD158(AttackCallbackParam &param) {
     boost::shared_ptr<CharaColliAttack> attack;
 
     switch (param.m_result) {
-    case 1:
+    case ATTACK_RESULT_DAMAGED:
         attack = m_attack.lock();
         if (attack.get() != 0) {
             attack->AddHit(param.m_defender);

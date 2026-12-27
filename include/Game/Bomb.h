@@ -44,11 +44,11 @@ class BombBlast : public Task {
      *   from AudioManager::Play (which plays nothing when its sound setup returns null) and enters
      *   STATE_WAITING.
      * - STATE_WAITING: adds dt to the timer; once it is >= 0.13 (a NaN timer never is), enters
-     *   STATE_GROWING with the timer at 0 and, when m_charCollision is not null, asks CreateAttack
-     *   for the probe's attack object (empty unless the probe passes its dynamic cast) and, when
-     *   that locks, stores 1 in its byte at 0x54, 3 in its word at 0x38, 4 in its float at 0x34 and
-     *   0x200 in its word at 0x40 and installs OnAttack as its first callback; then, still only
-     *   when m_charCollision is not null, passes the radius to the probe's SetSize.
+     *   STATE_GROWING with the timer at 0 and, when m_charCollision is not null, creates the
+     *   probe's attack object (CreateAttack) and, when that locks, enables its attack, an explosion
+     *   with the strength 3 and the damage 4, and installs OnAttack as the callback before a hit;
+     *   then, still only when m_charCollision is not null, passes the radius to the probe's
+     *   SetSize.
      * - STATE_GROWING: adds dt to the timer and, once it is >= 0.87, sets it to 0.87 and enters
      *   STATE_FINISHED; sets the radius to (50 - 5) / 0.87 * timer + 5, limited to 50 once it is >=
      *   50, and passes it to the probe's SetSize when m_charCollision is not null.
@@ -85,8 +85,7 @@ CHECK_SIZEOF(BombBlast, 0x48);
  * - In STATE_HELD a ThrowCommand (0x13) or CastCommand (0x12) starts STATE_FLYING: UpdateMotion
  *   moves it under an acceleration and passes its movement to fn_801BFC28, whose true result enters
  *   STATE_BURST.
- * - In STATE_WAITING an attack whose attack object still locks and has bit 1 of its flags at 0x40
- *   clear enters STATE_BURST (see OnAttack).
+ * - In STATE_WAITING an attack that is not a jump enters STATE_BURST (see OnAttack).
  * - Each update in STATE_BURST asks fn_800ED9E8 for a BombBlast at its position (constructed only
  *   when its allocation succeeds), passes the breaker to AddScore with SCORE_BOMB when the
  *   breaker's weak pointer locks, and sets FLAG_DONE.
@@ -146,11 +145,11 @@ class Bomb : public GadgetPickup::PickupBase {
      * target (fn_801E4160 with 0x880 and 30), calls its SetName with "Bomb", sets its category to
      * CATEGORY_GADGET and installs OnSetGrabPosition as its grab position handler; loads the model
      * from BOMB.BIN and calls its CreateModel(0, 0) and its EnableCollisionSetting with "col" and
-     * m_charInfo; when the attack object of the model's entry 0 locks, clears its byte at 0x54,
-     * sets its byte at 0x55 and installs OnAttack as its second callback. Then enters STATE_START,
-     * clears m_comId and calls SetTransform with m_charInfo's position and rotation. The attack
-     * object is used only when its weak pointer locks; none of the other pointers is tested for
-     * null. */
+     * m_charInfo; when the attack object of the model's entry 0 locks, switches its attack off
+     * (m_attackEnabled), opens it to attacks (m_damageEnabled) and installs OnAttack as its damage
+     * callback. Then enters STATE_START, clears m_comId and calls SetTransform with m_charInfo's
+     * position and rotation. The attack object is used only when its weak pointer locks; none of
+     * the other pointers is tested for null. */
     virtual void Initialize(SetAdapter *owner);
     /* Runs UpdateMotion first while FLAG_MOVING is set (its sweep test can enter STATE_BURST, which
      * the state switch below then handles in the same update), then advances the model when the
@@ -200,10 +199,9 @@ class Bomb : public GadgetPickup::PickupBase {
      * STATE_BURST. Then stores m_charInfo's position in m_previousPosition and resets its
      * acceleration with Vector3::Clear. */
     void UpdateMotion(float dt);
-    /* The model's attack callback. In STATE_WAITING, when the attack object (param.m_attacker)
-     * locks: if bit 1 of its flags at 0x40 is set, stores 5 in param.m_result; otherwise keeps its
-     * owner as the breaker, enters STATE_BURST and stores 3 in param.m_result. In any other state,
-     * or when the attack object does not lock, stores 5 in param.m_result. */
+    /* The damage callback of the model. In STATE_WAITING, an attack that is not a jump and whose
+     * attack object still exists makes its owner the breaker, enters STATE_BURST and gets
+     * ATTACK_RESULT_DESTROYED. Every other attack is blocked. */
     void OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* Moves m_charInfo to the grab matrix's translation, copies its position and rotation to the
      * bomb's own character info (PickupBase::SetTransform) and places the model (without testing

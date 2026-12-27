@@ -15,16 +15,15 @@
 namespace ShootingGame {
 
 /* ShootingGame::Score (class name from RTTI; the gadget's descriptor is "SHOOTING_PANEL"): a panel
- * that takes part in the game of the shooting game table entry that its "Id" parameter names
- * (see ShootingGameManagerTask.h). It shows model 0 until the entry is in state 1. An attack in its
+ * that takes part in the game of the shooting game table entry that its "Id" parameter names (see
+ * ShootingGameManagerTask.h). It shows model 0 until the entry is in state 1. An attack in its
  * state 1 records the attacker and, unless the entry is already in state 1, puts the entry into
  * state 1. Once the entry is in state 1 the panel plays the "hit" motion with model 1 and then the
- * "act" motion with model 2, whose 16 score parts show the entry's count in colour. After the
- * "act" motion, or once the entry reaches state 2 (an attack whose attack object has bit 0x10 set
- * in its word at 0x40 does this), the panel waits (two seconds from the motion states) and, if its
- * attack put the entry into state 1, passes the attacker to the table's Finish before it finishes
- * (behaviour inferred). Method names marked "(name inferred)" are not original; all member names
- * are inferred. */
+ * "act" motion with model 2, whose 16 score parts show the entry's count in colour. After the "act"
+ * motion, or once the entry reaches state 2 (a Chaos Blast does this), the panel waits (two seconds
+ * from the motion states) and, if its attack put the entry into state 1, passes the attacker to the
+ * table's Finish before it finishes (behaviour inferred). Method names marked "(name inferred)" are
+ * not original; all member names are inferred. */
 class Score : public Gadget {
   public:
     Score(Task *parent, SetAdapter *owner);

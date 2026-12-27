@@ -81,14 +81,12 @@ class BAGunShip : public Gadget {
      * turned about the y axis by its rotation; when the m_object pointer is non-null, moves
      * m_object to that position (name inferred). */
     void UpdateModelMatrix();
-    /* The callback of the attack object of the model's part with id 0 (name inferred). It sets the
-     * result (param.m_result) to 5 and returns there when m_hitTimer > 0, when the state is neither
-     * 3 nor 4, when the attack object cannot be locked or when its word at 0x40 has none of the
-     * bits 0x3D0. Otherwise it subtracts param.m_damage from the health and sets m_hitTimer to 0.5.
-     * When the health is then > 0 the result is 1 and sound 0x7931 is passed to AudioManager::Play;
-     * otherwise (also for a NaN) it is 3, the state becomes 6, the attack object's owner, if it can
-     * be locked, is passed to AddScore with SCORE_DOOM_BA_GUN_SHIP, and sound 0x7932 is passed to
-     * AudioManager::Play. */
+    /* The damage callback of the model's part with id 0 (name inferred). In states 3 and 4, while
+     * m_hitTimer is not above 0, a Chaos Blast, a bullet, a stick, a laser or an explosion takes
+     * its damage from the health and sets m_hitTimer to 0.5. With health left the result is
+     * ATTACK_RESULT_DAMAGED and sound 0x7931 is played. Otherwise (also for a NaN) it is
+     * ATTACK_RESULT_DESTROYED: the state becomes 6, the attacker, when there is one, gets
+     * SCORE_DOOM_BA_GUN_SHIP, and sound 0x7932 is played. Every other attack is blocked. */
     void OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* The collision callback of m_charCollision (name inferred): in state 2, the touch of a player
      * sets m_timer to 1 and the state to 1 and starts the opening motion. */

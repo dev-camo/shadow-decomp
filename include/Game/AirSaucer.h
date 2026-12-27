@@ -89,7 +89,8 @@ class AirSaucer : public TVehicleBase {
      * (name inferred). */
     static TVehicleBase *Create(int kind);
 
-    /* The mounted probe reports 3 if health is zero or less after the hit, otherwise 1. */
+    /* The damage callback of the mounted probe: the result is ATTACK_RESULT_DESTROYED when the
+     * health is zero or less after the hit, otherwise ATTACK_RESULT_DAMAGED. */
     void OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* Ignore surfaces tilted more than about five degrees from vertical and nearly
      * vertical flight. Scale damage by speed and the approach to the surface. */

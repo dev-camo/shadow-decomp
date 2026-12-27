@@ -236,7 +236,7 @@ void ItemBox::OnCollision(ColliDetectArgs &args) {
 }
 
 void ItemBox::OnAttack(AttackCallbackParam &param) {
-    param.m_result = 5;
+    param.m_result = ATTACK_RESULT_BLOCKED;
 
     if (m_flags.Test(0) && (m_state == 1 || m_state == 2)) {
         boost::weak_ptr<CharaColliAttack> attackRef(param.m_attacker);
@@ -250,7 +250,7 @@ void ItemBox::OnAttack(AttackCallbackParam &param) {
                     context.item = m_icon.m_item;
                     GiveItem(attacker, &context);
                     m_state = 3;
-                    param.m_result = 3;
+                    param.m_result = ATTACK_RESULT_DESTROYED;
                 }
             }
         }

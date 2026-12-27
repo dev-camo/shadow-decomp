@@ -40,7 +40,7 @@ fn_801C08F0(boost::weak_ptr<CharInfo> owner, AttackCallback callback0, AttackCal
         boost::shared_ptr<CharaColliAttack>(new CharaColliAttack());
 
     if (attack.get() != 0) {
-        attack->SetAttack(3, 0.0f, 0x21, callback0, callback1);
+        attack->SetAttack(3, 0.0f, ATTACK_KIND_BODY | ATTACK_KIND_VEHICLE, callback0, callback1);
         attack->m_owner = owner;
     }
 

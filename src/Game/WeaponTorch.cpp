@@ -272,7 +272,8 @@ void Torch::SetupCollision() {
 
     boost::shared_ptr<CharaColliAttack> attack(attackRef.lock());
     if (attack.get() != 0) {
-        attack->SetAttack(5, 0.0f, 0x400, AttackCallback(boost::bind(&Torch::OnAttack, this, _1)),
+        attack->SetAttack(5, 0.0f, ATTACK_KIND_FIRE,
+                          AttackCallback(boost::bind(&Torch::OnAttack, this, _1)),
                           AttackCallback(boost::bind(&Torch::OnAttackEnd, this, _1)));
         attack->m_owner = GetOwner();
     }

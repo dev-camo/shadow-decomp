@@ -156,10 +156,10 @@ void BlackDoomCtrlUnit_AttackCallback::OnHitBefore(AttackCallbackParam &param) {
 
 void BlackDoomCtrlUnit_AttackCallback::OnDamage(AttackCallbackParam &param) {
     if (m_blackDoomParam->field_0x19) {
-        param.m_result = 5;
+        param.m_result = ATTACK_RESULT_BLOCKED;
         return;
     }
-    param.m_result = 1;
+    param.m_result = ATTACK_RESULT_DAMAGED;
 
     m_blackDoomParam->AddCtrlUnit(new BossCtrlUnit_DamageEff(m_blackDoomParam));
     Vector3 effectVector(g_zeroVector);
@@ -187,7 +187,7 @@ void BlackDoomCtrlUnit_AttackCallback::OnDamage(AttackCallbackParam &param) {
         m_blackDoomParam->field_0x14 = 0xA;
         return;
     }
-    if (attack->m_kindFlags & 8) {
+    if (attack->m_kindFlags & ATTACK_KIND_HOMING_ATTACK) {
         m_blackDoomParam->field_0x14 = 4;
         return;
     }
@@ -499,7 +499,7 @@ bool BlackDoomCtrlUnit_Disk::Update(float arg) {
             if (attack) {
                 attack->m_damage = 1.0f;
                 attack->m_strength = 4;
-                attack->m_kindFlags = 0x40;
+                attack->m_kindFlags = ATTACK_KIND_BULLET;
                 attack->m_attackEnabled = true;
                 attack->m_hitBeforeCallback = GetHitBeforeCallback();
             }
@@ -562,7 +562,7 @@ BlackDoomCtrlUnit_Meteor::BlackDoomCtrlUnit_Meteor(BlackDoomVarParam *param,
         if (attack) {
             attack->m_damage = 1.0f;
             attack->m_strength = 4;
-            attack->m_kindFlags = 0x40;
+            attack->m_kindFlags = ATTACK_KIND_BULLET;
             attack->m_attackEnabled = true;
             attack->m_hitBeforeCallback = GetHitBeforeCallback();
             attack->m_defense = 4;
@@ -644,7 +644,7 @@ void BlackDoomCtrlUnit_Meteor::OnHitBefore(AttackCallbackParam &param) {
 }
 
 void BlackDoomCtrlUnit_Meteor::OnDamage(AttackCallbackParam &param) {
-    param.m_result = 1;
+    param.m_result = ATTACK_RESULT_DAMAGED;
     m_hit = 1;
 }
 
@@ -754,7 +754,7 @@ bool BlackDoomCtrlUnit_Boomerang::Update(float arg) {
             if (attack) {
                 attack->m_damage = 1.0f;
                 attack->m_strength = 4;
-                attack->m_kindFlags = 0x40;
+                attack->m_kindFlags = ATTACK_KIND_BULLET;
                 attack->m_attackEnabled = true;
                 attack->m_hitBeforeCallback = GetHitBeforeCallback();
             }

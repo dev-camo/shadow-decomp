@@ -287,13 +287,13 @@ void CityBombSmall::OnCommand(CharCommand &command) {
 }
 
 void CityBombSmall::OnAttack(AttackCallbackParam &param) {
-    param.m_result = 5;
+    param.m_result = ATTACK_RESULT_BLOCKED;
     if (m_state == STATE_WAITING) {
-        param.m_result = 1;
+        param.m_result = ATTACK_RESULT_DAMAGED;
         m_health -= param.m_damage;
         param.field_0x40 = param.m_normal;
         if (m_health < 0.0f || IsNearZero(m_health)) {
-            param.m_result = 3;
+            param.m_result = ATTACK_RESULT_DESTROYED;
             if (!m_stateFlags.Test(FLAG_TRIGGERED)) {
                 boost::shared_ptr<CharInfo> attacker = GetAttacker(param);
                 if (attacker.get() != 0) {

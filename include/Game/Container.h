@@ -35,26 +35,24 @@ struct ContainerParams {
 CHECK_SIZEOF(ContainerParams, 0xC);
 
 /* Container::ContainerNormal (class name from RTTI, with GadgetPickup::PickupBase, GadgetCharInfo
- * and CharInfo as its bases): the CONTAINER gadget's container, an object that the player picks
- * up, throws or casts, or breaks with an attack. It keeps a PickupCharInfo of its own (m_charInfo,
- * also named "ContainerNormal") with a target, the model of the resource 0xCA and a
- * ContainerBehavior. Behaviour inferred from the code:
+ * and CharInfo as its bases): the CONTAINER gadget's container, an object that the player picks up,
+ * throws or casts, or breaks with an attack. It keeps a PickupCharInfo of its own (m_charInfo, also
+ * named "ContainerNormal") with a target, the model of the resource 0xCA and a ContainerBehavior.
+ * Behaviour inferred from the code:
  * - The update after Initialize or ResetFromOwner (STATE_START) creates m_behavior, or resets it
- *   when it exists, and enters STATE_WAITING, where each update passes the position, lowered by
- *   10, through m_behavior's SetTransform, Update and GetPosition when m_behavior is not null.
+ *   when it exists, and enters STATE_WAITING, where each update passes the position, lowered by 10,
+ *   through m_behavior's SetTransform, Update and GetPosition when m_behavior is not null.
  * - In STATE_WAITING with FLAG_PICKED clear a PickupCommand (id 0x11) makes it picked up (see
  *   OnCommand); the next update sends the picker a ReadyCommand only when the picker's weak pointer
  *   locks, and enters STATE_HELD either way. In STATE_HELD each update and each call of the grab
  *   position handler place it at the grab matrix (UpdateHeldPosition).
  * - In STATE_HELD a ThrowCommand (0x13) passes the model and the parameters to fn_8027B338,
  *   releases the model and enters STATE_THROWN; a CastCommand (0x12) starts STATE_FLYING, where
- *   UpdateMotion moves it and its sweep test, when fn_801BFC28 reports true, enters
- *   STATE_BROKEN.
- * - In STATE_WAITING an attack whose attack object still locks and has bit 1 of its flags at 0x40
- *   clear enters STATE_BROKEN (see OnAttack); the update in STATE_BROKEN calls SpawnDebris
- *   (fn_8033E644, which uses the model's entries only when the model is not null) and
- *   SpawnContents (fn_8033E828, which creates nothing for select 0 and lowers the position by 10
- *   for select 4), then sets FLAG_DONE (see Update).
+ *   UpdateMotion moves it and its sweep test, when fn_801BFC28 reports true, enters STATE_BROKEN.
+ * - In STATE_WAITING an attack that is not a jump enters STATE_BROKEN (see OnAttack); the update in
+ *   STATE_BROKEN calls SpawnDebris (fn_8033E644, which uses the model's entries only when the model
+ *   is not null) and SpawnContents (fn_8033E828, which creates nothing for select 0 and lowers the
+ *   position by 10 for select 4), then sets FLAG_DONE (see Update).
  * - In STATE_WAITING a VacuumCommand (0x14) hands the model to fn_80254384 and enters
  *   STATE_VACUUMED.
  * GadgetPickup::PickupBaseTask's update calls Update and then TestFlags with bit 1, which reports
@@ -168,8 +166,8 @@ class ContainerNormal : public GadgetPickup::PickupBase {
     void ReleaseModel();
     /* Loads the model from the resource 0xCA (CreateGadgetModelInfo) and calls its CreateModel with
      * index and 1 and its EnableCollisionSetting with "col" and m_charInfo; when the attack object
-     * of the model's entry 0 locks, clears its byte at 0x54, sets its byte at 0x55 and installs
-     * OnAttack as its second callback. */
+     * of the model's entry 0 locks, switches its attack off (m_attackEnabled), opens it to attacks
+     * (m_damageEnabled) and installs OnAttack as its damage callback. */
     void LoadModel(int index);
     /* Passes m_params.select, m_params.value and m_charInfo's position and rotation to
      * fn_8033E828. */
@@ -182,10 +180,9 @@ class ContainerNormal : public GadgetPickup::PickupBase {
      * STATE_BROKEN. Then stores m_charInfo's position in m_previousPosition and resets its
      * acceleration with Vector3::Clear. */
     void UpdateMotion(float dt);
-    /* The model's attack callback. In STATE_WAITING, when the attack object (param.m_attacker)
-     * locks: if bit 1 of its flags at 0x40 is set, stores 5 in param.m_result; otherwise keeps its
-     * owner as the breaker, enters STATE_BROKEN and stores 3 in param.m_result. In any other state,
-     * or when the attack object does not lock, stores 5 in param.m_result. */
+    /* The damage callback of the model. In STATE_WAITING, an attack that is not a jump and whose
+     * attack object still exists makes its owner the breaker, enters STATE_BROKEN and gets
+     * ATTACK_RESULT_DESTROYED. Every other attack is blocked. */
     void OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* Passes a copy of the model pointer, m_params.model and m_charInfo's position and rotation to
      * fn_8033E644. */

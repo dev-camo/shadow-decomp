@@ -189,13 +189,13 @@ void DefenseShield::ChangeState(int previousState, int state) {
 }
 
 void DefenseShield::OnAttack(AttackCallbackParam &param) {
-    param.m_result = 1;
+    param.m_result = ATTACK_RESULT_DAMAGED;
 
     if (m_state != 3) {
         m_setState->m_health -= param.m_damage;
 
         if (m_setState->m_health < 0.0f || IsNearZero(m_setState->m_health)) {
-            param.m_result = 3;
+            param.m_result = ATTACK_RESULT_DESTROYED;
 
             boost::shared_ptr<CharInfo> attacker = GetAttacker(param);
 

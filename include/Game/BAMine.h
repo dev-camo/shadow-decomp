@@ -92,11 +92,11 @@ class BAMine : public Gadget {
      * 1 - cos(m_angleSpeed * m_timer), the angle in degrees; with MOVE_STILL set the timer stays
      * 0, so this is the start position. */
     void UpdateMove(float dt);
-    /* The attack object's callback at 0x1C: reports 5, or, in state 1 when the attack object of
-     * the attack still exists (its weak pointer locks) and has one of the bits 0x3D1 set in its
-     * word at 0x40, reports 3 and enters state 3. */
+    /* The damage callback. In STATE_RUN, a body blow, a Chaos Blast, a bullet, a stick, a laser or
+     * an explosion gets ATTACK_RESULT_DESTROYED and makes the mine explode (STATE_EXPLODE). Every
+     * other attack is blocked. */
     void OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
-    /* The attack object's callback at 0x10: enters state 3 from state 1. */
+    /* The attack object's callback before a hit: enters STATE_EXPLODE from STATE_RUN. */
     void OnHit(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* The character info's command handler. Command 0x14, in state 1, calls the model's
      * DisableAllCollisionSettings, passes the command, the model, the character info's position and

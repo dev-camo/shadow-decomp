@@ -90,7 +90,7 @@ void CannonBomb::SetupCollision(const BulletBase &parent,
 
     boost::shared_ptr<CharaColliAttack> attack(m_attack.lock());
     if (attack.get() != 0) {
-        attack->SetAttack(5, attackPower, 0x200,
+        attack->SetAttack(5, attackPower, ATTACK_KIND_EXPLOSION,
                           AttackCallback(boost::bind(&CannonBomb::OnAttackCallback0, this, _1)),
                           AttackCallback(boost::bind(&CannonBomb::OnAttackCallback1, this, _1)));
         if (!prevAttack.expired()) {

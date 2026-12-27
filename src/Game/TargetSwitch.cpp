@@ -178,19 +178,19 @@ void TargetSwitch::UpdatePosition(float angle) {
 void TargetSwitch::OnAttack(AttackCallbackParam &param) {
     if (m_state != STATE_DESTROYED) {
         if (boost::shared_ptr<CharaColliAttack> attack = param.m_attacker.lock()) {
-            if (attack->m_kindFlags & 2) {
-                param.m_result = 5;
+            if (attack->m_kindFlags & ATTACK_KIND_JUMP) {
+                param.m_result = ATTACK_RESULT_BLOCKED;
                 return;
             }
         }
 
         m_hitpoints -= param.m_damage;
         if (m_hitpoints <= 0.0f) {
-            param.m_result = 3;
+            param.m_result = ATTACK_RESULT_DESTROYED;
             m_state = STATE_DESTROYED;
             AudioManager::Instance()->Play(0x100F, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
         } else {
-            param.m_result = 1;
+            param.m_result = ATTACK_RESULT_DAMAGED;
             AudioManager::Instance()->Play(0x100E, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
         }
 
@@ -199,7 +199,7 @@ void TargetSwitch::OnAttack(AttackCallbackParam &param) {
         }
         SetColor(m_hitpoints);
     } else {
-        param.m_result = 5;
+        param.m_result = ATTACK_RESULT_BLOCKED;
     }
 }
 

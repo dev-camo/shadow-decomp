@@ -157,16 +157,15 @@ void BreakRoad::UpdateModelMatrix() {
 }
 
 void BreakRoad::OnAttack(AttackCallbackParam &param) {
-    /* An attack whose m_kindFlags lack bit 0x10 gets result 5. Any other hit, also one whose attack
-     * object is gone, gets result 3 and starts the break. */
+    /* Only a Chaos Blast, or a hit whose attack object is gone, breaks the road. */
     if (boost::shared_ptr<CharaColliAttack> attack = param.m_attacker.lock()) {
-        if ((attack->m_kindFlags & 0x10) == 0) {
-            param.m_result = 5;
+        if ((attack->m_kindFlags & ATTACK_KIND_CHAOS_BLAST) == 0) {
+            param.m_result = ATTACK_RESULT_BLOCKED;
             return;
         }
     }
 
-    param.m_result = 3;
+    param.m_result = ATTACK_RESULT_DESTROYED;
     m_model->RequestMotion(m_modelType);
     m_state = 2;
 }

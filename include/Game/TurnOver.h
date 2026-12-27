@@ -123,8 +123,9 @@ class TurnOverTask : public Gadget {
      * (GadgetModelInfo::GetCollisionData) and its motion control
      * (GadgetModelInfo::GetMotionPlayWork) with CreateGeneralBone, only when the file is not null
      * and the motion control still locks; when the probe's attack object exists, gives it the two
-     * callbacks above with 3, 999.0f and 0xBC0 (SetAttack); then wraps the probe in m_charCollision
-     * (name inferred). */
+     * callbacks above with the strength 3, the damage 999 and the kinds of bullets, sticks, lasers,
+     * explosions and homing bullets (SetAttack); then wraps the probe in m_charCollision (name
+     * inferred). */
     void CreateProbe();
     /* Releases m_charCollision (name inferred). */
     void ReleaseProbe();

@@ -180,10 +180,10 @@ void HeavyDogCtrlUnit_AttackCallbackBody::OnHitBefore(AttackCallbackParam &param
 
 void HeavyDogCtrlUnit_AttackCallbackBody::OnDamage(AttackCallbackParam &param) {
     if (m_heavyDogParam->field_0x19) {
-        param.m_result = 5;
+        param.m_result = ATTACK_RESULT_BLOCKED;
         return;
     }
-    param.m_result = 1;
+    param.m_result = ATTACK_RESULT_DAMAGED;
 }
 
 void HeavyDogCtrlUnit_AttackCallbackCanopy::OnHitBefore(AttackCallbackParam &param) {
@@ -200,10 +200,10 @@ void HeavyDogCtrlUnit_AttackCallbackCanopy::OnHitBefore(AttackCallbackParam &par
  * or less of field_0x8 with this hit, or else 8 when the health is used up. */
 void HeavyDogCtrlUnit_AttackCallbackCanopy::OnDamage(AttackCallbackParam &param) {
     if (m_heavyDogParam->field_0x19) {
-        param.m_result = 5;
+        param.m_result = ATTACK_RESULT_BLOCKED;
         return;
     }
-    param.m_result = 1;
+    param.m_result = ATTACK_RESULT_DAMAGED;
     m_heavyDogParam->field_0x117 = 1;
     m_heavyDogParam->AddCtrlUnit(new BossCtrlUnit_DamageEff(m_heavyDogParam));
     StageStatus::Instance()->m_gauges.Add(
@@ -475,10 +475,10 @@ bool HeavyDogCtrlUnit_RocketLauncher::Update(float arg) {
  * field_0x8, its state becomes 7. */
 void HeavyDogCtrlUnit_RocketLauncher::OnDamage(AttackCallbackParam &param) {
     if (m_heavyDogParam->field_0x19) {
-        param.m_result = 5;
+        param.m_result = ATTACK_RESULT_BLOCKED;
         return;
     }
-    param.m_result = 1;
+    param.m_result = ATTACK_RESULT_DAMAGED;
     m_heavyDogParam->field_0x117 = 1;
     StageStatus::Instance()->m_gauges.Add(
         HeroDarkGauges::DARK, (float)m_heavyDogParam->m_params.field_0x2C * param.m_damage);
@@ -826,7 +826,7 @@ bool HeavyDogCtrlUnit_Barrier::Update(float arg) {
             if (attack) {
                 attack->m_damage = 1.0f;
                 attack->m_strength = 4;
-                attack->m_kindFlags = 0x40;
+                attack->m_kindFlags = ATTACK_KIND_BULLET;
                 attack->m_attackEnabled = true;
                 attack->m_hitBeforeCallback = GetHitBeforeCallback();
             }

@@ -391,7 +391,9 @@ void TurnOverTask::CreateProbe() {
 
             if (boost::shared_ptr<CharaColliAttack> attack = attackWeak.lock()) {
                 attack->SetAttack(
-                    3, 999.0f, 0xBC0,
+                    3, 999.0f,
+                    ATTACK_KIND_BULLET | ATTACK_KIND_STICK | ATTACK_KIND_LASER |
+                        ATTACK_KIND_EXPLOSION | ATTACK_KIND_HOMING_BULLET,
                     AttackCallback(boost::bind(&TurnOverTask::fn_80125F1C, this, _1)),
                     AttackCallback(boost::bind(&TurnOverTask::fn_80125F18, this, _1)));
             }

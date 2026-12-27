@@ -107,8 +107,8 @@ class EnemyStatFunc {
     virtual bool WasDead() {
         return false;
     } // 0x6C
-    // 0x70; the base (0x801A8020) locks m_attacker of its argument, stores 1 in m_result and reads
-    // m_damage (pointer rather than reference is inferred).
+    // 0x70; the base (0x801A8020) locks m_attacker of its argument, stores ATTACK_RESULT_DAMAGED in
+    // m_result and reads m_damage (pointer rather than reference is inferred).
     virtual void fn_801A8020(SonicteamUSA::System::CharaColli::AttackCallbackParam *) {}
     virtual DamageDirection GetDamageDirection() const { // 0x74
         return DAMAGE_FRONT;

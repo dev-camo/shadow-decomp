@@ -152,12 +152,11 @@ class FootingMovable : public Gadget {
      * back with bit 0x100 set; with m_enable clear it calls the model's ResetOpacity and stores the
      * kept words back. Both need a model. Every command is marked as received. */
     void OnCommand(CharCommand &command);
-    /* The attack callback of the model entry's attack object: while FLAG_DAMAGE_PAUSE is set, an
-     * attack whose attack object still exists and has a bit of 0x140 set in its word at 0x40
-     * enters STATE_DAMAGE_PAUSE for "pause damage" seconds (keeping the state in
-     * m_resumeState), clears FLAG_DAMAGE_PAUSE and gets the result 1. Any other attack gets 5.
-     * Only ResetFromOwner binds it (after a change of the "model" parameter); the constructor
-     * never does, so a gadget that is only constructed ignores attacks. */
+    /* The damage callback of the model entry: while FLAG_DAMAGE_PAUSE is set, a bullet or a laser
+     * enters STATE_DAMAGE_PAUSE for "pause damage" seconds (keeping the state in m_resumeState),
+     * clears FLAG_DAMAGE_PAUSE and gets ATTACK_RESULT_DAMAGED. Every other attack is blocked. Only
+     * ResetFromOwner binds it (after a change of the "model" parameter); the constructor never
+     * does, so a gadget that is only constructed ignores attacks. */
     void OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* While FLAG_SOUND is set: the first call (FLAG_SOUND_START) stops m_sound, keeps the position
      * and clears FLAG_SOUND_START. Later calls set the character info's velocity to the zero vector

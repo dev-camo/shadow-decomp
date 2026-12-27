@@ -56,13 +56,13 @@ class Cannon : public BulletBase {
     /* Attack callbacks installed on m_attack (names inferred, numbered by slot). Callback 0 writes
      * normalised velocity to param.m_direction, speed to param.m_speed, and when param.m_damage ==
      * 0.0f sets result->field_0x34 = 1 and param.m_isCancelled = true; callback 1 records the hit
-     * target, copies param.m_result to result->field_0x38, and sets result->field_0x34 for attack
-     * kinds 1, 3 and 5. */
+     * target, copies param.m_result to result->field_0x38, and sets result->field_0x34 for
+     * ATTACK_RESULT_DAMAGED, ATTACK_RESULT_DESTROYED and ATTACK_RESULT_BLOCKED. */
     void OnAttackCallback0(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     void OnAttackCallback1(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* Handles impact: for kinds 7 and 8 plays sound 0xE02E and spawns a HealingBlast via
-     * fn_80107060; for other kinds spawns a CannonBomb carrying m_attack when hit.field_0x38 is 1
-     * or 3 (name inferred). */
+     * fn_80107060; for other kinds spawns a CannonBomb carrying m_attack when hit.field_0x38 is
+     * ATTACK_RESULT_DAMAGED or ATTACK_RESULT_DESTROYED (name inferred). */
     void OnHit(const UnkResult_80051B58 &hit);
     /* Launches the cannon trail effect via fn_8005E32C when the kind has a non-negative effect id
      * and syncs its transform (name inferred). */

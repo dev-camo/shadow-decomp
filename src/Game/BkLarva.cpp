@@ -129,7 +129,7 @@ BkLarva::BkLarva(BkLarvaGenerator *generator, int index) : Task(generator), m_ge
         attack->m_damage = 1.0f;
         attack->m_strength = 1;
         attack->m_defense = 1;
-        attack->m_kindFlags = 1;
+        attack->m_kindFlags = ATTACK_KIND_BODY;
         attack->m_attackEnabled = true;
         attack->m_hitBeforeCallback = AttackCallback(boost::bind(&BkLarva::fn_8018A644, this, _1));
         attack->m_damageEnabled = true;
@@ -441,7 +441,7 @@ void BkLarva::fn_8018A644(SonicteamUSA::System::CharaColli::AttackCallbackParam 
  * faces the hit, plays one of two sounds and effect 0x6C, reports the kill as the vacuum command
  * does and moves to state 4. Parameter row 9 of the enemy tables is the larva's. */
 void BkLarva::fn_8018A41C(SonicteamUSA::System::CharaColli::AttackCallbackParam &param) {
-    param.m_result = 1;
+    param.m_result = ATTACK_RESULT_DAMAGED;
     Vector3 velocity(0.0f, 0.0f, 0.0f);
     if (m_generator->m_up.y > 0.8f) {
         velocity = param.m_direction;

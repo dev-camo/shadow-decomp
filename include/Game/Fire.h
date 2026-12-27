@@ -18,10 +18,10 @@ namespace Fire {
 /* Fire::Fire (class name from RTTI; the gadget's descriptor is "FIRE"): a fire without a model. It
  * starts effect 0xA6 at the owner's position and keeps a sphere probe of radius 10 there, with a
  * GadgetCharCollision and an attack object, and a Target. While it waits (state 1), command id
- * 0x14, a call of the attack object's first callback or an attack whose attack object has one of
- * the bits 0x95 in its word at 0x40 moves it to state 2: on the next update it starts effect 0x29C
- * at its position and finishes. The first update after construction or a reset moves it from state
- * 0 to waiting. Behaviour inferred; method names marked "(name inferred)" are not original. */
+ * 0x14, a call of the attack object's first callback or a body blow, a dash, a Chaos Blast or a
+ * stick moves it to state 2: on the next update it starts effect 0x29C at its position and
+ * finishes. The first update after construction or a reset moves it from state 0 to waiting.
+ * Behaviour inferred; method names marked "(name inferred)" are not original. */
 class Fire : public Gadget {
   public:
     Fire(Task *parent, SetAdapter *owner);
@@ -43,10 +43,9 @@ class Fire : public Gadget {
     /* The character info's command handler: command id 0x14 moves a waiting fire to state 2
      * (name inferred). */
     void OnCommand(CharCommand &command);
-    /* The attack object's second callback (name inferred). An attack whose attack object has one
-     * of the bits 0x95 in its word at 0x40 moves a waiting fire to state 2: it passes the attack
-     * object's owner, if any, to AddScore with SCORE_FIRE and reports 3. Any other attack, or any
-     * attack outside that state, is reported with 5. */
+    /* The damage callback (name inferred). A body blow, a dash, a Chaos Blast or a stick moves a
+     * waiting fire to state 2: the attacker, if any, gets SCORE_FIRE and the result is
+     * ATTACK_RESULT_DESTROYED. Every other attack is blocked. */
     void OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* The attack object's first callback (placeholder name): moves a waiting fire to state 2. */
     void fn_80104040(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);

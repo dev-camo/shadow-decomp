@@ -86,12 +86,11 @@ class CityBombSmall : public Gadget {
      * SetAdapter::DeactivateAndKeepState on its owner and sets Task flag 0x01. Every command is
      * marked as received. */
     void OnCommand(CharCommand &command);
-    /* The callback that the constructor passes to the attack object's SetDamageCallback. Stores 5
-     * in the parameter's m_result; in STATE_WAITING it stores 1 there instead, subtracts the
-     * parameter's m_damage from the health and copies its m_normal to its field_0x40. When the
-     * health is then below 0, or 0 as IsNearZero judges it, it stores 3 and, unless FLAG_TRIGGERED
-     * is already set, passes the attacker (GetAttacker), when there is one, to AddScore with
-     * SCORE_CITY_SMALL_BOMB_1, and sets the flag. */
+    /* The damage callback. In STATE_WAITING every attack takes its damage from the health
+     * (ATTACK_RESULT_DAMAGED), and the parameter's m_normal is copied to its field_0x40. When the
+     * health is then below 0, or 0 as IsNearZero judges it, the result is ATTACK_RESULT_DESTROYED
+     * and, unless FLAG_TRIGGERED is already set, the attacker (GetAttacker), when there is one,
+     * gets SCORE_CITY_SMALL_BOMB_1 and the flag is set. Outside that state attacks are blocked. */
     void OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
 
     static const char *s_name;

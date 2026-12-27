@@ -100,8 +100,8 @@ class GunLift : public TVehicleBase {
     static void Finalize();
     static void Initialize();
 
-    /* The attack callback of the turret's and the gun's attack objects (name inferred): sets the
-     * result (param.m_result) to 5, or, while bit 0 of field_0x70 is set, to 1; in that case it
+    /* The damage callback of the turret's and the gun's attack objects (name inferred): blocks the
+     * attack, or, while bit 0 of field_0x70 is set, gives it ATTACK_RESULT_DAMAGED; in that case it
      * also passes a new DamageCommand (null when the allocation fails) to the ReceiveCommand of the
      * character info at 0x80 when that still exists, and 501 to m_turretParticleCtrl's Play. */
     void OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);

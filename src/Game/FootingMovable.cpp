@@ -511,8 +511,8 @@ void FootingMovable::UpdateSound(float dt) {
 void FootingMovable::OnAttack(AttackCallbackParam &param) {
     if (m_flags.Test(FLAG_DAMAGE_PAUSE)) {
         if (boost::shared_ptr<CharaColliAttack> attack = param.m_attacker.lock()) {
-            if ((attack->m_kindFlags & 0x140) == 0) {
-                param.m_result = 5;
+            if ((attack->m_kindFlags & (ATTACK_KIND_BULLET | ATTACK_KIND_LASER)) == 0) {
+                param.m_result = ATTACK_RESULT_BLOCKED;
                 return;
             }
 
@@ -520,12 +520,12 @@ void FootingMovable::OnAttack(AttackCallbackParam &param) {
             m_state = STATE_DAMAGE_PAUSE;
             m_timer = m_params.pauseDamage;
             m_flags.Reset(FLAG_DAMAGE_PAUSE);
-            param.m_result = 1;
+            param.m_result = ATTACK_RESULT_DAMAGED;
             return;
         }
     }
 
-    param.m_result = 5;
+    param.m_result = ATTACK_RESULT_BLOCKED;
 }
 
 void FootingMovable::OnCommand(CharCommand &command) {

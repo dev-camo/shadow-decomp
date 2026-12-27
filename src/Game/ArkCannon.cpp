@@ -331,14 +331,14 @@ void ArkCannon::SetState(int state) {
 }
 
 void ArkCannon::OnAttack(AttackCallbackParam &param) {
-    param.m_result = 1;
+    param.m_result = ATTACK_RESULT_DAMAGED;
 
     if (m_state != 4) {
         m_health -= param.m_damage;
         m_attackFlags.Set(0);
 
         if (m_health < 0.0f || IsNearZero(m_health)) {
-            param.m_result = 3;
+            param.m_result = ATTACK_RESULT_DESTROYED;
 
             boost::shared_ptr<CharInfo> attacker = GetAttacker(param);
 

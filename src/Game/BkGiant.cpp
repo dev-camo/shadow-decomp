@@ -311,21 +311,21 @@ int BkGiant::fn_8019B4D8() {
     return MOTION_GUARD;
 }
 
-/* With the guard set, an attack with bit 6 of its flags that comes from within 135 degrees of
- * the front turns the enemy towards the attacker and is blocked (result 5 at 0x54 of the
- * parameter). Otherwise attacks with bit 3 restart the hit counter's timer and count. */
+/* With the guard set, a bullet that comes from within 135 degrees of the front turns the enemy
+ * towards the attacker and is blocked. Otherwise a homing attack restarts the hit counter's timer
+ * and counts. */
 void BkGiant::fn_801A8020(AttackCallbackParam *param) {
     boost::shared_ptr<CharaColliAttack> attack(param->m_attacker);
     if (attack) {
-        if (m_setData.guard != 0 && (attack->m_kindFlags & 0x40) &&
+        if (m_setData.guard != 0 && (attack->m_kindFlags & ATTACK_KIND_BULLET) &&
             std::fabs(fn_8019B184(m_enemy, &param->m_direction)) < 0.75f * g_pi) {
             fn_8017C684(this)->y = fn_8019B1D8(this, param->m_direction);
             fn_8017B83C()->Set(5);
             fn_8019AA40(this, 0x602F, true);
-            param->m_result = 5;
+            param->m_result = ATTACK_RESULT_BLOCKED;
             return;
         }
-        if (attack->m_kindFlags & 0x8) {
+        if (attack->m_kindFlags & ATTACK_KIND_HOMING_ATTACK) {
             m_hitTimer = 0.0f;
             m_hitCount++;
         }

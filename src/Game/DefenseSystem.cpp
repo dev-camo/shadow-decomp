@@ -303,7 +303,7 @@ void DefenseSystem::ChangeState(int previous, int next) {
 }
 
 void DefenseSystem::OnAttack(AttackCallbackParam &param) {
-    param.m_result = 1;
+    param.m_result = ATTACK_RESULT_DAMAGED;
 
     if (m_setState->m_state == DefenseSystemSetState::STATE_DESTROYED) {
         return;
@@ -312,7 +312,7 @@ void DefenseSystem::OnAttack(AttackCallbackParam &param) {
     m_setState->m_health -= param.m_damage;
 
     if (m_setState->m_health < 0.0f || IsNearZero(m_setState->m_health)) {
-        param.m_result = 3;
+        param.m_result = ATTACK_RESULT_DESTROYED;
 
         boost::shared_ptr<CharInfo> attacker = GetAttacker(param);
 

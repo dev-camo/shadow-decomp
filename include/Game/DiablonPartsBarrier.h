@@ -69,8 +69,8 @@ class Barrier : public PartsBase {
      * non-null. */
     virtual void Update(float dt);
 
-    /* Attack callback registered on m_attack (see CreateCollision): stores 5 in param.m_result,
-     * sets m_effectTimer to 0.25f, sets m_hitDir to the normalised vector from param.m_point to
+    /* The damage callback registered on m_attack (see CreateCollision): blocks the attack, sets
+     * m_effectTimer to 0.25f, sets m_hitDir to the normalised vector from param.m_point to
      * m_position, calls UpdateMatrix, starts effect 10 through m_diablon->m_effect->RequestEffect
      * when m_effect has expired (the effect borrows &m_matrix as its matrix source), sets
      * Diablon::FLAG_BARRIER_HIT, and plays sound 0x7E40 at m_diablon->m_position via

@@ -161,7 +161,7 @@ void Barrier::DestroyCollision() {
 }
 
 void Barrier::OnAttack(AttackCallbackParam &param) {
-    param.m_result = 5;
+    param.m_result = ATTACK_RESULT_BLOCKED;
     m_effectTimer = 0.25f;
     m_hitDir = (m_position - param.m_point).Normalized();
     UpdateMatrix();

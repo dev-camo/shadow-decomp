@@ -259,8 +259,10 @@ void Vine::UpdateModelMatrix() {
 void Vine::OnAttack(AttackCallbackParam &param) {
     if (m_state == STATE_WAIT || m_state == STATE_ATTACK) {
         if (boost::shared_ptr<CharaColliAttack> attack = param.m_attacker.lock()) {
-            if ((attack->m_kindFlags & 0x3D1) == 0) {
-                param.m_result = 5;
+            if ((attack->m_kindFlags &
+                 (ATTACK_KIND_BODY | ATTACK_KIND_CHAOS_BLAST | ATTACK_KIND_BULLET |
+                  ATTACK_KIND_STICK | ATTACK_KIND_LASER | ATTACK_KIND_EXPLOSION)) == 0) {
+                param.m_result = ATTACK_RESULT_BLOCKED;
                 return;
             }
         }
@@ -271,9 +273,9 @@ void Vine::OnAttack(AttackCallbackParam &param) {
         } else {
             SetState(STATE_DAMAGE);
         }
-        param.m_result = 1;
+        param.m_result = ATTACK_RESULT_DAMAGED;
     } else {
-        param.m_result = 5;
+        param.m_result = ATTACK_RESULT_BLOCKED;
     }
 }
 
@@ -724,7 +726,7 @@ void FireBallBlast::Update(float dt) {
                     attack->m_attackEnabled = true;
                     attack->m_strength = 3;
                     attack->m_damage = 2.0f;
-                    attack->m_kindFlags = 1;
+                    attack->m_kindFlags = ATTACK_KIND_BODY;
                     attack->m_hitBeforeCallback =
                         AttackCallback(boost::bind(&FireBallBlast::OnAttack, this, _1));
                 }

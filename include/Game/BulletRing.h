@@ -28,9 +28,9 @@ namespace Bullet {
 
 /* Weapon::Bullet::Ring (class name from RTTI, with Weapon::Bullet::BulletBase as its only direct
  * base): the ring bullet created by the bullet factory at lbl_8051DEB0. It flies along its motion
- * with a CharaColliBase probe/attack object and an effect, and destroys itself in Update once an
- * attack hit of kind 1, 3 or 5 has set m_hit or once m_distance reaches m_range. Member names and
- * non-virtual method names are inferred from the bodies. */
+ * with a CharaColliBase probe/attack object and an effect, and destroys itself in Update once a hit
+ * has set m_hit or once m_distance reaches m_range. Member names and non-virtual method names are
+ * inferred from the bodies. */
 class Ring : public BulletBase {
   public:
     Ring(const UnkParams_80051D10 &params, float attackPower, float range, int effectId);
@@ -59,7 +59,7 @@ class Ring : public BulletBase {
     void UpdateCollision(const Vector3 &from, const Vector3 &to);
     /* Attack callbacks installed on m_attack (names inferred). The first writes the normalised
      * velocity to param.m_direction and the bullet speed to param.m_speed; the second sets m_hit
-     * for attack kinds 1, 3 and 5. */
+     * for ATTACK_RESULT_DAMAGED, ATTACK_RESULT_DESTROYED and ATTACK_RESULT_BLOCKED. */
     void OnAttackCallback0(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     void OnAttackCallback1(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
 

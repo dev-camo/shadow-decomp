@@ -6,6 +6,7 @@
  * boost::bind(&CityGadget::OnAttack, this, _1); its manager, invoker and copy functions come from
  * the boost headers. */
 #include "Game/CityGadget.h"
+#include "Game/AttackKind.h"
 #include "Game/CharInfo.h"
 #include "Game/CharaColliBase.h"
 #include "Game/GadgetCollision.h"
@@ -29,11 +30,20 @@ using SonicteamUSA::System::CharaColli::CharaColliAttack;
 using SonicteamUSA::System::CharaColli::CharaColliBase;
 
 /* The five types that the "Type" parameter selects (name inferred). Types 0 and 1 share model id 0
- * and only type 1 has a broken model (2000); types 3 and 4 accept more attacks (mask 0xBF0). */
+ * and only type 1 has a broken model (2000); types 0 to 2 are damaged only by explosions, types 3
+ * and 4 by every kind of attack but body blows, jumps, dashes, homing attacks and fire. */
 static const CityGadgetType s_types[] = {
-    {0, 1000, -1, 0x7135, 0x200, 1.0f}, {0, 1000, 2000, 0x7135, 0x200, 1.0f},
-    {1, 1001, -1, 0x7136, 0x200, 1.0f}, {2, 1002, -1, 0x7138, 0xBF0, 1.0f},
-    {3, 1003, -1, 0x713A, 0xBF0, 1.0f},
+    {0, 1000, -1, 0x7135, ATTACK_KIND_EXPLOSION, 1.0f},
+    {0, 1000, 2000, 0x7135, ATTACK_KIND_EXPLOSION, 1.0f},
+    {1, 1001, -1, 0x7136, ATTACK_KIND_EXPLOSION, 1.0f},
+    {2, 1002, -1, 0x7138,
+     ATTACK_KIND_CHAOS_BLAST | ATTACK_KIND_VEHICLE | ATTACK_KIND_BULLET | ATTACK_KIND_STICK |
+         ATTACK_KIND_LASER | ATTACK_KIND_EXPLOSION | ATTACK_KIND_HOMING_BULLET,
+     1.0f},
+    {3, 1003, -1, 0x713A,
+     ATTACK_KIND_CHAOS_BLAST | ATTACK_KIND_VEHICLE | ATTACK_KIND_BULLET | ATTACK_KIND_STICK |
+         ATTACK_KIND_LASER | ATTACK_KIND_EXPLOSION | ATTACK_KIND_HOMING_BULLET,
+     1.0f},
 };
 
 const char *CityGadget::s_name = "CityGadget";
@@ -183,16 +193,16 @@ void CityGadget::ApplyScale() {
 }
 
 void CityGadget::OnAttack(AttackCallbackParam &param) {
-    param.m_result = 5;
+    param.m_result = ATTACK_RESULT_BLOCKED;
     if (m_data->m_state == CityGadgetState::STATE_INTACT) {
         boost::shared_ptr<CharaColliAttack> attack(param.m_attacker.lock());
 
         if (attack.get() != 0 && (m_type->attackMask & attack->m_kindFlags)) {
-            param.m_result = 1;
+            param.m_result = ATTACK_RESULT_DAMAGED;
             m_health -= param.m_damage;
             param.field_0x40 = param.m_normal;
             if (m_health < 0.0f || IsNearZero(m_health)) {
-                param.m_result = 3;
+                param.m_result = ATTACK_RESULT_DESTROYED;
 
                 boost::shared_ptr<CharInfo> attacker = GetAttacker(param);
                 if (attacker.get() != 0) {

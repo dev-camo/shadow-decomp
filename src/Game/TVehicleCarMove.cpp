@@ -1381,15 +1381,15 @@ void TVehicleCarMove::fn_801BB5F4(AttackCallbackParam &param) {
     if (m_bodies[0].field_0x40 == 0) {
         m_car->fn_801B6510(-param.m_damage);
         if (m_car->fn_801B64F8() > 0.0f) {
-            param.m_result = 1;
+            param.m_result = ATTACK_RESULT_DAMAGED;
             AudioManager::Instance()->Play(0x202F, 0, 0);
         } else {
-            param.m_result = 3;
+            param.m_result = ATTACK_RESULT_DESTROYED;
             m_car->fn_801B6504(0.0f);
         }
         m_bodies[0].field_0x40 = 60;
     } else {
-        param.m_result = 5;
+        param.m_result = ATTACK_RESULT_BLOCKED;
     }
 }
 
@@ -1410,7 +1410,7 @@ void TVehicleCarMove::fn_801BB554(AttackCallbackParam &param) {
 void TVehicleCarMove::fn_801BB4B8(AttackCallbackParam &param) {
     field_0x23C.field_0x1C = 1;
     switch (param.m_result) {
-    case 1:
+    case ATTACK_RESULT_DAMAGED:
         m_car->fn_801B6510(-field_0x23C.field_0x18);
         if (m_car->fn_801B64F8() < 0.0f) {
             m_car->fn_801B6504(0.0f);

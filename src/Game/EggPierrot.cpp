@@ -234,7 +234,7 @@ PierrotBall::PierrotBall(EggPierrot *owner)
         boost::weak_ptr<CharaColliAttack> attackRef =
             CharaColliManagerSingleton::Instance()->CreateAttack(m_collision);
         if (boost::shared_ptr<CharaColliAttack> attack = attackRef.lock()) {
-            attack->SetAttack(1, 1.0f, 1,
+            attack->SetAttack(1, 1.0f, ATTACK_KIND_BODY,
                               AttackCallback(boost::bind(&PierrotBall::OnHitBefore, this, _1)),
                               AttackCallback(boost::bind(&PierrotBall::OnHitAfter, this, _1)));
             attack->SetDamageCallback(
@@ -394,7 +394,7 @@ void PierrotBall::OnHitBefore(AttackCallbackParam &param) {
 
 void PierrotBall::OnDamage(AttackCallbackParam &param) {
     m_flags.Set(0);
-    param.m_result = 1;
+    param.m_result = ATTACK_RESULT_DAMAGED;
     m_radiusSpeedScale += 0.5f;
     if ((m_hp -= param.m_damage) < 0.0f) {
         m_flags.Set(1);

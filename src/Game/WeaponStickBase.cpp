@@ -52,11 +52,10 @@ class WeaponStickBaseImpl {
     /* Releases the attack object and clears the mark (name inferred). */
     void ReleaseAttack();
 
-    /* The two callbacks the attack object calls. The first writes the position at 0x18 of the
-     * parameters relative to the owner's character info to 0x34 of the parameters, only when that
-     * character info still exists. The second does nothing unless bit 0 of the word at 0x54 of the
-     * parameters is set; then it passes the attack at 0x8 of the parameters on to the attack
-     * object when the attack object exists, and counts the hit either way (behaviour inferred). */
+    /* The two callbacks the attack object calls. The first sets m_direction to the way from the
+     * owner to m_point, only when the owner's character info still exists. The second does nothing
+     * unless the result has ATTACK_RESULT_FLAG_HIT; then it passes m_defender to AddHit of the
+     * attack object when that exists, and counts the hit either way (behaviour inferred). */
     void fn_80067B7C(AttackCallbackParam &param);
     void fn_80067B0C(AttackCallbackParam &param);
 
@@ -215,7 +214,7 @@ void WeaponStickBaseImpl::CreateAttack() {
 
     if (m_attack.get() != 0) {
         m_attack->SetAttack(
-            m_strength, m_damage, 0x80,
+            m_strength, m_damage, ATTACK_KIND_STICK,
             AttackCallback(boost::bind(&WeaponStickBaseImpl::fn_80067B7C, this, _1)),
             AttackCallback(boost::bind(&WeaponStickBaseImpl::fn_80067B0C, this, _1)));
         m_attack->m_owner = m_stick->GetOwner();
@@ -239,7 +238,7 @@ void WeaponStickBaseImpl::fn_80067B7C(AttackCallbackParam &param) {
 }
 
 void WeaponStickBaseImpl::fn_80067B0C(AttackCallbackParam &param) {
-    if (param.m_result & 1) {
+    if (param.m_result & ATTACK_RESULT_FLAG_HIT) {
         if (m_attack.get() != 0) {
             m_attack->AddHit(param.m_defender);
         }

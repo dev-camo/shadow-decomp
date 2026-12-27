@@ -100,7 +100,7 @@ void ElecRollHexa::UpdateMotion() {
 }
 
 void ElecRollHexa::OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param) {
-    param.m_result = 3;
+    param.m_result = ATTACK_RESULT_DESTROYED;
     m_state = 1;
 }
 

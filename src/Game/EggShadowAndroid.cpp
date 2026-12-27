@@ -395,18 +395,20 @@ float EggShadowAndroid::fn_8019B4E0() const {
 
 void EggShadowAndroid::fn_801A8020(AttackCallbackParam *param) {
     boost::shared_ptr<CharaColliAttack> attack(param->m_attacker);
-    if (attack->m_kindFlags & 8) {
+    if (attack->m_kindFlags & ATTACK_KIND_HOMING_ATTACK) {
         m_hitByHomingAttack = true;
     }
-    u32 mask = 0xBF4;
+    u32 mask = ATTACK_KIND_DASH | ATTACK_KIND_CHAOS_BLAST | ATTACK_KIND_VEHICLE |
+               ATTACK_KIND_BULLET | ATTACK_KIND_STICK | ATTACK_KIND_LASER | ATTACK_KIND_EXPLOSION |
+               ATTACK_KIND_HOMING_BULLET;
     if (!m_damageFlags.Test(DAMAGE_NO_HOMING)) {
-        mask |= 8;
+        mask |= ATTACK_KIND_HOMING_ATTACK;
     }
     if (mask & attack->m_kindFlags) {
         EnemyStatusCommon::fn_801A8020(param);
         return;
     }
-    param->m_result = 5;
+    param->m_result = ATTACK_RESULT_BLOCKED;
 }
 
 ScoreId EggShadowAndroid::GetScoreId() {

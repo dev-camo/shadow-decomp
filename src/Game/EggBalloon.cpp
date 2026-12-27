@@ -305,14 +305,16 @@ void SetEggBalloon::UnkSlot8() {
 }
 
 void SetEggBalloon::OnAttack(AttackCallbackParam &param) {
-    param.m_result = 5;
+    param.m_result = ATTACK_RESULT_BLOCKED;
 
     if (m_hitTimer > 0.0f) {
         return;
     }
 
     if (boost::shared_ptr<CharaColliAttack> attack = param.m_attacker.lock()) {
-        if ((attack->m_kindFlags & 0x3D0) == 0) {
+        if ((attack->m_kindFlags &
+             (ATTACK_KIND_CHAOS_BLAST | ATTACK_KIND_BULLET | ATTACK_KIND_STICK | ATTACK_KIND_LASER |
+              ATTACK_KIND_EXPLOSION)) == 0) {
             return;
         }
 
@@ -320,7 +322,7 @@ void SetEggBalloon::OnAttack(AttackCallbackParam &param) {
         m_hitTimer = 0.5f;
 
         if (m_health > 0.0f) {
-            param.m_result = 1;
+            param.m_result = ATTACK_RESULT_DAMAGED;
 
             if (m_flags.Test(FLAG_HIT_SOUND)) {
                 AudioManager::Instance()->Play(0x754F, &m_charInfo->m_position, 0,
@@ -332,7 +334,7 @@ void SetEggBalloon::OnAttack(AttackCallbackParam &param) {
                 m_flags.Set(FLAG_HIT_SOUND);
             }
         } else {
-            param.m_result = 3;
+            param.m_result = ATTACK_RESULT_DESTROYED;
         }
     }
 }

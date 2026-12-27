@@ -100,9 +100,9 @@ static inline int GetStageGroup() {
 
 /* ThrowBombImpl (class name from RTTI, with ThrowBomb at offset 0 and
  * enable_shared_from_this<ThrowBombImpl> at 4 as its bases): a bomb that falls, bounces off the
- * collision and explodes when its fuse runs out or when an attack with bit 0x200 hits it while it
- * flies. Touching something does not explode it at once: after Launch with the record's flag set, a
- * throw (not a cast) or a vacuum's release, a sweep that hits sets the fuse to zero, and the bomb
+ * collision and explodes when its fuse runs out or when an explosion hits it while it flies.
+ * Touching something does not explode it at once: after Launch with the record's flag set, a throw
+ * (not a cast) or a vacuum's release, a sweep that hits sets the fuse to zero, and the bomb
  * explodes and ends its task on a later Update whose dt takes the fuse below zero (UpdateTimer does
  * not count while play is stopped, and a zero dt leaves it at zero). A character can pick it up,
  * throw it, cast it or pull it in with a vacuum.
@@ -151,8 +151,9 @@ class ThrowBombImpl : public ThrowBomb, public boost::enable_shared_from_this<Th
      * exists, otherwise fn_801DD0BC), a camera shake within 200 units of the camera, effect 8 and
      * sound 0x6039. */
     void Explode();
-    /* The attack callback: while the bomb flies, an attack with bit 0x200 explodes it (result 3).
-     * The result 5 is stored last in every case, so it replaces the 3. */
+    /* The damage callback: while the bomb flies, an explosion sets it off
+     * (ATTACK_RESULT_DESTROYED). ATTACK_RESULT_BLOCKED is stored last in every case, so it replaces
+     * that result. */
     void OnAttack(AttackCallbackParam &param);
     /* The character info handlers. Unchecked: the throw and cast commands turn their velocity with
      * m_grabMatrix, which only OnSetGrabPosition writes (the pickup command does not). They are
@@ -771,14 +772,14 @@ void ThrowBombImpl::CreateCollision() {
 void ThrowBombImpl::OnAttack(AttackCallbackParam &param) {
     if (m_state == STATE_FLYING) {
         if (boost::shared_ptr<CharaColliAttack> attack = param.m_attacker.lock()) {
-            if (attack->m_kindFlags & 0x200) {
-                param.m_result = 3;
+            if (attack->m_kindFlags & ATTACK_KIND_EXPLOSION) {
+                param.m_result = ATTACK_RESULT_DESTROYED;
                 Explode();
                 Kill();
             }
         }
     }
-    param.m_result = 5;
+    param.m_result = ATTACK_RESULT_BLOCKED;
 }
 
 void ThrowBombImpl::Explode() {

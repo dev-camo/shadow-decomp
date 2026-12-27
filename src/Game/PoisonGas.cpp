@@ -160,20 +160,20 @@ void PoisonGas::OnCommand(CharCommand &command) {
 }
 
 void PoisonGas::OnAttack(AttackCallbackParam &param) {
-    param.m_result = 5;
+    param.m_result = ATTACK_RESULT_BLOCKED;
 
     if (m_state == 1) {
         if (boost::shared_ptr<CharaColliAttack> attack = param.m_attacker.lock()) {
-            if ((attack->m_kindFlags & 0x10) == 0) {
-                /* Matching workaround: 5 is stored again although it was stored on entry, because
-                 * the original's bytes contain this second store (USA (GUPE8P) 0x80110894); without
-                 * it OnAttack is 44 words instead of 46. Revisit if the original form of this test
-                 * is found. */
-                param.m_result = 5;
+            if ((attack->m_kindFlags & ATTACK_KIND_CHAOS_BLAST) == 0) {
+                /* Matching workaround: the result is stored again although it was stored on entry,
+                 * because the original's bytes contain this second store (USA (GUPE8P) 0x80110894);
+                 * without it OnAttack is 44 words instead of 46. Revisit if the original form of
+                 * this test is found. */
+                param.m_result = ATTACK_RESULT_BLOCKED;
                 return;
             }
 
-            param.m_result = 3;
+            param.m_result = ATTACK_RESULT_DESTROYED;
             m_state = 2;
         }
     }

@@ -908,29 +908,29 @@ void PlayerCharaColliImpl::OnDamage(SonicteamUSA::System::CharaColli::AttackCall
         boost::shared_ptr<CharInfo> owner = attacker->m_owner.lock();
         if (owner) {
             if (owner == m_player || m_player->m_options->Contains(owner)) {
-                param.m_result = 8;
+                param.m_result = ATTACK_RESULT_IGNORED;
                 return;
             }
             if (owner->GetCategory() == CharInfo::CATEGORY_NPC) {
-                param.m_result = 8;
+                param.m_result = ATTACK_RESULT_IGNORED;
                 return;
             }
             switch (m_player->GetCategory()) {
             case CharInfo::CATEGORY_NPC:
                 if (owner->GetCategory() == CharInfo::CATEGORY_PLAYER) {
-                    param.m_result = 8;
+                    param.m_result = ATTACK_RESULT_IGNORED;
                     return;
                 }
                 break;
             case CharInfo::CATEGORY_ENEMY:
                 if (owner->GetCategory() == CharInfo::CATEGORY_ENEMY) {
-                    param.m_result = 8;
+                    param.m_result = ATTACK_RESULT_IGNORED;
                     return;
                 }
                 /* fall through */
             default:
                 if (GetDefense() == 2 && attacker->m_strength == 3) {
-                    param.m_result = 5;
+                    param.m_result = ATTACK_RESULT_BLOCKED;
                     return;
                 }
                 break;
@@ -943,14 +943,14 @@ void PlayerCharaColliImpl::OnDamage(SonicteamUSA::System::CharaColli::AttackCall
     /* Unchecked contract: with the status bit HeatBarrier the original dereferences the locked
      * attacker without a null test (USA (GUPE8P) 0x80095E2C-0x80095E30). */
     if (m_player->m_status.Test(PlayerStatus::HeatBarrier) &&
-        (attacker->m_kindFlags & 0x200) != 0) {
-        param.m_result = 8;
+        (attacker->m_kindFlags & ATTACK_KIND_EXPLOSION) != 0) {
+        param.m_result = ATTACK_RESULT_IGNORED;
         return;
     }
     if (param.m_damage > 0.0f) {
         m_player->ReceiveCommand(new DamageCommand(10.0f, param.m_direction, 4));
     }
-    param.m_result = 1;
+    param.m_result = ATTACK_RESULT_DAMAGED;
 }
 
 PlayerCharaColli::PlayerCharaColli(const boost::shared_ptr<PlayerBase> &player)

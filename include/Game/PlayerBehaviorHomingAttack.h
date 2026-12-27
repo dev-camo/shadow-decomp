@@ -70,8 +70,9 @@ class HomingAttack : public Behavior {
   private:
     /* The callback of the attack: sets the mode after a hit. An object with the defense 2
      * (CharaColliAttack::m_defense) gives MODE_HIGH_REBOUND when it is the target, and lets the
-     * attack go on when it is not. Any other object gives MODE_REBOUND when the hit counted (bit 0
-     * of m_result), otherwise MODE_FALL. The object that was hit must exist (unchecked). */
+     * attack go on when it is not. Any other object gives MODE_REBOUND when the hit counted
+     * (ATTACK_RESULT_FLAG_HIT), otherwise MODE_FALL. The object that was hit must exist
+     * (unchecked). */
     void OnAttackHit(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* Tells the target's character, if it has one, that the player attacks it. */
     void AnnounceAttack();

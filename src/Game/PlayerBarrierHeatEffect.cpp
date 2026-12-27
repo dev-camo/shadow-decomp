@@ -113,7 +113,8 @@ void HeatEffect::CreateCollision() {
     m_attack = manager->CreateAttack(m_collision).lock();
     boost::shared_ptr<CharaColliAttack> attack = m_attack.lock();
     if (attack.get() != 0) {
-        attack->SetAttack(3, 1.0f, 0x200, boost::bind(&HeatEffect::OnAttack, this, _1),
+        attack->SetAttack(3, 1.0f, ATTACK_KIND_EXPLOSION,
+                          boost::bind(&HeatEffect::OnAttack, this, _1),
                           boost::bind(&HeatEffect::OnHit, this, _1));
         attack->AddHit(m_player->m_charaColli->GetAttack());
     }

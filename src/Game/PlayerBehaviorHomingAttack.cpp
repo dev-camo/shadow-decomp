@@ -115,7 +115,7 @@ void HomingAttack::OnAttackHit(SonicteamUSA::System::CharaColli::AttackCallbackP
                 m_mode = MODE_HIGH_REBOUND;
             }
         }
-    } else if (param.m_result & 1) {
+    } else if (param.m_result & ATTACK_RESULT_FLAG_HIT) {
         m_mode = MODE_REBOUND;
     } else {
         m_mode = MODE_FALL;

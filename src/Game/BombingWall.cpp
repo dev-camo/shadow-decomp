@@ -152,13 +152,13 @@ void BombingWall::UpdateModelMatrix() {
 }
 
 void BombingWall::OnAttack(AttackCallbackParam &param) {
-    param.m_result = 5;
+    param.m_result = ATTACK_RESULT_BLOCKED;
 
     if (m_state == 0) {
         boost::shared_ptr<CharaColliAttack> attack = param.m_attacker.lock();
 
-        if (attack.get() != 0 && (attack->m_kindFlags & 0x200)) {
-            param.m_result = 3;
+        if (attack.get() != 0 && (attack->m_kindFlags & ATTACK_KIND_EXPLOSION)) {
+            param.m_result = ATTACK_RESULT_DESTROYED;
 
             boost::shared_ptr<CharInfo> attacker = GetAttacker(param);
 

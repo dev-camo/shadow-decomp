@@ -86,7 +86,7 @@ void SetBKTank::Initialize() {
     boost::weak_ptr<CharaColliAttack> attackRef = m_model->CreateAttack(0);
 
     if (boost::shared_ptr<CharaColliAttack> attack = attackRef.lock()) {
-        attack->SetAttack(1, 1.0f, 1,
+        attack->SetAttack(1, 1.0f, ATTACK_KIND_BODY,
                           AttackCallback(boost::bind(&SetBKTank::OnHitBefore, this, _1)),
                           AttackCallback(boost::bind(&SetBKTank::OnHitAfter, this, _1)));
     }
@@ -100,7 +100,7 @@ void SetBKTank::Initialize() {
     attackRef = CharaColliManagerSingleton::Instance()->CreateAttack(m_charCollision->m_probe);
 
     if (boost::shared_ptr<CharaColliAttack> attack = attackRef.lock()) {
-        attack->SetAttack(0, 1.0f, 1,
+        attack->SetAttack(0, 1.0f, ATTACK_KIND_BODY,
                           AttackCallback(boost::bind(&SetBKTank::OnHitBefore, this, _1)),
                           AttackCallback(boost::bind(&SetBKTank::OnHitAfter, this, _1)));
         attack->SetDamageCallback(1, AttackCallback(boost::bind(&SetBKTank::OnAttack, this, _1)));
@@ -363,18 +363,21 @@ void SetBKTank::OnHitBefore(AttackCallbackParam &param) {
 void SetBKTank::OnHitAfter(AttackCallbackParam &param) {}
 
 void SetBKTank::OnAttack(AttackCallbackParam &param) {
-    param.m_result = 5;
+    param.m_result = ATTACK_RESULT_BLOCKED;
 
     if (m_hitTimer > 0.0f) {
         return;
     }
 
     if (boost::shared_ptr<CharaColliAttack> attack = param.m_attacker.lock()) {
-        if ((attack->m_kindFlags & 0x3FA) == 0) {
+        if ((attack->m_kindFlags &
+             (ATTACK_KIND_JUMP | ATTACK_KIND_HOMING_ATTACK | ATTACK_KIND_CHAOS_BLAST |
+              ATTACK_KIND_VEHICLE | ATTACK_KIND_BULLET | ATTACK_KIND_STICK | ATTACK_KIND_LASER |
+              ATTACK_KIND_EXPLOSION)) == 0) {
             return;
         }
 
-        if (attack->m_kindFlags & 0xA) {
+        if (attack->m_kindFlags & (ATTACK_KIND_JUMP | ATTACK_KIND_HOMING_ATTACK)) {
             if (++field_0x2C >= 3) {
                 m_target->ClearFlags(1);
                 return;
@@ -428,9 +431,9 @@ void SetBKTank::OnAttack(AttackCallbackParam &param) {
         }
 
         if (m_health > 0.0f) {
-            param.m_result = 1;
+            param.m_result = ATTACK_RESULT_DAMAGED;
         } else {
-            param.m_result = 3;
+            param.m_result = ATTACK_RESULT_DESTROYED;
         }
     }
 }

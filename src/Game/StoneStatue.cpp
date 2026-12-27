@@ -253,9 +253,9 @@ void StoneStatue::OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam
             Break();
         }
 
-        param.m_result = 3;
+        param.m_result = ATTACK_RESULT_DESTROYED;
     } else {
-        param.m_result = 1;
+        param.m_result = ATTACK_RESULT_DAMAGED;
     }
 }
 

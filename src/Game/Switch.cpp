@@ -180,23 +180,23 @@ void Switch::OnRelease(ColliDetectArgs &args) {
 }
 
 void Switch::OnAttack(AttackCallbackParam &param) {
-    param.m_result = 5;
+    param.m_result = ATTACK_RESULT_BLOCKED;
 
     if (m_flags.Test(0)) {
         return;
     }
 
     if (boost::shared_ptr<CharaColliAttack> attack = param.m_attacker.lock()) {
-        if ((attack->m_kindFlags & 0x240) == 0) {
-            /* Matching workaround: 5 is stored again here, as in the original (stw at 0x80123204
-             * and again at 0x80123268); without this store OnAttack is 2 words shorter. Revisit
-             * when the original form of this check is known. */
-            param.m_result = 5;
+        if ((attack->m_kindFlags & (ATTACK_KIND_BULLET | ATTACK_KIND_EXPLOSION)) == 0) {
+            /* Matching workaround: the result is stored again here, as in the original (stw at
+             * 0x80123204 and again at 0x80123268); without this store OnAttack is 2 words shorter.
+             * Revisit when the original form of this check is known. */
+            param.m_result = ATTACK_RESULT_BLOCKED;
             return;
         }
     }
 
-    param.m_result = 1;
+    param.m_result = ATTACK_RESULT_DAMAGED;
 
     switch (m_type) {
     case TYPE_ON_OFF:

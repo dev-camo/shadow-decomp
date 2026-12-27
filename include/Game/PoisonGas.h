@@ -18,13 +18,13 @@ namespace PoisonGas {
 /* PoisonGas::PoisonGas (class name from RTTI; the gadget's descriptor is "POISON_GAS"): a gas cloud
  * without a model. It starts effect 0x8B at the owner's position and keeps a sphere probe of radius
  * 10 there with a GadgetCharCollision, and a Target. The constructor also asks CreateAttack for an
- * attack object on the probe; only when the returned weak pointer locks does it set the attack's
- * bytes at 0x54 and 0x55 to 0 and 1 and install OnAttack as its callback. Each update first updates
- * m_charCollision, whose collision callback (OnCollision) can move the gadget to state 2, and then
- * acts on the state: state 0 becomes waiting (state 1); in state 2 it starts effect 0x29F at its
- * position and finishes. A waiting gadget also moves to state 2 on command id 0x14 (OnCommand) or
- * an attack with bit 0x10 (OnAttack). Behaviour inferred; method names marked "(name inferred)" are
- * not original. */
+ * attack object on the probe; only when the returned weak pointer locks does it switch its attack
+ * off (m_attackEnabled), open it to attacks (m_damageEnabled) and install OnAttack as its damage
+ * callback. Each update first updates m_charCollision, whose collision callback (OnCollision) can
+ * move the gadget to state 2, and then acts on the state: state 0 becomes waiting (state 1); in
+ * state 2 it starts effect 0x29F at its position and finishes. A waiting gadget also moves to state
+ * 2 on command id 0x14 (OnCommand) or a Chaos Blast (OnAttack). Behaviour inferred; method names
+ * marked "(name inferred)" are not original. */
 class PoisonGas : public Gadget {
   public:
     PoisonGas(Task *parent, SetAdapter *owner);
@@ -51,9 +51,8 @@ class PoisonGas : public Gadget {
     /* The character info's command handler: command id 0x14 moves a waiting gadget to state 2
      * (name inferred). */
     void OnCommand(CharCommand &command);
-    /* The attack object's second callback (name inferred). It reports 5 unless the gadget is
-     * waiting and the attack object still exists with bit 0x10 set in its word at 0x40: then it
-     * reports 3 and moves the gadget to state 2. */
+    /* The damage callback (name inferred). A Chaos Blast moves the waiting gadget to state 2 and
+     * gets ATTACK_RESULT_DESTROYED. Every other attack is blocked. */
     void OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
 
     static const char *s_name;

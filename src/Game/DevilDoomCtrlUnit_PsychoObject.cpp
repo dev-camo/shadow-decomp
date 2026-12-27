@@ -513,7 +513,7 @@ bool DevilDoomCtrlUnit_PsychoObject::Update(float arg) {
                 if (attack) {
                     attack->m_damage = 1.0f;
                     attack->m_strength = 4;
-                    attack->m_kindFlags = 0x40;
+                    attack->m_kindFlags = ATTACK_KIND_BULLET;
                     attack->m_attackEnabled = false;
                     attack->m_hitBeforeCallback = GetHitBeforeCallback();
                     attack->m_defense = 4;
@@ -712,7 +712,7 @@ void DevilDoomCtrlUnit_PsychoObject::OnHitBefore(AttackCallbackParam &param) {
  * left adds the kind's score, gives the player the kind's rings when the player's character can be
  * locked, and breaks the object (state 6). */
 void DevilDoomCtrlUnit_PsychoObject::OnDamage(AttackCallbackParam &param) {
-    param.m_result = 1;
+    param.m_result = ATTACK_RESULT_DAMAGED;
     m_health -= param.m_damage;
     if (m_health <= 0.0f) {
         StageStatus::Instance()->m_gauges.Add(HeroDarkGauges::DARK,

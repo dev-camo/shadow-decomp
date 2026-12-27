@@ -83,15 +83,13 @@ class BatteryBlackKiller : public TVehicleBase {
      * to the translation of the world matrix of m_cameraFrame and its end point to the point 55
      * units along the z axis of the world matrix of m_frames[2], then calls UpdateAimEffect. */
     void OnCameraUpdate(CameraUpdateEventArgs &args);
-    /* The second callback of the probe's attack object (name inferred). Its result (param.m_result)
-     * is 5 unless m_state is 1, m_damageTimer is not above 0 and the attack object of
-     * param.m_attacker still exists and has none of the bits 0x12 of its m_kindFlags set. Then
-     * param.m_damage is subtracted from the float that fn_801B64F8 returns (fn_801B6510, which
-     * clamps it), and the result is 3 when fn_801B64F8 then returns 0 or less (after the attack
-     * object's owner, when that still exists, is passed to AddScore with
-     * SCORE_BATTERY_BLACK_KILLER); otherwise it is 1 when param.m_damage is above 0, which also
-     * shakes the camera for 0.5 (when m_camera exists), passes 1.0 to the model's StartBlink (when
-     * there is a model) and sets m_damageTimer to 2, and 5 when it is not. */
+    /* The damage callback of the probe's attack object (name inferred). In state 1, while
+     * m_damageTimer is not above 0, an attack that is neither a jump nor a Chaos Blast takes its
+     * damage from the health (fn_801B6510, which clamps it). When none is left (fn_801B64F8), the
+     * attacker, when there is one, gets SCORE_BATTERY_BLACK_KILLER and the result is
+     * ATTACK_RESULT_DESTROYED. Otherwise a damage above 0 gives ATTACK_RESULT_DAMAGED: it shakes
+     * the camera for 0.5 (when m_camera exists), makes the model blink (when there is one) and sets
+     * m_damageTimer to 2. Every other attack is blocked. */
     void OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* When bit 1 of m_flags is clear and there is a model: finds the frames 0x7D2, 0x7D1, 0x7D0
      * and 0x7D3 (m_frames, keeping their modelling matrices; the found frames are not tested) and
@@ -138,7 +136,7 @@ class BatteryBlackKiller : public TVehicleBase {
      * fn_801B634C clears both. */
     /* 0x1C4 */ UnkBitFlags_80014E04 m_flags;
     /* 0x1C8 */ float m_shotTimer;
-    /* Set to 2 by OnAttack (see there); attacks get the result 5 while it is above 0. */
+    /* Set to 2 by OnAttack (see there); attacks are blocked while it is above 0. */
     /* 0x1CC */ float m_damageTimer;
     /* 0x1D0 */ RwFrame *m_cameraFrame;
     /* 0x1D4 */ boost::shared_ptr<SonicteamUSA::System::Camera::CameraModeUser> m_camera;

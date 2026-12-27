@@ -133,7 +133,7 @@ void Bomb::Explode() {
         boost::shared_ptr<CharaColliAttack> attack(m_attack.lock());
 
         if (attack.get() != 0) {
-            attack->SetAttack(4, 1.0f, 0x100,
+            attack->SetAttack(4, 1.0f, ATTACK_KIND_LASER,
                               AttackCallback(boost::bind(&Bomb::OnHitBefore, this, _1)),
                               AttackCallback(boost::bind(&Bomb::OnHitAfter, this, _1)));
             attack->m_owner = m_diablon;

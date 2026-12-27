@@ -202,7 +202,7 @@ bool Beam::Probe(Vector3 &position, Vector3 &hitVector) {
 void Beam::CreateAttack() {
     m_attack = boost::shared_ptr<CharaColliAttack>(new CharaColliAttack);
     if (m_attack.get() != 0) {
-        m_attack->SetAttack(4, 1.0f, 0x100,
+        m_attack->SetAttack(4, 1.0f, ATTACK_KIND_LASER,
                             AttackCallback(boost::bind(&Beam::OnHitBefore, this, _1)),
                             AttackCallback(boost::bind(&Beam::OnHitAfter, this, _1)));
         m_attack->m_owner = m_diablon;

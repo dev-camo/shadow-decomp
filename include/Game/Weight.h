@@ -55,14 +55,13 @@ CHECK_SIZEOF(WeightParams, 0x24);
  * clears its velocity (CatchChar). Only the last one caught is kept. When the weight is back at the
  * top with the caught flag set, it tries to send that character a Player::EndExternalControlCommand
  * if the character still exists (a failed allocation passes a null command), and clears the caught
- * flag either way. Outside the pause, an attack whose attack object exists and has bit 1 of its
- * word at 0x40 set gets 5 in the parameter's word at 0x54 and leaves the health unchanged. Any
- * other attack gets 1 there and subtracts its damage from the health, which ReadOwner sets to 10.
- * When the health is then <= 0 (a NaN is not), the callback saves the current state, switches to
- * STATE_PAUSED with the timer at "intv damage(sec)" and refills the health. The following updates
- * count the pause down. When its timer runs out the saved state comes back, with its wait restarted
- * only if it is the top or bottom wait. During the pause every attack gets 5. Method and member
- * names are inferred from the code. */
+ * flag either way. Outside the pause, a jump is blocked and leaves the health unchanged. Any other
+ * attack gets ATTACK_RESULT_DAMAGED and subtracts its damage from the health, which ReadOwner sets
+ * to 10. When the health is then <= 0 (a NaN is not), the callback saves the current state,
+ * switches to STATE_PAUSED with the timer at "intv damage(sec)" and refills the health. The
+ * following updates count the pause down. When its timer runs out the saved state comes back, with
+ * its wait restarted only if it is the top or bottom wait. During the pause every attack is
+ * blocked. Method and member names are inferred from the code. */
 class Weight : public Gadget {
   public:
     /* m_state values (names inferred from what each state does). STATE_TOP_WAIT_SWITCH and

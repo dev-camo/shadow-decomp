@@ -41,11 +41,10 @@ class FruitTask : public Gadget {
      * inferred; FallingStoneHard's OnHit sits in the third member, 0x28): in STATE_WAITING,
      * switches the state to STATE_HIT; in any other state it does nothing. */
     void OnHit(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
-    /* The callback in the second callback member of the attack objects of parts 0 and 2000 (name
-     * inferred). In STATE_WAITING, an attack whose attack object has bit 1 of the word at 0x40
-     * gets the result 5; any other attack passes its attack object's owner, when it still
-     * exists, to AddScore with SCORE_FRUIT, gets the result 3 and switches the state to STATE_HIT.
-     * Without an attack object, or outside that state, the result is 5. */
+    /* The damage callback of parts 0 and 2000 (name inferred). In STATE_WAITING, an attack that is
+     * not a jump and whose attack object still exists gives its owner, when there is one,
+     * SCORE_FRUIT, gets ATTACK_RESULT_DESTROYED and switches the state to STATE_HIT. Every other
+     * attack is blocked. */
     void OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* Breaks the clump of the file that the model's entry 1000 names into pieces
      * (SetEffectCrash3D_R), then passes sound 0x1022 and the character info's position to

@@ -262,7 +262,7 @@ void Cream::SetMotion(int motion) {
 
 void Cream::OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param) {
     if (IsAttackedByPlayerOrNpc(param) && m_state != 4 && m_state != 3) {
-        param.m_result = 1;
+        param.m_result = ATTACK_RESULT_DAMAGED;
         m_state = 3;
         m_model->RequestMotion(0, 4);
         AudioManager::Instance()->Play(0x7446, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
@@ -279,7 +279,7 @@ void Cream::OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &para
             m_data->m_flags.Set(1);
         }
     } else {
-        param.m_result = 8;
+        param.m_result = ATTACK_RESULT_IGNORED;
     }
 }
 

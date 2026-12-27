@@ -452,17 +452,17 @@ void EggPawnBase::fn_801A7FA0() {
 void EggPawnBase::fn_801A8020(AttackCallbackParam *param) {
     boost::shared_ptr<CharaColliAttack> attack(param->m_attacker);
     if (!field_0x2E4.expired() && attack) {
-        if (attack->m_kindFlags & 0x40) {
+        if (attack->m_kindFlags & ATTACK_KIND_BULLET) {
             if (std::fabs(fn_8019B184(m_enemy, &param->m_direction)) < 0.5f * g_pi) {
-                param->m_result = 5;
+                param->m_result = ATTACK_RESULT_BLOCKED;
                 fn_8017B83C()->Set(5);
                 fn_8019AA40(this, 0x6074, true);
                 return;
             }
         }
-        if (!(attack->m_kindFlags & 0x4)) {
+        if (!(attack->m_kindFlags & ATTACK_KIND_DASH)) {
             field_0x2E4.lock()->fn_801A7508(param);
-            param->m_result = 1;
+            param->m_result = ATTACK_RESULT_DAMAGED;
             if (field_0x2E4.lock()->fn_801A74E8()) {
                 fn_8019AA40(this, 0x6075, true);
                 m_knockbackPending = true;

@@ -33,9 +33,9 @@ CHECK_SIZEOF(PowerDeviceCageParams, 0x4);
  * gadget of the POWERDEVICECAGE.BIN model, with two states, 0 and 1. In state 0 the touch of a
  * player sets bit 0 of m_flags. The next update that finds the bit in state 0 switches the gadget
  * to state 1 and sets m_triggered in the owner's PowerDeviceCageSetState; the constructor starts a
- * gadget in state 1 when that flag is set. The attack callback's result is 5 on every path. Member
- * names, and the method names marked "(name inferred)", are not original; the parameters' pointer,
- * reference and const spellings are inferred. */
+ * gadget in state 1 when that flag is set. The gadget blocks every attack. Member names, and the
+ * method names marked "(name inferred)", are not original; the parameters' pointer, reference and
+ * const spellings are inferred. */
 class PowerDeviceCage : public Gadget {
   public:
     PowerDeviceCage(Task *parent, SetAdapter *owner);
@@ -73,9 +73,8 @@ class PowerDeviceCage : public Gadget {
     /* The model's collision callback: in state 0, the touch of a player sets bit 0 of m_flags (name
      * inferred). */
     void OnCollision(ColliDetectArgs &args);
-    /* The attack object's callback (name inferred): an attack of a player or NPC whose attack
-     * object has bit 0x2 of its word at 0x40 clear plays sound 0x733C at the character info's
-     * position. The result (param's word at 0x54) is 5 on every path. */
+    /* The damage callback (name inferred): an attack of a player or NPC that is not a jump plays
+     * sound 0x733C at the character info's position. Every attack is blocked. */
     void OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
 
     static const char *s_name;

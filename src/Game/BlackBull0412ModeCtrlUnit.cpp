@@ -136,7 +136,7 @@ bool BlackBull0412ModeCtrlUnit_ATK_CHARGE::Update(float arg) {
                     if (attack) {
                         attack->m_damage = 1.0f;
                         attack->m_strength = 4;
-                        attack->m_kindFlags = 0x40;
+                        attack->m_kindFlags = ATTACK_KIND_BULLET;
                         attack->m_attackEnabled = true;
                         attack->m_hitBeforeCallback = GetHitBeforeCallback();
                         attack->m_damageEnabled = false;

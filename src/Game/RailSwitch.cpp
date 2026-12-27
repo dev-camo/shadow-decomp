@@ -126,18 +126,20 @@ void SetRailSwitch::UpdateModelMatrix() {
 }
 
 void SetRailSwitch::OnAttack(AttackCallbackParam &param) {
-    param.m_result = 5;
+    param.m_result = ATTACK_RESULT_BLOCKED;
     if (m_hitDelay > 0.0f) {
         return;
     }
 
     if (boost::shared_ptr<CharaColliAttack> attack = param.m_attacker.lock()) {
-        if ((attack->m_kindFlags & 0x3D1) == 0) {
+        if ((attack->m_kindFlags &
+             (ATTACK_KIND_BODY | ATTACK_KIND_CHAOS_BLAST | ATTACK_KIND_BULLET | ATTACK_KIND_STICK |
+              ATTACK_KIND_LASER | ATTACK_KIND_EXPLOSION)) == 0) {
             return;
         }
 
         if (param.m_damage < 0.9f) {
-            param.m_result = 5;
+            param.m_result = ATTACK_RESULT_BLOCKED;
             m_hitDelay = 1.0f;
             return;
         }
@@ -164,7 +166,7 @@ void SetRailSwitch::OnAttack(AttackCallbackParam &param) {
             }
         }
 
-        param.m_result = 1;
+        param.m_result = ATTACK_RESULT_DAMAGED;
         m_soundTime = 0.2f;
         m_flags.Set(0);
         m_hitDelay = 1.0f;

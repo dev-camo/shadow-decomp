@@ -182,11 +182,12 @@ GunBeetleBase::~GunBeetleBase() {
     }
 }
 
-/* While discharging, attacks without bit 4 of their flags are ignored. */
+/* While discharging, an attack whose attack object still exists and that is not a Chaos Blast has
+ * no effect and gets no result. */
 void GunBeetleBase::fn_801A8020(SonicteamUSA::System::CharaColli::AttackCallbackParam *param) {
     if (m_sparkState == 2 && !param->m_attacker.expired()) {
-        u32 bit4 = param->m_attacker.lock()->m_kindFlags & 0x10;
-        if (bit4 == 0) {
+        u32 chaosBlast = param->m_attacker.lock()->m_kindFlags & ATTACK_KIND_CHAOS_BLAST;
+        if (chaosBlast == 0) {
             return;
         }
     }

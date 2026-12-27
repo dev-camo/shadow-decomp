@@ -179,27 +179,27 @@ void CaptureCage::UpdateModelMatrix() {
 }
 
 void CaptureCage::OnAttack(AttackCallbackParam &param) {
-    param.m_result = 5;
+    param.m_result = ATTACK_RESULT_BLOCKED;
 
     if (m_state == STATE_INTACT) {
         if (boost::shared_ptr<CharaColliAttack> attack = param.m_attacker.lock()) {
-            if ((attack->m_kindFlags & 3) != 0) {
-                /* The original stores 5 again here (0x800F3888). */
-                param.m_result = 5;
+            if ((attack->m_kindFlags & (ATTACK_KIND_BODY | ATTACK_KIND_JUMP)) != 0) {
+                /* The original stores the result again here (0x800F3888). */
+                param.m_result = ATTACK_RESULT_BLOCKED;
                 return;
             }
 
             m_health -= param.m_damage;
 
             if (m_health <= 0.0f) {
-                param.m_result = 3;
+                param.m_result = ATTACK_RESULT_DESTROYED;
                 m_state = STATE_BREAKING;
 
                 if (boost::shared_ptr<CharInfo> attacker = attack->m_owner.lock()) {
                     AddScore(attacker, SCORE_CAPTURE_CAGE);
                 }
             } else {
-                param.m_result = 1;
+                param.m_result = ATTACK_RESULT_DAMAGED;
             }
 
             /* Matching workaround: this return ends the block of the locked attack object. The

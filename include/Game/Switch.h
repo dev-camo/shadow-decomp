@@ -52,11 +52,11 @@ class Switch : public Gadget {
      * without a sound and whatever bit 0 of the flags holds; then ShowState runs for every
      * type. */
     void OnRelease(ColliDetectArgs &args);
-    /* The attack object's callback (name inferred). The result is 5, and nothing else happens, when
-     * bit 0 of the flags is set, or when the attack object in param.m_attacker has not expired and
-     * has none of the bits 0x240 set in its word at 0x40. Otherwise the result is 1: an "OnOff"
-     * switch turns over as in OnTouch, an "OnAlways" switch is set to 1 and other types keep their
-     * state (no sound in any case); then ShowState runs and bit 0 of the flags is set. */
+    /* The damage callback (name inferred). An attack is blocked while bit 0 of the flags is set,
+     * and when its attack object still exists and it is neither a bullet nor an explosion.
+     * Otherwise the result is ATTACK_RESULT_DAMAGED: an "OnOff" switch turns over as in OnTouch, an
+     * "OnAlways" switch is set to 1 and other types keep their state (no sound in any case); then
+     * ShowState runs and bit 0 of the flags is set. */
     void OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* Shows m_onModel and hides m_offModel when the switch of the com id is on, otherwise the other
      * way round (name inferred). Neither model pointer is checked. */

@@ -51,18 +51,30 @@ CHECK_SIZEOF(AttackParam, 0x14);
 
 /* The attacks in the order of Player::Attack::Kind (name inferred). */
 static AttackParam s_attackParams[Player::Attack::KIND_MAX] = {
-    {PlayerMotion::NODE_LEFT_HAND, MetersToUnits(0.5f), 0x1, 1.0f, PlayerOptions::OPTION_INTERNAL},
-    {PlayerMotion::NODE_RIGHT_HAND, MetersToUnits(0.5f), 0x1, 1.0f, PlayerOptions::OPTION_INTERNAL},
-    {PlayerMotion::NODE_LEFT_TOE, MetersToUnits(0.5f), 0x1, 1.0f, PlayerOptions::OPTION_INTERNAL},
-    {PlayerMotion::NODE_RIGHT_TOE, MetersToUnits(0.5f), 0x1, 1.0f, PlayerOptions::OPTION_INTERNAL},
-    {PlayerMotion::NODE_EFFECT, MetersToUnits(0.7f), 0x2, 2.0f, PlayerOptions::OPTION_INTERNAL},
-    {PlayerMotion::NODE_BODY, MetersToUnits(0.7f), 0x4, 2.0f, PlayerOptions::OPTION_INTERNAL},
-    {PlayerMotion::NODE_BODY, MetersToUnits(0.8f), 0x4, 2.0f, PlayerOptions::OPTION_INTERNAL},
-    {PlayerMotion::NODE_BODY, MetersToUnits(0.8f), 0x8, 2.0f, PlayerOptions::OPTION_INTERNAL},
-    {PlayerMotion::NODE_HEAD, MetersToUnits(1.5f), 0x1, 1.0f, PlayerOptions::OPTION_INTERNAL},
-    {PlayerMotion::NODE_EXTRA_1, MetersToUnits(0.8f), 0x1, 1.0f, PlayerOptions::OPTION_INTERNAL},
-    {PlayerMotion::NODE_BODY, MetersToUnits(0.8f), 0x10, 12.0f, PlayerOptions::OPTION_EXTERNAL},
-    {PlayerMotion::NODE_BODY, MetersToUnits(10.0f), 0x200, 2.0f, PlayerOptions::OPTION_EXTERNAL},
+    {PlayerMotion::NODE_LEFT_HAND, MetersToUnits(0.5f), ATTACK_KIND_BODY, 1.0f,
+     PlayerOptions::OPTION_INTERNAL},
+    {PlayerMotion::NODE_RIGHT_HAND, MetersToUnits(0.5f), ATTACK_KIND_BODY, 1.0f,
+     PlayerOptions::OPTION_INTERNAL},
+    {PlayerMotion::NODE_LEFT_TOE, MetersToUnits(0.5f), ATTACK_KIND_BODY, 1.0f,
+     PlayerOptions::OPTION_INTERNAL},
+    {PlayerMotion::NODE_RIGHT_TOE, MetersToUnits(0.5f), ATTACK_KIND_BODY, 1.0f,
+     PlayerOptions::OPTION_INTERNAL},
+    {PlayerMotion::NODE_EFFECT, MetersToUnits(0.7f), ATTACK_KIND_JUMP, 2.0f,
+     PlayerOptions::OPTION_INTERNAL},
+    {PlayerMotion::NODE_BODY, MetersToUnits(0.7f), ATTACK_KIND_DASH, 2.0f,
+     PlayerOptions::OPTION_INTERNAL},
+    {PlayerMotion::NODE_BODY, MetersToUnits(0.8f), ATTACK_KIND_DASH, 2.0f,
+     PlayerOptions::OPTION_INTERNAL},
+    {PlayerMotion::NODE_BODY, MetersToUnits(0.8f), ATTACK_KIND_HOMING_ATTACK, 2.0f,
+     PlayerOptions::OPTION_INTERNAL},
+    {PlayerMotion::NODE_HEAD, MetersToUnits(1.5f), ATTACK_KIND_BODY, 1.0f,
+     PlayerOptions::OPTION_INTERNAL},
+    {PlayerMotion::NODE_EXTRA_1, MetersToUnits(0.8f), ATTACK_KIND_BODY, 1.0f,
+     PlayerOptions::OPTION_INTERNAL},
+    {PlayerMotion::NODE_BODY, MetersToUnits(0.8f), ATTACK_KIND_CHAOS_BLAST, 12.0f,
+     PlayerOptions::OPTION_EXTERNAL},
+    {PlayerMotion::NODE_BODY, MetersToUnits(10.0f), ATTACK_KIND_EXPLOSION, 2.0f,
+     PlayerOptions::OPTION_EXTERNAL},
 };
 
 } // namespace
@@ -149,7 +161,7 @@ void AttackImpl::OnHitBefore(AttackCallbackParam &param) {
 }
 
 void AttackImpl::OnHitAfter(AttackCallbackParam &param) {
-    if ((param.m_result & 1) != 0) {
+    if ((param.m_result & ATTACK_RESULT_FLAG_HIT) != 0) {
         boost::shared_ptr<CharaColliAttack> attack = m_attack.lock();
         if (attack) {
             attack->AddHit(param.m_defender);

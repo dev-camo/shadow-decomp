@@ -175,11 +175,11 @@ class Helicopter : public Gadget {
     /* Clears STATE_RIDDEN and STATE_TOUCHED, enables the callbacks of both bars' collisions again,
      * but only after 1 second (DisableCollisionCallbacks with a time), and resets the rider. */
     void ReleaseRider();
-    /* The attack callback. Reports 5 unless the attack object still exists with bit 1 (0x2) of its
-     * word at 0x40 clear: then it reports 1 and, unless STATE_DESTROYED is already set, subtracts
-     * the callback parameter's m_damage from the health; when the health is then below 0 or
-     * IsNearZero reports it as 0, it reports 3, passes the attacker (GetAttacker), when there is
-     * one, to AddScore with SCORE_CITY_HELICOPTER and sets STATE_DESTROYED. */
+    /* The damage callback. An attack that is not a jump and whose attack object still exists gets
+     * ATTACK_RESULT_DAMAGED and, unless STATE_DESTROYED is already set, takes its damage from the
+     * health. When that is then below 0, or 0 as IsNearZero judges it, the result is
+     * ATTACK_RESULT_DESTROYED, the attacker (GetAttacker), when there is one, gets
+     * SCORE_CITY_HELICOPTER, and STATE_DESTROYED is set. Every other attack is blocked. */
     void OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
 
     static const char *s_name;

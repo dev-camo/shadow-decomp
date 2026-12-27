@@ -377,13 +377,13 @@ void Weight::OnTriggerCollision(ColliDetectArgs &args) {
 void Weight::OnAttack(AttackCallbackParam &param) {
     if (m_state != STATE_PAUSED) {
         if (boost::shared_ptr<CharaColliAttack> attack = param.m_attacker.lock()) {
-            if (attack->m_kindFlags & 2) {
-                param.m_result = 5;
+            if (attack->m_kindFlags & ATTACK_KIND_JUMP) {
+                param.m_result = ATTACK_RESULT_BLOCKED;
                 return;
             }
         }
 
-        param.m_result = 1;
+        param.m_result = ATTACK_RESULT_DAMAGED;
         m_health -= param.m_damage;
         if (m_health <= 0.0f) {
             m_resumeState = m_state;
@@ -392,7 +392,7 @@ void Weight::OnAttack(AttackCallbackParam &param) {
             m_timer = m_params.intervalDamage;
         }
     } else {
-        param.m_result = 5;
+        param.m_result = ATTACK_RESULT_BLOCKED;
     }
 }
 

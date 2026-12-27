@@ -80,10 +80,9 @@ class ItemBox {
      * 1 or 2, gives the item shown to the first player or NPC that touches the box
      * (ForEachPlayerOrNpcHit, GiveItem), and m_state becomes 3. */
     void OnCollision(ColliDetectArgs &args);
-    /* The attack callback (name inferred): sets the parameter's word at 0x54 to 5; then, while bit
-     * 0 of m_flags is set and m_state is 1 or 2, when the attack object and its owner still exist
-     * and the owner takes items (CharInfo::CanGetItem), requests the item shown for the owner
-     * (GiveItem) and sets m_state and the parameter's word to 3. */
+    /* The damage callback (name inferred). While bit 0 of m_flags is set and m_state is 1 or 2, an
+     * attacker that takes items (CharInfo::CanGetItem) gets the item shown (GiveItem), m_state
+     * becomes 3 and the result is ATTACK_RESULT_DESTROYED. Every other attack is blocked. */
     void OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* Loads the icon model of the item shown, or clears both icon models when the item has none
      * (name inferred). */

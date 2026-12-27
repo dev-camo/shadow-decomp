@@ -34,7 +34,7 @@ struct CityGadgetType {
     /* 0x04 */ s32 effectEntry;   /* the model entry the break effect looks up */
     /* 0x08 */ s32 brokenModelId; /* the model id in STATE_BROKEN; -1 when there is none */
     /* 0x0C */ u32 sound;         /* the sound played when the gadget breaks */
-    /* 0x10 */ u32 attackMask;    /* tested against the attack object's word at 0x40 */
+    /* 0x10 */ u32 attackMask;    /* the kinds of attack that damage it (AttackKindFlag) */
     /* 0x14 */ float health;
 };
 CHECK_SIZEOF(CityGadgetType, 0x18);
@@ -52,14 +52,14 @@ CHECK_SIZEOF(CityGadgetParams, 0x10);
 
 /* CityGadget (class name from RTTI; the gadget's descriptor is "CITYGADGET"): an object of the
  * CITYGADGET.BIN model of one of five types (CityGadgetType), scaled by its parameters. While the
- * state (kept in the owner's CityGadgetState) is STATE_INTACT, attacks whose attack object has one
- * of the type's attackMask bits set in its word at 0x40 reduce its health; the attack after which
- * the health is below 0, or 0 as IsNearZero judges it, enters STATE_BREAKING. An update in
- * STATE_BREAKING starts an effect and plays the type's sound, then either finishes the gadget or,
- * when the type has a broken model, shows that model in STATE_BROKEN (see UpdateBody). Behaviour,
- * method, member, state and type names are inferred, and so are the pointer (rather than reference)
- * spelling of the owner parameters and the const on m_type's pointee: the bytes pass an address and
- * read the table in place, which does not establish either. */
+ * state (kept in the owner's CityGadgetState) is STATE_INTACT, attacks of a kind in the type's
+ * attackMask reduce its health; the attack after which the health is below 0, or 0 as IsNearZero
+ * judges it, enters STATE_BREAKING. An update in STATE_BREAKING starts an effect and plays the
+ * type's sound, then either finishes the gadget or, when the type has a broken model, shows that
+ * model in STATE_BROKEN (see UpdateBody). Behaviour, method, member, state and type names are
+ * inferred, and so are the pointer (rather than reference) spelling of the owner parameters and the
+ * const on m_type's pointee: the bytes pass an address and read the table in place, which does not
+ * establish either. */
 class CityGadget : public Gadget {
   public:
     /* Creates the owner's CityGadgetState when the owner has none (SetAdapter::SetState) and keeps
@@ -111,13 +111,12 @@ class CityGadget : public Gadget {
      * (STATE_INTACT) or its broken model (any other state) can be locked, passes the three scale
      * parameters to its UnkSlot15. */
     void ApplyScale();
-    /* The callback that SetupModel passes to the attack object's SetDamageCallback. Stores 5 in the
-     * parameter's m_result. In STATE_INTACT, when the parameter's m_attacker can be locked and has
-     * one of the type's attackMask bits set in its word at 0x40, it stores 1 there instead,
-     * subtracts the parameter's m_damage from the health and copies its m_normal to its field_0x40.
-     * When the health is then below 0, or 0 as IsNearZero judges it, it stores 3, passes the
-     * attacker (GetAttacker), when there is one, to AddScore with SCORE_STAGE_BREAK_OBJ, and enters
-     * STATE_BREAKING. */
+    /* The damage callback. In STATE_INTACT, an attack of a kind in the type's attackMask, whose
+     * attack object still exists, takes its damage from the health (ATTACK_RESULT_DAMAGED), and the
+     * parameter's m_normal is copied to its field_0x40. When the health is then below 0, or 0 as
+     * IsNearZero judges it, the result is ATTACK_RESULT_DESTROYED, the attacker (GetAttacker), when
+     * there is one, gets SCORE_STAGE_BREAK_OBJ, and the state becomes STATE_BREAKING. Every other
+     * attack is blocked. */
     void OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
 
     static const char *s_name;

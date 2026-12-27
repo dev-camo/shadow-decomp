@@ -357,7 +357,7 @@ void BAGunShip::OnHit(ColliDetectArgs &args) {
 }
 
 void BAGunShip::OnAttack(AttackCallbackParam &param) {
-    param.m_result = 5;
+    param.m_result = ATTACK_RESULT_BLOCKED;
 
     if (m_hitTimer > 0.0f) {
         return;
@@ -365,7 +365,9 @@ void BAGunShip::OnAttack(AttackCallbackParam &param) {
 
     if (m_state == 3 || m_state == 4) {
         if (boost::shared_ptr<CharaColliAttack> attack = param.m_attacker.lock()) {
-            if ((attack->m_kindFlags & 0x3D0) == 0) {
+            if ((attack->m_kindFlags &
+                 (ATTACK_KIND_CHAOS_BLAST | ATTACK_KIND_BULLET | ATTACK_KIND_STICK |
+                  ATTACK_KIND_LASER | ATTACK_KIND_EXPLOSION)) == 0) {
                 return;
             }
 
@@ -373,11 +375,11 @@ void BAGunShip::OnAttack(AttackCallbackParam &param) {
             m_hitTimer = 0.5f;
 
             if (m_health > 0.0f) {
-                param.m_result = 1;
+                param.m_result = ATTACK_RESULT_DAMAGED;
                 AudioManager::Instance()->Play(0x7931, &m_charInfo->m_position, 0,
                                                SE_OPTION_POSITION);
             } else {
-                param.m_result = 3;
+                param.m_result = ATTACK_RESULT_DESTROYED;
                 m_state = 6;
 
                 if (boost::shared_ptr<CharInfo> attacker = attack->m_owner.lock()) {

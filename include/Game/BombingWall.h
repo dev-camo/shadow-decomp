@@ -18,10 +18,10 @@ struct BombingWallParams {
 CHECK_SIZEOF(BombingWallParams, 0x8);
 
 /* BombingWall (class name from RTTI): a wall that breaks when the switch of its com id is on, when
- * its attack callback reports an attack object with bit 0x200 of its word at 0x40 set, or, for type
- * 0 only, when the nearest character comes within its range. It then shows the break effect of its
- * type, plays a sound, turns that switch on and finishes (behaviour inferred). Method names marked
- * "(name inferred)" are not original; all member names are inferred. */
+ * an explosion hits it, or, for type 0 only, when the nearest character comes within its range. It
+ * then shows the break effect of its type, plays a sound, turns that switch on and finishes
+ * (behaviour inferred). Method names marked "(name inferred)" are not original; all member names
+ * are inferred. */
 class BombingWall : public Gadget {
   public:
     BombingWall(Task *parent, SetAdapter *owner);

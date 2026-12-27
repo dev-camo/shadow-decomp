@@ -49,17 +49,17 @@ class RollCircleObj {
     void Update(float dt);
     /* Shows the break effect of the model's file and plays the sound 0x7330 (name inferred). */
     void Break();
-    /* The attack object's callback (behaviour inferred): the attack's damage comes off the object's
-     * health. Once the health is below 0.0001, an object not yet queued passes the attacker's
-     * character info (if any) to AddScore with SCORE_CANYON_TORNADO_OBJ and is queued for breaking,
-     * and the attack is answered with 3; otherwise it is answered with 1. */
+    /* The damage callback (behaviour inferred): the attack's damage comes off the object's health.
+     * Once the health is below 0.0001, an object not yet queued passes the attacker's character
+     * info (if any) to AddScore with SCORE_CANYON_TORNADO_OBJ and is queued for breaking, and the
+     * attack gets ATTACK_RESULT_DESTROYED; otherwise it gets ATTACK_RESULT_DAMAGED. */
     void OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* The two callbacks the object gives its attack object with SetAttack. The first passes the
      * character info's velocity, divided by g_gameState.frameTime.play.time, to the attacked object
-     * as a direction at 0x34 and a length at 0x4C, with a damage of 1. The direction is normalised
-     * with Vector3::Normalize, which gives the zero vector for a vector shorter than 1e-6, so a
+     * as m_direction and m_speed, with a damage of 1. The direction is normalised with
+     * Vector3::Normalize, which gives the zero vector for a vector shorter than 1e-6, so a
      * stationary character passes a zero direction. The second queues the object for breaking when
-     * bit 0 of the word at 0x54 is set (behaviour inferred). */
+     * the result has ATTACK_RESULT_FLAG_HIT (behaviour inferred). */
     void fn_800D61C4(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     void fn_800D6170(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
 

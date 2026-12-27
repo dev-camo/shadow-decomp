@@ -44,8 +44,9 @@ class AttackImpl {
     void fn_801B5858(const boost::shared_ptr<CharaColliBase> &probe);
     /* Releases the probe when there is one (0x801B5828). */
     void fn_801B5828();
-    /* When the attack object still exists, sets it up with SetAttack (3, 0.0f, 1 and callbacks that
-     * forward to the first two callbacks), then stores the two callbacks (0x801B5688). */
+    /* When the attack object still exists, sets it up with SetAttack: body blows with the strength
+     * 3 and the damage 0, and callbacks that forward to the first two callbacks; then stores the
+     * two callbacks (0x801B5688). */
     void fn_801B5688(const AttackCallback &callback0, const AttackCallback &callback1);
     /* Clears the first two callbacks (0x801B545C). */
     void fn_801B545C();
@@ -58,10 +59,10 @@ class AttackImpl {
     void fn_801B507C(AttackCallbackParam &param);
     void fn_801B5034(AttackCallbackParam &param);
     /* When param's attack object and its owner (the attacker) still lock and field_0x0 is not null:
-     * if the attacker's m_userID equals field_0x0's or the attacker is an NPC (CATEGORY_NPC),
-     * stores 8 in param's word at 0x54 and returns without calling the third callback. In every
-     * other case, calls the third callback with param when one is set (0x801B4F04). field_0x0 must
-     * be null or point to a live character info; it is tested for null only. */
+     * if the attacker's m_userID equals field_0x0's or the attacker is an NPC (CATEGORY_NPC), the
+     * attack is ignored (ATTACK_RESULT_IGNORED) without calling the damage callback. In every other
+     * case, calls the damage callback with param when one is set (0x801B4F04). field_0x0 must be
+     * null or point to a live character info; it is tested for null only. */
     void fn_801B4F04(AttackCallbackParam &param);
 
     /* 0x00 */ CharInfo *field_0x0;
@@ -98,7 +99,7 @@ void AttackImpl::fn_801B5688(const AttackCallback &callback0, const AttackCallba
     boost::shared_ptr<CharaColliAttack> attack = m_attack.lock();
 
     if (attack) {
-        attack->SetAttack(3, 0.0f, 1,
+        attack->SetAttack(3, 0.0f, ATTACK_KIND_BODY,
                           AttackCallback(boost::bind(&AttackImpl::fn_801B507C, this, _1)),
                           AttackCallback(boost::bind(&AttackImpl::fn_801B5034, this, _1)));
     }
@@ -148,11 +149,11 @@ void AttackImpl::fn_801B4F04(AttackCallbackParam &param) {
             int attackerUserID = attacker->GetUserID();
 
             if (attackerUserID == field_0x0->GetUserID()) {
-                param.m_result = 8;
+                param.m_result = ATTACK_RESULT_IGNORED;
                 return;
             }
             if (attacker->GetCategory() == CharInfo::CATEGORY_NPC) {
-                param.m_result = 8;
+                param.m_result = ATTACK_RESULT_IGNORED;
                 return;
             }
         }

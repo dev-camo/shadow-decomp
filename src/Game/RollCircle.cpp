@@ -83,7 +83,7 @@ RollCircleObj::RollCircleObj(SetAdapter *owner, RollCircle *holder, u32 index)
         if (attack.get() != 0) {
             attack->SetDamageCallback(
                 4, AttackCallback(boost::bind(&RollCircleObj::OnAttack, this, _1)));
-            attack->SetAttack(4, 1.0f, 1,
+            attack->SetAttack(4, 1.0f, ATTACK_KIND_BODY,
                               AttackCallback(boost::bind(&RollCircleObj::fn_800D61C4, this, _1)),
                               AttackCallback(boost::bind(&RollCircleObj::fn_800D6170, this, _1)));
         }
@@ -159,7 +159,7 @@ void RollCircleObj::fn_800D61C4(AttackCallbackParam &param) {
 }
 
 void RollCircleObj::fn_800D6170(AttackCallbackParam &param) {
-    if (param.m_result & 1) {
+    if (param.m_result & ATTACK_RESULT_FLAG_HIT) {
         if (!m_holder->IsQueued(m_index)) {
             m_holder->Queue(m_index);
         }
@@ -184,9 +184,9 @@ void RollCircleObj::OnAttack(AttackCallbackParam &param) {
             m_holder->Queue(m_index);
         }
 
-        param.m_result = 3;
+        param.m_result = ATTACK_RESULT_DESTROYED;
     } else {
-        param.m_result = 1;
+        param.m_result = ATTACK_RESULT_DAMAGED;
     }
 }
 

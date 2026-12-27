@@ -361,7 +361,7 @@ void EggLastMech::InitCollision() {
         boost::weak_ptr<CharaColliAttack> attackWeak =
             CharaColliManagerSingleton::Instance()->CreateAttack(m_probe);
         if (boost::shared_ptr<CharaColliAttack> attack = attackWeak.lock()) {
-            attack->SetAttack(1, 1.0f, 1,
+            attack->SetAttack(1, 1.0f, ATTACK_KIND_BODY,
                               AttackCallback(boost::bind(&EggLastMech::OnHitBefore, this, _1)),
                               AttackCallback(boost::bind(&EggLastMech::OnHitAfter, this, _1)));
             attack->SetDamageCallback(
@@ -388,37 +388,40 @@ void EggLastMech::OnHitBefore(AttackCallbackParam &param) {
 
 void EggLastMech::OnHitAfter(AttackCallbackParam &param) {}
 
-/* Halves m_velocity. When param.m_attacker has not expired and the m_kindFlags of the attack object
- * it locks to have one of the bits 0xA10 set, sets param.m_result to 1 and passes 0x6002
- * (RandomInt(2) nonzero) or 0x6003 to m_effectController->PlaySoundAtMech; otherwise, when
- * param.m_defenderRange is not null and its field_0x20 is kTargetFrame, sets param.m_result to 1
- * and passes 0x7F36. Then, when param.m_result is 1, it takes the damage (ApplyDamage) and passes
- * 0x225, param.m_point and the angles of param.field_0x40 (GetAngleXY) to LaunchEffectAtDirection;
- * for any other value it sets param.m_result to 5. m_effectController is used without a test. */
+/* Halves m_velocity. For a Chaos Blast, an explosion or a homing bullet whose attack object still
+ * exists, sets param.m_result to ATTACK_RESULT_DAMAGED and passes 0x6002 (RandomInt(2) nonzero) or
+ * 0x6003 to m_effectController->PlaySoundAtMech; otherwise, when param.m_defenderRange is not null
+ * and its field_0x20 is kTargetFrame, sets it to ATTACK_RESULT_DAMAGED too and passes 0x7F36. Then,
+ * when that is the result (also when it is only left from the mech's own attack on the same object,
+ * see AttackCallbackParam::m_result), it takes the damage (ApplyDamage) and passes 0x225,
+ * param.m_point and the angles of param.field_0x40 (GetAngleXY) to LaunchEffectAtDirection; every
+ * other attack is blocked. m_effectController is used without a test. */
 void EggLastMech::OnDamage(AttackCallbackParam &param) {
     /* Read before the call: the original loads param.m_defenderRange before Vector3::Scale. */
     SonicteamUSA::System::Range::RangeBase *part = param.m_defenderRange;
     m_velocity *= 0.5f;
-    if (!param.m_attacker.expired() && (param.m_attacker.lock()->m_kindFlags & 0xA10)) {
-        param.m_result = 1;
+    if (!param.m_attacker.expired() &&
+        (param.m_attacker.lock()->m_kindFlags &
+         (ATTACK_KIND_CHAOS_BLAST | ATTACK_KIND_EXPLOSION | ATTACK_KIND_HOMING_BULLET))) {
+        param.m_result = ATTACK_RESULT_DAMAGED;
         if (RandomInt(2) != 0) {
             m_effectController->PlaySoundAtMech(0x6002);
         } else {
             m_effectController->PlaySoundAtMech(0x6003);
         }
     } else if (part != 0 && part->field_0x20 == kTargetFrame) {
-        param.m_result = 1;
+        param.m_result = ATTACK_RESULT_DAMAGED;
         m_effectController->PlaySoundAtMech(0x7F36);
     }
 
-    if (param.m_result == 1) {
+    if (param.m_result == ATTACK_RESULT_DAMAGED) {
         ApplyDamage(param);
         Vector3 angles(g_zeroVector);
         GetAngleXY(param.field_0x40, &angles.x, &angles.y);
         LaunchEffectAtDirection(EFFECT_LAUNCHER_COMMON, param.m_point, &angles, 0x225,
                                 &GetFrameTime()->scale);
     } else {
-        param.m_result = 5;
+        param.m_result = ATTACK_RESULT_BLOCKED;
     }
 }
 

@@ -1,6 +1,8 @@
 #ifndef GAME_CHARACOLLIATTACK_H
 #define GAME_CHARACOLLIATTACK_H
 
+#include "Game/AttackKind.h"
+#include "Game/AttackResult.h"
 #include "Game/Callback.h"
 #include "Game/CharInfo.h"
 #include "Game/AttackWeakList.h"
@@ -32,7 +34,7 @@ class AttackCallbackParam {
      * (out-of-line copy at USA (GUPE8P) 0x800C6600). */
     AttackCallbackParam()
         : m_direction(0.0f, 0.0f, 0.0f), field_0x40(0.0f, 0.0f, 0.0f), m_speed(0.0f),
-          m_damage(0.0f), m_result(0) {}
+          m_damage(0.0f), m_result(ATTACK_RESULT_NONE) {}
 
     /* 0x00 */ boost::weak_ptr<CharaColliAttack> m_attacker;
     /* 0x08 */ boost::weak_ptr<CharaColliAttack> m_defender;
@@ -63,9 +65,10 @@ class AttackCallbackParam {
     /* What the hit takes from the health. EggCannon::DamageCallback of the North American Xbox
      * release prints it: "Damage:%f Hp:%f" (0x1C4AA0, USA (GUPE8P) 0x800CE5E4). */
     /* 0x50 */ float m_damage;
-    /* What became of the attack, set by the damage callback; 0 when it says nothing. Signed:
-     * Meteors compares it as a signed value. */
-    /* 0x54 */ s32 m_result;
+    /* What the damage callback answers. When two objects attack each other,
+     * CharaColliManager::RunAttackCallbacks uses one parameter for both directions and does not
+     * clear this in between, so the second damage callback finds the answer of the first. */
+    /* 0x54 */ AttackResult m_result;
     /* The payload that the caller of CharaColliManager::RunAttackCallbacks passed (stored at USA
      * (GUPE8P) 0x800C63E0 and 0x800C64D4). The callbacks run before that function returns, so what
      * it points to only has to live for that call. The manager does not know its type (void pointer

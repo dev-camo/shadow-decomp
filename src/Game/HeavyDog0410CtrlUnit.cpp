@@ -253,23 +253,22 @@ bool HeavyDog0410CtrlUnit_Mine::Update(float arg) {
     return false;
 }
 
-/* The second callback of the attack object of m_probe. Stores 1 in param.m_result and reads the
- * word at 0x40 of the attack object that param.m_attacker refers to: with bit 3 set, state 0
- * becomes state 1 and every other state becomes state 3; otherwise the state becomes 3 when the low
- * three bits are all clear. m_time is cleared in every case (behaviour from the body; the meanings
- * of the bits are unknown). The attack object is used without a check that it still exists. */
+/* The damage callback of m_probe's attack object. Every attack gets ATTACK_RESULT_DAMAGED. A homing
+ * attack turns state 0 into state 1 and every other state into state 3; any other attack leads to
+ * state 3 unless it is a body blow, a jump or a dash. m_time is cleared in every case (behaviour
+ * from the body). The attack object is used without a check that it still exists. */
 void HeavyDog0410CtrlUnit_Mine::OnDamage(AttackCallbackParam &param) {
-    param.m_result = 1;
+    param.m_result = ATTACK_RESULT_DAMAGED;
 
     boost::shared_ptr<CharaColliAttack> attack(param.m_attacker.lock());
-    u32 flags = attack->m_kindFlags;
-    if (flags & 8) {
+    u32 kindFlags = attack->m_kindFlags;
+    if (kindFlags & ATTACK_KIND_HOMING_ATTACK) {
         if (m_state == 0) {
             m_state = 1;
         } else {
             m_state = 3;
         }
-    } else if ((flags & 7) == 0) {
+    } else if ((kindFlags & (ATTACK_KIND_BODY | ATTACK_KIND_JUMP | ATTACK_KIND_DASH)) == 0) {
         m_state = 3;
     }
     m_time = 0.0f;

@@ -255,15 +255,15 @@ void ElecCristalWall::OnAttack(AttackCallbackParam &param) {
 
         m_health--;
         if (m_health <= 0) {
-            param.m_result = 3;
+            param.m_result = ATTACK_RESULT_DESTROYED;
             m_state = STATE_HEALTH_USED_UP;
             AudioManager::Instance()->Play(0x7241, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
         } else {
-            param.m_result = 1;
+            param.m_result = ATTACK_RESULT_DAMAGED;
             AudioManager::Instance()->Play(0x7240, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
         }
     } else {
-        param.m_result = 1;
+        param.m_result = ATTACK_RESULT_DAMAGED;
     }
 }
 

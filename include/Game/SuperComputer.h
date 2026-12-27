@@ -45,10 +45,10 @@ class SetSuperComputer : public Gadget {
     /* Places the model at the character info, turned about the y axis by the character info's
      * rotation, and the second object and the Target above it (name inferred). */
     void UpdateModelMatrix();
-    /* The model attack object's callback (name inferred). In states 1 to 4 and while m_recoveryTime
-     * is not positive, an attack whose attack object has one of the bits 0x3D0 set in its word at
-     * 0x40 subtracts the attack's damage from the health; the callback then reports 1, or 3 once
-     * the health is used up, and 5 otherwise. */
+    /* The damage callback of the model (name inferred). In states 1 to 4 and while m_recoveryTime
+     * is not positive, a Chaos Blast, a bullet, a stick, a laser or an explosion takes its damage
+     * from the health and gets ATTACK_RESULT_DAMAGED, or ATTACK_RESULT_DESTROYED once the health is
+     * used up. Every other attack is blocked. */
     void OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* True in states 1 to 4, the states in which attacks can damage the gadget (name inferred). */
     bool IsDamageable() const;

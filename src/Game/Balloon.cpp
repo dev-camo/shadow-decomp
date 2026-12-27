@@ -278,13 +278,13 @@ void Balloon::OnCollision(ColliDetectArgs &args) {
 void Balloon::OnAttack(AttackCallbackParam &param) {
     if (m_state == STATE_STRAIGHT || m_state == STATE_ROUNDTRIP || m_state == STATE_CIRCLE) {
         if (boost::shared_ptr<CharaColliAttack> attack = param.m_attacker.lock()) {
-            if ((attack->m_kindFlags & 0x240) == 0) {
-                param.m_result = 5;
+            if ((attack->m_kindFlags & (ATTACK_KIND_BULLET | ATTACK_KIND_EXPLOSION)) == 0) {
+                param.m_result = ATTACK_RESULT_BLOCKED;
                 return;
             }
         }
 
-        param.m_result = 3;
+        param.m_result = ATTACK_RESULT_DESTROYED;
 
         /* Matching workaround: the weak pointer is a local of its own block. The original
          * destroys it (0x800E6E50) before it stores state 4; declared in the enclosing block it
@@ -306,7 +306,7 @@ void Balloon::OnAttack(AttackCallbackParam &param) {
 
         m_state = STATE_DONE;
     } else {
-        param.m_result = 5;
+        param.m_result = ATTACK_RESULT_BLOCKED;
     }
 }
 

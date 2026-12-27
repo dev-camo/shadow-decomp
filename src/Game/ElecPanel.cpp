@@ -279,7 +279,7 @@ void ElecPanel::OnCollisionEnd(ColliDetectArgs &args) {
 }
 
 void ElecPanel::OnAttack(AttackCallbackParam &param) {
-    param.m_result = 5;
+    param.m_result = ATTACK_RESULT_BLOCKED;
 
     if (SwitchManager::Instance()->GetState(m_comId) != 1) {
         std::set<boost::weak_ptr<CharInfo> >::iterator found;
@@ -307,7 +307,9 @@ void ElecPanel::OnAttack(AttackCallbackParam &param) {
         }
 
         boost::shared_ptr<CharaColliAttack> attack(param.m_attacker);
-        if (attack && (attack->m_kindFlags & 0xBC0)) {
+        if (attack &&
+            (attack->m_kindFlags & (ATTACK_KIND_BULLET | ATTACK_KIND_STICK | ATTACK_KIND_LASER |
+                                    ATTACK_KIND_EXPLOSION | ATTACK_KIND_HOMING_BULLET))) {
             boost::shared_ptr<CharInfo> attacker(attack->m_owner);
             if (attacker && attacker->GetCategory() == CharInfo::CATEGORY_PLAYER) {
                 found = field_0x94.find(boost::weak_ptr<CharInfo>(attacker));

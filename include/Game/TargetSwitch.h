@@ -78,13 +78,12 @@ class TargetSwitch : public Gadget {
      * position. It also adds the owner's position to a copy of the offset, a result that it does
      * not use. */
     void UpdatePosition(float angle);
-    /* The attack object's callback at 0x1C. In state 4, or when the attack object of the attack
-     * still exists (its weak pointer locks) and has bit 0x2 set in its word at 0x40, it reports 5
-     * and does nothing else. Otherwise it takes the attack's damage from the hit points. When they
-     * are then <= 0, it reports 3, enters state 4 (which the next update handles) and tries to play
-     * sound 0x100F; otherwise (a NaN included) it reports 1 and tries to play sound 0x100E. Then it
-     * calls the model's RequestMotion(0) when the model pointer is non-null and recolours the model
-     * (SetColor). */
+    /* The damage callback. It blocks jumps and, in STATE_DESTROYED, every attack. Any other attack
+     * takes its damage from the hit points. When they are then <= 0, the result is
+     * ATTACK_RESULT_DESTROYED, the state becomes STATE_DESTROYED (which the next update handles)
+     * and it tries to play sound 0x100F; otherwise (a NaN included) the result is
+     * ATTACK_RESULT_DAMAGED and it tries to play sound 0x100E. Then it calls the model's
+     * RequestMotion(0) when the model pointer is non-null and recolours the model (SetColor). */
     void OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* When the model pointer is non-null, calls the model's DisableAllMaterialSettings and passes
      * it a name for the hit points to EnableMaterialSetting (a colour, inferred from the words):

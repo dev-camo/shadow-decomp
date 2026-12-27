@@ -83,10 +83,10 @@ class Walker : public TVehicleBase {
      * (name inferred). */
     static TVehicleBase *Create(int kind);
 
-    /* The attack part's third callback: unless state 2 lets the hit pass (see below), passes the
-     * hit to fn_801AD7DC and sets the result (param.m_result) to 3 when fn_801B64F8 then returns 0
-     * or less, otherwise to 1. In state 2, a hit from an attack object whose word at 0x38 is 1 or
-     * more and below m_position sets the result to 5 instead. */
+    /* The attack part's damage callback: passes the hit to fn_801AD7DC. The result is
+     * ATTACK_RESULT_DESTROYED when fn_801B64F8 then returns 0 or less, otherwise
+     * ATTACK_RESULT_DAMAGED. In state 2, a hit below m_position by an attack with a strength of 1
+     * or more is blocked instead. */
     void fn_801AD61C(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* The attack part's second callback; does nothing. */
     void fn_801AD6FC(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);

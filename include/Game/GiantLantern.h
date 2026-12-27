@@ -17,12 +17,11 @@ class GiantLanternSetState;
 
 /* GiantLantern (class name from RTTI; the gadget's descriptor has the same name): a gadget without
  * a model of its own. A probe sphere around its character info carries an attack object, and an
- * attack whose flag word has bit 0x400 lights the lantern. Once lit it starts an effect at its
- * position, plays the sounds 0x7431 and 0x7430, sets the state of its com id, calls AddCount(1, 0)
- * on the mission that fn_800740E4 returns for 0 when it locks to a non-null pointer, calls
- * SetAdapter::KeepState on its owner and drops the object (GiMissionTarget::Create) that it shows
- * above itself while unlit (behaviour inferred). Method and member names are inferred unless they
- * are placeholders. */
+ * attack with fire lights the lantern. Once lit it starts an effect at its position, plays the
+ * sounds 0x7431 and 0x7430, sets the state of its com id, calls AddCount(1, 0) on the mission that
+ * fn_800740E4 returns for 0 when it locks to a non-null pointer, calls SetAdapter::KeepState on its
+ * owner and drops the object (GiMissionTarget::Create) that it shows above itself while unlit
+ * (behaviour inferred). Method and member names are inferred unless they are placeholders. */
 class GiantLantern : public Gadget {
   public:
     GiantLantern(Task *parent, SetAdapter *owner);
@@ -42,9 +41,9 @@ class GiantLantern : public Gadget {
      * the weak effect reference has not expired and locks to a non-null effect, and, while there
      * is an object, places it s_objectHeight above that position (name inferred). */
     void UpdatePositions();
-    /* The attack object's callback that SetDamageCallback installs (behaviour inferred): an attack
-     * of a player or NPC (IsAttackedByPlayerOrNpc) whose flag word has bit 0x400 lights the lantern
-     * while it is unlit and is answered with 1; every other attack is answered with 5. */
+    /* The damage callback (behaviour inferred): a player or NPC (IsAttackedByPlayerOrNpc) who
+     * attacks with fire lights the lantern while it is unlit and gets ATTACK_RESULT_DAMAGED. Every
+     * other attack is blocked. */
     void OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* The first callback passed to SetAttack (name inferred): stores the normalised direction from
      * the character info's position to param's m_point in m_direction, 10 in m_speed and 1 in
