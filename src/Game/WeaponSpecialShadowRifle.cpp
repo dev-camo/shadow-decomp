@@ -163,7 +163,7 @@ Weapon::Item *ShadowRifle::CreateItem() {
 /* The shadow rifle's weapon kind description (layout in WeaponItem.h). The first word of the record
  * of weapon kind 0x43 in the weapon table at 0x8051DF38 (the word at 0x8051E368, USA (GUPE8P))
  * points to it. */
-UnkWeaponDescription_8005B9D4 lbl_8054D518 = {
+UnkWeaponDescription_8005B9D4 g_shadowRifleDescription = {
     ShadowRifle::s_name,
     ShadowRifle::Create,
     ShadowRifle::CreateItem,

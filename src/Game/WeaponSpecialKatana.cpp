@@ -254,7 +254,7 @@ Weapon::Item *Katana::CreateKatana02Item() {
 } // namespace
 
 /* The weapon kind descriptions of the two katanas (layout in WeaponItem.h). */
-UnkWeaponDescription_8005B9D4 lbl_8054D2C0 = {
+UnkWeaponDescription_8005B9D4 g_katana01Description = {
     s_katana01Name,
     Katana::CreateKatana01,
     Katana::CreateKatana01Item,
@@ -269,7 +269,7 @@ UnkWeaponDescription_8005B9D4 lbl_8054D2C0 = {
     0.0f,
 };
 
-UnkWeaponDescription_8005B9D4 lbl_8054D2F0 = {
+UnkWeaponDescription_8005B9D4 g_katana02Description = {
     s_katana02Name,
     Katana::CreateKatana02,
     Katana::CreateKatana02Item,
