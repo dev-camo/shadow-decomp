@@ -51,7 +51,7 @@ class SuctionPillar : public Gadget {
     /* 0x30 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
     /* 0x38 */ boost::shared_ptr<GadgetModelInfo> m_model;
     /* 0x40 */ boost::shared_ptr<Target> m_objects[2];
-    /* 0x50 */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> m_target;
+    /* 0x50 */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> m_particleCtrl;
     /* 0 until the first update after construction or a reset, then 1 while waiting for the
      * command and rising, and 2 once the pillar has stopped (inferred). */
     /* 0x58 */ s32 m_state;

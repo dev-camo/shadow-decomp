@@ -112,13 +112,13 @@ Helicopter::Helicopter(Task *parent, SetAdapter *owner) : Gadget(parent, owner),
 
     UpdateModelMatrix();
 
-    m_effectTarget = fn_80166AF4();
+    m_particleCtrl = CreateGadgetParticleCtrl();
     {
-        UnkWeakHolder_800CC6C8 weakTarget;
+        WeakGadgetParticleCtrl weakParticleCtrl;
 
-        weakTarget.ptr = m_effectTarget;
-        m_model->ForAllParts(fn_80169D00, &weakTarget);
-        m_effectTarget->PlayRefExternal(-1);
+        weakParticleCtrl.ptr = m_particleCtrl;
+        m_model->ForAllParts(AddPartToParticleCtrl, &weakParticleCtrl);
+        m_particleCtrl->PlayRefExternal(-1);
     }
 
     m_sound = PlayLoopFollowing(0x713B, &m_charInfo->m_position, this);
@@ -140,9 +140,9 @@ void Helicopter::Create(SetAdapter *owner) {
 
 void Helicopter::UpdateBody(float dt) {
     if (m_states.Test(STATE_DESTROYED)) {
-        if (m_effectTarget.get() != 0) {
-            m_effectTarget->fn_80166F88();
-            m_effectTarget.reset();
+        if (m_particleCtrl.get() != 0) {
+            m_particleCtrl->Stop();
+            m_particleCtrl.reset();
         }
         m_model->Hide();
         m_model->DisableAllCollisionSettings();
@@ -198,8 +198,8 @@ void Helicopter::UpdateBody(float dt) {
     m_model->Update(dt);
     m_barCollisionA->Update(dt);
     m_barCollisionB->Update(dt);
-    if (m_effectTarget.get() != 0) {
-        m_effectTarget->fn_8016761C(dt);
+    if (m_particleCtrl.get() != 0) {
+        m_particleCtrl->Update(dt);
     }
 }
 

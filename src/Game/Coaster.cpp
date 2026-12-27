@@ -138,7 +138,7 @@ class Coaster : public Gadget {
     /* 0x40 */ boost::shared_ptr<Target> m_object;
     /* 0x48 */ boost::shared_ptr<GadgetModelInfo> m_model;
     /* 0x50 */ boost::shared_ptr<GadgetCharCollision> m_charCollision;
-    /* 0x58 */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> m_target;
+    /* 0x58 */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> m_particleCtrl;
     /* States 0 and 3 wait at the path's current position, which is an end of the path after a
      * ride: from state 0 the next ride goes forward and from state 3 it goes in reverse. When a
      * ride in state 1 or 2 arrives, UpdateBody picks 3 when the reverse flag is 0 and 0 otherwise,
@@ -214,11 +214,11 @@ Coaster::Coaster(Task *parent, SetAdapter *owner)
     m_object = fn_801E7128(boost::weak_ptr<CharInfo>(m_charInfo), 0x2000);
     UpdateModelMatrix();
 
-    m_target = fn_80166AF4();
+    m_particleCtrl = CreateGadgetParticleCtrl();
 
-    UnkWeakHolder_800CC6C8 weakTarget;
-    weakTarget.ptr = m_target;
-    m_model->ForAllParts(fn_80169D00, &weakTarget);
+    WeakGadgetParticleCtrl weakParticleCtrl;
+    weakParticleCtrl.ptr = m_particleCtrl;
+    m_model->ForAllParts(AddPartToParticleCtrl, &weakParticleCtrl);
 }
 
 Coaster::~Coaster() {
@@ -320,8 +320,8 @@ void Coaster::UpdateBody(float dt) {
             character->ReceiveCommand(new SetVelocityCommand(&launch, 4));
             character->ReceiveCommand(new Player::LaunchCommand(0, 4));
 
-            if (m_target.get() != 0) {
-                m_target->fn_80166F88();
+            if (m_particleCtrl.get() != 0) {
+                m_particleCtrl->Stop();
             }
 
             GadgetBuilder::SoundInfo *soundInfo = GadgetBuilder::FindSoundInfo(
@@ -380,8 +380,8 @@ void Coaster::UpdateBody(float dt) {
 
         BuildMatrices();
         if (arrived) {
-            if (m_target.get() != 0) {
-                m_target->fn_80166F88();
+            if (m_particleCtrl.get() != 0) {
+                m_particleCtrl->Stop();
             }
 
             GadgetBuilder::SoundInfo *soundInfo = GadgetBuilder::FindSoundInfo(
@@ -430,8 +430,8 @@ void Coaster::UpdateBody(float dt) {
 
     UpdateModelMatrix();
     m_model->Update(dt);
-    if (m_target.get() != 0) {
-        m_target->fn_8016761C(dt);
+    if (m_particleCtrl.get() != 0) {
+        m_particleCtrl->Update(dt);
     }
     if (m_charCollision.get() != 0) {
         m_charCollision->Update(dt);
@@ -652,13 +652,13 @@ void Coaster::OnCommand(CharCommand &command) {
 
             if (m_state == 0) {
                 m_reversed = 0;
-                if (m_target.get() != 0) {
-                    m_target->PlayRefExternal(1);
+                if (m_particleCtrl.get() != 0) {
+                    m_particleCtrl->PlayRefExternal(1);
                 }
             } else {
                 m_reversed = 1;
-                if (m_target.get() != 0) {
-                    m_target->PlayRefExternal(2);
+                if (m_particleCtrl.get() != 0) {
+                    m_particleCtrl->PlayRefExternal(2);
                 }
             }
             m_timer = 0.4f;

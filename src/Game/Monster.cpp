@@ -96,11 +96,11 @@ Monster::Monster(Task *parent, SetAdapter *owner)
 
     ReadOwner(owner);
 
-    m_target = fn_80166AF4();
+    m_particleCtrl = CreateGadgetParticleCtrl();
 
-    UnkWeakHolder_800CC6C8 weakTarget;
-    weakTarget.ptr = m_target;
-    m_model->ForAllParts(fn_80169D00, &weakTarget);
+    WeakGadgetParticleCtrl weakParticleCtrl;
+    weakParticleCtrl.ptr = m_particleCtrl;
+    m_model->ForAllParts(AddPartToParticleCtrl, &weakParticleCtrl);
 }
 
 Monster::~Monster() {
@@ -242,7 +242,7 @@ void Monster::UpdateBody(float dt) {
 
             while (stMtnGetEvent(control, 0, &eventId, &payload, 0)) {
                 if (eventId == 0x5000) {
-                    m_target->Play(*static_cast<int *>(payload));
+                    m_particleCtrl->Play(*static_cast<int *>(payload));
                 } else if (eventId == 0x5001) {
                     u32 *sound = static_cast<u32 *>(payload);
                     AudioManager::Instance()->Play(static_cast<u16>(*sound),
@@ -254,7 +254,7 @@ void Monster::UpdateBody(float dt) {
         }
     }
 
-    m_target->fn_8016761C(dt);
+    m_particleCtrl->Update(dt);
 }
 
 void Monster::ResetFromOwner(SetAdapter *owner) {
@@ -318,7 +318,7 @@ void Monster::OnControl(int kind) {
             m_model->SetupMotion(0);
             m_model->RequestMotion(0, 1);
             m_model->Show();
-            m_target->PlayRefExternal(1);
+            m_particleCtrl->PlayRefExternal(1);
             UpdateModelMatrix();
             AudioManager::Instance()->Play(s_actionSound, &m_charInfo->m_position, 0,
                                            SE_OPTION_POSITION);
@@ -336,7 +336,7 @@ void Monster::OnControl(int kind) {
         break;
 
     case 2: /* END */
-        m_target->fn_80166F88();
+        m_particleCtrl->Stop();
         AudioManager::Instance()->Play(s_actionSound, &m_charInfo->m_position, 0,
                                        SE_OPTION_POSITION);
         Finish();

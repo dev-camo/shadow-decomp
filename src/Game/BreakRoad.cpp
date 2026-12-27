@@ -1,8 +1,8 @@
 /* BreakRoad (class name from RTTI; the gadget's descriptor is "FALL_HIWAY"): a road section whose
  * model sets up one entry per road type. When the switch of its com id is on (SwitchManager), it
- * starts the motion of that entry, creates a target object and plays sound 0x7154. An accepted
- * attack starts the motion without the target and the sound. Half a second later it calls the
- * model's DisableAllCollisionSettings, and once the motion's work flag 3 is set it finishes
+ * starts the motion of that entry, creates a particle control and plays sound 0x7154. An accepted
+ * attack starts the motion without the particle control and the sound. Half a second later it calls
+ * the model's DisableAllCollisionSettings, and once the motion's work flag 3 is set it finishes
  * (behaviour inferred). File name inferred from the class. Method names marked "(name inferred)" in
  * the header are not original. Definitions are in reverse address order (deferred inlining emits
  * functions last-defined first). */
@@ -72,11 +72,11 @@ void BreakRoad::UpdateBody(float dt) {
         break;
 
     case 1: {
-        m_target = fn_80166AF4();
-        UnkWeakHolder_800CC6C8 weakTarget;
-        weakTarget.ptr = m_target;
-        m_model->ForAllParts(fn_80169D00, &weakTarget);
-        m_target->Play(-1);
+        m_particleCtrl = CreateGadgetParticleCtrl();
+        WeakGadgetParticleCtrl weakParticleCtrl;
+        weakParticleCtrl.ptr = m_particleCtrl;
+        m_model->ForAllParts(AddPartToParticleCtrl, &weakParticleCtrl);
+        m_particleCtrl->Play(-1);
         m_state = 2;
         AudioManager::Instance()->Play(0x7154, 0, 0);
         break;

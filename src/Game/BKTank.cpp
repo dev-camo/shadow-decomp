@@ -148,8 +148,8 @@ void SetBKTank::Update(float dt) {
     if (m_model.get() != 0) {
         m_model->Update(dt);
     }
-    if (field_0x14.get() != 0) {
-        field_0x14->fn_8016761C(dt);
+    if (m_particleCtrl.get() != 0) {
+        m_particleCtrl->Update(dt);
     }
 
     m_hitTimer -= dt;

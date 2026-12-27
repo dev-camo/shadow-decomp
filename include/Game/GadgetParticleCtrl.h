@@ -20,106 +20,122 @@ class EffectElement;
 
 namespace GadgetParticle {
 
+/* The values of ATTR_PTCL.PTCLCATEGORY: the file that has the effect (names inferred). In the
+ * gadget models on the USA disc (GUPE8P) 1337 emitters have the first value and 8 the second. */
+enum {
+    CATEGORY_STAGE = 0, /* the stage's own effects (fn_80168C48) */
+    CATEGORY_COMMON = 1 /* common/CommonEffect.one (fn_8015D7DC) */
+};
+
+/* The bits of ATTR_PTCL.PTCLFLAG (names inferred). The models on that disc set the first two
+ * only. */
+enum {
+    EMITTER_EXTERNAL = 0x1,     /* played by PlayExternal and PlayRefExternal, not by Play */
+    EMITTER_VISIBLE = 0x2,      /* the atomic stays visible */
+    EMITTER_FOLLOWS_FRAME = 0x4 /* set by PlayRef and PlayRefExternal, for Update */
+};
+
 /* One particle emitter of a gadget model: an atomic whose geometry carries the ATTR_PTCL user data
- * (the record's name is a placeholder). The North American Xbox release prints the first four
- * members as "Category:%d ID:%d Flag:%d Num:%d" (0x17FA40). */
-struct UnkParticleEntry {
-    UnkParticleEntry() : category(-1), id(-1), flag(-1), num(0), frame(0) {}
-    ~UnkParticleEntry() {}
+ * (name inferred). The North American Xbox release prints the first four members as
+ * "Category:%d ID:%d Flag:%d Num:%d" (0x17FA40). */
+struct ParticleEmitter {
+    ParticleEmitter() : category(-1), id(-1), flag(-1), num(0), frame(0) {}
+    ~ParticleEmitter() {}
 
-    /* Deactivates the effect element, when it is still alive, and drops it (behaviour from its
-     * body; the name is a placeholder). */
-    void fn_80166D90();
-    /* Asks the effect element, when it is still alive, to stop, and drops it (behaviour from its
-     * body; the name is a placeholder). */
-    void fn_80166EE8();
+    /* Deactivates the effect, when it is still alive, and drops it (name inferred). */
+    void Deactivate();
+    /* Asks the effect, when it is still alive, to stop, and drops it (name inferred). */
+    void Stop();
 
-    /* 0x00 */ int category; /* ATTR_PTCL.PTCLCATEGORY: 0 or 1 selects the effect factory */
-    /* 0x04 */ int id;       /* ATTR_PTCL.PTCLID */
-    /* 0x08 */ int flag;     /* ATTR_PTCL.PTCLFLAG; bit 1 set: keep the atomic visible */
-    /* 0x0C */ int num;      /* ATTR_ID.ATTR_ID: the number that the functions below compare */
+    /* 0x00 */ int category; /* ATTR_PTCL.PTCLCATEGORY */
+    /* 0x04 */ int id;       /* ATTR_PTCL.PTCLID: the number of the effect in its file */
+    /* 0x08 */ int flag;     /* ATTR_PTCL.PTCLFLAG */
+    /* 0x0C */ int num;      /* ATTR_ID.ATTR_ID: the number that the gadgets pass */
     /* 0x10 */ RwFrame *frame;
     /* 0x14 */ Matrix34 matrix; /* the frame's matrix, transposed to rows */
     /* 0x44 */ boost::weak_ptr<Effect::System::EffectElement> element;
 };
-CHECK_SIZEOF(UnkParticleEntry, 0x4C);
+CHECK_SIZEOF(ParticleEmitter, 0x4C);
 
-/* The 0x10-byte object that fn_80166AF4 creates for gadgets such as BDTrue and CityLaser: the
- * gadget keeps it alive through a shared pointer, passes a weak pointer to it to the model's part
- * callback and gives it the update's time step. It keeps the model's particle emitters. */
+/* The particle effects of a gadget model. A gadget creates the object with
+ * CreateGadgetParticleCtrl, has every part of its model add its clump (AddPartToParticleCtrl),
+ * plays the effects by the numbers of the emitters and passes it the time step of each update. An
+ * emitter keeps the effect that PlayRef, PlayExternal or PlayRefExternal starts for it. Show, Hide,
+ * Clear, Deactivate, Stop, Update and the destructor act on these effects only; an effect that Play
+ * starts is left to itself. */
 class GadgetParticleCtrl {
   public:
-    /* Collects an entry for each atomic of clump that has particle user data; clump may be
-     * null. */
+    /* Collects the emitters of clump; clump may be null. */
     GadgetParticleCtrl(RpClump *clump);
-    /* Deactivates every entry's effect (fn_80166D90) and clears the entries. */
+    /* Deactivates the kept effects and clears the emitters. */
     virtual ~GadgetParticleCtrl();
 
-    /* The functions below act on every entry when num is -1, otherwise on the entries with that
-     * number. The North American Xbox release names Play, PlayRef, PlayExternal and PlayRefExternal
-     * in messages of the functions at 0x17FA40, 0x17FCD0, 0x17FF30 and 0x1801A0; the other names
-     * are placeholders. The behaviour is from the bodies, the purposes from the gadgets that call
-     * them where stated. / */
+    /* The North American Xbox release names Play, PlayRef, PlayExternal and PlayRefExternal in
+     * messages of the functions at 0x17FA40, 0x17FCD0, 0x17FF30 and 0x1801A0; the other names are
+     * inferred. */
 
-    /* Clears (fn_80166B70) or sets (fn_80166C70) ELEMENT_FLAG_8 on every entry's live effect. The
-     * BASwitch gadget calls fn_80166B70 for the part it shows and fn_80166C70 for the part it
-     * hides. */
-    void fn_80166B70();
-    void fn_80166C70();
-    /* Deactivates every entry's effect and clears the entries. The DOOR gadget calls it when a key
+    /* Show or hide the kept effects (ELEMENT_FLAG_8). The BASwitch gadget calls Show for the part
+     * it shows and Hide for the part it hides. */
+    void Show();
+    void Hide();
+    /* Deactivates the kept effects and clears the emitters. The DOOR gadget calls it when a key
      * door unlocks. */
-    void fn_80166D14();
-    /* Deactivates the effects of the entries with the number num (no -1 wildcard). */
-    void fn_80166E20(int num);
-    /* Stops the effects of the entries with the number num (no -1 wildcard). The CityBombBig
-     * gadget calls it with 1 when it starts its countdown. */
-    void fn_80166E84(int num);
-    /* Stops every entry's effect. */
-    void fn_80166F88();
-    /* Collects entries from the atomics of clump, as the constructor does; clump must not be
-     * null. */
-    void fn_80166FDC(RpClump *clump);
-    /* For the selected entries with PTCLFLAG bit 0 set and no live effect: creates the effect by
-     * category (0: fn_80168C48, 1: fn_8015D7DC; other categories create none) at the origin facing
-     * -z, gives it the entry's stored matrix and sets PTCLFLAG bit 2, which fn_8016761C follows. */
-    void PlayRefExternal(int num);
-    /* As PlayRefExternal, without setting bit 2. GravityChangeZone calls it with -1 once the model
-     * is set up. */
-    void PlayExternal(int num);
-    /* As PlayRefExternal, for the selected entries whatever their bit 0. */
-    void PlayRef(int num);
-    /* For the selected entries with PTCLFLAG bit 0 clear: creates an effect as PlayRefExternal does
-     * but keeps no reference to it, and gives it the frame's current matrix (the entry's frame is
-     * used unchecked). FallBuildingHolder calls it with -1. */
-    void Play(int num);
-    /* Gives each live effect of an entry with PTCLFLAG bit 2 set its frame's current matrix. dt is
-     * unused. */
-    void fn_8016761C(float dt);
+    void Clear();
+    /* Deactivates the effects of the emitters with the number num (-1 does not stand for all). */
+    void Deactivate(int num);
+    /* Stops the effects of the emitters with the number num (-1 does not stand for all). The
+     * CityBombBig gadget calls it with 1 when it starts its countdown. */
+    void Stop(int num);
+    /* Stops the kept effects. */
+    void Stop();
+    /* Collects the emitters of clump, as the constructor does; clump must not be null. */
+    void AddClump(RpClump *clump);
 
-    /* 0x04 */ std::vector<UnkParticleEntry> m_entries;
+    /* The next four functions play the effects of all emitters when num is -1, otherwise those of
+     * the emitters with that number. They create the effect by the emitter's category (none for a
+     * value other than the two above) at the origin, facing -z, and then give it a matrix. */
+
+    /* For the emitters with EMITTER_EXTERNAL that have no live effect: keeps the effect, gives it
+     * the emitter's stored matrix and sets EMITTER_FOLLOWS_FRAME. */
+    void PlayRefExternal(int num);
+    /* As PlayRefExternal, without setting EMITTER_FOLLOWS_FRAME. GravityChangeZone calls it with -1
+     * once the model is set up. */
+    void PlayExternal(int num);
+    /* As PlayRefExternal, for emitters with and without EMITTER_EXTERNAL. */
+    void PlayRef(int num);
+    /* For the emitters without EMITTER_EXTERNAL: does not keep the effect and gives it the frame's
+     * current matrix (the emitter's frame is used unchecked). FallBuildingHolder calls it with
+     * -1. */
+    void Play(int num);
+    /* Gives each live effect of an emitter with EMITTER_FOLLOWS_FRAME the current matrix of the
+     * emitter's frame. dt is unused. */
+    void Update(float dt);
+
+    /* 0x04 */ std::vector<ParticleEmitter> m_emitters;
 };
 
 } // namespace GadgetParticle
 
 CHECK_SIZEOF(GadgetParticle::GadgetParticleCtrl, 0x10);
 
-/* A weak pointer to GadgetParticle::GadgetParticleCtrl wrapped in a class of its own, with a
- * placeholder name. The constructor at 0x800CC6C8 and the destructor at 0x800CC62C call the
- * weak_ptr constructor (fn_800CC6F8) and destructor (fn_800CC678) on the same address, which a
- * bare weak_ptr local does not do: it compiles to inline stores and a weak_count destructor at
- * offset 4. */
-struct UnkWeakHolder_800CC6C8 {
+/* The user data of AddPartToParticleCtrl: a weak pointer in a class of its own (name inferred). The
+ * constructor at 0x800CC6C8 and the destructor at 0x800CC62C call the constructor (0x800CC6F8) and
+ * the destructor (0x800CC678) of the weak_ptr on the same address, which a bare weak_ptr local does
+ * not do: it compiles to inline stores and a weak_count destructor at offset 4. */
+struct WeakGadgetParticleCtrl {
     /* 0x0 */ boost::weak_ptr<GadgetParticle::GadgetParticleCtrl> ptr;
 };
-CHECK_SIZEOF(UnkWeakHolder_800CC6C8, 0x8);
+CHECK_SIZEOF(WeakGadgetParticleCtrl, 0x8);
 
-extern "C" boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> fn_80166AF4(void);
-/* Allocates a GadgetParticle::GadgetParticleCtrl, constructs it with clump (fn_8016780C) and
- * returns it in a shared pointer (behaviour inferred from its body). */
-extern "C" boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> fn_8016690C(RpClump *clump);
-/* The part callback that gadgets pass to GadgetModelInfo::ForAllParts together with an
- * UnkWeakHolder_800CC6C8 as the user data (behaviour inferred). */
-extern "C" GadgetModelPart *fn_80169D00(GadgetModelPart *part, void *userData);
+/* Create a GadgetParticle::GadgetParticleCtrl without emitters, or with those of clump (names
+ * inferred). The pointer is null when the allocation fails. */
+boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> CreateGadgetParticleCtrl();
+boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> CreateGadgetParticleCtrl(RpClump *clump);
+/* The part callback with which a gadget gives the clumps of its model to a GadgetParticleCtrl
+ * (GadgetModelInfo::ForAllParts): userData is a WeakGadgetParticleCtrl (name inferred). It does
+ * nothing for a null userData or when the GadgetParticleCtrl is gone, and returns part, so that
+ * every part is visited. */
+GadgetModelPart *AddPartToParticleCtrl(GadgetModelPart *part, void *userData);
 /* Returns whether the running stage action is StageAction::Event (behaviour from its body). The
  * EGG_BALLOON gadget counts its fire time and shot timer down only while it returns false. */
 extern "C" bool fn_80169CD0(void);

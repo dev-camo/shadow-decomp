@@ -81,8 +81,8 @@ void DefenseShield::UpdateBody(float dt) {
     UpdateModelMatrix();
     m_model->Update(dt);
 
-    if (m_target.get() != 0) {
-        m_target->fn_8016761C(dt);
+    if (m_particleCtrl.get() != 0) {
+        m_particleCtrl->Update(dt);
     }
 }
 
@@ -116,9 +116,9 @@ void DefenseShield::ChangeState(int previousState, int state) {
     case 1:
     case 2:
     case 3:
-        if (m_target.get() != 0) {
-            m_target->fn_80166F88();
-            m_target.reset();
+        if (m_particleCtrl.get() != 0) {
+            m_particleCtrl->Stop();
+            m_particleCtrl.reset();
         }
 
         m_model->DeleteAllModels();
@@ -130,14 +130,14 @@ void DefenseShield::ChangeState(int previousState, int state) {
     case 1: {
         m_model->CreateModel(0, 0);
         UpdateModelMatrix();
-        m_target = fn_80166AF4();
+        m_particleCtrl = CreateGadgetParticleCtrl();
 
         {
-            UnkWeakHolder_800CC6C8 weakTarget;
+            WeakGadgetParticleCtrl weakParticleCtrl;
 
-            weakTarget.ptr = m_target;
-            m_model->ForAllParts(fn_80169D00, &weakTarget);
-            m_target->PlayRefExternal(-1);
+            weakParticleCtrl.ptr = m_particleCtrl;
+            m_model->ForAllParts(AddPartToParticleCtrl, &weakParticleCtrl);
+            m_particleCtrl->PlayRefExternal(-1);
         }
 
         m_model->EnableCollisionSetting(0, m_charInfo);
@@ -155,14 +155,14 @@ void DefenseShield::ChangeState(int previousState, int state) {
     case 2: {
         m_model->CreateModel(1, 0);
         UpdateModelMatrix();
-        m_target = fn_80166AF4();
+        m_particleCtrl = CreateGadgetParticleCtrl();
 
         {
-            UnkWeakHolder_800CC6C8 weakTarget;
+            WeakGadgetParticleCtrl weakParticleCtrl;
 
-            weakTarget.ptr = m_target;
-            m_model->ForAllParts(fn_80169D00, &weakTarget);
-            m_target->PlayRefExternal(-1);
+            weakParticleCtrl.ptr = m_particleCtrl;
+            m_model->ForAllParts(AddPartToParticleCtrl, &weakParticleCtrl);
+            m_particleCtrl->PlayRefExternal(-1);
         }
 
         m_model->EnableCollisionSetting(0, m_charInfo);

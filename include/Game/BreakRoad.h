@@ -51,8 +51,9 @@ class BreakRoad : public Gadget {
     /* 0x48 */ float m_timer;   /* the time spent in state 2 */
     /* 0x4C */ int m_modelType; /* the road type the model was set up for */
     /* Created in state 1, after the switch starts the motion; an accepted attack skips state 1 and
-     * leaves it unset. Used without a null test (fn_80166AF4 is assumed to succeed). */
-    /* 0x50 */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> m_target;
+     * leaves it unset. Used without a null test (CreateGadgetParticleCtrl is assumed to
+     * succeed). */
+    /* 0x50 */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> m_particleCtrl;
 };
 CHECK_SIZEOF(BreakRoad, 0x58);
 

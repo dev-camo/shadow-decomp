@@ -61,12 +61,12 @@ class GunLift : public TVehicleBase {
      * when the part, the frame or the frame's matrix is missing; the identity's translation and
      * angles are then copied. */
     virtual void GetPosition(Vector3 *position, UnkRotation3 *rotation);
-    /* Clears the angles, the speed, the shot timer and the lift flags, passes 1.0f to
-     * fn_801B6504, builds the character infos and models of the three parts (the turret model is
-     * attached to the vehicle itself (GetSelf), not to m_turretInfo), passes the collision
-     * resource 0x79 to fn_801B641C, gives the turret's and the gun's attack objects OnAttack and
-     * sets their field_0x55 to 0 (each only when its attack object locks), builds the lift's and
-     * the turret's targets and creates m_camera with OnCameraUpdate. */
+    /* Clears the angles, the speed, the shot timer and the lift flags, passes 1.0f to fn_801B6504,
+     * builds the character infos and models of the three parts (the turret model is attached to the
+     * vehicle itself (GetSelf), not to m_turretInfo), passes the collision resource 0x79 to
+     * fn_801B641C, gives the turret's and the gun's attack objects OnAttack and sets their
+     * field_0x55 to 0 (each only when its attack object locks), creates the lift's and the turret's
+     * particle controls and m_camera with OnCameraUpdate. */
     virtual void fn_801B634C();
     /* An AccelerateInputCommand (id 1) turns the turret and tilts the gun, which is kept between
      * -10 and 60 degrees; a ControlVehicleCommand (id 0x15) changes the lift flags (see
@@ -77,14 +77,14 @@ class GunLift : public TVehicleBase {
     /* After TVehicleBase's: clears m_gunPitch and m_speed, sets field_0x55 of the turret's and the
      * gun's attack objects to 1 (each only when its collision object and then its attack object
      * lock), requests the camera (fn_801CED24), calls the gun model's RequestMotion(2, 1) and sets
-     * bit 4 of the lift flags whatever the result, creates m_gunTarget and m_effect and passes
-     * sound 0x7637 to AudioManager::Play. */
+     * bit 4 of the lift flags whatever the result, creates m_gunParticleCtrl and m_effect and
+     * passes sound 0x7637 to AudioManager::Play. */
     virtual void fn_801B62C4(const boost::weak_ptr<CharInfo> &character);
     /* After TVehicleBase's: clears ELEMENT_ACTIVE of m_effect when it locks, releases m_effect and
-     * m_gunTarget, passes 2 to the gun model's ReleaseMotion, sets field_0x55 of the attack objects
-     * to 0 (each only when its collision object and then its attack object lock), clears m_gunPitch
-     * and m_speed, withdraws the camera request (fn_801CEAD4), stops both sounds and passes
-     * m_shotObject to fn_8034DB60. */
+     * m_gunParticleCtrl, passes 2 to the gun model's ReleaseMotion, sets field_0x55 of the attack
+     * objects to 0 (each only when its collision object and then its attack object lock), clears
+     * m_gunPitch and m_speed, withdraws the camera request (fn_801CEAD4), stops both sounds and
+     * passes m_shotObject to fn_8034DB60. */
     virtual void fn_801B6254();
     /* Return true (false in TVehicleBase). */
     virtual bool fn_801B624C();
@@ -103,7 +103,7 @@ class GunLift : public TVehicleBase {
     /* The attack callback of the turret's and the gun's attack objects (name inferred): sets the
      * result (param.field_0x54) to 5, or, while bit 0 of field_0x70 is set, to 1; in that case it
      * also passes a new DamageCommand (null when the allocation fails) to the ReceiveCommand of the
-     * character info at 0x80 when that still exists, and 0x1F5 to m_turretTarget's Play. */
+     * character info at 0x80 when that still exists, and 501 to m_turretParticleCtrl's Play. */
     void OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* The update callback of m_camera (name inferred). */
     void OnCameraUpdate(CameraUpdateEventArgs &args);
@@ -124,10 +124,10 @@ class GunLift : public TVehicleBase {
     /* 0x114 */ boost::shared_ptr<GadgetModelInfo> m_liftModel;
     /* 0x11C */ boost::shared_ptr<GadgetModelInfo> m_turretModel;
     /* 0x124 */ boost::shared_ptr<GadgetModelInfo> m_gunModel;
-    /* 0x12C */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> m_liftTarget;
-    /* 0x134 */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> m_turretTarget;
+    /* 0x12C */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> m_liftParticleCtrl;
+    /* 0x134 */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> m_turretParticleCtrl;
     /* Created by fn_801B62C4 for the gun and reset by fn_801B6254. */
-    /* 0x13C */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> m_gunTarget;
+    /* 0x13C */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> m_gunParticleCtrl;
     /* The effect 0xCC that fn_801B62C4 creates at m_position. While bit 0 of field_0x70 is set and
      * the effect locks, Update moves it to the point that fn_80051AF0 reports and clears its
      * ELEMENT_FLAG_8, or sets that flag when nothing is reported. */

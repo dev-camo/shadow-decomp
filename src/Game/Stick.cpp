@@ -100,15 +100,15 @@ void Stick::UpdateBody(float dt) {
         m_state = STATE_INTACT;
 
         if (m_model.get() != 0) {
-            m_target = fn_80166AF4();
+            m_particleCtrl = CreateGadgetParticleCtrl();
 
-            UnkWeakHolder_800CC6C8 weakTarget;
-            weakTarget.ptr = m_target;
-            m_model->ForAllParts(fn_80169D00, &weakTarget);
+            WeakGadgetParticleCtrl weakParticleCtrl;
+            weakParticleCtrl.ptr = m_particleCtrl;
+            m_model->ForAllParts(AddPartToParticleCtrl, &weakParticleCtrl);
         }
 
-        if (m_target.get() != 0) {
-            m_target->PlayExternal(-1);
+        if (m_particleCtrl.get() != 0) {
+            m_particleCtrl->PlayExternal(-1);
         }
 
         GadgetBuilder::SoundInfo *soundInfo =
@@ -147,8 +147,8 @@ void Stick::UpdateBody(float dt) {
     case STATE_HIT:
         StartCrashEffect();
 
-        if (m_target.get() != 0) {
-            m_target.reset();
+        if (m_particleCtrl.get() != 0) {
+            m_particleCtrl.reset();
         }
 
         m_sound.Stop();

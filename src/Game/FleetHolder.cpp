@@ -79,17 +79,17 @@ static const float s_bulletHomingRange = MetersToUnits(1.0f);
 static const float s_bulletMaxDistance = MetersToUnits(1000.0f);
 
 static const int s_battleFleetBaseFrames[] = {0xFDF5C, 0xFDF5D, 0xFDF5E};
-static const int s_battleFleetCannonIds[] = {1, 2, 3};
+static const int s_battleFleetCannonEmitters[] = {1, 2, 3};
 static const int s_motherShipBaseFrames[] = {0xFDF62, 0xFDF63, 0xFDF64, 0xFDF65,
                                              0xFDF66, 0xFDF67, 0xFDF68, 0xFDF69};
-static const int s_motherShipCannonIds[] = {1, 2, 3, 4, 5, 6, 7, 8};
+static const int s_motherShipCannonEmitters[] = {1, 2, 3, 4, 5, 6, 7, 8};
 
 static UnkFleetConfig_80522CC8 s_battleFleetConfig = {
     &s_battleFleetHealth,
     s_battleFleetHeight,
     3,
     s_battleFleetBaseFrames,
-    s_battleFleetCannonIds,
+    s_battleFleetCannonEmitters,
     1,
     5,
     SCORE_CANYON_EGG_BATTLE_FLEET,
@@ -105,7 +105,7 @@ static UnkFleetConfig_80522CC8 s_motherShipConfig = {
     s_motherShipHeight,
     8,
     s_motherShipBaseFrames,
-    s_motherShipCannonIds,
+    s_motherShipCannonEmitters,
     0,
     -2,
     SCORE_CANYON_EGG_MOTHER_FLEET,
@@ -153,13 +153,13 @@ EggCannonBullet::EggCannonBullet(Task *parent, const Vector3 &start, const Vecto
     m_target->SetFlags(1);
     UpdateModelMatrix();
 
-    m_modelTarget = fn_80166AF4();
+    m_particleCtrl = CreateGadgetParticleCtrl();
     {
-        UnkWeakHolder_800CC6C8 weakTarget;
-        weakTarget.ptr = m_modelTarget;
-        m_model->ForAllParts(fn_80169D00, &weakTarget);
-        m_modelTarget->Play(-1);
-        m_modelTarget->PlayRefExternal(-1);
+        WeakGadgetParticleCtrl weakParticleCtrl;
+        weakParticleCtrl.ptr = m_particleCtrl;
+        m_model->ForAllParts(AddPartToParticleCtrl, &weakParticleCtrl);
+        m_particleCtrl->Play(-1);
+        m_particleCtrl->PlayRefExternal(-1);
     }
 }
 
@@ -194,7 +194,7 @@ void EggCannonBullet::Update(float dt) {
     case 2:
         m_model->DisableCollisionSetting("CannonBulletColli");
         fn_801DD0BC(&m_charInfo->m_position, 1, 7, 3.0f);
-        m_modelTarget->fn_80166F88();
+        m_particleCtrl->Stop();
         Finish();
         return;
     }
@@ -205,8 +205,8 @@ void EggCannonBullet::Update(float dt) {
     m_distance += m_charInfo->m_velocity.Length();
     UpdateModelMatrix();
     m_model->Update(dt);
-    if (m_modelTarget) {
-        m_modelTarget->fn_8016761C(dt);
+    if (m_particleCtrl) {
+        m_particleCtrl->Update(dt);
     }
     if (m_distance > s_bulletMaxDistance) {
         m_state = 2;
@@ -445,8 +445,8 @@ void EggCannon::fn_800CE858() {
 
 void EggCannon::fn_800CE6BC() {
     if (!m_fleet->field_0x38.Test(1)) {
-        if (m_fleet->field_0x1C) {
-            m_fleet->field_0x1C->PlayRefExternal(m_fleet->field_0x0->field_0x10[m_index]);
+        if (m_fleet->m_particleCtrl) {
+            m_fleet->m_particleCtrl->PlayRefExternal(m_fleet->field_0x0->m_cannonEmitters[m_index]);
         }
         fn_8034DF48(8, -2);
     }
@@ -520,13 +520,13 @@ EggFleet::EggFleet(FleetHolder *holder, SetAdapter *owner)
     field_0x2C->SetVisible(true);
     fn_800CCCF8();
 
-    field_0x1C = fn_80166AF4();
+    m_particleCtrl = CreateGadgetParticleCtrl();
     {
-        UnkWeakHolder_800CC6C8 weakTarget;
-        weakTarget.ptr = field_0x1C;
-        field_0x14->ForAllParts(fn_80169D00, &weakTarget);
+        WeakGadgetParticleCtrl weakParticleCtrl;
+        weakParticleCtrl.ptr = m_particleCtrl;
+        field_0x14->ForAllParts(AddPartToParticleCtrl, &weakParticleCtrl);
         if (field_0x0->field_0x14) {
-            field_0x1C->PlayRefExternal(field_0x0->field_0x18);
+            m_particleCtrl->PlayRefExternal(field_0x0->field_0x18);
         }
     }
 
@@ -569,13 +569,13 @@ void EggFleet::fn_800CCF30(float dt) {
         break;
     case 2:
         if (field_0x38.Test(2)) {
-            field_0x1C = fn_80166AF4();
+            m_particleCtrl = CreateGadgetParticleCtrl();
 
-            UnkWeakHolder_800CC6C8 weakTarget;
-            weakTarget.ptr = field_0x1C;
-            field_0x14->ForAllParts(fn_80169D00, &weakTarget);
-            field_0x1C->Play(-1);
-            field_0x1C->PlayRefExternal(-1);
+            WeakGadgetParticleCtrl weakParticleCtrl;
+            weakParticleCtrl.ptr = m_particleCtrl;
+            field_0x14->ForAllParts(AddPartToParticleCtrl, &weakParticleCtrl);
+            m_particleCtrl->Play(-1);
+            m_particleCtrl->PlayRefExternal(-1);
             field_0x38.Reset(2);
         }
         break;
@@ -625,8 +625,8 @@ void EggFleet::fn_800CCF30(float dt) {
 
     fn_800CCCF8();
     field_0x14->Update(dt);
-    if (field_0x1C) {
-        field_0x1C->fn_8016761C(dt);
+    if (m_particleCtrl) {
+        m_particleCtrl->Update(dt);
     }
     if (field_0x38.Test(3)) {
         field_0x44 -= dt;
@@ -772,7 +772,7 @@ void EggFleet::fn_800CC814() {
 
 void EggFleet::fn_800CC4C4() {
     if (field_0x4->m_params.kind == 0) {
-        field_0x1C.reset();
+        m_particleCtrl.reset();
         field_0x14->DeleteAllModels();
         field_0x14->CreateModel(5, 0);
         field_0x14->SetupMotion(0);
@@ -783,15 +783,15 @@ void EggFleet::fn_800CC4C4() {
     } else {
         field_0x14->Hide();
         field_0x14->DisableCollision(field_0x4->m_params.kind, -1);
-        field_0x1C.reset();
-        field_0x1C = fn_80166AF4();
+        m_particleCtrl.reset();
+        m_particleCtrl = CreateGadgetParticleCtrl();
 
         {
-            UnkWeakHolder_800CC6C8 weakTarget;
-            weakTarget.ptr = field_0x1C;
-            field_0x14->ForAllParts(fn_80169D00, &weakTarget);
+            WeakGadgetParticleCtrl weakParticleCtrl;
+            weakParticleCtrl.ptr = m_particleCtrl;
+            field_0x14->ForAllParts(AddPartToParticleCtrl, &weakParticleCtrl);
         }
-        field_0x1C->Play(9);
+        m_particleCtrl->Play(9);
     }
     field_0x24.reset();
 }

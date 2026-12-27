@@ -73,14 +73,14 @@ CityBombBig::CityBombBig(Task *parent, SetAdapter *owner) : Gadget(parent, owner
     m_object2->SetVisible(true);
     UpdateModelMatrix();
 
-    m_target = fn_80166AF4();
+    m_particleCtrl = CreateGadgetParticleCtrl();
     {
-        UnkWeakHolder_800CC6C8 weakTarget;
+        WeakGadgetParticleCtrl weakParticleCtrl;
 
-        weakTarget.ptr = m_target;
-        m_model->ForAllParts(fn_80169D00, &weakTarget);
+        weakParticleCtrl.ptr = m_particleCtrl;
+        m_model->ForAllParts(AddPartToParticleCtrl, &weakParticleCtrl);
     }
-    m_target->PlayExternal(1);
+    m_particleCtrl->PlayExternal(1);
 
     m_sound = PlayLoopAt(0x714A, &m_charInfo->m_position, this);
 }
@@ -117,9 +117,9 @@ void CityBombBig::UpdateBody(float dt) {
     switch (m_state) {
     case STATE_ARMED:
         if (m_stateFlags.Test(0)) {
-            m_target->fn_80166E84(1);
+            m_particleCtrl->Stop(1);
             m_sound.Stop();
-            m_target->PlayExternal(2);
+            m_particleCtrl->PlayExternal(2);
             AudioManager::Instance()->Play(0x7131, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
             AudioManager::Instance()->Play(0x7132, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
             m_state = STATE_COUNTDOWN;
@@ -132,7 +132,7 @@ void CityBombBig::UpdateBody(float dt) {
         if (m_countdown < 0.0f || IsNearZero(m_countdown)) {
             m_model->Hide();
             m_model->DisableAllCollisionSettings();
-            m_target->fn_80166F88();
+            m_particleCtrl->Stop();
 
             UnkEffectParams_8015F0B8 parameters(m_charInfo, 0);
             GadgetBuilder::ModelPartInfo *partInfo = m_model->GetPartInfo(1000);
@@ -167,8 +167,8 @@ void CityBombBig::UpdateBody(float dt) {
     }
 
     m_model->Update(dt);
-    if (m_target.get() != 0) {
-        m_target->fn_8016761C(dt);
+    if (m_particleCtrl.get() != 0) {
+        m_particleCtrl->Update(dt);
     }
 }
 

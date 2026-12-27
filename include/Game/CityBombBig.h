@@ -31,13 +31,13 @@ class CityBombBig : public Gadget {
 
     CityBombBig(Task *parent, SetAdapter *owner);
     virtual ~CityBombBig();
-    /* State 1, when bit 0 of m_stateFlags is set: passes 1 to the part target's fn_80166E84, stops
-     * the sound, passes 2 to the part target's PlayExternal, plays sounds 0x7131 and 0x7132 at the
-     * character info's position, enters state 2 and clears the bit. State 2: subtracts dt from
-     * m_countdown. When the result is below 0, or 0 as IsNearZero judges it, it calls the model's
-     * Hide and DisableAllCollisionSettings and the part target's fn_80166F88, passes an effect
-     * parameter block for the character info (with the resource that ResourceManager::GetData looks
-     * up for RESOURCE_STAGE_GADGET under the name of the model's entry 1000, which
+    /* State 1, when bit 0 of m_stateFlags is set: passes 1 to the particle control's Stop, stops
+     * the sound, passes 2 to its PlayExternal, plays sounds 0x7131 and 0x7132 at the character
+     * info's position, enters state 2 and clears the bit. State 2: subtracts dt from m_countdown.
+     * When the result is below 0, or 0 as IsNearZero judges it, it calls the model's Hide and
+     * DisableAllCollisionSettings and the particle control's Stop, passes an effect parameter block
+     * for the character info (with the resource that ResourceManager::GetData looks up for
+     * RESOURCE_STAGE_GADGET under the name of the model's entry 1000, which
      * GadgetModelInfo::GetPartInfo finds and the code reads without a test; the lookup result is
      * null when the resource is absent and is not tested; and the y coordinate of the position) to
      * fn_8015D93C, passes the position, 2, 7 and 25 to fn_801DD0BC (a CommonBomb request), plays
@@ -46,7 +46,7 @@ class CityBombBig : public Gadget {
      * pointer, turns the switch of its com id on (SwitchManager::SetStateAndKeep), shakes the
      * camera (duration 2.2, amplitude 3, frequency 15), releases m_object2, calls
      * SetAdapter::DeactivateAndKeepState on its owner and sets Task flag 0x01. In every state it
-     * then advances the model by dt and, when the part target is not null, the part target. */
+     * then advances the model by dt and, when it is not null, the particle control. */
     virtual void UpdateBody(float dt);
     /* Rereads the owner (ReadOwner), places the model (UpdateModelMatrix) and calls the model's
      * UpdateMotion and DrawDebug. */
@@ -82,8 +82,7 @@ class CityBombBig : public Gadget {
 
     /* 0x30 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
     /* 0x38 */ boost::shared_ptr<GadgetModelInfo> m_model;
-    /* 0x40 */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl>
-        m_target; /* the model's part target */
+    /* 0x40 */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> m_particleCtrl;
     /* 0x48 */ boost::shared_ptr<Target> m_object;
     /* 0x50 */ boost::shared_ptr<GiMissionTarget> m_object2;
     /* 0x58 */ s32 m_state; /* a State */

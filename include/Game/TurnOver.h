@@ -49,18 +49,18 @@ class TurnOverTask : public Gadget {
      * null; the UseCommand later passes -1 to its UnkSlot1. */
     TurnOverTask(Task *parent, SetAdapter *owner, ResourceKey modelKey, const char *fileName);
     virtual ~TurnOverTask();
-    /* Advances the model (unchecked), and the target and m_charCollision when they exist, by dt,
-     * runs the state, then calls UpdatePositions. The timer tests are m_timer <= 0.0f (false for
-     * NaN).
-     * - STATE_RESET: when there is a model, creates the target (fn_80166AF4) and hands it to the
-     *   model's parts (fn_80169D00); passes 4 to the target's PlayRefExternal when there is a
-     *   target; enters STATE_IDLE.
+    /* Advances the model (unchecked), and the particle control and m_charCollision when they exist,
+     * by dt, runs the state, then calls UpdatePositions. The timer tests are m_timer <= 0.0f (false
+     * for NaN).
+     * - STATE_RESET: when there is a model, creates the particle control (CreateGadgetParticleCtrl)
+     *   and hands it to the model's parts (AddPartToParticleCtrl); passes 4 to its PlayRefExternal
+     *   when there is one; enters STATE_IDLE.
      * - STATE_IDLE: nothing (it waits for command 14).
      * - STATE_LIFTING: while bit 1 of m_soundFlags is clear, counts m_timer down by dt and, once it
      *   is <= 0, requests the lift-up sound (PlaySound(0)) and sets the bit, also when there is no
      *   such sound.
      * - STATE_CANCELLING: once the model's IsMotionEnd reports true for the entry, enters
-     *   STATE_IDLE, passes 1 to the target's Play when there is a target, passes 5 and the
+     *   STATE_IDLE, passes 1 to the particle control's Play when there is one, passes 5 and the
      *   character info's position to fn_80169B80 and requests the cancel sound (PlaySound(1), whose
      *   lookup can fail as well).
      * - STATE_TURNING: when m_motion has expired, enters STATE_WAITING, passes -1 to the probe's
@@ -70,20 +70,20 @@ class TurnOverTask : public Gadget {
      *   way (without the fn_80169AEC call); in either case of that test it then passes the sound id
      *   of the motion's event 0x5001 and the character info's position to AudioManager::Play (which
      *   returns without playing for the id 0xFFFF) and passes the value of event 0x5000 to the
-     *   target's Play (when there is a target), for each event that stMtnGetEventData reports.
+     *   particle control's Play (when there is one), for each event that stMtnGetEventData reports.
      * - STATE_WAITING: counts m_timer down (from the 2 seconds that the UseCommand set); once it is
      *   <= 0, sets it to 1.5, passes -1.0 to the model's StartBlink and enters STATE_FINISHING.
      * - STATE_FINISHING: counts m_timer down; once it is <= 0, calls Gadget::Deactivate and sets
      *   Task flag 0x01, at every such update. */
     virtual void UpdateBody(float dt);
-    /* Rereads the owner (ReadOwner). When the parameter "model" has changed, releases the target
-     * and m_charCollision and calls the model's DisableAllCollisionSettings, ReleaseAllMotions and
-     * DeleteAllModels; it then returns at once unless the model has an entry with the new value
-     * (GadgetModelInfo::HasModel), and otherwise shows that entry and finds frames 1000 and 1001
-     * again. The probe is not rebuilt. Then (also when the parameter is unchanged) it queues a
-     * debug cross at each end of the line target's segment and a debug line between them, calls
-     * UpdatePositions and UpdateLineTarget, the model's UpdateMotion and DrawDebug, and
-     * m_charCollision's DrawDebug when m_charCollision is not null. */
+    /* Rereads the owner (ReadOwner). When the parameter "model" has changed, releases the particle
+     * control and m_charCollision and calls the model's DisableAllCollisionSettings,
+     * ReleaseAllMotions and DeleteAllModels; it then returns at once unless the model has an entry
+     * with the new value (GadgetModelInfo::HasModel), and otherwise shows that entry and finds
+     * frames 1000 and 1001 again. The probe is not rebuilt. Then (also when the parameter is
+     * unchanged) it queues a debug cross at each end of the line target's segment and a debug line
+     * between them, calls UpdatePositions and UpdateLineTarget, the model's UpdateMotion and
+     * DrawDebug, and m_charCollision's DrawDebug when m_charCollision is not null. */
     virtual void ResetFromOwner(SetAdapter *owner);
 
     /* Create the gadget under task root 11 for the "TANK" and "TURNOVER" descriptors (names
@@ -105,10 +105,11 @@ class TurnOverTask : public Gadget {
     /* The character info's command handler (name inferred; see the class comment). Each accepted
      * command 14, 13 or 15 calls UpdatePositions after it requests the motion.
      * - Command 14, only in STATE_IDLE: sets m_timer to 0.2, clears bit 1 of m_soundFlags and
-     *   passes 1 to the target's Play when there is a target.
+     *   passes 1 to the particle control's Play when there is one.
      * - UseCommand (id 13), only in STATE_LIFTING: sets m_timer to 2, keeps the motion control of
-     *   the entry (GadgetModelInfo::GetMotionPlayWork) in m_motion, passes 2 to the target's Play
-     *   when there is a target and -1 to the probe's UnkSlot1 when m_charCollision is not null.
+     *   the entry (GadgetModelInfo::GetMotionPlayWork) in m_motion, passes 2 to the particle
+     *   control's Play when there is one and -1 to the probe's UnkSlot1 when m_charCollision is not
+     *   null.
      * - Command 15, only in STATE_LIFTING: clears m_user.
      * - ScoreCommand (id 28), in any state: while m_user still locks, passes it a new ScoreCommand
      *   with the received one's numbers (a null pointer when the allocation fails). */
@@ -146,7 +147,7 @@ class TurnOverTask : public Gadget {
     /* 0x30 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
     /* 0x38 */ boost::shared_ptr<GadgetModelInfo> m_model;
     /* 0x40 */ boost::shared_ptr<LineTarget> m_lineTarget;
-    /* 0x48 */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> m_target;
+    /* 0x48 */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> m_particleCtrl;
     /* 0x50 */ boost::shared_ptr<GadgetCharCollision> m_charCollision;
     /* The motion control of the model entry, kept by the UseCommand. */
     /* 0x58 */ boost::weak_ptr<_stMtnPlayWork> m_motion;

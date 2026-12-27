@@ -103,7 +103,7 @@ void Researcher::UpdateBody(float dt) {
     case 3:
         m_timer -= dt;
         if (m_timer < 0.0f) {
-            m_target->fn_80166F88();
+            m_particleCtrl->Stop();
             Finish();
             return;
         }
@@ -112,8 +112,8 @@ void Researcher::UpdateBody(float dt) {
 
     UpdateModelMatrix();
     m_model->Update(dt);
-    if (m_target.get() != 0) {
-        m_target->fn_8016761C(dt);
+    if (m_particleCtrl.get() != 0) {
+        m_particleCtrl->Update(dt);
     }
 }
 
@@ -151,11 +151,11 @@ void Researcher::SetupModel() {
     m_model->RequestMotion(m_params.type, 1);
     UpdateModelMatrix();
 
-    m_target = fn_80166AF4();
+    m_particleCtrl = CreateGadgetParticleCtrl();
 
-    UnkWeakHolder_800CC6C8 weakTarget;
-    weakTarget.ptr = m_target;
-    m_model->ForAllParts(fn_80169D00, &weakTarget);
+    WeakGadgetParticleCtrl weakParticleCtrl;
+    weakParticleCtrl.ptr = m_particleCtrl;
+    m_model->ForAllParts(AddPartToParticleCtrl, &weakParticleCtrl);
 }
 
 void Researcher::UpdateModelMatrix() {
@@ -198,7 +198,7 @@ void Researcher::OnCommand(CharCommand &command) {
             }
 
             m_model->RequestMotion(m_params.type, 2);
-            m_target->Play(-1);
+            m_particleCtrl->Play(-1);
             AudioManager::Instance()->Play(0x7634, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
             m_owner->DeactivateAndKeepState();
             m_timer = 0.5f;

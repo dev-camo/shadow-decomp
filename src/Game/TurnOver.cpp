@@ -92,8 +92,8 @@ TurnOverTask::~TurnOverTask() {
 void TurnOverTask::UpdateBody(float dt) {
     m_model->Update(dt);
 
-    if (m_target.get() != 0) {
-        m_target->fn_8016761C(dt);
+    if (m_particleCtrl.get() != 0) {
+        m_particleCtrl->Update(dt);
     }
 
     if (m_charCollision.get() != 0) {
@@ -103,15 +103,15 @@ void TurnOverTask::UpdateBody(float dt) {
     switch (m_state) {
     case STATE_RESET:
         if (m_model.get() != 0) {
-            m_target = fn_80166AF4();
+            m_particleCtrl = CreateGadgetParticleCtrl();
 
-            UnkWeakHolder_800CC6C8 weakTarget;
-            weakTarget.ptr = m_target;
-            m_model->ForAllParts(fn_80169D00, &weakTarget);
+            WeakGadgetParticleCtrl weakParticleCtrl;
+            weakParticleCtrl.ptr = m_particleCtrl;
+            m_model->ForAllParts(AddPartToParticleCtrl, &weakParticleCtrl);
         }
 
-        if (m_target.get() != 0) {
-            m_target->PlayRefExternal(4);
+        if (m_particleCtrl.get() != 0) {
+            m_particleCtrl->PlayRefExternal(4);
         }
 
         m_state = STATE_IDLE;
@@ -129,8 +129,8 @@ void TurnOverTask::UpdateBody(float dt) {
         if (m_model->IsMotionEnd(m_modelIndex)) {
             m_state = STATE_IDLE;
 
-            if (m_target.get() != 0) {
-                m_target->Play(1);
+            if (m_particleCtrl.get() != 0) {
+                m_particleCtrl->Play(1);
             }
 
             fn_80169B80(5, &m_charInfo->m_position);
@@ -158,8 +158,8 @@ void TurnOverTask::UpdateBody(float dt) {
             }
 
             /* stMtnGetEventData copies the data of the motion's events 0x5001 and 0x5000 into these
-             * buffers; their first words are a sound id and the selector passed to the target's
-             * Play. The two-word size is inferred from the 8-byte stack slots that the
+             * buffers; their first words are a sound id and the number passed to the particle
+             * control's Play. The two-word size is inferred from the 8-byte stack slots that the
              * original gives each buffer. */
             u32 sound[2];
 
@@ -168,11 +168,11 @@ void TurnOverTask::UpdateBody(float dt) {
                                                SE_OPTION_POSITION);
             }
 
-            s32 selector[2];
+            s32 emitterNum[2];
 
-            if (stMtnGetEventData(motion.get(), 0, 0x5000, selector, 0) != 0) {
-                if (m_target.get() != 0) {
-                    m_target->Play(selector[0]);
+            if (stMtnGetEventData(motion.get(), 0, 0x5000, emitterNum, 0) != 0) {
+                if (m_particleCtrl.get() != 0) {
+                    m_particleCtrl->Play(emitterNum[0]);
                 }
             }
         }
@@ -203,7 +203,7 @@ void TurnOverTask::ResetFromOwner(SetAdapter *owner) {
     ReadOwner(owner);
 
     if (previousModel != m_params.model) {
-        m_target.reset();
+        m_particleCtrl.reset();
         ReleaseProbe();
         m_model->DisableAllCollisionSettings();
         m_model->ReleaseAllMotions();
@@ -314,8 +314,8 @@ void TurnOverTask::OnCommand(CharCommand &command) {
             m_model->RequestMotion(m_modelIndex, 1);
             UpdatePositions();
 
-            if (m_target.get() != 0) {
-                m_target->Play(1);
+            if (m_particleCtrl.get() != 0) {
+                m_particleCtrl->Play(1);
             }
         }
         break;
@@ -328,8 +328,8 @@ void TurnOverTask::OnCommand(CharCommand &command) {
             UpdatePositions();
             m_motion = m_model->GetMotionPlayWork(m_modelIndex);
 
-            if (m_target.get() != 0) {
-                m_target->Play(2);
+            if (m_particleCtrl.get() != 0) {
+                m_particleCtrl->Play(2);
             }
 
             if (m_charCollision.get() != 0) {

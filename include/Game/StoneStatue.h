@@ -84,7 +84,7 @@ class StoneStatue : public Gadget {
     /* 0x34 */ StoneStatueParams m_params;
     /* 0x44 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
     /* 0x4C */ boost::shared_ptr<GadgetModelInfo> m_model;
-    /* 0x54 */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> m_target;
+    /* 0x54 */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> m_particleCtrl;
     /* The sound that plays while the statue turns. */
     /* 0x5C */ AudioLoopHandle m_sound;
     /* 0x78 */ boost::weak_ptr<SonicteamUSA::System::CharaColli::CharaColliAttack> m_attack;

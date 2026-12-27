@@ -42,8 +42,8 @@ class PowerDeviceCage : public Gadget {
     virtual ~PowerDeviceCage();
     /* In state 0, when a player has touched the cage (bit 0 of m_flags): switches to state 1, sets
      * m_triggered in the owner's PowerDeviceCageSetState and clears the bit. Then, in every state,
-     * places the model and passes dt to its Update and, when there is one, to m_target's
-     * fn_8016761C. */
+     * places the model and passes dt to its Update and, when there is one, to m_particleCtrl's
+     * Update. */
     virtual void UpdateBody(float dt);
     /* Reads the owner again. When the model parameter has changed, passes the new value to the
      * model and leaves and enters the current state again. Then places the model and calls its
@@ -61,13 +61,14 @@ class PowerDeviceCage : public Gadget {
      * inferred). */
     void UpdateModelMatrix();
     /* Enters state 0 or 1; other values do nothing (name inferred). State 1 sets up the model with
-     * "CoreMtn" and the model parameter, creates m_target, passes fn_80169D00 and a weak pointer to
-     * m_target to the model's ForAllParts, requests sound 0x733A for m_state1Sound and releases
-     * m_object. State 0 requests sound 0x7338 for m_state0Sound and creates m_object, placed
-     * s_objectHeight above the character info. */
+     * "CoreMtn" and the model parameter, creates m_particleCtrl, passes AddPartToParticleCtrl and a
+     * weak pointer to m_particleCtrl to the model's ForAllParts, requests sound 0x733A for
+     * m_state1Sound and releases m_object. State 0 requests sound 0x7338 for m_state0Sound and
+     * creates m_object, placed s_objectHeight above the character info. */
     void EnterState(int state);
     /* Leaves state 0 or 1; other values do nothing (name inferred). State 1 calls the model's
-     * ReleaseAllMotions, releases m_target and stops m_state1Sound; state 0 stops m_state0Sound. */
+     * ReleaseAllMotions, releases m_particleCtrl and stops m_state1Sound; state 0 stops
+     * m_state0Sound. */
     void ExitState(int state);
     /* The model's collision callback: in state 0, the touch of a player sets bit 0 of m_flags (name
      * inferred). */
@@ -83,7 +84,7 @@ class PowerDeviceCage : public Gadget {
     /* 0x30 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
     /* 0x38 */ boost::shared_ptr<GadgetModelInfo> m_model;
     /* Created when state 1 is entered, released when it is left. */
-    /* 0x40 */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> m_target;
+    /* 0x40 */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> m_particleCtrl;
     /* Created when state 0 is entered, released when state 1 is entered. */
     /* 0x48 */ boost::shared_ptr<GiMissionTarget> m_object;
     /* 0x50 */ s32 m_state; /* 0 or 1 */

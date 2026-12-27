@@ -30,9 +30,9 @@ const char *GravityChangeZone::s_name = "GravityChangeZone";
 /* The effect direction (0, 0, -1). The startup function copies it from a temporary. */
 static Vector3 s_effectDirection = Vector3(0.0f, 0.0f, -1.0f);
 
-/* The owner must be live and its GRAVITY index must be in 0..5. Construction assumes the
- * character info, both models and the target are created successfully. The zone model's
- * callback borrows this object, so it must not run after destruction. */
+/* The owner must be live and its GRAVITY index must be in 0..5. Construction assumes the character
+ * info, both models and the particle control are created successfully. The zone model's callback
+ * borrows this object, so it must not run after destruction. */
 GravityChangeZone::GravityChangeZone(Task *parent, SetAdapter *owner)
     : Gadget(parent, owner), m_hitFlags(0) {
     m_name = s_name;
@@ -58,12 +58,12 @@ GravityChangeZone::GravityChangeZone(Task *parent, SetAdapter *owner)
 
     UpdateState();
 
-    m_target = fn_80166AF4();
+    m_particleCtrl = CreateGadgetParticleCtrl();
 
-    UnkWeakHolder_800CC6C8 weakTarget;
-    weakTarget.ptr = m_target;
-    m_zoneModel->ForAllParts(fn_80169D00, &weakTarget);
-    m_target->PlayExternal(-1);
+    WeakGadgetParticleCtrl weakParticleCtrl;
+    weakParticleCtrl.ptr = m_particleCtrl;
+    m_zoneModel->ForAllParts(AddPartToParticleCtrl, &weakParticleCtrl);
+    m_particleCtrl->PlayExternal(-1);
 }
 
 GravityChangeZone::~GravityChangeZone() {
@@ -95,8 +95,8 @@ void GravityChangeZone::Create(SetAdapter *owner) {
 void GravityChangeZone::UpdateBody(float dt) {
     m_switchModel->Update(dt);
     m_zoneModel->Update(dt);
-    if (m_target.get() != 0) {
-        m_target->fn_8016761C(dt);
+    if (m_particleCtrl.get() != 0) {
+        m_particleCtrl->Update(dt);
     }
 
     if (m_hitFlags.Test(0)) {

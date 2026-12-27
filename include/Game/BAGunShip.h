@@ -111,7 +111,7 @@ class BAGunShip : public Gadget {
 
     /* 0x30 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
     /* 0x38 */ boost::shared_ptr<GadgetModelInfo> m_model;
-    /* 0x40 */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> m_target;
+    /* 0x40 */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> m_particleCtrl;
     /* 0x48 */ boost::shared_ptr<GadgetCharCollision> m_charCollision;
     /* 0x50 */ boost::shared_ptr<Target> m_object;
     /* The state (names inferred from the code that sets them): 0 after construction or a reset, 1
@@ -137,9 +137,9 @@ class BAGunShip : public Gadget {
     /* 0xA4 */ RwFrame *m_muzzleFrame;
     /* Bit 0: set by ReadOwner when "attack" is nonzero, cleared otherwise. Bit 1: where the shot
      * check runs (states 3 and 4 with bit 0 set), set when m_shotTimer <= 0 is false, m_shotTimer
-     * <= 1 and the bit is clear (then m_target, when there is one, gets PlayRef(1)); cleared after
-     * every Shoot call, also when Shoot finds no muzzle frame and does not shoot. Bit 2: set by
-     * ReadOwner when "second" <= 0, cleared otherwise (also for a NaN). Bit 3: set in state 1 on
+     * <= 1 and the bit is clear (then m_particleCtrl, when there is one, gets PlayRef(1)); cleared
+     * after every Shoot call, also when Shoot finds no muzzle frame and does not shoot. Bit 2: set
+     * by ReadOwner when "second" <= 0, cleared otherwise (also for a NaN). Bit 3: set in state 1 on
      * every update in which the model is hidden and m_timer <= 0 after the subtraction (with sound
      * 0x792E), cleared when the closing motion ends (state 7); while it is set, sound 0x792F is
      * passed to AudioManager::Play before the state switch of every update. ReadOwner, and so a

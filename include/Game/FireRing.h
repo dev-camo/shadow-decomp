@@ -53,7 +53,7 @@ class FireRing : public Gadget {
     /* 0x40 */ boost::shared_ptr<GadgetCharCollision> m_charCollisionA;
     /* 0x48 */ boost::shared_ptr<GadgetCharCollision> m_charCollisionB;
     /* 0x50 */ boost::weak_ptr<CharInfo> m_character; /* the character that touched a probe first */
-    /* 0x58 */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> m_target;
+    /* 0x58 */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> m_particleCtrl;
     /* The state (names inferred from the code that sets them): 0 after construction or a reset,
      * 1 waiting, 2 passed through, 3 finishing when m_timer runs out. */
     /* 0x60 */ s32 m_state;

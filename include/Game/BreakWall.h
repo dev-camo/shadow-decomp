@@ -57,14 +57,14 @@ class BreakWall : public Gadget {
     bool ShowBrokenModel();
     /* Switches to the model with the name of the intact one and "_crack" behind it, and plays the
      * sound of that name (name inferred). It returns false without a model, and also when there is
-     * no such model; m_target is released then too. */
+     * no such model; m_particleCtrl is released then too. */
     bool ShowCrackedModel();
 
     static const char *s_name;
 
     /* 0x30 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
     /* 0x38 */ boost::shared_ptr<GadgetModelInfo> m_model;
-    /* 0x40 */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> m_target;
+    /* 0x40 */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> m_particleCtrl;
     /* The owner of the attack that used up the health, or the character info of the
      * WallJumpCommand that broke the wall. */
     /* 0x48 */ boost::weak_ptr<CharInfo> m_breaker;

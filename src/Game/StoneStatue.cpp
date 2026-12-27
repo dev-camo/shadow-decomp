@@ -86,12 +86,12 @@ StoneStatue::StoneStatue(Task *parent, SetAdapter *owner)
     m_object->SetFlags(1);
     UpdateModelMatrix();
 
-    m_target = fn_80166AF4();
+    m_particleCtrl = CreateGadgetParticleCtrl();
 
-    UnkWeakHolder_800CC6C8 weakTarget;
-    weakTarget.ptr = m_target;
-    m_model->ForAllParts(fn_80169D00, &weakTarget);
-    m_target->PlayRefExternal(-1);
+    WeakGadgetParticleCtrl weakParticleCtrl;
+    weakParticleCtrl.ptr = m_particleCtrl;
+    m_model->ForAllParts(AddPartToParticleCtrl, &weakParticleCtrl);
+    m_particleCtrl->PlayRefExternal(-1);
 }
 
 StoneStatue::~StoneStatue() {
@@ -126,8 +126,8 @@ void StoneStatue::UpdateBody(float dt) {
     UpdateModelMatrix();
     m_model->Update(dt);
 
-    if (m_target.get() != 0) {
-        m_target->fn_8016761C(dt);
+    if (m_particleCtrl.get() != 0) {
+        m_particleCtrl->Update(dt);
     }
 }
 

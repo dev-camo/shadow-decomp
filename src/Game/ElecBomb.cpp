@@ -1,11 +1,11 @@
 /* ElecBomb (class name from RTTI; the gadget's descriptor is "ELEC_BOMB"): a bomb of the electric
  * circuit area that shows ELECBOMB.BIN. When a character comes near, it plays a sound and switches
- * parts of the model; on the next frame it explodes: it passes -1 to its target's Play, calls
- * AddCount(1, 0) on the mission that fn_800740E4 returns for 0 when it locks to a non-null pointer,
- * releases its object, stores state 2 in the owner's ElecBombData, calls SetAdapter::KeepState,
- * shakes the camera and calls fn_8034DE74 (behaviour inferred). File name inferred from the class.
- * Method names marked "(name inferred)" are not original. Definitions are in reverse address order
- * (deferred inlining emits functions last-defined first). */
+ * parts of the model; on the next frame it explodes: it passes -1 to its particle control's Play,
+ * calls AddCount(1, 0) on the mission that fn_800740E4 returns for 0 when it locks to a non-null
+ * pointer, releases its object, stores state 2 in the owner's ElecBombData, calls
+ * SetAdapter::KeepState, shakes the camera and calls fn_8034DE74 (behaviour inferred). File name
+ * inferred from the class. Method names marked "(name inferred)" are not original. Definitions are
+ * in reverse address order (deferred inlining emits functions last-defined first). */
 #include "Game/ElecBomb.h"
 #include "Game/DebugDisp.h"
 #include "Game/GadgetTypeInfo.h"
@@ -52,12 +52,12 @@ ElecBomb::ElecBomb(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
 
     if (m_state == 0) {
         if (m_model != 0) {
-            m_target = fn_80166AF4();
+            m_particleCtrl = CreateGadgetParticleCtrl();
 
-            UnkWeakHolder_800CC6C8 weakTarget;
+            WeakGadgetParticleCtrl weakParticleCtrl;
 
-            weakTarget.ptr = m_target;
-            m_model->ForAllParts(fn_80169D00, &weakTarget);
+            weakParticleCtrl.ptr = m_particleCtrl;
+            m_model->ForAllParts(AddPartToParticleCtrl, &weakParticleCtrl);
         }
         m_model->ForAllParts(SetPartVisibility, reinterpret_cast<void *>(0x4));
         m_model->ForAllParts(SetPartVisibility, reinterpret_cast<void *>(0x8003));
@@ -94,7 +94,7 @@ void ElecBomb::UpdateBody(float dt) {
         }
         break;
     case 1: {
-        m_target->Play(-1);
+        m_particleCtrl->Play(-1);
         {
             boost::shared_ptr<Mission::Mission> mission =
                 fn_800740E4(MissionManager::Instance(), MISSION_DARK).lock();

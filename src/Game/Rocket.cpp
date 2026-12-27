@@ -86,8 +86,8 @@ void Rocket::Update(float dt) {
     if (m_model.get() != 0) {
         m_model->Update(dt);
     }
-    if (m_target.get() != 0) {
-        m_target->fn_8016761C(dt);
+    if (m_particleCtrl.get() != 0) {
+        m_particleCtrl->Update(dt);
     }
 
     switch (m_state) {
@@ -106,12 +106,12 @@ void Rocket::Update(float dt) {
             m_model->DisableAllCollisionSettings();
             m_state = STATE_FLYING;
 
-            m_target = fn_80166AF4();
+            m_particleCtrl = CreateGadgetParticleCtrl();
             {
-                UnkWeakHolder_800CC6C8 weakTarget;
-                weakTarget.ptr = m_target;
-                m_model->ForAllParts(fn_80169D00, &weakTarget);
-                m_target->PlayRefExternal(-1);
+                WeakGadgetParticleCtrl weakParticleCtrl;
+                weakParticleCtrl.ptr = m_particleCtrl;
+                m_model->ForAllParts(AddPartToParticleCtrl, &weakParticleCtrl);
+                m_particleCtrl->PlayRefExternal(-1);
             }
 
             if (!field_0x68.expired()) {

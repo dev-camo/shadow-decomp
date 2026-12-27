@@ -448,8 +448,8 @@ inline RwFrame *TObjEffCrash3DR::GetNodeFrame(int index) {
  * of its frame or one found below it (GetHierarchy). For each node index from 1 up to the node
  * count, it creates a piece for the frame with that index and the clone's atomic on that frame (no
  * piece when no atomic has that frame); it stops at the first index without a frame. When
- * field_0x54 of params is set, it also creates a GadgetParticle::GadgetParticleCtrl for the clone
- * and calls its Play with -1. Without a clone the task finishes at once. */
+ * field_0x54 of params is set, it also creates a particle control for the clone and calls its Play
+ * with -1. Without a clone the task finishes at once. */
 TObjEffCrash3DR::TObjEffCrash3DR(UnkEffectParams_8015F0B8 *params) : Task(params->field_0x0) {
     m_name = s_name;
     m_position = params->field_0x4;
@@ -490,8 +490,8 @@ TObjEffCrash3DR::TObjEffCrash3DR(UnkEffectParams_8015F0B8 *params) : Task(params
     }
 
     if (params->field_0x54 != 0) {
-        m_target = fn_8016690C(m_clump);
-        m_target->Play(-1);
+        m_particleCtrl = CreateGadgetParticleCtrl(m_clump);
+        m_particleCtrl->Play(-1);
     }
 }
 

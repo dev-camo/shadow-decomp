@@ -71,17 +71,16 @@ class SetEggBalloon : public PathObject {
      * destroyed. */
     virtual ~SetEggBalloon();
 
-    /* Advances the model and each GadgetParticle::GadgetParticleCtrl object that exists (each pointer is tested
-     * for null) by dt and counts m_hitTimer down to no less than 0; unless fn_80169CD0 returns
-     * true, it counts m_fireTime and m_shotTimer down the same way. Then it runs the state:
-     * - STATE_START creates field_0x1C when there is a model and enters STATE_STAGE0.
+    /* Advances the model and each particle control that exists (each pointer is tested for null) by
+     * dt and counts m_hitTimer down to no less than 0; unless fn_80169CD0 returns true, it counts
+     * m_fireTime and m_shotTimer down the same way. Then it runs the state:
+     * - STATE_START creates m_particleCtrl when there is a model and enters STATE_STAGE0.
      * - STATE_STAGE0 to STATE_STAGE3 call SetStage with 0 to 3 once m_health is below 300, 200 or
      *   100, or is 0 or less, and enter the next state; the first three also pass 0x430, 0x431 or
      *   0x432 and fn_801FAAC4's result to UnkManager_80109D64::EntryMessage unless that result is
      *   -1.
-     * - STATE_DEFEATED sets m_timer to 2; once STATE_COUNTDOWN has counted it down to 0 or less,
-     *   it enters STATE_FINISHED, sets FLAG_FINISHED and clears the four firing flags (bits
-     *   1-4).
+     * - STATE_DEFEATED sets m_timer to 2; once STATE_COUNTDOWN has counted it down to 0 or less, it
+     *   enters STATE_FINISHED, sets FLAG_FINISHED and clears the four firing flags (bits 1-4).
      * Last, when fn_80169CD0 returned false (the second count-down ran), it calls Aim and, while
      * m_fireTime is above 0, Fire; when it returned true neither runs, even if an aiming flag is
      * set and m_fireTime is above 0 (USA branch at 0x80146F1C). */
@@ -106,9 +105,9 @@ class SetEggBalloon : public PathObject {
     /* A weak pointer to the character info. */
     virtual boost::weak_ptr<CharInfo> GetCharInfo();
     virtual void UnkSlot7();
-    /* When field_0x14 is not null, passes it 0x4B, 0x32 or 0x19 (PlayRefExternal) when m_health is
-     * below 100, 200 or 300, and nothing from 300 up; passes 0x29A to field_0x1C's PlayRefExternal
-     * when that pointer is not null. */
+    /* When m_damageParticleCtrl is not null, passes it 75, 50 or 25 (PlayRefExternal) when m_health
+     * is below 100, 200 or 300, and nothing from 300 up; passes 666 to m_particleCtrl's
+     * PlayRefExternal when that pointer is not null. */
     virtual void UnkSlot8();
     /* Command 0x303 (GadgetCommand::AttackStartCommand) selects the firing of the command's kind
      * (0: FLAG_FIRE_3TO5 with FLAG_AIM_3TO5, 1: FLAG_FIRE_0TO2 with FLAG_AIM_0TO2, 2: FLAG_DROP,
@@ -160,10 +159,10 @@ class SetEggBalloon : public PathObject {
      * parts of the given set as m_shotFrames and the frames 1-6 as m_sightFrames, and replaces
      * each target with a new one (fn_801E72DC(0x2800)). The model pointer is not tested. */
     void FindFrames(int set);
-    /* Stage 0 releases the frames, the targets and both GadgetParticle::GadgetParticleCtrl objects,
-     * switches the model (not tested for null) to its second set, finds the frames of set 1 and,
-     * when there is a model, creates field_0x14 and field_0x1C again. Each stage then passes its
-     * values to field_0x14 (Play, PlayRefExternal) when it is not null, and stages 0-3 play the
+    /* Stage 0 releases the frames, the targets and both particle controls, switches the model (not
+     * tested for null) to its second set, finds the frames of set 1 and, when there is a model,
+     * creates m_damageParticleCtrl and m_particleCtrl again. Each stage then passes its values to
+     * m_damageParticleCtrl (Play, PlayRefExternal) when it is not null, and stages 0-3 play the
      * sound 0x7550 at the character info's position; other values do nothing. */
     void SetStage(int stage);
     /* Keeps the frames 0xC9 of the aim parts of the given set as m_aimFrames and copies each
@@ -185,8 +184,8 @@ class SetEggBalloon : public PathObject {
 
     /* 0x004 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
     /* 0x00C */ boost::shared_ptr<GadgetModelInfo> m_model;
-    /* 0x014 */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> field_0x14;
-    /* 0x01C */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> field_0x1C;
+    /* 0x014 */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> m_damageParticleCtrl;
+    /* 0x01C */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> m_particleCtrl;
     /* From GiMissionTarget::Create(MISSION_HERO, 0). */
     /* 0x024 */ boost::shared_ptr<GiMissionTarget> field_0x24;
     /* 0x02C */ float m_health;       /* 400 at construction */

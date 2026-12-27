@@ -585,8 +585,8 @@ FireBall::FireBall(Task *parent, const FireBallParam_8014EDBC &param) : Task(par
     m_charInfo =
         CreateGadgetCharInfo(CharInfo::ID_FIRE_BALL, CharInfo::CATEGORY_GADGET, "FireBall");
     m_charInfo->m_position = m_param.m_position;
-    m_target = fn_8016690C(m_clump);
-    m_target->PlayRefExternal(-1);
+    m_particleCtrl = CreateGadgetParticleCtrl(m_clump);
+    m_particleCtrl->PlayRefExternal(-1);
 
     void *collision =
         ResourceManager::Instance()->GetData(RESOURCE_STAGE_GADGET, "JG0000FVINEBALL.CCL");
@@ -603,7 +603,7 @@ FireBall::FireBall(Task *parent, const FireBallParam_8014EDBC &param) : Task(par
 }
 
 FireBall::~FireBall() {
-    m_target.reset();
+    m_particleCtrl.reset();
     if (m_clump != 0) {
         if (RpWorld *world = RpClumpGetWorld(m_clump)) {
             RpWorldRemoveClump(world, m_clump);
@@ -647,8 +647,8 @@ void FireBall::Update(float dt) {
     if (m_charCollision.get() != 0) {
         m_charCollision->Update(dt);
     }
-    if (m_target.get() != 0) {
-        m_target->fn_8016761C(dt);
+    if (m_particleCtrl.get() != 0) {
+        m_particleCtrl->Update(dt);
     }
 }
 

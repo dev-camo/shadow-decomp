@@ -68,8 +68,8 @@ void SetBaseDoor::UpdateBody(float dt) {
     if (m_motionModel.get() != 0) {
         m_motionModel->Update(dt);
     }
-    if (m_target.get() != 0) {
-        m_target->fn_8016761C(dt);
+    if (m_particleCtrl.get() != 0) {
+        m_particleCtrl->Update(dt);
     }
     if (m_flags.Test(1)) {
         AudioManager::Instance()->Play(0x7849, &m_charInfo->m_position, this,
@@ -85,23 +85,23 @@ void SetBaseDoor::UpdateBody(float dt) {
         }
 
         if (m_model.get() != 0) {
-            m_target = fn_80166AF4();
+            m_particleCtrl = CreateGadgetParticleCtrl();
 
-            UnkWeakHolder_800CC6C8 weakTarget;
+            WeakGadgetParticleCtrl weakParticleCtrl;
 
-            weakTarget.ptr = m_target;
-            m_model->ForAllParts(fn_80169D00, &weakTarget);
+            weakParticleCtrl.ptr = m_particleCtrl;
+            m_model->ForAllParts(AddPartToParticleCtrl, &weakParticleCtrl);
         }
-        if (m_target.get() != 0) {
-            m_target->PlayRefExternal(-1);
+        if (m_particleCtrl.get() != 0) {
+            m_particleCtrl->PlayRefExternal(-1);
         }
         if (m_motionModel.get() != 0) {
-            m_motionTarget = fn_80166AF4();
+            m_motionParticleCtrl = CreateGadgetParticleCtrl();
 
-            UnkWeakHolder_800CC6C8 weakTarget;
+            WeakGadgetParticleCtrl weakParticleCtrl;
 
-            weakTarget.ptr = m_motionTarget;
-            m_motionModel->ForAllParts(fn_80169D00, &weakTarget);
+            weakParticleCtrl.ptr = m_motionParticleCtrl;
+            m_motionModel->ForAllParts(AddPartToParticleCtrl, &weakParticleCtrl);
         }
         break;
 
@@ -112,11 +112,11 @@ void SetBaseDoor::UpdateBody(float dt) {
             if (m_motionModel.get() != 0) {
                 m_motionModel->RequestMotion(m_modelIndex + MOTION_MODEL_OFFSET, 1);
             }
-            if (m_motionTarget.get() != 0) {
-                m_motionTarget->Play(-1);
+            if (m_motionParticleCtrl.get() != 0) {
+                m_motionParticleCtrl->Play(-1);
             }
-            if (m_target.get() != 0) {
-                m_target->fn_80166C70();
+            if (m_particleCtrl.get() != 0) {
+                m_particleCtrl->Hide();
             }
             AudioManager::Instance()->Play(0x783C, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
         }
@@ -128,11 +128,11 @@ void SetBaseDoor::UpdateBody(float dt) {
             if (m_motionModel.get() != 0) {
                 m_motionModel->RequestMotion(m_modelIndex + MOTION_MODEL_OFFSET, 1);
             }
-            if (m_motionTarget.get() != 0) {
-                m_motionTarget->Play(-1);
+            if (m_motionParticleCtrl.get() != 0) {
+                m_motionParticleCtrl->Play(-1);
             }
-            if (m_target.get() != 0) {
-                m_target->fn_80166C70();
+            if (m_particleCtrl.get() != 0) {
+                m_particleCtrl->Hide();
             }
             m_state = 3;
             m_flags.Set(1);
@@ -169,8 +169,8 @@ void SetBaseDoor::UpdateBody(float dt) {
                     stMtnRequestStartFrame(work.get(), 0, -1.0f);
                 }
             }
-            if (m_target.get() != 0) {
-                m_target->fn_80166B70();
+            if (m_particleCtrl.get() != 0) {
+                m_particleCtrl->Show();
             }
             m_flags.Reset(1);
             AudioManager::Instance()->Play(0x7847, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
@@ -187,7 +187,7 @@ void SetBaseDoor::ResetFromOwner(SetAdapter *owner) {
 
     if (m_params.model != m_modelIndex) {
         m_modelIndex = m_params.model;
-        m_target.reset();
+        m_particleCtrl.reset();
         ReleaseModels();
         LoadModels(m_modelIndex);
         ShowModels(0);

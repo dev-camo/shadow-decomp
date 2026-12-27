@@ -95,11 +95,11 @@ BAGunShip::BAGunShip(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_muzzleFrame = search.frame;
 
     if (m_model.get() != 0) {
-        m_target = fn_80166AF4();
+        m_particleCtrl = CreateGadgetParticleCtrl();
 
-        UnkWeakHolder_800CC6C8 weakTarget;
-        weakTarget.ptr = m_target;
-        m_model->ForAllParts(fn_80169D00, &weakTarget);
+        WeakGadgetParticleCtrl weakParticleCtrl;
+        weakParticleCtrl.ptr = m_particleCtrl;
+        m_model->ForAllParts(AddPartToParticleCtrl, &weakParticleCtrl);
     }
 
     m_object = fn_801E72DC(0x800);
@@ -118,8 +118,8 @@ void BAGunShip::UpdateBody(float dt) {
     if (m_charCollision.get() != 0) {
         m_charCollision->Update(dt);
     }
-    if (m_target.get() != 0) {
-        m_target->fn_8016761C(dt);
+    if (m_particleCtrl.get() != 0) {
+        m_particleCtrl->Update(dt);
     }
 
     m_hitTimer -= dt;
@@ -148,8 +148,8 @@ void BAGunShip::UpdateBody(float dt) {
 
         if (!m_model->IsHidden()) {
             m_model->Hide();
-            /* The original does not check m_target here. */
-            m_target->fn_80166C70();
+            /* The original does not check m_particleCtrl here. */
+            m_particleCtrl->Hide();
         }
 
         /* The original rebuilds the object on every update in this state. */
@@ -169,12 +169,12 @@ void BAGunShip::UpdateBody(float dt) {
             if (m_timer <= 0.0f) {
                 m_model->Show();
                 m_model->EnableCollision(0, -1);
-                /* The original does not check m_target for this call. */
-                m_target->fn_80166B70();
+                /* The original does not check m_particleCtrl for this call. */
+                m_particleCtrl->Show();
 
-                if (m_target.get() != 0) {
-                    m_target->PlayRef(-1);
-                    m_target->PlayRefExternal(-1);
+                if (m_particleCtrl.get() != 0) {
+                    m_particleCtrl->PlayRef(-1);
+                    m_particleCtrl->PlayRefExternal(-1);
                 }
 
                 AudioManager::Instance()->Play(0x792E, &m_charInfo->m_position, 0,
@@ -223,8 +223,8 @@ void BAGunShip::UpdateBody(float dt) {
             } else if (m_shotTimer <= 1.0f) {
                 if (!m_gunFlags.Test(1)) {
                     m_gunFlags.Set(1);
-                    if (m_target.get() != 0) {
-                        m_target->PlayRef(1);
+                    if (m_particleCtrl.get() != 0) {
+                        m_particleCtrl->PlayRef(1);
                     }
                 }
             }
@@ -244,8 +244,8 @@ void BAGunShip::UpdateBody(float dt) {
             } else if (m_shotTimer <= 1.0f) {
                 if (!m_gunFlags.Test(1)) {
                     m_gunFlags.Set(1);
-                    if (m_target.get() != 0) {
-                        m_target->PlayRef(1);
+                    if (m_particleCtrl.get() != 0) {
+                        m_particleCtrl->PlayRef(1);
                     }
                 }
             }

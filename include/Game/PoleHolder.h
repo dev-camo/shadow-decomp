@@ -171,8 +171,8 @@ class StonePole {
     /* The attack object's callback (behaviour inferred): an attack starts the fall of a standing
      * pole unless its damage is 0 (IsZero). */
     void OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
-    /* Starts the fall: the stones' OnFallStart, the sound, the motion and the target (name
-     * inferred). */
+    /* Starts the fall: the stones' OnFallStart, the sound, the motion and the particle control
+     * (name inferred). */
     void Fall();
     /* Removes the stone with the given index from the list (name inferred). */
     void RemoveStone(u32 index);
@@ -199,7 +199,7 @@ class StonePole {
     /* 0x1C */ boost::weak_ptr<_stMtnPlayWork> m_motion;
     /* Set when UpdateSound has played its sound (name inferred). */
     /* 0x24 */ bool m_soundPlayed;
-    /* 0x28 */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> m_target;
+    /* 0x28 */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> m_particleCtrl;
     /* 0x30 */ std::list<boost::shared_ptr<FallingStone> > m_stones;
     /* 0x3C */ PoleHolder *m_holder;
     /* 0x40 */ SetAdapter *m_owner;

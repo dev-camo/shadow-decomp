@@ -81,8 +81,8 @@ void BASwitch::UpdateBody(float dt) {
         }
     }
     for (int i = 0; i < 3; i++) {
-        if (m_targets[i].get() != 0) {
-            m_targets[i]->fn_8016761C(dt);
+        if (m_particleCtrls[i].get() != 0) {
+            m_particleCtrls[i]->Update(dt);
         }
     }
 
@@ -217,14 +217,14 @@ void BASwitch::SetupModels() {
 
     for (int i = 0; i < 3; i++) {
         if (m_models[i].get() != 0) {
-            m_targets[i] = fn_80166AF4();
+            m_particleCtrls[i] = CreateGadgetParticleCtrl();
 
-            UnkWeakHolder_800CC6C8 weakTarget;
-            weakTarget.ptr = m_targets[i];
-            m_models[i]->ForAllParts(fn_80169D00, &weakTarget);
+            WeakGadgetParticleCtrl weakParticleCtrl;
+            weakParticleCtrl.ptr = m_particleCtrls[i];
+            m_models[i]->ForAllParts(AddPartToParticleCtrl, &weakParticleCtrl);
         }
-        if (m_targets[i].get() != 0) {
-            m_targets[i]->PlayRefExternal(-1);
+        if (m_particleCtrls[i].get() != 0) {
+            m_particleCtrls[i]->PlayRefExternal(-1);
         }
     }
 }
@@ -238,11 +238,11 @@ void BASwitch::ShowState(int state) {
         if (m_models[2].get() != 0) {
             m_models[2]->Hide();
         }
-        if (m_targets[1].get() != 0) {
-            m_targets[1]->fn_80166B70();
+        if (m_particleCtrls[1].get() != 0) {
+            m_particleCtrls[1]->Show();
         }
-        if (m_targets[2].get() != 0) {
-            m_targets[2]->fn_80166C70();
+        if (m_particleCtrls[2].get() != 0) {
+            m_particleCtrls[2]->Hide();
         }
         break;
     case 2:
@@ -252,11 +252,11 @@ void BASwitch::ShowState(int state) {
         if (m_models[1].get() != 0) {
             m_models[1]->Hide();
         }
-        if (m_targets[2].get() != 0) {
-            m_targets[2]->fn_80166B70();
+        if (m_particleCtrls[2].get() != 0) {
+            m_particleCtrls[2]->Show();
         }
-        if (m_targets[1].get() != 0) {
-            m_targets[1]->fn_80166C70();
+        if (m_particleCtrls[1].get() != 0) {
+            m_particleCtrls[1]->Hide();
         }
         break;
     }

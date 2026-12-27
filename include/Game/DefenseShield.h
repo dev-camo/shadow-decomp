@@ -53,8 +53,9 @@ class DefenseShield : public Gadget {
     void ReadOwner(SetAdapter *owner);
     /* Places the model and the object at 0x40 at the character info (name inferred). */
     void UpdateModelMatrix();
-    /* For previousState 1 to 3, releases the target and calls the model's DeleteAllModels and
-     * DisableAllCollisionSettings; then sets up state and stores it in m_state (name inferred). */
+    /* For previousState 1 to 3, releases the particle control and calls the model's DeleteAllModels
+     * and DisableAllCollisionSettings; then sets up state and stores it in m_state (name
+     * inferred). */
     void ChangeState(int previousState, int state);
     /* The attack object's callback (behaviour inferred): sets the result at 0x54 to 1 and, in
      * states 1 and 2, takes the attack's damage off the kept health. When the health is below 0 or
@@ -72,7 +73,7 @@ class DefenseShield : public Gadget {
     /* 0x38 */ boost::shared_ptr<GadgetModelInfo> m_model;
     /* 0x40 */ boost::shared_ptr<Target> m_object;
     /* Present in states 1 and 2. */
-    /* 0x48 */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> m_target;
+    /* 0x48 */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> m_particleCtrl;
     /* The owner's state object, read back with dynamic_cast by the constructor. */
     /* 0x50 */ DefenseShieldSetState *m_setState;
     /* 1 intact, 2 damaged, 3 broken (meanings inferred); 0 until the constructor sets one. */

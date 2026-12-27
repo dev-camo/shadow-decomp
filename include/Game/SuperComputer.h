@@ -52,11 +52,11 @@ class SetSuperComputer : public Gadget {
     void OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* True in states 1 to 4, the states in which attacks can damage the gadget (name inferred). */
     bool IsDamageable() const;
-    /* Stage 0 creates the part target (m_target) for the model; stages 1 and 2 pass it the previous
-     * stage's value (25, 50) through fn_80166E20 and every stage passes the next one (25, 50, 75,
-     * -1 for stage 3) through PlayExternal. Stage 3 first calls StartCrashEffect, switches to the
-     * wreck model and creates a new part target. Every stage plays sound 0x7843 and sets flag bit 1
-     * (name inferred). */
+    /* Stage 0 creates the particle control (m_particleCtrl) for the model; stages 1 and 2 pass it
+     * the previous stage's value (25, 50) through Deactivate and every stage passes the next one
+     * (25, 50, 75, -1 for stage 3) through PlayExternal. Stage 3 first calls StartCrashEffect,
+     * switches to the wreck model and creates a new particle control. Every stage plays sound
+     * 0x7843 and sets flag bit 1 (name inferred). */
     void EnterDamageStage(int stage);
     /* Starts the crash effect (fn_8015D93C) with the clump of the crash part, at the gadget's
      * position plus the part's (name inferred). */
@@ -66,7 +66,7 @@ class SetSuperComputer : public Gadget {
 
     /* 0x30 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
     /* 0x38 */ boost::shared_ptr<GadgetModelInfo> m_model;
-    /* 0x40 */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> m_target;
+    /* 0x40 */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> m_particleCtrl;
     /* 0x48 */ boost::shared_ptr<GiMissionTarget> m_object2;
     /* 0x50 */ boost::shared_ptr<Target> m_object;
     /* 0x58 */ GadgetBuilder::GadgetData *m_gadgetData; /* the data of the model's file */

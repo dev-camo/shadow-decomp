@@ -19,8 +19,8 @@ static const char *const s_attrId = "ATTR_ID.ATTR_ID";
 
 namespace GadgetParticle {
 
-/* Copies the frame's local-to-world matrix into the entry's matrix, transposed to rows (an inline
- * helper inferred from the identical copies in the callback, Play and fn_8016761C). */
+/* Copies the frame's local-to-world matrix into the emitter's matrix, transposed to rows (an inline
+ * helper inferred from the identical copies in the callback, Play and Update). */
 static inline void copyFrameMatrix(Matrix34 &matrix, RwFrame *frame) {
     const RwMatrix *ltm = RwFrameGetLTM(frame);
     matrix.values[0][0] = ltm->right.x;
@@ -37,12 +37,13 @@ static inline void copyFrameMatrix(Matrix34 &matrix, RwFrame *frame) {
     matrix.values[2][3] = ltm->pos.z;
 }
 
-/* Adds an entry for atomic when its geometry carries the category, id and flag user data, and hides
- * the atomic unless bit 1 of the flag is set (an RpAtomicCallBack; data is the entry vector). */
-static RpAtomic *fn_80167944(RpAtomic *atomic, void *data) {
-    std::vector<UnkParticleEntry> *entries = static_cast<std::vector<UnkParticleEntry> *>(data);
-    if (entries != 0) {
-        UnkParticleEntry entry;
+/* Adds an emitter for atomic when its geometry has the category, id and flag user data, and hides
+ * the atomic without EMITTER_VISIBLE (an RpAtomicCallBack; data is the vector of the emitters; name
+ * inferred). */
+static RpAtomic *AddEmitter(RpAtomic *atomic, void *data) {
+    std::vector<ParticleEmitter> *emitters = static_cast<std::vector<ParticleEmitter> *>(data);
+    if (emitters != 0) {
+        ParticleEmitter emitter;
         RpGeometry *geometry = atomic->geometry;
         if (geometry != 0) {
             int count = RpGeometryGetUserDataArrayCount(geometry);
@@ -53,29 +54,29 @@ static RpAtomic *fn_80167944(RpAtomic *atomic, void *data) {
                 }
                 if (fn_80452C80(array) == rpINTUSERDATA &&
                     strcmp(RpUserDataArrayGetName(array), s_attrPtclCategory) == 0) {
-                    entry.category = fn_80452C88(array, 0);
+                    emitter.category = fn_80452C88(array, 0);
                 } else if (fn_80452C80(array) == rpINTUSERDATA &&
                            strcmp(RpUserDataArrayGetName(array), s_attrPtclId) == 0) {
-                    entry.id = fn_80452C88(array, 0);
+                    emitter.id = fn_80452C88(array, 0);
                 } else if (fn_80452C80(array) == rpINTUSERDATA &&
                            strcmp(RpUserDataArrayGetName(array), s_attrPtclFlag) == 0) {
-                    entry.flag = fn_80452C88(array, 0);
+                    emitter.flag = fn_80452C88(array, 0);
                 } else if (fn_80452C80(array) == rpINTUSERDATA &&
                            strcmp(RpUserDataArrayGetName(array), s_attrId) == 0) {
-                    entry.num = fn_80452C88(array, 0);
+                    emitter.num = fn_80452C88(array, 0);
                 }
             }
-            bool incomplete = entry.category == -1 || entry.id == -1 || entry.flag == -1;
+            bool incomplete = emitter.category == -1 || emitter.id == -1 || emitter.flag == -1;
             if (!incomplete) {
-                if (!(entry.flag & 2)) {
+                if (!(emitter.flag & EMITTER_VISIBLE)) {
                     RwUInt32 flags = RpAtomicGetFlags(atomic) & ~rpATOMICRENDER;
                     flags |= g_atomicFlagRenderLocked;
                     RpAtomicSetFlags(atomic, flags);
                 }
                 RwFrame *frame = RpAtomicGetFrame(atomic);
-                copyFrameMatrix(entry.matrix, frame);
-                entry.frame = frame;
-                entries->push_back(entry);
+                copyFrameMatrix(emitter.matrix, frame);
+                emitter.frame = frame;
+                emitters->push_back(emitter);
             }
         }
     }
@@ -84,22 +85,22 @@ static RpAtomic *fn_80167944(RpAtomic *atomic, void *data) {
 
 GadgetParticleCtrl::GadgetParticleCtrl(RpClump *clump) {
     if (clump != 0) {
-        RpClumpForAllAtomics(clump, fn_80167944, &m_entries);
+        RpClumpForAllAtomics(clump, AddEmitter, &m_emitters);
     }
 }
 
 GadgetParticleCtrl::~GadgetParticleCtrl() {
-    for (std::vector<UnkParticleEntry>::iterator it = m_entries.begin(); it != m_entries.end();
+    for (std::vector<ParticleEmitter>::iterator it = m_emitters.begin(); it != m_emitters.end();
          ++it) {
-        it->fn_80166D90();
+        it->Deactivate();
     }
-    m_entries.clear();
+    m_emitters.clear();
 }
 
-void GadgetParticleCtrl::fn_8016761C(float dt) {
-    for (std::vector<UnkParticleEntry>::iterator it = m_entries.begin(); it != m_entries.end();
+void GadgetParticleCtrl::Update(float dt) {
+    for (std::vector<ParticleEmitter>::iterator it = m_emitters.begin(); it != m_emitters.end();
          ++it) {
-        if (!(it->flag & 4)) {
+        if (!(it->flag & EMITTER_FOLLOWS_FRAME)) {
             continue;
         }
         boost::shared_ptr<Effect::System::EffectElement> effect = it->element.lock();
@@ -111,9 +112,9 @@ void GadgetParticleCtrl::fn_8016761C(float dt) {
 }
 
 void GadgetParticleCtrl::Play(int num) {
-    for (std::vector<UnkParticleEntry>::iterator it = m_entries.begin(); it != m_entries.end();
+    for (std::vector<ParticleEmitter>::iterator it = m_emitters.begin(); it != m_emitters.end();
          ++it) {
-        if (it->flag & 1) {
+        if (it->flag & EMITTER_EXTERNAL) {
             continue;
         }
         if (num != -1 && num != it->num) {
@@ -123,10 +124,10 @@ void GadgetParticleCtrl::Play(int num) {
         Vector3 direction(0.0f, 0.0f, -1.0f);
         boost::weak_ptr<Effect::System::EffectElement> element;
         switch (it->category) {
-        case 0:
+        case CATEGORY_STAGE:
             element = fn_80168C48(&position, &direction, it->id);
             break;
-        case 1:
+        case CATEGORY_COMMON:
             element = fn_8015D7DC(&position, &direction, it->id);
             break;
         }
@@ -141,7 +142,7 @@ void GadgetParticleCtrl::Play(int num) {
 }
 
 void GadgetParticleCtrl::PlayRef(int num) {
-    for (std::vector<UnkParticleEntry>::iterator it = m_entries.begin(); it != m_entries.end();
+    for (std::vector<ParticleEmitter>::iterator it = m_emitters.begin(); it != m_emitters.end();
          ++it) {
         if (num != -1 && num != it->num) {
             continue;
@@ -152,17 +153,17 @@ void GadgetParticleCtrl::PlayRef(int num) {
         Vector3 position(0.0f, 0.0f, 0.0f);
         Vector3 direction(0.0f, 0.0f, -1.0f);
         switch (it->category) {
-        case 0:
+        case CATEGORY_STAGE:
             it->element = fn_80168C48(&position, &direction, it->id);
             break;
-        case 1:
+        case CATEGORY_COMMON:
             it->element = fn_8015D7DC(&position, &direction, it->id);
             break;
         }
         boost::shared_ptr<Effect::System::EffectElement> effect = it->element.lock();
         if (effect) {
             effect->SetBaseMatrix(it->matrix);
-            it->flag |= 4;
+            it->flag |= EMITTER_FOLLOWS_FRAME;
         } else {
             Effect::PJS::EffectManagerPJS::Instance();
         }
@@ -170,9 +171,9 @@ void GadgetParticleCtrl::PlayRef(int num) {
 }
 
 void GadgetParticleCtrl::PlayExternal(int num) {
-    for (std::vector<UnkParticleEntry>::iterator it = m_entries.begin(); it != m_entries.end();
+    for (std::vector<ParticleEmitter>::iterator it = m_emitters.begin(); it != m_emitters.end();
          ++it) {
-        if (!(it->flag & 1)) {
+        if (!(it->flag & EMITTER_EXTERNAL)) {
             continue;
         }
         if (num != -1 && num != it->num) {
@@ -184,10 +185,10 @@ void GadgetParticleCtrl::PlayExternal(int num) {
         Vector3 position(0.0f, 0.0f, 0.0f);
         Vector3 direction(0.0f, 0.0f, -1.0f);
         switch (it->category) {
-        case 0:
+        case CATEGORY_STAGE:
             it->element = fn_80168C48(&position, &direction, it->id);
             break;
-        case 1:
+        case CATEGORY_COMMON:
             it->element = fn_8015D7DC(&position, &direction, it->id);
             break;
         }
@@ -201,9 +202,9 @@ void GadgetParticleCtrl::PlayExternal(int num) {
 }
 
 void GadgetParticleCtrl::PlayRefExternal(int num) {
-    for (std::vector<UnkParticleEntry>::iterator it = m_entries.begin(); it != m_entries.end();
+    for (std::vector<ParticleEmitter>::iterator it = m_emitters.begin(); it != m_emitters.end();
          ++it) {
-        if (!(it->flag & 1)) {
+        if (!(it->flag & EMITTER_EXTERNAL)) {
             continue;
         }
         if (num != -1 && num != it->num) {
@@ -215,35 +216,35 @@ void GadgetParticleCtrl::PlayRefExternal(int num) {
         Vector3 position(0.0f, 0.0f, 0.0f);
         Vector3 direction(0.0f, 0.0f, -1.0f);
         switch (it->category) {
-        case 0:
+        case CATEGORY_STAGE:
             it->element = fn_80168C48(&position, &direction, it->id);
             break;
-        case 1:
+        case CATEGORY_COMMON:
             it->element = fn_8015D7DC(&position, &direction, it->id);
             break;
         }
         boost::shared_ptr<Effect::System::EffectElement> effect = it->element.lock();
         if (effect) {
             effect->SetBaseMatrix(it->matrix);
-            it->flag |= 4;
+            it->flag |= EMITTER_FOLLOWS_FRAME;
         } else {
             Effect::PJS::EffectManagerPJS::Instance();
         }
     }
 }
 
-void GadgetParticleCtrl::fn_80166FDC(RpClump *clump) {
-    RpClumpForAllAtomics(clump, fn_80167944, &m_entries);
+void GadgetParticleCtrl::AddClump(RpClump *clump) {
+    RpClumpForAllAtomics(clump, AddEmitter, &m_emitters);
 }
 
-void GadgetParticleCtrl::fn_80166F88() {
-    for (std::vector<UnkParticleEntry>::iterator it = m_entries.begin(); it != m_entries.end();
+void GadgetParticleCtrl::Stop() {
+    for (std::vector<ParticleEmitter>::iterator it = m_emitters.begin(); it != m_emitters.end();
          ++it) {
-        it->fn_80166EE8();
+        it->Stop();
     }
 }
 
-void UnkParticleEntry::fn_80166EE8() {
+void ParticleEmitter::Stop() {
     if (!element.expired()) {
         boost::shared_ptr<Effect::System::EffectElement> effect = element.lock();
         if (effect) {
@@ -253,25 +254,25 @@ void UnkParticleEntry::fn_80166EE8() {
     }
 }
 
-void GadgetParticleCtrl::fn_80166E84(int num) {
-    for (std::vector<UnkParticleEntry>::iterator it = m_entries.begin(); it != m_entries.end();
+void GadgetParticleCtrl::Stop(int num) {
+    for (std::vector<ParticleEmitter>::iterator it = m_emitters.begin(); it != m_emitters.end();
          ++it) {
         if (it->num == num) {
-            it->fn_80166EE8();
+            it->Stop();
         }
     }
 }
 
-void GadgetParticleCtrl::fn_80166E20(int num) {
-    for (std::vector<UnkParticleEntry>::iterator it = m_entries.begin(); it != m_entries.end();
+void GadgetParticleCtrl::Deactivate(int num) {
+    for (std::vector<ParticleEmitter>::iterator it = m_emitters.begin(); it != m_emitters.end();
          ++it) {
         if (it->num == num) {
-            it->fn_80166D90();
+            it->Deactivate();
         }
     }
 }
 
-void UnkParticleEntry::fn_80166D90() {
+void ParticleEmitter::Deactivate() {
     if (!element.expired()) {
         boost::shared_ptr<Effect::System::EffectElement> effect = element.lock();
         if (effect) {
@@ -281,16 +282,16 @@ void UnkParticleEntry::fn_80166D90() {
     }
 }
 
-void GadgetParticleCtrl::fn_80166D14() {
-    for (std::vector<UnkParticleEntry>::iterator it = m_entries.begin(); it != m_entries.end();
+void GadgetParticleCtrl::Clear() {
+    for (std::vector<ParticleEmitter>::iterator it = m_emitters.begin(); it != m_emitters.end();
          ++it) {
-        it->fn_80166D90();
+        it->Deactivate();
     }
-    m_entries.clear();
+    m_emitters.clear();
 }
 
-void GadgetParticleCtrl::fn_80166C70() {
-    for (std::vector<UnkParticleEntry>::iterator it = m_entries.begin(); it != m_entries.end();
+void GadgetParticleCtrl::Hide() {
+    for (std::vector<ParticleEmitter>::iterator it = m_emitters.begin(); it != m_emitters.end();
          ++it) {
         if (boost::shared_ptr<Effect::System::EffectElement> effect = it->element.lock()) {
             effect->SetFlags(Effect::System::ELEMENT_FLAG_8);
@@ -298,8 +299,8 @@ void GadgetParticleCtrl::fn_80166C70() {
     }
 }
 
-void GadgetParticleCtrl::fn_80166B70() {
-    for (std::vector<UnkParticleEntry>::iterator it = m_entries.begin(); it != m_entries.end();
+void GadgetParticleCtrl::Show() {
+    for (std::vector<ParticleEmitter>::iterator it = m_emitters.begin(); it != m_emitters.end();
          ++it) {
         if (boost::shared_ptr<Effect::System::EffectElement> effect = it->element.lock()) {
             effect->ClearFlags(Effect::System::ELEMENT_FLAG_8);
@@ -309,14 +310,14 @@ void GadgetParticleCtrl::fn_80166B70() {
 
 } // namespace GadgetParticle
 
-boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> fn_80166AF4(void) {
+boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> CreateGadgetParticleCtrl(void) {
     boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> ctrl =
         boost::shared_ptr<GadgetParticle::GadgetParticleCtrl>(
             new GadgetParticle::GadgetParticleCtrl(0));
     return ctrl;
 }
 
-boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> fn_8016690C(RpClump *clump) {
+boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> CreateGadgetParticleCtrl(RpClump *clump) {
     boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> ctrl =
         boost::shared_ptr<GadgetParticle::GadgetParticleCtrl>(
             new GadgetParticle::GadgetParticleCtrl(clump));

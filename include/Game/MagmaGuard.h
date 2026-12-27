@@ -16,13 +16,13 @@ namespace MagmaGuard {
 /* MagmaGuard::SetMagmaGuard (class name from RTTI; the gadget's descriptor is "MAGMA GUARD"): a
  * gadget, in the namespace MagmaGuard, that shows the MAGMAGUARD.BIN model with a second object
  * (GiMissionTarget::Create) above it. An attack subtracts its damage from a health of 12; when the
- * health falls to 10.8, 6 and 0 or below, the part target (m_target) is passed the selectors 1, 2
- * and 3 through PlayRefExternal (the last two after the previous selector through fn_80166E20).
- * Once the health is used up, the next update turns the switch of the gadget's com id on
- * (SwitchManager), calls AddCount(1, 0) on the mission that fn_800740E4 returns for 0 when it
- * locks to a non-null pointer, and sets SetAdapter::FLAG_TYPE_SPECIFIC of the owner; a gadget
- * whose owner has that flag starts
- * destroyed (behaviour inferred). Method and member names are inferred. */
+ * health falls to 10.8, 6 and 0 or below, the particle control (m_particleCtrl) is passed the
+ * numbers 1, 2 and 3 through PlayRefExternal (the last two after the previous number through
+ * Deactivate). Once the health is used up, the next update turns the switch of the gadget's com id
+ * on (SwitchManager), calls AddCount(1, 0) on the mission that fn_800740E4 returns for 0 when it
+ * locks to a non-null pointer, and sets SetAdapter::FLAG_TYPE_SPECIFIC of the owner; a gadget whose
+ * owner has that flag starts destroyed (behaviour inferred). Method and member names are
+ * inferred. */
 class SetMagmaGuard : public Gadget {
   public:
     SetMagmaGuard(Task *parent, SetAdapter *owner);
@@ -62,7 +62,7 @@ class SetMagmaGuard : public Gadget {
     /* 0.5 after a hit that leaves health, counted down by dt; attacks are ignored while it is
      * positive. */
     /* 0x54 */ float m_recoveryTime;
-    /* 0x58 */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> m_target;
+    /* 0x58 */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> m_particleCtrl;
     /* Bits 0 to 2: set when the health falls to 10.8, 6 and 0 or below; bit 3: set when the
      * health is used up or the gadget starts destroyed, after which each update plays sound
      * 0x784C (inferred). Hides Task::m_flags. */

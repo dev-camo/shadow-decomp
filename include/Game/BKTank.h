@@ -65,21 +65,21 @@ class SetBKTank : public PathObject {
     /* Destroys the members only. */
     virtual ~SetBKTank();
 
-    /* Computes m_speed, advances the model, field_0x14 and the timers, moves the effects 0, 9, 7,
-     * 1, 2 and 6 to the GetNodeMatrix matrix (SetBaseMatrix) and runs the state (see State; leaving
-     * STATE_HEALTH_LOW also sets m_timer to 1.5). While field_0x28 is above 0 it subtracts dt from
-     * it, and only when the result is below 0 (USA (GUPE8P) 0x8031FACC) does it set field_0x28 to
-     * 0, request the effects 1 and 2 to stop (RequestStop) and clear field_0xA8: a result of
-     * exactly 0 requests no stop and leaves field_0xA8 as it was. Then, whenever field_0x28 is 0
-     * (in that same update too, and after a result of exactly 0), it sets bit 0 of m_target's flags
-     * and clears field_0x2C. A speed of 1800 or more resets m_speed to 0 and stops the effects 0
-     * and 7; once it is lower again, effect 0 (fn_80168A50 id 0x11) is created if it has expired
-     * and effect 8 (0x70) is created. On stopping, effect 9 (0x6F) is created if it has expired and
-     * effect 0 stops; on starting to move, effect 0 (0x11) is created if it has expired and effect
-     * 9 stops. Effect 7 stops when m_speed falls below 180. Sounds at the character info's
-     * position: 0x714F (AudioManager::Play) while stationary, 0x714D (AudioManager::Play) while
-     * moving and 0x7160 (AudioManager::Play) on starting to move. Stopping an effect here clears
-     * its ELEMENT_ACTIVE, and only effects that still exist are changed. */
+    /* Computes m_speed, advances the model, m_particleCtrl and the timers, moves the effects 0, 9,
+     * 7, 1, 2 and 6 to the GetNodeMatrix matrix (SetBaseMatrix) and runs the state (see State;
+     * leaving STATE_HEALTH_LOW also sets m_timer to 1.5). While field_0x28 is above 0 it subtracts
+     * dt from it, and only when the result is below 0 (USA (GUPE8P) 0x8031FACC) does it set
+     * field_0x28 to 0, request the effects 1 and 2 to stop (RequestStop) and clear field_0xA8: a
+     * result of exactly 0 requests no stop and leaves field_0xA8 as it was. Then, whenever
+     * field_0x28 is 0 (in that same update too, and after a result of exactly 0), it sets bit 0 of
+     * m_target's flags and clears field_0x2C. A speed of 1800 or more resets m_speed to 0 and stops
+     * the effects 0 and 7; once it is lower again, effect 0 (fn_80168A50 id 0x11) is created if it
+     * has expired and effect 8 (0x70) is created. On stopping, effect 9 (0x6F) is created if it has
+     * expired and effect 0 stops; on starting to move, effect 0 (0x11) is created if it has expired
+     * and effect 9 stops. Effect 7 stops when m_speed falls below 180. Sounds at the character
+     * info's position: 0x714F (AudioManager::Play) while stationary, 0x714D (AudioManager::Play)
+     * while moving and 0x7160 (AudioManager::Play) on starting to move. Stopping an effect here
+     * clears its ELEMENT_ACTIVE, and only effects that still exist are changed. */
     virtual void Update(float dt);
     /* Builds the character info (CreateGadgetCharInfo with ID_BK_TANK and "SetBKTank"), adds it to
      * the table of character infos (CharInfoTable::Add, result unused), sets its m_rotateOrder to
@@ -155,8 +155,8 @@ class SetBKTank : public PathObject {
 
     /* 0x04 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
     /* 0x0C */ boost::shared_ptr<GadgetModelInfo> m_model;
-    /* Nothing in this file sets it; Update passes it dt (fn_8016761C) when it is not null. */
-    /* 0x14 */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> field_0x14;
+    /* Nothing in this file sets it; Update advances it by dt when it is not null. */
+    /* 0x14 */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> m_particleCtrl;
     /* 0x1C */ float m_health; /* 350 at construction; OnAttack subtracts param's m_damage */
     /* 0.05 after an accepted hit; OnAttack ignores hits while it is above 0. */
     /* 0x20 */ float m_hitTimer;

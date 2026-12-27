@@ -78,9 +78,9 @@ class DefenseSystem : public Gadget {
     void UpdateModelMatrix();
     /* Leaves state previous and enters state next (DefenseSystemSetState's STATE_ values), then
      * stores next in the set state. Only STATE_INTACT and STATE_DAMAGED select a model entry (0 and
-     * 1) and create the part target; for them OnAttack is registered with the entry's attack object
-     * only when that object's weak handle locks. Entering another state only stores it, after the
-     * work for the state it leaves (name inferred). */
+     * 1) and create the particle control; for them OnAttack is registered with the entry's attack
+     * object only when that object's weak handle locks. Entering another state only stores it,
+     * after the work for the state it leaves (name inferred). */
     void ChangeState(int previous, int next);
     /* The attack object's callback (name inferred). */
     void OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
@@ -92,8 +92,7 @@ class DefenseSystem : public Gadget {
     /* 0x40 */ std::vector<boost::shared_ptr<Target> > m_objects; /* around the gadget */
     /* 0x4C */ boost::shared_ptr<Target> m_object;                /* at the gadget's position */
     /* 0x54 */ boost::shared_ptr<GiMissionTarget> m_object2;      /* placed above it at first */
-    /* 0x5C */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl>
-        m_target;                                 /* the model's part target */
+    /* 0x5C */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> m_particleCtrl;
     /* 0x64 */ DefenseSystemSetState *m_setState; /* the owner's state object */
     /* Transitions that OnAttack queues for UpdateBody (inferred): bit 0 damage (health below or
      * nearly equal to 10), bit 1 destruction (health below or nearly equal to zero). */

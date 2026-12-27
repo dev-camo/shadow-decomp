@@ -36,33 +36,32 @@ class SetBaseDoor : public Gadget {
     virtual ~SetBaseDoor();
     /* Clears bit 0 of m_flags and passes dt to the updates of m_charCollision (which runs
      * OnCollision for the probe's hits and so may set the bit again), of the two models and of
-     * m_target, whichever are not null. While bit 1 of m_flags is set it plays the sound 0x7849 at
-     * the character info. Then, by m_state (each step only when its condition holds):
-     * - 0: enters 1 for a key door and 2 otherwise; when m_model is not null, creates m_target
-     *   (fn_80166AF4, which returns an empty pointer when its allocation fails) and walks the
-     *   model's parts with GadgetModelInfo::ForAllParts, passing fn_80169D00 a weak pointer to
-     *   m_target (empty when m_target is): for each part fn_80169D00 locks that weak pointer and,
-     *   only when the target exists, passes it and the part's clump (the part's first word) to
-     *   fn_80166FDC. Then passes -1 to m_target's PlayRefExternal when it exists; when
-     *   m_motionModel is not null, does the same with m_motionTarget (without the PlayRefExternal
-     *   call).
+     * m_particleCtrl, whichever are not null. While bit 1 of m_flags is set it plays the sound
+     * 0x7849 at the character info. Then, by m_state (each step only when its condition holds):
+     * - 0: enters 1 for a key door and 2 otherwise; when m_model is not null, creates
+     *   m_particleCtrl (CreateGadgetParticleCtrl, which returns an empty pointer when its
+     *   allocation fails) and walks the model's parts with GadgetModelInfo::ForAllParts, passing
+     *   AddPartToParticleCtrl a weak pointer to m_particleCtrl (empty when m_particleCtrl is):
+     *   AddPartToParticleCtrl adds each part's clump to it when it exists. Then passes -1 to
+     *   m_particleCtrl's PlayRefExternal when it exists; when m_motionModel is not null, does the
+     *   same with m_motionParticleCtrl (without the PlayRefExternal call).
      * - 1: when the switch of m_comId is on, enters 5 and shows m_motionModel, requests its motion
-     *   1, passes -1 to m_motionTarget's Play and calls m_target's fn_80166C70 (each only when that
-     *   object exists) and plays the sound 0x783C. State 5 has no step.
+     *   1, passes -1 to m_motionParticleCtrl's Play and calls m_particleCtrl's Hide (each only when
+     *   that object exists) and plays the sound 0x783C. State 5 has no step.
      * - 2: when bit 0 of m_flags is set, shows m_motionModel, requests its motion 1, makes the same
-     *   two target calls as state 1, enters 3 and sets bit 1 of m_flags.
+     *   two particle control calls as state 1, enters 3 and sets bit 1 of m_flags.
      * - 3: when m_motionModel's motion has ended (GadgetModelInfo::IsMotionEnd), enters 4, clears
      *   bit 1 of m_flags and plays the sound 0x7847.
      * - 4: when bit 0 of m_flags is clear, requests m_motionModel's motion 2 (when the model
      *   exists), enters 6 and sets bit 1 of m_flags.
      * - 6: when m_motionModel's motion has ended, enters 2, shows m_model, sets the start frame of
-     *   m_model's motion to -1 when that motion is alive and locks, calls m_target's fn_80166B70
+     *   m_model's motion to -1 when that motion is alive and locks, calls m_particleCtrl's Show
      *   (when it exists), clears bit 1 of m_flags and plays the sound 0x7847.
      * Last it places the models (UpdateModelMatrix). State 3 calls m_motionModel, and state 6 calls
      * m_motionModel and m_model, without checking them. */
     virtual void UpdateBody(float dt);
     /* Reads the owner and places the models. When the "model" parameter then differs from
-     * m_modelIndex, takes it as m_modelIndex, releases m_target and the models, loads the new
+     * m_modelIndex, takes it as m_modelIndex, releases m_particleCtrl and the models, loads the new
      * models, shows m_model and places the models again. Then, when m_model is not null, calls its
      * UpdateMotion and DrawDebug, and when m_charCollision is not null, moves its probe to the box
      * given by the parameters (as the constructor does) and calls its DrawDebug. */
@@ -110,9 +109,9 @@ class SetBaseDoor : public Gadget {
     /* 0x40 */ boost::shared_ptr<GadgetModelInfo> m_motionModel;
     /* 0x48 */ boost::shared_ptr<GadgetCharCollision> m_charCollision;
     /* 0x50 */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl>
-        m_target; /* m_model's part clumps */
+        m_particleCtrl; /* m_model's effects */
     /* 0x58 */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl>
-        m_motionTarget; /* m_motionModel's, likewise */
+        m_motionParticleCtrl; /* m_motionModel's effects */
     /* 0x60 */ SetDoorParams m_params;
     /* 0 after reading the owner, 1 locked, 2 closed, 3 opening, 4 open, 6 closing, 5 unlocked
      * (the key door has opened and stays open; inferred). */

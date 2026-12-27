@@ -48,7 +48,7 @@ class SecretDisk : public Gadget {
     /* 0x30 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
     /* 0x38 */ boost::shared_ptr<GadgetModelInfo> m_model;
     /* 0x40 */ boost::shared_ptr<GiMissionTarget> m_object;
-    /* 0x48 */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> m_target;
+    /* 0x48 */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> m_particleCtrl;
     /* 0 after construction or a reset, 1 while waiting for a hit, 2 once hit (inferred). */
     /* 0x50 */ s32 m_state;
 };

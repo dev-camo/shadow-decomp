@@ -56,7 +56,7 @@ class Elevator : public Gadget {
     /* The bits of m_hitFlags (name inferred). */
     enum Flag {
         /* Set by OnCollision when a player touches the elevator; cleared at the start of every
-         * update, before the model and the target object are advanced and the state runs.
+         * update, before the model and the particle control are advanced and the state runs.
          * STATE_WAITING enters STATE_TO_DESTINATION instead of STATE_AT_START when it is set as the
          * switch reports 1. */
         FLAG_TOUCHED = 0
@@ -68,11 +68,11 @@ class Elevator : public Gadget {
      * and calls UpdateModelMatrix. */
     Elevator(Task *parent, SetAdapter *owner);
     virtual ~Elevator();
-    /* Clears FLAG_TOUCHED, advances the model and the target object by dt (each when there is one)
-     * and runs the state (see the class comment). When there is a model and no target object yet,
-     * STATE_START also tries to create the target object (fn_80166AF4 gives a null pointer when its
-     * allocation fails) and passes fn_80169D00 and a weak pointer to it to the model's ForAllParts;
-     * then it calls the target's PlayRefExternal(-1) when there is a target object.
+    /* Clears FLAG_TOUCHED, advances the model and the particle control by dt (each when there is
+     * one) and runs the state (see the class comment). When there is a model and no particle
+     * control yet, STATE_START also tries to create one (CreateGadgetParticleCtrl gives a null
+     * pointer when its allocation fails) and passes AddPartToParticleCtrl and a weak pointer to it
+     * to the model's ForAllParts; then it calls its PlayRefExternal(-1) when there is one.
      * STATE_TO_DESTINATION changes the character info's y by dt * 30 * "speed", subtracting it when
      * "distance" < 0 and adding it otherwise; STATE_TO_START changes it the other way. When y goes
      * past the target y (strictly: < it while subtracting, > it while adding; the target is start y
@@ -81,12 +81,12 @@ class Elevator : public Gadget {
      * otherwise m_loopSound is passed to AudioManager::Play. Both then call UpdateModelMatrix. */
     virtual void UpdateBody(float dt);
     /* Rereads the owner (ReadOwner) and places the model; without a model it returns there. When
-     * the "model" parameter has changed, it releases the target object and the model (ReleaseModel)
-     * and sets the model up again, or returns when there is no crash info for the new value. Then
-     * it draws a debug line from the character info's position to that position with "distance"
-     * added to y, and a debug cylinder at the position with half length 10, radius "range" and the
-     * character info's rotation with 90 degrees added to its x component, and calls the model's
-     * DrawDebug. */
+     * the "model" parameter has changed, it releases the particle control and the model
+     * (ReleaseModel) and sets the model up again, or returns when there is no crash info for the
+     * new value. Then it draws a debug line from the character info's position to that position
+     * with "distance" added to y, and a debug cylinder at the position with half length 10, radius
+     * "range" and the character info's rotation with 90 degrees added to its x component, and calls
+     * the model's DrawDebug. */
     virtual void ResetFromOwner(SetAdapter *owner);
 
     /* Creates the gadget under task root 11 when its allocation succeeds. */
@@ -125,7 +125,7 @@ class Elevator : public Gadget {
     /* 0x30 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
     /* 0x38 */ boost::shared_ptr<GadgetModelInfo> m_model;
     /* 0x40 */ boost::shared_ptr<GadgetBuilder::CrashInfoCtrl> m_crashInfo;
-    /* 0x48 */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> m_target;
+    /* 0x48 */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> m_particleCtrl;
     /* 0x50 */ GadgetBuilder::GadgetData *m_gadgetData; /* the data of the model's file */
     /* The "model" parameter at construction or at the last accepted reload (never read here). */
     /* 0x54 */ s32 m_loadedModelIndex;

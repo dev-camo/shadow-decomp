@@ -97,7 +97,7 @@ class SetDoor : public Gadget {
      * (the key door has opened and stays open; inferred). */
     /* 0x6C */ s32 m_state;
     /* 0x70 */ GadgetBuilder::GadgetData *m_gadgetData; /* the data of the model's file */
-    /* 0x74 */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> m_target;
+    /* 0x74 */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> m_particleCtrl;
     /* 0x7C */ u8 m_comId; /* the owner's com id (SetAdapter::GetComId) */
 };
 CHECK_SIZEOF(SetDoor, 0x80);
