@@ -121,13 +121,13 @@ void EnemyAIState_BkWingLargeAI_DeadToAirWing::SetOwner(EnemyBaseAI *ai) {
 }
 
 BkWingLargeAI::BkWingLargeAI() {
-    field_0x8C = dynamic_cast<BkWingLargeBase *>(m_enemy->m_display);
+    m_wing = dynamic_cast<BkWingLargeBase *>(m_enemy->m_display);
 }
 
 void BkWingLargeAI::fn_8019DC9C(CharCommand &command) {
     switch (command.m_type) {
     case 0x14:
-        if (!field_0x8C->fn_80183ACC()) {
+        if (!m_wing->fn_80183ACC()) {
             field_0x28.fn_8019F944(EnemyAIState_BkWingLargeAI_ResistVacuum::Instance());
             command.m_flags |= CharCommand::FLAG_RECEIVED;
             return;
@@ -138,7 +138,7 @@ void BkWingLargeAI::fn_8019DC9C(CharCommand &command) {
 }
 
 void BkWingLargeAI::fn_8019D428() {
-    if (field_0x8C->fn_80183ACC()) {
+    if (m_wing->fn_80183ACC()) {
         field_0x28.fn_8019F944(EnemyAIState_FlyerCommonAI_MoveOnPath::Instance());
     } else {
         field_0x28.fn_8019F944(EnemyAIState_FlyerCommonAI_WaitFloating::Instance());
@@ -146,28 +146,22 @@ void BkWingLargeAI::fn_8019D428() {
 }
 
 void BkWingLargeAI::fn_8019D278() {
-    if (field_0x8C->fn_80183AC4()) {
+    if (m_wing->fn_80183AC4()) {
         field_0x28.fn_8019F944(EnemyAIState_BkWingLargeAI_Caution::Instance());
     }
 }
 
 void BkWingLargeAI::fn_8019CCB4() {
-    if (field_0x8C->m_setData.field_0x38 & 0xF) {
+    if (m_wing->m_setData.type & 0xF) {
         field_0x28.fn_8019F944(EnemyAIState_BkWingLargeAI_DeadToAirWing::Instance());
     } else {
         FlyerCommonAI::fn_8019CCB4();
     }
 }
 
-/* Matching workaround: DeadToAirWing::Update calls this function at 0x80180BA4 (USA,
- * GUPE8P). Level 1 alone expands the call and grows Update from 248 to 464 bytes. Disabling
- * automatic inlining for the whole file changes nine functions. Limiting it to this function
- * preserves all 46 bodies. Revisit when a form that keeps the call with the file's
- * settings is found. */
-#pragma auto_inline off
-void BkWingLargeAI::fn_801811C4() {
+void BkWingLargeAI::CreateVehicle() {
     int kind = 8;
-    if ((field_0x8C->m_setData.field_0x38 >> 4) & 0xF) {
+    if ((m_wing->m_setData.type >> 4) & 0xF) {
         kind = 9;
     }
     Vehicle::VehicleTask *task = fn_801B48D4(kind);
@@ -184,7 +178,6 @@ void BkWingLargeAI::fn_801811C4() {
         m_enemy->m_display->fn_801812C8();
     }
 }
-#pragma auto_inline reset
 
 void EnemyAIState_BkWingLargeAI_ResistVacuum::Enter() {
     m_ai->m_enemy->m_display->fn_80181038()->SetSpeedScale(3.0f);
@@ -222,7 +215,7 @@ void EnemyAIState_BkWingLargeAI_Caution::Update() {
 void EnemyAIState_BkWingLargeAI_Caution::Exit() {}
 
 void EnemyAIState_BkWingLargeAI_Attack::Enter() {
-    m_ai->field_0x8C->fn_80183AD4();
+    m_ai->m_wing->fn_80183AD4();
     fn_8019AA40(m_ai->m_enemy, 0x6044, true);
 }
 
@@ -240,7 +233,7 @@ void EnemyAIState_BkWingLargeAI_Attack::Update() {
 }
 
 void EnemyAIState_BkWingLargeAI_Attack::Exit() {
-    m_ai->field_0x8C->fn_80183A58();
+    m_ai->m_wing->fn_80183A58();
 }
 
 void EnemyAIState_BkWingLargeAI_DeadToAirWing::Enter() {
@@ -251,7 +244,7 @@ void EnemyAIState_BkWingLargeAI_DeadToAirWing::Update() {
     fn_8017C684(m_ai->m_enemy)->x = LerpAngle(fn_8017C684(m_ai->m_enemy)->x, 0.0f, 0.5f);
     fn_8017C684(m_ai->m_enemy)->z = LerpAngle(fn_8017C684(m_ai->m_enemy)->z, 0.0f, 0.5f);
     if (m_ai->m_enemy->m_status->fn_8017B700()) {
-        m_ai->fn_801811C4();
+        m_ai->CreateVehicle();
         m_ai->m_enemy->m_set->fn_80180BE4();
     }
 }

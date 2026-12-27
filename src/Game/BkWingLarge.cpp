@@ -45,9 +45,8 @@ const UnkEnemyParaGroup_800C961C lbl_804C9128[5] = {
 };
 const UnkEnemyParaData_8017B8E4 lbl_805F5310 = {lbl_804C9128, 5};
 
-/* The model entries: the second is used when the upper four bits of the placement word's low
- * byte are set. */
-const Unk801A35ACEntry lbl_805F5318[2] = {
+/* WINGBKLARGE.DFF and WINGBKABOLT.DFF in BkWingLargeData.one (array name inferred). */
+const Unk801A35ACEntry s_wingModels[2] = {
     {4, -1},
     {3, -1},
 };
@@ -185,7 +184,7 @@ BkWingLargeBase::~BkWingLargeBase() {
 }
 
 bool BkWingLargeBase::fn_8017B8CC() {
-    return m_setData.field_0x38 & 0xF;
+    return m_setData.type & 0xF;
 }
 
 ScoreId BkWingLargeBase::GetScoreId() {
@@ -197,9 +196,9 @@ void BkWingLargeBase::fn_801919C0() {
     int key = m_resourceKey;
     unsigned int boneId = resources->GetBoneId(key, 5);
     u32 motionId = resources->GetMotionId(key, 8);
-    int alternate = ((m_setData.field_0x38 >> 4) & 0xF) ? 1 : 0;
+    int alternate = ((m_setData.type >> 4) & 0xF) ? 1 : 0;
     EnemyDispCommon::field_0x14 = EnemyRender::Create(
-        key, Unk801A35ACDescriptor(&lbl_805F5318[alternate], 1), boneId, motionId);
+        key, Unk801A35ACDescriptor(&s_wingModels[alternate], 1), boneId, motionId);
 }
 
 void BkWingLargeBase::fn_8019B35C(SetAdapter *owner) {
@@ -254,7 +253,7 @@ int BkWingLargeBase::fn_8019B4D0() const {
 }
 
 int BkWingLargeBase::fn_80180C58() const {
-    if (m_setData.field_0x38 & 0xF) {
+    if (m_setData.type & 0xF) {
         return 4;
     }
     return 2;
@@ -342,7 +341,7 @@ GadgetTypeInfo lbl_805326C0 = {
 const char *BkWingLarge::s_name = "BkWingLarge";
 
 float BkWingLargeBase::fn_8019B4E0() const {
-    if (m_enemy->m_status->IsDead() && (m_setData.field_0x38 & 0xF)) {
+    if (m_enemy->m_status->IsDead() && (m_setData.type & 0xF)) {
         return 10.0f;
     }
     return 0.0f;

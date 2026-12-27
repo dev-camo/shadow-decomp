@@ -16,12 +16,11 @@ class BkWingLargeAI : public FlyerCommonAI {
     virtual void fn_8019D278();
     virtual void fn_8019CCB4();
 
-    /* Creates a vehicle of kind 9 when any of bits 4-7 of the placement word at 0x38 is set,
-     * otherwise of kind 8 (fn_801B48D4). When one is created, passes it the enemy's position and
-     * rotation, calls its fn_801B5CE8, passes SetAdapter::GetRangeWithMargin of the set owner
-     * (500.0f without one) to its fn_801B5D1C, plays sound 0x6045 at the enemy's position and calls
-     * the display component's slot 0x50 (behaviour from its body). */
-    void fn_801811C4();
+    /* DeadToAirWing calls this when the death motion ends. Give the AirWing or
+     * AirBolt the enemy's pose and the set owner's range with margin, or 500 units
+     * without an owner. Request the sound and effect only if creation succeeds.
+     * The method name is inferred. */
+    void CreateVehicle();
 
   protected:
     /* Requires the enemy to be bound already: constructed as the most-derived class it zeroes the
@@ -32,9 +31,8 @@ class BkWingLargeAI : public FlyerCommonAI {
     BkWingLargeAI();
 
   public:
-    // The constructor stores a dynamic_cast of the enemy's display component to BkWingLargeBase
-    // here.
-    /* 0x8C */ BkWingLargeBase *field_0x8C;
+    /* The display component holds the wing's placement data (member name inferred). */
+    /* 0x8C */ BkWingLargeBase *m_wing;
 
   private:
     // Reconstruction safeguard: a copy would keep the state holder's pointer to the original AI
