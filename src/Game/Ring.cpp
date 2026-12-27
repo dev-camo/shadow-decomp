@@ -91,15 +91,15 @@ void UnkRingElement_8011464C::Suspend(float time) {
 }
 
 /* Gives the ring to a player or NPC that touches it and takes items (name inferred): unless m_ghost
- * is set, or m_hit by an earlier call for the same probe, sends the character a
- * Player::GetItemCommand (fn_8015F6EC with 0, 1 and 0), passes it to AddScore with SCORE_RING and
- * plays the sound of a ring (AudioManager::PlayRing with 0xE00B). Then sets m_hit. */
+ * is set, or m_hit by an earlier call for the same probe, gives the character one ring
+ * (SendGetItemCommand), passes the character to AddScore with SCORE_RING and plays the sound of a
+ * ring (AudioManager::PlayRing with 0xE00B). Then sets m_hit. */
 static void GiveRing(boost::shared_ptr<CharInfo> hit, void *arg) {
     HitContext *context = static_cast<HitContext *>(arg);
 
     if (hit->CanGetItem() && context != 0) {
         if (!context->m_ghost && !context->m_hit) {
-            fn_8015F6EC(hit, 0, 1, 0);
+            SendGetItemCommand(hit, ITEM_RING, 1, false);
             AddScore(hit, SCORE_RING);
             AudioManager::Instance()->PlayRing();
         }
@@ -489,11 +489,11 @@ void Ring::OnDraw(RednerDrawArgs &args) {
  * locks to the target of a ring that is there collects the first such ring and returns. When
  * m_params.ghost == 1 the ring gets bit 2, Suspend(1.0f) runs and its target's flag word becomes 8;
  * otherwise its probe and target are released and its bit 1 is cleared. A VacuumCommand then passes
- * the command, the ring's position and rotation and 1 to CreateVacuumRing. A UseCommand requests an
- * item for the character info in m_user (fn_8015F6EC with 0, 1 and 0) and passes it to AddScore
- * with SCORE_RING when m_user still locks; when ghost == 1 it does so only if the ring's bit 2 was
- * clear before. Bit 1 of the command's flags is set only when a ring is collected; other command
- * ids are ignored. */
+ * the command, the ring's position and rotation and 1 to CreateVacuumRing. A UseCommand gives one
+ * ring to the character info in m_user (SendGetItemCommand) and passes that to AddScore with
+ * SCORE_RING when m_user still locks; when ghost == 1 it does so only if the ring's bit 2 was clear
+ * before. Bit 1 of the command's flags is set only when a ring is collected; other command ids are
+ * ignored. */
 void Ring::OnCommand(CharCommand &command) {
     switch (command.m_type) {
     case 0x14: {
@@ -527,7 +527,7 @@ void Ring::OnCommand(CharCommand &command) {
                 if (m_params.ghost == 1) {
                     if (!m_rings[i].m_flags.Test(2)) {
                         if (boost::shared_ptr<CharInfo> user = use.m_user.lock()) {
-                            fn_8015F6EC(user, 0, 1, 0);
+                            SendGetItemCommand(user, ITEM_RING, 1, false);
                             AddScore(user, SCORE_RING);
                         }
                     }
@@ -541,7 +541,7 @@ void Ring::OnCommand(CharCommand &command) {
                     m_rings[i].Take();
 
                     if (boost::shared_ptr<CharInfo> user = use.m_user.lock()) {
-                        fn_8015F6EC(user, 0, 1, 0);
+                        SendGetItemCommand(user, ITEM_RING, 1, false);
                         AddScore(user, SCORE_RING);
                     }
                 }

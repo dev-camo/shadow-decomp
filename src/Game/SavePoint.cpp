@@ -94,8 +94,8 @@ void PauseWatch::Update(float dt) {
  *   sound 0xE013, also when SavePoints::Save rejects the index.
  * - Lets the managers save: NpcManager, MissionManager (fn_8016DFF8), SetManager, EnemyManager and
  *   SwitchManager.
- * - Gives the player item 6 (fn_8015F6EC) for 100 rings or more, 20 rings for 50 or more and 10
- *   rings for fewer (nothing for a negative number); the rings counted are those of player 0.
+ * - Gives the player ITEM_1UP for 100 rings or more, 20 rings for 50 or more and 10 rings for fewer
+ *   (nothing for a negative number); the rings counted are those of player 0.
  * - Calls BASwitch::SaveSwitches. */
 static void SaveStage(boost::shared_ptr<CharInfo> hit, void *arg) {
     SavePointHitContext *context = static_cast<SavePointHitContext *>(arg);
@@ -125,11 +125,11 @@ static void SaveStage(boost::shared_ptr<CharInfo> hit, void *arg) {
         int value = StageStatus::Instance()->GetPlayer(0)->m_rings.Get();
 
         if (value >= 100) {
-            fn_8015F6EC(hit, 6, 1, 1);
+            SendGetItemCommand(hit, ITEM_1UP, 1, true);
         } else if (value >= 50) {
-            fn_8015F6EC(hit, 0, 20, 1);
+            SendGetItemCommand(hit, ITEM_RING, 20, true);
         } else if (value >= 0) {
-            fn_8015F6EC(hit, 0, 10, 1);
+            SendGetItemCommand(hit, ITEM_RING, 10, true);
         }
 
         BASwitch::SaveSwitches();

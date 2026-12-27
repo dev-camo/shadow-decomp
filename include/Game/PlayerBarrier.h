@@ -1,6 +1,7 @@
 #ifndef GAME_PLAYERBARRIER_H
 #define GAME_PLAYERBARRIER_H
 
+#include "Game/ItemKind.h"
 #include "Game/Task.h"
 #include "boost/scoped_ptr.hpp"
 #include "boost/shared_ptr.hpp"
@@ -48,12 +49,14 @@ class Barrier : public Task {
     /* If the status bit Barrier is set, requests stop on the barrier effect and ends the active
      * barrier (dereferencing any non-null stored child task before clearing the pointer). */
     void ClearBarrier();
-    /* Applies a barrier/invincibility item: 1 = normal barrier (0x22E), 2 = heat barrier (0x238,
-     * CreateBarrierHeatEffect; see PlayerBarrierHeatEffect.h for factory preconditions), 3 =
-     * magnet barrier (0x231, CreateBarrierMagnetEffect; see PlayerBarrierMagnetEffect.h for
-     * factory preconditions), 4 = invincibility (0x26D, 15.0f timer, jingle 5 via
-     * fn_801D3888/fn_801D3838); other values do nothing. */
-    void HandleItem(int itemKind);
+    /* Applies an item; other kinds do nothing:
+     * - ITEM_BARRIER: normal barrier (0x22E).
+     * - ITEM_HEAT_BARRIER: heat barrier (0x238, CreateBarrierHeatEffect; see
+     *   PlayerBarrierHeatEffect.h for factory preconditions).
+     * - ITEM_MAGNET_BARRIER: magnet barrier (0x231, CreateBarrierMagnetEffect; see
+     *   PlayerBarrierMagnetEffect.h for factory preconditions).
+     * - ITEM_UNBEATEN: invincibility (0x26D, 15.0f timer, jingle 5 via fn_801D3888/fn_801D3838). */
+    void HandleItem(ItemKind item);
 
     /* 0x28 */ boost::scoped_ptr<BarrierImpl> m_impl;
 

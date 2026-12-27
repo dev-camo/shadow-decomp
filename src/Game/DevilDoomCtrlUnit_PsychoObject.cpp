@@ -56,8 +56,8 @@ struct UnkPsychoObjectKind_8055C9C0 {
     /* 0x18 */ float m_health;
     /* Added to the dark gauge when the object breaks. */
     /* 0x1C */ s32 m_darkGauge;
-    /* The item that the player gets when the object breaks. */
-    /* 0x20 */ s32 m_item;
+    /* The number of rings that the player gets when the object breaks. */
+    /* 0x20 */ s32 m_ringCount;
     /* 0x24 */ s32 field_0x24;
     /* 0x28 */ s32 m_breakEffect;
     /* 0x2C */ s32 m_breakSound;
@@ -706,9 +706,9 @@ void DevilDoomCtrlUnit_PsychoObject::OnHitBefore(AttackCallbackParam &param) {
     m_link.m_state = 6;
 }
 
-/* The third callback of the probe's attack: takes param.m_damage from the health, and when
- * none is left adds the kind's score, gives the player the kind's item when the player's
- * character can be locked, and breaks the object (state 6). */
+/* The third callback of the probe's attack: takes param.m_damage from the health, and when none is
+ * left adds the kind's score, gives the player the kind's rings when the player's character can be
+ * locked, and breaks the object (state 6). */
 void DevilDoomCtrlUnit_PsychoObject::OnDamage(AttackCallbackParam &param) {
     param.field_0x54 = 1;
     m_health -= param.m_damage;
@@ -720,7 +720,7 @@ void DevilDoomCtrlUnit_PsychoObject::OnDamage(AttackCallbackParam &param) {
             PlayerManager::Instance()->GetPlayer(g_player1Id).lock();
         if (character) {
             character->ReceiveCommand(
-                new Player::GetItemCommand(0, s_kinds[m_link.m_kind].m_item, 1, 4));
+                new Player::GetItemCommand(ITEM_RING, s_kinds[m_link.m_kind].m_ringCount, true, 4));
         }
         m_link.m_state = 6;
     }

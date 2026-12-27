@@ -45,13 +45,13 @@ struct HitContext {
 CHECK_SIZEOF(HitContext, 0x1);
 
 /* Gives the ring to a player or NPC that touches it and takes items (name inferred), once per call
- * of IsTouched: sends the character a Player::GetItemCommand (fn_8015F6EC with 0, 1 and 0), passes
- * it to AddScore with SCORE_RING and sets the hit flag. */
+ * of IsTouched: gives the character one ring (SendGetItemCommand), passes the character to AddScore
+ * with SCORE_RING and sets the hit flag. */
 static void GiveRing(boost::shared_ptr<CharInfo> hit, void *arg) {
     HitContext *context = static_cast<HitContext *>(arg);
 
     if (hit->CanGetItem() && context != 0 && !context->hit) {
-        fn_8015F6EC(hit, 0, 1, 0);
+        SendGetItemCommand(hit, ITEM_RING, 1, false);
         AddScore(hit, SCORE_RING);
         context->hit = true;
     }

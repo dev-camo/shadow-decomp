@@ -37,9 +37,9 @@ namespace EnergyCore {
 const char *SetEnergyCoreTask::s_name = "EnergyCore::SetEnergyCoreTask";
 const char *EnergyCoreTask::s_name = "EnergyCore::EnergyCoreTask";
 
-/* The effect ids and the item ids of the two core types (indexed by the type). */
+/* The effect ids and the items of the two core types (indexed by the type). */
 static const s32 s_effectIds[2] = {0xAD, 0xB1};
-static const s32 s_itemIds[2] = {7, 8};
+static const ItemKind s_itemKinds[2] = {ITEM_HERO_GAUGE, ITEM_DARK_GAUGE};
 
 /* EnergyCore::EnergyCore (class name from the bound callback's RTTI string): the state that both
  * energy core tasks own. Member and method names are inferred. */
@@ -90,12 +90,12 @@ struct HitContext {
 CHECK_SIZEOF(HitContext, 0x10);
 
 /* Gives the item of the core's type to the first player in the probe (name inferred): sends it a
- * Player::GetItemCommand (fn_8015F6EC) and sets m_given. */
+ * Player::GetItemCommand and sets m_given. */
 static void GiveItem(boost::shared_ptr<CharInfo> hit, void *arg) {
     HitContext *context = static_cast<HitContext *>(arg);
 
     if (context != 0 && !context->m_given) {
-        fn_8015F6EC(hit, s_itemIds[context->m_type], g_gaugeMax, 0);
+        SendGetItemCommand(hit, s_itemKinds[context->m_type], g_gaugeMax, false);
         context->m_given = true;
     }
 }

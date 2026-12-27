@@ -237,13 +237,13 @@ void Manager::Finalize() {
     m_task = NULL;
 }
 
-/* Shows the icon for an item a player picked up (called by GetItemCommand). Item 0 with a count
- * of 5, 10 or 20 gives icons 0 to 2 and items 1 to 6 and 9 give icons 3, 4, 5, 6, 9, 8 and 7;
- * any other item or count gives -1, which CreateIcon ignores. */
-void Manager::CreateIconForItem(int playerIdx, int item, int count) {
+/* Shows the icon of an item that a player has got (called by GetItemCommand). Rings have one for 5,
+ * 10 and 20; the gauges, which have none, and rings in any other number give -1, which CreateIcon
+ * ignores. */
+void Manager::CreateIconForItem(int playerIdx, ItemKind item, int count) {
     int type = -1;
     switch (item) {
-    case 0:
+    case ITEM_RING:
         if (count == 5) {
             type = 0;
         } else if (count == 10) {
@@ -252,25 +252,25 @@ void Manager::CreateIconForItem(int playerIdx, int item, int count) {
             type = 2;
         }
         break;
-    case 1:
+    case ITEM_BARRIER:
         type = 3;
         break;
-    case 2:
+    case ITEM_HEAT_BARRIER:
         type = 4;
         break;
-    case 3:
+    case ITEM_MAGNET_BARRIER:
         type = 5;
         break;
-    case 4:
+    case ITEM_UNBEATEN:
         type = 6;
         break;
-    case 5:
+    case ITEM_RECOVER:
         type = 9;
         break;
-    case 6:
+    case ITEM_1UP:
         type = 8;
         break;
-    case 9:
+    case ITEM_BLANK:
         type = 7;
         break;
     }

@@ -31,7 +31,7 @@ class Ring : public VacuumObject {
     Ring(VacuumCommand *command, bool flag);
     virtual ~Ring();
     /* Called by VacuumObjectTask when the ring reaches its target: when the collector's character
-     * info is still alive, passes it to fn_8015F6EC with 0, 1 and 0, plays the sound of
+     * info is still alive, gives it one ring (SendGetItemCommand), plays the sound of
      * AudioManager::PlayRing and, when field_0x14 is set, passes it to AddScore with SCORE_RING
      * (behaviour from its body). */
     virtual void OnArrived();
@@ -73,7 +73,7 @@ Ring::~Ring() {}
 void Ring::OnArrived() {
     boost::shared_ptr<CharInfo> collector = GetOwner().lock();
     if (collector) {
-        fn_8015F6EC(collector, 0, 1, 0);
+        SendGetItemCommand(collector, ITEM_RING, 1, false);
         AudioManager::Instance()->PlayRing();
         if (field_0x14) {
             AddScore(collector, SCORE_RING);

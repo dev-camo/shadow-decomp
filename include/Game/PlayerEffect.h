@@ -1,6 +1,7 @@
 #ifndef GAME_PLAYEREFFECT_H
 #define GAME_PLAYEREFFECT_H
 
+#include "Game/ItemKind.h"
 #include "Game/PlayerMotion.h"
 #include "Game/Singleton.h"
 #include "Game/Task.h"
@@ -85,9 +86,9 @@ class Effect : public Task {
     /* Shows the effect at the left hand (0), the right hand (1) or the right foot (2) for this
      * frame. index is the payload of the motion event 0xD004. */
     void ShowRangeEffect(const int *index);
-    /* Gives an item to the player's barrier task: 1 to 3 start a barrier, 4 starts the
-     * invincibility (Barrier::HandleItem). Other items do nothing. */
-    void StartItemEffect(int item);
+    /* Gives an item to the player's barrier task, if it is one of the three barriers or
+     * ITEM_UNBEATEN (Barrier::HandleItem). */
+    void StartItemEffect(ItemKind item);
     /* Take the player's barrier away. ClearBarrier lets its effect run out. */
     void ClearBarrier();
     void ClearBarrierImmediate();

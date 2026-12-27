@@ -40,7 +40,7 @@ struct UnkShootingGameEntry_8013D86C {
     /* 0x08 */ float m_speed;
     /* 0x0C */ float m_currentFrame;
     /* The balance of the popped balloons: AddCount adds 1, 2 or -2 per balloon depending on its
-     * kind, and Finish turns it into the amount that it passes to fn_8015F6EC (name inferred). */
+     * kind, and Finish turns it into a number of rings (name inferred). */
     /* 0x10 */ s32 m_count;
     /* 0x14 */ UnkShootingGameState m_state;
     /* Bit 0 is set once Finish has run (it then awards nothing); bit 1 is set by SetFlag and read
@@ -86,8 +86,8 @@ class UnkShootingGameTable_8013D818 {
      * inferred). */
     void Start(int id);
     /* Sets the state to finished. Unless flag bit 0 is set, sets it and, when player still exists,
-     * passes player and an amount for the count to fn_8015F6EC (meaning unknown; it can be
-     * negative) and a rank from 0 to 5 to fn_80136B5C (name inferred). */
+     * gives player a number of rings that depends on the count, which can be negative, and passes a
+     * rank from 0 to 5 to fn_80136B5C (name inferred). */
     void Finish(int id, boost::weak_ptr<CharInfo> player);
     /* Clears the count and the flags and sets the state to reset (name inferred). */
     void Reset(int id);

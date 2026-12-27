@@ -147,8 +147,7 @@ static void LaunchFromModel1(boost::shared_ptr<CharInfo> hit, void *arg) {
 
 /* Launches the first player or NPC that touches model 2 (name inferred): takes its control and
  * launches it straight up from the context's point. The first time (bit 0 of the context's flags
- * clear) it also gives the character 50 rings (fn_8015F6EC with 0, 50 and 0) and starts a GongCSD
- * task. */
+ * clear) it also gives the character 50 rings (SendGetItemCommand) and starts a GongCSD task. */
 static void LaunchFromModel2(boost::shared_ptr<CharInfo> hit, void *arg) {
     GongHitContext *context = static_cast<GongHitContext *>(arg);
 
@@ -171,7 +170,7 @@ static void LaunchFromModel2(boost::shared_ptr<CharInfo> hit, void *arg) {
         AudioManager::Instance()->Play(0x743E, 0, 0);
 
         if ((context->m_flags & 1) == 0) {
-            fn_8015F6EC(hit, 0, 50, 0);
+            SendGetItemCommand(hit, ITEM_RING, 50, false);
             context->m_flags |= 1;
             fn_80136B5C(4);
         }
