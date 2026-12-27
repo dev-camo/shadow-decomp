@@ -114,7 +114,7 @@ void SetBKTank::Initialize() {
     m_hitTimer = 0.0f;
     m_timer = 0.0f;
     m_damageTimer = 0.0f;
-    m_damageEffectActive = false;
+    m_barrierShown = false;
     m_stationary = true;
     m_moving = false;
     m_speedExceeded = false;
@@ -180,7 +180,7 @@ void SetBKTank::Update(float dt) {
                 effect->RequestStop();
                 effect.reset();
             }
-            m_damageEffectActive = false;
+            m_barrierShown = false;
         }
     }
 
@@ -216,25 +216,25 @@ void SetBKTank::Update(float dt) {
 
     switch (m_state) {
     case STATE_START:
-        m_state = STATE_HEALTH_HIGH;
+        m_state = STATE_BARRIER;
         break;
 
-    case STATE_HEALTH_HIGH:
+    case STATE_BARRIER:
         if (m_health <= 149.98999f) {
-            m_state = STATE_HEALTH_MID;
+            m_state = STATE_BARRIER_RED;
         }
         break;
 
-    case STATE_HEALTH_MID:
+    case STATE_BARRIER_RED:
         if (m_health <= 50.0f) {
-            SetStage(0);
-            m_state = STATE_HEALTH_LOW;
+            SetStage(STAGE_BARRIER_BROKEN);
+            m_state = STATE_NO_BARRIER;
         }
         break;
 
-    case STATE_HEALTH_LOW:
+    case STATE_NO_BARRIER:
         if (m_health <= 0.0f) {
-            SetStage(1);
+            SetStage(STAGE_DESTROYED);
             m_timer = 1.5f;
             m_state = STATE_COUNTDOWN;
         }
@@ -404,12 +404,12 @@ void SetBKTank::OnDamage(AttackCallbackParam &param) {
             AudioManager::Instance()->Play(0x7152, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
         }
 
-        if (!m_damageEffectActive) {
+        if (!m_barrierShown) {
             if (149.98999f < m_health) {
-                m_damageEffectActive = true;
+                m_barrierShown = true;
                 m_effects[1] = PlayStageEffect(GetNodeMatrix(), 0x12);
             } else if (50.0f < m_health) {
-                m_damageEffectActive = true;
+                m_barrierShown = true;
                 m_effects[2] = PlayStageEffect(GetNodeMatrix(), 0x63);
             }
         } else if (149.98999f < previousHealth && m_health <= 149.98999f) {
@@ -458,9 +458,9 @@ void SetBKTank::StartCrashEffect() {
     AudioManager::Instance()->Play(0x7153, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
 }
 
-void SetBKTank::SetStage(int stage) {
+void SetBKTank::SetStage(Stage stage) {
     switch (stage) {
-    case 0: {
+    case STAGE_BARRIER_BROKEN: {
         m_charCollision.reset();
 
         boost::weak_ptr<CharaColliBase> colliRef = m_model->GetCollision(0);
@@ -479,7 +479,7 @@ void SetBKTank::SetStage(int stage) {
         break;
     }
 
-    case 1: {
+    case STAGE_DESTROYED: {
         boost::shared_ptr<EffectElement> effect;
 
         StartCrashEffect();

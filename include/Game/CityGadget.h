@@ -23,7 +23,7 @@ class CityGadgetState : public SetAdapterState {
 
     virtual ~CityGadgetState() {}
 
-    /* 0x4 */ s32 m_state; /* a State (the s32 spelling is inferred) */
+    /* 0x4 */ State m_state;
 };
 CHECK_SIZEOF(CityGadgetState, 0x8);
 

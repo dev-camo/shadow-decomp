@@ -87,7 +87,7 @@ class Parachute : public Task {
     /* 0x28 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
     /* 0x30 */ boost::shared_ptr<GadgetModelInfo> m_model;
     /* 0x38 */ boost::weak_ptr<CharInfo> m_rider;
-    /* 0x40 */ s32 m_state;      /* a State */
+    /* 0x40 */ State m_state;
     /* 0x44 */ Vector3 m_anchor; /* the position at construction */
     /* The position after UpdateMotion's sweep, before its drift clamp (copied at USA (GUPE8P)
      * 0x80292C34; the clamp stores follow at 0x80292D54 and 0x80292D68). */
