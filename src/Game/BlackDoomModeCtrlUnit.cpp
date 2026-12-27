@@ -26,7 +26,7 @@ using Effect::System::EffectLaunchInfo;
 BlackDoomModeCtrlUnit_MOVETEST::~BlackDoomModeCtrlUnit_MOVETEST() {}
 
 /* Releases the first alter ego slot once, sets the alter ego count from the settings when they
- * give one, and requests mode 2 at once. */
+ * give one, and requests MODE_WAIT at once. */
 bool BlackDoomModeCtrlUnit_MOVETEST::Update(float arg) {
     m_blackDoomParam->m_moveAcceleration = m_blackDoomParam->m_params.moveAcceleration;
     if (m_blackDoomParam->m_activeAlterEgoCount == 0 &&
@@ -37,7 +37,7 @@ bool BlackDoomModeCtrlUnit_MOVETEST::Update(float arg) {
                 m_blackDoomParam->m_params.alterEgoCountOverride;
         }
     }
-    m_blackDoomParam->field_0x14 = 2;
+    m_blackDoomParam->field_0x14 = BlackDoomCtrlUnit::MODE_WAIT;
     return false;
 }
 
@@ -66,7 +66,8 @@ BlackDoomModeCtrlUnit_BELOW_HALF::~BlackDoomModeCtrlUnit_BELOW_HALF() {
     m_blackDoomParam->field_0x1A = 1;
 }
 
-/* Blends from motion 4 to motion 7 when motion 4 ends, and requests mode 2 when motion 7 ends. */
+/* Blends from motion 4 to motion 7 when motion 4 ends, and requests MODE_WAIT when motion 7
+ * ends. */
 bool BlackDoomModeCtrlUnit_BELOW_HALF::Update(float arg) {
     u16 motionId = m_blackDoomParam->field_0x44 + 4;
     u16 current = stMtnGetMotionId(m_blackDoomParam->field_0x3C, 0);
@@ -83,7 +84,7 @@ bool BlackDoomModeCtrlUnit_BELOW_HALF::Update(float arg) {
         current = stMtnGetMotionId(m_blackDoomParam->field_0x3C, 0);
         if (motionId == current &&
             stMtnControlWorkFlag(m_blackDoomParam->field_0x3C, 0, 6, ST_MTN_FLAG_CTRL_READ) != 0) {
-            m_blackDoomParam->field_0x14 = 2;
+            m_blackDoomParam->field_0x14 = BlackDoomCtrlUnit::MODE_WAIT;
         }
     }
     return false;
@@ -96,7 +97,7 @@ BlackDoomModeCtrlUnit_START::~BlackDoomModeCtrlUnit_START() {
 
 bool BlackDoomModeCtrlUnit_START::Update(float arg) {
     if (stMtnControlWorkFlag(m_blackDoomParam->field_0x3C, 0, 3, ST_MTN_FLAG_CTRL_READ) != 0) {
-        m_blackDoomParam->field_0x14 = 2;
+        m_blackDoomParam->field_0x14 = BlackDoomCtrlUnit::MODE_WAIT;
     }
     return false;
 }
@@ -112,7 +113,7 @@ BlackDoomModeCtrlUnit_ATK_BOOMERANG::~BlackDoomModeCtrlUnit_ATK_BOOMERANG() {
 
 /* Keeps the effect above the boss. When the motion event arrives, throws a boomerang from below
  * the boss's height towards m_targetPosition (on the ground plane, at the speed in the settings)
- * and stops the effect; requests mode 3 when the motion ends. */
+ * and stops the effect; requests MODE_GET_COMBO when the motion ends. */
 bool BlackDoomModeCtrlUnit_ATK_BOOMERANG::Update(float arg) {
     m_effectPosition = m_blackDoomParam->m_charInfo->m_position;
     m_effectPosition.y = 5.0f + (100.0f + m_blackDoomParam->m_homePosition.y);
@@ -133,7 +134,7 @@ bool BlackDoomModeCtrlUnit_ATK_BOOMERANG::Update(float arg) {
         m_blackDoomParam->field_0x18 = 0;
     }
     if (stMtnControlWorkFlag(m_blackDoomParam->field_0x3C, 0, 3, ST_MTN_FLAG_CTRL_READ) != 0) {
-        m_blackDoomParam->field_0x14 = 3;
+        m_blackDoomParam->field_0x14 = BlackDoomCtrlUnit::MODE_GET_COMBO;
     }
     return false;
 }
@@ -152,7 +153,7 @@ BlackDoomModeCtrlUnit_ATK_METEOR::~BlackDoomModeCtrlUnit_ATK_METEOR() {
 
 /* A motion event of kind 1 lights the point it names; one of kind 2 starts the drop. Then every
  * interval from the settings a meteor falls from a random point towards m_targetPosition, until
- * none is left, when it requests mode 3. */
+ * none is left, when it requests MODE_GET_COMBO. */
 bool BlackDoomModeCtrlUnit_ATK_METEOR::Update(float arg) {
     m_time -= arg;
     UpdatePoints();
@@ -184,7 +185,7 @@ bool BlackDoomModeCtrlUnit_ATK_METEOR::Update(float arg) {
     }
     if (m_dropping && m_time < 0.0f) {
         if (m_remaining == 0) {
-            m_blackDoomParam->field_0x14 = 3;
+            m_blackDoomParam->field_0x14 = BlackDoomCtrlUnit::MODE_GET_COMBO;
             return false;
         }
         Vector3 velocity(m_blackDoomParam->m_targetPosition - m_points[m_point]);
@@ -220,7 +221,7 @@ BlackDoomModeCtrlUnit_ATK_DISK::~BlackDoomModeCtrlUnit_ATK_DISK() {
 
 /* When the motion event arrives, throws a disk from the current hand towards m_targetPosition
  * (on the ground plane, at the speed in the settings) and switches hands; while disks are left it
- * restarts the throw motion. Requests mode 3 when the motion ends. */
+ * restarts the throw motion. Requests MODE_GET_COMBO when the motion ends. */
 bool BlackDoomModeCtrlUnit_ATK_DISK::Update(float arg) {
     UpdateHands();
     AudioManager::Instance()->Play(0x8031, &m_blackDoomParam->m_charInfo->m_position, this,
@@ -254,7 +255,7 @@ bool BlackDoomModeCtrlUnit_ATK_DISK::Update(float arg) {
         m_blackDoomParam->field_0x18 = 0;
     }
     if (stMtnControlWorkFlag(m_blackDoomParam->field_0x3C, 0, 3, ST_MTN_FLAG_CTRL_READ) != 0) {
-        m_blackDoomParam->field_0x14 = 3;
+        m_blackDoomParam->field_0x14 = BlackDoomCtrlUnit::MODE_GET_COMBO;
     }
     return false;
 }
@@ -269,11 +270,11 @@ BlackDoomModeCtrlUnit_ATK_READY::~BlackDoomModeCtrlUnit_ATK_READY() {}
  * the wait is raised to at least 1 instead of being taken from the settings. State 1 waits until
  * m_activeAlterEgoCount reaches the count. State 2 starts with m_time at the wait, so the first
  * choice is immediate. Each choice picks an attack at random among those not chosen since the
- * flags were last cleared (disk, meteor, boomerang: modes 6, 7 and 8). When the count is not zero
- * and the first alter ego slot is waiting (STATE_FOLLOW), the attack goes to the last waiting
- * slot; otherwise the boss requests it for itself, counts it in m_targetAlterEgoCount and shortens
- * the wait by 0.2. When the draw rounds to 1 no attack is chosen: the boss path then requests mode
- * 0, and the alter-ego path changes no slot. */
+ * flags were last cleared (MODE_ATK_DISK, MODE_ATK_METEOR and MODE_ATK_BOOMERANG). When the count
+ * is not zero and the first alter ego slot is waiting (STATE_FOLLOW), the attack goes to the last
+ * waiting slot; otherwise the boss requests it for itself, counts it in m_targetAlterEgoCount and
+ * shortens the wait by 0.2. When the draw rounds to 1 no attack is chosen: the boss path then
+ * requests MODE_NONE, and the alter-ego path changes no slot. */
 bool BlackDoomModeCtrlUnit_ATK_READY::Update(float arg) {
     switch (m_state) {
     case 0:
@@ -342,23 +343,23 @@ bool BlackDoomModeCtrlUnit_ATK_READY::Update(float arg) {
                 m_blackDoomParam->m_attackUsed[0] = 0;
             }
             /* RandomFloat() can round to 1.0f. Then choice equals available and no attack is
-             * chosen: the boss path below requests mode 0 and the alter-ego path changes no slot
+             * chosen: the boss path below requests MODE_NONE and the alter-ego path changes no slot
              * (unchecked in the original). */
             int choice = static_cast<int>(available * RandomFloat());
             int skipped;
-            int mode = 0;
+            int mode = BlackDoomCtrlUnit::MODE_NONE;
             for (i = 0, skipped = 0; i < 3; i++) {
                 if (!m_blackDoomParam->m_attackUsed[i]) {
                     if (skipped == choice) {
                         switch (i) {
                         case 0:
-                            mode = 6;
+                            mode = BlackDoomCtrlUnit::MODE_ATK_DISK;
                             break;
                         case 1:
-                            mode = 7;
+                            mode = BlackDoomCtrlUnit::MODE_ATK_METEOR;
                             break;
                         case 2:
-                            mode = 8;
+                            mode = BlackDoomCtrlUnit::MODE_ATK_BOOMERANG;
                             break;
                         }
                         m_blackDoomParam->m_attackUsed[i] = 1;
@@ -376,15 +377,15 @@ bool BlackDoomModeCtrlUnit_ATK_READY::Update(float arg) {
                     if (m_blackDoomParam->m_alterEgos[i].m_state ==
                         UnkBlackDoomAlterEgoSlot::STATE_FOLLOW) {
                         switch (mode) {
-                        case 6:
+                        case BlackDoomCtrlUnit::MODE_ATK_DISK:
                             m_blackDoomParam->m_alterEgos[i].m_state =
                                 UnkBlackDoomAlterEgoSlot::STATE_ATK_DISK;
                             break;
-                        case 7:
+                        case BlackDoomCtrlUnit::MODE_ATK_METEOR:
                             m_blackDoomParam->m_alterEgos[i].m_state =
                                 UnkBlackDoomAlterEgoSlot::STATE_ATK_METEOR;
                             break;
-                        case 8:
+                        case BlackDoomCtrlUnit::MODE_ATK_BOOMERANG:
                             m_blackDoomParam->m_alterEgos[i].m_state =
                                 UnkBlackDoomAlterEgoSlot::STATE_ATK_BOOMERANG;
                             break;
@@ -409,7 +410,7 @@ BlackDoomModeCtrlUnit_GET_ATK::~BlackDoomModeCtrlUnit_GET_ATK() {
 
 /* While the variables' field_0x18 is set, counts the time and clears it once the time passes
  * hitInvincibleTime and both m_comboDamage and m_sinceAttackTime are within their limits. Requests
- * mode 3 when the motion ends; near its end it slows the motion down. */
+ * MODE_GET_COMBO when the motion ends; near its end it slows the motion down. */
 bool BlackDoomModeCtrlUnit_GET_ATK::Update(float arg) {
     if (m_blackDoomParam->field_0x18) {
         m_time += g_gameState.frameTime.play.time;
@@ -421,7 +422,7 @@ bool BlackDoomModeCtrlUnit_GET_ATK::Update(float arg) {
     }
     if (stMtnControlWorkFlag(m_blackDoomParam->field_0x3C, 0, 3, ST_MTN_FLAG_CTRL_READ) != 0) {
         stMtnAbortBlend(m_blackDoomParam->field_0x3C, 0);
-        m_blackDoomParam->field_0x14 = 3;
+        m_blackDoomParam->field_0x14 = BlackDoomCtrlUnit::MODE_GET_COMBO;
     } else {
         MotionRange range;
         stMtnGetRange(m_blackDoomParam->field_0x3C, 0, &range);
@@ -435,8 +436,8 @@ bool BlackDoomModeCtrlUnit_GET_ATK::Update(float arg) {
 
 BlackDoomModeCtrlUnit_GET_COMBO::~BlackDoomModeCtrlUnit_GET_COMBO() {}
 
-/* Requests mode 2 (with the variables' field_0x18 and field_0x1B set, playing sound 0x802E unless
- * field_0x1B already was) once m_comboDamage or m_sinceAttackTime passes its limit in the
+/* Requests MODE_WAIT (with the variables' field_0x18 and field_0x1B set, playing sound 0x802E
+ * unless field_0x1B already was) once m_comboDamage or m_sinceAttackTime passes its limit in the
  * settings, or m_comboHits reaches its limit. */
 bool BlackDoomModeCtrlUnit_GET_COMBO::Update(float arg) {
     if (m_blackDoomParam->m_comboDamage > m_blackDoomParam->m_params.maxComboDamage) {
@@ -446,7 +447,7 @@ bool BlackDoomModeCtrlUnit_GET_COMBO::Update(float arg) {
                                            SE_OPTION_POSITION);
         }
         m_blackDoomParam->field_0x1B = 1;
-        m_blackDoomParam->field_0x14 = 2;
+        m_blackDoomParam->field_0x14 = BlackDoomCtrlUnit::MODE_WAIT;
         return false;
     }
     if (m_blackDoomParam->m_comboHits >= m_blackDoomParam->m_params.maxComboHits) {
@@ -456,7 +457,7 @@ bool BlackDoomModeCtrlUnit_GET_COMBO::Update(float arg) {
                                            SE_OPTION_POSITION);
         }
         m_blackDoomParam->field_0x1B = 1;
-        m_blackDoomParam->field_0x14 = 2;
+        m_blackDoomParam->field_0x14 = BlackDoomCtrlUnit::MODE_WAIT;
         return false;
     }
     if (m_blackDoomParam->m_sinceAttackTime > m_blackDoomParam->m_params.maxComboTime) {
@@ -466,7 +467,7 @@ bool BlackDoomModeCtrlUnit_GET_COMBO::Update(float arg) {
                                            SE_OPTION_POSITION);
         }
         m_blackDoomParam->field_0x1B = 1;
-        m_blackDoomParam->field_0x14 = 2;
+        m_blackDoomParam->field_0x14 = BlackDoomCtrlUnit::MODE_WAIT;
     }
     return false;
 }
@@ -479,7 +480,7 @@ bool BlackDoomModeCtrlUnit_EDIT::Update(float arg) {
 
 BlackDoomModeCtrlUnit_WAIT::~BlackDoomModeCtrlUnit_WAIT() {}
 
-/* Requests mode 5 (ATK_READY) after the wait in the settings, scaled by the variables'
+/* Requests MODE_ATK_READY after the wait in the settings, scaled by the variables'
  * m_damageWaitScale and m_healthWaitScale, while m_activeAlterEgoCount is zero. */
 bool BlackDoomModeCtrlUnit_WAIT::Update(float arg) {
     m_time += arg;
@@ -490,40 +491,39 @@ bool BlackDoomModeCtrlUnit_WAIT::Update(float arg) {
         return false;
     }
     if (m_blackDoomParam->m_activeAlterEgoCount == 0) {
-        m_blackDoomParam->field_0x14 = 5;
+        m_blackDoomParam->field_0x14 = BlackDoomCtrlUnit::MODE_ATK_READY;
     }
     return false;
 }
 
 BossCtrlUnit *BlackDoomModeCtrlUnit::CreateUnit(int mode) {
     switch (mode) {
-    /* Mode 2 has no unit of its own: like 0 and any mode outside 0-12 it creates WAIT through
-     * default. */
-    case 0:
-    case 2:
+    /* MODE_NONE, MODE_WAIT and any number outside the enumeration give WAIT. */
+    case MODE_NONE:
+    case MODE_WAIT:
     default:
         return new BlackDoomModeCtrlUnit_WAIT(m_blackDoomParam);
-    case 1:
+    case MODE_EDIT:
         return new BlackDoomModeCtrlUnit_EDIT(m_blackDoomParam);
-    case 3:
+    case MODE_GET_COMBO:
         return new BlackDoomModeCtrlUnit_GET_COMBO(m_blackDoomParam);
-    case 4:
+    case MODE_GET_ATK:
         return new BlackDoomModeCtrlUnit_GET_ATK(m_blackDoomParam);
-    case 5:
+    case MODE_ATK_READY:
         return new BlackDoomModeCtrlUnit_ATK_READY(m_blackDoomParam);
-    case 6:
+    case MODE_ATK_DISK:
         return new BlackDoomModeCtrlUnit_ATK_DISK(m_blackDoomParam);
-    case 7:
+    case MODE_ATK_METEOR:
         return new BlackDoomModeCtrlUnit_ATK_METEOR(m_blackDoomParam);
-    case 8:
+    case MODE_ATK_BOOMERANG:
         return new BlackDoomModeCtrlUnit_ATK_BOOMERANG(m_blackDoomParam);
-    case 9:
+    case MODE_START:
         return new BlackDoomModeCtrlUnit_START(m_blackDoomParam);
-    case 10:
+    case MODE_BELOW_HALF:
         return new BlackDoomModeCtrlUnit_BELOW_HALF(m_blackDoomParam);
-    case 11:
+    case MODE_DEATH:
         return new BlackDoomModeCtrlUnit_DEATH(m_blackDoomParam);
-    case 12:
+    case MODE_MOVETEST:
         return new BlackDoomModeCtrlUnit_MOVETEST(m_blackDoomParam);
     }
 }

@@ -22,12 +22,13 @@
  * BlackDoomModeCtrlUnit.h, which the BLACK_DOOM unit includes for the inline constructor. */
 
 /* The units that BlackDoomModeCtrlUnit::CreateUnit creates, one for each mode (class names and
- * bases from RTTI). As for the other bosses, a unit requests the next mode by storing it in
- * BossVarParam::field_0x14 (see BossVarParam; the word "mode" is inferred from the class names).
- * The constructors are inline: the copies the linker keeps follow CreateUnit in the mode-unit
- * file. The motions are numbered from the base id at BossVarParam::field_0x44: a unit passes that
- * word plus the motion's number as a 16-bit motion id. Several constructors also play a voice
- * line chosen by the stage number (the three Black Doom stages 610, 616 and 617). */
+ * bases from RTTI). As for the other bosses, a unit requests the next mode by storing a
+ * BlackDoomCtrlUnit::Mode value in BossVarParam::field_0x14 (see BossVarParam; the word "mode" is
+ * inferred from the class names). The constructors are inline: the copies the linker keeps follow
+ * CreateUnit in the mode-unit file. The motions are numbered from the base id at
+ * BossVarParam::field_0x44: a unit passes that word plus the motion's number as a 16-bit motion
+ * id. Several constructors also play a voice line chosen by the stage number (the three Black Doom
+ * stages 610, 616 and 617). */
 
 class BlackDoomModeCtrlUnit_WAIT : public BlackDoomCtrlUnit {
   public:

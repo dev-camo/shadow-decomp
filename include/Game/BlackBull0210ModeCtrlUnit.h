@@ -20,10 +20,9 @@
 
 /* The units that the BLACK_BULL_0210 boss's mode unit (BlackBull0210ModeCtrlUnit, declared in
  * BlackBull0210CtrlUnit.h) creates, one for each mode (class names and bases from RTTI). As for
- * the other bosses, a unit requests the next mode by storing it in BossVarParam::field_0x14, and
- * BlackBull0210ModeCtrlUnit::CreateUnit maps it to a unit: 1 EDIT, 3 CHASE, 4 ESCAPE, 5 DIZZY,
- * 6 GET_COMBO, 7 GET_ATK, 8 BELOW_HALF, 9 DEATH, 10 ATK_BREATH, 11 ATK_WAVERING,
- * 13 ATK_CLOSERANGE, 14 START, 15 MOVETEST, and WAIT for any other value. The mode units'
+ * the other bosses, a unit requests the next mode by storing a BlackBullCtrlUnit::Mode value in
+ * BossVarParam::field_0x14, and BlackBull0210ModeCtrlUnit::CreateUnit maps it to a unit (WAIT for
+ * MODE_NONE, MODE_WAIT, MODE_ATK_CHARGE, or any other unhandled value). The mode units'
  * constructors are inline: the copies the linker keeps are those of BlackBull0210ModeCtrlUnit.cpp,
  * which follow CreateUnit. */
 

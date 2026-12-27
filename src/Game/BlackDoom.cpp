@@ -132,9 +132,9 @@ void BlackDoom::Init() {
     m_varParam.AddCtrlUnit(new BlackDoomCtrlUnit_DispAura(&m_varParam));
 
     if (field_0x31) {
-        m_varParam.field_0x14 = 2;
+        m_varParam.field_0x14 = BlackDoomCtrlUnit::MODE_WAIT;
     } else {
-        m_varParam.field_0x14 = 9;
+        m_varParam.field_0x14 = BlackDoomCtrlUnit::MODE_START;
     }
 }
 

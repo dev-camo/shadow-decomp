@@ -97,7 +97,7 @@ bool DevilDoomModeCtrlUnit_BELOW_HALF::Update(float arg) {
         m_devilDoomParam->m_motionAttribute = 0;
     }
     if (stMtnControlWorkFlag(m_devilDoomParam->field_0x3C, 0, 3, ST_MTN_FLAG_CTRL_READ) != 0) {
-        m_devilDoomParam->field_0x14 = 2; /* mode 2: WAIT */
+        m_devilDoomParam->field_0x14 = DevilDoomModeCtrlUnit::MODE_WAIT;
     }
     return false;
 }
@@ -113,7 +113,7 @@ DevilDoomModeCtrlUnit_START::~DevilDoomModeCtrlUnit_START() {
 
 bool DevilDoomModeCtrlUnit_START::Update(float arg) {
     if (stMtnControlWorkFlag(m_devilDoomParam->field_0x3C, 0, 3, ST_MTN_FLAG_CTRL_READ) != 0) {
-        m_devilDoomParam->field_0x14 = 2; /* mode 2: WAIT */
+        m_devilDoomParam->field_0x14 = DevilDoomModeCtrlUnit::MODE_WAIT;
     }
     return false;
 }
@@ -121,21 +121,21 @@ bool DevilDoomModeCtrlUnit_START::Update(float arg) {
 DevilDoomModeCtrlUnit_ATK_BIT3::~DevilDoomModeCtrlUnit_ATK_BIT3() {}
 
 bool DevilDoomModeCtrlUnit_ATK_BIT3::Update(float arg) {
-    m_devilDoomParam->field_0x14 = 2; /* mode 2: WAIT */
+    m_devilDoomParam->field_0x14 = DevilDoomModeCtrlUnit::MODE_WAIT;
     return false;
 }
 
 DevilDoomModeCtrlUnit_ATK_BIT2::~DevilDoomModeCtrlUnit_ATK_BIT2() {}
 
 bool DevilDoomModeCtrlUnit_ATK_BIT2::Update(float arg) {
-    m_devilDoomParam->field_0x14 = 2; /* mode 2: WAIT */
+    m_devilDoomParam->field_0x14 = DevilDoomModeCtrlUnit::MODE_WAIT;
     return false;
 }
 
 DevilDoomModeCtrlUnit_ATK_BIT1::~DevilDoomModeCtrlUnit_ATK_BIT1() {}
 
 bool DevilDoomModeCtrlUnit_ATK_BIT1::Update(float arg) {
-    m_devilDoomParam->field_0x14 = 2; /* mode 2: WAIT */
+    m_devilDoomParam->field_0x14 = DevilDoomModeCtrlUnit::MODE_WAIT;
     return false;
 }
 
@@ -155,12 +155,12 @@ bool DevilDoomModeCtrlUnit_ATK_PSYCHO_THROW::Update(float arg) {
         MotionRange range;
         stMtnGetRange(m_devilDoomParam->field_0x3C, 0, &range);
         if (range.currentFrame > range.endFrame + 60.0f * m_throwDelay) {
-            m_devilDoomParam->field_0x14 = 8; /* mode 8: ATK_PSYCHO_THROW */
+            m_devilDoomParam->field_0x14 = DevilDoomModeCtrlUnit::MODE_ATK_PSYCHO_THROW;
             return false;
         }
     }
     if (stMtnControlWorkFlag(m_devilDoomParam->field_0x3C, 0, 3, ST_MTN_FLAG_CTRL_READ) != 0) {
-        m_devilDoomParam->field_0x14 = 2; /* mode 2: WAIT */
+        m_devilDoomParam->field_0x14 = DevilDoomModeCtrlUnit::MODE_WAIT;
     }
     return false;
 }
@@ -193,7 +193,7 @@ bool DevilDoomModeCtrlUnit_ATK_PSYCHO_PREPARE::Update(float arg) {
         if (current == motionId) {
             m_timer += arg;
             if (m_timer > m_devilDoomParam->m_params.psychoPrepareTime) {
-                m_devilDoomParam->field_0x14 = 8; /* mode 8: ATK_PSYCHO_THROW */
+                m_devilDoomParam->field_0x14 = DevilDoomModeCtrlUnit::MODE_ATK_PSYCHO_THROW;
             }
         } else {
             motionId = m_devilDoomParam->field_0x44 + 7;
@@ -201,7 +201,7 @@ bool DevilDoomModeCtrlUnit_ATK_PSYCHO_PREPARE::Update(float arg) {
             if (current == motionId) {
                 if (stMtnControlWorkFlag(m_devilDoomParam->field_0x3C, 0, 3,
                                          ST_MTN_FLAG_CTRL_READ) != 0) {
-                    m_devilDoomParam->field_0x14 = 8; /* mode 8: ATK_PSYCHO_THROW */
+                    m_devilDoomParam->field_0x14 = DevilDoomModeCtrlUnit::MODE_ATK_PSYCHO_THROW;
                 }
             }
         }
@@ -274,7 +274,7 @@ bool DevilDoomModeCtrlUnit_ATK_FIRE::Update(float arg) {
             if (current == motionId) {
                 if (stMtnControlWorkFlag(m_devilDoomParam->field_0x3C, 0, 3,
                                          ST_MTN_FLAG_CTRL_READ) != 0) {
-                    m_devilDoomParam->field_0x14 = 2; /* mode 2: WAIT */
+                    m_devilDoomParam->field_0x14 = DevilDoomModeCtrlUnit::MODE_WAIT;
                 }
             }
         }
@@ -322,9 +322,9 @@ bool DevilDoomModeCtrlUnit_CHAOS_CONTROL::Update(float arg) {
         offset.y = 0.0f;
         m_devilDoomParam->m_targetDistance = offset.Length();
         if (m_warpForPsycho) {
-            m_devilDoomParam->field_0x14 = 7; /* mode 7: ATK_PSYCHO_PREPARE */
+            m_devilDoomParam->field_0x14 = DevilDoomModeCtrlUnit::MODE_ATK_PSYCHO_PREPARE;
         } else {
-            m_devilDoomParam->field_0x14 = 2; /* mode 2: WAIT */
+            m_devilDoomParam->field_0x14 = DevilDoomModeCtrlUnit::MODE_WAIT;
         }
         if (previousTimer <= m_devilDoomParam->m_params.chaosControlDelay) {
             AudioManager::Instance()->Play(0x8135, 0, 0);
@@ -355,7 +355,7 @@ bool DevilDoomModeCtrlUnit_INVERSE::Update(float arg) {
         m_devilDoomParam->m_motionAttribute = 0;
     }
     if (stMtnControlWorkFlag(m_devilDoomParam->field_0x3C, 0, 3, ST_MTN_FLAG_CTRL_READ) != 0) {
-        m_devilDoomParam->field_0x14 = 2; /* mode 2: WAIT */
+        m_devilDoomParam->field_0x14 = DevilDoomModeCtrlUnit::MODE_WAIT;
     }
     return false;
 }
@@ -403,7 +403,7 @@ bool DevilDoomModeCtrlUnit_GET_ATK::Update(float arg) {
         m_devilDoomParam->m_motionAttribute = 0;
     }
     if (stMtnControlWorkFlag(m_devilDoomParam->field_0x3C, 0, 3, ST_MTN_FLAG_CTRL_READ) != 0) {
-        m_devilDoomParam->field_0x14 = 2; /* mode 2: WAIT */
+        m_devilDoomParam->field_0x14 = DevilDoomModeCtrlUnit::MODE_WAIT;
     }
     return false;
 }
@@ -422,7 +422,7 @@ bool DevilDoomModeCtrlUnit_WAIT::Update(float arg) {
      * call there. */
     float limit = m_devilDoomParam->m_params.inverseAngle * (g_pi / 180.0f);
     if (std::fabs(m_devilDoomParam->m_targetYawDelta) > limit) {
-        m_devilDoomParam->field_0x14 = 4; /* mode 4: INVERSE */
+        m_devilDoomParam->field_0x14 = DevilDoomModeCtrlUnit::MODE_INVERSE;
         return false;
     }
 
@@ -436,7 +436,7 @@ bool DevilDoomModeCtrlUnit_WAIT::Update(float arg) {
             m_devilDoomParam->m_attackPhase = 0;
         }
         if (m_devilDoomParam->m_psychoThrowTimer < 0.0f) {
-            m_devilDoomParam->field_0x14 = 8; /* mode 8: ATK_PSYCHO_THROW */
+            m_devilDoomParam->field_0x14 = DevilDoomModeCtrlUnit::MODE_ATK_PSYCHO_THROW;
         }
         break;
     case 2:
@@ -445,7 +445,7 @@ bool DevilDoomModeCtrlUnit_WAIT::Update(float arg) {
             std::fabs(m_devilDoomParam->m_targetYawDelta) <
                 m_devilDoomParam->m_params.frontHalfAngle * (g_pi / 180.0f) &&
             m_devilDoomParam->m_targetDistance < m_devilDoomParam->m_params.fireBreathRange) {
-            m_devilDoomParam->field_0x14 = 6; /* mode 6: ATK_FIRE */
+            m_devilDoomParam->field_0x14 = DevilDoomModeCtrlUnit::MODE_ATK_FIRE;
             return false;
         }
         break;
@@ -454,7 +454,7 @@ bool DevilDoomModeCtrlUnit_WAIT::Update(float arg) {
             std::fabs(m_devilDoomParam->m_targetYawDelta) <
                 m_devilDoomParam->m_params.frontHalfAngle * (g_pi / 180.0f) &&
             m_devilDoomParam->m_targetDistance < m_devilDoomParam->m_params.fireBreathRange) {
-            m_devilDoomParam->field_0x14 = 6; /* mode 6: ATK_FIRE */
+            m_devilDoomParam->field_0x14 = DevilDoomModeCtrlUnit::MODE_ATK_FIRE;
             return false;
         }
 
@@ -463,35 +463,35 @@ bool DevilDoomModeCtrlUnit_WAIT::Update(float arg) {
         switch (m_devilDoomParam->m_lastAttackType) {
         case 1:
             if (ratio > 0.75f) {
-                m_devilDoomParam->field_0x14 = 9; /* mode 9: ATK_BIT1 */
+                m_devilDoomParam->field_0x14 = DevilDoomModeCtrlUnit::MODE_ATK_BIT1;
             } else if (ratio > 0.5f) {
-                m_devilDoomParam->field_0x14 = 10; /* mode 10: ATK_BIT2 */
+                m_devilDoomParam->field_0x14 = DevilDoomModeCtrlUnit::MODE_ATK_BIT2;
             } else if (ratio > 0.25f) {
                 switch (static_cast<int>(2.0f * RandomFloat())) {
                 case 0:
-                    m_devilDoomParam->field_0x14 = 10; /* mode 10: ATK_BIT2 */
+                    m_devilDoomParam->field_0x14 = DevilDoomModeCtrlUnit::MODE_ATK_BIT2;
                     break;
                 case 1:
-                    m_devilDoomParam->field_0x14 = 11; /* mode 11: ATK_BIT3 */
+                    m_devilDoomParam->field_0x14 = DevilDoomModeCtrlUnit::MODE_ATK_BIT3;
                     break;
                 }
             } else {
                 switch (static_cast<int>(3.0f * RandomFloat())) {
                 case 0:
-                    m_devilDoomParam->field_0x14 = 9; /* mode 9: ATK_BIT1 */
+                    m_devilDoomParam->field_0x14 = DevilDoomModeCtrlUnit::MODE_ATK_BIT1;
                     break;
                 case 1:
-                    m_devilDoomParam->field_0x14 = 10; /* mode 10: ATK_BIT2 */
+                    m_devilDoomParam->field_0x14 = DevilDoomModeCtrlUnit::MODE_ATK_BIT2;
                     break;
                 case 2:
-                    m_devilDoomParam->field_0x14 = 11; /* mode 11: ATK_BIT3 */
+                    m_devilDoomParam->field_0x14 = DevilDoomModeCtrlUnit::MODE_ATK_BIT3;
                     break;
                 }
             }
             break;
         case 2:
             if (!g_gameState.currentStage.IsTimeSlowed()) {
-                m_devilDoomParam->field_0x14 = 7; /* mode 7: ATK_PSYCHO_PREPARE */
+                m_devilDoomParam->field_0x14 = DevilDoomModeCtrlUnit::MODE_ATK_PSYCHO_PREPARE;
             }
             break;
         default:
@@ -507,36 +507,37 @@ bool DevilDoomModeCtrlUnit_WAIT::Update(float arg) {
     return false;
 }
 
-/* Modes 1 and 3 to 14 select a unit; any other value, including 0 and 2, gives WAIT. */
+/* Modes 1 and 3 to 14 select a unit; any other value, including MODE_NONE and MODE_WAIT, gives
+ * WAIT. */
 BossCtrlUnit *DevilDoomModeCtrlUnit::CreateUnit(int mode) {
     switch (mode) {
     default:
         return new DevilDoomModeCtrlUnit_WAIT(m_devilDoomParam);
-    case 1:
+    case MODE_EDIT:
         return new DevilDoomModeCtrlUnit_EDIT(m_devilDoomParam);
-    case 3:
+    case MODE_GET_ATK:
         return new DevilDoomModeCtrlUnit_GET_ATK(m_devilDoomParam);
-    case 4:
+    case MODE_INVERSE:
         return new DevilDoomModeCtrlUnit_INVERSE(m_devilDoomParam);
-    case 5:
+    case MODE_CHAOS_CONTROL:
         return new DevilDoomModeCtrlUnit_CHAOS_CONTROL(m_devilDoomParam);
-    case 6:
+    case MODE_ATK_FIRE:
         return new DevilDoomModeCtrlUnit_ATK_FIRE(m_devilDoomParam);
-    case 7:
+    case MODE_ATK_PSYCHO_PREPARE:
         return new DevilDoomModeCtrlUnit_ATK_PSYCHO_PREPARE(m_devilDoomParam);
-    case 8:
+    case MODE_ATK_PSYCHO_THROW:
         return new DevilDoomModeCtrlUnit_ATK_PSYCHO_THROW(m_devilDoomParam);
-    case 9:
+    case MODE_ATK_BIT1:
         return new DevilDoomModeCtrlUnit_ATK_BIT1(m_devilDoomParam);
-    case 10:
+    case MODE_ATK_BIT2:
         return new DevilDoomModeCtrlUnit_ATK_BIT2(m_devilDoomParam);
-    case 11:
+    case MODE_ATK_BIT3:
         return new DevilDoomModeCtrlUnit_ATK_BIT3(m_devilDoomParam);
-    case 12:
+    case MODE_START:
         return new DevilDoomModeCtrlUnit_START(m_devilDoomParam);
-    case 13:
+    case MODE_BELOW_HALF:
         return new DevilDoomModeCtrlUnit_BELOW_HALF(m_devilDoomParam);
-    case 14:
+    case MODE_DEATH:
         return new DevilDoomModeCtrlUnit_DEATH(m_devilDoomParam);
     }
 }

@@ -59,6 +59,26 @@ CHECK_SIZEOF(DevilDoomCtrlUnit, 0x1C);
  * CreateUnit's switch table. */
 class DevilDoomModeCtrlUnit : public DevilDoomCtrlUnit, public BossModeCtrlUnit {
   public:
+    /* Mode numbers stored in BossVarParam::field_0xC and field_0x14 (names inferred from the
+     * DevilDoomModeCtrlUnit_* RTTI class names). */
+    enum Mode {
+        MODE_NONE = 0,
+        MODE_EDIT = 1,
+        MODE_WAIT = 2,
+        MODE_GET_ATK = 3,
+        MODE_INVERSE = 4,
+        MODE_CHAOS_CONTROL = 5,
+        MODE_ATK_FIRE = 6,
+        MODE_ATK_PSYCHO_PREPARE = 7,
+        MODE_ATK_PSYCHO_THROW = 8,
+        MODE_ATK_BIT1 = 9,
+        MODE_ATK_BIT2 = 10,
+        MODE_ATK_BIT3 = 11,
+        MODE_START = 12,
+        MODE_BELOW_HALF = 13,
+        MODE_DEATH = 14
+    };
+
     DevilDoomModeCtrlUnit(DevilDoomVarParam *param)
         : BossCtrlUnit(param), DevilDoomCtrlUnit(param), BossModeCtrlUnit(param) {}
     virtual ~DevilDoomModeCtrlUnit();

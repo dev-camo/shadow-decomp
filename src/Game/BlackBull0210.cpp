@@ -123,9 +123,9 @@ void BlackBull0210::Init() {
     m_varParam.AddCtrlUnit(new BossCtrlUnit_Shadow(&m_varParam, m_varParam.m_params.shadowSize));
 
     if (field_0x31) {
-        m_varParam.field_0x14 = 2;
+        m_varParam.field_0x14 = BlackBullCtrlUnit::MODE_WAIT;
     } else {
-        m_varParam.field_0x14 = 14;
+        m_varParam.field_0x14 = BlackBullCtrlUnit::MODE_START;
     }
 }
 
