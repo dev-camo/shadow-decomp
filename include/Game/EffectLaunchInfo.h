@@ -9,8 +9,7 @@ namespace System {
 struct UnkEffectFileData;
 
 /* Class name from RTTI; member name inferred. The file data is borrowed. */
-class EffectLaunchInfo {
-  public:
+struct EffectLaunchInfo {
     EffectLaunchInfo(UnkEffectFileData *file) : m_file(file) {}
     virtual ~EffectLaunchInfo() {}
 

@@ -24,7 +24,8 @@ static const float s_debugRadius = MetersToUnits(2.0f);
 
 namespace SetGenerator {
 
-struct FindArgs : public SetAdapterEventArgs {
+class FindArgs : public SetAdapterEventArgs {
+  public:
     FindArgs() : m_found(0) {}
     virtual ~FindArgs() {}
 

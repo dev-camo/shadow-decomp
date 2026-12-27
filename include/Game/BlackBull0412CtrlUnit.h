@@ -121,8 +121,7 @@ CHECK_SIZEOF(BlackBullParams, 0x88);
 /* BlackBullVarParam (class name from RTTI, base BossVarParam): shared variables of the Black Bull
  * bosses. Member names other than placeholders are inferred from their uses across the Black Bull
  * units and shared boss VarParam conventions. */
-class BlackBullVarParam : public BossVarParam {
-  public:
+struct BlackBullVarParam : public BossVarParam {
     BlackBullVarParam() {
         m_charInfo = boost::shared_ptr<BossCharInfo>(new BossCharInfo(CharInfo::ID_BLACK_BULL));
         m_neckPitchOffset = -31.0f;
@@ -241,8 +240,7 @@ struct UnkBlackBull0412Params_80243BC4 {
 };
 CHECK_SIZEOF(UnkBlackBull0412Params_80243BC4, 0x2C);
 
-class BlackBull0412VarParam : public BlackBullVarParam {
-  public:
+struct BlackBull0412VarParam : public BlackBullVarParam {
     BlackBull0412VarParam() {}
     virtual ~BlackBull0412VarParam() {}
 

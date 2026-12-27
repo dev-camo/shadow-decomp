@@ -7,7 +7,7 @@
 #include <dolphin/types.h>
 #include "layout_check.h"
 
-class BossVarParam;
+struct BossVarParam;
 class SetAdapter;
 
 /* BossRootTask (class name from RTTI, with Task as its only base): the task of a boss. Like a

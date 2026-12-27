@@ -218,8 +218,7 @@ CHECK_SIZEOF(EggMecaParams, 0x120);
  * Egg Mecha bosses. Member names other than placeholders are inferred from their uses across the
  * Egg Mecha units (and shared boss VarParam layout for m_destination, m_homePosition and
  * m_moveStopped). */
-class EggMecaVarParam : public BossVarParam {
-  public:
+struct EggMecaVarParam : public BossVarParam {
     EggMecaVarParam() {
         m_charInfo = boost::shared_ptr<BossCharInfo>(new BossCharInfo(CharInfo::ID_EGG_MECA));
         field_0x24 = 0.0f;

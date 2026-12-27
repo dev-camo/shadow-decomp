@@ -154,8 +154,7 @@ CHECK_SIZEOF(UnkBlackDoomAlterEgoSlot, 0x18);
 
 /* BlackDoomVarParam (class name from RTTI; base BossVarParam): the variables of the BLACK_DOOM
  * boss. Member names are inferred from their uses across the Black Doom units. */
-class BlackDoomVarParam : public BossVarParam {
-  public:
+struct BlackDoomVarParam : public BossVarParam {
     BlackDoomVarParam() {
         m_charInfo = boost::shared_ptr<BossCharInfo>(new BossCharInfo(CharInfo::ID_BLACK_DOOM));
         field_0x24 = 0.0f;

@@ -4,7 +4,7 @@
 #include "Game/UnkPtrList_80028B30.h"
 #include "layout_check.h"
 
-class BossVarParam;
+struct BossVarParam;
 namespace SonicteamUSA {
 namespace System {
 namespace CharaColli {

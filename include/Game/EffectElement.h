@@ -11,7 +11,7 @@ namespace Effect {
 namespace System {
 
 class EffectManager;
-class EffectLaunchInfo;
+struct EffectLaunchInfo;
 struct UnkEffectElementData;
 
 /* The flags of an effect. The names are inferred from the update, draw and stop paths. The effects

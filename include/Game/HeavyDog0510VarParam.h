@@ -14,8 +14,7 @@ class HeavyDog0510;
  * constructor and destructor are inline; the copies the linker keeps are those of the
  * HEAVY_DOG_0510 unit (0x80254198, 0x802539B8), which call HeavyDogVarParam's in the HEAVY_DOG_0410
  * unit. */
-class HeavyDog0510VarParam : public HeavyDogVarParam {
-  public:
+struct HeavyDog0510VarParam : public HeavyDogVarParam {
     HeavyDog0510VarParam() {
         m_orbitRadiusSpeed = 100.0f;
         m_bombFuseTime = 10.0f;

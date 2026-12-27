@@ -88,8 +88,7 @@ CHECK_SIZEOF(UnkBossParamTable, 0x20);
 /* BossVarParam (class name from RTTI): the state that a boss task (BossRootTask) shares with its
  * control units. The layout comes from its constructor (0x802332D4); the names are placeholders
  * apart from the character info and the control unit list (inferred from their uses). */
-class BossVarParam {
-  public:
+struct BossVarParam {
     /* Inline: the copy the linker keeps (USA (GUPE8P) 0x802332D4) is in BlackBull0210.cpp, the
      * first boss file that builds one. */
     BossVarParam()
