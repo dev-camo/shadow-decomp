@@ -35,10 +35,10 @@ BlackDoomCtrlUnit_AlterEgo::BlackDoomCtrlUnit_AlterEgo(BlackDoomVarParam *param)
         return;
     }
     m_slot = m_blackDoomParam->m_alterEgoCount++;
-    m_blackDoomParam->m_alterEgos[m_slot].field_0x0 = 0;
+    m_blackDoomParam->m_alterEgos[m_slot].m_state = UnkBlackDoomAlterEgoSlot::STATE_IDLE;
     m_blackDoomParam->m_alterEgos[m_slot].field_0x4 = 0;
-    m_blackDoomParam->m_alterEgos[m_slot].field_0x8 = m_blackDoomParam->m_charInfo->m_position;
-    m_blackDoomParam->m_alterEgos[m_slot].field_0x14 = m_blackDoomParam->m_charInfo->m_rotation.y;
+    m_blackDoomParam->m_alterEgos[m_slot].m_position = m_blackDoomParam->m_charInfo->m_position;
+    m_blackDoomParam->m_alterEgos[m_slot].m_yaw = m_blackDoomParam->m_charInfo->m_rotation.y;
 
     RpClump *source = static_cast<RpClump *>(ResourceManager::Instance()->GetData(
         RESOURCE_BOSS, m_blackDoomParam->field_0x4->field_0x0));
@@ -46,7 +46,7 @@ BlackDoomCtrlUnit_AlterEgo::BlackDoomCtrlUnit_AlterEgo(BlackDoomVarParam *param)
     if (source != 0) {
         m_clump = RpClumpClone(source);
     }
-    field_0x1C = 0;
+    m_playWork = 0;
     if (m_clump != 0) {
         m_materialParam = new MaterialParam;
         if (m_materialParam != 0) {
@@ -55,11 +55,11 @@ BlackDoomCtrlUnit_AlterEgo::BlackDoomCtrlUnit_AlterEgo(BlackDoomVarParam *param)
         }
         unsigned int boneId = ResourceManager::Instance()->GetBoneId(
             RESOURCE_BOSS, m_blackDoomParam->field_0x4->field_0x4);
-        field_0x1C = stMtnCreatePlayWork(boneId, 1);
+        m_playWork = stMtnCreatePlayWork(boneId, 1);
     }
     m_motionBinding = 0;
-    if (field_0x1C != 0) {
-        m_motionBinding = new MotionBinding(m_clump, field_0x1C);
+    if (m_playWork != 0) {
+        m_motionBinding = new MotionBinding(m_clump, m_playWork);
     }
 }
 
@@ -76,9 +76,9 @@ BlackDoomCtrlUnit_AlterEgo::~BlackDoomCtrlUnit_AlterEgo() {
         delete m_motionBinding;
         m_motionBinding = 0;
     }
-    if (field_0x1C != 0) {
-        stMtnDestroyPlayWork(field_0x1C);
-        field_0x1C = 0;
+    if (m_playWork != 0) {
+        stMtnDestroyPlayWork(m_playWork);
+        m_playWork = 0;
     }
     if (m_materialParam != 0) {
         delete m_materialParam;
@@ -96,93 +96,97 @@ BlackDoomCtrlUnit_AlterEgo::~BlackDoomCtrlUnit_AlterEgo() {
 
 /* Runs the alter ego's state in its slot (behaviour from the body; the state numbers are the
  * original's, their names inferred):
- * 0 waits until the previous alter ego has started (the first one is started by the mode units);
- * 1 starts at the boss's place (the first) or at the previous alter ego's place;
- * 2 waits until the one ahead is m_params.field_0x74 away, then enters the world;
- * 3 fades in, 4 follows the one ahead at that distance;
- * 5, 6 and 7 throw disks, drop meteors and throw a boomerang like the boss's attack modes;
- * 8 fades out and leaves the world, 9 waits until the previous alter ego has stopped. */
+ * STATE_IDLE waits until the previous alter ego leaves idle (slot 0 is started by the mode units);
+ * STATE_SPAWN copies the boss's place (slot 0) or the previous alter ego's place;
+ * STATE_WAIT_SPACING waits until the one ahead is m_params.alterEgoSpacing away, then enters the
+ * world;
+ * STATE_FADE_IN fades in, STATE_FOLLOW follows the one ahead at that distance;
+ * STATE_ATK_DISK, STATE_ATK_METEOR and STATE_ATK_BOOMERANG run the three attacks;
+ * STATE_FADE_OUT fades out and leaves the world, STATE_WAIT_PREV_IDLE waits until the previous
+ * alter ego returns to STATE_IDLE. */
 bool BlackDoomCtrlUnit_AlterEgo::Update(float arg) {
     if (m_slot < 0) {
         return true;
     }
     Vector3 offset;
-    switch (m_blackDoomParam->m_alterEgos[m_slot].field_0x0) {
-    case 0:
-        if (m_slot != 0 && m_blackDoomParam->m_alterEgos[m_slot - 1].field_0x0 != 0) {
-            m_blackDoomParam->m_alterEgos[m_slot].field_0x0 = 1;
+    switch (m_blackDoomParam->m_alterEgos[m_slot].m_state) {
+    case UnkBlackDoomAlterEgoSlot::STATE_IDLE:
+        if (m_slot != 0 && m_blackDoomParam->m_alterEgos[m_slot - 1].m_state !=
+                               UnkBlackDoomAlterEgoSlot::STATE_IDLE) {
+            m_blackDoomParam->m_alterEgos[m_slot].m_state = UnkBlackDoomAlterEgoSlot::STATE_SPAWN;
         }
         break;
-    case 1:
+    case UnkBlackDoomAlterEgoSlot::STATE_SPAWN:
         if (m_slot == 0) {
-            m_blackDoomParam->m_alterEgos[m_slot].field_0x8 =
+            m_blackDoomParam->m_alterEgos[m_slot].m_position =
                 m_blackDoomParam->m_charInfo->m_position;
-            m_blackDoomParam->m_alterEgos[m_slot].field_0x14 =
+            m_blackDoomParam->m_alterEgos[m_slot].m_yaw =
                 m_blackDoomParam->m_charInfo->m_rotation.y;
         } else {
-            m_blackDoomParam->m_alterEgos[m_slot].field_0x8 =
-                m_blackDoomParam->m_alterEgos[m_slot - 1].field_0x8;
-            m_blackDoomParam->m_alterEgos[m_slot].field_0x14 =
-                m_blackDoomParam->m_alterEgos[m_slot - 1].field_0x14;
+            m_blackDoomParam->m_alterEgos[m_slot].m_position =
+                m_blackDoomParam->m_alterEgos[m_slot - 1].m_position;
+            m_blackDoomParam->m_alterEgos[m_slot].m_yaw =
+                m_blackDoomParam->m_alterEgos[m_slot - 1].m_yaw;
         }
-        m_blackDoomParam->m_alterEgos[m_slot].field_0x0 = 2;
-    case 2: {
-        if (m_slot >= m_blackDoomParam->field_0x18C) {
-            m_blackDoomParam->m_alterEgos[m_slot].field_0x0 = 0;
+        m_blackDoomParam->m_alterEgos[m_slot].m_state =
+            UnkBlackDoomAlterEgoSlot::STATE_WAIT_SPACING;
+    case UnkBlackDoomAlterEgoSlot::STATE_WAIT_SPACING: {
+        if (m_slot >= m_blackDoomParam->m_targetAlterEgoCount) {
+            m_blackDoomParam->m_alterEgos[m_slot].m_state = UnkBlackDoomAlterEgoSlot::STATE_IDLE;
             break;
         }
         if (m_slot == 0) {
             offset = m_blackDoomParam->m_charInfo->m_position -
-                     m_blackDoomParam->m_alterEgos[m_slot].field_0x8;
+                     m_blackDoomParam->m_alterEgos[m_slot].m_position;
         } else {
-            offset = m_blackDoomParam->m_alterEgos[m_slot - 1].field_0x8 -
-                     m_blackDoomParam->m_alterEgos[m_slot].field_0x8;
+            offset = m_blackDoomParam->m_alterEgos[m_slot - 1].m_position -
+                     m_blackDoomParam->m_alterEgos[m_slot].m_position;
         }
-        if (offset.Length() < m_blackDoomParam->m_params.field_0x74) {
+        if (offset.Length() < m_blackDoomParam->m_params.alterEgoSpacing) {
             break;
         }
-        m_blackDoomParam->m_alterEgos[m_slot].field_0x0 = 3;
+        m_blackDoomParam->m_alterEgos[m_slot].m_state = UnkBlackDoomAlterEgoSlot::STATE_FADE_IN;
         if (RpClumpGetWorld(m_clump) == 0) {
             RpWorld *world = LandManager::Instance()->GetWorld(WORLD_GL);
             SetClumpWorld(world, m_clump);
         }
-        stMtnRequestSingleMotion(field_0x1C, m_blackDoomParam->field_0x44 + 7);
+        stMtnRequestSingleMotion(m_playWork, m_blackDoomParam->field_0x44 + 7);
         m_fade = 0.0f;
     }
-    case 3:
-        m_fade +=
-            arg * m_blackDoomParam->m_params.field_0x70 / m_blackDoomParam->m_params.field_0x6C;
-        if (m_fade > m_blackDoomParam->m_params.field_0x70) {
-            m_fade = m_blackDoomParam->m_params.field_0x70;
-            m_blackDoomParam->m_alterEgos[m_slot].field_0x0 = 4;
-            m_blackDoomParam->field_0x188++;
+    case UnkBlackDoomAlterEgoSlot::STATE_FADE_IN:
+        m_fade += arg * m_blackDoomParam->m_params.alterEgoMaxAlpha /
+                  m_blackDoomParam->m_params.alterEgoFadeTime;
+        if (m_fade > m_blackDoomParam->m_params.alterEgoMaxAlpha) {
+            m_fade = m_blackDoomParam->m_params.alterEgoMaxAlpha;
+            m_blackDoomParam->m_alterEgos[m_slot].m_state = UnkBlackDoomAlterEgoSlot::STATE_FOLLOW;
+            m_blackDoomParam->m_activeAlterEgoCount++;
         }
         if (m_materialParam != 0) {
             m_materialParam->SetAlpha(m_fade);
         }
-    case 4: {
+    case UnkBlackDoomAlterEgoSlot::STATE_FOLLOW: {
         if (m_slot == 0) {
             offset = m_blackDoomParam->m_charInfo->m_position -
-                     m_blackDoomParam->m_alterEgos[m_slot].field_0x8;
-            m_blackDoomParam->m_alterEgos[m_slot].field_0x8 =
+                     m_blackDoomParam->m_alterEgos[m_slot].m_position;
+            m_blackDoomParam->m_alterEgos[m_slot].m_position =
                 m_blackDoomParam->m_charInfo->m_position -
-                offset.Normalized() * m_blackDoomParam->m_params.field_0x74;
+                offset.Normalized() * m_blackDoomParam->m_params.alterEgoSpacing;
         } else {
-            offset = m_blackDoomParam->m_alterEgos[m_slot - 1].field_0x8 -
-                     m_blackDoomParam->m_alterEgos[m_slot].field_0x8;
-            m_blackDoomParam->m_alterEgos[m_slot].field_0x8 =
-                m_blackDoomParam->m_alterEgos[m_slot - 1].field_0x8 -
-                offset.Normalized() * m_blackDoomParam->m_params.field_0x74;
+            offset = m_blackDoomParam->m_alterEgos[m_slot - 1].m_position -
+                     m_blackDoomParam->m_alterEgos[m_slot].m_position;
+            m_blackDoomParam->m_alterEgos[m_slot].m_position =
+                m_blackDoomParam->m_alterEgos[m_slot - 1].m_position -
+                offset.Normalized() * m_blackDoomParam->m_params.alterEgoSpacing;
         }
         TurnTowardTarget(arg);
         UpdateMotion(arg);
         break;
     }
-    case 5: {
-        if (!IsMotionPlaying(field_0x1C, m_blackDoomParam->field_0x44 + 1)) {
-            stMtnPrepareBlendWithTarget(field_0x1C, ST_MTN_BLEND_TYPE_TRANS, -1, -1);
-            stMtnRequestSingleMotion(field_0x1C, m_blackDoomParam->field_0x44 + 1);
-            stMtnRequestBlendFrame(field_0x1C, 0, 10.0f);
+    case UnkBlackDoomAlterEgoSlot::STATE_ATK_DISK: {
+        if (!IsMotionPlaying(m_playWork, m_blackDoomParam->field_0x44 + 1)) {
+            stMtnPrepareBlendWithTarget(m_playWork, ST_MTN_BLEND_TYPE_TRANS, -1, -1);
+            stMtnRequestSingleMotion(m_playWork, m_blackDoomParam->field_0x44 + 1);
+            stMtnRequestBlendFrame(m_playWork, 0, 10.0f);
             boost::shared_ptr<EffectElement> effect;
             for (int i = 0; i < 2; i++) {
                 m_effects[i] = Effect::PJS::EffectManagerPJS::Instance()->Create(
@@ -195,7 +199,7 @@ bool BlackDoomCtrlUnit_AlterEgo::Update(float arg) {
                     effect->SetTimeScaleSource(&g_gameState.frameTime.character.scale);
                 }
             }
-            field_0x24 = 0;
+            m_motionAttribute = 0;
             m_remaining = 2;
             //! @bug As in BlackDoomModeCtrlUnit_ATK_DISK, RandomFloat() can round to 1.0f, giving
             //! hand 2, past the two hands; builds without SHADOW_MATCHING keep the last hand.
@@ -206,37 +210,37 @@ bool BlackDoomCtrlUnit_AlterEgo::Update(float arg) {
             }
 #endif
         }
-        AudioManager::Instance()->Play(0x8031, &m_blackDoomParam->m_alterEgos[m_slot].field_0x8,
+        AudioManager::Instance()->Play(0x8031, &m_blackDoomParam->m_alterEgos[m_slot].m_position,
                                        this, SE_OPTION_POSITION | SE_OPTION_RENEW, 0, 3);
         UpdateDiskHands();
-        if (field_0x24) {
-            Vector3 velocity(m_blackDoomParam->field_0x124 - m_points[m_point]);
+        if (m_motionAttribute) {
+            Vector3 velocity(m_blackDoomParam->m_targetPosition - m_points[m_point]);
             velocity.y = 0.0f;
-            velocity = velocity.Normalized() * m_blackDoomParam->m_params.field_0x48;
+            velocity = velocity.Normalized() * m_blackDoomParam->m_params.diskSpeed;
             m_blackDoomParam->AddCtrlUnit(
                 new BlackDoomCtrlUnit_Disk(m_blackDoomParam, &m_points[m_point], &velocity));
             m_remaining--;
-            field_0x24 = 0;
+            m_motionAttribute = 0;
             m_point = m_point == 0 ? 1 : 0;
             if (m_remaining != 0) {
                 MotionRange range;
-                stMtnGetRange(field_0x1C, 0, &range);
-                float blend = m_blackDoomParam->m_params.field_0x40;
-                if (blend > m_blackDoomParam->m_params.field_0x44) {
-                    blend = m_blackDoomParam->m_params.field_0x44;
+                stMtnGetRange(m_playWork, 0, &range);
+                float blend = m_blackDoomParam->m_params.diskThrowRewindFrames;
+                if (blend > m_blackDoomParam->m_params.diskThrowMaxBlendFrames) {
+                    blend = m_blackDoomParam->m_params.diskThrowMaxBlendFrames;
                 }
-                float start = range.currentFrame - m_blackDoomParam->m_params.field_0x40;
-                stMtnPrepareBlendWithTarget(field_0x1C, ST_MTN_BLEND_TYPE_TRANS, -1, -1);
-                stMtnRequestBlendFrame(field_0x1C, 0, blend);
-                stMtnRequestSingleMotion(field_0x1C, m_blackDoomParam->field_0x44 + 1);
+                float start = range.currentFrame - m_blackDoomParam->m_params.diskThrowRewindFrames;
+                stMtnPrepareBlendWithTarget(m_playWork, ST_MTN_BLEND_TYPE_TRANS, -1, -1);
+                stMtnRequestBlendFrame(m_playWork, 0, blend);
+                stMtnRequestSingleMotion(m_playWork, m_blackDoomParam->field_0x44 + 1);
                 if (start > 0.0f) {
-                    stMtnRequestCurrentFrame(field_0x1C, 0, start);
+                    stMtnRequestCurrentFrame(m_playWork, 0, start);
                 }
             }
         }
         TurnTowardTarget(arg);
         UpdateMotion(arg);
-        if (stMtnControlWorkFlag(field_0x1C, 0, 3, ST_MTN_FLAG_CTRL_READ) != 0) {
+        if (stMtnControlWorkFlag(m_playWork, 0, 3, ST_MTN_FLAG_CTRL_READ) != 0) {
             boost::shared_ptr<EffectElement> effect;
             for (int i = 0; i < 2; i++) {
                 effect = m_effects[i].lock();
@@ -245,16 +249,17 @@ bool BlackDoomCtrlUnit_AlterEgo::Update(float arg) {
                     effect.reset();
                 }
             }
-            m_blackDoomParam->m_alterEgos[m_slot].field_0x0 = 8;
+            m_blackDoomParam->m_alterEgos[m_slot].m_state =
+                UnkBlackDoomAlterEgoSlot::STATE_FADE_OUT;
         }
         break;
     }
-    case 6: {
-        if (!IsMotionPlaying(field_0x1C, m_blackDoomParam->field_0x44 + 3)) {
-            stMtnPrepareBlendWithTarget(field_0x1C, ST_MTN_BLEND_TYPE_TRANS, -1, -1);
-            stMtnRequestSingleMotion(field_0x1C, m_blackDoomParam->field_0x44 + 3);
-            stMtnRequestBlendFrame(field_0x1C, 0, 10.0f);
-            field_0x24 = 0;
+    case UnkBlackDoomAlterEgoSlot::STATE_ATK_METEOR: {
+        if (!IsMotionPlaying(m_playWork, m_blackDoomParam->field_0x44 + 3)) {
+            stMtnPrepareBlendWithTarget(m_playWork, ST_MTN_BLEND_TYPE_TRANS, -1, -1);
+            stMtnRequestSingleMotion(m_playWork, m_blackDoomParam->field_0x44 + 3);
+            stMtnRequestBlendFrame(m_playWork, 0, 10.0f);
+            m_motionAttribute = 0;
             m_remaining = 5;
             //! @bug As in BlackDoomModeCtrlUnit_ATK_METEOR, a result of 1.0f gives point 5, past
             //! the five points; builds without SHADOW_MATCHING keep the last point.
@@ -271,11 +276,12 @@ bool BlackDoomCtrlUnit_AlterEgo::Update(float arg) {
         m_time -= arg;
         UpdateMeteorPoints();
         if (m_charging) {
-            AudioManager::Instance()->Play(0x8031, &m_blackDoomParam->m_alterEgos[m_slot].field_0x8,
-                                           this, SE_OPTION_POSITION | SE_OPTION_RENEW, 0, 3);
+            AudioManager::Instance()->Play(0x8031,
+                                           &m_blackDoomParam->m_alterEgos[m_slot].m_position, this,
+                                           SE_OPTION_POSITION | SE_OPTION_RENEW, 0, 3);
         }
         if (!m_dropping) {
-            UnkMotionEventPayload_802A5A20 *event = field_0x24;
+            UnkMotionEventPayload_802A5A20 *event = m_motionAttribute;
             if (event) {
                 if (event->field_0x0 == 1) {
                     /* The event's point index is used unchecked: the motion data must give 0
@@ -293,7 +299,7 @@ bool BlackDoomCtrlUnit_AlterEgo::Update(float arg) {
                 } else if (event->field_0x0 == 2) {
                     m_dropping = true;
                 }
-                field_0x24 = 0;
+                m_motionAttribute = 0;
             }
         }
         if (m_dropping && m_time < 0.0f) {
@@ -306,11 +312,12 @@ bool BlackDoomCtrlUnit_AlterEgo::Update(float arg) {
                         effect.reset();
                     }
                 }
-                m_blackDoomParam->m_alterEgos[m_slot].field_0x0 = 8;
+                m_blackDoomParam->m_alterEgos[m_slot].m_state =
+                    UnkBlackDoomAlterEgoSlot::STATE_FADE_OUT;
                 break;
             }
-            Vector3 velocity(m_blackDoomParam->field_0x124 - m_points[m_point]);
-            velocity = velocity.Normalized() * m_blackDoomParam->m_params.field_0x54;
+            Vector3 velocity(m_blackDoomParam->m_targetPosition - m_points[m_point]);
+            velocity = velocity.Normalized() * m_blackDoomParam->m_params.meteorSpeed;
             m_blackDoomParam->AddCtrlUnit(
                 new BlackDoomCtrlUnit_Meteor(m_blackDoomParam, &m_points[m_point], &velocity));
             m_remaining--;
@@ -321,37 +328,37 @@ bool BlackDoomCtrlUnit_AlterEgo::Update(float arg) {
                 m_point = 4;
             }
 #endif
-            m_time = m_blackDoomParam->m_params.field_0x50;
+            m_time = m_blackDoomParam->m_params.meteorDropInterval;
         }
         TurnTowardTarget(arg);
         UpdateMotion(arg);
         break;
     }
-    case 7: {
-        if (!IsMotionPlaying(field_0x1C, m_blackDoomParam->field_0x44 + 2)) {
-            stMtnPrepareBlendWithTarget(field_0x1C, ST_MTN_BLEND_TYPE_TRANS, -1, -1);
-            stMtnRequestSingleMotion(field_0x1C, m_blackDoomParam->field_0x44 + 2);
-            stMtnRequestBlendFrame(field_0x1C, 0, 10.0f);
+    case UnkBlackDoomAlterEgoSlot::STATE_ATK_BOOMERANG: {
+        if (!IsMotionPlaying(m_playWork, m_blackDoomParam->field_0x44 + 2)) {
+            stMtnPrepareBlendWithTarget(m_playWork, ST_MTN_BLEND_TYPE_TRANS, -1, -1);
+            stMtnRequestSingleMotion(m_playWork, m_blackDoomParam->field_0x44 + 2);
+            stMtnRequestBlendFrame(m_playWork, 0, 10.0f);
             m_effects[0] = Effect::PJS::EffectManagerPJS::Instance()->Create(
                 boost::shared_ptr<Effect::System::EffectLaunchInfo>(m_blackDoomParam->field_0x6C),
                 30);
             boost::shared_ptr<EffectElement> effect = m_effects[0].lock();
             if (effect) {
-                Vector3 position(m_blackDoomParam->m_alterEgos[m_slot].field_0x8);
-                position.y = 5.0f + (100.0f + m_blackDoomParam->field_0xF0.y);
+                Vector3 position(m_blackDoomParam->m_alterEgos[m_slot].m_position);
+                position.y = 5.0f + (100.0f + m_blackDoomParam->m_homePosition.y);
                 effect->SetBasePosition(position);
                 effect->SetTimeScaleSource(&g_gameState.frameTime.character.scale);
             }
-            AudioManager::Instance()->Play(0x8037, &m_blackDoomParam->m_alterEgos[m_slot].field_0x8,
-                                           0, SE_OPTION_POSITION);
-            field_0x24 = 0;
+            AudioManager::Instance()->Play(
+                0x8037, &m_blackDoomParam->m_alterEgos[m_slot].m_position, 0, SE_OPTION_POSITION);
+            m_motionAttribute = 0;
         }
-        if (field_0x24) {
-            Vector3 position(m_blackDoomParam->m_alterEgos[m_slot].field_0x8);
-            position.y = m_blackDoomParam->field_0xF0.y - 35.0f;
-            Vector3 velocity(m_blackDoomParam->field_0x124 - position);
+        if (m_motionAttribute) {
+            Vector3 position(m_blackDoomParam->m_alterEgos[m_slot].m_position);
+            position.y = m_blackDoomParam->m_homePosition.y - 35.0f;
+            Vector3 velocity(m_blackDoomParam->m_targetPosition - position);
             velocity.y = 0.0f;
-            velocity = velocity.Normalized() * m_blackDoomParam->m_params.field_0x58;
+            velocity = velocity.Normalized() * m_blackDoomParam->m_params.boomerangSpeed;
             m_blackDoomParam->AddCtrlUnit(
                 new BlackDoomCtrlUnit_Boomerang(m_blackDoomParam, &position, &velocity));
             boost::shared_ptr<EffectElement> effect = m_effects[0].lock();
@@ -359,34 +366,37 @@ bool BlackDoomCtrlUnit_AlterEgo::Update(float arg) {
                 effect->RequestStop();
                 effect.reset();
             }
-            field_0x24 = 0;
+            m_motionAttribute = 0;
         }
         TurnTowardTarget(arg);
         UpdateMotion(arg);
-        if (stMtnControlWorkFlag(field_0x1C, 0, 3, ST_MTN_FLAG_CTRL_READ) != 0) {
-            m_blackDoomParam->m_alterEgos[m_slot].field_0x0 = 8;
+        if (stMtnControlWorkFlag(m_playWork, 0, 3, ST_MTN_FLAG_CTRL_READ) != 0) {
+            m_blackDoomParam->m_alterEgos[m_slot].m_state =
+                UnkBlackDoomAlterEgoSlot::STATE_FADE_OUT;
         }
         break;
     }
-    case 8:
-        m_fade -=
-            arg * m_blackDoomParam->m_params.field_0x70 / m_blackDoomParam->m_params.field_0x6C;
+    case UnkBlackDoomAlterEgoSlot::STATE_FADE_OUT:
+        m_fade -= arg * m_blackDoomParam->m_params.alterEgoMaxAlpha /
+                  m_blackDoomParam->m_params.alterEgoFadeTime;
         if (m_fade < 0.0f) {
             m_fade = 0.0f;
             RpWorld *world = RpClumpGetWorld(m_clump);
             if (world != 0) {
                 RpWorldRemoveClump(world, m_clump);
             }
-            m_blackDoomParam->m_alterEgos[m_slot].field_0x0 = 9;
+            m_blackDoomParam->m_alterEgos[m_slot].m_state =
+                UnkBlackDoomAlterEgoSlot::STATE_WAIT_PREV_IDLE;
         }
         if (m_materialParam != 0) {
             m_materialParam->SetAlpha(m_fade);
         }
         break;
-    case 9:
-        if (m_slot == 0 || m_blackDoomParam->m_alterEgos[m_slot - 1].field_0x0 == 0) {
-            m_blackDoomParam->m_alterEgos[m_slot].field_0x0 = 0;
-            m_blackDoomParam->field_0x188--;
+    case UnkBlackDoomAlterEgoSlot::STATE_WAIT_PREV_IDLE:
+        if (m_slot == 0 || m_blackDoomParam->m_alterEgos[m_slot - 1].m_state ==
+                               UnkBlackDoomAlterEgoSlot::STATE_IDLE) {
+            m_blackDoomParam->m_alterEgos[m_slot].m_state = UnkBlackDoomAlterEgoSlot::STATE_IDLE;
+            m_blackDoomParam->m_activeAlterEgoCount--;
         }
         break;
     }
@@ -394,42 +404,42 @@ bool BlackDoomCtrlUnit_AlterEgo::Update(float arg) {
 }
 
 void BlackDoomCtrlUnit_AlterEgo::TurnTowardTarget(float arg) {
-    Vector3 offset(m_blackDoomParam->field_0x124 - m_blackDoomParam->m_alterEgos[m_slot].field_0x8);
-    float turn =
-        std::atan2(-offset.x, -offset.z) - m_blackDoomParam->m_alterEgos[m_slot].field_0x14;
+    Vector3 offset(m_blackDoomParam->m_targetPosition -
+                   m_blackDoomParam->m_alterEgos[m_slot].m_position);
+    float turn = std::atan2(-offset.x, -offset.z) - m_blackDoomParam->m_alterEgos[m_slot].m_yaw;
     while (std::fabs(turn) > g_pi) {
         turn += turn > 0.0f ? -2.0f * g_pi : 2.0f * g_pi;
     }
-    float speed = DegreesToRadians(m_blackDoomParam->m_params.field_0x10);
+    float speed = DegreesToRadians(m_blackDoomParam->m_params.turnSpeed);
     float step = speed;
     if (std::fabs(turn) < speed * arg) {
-        m_blackDoomParam->m_alterEgos[m_slot].field_0x14 += turn;
+        m_blackDoomParam->m_alterEgos[m_slot].m_yaw += turn;
     } else {
         if (turn < 0.0f) {
             step = -speed;
         }
-        m_blackDoomParam->m_alterEgos[m_slot].field_0x14 += step * arg;
+        m_blackDoomParam->m_alterEgos[m_slot].m_yaw += step * arg;
     }
 }
 
 void BlackDoomCtrlUnit_AlterEgo::UpdateMotion(float) {
     Vector3 position;
-    position.x = m_blackDoomParam->m_alterEgos[m_slot].field_0x8.x;
-    position.y = m_blackDoomParam->m_alterEgos[m_slot].field_0x8.y;
-    position.z = m_blackDoomParam->m_alterEgos[m_slot].field_0x8.z;
+    position.x = m_blackDoomParam->m_alterEgos[m_slot].m_position.x;
+    position.y = m_blackDoomParam->m_alterEgos[m_slot].m_position.y;
+    position.z = m_blackDoomParam->m_alterEgos[m_slot].m_position.z;
     Vector3 rotation;
     rotation.x = 0.0f;
-    rotation.y = m_blackDoomParam->m_alterEgos[m_slot].field_0x14;
+    rotation.y = m_blackDoomParam->m_alterEgos[m_slot].m_yaw;
     rotation.z = 0.0f;
-    stMtnSetPositionAndRotation(field_0x1C, &position, &rotation, 0);
-    stMtnRequestFrameSpeed(field_0x1C, 0, g_gameState.frameTime.character.scale);
-    stMtnRequestBlendSpeed(field_0x1C, 0, g_gameState.frameTime.character.scale);
-    stMtnUpdatePlayWork(field_0x1C);
+    stMtnSetPositionAndRotation(m_playWork, &position, &rotation, 0);
+    stMtnRequestFrameSpeed(m_playWork, 0, g_gameState.frameTime.character.scale);
+    stMtnRequestBlendSpeed(m_playWork, 0, g_gameState.frameTime.character.scale);
+    stMtnUpdatePlayWork(m_playWork);
     if (m_motionBinding != NULL) {
         m_motionBinding->Update();
     }
 
-    _stMtnPlayWork *control = field_0x1C;
+    _stMtnPlayWork *control = m_playWork;
     u16 eventId;
     void *payload;
     while (stMtnGetEvent(control, 0, &eventId, &payload, 0)) {
@@ -437,7 +447,7 @@ void BlackDoomCtrlUnit_AlterEgo::UpdateMotion(float) {
         case 0x5001:
             break;
         case 0x5000:
-            field_0x24 = static_cast<UnkMotionEventPayload_802A5A20 *>(payload);
+            m_motionAttribute = static_cast<UnkMotionEventPayload_802A5A20 *>(payload);
             break;
         }
         /* A null control continues with the same player's next event. */
@@ -447,8 +457,8 @@ void BlackDoomCtrlUnit_AlterEgo::UpdateMotion(float) {
 
 void BlackDoomCtrlUnit_AlterEgo::UpdateDiskHands() {
     Matrix34 matrix(g_identityMatrix);
-    matrix.Translate(m_blackDoomParam->m_alterEgos[m_slot].field_0x8);
-    matrix.RotateY(m_blackDoomParam->m_alterEgos[m_slot].field_0x14);
+    matrix.Translate(m_blackDoomParam->m_alterEgos[m_slot].m_position);
+    matrix.RotateY(m_blackDoomParam->m_alterEgos[m_slot].m_yaw);
     Vector3 offsets[2] = {
         Vector3(30.0f, 20.0f, 0.0f),
         Vector3(-30.0f, 20.0f, 0.0f),
@@ -460,8 +470,8 @@ void BlackDoomCtrlUnit_AlterEgo::UpdateDiskHands() {
 
 void BlackDoomCtrlUnit_AlterEgo::UpdateMeteorPoints() {
     Matrix34 matrix(g_identityMatrix);
-    matrix.Translate(m_blackDoomParam->m_alterEgos[m_slot].field_0x8);
-    matrix.RotateY(m_blackDoomParam->m_alterEgos[m_slot].field_0x14);
+    matrix.Translate(m_blackDoomParam->m_alterEgos[m_slot].m_position);
+    matrix.RotateY(m_blackDoomParam->m_alterEgos[m_slot].m_yaw);
     Vector3 offsets[5] = {
         Vector3(-25.0f, 10.0f, 0.0f), Vector3(-30.0f, 45.0f, 0.0f), Vector3(0.0f, 60.0f, 0.0f),
         Vector3(30.0f, 45.0f, 0.0f),  Vector3(25.0f, 10.0f, 0.0f),

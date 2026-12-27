@@ -81,7 +81,7 @@ void BlackDoom::Init() {
     m_varParam.field_0x8 = 100.0f;
     m_varParam.field_0x24 = m_varParam.field_0x8;
     m_varParam.field_0x6C = g_bossEffectLaunchInfo;
-    m_varParam.field_0xF0 = m_varParam.m_charInfo->m_position;
+    m_varParam.m_homePosition = m_varParam.m_charInfo->m_position;
 
     m_varParam.AddCtrlUnit(new BlackDoomCtrlUnit_AttackCallback(&m_varParam));
     m_varParam.AddCtrlUnit(new BlackDoomCtrlUnit_GetStatus(&m_varParam));

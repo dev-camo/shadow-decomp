@@ -33,11 +33,11 @@ class BlackDoomModeCtrlUnit_WAIT : public BlackDoomCtrlUnit {
   public:
     BlackDoomModeCtrlUnit_WAIT(BlackDoomVarParam *param)
         : BossCtrlUnit(param), BlackDoomCtrlUnit(param), m_time(0.0f) {
-        m_blackDoomParam->field_0x100 = 0;
-        m_blackDoomParam->field_0x101 = 0;
-        m_blackDoomParam->field_0x15C = 0;
+        m_blackDoomParam->m_moveStopped = 0;
+        m_blackDoomParam->m_turnStopped = 0;
+        m_blackDoomParam->m_comboHits = 0;
         m_time = 0.0f;
-        m_blackDoomParam->field_0x104 = m_blackDoomParam->m_params.field_0x0;
+        m_blackDoomParam->m_moveAcceleration = m_blackDoomParam->m_params.moveAcceleration;
     }
     virtual ~BlackDoomModeCtrlUnit_WAIT();
     virtual bool Update(float arg);
@@ -52,8 +52,8 @@ class BlackDoomModeCtrlUnit_EDIT : public BlackDoomCtrlUnit {
     BlackDoomModeCtrlUnit_EDIT(BlackDoomVarParam *param)
         : BossCtrlUnit(param), BlackDoomCtrlUnit(param) {
         stMtnRequestSingleMotion(m_blackDoomParam->field_0x3C, m_blackDoomParam->field_0x44 + 7);
-        m_blackDoomParam->field_0x100 = 1;
-        m_blackDoomParam->field_0x101 = 1;
+        m_blackDoomParam->m_moveStopped = 1;
+        m_blackDoomParam->m_turnStopped = 1;
     }
     virtual ~BlackDoomModeCtrlUnit_EDIT();
     virtual bool Update(float arg);
@@ -64,8 +64,8 @@ class BlackDoomModeCtrlUnit_GET_COMBO : public BlackDoomCtrlUnit {
   public:
     BlackDoomModeCtrlUnit_GET_COMBO(BlackDoomVarParam *param)
         : BossCtrlUnit(param), BlackDoomCtrlUnit(param) {
-        m_blackDoomParam->field_0x100 = 0;
-        m_blackDoomParam->field_0x104 = 0.0f;
+        m_blackDoomParam->m_moveStopped = 0;
+        m_blackDoomParam->m_moveAcceleration = 0.0f;
         stMtnPrepareBlendWithTarget(m_blackDoomParam->field_0x3C, ST_MTN_BLEND_TYPE_TRANS, -1, -1);
         stMtnRequestSingleMotion(m_blackDoomParam->field_0x3C, m_blackDoomParam->field_0x44 + 7);
         stMtnRequestBlendFrame(m_blackDoomParam->field_0x3C, 0, 30.0f);
@@ -93,10 +93,10 @@ class BlackDoomModeCtrlUnit_GET_ATK : public BlackDoomCtrlUnit {
             stMtnRequestCurrentFrame(m_blackDoomParam->field_0x3C, 0, 0.0f);
         }
         m_blackDoomParam->field_0x18 = 1;
-        m_blackDoomParam->field_0x100 = 0;
-        m_blackDoomParam->field_0x104 = 0.0f;
-        m_blackDoomParam->field_0x101 = 0;
-        m_blackDoomParam->field_0x15C++;
+        m_blackDoomParam->m_moveStopped = 0;
+        m_blackDoomParam->m_moveAcceleration = 0.0f;
+        m_blackDoomParam->m_turnStopped = 0;
+        m_blackDoomParam->m_comboHits++;
         switch (g_gameState.currentStage.stageId) {
         case 610:
             AudioManager::Instance()->PlaySerif(0xC0D, 0, -1);
@@ -137,17 +137,17 @@ class BlackDoomModeCtrlUnit_ATK_READY : public BlackDoomCtrlUnit {
                                            SE_OPTION_POSITION);
         }
         m_blackDoomParam->field_0x1B = 0;
-        m_blackDoomParam->field_0x100 = 0;
-        m_blackDoomParam->field_0x101 = 0;
+        m_blackDoomParam->m_moveStopped = 0;
+        m_blackDoomParam->m_turnStopped = 0;
         m_blackDoomParam->field_0x18 = 1;
-        m_blackDoomParam->field_0x104 = m_blackDoomParam->m_params.field_0x0;
-        m_blackDoomParam->field_0x154 = 0.0f;
+        m_blackDoomParam->m_moveAcceleration = m_blackDoomParam->m_params.moveAcceleration;
+        m_blackDoomParam->m_comboDamage = 0.0f;
         m_state = 0;
     }
     virtual ~BlackDoomModeCtrlUnit_ATK_READY();
     virtual bool Update(float arg);
 
-    /* The time waited in state 2 (name inferred). Set to the variables' field_0x190 when state 2
+    /* The time waited in state 2 (name inferred). Set to the variables' m_attackWait when state 2
      * begins and counted up from there; not set by the constructor (Update writes it before it
      * reads it). */
     /* 0x0C */ float m_time;
@@ -157,15 +157,15 @@ class BlackDoomModeCtrlUnit_ATK_READY : public BlackDoomCtrlUnit {
 };
 CHECK_SIZEOF(BlackDoomModeCtrlUnit_ATK_READY, 0x24);
 
-/* Throws two disks, one from each hand, when the motion event at the variables' field_0x284
+/* Throws two disks, one from each hand, when the motion event at the variables' m_motionAttribute
  * arrives (behaviour from Update; member names inferred). */
 class BlackDoomModeCtrlUnit_ATK_DISK : public BlackDoomCtrlUnit {
   public:
     BlackDoomModeCtrlUnit_ATK_DISK(BlackDoomVarParam *param)
         : BossCtrlUnit(param), BlackDoomCtrlUnit(param) {
-        m_blackDoomParam->field_0x100 = 0;
-        m_blackDoomParam->field_0x104 = 0.0f;
-        m_blackDoomParam->field_0x101 = 0;
+        m_blackDoomParam->m_moveStopped = 0;
+        m_blackDoomParam->m_moveAcceleration = 0.0f;
+        m_blackDoomParam->m_turnStopped = 0;
         stMtnPrepareBlendWithTarget(m_blackDoomParam->field_0x3C, ST_MTN_BLEND_TYPE_TRANS, -1, -1);
         stMtnRequestSingleMotion(m_blackDoomParam->field_0x3C, m_blackDoomParam->field_0x44 + 1);
         stMtnRequestBlendFrame(m_blackDoomParam->field_0x3C, 0, 10.0f);
@@ -181,7 +181,7 @@ class BlackDoomModeCtrlUnit_ATK_DISK : public BlackDoomCtrlUnit {
                 effect->SetTimeScaleSource(&g_gameState.frameTime.character.scale);
             }
         }
-        m_blackDoomParam->field_0x284 = 0;
+        m_blackDoomParam->m_motionAttribute = 0;
         m_remaining = 2;
         //! @bug RandomFloat() can round to 1.0f, giving hand 2, past m_hands: the original does
         //! not check it. Builds without SHADOW_MATCHING keep the last hand instead.
@@ -230,19 +230,19 @@ class BlackDoomModeCtrlUnit_ATK_DISK : public BlackDoomCtrlUnit {
 CHECK_SIZEOF(BlackDoomModeCtrlUnit_ATK_DISK, 0x4C);
 
 /* Drops five meteors from five points around the boss, one at a time, once the motion event at
- * the variables' field_0x284 says so (behaviour from Update; member names inferred). */
+ * the variables' m_motionAttribute says so (behaviour from Update; member names inferred). */
 class BlackDoomModeCtrlUnit_ATK_METEOR : public BlackDoomCtrlUnit {
   public:
     BlackDoomModeCtrlUnit_ATK_METEOR(BlackDoomVarParam *param)
         : BossCtrlUnit(param), BlackDoomCtrlUnit(param) {
-        m_blackDoomParam->field_0x100 = 0;
-        m_blackDoomParam->field_0x104 = 0.0f;
-        m_blackDoomParam->field_0x101 = 0;
+        m_blackDoomParam->m_moveStopped = 0;
+        m_blackDoomParam->m_moveAcceleration = 0.0f;
+        m_blackDoomParam->m_turnStopped = 0;
         stMtnPrepareBlendWithTarget(m_blackDoomParam->field_0x3C, ST_MTN_BLEND_TYPE_TRANS, -1, -1);
         stMtnRequestSingleMotion(m_blackDoomParam->field_0x3C, m_blackDoomParam->field_0x44 + 3);
         stMtnRequestBlendFrame(m_blackDoomParam->field_0x3C, 0, 10.0f);
         UpdatePoints();
-        m_blackDoomParam->field_0x284 = 0;
+        m_blackDoomParam->m_motionAttribute = 0;
         m_remaining = 5;
         //! @bug RandomFloat() can round to 1.0f, giving point 5, past m_points: the original
         //! does not check it. Builds without SHADOW_MATCHING keep the last point instead.
@@ -299,15 +299,15 @@ class BlackDoomModeCtrlUnit_ATK_METEOR : public BlackDoomCtrlUnit {
 };
 CHECK_SIZEOF(BlackDoomModeCtrlUnit_ATK_METEOR, 0x90);
 
-/* Throws one boomerang at the player when the motion event at the variables' field_0x284
+/* Throws one boomerang at the player when the motion event at the variables' m_motionAttribute
  * arrives (behaviour from Update; member names inferred). */
 class BlackDoomModeCtrlUnit_ATK_BOOMERANG : public BlackDoomCtrlUnit {
   public:
     BlackDoomModeCtrlUnit_ATK_BOOMERANG(BlackDoomVarParam *param)
         : BossCtrlUnit(param), BlackDoomCtrlUnit(param) {
-        m_blackDoomParam->field_0x100 = 0;
-        m_blackDoomParam->field_0x104 = 0.0f;
-        m_blackDoomParam->field_0x101 = 0;
+        m_blackDoomParam->m_moveStopped = 0;
+        m_blackDoomParam->m_moveAcceleration = 0.0f;
+        m_blackDoomParam->m_turnStopped = 0;
         stMtnPrepareBlendWithTarget(m_blackDoomParam->field_0x3C, ST_MTN_BLEND_TYPE_TRANS, -1, -1);
         stMtnRequestSingleMotion(m_blackDoomParam->field_0x3C, m_blackDoomParam->field_0x44 + 2);
         stMtnRequestBlendFrame(m_blackDoomParam->field_0x3C, 0, 10.0f);
@@ -316,13 +316,13 @@ class BlackDoomModeCtrlUnit_ATK_BOOMERANG : public BlackDoomCtrlUnit {
         boost::shared_ptr<Effect::System::EffectElement> effect = m_effect.lock();
         if (effect) {
             m_effectPosition = m_blackDoomParam->m_charInfo->m_position;
-            m_effectPosition.y = 5.0f + (100.0f + m_blackDoomParam->field_0xF0.y);
+            m_effectPosition.y = 5.0f + (100.0f + m_blackDoomParam->m_homePosition.y);
             effect->SetTranslationSource(&m_effectPosition);
             effect->SetTimeScaleSource(&g_gameState.frameTime.character.scale);
         }
         AudioManager::Instance()->Play(0x8037, &m_blackDoomParam->m_charInfo->m_position, 0,
                                        SE_OPTION_POSITION);
-        m_blackDoomParam->field_0x284 = 0;
+        m_blackDoomParam->m_motionAttribute = 0;
         switch (g_gameState.currentStage.stageId) {
         case 610:
             UnkManager_80109D64::Instance()->EntryMessage(257, 0, 0, 0);
@@ -350,8 +350,8 @@ class BlackDoomModeCtrlUnit_START : public BlackDoomCtrlUnit {
         : BossCtrlUnit(param), BlackDoomCtrlUnit(param) {
         stMtnRequestSingleMotion(m_blackDoomParam->field_0x3C, m_blackDoomParam->field_0x44 + 8);
         m_blackDoomParam->field_0x18 = 1;
-        m_blackDoomParam->field_0x100 = 1;
-        m_blackDoomParam->field_0x101 = 1;
+        m_blackDoomParam->m_moveStopped = 1;
+        m_blackDoomParam->m_turnStopped = 1;
         m_blackDoomParam->AddCtrlUnit(
             new BossCtrlUnit_PlayCameraMotion(m_blackDoomParam, 16, 0.0f, 0.0f));
         m_blackDoomParam->field_0x1A = 0;
@@ -381,8 +381,8 @@ class BlackDoomModeCtrlUnit_BELOW_HALF : public BlackDoomCtrlUnit {
         stMtnRequestBlendFrame(m_blackDoomParam->field_0x3C, 0, 20.0f);
         stMtnRequestSingleMotion(m_blackDoomParam->field_0x3C, m_blackDoomParam->field_0x44 + 4);
         m_blackDoomParam->field_0x18 = 1;
-        m_blackDoomParam->field_0x100 = 1;
-        m_blackDoomParam->field_0x101 = 1;
+        m_blackDoomParam->m_moveStopped = 1;
+        m_blackDoomParam->m_turnStopped = 1;
         m_blackDoomParam->AddCtrlUnit(
             new BossCtrlUnit_PlayCameraMotion(m_blackDoomParam, 14, 0.0f, 0.0f));
         m_blackDoomParam->field_0x1A = 0;
@@ -407,12 +407,12 @@ CHECK_SIZEOF(BlackDoomModeCtrlUnit_BELOW_HALF, 0x1C);
 class BlackDoomModeCtrlUnit_DEATH : public BlackDoomCtrlUnit {
   public:
     BlackDoomModeCtrlUnit_DEATH(BlackDoomVarParam *param)
-        : BossCtrlUnit(param), BlackDoomCtrlUnit(param), field_0x14(0) {
+        : BossCtrlUnit(param), BlackDoomCtrlUnit(param), m_goalRequested(0) {
         stMtnRequestSingleMotion(m_blackDoomParam->field_0x3C, m_blackDoomParam->field_0x44 + 5);
         m_blackDoomParam->m_charInfo->m_position.y = 0.0f;
         m_blackDoomParam->field_0x18 = 1;
-        m_blackDoomParam->field_0x100 = 1;
-        m_blackDoomParam->field_0x101 = 1;
+        m_blackDoomParam->m_moveStopped = 1;
+        m_blackDoomParam->m_turnStopped = 1;
         m_blackDoomParam->AddCtrlUnit(
             new BossCtrlUnit_PlayCameraMotion(m_blackDoomParam, 15, 0.0f, 0.0f));
         m_blackDoomParam->field_0x1A = 0;
@@ -432,9 +432,11 @@ class BlackDoomModeCtrlUnit_DEATH : public BlackDoomCtrlUnit {
     virtual ~BlackDoomModeCtrlUnit_DEATH();
     virtual bool Update(float arg);
 
-    /* 0x0C */ boost::weak_ptr<Effect::System::EffectElement> field_0xC;
-    /* Update sets it when it calls fn_80175EEC, and does not call it again while it is set. */
-    /* 0x14 */ u8 field_0x14;
+    /* Never assigned in retail; the destructor locks and stops it if set (name inferred). */
+    /* 0x0C */ boost::weak_ptr<Effect::System::EffectElement> m_effect;
+    /* Update sets it when it calls fn_80175EEC, and does not call it again while it is set (name
+     * inferred). */
+    /* 0x14 */ u8 m_goalRequested;
 };
 CHECK_SIZEOF(BlackDoomModeCtrlUnit_DEATH, 0x28);
 
@@ -442,9 +444,9 @@ class BlackDoomModeCtrlUnit_MOVETEST : public BlackDoomCtrlUnit {
   public:
     BlackDoomModeCtrlUnit_MOVETEST(BlackDoomVarParam *param)
         : BossCtrlUnit(param), BlackDoomCtrlUnit(param) {
-        m_blackDoomParam->field_0x100 = 0;
-        m_blackDoomParam->field_0x101 = 0;
-        m_blackDoomParam->field_0x104 = m_blackDoomParam->m_params.field_0x0;
+        m_blackDoomParam->m_moveStopped = 0;
+        m_blackDoomParam->m_turnStopped = 0;
+        m_blackDoomParam->m_moveAcceleration = m_blackDoomParam->m_params.moveAcceleration;
     }
     virtual ~BlackDoomModeCtrlUnit_MOVETEST();
     virtual bool Update(float arg);

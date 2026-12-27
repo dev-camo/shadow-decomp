@@ -36,9 +36,10 @@ class BlackDoomCtrlUnit : public virtual BossCtrlUnit {
 };
 CHECK_SIZEOF(BlackDoomCtrlUnit, 0x1C);
 
-/* A boomerang thrown by an alter ego (behaviour from the bodies; member names inferred). It
- * moves along m_velocity, turning its velocity at the ground, and creates an attacking probe at
- * the player once the player is within m_radius; it ends after m_params.field_0x64. */
+/* A boomerang thrown by Black Doom or an alter ego (behaviour from the bodies; member names
+ * inferred). It moves along m_velocity, turning its velocity at the ground, and creates an
+ * attacking probe at the player once the player is within m_radius; it ends after
+ * m_params.boomerangLifetime. */
 class BlackDoomCtrlUnit_Boomerang : public BlackDoomCtrlUnit, public AttackCallbackContainer {
   public:
     BlackDoomCtrlUnit_Boomerang(BlackDoomVarParam *param, const Vector3 *position,
@@ -54,15 +55,16 @@ class BlackDoomCtrlUnit_Boomerang : public BlackDoomCtrlUnit, public AttackCallb
     /* 0x28 */ Vector3 m_velocity;
     /* 0x34 */ Vector3 m_position;
     /* Update stores the position after each move here, the attack callback the hit position. */
-    /* 0x40 */ Vector3 field_0x40;
+    /* 0x40 */ Vector3 m_lastPosition;
     /* 0x4C */ u8 field_0x4C[0x58 - 0x4C]; /* unknown */
     /* 0x58 */ boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> m_probe;
 };
 CHECK_SIZEOF(BlackDoomCtrlUnit_Boomerang, 0x70);
 
-/* A meteor sent by an alter ego (behaviour from the bodies; member names inferred). It moves
- * along m_velocity with an attacking probe and a lock-on target at its position until it hits the
- * ground, is hit or hits, or leaves a radius of 1500 around the origin. */
+/* A meteor sent by Black Doom or an alter ego (behaviour from the bodies; member names
+ * inferred). It moves along m_velocity with an attacking probe and a lock-on target at its
+ * position until it hits the ground, is hit or hits, or leaves a radius of 1500 around the
+ * origin. */
 class BlackDoomCtrlUnit_Meteor : public BlackDoomCtrlUnit, public AttackCallbackContainer {
   public:
     BlackDoomCtrlUnit_Meteor(BlackDoomVarParam *param, const Vector3 *position,
@@ -83,10 +85,11 @@ class BlackDoomCtrlUnit_Meteor : public BlackDoomCtrlUnit, public AttackCallback
 };
 CHECK_SIZEOF(BlackDoomCtrlUnit_Meteor, 0x58);
 
-/* A disk thrown by an alter ego (behaviour from the bodies; member names inferred). It flies
- * along its velocity, stops falling at 40 below the variables' field_0xF0.y, and creates an
- * attacking probe at the player once the player, in the disk's local space, is within its radius
- * and less than 10 from the plane x = 0 (an absolute local x test). */
+/* A disk thrown by Black Doom or an alter ego (behaviour from the bodies; member names
+ * inferred). It flies along its velocity, stops falling at 40 below the variables'
+ * m_homePosition.y, and creates an attacking probe at the player once the player, in the disk's
+ * local space, is within its radius and less than 10 from the plane x = 0 (an absolute local x
+ * test). */
 class BlackDoomCtrlUnit_Disk : public BlackDoomCtrlUnit, public AttackCallbackContainer {
   public:
     BlackDoomCtrlUnit_Disk(BlackDoomVarParam *param, const Vector3 *position, Vector3 *velocity);
@@ -167,7 +170,7 @@ class BlackDoomCtrlUnit_CheckMotionAttribute : public BlackDoomCtrlUnit,
         return BossCtrlUnit_CheckMotionAttribute::Update(arg);
     }
     /* Plays sound 0x803B at the boss for event 0x5001 with payload 0x3B, and keeps the payload
-     * of event 0x5000 in BlackDoomVarParam::field_0x284. */
+     * of event 0x5000 in BlackDoomVarParam::m_motionAttribute. */
     virtual void OnMotionEvent(u16 id, void *payload);
 };
 CHECK_SIZEOF(BlackDoomCtrlUnit_CheckMotionAttribute, 0x24);
@@ -222,26 +225,27 @@ class BlackDoomCtrlUnit_AlterEgo : public BlackDoomCtrlUnit {
      * BlackDoomModeCtrlUnit_ATK_DISK). */
     void UpdateDiskHands();
     /* Places the motion at the slot's position and angle, advances it at the game speed, updates
-     * m_motionBinding and keeps the payload of event 0x5000 in field_0x24 (behaviour from its
-     * body; name inferred). Update passes its frame time, which this function does not read (the
-     * parameter is kept for the call sites, which load it into f1). */
+     * m_motionBinding and keeps the payload of event 0x5000 in m_motionAttribute (behaviour from
+     * its body; name inferred). Update passes its frame time, which this function does not read
+     * (the parameter is kept for the call sites, which load it into f1). */
     void UpdateMotion(float arg);
-    /* Turns the slot's angle toward field_0x124 of the variables by at most the boss's turn
-     * speed (m_params.field_0x10, in degrees) times arg (behaviour from its body; name
+    /* Turns the slot's angle toward m_targetPosition of the variables by at most the boss's turn
+     * speed (m_params.turnSpeed, in degrees) times arg (behaviour from its body; name
      * inferred). */
     void TurnTowardTarget(float arg);
 
     /* 0x0C */ s32 m_slot;
-    /* The fade of the clump, 0 to m_params.field_0x70: Update raises it while the alter ego
+    /* The fade of the clump, 0 to m_params.alterEgoMaxAlpha: Update raises it while the alter ego
      * appears, lowers it after its attack and stores it as the alpha of m_materialParam (name
      * inferred). */
     /* 0x10 */ float m_fade;
     /* 0x14 */ RpClump *m_clump;
     /* 0x18 */ MaterialParam *m_materialParam;
-    /* 0x1C */ _stMtnPlayWork *field_0x1C; /* the motion stMtnCreatePlayWork returns */
+    /* Motion work returned by stMtnCreatePlayWork (name inferred). */
+    /* 0x1C */ _stMtnPlayWork *m_playWork;
     /* 0x20 */ MotionBinding *m_motionBinding;
-    /* The payload of the last motion event 0x5000 (UpdateMotion). */
-    /* 0x24 */ UnkMotionEventPayload_802A5A20 *field_0x24;
+    /* The payload of the last motion event 0x5000 (UpdateMotion; name inferred). */
+    /* 0x24 */ UnkMotionEventPayload_802A5A20 *m_motionAttribute;
     /* 0x28 */ Vector3 m_points[5];
     /* 0x64 */ boost::weak_ptr<Effect::System::EffectElement> m_effects[5];
     /* The meteor attack's wait until the next meteor (names of 0x8C to 0x98 inferred from the
