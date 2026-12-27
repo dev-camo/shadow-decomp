@@ -79,7 +79,7 @@ GadgetTypeInfo *g_gadgetTypeInfos[] = {
     &g_setSeLoopGadgetTypeInfo,                          /* 0x036 SET_SE_LOOP */
     &g_setSeOneShotGadgetTypeInfo,                       /* 0x037 SET_SE_ONESHOT */
     &lbl_8052AFEC,                                       /* 0x038 GadgetCommonDataEnd */
-    &lbl_8051E968,                                       /* 0x039 WeaponDataStart */
+    &g_weaponDataStartGadgetTypeInfo,                    /* 0x039 WeaponDataStart */
     &g_handGunGadgetTypeInfo,                            /* 0x03A */
     &g_subMachineGunGadgetTypeInfo,                      /* 0x03B */
     &g_autoRifleGadgetTypeInfo,                          /* 0x03C */
@@ -110,7 +110,7 @@ GadgetTypeInfo *g_gadgetTypeInfos[] = {
     &g_blackSwordGadgetTypeInfo,                         /* 0x055 */
     &g_darkHammerGadgetTypeInfo,                         /* 0x056 */
     &g_EggSpearGadgetTypeInfo,                           /* 0x057 */
-    &lbl_8051E98C,                                       /* 0x058 WeaponDataEnd */
+    &g_weaponDataEndGadgetTypeInfo,                      /* 0x058 WeaponDataEnd */
     &lbl_8052B678,                                       /* 0x059 GadgetStageDataStart */
     &lbl_80527A10,                                       /* 0x05A STICK */
     &lbl_80527E0C,                                       /* 0x05B TURNOVER */

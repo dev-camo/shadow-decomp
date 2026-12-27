@@ -14,12 +14,12 @@
  * North American Xbox release, 0x2639A0 and 0x263A40). */
 void PlayGunBatteryShotEffectsAt(const Matrix34 *matrix) {
     AudioManager::Instance()->Play(0x200B, 0, 0);
-    fn_8005E418(matrix, 0x18C, boost::weak_ptr<CharInfo>(g_noCharInfo));
+    Weapon::PlayEffect(matrix, 0x18C, boost::weak_ptr<CharInfo>(g_noCharInfo));
 }
 
 void PlayBKBatteryShotEffectsAt(const Matrix34 *matrix) {
     AudioManager::Instance()->Play(0x201B, 0, 0);
-    fn_8005E418(matrix, 0x192, boost::weak_ptr<CharInfo>(g_noCharInfo));
+    Weapon::PlayEffect(matrix, 0x192, boost::weak_ptr<CharInfo>(g_noCharInfo));
 }
 
 Weapon::Description g_gunBatteryDescription = {

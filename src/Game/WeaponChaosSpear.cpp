@@ -127,7 +127,7 @@ float ChaosSpear::fn_8005C0CC(const Vector3 &arg) {
     matrix.RotateX(rotation.x);
     matrix.RotateZ(rotation.z);
     matrix.Scale(scale, scale, scale);
-    m_launcher->LaunchAtMatrix(&matrix, effect, fn_8005E4B8(charInfo));
+    m_launcher->LaunchAtMatrix(&matrix, effect, GetTimeScaleSource(charInfo));
 
     fn_8005EB94(1);
     m_charge = 0.0f;
@@ -170,7 +170,7 @@ void ChaosSpear::StartEffect() {
     boost::shared_ptr<CharInfo> charInfo(GetOwner().lock());
 
     if (charInfo.get() != 0) {
-        m_effect = m_launcher->LaunchFollowingMatrix(&m_matrix, 9, fn_8005E4B8(charInfo));
+        m_effect = m_launcher->LaunchFollowingMatrix(&m_matrix, 9, GetTimeScaleSource(charInfo));
     }
 }
 

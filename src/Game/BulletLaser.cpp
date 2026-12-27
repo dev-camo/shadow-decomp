@@ -75,9 +75,7 @@ class Laser : public Weapon::Bullet::BulletBase {
     /* Creates the attack object with the two callbacks and the type's damage. The callbacks hold
      * this raw Laser pointer: the shot must stay alive while the attack object can run them. */
     void StartAttack();
-    /* Stops the current effect and requests effect id at the motion's position along its
-     * velocity, keeping the returned weak reference. The effect keeps the time-scale float that
-     * fn_8005E32C takes from m_owner, which must stay alive while the effect is updated. */
+    /* Stops the current effect and plays effect id at the motion's position along its velocity. */
     void StartEffect(int id);
     /* When the effect has not expired, requests its stop and releases it. */
     void StopEffect();
@@ -230,7 +228,7 @@ namespace {
 
 void Laser::PlayHitEffect(const UnkResult_80051B58 &hit) {
     if (s_types[m_type].hitEffectId >= 0) {
-        fn_8005E32C(hit.field_0x0, hit.field_0xC, s_types[m_type].hitEffectId, m_owner);
+        Weapon::PlayEffect(hit.field_0x0, hit.field_0xC, s_types[m_type].hitEffectId, m_owner);
     }
     PlayBulletHitEffect(s_types[m_type].hitKind, hit);
 }
@@ -245,7 +243,7 @@ void Laser::StartAttack() {
 
 void Laser::StartEffect(int id) {
     StopEffect();
-    m_effect = fn_8005E32C(m_motion.position, m_motion.velocity, id, m_owner);
+    m_effect = Weapon::PlayEffect(m_motion.position, m_motion.velocity, id, m_owner);
 }
 
 void Laser::StopEffect() {

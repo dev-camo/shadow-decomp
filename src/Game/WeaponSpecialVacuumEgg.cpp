@@ -263,7 +263,7 @@ void VacuumEgg::OnEndVacuumObject(int count) {
                 owner->ReceiveCommand(new Player::GetItemCommand(ITEM_1UP, 1, true, 4));
             }
             AudioManager::Instance()->Play(0xE02C, &m_muzzlePos, 0, SE_OPTION_POSITION);
-            fn_8005E418(field_0x1C->GetFrameMatrix(1), 0xB6, owner);
+            Weapon::PlayEffect(field_0x1C->GetFrameMatrix(1), 0xB6, owner);
         }
     }
 
@@ -290,7 +290,7 @@ void VacuumEgg::UpdateScale() {
 }
 
 void VacuumEgg::StartEffect() {
-    m_effect = fn_8005E468(field_0x1C->GetFrameMatrix(0), 0x13E, m_owner);
+    m_effect = Weapon::PlayEffectFollowing(field_0x1C->GetFrameMatrix(0), 0x13E, m_owner);
     if (m_hidden && !m_effect.expired()) {
         m_effect.lock()->SetFlags(Effect::System::ELEMENT_HIDDEN);
     }

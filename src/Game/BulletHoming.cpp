@@ -276,7 +276,7 @@ void Homing::Update(float dt) {
 }
 
 void Homing::OnHit(const UnkResult_80051B58 &hit) {
-    fn_8005E32C(hit.field_0x0, hit.field_0xC, 0xED, m_owner);
+    PlayEffect(hit.field_0x0, hit.field_0xC, 0xED, m_owner);
     int soundId = s_homingParams[m_kind].hitSoundId;
     if (soundId >= 0) {
         AudioManager::Instance()->Play(static_cast<u16>(soundId), &hit.field_0x0, 0,
@@ -285,7 +285,7 @@ void Homing::OnHit(const UnkResult_80051B58 &hit) {
 }
 
 void Homing::StartEffect(EffectLauncherIndex launcher, int effectId) {
-    m_effect = fn_8005E374(launcher, &m_motion.position, &m_motion.velocity, effectId, m_owner);
+    m_effect = PlayEffect(launcher, &m_motion.position, &m_motion.velocity, effectId, m_owner);
     /* The original constructs an unused ColorARGB(0xC8, 0xC8, 0xC8). */
     ColorARGB unusedColor(0xC8, 0xC8, 0xC8);
 }

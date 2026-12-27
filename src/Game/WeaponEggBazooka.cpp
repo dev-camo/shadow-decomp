@@ -69,8 +69,8 @@ void EggBazooka::PlayShotEffects() {
     Vector3 position = GetTranslation(matrix);
 
     AudioManager::Instance()->Play(0x2015, &position, 0, SE_OPTION_POSITION, 0, 0);
-    fn_8005E418(field_0x1C->GetFrameMatrix(0), 0xF7, m_owner);
-    fn_8005E418(field_0x1C->GetFrameMatrix(1), 0xFD, m_owner);
+    PlayEffect(field_0x1C->GetFrameMatrix(0), 0xF7, m_owner);
+    PlayEffect(field_0x1C->GetFrameMatrix(1), 0xFD, m_owner);
 }
 
 void EggBazooka::Initialize() {

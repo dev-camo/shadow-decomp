@@ -64,8 +64,8 @@ class Cannon : public BulletBase {
      * fn_80107060; for other kinds spawns a CannonBomb carrying m_attack when hit.field_0x38 is
      * ATTACK_RESULT_DAMAGED or ATTACK_RESULT_DESTROYED (name inferred). */
     void OnHit(const UnkResult_80051B58 &hit);
-    /* Launches the cannon trail effect via fn_8005E32C when the kind has a non-negative effect id
-     * and syncs its transform (name inferred). */
+    /* Plays the trail effect of the bullet's kind, when it has one, and moves it to the bullet
+     * (name inferred). */
     void StartEffect();
     /* Clears ELEMENT_ACTIVE on m_effect and resets it when live (name inferred). */
     void StopEffect();

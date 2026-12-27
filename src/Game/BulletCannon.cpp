@@ -181,7 +181,7 @@ void Cannon::OnHit(const UnkResult_80051B58 &hit) {
 void Cannon::StartEffect() {
     int effectId = s_cannonParams[m_kind].effectId;
     if (effectId >= 0) {
-        m_effect = fn_8005E32C(m_motion.position, m_motion.velocity, effectId, m_owner);
+        m_effect = PlayEffect(m_motion.position, m_motion.velocity, effectId, m_owner);
     }
     UpdateEffect();
 }

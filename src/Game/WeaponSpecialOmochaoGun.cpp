@@ -147,7 +147,7 @@ void OmochaoGun::RefreshEffect() {
     if (!m_effect.expired()) {
         m_effect.lock()->ClearFlags(Effect::System::ELEMENT_ACTIVE);
     }
-    m_effect = fn_8005E468(field_0x1C->GetFrameMatrix(0), 0x1DF, m_owner);
+    m_effect = Weapon::PlayEffectFollowing(field_0x1C->GetFrameMatrix(0), 0x1DF, m_owner);
 }
 
 float OmochaoGun::Fire(const UnkParams_80051D10 &params) {

@@ -126,7 +126,7 @@ void ControlCannon::CreateAimEffect() {
             id = 0x177;
             break;
         }
-        m_aimEffect = fn_8005E3D0(id, boost::weak_ptr<CharInfo>(g_noCharInfo));
+        m_aimEffect = Weapon::CreateEffect(id, boost::weak_ptr<CharInfo>(g_noCharInfo));
         if (!m_aimEffect.expired()) {
             m_aimEffect.lock()->SetFlags(Effect::System::ELEMENT_HIDDEN);
         }

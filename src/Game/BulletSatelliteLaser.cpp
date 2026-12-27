@@ -37,7 +37,7 @@ SatelliteLaser::SatelliteLaser(const UnkParams_80051D10 &params, int kind)
 
     m_position = target->fn_801E73EC(&owner->m_position);
 
-    m_effect = fn_8005E3D0(0x28B, owner);
+    m_effect = Weapon::CreateEffect(0x28B, owner);
     if (!m_effect.expired()) {
         boost::shared_ptr<Effect::System::EffectElement> effect = m_effect.lock();
 

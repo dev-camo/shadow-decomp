@@ -25,13 +25,8 @@ class TankCannon : public WeaponCannonBase {
     virtual ~TankCannon();
     /* Overrides WeaponBase::fn_8005C0DC (which returns false) to return true. */
     virtual bool fn_8005C0DC();
-    /* Triggers model action 1 via fn_80063258, plays sound 0x2017 at frame 0 (requiring a live
-     * sound manager from AudioManager::Instance()), and spawns effect 0x115 at frame 0 through
-     * fn_8005E418. Requires a live field_0x1C model with usable frame-0 storage
-     * (field_0x1C->GetFrameMatrix(0) is dereferenced by GetTranslation). When m_owner is live,
-     * fn_8005E418 makes the scale of its CharInfo::m_frameTime the time-scale source of the effect
-     * and releases the owner lock before returning; that storage must remain valid while the effect
-     * is updated (an expired owner falls back to global storage). */
+    /* Requests the model's motion 1 (fn_80063258) and plays the sound and the effect of a shot at
+     * its frame 0. */
     virtual void PlayShotEffects();
 
     static WeaponBase *Create(const boost::weak_ptr<CharInfo> &owner);
@@ -76,7 +71,7 @@ void TankCannon::PlayShotEffects() {
     Vector3 position = GetTranslation(matrix);
 
     AudioManager::Instance()->Play(0x2017, &position, 0, SE_OPTION_POSITION, 0, 0);
-    fn_8005E418(field_0x1C->GetFrameMatrix(0), 0x115, m_owner);
+    PlayEffect(field_0x1C->GetFrameMatrix(0), 0x115, m_owner);
 }
 
 void TankCannon::Initialize() {

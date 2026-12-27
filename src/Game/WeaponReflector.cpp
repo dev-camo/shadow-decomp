@@ -89,11 +89,7 @@ void Reflector::Update(float dt) {
     field_0x1C->fn_800632A0(dt);
 }
 
-/* Shoot, ShootAt, Fire, and PlayShotEffects require a non-null field_0x1C with usable frame 0
- * storage (field_0x1C->GetFrameMatrix(0)), a live audio manager (AudioManager::Play), and valid
- * borrowed time-scale float storage from fn_8005E418(m_owner) for as long as the created effect
- * updates (a live m_owner requires a readable m_frameTime; an expired m_owner falls back to global
- * storage at g_gameState.frameTime.play.scale). */
+/* Shoot, ShootAt, Fire and PlayShotEffects use the model without a test. */
 float Reflector::Shoot(const Vector3 &arg) {
     UnkParams_80051D10 params = fn_80069424(this, field_0x1C->GetFrameMatrix(0), arg);
     params.field_0x38 = field_0x3C;
@@ -117,7 +113,7 @@ void Reflector::PlayShotEffects() {
     Matrix34 *matrix = field_0x1C->GetFrameMatrix(0);
     Vector3 position = GetTranslation(matrix);
     AudioManager::Instance()->Play(0x202A, &position, 0, SE_OPTION_POSITION, 0, 0);
-    fn_8005E418(field_0x1C->GetFrameMatrix(0), 0x1A2, m_owner);
+    Weapon::PlayEffect(field_0x1C->GetFrameMatrix(0), 0x1A2, m_owner);
 }
 
 void Reflector::Initialize() {

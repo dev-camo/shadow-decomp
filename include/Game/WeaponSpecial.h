@@ -10,9 +10,9 @@
 
 namespace WeaponSpecial {
 
-/* Calls the six Finalize hooks (behaviour from its body); fn_8005E26C calls it. */
+/* Calls the six Finalize hooks (behaviour from its body); FinalizeWeaponDataEnd calls it. */
 void Finalize();
-/* Calls the six Initialize hooks (behaviour from its body); fn_8005E300 calls it. */
+/* Calls the six Initialize hooks (behaviour from its body); InitializeWeaponDataStart calls it. */
 void Initialize();
 
 } // namespace WeaponSpecial

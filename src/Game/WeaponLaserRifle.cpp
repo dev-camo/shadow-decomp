@@ -90,13 +90,9 @@ void LaserRifle::Update(float dt) {
 
 /* Shoot and ShootAt build the shot's parameters, copy field_0x3C into them and pass them to Fire.
  * Fire passes them to fn_80051C34, which calls the bullet factory only when the table entry for the
- * laser rifle and its creation function exist; whatever happens there, Fire then requests the sound
- * and the effect (PlayShotEffects), calls fn_8005EB94(1) and returns -1.0f. All four require a
- * non-null field_0x1C with usable frame 0 storage (field_0x1C->GetFrameMatrix(0)) and a live audio
- * manager (AudioManager::Play). The effect that fn_8005E418 creates borrows its time-scale float
- * from fn_8005E4B8(m_owner): for a live owner, the scale of its CharInfo::m_frameTime; for an
- * expired owner, g_gameState.frameTime.play.scale. Nothing keeps that storage alive, so it must
- * stay valid for as long as the effect is updated. */
+ * laser rifle and its creation function exist; whatever happens there, Fire then plays the sound
+ * and the effect of a shot, calls fn_8005EB94(1) and returns -1.0f. All four use the model without
+ * a test. */
 float LaserRifle::Shoot(const Vector3 &arg) {
     UnkParams_80051D10 params = fn_80069424(this, field_0x1C->GetFrameMatrix(0), arg);
     params.field_0x38 = field_0x3C;
@@ -120,7 +116,7 @@ void LaserRifle::PlayShotEffects() {
     Matrix34 *matrix = field_0x1C->GetFrameMatrix(0);
     Vector3 position = GetTranslation(matrix);
     AudioManager::Instance()->Play(0x2028, &position, 0, SE_OPTION_POSITION, 0, 0);
-    fn_8005E418(field_0x1C->GetFrameMatrix(0), 0x1A0, m_owner);
+    Weapon::PlayEffect(field_0x1C->GetFrameMatrix(0), 0x1A0, m_owner);
 }
 
 void LaserRifle::Initialize() {

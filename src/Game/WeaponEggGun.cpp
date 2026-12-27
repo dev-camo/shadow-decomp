@@ -107,8 +107,8 @@ void EggGun::PlayShotEffects() {
     Vector3 position = GetTranslation(matrix);
 
     AudioManager::Instance()->Play(0x200E, &position, 0, SE_OPTION_POSITION, 0, 0);
-    fn_8005E418(field_0x1C->GetFrameMatrix(0), 0x147, m_owner);
-    fn_8005E418(field_0x1C->GetFrameMatrix(1), 0xD1, m_owner);
+    PlayEffect(field_0x1C->GetFrameMatrix(0), 0x147, m_owner);
+    PlayEffect(field_0x1C->GetFrameMatrix(1), 0xD1, m_owner);
 }
 
 WeaponBase *EggGun::Create(const boost::weak_ptr<CharInfo> &owner) {

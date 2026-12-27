@@ -66,22 +66,15 @@ class RocketLauncher : public WeaponLockonBase {
     static void Finalize8();
     static void Initialize8();
 
-    /* Plays sound 0x201E at matrix's translation (requiring a non-null matrix and a live sound
-     * manager from AudioManager::Instance()) and spawns effect 0x166 at matrix through fn_8005E418.
-     * When owner is live, fn_8005E418 makes the scale of its CharInfo::m_frameTime the time-scale
-     * source of the effect and releases the owner lock before returning; that storage must remain
-     * valid while the effect is updated (an expired owner falls back to global storage). */
+    /* Plays the sound and the effect of a shot at matrix, which must not be null. */
     static void PlayShotEffects(Kind::Id kind, const Matrix34 *matrix,
                                 const boost::weak_ptr<CharInfo> &owner);
     /* Calls PlayShotEffects for Kind::RocketLauncher4 without an owner (same matrix and
      * sound-manager preconditions). */
     static void PlayShotEffectsAt(const Matrix34 *matrix);
 
-    /* Triggers model action 0 via fn_80063258 and spawns effect 0x169 at frame 0 through
-     * fn_8005E418. Requires a live field_0x1C model with usable frame-0 storage. When m_owner is
-     * live, fn_8005E418 makes the scale of its CharInfo::m_frameTime the time-scale source of the
-     * effect and releases the owner lock before returning; that storage must remain valid while the
-     * effect is updated (an expired owner falls back to global storage). */
+    /* Requests the model's motion 0 (fn_80063258) and plays the effect of the backblast at its
+     * frame 0. */
     void PlayBackblastEffects();
 
     static const char *s_name4;
@@ -176,12 +169,12 @@ void RocketLauncher::PlayShotEffects(Kind::Id kind, const Matrix34 *matrix,
     (void)kind;
     Vector3 position = GetTranslation(matrix);
     AudioManager::Instance()->Play(0x201E, &position, 0, SE_OPTION_POSITION);
-    fn_8005E418(matrix, 0x166, owner);
+    PlayEffect(matrix, 0x166, owner);
 }
 
 void RocketLauncher::PlayBackblastEffects() {
     field_0x1C->fn_80063258(0);
-    fn_8005E418(field_0x1C->GetFrameMatrix(0), 0x169, m_owner);
+    PlayEffect(field_0x1C->GetFrameMatrix(0), 0x169, m_owner);
 }
 
 void RocketLauncher::Initialize4() {

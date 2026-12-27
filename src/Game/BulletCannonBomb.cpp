@@ -50,8 +50,8 @@ CannonBomb::CannonBomb(const BulletBase &parent, int kind,
     m_timer = 0.0f;
     AudioManager::Instance()->Play(static_cast<u16>(s_bombParams[m_kind].soundId),
                                    &m_motion.position, 0, SE_OPTION_POSITION);
-    fn_8005E32C(m_motion.position, Vector3(0.0f, 1.0f, 0.0f), s_bombParams[m_kind].effectId,
-                parent.m_owner);
+    PlayEffect(m_motion.position, Vector3(0.0f, 1.0f, 0.0f), s_bombParams[m_kind].effectId,
+               parent.m_owner);
     SetupCollision(parent, prevAttack, s_bombParams[m_kind].attackPower);
 }
 
