@@ -11,32 +11,31 @@
 
 BossCtrlUnit *HeavyDog0510ModeCtrlUnit::CreateUnit(int mode) {
     switch (mode) {
-    /* There is no case for 2, the mode most Update bodies request when they finish: like 0 and
-     * any mode outside 0-12 it creates WAIT through default. */
-    case 0:
+    /* MODE_NONE, MODE_WAIT and any number outside the enumeration give WAIT. */
+    case MODE_NONE:
     default:
         return new HeavyDog0510ModeCtrlUnit_WAIT(m_heavyDog0510Param);
-    case 1:
+    case MODE_EDIT:
         return new HeavyDog0510ModeCtrlUnit_EDIT(m_heavyDog0510Param);
-    case 3:
+    case MODE_CHASE:
         return new HeavyDog0510ModeCtrlUnit_CHASE(m_heavyDog0510Param);
-    case 4:
+    case MODE_ESCAPE:
         return new HeavyDog0510ModeCtrlUnit_ESCAPE(m_heavyDog0510Param);
-    case 5:
+    case MODE_GET_ATK:
         return new HeavyDog0510ModeCtrlUnit_GET_ATK(m_heavyDog0510Param);
-    case 6:
+    case MODE_START:
         return new HeavyDog0510ModeCtrlUnit_START(m_heavyDog0510Param);
-    case 7:
+    case MODE_BELOW_HALF:
         return new HeavyDog0510ModeCtrlUnit_BELOW_HALF(m_heavyDog0510Param);
-    case 8:
+    case MODE_DESTROY:
         return new HeavyDog0510ModeCtrlUnit_DESTROY(m_heavyDog0510Param);
-    case 9:
+    case MODE_ATK_ROCKET:
         return new HeavyDog0510ModeCtrlUnit_ATK_ROCKET(m_heavyDog0510Param);
-    case 10:
+    case MODE_ATK_BARRIER:
         return new HeavyDog0510ModeCtrlUnit_ATK_BARRIER(m_heavyDog0510Param);
-    case 11:
+    case MODE_ATK_MINE:
         return new HeavyDog0510ModeCtrlUnit_ATK_MINE(m_heavyDog0510Param);
-    case 12:
+    case MODE_MOVETEST:
         return new HeavyDog0510ModeCtrlUnit_MOVETEST(m_heavyDog0510Param);
     }
 }

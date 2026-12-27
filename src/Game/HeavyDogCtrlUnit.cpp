@@ -246,9 +246,9 @@ void HeavyDogCtrlUnit_AttackCallbackCanopy::OnDamage(AttackCallbackParam &param)
         }
     }
     if (before / m_heavyDogParam->field_0x8 > 0.5f && after / m_heavyDogParam->field_0x8 <= 0.5f) {
-        m_heavyDogParam->field_0x14 = 7;
+        m_heavyDogParam->field_0x14 = HeavyDogCtrlUnit::MODE_BELOW_HALF;
     } else if (m_heavyDogParam->field_0x24 <= 0.0f) {
-        m_heavyDogParam->field_0x14 = 8;
+        m_heavyDogParam->field_0x14 = HeavyDogCtrlUnit::MODE_DESTROY;
     }
 }
 
@@ -522,7 +522,7 @@ void HeavyDogCtrlUnit_RocketLauncher::OnDamage(AttackCallbackParam &param) {
     }
 
     if (before / m_heavyDogParam->field_0x8 > 0.5f && after / m_heavyDogParam->field_0x8 <= 0.5f) {
-        m_heavyDogParam->field_0x14 = 7;
+        m_heavyDogParam->field_0x14 = HeavyDogCtrlUnit::MODE_BELOW_HALF;
     }
 }
 

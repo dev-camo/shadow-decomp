@@ -28,14 +28,14 @@ HeavyDog0410ModeCtrlUnit_MOVETEST::~HeavyDog0410ModeCtrlUnit_MOVETEST() {}
 bool HeavyDog0410ModeCtrlUnit_MOVETEST::Update(float arg) {
     m_heavyDog0410Param->m_destination = m_heavyDog0410Param->m_targetPosition;
     m_heavyDog0410Param->m_destination.y = 0.0f;
-    m_heavyDog0410Param->field_0x14 = 2; /* mode 2: WAIT */
+    m_heavyDog0410Param->field_0x14 = HeavyDogCtrlUnit::MODE_WAIT;
     return false;
 }
 
 HeavyDog0410ModeCtrlUnit_ATK_MINE::~HeavyDog0410ModeCtrlUnit_ATK_MINE() {}
 
 bool HeavyDog0410ModeCtrlUnit_ATK_MINE::Update(float arg) {
-    m_heavyDog0410Param->field_0x14 = 2; /* mode 2: WAIT */
+    m_heavyDog0410Param->field_0x14 = HeavyDogCtrlUnit::MODE_WAIT;
     return false;
 }
 
@@ -68,7 +68,7 @@ bool HeavyDog0410ModeCtrlUnit_ATK_BARRIER::Update(float arg) {
         m_heavyDog0410Param->m_travelDistance = 0.0f;
         if (m_timer > m_heavyDog0410Param->m_params.barrierDuration) {
             UnkManager_80109D64::Instance()->EntryMessage(227, 0, 0, 0);
-            m_heavyDog0410Param->field_0x14 = 2; /* mode 2: WAIT */
+            m_heavyDog0410Param->field_0x14 = HeavyDogCtrlUnit::MODE_WAIT;
         }
         break;
     }
@@ -78,7 +78,7 @@ bool HeavyDog0410ModeCtrlUnit_ATK_BARRIER::Update(float arg) {
 HeavyDog0410ModeCtrlUnit_ATK_ROCKET::~HeavyDog0410ModeCtrlUnit_ATK_ROCKET() {}
 
 bool HeavyDog0410ModeCtrlUnit_ATK_ROCKET::Update(float arg) {
-    m_heavyDog0410Param->field_0x14 = 2; /* mode 2: WAIT */
+    m_heavyDog0410Param->field_0x14 = HeavyDogCtrlUnit::MODE_WAIT;
     return false;
 }
 
@@ -112,7 +112,7 @@ HeavyDog0410ModeCtrlUnit_BELOW_HALF::~HeavyDog0410ModeCtrlUnit_BELOW_HALF() {
 
 bool HeavyDog0410ModeCtrlUnit_BELOW_HALF::Update(float arg) {
     if (stMtnControlWorkFlag(m_heavyDog0410Param->field_0x3C, 0, 3, ST_MTN_FLAG_CTRL_READ) != 0) {
-        m_heavyDog0410Param->field_0x14 = 2; /* mode 2: WAIT */
+        m_heavyDog0410Param->field_0x14 = HeavyDogCtrlUnit::MODE_WAIT;
     }
     return false;
 }
@@ -125,7 +125,7 @@ HeavyDog0410ModeCtrlUnit_START::~HeavyDog0410ModeCtrlUnit_START() {
 
 bool HeavyDog0410ModeCtrlUnit_START::Update(float arg) {
     if (stMtnControlWorkFlag(m_heavyDog0410Param->field_0x3C, 0, 3, ST_MTN_FLAG_CTRL_READ) != 0) {
-        m_heavyDog0410Param->field_0x14 = 2; /* mode 2: WAIT */
+        m_heavyDog0410Param->field_0x14 = HeavyDogCtrlUnit::MODE_WAIT;
     }
     return false;
 }
@@ -138,7 +138,7 @@ bool HeavyDog0410ModeCtrlUnit_GET_ATK::Update(float arg) {
     if (m_heavyDog0410Param->field_0x18 != 0) {
         m_timer += g_gameState.frameTime.play.time;
         if (m_timer > m_heavyDog0410Param->m_params.hitInvincibleTime) {
-            m_heavyDog0410Param->field_0x14 = 2; /* mode 2: WAIT */
+            m_heavyDog0410Param->field_0x14 = HeavyDogCtrlUnit::MODE_WAIT;
         }
     }
     return false;
@@ -221,7 +221,7 @@ bool HeavyDog0410ModeCtrlUnit_ESCAPE::Update(float arg) {
     }
 
     if (m_heavyDog0410Param->m_energy >= m_heavyDog0410Param->m_maxEnergy) {
-        m_heavyDog0410Param->field_0x14 = 2; /* mode 2: WAIT */
+        m_heavyDog0410Param->field_0x14 = HeavyDogCtrlUnit::MODE_WAIT;
         UnkManager_80109D64::Instance()->EntryMessage(228, 0, 0, 0);
     }
 
@@ -277,7 +277,7 @@ bool HeavyDog0410ModeCtrlUnit_CHASE::Update(float arg) {
 
     if (m_timer > 1.5f && m_heavyDog0410Param->m_targetDistance <
                               m_heavyDog0410Param->m_params.barrierRadius - 30.0f) {
-        m_heavyDog0410Param->field_0x14 = 10; /* mode 10: ATK_BARRIER */
+        m_heavyDog0410Param->field_0x14 = HeavyDogCtrlUnit::MODE_ATK_BARRIER;
     }
     m_heavyDog0410Param->m_launchers[m_heavyDog0410Param->m_selectedLauncher].fireRequested = 1;
     return false;
@@ -296,41 +296,42 @@ HeavyDog0410ModeCtrlUnit_WAIT::~HeavyDog0410ModeCtrlUnit_WAIT() {}
 
 bool HeavyDog0410ModeCtrlUnit_WAIT::Update(float arg) {
     if (m_heavyDog0410Param->m_energy >= m_heavyDog0410Param->m_maxEnergy) {
-        m_heavyDog0410Param->field_0x14 = 3; /* mode 3: CHASE */
+        m_heavyDog0410Param->field_0x14 = HeavyDogCtrlUnit::MODE_CHASE;
     } else {
-        m_heavyDog0410Param->field_0x14 = 4; /* mode 4: ESCAPE */
+        m_heavyDog0410Param->field_0x14 = HeavyDogCtrlUnit::MODE_ESCAPE;
     }
     AudioManager::Instance()->Play(0x7D3F, &m_heavyDog0410Param->m_charInfo->m_position, 0,
                                    SE_OPTION_POSITION);
     return false;
 }
 
-/* Modes 1 and 3 to 12 select a unit; any other value, including 0 and 2, gives WAIT. */
+/* Modes 1 and 3 to 12 select a unit; any other value, including MODE_NONE and MODE_WAIT, gives
+ * WAIT. */
 BossCtrlUnit *HeavyDog0410ModeCtrlUnit::CreateUnit(int mode) {
     switch (mode) {
     default:
         return new HeavyDog0410ModeCtrlUnit_WAIT(m_heavyDog0410Param);
-    case 1:
+    case MODE_EDIT:
         return new HeavyDog0410ModeCtrlUnit_EDIT(m_heavyDog0410Param);
-    case 3:
+    case MODE_CHASE:
         return new HeavyDog0410ModeCtrlUnit_CHASE(m_heavyDog0410Param);
-    case 4:
+    case MODE_ESCAPE:
         return new HeavyDog0410ModeCtrlUnit_ESCAPE(m_heavyDog0410Param);
-    case 5:
+    case MODE_GET_ATK:
         return new HeavyDog0410ModeCtrlUnit_GET_ATK(m_heavyDog0410Param);
-    case 6:
+    case MODE_START:
         return new HeavyDog0410ModeCtrlUnit_START(m_heavyDog0410Param);
-    case 7:
+    case MODE_BELOW_HALF:
         return new HeavyDog0410ModeCtrlUnit_BELOW_HALF(m_heavyDog0410Param);
-    case 8:
+    case MODE_DESTROY:
         return new HeavyDog0410ModeCtrlUnit_DESTROY(m_heavyDog0410Param);
-    case 9:
+    case MODE_ATK_ROCKET:
         return new HeavyDog0410ModeCtrlUnit_ATK_ROCKET(m_heavyDog0410Param);
-    case 10:
+    case MODE_ATK_BARRIER:
         return new HeavyDog0410ModeCtrlUnit_ATK_BARRIER(m_heavyDog0410Param);
-    case 11:
+    case MODE_ATK_MINE:
         return new HeavyDog0410ModeCtrlUnit_ATK_MINE(m_heavyDog0410Param);
-    case 12:
+    case MODE_MOVETEST:
         return new HeavyDog0410ModeCtrlUnit_MOVETEST(m_heavyDog0410Param);
     }
 }
