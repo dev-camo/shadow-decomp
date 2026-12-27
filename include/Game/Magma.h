@@ -74,9 +74,9 @@ class SetMagma : public Gadget {
     /* 0x38 */ boost::shared_ptr<GadgetModelInfo> m_model;
     /* 0x40 */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> m_particleCtrl;
     /* 0x48 */ SetMagmaParams m_params;
-    /* 0x54 */ s32 m_comId;             /* the owner's com id (SetAdapter::GetComId) */
-    /* 0x58 */ s32 m_modelEntry;        /* the value of "model" last passed to CreateModel */
-    /* 0x5C */ s32 m_state;             /* a State */
+    /* 0x54 */ s32 m_comId;      /* the owner's com id (SetAdapter::GetComId) */
+    /* 0x58 */ s32 m_modelEntry; /* the value of "model" last passed to CreateModel */
+    /* 0x5C */ State m_state;
     /* 0x60 */ Vector3 m_startPosition; /* the owner's position */
 };
 /* This layout uses 4 bytes of tail padding from Task's 8-byte alignment. */

@@ -158,7 +158,7 @@ class ContainerSecret : public GadgetPickup::PickupBase {
     /* 0x80 */ boost::shared_ptr<ContainerBehavior> m_behavior;
     /* Only the constructor and the destructor touch it; nothing in this file assigns it. */
     /* 0x88 */ boost::shared_ptr<Target> field_0x88;
-    /* 0x90 */ s32 m_state; /* a State */
+    /* 0x90 */ State m_state;
     /* The gadget's one parameter, "weapon" (name from its parameter table): a weapon kind, which
      * the label callback names with Weapon::GetName when the kind is available. */
     /* 0x94 */ Weapon::Kind::Id m_weapon;
