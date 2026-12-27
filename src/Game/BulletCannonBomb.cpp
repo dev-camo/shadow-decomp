@@ -18,17 +18,17 @@ using SonicteamUSA::System::CharaColli::AttackCallbackParam;
 using SonicteamUSA::System::CharaColli::CharaColliAttack;
 using SonicteamUSA::System::CharaColli::CharaColliManager;
 
-/* Per-kind explosion parameters (placeholder type/field names inferred from usage). */
-struct UnkCannonBombParam_8051DA28 {
-    /* 0x00 */ float attackPower;
+/* The parameters of an explosion (names inferred). */
+struct CannonBombParams {
+    /* 0x00 */ float damage;
     /* 0x04 */ float maxRadius;
     /* 0x08 */ u32 soundId;
     /* 0x0C */ int effectId;
     /* 0x10 */ float duration;
 };
-CHECK_SIZEOF(UnkCannonBombParam_8051DA28, 0x14);
+CHECK_SIZEOF(CannonBombParams, 0x14);
 
-static const UnkCannonBombParam_8051DA28 s_bombParams[9] = {
+static const CannonBombParams s_cannonBombParams[Weapon::Bullet::CannonKind::Count] = {
     {4.0f, MetersToUnits(3.0f), 0x2014, 0x100, 0.5f},
     {8.0f, MetersToUnits(5.0f), 0x2016, 0x106, 0.5f},
     {14.0f, MetersToUnits(10.0f), 0x2018, 0x135, 0.5f},
@@ -43,16 +43,16 @@ static const UnkCannonBombParam_8051DA28 s_bombParams[9] = {
 namespace Weapon {
 namespace Bullet {
 
-CannonBomb::CannonBomb(const BulletBase &parent, int kind,
+CannonBomb::CannonBomb(const BulletBase &parent, CannonKind::Id kind,
                        const boost::weak_ptr<CharaColliAttack> &prevAttack)
     : BulletBase(parent), m_kind(kind) {
-    m_maxRadius = s_bombParams[m_kind].maxRadius;
+    m_maxRadius = s_cannonBombParams[m_kind].maxRadius;
     m_timer = 0.0f;
-    AudioManager::Instance()->Play(static_cast<u16>(s_bombParams[m_kind].soundId),
+    AudioManager::Instance()->Play(static_cast<u16>(s_cannonBombParams[m_kind].soundId),
                                    &m_motion.position, 0, SE_OPTION_POSITION);
-    PlayEffect(m_motion.position, Vector3(0.0f, 1.0f, 0.0f), s_bombParams[m_kind].effectId,
+    PlayEffect(m_motion.position, Vector3(0.0f, 1.0f, 0.0f), s_cannonBombParams[m_kind].effectId,
                parent.m_owner);
-    SetupCollision(parent, prevAttack, s_bombParams[m_kind].attackPower);
+    SetupCollision(parent, prevAttack, s_cannonBombParams[m_kind].damage);
 }
 
 CannonBomb::~CannonBomb() {
@@ -61,7 +61,7 @@ CannonBomb::~CannonBomb() {
 
 void CannonBomb::Update(float dt) {
     m_timer += dt;
-    if (m_timer < s_bombParams[m_kind].duration) {
+    if (m_timer < s_cannonBombParams[m_kind].duration) {
         UpdateCollision();
     } else {
         delete this;
@@ -69,8 +69,7 @@ void CannonBomb::Update(float dt) {
 }
 
 void CannonBomb::SetupCollision(const BulletBase &parent,
-                                const boost::weak_ptr<CharaColliAttack> &prevAttack,
-                                float attackPower) {
+                                const boost::weak_ptr<CharaColliAttack> &prevAttack, float damage) {
     CharaColliManager *manager = CharaColliManagerSingleton::Instance();
     if (m_colli.get() != 0) {
         ClearCollision();
@@ -90,7 +89,7 @@ void CannonBomb::SetupCollision(const BulletBase &parent,
 
     boost::shared_ptr<CharaColliAttack> attack(m_attack.lock());
     if (attack.get() != 0) {
-        attack->SetAttack(ATTACK_LEVEL_5, attackPower, ATTACK_KIND_EXPLOSION,
+        attack->SetAttack(ATTACK_LEVEL_5, damage, ATTACK_KIND_EXPLOSION,
                           AttackCallback(boost::bind(&CannonBomb::OnHitBefore, this, _1)),
                           AttackCallback(boost::bind(&CannonBomb::OnHitAfter, this, _1)));
         if (!prevAttack.expired()) {
@@ -109,7 +108,8 @@ void CannonBomb::ClearCollision() {
 void CannonBomb::UpdateCollision() {
     if (m_colli.get() != 0) {
         m_colli->SetPosition(m_motion.position);
-        m_colli->SetSize(m_maxRadius * m_timer / s_bombParams[m_kind].duration, -2, 0.0f, 0.0f);
+        m_colli->SetSize(m_maxRadius * m_timer / s_cannonBombParams[m_kind].duration, -2, 0.0f,
+                         0.0f);
     }
 }
 
@@ -122,7 +122,7 @@ void CannonBomb::OnHitAfter(AttackCallbackParam &param) {
     }
 }
 
-void CannonBomb::Create(const BulletBase *parent, int kind,
+void CannonBomb::Create(const BulletBase *parent, CannonKind::Id kind,
                         const boost::weak_ptr<CharaColliAttack> &prevAttack) {
     new CannonBomb(*parent, kind, prevAttack);
 }

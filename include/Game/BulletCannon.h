@@ -2,6 +2,7 @@
 #define GAME_BULLETCANNON_H
 
 #include "Game/BulletBase.h"
+#include "Game/BulletCannonBomb.h"
 #include "Game/Bullet.h"
 #include "Game/BulletHit.h"
 #include "boost/shared_ptr.hpp"
@@ -29,17 +30,17 @@ namespace Bullet {
 /* Weapon::Bullet::Cannon (class name from RTTI, with Weapon::Bullet::BulletBase as its only direct
  * base): self-owning ballistic projectile affected by gravity (must be heap-allocated with new).
  * Each update advances its parabolic motion, tests m_attack along the step via fn_8005AFE4, and
- * detonates on impact (spawning a HealingBlast via fn_80107060 for kinds 7 and 8, or a CannonBomb
- * for other kinds) or deletes itself once m_distance reaches s_maxDistance. kind must be in 0..8
- * (indexes s_cannonParams without a bounds check). Member names and non-virtual method names are
- * inferred from the bodies. */
+ * detonates on impact (spawning a HealingBlast via fn_80107060 for HealCannon01 and HealCannon02,
+ * or a CannonBomb for the other kinds) or deletes itself once m_distance reaches s_maxDistance.
+ * kind must be below CannonKind::Count (it indexes s_cannonParams without a bounds check). Member
+ * names and non-virtual method names are inferred from the bodies. */
 class Cannon : public BulletBase {
   public:
-    /* Initializes motion, range and attack callbacks for kind (0..8) and runs an immediate
-     * fn_8005B1F8 hit test. If that test reports a hit, calls OnHit() and deletes this before
-     * returning, so the pointer returned by new can be dangling; the create functions of the bullet
-     * descriptions do not keep it. */
-    Cannon(const BulletParam &params, int kind, float speed);
+    /* Initializes motion, range and attack callbacks for kind and runs an immediate fn_8005B1F8 hit
+     * test. If that test reports a hit, calls OnHit() and deletes this before returning, so the
+     * pointer returned by new can be dangling; the create functions of the bullet descriptions do
+     * not keep it. */
+    Cannon(const BulletParam &params, CannonKind::Id kind, float speed);
     virtual ~Cannon();
     /* Advances parabolic motion by dt, sweeps m_attack via fn_8005AFE4, and deletes this after
      * OnHit() or once m_distance >= s_maxDistance. */
@@ -61,9 +62,9 @@ class Cannon : public BulletBase {
      * ATTACK_RESULT_DAMAGED, ATTACK_RESULT_DESTROYED and ATTACK_RESULT_BLOCKED. */
     void OnHitBefore(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     void OnHitAfter(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
-    /* Handles impact: for kinds 7 and 8 plays sound 0xE02E and spawns a HealingBlast via
-     * fn_80107060; for other kinds spawns a CannonBomb carrying m_attack when hit.m_attackResult is
-     * ATTACK_RESULT_DAMAGED or ATTACK_RESULT_DESTROYED (name inferred). */
+    /* Handles impact: for HealCannon01 and HealCannon02 plays sound 0xE02E and spawns a
+     * HealingBlast via fn_80107060; for other kinds spawns a CannonBomb carrying m_attack when
+     * hit.m_attackResult is ATTACK_RESULT_DAMAGED or ATTACK_RESULT_DESTROYED (name inferred). */
     void OnHit(const BulletHit &hit);
     /* Plays the trail effect of the bullet's kind, when it has one, and moves it to the bullet
      * (name inferred). */
@@ -76,7 +77,7 @@ class Cannon : public BulletBase {
     /* 0x3C */ float m_range;
     /* 0x40 */ boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliAttack> m_attack;
     /* 0x48 */ boost::weak_ptr<Effect::System::EffectElement> m_effect;
-    /* 0x50 */ int m_kind;
+    /* 0x50 */ CannonKind::Id m_kind;
 };
 CHECK_SIZEOF(Weapon::Bullet::Cannon, 0x54);
 

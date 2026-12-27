@@ -32,7 +32,7 @@ namespace Bullet {
  * reaches m_range. Member names and non-virtual method names are inferred from the bodies. */
 class Ring : public BulletBase {
   public:
-    Ring(const BulletParam &params, float attackPower, float range, int effectId);
+    Ring(const BulletParam &params, float damage, float range, int effectId);
     virtual ~Ring();
     virtual void Update(float dt);
 
@@ -51,7 +51,7 @@ class Ring : public BulletBase {
     void UpdateEffect();
     /* Creates the bullet's collision probe and attack object and installs the two callbacks (name
      * inferred). side is unused: the body passes m_cullingGroup to CreateCylinder. */
-    void SetupCollision(Side::Id side, boost::weak_ptr<CharInfo> owner, float attackPower);
+    void SetupCollision(Side::Id side, boost::weak_ptr<CharInfo> owner, float damage);
     /* Moves m_colli to the midpoint of from and to and sets its Z half-length to half the step
      * length (name inferred). */
     void UpdateCollision(const Vector3 &from, const Vector3 &to);
