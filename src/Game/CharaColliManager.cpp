@@ -4,6 +4,7 @@
  * Definitions are in reverse address order (deferred inlining emits functions last-defined
  * first). */
 #include "Game/CharaColliManager.h"
+#include "Game/AllocateMemory.h"
 #include "Game/CharaColliAttack.h"
 #include "Game/CharaColliBody.h"
 #include "Game/CharaColliGeneral.h"
@@ -40,8 +41,17 @@ CharaColliManager::~CharaColliManager() {}
 
 void CharaColliManager::Finalize() {
     delete[] m_groups;
-    /* The original destroys the table in place through its virtual destructor. */
+    //! @bug The original destroys the table in place through its virtual destructor, but the
+    //! manager lives on, and SetGroupCount assigns to the table for the next stage. That works only
+    //! because the destructor clears m_bits. A compiler may leave that store out, since the table
+    //! is gone afterwards, and then the assignment frees the bits a second time. Builds without
+    //! SHADOW_MATCHING free the bits and keep the table.
+#ifdef SHADOW_MATCHING
     m_groupTable.~BitTable();
+#else
+    FreeMemory(m_groupTable.m_bits);
+    m_groupTable.m_bits = 0;
+#endif
     m_groups = 0;
     m_groupCount = 0;
 }

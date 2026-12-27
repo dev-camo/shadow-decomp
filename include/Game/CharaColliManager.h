@@ -39,9 +39,10 @@ class CharaColliManager {
     CharaColliManager();
     ~CharaColliManager();
 
-    /* Deletes the lists, destroys the group table in place and clears the pointer and the count.
-     * The table is not rebuilt, so SetGroupCount must run again before the manager is used
-     * (StageManager::stageFinalize calls this when a stage ends). */
+    /* Deletes the lists and clears their pointer and the count, so SetGroupCount must run again
+     * before the manager is used (StageManager::stageFinalize calls this when a stage ends).
+     * Matching builds destroy the group table in place, as the original does. The others free its
+     * bits and keep the table. */
     void Finalize();
 
     /* Each of the next functions creates a collision object, adds it to the list of its group and
