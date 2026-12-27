@@ -38,7 +38,7 @@ class VacuumPod : public WeaponVacuumBase {
     virtual void Hide();
     virtual void StartVacuum();
     virtual void StopVacuum();
-    virtual void OnEndVacuumObject(int count);
+    virtual void OnEndVacuumObject(int ammo);
     virtual void Shoot(const Vector3 *velocity);
     virtual const Matrix34 *GetMuzzleMatrix();
 
@@ -126,7 +126,7 @@ void VacuumPod::Update(float dt) {
         m_cooldown = Max(m_cooldown - dt, 0.0f);
     }
 
-    if (m_flags.Test(0) && !HasHeldObject() && m_cooldown <= 0.0f) {
+    if (m_flags.Test(FLAG_VACUUMING) && !HasHeldObject() && m_cooldown <= 0.0f) {
         boost::weak_ptr<Target> targetWeak = FindVacuumTarget(s_vacuumRadius);
         if (!targetWeak.expired()) {
             boost::shared_ptr<Target> target = targetWeak.lock();
@@ -153,10 +153,10 @@ void VacuumPod::Update(float dt) {
                 } else {
                     boost::shared_ptr<WeaponVacuumBase> self =
                         boost::static_pointer_cast<WeaponVacuumBase>(m_self.lock());
-                    int flag = m_flags.Test(2) ? 0 : 1;
+                    int ammo = m_flags.Test(FLAG_UNLIMITED_AMMO) ? 0 : 1;
                     charInfo->ReceiveCommand(
                         new VacuumCommand(boost::weak_ptr<Target>(target),
-                                          boost::weak_ptr<WeaponVacuumBase>(self), flag));
+                                          boost::weak_ptr<WeaponVacuumBase>(self), ammo));
                     m_cooldown = 0.0625f;
                 }
             }
@@ -202,8 +202,8 @@ void VacuumPod::StopVacuum() {
     m_soundHandle.Stop();
 }
 
-void VacuumPod::OnEndVacuumObject(int count) {
-    WeaponVacuumBase::OnEndVacuumObject(count);
+void VacuumPod::OnEndVacuumObject(int ammo) {
+    WeaponVacuumBase::OnEndVacuumObject(ammo);
     AudioManager::Instance()->Play(0x2025, &m_muzzlePos, 0, SE_OPTION_POSITION);
 }
 

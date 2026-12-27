@@ -1,12 +1,9 @@
 /* Weapon::DarkHammer (class name from RTTI, with Weapon::WeaponStickBase as its only direct base):
  * a weapon stick that strikes along the line between the positions of its model's frames 0 and 1
- * and can keep a Test::EffLocusMultiVtx task (the trail; name inferred) on that line.
- * StartAttack creates the trail only when there is none and field_0x54 is clear, and starts the
- * base attack in either case. UpdateLine copies the line to m_points, which the trail reads, while
- * fn_8004EAC0 returns true for the trail task, and otherwise forgets the trail without releasing
- * it; EndAttack and the destructor release it. File name inferred from the class. Member names
- * and the names of the static and non-virtual methods are inferred from the code. Definitions are
- * in reverse address order (deferred inlining emits functions last-defined first). */
+ * and keeps a Test::EffLocusMultiVtx task (the trail; name inferred) on that line while it attacks.
+ * File name inferred from the class. Member names and the names of the static and non-virtual
+ * methods are inferred from the code. Definitions are in reverse address order (deferred inlining
+ * emits functions last-defined first). */
 #include <cstdio>
 #include "Game/ColorARGB.h"
 #include "Game/EffLocusMultiVtx.h"
@@ -28,15 +25,15 @@ class DarkHammer : public WeaponStickBase {
   public:
     DarkHammer(const boost::weak_ptr<CharInfo> &owner);
     virtual ~DarkHammer();
-    /* Also places the model and keeps copies of position and rotation. */
+    /* Also places the model and keeps the position and the rotation. */
     virtual void SetTransform(const Vector3 *position, const UnkRotation3 *rotation);
     /* Also advances the model and calls UpdateLine. */
     virtual void Update(float dt);
-    /* Show or hide the model and the trail, when they exist, and clear or set field_0x54. */
+    /* Show or hide the model and the trail, when they exist. */
     virtual void Show();
     virtual void Hide();
-    /* StartAttack also creates the trail when there is none and field_0x54 is clear; EndAttack
-     * releases the trail first. */
+    /* StartAttack also creates the trail, unless the hammer is hidden or has one already; EndAttack
+     * releases it. */
     virtual void StartAttack();
     virtual void EndAttack();
 
@@ -47,9 +44,8 @@ class DarkHammer : public WeaponStickBase {
     static void Finalize();
     static void Initialize();
 
-    /* Sets the stick's line to the positions of the model's frames 0 and 1. When there is a trail,
-     * copies them to m_points while fn_8004EAC0 returns true for the trail task, and otherwise
-     * forgets the trail. */
+    /* Sets the stick's line to the positions of the model's frames 0 and 1, which are the trail's
+     * points too. A trail that has finished is forgotten. */
     void UpdateLine();
 
     /* Calls the trail's DetachPoints, which stops it reading m_points, and forgets it, if there is
@@ -63,10 +59,12 @@ class DarkHammer : public WeaponStickBase {
 
     static const char *s_name;
 
-    /* 0x3C */ Vector3 field_0x3C;      /* the position last passed to SetTransform */
-    /* 0x48 */ UnkRotation3 field_0x48; /* the rotation last passed to SetTransform, or zero */
-    /* 0x54 */ bool field_0x54;         /* set by Hide, cleared by Show */
-    /* 0x58 */ Vector3 m_points[2];     /* the trail's points (its constructor gets them) */
+    /* As in BlackSword, where SetTransform placed the hammer last. Nothing reads them: the points
+     * of this trail are the ends of the stick's line. */
+    /* 0x3C */ Vector3 m_trailPosition;
+    /* 0x48 */ UnkRotation3 m_trailRotation;
+    /* 0x54 */ bool m_hidden;
+    /* 0x58 */ Vector3 m_points[2]; /* the trail's points (its constructor gets them) */
     /* 0x70 */ Test::EffLocusMultiVtx *m_trail;
 };
 CHECK_SIZEOF(Weapon::DarkHammer, 0x74);
@@ -96,7 +94,7 @@ static const WeaponModelDesc s_itemModel = {s_itemParts, 2, s_itemNodeIds, 2};
 
 DarkHammer::DarkHammer(const boost::weak_ptr<CharInfo> &owner)
     : WeaponStickBase(owner, Kind::DarkHammer, 6.0f) {
-    field_0x54 = false;
+    m_hidden = false;
     m_model = new WeaponModel(owner, &s_weaponModel);
     m_trail = 0;
 }
@@ -109,8 +107,8 @@ DarkHammer::~DarkHammer() {
 void DarkHammer::SetTransform(const Vector3 *position, const UnkRotation3 *rotation) {
     WeaponStickBase::SetTransform(position, rotation);
     m_model->SetTransform(position, rotation);
-    field_0x3C = *position;
-    field_0x48 = *rotation;
+    m_trailPosition = *position;
+    m_trailRotation = *rotation;
 }
 
 void DarkHammer::Update(float dt) {
@@ -126,7 +124,7 @@ void DarkHammer::Show() {
     if (m_trail != 0) {
         m_trail->Show();
     }
-    field_0x54 = false;
+    m_hidden = false;
 }
 
 void DarkHammer::Hide() {
@@ -136,11 +134,11 @@ void DarkHammer::Hide() {
     if (m_trail != 0) {
         m_trail->Hide();
     }
-    field_0x54 = true;
+    m_hidden = true;
 }
 
 void DarkHammer::StartAttack() {
-    if (m_trail == 0 && !field_0x54) {
+    if (m_trail == 0 && !m_hidden) {
         ColorARGB color(0x80, 0x20, 0);
         m_trail = new Test::EffLocusMultiVtx(10, 2, m_points, 0, color);
         UpdateLine();

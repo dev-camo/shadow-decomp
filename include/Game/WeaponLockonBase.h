@@ -13,48 +13,45 @@ namespace Weapon {
 class LockonBaseImpl;
 class LockonTarget;
 
-/* Weapon::WeaponLockonBase (class name from RTTI, with Weapon::WeaponBase as its direct base).
- * Constructor (USA (GUPE8P) 0x8005FBEC) allocates the 0x58-byte lock-on helper owned by m_impl;
- * destructor (USA (GUPE8P) 0x8005FB14) releases it through boost::scoped_ptr. Method names are
- * inferred from LockonBaseImpl and call sites. */
+/* Weapon::WeaponLockonBase (class name from RTTI, with Weapon::WeaponBase as its direct base): the
+ * base class of the weapons that lock on to several targets and then shoot at them one after the
+ * other. The functions that are not virtual pass on to a LockonBaseImpl
+ * (Game/WeaponLockonBase.cpp), which does the work. The names are inferred. */
 class WeaponLockonBase : public WeaponBase {
   public:
     WeaponLockonBase(const boost::weak_ptr<CharInfo> &owner, int maxTargets, Kind::Id kind);
     virtual ~WeaponLockonBase();
+    /* Called for every new target. */
     virtual void OnLockon() = 0;
-    virtual float OnFire(const boost::shared_ptr<LockonTarget> &target, int frameIndex) = 0;
+    /* Shoots at target, which has the index shotIndex among the targets, and returns the seconds
+     * until the next shot. target is empty when the weapon fires without having found one. */
+    virtual float OnFire(const boost::shared_ptr<LockonTarget> &target, int shotIndex) = 0;
 
+    /* The colour of the line that shows the search ray (DrawDebugLine). Alpha 0 hides it. */
     void SetDebugColor(const ColorARGB &color);
+    /* The targets are searched from the position of matrix along its z axis, as far as range. */
     void SetSearchRay(Matrix34 *matrix, float range);
+    /* Counts count more fired shots and goes on to the next target. */
     void AddFiredCount(int count);
-    /* Tests bit 1 of the lock-on helper's flag word at 0x4 (USA (GUPE8P) 0x8005F8C8; requires
-     * m_impl to be non-null). */
+    /* True while the weapon searches for targets: when that is enabled and it is not firing. */
     bool IsLockingOn();
-    /* Returns the s32 at 0x48 of the lock-on helper (USA (GUPE8P) 0x8005F9A0; requires m_impl to
-     * be non-null). */
+    /* The number of shots fired since the last UpdateLockon. */
     int GetFiredCount();
     int GetTargetCount();
-    /* Returns the s32 at 0x44 of the lock-on helper (USA (GUPE8P) 0x8005F9EC; requires m_impl to
-     * be non-null). */
     int GetMaxTargets();
-    /* Clears bit 0 of the lock-on helper's flag word and empties its target list (USA (GUPE8P)
-     * 0x8005FA14; requires m_impl to be non-null). */
+    /* Stops the search and forgets the targets. */
     void ResetLockon();
-    /* Resets bit 0 of the lock-on helper's flag word at 0x4 (USA (GUPE8P) 0x8005FA38; requires
-     * m_impl to be non-null). */
+    /* Stop and start the search for targets. */
     void DisableLockon();
-    /* Sets bit 0 of the lock-on helper's flag word at 0x4 (USA (GUPE8P) 0x8005FA68; requires
-     * m_impl to be non-null). */
     void EnableLockon();
-    /* Sets bit 2 of the lock-on helper's flag word at 0x4 and returns 0.25f (USA (GUPE8P)
-     * 0x8005FA98; requires m_impl to be non-null). */
+    /* Lets TickLockon shoot at the targets. Returns the seconds until the weapon may lock on again,
+     * 0.25. */
     float StartFire();
-    /* Advances lock-on and shot cooldowns, searches for targets while enabled, fires queued
-     * shots, and refreshes reticle reference positions (USA (GUPE8P) 0x8005FACC; requires m_impl
-     * to be non-null). */
+    /* Searches for a target while that is enabled, shoots at the targets after StartFire, and moves
+     * their marks. */
     void TickLockon(float dt);
-    /* Non-virtual per-frame lock-on target list maintenance (USA (GUPE8P) 0x8005FAF0; does not
-     * override WeaponBase::Update, which stays in slot 2 of WeaponLockonBase's vtable). */
+    /* Starts a new count of the fired shots and forgets the targets that no longer exist. The
+     * weapons call it at the start of their Update. */
     void UpdateLockon(float dt);
 
     /* 0x38 */ boost::scoped_ptr<LockonBaseImpl> m_impl;

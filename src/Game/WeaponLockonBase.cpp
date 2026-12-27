@@ -64,6 +64,13 @@ CHECK_SIZEOF(Weapon::LockonSearchArgs, 0x10);
 /* Private implementation owned by WeaponLockonBase::m_impl (name inferred; no RTTI). */
 class LockonBaseImpl {
   public:
+    /* The bit numbers of m_flags. */
+    enum Flag {
+        FLAG_ENABLED = 0,    /* the weapon may search for targets */
+        FLAG_LOCKING_ON = 1, /* it searches: FLAG_ENABLED without FLAG_FIRING */
+        FLAG_FIRING = 2      /* it shoots at the targets */
+    };
+
     LockonBaseImpl(int maxTargets);
     ~LockonBaseImpl();
 
@@ -87,13 +94,13 @@ class LockonBaseImpl {
         return m_maxTargets;
     }
     void Disable() {
-        m_flags.Reset(0);
+        m_flags.Reset(FLAG_ENABLED);
     }
     void Enable() {
-        m_flags.Set(0);
+        m_flags.Set(FLAG_ENABLED);
     }
     float StartFire() {
-        m_flags.Set(2);
+        m_flags.Set(FLAG_FIRING);
         return 0.25f;
     }
 
@@ -114,7 +121,7 @@ CHECK_SIZEOF(Weapon::LockonBaseImpl, 0x58);
 
 /* --- Weapon::LockonTarget --- */
 
-LockonTarget::LockonTarget() : field_0x0(), field_0x8(0) {}
+LockonTarget::LockonTarget() : m_target(), m_mark(0) {}
 
 LockonTarget::~LockonTarget() {
     ResetTarget();
@@ -122,46 +129,46 @@ LockonTarget::~LockonTarget() {
 }
 
 bool LockonTarget::IsValid() {
-    return fn_801E7094(field_0x0);
+    return fn_801E7094(m_target);
 }
 
 void LockonTarget::UpdateMarkReference(const Vector3 &referencePos) {
-    if (field_0x8 != 0) {
-        if (!fn_8004EAC0(field_0x8)) {
-            field_0x8 = 0;
+    if (m_mark != 0) {
+        if (!fn_8004EAC0(m_mark)) {
+            m_mark = 0;
         } else {
-            field_0x8->SetReferencePosition(referencePos);
+            m_mark->SetReferencePosition(referencePos);
         }
     }
 }
 
-void LockonTarget::SetTarget(const boost::weak_ptr<Target> &object) {
-    field_0x0 = object;
+void LockonTarget::SetTarget(const boost::weak_ptr<Target> &target) {
+    m_target = target;
 }
 
 const boost::weak_ptr<Target> &LockonTarget::GetTarget() const {
-    return field_0x0;
+    return m_target;
 }
 
 void LockonTarget::ResetTarget() {
-    field_0x0.reset();
+    m_target.reset();
 }
 
 void LockonTarget::CreateMark() {
-    new LockonMark(&field_0x8, field_0x0);
+    new LockonMark(&m_mark, m_target);
 }
 
 void LockonTarget::DestroyMark() {
-    if (field_0x8 != 0) {
-        field_0x8->DetachOwner();
-        field_0x8->Finish();
-        field_0x8 = 0;
+    if (m_mark != 0) {
+        m_mark->DetachOwner();
+        m_mark->Finish();
+        m_mark = 0;
     }
 }
 
 void LockonTarget::AnnounceAttack(const boost::weak_ptr<CharInfo> &attacker) {
-    if (!field_0x0.expired()) {
-        boost::shared_ptr<CharInfo> info = field_0x0.lock()->m_info.lock();
+    if (!m_target.expired()) {
+        boost::shared_ptr<CharInfo> info = m_target.lock()->m_info.lock();
         if (info.get() != 0) {
             info->ReceiveCommand(new AnnounceAttackCommand(attacker, 3, 4));
         }
@@ -196,14 +203,14 @@ void LockonTargetList::Add(const boost::weak_ptr<Target> &target) {
 void LockonTargetList::ExcludeFrom(boost::shared_ptr<TargetSearchList> list) {
     for (std::vector<boost::shared_ptr<LockonTarget> >::iterator it = m_targets.begin();
          it != m_targets.end(); ++it) {
-        list->ExcludeTarget((*it)->field_0x0);
+        list->ExcludeTarget((*it)->m_target);
     }
 }
 
 void LockonTargetList::PruneExpired() {
     std::vector<boost::shared_ptr<LockonTarget> >::iterator it = m_targets.begin();
     while (it != m_targets.end()) {
-        boost::shared_ptr<Target> target = (*it)->field_0x0.lock();
+        boost::shared_ptr<Target> target = (*it)->m_target.lock();
         if (target.get() == 0 || !target->TestFlags(1)) {
             it = m_targets.erase(it);
         } else {
@@ -277,13 +284,13 @@ void LockonBaseImpl::TickLockon(float dt) {
         m_lockonCooldown -= dt;
     }
 
-    if (m_flags.Test(0) && !m_flags.Test(2)) {
-        m_flags.Set(1);
+    if (m_flags.Test(FLAG_ENABLED) && !m_flags.Test(FLAG_FIRING)) {
+        m_flags.Set(FLAG_LOCKING_ON);
     } else {
-        m_flags.Reset(1);
+        m_flags.Reset(FLAG_LOCKING_ON);
     }
 
-    if (m_flags.Test(1)) {
+    if (m_flags.Test(FLAG_LOCKING_ON)) {
         if (m_debugColor.alpha != 0) {
             DrawDebugLine(m_ray, m_debugColor);
         }
@@ -307,15 +314,15 @@ void LockonBaseImpl::TickLockon(float dt) {
     }
 
     if (GetTargetCount() <= 0) {
-        if (m_flags.Test(2) && m_shotIndex == 0 && m_shotCooldown <= 0.0f) {
+        if (m_flags.Test(FLAG_FIRING) && m_shotIndex == 0 && m_shotCooldown <= 0.0f) {
             m_shotCooldown = m_owner->OnFire(boost::shared_ptr<LockonTarget>(), m_shotIndex);
         } else {
-            m_flags.Reset(2);
+            m_flags.Reset(FLAG_FIRING);
             m_shotIndex = 0;
             m_shotCooldown = 0.0f;
             m_lockonCooldown = 0.0f;
         }
-    } else if (m_flags.Test(2)) {
+    } else if (m_flags.Test(FLAG_FIRING)) {
         while (m_shotCooldown <= 0.0f && m_shotIndex < GetTargetCount()) {
             boost::shared_ptr<LockonTarget> target = m_targets.Get(m_shotIndex);
             m_shotCooldown = m_owner->OnFire(target, m_shotIndex);
@@ -323,7 +330,7 @@ void LockonBaseImpl::TickLockon(float dt) {
     }
 
     if (m_shotIndex >= GetTargetCount()) {
-        m_flags.Reset(2);
+        m_flags.Reset(FLAG_FIRING);
         m_targets.Clear();
     }
 
@@ -333,7 +340,7 @@ void LockonBaseImpl::TickLockon(float dt) {
 }
 
 void LockonBaseImpl::Reset() {
-    m_flags.Reset(0);
+    m_flags.Reset(FLAG_ENABLED);
     m_targets.Clear();
 }
 
@@ -424,7 +431,7 @@ void UnkDeadStripped_8005F8F4(WeaponLockonBase *weapon,
 }
 
 bool WeaponLockonBase::IsLockingOn() {
-    return m_impl->m_flags.Test(1);
+    return m_impl->m_flags.Test(LockonBaseImpl::FLAG_LOCKING_ON);
 }
 
 void WeaponLockonBase::AddFiredCount(int count) {

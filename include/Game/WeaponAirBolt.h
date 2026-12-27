@@ -12,47 +12,35 @@ namespace Weapon {
 namespace AirBolt {
 
 /* Weapon::AirBolt::AirBolt (class and namespace names from RTTI, with Weapon::WeaponLockonBase as
- * its direct base): the lock-on weapon of the vehicle AirBolt, for up to 6 targets (0x78 bytes).
- * Borrows a 7-entry array of Matrix34 muzzle/lock-on matrices at 0x3C (entry 6 is used for lock-on
- * tracking and effect placement; entries 0..frameIndex are used when firing). */
+ * its direct base): the lock-on weapon of the vehicle AirBolt, for up to 6 targets. It has no model
+ * of its own. The vehicle gives it 7 matrices and keeps them up to date: one for each of the 6
+ * shots and the last one for the search and the effect. The names of its functions and members are
+ * inferred. */
 class AirBolt : public WeaponLockonBase {
   public:
-    /* Constructs the weapon with max 6 targets and borrowed muzzle matrix array matrices (must
-     * remain valid for the lifetime of this weapon and have at least 7 entries). Calls
-     * SetDebugColor with the unit's lock-on color. */
+    /* matrices must have 7 entries and exist as long as the weapon. */
     AirBolt(const boost::weak_ptr<CharInfo> &owner, Matrix34 *matrices);
-    /* Clears flag bit 0 on m_lockonEffect if still alive (without clearing the effect's borrowed
-     * m_matrixSource pointer; this object's m_effectMatrix storage must remain valid while any
-     * spawned effect can still read it). */
+    /* Ends the effect of the lock-on at once. */
     virtual ~AirBolt();
-    /* Updates the base lock-on weapon, tracks lock-on from m_muzzleMatrices[6] within the bullet's
-     * range, and spawns/stops effect 0x21B at m_effectMatrix. When lock-on ends, sets flag 0x10
-     * directly and resets m_lockonEffect without clearing the effect's borrowed m_matrixSource
-     * pointer (unlike RequestStop); m_effectMatrix storage must therefore remain valid while any
-     * such effect can still read it, including after Update drops its weak_ptr. Requires
-     * m_muzzleMatrices to be non-null with at least 7 entries. */
+    /* The targets are searched from the last matrix, within the range of the bullet. While the
+     * weapon locks on, the effect 0x21B follows m_effectMatrix, which is that matrix turned by 180
+     * degrees. Afterwards the effect is asked to stop, but it keeps the pointer to m_effectMatrix,
+     * unlike after RequestStop, so the weapon must exist until it has ended. */
     virtual void Update(float dt);
-    /* Plays lock-on sound 0x2020 (requires a live sound manager from
-     * AudioManager::Instance()). */
     virtual void OnLockon();
-    /* Shoots a bullet at target from m_muzzleMatrices[frameIndex], plays shot sound 0x201E at that
-     * matrix's translation via PlayShotSound, calls AddFiredCount(1), and returns 0.25f. Requires
-     * m_muzzleMatrices to be non-null with frameIndex in bounds, and a live sound manager from
-     * AudioManager::Instance(). */
-    virtual float OnFire(const boost::shared_ptr<LockonTarget> &target, int frameIndex);
+    /* Shoots from the matrix shotIndex. Returns 0.25. */
+    virtual float OnFire(const boost::shared_ptr<LockonTarget> &target, int shotIndex);
 
-    /* Plays shot sound 0x201E at matrix's translation (name inferred; requires non-null matrix and
-     * a live sound manager from AudioManager::Instance()). */
+    /* Plays the sound of a shot at the position of matrix. */
     void PlayShotSound(Matrix34 *matrix);
 
-    /* Allocates a new AirBolt and returns it wrapped in a shared_ptr<WeaponLockonBase> (name
-     * inferred). */
+    /* The vehicle makes its weapon with this. */
     static boost::shared_ptr<WeaponLockonBase> Create(const boost::weak_ptr<CharInfo> &owner,
                                                       Matrix34 *matrices);
 
-    /* 0x3C */ Matrix34 *m_muzzleMatrices; /* borrowed, name inferred */
-    /* 0x40 */ Matrix34 m_effectMatrix;    /* name inferred */
-    /* 0x70 */ boost::weak_ptr<Effect::System::EffectElement> m_lockonEffect; /* name inferred */
+    /* 0x3C */ Matrix34 *m_muzzleMatrices; /* the 7 matrices */
+    /* 0x40 */ Matrix34 m_effectMatrix;
+    /* 0x70 */ boost::weak_ptr<Effect::System::EffectElement> m_lockonEffect;
 };
 CHECK_SIZEOF(Weapon::AirBolt::AirBolt, 0x78);
 

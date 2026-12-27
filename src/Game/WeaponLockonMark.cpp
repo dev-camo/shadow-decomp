@@ -23,18 +23,18 @@ using SonicteamUSA::System::Camera::Transform3DTo2D;
 
 namespace Weapon {
 
-/* Implementation of Weapon::LockonMark (name from the draw callback binder RTTI). Contracts
- * (unchecked in the original):
- * - LockonMarkImpl constructor requires ResourceManager::Instance(),
- *   RenderLevelManager::Instance(), and the layer returned by
- *   CreateRender(RenderLevelManager::Instance()->GetLevel(RenderLevel_Sprite3D)) to be non-null; it
- *   leaves m_position and m_scale uninitialized until the first UpdateFadeIn() call.
- * - OnDraw requires m_texture0, m_texture1, UnkSingleton_8000DCC0::Instance(), and
- *   GetScreenRectangle(...) to be non-null.
- * - AnnounceStart, AnnounceEnd, and GetTargetPosition assume a non-expired Target weak_ptr locks to
- *   a non-null Target. */
+/* Implementation of Weapon::LockonMark (name from the RTTI of the draw callback's binder). The
+ * constructor leaves m_position and m_scale unset; the first UpdateFadeIn sets them. OnDraw uses
+ * both textures without a test, so the resource 0x56 of the weapons must be loaded. */
 class LockonMarkImpl {
   public:
+    /* The values of m_state. */
+    enum State {
+        STATE_FADE_IN,
+        STATE_HOLD,
+        STATE_FADE_OUT /* the target is gone */
+    };
+
     LockonMarkImpl(const boost::weak_ptr<Target> &target);
     ~LockonMarkImpl();
 
@@ -63,7 +63,7 @@ CHECK_SIZEOF(Weapon::LockonMarkImpl, 0x3C);
 LockonMarkImpl::LockonMarkImpl(const boost::weak_ptr<Target> &target)
     : m_target(target), m_texture0(NULL), m_texture1(NULL) {
     m_alpha = 0.0f;
-    m_state = 0;
+    m_state = STATE_FADE_IN;
     m_referencePos = g_zeroVector;
     RwTexDictionary *dict =
         static_cast<RwTexDictionary *>(ResourceManager::Instance()->GetData(RESOURCE_WEAPON, 0x56));
@@ -83,13 +83,13 @@ LockonMarkImpl::~LockonMarkImpl() {
 bool LockonMarkImpl::Update(float dt) {
     bool active = true;
     switch (m_state) {
-    case 0:
+    case STATE_FADE_IN:
         active = UpdateFadeIn(dt);
         break;
-    case 1:
+    case STATE_HOLD:
         active = UpdateHold();
         break;
-    case 2:
+    case STATE_FADE_OUT:
         active = UpdateFadeOut(dt);
         break;
     }
@@ -123,7 +123,7 @@ bool LockonMarkImpl::UpdateFadeIn(float dt) {
     if (m_alpha >= 1.0f) {
         m_alpha = 1.0f;
         m_scale = 0.75f;
-        m_state = 1;
+        m_state = STATE_HOLD;
     }
     m_position = GetTargetPosition(m_target);
     return true;
@@ -131,7 +131,7 @@ bool LockonMarkImpl::UpdateFadeIn(float dt) {
 
 bool LockonMarkImpl::UpdateHold() {
     if (m_target.expired()) {
-        m_state = 2;
+        m_state = STATE_FADE_OUT;
         return true;
     }
     m_position = GetTargetPosition(m_target);
@@ -189,10 +189,6 @@ void LockonMarkImpl::BuildQuad(RwIm2DVertex *vertices, const Vector3 &pos, float
     vertices[3].u = 1.0f;
     vertices[3].v = 1.0f;
 }
-
-} // namespace Weapon
-
-namespace Weapon {
 
 void LockonMarkImpl::OnDraw(RednerDrawArgs &) {
     float nearZ = RwIm2DGetNearScreenZ();

@@ -73,10 +73,10 @@ class VacuumEgg : public Weapon::WeaponVacuumBase {
     }
     virtual void StartVacuum();
     virtual void StopVacuum();
-    virtual void OnEndVacuumObject(int count);
+    virtual void OnEndVacuumObject(int ammo);
     virtual void Shoot(const Vector3 *velocity);
     virtual const Matrix34 *GetMuzzleMatrix();
-    virtual void SyncAmmo(int count);
+    virtual void SyncAmmo(int ammo);
 
     void UpdateScale();
     void StartEffect();
@@ -157,7 +157,7 @@ void VacuumEgg::Update(float dt) {
         m_cooldown = Max(m_cooldown - dt, 0.0f);
     }
 
-    if (m_flags.Test(0) && !HasHeldObject() && m_cooldown <= 0.0f) {
+    if (m_flags.Test(FLAG_VACUUMING) && !HasHeldObject() && m_cooldown <= 0.0f) {
         boost::weak_ptr<Target> targetWeak = FindVacuumTarget(s_vacuumRadius);
 
         if (m_cooldown > 0.0f) {
@@ -189,10 +189,10 @@ void VacuumEgg::Update(float dt) {
                 } else {
                     boost::shared_ptr<Weapon::WeaponVacuumBase> self =
                         boost::static_pointer_cast<Weapon::WeaponVacuumBase>(m_self.lock());
-                    int flag = m_flags.Test(2) ? 0 : 1;
+                    int ammo = m_flags.Test(FLAG_UNLIMITED_AMMO) ? 0 : 1;
                     charInfo->ReceiveCommand(
                         new VacuumCommand(boost::weak_ptr<Target>(target),
-                                          boost::weak_ptr<Weapon::WeaponVacuumBase>(self), flag));
+                                          boost::weak_ptr<Weapon::WeaponVacuumBase>(self), ammo));
                     m_cooldown = 0.0625f;
                 }
             }
@@ -236,15 +236,15 @@ void VacuumEgg::StopVacuum() {
     m_soundHandle.Stop();
 }
 
-void VacuumEgg::OnEndVacuumObject(int count) {
-    Weapon::WeaponVacuumBase::OnEndVacuumObject(count);
+void VacuumEgg::OnEndVacuumObject(int ammo) {
+    Weapon::WeaponVacuumBase::OnEndVacuumObject(ammo);
     AudioManager::Instance()->Play(0xE02B, &m_muzzlePos, 0, SE_OPTION_POSITION);
 
     int capacity;
     int itemCount;
     GetCapacity(GetKind(), &capacity, &itemCount);
 
-    m_count += count;
+    m_count += ammo;
     if (m_count >= capacity) {
         m_count -= capacity;
         boost::shared_ptr<CharInfo> owner = GetOwner().lock();
@@ -268,8 +268,8 @@ const Matrix34 *VacuumEgg::GetMuzzleMatrix() {
     return m_model->GetFrameMatrix(0);
 }
 
-void VacuumEgg::SyncAmmo(int count) {
-    m_count = CalcFillStep(m_kind, count);
+void VacuumEgg::SyncAmmo(int ammo) {
+    m_count = CalcFillStep(m_kind, ammo);
     UpdateScale();
 }
 

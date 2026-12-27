@@ -26,8 +26,8 @@ WeaponVacuumBase::WeaponVacuumBase(const boost::weak_ptr<CharInfo> &owner, Kind:
     m_vacuumingObjectCount = 0;
     m_usedAmmo = 0;
     m_pendingUsedAmmo = 0;
-    field_0x50 = 0;
-    field_0x54 = 0;
+    m_vacuumedAmmo = 0;
+    m_pendingVacuumedAmmo = 0;
 }
 
 void WeaponVacuumBase::SetTransform(const Vector3 *position, const UnkRotation3 *rotation) {
@@ -39,8 +39,8 @@ void WeaponVacuumBase::Update(float dt) {
     m_model->Update(dt);
     m_usedAmmo = m_pendingUsedAmmo;
     m_pendingUsedAmmo = 0;
-    field_0x50 = field_0x54;
-    field_0x54 = 0;
+    m_vacuumedAmmo = m_pendingVacuumedAmmo;
+    m_pendingVacuumedAmmo = 0;
 }
 
 void WeaponVacuumBase::AddVacuumingObjectCount(int delta) {
@@ -70,32 +70,32 @@ int WeaponVacuumBase::GetUsedAmmo() {
 
 void WeaponVacuumBase::SetUnlimitedAmmo(bool set) {
     if (set) {
-        m_flags.Set(2);
+        m_flags.Set(FLAG_UNLIMITED_AMMO);
     } else {
-        m_flags.Reset(2);
+        m_flags.Reset(FLAG_UNLIMITED_AMMO);
     }
 }
 
 void WeaponVacuumBase::StartVacuum() {
-    m_flags.Set(0);
+    m_flags.Set(FLAG_VACUUMING);
 
     boost::shared_ptr<CharInfo> owner = GetOwner().lock();
     if (owner && owner->GetCategory() != CharInfo::CATEGORY_PLAYER) {
-        m_flags.Set(1);
+        m_flags.Set(FLAG_SEARCH_PLAYERS);
     }
 }
 
 void WeaponVacuumBase::StopVacuum() {
-    m_flags.Reset(0);
-    m_flags.Reset(1);
+    m_flags.Reset(FLAG_VACUUMING);
+    m_flags.Reset(FLAG_SEARCH_PLAYERS);
 }
 
-void WeaponVacuumBase::OnStartVacuumObject(int count) {
-    m_pendingUsedAmmo += count;
+void WeaponVacuumBase::OnStartVacuumObject(int ammo) {
+    m_pendingUsedAmmo += ammo;
 }
 
-void WeaponVacuumBase::OnEndVacuumObject(int count) {
-    field_0x54 += count;
+void WeaponVacuumBase::OnEndVacuumObject(int ammo) {
+    m_pendingVacuumedAmmo += ammo;
 }
 
 void WeaponVacuumBase::SetHeldObject(const boost::weak_ptr<VacuumObject> &object) {
@@ -123,9 +123,9 @@ boost::weak_ptr<Target> WeaponVacuumBase::FindVacuumTarget(float radius) {
 
     boost::shared_ptr<TargetSearchList> searchList;
     searchList.reset(UnkTargetManager_80060058::Instance()->CreateSearchList());
-    /* The cone is 60 degrees wide on each side (cosine 0.5) while bit 1 of m_flags is set,
+    /* The cone is 60 degrees wide on each side (cosine 0.5) when only players are searched,
      * otherwise 30 degrees (cosine 0.866025). */
-    if (m_flags.Test(1)) {
+    if (m_flags.Test(FLAG_SEARCH_PLAYERS)) {
         searchList->KeepCategory(CharInfo::CATEGORY_PLAYER);
         searchList->KeepInCone(position, direction, 0.5f);
     } else {

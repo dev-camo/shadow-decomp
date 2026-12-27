@@ -42,24 +42,15 @@ class WormShooterBase : public Weapon::WeaponLockonBase {
                     const WeaponModelDesc *weaponModel, const WeaponModelDesc *wormModel);
     virtual ~WormShooterBase();
     virtual void SetTransform(const Vector3 *position, const UnkRotation3 *rotation);
-    /* Advances the base lock-on weapon and the model by dt, updates lock-on tracking from frame 0
-     * within the bullet's range and advances the lock-on timer. Then it hides the worms already
-     * fired (the first field_0x40), places the next ones up to GetTargetCount() at frames i + 1 of
-     * the model (starting at field_0x40 + 1, so above frame 1 once worms were fired) and shows
-     * them, and hides the rest up to GetMaxTargets(). Each of the three bounds (field_0x40,
-     * GetTargetCount() and GetMaxTargets()) must be within the lock-on count the worms were built
-     * for; none is checked, and the first two are used even when they exceed GetMaxTargets(). */
+    /* Also advances the model. The targets are searched from its frame 0, within the range of the
+     * bullet. A worm is shown for every target that has not been shot at yet: the one with the
+     * index i at frame i + 1. The other worms are hidden. */
     virtual void Update(float dt);
     virtual bool IsAlwaysAimed();
-    /* Plays lock-on sound 0x2020 (requiring a live sound manager from
-     * AudioManager::Instance()). */
     virtual void OnLockon();
-    /* Fires the worm at frame (frameIndex + 1) of the model, counts it as fired, plays the shot
-     * sound and advances the lock-on shot state; returns the time to the next shot.
-     * WeaponModel::GetFrameMatrix gives the first frame when the model has no such frame.
-     * frameIndex + 1 becomes field_0x40, the next update's first loop bound, so it must not exceed
-     * the lock-on count. */
-    virtual float OnFire(const boost::shared_ptr<Weapon::LockonTarget> &target, int frameIndex);
+    /* Fires the worm at frame shotIndex + 1 of the model (at the first frame when the model has no
+     * such frame) and returns the seconds until the next shot, 0.25. */
+    virtual float OnFire(const boost::shared_ptr<Weapon::LockonTarget> &target, int shotIndex);
 
     static Weapon::WeaponBase *Create(const boost::weak_ptr<CharInfo> &owner);
     static Weapon::Item *CreateItem();
@@ -79,9 +70,7 @@ class WormShooterBase : public Weapon::WeaponLockonBase {
     static void InitializeBig();
     static void PlayShotSoundAtBig(const Matrix34 *matrix);
 
-    /* Plays sound 0x2021 at matrix's translation (requiring a non-null matrix and a live sound
-     * manager from AudioManager::Instance()). kind and owner are not
-     * used. */
+    /* Plays the sound of a shot at the position of matrix. kind and owner are not used. */
     static void PlayShotSound(Weapon::Kind::Id kind, const Matrix34 *matrix,
                               const boost::weak_ptr<CharInfo> &owner);
 
@@ -94,12 +83,12 @@ class WormShooterBase : public Weapon::WeaponLockonBase {
 
     /* One worm model per lock-on target (GetMaxTargets() of them). */
     /* 0x3C */ boost::scoped_array<WeaponModel *> m_worms;
-    /* The number of worms fired from the current lock-on (frameIndex + 1 of the last shot). */
-    /* 0x40 */ int field_0x40;
+    /* The number of worms fired at the present targets (shotIndex + 1 of the last shot). */
+    /* 0x40 */ int m_firedWorms;
 };
 CHECK_SIZEOF(WormShooterBase, 0x44);
 CHECK_OFFSETOF(WormShooterBase, m_worms, 0x3C);
-CHECK_OFFSETOF(WormShooterBase, field_0x40, 0x40);
+CHECK_OFFSETOF(WormShooterBase, m_firedWorms, 0x40);
 
 const char *WormShooterBase::s_name = "WormShooter";
 int WormShooterBase::s_ammo = 6;
@@ -199,7 +188,7 @@ WormShooterBase::WormShooterBase(const boost::weak_ptr<CharInfo> &owner, Weapon:
         worm->Hide();
         m_worms[i] = worm;
     }
-    field_0x40 = 0;
+    m_firedWorms = 0;
 }
 
 WormShooterBase::~WormShooterBase() {
@@ -224,10 +213,10 @@ void WormShooterBase::Update(float dt) {
 
     int ready = GetTargetCount();
     if (ready == 0) {
-        field_0x40 = 0;
+        m_firedWorms = 0;
     }
     int i;
-    for (i = 0; i < field_0x40; i++) {
+    for (i = 0; i < m_firedWorms; i++) {
         m_worms[i]->Hide();
     }
     for (; i < ready; i++) {
@@ -242,9 +231,9 @@ void WormShooterBase::Update(float dt) {
 }
 
 float WormShooterBase::OnFire(const boost::shared_ptr<Weapon::LockonTarget> &target,
-                              int frameIndex) {
-    Matrix34 *matrix = m_model->GetFrameMatrix(frameIndex + 1);
-    field_0x40 = frameIndex + 1;
+                              int shotIndex) {
+    Matrix34 *matrix = m_model->GetFrameMatrix(shotIndex + 1);
+    m_firedWorms = shotIndex + 1;
     Weapon::Bullet::Create(m_kind, Weapon::MakeBulletParam(this, matrix, target));
     PlayShotSound(m_kind, matrix, GetOwner());
     AddFiredCount(1);

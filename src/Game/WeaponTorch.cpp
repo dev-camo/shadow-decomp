@@ -53,13 +53,12 @@ class Torch : public Weapon::WeaponStickBase {
     virtual ~Torch();
     virtual void SetTransform(const Vector3 *position, const UnkRotation3 *rotation);
     virtual void Update(float dt);
-    /* Shows the model, the trail and the flame and clears m_hidden. */
+    /* Show or hide the model, the trail and the flame. */
     virtual void Show();
-    /* Hides the model, the trail and the flame and sets m_hidden. */
     virtual void Hide();
-    /* Creates the trail when there is none and the torch is shown, then starts the base attack. */
+    /* StartAttack also creates the trail, unless the torch is hidden or has one already; EndAttack
+     * releases it. */
     virtual void StartAttack();
-    /* Releases the trail and ends the base attack. */
     virtual void EndAttack();
 
     void UpdateLine();
@@ -183,8 +182,9 @@ void Torch::EndAttack() {
     WeaponStickBase::EndAttack();
 }
 
-/* Sets the stick's line from model frames 0 and 1, moves the trail (forgetting it once
- * fn_8004EAC0 reports it gone), and moves the flame and its collision to the tip (frame 1). */
+/* Sets the stick's line to the positions of the model's frames 0 and 1, which are the trail's
+ * points too, and moves the flame and its collision to frame 1. A trail that has finished is
+ * forgotten. */
 void Torch::UpdateLine() {
     Vector3 start = GetTranslation(m_model->GetFrameMatrix(0));
     Vector3 end = GetTranslation(m_model->GetFrameMatrix(1));
@@ -232,9 +232,8 @@ void Torch::StopEffect() {
     }
 }
 
-/* Stretches the collision capsule from the tip's last position to its current one. When the
- * collision is inactive (byte 0x2A clear), it starts at the tip and is activated first. Requires
- * nothing when there is no collision. */
+/* Stretches the flame's collision from the tip's last position to the present one. While the
+ * collision is switched off it is switched on first, and starts at the tip. */
 void Torch::UpdateCollision() {
     if (m_colli.get() != 0) {
         if (!m_colli->GetField0x2A()) {
@@ -253,10 +252,8 @@ void Torch::UpdateCollision() {
     }
 }
 
-/* Creates the flame's collision (dropping any earlier one) and its attack object, which calls
- * OnHitBefore and OnHitAfter and is owned by the torch's owner, then leaves the collision inactive
- * (UnkSlot2) until UpdateCollision activates it at the tip. CreateCapsule is assumed to return a
- * live collision: UnkSlot2 is called through it without a check. */
+/* Creates the flame's collision, in place of an earlier one, and the attack object that belongs to
+ * it. The collision is switched off (UnkSlot2) until the first UpdateCollision. */
 void Torch::SetupCollision() {
     if (m_colli.get() != 0) {
         ResetCollision();
@@ -284,8 +281,7 @@ void Torch::ResetCollision() {
     }
 }
 
-/* Sets the byte at 0x30 of param when the attacked character exists and is not a gadget (by its
- * category). */
+/* Cancels the hit on a character that is not a gadget. */
 void Torch::OnHitBefore(AttackCallbackParam &param) {
     boost::shared_ptr<CharaColliAttack> attack(param.m_defender.lock());
     if (attack.get() != 0) {

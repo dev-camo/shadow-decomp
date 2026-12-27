@@ -43,12 +43,10 @@ class RocketLauncher : public WeaponLockonBase {
      * bullet. */
     virtual void Update(float dt);
     virtual bool IsAlwaysAimed();
-    /* Plays lock-on sound 0x201D (requiring a live sound manager from
-     * AudioManager::Instance()). */
     virtual void OnLockon();
-    /* Fires a rocket from the model's frame frameIndex + 2 and plays the effects of the shot and of
+    /* Fires a rocket from the model's frame shotIndex + 2 and plays the effects of the shot and of
      * the backblast. Returns s_shotInterval. */
-    virtual float OnFire(const boost::shared_ptr<LockonTarget> &target, int frameIndex);
+    virtual float OnFire(const boost::shared_ptr<LockonTarget> &target, int shotIndex);
 
     static WeaponBase *Create4(const boost::weak_ptr<CharInfo> &owner);
     static Item *CreateItem4();
@@ -144,8 +142,8 @@ void RocketLauncher::Update(float dt) {
     TickLockon(dt);
 }
 
-float RocketLauncher::OnFire(const boost::shared_ptr<LockonTarget> &target, int frameIndex) {
-    Matrix34 *matrix = m_model->GetFrameMatrix(frameIndex + 2);
+float RocketLauncher::OnFire(const boost::shared_ptr<LockonTarget> &target, int shotIndex) {
+    Matrix34 *matrix = m_model->GetFrameMatrix(shotIndex + 2);
     Bullet::Create(m_kind, MakeBulletParam(this, matrix, target));
     PlayBackblastEffects();
     PlayShotEffects(m_kind, matrix, GetOwner());

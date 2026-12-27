@@ -25,21 +25,17 @@ class BlackSword : public WeaponStickBase {
   public:
     BlackSword(const boost::weak_ptr<CharInfo> &owner);
     virtual ~BlackSword();
-    /* Also places the model and keeps position and rotation in field_0x40 and field_0x4C. */
+    /* Also places the model and keeps the position and the rotation for the trail. */
     virtual void SetTransform(const Vector3 *position, const UnkRotation3 *rotation);
     /* Also advances the model and calls UpdateLine. */
     virtual void Update(float dt);
-    /* Show or hide the model and the trail, when they exist, and clear or set field_0x3C. */
+    /* Show or hide the model and the trail, when they exist. */
     virtual void Show();
     virtual void Hide();
-    /* Creates a 7-point trail borrowing m_points[0..6] when m_trail is null and field_0x3C is
-     * clear, immediately calls UpdateLine, and starts the base attack. Requires SetTransform to
-     * have initialized field_0x40 before the first active trail update (the constructor leaves
-     * field_0x40 uninitialized while zeroing field_0x4C); the trail borrows m_points[0..6] until
-     * ReleaseTrail detaches them (via EndAttack or ~BlackSword) or the trail task can no longer
-     * update. */
+    /* StartAttack also creates the trail, unless the sword is hidden or has one already; EndAttack
+     * releases it. The trail needs a call of SetTransform first: the constructor leaves
+     * m_trailPosition unset. */
     virtual void StartAttack();
-    /* Releases m_trail (if non-null) and ends the base attack. */
     virtual void EndAttack();
 
     static WeaponBase *Create(const boost::weak_ptr<CharInfo> &owner);
@@ -47,9 +43,8 @@ class BlackSword : public WeaponStickBase {
     static void Finalize();
     static void Initialize();
 
-    /* Sets the stick's line to the positions of the model's frames 0 and 1. When there is a trail,
-     * places its points by field_0x40, field_0x4C and GetScale() while fn_8004EAC0 returns true for
-     * the trail task, and otherwise forgets the trail. */
+    /* Sets the stick's line to the positions of the model's frames 0 and 1 and places the trail's
+     * points along the blade. A trail that has finished is forgotten. */
     void UpdateLine();
 
     /* Calls the trail's DetachPoints, which stops it reading m_points, and forgets it, if there is
@@ -63,9 +58,10 @@ class BlackSword : public WeaponStickBase {
 
     static const char *s_name;
 
-    /* 0x3C */ bool field_0x3C; /* set by Hide, cleared by Show */
-    /* 0x40 */ Vector3 field_0x40;
-    /* 0x4C */ UnkRotation3 field_0x4C;
+    /* 0x3C */ bool m_hidden;
+    /* Where SetTransform placed the sword last. */
+    /* 0x40 */ Vector3 m_trailPosition;
+    /* 0x4C */ UnkRotation3 m_trailRotation;
     /* 0x58 */ Vector3 m_points[7]; /* the trail's 7 points */
     /* 0xAC */ Test::EffLocusMultiVtx *m_trail;
 };
@@ -106,7 +102,7 @@ void BlackSword::Finalize() {
 BlackSword::BlackSword(const boost::weak_ptr<CharInfo> &owner)
     : WeaponStickBase(owner, Kind::BlackSword, 4.0f) {
     m_model = new WeaponModel(owner, &s_weaponModel);
-    field_0x3C = false;
+    m_hidden = false;
     m_trail = 0;
 }
 
@@ -118,8 +114,8 @@ BlackSword::~BlackSword() {
 void BlackSword::SetTransform(const Vector3 *position, const UnkRotation3 *rotation) {
     WeaponStickBase::SetTransform(position, rotation);
     m_model->SetTransform(position, rotation);
-    field_0x40 = *position;
-    field_0x4C = *rotation;
+    m_trailPosition = *position;
+    m_trailRotation = *rotation;
 }
 
 void BlackSword::Update(float dt) {
@@ -135,7 +131,7 @@ void BlackSword::Show() {
     if (m_trail != 0) {
         m_trail->Show();
     }
-    field_0x3C = false;
+    m_hidden = false;
 }
 
 void BlackSword::Hide() {
@@ -145,11 +141,11 @@ void BlackSword::Hide() {
     if (m_trail != 0) {
         m_trail->Hide();
     }
-    field_0x3C = true;
+    m_hidden = true;
 }
 
 void BlackSword::StartAttack() {
-    if (m_trail == 0 && !field_0x3C) {
+    if (m_trail == 0 && !m_hidden) {
         ColorARGB color(0x80, 0x0, 0x60);
         m_trail = new Test::EffLocusMultiVtx(10, 7, m_points, 0, color);
         UpdateLine();
@@ -172,12 +168,12 @@ void BlackSword::UpdateLine() {
         if (!fn_8004EAC0(m_trail)) {
             m_trail = 0;
         } else {
-            Matrix34 matrix(Matrix34::Translation(field_0x40));
+            Matrix34 matrix(Matrix34::Translation(m_trailPosition));
             float scale = GetScale();
 
-            matrix.RotateY(field_0x4C.y);
-            matrix.RotateX(field_0x4C.x);
-            matrix.RotateZ(field_0x4C.z);
+            matrix.RotateY(m_trailRotation.y);
+            matrix.RotateX(m_trailRotation.x);
+            matrix.RotateZ(m_trailRotation.z);
 
             m_points[0] = matrix * Vector3(0.24f, -5.05f * scale, -0.31f);
             m_points[1] = matrix * Vector3(0.45f, -9.08f * scale, -1.25f);
