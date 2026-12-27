@@ -45,7 +45,7 @@ void PickupBaseTask::Update(float dt) {
 }
 
 void PickupBaseTask::ResetFromOwner(SetAdapter *owner) {
-    m_unit->ResetFromOwner(owner);
+    m_unit->Reset(owner);
 }
 
 bool PickupBaseTask::fn_801687A4() {

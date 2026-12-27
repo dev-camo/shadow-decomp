@@ -144,7 +144,7 @@ bool ContainerNormal::TestFlags(const UnkBitFlags_80014E04 &flags) {
     return false;
 }
 
-void ContainerNormal::ResetFromOwner(SetAdapter *owner) {
+void ContainerNormal::Reset(SetAdapter *owner) {
     s32 previousModel = m_params.model;
 
     if (m_charInfo.get() != 0) {
@@ -385,7 +385,7 @@ void Container::ContainerNormal::Create(SetAdapter *owner) {
         boost::shared_ptr<GadgetPickup::PickupBase>(new ContainerNormal());
 
     unit->Initialize(owner);
-    unit->ResetFromOwner(owner);
+    unit->Reset(owner);
     new GadgetPickup::SetPickupBaseTask(parent, owner, unit);
 }
 

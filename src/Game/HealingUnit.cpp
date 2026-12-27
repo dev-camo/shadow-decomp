@@ -142,7 +142,7 @@ bool HealingUnit::TestFlags(const UnkBitFlags_80014E04 &flags) {
     return false;
 }
 
-void HealingUnit::ResetFromOwner(SetAdapter *owner) {
+void HealingUnit::Reset(SetAdapter *owner) {
     if (m_charInfo.get() != 0) {
         owner->GetPosition(&m_charInfo->m_position);
         owner->GetRotation(&m_charInfo->m_rotation);
@@ -151,7 +151,7 @@ void HealingUnit::ResetFromOwner(SetAdapter *owner) {
     SetTransform(&m_charInfo->m_position, &m_charInfo->m_rotation);
 }
 
-void HealingUnit::ResetTransform(const Vector3 *position, const UnkRotation3 *rotation) {
+void HealingUnit::Reset(const Vector3 *position, const UnkRotation3 *rotation) {
     if (m_charInfo.get() != 0) {
         m_charInfo->m_position = *position;
         m_charInfo->m_rotation = *rotation;
@@ -371,7 +371,7 @@ void HealingUnit::HealingUnit::Create(SetAdapter *owner) {
         boost::shared_ptr<GadgetPickup::PickupBase>(new HealingUnit());
 
     unit->Initialize(owner);
-    unit->ResetFromOwner(owner);
+    unit->Reset(owner);
     new GadgetPickup::SetPickupBaseTask(parent, owner, unit);
 }
 
@@ -387,7 +387,7 @@ void HealingUnit::HealingUnit::Create(SetAdapter *owner) {
 static void fn_8010735C(boost::shared_ptr<GadgetPickup::PickupBase> &unit, const Vector3 *position,
                         const UnkRotation3 *rotation, float radius) {
     unit->Initialize(0);
-    unit->ResetTransform(position, rotation);
+    unit->Reset(position, rotation);
 
     Task *parent = TaskManager::Instance()->GetTaskRoot(11);
     GadgetPickup::PickupBaseTask *task = new GadgetPickup::PickupBaseTask(parent, unit);

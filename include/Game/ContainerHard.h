@@ -29,7 +29,7 @@ namespace Container {
  * - Its model comes from the resource 0xCB.
  * - GetScoreId returns the rows of the hard containers.
  * - OnDamage blocks body blows, jumps and dashes, where ContainerNormal blocks only jumps.
- * - Initialize does not copy the owner's parameters; only ResetFromOwner does.
+ * - Initialize does not copy the owner's parameters; only Reset does.
  * - Of a PickupCommand's data it keeps only the picker; it does not record the command's vectors
  *   and float.
  * - A ThrowCommand does not call the model's DisableAllCollisionSettings before it hands the model
@@ -44,7 +44,7 @@ class ContainerHard : public GadgetPickup::PickupBase {
     /* The values of m_state (names inferred from what each state does; the same values as
      * ContainerNormal's). */
     enum State {
-        /* Entered by Initialize and ResetFromOwner. */
+        /* Entered by Initialize and Reset. */
         STATE_START = 0,
         STATE_WAITING = 1,
         STATE_PICKED = 2,
@@ -88,14 +88,14 @@ class ContainerHard : public GadgetPickup::PickupBase {
     virtual void Initialize(SetAdapter *owner);
     /* As ContainerNormal::Update. */
     virtual void Update(float dt);
-    /* As ContainerNormal::ResetFromOwner. */
-    virtual void ResetFromOwner(SetAdapter *owner);
+    /* As ContainerNormal::Reset. */
+    virtual void Reset(SetAdapter *owner);
     /* True when bit 0 of flags and FLAG_PICKED are set, or bit 1 of flags and FLAG_DONE. */
     virtual bool TestFlags(const UnkBitFlags_80014E04 &flags);
 
     /* The descriptor's factory: builds a ContainerHard in a shared pointer, calls its Initialize
-     * and ResetFromOwner with owner and creates a GadgetPickup::SetPickupBaseTask for it under
-     * task root 11 (only when the allocation succeeds; the result is not kept). */
+     * and Reset with owner and creates a GadgetPickup::SetPickupBaseTask for it under task root 11
+     * (only when the allocation succeeds; the result is not kept). */
     static void Create(SetAdapter *owner);
 
     /* What the container is worth (name inferred): passed to AddScore when it breaks, and to

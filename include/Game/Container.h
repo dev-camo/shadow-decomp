@@ -39,9 +39,9 @@ CHECK_SIZEOF(ContainerParams, 0xC);
  * throws or casts, or breaks with an attack. It keeps a PickupCharInfo of its own (m_charInfo, also
  * named "ContainerNormal") with a target, the model of the resource 0xCA and a ContainerBehavior.
  * Behaviour inferred from the code:
- * - The update after Initialize or ResetFromOwner (STATE_START) creates m_behavior, or resets it
- *   when it exists, and enters STATE_WAITING, where each update passes the position, lowered by 10,
- *   through m_behavior's SetTransform, Update and GetPosition when m_behavior is not null.
+ * - The update after Initialize or Reset (STATE_START) creates m_behavior, or resets it when it
+ *   exists, and enters STATE_WAITING, where each update passes the position, lowered by 10, through
+ *   m_behavior's SetTransform, Update and GetPosition when m_behavior is not null.
  * - In STATE_WAITING with FLAG_PICKED clear a PickupCommand (id 0x11) makes it picked up (see
  *   OnCommand); the next update sends the picker a ReadyCommand only when the picker's weak pointer
  *   locks, and enters STATE_HELD either way. In STATE_HELD each update and each call of the grab
@@ -62,7 +62,7 @@ class ContainerNormal : public GadgetPickup::PickupBase {
   public:
     /* The values of m_state (names inferred from what each state does). */
     enum State {
-        /* Entered by Initialize and ResetFromOwner. */
+        /* Entered by Initialize and Reset. */
         STATE_START = 0,
         STATE_WAITING = 1,
         STATE_PICKED = 2,
@@ -137,13 +137,13 @@ class ContainerNormal : public GadgetPickup::PickupBase {
      * parameter block is 0xC bytes); when m_params.model then differs from its value before the
      * copy, calls ReleaseModel and loads the model of the new m_params.model. Then calls
      * SetTransform with m_charInfo's position and rotation and enters STATE_START. */
-    virtual void ResetFromOwner(SetAdapter *owner);
+    virtual void Reset(SetAdapter *owner);
     /* True when bit 0 of flags and FLAG_PICKED are set, or bit 1 of flags and FLAG_DONE. */
     virtual bool TestFlags(const UnkBitFlags_80014E04 &flags);
 
     /* The descriptor's factory: builds a ContainerNormal in a shared pointer, calls its Initialize
-     * and ResetFromOwner with owner and creates a GadgetPickup::SetPickupBaseTask for it under
-     * task root 11 (only when the allocation succeeds; the result is not kept). */
+     * and Reset with owner and creates a GadgetPickup::SetPickupBaseTask for it under task root 11
+     * (only when the allocation succeeds; the result is not kept). */
     static void Create(SetAdapter *owner);
 
     /* What the container is worth (name inferred): passed to AddScore when it breaks, and to

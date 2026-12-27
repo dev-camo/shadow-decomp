@@ -90,7 +90,7 @@ class HealingUnit : public GadgetPickup::PickupBase {
   public:
     /* The values of m_state (names inferred from what each state does). */
     enum State {
-        /* Entered by ResetFromOwner and ResetTransform; the next update enters STATE_WAITING. */
+        /* Entered by Reset; the next update enters STATE_WAITING. */
         STATE_START = 0,
         STATE_WAITING = 1,
         STATE_PICKED = 2,
@@ -151,16 +151,16 @@ class HealingUnit : public GadgetPickup::PickupBase {
     virtual void Update(float dt);
     /* When m_charInfo is not null, copies the owner's position and rotation to it; then enters
      * STATE_START and calls SetTransform with m_charInfo's position and rotation. */
-    virtual void ResetFromOwner(SetAdapter *owner);
+    virtual void Reset(SetAdapter *owner);
     /* When m_charInfo is not null, copies *position and *rotation to it; then enters STATE_START
      * and calls SetTransform with m_charInfo's position and rotation. */
-    virtual void ResetTransform(const Vector3 *position, const UnkRotation3 *rotation);
+    virtual void Reset(const Vector3 *position, const UnkRotation3 *rotation);
     /* True when bit 0 of flags and FLAG_PICKED are set, or bit 1 of flags and FLAG_DONE. */
     virtual bool TestFlags(const UnkBitFlags_80014E04 &flags);
 
     /* The descriptor's factory: builds a HealingUnit in a shared pointer, calls its Initialize and
-     * ResetFromOwner with owner and creates a GadgetPickup::SetPickupBaseTask for it under task
-     * root 11 (only when the allocation succeeds; the result is not kept). */
+     * Reset with owner and creates a GadgetPickup::SetPickupBaseTask for it under task root 11
+     * (only when the allocation succeeds; the result is not kept). */
     static void Create(SetAdapter *owner);
 
     /* While FLAG_ACCELERATE is set, adds field_0x90 * field_0x8C to m_charInfo's acceleration.
@@ -216,10 +216,9 @@ extern "C" {
  * 0 and 1. */
 void fn_80107060(const boost::weak_ptr<CharInfo> &owner, const Vector3 *position, int type);
 /* As fn_801072C4 (Game/fn_801072C4.h) for a unit without an owner: builds a HealingUnit in a shared
- * pointer, calls its Initialize with null and its ResetTransform with position and rotation,
- * creates a GadgetPickup::PickupBaseTask for it under task root 11 (only when the allocation
- * succeeds) and calls SetRadius(radius) on the result without testing it for null. fn_8033E828 is
- * the caller. */
+ * pointer, calls its Initialize with null and its Reset with position and rotation, creates a
+ * GadgetPickup::PickupBaseTask for it under task root 11 (only when the allocation succeeds) and
+ * calls SetRadius(radius) on the result without testing it for null. fn_8033E828 is the caller. */
 void fn_801070CC(const Vector3 *position, const UnkRotation3 *rotation, float radius);
 }
 
