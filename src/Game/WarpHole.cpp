@@ -137,10 +137,7 @@ void SetWarpHole::UpdateBody(float dt) {
     case 0:
         m_state = 3;
         break;
-    /* Matching workaround: case 3 is listed without a body. 3 is a real state (cases 0 and 4 store
-     * it and OnCommand acts in it), and the original's dispatch compares with 3 and branches to the
-     * end of the switch (0x8012A218-0x8012A21C); without the label the function is 39 instructions
-     * instead of 40. Revisit if the original turns out to do something in this state. */
+    /* Cases 0 and 4 store this state and OnCommand acts in it; an update has nothing to do. */
     case 3:
         break;
     case 4: {

@@ -152,10 +152,6 @@ void Stick::UpdateBody(float dt) {
 
         m_sound.Stop();
 
-        /* Matching workaround: m_timer is set in both branches because the original has a
-         * separate lfs/stfs pair in each (USA (GUPE8P) 0x801227C4 and 0x801227E0, the second
-         * after the Gadget::Deactivate call); a single store after the if/else makes UpdateBody 258
-         * words instead of 261. Revisit if the original form of this case is found. */
         if (ShowBrokenModel()) {
             m_timer = 0.5f;
         } else {
@@ -339,11 +335,6 @@ bool Stick::ShowBrokenModel() {
                                             boost::weak_ptr<CharInfo>(m_charInfo));
             m_state = STATE_DROP_WAIT;
         } else {
-            /* Matching workaround: the store is written in both branches because the original
-             * has a separate li/stw pair in each (USA (GUPE8P) 0x80121C70 and 0x80121C7C, the
-             * first after the destructor of the attach call's weak_ptr temporary); a single store
-             * after the attach makes the function 117 words instead of 120. Revisit if the
-             * original form of this branch is found. */
             m_state = STATE_DROP_WAIT;
         }
 

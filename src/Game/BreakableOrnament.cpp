@@ -210,10 +210,7 @@ void BreakableOrnament::UpdateBody(float dt) {
     }
 
     case 4:
-        /* Matching workaround: the broken state (set by case 3 and ShowBrokenModel) has nothing
-         * to do, but its empty case is listed: the original's switch compares with 4 and branches
-         * to the end (cmpwi and beq at USA (GUPE8P) 0x800E4F84); without the case UpdateBody is
-         * 266 words against 267. Revisit if the original's handling of this state is found. */
+        /* The broken state, set by case 3 and ShowBrokenModel, has nothing to do. */
         break;
     }
 
@@ -415,10 +412,6 @@ bool BreakableOrnament::ShowBrokenModel() {
                                             boost::weak_ptr<CharInfo>(m_charInfo));
             m_state = 4;
         } else {
-            /* Matching workaround: state 4 is written out in this branch and in the one above,
-             * as the original stores it twice (stw at USA (GUPE8P) 0x800E4214 and 0x800E4220);
-             * one store after the two branches makes ShowBrokenModel 148 words against the
-             * original's 151. Revisit if the original code of these branches is found. */
             m_state = 4;
         }
 

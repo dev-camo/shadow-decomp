@@ -135,9 +135,7 @@ void Switch::OnTouch(ColliDetectArgs &args) {
         AudioManager::Instance()->Play(0xE016, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
         break;
 
-    /* Matching workaround: the two cases repeat the same code, as the original does (it has a
-     * copy of the block for each, at 0x80123428 and 0x8012346C); one block under both labels is
-     * 20 words shorter. Revisit if the two cases turn out to differ in a way this code hides. */
+    /* The original has this code twice, too, once for each of the two types. */
     case TYPE_ON_TOUCH:
         if (SwitchManager::Instance()->GetState(m_comId) != 1) {
             SwitchManager::Instance()->SetState(m_comId, 1);
@@ -158,14 +156,7 @@ void Switch::OnTouch(ColliDetectArgs &args) {
 }
 
 void Switch::OnRelease(ColliDetectArgs &args) {
-    /* Matching workaround: the switch lists all three values of the "type" parameter, the same
-     * three that OnTouch switches on (OnDamage switches on TYPE_ON_OFF and TYPE_ON_ALWAYS), and the
-     * TYPE_ON_OFF and TYPE_ON_ALWAYS cases are empty: a release changes nothing for those types.
-     * The empty cases are there only because they give the original's comparison tree
-     * (0x80123340-0x80123350: cmpwi 1, a beq to the TYPE_ON_TOUCH code, then bge, b and a second b
-     * past the switch). With the TYPE_ON_TOUCH case alone the function is 0x50 bytes against the
-     * original's 0x58 (2 words shorter), and an if is 0x4C. Revisit if another form gives the same
-     * tree. */
+    /* Only TYPE_ON_TOUCH does something when it is released: it switches off. */
     switch (m_type) {
     case TYPE_ON_OFF:
         break;
@@ -188,9 +179,7 @@ void Switch::OnDamage(AttackCallbackParam &param) {
 
     if (boost::shared_ptr<CharaColliAttack> attack = param.m_attacker.lock()) {
         if ((attack->m_kindFlags & (ATTACK_KIND_BULLET | ATTACK_KIND_EXPLOSION)) == 0) {
-            /* Matching workaround: the result is stored again here, as in the original (stw at
-             * 0x80123204 and again at 0x80123268); without this store OnDamage is 2 words shorter.
-             * Revisit when the original form of this check is known. */
+            /* The original stores the result again here (USA (GUPE8P) 0x80123268). */
             param.m_result = ATTACK_RESULT_BLOCKED;
             return;
         }

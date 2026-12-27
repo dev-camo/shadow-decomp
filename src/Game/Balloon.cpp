@@ -286,10 +286,7 @@ void Balloon::OnDamage(AttackCallbackParam &param) {
 
         param.m_result = ATTACK_RESULT_DESTROYED;
 
-        /* Matching workaround: the weak pointer is a local of its own block. The original
-         * destroys it (0x800E6E50) before it stores state 4; declared in the enclosing block it
-         * is destroyed after that store (5 words differ). Revisit if another form gives the
-         * original's order. */
+        /* The weak pointer ends with this block, before the state changes. */
         {
             boost::weak_ptr<CharaColliAttack> attackRef(param.m_attacker);
 
@@ -450,9 +447,6 @@ void VacuumBalloon::OnArrived() {
 
         context.position = GetPosition();
         context.item = m_item;
-        /* Matching workaround: the context's constructor has already cleared done, but the
-         * original stores 0 to it again here (0x800E6770); without this store the function is 8
-         * bytes shorter. Revisit if the original context type is found. */
         context.done = false;
         GiveItem(charInfo, &context);
     }
@@ -462,11 +456,6 @@ void VacuumBalloon::OnArrived() {
 
 static void fn_800E63E8(VacuumCommand *command, boost::shared_ptr<GadgetModelInfo> model, int item,
                         const Vector3 *position, const UnkRotation3 *rotation) {
-    /* Matching workaround: the new-expression is a statement of its own. The original destroys
-     * the copy of model passed to the constructor at the end of that statement (0x800E6458),
-     * before it builds the shared pointer; written inside the shared pointer's initialiser, that
-     * copy lives to the end of the declaration (12 words differ). Revisit if another form gives
-     * the original's order. */
     Balloon::VacuumBalloon *balloon = new Balloon::VacuumBalloon(command, model, item);
     boost::shared_ptr<VacuumObject> object = boost::shared_ptr<VacuumObject>(balloon);
 

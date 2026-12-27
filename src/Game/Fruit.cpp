@@ -76,6 +76,8 @@ void FruitTask::UpdateBody(float dt) {
             m_particleCtrl->PlayExternal(-1);
         }
         break;
+    case STATE_WAITING:
+        break;
     case STATE_HIT:
         StartBreakEffect();
 
@@ -94,13 +96,7 @@ void FruitTask::UpdateBody(float dt) {
         break;
     case STATE_PART_2000:
         /* The STATE_HIT case sets this state once part 2000 is set up, and the gadget has nothing
-         * more to do in it than the model update above.
-         * Matching workaround: the state is listed as an empty case. With it the switch has the
-         * original's shape, a compare with 2 first, then with 0, and an unreachable branch to the
-         * end after the default branch (USA (GUPE8P) 0x80105B6C-0x80105B84); without it the
-         * switch compares with 1 first and UpdateBody is 77 words instead of 75. STATE_WAITING
-         * needs nothing here either and has no case; adding one gives the same instructions.
-         * Revisit if the original's handling of these states is found. */
+         * more to do in it than the model update above. */
         break;
     }
 }

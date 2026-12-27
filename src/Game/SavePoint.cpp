@@ -216,12 +216,11 @@ void SavePoint::UpdateBody(float dt) {
         }
         break;
 
-    /* Matching workaround: the switch also lists states 1 and 3, which this function stores (USA
-     * 0x80117E40 for 1, 0x80117FE0 for 3) and in which an update does nothing more. Listing them
-     * gives the original's comparison order; without them the function is 2 words longer. Revisit
-     * if another form gives the same order. */
+    /* An update has nothing to do while the save point waits for a player (1) or its menu is open
+     * (3). Nothing in this file sets state 4. */
     case 1:
     case 3:
+    case 4:
         break;
     }
 

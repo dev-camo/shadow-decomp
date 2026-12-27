@@ -365,11 +365,6 @@ void TurnOverTask::OnHitBefore(AttackCallbackParam &param) {
 
         if (attacker.get() != 0 && attacker->GetCategory() == CharInfo::CATEGORY_PLAYER) {
             param.m_isCancelled = true;
-            /* Matching workaround: the explicit return gives this path its own copy of the two
-             * smart pointers' destructor calls and a branch to the epilogue, as in the original
-             * (USA (GUPE8P) 0x80125FAC, 0x80125FB8 and 0x80125FBC); without it the path falls
-             * through to the shared destructor calls (0x80125FC8, 0x80125FD4) and the function is
-             * 45 words long instead of 52. Revisit if a form without the early return matches. */
             return;
         }
     }

@@ -301,10 +301,7 @@ void RocketBase::UpdateBody(float dt) {
 
     case STATE_READY:
     case STATE_LAUNCHED:
-        /* Matching workaround: the two states that wait are listed. With them the switch has the
-         * original's shape, a compare with 0 and a branch for values below 0 (USA (GUPE8P)
-         * 0x80114F0C-0x80114F18); without them it has one branch fewer and UpdateBody is 57 words
-         * instead of 58. Revisit if the original's handling of these states is found. */
+        /* Nothing to do until a rocket has to be made again. */
         break;
     }
 }

@@ -168,10 +168,7 @@ void Vine::UpdateBody(float dt) {
         UpdateDamage(dt);
         break;
     case STATE_8:
-        /* Matching workaround: an empty arm for state 8, whose body is unknown (nothing in this
-         * file enters state 8). The original tests the state against 8 and its jump table has an
-         * entry for 8; without this arm the bound becomes 7, one word of UpdateBody differs and the
-         * table loses that entry. Revisit when what state 8 does is found. */
+        /* Nothing in this file enters state 8. */
         break;
     }
 
@@ -342,14 +339,9 @@ void Vine::UpdateStart(float dt) {
     case 0:
         SetState(STATE_WAIT);
         break;
-    /* Matching workaround: empty arms for steps 1 and 2, whose bodies are unknown (nothing in this
-     * file sets step 2). With both arms the function is 0x28 bytes, as in the original; without
-     * case 2 it is 0x2C bytes, without case 1 0x34 and without both 0x20. Each of the other state
-     * functions likewise has an empty case 2: without it the original's extra branch after the
-     * compares is lost and the function is one word shorter. Revisit when the body of step 2 is
-     * found. */
     case 1:
         break;
+    /* Nothing in this file sets step 2, which every state function lists. */
     case 2:
         break;
     }
@@ -372,7 +364,7 @@ void Vine::UpdateWait(float dt) {
             }
         }
         break;
-    case 2: /* Matching workaround: as above (the original's branch for step 2). */
+    case 2:
         break;
     }
 }
@@ -398,7 +390,7 @@ void Vine::UpdateAttack(float dt) {
             SetState(STATE_WAIT);
         }
         break;
-    case 2: /* Matching workaround: as above (the original's branch for step 2). */
+    case 2:
         break;
     }
 }
@@ -417,7 +409,7 @@ void Vine::UpdateDie(float dt) {
             SetState(STATE_DEAD);
         }
         break;
-    case 2: /* Matching workaround: as above (the original's branch for step 2). */
+    case 2:
         break;
     }
 }
@@ -442,7 +434,7 @@ void Vine::UpdateDead(float dt) {
             }
         }
         break;
-    case 2: /* Matching workaround: as above (the original's branch for step 2). */
+    case 2:
         break;
     }
 }
@@ -464,7 +456,7 @@ void Vine::UpdateRevive(float dt) {
             m_models[1]->DisableCollision(s_seed, -1);
         }
         break;
-    case 2: /* Matching workaround: as above (the original's branch for step 2). */
+    case 2:
         break;
     }
 }
@@ -481,7 +473,7 @@ void Vine::UpdateDamage(float dt) {
             SetState(STATE_WAIT);
         }
         break;
-    case 2: /* Matching workaround: as above (the original's branch for step 2). */
+    case 2:
         break;
     }
 }

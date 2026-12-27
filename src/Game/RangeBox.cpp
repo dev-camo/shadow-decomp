@@ -760,10 +760,6 @@ bool RangeBox::fn_8002A704(const Vector3 *center, UnkProbeHitPart_8001E9E8 *info
         Vector3 corner(x == 0 ? -halfSize.x : halfSize.x, y == 0 ? -halfSize.y : halfSize.y,
                        z == 0 ? -halfSize.z : halfSize.z);
         float distanceSq = DistanceSquared(corner, *center);
-        /* Matching workaround: the reach is computed and squared again in this branch. The
-         * original multiplies it afresh here (fmuls f0,f31,f31) instead of reusing the square
-         * from the first test, which a reuse of the outer reach gives. Revisit if a natural form
-         * of the first test stops the compiler from sharing the square. */
         float reach = 0.001f + radius;
         if (distanceSq < reach * reach) {
             if (info != NULL) {
@@ -823,10 +819,6 @@ bool RangeBox::fn_8002A704(const Vector3 *center, UnkProbeHitPart_8001E9E8 *info
         }
         Vector3 nearest;
         float distanceSq = DistanceSquaredToSegment(center, &edge, &nearest);
-        /* Matching workaround: the reach is computed and squared again in this branch. The
-         * original multiplies it afresh here (fmuls f0,f31,f31) instead of reusing the square
-         * from the first test, which a reuse of the outer reach gives. Revisit if a natural form
-         * of the first test stops the compiler from sharing the square. */
         float reach = 0.001f + radius;
         if (distanceSq < reach * reach) {
             if (info != NULL) {
