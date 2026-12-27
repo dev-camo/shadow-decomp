@@ -16,7 +16,7 @@
 #include "Game/BulletHit.h"
 #include "Game/UnkWorldProbe_80021FE4.h"
 #include "Game/CharaColliManager.h"
-#include "Game/fn_8040_vector_types.h"
+#include "Game/Geometry.h"
 
 using Sonicteam::System::Geometry::Line;
 using SonicteamUSA::System::CharaColli::CharaColliAttack;

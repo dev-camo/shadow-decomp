@@ -2,7 +2,7 @@
 #define GAME_TSTAGEINITALIZETASK_H
 
 #include "Game/Task.h"
-#include "Game/fn_8040_vector_types.h"
+#include "Game/Geometry.h"
 #include <dolphin/types.h>
 #include "layout_check.h"
 

@@ -2,7 +2,7 @@
 #define GAME_FN_80169BB0_H
 
 #include "Game/CharInfo.h"
-#include "Game/fn_8040_vector_types.h"
+#include "Game/Geometry.h"
 #include "boost/weak_ptr.hpp"
 
 /* Functions that start a pad vibration of a given kind and return the weak pointer to its

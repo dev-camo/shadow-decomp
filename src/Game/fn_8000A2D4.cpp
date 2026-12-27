@@ -5,7 +5,7 @@
 #include "Game/AngleConversion.h"
 #include "Game/NearZero.h"
 #include "Game/UnkBitFlags_80014E04.h"
-#include "Game/fn_8040_vector_types.h"
+#include "Game/Geometry.h"
 #include <dolphin/types.h>
 
 /* The default points, roll, view angles (in radians) and up direction. */

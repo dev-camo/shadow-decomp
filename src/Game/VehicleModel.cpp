@@ -26,7 +26,7 @@
 #include "Game/fn_80411714_resource_groups.h"
 #include "Game/MotionControl.h"
 #include "Game/MotionRange.h"
-#include "Game/fn_8040_vector_types.h"
+#include "Game/Geometry.h"
 #include "boost/scoped_array.hpp"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"

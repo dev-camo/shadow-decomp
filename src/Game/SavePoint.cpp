@@ -36,7 +36,7 @@
 #include "Game/WarpHole.h"
 #include "Game/ResourceRequest.h"
 #include "Game/EnemyManager.h"
-#include "Game/fn_8040_vector_types.h"
+#include "Game/Geometry.h"
 #include "Game/NpcManage.h"
 #include "Game/PlayerManager.h"
 #include "Game/SetManager.h"

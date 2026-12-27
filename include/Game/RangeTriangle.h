@@ -6,7 +6,7 @@
 #include "Game/RotateOrder.h"
 #include "Game/Singleton.h"
 #include "Game/UnkPool_8001FD6C.h"
-#include "Game/fn_8040_vector_types.h"
+#include "Game/Geometry.h"
 #include "rw/rwcore.h"
 #include <dolphin/types.h>
 #include "layout_check.h"

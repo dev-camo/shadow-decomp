@@ -2,7 +2,7 @@
 #define GAME_EFFECTCOMMANDEXEC_H
 
 #include "Game/EffectSystem.h"
-#include "Game/fn_8040_vector_types.h"
+#include "Game/Geometry.h"
 #include "rw/rwcore.h"
 #include "boost/weak_ptr.hpp"
 #include "layout_check.h"

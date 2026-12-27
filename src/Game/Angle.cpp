@@ -1,7 +1,7 @@
-/* Zero rotations, and angles wrapped by whole turns (the original file name is unknown). The
- * startup routine constructs both zero rotations. */
+/* The functions of Angle2 and Angle3, one zero value of each and angles wrapped by whole turns
+ * (file name inferred from the types). The startup routine constructs both zero values. */
 #include "Game/SharedConstants.h"
-#include "Game/fn_8040_vector_types.h"
+#include "Game/Geometry.h"
 #include <cmath>
 
 Angle2 g_zeroRotation2;

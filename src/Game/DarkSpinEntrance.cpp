@@ -7,7 +7,7 @@
 #include "Game/GadgetTypeInfo.h"
 #include "Game/SharedConstants.h"
 #include "Game/CharaColliManager.h"
-#include "Game/fn_8040_vector_types.h"
+#include "Game/Geometry.h"
 #include "Game/TaskManager.h"
 #include "boost/weak_ptr.hpp"
 

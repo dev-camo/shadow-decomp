@@ -10,7 +10,7 @@
 #include "Game/UnkBitFlags_80014E04.h"
 #include "Game/AudioLoopHandle.h"
 #include "Game/GadgetParticleCtrl.h"
-#include "Game/fn_8040_vector_types.h"
+#include "Game/Geometry.h"
 #include "boost/shared_ptr.hpp"
 #include "layout_check.h"
 

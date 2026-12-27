@@ -11,7 +11,7 @@
 #include "Game/ExternalCameraRequest.h"
 #include "Game/UnkManager_80009548.h"
 #include "Game/UnkPathFollower_801B42E0.h"
-#include "Game/fn_8040_vector_types.h"
+#include "Game/Geometry.h"
 #include "boost/bind.hpp"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"

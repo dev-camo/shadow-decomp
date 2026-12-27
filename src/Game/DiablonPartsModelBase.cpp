@@ -16,7 +16,7 @@
 #include "Game/ClumpAttribute.h"
 #include "Game/fn_801A35AC.h"
 #include "Game/MotionControl.h"
-#include "Game/fn_8040_vector_types.h"
+#include "Game/Geometry.h"
 #include "boost/scoped_array.hpp"
 #include "boost/scoped_ptr.hpp"
 #include "boost/shared_ptr.hpp"

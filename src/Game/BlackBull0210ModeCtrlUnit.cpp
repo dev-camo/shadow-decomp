@@ -14,7 +14,7 @@
 #include "Game/GameState.h"
 #include "Game/UnkManager_80074470.h"
 #include "Game/SetControl.h"
-#include "Game/fn_8040_vector_types.h"
+#include "Game/Geometry.h"
 #include "Game/MotionControl.h"
 #include "Game/MotionRange.h"
 #include "Game/UnkManager_80109D64.h"

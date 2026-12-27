@@ -13,7 +13,7 @@
 #include "Game/ToRwV3d.h"
 #include "Game/CharaColliManager.h"
 #include "Game/LandManager.h"
-#include "Game/fn_8040_vector_types.h"
+#include "Game/Geometry.h"
 #include "rw/rpcollis.h"
 #include "rw/rpusrdat.h"
 #include "rw/rpworld.h"

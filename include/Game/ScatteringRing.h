@@ -7,7 +7,7 @@
 #include "Game/Task.h"
 #include "Game/UnkBitFlags_80014E04.h"
 #include "Game/Render.h"
-#include "Game/fn_8040_vector_types.h"
+#include "Game/Geometry.h"
 #include "boost/shared_ptr.hpp"
 #include "rw/rpworld.h"
 #include "layout_check.h"

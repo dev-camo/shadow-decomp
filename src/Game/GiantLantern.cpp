@@ -20,7 +20,7 @@
 #include "Game/SwitchManager.h"
 #include "Game/AudioManager.h"
 #include "Game/CharaColliManager.h"
-#include "Game/fn_8040_vector_types.h"
+#include "Game/Geometry.h"
 #include "Game/MissionManager.h"
 #include "Game/TaskManager.h"
 #include "boost/bind.hpp"

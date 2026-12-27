@@ -34,7 +34,7 @@
 #include "Game/ClumpUtility.h"
 #include "Game/RpAtomicMCC.h"
 #include "Game/ResourceRequest.h"
-#include "Game/fn_8040_vector_types.h"
+#include "Game/Geometry.h"
 #include "Game/TaskManager.h"
 #include "rw/rpdmorph.h"
 #include "rw/rpworld.h"

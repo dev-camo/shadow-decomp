@@ -14,7 +14,7 @@
 #include "Game/UnkBitFlags_80014E04.h"
 #include "Game/AudioManager.h"
 #include "Game/ResourceRequest.h"
-#include "Game/fn_8040_vector_types.h"
+#include "Game/Geometry.h"
 #include "Game/TaskManager.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"

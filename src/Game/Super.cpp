@@ -10,7 +10,7 @@
 #include "Game/PlayerCharaColli.h"
 #include "Game/PlayerMotion.h"
 #include "Game/CharacterResourceManager.h"
-#include "Game/fn_8040_vector_types.h"
+#include "Game/Geometry.h"
 #include <cmath>
 
 /* The length of the player's velocity at which UpdateAccel's factor reaches 1, and the length of

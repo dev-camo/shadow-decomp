@@ -33,7 +33,7 @@
 #include "Game/AudioManager.h"
 #include "Game/EnemyManager.h"
 #include "Game/Random.h"
-#include "Game/fn_8040_vector_types.h"
+#include "Game/Geometry.h"
 #include "Game/NearZero.h"
 #include "layout_check.h"
 

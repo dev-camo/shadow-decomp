@@ -7,7 +7,7 @@
 #include "Game/PlayerBase.h"
 #include "Game/PlayerMotion.h"
 #include "Game/WeaponModel.h"
-#include "Game/fn_8040_vector_types.h"
+#include "Game/Geometry.h"
 
 namespace Player {
 namespace Npc {

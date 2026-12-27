@@ -25,7 +25,7 @@
 #include "Game/ResourceManager.h"
 #include "Game/EnemyManager.h"
 #include "Game/fn_801A35AC.h"
-#include "Game/fn_8040_vector_types.h"
+#include "Game/Geometry.h"
 #include "Game/PlayerManager.h"
 #include "Game/Random.h"
 #include "Game/TaskManager.h"

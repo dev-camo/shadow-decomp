@@ -1,7 +1,7 @@
 #ifndef GAME_GIHPGAUGEENEMY_H
 #define GAME_GIHPGAUGEENEMY_H
 
-#include "Game/fn_8040_vector_types.h"
+#include "Game/Geometry.h"
 #include "boost/scoped_ptr.hpp"
 #include "boost/shared_ptr.hpp"
 #include "layout_check.h"

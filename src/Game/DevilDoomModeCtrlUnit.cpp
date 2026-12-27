@@ -14,7 +14,7 @@
 #include "Game/UnkManager_80074470.h"
 #include "Game/fn_80169BB0.h"
 #include "Game/AudioManager.h"
-#include "Game/fn_8040_vector_types.h"
+#include "Game/Geometry.h"
 #include "Game/fn_8041116C_matrix_stack.h"
 #include "Game/MotionControl.h"
 #include "Game/MotionRange.h"

@@ -2,7 +2,7 @@
 #define GAME_FN_801BFC28_H
 
 #include "Game/UnkBitFlags_80014E04.h"
-#include "Game/fn_8040_vector_types.h"
+#include "Game/Geometry.h"
 
 namespace Vehicle {
 class TVehicleBase;

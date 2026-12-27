@@ -24,7 +24,7 @@
 #include "Game/CharaColliManager.h"
 #include "Game/AudioManager.h"
 #include "Game/ResourceRequest.h"
-#include "Game/fn_8040_vector_types.h"
+#include "Game/Geometry.h"
 #include "Game/MissionManager.h"
 #include "Game/UnkManager_80109D64.h"
 #include "Game/TaskManager.h"

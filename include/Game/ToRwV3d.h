@@ -1,7 +1,7 @@
 #ifndef GAME_TORWV3D_H
 #define GAME_TORWV3D_H
 
-#include "Game/fn_8040_vector_types.h"
+#include "Game/Geometry.h"
 #include <rw/rwcore.h>
 
 /* The vector as an RwV3d (name inferred). Where the result is assigned, the original calls the

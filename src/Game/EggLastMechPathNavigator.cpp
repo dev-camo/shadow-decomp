@@ -3,7 +3,7 @@
  * inlining emits functions last-defined first). */
 #include "Game/EggLastMech.h"
 #include "Game/PathCtrl.h"
-#include "Game/fn_8040_vector_types.h"
+#include "Game/Geometry.h"
 
 namespace EggLastMech {
 

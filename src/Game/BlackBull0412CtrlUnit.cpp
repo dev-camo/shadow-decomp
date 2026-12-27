@@ -5,7 +5,7 @@
 #include "Game/BlackBull0412CtrlUnit.h"
 #include "Game/Random.h"
 #include "Game/SharedConstants.h"
-#include "Game/fn_8040_vector_types.h"
+#include "Game/Geometry.h"
 #include "Game/MotionControl.h"
 #include <cmath>
 

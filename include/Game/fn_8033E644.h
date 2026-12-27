@@ -1,7 +1,7 @@
 #ifndef GAME_FN_8033E644_H
 #define GAME_FN_8033E644_H
 
-#include "Game/fn_8040_vector_types.h"
+#include "Game/Geometry.h"
 #include "boost/shared_ptr.hpp"
 
 class GadgetModelInfo;

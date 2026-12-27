@@ -1,6 +1,6 @@
 #include "Game/EffLocusMultiVtx.h"
 #include "Game/Render.h"
-#include "Game/fn_8040_vector_types.h"
+#include "Game/Geometry.h"
 #include "boost/scoped_array.hpp"
 #include "rw/rwcore.h"
 

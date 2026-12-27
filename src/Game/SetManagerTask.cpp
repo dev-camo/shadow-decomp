@@ -17,7 +17,7 @@
 #include "Game/ResourceManager.h"
 #include "Game/SetFileName.h"
 #include "Game/fn_80177CF8.h"
-#include "Game/fn_8040_vector_types.h"
+#include "Game/Geometry.h"
 
 SetManager::SetManager() {
     m_dataControl = new SetDataControl;

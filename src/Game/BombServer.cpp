@@ -13,7 +13,7 @@
 #include "Game/ResourceRequest.h"
 #include "Game/fn_800EDA3C.h"
 #include "Game/fn_801072C4.h"
-#include "Game/fn_8040_vector_types.h"
+#include "Game/Geometry.h"
 #include "Game/TaskManager.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"

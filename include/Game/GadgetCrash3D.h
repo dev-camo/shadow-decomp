@@ -8,7 +8,7 @@
 #include "Game/EffectLauncher.h"
 #include "Game/RotateOrder.h"
 #include "Game/Task.h"
-#include "Game/fn_8040_vector_types.h"
+#include "Game/Geometry.h"
 #include "boost/shared_ptr.hpp"
 #include <dolphin/types.h>
 #include <rw/rwcore.h>

@@ -16,7 +16,7 @@
 #include "Game/GameState.h"
 #include "Game/UnkObject_800B74B4.h"
 #include "Game/RsFramework.h"
-#include "Game/fn_8040_vector_types.h"
+#include "Game/Geometry.h"
 #include <cmath>
 #include "layout_check.h"
 

@@ -7,7 +7,7 @@
 #include "Game/GadgetCharInfo.h"
 #include "Game/GadgetModelInfo.h"
 #include "Game/Render.h"
-#include "Game/fn_8040_vector_types.h"
+#include "Game/Geometry.h"
 #include "rw/rwcore.h"
 #include "boost/shared_ptr.hpp"
 #include "layout_check.h"

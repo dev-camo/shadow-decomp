@@ -8,7 +8,7 @@
 #include "Game/EnemyStatFunc.h"
 #include "Game/FlyerCommonBase.h"
 #include "Game/SharedConstants.h"
-#include "Game/fn_8040_vector_types.h"
+#include "Game/Geometry.h"
 #include <cmath>
 
 EnemyAIState_FlyerCommonAI_WaitFloating::EnemyAIState_FlyerCommonAI_WaitFloating() : m_ai(0) {}

@@ -14,7 +14,7 @@
 #include "Game/RangePlane.h"
 #include "Game/RangeSphere.h"
 #include "Game/UnkRangeDesc_80037668.h"
-#include "Game/fn_8040_vector_types.h"
+#include "Game/Geometry.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
 

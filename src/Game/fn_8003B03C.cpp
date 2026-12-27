@@ -2,13 +2,13 @@
  * unknown; the functions share one .sdata2 literal pool, USA (GUPE8P) 0x805F1AD8 to 0x805F1B20).
  * Definitions are in reverse address order (deferred inlining emits functions last-defined first).
  * Names and behaviour are inferred from the bodies, except the names of GetAngleXY and GetAngleXZ
- * (see Game/fn_8040_vector_types.h). */
+ * (see Game/Geometry.h). */
 #include <cmath>
 
 #include "Game/CubeRoot.h"
 #include "Game/SharedConstants.h"
 #include "Game/SafeAcos.h"
-#include "Game/fn_8040_vector_types.h"
+#include "Game/Geometry.h"
 
 using Sonicteam::System::Geometry::Line;
 

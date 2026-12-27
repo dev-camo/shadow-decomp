@@ -8,7 +8,7 @@
 #include "Game/UnkManager_80009548.h"
 #include "Game/LandManager.h"
 #include "Game/ByteOrder.h"
-#include "Game/fn_8040_vector_types.h"
+#include "Game/Geometry.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
 #include <cstddef>

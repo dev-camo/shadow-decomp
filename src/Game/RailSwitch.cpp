@@ -15,7 +15,7 @@
 #include "Game/UnkRailRoute_8054B8E0.h"
 #include "Game/AudioManager.h"
 #include "Game/ResourceRequest.h"
-#include "Game/fn_8040_vector_types.h"
+#include "Game/Geometry.h"
 #include "Game/TaskManager.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"

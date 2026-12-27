@@ -5,7 +5,7 @@
 #include "Game/GunSoldierStateData.h"
 #include "Game/Random.h"
 #include "Game/SharedConstants.h"
-#include "Game/fn_8040_vector_types.h"
+#include "Game/Geometry.h"
 
 Vector3 *fn_80198BD8(Enemy *enemy) {
     return &enemy->field_0x48;

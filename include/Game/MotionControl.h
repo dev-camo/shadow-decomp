@@ -1,7 +1,7 @@
 #ifndef GAME_MOTIONCONTROL_H
 #define GAME_MOTIONCONTROL_H
 
-#include "Game/fn_8040_vector_types.h"
+#include "Game/Geometry.h"
 #include "Game/fn_80410630_pack.h"
 #include "Game/fn_8041116C_matrix_stack.h"
 #include "Game/fn_80413B30_motion_keys.h"

@@ -4,7 +4,7 @@
 #include "Game/Callback.h"
 #include "Game/PlayerMotion.h"
 #include "Game/PlayerMotionEventArgs.h"
-#include "Game/fn_8040_vector_types.h"
+#include "Game/Geometry.h"
 #include "boost/function.hpp"
 #include "boost/shared_ptr.hpp"
 #include <vector>

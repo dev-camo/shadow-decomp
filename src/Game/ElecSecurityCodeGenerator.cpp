@@ -10,7 +10,7 @@
 #include "Game/SwitchManager.h"
 #include "Game/UnkOwnerSet_80260E48.h"
 #include "Game/ResourceRequest.h"
-#include "Game/fn_8040_vector_types.h"
+#include "Game/Geometry.h"
 #include "Game/PlayerManager.h"
 #include "Game/TaskManager.h"
 #include "Game/ScoreData.h"

@@ -3,7 +3,7 @@
 
 #include "Game/Callback.h"
 #include "Game/MotionControl.h"
-#include "Game/fn_8040_vector_types.h"
+#include "Game/Geometry.h"
 #include <map>
 #include "Game/EnemyMotionEventArg.h"
 #include "layout_check.h"

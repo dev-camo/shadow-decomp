@@ -5,7 +5,7 @@
 #include "Game/EnemyParaFunc.h"
 #include "Game/EnemyStatFunc.h"
 #include "Game/EnemyWalker.h"
-#include "Game/fn_8040_vector_types.h"
+#include "Game/Geometry.h"
 
 EnemyAIState_EnemyWalkerAI_ReturnHome::EnemyAIState_EnemyWalkerAI_ReturnHome() : m_ai(0) {}
 

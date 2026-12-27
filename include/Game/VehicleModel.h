@@ -2,7 +2,7 @@
 #define GAME_VEHICLEMODEL_H
 
 #include "Game/ExternalMotion.h"
-#include "Game/fn_8040_vector_types.h"
+#include "Game/Geometry.h"
 #include "boost/function.hpp"
 #include "boost/scoped_ptr.hpp"
 #include <dolphin/types.h>

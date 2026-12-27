@@ -9,7 +9,7 @@
 #include "Game/Npc.h"
 #include "Game/PlayerBase.h"
 #include "Game/PlayerUtility.h"
-#include "Game/fn_8040_vector_types.h"
+#include "Game/Geometry.h"
 #include <cmath>
 
 namespace Player {

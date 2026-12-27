@@ -7,7 +7,7 @@
 #include "Game/CharInfo.h"
 #include "Game/PJSCameraTargetInfo.h"
 #include "Game/UnkManager_80009548.h"
-#include "Game/fn_8040_vector_types.h"
+#include "Game/Geometry.h"
 #include "Game/PlayerManager.h"
 #include "boost/shared_ptr.hpp"
 

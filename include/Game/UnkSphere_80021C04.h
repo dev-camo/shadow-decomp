@@ -1,7 +1,7 @@
 #ifndef GAME_UNKSPHERE_80021C04_H
 #define GAME_UNKSPHERE_80021C04_H
 
-#include "Game/fn_8040_vector_types.h"
+#include "Game/Geometry.h"
 #include "layout_check.h"
 
 /* A sphere of a centre and a radius (placeholder name; layout from the constructor at 0x80021C04,

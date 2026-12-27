@@ -13,7 +13,7 @@
 /* Nothing here uses the task group. The file's .sbss starts with its instance pointer (USA (GUPE8P)
  * 0x805EE558), so the original file includes the class (see Game/Singleton.h). */
 #include "Game/UnkTaskGroup_801D0A78.h"
-#include "Game/fn_8040_vector_types.h"
+#include "Game/Geometry.h"
 
 namespace Player {
 namespace Control {

@@ -1,7 +1,7 @@
 #ifndef GAME_FN_80209B58_H
 #define GAME_FN_80209B58_H
 
-#include "Game/fn_8040_vector_types.h"
+#include "Game/Geometry.h"
 #include "layout_check.h"
 
 class Task;

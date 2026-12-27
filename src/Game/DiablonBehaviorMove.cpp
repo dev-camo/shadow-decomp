@@ -3,7 +3,7 @@
  * functions last-defined first). */
 #include "Game/DiablonBehaviorBase.h"
 #include "Game/DiablonExecuter.h"
-#include "Game/fn_8040_vector_types.h"
+#include "Game/Geometry.h"
 #include <cmath>
 
 namespace Boss {

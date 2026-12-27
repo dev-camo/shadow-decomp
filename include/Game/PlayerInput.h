@@ -1,7 +1,7 @@
 #ifndef GAME_PLAYERINPUT_H
 #define GAME_PLAYERINPUT_H
 
-#include "Game/fn_8040_vector_types.h"
+#include "Game/Geometry.h"
 #include <dolphin/types.h>
 #include "layout_check.h"
 

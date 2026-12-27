@@ -768,8 +768,8 @@ config.libs = [
             Object(Matching, "Game/EggMecaCtrlUnit.cpp", cflags=cflags_guarded),
             # In portable builds GET_ATK initializes the timer read by its first Update.
             Object(Matching, "Game/EggMecaModeCtrlUnit.cpp", cflags=cflags_guarded),
-            Object(Matching, "Game/fn_8004924C.cpp", cflags=cflags_game_cpp),
-            Object(Matching, "Game/fn_8004962C.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/Math.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/MatrixUtility.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/AllocateMemory.cpp", cflags=cflags_game_cpp),
             # Portable builds keep the message text offsets and convert the file and font
             # byte orders independently of the host.
@@ -1971,23 +1971,23 @@ config.libs = [
             ),
             Object(Matching, "Game/Pi.cpp", cflags=cflags_game_cpp),
             # The math classes: matrix, matrix stack, plane, quaternion, random numbers and vectors.
-            Object(Matching, "Game/fn_8040B034.cpp", cflags=cflags_library_guarded),
+            Object(Matching, "Game/Matrix34.cpp", cflags=cflags_library_guarded),
             # Matching workaround: extab_padding writes the original's two padding bytes of the
             # constructor's exception action record (extab+0x26, ac 02 in all three regions). MWCC
             # fills that padding with leftover stack contents, so no compiler host reproduces it;
             # the code and the meaningful exception data match.
             Object(
                 Matching,
-                "Game/fn_8040C204.cpp",
+                "Game/MatrixStack.cpp",
                 cflags=cflags_library,
                 extab_padding=b"\xac\x02",
             ),
-            Object(Matching, "Game/fn_8040C340.cpp", cflags=cflags_library),
-            Object(Matching, "Game/fn_8040C3EC.cpp", cflags=cflags_library),
-            Object(Matching, "Game/fn_8040CB2C.cpp", cflags=cflags_library),
-            Object(Matching, "Game/fn_8040CBF8.cpp", cflags=cflags_library),
-            Object(Matching, "Game/fn_8040CD74.cpp", cflags=cflags_library),
-            Object(Matching, "Game/fn_8040D044.cpp", cflags=cflags_library),
+            Object(Matching, "Game/Plane.cpp", cflags=cflags_library),
+            Object(Matching, "Game/Quat.cpp", cflags=cflags_library),
+            Object(Matching, "Game/RandomGenerator.cpp", cflags=cflags_library),
+            Object(Matching, "Game/Vector2.cpp", cflags=cflags_library),
+            Object(Matching, "Game/Vector3.cpp", cflags=cflags_library),
+            Object(Matching, "Game/Vector3Utility.cpp", cflags=cflags_library),
             Object(Matching, "Game/ColorARGB.cpp", cflags=cflags_library),
             # Pad manager, split by role while the poll still differs. Boundaries inferred.
             Object(
@@ -2036,7 +2036,7 @@ config.libs = [
             # and shorten the code by 48 bytes. Revisit when the original file flags are known.
             Object(
                 Matching,
-                "Game/fn_8040E970.cpp",
+                "Game/Angle.cpp",
                 cflags=cflags_game_cpp,
                 extra_cflags=["-Cpp_exceptions on", "-sdata 0", "-sdata2 0"],
             ),
@@ -2053,7 +2053,7 @@ config.libs = [
             # .rodata (-sdata2 0); revisit when the original unit's flags are known.
             Object(
                 Matching,
-                "Game/fn_8040EFA4.cpp",
+                "Game/Interpolation.cpp",
                 cflags=cflags_game_cpp,
                 extra_cflags=["-Cpp_exceptions on", "-sdata2 0"],
             ),
@@ -2063,7 +2063,7 @@ config.libs = [
             # of the inline math functions and of operator*, which the link discards).
             Object(
                 Matching,
-                "Game/fn_8040F364.cpp",
+                "Game/Geometry.cpp",
                 cflags=cflags_game_cpp,
                 extra_cflags=["-Cpp_exceptions on", "-sdata2 0"],
             ),
@@ -2072,7 +2072,7 @@ config.libs = [
             # sqrtf static locals, which the link discards).
             Object(
                 Matching,
-                "Game/fn_804103E8.cpp",
+                "Game/IntegrateMotion.cpp",
                 cflags=cflags_game_cpp,
                 extra_cflags=["-Cpp_exceptions on", "-sdata2 0"],
             ),

@@ -10,7 +10,7 @@
 #include "Game/PlayerMotion.h"
 #include "Game/UnkManager_80074470.h"
 #include "Game/ResourceManager.h"
-#include "Game/fn_8040_vector_types.h"
+#include "Game/Geometry.h"
 #include "boost/bind.hpp"
 
 namespace Player {

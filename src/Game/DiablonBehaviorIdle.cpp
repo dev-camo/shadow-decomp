@@ -4,7 +4,7 @@
 #include "Game/DiablonBehaviorBase.h"
 #include "Game/DiablonExecuter.h"
 #include "Game/AngleConversion.h"
-#include "Game/fn_8040_vector_types.h"
+#include "Game/Geometry.h"
 #include "Game/MinMax.h"
 #include <cmath>
 

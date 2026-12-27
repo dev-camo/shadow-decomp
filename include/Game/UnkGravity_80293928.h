@@ -1,7 +1,7 @@
 #ifndef GAME_UNKGRAVITY_80293928_H
 #define GAME_UNKGRAVITY_80293928_H
 
-#include "Game/fn_8040_vector_types.h"
+#include "Game/Geometry.h"
 #include <dolphin/types.h>
 
 /* The stage's gravity direction (names inferred except for GetVector; the behaviour is inferred

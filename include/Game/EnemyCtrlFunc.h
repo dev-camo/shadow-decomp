@@ -1,7 +1,7 @@
 #ifndef GAME_ENEMYCTRLFUNC_H
 #define GAME_ENEMYCTRLFUNC_H
 
-#include "Game/fn_8040_vector_types.h"
+#include "Game/Geometry.h"
 #include "layout_check.h"
 
 /* Original RTTI name. Seven virtual slots and no virtual destructor; the vptr follows 0x18 bytes

@@ -9,7 +9,7 @@
 #include "Game/PlayerPath.h"
 #include "Game/RotateOrder.h"
 #include "Game/WeaponKind.h"
-#include "Game/fn_8040_vector_types.h"
+#include "Game/Geometry.h"
 #include "boost/weak_ptr.hpp"
 #include <dolphin/types.h>
 #include "layout_check.h"

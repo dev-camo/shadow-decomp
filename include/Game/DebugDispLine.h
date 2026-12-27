@@ -2,7 +2,7 @@
 #define GAME_DEBUGDISPLINE_H
 
 #include "Game/DebugDispBase.h"
-#include "Game/fn_8040_vector_types.h"
+#include "Game/Geometry.h"
 #include "layout_check.h"
 
 namespace SonicteamUSA {

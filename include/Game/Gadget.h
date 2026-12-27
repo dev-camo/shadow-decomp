@@ -3,7 +3,7 @@
 
 #include "Game/SetAdapter.h"
 #include "Game/Task.h"
-#include "Game/fn_8040_vector_types.h"
+#include "Game/Geometry.h"
 #include "layout_check.h"
 
 extern "C" {

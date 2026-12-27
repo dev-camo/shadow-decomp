@@ -2,7 +2,7 @@
 #define GAME_FN_8041116C_MATRIX_STACK_H
 
 #include "Game/MatrixStack.h"
-#include "Game/fn_8040_vector_types.h"
+#include "Game/Geometry.h"
 
 extern "C" {
 

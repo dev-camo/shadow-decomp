@@ -41,7 +41,7 @@
 #include "Game/UnkWorldProbe_80021FE4.h"
 #include "Game/VacuumObject.h"
 #include "Game/fn_801A35AC.h"
-#include "Game/fn_8040_vector_types.h"
+#include "Game/Geometry.h"
 #include "boost/bind.hpp"
 #include "boost/enable_shared_from_this.hpp"
 #include "boost/function.hpp"

@@ -20,7 +20,7 @@
 #include "Game/ScatteringWeapon.h"
 #include "Game/AngleConversion.h"
 #include "Game/MetersToUnits.h"
-#include "Game/fn_8040_vector_types.h"
+#include "Game/Geometry.h"
 #include <dolphin/types.h>
 
 static Weapon::Kind::Id s_specialWeaponIds[11] = {

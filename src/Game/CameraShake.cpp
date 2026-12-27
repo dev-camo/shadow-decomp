@@ -5,7 +5,7 @@
 
 #include "Game/CameraModeUser.h"
 #include "Game/NearZero.h"
-#include "Game/fn_8040_vector_types.h"
+#include "Game/Geometry.h"
 
 #include <cmath>
 

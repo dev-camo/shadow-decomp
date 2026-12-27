@@ -12,9 +12,9 @@
  * The game C++ flags (-inline level=1) do not expand a function whose body calls another inline
  * function. So the tests of floats and both IsNearEqual are called, every file that uses one also
  * compiles a weak copy of it, and the link keeps the first copy. In PoleHolder, the 0.0001 literal
- * of that copy puts the file's .sdata2 literals in the original order (measured), and
- * fn_8040F364.cpp has the literal of its copy in .rodata. The two tests of a vector's length are
- * expanded everywhere; the PS2 release (SLUS-21261) has a copy of both. */
+ * of that copy puts the file's .sdata2 literals in the original order (measured), and Geometry.cpp
+ * has the literal of its copy in .rodata. The two tests of a vector's length are expanded
+ * everywhere; the PS2 release (SLUS-21261) has a copy of both. */
 
 /* Whether the absolute value is below 0.0001. */
 inline bool IsNearZero(float value) {
@@ -27,7 +27,7 @@ inline bool IsZero(float value) {
     return std::fabs(value) < 0.0001f;
 }
 
-/* Whether IsZero accepts each component. The function is in Game/fn_8004962C.cpp. */
+/* Whether IsZero accepts each component. The function is in Game/MatrixUtility.cpp. */
 bool IsZero(const Vector3 &v);
 
 /* Whether the squared length is below 0.0001 (PS2 release 0x2B2CD0). */

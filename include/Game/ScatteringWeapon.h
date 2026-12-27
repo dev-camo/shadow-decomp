@@ -2,7 +2,7 @@
 #define GAME_SCATTERINGWEAPON_H
 
 #include "Game/WeaponKind.h"
-#include "Game/fn_8040_vector_types.h"
+#include "Game/Geometry.h"
 
 /* Allocates a 0x80-byte ScatteringWeapon task under the Gadget root and, when the allocation
  * succeeds (null check at 0x80221BEC, USA (GUPE8P)), constructs it (0x8022212C): the task copies

@@ -27,7 +27,7 @@
 #include "Game/InitManager.h"
 #include "Game/CharacterResourceManager.h"
 #include "Game/ResourceManager.h"
-#include "Game/fn_8040_vector_types.h"
+#include "Game/Geometry.h"
 #include "Game/NpcManage.h"
 #include "Game/TaskManager.h"
 #include "boost/shared_ptr.hpp"

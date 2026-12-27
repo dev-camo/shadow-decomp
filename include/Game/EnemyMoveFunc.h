@@ -1,7 +1,7 @@
 #ifndef GAME_ENEMYMOVEFUNC_H
 #define GAME_ENEMYMOVEFUNC_H
 
-#include "Game/fn_8040_vector_types.h"
+#include "Game/Geometry.h"
 #include "layout_check.h"
 
 /* Original RTTI name. Method placeholders identify the original base-vtable implementations.

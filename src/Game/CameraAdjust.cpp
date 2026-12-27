@@ -5,7 +5,7 @@
 #include "Game/CameraAdjust.h"
 #include "Game/UnkBitFlags_80014E04.h"
 #include "Game/NearZero.h"
-#include "Game/fn_8040_vector_types.h"
+#include "Game/Geometry.h"
 
 using SonicteamUSA::System::Camera::CameraAdjust;
 using SonicteamUSA::System::Camera::CameraMode;

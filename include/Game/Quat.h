@@ -74,7 +74,9 @@ inline Quat operator*(const Quat &quat, float factor) {
     return Quat::Product(quat, factor);
 }
 
-extern Quat lbl_805E0780; /* zero */
-extern Quat lbl_805E0790; /* identity */
+/* The quaternion whose four components are 0, which nothing uses, and the one of no rotation, both
+ * built at startup (names inferred). */
+extern Quat g_zeroQuat;
+extern Quat g_identityQuat;
 
 #endif

@@ -16,7 +16,7 @@
 #include "Game/GameState.h"
 #include "Game/NearZero.h"
 #include "Game/StageStatus.h"
-#include "Game/fn_8040_vector_types.h"
+#include "Game/Geometry.h"
 #include "boost/bind.hpp"
 
 namespace {

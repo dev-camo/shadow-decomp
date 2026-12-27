@@ -4,7 +4,7 @@
 #include "Game/UnkBitFlags_80014E04.h"
 #include "Game/AttackHitList.h"
 #include "Game/VehicleKind.h"
-#include "Game/fn_8040_vector_types.h"
+#include "Game/Geometry.h"
 #include "boost/shared_ptr.hpp"
 #include <dolphin/types.h>
 #include "layout_check.h"

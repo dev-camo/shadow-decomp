@@ -6,7 +6,7 @@
 #include "Game/EffectLauncher.h"
 #include "Game/EnemyDispCommon.h"
 #include "Game/GameState.h"
-#include "Game/fn_8040_vector_types.h"
+#include "Game/Geometry.h"
 
 boost::weak_ptr<Effect::System::EffectElement> fn_801A1F54(const Vector3 *position,
                                                            const Vector3 *vector, int id) {

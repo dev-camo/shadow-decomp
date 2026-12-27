@@ -2,7 +2,7 @@
 #define GAME_UNKPATHFOLLOWER_801B42E0_H
 
 #include "Game/PathCtrl.h"
-#include "Game/fn_8040_vector_types.h"
+#include "Game/Geometry.h"
 #include "boost/scoped_ptr.hpp"
 #include "layout_check.h"
 

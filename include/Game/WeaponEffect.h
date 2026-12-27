@@ -4,7 +4,7 @@
 #include "Game/CharInfo.h"
 #include "Game/EffectElement.h"
 #include "Game/EffectLauncherIndex.h"
-#include "Game/fn_8040_vector_types.h"
+#include "Game/Geometry.h"
 #include "boost/weak_ptr.hpp"
 
 /* The effects of the weapons and their bullets, which run in the time of the weapon's owner. The

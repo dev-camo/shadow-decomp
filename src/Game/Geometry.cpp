@@ -1,14 +1,15 @@
-/* Rotation and segment helpers (the unit's original file name is unknown): angles about the axes
- * from direction vectors, the angle between two vectors, the projection of a vector, the closest
- * point on a segment, axis-angle matrices, and the conversions between angles, matrices and
- * quaternions. The names and the descriptions of behaviour are inferred from the code. Definitions
- * are in reverse address order (deferred inlining emits functions last-defined first). */
+/* Rotation and segment helpers (file name inferred; the library has its class Line in a namespace
+ * Geometry): angles about the axes from direction vectors, the angle between two vectors, the
+ * projection of a vector, the closest point on a segment, axis-angle matrices, and the conversions
+ * between angles, matrices and quaternions. The names and the descriptions of behaviour are
+ * inferred from the code. Definitions are in reverse address order (deferred inlining emits
+ * functions last-defined first). */
 #include <cmath>
 
 #include "Game/SharedConstants.h"
 #include "Game/NearZero.h"
 #include "Game/SineCosine.h"
-#include "Game/fn_8040_vector_types.h"
+#include "Game/Geometry.h"
 
 using Sonicteam::System::Geometry::Line;
 

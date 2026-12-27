@@ -1,7 +1,7 @@
 #ifndef GAME_VACUUMRING_H
 #define GAME_VACUUMRING_H
 
-#include "Game/fn_8040_vector_types.h"
+#include "Game/Geometry.h"
 
 class CharCommand;
 

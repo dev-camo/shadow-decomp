@@ -1,7 +1,7 @@
 #ifndef GAME_COLLISIONEFFECT_H
 #define GAME_COLLISIONEFFECT_H
 
-#include "Game/fn_8040_vector_types.h"
+#include "Game/Geometry.h"
 #include "boost/scoped_ptr.hpp"
 #include "layout_check.h"
 

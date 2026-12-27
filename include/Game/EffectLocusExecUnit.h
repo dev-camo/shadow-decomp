@@ -1,7 +1,7 @@
 #ifndef GAME_EFFECTLOCUSEXECUNIT_H
 #define GAME_EFFECTLOCUSEXECUNIT_H
 
-#include "Game/fn_8040_vector_types.h"
+#include "Game/Geometry.h"
 #include "Game/EffectSystem.h"
 #include "layout_check.h"
 
