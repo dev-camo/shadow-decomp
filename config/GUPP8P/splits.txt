@@ -3849,12 +3849,12 @@ Game/WeaponCannonBase.cpp:
 	.sdata      start:0x805E4CB8 end:0x805E4CC8
 	.sdata2     start:0x805F3008 end:0x805F3010
 
-Game/fn_8005E26C.cpp:
+Game/WeaponData.cpp:
 	.text       start:0x8005E394 end:0x8005E454
 	.rodata     start:0x804AE260 end:0x804AE2A0
 	.data       start:0x8051FA88 end:0x8051FAD0
 
-Game/fn_8005E32C.cpp:
+Game/WeaponEffect.cpp:
 	.text       start:0x8005E454 end:0x8005E654
 
 Game/WeaponBlackBarrel.cpp:
@@ -3887,7 +3887,7 @@ Game/WeaponHandGun.cpp:
 	.sdata      start:0x805E4D18 end:0x805E4D38
 	.sdata2     start:0x805F3048 end:0x805F3070
 
-Game/fn_8005B760.cpp:
+Game/Weapon.cpp:
 	.text       start:0x8005B888 end:0x8005C1F4
 	.rodata     start:0x804AD9B8 end:0x804ADAF0
 	.data       start:0x8051F058 end:0x8051F530
@@ -3956,7 +3956,7 @@ Game/WeaponBigBarrel.cpp:
 	.sdata      start:0x805E4C58 end:0x805E4C78
 	.sdata2     start:0x805F2F68 end:0x805F2F80
 
-Game/EggBazooka.cpp:
+Game/WeaponEggBazooka.cpp:
 	.text       start:0x801F3F18 end:0x801F4198
 	.ctors      start:0x804AAE50 end:0x804AAE54
 	.rodata     start:0x804EC468 end:0x804EC558
@@ -4019,7 +4019,7 @@ Game/WeaponTankCannon.cpp:
 	.sdata      start:0x805E4EC0 end:0x805E4EE0
 	.sdata2     start:0x805F32F0 end:0x805F3308
 
-Game/fn_800690D8.cpp:
+Game/WeaponUtility.cpp:
 	.text       start:0x80069200 end:0x8006977C
 	.sdata2     start:0x805F3308 end:0x805F3310
 
@@ -4039,7 +4039,7 @@ Game/WeaponVulcan.cpp:
 	.sdata      start:0x805E4EE0 end:0x805E4F00
 	.sdata2     start:0x805F3310 end:0x805F3338
 
-Game/EggGun.cpp:
+Game/WeaponEggGun.cpp:
 	.text       start:0x801F4198 end:0x801F45D8
 	.ctors      start:0x804AAE54 end:0x804AAE58
 	.rodata     start:0x804EC558 end:0x804EC638
@@ -4059,7 +4059,7 @@ Game/ElecCoreProgram.cpp:
 	.sbss       start:0x805F0B88 end:0x805F0BF8
 	.sdata2     start:0x805F7568 end:0x805F7638
 
-Game/fn_801F6488.cpp:
+Game/WeaponBattery.cpp:
 	.text       start:0x801F6798 end:0x801F68EC
 	.ctors      start:0x804AAE5C end:0x804AAE60
 	.rodata     start:0x804EC868 end:0x804EC880
@@ -4821,7 +4821,7 @@ Game/WeaponSpecialHealCannon.cpp:
 	.sdata      start:0x805EBB18 end:0x805EBB38
 	.sdata2     start:0x805F8FD0 end:0x805F8FE8
 
-Game/WeaponSpecialInitialize.cpp:
+Game/WeaponSpecial.cpp:
 	.text       start:0x80275EB8 end:0x80275F20
 
 Game/WeaponSpecialKatana.cpp:
@@ -5978,7 +5978,7 @@ Game/TimerMessage.cpp:
 	.sbss       start:0x805F1848 end:0x805F1858
 	.sdata2     start:0x805FA420 end:0x805FA428
 
-Game/ChaosSpear.cpp:
+Game/WeaponChaosSpear.cpp:
 	.text       start:0x802F0CA8 end:0x802F17A8
 	.rodata     start:0x8050A1E8 end:0x8050A310
 	.data       start:0x8055AE30 end:0x8055AEB8
@@ -5986,7 +5986,7 @@ Game/ChaosSpear.cpp:
 	.sbss       start:0x805F1858 end:0x805F1860
 	.sdata2     start:0x805FA428 end:0x805FA448
 
-Game/DarkHammer.cpp:
+Game/WeaponDarkHammer.cpp:
 	.text       start:0x802F17A8 end:0x802F1D08
 	.ctors      start:0x804AB014 end:0x804AB018
 	.rodata     start:0x8050A310 end:0x8050A408
@@ -5994,7 +5994,7 @@ Game/DarkHammer.cpp:
 	.sdata      start:0x805EDAB0 end:0x805EDAD0
 	.sdata2     start:0x805FA448 end:0x805FA468
 
-Game/HeavyShot.cpp:
+Game/WeaponHeavyShot.cpp:
 	.text       start:0x802F1D08 end:0x802F2128
 	.ctors      start:0x804AB018 end:0x804AB01C
 	.rodata     start:0x8050A408 end:0x8050A500

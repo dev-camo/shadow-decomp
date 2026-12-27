@@ -1,10 +1,12 @@
 /* The weapons' effect helpers and the two hooks that WeaponDataStart and WeaponDataEnd call for
- * them. The file name is a placeholder after its first function. The hooks fn_8005E300 and
- * fn_8005E26C call the empty fn_8005E528 and fn_8005E524 (USA (GUPE8P) 0x8005E314 and 0x8005E28C),
- * so these belong to another file: the compiler expands an empty function of the same file. That
- * the effect helpers go with the two and not with the callers is inferred. Definitions are in
- * reverse address order (deferred inlining emits functions last-defined first). */
-#include "Game/fn_8005E418.h"
+ * them. File name inferred from the alphabetical link order of the North American Xbox release (see
+ * Game/Weapon.cpp), where the file stands between WeaponData.cpp and WeaponEggBazooka.cpp
+ * (0x265AC0). The hooks fn_8005E300 and fn_8005E26C call the empty fn_8005E528 and fn_8005E524 (USA
+ * (GUPE8P) 0x8005E314 and 0x8005E28C), so these belong to another file: the compiler expands an
+ * empty function of the same file. That the effect helpers go with the two and not with the callers
+ * is inferred. Definitions are in reverse address order (deferred inlining emits functions
+ * last-defined first). */
+#include "Game/WeaponEffect.h"
 #include "Game/CharInfo.h"
 #include "Game/EffectElement.h"
 #include "Game/EffectLauncher.h"

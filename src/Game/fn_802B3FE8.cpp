@@ -3,7 +3,7 @@
  * .rodata from 0x804FDD78, the end of this table. Original file name unknown. */
 #include "Game/CharInfo.h"
 #include "Game/UnkResult_80051B58.h"
-#include "Game/fn_8005E418.h"
+#include "Game/WeaponEffect.h"
 #include "boost/weak_ptr.hpp"
 
 /* The effect ids of hit kind 1, by the hit's field_0x30: only 1, 5 and 9 have one. */

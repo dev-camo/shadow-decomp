@@ -1,13 +1,12 @@
-#ifndef GAME_WEAPONSPECIALINITIALIZE_H
-#define GAME_WEAPONSPECIALINITIALIZE_H
+#ifndef GAME_WEAPONSPECIAL_H
+#define GAME_WEAPONSPECIAL_H
 
 /* The load and unload hooks of the six special weapons and the two functions that call them all
- * (file name inferred: the file stands between WeaponSpecialHealCannon.cpp and
- * WeaponSpecialKatana.cpp in the alphabetical link order). Each weapon's file defines its pair;
- * that they are Initialize and Finalize hooks is inferred from the calls they make, which match
+ * (file name: see Game/WeaponSpecial.cpp). Each weapon's file defines its pair; that they are
+ * Initialize and Finalize hooks is inferred from the calls they make, which match
  * Weapon::HeavyShot::Initialize and Finalize. WeaponSpecialSatelliteLaser is named from RTTI
- * (WeaponSpecialSatelliteLaser::SatelliteLaser); the other five classes live in unnamed
- * namespaces, so their hook namespaces follow the sister file by inference. */
+ * (WeaponSpecialSatelliteLaser::SatelliteLaser); the other five classes live in unnamed namespaces,
+ * so their hook namespaces follow the sister file by inference. */
 
 namespace WeaponSpecial {
 

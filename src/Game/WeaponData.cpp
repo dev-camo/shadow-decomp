@@ -1,12 +1,14 @@
 /* WeaponDataStart and WeaponDataEnd set-object hooks (loading/unloading
- * "common/WeaponResource.one"). Definitions are in reverse address order (deferred inlining emits
- * functions last-defined first). */
+ * "common/WeaponResource.one"). File name inferred from the two gadgets and from the alphabetical
+ * link order of the North American Xbox release (see Game/Weapon.cpp), where the file stands
+ * between WeaponDarkHammer.cpp and WeaponEffect.cpp (0x2659F0). Definitions are in reverse address
+ * order (deferred inlining emits functions last-defined first). */
 #include "Game/WeaponItem.h"
-#include "Game/fn_8005E418.h"
+#include "Game/WeaponEffect.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/ResourceOneFileReq.h"
 #include "Game/ResourceManager.h"
-#include "Game/WeaponSpecialInitialize.h"
+#include "Game/WeaponSpecial.h"
 
 GadgetTypeInfo lbl_8051E968 = {
     "WeaponDataStart", fn_8005E300, fn_8005E2FC, 0, 0, 0x80, 0x2584, 1, 0, 0, 0,

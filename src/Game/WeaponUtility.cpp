@@ -1,6 +1,9 @@
 /* Bullet-parameter constructors for UnkParams_80051D10 and weapon shot parameter builders
- * (fn_800690D8-fn_80069540). Definitions are in reverse address order (deferred inlining emits
- * functions last-defined first). */
+ * (fn_800690D8-fn_80069540). File name inferred from the alphabetical link order of the North
+ * American Xbox release (see Game/Weapon.cpp), where the file stands between WeaponTorch.cpp and
+ * WeaponVacuumBase.cpp (0x2722F0), and from the namespace GadgetUtility of the RTTI strings.
+ * Definitions are in reverse address order (deferred inlining emits functions last-defined
+ * first). */
 #include "Game/CharInfo.h"
 #include "Game/UnkParams_80051D10.h"
 #include "Game/WeaponBase.h"

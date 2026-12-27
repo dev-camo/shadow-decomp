@@ -8,7 +8,7 @@
 #include "Game/Target.h"
 #include "Game/fn_80169BB0.h"
 #include "Game/AudioManager.h"
-#include "Game/fn_8005E418.h"
+#include "Game/WeaponEffect.h"
 #include "Game/TaskManager.h"
 #include "boost/shared_ptr.hpp"
 

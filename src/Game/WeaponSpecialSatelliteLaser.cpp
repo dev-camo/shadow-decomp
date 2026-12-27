@@ -9,7 +9,7 @@
 #include "Game/WeaponItem.h"
 #include "Game/WeaponLockonBase.h"
 #include "Game/ResourceRequest.h"
-#include "Game/WeaponSpecialInitialize.h"
+#include "Game/WeaponSpecial.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/weak_ptr.hpp"
 #include "layout_check.h"

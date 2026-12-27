@@ -3,8 +3,8 @@
 
 namespace Weapon {
 
-/* The kinds of the weapons: the index of a record in the weapon table (Game/fn_8005B760.cpp) and in
- * the table of the bullets (Game/fn_80051AC8.cpp). The enumerators are the names in the weapons'
+/* The kinds of the weapons: the index of a record in the weapon table (Game/Weapon.cpp) and in the
+ * table of the bullets (Game/fn_80051AC8.cpp). The enumerators are the names in the weapons'
  * descriptions; the last four weapons have no description and are named after the namespaces of
  * their classes. The kinds 6 and 46 are not used.
  *
