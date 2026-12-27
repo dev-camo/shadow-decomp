@@ -31,16 +31,16 @@ class AntiAircraftRifle : public WeaponGunBase {
     virtual void fn_8005CFF0(const Vector3 *position, const UnkRotation3 *rotation);
     /* Forwards field_0x1C unchecked after construction; requires a live model. */
     virtual void Update(float dt);
-    /* Fires a bullet of the kind m_kind from frame 0, plays shot effects at frame 0 (with
-     * lbl_805EF980) and effect 0xDE at frame 1 (falling back to frame 0 when index 1 is out of
-     * range), and advances shot state. Requires a live field_0x1C model with usable frame-0 storage
-     * and the PlayShotEffects preconditions. When m_owner is live, fn_8005E418 makes the scale of
-     * its CharInfo::m_frameTime the time-scale source of effect 0xDE and releases the owner lock
-     * before returning; that storage must remain valid while the effect is updated (an expired
-     * owner falls back to global storage). */
+    /* Fires a bullet of the kind m_kind from frame 0, plays shot effects at frame 0 (without an
+     * owner) and effect 0xDE at frame 1 (falling back to frame 0 when index 1 is out of range), and
+     * advances shot state. Requires a live field_0x1C model with usable frame-0 storage and the
+     * PlayShotEffects preconditions. When m_owner is live, fn_8005E418 makes the scale of its
+     * CharInfo::m_frameTime the time-scale source of effect 0xDE and releases the owner lock before
+     * returning; that storage must remain valid while the effect is updated (an expired owner falls
+     * back to global storage). */
     virtual float Shoot(const Vector3 &arg);
-    /* Fires a targeted bullet of the kind m_kind from frame 0, plays shot effects at frame 0 (with
-     * lbl_805EF980) and effect 0xDE at frame 1 (falling back to frame 0 when index 1 is out of
+    /* Fires a targeted bullet of the kind m_kind from frame 0, plays shot effects at frame 0
+     * (without an owner) and effect 0xDE at frame 1 (falling back to frame 0 when index 1 is out of
      * range), and advances shot state. Requires a live field_0x1C model with usable frame-0 storage
      * and the PlayShotEffects preconditions. When m_owner is live, fn_8005E418 makes the scale of
      * its CharInfo::m_frameTime the time-scale source of effect 0xDE and releases the owner lock
@@ -59,8 +59,7 @@ class AntiAircraftRifle : public WeaponGunBase {
      * source of the effect and releases the owner lock before returning; that storage must remain
      * valid while the effect is updated (an expired owner falls back to global storage). */
     static void PlayShotEffects(const Matrix34 *matrix, const boost::weak_ptr<CharInfo> &owner);
-    /* Forwards matrix and lbl_805EF980 to PlayShotEffects (same matrix and sound-manager
-     * preconditions). */
+    /* Calls PlayShotEffects without an owner (same matrix and sound-manager preconditions). */
     static void PlayShotEffectsAt(const Matrix34 *matrix);
 
     static const char *s_name;
@@ -107,7 +106,7 @@ void AntiAircraftRifle::Update(float dt) {
 
 float AntiAircraftRifle::Shoot(const Vector3 &arg) {
     fn_80051C34(m_kind, fn_80069424(this, field_0x1C->GetFrameMatrix(0), arg));
-    PlayShotEffects(field_0x1C->GetFrameMatrix(0), lbl_805EF980);
+    PlayShotEffects(field_0x1C->GetFrameMatrix(0), g_noCharInfo);
     fn_8005E418(field_0x1C->GetFrameMatrix(1), 0xDE, m_owner);
     fn_8005EB94(1);
     return 1.0f / 6.0f;
@@ -115,7 +114,7 @@ float AntiAircraftRifle::Shoot(const Vector3 &arg) {
 
 float AntiAircraftRifle::ShootAt(const Vector3 &arg, const Vector3 &target) {
     fn_80051C34(m_kind, fn_80069298(this, field_0x1C->GetFrameMatrix(0), arg, target));
-    PlayShotEffects(field_0x1C->GetFrameMatrix(0), lbl_805EF980);
+    PlayShotEffects(field_0x1C->GetFrameMatrix(0), g_noCharInfo);
     fn_8005E418(field_0x1C->GetFrameMatrix(1), 0xDE, m_owner);
     fn_8005EB94(1);
     return 1.0f / 6.0f;
@@ -149,7 +148,7 @@ Item *AntiAircraftRifle::CreateItem() {
 }
 
 void AntiAircraftRifle::PlayShotEffectsAt(const Matrix34 *matrix) {
-    PlayShotEffects(matrix, lbl_805EF980);
+    PlayShotEffects(matrix, g_noCharInfo);
 }
 
 } // namespace Weapon

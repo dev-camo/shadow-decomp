@@ -299,7 +299,7 @@ Weapon::Item *WormShooterBase::CreateItem() {
 }
 
 void WormShooterBase::PlayShotSoundAt(const Matrix34 *matrix) {
-    PlayShotSound(kWormShooterKind, matrix, lbl_805EF980);
+    PlayShotSound(kWormShooterKind, matrix, g_noCharInfo);
 }
 
 void WormShooterBase::InitializeWide() {
@@ -327,7 +327,7 @@ Weapon::Item *WormShooterBase::CreateItemWide() {
 }
 
 void WormShooterBase::PlayShotSoundAtWide(const Matrix34 *matrix) {
-    PlayShotSound(kWideWormShooterKind, matrix, lbl_805EF980);
+    PlayShotSound(kWideWormShooterKind, matrix, g_noCharInfo);
 }
 
 void WormShooterBase::InitializeBig() {
@@ -355,7 +355,7 @@ Weapon::Item *WormShooterBase::CreateItemBig() {
 }
 
 void WormShooterBase::PlayShotSoundAtBig(const Matrix34 *matrix) {
-    PlayShotSound(kBigWormShooterKind, matrix, lbl_805EF980);
+    PlayShotSound(kBigWormShooterKind, matrix, g_noCharInfo);
 }
 
 bool WormShooterBase::fn_8005C0DC() {

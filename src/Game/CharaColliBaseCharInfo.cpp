@@ -7,9 +7,8 @@
 
 using namespace SonicteamUSA::System::CharaColli;
 
-/* The empty pointers described in Game/CharInfo.h and Game/CharaColliBaseCharInfo.h. */
-boost::shared_ptr<CharInfo> lbl_805EE698;
-boost::shared_ptr<CharaColliAttack> lbl_805EE6A0;
+boost::shared_ptr<CharInfo> g_noOwner;
+boost::shared_ptr<CharaColliAttack> g_noAttack;
 
 CharaColliBaseCharInfo::CharaColliBaseCharInfo(u16 arg0, u16 arg1, boost::weak_ptr<CharInfo> owner)
     : CharaColliBase(arg0, arg1), m_owner(owner) {}

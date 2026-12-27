@@ -77,7 +77,7 @@ class RocketLauncher : public WeaponLockonBase {
      * valid while the effect is updated (an expired owner falls back to global storage). */
     static void PlayShotEffects(int kind, const Matrix34 *matrix,
                                 const boost::weak_ptr<CharInfo> &owner);
-    /* Forwards kRocketLauncher4Kind, matrix, and lbl_805EF980 to PlayShotEffects (same matrix and
+    /* Calls PlayShotEffects for kRocketLauncher4Kind without an owner (same matrix and
      * sound-manager preconditions). */
     static void PlayShotEffectsAt(const Matrix34 *matrix);
 
@@ -211,7 +211,7 @@ Item *RocketLauncher::CreateItem4() {
 }
 
 void RocketLauncher::PlayShotEffectsAt(const Matrix34 *matrix) {
-    PlayShotEffects(kRocketLauncher4Kind, matrix, lbl_805EF980);
+    PlayShotEffects(kRocketLauncher4Kind, matrix, g_noCharInfo);
 }
 
 void RocketLauncher::Initialize8() {

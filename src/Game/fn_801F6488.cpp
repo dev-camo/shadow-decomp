@@ -13,12 +13,12 @@
  * 0x2639A0 and 0x263A40). */
 void PlayGunBatteryShotEffectsAt(const Matrix34 *matrix) {
     AudioManager::Instance()->Play(0x200B, 0, 0);
-    fn_8005E418(matrix, 0x18C, boost::weak_ptr<CharInfo>(lbl_805EF980));
+    fn_8005E418(matrix, 0x18C, boost::weak_ptr<CharInfo>(g_noCharInfo));
 }
 
 void PlayBKBatteryShotEffectsAt(const Matrix34 *matrix) {
     AudioManager::Instance()->Play(0x201B, 0, 0);
-    fn_8005E418(matrix, 0x192, boost::weak_ptr<CharInfo>(lbl_805EF980));
+    fn_8005E418(matrix, 0x192, boost::weak_ptr<CharInfo>(g_noCharInfo));
 }
 
 UnkWeaponDescription_8005B9D4 g_gunBatteryDescription = {

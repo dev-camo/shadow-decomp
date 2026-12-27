@@ -483,7 +483,7 @@ bool BlackDoomCtrlUnit_Disk::Update(float arg) {
     if (player.Length() < m_radius && std::fabs(player.x) < 10.0f) {
         UnkWorld_80021B08 *world = WorldSingleton::Instance();
         AudioManager::Instance()->Play(0x8034, &m_position, 0, SE_OPTION_POSITION);
-        m_probe = world->fn_800C7EA8(m_blackDoomParam->field_0x13C, 10.0f, 0, 4, 0, lbl_805EE698,
+        m_probe = world->fn_800C7EA8(m_blackDoomParam->field_0x13C, 10.0f, 0, 4, 0, g_noOwner,
                                      g_zeroVector);
         if (m_probe) {
             m_probe->SetField0x2C(1);
@@ -545,7 +545,7 @@ BlackDoomCtrlUnit_Meteor::BlackDoomCtrlUnit_Meteor(BlackDoomVarParam *param,
     }
 
     UnkWorld_80021B08 *world = WorldSingleton::Instance();
-    m_probe = world->fn_800C7EA8(m_position, 8.0f, 0, 4, 0, lbl_805EE698, g_zeroVector);
+    m_probe = world->fn_800C7EA8(m_position, 8.0f, 0, 4, 0, g_noOwner, g_zeroVector);
     if (m_probe) {
         m_probe->SetField0x2C(1);
         m_probe->SetPosition(m_position);
@@ -735,7 +735,7 @@ bool BlackDoomCtrlUnit_Boomerang::Update(float arg) {
     if (offset.Length() < m_radius && std::fabs(offset.y) < 10.0f) {
         UnkWorld_80021B08 *world = WorldSingleton::Instance();
         AudioManager::Instance()->Play(0x803A, &m_position, 0, SE_OPTION_POSITION);
-        m_probe = world->fn_800C7EA8(m_blackDoomParam->field_0x13C, 10.0f, 0, 4, 0, lbl_805EE698,
+        m_probe = world->fn_800C7EA8(m_blackDoomParam->field_0x13C, 10.0f, 0, 4, 0, g_noOwner,
                                      g_zeroVector);
         if (m_probe) {
             m_probe->SetField0x2C(1);

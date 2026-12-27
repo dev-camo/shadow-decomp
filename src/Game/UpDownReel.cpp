@@ -86,7 +86,7 @@ UpDownReel::UpDownReel(Task *parent, SetAdapter *owner) : Gadget(parent, owner) 
     m_state = STATE_WAITING;
 
     boost::shared_ptr<CharaColliBase> probe = WorldSingleton::Instance()->fn_800C7EA8(
-        m_charInfo->m_position, 12.0f, 0x40000, 10, 0, lbl_805EE698, g_zeroVector);
+        m_charInfo->m_position, 12.0f, 0x40000, 10, 0, g_noOwner, g_zeroVector);
 
     m_charCollision = CreateGadgetCharCollision(probe);
     m_charCollision->m_collisionCallback =

@@ -112,8 +112,8 @@ void ControlCannon::Update(float dt) {
     }
 }
 
-/* Creates the aiming effect (0x17B for weapon kinds 15 and 16, 0x177 otherwise) for the character
- * info at lbl_805EF980 and hides it. */
+/* Creates the aiming effect (0x17B for weapon kinds 15 and 16, 0x177 otherwise) without an owner
+ * and hides it. */
 void ControlCannon::CreateAimEffect() {
     if (m_aimEffect.expired()) {
         int id;
@@ -126,7 +126,7 @@ void ControlCannon::CreateAimEffect() {
             id = 0x177;
             break;
         }
-        m_aimEffect = fn_8005E3D0(id, boost::weak_ptr<CharInfo>(lbl_805EF980));
+        m_aimEffect = fn_8005E3D0(id, boost::weak_ptr<CharInfo>(g_noCharInfo));
         if (!m_aimEffect.expired()) {
             m_aimEffect.lock()->SetFlags(Effect::System::ELEMENT_HIDDEN);
         }

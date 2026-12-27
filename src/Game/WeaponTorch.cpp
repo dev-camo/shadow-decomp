@@ -264,9 +264,9 @@ void Torch::SetupCollision() {
     }
 
     UnkWorld_80021B08 *world = WorldSingleton::Instance();
-    m_colli = world->fn_800C799C(g_zeroVector, g_zeroRotation, ROTATE_ORDER_XYZ, 0x40000, 3, 0,
-                                 lbl_805EE698, g_zeroVector, g_zeroRotation, ROTATE_ORDER_XYZ, 0.0f,
-                                 s_flameRadius);
+    m_colli =
+        world->fn_800C799C(g_zeroVector, g_zeroRotation, ROTATE_ORDER_XYZ, 0x40000, 3, 0, g_noOwner,
+                           g_zeroVector, g_zeroRotation, ROTATE_ORDER_XYZ, 0.0f, s_flameRadius);
     boost::weak_ptr<CharaColliAttack> attackRef = world->fn_800C4374(m_colli);
 
     boost::shared_ptr<CharaColliAttack> attack(attackRef.lock());

@@ -2,8 +2,7 @@
 #include "Game/GameState.h"
 #include <cstring>
 
-/* Empty shared pointer initialized at startup (USA .sbss 0x805EF980). */
-boost::shared_ptr<CharInfo> lbl_805EF980;
+boost::shared_ptr<CharInfo> g_noCharInfo;
 
 /* Definitions are in reverse address order for MWCC's -inline deferred emission. */
 

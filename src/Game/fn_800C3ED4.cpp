@@ -988,13 +988,13 @@ void UnkWorld_80021B08::DrawProbes() {
 boost::weak_ptr<CharInfo> UnkWorld_80021B08::fn_800C4568(boost::weak_ptr<CharaColliBase> target) {
     CharaColliBase *object;
     if (target.expired() || (object = target.lock().get()) == 0) {
-        return lbl_805EE698;
+        return g_noOwner;
     }
     CharaColliBaseCharInfo *colli = dynamic_cast<CharaColliBaseCharInfo *>(object);
     if (colli != 0) {
         return colli->GetOwner();
     }
-    return lbl_805EE698;
+    return g_noOwner;
 }
 
 boost::weak_ptr<CharaColliAttack>
@@ -1007,7 +1007,7 @@ UnkWorld_80021B08::fn_800C4374(boost::shared_ptr<CharaColliBase> probe) {
         attack->m_owner = colli->m_owner;
         return attack;
     }
-    return lbl_805EE6A0;
+    return g_noAttack;
 }
 
 boost::weak_ptr<CharaColliAttack>
@@ -1016,7 +1016,7 @@ UnkWorld_80021B08::fn_800C42D0(boost::shared_ptr<CharaColliBase> probe) {
     if (colli != 0) {
         return colli->field_0x38;
     }
-    return lbl_805EE6A0;
+    return g_noAttack;
 }
 
 bool UnkWorld_80021B08::fn_800C423C(boost::weak_ptr<CharaColliAttack> attack, int arg2,

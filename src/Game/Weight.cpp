@@ -126,7 +126,7 @@ Weight::Weight(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
         Vector3 triggerSize = s_triggerSize;
         boost::shared_ptr<CharaColliBase> probe = WorldSingleton::Instance()->fn_800C7D04(
             m_charInfo->m_position, triggerSize, m_charInfo->m_rotation, ROTATE_ORDER_ZXY, 0x40000,
-            7, 0, lbl_805EE698, g_zeroVector, g_zeroRotation, ROTATE_ORDER_XYZ);
+            7, 0, g_noOwner, g_zeroVector, g_zeroRotation, ROTATE_ORDER_XYZ);
         m_triggerCollision = CreateGadgetCharCollision(probe);
 
         m_triggerCollision->m_collisionCallback =
