@@ -25,15 +25,9 @@ class RingShot : public WeaponGunBase {
   public:
     RingShot(const boost::weak_ptr<CharInfo> &owner);
     virtual ~RingShot();
-    /* Forwards field_0x1C unchecked after construction; requires a live model. */
-    virtual void fn_8005CFF0(const Vector3 *position, const UnkRotation3 *rotation);
-    /* Forwards field_0x1C unchecked after construction; requires a live model. */
+    virtual void SetTransform(const Vector3 *position, const UnkRotation3 *rotation);
     virtual void Update(float dt);
-    /* Fires a bullet from frame 0, plays shot effects, and advances shot state. Requires a live
-     * field_0x1C model with usable frame-0 storage and the PlayShotEffects preconditions. */
     virtual float Shoot(const Vector3 &arg);
-    /* Fires a targeted bullet from frame 0, plays shot effects, and advances shot state. Requires
-     * a live field_0x1C model with usable frame-0 storage and the PlayShotEffects preconditions. */
     virtual float ShootAt(const Vector3 &arg, const Vector3 &target);
 
     static WeaponBase *Create(const boost::weak_ptr<CharInfo> &owner);
@@ -77,44 +71,43 @@ static const WeaponModelDesc s_itemModel = {s_itemParts, 3, s_itemNodeIds, 2};
 /* inline: the original has no out-of-line constructor; Create expands it. */
 inline RingShot::RingShot(const boost::weak_ptr<CharInfo> &owner)
     : WeaponGunBase(owner, Kind::RingShot) {
-    field_0x1C = new WeaponModel(owner, &s_weaponModel);
+    m_model = new WeaponModel(owner, &s_weaponModel);
 }
 
 RingShot::~RingShot() {
-    delete field_0x1C;
+    delete m_model;
 }
 
-void RingShot::fn_8005CFF0(const Vector3 *position, const UnkRotation3 *rotation) {
-    WeaponGunBase::fn_8005CFF0(position, rotation);
-    field_0x1C->SetTransform(position, rotation);
+void RingShot::SetTransform(const Vector3 *position, const UnkRotation3 *rotation) {
+    WeaponGunBase::SetTransform(position, rotation);
+    m_model->SetTransform(position, rotation);
 }
 
 void RingShot::Update(float dt) {
     WeaponGunBase::Update(dt);
-    field_0x1C->Update(dt);
+    m_model->Update(dt);
 }
 
 float RingShot::Shoot(const Vector3 &arg) {
-    Bullet::Create(Kind::RingShot, MakeBulletParam(this, field_0x1C->GetFrameMatrix(0), arg));
+    Bullet::Create(Kind::RingShot, MakeBulletParam(this, m_model->GetFrameMatrix(0), arg));
     PlayShotEffects();
     fn_8005EB94(1);
     return 1.0f;
 }
 
 float RingShot::ShootAt(const Vector3 &arg, const Vector3 &target) {
-    Bullet::Create(Kind::RingShot,
-                   MakeBulletParam(this, field_0x1C->GetFrameMatrix(0), arg, target));
+    Bullet::Create(Kind::RingShot, MakeBulletParam(this, m_model->GetFrameMatrix(0), arg, target));
     PlayShotEffects();
     fn_8005EB94(1);
     return 1.0f;
 }
 
 void RingShot::PlayShotEffects() {
-    Matrix34 *matrix = field_0x1C->GetFrameMatrix(0);
+    Matrix34 *matrix = m_model->GetFrameMatrix(0);
     Vector3 position = GetTranslation(matrix);
 
     AudioManager::Instance()->Play(0x2011, &position, 0, SE_OPTION_POSITION, 0, 0);
-    PlayEffect(field_0x1C->GetFrameMatrix(0), 0x19B, m_owner);
+    PlayEffect(m_model->GetFrameMatrix(0), 0x19B, m_owner);
 }
 
 void RingShot::Initialize() {

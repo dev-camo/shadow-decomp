@@ -9,8 +9,6 @@
 
 class WeaponModel;
 
-/* Forward declarations for Weapon::WeaponBase. */
-
 namespace Weapon {
 
 /* The types of the weapons. Each base class passes its own to WeaponBase's constructor; the laser
@@ -21,57 +19,53 @@ namespace Type {
 enum { Gun = 1, Cannon, Lockon, Vacuum, Stick, Laser };
 } // namespace Type
 
-/* Weapon::WeaponBase (class name from RTTI): the base class of the weapons a character carries
- * (its RTTI derivatives are the gun, laser, lock-on, cannon, vacuum and stick bases). The layout
- * comes from its constructor and destructor, which are defined elsewhere, together with the base
- * implementations of its virtual functions. Member and method names marked inferred are not
- * original; the virtual functions that only the base implements keep placeholder names. */
+/* Weapon::WeaponBase (class name from RTTI): the base class of the weapons a character carries. Its
+ * RTTI derivatives are the gun, laser, lock-on, cannon, vacuum and stick bases. The names of its
+ * functions and members are inferred. */
 class WeaponBase {
   public:
-    /* Default-constructs field_0x4 and copies the owner, the kind and the type; field_0x1C and the
-     * three floats at 0x2C are cleared and m_position is left unset (behaviour inferred). */
+    /* Clears the model and the rotation. m_position stays unset until the first SetTransform. */
     WeaponBase(const boost::weak_ptr<CharInfo> &owner, Kind::Id kind, int type);
     virtual ~WeaponBase();
-    /* Copies position into m_position and rotation into 0x2C to 0x34 (behaviour inferred). Both
-     * position and rotation must be non-null (both are dereferenced unconditionally). The rotation
-     * type is inferred: overrides pass the argument to WeaponModel::SetTransform. */
-    virtual void fn_8005CFF0(const Vector3 *position, const UnkRotation3 *rotation);
-    /* Per-frame entry point (name inferred); the base does nothing. */
+    /* Stores the position and the rotation, which must not be null. A weapon with a model moves it
+     * there too. */
+    virtual void SetTransform(const Vector3 *position, const UnkRotation3 *rotation);
+    /* Called every frame; the base does nothing. */
     virtual void Update(float dt);
-    /* The next two show and hide the model at 0x1C when it exists. */
-    virtual void fn_8005CF64();
-    virtual void fn_8005CF38();
+    /* Show and hide the model, when there is one. */
+    virtual void Show();
+    virtual void Hide();
     /* Returns the range of the weapon's bullet (Weapon::Bullet::GetRange). */
-    virtual float fn_8005CF14();
-    /* Returns three constants (0, -1, -2.703125) as a vector. */
-    virtual Vector3 fn_8005CEF8();
+    virtual float GetRange();
+    /* Where the hand with the weapon is, from the shoulder on, in the player's axes
+     * (ShadowWeapon::OnIKEvent turns it by the grip angle). */
+    virtual Vector3 GetGripOffset();
     /* The factor of a shot's recoil and the part of the player's speed that a shot takes away. The
      * base returns the values of the kind's description (Weapon::GetShootReaction,
      * Weapon::GetShootBrake). */
     virtual float GetShootReaction();
     virtual float GetShootBrake();
-    /* Returns false (inline; first kept copy is in Game/WeaponAntiAircraftRifle.cpp at USA (GUPE8P)
-     * 0x8005C0DC). bool: Player::Shadow::ShadowWeapon tests the low byte of the result
-     * (0x8023AC64). */
-    virtual bool fn_8005C0DC() {
+    /* Whether the player keeps aiming as long as the weapon is carried (ShadowWeapon::SetWeapon).
+     * With every other weapon, ShadowWeapon::EnableWeaponIK and DisableWeaponIK switch the aiming
+     * on and off. The original returns a bool: ShadowWeapon tests the low byte (USA (GUPE8P)
+     * 0x8023AC64). The first kept copy of this function is in Game/WeaponAntiAircraftRifle.cpp
+     * (0x8005C0DC). */
+    virtual bool IsAlwaysAimed() {
         return false;
     }
 
-    /* Copies m_position into position and the rotation at 0x2C to 0x34 into rotation, each unless
-     * it is null (behaviour from its body; the pointer spellings and const are inferred). The
-     * constructor zero-initialises the rotation (0x2C to 0x34) but leaves m_position uninitialised,
-     * so m_position must be set (for example via fn_8005CFF0) before requesting a non-null
-     * position. */
-    void fn_8005CF90(Vector3 *position, UnkRotation3 *rotation) const;
+    /* Copies the position and the rotation out; either pointer may be null. The position is unset
+     * before the first SetTransform. */
+    void GetTransform(Vector3 *position, UnkRotation3 *rotation) const;
 
-    /* The character info that carries the weapon (name inferred). The out-of-line copy the linker
-     * kept is at 0x80065034. */
+    /* The character that carries the weapon. The out-of-line copy the linker kept is at
+     * 0x80065034. */
     boost::weak_ptr<CharInfo> GetOwner() const {
         return m_owner;
     }
 
-    /* The weapon kind (name inferred). The out-of-line copy the linker kept is at USA (GUPE8P)
-     * 0x8023B548, behind ShadowWeapon::Update, which calls it. */
+    /* The weapon kind. The out-of-line copy the linker kept is at 0x8023B548, behind
+     * ShadowWeapon::Update, which calls it. */
     Kind::Id GetKind() const {
         return m_kind;
     }
@@ -89,21 +83,16 @@ class WeaponBase {
         return m_type;
     }
 
-    /* A weak pointer to the weapon itself: Weapon::CreateWeapon stores the
-     * shared_ptr<Weapon::WeaponBase> it creates here (USA (GUPE8P) 0x8005BC68), and the copy of
-     * lock the vacuum weapons call (0x80226660) builds its result with that pointer type's
-     * functions (0x8005BEDC, 0x8005BCA4, 0x8005BD24). */
-    /* 0x04 */ boost::weak_ptr<WeaponBase> field_0x4;
-    /* 0x0C */ boost::weak_ptr<CharInfo> m_owner; /* name inferred */
+    /* The weapon itself: Weapon::CreateWeapon stores the pointer that it returns here. */
+    /* 0x04 */ boost::weak_ptr<WeaponBase> m_self;
+    /* 0x0C */ boost::weak_ptr<CharInfo> m_owner;
     /* The index in the weapon table (Game/Weapon.h) and the class of the weapon. The North American
      * Xbox release prints them as "Kind[%d]" and "type[%d]" (0xA1960, 0xA01C0). */
     /* 0x14 */ Kind::Id m_kind;
-    /* 0x18 */ int m_type;              /* a Weapon::Type */
-    /* 0x1C */ WeaponModel *field_0x1C; /* cleared by the constructor */
-    /* 0x20 */ Vector3 m_position;      /* the weapon's sounds play here (name inferred) */
-    /* 0x2C */ float field_0x2C;
-    /* 0x30 */ float field_0x30;
-    /* 0x34 */ float field_0x34;
+    /* 0x18 */ int m_type;           /* a Weapon::Type */
+    /* 0x1C */ WeaponModel *m_model; /* the weapon that creates it also deletes it */
+    /* 0x20 */ Vector3 m_position;   /* the sticks' sounds play here */
+    /* 0x2C */ UnkRotation3 m_rotation;
 };
 CHECK_SIZEOF(Weapon::WeaponBase, 0x38);
 

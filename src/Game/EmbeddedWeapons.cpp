@@ -33,8 +33,8 @@ class AutoRifle : public Weapon::WeaponGunBase {
               const boost::weak_ptr<Player::PlayerBase> &player);
     virtual ~AutoRifle();
     /* Returns the range of the auto rifle's bullet. */
-    virtual float fn_8005CF14();
-    virtual Vector3 fn_8005CEF8();
+    virtual float GetRange();
+    virtual Vector3 GetGripOffset();
     virtual float GetShootReaction() {
         return 0.5f;
     }
@@ -63,8 +63,8 @@ class Bazooka : public Weapon::WeaponCannonBase {
             const boost::weak_ptr<Player::PlayerBase> &player);
     virtual ~Bazooka();
     /* Returns the range of the bazooka's bullet. */
-    virtual float fn_8005CF14();
-    virtual Vector3 fn_8005CEF8();
+    virtual float GetRange();
+    virtual Vector3 GetGripOffset();
     virtual float GetShootReaction();
     virtual float GetShootBrake();
     /* Fires from the player's muzzle node when the player still exists (the node's matrix must
@@ -93,11 +93,11 @@ AutoRifle::AutoRifle(const boost::weak_ptr<CharInfo> &owner,
 
 AutoRifle::~AutoRifle() {}
 
-float AutoRifle::fn_8005CF14() {
+float AutoRifle::GetRange() {
     return g_autoRifleBulletDescription.range;
 }
 
-Vector3 AutoRifle::fn_8005CEF8() {
+Vector3 AutoRifle::GetGripOffset() {
     return Vector3(0.0f, 0.0f, -3.1875f);
 }
 
@@ -141,11 +141,11 @@ Bazooka::Bazooka(const boost::weak_ptr<CharInfo> &owner,
 
 Bazooka::~Bazooka() {}
 
-float Bazooka::fn_8005CF14() {
+float Bazooka::GetRange() {
     return g_bazookaBulletDescription.range;
 }
 
-Vector3 Bazooka::fn_8005CEF8() {
+Vector3 Bazooka::GetGripOffset() {
     return Vector3(0.0f, 0.0f, -3.1875f);
 }
 

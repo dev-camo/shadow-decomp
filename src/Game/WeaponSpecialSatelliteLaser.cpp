@@ -24,7 +24,7 @@ class SatelliteLaser : public Weapon::WeaponLockonBase {
   public:
     SatelliteLaser(const boost::weak_ptr<CharInfo> &owner, int maxTargets, Weapon::Kind::Id kind);
     virtual ~SatelliteLaser();
-    virtual void fn_8005CFF0(const Vector3 *position, const UnkRotation3 *rotation);
+    virtual void SetTransform(const Vector3 *position, const UnkRotation3 *rotation);
     virtual void Update(float dt);
     virtual void OnLockon();
     virtual float OnFire(const boost::shared_ptr<Weapon::LockonTarget> &target, int frameIndex);
@@ -66,27 +66,23 @@ const char *SatelliteLaser::s_name02 = "SatelliteLaser02";
 inline SatelliteLaser::SatelliteLaser(const boost::weak_ptr<CharInfo> &owner, int maxTargets,
                                       Weapon::Kind::Id kind)
     : Weapon::WeaponLockonBase(owner, maxTargets, kind) {
-    field_0x1C = new WeaponModel(owner, &s_weaponModel);
+    m_model = new WeaponModel(owner, &s_weaponModel);
     SetDebugColor(s_lockonColor);
 }
 
 SatelliteLaser::~SatelliteLaser() {
-    delete field_0x1C;
+    delete m_model;
 }
 
-/* fn_8005CFF0, Update, and OnFire require non-null field_0x1C (successful model allocation in
- * the constructor) and usable model frame storage (frame 1 in Update; in OnFire, a nonnegative
- * frameIndex and usable storage for that frame, including frame 0 when WeaponModel::GetFrameMatrix
- * falls back to it). */
-void SatelliteLaser::fn_8005CFF0(const Vector3 *position, const UnkRotation3 *rotation) {
-    Weapon::WeaponBase::fn_8005CFF0(position, rotation);
-    field_0x1C->SetTransform(position, rotation);
+void SatelliteLaser::SetTransform(const Vector3 *position, const UnkRotation3 *rotation) {
+    Weapon::WeaponBase::SetTransform(position, rotation);
+    m_model->SetTransform(position, rotation);
 }
 
 void SatelliteLaser::Update(float dt) {
     Weapon::WeaponLockonBase::UpdateLockon(dt);
-    field_0x1C->Update(dt);
-    SetSearchRay(field_0x1C->GetFrameMatrix(1), Weapon::Bullet::GetRange(m_kind));
+    m_model->Update(dt);
+    SetSearchRay(m_model->GetFrameMatrix(1), Weapon::Bullet::GetRange(m_kind));
     TickLockon(dt);
 }
 
@@ -94,7 +90,7 @@ float SatelliteLaser::OnFire(const boost::shared_ptr<Weapon::LockonTarget> &targ
                              int frameIndex) {
     if (GetTargetCount() > 0) {
         Weapon::Bullet::Create(
-            m_kind, Weapon::MakeBulletParam(this, field_0x1C->GetFrameMatrix(frameIndex), target));
+            m_kind, Weapon::MakeBulletParam(this, m_model->GetFrameMatrix(frameIndex), target));
         AddFiredCount(1);
     }
     return s_fireInterval;

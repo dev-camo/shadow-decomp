@@ -27,21 +27,16 @@ class AntiTankMissile : public WeaponLockonBase {
   public:
     AntiTankMissile(const boost::weak_ptr<CharInfo> &owner);
     virtual ~AntiTankMissile();
-    /* Forwards field_0x1C unchecked after construction; requires a live model. */
-    virtual void fn_8005CFF0(const Vector3 *position, const UnkRotation3 *rotation);
-    /* Advances the base lock-on weapon and field_0x1C model by dt, updates lock-on tracking from
-     * frame 1 (WeaponModel::GetFrameMatrix falls back to frame 0 when index 1 is out of range)
-     * within the bullet's range, and advances the lock-on timer. Requires a live field_0x1C model
-     * with usable frame-0 storage. */
+    virtual void SetTransform(const Vector3 *position, const UnkRotation3 *rotation);
+    /* Also advances the model. The targets are searched from its frame 1, within the range of the
+     * bullet. */
     virtual void Update(float dt);
-    /* Overrides WeaponBase::fn_8005C0DC (which returns false) to return true. */
-    virtual bool fn_8005C0DC();
+    virtual bool IsAlwaysAimed();
     /* Plays lock-on sound 0x201D (requiring a live sound manager from
      * AudioManager::Instance()). */
     virtual void OnLockon();
-    /* Fires a missile from frame 2 (falling back to frame 0 when index 2 is out of range), plays
-     * shot effects, and advances lock-on shot state. Requires a live field_0x1C model with usable
-     * frame-0 storage and the PlayShotEffects preconditions. */
+    /* Fires a missile from the model's frame 2, whatever frameIndex is, and plays the effects of a
+     * shot. */
     virtual float OnFire(const boost::shared_ptr<LockonTarget> &target, int frameIndex);
 
     static WeaponBase *Create(const boost::weak_ptr<CharInfo> &owner);
@@ -79,7 +74,7 @@ static const WeaponModelDesc s_itemModel = {s_itemParts, 2, s_itemNodeIds, 2};
 /* inline: the original has no out-of-line constructor; Create expands it. */
 inline AntiTankMissile::AntiTankMissile(const boost::weak_ptr<CharInfo> &owner)
     : WeaponLockonBase(owner, kAntiTankMissileMaxTargets, Kind::AntiTankMissile) {
-    field_0x1C = new WeaponModel(owner, &s_weaponModel);
+    m_model = new WeaponModel(owner, &s_weaponModel);
 }
 
 void AntiTankMissile::Initialize() {
@@ -96,24 +91,24 @@ void AntiTankMissile::Finalize() {
 }
 
 AntiTankMissile::~AntiTankMissile() {
-    delete field_0x1C;
+    delete m_model;
 }
 
-void AntiTankMissile::fn_8005CFF0(const Vector3 *position, const UnkRotation3 *rotation) {
-    WeaponLockonBase::fn_8005CFF0(position, rotation);
-    field_0x1C->SetTransform(position, rotation);
+void AntiTankMissile::SetTransform(const Vector3 *position, const UnkRotation3 *rotation) {
+    WeaponLockonBase::SetTransform(position, rotation);
+    m_model->SetTransform(position, rotation);
 }
 
 void AntiTankMissile::Update(float dt) {
     WeaponLockonBase::UpdateLockon(dt);
-    field_0x1C->Update(dt);
-    SetSearchRay(field_0x1C->GetFrameMatrix(1), Bullet::GetRange(m_kind));
+    m_model->Update(dt);
+    SetSearchRay(m_model->GetFrameMatrix(1), Bullet::GetRange(m_kind));
     TickLockon(dt);
 }
 
 float AntiTankMissile::OnFire(const boost::shared_ptr<LockonTarget> &target, int frameIndex) {
     (void)frameIndex;
-    Bullet::Create(m_kind, MakeBulletParam(this, field_0x1C->GetFrameMatrix(2), target));
+    Bullet::Create(m_kind, MakeBulletParam(this, m_model->GetFrameMatrix(2), target));
     PlayShotEffects();
     AddFiredCount(1);
     return 0.25f;
@@ -124,12 +119,12 @@ void AntiTankMissile::OnLockon() {
 }
 
 void AntiTankMissile::PlayShotEffects() {
-    Matrix34 *matrix = field_0x1C->GetFrameMatrix(0);
+    Matrix34 *matrix = m_model->GetFrameMatrix(0);
     Vector3 position = GetTranslation(matrix);
 
     AudioManager::Instance()->Play(0x201E, &position, 0, SE_OPTION_POSITION, 0, 0);
-    PlayEffect(field_0x1C->GetFrameMatrix(2), 0x166, m_owner);
-    PlayEffect(field_0x1C->GetFrameMatrix(0), 0x169, m_owner);
+    PlayEffect(m_model->GetFrameMatrix(2), 0x166, m_owner);
+    PlayEffect(m_model->GetFrameMatrix(0), 0x169, m_owner);
 }
 
 WeaponBase *AntiTankMissile::Create(const boost::weak_ptr<CharInfo> &owner) {
@@ -140,7 +135,7 @@ Item *AntiTankMissile::CreateItem() {
     return new Item(&s_itemModel);
 }
 
-bool AntiTankMissile::fn_8005C0DC() {
+bool AntiTankMissile::IsAlwaysAimed() {
     return true;
 }
 

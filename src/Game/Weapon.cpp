@@ -125,7 +125,7 @@ boost::shared_ptr<WeaponBase> CreateWeapon(const boost::weak_ptr<CharInfo> &owne
     const Description *description = s_weaponTable[kind].description;
     if (description != 0 && description->createWeapon != 0) {
         boost::shared_ptr<WeaponBase> weapon(description->createWeapon(owner));
-        weapon->field_0x4 = weapon;
+        weapon->m_self = weapon;
         return weapon;
     }
     return boost::shared_ptr<WeaponBase>();

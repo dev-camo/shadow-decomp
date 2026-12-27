@@ -25,9 +25,7 @@ class AntiAircraftRifle : public WeaponGunBase {
   public:
     AntiAircraftRifle(const boost::weak_ptr<CharInfo> &owner);
     virtual ~AntiAircraftRifle();
-    /* Forwards field_0x1C unchecked after construction; requires a live model. */
-    virtual void fn_8005CFF0(const Vector3 *position, const UnkRotation3 *rotation);
-    /* Forwards field_0x1C unchecked after construction; requires a live model. */
+    virtual void SetTransform(const Vector3 *position, const UnkRotation3 *rotation);
     virtual void Update(float dt);
     /* Fires a bullet of the kind m_kind from the model's frame 0, plays the shot effects there
      * (without an owner) and effect 0xDE at frame 1, and advances the shot state. */
@@ -71,35 +69,35 @@ static const WeaponModelDesc s_itemModel = {s_itemParts, 1, s_itemNodeIds, 2};
 /* inline: the original has no out-of-line constructor; Create expands it. */
 inline AntiAircraftRifle::AntiAircraftRifle(const boost::weak_ptr<CharInfo> &owner)
     : WeaponGunBase(owner, Kind::AntiAircraftRifle) {
-    field_0x1C = new WeaponModel(owner, &s_weaponModel);
+    m_model = new WeaponModel(owner, &s_weaponModel);
 }
 
 AntiAircraftRifle::~AntiAircraftRifle() {
-    delete field_0x1C;
+    delete m_model;
 }
 
-void AntiAircraftRifle::fn_8005CFF0(const Vector3 *position, const UnkRotation3 *rotation) {
-    WeaponGunBase::fn_8005CFF0(position, rotation);
-    field_0x1C->SetTransform(position, rotation);
+void AntiAircraftRifle::SetTransform(const Vector3 *position, const UnkRotation3 *rotation) {
+    WeaponGunBase::SetTransform(position, rotation);
+    m_model->SetTransform(position, rotation);
 }
 
 void AntiAircraftRifle::Update(float dt) {
     WeaponGunBase::Update(dt);
-    field_0x1C->Update(dt);
+    m_model->Update(dt);
 }
 
 float AntiAircraftRifle::Shoot(const Vector3 &arg) {
-    Bullet::Create(m_kind, MakeBulletParam(this, field_0x1C->GetFrameMatrix(0), arg));
-    PlayShotEffects(field_0x1C->GetFrameMatrix(0), g_noCharInfo);
-    PlayEffect(field_0x1C->GetFrameMatrix(1), 0xDE, m_owner);
+    Bullet::Create(m_kind, MakeBulletParam(this, m_model->GetFrameMatrix(0), arg));
+    PlayShotEffects(m_model->GetFrameMatrix(0), g_noCharInfo);
+    PlayEffect(m_model->GetFrameMatrix(1), 0xDE, m_owner);
     fn_8005EB94(1);
     return 1.0f / 6.0f;
 }
 
 float AntiAircraftRifle::ShootAt(const Vector3 &arg, const Vector3 &target) {
-    Bullet::Create(m_kind, MakeBulletParam(this, field_0x1C->GetFrameMatrix(0), arg, target));
-    PlayShotEffects(field_0x1C->GetFrameMatrix(0), g_noCharInfo);
-    PlayEffect(field_0x1C->GetFrameMatrix(1), 0xDE, m_owner);
+    Bullet::Create(m_kind, MakeBulletParam(this, m_model->GetFrameMatrix(0), arg, target));
+    PlayShotEffects(m_model->GetFrameMatrix(0), g_noCharInfo);
+    PlayEffect(m_model->GetFrameMatrix(1), 0xDE, m_owner);
     fn_8005EB94(1);
     return 1.0f / 6.0f;
 }

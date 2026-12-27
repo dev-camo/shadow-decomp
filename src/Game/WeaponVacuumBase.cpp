@@ -20,9 +20,6 @@ static const float s_shootSpeed = MetersToUnits(30.0f);
 
 namespace Weapon {
 
-/* fn_8005CFF0, Update, Shoot and FindVacuumTarget use the model at field_0x1C without a null test:
- * the subclass must have created it (WeaponBase's constructor clears it). */
-
 WeaponVacuumBase::WeaponVacuumBase(const boost::weak_ptr<CharInfo> &owner, Kind::Id kind)
     : WeaponBase(owner, kind, Type::Vacuum) {
     m_flags.Clear();
@@ -33,13 +30,13 @@ WeaponVacuumBase::WeaponVacuumBase(const boost::weak_ptr<CharInfo> &owner, Kind:
     field_0x54 = 0;
 }
 
-void WeaponVacuumBase::fn_8005CFF0(const Vector3 *position, const UnkRotation3 *rotation) {
-    WeaponBase::fn_8005CFF0(position, rotation);
-    field_0x1C->SetTransform(position, rotation);
+void WeaponVacuumBase::SetTransform(const Vector3 *position, const UnkRotation3 *rotation) {
+    WeaponBase::SetTransform(position, rotation);
+    m_model->SetTransform(position, rotation);
 }
 
 void WeaponVacuumBase::Update(float dt) {
-    field_0x1C->Update(dt);
+    m_model->Update(dt);
     m_usedAmmo = m_pendingUsedAmmo;
     m_pendingUsedAmmo = 0;
     field_0x50 = field_0x54;
@@ -108,7 +105,7 @@ void WeaponVacuumBase::SetHeldObject(const boost::weak_ptr<VacuumObject> &object
 void WeaponVacuumBase::Shoot(const Vector3 *velocity) {
     if (!m_heldObject.expired()) {
         boost::shared_ptr<VacuumObject> object = m_heldObject.lock();
-        Matrix34 matrix(*field_0x1C->GetFrameMatrix(0));
+        Matrix34 matrix(*m_model->GetFrameMatrix(0));
         Vector3 launchVelocity = matrix.TransformDirection(Vector3(0.0f, 0.0f, s_shootSpeed));
 
         launchVelocity += *velocity;
@@ -117,7 +114,7 @@ void WeaponVacuumBase::Shoot(const Vector3 *velocity) {
 }
 
 boost::weak_ptr<Target> WeaponVacuumBase::FindVacuumTarget(float radius) {
-    Matrix34 *matrix = field_0x1C->GetFrameMatrix(0);
+    Matrix34 *matrix = m_model->GetFrameMatrix(0);
     Vector3 position = GetTranslation(matrix);
     Vector3 direction = matrix->TransformDirection(Vector3(0.0f, 0.0f, 1.0f));
 

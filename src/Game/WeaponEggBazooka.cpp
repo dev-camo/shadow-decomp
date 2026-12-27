@@ -60,14 +60,14 @@ inline EggBazooka::EggBazooka(const boost::weak_ptr<CharInfo> &owner)
     : WeaponCannonBase(owner, Kind::EggBazooka, &s_weaponModel) {}
 
 void EggBazooka::PlayShotEffects() {
-    field_0x1C->SetMotion(1);
+    m_model->SetMotion(1);
 
-    Matrix34 *matrix = field_0x1C->GetFrameMatrix(0);
+    Matrix34 *matrix = m_model->GetFrameMatrix(0);
     Vector3 position = GetTranslation(matrix);
 
     AudioManager::Instance()->Play(0x2015, &position, 0, SE_OPTION_POSITION, 0, 0);
-    PlayEffect(field_0x1C->GetFrameMatrix(0), 0xF7, m_owner);
-    PlayEffect(field_0x1C->GetFrameMatrix(1), 0xFD, m_owner);
+    PlayEffect(m_model->GetFrameMatrix(0), 0xF7, m_owner);
+    PlayEffect(m_model->GetFrameMatrix(1), 0xFD, m_owner);
 }
 
 void EggBazooka::Initialize() {

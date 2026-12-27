@@ -24,15 +24,9 @@ class LightShot : public WeaponGunBase {
   public:
     LightShot(const boost::weak_ptr<CharInfo> &owner);
     virtual ~LightShot();
-    /* Forwards field_0x1C unchecked after construction; requires a live model. */
-    virtual void fn_8005CFF0(const Vector3 *position, const UnkRotation3 *rotation);
-    /* Forwards field_0x1C unchecked after construction; requires a live model. */
+    virtual void SetTransform(const Vector3 *position, const UnkRotation3 *rotation);
     virtual void Update(float dt);
-    /* Fires a bullet from frame 0, plays shot effects, and advances shot state. Requires a live
-     * field_0x1C model with usable frame-0 storage and the PlayShotEffects preconditions. */
     virtual float Shoot(const Vector3 &arg);
-    /* Fires a targeted bullet from frame 0, plays shot effects, and advances shot state. Requires
-     * a live field_0x1C model with usable frame-0 storage and the PlayShotEffects preconditions. */
     virtual float ShootAt(const Vector3 &arg, const Vector3 &target);
 
     static WeaponBase *Create(const boost::weak_ptr<CharInfo> &owner);
@@ -74,44 +68,43 @@ static const WeaponModelDesc s_itemModel = {s_itemParts, 2, s_itemNodeIds, 2};
 /* inline: the original has no out-of-line constructor; Create expands it. */
 inline LightShot::LightShot(const boost::weak_ptr<CharInfo> &owner)
     : WeaponGunBase(owner, Kind::LightShot) {
-    field_0x1C = new WeaponModel(owner, &s_weaponModel);
+    m_model = new WeaponModel(owner, &s_weaponModel);
 }
 
 LightShot::~LightShot() {
-    delete field_0x1C;
+    delete m_model;
 }
 
-void LightShot::fn_8005CFF0(const Vector3 *position, const UnkRotation3 *rotation) {
-    WeaponGunBase::fn_8005CFF0(position, rotation);
-    field_0x1C->SetTransform(position, rotation);
+void LightShot::SetTransform(const Vector3 *position, const UnkRotation3 *rotation) {
+    WeaponGunBase::SetTransform(position, rotation);
+    m_model->SetTransform(position, rotation);
 }
 
 void LightShot::Update(float dt) {
     WeaponGunBase::Update(dt);
-    field_0x1C->Update(dt);
+    m_model->Update(dt);
 }
 
 float LightShot::Shoot(const Vector3 &arg) {
-    Bullet::Create(Kind::LightShot, MakeBulletParam(this, field_0x1C->GetFrameMatrix(0), arg));
+    Bullet::Create(Kind::LightShot, MakeBulletParam(this, m_model->GetFrameMatrix(0), arg));
     PlayShotEffects();
     fn_8005EB94(1);
     return 0.5f;
 }
 
 float LightShot::ShootAt(const Vector3 &arg, const Vector3 &target) {
-    Bullet::Create(Kind::LightShot,
-                   MakeBulletParam(this, field_0x1C->GetFrameMatrix(0), arg, target));
+    Bullet::Create(Kind::LightShot, MakeBulletParam(this, m_model->GetFrameMatrix(0), arg, target));
     PlayShotEffects();
     fn_8005EB94(1);
     return 0.5f;
 }
 
 void LightShot::PlayShotEffects() {
-    Matrix34 *matrix = field_0x1C->GetFrameMatrix(0);
+    Matrix34 *matrix = m_model->GetFrameMatrix(0);
     Vector3 position = GetTranslation(matrix);
 
     AudioManager::Instance()->Play(0x200F, &position, 0, SE_OPTION_POSITION, 0, 0);
-    PlayEffect(field_0x1C->GetFrameMatrix(0), 0x15E, m_owner);
+    PlayEffect(m_model->GetFrameMatrix(0), 0x15E, m_owner);
 }
 
 void LightShot::Initialize() {

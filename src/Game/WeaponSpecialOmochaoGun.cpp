@@ -26,10 +26,10 @@ class OmochaoGun : public Weapon::WeaponLaserBase {
     OmochaoGun(const boost::weak_ptr<CharInfo> &owner, Weapon::Kind::Id kind,
                const WeaponModelDesc *modelDesc);
     virtual ~OmochaoGun();
-    virtual void fn_8005CFF0(const Vector3 *position, const UnkRotation3 *rotation);
+    virtual void SetTransform(const Vector3 *position, const UnkRotation3 *rotation);
     virtual void Update(float dt);
-    virtual void fn_8005CF64();
-    virtual void fn_8005CF38();
+    virtual void Show();
+    virtual void Hide();
     virtual float Shoot(const Vector3 &arg);
     virtual float ShootAt(const Vector3 &arg, const Vector3 &target);
 
@@ -69,14 +69,12 @@ const WeaponModelDesc s_itemModel = {s_itemParts, 1, s_itemNodeIds, 2};
 const char *OmochaoGun::s_name01 = "OmochaoGun01";
 const char *OmochaoGun::s_name02 = "OmochaoGun02";
 
-/* Calls RefreshEffect immediately after allocating field_0x1C; requires successful model
- * allocation (field_0x1C != 0) and usable frame 0 storage (field_0x1C->GetFrameMatrix(0)). */
 OmochaoGun::OmochaoGun(const boost::weak_ptr<CharInfo> &owner, Weapon::Kind::Id kind,
                        const WeaponModelDesc *modelDesc)
     : Weapon::WeaponLaserBase(owner, kind) {
     m_type = Weapon::Type::Laser;
     field_0x48 = false;
-    field_0x1C = new WeaponModel(owner, modelDesc);
+    m_model = new WeaponModel(owner, modelDesc);
     RefreshEffect();
 }
 
@@ -86,22 +84,22 @@ OmochaoGun::~OmochaoGun() {
     if (!m_effect.expired()) {
         m_effect.lock()->ClearFlags(Effect::System::ELEMENT_ACTIVE);
     }
-    if (field_0x1C != 0) {
-        delete field_0x1C;
+    if (m_model != 0) {
+        delete m_model;
     }
 }
 
-void OmochaoGun::fn_8005CFF0(const Vector3 *position, const UnkRotation3 *rotation) {
-    Weapon::WeaponBase::fn_8005CFF0(position, rotation);
-    if (field_0x1C != 0) {
-        field_0x1C->SetTransform(position, rotation);
+void OmochaoGun::SetTransform(const Vector3 *position, const UnkRotation3 *rotation) {
+    Weapon::WeaponBase::SetTransform(position, rotation);
+    if (m_model != 0) {
+        m_model->SetTransform(position, rotation);
     }
 }
 
 void OmochaoGun::Update(float dt) {
     Weapon::WeaponGunBase::Update(dt);
-    if (field_0x1C != 0) {
-        field_0x1C->Update(dt);
+    if (m_model != 0) {
+        m_model->Update(dt);
     }
     if (field_0x38 > 0) {
         RefreshEffect();
@@ -115,33 +113,30 @@ void OmochaoGun::Update(float dt) {
     }
 }
 
-void OmochaoGun::fn_8005CF64() {
-    if (field_0x1C != 0) {
-        field_0x1C->Show();
+void OmochaoGun::Show() {
+    if (m_model != 0) {
+        m_model->Show();
     }
     field_0x48 = false;
 }
 
-void OmochaoGun::fn_8005CF38() {
-    if (field_0x1C != 0) {
-        field_0x1C->Hide();
+void OmochaoGun::Hide() {
+    if (m_model != 0) {
+        m_model->Hide();
     }
     field_0x48 = true;
 }
 
-/* Shoot, ShootAt, RefreshEffect, and PlayShotSound require non-null field_0x1C (successful model
- * allocation in the constructor) and usable frame 0 storage (PlayShotSound also dereferences the
- * frame 0 pointer via GetTranslation). */
 float OmochaoGun::Shoot(const Vector3 &arg) {
     Weapon::Bullet::BulletParam params =
-        Weapon::MakeBulletParam(this, field_0x1C->GetFrameMatrix(0), arg);
+        Weapon::MakeBulletParam(this, m_model->GetFrameMatrix(0), arg);
     params.m_reflectCallback = field_0x3C;
     return Fire(params);
 }
 
 float OmochaoGun::ShootAt(const Vector3 &arg, const Vector3 &target) {
     Weapon::Bullet::BulletParam params =
-        Weapon::MakeBulletParam(this, field_0x1C->GetFrameMatrix(0), arg, target);
+        Weapon::MakeBulletParam(this, m_model->GetFrameMatrix(0), arg, target);
     params.m_reflectCallback = field_0x3C;
     return Fire(params);
 }
@@ -150,7 +145,7 @@ void OmochaoGun::RefreshEffect() {
     if (!m_effect.expired()) {
         m_effect.lock()->ClearFlags(Effect::System::ELEMENT_ACTIVE);
     }
-    m_effect = Weapon::PlayEffectFollowing(field_0x1C->GetFrameMatrix(0), 0x1DF, m_owner);
+    m_effect = Weapon::PlayEffectFollowing(m_model->GetFrameMatrix(0), 0x1DF, m_owner);
 }
 
 float OmochaoGun::Fire(const Weapon::Bullet::BulletParam &params) {
@@ -161,7 +156,7 @@ float OmochaoGun::Fire(const Weapon::Bullet::BulletParam &params) {
 }
 
 void OmochaoGun::PlayShotSound() {
-    Matrix34 *matrix = field_0x1C->GetFrameMatrix(0);
+    Matrix34 *matrix = m_model->GetFrameMatrix(0);
     Vector3 position = GetTranslation(matrix);
     AudioManager::Instance()->Play(0xE029, &position, 0, SE_OPTION_POSITION);
 }

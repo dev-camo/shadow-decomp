@@ -132,7 +132,7 @@ int ShadowWeapon::UnkSlot6() {
 
 float ShadowWeapon::UnkSlot7() {
     if (m_weapon) {
-        return m_weapon->fn_8005CF14();
+        return m_weapon->GetRange();
     }
     return 0.0f;
 }
@@ -170,13 +170,13 @@ void ShadowWeapon::UnkSlot12() {
 
 void ShadowWeapon::UnkSlot13() {
     if (m_weapon) {
-        m_weapon->fn_8005CF38();
+        m_weapon->Hide();
     }
 }
 
 void ShadowWeapon::UnkSlot14() {
     if (m_weapon) {
-        m_weapon->fn_8005CF64();
+        m_weapon->Show();
     }
 }
 
@@ -201,7 +201,7 @@ void ShadowWeapon::DropWeapon() {
         Vector3 position;
         Vector3 velocity;
         UnkRotation3 rotation;
-        m_weapon->fn_8005CF90(&position, &rotation);
+        m_weapon->GetTransform(&position, &rotation);
 
         if (m_owner->m_status.Test(PlayerStatus::Drive)) {
             velocity = Vector3(-8.0f, 20.0f, 15.0f);
@@ -226,7 +226,7 @@ void ShadowWeapon::DropWeapon() {
 }
 
 void ShadowWeapon::EnableWeaponIK() {
-    if (!m_weapon || !m_weapon->fn_8005C0DC()) {
+    if (!m_weapon || !m_weapon->IsAlwaysAimed()) {
         if (m_owner->m_motion) {
             m_owner->m_motion->SetAiming(true);
         }
@@ -234,7 +234,7 @@ void ShadowWeapon::EnableWeaponIK() {
 }
 
 void ShadowWeapon::DisableWeaponIK() {
-    if (!m_weapon || !m_weapon->fn_8005C0DC()) {
+    if (!m_weapon || !m_weapon->IsAlwaysAimed()) {
         if (m_owner->m_motion) {
             m_owner->m_motion->SetAiming(false);
         }
@@ -278,7 +278,7 @@ void ShadowWeapon::UpdateWeaponTransform() {
     PlayerMotionNode *node = m_owner->m_motion->GetNode(PlayerMotion::NODE_LEFT_HAND);
     Vector3 position(node->position);
     UnkRotation3 rotation = ForwardUpToRotationZXY(node->forward, node->up);
-    m_weapon->fn_8005CFF0(&position, &rotation);
+    m_weapon->SetTransform(&position, &rotation);
 }
 
 void ShadowWeapon::SetWeapon(const boost::shared_ptr<Weapon::WeaponBase> &weapon, int ammo) {
@@ -314,17 +314,17 @@ void ShadowWeapon::SetWeapon(const boost::shared_ptr<Weapon::WeaponBase> &weapon
             break;
         }
 
-        if (m_weapon->fn_8005C0DC()) {
+        if (m_weapon->IsAlwaysAimed()) {
             m_owner->m_motion->SetAiming(true);
         }
-        WeaponModel *model = m_weapon->field_0x1C;
+        WeaponModel *model = m_weapon->m_model;
         if (model && m_owner->m_motion) {
             model->SetMaterialParam(m_owner->m_motion->GetMaterialParam());
         }
         m_owner->m_motion->SelectHandPair(Weapon::GetHandPair(m_weapon->m_kind));
         m_owner->m_motion->SetIKTarget(PlayerMotion::LIMB_LEFT_ARM,
                                        boost::bind(&ShadowWeapon::OnIKEvent, this, _1));
-        m_gripOffset = m_weapon->fn_8005CEF8();
+        m_gripOffset = m_weapon->GetGripOffset();
         m_gripAngle = 90.0f * Weapon::GetGripAngleRatio(m_weapon->m_kind);
 
         m_owner->m_status.Set(PlayerStatus::HasWeapon);

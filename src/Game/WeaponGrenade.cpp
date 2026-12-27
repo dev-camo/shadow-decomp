@@ -58,11 +58,11 @@ inline Grenade::Grenade(const boost::weak_ptr<CharInfo> &owner)
     : WeaponCannonBase(owner, Kind::Grenade, &s_weaponModel) {}
 
 void Grenade::PlayShotEffects() {
-    Matrix34 *matrix = field_0x1C->GetFrameMatrix(0);
+    Matrix34 *matrix = m_model->GetFrameMatrix(0);
     Vector3 position = GetTranslation(matrix);
 
     AudioManager::Instance()->Play(0x2013, &position, 0, SE_OPTION_POSITION, 0, 0);
-    PlayEffect(field_0x1C->GetFrameMatrix(0), 0xF2, m_owner);
+    PlayEffect(m_model->GetFrameMatrix(0), 0xF2, m_owner);
 }
 
 void Grenade::Initialize() {

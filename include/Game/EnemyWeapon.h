@@ -25,8 +25,7 @@ class EnemyWeapon {
      * Requires a weaponKind below Weapon::Kind::Count (Weapon::CreateWeapon does not check it). */
     EnemyWeapon(const boost::weak_ptr<CharInfo> &owner, Weapon::Kind::Id weaponKind);
 
-    /* fn_801AA830 and fn_801AA868 call slot 0x18 and slot 0x14 of the weapon when there is one
-     * (fn_8005CF38 and fn_8005CF64 in Weapon::WeaponBase). */
+    /* fn_801AA830 hides and fn_801AA868 shows the weapon, when there is one. */
     void fn_801AA830();
     void fn_801AA868();
     /* When there is a weapon, passes the position, the rotation, offset, the weapon's m_kind and
@@ -60,8 +59,8 @@ class EnemyWeapon {
     /* Shoots with the weapon when there is one, by its type (Gun, Cannon, Lockon and Laser; the
      * others do nothing). */
     void fn_801AB3F0();
-    /* Passes the position and the rotation to the weapon's fn_8005CFF0, then dt to its Update.
-     * The weapon must exist. */
+    /* Passes the position and the rotation to the weapon's SetTransform, then dt to its Update. The
+     * weapon must exist. */
     void fn_801AB48C(float dt);
     /* Set the position to the matrix's translation and the rotation to the one that turns the
      * forward axis (0, 0, -1) and the up axis, (0, 1, 0) for fn_801AB590 and (0, -1, 0) for

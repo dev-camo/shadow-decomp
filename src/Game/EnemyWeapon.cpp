@@ -38,8 +38,8 @@ void EnemyWeapon::fn_801AB754(Weapon::Kind::Id weaponKind) {
         m_weapon.reset();
     }
     m_weapon = Weapon::CreateWeapon(m_owner, weaponKind);
-    if (m_weapon && m_weapon->field_0x1C != 0) {
-        m_weapon->field_0x1C->SetMaterialParam(&m_materialParam);
+    if (m_weapon && m_weapon->m_model != 0) {
+        m_weapon->m_model->SetMaterialParam(&m_materialParam);
     }
 }
 
@@ -81,14 +81,14 @@ void EnemyWeapon::fn_801AB4F4(float dt) {
         fn_801AB48C(dt);
         break;
     default:
-        m_weapon->fn_8005CFF0(&m_position, &m_rotation);
+        m_weapon->SetTransform(&m_position, &m_rotation);
         m_weapon->Update(dt);
         break;
     }
 }
 
 void EnemyWeapon::fn_801AB48C(float dt) {
-    m_weapon->fn_8005CFF0(&m_position, &m_rotation);
+    m_weapon->SetTransform(&m_position, &m_rotation);
     m_weapon->Update(dt);
 }
 
@@ -266,12 +266,12 @@ void EnemyWeapon::fn_801AA8A0(const Vector3 &offset) {
 
 void EnemyWeapon::fn_801AA868() {
     if (m_weapon) {
-        m_weapon->fn_8005CF64();
+        m_weapon->Show();
     }
 }
 
 void EnemyWeapon::fn_801AA830() {
     if (m_weapon) {
-        m_weapon->fn_8005CF38();
+        m_weapon->Hide();
     }
 }

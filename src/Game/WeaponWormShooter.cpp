@@ -41,19 +41,16 @@ class WormShooterBase : public Weapon::WeaponLockonBase {
     WormShooterBase(const boost::weak_ptr<CharInfo> &owner, Weapon::Kind::Id kind, int maxTargets,
                     const WeaponModelDesc *weaponModel, const WeaponModelDesc *wormModel);
     virtual ~WormShooterBase();
-    /* Forwards field_0x1C unchecked after construction; requires a live model. */
-    virtual void fn_8005CFF0(const Vector3 *position, const UnkRotation3 *rotation);
-    /* Advances the base lock-on weapon and the field_0x1C model by dt, updates lock-on tracking
-     * from frame 0 within the bullet's range and advances the lock-on timer. Then it hides the
-     * worms already fired (the first field_0x40), places the next ones up to GetTargetCount() at
-     * frames i + 1 of the model (starting at field_0x40 + 1, so above frame 1 once worms were
-     * fired) and shows them, and hides the rest up to GetMaxTargets(). Each of the three bounds
-     * (field_0x40, GetTargetCount() and GetMaxTargets()) must be within the lock-on count the worms
-     * were built for; none is checked, and the first two are used even when they exceed
-     * GetMaxTargets(). */
+    virtual void SetTransform(const Vector3 *position, const UnkRotation3 *rotation);
+    /* Advances the base lock-on weapon and the model by dt, updates lock-on tracking from frame 0
+     * within the bullet's range and advances the lock-on timer. Then it hides the worms already
+     * fired (the first field_0x40), places the next ones up to GetTargetCount() at frames i + 1 of
+     * the model (starting at field_0x40 + 1, so above frame 1 once worms were fired) and shows
+     * them, and hides the rest up to GetMaxTargets(). Each of the three bounds (field_0x40,
+     * GetTargetCount() and GetMaxTargets()) must be within the lock-on count the worms were built
+     * for; none is checked, and the first two are used even when they exceed GetMaxTargets(). */
     virtual void Update(float dt);
-    /* Overrides WeaponBase::fn_8005C0DC (which returns false) to return true. */
-    virtual bool fn_8005C0DC();
+    virtual bool IsAlwaysAimed();
     /* Plays lock-on sound 0x2020 (requiring a live sound manager from
      * AudioManager::Instance()). */
     virtual void OnLockon();
@@ -195,7 +192,7 @@ WormShooterBase::WormShooterBase(const boost::weak_ptr<CharInfo> &owner, Weapon:
                                  int maxTargets, const WeaponModelDesc *weaponModel,
                                  const WeaponModelDesc *wormModel)
     : Weapon::WeaponLockonBase(owner, maxTargets, kind) {
-    field_0x1C = new WeaponModel(owner, weaponModel);
+    m_model = new WeaponModel(owner, weaponModel);
     m_worms.reset(new WeaponModel *[maxTargets]);
     for (int i = 0; i < maxTargets; i++) {
         WeaponModel *worm = new WeaponModel(owner, wormModel);
@@ -206,7 +203,7 @@ WormShooterBase::WormShooterBase(const boost::weak_ptr<CharInfo> &owner, Weapon:
 }
 
 WormShooterBase::~WormShooterBase() {
-    delete field_0x1C;
+    delete m_model;
     int count = GetMaxTargets();
     for (int i = 0; i < count; i++) {
         delete m_worms[i];
@@ -214,15 +211,15 @@ WormShooterBase::~WormShooterBase() {
     }
 }
 
-void WormShooterBase::fn_8005CFF0(const Vector3 *position, const UnkRotation3 *rotation) {
-    WeaponLockonBase::fn_8005CFF0(position, rotation);
-    field_0x1C->SetTransform(position, rotation);
+void WormShooterBase::SetTransform(const Vector3 *position, const UnkRotation3 *rotation) {
+    WeaponLockonBase::SetTransform(position, rotation);
+    m_model->SetTransform(position, rotation);
 }
 
 void WormShooterBase::Update(float dt) {
     WeaponLockonBase::UpdateLockon(dt);
-    field_0x1C->Update(dt);
-    SetSearchRay(field_0x1C->GetFrameMatrix(0), Weapon::Bullet::GetRange(m_kind));
+    m_model->Update(dt);
+    SetSearchRay(m_model->GetFrameMatrix(0), Weapon::Bullet::GetRange(m_kind));
     TickLockon(dt);
 
     int ready = GetTargetCount();
@@ -234,7 +231,7 @@ void WormShooterBase::Update(float dt) {
         m_worms[i]->Hide();
     }
     for (; i < ready; i++) {
-        Matrix34 *matrix = field_0x1C->GetFrameMatrix(i + 1);
+        Matrix34 *matrix = m_model->GetFrameMatrix(i + 1);
         m_worms[i]->SetMatrix(matrix);
         m_worms[i]->Show();
     }
@@ -246,7 +243,7 @@ void WormShooterBase::Update(float dt) {
 
 float WormShooterBase::OnFire(const boost::shared_ptr<Weapon::LockonTarget> &target,
                               int frameIndex) {
-    Matrix34 *matrix = field_0x1C->GetFrameMatrix(frameIndex + 1);
+    Matrix34 *matrix = m_model->GetFrameMatrix(frameIndex + 1);
     field_0x40 = frameIndex + 1;
     Weapon::Bullet::Create(m_kind, Weapon::MakeBulletParam(this, matrix, target));
     PlayShotSound(m_kind, matrix, GetOwner());
@@ -350,7 +347,7 @@ void WormShooterBase::PlayShotSoundAtBig(const Matrix34 *matrix) {
     PlayShotSound(Weapon::Kind::BigWormShooter, matrix, g_noCharInfo);
 }
 
-bool WormShooterBase::fn_8005C0DC() {
+bool WormShooterBase::IsAlwaysAimed() {
     return true;
 }
 

@@ -51,12 +51,12 @@ class Torch : public Weapon::WeaponStickBase {
     Torch(const boost::weak_ptr<CharInfo> &owner, Weapon::Kind::Id kind, int resourceKey,
           const WeaponModelDesc *desc, float damage);
     virtual ~Torch();
-    virtual void fn_8005CFF0(const Vector3 *position, const UnkRotation3 *rotation);
+    virtual void SetTransform(const Vector3 *position, const UnkRotation3 *rotation);
     virtual void Update(float dt);
     /* Shows the model, the trail and the flame and clears m_hidden. */
-    virtual void fn_8005CF64();
+    virtual void Show();
     /* Hides the model, the trail and the flame and sets m_hidden. */
-    virtual void fn_8005CF38();
+    virtual void Hide();
     /* Creates the trail when there is none and the torch is shown, then starts the base attack. */
     virtual void StartAttack();
     /* Releases the trail and ends the base attack. */
@@ -106,7 +106,7 @@ Torch::Torch(const boost::weak_ptr<CharInfo> &owner, Weapon::Kind::Id kind, int 
              const WeaponModelDesc *desc, float damage)
     : WeaponStickBase(owner, kind, damage) {
     m_hidden = false;
-    field_0x1C = new WeaponModel(m_owner, resourceKey, desc);
+    m_model = new WeaponModel(m_owner, resourceKey, desc);
     //! @bug m_flamePosition is unset here (Vector3's default constructor leaves it), yet
     //! StartEffect passes it to PlayStageEffect, which places the new flame there through
     //! SetBasePosition (USA (GUPE8P) 0x80168D0C). UpdateLine later moves the flame to the stick's
@@ -126,23 +126,23 @@ Torch::~Torch() {
     }
     ResetCollision();
     StopEffect();
-    delete field_0x1C;
+    delete m_model;
 }
 
-void Torch::fn_8005CFF0(const Vector3 *position, const UnkRotation3 *rotation) {
-    WeaponBase::fn_8005CFF0(position, rotation);
-    field_0x1C->SetTransform(position, rotation);
+void Torch::SetTransform(const Vector3 *position, const UnkRotation3 *rotation) {
+    WeaponBase::SetTransform(position, rotation);
+    m_model->SetTransform(position, rotation);
 }
 
 void Torch::Update(float dt) {
     WeaponStickBase::Update(dt);
-    field_0x1C->Update(dt);
+    m_model->Update(dt);
     UpdateLine();
 }
 
-void Torch::fn_8005CF64() {
-    if (field_0x1C != 0) {
-        field_0x1C->Show();
+void Torch::Show() {
+    if (m_model != 0) {
+        m_model->Show();
     }
     if (m_trail != 0) {
         m_trail->Show();
@@ -153,9 +153,9 @@ void Torch::fn_8005CF64() {
     m_hidden = false;
 }
 
-void Torch::fn_8005CF38() {
-    if (field_0x1C != 0) {
-        field_0x1C->Hide();
+void Torch::Hide() {
+    if (m_model != 0) {
+        m_model->Hide();
     }
     if (m_trail != 0) {
         m_trail->Hide();
@@ -186,8 +186,8 @@ void Torch::EndAttack() {
 /* Sets the stick's line from model frames 0 and 1, moves the trail (forgetting it once
  * fn_8004EAC0 reports it gone), and moves the flame and its collision to the tip (frame 1). */
 void Torch::UpdateLine() {
-    Vector3 start = GetTranslation(field_0x1C->GetFrameMatrix(0));
-    Vector3 end = GetTranslation(field_0x1C->GetFrameMatrix(1));
+    Vector3 start = GetTranslation(m_model->GetFrameMatrix(0));
+    Vector3 end = GetTranslation(m_model->GetFrameMatrix(1));
 
     SetLine(start, end);
 
