@@ -112,7 +112,7 @@ void StoneStatue::UpdateBody(float dt) {
         }
 
         if (m_tracking) {
-            UnkRotation3 previousRotation = m_charInfo->m_rotation;
+            Angle3 previousRotation = m_charInfo->m_rotation;
 
             TurnToCharacter(dt);
 
@@ -290,7 +290,7 @@ void StoneStatue::DrawRange() {
 
     center.y += halfHeight;
 
-    UnkRotation3 rotation(0.5f * g_pi, 0.0f, 0.0f);
+    Angle3 rotation(0.5f * g_pi, 0.0f, 0.0f);
 
     DrawDebugCylinder(center, rotation, ROTATE_ORDER_XYZ, halfHeight, m_params.rangeRadius);
 }

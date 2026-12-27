@@ -189,7 +189,7 @@ void VacuumSecretKey::Update(float dt) {
 
     if (m_model.get() != 0) {
         Vector3 position = GetPosition();
-        UnkRotation3 rotation = GetRotation();
+        Angle3 rotation = GetRotation();
         Matrix34 matrix;
 
         matrix = g_identityMatrix;

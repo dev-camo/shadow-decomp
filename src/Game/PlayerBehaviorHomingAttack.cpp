@@ -148,14 +148,14 @@ void HomingAttack::TurnToTarget(float dt) {
         (m_target.lock()->fn_801E73EC(&m_player->m_position) - m_player->m_position).Normalized());
     Vector3 targetRight(Cross(toTarget, m_player->m_normal).Normalized());
     Vector3 targetUp(Cross(targetRight, toTarget).Normalized());
-    UnkRotation3 targetRotation = ForwardUpToRotationZXY(toTarget, targetUp);
+    Angle3 targetRotation = ForwardUpToRotationZXY(toTarget, targetUp);
 
     Vector3 forward(m_player->GetForward());
     Vector3 currentRight(Cross(forward, m_player->m_normal).Normalized());
     Vector3 currentUp(Cross(currentRight, forward).Normalized());
-    UnkRotation3 currentRotation = ForwardUpToRotationZXY(forward, currentUp);
+    Angle3 currentRotation = ForwardUpToRotationZXY(forward, currentUp);
 
-    UnkRotation3 newRotation;
+    Angle3 newRotation;
     newRotation.x = StepAngle(currentRotation.x, targetRotation.x, m_turnRate * dt);
     newRotation.y = StepAngle(currentRotation.y, targetRotation.y, m_turnRate * dt);
     newRotation.z = StepAngle(currentRotation.z, targetRotation.z, m_turnRate * dt);

@@ -91,7 +91,7 @@ class WeaponModel {
     void Update(float dt);
     /* Place the model. The matrices that GetFrameMatrix returns follow with the next Update. */
     void SetMatrix(const Matrix34 *matrix);
-    void SetTransform(const Vector3 *position, const UnkRotation3 *rotation);
+    void SetTransform(const Vector3 *position, const Angle3 *rotation);
 
     /* 0x00 */ boost::scoped_ptr<Impl> m_impl;
 };

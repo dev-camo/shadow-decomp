@@ -82,8 +82,8 @@ boost::weak_ptr<EffectElement> PlayStageEffect(const Vector3 *position, const Ve
     return result;
 }
 
-boost::weak_ptr<EffectElement> PlayStageEffect(const Vector3 *position,
-                                               const UnkRotation3 *rotation, int id) {
+boost::weak_ptr<EffectElement> PlayStageEffect(const Vector3 *position, const Angle3 *rotation,
+                                               int id) {
     boost::weak_ptr<EffectElement> result;
 
     result = Effect::PJS::EffectManagerPJS::Instance()->Create(s_stageLaunchInfo.get(), id);

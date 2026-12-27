@@ -26,7 +26,7 @@ class Bomb : public ThrowObject {
     /* Applies the y, x and z angles, in that order, to m_rotation, which starts as the identity.
      * Requires angles and velocity non-null. */
     Bomb(const boost::weak_ptr<CharInfo> &owner, const boost::shared_ptr<GadgetModelInfo> &model,
-         int kind, const Vector3 &position, const UnkRotation3 *angles, const Vector3 *velocity,
+         int kind, const Vector3 &position, const Angle3 *angles, const Vector3 *velocity,
          const Vector3 &acceleration, float spin, float scale, float range);
     virtual ~Bomb();
     /* ThrowObject's update (its sweep computes 1.0f / dt on a hit, so dt must be nonzero on that
@@ -53,7 +53,7 @@ class Bomb : public ThrowObject {
 CHECK_SIZEOF(Bomb, 0x78);
 
 Bomb::Bomb(const boost::weak_ptr<CharInfo> &owner, const boost::shared_ptr<GadgetModelInfo> &model,
-           int kind, const Vector3 &position, const UnkRotation3 *angles, const Vector3 *velocity,
+           int kind, const Vector3 &position, const Angle3 *angles, const Vector3 *velocity,
            const Vector3 &acceleration, float spin, float scale, float range)
     : ThrowObject(owner, position, *velocity, acceleration, s_radius, range),
       m_rotation(g_identityMatrix) {
@@ -116,7 +116,7 @@ void Bomb::UpdateModel() {
 
 void fn_8033ED10(const boost::weak_ptr<CharInfo> &owner,
                  const boost::shared_ptr<GadgetModelInfo> &model, int kind, const Vector3 &position,
-                 const UnkRotation3 *angles, const Vector3 *velocity, float spin, float scale) {
+                 const Angle3 *angles, const Vector3 *velocity, float spin, float scale) {
     ThrowVacuumBomb::Bomb *bomb =
         new ThrowVacuumBomb::Bomb(owner, model, kind, position, angles, velocity, s_noAcceleration,
                                   spin, scale, s_vacuumedRange);

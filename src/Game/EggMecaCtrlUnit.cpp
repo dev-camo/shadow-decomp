@@ -907,7 +907,7 @@ void EggMecaCtrlUnit_Laser::AimAtTarget() {
 }
 
 /* The beam's direction: the aim plus the sweep so far. */
-UnkRotation3 EggMecaCtrlUnit_Laser::GetBeamRotation() {
+Angle3 EggMecaCtrlUnit_Laser::GetBeamRotation() {
     float pitch = m_pitch;
     float yaw = m_yaw;
     float roll = m_roll;
@@ -916,7 +916,7 @@ UnkRotation3 EggMecaCtrlUnit_Laser::GetBeamRotation() {
     } else {
         pitch -= m_sweepAngle;
     }
-    return UnkRotation3(pitch, yaw, roll);
+    return Angle3(pitch, yaw, roll);
 }
 
 /* Places the hit effect at the beam's end. */
@@ -933,7 +933,7 @@ void EggMecaCtrlUnit_Laser::UpdateHitEffect(boost::shared_ptr<EffectElement> eff
 void EggMecaCtrlUnit_Laser::UpdateBeam(bool attack) {
     UnkWorld_80020D40 *world = ProbeWorldSingleton::Instance();
     Vector3 direction(0.0f, 0.0f, 1000.0f);
-    UnkRotation3 rotation = GetBeamRotation();
+    Angle3 rotation = GetBeamRotation();
     direction = RotateX(direction, rotation.x);
     direction = RotateY(direction, rotation.y);
     Vector3 end(m_origin + direction);
@@ -1005,7 +1005,7 @@ void EggMecaCtrlUnit_Laser::UpdateBeam(bool attack) {
 void EggMecaCtrlUnit_Laser::UpdateBeamEffect() {
     boost::shared_ptr<EffectElement> effect(m_beamEffect.lock());
     if (effect) {
-        UnkRotation3 rotation = GetBeamRotation();
+        Angle3 rotation = GetBeamRotation();
         UpdateOrigin();
         Matrix34 matrix(Matrix34::Translation(m_origin));
         matrix.RotateY(rotation.y);

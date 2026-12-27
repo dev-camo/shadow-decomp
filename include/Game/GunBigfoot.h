@@ -166,7 +166,7 @@ class GunBigfoot : public EnemyWalkerCommon {
      * callback AimGun turns the gun towards m_aimPosition (name inferred). */
     /* 0x2A2 */ bool m_aiming;
     /* The gun node's angles, eased towards the aim by AimGun (name inferred). */
-    /* 0x2A4 */ UnkRotation3 m_gunAngles;
+    /* 0x2A4 */ Angle3 m_gunAngles;
     /* The aim position (SetAimPosition sets it, GetAimPosition returns it; name inferred). */
     /* 0x2B0 */ Vector3 m_aimPosition;
     /* The hover sound (fn_8019B3A8; name inferred). */

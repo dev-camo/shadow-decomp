@@ -31,11 +31,11 @@ class RangeSphere : public RangeBase {
                 boost::weak_ptr<CharaColli::CharaColliBase> owner);
 
     /* The zero rotation at 0x805E07B8, by value. */
-    virtual UnkRotation3 UnkSlot0();
+    virtual Angle3 UnkSlot0();
     /* The sphere's centre as a vector. */
     virtual Vector3 UnkSlot1();
     /* The zero rotation at 0x805E07B8. */
-    virtual const UnkRotation3 *UnkSlot2();
+    virtual const Angle3 *UnkSlot2();
     /* Stores the radius through out0, which must be non-null (unchecked); out1 and out2 are not
      * used. */
     virtual void UnkSlot4(float *out0, float *out1, float *out2);
@@ -44,7 +44,7 @@ class RangeSphere : public RangeBase {
      * unchecked. */
     virtual void UnkSlot5(const Vector3 *center);
     /* Empty: the sphere has no rotation. */
-    virtual void UnkSlot6(const UnkRotation3 *rotation);
+    virtual void UnkSlot6(const Angle3 *rotation);
     /* Multiplies the centre by vector component by component (through UnkSlot5) and the radius
      * by its x (through UnkSlot8). vector must be non-null, unchecked. */
     virtual void UnkSlot7(const Vector3 *vector);
@@ -72,8 +72,7 @@ class RangeSphere : public RangeBase {
                            UnkProbeHitPart_8001E9E8 *otherInfo);
     /* Places the centre at position, rotated by rotation in the given order when bit 0 of the
      * byte at 0x18 is set and rotation is not zero, and stores it in RangeBase's vector at 0x4. */
-    virtual void UnkSlot18(const Vector3 *position, const UnkRotation3 *rotation,
-                           RotateOrder order);
+    virtual void UnkSlot18(const Vector3 *position, const Angle3 *rotation, RotateOrder order);
     /* Stores the centre transformed by matrix in RangeBase's vector at 0x4. matrix must be
      * non-null, unchecked. */
     virtual void UnkSlot19(const Matrix34 *matrix);

@@ -159,7 +159,7 @@ class WalkerModelImpl {
         return m_model->GetFrameMatrix(index);
     }
 
-    void SetTransform(const Vector3 *position, const UnkRotation3 *rotation) {
+    void SetTransform(const Vector3 *position, const Angle3 *rotation) {
         if (m_model != 0) {
             m_model->SetTransform(position, rotation);
         }
@@ -435,7 +435,7 @@ void WalkerModel::Update(float dt) {
     m_impl->Update(dt);
 }
 
-void WalkerModel::SetTransform(const Vector3 *position, const UnkRotation3 *rotation) {
+void WalkerModel::SetTransform(const Vector3 *position, const Angle3 *rotation) {
     m_impl->SetTransform(position, rotation);
 }
 

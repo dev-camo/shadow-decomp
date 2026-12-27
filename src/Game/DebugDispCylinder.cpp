@@ -10,7 +10,7 @@
 namespace SonicteamUSA {
 namespace System {
 
-DebugDispCylinder::DebugDispCylinder(const Vector3 &center, const UnkRotation3 &rotation,
+DebugDispCylinder::DebugDispCylinder(const Vector3 &center, const Angle3 &rotation,
                                      const ColorARGB &color, RotateOrder order, float halfLength,
                                      float radius)
     : DebugDispBase(color), m_cylinder(center, rotation, ROTATE_ORDER_XYZ, halfLength, radius),
@@ -22,8 +22,7 @@ void DebugDispCylinder::Draw() {
 }
 
 void DebugDispCylinder::Render(const Vector3 &center, float halfLength, float radius,
-                               const UnkRotation3 &rotation, const ColorARGB &color,
-                               RotateOrder order) {
+                               const Angle3 &rotation, const ColorARGB &color, RotateOrder order) {
     Matrix34 matrix = Matrix34::Translation(center);
     RotateMatrix(&matrix, &rotation, order);
     float diameter = 2.0f * radius;

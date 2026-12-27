@@ -48,7 +48,7 @@ AirWing::~AirWing() {
     DeleteModel();
 }
 
-void AirWing::GetPosition(Vector3 *position, UnkRotation3 *rotation) {
+void AirWing::GetPosition(Vector3 *position, Angle3 *rotation) {
     if (m_model != 0) {
         Matrix34 *matrix = m_model->GetFrameMatrix(0);
         if (position != 0) {

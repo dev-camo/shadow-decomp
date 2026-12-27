@@ -82,7 +82,7 @@ void ControlRestart::Finalize(Player::Control::Type::Id) {}
 void ControlRestart::Update(float) {
     boost::shared_ptr<Npc> npc = m_work->m_npc.lock();
     if (npc->GetDisappearRatio() >= 1.0f) {
-        WarpCharacter(npc->m_self, SelectRestartPosition(), UnkRotation3(0.0f, 0.0f, 0.0f));
+        WarpCharacter(npc->m_self, SelectRestartPosition(), Angle3(0.0f, 0.0f, 0.0f));
         npc->Appear();
         npc->m_controller->ChangeControl(InitializeArgs(Player::Control::Type::Npc));
     }

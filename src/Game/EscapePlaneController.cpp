@@ -127,7 +127,7 @@ bool UnkPathCtrl_8025FE00::SetupPath() {
         m_distance = 0.0f;
         m_path.MoveToLinkStart();
         Vector3 position;
-        UnkRotation3 rotation;
+        Angle3 rotation;
         UnkPathManager_8001B494::Instance()->AdvanceAlongPath(&m_path, m_distance, 0, &position,
                                                               &rotation, 0);
         m_targetYaw = rotation.y + s_yawOffset;
@@ -151,7 +151,7 @@ bool UnkPathCtrl_8025FE00::Update(const boost::weak_ptr<CharInfo> &charInfo) {
             if (m_targetYaw == info->m_rotation.y) {
                 m_flags.Reset(1);
             }
-            UnkRotation3 rotation;
+            Angle3 rotation;
             return UnkPathManager_8001B494::Instance()->AdvanceAlongPath(
                 &m_path, 0.0f, 0, &info->m_position, &rotation, 0);
         } else {
@@ -170,7 +170,7 @@ bool UnkPathCtrl_8025FE00::Update(const boost::weak_ptr<CharInfo> &charInfo) {
                 m_distance += g_gameState.frameTime.character.time * MetersToUnits(m_speed);
             }
             m_path.MoveToLinkStart();
-            UnkRotation3 rotation;
+            Angle3 rotation;
             bool ended = UnkPathManager_8001B494::Instance()->AdvanceAlongPath(
                 &m_path, m_distance, 0, &info->m_position, &rotation, 0);
             rotation.y += s_yawOffset;

@@ -181,7 +181,7 @@ class UnkManager_80009548
     void SetEnd(const Vector3 &end, int index);
     void SetPoints(const Vector3 &start, const Vector3 &end, int index);
     void SetRoll(float roll, int index);
-    void SetAngles(const UnkRotation3 &angles, int index);
+    void SetAngles(const Angle3 &angles, int index);
     void SetViewAngle(float angle, int index);
     void SetViewAngles(const UnkViewAngles_80171D6C &angles, int index);
 
@@ -206,7 +206,7 @@ class UnkManager_80009548
         return GetUnit(index)->m_view.GetViewAngles();
     }
 
-    UnkRotation3 GetAngles(int index) {
+    Angle3 GetAngles(int index) {
         return GetUnit(index)->m_view.GetAngles();
     }
 

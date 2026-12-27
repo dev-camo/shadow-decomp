@@ -8,7 +8,7 @@
 #include "layout_check.h"
 
 struct MaterialParam;
-struct UnkRotation3;
+struct Angle3;
 
 namespace Vehicle {
 
@@ -89,7 +89,7 @@ class WalkerModel {
     Matrix34 *GetFrameMatrix(int index);
     /* 0x8020E22C: passes position and rotation to the model's SetTransform when there is a
      * model. */
-    void SetTransform(const Vector3 *position, const UnkRotation3 *rotation);
+    void SetTransform(const Vector3 *position, const Angle3 *rotation);
     /* 0x8020E274: advances the owned object by dt. */
     void Update(float dt);
     /* 0x8020E298: the state at 0x0 of the owned object. */

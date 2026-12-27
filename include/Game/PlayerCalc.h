@@ -26,8 +26,8 @@ Vector3 GetCameraForward(const boost::shared_ptr<Player::PlayerBase> &player);
  * relative to the ground with the ability StickToGround and to the player's up vector without. */
 Vector3 RotateByCamera(const boost::shared_ptr<Player::PlayerBase> &player, const Vector3 &vector);
 /* Returns the rotation with which the player looks along forward and has this up vector. */
-UnkRotation3 GetFacingRotation(const boost::shared_ptr<Player::PlayerBase> &player,
-                               const Vector3 &forward, const Vector3 &up);
+Angle3 GetFacingRotation(const boost::shared_ptr<Player::PlayerBase> &player,
+                         const Vector3 &forward, const Vector3 &up);
 
 /* The type is inferred from the PS2 release (SLUS-21261), where the callers of GetRelativeDirection
  * take its result as one byte (0x386C64). */

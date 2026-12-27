@@ -25,7 +25,7 @@ WeaponCannonBase::~WeaponCannonBase() {
     }
 }
 
-void WeaponCannonBase::SetTransform(const Vector3 *position, const UnkRotation3 *rotation) {
+void WeaponCannonBase::SetTransform(const Vector3 *position, const Angle3 *rotation) {
     WeaponBase::SetTransform(position, rotation);
     if (m_model != 0) {
         m_model->SetTransform(position, rotation);

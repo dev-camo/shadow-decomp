@@ -218,7 +218,7 @@ void BalloonGenerator::UpdateBody(float dt) {
 void BalloonGenerator::ResetFromOwner(SetAdapter *owner) {
     ReadOwner(owner);
 
-    UnkRotation3 rotation;
+    Angle3 rotation;
     rotation.x = 90.0f * (g_pi / 180.0f);
 
     float halfHeight = 0.5f * m_params.height;

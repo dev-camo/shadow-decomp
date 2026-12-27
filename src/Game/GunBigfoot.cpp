@@ -154,7 +154,7 @@ static void AimGun(_stMtnCallbackParam *data) {
     if (bigfoot != NULL && bigfoot->m_aiming) {
         Vector3 local(node.Inverse() * bigfoot->GetAimPosition());
         Vector3 direction(local.Normalized());
-        UnkRotation2 angles = ForwardToAngles(direction);
+        Angle2 angles = ForwardToAngles(direction);
         angleX = angles.x;
         angleY = angles.y;
         if (!bigfoot->m_hovering) {

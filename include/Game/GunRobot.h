@@ -125,7 +125,7 @@ class GunRobot : public EnemyWalker {
     /* 0x2E0 */ float field_0x2E0;
     /* 0x2E4 */ bool field_0x2E4;
     /* 0x2E5 */ bool field_0x2E5;
-    /* 0x2E8 */ UnkRotation2 field_0x2E8;
+    /* 0x2E8 */ Angle2 field_0x2E8;
     /* 0x2F0 */ boost::weak_ptr<Effect::System::EffectElement> m_effect;
     // The shared EnemyReferer base follows at 0x2F8 (type record base list 0x8052FB68, USA).
 };

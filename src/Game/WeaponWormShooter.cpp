@@ -41,7 +41,7 @@ class WormShooterBase : public Weapon::WeaponLockonBase {
     WormShooterBase(const boost::weak_ptr<CharInfo> &owner, Weapon::Kind::Id kind, int maxTargets,
                     const WeaponModelDesc *weaponModel, const WeaponModelDesc *wormModel);
     virtual ~WormShooterBase();
-    virtual void SetTransform(const Vector3 *position, const UnkRotation3 *rotation);
+    virtual void SetTransform(const Vector3 *position, const Angle3 *rotation);
     /* Also advances the model. The targets are searched from its frame 0, within the range of the
      * bullet. A worm is shown for every target that has not been shot at yet: the one with the
      * index i at frame i + 1. The other worms are hidden. */
@@ -200,7 +200,7 @@ WormShooterBase::~WormShooterBase() {
     }
 }
 
-void WormShooterBase::SetTransform(const Vector3 *position, const UnkRotation3 *rotation) {
+void WormShooterBase::SetTransform(const Vector3 *position, const Angle3 *rotation) {
     WeaponLockonBase::SetTransform(position, rotation);
     m_model->SetTransform(position, rotation);
 }

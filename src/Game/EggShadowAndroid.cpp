@@ -268,7 +268,7 @@ void EggShadowAndroid::fn_8019B3A8(float dt) {
     }
     if (!m_flightEffect.expired()) {
         Vector3 direction(fn_8028F324(this)->Normalized());
-        UnkRotation2 angles = ForwardToAngles(direction);
+        Angle2 angles = ForwardToAngles(direction);
         m_flightEffectMatrix.SetIdentity();
         m_flightEffectMatrix.Translate(GetTranslation(fn_8019448C(1)));
         m_flightEffectMatrix.Translate(direction * 5.0f);

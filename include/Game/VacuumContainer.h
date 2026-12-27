@@ -27,7 +27,7 @@ class Container : public VacuumObject {
               int modelIndex, int select, int value, ScoreId scoreId);
     virtual ~Container();
     /* Passes rotation on to VacuumObject's implementation and keeps a copy in m_rotation. */
-    virtual void SetRotation(const UnkRotation3 *rotation);
+    virtual void SetRotation(const Angle3 *rotation);
     /* Advances the base object by dt, then sets the object's rotation (the virtual SetRotation) to
      * a rotation that depends on t, the result of GetProgress(): zero, replaced by m_rotation when
      * t <= 0; then the rotation that ForwardUpToRotationZXY builds from m_forward and m_up turned
@@ -67,7 +67,7 @@ class Container : public VacuumObject {
     /* 0x08 */ Vector3 m_forward;
     /* 0x14 */ Vector3 m_up;
     /* The rotation that SetRotation was last given; the constructor zeroes it. */
-    /* 0x20 */ UnkRotation3 m_rotation;
+    /* 0x20 */ Angle3 m_rotation;
     /* 0x2C */ boost::shared_ptr<GadgetModelInfo> m_model;
     /* The CONTAINER's or HRD_CONTAINER's "model", "select" and "value" parameters (see
      * Container.h and ContainerHard.h), 0, 6 and the "weapon" parameter (see ContainerSecret.h), or
@@ -99,6 +99,6 @@ CHECK_SIZEOF(Container, 0x48);
  * parameter types, the pointer or reference spellings or the const qualifiers. */
 extern "C" void fn_80254384(VacuumCommand *command, const boost::shared_ptr<GadgetModelInfo> &model,
                             int modelIndex, int select, int value, const Vector3 *position,
-                            const UnkRotation3 *rotation, ScoreId scoreId);
+                            const Angle3 *rotation, ScoreId scoreId);
 
 #endif

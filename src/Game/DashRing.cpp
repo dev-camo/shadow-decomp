@@ -84,7 +84,7 @@ static void LaunchChar(boost::shared_ptr<CharInfo> hit, void *arg) {
     velocity *= speed;
 
     Vector3 up(0.0f, 1.0f, 0.0f);
-    UnkRotation3 angles = ForwardUpToRotation(&velocity, &up, ROTATE_ORDER_ZXY);
+    Angle3 angles = ForwardUpToRotation(&velocity, &up, ROTATE_ORDER_ZXY);
 
     hit->ReceiveCommand(new SetAngleCommand(angles, ROTATE_ORDER_ZXY, 4));
     hit->ReceiveCommand(new SetVelocityCommand(&velocity, 4));

@@ -67,13 +67,13 @@ class EnemyRender {
     /* Calls Unk801A4430::fn_801A4898(motionId, ST_MTN_BLEND_TYPE_TRANS, blendFrames). */
     void PlayMotion(unsigned short motionId, float blendFrames);
     /* Calls Unk801A4430::fn_801A4584(rotation). */
-    void SetRotation(const UnkRotation3 &rotation);
+    void SetRotation(const Angle3 &rotation);
     /* Calls Unk801A4430::fn_801A4604(matrix). */
     void SetMatrix(const Matrix34 &matrix);
     /* Places the model via Unk801A4430::fn_801A4640(position, rotation). */
-    void SetPose(const Vector3 &position, const UnkRotation3 &rotation);
+    void SetPose(const Vector3 &position, const Angle3 &rotation);
     /* Places the model via Unk801A35AC::fn_801A367C(position, rotation). */
-    void SetModelPose(const Vector3 &position, const UnkRotation3 &rotation);
+    void SetModelPose(const Vector3 &position, const Angle3 &rotation);
     /* Applies m_alpha and updates item frames with transform via Unk801A35AC::fn_801A386C. */
     void UpdateModel(const Matrix34 *transform);
     /* Applies m_alpha and updates item frames via Unk801A35AC::fn_801A38E8. */

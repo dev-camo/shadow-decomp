@@ -244,7 +244,7 @@ RwFrame *Unk801A35AC::fn_801A3704(int id) {
     return 0;
 }
 
-void Unk801A35AC::fn_801A367C(const Vector3 &position, const UnkRotation3 &rotation) {
+void Unk801A35AC::fn_801A367C(const Vector3 &position, const Angle3 &rotation) {
     if (m_count > 0) {
         Matrix34 matrix;
         matrix = g_identityMatrix;

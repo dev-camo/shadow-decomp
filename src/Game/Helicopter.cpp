@@ -225,7 +225,7 @@ void Helicopter::ResetFromOwner(SetAdapter *owner) {
 
         owner->GetPosition(&center);
 
-        DrawDebugCylinder(center, UnkRotation3(0.5f * g_pi, 0.0f, 0.0f), ROTATE_ORDER_XYZ, 2.5f,
+        DrawDebugCylinder(center, Angle3(0.5f * g_pi, 0.0f, 0.0f), ROTATE_ORDER_XYZ, 2.5f,
                           m_params.moveParam0);
         break;
     }
@@ -254,7 +254,7 @@ void Helicopter::ReadOwner(SetAdapter *owner) {
                 forward *= -1.0f;
             }
 
-            UnkRotation3 angles = ZAxisToRotation(&forward);
+            Angle3 angles = ZAxisToRotation(&forward);
 
             m_charInfo->m_rotation.y = angles.y;
         }

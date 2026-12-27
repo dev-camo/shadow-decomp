@@ -341,7 +341,7 @@ void Fan::CreateProbe() {
     case 0: {
         /* The original stores all three components twice: the constructor's zeros, then the
          * angles. */
-        UnkRotation3 rotation;
+        Angle3 rotation;
 
         rotation.Set(90.0f * (g_pi / 180.0f), 0.0f, 0.0f);
         probe = CharaColliManagerSingleton::Instance()->CreateCylinder(

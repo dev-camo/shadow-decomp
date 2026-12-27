@@ -106,7 +106,7 @@ class BirdModelBase {
     Matrix34 *GetFrameMatrix(int index);
     /* Updates Impl's inner model wrapper transform from position and rotation (requires m_impl,
      * the wrapper, and its underlying 0x6C-byte state to be non-null). */
-    void SetTransform(const Vector3 *position, const UnkRotation3 *rotation);
+    void SetTransform(const Vector3 *position, const Angle3 *rotation);
     /* Sets Impl's state to state and resets its substate to 0 (state-only; requires only m_impl to
      * be non-null). */
     void ChangeState(State state);
@@ -152,7 +152,7 @@ class BirdBase : public TVehicleBase {
 
     BirdBase(Kind::Id kind, const BirdBaseParams *params);
     virtual ~BirdBase();
-    virtual void SetPosition(const Vector3 *position, const UnkRotation3 *rotation);
+    virtual void SetPosition(const Vector3 *position, const Angle3 *rotation);
     virtual void OnCommand(CharCommand *command);
     virtual void fn_801B6348(UnkHitArgs_801B6348 &args);
     virtual void Update(float dt);
@@ -220,13 +220,13 @@ class BirdBase : public TVehicleBase {
     /* 0x09C */ UnkBitFlags_80014E04 m_flags;
     /* 0x0A0 */ BirdModelBase *m_model;
     /* 0x0A4 */ Vector3 m_prevPosition;
-    /* 0x0B0 */ UnkRotation3 m_pathRotation; /* rotation relative to path frame */
-    /* 0x0BC */ Vector3 m_pathOffset;        /* position offset in path frame */
-    /* 0x0C8 */ Vector3 m_pathVelocity;      /* velocity in path frame */
-    /* 0x0D4 */ Vector3 m_pathAccel;         /* acceleration in path frame */
-    /* 0x0E0 */ Vector3 m_steerInput;        /* steering input of this frame */
-    /* 0x0EC */ float m_forwardAccel;        /* forward acceleration */
-    /* 0x0F0 */ float m_pathPullAccel;       /* current path-return pull acceleration */
+    /* 0x0B0 */ Angle3 m_pathRotation;  /* rotation relative to path frame */
+    /* 0x0BC */ Vector3 m_pathOffset;   /* position offset in path frame */
+    /* 0x0C8 */ Vector3 m_pathVelocity; /* velocity in path frame */
+    /* 0x0D4 */ Vector3 m_pathAccel;    /* acceleration in path frame */
+    /* 0x0E0 */ Vector3 m_steerInput;   /* steering input of this frame */
+    /* 0x0EC */ float m_forwardAccel;   /* forward acceleration */
+    /* 0x0F0 */ float m_pathPullAccel;  /* current path-return pull acceleration */
     /* 0x0F4 */ const BirdBaseParams *m_params;
     /* The step within m_state. */
     /* 0x0F8 */ int m_substate;

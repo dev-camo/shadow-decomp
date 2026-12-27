@@ -39,7 +39,7 @@ class EnemyRender::Impl {
         m_alpha = alpha;
     }
 
-    void SetRotation(const UnkRotation3 &rotation) {
+    void SetRotation(const Angle3 &rotation) {
         m_motion.fn_801A4584(rotation);
     }
 
@@ -47,11 +47,11 @@ class EnemyRender::Impl {
         m_motion.fn_801A4604(matrix);
     }
 
-    void SetPose(const Vector3 &position, const UnkRotation3 &rotation) {
+    void SetPose(const Vector3 &position, const Angle3 &rotation) {
         m_motion.fn_801A4640(position, rotation);
     }
 
-    void SetModelPose(const Vector3 &position, const UnkRotation3 &rotation) {
+    void SetModelPose(const Vector3 &position, const Angle3 &rotation) {
         m_model.fn_801A367C(position, rotation);
     }
 
@@ -153,11 +153,11 @@ void EnemyRender::UpdateModel(const Matrix34 *transform) {
     m_impl->UpdateModel(transform);
 }
 
-void EnemyRender::SetModelPose(const Vector3 &position, const UnkRotation3 &rotation) {
+void EnemyRender::SetModelPose(const Vector3 &position, const Angle3 &rotation) {
     m_impl->SetModelPose(position, rotation);
 }
 
-void EnemyRender::SetPose(const Vector3 &position, const UnkRotation3 &rotation) {
+void EnemyRender::SetPose(const Vector3 &position, const Angle3 &rotation) {
     m_impl->SetPose(position, rotation);
 }
 
@@ -165,7 +165,7 @@ void EnemyRender::SetMatrix(const Matrix34 &matrix) {
     m_impl->SetMatrix(matrix);
 }
 
-void EnemyRender::SetRotation(const UnkRotation3 &rotation) {
+void EnemyRender::SetRotation(const Angle3 &rotation) {
     m_impl->SetRotation(rotation);
 }
 

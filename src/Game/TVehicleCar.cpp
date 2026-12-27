@@ -204,7 +204,7 @@ void TVehicleCar::OnCommand(CharCommand *command) {
     fn_801B6860(command);
 }
 
-void TVehicleCar::SetPosition(const Vector3 *position, const UnkRotation3 *rotation) {
+void TVehicleCar::SetPosition(const Vector3 *position, const Angle3 *rotation) {
     TVehicleBase::SetPosition(position, rotation);
     m_move->fn_801BABF8(position, rotation);
 }
@@ -220,7 +220,7 @@ void TVehicleCar::Update(float dt) {
     TVehicleBase::SetPosition(&m_move->m_bodies[0].m_position, &m_move->m_bodies[0].m_rotation);
 }
 
-void TVehicleCar::GetPosition(Vector3 *position, UnkRotation3 *rotation) {
+void TVehicleCar::GetPosition(Vector3 *position, Angle3 *rotation) {
     if (position != 0) {
         *position = m_move->fn_801B92D8()->m_position;
     }

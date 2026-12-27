@@ -356,7 +356,7 @@ void SonicteamUSA::System::UnkPathLink_80017E2C::ComputeJointRotation(
     } else {
         path.SetTravelSegmentIndex(data->GetPointCount() - 1, true);
     }
-    UnkRotation3 from = path.GetRotation(0, 0);
+    Angle3 from = path.GetRotation(0, 0);
     if (!atStart) {
         /* Seen from the path's end the heading is turned round, kept within -pi to pi. */
         from.y += g_pi;
@@ -372,7 +372,7 @@ void SonicteamUSA::System::UnkPathLink_80017E2C::ComputeJointRotation(
     } else {
         path.SetTravelSegmentIndex(path.m_data.lock()->GetPointCount() - 1, true);
     }
-    UnkRotation3 to = path.GetRotation(0, 0);
+    Angle3 to = path.GetRotation(0, 0);
     if (reversed ^ joint.field_0x15) {
         to.y += g_pi;
         if (to.y > g_pi) {
@@ -425,7 +425,7 @@ void SonicteamUSA::System::PathData::BuildCumulativeDistances() {
     }
 }
 
-void SetRotationMatrix(Matrix34 *matrix, const UnkRotation3 *rotation, RotateOrder order) {
+void SetRotationMatrix(Matrix34 *matrix, const Angle3 *rotation, RotateOrder order) {
     bool rotated = false;
     switch (order) {
     case ROTATE_ORDER_XYZ:

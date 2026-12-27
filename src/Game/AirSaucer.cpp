@@ -214,7 +214,7 @@ void AirSaucer::fn_801B6348(UnkHitArgs_801B6348 &args) {
     }
 }
 
-void AirSaucer::SetPosition(const Vector3 *position, const UnkRotation3 *rotation) {
+void AirSaucer::SetPosition(const Vector3 *position, const Angle3 *rotation) {
     TVehicleBase::SetPosition(position, rotation);
     m_model->SetTransform(position, rotation);
     m_velocity.Clear();
@@ -574,7 +574,7 @@ void AirSaucer::TurnTowardInput(float dt, const Vector3 *input) {
         return;
     }
 
-    UnkRotation2 angles = ZAxisToAngles(-*input);
+    Angle2 angles = ZAxisToAngles(-*input);
     float turn = dt * DegreesToRadians(250.0f);
     float rate = turn / std::fabs(NormalizeAngle(m_baseRotation.y - angles.y));
     rate *= 1.0f - m_turnDamping;

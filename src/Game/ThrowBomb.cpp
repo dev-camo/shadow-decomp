@@ -180,10 +180,10 @@ class ThrowBombImpl : public ThrowBomb, public boost::enable_shared_from_this<Th
     /* A random spin of up to 20 about x and y (RandomRange; the object is not used). */
     Vector3 RandomSpin();
     void SetPosition(const Vector3 &position);
-    void SetRotation(const UnkRotation3 &rotation);
-    void SetTransform(const Vector3 &position, const UnkRotation3 &rotation);
+    void SetRotation(const Angle3 &rotation);
+    void SetTransform(const Vector3 &position, const Angle3 &rotation);
     const Vector3 *GetPosition();
-    const UnkRotation3 *GetRotation();
+    const Angle3 *GetRotation();
     /* Matching workaround: ThrowBombTask stores itself here through this inline member, which
      * keeps the smart pointer's operator-> out of line as the original does (USA (GUPE8P) copy at
      * 0x80209CA0); a plain member store expands the operator in place. The original accessor is
@@ -385,11 +385,11 @@ void ThrowBombImpl::SetPosition(const Vector3 &position) {
     m_charInfo->m_position = position;
 }
 
-void ThrowBombImpl::SetRotation(const UnkRotation3 &rotation) {
+void ThrowBombImpl::SetRotation(const Angle3 &rotation) {
     m_charInfo->m_rotation = rotation;
 }
 
-void ThrowBombImpl::SetTransform(const Vector3 &position, const UnkRotation3 &rotation) {
+void ThrowBombImpl::SetTransform(const Vector3 &position, const Angle3 &rotation) {
     Matrix34 matrix;
 
     matrix = g_identityMatrix;
@@ -440,7 +440,7 @@ const Vector3 *ThrowBombImpl::GetPosition() {
     return &m_charInfo->m_position;
 }
 
-const UnkRotation3 *ThrowBombImpl::GetRotation() {
+const Angle3 *ThrowBombImpl::GetRotation() {
     return &m_charInfo->m_rotation;
 }
 

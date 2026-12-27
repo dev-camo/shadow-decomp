@@ -102,8 +102,7 @@ bool RangeTriangle::UnkSlot16(RangeBase *other) {
 
 void RangeTriangle::UnkSlot20() {}
 
-void RangeTriangle::UnkSlot18(const Vector3 *position, const UnkRotation3 *rotation,
-                              RotateOrder order) {}
+void RangeTriangle::UnkSlot18(const Vector3 *position, const Angle3 *rotation, RotateOrder order) {}
 
 void RangeTriangle::UnkSlot19(const Matrix34 *matrix) {}
 
@@ -111,13 +110,13 @@ void RangeTriangle::UnkSlot8(float x, float y, float z) {}
 
 void RangeTriangle::UnkSlot7(const Vector3 *vector) {}
 
-void RangeTriangle::UnkSlot6(const UnkRotation3 *rotation) {}
+void RangeTriangle::UnkSlot6(const Angle3 *rotation) {}
 
 void RangeTriangle::UnkSlot5(const Vector3 *center) {}
 
 void RangeTriangle::UnkSlot4(float *out0, float *out1, float *out2) {}
 
-const UnkRotation3 *RangeTriangle::UnkSlot2() {
+const Angle3 *RangeTriangle::UnkSlot2() {
     return &g_zeroRotation;
 }
 
@@ -125,7 +124,7 @@ Vector3 RangeTriangle::UnkSlot1() {
     return g_zeroVector;
 }
 
-UnkRotation3 RangeTriangle::UnkSlot0() {
+Angle3 RangeTriangle::UnkSlot0() {
     return g_zeroRotation;
 }
 

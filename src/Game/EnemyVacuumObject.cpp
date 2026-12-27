@@ -27,7 +27,7 @@ class CEnemyVacuumObject : public VacuumObject {
     virtual ~CEnemyVacuumObject();
     /* Passes the rotation to VacuumObject's version and keeps it in m_rotation. Requires rotation
      * non-null. */
-    virtual void SetRotation(const UnkRotation3 *rotation);
+    virtual void SetRotation(const Angle3 *rotation);
     /* Advances the base object by dt, then gives VacuumObject's SetRotation a rotation that depends
      * on t, the result of GetProgress(), as in VacuumContainer's Container: m_rotation when t <= 0,
      * the rotation that ForwardUpToRotationZXY makes from m_forward and m_up turned by the matrix
@@ -51,7 +51,7 @@ class CEnemyVacuumObject : public VacuumObject {
     /* 0x08 */ Vector3 m_forward;
     /* 0x14 */ Vector3 m_up;
     /* The rotation that SetRotation was last given; the constructor zeroes it. */
-    /* 0x20 */ UnkRotation3 m_rotation;
+    /* 0x20 */ Angle3 m_rotation;
     /* 0x2C */ float m_spinX;
     /* 0x30 */ float m_spinZ;
     /* 0x34 */ boost::shared_ptr<EnemyRender> m_model;
@@ -61,7 +61,7 @@ CHECK_SIZEOF(CEnemyVacuumObject, 0x3C);
 /* Creates a CEnemyVacuumObject, gives it position and rotation and effect 0x252 and starts a
  * VacuumObjectTask for it (behaviour from its body; name inferred). */
 void fn_8028D520(VacuumCommand *command, const boost::shared_ptr<EnemyRender> &model,
-                 const Vector3 *position, const UnkRotation3 *rotation, bool flag) {
+                 const Vector3 *position, const Angle3 *rotation, bool flag) {
     boost::shared_ptr<VacuumObject> object =
         boost::shared_ptr<VacuumObject>(new CEnemyVacuumObject(command, model, flag));
 
@@ -82,7 +82,7 @@ CEnemyVacuumObject::CEnemyVacuumObject(VacuumCommand *command,
 
 CEnemyVacuumObject::~CEnemyVacuumObject() {}
 
-void CEnemyVacuumObject::SetRotation(const UnkRotation3 *rotation) {
+void CEnemyVacuumObject::SetRotation(const Angle3 *rotation) {
     VacuumObject::SetRotation(rotation);
     m_rotation = *rotation;
 }
@@ -92,9 +92,9 @@ void CEnemyVacuumObject::Update(float dt) {
 
     float progress = GetProgress();
     Matrix34 *matrix = GetMatrix();
-    UnkRotation3 targetRotation = ForwardUpToRotationZXY(matrix->TransformDirection(m_forward),
-                                                         matrix->TransformDirection(m_up));
-    UnkRotation3 rotation;
+    Angle3 targetRotation = ForwardUpToRotationZXY(matrix->TransformDirection(m_forward),
+                                                   matrix->TransformDirection(m_up));
+    Angle3 rotation;
 
     /* As in Container, the first test is not chained to the second, so the rotation it stores is
      * always replaced. */
@@ -134,7 +134,7 @@ void CEnemyVacuumObject::Shoot(const Vector3 *velocity) {
     GetFlags()->Set(1);
 
     Vector3 position = GetPosition();
-    UnkRotation3 rotation = GetRotation();
+    Angle3 rotation = GetRotation();
 
     fn_8028CD0C(GetOwner(), m_model, position, *velocity, &rotation);
 }
@@ -150,7 +150,7 @@ Matrix34 CEnemyVacuumObject::GetTargetMatrix() {
 void CEnemyVacuumObject::UpdateModelMatrix() {
     if (m_model.get() != 0) {
         Vector3 position = GetPosition();
-        UnkRotation3 rotation = GetRotation();
+        Angle3 rotation = GetRotation();
         Matrix34 matrix(Matrix34::Translation(position));
 
         matrix.RotateY(rotation.y);
@@ -163,7 +163,7 @@ void CEnemyVacuumObject::UpdateModelMatrix() {
 } // namespace
 
 void fn_8028CFC4(VacuumCommand *command, const boost::shared_ptr<EnemyRender> &model,
-                 const Vector3 *position, const UnkRotation3 *rotation, bool flag) {
+                 const Vector3 *position, const Angle3 *rotation, bool flag) {
     fn_8028D520(command, model, position, rotation, flag);
 }
 

@@ -387,7 +387,7 @@ class DevilDoomCtrlUnit_PsychoObject : public DevilDoomCtrlUnit, public AttackCa
     /* 0x40 */ float m_bobPeriod;
     /* 0x44 */ float m_delay;
     /* 0x48 */ Vector3 m_position;
-    /* 0x54 */ UnkRotation3 m_rotation;
+    /* 0x54 */ Angle3 m_rotation;
     /* 0x60 */ Vector3 m_velocity;
     /* 0x6C */ Vector3 m_spin;
     /* 0x78 */ Vector3 m_spinAcceleration;

@@ -38,7 +38,7 @@ class RocketLauncher : public WeaponLockonBase {
     RocketLauncher(const boost::weak_ptr<CharInfo> &owner, int maxTargets, Kind::Id kind,
                    const WeaponModelDesc *modelDesc);
     virtual ~RocketLauncher();
-    virtual void SetTransform(const Vector3 *position, const UnkRotation3 *rotation);
+    virtual void SetTransform(const Vector3 *position, const Angle3 *rotation);
     /* Also advances the model. The targets are searched from its frame 1, within the range of the
      * bullet. */
     virtual void Update(float dt);
@@ -130,7 +130,7 @@ RocketLauncher::~RocketLauncher() {
     delete m_model;
 }
 
-void RocketLauncher::SetTransform(const Vector3 *position, const UnkRotation3 *rotation) {
+void RocketLauncher::SetTransform(const Vector3 *position, const Angle3 *rotation) {
     WeaponLockonBase::SetTransform(position, rotation);
     m_model->SetTransform(position, rotation);
 }

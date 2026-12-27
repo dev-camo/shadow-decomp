@@ -402,7 +402,7 @@ void ElecSearchLight::Search() {
 }
 
 void ElecSearchLight::Catch(const Vector3 *position) {
-    UnkRotation3 angles;
+    Angle3 angles;
 
     GetBeamAngles(&angles);
     m_target->ReceiveCommand(new ClrVelocityCommand(4));
@@ -428,7 +428,7 @@ void ElecSearchLight::PullTarget() {
     }
 }
 
-void ElecSearchLight::GetBeamAngles(UnkRotation3 *angles) {
+void ElecSearchLight::GetBeamAngles(Angle3 *angles) {
     Matrix34 matrix(g_identityMatrix);
 
     matrix.RotateY(m_charInfo->m_rotation.y);
@@ -469,7 +469,7 @@ void ElecSearchLight::StartBreakEffect() {
 
 void ElecSearchLight::TurnToTarget(float dt) {
     Vector3 direction = m_charInfo->m_position - m_target->m_position;
-    UnkRotation3 angles = g_zeroRotation;
+    Angle3 angles = g_zeroRotation;
     GetAngleXY(direction, &angles.x, &angles.y);
 
     Matrix34 matrix(g_identityMatrix);

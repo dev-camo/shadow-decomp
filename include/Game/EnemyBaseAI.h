@@ -142,7 +142,7 @@ class EnemyBaseAI : public virtual EnemyReferer, public EnemyCtrlFunc {
     // A state can serve several enemies. UpdateCtrl sets its owner before calling Update.
     virtual void UpdateCtrl(float);
     virtual const Vector3 *fn_8017C3C8();
-    virtual const UnkRotation3 *fn_8019B428();
+    virtual const Angle3 *fn_8019B428();
     virtual float fn_8019B430();
     virtual Vector3 fn_80196628(float);
     /* Calls slot 0x38. Defined in the class: the DOL keeps the EggPawn file's copy (0x8017B50C,

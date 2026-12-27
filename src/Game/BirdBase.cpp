@@ -128,7 +128,7 @@ void BirdBase::fn_801B6348(UnkHitArgs_801B6348 &args) {
     }
 }
 
-void BirdBase::SetPosition(const Vector3 *position, const UnkRotation3 *rotation) {
+void BirdBase::SetPosition(const Vector3 *position, const Angle3 *rotation) {
     TVehicleBase::SetPosition(position, rotation);
     m_model->SetTransform(position, rotation);
     m_prevPosition = m_position;
@@ -505,7 +505,7 @@ void BirdBase::UpdatePathFlight(float dt) {
         Vector3 pathForward;
         Vector3 pathUp;
         m_pathFollower.GetPose(&point, &pathForward, &pathUp);
-        UnkRotation3 pathRotation = ForwardUpToRotationZXY(pathForward, pathUp);
+        Angle3 pathRotation = ForwardUpToRotationZXY(pathForward, pathUp);
         Vector3 offset(m_pathOffset.x, m_pathOffset.y, 0.0f);
         offset = RotateZ(offset, pathRotation.z);
         offset = RotateX(offset, pathRotation.x);
@@ -528,7 +528,7 @@ Matrix34 BirdBase::GetInversePathFrame() {
     Vector3 forward;
     Vector3 up;
     m_pathFollower.GetPose(&point, &forward, &up);
-    UnkRotation3 rotation = ForwardUpToRotationZXY(forward, up);
+    Angle3 rotation = ForwardUpToRotationZXY(forward, up);
     Matrix34 frame = g_identityMatrix;
     frame.RotateY(rotation.y);
     frame.RotateX(rotation.x);
@@ -588,7 +588,7 @@ void BirdBase::UpdateRotation(float dt) {
         Vector3 forward;
         Vector3 up;
         m_pathFollower.GetPose(0, &forward, &up);
-        UnkRotation3 pathRotation = ForwardUpToRotationZXY(forward, up);
+        Angle3 pathRotation = ForwardUpToRotationZXY(forward, up);
         Matrix34 frame = g_identityMatrix;
         frame.RotateY(pathRotation.y);
         frame.RotateX(pathRotation.x);
@@ -604,7 +604,7 @@ void BirdBase::UpdateRotation(float dt) {
         }
 
         if (m_flags.Test(FLAG_AUTO_LEVEL)) {
-            UnkRotation3 level;
+            Angle3 level;
             level.Clear();
             Vector3 heading(0.0f, 0.0f, -1.0f);
             heading = RotateX(heading, m_pathRotation.x);
@@ -620,7 +620,7 @@ void BirdBase::UpdateRotation(float dt) {
         if (m_flags.Test(FLAG_LIMIT_ANGLES)) {
             float yLimit = ToRadians(m_params->maxYawDeg);
             float xLimit = ToRadians(m_params->maxPitchDeg);
-            UnkRotation2 unused;
+            Angle2 unused;
             unused.Clear();
             if (m_pathRotation.x > xLimit) {
                 m_pathRotation.x = xLimit;
@@ -643,7 +643,7 @@ void BirdBase::UpdateRotation(float dt) {
         Vector3 forward;
         Vector3 up;
         m_pathFollower.GetPose(0, &forward, &up);
-        UnkRotation3 pathRotation = ForwardUpToRotationZXY(forward, up);
+        Angle3 pathRotation = ForwardUpToRotationZXY(forward, up);
         Matrix34 frame = g_identityMatrix;
         frame.RotateY(pathRotation.y);
         frame.RotateX(pathRotation.x);
@@ -653,12 +653,12 @@ void BirdBase::UpdateRotation(float dt) {
         local.RotateY(m_rotation.y);
         local.RotateX(m_rotation.x);
         local.RotateZ(m_rotation.z);
-        UnkRotation3 rotation;
+        Angle3 rotation;
         rotation = ForwardUpToRotationZXY(local * Vector3(0.0f, 0.0f, -1.0f),
                                           local * Vector3(0.0f, 1.0f, 0.0f));
 
         if (m_flags.Test(FLAG_HAS_STEER_INPUT)) {
-            UnkRotation2 turn;
+            Angle2 turn;
             turn.Clear();
             if (!IsNearZero(m_steerInput.x)) {
                 turn.y = dt * (-m_steerInput.x * m_params->yawRate);
@@ -677,7 +677,7 @@ void BirdBase::UpdateRotation(float dt) {
         }
 
         if (m_flags.Test(FLAG_AUTO_LEVEL)) {
-            UnkRotation3 level;
+            Angle3 level;
             level.Clear();
             Vector3 heading(local * Vector3(0.0f, 0.0f, -1.0f));
             float angle = SafeAcos(Dot(heading, Vector3(0.0f, 0.0f, -1.0f)));
@@ -695,7 +695,7 @@ void BirdBase::UpdateRotation(float dt) {
         if (m_flags.Test(FLAG_LIMIT_ANGLES)) {
             float yLimit = ToRadians(m_params->maxYawDeg);
             float xLimit = ToRadians(m_params->maxPitchDeg);
-            UnkRotation2 correction;
+            Angle2 correction;
             correction.Clear();
             if (rotation.x > xLimit) {
                 correction.x = -(rotation.x - xLimit);

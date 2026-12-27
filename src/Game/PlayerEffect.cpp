@@ -1095,7 +1095,7 @@ void Footmark::Update(float) {
             element = m_effect.lock();
         }
         if (element.get() != 0) {
-            UnkRotation2 angles = ZAxisToAngles(-direction);
+            Angle2 angles = ZAxisToAngles(-direction);
             element->SetBasePosition(position);
             element->SetBaseRotation(Vector3(angles.x, angles.y, 0.0f));
             if (m_player->IsHidden()) {
@@ -1500,8 +1500,8 @@ boost::weak_ptr<EffectElement> Effect::LaunchEffectAtDirection(const Vector3 *po
                                      &m_impl->m_player->GetFrameTime()->scale);
 }
 
-boost::weak_ptr<EffectElement>
-Effect::LaunchEffectAtRotation(const Vector3 *position, const UnkRotation3 *rotation, int id) {
+boost::weak_ptr<EffectElement> Effect::LaunchEffectAtRotation(const Vector3 *position,
+                                                              const Angle3 *rotation, int id) {
     return ::LaunchEffectAtRotation(EFFECT_LAUNCHER_COMMON, position, rotation, id,
                                     &m_impl->m_player->GetFrameTime()->scale);
 }

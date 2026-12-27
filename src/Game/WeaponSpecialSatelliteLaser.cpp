@@ -24,7 +24,7 @@ class SatelliteLaser : public Weapon::WeaponLockonBase {
   public:
     SatelliteLaser(const boost::weak_ptr<CharInfo> &owner, int maxTargets, Weapon::Kind::Id kind);
     virtual ~SatelliteLaser();
-    virtual void SetTransform(const Vector3 *position, const UnkRotation3 *rotation);
+    virtual void SetTransform(const Vector3 *position, const Angle3 *rotation);
     virtual void Update(float dt);
     virtual void OnLockon();
     virtual float OnFire(const boost::shared_ptr<Weapon::LockonTarget> &target, int shotIndex);
@@ -74,7 +74,7 @@ SatelliteLaser::~SatelliteLaser() {
     delete m_model;
 }
 
-void SatelliteLaser::SetTransform(const Vector3 *position, const UnkRotation3 *rotation) {
+void SatelliteLaser::SetTransform(const Vector3 *position, const Angle3 *rotation) {
     Weapon::WeaponBase::SetTransform(position, rotation);
     m_model->SetTransform(position, rotation);
 }

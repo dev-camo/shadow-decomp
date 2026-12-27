@@ -18,18 +18,18 @@ namespace Bullet {
  * InitMotion sets velocity to a direction scaled by a speed and rotation to a pitch and yaw with a
  * zero roll, and Weapon::Bullet::ChaosSpear::ChaosSpear moves position by velocity * dt. The type
  * of rotation is inferred: the copy constructor copies position and velocity through Vector3's
- * out-of-line copy constructor and rotation member by member, as UnkRotation3 is copied. */
+ * out-of-line copy constructor and rotation member by member, as Angle3 is copied. */
 class BulletPosition {
   public:
     /* An inline function: the PS2 release (SLUS-21261) expands it in the call operator of the laser
      * bullet's callback (0x4E8470). */
     BulletPosition() {}
-    BulletPosition(const Vector3 &pos, const Vector3 &vel, const UnkRotation3 &rot);
+    BulletPosition(const Vector3 &pos, const Vector3 &vel, const Angle3 &rot);
     /* Copy constructor (USA (GUPE8P) 0x80052914) and operator= (0x8005246C) are implicit. */
 
     /* 0x00 */ Vector3 position;
     /* 0x0C */ Vector3 velocity;
-    /* 0x18 */ UnkRotation3 rotation;
+    /* 0x18 */ Angle3 rotation;
 };
 CHECK_SIZEOF(Weapon::Bullet::BulletPosition, 0x24);
 

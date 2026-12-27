@@ -27,16 +27,16 @@ class RangeCylinder : public RangeBase {
      * (position, rotation, order) and UnkSlot20 (0x80034730; parameter names inferred).
      * desc.shape.data must point to a UnkCylinder_80034854, unchecked. */
     RangeCylinder(const UnkRangeDesc_80037668 &desc, const Vector3 *position,
-                  const UnkRotation3 *rotation, RotateOrder order,
+                  const Angle3 *rotation, RotateOrder order,
                   boost::weak_ptr<CharaColli::CharaColliBase> owner);
 
     /* The world matrix's rotation angles, in the owner's rotate order after calling the owner's
      * UnkSlot29, or in the cylinder's own order when the owner no longer exists. */
-    virtual UnkRotation3 UnkSlot0();
+    virtual Angle3 UnkSlot0();
     /* The cylinder's centre as a vector. */
     virtual Vector3 UnkSlot1();
     /* The cylinder's rotation. */
-    virtual const UnkRotation3 *UnkSlot2();
+    virtual const Angle3 *UnkSlot2();
     /* The cylinder's rotate order (name inferred). */
     virtual RotateOrder GetRotateOrder();
     /* Stores the radius through out0 and the half length through out2, each when not null; out1
@@ -49,7 +49,7 @@ class RangeCylinder : public RangeBase {
     /* Copies rotation into the cylinder, calls UnkSlot21 and, when the owner still exists,
      * UnkSlot18 with the owner's position, rotation and order. rotation must be non-null,
      * unchecked. */
-    virtual void UnkSlot6(const UnkRotation3 *rotation);
+    virtual void UnkSlot6(const Angle3 *rotation);
     /* Multiplies the centre by vector component by component (through UnkSlot5), updates the
      * world placement, then scales the radius by vector's x and the half length by its z
      * (through UnkSlot8). vector must be non-null, unchecked. */
@@ -78,8 +78,7 @@ class RangeCylinder : public RangeBase {
     /* Rebuilds the world matrix from the cylinder's centre and rotation placed at position and
      * rotation in the given order, stores its translation in RangeBase's vector at 0x4 and its
      * inverse at 0x80, then updates the axis (fn_8003286C). */
-    virtual void UnkSlot18(const Vector3 *position, const UnkRotation3 *rotation,
-                           RotateOrder order);
+    virtual void UnkSlot18(const Vector3 *position, const Angle3 *rotation, RotateOrder order);
     /* As UnkSlot18, with matrix in place of the position and rotation. matrix must be non-null,
      * unchecked. */
     virtual void UnkSlot19(const Matrix34 *matrix);

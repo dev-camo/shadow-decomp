@@ -32,7 +32,7 @@ class Bomb : public VacuumObject {
     virtual ~Bomb();
     /* Passes rotation on to VacuumObject's implementation and keeps a copy in m_rotation. Requires
      * rotation non-null. */
-    virtual void SetRotation(const UnkRotation3 *rotation);
+    virtual void SetRotation(const Angle3 *rotation);
     /* Advances the base object by dt, turns the model from m_rotation toward the axis frame built
      * from m_forward and m_up, advances m_spin, updates the model matrix, and ticks m_model when
      * non-null. */
@@ -56,7 +56,7 @@ class Bomb : public VacuumObject {
 
     /* 0x08 */ Vector3 m_forward;
     /* 0x14 */ Vector3 m_up;
-    /* 0x20 */ UnkRotation3 m_rotation;
+    /* 0x20 */ Angle3 m_rotation;
     /* 0x2C */ boost::shared_ptr<GadgetModelInfo> m_model;
     /* 0x34 */ s32 m_kind;
     /* 0x38 */ float m_spin;
@@ -70,7 +70,7 @@ Bomb::Bomb(VacuumCommand *command, const boost::shared_ptr<GadgetModelInfo> &mod
 
 Bomb::~Bomb() {}
 
-void Bomb::SetRotation(const UnkRotation3 *rotation) {
+void Bomb::SetRotation(const Angle3 *rotation) {
     VacuumObject::SetRotation(rotation);
     m_rotation = *rotation;
 }
@@ -80,9 +80,9 @@ void Bomb::Update(float dt) {
 
     float progress = GetProgress();
     Matrix34 *matrix = GetMatrix();
-    UnkRotation3 targetRotation = ForwardUpToRotationZXY(matrix->TransformDirection(m_forward),
-                                                         matrix->TransformDirection(m_up));
-    UnkRotation3 rotation;
+    Angle3 targetRotation = ForwardUpToRotationZXY(matrix->TransformDirection(m_forward),
+                                                   matrix->TransformDirection(m_up));
+    Angle3 rotation;
 
     /* As in the original, the first test is not chained to the second, so the rotation it
      * stores is always replaced. */
@@ -116,7 +116,7 @@ void Bomb::Shoot(const Vector3 *velocity) {
     matrix = g_identityMatrix;
     ApplyRotation(&matrix);
 
-    UnkRotation3 angles;
+    Angle3 angles;
 
     GetRotZXY(&angles, &matrix);
 
@@ -162,7 +162,7 @@ void Bomb::ChooseAxes() {
 }
 
 void Bomb::ApplyRotation(Matrix34 *matrix) {
-    UnkRotation3 rotation = GetRotation();
+    Angle3 rotation = GetRotation();
 
     matrix->RotateY(rotation.y);
     matrix->RotateX(rotation.x);
@@ -175,7 +175,7 @@ void Bomb::UpdateModelMatrix() {
         Vector3 position = GetPosition();
         /* The original fetches the rotation here as well and leaves it unused (0x8033F388);
          * ApplyRotation fetches it again. */
-        UnkRotation3 rotation = GetRotation();
+        Angle3 rotation = GetRotation();
         Matrix34 matrix(Matrix34::Translation(position));
         ApplyRotation(&matrix);
         matrix.Scale(s_scale, s_scale, s_scale);
@@ -186,7 +186,7 @@ void Bomb::UpdateModelMatrix() {
 } // namespace VacuumBomb
 
 void fn_8033F0F8(CharCommand *command, const boost::shared_ptr<GadgetModelInfo> &model, int arg2,
-                 const Vector3 *position, const UnkRotation3 *rotation) {
+                 const Vector3 *position, const Angle3 *rotation) {
     VacuumBomb::Bomb *bomb =
         new VacuumBomb::Bomb(static_cast<VacuumCommand *>(command), model, arg2);
     boost::shared_ptr<VacuumObject> object = boost::shared_ptr<VacuumObject>(bomb);

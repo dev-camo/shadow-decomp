@@ -94,13 +94,13 @@ class Rocket {
      * turned about the y and x axes by its rotation, sets the hang position to (0, -8, 1) in the
      * model's space and the hang angles to (0, the rotation's y, 0). */
     void UpdateModelMatrix();
-    /* Copies the position and the rotation to the character info, makes the position the start
-     * of the flight and places the model.
+    /* Copies the position and the rotation to the character info, makes the position the start of
+     * the flight and places the model.
      * Matching workaround: rotation is not const. The original loads each of its components only
-     * after storing the previous one, as this compiler does when the stores may change the
-     * source; with a const rotation the y and z loads move ahead of the x and y stores (4 words
-     * differ). Revisit with the shared Vector3/UnkRotation3 parameter conventions. */
-    void SetTransform(const Vector3 *position, UnkRotation3 *rotation);
+     * after storing the previous one, as this compiler does when the stores may change the source;
+     * with a const rotation the y and z loads move ahead of the x and y stores (4 words differ).
+     * Revisit with the shared Vector3/Angle3 parameter conventions. */
+    void SetTransform(const Vector3 *position, Angle3 *rotation);
     void SetVelocity(const Vector3 *velocity);
     /* The character info's command handler. Command 11, only while FLAG_BOARDED is clear: sets
      * it and sends the base's character info, when it still exists, a UseCommand naming this
@@ -141,7 +141,7 @@ class Rocket {
     /* 0x20 */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> m_particleCtrl;
     /* 0x28 */ Vector3 m_start; /* set by SetTransform */
     /* 0x34 */ Vector3 m_hangPosition;
-    /* 0x40 */ UnkRotation3 m_hangAngles;
+    /* 0x40 */ Angle3 m_hangAngles;
     /* 0x4C */ Vector3 m_velocity;           /* added to the position once per Move */
     /* 0x58 */ float m_distanceSq;           /* the square of "distance" (SetDistance) */
     /* 0x5C */ float m_timer;                /* seconds left in STATE_IGNITION and STATE_ARRIVED */

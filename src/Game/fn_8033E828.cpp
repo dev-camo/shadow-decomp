@@ -31,7 +31,7 @@ static Weapon::Kind::Id s_specialWeaponIds[11] = {
 
 extern "C" {
 
-void fn_8033E9A0(const Vector3 *position, const UnkRotation3 *rotation, const Vector3 *velocity,
+void fn_8033E9A0(const Vector3 *position, const Angle3 *rotation, const Vector3 *velocity,
                  Weapon::Kind::Id fallbackWeapon) {
     static const float s_height = MetersToUnits(1.0f);
 
@@ -138,13 +138,13 @@ void fn_8033E9A0(const Vector3 *position, const UnkRotation3 *rotation, const Ve
     }
 }
 
-void fn_8033E828(int select, int value, const Vector3 *position, const UnkRotation3 *rotation) {
+void fn_8033E828(int select, int value, const Vector3 *position, const Angle3 *rotation) {
     switch (select) {
     case 0:
         break;
     case 1: {
         Vector3 pos(*position);
-        UnkRotation3 rot(*rotation);
+        Angle3 rot(*rotation);
         fn_8010B824(value, &pos, &rot, 0.5f);
         break;
     }
@@ -168,7 +168,7 @@ void fn_8033E828(int select, int value, const Vector3 *position, const UnkRotati
     }
     case 5: {
         Vector3 pos(*position);
-        UnkRotation3 rot(*rotation);
+        Angle3 rot(*rotation);
         EnergyCore::EnergyCoreTask::Create(value, &pos, &rot, 500.0f);
         break;
     }

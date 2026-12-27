@@ -144,7 +144,7 @@ const Weapon::Kind::Id lbl_804C8A68[9] = {
     Weapon::Kind::FlashShot, Weapon::Kind::BlackBarrel, Weapon::Kind::Splitter,
     Weapon::Kind::VacuumPod, Weapon::Kind::HeavyShot,   Weapon::Kind::RingShot};
 
-Matrix34 fn_8018F870(const UnkRotation3 *rotation, RotateOrder order) {
+Matrix34 fn_8018F870(const Angle3 *rotation, RotateOrder order) {
     Matrix34 matrix;
     SetRotationMatrix(&matrix, rotation, order);
     return matrix;
@@ -187,7 +187,7 @@ static void fn_8018F630(_stMtnCallbackParam *data) {
     Matrix34 node;
     MotionMatrixToMatrix34(&node, data->matrix);
     Vector3 position(GetTranslation(&node));
-    UnkRotation2 angles;
+    Angle2 angles;
     Matrix34 body;
     body = fn_8018F870(fn_8017C684(soldier), ROTATE_ORDER_XYZ);
     if (soldier->m_aimArm && soldier->fn_8018D120()) {

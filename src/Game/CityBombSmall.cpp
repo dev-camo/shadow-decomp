@@ -54,8 +54,7 @@ const char *CityBombSmall::s_name = "CityBombSmall";
  * succeeds (behaviour inferred; the original name is unknown). The signature is inferred: the bytes
  * give six integer register arguments, but not the pointer or reference spellings or the const
  * qualifiers. */
-static void fn_802F46E4(VacuumCommand *command, const Vector3 *position,
-                        const UnkRotation3 *rotation,
+static void fn_802F46E4(VacuumCommand *command, const Vector3 *position, const Angle3 *rotation,
                         const boost::shared_ptr<GadgetModelInfo> &model,
                         const boost::shared_ptr<GiMissionTarget> &missionTarget,
                         const boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> &particleCtrl);
@@ -318,7 +317,7 @@ void VacuumCityBombSmall::Update(float dt) {
     VacuumObject::Update(dt);
 
     Vector3 position = GetPosition();
-    UnkRotation3 rotation = GetRotation();
+    Angle3 rotation = GetRotation();
 
     if (m_model.get() != 0) {
         Matrix34 matrix(Matrix34::Translation(position));
@@ -343,8 +342,7 @@ void VacuumCityBombSmall::Update(float dt) {
 
 void VacuumCityBombSmall::OnArrived() {}
 
-static void fn_802F46E4(VacuumCommand *command, const Vector3 *position,
-                        const UnkRotation3 *rotation,
+static void fn_802F46E4(VacuumCommand *command, const Vector3 *position, const Angle3 *rotation,
                         const boost::shared_ptr<GadgetModelInfo> &model,
                         const boost::shared_ptr<GiMissionTarget> &missionTarget,
                         const boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> &particleCtrl) {

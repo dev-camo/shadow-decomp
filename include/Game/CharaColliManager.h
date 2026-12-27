@@ -65,8 +65,8 @@ class CharaColliManager {
      * passes a word member unchanged (USA (GUPE8P) 0x801993B0), and this function truncates it to
      * 16 bits itself (0x800C8720). */
     boost::shared_ptr<CharaColliBase> Create(const void *descs, const Vector3 &position,
-                                             const UnkRotation3 &rotation, RotateOrder order,
-                                             int group, u16 id, boost::weak_ptr<CharInfo> owner);
+                                             const Angle3 &rotation, RotateOrder order, int group,
+                                             u16 id, boost::weak_ptr<CharInfo> owner);
     /* The same at the owner's position: a CharaColliBodyCharInfo or a CharaColliGeneralCharInfo. */
     boost::shared_ptr<CharaColliBase> Create(boost::weak_ptr<CharInfo> owner, const void *descs,
                                              int group, u16 id);
@@ -94,39 +94,37 @@ class CharaColliManager {
      * fn_801C8470 passes the result of GetPos() for position, so all four are references
      * (inferred). */
     boost::shared_ptr<CharaColliBase>
-    CreateBox(const Vector3 &position, const Vector3 &halfExtents, const UnkRotation3 &rotation,
+    CreateBox(const Vector3 &position, const Vector3 &halfExtents, const Angle3 &rotation,
               RotateOrder order, int flags, int group, u16 id, boost::weak_ptr<CharInfo> owner,
-              const Vector3 &center, const UnkRotation3 &shapeRotation, RotateOrder shapeOrder);
+              const Vector3 &center, const Angle3 &shapeRotation, RotateOrder shapeOrder);
     /* The same at the owner's position. halfExtents as a reference is inferred: the ElecCoreWall
      * constructor builds a temporary vector for it after the owner argument. */
-    boost::shared_ptr<CharaColliBase> CreateBox(boost::weak_ptr<CharInfo> owner,
-                                                const Vector3 &halfExtents, int flags, int group,
-                                                u16 id, const Vector3 &center,
-                                                const UnkRotation3 &shapeRotation,
-                                                RotateOrder shapeOrder);
+    boost::shared_ptr<CharaColliBase>
+    CreateBox(boost::weak_ptr<CharInfo> owner, const Vector3 &halfExtents, int flags, int group,
+              u16 id, const Vector3 &center, const Angle3 &shapeRotation, RotateOrder shapeOrder);
     /* A cylinder along the z axis. */
     boost::shared_ptr<CharaColliBase>
-    CreateCylinder(const Vector3 &position, const UnkRotation3 &rotation, RotateOrder order,
-                   int flags, int group, u16 id, boost::weak_ptr<CharInfo> owner,
-                   const Vector3 &center, const UnkRotation3 &shapeRotation, RotateOrder shapeOrder,
-                   float halfLength, float radius);
+    CreateCylinder(const Vector3 &position, const Angle3 &rotation, RotateOrder order, int flags,
+                   int group, u16 id, boost::weak_ptr<CharInfo> owner, const Vector3 &center,
+                   const Angle3 &shapeRotation, RotateOrder shapeOrder, float halfLength,
+                   float radius);
     /* The same at the owner's position. */
     boost::shared_ptr<CharaColliBase> CreateCylinder(boost::weak_ptr<CharInfo> owner,
                                                      float halfLength, float radius, int flags,
                                                      int group, u16 id, const Vector3 &center,
-                                                     const UnkRotation3 &shapeRotation,
+                                                     const Angle3 &shapeRotation,
                                                      RotateOrder shapeOrder);
     /* A capsule along the z axis. center as a reference is inferred from Parts::Body (USA (GUPE8P)
      * 0x802D6C18), which builds it as a temporary in the call, after the owner. */
     boost::shared_ptr<CharaColliBase>
-    CreateCapsule(const Vector3 &position, const UnkRotation3 &rotation, RotateOrder order,
-                  int flags, int group, u16 id, boost::weak_ptr<CharInfo> owner,
-                  const Vector3 &center, const UnkRotation3 &shapeRotation, RotateOrder shapeOrder,
-                  float halfLength, float radius);
+    CreateCapsule(const Vector3 &position, const Angle3 &rotation, RotateOrder order, int flags,
+                  int group, u16 id, boost::weak_ptr<CharInfo> owner, const Vector3 &center,
+                  const Angle3 &shapeRotation, RotateOrder shapeOrder, float halfLength,
+                  float radius);
     /* The same at the owner's position. */
     boost::shared_ptr<CharaColliBase> CreateCapsule(boost::weak_ptr<CharInfo> owner, int flags,
                                                     int group, u16 id, const Vector3 &center,
-                                                    const UnkRotation3 &shapeRotation,
+                                                    const Angle3 &shapeRotation,
                                                     RotateOrder shapeOrder, float halfLength,
                                                     float radius);
     /* Gives a collision object up: resets the pointer. */

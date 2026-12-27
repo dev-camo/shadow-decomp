@@ -67,7 +67,7 @@ class CharaColliBase {
      * which subtracts the nearest point of a segment from the vector it points to). */
     virtual const Vector3 *GetPosition() = 0;
     /* CharaColliBody returns its rotation, the vector that its SetRotation stores (0x800C07D8). */
-    virtual const UnkRotation3 *UnkSlot4() = 0;
+    virtual const Angle3 *UnkSlot4() = 0;
     /* Passes out0, out1 and out2 unchanged to the range that slot 8 (for a selector of -2) or
      * slot 9 returns (its vtable offset 0x18) and returns the range's word at 0x14, or -1 when
      * there is no such range (0x800375AC). The ranges store a float through each non-null pointer
@@ -110,11 +110,11 @@ class CharaColliBase {
      * register at 0x80326AE8. A named vector adds a copy, and a named reference reloads the pointer
      * after the call (both measured). */
     virtual void SetPosition(const Vector3 &position) = 0;
-    /* Sets the probe's rotation (name inferred from RainEffect, which passes its rotation vector).
-     * FallRoad passes the address of a vector built in the call; the bytes do not distinguish a
+    /* Sets the probe's rotation (name inferred from RainEffect, which passes its rotation).
+     * FallRoad passes the address of an Angle3 built in the call; the bytes do not distinguish a
      * pointer from a reference, and the reference spelling is inferred because it reproduces both
      * callers (named-local pointer forms differ by 8-9 words in ResetFromOwner). */
-    virtual void SetRotation(const UnkRotation3 &rotation) = 0;
+    virtual void SetRotation(const Angle3 &rotation) = 0;
     /* CharaColliBody (0x800C13EC) and CharaColliGeneral (0x800C31F8) pass vector to their
      * range or ranges (vtable offset 0x24), then call slot 31 and set the byte at 0x29.
      * CityGadget passes its scale parameters (meaning inferred; the pointer spelling and const
@@ -203,7 +203,7 @@ class CharaColliBase {
      * passes ROTATE_ORDER_XYZ and CharaColliGeneral the order that its constructor gets. The bytes
      * do not distinguish pointer from reference parameters. */
     Range::RangeBase *fn_80037668(const UnkRangeDesc_80037668 *desc, const Vector3 &position,
-                                  const UnkRotation3 &rotation, RotateOrder order);
+                                  const Angle3 &rotation, RotateOrder order);
 
     /* The list of the objects the probe touched (name inferred). */
     Collision::CollisionResultList *GetHits() {

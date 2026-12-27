@@ -148,13 +148,13 @@ class Coaster : public Gadget {
     /* 0x64 */ CoasterParams m_params;
     /* 0x78 */ s32 m_reversed; /* 1 when the ride goes the other way (inferred) */
     /* The rotation angles of the path, set from GetRotation and by the path move. */
-    /* 0x7C */ UnkRotation3 m_rotation;
+    /* 0x7C */ Angle3 m_rotation;
     /* 0x88 */ Matrix34 m_matrix;
     /* 0xB8 */ Matrix34 m_matrix2; /* the matrix turned by pi when reversed */
     /* 0xE8 */ Vector3 m_position;
-    /* 0xF4 */ UnkRotation3 m_angles; /* the angles of m_matrix2 (inferred) */
-    /* 0x100 */ float m_roll;         /* an angle about the z axis that returns to 0 (inferred) */
-    /* 0x104 */ float m_timer; /* set to 0.4 when a ride starts and counted down (inferred) */
+    /* 0xF4 */ Angle3 m_angles; /* the angles of m_matrix2 (inferred) */
+    /* 0x100 */ float m_roll;   /* an angle about the z axis that returns to 0 (inferred) */
+    /* 0x104 */ float m_timer;  /* set to 0.4 when a ride starts and counted down (inferred) */
     /* 0x108 */ AudioLoopHandle m_sound;
     /* 0x124 */ bool m_fading; /* set by an owner flag; fades the model in over 0.6 s (inferred) */
     /* 0x128 */ float m_fadeTime;
@@ -460,7 +460,7 @@ void Coaster::ResetFromOwner(SetAdapter *owner) {
 
     /* Draws a debug line from the position along the launch direction (behaviour inferred). */
     Vector3 direction(0.0f, 0.0f, -1.0f);
-    UnkRotation3 angles = m_charInfo->m_rotation;
+    Angle3 angles = m_charInfo->m_rotation;
 
     angles.x = m_params.launchAngle;
     direction = RotateX(direction, angles.x);
@@ -551,7 +551,7 @@ void Coaster::BuildMatrices() {
     m_matrix.RotateX(m_rotation.x);
     m_matrix.RotateY(m_rotation.y);
     if (s_stage->field_0x10) {
-        UnkRotation3 angles;
+        Angle3 angles;
         GetRotZXY(&angles, &m_matrix);
         m_matrix = g_identityMatrix;
         m_matrix.RotateY(angles.y);
@@ -596,7 +596,7 @@ void Coaster::OnPathCallback(CameraUpdateEventArgs &args) {
     matrix.RotateX(m_rotation.x);
     matrix.RotateY(m_rotation.y);
     if (s_stage->field_0x10) {
-        UnkRotation3 angles;
+        Angle3 angles;
         GetRotZXY(&angles, &matrix);
         matrix = g_identityMatrix;
         matrix.RotateY(angles.y);
@@ -711,7 +711,7 @@ void Coaster::OnCommand(CharCommand &command) {
             matrix.RotateX(m_rotation.x);
             matrix.RotateY(m_rotation.y);
             if (s_stage->field_0x10) {
-                UnkRotation3 angles;
+                Angle3 angles;
                 GetRotZXY(&angles, &matrix);
                 matrix = g_identityMatrix;
                 matrix.RotateY(angles.y);

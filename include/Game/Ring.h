@@ -70,13 +70,13 @@ struct UnkRingElement_8011464C {
     }
 
     /* 0x00 */ Vector3 m_position;
-    /* 0x0C */ Vector3 field_0xC;       /* set to the clear value by CreateRings; not read here */
-    /* 0x18 */ UnkRotation3 m_rotation; /* only y is used: the angle the ring is drawn at */
-    /* 0x24 */ float m_phase;           /* the angle of the sine that turns the ring */
-    /* 0x28 */ float field_0x28;        /* cleared by the constructor; not read here */
-    /* 0x2C */ float field_0x2C;        /* cleared by the constructor; not read here */
-    /* 0x30 */ RpClump *m_clump;        /* drawn while bit 2 of m_flags is clear */
-    /* 0x34 */ RpClump *m_ghostClump;   /* drawn while bit 2 of m_flags is set */
+    /* 0x0C */ Vector3 field_0xC;     /* set to the clear value by CreateRings; not read here */
+    /* 0x18 */ Angle3 m_rotation;     /* only y is used: the angle the ring is drawn at */
+    /* 0x24 */ float m_phase;         /* the angle of the sine that turns the ring */
+    /* 0x28 */ float field_0x28;      /* cleared by the constructor; not read here */
+    /* 0x2C */ float field_0x2C;      /* cleared by the constructor; not read here */
+    /* 0x30 */ RpClump *m_clump;      /* drawn while bit 2 of m_flags is clear */
+    /* 0x34 */ RpClump *m_ghostClump; /* drawn while bit 2 of m_flags is set */
     /* 0x38 */ boost::shared_ptr<Target> m_target;
     /* 0x40 */ boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> m_probe;
     /* 0x48 */ float m_suspendTime; /* the time left of the suspension */

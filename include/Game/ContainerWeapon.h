@@ -103,7 +103,7 @@ class ContainerWeapon : public GadgetPickup::PickupBase {
     virtual ~ContainerWeapon();
 
     /* As ContainerNormal::SetTransform. */
-    virtual void SetTransform(const Vector3 *position, const UnkRotation3 *rotation);
+    virtual void SetTransform(const Vector3 *position, const Angle3 *rotation);
     /* As ContainerNormal::Initialize, with "ContainerWeapon" as m_charInfo's name, except that it
      * does not call SetAdapter::GetParams, so it loads the model of m_params.kind as it stands (0
      * when Create calls it, right after the constructor). It does not use owner. */

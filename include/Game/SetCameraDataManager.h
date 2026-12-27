@@ -30,8 +30,8 @@ struct UnkCameraShape_801C886C {
     Vector3 GetPos() const {
         return Vector3(m_posX, m_posY, m_posZ);
     }
-    UnkRotation3 GetRot() const {
-        UnkRotation3 rot;
+    Angle3 GetRot() const {
+        Angle3 rot;
         rot.x = m_rotX;
         rot.y = m_rotY;
         rot.z = m_rotZ;

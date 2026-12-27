@@ -74,7 +74,7 @@ void CameraModeFree::UnkSlot1(SonicteamUSA::System::Camera::CameraRequest *, flo
 
     m_points.Move(move);
 
-    UnkRotation3 angles = m_points.GetAngles();
+    Angle3 angles = m_points.GetAngles();
 
     if ((UnkObjectSingleton_80051734::Instance()->m_states[0].held & 0x10000) == 0x10000 &&
         (UnkObjectSingleton_80051734::Instance()->m_states[0].held & 0x20000) == 0x20000) {

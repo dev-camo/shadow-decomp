@@ -124,10 +124,10 @@ class UpDownReel : public Gadget {
     /* 0x6C */ Vector3 m_hangPosition;
     /* Only the y angle changes: input commands turn it towards the input's direction, every
      * update without RIDE_RIDDEN turns it back towards 0 and ReadOwner zeroes it. */
-    /* 0x78 */ UnkRotation3 m_handleRotation;
+    /* 0x78 */ Angle3 m_handleRotation;
     /* The angles in the TouchHangCommands, set by each update that sends one: m_handleRotation
      * with pi and the character info's yaw added to y. */
-    /* 0x84 */ UnkRotation3 m_hangAngles;
+    /* 0x84 */ Angle3 m_hangAngles;
     /* 0x90 */ boost::weak_ptr<CharInfo> m_rider; /* from the last accepted RideCommand */
     /* 0x98 */ UnkBitFlags_80014E04 m_rideFlags;
     /* 0x9C */ AudioLoopHandle m_sound;

@@ -55,7 +55,7 @@ class PlayerTarget::Impl {
     /* 0x20 */ Vector3 m_aimPosition;
     /* The direction of the aim in the player's own axes, and the angles of that direction. */
     /* 0x2C */ Vector3 m_localAimDir;
-    /* 0x38 */ UnkRotation3 m_aimRotation;
+    /* 0x38 */ Angle3 m_aimRotation;
     /* 0x44 */ boost::weak_ptr<Target> m_weaponTarget;
     /* 0x4C */ boost::weak_ptr<Target> m_nearestTarget;
     /* 0x54 */ float m_weaponAimTimer; /* while it runs, the head looks where the weapon aims */

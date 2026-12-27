@@ -14,8 +14,8 @@
  * the North American Xbox release (0x1B20B0). The references are inferred: BkWormBase passes
  * GetMatrixTranslation's result and a temporary vector straight to the call (0x80192DB8), which a
  * pointer parameter would not take without named objects. */
-void SpawnScatteringWeapon(const Vector3 &position, const UnkRotation3 &rotation,
-                           const Vector3 &velocity, Weapon::Kind::Id weaponKind, int ammo);
+void SpawnScatteringWeapon(const Vector3 &position, const Angle3 &rotation, const Vector3 &velocity,
+                           Weapon::Kind::Id weaponKind, int ammo);
 /* As SpawnScatteringWeapon, but first adjusts copies of position and velocity
  * (Game/ScatteringWeapon.cpp, ClipToSurface): it probes the segment from origin to position plus
  * 0.2 metres along the unit direction from origin to position. When the probe returns no list,
@@ -24,7 +24,7 @@ void SpawnScatteringWeapon(const Vector3 &position, const UnkRotation3 &rotation
  * dot product is negative. Name inferred; confirmed free function (cdecl) in the North American
  * Xbox release (0x1B22E0). */
 void SpawnScatteringWeaponClipped(const Vector3 &origin, const Vector3 &position,
-                                  const UnkRotation3 &rotation, const Vector3 &velocity,
+                                  const Angle3 &rotation, const Vector3 &velocity,
                                   Weapon::Kind::Id weaponKind, int ammo);
 
 #endif

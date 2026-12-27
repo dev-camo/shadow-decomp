@@ -36,7 +36,7 @@ class TVehicleCamera;
  * 0x801BF6F4. */
 struct UnkCarMoveTransform_801B92D8 {
     /* 0x0 */ Vector3 m_position;
-    /* 0xC */ UnkRotation3 m_rotation;
+    /* 0xC */ Angle3 m_rotation;
 };
 CHECK_SIZEOF(Vehicle::UnkCarMoveTransform_801B92D8, 0x18);
 
@@ -74,7 +74,7 @@ struct UnkCarMoveSub_801BF7A8 {
     /* fn_801BDFA8 indexes it with the four parts it turns. */
     /* 0x00 */ float field_0x0[4];
     /* 0x10 */ Vector3 field_0x10;
-    /* 0x1C */ UnkRotation3 field_0x1C;
+    /* 0x1C */ Angle3 field_0x1C;
 };
 CHECK_SIZEOF(Vehicle::UnkCarMoveSub_801BF7A8, 0x28);
 
@@ -105,7 +105,7 @@ struct UnkCarMoveBody_801BF70C {
     /* 0x000 */ int field_0x0;
     /* Vehicle::TVehicleCar::Update stores these as its position and rotation. */
     /* 0x004 */ Vector3 m_position;
-    /* 0x010 */ UnkRotation3 m_rotation;
+    /* 0x010 */ Angle3 m_rotation;
     /* fn_801B9B18 compares the wheels' vectors at 0x18 with it. */
     /* 0x01C */ Vector3 field_0x1C;
     /* 0x028 */ Vector3 field_0x28;
@@ -178,7 +178,7 @@ class TVehicleCarMove {
 
     /* The car passes its new position and rotation here after storing them; the car move's own
      * code passes two null pointers (0x801BF568). */
-    void fn_801BABF8(const Vector3 *position, const UnkRotation3 *rotation);
+    void fn_801BABF8(const Vector3 *position, const Angle3 *rotation);
     /* The car passes every command here before its own handling. */
     void fn_801BDD84(CharCommand *command);
     void fn_801BDFA8();

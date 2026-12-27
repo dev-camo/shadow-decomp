@@ -168,8 +168,7 @@ bool RangeSphere::UnkSlot13(const UnkSphere_80021C04 *sphere, Vector3 *motion,
     return fn_80034C1C(field_0x4, sphere, motion, info, UnkSlot22());
 }
 
-void RangeSphere::UnkSlot18(const Vector3 *position, const UnkRotation3 *rotation,
-                            RotateOrder order) {
+void RangeSphere::UnkSlot18(const Vector3 *position, const Angle3 *rotation, RotateOrder order) {
     if (!(field_0x18 & 1) || (0.0f == rotation->x && 0.0f == rotation->y && 0.0f == rotation->z)) {
         field_0x4 = *position + UnkSlot1();
     } else {
@@ -353,7 +352,7 @@ namespace Range {
 
 void RangeSphere::DrawDebug() {}
 
-void RangeSphere::UnkSlot6(const UnkRotation3 *rotation) {}
+void RangeSphere::UnkSlot6(const Angle3 *rotation) {}
 
 void RangeSphere::UnkSlot5(const Vector3 *center) {
     field_0x2C.m_center = ToRwV3d(*center);
@@ -368,7 +367,7 @@ void RangeSphere::UnkSlot23(float radius) {
     field_0x2C.m_radius = radius;
 }
 
-const UnkRotation3 *RangeSphere::UnkSlot2() {
+const Angle3 *RangeSphere::UnkSlot2() {
     return &g_zeroRotation;
 }
 
@@ -376,7 +375,7 @@ Vector3 RangeSphere::UnkSlot1() {
     return ToVector3(&field_0x2C.m_center);
 }
 
-UnkRotation3 RangeSphere::UnkSlot0() {
+Angle3 RangeSphere::UnkSlot0() {
     return g_zeroRotation;
 }
 

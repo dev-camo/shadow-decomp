@@ -128,7 +128,7 @@ class HealingUnit : public GadgetPickup::PickupBase {
     /* Copies the position and rotation to the unit's own character info (PickupBase), and when the
      * model pointer is not null places the model at position, turned about the y axis by the
      * rotation's y. */
-    virtual void SetTransform(const Vector3 *position, const UnkRotation3 *rotation);
+    virtual void SetTransform(const Vector3 *position, const Angle3 *rotation);
     /* owner is not used. Clears m_flags and sets bit 1 of m_sweepFlags; builds m_charInfo (a
      * PickupCharInfo with ID_HEALING_UNIT), installs OnCommand as its command unit's handler,
      * creates its target (fn_801E4160 with 0x80 and 30), calls its SetName with "HealingUnit" and
@@ -154,7 +154,7 @@ class HealingUnit : public GadgetPickup::PickupBase {
     virtual void Reset(SetAdapter *owner);
     /* When m_charInfo is not null, copies *position and *rotation to it; then enters STATE_START
      * and calls SetTransform with m_charInfo's position and rotation. */
-    virtual void Reset(const Vector3 *position, const UnkRotation3 *rotation);
+    virtual void Reset(const Vector3 *position, const Angle3 *rotation);
     /* True when bit 0 of flags and FLAG_PICKED are set, or bit 1 of flags and FLAG_DONE. */
     virtual bool TestFlags(const UnkBitFlags_80014E04 &flags);
 
@@ -219,7 +219,7 @@ void fn_80107060(const boost::weak_ptr<CharInfo> &owner, const Vector3 *position
  * pointer, calls its Initialize with null and its Reset with position and rotation, creates a
  * GadgetPickup::PickupBaseTask for it under the Gadget root (only when the allocation succeeds) and
  * calls SetRadius(radius) on the result without testing it for null. fn_8033E828 is the caller. */
-void fn_801070CC(const Vector3 *position, const UnkRotation3 *rotation, float radius);
+void fn_801070CC(const Vector3 *position, const Angle3 *rotation, float radius);
 }
 
 #endif

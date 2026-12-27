@@ -38,8 +38,8 @@ void fn_80168D68(void);
 boost::weak_ptr<Effect::System::EffectElement> PlayStageEffect(const Vector3 *position,
                                                                const Vector3 *direction, int id);
 /* At position, turned by rotation. */
-boost::weak_ptr<Effect::System::EffectElement>
-PlayStageEffect(const Vector3 *position, const UnkRotation3 *rotation, int id);
+boost::weak_ptr<Effect::System::EffectElement> PlayStageEffect(const Vector3 *position,
+                                                               const Angle3 *rotation, int id);
 /* With matrix as its base transform (SetBaseMatrix). The const reference is inferred: the BK_TANK
  * gadget passes the matrix that BKTank::SetBKTank::GetNodeMatrix returns by value in place at its
  * eight calls (four in Update, four in OnDamage). A pointer parameter needs a name for that result:

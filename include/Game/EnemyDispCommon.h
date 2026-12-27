@@ -49,7 +49,7 @@ class EnemyDispCommon : public virtual EnemyReferer, public EnemyDispFunc {
     virtual Vector3 fn_8019B3DC();
     virtual void fn_80188E0C(float);
     virtual float fn_8019B3FC();
-    virtual void fn_8019B404(const Vector3 &, UnkRotation3);
+    virtual void fn_8019B404(const Vector3 &, Angle3);
     virtual void fn_8017F234(bool);
     virtual void fn_8019B408(EnemyMotionEventArg &event);
     virtual bool fn_8019B40C(UnkEnemyDispEvent_8019B40C *event);

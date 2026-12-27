@@ -355,7 +355,7 @@ Vector3 *fn_8017C690(Enemy *enemy) {
     return &enemy->m_charInfo->m_position;
 }
 
-UnkRotation3 *fn_8017C684(Enemy *enemy) {
+Angle3 *fn_8017C684(Enemy *enemy) {
     return &enemy->m_charInfo->m_rotation;
 }
 

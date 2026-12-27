@@ -61,7 +61,7 @@ void UnkManager_80009548::SetRoll(float roll, int index) {
     }
 }
 
-void UnkManager_80009548::SetAngles(const UnkRotation3 &angles, int index) {
+void UnkManager_80009548::SetAngles(const Angle3 &angles, int index) {
     boost::shared_ptr<CameraMode> mode = GetUnit(index)->GetMode();
     if (mode) {
         mode->SetAngles(angles);

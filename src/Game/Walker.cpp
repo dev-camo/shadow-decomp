@@ -79,7 +79,7 @@ Walker::~Walker() {
     }
 }
 
-void Walker::GetPosition(Vector3 *position, UnkRotation3 *rotation) {
+void Walker::GetPosition(Vector3 *position, Angle3 *rotation) {
     if (m_model != 0) {
         Matrix34 *frame = m_model->GetFrameMatrix(1);
 
@@ -184,7 +184,7 @@ void Walker::OnCommand(CharCommand *command) {
 
 void Walker::fn_801B6348(UnkHitArgs_801B6348 &args) {}
 
-void Walker::SetPosition(const Vector3 *position, const UnkRotation3 *rotation) {
+void Walker::SetPosition(const Vector3 *position, const Angle3 *rotation) {
     TVehicleBase::SetPosition(position, rotation);
     fn_801ACAB0(0.0f);
     field_0x64 = m_position;
@@ -662,7 +662,7 @@ void Walker::fn_801ACC84(float dt) {
         return;
     }
 
-    UnkRotation2 angles = ZAxisToAngles(-field_0xF8);
+    Angle2 angles = ZAxisToAngles(-field_0xF8);
     float turn = dt * DegreesToRadians(125.0f);
     float rate = turn / std::fabs(NormalizeAngle(m_rotation.y - angles.y));
     rate = Clamp(rate, 0.0f, 0.5f);

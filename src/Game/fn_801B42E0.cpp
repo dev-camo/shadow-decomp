@@ -11,7 +11,7 @@ static bool fn_801B483C(const UnkPathFilterRecord_8001CDA0 *record) {
 
 /* Computes rotated forward (-Z) and up (+Y) basis vectors from the rotation rot (ROTATE_ORDER_YXZ;
  * requires non-null forward and up). */
-static void fn_801B4724(Vector3 *forward, Vector3 *up, const UnkRotation3 &rot) {
+static void fn_801B4724(Vector3 *forward, Vector3 *up, const Angle3 &rot) {
     *up = Vector3(0.0f, 1.0f, 0.0f);
     *up = RotateY(*up, rot.y);
     *up = RotateX(*up, rot.x);
@@ -42,7 +42,7 @@ bool UnkPathFollower_801B42E0::Impl::AttachAtPosition(const Vector3 *position) {
 
 bool UnkPathFollower_801B42E0::Impl::Advance(float distance) {
     UnkPathManager_8001B494 *pathManager = UnkPathManager_8001B494::Instance();
-    UnkRotation3 rot;
+    Angle3 rot;
     bool finished = false;
     if (m_path.IsValid()) {
         finished = !pathManager->AdvanceAlongPath(&m_path, distance, 0, &m_position, &rot, 1);

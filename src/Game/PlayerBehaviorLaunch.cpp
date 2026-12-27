@@ -108,7 +108,7 @@ void Launch::Update(float dt) {
         } else if (dot > 0.998f) {
             up = -m_player->GetForward();
         }
-        UnkRotation3 targetRotation = GetFacingRotation(m_player, forward, up);
+        Angle3 targetRotation = GetFacingRotation(m_player, forward, up);
         m_player->m_rotation =
             SlerpRotation(&m_player->m_rotation, &targetRotation, ROTATE_ORDER_ZXY, 12.0f * dt);
     }

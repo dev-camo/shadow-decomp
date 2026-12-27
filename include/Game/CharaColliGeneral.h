@@ -26,7 +26,7 @@ class CharaColliGeneral : public CharaColliBaseCharInfo {
      * order. group, id and owner are passed on unchanged to CharaColliBaseCharInfo's constructor
      * (see CharaColliBody's constructor for their types). */
     CharaColliGeneral(const UnkRangeDesc_80037668 *descs, const Vector3 &position,
-                      const UnkRotation3 &rotation, RotateOrder order, u16 group, u16 id,
+                      const Angle3 &rotation, RotateOrder order, u16 group, u16 id,
                       boost::weak_ptr<CharInfo> owner);
     virtual ~CharaColliGeneral();
 
@@ -34,14 +34,14 @@ class CharaColliGeneral : public CharaColliBaseCharInfo {
     virtual void UnkSlot1(u32 selector);
     virtual void UnkSlot2(u32 selector);
     virtual const Vector3 *GetPosition();
-    virtual const UnkRotation3 *UnkSlot4();
+    virtual const Angle3 *UnkSlot4();
     virtual RotateOrder GetRotateOrder();
     virtual Range::RangeBase *UnkSlot8(int index) const;
     virtual Range::RangeBase *UnkSlot9(u32 selector) const;
     virtual int UnkSlot10(int arg0) const;
     virtual int UnkSlot11(u32 selector) const;
     virtual void SetPosition(const Vector3 &position);
-    virtual void SetRotation(const UnkRotation3 &rotation);
+    virtual void SetRotation(const Angle3 &rotation);
     virtual void UnkSlot15(const Vector3 *vector);
     virtual void UnkSlot18(const ColorARGB &color);
     virtual void UnkSlot19(boost::weak_ptr<CharaColliBase> owner);
@@ -69,8 +69,8 @@ class CharaColliGeneral : public CharaColliBaseCharInfo {
     virtual void UnkSlot32();
     virtual void UnkSlot33();
 
-    /* 0x40 */ Vector3 m_position;      /* name inferred from GetPosition and SetPosition */
-    /* 0x4C */ UnkRotation3 m_rotation; /* name inferred from SetRotation */
+    /* 0x40 */ Vector3 m_position; /* name inferred from GetPosition and SetPosition */
+    /* 0x4C */ Angle3 m_rotation;  /* name inferred from SetRotation */
     /* UnkSlot33 passes it to each range's slot 18 after the position and the rotation. */
     /* 0x58 */ RotateOrder m_rotateOrder;
     /* The number of ranges in m_ranges, which UnkSlot0 returns (name inferred). */

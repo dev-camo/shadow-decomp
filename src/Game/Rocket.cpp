@@ -176,7 +176,7 @@ void Rocket::UpdateModelMatrix() {
     }
 }
 
-void Rocket::SetTransform(const Vector3 *position, UnkRotation3 *rotation) {
+void Rocket::SetTransform(const Vector3 *position, Angle3 *rotation) {
     m_charInfo->m_position = *position;
     m_charInfo->m_rotation = *rotation;
     m_start = m_charInfo->m_position;
@@ -326,7 +326,7 @@ void RocketBase::ResetFromOwner(SetAdapter *owner) {
         end = matrix * end;
         DrawDebugLine(Line(start, end), g_defaultDebugColor);
 
-        UnkRotation3 rotation(ToRadians(90.0f), 0.0f, 0.0f);
+        Angle3 rotation(ToRadians(90.0f), 0.0f, 0.0f);
         DrawDebugCylinder(end, rotation, ROTATE_ORDER_XYZ, m_params.distance,
                           Parachute::Parachute::s_driftRadius);
     }
@@ -357,7 +357,7 @@ void RocketBase::UpdateModelMatrix() {
 
     if (m_mountMatrix != 0 && m_rocket.get() != 0) {
         Vector3 position(m_mountMatrix->pos.x, m_mountMatrix->pos.y, m_mountMatrix->pos.z);
-        UnkRotation3 rotation;
+        Angle3 rotation;
 
         rotation.x = DegreesToRadians(-m_params.angle);
         rotation.y = m_charInfo->m_rotation.y;

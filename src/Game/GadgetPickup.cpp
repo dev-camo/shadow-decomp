@@ -16,7 +16,7 @@ const char *SetPickupBaseTask::s_name = "SetPickupBaseTask";
  * SetAdapter::GetRange's value for the owner before squaring the sum into the task's m_radiusSq. */
 static const float s_extraRadius = MetersToUnits(5.0f);
 
-void PickupBase::SetTransform(const Vector3 *position, const UnkRotation3 *rotation) {
+void PickupBase::SetTransform(const Vector3 *position, const Angle3 *rotation) {
     m_position = *position;
     m_rotation = *rotation;
 }

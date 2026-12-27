@@ -402,7 +402,7 @@ void PierrotBall::OnDamage(AttackCallbackParam &param) {
     }
 }
 
-void PierrotBall::SetTransform(const Vector3 &position, const UnkRotation3 &rotation) {
+void PierrotBall::SetTransform(const Vector3 &position, const Angle3 &rotation) {
     Matrix34 matrix;
     matrix = g_identityMatrix;
     matrix.Translate(position);

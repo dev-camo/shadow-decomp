@@ -21,7 +21,7 @@ class WeaponCannonBase : public WeaponBase {
                      const WeaponModelDesc *desc);
     virtual ~WeaponCannonBase();
     /* Also places the model, when there is one. */
-    virtual void SetTransform(const Vector3 *position, const UnkRotation3 *rotation);
+    virtual void SetTransform(const Vector3 *position, const Angle3 *rotation);
     /* Starts a new count of the fired shots and advances the model, when there is one. */
     virtual void Update(float dt);
     /* Shoots a bullet from the model's frame 0, plays the effects of a shot and returns the seconds

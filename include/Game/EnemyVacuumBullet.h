@@ -15,6 +15,6 @@ class EnemyRender;
  * parameter names inferred). */
 extern "C" void fn_8028CD0C(const boost::weak_ptr<CharInfo> &owner,
                             const boost::shared_ptr<EnemyRender> &model, const Vector3 &position,
-                            const Vector3 &velocity, const UnkRotation3 *angles);
+                            const Vector3 &velocity, const Angle3 *angles);
 
 #endif

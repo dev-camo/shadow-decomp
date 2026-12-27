@@ -54,7 +54,7 @@ AirBolt::~AirBolt() {
     ReleaseWeapon();
 }
 
-void AirBolt::GetPosition(Vector3 *position, UnkRotation3 *rotation) {
+void AirBolt::GetPosition(Vector3 *position, Angle3 *rotation) {
     if (m_model != 0) {
         Matrix34 *matrix = m_model->GetFrameMatrix(0);
         if (position != 0) {
@@ -172,7 +172,7 @@ void AirBolt::UpdateWeapon(float dt) {
 }
 
 void AirBolt::UpdateWeaponMatrices() {
-    UnkRotation3 rotation;
+    Angle3 rotation;
 
     fn_801B65DC(0, &rotation);
 

@@ -25,7 +25,7 @@ struct FeverRingState {
     /* 0x00 */ Vector3 position;
     /* 0x0C */ Vector3 velocity;
     /* y is the angle the ring is drawn at (Update adds to it); the generator zeroes all three. */
-    /* 0x18 */ UnkRotation3 rotation;
+    /* 0x18 */ Angle3 rotation;
     /* 0x24 */ float field_0x24; /* the generator stores 0; not read here */
     /* Counted down by dt in each update that gets past the hit check; the ring finishes when it
      * is below 0 (the generator stores 9). */

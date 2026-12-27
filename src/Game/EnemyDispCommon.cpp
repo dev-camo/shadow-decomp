@@ -39,7 +39,7 @@ EnemyDispCommon::EnemyDispCommon() {
 
 EnemyDispCommon::~EnemyDispCommon() {}
 
-void EnemyDispCommon::fn_8019B404(const Vector3 &position, UnkRotation3 rotation) {
+void EnemyDispCommon::fn_8019B404(const Vector3 &position, Angle3 rotation) {
     if (field_0x14) {
         field_0x14->SetPose(position, rotation);
         field_0x14->UpdateMotion(1.0f);

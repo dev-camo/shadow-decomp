@@ -105,7 +105,7 @@ class BkSoldierBase : public SoldierCommonBase {
     /* 0x366 */ unsigned char field_0x366[0x2];
     /* 0x368 */ boost::weak_ptr<Vehicle::TVehicleBase> field_0x368;
     // Right arm pitch (x) and yaw (y) in fn_8018F630. The member name is inferred.
-    /* 0x370 */ UnkRotation3 m_armAngles;
+    /* 0x370 */ Angle3 m_armAngles;
 
   private:
     // Reconstruction safeguard: only a partial view of the class is recovered, so it is not

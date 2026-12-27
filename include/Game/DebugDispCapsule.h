@@ -12,7 +12,7 @@ namespace System {
 /* DebugDispCapsule (class name from RTTI): a debug capsule, created by DrawDebugCapsule. */
 class DebugDispCapsule : public DebugDispBase {
   public:
-    DebugDispCapsule(const Vector3 &center, const UnkRotation3 &rotation, const ColorARGB &color,
+    DebugDispCapsule(const Vector3 &center, const Angle3 &rotation, const ColorARGB &color,
                      RotateOrder order, float halfLength, float radius);
     virtual void Draw();
 
@@ -24,7 +24,7 @@ class DebugDispCapsule : public DebugDispBase {
      * inferred from the transforms). The model must be loaded and have a live, writable parent
      * frame with a child that has three children: Render writes to those frames without checking
      * any of them. */
-    void Render(const Vector3 &center, float halfLength, float radius, const UnkRotation3 &rotation,
+    void Render(const Vector3 &center, float halfLength, float radius, const Angle3 &rotation,
                 const ColorARGB &color, RotateOrder order);
 
     /* 0x08 */ UnkCapsule_80030A5C m_capsule;

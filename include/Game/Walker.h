@@ -35,10 +35,10 @@ class Walker : public TVehicleBase {
 
     /* After TVehicleBase's: places the model (fn_801ACAB0 with 0), copies m_position to
      * field_0x64 and sets bit 7 of field_0x104. */
-    virtual void SetPosition(const Vector3 *position, const UnkRotation3 *rotation);
+    virtual void SetPosition(const Vector3 *position, const Angle3 *rotation);
     /* The position and rotation of the model's frame 1, when there is a model. Either output
      * pointer may be null. */
-    virtual void GetPosition(Vector3 *position, UnkRotation3 *rotation);
+    virtual void GetPosition(Vector3 *position, Angle3 *rotation);
     /* Sets both floats of the object at 0x98 (fn_801B6570, fn_801B6504) to 40 when
      * g_gameState.currentStage.isTwoPlayer is set and to 8 otherwise, builds the model
      * (fn_801ACB94), sets bits 0 and 1 of field_0x104, sets up the resources (fn_801ADCA8),

@@ -29,7 +29,7 @@ class WeaponVacuumBase : public WeaponBase {
 
     WeaponVacuumBase(const boost::weak_ptr<CharInfo> &owner, Kind::Id kind);
     virtual ~WeaponVacuumBase() {}
-    virtual void SetTransform(const Vector3 *position, const UnkRotation3 *rotation);
+    virtual void SetTransform(const Vector3 *position, const Angle3 *rotation);
     virtual void Update(float dt);
     /* Start and stop vacuuming. StartVacuum sets FLAG_SEARCH_PLAYERS too when the owner is a
      * character that is not a player. */

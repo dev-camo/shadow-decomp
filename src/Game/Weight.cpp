@@ -301,7 +301,7 @@ void Weight::UpdateModelMatrix() {
 
     if (m_triggerCollision.get() != 0) {
         Vector3 position;
-        UnkRotation3 rotation;
+        Angle3 rotation;
 
         if (m_owner != 0) {
             m_owner->GetPosition(&position);

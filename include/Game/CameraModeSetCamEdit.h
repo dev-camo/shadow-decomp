@@ -37,7 +37,7 @@ class CameraModeSetCamEdit : public PJSCameraMode {
 
     /* The angles in radians by which the updates rotate the offset of the start point from the
      * end point: x about the x axis, then y about the y axis (z is only cleared). */
-    /* 0xAC */ UnkRotation3 field_0xAC;
+    /* 0xAC */ Angle3 field_0xAC;
     /* The factor of the movement of the end point and of the change of field_0xBC (2.5 after
      * construction). */
     /* 0xB8 */ float field_0xB8;

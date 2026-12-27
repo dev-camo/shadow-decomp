@@ -198,7 +198,7 @@ class BossCtrlUnit_PlayCameraMotion : public BossCtrlUnit {
     /* position and rotation must not be null. The second constructor needs a live character
      * info in param. */
     BossCtrlUnit_PlayCameraMotion(BossVarParam *param, int motionId, const Vector3 *position,
-                                  const UnkRotation3 *rotation, float arg4, float arg5);
+                                  const Angle3 *rotation, float arg4, float arg5);
     BossCtrlUnit_PlayCameraMotion(BossVarParam *param, int motionId, float arg4, float arg5);
     /* Withdraws the camera request (fn_801CEAD4). */
     virtual ~BossCtrlUnit_PlayCameraMotion();

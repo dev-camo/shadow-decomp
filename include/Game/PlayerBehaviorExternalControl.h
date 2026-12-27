@@ -21,15 +21,14 @@ namespace Behavior {
 class InitializeArgsExternalControl : public InitializeArgs {
   public:
     InitializeArgsExternalControl(const boost::weak_ptr<CharInfo> &controller,
-                                  const Vector3 *position, const UnkRotation3 *rotation,
-                                  u32 controlFlags)
+                                  const Vector3 *position, const Angle3 *rotation, u32 controlFlags)
         : InitializeArgs(Type::ExternalControl), m_controller(controller), m_position(position),
           m_rotation(rotation), m_controlFlags(controlFlags) {}
     virtual ~InitializeArgsExternalControl() {}
 
     /* 0x08 */ boost::weak_ptr<CharInfo> m_controller;
     /* 0x10 */ const Vector3 *m_position;
-    /* 0x14 */ const UnkRotation3 *m_rotation;
+    /* 0x14 */ const Angle3 *m_rotation;
     /* 0x18 */ u32 m_controlFlags; /* ExternalControl::ControlFlag */
 };
 CHECK_SIZEOF(InitializeArgsExternalControl, 0x1C);
@@ -72,7 +71,7 @@ class ExternalControl : public Behavior {
   private:
     /* 0x1C */ boost::weak_ptr<CharInfo> m_controller;
     /* 0x24 */ const Vector3 *m_position;
-    /* 0x28 */ const UnkRotation3 *m_rotation;
+    /* 0x28 */ const Angle3 *m_rotation;
     /* 0x2C */ u32 m_controlFlags;           /* ControlFlag */
     /* 0x30 */ UnkBitFlags_80014E04 m_flags; /* Flag */
 };

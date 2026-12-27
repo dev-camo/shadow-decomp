@@ -13,12 +13,12 @@ WeaponBase::WeaponBase(const boost::weak_ptr<CharInfo> &owner, Kind::Id kind, in
 
 WeaponBase::~WeaponBase() {}
 
-void WeaponBase::SetTransform(const Vector3 *position, const UnkRotation3 *rotation) {
+void WeaponBase::SetTransform(const Vector3 *position, const Angle3 *rotation) {
     m_position = *position;
     m_rotation = *rotation;
 }
 
-void WeaponBase::GetTransform(Vector3 *position, UnkRotation3 *rotation) const {
+void WeaponBase::GetTransform(Vector3 *position, Angle3 *rotation) const {
     if (position != 0) {
         *position = m_position;
     }

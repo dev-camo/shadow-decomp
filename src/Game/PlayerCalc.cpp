@@ -82,8 +82,8 @@ Vector3 RotateByCamera(const boost::shared_ptr<Player::PlayerBase> &player, cons
     return RotateY(vector, angle);
 }
 
-UnkRotation3 GetFacingRotation(const boost::shared_ptr<Player::PlayerBase> &player,
-                               const Vector3 &forward, const Vector3 &up) {
+Angle3 GetFacingRotation(const boost::shared_ptr<Player::PlayerBase> &player,
+                         const Vector3 &forward, const Vector3 &up) {
     Matrix34 inverse = player->m_upMatrix.Inverse();
     Vector3 localForward = inverse * forward;
     Vector3 localUp = inverse * up;

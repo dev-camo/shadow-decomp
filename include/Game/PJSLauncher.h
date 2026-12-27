@@ -70,7 +70,7 @@ class Launcher : public SonicteamUSA::System::Effect::EffectLaunchInfoUSA {
      * translation and rotation sources; both then clear the effect's ELEMENT_PAUSED and store
      * timeScale as above (behaviour from their bodies; pointer spellings inferred). */
     boost::weak_ptr<System::EffectElement> LaunchAtRotation(const Vector3 *position,
-                                                            const UnkRotation3 *rotation, int id,
+                                                            const Angle3 *rotation, int id,
                                                             const float *timeScale);
     boost::weak_ptr<System::EffectElement> LaunchFollowingTransform(const Vector3 *translation,
                                                                     const Vector3 *rotation, int id,

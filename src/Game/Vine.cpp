@@ -182,7 +182,7 @@ void Vine::ResetFromOwner(SetAdapter *owner) {
         m_models[0]->UpdateMotion();
         m_models[0]->DrawDebug();
 
-        UnkRotation3 rotation;
+        Angle3 rotation;
 
         rotation.x = DegreesToRadians(90.0f);
         DrawDebugCylinder(m_charInfo->m_position, rotation, ROTATE_ORDER_XYZ, 5.0f,

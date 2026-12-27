@@ -249,7 +249,7 @@ bool ArkCannon::TurnToTarget(boost::shared_ptr<CharInfo> target, float dt) {
     direction.Normalize();
 
     /* The owner's rotation turns the up direction. */
-    UnkRotation3 ownerRotation;
+    Angle3 ownerRotation;
     m_owner->GetRotation(&ownerRotation);
     Matrix34 ownerMatrix = g_identityMatrix;
     ownerMatrix.RotateY(ownerRotation.y);

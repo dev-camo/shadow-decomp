@@ -278,7 +278,7 @@ void ScatteringRing::OnCommand(CharCommand &command) {
         /* Explicit component construction evaluates z, y, x before storing them to the local
          * (USA (GUPE8P) 0x80119E28-0x80119E48); implicit copy construction loads and stores one
          * component at a time. */
-        UnkRotation3 rotation(m_param.rotation.x, m_param.rotation.y, m_param.rotation.z);
+        Angle3 rotation(m_param.rotation.x, m_param.rotation.y, m_param.rotation.z);
 
         CreateVacuumRing(&command, &m_param.position, &rotation, m_param.field_0x34);
         Finish();

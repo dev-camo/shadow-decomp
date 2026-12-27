@@ -409,7 +409,7 @@ bool HeavyDogCtrlUnit_RocketLauncher::Update(float arg) {
         Vector3 position(GetTranslation(&matrix));
         //! @bug QuatToRotation converts for ROTATE_ORDER_ZXY alone and returns zero angles for this
         //! order, so the weapon always starts without the launcher's rotation.
-        UnkRotation3 rotation = QuatToRotation(Quat::FromMatrix(matrix), ROTATE_ORDER_XYZ);
+        Angle3 rotation = QuatToRotation(Quat::FromMatrix(matrix), ROTATE_ORDER_XYZ);
         MotionMatrixToMatrix34(&matrix,
                                &stMtnGetNodeTransform(m_heavyDogParam->field_0x3C, 4010)->matrix);
         Vector3 away(position - GetTranslation(&matrix));

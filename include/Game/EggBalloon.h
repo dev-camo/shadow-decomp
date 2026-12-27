@@ -199,7 +199,7 @@ class SetEggBalloon : public PathObject {
     /* 0x06C */ RwFrame *m_aimFrames[6];   /* turned by m_angles */
     /* 0x084 */ RwFrame *m_sightFrames[6]; /* aimed from */
     /* 0x09C */ RwMatrix m_aimMatrices[6]; /* the modelling matrices of m_aimFrames */
-    /* 0x21C */ UnkRotation3 m_angles[6];
+    /* 0x21C */ Angle3 m_angles[6];
     /* 0x264 */ boost::shared_ptr<Target> m_targets[6];
 };
 CHECK_SIZEOF(SetEggBalloon, 0x294);

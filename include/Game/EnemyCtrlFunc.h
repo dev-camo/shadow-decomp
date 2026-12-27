@@ -14,12 +14,12 @@
  * which read it; slot 0x18 returns a float in f1. */
 class EnemyCtrlFunc {
   public:
-    /* Its copy (0x8019B370, USA (GUPE8P)) stores the vtable and UnkRotation3's three zeros at 0xC;
-     * the vector at 0x0 stays uninitialised. */
+    /* Its copy (0x8019B370, USA (GUPE8P)) stores the vtable and Angle3's three zeros at 0xC; the
+     * vector at 0x0 stays uninitialised. */
     EnemyCtrlFunc();
 
     /* 0x00 */ Vector3 field_0x0;
-    /* 0x0C */ UnkRotation3 field_0xC;
+    /* 0x0C */ Angle3 field_0xC;
 
     virtual void fn_8019B420();     // 0x08
     virtual void UpdateCtrl(float); // 0x0C
@@ -29,8 +29,8 @@ class EnemyCtrlFunc {
     virtual const Vector3 *fn_8017C3C8() { // 0x10
         return &field_0x0;
     }
-    virtual const UnkRotation3 *fn_8019B428(); // 0x14
-    virtual float fn_8019B430();               // 0x18
+    virtual const Angle3 *fn_8019B428(); // 0x14
+    virtual float fn_8019B430();         // 0x18
     /* Defined in the class: the DOL keeps the GunRobot file's copy (0x80196628, USA). */
     virtual Vector3 fn_80196628(float) { // 0x1C
         return field_0x0;

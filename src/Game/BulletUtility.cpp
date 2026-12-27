@@ -232,7 +232,7 @@ BulletPosition InitMotion(const BulletParam &params, float speed) {
         bonus = proj;
     }
     return BulletPosition(params.m_position, params.m_direction.Normalized() * (speed + bonus),
-                          UnkRotation3(ForwardToAngles(-params.m_direction), 0.0f));
+                          Angle3(ForwardToAngles(-params.m_direction), 0.0f));
 }
 
 } // namespace Bullet

@@ -92,11 +92,11 @@ Matrix34 UnkCameraModePoints_8000AA70::GetViewMatrix() const {
     return Matrix34::LookAt(m_start, GetUpAxis(), m_end);
 }
 
-UnkRotation3 UnkCameraModePoints_8000AA70::GetAngles() const {
+Angle3 UnkCameraModePoints_8000AA70::GetAngles() const {
     Vector3 direction(GetDirection());
     direction.Normalize();
-    const UnkRotation2 &angles = ForwardToAngles(direction);
-    return UnkRotation3(angles.x, angles.y, m_roll);
+    const Angle2 &angles = ForwardToAngles(direction);
+    return Angle3(angles.x, angles.y, m_roll);
 }
 
 void UnkCameraModePoints_8000AA70::SetPoints(const Vector3 &start, const Vector3 &end) {
@@ -140,7 +140,7 @@ Vector3 UnkCameraModePoints_8000AA70::GetDirection() const {
     return m_end - m_start;
 }
 
-void UnkCameraModePoints_8000AA70::SetAngles(const UnkRotation3 &angles) {
+void UnkCameraModePoints_8000AA70::SetAngles(const Angle3 &angles) {
     float distance = GetDirection().Length();
     Vector3 direction(0.0f, 0.0f, -1.0f);
     direction *= distance;

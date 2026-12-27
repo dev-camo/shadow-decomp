@@ -106,7 +106,7 @@ class VehicleModel::Impl {
     Matrix34 *GetFrameMatrix(int index);
     void SetMotion(int motion, float blend);
     void Update(float dt);
-    void SetTransform(const Vector3 *position, const UnkRotation3 *rotation);
+    void SetTransform(const Vector3 *position, const Angle3 *rotation);
     void UpdateFrames();
     void CreateFrames(const VehicleModelDesc *desc);
     void CreateMotions(int resourceKey, Part *part, const VehicleModelPartDesc *partDesc);
@@ -169,7 +169,7 @@ VehicleModel::Impl::~Impl() {
 
 /* Places the root frame at position with rotation (ROTATE_ORDER_ZXY), then moves each clump to its
  * frame: an animated clump through its motion, the others through their root frame. */
-void VehicleModel::Impl::SetTransform(const Vector3 *position, const UnkRotation3 *rotation) {
+void VehicleModel::Impl::SetTransform(const Vector3 *position, const Angle3 *rotation) {
     RwFrame *frame = m_frame;
     Matrix34 matrix(GetRotatedMatrix(Matrix34::Translation(*position), rotation, ROTATE_ORDER_ZXY));
     frame->modelling = ToRwMatrix(matrix);
@@ -499,7 +499,7 @@ VehicleModel::VehicleModel(Vehicle::TVehicleBase *owner, int resourceKey,
 
 VehicleModel::~VehicleModel() {}
 
-void VehicleModel::SetTransform(const Vector3 *position, const UnkRotation3 *rotation) {
+void VehicleModel::SetTransform(const Vector3 *position, const Angle3 *rotation) {
     m_impl->SetTransform(position, rotation);
 }
 

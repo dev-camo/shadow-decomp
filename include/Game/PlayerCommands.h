@@ -173,12 +173,12 @@ CHECK_SIZEOF(UseCommand, 0x24);
  * ROTATE_ORDER_ZXY and that order, which the Spring gadget passes as well. */
 class SetAngleCommand : public CharCommand {
   public:
-    SetAngleCommand(const UnkRotation3 &angles, RotateOrder order, int priority);
+    SetAngleCommand(const Angle3 &angles, RotateOrder order, int priority);
     virtual void fn_801D9CFC(boost::weak_ptr<CharInfo> receiver); /* 0x801DBBFC */
     virtual std::string fn_801D9CB0() const;                      /* 0x801DBB70 */
     virtual const char *fn_801D9CA8() const;                      /* 0x801DBB64 */
 
-    /* 0x14 */ UnkRotation3 m_angles;
+    /* 0x14 */ Angle3 m_angles;
     /* 0x20 */ RotateOrder m_order;
 };
 CHECK_SIZEOF(SetAngleCommand, 0x24);
@@ -336,14 +336,14 @@ class TouchHangCommand : public PlayerCommand {
     };
 
     TouchHangCommand(boost::weak_ptr<CharInfo> target, const Vector3 *position,
-                     const UnkRotation3 *angles, int hangFlags, int priority)
+                     const Angle3 *angles, int hangFlags, int priority)
         : PlayerCommand(0x112, priority), m_target(target), m_position(position), m_angles(angles),
           m_hangFlags(hangFlags) {}
     virtual void fn_801D9CFC(boost::weak_ptr<CharInfo> receiver); /* 0x8009BD80 */
 
     /* 0x14 */ boost::weak_ptr<CharInfo> m_target;
     /* 0x1C */ const Vector3 *m_position;
-    /* 0x20 */ const UnkRotation3 *m_angles;
+    /* 0x20 */ const Angle3 *m_angles;
     /* 0x24 */ int m_hangFlags; /* HangFlag */
 };
 CHECK_SIZEOF(TouchHangCommand, 0x28);
@@ -430,7 +430,7 @@ CHECK_SIZEOF(CancelBehaviorCommand, 0x14);
 class StartExternalControlCommand : public PlayerCommand {
   public:
     StartExternalControlCommand(boost::weak_ptr<CharInfo> target, const Vector3 *position,
-                                const UnkRotation3 *angles, int arg3, int priority)
+                                const Angle3 *angles, int arg3, int priority)
         : PlayerCommand(0x12B, priority), m_target(target), m_position(position), m_angles(angles),
           field_0x24(arg3) {}
     StartExternalControlCommand(int arg0, int priority)
@@ -439,7 +439,7 @@ class StartExternalControlCommand : public PlayerCommand {
 
     /* 0x14 */ boost::weak_ptr<CharInfo> m_target;
     /* 0x1C */ const Vector3 *m_position;
-    /* 0x20 */ const UnkRotation3 *m_angles;
+    /* 0x20 */ const Angle3 *m_angles;
     /* 0x24 */ int field_0x24;
 };
 CHECK_SIZEOF(StartExternalControlCommand, 0x28);
@@ -957,11 +957,11 @@ CHECK_SIZEOF(ReleaseCommand, 0x1C);
  * that it has just filled in. */
 class GenerateCommand : public CharCommand {
   public:
-    GenerateCommand(const Vector3 &arg0, UnkRotation3 &arg1);
+    GenerateCommand(const Vector3 &arg0, Angle3 &arg1);
     virtual const char *fn_801D9CA8() const; /* 0x801DA9D8 */
 
     /* 0x14 */ Vector3 field_0x14;
-    /* 0x20 */ UnkRotation3 field_0x20;
+    /* 0x20 */ Angle3 field_0x20;
 };
 CHECK_SIZEOF(GenerateCommand, 0x2C);
 

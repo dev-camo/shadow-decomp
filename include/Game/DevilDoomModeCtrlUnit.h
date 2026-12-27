@@ -370,7 +370,7 @@ class DevilDoomModeCtrlUnit_BELOW_HALF : public DevilDoomCtrlUnit {
         m_devilDoomParam->m_neckTrackEnabled = 0;
         if (passCharPose) {
             Vector3 position(m_devilDoomParam->m_charInfo->m_position);
-            UnkRotation3 rotation(m_devilDoomParam->m_charInfo->m_rotation);
+            Angle3 rotation(m_devilDoomParam->m_charInfo->m_rotation);
             rotation.y += g_pi;
             m_devilDoomParam->AddCtrlUnit(new BossCtrlUnit_PlayCameraMotion(
                 m_devilDoomParam, 16, &position, &rotation, 0.0f, 0.0f));
@@ -419,7 +419,7 @@ class DevilDoomModeCtrlUnit_DEATH : public DevilDoomCtrlUnit {
         m_devilDoomParam->m_turnStopped = 1;
         if (passCharPose) {
             Vector3 position(m_devilDoomParam->m_charInfo->m_position);
-            UnkRotation3 rotation(m_devilDoomParam->m_charInfo->m_rotation);
+            Angle3 rotation(m_devilDoomParam->m_charInfo->m_rotation);
             rotation.y += g_pi;
             m_devilDoomParam->AddCtrlUnit(new BossCtrlUnit_PlayCameraMotion(
                 m_devilDoomParam, 15, &position, &rotation, 0.0f, 0.0f));

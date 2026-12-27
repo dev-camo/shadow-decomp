@@ -54,7 +54,7 @@ class AirSaucer : public TVehicleBase {
 
     /* Place the model, reset its tilt and initialize the tilt target five units
      * above the saucer. */
-    virtual void SetPosition(const Vector3 *position, const UnkRotation3 *rotation);
+    virtual void SetPosition(const Vector3 *position, const Angle3 *rotation);
     /* Starts at 10 health, builds the model, attack and idle probes, then installs
      * OnMoveWithSurface as the CharaColliMove callback. */
     virtual void fn_801B634C();
@@ -152,7 +152,7 @@ class AirSaucer : public TVehicleBase {
     /* 0x108 */ float m_grindHopTimer;
     /* Cleared at the end of each update; AccelerateInputCommand adds its vector. */
     /* 0x10C */ Vector3 m_input;
-    /* 0x118 */ UnkRotation3 m_baseRotation;
+    /* 0x118 */ Angle3 m_baseRotation;
     /* 0x124 */ Quat m_bodyTilt;
     /* 0x134 */ Quat m_groundTilt;
     /* 0x144 */ UnkBitFlags_80014E04 m_moveFlags;

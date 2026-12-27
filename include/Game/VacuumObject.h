@@ -40,7 +40,7 @@ class VacuumObject {
      * records the initial distance (name inferred). */
     virtual void SetPosition(const Vector3 *position);
     /* Copies rotation into m_impl->m_rotation (name inferred). */
-    virtual void SetRotation(const UnkRotation3 *rotation);
+    virtual void SetRotation(const Angle3 *rotation);
     /* Advances the object by dt (name inferred): copies GetTargetMatrix() (possibly left
      * unwritten; see GetTargetMatrix) into m_impl->m_matrix, updates m_impl by dt and, when the
      * effect has not expired, updates its base position to GetPosition(). */
@@ -70,7 +70,7 @@ class VacuumObject {
     /* Returns the object's world position (m_matrix * m_offset; name inferred). */
     Vector3 GetPosition();
     /* Returns the rotation stored by SetRotation (name inferred). */
-    UnkRotation3 GetRotation();
+    Angle3 GetRotation();
     /* Returns 1 minus the current offset length divided by the initial distance recorded by
      * SetPosition (name inferred). Balloon::VacuumBalloon clamps it to [0, 1] to shrink its
      * model. */

@@ -202,7 +202,7 @@ class Helicopter : public Gadget {
     /* 0xB8 */ float m_turnSpeed; /* radians a second */
     /* 0xBC */ boost::weak_ptr<CharInfo> m_rider;
     /* 0xC4 */ Vector3 m_hangPosition;
-    /* 0xD0 */ UnkRotation3 m_hangAngles;
+    /* 0xD0 */ Angle3 m_hangAngles;
     /* 0xDC */ Vector3 m_hangOffset; /* the hang position in the model's space */
 };
 CHECK_SIZEOF(Helicopter, 0xE8);

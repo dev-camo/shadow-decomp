@@ -11,7 +11,7 @@
  * calls SetRadius(radius) on the result without testing it for null. The task keeps radius squared
  * and, only when that is > 0 (a NaN skips it), also finishes when no camera is closer to the unit
  * than radius (fn_80169BE4; behaviour inferred). The BombServer gadget is the only caller. */
-extern "C" void fn_801072C4(const Vector3 *position, const UnkRotation3 *rotation,
+extern "C" void fn_801072C4(const Vector3 *position, const Angle3 *rotation,
                             const boost::weak_ptr<CharInfo> &owner, float radius);
 
 #endif

@@ -68,7 +68,7 @@ class ElecSearchLight : public Gadget {
     /* Takes m_target out of control and places it at position, facing the beam (state 2). */
     void Catch(const Vector3 *position);
     /* Stores the angles of the beam's direction (the model rotation turned half a turn about y). */
-    void GetBeamAngles(UnkRotation3 *angles);
+    void GetBeamAngles(Angle3 *angles);
     /* Pulls m_target 20 units towards the light; within 50 units it lets the target go with a
      * jump and enters state 3. */
     void PullTarget();

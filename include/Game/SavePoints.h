@@ -13,7 +13,7 @@ class SavePoints {
   public:
     struct Point {
         /* 0x00 */ Vector3 position;
-        /* 0x0C */ UnkRotation3 rotation;
+        /* 0x0C */ Angle3 rotation;
         /* 0x18 */ bool saved; /* SavePointSelect reads it for player 0 */
     };
 
@@ -33,14 +33,14 @@ class SavePoints {
     /* player has to be 0 or 1 and index below 32; neither is checked. */
     const Vector3 &GetPosition(int index, int player) const;
     /* Where a player starts: at the save point with the highest number that was saved. */
-    const UnkRotation3 &GetCurrentRotation(int player) const;
+    const Angle3 &GetCurrentRotation(int player) const;
     const Vector3 &GetCurrentPosition(int player) const;
     int CountSaved() const;
     /* Saves the clock and the place for both players, the second 0.1 units farther along x. Returns
      * false for an index of 32 or more. A negative index is not checked.
      * Matching workaround: the reference to rotation is not const. With a const one the compiler
      * loads the three angles in front of the loop. Revisit if a const form keeps them inside. */
-    bool Save(const Vector3 &position, UnkRotation3 &rotation, int index);
+    bool Save(const Vector3 &position, Angle3 &rotation, int index);
     /* Goes back to the start positions of the stage, which has to be in the stage table. */
     void Reset();
 

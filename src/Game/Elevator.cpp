@@ -198,7 +198,7 @@ void Elevator::ResetFromOwner(SetAdapter *owner) {
     DrawDebugLine(Line(m_charInfo->m_position, end), g_defaultDebugColor);
 
     Vector3 center(m_charInfo->m_position);
-    UnkRotation3 rotation = m_charInfo->m_rotation;
+    Angle3 rotation = m_charInfo->m_rotation;
     rotation.x += DegreesToRadians(90.0f);
     DrawDebugCylinder(center, rotation, ROTATE_ORDER_XYZ, 10.0f, m_params.range);
 

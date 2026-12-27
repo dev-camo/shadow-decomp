@@ -44,12 +44,12 @@ class Item {
     void StartBlink();
     /* Places the model at once: its frames follow without waiting for the next Update (name
      * inferred). */
-    void SetTransform(const Vector3 *position, const UnkRotation3 *rotation);
+    void SetTransform(const Vector3 *position, const Angle3 *rotation);
     /* Returns the transform that puts the grip of the item's model (its first frame, node 0x2328)
      * at inPosition and inRotation. The model has to stand at the origin when this is called.
      * Without a model the transform is copied (name inferred; USA 0x8005F0F4). */
-    void GetTransformFromGrip(Vector3 *outPosition, UnkRotation3 *outRotation,
-                              const Vector3 *inPosition, const UnkRotation3 *inRotation);
+    void GetTransformFromGrip(Vector3 *outPosition, Angle3 *outRotation, const Vector3 *inPosition,
+                              const Angle3 *inRotation);
 
     /* The weapon model object as at 0x1C of Weapon::WeaponBase (type inferred from those functions;
      * it is null when not created). */

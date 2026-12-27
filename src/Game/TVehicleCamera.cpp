@@ -19,7 +19,7 @@ using SonicteamUSA::System::Camera::CameraModeUser;
 
 namespace Vehicle {
 
-TVehicleCamera::TVehicleCamera(const Vector3 *position, const UnkRotation3 *rotation,
+TVehicleCamera::TVehicleCamera(const Vector3 *position, const Angle3 *rotation,
                                const Vector3 *offset) {
     m_camera = fn_80009704(0, 0);
     m_camera->field_0xAC = CameraSwitchCallback(boost::bind(&TVehicleCamera::OnEnter, this, _1));

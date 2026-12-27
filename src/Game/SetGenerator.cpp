@@ -144,7 +144,7 @@ void ManagerImpl::Update(float dt) {
     case STATE_SEND_GENERATE:
         if (m_targetOwner != 0) {
             Vector3 pos;
-            UnkRotation3 rot;
+            Angle3 rot;
             m_targetOwner->GetPosition(&pos);
             m_targetOwner->GetRotation(&rot);
             m_targetOwner->SendCommand(new GenerateCommand(pos, rot));

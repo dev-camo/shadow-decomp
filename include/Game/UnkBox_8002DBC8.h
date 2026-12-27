@@ -12,12 +12,12 @@
  * and SonicteamUSA::System::DebugDispBox keeps one. order belongs to the rotation: RangeBox passes
  * both to RotateMatrix. */
 struct UnkBox_8002DBC8 {
-    UnkBox_8002DBC8(const Vector3 &center, const Vector3 &halfSize, const UnkRotation3 &rotation,
+    UnkBox_8002DBC8(const Vector3 &center, const Vector3 &halfSize, const Angle3 &rotation,
                     RotateOrder order);
 
     /* 0x00 */ RwV3d m_center;
     /* 0x0C */ RwV3d m_halfSize;
-    /* 0x18 */ UnkRotation3 m_rotation;
+    /* 0x18 */ Angle3 m_rotation;
     /* 0x24 */ RotateOrder m_order; /* name inferred */
 };
 CHECK_SIZEOF(UnkBox_8002DBC8, 0x28);

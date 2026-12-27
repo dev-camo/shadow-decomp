@@ -54,7 +54,7 @@ class PathImpl {
     void AlignToPlayer();
     bool Move(float distance);
     void GetTransform(Vector3 *position, Vector3 *forward, Vector3 *up);
-    void SetTransform(const Vector3 &pos, const UnkRotation3 &rot);
+    void SetTransform(const Vector3 &pos, const Angle3 &rot);
     SonicteamUSA::System::JointPathData *
     SelectJointByInput(SonicteamUSA::System::UnkJointPathList_80019910 *joints);
     SonicteamUSA::System::JointPathData *
@@ -183,7 +183,7 @@ bool PathImpl::Move(float distance) {
     UnkPathManager_8001B494 *pathManager = UnkPathManager_8001B494::Instance();
     bool moved = false;
     Vector3 pos;
-    UnkRotation3 rot;
+    Angle3 rot;
     if (m_path.IsValid()) {
         moved = !pathManager->AdvanceAlongPath(&m_path, distance, m_direction, &pos, &rot,
                                                m_blendRotation);
@@ -206,7 +206,7 @@ void PathImpl::GetTransform(Vector3 *position, Vector3 *forward, Vector3 *up) {
     }
 }
 
-void PathImpl::SetTransform(const Vector3 &pos, const UnkRotation3 &rot) {
+void PathImpl::SetTransform(const Vector3 &pos, const Angle3 &rot) {
     m_position = pos;
     m_up = Vector3(0.0f, 1.0f, 0.0f);
     m_up = RotateY(m_up, rot.y);
@@ -229,7 +229,7 @@ PathImpl::SelectJointByInput(SonicteamUSA::System::UnkJointPathList_80019910 *jo
     if (IsNearZero(inputDir)) {
         inputDir = Vector3(0.0f, 0.0f, 1.0f);
     } else {
-        UnkRotation2 angles = ZAxisToAngles(m_forward);
+        Angle2 angles = ZAxisToAngles(m_forward);
         inputDir = RotateX(inputDir, -angles.x);
         inputDir = RotateY(inputDir, -angles.y);
         inputDir.Normalize();

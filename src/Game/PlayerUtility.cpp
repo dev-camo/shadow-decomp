@@ -20,11 +20,11 @@
 #include "boost/weak_ptr.hpp"
 #include "layout_check.h"
 
-SetAngleCommand::SetAngleCommand(const UnkRotation3 &angles, RotateOrder order, int priority)
+SetAngleCommand::SetAngleCommand(const Angle3 &angles, RotateOrder order, int priority)
     : CharCommand(3, priority), m_angles(angles), m_order(order) {}
 
 void WarpCharacter(const boost::weak_ptr<CharInfo> &target, const Vector3 &position,
-                   const UnkRotation3 &rotation) {
+                   const Angle3 &rotation) {
     boost::shared_ptr<Player::PlayerBase> player =
         boost::dynamic_pointer_cast<Player::PlayerBase>(target.lock());
     if (player.get() != 0) {
@@ -38,7 +38,7 @@ void WarpCharacter(const boost::weak_ptr<CharInfo> &target, const Vector3 &posit
     }
 }
 
-void WarpPlayer(int playerId, const Vector3 &position, const UnkRotation3 &rotation) {
+void WarpPlayer(int playerId, const Vector3 &position, const Angle3 &rotation) {
     boost::weak_ptr<CharInfo> charInfo = PlayerManager::Instance()->GetPlayer(playerId);
     WarpCharacter(charInfo, position, rotation);
 }

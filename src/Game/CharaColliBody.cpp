@@ -12,7 +12,7 @@ using namespace SonicteamUSA::System::CharaColli;
 using namespace SonicteamUSA::System::Range;
 
 CharaColliBody::CharaColliBody(const UnkRangeDesc_80037668 *desc, const Vector3 &position,
-                               const UnkRotation3 &rotation, RotateOrder order, u16 group, u16 id,
+                               const Angle3 &rotation, RotateOrder order, u16 group, u16 id,
                                boost::weak_ptr<CharInfo> owner)
     : CharaColliBaseCharInfo(group, id, owner), m_position(position), m_rotation(rotation),
       m_rotateOrder(order) {
@@ -262,7 +262,7 @@ void CharaColliBody::UnkSlot20(int arg0, int arg1) {
     m_range->flags = arg0;
 }
 
-void CharaColliBody::SetRotation(const UnkRotation3 &rotation) {
+void CharaColliBody::SetRotation(const Angle3 &rotation) {
     m_rotation = rotation;
     field_0x28 = 1;
 }
@@ -298,7 +298,7 @@ RotateOrder CharaColliBody::GetRotateOrder() {
     return m_rotateOrder;
 }
 
-const UnkRotation3 *CharaColliBody::UnkSlot4() {
+const Angle3 *CharaColliBody::UnkSlot4() {
     return &m_rotation;
 }
 

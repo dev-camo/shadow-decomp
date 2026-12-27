@@ -21,7 +21,7 @@ struct AttackObjectParams {
      * by value (the caller copies both). */
     AttackObjectParams(float time, void *collision, RotateOrder order, int group, float damage,
                        AttackLevel strength, int kindFlags, AttackLevel defense, Vector3 position,
-                       UnkRotation3 rotation) {
+                       Angle3 rotation) {
         field_0x0 = time;
         field_0x4 = collision;
         rotateOrder = order;
@@ -48,8 +48,8 @@ struct AttackObjectParams {
     /* 0x14 */ AttackLevel strength;
     /* 0x18 */ int kindFlags;
     /* 0x1C */ AttackLevel defense;
-    /* 0x20 */ Vector3 field_0x20;      /* the initial position */
-    /* 0x2C */ UnkRotation3 field_0x2C; /* the initial rotation */
+    /* 0x20 */ Vector3 field_0x20; /* the initial position */
+    /* 0x2C */ Angle3 field_0x2C;  /* the initial rotation */
 };
 CHECK_OFFSETOF(AttackObjectParams, damage, 0x10);
 CHECK_OFFSETOF(AttackObjectParams, defense, 0x1C);
@@ -118,8 +118,8 @@ class AttackObject {
     /* 0x04 */ Vector3 m_position; /* name inferred: passed to the probe's SetPosition */
     /* The position before the last move (inferred: FlyingObject copies m_position here first). */
     /* 0x10 */ Vector3 field_0x10;
-    /* 0x1C */ UnkRotation3 m_rotation; /* name inferred: passed to the probe's SetRotation */
-    /* 0x28 */ UnkRotation3 field_0x28;
+    /* 0x1C */ Angle3 m_rotation; /* name inferred: passed to the probe's SetRotation */
+    /* 0x28 */ Angle3 field_0x28;
     /* 0x34 */ AttackObjectParams m_params;
     /* 0x6C */ float field_0x6C; /* the timer of fn_80198D84 */
     /* 0x70 */ bool field_0x70;  /* bool inferred: only 0 and 1 are stored */
@@ -168,7 +168,7 @@ CHECK_SIZEOF(FlyingObjectParams, 0x18);
 class FlyingObject : public AttackObject {
   public:
     /* BkWingLargeAirCutter's constructor calls the copy of this one (0x80190E50, USA (GUPE8P)). In
-     * the PS2 release (SLUS-21261) it contains this code and calls UnkRotation3's constructor for
+     * the PS2 release (SLUS-21261) it contains this code and calls Angle3's constructor for
      * field_0x80 (0x420FCC). */
     FlyingObject(const FlyingObjectParams &params, const AttackObjectParams &attack)
         : AttackObject(attack), field_0x8C(params) {}
@@ -185,7 +185,7 @@ class FlyingObject : public AttackObject {
         return field_0x8C.field_0x0;
     }
 
-    /* 0x80 */ UnkRotation3 field_0x80; /* not read in the known code */
+    /* 0x80 */ Angle3 field_0x80; /* not read in the known code */
     /* 0x8C */ FlyingObjectParams field_0x8C;
 
   private:

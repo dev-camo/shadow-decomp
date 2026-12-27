@@ -5,7 +5,7 @@
 #include "Game/fn_8040_vector_types.h"
 #include <cmath>
 
-void GetRotZXY(UnkRotation3 *angles, const Matrix34 *matrix) {
+void GetRotZXY(Angle3 *angles, const Matrix34 *matrix) {
     float sine;
     float cosine;
     float initialAngle = std::atan2(matrix->values[0][2], matrix->values[2][2]);
@@ -29,7 +29,7 @@ void GetRotZXY(UnkRotation3 *angles, const Matrix34 *matrix) {
                            matrix->values[0][0] * cosine - matrix->values[2][0] * sine);
 }
 
-void GetRotYXZ(UnkRotation3 *angles, const Matrix34 *matrix) {
+void GetRotYXZ(Angle3 *angles, const Matrix34 *matrix) {
     float sine;
     float cosine;
     float initialAngle = std::atan2(-matrix->values[0][1], matrix->values[1][1]);
@@ -53,7 +53,7 @@ void GetRotYXZ(UnkRotation3 *angles, const Matrix34 *matrix) {
                            matrix->values[0][0] * cosine + matrix->values[1][0] * sine);
 }
 
-void GetRotXYZ(UnkRotation3 *angles, const Matrix34 *matrix) {
+void GetRotXYZ(Angle3 *angles, const Matrix34 *matrix) {
     float sine;
     float cosine;
     float initialAngle = std::atan2(matrix->values[1][0], matrix->values[0][0]);

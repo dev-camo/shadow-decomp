@@ -159,7 +159,7 @@ class Unk801A35AC {
                      _stMtnPlayWork *control);
     void fn_801A35AC(const MaterialParam &parameters, int index);
     MaterialParam *fn_801A3634(int index);
-    void fn_801A367C(const Vector3 &position, const UnkRotation3 &rotation);
+    void fn_801A367C(const Vector3 &position, const Angle3 &rotation);
     RwFrame *fn_801A3704(int id);
     RwFrame *fn_801A3750();
     RpClump *fn_801A378C();

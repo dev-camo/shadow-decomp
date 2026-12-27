@@ -57,8 +57,8 @@ void ResetPlayer(const boost::weak_ptr<CharInfo> &target);
  * its camera and ends what it was made to do (Player::CancelActingCommand). Does nothing when
  * target is no player or no longer exists. The player must have its executer (unchecked). */
 void WarpCharacter(const boost::weak_ptr<CharInfo> &target, const Vector3 &position,
-                   const UnkRotation3 &rotation);
+                   const Angle3 &rotation);
 /* The same for the player with this id. */
-void WarpPlayer(int playerId, const Vector3 &position, const UnkRotation3 &rotation);
+void WarpPlayer(int playerId, const Vector3 &position, const Angle3 &rotation);
 
 #endif

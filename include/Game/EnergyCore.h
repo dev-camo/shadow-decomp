@@ -16,18 +16,18 @@ class EnergyCore;
  * m_rangeSquared; behaviour inferred). Member and method names are inferred. */
 class EnergyCoreTask : public Task {
   public:
-    EnergyCoreTask(int type, Task *parent, Vector3 *position, UnkRotation3 *rotation, float range);
+    EnergyCoreTask(int type, Task *parent, Vector3 *position, Angle3 *rotation, float range);
     virtual ~EnergyCoreTask();
     virtual void Update(float dt);
 
     /* Creates the task under the Gadget root (name inferred). */
-    static void Create(int type, Vector3 *position, UnkRotation3 *rotation, float range);
+    static void Create(int type, Vector3 *position, Angle3 *rotation, float range);
 
     static const char *s_name;
 
     /* 0x28 */ boost::scoped_ptr<EnergyCore> m_core;
     /* 0x2C */ Vector3 m_position;
-    /* 0x38 */ UnkRotation3 m_rotation;
+    /* 0x38 */ Angle3 m_rotation;
     /* 0x44 */ float m_rangeSquared; /* the square of the constructor's range */
 };
 CHECK_SIZEOF(EnergyCoreTask, 0x48);
@@ -62,7 +62,7 @@ class SetEnergyCoreTask : public Gadget {
 
     /* 0x30 */ boost::scoped_ptr<EnergyCore> m_core;
     /* 0x34 */ Vector3 m_position;
-    /* 0x40 */ UnkRotation3 m_rotation;
+    /* 0x40 */ Angle3 m_rotation;
     /* 0x4C */ s32 m_type; /* the parameter "type": selects the core's effect and item */
 };
 CHECK_SIZEOF(SetEnergyCoreTask, 0x50);

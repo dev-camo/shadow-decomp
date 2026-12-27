@@ -88,7 +88,7 @@ class SetAdapter {
 
     /* Copy the record's position and its angles, converted from degrees to radians. */
     void GetPosition(Vector3 *position);
-    void GetRotation(UnkRotation3 *rotation);
+    void GetRotation(Angle3 *rotation);
     /* Copy the record's com id, as a byte or widened to a word. */
     void GetComId(u8 *value);
     void GetComId(s32 *value);
@@ -222,7 +222,7 @@ struct SetAdapterRecord {
 
     /* 0x00 */ Vector3 position;
     /* In degrees; GetRotation converts them to radians. */
-    /* 0x0C */ UnkRotation3 rotation;
+    /* 0x0C */ Angle3 rotation;
     /* Bits of SetAdapter::Flag. */
     /* 0x18 */ u32 flags;
     /* The flags at the start of the stage, as the set files give them: a restart and a continue

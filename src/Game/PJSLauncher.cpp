@@ -93,7 +93,7 @@ boost::weak_ptr<EffectElement> Launcher::LaunchAtMatrix(const Matrix34 *matrix, 
 }
 
 boost::weak_ptr<EffectElement> Launcher::LaunchAtRotation(const Vector3 *position,
-                                                          const UnkRotation3 *rotation, int id,
+                                                          const Angle3 *rotation, int id,
                                                           const float *timeScale) {
     boost::weak_ptr<EffectElement> result;
 
@@ -124,7 +124,7 @@ boost::weak_ptr<EffectElement> Launcher::LaunchAtDirection(const Vector3 *positi
     boost::shared_ptr<EffectElement> effect(result.lock());
 
     if (effect.get() != 0) {
-        UnkRotation2 angles = ZAxisToAngles(-*direction);
+        Angle2 angles = ZAxisToAngles(-*direction);
 
         effect->SetBasePosition(*position);
         effect->SetBaseRotation(Vector3(angles.x, angles.y, 0.0f));

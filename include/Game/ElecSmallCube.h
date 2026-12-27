@@ -37,8 +37,8 @@ class ElecSmallCube : public Gadget {
     /* STATE_IDLE standing and rotating, STATE_BREAKING destroyed on the next update (inferred). */
     /* 0x3C */ State m_state;
     /* 0x40 */ float m_timer;
-    /* 0x44 */ UnkRotation3 m_rotationFrom;
-    /* 0x50 */ UnkRotation3 m_rotationTo;
+    /* 0x44 */ Angle3 m_rotationFrom;
+    /* 0x50 */ Angle3 m_rotationTo;
     /* Unclassified storage in the original 0x60-byte allocation; no accesses are identified. */
     /* 0x5C */ unsigned char field_0x5C[4];
 

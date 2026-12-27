@@ -18,7 +18,7 @@ class AirSaucerPathFollower::Impl {
     bool Advance(float distance);
     void GetPose(Vector3 *position, Vector3 *forward, Vector3 *up);
     /* Recomputes m_forward and m_up from the path's rotation angles (order Y, X, Z). */
-    void UpdateBasis(const UnkRotation3 &rot);
+    void UpdateBasis(const Angle3 &rot);
 
     /* 0x00 */ Vector3 m_position;
     /* 0x0C */ Vector3 m_forward;
@@ -49,7 +49,7 @@ bool AirSaucerPathFollower::Impl::Advance(float distance) {
     bool onPath = false;
     if (m_path.IsValid()) {
         UnkPathManager_8001B494 *pathManager = UnkPathManager_8001B494::Instance();
-        UnkRotation3 rot;
+        Angle3 rot;
         onPath =
             !pathManager->AdvanceAlongPath(&m_path, distance, m_reversed, &m_position, &rot, 1);
         UpdateBasis(rot);
@@ -71,7 +71,7 @@ void AirSaucerPathFollower::Impl::GetPose(Vector3 *position, Vector3 *forward, V
     }
 }
 
-void AirSaucerPathFollower::Impl::UpdateBasis(const UnkRotation3 &rot) {
+void AirSaucerPathFollower::Impl::UpdateBasis(const Angle3 &rot) {
     m_up = Vector3(0.0f, 1.0f, 0.0f);
     m_up = RotateY(m_up, rot.y);
     m_up = RotateX(m_up, rot.x);

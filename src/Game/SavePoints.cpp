@@ -24,7 +24,7 @@ void SavePoints::Reset() {
     }
 }
 
-bool SavePoints::Save(const Vector3 &position, UnkRotation3 &rotation, int index) {
+bool SavePoints::Save(const Vector3 &position, Angle3 &rotation, int index) {
     if (index >= 32) {
         return false;
     }
@@ -60,7 +60,7 @@ const Vector3 &SavePoints::GetCurrentPosition(int player) const {
     return m_table.points[player][m_currentIndex].position;
 }
 
-const UnkRotation3 &SavePoints::GetCurrentRotation(int player) const {
+const Angle3 &SavePoints::GetCurrentRotation(int player) const {
     return m_table.points[player][m_currentIndex].rotation;
 }
 

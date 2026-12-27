@@ -116,7 +116,7 @@ static void AimNinjaArm(_stMtnCallbackParam *data) {
     Matrix34 node;
     MotionMatrixToMatrix34(&node, data->matrix);
     Vector3 position(GetTranslation(&node));
-    UnkRotation2 angles;
+    Angle2 angles;
     Matrix34 body;
     body = fn_8018F870(fn_8017C684(ninja), ROTATE_ORDER_XYZ);
     if (ninja->IsAttackingTarget()) {
@@ -560,7 +560,7 @@ void BkNinja::fn_8019B43C(float deltaTime) {
     if (!m_vehicle.expired()) {
         if (boost::shared_ptr<Vehicle::TVehicleBase> vehicle = m_vehicle.lock()) {
             Vector3 position;
-            UnkRotation3 rotation;
+            Angle3 rotation;
             vehicle->fn_801B65DC(&position, &rotation);
             fn_8017C690(this)->y = position.y;
             vehicle->SetPosition(fn_8017C690(this), fn_8017C684(this));

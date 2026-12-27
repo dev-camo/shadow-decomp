@@ -202,7 +202,7 @@ class CharInfo {
     };
 
     /* 0x00 */ Vector3 m_position;
-    /* 0x0C */ UnkRotation3 m_rotation; /* radians */
+    /* 0x0C */ Angle3 m_rotation; /* radians */
     /* In units per second. ElecFootingRotate, EggCannonBullet, Meteor, Meteors, Monster and
      * RollCircle store the movement of their last update here instead. */
     /* 0x18 */ Vector3 m_velocity;

@@ -269,7 +269,7 @@ void HintRing::SetHintRing::OnDraw(RednerDrawArgs &args) {
 
         if (RwCameraFrustumTestSphere(RwEngineInstance->curCamera, &sphere)) {
             RwFrame *frame = static_cast<RwFrame *>(m_clump->object.parent);
-            UnkRotation3 angles = UnkManager_80009548::Instance()->GetAngles(0);
+            Angle3 angles = UnkManager_80009548::Instance()->GetAngles(0);
 
             RotateZ(frame, rwCOMBINEREPLACE, angles.z);
             RotateX(frame, rwCOMBINEPOSTCONCAT, angles.x);

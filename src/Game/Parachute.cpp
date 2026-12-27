@@ -56,9 +56,9 @@ static bool fn_802937E4(const UnkProbeFilterRecord *record) {
  * storing the previous one (USA (GUPE8P) 0x802934F8-0x8029350C), as this compiler does when the
  * stores may change the source; with a const pointer the y and z loads move ahead of the x and y
  * stores (4 words differ, measured). Rocket::SetTransform has the same form. Revisit with the
- * shared Vector3/UnkRotation3 parameter conventions. */
+ * shared Vector3/Angle3 parameter conventions. */
 Parachute::Parachute(Task *parent, const boost::weak_ptr<CharInfo> &rider, const Vector3 *position,
-                     UnkRotation3 *angles)
+                     Angle3 *angles)
     : Task(parent), m_rider(rider), m_state(STATE_OPENING) {
     m_charInfo =
         CreateGadgetCharInfo(CharInfo::ID_PARACHUTE, CharInfo::CATEGORY_GADGET, "Parachute");
@@ -216,7 +216,7 @@ void Parachute::OnCommand(CharCommand &command) {
 } // namespace Parachute
 
 void CreateParachute(const boost::weak_ptr<CharInfo> &rider, const Vector3 *position,
-                     UnkRotation3 *angles) {
+                     Angle3 *angles) {
     /* The parent has a variable of its own: the original keeps the pointer in a scratch register
      * across the load of the allocation size (USA (GUPE8P) 0x80292A8C-0x80292A94); written as the
      * constructor's argument, the function is one instruction shorter (measured). */

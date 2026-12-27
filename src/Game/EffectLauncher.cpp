@@ -114,8 +114,8 @@ boost::weak_ptr<Effect::System::EffectElement> LaunchEffectAtMatrix(EffectLaunch
 }
 
 boost::weak_ptr<Effect::System::EffectElement>
-LaunchEffectAtRotation(EffectLauncherIndex index, const Vector3 *position,
-                       const UnkRotation3 *rotation, int id, const float *timeScale) {
+LaunchEffectAtRotation(EffectLauncherIndex index, const Vector3 *position, const Angle3 *rotation,
+                       int id, const float *timeScale) {
     return s_launchers[index]->LaunchAtRotation(position, rotation, id, timeScale);
 }
 

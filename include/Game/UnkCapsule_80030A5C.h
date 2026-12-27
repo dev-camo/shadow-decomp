@@ -14,7 +14,7 @@
  * CharaColliManager::CreateCapsule makes a range of it. order belongs to the rotation: RangeCapsule
  * passes both to RotateMatrix. The float names are inferred. */
 struct UnkCapsule_80030A5C {
-    UnkCapsule_80030A5C(const Vector3 &center, const UnkRotation3 &rotation, RotateOrder order,
+    UnkCapsule_80030A5C(const Vector3 &center, const Angle3 &rotation, RotateOrder order,
                         float halfLength, float radius);
 
     /* Read the half length and the radius (names inferred). Matching workaround: no out-of-line
@@ -33,7 +33,7 @@ struct UnkCapsule_80030A5C {
     /* 0x00 */ RwV3d m_center;
     /* 0x0C */ float m_halfLength;
     /* 0x10 */ float m_radius;
-    /* 0x14 */ UnkRotation3 m_rotation;
+    /* 0x14 */ Angle3 m_rotation;
     /* 0x20 */ RotateOrder m_order; /* name inferred */
 };
 CHECK_SIZEOF(UnkCapsule_80030A5C, 0x24);

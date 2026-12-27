@@ -46,14 +46,14 @@ class RangeBase {
     /* The range's rotation as three angles, returned by value: RangeBox's takes them from its
      * world matrix (0x80029378) and RangeTriangle's returns the zero rotation at 0x805E07B8
      * (0x80035D84). */
-    virtual UnkRotation3 UnkSlot0() = 0;
+    virtual Angle3 UnkSlot0() = 0;
     /* Returns a vector by value: CharaColliBody's UnkSlot31 adds its length to the float at 0x10,
      * and the base implementation of slot 21 compares its components with 0.0f. */
     virtual Vector3 UnkSlot1() = 0;
     /* The range's rotation angles: RangeBox returns its box's rotation (0x80029520) and passes it
      * to RotateMatrix as a rotation (0x8002B710), and RangeTriangle returns the zero rotation at
      * 0x805E07B8 (0x80035DCC). The base implementation of slot 21 tests each angle. */
-    virtual const UnkRotation3 *UnkSlot2() = 0;
+    virtual const Angle3 *UnkSlot2() = 0;
     /* The order of slot 2's angles (name inferred): RangeBox returns its box's. ROTATE_ORDER_XYZ in
      * this class (0x80028C94). */
     virtual RotateOrder GetRotateOrder();
@@ -65,7 +65,7 @@ class RangeBase {
     virtual void UnkSlot5(const Vector3 *center) = 0;
     /* Sets the rotation angles: RangeBox copies them into its box (0x8002961C); RangeTriangle's
      * is empty (0x80035DE0). */
-    virtual void UnkSlot6(const UnkRotation3 *rotation) = 0;
+    virtual void UnkSlot6(const Angle3 *rotation) = 0;
     /* CharaColliBody's UnkSlot15 passes its vector on. RangeBox multiplies its centre and half
      * sizes by it component by component (0x8002B40C). */
     virtual void UnkSlot7(const Vector3 *vector) = 0;
@@ -101,8 +101,7 @@ class RangeBase {
                            UnkProbeHitPart_8001E9E8 *otherInfo) = 0;
     /* CharaColliBody passes its position, its rotation and its rotate order; RangeSphere's
      * constructor passes its position, g_zeroRotation and ROTATE_ORDER_XYZ. */
-    virtual void UnkSlot18(const Vector3 *position, const UnkRotation3 *rotation,
-                           RotateOrder order) = 0;
+    virtual void UnkSlot18(const Vector3 *position, const Angle3 *rotation, RotateOrder order) = 0;
     /* RangeBox rebuilds its world matrix from matrix and its box (0x8002B608). */
     virtual void UnkSlot19(const Matrix34 *matrix) = 0;
     virtual void UnkSlot20() = 0;
@@ -186,8 +185,8 @@ CHECK_SIZEOF(RangeBase, 0x2C);
  * line: the copy is kept in RangeBox's object (USA (GUPE8P) 0x80029418) and RangeCapsule
  * (0x8002DCF0) and the range after it (0x80030B44) call it too. matrix must be non-null,
  * unchecked. */
-inline UnkRotation3 MatrixToRotation(const Matrix34 *matrix, RotateOrder order) {
-    UnkRotation3 angles;
+inline Angle3 MatrixToRotation(const Matrix34 *matrix, RotateOrder order) {
+    Angle3 angles;
     switch (order) {
     case ROTATE_ORDER_XYZ:
         GetRotXYZ(&angles, matrix);

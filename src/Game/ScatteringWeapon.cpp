@@ -33,8 +33,8 @@ class Impl : public Task {
     /* Requires a live task manager from TaskManager::Instance() when called through the creation
      * functions below. When Weapon::CreateItem creates no item for weaponKind and ammo, the task
      * finishes at once. */
-    Impl(Task *parent, const Vector3 &position, const UnkRotation3 &rotation,
-         const Vector3 &velocity, Weapon::Kind::Id weaponKind, int ammo);
+    Impl(Task *parent, const Vector3 &position, const Angle3 &rotation, const Vector3 &velocity,
+         Weapon::Kind::Id weaponKind, int ammo);
     virtual ~Impl();
     /* Requires m_item to be set (the first test reads its m_ammo without a null check). The
      * constructor finishes the task when it gets no item, and a finished task is not updated. */
@@ -54,14 +54,14 @@ class Impl : public Task {
     /* 0x40 */ Vector3 m_landDirection;
     /* 0x4C */ Vector3 m_position;
     /* 0x58 */ Vector3 m_velocity;
-    /* 0x64 */ UnkRotation3 m_rotation;
-    /* 0x70 */ UnkRotation3 m_targetRotation;
+    /* 0x64 */ Angle3 m_rotation;
+    /* 0x70 */ Angle3 m_targetRotation;
     /* 0x7C */ float m_time; /* seconds since the throw */
 };
 CHECK_SIZEOF(Impl, 0x80);
 
-Impl::Impl(Task *parent, const Vector3 &position, const UnkRotation3 &rotation,
-           const Vector3 &velocity, Weapon::Kind::Id weaponKind, int ammo)
+Impl::Impl(Task *parent, const Vector3 &position, const Angle3 &rotation, const Vector3 &velocity,
+           Weapon::Kind::Id weaponKind, int ammo)
     : Task(parent) {
     m_name = "ScatteringWeapon";
     /* As in the original, bit 1 is tested and the result discarded. */
@@ -184,15 +184,15 @@ void ClipToSurface(Vector3 *position, Vector3 *velocity, const Vector3 &origin) 
 } // namespace
 
 /* See ScatteringWeapon.h. */
-void SpawnScatteringWeapon(const Vector3 &position, const UnkRotation3 &rotation,
-                           const Vector3 &velocity, Weapon::Kind::Id weaponKind, int ammo) {
+void SpawnScatteringWeapon(const Vector3 &position, const Angle3 &rotation, const Vector3 &velocity,
+                           Weapon::Kind::Id weaponKind, int ammo) {
     Task *parent = TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget);
     new Impl(parent, position, rotation, velocity, weaponKind, ammo);
 }
 
 /* See ScatteringWeapon.h. */
 void SpawnScatteringWeaponClipped(const Vector3 &origin, const Vector3 &position,
-                                  const UnkRotation3 &rotation, const Vector3 &velocity,
+                                  const Angle3 &rotation, const Vector3 &velocity,
                                   Weapon::Kind::Id weaponKind, int ammo) {
     Task *parent = TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget);
     Vector3 start(position);

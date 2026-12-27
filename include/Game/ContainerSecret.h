@@ -89,7 +89,7 @@ class ContainerSecret : public GadgetPickup::PickupBase {
     virtual ~ContainerSecret();
 
     /* As ContainerNormal::SetTransform. */
-    virtual void SetTransform(const Vector3 *position, const UnkRotation3 *rotation);
+    virtual void SetTransform(const Vector3 *position, const Angle3 *rotation);
     /* Clears m_flags and sets bit 1 of m_sweepFlags; builds m_charInfo (a PickupCharInfo with
      * ID_CONTAINER), installs OnCommand as its command unit's handler, creates its target
      * (fn_801E4160 with 0x80 and 30), calls its SetName with "ContainerSecret", sets its category
