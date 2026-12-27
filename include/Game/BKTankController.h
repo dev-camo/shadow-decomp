@@ -50,8 +50,8 @@ class Controller : public Task {
      * - 0x301 (GadgetCommand::MoveStartCommand): clears the wait time and flag 0;
      * - 0x302 (GadgetCommand::MoveEndCommand): takes the command's wait time and sets flag 0
      *   when it is <= 0 (an ordered comparison, so a NaN does not set it);
-     * - 9 (SwitchCommand): when the path control exists, toggles the switch word of the route
-     *   that the command names (0 to 3);
+     * - 9 (SwitchCommand): when the path control exists, toggles switched of the route that the
+     *   command names (0 to 3);
      * - 6 (AccelerateCommand): when the path control exists, makes x of the command's vector its
      *   target speed; then, when z of the vector is <= 0, makes the speed the target speed and the
      *   acceleration 0, and otherwise makes the acceleration (target speed - speed) / z; clears

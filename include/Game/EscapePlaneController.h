@@ -51,11 +51,11 @@ class Controller : public Task {
 
     /* The command handler of m_charInfo, by command id: 0x301 (MoveStartCommand) clears the wait
      * time and flag 0; 0x302 (MoveEndCommand) takes the command's wait time and sets flag 0 when
-     * it is <= 0; 9 (SwitchCommand) toggles the switch word of the route it names (0 to 10) while
-     * the path control exists; 6 (AccelerateCommand) makes x of its vector the path control's
-     * target speed; 2 (SetPositionCommand) passes x (converted to an integer) and y of its
-     * position to the path control's SetRoute. Each case converts the command with dynamic_cast
-     * and does nothing when that fails. */
+     * it is <= 0; 9 (SwitchCommand) toggles switched of the route it names (0 to 10) while the
+     * path control exists; 6 (AccelerateCommand) makes x of its vector the path control's target
+     * speed; 2 (SetPositionCommand) passes x (converted to an integer) and y of its position to
+     * the path control's SetRoute. Each case converts the command with dynamic_cast and does
+     * nothing when that fails. */
     void OnCommand(CharCommand &command);
 
     enum State {

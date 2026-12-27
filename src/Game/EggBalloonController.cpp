@@ -37,12 +37,12 @@ static const char *s_name = "EggBalloon::Controller";
  * path update. */
 static float s_turnStep = DegreesToRadians(180.0f);
 
-/* The routes that the EGG_BALLOON object follows in turn: two path numbers each, the second used
- * while the word at 0x8 is 1. A SwitchCommand toggles that word of the route it names. */
+/* The routes that the EGG_BALLOON object follows in turn: two path numbers each, switchedPath used
+ * while switched is 1. A SwitchCommand toggles switched of the route it names. */
 static const int ROUTE_COUNT = 5;
 static UnkRailRoute_8054B8E0 s_routes[ROUTE_COUNT] = {
-    {100, 100, 0, {1, 0, 0, 0}}, {101, 101, 0, {1, 0, 0, 0}}, {102, 102, 0, {1, 0, 0, 0}},
-    {103, 103, 0, {1, 0, 0, 0}}, {104, 104, 0, {1, 0, 0, 0}},
+    {100, 100, 0, 1, false}, {101, 101, 0, 1, false}, {102, 102, 0, 1, false},
+    {103, 103, 0, 1, false}, {104, 104, 0, 1, false},
 };
 
 /* The 0x6C-byte object that EggBalloonController::Controller owns at 0x38 (placeholder name; the
@@ -52,7 +52,7 @@ static UnkRailRoute_8054B8E0 s_routes[ROUTE_COUNT] = {
  * uses them. */
 class UnkPathCtrl_80274C84 {
   public:
-    /* Clears the switch words of all routes and sets up the path of the first. */
+    /* Clears switched on all routes and sets up the path of the first. */
     UnkPathCtrl_80274C84();
 
     /* Selects the route and calls SetupPath when the route is not before the current one; then
@@ -68,9 +68,9 @@ class UnkPathCtrl_80274C84 {
      * distance; then moves the character info's position and rotation to that distance along the
      * path with AdvanceAlongPath, whose result it returns. */
     bool Update(boost::weak_ptr<CharInfo> charInfo);
-    /* Sets the speed and the target speed to 0.5, then sets up the path of the current route:
-     * the route's second path number when its switch word is 1, otherwise its first. When that
-     * path exists, clears the distance and returns true. */
+    /* Sets the speed and the target speed to 0.5, then sets up the path of the current route
+     * (switchedPath when switched is 1, otherwise defaultPath). When that path exists, clears the
+     * distance and returns true. */
     bool SetupPath();
 
     /* 0x00 */ SonicteamUSA::System::PathCtrl m_path;
@@ -85,7 +85,7 @@ CHECK_SIZEOF(UnkPathCtrl_80274C84, 0x6C);
 UnkPathCtrl_80274C84::UnkPathCtrl_80274C84()
     : m_route(0), m_distance(0.0f), m_speed(0.5f), m_targetSpeed(0.5f), field_0x68(0.0f) {
     for (int i = 0; i < ROUTE_COUNT; i++) {
-        s_routes[i].field_0x8 = 0;
+        s_routes[i].switched = 0;
     }
     SetupPath();
 }
@@ -95,7 +95,7 @@ bool UnkPathCtrl_80274C84::SetupPath() {
     m_speed = 0.5f;
 
     const UnkRailRoute_8054B8E0 &route = s_routes[m_route];
-    s32 pathNo = route.field_0x8 == 1 ? route.field_0x4 : route.field_0x0;
+    s32 pathNo = route.switched == 1 ? route.switchedPath : route.defaultPath;
 
     if (UnkPathManager_8001B494::Instance()->SelectPathByNumber(&m_path, pathNo)) {
         m_distance = 0.0f;
@@ -315,7 +315,7 @@ void Controller::OnCommand(CharCommand &command) {
             s32 route = switchCommand->m_route;
 
             if (route >= 0 && route < ROUTE_COUNT) {
-                s_routes[route].field_0x8 = s_routes[route].field_0x8 == 1 ? 0 : 1;
+                s_routes[route].switched = s_routes[route].switched == 1 ? 0 : 1;
             }
         }
         break;

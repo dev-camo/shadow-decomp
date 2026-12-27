@@ -49,8 +49,8 @@ class Controller : public Task {
      * - 0x301 (GadgetCommand::MoveStartCommand): clears the wait time and flags 0 and 1;
      * - 0x302 (GadgetCommand::MoveEndCommand): takes the command's wait time and sets flag 0 when
      *   it is above 0 and flag 1 otherwise;
-     * - 9 (SwitchCommand): when the path control exists, toggles the switch word of the route
-     *   that the command names (0 to 4);
+     * - 9 (SwitchCommand): when the path control exists, toggles switched of the route that the
+     *   command names (0 to 4);
      * - 6 (AccelerateCommand): when the path control exists, makes x of the command's vector its
      *   target speed; clears flag 0;
      * - 2 (SetPositionCommand): when the path control exists, selects the route x of the command's

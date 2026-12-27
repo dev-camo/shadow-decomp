@@ -58,7 +58,7 @@ SetRailSwitch::SetRailSwitch(Task *parent, SetAdapter *owner) : Gadget(parent, o
     m_model->EnableMaterialSetting("mat");
     m_material = m_model->GetMaterialState("mat");
 
-    if (lbl_8054B8E0[m_params.route].field_0x8 == 1) {
+    if (lbl_8054B8E0[m_params.route].switched == 1) {
         m_model->RequestMotion(0, 2);
         m_material->SetColor(s_colors[1]);
         m_flags.Set(1);
