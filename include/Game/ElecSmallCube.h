@@ -16,7 +16,7 @@ class ElecSmallCube : public Gadget {
      * nothing. */
     static void Initialize();
     static void Finalize();
-    /* Allocates the gadget under task root 11 (name inferred). */
+    /* Allocates the gadget under the Gadget root (name inferred). */
     static void Create(SetAdapter *owner);
     /* Copies the owner position and rotation (name inferred). */
     void CopyFromOwner(SetAdapter *owner);

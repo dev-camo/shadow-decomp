@@ -354,7 +354,8 @@ void MeteorsHolder::Initialize() {
 void MeteorsHolder::Finalize() {}
 
 void MeteorsHolder::Create(SetAdapter *owner) {
-    MeteorsHolder *holder = new MeteorsHolder(TaskManager::Instance()->GetTaskRoot(11), owner);
+    MeteorsHolder *holder =
+        new MeteorsHolder(TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget), owner);
 
     holder->CreateMeteors(owner);
     owner->DeactivateUntilOutOfRange();

@@ -149,7 +149,7 @@ void BakudanManager::SpawnAll() {
     for (int i = 0; i < 3; i++) {
         boost::weak_ptr<ThrowBomb> &slot = m_bombs[i];
         if (slot.expired()) {
-            slot = CreateThrowBomb(TaskManager::Instance()->GetTaskRoot(14), 1);
+            slot = CreateThrowBomb(TaskManager::Instance()->GetTaskRoot(TaskRoot::Enemy), 1);
             if (boost::shared_ptr<ThrowBomb> bomb = slot.lock()) {
                 bomb->SetAlpha(0.0f);
             }
@@ -179,7 +179,7 @@ void BakudanManager::Refill() {
             }
             bomb->SetAlpha(alpha);
         } else {
-            m_bombs[i] = CreateThrowBomb(TaskManager::Instance()->GetTaskRoot(14), 1);
+            m_bombs[i] = CreateThrowBomb(TaskManager::Instance()->GetTaskRoot(TaskRoot::Enemy), 1);
             if (boost::shared_ptr<ThrowBomb> created = m_bombs[i].lock()) {
                 created->SetAlpha(0.0f);
             }
@@ -708,7 +708,7 @@ void EggPierrotTask::Finalize() {
 }
 
 void EggPierrotTask::Create(SetAdapter *owner) {
-    new EggPierrotTask(TaskManager::Instance()->GetTaskRoot(14), owner);
+    new EggPierrotTask(TaskManager::Instance()->GetTaskRoot(TaskRoot::Enemy), owner);
 }
 
 static GadgetParamInfo s_paramInfo[] = {

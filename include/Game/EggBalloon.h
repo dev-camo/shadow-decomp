@@ -133,10 +133,9 @@ class SetEggBalloon : public PathObject {
      * m_shotInterval otherwise, so a NaN interval is returned unchanged. Without either flag it
      * shoots nothing and returns 1. */
     float FireShots();
-    /* When m_dropFrames[0] is not null, passes its position, the velocity (0, -1, 0), the fuse
-     * time 5 and a clear flag to SpawnThrowBomb (kind 0, task root 11). Returns 2 when
-     * m_shotInterval is 0 or less (<= 0) and m_shotInterval otherwise, so a NaN interval is
-     * returned unchanged. */
+    /* When m_dropFrames[0] is not null, passes its position, the velocity (0, -1, 0), the fuse time
+     * 5 and a clear flag to SpawnThrowBomb (kind 0, the Gadget root). Returns 2 when m_shotInterval
+     * is 0 or less (<= 0) and m_shotInterval otherwise, so a NaN interval is returned unchanged. */
     float Drop();
     /* Unless m_shotTimer is above 0 (a NaN timer is not), stores in it what FireShots returns
      * for FLAG_FIRE_3TO5 or FLAG_FIRE_0TO2, or what Drop returns for FLAG_DROP, testing the flags
@@ -215,9 +214,8 @@ void fn_8014559C(void);
 void fn_801455E8(void);
 /* Destroys the controller when there is one. Called from 0x802733D0. */
 void fn_80145614(void);
-/* Creates a SetEggBalloon and an EggBalloonController::Controller for it under task root 6,
- * which becomes the file's controller (null when its allocation fails). Called from
- * 0x8027343C. */
+/* Creates a SetEggBalloon and an EggBalloonController::Controller for it under the Manager root,
+ * which becomes the file's controller (null when its allocation fails). Called from 0x8027343C. */
 void fn_8014565C(void);
 }
 

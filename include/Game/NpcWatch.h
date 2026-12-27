@@ -14,7 +14,7 @@ class Npc;
 namespace NpcWatch {
 
 /* Creates the task that takes npc out of the list of NpcManager when it is destroyed (name
- * inferred). The NPCs put it under task root 7 and store it in m_watchTask. */
+ * inferred). The NPCs put it under the Controller root and store it in m_watchTask. */
 Task *Create(Task *parent, const boost::shared_ptr<Player::Npc::Npc> &npc);
 
 } // namespace NpcWatch

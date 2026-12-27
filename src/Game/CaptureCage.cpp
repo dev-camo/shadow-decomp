@@ -259,7 +259,7 @@ extern "C" void fn_800F34E0(void) {
 extern "C" void fn_800F34DC(void) {}
 
 void CaptureCage::CaptureCage::Create(SetAdapter *owner) {
-    Task *parent = TaskManager::Instance()->GetTaskRoot(11);
+    Task *parent = TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget);
 
     new CaptureCage(parent, owner);
 }

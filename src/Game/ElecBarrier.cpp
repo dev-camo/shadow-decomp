@@ -156,7 +156,7 @@ void ElecBarrier::Initialize() {
 void ElecBarrier::Finalize() {}
 
 void ElecBarrier::Create(SetAdapter *owner) {
-    new ElecBarrier(TaskManager::Instance()->GetTaskRoot(11), owner);
+    new ElecBarrier(TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget), owner);
 }
 
 static GadgetParamInfo s_paramInfo[] = {

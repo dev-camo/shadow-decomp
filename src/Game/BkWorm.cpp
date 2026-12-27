@@ -345,7 +345,7 @@ extern "C" void fn_80191D50() {
 }
 
 void BkWorm::Create(SetAdapter *owner) {
-    new BkWorm(TaskManager::Instance()->GetTaskRoot(14), owner);
+    new BkWorm(TaskManager::Instance()->GetTaskRoot(TaskRoot::Enemy), owner);
 }
 
 static GadgetParamInfo s_paramInfo[] = {

@@ -132,7 +132,7 @@ class LightColli : public Gadget {
     void CreateCollision();
 
     /* Descriptor hooks (names inferred): Initialize creates LightColliMasterTask when absent,
-     * Finalize finishes it, and Create spawns the gadget under task root 11. */
+     * Finalize finishes it, and Create spawns the gadget under the Gadget root. */
     static void Initialize();
     static void Finalize();
     static void Create(SetAdapter *owner);

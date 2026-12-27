@@ -524,7 +524,7 @@ namespace BKTank {
 void CreateController() {
     boost::shared_ptr<PathObject> object = boost::shared_ptr<PathObject>(new SetBKTank());
 
-    Task *parent = TaskManager::Instance()->GetTaskRoot(9);
+    Task *parent = TaskManager::Instance()->GetTaskRoot(TaskRoot::CharaColli);
 
     s_controller = new BKTankController::Controller(parent, object);
 }

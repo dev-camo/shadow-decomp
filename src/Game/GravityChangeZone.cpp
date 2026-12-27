@@ -89,7 +89,7 @@ void GravityChangeZone::Finalize() {
 }
 
 void GravityChangeZone::Create(SetAdapter *owner) {
-    new GravityChangeZone(TaskManager::Instance()->GetTaskRoot(11), owner);
+    new GravityChangeZone(TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget), owner);
 }
 
 void GravityChangeZone::UpdateBody(float dt) {

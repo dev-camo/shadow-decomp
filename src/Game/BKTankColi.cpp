@@ -59,7 +59,7 @@ static const char *GetParamLabel(GadgetParamCursor *cursor) {
 }
 
 /* Descriptor hooks (names inferred): Initialize and Finalize are empty; Create spawns a
- * CommandCollision under task root 11 and installs OnCollision. */
+ * CommandCollision under the Gadget root and installs OnCollision. */
 namespace BKTankColi {
 
 void Initialize() {}
@@ -134,7 +134,7 @@ static void OnCollision(CommandCollision::Args &args) {
 namespace BKTankColi {
 
 void Create(SetAdapter *owner) {
-    Task *parent = TaskManager::Instance()->GetTaskRoot(11);
+    Task *parent = TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget);
     CommandCollision::CommandCollision *collision =
         new CommandCollision::CommandCollision(parent, owner, CULLING_GROUP_GADGET);
 

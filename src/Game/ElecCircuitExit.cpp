@@ -29,7 +29,7 @@ class ElecCircuitExit : public Gadget {
     /* Descriptor hooks (names inferred): both do nothing. */
     static void Initialize();
     static void Finalize();
-    /* Creates the exit gadget under task root 11 (name inferred). */
+    /* Creates the exit gadget under the Gadget root (name inferred). */
     static void Create(SetAdapter *owner);
 
     /* Copies the owner's position, rotation and com id into the gadget (name inferred). */
@@ -88,7 +88,7 @@ void ElecCircuitExit::Initialize() {}
 void ElecCircuitExit::Finalize() {}
 
 void ElecCircuitExit::Create(SetAdapter *owner) {
-    new ElecCircuitExit(TaskManager::Instance()->GetTaskRoot(11), owner);
+    new ElecCircuitExit(TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget), owner);
 }
 
 GadgetTypeInfo g_elecCircuitExitGadgetTypeInfo = {

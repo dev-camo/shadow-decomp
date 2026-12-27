@@ -52,7 +52,7 @@ class Fan : public Gadget {
     virtual void UpdateDebug(float);
     virtual void ResetFromOwner(SetAdapter *owner);
 
-    /* Create the gadget under task root 11 for the "FAN" and "FAN STAGE" descriptors (names
+    /* Create the gadget under the Gadget root for the "FAN" and "FAN STAGE" descriptors (names
      * inferred). */
     static void Create(SetAdapter *owner);
     static void CreateStage(SetAdapter *owner);

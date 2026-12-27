@@ -22,7 +22,7 @@ class EggLastMechTask : public Task {
     void Finish();
 
     /* Gadget descriptor hooks: load and unload EggLastMechData.one and the EggLastMechSlotDisp2D
-     * project, and create the task under task root 14. */
+     * project, and create the task under the Enemy root. */
     static void Initialize();
     static void Finalize();
     static void Create(SetAdapter *owner);

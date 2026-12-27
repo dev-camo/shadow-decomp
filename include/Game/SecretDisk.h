@@ -30,7 +30,7 @@ class SecretDisk : public Gadget {
     static void Initialize();
     /* The descriptor's unload hook; does nothing (name inferred). */
     static void Finalize();
-    /* Creates the gadget under task root 11 (name inferred). */
+    /* Creates the gadget under the Gadget root (name inferred). */
     static void Create(SetAdapter *owner);
 
     /* Copies the owner's position and rotation into the gadget and clears m_state (name

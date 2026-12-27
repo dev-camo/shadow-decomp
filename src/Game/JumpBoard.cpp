@@ -215,7 +215,7 @@ extern "C" void fn_8010E570(void) {
 extern "C" void fn_8010E56C(void) {}
 
 void JumpBoard::JumpBoard::Create(SetAdapter *owner) {
-    Task *parent = TaskManager::Instance()->GetTaskRoot(11);
+    Task *parent = TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget);
 
     new JumpBoard(parent, owner);
 }

@@ -100,12 +100,12 @@ class VacuumObject {
 CHECK_SIZEOF(VacuumObject, 0x8);
 
 /* VacuumObjectTask (class name from RTTI, with Task as its only base): the task that keeps a
- * VacuumObject. Its constructor creates it under task root 13, keeps a copy of object and tells
+ * VacuumObject. Its constructor creates it under the Player root, keeps a copy of object and tells
  * the object's weapon about it; its destructor tells the weapon again (both by the object's kind:
  * kind 1 changes the weapon's count, kind 2 hands the weapon the object or an empty pointer). Its
  * Update finishes the task when the object is no longer valid or its flags say so (by kind); for
- * kind 2 on arrival it sets flag bit 2 and requests sound 0x2026 once, and still calls the
- * object's Update on that frame unless flag bit 1 finishes the task. */
+ * kind 2 on arrival it sets flag bit 2 and requests sound 0x2026 once, and still calls the object's
+ * Update on that frame unless flag bit 1 finishes the task. */
 class VacuumObjectTask : public Task {
   public:
     VacuumObjectTask(const boost::shared_ptr<VacuumObject> &object);

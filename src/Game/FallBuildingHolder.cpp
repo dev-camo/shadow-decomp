@@ -127,7 +127,7 @@ class FallBuildingHolder : public Gadget {
     virtual void UpdateBody(float dt);
     virtual void ResetFromOwner(SetAdapter *owner);
 
-    /* Creates the gadget under task root 11 and its building (name inferred). */
+    /* Creates the gadget under the Gadget root and its building (name inferred). */
     static void Create(SetAdapter *owner);
 
     /* Builds the building (name inferred). */
@@ -428,7 +428,7 @@ extern "C" void fn_800E2928(void) {}
 
 void FallBuildingHolder::Create(SetAdapter *owner) {
     FallBuildingHolder *holder =
-        new FallBuildingHolder(TaskManager::Instance()->GetTaskRoot(11), owner);
+        new FallBuildingHolder(TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget), owner);
 
     holder->CreateBuilding(owner);
 }

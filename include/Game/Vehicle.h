@@ -30,7 +30,7 @@ void FinalizeTable();
 void SetAvailable(Kind::Id kind);
 bool IsAvailable(Kind::Id kind);
 
-/* Creates a vehicle and two tasks under task root 12. Failure to allocate CharaColliMove still
+/* Creates a vehicle and two tasks under the Vehicle root. Failure to allocate CharaColliMove still
  * allows the VehicleTask to be created. Returns null if the kind is unavailable, the description or
  * factory is absent, or allocation of the VehicleTask fails. */
 VehicleTask *CreateVehicle(Kind::Id kind);

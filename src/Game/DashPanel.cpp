@@ -212,7 +212,7 @@ extern "C" void fn_800FF04C(void) {
 extern "C" void fn_800FF048(void) {}
 
 void DashPanel::DashPanel::Create(SetAdapter *owner) {
-    Task *parent = TaskManager::Instance()->GetTaskRoot(11);
+    Task *parent = TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget);
 
     new DashPanel(parent, owner);
 }

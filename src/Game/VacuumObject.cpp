@@ -263,7 +263,7 @@ extern "C" int fn_80237E34(VacuumCommand *command) {
 }
 
 VacuumObjectTask::VacuumObjectTask(const boost::shared_ptr<VacuumObject> &object)
-    : Task(TaskManager::Instance()->GetTaskRoot(13)), m_object(object) {
+    : Task(TaskManager::Instance()->GetTaskRoot(TaskRoot::Player)), m_object(object) {
     m_name = "VacuumObject";
     boost::weak_ptr<Weapon::WeaponVacuumBase> weak = m_object->GetWeapon();
     if (!weak.expired()) {

@@ -88,7 +88,7 @@ TPauseManager::~TPauseManager() {}
  * stored and the next call tries again. */
 void TPauseManager::fn_801E3F24() {
     if (s_instance == 0) {
-        s_instance = new TPauseManager(TaskManager::Instance()->GetTaskRoot(0));
+        s_instance = new TPauseManager(TaskManager::Instance()->GetTaskRoot(TaskRoot::System));
     }
 }
 

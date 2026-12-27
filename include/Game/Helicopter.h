@@ -107,7 +107,7 @@ class Helicopter : public Gadget {
      * length 2.5 and radius "CircleRadius". */
     virtual void ResetFromOwner(SetAdapter *owner);
 
-    /* Creates the gadget under task root 11. */
+    /* Creates the gadget under the Gadget root. */
     static void Create(SetAdapter *owner);
     /* Requests HELICOPTER.BIN. */
     static void Initialize();

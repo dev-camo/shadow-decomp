@@ -114,7 +114,7 @@ class CityLaserHolder : public Gadget {
     virtual void UpdateBody(float dt);
     virtual void ResetFromOwner(SetAdapter *owner);
 
-    /* Creates the gadget under task root 11 and its laser (name inferred). */
+    /* Creates the gadget under the Gadget root and its laser (name inferred). */
     static void Create(SetAdapter *owner);
 
     /* Reads the parameters from the owner (name inferred). */
@@ -389,7 +389,8 @@ extern "C" void fn_800E0984(void) {
 extern "C" void fn_800E0980(void) {}
 
 void CityLaserHolder::Create(SetAdapter *owner) {
-    CityLaserHolder *holder = new CityLaserHolder(TaskManager::Instance()->GetTaskRoot(11), owner);
+    CityLaserHolder *holder =
+        new CityLaserHolder(TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget), owner);
 
     holder->CreateLaser(owner);
 }

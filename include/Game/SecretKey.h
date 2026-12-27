@@ -38,7 +38,7 @@ class SecretKey : public Gadget {
     virtual void UpdateBody(float dt);
     virtual void ResetFromOwner(SetAdapter *owner);
 
-    /* Creates the gadget under task root 11 (name inferred). */
+    /* Creates the gadget under the Gadget root (name inferred). */
     static void Create(SetAdapter *owner);
 
     /* Copies the owner's position, rotation and key id into the gadget and clears m_state (name

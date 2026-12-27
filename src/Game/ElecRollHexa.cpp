@@ -128,7 +128,7 @@ void ElecRollHexa::Initialize() {
 void ElecRollHexa::Finalize() {}
 
 void ElecRollHexa::Create(SetAdapter *owner) {
-    new ElecRollHexa(TaskManager::Instance()->GetTaskRoot(11), owner);
+    new ElecRollHexa(TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget), owner);
 }
 
 static GadgetParamInfo lbl_8054C25C[] = {

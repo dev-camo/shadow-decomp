@@ -208,7 +208,7 @@ void ThrowObjectImpl::OnHitAfter(AttackCallbackParam &param) {
 ThrowObject::ThrowObject(const boost::weak_ptr<CharInfo> &owner, const Vector3 &position,
                          const Vector3 &velocity, const Vector3 &acceleration, float radius,
                          float range)
-    : Task(TaskManager::Instance()->GetTaskRoot(11)), m_impl(new ThrowObjectImpl()) {
+    : Task(TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget)), m_impl(new ThrowObjectImpl()) {
     m_name = "ThrowObject";
 
     m_impl->m_position = m_impl->m_prevPosition = position;

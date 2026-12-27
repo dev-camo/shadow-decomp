@@ -169,7 +169,7 @@ void ManagerTask::Update(float dt) {
 const char *ManagerTask::s_name = "ShootingGame::ManagerTask";
 
 ManagerTask *ManagerTask::Create() {
-    Task *parent = TaskManager::Instance()->GetTaskRoot(0);
+    Task *parent = TaskManager::Instance()->GetTaskRoot(TaskRoot::System);
 
     return new ManagerTask(parent);
 }

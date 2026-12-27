@@ -41,8 +41,8 @@ struct EffectCrash3DParams {
     /* An entry of the table that the next constructor reads: every member zero. */
     EffectCrash3DParams();
     /* Copies the entry kind of a table with 32 entries; a kind from 32 up copies nothing, and a
-     * negative one is not caught. Then it takes TaskManager's task root 11 as the parent and sets
-     * the position and the rotation to zero. */
+     * negative one is not caught. Then it takes the Gadget root as the parent and sets the position
+     * and the rotation to zero. */
     EffectCrash3DParams(int kind);
     /* Defined out of line in GadgetCrash3D.cpp: its only copy (USA (GUPE8P) 0x8015F414) comes
      * before the constructor with a kind, which calls it, where this compiler places a member
@@ -76,8 +76,8 @@ struct EffectCrash3DRParams {
      * 300 and zero elsewhere. */
     EffectCrash3DRParams();
     /* Copies the entry kind of a table with 32 entries; a kind from 32 up copies nothing, and a
-     * negative one is not caught. Then it takes TaskManager's task root 11 as the parent, and the
-     * position, the rotation and the rotate order of the character info. */
+     * negative one is not caught. Then it takes the Gadget root as the parent, and the position,
+     * the rotation and the rotate order of the character info. */
     EffectCrash3DRParams(const boost::shared_ptr<CharInfo> &charInfo, int kind);
     /* The same without the table: the other members get the values that all its entries have,
      * except groundY, which is the height of the character info. */

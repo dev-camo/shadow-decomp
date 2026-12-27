@@ -110,7 +110,7 @@ extern "C" void fn_800EC99C(void) {
 extern "C" void fn_800EC998(void) {}
 
 void BlastBreak::Create(SetAdapter *owner) {
-    new BlastBreak(TaskManager::Instance()->GetTaskRoot(11), owner);
+    new BlastBreak(TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget), owner);
 }
 
 GadgetTypeInfo lbl_805249F4 = {

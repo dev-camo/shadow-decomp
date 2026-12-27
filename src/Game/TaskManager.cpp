@@ -4,14 +4,22 @@
 
 /* The names of the task roots and the orders in which TaskManager creates them (USA .data
  * 0x8053DC18, 0x8053DC64 and 0x8053DC7C; names inferred from the string literals and loops). */
-static const char *s_taskRootNames[19] = {
+static const char *s_taskRootNames[TaskRoot::Count] = {
     "System",     "Audio",       "Debug",      "Scene",     "PostSystem", "Render",  "Manager",
     "Controller", "Command",     "CharaColli", "Landscape", "Gadget",     "Vehicle", "Player",
     "Enemy",      "PostManager", "Particle",   "Editor",    "Camera",
 };
 
-static s32 s_firstTaskRoots[6] = {0, 1, 2, 3, 4, 5};
-static s32 s_sceneTaskRoots[13] = {6, 7, 8, 9, 10, 11, 12, 14, 13, 15, 16, 17, 18};
+static TaskRoot::Id s_firstTaskRoots[6] = {
+    TaskRoot::System, TaskRoot::Audio,      TaskRoot::Debug,
+    TaskRoot::Scene,  TaskRoot::PostSystem, TaskRoot::Render,
+};
+static TaskRoot::Id s_sceneTaskRoots[13] = {
+    TaskRoot::Manager,   TaskRoot::Controller,  TaskRoot::Command,  TaskRoot::CharaColli,
+    TaskRoot::Landscape, TaskRoot::Gadget,      TaskRoot::Vehicle,  TaskRoot::Enemy,
+    TaskRoot::Player,    TaskRoot::PostManager, TaskRoot::Particle, TaskRoot::Editor,
+    TaskRoot::Camera,
+};
 
 /* File name inferred from the class. Definitions are in reverse address order for MWCC's -inline
  * deferred emission. */
@@ -25,7 +33,7 @@ TaskManager::TaskManager() {
 TaskManager::~TaskManager() {
     delete m_root;
     m_root = 0;
-    for (int i = 0; i < 19; i++) {
+    for (int i = 0; i < TaskRoot::Count; i++) {
         m_taskRoots[i] = 0;
     }
 }
@@ -45,41 +53,41 @@ void TaskManager::Resume() {
 }
 
 void TaskManager::ResetScene() {
-    Reset(3);
-    m_taskRoots[3]->UpdateDescendants(0.0f);
+    Reset(TaskRoot::Scene);
+    m_taskRoots[TaskRoot::Scene]->UpdateDescendants(0.0f);
     CreateSceneTaskRoots();
 }
 
-Task *TaskManager::GetTaskRoot(int index) {
-    return m_taskRoots[index];
+Task *TaskManager::GetTaskRoot(TaskRoot::Id root) {
+    return m_taskRoots[root];
 }
 
-void TaskManager::Reset(int index) {
-    m_taskRoots[index]->FinishDescendants();
+void TaskManager::Reset(TaskRoot::Id root) {
+    m_taskRoots[root]->FinishDescendants();
 }
 
 void TaskManager::ResetSetObjects() {
-    Reset(11);
-    Reset(12);
-    Reset(14);
+    Reset(TaskRoot::Gadget);
+    Reset(TaskRoot::Vehicle);
+    Reset(TaskRoot::Enemy);
 }
 
 /* Dereferences each allocated task without a null check. */
 void TaskManager::CreateFirstTaskRoots() {
     for (int i = 0; i < 6; i++) {
-        s32 index = s_firstTaskRoots[i];
-        m_taskRoots[index] = new Task(m_root);
-        m_taskRoots[index]->SetUpdateWhilePaused();
-        m_taskRoots[index]->m_name = s_taskRootNames[index];
+        TaskRoot::Id root = s_firstTaskRoots[i];
+        m_taskRoots[root] = new Task(m_root);
+        m_taskRoots[root]->SetUpdateWhilePaused();
+        m_taskRoots[root]->m_name = s_taskRootNames[root];
     }
 }
 
 /* Dereferences each allocated task without a null check. */
 void TaskManager::CreateSceneTaskRoots() {
     for (int i = 0; i < 13; i++) {
-        s32 index = s_sceneTaskRoots[i];
-        m_taskRoots[index] = new Task(m_taskRoots[3]);
-        m_taskRoots[index]->SetUpdateWhilePaused();
-        m_taskRoots[index]->m_name = s_taskRootNames[index];
+        TaskRoot::Id root = s_sceneTaskRoots[i];
+        m_taskRoots[root] = new Task(m_taskRoots[TaskRoot::Scene]);
+        m_taskRoots[root]->SetUpdateWhilePaused();
+        m_taskRoots[root]->m_name = s_taskRootNames[root];
     }
 }

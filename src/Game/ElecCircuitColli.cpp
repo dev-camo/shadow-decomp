@@ -113,7 +113,7 @@ void ElecCircuitColli::Initialize() {}
 void ElecCircuitColli::Finalize() {}
 
 void ElecCircuitColli::Create(SetAdapter *owner) {
-    new ElecCircuitColli(TaskManager::Instance()->GetTaskRoot(11), owner);
+    new ElecCircuitColli(TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget), owner);
 }
 
 GadgetTypeInfo g_elecCircuitColliGadgetTypeInfo = {

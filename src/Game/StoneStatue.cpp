@@ -48,7 +48,7 @@ extern "C" void fn_800DD604(void) {
 extern "C" void fn_800DD600(void) {}
 
 void StoneStatue::Create(SetAdapter *owner) {
-    new StoneStatue(TaskManager::Instance()->GetTaskRoot(11), owner);
+    new StoneStatue(TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget), owner);
 }
 
 StoneStatue::StoneStatue(Task *parent, SetAdapter *owner)

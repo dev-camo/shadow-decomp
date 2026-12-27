@@ -46,7 +46,7 @@ class DefenseShield : public Gadget {
     static void Initialize();
     /* The descriptor's unload hook; does nothing (name inferred). */
     static void Finalize();
-    /* Creates the gadget under task root 11 (name inferred). */
+    /* Creates the gadget under the Gadget root (name inferred). */
     static void Create(SetAdapter *owner);
 
     /* Reads the position, the rotation and the com id from the owner (name inferred). */

@@ -264,7 +264,7 @@ extern "C" void fn_801352FC(void) {
 extern "C" void fn_801352F8(void) {}
 
 void FireRing::FireRing::Create(SetAdapter *owner) {
-    new FireRing(TaskManager::Instance()->GetTaskRoot(11), owner);
+    new FireRing(TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget), owner);
 }
 
 GadgetTypeInfo lbl_80528B74 = {

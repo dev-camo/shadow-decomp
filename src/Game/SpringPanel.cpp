@@ -263,7 +263,7 @@ extern "C" void fn_80159018(void) {
 extern "C" void fn_80159014(void) {}
 
 void SpringPanel::Create(SetAdapter *owner) {
-    new SpringPanel(TaskManager::Instance()->GetTaskRoot(11), owner);
+    new SpringPanel(TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget), owner);
 }
 
 static GadgetParamInfo s_paramInfo[] = {

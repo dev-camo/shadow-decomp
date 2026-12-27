@@ -219,7 +219,7 @@ void MagmaGuard::SetMagmaGuard::Initialize() {
 void MagmaGuard::SetMagmaGuard::Finalize() {}
 
 void MagmaGuard::SetMagmaGuard::Create(SetAdapter *owner) {
-    Task *parent = TaskManager::Instance()->GetTaskRoot(11);
+    Task *parent = TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget);
 
     new SetMagmaGuard(parent, owner);
 }

@@ -366,7 +366,7 @@ extern "C" void fn_801074E0(void) {
 extern "C" void fn_801074DC(void) {}
 
 void HealingUnit::HealingUnit::Create(SetAdapter *owner) {
-    Task *parent = TaskManager::Instance()->GetTaskRoot(11);
+    Task *parent = TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget);
     boost::shared_ptr<GadgetPickup::PickupBase> unit =
         boost::shared_ptr<GadgetPickup::PickupBase>(new HealingUnit());
 
@@ -376,20 +376,20 @@ void HealingUnit::HealingUnit::Create(SetAdapter *owner) {
 }
 
 /* Initializes the unit without an owner, moves it to position and rotation, and creates the task
- * that updates it under task root 11 (only when the allocation succeeds), calling its SetRadius
+ * that updates it under the Gadget root (only when the allocation succeeds), calling its SetRadius
  * with radius without testing the allocation (placeholder name).
  *
  * Matching workaround: unit is a non-const reference, a spelling inferred from the bytes: with a
  * const reference the object-pointer load for the first virtual call moves from function offset
  * 0x28 (USA (GUPE8P) 0x80107384) to 0x1C, ahead of the two argument register copies and the
- * argument 0, so the four words at 0x1C-0x28 differ. Revisit when a caller of another shape or
- * the original helper is recovered. */
+ * argument 0, so the four words at 0x1C-0x28 differ. Revisit when a caller of another shape or the
+ * original helper is recovered. */
 static void fn_8010735C(boost::shared_ptr<GadgetPickup::PickupBase> &unit, const Vector3 *position,
                         const UnkRotation3 *rotation, float radius) {
     unit->Initialize(0);
     unit->Reset(position, rotation);
 
-    Task *parent = TaskManager::Instance()->GetTaskRoot(11);
+    Task *parent = TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget);
     GadgetPickup::PickupBaseTask *task = new GadgetPickup::PickupBaseTask(parent, unit);
     task->SetRadius(radius);
 }
@@ -411,7 +411,7 @@ extern "C" void fn_801070CC(const Vector3 *position, const UnkRotation3 *rotatio
 
 extern "C" void fn_80107060(const boost::weak_ptr<CharInfo> &owner, const Vector3 *position,
                             int type) {
-    Task *parent = TaskManager::Instance()->GetTaskRoot(11);
+    Task *parent = TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget);
 
     new HealingUnit::HealingBlast(parent, owner, position, type, 1.0f);
 }

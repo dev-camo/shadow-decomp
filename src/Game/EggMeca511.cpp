@@ -69,7 +69,7 @@ EggMeca511::EggMeca511(Task *parent, SetAdapter *owner, bool flag)
     : BossRootTask(parent, owner, flag, &m_varParam) {}
 
 void EggMeca511::Create(SetAdapter *owner) {
-    new EggMeca511(TaskManager::Instance()->GetTaskRoot(14), owner, false);
+    new EggMeca511(TaskManager::Instance()->GetTaskRoot(TaskRoot::Enemy), owner, false);
 }
 
 extern "C" void fn_802E9D60(void) {}

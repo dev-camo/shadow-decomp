@@ -40,7 +40,7 @@ void HeavyDog0510::Finalize() {
 }
 
 void HeavyDog0510::Create(SetAdapter *owner) {
-    new HeavyDog0510(TaskManager::Instance()->GetTaskRoot(14), owner, false);
+    new HeavyDog0510(TaskManager::Instance()->GetTaskRoot(TaskRoot::Enemy), owner, false);
 }
 
 extern "C" void fn_802540F4(void) {}

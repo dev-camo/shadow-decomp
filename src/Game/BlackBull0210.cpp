@@ -32,7 +32,7 @@ void BlackBull0210::Finalize() {
 }
 
 void BlackBull0210::Create(SetAdapter *owner) {
-    new BlackBull0210(TaskManager::Instance()->GetTaskRoot(14), owner, false);
+    new BlackBull0210(TaskManager::Instance()->GetTaskRoot(TaskRoot::Enemy), owner, false);
 }
 
 extern "C" void fn_80232CA8(void) {}

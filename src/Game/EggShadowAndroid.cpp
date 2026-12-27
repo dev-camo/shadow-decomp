@@ -418,7 +418,7 @@ ScoreId EggShadowAndroid::GetScoreId() {
 
 void EggShadowAndroid::StartBelt() {
     if (m_beltTask == NULL) {
-        m_beltTask = new Belt(TaskManager::Instance()->GetTaskRoot(14), this, 5.0f);
+        m_beltTask = new Belt(TaskManager::Instance()->GetTaskRoot(TaskRoot::Enemy), this, 5.0f);
     }
 }
 
@@ -529,7 +529,7 @@ void EggShadowAndroidTask::Finalize() {
 }
 
 void EggShadowAndroidTask::Create(SetAdapter *owner) {
-    new EggShadowAndroidTask(TaskManager::Instance()->GetTaskRoot(14), owner);
+    new EggShadowAndroidTask(TaskManager::Instance()->GetTaskRoot(TaskRoot::Enemy), owner);
 }
 
 } // namespace EggShadowAndroid

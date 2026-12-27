@@ -109,7 +109,7 @@ void CityBombSmall::Initialize() {
 void CityBombSmall::Finalize() {}
 
 void CityBombSmall::Create(SetAdapter *owner) {
-    new CityBombSmall(TaskManager::Instance()->GetTaskRoot(11), owner);
+    new CityBombSmall(TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget), owner);
 }
 
 static GadgetParamInfo s_paramInfo[] = {

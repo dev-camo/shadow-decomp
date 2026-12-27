@@ -256,7 +256,7 @@ extern "C" void fn_8011B62C(void) {
 extern "C" void fn_8011B628(void) {}
 
 void SecretDoor::SecretDoor::Create(SetAdapter *owner) {
-    Task *parent = TaskManager::Instance()->GetTaskRoot(11);
+    Task *parent = TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget);
 
     new SecretDoor(parent, owner);
 }

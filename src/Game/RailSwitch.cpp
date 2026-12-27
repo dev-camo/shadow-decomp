@@ -182,7 +182,7 @@ void RailSwitch::SetRailSwitch::Initialize() {
 void RailSwitch::SetRailSwitch::Finalize() {}
 
 void RailSwitch::SetRailSwitch::Create(SetAdapter *owner) {
-    Task *parent = TaskManager::Instance()->GetTaskRoot(11);
+    Task *parent = TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget);
 
     new SetRailSwitch(parent, owner);
 }

@@ -86,7 +86,7 @@ class TurnOverTask : public Gadget {
      * DrawDebug, and m_charCollision's DrawDebug when m_charCollision is not null. */
     virtual void ResetFromOwner(SetAdapter *owner);
 
-    /* Create the gadget under task root 11 for the "TANK" and "TURNOVER" descriptors (names
+    /* Create the gadget under the Gadget root for the "TANK" and "TURNOVER" descriptors (names
      * inferred). */
     static void CreateTank(SetAdapter *owner);
     static void CreateTurnOver(SetAdapter *owner);

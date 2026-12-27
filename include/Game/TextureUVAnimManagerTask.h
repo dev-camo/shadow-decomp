@@ -5,8 +5,8 @@
 #include "layout_check.h"
 
 /* TextureUVAnimManagerTask (class name from RTTI, with Task as its only base): a task whose Update
- * passes its argument to UnkRegistry_8010A458::Update. fn_801E2234 allocates it (USA
- * 0x801E253C) and constructs it (0x801E255C) under task root 0. */
+ * passes its argument to UnkRegistry_8010A458::Update. fn_801E2234 allocates it (USA 0x801E253C)
+ * and constructs it (0x801E255C) under the System root. */
 class TextureUVAnimManagerTask : public Task {
   public:
     TextureUVAnimManagerTask(Task *parent);

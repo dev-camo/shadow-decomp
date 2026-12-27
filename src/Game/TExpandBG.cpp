@@ -134,7 +134,8 @@ TExpandBG::~TExpandBG() {
 }
 
 void TExpandBG::PostNotice() {
-    new TExpandNotice(this, TaskManager::Instance()->GetTaskRoot(0), m_callback, m_size, m_arg);
+    new TExpandNotice(this, TaskManager::Instance()->GetTaskRoot(TaskRoot::System), m_callback,
+                      m_size, m_arg);
 }
 
 bool TExpandBG::Step() {

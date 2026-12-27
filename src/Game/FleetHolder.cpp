@@ -360,8 +360,8 @@ void EggCannon::fn_800CECCC(float dt) {
         direction = direction - m_barrelInfo->m_position;
         direction.Normalize();
         Vector3 start(m_barrelInfo->m_position + direction * s_muzzleDistance);
-        new EggCannonBullet(TaskManager::Instance()->GetTaskRoot(11), start, direction,
-                            player->m_position);
+        new EggCannonBullet(TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget), start,
+                            direction, player->m_position);
         AudioManager::Instance()->Play(m_fleet->field_0x0->m_fireSoundId, &m_barrelInfo->m_position,
                                        0, SE_OPTION_POSITION);
         field_0x8.Reset(0);
@@ -855,7 +855,8 @@ extern "C" void fn_800CC030(void) {
 extern "C" void fn_800CC02C(void) {}
 
 void FleetHolder::Create(SetAdapter *owner) {
-    FleetHolder *holder = new FleetHolder(TaskManager::Instance()->GetTaskRoot(11), owner);
+    FleetHolder *holder =
+        new FleetHolder(TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget), owner);
     holder->fn_800CBD58(owner);
 }
 

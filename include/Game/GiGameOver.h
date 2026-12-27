@@ -66,7 +66,7 @@ class GiGameOver : public Task {
      * 0x288100), which does not distinguish static member functions from free functions; names and
      * static-member placement are inferred from their bodies and StageAction::TryAgainAction. */
 
-    /* Returns false when the task exists. Otherwise allocates one under task root 3 and returns
+    /* Returns false when the task exists. Otherwise allocates one under the Scene root and returns
      * true, also when the allocation fails (USA 0x802E3B64). */
     static bool Create();
     /* Marks the task finished and returns true, or returns false without a task (USA 0x802E3B3C).

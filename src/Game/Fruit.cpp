@@ -211,7 +211,7 @@ extern "C" void fn_80105368(void) {
 extern "C" void fn_80105364(void) {}
 
 void Fruit::FruitTask::Create(SetAdapter *owner) {
-    Task *parent = TaskManager::Instance()->GetTaskRoot(11);
+    Task *parent = TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget);
 
     new FruitTask(parent, owner);
 }

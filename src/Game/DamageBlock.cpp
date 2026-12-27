@@ -91,7 +91,7 @@ extern "C" void fn_801430A4(void) {
 extern "C" void fn_801430A0(void) {}
 
 void DamageBlock::Create(SetAdapter *owner) {
-    new DamageBlock(TaskManager::Instance()->GetTaskRoot(11), owner);
+    new DamageBlock(TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget), owner);
 }
 
 static GadgetParamInfo s_paramInfo[] = {

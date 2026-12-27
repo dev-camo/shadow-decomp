@@ -120,7 +120,7 @@ class BkSoldier : public EnemyTemplate<BkSoldierBase, BkSoldierAI> {
   public:
     BkSoldier(Task *parent, SetAdapter *owner);
     virtual ~BkSoldier();
-    /* Allocates the enemy under task root 14 (name inferred). */
+    /* Allocates the enemy under the Enemy root (name inferred). */
     static void Create(SetAdapter *owner);
 
     static const char *s_name;

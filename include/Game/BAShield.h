@@ -25,7 +25,7 @@ class BAShield : public Gadget {
     /* Gadget type hooks (names inferred). */
     static void Initialize();
     static void Finalize();
-    /* Creates the gadget under task root 11 (name inferred). */
+    /* Creates the gadget under the Gadget root (name inferred). */
     static void Create(SetAdapter *owner);
 
     /* Copies the owner's position, rotation, parameter and com id into the gadget and clears its

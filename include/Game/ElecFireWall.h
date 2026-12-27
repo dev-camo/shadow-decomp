@@ -36,7 +36,7 @@ class ElecFireWall : public Gadget {
     virtual void UpdateBody(float dt);
     virtual void ResetFromOwner(SetAdapter *owner);
 
-    /* Creates the wall under task root 11 (name inferred). */
+    /* Creates the wall under the Gadget root (name inferred). */
     static void Create(SetAdapter *owner);
     /* Requests FIREWALL.BIN (name inferred). */
     static void Initialize();

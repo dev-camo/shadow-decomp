@@ -43,7 +43,8 @@ StaffRollTask *StaffRollTask::s_instance;
 
 void StaffRollTask::Create(int route, int noSkip) {
     if (s_instance == NULL) {
-        s_instance = new StaffRollTask(TaskManager::Instance()->GetTaskRoot(3), route, noSkip);
+        s_instance =
+            new StaffRollTask(TaskManager::Instance()->GetTaskRoot(TaskRoot::Scene), route, noSkip);
     }
 }
 

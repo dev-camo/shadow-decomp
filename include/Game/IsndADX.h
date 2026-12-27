@@ -27,8 +27,8 @@ class IsndADX {
     static void ExecMain();
     /* Loads the voice archive (PRS_VOICE_J.afs in the JP area, PRS_VOICE_E.afs otherwise) when
      * g_gameState.languageSettings.voiceLanguage differs from the value of the last load, then
-     * deletes and creates the four tasks again under TaskManager::Instance()->GetTaskRoot(1). It
-     * waits for the load in a busy loop. */
+     * deletes and creates the four tasks again under the Audio root. It waits for the load in a
+     * busy loop. */
     static void CreateTask();
     /* Deletes the four tasks. */
     static void DestroyTask();

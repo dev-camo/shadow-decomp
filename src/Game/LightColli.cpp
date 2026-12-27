@@ -175,7 +175,7 @@ void LightColli::OnCommand(CharCommand &command) {}
 void LightColli::Initialize() {
     if (UnkLightColliManager_801EEA70::Instance()->m_masterTask == 0) {
         UnkLightColliManager_801EEA70::Instance()->m_masterTask =
-            new LightColliMasterTask(TaskManager::Instance()->GetTaskRoot(15));
+            new LightColliMasterTask(TaskManager::Instance()->GetTaskRoot(TaskRoot::PostManager));
     }
 }
 
@@ -187,7 +187,7 @@ void LightColli::Finalize() {
 }
 
 void LightColli::Create(SetAdapter *owner) {
-    new LightColli(TaskManager::Instance()->GetTaskRoot(11), owner);
+    new LightColli(TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget), owner);
 }
 
 void LightColli::CreateCollision() {

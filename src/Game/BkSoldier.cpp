@@ -880,7 +880,7 @@ extern "C" void fn_8018C774() {
 }
 
 void BkSoldier::Create(SetAdapter *owner) {
-    new BkSoldier(TaskManager::Instance()->GetTaskRoot(14), owner);
+    new BkSoldier(TaskManager::Instance()->GetTaskRoot(TaskRoot::Enemy), owner);
 }
 
 static GadgetParamInfo s_paramInfo[] = {

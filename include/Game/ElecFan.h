@@ -30,7 +30,7 @@ class ElecFan : public Gadget {
     virtual void UpdateDebug(float);
     virtual void ResetFromOwner(SetAdapter *owner);
 
-    /* Allocates the gadget under task root 11 (name inferred). */
+    /* Allocates the gadget under the Gadget root (name inferred). */
     static void Create(SetAdapter *owner);
     /* Requests DE0403DENSIRYUU.DFF (name inferred). */
     static void Initialize();

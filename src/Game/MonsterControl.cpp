@@ -43,7 +43,7 @@ extern "C" void fn_8013A594(void) {}
 extern "C" void fn_8013A590(void) {}
 
 void MonsterControl::Create(SetAdapter *owner) {
-    new MonsterControl(TaskManager::Instance()->GetTaskRoot(11), owner);
+    new MonsterControl(TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget), owner);
 }
 
 void MonsterControl::UpdateBody(float dt) {

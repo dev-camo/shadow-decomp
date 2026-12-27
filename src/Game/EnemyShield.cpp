@@ -193,7 +193,7 @@ boost::weak_ptr<EnemyShield> fn_801A752C(Enemy *owner, const Unk801A35ACDescript
     if (shield) {
         shield->m_impl->fn_801A7D90(parts, id);
     }
-    new EnemyShieldTask(TaskManager::Instance()->GetTaskRoot(14), shield);
+    new EnemyShieldTask(TaskManager::Instance()->GetTaskRoot(TaskRoot::Enemy), shield);
     return shield;
 }
 

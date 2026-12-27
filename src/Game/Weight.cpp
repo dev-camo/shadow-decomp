@@ -402,7 +402,7 @@ extern "C" void fn_8012AC28(void) {
 extern "C" void fn_8012AC24(void) {}
 
 void Weight::Weight::Create(SetAdapter *owner) {
-    Task *parent = TaskManager::Instance()->GetTaskRoot(11);
+    Task *parent = TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget);
 
     new Weight(parent, owner);
 }

@@ -487,7 +487,7 @@ void GunBigfootTask::Finalize() {
 }
 
 void GunBigfootTask::Create(SetAdapter *owner) {
-    new GunBigfootTask(TaskManager::Instance()->GetTaskRoot(14), owner);
+    new GunBigfootTask(TaskManager::Instance()->GetTaskRoot(TaskRoot::Enemy), owner);
 }
 
 bool GunBigfoot::fn_801A84AC() {

@@ -62,8 +62,8 @@ class BAGunShip : public Gadget {
     virtual void UpdateBody(float dt);
     virtual void ResetFromOwner(SetAdapter *owner);
 
-    /* Allocates the gadget under task root 11 and constructs it when the allocation succeeds (name
-     * inferred). */
+    /* Allocates the gadget under the Gadget root and constructs it when the allocation succeeds
+     * (name inferred). */
     static void Create(SetAdapter *owner);
     /* Requests BAGUNSHIP.BIN (name inferred). */
     static void Initialize();

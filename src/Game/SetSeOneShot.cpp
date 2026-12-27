@@ -33,7 +33,7 @@ SetSeOneShot::SetSeOneShot(Task *parent, SetAdapter *owner) : Gadget(parent, own
 SetSeOneShot::~SetSeOneShot() {}
 
 void SetSeOneShot::Create(SetAdapter *owner) {
-    new SetSeOneShot(TaskManager::Instance()->GetTaskRoot(11), owner);
+    new SetSeOneShot(TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget), owner);
 }
 
 void SetSeOneShot::UpdateBody(float dt) {

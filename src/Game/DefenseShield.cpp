@@ -60,7 +60,7 @@ void DefenseShield::Initialize() {
 void DefenseShield::Finalize() {}
 
 void DefenseShield::Create(SetAdapter *owner) {
-    new DefenseShield(TaskManager::Instance()->GetTaskRoot(11), owner);
+    new DefenseShield(TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget), owner);
 }
 
 void DefenseShield::UpdateBody(float dt) {

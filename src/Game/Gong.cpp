@@ -392,7 +392,7 @@ void GongCSD::OnDraw(RednerDrawArgs &args) {
 
 extern "C" void fn_80136B5C(int arg0) {
     if (arg0 != 5) {
-        Task *parent = TaskManager::Instance()->GetTaskRoot(11);
+        Task *parent = TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget);
 
         new Gong::CSD::GongCSD(parent, arg0);
     }
@@ -406,7 +406,7 @@ extern "C" void fn_80136B14(void) {
 extern "C" void fn_80136B10(void) {}
 
 void Gong::Gong::Create(SetAdapter *owner) {
-    new Gong(TaskManager::Instance()->GetTaskRoot(11), owner);
+    new Gong(TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget), owner);
 }
 
 static GadgetParamInfo s_paramInfo[] = {

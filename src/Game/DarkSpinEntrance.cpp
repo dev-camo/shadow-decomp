@@ -85,7 +85,7 @@ void DarkSpinEntrance::Initialize() {}
 void DarkSpinEntrance::Finalize() {}
 
 void DarkSpinEntrance::Create(SetAdapter *owner) {
-    new DarkSpinEntrance(TaskManager::Instance()->GetTaskRoot(11), owner);
+    new DarkSpinEntrance(TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget), owner);
 }
 
 static GadgetParamInfo s_paramInfo[] = {

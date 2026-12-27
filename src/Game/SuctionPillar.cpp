@@ -192,7 +192,7 @@ void SuctionPillar::SuctionPillar::Initialize() {
 void SuctionPillar::SuctionPillar::Finalize() {}
 
 void SuctionPillar::SuctionPillar::Create(SetAdapter *owner) {
-    Task *parent = TaskManager::Instance()->GetTaskRoot(11);
+    Task *parent = TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget);
 
     new SuctionPillar(parent, owner);
 }

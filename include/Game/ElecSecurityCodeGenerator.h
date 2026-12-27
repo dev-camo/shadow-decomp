@@ -36,7 +36,7 @@ class ElecSecurityCodeGenerator : public Gadget {
     virtual void UpdateDebug(float);
     virtual void ResetFromOwner(SetAdapter *owner);
 
-    /* Creates the generator under task root 11 (name inferred). */
+    /* Creates the generator under the Gadget root (name inferred). */
     static void Create(SetAdapter *owner);
 
     /* Copies the owner's position, rotation, parameters and com id into the generator (name

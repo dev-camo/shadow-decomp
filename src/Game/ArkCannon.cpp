@@ -67,7 +67,7 @@ void ArkCannon::Initialize() {
 void ArkCannon::Finalize() {}
 
 void ArkCannon::Create(SetAdapter *owner) {
-    new ArkCannon(TaskManager::Instance()->GetTaskRoot(11), owner);
+    new ArkCannon(TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget), owner);
 }
 
 void ArkCannon::UpdateBody(float dt) {

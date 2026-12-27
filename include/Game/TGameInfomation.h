@@ -41,7 +41,7 @@ bool fn_800C0358(void);
 /* Finishes the active TGameInfomation task (g_gameInfomation) and clears g_gameInfomation when
  * non-null (behaviour inferred). */
 void fn_800C0388(void);
-/* Creates the singleton TGameInfomation task under task root 3 and stores it in g_gameInfomation
+/* Creates the singleton TGameInfomation task under the Scene root and stores it in g_gameInfomation
  * when g_gameInfomation is null (behaviour inferred). */
 void fn_800C03AC(void);
 }

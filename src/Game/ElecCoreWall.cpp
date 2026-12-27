@@ -275,7 +275,7 @@ void ElecCoreWall::Initialize() {
 void ElecCoreWall::Finalize() {}
 
 void ElecCoreWall::Create(SetAdapter *owner) {
-    new ElecCoreWall(TaskManager::Instance()->GetTaskRoot(11), owner);
+    new ElecCoreWall(TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget), owner);
 }
 
 GadgetTypeInfo g_elecCoreWallGadgetTypeInfo = {

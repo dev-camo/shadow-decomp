@@ -53,7 +53,7 @@ class DiablonSet : public Gadget {
      * empty function that this descriptor has in field_0x10, like those of the other bosses). */
     static void Initialize();
     static void Finalize();
-    /* Creates the gadget under task root 14 (name inferred). */
+    /* Creates the gadget under the Enemy root (name inferred). */
     static void Create(SetAdapter *owner);
     static void fn_802D8BAC();
     /* True when ResourceManager::GetLoadState reports LOAD_FINISHED for RESOURCE_BOSS, which it
@@ -199,7 +199,7 @@ void DiablonSet::Finalize() {
 }
 
 void DiablonSet::Create(SetAdapter *owner) {
-    new DiablonSet(TaskManager::Instance()->GetTaskRoot(14), owner);
+    new DiablonSet(TaskManager::Instance()->GetTaskRoot(TaskRoot::Enemy), owner);
 }
 
 void DiablonSet::fn_802D8BAC() {}

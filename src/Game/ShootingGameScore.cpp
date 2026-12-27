@@ -324,7 +324,7 @@ extern "C" void fn_8013D91C(void) {
 extern "C" void fn_8013D918(void) {}
 
 void ShootingGame::Score::Create(SetAdapter *owner) {
-    Task *parent = TaskManager::Instance()->GetTaskRoot(11);
+    Task *parent = TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget);
 
     new Score(parent, owner);
 }

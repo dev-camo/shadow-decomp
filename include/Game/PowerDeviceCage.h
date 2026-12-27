@@ -50,7 +50,7 @@ class PowerDeviceCage : public Gadget {
      * DrawDebug and UpdateMotion. */
     virtual void ResetFromOwner(SetAdapter *owner);
 
-    /* Creates the gadget under task root 11 when its allocation succeeds (name inferred). */
+    /* Creates the gadget under the Gadget root when its allocation succeeds (name inferred). */
     static void Create(SetAdapter *owner);
 
     /* Reads the position, the rotation, the parameters and the com id from the owner (name

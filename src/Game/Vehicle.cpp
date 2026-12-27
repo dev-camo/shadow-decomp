@@ -55,7 +55,7 @@ VehicleTask *CreateVehicle(Kind::Id kind) {
     Description *description = s_vehicleKinds[kind].description;
 
     if (s_vehicleKinds[kind].available && description != 0 && description->create != 0) {
-        Task *parent = TaskManager::Instance()->GetTaskRoot(12);
+        Task *parent = TaskManager::Instance()->GetTaskRoot(TaskRoot::Vehicle);
         TVehicleBase *created = description->create(kind);
         boost::shared_ptr<TVehicleBase> vehicle = boost::shared_ptr<TVehicleBase>(created);
 

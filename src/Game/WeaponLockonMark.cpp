@@ -258,8 +258,8 @@ Vector3 LockonMarkImpl::GetTargetPosition(const boost::weak_ptr<Target> &target)
 }
 
 LockonMark::LockonMark(LockonMark **ownerSlot, const boost::weak_ptr<Target> &target)
-    : Task(TaskManager::Instance()->GetTaskRoot(15)), m_impl(new LockonMarkImpl(target)),
-      m_ownerSlot(ownerSlot) {
+    : Task(TaskManager::Instance()->GetTaskRoot(TaskRoot::PostManager)),
+      m_impl(new LockonMarkImpl(target)), m_ownerSlot(ownerSlot) {
     m_name = "LockonMark";
     SetUpdateWhilePaused();
     if (m_ownerSlot != NULL) {

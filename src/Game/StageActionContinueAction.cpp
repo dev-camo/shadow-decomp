@@ -96,7 +96,7 @@ void ContinueAction::fn_8017458C() {
     case 2:
         if (m_timer-- < 0) {
             SetManager::Instance()->Continue();
-            new TStageInitalizeTask(TaskManager::Instance()->GetTaskRoot(3), 2);
+            new TStageInitalizeTask(TaskManager::Instance()->GetTaskRoot(TaskRoot::Scene), 2);
             UnkManager_80074470::Instance()->fn_80175EEC(StageAction::Init, true);
             EnemyManager::Instance()->Continue();
 #if !defined(VERSION_GUPE8P)

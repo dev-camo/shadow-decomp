@@ -386,7 +386,7 @@ void SecurityLaser::SetSecurityLaser::Initialize() {
 void SecurityLaser::SetSecurityLaser::Finalize() {}
 
 void SecurityLaser::SetSecurityLaser::Create(SetAdapter *owner) {
-    Task *parent = TaskManager::Instance()->GetTaskRoot(11);
+    Task *parent = TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget);
 
     new SetSecurityLaser(parent, owner);
 }

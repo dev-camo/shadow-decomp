@@ -127,7 +127,7 @@ class CircusBall : public Gadget {
     virtual void UpdateBody(float dt);
     virtual void ResetFromOwner(SetAdapter *owner);
 
-    /* Creates the gadget under task root 11 (name inferred). */
+    /* Creates the gadget under the Gadget root (name inferred). */
     static void Create(SetAdapter *owner);
 
     /* Reads position, rotation, parameters and com id from the owner (name inferred). */
@@ -303,7 +303,7 @@ extern "C" void fn_8012F6F8(void) {
 extern "C" void fn_8012F6F4(void) {}
 
 void CircusBall::CircusBall::Create(SetAdapter *owner) {
-    Task *parent = TaskManager::Instance()->GetTaskRoot(11);
+    Task *parent = TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget);
 
     new CircusBall(parent, owner);
 }

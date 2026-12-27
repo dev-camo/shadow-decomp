@@ -416,7 +416,7 @@ extern "C" void fn_800EDE08(void) {
 extern "C" void fn_800EDE04(void) {}
 
 void Bomb::Bomb::Create(SetAdapter *owner) {
-    Task *parent = TaskManager::Instance()->GetTaskRoot(11);
+    Task *parent = TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget);
     boost::shared_ptr<GadgetPickup::PickupBase> unit =
         boost::shared_ptr<GadgetPickup::PickupBase>(new Bomb());
 
@@ -433,13 +433,13 @@ extern "C" void fn_800EDA3C(const Vector3 *position, const UnkRotation3 *rotatio
     unit->Initialize(0);
     unit->Reset(position, rotation);
 
-    Task *parent = TaskManager::Instance()->GetTaskRoot(11);
+    Task *parent = TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget);
     GadgetPickup::PickupBaseTask *task = new GadgetPickup::PickupBaseTask(parent, unit);
     task->SetRadius(radius);
 }
 
 extern "C" void fn_800ED9E8(const Vector3 *position) {
-    new Bomb::BombBlast(TaskManager::Instance()->GetTaskRoot(11), position);
+    new Bomb::BombBlast(TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget), position);
 }
 
 GadgetTypeInfo lbl_80524C78 = {

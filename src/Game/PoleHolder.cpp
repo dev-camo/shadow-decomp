@@ -706,7 +706,8 @@ extern "C" void fn_800D7E88(void) {
 extern "C" void fn_800D7E84(void) {}
 
 void PoleHolder::Create(SetAdapter *owner) {
-    PoleHolder *holder = new PoleHolder(TaskManager::Instance()->GetTaskRoot(11), owner);
+    PoleHolder *holder =
+        new PoleHolder(TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget), owner);
 
     holder->CreatePole(owner);
 }

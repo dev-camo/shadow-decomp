@@ -36,7 +36,7 @@ SetSeLoop::SetSeLoop(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
 SetSeLoop::~SetSeLoop() {}
 
 void SetSeLoop::Create(SetAdapter *owner) {
-    new SetSeLoop(TaskManager::Instance()->GetTaskRoot(11), owner);
+    new SetSeLoop(TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget), owner);
 }
 
 void SetSeLoop::UpdateBody(float dt) {

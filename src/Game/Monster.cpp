@@ -110,7 +110,7 @@ extern "C" void fn_801392A0(void) {
 extern "C" void fn_8013929C(void) {}
 
 void Monster::Create(SetAdapter *owner) {
-    new Monster(TaskManager::Instance()->GetTaskRoot(11), owner);
+    new Monster(TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget), owner);
 }
 
 void Monster::UpdateBody(float dt) {

@@ -179,7 +179,7 @@ extern "C" void fn_80157C04(void) {
 }
 
 void ElecSecurityCodeGenerator::Create(SetAdapter *owner) {
-    new ElecSecurityCodeGenerator(TaskManager::Instance()->GetTaskRoot(11), owner);
+    new ElecSecurityCodeGenerator(TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget), owner);
 }
 
 static GadgetParamInfo s_paramInfo[] = {

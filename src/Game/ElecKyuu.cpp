@@ -83,7 +83,7 @@ void ElecKyuu::Initialize() {
 void ElecKyuu::Finalize() {}
 
 void ElecKyuu::Create(SetAdapter *owner) {
-    new ElecKyuu(TaskManager::Instance()->GetTaskRoot(11), owner);
+    new ElecKyuu(TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget), owner);
 }
 
 GadgetTypeInfo g_elecKyuuGadgetTypeInfo = {

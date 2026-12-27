@@ -58,7 +58,7 @@ class SetSeOneShot : public Gadget {
      * then calls the probe's DrawDebug. */
     virtual void ResetFromOwner(SetAdapter *owner);
 
-    /* Creates the gadget under task root 11 (name inferred). */
+    /* Creates the gadget under the Gadget root (name inferred). */
     static void Create(SetAdapter *owner);
 
     /* Copies the owner's position and rotation into the character info, its com id into m_comId

@@ -159,7 +159,7 @@ static void DeleteLauncher(Launcher *launcher) {
 }
 
 Loader::Loader(const boost::shared_ptr<Launcher> &launcher)
-    : Task(TaskManager::Instance()->GetTaskRoot(3)), m_launcher(launcher) {
+    : Task(TaskManager::Instance()->GetTaskRoot(TaskRoot::Scene)), m_launcher(launcher) {
     m_name = "Launcher Loader";
 }
 
@@ -181,7 +181,7 @@ boost::shared_ptr<Launcher> Launcher::Create(const char *path) {
     int key = manager->Register(resource);
     boost::shared_ptr<Launcher> launcher(new Launcher(key, resource), DeleteLauncher);
 
-    /* The new task is not stored; its constructor creates it under task root 3. */
+    /* The new task is not stored; its constructor creates it under the Scene root. */
     new Loader(launcher);
 
     return launcher;

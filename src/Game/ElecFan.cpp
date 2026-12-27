@@ -98,8 +98,8 @@ void ElecFan::UpdateBody(float dt) {
 #endif
         fn_801F8040(&position.x, &position.z, angle, m_params.radius);
         position += m_charInfo->m_position;
-        new ElecFanDraw(TaskManager::Instance()->GetTaskRoot(11), position, angle, m_params.radius,
-                        0.5f * m_params.height);
+        new ElecFanDraw(TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget), position, angle,
+                        m_params.radius, 0.5f * m_params.height);
     }
 }
 
@@ -181,7 +181,7 @@ void ElecFan::Initialize() {
 void ElecFan::Finalize() {}
 
 void ElecFan::Create(SetAdapter *owner) {
-    new ElecFan(TaskManager::Instance()->GetTaskRoot(11), owner);
+    new ElecFan(TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget), owner);
 }
 
 static GadgetParamInfo s_paramInfo[] = {

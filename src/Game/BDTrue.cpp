@@ -28,7 +28,7 @@ class BDTrue : public Gadget {
     static void Initialize();
     /* The descriptor's unload hook; does nothing (name inferred). */
     static void Finalize();
-    /* Creates the gadget under task root 11 (name inferred). */
+    /* Creates the gadget under the Gadget root (name inferred). */
     static void Create(SetAdapter *owner);
 
     /* Copies the owner's position and rotation into the gadget (name inferred). */
@@ -130,7 +130,7 @@ void BDTrue::BDTrue::Initialize() {
 void BDTrue::BDTrue::Finalize() {}
 
 void BDTrue::BDTrue::Create(SetAdapter *owner) {
-    Task *parent = TaskManager::Instance()->GetTaskRoot(11);
+    Task *parent = TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget);
 
     new BDTrue(parent, owner);
 }

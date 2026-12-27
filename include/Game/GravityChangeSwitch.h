@@ -39,7 +39,7 @@ class GravityChangeSwitch : public Gadget {
     static void Initialize();
     /* Calls DestroyStageGravityState (name inferred). */
     static void Finalize();
-    /* Allocates the gadget and, when the allocation succeeds, constructs it under task root 11
+    /* Allocates the gadget and, when the allocation succeeds, constructs it under the Gadget root
      * (name inferred). */
     static void Create(SetAdapter *owner);
 

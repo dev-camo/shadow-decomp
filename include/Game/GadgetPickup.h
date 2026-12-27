@@ -94,11 +94,11 @@ CHECK_SIZEOF(PickupBaseTask, 0x38);
 class SetPickupBaseTask : public Gadget {
   public:
     SetPickupBaseTask(Task *parent, SetAdapter *owner, const boost::shared_ptr<PickupBase> &unit);
-    /* When m_task is set, moves it below task root 15 and finishes it (0x8016867C). */
+    /* When m_task is set, moves it below the PostManager root and finishes it (0x8016867C). */
     virtual ~SetPickupBaseTask();
     /* Does nothing when m_task is null. Otherwise calls m_task's Update with dt and, when its
-     * fn_801687A4 is true, moves it below task root 11, clears m_task, calls Gadget::Deactivate and
-     * finishes the gadget (0x801685F0). */
+     * fn_801687A4 is true, moves it below the Gadget root, clears m_task, calls Gadget::Deactivate
+     * and finishes the gadget (0x801685F0). */
     virtual void UpdateBody(float dt);
     /* Does nothing when m_task is null. Otherwise passes owner to m_task's ResetFromOwner, then
      * stores in its m_radiusSq the square of the sum of SetAdapter::GetRange's value for owner and

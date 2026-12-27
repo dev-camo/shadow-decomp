@@ -94,8 +94,8 @@ class ContainerHard : public GadgetPickup::PickupBase {
     virtual bool TestFlags(const UnkBitFlags_80014E04 &flags);
 
     /* The descriptor's factory: builds a ContainerHard in a shared pointer, calls its Initialize
-     * and Reset with owner and creates a GadgetPickup::SetPickupBaseTask for it under task root 11
-     * (only when the allocation succeeds; the result is not kept). */
+     * and Reset with owner and creates a GadgetPickup::SetPickupBaseTask for it under the Gadget
+     * root (only when the allocation succeeds; the result is not kept). */
     static void Create(SetAdapter *owner);
 
     /* What the container is worth (name inferred): passed to AddScore when it breaks, and to

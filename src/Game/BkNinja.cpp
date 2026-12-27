@@ -624,7 +624,7 @@ void BkNinjaTask::Finalize() {
 }
 
 void BkNinjaTask::Create(SetAdapter *owner) {
-    new BkNinjaTask(TaskManager::Instance()->GetTaskRoot(14), owner);
+    new BkNinjaTask(TaskManager::Instance()->GetTaskRoot(TaskRoot::Enemy), owner);
 }
 
 const char *BkNinjaTask::s_name = "BkNinja";

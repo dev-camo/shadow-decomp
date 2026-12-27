@@ -18,7 +18,7 @@ class UnkTaskGroup_801D0A78 : public Sonicteam::System::Singleton<UnkTaskGroup_8
     UnkTaskGroup_801D0A78();
     ~UnkTaskGroup_801D0A78();
     /* When field_0x8 and both task pointers are 0, creates a PJSCamera::PJSCameraPreTask in
-     * field_0x0 and a PJSCamera::PJSCameraPostTask in field_0x4, each with task root 0x12
+     * field_0x0 and a PJSCamera::PJSCameraPostTask in field_0x4, each with the Camera root
      * (TaskManager::GetTaskRoot) as its parent and each constructed only when its 0x28-byte
      * allocation succeeds (otherwise that pointer stays 0). Then increments field_0x8 in every
      * case. */

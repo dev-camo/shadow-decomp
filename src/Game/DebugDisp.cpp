@@ -122,7 +122,7 @@ namespace SonicteamUSA {
 namespace System {
 
 /* Neither RenderLevelManager's instance nor the created layers are checked for null. */
-DebugDisp::DebugDisp() : Task(TaskManager::Instance()->GetTaskRoot(0)) {
+DebugDisp::DebugDisp() : Task(TaskManager::Instance()->GetTaskRoot(TaskRoot::System)) {
     m_name = s_taskName;
     LoadModels();
     m_opaqueLayer = CreateRenderWithFunction(

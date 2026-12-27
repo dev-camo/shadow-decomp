@@ -242,7 +242,7 @@ extern "C" void fn_8011EC80(void) {
 extern "C" void fn_8011EC7C(void) {}
 
 void SetWeapon::SetWeaponTask::Create(SetAdapter *owner) {
-    new SetWeaponTask(TaskManager::Instance()->GetTaskRoot(11), owner);
+    new SetWeaponTask(TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget), owner);
 }
 
 /* The label callback of the "weapon" parameter (name inferred): the name of the weapon kind the
@@ -302,7 +302,7 @@ extern "C" void fn_8011E938(Weapon::Kind::Id kind, const Vector3 *position,
         arms->SetTransform(&ground, rotation);
 
         /* The parent is looked up before the allocation here (unlike in Create). */
-        Task *parent = TaskManager::Instance()->GetTaskRoot(11);
+        Task *parent = TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget);
 
         new SetWeapon::WeaponTask(parent, arms);
     }
@@ -320,7 +320,7 @@ extern "C" void fn_8011E630(const boost::shared_ptr<Weapon::Item> &item, const V
     arms->SetTransform(position, &rotation);
 
     /* The parent is looked up before the allocation here (unlike in Create). */
-    Task *parent = TaskManager::Instance()->GetTaskRoot(11);
+    Task *parent = TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget);
 
     new SetWeapon::WeaponTask(parent, arms);
 }

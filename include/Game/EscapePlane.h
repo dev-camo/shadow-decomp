@@ -150,7 +150,7 @@ CHECK_SIZEOF(SetEscapePlane, 0x68);
 /* Stage controller helpers called by Game/fn_80254E90.cpp (names and namespace placement inferred
  * from bodies and callers). */
 
-/* Creates a SetEscapePlane and an EscapePlaneController::Controller for it under task root 6,
+/* Creates a SetEscapePlane and an EscapePlaneController::Controller for it under the Manager root,
  * which becomes the file's controller (null when its allocation fails). */
 void CreateController();
 /* Destroys the controller when there is one. */

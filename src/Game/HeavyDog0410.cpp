@@ -38,7 +38,7 @@ void HeavyDog0410::Finalize() {
 }
 
 void HeavyDog0410::Create(SetAdapter *owner) {
-    new HeavyDog0410(TaskManager::Instance()->GetTaskRoot(14), owner, false);
+    new HeavyDog0410(TaskManager::Instance()->GetTaskRoot(TaskRoot::Enemy), owner, false);
 }
 
 extern "C" void fn_8024ECD0(void) {}

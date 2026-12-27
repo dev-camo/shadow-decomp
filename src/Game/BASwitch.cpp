@@ -283,7 +283,7 @@ void BASwitch::Initialize() {
 void BASwitch::Finalize() {}
 
 void BASwitch::Create(SetAdapter *owner) {
-    Task *parent = TaskManager::Instance()->GetTaskRoot(11);
+    Task *parent = TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget);
 
     new BASwitch(parent, owner);
 }

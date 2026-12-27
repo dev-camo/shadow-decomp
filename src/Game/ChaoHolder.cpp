@@ -151,7 +151,7 @@ class ChaoHolder : public Gadget {
     virtual void UpdateBody(float dt);
     virtual void ResetFromOwner(SetAdapter *owner);
 
-    /* Creates the gadget under task root 11 and its Chao (name inferred). */
+    /* Creates the gadget under the Gadget root and its Chao (name inferred). */
     static void Create(SetAdapter *owner);
 
     /* Reads the parameters from the owner (name inferred). */
@@ -498,7 +498,8 @@ extern "C" void fn_8012DE94(void) {
 extern "C" void fn_8012DE90(void) {}
 
 void ChaoHolder::Create(SetAdapter *owner) {
-    ChaoHolder *holder = new ChaoHolder(TaskManager::Instance()->GetTaskRoot(11), owner);
+    ChaoHolder *holder =
+        new ChaoHolder(TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget), owner);
 
     holder->CreateChao(owner);
 }

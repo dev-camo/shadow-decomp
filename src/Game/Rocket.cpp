@@ -383,7 +383,7 @@ void RocketBase::OnCommand(CharCommand &command) {
     switch (command.m_type) {
     case 13:
         if (m_state == STATE_READY) {
-            Task *parent = TaskManager::Instance()->GetTaskRoot(11);
+            Task *parent = TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget);
 
             new RocketTask(parent, m_rocket);
             m_rocket.reset();
@@ -408,7 +408,7 @@ extern "C" void fn_80114938(void) {
 extern "C" void fn_80114934(void) {}
 
 void Rocket::RocketBase::Create(SetAdapter *owner) {
-    Task *parent = TaskManager::Instance()->GetTaskRoot(11);
+    Task *parent = TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget);
 
     new RocketBase(parent, owner);
 }

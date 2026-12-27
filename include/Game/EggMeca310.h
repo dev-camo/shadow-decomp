@@ -20,7 +20,7 @@ class EggMeca310 : public BossRootTask {
     static void Initialize();
     /* Removes RESOURCE_BOSS and releases the effect launcher (name inferred). */
     static void Finalize();
-    /* Creates the boss under task root 14 (name inferred). */
+    /* Creates the boss under the Enemy root (name inferred). */
     static void Create(SetAdapter *owner);
 
     /* 0x38 */ EggMecaVarParam m_varParam;

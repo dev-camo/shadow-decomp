@@ -178,7 +178,7 @@ void BreakRoad::Initialize() {
 void BreakRoad::Finalize() {}
 
 void BreakRoad::Create(SetAdapter *owner) {
-    new BreakRoad(TaskManager::Instance()->GetTaskRoot(11), owner);
+    new BreakRoad(TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget), owner);
 }
 
 static GadgetParamInfo lbl_8055D008[] = {

@@ -37,7 +37,7 @@ class ElecBomb : public Gadget {
      * nothing. */
     static void Initialize();
     static void Finalize();
-    /* Creates the gadget under task root 11 (name inferred). */
+    /* Creates the gadget under the Gadget root (name inferred). */
     static void Create(SetAdapter *owner);
 
     /* Reads the position and rotation from the owner (name inferred). */

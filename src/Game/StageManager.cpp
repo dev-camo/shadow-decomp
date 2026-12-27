@@ -177,7 +177,7 @@ int StageManager::UnkSlot1() {
 bool StageManager::stageInitialize() {
     StageStatus::Instance()->Reset(true);
 
-    Task *setParent = TaskManager::Instance()->GetTaskRoot(6);
+    Task *setParent = TaskManager::Instance()->GetTaskRoot(TaskRoot::Manager);
     new SetManagerTask(setParent);
     new TStageInitalizeTask(setParent, 1);
     LoadEffectLauncher(EFFECT_LAUNCHER_COMMON);
@@ -190,21 +190,21 @@ bool StageManager::stageInitialize() {
         fn_801D3980(setParent, g_gameState.currentStage.GetStageId());
     }
 
-    Task *commandParent = TaskManager::Instance()->GetTaskRoot(8);
+    Task *commandParent = TaskManager::Instance()->GetTaskRoot(TaskRoot::Command);
     Singleton<CharCommandManager, CreateStatic<CharCommandManager> >::Instance()->fn_801D9E4C();
     new CharCommandManagerTask(commandParent);
 
-    Task *collisionParent = TaskManager::Instance()->GetTaskRoot(9);
+    Task *collisionParent = TaskManager::Instance()->GetTaskRoot(TaskRoot::CharaColli);
     new SonicteamUSA::System::CharaColli::CharaColliManageTask(collisionParent);
 
-    Task *effectParent = TaskManager::Instance()->GetTaskRoot(16);
+    Task *effectParent = TaskManager::Instance()->GetTaskRoot(TaskRoot::Particle);
     new Effect::PJS::EffectTask(effectParent, 0x100000);
 
     if (g_gameState.buildSettings.rom == ROM_E3_TITLE || g_gameState.buildSettings.rom == ROM_TGS) {
         new TStageKeyNoInput(setParent, 60.0f);
     }
     LoadScoreData();
-    TaskManager::Instance()->GetTaskRoot(10);
+    TaskManager::Instance()->GetTaskRoot(TaskRoot::Landscape);
     LandDispManager::CreateAll();
 
     float mipmapK = TGameDefaultParam::Instance()
@@ -214,12 +214,12 @@ bool StageManager::stageInitialize() {
     LandManager::Instance()->m_mipmapK = mipmapK;
     fn_801D1E64(LandManager::Instance()->s_worldTable[0].disp);
 
-    Task *stageParent = TaskManager::Instance()->GetTaskRoot(15);
+    Task *stageParent = TaskManager::Instance()->GetTaskRoot(TaskRoot::PostManager);
     fn_801E769C(stageParent);
     Weapon::Bullet::CreateBulletManagerTask(stageParent);
     MissionManager::Instance()->Initialize(stageParent, g_gameState.currentStage.GetStageIndex());
     CreatePlayerPostManager(stageParent);
-    TaskManager::Instance()->GetTaskRoot(3);
+    TaskManager::Instance()->GetTaskRoot(TaskRoot::Scene);
     field_0x14 = 0;
 
     AudioManager::Instance()->SetStageSE(g_gameState.currentStage.GetStageIndex(),
@@ -473,8 +473,8 @@ extern "C" void fn_801775B0(void *manager) {
             printf("ブロックデータ%sの読み込み\n", entry->name);
             BlockFile *data =
                 static_cast<BlockFile *>(s_stageArchive->OneFileLoadData(index, 0, 0));
-            TBlockManage *blockManager =
-                new TBlockManage(TaskManager::Instance()->GetTaskRoot(10), 0, 0, 0);
+            TBlockManage *blockManager = new TBlockManage(
+                TaskManager::Instance()->GetTaskRoot(TaskRoot::Landscape), 0, 0, 0);
             blockManager->SetBlockFile(data);
             printf("ブロックデータ%sの読み込み完了\n", entry->name);
         } else if (strstr(entry->name, "ADB") != 0) {

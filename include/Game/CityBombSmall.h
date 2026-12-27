@@ -57,7 +57,7 @@ class CityBombSmall : public Gadget {
      * null, it calls the model's UpdateMotion and DrawDebug. */
     virtual void ResetFromOwner(SetAdapter *owner);
 
-    /* Creates the gadget under task root 11. */
+    /* Creates the gadget under the Gadget root. */
     static void Create(SetAdapter *owner);
     /* Requests CITYBOMBSMALL.BIN. */
     static void Initialize();

@@ -380,7 +380,7 @@ extern "C" void fn_800F688C(void) {
 extern "C" void fn_800F6888(void) {}
 
 void Container::ContainerNormal::Create(SetAdapter *owner) {
-    Task *parent = TaskManager::Instance()->GetTaskRoot(11);
+    Task *parent = TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget);
     boost::shared_ptr<GadgetPickup::PickupBase> unit =
         boost::shared_ptr<GadgetPickup::PickupBase>(new ContainerNormal());
 

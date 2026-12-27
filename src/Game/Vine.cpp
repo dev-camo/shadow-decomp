@@ -544,7 +544,7 @@ extern "C" void fn_8014EE20(void) {
 extern "C" void fn_8014EE1C(void) {}
 
 void Vine::Vine::Create(SetAdapter *owner) {
-    new Vine(TaskManager::Instance()->GetTaskRoot(11), owner);
+    new Vine(TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget), owner);
 }
 
 static GadgetParamInfo s_paramInfo[] = {
@@ -673,7 +673,7 @@ void FireBall::OnCollision(ColliDetectArgs &args) {
 }
 
 void FireBall::Create(const FireBallParam_8014EDBC &param) {
-    new FireBall(TaskManager::Instance()->GetTaskRoot(11), param);
+    new FireBall(TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget), param);
 }
 
 const char *FireBallBlast::s_name = "FireBallBlast";
@@ -754,7 +754,7 @@ void FireBallBlast::Update(float dt) {
 void FireBallBlast::OnHitBefore(AttackCallbackParam &param) {}
 
 void FireBallBlast::Create(const Vector3 *position) {
-    Task *parent = TaskManager::Instance()->GetTaskRoot(11);
+    Task *parent = TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget);
 
     new FireBallBlast(parent, position);
 }

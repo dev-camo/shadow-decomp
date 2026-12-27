@@ -192,14 +192,13 @@ class Diablon : public CharInfo {
     static boost::shared_ptr<Diablon> Create(Task *parent, s32 resourceKey,
                                              const DiablonParams *params);
 
-    /* Sets m_hp to m_params->maxHp and m_chargeLevel to 0, then creates the Controller task
-     * under the task that TaskManager::GetTaskRoot returns for index 7, the Executer task under
-     * parent and the Effect task under the Executer, stores 8 in the byte at 0xBC and has the
-     * Executer build the parts (CreateParts). m_self must hold a live pointer (the Executer stores
-     * itself through it), m_params must be valid, and both task allocations must succeed: the
-     * Executer is used through m_executer, and a failed Effect allocation leaves m_effect null
-     * while the parts that CreateParts creates request effects through it (Body's StartEffects
-     * calls m_effect->RequestEffect) (name inferred). */
+    /* Sets m_hp to m_params->maxHp and m_chargeLevel to 0, then creates the Controller task under
+     * the Controller root, the Executer task under parent and the Effect task under the Executer,
+     * stores 8 in the byte at 0xBC and has the Executer build the parts (CreateParts). m_self must
+     * hold a live pointer (the Executer stores itself through it), m_params must be valid, and both
+     * task allocations must succeed: the Executer is used through m_executer, and a failed Effect
+     * allocation leaves m_effect null while the parts that CreateParts creates request effects
+     * through it (Body's StartEffects calls m_effect->RequestEffect) (name inferred). */
     void CreateTasks(Task *parent);
 
     /* The three query helpers below are non-const: with const the compiler loads the fields of

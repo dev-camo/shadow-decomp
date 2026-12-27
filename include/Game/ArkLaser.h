@@ -64,8 +64,7 @@ class ArkLaser : public Gadget {
     /* The descriptor's unload hook; does nothing (name inferred). */
     static void Finalize();
     /* The descriptor's create function (name inferred): allocates an ArkLaser and, when the
-     * allocation succeeds, constructs it with the task that TaskManager::GetTaskRoot
-     * returns for index 11 as its parent. */
+     * allocation succeeds, constructs it under the Gadget root. */
     static void Create(SetAdapter *owner);
 
     /* The attack's callback before a hit (name inferred). It builds the beam's axis: the segment

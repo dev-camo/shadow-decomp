@@ -325,7 +325,7 @@ extern "C" void fn_801402D4(void) {
 extern "C" void fn_801402D0(void) {}
 
 void BreakWall::BreakWall::Create(SetAdapter *owner) {
-    Task *parent = TaskManager::Instance()->GetTaskRoot(11);
+    Task *parent = TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget);
 
     new BreakWall(parent, owner);
 }

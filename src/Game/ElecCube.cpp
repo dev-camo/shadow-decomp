@@ -24,7 +24,7 @@ class ElecCube : public Gadget {
      * nothing. */
     static void Initialize();
     static void Finalize();
-    /* Creates the cube under task root 11 (name inferred). */
+    /* Creates the cube under the Gadget root (name inferred). */
     static void Create(SetAdapter *owner);
 
     /* Copies the owner's position, rotation and scale into the gadget (name inferred). */
@@ -163,7 +163,7 @@ void ElecCube::Initialize() {
 void ElecCube::Finalize() {}
 
 void ElecCube::Create(SetAdapter *owner) {
-    new ElecCube(TaskManager::Instance()->GetTaskRoot(11), owner);
+    new ElecCube(TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget), owner);
 }
 
 /* Picks the next target rotation, for the constructor and UpdateRotation (name inferred). The

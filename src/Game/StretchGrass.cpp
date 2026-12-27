@@ -410,7 +410,7 @@ extern "C" void fn_8014BD6C(void) {
 extern "C" void fn_8014BD68(void) {}
 
 void StretchGrass::SetStretchGrass::Create(SetAdapter *owner) {
-    new SetStretchGrass(TaskManager::Instance()->GetTaskRoot(11), owner);
+    new SetStretchGrass(TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget), owner);
 }
 
 static GadgetParamInfo s_paramInfo[] = {

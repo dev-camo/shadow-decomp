@@ -165,7 +165,7 @@ extern "C" void fn_801912E4() {
 }
 
 void BkWingSmall::Create(SetAdapter *owner) {
-    new BkWingSmall(TaskManager::Instance()->GetTaskRoot(14), owner);
+    new BkWingSmall(TaskManager::Instance()->GetTaskRoot(TaskRoot::Enemy), owner);
 }
 
 GadgetParamInfo lbl_80533840[] = {

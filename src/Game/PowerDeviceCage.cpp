@@ -64,7 +64,7 @@ extern "C" void fn_800D345C(void) {
 extern "C" void fn_800D3458(void) {}
 
 void PowerDeviceCage::Create(SetAdapter *owner) {
-    new PowerDeviceCage(TaskManager::Instance()->GetTaskRoot(11), owner);
+    new PowerDeviceCage(TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget), owner);
 }
 
 PowerDeviceCage::PowerDeviceCage(Task *parent, SetAdapter *owner)

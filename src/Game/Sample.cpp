@@ -26,7 +26,7 @@ class Sample : public Task {
     static void Initialize();
     /* The descriptor's unload hook; does nothing (name inferred). */
     static void Finalize();
-    /* Creates the task under task root 11 (name inferred). */
+    /* Creates the task under the Gadget root (name inferred). */
     static void Create(SetAdapter *owner);
 
     static const char *s_name;
@@ -43,7 +43,7 @@ void Sample::Initialize() {}
 void Sample::Finalize() {}
 
 void Sample::Create(SetAdapter *owner) {
-    new Sample(TaskManager::Instance()->GetTaskRoot(11), owner);
+    new Sample(TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget), owner);
 }
 
 Sample::Sample(Task *parent, SetAdapter *owner) : Task(parent) {

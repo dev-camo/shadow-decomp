@@ -196,7 +196,7 @@ void SavePoint::UpdateBody(float dt) {
             if (CanSave()) {
                 if (SavePointSelect::HasCheckpointFile() &&
                     StageStatus::Instance()->m_savePoints.CountSaved() > 0) {
-                    Task *parent = TaskManager::Instance()->GetTaskRoot(11);
+                    Task *parent = TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget);
                     SavePointSelect::SavePointSelectTask *task =
                         new SavePointSelect::SavePointSelectTask(parent, m_priority);
 
@@ -356,7 +356,7 @@ extern "C" void fn_80117448(void) {
 }
 
 void SavePoint::SavePoint::Create(SetAdapter *owner) {
-    Task *parent = TaskManager::Instance()->GetTaskRoot(11);
+    Task *parent = TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget);
 
     new SavePoint(parent, owner);
 }

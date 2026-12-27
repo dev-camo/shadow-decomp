@@ -33,7 +33,7 @@ class GravitySignBoard : public Gadget {
     static void Initialize();
     /* Calls DestroyStageGravityState (name inferred). */
     static void Finalize();
-    /* Creates the gadget under task root 11 (name inferred). */
+    /* Creates the gadget under the Gadget root (name inferred). */
     static void Create(SetAdapter *owner);
 
     /* Copies the owner's position and rotation into the character info, stops any turn in
@@ -106,7 +106,7 @@ void GravitySignBoard::Finalize() {
 }
 
 void GravitySignBoard::Create(SetAdapter *owner) {
-    new GravitySignBoard(TaskManager::Instance()->GetTaskRoot(11), owner);
+    new GravitySignBoard(TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget), owner);
 }
 
 void GravitySignBoard::UpdateBody(float dt) {

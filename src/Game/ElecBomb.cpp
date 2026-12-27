@@ -204,7 +204,7 @@ void ElecBomb::Initialize() {
 void ElecBomb::Finalize() {}
 
 void ElecBomb::Create(SetAdapter *owner) {
-    new ElecBomb(TaskManager::Instance()->GetTaskRoot(11), owner);
+    new ElecBomb(TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget), owner);
 }
 
 GadgetTypeInfo g_elecBombGadgetTypeInfo = {

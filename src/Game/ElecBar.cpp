@@ -123,7 +123,7 @@ extern "C" void fn_80152434(void) {
 extern "C" void fn_80152430(void) {}
 
 void ElecBar::Create(SetAdapter *owner) {
-    new ElecBar(TaskManager::Instance()->GetTaskRoot(11), owner);
+    new ElecBar(TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget), owner);
 }
 
 static const char *s_typeLabels[2] = {"type< Vertical   >", "type< Horizontal >"};

@@ -446,7 +446,7 @@ void BAGunShip::BAGunShip::Initialize() {
 void BAGunShip::BAGunShip::Finalize() {}
 
 void BAGunShip::BAGunShip::Create(SetAdapter *owner) {
-    Task *parent = TaskManager::Instance()->GetTaskRoot(11);
+    Task *parent = TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget);
 
     new BAGunShip(parent, owner);
 }

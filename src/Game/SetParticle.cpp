@@ -94,7 +94,7 @@ extern "C" void fn_8011DC94(void) {}
 extern "C" void fn_8011DC90(void) {}
 
 void SetParticle::Create(SetAdapter *owner) {
-    new SetParticle(TaskManager::Instance()->GetTaskRoot(11), owner);
+    new SetParticle(TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget), owner);
 }
 
 static GadgetParamInfo s_paramInfo[] = {

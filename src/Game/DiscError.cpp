@@ -741,7 +741,7 @@ void HandleResetButton(bool deferReset) {
                     if (GetDiscErrorThreadQueue() != 0) {
                         OSResetSystem(OS_RESET_HOTRESET, 0, FALSE);
                     }
-                    if (TaskManager::Instance()->GetTaskRoot(0) != 0) {
+                    if (TaskManager::Instance()->GetTaskRoot(TaskRoot::System) != 0) {
                         TaskManager::Instance()->ResetScene();
                     }
                 }

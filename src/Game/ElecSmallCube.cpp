@@ -172,7 +172,7 @@ void ElecSmallCube::Initialize() {
 void ElecSmallCube::Finalize() {}
 
 void ElecSmallCube::Create(SetAdapter *owner) {
-    new ElecSmallCube(TaskManager::Instance()->GetTaskRoot(11), owner);
+    new ElecSmallCube(TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget), owner);
 }
 
 GadgetTypeInfo g_elecSmallCubeGadgetTypeInfo = {

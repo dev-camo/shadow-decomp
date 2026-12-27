@@ -72,7 +72,7 @@ class ElecFootingRotate : public Gadget {
      * nothing. */
     static void Initialize();
     static void Finalize();
-    /* Creates the gadget under task root 11 (name inferred). */
+    /* Creates the gadget under the Gadget root (name inferred). */
     static void Create(SetAdapter *owner);
 
     /* Reads the position, the rotation and the parameters from the owner. Only the rotation's y is
@@ -154,7 +154,7 @@ void ElecFootingRotate::Initialize() {
 void ElecFootingRotate::Finalize() {}
 
 void ElecFootingRotate::Create(SetAdapter *owner) {
-    new ElecFootingRotate(TaskManager::Instance()->GetTaskRoot(11), owner);
+    new ElecFootingRotate(TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget), owner);
 }
 
 ElecFootingRotate::ElecFootingRotate(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {

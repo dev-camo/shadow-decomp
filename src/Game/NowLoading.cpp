@@ -82,7 +82,7 @@ void NowLoading::Update(float dt) {
             m_thread = NULL;
         }
         m_requests &= ~REQUEST_HIDE;
-        TaskManager::Instance()->GetTaskRoot(5)->m_flags &= ~FLAG_SUSPENDED;
+        TaskManager::Instance()->GetTaskRoot(TaskRoot::Render)->m_flags &= ~FLAG_SUSPENDED;
         lbl_805EF948 = 0;
         g_gameState.frameTime.noFrameWait = false;
         AudioManager::Instance()->ReleaseADX();
@@ -93,7 +93,7 @@ void NowLoading::Update(float dt) {
         m_shownStage = m_stage;
         Singleton<SaveMessageManager, CreateStatic<SaveMessageManager> >::Instance()
             ->HideImmediate();
-        TaskManager::Instance()->GetTaskRoot(5)->m_flags |= FLAG_SUSPENDED;
+        TaskManager::Instance()->GetTaskRoot(TaskRoot::Render)->m_flags |= FLAG_SUSPENDED;
         lbl_805EF948 = 1;
         g_gameState.frameTime.noFrameWait = true;
         if (!g_gameState.sequence.keepBgm) {
@@ -116,7 +116,8 @@ void NowLoading::Update(float dt) {
 }
 
 CNowLoadingThread::CNowLoadingThread(RwRaster *raster, int stage)
-    : Task(TaskManager::Instance()->GetTaskRoot(0)), m_stage(stage), m_destroyTitle(0) {
+    : Task(TaskManager::Instance()->GetTaskRoot(TaskRoot::System)), m_stage(stage),
+      m_destroyTitle(0) {
     m_name = "NowLoadingThread";
     SetUpdateWhilePaused();
     m_camera = RwCameraCreate();

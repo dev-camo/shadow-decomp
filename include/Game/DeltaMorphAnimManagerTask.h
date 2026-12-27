@@ -30,8 +30,8 @@ class UnkObject_801DDE9C : public Sonicteam::System::Singleton<UnkObject_801DDE9
 };
 
 extern "C" {
-/* Creates DeltaMorphAnimManagerTask under task root 0 (behaviour from its body;
- * fn_801E2234 calls it). */
+/* Creates DeltaMorphAnimManagerTask under the System root (behaviour from its body; fn_801E2234
+ * calls it). */
 void fn_801DDEF0(void);
 }
 

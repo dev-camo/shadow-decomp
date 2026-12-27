@@ -273,7 +273,7 @@ void EffectTask::Update(float dt) {
 }
 
 EffectDrawFullScreenShimmerSubTask::EffectDrawFullScreenShimmerSubTask()
-    : Task(TaskManager::Instance()->GetTaskRoot(16)) {
+    : Task(TaskManager::Instance()->GetTaskRoot(TaskRoot::Particle)) {
     m_name = "FullScreenShimmerDrawSub";
 }
 

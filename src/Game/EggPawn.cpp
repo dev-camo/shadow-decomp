@@ -496,7 +496,7 @@ extern "C" void fn_8017BA34() {
 }
 
 void EggPawn::Create(SetAdapter *owner) {
-    new EggPawn(TaskManager::Instance()->GetTaskRoot(14), owner);
+    new EggPawn(TaskManager::Instance()->GetTaskRoot(TaskRoot::Enemy), owner);
 }
 
 static const char *s_appearTypeLabels[4] = {

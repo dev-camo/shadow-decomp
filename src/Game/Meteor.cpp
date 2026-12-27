@@ -96,7 +96,7 @@ void Meteor::Initialize() {
 void Meteor::Finalize() {}
 
 void Meteor::Create(SetAdapter *owner) {
-    new Meteor(TaskManager::Instance()->GetTaskRoot(11), owner);
+    new Meteor(TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget), owner);
 }
 
 static GadgetParamInfo s_paramInfo[] = {
@@ -181,8 +181,8 @@ void Meteor::UpdateBody(float dt) {
                 UnkRotation3 rotateSpeed(m_params.rotateSpeedX, m_params.rotateSpeedY,
                                          m_params.rotateSpeedZ);
                 UnkMeteorsParams_8021FCE4 params(0.0f, lbl_805EFD5C, direction, rotateSpeed, 3.0f);
-                new MeteorsTask(TaskManager::Instance()->GetTaskRoot(11), position, angles, params,
-                                1);
+                new MeteorsTask(TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget), position,
+                                angles, params, 1);
             }
         }
 

@@ -220,7 +220,7 @@ void CreateParachute(const boost::weak_ptr<CharInfo> &rider, const Vector3 *posi
     /* The parent has a variable of its own: the original keeps the pointer in a scratch register
      * across the load of the allocation size (USA (GUPE8P) 0x80292A8C-0x80292A94); written as the
      * constructor's argument, the function is one instruction shorter (measured). */
-    Task *parent = TaskManager::Instance()->GetTaskRoot(11);
+    Task *parent = TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget);
 
     new Parachute::Parachute(parent, rider, position, angles);
 }

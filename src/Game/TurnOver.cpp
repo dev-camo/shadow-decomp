@@ -435,7 +435,7 @@ extern "C" void fn_80125620(void) {
 extern "C" void fn_8012561C(void) {}
 
 void TurnOver::TurnOverTask::CreateTurnOver(SetAdapter *owner) {
-    Task *parent = TaskManager::Instance()->GetTaskRoot(11);
+    Task *parent = TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget);
 
     new TurnOverTask(parent, owner, RESOURCE_STAGE_GADGET, "TURNOVER.BIN");
 }
@@ -447,7 +447,7 @@ extern "C" void fn_8012558C(void) {
 extern "C" void fn_80125588(void) {}
 
 void TurnOver::TurnOverTask::CreateTank(SetAdapter *owner) {
-    Task *parent = TaskManager::Instance()->GetTaskRoot(11);
+    Task *parent = TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget);
 
     new TurnOverTask(parent, owner, RESOURCE_COMMON_GADGET, "TANK.BIN");
 }

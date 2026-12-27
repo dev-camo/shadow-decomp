@@ -97,7 +97,7 @@ void CityBombBig::Initialize() {
 void CityBombBig::Finalize() {}
 
 void CityBombBig::Create(SetAdapter *owner) {
-    new CityBombBig(TaskManager::Instance()->GetTaskRoot(11), owner);
+    new CityBombBig(TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget), owner);
 }
 
 GadgetTypeInfo g_cityBombBigGadgetTypeInfo = {

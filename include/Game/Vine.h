@@ -69,7 +69,7 @@ class Vine : public Gadget {
      * rotated 90 degrees about x) at the character info's position. */
     virtual void ResetFromOwner(SetAdapter *owner);
 
-    /* Creates the gadget under task root 11. */
+    /* Creates the gadget under the Gadget root. */
     static void Create(SetAdapter *owner);
 
     /* Enters state and restarts its steps. */
@@ -184,7 +184,7 @@ class FireBall : public Task {
     virtual ~FireBall();
     virtual void Update(float dt);
 
-    /* Creates a fire ball under task root 11. */
+    /* Creates a fire ball under the Gadget root. */
     static void Create(const FireBallParam_8014EDBC &param);
 
     /* Moves the clump's frame to the character info's position. */
@@ -217,7 +217,7 @@ class FireBallBlast : public Task {
     virtual ~FireBallBlast();
     virtual void Update(float dt);
 
-    /* Creates a blast at position under task root 11. */
+    /* Creates a blast at position under the Gadget root. */
     static void Create(const Vector3 *position);
 
     /* The attack object's callback; it does nothing. */

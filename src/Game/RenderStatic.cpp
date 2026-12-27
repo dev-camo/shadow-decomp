@@ -153,20 +153,24 @@ void RenderStatic::Update(float dt) {
                 g_gameState.splitScreen.cameraUnitIndices[g_gameState.splitScreen.userId]);
 }
 
-/* Creates the attach tasks under task root 5, the levels' tasks under these, and the tasks that
+/* Creates the attach tasks under the Render root, the levels' tasks under these, and the tasks that
  * begin and end the drawing of a frame and of a level. The attach and level tasks are used without
  * a null check. */
 RenderLevelManager::RenderLevelManager() {
-    m_attach[RenderAttach_Start] = new CameraStart(TaskManager::Instance()->GetTaskRoot(5));
+    m_attach[RenderAttach_Start] =
+        new CameraStart(TaskManager::Instance()->GetTaskRoot(TaskRoot::Render));
     m_attach[RenderAttach_Start]->m_name = "RenderAttach_Start";
 
-    m_attach[RenderAttach_Div] = new RenderDiv(TaskManager::Instance()->GetTaskRoot(5));
+    m_attach[RenderAttach_Div] =
+        new RenderDiv(TaskManager::Instance()->GetTaskRoot(TaskRoot::Render));
     m_attach[RenderAttach_Div]->m_name = "RenderAttach_Div";
 
-    m_attach[RenderAttach_Static] = new RenderStatic(TaskManager::Instance()->GetTaskRoot(5));
+    m_attach[RenderAttach_Static] =
+        new RenderStatic(TaskManager::Instance()->GetTaskRoot(TaskRoot::Render));
     m_attach[RenderAttach_Static]->m_name = "RenderAttach_Static";
 
-    m_attach[RenderAttach_End] = new CameraEnd(TaskManager::Instance()->GetTaskRoot(5));
+    m_attach[RenderAttach_End] =
+        new CameraEnd(TaskManager::Instance()->GetTaskRoot(TaskRoot::Render));
     m_attach[RenderAttach_End]->m_name = "RenderAttach_End";
 
     Task *staticAttach = m_attach[RenderAttach_Static];

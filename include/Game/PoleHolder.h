@@ -298,7 +298,7 @@ class PoleHolder : public Gadget {
     virtual void UpdateBody(float dt);
     virtual void ResetFromOwner(SetAdapter *owner);
 
-    /* Creates the gadget under task root 11 and its pole (name inferred). */
+    /* Creates the gadget under the Gadget root and its pole (name inferred). */
     static void Create(SetAdapter *owner);
 
     /* Builds the pole of the class the type parameter selects (name inferred). */

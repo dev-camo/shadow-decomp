@@ -183,7 +183,7 @@ extern "C" void fn_80110818(void) {}
 extern "C" void fn_80110814(void) {}
 
 void PoisonGas::PoisonGas::Create(SetAdapter *owner) {
-    Task *parent = TaskManager::Instance()->GetTaskRoot(11);
+    Task *parent = TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget);
 
     new PoisonGas(parent, owner);
 }

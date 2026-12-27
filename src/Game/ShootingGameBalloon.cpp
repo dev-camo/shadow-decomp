@@ -160,7 +160,7 @@ void Balloon::OnDamage(AttackCallbackParam &param) {
 }
 
 void Balloon::Create(const UnkBalloonParam_8013B2C0 &param) {
-    new Balloon(TaskManager::Instance()->GetTaskRoot(11), param);
+    new Balloon(TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget), param);
 }
 
 BalloonGenerator::BalloonGenerator(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
@@ -315,7 +315,7 @@ extern "C" void fn_8013AEC4(void) {
 }
 
 void BalloonGenerator::Create(SetAdapter *owner) {
-    Task *parent = TaskManager::Instance()->GetTaskRoot(11);
+    Task *parent = TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget);
 
     new BalloonGenerator(parent, owner);
 }

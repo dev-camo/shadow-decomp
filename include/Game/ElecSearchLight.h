@@ -44,7 +44,7 @@ class ElecSearchLight : public Gadget {
     virtual void UpdateBody(float dt);
     virtual void ResetFromOwner(SetAdapter *owner);
 
-    /* Creates the gadget under task root 11. */
+    /* Creates the gadget under the Gadget root. */
     static void Create(SetAdapter *owner);
 
     /* Copies the owner's position, rotation, parameters and com id into the gadget. */

@@ -316,7 +316,7 @@ void Door::SetBaseDoor::Initialize() {
 void Door::SetBaseDoor::Finalize() {}
 
 void Door::SetBaseDoor::Create(SetAdapter *owner) {
-    Task *parent = TaskManager::Instance()->GetTaskRoot(11);
+    Task *parent = TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget);
 
     new SetBaseDoor(parent, owner);
 }

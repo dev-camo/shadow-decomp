@@ -477,7 +477,7 @@ extern "C" void fn_80194F9C() {
 }
 
 void GunRobotTask::Create(SetAdapter *owner) {
-    new GunRobotTask(TaskManager::Instance()->GetTaskRoot(14), owner);
+    new GunRobotTask(TaskManager::Instance()->GetTaskRoot(TaskRoot::Enemy), owner);
 }
 
 static const char *s_actionTypeLabels[3] = {

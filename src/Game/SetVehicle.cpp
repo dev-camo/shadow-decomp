@@ -108,7 +108,7 @@ extern "C" void fn_8011E178(void) {}
 extern "C" void fn_8011E174(void) {}
 
 void SetVehicle::SetVehicleTask::Create(SetAdapter *owner) {
-    new SetVehicleTask(TaskManager::Instance()->GetTaskRoot(11), owner);
+    new SetVehicleTask(TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget), owner);
 }
 
 /* The label callback of the "Vehicle" parameter (name inferred): the name of the vehicle kind the

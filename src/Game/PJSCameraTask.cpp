@@ -36,8 +36,10 @@ UnkTaskGroup_801D0A78::~UnkTaskGroup_801D0A78() {
 
 void UnkTaskGroup_801D0A78::fn_801D0940() {
     if (field_0x8 == 0 && field_0x0 == 0 && field_0x4 == 0) {
-        field_0x0 = new PJSCamera::PJSCameraPreTask(TaskManager::Instance()->GetTaskRoot(0x12));
-        field_0x4 = new PJSCamera::PJSCameraPostTask(TaskManager::Instance()->GetTaskRoot(0x12));
+        field_0x0 =
+            new PJSCamera::PJSCameraPreTask(TaskManager::Instance()->GetTaskRoot(TaskRoot::Camera));
+        field_0x4 = new PJSCamera::PJSCameraPostTask(
+            TaskManager::Instance()->GetTaskRoot(TaskRoot::Camera));
     }
     field_0x8++;
 }

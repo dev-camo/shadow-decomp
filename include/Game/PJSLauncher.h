@@ -84,7 +84,7 @@ class Launcher : public SonicteamUSA::System::Effect::EffectLaunchInfoUSA {
 CHECK_SIZEOF(Launcher, 0x14);
 
 /* Class name from RTTI; its task name is "Launcher Loader". Launcher::Create creates one for each
- * launcher, under task root 3. When ResourceManager::GetLoadState returns LOAD_FINISHED for the
+ * launcher, under the Scene root. When ResourceManager::GetLoadState returns LOAD_FINISHED for the
  * launcher's key, Update stores what ResourceManager::GetData returns for that key and index 2 in
  * the launcher's m_file and finishes the task; otherwise it does nothing (behaviour from the
  * bodies). */

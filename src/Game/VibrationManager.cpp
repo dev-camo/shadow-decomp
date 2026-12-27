@@ -20,7 +20,7 @@ void ManagerTask::Update(float dt) {
 }
 
 Manager::Manager() : m_state(STATE_STOPPED), m_activeCount(1), m_task(NULL) {
-    m_task = new ManagerTask(TaskManager::Instance()->GetTaskRoot(4));
+    m_task = new ManagerTask(TaskManager::Instance()->GetTaskRoot(TaskRoot::PostSystem));
     m_units.reserve(kMaxUnits);
     for (int pad = 0; pad < kMaxUnits; pad++) {
         m_units.push_back(boost::shared_ptr<ManagerUnit>(new ManagerUnit(pad)));

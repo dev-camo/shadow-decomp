@@ -394,7 +394,7 @@ extern "C" void fn_801273F8(void) {
 extern "C" void fn_801273F4(void) {}
 
 void UpDownReel::UpDownReel::Create(SetAdapter *owner) {
-    Task *parent = TaskManager::Instance()->GetTaskRoot(11);
+    Task *parent = TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget);
 
     new UpDownReel(parent, owner);
 }

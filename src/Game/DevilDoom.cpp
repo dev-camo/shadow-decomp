@@ -41,7 +41,7 @@ DevilDoom::DevilDoom(Task *parent, SetAdapter *owner, bool flag)
     : BossRootTask(parent, owner, flag, &m_varParam) {}
 
 void DevilDoom::Create(SetAdapter *owner) {
-    new DevilDoom(TaskManager::Instance()->GetTaskRoot(14), owner, false);
+    new DevilDoom(TaskManager::Instance()->GetTaskRoot(TaskRoot::Enemy), owner, false);
 }
 
 extern "C" void fn_8030C568(void) {}

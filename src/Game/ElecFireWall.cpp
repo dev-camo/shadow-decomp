@@ -291,7 +291,7 @@ void ElecFireWall::Initialize() {
 void ElecFireWall::Finalize() {}
 
 void ElecFireWall::Create(SetAdapter *owner) {
-    new ElecFireWall(TaskManager::Instance()->GetTaskRoot(11), owner);
+    new ElecFireWall(TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget), owner);
 }
 
 static GadgetParamInfo s_paramInfo[] = {
