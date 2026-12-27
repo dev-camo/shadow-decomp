@@ -385,16 +385,16 @@ void ElecCoreProgram::OnAttack(AttackCallbackParam &param) {
         m_hitTime = 0.05f;
         m_hitsLeft--;
         if (m_hitsLeft <= 0) {
-            param.m_result = 3;
+            param.m_result = ATTACK_RESULT_DESTROYED;
             m_state = 1;
             m_time = 0.0f;
             AudioManager::Instance()->Play(0x7241, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
         } else {
-            param.m_result = 1;
+            param.m_result = ATTACK_RESULT_DAMAGED;
             AudioManager::Instance()->Play(0x7240, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
         }
     } else {
-        param.m_result = 8;
+        param.m_result = ATTACK_RESULT_IGNORED;
     }
 }
 

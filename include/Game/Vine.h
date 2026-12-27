@@ -86,11 +86,11 @@ class Vine : public Gadget {
      * when the vine is upside down. Then, when there are both a launch frame (m_launchFrame) and
      * a target (m_target), moves the target to that frame. */
     void UpdateModelMatrix();
-    /* The attack callback of the vine model: while the vine waits or attacks, an attack whose
-     * attack object still locks and has none of the bits 0x3D1 set in its word at 0x40 is ignored
-     * (the callback reports 5); otherwise, including when the attack object has expired, its damage
-     * is taken from the health and the vine enters STATE_DIE when that is used up and STATE_DAMAGE
-     * otherwise (the callback reports 1). In the other states the callback reports 5. */
+    /* The damage callback of the vine model. While the vine waits or attacks, a body blow, a Chaos
+     * Blast, a bullet, a stick, a laser or an explosion, or an attack whose attack object has
+     * expired, takes its damage from the health and gets ATTACK_RESULT_DAMAGED; the vine enters
+     * STATE_DIE when the health is used up and STATE_DAMAGE otherwise. Every other attack is
+     * blocked. */
     void OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* When the first model and the launch frame (m_launchFrame) both exist, creates a
      * Vine::FireBall through FireBall::Create at that frame, flying towards m_targetPosition at a

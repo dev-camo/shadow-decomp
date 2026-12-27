@@ -360,7 +360,8 @@ Body::CreateAttack(const boost::shared_ptr<CharaColliBase> &collider, const Coll
         if (desc.receivesDamage) {
             locked->SetDamageCallback(1, AttackCallback(boost::bind(&Body::OnDamage, this, _1)));
         }
-        locked->SetAttack(1, 1.0f, 1, AttackCallback(boost::bind(&Body::OnHitBefore, this, _1)),
+        locked->SetAttack(1, 1.0f, ATTACK_KIND_BODY,
+                          AttackCallback(boost::bind(&Body::OnHitBefore, this, _1)),
                           AttackCallback(boost::bind(&Body::OnHitAfter, this, _1)));
         locked->m_owner = m_diablon;
     }
@@ -387,16 +388,16 @@ void Body::OnHitBefore(AttackCallbackParam &param) {}
 void Body::OnHitAfter(AttackCallbackParam &param) {}
 
 /* Broadcasts the hit's damage to the parts as an ActionDamage through Executer::SendAction when the
- * diablon's m_executer is set, marks the hit (m_result = 1), starts the hit effect at the hit's
- * position, calls AddScore with SCORE_GUN_BOSS_DAMAGE for the owner of the attacking object when
- * both still exist, and plays the hit sound. The damage is converted to s32, so it must be in s32's
- * range; m_diablon and its m_frameTime must be live (the hit effect gets the scale), and a locked
- * attack that has not expired is trusted to be non-null (unchecked). */
+ * diablon's m_executer is set, marks the hit (ATTACK_RESULT_DAMAGED), starts the hit effect at the
+ * hit's position, calls AddScore with SCORE_GUN_BOSS_DAMAGE for the owner of the attacking object
+ * when both still exist, and plays the hit sound. The damage is converted to s32, so it must be in
+ * s32's range; m_diablon and its m_frameTime must be live (the hit effect gets the scale), and a
+ * locked attack that has not expired is trusted to be non-null (unchecked). */
 void Body::OnDamage(AttackCallbackParam &param) {
     if (m_diablon->m_executer != 0) {
         m_diablon->m_executer->SendAction(ActionDamage(static_cast<s32>(param.m_damage)));
     }
-    param.m_result = 1;
+    param.m_result = ATTACK_RESULT_DAMAGED;
     LaunchEffectAtDirection(EFFECT_LAUNCHER_COMMON, param.m_point, &param.m_normal, 0x225,
                             &m_diablon->GetFrameTime()->scale);
     if (!param.m_attacker.expired()) {

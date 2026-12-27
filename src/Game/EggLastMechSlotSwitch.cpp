@@ -183,12 +183,12 @@ void SlotSwitch::Reset() {
 
 void SlotSwitch::OnHit(AttackCallbackParam &param) {
     boost::shared_ptr<CharaColliAttack> attack = param.m_attacker.lock();
-    if ((attack->m_kindFlags & 8) == 0) {
-        param.m_result = 5;
+    if ((attack->m_kindFlags & ATTACK_KIND_HOMING_ATTACK) == 0) {
+        param.m_result = ATTACK_RESULT_BLOCKED;
         return;
     }
 
-    param.m_result = 1;
+    param.m_result = ATTACK_RESULT_DAMAGED;
     m_model->PlayMotion(0x10, 0.0f);
     m_mech->GetEffectController()->PlaySoundAtMech(0x7F33);
     m_mech->m_slotManager->StopSlotByPlayer(m_index);

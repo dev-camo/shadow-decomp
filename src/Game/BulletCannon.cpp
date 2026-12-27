@@ -143,17 +143,12 @@ void Cannon::OnAttackCallback1(AttackCallbackParam &param) {
     UnkResult_80051B58 *result = static_cast<UnkResult_80051B58 *>(param.m_payload);
     result->field_0x38 = param.m_result;
     switch (param.m_result) {
-    case 1:
-    case 3:
-    case 5:
+    case ATTACK_RESULT_DAMAGED:
+    case ATTACK_RESULT_DESTROYED:
+    case ATTACK_RESULT_BLOCKED:
         result->field_0x34 = 1;
         break;
-    case 0:
-    case 2:
-    case 4:
-    case 6:
-    case 7:
-    case 8:
+    case ATTACK_RESULT_IGNORED:
         break;
     }
 }
@@ -161,8 +156,8 @@ void Cannon::OnAttackCallback1(AttackCallbackParam &param) {
 void Cannon::OnHit(const UnkResult_80051B58 &hit) {
     boost::shared_ptr<CharaColliAttack> prevAttack;
     switch (hit.field_0x38) {
-    case 1:
-    case 3:
+    case ATTACK_RESULT_DAMAGED:
+    case ATTACK_RESULT_DESTROYED:
         prevAttack = m_attack;
         break;
     default:

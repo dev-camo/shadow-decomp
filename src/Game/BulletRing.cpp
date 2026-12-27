@@ -98,7 +98,7 @@ void Ring::SetupCollision(int arg0, boost::weak_ptr<CharInfo> owner, float attac
 
     boost::shared_ptr<CharaColliAttack> attack(m_attack.lock());
     if (attack.get() != 0) {
-        attack->SetAttack(5, attackPower, 0x40,
+        attack->SetAttack(5, attackPower, ATTACK_KIND_BULLET,
                           AttackCallback(boost::bind(&Ring::OnAttackCallback0, this, _1)),
                           AttackCallback(boost::bind(&Ring::OnAttackCallback1, this, _1)));
         attack->m_owner = owner;
@@ -121,19 +121,14 @@ void Ring::OnAttackCallback0(AttackCallbackParam &param) {
 }
 
 void Ring::OnAttackCallback1(AttackCallbackParam &param) {
-    /* All nine cases (0..8) are listed so MWCC emits the original 9-entry jump table. */
+    /* An object that ignores the attack does not stop the ring. */
     switch (param.m_result) {
-    case 1:
-    case 3:
-    case 5:
+    case ATTACK_RESULT_DAMAGED:
+    case ATTACK_RESULT_DESTROYED:
+    case ATTACK_RESULT_BLOCKED:
         m_hit = true;
         break;
-    case 0:
-    case 2:
-    case 4:
-    case 6:
-    case 7:
-    case 8:
+    case ATTACK_RESULT_IGNORED:
         break;
     }
 }

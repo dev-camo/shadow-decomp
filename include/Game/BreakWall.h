@@ -42,12 +42,11 @@ class BreakWall : public Gadget {
     /* The character info's command handler: command id 11 cracks the intact wall, a
      * WallJumpCommand (id 10) breaks the cracked wall (name inferred). */
     void OnCommand(CharCommand &command);
-    /* The model attack object's callback (name inferred). It reports 5 and leaves the health alone
-     * when the wall is neither intact nor cracked, or when the attack object still exists and has
-     * none of the bits 0x250 set in its word at 0x40. Otherwise it subtracts the attack's damage
-     * from the health; when the attack object is gone the bit test is skipped and the breaker stays
-     * empty. Once the health is used up the wall breaks and the callback reports 3; otherwise an
-     * intact wall is cracked and the callback reports 1. */
+    /* The damage callback of the model (name inferred). While the wall is intact or cracked, a
+     * Chaos Blast, a bullet or an explosion takes its damage from the health, and so does an attack
+     * whose attack object is gone, which leaves the breaker empty. Once the health is used up the
+     * wall breaks (ATTACK_RESULT_DESTROYED); until then an intact wall becomes a cracked one
+     * (ATTACK_RESULT_DAMAGED). Every other attack is blocked. */
     void OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* Starts the crash effect (SetEffectCrash3D_R) with the clump of the crash part and plays the
      * crash sound, both at the wall's position plus the offset in their record (name inferred). */

@@ -5,6 +5,7 @@
  * from the class. Method names marked "(name inferred)" are not original. Definitions are in
  * reverse address order (deferred inlining emits functions last-defined first). */
 #include "Game/BossCtrl.h"
+#include "Game/AttackKind.h"
 #include "Game/BossCtrlUnit.h"
 #include "Game/EffectLauncher.h"
 #include "Game/EggMeca411.h"
@@ -32,8 +33,8 @@ static const UnkBossParamRecordData s_recordData[] = {
 };
 
 static UnkBossParamRecord s_records[] = {
-    {s_recordData, -1, CULLING_GROUP_BOSS, 1.0f, 1, 1, false, 1, true},
-    {0, 20, CULLING_GROUP_BOSS, 1.0f, 1, 1, true, 1, false},
+    {s_recordData, -1, CULLING_GROUP_BOSS, 1.0f, 1, ATTACK_KIND_BODY, false, 1, true},
+    {0, 20, CULLING_GROUP_BOSS, 1.0f, 1, ATTACK_KIND_BODY, true, 1, false},
     {0, -1, 0, 1.0f, 6, 0, false, 6, false},
 };
 

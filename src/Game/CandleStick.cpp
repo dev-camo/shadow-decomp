@@ -94,9 +94,9 @@ class CandleStick : public Gadget {
      * info and the attack callback to the model and registers the com id with the switch counter
      * (name inferred). */
     void ApplyState();
-    /* The attack object's callback (behaviour inferred). A hit removes the attack's damage from
-     * the health; when it is used up the candle stick breaks. An attack whose flag word has bit
-     * 0x400 lights it. */
+    /* The damage callback (behaviour inferred). A hit removes the attack's damage from the health;
+     * when it is used up the candle stick breaks. An attack of a player or NPC with fire lights
+     * it. */
     void OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
 
     static const char *s_name;
@@ -287,12 +287,12 @@ void CandleStick::UpdateModelMatrix() {
 }
 
 void CandleStick::OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param) {
-    param.m_result = 1;
+    param.m_result = ATTACK_RESULT_DAMAGED;
 
     if (!m_data->m_flags.Test(1) && IsAttackedByPlayerOrNpc(param)) {
         boost::shared_ptr<CharaColliAttack> attack(param.m_attacker.lock());
 
-        if (attack.get() != 0 && (attack->m_kindFlags & 0x400) != 0) {
+        if (attack.get() != 0 && (attack->m_kindFlags & ATTACK_KIND_FIRE) != 0) {
             m_flags.Set(1);
         }
     }
@@ -301,7 +301,7 @@ void CandleStick::OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam
         m_data->m_health -= param.m_damage;
 
         if (IsZero(m_data->m_health) || m_data->m_health < 0.0f) {
-            param.m_result = 3;
+            param.m_result = ATTACK_RESULT_DESTROYED;
 
             if (!m_flags.Test(0)) {
                 m_flags.Set(0);

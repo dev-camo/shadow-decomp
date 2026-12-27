@@ -158,21 +158,14 @@ void ChaosSpear::OnAttackCallback1(AttackCallbackParam &param) {
     UnkResult_80051B58 *result = static_cast<UnkResult_80051B58 *>(param.m_payload);
 
     result->field_0x38 = param.m_result;
-    /* Kinds 1, 3 and 5 set the result's field_0x34, which makes Update stop the spear. Kind 8 is a
-     * real value (ThreatObj and the Chao store it, see AttackCallbackParam) that leaves the result
-     * as it is.
-     * Matching workaround: the explicit empty case 8 is inferred. The original's jump table (USA
-     * (GUPE8P) 0x80559F58) has nine entries, 0 to 8, and kind 8's entry shares the default exit, so
-     * the table does not prove the label existed; without the label this compiler tests the kinds
-     * with compares and emits no table (the function is 140 bytes against the original's 136).
-     * Revisit when another form that reproduces the table is found. */
+    /* An object that ignores the attack does not stop the spear. */
     switch (param.m_result) {
-    case 1:
-    case 3:
-    case 5:
+    case ATTACK_RESULT_DAMAGED:
+    case ATTACK_RESULT_DESTROYED:
+    case ATTACK_RESULT_BLOCKED:
         result->field_0x34 = 1;
         break;
-    case 8:
+    case ATTACK_RESULT_IGNORED:
         break;
     }
 }

@@ -70,12 +70,11 @@ class CityBombBig : public Gadget {
     /* The character info's command handler: command 0x1A enters state 0 unless the state is 2,
      * command 0x1B enters state 1 only from state 0. Every command is marked as received. */
     void OnCommand(CharCommand &command);
-    /* The callback that the constructor passes to the attack object's SetDamageCallback. Stores 5
-     * in the parameter's m_result; in state 1 it stores 1 there instead, subtracts the parameter's
-     * m_damage from the health and copies its m_normal to its field_0x40. When the health is then
-     * below 0, or 0 as IsNearZero judges it, it stores 3 and, unless bit 0 of m_stateFlags is
-     * already set, passes the attacker (GetAttacker), when there is one, to AddScore with
-     * SCORE_CITY_BIG_BOMB, and sets the bit. */
+    /* The damage callback. In STATE_ARMED every attack takes its damage from the health
+     * (ATTACK_RESULT_DAMAGED), and the parameter's m_normal is copied to its field_0x40. When the
+     * health is then below 0, or 0 as IsNearZero judges it, the result is ATTACK_RESULT_DESTROYED
+     * and, unless bit 0 of m_stateFlags is already set, the attacker (GetAttacker), when there is
+     * one, gets SCORE_CITY_BIG_BOMB and the bit is set. Outside that state attacks are blocked. */
     void OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
 
     static const char *s_name;

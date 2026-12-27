@@ -268,8 +268,8 @@ void Stick::OnAttack(AttackCallbackParam &param) {
         boost::weak_ptr<CharInfo> attacker;
 
         if (boost::shared_ptr<CharaColliAttack> attack = param.m_attacker.lock()) {
-            if ((attack->m_kindFlags & 2) != 0) {
-                param.m_result = 5;
+            if ((attack->m_kindFlags & ATTACK_KIND_JUMP) != 0) {
+                param.m_result = ATTACK_RESULT_BLOCKED;
                 return;
             }
             attacker = attack->m_owner;
@@ -279,10 +279,10 @@ void Stick::OnAttack(AttackCallbackParam &param) {
             AddScore(breaker, SCORE_STAGE_BREAK_OBJ);
         }
 
-        param.m_result = 3;
+        param.m_result = ATTACK_RESULT_DESTROYED;
         m_state = STATE_HIT;
     } else {
-        param.m_result = 5;
+        param.m_result = ATTACK_RESULT_BLOCKED;
     }
 }
 

@@ -79,7 +79,7 @@ void AttackObject::fn_80198EB8(AttackCallbackParam &param) {
 void AttackObject::fn_80198EB4(AttackCallbackParam &param) {}
 
 void AttackObject::fn_80198E80(AttackCallbackParam &param) {
-    param.m_result = 5;
+    param.m_result = ATTACK_RESULT_BLOCKED;
     fn_80190FCC(param);
 }
 

@@ -473,16 +473,16 @@ void Helicopter::ReleaseRider() {
 }
 
 void Helicopter::OnAttack(AttackCallbackParam &param) {
-    param.m_result = 5;
+    param.m_result = ATTACK_RESULT_BLOCKED;
 
     boost::shared_ptr<CharaColliAttack> attack = param.m_attacker.lock();
 
-    if (attack.get() != 0 && (attack->m_kindFlags & 2) == 0) {
-        param.m_result = 1;
+    if (attack.get() != 0 && (attack->m_kindFlags & ATTACK_KIND_JUMP) == 0) {
+        param.m_result = ATTACK_RESULT_DAMAGED;
         if (!m_states.Test(STATE_DESTROYED)) {
             m_health -= param.m_damage;
             if (m_health < 0.0f || IsNearZero(m_health)) {
-                param.m_result = 3;
+                param.m_result = ATTACK_RESULT_DESTROYED;
 
                 boost::shared_ptr<CharInfo> attacker = GetAttacker(param);
 

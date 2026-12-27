@@ -47,12 +47,9 @@ class BlastBreak : public Gadget {
     void ReadOwner(SetAdapter *owner);
     /* When there is a model, passes it the character info's matrix (name inferred). */
     void UpdateModelMatrix();
-    /* The callback in the second callback member (0x1C) of the attack object of the part "col"
-     * (name inferred). In STATE_WAITING, an attack whose attack object still exists and has bit
-     * 0x10 of its word at 0x40 set passes that object's owner to AddScore with SCORE_BLAST_OBJ when
-     * the owner still exists, then, with or without that call, gets the result 3 (param's word at
-     * 0x54) and switches the state to STATE_HIT; when that bit is clear, the result is 5. Without
-     * an attack object, or outside STATE_WAITING, the result is 5. */
+    /* The damage callback of the part "col" (name inferred). In STATE_WAITING a Chaos Blast
+     * switches the state to STATE_HIT and gets ATTACK_RESULT_DESTROYED, and its attacker, when
+     * there is one, gets SCORE_BLAST_OBJ. Every other attack is blocked. */
     void OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
 
     /* The values of m_state (names inferred, as in BreakObj, whose state machine is the same). */

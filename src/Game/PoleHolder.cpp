@@ -138,7 +138,7 @@ FallingStoneHard::FallingStoneHard(SetAdapter *owner, StonePole *pole, u32 index
         attack->m_attackEnabled = false;
         attack->m_damage = 1.0f;
         attack->m_strength = 4;
-        attack->m_kindFlags = 1;
+        attack->m_kindFlags = ATTACK_KIND_BODY;
         attack->m_hitBeforeCallback =
             AttackCallback(boost::bind(&FallingStoneHard::SetPushDirection, this, _1));
         attack->m_hitAfterCallback =
@@ -220,14 +220,14 @@ void FallingStoneHard::SetPushDirection(AttackCallbackParam &param) {
 }
 
 void FallingStoneHard::OnHit(AttackCallbackParam &param) {
-    if ((param.m_result & 1) != 0 && !m_pole->IsStoneRemovalQueued(m_index)) {
+    if ((param.m_result & ATTACK_RESULT_FLAG_HIT) != 0 && !m_pole->IsStoneRemovalQueued(m_index)) {
         Break();
         m_pole->QueueStoneRemoval(m_index);
     }
 }
 
 void FallingStoneHard::OnAttack(AttackCallbackParam &param) {
-    param.m_result = 1;
+    param.m_result = ATTACK_RESULT_DAMAGED;
 
     if (m_pole->m_state == 0 && !IsZero(param.m_damage)) {
         m_pole->Fall();
@@ -236,7 +236,7 @@ void FallingStoneHard::OnAttack(AttackCallbackParam &param) {
     m_health -= param.m_damage;
 
     if (m_health < 0.0001f) {
-        param.m_result = 3;
+        param.m_result = ATTACK_RESULT_DESTROYED;
 
         if (!m_pole->IsStoneRemovalQueued(m_index)) {
             /* The attacker's pointer is released before Break(), as in the original. */
@@ -286,7 +286,7 @@ void FallingStoneSoft::Break() {
 }
 
 void FallingStoneSoft::OnAttack(AttackCallbackParam &param) {
-    param.m_result = 1;
+    param.m_result = ATTACK_RESULT_DAMAGED;
 
     if (m_pole->m_state == 0 && !IsZero(param.m_damage)) {
         m_pole->Fall();
@@ -573,7 +573,7 @@ void StonePole::CreateCollision() {
 }
 
 void StonePole::OnAttack(AttackCallbackParam &param) {
-    param.m_result = 1;
+    param.m_result = ATTACK_RESULT_DAMAGED;
 
     if (m_state == 0 && !IsZero(param.m_damage)) {
         Fall();

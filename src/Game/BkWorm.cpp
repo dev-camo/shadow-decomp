@@ -116,13 +116,14 @@ void BkWormBase::fn_801A8020(AttackCallbackParam *param) {
         return;
     }
     if (!param->m_attacker.expired()) {
-        if (param->m_attacker.lock()->m_kindFlags & 0x2B0) {
+        if (param->m_attacker.lock()->m_kindFlags & (ATTACK_KIND_CHAOS_BLAST | ATTACK_KIND_VEHICLE |
+                                                     ATTACK_KIND_STICK | ATTACK_KIND_EXPLOSION)) {
             EnemyStatusCommon::fn_801A8020(param);
             return;
         }
     }
     fn_8019AA40(this, 0x6025, true);
-    param->m_result = 5;
+    param->m_result = ATTACK_RESULT_BLOCKED;
 }
 
 void BkWormBase::fn_801919C0() {

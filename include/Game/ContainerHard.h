@@ -28,8 +28,7 @@ namespace Container {
  * these differences (behaviour inferred from the code):
  * - Its model comes from the resource 0xCB.
  * - GetScoreId returns the rows of the hard containers.
- * - OnAttack refuses an attack when any of bits 0 to 2 of the attack object's flags at 0x40 is set,
- *   where ContainerNormal tests bit 1 only.
+ * - OnAttack blocks body blows, jumps and dashes, where ContainerNormal blocks only jumps.
  * - Initialize does not copy the owner's parameters; only ResetFromOwner does.
  * - Of a PickupCommand's data it keeps only the picker; it does not record the command's vectors
  *   and float.
@@ -123,9 +122,8 @@ class ContainerHard : public GadgetPickup::PickupBase {
     void SpawnContents();
     /* As ContainerNormal::UpdateMotion. */
     void UpdateMotion(float dt);
-    /* The model's attack callback; as ContainerNormal::OnAttack, except that it stores 5 in
-     * param.m_result when any of bits 0 to 2 of the attack object's flags at 0x40 is set (mask 7),
-     * not only bit 1. */
+    /* The damage callback of the model; as ContainerNormal::OnAttack, except that it blocks body
+     * blows and dashes too, not only jumps. */
     void OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* As ContainerNormal::SpawnDebris. */
     void SpawnDebris();

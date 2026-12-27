@@ -221,24 +221,24 @@ void Score::UpdateModelMatrix() {
 }
 
 void Score::OnAttack(AttackCallbackParam &param) {
-    param.m_result = 5;
+    param.m_result = ATTACK_RESULT_BLOCKED;
 
     if (m_state == 1) {
         if (boost::shared_ptr<CharaColliAttack> attack = param.m_attacker.lock()) {
-            if (attack->m_kindFlags & 0x10) {
-                param.m_result = 3;
+            if (attack->m_kindFlags & ATTACK_KIND_CHAOS_BLAST) {
+                param.m_result = ATTACK_RESULT_DESTROYED;
                 if (ManagerTask::s_table != 0) {
                     ManagerTask::s_table->Reset(m_id);
                 }
                 return;
             }
-            if (attack->m_kindFlags & 0x2) {
-                param.m_result = 5;
+            if (attack->m_kindFlags & ATTACK_KIND_JUMP) {
+                param.m_result = ATTACK_RESULT_BLOCKED;
                 return;
             }
         }
 
-        param.m_result = 1;
+        param.m_result = ATTACK_RESULT_DAMAGED;
         /* The copy of the attack's pointer is released before the table is checked. */
         {
             boost::weak_ptr<CharaColliAttack> weakAttack = param.m_attacker;
@@ -255,8 +255,8 @@ void Score::OnAttack(AttackCallbackParam &param) {
         }
     } else if (m_state == 2 || m_state == 3) {
         if (boost::shared_ptr<CharaColliAttack> attack = param.m_attacker.lock()) {
-            if (attack->m_kindFlags & 0x10) {
-                param.m_result = 3;
+            if (attack->m_kindFlags & ATTACK_KIND_CHAOS_BLAST) {
+                param.m_result = ATTACK_RESULT_DESTROYED;
                 if (ManagerTask::s_table != 0) {
                     ManagerTask::s_table->Reset(m_id);
                 }

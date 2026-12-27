@@ -482,16 +482,16 @@ void Walker::fn_801AD61C(AttackCallbackParam &param) {
         bool strong = param.m_attacker.lock()->m_strength >= 1;
 
         if (strong && param.m_point.y < m_position.y) {
-            param.m_result = 5;
+            param.m_result = ATTACK_RESULT_BLOCKED;
             return;
         }
     }
 
     fn_801AD7DC(param.m_damage, &param.m_point, &param.m_normal);
     if (fn_801B64F8() <= 0.0f) {
-        param.m_result = 3;
+        param.m_result = ATTACK_RESULT_DESTROYED;
     } else {
-        param.m_result = 1;
+        param.m_result = ATTACK_RESULT_DAMAGED;
     }
 }
 

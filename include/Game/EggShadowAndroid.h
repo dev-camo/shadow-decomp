@@ -110,9 +110,9 @@ class EggShadowAndroid : public EnemyWalkerCommon {
     /* For APPEAR_OFFSET outside its boundary, passes 1 to status slot 0x3C and 0 to slot 0x30;
      * otherwise 0 and 1. */
     virtual void fn_801A7FA0();
-    /* Passes the attack to the status handler when it has one of the bits 0xBF4, or bit 3 while
-     * DAMAGE_NO_HOMING is clear; otherwise sets the parameter's m_result to 5. An attack with bit 3
-     * also sets m_hitByHomingAttack. */
+    /* Passes the attack to the status handler, except that body blows, jumps and fire are blocked,
+     * and homing attacks too while DAMAGE_NO_HOMING is set. A homing attack also sets
+     * m_hitByHomingAttack. */
     virtual void fn_801A8020(SonicteamUSA::System::CharaColli::AttackCallbackParam *param);
     virtual ScoreId GetScoreId();
     /* Builds the display model from the pack's SHADOW.MTP motion. */

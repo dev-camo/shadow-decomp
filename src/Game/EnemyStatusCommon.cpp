@@ -86,7 +86,7 @@ void EnemyCharaColliModule::fn_801A9C70() {
             attack->m_damage = 1.0f;
             attack->m_strength = 1;
             attack->m_defense = 1;
-            attack->m_kindFlags = 1;
+            attack->m_kindFlags = ATTACK_KIND_BODY;
             attack->m_attackEnabled = true;
             attack->m_damageEnabled = true;
             attack->m_hitBeforeCallback =
@@ -209,7 +209,7 @@ void EnemyCharaColliModule::fn_801A93EC(AttackCallbackParam &param) {
 }
 
 void EnemyCharaColliModule::fn_801A93B0(AttackCallbackParam &param) {
-    param.m_result = 5;
+    param.m_result = ATTACK_RESULT_BLOCKED;
     m_enemy->m_status->fn_801A8020(&param);
 }
 
@@ -436,7 +436,7 @@ void EnemyStatusCommon::fn_801A8258(EnemyColliDetectArgs &args) {
 }
 
 void EnemyStatusCommon::fn_801A8020(AttackCallbackParam *param) {
-    param->m_result = 1;
+    param->m_result = ATTACK_RESULT_DAMAGED;
     boost::shared_ptr<CharInfo> attacker = param->m_attacker.lock()->m_owner.lock();
 
     float before = m_hp;

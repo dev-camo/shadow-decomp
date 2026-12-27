@@ -144,21 +144,15 @@ void BulletGun::OnAttackCallback1(AttackCallbackParam &param) {
     m_attack->AddHit(param.m_defender);
     UnkResult_80051B58 *result = static_cast<UnkResult_80051B58 *>(param.m_payload);
     result->field_0x38 = param.m_result;
-    /* The original emits a 9-entry jump table covering cases 0..8, with 0, 2, 4, 6, 7 and 8
-     * empty. */
+    /* An object that ignores the attack does not stop the bullet. */
     switch (param.m_result) {
-    case 1:
-    case 3:
-    case 5:
+    case ATTACK_RESULT_DAMAGED:
+    case ATTACK_RESULT_DESTROYED:
+    case ATTACK_RESULT_BLOCKED:
         m_hitResult = 1;
         result->field_0x34 = 1;
         break;
-    case 0:
-    case 2:
-    case 4:
-    case 6:
-    case 7:
-    case 8:
+    case ATTACK_RESULT_IGNORED:
         break;
     }
 }

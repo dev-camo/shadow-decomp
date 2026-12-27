@@ -82,12 +82,10 @@ class Balloon : public Gadget {
     /* The model's collision callback: gives the "item" to the first player that touches the balloon
      * (ForEachPlayerHit, GiveItem), whatever m_state is, and sets STATE_DONE. */
     void OnCollision(ColliDetectArgs &args);
-    /* The attack callback of the model's attack object "col". In the three moving states: when the
-     * attack object exists and its word at 0x40 has neither bit 0x40 nor bit 0x200 set, the
-     * parameter's word at 0x54 becomes 5 and nothing else happens. Otherwise that word becomes 3;
-     * then, when the attack object and its owner still exist, the owner is given the "item"
-     * (GiveItem), and m_state becomes STATE_DONE whether or not that happened. In every other state
-     * the word at 0x54 becomes 5. */
+    /* The damage callback of the model's part "col". In the three moving states a bullet or an
+     * explosion bursts the balloon, and so does an attack whose attack object no longer exists: the
+     * attacker, when there is one, is given the "item" (GiveItem), m_state becomes STATE_DONE and
+     * the result is ATTACK_RESULT_DESTROYED. Every other attack is blocked. */
     void OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* The character info's command handler. Only command 0x14 (a VacuumCommand) is handled: when
      * there is a model, it calls the model's DisableAllCollisionSettings, creates a VacuumBalloon

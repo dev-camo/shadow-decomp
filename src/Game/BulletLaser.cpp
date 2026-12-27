@@ -88,8 +88,9 @@ class Laser : public Weapon::Bullet::BulletBase {
     /* The two callbacks the attack object is created with, in the order of fn_8005A300's callback0
      * and callback1. The first stores the normalised velocity in the parameter's m_direction and
      * the type's speed in m_speed. The second passes m_defender to AddHit of the attack object when
-     * there is one, copies m_result to the result's field_0x38 and, when it is 1, 3 or 5, sets the
-     * result's field_0x34 to 1. */
+     * there is one, copies m_result to the result's field_0x38 and, when it is
+     * ATTACK_RESULT_DAMAGED, ATTACK_RESULT_DESTROYED or ATTACK_RESULT_BLOCKED, sets the result's
+     * field_0x34 to 1. */
     void OnAttackCallback0(AttackCallbackParam &param);
     void OnAttackCallback1(AttackCallbackParam &param);
 
@@ -284,17 +285,15 @@ void Laser::OnAttackCallback1(AttackCallbackParam &param) {
     UnkResult_80051B58 *result = static_cast<UnkResult_80051B58 *>(param.m_payload);
 
     result->field_0x38 = param.m_result;
-    /* Matching workaround: the explicit empty case 8 is inferred, as in BulletChaosSpear.cpp: the
-     * original's jump table (USA (GUPE8P) 0x80546098) has nine entries, 0 to 8, and without the
-     * label this compiler tests the kinds with compares and emits no table. Revisit when another
-     * form that reproduces the table is found. */
+    /* Nothing is set here for an object that ignores the attack, but the laser stops at it all the
+     * same: Update calls fn_8005A9D0 with stopAtHit, which sets field_0x34 after the callbacks. */
     switch (param.m_result) {
-    case 1:
-    case 3:
-    case 5:
+    case ATTACK_RESULT_DAMAGED:
+    case ATTACK_RESULT_DESTROYED:
+    case ATTACK_RESULT_BLOCKED:
         result->field_0x34 = 1;
         break;
-    case 8:
+    case ATTACK_RESULT_IGNORED:
         break;
     }
 }

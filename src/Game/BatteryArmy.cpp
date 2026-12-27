@@ -211,13 +211,13 @@ void BatteryArmy::GetPosition(Vector3 *position, UnkRotation3 *rotation) {
 void BatteryArmy::OnAttack(AttackCallbackParam &param) {
     if (m_state == 1) {
         if (m_damageTimer > 0.0f) {
-            param.m_result = 5;
+            param.m_result = ATTACK_RESULT_BLOCKED;
             return;
         }
 
         if (boost::shared_ptr<CharaColliAttack> attack = param.m_attacker.lock()) {
-            if (attack->m_kindFlags & 0x12) {
-                param.m_result = 5;
+            if (attack->m_kindFlags & (ATTACK_KIND_JUMP | ATTACK_KIND_CHAOS_BLAST)) {
+                param.m_result = ATTACK_RESULT_BLOCKED;
                 return;
             }
 
@@ -227,7 +227,7 @@ void BatteryArmy::OnAttack(AttackCallbackParam &param) {
                 if (boost::shared_ptr<CharInfo> owner = attack->m_owner.lock()) {
                     AddScore(owner, SCORE_BATTERY_ARMY);
                 }
-                param.m_result = 3;
+                param.m_result = ATTACK_RESULT_DESTROYED;
             } else if (param.m_damage > 0.9f) {
                 if (m_camera.get() != 0) {
                     UnkManager_80009548::Instance()->StartShake(
@@ -236,16 +236,16 @@ void BatteryArmy::OnAttack(AttackCallbackParam &param) {
                 if (m_model.get() != 0) {
                     m_model->StartBlink(1.0f);
                 }
-                param.m_result = 1;
+                param.m_result = ATTACK_RESULT_DAMAGED;
                 m_damageTimer = 2.0f;
             } else {
-                param.m_result = 5;
+                param.m_result = ATTACK_RESULT_BLOCKED;
             }
             return;
         }
     }
 
-    param.m_result = 5;
+    param.m_result = ATTACK_RESULT_BLOCKED;
 }
 
 void BatteryArmy::Update(float dt) {

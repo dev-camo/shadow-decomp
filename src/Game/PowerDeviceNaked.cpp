@@ -396,15 +396,15 @@ void PowerDeviceNaked::OnAttack(AttackCallbackParam &param) {
     if (m_state == 0 && !m_flags.Test(0) && IsAttackedByPlayerOrNpc(param)) {
         boost::shared_ptr<CharaColliAttack> attack = param.m_attacker.lock();
 
-        if (attack.get() != 0 && !(attack->m_kindFlags & 2)) {
+        if (attack.get() != 0 && !(attack->m_kindFlags & ATTACK_KIND_JUMP)) {
             PowerDeviceNakedSetState *state =
                 dynamic_cast<PowerDeviceNakedSetState *>(m_owner->m_adapterState);
 
             state->m_health -= param.m_damage;
-            param.m_result = 1;
+            param.m_result = ATTACK_RESULT_DAMAGED;
 
             if (state->m_health < 0.0001f) {
-                param.m_result = 3;
+                param.m_result = ATTACK_RESULT_DESTROYED;
                 m_flags.Set(0);
                 m_flags.Reset(1);
 
@@ -427,7 +427,7 @@ void PowerDeviceNaked::OnAttack(AttackCallbackParam &param) {
         }
     }
 
-    param.m_result = 5;
+    param.m_result = ATTACK_RESULT_BLOCKED;
 }
 
 static GadgetParamInfo s_paramInfo[] = {

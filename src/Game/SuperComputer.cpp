@@ -188,7 +188,7 @@ inline bool SetSuperComputer::IsDamageable() const {
 }
 
 void SetSuperComputer::OnAttack(AttackCallbackParam &param) {
-    param.m_result = 5;
+    param.m_result = ATTACK_RESULT_BLOCKED;
     if (m_recoveryTime > 0.0f) {
         return;
     }
@@ -197,7 +197,9 @@ void SetSuperComputer::OnAttack(AttackCallbackParam &param) {
     }
 
     if (boost::shared_ptr<CharaColliAttack> attack = param.m_attacker.lock()) {
-        if ((attack->m_kindFlags & 0x3D0) == 0) {
+        if ((attack->m_kindFlags &
+             (ATTACK_KIND_CHAOS_BLAST | ATTACK_KIND_BULLET | ATTACK_KIND_STICK | ATTACK_KIND_LASER |
+              ATTACK_KIND_EXPLOSION)) == 0) {
             return;
         }
 
@@ -207,10 +209,10 @@ void SetSuperComputer::OnAttack(AttackCallbackParam &param) {
             if (boost::shared_ptr<CharInfo> attacker = attack->m_owner.lock()) {
                 AddScore(attacker, SCORE_RING);
             }
-            param.m_result = 3;
+            param.m_result = ATTACK_RESULT_DESTROYED;
         } else {
             AudioManager::Instance()->Play(0x7841, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
-            param.m_result = 1;
+            param.m_result = ATTACK_RESULT_DAMAGED;
         }
     }
 }

@@ -83,7 +83,7 @@ ElecSecurityCode::ElecSecurityCode(s32 type, const Vector3 &position,
     m_attack = m_model->CreateAttack(m_type);
 
     if (boost::shared_ptr<CharaColliAttack> attack = m_attack.lock()) {
-        attack->SetAttack(1, 1.0f, 1,
+        attack->SetAttack(1, 1.0f, ATTACK_KIND_BODY,
                           AttackCallback(boost::bind(&ElecSecurityCode::fn_80156344, this, _1)),
                           AttackCallback(boost::bind(&ElecSecurityCode::fn_80156340, this, _1)));
         attack->SetDamageCallback(
@@ -413,9 +413,9 @@ void ElecSecurityCode::fn_80156340(AttackCallbackParam &param) {}
 
 void ElecSecurityCode::OnAttack(AttackCallbackParam &param) {
     if (m_state == 1) {
-        param.m_result = 3;
+        param.m_result = ATTACK_RESULT_DESTROYED;
         m_state = 2;
     } else {
-        param.m_result = 5;
+        param.m_result = ATTACK_RESULT_BLOCKED;
     }
 }

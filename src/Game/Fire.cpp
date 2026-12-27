@@ -128,8 +128,9 @@ void Fire::OnCommand(CharCommand &command) {
 void Fire::OnAttack(AttackCallbackParam &param) {
     if (m_state == 1) {
         if (boost::shared_ptr<CharaColliAttack> attack = param.m_attacker.lock()) {
-            if ((attack->m_kindFlags & 0x95) == 0) {
-                param.m_result = 5;
+            if ((attack->m_kindFlags & (ATTACK_KIND_BODY | ATTACK_KIND_DASH |
+                                        ATTACK_KIND_CHAOS_BLAST | ATTACK_KIND_STICK)) == 0) {
+                param.m_result = ATTACK_RESULT_BLOCKED;
                 return;
             }
 
@@ -137,13 +138,13 @@ void Fire::OnAttack(AttackCallbackParam &param) {
                 AddScore(attacker, SCORE_FIRE);
             }
 
-            param.m_result = 3;
+            param.m_result = ATTACK_RESULT_DESTROYED;
             m_state = 2;
             return;
         }
     }
 
-    param.m_result = 5;
+    param.m_result = ATTACK_RESULT_BLOCKED;
 }
 
 void Fire::fn_80104040(AttackCallbackParam &param) {

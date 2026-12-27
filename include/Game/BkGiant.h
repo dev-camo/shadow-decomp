@@ -110,8 +110,8 @@ class BkGiant : public EnemyWalkerCommon {
     /* Created by fn_8019B3A0 with the kind of m_setData.weaponType; fn_801A84DC drops it (after
      * placing it at an offset from the enemy) and the destructor deletes it. */
     /* 0x29C */ EnemyWeapon *m_weapon;
-    /* Counts the hits by attacks with bit 3 of their flags (fn_801A8020); fn_8019B3A8 clears it
-     * once m_hitTimer passes 10 (name inferred). */
+    /* Counts the homing attacks that hit (fn_801A8020); fn_8019B3A8 clears it once m_hitTimer
+     * passes 10 (name inferred). */
     /* 0x2A0 */ int m_hitCount;
     /* Time since the last such hit: fn_801A8020 clears it and fn_8019B3A8 advances it (name
      * inferred). */

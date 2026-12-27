@@ -382,8 +382,8 @@ void FallBuilding::OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackPara
     if (m_state == 0 && !m_flags.Test(0) && IsAttackedByPlayerOrNpc(param)) {
         boost::shared_ptr<CharaColliAttack> attack = param.m_attacker.lock();
 
-        if (attack.get() != 0 && (attack->m_kindFlags & 0x10) != 0) {
-            param.m_result = 1;
+        if (attack.get() != 0 && (attack->m_kindFlags & ATTACK_KIND_CHAOS_BLAST) != 0) {
+            param.m_result = ATTACK_RESULT_DAMAGED;
 
             if (m_config->field_0x18) {
                 StageStatus *stageStatus = StageStatus::Instance();
@@ -402,7 +402,7 @@ void FallBuilding::OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackPara
         }
     }
 
-    param.m_result = 5;
+    param.m_result = ATTACK_RESULT_BLOCKED;
 }
 
 const char *FallBuildingHolder::s_name = "FallBuildingHolder";

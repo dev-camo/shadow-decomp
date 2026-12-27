@@ -73,11 +73,12 @@ class Bomb : public PartsBase {
     /* Creates a probe sphere at the zero vector with a radius of 0 for the diablon (CreateSphere
      * with 0x40000, CULLING_GROUP_ENEMY_ATTACK and 0) and stores it in m_probe; UpdateProbe moves
      * and sizes it later. When the probe pointer is not null, sets the probe's byte at 0x2C, asks
-     * CreateAttack for its attack object and keeps it in m_attack; when that locks, passes 4, 1.0f,
-     * 0x100 and the callbacks OnHitBefore and OnHitAfter to its SetAttack and stores the diablon in
-     * its m_owner. Then, in either case, stops m_sound, requests sound 0x7E34 at the diablon's
-     * position (AudioManager::Play plays nothing when its sound setup returns null) and asks
-     * fn_8034DE08 for an object of kind 7 there with -2, discarding the result. */
+     * CreateAttack for its attack object and keeps it in m_attack; when that locks, makes it a
+     * laser with the strength 4, the damage 1 and the callbacks OnHitBefore and OnHitAfter
+     * (SetAttack) and stores the diablon in its m_owner. Then, in either case, stops m_sound,
+     * requests sound 0x7E34 at the diablon's position (AudioManager::Play plays nothing when its
+     * sound setup returns null) and asks fn_8034DE08 for an object of kind 7 there with -2,
+     * discarding the result. */
     void Explode();
     /* Asks the diablon's Effect for effect 0x32 (RequestEffect) and, when it locks, passes a
      * matrix with the identity rotation and the translation (m_position.x, 0, m_position.z) to

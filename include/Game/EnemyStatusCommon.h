@@ -66,10 +66,11 @@ class EnemyCharaColliModule {
     void fn_801A9844(bool arg0, bool arg1);
     /* Calls m_detectCallback with the hits of m_collision when there are any. */
     void fn_801A9910();
-    /* fn_801A9C70 binds these callbacks to the attack collider. fn_801A93B0 sets the result
-     * to 5 and passes the parameter to fn_801A8020. fn_801A93EC stores the hit position
-     * relative to the attacker in field_0x34. If IsDamageTimerActive returns true and the
-     * other collider belongs to a player (CATEGORY_PLAYER), it sets field_0x30 to 1. */
+    /* fn_801A9C70 installs the first as the damage callback of the attack object and the second as
+     * its callback before a hit. The first sets param.m_result to ATTACK_RESULT_BLOCKED and passes
+     * the parameter to the status's fn_801A8020, which can change it. The second stores the hit
+     * position relative to the attacker in param.m_direction. If IsDamageTimerActive returns true
+     * and the defender belongs to a player (CATEGORY_PLAYER), it sets param.m_isCancelled. */
     void fn_801A93B0(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     void fn_801A93EC(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* Creates the collision object (from the enemy's collision data when it has an entry, else a

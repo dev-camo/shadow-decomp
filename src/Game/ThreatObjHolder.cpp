@@ -310,7 +310,7 @@ void ThreatObj::fn_8013F390(SonicteamUSA::System::CharaColli::AttackCallbackPara
                 }
             }
 
-            param.m_result = 3;
+            param.m_result = ATTACK_RESULT_DESTROYED;
 
             GadgetBuilder::SoundInfo *soundInfo = GadgetBuilder::FindSoundInfo(
                 static_cast<GadgetBuilder::GadgetData *>(
@@ -324,10 +324,10 @@ void ThreatObj::fn_8013F390(SonicteamUSA::System::CharaColli::AttackCallbackPara
 
             m_state = 2;
         } else {
-            param.m_result = 1;
+            param.m_result = ATTACK_RESULT_DAMAGED;
         }
     } else {
-        param.m_result = 8;
+        param.m_result = ATTACK_RESULT_IGNORED;
     }
 }
 

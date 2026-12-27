@@ -164,7 +164,7 @@ void SetMagmaGuard::UpdateModelMatrix() {
 }
 
 void SetMagmaGuard::OnAttack(AttackCallbackParam &param) {
-    param.m_result = 5;
+    param.m_result = ATTACK_RESULT_BLOCKED;
     if (m_recoveryTime > 0.0f) {
         return;
     }
@@ -173,11 +173,13 @@ void SetMagmaGuard::OnAttack(AttackCallbackParam &param) {
     }
 
     if (boost::shared_ptr<CharaColliAttack> attack = param.m_attacker.lock()) {
-        if ((attack->m_kindFlags & 0x3D1) == 0) {
+        if ((attack->m_kindFlags &
+             (ATTACK_KIND_BODY | ATTACK_KIND_CHAOS_BLAST | ATTACK_KIND_BULLET | ATTACK_KIND_STICK |
+              ATTACK_KIND_LASER | ATTACK_KIND_EXPLOSION)) == 0) {
             return;
         }
 
-        param.m_result = 1;
+        param.m_result = ATTACK_RESULT_DAMAGED;
         m_health -= param.m_damage;
         if (m_health <= 0.0f) {
             m_state = 2;

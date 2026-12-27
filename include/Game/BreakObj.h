@@ -58,12 +58,11 @@ class BreakObj : public Gadget {
     /* When there is a model, places it at the character info's position, turned by the y angle
      * of its rotation (name inferred). */
     void UpdateModelMatrix();
-    /* The callback in the second callback member (0x1C) of the attack object of the kind's part
-     * (name inferred). In state 1, an attack whose attack object still exists and has bit 1 of its
-     * word at 0x40 set gets the result 5. Any other attack whose attack object still exists passes
-     * that object's owner, when it still exists, to AddScore with SCORE_BREAK_OBJ_GUN for kind 0 or
-     * SCORE_BREAK_OBJ_BK for kind 1 (no call for another kind), gets the result 3 and switches the
-     * state to 2. Without an attack object, or outside state 1, the result is 5. */
+    /* The damage callback of the kind's part (name inferred). In STATE_WAITING, an attack that is
+     * not a jump and whose attack object still exists gives its owner, when there is one,
+     * SCORE_BREAK_OBJ_GUN for kind 0 or SCORE_BREAK_OBJ_BK for kind 1 (nothing for another kind),
+     * gets ATTACK_RESULT_DESTROYED and switches the state to STATE_HIT. Every other attack is
+     * blocked. */
     void OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* Does nothing without a model or without a model entry 1000 plus the kind
      * (GadgetModelInfo::GetPartInfo). Otherwise breaks the clump that ResourceManager::GetData

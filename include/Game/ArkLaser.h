@@ -46,9 +46,9 @@ class ArkLaser : public Gadget {
      * ARKLASER.BIN (CreateGadgetModelInfo) and creates the probe: CreateCylinder with half the
      * length and s_radius as the floats, 0x140000, CULLING_GROUP_GADGET and 0, g_zeroVector, a
      * rotation of 90 degrees about x and 0. It then creates the probe's attack object
-     * (CreateAttack), gives it the two callbacks (SetAttack(4, 1.0f, 0x100, OnHitBefore,
-     * OnHitAfter)), clears its byte at 0x54, calls the probe's UnkSlot2(-1) and sets state 1. The
-     * locked attack pointer is used without a null test. */
+     * (CreateAttack), makes it a laser with the strength 4, the damage 1 and the two callbacks
+     * (SetAttack), switches its attack off (m_attackEnabled), calls the probe's UnkSlot2(-1) and
+     * sets state 1. The locked attack pointer is used without a null test. */
     ArkLaser(Task *parent, SetAdapter *owner);
     /* When m_effect has not expired: clears ELEMENT_ACTIVE of the effect if it locks, and resets
      * m_effect. Then stops m_sound. */
@@ -79,15 +79,15 @@ class ArkLaser : public Gadget {
     void OnHitBefore(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* The second callback of the probe's attack object (name inferred); it does nothing. */
     void OnHitAfter(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
-    /* Changes the state (name inferred). When the current state is 3, it first clears the byte at
-     * 0x54 of the probe's attack object (CharaColliManager::GetAttack), calls the probe's
-     * UnkSlot2(-1) and stops m_sound. Then, for the new state 1, it clears the timer and requests
-     * sound 0x7737 at the character info's position (AudioManager::Play returns without it when its
-     * sound setup returns null); for 5, it clears the timer; for 3, it sets the attack object's
-     * byte at 0x54 to 1, calls the probe's UnkSlot1(-1) and starts sound 0x7738 at the character
-     * info's position in m_sound. Last it calls OnStateChange and stores the state. Both locked
-     * attack pointers are used without a null test. The timer is not cleared for the new state 3,
-     * so state 3 goes on counting from the value that state 1 left. */
+    /* Changes the state (name inferred). When the current state is 3, it first switches off the
+     * attack of the probe's attack object (m_attackEnabled, from CharaColliManager::GetAttack),
+     * calls the probe's UnkSlot2(-1) and stops m_sound. Then, for the new state 1, it clears the
+     * timer and requests sound 0x7737 at the character info's position (AudioManager::Play returns
+     * without it when its sound setup returns null); for 5, it clears the timer; for 3, it switches
+     * the attack on, calls the probe's UnkSlot1(-1) and starts sound 0x7738 at the character info's
+     * position in m_sound. Last it calls OnStateChange and stores the state. Both locked attack
+     * pointers are used without a null test. The timer is not cleared for the new state 3, so state
+     * 3 goes on counting from the value that state 1 left. */
     void SetState(int state);
     /* What the model and the effect do when the state changes (name inferred). For the previous
      * state 1, it calls RequestStop on m_effect if it locks, and resets m_effect either way; for

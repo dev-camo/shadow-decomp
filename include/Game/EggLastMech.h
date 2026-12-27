@@ -220,11 +220,10 @@ class SlotSwitch {
      * holds a raw this, so its calls must end before the switch is destroyed. */
     SlotSwitch(EggLastMech *mech, int index);
     ~SlotSwitch();
-    /* The probe's attack callback: an attack whose word at 0x40 has bit 3 set is accepted
-     * (param.m_result = 1) and passes the hit to the boss, which then stops this switch for the
-     * player's side (SlotManager::StopSlotByPlayer); any other attack is answered with 5. The
-     * attack locked from param.m_attacker is used without a null check (USA (GUPE8P) 0x8032ECB4),
-     * so it must still be alive when the callback runs. */
+    /* The probe's damage callback: a homing attack gets ATTACK_RESULT_DAMAGED and passes the hit to
+     * the boss, which then stops this switch for the player's side (SlotManager::StopSlotByPlayer).
+     * Every other attack is blocked. The attack locked from param.m_attacker is used without a null
+     * check (USA (GUPE8P) 0x8032ECB4), so it must still be alive when the callback runs. */
     void OnHit(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* Makes the switch hittable again: sets m_hittable and the target's bit 0, enables the probe
      * and returns to STATE_START. */

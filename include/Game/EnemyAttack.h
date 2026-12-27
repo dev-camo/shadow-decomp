@@ -97,8 +97,8 @@ class EnemyAttack {
      * param.m_defender is a player who attacks (m_defense is 2). Both attack objects and that owner
      * are used without a test. */
     void OnHitBefore(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
-    /* The attack object's second callback (name inferred): when bit 0 of param.m_result is set and
-     * m_attack still exists, passes param.m_defender to its AddHit. */
+    /* The attack object's second callback (name inferred): when param.m_result has
+     * ATTACK_RESULT_FLAG_HIT and m_attack still exists, passes param.m_defender to its AddHit. */
     void OnHitAfter(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
 
     /* 0x00 */ boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> m_colli;

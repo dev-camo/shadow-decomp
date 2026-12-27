@@ -76,7 +76,7 @@ ArkLaser::ArkLaser(Task *parent, SetAdapter *owner) : Gadget(parent, owner), m_s
         boost::shared_ptr<CharaColliAttack> attack =
             CharaColliManagerSingleton::Instance()->CreateAttack(m_probe).lock();
 
-        attack->SetAttack(4, 1.0f, 0x100,
+        attack->SetAttack(4, 1.0f, ATTACK_KIND_LASER,
                           AttackCallback(boost::bind(&ArkLaser::OnHitBefore, this, _1)),
                           AttackCallback(boost::bind(&ArkLaser::OnHitAfter, this, _1)));
         attack->m_attackEnabled = false;

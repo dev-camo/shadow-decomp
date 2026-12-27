@@ -145,7 +145,7 @@ void ElecSmallCube::PickNextRotation() {
 }
 
 void ElecSmallCube::OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param) {
-    param.m_result = 3;
+    param.m_result = ATTACK_RESULT_DESTROYED;
     field_0x3C = 1;
 }
 

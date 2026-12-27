@@ -77,7 +77,7 @@ GiantLantern::GiantLantern(Task *parent, SetAdapter *owner) : Gadget(parent, own
         if (attack.get() != 0) {
             attack->SetDamageCallback(
                 1, AttackCallback(boost::bind(&GiantLantern::OnAttack, this, _1)));
-            attack->SetAttack(1, 1.0f, 0x401,
+            attack->SetAttack(1, 1.0f, ATTACK_KIND_BODY | ATTACK_KIND_FIRE,
                               AttackCallback(boost::bind(&GiantLantern::OnHitBefore, this, _1)),
                               AttackCallback(boost::bind(&GiantLantern::OnHitAfter, this, _1)));
         }
@@ -207,14 +207,14 @@ void GiantLantern::OnAttack(AttackCallbackParam &param) {
     if (!m_data->m_flags.Test(0) && IsAttackedByPlayerOrNpc(param)) {
         boost::shared_ptr<CharaColliAttack> attack(param.m_attacker.lock());
 
-        if (attack.get() != 0 && (attack->m_kindFlags & 0x400) != 0) {
+        if (attack.get() != 0 && (attack->m_kindFlags & ATTACK_KIND_FIRE) != 0) {
             m_flags.Set(0);
-            param.m_result = 1;
+            param.m_result = ATTACK_RESULT_DAMAGED;
             return;
         }
     }
 
-    param.m_result = 5;
+    param.m_result = ATTACK_RESULT_BLOCKED;
 }
 
 void GiantLantern::OnHitBefore(AttackCallbackParam &param) {

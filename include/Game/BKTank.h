@@ -112,24 +112,23 @@ class SetBKTank : public PathObject {
     virtual void UnkSlot8();
     virtual void OnCommand(CharCommand &command);
 
-    /* The callback that SetDamageCallback installs (name inferred). It first sets the result
-     * (param's word at 0x54) to 5. When m_hitTimer is above 0, or the attack object no longer
-     * exists, or none of the bits 0x3FA of its word at 0x40 is set, nothing else happens. When one
-     * of the bits 0xA is set, it increments field_0x2C, and when that is then 3 or more it clears
-     * bit 0 of m_target's flags (the pointer is not tested) and returns with the result still 5.
-     * Otherwise it subtracts param's m_damage from m_health, sets m_hitTimer to 0.05 and field_0x28
-     * to 2, and creates an effect at param's m_point and m_normal (PlayStageEffect): effect 3
-     * (0x71) when m_health is now above 149.98999 (it also fetches the effect manager and discards
-     * it), effect 4 (0x64) when it is above 50 and effect 6 (0x7F) otherwise, playing the sound
-     * 0x7150 for the first two and 0x7152 for the last. When field_0xA8 is clear, it creates effect
-     * 1 (0x12) when m_health is above 149.98999, or effect 2 (0x63) when it is above 50, and sets
-     * field_0xA8 in either case. When field_0xA8 is set and m_health has dropped from above
-     * 149.98999 to that or less in this hit, it requests effect 1 to stop (RequestStop) and creates
-     * effect 2 (0x63); otherwise, when it has dropped from above 50 to 50 or less, it requests
-     * effect 2 to stop, creates effect 5 (0x13) and plays the sound 0x7151. The result becomes 1
-     * while m_health stays above 0 and 3 otherwise. The effects 1, 2 and 5 are created at the
-     * GetNodeMatrix matrix, the sounds play at the character info's position, and a stop is
-     * requested only when the effect still exists. */
+    /* The damage callback (name inferred). An attack is blocked while m_hitTimer is above 0, when
+     * its attack object no longer exists, and when it is only a body blow, a dash or fire. A jump
+     * or a homing attack increments field_0x2C, and when that is then 3 or more it clears bit 0 of
+     * m_target's flags (the pointer is not tested) and is blocked too. Otherwise the callback
+     * subtracts param's m_damage from m_health, sets m_hitTimer to 0.05 and field_0x28 to 2, and
+     * creates an effect at param's m_point and m_normal (PlayStageEffect): effect 3 (0x71) when
+     * m_health is now above 149.98999 (it also fetches the effect manager and discards it), effect
+     * 4 (0x64) when it is above 50 and effect 6 (0x7F) otherwise, playing the sound 0x7150 for the
+     * first two and 0x7152 for the last. When field_0xA8 is clear, it creates effect 1 (0x12) when
+     * m_health is above 149.98999, or effect 2 (0x63) when it is above 50, and sets field_0xA8 in
+     * either case. When field_0xA8 is set and m_health has dropped from above 149.98999 to that or
+     * less in this hit, it requests effect 1 to stop (RequestStop) and creates effect 2 (0x63);
+     * otherwise, when it has dropped from above 50 to 50 or less, it requests effect 2 to stop,
+     * creates effect 5 (0x13) and plays the sound 0x7151. The result is ATTACK_RESULT_DAMAGED while
+     * m_health stays above 0 and ATTACK_RESULT_DESTROYED otherwise. The effects 1, 2 and 5 are
+     * created at the GetNodeMatrix matrix, the sounds play at the character info's position, and a
+     * stop is requested only when the effect still exists. */
     void OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* The first callback passed to SetAttack (name inferred): stores (0, 1, 0) in param's
      * m_direction and 1 in m_speed and m_damage. */

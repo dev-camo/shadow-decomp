@@ -4,6 +4,7 @@
  * releases both (behaviour inferred). File name inferred from the class. Definitions are in reverse
  * address order (deferred inlining emits functions last-defined first). */
 #include "Game/BlackBull0210.h"
+#include "Game/AttackKind.h"
 #include "Game/BossCtrl.h"
 #include "Game/BossCtrlUnit.h"
 #include "Game/EffectLauncher.h"
@@ -64,9 +65,9 @@ static const UnkBossParamRecordData s_recordData2[] = {
 };
 
 static UnkBossParamRecord s_records[] = {
-    {s_recordData0, -1, CULLING_GROUP_BOSS, 1.0f, 1, 1, true, 1, true},
-    {s_recordData1, -1, CULLING_GROUP_BOSS, 1.0f, 1, 1, true, 1, true},
-    {s_recordData2, -1, CULLING_GROUP_BOSS, 1.0f, 1, 1, false, 1, true},
+    {s_recordData0, -1, CULLING_GROUP_BOSS, 1.0f, 1, ATTACK_KIND_BODY, true, 1, true},
+    {s_recordData1, -1, CULLING_GROUP_BOSS, 1.0f, 1, ATTACK_KIND_BODY, true, 1, true},
+    {s_recordData2, -1, CULLING_GROUP_BOSS, 1.0f, 1, ATTACK_KIND_BODY, false, 1, true},
     {0, -1, 0, 1.0f, 6, 0, false, 6, false},
 };
 

@@ -35,9 +35,9 @@ class FireRing : public Gadget {
     void ReadOwner(SetAdapter *owner);
     /* Places the model at the character info's position, turned by its rotation (name inferred). */
     void UpdateModelMatrix();
-    /* The attack callback of the model's "ring" attack object (name inferred). While the ring
-     * waits, an attack whose attack object lacks bit 4 of the word at 0x40 gets the result 5;
-     * any other attack gets 3 and finishes the ring. Outside that state the result is 5. */
+    /* The damage callback of the model's part "ring" (name inferred). While the ring waits, a Chaos
+     * Blast, or an attack whose attack object no longer exists, finishes it and gets
+     * ATTACK_RESULT_DESTROYED. Every other attack is blocked. */
     void OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* The collision callbacks of m_charCollisionA and m_charCollisionB (names inferred): with a
      * character in the hits, the first touch sets the pass flag of that side and remembers the

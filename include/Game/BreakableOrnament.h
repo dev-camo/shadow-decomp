@@ -27,15 +27,14 @@ namespace ArtWork {
  * with that id, the constructor calls Gadget::MarkError and Gadget::Deactivate, sets Task flag 0x01
  * and returns before it creates the model or installs the callback. The constructor installs the
  * attack callback only when attaching the character info (EnableCollisionSetting) returns true and
- * the attack object still exists. While it is intact (state 1), an attack whose attack object has
- * expired or has bit 1 of its word at 0x40 set is rejected; any other attack subtracts its damage
- * from the health. When the health is then <= 0 (a NaN health is not), the attack switches to state
- * 2 and passes the attack object's owner (its character info) to AddScore with
- * SCORE_STAGE_BREAK_OBJ when that owner still exists. The next UpdateBody then attempts the crash
- * effect (StartCrashEffect), drops the particle control, stops the sound and attempts to switch to
- * the wreck model (ShowBrokenModel), or finishes (Gadget::Deactivate, Task flag 0x01) when there is
- * none (behaviour inferred). Method and member names and the parameters' pointer and reference
- * spellings are inferred. */
+ * the attack object still exists. While it is intact (state 1), a jump, or an attack whose attack
+ * object has expired, is blocked; any other attack subtracts its damage from the health. When the
+ * health is then <= 0 (a NaN health is not), the attack switches to state 2 and passes the attack
+ * object's owner (its character info) to AddScore with SCORE_STAGE_BREAK_OBJ when that owner still
+ * exists. The next UpdateBody then attempts the crash effect (StartCrashEffect), drops the particle
+ * control, stops the sound and attempts to switch to the wreck model (ShowBrokenModel), or finishes
+ * (Gadget::Deactivate, Task flag 0x01) when there is none (behaviour inferred). Method and member
+ * names and the parameters' pointer and reference spellings are inferred. */
 class BreakableOrnament : public Gadget {
   public:
     BreakableOrnament(Task *parent, SetAdapter *owner, const char *fileName);
@@ -57,11 +56,12 @@ class BreakableOrnament : public Gadget {
     /* When the model pointer is non-null, places the model at the character info, turned by the
      * character info's rotation about the y, x and z axes in that order (name inferred). */
     void UpdateModelMatrix();
-    /* The model attack object's callback (name inferred; behaviour in the class comment). It
-     * reports 3 when the health is <= 0 after the subtraction; otherwise 1 when the attack's damage
-     * is > 0.9 (the model's StartBlink then gets 0.25 when the model pointer is non-null), and 5
-     * when it is not (also for a NaN damage). A NaN health takes the damage test. Outside state 1,
-     * and for a rejected attack, it reports 5 and leaves the health unchanged. */
+    /* The model attack object's callback (name inferred; behaviour in the class comment). The
+     * result is ATTACK_RESULT_DESTROYED when the health is <= 0 after the subtraction; otherwise
+     * ATTACK_RESULT_DAMAGED when the attack's damage is > 0.9 (the model's StartBlink then gets
+     * 0.25 when the model pointer is non-null), and ATTACK_RESULT_BLOCKED when it is not (also for
+     * a NaN damage). A NaN health takes the damage test. Outside state 1 every attack is blocked
+     * and leaves the health unchanged. */
     void OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* Returns at once when CurrentStage::IsTimeSlowed is true and CurrentStage::IsSlowMotionActive
      * false. Otherwise starts the crash effect (SetEffectCrash3D_R) with the clump of the crash

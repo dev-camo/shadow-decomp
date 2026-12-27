@@ -23,8 +23,8 @@ class UnkParams_80051D10;
  * field_0x34 (and field_0x35) for a hit when attack is empty or HasDamageCallback returns false for
  * the hit object, and stops at that hit; the callbacks it runs for the other hits receive the
  * result's address (AttackCallbackParam::m_payload), and Weapon::Bullet::ChaosSpear::ChaosSpear's
- * second callback sets field_0x34 to 1 for the attack kinds 1, 3 and 5 (behaviour from the
- * bodies). */
+ * second callback sets field_0x34 to 1 for every result but ATTACK_RESULT_IGNORED (behaviour from
+ * the bodies). */
 class UnkResult_80051B58 {
   public:
     /* Zero-initialises the three vectors, field_0x2C, field_0x30 and field_0x35, and stores hit in
@@ -44,7 +44,7 @@ class UnkResult_80051B58 {
     /* 0x30 */ u32 field_0x30;
     /* 0x34 */ u8 field_0x34;
     /* 0x35 */ u8 field_0x35;
-    /* 0x38 */ s32 field_0x38;
+    /* 0x38 */ s32 field_0x38; /* the AttackResult of the last hit */
 };
 CHECK_SIZEOF(UnkResult_80051B58, 0x3C);
 

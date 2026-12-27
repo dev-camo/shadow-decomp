@@ -204,8 +204,9 @@ void BreakWall::OnAttack(AttackCallbackParam &param) {
         boost::weak_ptr<CharInfo> attacker;
 
         if (boost::shared_ptr<CharaColliAttack> attack = param.m_attacker.lock()) {
-            if ((attack->m_kindFlags & 0x250) == 0) {
-                param.m_result = 5;
+            if ((attack->m_kindFlags &
+                 (ATTACK_KIND_CHAOS_BLAST | ATTACK_KIND_BULLET | ATTACK_KIND_EXPLOSION)) == 0) {
+                param.m_result = ATTACK_RESULT_BLOCKED;
                 return;
             }
             attacker = attack->m_owner;
@@ -214,17 +215,17 @@ void BreakWall::OnAttack(AttackCallbackParam &param) {
         m_health -= param.m_damage;
         if (m_health <= 0.0f) {
             m_state = 3;
-            param.m_result = 3;
+            param.m_result = ATTACK_RESULT_DESTROYED;
             m_breaker = attacker;
         } else {
             if (m_state == 1) {
                 ShowCrackedModel();
                 m_state = 2;
             }
-            param.m_result = 1;
+            param.m_result = ATTACK_RESULT_DAMAGED;
         }
     } else {
-        param.m_result = 5;
+        param.m_result = ATTACK_RESULT_BLOCKED;
     }
 }
 

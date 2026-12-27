@@ -60,7 +60,7 @@ ElecFireWall::ElecFireWall(Task *parent, SetAdapter *owner) : Gadget(parent, own
     m_attack = m_model->CreateAttack(0);
 
     if (boost::shared_ptr<CharaColliAttack> attack = m_attack.lock()) {
-        attack->SetAttack(1, 1.0f, 1,
+        attack->SetAttack(1, 1.0f, ATTACK_KIND_BODY,
                           AttackCallback(boost::bind(&ElecFireWall::OnHitBefore, this, _1)),
                           AttackCallback(boost::bind(&ElecFireWall::OnHitAfter, this, _1)));
     }

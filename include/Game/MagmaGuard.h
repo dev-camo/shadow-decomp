@@ -43,10 +43,9 @@ class SetMagmaGuard : public Gadget {
     /* Places the model at the character info's matrix and the second object above the character
      * info's position (name inferred). */
     void UpdateModelMatrix();
-    /* The model attack object's callback (name inferred). In state 1 and while m_recoveryTime is
-     * not positive, an attack whose attack object has one of the bits 0x3D1 set in its word at 0x40
-     * subtracts the attack's damage from the health; the callback then reports 1, and 5
-     * otherwise. */
+    /* The damage callback of the model (name inferred). In state 1 and while m_recoveryTime is not
+     * positive, a body blow, a Chaos Blast, a bullet, a stick, a laser or an explosion takes its
+     * damage from the health and gets ATTACK_RESULT_DAMAGED. Every other attack is blocked. */
     void OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
 
     static const char *s_name;

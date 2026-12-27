@@ -260,7 +260,7 @@ void EggCannonBullet::OnCollision(ColliDetectArgs &args) {
 }
 
 void EggCannonBullet::OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param) {
-    param.m_result = 3;
+    param.m_result = ATTACK_RESULT_DESTROYED;
     if (m_state != 2) {
         m_state = 2;
     }
@@ -474,13 +474,13 @@ void EggCannon::fn_800CE6BC() {
 void EggCannon::DamageCallback(SonicteamUSA::System::CharaColli::AttackCallbackParam &param) {
     EggFleetData *data = dynamic_cast<EggFleetData *>(m_fleet->field_0x8->m_adapterState);
     data->m_cannonHealth[m_index] -= param.m_damage;
-    param.m_result = 1;
+    param.m_result = ATTACK_RESULT_DAMAGED;
     if (data->m_cannonHealth[m_index] < 0.0001f) {
         if (!m_fleet->fn_800CC39C(m_index)) {
             m_fleet->DamageCallback(12.0f, GetAttacker(param));
             m_fleet->fn_800CC330(m_index);
         }
-        param.m_result = 3;
+        param.m_result = ATTACK_RESULT_DESTROYED;
     }
 }
 
@@ -719,10 +719,10 @@ bool EggFleet::fn_800CCBBC() {
 }
 
 void EggFleet::fn_800CCB48(SonicteamUSA::System::CharaColli::AttackCallbackParam &param) {
-    param.m_result = 1;
+    param.m_result = ATTACK_RESULT_DAMAGED;
     DamageCallback(param.m_damage, GetAttacker(param));
     if (field_0x38.Test(1)) {
-        param.m_result = 3;
+        param.m_result = ATTACK_RESULT_DESTROYED;
     }
 }
 

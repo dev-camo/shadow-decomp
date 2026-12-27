@@ -140,9 +140,9 @@ CHECK_SIZEOF(BlackBullCtrlUnit_AttackCallback, 0x20);
 
 /* The hit units of the boss's body, eye and other probes (class names from RTTI). Their
  * constructors are inline (the copies the linker keeps are at USA (GUPE8P) 0x80232BD8, 0x80232B48
- * and 0x80232A20); their destructors are implicit.
- * A hit while the variables' field_0x19 is set is ignored (result 5). The body and other probes
- * only show the damage effect; the eye takes the damage (behaviour from the bodies). */
+ * and 0x80232A20); their destructors are implicit. A hit while the variables' field_0x19 is set is
+ * blocked. The body and other probes only show the damage effect; the eye takes the damage
+ * (behaviour from the bodies). */
 class BlackBullCtrlUnit_AttackCallbackBody : public BlackBullCtrlUnit_AttackCallback {
   public:
     BlackBullCtrlUnit_AttackCallbackBody(BlackBullVarParam *param, int index)

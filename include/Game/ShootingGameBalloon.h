@@ -136,8 +136,7 @@ class Balloon : public Task {
 
     /* Places the model at the character info and the target 10 units above it (name inferred). */
     void UpdateModelMatrix();
-    /* The attack object's callback: a rising balloon bursts unless bit 1 of the attack's word at
-     * 0x40 is set (name inferred). */
+    /* The damage callback: a rising balloon bursts unless the attack is a jump (name inferred). */
     void OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
 
     static const char *s_name;

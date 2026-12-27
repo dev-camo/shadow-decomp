@@ -348,8 +348,8 @@ void Monster::OnAttack(AttackCallbackParam &param) {
     if (IsAttackedByPlayerOrNpc(param)) {
         boost::shared_ptr<CharaColliAttack> attack = param.m_attacker.lock();
 
-        if (attack.get() != 0 && (attack->m_kindFlags & 0x10)) {
-            param.m_result = 3;
+        if (attack.get() != 0 && (attack->m_kindFlags & ATTACK_KIND_CHAOS_BLAST)) {
+            param.m_result = ATTACK_RESULT_DESTROYED;
 
             /* The attacker's pointer is released before the sound plays. */
             {
@@ -364,7 +364,7 @@ void Monster::OnAttack(AttackCallbackParam &param) {
         }
     }
 
-    param.m_result = 5;
+    param.m_result = ATTACK_RESULT_BLOCKED;
 }
 
 static GadgetParamInfo s_paramInfo[] = {

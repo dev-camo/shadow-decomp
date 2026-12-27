@@ -38,12 +38,11 @@ namespace CaptureCage {
  * cage's character info.
  *
  * The attack callback of the attack object of model part 0 (set only when the constructor could
- * attach the character info to part 0 and the attack object locks) first sets the parameter's word
- * at 0x54 to 5, and leaves it so unless the state is STATE_INTACT and the parameter's attack object
- * still locks. For an attack object whose word at 0x40 has bit 0 or bit 1 set it stores 5 again;
- * otherwise it subtracts the parameter's m_damage from m_health and, when m_health <= 0 (false for
- * NaN), stores 3, enters STATE_BREAKING and, if the attack object's owner (its character info)
- * locks, passes it to AddScore with SCORE_CAPTURE_CAGE; otherwise it stores 1.
+ * attach the character info to part 0 and the attack object locks) acts in STATE_INTACT on an
+ * attack that is neither a body blow nor a jump and whose attack object still exists: it subtracts
+ * the attack's damage from m_health and, when m_health <= 0 (false for NaN), enters STATE_BREAKING
+ * with ATTACK_RESULT_DESTROYED and gives the attacker, if there is one, SCORE_CAPTURE_CAGE;
+ * otherwise the result is ATTACK_RESULT_DAMAGED. Every other attack is blocked.
  *
  * Each update first advances the model when there is one (GadgetModelInfo::Update, which can run
  * the collision callback), then by state: STATE_START enters STATE_INTACT; STATE_INTACT does

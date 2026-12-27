@@ -57,11 +57,10 @@ class Stick : public Gadget {
     /* Places the model, when there is one, at the character info's position, turned by its y, x
      * and z rotations (name inferred). */
     void UpdateModelMatrix();
-    /* The model attack object's callback (name inferred). Outside STATE_INTACT it reports 5. In
-     * STATE_INTACT an attack whose attack object still exists and has bit 1 of its word at 0x40 set
-     * is reported 5 and changes nothing; otherwise the attack object's owner, when the attack
-     * object and that owner still exist, is passed to AddScore with SCORE_STAGE_BREAK_OBJ, the
-     * callback reports 3 and the state becomes STATE_HIT. */
+    /* The damage callback of the model (name inferred). In STATE_INTACT an attack that is not a
+     * jump, or whose attack object no longer exists, breaks the stick: the attacker, when there is
+     * one, gets SCORE_STAGE_BREAK_OBJ, the result is ATTACK_RESULT_DESTROYED and the state becomes
+     * STATE_HIT. Every other attack is blocked. */
     void OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* Starts the crash effect (SetEffectCrash3D_R) with the clump of the crash part and plays the
      * crash sound, both at the stick's position plus the offset in their record (name inferred). */

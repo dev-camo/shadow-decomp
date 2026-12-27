@@ -78,12 +78,12 @@ class SetEscapePlane : public PathObject {
     /* Builds the character info and both models, requests the attachment of the character info to
      * the first model's part 0 (EnableCollisionSetting) without testing the result (nothing is
      * attached when the character info has expired or the model has no part 0) and, when the attack
-     * object of that part still exists, sets its bytes at 0x54 and 0x55 to 0 and 1 and installs
-     * OnAttack as its callback. Then it finds the frames, creates field_0x24
-     * (GiMissionTarget::Create(MISSION_DARK, 1)) and passes it true (GiMissionTarget::SetVisible),
-     * places the models, resets the timers, the state, field_0x3C and the flags, and, when there is
-     * a first model, creates m_particleCtrl and passes it to the model's parts
-     * (AddPartToParticleCtrl); when m_particleCtrl is not null it passes it -1
+     * object of that part still exists, switches its attack off (m_attackEnabled), opens it to
+     * attacks (m_damageEnabled) and installs OnAttack as its damage callback. Then it finds the
+     * frames, creates field_0x24 (GiMissionTarget::Create(MISSION_DARK, 1)) and passes it true
+     * (GiMissionTarget::SetVisible), places the models, resets the timers, the state, field_0x3C
+     * and the flags, and, when there is a first model, creates m_particleCtrl and passes it to the
+     * model's parts (AddPartToParticleCtrl); when m_particleCtrl is not null it passes it -1
      * (PlayRefExternal). */
     virtual void Initialize();
     virtual void UnkSlot3();
@@ -104,13 +104,12 @@ class SetEscapePlane : public PathObject {
      * below 200, 400 or 600, and nothing from 600 up. */
     virtual void UnkSlot8();
 
-    /* The attack object's callback (name inferred). It first sets the result (param's word at 0x54)
-     * to 5. When m_hitTimer is above 0, or the attack object no longer exists, or none of the bits
-     * 0x3D0 of its word at 0x40 is set, nothing else happens. Otherwise it subtracts the
-     * parameter's m_damage from m_health, sets m_hitTimer to 0.5 and keeps the word at 0x20 of the
-     * parameter's object at 0x14 in field_0x3C (0 when that pointer is null); while m_health stays
-     * above 0 the result becomes 1 and it plays the sound 0x7830 at the character info's position,
-     * otherwise the result becomes 3. */
+    /* The damage callback (name inferred). While m_hitTimer is not above 0, a Chaos Blast, a
+     * bullet, a stick, a laser or an explosion takes its damage from m_health, sets m_hitTimer to
+     * 0.5 and keeps the id of the range that it hit in field_0x3C (field_0x20 of m_defenderRange,
+     * or 0 without a range). While m_health stays above 0 the result is ATTACK_RESULT_DAMAGED and
+     * the sound 0x7830 is played at the character info's position; otherwise the result is
+     * ATTACK_RESULT_DESTROYED. Every other attack is blocked. */
     void OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* Stage 0 releases m_particleCtrl, the frames and the targets, calls the first model's
      * DeleteAllModels and CreateModel(1, 0) (the pointer is not tested), finds the frames again,

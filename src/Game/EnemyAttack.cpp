@@ -85,7 +85,7 @@ void EnemyAttack::OnHitBefore(AttackCallbackParam &param) {
 }
 
 void EnemyAttack::OnHitAfter(AttackCallbackParam &param) {
-    if (param.m_result & 1) {
+    if (param.m_result & ATTACK_RESULT_FLAG_HIT) {
         if (boost::shared_ptr<CharaColliAttack> attack = m_attack.lock()) {
             attack->AddHit(param.m_defender);
         }

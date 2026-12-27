@@ -146,16 +146,16 @@ void Balloon::UpdateModelMatrix() {
 void Balloon::OnAttack(AttackCallbackParam &param) {
     if (m_state == 1) {
         if (boost::shared_ptr<CharaColliAttack> attack = param.m_attacker.lock()) {
-            if (attack->m_kindFlags & 2) {
-                param.m_result = 5;
+            if (attack->m_kindFlags & ATTACK_KIND_JUMP) {
+                param.m_result = ATTACK_RESULT_BLOCKED;
                 return;
             }
         }
 
-        param.m_result = 3;
+        param.m_result = ATTACK_RESULT_DESTROYED;
         m_state = 2;
     } else {
-        param.m_result = 5;
+        param.m_result = ATTACK_RESULT_BLOCKED;
     }
 }
 

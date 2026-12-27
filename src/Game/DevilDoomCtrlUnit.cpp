@@ -187,10 +187,10 @@ DevilDoomCtrlUnit_AttackCallback::DevilDoomCtrlUnit_AttackCallback(DevilDoomVarP
  * health falls below half, otherwise 3 (behaviour inferred). */
 void DevilDoomCtrlUnit_AttackCallbackEye::OnDamage(AttackCallbackParam &param) {
     if (m_devilDoomParam->field_0x19) {
-        param.m_result = 5;
+        param.m_result = ATTACK_RESULT_BLOCKED;
         return;
     }
-    param.m_result = 1;
+    param.m_result = ATTACK_RESULT_DAMAGED;
 
     m_devilDoomParam->AddCtrlUnit(new BossCtrlUnit_DamageEff(m_devilDoomParam));
     Vector3 effectVector(g_zeroVector);
@@ -222,7 +222,7 @@ void DevilDoomCtrlUnit_AttackCallbackEye::OnDamage(AttackCallbackParam &param) {
 /* Hits on an eye count only while that eye is open (field_0x191); otherwise refused (5). */
 void DevilDoomCtrlUnit_AttackCallbackEyeR::OnDamage(AttackCallbackParam &param) {
     if (!m_devilDoomParam->field_0x191[0]) {
-        param.m_result = 5;
+        param.m_result = ATTACK_RESULT_BLOCKED;
     } else {
         DevilDoomCtrlUnit_AttackCallbackEye::OnDamage(param);
     }
@@ -230,7 +230,7 @@ void DevilDoomCtrlUnit_AttackCallbackEyeR::OnDamage(AttackCallbackParam &param) 
 
 void DevilDoomCtrlUnit_AttackCallbackEyeL::OnDamage(AttackCallbackParam &param) {
     if (!m_devilDoomParam->field_0x191[1]) {
-        param.m_result = 5;
+        param.m_result = ATTACK_RESULT_BLOCKED;
     } else {
         DevilDoomCtrlUnit_AttackCallbackEye::OnDamage(param);
     }
@@ -238,7 +238,7 @@ void DevilDoomCtrlUnit_AttackCallbackEyeL::OnDamage(AttackCallbackParam &param) 
 
 /* The chest refuses every hit. */
 void DevilDoomCtrlUnit_AttackCallbackChest::OnDamage(AttackCallbackParam &param) {
-    param.m_result = 5;
+    param.m_result = ATTACK_RESULT_BLOCKED;
 }
 
 DevilDoomCtrlUnit_Move::DevilDoomCtrlUnit_Move(DevilDoomVarParam *param)
@@ -541,7 +541,7 @@ DevilDoomCtrlUnit_FireBreath::DevilDoomCtrlUnit_FireBreath(DevilDoomVarParam *pa
         if (attack) {
             attack->m_damage = 1.0f;
             attack->m_strength = 4;
-            attack->m_kindFlags = 0x40;
+            attack->m_kindFlags = ATTACK_KIND_BULLET;
             attack->m_attackEnabled = true;
             attack->m_hitBeforeCallback = GetHitBeforeCallback();
             attack->m_damageEnabled = false;
@@ -923,7 +923,7 @@ void DevilDoomCtrlUnit_WingControl::OnDamage(AttackCallbackParam &param) {
     if (degrees > m_devilDoomParam->m_params.field_0xF8 &&
         degrees < 180.0f - m_devilDoomParam->m_params.field_0xF8 && m_wingHealth[side] > 0.0f &&
         m_openTimers[side] > 0.0f) {
-        param.m_result = 5;
+        param.m_result = ATTACK_RESULT_BLOCKED;
 
         Matrix34 matrix;
         Vector3 up(0.0f, 1.0f, 0.0f);
@@ -974,7 +974,7 @@ void DevilDoomCtrlUnit_WingControl::OnDamage(AttackCallbackParam &param) {
         m_gauges[side]->SetWidth(32.0f);
         m_gauges[side]->SetValue(m_wingHealth[side] / m_devilDoomParam->m_params.field_0xFC);
     } else {
-        param.m_result = 8;
+        param.m_result = ATTACK_RESULT_IGNORED;
     }
 }
 

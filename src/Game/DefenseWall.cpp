@@ -153,7 +153,7 @@ void SetDefenseWall::UpdateModelMatrix() {
 }
 
 void SetDefenseWall::OnAttack(AttackCallbackParam &param) {
-    param.m_result = 5;
+    param.m_result = ATTACK_RESULT_BLOCKED;
     if (m_recoveryTime > 0.0f) {
         return;
     }
@@ -167,14 +167,14 @@ void SetDefenseWall::OnAttack(AttackCallbackParam &param) {
             if (boost::shared_ptr<CharInfo> attacker = attack->m_owner.lock()) {
                 AddScore(attacker, SCORE_RING);
             }
-            param.m_result = 3;
+            param.m_result = ATTACK_RESULT_DESTROYED;
             m_state = 4;
         } else if (param.m_damage > 0.9f) {
             m_model->StartBlink(0.6f);
             m_recoveryTime = 0.2f;
-            param.m_result = 1;
+            param.m_result = ATTACK_RESULT_DAMAGED;
         } else {
-            param.m_result = 5;
+            param.m_result = ATTACK_RESULT_BLOCKED;
         }
     }
 }

@@ -535,10 +535,10 @@ void GunLift::OnCameraUpdate(CameraUpdateEventArgs &args) {
 }
 
 void GunLift::OnAttack(AttackCallbackParam &param) {
-    param.m_result = 5;
+    param.m_result = ATTACK_RESULT_BLOCKED;
 
     if (field_0x70.Test(0)) {
-        param.m_result = 1;
+        param.m_result = ATTACK_RESULT_DAMAGED;
 
         boost::shared_ptr<CharInfo> character = fn_801B67C4().lock();
 

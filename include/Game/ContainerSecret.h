@@ -95,10 +95,10 @@ class ContainerSecret : public GadgetPickup::PickupBase {
      * to CATEGORY_GADGET and installs OnSetGrabPosition as its grab position handler. Then it loads
      * the model from CONTAINERSECRET.BIN (CreateGadgetModelInfo with RESOURCE_COMMON_GADGET), calls
      * its CreateModel with MODEL_INDEX and 1 and its EnableCollisionSetting with 0 and m_charInfo
-     * and, when the attack object of the model's part 0 locks, clears its byte at 0x54, sets its
-     * byte at 0x55 and installs OnAttack as its second callback. Last it enters STATE_START and
-     * calls SetTransform with m_charInfo's position and rotation. It does not use owner, and it
-     * does not test the model or m_charInfo for null. */
+     * and, when the attack object of the model's part 0 locks, switches its attack off
+     * (m_attackEnabled), opens it to attacks (m_damageEnabled) and installs OnAttack as its damage
+     * callback. Last it enters STATE_START and calls SetTransform with m_charInfo's position and
+     * rotation. It does not use owner, and it does not test the model or m_charInfo for null. */
     virtual void Initialize(SetAdapter *owner);
     /* As ContainerNormal::Update, except STATE_BROKEN: it calls the model's
      * DisableAllCollisionSettings (without testing the model pointer) and SpawnDebris, passes

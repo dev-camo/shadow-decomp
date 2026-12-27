@@ -92,10 +92,9 @@ class BASwitch : public Gadget {
      * about the y axis by the character info's rotation, and each of the two objects that exists
      * above that position (name inferred). */
     void UpdateModelMatrix();
-    /* The model attack object's callback (name inferred). It reports 5, unless the recovery time
-     * is over, the gadget is in state 1 and the attack object still exists with one of the bits
-     * 0x3D1 set in its word at 0x40: then it starts the recovery time, reports 1 and turns the
-     * switch over. */
+    /* The damage callback of the model (name inferred). In state 1, once the recovery time is over,
+     * a body blow, a Chaos Blast, a bullet, a stick, a laser or an explosion turns the switch over,
+     * starts the recovery time and gets ATTACK_RESULT_DAMAGED. Every other attack is blocked. */
     void OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* Turns the switch of the com id over (name inferred). A switch whose state in the manager is 1
      * is set to 0: the base model gets motion 1 (GadgetModelInfo::RequestMotion), ShowState(1)

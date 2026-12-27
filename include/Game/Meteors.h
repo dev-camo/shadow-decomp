@@ -63,7 +63,7 @@ class Meteors {
     void OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* The two callbacks the meteor gives its attack object with SetAttack (names inferred); the
      * first passes the meteor's direction, speed and a damage of 3 to the attacked object, the
-     * second breaks the meteor up when the result word at 0x54 is 1 (behaviour inferred). */
+     * second breaks the meteor up when the result is ATTACK_RESULT_DAMAGED (behaviour inferred). */
     void OnHitBefore(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     void OnHitAfter(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
 

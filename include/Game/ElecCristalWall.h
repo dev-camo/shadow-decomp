@@ -56,10 +56,11 @@ class ElecCristalWall : public Gadget {
     /* Places the model at m_position, turned by m_rotation in the order m_rotateOrder and then by
      * the character info's rotation in the order ROTATE_ORDER_ZXY. */
     void UpdateModelMatrix();
-    /* The model attack object's callback. An attack on the appeared wall (STATE_APPEARED)
-     * outside a flash flashes the "mat" part and takes one health; the callback reports 3 and
-     * plays sound 0x7241 when that uses up the health (the wall breaks at the next update),
-     * otherwise 1 and sound 0x7240. It reports 1 for every other attack. */
+    /* The model attack object's callback. An attack on the appeared wall (STATE_APPEARED) outside a
+     * flash flashes the "mat" part and takes one health; the result is ATTACK_RESULT_DESTROYED,
+     * with sound 0x7241, when that uses up the health (the wall breaks at the next update),
+     * otherwise ATTACK_RESULT_DAMAGED, with sound 0x7240. Every other attack gets
+     * ATTACK_RESULT_DAMAGED too, but does nothing. */
     void OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* Shows the break effect of model entry 1. */
     void ShowBreakEffect();

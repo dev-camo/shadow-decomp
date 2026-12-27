@@ -119,7 +119,7 @@ BkChibiChaos::BkChibiChaos(BkChaos *owner) : m_owner(owner), m_flags(0) {
             CharaColliManagerSingleton::Instance()->CreateAttack(m_colli);
         if (boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliAttack> attack =
                 attackWeak.lock()) {
-            attack->SetAttack(1, 1.0f, 1,
+            attack->SetAttack(1, 1.0f, ATTACK_KIND_BODY,
                               AttackCallback(boost::bind(&BkChibiChaos::OnHitBefore, this, _1)),
                               AttackCallback(boost::bind(&BkChibiChaos::OnHitAfter, this, _1)));
             attack->SetDamageCallback(
@@ -306,11 +306,11 @@ void BkChibiChaos::OnHitBefore(SonicteamUSA::System::CharaColli::AttackCallbackP
 }
 
 /* A hit with damage (m_damage above zero) counts the chibi as taken (m_killedChibiCount), damages
- * the owner through OnChibiLost and sets the chibi's state to STATE_DEAD; m_result gets 1 for such
- * a hit, 8 otherwise. */
+ * the owner through OnChibiLost and sets the chibi's state to STATE_DEAD; such a hit gets
+ * ATTACK_RESULT_DAMAGED, any other is ignored (ATTACK_RESULT_IGNORED). */
 void BkChibiChaos::OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &param) {
     if (param.m_damage > 0.0f) {
-        param.m_result = 1;
+        param.m_result = ATTACK_RESULT_DAMAGED;
         boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliAttack> attack =
             param.m_attacker.lock();
         if (attack.get() != 0) {
@@ -321,7 +321,7 @@ void BkChibiChaos::OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackPara
         }
         m_state = STATE_DEAD;
     } else {
-        param.m_result = 8;
+        param.m_result = ATTACK_RESULT_IGNORED;
     }
 }
 
@@ -643,9 +643,9 @@ void BkChaos::fn_8019B408(EnemyMotionEventArg &event) {
         case 1: {
             m_armStretchCount += 2;
             UnkSphere_80035CEC sphere(g_zeroVector, MetersToUnits(0.5f * m_bodyScale));
-            m_attack.Request(
-                EnemyAttackParams(data[1], 1, EnemyAttackShape(0, &sphere), fn_8017D014(this)),
-                &center);
+            m_attack.Request(EnemyAttackParams(data[1], ATTACK_KIND_BODY,
+                                               EnemyAttackShape(0, &sphere), fn_8017D014(this)),
+                             &center);
             break;
         }
         case 0: {
@@ -653,9 +653,9 @@ void BkChaos::fn_8019B408(EnemyMotionEventArg &event) {
             UnkCylinder_80034854 cylinder(
                 g_zeroVector, UnkRotation3(DegreesToRadians(90.0f), 0.0f, 0.0f), ROTATE_ORDER_XYZ,
                 m_bodyScale * MetersToUnits(0.5f), m_bodyScale * MetersToUnits(3.0f));
-            m_attack.Request(
-                EnemyAttackParams(data[1], 1, EnemyAttackShape(3, &cylinder), fn_8017D014(this)),
-                &center);
+            m_attack.Request(EnemyAttackParams(data[1], ATTACK_KIND_BODY,
+                                               EnemyAttackShape(3, &cylinder), fn_8017D014(this)),
+                             &center);
             break;
         }
         }

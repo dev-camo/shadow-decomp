@@ -790,10 +790,10 @@ void AirSaucer::OnHitAfter(AttackCallbackParam &param) {
     float damage = 1.0f;
 
     switch (param.m_result) {
-    case 1:
+    case ATTACK_RESULT_DAMAGED:
         damage = 2.0f;
         break;
-    case 3:
+    case ATTACK_RESULT_DESTROYED:
         break;
     }
     /* The payload is the hit normal that fn_801B6348 passes. */
@@ -834,9 +834,9 @@ void AirSaucer::ApplyCrashDamage(float damage, const Vector3 *position, const Ve
 void AirSaucer::OnDamage(AttackCallbackParam &param) {
     ApplyDamage(param.m_damage, &param.m_point, &param.m_normal);
     if (fn_801B64F8() <= 0.0f) {
-        param.m_result = 3;
+        param.m_result = ATTACK_RESULT_DESTROYED;
     } else {
-        param.m_result = 1;
+        param.m_result = ATTACK_RESULT_DAMAGED;
     }
 }
 

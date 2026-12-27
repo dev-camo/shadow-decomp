@@ -153,13 +153,13 @@ void BlackBullCtrlUnit_AttackCallbackBody::OnHitBefore(AttackCallbackParam &para
 
 void BlackBullCtrlUnit_AttackCallbackBody::OnDamage(AttackCallbackParam &param) {
     if (m_blackBullParam->field_0x19) {
-        param.m_result = 5;
+        param.m_result = ATTACK_RESULT_BLOCKED;
         return;
     }
     m_blackBullParam->AddCtrlUnit(new BossCtrlUnit_DamageEff(m_blackBullParam));
     Vector3 effectVector(g_zeroVector);
     fn_801A1F54(&param.m_point, &effectVector, 0x225);
-    param.m_result = 1;
+    param.m_result = ATTACK_RESULT_DAMAGED;
 }
 
 void BlackBullCtrlUnit_AttackCallbackEye::OnHitBefore(AttackCallbackParam &param) {
@@ -170,10 +170,10 @@ void BlackBullCtrlUnit_AttackCallbackEye::OnHitBefore(AttackCallbackParam &param
 
 void BlackBullCtrlUnit_AttackCallbackEye::OnDamage(AttackCallbackParam &param) {
     if (m_blackBullParam->field_0x19) {
-        param.m_result = 5;
+        param.m_result = ATTACK_RESULT_BLOCKED;
         return;
     }
-    param.m_result = 1;
+    param.m_result = ATTACK_RESULT_DAMAGED;
 
     m_blackBullParam->AddCtrlUnit(new BossCtrlUnit_DamageEff(m_blackBullParam));
     Vector3 effectVector(g_zeroVector);
@@ -190,11 +190,12 @@ void BlackBullCtrlUnit_AttackCallbackEye::OnDamage(AttackCallbackParam &param) {
         HeroDarkGauges::HERO, (float)m_blackBullParam->m_params.field_0x20 * param.m_damage);
 
     boost::shared_ptr<CharaColliAttack> attack = param.m_attacker.lock();
-    if (attack->m_kindFlags & 0xBC0) {
+    if (attack->m_kindFlags & (ATTACK_KIND_BULLET | ATTACK_KIND_STICK | ATTACK_KIND_LASER |
+                               ATTACK_KIND_EXPLOSION | ATTACK_KIND_HOMING_BULLET)) {
         m_blackBullParam->field_0x178 += param.m_damage;
     }
     /* A hit with flag 8 also knocks the boss away from where it was hit. */
-    if (attack->m_kindFlags & 8) {
+    if (attack->m_kindFlags & ATTACK_KIND_HOMING_ATTACK) {
         Vector3 push(param.m_direction);
         push.y = 0.0f;
         push.Normalize();
@@ -210,7 +211,7 @@ void BlackBullCtrlUnit_AttackCallbackEye::OnDamage(AttackCallbackParam &param) {
         m_blackBullParam->field_0x14 = 8;
         return;
     }
-    if (attack->m_kindFlags & 8) {
+    if (attack->m_kindFlags & ATTACK_KIND_HOMING_ATTACK) {
         m_blackBullParam->field_0x14 = 7;
         return;
     }
@@ -226,10 +227,10 @@ void BlackBullCtrlUnit_AttackCallbackOther::OnHitBefore(AttackCallbackParam &par
 
 void BlackBullCtrlUnit_AttackCallbackOther::OnDamage(AttackCallbackParam &param) {
     if (m_blackBullParam->field_0x19) {
-        param.m_result = 5;
+        param.m_result = ATTACK_RESULT_BLOCKED;
         return;
     }
-    param.m_result = 1;
+    param.m_result = ATTACK_RESULT_DAMAGED;
 
     m_blackBullParam->AddCtrlUnit(new BossCtrlUnit_DamageEff(m_blackBullParam));
     Vector3 effectVector(g_zeroVector);
@@ -465,7 +466,7 @@ BlackBullCtrlUnit_FireBall::BlackBullCtrlUnit_FireBall(BlackBullVarParam *param,
         if (attack) {
             attack->m_damage = 1.0f;
             attack->m_strength = 4;
-            attack->m_kindFlags = 0x40;
+            attack->m_kindFlags = ATTACK_KIND_BULLET;
             attack->m_attackEnabled = true;
             attack->m_hitBeforeCallback = GetHitBeforeCallback();
             attack->m_defense = 4;
@@ -537,7 +538,7 @@ void BlackBullCtrlUnit_FireBall::OnHitBefore(AttackCallbackParam &param) {
 }
 
 void BlackBullCtrlUnit_FireBall::OnDamage(AttackCallbackParam &param) {
-    param.m_result = 5;
+    param.m_result = ATTACK_RESULT_BLOCKED;
 }
 
 BlackBullCtrlUnit_FireExplosion::BlackBullCtrlUnit_FireExplosion(BlackBullVarParam *param,
@@ -602,7 +603,7 @@ bool BlackBullCtrlUnit_FireExplosion::Update(float arg) {
             if (attack) {
                 attack->m_damage = 1.0f;
                 attack->m_strength = 4;
-                attack->m_kindFlags = 0x40;
+                attack->m_kindFlags = ATTACK_KIND_BULLET;
                 attack->m_attackEnabled = true;
                 attack->m_hitBeforeCallback = GetHitBeforeCallback();
             }
@@ -684,7 +685,7 @@ bool BlackBullCtrlUnit_WaveRingFire::Update(float arg) {
             if (attack) {
                 attack->m_damage = 1.0f;
                 attack->m_strength = 4;
-                attack->m_kindFlags = 0x40;
+                attack->m_kindFlags = ATTACK_KIND_BULLET;
                 attack->m_attackEnabled = true;
                 attack->m_hitBeforeCallback = GetHitBeforeCallback();
             }
@@ -793,7 +794,7 @@ bool BlackBullCtrlUnit_WallFire::Update(float arg) {
                 if (attack) {
                     attack->m_damage = 1.0f;
                     attack->m_strength = 4;
-                    attack->m_kindFlags = 0x40;
+                    attack->m_kindFlags = ATTACK_KIND_BULLET;
                     attack->m_attackEnabled = true;
                     attack->m_hitBeforeCallback = GetHitBeforeCallback();
                 }

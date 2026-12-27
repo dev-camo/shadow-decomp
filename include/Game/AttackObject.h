@@ -86,8 +86,7 @@ class AttackObject {
     virtual void fn_80198EB8(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* The second callback of the probe's attack object; it does nothing. */
     virtual void fn_80198EB4(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
-    /* The third callback of the probe's attack object: stores 5 in param.m_result and calls
-     * fn_80190FCC. */
+    /* The damage callback of the probe's attack object: blocks the attack and calls fn_80190FCC. */
     virtual void fn_80198E80(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* Tests the segment from field_0x10 to m_position (fn_80021E24 with 1 and
      * CULLING_GROUP_ENEMY_ATTACK). When it meets something, returns fn_80190FF8 for the nearest hit
