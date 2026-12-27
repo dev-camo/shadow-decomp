@@ -17,7 +17,7 @@ namespace Boss {
 namespace Desire {
 
 DesireBase::DesireBase(const char *name, s32 id)
-    : field_0x4(), m_name(name), m_id(id), m_value(0.0f) {}
+    : m_flags(), m_name(name), m_id(id), m_value(0.0f) {}
 
 DesireBase::~DesireBase() {}
 

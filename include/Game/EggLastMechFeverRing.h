@@ -37,31 +37,42 @@ struct FeverRingState {
 };
 CHECK_SIZEOF(FeverRingState, 0x34);
 
-/* EggLastMechFeverRing::EggLastMechFeverRing (class name from RTTI): one of the rings the
- * generator throws out, which flies, falls, bounces at its floor height, can be collected and
- * finishes after a while (behaviour inferred). Method names are inferred.
+/* EggLastMechFeverRing::EggLastMechFeverRing (class name from RTTI): one of the rings the generator
+ * throws out, which flies, falls, bounces at its floor height, can be collected and finishes after
+ * a while (behaviour inferred). Method names are inferred.
  *
- * The constructor sets bit 0 of m_flags, so Update tests the probe's hits from the start. After
- * the hit check, an update that finds bit 1 clear sets it when m_param.time <= 1.5 (a NaN time
- * never is); one that finds bit 1 already set toggles bit 2 instead. OnDraw draws nothing while
- * bit 2 is set. */
+ * The constructor sets FLAG_COLLECTABLE in m_flags, so Update tests the probe's hits from the
+ * start. After the hit check, an update that finds FLAG_BLINKING clear sets it when m_param.time <=
+ * 1.5 (a NaN time never is); one that finds FLAG_BLINKING already set toggles FLAG_HIDDEN instead.
+ * OnDraw draws nothing while FLAG_HIDDEN is set. */
 class EggLastMechFeverRing : public Task {
   public:
+    /* m_flags bits (names inferred; ScatteringRing has the same three). */
+    enum Flag {
+        /* Set by the constructor: Update tests the probe's hits. */
+        FLAG_COLLECTABLE = 0,
+        /* Set once m_param.time <= 1.5; later updates toggle FLAG_HIDDEN. */
+        FLAG_BLINKING = 1,
+        /* Toggled each update while FLAG_BLINKING is set; OnDraw skips drawing while set. */
+        FLAG_HIDDEN = 2
+    };
+
     /* Builds the Task under parent, sets the task name to s_name, copies param, builds the
      * character info (CreateGadgetCharInfo with ID_RING), creates the draw layer
      * "EggLastMechFeverRing" with OnDraw as its callback and a probe sphere of radius 5 at the
      * ring's position (CreateSphere with 0x40000, CULLING_GROUP_TRIGGER, 0, an empty owner and
-     * g_zeroVector), and sets bit 0 of m_flags. The reference spelling of param is inferred. */
+     * g_zeroVector), and sets FLAG_COLLECTABLE in m_flags. The reference spelling of param is
+     * inferred. */
     EggLastMechFeverRing(Task *parent, const FeverRingState &param);
     /* Releases the probe (CharaColliManager::Release) when there is one. */
     virtual ~EggLastMechFeverRing();
     /* In order, within one update:
-     * - Once bit 0 of m_flags is set: when the probe exists and has hits (a list whose count at 0x4
+     * - Once FLAG_COLLECTABLE is set: when the probe exists and has hits (a list whose count at 0x4
      *   is > 0) and IsTouched returns true, tries to play sound 0xE00B (AudioManager::PlayRing),
      *   plays the common effect 0x8A at the position (PlayCommonEffect; the returned weak pointer
      *   is discarded), finishes the task and returns.
-     * - Toggles bit 2 when bit 1 is set; otherwise sets bit 1 when m_param.time, before this
-     *   update's subtraction, is <= 1.5 (a NaN time is not).
+     * - Toggles FLAG_HIDDEN when FLAG_BLINKING is set; otherwise sets FLAG_BLINKING when
+     *   m_param.time, before this update's subtraction, is <= 1.5 (a NaN time is not).
      * - Subtracts dt from m_param.time; when it is then < 0 (a NaN time is not), finishes the task
      *   and returns.
      * - Moves the position with the horizontal velocity under a drag of 0.3 and with the vertical
@@ -76,9 +87,9 @@ class EggLastMechFeverRing : public Task {
     /* Gives the ring to the first player or NPC of args that takes items (GiveRing); true when
      * there was one. */
     bool IsTouched(ColliDetectArgs &args);
-    /* The draw layer's callback: unless bit 2 of m_flags is set, draws the clump at the position,
-     * turned by the y rotation, when there is a clump and a sphere of radius 5 there is in the
-     * camera's view. */
+    /* The draw layer's callback: unless FLAG_HIDDEN is set, draws the clump at the position, turned
+     * by the y rotation, when there is a clump and a sphere of radius 5 there is in the camera's
+     * view. */
     void OnDraw(RednerDrawArgs &args);
 
     /* The class name the constructor stores in m_name. */
@@ -88,7 +99,7 @@ class EggLastMechFeverRing : public Task {
     /* 0x30 */ boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> m_probe;
     /* 0x38 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
     /* 0x40 */ FeverRingState m_param;
-    /* 0x74 */ BitSet32 m_flags; /* hides Task::m_flags */
+    /* 0x74 */ BitSet32 m_flags; /* Flag bits (hides Task::m_flags) */
 };
 CHECK_SIZEOF(EggLastMechFeverRing, 0x78);
 

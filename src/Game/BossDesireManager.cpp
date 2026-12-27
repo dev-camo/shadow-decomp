@@ -19,8 +19,9 @@ class DesireManager::Impl {
 
     /* The number of slots in m_desires (set by CreateSlots). */
     /* 0x0 */ int m_count;
-    /* FLAG_PAUSE_UPDATE suspends the desires' updates and FLAG_PAUSE_SELECT their selection,
-     * except for desires that override it (their flags 2 and 3). */
+    /* FLAG_PAUSE_UPDATE suspends the desires' updates and FLAG_PAUSE_SELECT their selection, except
+     * for desires that override it (DesireBase::FLAG_FORCE_UPDATE and
+     * DesireBase::FLAG_FORCE_SELECT). */
     /* 0x4 */ BitSet32 m_flags;
     /* 0x8 */ boost::scoped_array<boost::shared_ptr<DesireBase> > m_desires;
 };
@@ -57,13 +58,15 @@ void DesireManager::Update(float dt) {
     for (int i = 0; i < m_impl->m_count; i++) {
         boost::shared_ptr<DesireBase> desire = m_impl->m_desires[i];
         if (desire) {
-            if (desire->field_0x4.Test(2) ||
-                (!desire->field_0x4.Test(0) && !m_impl->m_flags.Test(FLAG_PAUSE_UPDATE))) {
+            if (desire->m_flags.Test(DesireBase::FLAG_FORCE_UPDATE) ||
+                (!desire->m_flags.Test(DesireBase::FLAG_PAUSE_UPDATE) &&
+                 !m_impl->m_flags.Test(FLAG_PAUSE_UPDATE))) {
                 desire->Update(dt);
             }
             if (desire->IsFull()) {
-                if (desire->field_0x4.Test(3) ||
-                    (!desire->field_0x4.Test(1) && !m_impl->m_flags.Test(FLAG_PAUSE_SELECT))) {
+                if (desire->m_flags.Test(DesireBase::FLAG_FORCE_SELECT) ||
+                    (!desire->m_flags.Test(DesireBase::FLAG_PAUSE_SELECT) &&
+                     !m_impl->m_flags.Test(FLAG_PAUSE_SELECT))) {
                     if (selected) {
                         selected->SetValue(0.98f);
                     }

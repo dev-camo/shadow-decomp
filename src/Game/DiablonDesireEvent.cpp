@@ -13,8 +13,8 @@ class Event : public DiablonDesireBase {
   public:
     explicit Event(const boost::shared_ptr<Diablon> &diablon)
         : DiablonDesireBase(diablon, "Event", 4), m_state(0) {
-        field_0x4.Set(2);
-        field_0x4.Set(3);
+        m_flags.Set(FLAG_FORCE_UPDATE);
+        m_flags.Set(FLAG_FORCE_SELECT);
     }
     virtual ~Event();
     virtual void Update(float dt);
