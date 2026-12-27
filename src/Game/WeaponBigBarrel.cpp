@@ -23,8 +23,7 @@ class BigBarrel : public WeaponCannonBase {
   public:
     BigBarrel(const boost::weak_ptr<CharInfo> &owner);
     virtual ~BigBarrel();
-    /* Overrides WeaponBase::fn_8005C0DC (which returns false) to return true. */
-    virtual bool fn_8005C0DC();
+    virtual bool IsAlwaysAimed();
     /* Plays the sound and the effect of a shot at the model's frame 0. */
     virtual void PlayShotEffects();
 
@@ -70,11 +69,11 @@ inline BigBarrel::BigBarrel(const boost::weak_ptr<CharInfo> &owner)
     : WeaponCannonBase(owner, Kind::BigBarrel, &s_weaponModel) {}
 
 void BigBarrel::PlayShotEffects() {
-    Matrix34 *matrix = field_0x1C->GetFrameMatrix(0);
+    Matrix34 *matrix = m_model->GetFrameMatrix(0);
     Vector3 position = GetTranslation(matrix);
 
     AudioManager::Instance()->Play(0x201B, &position, 0, SE_OPTION_POSITION, 0, 0);
-    PlayEffect(field_0x1C->GetFrameMatrix(0), 0x129, m_owner);
+    PlayEffect(m_model->GetFrameMatrix(0), 0x129, m_owner);
 }
 
 void BigBarrel::Initialize() {
@@ -102,7 +101,7 @@ Item *BigBarrel::CreateItem() {
     return new Item(&s_itemModel);
 }
 
-bool BigBarrel::fn_8005C0DC() {
+bool BigBarrel::IsAlwaysAimed() {
     return true;
 }
 

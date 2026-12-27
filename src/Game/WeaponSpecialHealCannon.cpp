@@ -3,7 +3,7 @@
  * unnamed namespace come from the RTTI name "@unnamed@WeaponSpecialHealCannon_cpp@::HealCannon".
  * The names of the static methods and of the static members are inferred from the code. Definitions
  * are in reverse address order (deferred inlining emits functions last-defined first), except
- * fn_8005C0DC, whose in-class definition is emitted before all of them. */
+ * IsAlwaysAimed, whose in-class definition is emitted before all of them. */
 #include "Game/MetersToUnits.h"
 #include "Game/AudioManager.h"
 #include "Game/WeaponModel.h"
@@ -22,11 +22,11 @@ class HealCannon : public Weapon::WeaponCannonBase {
   public:
     HealCannon(const boost::weak_ptr<CharInfo> &owner, Weapon::Kind::Id kind);
     /* Defined out of class although it is empty: the original's destructor is the last function
-     * before the start-up function, and an implicit or in-class one is emitted before
-     * fn_8005C0DC instead. */
+     * before the start-up function, and an implicit or in-class one is emitted before IsAlwaysAimed
+     * instead. */
     virtual ~HealCannon();
     /* Returns true where Weapon::WeaponBase's returns false. */
-    virtual bool fn_8005C0DC() {
+    virtual bool IsAlwaysAimed() {
         return true;
     }
     /* Passes sound 0xE02D at the position of the model's frame 0 to AudioManager::Play. */
@@ -78,7 +78,7 @@ inline HealCannon::HealCannon(const boost::weak_ptr<CharInfo> &owner, Weapon::Ki
 HealCannon::~HealCannon() {}
 
 void HealCannon::PlayShotEffects() {
-    Matrix34 *matrix = field_0x1C->GetFrameMatrix(0);
+    Matrix34 *matrix = m_model->GetFrameMatrix(0);
     Vector3 position = GetTranslation(matrix);
 
     AudioManager::Instance()->Play(0xE02D, &position, 0, SE_OPTION_POSITION);

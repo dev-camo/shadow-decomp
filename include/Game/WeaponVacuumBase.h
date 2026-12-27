@@ -22,7 +22,7 @@ class WeaponVacuumBase : public WeaponBase {
   public:
     WeaponVacuumBase(const boost::weak_ptr<CharInfo> &owner, Kind::Id kind);
     virtual ~WeaponVacuumBase() {}
-    virtual void fn_8005CFF0(const Vector3 *position, const UnkRotation3 *rotation);
+    virtual void SetTransform(const Vector3 *position, const UnkRotation3 *rotation);
     virtual void Update(float dt);
     /* Begins vacuuming: sets bit 0 of m_flags, and also sets bit 1 when GetOwner() locks to a
      * CharInfo that is not of CATEGORY_PLAYER (name inferred). */

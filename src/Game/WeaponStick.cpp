@@ -32,7 +32,7 @@ class Stick : public WeaponStickBase {
   public:
     Stick(const boost::weak_ptr<CharInfo> &owner, Kind::Id kind, const WeaponModelDesc *desc)
         : WeaponStickBase(owner, kind, 2.0f) {
-        field_0x1C = new WeaponModel(owner, desc);
+        m_model = new WeaponModel(owner, desc);
         field_0x3C = false;
         m_trail = 0;
     }
@@ -40,30 +40,28 @@ class Stick : public WeaponStickBase {
     Stick(const boost::weak_ptr<CharInfo> &owner, Kind::Id kind, int resourceKey,
           const WeaponModelDesc *desc)
         : WeaponStickBase(owner, kind, 2.0f) {
-        field_0x1C = new WeaponModel(owner, resourceKey, desc);
+        m_model = new WeaponModel(owner, resourceKey, desc);
         field_0x3C = false;
         m_trail = 0;
     }
 
     virtual ~Stick();
-    /* Forwards position and rotation to WeaponBase and the model (requires live field_0x1C). */
-    virtual void fn_8005CFF0(const Vector3 *position, const UnkRotation3 *rotation);
-    /* Advances the base stick and field_0x1C model by dt, then calls UpdateLine (requires live
-     * field_0x1C with usable frame-0 storage). */
+    /* Also places the model. */
+    virtual void SetTransform(const Vector3 *position, const UnkRotation3 *rotation);
+    /* Also advances the model and calls UpdateLine. */
     virtual void Update(float dt);
-    /* Shows or hides field_0x1C and m_trail (if non-null) and clears or sets field_0x3C. */
-    virtual void fn_8005CF64();
-    virtual void fn_8005CF38();
+    /* Show or hide the model and the trail, when they exist, and clear or set field_0x3C. */
+    virtual void Show();
+    virtual void Hide();
     /* Creates a 2-point trail borrowing m_points[0..1] when m_trail is null and field_0x3C is
      * clear, immediately calls UpdateLine, and starts the base attack. */
     virtual void StartAttack();
     /* Releases m_trail (if non-null) and ends the base attack. */
     virtual void EndAttack();
 
-    /* Sets the stick's line from model frames 0 and 1 (requires live field_0x1C with usable
-     * frame-0 storage) and updates m_points[0..1] while m_trail is active. When
-     * fn_8004EAC0(m_trail) is false, forgets m_trail without calling DetachPoints (the trail keeps
-     * borrowing m_points in that case). */
+    /* Sets the stick's line to the positions of the model's frames 0 and 1. When there is a trail,
+     * copies them to m_points while fn_8004EAC0 returns true for the trail task, and otherwise
+     * forgets the trail. */
     void UpdateLine();
 
     void ReleaseTrail() {
@@ -80,24 +78,24 @@ class Stick : public WeaponStickBase {
 CHECK_SIZEOF(Weapon::Stick, 0x5C);
 
 Stick::~Stick() {
-    delete field_0x1C;
+    delete m_model;
     ReleaseTrail();
 }
 
-void Stick::fn_8005CFF0(const Vector3 *position, const UnkRotation3 *rotation) {
-    WeaponStickBase::fn_8005CFF0(position, rotation);
-    field_0x1C->SetTransform(position, rotation);
+void Stick::SetTransform(const Vector3 *position, const UnkRotation3 *rotation) {
+    WeaponStickBase::SetTransform(position, rotation);
+    m_model->SetTransform(position, rotation);
 }
 
 void Stick::Update(float dt) {
     WeaponStickBase::Update(dt);
-    field_0x1C->Update(dt);
+    m_model->Update(dt);
     UpdateLine();
 }
 
-void Stick::fn_8005CF64() {
-    if (field_0x1C != 0) {
-        field_0x1C->Show();
+void Stick::Show() {
+    if (m_model != 0) {
+        m_model->Show();
     }
     if (m_trail != 0) {
         m_trail->Show();
@@ -105,9 +103,9 @@ void Stick::fn_8005CF64() {
     field_0x3C = false;
 }
 
-void Stick::fn_8005CF38() {
-    if (field_0x1C != 0) {
-        field_0x1C->Hide();
+void Stick::Hide() {
+    if (m_model != 0) {
+        m_model->Hide();
     }
     if (m_trail != 0) {
         m_trail->Hide();
@@ -130,8 +128,8 @@ void Stick::EndAttack() {
 }
 
 void Stick::UpdateLine() {
-    Vector3 start = GetTranslation(field_0x1C->GetFrameMatrix(0));
-    Vector3 end = GetTranslation(field_0x1C->GetFrameMatrix(1));
+    Vector3 start = GetTranslation(m_model->GetFrameMatrix(0));
+    Vector3 end = GetTranslation(m_model->GetFrameMatrix(1));
 
     SetLine(start, end);
 

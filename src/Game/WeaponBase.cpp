@@ -9,49 +9,41 @@
 namespace Weapon {
 
 WeaponBase::WeaponBase(const boost::weak_ptr<CharInfo> &owner, Kind::Id kind, int type)
-    : m_owner(owner), m_kind(kind), m_type(type), field_0x1C(0) {
-    field_0x2C = 0.0f;
-    field_0x30 = 0.0f;
-    field_0x34 = 0.0f;
-}
+    : m_owner(owner), m_kind(kind), m_type(type), m_model(0) {}
 
 WeaponBase::~WeaponBase() {}
 
-void WeaponBase::fn_8005CFF0(const Vector3 *position, const UnkRotation3 *rotation) {
+void WeaponBase::SetTransform(const Vector3 *position, const UnkRotation3 *rotation) {
     m_position = *position;
-    field_0x2C = rotation->x;
-    field_0x30 = rotation->y;
-    field_0x34 = rotation->z;
+    m_rotation = *rotation;
 }
 
-void WeaponBase::fn_8005CF90(Vector3 *position, UnkRotation3 *rotation) const {
+void WeaponBase::GetTransform(Vector3 *position, UnkRotation3 *rotation) const {
     if (position != 0) {
         *position = m_position;
     }
     if (rotation != 0) {
-        rotation->x = field_0x2C;
-        rotation->y = field_0x30;
-        rotation->z = field_0x34;
+        *rotation = m_rotation;
     }
 }
 
-void WeaponBase::fn_8005CF64() {
-    if (field_0x1C != 0) {
-        field_0x1C->Show();
+void WeaponBase::Show() {
+    if (m_model != 0) {
+        m_model->Show();
     }
 }
 
-void WeaponBase::fn_8005CF38() {
-    if (field_0x1C != 0) {
-        field_0x1C->Hide();
+void WeaponBase::Hide() {
+    if (m_model != 0) {
+        m_model->Hide();
     }
 }
 
-float WeaponBase::fn_8005CF14() {
+float WeaponBase::GetRange() {
     return Bullet::GetRange(m_kind);
 }
 
-Vector3 WeaponBase::fn_8005CEF8() {
+Vector3 WeaponBase::GetGripOffset() {
     return Vector3(0.0f, -1.0f, -2.703125f);
 }
 

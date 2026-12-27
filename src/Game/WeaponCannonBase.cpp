@@ -13,45 +13,41 @@ WeaponCannonBase::WeaponCannonBase(const boost::weak_ptr<CharInfo> &owner, Kind:
                                    const WeaponModelDesc *desc)
     : WeaponBase(owner, kind, Type::Cannon) {
     if (desc != 0) {
-        field_0x1C = new WeaponModel(owner, desc);
+        m_model = new WeaponModel(owner, desc);
     } else {
-        field_0x1C = 0;
+        m_model = 0;
     }
 }
 
 WeaponCannonBase::~WeaponCannonBase() {
-    if (field_0x1C != 0) {
-        delete field_0x1C;
+    if (m_model != 0) {
+        delete m_model;
     }
 }
 
-void WeaponCannonBase::fn_8005CFF0(const Vector3 *position, const UnkRotation3 *rotation) {
-    WeaponBase::fn_8005CFF0(position, rotation);
-    if (field_0x1C != 0) {
-        field_0x1C->SetTransform(position, rotation);
+void WeaponCannonBase::SetTransform(const Vector3 *position, const UnkRotation3 *rotation) {
+    WeaponBase::SetTransform(position, rotation);
+    if (m_model != 0) {
+        m_model->SetTransform(position, rotation);
     }
 }
 
 void WeaponCannonBase::Update(float dt) {
     field_0x38 = 0;
-    if (field_0x1C != 0) {
-        field_0x1C->Update(dt);
+    if (m_model != 0) {
+        m_model->Update(dt);
     }
 }
 
-/* Requires a live field_0x1C model with usable frame-0 storage (WeaponModel::GetFrameMatrix is
- * called unchecked). */
 float WeaponCannonBase::fn_8005E07C() {
-    Bullet::Create(m_kind, MakeBulletParam(this, field_0x1C->GetFrameMatrix(0)));
+    Bullet::Create(m_kind, MakeBulletParam(this, m_model->GetFrameMatrix(0)));
     PlayShotEffects();
     field_0x38 += 1;
     return 0.5f;
 }
 
-/* Requires a live field_0x1C model with usable frame-0 storage (WeaponModel::GetFrameMatrix is
- * called unchecked). */
 Bullet::BulletHit WeaponCannonBase::fn_8005E014() {
-    return Bullet::EstimateHit(m_kind, MakeBulletParam(this, field_0x1C->GetFrameMatrix(0)), 2.0f);
+    return Bullet::EstimateHit(m_kind, MakeBulletParam(this, m_model->GetFrameMatrix(0)), 2.0f);
 }
 
 } // namespace Weapon

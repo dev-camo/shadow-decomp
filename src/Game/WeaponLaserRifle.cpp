@@ -25,7 +25,7 @@ class LaserRifle : public Weapon::WeaponLaserBase {
   public:
     LaserRifle(const boost::weak_ptr<CharInfo> &owner, const WeaponModelDesc *modelDesc);
     virtual ~LaserRifle();
-    virtual void fn_8005CFF0(const Vector3 *position, const UnkRotation3 *rotation);
+    virtual void SetTransform(const Vector3 *position, const UnkRotation3 *rotation);
     virtual void Update(float dt);
     virtual float Shoot(const Vector3 &arg);
     virtual float ShootAt(const Vector3 &arg, const Vector3 &target);
@@ -67,22 +67,21 @@ const WeaponModelDesc s_itemModel = {s_itemParts, 3, s_itemNodeIds, 2};
 LaserRifle::LaserRifle(const boost::weak_ptr<CharInfo> &owner, const WeaponModelDesc *modelDesc)
     : Weapon::WeaponLaserBase(owner, Weapon::Kind::LaserRifle) {
     m_type = Weapon::Type::Laser;
-    field_0x1C = new WeaponModel(owner, modelDesc);
+    m_model = new WeaponModel(owner, modelDesc);
 }
 
 LaserRifle::~LaserRifle() {
-    delete field_0x1C;
+    delete m_model;
 }
 
-/* fn_8005CFF0 and Update use the model without a test. */
-void LaserRifle::fn_8005CFF0(const Vector3 *position, const UnkRotation3 *rotation) {
-    Weapon::WeaponBase::fn_8005CFF0(position, rotation);
-    field_0x1C->SetTransform(position, rotation);
+void LaserRifle::SetTransform(const Vector3 *position, const UnkRotation3 *rotation) {
+    Weapon::WeaponBase::SetTransform(position, rotation);
+    m_model->SetTransform(position, rotation);
 }
 
 void LaserRifle::Update(float dt) {
     Weapon::WeaponGunBase::Update(dt);
-    field_0x1C->Update(dt);
+    m_model->Update(dt);
 }
 
 /* Shoot and ShootAt build the shot's parameters, copy field_0x3C into them and pass them to Fire.
@@ -90,14 +89,14 @@ void LaserRifle::Update(float dt) {
  * returns -1.0f. All four use the model without a test. */
 float LaserRifle::Shoot(const Vector3 &arg) {
     Weapon::Bullet::BulletParam params =
-        Weapon::MakeBulletParam(this, field_0x1C->GetFrameMatrix(0), arg);
+        Weapon::MakeBulletParam(this, m_model->GetFrameMatrix(0), arg);
     params.m_reflectCallback = field_0x3C;
     return Fire(params);
 }
 
 float LaserRifle::ShootAt(const Vector3 &arg, const Vector3 &target) {
     Weapon::Bullet::BulletParam params =
-        Weapon::MakeBulletParam(this, field_0x1C->GetFrameMatrix(0), arg, target);
+        Weapon::MakeBulletParam(this, m_model->GetFrameMatrix(0), arg, target);
     params.m_reflectCallback = field_0x3C;
     return Fire(params);
 }
@@ -110,10 +109,10 @@ float LaserRifle::Fire(const Weapon::Bullet::BulletParam &params) {
 }
 
 void LaserRifle::PlayShotEffects() {
-    Matrix34 *matrix = field_0x1C->GetFrameMatrix(0);
+    Matrix34 *matrix = m_model->GetFrameMatrix(0);
     Vector3 position = GetTranslation(matrix);
     AudioManager::Instance()->Play(0x2028, &position, 0, SE_OPTION_POSITION, 0, 0);
-    Weapon::PlayEffect(field_0x1C->GetFrameMatrix(0), 0x1A0, m_owner);
+    Weapon::PlayEffect(m_model->GetFrameMatrix(0), 0x1A0, m_owner);
 }
 
 void LaserRifle::Initialize() {

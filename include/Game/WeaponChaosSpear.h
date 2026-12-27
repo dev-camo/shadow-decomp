@@ -26,9 +26,9 @@ class ChaosSpear : public WeaponGunBase {
      * m_matrix. */
     virtual void Update(float dt);
     /* Returns Weapon::Bullet::ChaosSpear::GetRange (a value of the bullet's file). */
-    virtual float fn_8005CF14();
+    virtual float GetRange();
     /* Returns (0, 0, -3.1875). */
-    virtual Vector3 fn_8005CEF8();
+    virtual Vector3 GetGripOffset();
     /* Return 1 and 0. */
     virtual float GetShootReaction();
     virtual float GetShootBrake();

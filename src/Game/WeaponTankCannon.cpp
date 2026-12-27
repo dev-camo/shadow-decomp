@@ -23,8 +23,7 @@ class TankCannon : public WeaponCannonBase {
   public:
     TankCannon(const boost::weak_ptr<CharInfo> &owner);
     virtual ~TankCannon();
-    /* Overrides WeaponBase::fn_8005C0DC (which returns false) to return true. */
-    virtual bool fn_8005C0DC();
+    virtual bool IsAlwaysAimed();
     /* Starts the model's motion 1 and plays the sound and the effect of a shot at its frame 0. */
     virtual void PlayShotEffects();
 
@@ -65,12 +64,12 @@ inline TankCannon::TankCannon(const boost::weak_ptr<CharInfo> &owner)
     : WeaponCannonBase(owner, Kind::TankCannon, &s_weaponModel) {}
 
 void TankCannon::PlayShotEffects() {
-    field_0x1C->SetMotion(1);
-    Matrix34 *matrix = field_0x1C->GetFrameMatrix(0);
+    m_model->SetMotion(1);
+    Matrix34 *matrix = m_model->GetFrameMatrix(0);
     Vector3 position = GetTranslation(matrix);
 
     AudioManager::Instance()->Play(0x2017, &position, 0, SE_OPTION_POSITION, 0, 0);
-    PlayEffect(field_0x1C->GetFrameMatrix(0), 0x115, m_owner);
+    PlayEffect(m_model->GetFrameMatrix(0), 0x115, m_owner);
 }
 
 void TankCannon::Initialize() {
@@ -95,7 +94,7 @@ Item *TankCannon::CreateItem() {
     return new Item(&s_itemModel);
 }
 
-bool TankCannon::fn_8005C0DC() {
+bool TankCannon::IsAlwaysAimed() {
     return true;
 }
 

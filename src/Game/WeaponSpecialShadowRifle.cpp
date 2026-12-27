@@ -25,7 +25,7 @@ class ShadowRifle : public Weapon::WeaponGunBase {
     ShadowRifle(const boost::weak_ptr<CharInfo> &owner);
     virtual ~ShadowRifle();
     /* Also places the model. */
-    virtual void fn_8005CFF0(const Vector3 *position, const UnkRotation3 *rotation);
+    virtual void SetTransform(const Vector3 *position, const UnkRotation3 *rotation);
     /* Also advances the model. */
     virtual void Update(float dt);
     /* Shoot a bullet from the model's frame 0, straight ahead (Shoot) or at target (ShootAt), call
@@ -74,45 +74,44 @@ const WeaponModelDesc s_itemModel = {s_itemParts, 4, s_itemNodeIds, 2};
 /* inline: the original has no out-of-line constructor; Create expands it. */
 inline ShadowRifle::ShadowRifle(const boost::weak_ptr<CharInfo> &owner)
     : Weapon::WeaponGunBase(owner, Weapon::Kind::ShadowRifle) {
-    field_0x1C = new WeaponModel(owner, &s_weaponModel);
+    m_model = new WeaponModel(owner, &s_weaponModel);
 }
 
 ShadowRifle::~ShadowRifle() {
-    delete field_0x1C;
+    delete m_model;
 }
 
-void ShadowRifle::fn_8005CFF0(const Vector3 *position, const UnkRotation3 *rotation) {
-    Weapon::WeaponGunBase::fn_8005CFF0(position, rotation);
-    field_0x1C->SetTransform(position, rotation);
+void ShadowRifle::SetTransform(const Vector3 *position, const UnkRotation3 *rotation) {
+    Weapon::WeaponGunBase::SetTransform(position, rotation);
+    m_model->SetTransform(position, rotation);
 }
 
 void ShadowRifle::Update(float dt) {
     Weapon::WeaponGunBase::Update(dt);
-    field_0x1C->Update(dt);
+    m_model->Update(dt);
 }
 
 float ShadowRifle::Shoot(const Vector3 &arg) {
-    Weapon::Bullet::Create(m_kind,
-                           Weapon::MakeBulletParam(this, field_0x1C->GetFrameMatrix(0), arg));
+    Weapon::Bullet::Create(m_kind, Weapon::MakeBulletParam(this, m_model->GetFrameMatrix(0), arg));
     PlayShotEffects();
     fn_8005EB94(1);
     return 0.25f;
 }
 
 float ShadowRifle::ShootAt(const Vector3 &arg, const Vector3 &target) {
-    Weapon::Bullet::Create(
-        m_kind, Weapon::MakeBulletParam(this, field_0x1C->GetFrameMatrix(0), arg, target));
+    Weapon::Bullet::Create(m_kind,
+                           Weapon::MakeBulletParam(this, m_model->GetFrameMatrix(0), arg, target));
     PlayShotEffects();
     fn_8005EB94(1);
     return 0.25f;
 }
 
 void ShadowRifle::PlayShotEffects() {
-    Matrix34 *matrix = field_0x1C->GetFrameMatrix(0);
+    Matrix34 *matrix = m_model->GetFrameMatrix(0);
     Vector3 position = GetTranslation(matrix);
 
     AudioManager::Instance()->Play(0xE030, &position, 0, SE_OPTION_POSITION, 0, 0);
-    Weapon::PlayEffect(field_0x1C->GetFrameMatrix(0), 0x27D, m_owner);
+    Weapon::PlayEffect(m_model->GetFrameMatrix(0), 0x27D, m_owner);
 }
 
 } // namespace

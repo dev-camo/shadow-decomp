@@ -25,7 +25,7 @@ class HeavyShot : public WeaponGunBase {
     HeavyShot(const boost::weak_ptr<CharInfo> &owner);
     virtual ~HeavyShot();
     /* Also places the model. */
-    virtual void fn_8005CFF0(const Vector3 *position, const UnkRotation3 *rotation);
+    virtual void SetTransform(const Vector3 *position, const UnkRotation3 *rotation);
     /* Also advances the model. */
     virtual void Update(float dt);
     /* Shoot a bullet from the model's frame 0, straight ahead (Shoot) or at target (ShootAt), call
@@ -73,44 +73,43 @@ static const WeaponModelDesc s_itemModel = {s_itemParts, 2, s_itemNodeIds, 2};
 /* inline: the original has no out-of-line constructor; Create expands it. */
 inline HeavyShot::HeavyShot(const boost::weak_ptr<CharInfo> &owner)
     : WeaponGunBase(owner, Kind::HeavyShot) {
-    field_0x1C = new WeaponModel(owner, &s_weaponModel);
+    m_model = new WeaponModel(owner, &s_weaponModel);
 }
 
 HeavyShot::~HeavyShot() {
-    delete field_0x1C;
+    delete m_model;
 }
 
-void HeavyShot::fn_8005CFF0(const Vector3 *position, const UnkRotation3 *rotation) {
-    WeaponGunBase::fn_8005CFF0(position, rotation);
-    field_0x1C->SetTransform(position, rotation);
+void HeavyShot::SetTransform(const Vector3 *position, const UnkRotation3 *rotation) {
+    WeaponGunBase::SetTransform(position, rotation);
+    m_model->SetTransform(position, rotation);
 }
 
 void HeavyShot::Update(float dt) {
     WeaponGunBase::Update(dt);
-    field_0x1C->Update(dt);
+    m_model->Update(dt);
 }
 
 float HeavyShot::Shoot(const Vector3 &arg) {
-    Bullet::Create(Kind::HeavyShot, MakeBulletParam(this, field_0x1C->GetFrameMatrix(0), arg));
+    Bullet::Create(Kind::HeavyShot, MakeBulletParam(this, m_model->GetFrameMatrix(0), arg));
     PlayShotEffects();
     fn_8005EB94(1);
     return 0.125f;
 }
 
 float HeavyShot::ShootAt(const Vector3 &arg, const Vector3 &target) {
-    Bullet::Create(Kind::HeavyShot,
-                   MakeBulletParam(this, field_0x1C->GetFrameMatrix(0), arg, target));
+    Bullet::Create(Kind::HeavyShot, MakeBulletParam(this, m_model->GetFrameMatrix(0), arg, target));
     PlayShotEffects();
     fn_8005EB94(1);
     return 0.125f;
 }
 
 void HeavyShot::PlayShotEffects() {
-    Matrix34 *matrix = field_0x1C->GetFrameMatrix(0);
+    Matrix34 *matrix = m_model->GetFrameMatrix(0);
     Vector3 position = GetTranslation(matrix);
 
     AudioManager::Instance()->Play(0x2012, &position, 0, SE_OPTION_POSITION, 0, 0);
-    PlayEffect(field_0x1C->GetFrameMatrix(0), 0x287, m_owner);
+    PlayEffect(m_model->GetFrameMatrix(0), 0x287, m_owner);
 }
 
 void HeavyShot::Initialize() {

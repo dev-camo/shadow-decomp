@@ -328,7 +328,7 @@ void LockonBaseImpl::TickLockon(float dt) {
     }
 
     Vector3 ownerPos;
-    m_owner->fn_8005CF90(&ownerPos, 0);
+    m_owner->GetTransform(&ownerPos, 0);
     m_targets.UpdateMarks(ownerPos);
 }
 

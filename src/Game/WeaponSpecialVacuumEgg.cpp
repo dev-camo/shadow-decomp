@@ -2,11 +2,7 @@
  * "@unnamed@WeaponSpecialVacuumEgg_cpp@::VacuumEgg" and
  * "@unnamed@WeaponSpecialVacuumEgg_cpp@::VacuumEggItem"). Method and member names are inferred
  * where not placeholders. Definitions are in reverse address order (deferred inlining emits
- * functions last-defined first). Requirements (unchecked): VacuumEgg::StartEffect, GetMuzzleMatrix,
- * UpdateScale, OnEndVacuumObject (when owner locks), and Update (when the category of charInfo is
- * CATEGORY_PLAYER) require non-null field_0x1C with valid frame 0/1 matrices;
- * VacuumEggItem::SetAmmo requires non-null m_model; locked m_effect shared_ptrs are dereferenced
- * without a null check after !m_effect.expired(). */
+ * functions last-defined first). */
 #include "Game/CharInfo.h"
 #include "Game/EffectElement.h"
 #include "Game/MetersToUnits.h"
@@ -70,9 +66,9 @@ class VacuumEgg : public Weapon::WeaponVacuumBase {
               const WeaponModelDesc *desc);
     virtual ~VacuumEgg();
     virtual void Update(float dt);
-    virtual void fn_8005CF64();
-    virtual void fn_8005CF38();
-    virtual bool fn_8005C0DC() {
+    virtual void Show();
+    virtual void Hide();
+    virtual bool IsAlwaysAimed() {
         return true;
     }
     virtual void StartVacuum();
@@ -133,7 +129,7 @@ const WeaponModelDesc s_itemModel = {s_itemParts, 2, s_itemNodeIds, 2};
 VacuumEgg::VacuumEgg(const boost::weak_ptr<CharInfo> &owner, Weapon::Kind::Id kind,
                      const WeaponModelDesc *desc)
     : Weapon::WeaponVacuumBase(owner, kind) {
-    field_0x1C = new WeaponModel(m_owner, desc);
+    m_model = new WeaponModel(m_owner, desc);
     m_scale = 1.0f;
     m_count = 0;
     m_cooldown = 0.0f;
@@ -141,8 +137,8 @@ VacuumEgg::VacuumEgg(const boost::weak_ptr<CharInfo> &owner, Weapon::Kind::Id ki
 }
 
 VacuumEgg::~VacuumEgg() {
-    if (field_0x1C != 0) {
-        delete field_0x1C;
+    if (m_model != 0) {
+        delete m_model;
     }
     if (!m_effect.expired()) {
         m_effect.lock()->RequestStop();
@@ -150,17 +146,11 @@ VacuumEgg::~VacuumEgg() {
     m_soundHandle.Stop();
 }
 
-/* Preconditions: whenever field_0x1C is non-null, frame 0 (field_0x1C->GetFrameMatrix(0)) must be
- * valid before any target or character check; on the non-expired target branch, targetWeak must
- * not expire between expired() and lock() because the returned shared_ptr is dereferenced without
- * a null check; and any non-null value locked from WeaponBase::field_0x4 must point to a
- * Weapon::WeaponVacuumBase (static_pointer_cast does not check the type; an empty pointer is
- * passed on as empty). */
 void VacuumEgg::Update(float dt) {
     Weapon::WeaponVacuumBase::Update(dt);
 
-    if (field_0x1C != 0) {
-        m_muzzlePos = GetTranslation(field_0x1C->GetFrameMatrix(0));
+    if (m_model != 0) {
+        m_muzzlePos = GetTranslation(m_model->GetFrameMatrix(0));
     }
 
     if (m_cooldown > 0.0f) {
@@ -179,7 +169,7 @@ void VacuumEgg::Update(float dt) {
             boost::shared_ptr<CharInfo> charInfo = target->m_info.lock();
             if (charInfo) {
                 if (charInfo->GetCategory() == CharInfo::CATEGORY_PLAYER) {
-                    const Matrix34 *mat = field_0x1C->GetFrameMatrix(0);
+                    const Matrix34 *mat = m_model->GetFrameMatrix(0);
                     Vector3 toMuzzle = m_muzzlePos - charInfo->m_position;
                     Vector3 parallel;
                     Vector3 perp;
@@ -198,7 +188,7 @@ void VacuumEgg::Update(float dt) {
                     }
                 } else {
                     boost::shared_ptr<Weapon::WeaponVacuumBase> self =
-                        boost::static_pointer_cast<Weapon::WeaponVacuumBase>(field_0x4.lock());
+                        boost::static_pointer_cast<Weapon::WeaponVacuumBase>(m_self.lock());
                     int flag = m_flags.Test(2) ? 0 : 1;
                     charInfo->ReceiveCommand(
                         new VacuumCommand(boost::weak_ptr<Target>(target),
@@ -218,16 +208,16 @@ void VacuumEgg::Update(float dt) {
     }
 }
 
-void VacuumEgg::fn_8005CF64() {
-    if (field_0x1C != 0) {
-        field_0x1C->Show();
+void VacuumEgg::Show() {
+    if (m_model != 0) {
+        m_model->Show();
     }
     m_hidden = false;
 }
 
-void VacuumEgg::fn_8005CF38() {
-    if (field_0x1C != 0) {
-        field_0x1C->Hide();
+void VacuumEgg::Hide() {
+    if (m_model != 0) {
+        m_model->Hide();
     }
     m_hidden = true;
 }
@@ -263,7 +253,7 @@ void VacuumEgg::OnEndVacuumObject(int count) {
                 owner->ReceiveCommand(new Player::GetItemCommand(ITEM_1UP, 1, true, 4));
             }
             AudioManager::Instance()->Play(0xE02C, &m_muzzlePos, 0, SE_OPTION_POSITION);
-            Weapon::PlayEffect(field_0x1C->GetFrameMatrix(1), 0xB6, owner);
+            Weapon::PlayEffect(m_model->GetFrameMatrix(1), 0xB6, owner);
         }
     }
 
@@ -275,7 +265,7 @@ void VacuumEgg::Shoot(const Vector3 *velocity) {
 }
 
 const Matrix34 *VacuumEgg::GetMuzzleMatrix() {
-    return field_0x1C->GetFrameMatrix(0);
+    return m_model->GetFrameMatrix(0);
 }
 
 void VacuumEgg::SyncAmmo(int count) {
@@ -286,11 +276,11 @@ void VacuumEgg::SyncAmmo(int count) {
 void VacuumEgg::UpdateScale() {
     m_scale = 0.08f * m_count + 1.0f;
     Vector3 scale(m_scale, m_scale, m_scale);
-    field_0x1C->SetPartScale(1, &scale);
+    m_model->SetPartScale(1, &scale);
 }
 
 void VacuumEgg::StartEffect() {
-    m_effect = Weapon::PlayEffectFollowing(field_0x1C->GetFrameMatrix(0), 0x13E, m_owner);
+    m_effect = Weapon::PlayEffectFollowing(m_model->GetFrameMatrix(0), 0x13E, m_owner);
     if (m_hidden && !m_effect.expired()) {
         m_effect.lock()->SetFlags(Effect::System::ELEMENT_HIDDEN);
     }

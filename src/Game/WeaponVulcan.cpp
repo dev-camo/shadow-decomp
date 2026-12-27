@@ -24,15 +24,9 @@ class Vulcan : public WeaponGunBase {
   public:
     Vulcan(const boost::weak_ptr<CharInfo> &owner);
     virtual ~Vulcan();
-    /* Forwards field_0x1C unchecked after construction; requires a live model. */
-    virtual void fn_8005CFF0(const Vector3 *position, const UnkRotation3 *rotation);
-    /* Forwards field_0x1C unchecked after construction; requires a live model. */
+    virtual void SetTransform(const Vector3 *position, const UnkRotation3 *rotation);
     virtual void Update(float dt);
-    /* Fires a bullet from frame 0, plays shot effects, and advances shot state. Requires a live
-     * field_0x1C model with usable frame-0 storage and the PlayShotEffects preconditions. */
     virtual float Shoot(const Vector3 &arg);
-    /* Fires a targeted bullet from frame 0, plays shot effects, and advances shot state. Requires
-     * a live field_0x1C model with usable frame-0 storage and the PlayShotEffects preconditions. */
     virtual float ShootAt(const Vector3 &arg, const Vector3 &target);
 
     static WeaponBase *Create(const boost::weak_ptr<CharInfo> &owner);
@@ -72,45 +66,45 @@ static const WeaponModelDesc s_itemModel = {s_itemParts, 1, s_itemNodeIds, 2};
 
 /* inline: the original has no out-of-line constructor; Create expands it. */
 inline Vulcan::Vulcan(const boost::weak_ptr<CharInfo> &owner) : WeaponGunBase(owner, Kind::Vulcan) {
-    field_0x1C = new WeaponModel(owner, &s_weaponModel);
+    m_model = new WeaponModel(owner, &s_weaponModel);
 }
 
 Vulcan::~Vulcan() {
-    delete field_0x1C;
+    delete m_model;
 }
 
-void Vulcan::fn_8005CFF0(const Vector3 *position, const UnkRotation3 *rotation) {
-    WeaponGunBase::fn_8005CFF0(position, rotation);
-    field_0x1C->SetTransform(position, rotation);
+void Vulcan::SetTransform(const Vector3 *position, const UnkRotation3 *rotation) {
+    WeaponGunBase::SetTransform(position, rotation);
+    m_model->SetTransform(position, rotation);
 }
 
 void Vulcan::Update(float dt) {
     WeaponGunBase::Update(dt);
-    field_0x1C->Update(dt);
+    m_model->Update(dt);
 }
 
 float Vulcan::Shoot(const Vector3 &arg) {
-    Bullet::Create(Kind::Vulcan, MakeBulletParam(this, field_0x1C->GetFrameMatrix(0), arg));
+    Bullet::Create(Kind::Vulcan, MakeBulletParam(this, m_model->GetFrameMatrix(0), arg));
     PlayShotEffects();
     fn_8005EB94(1);
     return 1.0f / 12.0f;
 }
 
 float Vulcan::ShootAt(const Vector3 &arg, const Vector3 &target) {
-    Bullet::Create(Kind::Vulcan, MakeBulletParam(this, field_0x1C->GetFrameMatrix(0), arg, target));
+    Bullet::Create(Kind::Vulcan, MakeBulletParam(this, m_model->GetFrameMatrix(0), arg, target));
     PlayShotEffects();
     fn_8005EB94(1);
     return 1.0f / 12.0f;
 }
 
 void Vulcan::PlayShotEffects() {
-    field_0x1C->SetMotion(1);
-    Matrix34 *matrix = field_0x1C->GetFrameMatrix(0);
+    m_model->SetMotion(1);
+    Matrix34 *matrix = m_model->GetFrameMatrix(0);
     Vector3 position = GetTranslation(matrix);
 
     AudioManager::Instance()->Play(0x200C, &position, 0, SE_OPTION_POSITION, 0, 0);
-    PlayEffect(field_0x1C->GetFrameMatrix(0), 0x17E, m_owner);
-    PlayEffect(field_0x1C->GetFrameMatrix(1), 0xDE, m_owner);
+    PlayEffect(m_model->GetFrameMatrix(0), 0x17E, m_owner);
+    PlayEffect(m_model->GetFrameMatrix(1), 0xDE, m_owner);
 }
 
 void Vulcan::Initialize() {

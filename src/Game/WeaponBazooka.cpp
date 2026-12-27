@@ -23,8 +23,7 @@ class Bazooka : public WeaponCannonBase {
   public:
     Bazooka(const boost::weak_ptr<CharInfo> &owner);
     virtual ~Bazooka();
-    /* Overrides WeaponBase::fn_8005C0DC (which returns false) to return true. */
-    virtual bool fn_8005C0DC();
+    virtual bool IsAlwaysAimed();
     /* Starts the model's motion 1 and plays the sound and the effects of a shot at its frames. */
     virtual void PlayShotEffects();
 
@@ -62,13 +61,13 @@ inline Bazooka::Bazooka(const boost::weak_ptr<CharInfo> &owner)
     : WeaponCannonBase(owner, Kind::Bazooka, &s_weaponModel) {}
 
 void Bazooka::PlayShotEffects() {
-    field_0x1C->SetMotion(1);
-    Matrix34 *matrix = field_0x1C->GetFrameMatrix(0);
+    m_model->SetMotion(1);
+    Matrix34 *matrix = m_model->GetFrameMatrix(0);
     Vector3 position = GetTranslation(matrix);
 
     AudioManager::Instance()->Play(0x2015, &position, 0, SE_OPTION_POSITION, 0, 0);
-    PlayEffect(field_0x1C->GetFrameMatrix(0), 0xF7, m_owner);
-    PlayEffect(field_0x1C->GetFrameMatrix(1), 0xFD, m_owner);
+    PlayEffect(m_model->GetFrameMatrix(0), 0xF7, m_owner);
+    PlayEffect(m_model->GetFrameMatrix(1), 0xFD, m_owner);
 }
 
 void Bazooka::Initialize() {
@@ -92,7 +91,7 @@ Item *Bazooka::CreateItem() {
     return new Item(&s_itemModel);
 }
 
-bool Bazooka::fn_8005C0DC() {
+bool Bazooka::IsAlwaysAimed() {
     return true;
 }
 

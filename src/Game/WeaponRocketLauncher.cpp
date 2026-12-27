@@ -38,23 +38,16 @@ class RocketLauncher : public WeaponLockonBase {
     RocketLauncher(const boost::weak_ptr<CharInfo> &owner, int maxTargets, Kind::Id kind,
                    const WeaponModelDesc *modelDesc);
     virtual ~RocketLauncher();
-    /* Forwards field_0x1C unchecked after construction; requires a live model. */
-    virtual void fn_8005CFF0(const Vector3 *position, const UnkRotation3 *rotation);
-    /* Advances the base lock-on weapon and field_0x1C model by dt, updates lock-on tracking from
-     * frame 1 (WeaponModel::GetFrameMatrix falls back to frame 0 when index 1 is out of range)
-     * within the bullet's range, and advances the lock-on timer. Requires a live field_0x1C model
-     * with usable frame-0 storage. */
+    virtual void SetTransform(const Vector3 *position, const UnkRotation3 *rotation);
+    /* Also advances the model. The targets are searched from its frame 1, within the range of the
+     * bullet. */
     virtual void Update(float dt);
-    /* Overrides WeaponBase::fn_8005C0DC (which returns false) to return true. */
-    virtual bool fn_8005C0DC();
+    virtual bool IsAlwaysAimed();
     /* Plays lock-on sound 0x201D (requiring a live sound manager from
      * AudioManager::Instance()). */
     virtual void OnLockon();
-    /* Fires a rocket from frame (frameIndex + 2) (WeaponModel::GetFrameMatrix falls back to frame 0
-     * when out of range, though negative indices are not rejected), plays backblast and shot
-     * effects, advances lock-on shot state, and returns s_shotInterval. Requires a live field_0x1C
-     * model with usable frame-0 storage, a non-negative (frameIndex + 2), and the
-     * PlayBackblastEffects and PlayShotEffects preconditions. */
+    /* Fires a rocket from the model's frame frameIndex + 2 and plays the effects of the shot and of
+     * the backblast. Returns s_shotInterval. */
     virtual float OnFire(const boost::shared_ptr<LockonTarget> &target, int frameIndex);
 
     static WeaponBase *Create4(const boost::weak_ptr<CharInfo> &owner);
@@ -132,27 +125,27 @@ static const WeaponModelDesc s_itemModel8 = {s_itemParts8, 2, s_itemNodeIds8, 2}
 inline RocketLauncher::RocketLauncher(const boost::weak_ptr<CharInfo> &owner, int maxTargets,
                                       Kind::Id kind, const WeaponModelDesc *modelDesc)
     : WeaponLockonBase(owner, maxTargets, kind) {
-    field_0x1C = new WeaponModel(owner, modelDesc);
+    m_model = new WeaponModel(owner, modelDesc);
 }
 
 RocketLauncher::~RocketLauncher() {
-    delete field_0x1C;
+    delete m_model;
 }
 
-void RocketLauncher::fn_8005CFF0(const Vector3 *position, const UnkRotation3 *rotation) {
-    WeaponLockonBase::fn_8005CFF0(position, rotation);
-    field_0x1C->SetTransform(position, rotation);
+void RocketLauncher::SetTransform(const Vector3 *position, const UnkRotation3 *rotation) {
+    WeaponLockonBase::SetTransform(position, rotation);
+    m_model->SetTransform(position, rotation);
 }
 
 void RocketLauncher::Update(float dt) {
     WeaponLockonBase::UpdateLockon(dt);
-    field_0x1C->Update(dt);
-    SetSearchRay(field_0x1C->GetFrameMatrix(1), Bullet::GetRange(m_kind));
+    m_model->Update(dt);
+    SetSearchRay(m_model->GetFrameMatrix(1), Bullet::GetRange(m_kind));
     TickLockon(dt);
 }
 
 float RocketLauncher::OnFire(const boost::shared_ptr<LockonTarget> &target, int frameIndex) {
-    Matrix34 *matrix = field_0x1C->GetFrameMatrix(frameIndex + 2);
+    Matrix34 *matrix = m_model->GetFrameMatrix(frameIndex + 2);
     Bullet::Create(m_kind, MakeBulletParam(this, matrix, target));
     PlayBackblastEffects();
     PlayShotEffects(m_kind, matrix, GetOwner());
@@ -173,8 +166,8 @@ void RocketLauncher::PlayShotEffects(Kind::Id kind, const Matrix34 *matrix,
 }
 
 void RocketLauncher::PlayBackblastEffects() {
-    field_0x1C->SetMotion(0);
-    PlayEffect(field_0x1C->GetFrameMatrix(0), 0x169, m_owner);
+    m_model->SetMotion(0);
+    PlayEffect(m_model->GetFrameMatrix(0), 0x169, m_owner);
 }
 
 void RocketLauncher::Initialize4() {
@@ -225,7 +218,7 @@ Item *RocketLauncher::CreateItem8() {
     return new Item(&s_itemModel8);
 }
 
-bool RocketLauncher::fn_8005C0DC() {
+bool RocketLauncher::IsAlwaysAimed() {
     return true;
 }
 

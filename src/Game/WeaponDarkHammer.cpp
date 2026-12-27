@@ -29,12 +29,12 @@ class DarkHammer : public WeaponStickBase {
     DarkHammer(const boost::weak_ptr<CharInfo> &owner);
     virtual ~DarkHammer();
     /* Also places the model and keeps copies of position and rotation. */
-    virtual void fn_8005CFF0(const Vector3 *position, const UnkRotation3 *rotation);
+    virtual void SetTransform(const Vector3 *position, const UnkRotation3 *rotation);
     /* Also advances the model and calls UpdateLine. */
     virtual void Update(float dt);
     /* Show or hide the model and the trail, when they exist, and clear or set field_0x54. */
-    virtual void fn_8005CF64();
-    virtual void fn_8005CF38();
+    virtual void Show();
+    virtual void Hide();
     /* StartAttack also creates the trail when there is none and field_0x54 is clear; EndAttack
      * releases the trail first. */
     virtual void StartAttack();
@@ -63,9 +63,9 @@ class DarkHammer : public WeaponStickBase {
 
     static const char *s_name;
 
-    /* 0x3C */ Vector3 field_0x3C;      /* the position last passed to fn_8005CFF0 */
-    /* 0x48 */ UnkRotation3 field_0x48; /* the rotation last passed to fn_8005CFF0, or zero */
-    /* 0x54 */ bool field_0x54;         /* set by fn_8005CF38, cleared by fn_8005CF64 */
+    /* 0x3C */ Vector3 field_0x3C;      /* the position last passed to SetTransform */
+    /* 0x48 */ UnkRotation3 field_0x48; /* the rotation last passed to SetTransform, or zero */
+    /* 0x54 */ bool field_0x54;         /* set by Hide, cleared by Show */
     /* 0x58 */ Vector3 m_points[2];     /* the trail's points (its constructor gets them) */
     /* 0x70 */ Test::EffLocusMultiVtx *m_trail;
 };
@@ -97,31 +97,31 @@ static const WeaponModelDesc s_itemModel = {s_itemParts, 2, s_itemNodeIds, 2};
 DarkHammer::DarkHammer(const boost::weak_ptr<CharInfo> &owner)
     : WeaponStickBase(owner, Kind::DarkHammer, 6.0f) {
     field_0x54 = false;
-    field_0x1C = new WeaponModel(owner, &s_weaponModel);
+    m_model = new WeaponModel(owner, &s_weaponModel);
     m_trail = 0;
 }
 
 DarkHammer::~DarkHammer() {
-    delete field_0x1C;
+    delete m_model;
     ReleaseTrail();
 }
 
-void DarkHammer::fn_8005CFF0(const Vector3 *position, const UnkRotation3 *rotation) {
-    WeaponStickBase::fn_8005CFF0(position, rotation);
-    field_0x1C->SetTransform(position, rotation);
+void DarkHammer::SetTransform(const Vector3 *position, const UnkRotation3 *rotation) {
+    WeaponStickBase::SetTransform(position, rotation);
+    m_model->SetTransform(position, rotation);
     field_0x3C = *position;
     field_0x48 = *rotation;
 }
 
 void DarkHammer::Update(float dt) {
     WeaponStickBase::Update(dt);
-    field_0x1C->Update(dt);
+    m_model->Update(dt);
     UpdateLine();
 }
 
-void DarkHammer::fn_8005CF64() {
-    if (field_0x1C != 0) {
-        field_0x1C->Show();
+void DarkHammer::Show() {
+    if (m_model != 0) {
+        m_model->Show();
     }
     if (m_trail != 0) {
         m_trail->Show();
@@ -129,9 +129,9 @@ void DarkHammer::fn_8005CF64() {
     field_0x54 = false;
 }
 
-void DarkHammer::fn_8005CF38() {
-    if (field_0x1C != 0) {
-        field_0x1C->Hide();
+void DarkHammer::Hide() {
+    if (m_model != 0) {
+        m_model->Hide();
     }
     if (m_trail != 0) {
         m_trail->Hide();
@@ -154,8 +154,8 @@ void DarkHammer::EndAttack() {
 }
 
 void DarkHammer::UpdateLine() {
-    Vector3 start = GetTranslation(field_0x1C->GetFrameMatrix(0));
-    Vector3 end = GetTranslation(field_0x1C->GetFrameMatrix(1));
+    Vector3 start = GetTranslation(m_model->GetFrameMatrix(0));
+    Vector3 end = GetTranslation(m_model->GetFrameMatrix(1));
 
     SetLine(start, end);
 

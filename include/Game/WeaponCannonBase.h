@@ -24,15 +24,14 @@ class BulletHit;
  * type differ from those. */
 class WeaponCannonBase : public WeaponBase {
   public:
-    /* Stores a new model built from owner and desc at field_0x1C, or null when desc is null
-     * (0x8005E1EC; the const on desc and its pointer spelling are inferred as for WeaponModel's
-     * constructor). */
+    /* Creates the model from desc. Without desc there is no model; EmbeddedBazooka::Bazooka does
+     * that and therefore overrides fn_8005E07C and fn_8005E014, which use the model without a
+     * test. */
     WeaponCannonBase(const boost::weak_ptr<CharInfo> &owner, Kind::Id kind,
                      const WeaponModelDesc *desc);
-    /* Deletes the model at field_0x1C (0x8005E17C). */
     virtual ~WeaponCannonBase();
     /* Also places the model when there is one (0x8005E130). */
-    virtual void fn_8005CFF0(const Vector3 *position, const UnkRotation3 *rotation);
+    virtual void SetTransform(const Vector3 *position, const UnkRotation3 *rotation);
     /* Clears field_0x38 and advances the model when there is one (0x8005E0FC). */
     virtual void Update(float dt);
     /* Shoots a bullet of m_kind from the model's frame 0 (Weapon::Bullet::Create), with the

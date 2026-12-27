@@ -61,17 +61,17 @@ class Katana : public Weapon::WeaponStickBase {
     Katana(const boost::weak_ptr<CharInfo> &owner, Weapon::Kind::Id kind, float damage)
         : Weapon::WeaponStickBase(owner, kind, damage) {
         field_0x3C = false;
-        field_0x1C = new WeaponModel(owner, &s_weaponModel);
+        m_model = new WeaponModel(owner, &s_weaponModel);
         m_trail = 0;
     }
     virtual ~Katana();
     /* Also places the model. */
-    virtual void fn_8005CFF0(const Vector3 *position, const UnkRotation3 *rotation);
+    virtual void SetTransform(const Vector3 *position, const UnkRotation3 *rotation);
     /* Also advances the model and calls UpdateLine. */
     virtual void Update(float dt);
     /* Show or hide the model and the trail, when they exist, and clear or set field_0x3C. */
-    virtual void fn_8005CF64();
-    virtual void fn_8005CF38();
+    virtual void Show();
+    virtual void Hide();
     /* StartAttack first creates the trail when there is none and field_0x3C is clear, then calls
      * RequestBullet unless the stick is already attacking; EndAttack releases the trail first. */
     virtual void StartAttack();
@@ -105,31 +105,31 @@ class Katana : public Weapon::WeaponStickBase {
         }
     }
 
-    /* 0x3C */ bool field_0x3C;     /* set by fn_8005CF38, cleared by fn_8005CF64 */
+    /* 0x3C */ bool field_0x3C;     /* set by Hide, cleared by Show */
     /* 0x40 */ Vector3 m_points[2]; /* the trail's points (its constructor gets them) */
     /* 0x58 */ Test::EffLocusMultiVtx *m_trail;
 };
 CHECK_SIZEOF(Katana, 0x5C);
 
 Katana::~Katana() {
-    delete field_0x1C;
+    delete m_model;
     ReleaseTrail();
 }
 
-void Katana::fn_8005CFF0(const Vector3 *position, const UnkRotation3 *rotation) {
-    Weapon::WeaponStickBase::fn_8005CFF0(position, rotation);
-    field_0x1C->SetTransform(position, rotation);
+void Katana::SetTransform(const Vector3 *position, const UnkRotation3 *rotation) {
+    Weapon::WeaponStickBase::SetTransform(position, rotation);
+    m_model->SetTransform(position, rotation);
 }
 
 void Katana::Update(float dt) {
     Weapon::WeaponStickBase::Update(dt);
-    field_0x1C->Update(dt);
+    m_model->Update(dt);
     UpdateLine();
 }
 
-void Katana::fn_8005CF64() {
-    if (field_0x1C != 0) {
-        field_0x1C->Show();
+void Katana::Show() {
+    if (m_model != 0) {
+        m_model->Show();
     }
     if (m_trail != 0) {
         m_trail->Show();
@@ -137,9 +137,9 @@ void Katana::fn_8005CF64() {
     field_0x3C = false;
 }
 
-void Katana::fn_8005CF38() {
-    if (field_0x1C != 0) {
-        field_0x1C->Hide();
+void Katana::Hide() {
+    if (m_model != 0) {
+        m_model->Hide();
     }
     if (m_trail != 0) {
         m_trail->Hide();
@@ -179,8 +179,8 @@ void Katana::RequestBullet() {
 }
 
 void Katana::UpdateLine() {
-    Vector3 start = GetTranslation(field_0x1C->GetFrameMatrix(0));
-    Vector3 end = GetTranslation(field_0x1C->GetFrameMatrix(1));
+    Vector3 start = GetTranslation(m_model->GetFrameMatrix(0));
+    Vector3 end = GetTranslation(m_model->GetFrameMatrix(1));
 
     SetLine(start, end);
 

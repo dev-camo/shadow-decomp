@@ -2,19 +2,9 @@
  * Method and member names are inferred where not placeholders. Definitions are in reverse address
  * order (deferred inlining emits functions last-defined first).
  *
- * Preconditions (unchecked):
- * - Update, StartVacuum, StopVacuum, GetMuzzleMatrix, StartEffect, and PlayShootEffects require
- *   non-null field_0x1C with a valid frame 0 matrix (field_0x1C->GetFrameMatrix(0)).
- * - m_muzzlePos is default-constructed with unset components and populated by Update; Update must
- *   populate m_muzzlePos before any sound path (StartVacuum, OnEndVacuumObject, PlayShootEffects)
- *   reads or binds it. StartVacuum passes &m_muzzlePos to PlayLoopFollowing, which borrows it for
- *   the looping sound until m_soundHandle.Stop() removes the handle (called by StopVacuum,
- *   StartVacuum before re-binding, and ~VacuumPod).
- * - In Update, a non-expired targetWeak from FindVacuumTarget must not expire before lock(), and
- *   any non-null value locked from WeaponBase::field_0x4 must point to a Weapon::WeaponVacuumBase
- *   (static_pointer_cast does not check the type; an empty pointer is passed on as empty).
- * - Locked m_effect shared_ptrs in Update, StartEffect, StopEffect, and ~VacuumPod are dereferenced
- *   without a null check after !m_effect.expired(). */
+ * m_muzzlePos is unset until the first Update, so Update has to come before the first sound
+ * (StartVacuum, OnEndVacuumObject, PlayShootEffects). The looping sound of StartVacuum follows
+ * m_muzzlePos until m_soundHandle.Stop() ends it. */
 #include <cstdio>
 
 #include "Game/CharInfo.h"
@@ -44,8 +34,8 @@ class VacuumPod : public WeaponVacuumBase {
     VacuumPod(const boost::weak_ptr<CharInfo> &owner, const WeaponModelDesc *desc);
     virtual ~VacuumPod();
     virtual void Update(float dt);
-    virtual void fn_8005CF64();
-    virtual void fn_8005CF38();
+    virtual void Show();
+    virtual void Hide();
     virtual void StartVacuum();
     virtual void StopVacuum();
     virtual void OnEndVacuumObject(int count);
@@ -112,14 +102,14 @@ static const WeaponModelDesc s_itemModel = {s_itemParts, 4, s_itemNodeIds, 2};
 
 VacuumPod::VacuumPod(const boost::weak_ptr<CharInfo> &owner, const WeaponModelDesc *desc)
     : WeaponVacuumBase(owner, Kind::VacuumPod) {
-    field_0x1C = new WeaponModel(m_owner, desc);
+    m_model = new WeaponModel(m_owner, desc);
     m_cooldown = 0.0f;
     m_hidden = false;
 }
 
 VacuumPod::~VacuumPod() {
-    if (field_0x1C != 0) {
-        delete field_0x1C;
+    if (m_model != 0) {
+        delete m_model;
     }
     if (!m_effect.expired()) {
         m_effect.lock()->RequestStop();
@@ -130,7 +120,7 @@ VacuumPod::~VacuumPod() {
 void VacuumPod::Update(float dt) {
     WeaponVacuumBase::Update(dt);
 
-    m_muzzlePos = GetTranslation(field_0x1C->GetFrameMatrix(0));
+    m_muzzlePos = GetTranslation(m_model->GetFrameMatrix(0));
 
     if (m_cooldown > 0.0f) {
         m_cooldown = Max(m_cooldown - dt, 0.0f);
@@ -143,7 +133,7 @@ void VacuumPod::Update(float dt) {
             boost::shared_ptr<CharInfo> charInfo = target->m_info.lock();
             if (charInfo) {
                 if (charInfo->GetCategory() == CharInfo::CATEGORY_PLAYER) {
-                    const Matrix34 *mat = field_0x1C->GetFrameMatrix(0);
+                    const Matrix34 *mat = m_model->GetFrameMatrix(0);
                     Vector3 toMuzzle = m_muzzlePos - charInfo->m_position;
                     Vector3 parallel;
                     Vector3 perp;
@@ -162,7 +152,7 @@ void VacuumPod::Update(float dt) {
                     }
                 } else {
                     boost::shared_ptr<WeaponVacuumBase> self =
-                        boost::static_pointer_cast<WeaponVacuumBase>(field_0x4.lock());
+                        boost::static_pointer_cast<WeaponVacuumBase>(m_self.lock());
                     int flag = m_flags.Test(2) ? 0 : 1;
                     charInfo->ReceiveCommand(
                         new VacuumCommand(boost::weak_ptr<Target>(target),
@@ -182,16 +172,16 @@ void VacuumPod::Update(float dt) {
     }
 }
 
-void VacuumPod::fn_8005CF64() {
-    if (field_0x1C != 0) {
-        field_0x1C->Show();
+void VacuumPod::Show() {
+    if (m_model != 0) {
+        m_model->Show();
     }
     m_hidden = false;
 }
 
-void VacuumPod::fn_8005CF38() {
-    if (field_0x1C != 0) {
-        field_0x1C->Hide();
+void VacuumPod::Hide() {
+    if (m_model != 0) {
+        m_model->Hide();
     }
     m_hidden = true;
 }
@@ -200,7 +190,7 @@ void VacuumPod::StartVacuum() {
     WeaponVacuumBase::StartVacuum();
     StartEffect();
     m_cooldown = 0.0f;
-    field_0x1C->SetMotion(2);
+    m_model->SetMotion(2);
     m_soundHandle.Stop();
     m_soundHandle = PlayLoopFollowing(0x2024, &m_muzzlePos, this);
 }
@@ -208,7 +198,7 @@ void VacuumPod::StartVacuum() {
 void VacuumPod::StopVacuum() {
     WeaponVacuumBase::StopVacuum();
     StopEffect();
-    field_0x1C->SetMotion(0);
+    m_model->SetMotion(0);
     m_soundHandle.Stop();
 }
 
@@ -223,11 +213,11 @@ void VacuumPod::Shoot(const Vector3 *velocity) {
 }
 
 const Matrix34 *VacuumPod::GetMuzzleMatrix() {
-    return field_0x1C->GetFrameMatrix(0);
+    return m_model->GetFrameMatrix(0);
 }
 
 void VacuumPod::StartEffect() {
-    m_effect = PlayEffectFollowing(field_0x1C->GetFrameMatrix(0), 0x13E, m_owner);
+    m_effect = PlayEffectFollowing(m_model->GetFrameMatrix(0), 0x13E, m_owner);
     if (m_hidden && !m_effect.expired()) {
         m_effect.lock()->SetFlags(Effect::System::ELEMENT_HIDDEN);
     }
@@ -241,8 +231,8 @@ void VacuumPod::StopEffect() {
 }
 
 void VacuumPod::PlayShootEffects() {
-    field_0x1C->SetMotion(1);
-    PlayEffect(field_0x1C->GetFrameMatrix(0), 0x141, m_owner);
+    m_model->SetMotion(1);
+    PlayEffect(m_model->GetFrameMatrix(0), 0x141, m_owner);
     AudioManager::Instance()->Play(0x2027, &m_muzzlePos, 0, SE_OPTION_POSITION);
 }
 

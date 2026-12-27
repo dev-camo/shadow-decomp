@@ -49,11 +49,11 @@ void ChaosSpear::Update(float dt) {
     UpdateMatrix();
 }
 
-float ChaosSpear::fn_8005CF14() {
+float ChaosSpear::GetRange() {
     return Weapon::Bullet::ChaosSpear::GetRange();
 }
 
-Vector3 ChaosSpear::fn_8005CEF8() {
+Vector3 ChaosSpear::GetGripOffset() {
     return Vector3(0.0f, 0.0f, -3.1875f);
 }
 
@@ -69,7 +69,7 @@ float ChaosSpear::fn_8005C0CC(const Vector3 &arg) {
     Vector3 position;
     UnkRotation3 rotation;
 
-    fn_8005CF90(&position, &rotation);
+    GetTransform(&position, &rotation);
 
     Vector3 direction(0.0f, 0.0f, 1.0f);
     direction = RotateZ(direction, rotation.z);
