@@ -1,7 +1,7 @@
 #ifndef GAME_WEAPONLASERBASE_H
 #define GAME_WEAPONLASERBASE_H
 
-#include "Game/UnkParams_80051D10.h"
+#include "Game/Bullet.h"
 #include "Game/WeaponGunBase.h"
 #include <dolphin/types.h>
 #include "layout_check.h"

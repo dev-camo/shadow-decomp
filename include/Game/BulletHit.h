@@ -1,5 +1,5 @@
-#ifndef GAME_UNKRESULT_80051B58_H
-#define GAME_UNKRESULT_80051B58_H
+#ifndef GAME_BULLETHIT_H
+#define GAME_BULLETHIT_H
 
 #include "Game/CharaColliAttack.h"
 #include "Game/CullingGroup.h"

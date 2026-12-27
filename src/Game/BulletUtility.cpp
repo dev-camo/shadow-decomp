@@ -1,3 +1,8 @@
+/* The motion and the attack object with which a bullet starts, and the tests of what it hits. File
+ * name inferred from the alphabetical link order of the North American Xbox release (see
+ * Game/Weapon.cpp), where the file follows BulletSatelliteLaser.cpp (0x27BD60), and from
+ * Game/WeaponUtility.cpp, its counterpart for the weapons. Definitions are in reverse address order
+ * (deferred inlining emits functions last-defined first). */
 #include "Game/BulletBase.h"
 #include "Game/CharInfo.h"
 #include "Game/CharaColliAttack.h"
@@ -5,8 +10,8 @@
 #include "Game/MetersToUnits.h"
 #include "Game/Singleton.h"
 #include "Game/AttackWeakList.h"
-#include "Game/UnkParams_80051D10.h"
-#include "Game/UnkResult_80051B58.h"
+#include "Game/Bullet.h"
+#include "Game/BulletHit.h"
 #include "Game/UnkWorldProbe_80021FE4.h"
 #include "Game/CharaColliManager.h"
 #include "Game/fn_8040_vector_types.h"

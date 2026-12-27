@@ -12,7 +12,7 @@
 #include "Game/AngleConversion.h"
 #include "Game/MissionClearCollision.h"
 #include "Game/UnkManager_80009548.h"
-#include "Game/UnkParams_80051D10.h"
+#include "Game/Bullet.h"
 #include "Game/UnkSingleton_8000DCC0.h"
 #include "Game/AudioManager.h"
 #include "Game/CharaColliManager.h"

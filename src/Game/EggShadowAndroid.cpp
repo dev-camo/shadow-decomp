@@ -21,7 +21,7 @@
 #include "Game/UnkEnemyParaData_8017B8E4.h"
 #include "Game/GameState.h"
 #include "Game/CharacterResourceManager.h"
-#include "Game/UnkParams_80051D10.h"
+#include "Game/Bullet.h"
 #include "Game/ResourceManager.h"
 #include "Game/EnemyManager.h"
 #include "Game/fn_801A35AC.h"

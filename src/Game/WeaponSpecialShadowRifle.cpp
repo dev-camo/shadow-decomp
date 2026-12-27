@@ -4,7 +4,7 @@
  * The names of the static and non-virtual methods are inferred from the code. Definitions are in
  * reverse address order (deferred inlining emits functions last-defined first). */
 #include "Game/MetersToUnits.h"
-#include "Game/UnkParams_80051D10.h"
+#include "Game/Bullet.h"
 #include "Game/AudioManager.h"
 #include "Game/WeaponModel.h"
 #include "Game/WeaponGunBase.h"

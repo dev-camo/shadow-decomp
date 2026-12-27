@@ -2,8 +2,8 @@
  * abstract base class of cannon weapons. File name inferred from the class. Definitions are in
  * reverse address order (deferred inlining emits functions last-defined first). */
 #include "Game/WeaponCannonBase.h"
-#include "Game/UnkParams_80051D10.h"
-#include "Game/UnkResult_80051B58.h"
+#include "Game/Bullet.h"
+#include "Game/BulletHit.h"
 #include "Game/WeaponModel.h"
 
 namespace Weapon {

@@ -599,7 +599,7 @@ Game/HeapAlignment.c:
 	.text       start:0x80051AB4 end:0x80051AC8
 	.sdata      start:0x805E39C8 end:0x805E39D0
 
-Game/fn_80051AC8.cpp:
+Game/Bullet.cpp:
 	.text       start:0x80051AC8 end:0x80052240
 	.data       start:0x8051D720 end:0x8051D840
 	.sbss       start:0x805EE200 end:0x805EE208
@@ -658,7 +658,7 @@ Game/BulletManagerTask.cpp:
 	.sdata      start:0x805E3A98 end:0x805E3AA8
 	.sdata2     start:0x805F1E08 end:0x805F1E10
 
-Game/fn_800590F8.cpp:
+Game/BulletModel.cpp:
 	.text       start:0x800590F8 end:0x800593E8
 
 Game/BulletRing.cpp:
@@ -670,7 +670,7 @@ Game/BulletRing.cpp:
 	.sbss       start:0x805EE290 end:0x805EE2A8
 	.sdata2     start:0x805F1E10 end:0x805F1E28
 
-Game/fn_8005A228.cpp:
+Game/BulletUtility.cpp:
 	.text       start:0x8005A228 end:0x8005B760
 	.rodata     start:0x804AC760 end:0x804AC8E8
 	.data       start:0x8051DF08 end:0x8051DF38
@@ -4917,7 +4917,7 @@ Game/BulletSatelliteLaser.cpp:
 	.sdata      start:0x805EABC8 end:0x805EABD8
 	.sdata2     start:0x805F8090 end:0x805F80B0
 
-Game/lbl_8054DB70.cpp:
+Game/BulletVacuum.cpp:
 	.text       start:0x8027B324 end:0x8027B338
 	.ctors      start:0x804A9F40 end:0x804A9F44
 	.data       start:0x8054DB70 end:0x8054DB88
@@ -5278,7 +5278,7 @@ Game/BkChaosAI.cpp:
 	.sbss       start:0x805F04A8 end:0x805F04E8
 	.sdata2     start:0x805F8980 end:0x805F8998
 
-Game/fn_802B3FE8.cpp:
+Game/BulletMark.cpp:
 	.text       start:0x802B3FE8 end:0x802B4124
 	.rodata     start:0x804FDD38 end:0x804FDD78
 

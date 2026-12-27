@@ -19,7 +19,7 @@
 #include "Game/UnkFrameSearch_80169E8C.h"
 #include "Game/ResourceManager.h"
 #include "Game/GadgetData.h"
-#include "Game/UnkResult_80051B58.h"
+#include "Game/BulletHit.h"
 #include "Game/AudioManager.h"
 #include "Game/UnkWorldProbe_80021FE4.h"
 #include "Game/ResourceRequest.h"

@@ -8,7 +8,7 @@
 #include "Game/EffectLauncher.h"
 #include "Game/fn_80169BB0.h"
 #include "Game/MinMax.h"
-#include "Game/UnkParams_80051D10.h"
+#include "Game/Bullet.h"
 #include "Game/AudioManager.h"
 #include "Game/WeaponEffect.h"
 #include "Game/fn_8040_vector_types.h"

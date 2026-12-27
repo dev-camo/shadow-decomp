@@ -1,7 +1,7 @@
 #ifndef GAME_BULLETBASE_H
 #define GAME_BULLETBASE_H
 
-#include "Game/UnkParams_80051D10.h"
+#include "Game/Bullet.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/weak_ptr.hpp"
 #include "layout_check.h"

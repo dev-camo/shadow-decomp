@@ -38,7 +38,7 @@
 #include "Game/StageStatus.h"
 #include "Game/UnkManager_80109D64.h"
 #include "Game/fn_80169BB0.h"
-#include "Game/UnkParams_80051D10.h"
+#include "Game/Bullet.h"
 #include "Game/ResourceManager.h"
 #include "Game/AudioManager.h"
 #include "Game/CharaColliManager.h"

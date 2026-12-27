@@ -12,7 +12,7 @@
 #include "Game/MetersToUnits.h"
 #include "Game/Singleton.h"
 #include "Game/Target.h"
-#include "Game/UnkBulletModel_8005930C.h"
+#include "Game/BulletModel.h"
 #include "Game/GameState.h"
 #include "Game/ResourceKey.h"
 #include "Game/AudioManager.h"

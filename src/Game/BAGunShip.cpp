@@ -21,7 +21,7 @@
 #include "Game/UnkFrameSearch_80169E8C.h"
 #include "Game/SwitchManager.h"
 #include "Game/fn_80169BB0.h"
-#include "Game/UnkParams_80051D10.h"
+#include "Game/Bullet.h"
 #include "Game/ResourceManager.h"
 #include "Game/AudioManager.h"
 #include "Game/CharaColliManager.h"

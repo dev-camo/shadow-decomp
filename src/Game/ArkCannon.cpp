@@ -15,7 +15,7 @@
 #include "Game/SharedConstants.h"
 #include "Game/AngleConversion.h"
 #include "Game/NearZero.h"
-#include "Game/UnkParams_80051D10.h"
+#include "Game/Bullet.h"
 #include "Game/ResourceManager.h"
 #include "Game/ResourceRequest.h"
 #include "Game/fn_8040_vector_types.h"

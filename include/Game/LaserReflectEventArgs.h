@@ -2,7 +2,7 @@
 #define GAME_LASERREFLECTEVENTARGS_H
 
 #include "Game/BulletBase.h"
-#include "Game/UnkResult_80051B58.h"
+#include "Game/BulletHit.h"
 #include "layout_check.h"
 
 namespace Weapon {

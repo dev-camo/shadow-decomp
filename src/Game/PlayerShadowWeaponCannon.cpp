@@ -5,7 +5,7 @@
 #include "Game/PlayerBase.h"
 #include "Game/PlayerMotion.h"
 #include "Game/TVehicleBase.h"
-#include "Game/UnkResult_80051B58.h"
+#include "Game/BulletHit.h"
 #include "Game/WeaponCannonBase.h"
 #include "Game/WeaponEffect.h"
 #include "Game/fn_8040_vector_types.h"
