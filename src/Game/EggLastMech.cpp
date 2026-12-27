@@ -46,6 +46,7 @@
 #include "Game/fn_801A4430.h"
 #include "Game/fn_80209B58.h"
 #include "Game/fn_8040_vector_types.h"
+#include "Game/NearZero.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 #include <cstdio>
@@ -210,9 +211,7 @@ void EggLastMech::Update(float dt) {
 
     field_0x6C = m_position;
     float speed;
-    if (m_acceleration.x * m_acceleration.x + m_acceleration.y * m_acceleration.y +
-            m_acceleration.z * m_acceleration.z <
-        0.0001f) {
+    if (IsNearZero(m_acceleration)) {
         speed = 8.0f;
     } else {
         speed = 1.0f;
@@ -588,18 +587,11 @@ void EggLastMech::SpawnBomb(SlotSide side) {
     AudioManager::Instance()->Play(0x6037, &position, 0, SE_OPTION_POSITION);
 }
 
-/* Whether the squared lengths of m_velocity and m_acceleration are both below 0.0001. The
- * conditional expression converts the result to bool once more (clrlwi, subic, subfe), as the
- * original does; a plain return of the && expression returns it with mr. */
+/* The game converts the result to bool again (clrlwi, subic, subfe). The PS2 release
+ * (SLUS-21261) also tests the low byte at 0x602510. A plain return of the conjunction
+ * drops this conversion on GameCube. The conditional expression is inferred. */
 bool EggLastMech::IsStopped() {
-    return (m_velocity.x * m_velocity.x + m_velocity.y * m_velocity.y +
-                    m_velocity.z * m_velocity.z <
-                0.0001f &&
-            m_acceleration.x * m_acceleration.x + m_acceleration.y * m_acceleration.y +
-                    m_acceleration.z * m_acceleration.z <
-                0.0001f)
-               ? true
-               : false;
+    return (IsNearZero(m_velocity) && IsNearZero(m_acceleration)) ? true : false;
 }
 
 void EggLastMech::ShowMessage(MessageId id) {

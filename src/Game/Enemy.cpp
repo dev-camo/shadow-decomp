@@ -34,6 +34,7 @@
 #include "Game/EnemyManager.h"
 #include "Game/Random.h"
 #include "Game/fn_8040_vector_types.h"
+#include "Game/NearZero.h"
 #include "layout_check.h"
 
 extern "C" {
@@ -156,7 +157,7 @@ bool Enemy::fn_8019AD0C() {
         dir *= step;
         *fn_80181F0C(this) += dir;
         m_display->fn_8017F234(true);
-    } else if (dir.x * dir.x + dir.y * dir.y + dir.z * dir.z < 0.0001f) {
+    } else if (IsNearZero(dir)) {
         m_display->fn_8017F234(false);
     } else {
         float dot =
