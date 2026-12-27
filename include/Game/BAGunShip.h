@@ -93,11 +93,10 @@ class BAGunShip : public Gadget {
     /* The collision callback of m_charCollision (name inferred): in state 2, the touch of a player
      * sets m_timer to 1 and the state to 1 and starts the opening motion. */
     void OnHit(ColliDetectArgs &args);
-    /* When the DM0000GUNSHIPBRK.DFF clump is loaded, fills an effect parameter block for the
-     * character info and that clump, with the y of the effect's rotation taken from the angles
-     * (stMtnGetRotation) of the motion control of the model's part with id 0, or 0 without one, and
-     * passes it to fn_8015D93C, which constructs the crash effect only when its allocation
-     * succeeds (name inferred). */
+    /* When the DM0000GUNSHIPBRK.DFF clump is loaded, breaks that clump into pieces at the character
+     * info's place (SetEffectCrash3D_R), with the y of the effect's rotation taken from the angles
+     * (stMtnGetRotation) of the motion control of the model's part with id 0, or 0 without one
+     * (name inferred). */
     void StartCrashEffect();
     /* With a muzzle frame, passes kind 0x1D and a parameter block to fn_80051C34: the frame's
      * position and the vector from there to the character that PlayerManager::GetPlayer returns for

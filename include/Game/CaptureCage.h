@@ -89,9 +89,9 @@ class CaptureCage : public Gadget {
     /* The model's collision callback (name inferred; behaviour in the class comment). */
     void OnCollision(ColliDetectArgs &args);
     /* When ResourceManager::GetData returns a clump for CAPTCAGECRSH01.DFF (key
-     * RESOURCE_COMMON_GADGET), passes fn_8015D93C a parameter block built for the character info
-     * (kind 0) with that clump at 0x44, its position 20 higher in y, 1.3 at 0x34, the character
-     * info's y position at 0x40, 1 at 0x4A and 0x54 and 150 at 0x4C; otherwise does nothing (name
+     * RESOURCE_COMMON_GADGET), breaks that clump into pieces 20 above the character info's place
+     * (SetEffectCrash3D_R): with a speed of 1.3 and a time of 150, they bounce at the character
+     * info's height, and the clump's particle effects play. Otherwise it does nothing (name
      * inferred). */
     void StartCrashEffect();
 

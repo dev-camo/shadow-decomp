@@ -10,6 +10,7 @@
 #include "Game/Gadget.h"
 #include "Game/GadgetCharInfo.h"
 #include "Game/GadgetCollision.h"
+#include "Game/GadgetCrash3D.h"
 #include "Game/GadgetModelInfo.h"
 #include "Game/GadgetStageData.h"
 #include "Game/GadgetTypeInfo.h"
@@ -17,7 +18,6 @@
 #include "Game/CharaColliAttack.h"
 #include "Game/UnkBitFlags_80014E04.h"
 #include "Game/EffectElement.h"
-#include "Game/UnkEffectParams_8015F0B8.h"
 #include "Game/SetAdapter.h"
 #include "Game/ResourceManager.h"
 #include "Game/AudioLoopHandle.h"
@@ -170,15 +170,15 @@ void CandleStick::UpdateBody(float dt) {
         UpdateModelMatrix();
 
         {
-            UnkEffectParams_8015F0B8 breakEffect(m_charInfo, 0);
+            EffectCrash3DRParams breakEffect(m_charInfo, 0);
 
-            breakEffect.field_0x44 = static_cast<RpClump *>(
+            breakEffect.clump = static_cast<RpClump *>(
                 ResourceManager::Instance()->GetData(RESOURCE_STAGE_GADGET, s_breakFile));
-            breakEffect.field_0x40 = m_charInfo->m_position.y;
-            breakEffect.field_0x34 = 1.0f;
-            breakEffect.field_0x4A = 0;
-            breakEffect.field_0x54 = 1;
-            fn_8015D93C(&breakEffect);
+            breakEffect.groundY = m_charInfo->m_position.y;
+            breakEffect.speed = 1.0f;
+            breakEffect.bounce = 0;
+            breakEffect.playsEffects = 1;
+            SetEffectCrash3D_R(&breakEffect);
         }
 
         m_data->m_flags.Set(0);

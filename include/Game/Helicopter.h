@@ -88,19 +88,18 @@ class Helicopter : public Gadget {
     /* Stops the sound before the members are destroyed. */
     virtual ~Helicopter();
     /* When STATE_DESTROYED is set: releases the particle control (when there is one), calls the
-     * model's Hide and DisableAllCollisionSettings, passes an effect parameter block for the
-     * character info (with the resource that ResourceManager::GetData looks up for key 1 under the
-     * name of the model's entry 1000, which GadgetModelInfo::GetPartInfo finds and the code reads
-     * without a test; the lookup result is null when the resource is absent and is not tested; and
-     * the y coordinate of the position) to fn_8015D93C, shakes the camera (duration 0.7, amplitude
-     * 1.6, frequency 8), ends the ride (ReleaseRider), stops the sound, plays sound 0x713C at the
-     * position, calls SetAdapter::DeactivateUntilOutOfRange with the owner and sets Task flag 0x01.
-     * Otherwise moves (MoveStraight or MoveCircle by the move type; other values do not move),
-     * stores the movement divided by dt as the character info's velocity (the zero vector when
-     * IsNearZero reports dt as 0) and tilts (UpdateTilt). Then, with STATE_RIDDEN set, sends the
-     * rider a TouchHangCommand while it still exists and ends the ride otherwise; places everything
-     * and updates the model, m_barCollisionA, m_barCollisionB and the particle control (when there
-     * is one). */
+     * model's Hide and DisableAllCollisionSettings, starts the crash effect at the character info's
+     * place (SetEffectCrash3D_R, with the resource that ResourceManager::GetData looks up for key 1
+     * under the name of the model's entry 1000, which GadgetModelInfo::GetPartInfo finds and the
+     * code reads without a test; the lookup result is null when the resource is absent and is not
+     * tested; the pieces keep falling), shakes the camera (duration 0.7, amplitude 1.6, frequency
+     * 8), ends the ride (ReleaseRider), stops the sound, plays sound 0x713C at the position, calls
+     * SetAdapter::DeactivateUntilOutOfRange with the owner and sets Task flag 0x01. Otherwise moves
+     * (MoveStraight or MoveCircle by the move type; other values do not move), stores the movement
+     * divided by dt as the character info's velocity (the zero vector when IsNearZero reports dt as
+     * 0) and tilts (UpdateTilt). Then, with STATE_RIDDEN set, sends the rider a TouchHangCommand
+     * while it still exists and ends the ride otherwise; places everything and updates the model,
+     * m_barCollisionA, m_barCollisionB and the particle control (when there is one). */
     virtual void UpdateBody(float dt);
     /* Rereads the owner and places everything, calls the model's UpdateMotion and DrawDebug and
      * queues a debug shape: for "Straight" a line from the position along the "MoveLength" vector,

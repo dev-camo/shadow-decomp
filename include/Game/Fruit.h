@@ -47,9 +47,10 @@ class FruitTask : public Gadget {
      * exists, to AddScore with SCORE_FRUIT, gets the result 3 and switches the state to STATE_HIT.
      * Without an attack object, or outside that state, the result is 5. */
     void OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
-    /* Passes fn_8015D93C a parameter block with the clump of the file that the model's entry 1000
-     * names, then passes sound 0x1022 and the character info's position to AudioManager::Play to
-     * play it; nothing happens without a model or that entry (name inferred). */
+    /* Breaks the clump of the file that the model's entry 1000 names into pieces
+     * (SetEffectCrash3D_R), then passes sound 0x1022 and the character info's position to
+     * AudioManager::Play to play it; nothing happens without a model or that entry (name
+     * inferred). */
     void StartBreakEffect();
     /* When the data has a model 2000 (GadgetModelInfo::HasModel), calls the model's
      * DisableAllCollisionSettings and DeleteAllModels, creates model 2000 and its collision for the

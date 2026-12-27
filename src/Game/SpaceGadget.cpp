@@ -1,15 +1,15 @@
 /* SpaceGadget (class name from RTTI): a gadget that shows the model SPACEGADGET.BIN with the part
  * given by the parameter Model and turns it at the speeds RotDegSpdX, RotDegSpdY and RotDegSpdZ.
  * When the model has the entry Model + 1000, the part's attack object calls OnAttack; once the
- * health is used up, the gadget plays sound 0x774C, passes a parameter block with the clump named
- * by that entry to fn_8015D93C and marks itself finished (behaviour inferred). File name inferred
+ * health is used up, the gadget plays sound 0x774C, breaks the clump named by that entry into
+ * pieces (SetEffectCrash3D_R) and marks itself finished (behaviour inferred). File name inferred
  * from the class. Method names marked "(name inferred)" are not original. Definitions are in
  * reverse address order (deferred inlining emits functions last-defined first). */
 #include "Game/SpaceGadget.h"
 #include "Game/GadgetCollision.h"
+#include "Game/GadgetCrash3D.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/SharedConstants.h"
-#include "Game/UnkEffectParams_8015F0B8.h"
 #include "Game/ResourceManager.h"
 #include "Game/GadgetData.h"
 #include "Game/AudioManager.h"
@@ -57,16 +57,16 @@ void SpaceGadget::UpdateBody(float dt) {
         m_model->DisableAllCollisionSettings();
         AudioManager::Instance()->Play(0x774C, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
 
-        UnkEffectParams_8015F0B8 parameters(m_charInfo, 0);
+        EffectCrash3DRParams parameters(m_charInfo, 0);
         GadgetBuilder::ModelPartInfo *partInfo = m_model->GetPartInfo(m_params.model + 1000);
         ResourceManager *resources = ResourceManager::Instance();
-        parameters.field_0x44 =
+        parameters.clump =
             static_cast<RpClump *>(resources->GetData(RESOURCE_STAGE_GADGET, partInfo->clumpFile));
-        parameters.field_0x40 = m_charInfo->m_position.y;
-        parameters.field_0x34 = 1.0f;
-        parameters.field_0x4A = 0;
-        parameters.field_0x54 = 1;
-        fn_8015D93C(&parameters);
+        parameters.groundY = m_charInfo->m_position.y;
+        parameters.speed = 1.0f;
+        parameters.bounce = 0;
+        parameters.playsEffects = 1;
+        SetEffectCrash3D_R(&parameters);
 
         m_owner->DeactivateUntilOutOfRange();
         Finish();

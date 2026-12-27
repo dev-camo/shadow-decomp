@@ -56,7 +56,7 @@ class SetDefenseWall : public Gadget {
     /* Creates the box probe from the probe position, rotation and sizes, and wraps it in
      * m_charCollision with OnCollision as its collision callback (name inferred). */
     void SetupProbe();
-    /* Starts the crash effect (fn_8015D93C) with the clump of the crash part, at the wall's
+    /* Starts the crash effect (SetEffectCrash3D_R) with the clump of the crash part, at the wall's
      * position plus the part's (name inferred). */
     void StartCrashEffect();
     /* The probe's collision callback: starts the lowering once the gadget waits (name inferred). */

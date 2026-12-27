@@ -15,12 +15,12 @@
 #include "Game/CharInfo.h"
 #include "Game/DebugDisp.h"
 #include "Game/GadgetCollision.h"
+#include "Game/GadgetCrash3D.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/Meteor.h"
 #include "Game/Meteors.h"
 #include "Game/MetersToUnits.h"
 #include "Game/MinMax.h"
-#include "Game/UnkEffectParams_8015F0B8.h"
 #include "Game/MaterialState.h"
 #include "Game/ResourceManager.h"
 #include "Game/GadgetData.h"
@@ -184,15 +184,15 @@ void Meteor::UpdateBody(float dt) {
             }
         }
 
-        UnkEffectParams_8015F0B8 parameters(m_charInfo, 0);
+        EffectCrash3DRParams parameters(m_charInfo, 0);
         GadgetBuilder::ModelPartInfo *partInfo = m_model->GetPartInfo(1);
-        parameters.field_0x44 = static_cast<RpClump *>(
+        parameters.clump = static_cast<RpClump *>(
             ResourceManager::Instance()->GetData(RESOURCE_STAGE_GADGET, partInfo->clumpFile));
-        parameters.field_0x40 = m_charInfo->m_position.y;
-        parameters.field_0x34 = 1.0f;
-        parameters.field_0x4A = 0;
-        parameters.field_0x54 = 1;
-        fn_8015D93C(&parameters);
+        parameters.groundY = m_charInfo->m_position.y;
+        parameters.speed = 1.0f;
+        parameters.bounce = 0;
+        parameters.playsEffects = 1;
+        SetEffectCrash3D_R(&parameters);
 
         m_owner->DeactivateUntilOutOfRange();
         Finish();

@@ -7,9 +7,9 @@
 #include "Game/ElecCristalWall.h"
 #include "Game/AngleConversion.h"
 #include "Game/DebugDisp.h"
+#include "Game/GadgetCrash3D.h"
 #include "Game/GadgetParamCursor.h"
 #include "Game/GadgetTypeInfo.h"
-#include "Game/UnkEffectParams_8015F0B8.h"
 #include "Game/SwitchManager.h"
 #include "Game/MaterialState.h"
 #include "Game/ResourceManager.h"
@@ -272,14 +272,14 @@ void ElecCristalWall::ShowBreakEffect() {
 
         if (partInfo != 0) {
             ResourceManager *resources = ResourceManager::Instance();
-            UnkEffectParams_8015F0B8 parameters(m_charInfo, 0);
+            EffectCrash3DRParams parameters(m_charInfo, 0);
 
-            parameters.field_0x34 = 1.5f;
-            parameters.field_0x44 = static_cast<RpClump *>(
+            parameters.speed = 1.5f;
+            parameters.clump = static_cast<RpClump *>(
                 resources->GetData(RESOURCE_STAGE_GADGET, partInfo->clumpFile));
-            parameters.field_0x54 = 0;
-            parameters.field_0x4C = 150;
-            fn_8015D93C(&parameters);
+            parameters.playsEffects = 0;
+            parameters.time = 150;
+            SetEffectCrash3D_R(&parameters);
         }
     }
 }

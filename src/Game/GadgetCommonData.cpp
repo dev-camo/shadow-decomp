@@ -17,7 +17,7 @@ GadgetTypeInfo lbl_8052AFEC = {
 
 void fn_8015D8B4(void) {
     ClearResourceRequests();
-    fn_8015F018();
+    GadgetCrash3D::Initialize();
     SwitchManager::Instance()->Initialize();
     GadgetModelInfo::InitializeFlags();
 }
@@ -31,6 +31,6 @@ void fn_8015D854(void) {
 
 void fn_8015D820(void) {
     SwitchManager::Instance()->Finalize();
-    fn_8015EF54();
+    GadgetCrash3D::Finalize();
     ResourceManager::Instance()->Remove(RESOURCE_COMMON_GADGET);
 }

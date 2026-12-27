@@ -9,18 +9,19 @@
 #include <vector>
 /* Matching workaround: CharaColliBaseCharInfo.h and TNumEdit.h are included for the RTTI data that
  * their never-called stand-in functions emit (see TNumEdit.h). CharaColliBaseCharInfo.h comes
- * before TNumEdit.h, as the names do at the start of the unit's .rodata (USA (GUPE8P)
- * 0x804B6744 SonicteamUSA::System::CharaColli::CharaColliBaseCharInfo, then CharaColliBase, then
- * the TNumEdit names at 0x804B67B4). The zero bytes in front of the names and behind them
- * (0x804B6728 and 0x804B67E8) are the templates of ToRwV3d.h, which CharaColliBaseCharInfo.h
- * includes through RangeBase.h, and of EffectLauncher.h, which UnkEffectParams_8015F0B8.h includes.
- * Revisit when the original inline functions behind that data are found. */
+ * before TNumEdit.h, as the names do at the start of the unit's .rodata (USA (GUPE8P) 0x804B6744
+ * SonicteamUSA::System::CharaColli::CharaColliBaseCharInfo, then CharaColliBase, then the TNumEdit
+ * names at 0x804B67B4). The zero bytes in front of the names and behind them (0x804B6728 and
+ * 0x804B67E8) are the templates of ToRwV3d.h, which CharaColliBaseCharInfo.h includes through
+ * RangeBase.h, and of EffectLauncher.h, which GadgetCrash3D.h includes. Revisit when the original
+ * inline functions behind that data are found. */
 #include "Game/CharaColliBaseCharInfo.h"
 #include "Game/GadgetCollision.h"
 #include "Game/GadgetParamCursor.h"
 #include "Game/TNumEdit.h"
 #include "Game/FleetHolder.h"
 #include "Game/EggFleet.h"
+#include "Game/GadgetCrash3D.h"
 #include "Game/GadgetModelInfo.h"
 #include "Game/MetersToUnits.h"
 #include "Game/MinMax.h"
@@ -46,7 +47,6 @@
 #include "Game/fn_80169BB0.h"
 #include "Game/GadgetParticleCtrl.h"
 #include "Game/ResourceManager.h"
-#include "Game/UnkEffectParams_8015F0B8.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/ResourceRequest.h"
 #include "Game/AngleConversion.h"
@@ -451,24 +451,24 @@ void EggCannon::fn_800CE6BC() {
         fn_8034DF48(8, -2);
     }
 
-    UnkEffectParams_8015F0B8 baseEffect(m_baseInfo, 0);
-    baseEffect.field_0x44 = static_cast<RpClump *>(
+    EffectCrash3DRParams baseEffect(m_baseInfo, 0);
+    baseEffect.clump = static_cast<RpClump *>(
         ResourceManager::Instance()->GetData(RESOURCE_STAGE_GADGET, "CN0402EGGCANONBASEBRK.DFF"));
-    baseEffect.field_0x40 = m_baseInfo->m_position.y;
-    baseEffect.field_0x34 = 1.0f;
-    baseEffect.field_0x4A = 0;
-    baseEffect.field_0x54 = 1;
-    fn_8015D93C(&baseEffect);
+    baseEffect.groundY = m_baseInfo->m_position.y;
+    baseEffect.speed = 1.0f;
+    baseEffect.bounce = 0;
+    baseEffect.playsEffects = 1;
+    SetEffectCrash3D_R(&baseEffect);
 
-    UnkEffectParams_8015F0B8 barrelEffect(m_barrelInfo, 0);
-    barrelEffect.field_0x44 = static_cast<RpClump *>(
+    EffectCrash3DRParams barrelEffect(m_barrelInfo, 0);
+    barrelEffect.clump = static_cast<RpClump *>(
         ResourceManager::Instance()->GetData(RESOURCE_STAGE_GADGET, "CN0402EGGCANONBRLBRK.DFF"));
     /* The barrel's effect also starts at the base's height. */
-    barrelEffect.field_0x40 = m_baseInfo->m_position.y;
-    barrelEffect.field_0x34 = 1.0f;
-    barrelEffect.field_0x4A = 0;
-    barrelEffect.field_0x54 = 1;
-    fn_8015D93C(&barrelEffect);
+    barrelEffect.groundY = m_baseInfo->m_position.y;
+    barrelEffect.speed = 1.0f;
+    barrelEffect.bounce = 0;
+    barrelEffect.playsEffects = 1;
+    SetEffectCrash3D_R(&barrelEffect);
 }
 
 void EggCannon::DamageCallback(SonicteamUSA::System::CharaColli::AttackCallbackParam &param) {

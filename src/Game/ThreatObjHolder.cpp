@@ -12,13 +12,13 @@
 #include "Game/Gadget.h"
 #include "Game/GadgetCharInfo.h"
 #include "Game/GadgetCollision.h"
+#include "Game/GadgetCrash3D.h"
 #include "Game/GadgetModelInfo.h"
 #include "Game/MetersToUnits.h"
 #include "Game/MotionControl.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/CharaColliAttack.h"
 #include "Game/MinMax.h"
-#include "Game/UnkEffectParams_8015F0B8.h"
 #include "Game/GameState.h"
 #include "Game/ResourceManager.h"
 #include "Game/GadgetData.h"
@@ -44,7 +44,7 @@ class ThreatObjHolder;
  * model's RequestMotion when the object becomes active; the second word is that argument once
  * stMtnControlWorkFlag(motion, 0, 3, ST_MTN_FLAG_CTRL_READ) is set (inferred: the motion has
  * finished), or -1 to pause the motion instead. The file is the break model file (from its name)
- * whose resource is passed to fn_8015D93C when the object breaks. */
+ * whose clump SetEffectCrash3D_R breaks into pieces when the object breaks. */
 struct ThreatObjModel {
     /* 0x0 */ int field_0x0;
     /* 0x4 */ int field_0x4;
@@ -292,15 +292,15 @@ void ThreatObj::fn_8013F390(SonicteamUSA::System::CharaColli::AttackCallbackPara
         m_health -= param.m_damage;
 
         if (m_health < 0.0f || IsZero(m_health)) {
-            UnkEffectParams_8015F0B8 effect(m_charInfo, 0);
+            EffectCrash3DRParams effect(m_charInfo, 0);
 
-            effect.field_0x44 = static_cast<RpClump *>(ResourceManager::Instance()->GetData(
+            effect.clump = static_cast<RpClump *>(ResourceManager::Instance()->GetData(
                 RESOURCE_STAGE_GADGET, m_modelEntry->breakFile));
-            effect.field_0x40 = m_charInfo->m_position.y;
-            effect.field_0x34 = 1.0f;
-            effect.field_0x4A = 1;
-            effect.field_0x54 = 1;
-            fn_8015D93C(&effect);
+            effect.groundY = m_charInfo->m_position.y;
+            effect.speed = 1.0f;
+            effect.bounce = 1;
+            effect.playsEffects = 1;
+            SetEffectCrash3D_R(&effect);
 
             {
                 boost::shared_ptr<CharInfo> attacker = GetAttacker(param);

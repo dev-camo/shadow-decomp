@@ -11,10 +11,10 @@
 #include "Game/CharaColliAttack.h"
 #include "Game/DebugDisp.h"
 #include "Game/GadgetCollision.h"
+#include "Game/GadgetCrash3D.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/MetersToUnits.h"
 #include "Game/SetWeapon.h"
-#include "Game/UnkEffectParams_8015F0B8.h"
 #include "Game/SetAdapter.h"
 #include "Game/ResourceManager.h"
 #include "Game/AudioManager.h"
@@ -262,15 +262,15 @@ void StoneStatue::Break() {
     AudioManager::Instance()->Play(0x7335, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
 
     {
-        UnkEffectParams_8015F0B8 breakEffect(m_charInfo, 0);
+        EffectCrash3DRParams breakEffect(m_charInfo, 0);
 
-        breakEffect.field_0x44 = static_cast<RpClump *>(ResourceManager::Instance()->GetData(
+        breakEffect.clump = static_cast<RpClump *>(ResourceManager::Instance()->GetData(
             RESOURCE_STAGE_GADGET, s_breakFiles[m_params.mirror]));
-        breakEffect.field_0x40 = m_charInfo->m_position.y;
-        breakEffect.field_0x34 = 1.0f;
-        breakEffect.field_0x4A = 0;
-        breakEffect.field_0x54 = 1;
-        fn_8015D93C(&breakEffect);
+        breakEffect.groundY = m_charInfo->m_position.y;
+        breakEffect.speed = 1.0f;
+        breakEffect.bounce = 0;
+        breakEffect.playsEffects = 1;
+        SetEffectCrash3D_R(&breakEffect);
     }
 
     if (m_params.active != 0) {

@@ -5,21 +5,21 @@
 /* The unit's .rodata starts with what these headers produce, in this order: the type names of
  * TNumEdit.h, the zero templates of ToRwV3d.h (USA (GUPE8P) 0x804F0EE4), which
  * CharaColliBaseCharInfo.h includes through RangeBase.h, the type names of the latter and the zero
- * template of EffectLauncher.h (0x804F0F70), which UnkEffectParams_8015F0B8.h includes. The first
- * two also add RTTI records and base lists of TNumEdit and CharaColliBase to .data and .sdata,
- * which the linker drops.
- * Matching workaround: the headers' stand-in inline functions (see TNumEdit.h) emit that RTTI
- * data; revisit when the original inline functions or their real callers are recovered. */
+ * template of EffectLauncher.h (0x804F0F70), which GadgetCrash3D.h includes. The first two also add
+ * RTTI records and base lists of TNumEdit and CharaColliBase to .data and .sdata, which the linker
+ * drops.
+ * Matching workaround: the headers' stand-in inline functions (see TNumEdit.h) emit that RTTI data;
+ * revisit when the original inline functions or their real callers are recovered. */
 #include "Game/TNumEdit.h"
 #include "Game/CharaColliBaseCharInfo.h"
 #include "Game/DefenseSystem.h"
 #include "Game/CharInfo.h"
 #include "Game/GadgetCollision.h"
+#include "Game/GadgetCrash3D.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/AngleConversion.h"
 #include "Game/MetersToUnits.h"
 #include "Game/UnkActor_800740E4.h"
-#include "Game/UnkEffectParams_8015F0B8.h"
 #include "Game/SetAdapter.h"
 #include "Game/GameState.h"
 #include "Game/SwitchManager.h"
@@ -125,14 +125,14 @@ void DefenseSystem::Create(SetAdapter *owner) {
 
 void DefenseSystem::UpdateBody(float dt) {
     if (m_attackFlags.Test(1)) {
-        UnkEffectParams_8015F0B8 effect(m_charInfo, 0);
+        EffectCrash3DRParams effect(m_charInfo, 0);
 
-        effect.field_0x44 = static_cast<RpClump *>(
+        effect.clump = static_cast<RpClump *>(
             ResourceManager::Instance()->GetData(RESOURCE_STAGE_GADGET, s_breakModels->aftBrkFile));
-        effect.field_0x34 = 1.0f;
-        effect.field_0x4A = 0;
-        effect.field_0x54 = 1;
-        fn_8015D93C(&effect);
+        effect.speed = 1.0f;
+        effect.bounce = 0;
+        effect.playsEffects = 1;
+        SetEffectCrash3D_R(&effect);
 
         SwitchManager::Instance()->SetStateAndKeep(m_comId, 1);
 
@@ -156,14 +156,14 @@ void DefenseSystem::UpdateBody(float dt) {
     }
 
     if (m_attackFlags.Test(0)) {
-        UnkEffectParams_8015F0B8 effect(m_charInfo, 0);
+        EffectCrash3DRParams effect(m_charInfo, 0);
 
-        effect.field_0x44 = static_cast<RpClump *>(
+        effect.clump = static_cast<RpClump *>(
             ResourceManager::Instance()->GetData(RESOURCE_STAGE_GADGET, s_breakModels->brkFile));
-        effect.field_0x34 = 1.0f;
-        effect.field_0x4A = 0;
-        effect.field_0x54 = 1;
-        fn_8015D93C(&effect);
+        effect.speed = 1.0f;
+        effect.bounce = 0;
+        effect.playsEffects = 1;
+        SetEffectCrash3D_R(&effect);
 
         AudioManager::Instance()->Play(0x7732, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
         ChangeState(m_setState->m_state, DefenseSystemSetState::STATE_DAMAGED);

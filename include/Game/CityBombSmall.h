@@ -43,16 +43,15 @@ class CityBombSmall : public Gadget {
      * particle control's PlayExternal, plays sound 0x7131 at the character info's position, enters
      * STATE_COUNTDOWN and clears the flag. STATE_COUNTDOWN: subtracts dt from m_countdown. When the
      * result is below 0, or 0 as IsNearZero judges it, it calls the model's Hide and
-     * DisableAllCollisionSettings and the particle control's Stop, passes an effect parameter block
-     * for the character info (with the resource that ResourceManager::GetData looks up for
-     * RESOURCE_STAGE_GADGET under the name of the model's entry 1000, which
+     * DisableAllCollisionSettings and the particle control's Stop, starts the crash effect at the
+     * character info's place (SetEffectCrash3D_R, with the resource that ResourceManager::GetData
+     * looks up for RESOURCE_STAGE_GADGET under the name of the model's entry 1000, which
      * GadgetModelInfo::GetPartInfo finds and the code reads without a test; the lookup result is
-     * null when the resource is absent and is not tested; and the y coordinate of the position) to
-     * fn_8015D93C, passes the position, 1, 7 and 8 to fn_801DD0BC (a CommonBomb request), plays
-     * sound 0x714C there, turns the switch of its com id on (SwitchManager::SetStateAndKeep),
-     * releases m_object2, calls SetAdapter::DeactivateAndKeepState on its owner and sets Task flag
-     * 0x01. In every state it then advances the model and the particle control by dt, each when it
-     * is not null. */
+     * null when the resource is absent and is not tested; the pieces keep falling), passes the
+     * position, 1, 7 and 8 to fn_801DD0BC (a CommonBomb request), plays sound 0x714C there, turns
+     * the switch of its com id on (SwitchManager::SetStateAndKeep), releases m_object2, calls
+     * SetAdapter::DeactivateAndKeepState on its owner and sets Task flag 0x01. In every state it
+     * then advances the model and the particle control by dt, each when it is not null. */
     virtual void UpdateBody(float dt);
     /* Rereads the owner (ReadOwner) and places the model (UpdateModelMatrix); when the model is not
      * null, it calls the model's UpdateMotion and DrawDebug. */
