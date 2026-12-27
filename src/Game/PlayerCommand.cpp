@@ -376,30 +376,30 @@ void GetItemCommand::fn_801D9CFC(boost::weak_ptr<CharInfo> receiver) {
         PlayerStageStatus *playerStatus = StageStatus::Instance()->GetPlayer(playerIdx);
         if (playerStatus != NULL) {
             switch (m_item) {
-            case 7:
+            case ITEM_HERO_GAUGE:
                 stageStatus->m_gauges.Add(HeroDarkGauges::HERO, m_count);
                 break;
-            case 8:
+            case ITEM_DARK_GAUGE:
                 stageStatus->m_gauges.Add(HeroDarkGauges::DARK, m_count);
                 break;
-            case 0:
+            case ITEM_RING:
                 playerStatus->AddRings(m_count);
                 playSound = false;
                 break;
-            case 5:
+            case ITEM_RECOVER:
                 if (!player->m_vehicle.expired()) {
                     player->m_vehicle.lock()->fn_801B64E8();
                     AudioManager::Instance()->Play(0xE020, 0, 0);
                 }
                 break;
-            case 6:
+            case ITEM_1UP:
                 playerStatus->m_lives.Add(1);
                 break;
-            case 9:
+            case ITEM_BLANK:
                 AudioManager::Instance()->Play(0xE01F, 0, 0);
                 break;
             }
-            if (field_0x1C != 0) {
+            if (m_showIcon) {
                 ItemIcon::ManagerSingleton::Instance()->CreateIconForItem(playerIdx, m_item,
                                                                           m_count);
             }

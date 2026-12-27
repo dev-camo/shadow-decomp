@@ -262,7 +262,7 @@ void VacuumEgg::OnEndVacuumObject(int count) {
         boost::shared_ptr<CharInfo> owner = GetOwner().lock();
         if (owner) {
             for (int i = 0; i < itemCount; ++i) {
-                owner->ReceiveCommand(new Player::GetItemCommand(6, 1, 1, 4));
+                owner->ReceiveCommand(new Player::GetItemCommand(ITEM_1UP, 1, true, 4));
             }
             AudioManager::Instance()->Play(0xE02C, &m_muzzlePos, 0, SE_OPTION_POSITION);
             fn_8005E418(field_0x1C->GetFrameMatrix(1), 0xB6, owner);

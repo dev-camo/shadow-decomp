@@ -16,10 +16,10 @@ namespace FireRing {
 
 /* FireRing::FireRing (class name from RTTI; the gadget's descriptor is "FIRE_RING"): a ring that
  * shows the FIRERING.BIN model and has two probes, offset by (0, 0, 14) and (0, 0, -14). A
- * character that touches one probe and then the other has passed through the ring: the ring
- * passes it to fn_8015F6EC with 0, 5 and 0, calls fn_80136B5C(1) and finishes once m_timer, set
- * to 0.5, has counted down. Some attacks finish it too (see OnAttack). Behaviour inferred; method
- * names marked "(name inferred)" are not original. */
+ * character that touches one probe and then the other has passed through the ring: the ring gives
+ * it five rings (SendGetItemCommand), calls fn_80136B5C(1) and finishes once m_timer, set to 0.5,
+ * has counted down. Some attacks finish it too (see OnAttack). Behaviour inferred; method names
+ * marked "(name inferred)" are not original. */
 class FireRing : public Gadget {
   public:
     FireRing(Task *parent, SetAdapter *owner);

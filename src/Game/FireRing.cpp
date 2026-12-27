@@ -139,7 +139,7 @@ void FireRing::UpdateBody(float dt) {
         if (!m_character.expired()) {
             boost::shared_ptr<CharInfo> character = m_character.lock();
 
-            fn_8015F6EC(character, 0, 5, 0);
+            SendGetItemCommand(character, ITEM_RING, 5, false);
             fn_80136B5C(1);
             m_character.reset();
         }

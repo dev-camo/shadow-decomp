@@ -63,7 +63,7 @@ class BarrierImpl {
     ~BarrierImpl();
 
     void Update(float dt);
-    void HandleItem(Task *parent, int itemKind);
+    void HandleItem(Task *parent, ItemKind item);
     void ClearBarrier();
     void ClearBarrierImmediate();
     void SetBarrierKind(Task *parent, Kind kind);
@@ -124,18 +124,18 @@ void BarrierImpl::Update(float dt) {
     }
 }
 
-void BarrierImpl::HandleItem(Task *parent, int itemKind) {
-    switch (itemKind) {
-    case 1:
+void BarrierImpl::HandleItem(Task *parent, ItemKind item) {
+    switch (item) {
+    case ITEM_BARRIER:
         SetBarrierKind(parent, KIND_NORMAL);
         break;
-    case 2:
+    case ITEM_HEAT_BARRIER:
         SetBarrierKind(parent, KIND_HEAT);
         break;
-    case 3:
+    case ITEM_MAGNET_BARRIER:
         SetBarrierKind(parent, KIND_MAGNET);
         break;
-    case 4:
+    case ITEM_UNBEATEN:
         StartInvincibility();
         break;
     }
@@ -262,8 +262,8 @@ void Barrier::Update(float dt) {
     m_impl->Update(dt);
 }
 
-void Barrier::HandleItem(int itemKind) {
-    m_impl->HandleItem(this, itemKind);
+void Barrier::HandleItem(ItemKind item) {
+    m_impl->HandleItem(this, item);
 }
 
 void Barrier::ClearBarrier() {

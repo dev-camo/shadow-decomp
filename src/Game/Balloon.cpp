@@ -42,9 +42,10 @@ using SonicteamUSA::System::CharaColli::CharaColliAttack;
  * (fn_800E6AC8) adds it to the resource requests (name inferred). */
 static const int kBalloonModelId = 0xC2;
 
-/* GiveItem's first argument to fn_8015F6EC for each item 0-7 (Ring5, Ring10 and Ring20 share 0 and
- * differ in the count; name inferred). */
-static const s32 s_getItemIds[] = {0, 0, 0, 1, 2, 3, 4, 9};
+/* What each item 0-7 gives (name inferred): Ring5, Ring10 and Ring20 differ in the count. */
+static const ItemKind s_itemKinds[] = {ITEM_RING,     ITEM_RING,         ITEM_RING,
+                                       ITEM_BARRIER,  ITEM_HEAT_BARRIER, ITEM_MAGNET_BARRIER,
+                                       ITEM_UNBEATEN, ITEM_BLANK};
 
 /* The scale the VacuumBalloon's model shrinks to (name inferred), set at startup by this file's
  * static initialiser. */
@@ -72,9 +73,9 @@ CHECK_SIZEOF(BalloonHitContext, 0x14);
 /* Gives the context's item to a character (name inferred): the callback for the players that touch
  * the balloon, also called directly for the character that attacks it (OnAttack) or draws it in
  * with the vacuum (VacuumBalloon::OnArrived). Unless the context's done is set, sends the character
- * a Player::GetItemCommand (fn_8015F6EC) with the item's s_getItemIds entry and a count (5, 10 or
- * 20 for items 0, 1 and 2, 1 for the others), starts the effect 0xA9 at the context's position,
- * plays sound 0xE01D and sets done. */
+ * a Player::GetItemCommand with the item's s_itemKinds entry and a count (5, 10 or 20 for items 0,
+ * 1 and 2, 1 for the others), starts the effect 0xA9 at the context's position, plays sound 0xE01D
+ * and sets done. */
 static void GiveItem(boost::shared_ptr<CharInfo> hit, void *context) {
     BalloonHitContext *give = static_cast<BalloonHitContext *>(context);
 
@@ -89,7 +90,7 @@ static void GiveItem(boost::shared_ptr<CharInfo> hit, void *context) {
             count = 20;
         }
 
-        fn_8015F6EC(hit, s_getItemIds[give->item], count, 1);
+        SendGetItemCommand(hit, s_itemKinds[give->item], count, true);
         fn_8015D794(&give->position, 0xA9);
         AudioManager::Instance()->Play(0xE01D, 0, 0);
 

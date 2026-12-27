@@ -76,7 +76,7 @@ void UnkShootingGameTable_8013D818::Finish(int id, boost::weak_ptr<CharInfo> pla
                         rank = 4;
                     }
 
-                    fn_8015F6EC(character, 0, amount, 0);
+                    SendGetItemCommand(character, ITEM_RING, amount, false);
                     fn_80136B5C(rank);
                 }
             }

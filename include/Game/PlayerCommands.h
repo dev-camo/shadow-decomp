@@ -4,6 +4,7 @@
 #include "Game/CharCommand.h"
 #include "Game/EnemyGroup.h"
 #include "Game/ExternalMotion.h"
+#include "Game/ItemKind.h"
 #include "Game/PlayerMotion.h"
 #include "Game/PlayerPath.h"
 #include "Game/RotateOrder.h"
@@ -360,23 +361,21 @@ class AddWeaponCommand : public PlayerCommand {
 };
 CHECK_SIZEOF(AddWeaponCommand, 0x1C);
 
-/* Gives an item to the player (id 0x11B; class name from RTTI; member names m_item and m_count
- * inferred from callers and fn_8009B4CC, which switches on m_item for values 0 to 9 when the
- * resolved player entry exists). The constructor passes 0x11B and the priority to the base
- * constructor, stores item and count at 0x14 and 0x18, and stores arg2 as a byte at 0x1C
- * (field_0x1C meaning unknown; parameter types inferred from fn_8015F6EC and the callers at
- * 0x80277764 and 0x80322DA4 in USA (GUPE8P)). It is defined in the class: its kept copy
- * (0x8015F760) follows fn_8015F6EC in GadgetList.cpp; the destructor (0x8009D3AC) and the vtable
- * are elsewhere. */
+/* Gives an item to the player (id 0x11B; class name from RTTI, member names inferred from
+ * fn_801D9CFC). The constructor is defined in the class: its kept copy (0x8015F760) follows
+ * SendGetItemCommand in GadgetList.cpp; the destructor (0x8009D3AC) and the vtable are
+ * elsewhere. */
 class GetItemCommand : public PlayerCommand {
   public:
-    GetItemCommand(int item, int count, int arg2, int priority)
-        : PlayerCommand(0x11B, priority), m_item(item), m_count(count), field_0x1C(arg2) {}
+    GetItemCommand(ItemKind item, int count, bool showIcon, int priority)
+        : PlayerCommand(0x11B, priority), m_item(item), m_count(count), m_showIcon(showIcon) {}
     virtual void fn_801D9CFC(boost::weak_ptr<CharInfo> receiver); /* 0x8009B4CC */
 
-    /* 0x14 */ int m_item;
+    /* 0x14 */ ItemKind m_item;
+    /* The number of rings, or what the gauge gains; the other kinds do not use it. */
     /* 0x18 */ int m_count;
-    /* 0x1C */ u8 field_0x1C;
+    /* Whether the icon of the item appears on the screen. */
+    /* 0x1C */ bool m_showIcon;
 };
 CHECK_SIZEOF(GetItemCommand, 0x20);
 

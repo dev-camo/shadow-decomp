@@ -311,9 +311,10 @@ GadgetTypeInfo *g_gadgetTypeInfos[] = {
     0,
 };
 
-int fn_8015F6EC(boost::shared_ptr<CharInfo> target, int arg0, int arg1, int arg2) {
-    target->ReceiveCommand(new Player::GetItemCommand(arg0, arg1, arg2, 4));
-    return 1;
+bool SendGetItemCommand(boost::shared_ptr<CharInfo> target, ItemKind item, int count,
+                        bool showIcon) {
+    target->ReceiveCommand(new Player::GetItemCommand(item, count, showIcon, 4));
+    return true;
 }
 
 void DrawDebugCross(const Vector3 &center, float halfLength) {

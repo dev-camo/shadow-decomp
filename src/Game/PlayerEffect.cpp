@@ -419,13 +419,13 @@ class EffectImpl {
             }
         }
     }
-    void StartItemEffect(int item) {
+    void StartItemEffect(ItemKind item) {
         if (m_barrier != 0) {
             switch (item) {
-            case 1:
-            case 2:
-            case 3:
-            case 4:
+            case ITEM_BARRIER:
+            case ITEM_HEAT_BARRIER:
+            case ITEM_MAGNET_BARRIER:
+            case ITEM_UNBEATEN:
                 m_barrier->HandleItem(item);
                 break;
             }
@@ -1473,7 +1473,7 @@ void Effect::ShowRangeEffect(const int *index) {
     m_impl->ShowRangeEffect(index);
 }
 
-void Effect::StartItemEffect(int item) {
+void Effect::StartItemEffect(ItemKind item) {
     m_impl->StartItemEffect(item);
 }
 
