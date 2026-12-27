@@ -9,9 +9,9 @@
 
 boost::weak_ptr<Effect::System::EffectElement> PlayCommonEffect(const Vector3 *position,
                                                                 const Vector3 *direction, int id) {
-    /* position must be non-null (unchecked, inferred precondition): fn_801D2AFC takes it by
-     * reference. */
-    return fn_801D2AFC(0, *position, direction, id, 0);
+    /* position must be non-null (unchecked, inferred precondition): LaunchEffectAtDirection takes
+     * it by reference. */
+    return LaunchEffectAtDirection(EFFECT_LAUNCHER_COMMON, *position, direction, id, 0);
 }
 
 boost::weak_ptr<Effect::System::EffectElement> PlayCommonEffect(const Vector3 *position, int id) {
@@ -20,7 +20,7 @@ boost::weak_ptr<Effect::System::EffectElement> PlayCommonEffect(const Vector3 *p
 }
 
 boost::weak_ptr<Effect::System::EffectElement> PlayCommonEffect(const Matrix34 *matrix, int id) {
-    return fn_801D2B74(0, matrix, id, 0);
+    return LaunchEffectAtMatrix(EFFECT_LAUNCHER_COMMON, matrix, id, 0);
 }
 
 namespace GadgetCommand {

@@ -2,10 +2,11 @@
 #define GAME_EFFECTLAUNCHER_H
 
 /* The effects that the game creates from a table of four launchers (EffectLauncher.cpp). Each
- * launcher has one effect file: 0 the common effects, 1 those of the boss Diablon, 2 those of
- * Super Shadow, 3 those of the boss of the stage. No function checks index. */
+ * launcher has one effect file (see EffectLauncherIndex). No function checks index. The names of
+ * the functions are inferred. */
 #include "Game/ToRwV3d.h"
 #include "Game/EffectElement.h"
+#include "Game/EffectLauncherIndex.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
@@ -32,46 +33,47 @@ class Launcher;
 } // namespace PJS
 } // namespace Effect
 
-extern "C" {
-/* Creates launcher index with Effect::PJS::Launcher::Create if the table does not have it yet,
- * and counts one more user. For launcher 3 it does nothing in stages that are not boss stages
+/* Creates launcher index with Effect::PJS::Launcher::Create if the table does not have it yet, and
+ * counts one more user. For EFFECT_LAUNCHER_BOSS it does nothing in stages that are not boss stages
  * (0x1C-0x2C). */
-void fn_801D2DE8(int index);
+void LoadEffectLauncher(EffectLauncherIndex index);
 /* Counts one user less. The last one takes the launcher out of the table. */
-void fn_801D2D14(int index);
+void ReleaseEffectLauncher(EffectLauncherIndex index);
 /* The launcher, or an empty pointer when nobody uses it. */
-boost::shared_ptr<Effect::PJS::Launcher> fn_801D2CA4(int index);
+boost::shared_ptr<Effect::PJS::Launcher> GetEffectLauncher(EffectLauncherIndex index);
 /* Whether the launcher is there and has its file (Effect::PJS::Launcher::IsLoaded). */
-bool fn_801D2C64(int index);
+bool IsEffectLauncherLoaded(EffectLauncherIndex index);
 
 /* Each of the next functions creates effect id with launcher index, by the method of
  * Effect::PJS::Launcher that its comment names, and returns it. The pointer is empty when no
  * effect was created. timeScale may be null. */
 
 /* Launcher::LaunchFollowingMatrix: the effect follows matrix. */
-boost::weak_ptr<Effect::System::EffectElement> fn_801D2C28(int index, const Matrix34 *matrix,
-                                                           int id, const float *timeScale);
+boost::weak_ptr<Effect::System::EffectElement>
+LaunchEffectFollowingMatrix(EffectLauncherIndex index, const Matrix34 *matrix, int id,
+                            const float *timeScale);
 /* Launcher::LaunchFollowingTransform: the effect follows translation and rotation. */
-boost::weak_ptr<Effect::System::EffectElement> fn_801D2BEC(int index, const Vector3 *translation,
-                                                           const Vector3 *rotation, int id,
-                                                           const float *timeScale);
+boost::weak_ptr<Effect::System::EffectElement>
+LaunchEffectFollowingTransform(EffectLauncherIndex index, const Vector3 *translation,
+                               const Vector3 *rotation, int id, const float *timeScale);
 /* Launcher::Launch: the effect has no place yet. */
-boost::weak_ptr<Effect::System::EffectElement> fn_801D2BB0(int index, int id,
-                                                           const float *timeScale);
+boost::weak_ptr<Effect::System::EffectElement> LaunchEffect(EffectLauncherIndex index, int id,
+                                                            const float *timeScale);
 /* Launcher::LaunchAtMatrix: at a copy of matrix. */
-boost::weak_ptr<Effect::System::EffectElement> fn_801D2B74(int index, const Matrix34 *matrix,
-                                                           int id, const float *timeScale);
-/* Launcher::LaunchAtRotation: at position, turned by rotation. */
-boost::weak_ptr<Effect::System::EffectElement> fn_801D2B38(int index, const Vector3 *position,
-                                                           const UnkRotation3 *rotation, int id,
-                                                           const float *timeScale);
+boost::weak_ptr<Effect::System::EffectElement> LaunchEffectAtMatrix(EffectLauncherIndex index,
+                                                                    const Matrix34 *matrix, int id,
+                                                                    const float *timeScale);
+/* Launcher::LaunchAtRotation: at position, turned by the x and y angles of rotation (its z is not
+ * used). */
+boost::weak_ptr<Effect::System::EffectElement>
+LaunchEffectAtRotation(EffectLauncherIndex index, const Vector3 *position,
+                       const UnkRotation3 *rotation, int id, const float *timeScale);
 /* Launcher::LaunchAtDirection: at position, turned by the angles of the opposite of direction.
  * position is a reference (inferred): TEnemyVacuumBullet::OnHit (USA (GUPE8P) 0x8028CD6C) passes
  * the vector that ThrowObject::GetPosition returns by value straight to the call, without a
  * copy. */
-boost::weak_ptr<Effect::System::EffectElement> fn_801D2AFC(int index, const Vector3 &position,
-                                                           const Vector3 *direction, int id,
-                                                           const float *timeScale);
-}
+boost::weak_ptr<Effect::System::EffectElement>
+LaunchEffectAtDirection(EffectLauncherIndex index, const Vector3 &position,
+                        const Vector3 *direction, int id, const float *timeScale);
 
 #endif

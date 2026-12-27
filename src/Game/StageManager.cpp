@@ -180,8 +180,8 @@ bool StageManager::stageInitialize() {
     Task *setParent = TaskManager::Instance()->GetTaskRoot(6);
     new SetManagerTask(setParent);
     new TStageInitalizeTask(setParent, 1);
-    fn_801D2DE8(0);
-    fn_801D2DE8(3);
+    LoadEffectLauncher(EFFECT_LAUNCHER_COMMON);
+    LoadEffectLauncher(EFFECT_LAUNCHER_BOSS);
     if (UnkManager_80178678::Instance()->HasPreStageEvent()) {
         g_gameState.currentStage.isStartEventPending = true;
     }
@@ -302,8 +302,8 @@ bool StageManager::stageFinalize() {
     LandDispManager::FinishAll();
     TaskManager::Instance()->ResetScene();
     Singleton<CharInfoTable, CreateStatic<CharInfoTable> >::Instance()->ClearFound();
-    fn_801D2D14(0);
-    fn_801D2D14(3);
+    ReleaseEffectLauncher(EFFECT_LAUNCHER_COMMON);
+    ReleaseEffectLauncher(EFFECT_LAUNCHER_BOSS);
     EnemyManager::Instance()->Finalize();
     SetManager::Instance()->Unload();
     Singleton<UnkWorld_80021B08, CreateStatic<UnkWorld_80021B08> >::Instance()->fn_800C8B80();

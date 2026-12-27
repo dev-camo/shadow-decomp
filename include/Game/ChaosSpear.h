@@ -52,7 +52,8 @@ class ChaosSpear : public WeaponGunBase {
     /* Sets m_matrix to the owner's position and rotation when the owner locks (name inferred). */
     void UpdateMatrix();
 
-    /* 0x3C */ boost::shared_ptr<Effect::PJS::Launcher> m_launcher; /* entry 2 of fn_801D2CA4 */
+    /* The launcher of Super Shadow's effects. */
+    /* 0x3C */ boost::shared_ptr<Effect::PJS::Launcher> m_launcher;
     /* 0x44 */ boost::weak_ptr<Effect::System::EffectElement> m_effect;
     /* 0x4C */ Matrix34 m_matrix;
     /* 0x7C */ float m_charge; /* seconds of charge, at most 3 */

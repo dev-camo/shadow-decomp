@@ -34,7 +34,8 @@ void AirBolt::Update(float dt) {
     if (IsLockingOn()) {
         m_effectMatrix = m_muzzleMatrices[6] * Matrix34::RotationY(ToRadians(180.0f));
         if (m_lockonEffect.expired()) {
-            m_lockonEffect = fn_801D2C28(0, &m_effectMatrix, 0x21B, 0);
+            m_lockonEffect =
+                LaunchEffectFollowingMatrix(EFFECT_LAUNCHER_COMMON, &m_effectMatrix, 0x21B, 0);
         }
     } else if (!m_lockonEffect.expired()) {
         m_lockonEffect.lock()->SetFlags(0x10);

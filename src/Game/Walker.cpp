@@ -434,9 +434,9 @@ void Walker::fn_801AD8F4(CharaColliMoveArgs &args) {
 
 void Walker::fn_801AD7DC(float damage, const Vector3 *position, const Vector3 *direction) {
     if (damage >= 1.0f) {
-        /* position must be non-null (unchecked, inferred precondition): fn_801D2AFC takes it by
-         * reference. */
-        fn_801D2AFC(0, *position, direction, 0x17, 0);
+        /* position must be non-null (unchecked, inferred precondition): LaunchEffectAtDirection
+         * takes it by reference. */
+        LaunchEffectAtDirection(EFFECT_LAUNCHER_COMMON, *position, direction, 0x17, 0);
         if (field_0x108 <= 0.0f) {
             ChangeState(4);
             fn_801B6510(-damage);

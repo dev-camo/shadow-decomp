@@ -392,8 +392,9 @@ void EggLastMech::OnHitAfter(AttackCallbackParam &param) {}
  * (RandomInt(2) nonzero) or 0x6003 to m_effectController->PlaySoundAtMech; otherwise, when
  * param.field_0x14 is not null and its field_0x20 is kTargetFrame, sets param.field_0x54 to 1 and
  * passes 0x7F36. Then, when param.field_0x54 is 1, it takes the damage (ApplyDamage) and passes
- * 0x225, param.field_0x18 and the angles of param.field_0x40 (GetAngleXY) to fn_801D2AFC; for any
- * other value it sets param.field_0x54 to 5. m_effectController is used without a test. */
+ * 0x225, param.field_0x18 and the angles of param.field_0x40 (GetAngleXY) to
+ * LaunchEffectAtDirection; for any other value it sets param.field_0x54 to 5. m_effectController is
+ * used without a test. */
 void EggLastMech::OnDamage(AttackCallbackParam &param) {
     /* Read before the call: the original loads param.field_0x14 before Vector3::Scale. */
     SonicteamUSA::System::Range::RangeBase *part = param.field_0x14;
@@ -414,7 +415,8 @@ void EggLastMech::OnDamage(AttackCallbackParam &param) {
         ApplyDamage(param);
         Vector3 angles(g_zeroVector);
         GetAngleXY(param.field_0x40, &angles.x, &angles.y);
-        fn_801D2AFC(0, param.field_0x18, &angles, 0x225, &GetFrameTime()->scale);
+        LaunchEffectAtDirection(EFFECT_LAUNCHER_COMMON, param.field_0x18, &angles, 0x225,
+                                &GetFrameTime()->scale);
     } else {
         param.field_0x54 = 5;
     }

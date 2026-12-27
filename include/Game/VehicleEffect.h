@@ -29,9 +29,9 @@ class Effect : public Task {
     virtual void Update(float dt);
 
     /* Looks up the vehicle's kind (TVehicleBase::fn_801B6938) in s_effectIds and, when its
-     * destroyed id is not negative, creates that effect at matrix with fn_801D2B74 (0x8034F1D0;
-     * behaviour inferred from the body). Vehicle::TVehicleCarMove, AirSaucer, BirdBase and Walker
-     * call it when the vehicle is destroyed. */
+     * destroyed id is not negative, creates that effect at matrix with LaunchEffectAtMatrix
+     * (0x8034F1D0; behaviour inferred from the body). Vehicle::TVehicleCarMove, AirSaucer, BirdBase
+     * and Walker call it when the vehicle is destroyed. */
     void PlayDestroyedEffect(const Matrix34 *matrix);
     /* Stores the borrowed model matrix pointer in m_impl and sets Impl::FLAG_HAS_MATRIX in
      * m_impl->m_flags so damage effects track it (USA (GUPE8P) 0x8034F250; member of Effect

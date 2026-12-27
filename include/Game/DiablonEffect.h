@@ -37,7 +37,7 @@ class Effect : public Task {
     boost::weak_ptr< ::Effect::System::EffectElement> RequestEffect(int id);
     boost::weak_ptr< ::Effect::System::EffectElement> RequestEffect(const Matrix34 *matrix, int id);
 
-    /* 0x28 */ boost::shared_ptr< ::Effect::PJS::Launcher> m_launcher; /* entry 1 (fn_801D2CA4) */
+    /* 0x28 */ boost::shared_ptr< ::Effect::PJS::Launcher> m_launcher; /* EFFECT_LAUNCHER_DIABLON */
     /* 0x30 */ boost::shared_ptr<Diablon> m_diablon;
 };
 CHECK_SIZEOF(Boss::Diablon::Effect, 0x38);

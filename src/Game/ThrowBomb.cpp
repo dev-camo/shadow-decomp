@@ -722,13 +722,13 @@ void ThrowBombImpl::SetupModel(int kind) {
     case 1:
         m_model.fn_801A3CA4(RESOURCE_EGG_PIERROT, 3, 0);
         if (GetStageGroup() != -1) {
-            m_effect = fn_801D2BB0(0, s_effects[GetStageGroup()].id, 0);
+            m_effect = LaunchEffect(EFFECT_LAUNCHER_COMMON, s_effects[GetStageGroup()].id, 0);
         }
         break;
 
     case 2:
         if (GetStageGroup() != -1) {
-            m_effect = fn_801D2BB0(3, s_effects[GetStageGroup()].id, 0);
+            m_effect = LaunchEffect(EFFECT_LAUNCHER_BOSS, s_effects[GetStageGroup()].id, 0);
         }
         break;
     }

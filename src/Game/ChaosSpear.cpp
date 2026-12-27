@@ -23,12 +23,12 @@ ChaosSpear::ChaosSpear(const boost::weak_ptr<CharInfo> &owner) : WeaponGunBase(o
     m_charge = 0.0f;
     m_chargeSound = false;
     m_charging = false;
-    fn_801D2DE8(2);
-    m_launcher = fn_801D2CA4(2);
+    LoadEffectLauncher(EFFECT_LAUNCHER_SUPER_SHADOW);
+    m_launcher = GetEffectLauncher(EFFECT_LAUNCHER_SUPER_SHADOW);
 }
 
 ChaosSpear::~ChaosSpear() {
-    fn_801D2D14(2);
+    ReleaseEffectLauncher(EFFECT_LAUNCHER_SUPER_SHADOW);
     StopEffect();
     m_sound.Stop();
 }

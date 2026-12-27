@@ -54,8 +54,9 @@ GoalRing::GoalRing(Task *parent, SetAdapter *owner) : Gadget(parent, owner), m_c
     m_effect = PlayCommonEffect(&m_charInfo->m_position, 0x8E);
 
     if (s_colorEffectIds[m_shownColor] != -1) {
-        m_colorEffect = fn_801D2B38(0, &m_charInfo->m_position, &m_charInfo->m_rotation,
-                                    s_colorEffectIds[m_shownColor], 0);
+        m_colorEffect =
+            LaunchEffectAtRotation(EFFECT_LAUNCHER_COMMON, &m_charInfo->m_position,
+                                   &m_charInfo->m_rotation, s_colorEffectIds[m_shownColor], 0);
     }
 
     m_sound = PlayLoopFollowing(0xE00D, &m_charInfo->m_position, this);
@@ -175,8 +176,9 @@ void GoalRing::SetColorEffect(int color) {
         }
 
         if (s_colorEffectIds[m_shownColor] != -1) {
-            m_colorEffect = fn_801D2B38(0, &m_charInfo->m_position, &m_charInfo->m_rotation,
-                                        s_colorEffectIds[color], 0);
+            m_colorEffect =
+                LaunchEffectAtRotation(EFFECT_LAUNCHER_COMMON, &m_charInfo->m_position,
+                                       &m_charInfo->m_rotation, s_colorEffectIds[color], 0);
         }
     }
 }

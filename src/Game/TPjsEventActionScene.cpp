@@ -380,7 +380,7 @@ void TPjsEventActionScene::SpawnFrameEffect(int frameId, bool start, u32 effectI
             UnkFrameRef_8016F67C found = m_player.field_0x0[i].field_0x34->fn_8016F67C(frameId);
             if (found.frame != 0 && start) {
                 Matrix34 matrix(ToMatrix34(&found.frame->modelling));
-                fn_801D2B74(0, &matrix, effectId, 0);
+                LaunchEffectAtMatrix(EFFECT_LAUNCHER_COMMON, &matrix, effectId, 0);
             }
         }
     }
@@ -389,7 +389,7 @@ void TPjsEventActionScene::SpawnFrameEffect(int frameId, bool start, u32 effectI
             UnkFrameRef_8016F67C found = m_object.field_0x0[i].field_0x2C->fn_8016F67C(frameId);
             if (found.frame != 0 && start) {
                 Matrix34 matrix(ToMatrix34(&found.frame->modelling));
-                fn_801D2B74(0, &matrix, effectId, 0);
+                LaunchEffectAtMatrix(EFFECT_LAUNCHER_COMMON, &matrix, effectId, 0);
             }
         }
     }

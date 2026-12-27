@@ -29,7 +29,7 @@ CHECK_SIZEOF(FrameEffect, 0x10);
 /* Which effect a frame with a given id (RpHAnimFrameGetID) gets (names inferred). */
 struct FrameEffectKind {
     /* 0x0 */ RwInt32 frameId;
-    /* 0x4 */ int launcherIndex; /* the first argument of fn_801D2C28 */
+    /* 0x4 */ EffectLauncherIndex launcher;
     /* 0x8 */ int effectId;
 };
 CHECK_SIZEOF(FrameEffectKind, 0xC);
@@ -44,9 +44,9 @@ static bool AddEffect(const boost::weak_ptr<EffectElement> &effect, RwMatrix *fr
                       Matrix34 *matrix);
 
 static const FrameEffectKind s_kinds[] = {
-    {25000, 0, 0x22},
-    {25001, 0, 0x1B},
-    {25002, 0, 0x1F},
+    {25000, EFFECT_LAUNCHER_COMMON, 0x22},
+    {25001, EFFECT_LAUNCHER_COMMON, 0x1B},
+    {25002, EFFECT_LAUNCHER_COMMON, 0x1F},
 };
 
 static const int POOL_SIZE = 0x80;
@@ -122,8 +122,9 @@ static RwFrame *AttachEffectsCallback(RwFrame *frame, void *) {
             Matrix34 *matrix = new Matrix34;
 
             *matrix = ToMatrix34(frameMatrix);
-            AddEffect(fn_801D2C28(s_kinds[i].launcherIndex, matrix, s_kinds[i].effectId, 0),
-                      frameMatrix, matrix);
+            AddEffect(
+                LaunchEffectFollowingMatrix(s_kinds[i].launcher, matrix, s_kinds[i].effectId, 0),
+                frameMatrix, matrix);
             s_attachedCount++;
         }
     }

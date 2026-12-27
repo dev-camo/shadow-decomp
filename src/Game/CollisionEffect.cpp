@@ -150,7 +150,7 @@ void CollisionEffectImpl::PlayOneShot(const Vector3 *position, const Vector3 *di
                                       unsigned int kind) {
     int id = s_effects[kind].stepEffect;
     if (id != -1) {
-        m_effect = fn_801D2BB0(0, id, 0);
+        m_effect = LaunchEffect(EFFECT_LAUNCHER_COMMON, id, 0);
         boost::shared_ptr<EffectElement> effect = m_effect.lock();
         if (effect) {
             Vector3 rotation = g_zeroVector;
@@ -199,7 +199,7 @@ void CollisionEffectImpl::PlayContinuous(const Vector3 *position, const Vector3 
     }
 
     if (restart) {
-        m_effect = fn_801D2BB0(0, id, 0);
+        m_effect = LaunchEffect(EFFECT_LAUNCHER_COMMON, id, 0);
     }
 
     boost::shared_ptr<EffectElement> effect = m_effect.lock();

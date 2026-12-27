@@ -1052,8 +1052,8 @@ HeavyDogCtrlUnit_DestroyEffect::HeavyDogCtrlUnit_DestroyEffect(HeavyDogVarParam 
     field_0x4 = 3;
     m_position = g_zeroVector;
     m_rotation = g_zeroVector;
-    m_effect =
-        fn_801D2BEC(0, &m_position, &m_rotation, 0x228, &g_gameState.frameTime.character.scale);
+    m_effect = LaunchEffectFollowingTransform(EFFECT_LAUNCHER_COMMON, &m_position, &m_rotation,
+                                              0x228, &g_gameState.frameTime.character.scale);
 }
 
 HeavyDogCtrlUnit_DestroyEffect::~HeavyDogCtrlUnit_DestroyEffect() {

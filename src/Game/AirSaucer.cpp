@@ -741,9 +741,9 @@ void AirSaucer::fn_801AFA1C(float damage, const Vector3 *position, const Vector3
     int vibration = -1;
 
     if (damage >= 1.0f) {
-        /* position must be non-null (unchecked, inferred precondition): fn_801D2AFC takes it by
-         * reference. */
-        fn_801D2AFC(0, *position, direction, 0x17, 0);
+        /* position must be non-null (unchecked, inferred precondition): LaunchEffectAtDirection
+         * takes it by reference. */
+        LaunchEffectAtDirection(EFFECT_LAUNCHER_COMMON, *position, direction, 0x17, 0);
         if (field_0x15C <= 0.0f) {
             fn_801B6510(-std::floor(damage));
             field_0x15C = 2.0f;

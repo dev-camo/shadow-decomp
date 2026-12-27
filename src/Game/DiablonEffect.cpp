@@ -10,21 +10,22 @@ namespace Diablon {
 
 /* diablon must hold a live diablon: the constructor registers the task in its m_effect, and
  * m_diablon keeps the diablon alive until the destructor has cleared that registration. The task
- * holds a reference on launcher entry 1: fn_801D2DE8 adds 1 to the entry's count (creating the
- * launcher when the entry is empty; on the normal path DiablonSet::Initialize has already acquired
- * it) and m_launcher copies the entry's shared pointer. The destructor's fn_801D2D14 subtracts 1,
- * and the table empties the entry only when the count reaches 0, so another holder keeps it. */
+ * holds a reference on Diablon's effect launcher: LoadEffectLauncher adds 1 to the entry's count
+ * (creating the launcher when the entry is empty; on the normal path DiablonSet::Initialize has
+ * already acquired it) and m_launcher copies the entry's shared pointer. The destructor's
+ * ReleaseEffectLauncher subtracts 1, and the table empties the entry only when the count reaches 0,
+ * so another holder keeps it. */
 Effect::Effect(Task *parent, const boost::shared_ptr<Diablon> &diablon)
     : Task(parent), m_diablon(diablon) {
     m_name = "Effect";
     m_diablon->m_effect = this;
-    fn_801D2DE8(1);
-    m_launcher = fn_801D2CA4(1);
+    LoadEffectLauncher(EFFECT_LAUNCHER_DIABLON);
+    m_launcher = GetEffectLauncher(EFFECT_LAUNCHER_DIABLON);
 }
 
 Effect::~Effect() {
     m_diablon->m_effect = 0;
-    fn_801D2D14(1);
+    ReleaseEffectLauncher(EFFECT_LAUNCHER_DIABLON);
 }
 
 void Effect::Update(float dt) {}

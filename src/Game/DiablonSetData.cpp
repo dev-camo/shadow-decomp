@@ -1,13 +1,13 @@
 /* The gadget that places the Diablon boss (descriptor name "Diablon"). Its task, the unnamed class
- * DiablonSet (class name from RTTI), waits until the boss resource file and PJS launcher 1 are
- * ready, then creates the boss character and, when no character 13 exists, a BossSonic NPC, which
- * it stores in the boss's m_partner (not m_target at 0x70) and lets appear. The descriptor's first
- * hook registers "enemy/boss/diablon.one" under key RESOURCE_BOSS, takes a reference to PJS
- * launcher 1 (fn_801D2DE8 creates the launcher only when its entry is empty) and adds a reference
- * to CharacterResourceManager::KIND_SONIC. The second hook releases the resource key and both
- * references; launcher 1 stays live while other references remain (behaviour inferred). The file
- * name comes from the RTTI name "@unnamed@DiablonSetData_cpp@::DiablonSet". This file also keeps
- * the weak copies of the boost::weak_ptr<Boss::Diablon::Diablon> and
+ * DiablonSet (class name from RTTI), waits until the boss resource file and Diablon's effect
+ * launcher are ready, then creates the boss character and, when no character 13 exists, a BossSonic
+ * NPC, which it stores in the boss's m_partner (not m_target at 0x70) and lets appear. The
+ * descriptor's first hook registers "enemy/boss/diablon.one" under key RESOURCE_BOSS, takes a
+ * reference to that launcher (LoadEffectLauncher creates it only when its entry is empty) and adds
+ * a reference to CharacterResourceManager::KIND_SONIC. The second hook releases the resource key
+ * and both references; the launcher stays live while other references remain (behaviour inferred).
+ * The file name comes from the RTTI name "@unnamed@DiablonSetData_cpp@::DiablonSet". This file also
+ * keeps the weak copies of the boost::weak_ptr<Boss::Diablon::Diablon> and
  * boost::shared_ptr<Boss::Diablon::Diablon> members it uses. Method names marked "(name inferred)"
  * are not original. Definitions are in reverse address order (deferred inlining emits functions
  * last-defined first). */
@@ -57,7 +57,7 @@ class DiablonSet : public Gadget {
     static void Create(SetAdapter *owner);
     static void fn_802D8BAC();
     /* True when ResourceManager::GetLoadState reports LOAD_FINISHED for RESOURCE_BOSS, which it
-     * asks twice, and PJS launcher 1 has its file data (name inferred). */
+     * asks twice, and Diablon's effect launcher has its file data (name inferred). */
     static bool IsResourceReady();
 
     /* When the boss still exists, marks its Controller and Executer tasks finished (each only
@@ -120,7 +120,7 @@ bool DiablonSet::IsResourceReady() {
     if (ResourceManager::Instance()->GetLoadState(RESOURCE_BOSS) != Resource::LOAD_FINISHED) {
         return false;
     }
-    if (!fn_801D2C64(1)) {
+    if (!IsEffectLauncherLoaded(EFFECT_LAUNCHER_DIABLON)) {
         return false;
     }
     return true;
@@ -188,13 +188,13 @@ void DiablonSet::FinishDiablon() {
 void DiablonSet::Initialize() {
     ResourceManager::Instance()->Register(RESOURCE_BOSS,
                                           new ResourceOneFile("enemy/boss/diablon.one", false));
-    fn_801D2DE8(1);
+    LoadEffectLauncher(EFFECT_LAUNCHER_DIABLON);
     CharacterResourceManagerSingleton::Instance()->AddRef(CharacterResourceManager::KIND_SONIC);
 }
 
 void DiablonSet::Finalize() {
     ResourceManager::Instance()->Remove(RESOURCE_BOSS);
-    fn_801D2D14(1);
+    ReleaseEffectLauncher(EFFECT_LAUNCHER_DIABLON);
     CharacterResourceManagerSingleton::Instance()->Release(CharacterResourceManager::KIND_SONIC);
 }
 

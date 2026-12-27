@@ -95,7 +95,8 @@ void Effect::Impl::UpdateEffect() {
 
     int id = s_effectIds[m_vehicle->fn_801B6938()].damage[m_stage];
     if (id >= 0) {
-        m_effect = fn_801D2C28(0, m_matrix, id, &m_vehicle->GetFrameTime()->scale);
+        m_effect = LaunchEffectFollowingMatrix(EFFECT_LAUNCHER_COMMON, m_matrix, id,
+                                               &m_vehicle->GetFrameTime()->scale);
     }
 }
 
@@ -121,7 +122,8 @@ void Effect::SetMatrix(const Matrix34 *matrix) {
 void Effect::PlayDestroyedEffect(const Matrix34 *matrix) {
     int id = s_effectIds[m_impl->m_vehicle->fn_801B6938()].destroyed;
     if (id >= 0) {
-        fn_801D2B74(0, matrix, id, &m_impl->m_vehicle->GetFrameTime()->scale);
+        LaunchEffectAtMatrix(EFFECT_LAUNCHER_COMMON, matrix, id,
+                             &m_impl->m_vehicle->GetFrameTime()->scale);
     }
 }
 

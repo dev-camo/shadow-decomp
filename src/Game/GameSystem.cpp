@@ -230,7 +230,7 @@ bool fn_801E2234(void) {
     UnkRegistry_801DE414Singleton::Instance();
     fn_801DDEF0();
     Player::Shadow::AddRefResources(CHARACTER_SHADOW);
-    fn_801D2DE8(0);
+    LoadEffectLauncher(EFFECT_LAUNCHER_COMMON);
     Effect::System::EffectSystem::SetInstance(new Effect::PJS::EffectSystemPJS);
     Sonicteam::System::Singleton<
         Effect::PJS::EffectManagerPJS,

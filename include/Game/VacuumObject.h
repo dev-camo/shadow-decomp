@@ -82,7 +82,7 @@ class VacuumObject {
     UnkBitFlags_80014E04 *GetFlags();
     /* Requests a stop on any live effect stored on m_impl (RequestStop, which sets its stop-request
      * bit and clears its transform sources), resets m_effect, and stores the weak pointer returned
-     * by fn_801D2BB0 for effect (which may be empty on failure; name inferred). */
+     * by LaunchEffect for effect (which may be empty on failure; name inferred). */
     void SetEffect(int effect);
     /* Computes the default target matrix returned by VacuumObject::GetTargetMatrix (name
      * inferred). */

@@ -30,7 +30,7 @@
 void HeavyDog0510::Initialize() {
     ResourceManager::Instance()->Register(
         RESOURCE_BOSS, new ResourceOneFile("enemy/boss/HeavyDog0510One.one", false));
-    g_bossEffectLaunchInfo = fn_801D2CA4(3);
+    g_bossEffectLaunchInfo = GetEffectLauncher(EFFECT_LAUNCHER_BOSS);
 }
 
 void HeavyDog0510::Finalize() {

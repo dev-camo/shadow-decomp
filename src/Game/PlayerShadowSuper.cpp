@@ -100,7 +100,7 @@ CHECK_SIZEOF(Super::Impl, 0x78);
 Super::Impl::Impl(const boost::shared_ptr<PlayerBase> &player) : m_player(player), m_hidden(false) {
     CharacterResourceManagerSingleton::Instance()->AddRef(
         CharacterResourceManager::KIND_SUPER_SHADOW);
-    fn_801D2DE8(2);
+    LoadEffectLauncher(EFFECT_LAUNCHER_SUPER_SHADOW);
     for (int i = 0; i < 4; i++) {
         m_motionBindings[i] = 0;
     }
@@ -140,7 +140,7 @@ Super::Impl::~Impl() {
     Release();
     CharacterResourceManagerSingleton::Instance()->Release(
         CharacterResourceManager::KIND_SUPER_SHADOW);
-    fn_801D2D14(2);
+    ReleaseEffectLauncher(EFFECT_LAUNCHER_SUPER_SHADOW);
 }
 
 bool Super::Impl::Update(float dt) {

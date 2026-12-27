@@ -196,7 +196,7 @@ void VacuumObject::SetEffect(int effect) {
         m_impl->m_effect.lock()->RequestStop();
         m_impl->m_effect.reset();
     }
-    m_impl->m_effect = fn_801D2BB0(0, effect, 0);
+    m_impl->m_effect = LaunchEffect(EFFECT_LAUNCHER_COMMON, effect, 0);
 }
 
 UnkBitFlags_80014E04 *VacuumObject::GetFlags() {

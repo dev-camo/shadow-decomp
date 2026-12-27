@@ -26,7 +26,7 @@ bool fn_8016AA70(void) {
 bool fn_8016AA30(void) {
     CharacterResourceManagerSingleton::Instance()->AddRef(
         CharacterResourceManager::KIND_SUPER_SHADOW);
-    fn_801D2DE8(2);
+    LoadEffectLauncher(EFFECT_LAUNCHER_SUPER_SHADOW);
     CharacterResourceManagerSingleton::Instance()->AddRef(CharacterResourceManager::KIND_ESHADOW);
     return true;
 }
@@ -43,7 +43,7 @@ bool fn_8016AA20(void) {
 bool fn_8016A9E0(void) {
     CharacterResourceManagerSingleton::Instance()->Release(
         CharacterResourceManager::KIND_SUPER_SHADOW);
-    fn_801D2D14(2);
+    ReleaseEffectLauncher(EFFECT_LAUNCHER_SUPER_SHADOW);
     CharacterResourceManagerSingleton::Instance()->Release(CharacterResourceManager::KIND_ESHADOW);
     return true;
 }

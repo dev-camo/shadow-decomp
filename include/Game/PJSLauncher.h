@@ -17,16 +17,16 @@ class EffectElement;
 namespace PJS {
 
 /* Class and base names come from RTTI. Launcher::Create creates each launcher for an effect file:
- * m_resourceKey (name inferred) is the key ResourceManager::Register returned when it
- * registered the file's ResourceOneFile with the resource manager.
- * ResourceManager::Register returns -1 when all 100 keys are taken (USA (GUPE8P)
- * 0x80012970), and the result is stored without a test, so the key can be -1. Loader fills m_file
- * (see Loader). fn_801D2DE8 adds 1 to m_refCount (name inferred) and fn_801D2D14 subtracts 1
- * (Game/EffectLauncher.h), resetting the table slot when it reaches 0; the constructor clears it.
- * IsLoaded and the six Launch* functions are member functions of Launcher (all seven take this
- * in ecx in the North American Xbox release at 0xBF7E0 and 0xBFB30-0xC02DB; names inferred).
- * Create is inferred as a static member function (cdecl at 0xBF9E0 in the North American Xbox
- * release, which does not distinguish a static member from a free function; name inferred). */
+ * m_resourceKey (name inferred) is the key ResourceManager::Register returned when it registered
+ * the file's ResourceOneFile with the resource manager. ResourceManager::Register returns -1 when
+ * all 100 keys are taken (USA (GUPE8P) 0x80012970), and the result is stored without a test, so the
+ * key can be -1. Loader fills m_file (see Loader). LoadEffectLauncher adds 1 to m_refCount (name
+ * inferred) and ReleaseEffectLauncher subtracts 1 (Game/EffectLauncher.h), resetting the table slot
+ * when it reaches 0; the constructor clears it. IsLoaded and the six Launch* functions are member
+ * functions of Launcher (all seven take this in ecx in the North American Xbox release at 0xBF7E0
+ * and 0xBFB30-0xC02DB; names inferred). Create is inferred as a static member function (cdecl at
+ * 0xBF9E0 in the North American Xbox release, which does not distinguish a static member from a
+ * free function; name inferred). */
 class Launcher : public SonicteamUSA::System::Effect::EffectLaunchInfoUSA {
   public:
     Launcher(int key, ResourceOneFile *resource);
@@ -39,8 +39,8 @@ class Launcher : public SonicteamUSA::System::Effect::EffectLaunchInfoUSA {
      * (behaviour from its body; the const spelling is inferred). */
     static boost::shared_ptr<Launcher> Create(const char *path);
 
-    /* True when the launcher has its file data, that is when m_file is not null (behaviour from
-     * its body; fn_801D2C64 returns it for set entries of s_launchers). */
+    /* True when the launcher has its file data, that is when m_file is not null (behaviour from its
+     * body; IsEffectLauncherLoaded returns it for set entries of s_launchers). */
     bool IsLoaded() const;
 
     /* Ask the effect manager (EffectManager::Create(EffectLaunchInfo *, int)) for an effect with
@@ -77,7 +77,7 @@ class Launcher : public SonicteamUSA::System::Effect::EffectLaunchInfoUSA {
                                                                     const float *timeScale);
 
     /* 0x0C */ int m_resourceKey;
-    /* Signedness inferred: fn_801D2D14 compares m_refCount == 0 with signed cmpwi r0, 0
+    /* Signedness inferred: ReleaseEffectLauncher compares m_refCount == 0 with signed cmpwi r0, 0
      * (typing it u32 emits unsigned cmplwi r0, 0). */
     /* 0x10 */ int m_refCount;
 };
