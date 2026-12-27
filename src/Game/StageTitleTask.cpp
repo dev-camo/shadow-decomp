@@ -29,10 +29,10 @@ bool UnkObject_80208D4C::Open(int stageNumber) {
      * language suffix and ".txd"; the language index must be 0-5 (the table has six entries). */
     char textures[0x80];
 
-    if (m_state != 0) {
+    if (m_state != STATE_IDLE) {
         return false;
     }
-    m_state = 4;
+    m_state = STATE_OPENING;
     if (g_gameState.currentStage.isBoss) {
         return false;
     }
@@ -47,7 +47,7 @@ bool UnkObject_80208D4C::Open(int stageNumber) {
         m_csd.fn_8003E414(1, true);
         m_csd.fn_8003E414(2, false);
         m_csd.fn_8003FB10();
-        m_state = 1;
+        m_state = STATE_OPEN;
         m_csd.fn_8003FE2C();
         return true;
     }
@@ -56,17 +56,17 @@ bool UnkObject_80208D4C::Open(int stageNumber) {
 
 bool UnkObject_80208D4C::Update() {
     switch (m_state) {
-    case 0:
+    case STATE_IDLE:
         return false;
-    case 1:
+    case STATE_OPEN:
         m_csd.fn_8003FE2C();
         m_csd.fn_8003FDF4();
         break;
-    case 2:
+    case STATE_CLOSE:
         m_csd.fn_8003FB10();
-        m_state = 3;
+        m_state = STATE_CLOSING;
         /* fall through */
-    case 3:
+    case STATE_CLOSING:
         if (!m_csd.field_0x50) {
             Destroy();
         } else {
@@ -74,15 +74,15 @@ bool UnkObject_80208D4C::Update() {
             m_csd.fn_8003FDF4();
         }
         break;
-    case 4:
+    case STATE_OPENING:
         break;
     }
     return true;
 }
 
 void UnkObject_80208D4C::Close() {
-    if (m_state != 0) {
-        m_state = 2;
+    if (m_state != STATE_IDLE) {
+        m_state = STATE_CLOSE;
         if (m_task == 0) {
             m_task =
                 new StageTitleTask(RenderLevelManager::Instance()->GetLevel(RenderLevel_OnFade));
@@ -92,14 +92,14 @@ void UnkObject_80208D4C::Close() {
 
 void UnkObject_80208D4C::Destroy() {
     m_csd.fn_8003E490();
-    m_state = 0;
+    m_state = STATE_IDLE;
     if (m_task != 0) {
         m_task->Finish();
         m_task = 0;
     }
 }
 
-UnkObject_80208D4C::UnkObject_80208D4C() : m_state(0) {}
+UnkObject_80208D4C::UnkObject_80208D4C() : m_state(STATE_IDLE) {}
 
 StageTitleTask::~StageTitleTask() {}
 

@@ -98,10 +98,10 @@ UnkMeteorsParams_8021FCE4::UnkMeteorsParams_8021FCE4(float range, float moveSpee
       m_lifetime(lifetime) {}
 
 Meteors::Meteors(Task *task, const Vector3 &position, const Angle3 &rotation,
-                 const UnkMeteorsParams_8021FCE4 &params, int state)
+                 const UnkMeteorsParams_8021FCE4 &params, State state)
     : m_task(task), m_state(state), m_params(params), m_flags(0), m_timer(params.m_lifetime),
       m_health(1.0f) {
-    m_flags.Set(0);
+    m_flags.Set(FLAG_REQUEST_COLLISION);
 
     m_charInfo = CreateGadgetCharInfo(CharInfo::ID_METEORS, CharInfo::CATEGORY_GADGET);
     m_charInfo->m_position = position;
@@ -148,24 +148,24 @@ Meteors::~Meteors() {}
 
 void Meteors::Update(float dt) {
     switch (m_state) {
-    case 0: {
+    case STATE_WAITING: {
         boost::shared_ptr<CharInfo> nearest(
             PlayerManager::Instance()->GetNearestPlayer(&m_charInfo->m_position).lock());
         if (nearest.get() != 0) {
             Vector3 offset = nearest->m_position - m_charInfo->m_position;
             if (offset.Length() < m_params.m_range) {
-                m_state = 1;
+                m_state = STATE_MOVING;
             }
         }
         break;
     }
-    case 1: {
+    case STATE_MOVING: {
         m_charInfo->m_velocity = m_params.m_direction * (m_params.m_moveSpeed * dt);
         m_charInfo->m_position += m_charInfo->m_velocity;
 
         m_timer -= dt;
         if (m_timer < 0.0f) {
-            m_flags.Set(1);
+            m_flags.Set(FLAG_REQUEST_BROKEN);
         } else if (m_timer < 1.0f) {
             float t = 1.0f - m_timer;
             float red;
@@ -189,8 +189,8 @@ void Meteors::Update(float dt) {
     }
     }
 
-    if (m_state != 2) {
-        if (!m_flags.Test(0)) {
+    if (m_state != STATE_BROKEN) {
+        if (!m_flags.Test(FLAG_REQUEST_COLLISION)) {
             boost::shared_ptr<CharaColliBase> probe(m_model->GetCollision(0).lock());
             if (probe.get() != 0) {
                 UnkSphere_80021C04 sphere(&m_charInfo->m_position, s_sweepRadius);
@@ -201,7 +201,7 @@ void Meteors::Update(float dt) {
                         &sphere, &motion, 3, CULLING_GROUP_EXPLOSION, 0, fn_8021FE5C,
                         reinterpret_cast<std::intptr_t>(probe.get()), false));
                 if (hits.get() != 0) {
-                    m_flags.Set(1);
+                    m_flags.Set(FLAG_REQUEST_BROKEN);
                 }
             }
         }
@@ -216,12 +216,12 @@ void Meteors::Update(float dt) {
         }
     }
 
-    if (m_flags.Test(0)) {
+    if (m_flags.Test(FLAG_REQUEST_COLLISION)) {
         m_model->EnableCollision(0, -1);
-        m_flags.Reset(0);
+        m_flags.Reset(FLAG_REQUEST_COLLISION);
     }
 
-    if (m_flags.Test(1)) {
+    if (m_flags.Test(FLAG_REQUEST_BROKEN)) {
         m_model->DisableCollisionSetting(0);
         if (m_particleCtrl.get() != 0) {
             m_particleCtrl->Stop();
@@ -243,8 +243,8 @@ void Meteors::Update(float dt) {
         AudioManager::Instance()->Play(0x772F, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
 
         m_task->Finish();
-        m_state = 2;
-        m_flags.Reset(1);
+        m_state = STATE_BROKEN;
+        m_flags.Reset(FLAG_REQUEST_BROKEN);
     }
 }
 
@@ -282,11 +282,11 @@ void Meteors::UpdateModelMatrix() {
 }
 
 void Meteors::OnCollision(ColliDetectArgs &args) {
-    if (m_state != 2 && args.m_hits != 0) {
+    if (m_state != STATE_BROKEN && args.m_hits != 0) {
         for (UnkProbeIterator_80027374 iterator(args.m_hits->Begin());
              iterator != args.m_hits->End(); iterator++) {
             if ((iterator.node->field_0xC->flags & s_ignoredFlags) == 0) {
-                m_flags.Set(1);
+                m_flags.Set(FLAG_REQUEST_BROKEN);
                 return;
             }
         }
@@ -301,13 +301,13 @@ void Meteors::OnHitBefore(AttackCallbackParam &param) {
 
 void Meteors::OnHitAfter(AttackCallbackParam &param) {
     if (param.m_result == ATTACK_RESULT_DAMAGED) {
-        m_flags.Set(1);
+        m_flags.Set(FLAG_REQUEST_BROKEN);
     }
 }
 
 void Meteors::OnDamage(AttackCallbackParam &param) {
     param.m_result = ATTACK_RESULT_DAMAGED;
-    if (m_state != 2) {
+    if (m_state != STATE_BROKEN) {
         m_health -= param.m_damage;
         if (m_health < 0.0f || IsNearZero(m_health)) {
             param.m_result = ATTACK_RESULT_DESTROYED;
@@ -316,7 +316,7 @@ void Meteors::OnDamage(AttackCallbackParam &param) {
             if (attacker.get() != 0) {
                 AddScore(attacker, SCORE_ARK_METEOR_SMALL);
             }
-            m_flags.Set(1);
+            m_flags.Set(FLAG_REQUEST_BROKEN);
         }
     }
 }
@@ -324,7 +324,7 @@ void Meteors::OnDamage(AttackCallbackParam &param) {
 const char *MeteorsTask::s_name = "MeteorsTask";
 
 MeteorsTask::MeteorsTask(Task *parent, const Vector3 &position, const Angle3 &rotation,
-                         const UnkMeteorsParams_8021FCE4 &params, int state)
+                         const UnkMeteorsParams_8021FCE4 &params, Meteors::State state)
     : Task(parent) {
     m_name = s_name;
     m_meteors = boost::shared_ptr<Meteors>(new Meteors(this, position, rotation, params, state));
@@ -412,5 +412,6 @@ void MeteorsHolder::CreateMeteors(SetAdapter *owner) {
     owner->GetPosition(&position);
     owner->GetRotation(&rotation);
     UnkMeteorsParams_8021FCE4 params(m_params);
-    m_meteors = boost::shared_ptr<Meteors>(new Meteors(this, position, rotation, params, 0));
+    m_meteors = boost::shared_ptr<Meteors>(
+        new Meteors(this, position, rotation, params, Meteors::STATE_WAITING));
 }
