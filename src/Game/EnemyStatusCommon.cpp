@@ -245,6 +245,11 @@ inline void EnemyMotionSequenceModule::fn_801A9214() {
 }
 
 void EnemyStatusCommon::fn_801A9138() {
+    //! @bug The first display update can read the hit direction before the end-of-frame reset.
+    //! Portable builds start with the same value the reset uses.
+#ifndef SHADOW_MATCHING
+    field_0x84 = -1;
+#endif
     m_motionSequence.fn_801A9214();
     field_0x78 = field_0x7C = m_enemy->m_parameter->fn_8019B4E8();
     /* USA (GUPE8P) creates the target list here; Japan (GUPJ8P) and PAL (GUPP8P) create it in

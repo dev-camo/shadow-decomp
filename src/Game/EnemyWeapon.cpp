@@ -17,6 +17,11 @@
 
 EnemyWeapon::EnemyWeapon(const boost::weak_ptr<CharInfo> &owner, int weaponType)
     : field_0x0(0), m_owner(owner), field_0x30(0), field_0x34(0.0f) {
+    //! @bug A vacuum can make the enemy drop its weapon before the first display update.
+    //! The item can inherit the position of a previous weapon. Portable builds start at zero.
+#ifndef SHADOW_MATCHING
+    m_position.Clear();
+#endif
     fn_801AB754(weaponType);
     field_0x2C = 0;
     m_materialParam.lightNum = 8;
