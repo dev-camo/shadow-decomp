@@ -20,6 +20,7 @@
 #include "Game/WeaponItem.h"
 #include "Game/WeaponLockonBase.h"
 #include "Game/ResourceRequest.h"
+#include "Game/WeaponUtility.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/scoped_array.hpp"
 #include "boost/weak_ptr.hpp"
@@ -247,7 +248,7 @@ float WormShooterBase::OnFire(const boost::shared_ptr<Weapon::LockonTarget> &tar
                               int frameIndex) {
     Matrix34 *matrix = field_0x1C->GetFrameMatrix(frameIndex + 1);
     field_0x40 = frameIndex + 1;
-    Weapon::Bullet::Create(m_kind, fn_800690E4(this, matrix, target));
+    Weapon::Bullet::Create(m_kind, Weapon::MakeBulletParam(this, matrix, target));
     PlayShotSound(m_kind, matrix, GetOwner());
     AddFiredCount(1);
     return 0.25f;

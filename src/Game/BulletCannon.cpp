@@ -12,6 +12,7 @@
 #include "Game/TNumEdit.h"
 #include "Game/BulletCannon.h"
 #include "Game/BulletCannonBomb.h"
+#include "Game/BulletUtility.h"
 #include "Game/CharInfo.h"
 #include "Game/CharaColliAttack.h"
 #include "Game/EffectElement.h"
@@ -63,10 +64,10 @@ Cannon::Cannon(const BulletParam &params, CannonKind::Id kind, float speed)
     : BulletBase(params), m_kind(kind) {
     m_motion = InitMotion(params, speed);
     m_range = s_cannonParams[m_kind].range;
-    m_attack = fn_8005A300(
+    m_attack = CreateAttack(
         params.m_side, params.m_owner, AttackCallback(boost::bind(&Cannon::OnHitBefore, this, _1)),
         AttackCallback(boost::bind(&Cannon::OnHitAfter, this, _1)), s_cannonParams[m_kind].damage);
-    BulletHit hit(fn_8005B1F8(params, m_cullingGroup, m_attack));
+    BulletHit hit(TestMuzzleHit(params, m_cullingGroup, m_attack));
     if (hit.m_isHit) {
         m_motion.position = hit.m_position;
         OnHit(hit);
@@ -86,7 +87,7 @@ Cannon::~Cannon() {
 void Cannon::Update(float dt) {
     Weapon::Bullet::BulletPosition next(AdvanceMotion(m_motion, dt));
     m_distance += Distance(next.position, m_motion.position);
-    BulletHit hit(fn_8005AFE4(m_cullingGroup, &m_motion.position, &next.position, m_attack));
+    BulletHit hit(TestHit(m_cullingGroup, &m_motion.position, &next.position, m_attack));
     if (hit.m_isHit) {
         m_motion = next;
         OnHit(hit);
@@ -258,7 +259,7 @@ BulletHit Cannon::EstimateHit(const BulletParam &params, float maxDistance, floa
         group = CULLING_GROUP_ENEMY_ATTACK;
     }
     {
-        BulletHit hit(fn_8005B490(params, group));
+        BulletHit hit(TestMuzzleHit(params, group));
         if (hit.m_isHit) {
             return hit;
         }
@@ -269,7 +270,7 @@ BulletHit Cannon::EstimateHit(const BulletParam &params, float maxDistance, floa
         Line seg;
         next = AdvanceMotion(motion, step);
         {
-            BulletHit hit(fn_8005B2F0(group, &motion.position, &next.position, userID));
+            BulletHit hit(TestHit(group, &motion.position, &next.position, userID));
             if (hit.m_isHit) {
                 return hit;
             }

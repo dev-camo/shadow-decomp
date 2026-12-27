@@ -3,6 +3,7 @@
  * Definitions are in reverse address order (deferred inlining emits functions last-defined
  * first). */
 #include "Game/BulletRing.h"
+#include "Game/BulletUtility.h"
 #include "Game/CharaColliAttack.h"
 #include "Game/CharaColliBase.h"
 #include "Game/EffectElement.h"
@@ -27,7 +28,7 @@ namespace Bullet {
 
 Ring::Ring(const BulletParam &params, float damage, float range, int effectId)
     : BulletBase(params), m_range(range) {
-    m_motion = fn_8005A228(params, s_speed);
+    m_motion = InitMotion(params, s_speed);
     SetupCollision(params.m_side, params.m_owner, damage);
     StartEffect(effectId);
     m_hit = false;

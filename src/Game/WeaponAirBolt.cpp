@@ -7,6 +7,7 @@
 #include "Game/EffectLauncher.h"
 #include "Game/Bullet.h"
 #include "Game/AudioManager.h"
+#include "Game/WeaponUtility.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
@@ -45,7 +46,7 @@ void AirBolt::Update(float dt) {
 
 float AirBolt::OnFire(const boost::shared_ptr<LockonTarget> &target, int frameIndex) {
     Matrix34 *matrix = &m_muzzleMatrices[frameIndex];
-    g_airBoltBulletDescription.create(fn_800690E4(this, matrix, target));
+    g_airBoltBulletDescription.create(MakeBulletParam(this, matrix, target));
     PlayShotSound(matrix);
     AddFiredCount(1);
     return 0.25f;

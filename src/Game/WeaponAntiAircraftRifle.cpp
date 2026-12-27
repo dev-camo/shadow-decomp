@@ -14,6 +14,7 @@
 #include "Game/WeaponItem.h"
 #include "Game/WeaponEffect.h"
 #include "Game/ResourceRequest.h"
+#include "Game/WeaponUtility.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/weak_ptr.hpp"
 #include "layout_check.h"
@@ -88,7 +89,7 @@ void AntiAircraftRifle::Update(float dt) {
 }
 
 float AntiAircraftRifle::Shoot(const Vector3 &arg) {
-    Bullet::Create(m_kind, fn_80069424(this, field_0x1C->GetFrameMatrix(0), arg));
+    Bullet::Create(m_kind, MakeBulletParam(this, field_0x1C->GetFrameMatrix(0), arg));
     PlayShotEffects(field_0x1C->GetFrameMatrix(0), g_noCharInfo);
     PlayEffect(field_0x1C->GetFrameMatrix(1), 0xDE, m_owner);
     fn_8005EB94(1);
@@ -96,7 +97,7 @@ float AntiAircraftRifle::Shoot(const Vector3 &arg) {
 }
 
 float AntiAircraftRifle::ShootAt(const Vector3 &arg, const Vector3 &target) {
-    Bullet::Create(m_kind, fn_80069298(this, field_0x1C->GetFrameMatrix(0), arg, target));
+    Bullet::Create(m_kind, MakeBulletParam(this, field_0x1C->GetFrameMatrix(0), arg, target));
     PlayShotEffects(field_0x1C->GetFrameMatrix(0), g_noCharInfo);
     PlayEffect(field_0x1C->GetFrameMatrix(1), 0xDE, m_owner);
     fn_8005EB94(1);

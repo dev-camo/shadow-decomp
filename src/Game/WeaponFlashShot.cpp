@@ -13,6 +13,7 @@
 #include "Game/WeaponItem.h"
 #include "Game/WeaponEffect.h"
 #include "Game/ResourceRequest.h"
+#include "Game/WeaponUtility.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/weak_ptr.hpp"
 #include "layout_check.h"
@@ -93,14 +94,15 @@ void FlashShot::Update(float dt) {
 }
 
 float FlashShot::Shoot(const Vector3 &arg) {
-    Bullet::Create(Kind::FlashShot, fn_80069424(this, field_0x1C->GetFrameMatrix(0), arg));
+    Bullet::Create(Kind::FlashShot, MakeBulletParam(this, field_0x1C->GetFrameMatrix(0), arg));
     PlayShotEffects();
     fn_8005EB94(1);
     return 1.0f / 12.0f;
 }
 
 float FlashShot::ShootAt(const Vector3 &arg, const Vector3 &target) {
-    Bullet::Create(Kind::FlashShot, fn_80069298(this, field_0x1C->GetFrameMatrix(0), arg, target));
+    Bullet::Create(Kind::FlashShot,
+                   MakeBulletParam(this, field_0x1C->GetFrameMatrix(0), arg, target));
     PlayShotEffects();
     fn_8005EB94(1);
     return 1.0f / 12.0f;

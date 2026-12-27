@@ -33,7 +33,7 @@ EventAction::EventAction() {
 
     s_soundMode = (UnkObject_801723E0::Instance()->field_0x0 == 0) ? 1 : 0;
     AudioManager::Instance()->SetMuteForEvent(s_soundMode);
-    fn_80058B38(UnkManagerSingleton_800522A8::Instance());
+    BulletManagerSingleton::Instance()->Clear();
     PlayerManager::Instance()->HidePlayers();
 
     HeroDarkGauges *gauges = &StageStatus::Instance()->m_gauges;

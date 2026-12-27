@@ -8,6 +8,7 @@
  * invoker and copy functions come from the boost headers. */
 #include "Game/CharaColliBaseCharInfo.h"
 #include "Game/BulletChaosSpear.h"
+#include "Game/BulletUtility.h"
 #include "Game/CharaColliAttack.h"
 #include "Game/EffectElement.h"
 #include "Game/MetersToUnits.h"
@@ -35,7 +36,7 @@ namespace ChaosSpear {
 ChaosSpear::ChaosSpear(const BulletParam &params,
                        const boost::shared_ptr<Effect::PJS::Launcher> &launcher, float charge)
     : BulletBase(params), m_launcher(launcher), m_charge(charge) {
-    m_motion = fn_8005A228(params, s_speed);
+    m_motion = InitMotion(params, s_speed);
 
     if (m_charge >= 0.9995f) {
         m_charge = 1.0f;
@@ -44,12 +45,12 @@ ChaosSpear::ChaosSpear(const BulletParam &params,
         m_fullCharge = false;
     }
 
-    field_0x5C = 14.0f * m_charge + 6.0f;
+    m_damage = 14.0f * m_charge + 6.0f;
 
     m_attack =
-        fn_8005A300(params.m_side, params.m_owner,
-                    AttackCallback(boost::bind(&ChaosSpear::OnHitBefore, this, _1)),
-                    AttackCallback(boost::bind(&ChaosSpear::OnHitAfter, this, _1)), field_0x5C);
+        CreateAttack(params.m_side, params.m_owner,
+                     AttackCallback(boost::bind(&ChaosSpear::OnHitBefore, this, _1)),
+                     AttackCallback(boost::bind(&ChaosSpear::OnHitAfter, this, _1)), m_damage);
 
     StartEffect();
 }
@@ -67,7 +68,7 @@ void ChaosSpear::Update(float dt) {
 
     m_distance += Distance(motion.position, m_motion.position);
 
-    BulletHit hit = fn_8005AFE4(m_cullingGroup, &m_motion.position, &motion.position, m_attack);
+    BulletHit hit = TestHit(m_cullingGroup, &m_motion.position, &motion.position, m_attack);
 
     if (hit.m_isHit) {
         PlayHitEffect(hit);

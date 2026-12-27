@@ -216,7 +216,7 @@ bool StageManager::stageInitialize() {
 
     Task *stageParent = TaskManager::Instance()->GetTaskRoot(15);
     fn_801E769C(stageParent);
-    fn_80058A04(stageParent);
+    Weapon::Bullet::CreateBulletManagerTask(stageParent);
     MissionManager::Instance()->Initialize(stageParent, g_gameState.currentStage.GetStageIndex());
     CreatePlayerPostManager(stageParent);
     TaskManager::Instance()->GetTaskRoot(3);

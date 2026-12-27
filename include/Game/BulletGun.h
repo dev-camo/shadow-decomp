@@ -50,7 +50,7 @@ enum Id {
 
 /* Weapon::Bullet::BulletGun (class name from RTTI, with Weapon::Bullet::BulletBase as its only
  * direct base): straight-flying projectile used by gun weapons. Each update in STATE_FLY advances
- * its motion, tests m_attack along the segment it moved this update (fn_8005AFE4), and spawns a
+ * its motion, tests m_attack along the segment it moved this update (TestHit), and spawns a
  * per-kind hit effect (or a CannonBomb for the BKBattery) on impact (advancing m_state to clean up
  * and delete on the next two updates), or deletes itself immediately once m_distance >= m_range.
  * Member names and non-virtual method names are inferred from the bodies. */
@@ -73,7 +73,7 @@ class BulletGun : public BulletBase {
     /* Returns motion with its position moved by velocity * dt (name inferred). */
     static Weapon::Bullet::BulletPosition
     AdvanceMotion(const Weapon::Bullet::BulletPosition &motion, float dt);
-    /* Advances flight by dt, tests segment collision via fn_8005AFE4, updates effect, and deletes
+    /* Advances flight by dt, tests the segment it moved with TestHit, updates effect, and deletes
      * the bullet once m_distance >= m_range (name inferred). */
     void UpdateFly(float dt);
     /* Releases m_attack and stops m_effect (name inferred). */

@@ -14,6 +14,7 @@
 #include "Game/WeaponCannonBase.h"
 #include "Game/WeaponGunBase.h"
 #include "Game/WeaponEffect.h"
+#include "Game/WeaponUtility.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
@@ -104,7 +105,7 @@ float AutoRifle::Shoot(const Vector3 &arg) {
     if (!m_player.expired()) {
         Player::PlayerMotionNode *muzzle = m_player.lock()->m_motion->GetNode(kMuzzleNode);
         Player::PlayerMotionNode *second = m_player.lock()->m_motion->GetNode(kRifleSecondNode);
-        g_autoRifleBulletDescription.create(fn_80069424(this, muzzle->matrix, arg));
+        g_autoRifleBulletDescription.create(Weapon::MakeBulletParam(this, muzzle->matrix, arg));
         PlayShotEffects(muzzle->matrix, second->matrix);
         fn_8005EB94(1);
     }
@@ -115,7 +116,8 @@ float AutoRifle::ShootAt(const Vector3 &arg, const Vector3 &target) {
     if (!m_player.expired()) {
         Player::PlayerMotionNode *muzzle = m_player.lock()->m_motion->GetNode(kMuzzleNode);
         Player::PlayerMotionNode *second = m_player.lock()->m_motion->GetNode(kRifleSecondNode);
-        g_autoRifleBulletDescription.create(fn_80069298(this, muzzle->matrix, arg, target));
+        g_autoRifleBulletDescription.create(
+            Weapon::MakeBulletParam(this, muzzle->matrix, arg, target));
         PlayShotEffects(muzzle->matrix, second->matrix);
         fn_8005EB94(1);
     }
@@ -150,7 +152,7 @@ Vector3 Bazooka::fn_8005CEF8() {
 float Bazooka::fn_8005E07C() {
     if (!m_player.expired()) {
         Player::PlayerMotionNode *muzzle = m_player.lock()->m_motion->GetNode(kMuzzleNode);
-        g_bazookaBulletDescription.create(fn_80069540(this, muzzle->matrix));
+        g_bazookaBulletDescription.create(Weapon::MakeBulletParam(this, muzzle->matrix));
         PlayShotEffects(muzzle->matrix);
         field_0x38 += 1;
     }
@@ -161,7 +163,8 @@ Weapon::Bullet::BulletHit Bazooka::fn_8005E014() {
     if (!m_player.expired()) {
         Player::PlayerMotionNode *muzzle = m_player.lock()->m_motion->GetNode(kMuzzleNode);
         if (muzzle->matrix != 0) {
-            return g_bazookaBulletDescription.estimateHit(fn_80069540(this, muzzle->matrix), 2.0f);
+            return g_bazookaBulletDescription.estimateHit(
+                Weapon::MakeBulletParam(this, muzzle->matrix), 2.0f);
         }
     }
     return Weapon::Bullet::BulletHit(false);

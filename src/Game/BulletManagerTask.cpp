@@ -1,6 +1,6 @@
-/* Weapon::Bullet::BulletManagerTask and bullet list manager (USA (GUPE8P) 0x80058A04..0x800590F8;
- * file name inferred from the RTTI class name). Definitions are in reverse address order
- * (deferred inlining emits functions last-defined first). */
+/* The bullet manager and the task that updates it. File name inferred from the class
+ * Weapon::Bullet::BulletManagerTask (RTTI). Definitions are in reverse address order (deferred
+ * inlining emits functions last-defined first). */
 #include <list>
 
 #include "Game/BulletBase.h"
@@ -10,10 +10,11 @@
 namespace Weapon {
 namespace Bullet {
 
-/* Owns the active BulletBase pointer list (placeholder name; original type name unknown). */
-struct UnkBulletList_80058C60 {
-    UnkBulletList_80058C60();
-    ~UnkBulletList_80058C60();
+/* What the manager consists of (class name inferred). */
+class BulletManager::Impl {
+  public:
+    Impl();
+    ~Impl();
     void Add(BulletBase *bullet);
     void Remove(BulletBase *bullet);
     void Clear();
@@ -21,22 +22,22 @@ struct UnkBulletList_80058C60 {
 
     /* 0x00 */ std::list<BulletBase *> m_bullets;
 };
-CHECK_SIZEOF(Weapon::Bullet::UnkBulletList_80058C60, 0xC);
+CHECK_SIZEOF(BulletManager::Impl, 0xC);
 
-UnkBulletList_80058C60::UnkBulletList_80058C60() {}
+BulletManager::Impl::Impl() {}
 
-UnkBulletList_80058C60::~UnkBulletList_80058C60() {}
+BulletManager::Impl::~Impl() {}
 
-void UnkBulletList_80058C60::Add(BulletBase *bullet) {
+void BulletManager::Impl::Add(BulletBase *bullet) {
     m_bullets.push_back(bullet);
 }
 
-void UnkBulletList_80058C60::Remove(BulletBase *bullet) {
+void BulletManager::Impl::Remove(BulletBase *bullet) {
     m_bullets.remove(bullet);
 }
 
 /* Deletes every bullet in the list; ~BulletBase removes each bullet from m_bullets. */
-void UnkBulletList_80058C60::Clear() {
+void BulletManager::Impl::Clear() {
     while (m_bullets.size() != 0) {
         delete m_bullets.front();
     }
@@ -45,7 +46,7 @@ void UnkBulletList_80058C60::Clear() {
 /* Updates every active bullet. Uses the time of the owner's CharInfo::m_frameTime, which must not
  * be null, when the owner has not expired, otherwise dt. Post-increments the iterator before Update
  * because bullets may delete themselves during Update. */
-void UnkBulletList_80058C60::Update(float dt) {
+void BulletManager::Impl::Update(float dt) {
     for (std::list<BulletBase *>::iterator it = m_bullets.begin(); it != m_bullets.end();) {
         BulletBase *bullet = *it++;
         float step = dt;
@@ -56,44 +57,38 @@ void UnkBulletList_80058C60::Update(float dt) {
     }
 }
 
-} // namespace Bullet
-} // namespace Weapon
+BulletManager::BulletManager() : m_impl(new Impl()) {}
 
-UnkManager_800522A8::UnkManager_800522A8() : m_impl(new Weapon::Bullet::UnkBulletList_80058C60()) {}
+BulletManager::~BulletManager() {}
 
-UnkManager_800522A8::~UnkManager_800522A8() {}
-
-extern "C" void fn_80058B80(UnkManager_800522A8 *manager, Weapon::Bullet::BulletBase *bullet) {
-    manager->m_impl->Add(bullet);
+void BulletManager::Add(BulletBase *bullet) {
+    m_impl->Add(bullet);
 }
 
-extern "C" void fn_80058B5C(UnkManager_800522A8 *manager, Weapon::Bullet::BulletBase *bullet) {
-    manager->m_impl->Remove(bullet);
+void BulletManager::Remove(BulletBase *bullet) {
+    m_impl->Remove(bullet);
 }
 
-extern "C" void fn_80058B38(UnkManager_800522A8 *manager) {
-    manager->m_impl->Clear();
+void BulletManager::Clear() {
+    m_impl->Clear();
 }
-
-namespace Weapon {
-namespace Bullet {
 
 BulletManagerTask::BulletManagerTask(Task *parent) : Task(parent) {
     m_name = "BulletManager";
-    UnkManagerSingleton_800522A8::Instance();
+    BulletManagerSingleton::Instance();
 }
 
 BulletManagerTask::~BulletManagerTask() {
-    UnkManagerSingleton_800522A8::Instance()->m_impl->Clear();
+    BulletManagerSingleton::Instance()->m_impl->Clear();
 }
 
 void BulletManagerTask::Update(float dt) {
-    UnkManagerSingleton_800522A8::Instance()->m_impl->Update(dt);
+    BulletManagerSingleton::Instance()->m_impl->Update(dt);
+}
+
+Task *CreateBulletManagerTask(Task *parent) {
+    return new BulletManagerTask(parent);
 }
 
 } // namespace Bullet
 } // namespace Weapon
-
-extern "C" Task *fn_80058A04(Task *parent) {
-    return new Weapon::Bullet::BulletManagerTask(parent);
-}

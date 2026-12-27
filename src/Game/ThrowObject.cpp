@@ -8,6 +8,7 @@
  * boost::bind(&ThrowObjectImpl::OnHitBefore, this, _1) and the same for OnHitAfter; their manager,
  * invoker and copy functions come from the boost headers. */
 #include "Game/ThrowObject.h"
+#include "Game/BulletUtility.h"
 #include "Game/CharInfo.h"
 #include "Game/CharaColliAttack.h"
 #include "Game/EffectElement.h"
@@ -118,13 +119,13 @@ class ThrowObjectImpl {
      * stores the position it gives in m_position and the step divided by dt in m_velocity, and
      * returns true. */
     bool Sweep(float dt);
-    /* Stores in m_attack the attack object that fn_8005A300 creates for owner with the two
-     * callbacks below and a damage of 6. */
+    /* Stores in m_attack the attack object that Weapon::Bullet::CreateAttack creates for owner with
+     * the two callbacks below and a damage of 6. */
     void CreateAttack(const boost::weak_ptr<CharInfo> &owner);
 
-    /* The two callbacks that fn_8005A300 gives the attack object. OnHitBefore stores the normalised
-     * velocity in the parameter's m_direction and the velocity's length in m_speed. OnHitAfter,
-     * when the attack object exists, passes m_defender to its AddHit. */
+    /* The two callbacks that Weapon::Bullet::CreateAttack gives the attack object. OnHitBefore
+     * stores the normalised velocity in the parameter's m_direction and the velocity's length in
+     * m_speed. OnHitAfter, when the attack object exists, passes m_defender to its AddHit. */
     void OnHitBefore(AttackCallbackParam &param);
     void OnHitAfter(AttackCallbackParam &param);
 
@@ -187,9 +188,10 @@ bool ThrowObjectImpl::Sweep(float dt) {
 }
 
 void ThrowObjectImpl::CreateAttack(const boost::weak_ptr<CharInfo> &owner) {
-    m_attack =
-        fn_8005A300(0, owner, AttackCallback(boost::bind(&ThrowObjectImpl::OnHitBefore, this, _1)),
-                    AttackCallback(boost::bind(&ThrowObjectImpl::OnHitAfter, this, _1)), 6.0f);
+    m_attack = Weapon::Bullet::CreateAttack(
+        Weapon::Bullet::Side::Player, owner,
+        AttackCallback(boost::bind(&ThrowObjectImpl::OnHitBefore, this, _1)),
+        AttackCallback(boost::bind(&ThrowObjectImpl::OnHitAfter, this, _1)), 6.0f);
 }
 
 void ThrowObjectImpl::OnHitBefore(AttackCallbackParam &param) {

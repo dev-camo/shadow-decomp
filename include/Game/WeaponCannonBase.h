@@ -36,8 +36,8 @@ class WeaponCannonBase : public WeaponBase {
     /* Clears field_0x38 and advances the model when there is one (0x8005E0FC). */
     virtual void Update(float dt);
     /* Shoots a bullet of m_kind from the model's frame 0 (Weapon::Bullet::Create), with the
-     * parameters that fn_80069540 builds, calls PlayShotEffects, adds 1 to field_0x38 and returns
-     * 0.5. */
+     * parameters that MakeBulletParam builds, calls PlayShotEffects, adds 1 to field_0x38 and
+     * returns 0.5. */
     virtual float fn_8005E07C();
     /* Returns what such a bullet would hit within 2 seconds (Weapon::Bullet::EstimateHit). */
     virtual Bullet::BulletHit fn_8005E014();

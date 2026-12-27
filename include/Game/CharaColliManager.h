@@ -250,7 +250,7 @@ class CharaColliManager {
     void RunAttackCallbacks(boost::weak_ptr<CharaColliAttack> attack,
                             Collision::CollisionResult *result, void *payload);
     /* Whether the object of result still exists and has an attack with a damage callback, which
-     * SetDamageCallback sets. fn_8005AFE4 and Vehicle::AirSaucer call it before
+     * SetDamageCallback sets. Weapon::Bullet::TestHit and Vehicle::AirSaucer call it before
      * RunAttackCallbacks. */
     bool HasDamageCallback(Collision::CollisionResult *result);
     /* Whether the bounding spheres of the two objects overlap, with a small tolerance (inferred

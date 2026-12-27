@@ -4,6 +4,8 @@
  * first). */
 #include "Game/BulletGun.h"
 #include "Game/BulletCannonBomb.h"
+#include "Game/BulletMark.h"
+#include "Game/BulletUtility.h"
 #include "Game/CharInfo.h"
 #include "Game/CharaColliAttack.h"
 #include "Game/CharaColliBaseCharInfo.h"
@@ -31,16 +33,16 @@ namespace Bullet {
 BulletGun::BulletGun(const BulletParam &params, float damage, float range, float speed,
                      int effectId, HitKind::Id hitKind)
     : BulletBase(params), m_range(range), m_speed(speed), m_hitKind(hitKind) {
-    m_motion = fn_8005A228(params, m_speed);
-    m_attack = fn_8005A300(params.m_side, params.m_owner,
-                           AttackCallback(boost::bind(&BulletGun::OnHitBefore, this, _1)),
-                           AttackCallback(boost::bind(&BulletGun::OnHitAfter, this, _1)), damage);
+    m_motion = InitMotion(params, m_speed);
+    m_attack = CreateAttack(params.m_side, params.m_owner,
+                            AttackCallback(boost::bind(&BulletGun::OnHitBefore, this, _1)),
+                            AttackCallback(boost::bind(&BulletGun::OnHitAfter, this, _1)), damage);
     switch (m_hitKind) {
     case HitKind::GunBattery:
     case HitKind::BKBattery:
         break;
     default: {
-        BulletHit hit(fn_8005B1F8(params, m_cullingGroup, m_attack));
+        BulletHit hit(TestMuzzleHit(params, m_cullingGroup, m_attack));
         if (hit.m_isHit) {
             OnHit(hit);
             delete this;
@@ -83,7 +85,7 @@ void BulletGun::UpdateFly(float dt) {
     m_distance += Distance(next.position, m_motion.position);
     m_hitResult = 2;
 
-    BulletHit hit(fn_8005AFE4(m_cullingGroup, &m_motion.position, &next.position, m_attack));
+    BulletHit hit(TestHit(m_cullingGroup, &m_motion.position, &next.position, m_attack));
     if (hit.m_isHit) {
         OnHit(hit);
         next.position = hit.m_position;
@@ -110,16 +112,16 @@ void BulletGun::OnHit(const BulletHit &hit) {
     case HitKind::Gun:
         PlayEffect(hit.m_position, hit.m_normal, 0xD7, m_owner);
         PlayEffect(hit.m_position, hit.m_normal, 0xD8, m_owner);
-        PlayBulletHitEffect(1, hit);
+        PlayMark(MarkKind::Gun, hit);
         break;
     case HitKind::LightShot:
         PlayEffect(hit.m_position, hit.m_normal, 0xDD, m_owner);
-        PlayBulletHitEffect(2, hit);
+        PlayMark(MarkKind::Bk, hit);
         break;
     case HitKind::GunBattery:
         PlayEffect(hit.m_position, hit.m_normal, 0xD7, m_owner);
         PlayEffect(hit.m_position, hit.m_normal, 0xD8, m_owner);
-        PlayBulletHitEffect(1, hit);
+        PlayMark(MarkKind::Gun, hit);
         break;
     case HitKind::BKBattery:
         CannonBomb::Create(this, CannonKind::BKBattery, m_attack);
@@ -135,7 +137,7 @@ void BulletGun::OnHit(const BulletHit &hit) {
         break;
     case HitKind::ShadowRifle:
         PlayEffect(hit.m_position, hit.m_normal, 0x279, m_owner);
-        PlayBulletHitEffect(1, hit);
+        PlayMark(MarkKind::Gun, hit);
         break;
     }
 }
@@ -255,7 +257,7 @@ BulletHit BulletGun::EstimateHit(const BulletParam &params, float range, float s
 
     /* params.m_owner was checked with expired() above. */
     int userID = params.m_owner.lock()->GetUserID();
-    Weapon::Bullet::BulletPosition cur(fn_8005A228(params, speed));
+    Weapon::Bullet::BulletPosition cur(InitMotion(params, speed));
     Weapon::Bullet::BulletPosition next;
     int group;
     if (params.m_side == Side::Player) {
@@ -270,7 +272,7 @@ BulletHit BulletGun::EstimateHit(const BulletParam &params, float range, float s
         Line seg;
         next = AdvanceMotion(cur, 0.25f);
         {
-            BulletHit hit(fn_8005B2F0(group, &cur.position, &next.position, userID));
+            BulletHit hit(TestHit(group, &cur.position, &next.position, userID));
             if (hit.m_isHit) {
                 return hit;
             }

@@ -14,7 +14,10 @@
 #include "rw/rpworld.h"
 #include "rw/rwcore.h"
 
-UnkBulletModel_8005930C::UnkBulletModel_8005930C(int resourceKey, int resourceIndex) : m_frame(0) {
+namespace Weapon {
+namespace Bullet {
+
+BulletModel::BulletModel(int resourceKey, int resourceIndex) : m_frame(0) {
     m_clump =
         static_cast<RpClump *>(ResourceManager::Instance()->GetData(resourceKey, resourceIndex));
     if (m_clump != 0) {
@@ -25,7 +28,7 @@ UnkBulletModel_8005930C::UnkBulletModel_8005930C(int resourceKey, int resourceIn
     }
 }
 
-UnkBulletModel_8005930C::~UnkBulletModel_8005930C() {
+BulletModel::~BulletModel() {
     if (m_clump != 0) {
         RpWorld *world = RpClumpGetWorld(m_clump);
         if (world != 0) {
@@ -37,17 +40,18 @@ UnkBulletModel_8005930C::~UnkBulletModel_8005930C() {
     }
 }
 
-void UnkBulletModel_8005930C::UpdateTransform(const Weapon::Bullet::BulletPosition &motion) {
-    RwFrame *frame = m_frame;
-    if (frame == 0) {
+void BulletModel::UpdateTransform(const BulletPosition &motion) {
+    if (m_frame == 0) {
         return;
     }
 
+    RwMatrix *modelling = &m_frame->modelling;
     Matrix34 matrix = Matrix34::Translation(motion.position);
     matrix.RotateY(motion.rotation.y);
     matrix.RotateX(motion.rotation.x);
-    frame->modelling = ToRwMatrix(matrix);
-    /* Matching workaround: re-reading m_frame emits the original's lwz r3, 0x4(r30) (passing
-     * frame emits mr r3, r31). */
+    *modelling = ToRwMatrix(matrix);
     RwFrameUpdateObjects(m_frame);
 }
+
+} // namespace Bullet
+} // namespace Weapon
