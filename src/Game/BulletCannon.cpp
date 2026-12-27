@@ -32,23 +32,23 @@ using Sonicteam::System::Geometry::Line;
 using SonicteamUSA::System::CharaColli::AttackCallbackParam;
 using SonicteamUSA::System::CharaColli::CharaColliAttack;
 
-/* Ballistic tuning constants (names inferred). */
+/* The constants of the flight. The variable editor of the E3 2005 prototype (G9SJ8P, 0x80070408)
+ * calls all but the first "Speed Hi", "Speed Low", "Gravity" and "Estimate Delta". */
 static const float s_maxDistance = MetersToUnits(100.0f);
-static float s_speedFast = MetersToUnits(45.0f);
-static float s_speedSlow = MetersToUnits(30.0f);
-static const float s_gravity = MetersToUnits(-3.3f);
-static float s_trajectoryStep = 0.125f;
+static float s_speedHi = MetersToUnits(45.0f);
+static float s_speedLow = MetersToUnits(30.0f);
+static float s_gravity = MetersToUnits(-3.3f);
+static float s_estimateDelta = 0.125f;
 
-/* Per-kind cannon parameters (struct and field names inferred from USA (GUPE8P)
- * 0x8051D880..0x8051D8EC). */
+/* The parameters of a kind (names inferred). */
 struct CannonParams {
-    /* 0x00 */ float attackPower;
+    /* 0x00 */ float damage;
     /* 0x04 */ float range;
     /* 0x08 */ int effectId;
 };
 CHECK_SIZEOF(CannonParams, 0xC);
 
-static CannonParams s_cannonParams[9] = {
+static CannonParams s_cannonParams[Weapon::Bullet::CannonKind::Count] = {
     {4.0f, MetersToUnits(20.0f), 0x111},   {8.0f, MetersToUnits(30.0f), 0x10D},
     {16.0f, MetersToUnits(30.0f), 0x11F},  {4.0f, MetersToUnits(20.0f), 0x130},
     {8.0f, MetersToUnits(20.0f), 0x130},   {8.0f, MetersToUnits(30.0f), 0x188},
@@ -59,14 +59,13 @@ static CannonParams s_cannonParams[9] = {
 namespace Weapon {
 namespace Bullet {
 
-Cannon::Cannon(const BulletParam &params, int kind, float speed)
+Cannon::Cannon(const BulletParam &params, CannonKind::Id kind, float speed)
     : BulletBase(params), m_kind(kind) {
     m_motion = InitMotion(params, speed);
     m_range = s_cannonParams[m_kind].range;
-    m_attack = fn_8005A300(params.m_side, params.m_owner,
-                           AttackCallback(boost::bind(&Cannon::OnHitBefore, this, _1)),
-                           AttackCallback(boost::bind(&Cannon::OnHitAfter, this, _1)),
-                           s_cannonParams[m_kind].attackPower);
+    m_attack = fn_8005A300(
+        params.m_side, params.m_owner, AttackCallback(boost::bind(&Cannon::OnHitBefore, this, _1)),
+        AttackCallback(boost::bind(&Cannon::OnHitAfter, this, _1)), s_cannonParams[m_kind].damage);
     BulletHit hit(fn_8005B1F8(params, m_cullingGroup, m_attack));
     if (hit.m_isHit) {
         m_motion.position = hit.m_position;
@@ -163,11 +162,11 @@ void Cannon::OnHit(const BulletHit &hit) {
         break;
     }
     switch (m_kind) {
-    case 7:
+    case CannonKind::HealCannon01:
         AudioManager::Instance()->Play(0xE02E, &hit.m_position, 0, SE_OPTION_POSITION);
         fn_80107060(m_owner, &hit.m_position, 0);
         break;
-    case 8:
+    case CannonKind::HealCannon02:
         AudioManager::Instance()->Play(0xE02E, &hit.m_position, 0, SE_OPTION_POSITION);
         fn_80107060(m_owner, &hit.m_position, 1);
         break;
@@ -212,35 +211,35 @@ static void InitializeBigBarrelBullet() {}
 static void FinalizeCannonBullet() {}
 
 static void CreateGrenadeBullet(const BulletParam &params) {
-    new Cannon(params, 0, s_speedSlow);
+    new Cannon(params, CannonKind::Grenade, s_speedLow);
 }
 
 static void CreateBazookaBullet(const BulletParam &params) {
-    new Cannon(params, 1, s_speedFast);
+    new Cannon(params, CannonKind::Bazooka, s_speedHi);
 }
 
 static void CreateTankCannonBullet(const BulletParam &params) {
-    new Cannon(params, 2, s_speedFast);
+    new Cannon(params, CannonKind::TankCannon, s_speedHi);
 }
 
 static void CreateBlackBarrelBullet(const BulletParam &params) {
-    new Cannon(params, 3, s_speedSlow);
+    new Cannon(params, CannonKind::BlackBarrel, s_speedLow);
 }
 
 static void CreateBigBarrelBullet(const BulletParam &params) {
-    new Cannon(params, 4, s_speedFast);
+    new Cannon(params, CannonKind::BigBarrel, s_speedHi);
 }
 
 static void CreateEggBazookaBullet(const BulletParam &params) {
-    new Cannon(params, 5, s_speedFast);
+    new Cannon(params, CannonKind::EggBazooka, s_speedHi);
 }
 
 static void CreateHealCannon01Bullet(const BulletParam &params) {
-    new Cannon(params, 7, s_speedFast);
+    new Cannon(params, CannonKind::HealCannon01, s_speedHi);
 }
 
 static void CreateHealCannon02Bullet(const BulletParam &params) {
-    new Cannon(params, 8, s_speedFast);
+    new Cannon(params, CannonKind::HealCannon02, s_speedHi);
 }
 
 BulletHit Cannon::EstimateHit(const BulletParam &params, float maxDistance, float speed,
@@ -251,7 +250,7 @@ BulletHit Cannon::EstimateHit(const BulletParam &params, float maxDistance, floa
     int userID = params.m_owner.lock()->GetUserID();
     Weapon::Bullet::BulletPosition motion(InitMotion(params, speed));
     Weapon::Bullet::BulletPosition next;
-    float step = s_trajectoryStep;
+    float step = s_estimateDelta;
     int group;
     if (params.m_side == Side::Player) {
         group = CULLING_GROUP_PLAYER_ATTACK;
@@ -286,27 +285,27 @@ BulletHit Cannon::EstimateHit(const BulletParam &params, float maxDistance, floa
 }
 
 static BulletHit EstimateGrenadeHit(const BulletParam &params, float time) {
-    return Cannon::EstimateHit(params, s_maxDistance, s_speedSlow, time);
+    return Cannon::EstimateHit(params, s_maxDistance, s_speedLow, time);
 }
 
 static BulletHit EstimateBazookaHit(const BulletParam &params, float time) {
-    return Cannon::EstimateHit(params, s_maxDistance, s_speedFast, time);
+    return Cannon::EstimateHit(params, s_maxDistance, s_speedHi, time);
 }
 
 static BulletHit EstimateTankCannonHit(const BulletParam &params, float time) {
-    return Cannon::EstimateHit(params, s_maxDistance, s_speedFast, time);
+    return Cannon::EstimateHit(params, s_maxDistance, s_speedHi, time);
 }
 
 static BulletHit EstimateBlackBarrelHit(const BulletParam &params, float time) {
-    return Cannon::EstimateHit(params, s_maxDistance, s_speedSlow, time);
+    return Cannon::EstimateHit(params, s_maxDistance, s_speedLow, time);
 }
 
 static BulletHit EstimateBigBarrelHit(const BulletParam &params, float time) {
-    return Cannon::EstimateHit(params, s_maxDistance, s_speedFast, time);
+    return Cannon::EstimateHit(params, s_maxDistance, s_speedHi, time);
 }
 
 static BulletHit EstimateEggBazookaHit(const BulletParam &params, float time) {
-    return Cannon::EstimateHit(params, s_maxDistance, s_speedFast, time);
+    return Cannon::EstimateHit(params, s_maxDistance, s_speedHi, time);
 }
 
 } // namespace Bullet

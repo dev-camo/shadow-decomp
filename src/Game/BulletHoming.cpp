@@ -36,20 +36,20 @@ using SonicteamUSA::System::CharaColli::CharaColliManager;
 using SonicteamUSA::System::Collision::CollisionResult;
 using SonicteamUSA::System::Collision::CollisionResultList;
 
-/* Per-kind homing projectile parameters (struct and field names inferred from USA (GUPE8P)
- * 0x804AC3F0..0x804AC4D0). */
+/* The parameters of a kind (names inferred). */
 struct HomingParams {
     /* 0x00 */ int modelResKey;
     /* 0x04 */ int modelResIdx;
     /* 0x08 */ EffectLauncherIndex effectLauncher;
     /* 0x0C */ int effectId;
-    /* 0x10 */ float attackPower;
+    /* 0x10 */ float damage;
     /* 0x14 */ int hitSoundId;
+    /* 0 for the worms and the AirBolt, 1 for the others; nothing reads it. */
     /* 0x18 */ u8 field_0x18;
 };
 CHECK_SIZEOF(HomingParams, 0x1C);
 
-static const HomingParams s_homingParams[8] = {
+static const HomingParams s_homingParams[Weapon::Bullet::HomingKind::Count] = {
     {RESOURCE_WEAPON, 0x2E, EFFECT_LAUNCHER_COMMON, 0x1F0, 8.0f, 0x201F, 1},
     {RESOURCE_WEAPON, 0x2F, EFFECT_LAUNCHER_COMMON, 0x1F0, 8.0f, 0x201F, 1},
     {RESOURCE_WEAPON, -1, EFFECT_LAUNCHER_COMMON, 0x1C8, 8.0f, 0x2022, 0},
@@ -60,17 +60,19 @@ static const HomingParams s_homingParams[8] = {
     {-1, -1, EFFECT_LAUNCHER_BOSS, 0, 4.0f, 0x201F, 1},
 };
 
-/* Steering and speed constants (names inferred; s_group0* belongs to bullets of Side::Player
- * outside the two-player stages). */
-static float s_defaultSpeed = MetersToUnits(15.0f);
-static float s_defaultTurnRate = 40.0f;
-static float s_defaultTurnAccel = 0.0f;
-static float s_group0Speed = MetersToUnits(15.0f);
-static float s_group0TurnRate = 90.0f;
-static float s_group0TurnAccel = 90.0f;
-static float s_kind4Speed = MetersToUnits(50.0f);
-static float s_kind4TurnRate = 540.0f;
-static float s_kind4TurnAccel = 90.0f;
+/* The speed of a bullet, how fast it turns towards its target (in degrees per second) and how fast
+ * that grows: for most bullets, for those of a player outside the two-player stages (Side::Player),
+ * and for the AirBolt's. The variable editor of the E3 2005 prototype (G9SJ8P, 0x8007508C) calls
+ * the first three "Speed", "Rotate Speed" and "Rotate Speed Inc". */
+static float s_speed = MetersToUnits(15.0f);
+static float s_rotateSpeed = 40.0f;
+static float s_rotateSpeedInc = 0.0f;
+static float s_playerSpeed = MetersToUnits(15.0f);
+static float s_playerRotateSpeed = 90.0f;
+static float s_playerRotateSpeedInc = 90.0f;
+static float s_airBoltSpeed = MetersToUnits(50.0f);
+static float s_airBoltRotateSpeed = 540.0f;
+static float s_airBoltRotateSpeedInc = 90.0f;
 
 /* Segment probe filter excluding flag bits 0x000C0018 (name inferred). */
 static bool HomingProbeFilter(const UnkProbeFilterRecord *record) {
@@ -134,7 +136,7 @@ static Vector3 SteerDirection(const Vector3 &curDir, const Vector3 &targetDir, f
 namespace Weapon {
 namespace Bullet {
 
-Homing::Homing(const BulletParam &params, int kind, float range)
+Homing::Homing(const BulletParam &params, HomingKind::Id kind, float range)
     : BulletBase(params), m_range(range), m_kind(kind) {
     m_target = params.m_target;
     if (m_target.get() != 0) {
@@ -142,21 +144,21 @@ Homing::Homing(const BulletParam &params, int kind, float range)
     }
     m_flags.Clear();
     float speed;
-    if (m_kind == 4) {
-        speed = s_kind4Speed;
-        m_turnRate = s_kind4TurnRate * (g_pi / 180.0f);
-        m_turnAccel = s_kind4TurnAccel * (g_pi / 180.0f);
-        m_flags.Set(2);
+    if (m_kind == HomingKind::AirBolt) {
+        speed = s_airBoltSpeed;
+        m_rotateSpeed = s_airBoltRotateSpeed * (g_pi / 180.0f);
+        m_rotateSpeedInc = s_airBoltRotateSpeedInc * (g_pi / 180.0f);
+        m_flags.Set(FLAG_TARGET_ONLY);
     } else if (m_side == Side::Player && !g_gameState.currentStage.isTwoPlayer) {
-        speed = s_group0Speed;
-        m_turnRate = s_group0TurnRate * (g_pi / 180.0f);
-        m_turnAccel = s_group0TurnAccel * (g_pi / 180.0f);
-        m_flags.Set(2);
+        speed = s_playerSpeed;
+        m_rotateSpeed = s_playerRotateSpeed * (g_pi / 180.0f);
+        m_rotateSpeedInc = s_playerRotateSpeedInc * (g_pi / 180.0f);
+        m_flags.Set(FLAG_TARGET_ONLY);
     } else {
-        speed = s_defaultSpeed;
-        m_turnRate = s_defaultTurnRate * (g_pi / 180.0f);
-        m_turnAccel = s_defaultTurnAccel * (g_pi / 180.0f);
-        m_flags.Set(1);
+        speed = s_speed;
+        m_rotateSpeed = s_rotateSpeed * (g_pi / 180.0f);
+        m_rotateSpeedInc = s_rotateSpeedInc * (g_pi / 180.0f);
+        m_flags.Set(FLAG_LIMITED_RANGE);
     }
 
     m_motion.position = params.m_position;
@@ -176,10 +178,9 @@ Homing::Homing(const BulletParam &params, int kind, float range)
         m_model = 0;
     }
 
-    m_attack = fn_8005A300(params.m_side, params.m_owner,
-                           AttackCallback(boost::bind(&Homing::OnHitBefore, this, _1)),
-                           AttackCallback(boost::bind(&Homing::OnHitAfter, this, _1)),
-                           s_homingParams[m_kind].attackPower);
+    m_attack = fn_8005A300(
+        params.m_side, params.m_owner, AttackCallback(boost::bind(&Homing::OnHitBefore, this, _1)),
+        AttackCallback(boost::bind(&Homing::OnHitAfter, this, _1)), s_homingParams[m_kind].damage);
     if (m_attack.get() != 0) {
         m_attack->m_kindFlags |= ATTACK_KIND_HOMING_BULLET;
     }
@@ -221,7 +222,7 @@ Weapon::Bullet::BulletPosition Homing::AdvanceMotion(const Weapon::Bullet::Bulle
         if (target.get() != 0) {
             Vector3 targetPos(target->fn_801E73EC(&motion.position));
             next.velocity =
-                SteerDirection(motion.velocity, targetPos - motion.position, m_turnRate * dt);
+                SteerDirection(motion.velocity, targetPos - motion.position, m_rotateSpeed * dt);
             next.velocity.Normalize();
             next.velocity *= motion.velocity.Length();
         } else {
@@ -237,12 +238,12 @@ Weapon::Bullet::BulletPosition Homing::AdvanceMotion(const Weapon::Bullet::Bulle
 }
 
 void Homing::Update(float dt) {
-    m_turnRate += m_turnAccel * dt;
+    m_rotateSpeed += m_rotateSpeedInc * dt;
     Weapon::Bullet::BulletPosition next(AdvanceMotion(m_motion, dt));
     m_distance += Distance(next.position, m_motion.position);
 
     BulletHit hit(false);
-    if (m_flags.Test(2)) {
+    if (m_flags.Test(FLAG_TARGET_ONLY)) {
         hit = fn_800582AC(m_cullingGroup, m_target, &m_motion.position, &next.position, m_attack);
     } else {
         hit = fn_8005AFE4(m_cullingGroup, &m_motion.position, &next.position, m_attack);
@@ -265,10 +266,10 @@ void Homing::Update(float dt) {
     if (m_target.get() != 0 && m_target->IsValid()) {
         m_target->UpdateMarkReference(m_motion.position);
     } else {
-        m_flags.Set(1);
+        m_flags.Set(FLAG_LIMITED_RANGE);
     }
 
-    if (m_flags.Test(1) && m_distance >= m_range) {
+    if (m_flags.Test(FLAG_LIMITED_RANGE) && m_distance >= m_range) {
         OnHit(
             BulletHit(false, m_motion.position, m_motion.velocity.Normalized(), m_motion.velocity));
         delete this;
@@ -344,47 +345,47 @@ static void InitializeRocketLauncher8Bullet() {
 static void FinalizeMissileBullet() {}
 
 static void CreateAntiTankMissileBullet(const BulletParam &params) {
-    new Homing(params, 0, 300.0f);
+    new Homing(params, HomingKind::AntiTankMissile, MetersToUnits(30.0f));
 }
 
 static void CreateRocketLauncher4Bullet(const BulletParam &params) {
-    new Homing(params, 1, 300.0f);
+    new Homing(params, HomingKind::RocketLauncher, MetersToUnits(30.0f));
 }
 
 static void CreateRocketLauncher8Bullet(const BulletParam &params) {
-    new Homing(params, 1, 300.0f);
+    new Homing(params, HomingKind::RocketLauncher, MetersToUnits(30.0f));
 }
 
 static void CreateWormShooterBullet(const BulletParam &params) {
-    new Homing(params, 2, g_wormShooterBulletDescription.range);
+    new Homing(params, HomingKind::WormShooter, g_wormShooterBulletDescription.range);
 }
 
 static void CreateWideWormShooterBullet(const BulletParam &params) {
-    new Homing(params, 2, g_wideWormShooterBulletDescription.range);
+    new Homing(params, HomingKind::WormShooter, g_wideWormShooterBulletDescription.range);
 }
 
 static void CreateBigWormShooterBullet(const BulletParam &params) {
-    new Homing(params, 3, g_bigWormShooterBulletDescription.range);
+    new Homing(params, HomingKind::BigWormShooter, g_bigWormShooterBulletDescription.range);
 }
 
 static void CreateAirBoltBullet(const BulletParam &params) {
-    new Homing(params, 4, g_airBoltBulletDescription.range);
+    new Homing(params, HomingKind::AirBolt, g_airBoltBulletDescription.range);
 }
 
 static void CreateEggShadowAndroidBullet(const BulletParam &params) {
-    new Homing(params, 5, g_eggShadowAndroidBulletDescription.range);
+    new Homing(params, HomingKind::EggShadowAndroid, g_eggShadowAndroidBulletDescription.range);
 }
 
 static void CreateGunBigfootBullet(const BulletParam &params) {
-    new Homing(params, 6, g_gunBigfootBulletDescription.range);
+    new Homing(params, HomingKind::GunBigfoot, g_gunBigfootBulletDescription.range);
 }
 
 static void CreateArkCannonBullet(const BulletParam &params) {
-    new Homing(params, 1, g_arkCannonBulletDescription.range);
+    new Homing(params, HomingKind::RocketLauncher, g_arkCannonBulletDescription.range);
 }
 
 static void CreateEggLastMechBullet(const BulletParam &params) {
-    new Homing(params, 7, g_eggLastMechBulletDescription.range);
+    new Homing(params, HomingKind::EggLastMech, g_eggLastMechBulletDescription.range);
 }
 
 } // namespace Bullet

@@ -25,10 +25,10 @@ static const float s_radius = MetersToUnits(2.0f);
 namespace Weapon {
 namespace Bullet {
 
-Ring::Ring(const BulletParam &params, float attackPower, float range, int effectId)
+Ring::Ring(const BulletParam &params, float damage, float range, int effectId)
     : BulletBase(params), m_range(range) {
     m_motion = fn_8005A228(params, s_speed);
-    SetupCollision(params.m_side, params.m_owner, attackPower);
+    SetupCollision(params.m_side, params.m_owner, damage);
     StartEffect(effectId);
     m_hit = false;
 }
@@ -87,7 +87,7 @@ void Ring::UpdateEffect() {
     }
 }
 
-void Ring::SetupCollision(Side::Id side, boost::weak_ptr<CharInfo> owner, float attackPower) {
+void Ring::SetupCollision(Side::Id side, boost::weak_ptr<CharInfo> owner, float damage) {
     CharaColliManager *manager = CharaColliManagerSingleton::Instance();
     UnkRotation2 angles = ForwardToAngles(m_motion.velocity);
 
@@ -98,7 +98,7 @@ void Ring::SetupCollision(Side::Id side, boost::weak_ptr<CharInfo> owner, float 
 
     boost::shared_ptr<CharaColliAttack> attack(m_attack.lock());
     if (attack.get() != 0) {
-        attack->SetAttack(ATTACK_LEVEL_5, attackPower, ATTACK_KIND_BULLET,
+        attack->SetAttack(ATTACK_LEVEL_5, damage, ATTACK_KIND_BULLET,
                           AttackCallback(boost::bind(&Ring::OnHitBefore, this, _1)),
                           AttackCallback(boost::bind(&Ring::OnHitAfter, this, _1)));
         attack->m_owner = owner;
@@ -137,7 +137,7 @@ static void InitializeRingShotBullet() {}
 static void FinalizeRingShotBullet() {}
 
 static void CreateRingShotBullet(const BulletParam &params) {
-    new Ring(params, 4.0f, 400.0f, 0x123);
+    new Ring(params, 4.0f, MetersToUnits(40.0f), 0x123);
 }
 
 } // namespace Bullet

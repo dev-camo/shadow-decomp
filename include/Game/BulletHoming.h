@@ -34,15 +34,45 @@ class LockonTarget;
 
 namespace Bullet {
 
+/* The kinds of Weapon::Bullet::Homing: the index into the parameters of the class. An enumeration
+ * in the original too: the value is a word in the GameCube releases (USA (GUPE8P) 0x80057D50) and a
+ * single byte in the PS2 release (SLUS-21261, 0x3D5544), as the enumerations of the two compilers
+ * are. The names are inferred. */
+namespace HomingKind {
+enum Id {
+    AntiTankMissile = 0,
+    /* The two RocketLaunchers and the ArkCannon. */
+    RocketLauncher,
+    /* The WormShooter and the WideWormShooter. */
+    WormShooter,
+    BigWormShooter,
+    AirBolt,
+    EggShadowAndroid,
+    GunBigfoot,
+    EggLastMech,
+
+    Count
+};
+} // namespace HomingKind
+
 /* Weapon::Bullet::Homing (class name from RTTI, with Weapon::Bullet::BulletBase as its only direct
  * base): homing missile/projectile used by lock-on weapons. Steers its velocity toward m_target
  * each update while m_target is valid, sweeps collision along the step (against the target's
- * CharInfo via fn_800582AC when flag 2 is set, or fn_8005AFE4 otherwise), and detonates on hit or
- * when flag 1 is set and m_distance reaches m_range. Member names and non-virtual method names are
- * inferred from the bodies. */
+ * CharInfo via fn_800582AC with FLAG_TARGET_ONLY, or fn_8005AFE4 otherwise), and detonates on hit
+ * or with FLAG_LIMITED_RANGE once m_distance reaches m_range. Member names and non-virtual method
+ * names are inferred from the bodies. */
 class Homing : public BulletBase {
   public:
-    Homing(const BulletParam &params, int kind, float range);
+    /* The bits of m_flags (names inferred). */
+    enum Flag {
+        /* The bullet ends at m_range. Also set when there is no target to follow any more. */
+        FLAG_LIMITED_RANGE = 1,
+        /* While the bullet has a target, it hits only that, not what is in between
+         * (fn_800582AC). */
+        FLAG_TARGET_ONLY = 2
+    };
+
+    Homing(const BulletParam &params, HomingKind::Id kind, float range);
     virtual ~Homing();
     virtual void Update(float dt);
 
@@ -68,9 +98,11 @@ class Homing : public BulletBase {
 
     /* 0x3C */ boost::shared_ptr<LockonTarget> m_target;
     /* 0x44 */ float m_range;
-    /* 0x48 */ float m_turnRate;
-    /* 0x4C */ float m_turnAccel;
-    /* 0x50 */ int m_kind;
+    /* How fast the bullet turns towards its target, in radians per second, and how fast that
+     * grows. */
+    /* 0x48 */ float m_rotateSpeed;
+    /* 0x4C */ float m_rotateSpeedInc;
+    /* 0x50 */ HomingKind::Id m_kind;
     /* 0x54 */ UnkBulletModel_8005930C *m_model;
     /* 0x58 */ boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliAttack> m_attack;
     /* 0x60 */ boost::weak_ptr<Effect::System::EffectElement> m_effect;

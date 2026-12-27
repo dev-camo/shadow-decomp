@@ -34,8 +34,24 @@ static Weapon::Bullet::BulletPosition AdvanceMotion(const Weapon::Bullet::Bullet
 
 namespace {
 
-/* One entry per laser type (names inferred from their uses). */
-struct LaserTypeInfo {
+/* The kinds of the lasers: the index into s_laserParams. An enumeration in the original too: the
+ * value is a word in the GameCube releases (USA (GUPE8P) 0x8022104C) and a single byte in the PS2
+ * release (SLUS-21261, 0x4E8698), as the enumerations of the two compilers are. The names are
+ * inferred. */
+namespace LaserKind {
+enum Id {
+    LaserRifle = 0,
+    Splitter,
+    Reflector,
+    OmochaoGun01,
+    OmochaoGun02,
+
+    Count
+};
+} // namespace LaserKind
+
+/* The parameters of a kind (names inferred from their uses). */
+struct LaserParams {
     /* What a hit takes from the health. */
     /* 0x00 */ float damage;
     /* The speed of the motion, also stored in m_speed of the attack callback's parameter. */
@@ -51,11 +67,11 @@ struct LaserTypeInfo {
     /* The kind passed to PlayBulletHitEffect at a hit. */
     /* 0x18 */ int hitKind;
 };
-CHECK_SIZEOF(LaserTypeInfo, 0x1C);
+CHECK_SIZEOF(LaserParams, 0x1C);
 
 class Laser : public Weapon::Bullet::BulletBase {
   public:
-    Laser(const Weapon::Bullet::BulletParam &params, int type);
+    Laser(const Weapon::Bullet::BulletParam &params, LaserKind::Id kind);
     virtual ~Laser();
     /* Moves the motion by velocity * dt, adds the step's length to m_distance and tests the attack
      * along the step with fn_8005A9D0, which stops at the first hit. At any hit it requests the hit
@@ -67,11 +83,10 @@ class Laser : public Weapon::Bullet::BulletBase {
      * is destroyed once m_distance reaches m_range. */
     virtual void Update(float dt);
 
-    /* Requests the type's hit effect, when it has one, at the hit's position along its normal,
-     * and passes the type's hitKind and the hit to PlayBulletHitEffect, which may request
-     * another. */
+    /* Requests the kind's hit effect, when it has one, at the hit's position along its normal, and
+     * passes the kind's hitKind and the hit to PlayBulletHitEffect, which may request another. */
     void PlayHitEffect(const Weapon::Bullet::BulletHit &hit);
-    /* Creates the attack object with the two callbacks and the type's damage. The callbacks hold
+    /* Creates the attack object with the two callbacks and the kind's damage. The callbacks hold
      * this raw Laser pointer: the shot must stay alive while the attack object can run them. */
     void StartAttack();
     /* Stops the current effect and plays effect id at the motion's position along its velocity. */
@@ -82,18 +97,17 @@ class Laser : public Weapon::Bullet::BulletBase {
      * motion's position and rotation. */
     void UpdateEffect();
     /* The two callbacks that fn_8005A300 gives the attack object. OnHitBefore stores the normalised
-     * velocity in the parameter's m_direction and the type's speed in m_speed. OnHitAfter passes
+     * velocity in the parameter's m_direction and the kind's speed in m_speed. OnHitAfter passes
      * m_defender to AddHit of the attack object when there is one, copies m_result to
      * m_attackResult of the payload and, when it is ATTACK_RESULT_DAMAGED, ATTACK_RESULT_DESTROYED
      * or ATTACK_RESULT_BLOCKED, sets its m_isHit. */
     void OnHitBefore(AttackCallbackParam &param);
     void OnHitAfter(AttackCallbackParam &param);
 
-    /* The type's range, copied by the constructor. */
+    /* The kind's range, copied by the constructor. */
     /* 0x3C */ float m_range;
-    /* The index into s_types, 0 to 4: only the creation functions construct a Laser, and nothing
-     * checks the index. */
-    /* 0x40 */ int m_type;
+    /* Only the create functions construct a Laser, and nothing checks the index. */
+    /* 0x40 */ LaserKind::Id m_kind;
     /* The number of reflecting hits so far. */
     /* 0x44 */ int m_reflections;
     /* 0x48 */ boost::shared_ptr<CharaColliAttack> m_attack;
@@ -103,27 +117,27 @@ class Laser : public Weapon::Bullet::BulletBase {
 };
 CHECK_SIZEOF(Laser, 0x64);
 
-/* The speeds of types 0 to 3 (names inferred). */
-const float s_speed0 = MetersToUnits(100.0f);
-const float s_speed1 = MetersToUnits(50.0f);
-const float s_speed2 = MetersToUnits(100.0f);
-const float s_speed3 = MetersToUnits(30.0f);
+/* The speeds (names inferred). */
+const float s_laserRifleSpeed = MetersToUnits(100.0f);
+const float s_splitterSpeed = MetersToUnits(50.0f);
+const float s_reflectorSpeed = MetersToUnits(100.0f);
+const float s_omochaoGunSpeed = MetersToUnits(30.0f);
 
-const LaserTypeInfo s_types[5] = {
-    {3.0f, s_speed0, MetersToUnits(30.0f), 0, 0x19F, 0x1A3, 3},
-    {4.0f, s_speed1, MetersToUnits(40.0f), 0, 0x1AB, 0x1AC, 4},
-    {5.0f, s_speed2, MetersToUnits(80.0f), 2, 0x1A1, 0x1A4, 5},
-    {6.0f, s_speed3, MetersToUnits(80.0f), 10, 0x1F4, 0x201, 0},
-    {10.0f, s_speed3, MetersToUnits(80.0f), 10, 0x1F4, 0x301, 0},
+const LaserParams s_laserParams[LaserKind::Count] = {
+    {3.0f, s_laserRifleSpeed, MetersToUnits(30.0f), 0, 0x19F, 0x1A3, 3},
+    {4.0f, s_splitterSpeed, MetersToUnits(40.0f), 0, 0x1AB, 0x1AC, 4},
+    {5.0f, s_reflectorSpeed, MetersToUnits(80.0f), 2, 0x1A1, 0x1A4, 5},
+    {6.0f, s_omochaoGunSpeed, MetersToUnits(80.0f), 10, 0x1F4, 0x201, 0},
+    {10.0f, s_omochaoGunSpeed, MetersToUnits(80.0f), 10, 0x1F4, 0x301, 0},
 };
 
 } // namespace
 
 namespace {
 
-Laser::Laser(const Weapon::Bullet::BulletParam &params, int type)
-    : BulletBase(params), m_type(type) {
-    const LaserTypeInfo &info = s_types[m_type];
+Laser::Laser(const Weapon::Bullet::BulletParam &params, LaserKind::Id kind)
+    : BulletBase(params), m_kind(kind) {
+    const LaserParams &info = s_laserParams[m_kind];
 
     m_range = info.range;
     m_motion = fn_8005A228(params, info.speed);
@@ -139,8 +153,8 @@ Laser::Laser(const Weapon::Bullet::BulletParam &params, int type)
 
     if (hit.m_isHit) {
         PlayHitEffect(hit);
-        /* Nothing holds the shot yet: the creation functions discard the pointer that new returns,
-         * so the constructor may destroy it. */
+        /* Nothing holds the shot yet: the create functions discard the pointer that new returns, so
+         * the constructor may destroy it. */
         delete this;
         return;
     }
@@ -166,7 +180,7 @@ void Laser::Update(float dt) {
 
             if (hit.m_isSurface) {
                 m_reflections++;
-                if (m_reflections >= s_types[m_type].maxReflections) {
+                if (m_reflections >= s_laserParams[m_kind].maxReflections) {
                     delete this;
                     return;
                 }
@@ -186,7 +200,7 @@ void Laser::Update(float dt) {
             UpdateEffect();
 
             next.rotation = AnglesToRotation(ForwardToAngles(-next.velocity));
-            StartEffect(s_types[m_type].effectId);
+            StartEffect(s_laserParams[m_kind].effectId);
 
             if (hit.m_isSurface) {
                 StartAttack();
@@ -218,14 +232,15 @@ static Weapon::Bullet::BulletPosition AdvanceMotion(const Weapon::Bullet::Bullet
 namespace {
 
 void Laser::PlayHitEffect(const Weapon::Bullet::BulletHit &hit) {
-    if (s_types[m_type].hitEffectId >= 0) {
-        Weapon::PlayEffect(hit.m_position, hit.m_normal, s_types[m_type].hitEffectId, m_owner);
+    if (s_laserParams[m_kind].hitEffectId >= 0) {
+        Weapon::PlayEffect(hit.m_position, hit.m_normal, s_laserParams[m_kind].hitEffectId,
+                           m_owner);
     }
-    PlayBulletHitEffect(s_types[m_type].hitKind, hit);
+    PlayBulletHitEffect(s_laserParams[m_kind].hitKind, hit);
 }
 
 void Laser::StartAttack() {
-    const LaserTypeInfo &info = s_types[m_type];
+    const LaserParams &info = s_laserParams[m_kind];
 
     m_attack =
         fn_8005A300(m_side, m_owner, AttackCallback(boost::bind(&Laser::OnHitBefore, this, _1)),
@@ -260,7 +275,7 @@ void Laser::UpdateEffect() {
 
 void Laser::OnHitBefore(AttackCallbackParam &param) {
     param.m_direction = m_motion.velocity.Normalized();
-    param.m_speed = s_types[m_type].speed;
+    param.m_speed = s_laserParams[m_kind].speed;
 }
 
 void Laser::OnHitAfter(AttackCallbackParam &param) {
@@ -286,23 +301,23 @@ void Laser::OnHitAfter(AttackCallbackParam &param) {
 }
 
 void CreateLaserRifleBullet(const Weapon::Bullet::BulletParam &params) {
-    new Laser(params, 0);
+    new Laser(params, LaserKind::LaserRifle);
 }
 
 void CreateSplitterBullet(const Weapon::Bullet::BulletParam &params) {
-    new Laser(params, 1);
+    new Laser(params, LaserKind::Splitter);
 }
 
 void CreateReflectorBullet(const Weapon::Bullet::BulletParam &params) {
-    new Laser(params, 2);
+    new Laser(params, LaserKind::Reflector);
 }
 
 void CreateOmochaoGun01Bullet(const Weapon::Bullet::BulletParam &params) {
-    new Laser(params, 3);
+    new Laser(params, LaserKind::OmochaoGun01);
 }
 
 void CreateOmochaoGun02Bullet(const Weapon::Bullet::BulletParam &params) {
-    new Laser(params, 4);
+    new Laser(params, LaserKind::OmochaoGun02);
 }
 
 } // namespace

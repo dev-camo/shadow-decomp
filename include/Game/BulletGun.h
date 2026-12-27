@@ -26,16 +26,47 @@ class CharaColliAttack;
 namespace Weapon {
 namespace Bullet {
 
+/* What a bullet of a gun does where it hits (see BulletGun::OnHit), named after the weapons. An
+ * enumeration in the original too: the value is a word in the GameCube releases (USA (GUPE8P)
+ * 0x80056600) and a single byte in the PS2 release (SLUS-21261, 0x312700), as the enumerations of
+ * the two compilers are. The names are inferred. */
+namespace HitKind {
+enum Id {
+    /* The HandGun, the SubMachineGun, the AutoRifle, the AntiAircraftRifle, the Vulcan and the
+     * EggGun. */
+    Gun = 0,
+    /* The LightShot, the FlashShot and the HeavyShot. */
+    LightShot,
+    GunBattery,
+    BKBattery,
+    /* Nothing passes it. Its effect is called BK_HitB in the game's data (COMMONEFFECT.EFD), and
+     * the HeavyShot's effect in flight BK_bulletB. */
+    HeavyShot,
+    Katana01,
+    Katana02,
+    ShadowRifle
+};
+} // namespace HitKind
+
 /* Weapon::Bullet::BulletGun (class name from RTTI, with Weapon::Bullet::BulletBase as its only
- * direct base): straight-flying projectile used by gun weapons. Each update in state 0 advances
+ * direct base): straight-flying projectile used by gun weapons. Each update in STATE_FLY advances
  * its motion, tests m_attack along the segment it moved this update (fn_8005AFE4), and spawns a
- * per-kind hit effect (or a CannonBomb for kind 3) on impact (advancing m_state to clean up and
- * delete on the next two updates), or deletes itself immediately once m_distance >= m_range. Member
- * names and non-virtual method names are inferred from the bodies. */
+ * per-kind hit effect (or a CannonBomb for the BKBattery) on impact (advancing m_state to clean up
+ * and delete on the next two updates), or deletes itself immediately once m_distance >= m_range.
+ * Member names and non-virtual method names are inferred from the bodies. */
 class BulletGun : public BulletBase {
   public:
-    BulletGun(const BulletParam &params, float attackPower, float range, float speed, int effectId,
-              int hitKind);
+    /* The values of m_state (names inferred). */
+    enum State {
+        STATE_FLY = 0,
+        /* The bullet has hit something; the next Update releases the attack and the effect. */
+        STATE_HIT,
+        /* The next Update deletes the bullet. */
+        STATE_END
+    };
+
+    BulletGun(const BulletParam &params, float damage, float range, float speed, int effectId,
+              HitKind::Id hitKind);
     virtual ~BulletGun();
     virtual void Update(float dt);
 
@@ -47,7 +78,8 @@ class BulletGun : public BulletBase {
     void UpdateFly(float dt);
     /* Releases m_attack and stops m_effect (name inferred). */
     void Cleanup();
-    /* Plays the per-m_hitKind impact effect or spawns a CannonBomb (case 3) (name inferred). */
+    /* Plays the effects of m_hitKind or, for the BKBattery, creates a CannonBomb (name
+     * inferred). */
     void OnHit(const BulletHit &hit);
     /* The callbacks of m_attack (names inferred). OnHitBefore writes the normalised velocity to
      * param.m_direction and m_speed to param.m_speed; OnHitAfter records the hit target, copies
@@ -66,11 +98,13 @@ class BulletGun : public BulletBase {
      * has gone range, and returns the first hit (name inferred). */
     static BulletHit EstimateHit(const BulletParam &params, float range, float speed, float time);
 
-    /* 0x3C */ int m_state;
+    /* 0x3C */ int m_state; /* a State */
     /* 0x40 */ float m_range;
     /* 0x44 */ float m_speed;
+    /* 2 before each test of the flight, 1 when the attack has stopped the bullet; nothing reads it.
+     * An enumeration in the original, as HitKind is (SLUS-21261, 0x3120F4). */
     /* 0x48 */ int m_hitResult;
-    /* 0x4C */ int m_hitKind;
+    /* 0x4C */ HitKind::Id m_hitKind;
     /* 0x50 */ boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliAttack> m_attack;
     /* 0x58 */ boost::weak_ptr<Effect::System::EffectElement> m_effect;
 };
