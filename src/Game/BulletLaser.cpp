@@ -115,7 +115,7 @@ class Laser : public Weapon::Bullet::BulletBase {
     /* 0x48 */ boost::shared_ptr<CharaColliAttack> m_attack;
     /* 0x50 */ boost::weak_ptr<EffectElement> m_effect;
     /* A copy of the parameters' m_reflectCallback. */
-    /* 0x58 */ LaserReflectCallbackHolder m_callback;
+    /* 0x58 */ LaserReflectCallbackHolder m_reflectCallback;
 };
 CHECK_SIZEOF(Laser, 0x64);
 
@@ -148,7 +148,7 @@ Laser::Laser(const Weapon::Bullet::BulletParam &params, LaserKind::Id kind)
 
     m_range = info.range;
     m_motion = Weapon::Bullet::InitMotion(params, info.speed);
-    m_callback = params.m_reflectCallback;
+    m_reflectCallback = params.m_reflectCallback;
     m_reflections = 0;
 
     StartEffect(info.effectId);
@@ -194,9 +194,9 @@ void Laser::Update(float dt) {
                 }
             }
 
-            if (m_callback) {
+            if (m_reflectCallback) {
                 Weapon::Bullet::LaserReflectEventArgs args(hit, m_motion, next);
-                next = m_callback(args);
+                next = m_reflectCallback(args);
             } else {
                 /* The reflection is exact only for a unit normal; nothing normalises the hit's
                  * normal here. */

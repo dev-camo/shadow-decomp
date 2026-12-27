@@ -7,51 +7,47 @@
 namespace Weapon {
 
 /* Weapon::WeaponGunBase (class name from RTTI, with Weapon::WeaponBase as its only base): the base
- * class of the weapons that shoot. The layout comes from its constructor and destructor, which are
- * defined elsewhere with its other functions. Member and method names marked inferred are not
- * original; the virtual functions that have a base implementation keep placeholder names after
- * it. The slots below receive their vectors by address; their const reference spellings are
- * inferred. */
+ * class of the guns, of the laser weapons (WeaponLaserBase) and of the chaos spear. The names are
+ * inferred, and so are the const references that the functions take. */
 class WeaponGunBase : public WeaponBase {
   public:
-    /* Clears field_0x38. */
     WeaponGunBase(const boost::weak_ptr<CharInfo> &owner, Kind::Id kind);
     virtual ~WeaponGunBase();
-    /* Clears field_0x38. */
+    /* Starts a new count of the fired shots. */
     virtual void Update(float dt);
-    /* Pure in this class. Weapon::HeavyShot's implementations fire a bullet from its model's frame
-     * 0, the first along the frame's direction, the second towards target, and return 0.125;
-     * Weapon::ChaosSpear::ChaosSpear's do nothing and return -1 (names inferred; HeavyShot passes
-     * arg on as arg4 of the bullet parameters, whose meaning is unknown). */
-    virtual float Shoot(const Vector3 &arg) = 0;
-    virtual float ShootAt(const Vector3 &arg, const Vector3 &target) = 0;
-    /* The base implementation returns 0 (inline; first kept copy is in
-     * Game/WeaponAntiAircraftRifle.cpp at USA (GUPE8P) 0x8005C0CC);
-     * Weapon::ChaosSpear::ChaosSpear's fires its charged spear and passes arg on as arg4 of the
-     * bullet parameters. */
-    virtual float fn_8005C0CC(const Vector3 &arg) {
+    /* Shoot a bullet straight ahead or towards target. shooterVelocity makes it faster
+     * (BulletParam::m_shooterVelocity). They return the seconds until the next shot, or -1 when the
+     * trigger has to be released and pressed again for it.
+     * They have one name because the North American Xbox release has them the other way round in
+     * the tables of all 17 weapons with these functions (Weapon::HandGun: 0x266B90, then 0x266B00):
+     * Microsoft's compiler reverses the order of overloaded virtual functions. */
+    virtual float Shoot(const Vector3 &shooterVelocity) = 0;
+    virtual float Shoot(const Vector3 &shooterVelocity, const Vector3 &target) = 0;
+    /* Shoots what has been charged, once the trigger is released, and returns the seconds until the
+     * next shot. Only the chaos spear charges; the base returns 0. The first kept copies of the
+     * base's three functions are in Game/WeaponAntiAircraftRifle.cpp (USA (GUPE8P) 0x8005C0CC,
+     * 0x8005C0D4 and 0x8005C0D8). */
+    virtual float ShootCharged(const Vector3 &shooterVelocity) {
         return 0.0f;
     }
-    /* The base implementations do nothing (inline; first kept copies are in
-     * Game/WeaponAntiAircraftRifle.cpp at USA (GUPE8P) 0x8005C0D4 and 0x8005C0D8);
-     * Weapon::ChaosSpear::ChaosSpear's start and stop its charge. */
-    virtual void fn_8005C0D4() {}
-    virtual void fn_8005C0D8() {}
+    /* Start and stop the charge; the base does nothing. */
+    virtual void StartCharge() {}
+    virtual void StopCharge() {}
 
-    /* Adds count to field_0x38 (Weapon::HeavyShot passes 1 for each shot). */
-    void fn_8005EB94(int count);
+    /* Counts count more fired shots. */
+    void AddFiredCount(int count);
 
-    /* Returns field_0x38.
-     * Matching workaround: as WeaponCannonBase::GetField0x38, this inline member stands for an
-     * unknown original accessor. The Gun control object's Update (USA (GUPE8P) 0x8023C6E8) calls
-     * the smart pointer's operator-> out of line (0x8023C7F8) and reads the word in place, while
-     * its second read (0x8023C7B4) expands operator-> in place. Revisit when the original accessor
-     * is identified. */
-    int GetField0x38() const {
-        return field_0x38;
+    /* The number of shots fired since the last Update.
+     * Matching workaround: no copy of this accessor is known. ControlGun::Update tests the number
+     * through its shared_ptr, whose operator-> stays a call there (USA (GUPE8P) 0x8023C6EC), as it
+     * does in the PS2 release (SLUS-21261, 0x5031B0); a plain read of the member expands it in
+     * place. WeaponLockonBase::GetFiredCount, the same function of the lock-on weapons, has a copy
+     * (0x8005F9A0). Revisit when a copy of this one is found. */
+    int GetFiredCount() const {
+        return m_firedCount;
     }
 
-    /* 0x38 */ int field_0x38;
+    /* 0x38 */ int m_firedCount;
 };
 CHECK_SIZEOF(Weapon::WeaponGunBase, 0x3C);
 

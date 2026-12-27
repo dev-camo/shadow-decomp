@@ -28,9 +28,6 @@ namespace {
 
 using Player::Shadow::ShadowWeapon;
 
-typedef boost::function1<Weapon::Bullet::BulletPosition, Weapon::Bullet::LaserReflectEventArgs &>
-    MotionCallback;
-
 /* ControlGun (class name from RTTI, @unnamed@PlayerShadowWeaponGun_cpp@::ControlGun): the
  * control object of a held gun (types Gun and Laser). Member and method names are
  * inferred. */
@@ -51,9 +48,9 @@ class ControlGun : public Player::Shadow::ControlWeaponBase {
     /* 0x14 */ int m_shots;      /* shots fired since the trigger was pressed */
 };
 
-/* For a laser, sets the motion callback that a hit calls: the laser rifle's and the splitter's
- * shots bounce off the surface, those of the reflector and the Omochao guns also turn to the
- * nearest target. */
+/* For a laser, sets the function that gives a bullet its new motion after a hit: those of the laser
+ * rifle and the splitter bounce off the surface, those of the reflector and the Omochao guns also
+ * turn to the nearest target. */
 ControlGun::ControlGun(Player::Shadow::ShadowWeapon *owner,
                        const boost::shared_ptr<Weapon::WeaponBase> &weapon)
     : ControlWeaponBase(owner) {
@@ -67,13 +64,14 @@ ControlGun::ControlGun(Player::Shadow::ShadowWeapon *owner,
         switch (laser->GetKind()) {
         case Weapon::Kind::LaserRifle:
         case Weapon::Kind::Splitter:
-            laser->SetMotionCallback(MotionCallback(boost::bind(&ControlGun::Reflect, this, _1)));
+            laser->SetReflectCallback(
+                LaserReflectCallback(boost::bind(&ControlGun::Reflect, this, _1)));
             break;
         case Weapon::Kind::Reflector:
         case Weapon::Kind::OmochaoGun01:
         case Weapon::Kind::OmochaoGun02:
-            laser->SetMotionCallback(
-                MotionCallback(boost::bind(&ControlGun::ReflectToTarget, this, _1)));
+            laser->SetReflectCallback(
+                LaserReflectCallback(boost::bind(&ControlGun::ReflectToTarget, this, _1)));
             break;
         }
     }
@@ -94,11 +92,11 @@ ControlGun::~ControlGun() {
 }
 
 /* Counts down the cooldown. FLAG_TRIGGER starts a burst once the cooldown is over and calls the
- * weapon's fn_8005C0D4; while the burst runs and the player's motion allows it, the gun fires (at
+ * weapon's StartCharge; while the burst runs and the player's motion allows it, the gun fires (at
  * the player's target when the targeting reports one, announcing the attack to it) unless the
- * status bit Damage or Dead is set, and fn_8005C0CC runs once the trigger is released. FLAG_CANCEL,
- * or a released trigger after a shot, ends the burst and calls fn_8005C0D8. Each shot sets
- * FLAG_FIRED and costs ammunition. */
+ * status bit Damage or Dead is set, and ShootCharged runs once the trigger is released.
+ * FLAG_CANCEL, or a released trigger after a shot, ends the burst and calls StopCharge. Each shot
+ * sets FLAG_FIRED and costs ammunition. */
 void ControlGun::Update(float dt) {
     if (m_cooldown > 0.0f) {
         m_cooldown -= dt;
@@ -114,7 +112,7 @@ void ControlGun::Update(float dt) {
             m_owner->m_flags.Set(ShadowWeapon::FLAG_ATTACKING);
             m_owner->EnableWeaponIK();
         }
-        m_weapon->fn_8005C0D4();
+        m_weapon->StartCharge();
     }
 
     if (m_owner->m_flags.Test(ShadowWeapon::FLAG_ATTACKING) &&
@@ -124,8 +122,8 @@ void ControlGun::Update(float dt) {
             AnnounceAttack();
             Player::PlayerTargetBase *targeting = m_owner->m_owner->m_target;
             if (targeting && targeting->HasWeaponTarget()) {
-                m_cooldown = m_weapon->ShootAt(m_owner->m_owner->m_velocity,
-                                               m_owner->m_owner->m_target->GetAimPosition());
+                m_cooldown = m_weapon->Shoot(m_owner->m_owner->m_velocity,
+                                             m_owner->m_owner->m_target->GetAimPosition());
             } else {
                 m_cooldown = m_weapon->Shoot(m_owner->m_owner->m_velocity);
             }
@@ -133,11 +131,11 @@ void ControlGun::Update(float dt) {
         if (!m_owner->m_flags.Test(ShadowWeapon::FLAG_TRIGGER) &&
             !m_owner->m_owner->m_status.Test(Player::PlayerStatus::Damage) &&
             !m_owner->m_owner->m_status.Test(Player::PlayerStatus::Dead)) {
-            m_cooldown = m_weapon->fn_8005C0CC(m_owner->m_owner->m_velocity);
+            m_cooldown = m_weapon->ShootCharged(m_owner->m_owner->m_velocity);
         }
     }
 
-    if (m_weapon->GetField0x38()) {
+    if (m_weapon->GetFiredCount()) {
         m_shots++;
         m_owner->m_flags.Set(ShadowWeapon::FLAG_FIRED);
     }
@@ -151,10 +149,10 @@ void ControlGun::Update(float dt) {
             m_owner->m_flags.Reset(ShadowWeapon::FLAG_ATTACKING);
             m_owner->DisableWeaponIK();
         }
-        m_weapon->fn_8005C0D8();
+        m_weapon->StopCharge();
     }
 
-    m_owner->AddAmmo(-m_weapon->field_0x38);
+    m_owner->AddAmmo(-m_weapon->GetFiredCount());
     if (!m_owner->HasAmmo()) {
         m_owner->UnkSlot11();
     }

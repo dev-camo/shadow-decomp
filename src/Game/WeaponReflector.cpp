@@ -25,8 +25,8 @@ class Reflector : public Weapon::WeaponLaserBase {
     virtual ~Reflector();
     virtual void SetTransform(const Vector3 *position, const UnkRotation3 *rotation);
     virtual void Update(float dt);
-    virtual float Shoot(const Vector3 &arg);
-    virtual float ShootAt(const Vector3 &arg, const Vector3 &target);
+    virtual float Shoot(const Vector3 &shooterVelocity);
+    virtual float Shoot(const Vector3 &shooterVelocity, const Vector3 &target);
 
     float Fire(const Weapon::Bullet::BulletParam &params);
     void PlayShotEffects();
@@ -86,25 +86,25 @@ void Reflector::Update(float dt) {
     m_model->Update(dt);
 }
 
-/* Shoot, ShootAt, Fire and PlayShotEffects use the model without a test. */
-float Reflector::Shoot(const Vector3 &arg) {
+/* The two Shoot functions, Fire and PlayShotEffects use the model without a test. */
+float Reflector::Shoot(const Vector3 &shooterVelocity) {
     Weapon::Bullet::BulletParam params =
-        Weapon::MakeBulletParam(this, m_model->GetFrameMatrix(0), arg);
-    params.m_reflectCallback = field_0x3C;
+        Weapon::MakeBulletParam(this, m_model->GetFrameMatrix(0), shooterVelocity);
+    params.m_reflectCallback = m_reflectCallback;
     return Fire(params);
 }
 
-float Reflector::ShootAt(const Vector3 &arg, const Vector3 &target) {
+float Reflector::Shoot(const Vector3 &shooterVelocity, const Vector3 &target) {
     Weapon::Bullet::BulletParam params =
-        Weapon::MakeBulletParam(this, m_model->GetFrameMatrix(0), arg, target);
-    params.m_reflectCallback = field_0x3C;
+        Weapon::MakeBulletParam(this, m_model->GetFrameMatrix(0), shooterVelocity, target);
+    params.m_reflectCallback = m_reflectCallback;
     return Fire(params);
 }
 
 float Reflector::Fire(const Weapon::Bullet::BulletParam &params) {
     Weapon::Bullet::Create(Weapon::Kind::Reflector, params);
     PlayShotEffects();
-    fn_8005EB94(1);
+    AddFiredCount(1);
     return -1.0f;
 }
 

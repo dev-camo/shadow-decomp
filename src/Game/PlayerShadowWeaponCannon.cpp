@@ -31,7 +31,7 @@ class ControlCannon : public Player::Shadow::ControlWeaponBase {
     void UpdateAimEffect();
 
     /* 0x08 */ boost::shared_ptr<Weapon::WeaponCannonBase> m_weapon;
-    /* 0x10 */ float m_cooldown; /* seconds before the next shot, from fn_8005E07C */
+    /* 0x10 */ float m_cooldown; /* seconds before the next shot, from Shoot */
     /* 0x14 */ int m_shots;      /* shots fired since the trigger was pressed */
     /* 0x18 */ boost::weak_ptr<Effect::System::EffectElement> m_aimEffect;
 };
@@ -87,10 +87,10 @@ void ControlCannon::Update(float dt) {
         m_owner->m_owner->m_motion->IsAimed() && m_cooldown == 0.0f &&
         !m_owner->m_owner->m_status.Test(Player::PlayerStatus::Damage) &&
         !m_owner->m_owner->m_status.Test(Player::PlayerStatus::Dead)) {
-        m_cooldown = m_weapon->fn_8005E07C();
+        m_cooldown = m_weapon->Shoot();
     }
 
-    if (m_weapon->GetField0x38()) {
+    if (m_weapon->GetFiredCount()) {
         m_shots++;
         m_owner->m_flags.Set(ShadowWeapon::FLAG_FIRED);
     }
@@ -104,7 +104,7 @@ void ControlCannon::Update(float dt) {
         m_owner->m_flags.Reset(ShadowWeapon::FLAG_TRIGGER);
     }
 
-    m_owner->AddAmmo(-m_weapon->field_0x38);
+    m_owner->AddAmmo(-m_weapon->GetFiredCount());
     if (!m_owner->HasAmmo()) {
         m_owner->UnkSlot11();
     } else {
@@ -157,7 +157,7 @@ void ControlCannon::UpdateAimEffect() {
     }
 
     if (m_owner->m_owner->m_motion->IsAimed()) {
-        Weapon::Bullet::BulletHit hit = m_weapon->fn_8005E014();
+        Weapon::Bullet::BulletHit hit = m_weapon->EstimateHit();
         if (hit.m_isHit) {
             UnkRotation2 angles = ForwardToAngles(hit.m_movement.Normalized());
             Vector3 rotation(angles.x, angles.y, 0.0f);

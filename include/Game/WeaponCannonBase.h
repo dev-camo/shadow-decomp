@@ -12,52 +12,35 @@ class BulletHit;
 } // namespace Bullet
 
 /* Weapon::WeaponCannonBase (class name from RTTI, with Weapon::WeaponBase as its only base): the
- * base class of the cannons. Its functions are defined elsewhere (0x8005E014-0x8005E26C in USA
- * (GUPE8P)). The virtual functions come from its vtable at 0x8051E92C, whose last slot is null. The
- * size comes from the word at 0x38 that Update and fn_8005E07C use and from the heal cannon's
- * factories, which allocate 0x3C bytes for a class whose own functions use no further member. The
- * virtual functions that have a base implementation keep placeholder names after it; their bodies
- * read no argument register besides the one holding this (and, in fn_8005E014, the address of the
- * BulletHit), and their empty parameter lists are inferred from that. fn_8005E07C and fn_8005E014
- * are at 0x30 and 0x34 of the vtable, where Weapon::WeaponGunBase (WeaponGunBase.h) has Shoot and
- * ShootAt; they keep their placeholder names because their parameters and the second one's return
- * type differ from those. */
+ * base class of the cannons. The names are inferred. */
 class WeaponCannonBase : public WeaponBase {
   public:
     /* Creates the model from desc. Without desc there is no model; EmbeddedBazooka::Bazooka does
-     * that and therefore overrides fn_8005E07C and fn_8005E014, which use the model without a
-     * test. */
+     * that and therefore overrides Shoot and EstimateHit, which use the model without a test. */
     WeaponCannonBase(const boost::weak_ptr<CharInfo> &owner, Kind::Id kind,
                      const WeaponModelDesc *desc);
     virtual ~WeaponCannonBase();
-    /* Also places the model when there is one (0x8005E130). */
+    /* Also places the model, when there is one. */
     virtual void SetTransform(const Vector3 *position, const UnkRotation3 *rotation);
-    /* Clears field_0x38 and advances the model when there is one (0x8005E0FC). */
+    /* Starts a new count of the fired shots and advances the model, when there is one. */
     virtual void Update(float dt);
-    /* Shoots a bullet of m_kind from the model's frame 0 (Weapon::Bullet::Create), with the
-     * parameters that MakeBulletParam builds, calls PlayShotEffects, adds 1 to field_0x38 and
-     * returns 0.5. */
-    virtual float fn_8005E07C();
-    /* Returns what such a bullet would hit within 2 seconds (Weapon::Bullet::EstimateHit). */
-    virtual Bullet::BulletHit fn_8005E014();
-    /* Pure in this class; fn_8005E07C calls it after requesting the shot. The heal cannon's
-     * requests a sound at the position of the model's frame 0; the six other implementations found
-     * in USA (GUPE8P) (0x8005D308, 0x8005D5C0, 0x8005D838, 0x8005EAD0, 0x80069008 and 0x801F3D8C)
-     * also play effects (name inferred from them). */
+    /* Shoots a bullet from the model's frame 0, plays the effects of a shot and returns the seconds
+     * until the next one, 0.5. */
+    virtual float Shoot();
+    /* Returns what such a bullet would hit within 2 seconds (Weapon::Bullet::EstimateHit).
+     * ControlCannon shows its aiming effect there. */
+    virtual Bullet::BulletHit EstimateHit();
+    /* For the sound and the effects of a shot. The Shoot of this class calls it. */
     virtual void PlayShotEffects() = 0;
 
-    /* Returns field_0x38.
-     * Matching workaround: this inline member stands for an unknown original accessor. The Cannon
-     * control object's Update (USA (GUPE8P) 0x8023BC24) calls the smart pointer's operator-> out of
-     * line (0x8023BAB8) and reads the word in place, while its second read of the word (0x8023BCC8)
-     * expands operator-> in place, which a plain member read gives. Revisit when the original
-     * accessor is identified. */
-    int GetField0x38() const {
-        return field_0x38;
+    /* The number of shots fired since the last Update.
+     * Matching workaround: as WeaponGunBase::GetFiredCount. ControlCannon::Update calls operator->
+     * before the test (USA (GUPE8P) 0x8023BC28), as the PS2 release does (SLUS-21261, 0x5026F8). */
+    int GetFiredCount() const {
+        return m_firedCount;
     }
 
-    /* Cleared by Update and incremented by fn_8005E07C. */
-    /* 0x38 */ int field_0x38;
+    /* 0x38 */ int m_firedCount;
 };
 CHECK_SIZEOF(Weapon::WeaponCannonBase, 0x3C);
 

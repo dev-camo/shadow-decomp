@@ -132,7 +132,7 @@ void EnemyWeapon::fn_801AB244() {
     boost::shared_ptr<Weapon::WeaponCannonBase> cannon =
         boost::dynamic_pointer_cast<Weapon::WeaponCannonBase>(m_weapon);
     if (cannon) {
-        cannon->fn_8005E07C();
+        cannon->Shoot();
     }
 }
 

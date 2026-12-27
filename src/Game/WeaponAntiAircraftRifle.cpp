@@ -29,10 +29,10 @@ class AntiAircraftRifle : public WeaponGunBase {
     virtual void Update(float dt);
     /* Fires a bullet of the kind m_kind from the model's frame 0, plays the shot effects there
      * (without an owner) and effect 0xDE at frame 1, and advances the shot state. */
-    virtual float Shoot(const Vector3 &arg);
+    virtual float Shoot(const Vector3 &shooterVelocity);
     /* Fires a targeted bullet of the kind m_kind from the model's frame 0, plays the shot effects
      * there (without an owner) and effect 0xDE at frame 1, and advances the shot state. */
-    virtual float ShootAt(const Vector3 &arg, const Vector3 &target);
+    virtual float Shoot(const Vector3 &shooterVelocity, const Vector3 &target);
 
     static WeaponBase *Create(const boost::weak_ptr<CharInfo> &owner);
     static Item *CreateItem();
@@ -86,19 +86,20 @@ void AntiAircraftRifle::Update(float dt) {
     m_model->Update(dt);
 }
 
-float AntiAircraftRifle::Shoot(const Vector3 &arg) {
-    Bullet::Create(m_kind, MakeBulletParam(this, m_model->GetFrameMatrix(0), arg));
+float AntiAircraftRifle::Shoot(const Vector3 &shooterVelocity) {
+    Bullet::Create(m_kind, MakeBulletParam(this, m_model->GetFrameMatrix(0), shooterVelocity));
     PlayShotEffects(m_model->GetFrameMatrix(0), g_noCharInfo);
     PlayEffect(m_model->GetFrameMatrix(1), 0xDE, m_owner);
-    fn_8005EB94(1);
+    AddFiredCount(1);
     return 1.0f / 6.0f;
 }
 
-float AntiAircraftRifle::ShootAt(const Vector3 &arg, const Vector3 &target) {
-    Bullet::Create(m_kind, MakeBulletParam(this, m_model->GetFrameMatrix(0), arg, target));
+float AntiAircraftRifle::Shoot(const Vector3 &shooterVelocity, const Vector3 &target) {
+    Bullet::Create(m_kind,
+                   MakeBulletParam(this, m_model->GetFrameMatrix(0), shooterVelocity, target));
     PlayShotEffects(m_model->GetFrameMatrix(0), g_noCharInfo);
     PlayEffect(m_model->GetFrameMatrix(1), 0xDE, m_owner);
-    fn_8005EB94(1);
+    AddFiredCount(1);
     return 1.0f / 6.0f;
 }
 

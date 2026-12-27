@@ -26,8 +26,8 @@ class SubMachineGun : public WeaponGunBase {
     virtual ~SubMachineGun();
     virtual void SetTransform(const Vector3 *position, const UnkRotation3 *rotation);
     virtual void Update(float dt);
-    virtual float Shoot(const Vector3 &arg);
-    virtual float ShootAt(const Vector3 &arg, const Vector3 &target);
+    virtual float Shoot(const Vector3 &shooterVelocity);
+    virtual float Shoot(const Vector3 &shooterVelocity, const Vector3 &target);
 
     static WeaponBase *Create(const boost::weak_ptr<CharInfo> &owner);
     static Item *CreateItem();
@@ -91,18 +91,19 @@ void SubMachineGun::Update(float dt) {
     m_model->Update(dt);
 }
 
-float SubMachineGun::Shoot(const Vector3 &arg) {
-    Bullet::Create(Kind::SubMachineGun, MakeBulletParam(this, m_model->GetFrameMatrix(0), arg));
+float SubMachineGun::Shoot(const Vector3 &shooterVelocity) {
+    Bullet::Create(Kind::SubMachineGun,
+                   MakeBulletParam(this, m_model->GetFrameMatrix(0), shooterVelocity));
     PlayShotEffects();
-    fn_8005EB94(1);
+    AddFiredCount(1);
     return 1.0f / 12.0f;
 }
 
-float SubMachineGun::ShootAt(const Vector3 &arg, const Vector3 &target) {
+float SubMachineGun::Shoot(const Vector3 &shooterVelocity, const Vector3 &target) {
     Bullet::Create(Kind::SubMachineGun,
-                   MakeBulletParam(this, m_model->GetFrameMatrix(0), arg, target));
+                   MakeBulletParam(this, m_model->GetFrameMatrix(0), shooterVelocity, target));
     PlayShotEffects();
-    fn_8005EB94(1);
+    AddFiredCount(1);
     return 1.0f / 12.0f;
 }
 
