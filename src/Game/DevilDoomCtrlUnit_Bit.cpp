@@ -45,7 +45,7 @@ DevilDoomCtrlUnit_BitAttackControl::DevilDoomCtrlUnit_BitAttackControl(DevilDoom
     UnkDevilDoomSubEntry_8030C868 *slots;
     Matrix34 matrix;
 
-    field_0x4 = 2;
+    m_phase = 2;
     m_timer = 0.0f;
     for (group = 0; group < 3; group++) {
         m_devilDoomParam->m_bitGroups[group].m_hold = 1;
@@ -229,7 +229,7 @@ void DevilDoomCtrlUnit_BitAttackControl::Finish() {
 DevilDoomCtrlUnit_BitGroupControl::DevilDoomCtrlUnit_BitGroupControl(DevilDoomVarParam *param,
                                                                      int index)
     : BossCtrlUnit(param), DevilDoomCtrlUnit(param) {
-    field_0x4 = 2;
+    m_phase = 2;
     m_index = index;
     m_created = 0;
     //! @bug The original leaves m_timer unset. Patterns 2 and 3 test it when the group was not held
@@ -403,7 +403,7 @@ bool DevilDoomCtrlUnit_BitGroupControl::Update(float arg) {
 
 DevilDoomCtrlUnit_Bit::DevilDoomCtrlUnit_Bit(DevilDoomVarParam *param, int group, int slot)
     : BossCtrlUnit(param), DevilDoomCtrlUnit(param) {
-    field_0x4 = 2;
+    m_phase = 2;
     m_group = group;
     m_slot = slot;
     m_state = 1;
@@ -868,7 +868,7 @@ DevilDoomCtrlUnit_BitLaser::~DevilDoomCtrlUnit_BitLaser() {
 }
 
 void DevilDoomCtrlUnit_BitLaser::Init() {
-    field_0x4 = 2;
+    m_phase = 2;
     m_length = 0.0f;
     m_width = 0.0f;
     m_time = 0.0f;

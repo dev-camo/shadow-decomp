@@ -21,26 +21,26 @@ class ExternalCameraRequest;
  * have BossCtrlUnit as a virtual base, so their constructors also take the compiler's flag that says
  * whether to construct the virtual base. Besides the constructors and destructors, Update and the
  * pure methods that BossModeCtrlUnit and BossCtrlUnit_CheckMotionAttribute add and
- * BossCtrlUnit_FixLookCharCamera's own further virtual method are declared. Regions marked as
- * unknown are set up by the constructors and not mapped yet. */
+ * BossCtrlUnit_FixLookCharCamera's own further virtual method are declared. Member names and
+ * non-virtual method names are inferred from their bodies and callers; BossCtrlUnit_DamageEff's
+ * tail from 0xC is unmapped. */
 class BossCtrlUnit {
   public:
     /* Inline: every derived constructor expands it. */
-    BossCtrlUnit(BossVarParam *param) : field_0x4(0), m_param(param) {}
+    BossCtrlUnit(BossVarParam *param) : m_phase(0), m_param(param) {}
     /* Inline: HeavyDog0410CtrlUnit's destructor (0x8024EA8C) stores BossCtrlUnit's vtable for the
      * virtual base instead of calling this destructor. The copy the linker keeps is 0x80231EF0. */
     virtual ~BossCtrlUnit() {}
-    /* Pure (null in BossCtrlUnit's vtable). BossCtrl's object calls it (0x80179C28) on the units of
-     * each of its update passes (see field_0x4), passing its update's argument, for which
-     * BossCtrl::Update takes g_gameState.frameTime.character.time, and tests the low byte of the
-     * result (name inferred). */
+    /* Pure (null in BossCtrlUnit's vtable). BossCtrl's object (USA (GUPE8P) 0x80179BB0) calls it on
+     * units in passes 0, 1 and 2 and BossAfterCtrl's object (0x801F1D1C) calls it on pass 3 (see
+     * m_phase), passing g_gameState.frameTime.character.time and removing units whose Update
+     * returns true (name inferred). */
     virtual bool Update(float arg) = 0;
 
-    /* Several derived constructors store a value of their own here. BossCtrl's object updates
-     * its units in three passes, those whose word here is 0, then 1, then 2 (0x80179C00); a unit
-     * with another value (BossCtrlUnit_StageObject and BossCtrlUnit_Shadow store 3) is not updated
-     * there. */
-    /* 0x04 */ s32 field_0x4;
+    /* Update pass selector. BossCtrl's object updates its units in three passes, those whose word
+     * here is 0, then 1, then 2 (0x80179BB0); BossAfterCtrl's object updates those whose word here
+     * is 3 (0x801F1D1C). */
+    /* 0x04 */ s32 m_phase;
     /* 0x08 */ BossVarParam *m_param;
 };
 CHECK_SIZEOF(BossCtrlUnit, 0xC);
@@ -55,12 +55,13 @@ CHECK_SIZEOF(BossCtrlUnit_CheckEvent, 0xC);
 
 class BossCtrlUnit_CheckFirstDamage : public BossCtrlUnit {
   public:
-    BossCtrlUnit_CheckFirstDamage(BossVarParam *param, s32 arg1, s32 arg2);
+    BossCtrlUnit_CheckFirstDamage(BossVarParam *param, s32 messageId, s32 messageBranch);
     virtual ~BossCtrlUnit_CheckFirstDamage();
     virtual bool Update(float arg);
 
-    /* 0x0C */ s32 field_0xC;  /* the constructor's arg1 */
-    /* 0x10 */ s32 field_0x10; /* the constructor's arg2 */
+    /* Passed to UnkManager_80109D64::EntryMessage once health drops below max health. */
+    /* 0x0C */ s32 m_messageId;
+    /* 0x10 */ s32 m_messageBranch;
 };
 CHECK_SIZEOF(BossCtrlUnit_CheckFirstDamage, 0x14);
 
@@ -78,17 +79,17 @@ class BossModeCtrlUnit : public virtual BossCtrlUnit {
     virtual ~BossModeCtrlUnit();
     virtual bool Update(float arg);
     /* Pure (null in BossModeCtrlUnit's vtable). Update (0x80292670) passes the word at 0xC of the
-     * variables and keeps the returned unit at 0x8; the Egg Mecha override (0x802A7D68) creates a
-     * control unit chosen by that value (name inferred). */
+     * variables and keeps the returned unit in m_currentUnit; the Egg Mecha override (0x802A7D68)
+     * creates a control unit chosen by that value (name inferred). */
     virtual BossCtrlUnit *CreateUnit(int mode) = 0;
 
     /* The unit from CreateUnit: Update calls its Update and deletes it through its virtual
      * destructor. Cleared by the constructor. */
-    /* 0x08 */ BossCtrlUnit *field_0x8;
+    /* 0x08 */ BossCtrlUnit *m_currentUnit;
 
   private:
     /* Copying is disabled in this reconstructed interface because the copy contract is
-     * unrecovered: field_0x8 owns its unit (the destructor deletes it through its virtual
+     * unrecovered: m_currentUnit owns its unit (the destructor deletes it through its virtual
      * destructor and clears the pointer, 0x80292738-0x80292760), so a memberwise copy would share
      * the unit and both destructors would delete it. Declared and not defined. */
     BossModeCtrlUnit(const BossModeCtrlUnit &);
@@ -118,35 +119,38 @@ class BossCtrlUnit_FixLookCharCamera : public virtual BossCtrlUnit {
      * and name inferred). The base implementation (0x80291514) returns true. */
     virtual bool UpdateCondition();
 
-    /* Returns a copy of field_0x28 (name inferred). The Egg Mecha override of UpdateCondition calls
+    /* Returns a copy of m_request (name inferred). The Egg Mecha override of UpdateCondition calls
      * the out-of-line copy (USA (GUPE8P) 0x802A5F48). */
     boost::weak_ptr<PJSCamera::ExternalCameraRequest> GetCameraRequest() {
-        return field_0x28;
+        return m_request;
     }
 
-    /* The two floats and the vector are what HeavyDog0510CtrlUnit_FixLookCharCamera's override
-     * of UpdateCondition sets. When Update creates the camera request, it copies the two floats to
-     * the camera mode's m_float[0] and m_float[1] and the vector to the mode's offset. Their
-     * meanings are unknown. The Egg Mecha override also copies the floats to the camera mode of
-     * field_0x28. The constructor sets them to 50, 16 and the zero vector. */
-    /* 0x08 */ float field_0x8;
-    /* 0x0C */ float field_0xC;
-    /* The seconds of the request's two camera adjustments (both 1 after construction). */
-    /* 0x10 */ float field_0x10;
-    /* 0x14 */ float field_0x14;
-    /* 0x18 */ Vector3 field_0x18;
-    /* Set while BossVarParam::field_0x1A is zero; selects the parameters of the next request and
-     * is cleared by every other update (meaning unknown). */
-    /* 0x24 */ bool field_0x24;
-    /* The camera request whose mode the override changes (see GetCameraRequest). */
-    /* 0x28 */ boost::weak_ptr<PJSCamera::ExternalCameraRequest> field_0x28;
+    /* Copied to params.m_float[0] and m_float[1] (CameraModeFixLookChar's m_behindOffset and
+     * m_headOffset) when Update creates a camera request; EggMecaCtrlUnit_FixLookCharCamera also
+     * writes them directly to the live mode. The constructor sets them to 50 and 16. */
+    /* 0x08 */ float m_behindOffset;
+    /* 0x0C */ float m_headOffset;
+    /* Transition durations (seconds) passed to UnkCameraParams_8000B31C for entering (when
+     * m_afterEvent is false) and exiting the camera request; both 1 after construction. */
+    /* 0x10 */ float m_startAdjustSec;
+    /* 0x14 */ float m_endAdjustSec;
+    /* Passed to CameraModeFixLookChar::SetOffset when Update creates a request (zero vector at
+     * construction). */
+    /* 0x18 */ Vector3 m_offset;
+    /* Set while BossVarParam::field_0x1A is zero and cleared at the end of every update where it is
+     * non-zero. When set on an update that creates a camera request, Update passes adjust IDs 0
+     * (with null enter params) and 2 (with exit params from m_endAdjustSec) to fn_801CED24 instead
+     * of 4 (with enter params from m_startAdjustSec) and 4 (with exit params). */
+    /* 0x24 */ bool m_afterEvent;
+    /* The active external camera request (see GetCameraRequest). */
+    /* 0x28 */ boost::weak_ptr<PJSCamera::ExternalCameraRequest> m_request;
 };
 CHECK_SIZEOF(BossCtrlUnit_FixLookCharCamera, 0x40);
 
 /* BossCtrlUnit_StageObject: a stage object of a boss arena (behaviour inferred). The constructor
- * sets field_0x4 to 3, keeps radius at 0xC and a copy of *position at 0x10, and creates up to two
- * clumps from the resources with key RESOURCE_BOSS (model and secondModel; no second clump when
- * secondModel is -1), placed at position with the three angles at rotation. When animation is
+ * sets m_phase to 3, keeps radius in m_radius and a copy of *position in m_position, and creates up
+ * to two clumps from the resources with key RESOURCE_BOSS (model and secondModel; no second clump
+ * when secondModel is -1), placed at position with the three angles at rotation. When animation is
  * not null, the first clump also gets that texture animation. The parameter names are inferred. */
 class BossCtrlUnit_StageObject : public BossCtrlUnit {
   public:
@@ -154,13 +158,13 @@ class BossCtrlUnit_StageObject : public BossCtrlUnit {
                              float radius, int model, int secondModel, const char *animation);
     virtual ~BossCtrlUnit_StageObject();
     /* Probes from the camera to the player and, when nothing is hit, from the player to the
-     * camera. When the first hit lies within field_0xC of field_0x10, the object is drawn at half
+     * camera. When the first hit lies within m_radius of m_position, the object is drawn at half
      * alpha and its clumps that are in one of the first eight worlds move to world 9; otherwise
      * at full alpha in their own worlds. Returns false. */
     virtual bool Update(float arg);
 
-    /* 0x0C */ float field_0xC;
-    /* 0x10 */ Vector3 field_0x10;
+    /* 0x0C */ float m_radius;
+    /* 0x10 */ Vector3 m_position;
     /* 0x1C */ RpClump *m_clumps[2];
     /* The draw parameters of both clumps (alpha). */
     /* 0x24 */ MaterialParam *m_materialParam;
@@ -168,19 +172,19 @@ class BossCtrlUnit_StageObject : public BossCtrlUnit {
 CHECK_SIZEOF(BossCtrlUnit_StageObject, 0x28);
 
 /* BossCtrlUnit_Shadow: drops a shadow below the boss (behaviour inferred from Update). The
- * constructor sets field_0x4 to 3 and keeps arg at 0xC. */
+ * constructor sets m_phase to 3 and keeps size in m_size. */
 class BossCtrlUnit_Shadow : public BossCtrlUnit {
   public:
-    BossCtrlUnit_Shadow(BossVarParam *param, float arg);
+    BossCtrlUnit_Shadow(BossVarParam *param, float size);
     virtual ~BossCtrlUnit_Shadow();
     /* Shows the shadow while BossVarParam::field_0x1B is zero, places it at the first hit of a
      * probe from the boss's position 1000 units straight down (keeping the last position when
-     * nothing is hit) and passes the record with field_0xC to fn_802DE99C. Returns false. */
+     * nothing is hit) and passes m_groundRecord with m_size to fn_802DE99C. Returns false. */
     virtual bool Update(float arg);
 
     /* The shadow size passed to fn_802DE99C (meaning inferred). */
-    /* 0x0C */ float field_0xC;
-    /* 0x10 */ GroundRecord field_0x10;
+    /* 0x0C */ float m_size;
+    /* 0x10 */ GroundRecord m_groundRecord;
 };
 CHECK_SIZEOF(BossCtrlUnit_Shadow, 0x38);
 
@@ -203,7 +207,7 @@ class BossCtrlUnit_PlayCameraMotion : public BossCtrlUnit {
      * must not be null; other builds treat a missing motion as ended. */
     virtual bool Update(float arg);
 
-    /* Sets field_0x4 to 3, finds the camera motion motionId in the boss resources (key
+    /* Sets m_phase to 3, finds the camera motion motionId in the boss resources (key
      * RESOURCE_BOSS), starts at its start time, creates a CameraModeUser whose switch callback at
      * 0xAC and update callback call OnSwitch and OnUpdate, and requests a camera with that mode
      * (name inferred). Neither constructor initializes m_motion or m_time: in matching builds, when
@@ -234,7 +238,7 @@ class BossCtrlUnit_PlayCameraMotion : public BossCtrlUnit {
 };
 CHECK_SIZEOF(BossCtrlUnit_PlayCameraMotion, 0x54);
 
-/* BossCtrlUnit_DamageEff: constructor at 0x80292528. It sets field_0x4 to 2 and passes the
+/* BossCtrlUnit_DamageEff: constructor at 0x80292528. It sets m_phase to 2 and passes the
  * variables' field_0x34 and m_materialParam with four float constants to fn_80336888. The Egg
  * Mecha's damage callback creates one for each hit (0x802A63CC). The region from 0xC is not set by
  * the constructor and not mapped. */

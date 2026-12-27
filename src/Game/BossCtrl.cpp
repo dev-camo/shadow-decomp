@@ -18,7 +18,7 @@
 /* The boss's control: the constructor creates the boss's other tasks under the boss task and
  * gives the variables the control unit list, to which the boss adds its units
  * (BossVarParam::AddCtrlUnit). Update makes three passes over the list, updating the units whose
- * field_0x4 is 0, then 1, then 2, and removes each updated unit whose Update returns true; a unit
+ * m_phase is 0, then 1, then 2, and removes each updated unit whose Update returns true; a unit
  * with another value is not updated here (behaviour inferred). */
 class UnkBossCtrlImpl_8017A108 {
   public:
@@ -55,7 +55,7 @@ void UnkBossCtrlImpl_8017A108::Update(float arg) {
         UnkPtrList_80028B30<BossCtrlUnit>::Iterator it(m_units.Begin());
 
         while (it != m_units.End()) {
-            s32 unitPhase = (*it)->field_0x4;
+            s32 unitPhase = (*it)->m_phase;
 
             if (phase == unitPhase && (*it)->Update(arg)) {
                 m_units.Erase(it++);

@@ -11,7 +11,7 @@
 
 BlackBull0412CtrlUnit_MoveMotion::BlackBull0412CtrlUnit_MoveMotion(BlackBull0412VarParam *param)
     : BossCtrlUnit(param), BlackBull0412CtrlUnit(param) {
-    field_0x4 = 2;
+    m_phase = 2;
 }
 
 BlackBull0412CtrlUnit_MoveMotion::~BlackBull0412CtrlUnit_MoveMotion() {}
@@ -90,15 +90,15 @@ bool BlackBull0412CtrlUnit_FixLookCharCamera::UpdateCondition() {
     switch (m_cameraState) {
     case 0:
         if (m_blackBull0412Param->m_playerPosition.y < -30.0f) {
-            field_0x8 = 80.0f;
-            field_0xC = 20.0f;
-            field_0x18 = g_zeroVector;
-            field_0x18.y = -150.0f;
+            m_behindOffset = 80.0f;
+            m_headOffset = 20.0f;
+            m_offset = g_zeroVector;
+            m_offset.y = -150.0f;
             m_cameraState = 2;
         } else {
-            field_0x8 = 60.0f;
-            field_0xC = 16.0f;
-            field_0x18 = g_zeroVector;
+            m_behindOffset = 60.0f;
+            m_headOffset = 16.0f;
+            m_offset = g_zeroVector;
             m_cameraState = 1;
         }
         break;

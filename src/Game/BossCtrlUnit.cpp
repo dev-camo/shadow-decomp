@@ -39,14 +39,14 @@ using SonicteamUSA::System::Collision::CollisionResultList;
  * compiler emits them in reverse. */
 
 BossModeCtrlUnit::BossModeCtrlUnit(BossVarParam *param) : BossCtrlUnit(param) {
-    field_0x8 = 0;
-    field_0x4 = 1;
+    m_currentUnit = 0;
+    m_phase = 1;
 }
 
 BossModeCtrlUnit::~BossModeCtrlUnit() {
-    if (field_0x8 != 0) {
-        delete field_0x8;
-        field_0x8 = 0;
+    if (m_currentUnit != 0) {
+        delete m_currentUnit;
+        m_currentUnit = 0;
     }
 }
 
@@ -56,23 +56,23 @@ bool BossModeCtrlUnit::Update(float arg) {
     bool again;
     do {
         again = false;
-        if (field_0x8 != 0) {
+        if (m_currentUnit != 0) {
             if (m_param->field_0x14 == 0) {
-                field_0x8->Update(arg);
+                m_currentUnit->Update(arg);
             }
             if (m_param->field_0x14 != 0) {
-                delete field_0x8;
-                field_0x8 = 0;
+                delete m_currentUnit;
+                m_currentUnit = 0;
                 m_param->field_0x10 = m_param->field_0xC;
             }
         }
-        if (field_0x8 == 0) {
+        if (m_currentUnit == 0) {
             m_param->field_0xC = m_param->field_0x14;
             m_param->field_0x14 = 0;
-            field_0x8 = CreateUnit(m_param->field_0xC);
+            m_currentUnit = CreateUnit(m_param->field_0xC);
             if (m_param->field_0x14 != 0) {
-                delete field_0x8;
-                field_0x8 = 0;
+                delete m_currentUnit;
+                m_currentUnit = 0;
                 again = true;
             }
         }
@@ -82,7 +82,7 @@ bool BossModeCtrlUnit::Update(float arg) {
 
 /* Starts a one-second red blink of the boss model (fn_80336888) under its render task. */
 BossCtrlUnit_DamageEff::BossCtrlUnit_DamageEff(BossVarParam *param) : BossCtrlUnit(param) {
-    field_0x4 = 2;
+    m_phase = 2;
     fn_80336888(m_param->field_0x34, m_param->m_materialParam, 1.0f, 0.0f, 0.0f, 1.0f);
 }
 
@@ -115,7 +115,7 @@ BossCtrlUnit_PlayCameraMotion::BossCtrlUnit_PlayCameraMotion(BossVarParam *param
 }
 
 void BossCtrlUnit_PlayCameraMotion::Init(int motionId, float arg4, float arg5) {
-    field_0x4 = 3;
+    m_phase = 3;
     //! @bug m_motion is set only when the resource has data, and m_time only when the motion
     //! exists, but Update and ApplyMotion read them.
     /* Matching workaround: neither constructor stores 0x10 or 0xC before this point, and Init
@@ -182,18 +182,18 @@ void BossCtrlUnit_PlayCameraMotion::OnUpdate(
 
 BossCtrlUnit_FixLookCharCamera::BossCtrlUnit_FixLookCharCamera(BossVarParam *param)
     : BossCtrlUnit(param) {
-    field_0x4 = 2;
-    field_0x8 = 50.0f;
-    field_0xC = 16.0f;
-    field_0x10 = 1.0f;
-    field_0x14 = 1.0f;
-    field_0x18 = g_zeroVector;
-    field_0x24 = false;
+    m_phase = 2;
+    m_behindOffset = 50.0f;
+    m_headOffset = 16.0f;
+    m_startAdjustSec = 1.0f;
+    m_endAdjustSec = 1.0f;
+    m_offset = g_zeroVector;
+    m_afterEvent = false;
 }
 
 BossCtrlUnit_FixLookCharCamera::~BossCtrlUnit_FixLookCharCamera() {
-    if (!field_0x28.expired()) {
-        fn_801CEAD4(field_0x28);
+    if (!m_request.expired()) {
+        fn_801CEAD4(m_request);
     }
 }
 
@@ -203,66 +203,66 @@ bool BossCtrlUnit_FixLookCharCamera::UpdateCondition() {
 
 bool BossCtrlUnit_FixLookCharCamera::Update(float arg) {
     if (m_param->field_0x1A == 0) {
-        field_0x24 = true;
-        if (!field_0x28.expired()) {
-            fn_801CEAD4(field_0x28);
-            field_0x28.reset();
+        m_afterEvent = true;
+        if (!m_request.expired()) {
+            fn_801CEAD4(m_request);
+            m_request.reset();
         }
         return false;
     }
 
     if (UpdateCondition()) {
-        if (field_0x28.expired()) {
+        if (m_request.expired()) {
             PlayerStageStatus *playerStatus = StageStatus::Instance()->GetPlayer(0);
             if (playerStatus == 0 ||
                 playerStatus->m_buttons.GetCommandB() != ActionButtons::COMMAND_B_CONTROL_VEHICLE) {
                 UnkCameraModeParams_8000EBB0 params;
-                params.m_float[0] = field_0x8;
-                params.m_float[1] = field_0xC;
-                UnkCameraParams_8000B31C start(field_0x10);
-                UnkCameraParams_8000B31C end(field_0x14);
+                params.m_float[0] = m_behindOffset;
+                params.m_float[1] = m_headOffset;
+                UnkCameraParams_8000B31C start(m_startAdjustSec);
+                UnkCameraParams_8000B31C end(m_endAdjustSec);
                 boost::shared_ptr<SonicteamUSA::System::Camera::CameraMode> mode =
                     fn_8026F6A4(14, &params, 0);
                 PJSCamera::CameraModeFixLookChar *fixLook =
                     dynamic_cast<PJSCamera::CameraModeFixLookChar *>(mode.get());
                 if (fixLook != 0) {
                     fixLook->SetTarget(m_param->m_charInfo);
-                    fixLook->SetOffset(field_0x18);
+                    fixLook->SetOffset(m_offset);
                 }
-                if (field_0x24) {
-                    field_0x28 = fn_801CED24(mode, 0, 0, 0, 2, &end, 0);
+                if (m_afterEvent) {
+                    m_request = fn_801CED24(mode, 0, 0, 0, 2, &end, 0);
                 } else {
-                    field_0x28 = fn_801CED24(mode, 0, 4, &start, 4, &end, 0);
+                    m_request = fn_801CED24(mode, 0, 4, &start, 4, &end, 0);
                 }
             }
         }
-    } else if (!field_0x28.expired()) {
-        fn_801CEAD4(field_0x28);
-        field_0x28.reset();
+    } else if (!m_request.expired()) {
+        fn_801CEAD4(m_request);
+        m_request.reset();
     }
-    field_0x24 = false;
+    m_afterEvent = false;
     return false;
 }
 
-BossCtrlUnit_CheckFirstDamage::BossCtrlUnit_CheckFirstDamage(BossVarParam *param, s32 arg1,
-                                                             s32 arg2)
+BossCtrlUnit_CheckFirstDamage::BossCtrlUnit_CheckFirstDamage(BossVarParam *param, s32 messageId,
+                                                             s32 messageBranch)
     : BossCtrlUnit(param) {
-    field_0xC = arg1;
-    field_0x10 = arg2;
+    m_messageId = messageId;
+    m_messageBranch = messageBranch;
 }
 
 BossCtrlUnit_CheckFirstDamage::~BossCtrlUnit_CheckFirstDamage() {}
 
 bool BossCtrlUnit_CheckFirstDamage::Update(float arg) {
     if (m_param->field_0x24 < m_param->field_0x8) {
-        UnkManager_80109D64::Instance()->EntryMessage(field_0xC, field_0x10, 0, 0);
+        UnkManager_80109D64::Instance()->EntryMessage(m_messageId, m_messageBranch, 0, 0);
         return true;
     }
     return false;
 }
 
 BossCtrlUnit_DispGauge::BossCtrlUnit_DispGauge(BossVarParam *param) : BossCtrlUnit(param) {
-    field_0x4 = 2;
+    m_phase = 2;
     fn_800BE2EC(true);
 }
 
@@ -278,7 +278,7 @@ bool BossCtrlUnit_DispGauge::Update(float arg) {
 }
 
 BossCtrlUnit_CheckEvent::BossCtrlUnit_CheckEvent(BossVarParam *param) : BossCtrlUnit(param) {
-    field_0x4 = 2;
+    m_phase = 2;
 }
 
 BossCtrlUnit_CheckEvent::~BossCtrlUnit_CheckEvent() {}
@@ -302,7 +302,7 @@ bool BossCtrlUnit_CheckEvent::Update(float arg) {
 
 BossCtrlUnit_CheckMotionAttribute::BossCtrlUnit_CheckMotionAttribute(BossVarParam *param)
     : BossCtrlUnit(param) {
-    field_0x4 = 3;
+    m_phase = 3;
 }
 
 BossCtrlUnit_CheckMotionAttribute::~BossCtrlUnit_CheckMotionAttribute() {}
@@ -323,16 +323,16 @@ BossCtrlUnit_StageObject::BossCtrlUnit_StageObject(BossVarParam *param, const Ve
                                                    const Vector3 *rotation, float radius, int model,
                                                    int secondModel, const char *animation)
     : BossCtrlUnit(param) {
-    field_0x4 = 3;
-    field_0xC = radius;
-    field_0x10 = *position;
+    m_phase = 3;
+    m_radius = radius;
+    m_position = *position;
     for (int i = 0; i < 2; i++) {
         m_clumps[i] = 0;
     }
 
     Matrix34 matrix;
     matrix = g_identityMatrix;
-    matrix.Translate(field_0x10);
+    matrix.Translate(m_position);
     matrix.RotateZ(rotation->z);
     matrix.RotateY(rotation->y);
     matrix.RotateX(rotation->x);
@@ -458,7 +458,7 @@ bool BossCtrlUnit_StageObject::Update(float arg) {
         hits = world->fn_80021FE4(&toPlayer, 1, CULLING_GROUP_ENEMY_ATTACK, 0, 0);
         if (hits != 0) {
             Vector3 hitPosition(hits->GetFirst()->GetHit()->GetPoint());
-            if ((hitPosition - field_0x10).Length() < field_0xC) {
+            if ((hitPosition - m_position).Length() < m_radius) {
                 blocking = true;
             }
             delete hits;
@@ -467,7 +467,7 @@ bool BossCtrlUnit_StageObject::Update(float arg) {
             hits = world->fn_80021FE4(&toCamera, 1, CULLING_GROUP_ENEMY_ATTACK, 0, 0);
             if (hits != 0) {
                 Vector3 hitPosition(hits->GetFirst()->GetHit()->GetPoint());
-                if ((hitPosition - field_0x10).Length() < field_0xC) {
+                if ((hitPosition - m_position).Length() < m_radius) {
                     blocking = true;
                 }
                 delete hits;
@@ -498,25 +498,25 @@ bool BossCtrlUnit_StageObject::Update(float arg) {
     return false;
 }
 
-BossCtrlUnit_Shadow::BossCtrlUnit_Shadow(BossVarParam *param, float arg) : BossCtrlUnit(param) {
-    field_0x4 = 3;
-    field_0xC = arg;
+BossCtrlUnit_Shadow::BossCtrlUnit_Shadow(BossVarParam *param, float size) : BossCtrlUnit(param) {
+    m_phase = 3;
+    m_size = size;
 }
 
 BossCtrlUnit_Shadow::~BossCtrlUnit_Shadow() {}
 
 bool BossCtrlUnit_Shadow::Update(float arg) {
-    field_0x10.isFound = !m_param->field_0x1B;
+    m_groundRecord.isFound = !m_param->field_0x1B;
     Line segment(m_param->m_charInfo->m_position,
                  m_param->m_charInfo->m_position + Vector3(0.0f, -1000.0f, 0.0f));
     CollisionResultList *hits = ProbeWorldSingleton::Instance()->fn_80021FE4(
         &segment, 1, CULLING_GROUP_GROUND_SEARCH, 0, 0);
     if (hits != 0) {
         UnkProbeHit_8001E9BC *hit = hits->GetFirst()->GetHit();
-        field_0x10.position = hit->GetPoint();
-        field_0x10.normal = hit->GetNormal();
+        m_groundRecord.position = hit->GetPoint();
+        m_groundRecord.normal = hit->GetNormal();
         delete hits;
     }
-    fn_802DE99C(&field_0x10, field_0xC);
+    fn_802DE99C(&m_groundRecord, m_size);
     return false;
 }

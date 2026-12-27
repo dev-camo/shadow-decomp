@@ -81,7 +81,7 @@ using SonicteamUSA::System::CharaColli::CharaColliManager;
  * use the boss's facing when there is no player, so every combination reads defined values. */
 HeavyDogCtrlUnit_GetStatus::HeavyDogCtrlUnit_GetStatus(HeavyDogVarParam *param)
     : BossCtrlUnit(param), HeavyDogCtrlUnit(param) {
-    field_0x4 = 0;
+    m_phase = 0;
 
     //! @bug m_targetPosition, m_previousTargetPosition and m_playerPosition are set only from the
     //! player's position, so when the lock fails here and in the first Update, Update reads unset
@@ -157,7 +157,7 @@ bool HeavyDogCtrlUnit_GetStatus::Update(float arg) {
  * null. */
 HeavyDogCtrlUnit_AttackCallback::HeavyDogCtrlUnit_AttackCallback(HeavyDogVarParam *param, int probe)
     : BossCtrlUnit(param), HeavyDogCtrlUnit(param) {
-    field_0x4 = 0;
+    m_phase = 0;
 
     UnkPtrList_80028B30<CharaColliBase>::Iterator it;
     int index;
@@ -254,7 +254,7 @@ void HeavyDogCtrlUnit_AttackCallbackCanopy::OnDamage(AttackCallbackParam &param)
 
 HeavyDogCtrlUnit_Rotate::HeavyDogCtrlUnit_Rotate(HeavyDogVarParam *param)
     : BossCtrlUnit(param), HeavyDogCtrlUnit(param) {
-    field_0x4 = 2;
+    m_phase = 2;
 }
 
 HeavyDogCtrlUnit_Rotate::~HeavyDogCtrlUnit_Rotate() {}
@@ -316,7 +316,7 @@ bool HeavyDogCtrlUnit_Rotate::Update(float arg) {
  * m_index (see their comments). */
 HeavyDogCtrlUnit_RocketLauncher::HeavyDogCtrlUnit_RocketLauncher(HeavyDogVarParam *param, int node)
     : BossCtrlUnit(param), HeavyDogCtrlUnit(param) {
-    field_0x4 = 2;
+    m_phase = 2;
     if (m_heavyDogParam->m_launcherCount >= lbl_805F7558) {
         m_index = -1;
         return;
@@ -604,7 +604,7 @@ void HeavyDogCtrlUnit_RocketLauncher::OnMotionCallback(_stMtnCallbackParam &para
 
 HeavyDogCtrlUnit_Engine::HeavyDogCtrlUnit_Engine(HeavyDogVarParam *param, int node)
     : BossCtrlUnit(param), HeavyDogCtrlUnit(param) {
-    field_0x4 = 2;
+    m_phase = 2;
     m_node = node;
     m_flag = 0;
     m_angle = 0.0f;
@@ -854,7 +854,7 @@ void HeavyDogCtrlUnit_Barrier::OnHitBefore(AttackCallbackParam &param) {
 HeavyDogCtrlUnit_CheckLauncherNum::HeavyDogCtrlUnit_CheckLauncherNum(HeavyDogVarParam *param,
                                                                      int soundId)
     : BossCtrlUnit(param), HeavyDogCtrlUnit(param) {
-    field_0x4 = 2;
+    m_phase = 2;
     m_soundId = soundId;
     m_count = m_heavyDogParam->m_remainingLaunchers;
 }
@@ -883,7 +883,7 @@ void HeavyDogCtrlUnit_CheckMotionAttribute::OnMotionEvent(u16 id, void *payload)
 
 HeavyDogCtrlUnit_DispCanopy::HeavyDogCtrlUnit_DispCanopy(HeavyDogVarParam *param, int resourceIndex)
     : BossCtrlUnit(param), HeavyDogCtrlUnit(param) {
-    field_0x4 = 3;
+    m_phase = 3;
     //! @bug The original leaves m_clump and m_frame unset; when the resource is missing it tests
     //! the unset m_clump here and Update tests both.
 #ifndef SHADOW_MATCHING
@@ -934,7 +934,7 @@ bool HeavyDogCtrlUnit_DispCanopy::Update(float arg) {
 
 HeavyDogCtrlUnit_DispEnergy::HeavyDogCtrlUnit_DispEnergy(HeavyDogVarParam *param, int resourceIndex)
     : BossCtrlUnit(param), HeavyDogCtrlUnit(param) {
-    field_0x4 = 3;
+    m_phase = 3;
     //! @bug The original leaves m_clump and m_frame unset; when the resource is missing it tests
     //! the unset m_clump here and Update tests both.
 #ifndef SHADOW_MATCHING
@@ -1060,7 +1060,7 @@ bool HeavyDogCtrlUnit_DispEnergy::Update(float arg) {
 
 HeavyDogCtrlUnit_DestroyEffect::HeavyDogCtrlUnit_DestroyEffect(HeavyDogVarParam *param)
     : BossCtrlUnit(param), HeavyDogCtrlUnit(param) {
-    field_0x4 = 3;
+    m_phase = 3;
     m_position = g_zeroVector;
     m_rotation = g_zeroVector;
     m_effect = LaunchEffectFollowingTransform(EFFECT_LAUNCHER_COMMON, &m_position, &m_rotation,

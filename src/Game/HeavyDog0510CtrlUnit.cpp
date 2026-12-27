@@ -18,7 +18,7 @@
 
 HeavyDog0510CtrlUnit_Move::HeavyDog0510CtrlUnit_Move(HeavyDog0510VarParam *param)
     : BossCtrlUnit(param), HeavyDog0510CtrlUnit(param) {
-    field_0x4 = 2;
+    m_phase = 2;
 }
 
 HeavyDog0510CtrlUnit_Move::~HeavyDog0510CtrlUnit_Move() {}
@@ -124,7 +124,7 @@ HeavyDog0510CtrlUnit_Bomb::HeavyDog0510CtrlUnit_Bomb(HeavyDog0510VarParam *param
                                                      const Vector3 *position,
                                                      const Vector3 *velocity)
     : BossCtrlUnit(param), HeavyDog0510CtrlUnit(param) {
-    field_0x4 = 2;
+    m_phase = 2;
     m_bomb = CreateThrowBomb(m_heavyDog0510Param->m_bossTask, 0);
 
     boost::shared_ptr<ThrowBomb> bomb(m_bomb.lock());
@@ -157,17 +157,16 @@ HeavyDog0510CtrlUnit_FixLookCharCamera::HeavyDog0510CtrlUnit_FixLookCharCamera(
     m_state = 0;
 }
 
-/* The override of BossCtrlUnit_FixLookCharCamera::UpdateCondition (behaviour from the body; the
- * meanings of the values are unknown). It clears m_state and returns false when m_targetDistance
- * is below m_params.cameraDisableDist and m_playerPosition.y is below the height of the boss, or
- * when the boss is above m_cameraDisableHeight and m_playerPosition.y is below -52. Otherwise
- * state 0 sets the base's two floats and vector from m_playerPosition.y and returns true: below
- * -52 they are 120, 30 and (0, -80, 0) and the state becomes 3, above 200 they are 120, 30 and the
- * zero vector (state 1), and otherwise 60, 16 and the zero vector (state 2). States 1 to 3 return
- * true until m_playerPosition.y is below 200 (state 1), above 200 or below -52 (state 2) or above
- * -52 (state 3); they then clear the state and return false. The two tests at the top read the
- * variables through m_heavyDog0510Param and the states through m_heavyDogParam, as the original
- * does. */
+/* The override of BossCtrlUnit_FixLookCharCamera::UpdateCondition (behaviour from the body). It
+ * clears m_state and returns false when m_targetDistance is below m_params.cameraDisableDist and
+ * m_playerPosition.y is below the height of the boss, or when the boss is above
+ * m_cameraDisableHeight and m_playerPosition.y is below -52. Otherwise state 0 sets m_behindOffset,
+ * m_headOffset and m_offset from m_playerPosition.y and returns true: below -52 they are 120, 30
+ * and (0, -80, 0) and the state becomes 3, above 200 they are 120, 30 and the zero vector (state
+ * 1), and otherwise 60, 16 and the zero vector (state 2). States 1 to 3 return true until
+ * m_playerPosition.y is below 200 (state 1), above 200 or below -52 (state 2) or above -52 (state
+ * 3); they then clear the state and return false. The two tests at the top read the variables
+ * through m_heavyDog0510Param and the states through m_heavyDogParam, as the original does. */
 bool HeavyDog0510CtrlUnit_FixLookCharCamera::UpdateCondition() {
     if (m_heavyDog0510Param->m_targetDistance < m_heavyDog0510Param->m_params.cameraDisableDist &&
         m_heavyDog0510Param->m_playerPosition.y < m_heavyDog0510Param->m_charInfo->m_position.y) {
@@ -184,20 +183,20 @@ bool HeavyDog0510CtrlUnit_FixLookCharCamera::UpdateCondition() {
     switch (m_state) {
     case 0:
         if (m_heavyDogParam->m_playerPosition.y < -52.0f) {
-            field_0x8 = 120.0f;
-            field_0xC = 30.0f;
-            field_0x18 = g_zeroVector;
-            field_0x18.y = -80.0f;
+            m_behindOffset = 120.0f;
+            m_headOffset = 30.0f;
+            m_offset = g_zeroVector;
+            m_offset.y = -80.0f;
             m_state = 3;
         } else if (m_heavyDogParam->m_playerPosition.y > 200.0f) {
-            field_0x8 = 120.0f;
-            field_0xC = 30.0f;
-            field_0x18 = g_zeroVector;
+            m_behindOffset = 120.0f;
+            m_headOffset = 30.0f;
+            m_offset = g_zeroVector;
             m_state = 1;
         } else {
-            field_0x8 = 60.0f;
-            field_0xC = 16.0f;
-            field_0x18 = g_zeroVector;
+            m_behindOffset = 60.0f;
+            m_headOffset = 16.0f;
+            m_offset = g_zeroVector;
             m_state = 2;
         }
         break;

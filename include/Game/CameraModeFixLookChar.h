@@ -14,7 +14,7 @@ class CharInfo;
 namespace PJSCamera {
 
 /* PJSCamera::CameraModeFixLookChar (class name from RTTI): a camera mode that sets its end point to
- * a point fixed relative to one character info (field_0xB4) and its start point on the line from
+ * a point fixed relative to one character info (m_target) and its start point on the line from
  * that end point through a point above a second character info, the one that
  * PlayerManager::GetPlayerByUser returns for the mode's word at 0xA0; then it runs its collision
  * process when it has one. Create allocates 0xD0 bytes. The virtual functions are declared in the
@@ -53,27 +53,27 @@ class CameraModeFixLookChar : public PJSCameraMode {
      * target point. The constructor sets it to 0 and then to m_float[1] of the mode's copy
      * of the parameter block. */
     /* 0xB0 */ float m_headOffset;
-    /* The character info that the end point follows. Empty after construction; this file never
-     * assigns it. BossCtrlUnit_FixLookCharCamera::Update assigns it (through 0x802914B0, USA
-     * (GUPE8P)) after a dynamic cast of the camera mode that fn_8026F6A4 returns. While it is
-     * empty or expired, UnkSlot1 does nothing. */
-    /* 0xB4 */ boost::weak_ptr<CharInfo> field_0xB4;
-    /* The end point's offset from that character info's position before the rotation by that
-     * character info's rotation. Constructed from g_zeroVector;
-     * BossCtrlUnit_FixLookCharCamera::Update assigns it (through 0x8029148C). */
-    /* 0xBC */ Vector3 field_0xBC;
+    /* The character info that the end point follows (name inferred). Empty after construction;
+     * this file never assigns it. BossCtrlUnit_FixLookCharCamera::Update assigns it (through
+     * 0x802914B0, USA (GUPE8P)) after a dynamic cast of the camera mode that fn_8026F6A4 returns.
+     * While it is empty or expired, UnkSlot1 does nothing. */
+    /* 0xB4 */ boost::weak_ptr<CharInfo> m_target;
+    /* The end point's offset from m_target's position before rotation by m_target's rotation (name
+     * inferred). Constructed from g_zeroVector; BossCtrlUnit_FixLookCharCamera::Update assigns it
+     * (through 0x8029148C). */
+    /* 0xBC */ Vector3 m_offset;
     /* The shared pointer to the collision process: UnkSlot2 empties it or assigns it the result
      * of a process factory (null when the factory's allocation failed), and UnkSlot1 runs the
      * process when it is not null (name inferred, as in CameraModeFixLook2). */
     /* 0xC8 */ boost::shared_ptr<Collision::ProcessBase> m_process;
 
-    /* Set field_0xB4 and field_0xBC (names inferred). BossCtrlUnit_FixLookCharCamera::Update
-     * calls their out-of-line copies (USA (GUPE8P) 0x802914B0 and 0x8029148C). */
+    /* Set m_target and m_offset (names inferred). BossCtrlUnit_FixLookCharCamera::Update calls
+     * their out-of-line copies (USA (GUPE8P) 0x802914B0 and 0x8029148C). */
     void SetTarget(const boost::weak_ptr<CharInfo> &target) {
-        field_0xB4 = target;
+        m_target = target;
     }
     void SetOffset(const Vector3 &offset) {
-        field_0xBC = offset;
+        m_offset = offset;
     }
 
   private:
@@ -82,8 +82,8 @@ class CameraModeFixLookChar : public PJSCameraMode {
     CameraModeFixLookChar &operator=(const CameraModeFixLookChar &);
 };
 CHECK_OFFSETOF(CameraModeFixLookChar, m_behindOffset, 0xAC);
-CHECK_OFFSETOF(CameraModeFixLookChar, field_0xB4, 0xB4);
-CHECK_OFFSETOF(CameraModeFixLookChar, field_0xBC, 0xBC);
+CHECK_OFFSETOF(CameraModeFixLookChar, m_target, 0xB4);
+CHECK_OFFSETOF(CameraModeFixLookChar, m_offset, 0xBC);
 CHECK_OFFSETOF(CameraModeFixLookChar, m_process, 0xC8);
 CHECK_SIZEOF(CameraModeFixLookChar, 0xD0);
 

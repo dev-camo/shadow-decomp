@@ -121,7 +121,7 @@ static int RandomIndex(int count) {
 DevilDoomCtrlUnit_PsychoObjectControl::DevilDoomCtrlUnit_PsychoObjectControl(
     DevilDoomVarParam *param)
     : BossCtrlUnit(param), DevilDoomCtrlUnit(param) {
-    field_0x4 = 2;
+    m_phase = 2;
     m_devilDoomParam->m_psychoHasThrowable = 0;
     m_devilDoomParam->m_psychoThrowRequest = 0;
     m_devilDoomParam->m_psychoSelectRequest = 0;
@@ -343,7 +343,7 @@ DevilDoomCtrlUnit_PsychoObject::DevilDoomCtrlUnit_PsychoObject(DevilDoomVarParam
                                                                UnkPsychoObjectLink_80323BDC **list,
                                                                int kind)
     : BossCtrlUnit(param), DevilDoomCtrlUnit(param) {
-    field_0x4 = 2;
+    m_phase = 2;
     m_link.m_kind = kind;
     m_link.m_state = 0;
     m_passChecked = 0;
