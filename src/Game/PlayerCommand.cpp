@@ -716,7 +716,7 @@ void ResetCameraCommand::fn_801D9CFC(boost::weak_ptr<CharInfo> receiver) {
     if (boost::shared_ptr<CharInfo> info = receiver.lock()) {
         boost::shared_ptr<Player> player = boost::dynamic_pointer_cast<Player>(info);
         if (player) {
-            UnkFollowerManagerSingleton_80099954::Instance()->fn_801CF04C(player->GetUserID());
+            PJSCamera::StageCameraSystem::Instance()->ResetCamera(player->GetUserID());
         }
         m_flags |= FLAG_RECEIVED;
     }

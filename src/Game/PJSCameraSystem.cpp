@@ -1,4 +1,4 @@
-/* PJSCamera::PJSCameraPreTask, PJSCamera::PJSCameraPostTask and the task group that creates them.
+/* PJSCamera::PJSCameraSystem and the two tasks that it creates, USA (GUPE8P) 0x801D076C-0x801D0AFC.
  * File name inferred: the North American Xbox release links the files of a folder in alphabetical
  * order, and this one (0x157B20) stands between PJSCameraMode.cpp and PJSCameraTargetInfo.cpp
  * there. Definitions are in reverse address order (deferred inlining emits functions last-defined
@@ -12,43 +12,41 @@
 
 using SonicteamUSA::System::Camera::CameraManager;
 
-const char *PJSCamera::PJSCameraPreTask::s_name = "PJSCameraPreTask";
-const char *PJSCamera::PJSCameraPostTask::s_name = "PJSCameraPostTask";
-
-extern "C" void fn_801D0AD8(void) {
-    UnkTaskGroup_801D0A78::Instance();
-    UnkFollowerManagerSingleton_80099954::Instance();
-}
-
-UnkTaskGroup_801D0A78::UnkTaskGroup_801D0A78() {
-    field_0x0 = 0;
-    field_0x4 = 0;
-    field_0x8 = 0;
-    CameraManager::Instance()->Initialize(new PJSCamera::PJSCameraFactory());
-}
-
-UnkTaskGroup_801D0A78::~UnkTaskGroup_801D0A78() {
-    if (field_0x0 != 0) {
-        field_0x0->Finish();
-        field_0x0 = 0;
-    }
-    if (field_0x4 != 0) {
-        field_0x4->Finish();
-        field_0x4 = 0;
-    }
-}
-
-void UnkTaskGroup_801D0A78::fn_801D0940() {
-    if (field_0x8 == 0 && field_0x0 == 0 && field_0x4 == 0) {
-        field_0x0 =
-            new PJSCamera::PJSCameraPreTask(TaskManager::Instance()->GetTaskRoot(TaskRoot::Camera));
-        field_0x4 = new PJSCamera::PJSCameraPostTask(
-            TaskManager::Instance()->GetTaskRoot(TaskRoot::Camera));
-    }
-    field_0x8++;
-}
-
 namespace PJSCamera {
+
+const char *PJSCameraPreTask::s_name = "PJSCameraPreTask";
+const char *PJSCameraPostTask::s_name = "PJSCameraPostTask";
+
+void Initialize() {
+    PJSCameraSystem::Instance();
+    StageCameraSystem::Instance();
+}
+
+PJSCameraSystem::PJSCameraSystem() {
+    m_preTask = 0;
+    m_postTask = 0;
+    m_createCount = 0;
+    CameraManager::Instance()->Initialize(new PJSCameraFactory());
+}
+
+PJSCameraSystem::~PJSCameraSystem() {
+    if (m_preTask != 0) {
+        m_preTask->Finish();
+        m_preTask = 0;
+    }
+    if (m_postTask != 0) {
+        m_postTask->Finish();
+        m_postTask = 0;
+    }
+}
+
+void PJSCameraSystem::CreateTasks() {
+    if (m_createCount == 0 && m_preTask == 0 && m_postTask == 0) {
+        m_preTask = new PJSCameraPreTask(TaskManager::Instance()->GetTaskRoot(TaskRoot::Camera));
+        m_postTask = new PJSCameraPostTask(TaskManager::Instance()->GetTaskRoot(TaskRoot::Camera));
+    }
+    m_createCount++;
+}
 
 PJSCameraPreTask::PJSCameraPreTask(Task *parent) : Task(parent) {
     m_name = s_name;
@@ -56,10 +54,10 @@ PJSCameraPreTask::PJSCameraPreTask(Task *parent) : Task(parent) {
 }
 
 PJSCameraPreTask::~PJSCameraPreTask() {
-    UnkTaskGroup_801D0A78 *group = UnkTaskGroup_801D0A78::Instance();
+    PJSCameraSystem *system = PJSCameraSystem::Instance();
 
-    if (group->field_0x0 != 0) {
-        group->field_0x0 = 0;
+    if (system->m_preTask != 0) {
+        system->m_preTask = 0;
     }
 }
 
@@ -71,12 +69,12 @@ PJSCameraPostTask::PJSCameraPostTask(Task *parent) : Task(parent) {
 }
 
 PJSCameraPostTask::~PJSCameraPostTask() {
-    UnkTaskGroup_801D0A78 *group = UnkTaskGroup_801D0A78::Instance();
+    PJSCameraSystem *system = PJSCameraSystem::Instance();
 
-    if (group->field_0x4 != 0) {
-        group->field_0x4 = 0;
+    if (system->m_postTask != 0) {
+        system->m_postTask = 0;
     }
-    group->field_0x8 = 0;
+    system->m_createCount = 0;
     CameraManager::Instance()->StopShake(0);
 }
 

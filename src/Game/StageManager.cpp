@@ -231,9 +231,8 @@ bool StageManager::stageInitialize() {
     SetManager::Instance()->Load(g_gameState.currentStage.GetStageNumber(),
                                  g_gameState.currentStage.GetStage());
     EnemyManager::Instance()->Initialize();
-    UnkTaskGroup_801D0A78::Instance()->fn_801D0940();
-    Singleton<UnkFollowerManager_80099954, CreateStatic<UnkFollowerManager_80099954> >::Instance()
-        ->InitStage(g_gameState.currentStage.GetStageNumber());
+    PJSCamera::PJSCameraSystem::Instance()->CreateTasks();
+    PJSCamera::StageCameraSystem::Instance()->InitStage(g_gameState.currentStage.GetStageNumber());
     EventControl::Instance();
     LoadLights();
     Vibration::Manager::Instance()->Start();
