@@ -16,6 +16,7 @@
 #include "Game/ResourceManager.h"
 #include "Game/GadgetData.h"
 #include "Game/AudioManager.h"
+#include "Game/SoundId.h"
 #include "Game/ResourceRequest.h"
 #include "Game/Geometry.h"
 #include "Game/PlayerManager.h"
@@ -99,7 +100,8 @@ void ElecFireWall::UpdateBody(float dt) {
     case STATE_WAITING:
         if (IsCharInfoInRange()) {
             m_state = STATE_RISING;
-            AudioManager::Instance()->Play(0x723D, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
+            AudioManager::Instance()->Play(SE_Z2061_BLOCK_APPEAR, &m_charInfo->m_position, 0,
+                                           SE_OPTION_POSITION);
         }
         break;
 
@@ -281,7 +283,7 @@ void ElecFireWall::ShowBreakEffect() {
         }
     }
 
-    AudioManager::Instance()->Play(0x723E, 0, 0);
+    AudioManager::Instance()->Play(SE_Z2062_BLOCK_BREAK, 0, 0);
 }
 
 void ElecFireWall::Initialize() {

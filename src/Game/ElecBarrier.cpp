@@ -11,6 +11,7 @@
 #include "Game/MaterialState.h"
 #include "Game/CharaColliManager.h"
 #include "Game/AudioManager.h"
+#include "Game/SoundId.h"
 #include "Game/ResourceRequest.h"
 #include "Game/Geometry.h"
 #include "Game/TaskManager.h"
@@ -79,7 +80,7 @@ void ElecBarrier::UpdateBody(float dt) {
         if (SwitchManager::Instance()->GetState(m_comId) == 1) {
             m_state = STATE_FADING;
             m_timer = 0.0f;
-            AudioManager::Instance()->Play(0x7242, 0, 0);
+            AudioManager::Instance()->Play(SE_Z2066_BARRIER_OFF, 0, 0);
         }
         break;
     case STATE_FADING: {

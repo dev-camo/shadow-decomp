@@ -17,6 +17,7 @@
 #include "Game/GadgetTypeInfo.h"
 #include "Game/MetersToUnits.h"
 #include "Game/AudioManager.h"
+#include "Game/SoundId.h"
 #include "Game/CharaColliManager.h"
 #include "Game/MotionControl.h"
 #include "Game/ResourceRequest.h"
@@ -188,7 +189,8 @@ void ArkLaser::SetState(State state) {
     switch (state) {
     case STATE_CHARGE:
         m_timer = 0.0f;
-        AudioManager::Instance()->Play(0x7737, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
+        AudioManager::Instance()->Play(SE_Z7055_ENERGYBEAM1, &m_charInfo->m_position, 0,
+                                       SE_OPTION_POSITION);
         break;
     case STATE_WAIT:
         m_timer = 0.0f;
@@ -199,7 +201,7 @@ void ArkLaser::SetState(State state) {
 
         attack->m_attackEnabled = true;
         m_probe->UnkSlot1(-1);
-        m_sound = PlayLoopAt(0x7738, &m_charInfo->m_position, this);
+        m_sound = PlayLoopAt(SE_Z7056_ENERGYBEAM2_LP, &m_charInfo->m_position, this);
         break;
     }
     }

@@ -66,7 +66,8 @@ class ElecAccessPanel : public Gadget {
     /* 0x3D */ u8 field_0x3D[0x4]; /* in the allocation size (0x58); no code here touches it */
     /* STATE_WAITING waits for a hit, STATE_ACTIVATING calls the model's DisableAllCollisionSettings
      * and moves to STATE_FADING, STATE_FADING fades the "mat" colour over half a second of m_timer
-     * and STATE_ACTIVE passes sound 0x7249 to AudioManager::Play every frame (inferred). */
+     * and STATE_ACTIVE passes SE_Z2073_ACCESSPANEL_LP to AudioManager::Play every frame
+     * (inferred). */
     /* 0x44 */ State m_state;
     /* 0x48 */ float m_timer;
     /* 0x4C */ boost::shared_ptr<GiMissionTarget> m_missionTarget;

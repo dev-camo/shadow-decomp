@@ -29,7 +29,7 @@ class ElecRollHexa : public Gadget {
     /* The damage callback, for attacks with a strength above 1: the result is
      * ATTACK_RESULT_DESTROYED and m_state becomes STATE_BREAKING (name inferred). */
     void OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
-    /* Plays sound 0x7241 and spawns break debris from model part 1 (name inferred). */
+    /* Plays SE_Z2065_CWALL_BREAK and spawns break debris from model part 1 (name inferred). */
     void ShowBreakEffect();
 
     /* The values of m_state (names inferred). */

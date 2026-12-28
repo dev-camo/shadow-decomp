@@ -7,6 +7,7 @@
 #include "Game/ResourceManager.h"
 #include "Game/GadgetData.h"
 #include "Game/AudioManager.h"
+#include "Game/SoundId.h"
 #include "Game/ResourceRequest.h"
 #include "Game/TaskManager.h"
 #include "boost/bind.hpp"
@@ -105,7 +106,7 @@ void ElecRollHexa::OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackPara
 }
 
 void ElecRollHexa::ShowBreakEffect() {
-    AudioManager::Instance()->Play(0x7241, 0, 0);
+    AudioManager::Instance()->Play(SE_Z2065_CWALL_BREAK, 0, 0);
     if (m_model != 0) {
         GadgetBuilder::ModelPartInfo *partInfo = m_model->GetPartInfo(1);
         if (partInfo != 0) {

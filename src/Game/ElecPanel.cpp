@@ -27,6 +27,7 @@
 #include "Game/SwitchManager.h"
 #include "Game/MaterialState.h"
 #include "Game/AudioManager.h"
+#include "Game/SoundId.h"
 #include "Game/TaskManager.h"
 #include "Game/CharaColliManager.h"
 #include "Game/CharaColliMoveRecord.h"
@@ -142,7 +143,7 @@ void ElecPanel::UpdateBody(float dt) {
             Vector3 start;
             m_owner->GetPosition(&start);
             IntegrateMotion(&m_charInfo->m_position, &m_velocity, &m_acceleration, 0.0f, dt);
-            AudioManager::Instance()->Play(0x7237, &m_charInfo->m_position, this,
+            AudioManager::Instance()->Play(SE_Z2055_PANEL_MOVING_LP, &m_charInfo->m_position, this,
                                            SE_OPTION_POSITION | SE_OPTION_RENEW, 0, 5);
             if ((m_charInfo->m_position - start).LengthSquared() >= m_moveDistance) {
                 Vector3 move(m_params.moveVectorX, m_params.moveVectorY, m_params.moveVectorZ);
@@ -339,16 +340,20 @@ void ElecPanel::NextColour() {
 
     switch (m_colour) {
     case COLOUR_RED:
-        AudioManager::Instance()->Play(0x7232, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
+        AudioManager::Instance()->Play(SE_Z2050_COLORPANEL_C, &m_charInfo->m_position, 0,
+                                       SE_OPTION_POSITION);
         break;
     case COLOUR_YELLOW:
-        AudioManager::Instance()->Play(0x7233, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
+        AudioManager::Instance()->Play(SE_Z2051_COLORPANEL_D, &m_charInfo->m_position, 0,
+                                       SE_OPTION_POSITION);
         break;
     case COLOUR_GREEN:
-        AudioManager::Instance()->Play(0x7234, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
+        AudioManager::Instance()->Play(SE_Z2052_COLORPANEL_E, &m_charInfo->m_position, 0,
+                                       SE_OPTION_POSITION);
         break;
     case COLOUR_BLUE:
-        AudioManager::Instance()->Play(0x7235, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
+        AudioManager::Instance()->Play(SE_Z2053_COLORPANEL_F, &m_charInfo->m_position, 0,
+                                       SE_OPTION_POSITION);
         break;
     }
 }

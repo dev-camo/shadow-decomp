@@ -62,9 +62,9 @@ class ElecCoreProgram : public Gadget {
     void OnCommand(CharCommand &command);
     /* The model attack object's callback. In STATE_IDLE with no hit being shown, it sets the "mat2"
      * colour, shows the hit for 0.05 seconds and takes one hit; the last hit enters STATE_BREAKING,
-     * resets m_time, gets ATTACK_RESULT_DESTROYED and plays sound 0x7241, the others get
-     * ATTACK_RESULT_DAMAGED and play sound 0x7240. In every other case the attack is ignored
-     * (ATTACK_RESULT_IGNORED). */
+     * resets m_time, gets ATTACK_RESULT_DESTROYED and plays SE_Z2065_CWALL_BREAK, the others get
+     * ATTACK_RESULT_DAMAGED and play SE_Z2064_CWALL_DAMAGE. In every other case the attack is
+     * ignored (ATTACK_RESULT_IGNORED). */
     void OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
 
     /* The values of m_state (names inferred). */

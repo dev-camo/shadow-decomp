@@ -25,6 +25,7 @@
 #include "Game/ResourceManager.h"
 #include "Game/GadgetData.h"
 #include "Game/AudioManager.h"
+#include "Game/SoundId.h"
 #include "Game/NearZero.h"
 #include "Game/ResourceRequest.h"
 #include "Game/Geometry.h"
@@ -164,7 +165,8 @@ void Meteor::UpdateBody(float dt) {
             m_particleCtrl.reset();
         }
         m_model->Hide();
-        AudioManager::Instance()->Play(0x772F, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
+        AudioManager::Instance()->Play(SE_Z7047_METEORITEXPL, &m_charInfo->m_position, 0,
+                                       SE_OPTION_POSITION);
 
         for (u32 i = 0; i < 3; i++) {
             Matrix34 matrix;

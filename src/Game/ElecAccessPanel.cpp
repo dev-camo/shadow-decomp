@@ -4,10 +4,10 @@
  * switches the model's parts and fades the colour of the model's material setting "mat" from 0 to
  * FF over half a second; it then adds one to the count of the hero mission (of the normal one when
  * g_gameState.sequence.isHardMode is set) if there is one, releases the mission target and keeps
- * passing sound 0x7249 to AudioManager::Play. The owner's ElecAccessPanelData keeps the state
- * between creations (behaviour inferred). File name inferred from the class. Method names marked
- * "(name inferred)" are not original. Definitions are in reverse address order (deferred inlining
- * emits functions last-defined first).
+ * passing SE_Z2073_ACCESSPANEL_LP to AudioManager::Play. The owner's ElecAccessPanelData keeps the
+ * state between creations (behaviour inferred). File name inferred from the class. Method names
+ * marked "(name inferred)" are not original. Definitions are in reverse address order (deferred
+ * inlining emits functions last-defined first).
  *
  * The model's collision callback is a boost::function object built with
  * boost::bind(&ElecAccessPanel::OnCollision, this, _1); its manager, invoker and copy functions
@@ -22,6 +22,7 @@
 #include "Game/SwitchManager.h"
 #include "Game/MaterialState.h"
 #include "Game/AudioManager.h"
+#include "Game/SoundId.h"
 #include "Game/ClumpUtility.h"
 #include "Game/ResourceRequest.h"
 #include "Game/Geometry.h"
@@ -147,7 +148,7 @@ void ElecAccessPanel::UpdateBody(float dt) {
                                  s_fadeColorStart, s_fadeColorEnd);
         break;
     case STATE_ACTIVE:
-        AudioManager::Instance()->Play(0x7249, &m_charInfo->m_position, this,
+        AudioManager::Instance()->Play(SE_Z2073_ACCESSPANEL_LP, &m_charInfo->m_position, this,
                                        SE_OPTION_POSITION | SE_OPTION_RENEW, 0, 5);
         break;
     }

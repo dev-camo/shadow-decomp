@@ -46,9 +46,10 @@ class ArkLaser : public Gadget {
      * labels "ShotSec"/"WaitSec", and the motions in A10503ARKLASER.MTP). */
     enum State {
         STATE_INIT,   /* initial value before SetState(STATE_CHARGE) */
-        STATE_CHARGE, /* plays sound 0x7737 and effect 0x27 for one second */
+        STATE_CHARGE, /* plays SE_Z7055_ENERGYBEAM1 and effect 0x27 for one second */
         STATE_OPEN,   /* creates the model and plays motion 1 ("a10503arklaser_shot") */
-        STATE_SHOT,  /* enables the laser attack and sound 0x7738 until timer reaches shotSeconds */
+        /* Enables the laser attack and SE_Z7056_ENERGYBEAM2_LP until timer reaches shotSeconds. */
+        STATE_SHOT,
         STATE_CLOSE, /* plays motion 2 ("a10503arklaser_close"), then removes the model */
         STATE_WAIT,  /* waits waitSeconds before starting the next cycle */
         STATE_RESET  /* set by ResetFromOwner; clears the model and enters STATE_CHARGE */
@@ -94,13 +95,13 @@ class ArkLaser : public Gadget {
     /* Changes the state (name inferred). When the current state is STATE_SHOT, it first switches
      * off the attack of the probe's attack object (m_attackEnabled, from
      * CharaColliManager::GetAttack), calls the probe's UnkSlot2(-1) and stops m_sound. Then, for
-     * the new STATE_CHARGE, it clears the timer and requests sound 0x7737 at the character info's
-     * position (AudioManager::Play returns without it when its sound setup returns null); for
-     * STATE_WAIT, it clears the timer; for STATE_SHOT, it switches the attack on, calls the probe's
-     * UnkSlot1(-1) and starts sound 0x7738 at the character info's position in m_sound. Last it
-     * calls OnStateChange and stores the state. Both locked attack pointers are used without a null
-     * test. The timer is not cleared for STATE_SHOT, so STATE_SHOT goes on counting from the value
-     * that STATE_CHARGE left. */
+     * the new STATE_CHARGE, it clears the timer and requests SE_Z7055_ENERGYBEAM1 at the character
+     * info's position (AudioManager::Play returns without it when its sound setup returns null);
+     * for STATE_WAIT, it clears the timer; for STATE_SHOT, it switches the attack on, calls the
+     * probe's UnkSlot1(-1) and starts SE_Z7056_ENERGYBEAM2_LP at the character info's position in
+     * m_sound. Last it calls OnStateChange and stores the state. Both locked attack pointers are
+     * used without a null test. The timer is not cleared for STATE_SHOT, so STATE_SHOT goes on
+     * counting from the value that STATE_CHARGE left. */
     void SetState(State state);
     /* What the model and the effect do when the state changes (name inferred). For the previous
      * STATE_CHARGE, it calls RequestStop on m_effect if it locks, and resets m_effect either way;
@@ -135,8 +136,8 @@ class ArkLaser : public Gadget {
     /* The seconds that STATE_CHARGE, STATE_SHOT and STATE_WAIT count. The constructor does not
      * initialise it; SetState(STATE_CHARGE), which the constructor calls last, clears it. */
     /* 0x60 */ float m_timer;
-    /* Sound 0x7738: started for STATE_SHOT and stopped when STATE_SHOT is left and by the
-     * destructor. */
+    /* SE_Z7056_ENERGYBEAM2_LP: started for STATE_SHOT and stopped when STATE_SHOT is left and by
+     * the destructor. */
     /* 0x64 */ AudioLoopHandle m_sound;
 };
 CHECK_SIZEOF(ArkLaser, 0x80);

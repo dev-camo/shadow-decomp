@@ -15,6 +15,7 @@
 #include "Game/SwitchManager.h"
 #include "Game/fn_80169BB0.h"
 #include "Game/AudioManager.h"
+#include "Game/SoundId.h"
 #include "Game/ResourceRequest.h"
 #include "Game/Geometry.h"
 #include "Game/TaskManager.h"
@@ -82,7 +83,8 @@ void GravityChangeSwitch::UpdateBody(float dt) {
         }
 
         SetStageGravityDirection(m_params.gravity);
-        AudioManager::Instance()->Play(0x773B, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
+        AudioManager::Instance()->Play(SE_Z7059_CHANGEGRAVITY, &m_charInfo->m_position, 0,
+                                       SE_OPTION_POSITION);
         fn_8034DF48(5, -2);
 
         if (m_comId != 0) {

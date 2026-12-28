@@ -24,6 +24,7 @@
 #include "Game/SwitchManager.h"
 #include "Game/ResourceManager.h"
 #include "Game/AudioManager.h"
+#include "Game/SoundId.h"
 #include "Game/ResourceRequest.h"
 #include "Game/Geometry.h"
 #include "Game/MissionManager.h"
@@ -99,7 +100,7 @@ DefenseSystem::DefenseSystem(Task *parent, SetAdapter *owner)
     }
     m_setState = dynamic_cast<DefenseSystemSetState *>(owner->m_adapterState);
 
-    m_sound = PlayLoopAt(0x7730, &m_charInfo->m_position, this);
+    m_sound = PlayLoopAt(SE_Z7048_DEFSYSTEM1_LP, &m_charInfo->m_position, this);
     ChangeState(DefenseSystemSetState::STATE_NONE, m_setState->m_state);
 }
 
@@ -145,7 +146,8 @@ void DefenseSystem::UpdateBody(float dt) {
         }
 
         m_missionTarget->SetVisible(false);
-        AudioManager::Instance()->Play(0x7732, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
+        AudioManager::Instance()->Play(SE_Z7050_DEFSYSTEM3, &m_charInfo->m_position, 0,
+                                       SE_OPTION_POSITION);
         m_owner->DeactivateAndKeepState();
         ChangeState(m_setState->m_state, DefenseSystemSetState::STATE_DESTROYED);
         m_attackFlags.Reset(FLAG_REQUEST_DESTROYED);
@@ -164,7 +166,8 @@ void DefenseSystem::UpdateBody(float dt) {
         effect.playsEffects = 1;
         SetEffectCrash3D_R(&effect);
 
-        AudioManager::Instance()->Play(0x7732, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
+        AudioManager::Instance()->Play(SE_Z7050_DEFSYSTEM3, &m_charInfo->m_position, 0,
+                                       SE_OPTION_POSITION);
         ChangeState(m_setState->m_state, DefenseSystemSetState::STATE_DAMAGED);
         m_attackFlags.Reset(FLAG_REQUEST_DAMAGED);
     }
@@ -328,7 +331,8 @@ void DefenseSystem::OnDamage(AttackCallbackParam &param) {
     }
 
     if (param.m_damage >= 1.0f) {
-        AudioManager::Instance()->Play(0x7731, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
+        AudioManager::Instance()->Play(SE_Z7049_DEFSYSTEM2, &m_charInfo->m_position, 0,
+                                       SE_OPTION_POSITION);
     }
 }
 

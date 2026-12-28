@@ -23,7 +23,7 @@ CHECK_SIZEOF(GravityChangeZoneParams, 0x4);
 /* GravityChangeZone (class name from RTTI). When a player touches the zone model, the callback sets
  * FLAG_TOUCHED. UpdateBody consumes it on its next check. It tries to start effect 0xE if the
  * previous effect has expired, asks SetStageGravityDirection to set the gravity direction, sets the
- * state of a nonzero com id to 1 and requests sound 0x773B.
+ * state of a nonzero com id to 1 and requests SE_Z7059_CHANGEGRAVITY.
  *
  * That update leaves m_state alone. Otherwise the gadget uses STATE_DISABLED when
  * GetStageGravityDirection returns the configured index and STATE_ENABLED when it differs (the
