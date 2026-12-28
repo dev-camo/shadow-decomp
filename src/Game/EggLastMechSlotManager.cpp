@@ -6,6 +6,7 @@
  * last-defined first). */
 #include "Game/EggLastMech.h"
 #include "Game/Random.h"
+#include "Game/SoundId.h"
 
 namespace EggLastMech {
 
@@ -149,7 +150,7 @@ void SlotManager::Update() {
         /* Falls through to STATE_SPIN in the same call (the original has no break here). */
     case STATE_SPIN:
         if (m_spinSound.m_owner == 0) {
-            m_spinSound = m_mech->GetEffectController()->PlayLoopSound(0x7F31);
+            m_spinSound = m_mech->GetEffectController()->PlayLoopSound(SE_ZF049_SLOTROLL_LP);
         }
         if (m_spinningMask == 0) {
             m_spinSound.Stop();
@@ -165,10 +166,10 @@ void SlotManager::Update() {
                     SlotMark mark = m_result.m_marks[0];
                     m_reaction = s_reactionTables[m_result.m_side][mark];
                     m_display->ShowResult(m_result.m_marks[0], m_result.m_side);
-                    m_mech->GetEffectController()->PlaySound2D(0x7F34);
+                    m_mech->GetEffectController()->PlaySound2D(SE_ZF052_SLOTCOOL);
                 } else {
                     m_reaction = SLOT_REACTION_BREAK_TIME;
-                    m_mech->GetEffectController()->PlaySound2D(0x7F35);
+                    m_mech->GetEffectController()->PlaySound2D(SE_ZF053_SLOTBOO);
                 }
                 m_mech->HandleSlotReaction();
                 m_state = STATE_DONE;

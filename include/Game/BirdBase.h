@@ -202,7 +202,7 @@ class BirdBase : public TVehicleBase {
      * and the hit normal. */
     void OnHitBefore(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* Takes damage: at 1 or more, once per cooldown (m_params->damageCooldown), loses health,
-     * plays sound 0x205A and vibrates the controller harder. */
+     * plays SE_WV90_AWVOICE3 and vibrates the controller harder. */
     void ApplyDamage(float damage, const Vector3 *position, const Vector3 *direction);
     /* Goes on to the next substate (m_substate) of the state. Matching workaround: an inferred
      * inline member (name inferred). Update calls UpdateStop (USA (GUPE8P) 0x802CBABC), which uses

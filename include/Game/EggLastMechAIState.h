@@ -143,8 +143,8 @@ CHECK_SIZEOF(Brake, 0x8);
 
 /* The reaction states, which the boss enters through Brake (EggLastMech::StartReactionState). */
 
-/* Fires (motion 6, sound 0x7F3C) once the boss has stopped, then changes to Idle, waiting 2.5 time
- * units when the reaction's side is SLOT_SIDE_PLAYER (SlotResult::m_side). */
+/* Fires (motion 6, SE_ZF060_MISSILEFEVER1) once the boss has stopped, then changes to Idle, waiting
+ * 2.5 time units when the reaction's side is SLOT_SIDE_PLAYER (SlotResult::m_side). */
 class FeverMissile : public EggLastMechAIStateBase {
   public:
     static FeverMissile *Instance();
@@ -171,7 +171,7 @@ class FeverBomb : public EggLastMechAIStateBase {
 };
 CHECK_SIZEOF(FeverBomb, 0x4);
 
-/* Four timed motion steps (0x11 to 0x13) with sound 0x7F37 and SpawnBomb, then Idle. */
+/* Four timed motion steps (0x11 to 0x13) with SE_ZF055_DAMAGE2 and SpawnBomb, then Idle. */
 class FeverBombFailed : public EggLastMechAIStateBase {
   public:
     static FeverBombFailed *Instance();
@@ -185,7 +185,7 @@ class FeverBombFailed : public EggLastMechAIStateBase {
 CHECK_SIZEOF(FeverBombFailed, 0x4);
 
 /* Plays motion 8; at its end, wakes the objects near the player (WakeNearbyObjects) and plays
- * sound 0x7F40 if the player still exists, then changes to Idle. */
+ * SE_ZF064_PAWNFEVER2 if the player still exists, then changes to Idle. */
 class FeverPawn : public EggLastMechAIStateBase {
   public:
     static FeverPawn *Instance();
@@ -198,7 +198,7 @@ class FeverPawn : public EggLastMechAIStateBase {
 };
 CHECK_SIZEOF(FeverPawn, 0x4);
 
-/* Plays motion 8 and sound 0x7F47; at the motion's end, calls FillDarkGauge and changes to
+/* Plays motion 8 and SE_ZF067_SHADOWFEVER; at the motion's end, calls FillDarkGauge and changes to
  * Idle. */
 class FeverShadow : public EggLastMechAIStateBase {
   public:

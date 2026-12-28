@@ -22,6 +22,7 @@
 #include "Game/Geometry.h"
 #include "Game/MissionManager.h"
 #include "Game/TaskManager.h"
+#include "Game/SoundId.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 #include "layout_check.h"
@@ -87,7 +88,7 @@ GiantLantern::GiantLantern(Task *parent, SetAdapter *owner) : Gadget(parent, own
 
     if (m_data->m_flags.Test(GiantLanternSetState::FLAG_LIT)) {
         m_effect = PlayStageEffect(&m_charInfo->m_position, &s_effectDirection, 0x1E);
-        m_sound = PlayLoopAt(0x7430, &m_charInfo->m_position, this);
+        m_sound = PlayLoopAt(SE_Z4048_TORCHFIRE, &m_charInfo->m_position, this);
 
         boost::shared_ptr<CharaColliAttack> attack(
             CharaColliManagerSingleton::Instance()->GetAttack(m_probe).lock());
@@ -142,8 +143,9 @@ void GiantLantern::UpdateBody(float dt) {
             m_effect = PlayStageEffect(&m_charInfo->m_position, &s_effectDirection, 0x1E);
         }
 
-        AudioManager::Instance()->Play(0x7431, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
-        m_sound = PlayLoopAt(0x7430, &m_charInfo->m_position, this);
+        AudioManager::Instance()->Play(SE_Z4049_IGNITE, &m_charInfo->m_position, 0,
+                                       SE_OPTION_POSITION);
+        m_sound = PlayLoopAt(SE_Z4048_TORCHFIRE, &m_charInfo->m_position, this);
 
         {
             boost::shared_ptr<CharaColliAttack> attack(

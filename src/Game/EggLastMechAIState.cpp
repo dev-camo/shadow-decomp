@@ -13,6 +13,7 @@
 #include "Game/fn_801A4430.h"
 #include "Game/Geometry.h"
 #include "Game/PlayerManager.h"
+#include "Game/SoundId.h"
 #include <cmath>
 
 namespace EggLastMech {
@@ -40,8 +41,8 @@ CHECK_SIZEOF(EventInfo, 0x14);
  * to 7: BeginEvent and the Event state index the table without a check. */
 static const EventInfo s_events[] = {
     /* 0 */ {24, -1, 13, 0xFFFF, MESSAGE_START, false},
-    /* 1 */ {18, -1, 1, 0x7F37, MESSAGE_HALF_HEALTH, true},
-    /* 2 */ {19, -1, 2, 0x7F38, MESSAGE_END, false},
+    /* 1 */ {18, -1, 1, SE_ZF055_DAMAGE2, MESSAGE_HALF_HEALTH, true},
+    /* 2 */ {19, -1, 2, SE_ZF056_THEEND, MESSAGE_END, false},
     /* 3 */ {23, 22, 7, 0xFFFF, MESSAGE_NONE, true},
     /* 4 */ {20, -1, 3, 0xFFFF, MESSAGE_NONE, true},
     /* 5 */ {23, 22, 7, 0xFFFF, MESSAGE_NONE, true},
@@ -331,7 +332,7 @@ void Flee::Enter(EggLastMech *mech, std::intptr_t arg) {
     }
     mech->StartEffect(EFFECT_MODE_0);
     mech->StartEffect(EFFECT_MODE_3);
-    mech->GetEffectController()->PlaySoundAtMech(0x7F2F);
+    mech->GetEffectController()->PlaySoundAtMech(SE_ZF047_FOOTSTEP);
 }
 
 void Flee::Execute(EggLastMech *mech) {
@@ -409,7 +410,7 @@ void Pursuit::Enter(EggLastMech *mech, std::intptr_t arg) {
     mech->field_0xAC = 800.0f;
     m_bombTimer = 0.6f;
     mech->StartEffect(EFFECT_MODE_0);
-    mech->GetEffectController()->PlaySoundAtMech(0x7F2F);
+    mech->GetEffectController()->PlaySoundAtMech(SE_ZF047_FOOTSTEP);
 }
 
 void Pursuit::Execute(EggLastMech *mech) {
@@ -463,7 +464,7 @@ void Brake::Enter(EggLastMech *mech, std::intptr_t arg) {
         mech->GetMotionControl()->fn_801A4898(20, ST_MTN_BLEND_TYPE_TRANS, 10.0f);
     }
     mech->StartEffect(EFFECT_MODE_4);
-    mech->GetEffectController()->PlaySoundAtMech(0x7F30);
+    mech->GetEffectController()->PlaySoundAtMech(SE_ZF048_STOP);
 }
 
 void Brake::Execute(EggLastMech *mech) {
@@ -491,7 +492,7 @@ void FeverMissile::Execute(EggLastMech *mech) {
     case 0:
         if (mech->IsStopped()) {
             mech->GetMotionControl()->fn_801A4898(6, ST_MTN_BLEND_TYPE_TRANS, 10.0f);
-            mech->GetEffectController()->PlaySoundAtMech(0x7F3C);
+            mech->GetEffectController()->PlaySoundAtMech(SE_ZF060_MISSILEFEVER1);
             mech->m_phase = 1;
         }
         break;
@@ -560,7 +561,7 @@ void FeverBombFailed::Execute(EggLastMech *mech) {
     switch (mech->m_phase) {
     case 0:
         if (mech->GetTimer()->IsExpired()) {
-            mech->GetEffectController()->PlaySoundAtMech(0x7F37);
+            mech->GetEffectController()->PlaySoundAtMech(SE_ZF055_DAMAGE2);
             mech->StartEffect(EFFECT_MODE_1);
             mech->m_phase = 1;
         }
@@ -599,7 +600,7 @@ FeverPawn *FeverPawn::Instance() {
 
 void FeverPawn::Enter(EggLastMech *mech, std::intptr_t arg) {
     mech->GetMotionControl()->fn_801A4898(8, ST_MTN_BLEND_TYPE_TRANS, 30.0f);
-    mech->GetEffectController()->PlaySoundAtMech(0x7F3F);
+    mech->GetEffectController()->PlaySoundAtMech(SE_ZF063_PAWNFEVER1);
 }
 
 void FeverPawn::Execute(EggLastMech *mech) {
@@ -607,7 +608,7 @@ void FeverPawn::Execute(EggLastMech *mech) {
         boost::shared_ptr<CharInfo> player = mech->GetPlayer().lock();
         if (player.get() != 0) {
             WakeNearbyObjects(player);
-            mech->GetEffectController()->PlaySoundAtMech(0x7F40);
+            mech->GetEffectController()->PlaySoundAtMech(SE_ZF064_PAWNFEVER2);
         }
         mech->ChangeState(Idle::Instance(), 0);
     }
@@ -621,7 +622,7 @@ FeverShadow *FeverShadow::Instance() {
 }
 
 void FeverShadow::Enter(EggLastMech *mech, std::intptr_t arg) {
-    mech->GetEffectController()->PlaySoundAtMech(0x7F47);
+    mech->GetEffectController()->PlaySoundAtMech(SE_ZF067_SHADOWFEVER);
     mech->GetMotionControl()->fn_801A4898(8, ST_MTN_BLEND_TYPE_TRANS, 30.0f);
 }
 

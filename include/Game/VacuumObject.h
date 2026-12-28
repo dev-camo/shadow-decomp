@@ -36,15 +36,16 @@ class VacuumObject {
      * 0x505B78, kept int on the signatures here because the original type name is unknown):
      *   KIND_ABSORB_UNTRACKED: finishes with OnArrived() on arrival without updating the weapon.
      *   KIND_ABSORB:           tracks weapon vacuuming count/ammo and finishes with OnArrived().
-     *   KIND_HOLD:             registers as the weapon's held object, requests sound 0x2026 once on
-     *                          arrival and finishes when Shoot() sets FLAG_SHOT. */
+     *   KIND_HOLD:             registers as the weapon's held object, requests SE_WV38_VPSTUCK once
+     *                          on arrival and finishes when Shoot() sets FLAG_SHOT. */
     enum Kind { KIND_ABSORB_UNTRACKED = 0, KIND_ABSORB = 1, KIND_HOLD = 2 };
 
     /* Bit numbers of m_impl->m_flags (names inferred). */
     enum Flag {
-        FLAG_ARRIVED = 0,             /* reached the target origin */
-        FLAG_SHOT = 1,                /* released by Shoot() (KIND_HOLD) */
-        FLAG_ARRIVAL_SE_REQUESTED = 2 /* suppresses retrying sound 0x2026 on arrival (KIND_HOLD) */
+        FLAG_ARRIVED = 0, /* reached the target origin */
+        FLAG_SHOT = 1,    /* released by Shoot() (KIND_HOLD) */
+        /* Suppresses retrying SE_WV38_VPSTUCK on arrival (KIND_HOLD). */
+        FLAG_ARRIVAL_SE_REQUESTED = 2
     };
 
     /* kind (name inferred) comes from a function of the command (fn_80237EDC for
@@ -119,8 +120,9 @@ CHECK_SIZEOF(VacuumObject, 0x8);
  * the object's weapon about it; its destructor tells the weapon again (both by the object's kind:
  * KIND_ABSORB changes the weapon's count, KIND_HOLD hands the weapon the object or an empty
  * pointer). Its Update finishes the task when the object is no longer valid or its flags say so
- * (by kind); for KIND_HOLD on arrival it sets FLAG_ARRIVAL_SE_REQUESTED and requests sound 0x2026
- * once, and still calls the object's Update on that frame unless FLAG_SHOT finishes the task. */
+ * (by kind); for KIND_HOLD on arrival it sets FLAG_ARRIVAL_SE_REQUESTED and requests
+ * SE_WV38_VPSTUCK once, and still calls the object's Update on that frame unless FLAG_SHOT finishes
+ * the task. */
 class VacuumObjectTask : public Task {
   public:
     VacuumObjectTask(const boost::shared_ptr<VacuumObject> &object);

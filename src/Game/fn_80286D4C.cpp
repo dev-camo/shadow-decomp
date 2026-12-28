@@ -6,6 +6,7 @@
 #include "Game/PlayerEffect.h"
 #include "Game/CharacterResourceManager.h"
 #include "Game/StageInfoTable.h"
+#include "Game/SoundId.h"
 
 /* Circuit (stg0200), eWorld (stg0403) and BossLast (stg0710) stage callbacks (names inferred from
  * the stage table and the Japanese step messages in the North American Xbox release at
@@ -13,7 +14,7 @@
  * non-null manager for the Initialize and Finish callbacks. */
 bool OnCircuitStageInitialize() {
     CharacterResourceManagerSingleton::Instance()->AddRef(CharacterResourceManager::KIND_ESHADOW);
-    SetPlayerGroundEffect(0, -1, 0x1A6, -1, 0x7010);
+    SetPlayerGroundEffect(0, -1, 0x1A6, -1, SE_Z0016_FOOTSTEP_M);
     return true;
 }
 
@@ -33,7 +34,7 @@ bool OnCircuitStageFinish() {
 
 bool OnEWorldStageInitialize() {
     CharacterResourceManagerSingleton::Instance()->AddRef(CharacterResourceManager::KIND_ESHADOW);
-    SetPlayerGroundEffect(0, -1, 0x1A6, -1, 0x7010);
+    SetPlayerGroundEffect(0, -1, 0x1A6, -1, SE_Z0016_FOOTSTEP_M);
     return true;
 }
 

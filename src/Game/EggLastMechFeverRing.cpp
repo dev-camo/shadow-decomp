@@ -24,6 +24,7 @@
 #include "Game/Geometry.h"
 #include "Game/TaskManager.h"
 #include "Game/ScoreData.h"
+#include "Game/SoundId.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 #include "boost/weak_ptr.hpp"
@@ -242,7 +243,8 @@ void EggLastMechFeverRingGenerator::Update(float dt) {
 
     if (m_playSound) {
         m_playSound = false;
-        AudioManager::Instance()->Play(0xE00C, &m_params.position, 0, SE_OPTION_POSITION);
+        AudioManager::Instance()->Play(SE_SY12_LOSTRINGS, &m_params.position, 0,
+                                       SE_OPTION_POSITION);
     }
 
     int count = 0;

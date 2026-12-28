@@ -17,11 +17,11 @@ class GiantLanternSetState;
 
 /* GiantLantern (class name from RTTI; the gadget's descriptor has the same name): a gadget without
  * a model of its own. A probe sphere around its character info carries an attack object, and an
- * attack with fire lights the lantern. Once lit it starts an effect at its position, plays the
- * sounds 0x7431 and 0x7430, sets the state of its com id, adds one to the count of the dark mission
- * if there is one, calls SetAdapter::KeepState on its owner and drops the mission target
- * (GiMissionTarget::Create) that it shows above itself while unlit (behaviour inferred). Method and
- * member names are inferred unless they are placeholders. */
+ * attack with fire lights the lantern. Once lit it starts an effect at its position, plays
+ * SE_Z4049_IGNITE and SE_Z4048_TORCHFIRE, sets the state of its com id, adds one to the count of
+ * the dark mission if there is one, calls SetAdapter::KeepState on its owner and drops the mission
+ * target (GiMissionTarget::Create) that it shows above itself while unlit (behaviour inferred).
+ * Method and member names are inferred unless they are placeholders. */
 class GiantLantern : public Gadget {
   public:
     /* Bit indices in m_flags (name inferred from OnDamage and UpdateBody). */

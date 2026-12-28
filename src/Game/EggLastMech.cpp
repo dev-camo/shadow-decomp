@@ -383,13 +383,14 @@ void EggLastMech::OnHitBefore(AttackCallbackParam &param) {
 void EggLastMech::OnHitAfter(AttackCallbackParam &param) {}
 
 /* Halves m_velocity. For a Chaos Blast, an explosion or a homing bullet whose attack object still
- * exists, sets param.m_result to ATTACK_RESULT_DAMAGED and passes 0x6002 (RandomInt(2) nonzero) or
- * 0x6003 to m_effectController->PlaySoundAtMech; otherwise, when param.m_defenderRange is not null
- * and its field_0x20 is kTargetFrame, sets it to ATTACK_RESULT_DAMAGED too and passes 0x7F36. Then,
- * when that is the result (also when it is only left from the mech's own attack on the same object,
- * see AttackCallbackParam::m_result), it takes the damage (ApplyDamage) and passes 0x225,
- * param.m_point and the angles of param.field_0x40 (GetAngleXY) to LaunchEffectAtDirection; every
- * other attack is blocked. m_effectController is used without a test. */
+ * exists, sets param.m_result to ATTACK_RESULT_DAMAGED and passes SE_EN002_MECHDAMAGE1
+ * (RandomInt(2) nonzero) or SE_EN003_MECHDAMAGE2 to m_effectController->PlaySoundAtMech;
+ * otherwise, when param.m_defenderRange is not null and its field_0x20 is kTargetFrame, sets it to
+ * ATTACK_RESULT_DAMAGED too and passes SE_ZF054_DAMAGE1. Then, when that is the result (also when
+ * it is only left from the mech's own attack on the same object, see
+ * AttackCallbackParam::m_result), it takes the damage (ApplyDamage) and passes 0x225, param.m_point
+ * and the angles of param.field_0x40 (GetAngleXY) to LaunchEffectAtDirection; every other attack is
+ * blocked. m_effectController is used without a test. */
 void EggLastMech::OnDamage(AttackCallbackParam &param) {
     /* Read before the call: the original loads param.m_defenderRange before Vector3::Scale. */
     SonicteamUSA::System::Range::RangeBase *part = param.m_defenderRange;
@@ -405,7 +406,7 @@ void EggLastMech::OnDamage(AttackCallbackParam &param) {
         }
     } else if (part != 0 && part->field_0x20 == kTargetFrame) {
         param.m_result = ATTACK_RESULT_DAMAGED;
-        m_effectController->PlaySoundAtMech(0x7F36);
+        m_effectController->PlaySoundAtMech(SE_ZF054_DAMAGE1);
     }
 
     if (param.m_result == ATTACK_RESULT_DAMAGED) {
@@ -447,8 +448,8 @@ void EggLastMech::ApplyDamage(AttackCallbackParam &param) {
 /* The model's motion events; the payload is read as words. Event 0x5000 with the first word 1 calls
  * m_slotManager->SelectSlot for the player's side when player 0 has no lives left, and for the
  * boss's side otherwise; with the first word 2 it fires a missile (FireMissile) of m_slotManager's
- * last kind from the frame the second word selects. Events 0x5003 and 0xD004 pass 0x7F2E to
- * m_effectController->PlaySoundAtMech for the first word 0x24 (without a test of
+ * last kind from the frame the second word selects. Events 0x5003 and 0xD004 pass SE_ZF046_START
+ * to m_effectController->PlaySoundAtMech for the first word 0x24 (without a test of
  * m_effectController) and create object 7 (fn_8034DF48) for 0x21. Events without a payload are
  * ignored. */
 void EggLastMech::OnMotionEvent(EnemyMotionEventArg &event) {
@@ -481,7 +482,7 @@ void EggLastMech::OnMotionEvent(EnemyMotionEventArg &event) {
         if (data != 0) {
             switch (data[0]) {
             case 0x24:
-                m_effectController->PlaySoundAtMech(0x7F2E);
+                m_effectController->PlaySoundAtMech(SE_ZF046_START);
                 break;
             case 0x21:
                 fn_8034DF48(7, -2);
@@ -530,8 +531,9 @@ static const int s_shotFrames[6] = {0x13BB, 0x13C5, 0x13BC, 0x13C6, 0x13BD, 0x13
  * m_target returns (GetTarget), when m_player still exists, is a Player::PlayerBase and has that
  * object. For SLOT_SIDE_PLAYER the owner is what GetExternalOption returns for m_player and the
  * target is the boss's own Target. Nothing is fired when the owner or the target has expired, or
- * when the LockonTarget allocation fails; a fired shot also passes 0x201E to
- * m_effectController->PlaySoundAtMech (without a test) and sound 0x201D to AudioManager::Play. */
+ * when the LockonTarget allocation fails; a fired shot also passes SE_WV30_GUNLOFIRE to
+ * m_effectController->PlaySoundAtMech (without a test) and SE_WV29_GUNLOCKON to
+ * AudioManager::Play. */
 void EggLastMech::FireMissile(SlotSide side, int index) {
     boost::weak_ptr<CharInfo> owner;
     boost::weak_ptr<Target> target;
@@ -565,15 +567,15 @@ void EggLastMech::FireMissile(SlotSide side, int index) {
                 side == SLOT_SIDE_BOSS ? Weapon::Bullet::Side::Enemy : Weapon::Bullet::Side::Player,
                 position, direction, g_zeroVector);
             g_eggLastMechBulletDescription.create(params);
-            m_effectController->PlaySoundAtMech(0x201E);
-            AudioManager::Instance()->Play(0x201D, 0, 0);
+            m_effectController->PlaySoundAtMech(SE_WV30_GUNLOFIRE);
+            AudioManager::Instance()->Play(SE_WV29_GUNLOCKON, 0, 0);
         }
     }
 }
 
 /* Spawns a ThrowBomb (kind 2) via SpawnThrowBomb under the Enemy root at model frame kTargetFrame,
  * with initial velocity (0, 100, 0) plus half of the boss's velocity when side is SLOT_SIDE_BOSS, a
- * 10-second fuse and explosion radius 20, and plays sound 0x6037 at that position. */
+ * 10-second fuse and explosion radius 20, and plays SE_EN055_KUMIBOMB at that position. */
 void EggLastMech::SpawnBomb(SlotSide side) {
     Vector3 velocity(0.0f, 100.0f, 0.0f);
     if (side == SLOT_SIDE_BOSS) {

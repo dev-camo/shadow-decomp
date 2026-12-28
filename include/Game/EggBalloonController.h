@@ -32,7 +32,7 @@ class Controller : public Task {
      *   path control, updates it once with the object's character info, turns the character info by
      *   s_turnStep (with its other two rotation angles cleared) and places the model;
      * - moving, while the object pointer is not null: unless FLAG_WAITING or FLAG_STOPPED is set,
-     *   updates the path control, turns the character info as above and plays the sound 0x754C on
+     *   updates the path control, turns the character info as above and plays SE_Z5076_EBENGINE on
      *   it. Then places the model and updates the object. When the path control reported the end of
      *   its path and its NextRoute returns false, the state becomes routes-ended; when the object's
      *   IsFinished returns true, it becomes finished;
