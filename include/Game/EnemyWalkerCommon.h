@@ -23,7 +23,7 @@ class EnemyWalkerCommon : public TEnemyCommonBase,
                           public EnemyMoveWalker,
                           public TEnemySetBase {
   public:
-    EnemyWalkerCommon(UnkEnemyKind kind) : TEnemyCommonBase(kind) {
+    EnemyWalkerCommon(EnemyKind kind) : TEnemyCommonBase(kind) {
         SetEnemy(this);
         m_display = this;
         m_movement = this;

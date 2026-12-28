@@ -13,7 +13,7 @@ class TEnemyCommonBase : public EnemyRefBase, public EnemyParamCommon, public En
     /* The constructor and the destructor are inline: the DOL's copies (0x8018F1D8 and 0x8018E8D4,
      * USA (GUPE8P)) are in BkSoldier's file, the first that calls them. kind is passed on to the
      * bases. */
-    TEnemyCommonBase(UnkEnemyKind kind) : EnemyRefBase(kind) {
+    TEnemyCommonBase(EnemyKind kind) : EnemyRefBase(kind) {
         SetEnemy(this);
         m_parameter = this;
         m_status = this;

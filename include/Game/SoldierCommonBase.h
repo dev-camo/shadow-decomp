@@ -35,7 +35,7 @@ class SoldierCommonBase : public EnemyWalkerCommon {
      * The linker kept BkSoldier's vtables; of GunSoldier's it left 0x730 bytes (USA 0x805390D4) in
      * which the vtables' offset words still stand, at the same distances as in BkSoldier's (from
      * 0x805316AC on). */
-    SoldierCommonBase(UnkEnemyKind kind) : EnemyWalkerCommon(kind) {
+    SoldierCommonBase(EnemyKind kind) : EnemyWalkerCommon(kind) {
         field_0x270 = false;
         field_0x274 = 0;
         field_0x278 = 0;

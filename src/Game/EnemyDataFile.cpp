@@ -1,8 +1,8 @@
-/* Per-kind enemy resource file names, and a per-kind int with its accessor; original filename
- * unknown. */
-#include "Game/fn_801A04C0.h"
+#include "Game/EnemyDataFile.h"
 
-const char *const lbl_804CBF2C[15][4] = {
+/* Default names in EnemyKind order. Some differ from the files on disc. GunSoldier and
+ * EggPierrot add suffixes to their archive names, and BkNinja uses NINJABK.BON. */
+const char *const g_enemyFileNames[15][4] = {
     {"GunSoldierData.one", "SOLDIERGUN.DFF", "SOLDIERGUN.BON", "GUNSOLDIER.MTP"},
     {"GunBeetleData.one", "BEETLEBOMB.DFF", "BEETLEBOMB.BON", "GUNBEETLE.MTP"},
     {"GunBigFootData.one", "BIGFOOTA.DFF", "BIGFOOTA.BON", "GUNBIGFOOT.MTP"},
@@ -20,11 +20,11 @@ const char *const lbl_804CBF2C[15][4] = {
     {"EggShadowAndroidData.one", "SHADOW.DFF", "SHADOW.BON", ""},
 };
 
-/* One int per enemy kind, returned by fn_801A04C0 (meaning unknown). */
-const int lbl_804CC01C[15] = {
+/* ResourceOneFile::GetData counts from 2. BkLarva has no .CCL file. */
+const int s_collisionDataIndices[15] = {
     6, 11, 9, 11, 5, 7, 6, 5, 9, -1, 12, 5, 6, 6, 6,
 };
 
-int fn_801A04C0(UnkEnemyKind kind) {
-    return lbl_804CC01C[kind];
+int GetEnemyCollisionDataIndex(EnemyKind kind) {
+    return s_collisionDataIndices[kind];
 }

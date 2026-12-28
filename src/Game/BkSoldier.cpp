@@ -151,7 +151,7 @@ Matrix34 fn_8018F870(const Angle3 *rotation, RotateOrder order) {
     return matrix;
 }
 
-inline Enemy::Enemy(UnkEnemyKind kind)
+inline Enemy::Enemy(EnemyKind kind)
     : EnemyParamObjBase(&lbl_805EF6E8), EnemyStatusObjBase(&lbl_805EF6EC),
       EnemyDispObjBase(&lbl_80580F78), EnemyMoveObjBase(&lbl_805EF6F0),
       EnemyCtrlObjBase(&lbl_80580F88), EnemySetObjBase(&lbl_805EF6F4),

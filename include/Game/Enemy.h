@@ -3,7 +3,7 @@
 
 #include "Game/EnemyCharInfo.h"
 #include "Game/RotateOrder.h"
-#include "Game/UnkEnemyKind.h"
+#include "Game/EnemyKind.h"
 #include "Game/ResourceKey.h"
 #include "Game/EnemyBoundary.h"
 #include "Game/EnemyManager.h"
@@ -70,7 +70,7 @@ class Enemy : public EnemyParamObjBase,
               public EnemyCtrlObjBase,
               public EnemySetObjBase {
   public:
-    Enemy(UnkEnemyKind kind);
+    Enemy(EnemyKind kind);
     /* Sets the enemy's entry in the enemy manager's map to 0 and lowers the manager's count
      * (EnemyManager::Unregister). Defined in the class: the DOL's one copy (USA
      * (GUPE8P) 0x8018E9B0) stands in BkSoldier.cpp, the first file in link order whose destructors
@@ -245,7 +245,7 @@ class Enemy : public EnemyParamObjBase,
 
     /* Returns the enemy's kind (name inferred). The original keeps one copy (USA (GUPE8P)
      * 0x801A642C) in EnemyParamCommon's file, after the first caller that does not expand it. */
-    UnkEnemyKind GetKind() const {
+    EnemyKind GetKind() const {
         return m_kind;
     }
 
@@ -277,7 +277,7 @@ class Enemy : public EnemyParamObjBase,
     }
 
     /* 0x1C */ CharInfo::Id m_charInfoId;    /* for the kind (name inferred) */
-    /* 0x20 */ UnkEnemyKind m_kind;          /* name inferred */
+    /* 0x20 */ EnemyKind m_kind;             /* name inferred */
     /* 0x24 */ ResourceKey m_resourceKey;    /* the kind's data file (name inferred) */
     /* 0x28 */ int m_registrationId;         /* from EnemyManager::Register (name inferred) */
     /* 0x2C */ unsigned int m_creationFrame; /* stage frame when this enemy was created */
@@ -312,7 +312,7 @@ extern "C" Matrix34 fn_8018F870(const Angle3 *rotation, RotateOrder order);
 extern const u32 g_enemyCollisionFlags[2];
 
 /* The name that Enemy gives its CharInfo for this kind (function name inferred). */
-const char *GetEnemyKindName(UnkEnemyKind kind);
+const char *GetEnemyKindName(EnemyKind kind);
 
 /* Sets the flags in the shared .CCL data up to the first null shape pointer. Returns the
  * range list or null if the resource is missing (function name and return type inferred). */

@@ -4,7 +4,7 @@
 #include "Game/EnemyParaFunc.h"
 #include "Game/EnemyReferer.h"
 #include "Game/UnkEnemyParaData_8017B8E4.h"
-#include "Game/UnkEnemyKind.h"
+#include "Game/EnemyKind.h"
 
 /* Original class and base names come from RTTI. */
 class EnemyParamCommon : public virtual EnemyReferer, public EnemyParaFunc {
@@ -13,10 +13,10 @@ class EnemyParamCommon : public virtual EnemyReferer, public EnemyParaFunc {
     ~EnemyParamCommon();
 
     virtual EnemyGroup GetGroup() const;
-    virtual const char *fn_8019B46C() const;
-    virtual const char *fn_8019B474() const;
-    virtual const char *fn_8019B47C() const;
-    virtual const char *fn_8019B484() const;
+    virtual const char *GetArchiveFileName() const;
+    virtual const char *GetModelFileName() const;
+    virtual const char *GetBoneFileName() const;
+    virtual const char *GetMotionFileName() const;
     virtual const float *fn_8019B48C() const;
     virtual float GetMoveSpeed() const;
     virtual float fn_8019B494() const;
@@ -24,7 +24,7 @@ class EnemyParamCommon : public virtual EnemyReferer, public EnemyParaFunc {
     virtual float fn_8019B4A4() const;
     virtual float fn_8019B4AC() const;
     virtual float GetTurnSpeed() const;
-    virtual int fn_8019B4B4() const;
+    virtual int GetCollisionDataIndex() const;
     virtual int fn_80192B58() const;
     // Slots 0x40 and 0x44 are defined in the class: the DOL keeps the EggPawn file's copies
     // (0x8017B8E4 and 0x8017B8EC, USA), among that file's copies for EggPawn's vtable.
@@ -73,6 +73,6 @@ CHECK_SIZEOF(EnemyParamCommon, 0x10);
 extern const float lbl_804CC424[15][7];
 extern const float lbl_804CC604[15][3];
 
-unsigned short fn_801A61E4(UnkEnemyKind kind);
+unsigned short fn_801A61E4(EnemyKind kind);
 
 #endif
