@@ -10,7 +10,6 @@
 #include "Game/GadgetCallback.h"
 #include "Game/GadgetCommand.h"
 #include "Game/GadgetTypeInfo.h"
-#include "Game/UnkActor_800740E4.h"
 #include "Game/GameState.h"
 #include "Game/MissionManager.h"
 #include "Game/ResourceRequest.h"

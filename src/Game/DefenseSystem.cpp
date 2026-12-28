@@ -19,7 +19,6 @@
 #include "Game/GadgetTypeInfo.h"
 #include "Game/AngleConversion.h"
 #include "Game/MetersToUnits.h"
-#include "Game/UnkActor_800740E4.h"
 #include "Game/SetAdapter.h"
 #include "Game/GameState.h"
 #include "Game/SwitchManager.h"
@@ -138,7 +137,7 @@ void DefenseSystem::UpdateBody(float dt) {
 
         {
             boost::shared_ptr<Mission::Mission> mission =
-                fn_800740E4(MissionManager::Instance(), s_breakModels->missionType).lock();
+                MissionManager::Instance()->GetMission(s_breakModels->missionType).lock();
 
             if (mission.get() != 0) {
                 mission->AddCount(1, Mission::Counter::Success);

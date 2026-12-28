@@ -8,7 +8,6 @@
 #include "Game/HeavyDogCtrlUnit.h"
 #include "Game/HeavyDogVarParam.h"
 #include "Game/MotionUtility.h"
-#include "Game/UnkActor_800740E4.h"
 #include "Game/fn_80169BB0.h"
 #include "Game/Geometry.h"
 #include "Game/MotionControl.h"

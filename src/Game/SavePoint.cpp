@@ -20,7 +20,6 @@
 #include "Game/GadgetTypeInfo.h"
 #include "Game/MetersToUnits.h"
 #include "Game/SavePointSelect.h"
-#include "Game/UnkActor_800740E4.h"
 #include "Game/Player.h"
 #include "Game/GameState.h"
 #include "Game/GadgetCharCollision.h"

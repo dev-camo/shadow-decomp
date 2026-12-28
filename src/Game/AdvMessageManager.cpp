@@ -7,7 +7,6 @@
 #include "Game/Singleton.h"
 #include "Game/TCsdSystem.h"
 #include "Game/TMessageDisp.h"
-#include "Game/UnkActor_800740E4.h"
 #include "Game/UnkManager_80109D64.h"
 #include "Game/SaveMessageManager.h"
 #include "Game/PalSel.h"

@@ -10,7 +10,6 @@
 #include "Game/StageSequenceManager.h"
 #include "Game/TGameInfomation.h"
 #include "Game/TPjsEventActionManager.h"
-#include "Game/UnkActor_800740E4.h"
 #include "Game/EffectScreenParamsRW3.h"
 #include "Game/UnkGameTime_801E45A4.h"
 #include "Game/GameState.h"
@@ -394,7 +393,7 @@ void GoalAction::InitGoal() {
     if (!g_gameState.currentStage.isBoss) {
         for (int i = 0; i < Mission::Type::Count; ++i) {
             boost::shared_ptr<Mission::Mission> mission =
-                fn_800740E4(MissionManager::Instance(), i).lock();
+                MissionManager::Instance()->GetMission(static_cast<Mission::Type::Id>(i)).lock();
             if (mission && mission->IsCompleted()) {
                 m_missionType = static_cast<Mission::Type::Id>(i);
             }

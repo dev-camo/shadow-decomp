@@ -5,7 +5,6 @@
 #include "Game/CsdOneShot.h"
 #include "Game/EffectElement.h"
 #include "Game/EffectManagerPJS.h"
-#include "Game/UnkActor_800740E4.h"
 #include "Game/GameState.h"
 #include "Game/AudioManager.h"
 #include "Game/fn_80169BB0.h"

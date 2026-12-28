@@ -9,7 +9,6 @@
 #include "Game/PlayerBase.h"
 #include "Game/PlayerCalc.h"
 #include "Game/PlayerController.h"
-#include "Game/UnkActor_800740E4.h"
 #include "Game/MissionManager.h"
 #include "Game/UnkWorldProbe_80021FE4.h"
 #include "Game/PlayerUtility.h"

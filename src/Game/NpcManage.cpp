@@ -4,7 +4,6 @@
 #include "Game/NpcManage.h"
 #include "Game/Npc.h"
 #include "Game/PlayerCommands.h"
-#include "Game/UnkActor_800740E4.h"
 #include "Game/MissionManager.h"
 #include <algorithm>
 #include <vector>

@@ -3,7 +3,6 @@
  * first). */
 #include "Game/fn_802285A0.h"
 #include "Game/GameState.h"
-#include "Game/MissionType.h"
 
 /* The character names, indexed like g_characterTable (name inferred from the strings and from the
  * SET_CHARACTOR gadget, which shows them as its "Characotr" choices). */
@@ -15,7 +14,7 @@ static const char *s_characterNames[20] = {
 };
 
 const CharacterRecord g_characterTable[20] = {
-    {-1, 0.0f, 0, 1, 1, 0, 0.0f, 0.0f, 0.0f, 35, 36, 255, 255, 255},                   /* --- */
+    {Mission::Type::None, 0.0f, 0, 1, 1, 0, 0.0f, 0.0f, 0.0f, 35, 36, 255, 255, 255},  /* --- */
     {Mission::Type::Hero, 1.0f, 1, 1, 1, 0, 0.0f, 0.0f, 0.0f, 537, 538, 0, 90, 170},   /* Sonic */
     {Mission::Type::Hero, 0.9f, 0, 1, 1, 0, 0.0f, 0.0f, 0.0f, 531, 532, 255, 166, 25}, /* Tails */
     {Mission::Type::Hero, 1.0f, 0, 1, 1, 0, 0.0f, 0.0f, 0.0f, 533, 534, 237, 25, 58}, /* Knuckles */
@@ -46,8 +45,8 @@ const char *GetCharacterName(int kind) {
     return s_characterNames[kind];
 }
 
-int GetCharacterMission(int character) {
-    int mission = g_characterTable[character].mission;
+Mission::Type::Id GetCharacterMission(int character) {
+    Mission::Type::Id mission = g_characterTable[character].mission;
 
     /* The EggMonitor belongs to the hero mission while g_gameState.currentStage.stageNumber is 402,
      * the value NpcEggMonitor's constructor also tests (meaning unknown). */

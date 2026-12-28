@@ -2,7 +2,6 @@
  * translation unit (deferred inlining emits last-defined first). */
 #include "Game/MissionManagerTask.h"
 #include "Game/MinMax.h"
-#include "Game/UnkActor_800740E4.h"
 #include "Game/GameState.h"
 #include "Game/MissionManager.h"
 #include "Game/StageActionManager.h"
@@ -40,7 +39,8 @@ void MissionManager::Initialize(Task *parent, Stage::Id stage) {
             StageInfoTable::Instance()->GetRecord(stage)->hardMissionId, Mission::Type::Normal);
     } else {
         for (int i = 0; i < Mission::Type::Count; i++) {
-            s32 id = StageInfoTable::Instance()->GetMissionId(m_stage, i);
+            s32 id = StageInfoTable::Instance()->GetMissionId(m_stage,
+                                                              static_cast<Mission::Type::Id>(i));
             m_missions[i] = m_factory.CreateMission(id, static_cast<Mission::Type::Id>(i));
         }
     }

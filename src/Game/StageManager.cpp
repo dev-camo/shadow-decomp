@@ -14,7 +14,6 @@
 #include "Game/PathCtrl.h"
 #include "Game/TBlockManage.h"
 #include "Game/Task.h"
-#include "Game/UnkActor_800740E4.h"
 #include "Game/BulletManagerTask.h"
 #include "Game/CharCommandManagerTask.h"
 #include "Game/CharaColliManageTask.h"

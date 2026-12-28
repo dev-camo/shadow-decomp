@@ -5,7 +5,6 @@
 #include "Game/TMovieManager.h"
 #include "Game/TPjsEventActionManager.h"
 #include "Game/Task.h"
-#include "Game/UnkActor_800740E4.h"
 #include "Game/AllocateMemory.h"
 #include "Game/FileManager.h"
 #include "Game/GameState.h"

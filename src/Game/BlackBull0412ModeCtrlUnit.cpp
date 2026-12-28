@@ -13,7 +13,6 @@
 #include "Game/EffectManagerPJS.h"
 #include "Game/MotionUtility.h"
 #include "Game/SharedConstants.h"
-#include "Game/UnkActor_800740E4.h"
 #include "Game/GameState.h"
 #include "Game/StageActionManager.h"
 #include "Game/AudioManager.h"

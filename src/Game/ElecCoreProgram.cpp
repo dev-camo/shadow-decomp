@@ -18,7 +18,6 @@
 #include "Game/FrameRotationAxes.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/SharedConstants.h"
-#include "Game/UnkActor_800740E4.h"
 #include "Game/MaterialState.h"
 #include "Game/UnkPartFrameSearch.h"
 #include "Game/fn_80169BB0.h"
@@ -125,7 +124,7 @@ void ElecCoreProgram::UpdateBody(float dt) {
     case STATE_BREAKING:
         if (m_time >= 1.0f) {
             boost::shared_ptr<Mission::Mission> mission =
-                fn_800740E4(MissionManager::Instance(), Mission::Type::Dark).lock();
+                MissionManager::Instance()->GetMission(Mission::Type::Dark).lock();
 
             if (mission.get() != 0 && !mission->IsCompleted()) {
                 mission->SetInProgress(true);

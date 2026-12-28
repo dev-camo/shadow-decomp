@@ -6,6 +6,7 @@
 #include "Game/MissionFactory.h"
 #include "Game/StageId.h"
 #include "boost/shared_ptr.hpp"
+#include "boost/weak_ptr.hpp"
 #include "layout_check.h"
 
 class Task;
@@ -57,6 +58,11 @@ class MissionManager : public Sonicteam::System::Singleton<MissionManager> {
      * manager; the Xbox release asserts this: "MissionManager::Initialize() Already
      * Initialized!". */
     void Initialize(Task *parent, Stage::Id stage);
+
+    /* The mission of a type, empty when the stage does not have it. type is not checked. */
+    boost::weak_ptr<Mission::Mission> GetMission(Mission::Type::Id type) {
+        return m_missions[type];
+    }
 
     /* 0x00 */ Mission::MissionManagerTask *m_task;
     /* 0x04 */ Stage::Id m_stage;

@@ -15,7 +15,6 @@
 #include "Game/TFogSet.h"
 #include "Game/TPjsEventActionFade.h"
 #include "Game/TPjsEventActionManager.h"
-#include "Game/UnkActor_800740E4.h"
 #include "Game/AllocateMemory.h"
 #include "Game/FileManager.h"
 #include "Game/UnkManager_80109D64.h"

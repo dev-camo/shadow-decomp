@@ -13,7 +13,6 @@
 #include "Game/TGiRingChallenge.h"
 #include "Game/TGiScoreDisplay.h"
 #include "Game/Task.h"
-#include "Game/UnkActor_800740E4.h"
 #include "Game/RsFramework.h"
 #include "Game/GameState.h"
 #include "Game/ItemIcon.h"
@@ -58,9 +57,9 @@ TGameInfomation::TGameInfomation(Task *parent) : Task(parent) {
 
             MissionManager *manager = MissionManager::Instance();
             boost::weak_ptr<Mission::Mission> heroMission =
-                fn_800740E4(manager, Mission::Type::Hero);
+                manager->GetMission(Mission::Type::Hero);
             boost::weak_ptr<Mission::Mission> darkMission =
-                fn_800740E4(manager, Mission::Type::Dark);
+                manager->GetMission(Mission::Type::Dark);
             if (!heroMission.expired()) {
                 GiMissionTarget::LoadModel(Mission::Type::Hero);
             }

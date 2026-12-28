@@ -10,7 +10,6 @@
 #include "Game/Mission.h"
 #include "Game/PlayerBehavior.h"
 #include "Game/PlayerExecuter.h"
-#include "Game/UnkActor_800740E4.h"
 #include "Game/GameState.h"
 #include "Game/MissionManager.h"
 #include "Game/PlayerManager.h"
@@ -21,13 +20,6 @@
 #include "boost/weak_ptr.hpp"
 #include <cmath>
 #include "layout_check.h"
-
-/* Matching workaround: inline keeps fn_800740E4 weak and at its original position (USA (GUPE8P)
- * 0x800740E4); without it the function becomes global and moves to the end of .text. Revisit when
- * MissionManager defines it as an inline member. */
-extern "C" inline boost::weak_ptr<Mission::Mission> fn_800740E4(MissionManager *manager, int id) {
-    return manager->m_missions[id];
-}
 
 namespace Player {
 namespace Npc {
@@ -138,7 +130,7 @@ void Npc::Update() {
             s32 &metFlag = g_gameState.sequence.metCharacters[m_character];
             {
                 boost::weak_ptr<Mission::Mission> weakMission =
-                    fn_800740E4(MissionManager::Instance(), GetMissionType());
+                    MissionManager::Instance()->GetMission(GetMissionType());
                 boost::shared_ptr<Mission::Mission> mission = weakMission.lock();
                 if (mission && !mission->IsFailed()) {
                     mission->SetInProgress(true);

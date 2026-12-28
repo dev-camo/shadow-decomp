@@ -3,11 +3,16 @@
 
 #include "Game/Gadget.h"
 #include "Game/GadgetCharInfo.h"
+#include "Game/MissionType.h"
 #include "boost/shared_ptr.hpp"
 #include "layout_check.h"
 
 /* The gadget parameter in the order of the descriptor's table. */
 struct DebugMissionClearCollisionParams {
+    /* The values of type (named after the parameter's label): the three of Mission::Type and this
+     * one. */
+    enum { TYPE_BOSS = Mission::Type::Count };
+
     /* 0x0 */ u32 type; /* the parameter "0:DK 1:NM 2:HR 3:BOSS" */
 };
 CHECK_SIZEOF(DebugMissionClearCollisionParams, 0x4);

@@ -6,7 +6,6 @@
  * include order is known. */
 #include <vector>
 #include "Game/TimerMessage.h"
-#include "Game/UnkActor_800740E4.h"
 #include "Game/MissionManager.h"
 #include "Game/NearZero.h"
 #include "Game/Geometry.h"

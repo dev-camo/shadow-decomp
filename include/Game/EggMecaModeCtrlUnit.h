@@ -8,7 +8,6 @@
 #include "Game/EffectManagerPJS.h"
 #include "Game/PlayerManage.h"
 #include "Game/PlayerUtility.h"
-#include "Game/UnkActor_800740E4.h"
 #include "Game/StageActionManager.h"
 #include "Game/AudioManager.h"
 #include "Game/UnkPtrList_80028B30.h"

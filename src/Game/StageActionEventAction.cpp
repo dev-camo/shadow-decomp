@@ -4,7 +4,6 @@
 #include "Game/StageAction.h"
 #include "Game/TPauseManager.h"
 #include "Game/TPjsEventActionManager.h"
-#include "Game/UnkActor_800740E4.h"
 #include "Game/GameState.h"
 #include "Game/PlayerManager.h"
 #include "Game/StageStatus.h"

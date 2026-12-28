@@ -12,7 +12,6 @@
 #include "Game/PlayerInput.h"
 #include "Game/PlayerMotion.h"
 #include "Game/PlayerOption.h"
-#include "Game/UnkActor_800740E4.h"
 #include "Game/MissionManager.h"
 #include "Game/NearZero.h"
 #include "Game/StageStatus.h"

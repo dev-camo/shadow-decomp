@@ -15,7 +15,6 @@
 #include "Game/MotionControl.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/SetAdapterState.h"
-#include "Game/UnkActor_800740E4.h"
 #include "Game/CharaColliAttack.h"
 #include "Game/BitSet.h"
 #include "Game/SetAdapter.h"
@@ -171,7 +170,7 @@ void Cream::UpdateBody(float dt) {
 
                     {
                         boost::shared_ptr<Mission::Mission> mission =
-                            fn_800740E4(MissionManager::Instance(), Mission::Type::Hero).lock();
+                            MissionManager::Instance()->GetMission(Mission::Type::Hero).lock();
 
                         if (mission.get() != 0) {
                             mission->AddCount(1, Mission::Counter::Success);

@@ -15,7 +15,6 @@
 #include "Game/Mission.h"
 #include "Game/PathCtrl.h"
 #include "Game/PlayerCommands.h"
-#include "Game/UnkActor_800740E4.h"
 #include "Game/GameState.h"
 #include "Game/UnkRailRoute_8054B8E0.h"
 #include "Game/ResourceManager.h"
@@ -140,7 +139,7 @@ bool UnkPathControl_80322450::NextRoute() {
 
 void UnkPathControl_80322450::SetRoute(int route, float fraction) {
     boost::shared_ptr<Mission::Mission> mission =
-        fn_800740E4(MissionManager::Instance(), Mission::Type::Hero).lock();
+        MissionManager::Instance()->GetMission(Mission::Type::Hero).lock();
 
     if (mission.get() != 0 && mission->IsFailed()) {
         return;
@@ -225,7 +224,7 @@ void Controller::Update(float dt) {
 
         if (pathEnded && !m_pathControl->NextRoute()) {
             boost::shared_ptr<Mission::Mission> mission =
-                fn_800740E4(MissionManager::Instance(), Mission::Type::Hero).lock();
+                MissionManager::Instance()->GetMission(Mission::Type::Hero).lock();
 
             if (mission.get() != 0) {
                 mission->Fail();
@@ -244,7 +243,7 @@ void Controller::Update(float dt) {
         }
         {
             boost::shared_ptr<Mission::Mission> mission =
-                fn_800740E4(MissionManager::Instance(), Mission::Type::Hero).lock();
+                MissionManager::Instance()->GetMission(Mission::Type::Hero).lock();
 
             if (mission.get() != 0) {
                 mission->AddCount(1, Mission::Counter::Success);
@@ -321,7 +320,7 @@ void Controller::OnCommand(CharCommand &command) {
     }
     case 2: {
         boost::shared_ptr<Mission::Mission> mission =
-            fn_800740E4(MissionManager::Instance(), Mission::Type::Hero).lock();
+            MissionManager::Instance()->GetMission(Mission::Type::Hero).lock();
 
         if (mission.get() != 0 && mission->IsFailed()) {
             return;

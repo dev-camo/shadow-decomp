@@ -3,7 +3,6 @@
  * functions last-defined first). */
 #include "Game/DiablonBehaviorBase.h"
 #include "Game/DiablonExecuter.h"
-#include "Game/UnkActor_800740E4.h"
 #include "Game/UnkManager_80109D64.h"
 
 namespace Boss {

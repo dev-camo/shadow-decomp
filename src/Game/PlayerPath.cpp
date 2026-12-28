@@ -7,7 +7,6 @@
 #include "Game/PathCtrl.h"
 #include "Game/Player.h"
 #include "Game/PlayerBase.h"
-#include "Game/UnkActor_800740E4.h"
 #include "Game/MissionManager.h"
 #include "Game/NearZero.h"
 #include "Game/Geometry.h"

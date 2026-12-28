@@ -4,7 +4,6 @@
  * functions last-defined first). */
 #include "Game/HintController.h"
 #include "Game/GadgetTypeInfo.h"
-#include "Game/UnkActor_800740E4.h"
 #include "Game/AllocateMemory.h"
 #include "Game/FileManager.h"
 #include "Game/GameState.h"

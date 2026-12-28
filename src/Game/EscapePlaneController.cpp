@@ -18,7 +18,6 @@
 #include "Game/Mission.h"
 #include "Game/PathCtrl.h"
 #include "Game/PlayerCommands.h"
-#include "Game/UnkActor_800740E4.h"
 #include "Game/GameState.h"
 #include "Game/UnkRailRoute_8054B8E0.h"
 #include "Game/ResourceManager.h"
@@ -328,7 +327,7 @@ void Controller::Update(float dt) {
             m_object->Update(dt);
         }
         boost::shared_ptr<Mission::Mission> mission =
-            fn_800740E4(MissionManager::Instance(), Mission::Type::Dark).lock();
+            MissionManager::Instance()->GetMission(Mission::Type::Dark).lock();
 
         if (mission.get() != 0) {
             mission->AddCount(1, Mission::Counter::Success);
@@ -341,7 +340,7 @@ void Controller::Update(float dt) {
             m_object->Update(dt);
         }
         boost::shared_ptr<Mission::Mission> mission =
-            fn_800740E4(MissionManager::Instance(), Mission::Type::Dark).lock();
+            MissionManager::Instance()->GetMission(Mission::Type::Dark).lock();
 
         if (mission.get() != 0) {
             mission->Fail();

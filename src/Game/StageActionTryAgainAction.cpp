@@ -3,7 +3,6 @@
 #include "Game/GiGameOver.h"
 #include "Game/Singleton.h"
 #include "Game/StageAction.h"
-#include "Game/UnkActor_800740E4.h"
 #include "Game/GameState.h"
 #include "Game/StageActionManager.h"
 #include "Game/SaveMessageManager.h"

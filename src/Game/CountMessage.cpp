@@ -6,7 +6,6 @@
  * include order is known. */
 #include <vector>
 #include "Game/CountMessage.h"
-#include "Game/UnkActor_800740E4.h"
 #include "Game/MissionManager.h"
 #include <algorithm>
 #include <cmath>

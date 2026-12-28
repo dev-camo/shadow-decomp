@@ -9,7 +9,6 @@
 #include "Game/ElecBomb.h"
 #include "Game/DebugDisp.h"
 #include "Game/GadgetTypeInfo.h"
-#include "Game/UnkActor_800740E4.h"
 #include "Game/SetAdapter.h"
 #include "Game/UnkManager_80009548.h"
 #include "Game/AudioManager.h"
@@ -98,7 +97,7 @@ void ElecBomb::UpdateBody(float dt) {
         m_particleCtrl->Play(-1);
         {
             boost::shared_ptr<Mission::Mission> mission =
-                fn_800740E4(MissionManager::Instance(), Mission::Type::Dark).lock();
+                MissionManager::Instance()->GetMission(Mission::Type::Dark).lock();
 
             if (mission.get() != 0) {
                 mission->AddCount(1, Mission::Counter::Success);

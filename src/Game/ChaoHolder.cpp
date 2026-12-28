@@ -260,7 +260,7 @@ void Chao::Update(float dt) {
 
                         {
                             boost::shared_ptr<Mission::Mission> mission =
-                                fn_800740E4(MissionManager::Instance(), Mission::Type::Hero).lock();
+                                MissionManager::Instance()->GetMission(Mission::Type::Hero).lock();
 
                             if (mission.get() != 0) {
                                 mission->AddCount(1, Mission::Counter::Success);

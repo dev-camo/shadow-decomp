@@ -17,7 +17,6 @@
 #include "Game/ColorARGB.h"
 #include "Game/GadgetCallback.h"
 #include "Game/GadgetTypeInfo.h"
-#include "Game/UnkActor_800740E4.h"
 #include "Game/SetAdapter.h"
 #include "Game/GameState.h"
 #include "Game/SwitchManager.h"
@@ -128,14 +127,14 @@ void ElecAccessPanel::UpdateBody(float dt) {
              * first compiles to different code). */
             if (g_gameState.sequence.isHardMode) {
                 boost::shared_ptr<Mission::Mission> mission =
-                    fn_800740E4(MissionManager::Instance(), Mission::Type::Normal).lock();
+                    MissionManager::Instance()->GetMission(Mission::Type::Normal).lock();
 
                 if (mission.get() != 0) {
                     mission->AddCount(1, Mission::Counter::Success);
                 }
             } else {
                 boost::shared_ptr<Mission::Mission> mission =
-                    fn_800740E4(MissionManager::Instance(), Mission::Type::Hero).lock();
+                    MissionManager::Instance()->GetMission(Mission::Type::Hero).lock();
 
                 if (mission.get() != 0) {
                     mission->AddCount(1, Mission::Counter::Success);

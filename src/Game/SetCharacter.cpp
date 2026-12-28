@@ -10,7 +10,6 @@
 #include "Game/MetersToUnits.h"
 #include "Game/Npc.h"
 #include "Game/PlayerCommands.h"
-#include "Game/UnkActor_800740E4.h"
 #include "Game/GameState.h"
 #include "Game/StageActionManager.h"
 #include "Game/PlayerUtility.h"
@@ -101,7 +100,7 @@ void SetCharacterTask::SetCharacter(SetAdapter *owner) {
      * destructor call at 0x80119C9C). */
     {
         boost::weak_ptr<Mission::Mission> mission =
-            fn_800740E4(MissionManager::Instance(), GetCharacterMission(character));
+            MissionManager::Instance()->GetMission(GetCharacterMission(character));
 
         if (!mission.expired() && mission.lock()->IsFailed()) {
             return;

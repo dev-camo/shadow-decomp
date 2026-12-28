@@ -17,7 +17,6 @@
 #include "Game/MetersToUnits.h"
 #include "Game/SetAdapterState.h"
 #include "Game/Target.h"
-#include "Game/UnkActor_800740E4.h"
 #include "Game/BitSet.h"
 #include "Game/SetAdapter.h"
 #include "Game/GameState.h"
@@ -223,7 +222,7 @@ void PowerDeviceNaked::UpdateBody(float dt) {
 
             {
                 boost::shared_ptr<Mission::Mission> mission =
-                    fn_800740E4(MissionManager::Instance(), Mission::Type::Hero).lock();
+                    MissionManager::Instance()->GetMission(Mission::Type::Hero).lock();
 
                 if (mission.get() != 0) {
                     mission->AddCount(1, Mission::Counter::Success);

@@ -18,7 +18,6 @@
 #include "Game/GadgetTypeInfo.h"
 #include "Game/PJSLauncher.h"
 #include "Game/ResourceOneFile.h"
-#include "Game/UnkActor_800740E4.h"
 #include "Game/GameState.h"
 #include "Game/ResourceManager.h"
 #include "Game/UnkSphere_80035CEC.h"

@@ -270,7 +270,7 @@ Stage::Id StageInfoTable::FindStage(int stageNumber) {
     return Stage::None;
 }
 
-s32 StageInfoTable::GetMissionId(Stage::Id stage, int missionType) {
+s32 StageInfoTable::GetMissionId(Stage::Id stage, Mission::Type::Id missionType) {
     const StageInfo *record = &s_records[stage];
     return record->missions[missionType].missionId;
 }
