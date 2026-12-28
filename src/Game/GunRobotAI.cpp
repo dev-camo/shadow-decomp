@@ -46,32 +46,32 @@ void GunRobotAI::fn_8019D4D8() {
     switch (m_robot->fn_801954DC()) {
     case 0:
         if (m_robot->GetWaitActMoveType() == WAIT_ACT_MOVE_STAND) {
-            field_0x28.fn_8019F944(EnemyAIState_EnemyWalkerAI_WaitAction_Standing::Instance());
+            m_stateMachine.ChangeState(EnemyAIState_EnemyWalkerAI_WaitAction_Standing::Instance());
         } else {
-            field_0x28.fn_8019F944(EnemyAIState_EnemyWalkerAI_WaitAction_Moving::Instance());
+            m_stateMachine.ChangeState(EnemyAIState_EnemyWalkerAI_WaitAction_Moving::Instance());
         }
         break;
     case 1:
     case 2:
     case 3:
-        field_0x28.fn_8019F944(EnemyAIState_EnemyWalkerAI_ReturnHome::Instance());
+        m_stateMachine.ChangeState(EnemyAIState_EnemyWalkerAI_ReturnHome::Instance());
         break;
     default:
-        field_0x28.fn_8019F944(EnemyAIState_EnemyWalkerAI_WaitAction_Standing::Instance());
+        m_stateMachine.ChangeState(EnemyAIState_EnemyWalkerAI_WaitAction_Standing::Instance());
         break;
     }
 }
 
 void GunRobotAI::fn_8019D428() {
     if (m_robot->GetWaitActMoveType() == WAIT_ACT_MOVE_STAND) {
-        field_0x28.fn_8019F944(EnemyAIState_EnemyWalkerAI_WaitAction_Standing::Instance());
+        m_stateMachine.ChangeState(EnemyAIState_EnemyWalkerAI_WaitAction_Standing::Instance());
     } else {
-        field_0x28.fn_8019F944(EnemyAIState_EnemyWalkerAI_WaitAction_Moving::Instance());
+        m_stateMachine.ChangeState(EnemyAIState_EnemyWalkerAI_WaitAction_Moving::Instance());
     }
 }
 
 void GunRobotAI::fn_8019D278() {
-    field_0x28.fn_8019F944(EnemyAIState_EnemyBaseAI_Caution::Instance());
+    m_stateMachine.ChangeState(EnemyAIState_EnemyBaseAI_Caution::Instance());
 }
 
 EnemyAIState_GunRobotAI_WeaponAttack *EnemyAIState_GunRobotAI_WeaponAttack::Instance() {
@@ -80,7 +80,7 @@ EnemyAIState_GunRobotAI_WeaponAttack *EnemyAIState_GunRobotAI_WeaponAttack::Inst
 }
 
 void GunRobotAI::fn_8019D1C8() {
-    field_0x28.fn_8019F944(EnemyAIState_GunRobotAI_WeaponAttack::Instance());
+    m_stateMachine.ChangeState(EnemyAIState_GunRobotAI_WeaponAttack::Instance());
 }
 
 void GunRobotAI::fn_8019CCB4() {
@@ -90,17 +90,17 @@ void GunRobotAI::fn_8019CCB4() {
 
 void EnemyAIState_GunRobotAI_WeaponAttack::Enter() {
     m_ai->m_enemy->m_status->fn_8017B61C(m_ai->m_robot->fn_8017FA78(), true);
-    m_ai->field_0x24 = 0;
+    m_ai->m_step = 0;
 }
 
 void EnemyAIState_GunRobotAI_WeaponAttack::Update() {
-    switch (m_ai->field_0x24) {
+    switch (m_ai->m_step) {
     case 0:
         if (m_ai->m_enemy->m_status->fn_8017B700()) {
             m_ai->m_enemy->m_status->fn_8017B61C(m_ai->m_robot->fn_8017EE98(), true);
             m_ai->m_enemy->fn_8017DE10(
                 fn_8019AADC(m_ai->m_robot, &m_ai->m_enemy->GetPosition(), 30.0f));
-            m_ai->field_0x24++;
+            m_ai->m_step++;
         }
         break;
     case 1:
@@ -108,13 +108,13 @@ void EnemyAIState_GunRobotAI_WeaponAttack::Update() {
             m_ai->fn_8019D428();
         } else if (m_ai->m_robot->fn_8019AD0C()) {
             fn_8019B0B0(m_ai->m_enemy, m_ai->field_0x38.fn_8019F65C());
-            m_ai->field_0x24++;
+            m_ai->m_step++;
         }
         break;
     case 2:
         if (m_ai->m_robot->fn_8019ABF4()) {
             m_ai->m_enemy->m_status->fn_8017B61C(m_ai->m_robot->fn_8017FA78(), true);
-            m_ai->field_0x24 = 0;
+            m_ai->m_step = 0;
         }
         break;
     }

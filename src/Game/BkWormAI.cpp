@@ -177,14 +177,14 @@ BkWormAI::BkWormAI() {
 
 void BkWormAI::fn_8019D4D8() {
     m_enemy->m_status->fn_8017B61C(2, true);
-    field_0x28.fn_8019F944(EnemyAIState_BkWormAI_WaitAppear::Instance());
+    m_stateMachine.ChangeState(EnemyAIState_BkWormAI_WaitAppear::Instance());
 }
 
 void BkWormAI::fn_8019D428() {
     if (m_waitToAppear) {
-        field_0x28.fn_8019F944(EnemyAIState_BkWormAI_WaitAppear::Instance());
+        m_stateMachine.ChangeState(EnemyAIState_BkWormAI_WaitAppear::Instance());
     } else {
-        field_0x28.fn_8019F944(EnemyAIState_BkWormAI_WaitStanding::Instance());
+        m_stateMachine.ChangeState(EnemyAIState_BkWormAI_WaitStanding::Instance());
     }
 }
 
@@ -214,21 +214,21 @@ void EnemyAIState_BkWormAI_WaitAppear::Enter() {
     ai->m_enemy->m_status->fn_801A7F64(false);
     m_ai->m_waitToAppear = true;
     m_ai->m_timer.Set(m_ai->m_worm->GetIntervalSec());
-    m_ai->field_0x24 = 0;
+    m_ai->m_step = 0;
 }
 
 void EnemyAIState_BkWormAI_WaitAppear::Update() {
-    switch (m_ai->field_0x24) {
+    switch (m_ai->m_step) {
     case 0:
         if (m_ai->m_enemy->IsInBoundary(*m_ai->fn_8017C3C8()) && m_ai->m_timer.IsExpired()) {
             m_ai->m_worm->PlayHoleEffect(m_ai->m_enemy->GetPosition(), 1);
             m_ai->m_timer.Set(1.0f);
-            m_ai->field_0x24++;
+            m_ai->m_step++;
         }
         break;
     case 1:
         if (m_ai->m_timer.IsExpired()) {
-            m_ai->field_0x28.fn_8019F944(EnemyAIState_BkWormAI_Appear::Instance());
+            m_ai->m_stateMachine.ChangeState(EnemyAIState_BkWormAI_Appear::Instance());
         }
         break;
     }
@@ -251,7 +251,7 @@ void EnemyAIState_BkWormAI_Appear::Enter() {
 void EnemyAIState_BkWormAI_Appear::Update() {
     m_ai->field_0x60.fn_8019F53C(m_ai->field_0x38.fn_8019F65C());
     if (m_ai->m_enemy->m_status->fn_8017B700()) {
-        m_ai->field_0x28.fn_8019F944(EnemyAIState_BkWormAI_WaitStanding::Instance());
+        m_ai->m_stateMachine.ChangeState(EnemyAIState_BkWormAI_WaitStanding::Instance());
     }
 }
 
@@ -267,7 +267,7 @@ void EnemyAIState_BkWormAI_WaitStanding::Update() {
     m_ai->field_0x60.fn_8019F53C(m_ai->field_0x38.fn_8019F65C());
     if (m_ai->m_timer.IsExpired()) {
         m_ai->m_attacksLeft = m_ai->m_worm->m_setData.attackTimes;
-        m_ai->field_0x28.fn_8019F944(EnemyAIState_BkWormAI_Attack::Instance());
+        m_ai->m_stateMachine.ChangeState(EnemyAIState_BkWormAI_Attack::Instance());
     }
 }
 
@@ -280,7 +280,7 @@ void EnemyAIState_BkWormAI_Attack::Enter() {
 void EnemyAIState_BkWormAI_Attack::Update() {
     m_ai->field_0x60.fn_8019F53C(m_ai->field_0x38.fn_8019F65C());
     if (m_ai->m_enemy->m_status->fn_8017B700()) {
-        m_ai->field_0x28.fn_8019F944(EnemyAIState_BkWormAI_AfterAttack::Instance());
+        m_ai->m_stateMachine.ChangeState(EnemyAIState_BkWormAI_AfterAttack::Instance());
     }
 }
 
@@ -296,9 +296,9 @@ void EnemyAIState_BkWormAI_AfterAttack::Update() {
     m_ai->field_0x60.fn_8019F53C(m_ai->field_0x38.fn_8019F65C());
     if (m_ai->m_timer.IsExpired()) {
         if (--m_ai->m_attacksLeft < 1) {
-            m_ai->field_0x28.fn_8019F944(EnemyAIState_BkWormAI_Move::Instance());
+            m_ai->m_stateMachine.ChangeState(EnemyAIState_BkWormAI_Move::Instance());
         } else {
-            m_ai->field_0x28.fn_8019F944(EnemyAIState_BkWormAI_Attack::Instance());
+            m_ai->m_stateMachine.ChangeState(EnemyAIState_BkWormAI_Attack::Instance());
         }
     }
 }
@@ -306,19 +306,19 @@ void EnemyAIState_BkWormAI_AfterAttack::Update() {
 void EnemyAIState_BkWormAI_AfterAttack::Exit() {}
 
 void EnemyAIState_BkWormAI_Move::Enter() {
-    m_ai->field_0x28.fn_8019F9FC();
+    m_ai->m_stateMachine.Lock();
     float time = RandomRange(0.8f, 1.2f);
     m_ai->m_timer.Set(time);
     m_ai->m_enemy->m_status->fn_8017B61C(m_ai->m_enemy->m_parameter->fn_8017E14C(), true);
     Vector3 target;
     m_ai->ChooseMoveTarget(&target);
     m_ai->m_enemy->fn_8017DE10(target);
-    m_ai->field_0x24 = 0;
+    m_ai->m_step = 0;
 }
 
 void EnemyAIState_BkWormAI_Move::Update() {
     Vector3 direction(m_ai->m_enemy->field_0x6C - m_ai->m_enemy->GetPosition());
-    switch (m_ai->field_0x24) {
+    switch (m_ai->m_step) {
     case 0:
         if (m_ai->field_0x60.fn_8019F53C(&direction)) {
             m_ai->m_enemy->m_status->fn_8017B61C(5, true);
@@ -326,7 +326,7 @@ void EnemyAIState_BkWormAI_Move::Update() {
             m_ai->m_enemy->m_status->fn_8017B7D8(true, false);
             m_ai->m_enemy->m_status->fn_801A7F64(false);
             m_ai->m_waitToAppear = true;
-            m_ai->field_0x24++;
+            m_ai->m_step++;
         }
         break;
     case 1:
@@ -339,13 +339,13 @@ void EnemyAIState_BkWormAI_Move::Update() {
             Vector3 &current = m_ai->m_enemy->GetPosition();
             current = target;
             m_ai->m_worm->StopHoleEffect(0);
-            m_ai->field_0x28.fn_8019F9F0();
-            m_ai->field_0x28.fn_8019F944(EnemyAIState_BkWormAI_WaitAppear::Instance());
+            m_ai->m_stateMachine.Unlock();
+            m_ai->m_stateMachine.ChangeState(EnemyAIState_BkWormAI_WaitAppear::Instance());
         }
         break;
     }
 }
 
 void EnemyAIState_BkWormAI_Move::Exit() {
-    m_ai->field_0x28.fn_8019F9F0();
+    m_ai->m_stateMachine.Unlock();
 }

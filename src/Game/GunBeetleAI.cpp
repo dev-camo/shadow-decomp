@@ -64,14 +64,14 @@ GunBeetleAI::GunBeetleAI() {
 
 void GunBeetleAI::fn_8019D428() {
     if (field_0x8C->fn_80183ACC()) {
-        field_0x28.fn_8019F944(EnemyAIState_FlyerCommonAI_MoveOnPath::Instance());
+        m_stateMachine.ChangeState(EnemyAIState_FlyerCommonAI_MoveOnPath::Instance());
     } else {
-        field_0x28.fn_8019F944(EnemyAIState_FlyerCommonAI_WaitFloating::Instance());
+        m_stateMachine.ChangeState(EnemyAIState_FlyerCommonAI_WaitFloating::Instance());
     }
 }
 
 void GunBeetleAI::fn_8019D278() {
-    field_0x28.fn_8019F944(EnemyAIState_GunBeetleAI_Caution::Instance());
+    m_stateMachine.ChangeState(EnemyAIState_GunBeetleAI_Caution::Instance());
 }
 
 void EnemyAIState_GunBeetleAI_Caution::Enter() {
@@ -83,7 +83,7 @@ void EnemyAIState_GunBeetleAI_Caution::Update() {
     direction.y += 10.0f;
     m_ai->field_0x60.fn_8019F2E0(&direction);
     if (m_ai->m_timer.IsExpired()) {
-        m_ai->field_0x28.fn_8019F944(EnemyAIState_GunBeetleAI_Attack::Instance());
+        m_ai->m_stateMachine.ChangeState(EnemyAIState_GunBeetleAI_Attack::Instance());
     }
 }
 
@@ -91,19 +91,19 @@ void EnemyAIState_GunBeetleAI_Caution::Exit() {}
 
 void EnemyAIState_GunBeetleAI_Attack::Enter() {
     m_ai->m_timer.Set(3.0f);
-    m_ai->field_0x24 = 0;
+    m_ai->m_step = 0;
     m_ai->field_0x8C->fn_80183AD4();
 }
 
 void EnemyAIState_GunBeetleAI_Attack::Update() {
     if (!m_ai->m_enemy->IsInBoundary(*m_ai->fn_8017C3C8())) {
-        m_ai->field_0x28.fn_8019F944(EnemyAIState_FlyerCommonAI_WaitFloating::Instance());
+        m_ai->m_stateMachine.ChangeState(EnemyAIState_FlyerCommonAI_WaitFloating::Instance());
     } else {
         Vector3 direction(*m_ai->field_0x38.fn_8019F65C());
         direction.y += 10.0f;
         m_ai->field_0x60.fn_8019F2E0(&direction);
         if (m_ai->m_timer.IsExpired()) {
-            m_ai->field_0x28.fn_8019F944(EnemyAIState_GunBeetleAI_Caution::Instance());
+            m_ai->m_stateMachine.ChangeState(EnemyAIState_GunBeetleAI_Caution::Instance());
         }
     }
 }

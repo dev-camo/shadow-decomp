@@ -129,7 +129,7 @@ void BkWingLargeAI::fn_8019DC9C(CharCommand &command) {
     switch (command.m_type) {
     case 0x14:
         if (!m_wing->fn_80183ACC()) {
-            field_0x28.fn_8019F944(EnemyAIState_BkWingLargeAI_ResistVacuum::Instance());
+            m_stateMachine.ChangeState(EnemyAIState_BkWingLargeAI_ResistVacuum::Instance());
             command.m_flags |= CharCommand::FLAG_RECEIVED;
             return;
         }
@@ -140,21 +140,21 @@ void BkWingLargeAI::fn_8019DC9C(CharCommand &command) {
 
 void BkWingLargeAI::fn_8019D428() {
     if (m_wing->fn_80183ACC()) {
-        field_0x28.fn_8019F944(EnemyAIState_FlyerCommonAI_MoveOnPath::Instance());
+        m_stateMachine.ChangeState(EnemyAIState_FlyerCommonAI_MoveOnPath::Instance());
     } else {
-        field_0x28.fn_8019F944(EnemyAIState_FlyerCommonAI_WaitFloating::Instance());
+        m_stateMachine.ChangeState(EnemyAIState_FlyerCommonAI_WaitFloating::Instance());
     }
 }
 
 void BkWingLargeAI::fn_8019D278() {
     if (m_wing->fn_80183AC4()) {
-        field_0x28.fn_8019F944(EnemyAIState_BkWingLargeAI_Caution::Instance());
+        m_stateMachine.ChangeState(EnemyAIState_BkWingLargeAI_Caution::Instance());
     }
 }
 
 void BkWingLargeAI::fn_8019CCB4() {
     if (m_wing->m_setData.type & 0xF) {
-        field_0x28.fn_8019F944(EnemyAIState_BkWingLargeAI_DeadToAirWing::Instance());
+        m_stateMachine.ChangeState(EnemyAIState_BkWingLargeAI_DeadToAirWing::Instance());
     } else {
         FlyerCommonAI::fn_8019CCB4();
     }
@@ -209,7 +209,7 @@ void EnemyAIState_BkWingLargeAI_Caution::Update() {
     direction.y += 10.0f;
     m_ai->field_0x60.fn_8019F2E0(&direction);
     if (m_ai->m_timer.IsExpired()) {
-        m_ai->field_0x28.fn_8019F944(EnemyAIState_BkWingLargeAI_Attack::Instance());
+        m_ai->m_stateMachine.ChangeState(EnemyAIState_BkWingLargeAI_Attack::Instance());
     }
 }
 
@@ -228,7 +228,7 @@ void EnemyAIState_BkWingLargeAI_Attack::Update() {
         if (!m_ai->m_enemy->IsInBoundary(*m_ai->fn_8017C3C8())) {
             m_ai->fn_8019D428();
         } else {
-            m_ai->field_0x28.fn_8019F944(EnemyAIState_BkWingLargeAI_Caution::Instance());
+            m_ai->m_stateMachine.ChangeState(EnemyAIState_BkWingLargeAI_Caution::Instance());
         }
     }
 }

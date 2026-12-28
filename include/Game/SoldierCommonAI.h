@@ -34,9 +34,7 @@ class SoldierCommonAI : public EnemyBaseAI {
     /* 0x78 */ SoldierCommonBase *field_0x78;
 
   private:
-    // Reconstruction safeguard: a copy would keep the state holder's pointer to the original AI
-    // (EnemyBaseAI's constructor passes it to fn_8019F16C at 0x8019EE7C-0x8019EE8C, which stores
-    // it at 0x8019F180).
+    // Copying is disabled for the same reason as in EnemyBaseAI.
     SoldierCommonAI(const SoldierCommonAI &);
     SoldierCommonAI &operator=(const SoldierCommonAI &);
 };

@@ -175,9 +175,9 @@ void BkChaosAI::fn_8019DC9C(CharCommand &command) {
 /* Waits in Wait when m_combineState is COMBINE_ON, in WaitChibi otherwise. */
 void BkChaosAI::fn_8019D4D8() {
     if (m_chaos->m_combineState == BkChaos::COMBINE_ON) {
-        field_0x28.fn_8019F944(EnemyAIState_BkChaosAI_Wait::Instance());
+        m_stateMachine.ChangeState(EnemyAIState_BkChaosAI_Wait::Instance());
     } else {
-        field_0x28.fn_8019F944(EnemyAIState_BkChaosAI_WaitChibi::Instance());
+        m_stateMachine.ChangeState(EnemyAIState_BkChaosAI_WaitChibi::Instance());
     }
 }
 
@@ -187,14 +187,14 @@ void BkChaosAI::fn_8019D428() {
 
 void BkChaosAI::fn_8019D1C8() {
     if (m_chaos->IsTargetInRollingRange()) {
-        field_0x28.fn_8019F944(EnemyAIState_BkChaosAI_AttackRolling::Instance());
+        m_stateMachine.ChangeState(EnemyAIState_BkChaosAI_AttackRolling::Instance());
     } else {
-        field_0x28.fn_8019F944(EnemyAIState_BkChaosAI_AttackStrech::Instance());
+        m_stateMachine.ChangeState(EnemyAIState_BkChaosAI_AttackStrech::Instance());
     }
 }
 
 void BkChaosAI::fn_8019D278() {
-    field_0x28.fn_8019F944(EnemyAIState_BkChaosAI_Caution::Instance());
+    m_stateMachine.ChangeState(EnemyAIState_BkChaosAI_Caution::Instance());
 }
 
 void BkChaosAI::fn_8019CCB4() {
@@ -210,7 +210,7 @@ void EnemyAIState_BkChaosAI_WaitChibi::Enter() {
  * the boundary and the home rotation while it is not. */
 void EnemyAIState_BkChaosAI_WaitChibi::Update() {
     if (m_ai->m_chaos->m_combineState == BkChaos::COMBINE_ON) {
-        m_ai->field_0x28.fn_8019F944(EnemyAIState_BkChaosAI_Wait::Instance());
+        m_ai->m_stateMachine.ChangeState(EnemyAIState_BkChaosAI_Wait::Instance());
         return;
     }
     if (m_ai->m_enemy->IsInBoundary(*m_ai->fn_8017C3C8())) {
@@ -226,7 +226,7 @@ void EnemyAIState_BkChaosAI_WaitChibi::Exit() {}
 void EnemyAIState_BkChaosAI_Wait::Enter() {
     m_ai->m_enemy->m_status->fn_8017B61C(m_ai->m_enemy->m_parameter->fn_8017EE98(), true);
     m_ai->m_enemy->fn_8017DE10(m_ai->m_enemy->GetHomePosition());
-    m_ai->field_0x24 = 0;
+    m_ai->m_step = 0;
 }
 
 /* Steps: 0 waits for fn_8019AD0C and turns to the home rotation; 1 waits for fn_8019ABF4 and
@@ -237,17 +237,17 @@ void EnemyAIState_BkChaosAI_Wait::Update() {
         m_ai->fn_8019D278();
         return;
     }
-    switch (m_ai->field_0x24) {
+    switch (m_ai->m_step) {
     case 0:
         if (m_ai->m_enemy->fn_8019AD0C()) {
             fn_8019B0F8(m_ai->m_enemy, &m_ai->m_enemy->GetHomeRotation());
-            m_ai->field_0x24++;
+            m_ai->m_step++;
         }
         break;
     case 1:
         if (m_ai->m_enemy->fn_8019ABF4()) {
             m_ai->m_enemy->m_status->fn_8017B61C(m_ai->m_enemy->m_parameter->fn_8017E14C(), true);
-            m_ai->field_0x24++;
+            m_ai->m_step++;
         }
         break;
     case 2:
@@ -260,19 +260,19 @@ void EnemyAIState_BkChaosAI_Wait::Exit() {}
 void EnemyAIState_BkChaosAI_Caution::Enter() {
     m_ai->m_enemy->m_status->fn_8017B61C(m_ai->m_enemy->m_parameter->fn_8017EE98(), true);
     fn_8019B0B0(m_ai->m_enemy, m_ai->field_0x38.fn_8019F65C());
-    m_ai->field_0x24 = 0;
+    m_ai->m_step = 0;
 }
 
 /* Steps: 0 waits for fn_8019ABF4, plays the fn_8018019C motion and starts a 1 second timer; 1
  * attacks when the motion ends or the timer runs out, while m_combinedCount is positive. Except
  * after step 1 has finished, leaving the boundary returns to Wait. */
 void EnemyAIState_BkChaosAI_Caution::Update() {
-    switch (m_ai->field_0x24) {
+    switch (m_ai->m_step) {
     case 0:
         if (m_ai->m_enemy->fn_8019ABF4()) {
             m_ai->m_enemy->m_status->fn_8017B61C(m_ai->m_enemy->m_parameter->fn_8018019C(), true);
             m_ai->m_timer.Set(1.0f);
-            m_ai->field_0x24++;
+            m_ai->m_step++;
         }
         break;
     case 1:
@@ -285,7 +285,7 @@ void EnemyAIState_BkChaosAI_Caution::Update() {
         break;
     }
     if (!m_ai->m_enemy->IsInBoundary(*m_ai->fn_8017C3C8())) {
-        m_ai->field_0x28.fn_8019F944(EnemyAIState_BkChaosAI_Wait::Instance());
+        m_ai->m_stateMachine.ChangeState(EnemyAIState_BkChaosAI_Wait::Instance());
     }
 }
 
@@ -293,7 +293,7 @@ void EnemyAIState_BkChaosAI_Caution::Exit() {}
 
 void EnemyAIState_BkChaosAI_AttackStrech::Enter() {
     m_ai->m_timer.Set(3.0f);
-    m_ai->field_0x24 = 0;
+    m_ai->m_step = 0;
 }
 
 /* Steps: 0 moves towards the target (fn_80196628) until fn_8019ABF4 or the 3 second timer, then
@@ -301,20 +301,20 @@ void EnemyAIState_BkChaosAI_AttackStrech::Enter() {
  * m_combinedCount left it goes to Caution. */
 void EnemyAIState_BkChaosAI_AttackStrech::Update() {
     if (m_ai->m_chaos->m_combinedCount <= 0) {
-        m_ai->field_0x28.fn_8019F944(EnemyAIState_BkChaosAI_Caution::Instance());
+        m_ai->m_stateMachine.ChangeState(EnemyAIState_BkChaosAI_Caution::Instance());
         return;
     }
-    switch (m_ai->field_0x24) {
+    switch (m_ai->m_step) {
     case 0:
         m_ai->m_enemy->fn_8017DE10(m_ai->fn_80196628(-1.0f));
         if (m_ai->m_enemy->fn_8019ABF4() || m_ai->m_timer.IsExpired()) {
             m_ai->m_enemy->m_status->fn_8017B61C(BkChaos::MOTION_ATTACK_STRECH, true);
-            m_ai->field_0x24++;
+            m_ai->m_step++;
         }
         break;
     case 1:
         if (m_ai->m_enemy->m_status->fn_8017B700()) {
-            m_ai->field_0x28.fn_8019F944(EnemyAIState_BkChaosAI_Wait::Instance());
+            m_ai->m_stateMachine.ChangeState(EnemyAIState_BkChaosAI_Wait::Instance());
         }
         break;
     }
@@ -329,7 +329,7 @@ void EnemyAIState_BkChaosAI_AttackRolling::Enter() {
 /* Goes to Caution when MOTION_ATTACK_ROLLING ends or no m_combinedCount is left. */
 void EnemyAIState_BkChaosAI_AttackRolling::Update() {
     if (m_ai->m_enemy->m_status->fn_8017B700() || m_ai->m_chaos->m_combinedCount <= 0) {
-        m_ai->field_0x28.fn_8019F944(EnemyAIState_BkChaosAI_Caution::Instance());
+        m_ai->m_stateMachine.ChangeState(EnemyAIState_BkChaosAI_Caution::Instance());
     }
 }
 

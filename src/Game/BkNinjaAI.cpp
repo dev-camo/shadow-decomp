@@ -131,17 +131,17 @@ BkNinjaAI::~BkNinjaAI() {}
 void BkNinjaAI::fn_8019D4D8() {
     switch (m_ninja->m_setData.appearType) {
     case BkNinja::APPEAR_OFFSET:
-        field_0x28.fn_8019F944(EnemyAIState_EnemyBaseAI_GoHome::Instance());
+        m_stateMachine.ChangeState(EnemyAIState_EnemyBaseAI_GoHome::Instance());
         break;
     case BkNinja::APPEAR_WARP:
     case BkNinja::APPEAR_AIR_SAUCER:
-        field_0x28.fn_8019F944(EnemyAIState_BkNinjaAI_WaitWarp::Instance());
+        m_stateMachine.ChangeState(EnemyAIState_BkNinjaAI_WaitWarp::Instance());
         break;
     case BkNinja::APPEAR_STAND:
-        field_0x28.fn_8019F944(EnemyAIState_EnemyBaseAI_GoHome::Instance());
+        m_stateMachine.ChangeState(EnemyAIState_EnemyBaseAI_GoHome::Instance());
         break;
     default:
-        field_0x28.fn_8019F944(EnemyAIState_EnemyBaseAI_GoHome::Instance());
+        m_stateMachine.ChangeState(EnemyAIState_EnemyBaseAI_GoHome::Instance());
         break;
     }
 }
@@ -149,23 +149,23 @@ void BkNinjaAI::fn_8019D4D8() {
 void BkNinjaAI::fn_8019D428() {
     switch (m_ninja->m_setData.appearType) {
     case BkNinja::APPEAR_OFFSET:
-        field_0x28.fn_8019F944(EnemyAIState_EnemyBaseAI_Wait::Instance());
+        m_stateMachine.ChangeState(EnemyAIState_EnemyBaseAI_Wait::Instance());
         break;
     case BkNinja::APPEAR_WARP:
     case BkNinja::APPEAR_AIR_SAUCER:
-        field_0x28.fn_8019F944(EnemyAIState_BkNinjaAI_WaitWarp::Instance());
+        m_stateMachine.ChangeState(EnemyAIState_BkNinjaAI_WaitWarp::Instance());
         break;
     case BkNinja::APPEAR_STAND:
-        field_0x28.fn_8019F944(EnemyAIState_EnemyBaseAI_Wait::Instance());
+        m_stateMachine.ChangeState(EnemyAIState_EnemyBaseAI_Wait::Instance());
         break;
     default:
-        field_0x28.fn_8019F944(EnemyAIState_EnemyBaseAI_Wait::Instance());
+        m_stateMachine.ChangeState(EnemyAIState_EnemyBaseAI_Wait::Instance());
         break;
     }
 }
 
 void BkNinjaAI::fn_8019D1C8() {
-    field_0x28.fn_8019F944(EnemyAIState_BkNinjaAI_GunAttack::Instance());
+    m_stateMachine.ChangeState(EnemyAIState_BkNinjaAI_GunAttack::Instance());
 }
 
 void EnemyAIState_BkNinjaAI_WaitWarp::Enter() {
@@ -175,7 +175,7 @@ void EnemyAIState_BkNinjaAI_WaitWarp::Enter() {
     m_ai->m_enemy->GetRotation().y = m_ai->m_ninja->GetWarpRotationY();
     m_ai->m_ninja->StartDisappear();
     m_ai->m_timer.Set(1.0f);
-    m_ai->field_0x24 = 0;
+    m_ai->m_step = 0;
 }
 
 float BkNinja::GetWaitInterval() {
@@ -187,17 +187,17 @@ float BkNinja::GetWaitInterval() {
  * disappear time, and 4 warps to the other point unless the target is inside the boundary. */
 void EnemyAIState_BkNinjaAI_WaitWarp::Update() {
     m_ai->m_enemy->m_display->fn_8017F234(false);
-    switch (m_ai->field_0x24) {
+    switch (m_ai->m_step) {
     case 0:
         m_ai->m_enemy->m_display->fn_801812C8();
-        m_ai->field_0x24++;
+        m_ai->m_step++;
     case 1:
         if (m_ai->m_timer.IsExpired()) {
             if (m_ai->m_ninja->m_setData.waitInterval > 0.0f) {
                 m_ai->m_timer.Set(m_ai->m_ninja->GetWaitInterval());
-                m_ai->field_0x24 = 2;
+                m_ai->m_step = 2;
             } else {
-                m_ai->field_0x24 = 100;
+                m_ai->m_step = 100;
             }
             m_ai->m_ninja->StartAppear();
         }
@@ -206,25 +206,25 @@ void EnemyAIState_BkNinjaAI_WaitWarp::Update() {
         if (m_ai->m_timer.IsExpired()) {
             m_ai->m_timer.Set(0.5f);
             m_ai->m_ninja->StartDisappear();
-            m_ai->field_0x24 = 3;
+            m_ai->m_step = 3;
         }
         break;
     case 3:
         if (m_ai->m_timer.IsExpired()) {
             m_ai->m_timer.Set(m_ai->m_ninja->GetWarpDisappearTime());
-            m_ai->field_0x24 = 4;
+            m_ai->m_step = 4;
         }
         break;
     case 4:
         if (m_ai->m_enemy->IsInBoundary(*m_ai->fn_8017C3C8())) {
-            m_ai->field_0x28.fn_8019F944(EnemyAIState_BkNinjaAI_AppearHome::Instance());
+            m_ai->m_stateMachine.ChangeState(EnemyAIState_BkNinjaAI_AppearHome::Instance());
         } else if (m_ai->m_timer.IsExpired()) {
             m_ai->m_ninja->SwitchWarpPos();
             m_ai->m_enemy->m_status->fn_8017B61C(m_ai->m_ninja->GetWarpWaitMotion(), true);
             m_ai->m_enemy->GetPosition() = m_ai->m_ninja->GetWarpPosition();
             m_ai->m_enemy->GetRotation().y = m_ai->m_ninja->GetWarpRotationY();
             m_ai->m_timer.Set(1.0f);
-            m_ai->field_0x24 = 0;
+            m_ai->m_step = 0;
         }
         break;
     case 100:
@@ -240,26 +240,26 @@ void EnemyAIState_BkNinjaAI_WaitWarp::Exit() {
 void EnemyAIState_BkNinjaAI_MoveDisappear::Enter() {
     m_ai->m_ninja->m_warping = true;
     m_ai->m_timer.Set(1.0f);
-    m_ai->field_0x24 = 0;
+    m_ai->m_step = 0;
     m_ai->m_ninja->StartDisappear();
 }
 
 /* Steps: 0 waits for the timer and moves the hidden enemy to a random point within 100 of the
  * target, facing it; 1 restarts the display; 2 waits for the timer and attacks again. */
 void EnemyAIState_BkNinjaAI_MoveDisappear::Update() {
-    switch (m_ai->field_0x24) {
+    switch (m_ai->m_step) {
     case 0:
         if (m_ai->m_timer.IsExpired()) {
             m_ai->m_enemy->GetPosition() =
                 m_ai->m_ninja->FindPositionAround(*m_ai->fn_8017C3C8(), 100.0f);
             m_ai->m_enemy->GetRotation().y = m_ai->field_0x38.fn_8019F6D4();
             m_ai->m_timer.Set(1.0f);
-            m_ai->field_0x24++;
+            m_ai->m_step++;
         }
         break;
     case 1:
         m_ai->m_enemy->m_display->fn_801812C8();
-        m_ai->field_0x24++;
+        m_ai->m_step++;
     case 2:
         if (m_ai->m_timer.IsExpired()) {
             m_ai->fn_8019D1C8();
@@ -283,7 +283,7 @@ void EnemyAIState_BkNinjaAI_AppearHome::Enter() {
     m_ai->m_enemy->GetRotation().y = m_ai->field_0x38.fn_8019F6D4();
     m_ai->m_timer.Set(1.0f);
     m_ai->m_ninja->StartDisappear();
-    m_ai->field_0x24 = 0;
+    m_ai->m_step = 0;
 }
 
 /* Steps: 0 restarts the display; 1 waits for the timer, plays MOTION_WAIT_TYPE0 and shows the
@@ -291,15 +291,15 @@ void EnemyAIState_BkNinjaAI_AppearHome::Enter() {
  * attacks inside it. */
 void EnemyAIState_BkNinjaAI_AppearHome::Update() {
     m_ai->m_enemy->m_display->fn_8017F234(false);
-    switch (m_ai->field_0x24) {
+    switch (m_ai->m_step) {
     case 0:
         m_ai->m_enemy->m_display->fn_801812C8();
-        m_ai->field_0x24++;
+        m_ai->m_step++;
     case 1:
         if (m_ai->m_timer.IsExpired()) {
             m_ai->m_enemy->m_status->fn_8017B61C(BkNinja::MOTION_WAIT_TYPE0, true);
             m_ai->m_ninja->StartAppear();
-            m_ai->field_0x24++;
+            m_ai->m_step++;
         }
         break;
     case 2:
@@ -319,7 +319,7 @@ void EnemyAIState_BkNinjaAI_AppearHome::Exit() {}
 void EnemyAIState_BkNinjaAI_GunAttack::Enter() {
     m_ai->m_enemy->m_status->fn_8017B61C(m_ai->m_enemy->m_parameter->fn_8017EE98(), true);
     m_ai->m_timer.Set(1.0f);
-    m_ai->field_0x24 = 0;
+    m_ai->m_step = 0;
     m_ai->m_shotCount = 0;
 }
 
@@ -328,7 +328,7 @@ void EnemyAIState_BkNinjaAI_GunAttack::Enter() {
  * the AI selects Wait or WaitWarp. Inside, it disappears at the shot limit, turns again if the
  * target is more than 10 degrees off, or fires again. */
 void EnemyAIState_BkNinjaAI_GunAttack::Update() {
-    switch (m_ai->field_0x24) {
+    switch (m_ai->m_step) {
     case 0:
         m_ai->m_enemy->m_display->fn_8017F234(false);
         if (m_ai->field_0x60.fn_8019F53C(m_ai->field_0x38.fn_8019F65C()) ||
@@ -336,7 +336,7 @@ void EnemyAIState_BkNinjaAI_GunAttack::Update() {
             m_ai->m_enemy->m_status->fn_8017B61C(m_ai->m_enemy->m_parameter->fn_8017FA78(), true);
             m_ai->m_enemy->m_display->fn_8017F234(true);
             fn_8019A954(m_ai->m_enemy, 0x606A, true);
-            m_ai->field_0x24++;
+            m_ai->m_step++;
         }
         break;
     case 1:
@@ -349,13 +349,13 @@ void EnemyAIState_BkNinjaAI_GunAttack::Update() {
             int shotLimit = m_ai->m_ninja->m_setData.shootCount;
             int shots = ++m_ai->m_shotCount;
             if (shots >= shotLimit) {
-                m_ai->field_0x28.fn_8019F944(EnemyAIState_BkNinjaAI_MoveDisappear::Instance());
+                m_ai->m_stateMachine.ChangeState(EnemyAIState_BkNinjaAI_MoveDisappear::Instance());
             } else if (std::fabs(m_ai->field_0x38.fn_8019F698()) > DegreesToRadians(10.0f)) {
                 m_ai->m_enemy->m_status->fn_8017B61C(m_ai->m_enemy->m_parameter->fn_8017EE98(),
                                                      true);
                 m_ai->m_enemy->m_display->fn_8017F234(false);
                 m_ai->m_timer.Set(1.0f);
-                m_ai->field_0x24 = 0;
+                m_ai->m_step = 0;
             } else {
                 m_ai->m_enemy->m_status->fn_8017B61C(m_ai->m_enemy->m_parameter->fn_8017FA78(),
                                                      true);

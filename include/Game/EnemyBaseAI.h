@@ -13,42 +13,35 @@ class TEnemyAIState;
 
 class Enemy;
 
-/* The state holder at EnemyBaseAI 0x28 (type name unknown). The current state is at 0x4
- * and the previous one at 0x8. While the byte at 0xC is set, fn_8019F944 leaves them alone.
- * If there is a current state, EnemyBaseAI::UpdateCtrl passes the AI at 0x0 to SetOwner
- * before calling Update. */
-struct Unk8019F944 {
-    /* Clears the words at 0x0-0x8. The DOL has no copy: EnemyBaseAI's constructor has it expanded
-     * (0x8019EE60-0x8019EE68), before it constructs field_0x38. */
-    Unk8019F944();
+/* Each EnemyBaseAI has its own state machine. States can serve several enemies, so SetOwner selects
+ * the AI before Enter, Update or Exit. Names and const qualifiers inferred. */
+struct EnemyAIStateMachine {
+    /* EnemyBaseAI's constructor clears the three pointers inline (USA (GUPE8P)
+     * 0x8019EE60-0x8019EE68). */
+    EnemyAIStateMachine();
 
-    /* Stores ai at 0x0, passes EnemyBaseAI's None state to fn_8019F944 and then clears the byte
-     * at 0xC (0x8019F16C). The original tests the byte before its first write. Portable builds
-     * clear it in the constructor. */
-    void fn_8019F16C(EnemyBaseAI *ai);
-    /* True when a state is stored at 0x4 and it is state, which is not null (0x8019F86C). */
-    bool fn_8019F86C(TEnemyAIState *state);
-    /* Passes the state at 0x8 to fn_8019F944 (0x8019F898). */
-    void fn_8019F898();
-    /* Unless the byte at 0xC is set: when a state is stored at 0x4, passes the word at 0x0 to its
-     * slot 0x0C and calls its slot 0x18; then, when state is not null, moves the word at 0x4 to 0x8,
-     * stores state at 0x4, passes the word at 0x0 to its slot 0x0C and calls its slot 0x10. */
-    void fn_8019F944(TEnemyAIState *state);
-    /* Clear (0x8019F9F0) and set (0x8019F9FC) the byte at 0xC. */
-    void fn_8019F9F0();
-    void fn_8019F9FC();
+    /* Binds the AI, tries to enter None and then clears the lock. See the constructor. */
+    void Initialize(EnemyBaseAI *ai);
+    /* A null state never matches, even when there is no current state. */
+    bool IsState(const TEnemyAIState *state) const;
+    void ReturnToPreviousState();
+    /* The lock blocks transitions but allows Update. When unlocked, ChangeState(0) calls Exit on
+     * the current state, if any, and keeps both pointers. */
+    void ChangeState(TEnemyAIState *state);
+    void Unlock();
+    void Lock();
 
-    /* 0x0 */ EnemyBaseAI *field_0x0;
-    /* 0x4 */ TEnemyAIState *field_0x4;
-    /* 0x8 */ TEnemyAIState *field_0x8;
-    /* 0xC */ unsigned char field_0xC;
+    /* 0x0 */ EnemyBaseAI *m_ai;
+    /* 0x4 */ TEnemyAIState *m_current;
+    /* 0x8 */ TEnemyAIState *m_previous;
+    /* 0xC */ unsigned char m_locked;
 
   private:
-    // Reconstruction safeguard: a copy would keep the pointer to the AI at 0x0.
-    Unk8019F944(const Unk8019F944 &);
-    Unk8019F944 &operator=(const Unk8019F944 &);
+    // A copy would still point to the original AI, so the reconstruction disallows it.
+    EnemyAIStateMachine(const EnemyAIStateMachine &);
+    EnemyAIStateMachine &operator=(const EnemyAIStateMachine &);
 };
-CHECK_SIZEOF(Unk8019F944, 0x10);
+CHECK_SIZEOF(EnemyAIStateMachine, 0x10);
 
 /* The object at EnemyBaseAI 0x38 (type name unknown). fn_8019F74C computes values for the vector
  * from the enemy's position to the point returned by fn_8017C3C8. The getters reuse them until
@@ -176,9 +169,9 @@ class EnemyBaseAI : public virtual EnemyReferer, public EnemyCtrlFunc {
   public:
     // UpdateCtrl stores its argument here (USA 0x8019E724). PreUpdate subtracts it from m_timer.
     /* 0x20 */ float m_deltaTime;
-    // The step of the Dead, Wait and Caution states and of the EggPawnAI attack states.
-    /* 0x24 */ int field_0x24;
-    /* 0x28 */ Unk8019F944 field_0x28;
+    // The step belongs to the AI. EggPierrotAI Wait and GunBigfootAI GunAttack start at -1.
+    /* 0x24 */ int m_step;
+    /* 0x28 */ EnemyAIStateMachine m_stateMachine;
     /* 0x38 */ Unk8019F85C field_0x38;
     /* 0x60 */ Unk8019F2D4 field_0x60;
     /* 0x6C */ CountdownTimer m_timer;
@@ -190,9 +183,9 @@ class EnemyBaseAI : public virtual EnemyReferer, public EnemyCtrlFunc {
     }
 
   private:
-    // Reconstruction safeguard: a copy would keep the state holder's pointer to the original AI
-    // (the constructor passes this AI to fn_8019F16C at 0x8019EE7C-0x8019EE8C, which stores it at
-    // 0x8019F180).
+    // The reconstruction disables copying because m_stateMachine would keep the original AI.
+    // EnemyBaseAI passes this to Initialize at USA (GUPE8P) 0x8019EE7C-0x8019EE8C.
+    // Initialize stores it at 0x8019F180.
     EnemyBaseAI(const EnemyBaseAI &);
     EnemyBaseAI &operator=(const EnemyBaseAI &);
 };

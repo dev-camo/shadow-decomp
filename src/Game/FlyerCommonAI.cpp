@@ -104,7 +104,7 @@ void EnemyAIState_FlyerCommonAI_WaitFloating::Update() {
 void EnemyAIState_FlyerCommonAI_WaitFloating::Exit() {}
 
 void EnemyAIState_FlyerCommonAI_MoveOnPath::Enter() {
-    m_ai->field_0x24 = 0;
+    m_ai->m_step = 0;
     m_ai->m_enemy->m_status->fn_8017B61C(m_ai->m_enemy->m_parameter->fn_8017EE98(), true);
     FlyerCommonBase *base = m_ai->field_0x74;
     base->field_0x2F8 = 1.0f;
@@ -114,10 +114,10 @@ void EnemyAIState_FlyerCommonAI_MoveOnPath::Enter() {
 }
 
 void EnemyAIState_FlyerCommonAI_MoveOnPath::Update() {
-    switch (m_ai->field_0x24) {
+    switch (m_ai->m_step) {
     case 0:
         if (m_ai->field_0x74->fn_80193720()) {
-            m_ai->field_0x24++;
+            m_ai->m_step++;
             m_ai->field_0x74->fn_80183AD4();
             m_ai->m_timer.Set(m_ai->field_0x74->fn_80183A5C());
         }
@@ -128,7 +128,7 @@ void EnemyAIState_FlyerCommonAI_MoveOnPath::Update() {
         direction.y += 10.0f * (1.0f - ratio);
         m_ai->field_0x60.fn_8019F2E0(&direction);
         if (!m_ai->field_0x74->fn_80193720()) {
-            m_ai->field_0x24--;
+            m_ai->m_step--;
             m_ai->field_0x74->fn_80183A58();
         }
         break;

@@ -34,9 +34,7 @@ class FlyerCommonAI : public EnemyBaseAI {
     /* 0x80 */ Vector3 field_0x80;
 
   private:
-    // Reconstruction safeguard: a copy would keep the state holder's pointer to the original AI
-    // (EnemyBaseAI's constructor passes it to fn_8019F16C at 0x8019EE7C-0x8019EE8C, which stores
-    // it at 0x8019F180).
+    // Copying is disabled for the same reason as in EnemyBaseAI.
     FlyerCommonAI(const FlyerCommonAI &);
     FlyerCommonAI &operator=(const FlyerCommonAI &);
 };

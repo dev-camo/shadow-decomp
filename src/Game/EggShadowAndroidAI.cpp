@@ -166,7 +166,7 @@ void EggShadowAndroidAI::fn_8019DC9C(CharCommand &command) {
     if (command.m_type == 0x16 && static_cast<AnnounceAttackCommand &>(command).field_0x1C == 0) {
         m_target = static_cast<AnnounceAttackCommand &>(command).m_sender;
         command.m_flags |= CharCommand::FLAG_RECEIVED;
-        field_0x28.fn_8019F944(EnemyAIState_EggShadowAndroidAI_Jump::Instance());
+        m_stateMachine.ChangeState(EnemyAIState_EggShadowAndroidAI_Jump::Instance());
     } else {
         EnemyBaseAI::fn_8019DC9C(command);
     }
@@ -174,18 +174,18 @@ void EggShadowAndroidAI::fn_8019DC9C(CharCommand &command) {
 
 void EggShadowAndroidAI::fn_8019D4D8() {
     if (m_android->m_setData.appearType == EggShadowAndroid::APPEAR_STAND) {
-        field_0x28.fn_8019F944(EnemyAIState_EnemyBaseAI_Wait::Instance());
+        m_stateMachine.ChangeState(EnemyAIState_EnemyBaseAI_Wait::Instance());
     } else {
-        field_0x28.fn_8019F944(EnemyAIState_EnemyBaseAI_GoHome::Instance());
+        m_stateMachine.ChangeState(EnemyAIState_EnemyBaseAI_GoHome::Instance());
     }
 }
 
 void EggShadowAndroidAI::fn_8019D428() {
-    field_0x28.fn_8019F944(EnemyAIState_EnemyBaseAI_Wait::Instance());
+    m_stateMachine.ChangeState(EnemyAIState_EnemyBaseAI_Wait::Instance());
 }
 
 void EggShadowAndroidAI::fn_8019D1C8() {
-    field_0x28.fn_8019F944(EnemyAIState_EggShadowAndroidAI_MissileAttack::Instance());
+    m_stateMachine.ChangeState(EnemyAIState_EggShadowAndroidAI_MissileAttack::Instance());
 }
 
 void EnemyAIState_EggShadowAndroidAI_MissileAttack::Enter() {
@@ -209,11 +209,11 @@ void EnemyAIState_EggShadowAndroidAI_MissileAttack::Exit() {
 
 void EnemyAIState_EggShadowAndroidAI_Jump::Enter() {
     m_ai->m_android->m_damageFlags.Set(EggShadowAndroid::DAMAGE_NO_HOMING);
-    m_ai->field_0x28.fn_8019F9FC();
+    m_ai->m_stateMachine.Lock();
     m_ai->m_enemy->m_status->fn_8017B61C(EggShadowAndroid::MOTION_JUMP_START, true);
     m_ai->m_timer.Set(0.75f);
     *fn_8028F324(m_ai->m_enemy) = Vector3(0.0f, 100.0f, 0.0f);
-    m_ai->field_0x24 = 0;
+    m_ai->m_step = 0;
 }
 
 void EnemyAIState_EggShadowAndroidAI_Jump::Update() {
@@ -228,28 +228,28 @@ void EnemyAIState_EggShadowAndroidAI_Jump::Update() {
     if (!m_ai->m_target.expired() &&
         m_ai->m_target.lock()->m_position.y < m_ai->m_enemy->GetPosition().y + 5.0f &&
         IsPlayerInHomingAttack(m_ai->m_target.lock())) {
-        m_ai->field_0x28.fn_8019F9F0();
-        m_ai->field_0x28.fn_8019F944(EnemyAIState_EggShadowAndroidAI_RejectHoming::Instance());
+        m_ai->m_stateMachine.Unlock();
+        m_ai->m_stateMachine.ChangeState(EnemyAIState_EggShadowAndroidAI_RejectHoming::Instance());
         return;
     }
-    switch (m_ai->field_0x24) {
+    switch (m_ai->m_step) {
     case 0:
         if (m_ai->m_enemy->m_status->fn_8017B700()) {
             m_ai->m_enemy->m_status->fn_8017B61C(EggShadowAndroid::MOTION_JUMP, true);
             m_ai->m_android->StartJumpEffect();
-            m_ai->field_0x24 = 1;
+            m_ai->m_step = 1;
         }
         break;
     case 1:
         if (fn_8028F324(m_ai->m_enemy)->y < 0.0f || m_ai->m_enemy->m_movement->IsOnGround()) {
             m_ai->m_android->StopJumpEffect();
-            m_ai->field_0x24 = 2;
+            m_ai->m_step = 2;
         }
         break;
     case 2:
         if (m_ai->m_enemy->m_status->fn_8017B708()) {
-            m_ai->field_0x28.fn_8019F9F0();
-            m_ai->field_0x28.fn_8019F944(EnemyAIState_EggShadowAndroidAI_Falling::Instance());
+            m_ai->m_stateMachine.Unlock();
+            m_ai->m_stateMachine.ChangeState(EnemyAIState_EggShadowAndroidAI_Falling::Instance());
             return;
         }
         break;
@@ -260,12 +260,12 @@ void EnemyAIState_EggShadowAndroidAI_Jump::Update() {
 void EnemyAIState_EggShadowAndroidAI_Jump::Exit() {
     m_ai->m_android->m_damageFlags.Reset(EggShadowAndroid::DAMAGE_NO_HOMING);
     m_ai->m_android->StopJumpEffect();
-    m_ai->field_0x28.fn_8019F9F0();
+    m_ai->m_stateMachine.Unlock();
 }
 
 void EnemyAIState_EggShadowAndroidAI_RejectHoming::Enter() {
     m_ai->m_android->m_damageFlags.Set(EggShadowAndroid::DAMAGE_NO_HOMING);
-    m_ai->field_0x28.fn_8019F9FC();
+    m_ai->m_stateMachine.Lock();
     if (m_ai->m_enemy->m_status->fn_8017B6F8() != EggShadowAndroid::MOTION_JUMP) {
         m_ai->m_enemy->m_status->fn_8017B61C(EggShadowAndroid::MOTION_JUMP, true);
     }
@@ -273,18 +273,18 @@ void EnemyAIState_EggShadowAndroidAI_RejectHoming::Enter() {
     m_ai->m_android->StartBelt();
     m_ai->m_android->m_moveFlags.Set(EggShadowAndroid::MOVE_HOMING);
     m_ai->m_timer.Set(3.0f);
-    m_ai->field_0x24 = 0;
+    m_ai->m_step = 0;
 }
 
 void EnemyAIState_EggShadowAndroidAI_RejectHoming::Update() {
     if (m_ai->m_android->IsHitByHomingAttack()) {
-        m_ai->field_0x28.fn_8019F9F0();
-        m_ai->field_0x28.fn_8019F944(EnemyAIState_EggShadowAndroidAI_HomingJump::Instance());
+        m_ai->m_stateMachine.Unlock();
+        m_ai->m_stateMachine.ChangeState(EnemyAIState_EggShadowAndroidAI_HomingJump::Instance());
         return;
     }
     if (m_ai->m_timer.IsExpired() || m_ai->m_target.expired()) {
-        m_ai->field_0x28.fn_8019F9F0();
-        m_ai->field_0x28.fn_8019F944(EnemyAIState_EggShadowAndroidAI_Falling::Instance());
+        m_ai->m_stateMachine.Unlock();
+        m_ai->m_stateMachine.ChangeState(EnemyAIState_EggShadowAndroidAI_Falling::Instance());
         return;
     }
     fn_8017D014(m_ai->m_enemy).lock()->fn_8029E488(m_ai->m_target.lock()->m_position, 10.0f);
@@ -298,17 +298,17 @@ void EnemyAIState_EggShadowAndroidAI_RejectHoming::Update() {
 
 void EnemyAIState_EggShadowAndroidAI_RejectHoming::Exit() {
     m_ai->m_android->m_damageFlags.Reset(EggShadowAndroid::DAMAGE_NO_HOMING);
-    m_ai->field_0x28.fn_8019F9F0();
+    m_ai->m_stateMachine.Unlock();
     m_ai->m_android->m_moveFlags.Reset(EggShadowAndroid::MOVE_HOMING);
     m_ai->m_android->StopBelt();
 }
 
 void EnemyAIState_EggShadowAndroidAI_HomingJump::Enter() {
     m_ai->m_android->m_damageFlags.Set(EggShadowAndroid::DAMAGE_NO_HOMING);
-    m_ai->field_0x28.fn_8019F9FC();
+    m_ai->m_stateMachine.Lock();
     m_ai->m_timer.Set(0.75f);
     *fn_8028F324(m_ai->m_enemy) = Vector3(0.0f, 100.0f, 0.0f);
-    m_ai->field_0x24 = 0;
+    m_ai->m_step = 0;
 }
 
 /* The motions that the HomingJump state picks from at random once the enemy's status allows it
@@ -323,7 +323,7 @@ void EnemyAIState_EggShadowAndroidAI_HomingJump::Update() {
     if (!m_ai->m_timer.IsExpired()) {
         *fn_8029C750(m_ai->m_enemy) += Vector3(0.0f, 200.0f, 0.0f);
     }
-    switch (m_ai->field_0x24) {
+    switch (m_ai->m_step) {
     case 0:
         if (m_ai->m_enemy->m_status->fn_8017B708()) {
             //! @bug RandomInt can return its count itself (its float rounds up to 1), and the
@@ -340,13 +340,13 @@ void EnemyAIState_EggShadowAndroidAI_HomingJump::Update() {
             }
             m_ai->m_enemy->m_status->fn_8017B61C(s_homingJumpMotions[motion], true);
 #endif
-            m_ai->field_0x24++;
+            m_ai->m_step++;
         }
         break;
     case 1:
         if (m_ai->m_enemy->m_status->fn_8017B700()) {
-            m_ai->field_0x28.fn_8019F9F0();
-            m_ai->field_0x28.fn_8019F944(EnemyAIState_EggShadowAndroidAI_Falling::Instance());
+            m_ai->m_stateMachine.Unlock();
+            m_ai->m_stateMachine.ChangeState(EnemyAIState_EggShadowAndroidAI_Falling::Instance());
             return;
         }
         break;
@@ -356,13 +356,13 @@ void EnemyAIState_EggShadowAndroidAI_HomingJump::Update() {
 
 void EnemyAIState_EggShadowAndroidAI_HomingJump::Exit() {
     m_ai->m_android->m_damageFlags.Reset(EggShadowAndroid::DAMAGE_NO_HOMING);
-    m_ai->field_0x28.fn_8019F9F0();
+    m_ai->m_stateMachine.Unlock();
 }
 
 void EnemyAIState_EggShadowAndroidAI_Falling::Enter() {
     *fn_8028F324(m_ai->m_enemy) = Vector3(0.0f, -1.0f, 0.0f);
     m_ai->m_android->m_damageFlags.Set(EggShadowAndroid::DAMAGE_NO_HOMING);
-    m_ai->field_0x28.fn_8019F9FC();
+    m_ai->m_stateMachine.Lock();
     if (m_ai->m_enemy->m_status->fn_8017B6F8() != EggShadowAndroid::MOTION_JUMP) {
         m_ai->m_enemy->m_status->fn_8017B61C(m_ai->m_enemy->m_parameter->fn_8019B4C8(), true);
     }
@@ -382,7 +382,7 @@ void EnemyAIState_EggShadowAndroidAI_Falling::Update() {
         m_ai->m_android->StopFlightEffect();
     }
     if (m_ai->m_enemy->m_status->fn_8017B700()) {
-        m_ai->field_0x28.fn_8019F9F0();
+        m_ai->m_stateMachine.Unlock();
         m_ai->m_enemy->GetRotation().x = 0.0f;
         m_ai->m_enemy->GetRotation().z = 0.0f;
         m_ai->fn_8019D428();
@@ -391,7 +391,7 @@ void EnemyAIState_EggShadowAndroidAI_Falling::Update() {
 
 void EnemyAIState_EggShadowAndroidAI_Falling::Exit() {
     m_ai->m_android->m_damageFlags.Reset(EggShadowAndroid::DAMAGE_NO_HOMING);
-    m_ai->field_0x28.fn_8019F9F0();
+    m_ai->m_stateMachine.Unlock();
     m_ai->m_android->StopFlightEffect();
 }
 

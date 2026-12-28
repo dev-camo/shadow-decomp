@@ -243,39 +243,40 @@ BkSoldierAI::BkSoldierAI() : field_0x7C(false), field_0x7D(false) {
 void BkSoldierAI::fn_8019D428() {
     switch (field_0x80->field_0x274) {
     case 0:
-        field_0x28.fn_8019F944(EnemyAIState_SoldierCommonAI_WaitAction_Standing::Instance());
+        m_stateMachine.ChangeState(EnemyAIState_SoldierCommonAI_WaitAction_Standing::Instance());
         break;
     case 1:
     case 2:
     case 3:
-        field_0x28.fn_8019F944(EnemyAIState_SoldierCommonAI_WaitAction_Moving::Instance());
+        m_stateMachine.ChangeState(EnemyAIState_SoldierCommonAI_WaitAction_Moving::Instance());
         break;
     case 4:
     case 5:
         if (field_0x7C) {
-            field_0x28.fn_8019F944(EnemyAIState_SoldierCommonAI_WaitAction_Standing::Instance());
+            m_stateMachine.ChangeState(
+                EnemyAIState_SoldierCommonAI_WaitAction_Standing::Instance());
         } else {
             field_0x7C = true;
-            field_0x28.fn_8019F944(EnemyAIState_BkSoldierAI_AppearHome::Instance());
+            m_stateMachine.ChangeState(EnemyAIState_BkSoldierAI_AppearHome::Instance());
         }
         break;
     default:
-        field_0x28.fn_8019F944(EnemyAIState_SoldierCommonAI_WaitAction_Standing::Instance());
+        m_stateMachine.ChangeState(EnemyAIState_SoldierCommonAI_WaitAction_Standing::Instance());
         break;
     }
 }
 
 void BkSoldierAI::fn_8019D278() {
-    field_0x28.fn_8019F944(EnemyAIState_BkSoldierAI_Caution::Instance());
+    m_stateMachine.ChangeState(EnemyAIState_BkSoldierAI_Caution::Instance());
 }
 
 void BkSoldierAI::fn_801801AC() {
     if (field_0x80->GetWeaponType() == 0 || field_0x80->GetWeaponType() == 1) {
-        field_0x28.fn_8019F944(EnemyAIState_BkSoldierAI_ChaseTarget::Instance());
+        m_stateMachine.ChangeState(EnemyAIState_BkSoldierAI_ChaseTarget::Instance());
     } else if (field_0x80->GetWeaponType() == 6) {
-        field_0x28.fn_8019F944(EnemyAIState_BkSoldierAI_AttackVacuum::Instance());
+        m_stateMachine.ChangeState(EnemyAIState_BkSoldierAI_AttackVacuum::Instance());
     } else {
-        field_0x28.fn_8019F944(EnemyAIState_BkSoldierAI_Attack::Instance());
+        m_stateMachine.ChangeState(EnemyAIState_BkSoldierAI_Attack::Instance());
     }
 }
 
@@ -300,7 +301,7 @@ void EnemyAIState_BkSoldierAI_Caution::Enter() {
 void EnemyAIState_BkSoldierAI_Caution::Update() {
     m_ai->field_0x60.fn_8019F53C(m_ai->field_0x38.fn_8019F65C());
     if (m_ai->field_0x80->GetWeaponType() == 0 || m_ai->field_0x80->GetWeaponType() == 1) {
-        m_ai->field_0x28.fn_8019F944(EnemyAIState_BkSoldierAI_ChaseTarget::Instance());
+        m_ai->m_stateMachine.ChangeState(EnemyAIState_BkSoldierAI_ChaseTarget::Instance());
     } else if (m_ai->m_enemy->m_status->fn_8017B708()) {
         m_ai->fn_801801AC();
     }
@@ -315,9 +316,9 @@ void EnemyAIState_BkSoldierAI_ChaseTarget::Enter() {
 void EnemyAIState_BkSoldierAI_ChaseTarget::Update() {
     m_ai->field_0x60.fn_8019F53C(m_ai->field_0x38.fn_8019F65C());
     if (!m_ai->m_enemy->IsInBoundary(*m_ai->fn_8017C3C8())) {
-        m_ai->field_0x28.fn_8019F944(EnemyAIState_EnemyBaseAI_GoHome::Instance());
+        m_ai->m_stateMachine.ChangeState(EnemyAIState_EnemyBaseAI_GoHome::Instance());
     } else if (m_ai->field_0x38.fn_8019F710() < 30.0f) {
-        m_ai->field_0x28.fn_8019F944(EnemyAIState_BkSoldierAI_NearAttack::Instance());
+        m_ai->m_stateMachine.ChangeState(EnemyAIState_BkSoldierAI_NearAttack::Instance());
     }
 }
 
@@ -331,7 +332,7 @@ void EnemyAIState_BkSoldierAI_NearAttack::Enter() {
 void EnemyAIState_BkSoldierAI_NearAttack::Update() {
     m_ai->field_0x60.fn_8019F53C(m_ai->field_0x38.fn_8019F65C());
     if (!m_ai->m_enemy->IsInBoundary(*m_ai->fn_8017C3C8())) {
-        m_ai->field_0x28.fn_8019F944(EnemyAIState_EnemyBaseAI_GoHome::Instance());
+        m_ai->m_stateMachine.ChangeState(EnemyAIState_EnemyBaseAI_GoHome::Instance());
         return;
     }
     if (m_ai->field_0x7D) {
@@ -339,7 +340,7 @@ void EnemyAIState_BkSoldierAI_NearAttack::Update() {
     }
     if (m_ai->m_enemy->m_status->fn_8017B700()) {
         if (m_ai->field_0x38.fn_8019F710() > 30.0f) {
-            m_ai->field_0x28.fn_8019F944(EnemyAIState_BkSoldierAI_ChaseTarget::Instance());
+            m_ai->m_stateMachine.ChangeState(EnemyAIState_BkSoldierAI_ChaseTarget::Instance());
         } else {
             m_ai->field_0x7D = true;
             m_ai->field_0x80->field_0x348 = g_gameState.clock.frameCount & 1;
@@ -357,11 +358,11 @@ void EnemyAIState_BkSoldierAI_Attack::Enter() {
     m_ai->m_enemy->m_display->fn_8017F234(false);
     m_ai->field_0x80->m_aimArm = 0;
     m_ai->m_timer.Set(1.0f);
-    m_ai->field_0x24 = 0;
+    m_ai->m_step = 0;
 }
 
 void EnemyAIState_BkSoldierAI_Attack::Update() {
-    switch (m_ai->field_0x24) {
+    switch (m_ai->m_step) {
     case 0:
         m_ai->m_enemy->m_display->fn_8017F234(false);
         if (m_ai->field_0x60.fn_8019F53C(m_ai->field_0x38.fn_8019F65C()) ||
@@ -372,7 +373,7 @@ void EnemyAIState_BkSoldierAI_Attack::Update() {
             m_ai->m_enemy->fn_8017DE10(m_ai->fn_80196628(-1.0f));
             m_ai->field_0x80->m_aimArm = 1;
             m_ai->m_timer.Set(3.0f);
-            m_ai->field_0x24++;
+            m_ai->m_step++;
         }
         break;
     case 1:
@@ -384,7 +385,7 @@ void EnemyAIState_BkSoldierAI_Attack::Update() {
             m_ai->m_enemy->m_display->fn_8017F234(false);
             m_ai->field_0x80->m_aimArm = 0;
             m_ai->m_timer.Set(1.0f);
-            m_ai->field_0x24--;
+            m_ai->m_step--;
             return;
         }
         if (m_ai->m_enemy->m_status->fn_8017B700()) {
@@ -393,7 +394,7 @@ void EnemyAIState_BkSoldierAI_Attack::Update() {
         break;
     }
     if (!m_ai->m_enemy->IsInBoundary(*m_ai->fn_8017C3C8())) {
-        m_ai->field_0x28.fn_8019F944(EnemyAIState_BkSoldierAI_GoHome::Instance());
+        m_ai->m_stateMachine.ChangeState(EnemyAIState_BkSoldierAI_GoHome::Instance());
     }
 }
 
@@ -406,11 +407,11 @@ void EnemyAIState_BkSoldierAI_AttackVacuum::Enter() {
     m_ai->m_enemy->m_status->fn_8017B61C(m_ai->m_enemy->m_parameter->fn_8017EE98(), true);
     m_ai->m_enemy->m_display->fn_8017F234(false);
     m_ai->m_timer.Set(1.0f);
-    m_ai->field_0x24 = 0;
+    m_ai->m_step = 0;
 }
 
 void EnemyAIState_BkSoldierAI_AttackVacuum::Update() {
-    switch (m_ai->field_0x24) {
+    switch (m_ai->m_step) {
     case 0:
         m_ai->m_enemy->m_display->fn_8017F234(false);
         if (m_ai->field_0x60.fn_8019F53C(m_ai->field_0x38.fn_8019F65C()) ||
@@ -421,7 +422,7 @@ void EnemyAIState_BkSoldierAI_AttackVacuum::Update() {
             m_ai->field_0x80->m_aimArm = 1;
             m_ai->m_enemy->m_display->fn_8017F234(true);
             m_ai->m_timer.Set(3.0f);
-            m_ai->field_0x24++;
+            m_ai->m_step++;
         }
         break;
     case 1:
@@ -433,13 +434,13 @@ void EnemyAIState_BkSoldierAI_AttackVacuum::Update() {
             m_ai->field_0x80->m_aimArm = 0;
             m_ai->m_timer.Set(1.0f);
             m_ai->field_0x80->fn_8018D34C();
-            m_ai->field_0x24--;
+            m_ai->m_step--;
             return;
         }
         break;
     }
     if (!m_ai->m_enemy->IsInBoundary(*m_ai->fn_8017C3C8())) {
-        m_ai->field_0x28.fn_8019F944(EnemyAIState_BkSoldierAI_GoHome::Instance());
+        m_ai->m_stateMachine.ChangeState(EnemyAIState_BkSoldierAI_GoHome::Instance());
     }
 }
 
@@ -457,7 +458,7 @@ void EnemyAIState_BkSoldierAI_GoHome::Update() {
     Vector3 direction = m_ai->m_enemy->field_0x6C - m_ai->m_enemy->GetPosition();
     m_ai->field_0x60.fn_8019F53C(&direction);
     if (m_ai->m_enemy->IsInBoundary(*m_ai->fn_8017C3C8())) {
-        m_ai->field_0x28.fn_8019F944(EnemyAIState_BkSoldierAI_Caution::Instance());
+        m_ai->m_stateMachine.ChangeState(EnemyAIState_BkSoldierAI_Caution::Instance());
     } else {
         direction.y = 0.0f;
         if (direction.Length() < 10.0f) {

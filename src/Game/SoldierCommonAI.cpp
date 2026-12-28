@@ -43,15 +43,15 @@ void EnemyAIState_SoldierCommonAI_WaitAction_Standing::Enter() {
     m_ai->field_0x78->field_0x280 = 0;
     m_ai->m_enemy->m_status->fn_8017B61C(m_ai->m_enemy->m_parameter->fn_8017EE98(), true);
     m_ai->m_enemy->fn_8017DE10(m_ai->m_enemy->GetHomePosition());
-    m_ai->field_0x24 = 0;
+    m_ai->m_step = 0;
 }
 
 void EnemyAIState_SoldierCommonAI_WaitAction_Standing::Update() {
-    switch (m_ai->field_0x24) {
+    switch (m_ai->m_step) {
     case 0:
         if (m_ai->m_enemy->fn_8019AD0C()) {
             fn_8019B0F8(m_ai->m_enemy, &m_ai->m_enemy->GetHomeRotation());
-            m_ai->field_0x24++;
+            m_ai->m_step++;
         }
         break;
     case 1:
@@ -59,7 +59,7 @@ void EnemyAIState_SoldierCommonAI_WaitAction_Standing::Update() {
             m_ai->m_enemy->m_status->fn_8017B61C(
                 m_ai->field_0x78->fn_8018D6E4(m_ai->field_0x78->field_0x280), true);
             m_ai->m_timer.Set(5.0f);
-            m_ai->field_0x24++;
+            m_ai->m_step++;
         }
         m_ai->m_enemy->m_display->fn_8017F234(false);
         break;
@@ -67,7 +67,7 @@ void EnemyAIState_SoldierCommonAI_WaitAction_Standing::Update() {
         if (m_ai->m_timer.IsExpired() || m_ai->m_enemy->m_status->fn_8017B700()) {
             m_ai->m_enemy->m_status->fn_8017B61C(m_ai->m_enemy->m_parameter->fn_8017E14C(), true);
             m_ai->m_timer.Set(5.0f);
-            m_ai->field_0x24++;
+            m_ai->m_step++;
         }
         break;
     case 3:
@@ -75,7 +75,7 @@ void EnemyAIState_SoldierCommonAI_WaitAction_Standing::Update() {
             m_ai->m_enemy->m_status->fn_8017B61C(
                 m_ai->field_0x78->fn_8018D6E4(m_ai->field_0x78->field_0x280), true);
             m_ai->m_timer.Set(5.0f);
-            m_ai->field_0x24--;
+            m_ai->m_step--;
         }
         break;
     }
@@ -87,7 +87,7 @@ void EnemyAIState_SoldierCommonAI_WaitAction_Standing::Update() {
 void EnemyAIState_SoldierCommonAI_WaitAction_Standing::Exit() {}
 
 void EnemyAIState_SoldierCommonAI_WaitAction_Moving::Enter() {
-    m_ai->field_0x24 = 0;
+    m_ai->m_step = 0;
     m_ai->m_enemy->m_status->fn_8017B61C(m_ai->m_enemy->m_parameter->fn_8017EE98(), true);
     m_ai->m_enemy->m_display->fn_8017F234(false);
     switch (m_ai->field_0x78->fn_8018D694()) {
@@ -124,7 +124,7 @@ void EnemyAIState_SoldierCommonAI_WaitAction_Moving::Update() {
     }
     Vector3 direction = m_ai->m_enemy->field_0x6C - m_ai->m_enemy->GetPosition();
     direction.y = 0.0f;
-    switch (m_ai->field_0x24) {
+    switch (m_ai->m_step) {
     case 0:
         if (direction.LengthSquared() < 100.0f) {
             m_ai->m_enemy->m_display->fn_8017F234(false);
@@ -137,7 +137,7 @@ void EnemyAIState_SoldierCommonAI_WaitAction_Moving::Update() {
             m_ai->m_enemy->m_display->fn_80188E0C(speed);
         }
         if (m_ai->field_0x60.fn_8019F53C(&direction)) {
-            m_ai->field_0x24 = 1;
+            m_ai->m_step = 1;
             m_ai->m_enemy->m_display->fn_8017F234(true);
             float time = 3.0f + direction.Length() / m_ai->m_enemy->m_parameter->fn_80181F04();
             m_ai->m_timer.Set(time);
@@ -146,7 +146,7 @@ void EnemyAIState_SoldierCommonAI_WaitAction_Moving::Update() {
     case 1:
         m_ai->field_0x60.fn_8019F53C(&direction);
         if (m_ai->m_timer.IsExpired() || direction.Length() < 10.0f) {
-            m_ai->field_0x24 = 2;
+            m_ai->m_step = 2;
             m_ai->m_enemy->m_display->fn_80188E0C(0.2f);
         } else {
             if (direction.Length() < m_ai->m_enemy->m_parameter->fn_80181F04()) {
@@ -163,7 +163,7 @@ void EnemyAIState_SoldierCommonAI_WaitAction_Moving::Update() {
         m_ai->m_enemy->m_display->fn_80188E0C(0.2f);
         const Vector3 &front = m_ai->fn_801892E0();
         if (m_ai->field_0x60.fn_8019F53C(&front)) {
-            m_ai->field_0x24 = 3;
+            m_ai->m_step = 3;
             m_ai->m_enemy->m_status->fn_8017B61C(
                 m_ai->field_0x78->fn_8018D6E4(m_ai->field_0x78->field_0x280), true);
             m_ai->m_timer.Set(m_ai->field_0x78->fn_80188DF4(m_ai->field_0x78->fn_80188E04()));
@@ -199,7 +199,7 @@ void EnemyAIState_SoldierCommonAI_WaitAction_Moving::Update() {
                 base->fn_80198B5C();
             }
             m_ai->m_enemy->fn_8017DE10(base->field_0x288[index].field_0x0);
-            m_ai->field_0x24 = 0;
+            m_ai->m_step = 0;
         } else if (m_ai->m_enemy->m_status->fn_8017B700()) {
             m_ai->m_enemy->m_status->fn_8017B61C(
                 m_ai->field_0x78->fn_8018D6E4(m_ai->field_0x78->field_0x280), true);
