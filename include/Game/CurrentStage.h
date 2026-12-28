@@ -110,7 +110,7 @@ struct CurrentStage {
     /* A player has touched the goal ring (unless its colour is 7) or the Chaos Emerald of "City1".
      * Nothing reads it. */
     /* 0x19 */ bool goalTouched;
-    /* The type of the mission that GoalAction found completed. The .CEN reader's Update takes its
+    /* The type of the mission that GoalAction found completed. PjsEventCenter::Update takes its
      * goal position from the current record of TGameDefaultParam while isBoss is clear. */
     /* 0x1C */ Mission::Type::Id clearedMission;
     /* Play is stopped (see IsStopped). */

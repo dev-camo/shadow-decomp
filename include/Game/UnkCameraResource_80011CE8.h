@@ -4,8 +4,9 @@
 #include <dolphin/types.h>
 #include "layout_check.h"
 
-/* Chunked resource files as fn_80011CE8 reads them for the camera motions and the .SNN loader: a
- * header that gives the offset of a chunk list, and the chunks it holds (placeholder names). */
+/* Chunked resource files as fn_80011CE8 reads them for the camera motions and the light of the
+ * event scenes: a header that gives the offset of a chunk list, and the chunks it holds
+ * (placeholder names). */
 
 /* A chunk of a camera resource file (placeholder name): a four-character tag, the size of the data
  * that follows the 8-byte header, and, in the chunks that fn_80011CE8 reads, the offset of their
@@ -41,8 +42,9 @@ UnkCameraResourceChunk_800105C8 *fn_800105C8(UnkCameraResourceChunk_800105C8 *ch
  * 0x80011CFC). The offsets must stay inside the file, and the result points into the resource's
  * storage. */
 void *fn_80011CE8(UnkCameraResource_80011CE8 *resource, int kind);
-/* Reads a loaded .SNB or .SNN file (data); its behaviour is not recovered. The .SNN loader tests
- * the result for non-zero; ResourceOneFile ignores it. */
+/* Makes a loaded .SNB or .SNN file (data) usable, in place: converts its byte order and turns its
+ * offsets into pointers, unless that has been done (Game/fn_80010290.cpp). Returns 0 when data is
+ * not such a file. PjsEventCamera and PjsEventLight test the result; ResourceOneFile does not. */
 int fn_80010648(void *data);
 }
 

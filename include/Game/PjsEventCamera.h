@@ -8,46 +8,57 @@
 struct UnkCameraMotion_80012510;
 class TOneFile;
 
-/* The scene's camera track, at 0x180 of the scene (placeholder name). */
-struct UnkSceneTrack_80171B38 {
-    UnkSceneTrack_80171B38();
-    ~UnkSceneTrack_80171B38();
+/* ".SNB", the extension of the files that PjsEventCamera loads (name inferred). The scene tests
+ * names against it too (TPjsEventActionScene::IsSnbFile). */
+extern const char g_snbExtension[];
 
-    /* The camera motion of the loaded .SNB file (kind 2 of fn_80011CE8). */
-    /* 0x00 */ const UnkCameraMotion_80012510 *field_0x0;
-    /* The loaded .SNB file. */
-    /* 0x04 */ void *field_0x4;
-    /* 0x08 */ float field_0x8;
-    /* Set when the camera motion reports its end (fn_80171BA0). */
-    /* 0x0C */ bool field_0xC;
-    /* Set once the camera mode and its request exist (fn_80171BA0). */
-    /* 0x0D */ bool field_0xD;
-    /* The name of the .SNB entry (fn_80171DEC). */
-    /* 0x0E */ char field_0xE[0x50 - 0xE];
-    /* 0x50 */ boost::weak_ptr<PJSCamera::ExternalCameraRequest> field_0x50;
-    /* 0x58 */ boost::shared_ptr<SonicteamUSA::System::Camera::CameraModeUser> field_0x58;
+/* The camera of an event scene. It plays the camera motion of the scene's .SNB file, whose end is
+ * also that of the scene. Every event archive on the discs of the GameCube releases has one such
+ * file.
+ *
+ * "camera" is the word of the North American Xbox release, which prints "... camera loading" for
+ * the file (0x22AD62) and "Camera CB" when it has loaded (0x22BA83). The names of the class, which
+ * has no RTTI, and of its members are inferred. */
+class PjsEventCamera {
+  public:
+    PjsEventCamera();
+    /* Calls Release. */
+    ~PjsEventCamera();
 
-    /* The camera motion's end time, or 0 without a motion. */
-    float fn_80171B38();
-    /* Whether no camera motion has loaded yet. */
-    bool fn_80171DDC();
-    /* Sets the time and updates the camera (fn_80171BA0). */
-    void fn_80171DB8(float time);
-    void fn_80171BA0();
-    /* Releases the camera request, the camera mode and the loaded file, if any. */
-    void fn_80171ECC();
-    /* When archive entry index is a .SNB file, keeps its name, requests it (fn_80171B54) and
-     * returns true. */
-    bool fn_80171DEC(TOneFile *archive, int index);
+    /* When entry index of the scene's archive is a .SNB file, keeps its name, requests it and
+     * returns true; returns false for another file. The object has to live until the archive calls
+     * OnLoaded. */
+    bool Load(TOneFile *archive, int index);
+    /* The archive's callback: stores the file (data) in the object (user), and the file's camera
+     * motion when it is a motion file (fn_80010648). */
+    static void OnLoaded(void *data, void *user);
+    /* Whether there is no camera motion yet. */
+    bool IsLoading() const;
+    /* Releases the camera request and the camera mode and frees the file, once it has loaded. */
+    void Release();
+
+    /* Moves the camera on to frame of the event. */
+    void SetFrame(float frame);
+    /* Applies the motion at m_frame to the mode of camera unit 0, at the place of the event, and
+     * gives the camera mode the view angles of the events (TPjsEventActionData). The first time it
+     * also creates the camera mode and requests it. Does nothing while m_frame is negative. */
+    void Update();
+    /* The frame at which the motion ends, or 0 without a motion. */
+    float GetEndFrame() const;
+
+    /* The camera motion in the loaded file, and the file. */
+    /* 0x00 */ const UnkCameraMotion_80012510 *m_motion;
+    /* 0x04 */ void *m_data;
+    /* 0x08 */ float m_frame;
+    /* The motion has reached its end. */
+    /* 0x0C */ bool m_isFinished;
+    /* Update has created the camera mode and its request. */
+    /* 0x0D */ bool m_hasRequest;
+    /* 0x0E */ char m_fileName[0x40];
+    /* 0x50 */ boost::weak_ptr<PJSCamera::ExternalCameraRequest> m_request;
+    /* 0x58 */ boost::shared_ptr<SonicteamUSA::System::Camera::CameraModeUser> m_cameraMode;
 };
-CHECK_SIZEOF(UnkSceneTrack_80171B38, 0x60);
-
-/* ".SNB" (placeholder name; defined in the camera track's file, which passes it to
- * nFileName::CheckFileExt in fn_80171DEC; the scene tests names against it in IsSnbFile). */
-extern const char lbl_805F4C60[];
-
-/* The archive callback of the scene track (user): stores the .SNB file (data) and its camera
- * motion when the file is valid. */
-void fn_80171B54(void *data, void *user);
+CHECK_OFFSETOF(PjsEventCamera, m_request, 0x50);
+CHECK_SIZEOF(PjsEventCamera, 0x60);
 
 #endif

@@ -1,9 +1,7 @@
-/* The reader of an event's .CEN file: a list of timed positions that offsets the event's base
- * position (behaviour in the header). The original file and class names are unknown: the file
- * name is inferred from the extension and from TPjsEventActionScene, the RTTI name of the task
- * that holds the reader (evidence in the header). Definitions are in reverse address order
- * (deferred inlining emits functions last-defined first). */
-#include "Game/PjsEventCen.h"
+/* The centers of the event scenes' cuts: PjsEventCenter (USA (GUPE8P) 0x80328F30..0x80329524). File
+ * name inferred from the class. Definitions are in reverse address order (deferred inlining emits
+ * functions last-defined first). */
+#include "Game/PjsEventCenter.h"
 #include <cstring>
 #include "Game/DebugMissionClearCollision.h"
 #include "Game/FileName.h"
@@ -15,47 +13,47 @@
 #include "Game/TPjsEventActionData.h"
 #include "Game/UnkManager_80170D8C.h"
 
-const char kCenExtension[] = ".CEN";
+const char g_cenExtension[] = ".CEN";
 
-UnkCenFile_80329514::UnkCenFile_80329514() {
-    m_state = 0;
+PjsEventCenter::PjsEventCenter() {
+    m_loadState = LOAD_STATE_NONE;
     m_keyCount = 0;
 }
 
-UnkCenFile_80329514::~UnkCenFile_80329514() {}
+PjsEventCenter::~PjsEventCenter() {}
 
-bool UnkCenFile_80329514::Load(TOneFile *archive, int index) {
-    if (nFileName::CheckFileExt(archive->GetEntry(index)->name, kCenExtension)) {
-        strcpy(m_name, archive->GetEntry(index)->name);
-        archive->OneFileLoadData(index, Parse, this);
-        m_state = 1;
+bool PjsEventCenter::Load(TOneFile *archive, int index) {
+    if (nFileName::CheckFileExt(archive->GetEntry(index)->name, g_cenExtension)) {
+        strcpy(m_fileName, archive->GetEntry(index)->name);
+        archive->OneFileLoadData(index, OnLoaded, this);
+        m_loadState = LOAD_STATE_LOADING;
         return true;
     }
     return false;
 }
 
-bool UnkCenFile_80329514::Update(float time) {
+bool PjsEventCenter::Update(float frame) {
     bool found = false;
-    int previous = TPjsEventActionData::s_keyIndex;
+    int previousCut = TPjsEventActionData::s_cut;
 
     if (m_keyCount == 0) {
-        memset(&TPjsEventActionData::s_keyPosition, 0, sizeof(TPjsEventActionData::s_keyPosition));
+        memset(&TPjsEventActionData::s_cutCenter, 0, sizeof(TPjsEventActionData::s_cutCenter));
         found = true;
-        TPjsEventActionData::s_keyIndex = 0;
+        TPjsEventActionData::s_cut = 0;
     } else {
-        for (TPjsEventActionData::s_keyIndex = 0; TPjsEventActionData::s_keyIndex < m_keyCount - 1;
-             TPjsEventActionData::s_keyIndex++) {
-            if (time >= m_keys[TPjsEventActionData::s_keyIndex].time &&
-                time < m_keys[TPjsEventActionData::s_keyIndex + 1].time) {
+        for (TPjsEventActionData::s_cut = 0; TPjsEventActionData::s_cut < m_keyCount - 1;
+             TPjsEventActionData::s_cut++) {
+            if (frame >= m_keys[TPjsEventActionData::s_cut].frame &&
+                frame < m_keys[TPjsEventActionData::s_cut + 1].frame) {
                 found = true;
                 break;
             }
         }
         if (!found) {
-            TPjsEventActionData::s_keyIndex = previous;
+            TPjsEventActionData::s_cut = previousCut;
             return false;
         }
-        TPjsEventActionData::s_keyPosition = m_keys[TPjsEventActionData::s_keyIndex].position;
+        TPjsEventActionData::s_cutCenter = m_keys[TPjsEventActionData::s_cut].position;
     }
 
     UnkPoints_80170D8C *points = UnkManagerSingleton_80170D8C::Instance()->field_0x8;
@@ -101,28 +99,27 @@ bool UnkCenFile_80329514::Update(float time) {
                     points->field_0x8[TPjsEventActionData::s_sceneId];
             }
         }
-        /* Otherwise TPjsEventActionData::s_basePosition keeps its value. */
         break;
     }
 
-    TPjsEventActionData::s_position.x =
-        TPjsEventActionData::s_basePosition.x + TPjsEventActionData::s_keyPosition.x;
-    TPjsEventActionData::s_position.y =
-        TPjsEventActionData::s_basePosition.y + TPjsEventActionData::s_keyPosition.y;
-    TPjsEventActionData::s_position.z =
-        TPjsEventActionData::s_basePosition.z + TPjsEventActionData::s_keyPosition.z;
+    TPjsEventActionData::s_totalCenter.x =
+        TPjsEventActionData::s_basePosition.x + TPjsEventActionData::s_cutCenter.x;
+    TPjsEventActionData::s_totalCenter.y =
+        TPjsEventActionData::s_basePosition.y + TPjsEventActionData::s_cutCenter.y;
+    TPjsEventActionData::s_totalCenter.z =
+        TPjsEventActionData::s_basePosition.z + TPjsEventActionData::s_cutCenter.z;
     return found;
 }
 
-void UnkCenFile_80329514::Parse(void *data, void *user) {
-    UnkCenFile_80329514 *file = static_cast<UnkCenFile_80329514 *>(user);
+void PjsEventCenter::OnLoaded(void *data, void *user) {
+    PjsEventCenter *center = static_cast<PjsEventCenter *>(user);
     const char *text;
     bool negative = false;
     bool hasDigit = false;
     int field = 0;
     int value = 0;
 
-    file->m_keyCount = 0;
+    center->m_keyCount = 0;
     for (text = static_cast<const char *>(data); *text != 'E'; text++) {
         char c = *text;
         if (c == '-') {
@@ -137,21 +134,21 @@ void UnkCenFile_80329514::Parse(void *data, void *user) {
             }
             switch (field) {
             case 0:
-                file->m_keys[file->m_keyCount].time = value;
+                center->m_keys[center->m_keyCount].frame = value;
                 field++;
                 break;
             case 1:
-                file->m_keys[file->m_keyCount].position.x = value;
+                center->m_keys[center->m_keyCount].position.x = value;
                 field++;
                 break;
             case 2:
-                file->m_keys[file->m_keyCount].position.y = value;
+                center->m_keys[center->m_keyCount].position.y = value;
                 field++;
                 break;
             case 3:
-                file->m_keys[file->m_keyCount].position.z = value;
+                center->m_keys[center->m_keyCount].position.z = value;
                 field = 0;
-                file->m_keyCount++;
+                center->m_keyCount++;
                 break;
             }
             negative = false;
@@ -161,5 +158,5 @@ void UnkCenFile_80329514::Parse(void *data, void *user) {
     }
 
     FreeMemory(data);
-    file->m_state = 2;
+    center->m_loadState = LOAD_STATE_LOADED;
 }
