@@ -25,10 +25,12 @@ class PickupCharInfo;
 class CharCommandUnit;
 
 class Target;
-class UnkManager_80009548;
 
 namespace SonicteamUSA {
 namespace System {
+namespace Camera {
+class CameraManager;
+}
 namespace CharaColli {
 class CharaColliAttack;
 }

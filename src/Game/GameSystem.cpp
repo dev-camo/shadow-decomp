@@ -42,7 +42,7 @@
 #include "Game/UnkRegistry_8010A458.h"
 #include "Game/UnkRegistry_801DE414.h"
 #include "Game/ResourceManager.h"
-#include "Game/UnkSingleton_8000DCC0.h"
+#include "Game/CameraScreenManager.h"
 #include "Game/AudioManager.h"
 #include "Game/UnkTaskGroup_801D0A78.h"
 #include "Game/LandManager.h"
@@ -59,6 +59,8 @@
 #include "rw/rt2d.h"
 #include "rw/rwcore.h"
 #include <dolphin/card.h>
+
+using SonicteamUSA::System::Camera::CameraScreenManager;
 
 GameSystem *g_unk805EF9A8;
 /* Whether the current GameSystem's UnkSlot1 has returned true (name inferred). */
@@ -235,7 +237,7 @@ bool fn_801E2234(void) {
     Sonicteam::System::Singleton<
         Effect::PJS::EffectManagerPJS,
         Sonicteam::System::CreateStatic<Effect::PJS::EffectManagerPJS> >::Instance();
-    Rt2dOpen(UnkSingleton_8000DCC0::Instance()->field_0x0);
+    Rt2dOpen(CameraScreenManager::Instance()->field_0x0);
     CreateSingletons();
     CARDInit();
 #if !defined(VERSION_GUPE8P)

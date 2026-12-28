@@ -1,6 +1,8 @@
-/* The view of a camera (UnkCameraModePoints_8000AA70) and the default values that its constructors
- * copy (placeholder file name; the original file is unknown). Definitions are in reverse address
- * order (deferred inlining emits functions last-defined first). */
+/* The view of a camera (Game/CameraView.h) and the default values that its constructors copy. The
+ * original file name is unknown, but it sorts before CameraAdjust: the North American Xbox release
+ * links the files of a folder in alphabetical order, and this one (0x274A0) stands right before
+ * CameraAdjust.cpp (0x27D70) there. Definitions are in reverse address order (deferred inlining
+ * emits functions last-defined first). */
 #include "Game/CameraUtility.h"
 #include "Game/CameraView.h"
 #include "Game/AngleConversion.h"
@@ -9,26 +11,28 @@
 #include "Game/Geometry.h"
 #include <dolphin/types.h>
 
+using SonicteamUSA::System::Camera::CameraView;
+using SonicteamUSA::System::Camera::ViewAngles;
+
 /* The default points, roll, view angles (in radians) and up direction. */
 Vector3 lbl_8056EE28(0.0f, 20.0f, 20.0f);
 Vector3 lbl_8056EE34(0.0f, 0.0f, 0.0f);
 const float g_unk805F1708 = 0.0f;
-UnkViewAngles_80171D6C g_unk805EDFA8(ToRadians(63.25015f), ToRadians(53.130096f));
+ViewAngles g_unk805EDFA8(ToRadians(63.25015f), ToRadians(53.130096f));
 Vector3 lbl_8056EE40(0.0f, 1.0f, 0.0f);
 
-UnkCameraModePoints_8000AA70::UnkCameraModePoints_8000AA70()
+CameraView::CameraView()
     : m_start(lbl_8056EE28), m_end(lbl_8056EE34), m_roll(0.0f), m_viewAngles(g_unk805EDFA8),
       m_up(lbl_8056EE40), field_0x30(0) {}
 
-UnkCameraModePoints_8000AA70::UnkCameraModePoints_8000AA70(const Vector3 &start, const Vector3 &end,
-                                                           float roll,
-                                                           const UnkViewAngles_80171D6C &viewAngles)
+CameraView::CameraView(const Vector3 &start, const Vector3 &end, float roll,
+                       const ViewAngles &viewAngles)
     : m_start(start), m_end(end), m_roll(roll), m_viewAngles(viewAngles), m_up(lbl_8056EE40),
       field_0x30(0) {}
 
-UnkCameraModePoints_8000AA70::~UnkCameraModePoints_8000AA70() {}
+CameraView::~CameraView() {}
 
-void UnkCameraModePoints_8000AA70::GetAxes(Vector3 *side, Vector3 *up, Vector3 *forward) const {
+void CameraView::GetAxes(Vector3 *side, Vector3 *up, Vector3 *forward) const {
     Matrix34 roll;
     Vector3 upDirection(m_up);
     Vector3 forwardDirection(GetDirection());
@@ -56,19 +60,19 @@ void UnkCameraModePoints_8000AA70::GetAxes(Vector3 *side, Vector3 *up, Vector3 *
     }
 }
 
-Vector3 UnkCameraModePoints_8000AA70::GetUpAxis() const {
+Vector3 CameraView::GetUpAxis() const {
     Vector3 up;
     GetAxes(0, &up, 0);
     return up;
 }
 
-Vector3 UnkCameraModePoints_8000AA70::GetSideAxis() const {
+Vector3 CameraView::GetSideAxis() const {
     Vector3 side;
     GetAxes(&side, 0, 0);
     return side;
 }
 
-Matrix34 UnkCameraModePoints_8000AA70::GetMatrix() const {
+Matrix34 CameraView::GetMatrix() const {
     Vector3 side;
     Vector3 up;
     Vector3 forward;
@@ -89,59 +93,59 @@ Matrix34 UnkCameraModePoints_8000AA70::GetMatrix() const {
     return matrix;
 }
 
-Matrix34 UnkCameraModePoints_8000AA70::GetViewMatrix() const {
+Matrix34 CameraView::GetViewMatrix() const {
     return Matrix34::LookAt(m_start, GetUpAxis(), m_end);
 }
 
-Angle3 UnkCameraModePoints_8000AA70::GetAngles() const {
+Angle3 CameraView::GetAngles() const {
     Vector3 direction(GetDirection());
     direction.Normalize();
     const Angle2 &angles = ForwardToAngles(direction);
     return Angle3(angles.x, angles.y, m_roll);
 }
 
-void UnkCameraModePoints_8000AA70::SetPoints(const Vector3 &start, const Vector3 &end) {
+void CameraView::SetPoints(const Vector3 &start, const Vector3 &end) {
     m_start = start;
     m_end = end;
 }
 
-void UnkCameraModePoints_8000AA70::SetPoints(const Vector3 &start, const Vector3 &end, float roll) {
+void CameraView::SetPoints(const Vector3 &start, const Vector3 &end, float roll) {
     m_start = start;
     m_end = end;
     m_roll = roll;
 }
 
-void UnkCameraModePoints_8000AA70::SetPoints(const UnkCameraModePoints_8000AA70 &view) {
+void CameraView::SetPoints(const CameraView &view) {
     m_start = view.m_start;
     m_end = view.m_end;
     m_roll = view.m_roll;
 }
 
-void UnkCameraModePoints_8000AA70::Move(const Vector3 &offset) {
+void CameraView::Move(const Vector3 &offset) {
     m_start += offset;
     m_end += offset;
 }
 
-void UnkCameraModePoints_8000AA70::SetDirection(const Vector3 &direction) {
+void CameraView::SetDirection(const Vector3 &direction) {
     SetEnd(m_start + direction);
 }
 
-void UnkCameraModePoints_8000AA70::SetDistance(float distance) {
+void CameraView::SetDistance(float distance) {
     Vector3 direction(GetDirection());
     direction.Normalize();
     direction *= distance;
     SetDirection(direction);
 }
 
-void UnkCameraModePoints_8000AA70::SetViewAngle(float angle) {
+void CameraView::SetViewAngle(float angle) {
     m_viewAngles = fn_8000F41C(angle);
 }
 
-Vector3 UnkCameraModePoints_8000AA70::GetDirection() const {
+Vector3 CameraView::GetDirection() const {
     return m_end - m_start;
 }
 
-void UnkCameraModePoints_8000AA70::SetAngles(const Angle3 &angles) {
+void CameraView::SetAngles(const Angle3 &angles) {
     float distance = GetDirection().Length();
     Vector3 direction(0.0f, 0.0f, -1.0f);
     direction *= distance;
@@ -150,6 +154,6 @@ void UnkCameraModePoints_8000AA70::SetAngles(const Angle3 &angles) {
     SetPoints(m_start, m_start + direction, angles.z);
 }
 
-void UnkCameraModePoints_8000AA70::GetRollMatrix(Matrix34 *matrix, const Vector3 &axis) const {
+void CameraView::GetRollMatrix(Matrix34 *matrix, const Vector3 &axis) const {
     SetAxisAngleMatrix(matrix, axis, -GetRoll());
 }

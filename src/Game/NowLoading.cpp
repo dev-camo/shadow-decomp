@@ -6,7 +6,7 @@
 #include "Game/GameState.h"
 #include "Game/SaveMessageManager.h"
 #include "Game/LoadingCsdProject.h"
-#include "Game/UnkSingleton_8000DCC0.h"
+#include "Game/CameraScreenManager.h"
 #include "Game/AudioManager.h"
 #include "Game/gcn.h"
 #include "Game/TaskManager.h"
@@ -14,6 +14,7 @@
 
 using Sonicteam::System::CreateStatic;
 using Sonicteam::System::Singleton;
+using SonicteamUSA::System::Camera::CameraScreenManager;
 
 static NowLoading *s_instance;
 /* The colour that CNowLoadingThread clears the raster with (name inferred). */
@@ -88,7 +89,7 @@ void NowLoading::Update(float dt) {
         AudioManager::Instance()->ReleaseADX();
         m_flags |= FLAG_SUSPENDED;
     } else if (m_requests & REQUEST_SHOW) {
-        RwRaster *raster = UnkSingleton_8000DCC0::Instance()->field_0x10;
+        RwRaster *raster = CameraScreenManager::Instance()->field_0x10;
         m_requests &= ~REQUEST_SHOW;
         m_shownStageNumber = m_stageNumber;
         Singleton<SaveMessageManager, CreateStatic<SaveMessageManager> >::Instance()

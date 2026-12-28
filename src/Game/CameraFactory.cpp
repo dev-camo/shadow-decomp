@@ -23,12 +23,11 @@ CameraFactory::CameraFactory() {
 
 CameraFactory::~CameraFactory() {}
 
-CameraMode *CameraFactory::fn_8000BB00(int id, const UnkCameraModeParams_8000EBB0 *params,
-                                       int arg1) const {
+CameraMode *CameraFactory::fn_8000BB00(int id, const CameraModeParam *params, int arg1) const {
     return fn_8000B63C(id)->create(params, arg1);
 }
 
-CameraAdjust *CameraFactory::fn_8000BAB4(int id, const UnkCameraParams_8000B31C *params) const {
+CameraAdjust *CameraFactory::fn_8000BAB4(int id, const CameraAdjustParam *params) const {
     const UnkAdjustEntry *entry = fn_8000B50C(id);
     if (entry->create != 0) {
         return entry->create(*params);

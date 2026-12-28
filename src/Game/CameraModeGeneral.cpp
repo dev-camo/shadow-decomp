@@ -14,9 +14,9 @@
 #include "Game/Player.h"
 #include "Game/PlayerBase.h"
 #include "Game/BitSet.h"
-#include "Game/UnkManager_80009548.h"
+#include "Game/CameraManager.h"
 #include "Game/UnkScreen_80272E94.h"
-#include "Game/UnkSingleton_8000DCC0.h"
+#include "Game/CameraScreenManager.h"
 #include "Game/UnkWorldProbe_80021FE4.h"
 #include "Game/CharaColliManager.h"
 #include "Game/fn_801C7A20.h"
@@ -30,14 +30,19 @@
 using PJSCamera::CameraModeGeneral;
 using PJSCamera::UnkGeneralState_801C4594;
 using Sonicteam::System::Geometry::Line;
+using SonicteamUSA::System::Camera::CameraManager;
 using SonicteamUSA::System::Camera::CameraMode;
+using SonicteamUSA::System::Camera::CameraModeParam;
+using SonicteamUSA::System::Camera::CameraScreenManager;
+using SonicteamUSA::System::Camera::CameraView;
+using SonicteamUSA::System::Camera::ViewAngles;
 using SonicteamUSA::System::Collision::CollisionResult;
 using SonicteamUSA::System::Collision::CollisionResultList;
 
 /* The file's parameters (names inferred where given). */
 static const float s_unk805EF880 = MetersToUnits(0.2f);
 /* The defaults of the five values that the state's first members point to when the parameter block
- * has CAMERA_MODE_FLAG_USE_DEFAULT_PARAM. */
+ * has CameraModeParam::FLAG_USE_DEFAULT_PARAM. */
 static const float s_default0 = MetersToUnits(0.7f);
 static const float s_default1 = MetersToUnits(3.5f);
 static const float s_default2 = MetersToUnits(6.0f);
@@ -156,11 +161,11 @@ float fn_801C47F4(float delta, float value, float low, float high, float speed) 
  * camera's near plane and within limit in x and y by magnitude (behaviour from its body). screen
  * comes from fn_80271D8C and may be -1 (split mode 0's missing second screen), for which
  * fn_80272DB0 gives the full-screen scale. */
-bool fn_801C4758(const UnkCameraModePoints_8000AA70 *points, const Vector3 *position,
-                 const Vector2 *limit, int screen) {
+bool fn_801C4758(const CameraView *points, const Vector3 *position, const Vector2 *limit,
+                 int screen) {
     Vector3 view(fn_8000F57C(points, position, screen));
 
-    RwCamera *camera = UnkSingleton_8000DCC0::Instance()->field_0x0;
+    RwCamera *camera = CameraScreenManager::Instance()->field_0x0;
 
     if (-view.z > camera->nearPlane && std::fabs(view.x) < limit->x &&
         std::fabs(view.y) < limit->y) {
@@ -171,26 +176,31 @@ bool fn_801C4758(const UnkCameraModePoints_8000AA70 *points, const Vector3 *posi
 
 } // extern "C"
 
-UnkGeneralState_801C4594::UnkGeneralState_801C4594(const UnkCameraModeParams_8000EBB0 *params,
+UnkGeneralState_801C4594::UnkGeneralState_801C4594(const CameraModeParam *params,
                                                    CameraModeGeneral *mode, int index)
-    : field_0x0((params->m_modeFlag & CAMERA_MODE_FLAG_USE_DEFAULT_PARAM) ? &s_default0
-                                                                          : &params->m_float[0]),
-      field_0x4((params->m_modeFlag & CAMERA_MODE_FLAG_USE_DEFAULT_PARAM) ? &s_default1
-                                                                          : &params->m_float[1]),
-      field_0x8((params->m_modeFlag & CAMERA_MODE_FLAG_USE_DEFAULT_PARAM) ? &s_default2
-                                                                          : &params->m_float[2]),
-      field_0xC((params->m_modeFlag & CAMERA_MODE_FLAG_USE_DEFAULT_PARAM) ? &s_default3
-                                                                          : &params->m_float[3]),
-      field_0x10((params->m_modeFlag & CAMERA_MODE_FLAG_USE_DEFAULT_PARAM) ? &s_default4
-                                                                           : &params->m_float[4]),
+    : field_0x0((params->m_modeFlag & CameraModeParam::FLAG_USE_DEFAULT_PARAM)
+                    ? &s_default0
+                    : &params->m_float[0]),
+      field_0x4((params->m_modeFlag & CameraModeParam::FLAG_USE_DEFAULT_PARAM)
+                    ? &s_default1
+                    : &params->m_float[1]),
+      field_0x8((params->m_modeFlag & CameraModeParam::FLAG_USE_DEFAULT_PARAM)
+                    ? &s_default2
+                    : &params->m_float[2]),
+      field_0xC((params->m_modeFlag & CameraModeParam::FLAG_USE_DEFAULT_PARAM)
+                    ? &s_default3
+                    : &params->m_float[3]),
+      field_0x10((params->m_modeFlag & CameraModeParam::FLAG_USE_DEFAULT_PARAM)
+                     ? &s_default4
+                     : &params->m_float[4]),
       field_0x14(index), field_0x18(NULL), field_0x70(mode), field_0xDC(0), field_0xE0(0),
       field_0xE4(0), field_0xE8(g_zeroVector), field_0xF4(0.0f), field_0xF8(0.0f),
       field_0xFC(*field_0x10), field_0x100(0.0f, 1.0f, 0.0f), field_0x10C(0.0f), field_0x110(0.0f),
       field_0x114(0.0f), field_0x118(s_unk805EF898), field_0x120(s_unk805EF898),
       field_0x128(g_zeroVector2), field_0x130(0.0f), field_0x134(0.0f), field_0x138(g_zeroVector2),
       field_0x140(g_zeroVector), field_0x14C(0.0f) {
-    field_0x18 = static_cast<PJSCameraTargetInfo *>(
-        UnkManager_80009548::Instance()->GetTargetInfo(field_0x14));
+    field_0x18 =
+        static_cast<PJSCameraTargetInfo *>(CameraManager::Instance()->GetTargetInfo(field_0x14));
 }
 
 void UnkGeneralState_801C4594::fn_801C4344(SonicteamUSA::System::Camera::CameraRequest *entry) {
@@ -205,8 +215,7 @@ void UnkGeneralState_801C4594::fn_801C4344(SonicteamUSA::System::Camera::CameraR
     fn_801C40EC();
     field_0xE0.Set(0);
     if (!(entry->field_0x14 & 1) || !fn_801C33CC()) {
-        const UnkCameraModePoints_8000AA70 &view =
-            UnkManager_80009548::Instance()->GetView(field_0x14);
+        const CameraView &view = CameraManager::Instance()->GetView(field_0x14);
 
         field_0x74.SetPoints(view.m_start, view.m_end);
         fn_801C4B18(&field_0xF4, &field_0xF8, &field_0x74.m_start, &field_0xE8,
@@ -227,7 +236,7 @@ void UnkGeneralState_801C4594::fn_801C4344(SonicteamUSA::System::Camera::CameraR
                    IsNearEqual(field_0x74.m_roll, view.m_roll) &&
                    IsNearEqual(field_0x74.m_up, view.m_up) &&
                    fn_801C4758(&field_0x74, &field_0xE8, &field_0x120,
-                               fn_80271D8C(UnkSingleton_8000DCC0::Instance(), field_0x14))) {
+                               fn_80271D8C(CameraScreenManager::Instance(), field_0x14))) {
             entry->fn_8000EC44(0, 0);
         }
     }
@@ -279,7 +288,7 @@ void UnkGeneralState_801C4594::fn_801C4070() {
 void UnkGeneralState_801C4594::fn_801C3F44(float dt) {
     fn_801C409C();
 
-    const UnkCameraModePoints_8000AA70 *points = &field_0x70->m_points;
+    const CameraView *points = &field_0x70->m_points;
     Vector3 start;
 
     fn_801C3AFC(&start, points, points->GetDirection(), dt);
@@ -301,8 +310,7 @@ void UnkGeneralState_801C4594::fn_801C3F44(float dt) {
     field_0xA8 = field_0x74;
 }
 
-void UnkGeneralState_801C4594::fn_801C3AFC(Vector3 *result,
-                                           const UnkCameraModePoints_8000AA70 *points,
+void UnkGeneralState_801C4594::fn_801C3AFC(Vector3 *result, const CameraView *points,
                                            const Vector3 &view, float dt) {
     *result = points->m_start;
 
@@ -578,7 +586,7 @@ void UnkGeneralState_801C4594::fn_801C3314(float dt) {
 }
 
 void UnkGeneralState_801C4594::fn_801C2DC8(float dt) {
-    UnkCameraModePoints_8000AA70 *points = &field_0x74;
+    CameraView *points = &field_0x74;
     PJSCamera::PJSCameraTargetInfo *target = field_0x18;
     Vector3 offset(points->m_start - target->m_cameraTargetPos);
     Line segment(points->m_start, target->m_cameraTargetPos);
@@ -786,7 +794,7 @@ void UnkGeneralState_801C4594::fn_801C2510(float dt) {
     }
     if (field_0xE0.Test(1) && field_0x130 < 0.0f) {
         Vector3 view(fn_8000F57C(&field_0x74, &field_0xE8,
-                                 fn_80271D8C(UnkSingleton_8000DCC0::Instance(), field_0x14)));
+                                 fn_80271D8C(CameraScreenManager::Instance(), field_0x14)));
         float scale = 0.0f;
 
         if (field_0x138.x < scale && field_0x138.y < scale) {
@@ -804,7 +812,7 @@ void UnkGeneralState_801C4594::fn_801C2510(float dt) {
 
 void UnkGeneralState_801C4594::fn_801C21D8(float) {
     /* May be -1 in split mode 0; fn_8000F57C and fn_80272DB0 then use the full-screen scale. */
-    int screen = fn_80271D8C(UnkSingleton_8000DCC0::Instance(), field_0x14);
+    int screen = fn_80271D8C(CameraScreenManager::Instance(), field_0x14);
     Vector3 view(fn_8000F57C(&field_0x74, &field_0xE8, screen));
     Vector2 limited(view.x, view.y);
 
@@ -812,7 +820,7 @@ void UnkGeneralState_801C4594::fn_801C21D8(float) {
         field_0x74.SetEnd(field_0xE8);
         limited.Clear();
     } else {
-        RwCamera *camera = UnkSingleton_8000DCC0::Instance()->field_0x0;
+        RwCamera *camera = CameraScreenManager::Instance()->field_0x0;
 
         if (-view.z < camera->nearPlane) {
             field_0x74.SetEnd(field_0xE8);
@@ -820,7 +828,7 @@ void UnkGeneralState_801C4594::fn_801C21D8(float) {
         } else {
             /* A copy, because the original calls the getter (USA (GUPE8P) 0x801C22D0); the compiler
              * expands it if a reference takes its result. */
-            UnkViewAngles_80171D6C fov = field_0x74.GetViewAngles();
+            ViewAngles fov = field_0x74.GetViewAngles();
             float fovX = fov.x;
             float fovY = fov.y;
             Vector2 aspect;
@@ -881,12 +889,12 @@ void UnkGeneralState_801C4594::fn_801C21D8(float) {
 void UnkGeneralState_801C4594::fn_801C21D4() {}
 #pragma auto_inline reset
 
-CameraModeGeneral::CameraModeGeneral(const UnkCameraModeParams_8000EBB0 *params, int arg1)
+CameraModeGeneral::CameraModeGeneral(const CameraModeParam *params, int arg1)
     : PJSCameraMode(params, arg1), field_0xAC(new UnkGeneralState_801C4594(params, this, arg1)) {}
 
 CameraModeGeneral::~CameraModeGeneral() {}
 
-CameraMode *CameraModeGeneral::Create(const UnkCameraModeParams_8000EBB0 *params, int arg1) {
+CameraMode *CameraModeGeneral::Create(const CameraModeParam *params, int arg1) {
     return new CameraModeGeneral(params, arg1);
 }
 

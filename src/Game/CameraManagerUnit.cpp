@@ -6,7 +6,7 @@
 #include "Game/CameraShake.h"
 #include "Game/NearZero.h"
 #include "Game/Task.h"
-#include "Game/UnkManager_80009548.h"
+#include "Game/CameraManager.h"
 
 using namespace SonicteamUSA::System::Camera;
 
@@ -58,7 +58,7 @@ void CameraManagerUnit::Update(float dt) {
         }
 
         boost::shared_ptr<CameraMode> mode = current->m_mode;
-        UnkCameraModePoints_8000AA70 points;
+        CameraView points;
         mode->fn_8000E928(current.get(), dt);
         for (it++; it != m_requests.end(); it++) {
             boost::shared_ptr<CameraRequest> other = it->lock();
@@ -183,7 +183,7 @@ CameraManagerUnit::CameraManagerUnit(int index)
       field_0xD0(0), m_targetInfo(NULL) {
     m_modes.clear();
     m_requests.clear();
-    m_targetInfo = UnkManager_80009548::Instance()->m_factory->UnkSlot0();
+    m_targetInfo = CameraManager::Instance()->m_factory->UnkSlot0();
 }
 
 CameraManagerUnit::~CameraManagerUnit() {
@@ -197,22 +197,21 @@ CameraManagerUnit::~CameraManagerUnit() {
  * from its body). mode must be live (its 0xA0 word is read before the delete) and its unit must
  * exist. */
 static void fn_8026F8DC(CameraMode *mode) {
-    UnkManager_80009548::Instance()->GetUnit(mode->field_0xA0)->RemoveExpiredMode();
+    CameraManager::Instance()->GetUnit(mode->field_0xA0)->RemoveExpiredMode();
     delete mode;
 }
 
 /* Deletes a request whose last shared pointer was released, after removing it from the camera unit
  * of its mode (behaviour from its body). request and its mode must be live. */
 static void fn_8026F878(CameraRequest *request) {
-    UnkManager_80009548::Instance()->GetUnit(request->m_mode->field_0xA0)->RemoveRequest(request);
+    CameraManager::Instance()->GetUnit(request->m_mode->field_0xA0)->RemoveRequest(request);
     delete request;
 }
 
-boost::shared_ptr<CameraMode> fn_8026F6A4(int arg0, const UnkCameraModeParams_8000EBB0 *params,
-                                          int arg2) {
+boost::shared_ptr<CameraMode> fn_8026F6A4(int arg0, const CameraModeParam *params, int arg2) {
     boost::shared_ptr<CameraMode> mode(
-        UnkManager_80009548::Instance()->m_factory->fn_8000BB00(arg0, params, arg2), fn_8026F8DC);
-    UnkManager_80009548::Instance()->GetUnit(arg2)->AddMode(mode);
+        CameraManager::Instance()->m_factory->fn_8000BB00(arg0, params, arg2), fn_8026F8DC);
+    CameraManager::Instance()->GetUnit(arg2)->AddMode(mode);
     return mode;
 }
 
@@ -221,11 +220,11 @@ void fn_8026F684(boost::shared_ptr<CameraMode> &mode) {
 }
 
 boost::shared_ptr<CameraRequest> fn_8026F464(boost::shared_ptr<CameraMode> mode, int priority,
-                                             int adjustId, const UnkCameraParams_8000B31C *params,
+                                             int adjustId, const CameraAdjustParam *params,
                                              int arg4) {
     boost::shared_ptr<CameraRequest> request(
         new CameraRequest(mode, priority, adjustId, params, arg4), fn_8026F878);
-    UnkManager_80009548::Instance()->GetUnit(mode->field_0xA0)->AddRequest(request);
+    CameraManager::Instance()->GetUnit(mode->field_0xA0)->AddRequest(request);
     return request;
 }
 

@@ -8,7 +8,7 @@
  * last-defined first). */
 #include "Game/FallRoad.h"
 #include "Game/GadgetTypeInfo.h"
-#include "Game/UnkManager_80009548.h"
+#include "Game/CameraManager.h"
 #include "Game/SwitchManager.h"
 #include "Game/fn_80169BB0.h"
 #include "Game/AudioManager.h"
@@ -17,6 +17,7 @@
 #include "Game/TaskManager.h"
 #include "boost/weak_ptr.hpp"
 
+using SonicteamUSA::System::Camera::CameraManager;
 using SonicteamUSA::System::CharaColli::CharaColliManager;
 
 const char *FallRoad::s_name = "FallRoad";
@@ -105,7 +106,7 @@ void FallRoad::UpdateBody(float dt) {
             m_model->ForAllParts(AddPartToParticleCtrl, &weakParticleCtrl);
             m_particleCtrl->Play(-1);
 
-            UnkManager_80009548::Instance()->StartShake(0.35f, 2.2f, 10.0f, 0);
+            CameraManager::Instance()->StartShake(0.35f, 2.2f, 10.0f, 0);
             AudioManager::Instance()->Play(0x7155, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
             fn_8034DD24(7, 2.0f, &m_charInfo->m_position, -2);
         }

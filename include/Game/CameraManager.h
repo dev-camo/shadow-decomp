@@ -1,5 +1,5 @@
-#ifndef GAME_UNKMANAGER_80009548_H
-#define GAME_UNKMANAGER_80009548_H
+#ifndef GAME_CAMERAMANAGER_H
+#define GAME_CAMERAMANAGER_H
 
 #include "Game/CameraManagerUnit.h"
 #include "Game/CameraShakeType.h"
@@ -15,16 +15,13 @@ namespace SonicteamUSA {
 namespace System {
 namespace Camera {
 class CameraFactory;
-} // namespace Camera
-} // namespace System
-} // namespace SonicteamUSA
 
-/* The camera manager (class name unknown). It owns one camera unit for each of the two players and
- * passes the calls of the game on to the unit with the given index. The Singleton base is inferred
- * from Instance (USA (GUPE8P) 0x80009548) and the location of its cached pointer.
- * CameraModeMtnViewer emits the pointer at 0x805EDF94 without calling Instance. CameraModeStop
- * holds the first call and the guard at 0x805EDF98. Instance constructs the manager at 0x8056EE14
- * and registers its destructor on first use.
+/* The camera manager (name inferred from CameraManagerUnit, which RTTI names). It owns one camera
+ * unit for each of the two players and passes the calls of the game on to the unit with the given
+ * index. The Singleton base is inferred from Instance (USA (GUPE8P) 0x80009548) and the location of
+ * its cached pointer. CameraModeMtnViewer emits the pointer at 0x805EDF94 without calling Instance.
+ * CameraModeStop holds the first call and the guard at 0x805EDF98. Instance constructs the manager
+ * at 0x8056EE14 and registers its destructor on first use.
  *
  * All member names are inferred from the bodies. That the functions are members, and that the index
  * comes last, is what the North American Xbox release shows: it passes the manager in ecx and the
@@ -36,19 +33,12 @@ class CameraFactory;
  * The index must be 0 or 1 and the manager initialized; GetUnit aborts otherwise (vector::at).
  * Nothing checks that Initialize could allocate the units. The references that the getters return
  * point into the unit, which the manager keeps alive. */
-class UnkManager_80009548
-    : public Sonicteam::System::Singleton<UnkManager_80009548,
-                                          Sonicteam::System::CreateStatic<UnkManager_80009548> > {
+class CameraManager
+    : public Sonicteam::System::Singleton<CameraManager,
+                                          Sonicteam::System::CreateStatic<CameraManager> > {
   public:
-    typedef SonicteamUSA::System::Camera::CameraFactory CameraFactory;
-    typedef SonicteamUSA::System::Camera::CameraManagerUnit CameraManagerUnit;
-    typedef SonicteamUSA::System::Camera::CameraMode CameraMode;
-    typedef SonicteamUSA::System::Camera::CameraRequest CameraRequest;
-    typedef SonicteamUSA::System::Camera::CameraShakeType CameraShakeType;
-    typedef SonicteamUSA::System::Camera::CameraTargetInfo CameraTargetInfo;
-
-    UnkManager_80009548();
-    ~UnkManager_80009548();
+    CameraManager();
+    ~CameraManager();
 
     /* Keeps the factory, creates the two units and enables the first one. Does nothing when the
      * manager has a factory already. factory must not be null: the units' constructors call it. */
@@ -85,14 +75,14 @@ class UnkManager_80009548
     void SetRoll(float roll, int index);
     void SetAngles(const Angle3 &angles, int index);
     void SetViewAngle(float angle, int index);
-    void SetViewAngles(const UnkViewAngles_80171D6C &angles, int index);
+    void SetViewAngles(const ViewAngles &angles, int index);
 
     boost::shared_ptr<CameraRequest> GetRequest(int index) {
         return GetUnit(index)->GetRequest();
     }
 
     /* The unit's view, its parts and its matrices. */
-    const UnkCameraModePoints_8000AA70 &GetView(int index) {
+    const CameraView &GetView(int index) {
         return GetUnit(index)->m_view;
     }
 
@@ -104,7 +94,7 @@ class UnkManager_80009548
         return GetUnit(index)->m_view.GetEnd();
     }
 
-    const UnkViewAngles_80171D6C &GetViewAngles(int index) {
+    const ViewAngles &GetViewAngles(int index) {
         return GetUnit(index)->m_view.GetViewAngles();
     }
 
@@ -135,7 +125,7 @@ class UnkManager_80009548
         GetUnit(index)->m_targetInfo->UnkSlot1(&info);
     }
 
-    const UnkEntryPart_801CFA4C &GetField0xF8(int index) {
+    const CameraSnapshot &GetField0xF8(int index) {
         return GetUnit(index)->field_0xF8;
     }
 
@@ -143,8 +133,12 @@ class UnkManager_80009548
     /* 0x00 */ CameraFactory *m_factory;
     /* 0x04 */ std::vector<boost::shared_ptr<CameraManagerUnit> > m_units;
 };
-CHECK_OFFSETOF(UnkManager_80009548, m_factory, 0x0);
-CHECK_OFFSETOF(UnkManager_80009548, m_units, 0x4);
-CHECK_SIZEOF(UnkManager_80009548, 0x10);
+CHECK_OFFSETOF(CameraManager, m_factory, 0x0);
+CHECK_OFFSETOF(CameraManager, m_units, 0x4);
+CHECK_SIZEOF(CameraManager, 0x10);
+
+} // namespace Camera
+} // namespace System
+} // namespace SonicteamUSA
 
 #endif

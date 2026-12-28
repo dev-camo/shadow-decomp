@@ -4,20 +4,22 @@
 #include "Game/CameraModeFixEye2.h"
 #include "Game/PJSCameraMode.h"
 #include "Game/PJSCameraTargetInfo.h"
-#include "Game/UnkManager_80009548.h"
+#include "Game/CameraManager.h"
 #include "Game/Geometry.h"
 
 using PJSCamera::CameraModeFixEye2;
 using PJSCamera::UnkFixEye2Segment_801C0F90;
 using Sonicteam::System::Geometry::Line;
+using SonicteamUSA::System::Camera::CameraManager;
 using SonicteamUSA::System::Camera::CameraMode;
+using SonicteamUSA::System::Camera::CameraModeParam;
 
 UnkFixEye2Segment_801C0F90::UnkFixEye2Segment_801C0F90()
     : eye1(lbl_8056EE28), eye2(lbl_8056EE28), currentRate(0.0f) {}
 
 /* Replaces the record at 0x0 with one built from the mode's copy of the parameter block and sets
  * the segment's ends to that block's eye point and its m_extraEye. */
-CameraModeFixEye2::CameraModeFixEye2(const UnkCameraModeParams_8000EBB0 *params, int arg1)
+CameraModeFixEye2::CameraModeFixEye2(const CameraModeParam *params, int arg1)
     : PJSCameraMode(params, arg1), field_0xAC(new UnkFixEye2Segment_801C0F90) {
     m_points = fn_8000B3B4(m_params);
     field_0xAC->eye1 = fn_8000B398(&m_params);
@@ -35,7 +37,7 @@ CameraModeFixEye2::~CameraModeFixEye2() {}
  * block's m_extraEye) up to rounding, even when the first end is closer. */
 void CameraModeFixEye2::UnkSlot1(SonicteamUSA::System::Camera::CameraRequest *, float) {
     const SonicteamUSA::System::Camera::CameraTargetInfo *target =
-        UnkManager_80009548::Instance()->GetTargetInfo(field_0xA0);
+        CameraManager::Instance()->GetTargetInfo(field_0xA0);
     Line segment(field_0xAC->eye1, field_0xAC->eye2);
     float fraction;
     Vector3 start;
@@ -56,7 +58,7 @@ void CameraModeFixEye2::UnkSlot2(SonicteamUSA::System::Camera::CameraRequest *) 
 
 void CameraModeFixEye2::UnkSlot3(SonicteamUSA::System::Camera::CameraRequest *) {}
 
-CameraMode *CameraModeFixEye2::Create(const UnkCameraModeParams_8000EBB0 *params, int arg1) {
+CameraMode *CameraModeFixEye2::Create(const CameraModeParam *params, int arg1) {
     return new CameraModeFixEye2(params, arg1);
 }
 

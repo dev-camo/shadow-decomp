@@ -13,11 +13,11 @@ namespace PJSCamera {
 class CameraModeFixEye : public PJSCameraMode {
   public:
     /* 0x801C0C3C. */
-    CameraModeFixEye(const UnkCameraModeParams_8000EBB0 *params, int arg1);
+    CameraModeFixEye(const SonicteamUSA::System::Camera::CameraModeParam *params, int arg1);
     /* Creates a mode with new (0x801C0AE8; name inferred). PJSCameraFactory's constructor
      * registers it with the id 7 (0x801D0574). */
     static SonicteamUSA::System::Camera::CameraMode *
-    Create(const UnkCameraModeParams_8000EBB0 *params, int arg1);
+    Create(const SonicteamUSA::System::Camera::CameraModeParam *params, int arg1);
 
     /* Returns 7, the id of this mode in PJSCameraFactory (0x801C0AE0). */
     virtual int UnkSlot0();

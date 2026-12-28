@@ -4,14 +4,16 @@
 #include "Game/CameraModeFixEye.h"
 #include "Game/PJSCameraMode.h"
 #include "Game/PJSCameraTargetInfo.h"
-#include "Game/UnkManager_80009548.h"
+#include "Game/CameraManager.h"
 
 using PJSCamera::CameraModeFixEye;
 using PJSCamera::PJSCameraMode;
+using SonicteamUSA::System::Camera::CameraManager;
 using SonicteamUSA::System::Camera::CameraMode;
+using SonicteamUSA::System::Camera::CameraModeParam;
 
 /* Replaces the record at 0x0 with one built from the parameter block. */
-CameraModeFixEye::CameraModeFixEye(const UnkCameraModeParams_8000EBB0 *params, int arg1)
+CameraModeFixEye::CameraModeFixEye(const CameraModeParam *params, int arg1)
     : PJSCameraMode(params, arg1) {
     m_points = fn_8000B3B4(m_params);
 }
@@ -22,7 +24,7 @@ CameraModeFixEye::~CameraModeFixEye() {}
  * 0xA0, and the up direction to its vector at 0x30. */
 void CameraModeFixEye::UnkSlot1(SonicteamUSA::System::Camera::CameraRequest *, float) {
     const SonicteamUSA::System::Camera::CameraTargetInfo *target =
-        UnkManager_80009548::Instance()->GetTargetInfo(field_0xA0);
+        CameraManager::Instance()->GetTargetInfo(field_0xA0);
 
     m_points.SetEnd(target->m_cameraTargetPos);
     m_points.SetUp(target->field_0x30);
@@ -32,7 +34,7 @@ void CameraModeFixEye::UnkSlot2(SonicteamUSA::System::Camera::CameraRequest *) {
 
 void CameraModeFixEye::UnkSlot3(SonicteamUSA::System::Camera::CameraRequest *) {}
 
-CameraMode *CameraModeFixEye::Create(const UnkCameraModeParams_8000EBB0 *params, int arg1) {
+CameraMode *CameraModeFixEye::Create(const CameraModeParam *params, int arg1) {
     return new CameraModeFixEye(params, arg1);
 }
 

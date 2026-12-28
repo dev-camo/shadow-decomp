@@ -1,9 +1,12 @@
-/* Split-screen viewport table and sub-raster helper (USA (GUPE8P) 0x80272BFC..0x802733C4;
- * original file name unknown). Definitions are in reverse address order (deferred inlining emits
- * functions last-defined first). */
+/* SonicteamUSA::System::Camera::CameraScreen (described in Game/CameraScreen.h), the table of the
+ * screens and the functions that read it. USA (GUPE8P) 0x80272BFC-0x802733C4. File name inferred
+ * from the class: the North American Xbox release links the files of a folder in alphabetical
+ * order, and this one (0x2CC20) stands between CameraRequest.cpp and CameraShake.cpp there.
+ * Definitions are in reverse address order (deferred inlining emits functions last-defined
+ * first). */
 #include "Game/CameraScreen.h"
 #include "Game/UnkScreen_80272E94.h"
-#include "Game/UnkSingleton_8000DCC0.h"
+#include "Game/CameraScreenManager.h"
 #include "Game/Geometry.h"
 #include "rw/rwcore.h"
 #include <dolphin/types.h>
@@ -129,11 +132,11 @@ CameraScreen::CameraScreen(int screen) : m_screen(screen), m_frameBuffer(0), m_z
         m_zBuffer = RwRasterCreate(0, 0, 0, rwRASTERTYPEZBUFFER);
         RwRect rwRect;
         ToRwRect(&rwRect, *GetScreenRectangle(m_screen));
-        RwRasterSubRaster(m_frameBuffer, UnkSingleton_8000DCC0::Instance()->field_0x8, &rwRect);
-        RwRasterSubRaster(m_zBuffer, UnkSingleton_8000DCC0::Instance()->field_0xC, &rwRect);
+        RwRasterSubRaster(m_frameBuffer, CameraScreenManager::Instance()->field_0x8, &rwRect);
+        RwRasterSubRaster(m_zBuffer, CameraScreenManager::Instance()->field_0xC, &rwRect);
     } else {
-        m_frameBuffer = UnkSingleton_8000DCC0::Instance()->field_0x4;
-        m_zBuffer = UnkSingleton_8000DCC0::Instance()->field_0xC;
+        m_frameBuffer = CameraScreenManager::Instance()->field_0x4;
+        m_zBuffer = CameraScreenManager::Instance()->field_0xC;
     }
 }
 
@@ -149,7 +152,7 @@ CameraScreen::~CameraScreen() {
 }
 
 void CameraScreen::Apply() {
-    UnkSingleton_8000DCC0 *mgr = UnkSingleton_8000DCC0::Instance();
+    CameraScreenManager *mgr = CameraScreenManager::Instance();
     mgr->field_0x0->frameBuffer = m_frameBuffer;
     mgr->field_0x0->zBuffer = m_zBuffer;
 }

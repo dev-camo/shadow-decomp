@@ -4,7 +4,7 @@
 #include "Game/MetersToUnits.h"
 #include "Game/PlayerCommands.h"
 #include "Game/StageCameraManager.h"
-#include "Game/UnkManager_80009548.h"
+#include "Game/CameraManager.h"
 #include "Game/UnkWorldProbe_80021FE4.h"
 #include "Game/CharaColliManager.h"
 #include "Game/fn_801C7A20.h"
@@ -18,6 +18,7 @@
 #include <vector>
 
 using Sonicteam::System::Geometry::Line;
+using SonicteamUSA::System::Camera::CameraManager;
 
 namespace {
 
@@ -72,9 +73,9 @@ void StageCameraPostProcess::Update(float) {
     boost::shared_ptr<CharInfo> player(PlayerManager::Instance()->GetPlayerByUser(index).lock());
     if (player.get() != 0) {
         boost::shared_ptr<SonicteamUSA::System::Camera::CameraRequest> request(
-            UnkManager_80009548::Instance()->GetRequest(index));
+            CameraManager::Instance()->GetRequest(index));
         if (request.get() != 0 && request->m_priority >= 0 && request->m_priority <= 0x400) {
-            const Vector3 &cameraPosition = UnkManager_80009548::Instance()->GetStart(index);
+            const Vector3 &cameraPosition = CameraManager::Instance()->GetStart(index);
             float dist = (player->m_position - cameraPosition).Length();
             if (dist < s_fadeStartDist) {
                 float alpha;

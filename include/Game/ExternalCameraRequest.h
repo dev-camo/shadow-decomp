@@ -28,8 +28,9 @@ class ExternalCameraRequest {
      * built it. The parameter names and const qualifiers are inferred; the camera mode is taken
      * by value (fn_801CED24 passes a copy and destroys it after the call). */
     ExternalCameraRequest(boost::shared_ptr<SonicteamUSA::System::Camera::CameraMode> mode,
-                          int arg1, int arg2, const UnkCameraParams_8000B31C *arg3, int arg4,
-                          const UnkCameraParams_8000B31C *arg5, int arg6);
+                          int arg1, int arg2,
+                          const SonicteamUSA::System::Camera::CameraAdjustParam *arg3, int arg4,
+                          const SonicteamUSA::System::Camera::CameraAdjustParam *arg5, int arg6);
     /* 0x801C8B30: resets the camera mode pointer with fn_8026F684 before the members are
      * destroyed. */
     ~ExternalCameraRequest();
@@ -43,9 +44,9 @@ class ExternalCameraRequest {
     /* 0x00 */ boost::shared_ptr<SonicteamUSA::System::Camera::CameraMode> m_mode;
     /* 0x08 */ int field_0x8;
     /* 0x0C */ int field_0xC;
-    /* 0x10 */ UnkCameraParams_8000B31C field_0x10;
+    /* 0x10 */ SonicteamUSA::System::Camera::CameraAdjustParam field_0x10;
     /* 0x3C */ int field_0x3C;
-    /* 0x40 */ UnkCameraParams_8000B31C field_0x40;
+    /* 0x40 */ SonicteamUSA::System::Camera::CameraAdjustParam field_0x40;
     /* 0x6C */ int field_0x6C;
 
   private:
@@ -59,7 +60,7 @@ CHECK_SIZEOF(ExternalCameraRequest, 0x70);
 
 } // namespace PJSCamera
 
-extern const UnkCameraParams_8000B31C lbl_8058135C;
+extern const SonicteamUSA::System::Camera::CameraAdjustParam lbl_8058135C;
 extern int g_unk805E87D8;
 extern const int g_unk805F5D18;
 
@@ -74,8 +75,8 @@ extern "C" {
  * meanings are not understood, and the const qualifiers of arg3 and arg5 are inferred. */
 boost::weak_ptr<PJSCamera::ExternalCameraRequest>
 fn_801CED24(boost::shared_ptr<SonicteamUSA::System::Camera::CameraMode> mode, int arg1, int arg2,
-            const UnkCameraParams_8000B31C *arg3, int arg4, const UnkCameraParams_8000B31C *arg5,
-            int arg6);
+            const SonicteamUSA::System::Camera::CameraAdjustParam *arg3, int arg4,
+            const SonicteamUSA::System::Camera::CameraAdjustParam *arg5, int arg6);
 /* When the request still exists and fn_801CE644 finds an object for the word at 0xA0 of the
  * request's camera mode in the manager that fn_80099954 returns, passes the request to that
  * object's fn_801C93B4; then resets the weak pointer (from its body; inferred: the request is

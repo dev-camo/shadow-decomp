@@ -6,7 +6,7 @@
 #include "Game/ExternalCameraRequest.h"
 #include "Game/PJSCameraTargetInfo.h"
 #include "Game/SetCameraDataManager.h"
-#include "Game/UnkManager_80009548.h"
+#include "Game/CameraManager.h"
 #include "boost/shared_ptr.hpp"
 #include <dolphin/types.h>
 #include "layout_check.h"
@@ -78,7 +78,7 @@ class UnkCameraSources_801C9200 {
     u32 GetFlags() const;
     /* 0x801C8D64 (name inferred): the parameter block of the active source; for a set-data entry,
      * the entry's m_cameraParams. */
-    const UnkCameraParams_8000B31C *GetParams() const;
+    const SonicteamUSA::System::Camera::CameraAdjustParam *GetParams() const;
     /* 0x801C8D94: the word of the active source: field_0x2C, the set-data entry's m_adjustId or
      * field_0xC. */
     int fn_801C8D94() const;
@@ -87,7 +87,7 @@ class UnkCameraSources_801C9200 {
     /* 0x801C8E14 (name inferred): sets the default source's camera mode and values; params is kept,
      * not copied. The by-value spelling of mode is inferred, as for SetExternal. */
     void SetDefault(boost::shared_ptr<SonicteamUSA::System::Camera::CameraMode> mode, int arg1,
-                    const UnkCameraParams_8000B31C *params, u32 flags);
+                    const SonicteamUSA::System::Camera::CameraAdjustParam *params, u32 flags);
     /* 0x801C8E9C (name inferred): when the external source has a camera mode and mode is the same
      * pointer, resets it with fn_8026F684, sets field_0x2C to -1, frees m_externalParams when it is
      * not null and selects the set-data source when its camera mode pointer is not null, otherwise
@@ -110,7 +110,8 @@ class UnkCameraSources_801C9200 {
      * stage camera manager passes a copy and destroys it after the call). The parameter names are
      * inferred. */
     void SetExternal(boost::shared_ptr<SonicteamUSA::System::Camera::CameraMode> mode, int arg1,
-                     const UnkCameraParams_8000B31C *params, u32 flags, int arg4);
+                     const SonicteamUSA::System::Camera::CameraAdjustParam *params, u32 flags,
+                     int arg4);
     /* 0x801C9110 (name inferred): makes data the set-data source, with the camera mode that
      * fn_8026F6A4 creates from the entry's m_mode, its m_modeParams and index, and selects it when
      * the default source was selected. data must not be null. index is passed on as fn_8026F6A4's
@@ -132,14 +133,14 @@ class UnkCameraSources_801C9200 {
     /* 0x04 */ boost::shared_ptr<SonicteamUSA::System::Camera::CameraMode> m_defaultMode;
     /* 0x0C */ int field_0xC;
     /* Not owned. */
-    /* 0x10 */ const UnkCameraParams_8000B31C *m_defaultParams;
+    /* 0x10 */ const SonicteamUSA::System::Camera::CameraAdjustParam *m_defaultParams;
     /* 0x14 */ u32 m_defaultFlags;
     /* 0x18 */ boost::shared_ptr<SonicteamUSA::System::Camera::CameraMode> m_dataMode;
     /* 0x20 */ const UnkSetCameraData_801C7D58 *m_data;
     /* 0x24 */ boost::shared_ptr<SonicteamUSA::System::Camera::CameraMode> m_externalMode;
     /* 0x2C */ int field_0x2C;
     /* The copy that SetExternal allocates; ClearExternal and Clear free it. */
-    /* 0x30 */ UnkCameraParams_8000B31C *m_externalParams;
+    /* 0x30 */ SonicteamUSA::System::Camera::CameraAdjustParam *m_externalParams;
     /* 0x34 */ u32 m_externalFlags;
     /* Stored by SetExternal; not read in this class. */
     /* 0x38 */ int field_0x38;

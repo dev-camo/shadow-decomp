@@ -56,6 +56,7 @@
 #include <cmath>
 
 using Sonicteam::System::Geometry::Line;
+using SonicteamUSA::System::Camera::CameraAdjustParam;
 using SonicteamUSA::System::CharaColli::CharaColliBase;
 
 using SonicteamUSA::System::Camera::CameraMode;
@@ -669,7 +670,7 @@ void Coaster::OnCommand(CharCommand &command) {
             m_timer = 0.4f;
 
             {
-                UnkCameraParams_8000B31C params(s_stage->field_0x24);
+                CameraAdjustParam params(s_stage->field_0x24);
 
                 UnkFollowerManagerSingleton_80099954::Instance()->fn_801CEA54(m_follower, 2,
                                                                               &params, 0, 1);

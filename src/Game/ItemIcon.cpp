@@ -12,7 +12,7 @@
 #include "Game/StageActionManager.h"
 #include "Game/ResourceManager.h"
 #include "Game/UnkScreen_80272E94.h"
-#include "Game/UnkSingleton_8000DCC0.h"
+#include "Game/CameraScreenManager.h"
 #include "Game/TaskManager.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
@@ -80,6 +80,7 @@ using ItemIcon::Manager;
 using ItemIcon::ManagerSingleton;
 using ItemIcon::ManagerTask;
 using ItemIcon::ManagerUnit;
+using SonicteamUSA::System::Camera::CameraScreenManager;
 using SonicteamUSA::System::Camera::Get2DDrawRectangle;
 
 /* The texture dictionary of the icons, loaded on first use. */
@@ -116,7 +117,7 @@ void Icon::Draw(RednerDrawArgs &) {
     if (StageActionManager::Instance()->m_actionId == StageAction::Pause) {
         return;
     }
-    int screen = fn_80271D8C(UnkSingleton_8000DCC0::Instance(), m_unit->m_player);
+    int screen = fn_80271D8C(CameraScreenManager::Instance(), m_unit->m_player);
     if (screen == -1) {
         return;
     }

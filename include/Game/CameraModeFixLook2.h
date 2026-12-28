@@ -65,11 +65,11 @@ CHECK_SIZEOF(UnkFixLook2State_801C1804, 0x2C);
 class CameraModeFixLook2 : public PJSCameraMode {
   public:
     /* 0x801C16E8. */
-    CameraModeFixLook2(const UnkCameraModeParams_8000EBB0 *params, int arg1);
+    CameraModeFixLook2(const SonicteamUSA::System::Camera::CameraModeParam *params, int arg1);
     /* Creates a mode with new (0x801C1330; name inferred). PJSCameraFactory's constructor
      * registers it with the id 0xD and the name "FixLook2" (0x801D0618). */
     static SonicteamUSA::System::Camera::CameraMode *
-    Create(const UnkCameraModeParams_8000EBB0 *params, int arg1);
+    Create(const SonicteamUSA::System::Camera::CameraModeParam *params, int arg1);
 
     /* Returns 0xD, the id of this mode in PJSCameraFactory (0x801C1328). */
     virtual int UnkSlot0();

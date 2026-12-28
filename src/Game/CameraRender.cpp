@@ -7,11 +7,13 @@
 #include "Game/TPerfomance.h"
 #include "Game/GameState.h"
 #include "Game/CLIGHT.h"
-#include "Game/UnkSingleton_8000DCC0.h"
+#include "Game/CameraScreenManager.h"
 #include "Game/LandManager.h"
 #include "rw/rpworld.h"
 #include "rw/rwcore.h"
 #include <dolphin/os.h>
+
+using SonicteamUSA::System::Camera::CameraScreenManager;
 
 u8 lbl_805EF948;
 
@@ -31,7 +33,7 @@ void CameraRender::SetRenderState() {
     LandManager::Instance()->SetRenderState(m_renderFlags, NULL);
 }
 
-/* Requires UnkSingleton_8000DCC0 to hold a live camera: the camera is used without a null check.
+/* Requires CameraScreenManager to hold a live camera: the camera is used without a null check.
  * CLIGHT's world is optional. When there is one, adds the camera to it. Then begins the camera's
  * update and sets the level's render states, with or without a world. Then, again only when there
  * is a world, sets rpWORLDNORMALS and rpWORLDLIGHT in the world's flags and passes the world to
@@ -40,9 +42,9 @@ void CameraRender::Update(float dt) {
     RpWorld *world = CLIGHT::Instance()->m_world;
 
     if (world != 0) {
-        RpWorldAddCamera(world, UnkSingleton_8000DCC0::Instance()->field_0x0);
+        RpWorldAddCamera(world, CameraScreenManager::Instance()->field_0x0);
     }
-    RwCameraBeginUpdate(UnkSingleton_8000DCC0::Instance()->field_0x0);
+    RwCameraBeginUpdate(CameraScreenManager::Instance()->field_0x0);
     SetRenderState();
 
     if (world != 0) {
@@ -57,15 +59,15 @@ CameraRenderClose::CameraRenderClose(Task *parent) : Task(parent) {
     fn_80045A64(*this);
 }
 
-/* Requires UnkSingleton_8000DCC0 to hold a live camera (used without a null check). Ends the
- * camera's update before the world is checked, then removes the camera from CLIGHT's
- * world only when there is one. */
+/* Requires CameraScreenManager to hold a live camera (used without a null check). Ends the camera's
+ * update before the world is checked, then removes the camera from CLIGHT's world only when there
+ * is one. */
 void CameraRenderClose::Update(float dt) {
-    RwCameraEndUpdate(UnkSingleton_8000DCC0::Instance()->field_0x0);
+    RwCameraEndUpdate(CameraScreenManager::Instance()->field_0x0);
 
     RpWorld *world = CLIGHT::Instance()->m_world;
     if (world != 0) {
-        RpWorldRemoveCamera(world, UnkSingleton_8000DCC0::Instance()->field_0x0);
+        RpWorldRemoveCamera(world, CameraScreenManager::Instance()->field_0x0);
     }
 }
 
@@ -76,8 +78,8 @@ RenderStart::RenderStart(Task *parent) : Task(parent) {
 }
 
 /* Yields the thread and, when a TMovieManager exists, waits for the next vertical sync; then clears
- * the image and Z buffer of UnkSingleton_8000DCC0's camera to g_gameState.backgroundColor and
- * records the time in record 0. */
+ * the image and Z buffer of CameraScreenManager's camera to g_gameState.backgroundColor and records
+ * the time in record 0. */
 void RenderStart::Update(float dt) {
     OSYieldThread();
     if (lbl_805EE0B0 != 0) {
@@ -85,7 +87,7 @@ void RenderStart::Update(float dt) {
     }
     /* The clear reads the four bytes as an RwRGBA, although TFogSet stores blue first (see
      * BackgroundColor). */
-    RwCameraClear(UnkSingleton_8000DCC0::Instance()->field_0x0,
+    RwCameraClear(CameraScreenManager::Instance()->field_0x0,
                   (RwRGBA *)&g_gameState.backgroundColor, rwCAMERACLEARIMAGE | rwCAMERACLEARZ);
     fn_801CFFDC(0);
 }
@@ -96,9 +98,9 @@ RenderStop::RenderStop(Task *parent) : Task(parent) {
 }
 
 /* Records in record 0 the time elapsed since RenderStart's update, then passes
- * UnkSingleton_8000DCC0's camera to RsCameraShowRaster. */
+ * CameraScreenManager's camera to RsCameraShowRaster. */
 void RenderStop::Update(float dt) {
-    RwCamera *camera = UnkSingleton_8000DCC0::Instance()->field_0x0;
+    RwCamera *camera = CameraScreenManager::Instance()->field_0x0;
 
     fn_801CFEEC(0);
     RsCameraShowRaster(camera);
@@ -116,9 +118,9 @@ CameraMatrixChangeFor2D::CameraMatrixChangeFor2D(Task *parent, bool set2D) : Tas
 
 void CameraMatrixChangeFor2D::Update(float dt) {
     if (m_set2D) {
-        UnkSingleton_8000DCC0::Instance()->fn_80271A68();
+        CameraScreenManager::Instance()->fn_80271A68();
     } else {
-        UnkSingleton_8000DCC0::Instance()->fn_8027195C();
+        CameraScreenManager::Instance()->fn_8027195C();
     }
 }
 

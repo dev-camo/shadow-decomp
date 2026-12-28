@@ -27,7 +27,7 @@ class Lamborghini {
     ~Lamborghini();
 
     /* Asks for a camera request when none is held (params may be null). */
-    void Start(const UnkCameraParams_8000B31C *params);
+    void Start(const SonicteamUSA::System::Camera::CameraAdjustParam *params);
     /* Passes the camera request to fn_801CEAD4 (inferred: withdraws it). */
     void Stop();
     void Update(float dt);

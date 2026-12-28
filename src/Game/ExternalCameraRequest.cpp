@@ -11,12 +11,15 @@
 #include "Game/StageCameraManager.h"
 #include "Game/Task.h"
 #include "Game/UnkFollowerManager_80099954.h"
-#include "Game/UnkManager_80009548.h"
+#include "Game/CameraManager.h"
 #include "Game/StageInfoTable.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
 #include "layout_check.h"
 #include <algorithm>
+
+using SonicteamUSA::System::Camera::CameraAdjustParam;
+using SonicteamUSA::System::Camera::CameraManager;
 
 UnkFollowerManager_80099954::UnkFollowerManager_80099954() : m_count(-1), m_setData(0) {
     m_managers.clear();
@@ -33,8 +36,7 @@ void UnkFollowerManager_80099954::fn_801CF04C(u32 index) {
 
 extern "C" boost::weak_ptr<PJSCamera::ExternalCameraRequest>
 fn_801CED24(boost::shared_ptr<SonicteamUSA::System::Camera::CameraMode> mode, int arg1, int arg2,
-            const UnkCameraParams_8000B31C *arg3, int arg4, const UnkCameraParams_8000B31C *arg5,
-            int arg6) {
+            const CameraAdjustParam *arg3, int arg4, const CameraAdjustParam *arg5, int arg6) {
     boost::shared_ptr<PJSCamera::ExternalCameraRequest> request(
         new PJSCamera::ExternalCameraRequest(mode, arg1, arg2, arg3, arg4, arg5, arg6));
     PJSCamera::StageCameraManager *manager =
@@ -62,7 +64,7 @@ extern "C" void fn_801CEAD4(boost::weak_ptr<PJSCamera::ExternalCameraRequest> &r
 
 void UnkFollowerManager_80099954::fn_801CEA54(
     boost::shared_ptr<SonicteamUSA::System::Camera::CameraMode> mode, int arg1,
-    const UnkCameraParams_8000B31C *params, u32 flags, int arg4) {
+    const CameraAdjustParam *params, u32 flags, int arg4) {
     PJSCamera::StageCameraManager *manager = GetStageCameraManager(mode->field_0xA0);
     if (manager != 0) {
         manager->SetExternal(mode, arg1, params, flags, arg4);
@@ -81,7 +83,7 @@ void UnkFollowerManager_80099954::InitStage(int stageNumber) {
     Task *parent = UnkTaskGroup_801D0A78::Instance()->field_0x0;
     if (StageInfoTable::Instance()->FindRecord(-1)->flags & StageInfo::FLAG_TWO_PLAYER) {
         m_count = 2;
-        UnkManager_80009548::Instance()->EnableUnit(1);
+        CameraManager::Instance()->EnableUnit(1);
     } else {
         m_count = 1;
     }
@@ -106,7 +108,7 @@ void UnkFollowerManager_80099954::RemoveStageCameraManager(PJSCamera::StageCamer
                 }
                 m_setData = 0;
                 if (m_count == 2) {
-                    UnkManager_80009548::Instance()->DisableUnit(1);
+                    CameraManager::Instance()->DisableUnit(1);
                 }
                 m_count = -1;
             }

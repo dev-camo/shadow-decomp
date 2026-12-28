@@ -5,8 +5,10 @@
 #include "Game/UnkTaskGroup_801D0A78.h"
 #include "Game/PJSCameraFactory.h"
 #include "Game/UnkFollowerManager_80099954.h"
-#include "Game/UnkManager_80009548.h"
+#include "Game/CameraManager.h"
 #include "Game/TaskManager.h"
+
+using SonicteamUSA::System::Camera::CameraManager;
 
 const char *PJSCamera::PJSCameraPreTask::s_name = "PJSCameraPreTask";
 const char *PJSCamera::PJSCameraPostTask::s_name = "PJSCameraPostTask";
@@ -20,7 +22,7 @@ UnkTaskGroup_801D0A78::UnkTaskGroup_801D0A78() {
     field_0x0 = 0;
     field_0x4 = 0;
     field_0x8 = 0;
-    UnkManager_80009548::Instance()->Initialize(new PJSCamera::PJSCameraFactory());
+    CameraManager::Instance()->Initialize(new PJSCamera::PJSCameraFactory());
 }
 
 UnkTaskGroup_801D0A78::~UnkTaskGroup_801D0A78() {
@@ -73,11 +75,11 @@ PJSCameraPostTask::~PJSCameraPostTask() {
         group->field_0x4 = 0;
     }
     group->field_0x8 = 0;
-    UnkManager_80009548::Instance()->StopShake(0);
+    CameraManager::Instance()->StopShake(0);
 }
 
 void PJSCameraPostTask::Update(float dt) {
-    UnkManager_80009548::Instance()->Update(dt);
+    CameraManager::Instance()->Update(dt);
 }
 
 } // namespace PJSCamera

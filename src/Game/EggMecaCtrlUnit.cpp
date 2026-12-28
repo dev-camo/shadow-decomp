@@ -32,7 +32,7 @@
 #include "Game/SharedConstants.h"
 #include "Game/UnkBossCharaColliImpl_8017956C.h"
 #include "Game/GameState.h"
-#include "Game/UnkManager_80009548.h"
+#include "Game/CameraManager.h"
 #include "Game/PlayerManager.h"
 #include "Game/StageStatus.h"
 #include "Game/UnkPtrList_80028B30.h"
@@ -54,6 +54,7 @@ using Effect::System::EffectLaunchInfo;
 using PJSCamera::CameraModeFixLookChar;
 using PJSCamera::ExternalCameraRequest;
 using Sonicteam::System::Geometry::Line;
+using SonicteamUSA::System::Camera::CameraManager;
 using SonicteamUSA::System::Camera::CameraMode;
 using SonicteamUSA::System::CharaColli::AttackCallbackParam;
 using SonicteamUSA::System::CharaColli::CharaColliAttack;
@@ -1339,9 +1340,9 @@ EggMecaCtrlUnit_ShockWave::EggMecaCtrlUnit_ShockWave(EggMecaVarParam *param, int
         effect->SetTimeScaleSource(&g_gameState.frameTime.character.scale);
     }
 
-    UnkManager_80009548::Instance()->StartShake(m_eggMecaParam->m_params.shakeDuration,
-                                                m_eggMecaParam->m_params.shakeAmplitude,
-                                                m_eggMecaParam->m_params.shakeFrequency, 0);
+    CameraManager::Instance()->StartShake(m_eggMecaParam->m_params.shakeDuration,
+                                          m_eggMecaParam->m_params.shakeAmplitude,
+                                          m_eggMecaParam->m_params.shakeFrequency, 0);
     m_probe = CharaColliManagerSingleton::Instance()->CreateSphere(
         position, m_eggMecaParam->m_params.ironBallRadius, 0x40000, CULLING_GROUP_ENEMY_ATTACK, 0,
         g_noOwner, g_zeroVector);

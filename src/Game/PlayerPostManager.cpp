@@ -11,7 +11,7 @@
 #include "Game/TVehicleBase.h"
 #include "Game/Task.h"
 #include "Game/GameState.h"
-#include "Game/UnkManager_80009548.h"
+#include "Game/CameraManager.h"
 #include "Game/PlayerManager.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
@@ -19,6 +19,7 @@
 
 using PJSCamera::PJSCameraTargetInfo;
 using Player::PlayerBase;
+using SonicteamUSA::System::Camera::CameraManager;
 
 namespace {
 
@@ -74,7 +75,7 @@ void UpdateCameraTargets() {
                 !player->m_status.Test(Player::PlayerStatus::IgnoreInput)) {
                 info.field_0x4C = player->GetInput()->m_subStick;
             }
-            UnkManager_80009548 *cameras = UnkManager_80009548::Instance();
+            CameraManager *cameras = CameraManager::Instance();
             cameras->SetTargetInfo(player->GetUserID(), info);
         }
     }

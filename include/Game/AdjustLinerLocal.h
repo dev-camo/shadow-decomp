@@ -13,16 +13,16 @@ namespace PJSCamera {
 class AdjustLinerLocal : public SonicteamUSA::System::Camera::CameraAdjust {
   public:
     /* 0x801CFAEC. */
-    AdjustLinerLocal(const UnkCameraParams_8000B31C &params);
+    AdjustLinerLocal(const SonicteamUSA::System::Camera::CameraAdjustParam &params);
     /* Creates an adjuster with new (0x801CF758; name inferred). PJSCameraFactory's constructor
      * registers it with the id 2 (0x801D0678). */
     static SonicteamUSA::System::Camera::CameraAdjust *
-    Create(const UnkCameraParams_8000B31C &params);
+    Create(const SonicteamUSA::System::Camera::CameraAdjustParam &params);
 
     /* Returns 2 (0x801CF750). */
     virtual int UnkSlot0();
     /* 0x801CF9C4. */
-    virtual void UnkSlot1(const UnkCameraModePoints_8000AA70 *points,
+    virtual void UnkSlot1(const SonicteamUSA::System::Camera::CameraView *points,
                           SonicteamUSA::System::Camera::CameraMode *mode);
     /* 0x801CF7A0. */
     virtual void UnkSlot2(SonicteamUSA::System::Camera::CameraMode *mode, float arg1);

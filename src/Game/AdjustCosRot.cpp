@@ -8,7 +8,7 @@
 #include "Game/NearZero.h"
 #include "Game/PJSCameraTargetInfo.h"
 #include "Game/SharedConstants.h"
-#include "Game/UnkManager_80009548.h"
+#include "Game/CameraManager.h"
 #include "Game/Geometry.h"
 #include "Game/PlayerManager.h"
 #include "boost/shared_ptr.hpp"
@@ -16,12 +16,15 @@
 
 using PJSCamera::AdjustCosRot;
 using SonicteamUSA::System::Camera::CameraAdjust;
+using SonicteamUSA::System::Camera::CameraAdjustParam;
+using SonicteamUSA::System::Camera::CameraManager;
 using SonicteamUSA::System::Camera::CameraMode;
+using SonicteamUSA::System::Camera::CameraSnapshot;
+using SonicteamUSA::System::Camera::CameraView;
 
-UnkEntryPart_801CFA4C::UnkEntryPart_801CFA4C()
-    : field_0x34(g_zeroVector), field_0x40(g_zeroVector) {}
+CameraSnapshot::CameraSnapshot() : field_0x34(g_zeroVector), field_0x40(g_zeroVector) {}
 
-UnkEntryPart_801CFA4C::~UnkEntryPart_801CFA4C() {}
+CameraSnapshot::~CameraSnapshot() {}
 
 /* Interpolates from from to to by t: the parts along axis linearly, the parts across it by
  * rotating from's towards to's and interpolating the length. When either perpendicular part is
@@ -58,13 +61,12 @@ static Vector3 RotateLerp(const Vector3 &from, const Vector3 &to, float t, const
     return perpendicular + parallel;
 }
 
-AdjustCosRot::AdjustCosRot(const UnkCameraParams_8000B31C &params) : CameraAdjust(params) {}
+AdjustCosRot::AdjustCosRot(const CameraAdjustParam &params) : CameraAdjust(params) {}
 
 AdjustCosRot::~AdjustCosRot() {}
 
-void AdjustCosRot::UnkSlot1(const UnkCameraModePoints_8000AA70 *, CameraMode *mode) {
-    const UnkEntryPart_801CFA4C &part =
-        UnkManager_80009548::Instance()->GetField0xF8(mode->field_0xA0);
+void AdjustCosRot::UnkSlot1(const CameraView *, CameraMode *mode) {
+    const CameraSnapshot &part = CameraManager::Instance()->GetField0xF8(mode->field_0xA0);
 
     m_startOffset = field_0x30.m_start - part.field_0x40;
     m_direction = field_0x30.m_end - field_0x30.m_start;
@@ -91,7 +93,7 @@ void AdjustCosRot::UnkSlot2(CameraMode *mode, float) {
 
     if (character) {
         const SonicteamUSA::System::Camera::CameraTargetInfo *target =
-            UnkManager_80009548::Instance()->GetTargetInfo(mode->field_0xA0);
+            CameraManager::Instance()->GetTargetInfo(mode->field_0xA0);
         Vector3 offset(modeStart - target->m_cameraTargetPos);
 
         start = RotateLerp(m_startOffset, offset, m_positionRate, field_0x64.GetUp()) +
@@ -117,7 +119,7 @@ float AdjustCosRot::UnkSlot3(float arg0, float arg1) {
     return 1.0f - 0.5f * (1.0f + wave);
 }
 
-CameraAdjust *AdjustCosRot::Create(const UnkCameraParams_8000B31C &params) {
+CameraAdjust *AdjustCosRot::Create(const CameraAdjustParam &params) {
     return new AdjustCosRot(params);
 }
 

@@ -10,7 +10,7 @@
 #include "Game/Render.h"
 #include "Game/ResourceManager.h"
 #include "Game/UnkScreen_80272E94.h"
-#include "Game/UnkSingleton_8000DCC0.h"
+#include "Game/CameraScreenManager.h"
 #include "Game/TaskManager.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
@@ -18,6 +18,7 @@
 #include "rw/rwcore.h"
 #include <cstdint>
 
+using SonicteamUSA::System::Camera::CameraScreenManager;
 using SonicteamUSA::System::Camera::GetScreenRectangle;
 using SonicteamUSA::System::Camera::Transform3DTo2D;
 
@@ -192,14 +193,14 @@ void LockonMarkImpl::BuildQuad(RwIm2DVertex *vertices, const Vector3 &pos, float
 
 void LockonMarkImpl::OnDraw(RednerDrawArgs &) {
     float nearZ = RwIm2DGetNearScreenZ();
-    int index = UnkSingleton_8000DCC0::Instance()->fn_800623A8();
+    int index = CameraScreenManager::Instance()->fn_800623A8();
     Vector3 projected = Transform3DTo2D(m_position, index);
     Vector3 screenPos;
     screenPos.x = projected.x;
     screenPos.y = projected.y;
     screenPos.z = nearZ;
     UnkRect_80272E94<int> *rect =
-        GetScreenRectangle(UnkSingleton_8000DCC0::Instance()->fn_800623A0());
+        GetScreenRectangle(CameraScreenManager::Instance()->fn_800623A0());
     screenPos.x -= static_cast<float>(rect->GetX());
     screenPos.y -= static_cast<float>(rect->GetY());
     float halfSize = 32.0f;

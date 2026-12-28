@@ -32,7 +32,7 @@
 #include "Game/ToRwMatrix.h"
 #include "Game/BitSet.h"
 #include "Game/GameState.h"
-#include "Game/UnkManager_80009548.h"
+#include "Game/CameraManager.h"
 #include "Game/ResourceKey.h"
 #include "Game/fn_80169BB0.h"
 #include "Game/AudioManager.h"
@@ -52,6 +52,7 @@
 #include "layout_check.h"
 
 using Effect::System::EffectElement;
+using SonicteamUSA::System::Camera::CameraManager;
 using SonicteamUSA::System::CharaColli::AttackCallbackParam;
 using SonicteamUSA::System::CharaColli::CharaColliAttack;
 using SonicteamUSA::System::CharaColli::CharaColliBase;
@@ -797,10 +798,10 @@ void ThrowBombImpl::Explode() {
         } else {
             fn_801DD0BC(&m_charInfo->m_position, m_explosionType, 7, m_explosionRadius);
         }
-        const Vector3 &camera = UnkManager_80009548::Instance()->GetStart(0);
+        const Vector3 &camera = CameraManager::Instance()->GetStart(0);
 
         if ((camera - m_charInfo->m_position).LengthSquared() < 40000.0f) {
-            UnkManager_80009548::Instance()->StartShake(
+            CameraManager::Instance()->StartShake(
                 0.5f, SonicteamUSA::System::Camera::CAMERA_SHAKE_WEAK, 0);
         }
         fn_8034DE08(8, &m_charInfo->m_position, -2);

@@ -13,11 +13,12 @@
 
 using PJSCamera::CameraModeFixLookChar;
 using SonicteamUSA::System::Camera::CameraMode;
+using SonicteamUSA::System::Camera::CameraModeParam;
 
 /* Initialises m_behindOffset to 60 and m_headOffset to 0, replaces the record at 0x0 with one built
  * from the mode's copy of the parameter block, then sets m_behindOffset and m_headOffset to the
  * first two of that copy's m_float. */
-CameraModeFixLookChar::CameraModeFixLookChar(const UnkCameraModeParams_8000EBB0 *params, int arg1)
+CameraModeFixLookChar::CameraModeFixLookChar(const CameraModeParam *params, int arg1)
     : PJSCameraMode(params, arg1), m_behindOffset(60.0f), m_headOffset(0.0f),
       m_offset(g_zeroVector) {
     m_points = fn_8000B3B4(m_params);
@@ -84,7 +85,7 @@ void CameraModeFixLookChar::UnkSlot2(SonicteamUSA::System::Camera::CameraRequest
 
 void CameraModeFixLookChar::UnkSlot3(SonicteamUSA::System::Camera::CameraRequest *) {}
 
-CameraMode *CameraModeFixLookChar::Create(const UnkCameraModeParams_8000EBB0 *params, int arg1) {
+CameraMode *CameraModeFixLookChar::Create(const CameraModeParam *params, int arg1) {
     return new CameraModeFixLookChar(params, arg1);
 }
 

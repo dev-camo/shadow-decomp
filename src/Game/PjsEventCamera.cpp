@@ -18,6 +18,8 @@
 #include "Game/StageStatus.h"
 #include <cstring>
 
+using SonicteamUSA::System::Camera::ViewAngles;
+
 /* Matching workaround: #pragma dont_inline on for the whole file (the pragma is inferred). The
  * original calls every inline function used here, also the smallest ones, such as
  * nFileName::CheckFileExt (USA 0x80171E74) and the vectors' constructors, which other files expand.
@@ -78,8 +80,8 @@ void PjsEventCamera::Update() {
     /* The motion is applied at whole frames. */
     m_frame = static_cast<int>(m_frame);
     fn_80010010(m_motion, m_frame, &position);
-    UnkViewAngles_80171D6C angles(ToRadians(TPjsEventActionData::s_viewAngles[0]),
-                                  ToRadians(TPjsEventActionData::s_viewAngles[1]));
+    ViewAngles angles(ToRadians(TPjsEventActionData::s_viewAngles[0]),
+                      ToRadians(TPjsEventActionData::s_viewAngles[1]));
     m_cameraMode->SetViewAngles(angles);
     float step = 1.0f / static_cast<float>(g_gameState.refreshRate);
     m_frame -= step;

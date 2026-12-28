@@ -4,15 +4,14 @@
 #include <map>
 #include "layout_check.h"
 
-class UnkCameraModeParams_8000EBB0;
-class UnkCameraParams_8000B31C;
-
 namespace SonicteamUSA {
 namespace System {
 namespace Camera {
 
 class CameraAdjust;
+class CameraAdjustParam;
 class CameraMode;
+class CameraModeParam;
 class CameraTargetInfo;
 
 /* SonicteamUSA::System::Camera::CameraFactory (class name from RTTI, no bases): the registry of
@@ -25,8 +24,8 @@ class CameraFactory {
   public:
     /* The create functions of the camera modes (for example PJSCamera::CameraModeFree::Create)
      * and of the camera adjusters (for example PJSCamera::AdjustOnlyAov::Create). */
-    typedef CameraMode *(*ModeCreateFunc)(const UnkCameraModeParams_8000EBB0 *params, int arg1);
-    typedef CameraAdjust *(*AdjustCreateFunc)(const UnkCameraParams_8000B31C &params);
+    typedef CameraMode *(*ModeCreateFunc)(const CameraModeParam *params, int arg1);
+    typedef CameraAdjust *(*AdjustCreateFunc)(const CameraAdjustParam &params);
 
     /* The value of a mode registration (placeholder name). fn_8000B904 stores its name, create
      * function and int argument in this order (the id is the key). The lookup at 0x8000BB00 takes
@@ -74,10 +73,10 @@ class CameraFactory {
      * its create function is null; params is read only by a create function, so it may be null
      * for such an id (CameraRequest passes one for id 0). The id must be registered (see
      * UnkAdjustEntry). */
-    CameraAdjust *fn_8000BAB4(int id, const UnkCameraParams_8000B31C *params) const;
+    CameraAdjust *fn_8000BAB4(int id, const CameraAdjustParam *params) const;
     /* Creates the mode registered under id from params and arg1 (0x8000BB00). The id must be
      * registered with a create function (see UnkModeEntry). */
-    CameraMode *fn_8000BB00(int id, const UnkCameraModeParams_8000EBB0 *params, int arg1) const;
+    CameraMode *fn_8000BB00(int id, const CameraModeParam *params, int arg1) const;
 
     /* 0x00: vtable */
     /* PJSCameraFactory's implementation returns a new PJSCamera::PJSCameraTargetInfo. */

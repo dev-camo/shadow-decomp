@@ -5,11 +5,11 @@
 #include "boost/shared_ptr.hpp"
 #include "layout_check.h"
 
-class UnkCameraModePoints_8000AA70;
-
 namespace SonicteamUSA {
 namespace System {
 namespace Camera {
+
+class CameraView;
 
 /* SonicteamUSA::System::Camera::CameraShake (class name from RTTI: sp_counted_base_impl<
  * SonicteamUSA::System::Camera::CameraShake *, boost::checked_deleter<...> >). A shake moves a view
@@ -38,7 +38,7 @@ class CameraShake {
 
     /* Advances the time by dt and moves both points of view along its up direction by the shake's
      * offset. Does nothing once the shake is finished. view must not be null. */
-    void Apply(UnkCameraModePoints_8000AA70 *view, float dt);
+    void Apply(CameraView *view, float dt);
     /* The time is up, or the frequency is near 0. */
     bool IsFinished();
 

@@ -58,7 +58,8 @@ class StageCameraManager : public Task {
     /* 0x801C934C: makes mode the external camera source with the values (see
      * UnkCameraSources_801C9200::SetExternal); in state 1 the camera is then rebuilt. */
     void SetExternal(boost::shared_ptr<SonicteamUSA::System::Camera::CameraMode> mode, int arg1,
-                     const UnkCameraParams_8000B31C *params, u32 flags, int arg4);
+                     const SonicteamUSA::System::Camera::CameraAdjustParam *params, u32 flags,
+                     int arg4);
     /* 0x801C93B4: removes request from the external camera requests and leaves state 3 when no
      * request is left. */
     void RemoveRequest(boost::shared_ptr<ExternalCameraRequest> request);

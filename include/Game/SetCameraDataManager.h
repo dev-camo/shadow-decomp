@@ -123,8 +123,8 @@ struct UnkSetCameraData_801C7D58 {
     /* The communication id that SET_CAMERA_BIT_USE_COM_ID refers to. */
     /* 0x18 */ u32 m_comId;
     /* 0x1C */ UnkCameraShape_801C886C m_shape;
-    /* 0x44 */ UnkCameraModeParams_8000EBB0 m_modeParams;
-    /* 0xB0 */ UnkCameraParams_8000B31C m_cameraParams;
+    /* 0x44 */ SonicteamUSA::System::Camera::CameraModeParam m_modeParams;
+    /* 0xB0 */ SonicteamUSA::System::Camera::CameraAdjustParam m_cameraParams;
 };
 CHECK_SIZEOF(UnkSetCameraData_801C7D58, 0xDC);
 CHECK_OFFSETOF(UnkSetCameraData_801C7D58, m_shape, 0x1C);

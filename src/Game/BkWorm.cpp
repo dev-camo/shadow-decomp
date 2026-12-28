@@ -15,7 +15,7 @@
 #include "Game/PlayerBase.h"
 #include "Game/ResourceOneFile.h"
 #include "Game/GameState.h"
-#include "Game/UnkManager_80009548.h"
+#include "Game/CameraManager.h"
 #include "Game/fn_80169BB0.h"
 #include "Game/Bullet.h"
 #include "Game/ResourceManager.h"
@@ -28,6 +28,7 @@
 #include "Game/TaskManager.h"
 
 using Effect::System::EffectElement;
+using SonicteamUSA::System::Camera::CameraManager;
 using SonicteamUSA::System::CharaColli::AttackCallbackParam;
 
 /* The model frames (name inferred) each weapon type fires from. */
@@ -196,8 +197,8 @@ bool BkWormBase::fn_8019B40C(UnkEnemyDispEvent_8019B40C *event) {
     }
     switch (event->field_0x0) {
     case 5:
-        UnkManager_80009548::Instance()->StartShake(
-            0.5f, SonicteamUSA::System::Camera::CAMERA_SHAKE_WEAK, 0);
+        CameraManager::Instance()->StartShake(0.5f, SonicteamUSA::System::Camera::CAMERA_SHAKE_WEAK,
+                                              0);
         fn_8034DE08(8, &GetPosition(), -2);
         fn_8019AA40(this, 0x6023, true);
         if (g_gameState.currentStage.stageNumber == 601) {
@@ -217,8 +218,8 @@ bool BkWormBase::fn_8019B40C(UnkEnemyDispEvent_8019B40C *event) {
         fn_80192268();
         break;
     case 10:
-        UnkManager_80009548::Instance()->StartShake(
-            0.5f, SonicteamUSA::System::Camera::CAMERA_SHAKE_WEAK, 0);
+        CameraManager::Instance()->StartShake(0.5f, SonicteamUSA::System::Camera::CAMERA_SHAKE_WEAK,
+                                              0);
         fn_8034DE08(8, &GetPosition(), -2);
         StopHoleEffect(1);
         AudioManager::Instance()->Play(0x6023, &m_enemy->field_0x6C, 0, SE_OPTION_POSITION);

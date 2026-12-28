@@ -4,16 +4,18 @@
 #include "Game/AdjustLinerWorld.h"
 #include "Game/CameraAdjust.h"
 #include "Game/CameraModeUser.h"
-#include "Game/UnkManager_80009548.h"
+#include "Game/CameraManager.h"
 #include "Game/Geometry.h"
 
 using PJSCamera::AdjustLinerWorld;
 using SonicteamUSA::System::Camera::CameraAdjust;
+using SonicteamUSA::System::Camera::CameraAdjustParam;
 using SonicteamUSA::System::Camera::CameraMode;
+using SonicteamUSA::System::Camera::CameraView;
 
 AdjustLinerWorld::~AdjustLinerWorld() {}
 
-void AdjustLinerWorld::UnkSlot1(const UnkCameraModePoints_8000AA70 *, CameraMode *) {}
+void AdjustLinerWorld::UnkSlot1(const CameraView *, CameraMode *) {}
 
 /* Moves the start and end points of the record at 0x30 towards the mode's by the fraction
  * m_positionRate, each point independently, and the roll (the z that GetAngles returns for each
@@ -32,7 +34,7 @@ void AdjustLinerWorld::UnkSlot2(CameraMode *mode, float) {
     field_0x64.SetPoints(start + fromStart, end + fromEnd, value);
 }
 
-CameraAdjust *AdjustLinerWorld::Create(const UnkCameraParams_8000B31C &params) {
+CameraAdjust *AdjustLinerWorld::Create(const CameraAdjustParam &params) {
     return new AdjustLinerWorld(params);
 }
 

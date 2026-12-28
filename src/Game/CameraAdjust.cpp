@@ -9,15 +9,18 @@
 #include "Game/Geometry.h"
 
 using SonicteamUSA::System::Camera::CameraAdjust;
+using SonicteamUSA::System::Camera::CameraAdjustParam;
 using SonicteamUSA::System::Camera::CameraMode;
+using SonicteamUSA::System::Camera::CameraView;
+using SonicteamUSA::System::Camera::ViewAngles;
 
-CameraAdjust::CameraAdjust(const UnkCameraParams_8000B31C &params)
+CameraAdjust::CameraAdjust(const CameraAdjustParam &params)
     : m_status(0), m_params(params), m_currentSec(0.0f), m_positionRate(0.0f), m_aovRate(0.0f),
       field_0xA4(0), field_0xA8(0) {}
 
 CameraAdjust::~CameraAdjust() {}
 
-void CameraAdjust::fn_8000AF74(const UnkCameraModePoints_8000AA70 *points, CameraMode *mode) {
+void CameraAdjust::fn_8000AF74(const CameraView *points, CameraMode *mode) {
     field_0x30 = field_0x64 = *points;
     m_currentSec = 0.0f;
     m_status = field_0xA4 = field_0xA8 = 1;
@@ -32,7 +35,7 @@ void CameraAdjust::fn_8000AF74(const UnkCameraModePoints_8000AA70 *points, Camer
     UnkSlot1(points, mode);
 }
 
-UnkCameraModePoints_8000AA70 *CameraAdjust::fn_8000ADD0(CameraMode *mode, float delta) {
+CameraView *CameraAdjust::fn_8000ADD0(CameraMode *mode, float delta) {
     if (m_status != 1) {
         return &mode->m_points;
     }
@@ -86,8 +89,8 @@ float CameraAdjust::UnkSlot4(float arg0, float arg1) {
 }
 
 void CameraAdjust::fn_8000AD90(CameraMode *mode) {
-    const UnkViewAngles_80171D6C &from = field_0x30.GetViewAngles();
-    const UnkViewAngles_80171D6C &to = mode->m_points.GetViewAngles();
+    const ViewAngles &from = field_0x30.GetViewAngles();
+    const ViewAngles &to = mode->m_points.GetViewAngles();
     float x = from.x + m_aovRate * (to.x - from.x);
     float y = from.y + m_aovRate * (to.y - from.y);
     field_0x64.m_viewAngles.x = x;

@@ -13,9 +13,9 @@
 #include "Game/GadgetTypeInfo.h"
 #include "Game/MetersToUnits.h"
 #include "Game/UnkTaskGroup_801D0A78.h"
-#include "Game/UnkManager_80009548.h"
+#include "Game/CameraManager.h"
 #include "Game/CharaColliManager.h"
-#include "Game/UnkSingleton_8000DCC0.h"
+#include "Game/CameraScreenManager.h"
 #include "Game/AudioLoopHandle.h"
 #include "Game/AudioManager.h"
 #include "Game/Random.h"
@@ -26,6 +26,8 @@
 #include "rw/rwcore.h"
 #include "layout_check.h"
 
+using SonicteamUSA::System::Camera::CameraManager;
+using SonicteamUSA::System::Camera::CameraScreenManager;
 using SonicteamUSA::System::CharaColli::CharaColliBase;
 
 /* The sounds that the gadget plays at random while the probe touches the camera's position. */
@@ -106,7 +108,7 @@ void RainEffect::Create(SetAdapter *owner) {
 }
 
 void RainEffect::UpdateBody(float dt) {
-    UnkSphere_80021C04 sphere(&UnkManager_80009548::Instance()->GetStart(0), 0.0f);
+    UnkSphere_80021C04 sphere(&CameraManager::Instance()->GetStart(0), 0.0f);
 
     if (CharaColliManagerSingleton::Instance()->IsHit(&sphere, m_probe, 0)) {
         if (m_state == 0) {
@@ -170,15 +172,15 @@ void RainEffect::UpdateModelMatrix() {
     Matrix34 matrix;
     Vector3 matrixPosition;
 
-    matrix = UnkManager_80009548::Instance()->GetMatrix(0);
+    matrix = CameraManager::Instance()->GetMatrix(0);
     GetTranslation(&matrixPosition, &matrix);
-    Vector3 direction = UnkManager_80009548::Instance()->GetEnd(0) - matrixPosition;
+    Vector3 direction = CameraManager::Instance()->GetEnd(0) - matrixPosition;
     direction.Normalize();
     direction *= distance;
     const Vector3 &modelPosition = matrixPosition + direction;
     SetTranslation(&matrix, modelPosition);
 
-    RwCamera *camera = UnkSingleton_8000DCC0::Instance()->field_0x0;
+    RwCamera *camera = CameraScreenManager::Instance()->field_0x0;
 
     matrix.Scale(2.0f * (camera->viewWindow.x * distance), 2.0f * (camera->viewWindow.y * distance),
                  1.0f);

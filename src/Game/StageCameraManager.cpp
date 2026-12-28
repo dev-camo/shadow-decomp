@@ -17,7 +17,7 @@
 #include "Game/UnkFollowerManager_80099954.h"
 #include "Game/GameState.h"
 #include "Game/NearZero.h"
-#include "Game/UnkManager_80009548.h"
+#include "Game/CameraManager.h"
 #include "Game/StageActionManager.h"
 #include "Game/fn_801C88A8.h"
 #include "Game/fn_801CF36C.h"
@@ -30,7 +30,10 @@
 using PJSCamera::ExternalCameraRequest;
 using PJSCamera::StageCameraManager;
 using PJSCamera::StageCameraPostProcess;
+using SonicteamUSA::System::Camera::CameraAdjustParam;
+using SonicteamUSA::System::Camera::CameraManager;
 using SonicteamUSA::System::Camera::CameraMode;
+using SonicteamUSA::System::Camera::CameraModeParam;
 
 /* The implementation of PJSCamera::StageCameraManager (placeholder name after its constructor; the
  * original class is unknown). m_state selects the camera, and SetState builds the camera mode entry
@@ -105,11 +108,11 @@ class UnkStageCameraImpl_801CBB30 {
      * be empty for STATE_EXTERNAL and for STATE_DEAD from STATE_EXTERNAL (front is called without a
      * check at 0x801CA110, 0x801C9F54 and, while m_slot is active, 0x801CA584); for STATE_DEAD from
      * STATE_EXTERNAL, the front request must not be empty (read at 0x801C9F68). For STATE_DEAD
-     * otherwise, m_target must not be null (passed to the UnkCameraModeParams_8000EBB0 constructor
-     * at 0x801CA03C; its bit set is tested at 0x801CA04C). For STATE_TRIGGER, trigger must not be
-     * null (read at 0x801CA360). While m_slot is active, the camera modes compared through UnkSlot0
-     * must be live: m_slot's (read at 0x801CA5C8, 0x801CA6B0, 0x801CA758 and 0x801CA800), m_entry's
-     * in STATE_EXTERNAL (0x801CA5E0) and, in STATE_SOURCE, the selected source's unless it is the
+     * otherwise, m_target must not be null (passed to the CameraModeParam constructor at
+     * 0x801CA03C; its bit set is tested at 0x801CA04C). For STATE_TRIGGER, trigger must not be null
+     * (read at 0x801CA360). While m_slot is active, the camera modes compared through UnkSlot0 must
+     * be live: m_slot's (read at 0x801CA5C8, 0x801CA6B0, 0x801CA758 and 0x801CA800), m_entry's in
+     * STATE_EXTERNAL (0x801CA5E0) and, in STATE_SOURCE, the selected source's unless it is the
      * set-data source or the external source with bit 0 of the sources' field_0x38 set
      * (0x801CA818). */
     void SetState(State state, UnkCameraTrigger_801C8AD0 *trigger, ExternalCameraRequest *request);
@@ -156,8 +159,8 @@ class UnkStageCameraImpl_801CBB30 {
     void ClearExternal(boost::shared_ptr<CameraMode> mode);
     /* 0x801CAFA0: passes mode and the values to the camera sources' SetExternal and, in
      * STATE_SOURCE, enters that state again to rebuild the camera. */
-    void SetExternal(boost::shared_ptr<CameraMode> mode, int arg1,
-                     const UnkCameraParams_8000B31C *params, u32 flags, int arg4);
+    void SetExternal(boost::shared_ptr<CameraMode> mode, int arg1, const CameraAdjustParam *params,
+                     u32 flags, int arg4);
     /* 0x801CB028, STATE_TRIGGER: while the character is in the current trigger (always for
      * RANGE_PLANE), looks for a trigger of a higher level; otherwise looks for any trigger and
      * enters STATE_SOURCE when there is none. Then updates the slot and its timer. m_currentTrigger
@@ -256,7 +259,7 @@ UnkStageCameraImpl_801CBB30::~UnkStageCameraImpl_801CBB30() {
 
 void UnkStageCameraImpl_801CBB30::fn_801CB894() {
     if (m_state != STATE_EXTERNAL) {
-        UnkManager_80009548::Instance()->StopShake(0);
+        CameraManager::Instance()->StopShake(0);
         SetState(STATE_DEFAULT, 0, 0);
     }
 }
@@ -366,7 +369,7 @@ void UnkStageCameraImpl_801CBB30::UpdateTriggerState(boost::shared_ptr<CharInfo>
 }
 
 void UnkStageCameraImpl_801CBB30::SetExternal(boost::shared_ptr<CameraMode> mode, int arg1,
-                                              const UnkCameraParams_8000B31C *params, u32 flags,
+                                              const CameraAdjustParam *params, u32 flags,
                                               int arg4) {
     m_sources.SetExternal(mode, arg1, params, flags, arg4);
     if (m_state == STATE_SOURCE) {
@@ -486,7 +489,7 @@ void UnkStageCameraImpl_801CBB30::UpdateSlotTimer(boost::shared_ptr<CharInfo> ch
 
                 float limit = DegreesToRadians(20.0f);
                 if (angleX < limit && angleY < limit) {
-                    UnkCameraParams_8000B31C params(2.0f);
+                    CameraAdjustParam params(2.0f);
                     m_entry->fn_8000EC44(2, &params);
                     ReleaseSlot();
                     return;
@@ -548,10 +551,10 @@ void UnkStageCameraImpl_801CBB30::SetState(State state, UnkCameraTrigger_801C8AD
             }
         }
         {
-            UnkCameraModeParams_8000EBB0 modeParams(
-                UnkManager_80009548::Instance()->GetStart(m_index), m_target->m_cameraTargetPos,
-                g_unk805F1708, g_unk805EDFA8, 0);
-            UnkCameraParams_8000B31C params(
+            CameraModeParam modeParams(CameraManager::Instance()->GetStart(m_index),
+                                       m_target->m_cameraTargetPos, g_unk805F1708, g_unk805EDFA8,
+                                       0);
+            CameraAdjustParam params(
                 m_target->m_playerStatus.Test(Player::PlayerStatus::OnGround) ? 1.0f : 0.2f);
             boost::shared_ptr<CameraMode> mode = fn_8026F6A4(7, &modeParams, m_index);
             m_entry = fn_8026F464(mode, 0x15, 2, &params, 0);
@@ -588,7 +591,7 @@ void UnkStageCameraImpl_801CBB30::SetState(State state, UnkCameraTrigger_801C8AD
             break;
         }
         int arg2 = m_sources.fn_801C8D94();
-        const UnkCameraParams_8000B31C *params = m_sources.GetParams();
+        const CameraAdjustParam *params = m_sources.GetParams();
         m_entry = fn_8026F464(mode, 1, arg2, params, flags);
         break;
     }
@@ -791,7 +794,7 @@ StageCameraManager::StageCameraManager(Task *parent, int index)
         new StageCameraPostProcess(UnkTaskGroup_801D0A78::Instance()->field_0x4, this);
     m_impl->m_postProcess->ResetTransparency();
     m_impl->m_target =
-        static_cast<PJSCameraTargetInfo *>(UnkManager_80009548::Instance()->GetTargetInfo(index));
+        static_cast<PJSCameraTargetInfo *>(CameraManager::Instance()->GetTargetInfo(index));
     m_impl->BuildTriggers();
     m_impl->m_sources.SetDefault(m_impl->m_defaultMode.GetMode(), g_unk805E87D8, &lbl_8058135C, 0);
 }
@@ -844,7 +847,7 @@ void StageCameraManager::RemoveRequest(boost::shared_ptr<ExternalCameraRequest> 
 }
 
 void StageCameraManager::SetExternal(boost::shared_ptr<CameraMode> mode, int arg1,
-                                     const UnkCameraParams_8000B31C *params, u32 flags, int arg4) {
+                                     const CameraAdjustParam *params, u32 flags, int arg4) {
     m_impl->SetExternal(mode, arg1, params, flags, arg4);
 }
 

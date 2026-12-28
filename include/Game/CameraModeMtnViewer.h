@@ -13,11 +13,10 @@ namespace Camera {
  * its vtable (0x8051C40C). */
 class CameraModeMtnViewer : public CameraMode {
   public:
-    CameraModeMtnViewer(const UnkCameraModeParams_8000EBB0 *params, int arg1)
-        : CameraMode(params, arg1) {}
+    CameraModeMtnViewer(const CameraModeParam *params, int arg1) : CameraMode(params, arg1) {}
     /* Creates a mode with new (0x80008D4C; name inferred). CameraFactory's constructor
      * (0x8000BD6C) registers it with the id -0x3FF and the name "MtnViewer". */
-    static CameraMode *Create(const UnkCameraModeParams_8000EBB0 *params, int arg1);
+    static CameraMode *Create(const CameraModeParam *params, int arg1);
 
     /* Returns -0x3FF. Defined in the class (inferred): the compiler emits, with the vtable, the
      * copies of the in-class virtual functions in slot order before the file's other functions,

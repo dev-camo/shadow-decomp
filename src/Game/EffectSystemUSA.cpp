@@ -11,7 +11,7 @@
  * if something shows which file it is. */
 #include "Game/CLIGHT.h"
 #include "Game/Random.h"
-#include "Game/UnkSingleton_8000DCC0.h"
+#include "Game/CameraScreenManager.h"
 #include <cstring>
 
 namespace SonicteamUSA {
@@ -56,9 +56,9 @@ float EffectSystemUSA::Random() {
     return RandomFloat();
 }
 
-/* Returns the RenderWare camera of UnkSingleton_8000DCC0. */
+/* Returns the RenderWare camera of CameraScreenManager. */
 RwCamera *EffectSystemUSA::GetCamera() {
-    return UnkSingleton_8000DCC0::Instance()->field_0x0;
+    return Camera::CameraScreenManager::Instance()->field_0x0;
 }
 
 } // namespace Effect

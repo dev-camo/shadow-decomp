@@ -1,25 +1,31 @@
-/* The camera screen singleton (UnkSingleton_8000DCC0): the RenderWare camera, the split-screen
- * CameraScreen objects and the 2D view switch (USA (GUPE8P) 0x802717C0..0x80272BFC, Japan
- * (GUPJ8P) 0x80271BC0..0x80272FFC, PAL (GUPP8P) 0x80271BB4..0x80272FF0; original file name
- * unknown). Definitions are in reverse address order (deferred inlining emits functions
- * last-defined first). */
-/* Matching workaround: <vector> before UnkSingleton_8000DCC0.h (which includes Boost) places
+/* CameraScreenManager: the RenderWare camera of the game, the CameraScreen objects that share it
+ * and the switch to the 2D view (USA (GUPE8P) 0x802717C0-0x80272BFC, Japan (GUPJ8P)
+ * 0x80271BC0-0x80272FFC, PAL (GUPP8P) 0x80271BB4-0x80272FF0). The original file name is unknown,
+ * but it sorts between CameraModeParam and CameraRequest: the North American Xbox release links the
+ * files of a folder in alphabetical order, and this one (0x2BE60) stands between those two there.
+ * Definitions are in reverse address order (deferred inlining emits functions last-defined
+ * first). */
+/* Matching workaround: <vector> before CameraScreenManager.h (which includes Boost) places
  * __vector_obj_imp::at after sp_counted_base_impl::dispose and get_deleter (3 swapped functions
- * without it) and places the checked_deleter RTTI string before "vector::at index out of range"
- * in .rodata. Revisit if the original include order or container/shared_ptr headers change. */
+ * without it) and places the checked_deleter RTTI string before "vector::at index out of range" in
+ * .rodata. Revisit if the original include order or container/shared_ptr headers change. */
 #include <vector>
 
-#include "Game/UnkSingleton_8000DCC0.h"
+#include "Game/CameraScreenManager.h"
 #include "Game/CameraUtility.h"
 #include "Game/CameraView.h"
 #include "Game/NearZero.h"
 #include "Game/ToRwMatrix.h"
-#include "Game/UnkManager_80009548.h"
+#include "Game/CameraManager.h"
 #include "Game/UnkScreen_80272E94.h"
 #include "rw/rwcore.h"
 
+using SonicteamUSA::System::Camera::CameraManager;
+using SonicteamUSA::System::Camera::CameraScreenManager;
+using SonicteamUSA::System::Camera::CameraView;
 using SonicteamUSA::System::Camera::GetScreenType;
 using SonicteamUSA::System::Camera::GetScreenUserID;
+using SonicteamUSA::System::Camera::ViewAngles;
 
 /* Screen sizes and the camera's view window (placeholder names; the static constructor at USA
  * (GUPE8P) 0x80272BB4 sets them). */
@@ -34,7 +40,7 @@ int lbl_805F0174;
 
 float lbl_805EA980 = 1.3195877f;
 
-inline void UnkSingleton_8000DCC0::ReleaseCamera() {
+inline void CameraScreenManager::ReleaseCamera() {
     if (field_0x0 != NULL) {
         RwFrame *frame = RwCameraGetFrame(field_0x0);
         if (frame != NULL) {
@@ -59,7 +65,7 @@ inline void UnkSingleton_8000DCC0::ReleaseCamera() {
     }
 }
 
-UnkSingleton_8000DCC0::UnkSingleton_8000DCC0()
+CameraScreenManager::CameraScreenManager()
     : field_0x0(NULL), field_0x4(NULL), field_0x8(NULL), field_0xC(NULL), field_0x10(NULL),
       field_0x20(1) {
     field_0x24.x = g_unk805EDFA8.x;
@@ -67,12 +73,12 @@ UnkSingleton_8000DCC0::UnkSingleton_8000DCC0()
     fn_802717C0();
 }
 
-UnkSingleton_8000DCC0::~UnkSingleton_8000DCC0() {
+CameraScreenManager::~CameraScreenManager() {
     ReleaseCamera();
     m_screens.clear();
 }
 
-void UnkSingleton_8000DCC0::fn_80271DB0() {
+void CameraScreenManager::fn_80271DB0() {
     m_screens.clear();
     for (int i = 0; i < 5; i++) {
         m_screens.push_back(boost::shared_ptr<SonicteamUSA::System::Camera::CameraScreen>(
@@ -80,15 +86,15 @@ void UnkSingleton_8000DCC0::fn_80271DB0() {
     }
 }
 
-int fn_80271D8C(const UnkSingleton_8000DCC0 *singleton, int index) {
+int fn_80271D8C(const CameraScreenManager *singleton, int index) {
     return GetScreenType(singleton->field_0x20, index);
 }
 
-void fn_80271D84(UnkSingleton_8000DCC0 *singleton, s32 value) {
+void fn_80271D84(CameraScreenManager *singleton, s32 value) {
     singleton->field_0x20 = value;
 }
 
-void fn_80271D28(UnkSingleton_8000DCC0 *singleton, s32 index) {
+void fn_80271D28(CameraScreenManager *singleton, s32 index) {
     if (index != -1 && index != lbl_805F0174) {
         singleton->m_screens.at(index)->Apply();
         lbl_805F0174 = index;
@@ -96,8 +102,8 @@ void fn_80271D28(UnkSingleton_8000DCC0 *singleton, s32 index) {
     }
 }
 
-void fn_80271BA8(UnkSingleton_8000DCC0 *singleton, s32 mode) {
-    UnkManager_80009548 *manager = UnkManager_80009548::Instance();
+void fn_80271BA8(CameraScreenManager *singleton, s32 mode) {
+    CameraManager *manager = CameraManager::Instance();
     const Matrix34 &matrix = manager->GetMatrix(mode);
     RwMatrix transform;
     ToRwMatrix(&transform, matrix);
@@ -107,10 +113,10 @@ void fn_80271BA8(UnkSingleton_8000DCC0 *singleton, s32 mode) {
     RwFrameSetIdentity(frame);
     RwFrameTransform(frame, &transform, rwCOMBINEPOSTCONCAT);
 
-    const UnkCameraModePoints_8000AA70 &view = manager->GetView(mode);
+    const CameraView &view = manager->GetView(mode);
     Vector2 scale;
     fn_80272DB0(&scale, GetScreenType(singleton->field_0x20, mode));
-    UnkViewAngles_80171D6C angles = view.GetViewAngles();
+    ViewAngles angles = view.GetViewAngles();
     angles.x = angles.x * scale.x;
     angles.y = angles.y * scale.y;
     if (!IsNearEqual(singleton->field_0x24.x, angles.x) ||
@@ -130,7 +136,7 @@ static bool fn_80271B58(const Vector2 &a, const Vector2 &b) {
     return IsNearZero(a - b);
 }
 
-void UnkSingleton_8000DCC0::fn_80271A68() {
+void CameraScreenManager::fn_80271A68() {
     fn_80271D28(this, 0);
 
     RwFrame *frame = RwCameraGetFrame(field_0x0);
@@ -160,7 +166,7 @@ void UnkSingleton_8000DCC0::fn_80271A68() {
     }
 }
 
-void UnkSingleton_8000DCC0::fn_8027195C() {
+void CameraScreenManager::fn_8027195C() {
     RwMatrix transform;
     ToRwMatrix(&transform, field_0x38);
     RwMatrixUpdate(&transform);
@@ -179,7 +185,7 @@ void UnkSingleton_8000DCC0::fn_8027195C() {
     }
 }
 
-void UnkSingleton_8000DCC0::fn_802717C0() {
+void CameraScreenManager::fn_802717C0() {
     if (field_0x0 != NULL) {
         return;
     }

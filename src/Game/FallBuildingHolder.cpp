@@ -24,7 +24,7 @@
 #include "Game/BitSet.h"
 #include "Game/SetAdapter.h"
 #include "Game/GameState.h"
-#include "Game/UnkManager_80009548.h"
+#include "Game/CameraManager.h"
 #include "Game/SwitchManager.h"
 #include "Game/StageStatus.h"
 #include "Game/ResourceManager.h"
@@ -39,6 +39,7 @@
 #include "boost/weak_ptr.hpp"
 #include "layout_check.h"
 
+using SonicteamUSA::System::Camera::CameraManager;
 using SonicteamUSA::System::CharaColli::CharaColliAttack;
 
 class FallBuilding;
@@ -289,8 +290,8 @@ void FallBuilding::Update(float dt) {
                 AudioManager::Instance()->Play(m_config->fallSound, &m_charInfo->m_position, 0,
                                                SE_OPTION_POSITION);
             }
-            UnkManager_80009548::Instance()->StartShake(m_config->field_0x24, m_config->field_0x28,
-                                                        m_config->field_0x2C, 0);
+            CameraManager::Instance()->StartShake(m_config->field_0x24, m_config->field_0x28,
+                                                  m_config->field_0x2C, 0);
 
             m_state = 2;
             m_data->m_fallen = 1;

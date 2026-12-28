@@ -7,9 +7,11 @@
 #include "Game/CameraMotion.h"
 #include "Game/KeyFrameMotion.h"
 #include "Game/SharedConstants.h"
-#include "Game/UnkManager_80009548.h"
+#include "Game/CameraManager.h"
 #include "Game/Geometry.h"
 #include <cmath>
+
+using SonicteamUSA::System::Camera::CameraManager;
 
 /* Matching workaround: stands in for a function that the linker removed. A copy of an inline
  * function stands behind the first function that calls it; those of the camera manager's GetEnd and
@@ -21,8 +23,8 @@
  * copy behind fn_80010010 as well (0x3CB380). What the function did with the values is not known.
  * Revisit if a build that keeps it turns up. */
 void UnkDeadStripped_800101F8(Vector3 *start, Vector3 *end) {
-    *start = UnkManager_80009548::Instance()->GetStart(0);
-    *end = UnkManager_80009548::Instance()->GetEnd(0);
+    *start = CameraManager::Instance()->GetStart(0);
+    *end = CameraManager::Instance()->GetEnd(0);
 }
 
 extern "C" {
@@ -61,12 +63,12 @@ void fn_80010010(const UnkCameraMotion_80012510 *motion, float time, const Vecto
     if (sample.m_flags & 0x20) {
         end.z = sample.m_end.z + origin.z;
     }
-    UnkManager_80009548::Instance()->SetPoints(start, end, 0);
+    CameraManager::Instance()->SetPoints(start, end, 0);
     if (sample.m_flags & 0x40) {
-        UnkManager_80009548::Instance()->SetRoll(sample.field_0x18 * g_pi / 32768.0f, 0);
+        CameraManager::Instance()->SetRoll(sample.field_0x18 * g_pi / 32768.0f, 0);
     }
     if (sample.m_flags & 0x80) {
-        UnkManager_80009548::Instance()->SetViewAngle(sample.field_0x1C * g_pi / 32768.0f, 0);
+        CameraManager::Instance()->SetViewAngle(sample.field_0x1C * g_pi / 32768.0f, 0);
     }
 }
 }

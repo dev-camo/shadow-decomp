@@ -13,11 +13,13 @@
 #include "Game/PlayerExecuter.h"
 #include "Game/PlayerMotion.h"
 #include "Game/SoundBase.h"
-#include "Game/UnkManager_80009548.h"
+#include "Game/CameraManager.h"
 #include "Game/StageStatus.h"
 #include "Game/fn_80169BB0.h"
 #include "boost/bind.hpp"
 #include <cmath>
+
+using SonicteamUSA::System::Camera::CameraManager;
 
 namespace {
 
@@ -66,7 +68,7 @@ void ChaosBlast::Finalize(Type::Id) {
     m_player->m_status.Reset(PlayerStatus::BehaviorAttack);
     m_player->m_attack->End();
     m_player->m_motionEventHandler.Clear();
-    UnkManager_80009548::Instance()->StopShake(0);
+    CameraManager::Instance()->StopShake(0);
     fn_801D3838(0);
     m_player->SetIgnoreCameraTranparent(m_player->GetUserID(), false);
 }
@@ -91,7 +93,7 @@ void ChaosBlast::Update(float dt) {
             m_player->m_attack->Start(Attack::KIND_CHAOS_BLAST);
             m_radius = s_minRadius;
             m_timer = 0.0f;
-            UnkManager_80009548::Instance()->StartShake(-1.0f, 2.0f, 15.0f, 0);
+            CameraManager::Instance()->StartShake(-1.0f, 2.0f, 15.0f, 0);
             StageStatus::Instance()->m_gauges.Add(HeroDarkGauges::DARK, -10000);
             m_mode = MODE_BLAST;
         } else {

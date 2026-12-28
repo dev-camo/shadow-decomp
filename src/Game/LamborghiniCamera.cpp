@@ -26,6 +26,7 @@
 #include "layout_check.h"
 #include <cmath>
 
+using SonicteamUSA::System::Camera::CameraAdjustParam;
 using SonicteamUSA::System::Camera::CameraModeUser;
 
 namespace Boss {
@@ -49,7 +50,7 @@ class LamborghiniImpl {
      * fn_801CED24 for a camera request for the mode, with 0, 4 and params when params is not null
      * and with 0, 0 and null otherwise, and keeps the weak pointer it returns (empty when no
      * request was registered). */
-    void Start(const UnkCameraParams_8000B31C *params);
+    void Start(const CameraAdjustParam *params);
     /* The offset setters copy the offset into the offset that GetPoint uses and into field_0x44
      * or field_0x5C, which this file does not read otherwise. */
     void SetFirstOffset(const Vector3 &offset);
@@ -173,7 +174,7 @@ LamborghiniImpl::LamborghiniImpl(const boost::weak_ptr<CharInfo> &first,
 
 LamborghiniImpl::~LamborghiniImpl() {}
 
-void LamborghiniImpl::Start(const UnkCameraParams_8000B31C *params) {
+void LamborghiniImpl::Start(const CameraAdjustParam *params) {
     if (m_request.expired()) {
         if (params != 0) {
             m_request = fn_801CED24(m_cameraMode, 0, 4, params, 0, 0, 0);
@@ -340,7 +341,7 @@ Lamborghini::Lamborghini(const boost::weak_ptr<CharInfo> &first,
 
 Lamborghini::~Lamborghini() {}
 
-void Lamborghini::Start(const UnkCameraParams_8000B31C *params) {
+void Lamborghini::Start(const CameraAdjustParam *params) {
     m_impl->Start(params);
 }
 

@@ -5,12 +5,13 @@
 #include "Game/Npc.h"
 #include "Game/PlayerControl.h"
 #include "Game/PlayerController.h"
-#include "Game/UnkManager_80009548.h"
+#include "Game/CameraManager.h"
 #include "boost/shared_ptr.hpp"
 
 using Player::PlayerBase;
 using Player::Control::InitializeArgs;
 using Player::Npc::Npc;
+using SonicteamUSA::System::Camera::CameraManager;
 
 bool HideDistantNpc(const boost::weak_ptr<PlayerBase> &character, const Vector3 &position) {
     boost::shared_ptr<Npc> npc = boost::dynamic_pointer_cast<Npc>(character.lock());
@@ -27,7 +28,7 @@ bool HideDistantNpc(const boost::weak_ptr<PlayerBase> &character, const Vector3 
                 npc->m_controller->ChangeControl(InitializeArgs(Player::Control::Type::Restart));
                 return true;
             }
-        } else if (DistanceSquared(position, UnkManager_80009548::Instance()->GetStart(0)) >
+        } else if (DistanceSquared(position, CameraManager::Instance()->GetStart(0)) >
                    maxDistance * maxDistance) {
             npc->Disappear();
             return true;

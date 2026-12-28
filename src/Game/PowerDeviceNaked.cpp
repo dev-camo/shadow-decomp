@@ -20,7 +20,7 @@
 #include "Game/BitSet.h"
 #include "Game/SetAdapter.h"
 #include "Game/GameState.h"
-#include "Game/UnkManager_80009548.h"
+#include "Game/CameraManager.h"
 #include "Game/SwitchManager.h"
 #include "Game/MaterialState.h"
 #include "Game/GiMissionTarget.h"
@@ -39,6 +39,7 @@
 #include "boost/weak_ptr.hpp"
 #include "layout_check.h"
 
+using SonicteamUSA::System::Camera::CameraManager;
 using SonicteamUSA::System::CharaColli::AttackCallbackParam;
 using SonicteamUSA::System::CharaColli::CharaColliAttack;
 
@@ -209,7 +210,7 @@ void PowerDeviceNaked::UpdateBody(float dt) {
             effect.playsEffects = 1;
             SetEffectCrash3D_R(&effect);
 
-            UnkManager_80009548::Instance()->StartShake(4.0f, 1.0f, 20.0f, 0);
+            CameraManager::Instance()->StartShake(4.0f, 1.0f, 20.0f, 0);
             m_state = 1;
             EnterState(m_state);
 

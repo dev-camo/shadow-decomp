@@ -19,13 +19,15 @@
 #include "Game/EnemyRender.h"
 #include "Game/EnemyEffect.h"
 #include "Game/SharedConstants.h"
-#include "Game/UnkManager_80009548.h"
+#include "Game/CameraManager.h"
 #include "Game/fn_80169BB0.h"
 #include <cstring>
 #include "Game/MotionControl.h"
 #include "Game/MotionUtility.h"
 #include "Game/Random.h"
 #include "Game/TaskManager.h"
+
+using SonicteamUSA::System::Camera::CameraManager;
 
 /* Parameter groups passed to EnemyParamCommon's slot 0x40 (layout from its readers). */
 const UnkEnemyParaEntry_800C9178 lbl_805F54A0[1] = {
@@ -296,8 +298,8 @@ bool GunRobot::fn_8019B40C(UnkEnemyDispEvent_8019B40C *event) {
     }
     switch (event->field_0x0) {
     case 14:
-        UnkManager_80009548::Instance()->StartShake(
-            0.5f, SonicteamUSA::System::Camera::CAMERA_SHAKE_WEAK, 0);
+        CameraManager::Instance()->StartShake(0.5f, SonicteamUSA::System::Camera::CAMERA_SHAKE_WEAK,
+                                              0);
         fn_8034DE08(8, &GetPosition(), -2);
         fn_8019AA40(this, 0x601C, true);
         return true;

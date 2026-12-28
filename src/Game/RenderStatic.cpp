@@ -2,10 +2,12 @@
 #include "Game/Task.h"
 #include "Game/GameState.h"
 #include "Game/Render.h"
-#include "Game/UnkSingleton_8000DCC0.h"
+#include "Game/CameraScreenManager.h"
 #include "Game/TaskManager.h"
 #include <dolphin/types.h>
 #include "layout_check.h"
+
+using SonicteamUSA::System::Camera::CameraScreenManager;
 
 /* Which CameraMatrixChangeFor2D task a level begins with (names inferred from the names of these
  * tasks). An enumeration: the PS2 release (SLUS-21261) keeps it in one byte (0x7E8A3C). */
@@ -91,7 +93,7 @@ CameraStart::CameraStart(Task *parent) : Task(parent) {
 }
 
 void CameraStart::Update(float dt) {
-    fn_80271D84(UnkSingleton_8000DCC0::Instance(), g_gameState.splitScreen.screenMode);
+    fn_80271D84(CameraScreenManager::Instance(), g_gameState.splitScreen.screenMode);
 }
 
 CameraEnd::CameraEnd(Task *parent) : Task(parent) {
@@ -108,7 +110,7 @@ RenderDiv::RenderDiv(Task *parent) : Task(parent) {
  * (modes 1 and 2) rendering, updating the tasks below this one between the two passes; modes
  * outside 0..2 are ignored. */
 void RenderDiv::Update(float dt) {
-    UnkSingleton_8000DCC0 *singleton = UnkSingleton_8000DCC0::Instance();
+    CameraScreenManager *singleton = CameraScreenManager::Instance();
     g_gameState.splitScreen.userId = 0;
     if (g_gameState.splitScreen.screenMode == 0) {
         g_gameState.splitScreen.screenType = 0;
@@ -145,7 +147,7 @@ RenderStatic::RenderStatic(Task *parent) : Task(parent) {
 }
 
 void RenderStatic::Update(float dt) {
-    UnkSingleton_8000DCC0 *singleton = UnkSingleton_8000DCC0::Instance();
+    CameraScreenManager *singleton = CameraScreenManager::Instance();
     g_gameState.splitScreen.userId = 0;
     g_gameState.splitScreen.screenType = 0;
     fn_80271D28(singleton, 0);

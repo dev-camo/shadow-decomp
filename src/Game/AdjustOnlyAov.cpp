@@ -7,18 +7,20 @@
 
 using PJSCamera::AdjustOnlyAov;
 using SonicteamUSA::System::Camera::CameraAdjust;
+using SonicteamUSA::System::Camera::CameraAdjustParam;
 using SonicteamUSA::System::Camera::CameraMode;
+using SonicteamUSA::System::Camera::CameraView;
 
 AdjustOnlyAov::~AdjustOnlyAov() {}
 
-void AdjustOnlyAov::UnkSlot1(const UnkCameraModePoints_8000AA70 *, CameraMode *) {}
+void AdjustOnlyAov::UnkSlot1(const CameraView *, CameraMode *) {}
 
 /* Copies the mode's points and roll into the record at 0x64. */
 void AdjustOnlyAov::UnkSlot2(CameraMode *mode, float) {
     field_0x64.SetPoints(mode->m_points);
 }
 
-CameraAdjust *AdjustOnlyAov::Create(const UnkCameraParams_8000B31C &params) {
+CameraAdjust *AdjustOnlyAov::Create(const CameraAdjustParam &params) {
     return new AdjustOnlyAov(params);
 }
 

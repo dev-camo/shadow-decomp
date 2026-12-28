@@ -13,13 +13,15 @@
 #include "Game/GadgetTypeInfo.h"
 #include "Game/MetersToUnits.h"
 #include "Game/MissionManager.h"
-#include "Game/UnkManager_80009548.h"
+#include "Game/CameraManager.h"
 #include "Game/AudioManager.h"
 #include "Game/GadgetParticleCtrl.h"
 #include "Game/ResourceRequest.h"
 #include "Game/MessageManager.h"
 #include "Game/TaskManager.h"
 #include "layout_check.h"
+
+using SonicteamUSA::System::Camera::CameraManager;
 
 static const char *s_modelFile = "BDHOLOGRAM.BIN";
 
@@ -112,7 +114,7 @@ void BDHologram::UpdateBody(float dt) {
     case STATE_WAIT: {
         float triggerDistanceSquared = m_params.distance * m_params.distance;
 
-        const Vector3 &camera = UnkManager_80009548::Instance()->GetStart(0);
+        const Vector3 &camera = CameraManager::Instance()->GetStart(0);
         Vector3 point = camera;
         Vector3 self = m_charInfo->m_position;
         self.y = 0.0f;

@@ -18,6 +18,7 @@
 using PJSCamera::CameraModeLookFront;
 using PJSCamera::UnkLookFrontState_801C557C;
 using SonicteamUSA::System::Camera::CameraMode;
+using SonicteamUSA::System::Camera::CameraModeParam;
 
 /* The defaults of the first three parameters of UnkLookFrontState_801C557C and the length of the
  * player's velocity above which fn_801C51D4 turns the direction (names inferred). */
@@ -133,7 +134,7 @@ void UnkLookFrontState_801C557C::fn_801C51D4(CameraModeLookFront *mode,
 
 /* When params is not null, copies its pair at 0x1C into the mode's view angles and the first six of
  * its m_float into the state's parameters. */
-CameraModeLookFront::CameraModeLookFront(const UnkCameraModeParams_8000EBB0 *params, int arg1)
+CameraModeLookFront::CameraModeLookFront(const CameraModeParam *params, int arg1)
     : PJSCameraMode(params, arg1), field_0xAC(new UnkLookFrontState_801C557C) {
     if (params != NULL) {
         m_points.SetViewAngles(params->GetViewAngles());
@@ -186,7 +187,7 @@ void CameraModeLookFront::UnkSlot2(SonicteamUSA::System::Camera::CameraRequest *
 
 void CameraModeLookFront::UnkSlot3(SonicteamUSA::System::Camera::CameraRequest *) {}
 
-CameraMode *CameraModeLookFront::Create(const UnkCameraModeParams_8000EBB0 *params, int arg1) {
+CameraMode *CameraModeLookFront::Create(const CameraModeParam *params, int arg1) {
     return new CameraModeLookFront(params, arg1);
 }
 

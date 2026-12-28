@@ -1,23 +1,28 @@
-#ifndef GAME_UNKSINGLETON_8000DCC0_H
-#define GAME_UNKSINGLETON_8000DCC0_H
+#ifndef GAME_CAMERASCREENMANAGER_H
+#define GAME_CAMERASCREENMANAGER_H
 
 #include <dolphin/types.h>
 #include "Game/CameraScreen.h"
 #include "Game/Singleton.h"
 #include "Game/UnkScreen_80272E94.h"
-#include "Game/UnkViewAngles_80171D6C.h"
+#include "Game/ViewAngles.h"
 #include "Game/Geometry.h"
 #include "boost/shared_ptr.hpp"
 #include "layout_check.h"
 #include "rw/rwcore.h"
 #include <vector>
 
-/* The manager of the camera screens (placeholder name after its accessor, USA (GUPE8P) 0x8000DCC0;
- * the class has no RTTI). */
-class UnkSingleton_8000DCC0 : public Sonicteam::System::Singleton<UnkSingleton_8000DCC0> {
+namespace SonicteamUSA {
+namespace System {
+namespace Camera {
+
+/* The manager of the camera screens (name inferred: it owns the CameraScreen objects and the
+ * RenderWare camera that they share; the class has no RTTI). Its Instance is at USA (GUPE8P)
+ * 0x8000DCC0. */
+class CameraScreenManager : public Sonicteam::System::Singleton<CameraScreenManager> {
   public:
-    UnkSingleton_8000DCC0();
-    ~UnkSingleton_8000DCC0();
+    CameraScreenManager();
+    ~CameraScreenManager();
     /* Replaces the screens with five new CameraScreen objects, one per screen index (behaviour
      * from its body). */
     void fn_80271DB0();
@@ -80,40 +85,43 @@ class UnkSingleton_8000DCC0 : public Sonicteam::System::Singleton<UnkSingleton_8
      * movie quad (meaning otherwise unknown). */
     /* 0x10 */ RwRaster *field_0x10;
     /* The screens of the split-screen table, by index (fn_80271D28 applies one). */
-    /* 0x14 */ std::vector<boost::shared_ptr<SonicteamUSA::System::Camera::CameraScreen> >
-        m_screens;
+    /* 0x14 */ std::vector<boost::shared_ptr<CameraScreen> > m_screens;
     /* The split mode (fn_80271D84 stores it, fn_80271D8C maps it to screen indices). */
     /* 0x20 */ s32 field_0x20;
     /* The view angles that fn_80271BA8 last set the camera's view window from. */
-    /* 0x24 */ UnkViewAngles_80171D6C field_0x24;
+    /* 0x24 */ ViewAngles field_0x24;
     /* 0x2C */ u8 field_0x2C[0x30 - 0x2C];
     /* The view window saved by fn_80271A68. */
     /* 0x30 */ Vector2 field_0x30;
     /* The camera frame's matrix saved by fn_80271A68. */
     /* 0x38 */ Matrix34 field_0x38;
 };
-CHECK_OFFSETOF(UnkSingleton_8000DCC0, field_0x10, 0x10);
-CHECK_OFFSETOF(UnkSingleton_8000DCC0, m_screens, 0x14);
-CHECK_OFFSETOF(UnkSingleton_8000DCC0, field_0x20, 0x20);
-CHECK_OFFSETOF(UnkSingleton_8000DCC0, field_0x24, 0x24);
-CHECK_OFFSETOF(UnkSingleton_8000DCC0, field_0x30, 0x30);
-CHECK_OFFSETOF(UnkSingleton_8000DCC0, field_0x38, 0x38);
-/* The size follows from Game/fn_80272BFC.cpp's .bss, which ends with a copy of the static object:
+CHECK_OFFSETOF(CameraScreenManager, field_0x10, 0x10);
+CHECK_OFFSETOF(CameraScreenManager, m_screens, 0x14);
+CHECK_OFFSETOF(CameraScreenManager, field_0x20, 0x20);
+CHECK_OFFSETOF(CameraScreenManager, field_0x24, 0x24);
+CHECK_OFFSETOF(CameraScreenManager, field_0x30, 0x30);
+CHECK_OFFSETOF(CameraScreenManager, field_0x38, 0x38);
+/* The size follows from Game/CameraScreen.cpp's .bss, which ends with a copy of the static object:
  * the next file's .bss starts 0x68 bytes after the copy (USA (GUPE8P) 0x80584268). */
-CHECK_SIZEOF(UnkSingleton_8000DCC0, 0x68);
+CHECK_SIZEOF(CameraScreenManager, 0x68);
+
+} // namespace Camera
+} // namespace System
+} // namespace SonicteamUSA
 
 extern "C" {
 /* Configures the active screen/viewport and camera mode of the manager (behaviour inferred from
  * their bodies and callers in RenderStatic.cpp; fn_80271D84 stores value at offset 0x20 of it). */
-void fn_80271BA8(UnkSingleton_8000DCC0 *singleton, s32 mode);
-void fn_80271D28(UnkSingleton_8000DCC0 *singleton, s32 index);
-void fn_80271D84(UnkSingleton_8000DCC0 *singleton, s32 value);
+void fn_80271BA8(SonicteamUSA::System::Camera::CameraScreenManager *singleton, s32 mode);
+void fn_80271D28(SonicteamUSA::System::Camera::CameraScreenManager *singleton, s32 index);
+void fn_80271D84(SonicteamUSA::System::Camera::CameraScreenManager *singleton, s32 value);
 /* Returns the screen type of user index in the singleton's split mode, the word at 0x20
  * (GetScreenType; behaviour from its body). Requires the mode in 0..2 and index in 0..1: the
  * lookup indexes the table without a check, and mode 3's table entry is null. The result is 0..4,
  * or -1 for user 1 in mode 0, which has no second screen. PJSCamera::CameraModeGeneral passes the
  * result to fn_8000F57C and fn_80272DB0, which writes (1.0, 1.0) for -1. */
-int fn_80271D8C(const UnkSingleton_8000DCC0 *singleton, int index);
+int fn_80271D8C(const SonicteamUSA::System::Camera::CameraScreenManager *singleton, int index);
 }
 
 #endif

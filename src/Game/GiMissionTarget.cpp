@@ -12,10 +12,10 @@
 #include "Game/Task.h"
 #include "Game/RsFramework.h"
 #include "Game/GameState.h"
-#include "Game/UnkManager_80009548.h"
+#include "Game/CameraManager.h"
 #include "Game/MissionManager.h"
 #include "Game/UnkScreen_80272E94.h"
-#include "Game/UnkSingleton_8000DCC0.h"
+#include "Game/CameraScreenManager.h"
 #include "Game/MaterialParam.h"
 #include "Game/ClumpUtility.h"
 #include "boost/bind.hpp"
@@ -23,6 +23,8 @@
 #include "rw/rpworld.h"
 #include "rw/rwcore.h"
 
+using SonicteamUSA::System::Camera::CameraManager;
+using SonicteamUSA::System::Camera::CameraScreenManager;
 using SonicteamUSA::System::Camera::Transform3DTo2D;
 
 /* The shared models of the dark and the hero mission, which every target copies; LoadModel loads
@@ -132,7 +134,7 @@ void GiMissionTargetImpl::OnDraw(RednerDrawArgs &args) {
         matrix->pos.y = m_position.y;
         matrix->pos.z = m_position.z;
 
-        UnkSingleton_8000DCC0 *singleton = UnkSingleton_8000DCC0::Instance();
+        CameraScreenManager *singleton = CameraScreenManager::Instance();
         Vector3 projected(Transform3DTo2D(m_position, singleton->fn_800623A8()));
         if (projected.z < m_nearDistance) {
             return;
@@ -141,7 +143,7 @@ void GiMissionTargetImpl::OnDraw(RednerDrawArgs &args) {
             return;
         }
 
-        Vector3 cameraPosition(UnkManager_80009548::Instance()->GetStart(singleton->fn_800623A8()));
+        Vector3 cameraPosition(CameraManager::Instance()->GetStart(singleton->fn_800623A8()));
         RwV3d camera = ToRwV3d(cameraPosition);
         matrix->at.x = camera.x - matrix->pos.x;
         matrix->at.y = camera.y - matrix->pos.y;

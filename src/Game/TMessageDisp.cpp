@@ -10,13 +10,15 @@
 #include "Game/TMovieManager.h"
 #include "Game/UnkObject_80014534.h"
 #include "Game/UnkRasterCache_802E0514.h"
-#include "Game/UnkSingleton_8000DCC0.h"
+#include "Game/CameraScreenManager.h"
 #include "Game/PalSel.h"
 #include "rw/rt2d.h"
 #include "rw/rwcore.h"
 #include <cstdint>
 #include <cstdio>
 #include <cstring>
+
+using SonicteamUSA::System::Camera::CameraScreenManager;
 
 /* Header only. The count is followed by that many MessageEntry records, then their text. */
 struct MessageTable {
@@ -71,7 +73,7 @@ TMessageDisp::~TMessageDisp() {
 }
 
 void TMessageDisp::Init() {
-    RwCamera *cam = UnkSingleton_8000DCC0::Instance()->field_0x0;
+    RwCamera *cam = CameraScreenManager::Instance()->field_0x0;
     Rt2dDeviceSetFlat(1.01f * cam->nearPlane);
     m_activeFont = NULL;
     memset(m_fonts, 0, sizeof(m_fonts));

@@ -10,7 +10,7 @@
 #include "Game/PlayerBase.h"
 #include "Game/PlayerCharaColli.h"
 #include "Game/SharedConstants.h"
-#include "Game/UnkManager_80009548.h"
+#include "Game/CameraManager.h"
 #include "Game/SafeAcos.h"
 #include "Game/Geometry.h"
 #include "boost/shared_ptr.hpp"
@@ -18,6 +18,7 @@
 #include <dolphin/types.h>
 
 using Sonicteam::System::Geometry::Line;
+using SonicteamUSA::System::Camera::CameraManager;
 
 namespace {
 
@@ -43,7 +44,7 @@ extern "C" void fn_80094070(void) {}
 
 Vector3 GetCameraForward(const boost::shared_ptr<Player::PlayerBase> &player) {
     if (player->GetUserID() != -1) {
-        UnkManager_80009548 *mgr = UnkManager_80009548::Instance();
+        CameraManager *mgr = CameraManager::Instance();
         Vector3 dir = mgr->GetDirection(player->GetUserID());
         dir.Normalize();
         Vector3 right = Cross(player->m_normal, dir);
@@ -53,7 +54,7 @@ Vector3 GetCameraForward(const boost::shared_ptr<Player::PlayerBase> &player) {
 }
 
 Vector3 RotateByCamera(const boost::shared_ptr<Player::PlayerBase> &player, const Vector3 &vector) {
-    UnkManager_80009548 *mgr = UnkManager_80009548::Instance();
+    CameraManager *mgr = CameraManager::Instance();
     s32 camIdx = player->GetUserID();
     if (camIdx == -1) {
         camIdx = 0;

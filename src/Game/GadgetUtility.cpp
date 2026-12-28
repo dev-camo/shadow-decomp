@@ -17,7 +17,7 @@
 #include "Game/GadgetModelInfo.h"
 #include "Game/UnkFrameSearch_80169E8C.h"
 #include "Game/GameState.h"
-#include "Game/UnkManager_80009548.h"
+#include "Game/CameraManager.h"
 #include "Game/StageActionManager.h"
 #include "Game/UnkObject_801695B8.h"
 #include "Game/fn_80169BB0.h"
@@ -31,6 +31,8 @@
 #include "layout_check.h"
 #include "rw/rpworld.h"
 #include "rw/rwcore.h"
+
+using SonicteamUSA::System::Camera::CameraManager;
 
 extern "C" {
 boost::weak_ptr<Vibration::RequestHandle> fn_8034DD9C(int kind, const Vector3 *position, int arg2);
@@ -165,17 +167,17 @@ extern "C" bool fn_80169CD0(void) {
 extern "C" bool fn_80169BE4(const Vector3 *position, float squaredDistance) {
     if (g_gameState.currentStage.isTwoPlayer) {
         bool outOfRange = true;
-        if ((UnkManager_80009548::Instance()->GetStart(0) - *position).LengthSquared() <
+        if ((CameraManager::Instance()->GetStart(0) - *position).LengthSquared() <
             squaredDistance) {
             outOfRange = false;
         }
-        if ((UnkManager_80009548::Instance()->GetStart(1) - *position).LengthSquared() <
+        if ((CameraManager::Instance()->GetStart(1) - *position).LengthSquared() <
             squaredDistance) {
             outOfRange = false;
         }
         return outOfRange;
     }
-    return !((UnkManager_80009548::Instance()->GetStart(0) - *position).LengthSquared() <
+    return !((CameraManager::Instance()->GetStart(0) - *position).LengthSquared() <
              squaredDistance);
 }
 

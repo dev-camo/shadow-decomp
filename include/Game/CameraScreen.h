@@ -14,9 +14,9 @@ namespace Camera {
  * table. */
 class CameraScreen {
   public:
-    /* For screen == 0, borrows UnkSingleton_8000DCC0::Instance()->field_0x4 and field_0xC (not
+    /* For screen == 0, borrows CameraScreenManager::Instance()->field_0x4 and field_0xC (not
          * destroyed in the destructor). For non-zero screen (requires 0 < screen < 5 and
-         * UnkSingleton_8000DCC0::Instance() non-null with valid parent rasters at field_0x8 and
+         * CameraScreenManager::Instance() non-null with valid parent rasters at field_0x8 and
          * field_0xC), allocates camera and z-buffer rasters via RwRasterCreate and binds them as
          * sub-rasters clipped to *GetScreenRectangle(screen) via RwRasterSubRaster. Both
          * allocations must succeed (their results are passed directly to RwRasterSubRaster, which
@@ -31,8 +31,8 @@ class CameraScreen {
          * then clears both pointers. Callers must not leave the camera pointing at destroyed
          * sub-rasters after destruction. */
     ~CameraScreen();
-    /* Installs m_frameBuffer and m_zBuffer on UnkSingleton_8000DCC0::Instance()->field_0x0
-         * (requires UnkSingleton_8000DCC0::Instance() and field_0x0 non-null). */
+    /* Installs m_frameBuffer and m_zBuffer on CameraScreenManager::Instance()->field_0x0
+         * (requires CameraScreenManager::Instance() and field_0x0 non-null). */
     void Apply();
 
     /* 0x0 */ int m_screen;

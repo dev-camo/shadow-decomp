@@ -34,7 +34,7 @@
 /* Matching workaround: the manager's declaration supplies the last pointer in this file's
  * .sbss (USA 0x805EDF94). Without it the first copy comes from CameraModeStop, after the guard
  * at 0x805EDF98. Revisit when the original camera header dependencies are known. */
-#include "Game/UnkManager_80009548.h"
+#include "Game/CameraManager.h"
 #include "Game/CameraModeMtnViewer.h"
 
 namespace SonicteamUSA {
@@ -165,7 +165,7 @@ void CameraModeMtnViewer::UnkSlot2(CameraRequest *) {
 
 void CameraModeMtnViewer::UnkSlot3(CameraRequest *) {}
 
-CameraMode *CameraModeMtnViewer::Create(const UnkCameraModeParams_8000EBB0 *params, int arg1) {
+CameraMode *CameraModeMtnViewer::Create(const CameraModeParam *params, int arg1) {
     return new CameraModeMtnViewer(params, arg1);
 }
 

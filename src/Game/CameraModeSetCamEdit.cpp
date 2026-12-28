@@ -11,8 +11,9 @@
 using PJSCamera::CameraModeSetCamEdit;
 using Sonicteam::System::Peripheral::PadState;
 using SonicteamUSA::System::Camera::CameraMode;
+using SonicteamUSA::System::Camera::CameraModeParam;
 
-CameraModeSetCamEdit::CameraModeSetCamEdit(const UnkCameraModeParams_8000EBB0 *params, int arg1)
+CameraModeSetCamEdit::CameraModeSetCamEdit(const CameraModeParam *params, int arg1)
     : PJSCameraMode(params, arg1), field_0xB8(2.5f), field_0xBC(100.0f), field_0xC0(1),
       field_0xC4(1), field_0xC8(1), field_0xCC(1), field_0xD0(1) {
     field_0xAC.Clear();
@@ -189,7 +190,7 @@ void CameraModeSetCamEdit::fn_801C562C() {
     }
 }
 
-CameraMode *CameraModeSetCamEdit::Create(const UnkCameraModeParams_8000EBB0 *params, int arg1) {
+CameraMode *CameraModeSetCamEdit::Create(const CameraModeParam *params, int arg1) {
     return new CameraModeSetCamEdit(params, arg1);
 }
 
