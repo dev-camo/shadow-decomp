@@ -22,9 +22,9 @@ UnkFixEye2Segment_801C0F90::UnkFixEye2Segment_801C0F90()
  * the segment's ends to that block's eye and its m_extraEye. */
 CameraModeFixEye2::CameraModeFixEye2(const CameraModeParam *params, int arg1)
     : PJSCameraMode(params, arg1), field_0xAC(new UnkFixEye2Segment_801C0F90) {
-    m_view = fn_8000B3B4(m_params);
-    field_0xAC->eye1 = fn_8000B398(&m_params);
-    field_0xAC->eye2 = m_params.fn_801C0F44();
+    m_view = m_params.m_viewParam.GetView();
+    field_0xAC->eye1 = m_params.m_viewParam.GetEye();
+    field_0xAC->eye2 = m_params.GetExtraEye();
 }
 
 CameraModeFixEye2::~CameraModeFixEye2() {}

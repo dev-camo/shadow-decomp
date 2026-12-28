@@ -35,13 +35,13 @@ UnkFixLook2State_801C1804::UnkFixLook2State_801C1804()
  * copy's m_float and its vectors to the copy's m_extraEye and m_extraLook. */
 CameraModeFixLook2::CameraModeFixLook2(const CameraModeParam *params, int arg1)
     : PJSCameraMode(params, arg1), field_0xB4(new UnkFixLook2State_801C1804) {
-    m_view = fn_8000B3B4(m_params);
+    m_view = m_params.m_viewParam.GetView();
     field_0xB4->behindOffset1 = m_params.m_float[0];
     field_0xB4->headOffset1 = m_params.m_float[1];
     field_0xB4->behindOffset2 = m_params.m_float[2];
     field_0xB4->headOffset2 = m_params.m_float[3];
-    field_0xB4->field_0x10 = m_params.fn_801C0F44();
-    field_0xB4->field_0x1C = m_params.fn_801C17D4();
+    field_0xB4->field_0x10 = m_params.GetExtraEye();
+    field_0xB4->field_0x1C = m_params.GetExtraLook();
 }
 
 CameraModeFixLook2::~CameraModeFixLook2() {}
@@ -62,8 +62,8 @@ CameraModeFixLook2::~CameraModeFixLook2() {}
 void CameraModeFixLook2::UnkSlot1(SonicteamUSA::System::Camera::CameraRequest *, float) {
     const SonicteamUSA::System::Camera::CameraTargetInfo *target =
         CameraManager::Instance()->GetTargetInfo(field_0xA0);
-    const Vector3 &segmentStart = fn_8000B398(&m_params);
-    const Vector3 &lookFrom = fn_8000B37C(&m_params);
+    const Vector3 &segmentStart = m_params.m_viewParam.GetEye();
+    const Vector3 &lookFrom = m_params.m_viewParam.GetLook();
     const Vector3 &segmentEnd = field_0xB4->field_0x10;
     const Vector3 &lookTo = field_0xB4->field_0x1C;
     Line segment(segmentStart, segmentEnd);

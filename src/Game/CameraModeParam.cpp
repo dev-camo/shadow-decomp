@@ -24,9 +24,9 @@ CameraModeParam::CameraModeParam() : m_modeFlag(0), m_uint(0) {
     memset(m_float, 0, sizeof(m_float));
 }
 
-CameraModeParam::CameraModeParam(const Vector3 &eye, const Vector3 &look, float value,
-                                 const ViewAngles &pair, int modeFlag)
-    : field_0x0(eye, look, value, pair), m_modeFlag(modeFlag), m_uint(0) {
+CameraModeParam::CameraModeParam(const Vector3 &eye, const Vector3 &look, float roll,
+                                 const ViewAngles &viewAngles, int modeFlag)
+    : m_viewParam(eye, look, roll, viewAngles), m_modeFlag(modeFlag), m_uint(0) {
     m_extraEye.x = 0.0f;
     m_extraEye.y = 0.0f;
     m_extraEye.z = 0.0f;
