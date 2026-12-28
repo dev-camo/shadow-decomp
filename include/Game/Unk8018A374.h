@@ -36,6 +36,12 @@ struct Unk8018A374 {
         memset(&field_0x0, 0, sizeof(field_0x0));
         memset(&field_0x20, 0, sizeof(field_0x20));
     }
+    /* The PS2 release reads the move radius here (SLUS-21261, 0x3B95B0). All seven calls
+     * pass the address of the boundary within the enemy. Name and const qualifier inferred. */
+    float GetMoveRange() const {
+        return field_0x0.field_0x18;
+    }
+
     /* The reference and const qualifiers of the position parameters and the method-const
      * qualifiers of fn_801A6944 and fn_801A69A0 are inferred: the callers (such as fn_801A69A0's
      * at 0x8018B1E8) only pass addresses. */

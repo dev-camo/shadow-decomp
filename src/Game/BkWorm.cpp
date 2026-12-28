@@ -87,13 +87,13 @@ BkWormBase::BkWormBase() : EnemyWalkerCommon(ENEMY_BK_WORM) {
 }
 
 BkWormBase::~BkWormBase() {
-    boost::shared_ptr<EffectElement> effect = field_0x298.lock();
+    boost::shared_ptr<EffectElement> effect = m_nodeEffect.lock();
     if (effect) {
         effect->SetMatrixSource(0);
         effect->RequestStop();
     }
     for (int i = 0; i < 2; i++) {
-        fn_80192744(i);
+        StopBurrowEffect(i);
     }
     for (int i = 0; i < 6; i++) {
         field_0x2B4[i].reset();
@@ -161,13 +161,13 @@ void BkWormBase::fn_8019B3A8(float dt) {
         }
     }
     if (m_enemy->m_status->fn_8017B728()) {
-        boost::shared_ptr<EffectElement> effect = field_0x298.lock();
+        boost::shared_ptr<EffectElement> effect = m_nodeEffect.lock();
         if (effect) {
             effect->RequestStop();
         }
-    } else if (field_0x298.expired()) {
+    } else if (m_nodeEffect.expired()) {
         Matrix34 *frame = fn_8019448C(0xBBF);
-        field_0x298 = fn_801A1E48(frame, 0x6D);
+        m_nodeEffect = fn_801A1E48(frame, 0x6D);
     }
 }
 
@@ -218,7 +218,7 @@ bool BkWormBase::fn_8019B40C(UnkEnemyDispEvent_8019B40C *event) {
         UnkManager_80009548::Instance()->StartShake(
             0.5f, SonicteamUSA::System::Camera::CAMERA_SHAKE_WEAK, 0);
         fn_8034DE08(8, fn_8017C690(this), -2);
-        fn_80192744(1);
+        StopBurrowEffect(1);
         AudioManager::Instance()->Play(0x6023, &m_enemy->field_0x6C, 0, SE_OPTION_POSITION);
         if (g_gameState.currentStage.stageNumber == 601) {
             fn_801A1F54(&m_enemy->field_0x6C, &s_effectAngles, 0x293);
@@ -230,13 +230,13 @@ bool BkWormBase::fn_8019B40C(UnkEnemyDispEvent_8019B40C *event) {
     return true;
 }
 
-void BkWormBase::fn_801927CC(const Vector3 *position, int index) {
-    fn_80192744(index);
-    field_0x2A0[index] = fn_801A1F54(position, &s_effectAngles, 0x83);
+void BkWormBase::PlayBurrowEffect(const Vector3 *position, int index) {
+    StopBurrowEffect(index);
+    m_burrowEffects[index] = fn_801A1F54(position, &s_effectAngles, 0x83);
 }
 
-void BkWormBase::fn_80192744(int index) {
-    boost::shared_ptr<EffectElement> effect = field_0x2A0[index].lock();
+void BkWormBase::StopBurrowEffect(int index) {
+    boost::shared_ptr<EffectElement> effect = m_burrowEffects[index].lock();
     if (effect) {
         effect->RequestStop();
     }

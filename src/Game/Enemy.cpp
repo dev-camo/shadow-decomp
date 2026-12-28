@@ -113,7 +113,7 @@ extern "C" void fn_8019B0B0(Enemy *enemy, const Vector3 *direction) {
 }
 
 extern "C" void fn_8019B000(const Enemy *enemy, Vector3 *out, float range) {
-    float maxRange = fn_8018346C(enemy);
+    float maxRange = enemy->GetMoveRange();
     if (0.0f < range && range < maxRange) {
         maxRange = range;
     }
@@ -200,7 +200,7 @@ extern "C" Vector3 fn_8019AADC(Enemy *enemy, const Vector3 *center, float range)
         Vector3 diff = offset - enemy->field_0x48;
         diff.y = 0.0f;
         diff.Normalize();
-        diff *= fn_8018346C(enemy) - 1.0f;
+        diff *= enemy->GetMoveRange() - 1.0f;
         offset.x = diff.x + enemy->field_0x48.x;
         offset.z = diff.z + enemy->field_0x48.z;
     }

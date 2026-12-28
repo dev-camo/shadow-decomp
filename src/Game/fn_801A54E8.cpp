@@ -126,7 +126,7 @@ void EnemyMoveCommon::fn_8019B43C(float delta) {
         Vector3 fromOrigin = field_0x2C - m_enemy->field_0x48;
         fromOrigin.y = 0.0f;
         fromOrigin.Normalize();
-        fromOrigin *= fn_8018346C(m_enemy);
+        fromOrigin *= m_enemy->GetMoveRange();
         field_0x2C.x = fromOrigin.x + m_enemy->field_0x48.x;
         field_0x2C.z = fromOrigin.z + m_enemy->field_0x48.z;
         movement.x = field_0x2C.x - fn_8017C690(m_enemy)->x;

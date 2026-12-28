@@ -171,8 +171,8 @@ void EnemyAIState_BkWormAI_Move::SetOwner(EnemyBaseAI *ai) {
 }
 
 BkWormAI::BkWormAI() {
-    field_0x74 = dynamic_cast<BkWormBase *>(m_enemy->m_display);
-    field_0x7C = 1;
+    m_worm = dynamic_cast<BkWormBase *>(m_enemy->m_display);
+    m_waitToAppear = true;
 }
 
 void BkWormAI::fn_8019D4D8() {
@@ -181,7 +181,7 @@ void BkWormAI::fn_8019D4D8() {
 }
 
 void BkWormAI::fn_8019D428() {
-    if (field_0x7C) {
+    if (m_waitToAppear) {
         field_0x28.fn_8019F944(EnemyAIState_BkWormAI_WaitAppear::Instance());
     } else {
         field_0x28.fn_8019F944(EnemyAIState_BkWormAI_WaitStanding::Instance());
@@ -193,20 +193,10 @@ void BkWormAI::fn_8019CCB4() {
     m_enemy->m_set->fn_80180BE4();
 }
 
-/* Matching workaround: as in BkWingLargeAI (#2570), keep the call to this accessor.
- * Level one alone shortens fn_80183300 from 364 to 360 bytes. Disabling automatic inlining
- * throughout the file affects 14 functions. Revisit when a form that
- * keeps the call with the file's settings is found. */
-#pragma auto_inline off
-float fn_8018346C(const Enemy *enemy) {
-    return enemy->m_boundary.field_0x0.field_0x18;
-}
-#pragma auto_inline reset
-
-void BkWormAI::fn_80183300(Vector3 *out) {
+void BkWormAI::ChooseMoveTarget(Vector3 *out) {
     Vector3 offset(m_enemy->field_0x48 - *fn_8017C690(m_enemy));
     offset.y = 0.0f;
-    if (offset.Length() < fn_8018346C(m_enemy) - 50.0f) {
+    if (offset.Length() < m_enemy->GetMoveRange() - 50.0f) {
         *out = *fn_8017C690(m_enemy) +
                RotateY(Vector3(0.0f, 0.0f, 50.0f), RandomRange(0.0f, DegreesToRadians(360.0f)));
     } else {
@@ -217,23 +207,13 @@ void BkWormAI::fn_80183300(Vector3 *out) {
     }
 }
 
-/* Matching workaround: level one expands this load and shortens WaitAppear::Enter from
- * 192 to 188 bytes. As in BkWingLargeAI (#2570), limit the setting to the callee. Revisit
- * when a form that keeps the call with the file's settings is found. */
-#pragma auto_inline off
-float BkWormBase::fn_801832F8() {
-    return m_setData.intervalSec;
-}
-#pragma auto_inline reset
-
 void EnemyAIState_BkWormAI_WaitAppear::Enter() {
     BkWormAI *ai = m_ai;
     ai->m_enemy->m_status->fn_8017B718(1);
     ai->m_enemy->m_status->fn_8017B7D8(false, false);
     ai->m_enemy->m_status->fn_801A7F64(false);
-    m_ai->field_0x7C = 1;
-    float time = m_ai->field_0x74->fn_801832F8();
-    m_ai->m_timer.Set(time);
+    m_ai->m_waitToAppear = true;
+    m_ai->m_timer.Set(m_ai->m_worm->GetIntervalSec());
     m_ai->field_0x24 = 0;
 }
 
@@ -241,7 +221,7 @@ void EnemyAIState_BkWormAI_WaitAppear::Update() {
     switch (m_ai->field_0x24) {
     case 0:
         if (m_ai->m_enemy->IsInBoundary(*m_ai->fn_8017C3C8()) && m_ai->m_timer.IsExpired()) {
-            m_ai->field_0x74->fn_801927CC(fn_8017C690(m_ai->m_enemy), 1);
+            m_ai->m_worm->PlayBurrowEffect(fn_8017C690(m_ai->m_enemy), 1);
             m_ai->m_timer.Set(1.0f);
             m_ai->field_0x24++;
         }
@@ -263,7 +243,7 @@ void EnemyAIState_BkWormAI_Appear::Enter() {
     ai->m_enemy->m_status->fn_801A7F64(true);
     Unk801A4430 *display = m_ai->m_enemy->m_display->fn_8017CC74();
     display->m_enabled = true;
-    m_ai->field_0x7C = 0;
+    m_ai->m_waitToAppear = false;
     m_ai->m_enemy->m_status->fn_8017B61C(1, true);
     fn_8017C684(m_ai->m_enemy)->y = -fn_8019B1D8(m_ai->m_enemy, *m_ai->field_0x38.fn_8019F65C());
 }
@@ -286,7 +266,7 @@ void EnemyAIState_BkWormAI_WaitStanding::Enter() {
 void EnemyAIState_BkWormAI_WaitStanding::Update() {
     m_ai->field_0x60.fn_8019F53C(m_ai->field_0x38.fn_8019F65C());
     if (m_ai->m_timer.IsExpired()) {
-        m_ai->field_0x78 = m_ai->field_0x74->m_setData.attackTimes;
+        m_ai->m_attacksLeft = m_ai->m_worm->m_setData.attackTimes;
         m_ai->field_0x28.fn_8019F944(EnemyAIState_BkWormAI_Attack::Instance());
     }
 }
@@ -315,7 +295,7 @@ void EnemyAIState_BkWormAI_AfterAttack::Enter() {
 void EnemyAIState_BkWormAI_AfterAttack::Update() {
     m_ai->field_0x60.fn_8019F53C(m_ai->field_0x38.fn_8019F65C());
     if (m_ai->m_timer.IsExpired()) {
-        if (--m_ai->field_0x78 < 1) {
+        if (--m_ai->m_attacksLeft < 1) {
             m_ai->field_0x28.fn_8019F944(EnemyAIState_BkWormAI_Move::Instance());
         } else {
             m_ai->field_0x28.fn_8019F944(EnemyAIState_BkWormAI_Attack::Instance());
@@ -330,9 +310,9 @@ void EnemyAIState_BkWormAI_Move::Enter() {
     float time = RandomRange(0.8f, 1.2f);
     m_ai->m_timer.Set(time);
     m_ai->m_enemy->m_status->fn_8017B61C(m_ai->m_enemy->m_parameter->fn_8017E14C(), true);
-    Vector3 destination;
-    m_ai->fn_80183300(&destination);
-    m_ai->m_enemy->fn_8017DE10(destination);
+    Vector3 target;
+    m_ai->ChooseMoveTarget(&target);
+    m_ai->m_enemy->fn_8017DE10(target);
     m_ai->field_0x24 = 0;
 }
 
@@ -342,10 +322,10 @@ void EnemyAIState_BkWormAI_Move::Update() {
     case 0:
         if (m_ai->field_0x60.fn_8019F53C(&direction)) {
             m_ai->m_enemy->m_status->fn_8017B61C(5, true);
-            m_ai->field_0x74->fn_801927CC(&m_ai->m_enemy->field_0x6C, 0);
+            m_ai->m_worm->PlayBurrowEffect(&m_ai->m_enemy->field_0x6C, 0);
             m_ai->m_enemy->m_status->fn_8017B7D8(true, false);
             m_ai->m_enemy->m_status->fn_801A7F64(false);
-            m_ai->field_0x7C = 1;
+            m_ai->m_waitToAppear = true;
             m_ai->field_0x24++;
         }
         break;
@@ -358,7 +338,7 @@ void EnemyAIState_BkWormAI_Move::Update() {
             const Vector3 &target = m_ai->m_enemy->field_0x6C;
             Vector3 &current = *fn_8017C690(m_ai->m_enemy);
             current = target;
-            m_ai->field_0x74->fn_80192744(0);
+            m_ai->m_worm->StopBurrowEffect(0);
             m_ai->field_0x28.fn_8019F9F0();
             m_ai->field_0x28.fn_8019F944(EnemyAIState_BkWormAI_WaitAppear::Instance());
         }

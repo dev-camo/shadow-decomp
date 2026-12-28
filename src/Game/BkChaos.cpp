@@ -131,7 +131,7 @@ BkChibiChaos::BkChibiChaos(BkChaos *owner) : m_owner(owner), m_flags(0) {
     if (m_owner->m_setData.shapeType == BkChaos::SHAPE_CHIBI) {
         m_state = STATE_FLOAT;
         PlaceAtRandomPosition();
-        m_destination = Vector3(RandomRange(10.0f, fn_8018346C(m_owner)), 0.0f, 0.0f);
+        m_destination = Vector3(RandomRange(10.0f, m_owner->GetMoveRange()), 0.0f, 0.0f);
         m_destination = RotateY(m_destination, RandomRange(0.0f, 2.0f * g_pi));
         m_destination.y = RandomRange(m_owner->m_moveHeightMin, m_owner->m_moveHeightMax);
         m_colli->UnkSlot1(-1);
@@ -152,7 +152,7 @@ BkChibiChaos::~BkChibiChaos() {
 }
 
 Vector3 BkChibiChaos::GetRandomPosition() {
-    Vector3 position(RandomRange(10.0f, fn_8018346C(m_owner)), 0.0f, 0.0f);
+    Vector3 position(RandomRange(10.0f, m_owner->GetMoveRange()), 0.0f, 0.0f);
     position = RotateY(position, RandomRange(0.0f, 2.0f * g_pi));
     position.x += m_owner->Enemy::field_0x48.x;
     position.y = RandomRange(m_owner->m_moveHeightMin, m_owner->m_moveHeightMax);
@@ -169,7 +169,7 @@ void BkChibiChaos::PlaceAtRandomPosition() {
 
 /* The chibi's update (behaviour inferred). FLAG_VACUUMED (a vacuum took it) deletes it.
  * STATE_FLOAT drifts around the owner near m_destination, kept apart from the other chibis, within
- * fn_8018346C of the owner and between its two heights; FLAG_COMBINE (set by
+ * the owner's move range and between its two heights. FLAG_COMBINE (set by
  * BkChaos::StartCombine) moves it to STATE_COMBINE. STATE_COMBINE flies to the owner's frame
  * 0x1773 within the set data's CombineTime; on arrival the chibi is hidden, its collision and
  * target are turned off, the owner counts it in m_combinedCount and it waits in STATE_IN_BODY. In
@@ -213,8 +213,8 @@ void BkChibiChaos::Update(float dt) {
         m_charInfo->m_rotation.y = LerpAngle(m_charInfo->m_rotation.y, angles.y, 0.1f);
         Vector3 fromOwner(m_charInfo->m_position - m_owner->Enemy::field_0x48);
         fromOwner.y = 0.0f;
-        if (fromOwner.Length() > fn_8018346C(m_owner)) {
-            Vector3 position(fromOwner.Normalized() * fn_8018346C(m_owner) +
+        if (fromOwner.Length() > m_owner->GetMoveRange()) {
+            Vector3 position(fromOwner.Normalized() * m_owner->GetMoveRange() +
                              m_owner->Enemy::field_0x48);
             m_charInfo->m_position.x = position.x;
             m_charInfo->m_position.z = position.z;
@@ -234,7 +234,8 @@ void BkChibiChaos::Update(float dt) {
     }
     case STATE_COMBINE: {
         Vector3 toOwner(m_owner->GetBodyPosition() - m_charInfo->m_position);
-        Vector3 velocity(toOwner.Normalized() * fn_8018346C(m_owner) / m_owner->GetCombineTime());
+        Vector3 velocity(toOwner.Normalized() * m_owner->GetMoveRange() /
+                         m_owner->GetCombineTime());
         m_charInfo->m_velocity = velocity;
         IntegrateMotion(&m_charInfo->m_position, &m_charInfo->m_velocity, &g_zeroVector, 0.1f, dt);
         Angle2 angles = ForwardToAngles(m_charInfo->m_velocity);
@@ -255,7 +256,7 @@ void BkChibiChaos::Update(float dt) {
         float distance = toPoint.Length();
         if (distance > 0.01f) {
             float speed = distance / 0.9f;
-            speed = Min(speed, fn_8018346C(m_owner) / m_owner->GetCombineTime());
+            speed = Min(speed, m_owner->GetMoveRange() / m_owner->GetCombineTime());
             Vector3 velocity(toPoint * speed / distance);
             if (!IsZero(dt)) {
                 m_charInfo->m_acceleration = (velocity - m_charInfo->m_velocity) / dt;

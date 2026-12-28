@@ -254,7 +254,7 @@ Vector3 BkNinja::FindPositionAround(const Vector3 &center, float radius) {
             point -= *fn_80198BD8(this);
             point.y = 0.0f;
             point.Normalize();
-            point *= 0.95f * fn_8018346C(this);
+            point *= 0.95f * GetMoveRange();
             point.x += field_0x48.x;
             point.z += field_0x48.z;
             point.y = center.y;

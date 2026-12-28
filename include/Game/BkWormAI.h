@@ -14,15 +14,12 @@ class BkWormAI : public EnemyBaseAI {
     virtual void fn_8019D428();
     virtual void fn_8019CCB4();
 
-    /* Stores in out the enemy's position (fn_8017C690) plus a horizontal offset. When the
-     * horizontal distance from the position to the enemy's field_0x48 is below fn_8018346C less
-     * 50, the offset is (0, 0, 50) turned about the y axis by a random angle; otherwise it is the
-     * horizontal vector from the position to field_0x48, normalised (Vector3::Normalize, USA
-     * 0x801833E4) and scaled by 50 (Vector3::Scale, 0x801833F0), turned by a random angle of -45 to
-     * 45 degrees. At field_0x48 itself, with fn_8018346C at 50 or less, that vector is zero,
-     * Vector3::Normalize leaves it zero and out is the unchanged position (behaviour from its
-     * body). */
-    void fn_80183300(Vector3 *out);
+    /* Chooses the point that Move turns toward before the worm disappears. If the horizontal
+     * distance home is below GetMoveRange() minus 50, it can turn in any direction. Otherwise it
+     * aims toward home with up to 45 degrees of variation. The step is 50 units except when
+     * Normalize sets the direction home to zero (length below 1e-6 at USA (GUPE8P) 0x801833E4).
+     * In that case out gets the current position. Name and behaviour inferred. */
+    void ChooseMoveTarget(Vector3 *out);
 
   protected:
     /* Requires the enemy to be bound already: constructed as the most-derived class it zeroes the
@@ -33,12 +30,13 @@ class BkWormAI : public EnemyBaseAI {
     BkWormAI();
 
   public:
-    // The constructor (0x8018358C) stores a dynamic_cast to BkWormBase here.
-    /* 0x74 */ BkWormBase *field_0x74;
+    // Names and bool type inferred. The constructor casts the display component to BkWormBase.
+    /* 0x74 */ BkWormBase *m_worm;
     /* Set from the placement parameters' attackTimes by the WaitStanding state and lowered by one
      * after each attack (the AfterAttack state). */
-    /* 0x78 */ int field_0x78;
-    /* 0x7C */ unsigned char field_0x7C; // the constructor stores 1
+    /* 0x78 */ int m_attacksLeft;
+    /* When set, fn_8019D428 resumes with WaitAppear. Appear clears it to select WaitStanding. */
+    /* 0x7C */ bool m_waitToAppear;
 
   private:
     // Reconstruction safeguard: a copy would keep the state holder's pointer to the original AI
