@@ -9,15 +9,18 @@
 #include "Game/IAudio.h"
 #include "Game/IsndADX.h"
 #include "Game/IsndCallSE.h"
+#include "Game/SoundId.h"
 #include "Game/UnkObject_800BB74C.h"
 
 /* The system sounds that play during a pause. The names of this table, the next one and ringPan
  * are those of Sonic Heroes' tables (see AudioManager). */
-static const u16 SEID_ON_PAUSE[6] = {0xE000, 0xE001, 0xE002, 0xE003, 0xE004, 0xE005};
+static const u16 SEID_ON_PAUSE[6] = {SE_SY00_WINOPEN, SE_SY01_WINCLOSE, SE_SY02_CURSOL,
+                                     SE_SY03_OK,      SE_SY04_CANCEL,   SE_SY05_CANT};
 
 /* The system sounds that start while the others are muted, as after the goal. */
-static u16 SEID_ON_GOAL[10] = {0xE000, 0xE001, 0xE002, 0xE003, 0xE004,
-                               0xE005, 0xE006, 0xE007, 0xE008, 0xE009};
+static u16 SEID_ON_GOAL[10] = {
+    SE_SY00_WINOPEN, SE_SY01_WINCLOSE, SE_SY02_CURSOL,   SE_SY03_OK,       SE_SY04_CANCEL,
+    SE_SY05_CANT,    SE_SY06_COUNTUP,  SE_SY07_COUNTEND, SE_SY08_REGISTER, SE_SY09_RANKING};
 
 /* The pans of the ring's sound. PlayRing uses the first two in turn. */
 static s8 ringPan[14] = {-64, 64, -64, -64, 64, 64, -64, -64, 64, 64, -64, -64, 64, 64};
@@ -544,7 +547,7 @@ bool AudioManager::PlayRing() {
     if (m_ringDelay > 0.0f) {
         return false;
     }
-    IsndCallSE *sound = CreateNewCall(0xE00B, 0, 0);
+    IsndCallSE *sound = CreateNewCall(SE_SY11_GETRING, 0, 0);
     if (sound == 0) {
         return false;
     }
