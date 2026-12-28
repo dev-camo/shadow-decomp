@@ -54,8 +54,8 @@ class CameraModeFixLookChar : public PJSCameraMode {
     /* 0xB0 */ float m_headOffset;
     /* The character info that the look point follows (name inferred). Empty after construction;
      * this file never assigns it. BossCtrlUnit_FixLookCharCamera::Update assigns it (through
-     * 0x802914B0, USA (GUPE8P)) after a dynamic cast of the camera mode that fn_8026F6A4 returns.
-     * While it is empty or expired, UnkSlot1 does nothing. */
+     * 0x802914B0, USA (GUPE8P)) after a dynamic cast of the camera mode that CreateCameraMode
+     * returns. While it is empty or expired, UnkSlot1 does nothing. */
     /* 0xB4 */ boost::weak_ptr<CharInfo> m_target;
     /* The look point's offset from m_target's position before rotation by m_target's rotation (name
      * inferred). Constructed from g_zeroVector; BossCtrlUnit_FixLookCharCamera::Update assigns it

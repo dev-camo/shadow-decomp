@@ -31,7 +31,7 @@ class ExternalCameraRequest {
                           int arg1, int arg2,
                           const SonicteamUSA::System::Camera::CameraAdjustParam *arg3, int arg4,
                           const SonicteamUSA::System::Camera::CameraAdjustParam *arg5, int arg6);
-    /* 0x801C8B30: resets the camera mode pointer with fn_8026F684 before the members are
+    /* 0x801C8B30: resets the camera mode pointer with ReleaseCameraMode before the members are
      * destroyed. */
     ~ExternalCameraRequest();
 

@@ -38,6 +38,8 @@ using SonicteamUSA::System::Camera::CameraAdjustParam;
 using SonicteamUSA::System::Camera::CameraManager;
 using SonicteamUSA::System::Camera::CameraModeParam;
 using SonicteamUSA::System::Camera::CameraScreenManager;
+using SonicteamUSA::System::Camera::CreateCameraMode;
+using SonicteamUSA::System::Camera::CreateCameraModeUser;
 using SonicteamUSA::System::Collision::CollisionResultList;
 
 /* The functions are defined in the reverse of their order in the file's code, because the
@@ -138,7 +140,7 @@ void BossCtrlUnit_PlayCameraMotion::Init(int motionId, float arg4, float arg5) {
             m_time = m_motion->field_0x4;
         }
     }
-    m_cameraMode = fn_80009704(0, 0);
+    m_cameraMode = CreateCameraModeUser(0, 0);
     if (m_cameraMode) {
         m_cameraMode->field_0xAC =
             CameraSwitchCallback(boost::bind(&BossCtrlUnit_PlayCameraMotion::OnSwitch, this, _1));
@@ -227,7 +229,7 @@ bool BossCtrlUnit_FixLookCharCamera::Update(float arg) {
                 CameraAdjustParam start(m_startAdjustSec);
                 CameraAdjustParam end(m_endAdjustSec);
                 boost::shared_ptr<SonicteamUSA::System::Camera::CameraMode> mode =
-                    fn_8026F6A4(14, &params, 0);
+                    CreateCameraMode(14, &params, 0);
                 PJSCamera::CameraModeFixLookChar *fixLook =
                     dynamic_cast<PJSCamera::CameraModeFixLookChar *>(mode.get());
                 if (fixLook != 0) {

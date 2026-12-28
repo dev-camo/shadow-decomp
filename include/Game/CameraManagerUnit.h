@@ -17,25 +17,21 @@ struct CameraRequest;
 class CameraShake;
 class CameraTargetInfo;
 
-/* The state of a unit at the end of its last update (name inferred): its view, the velocity of the
- * eye and the position of the target. PJSCamera::AdjustLinerLocal's UnkSlot1 subtracts the vector
- * at 0x40 from the adjuster's eye. The size follows from the unit, whose 0x144 bytes end with this
- * member. */
+/* The state of a unit at the end of its last update (all names inferred). The adjusters
+ * PJSCamera::AdjustLinerLocal and AdjustCosRot read it when the camera changes, to express the old
+ * eye relative to the target. */
 struct CameraSnapshot {
-    /* Defined in Game/AdjustCosRot.cpp (USA (GUPE8P) 0x80359164 and 0x80359118); the destructor
-     * destroys the view at 0x0. */
+    /* Defined in Game/AdjustCosRot.cpp (USA (GUPE8P) 0x80359164 and 0x80359118). */
     CameraSnapshot();
     ~CameraSnapshot();
 
-    /* The unit's view as of its last update (CameraManagerUnit::Update). */
-    /* 0x00 */ CameraView field_0x0;
-    /* The eye's velocity at the last update (its change divided by dt; zero when dt is near 0). */
-    /* 0x34 */ Vector3 field_0x34;
-    /* The first vector of the unit's target information at the last update. */
-    /* 0x40 */ Vector3 field_0x40;
+    /* 0x00 */ CameraView view;
+    /* The change of the eye since the update before, divided by dt; zero when dt is near 0. */
+    /* 0x34 */ Vector3 eyeVelocity;
+    /* 0x40 */ Vector3 targetPosition;
 };
-CHECK_OFFSETOF(CameraSnapshot, field_0x34, 0x34);
-CHECK_OFFSETOF(CameraSnapshot, field_0x40, 0x40);
+CHECK_OFFSETOF(CameraSnapshot, eyeVelocity, 0x34);
+CHECK_OFFSETOF(CameraSnapshot, targetPosition, 0x40);
 CHECK_SIZEOF(CameraSnapshot, 0x4C);
 
 /* SonicteamUSA::System::Camera::CameraManagerUnit (class name from RTTI): the camera of one
@@ -46,22 +42,19 @@ class CameraManagerUnit {
     CameraManagerUnit(int index);
     ~CameraManagerUnit();
     void Update(float dt);
-    /* Returns the mode of the first (current) request; empty when there is no request
-     * (behaviour from its body). The current request must be live. */
+    /* The mode of the current request, or an empty pointer when there is no request. The current
+     * request must be live. */
     boost::shared_ptr<CameraMode> GetMode();
-    /* Returns whether the unit has any request (behaviour from its body). */
     bool HasRequest();
-    /* Returns the first (current) request; empty when there is none (behaviour from its body). */
+    /* The first request is the current one. Returns an empty pointer when there is none. */
     boost::shared_ptr<CameraRequest> GetRequest();
-    /* Removes request from the unit's requests (behaviour inferred; called when the last shared
-     * pointer to the request is released). */
+    /* Called by the deleter of a request (DeleteCameraRequest). */
     void RemoveRequest(CameraRequest *request);
-    /* Adds request, which fn_8026F464 has just created, to the unit's requests (behaviour from its
-     * body). */
+    /* Called for a new request (CreateCameraRequest). */
     void AddRequest(boost::shared_ptr<CameraRequest> request);
-    /* Registers mode with the unit (behaviour from its body). */
+    /* Called for a new mode (CreateCameraMode). */
     void AddMode(boost::shared_ptr<CameraMode> mode);
-    /* Called before a mode of the unit is deleted (behaviour inferred from the modes' deleter). */
+    /* Called by the deleter of a mode (DeleteCameraMode). */
     void RemoveExpiredMode();
 
     /* Only enabled units are updated. The manager enables unit 0; unit 1 is enabled for the split
@@ -77,11 +70,11 @@ class CameraManagerUnit {
      * signs. */
     /* 0x3C */ Matrix34 m_viewMatrix;
     /* 0x6C */ Matrix34 m_matrix;
-    /* A copy of m_view that is only renewed while field_0xD0 is 0. The players' controls use its
-     * direction. */
-    /* 0x9C */ CameraView field_0x9C;
-    /* Cleared by the constructor (compared unsigned). */
-    /* 0xD0 */ u32 field_0xD0;
+    /* The view that the players' controls refer to (see CameraManager::GetDirection). Update sets
+     * it to m_view as long as m_keepControlView is 0. Only the constructor writes that word, so the
+     * two views never differ after an update. */
+    /* 0x9C */ CameraView m_controlView;
+    /* 0xD0 */ u32 m_keepControlView;
     /* 0xD4 */ std::list<boost::weak_ptr<CameraMode> > m_modes;
     /* In order of fn_8000EC28; the first one is the current request. */
     /* 0xE0 */ std::list<boost::weak_ptr<CameraRequest> > m_requests;
@@ -89,17 +82,17 @@ class CameraManagerUnit {
     /* What the camera looks at. The manager's factory creates it, so its class is the game's:
      * PJSCamera::PJSCameraTargetInfo. The unit owns it. */
     /* 0xF4 */ CameraTargetInfo *m_targetInfo;
-    /* 0xF8 */ CameraSnapshot field_0xF8;
+    /* 0xF8 */ CameraSnapshot m_snapshot;
 };
 CHECK_OFFSETOF(CameraManagerUnit, m_view, 0x8);
 CHECK_OFFSETOF(CameraManagerUnit, m_viewMatrix, 0x3C);
 CHECK_OFFSETOF(CameraManagerUnit, m_matrix, 0x6C);
-CHECK_OFFSETOF(CameraManagerUnit, field_0x9C, 0x9C);
+CHECK_OFFSETOF(CameraManagerUnit, m_controlView, 0x9C);
 CHECK_OFFSETOF(CameraManagerUnit, m_modes, 0xD4);
 CHECK_OFFSETOF(CameraManagerUnit, m_requests, 0xE0);
 CHECK_OFFSETOF(CameraManagerUnit, m_shake, 0xEC);
 CHECK_OFFSETOF(CameraManagerUnit, m_targetInfo, 0xF4);
-CHECK_OFFSETOF(CameraManagerUnit, field_0xF8, 0xF8);
+CHECK_OFFSETOF(CameraManagerUnit, m_snapshot, 0xF8);
 CHECK_SIZEOF(CameraManagerUnit, 0x144);
 
 } // namespace Camera

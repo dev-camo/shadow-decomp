@@ -15,10 +15,10 @@ struct CameraRequest;
 } // namespace SonicteamUSA
 
 /* Camera mode slot helper (class and original file name unknown; placeholder names after USA
- * addresses): owns a CameraMode shared_ptr and an active SonicteamUSA::System::Camera::CameraRequest shared_ptr
- * registered through fn_8026F464 / released through fn_8026F444. Its members are defined in
- * Game/fn_801CF520.cpp; the stage camera manager's implementation (Game/StageCameraManager.cpp)
- * keeps one at 0x54. */
+ * addresses): owns a CameraMode shared_ptr and an active
+ * SonicteamUSA::System::Camera::CameraRequest shared_ptr registered through CreateCameraRequest /
+ * released through ReleaseCameraRequest. Its members are defined in Game/fn_801CF520.cpp; the stage
+ * camera manager's implementation (Game/StageCameraManager.cpp) keeps one at 0x54. */
 class UnkCamModeSlot_801CF664 {
   public:
     UnkCamModeSlot_801CF664(int arg);
@@ -34,8 +34,8 @@ class UnkCamModeSlot_801CF664 {
         return m_entry.get() != 0;
     }
 
-    /* Records attempted activation (set to true in Activate without testing fn_8026F464's result;
-     * cleared in Deactivate). */
+    /* Records attempted activation (set to true in Activate without testing CreateCameraRequest's
+     * result; cleared in Deactivate). */
     /* 0x00 */ bool m_active;
     /* 0x04 */ boost::shared_ptr<SonicteamUSA::System::Camera::CameraMode> m_mode;
     /* 0x0C */ boost::shared_ptr<SonicteamUSA::System::Camera::CameraRequest> m_entry;

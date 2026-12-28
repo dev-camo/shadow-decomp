@@ -16,6 +16,7 @@
 #include "boost/bind.hpp"
 
 using SonicteamUSA::System::Camera::CameraAdjustParam;
+using SonicteamUSA::System::Camera::CreateCameraModeUser;
 
 namespace EggLastMech {
 
@@ -113,7 +114,7 @@ void EggLastMechCamera::PlayMotion(int id, const Vector3 &position, const Angle3
     m_motion = static_cast<UnkCameraMotion_80012510 *>(
         ResourceManager::Instance()->GetCameraMotion(RESOURCE_BOSS, id));
     if (m_motion != 0) {
-        m_cameraMode = fn_80009704(0, 0);
+        m_cameraMode = CreateCameraModeUser(0, 0);
         if (m_cameraMode.get() != 0) {
             m_cameraMode->field_0xAC =
                 CameraSwitchCallback(boost::bind(&EggLastMechCamera::OnSwitch, this, _1));

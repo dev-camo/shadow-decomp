@@ -38,9 +38,9 @@ class CameraMode {
     /* The constructor copies its parameter block argument into this member when the argument is
      * not null (name inferred). */
     /* 0x34 */ CameraModeParam m_params;
-    /* The constructor's int argument: the index of the mode's camera unit. fn_8026F6A4's deleter
-     * passes it to the camera manager's GetUnit (0x8026F900) and PJSCamera::CameraModeFixEye to
-     * GetTargetInfo (0x801C0B5C). */
+    /* The constructor's int argument: the index of the mode's camera unit. CreateCameraMode's
+     * deleter passes it to the camera manager's GetUnit (0x8026F900) and
+     * PJSCamera::CameraModeFixEye to GetTargetInfo (0x801C0B5C). */
     /* 0xA0 */ int field_0xA0;
     /* Cleared by the constructor; fn_8000E8D8 and fn_8000E88C count with it (see UnkSlot2 and
      * UnkSlot3). */
@@ -120,22 +120,18 @@ class CameraMode {
 };
 CHECK_SIZEOF(CameraMode, 0xAC);
 
+/* Creates the camera mode that the camera manager's factory has under id, from params, for the unit
+ * with the index unitIndex. The unit keeps a weak pointer to it. params may be null: the mode keeps
+ * the default parameters then. id must have a create function. (Names inferred. These two are free
+ * functions: the North American Xbox release passes the arguments of this one on the stack
+ * (0x2B930).) */
+boost::shared_ptr<CameraMode> CreateCameraMode(int id, const CameraModeParam *params,
+                                               int unitIndex);
+/* Gives up the caller's pointer to the mode. The last one deletes it. */
+void ReleaseCameraMode(boost::shared_ptr<CameraMode> &mode);
+
 } // namespace Camera
 } // namespace System
 } // namespace SonicteamUSA
-
-extern "C" {
-/* Creates a camera mode for camera unit arg2 with the create function that the camera manager's
- * factory has under the id arg0 (CameraFactory::fn_8000BB00), and registers it with that unit
- * (CameraManagerUnit::AddMode) (behaviour from its body). The camera demo of Game/PlayerEffect.cpp
- * passes 0xB ("LookFront" in PJSCameraFactory) and unit 0; Player::Control::Bukuu passes 3
- * ("TestPlayerNoRot"), no parameter block and the player's m_userID as the unit. */
-boost::shared_ptr<SonicteamUSA::System::Camera::CameraMode>
-fn_8026F6A4(int arg0, const SonicteamUSA::System::Camera::CameraModeParam *params, int arg2);
-/* Resets mode: calls the shared pointer's reset (its out-of-line copy at 0x801C9298), which swaps
- * it with an empty shared pointer and destroys that one (behaviour from its body; the reference
- * spelling is inferred, as for fn_8026F444). */
-void fn_8026F684(boost::shared_ptr<SonicteamUSA::System::Camera::CameraMode> &mode);
-}
 
 #endif

@@ -84,13 +84,13 @@ void CameraModeFixLook2::UnkSlot1(SonicteamUSA::System::Camera::CameraRequest *,
         field_0xB4->headOffset1 + (field_0xB4->headOffset2 - field_0xB4->headOffset1) * fraction;
     float distance = field_0xB4->behindOffset1 +
                      (field_0xB4->behindOffset2 - field_0xB4->behindOffset1) * fraction;
-    Vector3 point(target->m_cameraTargetPos + target->field_0x30 * height);
+    Vector3 point(target->m_cameraTargetPos + target->m_worldUp * height);
     Vector3 offset(point - look);
 
     offset.Normalize();
     offset *= distance;
     SetPoints(point + offset, m_view.m_look);
-    m_view.SetUp(target->field_0x30);
+    m_view.SetUp(target->m_worldUp);
 
     if (m_process) {
         m_process->UnkSlot1(this, &point, &target->m_cameraTargetPos);
