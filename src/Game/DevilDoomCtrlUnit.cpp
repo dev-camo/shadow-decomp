@@ -20,6 +20,7 @@
 #include "Game/GameState.h"
 #include "Game/ResourceManager.h"
 #include "Game/AudioManager.h"
+#include "Game/SoundId.h"
 #include "Game/UnkMotionEventPayload_802A5A20.h"
 #include "Game/EnemyEffect.h"
 #include "Game/Player.h"
@@ -198,7 +199,7 @@ void DevilDoomCtrlUnit_AttackCallbackEye::OnDamage(AttackCallbackParam &param) {
     m_devilDoomParam->AddCtrlUnit(new BossCtrlUnit_DamageEff(m_devilDoomParam));
     Vector3 effectVector(g_zeroVector);
     LaunchEnemyEffectAtDirection(param.m_point, &effectVector, 0x69);
-    AudioManager::Instance()->Play(0x8142, &param.m_point, 0, SE_OPTION_POSITION);
+    AudioManager::Instance()->Play(SE_ZH066_DAMAGE, &param.m_point, 0, SE_OPTION_POSITION);
 
     float previousHealth = m_devilDoomParam->m_hp;
     m_devilDoomParam->m_hp = previousHealth - param.m_damage;
@@ -657,7 +658,7 @@ bool DevilDoomCtrlUnit_FireBreath::Update(float arg) {
             m_soundPosition = point;
         }
     }
-    AudioManager::Instance()->Play(0x813E, &m_soundPosition, this,
+    AudioManager::Instance()->Play(SE_ZH062_FIRE, &m_soundPosition, this,
                                    SE_OPTION_POSITION | SE_OPTION_RENEW, 0, 3);
 
     if (m_matrix.Inverse().TransformPoint(m_devilDoomParam->m_targetPosition).z < 0.0f) {
@@ -790,7 +791,7 @@ bool DevilDoomCtrlUnit_WingControl::Update(float arg) {
                 if (m_blendRatios[i] < 0.1f) {
                     m_blendRatios[i] = 0.1f;
                     if (ratio >= 0.1f) {
-                        AudioManager::Instance()->Play(0x8141,
+                        AudioManager::Instance()->Play(SE_ZH065_DIFFENCE,
                                                        &m_devilDoomParam->m_charInfo->m_position, 0,
                                                        SE_OPTION_POSITION);
                     }
@@ -974,9 +975,11 @@ void DevilDoomCtrlUnit_WingControl::OnDamage(AttackCallbackParam &param) {
             MotionRange range;
             stMtnGetRange(m_motions[1 - side], 0, &range);
             stMtnRequestCurrentFrame(m_motions[side], 0, range.currentFrame);
-            AudioManager::Instance()->Play(0x8140, &param.m_point, 0, SE_OPTION_POSITION);
+            AudioManager::Instance()->Play(SE_ZH064_BDDAMAGE2, &param.m_point, 0,
+                                           SE_OPTION_POSITION);
         } else {
-            AudioManager::Instance()->Play(0x813F, &param.m_point, 0, SE_OPTION_POSITION);
+            AudioManager::Instance()->Play(SE_ZH063_BDDAMAGE1, &param.m_point, 0,
+                                           SE_OPTION_POSITION);
         }
         m_gauges[side]->SetWidth(32.0f);
         m_gauges[side]->SetValue(m_wingHealth[side] / m_devilDoomParam->m_params.wingHealth);
@@ -1272,8 +1275,9 @@ DevilDoomCtrlUnit_DoomsEye::~DevilDoomCtrlUnit_DoomsEye() {
 }
 
 /* Waits until the boss motion reaches the start frame, then puts the eye into its stage world,
- * catches its motion up to the boss motion when it is past the start frame and plays sound 0x8143.
- * Then advances the motion; returns true when it has ended (behaviour inferred). */
+ * catches its motion up to the boss motion when it is past the start frame and plays
+ * SE_ZH067_DSEYE_OUT. Then advances the motion; returns true when it has ended (behaviour
+ * inferred). */
 bool DevilDoomCtrlUnit_DoomsEye::Update(float arg) {
     if (RpClumpGetWorld(m_clump) == 0) {
         MotionRange range;
@@ -1287,8 +1291,8 @@ bool DevilDoomCtrlUnit_DoomsEye::Update(float arg) {
         if (range.currentFrame > m_startFrame) {
             stMtnRequestCurrentFrame(m_motion, 0, range.currentFrame);
         }
-        AudioManager::Instance()->Play(0x8143, &m_devilDoomParam->m_charInfo->m_position, 0,
-                                       SE_OPTION_POSITION);
+        AudioManager::Instance()->Play(
+            SE_ZH067_DSEYE_OUT, &m_devilDoomParam->m_charInfo->m_position, 0, SE_OPTION_POSITION);
     }
     stMtnRequestFrameSpeed(m_motion, 0, g_gameState.frameTime.character.scale);
     stMtnRequestBlendSpeed(m_motion, 0, g_gameState.frameTime.character.scale);

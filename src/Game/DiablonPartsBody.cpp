@@ -31,6 +31,7 @@
 #include "Game/fn_80169BB0.h"
 #include "Game/ResourceManager.h"
 #include "Game/AudioManager.h"
+#include "Game/SoundId.h"
 #include "Game/CharaColliManager.h"
 #include "Game/MotionControl.h"
 #include "Game/MessageManager.h"
@@ -140,11 +141,11 @@ void Body::Update(float dt) {
     }
 }
 
-/* Plays the motion of most action kinds; TYPE_DEFEAT_START requests effect 0x228 and sound 0x7E42
- * instead. The casts trust m_type: TYPE_MOVE must be an ActionMove and TYPE_DAMAGE an ActionDamage
- * (unchecked). m_diablon, its m_params and m_controller must be live, and TYPE_DAMAGE and
- * TYPE_DEFEAT_START read the scale of the diablon's m_frameTime, which must point at live
- * storage. */
+/* Plays the motion of most action kinds; TYPE_DEFEAT_START requests effect 0x228 and
+ * SE_ZE066_DAMAGE3 instead. The casts trust m_type: TYPE_MOVE must be an ActionMove and
+ * TYPE_DAMAGE an ActionDamage (unchecked). m_diablon, its m_params and m_controller must be live,
+ * and TYPE_DAMAGE and TYPE_DEFEAT_START read the scale of the diablon's m_frameTime, which must
+ * point at live storage. */
 void Body::OnAction(const Action &action) {
     /* 0 while Diablon::FLAG_TO_UNDER is set and 1 while it is clear: selects one motion of each
      * pair below. */
@@ -159,11 +160,13 @@ void Body::OnAction(const Action &action) {
         switch (static_cast<const ActionMove &>(action).m_direction) {
         case ActionMove::DIRECTION_APPROACH:
             PlayMotion(2, 30.0f);
-            AudioManager::Instance()->Play(0x7E3A, &m_diablon->m_position, 0, SE_OPTION_POSITION);
+            AudioManager::Instance()->Play(SE_ZE058_VERNIER2, &m_diablon->m_position, 0,
+                                           SE_OPTION_POSITION);
             break;
         case ActionMove::DIRECTION_RETREAT:
             PlayMotion(3, 30.0f);
-            AudioManager::Instance()->Play(0x7E3B, &m_diablon->m_position, 0, SE_OPTION_POSITION);
+            AudioManager::Instance()->Play(SE_ZE059_VERNIER3, &m_diablon->m_position, 0,
+                                           SE_OPTION_POSITION);
             break;
         case ActionMove::DIRECTION_TURN_RIGHT:
             PlayBlend(variant, variant + 4, 10.0f);
@@ -220,7 +223,8 @@ void Body::OnAction(const Action &action) {
     case Action::TYPE_DEFEAT_START:
         m_defeatEffect = LaunchEffectFollowingMatrix(EFFECT_LAUNCHER_COMMON, GetFrameMatrix(8),
                                                      0x228, &m_diablon->GetFrameTime()->scale);
-        AudioManager::Instance()->Play(0x7E42, &m_diablon->m_position, 0, SE_OPTION_POSITION);
+        AudioManager::Instance()->Play(SE_ZE066_DAMAGE3, &m_diablon->m_position, 0,
+                                       SE_OPTION_POSITION);
         break;
     case Action::TYPE_EVENT_INTRO:
         PlayMotion(19, 0.0f);
@@ -254,17 +258,17 @@ void Body::HandleMotionEvents() {
         case 0x5003:
             switch (*static_cast<const int *>(payload)) {
             case 0x1D:
-                AudioManager::Instance()->Play(0x7E41, &m_diablon->m_position, 0,
+                AudioManager::Instance()->Play(SE_ZE065_DAMAGE2, &m_diablon->m_position, 0,
                                                SE_OPTION_POSITION);
                 fn_8034DF48(12, -2);
                 break;
             case 0x1F:
-                AudioManager::Instance()->Play(0x7E36, &m_diablon->m_position, 0,
+                AudioManager::Instance()->Play(SE_ZE054_DOWN, &m_diablon->m_position, 0,
                                                SE_OPTION_POSITION);
                 fn_8034DE08(8, &m_diablon->m_position, -2);
                 break;
             case 0x20:
-                AudioManager::Instance()->Play(0x7E37, &m_diablon->m_position, 0,
+                AudioManager::Instance()->Play(SE_ZE055_INMOTION, &m_diablon->m_position, 0,
                                                SE_OPTION_POSITION);
                 break;
             case 0x21:
@@ -283,7 +287,7 @@ void Body::StartEffects() {
         Matrix34 *matrix = GetFrameMatrix(i + 9);
         m_effects[i] = m_diablon->m_effect->RequestEffect(matrix, 0x10);
     }
-    m_sound = PlayLoopFollowing(0x7E38, &m_diablon->m_position, this);
+    m_sound = PlayLoopFollowing(SE_ZE056_VERNIER1_LP, &m_diablon->m_position, this);
 }
 
 /* As in the destructor, a locked effect that has not expired is trusted to be non-null. */
@@ -407,7 +411,7 @@ void Body::OnDamage(AttackCallbackParam &param) {
             AddScore(owner, SCORE_GUN_BOSS_DAMAGE);
         }
     }
-    AudioManager::Instance()->Play(0x7E3C, &m_diablon->m_position, 0, SE_OPTION_POSITION);
+    AudioManager::Instance()->Play(SE_ZE060_DAMAGE1, &m_diablon->m_position, 0, SE_OPTION_POSITION);
 }
 
 PartsBase *CreateBody(PartsBase *parent, const boost::shared_ptr<Diablon> &diablon,

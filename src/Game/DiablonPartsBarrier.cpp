@@ -10,6 +10,7 @@
 #include "Game/DiablonEffect.h"
 #include "Game/MetersToUnits.h"
 #include "Game/AudioManager.h"
+#include "Game/SoundId.h"
 #include "Game/CharaColliManager.h"
 #include "Game/Geometry.h"
 #include "boost/bind.hpp"
@@ -170,7 +171,8 @@ void Barrier::OnDamage(AttackCallbackParam &param) {
         m_effect = m_diablon->m_effect->RequestEffect(&m_matrix, 10);
     }
     m_diablon->m_flags.Set(Diablon::FLAG_BARRIER_HIT);
-    AudioManager::Instance()->Play(0x7E40, &m_diablon->m_position, 0, SE_OPTION_POSITION);
+    AudioManager::Instance()->Play(SE_ZE064_SHIELDING, &m_diablon->m_position, 0,
+                                   SE_OPTION_POSITION);
 }
 
 PartsBase *CreateBarrier(PartsBase *parent, const boost::shared_ptr<Diablon> &diablon,

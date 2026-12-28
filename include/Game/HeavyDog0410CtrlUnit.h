@@ -61,8 +61,8 @@ CHECK_SIZEOF(HeavyDog0410CtrlUnit_Move, 0x20);
 /* Holds effect 0x16 of the boss's effect launcher. The constructor creates it and, when it exists,
  * makes the position of the boss its translation source and g_gameState.frameTime.character.scale
  * its time scale source. The destructor asks the effect to stop when it still exists, and Update
- * passes sound 0x7D3C to AudioManager::Play at the position of the boss with this unit as its owner
- * and returns false. */
+ * passes SE_ZD060_HDHOVERING_LP to AudioManager::Play at the position of the boss with this unit as
+ * its owner and returns false. */
 class HeavyDog0410CtrlUnit_Dust : public HeavyDog0410CtrlUnit {
   public:
     HeavyDog0410CtrlUnit_Dust(HeavyDog0410VarParam *param);

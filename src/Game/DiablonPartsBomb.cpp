@@ -12,6 +12,7 @@
 #include "Game/fn_80169BB0.h"
 #include "Game/MinMax.h"
 #include "Game/AudioManager.h"
+#include "Game/SoundId.h"
 #include "Game/CharaColliManager.h"
 #include "Game/Geometry.h"
 #include "boost/bind.hpp"
@@ -89,7 +90,7 @@ void Bomb::OnAction(const Action &action) {
 
 void Bomb::StartEffect() {
     m_effect = m_diablon->m_effect->RequestEffect(&m_matrix, 0);
-    m_sound = PlayLoopFollowing(0x7E33, &m_diablon->m_position, this);
+    m_sound = PlayLoopFollowing(SE_ZE051_CHARGING_LP, &m_diablon->m_position, this);
 }
 
 void Bomb::StopEffect() {
@@ -141,7 +142,8 @@ void Bomb::Explode() {
     }
 
     m_sound.Stop();
-    AudioManager::Instance()->Play(0x7E34, &m_diablon->m_position, 0, SE_OPTION_POSITION);
+    AudioManager::Instance()->Play(SE_ZE052_ELECEXPL, &m_diablon->m_position, 0,
+                                   SE_OPTION_POSITION);
     fn_8034DE08(7, &m_diablon->m_position, -2);
 }
 

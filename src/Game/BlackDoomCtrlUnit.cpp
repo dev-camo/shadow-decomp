@@ -29,6 +29,7 @@
 #include "Game/UnkPtrList_80028B30.h"
 #include "Game/ResourceManager.h"
 #include "Game/AudioManager.h"
+#include "Game/SoundId.h"
 #include "Game/Random.h"
 #include "Game/CharaColliManager.h"
 #include "boost/shared_ptr.hpp"
@@ -410,7 +411,7 @@ BlackDoomCtrlUnit_Disk::BlackDoomCtrlUnit_Disk(BlackDoomVarParam *param, const V
     m_effectOffset = -velocity->Normalized() * 20.0f;
     m_effectOffset.y = -25.0f;
     m_velocity.y = -speed;
-    AudioManager::Instance()->Play(0x8032, &m_position, 0, SE_OPTION_POSITION);
+    AudioManager::Instance()->Play(SE_ZG050_FIREBALL1, &m_position, 0, SE_OPTION_POSITION);
     fn_80280B68();
     m_radius = 25.0f;
     m_landed = 0;
@@ -475,7 +476,7 @@ bool BlackDoomCtrlUnit_Disk::Update(float arg) {
             effect->SetBasePosition(hit->GetPoint());
             effect->SetTimeScaleSource(&g_gameState.frameTime.character.scale);
         }
-        AudioManager::Instance()->Play(0x8034, &m_position, 0, SE_OPTION_POSITION);
+        AudioManager::Instance()->Play(SE_ZG052_FIREBALL3, &m_position, 0, SE_OPTION_POSITION);
         delete hits;
         m_landed = 1;
         m_travel = 0.0f;
@@ -484,13 +485,13 @@ bool BlackDoomCtrlUnit_Disk::Update(float arg) {
     if (m_position.Length() > 1500.0f) {
         return true;
     }
-    AudioManager::Instance()->Play(0x8033, &m_position, this, SE_OPTION_POSITION | SE_OPTION_RENEW,
-                                   0, 3);
+    AudioManager::Instance()->Play(SE_ZG051_FIREBALL2_LP, &m_position, this,
+                                   SE_OPTION_POSITION | SE_OPTION_RENEW, 0, 3);
 
     Vector3 player(m_matrix.Inverse().TransformPoint(m_blackDoomParam->m_playerPosition));
     if (player.Length() < m_radius && std::fabs(player.x) < 10.0f) {
         CharaColliManager *manager = CharaColliManagerSingleton::Instance();
-        AudioManager::Instance()->Play(0x8034, &m_position, 0, SE_OPTION_POSITION);
+        AudioManager::Instance()->Play(SE_ZG052_FIREBALL3, &m_position, 0, SE_OPTION_POSITION);
         m_probe = manager->CreateSphere(m_blackDoomParam->m_playerPosition, 10.0f, 0,
                                         CULLING_GROUP_BOSS, 0, g_noOwner, g_zeroVector);
         if (m_probe) {
@@ -596,7 +597,7 @@ BlackDoomCtrlUnit_Meteor::~BlackDoomCtrlUnit_Meteor() {
         effect->SetBasePosition(m_position);
         effect->SetTimeScaleSource(&g_gameState.frameTime.character.scale);
     }
-    AudioManager::Instance()->Play(0x8036, &m_position, 0, SE_OPTION_POSITION);
+    AudioManager::Instance()->Play(SE_ZG054_AEROLITE2, &m_position, 0, SE_OPTION_POSITION);
     if (m_probe) {
         m_probe.reset();
     }
@@ -627,8 +628,8 @@ bool BlackDoomCtrlUnit_Meteor::Update(float arg) {
     if (m_position.Length() > 1500.0f) {
         return true;
     }
-    AudioManager::Instance()->Play(0x8035, &m_position, this, SE_OPTION_POSITION | SE_OPTION_RENEW,
-                                   0, 3);
+    AudioManager::Instance()->Play(SE_ZG053_AEROLITE1_LP, &m_position, this,
+                                   SE_OPTION_POSITION | SE_OPTION_RENEW, 0, 3);
     if (m_probe) {
         m_probe->SetPosition(m_position);
     }
@@ -705,7 +706,7 @@ BlackDoomCtrlUnit_Boomerang::~BlackDoomCtrlUnit_Boomerang() {
 bool BlackDoomCtrlUnit_Boomerang::Update(float arg) {
     m_time += arg;
     if (m_time > m_blackDoomParam->m_params.boomerangLifetime) {
-        AudioManager::Instance()->Play(0x803A, &m_position, 0, SE_OPTION_POSITION);
+        AudioManager::Instance()->Play(SE_ZG058_BOOMERANG4, &m_position, 0, SE_OPTION_POSITION);
         return true;
     }
     if (m_probe) {
@@ -731,7 +732,7 @@ bool BlackDoomCtrlUnit_Boomerang::Update(float arg) {
             effect->SetBasePosition(m_position);
             effect->SetTimeScaleSource(&g_gameState.frameTime.character.scale);
         }
-        AudioManager::Instance()->Play(0x8039, &m_position, 0, SE_OPTION_POSITION);
+        AudioManager::Instance()->Play(SE_ZG057_BOOMERANG3, &m_position, 0, SE_OPTION_POSITION);
 
         Vector3 axis(Cross(-m_velocity.Normalized(), hit->GetFaceNormal()));
         Matrix34 rotation(g_identityMatrix);
@@ -744,12 +745,12 @@ bool BlackDoomCtrlUnit_Boomerang::Update(float arg) {
 #endif
     }
 
-    AudioManager::Instance()->Play(0x8038, &m_position, this, SE_OPTION_POSITION | SE_OPTION_RENEW,
-                                   0, 3);
+    AudioManager::Instance()->Play(SE_ZG056_BOOMERANG2_LP, &m_position, this,
+                                   SE_OPTION_POSITION | SE_OPTION_RENEW, 0, 3);
     Vector3 offset(m_blackDoomParam->m_playerPosition - m_position);
     if (offset.Length() < m_radius && std::fabs(offset.y) < 10.0f) {
         CharaColliManager *manager = CharaColliManagerSingleton::Instance();
-        AudioManager::Instance()->Play(0x803A, &m_position, 0, SE_OPTION_POSITION);
+        AudioManager::Instance()->Play(SE_ZG058_BOOMERANG4, &m_position, 0, SE_OPTION_POSITION);
         m_probe = manager->CreateSphere(m_blackDoomParam->m_playerPosition, 10.0f, 0,
                                         CULLING_GROUP_BOSS, 0, g_noOwner, g_zeroVector);
         if (m_probe) {
@@ -781,8 +782,8 @@ void BlackDoomCtrlUnit_CheckMotionAttribute::OnMotionEvent(u16 id, void *payload
     case 0x5001:
         switch (*static_cast<s32 *>(payload)) {
         case 0x3B:
-            AudioManager::Instance()->Play(0x803B, &m_blackDoomParam->m_charInfo->m_position, 0,
-                                           SE_OPTION_POSITION);
+            AudioManager::Instance()->Play(
+                SE_ZG059_THEEND, &m_blackDoomParam->m_charInfo->m_position, 0, SE_OPTION_POSITION);
             return;
         case 0:
             break;
@@ -908,8 +909,8 @@ BlackDoomCtrlUnit_DispAura::~BlackDoomCtrlUnit_DispAura() {
     }
 }
 
-/* Plays the aura's motion at the boss's motion offset, fades it with the boss and plays sound
- * 0x8030 at the boss while the boss is visible (behaviour from the body). */
+/* Plays the aura's motion at the boss's motion offset, fades it with the boss and plays
+ * SE_ZG048_BDAURA_LP at the boss while the boss is visible (behaviour from the body). */
 bool BlackDoomCtrlUnit_DispAura::Update(float arg) {
     if (m_motionBinding != 0) {
         m_motionBinding->Update(&m_blackDoomParam->m_modelOffset);
@@ -918,7 +919,8 @@ bool BlackDoomCtrlUnit_DispAura::Update(float arg) {
         m_materialParam->SetAlpha(m_blackDoomParam->m_alpha);
     }
     if (m_blackDoomParam->m_alpha > 0.0f) {
-        AudioManager::Instance()->Play(0x8030, &m_blackDoomParam->m_charInfo->m_position, this,
+        AudioManager::Instance()->Play(SE_ZG048_BDAURA_LP,
+                                       &m_blackDoomParam->m_charInfo->m_position, this,
                                        SE_OPTION_POSITION | SE_OPTION_RENEW, 0, 3);
     }
     return false;

@@ -22,6 +22,7 @@
 #include "Game/StageStatus.h"
 #include "Game/ResourceManager.h"
 #include "Game/AudioManager.h"
+#include "Game/SoundId.h"
 #include "Game/CharaColliManager.h"
 #include "Game/MaterialParam.h"
 #include "Game/ClumpUtility.h"
@@ -86,16 +87,16 @@ static UnkPsychoObjectKind_8055C9C0 s_kinds[14] = {
     {1, {0x32, -1}, 0x33, 0x31, -1, 1.0f, 500, 0, -1, 0x47, -1},
     {1, {0x35, -1}, 0x36, 0x34, -1, 1.0f, 500, 0, -1, 0x47, -1},
     {1, {0x38, -1}, 0x39, 0x37, -1, 1.0f, 500, 0, -1, 0x47, -1},
-    {1, {0x1A, -1}, 0x1B, 0x19, -1, 1.0f, 500, 0, -1, 0x17, 0x813A},
-    {1, {0x23, -1}, 0x24, 0x22, -1, 1.0f, 500, 0, -1, 0x44, 0x813B},
-    {1, {0x29, -1}, 0x2A, 0x28, -1, 1.0f, 500, 0, -1, 0x3B, 0x8138},
-    {1, {0x3B, -1}, 0x3C, 0x3A, -1, 1.0f, 500, 0, -1, 0x4A, 0x813C},
-    {1, {0x3E, -1}, 0x3F, 0x3D, -1, 1.0f, 500, 0, -1, 0x1A, 0x813B},
-    {2, {0x20, -1}, 0x21, 0x1F, -1, 6.0f, 1000, 0, -1, 0x41, 0x8138},
-    {2, {0x26, -1}, 0x27, 0x25, -1, 6.0f, 1000, 0, -1, 0x2C, 0x8139},
-    {2, {0x2C, -1}, 0x2D, 0x2B, -1, 6.0f, 1000, 0, -1, 0x3E, 0x8138},
-    {3, {0x1D, -1}, 0x1E, 0x1C, -1, 12.0f, 2000, 0, -1, 0x2F, 0x8138},
-    {3, {0x2F, -1}, 0x30, 0x2E, -1, 12.0f, 2000, 0, -1, 0x33, 0x8138},
+    {1, {0x1A, -1}, 0x1B, 0x19, -1, 1.0f, 500, 0, -1, 0x17, SE_ZH058_BRKOBJECT3},
+    {1, {0x23, -1}, 0x24, 0x22, -1, 1.0f, 500, 0, -1, 0x44, SE_ZH059_BRKOBJECT4},
+    {1, {0x29, -1}, 0x2A, 0x28, -1, 1.0f, 500, 0, -1, 0x3B, SE_ZH056_BRKOBJECT1},
+    {1, {0x3B, -1}, 0x3C, 0x3A, -1, 1.0f, 500, 0, -1, 0x4A, SE_ZH060_BRKOBJECT5},
+    {1, {0x3E, -1}, 0x3F, 0x3D, -1, 1.0f, 500, 0, -1, 0x1A, SE_ZH059_BRKOBJECT4},
+    {2, {0x20, -1}, 0x21, 0x1F, -1, 6.0f, 1000, 0, -1, 0x41, SE_ZH056_BRKOBJECT1},
+    {2, {0x26, -1}, 0x27, 0x25, -1, 6.0f, 1000, 0, -1, 0x2C, SE_ZH057_BRKOBJECT2},
+    {2, {0x2C, -1}, 0x2D, 0x2B, -1, 6.0f, 1000, 0, -1, 0x3E, SE_ZH056_BRKOBJECT1},
+    {3, {0x1D, -1}, 0x1E, 0x1C, -1, 12.0f, 2000, 0, -1, 0x2F, SE_ZH056_BRKOBJECT1},
+    {3, {0x2F, -1}, 0x30, 0x2E, -1, 12.0f, 2000, 0, -1, 0x33, SE_ZH056_BRKOBJECT1},
 };
 
 /* Matching workaround: expand the product at all four call sites. An inline
@@ -141,8 +142,8 @@ DevilDoomCtrlUnit_PsychoObjectControl::~DevilDoomCtrlUnit_PsychoObjectControl() 
 }
 
 /* ATK_PSYCHO_PREPARE sets m_attackPhase to ATTACK_PHASE_PSYCHO for this attack. While it remains
- * there, request sound 0x8136. On the first update, create the objects, shuffle them into two
- * alternating lists and request effect 0x34. A positive m_remainingTimeRatio adds category 0
+ * there, request SE_ZH054_COLLAPSE_LP. On the first update, create the objects, shuffle them into
+ * two alternating lists and request effect 0x34. A positive m_remainingTimeRatio adds category 0
  * objects. The other counts come from s_objectCounts.
  *
  * Finish when neither list contains a category 2 or 3 object. Otherwise, if m_psychoSelectRequest
@@ -153,7 +154,7 @@ bool DevilDoomCtrlUnit_PsychoObjectControl::Update(float arg) {
         return true;
     }
 
-    AudioManager::Instance()->Play(0x8136, 0, this, SE_OPTION_RENEW, 0, 3);
+    AudioManager::Instance()->Play(SE_ZH054_COLLAPSE_LP, 0, this, SE_OPTION_RENEW, 0, 3);
 
     if (!m_created) {
         UnkPsychoObjectLink_80323BDC *objects = 0;
@@ -578,7 +579,8 @@ bool DevilDoomCtrlUnit_PsychoObject::Update(float arg) {
             if (Dot(offset, m_velocity) < 0.0f) {
                 float distance = s_kinds[m_link.m_kind].m_category == 3 ? 250.0f : 100.0f;
                 if (offset.Length() < distance) {
-                    AudioManager::Instance()->Play(0x8137, &m_position, 0, SE_OPTION_POSITION);
+                    AudioManager::Instance()->Play(SE_ZH055_PASSING, &m_position, 0,
+                                                   SE_OPTION_POSITION);
                 }
                 m_passChecked = 1;
             }
@@ -638,7 +640,7 @@ bool DevilDoomCtrlUnit_PsychoObject::Update(float arg) {
         if (s_kinds[m_link.m_kind].m_category == 0) {
             LaunchEffectAtRotation(EFFECT_LAUNCHER_COMMON, &m_position, &m_rotation, 0xA9,
                                    &g_gameState.frameTime.character.scale);
-            AudioManager::Instance()->Play(0x813D, &m_position, 0, SE_OPTION_POSITION);
+            AudioManager::Instance()->Play(SE_ZH061_BALLOON, &m_position, 0, SE_OPTION_POSITION);
         } else if (s_kinds[m_link.m_kind].m_breakEffect != -1) {
             boost::weak_ptr<EffectElement> effectWeak(
                 Effect::PJS::EffectManagerPJS::Instance()->Create(

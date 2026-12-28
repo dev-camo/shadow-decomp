@@ -17,6 +17,7 @@
 #include "Game/GameState.h"
 #include "Game/StageStatus.h"
 #include "Game/AudioManager.h"
+#include "Game/SoundId.h"
 #include "Game/CharaColliManager.h"
 #include "Game/MotionControl.h"
 #include "Game/Random.h"
@@ -147,7 +148,7 @@ bool DevilDoomCtrlUnit_BitAttackControl::Update(float arg) {
         }
         break;
     case DevilDoomVarParam::BIT_PATTERN_2:
-        AudioManager::Instance()->Play(0x8146, 0, this, SE_OPTION_RENEW, 0, 3);
+        AudioManager::Instance()->Play(SE_ZH070_BITROUND, 0, this, SE_OPTION_RENEW, 0, 3);
         if (m_timer > m_devilDoomParam->m_params.bitPattern2GroupInterval) {
             /* Releases the last held group; when none is held and every bit is done, the attack
              * ends. */
@@ -805,7 +806,7 @@ void DevilDoomCtrlUnit_Bit::Break() {
         effect->SetBasePosition(GetTranslation(&m_matrix));
         effect->SetTimeScaleSource(&g_gameState.frameTime.character.scale);
     }
-    AudioManager::Instance()->Play(0x8132, &m_laserStart, 0, SE_OPTION_POSITION);
+    AudioManager::Instance()->Play(SE_ZH050_BIT_DAMAGE, &m_laserStart, 0, SE_OPTION_POSITION);
 }
 
 void DevilDoomCtrlUnit_Bit::Remove() {
@@ -1007,7 +1008,7 @@ bool DevilDoomCtrlUnit_BitLaser::Update(float arg) {
     } else {
         m_soundPosition = position;
     }
-    AudioManager::Instance()->Play(0x8133, &m_soundPosition, this,
+    AudioManager::Instance()->Play(SE_ZH051_BIT_LASER, &m_soundPosition, this,
                                    SE_OPTION_POSITION | SE_OPTION_RENEW, 0, 3);
     return false;
 }

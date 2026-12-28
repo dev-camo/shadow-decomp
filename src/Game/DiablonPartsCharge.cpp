@@ -5,6 +5,7 @@
 #include "Game/DiablonEffect.h"
 #include "Game/MessageManager.h"
 #include "Game/AudioManager.h"
+#include "Game/SoundId.h"
 
 namespace Boss {
 namespace Diablon {
@@ -49,7 +50,7 @@ void Charge::Update(float dt) {
             manager->EntryMessage(m_diablon->m_params->chargeStartMessageId, 0, 1, 0);
         }
         if (m_sound.m_owner == 0) {
-            m_sound = PlayLoopFollowing(0x7E2E, &m_diablon->m_position, this);
+            m_sound = PlayLoopFollowing(SE_ZE046_CHARGING_LP, &m_diablon->m_position, this);
         }
         m_timer += dt;
         if (m_timer >= m_diablon->m_params->chargeInterval) {
@@ -59,7 +60,7 @@ void Charge::Update(float dt) {
             if (m_diablon->m_chargeLevel >= 5) {
                 MessageManager *manager = MessageManager::Instance();
                 manager->EntryMessage(m_diablon->m_params->chargeFullMessageId, 0, 1, 0);
-                AudioManager::Instance()->Play(0x7E2F, &m_diablon->m_position, 0,
+                AudioManager::Instance()->Play(SE_ZE047_CHARGED, &m_diablon->m_position, 0,
                                                SE_OPTION_POSITION);
             }
         }

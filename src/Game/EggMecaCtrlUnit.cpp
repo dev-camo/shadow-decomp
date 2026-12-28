@@ -39,6 +39,7 @@
 #include "Game/UnkRegistry_8010A458.h"
 #include "Game/ResourceManager.h"
 #include "Game/AudioManager.h"
+#include "Game/SoundId.h"
 #include "Game/CharaColliManager.h"
 #include "Game/UnkWorldProbe_80021FE4.h"
 #include "boost/bind.hpp"
@@ -334,18 +335,19 @@ bool EggMecaCtrlUnit_FixLookCharCamera::UpdateCondition() {
     return true;
 }
 
-/* Event 0x5001 plays sound 0x7C2E at the boss for payload value 0x2E and sound 0x7C3E for 0x3E;
- * event 0x5000 keeps the payload in m_motionAttribute (behaviour from the body). */
+/* Event 0x5001 plays SE_ZC046_FOOTSTEP at the boss for payload value 0x2E and SE_ZC062_JUMPDOWN
+ * without a position for 0x3E; event 0x5000 keeps the payload in m_motionAttribute (behaviour from
+ * the body). */
 void EggMecaCtrlUnit_CheckMotionAttribute::OnMotionEvent(u16 id, void *payload) {
     switch (id) {
     case 0x5001:
         switch (*static_cast<s32 *>(payload)) {
         case 0x2E:
-            AudioManager::Instance()->Play(0x7C2E, &m_eggMecaParam->m_charInfo->m_position, 0,
-                                           SE_OPTION_POSITION);
+            AudioManager::Instance()->Play(
+                SE_ZC046_FOOTSTEP, &m_eggMecaParam->m_charInfo->m_position, 0, SE_OPTION_POSITION);
             return;
         case 0x3E:
-            AudioManager::Instance()->Play(0x7C3E, 0, 0);
+            AudioManager::Instance()->Play(SE_ZC062_JUMPDOWN, 0, 0);
             return;
         }
         break;
@@ -739,8 +741,8 @@ bool EggMecaCtrlUnit_IronBall::Update(float arg) {
                 effect->ClearFlags(Effect::System::ELEMENT_ACTIVE);
                 effect.reset();
             }
-            AudioManager::Instance()->Play(0x7C35, &m_eggMecaParam->m_charInfo->m_position, 0,
-                                           SE_OPTION_POSITION);
+            AudioManager::Instance()->Play(
+                SE_ZC053_HAMMER3, &m_eggMecaParam->m_charInfo->m_position, 0, SE_OPTION_POSITION);
         } else {
             boost::shared_ptr<EffectElement> effect(m_effect0.lock());
             if (effect) {

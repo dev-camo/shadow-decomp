@@ -13,6 +13,7 @@
 #include "Game/GameState.h"
 #include "Game/StageActionManager.h"
 #include "Game/AudioManager.h"
+#include "Game/SoundId.h"
 #include "Game/Geometry.h"
 #include "Game/MotionControl.h"
 #include "Game/MotionRange.h"
@@ -300,7 +301,8 @@ bool HeavyDog0410ModeCtrlUnit_WAIT::Update(float arg) {
     } else {
         m_heavyDog0410Param->m_nextMode = HeavyDogCtrlUnit::MODE_ESCAPE;
     }
-    AudioManager::Instance()->Play(0x7D3F, &m_heavyDog0410Param->m_charInfo->m_position, 0,
+    AudioManager::Instance()->Play(SE_ZD063_HDSTARTMOVING,
+                                   &m_heavyDog0410Param->m_charInfo->m_position, 0,
                                    SE_OPTION_POSITION);
     return false;
 }

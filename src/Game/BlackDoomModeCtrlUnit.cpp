@@ -13,6 +13,7 @@
 #include "Game/StageActionManager.h"
 #include "Game/UnkMotionEventPayload_802A5A20.h"
 #include "Game/AudioManager.h"
+#include "Game/SoundId.h"
 #include "Game/Random.h"
 #include "Game/Geometry.h"
 #include "Game/MotionControl.h"
@@ -158,7 +159,8 @@ bool BlackDoomModeCtrlUnit_ATK_METEOR::Update(float arg) {
     m_time -= arg;
     UpdatePoints();
     if (m_charging) {
-        AudioManager::Instance()->Play(0x8031, &m_blackDoomParam->m_charInfo->m_position, this,
+        AudioManager::Instance()->Play(SE_ZG049_BLACKHOLE_LP,
+                                       &m_blackDoomParam->m_charInfo->m_position, this,
                                        SE_OPTION_POSITION | SE_OPTION_RENEW, 0, 3);
     }
     if (!m_dropping) {
@@ -224,8 +226,8 @@ BlackDoomModeCtrlUnit_ATK_DISK::~BlackDoomModeCtrlUnit_ATK_DISK() {
  * restarts the throw motion. Requests MODE_GET_COMBO when the motion ends. */
 bool BlackDoomModeCtrlUnit_ATK_DISK::Update(float arg) {
     UpdateHands();
-    AudioManager::Instance()->Play(0x8031, &m_blackDoomParam->m_charInfo->m_position, this,
-                                   SE_OPTION_POSITION | SE_OPTION_RENEW, 0, 3);
+    AudioManager::Instance()->Play(SE_ZG049_BLACKHOLE_LP, &m_blackDoomParam->m_charInfo->m_position,
+                                   this, SE_OPTION_POSITION | SE_OPTION_RENEW, 0, 3);
     if (m_blackDoomParam->m_motionAttribute) {
         Vector3 velocity(m_blackDoomParam->m_targetPosition - m_hands[m_hand]);
         velocity.y = 0.0f;
@@ -438,15 +440,15 @@ bool BlackDoomModeCtrlUnit_GET_ATK::Update(float arg) {
 
 BlackDoomModeCtrlUnit_GET_COMBO::~BlackDoomModeCtrlUnit_GET_COMBO() {}
 
-/* Requests MODE_WAIT (with the variables' m_damageDisabled and m_fadeOut set, playing sound 0x802E
- * unless m_fadeOut already was) once m_comboDamage or m_sinceAttackTime passes its limit in the
- * settings, or m_comboHits reaches its limit. */
+/* Requests MODE_WAIT (with the variables' m_damageDisabled and m_fadeOut set, playing
+ * SE_ZG046_BDMOVE1 unless m_fadeOut already was) once m_comboDamage or m_sinceAttackTime passes its
+ * limit in the settings, or m_comboHits reaches its limit. */
 bool BlackDoomModeCtrlUnit_GET_COMBO::Update(float arg) {
     if (m_blackDoomParam->m_comboDamage > m_blackDoomParam->m_params.maxComboDamage) {
         m_blackDoomParam->m_damageDisabled = 1;
         if (!m_blackDoomParam->m_fadeOut) {
-            AudioManager::Instance()->Play(0x802E, &m_blackDoomParam->m_charInfo->m_position, 0,
-                                           SE_OPTION_POSITION);
+            AudioManager::Instance()->Play(
+                SE_ZG046_BDMOVE1, &m_blackDoomParam->m_charInfo->m_position, 0, SE_OPTION_POSITION);
         }
         m_blackDoomParam->m_fadeOut = 1;
         m_blackDoomParam->m_nextMode = BlackDoomCtrlUnit::MODE_WAIT;
@@ -455,8 +457,8 @@ bool BlackDoomModeCtrlUnit_GET_COMBO::Update(float arg) {
     if (m_blackDoomParam->m_comboHits >= m_blackDoomParam->m_params.maxComboHits) {
         m_blackDoomParam->m_damageDisabled = 1;
         if (!m_blackDoomParam->m_fadeOut) {
-            AudioManager::Instance()->Play(0x802E, &m_blackDoomParam->m_charInfo->m_position, 0,
-                                           SE_OPTION_POSITION);
+            AudioManager::Instance()->Play(
+                SE_ZG046_BDMOVE1, &m_blackDoomParam->m_charInfo->m_position, 0, SE_OPTION_POSITION);
         }
         m_blackDoomParam->m_fadeOut = 1;
         m_blackDoomParam->m_nextMode = BlackDoomCtrlUnit::MODE_WAIT;
@@ -465,8 +467,8 @@ bool BlackDoomModeCtrlUnit_GET_COMBO::Update(float arg) {
     if (m_blackDoomParam->m_sinceAttackTime > m_blackDoomParam->m_params.maxComboTime) {
         m_blackDoomParam->m_damageDisabled = 1;
         if (!m_blackDoomParam->m_fadeOut) {
-            AudioManager::Instance()->Play(0x802E, &m_blackDoomParam->m_charInfo->m_position, 0,
-                                           SE_OPTION_POSITION);
+            AudioManager::Instance()->Play(
+                SE_ZG046_BDMOVE1, &m_blackDoomParam->m_charInfo->m_position, 0, SE_OPTION_POSITION);
         }
         m_blackDoomParam->m_fadeOut = 1;
         m_blackDoomParam->m_nextMode = BlackDoomCtrlUnit::MODE_WAIT;
