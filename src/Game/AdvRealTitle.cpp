@@ -122,13 +122,30 @@ CHECK_SIZEOF(Phase::phaseImpl, 0x38);
 
 static const char *s_projectName = "csdFiles/honban";
 
+/* Scene indices into s_sceneNames (names from the CSD scene strings). */
+enum Scene { SCENE_TITLE = 0, SCENE_MENU = 1, SCENE_COUNT = 2 };
+
+/* Main menu item indices into s_menuItems (names from the CSD motion strings). */
+enum MainMenuItem { MAIN_1P = 0, MAIN_2P = 1, MAIN_OPTIONS = 2, MAIN_COUNT = 3 };
+
+/* One-player submenu item indices into s_onePlayerItems (names from the CSD motion strings). */
+enum OnePlayerItem {
+    ONE_PLAYER_STORY = 0,
+    ONE_PLAYER_SELECT = 1,
+    ONE_PLAYER_HARD = 2,
+    ONE_PLAYER_COUNT = 3
+};
+
+/* Hard mode submenu item indices into s_hardItems (names from the CSD motion strings). */
+enum HardModeItem { HARD_ITEM_NEW = 0, HARD_ITEM_RESUME = 1, HARD_ITEM_COUNT = 2 };
+
 /* The scenes of the project. */
-static const char *const s_sceneNames[2] = {"Title", "Menu"};
+static const char *const s_sceneNames[SCENE_COUNT] = {"Title", "Menu"};
 
 /* The node animations of the items of the main, one player and hard mode menus. */
-static const char *s_menuItems[3] = {"Menu_1P", "Menu_2P", "Menu_Options"};
-static const char *s_onePlayerItems[3] = {"1P_Story", "1P_Selct", "1P_Hard"};
-static const char *s_hardItems[2] = {"Hard_new", "Hard_Resume"};
+static const char *s_menuItems[MAIN_COUNT] = {"Menu_1P", "Menu_2P", "Menu_Options"};
+static const char *s_onePlayerItems[ONE_PLAYER_COUNT] = {"1P_Story", "1P_Selct", "1P_Hard"};
+static const char *s_hardItems[HARD_ITEM_COUNT] = {"Hard_new", "Hard_Resume"};
 
 Phase::phaseImpl::phaseImpl()
     : m_state(STATE_WAIT), m_loaded(false), field_0x30(NULL), m_firstTitleDelay(4.2f) {
@@ -232,9 +249,9 @@ void Phase::phaseImpl::UpdateTitle() {
     switch (m_step) {
     case STEP_0:
         m_tours.fn_8003CE5C();
-        m_tours.GetTour(s_sceneNames[0])->fn_8003DA58("TitleOpen", 1);
-        m_tours.fn_8003C8D8(s_sceneNames[0], true);
-        m_tours.fn_8003C8D8(s_sceneNames[1], false);
+        m_tours.GetTour(s_sceneNames[SCENE_TITLE])->fn_8003DA58("TitleOpen", 1);
+        m_tours.fn_8003C8D8(s_sceneNames[SCENE_TITLE], true);
+        m_tours.fn_8003C8D8(s_sceneNames[SCENE_MENU], false);
         m_step = STEP_1;
         Singleton<AdvBgmSelector, CreateStatic<AdvBgmSelector> >::Instance()->SelectBgm(
             AdvBgmSelector::BGM_TITLE);
@@ -249,8 +266,8 @@ void Phase::phaseImpl::UpdateTitle() {
                 g_gameState.isFirstTitle = false;
             }
             if (IsMenuButtonPressed(MENU_BUTTON_START, 4)) {
-                m_tours.GetTour(s_sceneNames[0])->fn_8003DA58("TitleClose", 1);
-                m_tours.GetTour(s_sceneNames[0])->fn_8003D870();
+                m_tours.GetTour(s_sceneNames[SCENE_TITLE])->fn_8003DA58("TitleClose", 1);
+                m_tours.GetTour(s_sceneNames[SCENE_TITLE])->fn_8003D870();
                 m_nextState = STATE_MAIN_MENU;
                 m_restart = true;
                 m_step = STEP_2;
@@ -292,9 +309,9 @@ void Phase::phaseImpl::UpdateMainMenu() {
     switch (m_step) {
     case STEP_0:
         m_tours.fn_8003CE5C();
-        m_tours.GetTour(s_sceneNames[1])->fn_8003DA58("MenuOpen", 1);
-        m_tours.fn_8003C8D8(s_sceneNames[0], false);
-        m_tours.fn_8003C8D8(s_sceneNames[1], true);
+        m_tours.GetTour(s_sceneNames[SCENE_MENU])->fn_8003DA58("MenuOpen", 1);
+        m_tours.fn_8003C8D8(s_sceneNames[SCENE_TITLE], false);
+        m_tours.fn_8003C8D8(s_sceneNames[SCENE_MENU], true);
         m_step = STEP_1;
         Singleton<AdvBgmSelector, CreateStatic<AdvBgmSelector> >::Instance()->SelectBgm(
             AdvBgmSelector::BGM_MENU);
@@ -303,7 +320,7 @@ void Phase::phaseImpl::UpdateMainMenu() {
         if (Singleton<SaveMessageManager, CreateStatic<SaveMessageManager> >::Instance()
                 ->IsHidden()) {
             if (IsMenuButtonPressed(MENU_BUTTON_DECIDE, 4)) {
-                if (current.menu == 1 && !HasTwoPads()) {
+                if (current.menu == MAIN_2P && !HasTwoPads()) {
                     m_step = STEP_3;
                     AudioManager::Instance()->Play(0xE004, 0, NULL);
                 } else {
@@ -314,35 +331,35 @@ void Phase::phaseImpl::UpdateMainMenu() {
                 ChangeState(STATE_TITLE, true);
                 AudioManager::Instance()->Play(0xE004, 0, NULL);
             } else if (IsMenuButtonPressed(MENU_BUTTON_UP, 4)) {
-                if (current.menu > 0) {
+                if (current.menu > MAIN_1P) {
                     current.menu--;
                     AudioManager::Instance()->Play(0xE002, 0, NULL);
                 }
             } else if (IsMenuButtonPressed(MENU_BUTTON_DOWN, 4)) {
-                if (current.menu < 2) {
+                if (current.menu < MAIN_OPTIONS) {
                     current.menu++;
                     AudioManager::Instance()->Play(0xE002, 0, NULL);
                 }
             }
         }
         if (s_settings.IsChanged()) {
-            m_tours.GetTour(s_sceneNames[1])->fn_8003DA58(s_menuItems[current.menu], 1);
-            m_tours.fn_8003C8D8(s_sceneNames[0], false);
-            m_tours.fn_8003C8D8(s_sceneNames[1], true);
+            m_tours.GetTour(s_sceneNames[SCENE_MENU])->fn_8003DA58(s_menuItems[current.menu], 1);
+            m_tours.fn_8003C8D8(s_sceneNames[SCENE_TITLE], false);
+            m_tours.fn_8003C8D8(s_sceneNames[SCENE_MENU], true);
             s_settings.Commit();
         }
         break;
     case STEP_2:
         switch (current.menu) {
-        case 0:
+        case MAIN_1P:
             ChangeState(STATE_ONE_PLAYER, true);
             break;
-        case 1:
+        case MAIN_2P:
             s_settings.m_returnState = m_state;
             Singleton<AdvModeManager, CreateStatic<AdvModeManager> >::Instance()->RequestMode(
                 AdvModeManager::MODE_BATTLE_MODE);
             break;
-        case 2:
+        case MAIN_OPTIONS:
             s_settings.m_returnState = m_state;
             Singleton<AdvModeManager, CreateStatic<AdvModeManager> >::Instance()->RequestMode(
                 AdvModeManager::MODE_OPTION);
@@ -368,9 +385,9 @@ void Phase::phaseImpl::UpdateOnePlayer() {
     switch (m_step) {
     case STEP_0:
         m_tours.fn_8003CE5C();
-        m_tours.GetTour(s_sceneNames[1])->fn_8003DA58("1POpen", 1);
-        m_tours.fn_8003C8D8(s_sceneNames[0], false);
-        m_tours.fn_8003C8D8(s_sceneNames[1], true);
+        m_tours.GetTour(s_sceneNames[SCENE_MENU])->fn_8003DA58("1POpen", 1);
+        m_tours.fn_8003C8D8(s_sceneNames[SCENE_TITLE], false);
+        m_tours.fn_8003C8D8(s_sceneNames[SCENE_MENU], true);
         Singleton<AdvBgmSelector, CreateStatic<AdvBgmSelector> >::Instance()->SelectBgm(
             AdvBgmSelector::BGM_MENU);
         m_step = STEP_1;
@@ -380,43 +397,43 @@ void Phase::phaseImpl::UpdateOnePlayer() {
             m_step = STEP_4;
             AudioManager::Instance()->Play(0xE003, 0, NULL);
         } else if (IsMenuButtonPressed(MENU_BUTTON_CANCEL, 4)) {
-            m_tours.GetTour(s_sceneNames[1])->fn_8003DA58("1PClose", 1);
+            m_tours.GetTour(s_sceneNames[SCENE_MENU])->fn_8003DA58("1PClose", 1);
             m_nextState = STATE_MAIN_MENU;
             m_restart = false;
             m_step = STEP_2;
             AudioManager::Instance()->Play(0xE004, 0, NULL);
         } else if (IsMenuButtonPressed(MENU_BUTTON_UP, 4)) {
-            if (current.subMenu[kOnePlayer] > 0) {
+            if (current.subMenu[kOnePlayer] > ONE_PLAYER_STORY) {
                 current.subMenu[kOnePlayer]--;
                 AudioManager::Instance()->Play(0xE002, 0, NULL);
             }
         } else if (IsMenuButtonPressed(MENU_BUTTON_DOWN, 4)) {
-            if (current.subMenu[kOnePlayer] < hardItems + 1) {
+            if (current.subMenu[kOnePlayer] < hardItems + ONE_PLAYER_SELECT) {
                 current.subMenu[kOnePlayer]++;
                 AudioManager::Instance()->Play(0xE002, 0, NULL);
             }
         }
         if (s_settings.IsChanged()) {
-            m_tours.GetTour(s_sceneNames[1])
+            m_tours.GetTour(s_sceneNames[SCENE_MENU])
                 ->fn_8003DA58(s_onePlayerItems[current.subMenu[kOnePlayer]], 1);
-            m_tours.fn_8003C8D8(s_sceneNames[0], false);
-            m_tours.fn_8003C8D8(s_sceneNames[1], true);
+            m_tours.fn_8003C8D8(s_sceneNames[SCENE_TITLE], false);
+            m_tours.fn_8003C8D8(s_sceneNames[SCENE_MENU], true);
             s_settings.Commit();
         }
         break;
     case STEP_4:
         switch (current.subMenu[kOnePlayer]) {
-        case 0:
+        case ONE_PLAYER_STORY:
             Singleton<AdvModeManager, CreateStatic<AdvModeManager> >::Instance()->RequestMode(
                 AdvModeManager::MODE_STORY_MODE);
             s_settings.m_returnState = m_state;
             break;
-        case 1:
+        case ONE_PLAYER_SELECT:
             Singleton<AdvModeManager, CreateStatic<AdvModeManager> >::Instance()->RequestMode(
                 AdvModeManager::MODE_SELECT_MODE);
             s_settings.m_returnState = m_state;
             break;
-        case 2:
+        case ONE_PLAYER_HARD:
             m_nextState = STATE_HARD_MODE;
             m_restart = true;
             break;
@@ -440,9 +457,9 @@ void Phase::phaseImpl::UpdateHardMode() {
     switch (m_step) {
     case STEP_0:
         m_tours.fn_8003CE5C();
-        m_tours.GetTour(s_sceneNames[1])->fn_8003DA58("HardOpen", 1);
-        m_tours.fn_8003C8D8(s_sceneNames[0], false);
-        m_tours.fn_8003C8D8(s_sceneNames[1], true);
+        m_tours.GetTour(s_sceneNames[SCENE_MENU])->fn_8003DA58("HardOpen", 1);
+        m_tours.fn_8003C8D8(s_sceneNames[SCENE_TITLE], false);
+        m_tours.fn_8003C8D8(s_sceneNames[SCENE_MENU], true);
         Singleton<AdvBgmSelector, CreateStatic<AdvBgmSelector> >::Instance()->SelectBgm(
             AdvBgmSelector::BGM_MENU);
         m_step = STEP_1;
@@ -451,33 +468,34 @@ void Phase::phaseImpl::UpdateHardMode() {
         if (IsMenuButtonPressed(MENU_BUTTON_DECIDE, 4)) {
             s_settings.m_returnState = m_state;
             AudioManager::Instance()->Play(0xE003, 0, NULL);
-            StartHardMode(current.subMenu[kHard] != 0);
+            StartHardMode(current.subMenu[kHard] != HARD_ITEM_NEW);
             m_nextState = STATE_START_HARD;
             m_restart = false;
             m_step = STEP_2;
             Singleton<UnkObject_80051734, CreateStatic<UnkObject_80051734> >::Instance()
                 ->SetUserPad(GetLastDecidePad());
         } else if (IsMenuButtonPressed(MENU_BUTTON_CANCEL, 4)) {
-            m_tours.GetTour(s_sceneNames[1])->fn_8003DA58("HardClose", 1);
+            m_tours.GetTour(s_sceneNames[SCENE_MENU])->fn_8003DA58("HardClose", 1);
             m_nextState = STATE_ONE_PLAYER;
             m_restart = false;
             m_step = STEP_2;
             AudioManager::Instance()->Play(0xE004, 0, NULL);
         } else if (IsMenuButtonPressed(MENU_BUTTON_UP, 4)) {
-            if (current.subMenu[kHard] > 0) {
+            if (current.subMenu[kHard] > HARD_ITEM_NEW) {
                 current.subMenu[kHard]--;
                 AudioManager::Instance()->Play(0xE002, 0, NULL);
             }
         } else if (IsMenuButtonPressed(MENU_BUTTON_DOWN, 4) && m_hardResume) {
-            if (current.subMenu[kHard] < 1) {
+            if (current.subMenu[kHard] < HARD_ITEM_RESUME) {
                 current.subMenu[kHard]++;
                 AudioManager::Instance()->Play(0xE002, 0, NULL);
             }
         }
         if (s_settings.IsChanged()) {
-            m_tours.GetTour(s_sceneNames[1])->fn_8003DA58(s_hardItems[current.subMenu[kHard]], 1);
-            m_tours.fn_8003C8D8(s_sceneNames[0], false);
-            m_tours.fn_8003C8D8(s_sceneNames[1], true);
+            m_tours.GetTour(s_sceneNames[SCENE_MENU])
+                ->fn_8003DA58(s_hardItems[current.subMenu[kHard]], 1);
+            m_tours.fn_8003C8D8(s_sceneNames[SCENE_TITLE], false);
+            m_tours.fn_8003C8D8(s_sceneNames[SCENE_MENU], true);
             s_settings.Commit();
         }
         break;
@@ -555,7 +573,7 @@ bool Phase::phaseImpl::LoadProject() {
         Singleton<CsdProjectCache, CreateStatic<CsdProjectCache> >::Instance()->Load(s_projectName);
     if (m_project != NULL) {
         RCPtr<CSceneList> scenes = m_project->CreateScenes(0);
-        m_tours.fn_8003CEF8(scenes, s_sceneNames, 2);
+        m_tours.fn_8003CEF8(scenes, s_sceneNames, SCENE_COUNT);
         m_effect = boost::shared_ptr<AdvCsdEffect>(new AdvCsdEffect(scenes));
         return true;
     }
@@ -575,9 +593,9 @@ void Phase::phaseImpl::StartScenes() {
     RefreshHardModeNodes();
     if (UsesJapaneseButtons()) {
         RCPtr<CNode> node;
-        node = m_tours.GetTour(s_sceneNames[1])->fn_8003CBEC()->GetNode("select_button");
+        node = m_tours.GetTour(s_sceneNames[SCENE_MENU])->fn_8003CBEC()->GetNode("select_button");
         node->SetPattern(3);
-        node = m_tours.GetTour(s_sceneNames[1])->fn_8003CBEC()->GetNode("back_button");
+        node = m_tours.GetTour(s_sceneNames[SCENE_MENU])->fn_8003CBEC()->GetNode("back_button");
         node->SetPattern(3);
     }
 }
@@ -590,28 +608,30 @@ void Phase::phaseImpl::StartScenes() {
 void Phase::phaseImpl::RefreshHardModeNodes() {
     m_stageStarted = false;
     UnkObject_800BB74C *save = UnkObject_800BB74C::Instance();
-    RCPtr<CNode> hardMode = m_tours.GetTour(s_sceneNames[1])->fn_8003CBEC()->GetNode("hardmode");
+    RCPtr<CNode> hardMode =
+        m_tours.GetTour(s_sceneNames[SCENE_MENU])->fn_8003CBEC()->GetNode("hardmode");
     if (save->field_0x0.field_0x30.field_0x1699) {
         m_hardMode = true;
         hardMode->SetHidden(0);
     } else {
         m_hardMode = false;
         hardMode->SetHidden(1);
-        if (s_settings.Get().subMenu[kOnePlayer] > 1) {
-            s_settings.Get().subMenu[kOnePlayer] = 0;
+        if (s_settings.Get().subMenu[kOnePlayer] > ONE_PLAYER_SELECT) {
+            s_settings.Get().subMenu[kOnePlayer] = ONE_PLAYER_STORY;
         }
     }
-    RCPtr<CNode> resume = m_tours.GetTour(s_sceneNames[1])->fn_8003CBEC()->GetNode("resume");
+    RCPtr<CNode> resume =
+        m_tours.GetTour(s_sceneNames[SCENE_MENU])->fn_8003CBEC()->GetNode("resume");
     if (save->field_0x0.field_0x30.progress.field_0x6C == 0) {
         resume->SetHidden(1);
-        s_settings.Get().subMenu[kHard] = 0;
+        s_settings.Get().subMenu[kHard] = HARD_ITEM_NEW;
         m_hardResume = false;
-        if (s_settings.Get().subMenu[kHard] > 0) {
-            s_settings.Get().subMenu[kHard] = 0;
+        if (s_settings.Get().subMenu[kHard] > HARD_ITEM_NEW) {
+            s_settings.Get().subMenu[kHard] = HARD_ITEM_NEW;
         }
     } else {
         resume->SetHidden(0);
-        s_settings.Get().subMenu[kHard] = 1;
+        s_settings.Get().subMenu[kHard] = HARD_ITEM_RESUME;
         m_hardResume = true;
     }
 }
