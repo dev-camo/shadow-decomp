@@ -234,7 +234,7 @@ void TVehicleBase::fn_801B6860(CharCommand *command) {
     }
 
     if ((command->m_flags & CharCommand::FLAG_RECEIVED) == 0 && !field_0x80.expired()) {
-        field_0x80.lock()->fn_801DC97C(command);
+        field_0x80.lock()->ExecuteCommand(command);
         command->m_flags |= CharCommand::FLAG_RECEIVED;
     }
 }

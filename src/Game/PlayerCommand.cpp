@@ -51,13 +51,14 @@
 
 namespace {
 
-struct UnkCommandNameEntry_804B18DC {
+struct CommandName {
     int id;
     const char *name;
 };
 
-/* Name table read by PlayerCommand::fn_801D9CA8 (USA (GUPE8P) 0x804B18DC; name inferred). */
-const UnkCommandNameEntry_804B18DC s_commandNames[0x38] = {
+/* The names of the commands, for PlayerCommand::GetName (USA (GUPE8P) 0x804B18DC; the names of the
+ * table and of its type are inferred). */
+const CommandName s_commandNames[0x38] = {
     {0x100, "Dummy"},
     {0x101, "CancelBehavior"},
     {0x102, "StartAttack"},
@@ -120,7 +121,7 @@ const UnkCommandNameEntry_804B18DC s_commandNames[0x38] = {
 
 namespace Player {
 
-const char *PlayerCommand::fn_801D9CA8() const {
+const char *PlayerCommand::GetName() const {
     for (int i = 0; i < 0x38; i++) {
         if (m_type == s_commandNames[i].id) {
             return s_commandNames[i].name;
@@ -129,14 +130,12 @@ const char *PlayerCommand::fn_801D9CA8() const {
     return "Unknown PlayerCommand ?";
 }
 
-/* Locks receiver and dynamic-casts it to Player::PlayerBase (USA (GUPE8P) 0x8009CC30).
- * Unchecked receiver contracts across this file: most command handlers assume a live PlayerBase has
+/* The commands of this file trust what it returns (unchecked): most assume that a player has
  * non-null component pointers (Controller *m_controller, Executer *m_executer, PlayerMotion
  * *m_motion, WeaponBase *m_weapon, Effect *m_effect, SoundBase *m_sound, and PlayerTargetBase
  * *m_target). Only ResetCommand checks m_weapon and m_effect for null, and only CancelActingCommand
  * checks m_controller for null. */
-boost::shared_ptr<PlayerBase>
-PlayerCommand::fn_8009CC30(const boost::weak_ptr<CharInfo> &receiver) {
+boost::shared_ptr<PlayerBase> PlayerCommand::GetPlayer(const boost::weak_ptr<CharInfo> &receiver) {
     if (!receiver.expired()) {
         boost::shared_ptr<PlayerBase> player =
             boost::dynamic_pointer_cast<PlayerBase>(receiver.lock());
@@ -147,16 +146,16 @@ PlayerCommand::fn_8009CC30(const boost::weak_ptr<CharInfo> &receiver) {
     return boost::shared_ptr<PlayerBase>();
 }
 
-void CancelBehaviorCommand::fn_801D9CFC(boost::weak_ptr<CharInfo> receiver) {
-    boost::shared_ptr<PlayerBase> player = fn_8009CC30(receiver);
+void CancelBehaviorCommand::Execute(boost::weak_ptr<CharInfo> receiver) {
+    boost::shared_ptr<PlayerBase> player = GetPlayer(receiver);
     if (player) {
         player->m_executer->ChangeBehavior(Behavior::InitializeArgs(Behavior::Type::Idle));
     }
     m_flags |= FLAG_RECEIVED;
 }
 
-void StartAttackCommand::fn_801D9CFC(boost::weak_ptr<CharInfo> receiver) {
-    boost::shared_ptr<PlayerBase> player = fn_8009CC30(receiver);
+void StartAttackCommand::Execute(boost::weak_ptr<CharInfo> receiver) {
+    boost::shared_ptr<PlayerBase> player = GetPlayer(receiver);
     if (player) {
         if (player->m_status.Test(PlayerStatus::OnGround)) {
             if (player->m_status.Test(PlayerStatus::HasWeapon)) {
@@ -182,7 +181,7 @@ void StartAttackCommand::fn_801D9CFC(boost::weak_ptr<CharInfo> receiver) {
     }
 }
 
-void EndAttackCommand::fn_801D9CFC(boost::weak_ptr<CharInfo> receiver) {
+void EndAttackCommand::Execute(boost::weak_ptr<CharInfo> receiver) {
     m_flags |= FLAG_RECEIVED;
 }
 
@@ -199,98 +198,98 @@ StartJumpCommand::StartJumpCommand(const Vector3 &direction, int priority)
     }
 }
 
-void StartJumpCommand::fn_801D9CFC(boost::weak_ptr<CharInfo> receiver) {
-    boost::shared_ptr<PlayerBase> player = fn_8009CC30(receiver);
+void StartJumpCommand::Execute(boost::weak_ptr<CharInfo> receiver) {
+    boost::shared_ptr<PlayerBase> player = GetPlayer(receiver);
     if (player && player->m_abilities.Test(PlayerAbility::Jump)) {
         player->m_executer->ChangeBehavior(Behavior::InitializeArgsJump(field_0x14));
         m_flags |= FLAG_RECEIVED;
     }
 }
 
-std::string StartJumpCommand::fn_801D9CB0() const {
+std::string StartJumpCommand::GetDescription() const {
     char buf[0x40];
     sprintf(buf, " Dir%6.3f % 6.3f % 6.3f", field_0x14.x, field_0x14.y, field_0x14.z);
-    return CharCommand::fn_801D9CB0() + buf;
+    return CharCommand::GetDescription() + buf;
 }
 
-void StartActionCommand::fn_801D9CFC(boost::weak_ptr<CharInfo> receiver) {
+void StartActionCommand::Execute(boost::weak_ptr<CharInfo> receiver) {
     m_flags |= FLAG_RECEIVED;
 }
 
-void EndActionCommand::fn_801D9CFC(boost::weak_ptr<CharInfo> receiver) {
+void EndActionCommand::Execute(boost::weak_ptr<CharInfo> receiver) {
     m_flags |= FLAG_RECEIVED;
 }
 
-void SlidingCommand::fn_801D9CFC(boost::weak_ptr<CharInfo> receiver) {
-    boost::shared_ptr<PlayerBase> player = fn_8009CC30(receiver);
+void SlidingCommand::Execute(boost::weak_ptr<CharInfo> receiver) {
+    boost::shared_ptr<PlayerBase> player = GetPlayer(receiver);
     if (player) {
         player->m_executer->ChangeBehavior(Behavior::InitializeArgs(Behavior::Type::Sliding));
         m_flags |= FLAG_RECEIVED;
     }
 }
 
-void HomingAttackCommand::fn_801D9CFC(boost::weak_ptr<CharInfo> receiver) {
-    boost::shared_ptr<PlayerBase> player = fn_8009CC30(receiver);
+void HomingAttackCommand::Execute(boost::weak_ptr<CharInfo> receiver) {
+    boost::shared_ptr<PlayerBase> player = GetPlayer(receiver);
     if (player) {
         player->m_executer->ChangeBehavior(Behavior::InitializeArgsHomingAttack(m_target));
         m_flags |= FLAG_RECEIVED;
     }
 }
 
-void HomingJumpCommand::fn_801D9CFC(boost::weak_ptr<CharInfo> receiver) {
-    boost::shared_ptr<PlayerBase> player = fn_8009CC30(receiver);
+void HomingJumpCommand::Execute(boost::weak_ptr<CharInfo> receiver) {
+    boost::shared_ptr<PlayerBase> player = GetPlayer(receiver);
     if (player) {
         player->m_executer->ChangeBehavior(Behavior::InitializeArgsHomingJump(m_vector, false));
         m_flags |= FLAG_RECEIVED;
     }
 }
 
-void SetLoopPathCommand::fn_801D9CFC(boost::weak_ptr<CharInfo> receiver) {
+void SetLoopPathCommand::Execute(boost::weak_ptr<CharInfo> receiver) {
     m_flags |= FLAG_RECEIVED;
 }
 
-void GrindCommand::fn_801D9CFC(boost::weak_ptr<CharInfo> receiver) {
-    boost::shared_ptr<PlayerBase> player = fn_8009CC30(receiver);
+void GrindCommand::Execute(boost::weak_ptr<CharInfo> receiver) {
+    boost::shared_ptr<PlayerBase> player = GetPlayer(receiver);
     if (player) {
         player->m_executer->ChangeBehavior(Behavior::InitializeArgsGrind(m_path));
         m_flags |= FLAG_RECEIVED;
     }
 }
 
-void SpinDashCommand::fn_801D9CFC(boost::weak_ptr<CharInfo> receiver) {
-    boost::shared_ptr<PlayerBase> player = fn_8009CC30(receiver);
+void SpinDashCommand::Execute(boost::weak_ptr<CharInfo> receiver) {
+    boost::shared_ptr<PlayerBase> player = GetPlayer(receiver);
     if (player) {
         player->m_executer->ChangeBehavior(Behavior::InitializeArgs(Behavior::Type::SpinDash));
         m_flags |= FLAG_RECEIVED;
     }
 }
 
-void DarkSpinCommand::fn_801D9CFC(boost::weak_ptr<CharInfo> receiver) {
-    boost::shared_ptr<PlayerBase> player = fn_8009CC30(receiver);
+void DarkSpinCommand::Execute(boost::weak_ptr<CharInfo> receiver) {
+    boost::shared_ptr<PlayerBase> player = GetPlayer(receiver);
     if (player) {
         player->m_executer->ChangeBehavior(Behavior::InitializeArgsDarkSpin(m_path));
         m_flags |= FLAG_RECEIVED;
     }
 }
 
-void LightDashCommand::fn_801D9CFC(boost::weak_ptr<CharInfo> receiver) {
-    boost::shared_ptr<PlayerBase> player = fn_8009CC30(receiver);
+void LightDashCommand::Execute(boost::weak_ptr<CharInfo> receiver) {
+    boost::shared_ptr<PlayerBase> player = GetPlayer(receiver);
     if (player) {
         player->m_executer->ChangeBehavior(Behavior::InitializeArgs(Behavior::Type::LightDash));
         m_flags |= FLAG_RECEIVED;
     }
 }
 
-void TouchLineCommand::fn_801D9CFC(boost::weak_ptr<CharInfo> receiver) {
-    boost::shared_ptr<PlayerBase> player = fn_8009CC30(receiver);
+void TouchLineCommand::Execute(boost::weak_ptr<CharInfo> receiver) {
+    boost::shared_ptr<PlayerBase> player = GetPlayer(receiver);
     if (player) {
         player->m_executer->ChangeBehavior(Behavior::InitializeArgsLineHang(m_charInfo, m_line));
         m_flags |= FLAG_RECEIVED;
     }
 }
 
-void TouchHangCommand::fn_801D9CFC(boost::weak_ptr<CharInfo> receiver) {
-    boost::shared_ptr<PlayerBase> player = fn_8009CC30(receiver);
+void TouchHangCommand::Execute(boost::weak_ptr<CharInfo> receiver) {
+    boost::shared_ptr<PlayerBase> player = GetPlayer(receiver);
     if (player) {
         player->m_executer->ChangeBehavior(
             Behavior::InitializeArgsSomethingHang(m_target, m_position, m_angles, m_hangFlags));
@@ -298,24 +297,24 @@ void TouchHangCommand::fn_801D9CFC(boost::weak_ptr<CharInfo> receiver) {
     }
 }
 
-void ChaosBlastCommand::fn_801D9CFC(boost::weak_ptr<CharInfo> receiver) {
-    boost::shared_ptr<PlayerBase> player = fn_8009CC30(receiver);
+void ChaosBlastCommand::Execute(boost::weak_ptr<CharInfo> receiver) {
+    boost::shared_ptr<PlayerBase> player = GetPlayer(receiver);
     if (player) {
         player->m_executer->ChangeBehavior(Behavior::InitializeArgs(Behavior::Type::ChaosBlast));
         m_flags |= FLAG_RECEIVED;
     }
 }
 
-void ChaosControlCommand::fn_801D9CFC(boost::weak_ptr<CharInfo> receiver) {
-    boost::shared_ptr<PlayerBase> player = fn_8009CC30(receiver);
+void ChaosControlCommand::Execute(boost::weak_ptr<CharInfo> receiver) {
+    boost::shared_ptr<PlayerBase> player = GetPlayer(receiver);
     if (player) {
         player->m_executer->ChangeBehavior(Behavior::InitializeArgs(Behavior::Type::ChaosControl));
         m_flags |= FLAG_RECEIVED;
     }
 }
 
-void PickupWeaponCommand::fn_801D9CFC(boost::weak_ptr<CharInfo> receiver) {
-    boost::shared_ptr<PlayerBase> player = fn_8009CC30(receiver);
+void PickupWeaponCommand::Execute(boost::weak_ptr<CharInfo> receiver) {
+    boost::shared_ptr<PlayerBase> player = GetPlayer(receiver);
     if (player) {
         if (player->m_status.Test(PlayerStatus::OnGround) &&
             !player->m_status.Test(PlayerStatus::FastRun)) {
@@ -333,8 +332,8 @@ void PickupWeaponCommand::fn_801D9CFC(boost::weak_ptr<CharInfo> receiver) {
     }
 }
 
-void CastWeaponCommand::fn_801D9CFC(boost::weak_ptr<CharInfo> receiver) {
-    boost::shared_ptr<PlayerBase> player = fn_8009CC30(receiver);
+void CastWeaponCommand::Execute(boost::weak_ptr<CharInfo> receiver) {
+    boost::shared_ptr<PlayerBase> player = GetPlayer(receiver);
     if (player) {
         if (player->m_status.Test(PlayerStatus::HasWeapon)) {
             if (player->m_status.Test(PlayerStatus::OnGround) &&
@@ -348,8 +347,8 @@ void CastWeaponCommand::fn_801D9CFC(boost::weak_ptr<CharInfo> receiver) {
     }
 }
 
-void AddWeaponCommand::fn_801D9CFC(boost::weak_ptr<CharInfo> receiver) {
-    boost::shared_ptr<PlayerBase> player = fn_8009CC30(receiver);
+void AddWeaponCommand::Execute(boost::weak_ptr<CharInfo> receiver) {
+    boost::shared_ptr<PlayerBase> player = GetPlayer(receiver);
     if (player) {
         if (player->m_status.Test(PlayerStatus::HasWeapon)) {
             if (m_weaponKind != player->m_weapon->GetKind()) {
@@ -362,8 +361,8 @@ void AddWeaponCommand::fn_801D9CFC(boost::weak_ptr<CharInfo> receiver) {
     }
 }
 
-void GetItemCommand::fn_801D9CFC(boost::weak_ptr<CharInfo> receiver) {
-    boost::shared_ptr<PlayerBase> player = fn_8009CC30(receiver);
+void GetItemCommand::Execute(boost::weak_ptr<CharInfo> receiver) {
+    boost::shared_ptr<PlayerBase> player = GetPlayer(receiver);
     if (player) {
         /* A negative player index stands for player 0 and suppresses the pickup sound. */
         int playerIdx = player->m_userID;
@@ -412,32 +411,32 @@ void GetItemCommand::fn_801D9CFC(boost::weak_ptr<CharInfo> receiver) {
     }
 }
 
-void ApproachControlCommand::fn_801D9CFC(boost::weak_ptr<CharInfo> receiver) {
-    boost::shared_ptr<PlayerBase> player = fn_8009CC30(receiver);
+void ApproachControlCommand::Execute(boost::weak_ptr<CharInfo> receiver) {
+    boost::shared_ptr<PlayerBase> player = GetPlayer(receiver);
     if (player) {
         player->m_controller->ChangeControl(Control::InitializeArgsApproach(m_mode, m_target));
         m_flags |= FLAG_RECEIVED;
     }
 }
 
-void PickupObjectCommand::fn_801D9CFC(boost::weak_ptr<CharInfo> receiver) {
-    boost::shared_ptr<PlayerBase> player = fn_8009CC30(receiver);
+void PickupObjectCommand::Execute(boost::weak_ptr<CharInfo> receiver) {
+    boost::shared_ptr<PlayerBase> player = GetPlayer(receiver);
     if (player) {
         player->m_executer->ChangeBehavior(Behavior::InitializeArgsPickupObject(m_target));
         m_flags |= FLAG_RECEIVED;
     }
 }
 
-void ThrowCommand::fn_801D9CFC(boost::weak_ptr<CharInfo> receiver) {
-    boost::shared_ptr<PlayerBase> player = fn_8009CC30(receiver);
+void ThrowCommand::Execute(boost::weak_ptr<CharInfo> receiver) {
+    boost::shared_ptr<PlayerBase> player = GetPlayer(receiver);
     if (player) {
         player->m_executer->ChangeBehavior(Behavior::InitializeArgsThrow(m_pickup));
         m_flags |= FLAG_RECEIVED;
     }
 }
 
-void TurnOverCommand::fn_801D9CFC(boost::weak_ptr<CharInfo> receiver) {
-    boost::shared_ptr<PlayerBase> player = fn_8009CC30(receiver);
+void TurnOverCommand::Execute(boost::weak_ptr<CharInfo> receiver) {
+    boost::shared_ptr<PlayerBase> player = GetPlayer(receiver);
     if (player) {
         player->m_executer->ChangeBehavior(Behavior::InitializeArgsTurnOver(m_target));
         m_flags |= FLAG_RECEIVED;
@@ -447,8 +446,8 @@ void TurnOverCommand::fn_801D9CFC(boost::weak_ptr<CharInfo> receiver) {
 LaunchCommand::LaunchCommand(int arg0, int priority)
     : PlayerCommand(0x121, priority), m_arg0(arg0) {}
 
-void LaunchCommand::fn_801D9CFC(boost::weak_ptr<CharInfo> receiver) {
-    boost::shared_ptr<PlayerBase> player = fn_8009CC30(receiver);
+void LaunchCommand::Execute(boost::weak_ptr<CharInfo> receiver) {
+    boost::shared_ptr<PlayerBase> player = GetPlayer(receiver);
     if (player) {
         player->m_executer->ChangeBehavior(Behavior::InitializeArgsLaunch(m_arg0));
         m_flags |= FLAG_RECEIVED;
@@ -458,8 +457,8 @@ void LaunchCommand::fn_801D9CFC(boost::weak_ptr<CharInfo> receiver) {
 StreamCommand::StreamCommand(bool arg0, int priority)
     : PlayerCommand(0x122, priority), m_arg0(arg0) {}
 
-void StreamCommand::fn_801D9CFC(boost::weak_ptr<CharInfo> receiver) {
-    boost::shared_ptr<PlayerBase> player = fn_8009CC30(receiver);
+void StreamCommand::Execute(boost::weak_ptr<CharInfo> receiver) {
+    boost::shared_ptr<PlayerBase> player = GetPlayer(receiver);
     if (player && m_arg0 != 0) {
         player->m_executer->ChangeBehavior(Behavior::InitializeArgs(Behavior::Type::Stream));
         m_flags |= FLAG_RECEIVED;
@@ -474,40 +473,40 @@ GetOnVehicleCommand::GetOnVehicleCommand(const boost::weak_ptr<Vehicle::TVehicle
 
 GetOnVehicleCommand::~GetOnVehicleCommand() {}
 
-void GetOnVehicleCommand::fn_801D9CFC(boost::weak_ptr<CharInfo> receiver) {
-    boost::shared_ptr<PlayerBase> player = fn_8009CC30(receiver);
+void GetOnVehicleCommand::Execute(boost::weak_ptr<CharInfo> receiver) {
+    boost::shared_ptr<PlayerBase> player = GetPlayer(receiver);
     if (player) {
         player->m_executer->ChangeBehavior(Behavior::InitializeArgsDriveVehicle(m_vehicle));
         m_flags |= FLAG_RECEIVED;
     }
 }
 
-void StartParallelMoveCommand::fn_801D9CFC(boost::weak_ptr<CharInfo> receiver) {
-    boost::shared_ptr<PlayerBase> player = fn_8009CC30(receiver);
+void StartParallelMoveCommand::Execute(boost::weak_ptr<CharInfo> receiver) {
+    boost::shared_ptr<PlayerBase> player = GetPlayer(receiver);
     if (player) {
         player->m_status.Set(PlayerStatus::ParallelMove);
         m_flags |= FLAG_RECEIVED;
     }
 }
 
-void EndParallelMoveCommand::fn_801D9CFC(boost::weak_ptr<CharInfo> receiver) {
-    boost::shared_ptr<PlayerBase> player = fn_8009CC30(receiver);
+void EndParallelMoveCommand::Execute(boost::weak_ptr<CharInfo> receiver) {
+    boost::shared_ptr<PlayerBase> player = GetPlayer(receiver);
     if (player) {
         player->m_status.Reset(PlayerStatus::ParallelMove);
         m_flags |= FLAG_RECEIVED;
     }
 }
 
-void InvincibleCommand::fn_801D9CFC(boost::weak_ptr<CharInfo> receiver) {
-    boost::shared_ptr<PlayerBase> player = fn_8009CC30(receiver);
+void InvincibleCommand::Execute(boost::weak_ptr<CharInfo> receiver) {
+    boost::shared_ptr<PlayerBase> player = GetPlayer(receiver);
     if (player) {
         player->SetInvincible(m_enable);
         m_flags |= FLAG_RECEIVED;
     }
 }
 
-void IgnoreInputCommand::fn_801D9CFC(boost::weak_ptr<CharInfo> receiver) {
-    boost::shared_ptr<PlayerBase> player = fn_8009CC30(receiver);
+void IgnoreInputCommand::Execute(boost::weak_ptr<CharInfo> receiver) {
+    boost::shared_ptr<PlayerBase> player = GetPlayer(receiver);
     if (player) {
         bool cleared = false;
         switch (m_arg0) {
@@ -530,8 +529,8 @@ void IgnoreInputCommand::fn_801D9CFC(boost::weak_ptr<CharInfo> receiver) {
                 break;
             }
             if (cleared) {
-                CharCommandManagerSingleton::Instance()->Cancel(1);
-                CharCommandManagerSingleton::Instance()->Cancel(2);
+                CharCommandManagerSingleton::Instance()->Cancel(CharCommandManager::PRIORITY_1);
+                CharCommandManagerSingleton::Instance()->Cancel(CharCommandManager::PRIORITY_2);
             }
             break;
         case 1:
@@ -553,7 +552,7 @@ void IgnoreInputCommand::fn_801D9CFC(boost::weak_ptr<CharInfo> receiver) {
                 break;
             }
             if (cleared) {
-                CharCommandManagerSingleton::Instance()->Cancel(1);
+                CharCommandManagerSingleton::Instance()->Cancel(CharCommandManager::PRIORITY_1);
             }
             break;
         }
@@ -561,31 +560,31 @@ void IgnoreInputCommand::fn_801D9CFC(boost::weak_ptr<CharInfo> receiver) {
     }
 }
 
-void SetMotionCommand::fn_801D9CFC(boost::weak_ptr<CharInfo> receiver) {
-    boost::shared_ptr<PlayerBase> player = fn_8009CC30(receiver);
+void SetMotionCommand::Execute(boost::weak_ptr<CharInfo> receiver) {
+    boost::shared_ptr<PlayerBase> player = GetPlayer(receiver);
     if (player) {
         player->m_motion->SetMotion(m_state, m_blendFrames);
         m_flags |= FLAG_RECEIVED;
     }
 }
 
-void SetExternalMotionCommand::fn_801D9CFC(boost::weak_ptr<CharInfo> receiver) {
-    boost::shared_ptr<PlayerBase> player = fn_8009CC30(receiver);
+void SetExternalMotionCommand::Execute(boost::weak_ptr<CharInfo> receiver) {
+    boost::shared_ptr<PlayerBase> player = GetPlayer(receiver);
     if (player) {
         player->m_motion->SetExternalMotion(m_motion, m_blendFrames);
         m_flags |= FLAG_RECEIVED;
     }
 }
 
-std::string SetExternalMotionCommand::fn_801D9CB0() const {
+std::string SetExternalMotionCommand::GetDescription() const {
     char buf[0x40];
     sprintf(buf, " %4d %4d %4d T%6.3f", m_motion.body, m_motion.leftHand, m_motion.rightHand,
             m_blendFrames);
-    return CharCommand::fn_801D9CB0() + buf;
+    return CharCommand::GetDescription() + buf;
 }
 
-void StartExternalControlCommand::fn_801D9CFC(boost::weak_ptr<CharInfo> receiver) {
-    boost::shared_ptr<PlayerBase> player = fn_8009CC30(receiver);
+void StartExternalControlCommand::Execute(boost::weak_ptr<CharInfo> receiver) {
+    boost::shared_ptr<PlayerBase> player = GetPlayer(receiver);
     if (player) {
         if (!m_target.expired()) {
             field_0x24 |= Behavior::ExternalControl::CONTROL_HAS_CONTROLLER;
@@ -613,28 +612,28 @@ SetGravityCommand::SetGravityCommand(const Vector3 *direction, int priority)
 
 SetGravityCommand::~SetGravityCommand() {}
 
-void SetGravityCommand::fn_801D9CFC(boost::weak_ptr<CharInfo> receiver) {
-    boost::shared_ptr<PlayerBase> player = fn_8009CC30(receiver);
+void SetGravityCommand::Execute(boost::weak_ptr<CharInfo> receiver) {
+    boost::shared_ptr<PlayerBase> player = GetPlayer(receiver);
     if (player) {
         /* The original does not mark the command as received here (same in PressGroundCommand). */
         player->m_worldUp = m_direction;
     }
 }
 
-std::string SetGravityCommand::fn_801D9CB0() const {
+std::string SetGravityCommand::GetDescription() const {
     char buf[0x40];
     /* Original bug (USA (GUPE8P) 0x8009A234..0x8009A254): passes three float arguments to "%4d"
      * integer format specifiers (undefined behaviour, reproduced verbatim for byte matching). */
     sprintf(buf, " %4d %4d %4d", m_direction.x, m_direction.y, m_direction.z);
-    return CharCommand::fn_801D9CB0() + buf;
+    return CharCommand::GetDescription() + buf;
 }
 
 PressGroundCommand::PressGroundCommand(int priority) : PlayerCommand(0x12E, priority) {}
 
 PressGroundCommand::~PressGroundCommand() {}
 
-void PressGroundCommand::fn_801D9CFC(boost::weak_ptr<CharInfo> receiver) {
-    boost::shared_ptr<PlayerBase> player = fn_8009CC30(receiver);
+void PressGroundCommand::Execute(boost::weak_ptr<CharInfo> receiver) {
+    boost::shared_ptr<PlayerBase> player = GetPlayer(receiver);
     if (player) {
         /* The original does not mark the command as received here (same in SetGravityCommand). */
         player->m_status.Set(PlayerStatus::OnGround);
@@ -645,8 +644,8 @@ ToSuperCommand::ToSuperCommand(bool enable) : PlayerCommand(0x12F, 4), m_enable(
 
 ToSuperCommand::~ToSuperCommand() {}
 
-void ToSuperCommand::fn_801D9CFC(boost::weak_ptr<CharInfo> receiver) {
-    boost::shared_ptr<PlayerBase> player = fn_8009CC30(receiver);
+void ToSuperCommand::Execute(boost::weak_ptr<CharInfo> receiver) {
+    boost::shared_ptr<PlayerBase> player = GetPlayer(receiver);
     if (player) {
         if (m_enable != 0) {
             if (!player->m_status.Test(PlayerStatus::Super)) {
@@ -667,8 +666,8 @@ void ToSuperCommand::fn_801D9CFC(boost::weak_ptr<CharInfo> receiver) {
     }
 }
 
-void ElectricCircuitCommand::fn_801D9CFC(boost::weak_ptr<CharInfo> receiver) {
-    boost::shared_ptr<PlayerBase> player = fn_8009CC30(receiver);
+void ElectricCircuitCommand::Execute(boost::weak_ptr<CharInfo> receiver) {
+    boost::shared_ptr<PlayerBase> player = GetPlayer(receiver);
     if (player) {
         player->m_executer->ChangeBehavior(
             Behavior::InitializeArgsElectricCircuit(m_path, m_blendRotation));
@@ -681,8 +680,8 @@ SetLookAtPositionCommand::SetLookAtPositionCommand(const Vector3 &position, floa
 
 SetLookAtPositionCommand::~SetLookAtPositionCommand() {}
 
-void SetLookAtPositionCommand::fn_801D9CFC(boost::weak_ptr<CharInfo> receiver) {
-    boost::shared_ptr<PlayerBase> player = fn_8009CC30(receiver);
+void SetLookAtPositionCommand::Execute(boost::weak_ptr<CharInfo> receiver) {
+    boost::shared_ptr<PlayerBase> player = GetPlayer(receiver);
     if (player) {
         player->m_target->SetLookAtPosition(m_position, m_seconds);
         m_flags |= FLAG_RECEIVED;
@@ -692,8 +691,8 @@ void SetLookAtPositionCommand::fn_801D9CFC(boost::weak_ptr<CharInfo> receiver) {
 ActingAccelerateCommand::ActingAccelerateCommand(const Vector3 *vector, float seconds)
     : PlayerCommand(0x134, 4), m_seconds(seconds), m_vector(*vector) {}
 
-void ActingAccelerateCommand::fn_801D9CFC(boost::weak_ptr<CharInfo> receiver) {
-    boost::shared_ptr<PlayerBase> player = fn_8009CC30(receiver);
+void ActingAccelerateCommand::Execute(boost::weak_ptr<CharInfo> receiver) {
+    boost::shared_ptr<PlayerBase> player = GetPlayer(receiver);
     if (player) {
         CreateAccelerateInput(player->m_controller, player, m_vector, m_seconds);
         m_flags |= FLAG_RECEIVED;
@@ -702,8 +701,8 @@ void ActingAccelerateCommand::fn_801D9CFC(boost::weak_ptr<CharInfo> receiver) {
 
 CancelActingCommand::CancelActingCommand(int priority) : PlayerCommand(0x135, priority) {}
 
-void CancelActingCommand::fn_801D9CFC(boost::weak_ptr<CharInfo> receiver) {
-    boost::shared_ptr<PlayerBase> player = fn_8009CC30(receiver);
+void CancelActingCommand::Execute(boost::weak_ptr<CharInfo> receiver) {
+    boost::shared_ptr<PlayerBase> player = GetPlayer(receiver);
     if (player) {
         if (player->m_controller != NULL) {
             player->m_controller->CancelActing();
@@ -712,7 +711,7 @@ void CancelActingCommand::fn_801D9CFC(boost::weak_ptr<CharInfo> receiver) {
     }
 }
 
-void ResetCameraCommand::fn_801D9CFC(boost::weak_ptr<CharInfo> receiver) {
+void ResetCameraCommand::Execute(boost::weak_ptr<CharInfo> receiver) {
     if (boost::shared_ptr<CharInfo> info = receiver.lock()) {
         boost::shared_ptr<Player> player = boost::dynamic_pointer_cast<Player>(info);
         if (player) {
@@ -726,8 +725,8 @@ ResetCommand::ResetCommand() : PlayerCommand(0x137, 0) {}
 
 ResetCommand::~ResetCommand() {}
 
-void ResetCommand::fn_801D9CFC(boost::weak_ptr<CharInfo> receiver) {
-    boost::shared_ptr<PlayerBase> player = fn_8009CC30(receiver);
+void ResetCommand::Execute(boost::weak_ptr<CharInfo> receiver) {
+    boost::shared_ptr<PlayerBase> player = GetPlayer(receiver);
     if (player) {
         if (player->m_weapon != NULL && !player->m_status.Test(PlayerStatus::WeaponLocked)) {
             player->m_weapon->RemoveWeapon();
@@ -740,13 +739,13 @@ void ResetCommand::fn_801D9CFC(boost::weak_ptr<CharInfo> receiver) {
         player->ClearInvincibleTime();
         m_flags |= FLAG_RECEIVED;
     }
-    /* Clears command manager slots 1..6 even when receiver is not a PlayerBase. */
-    CharCommandManagerSingleton::Instance()->Cancel(1);
-    CharCommandManagerSingleton::Instance()->Cancel(2);
-    CharCommandManagerSingleton::Instance()->Cancel(3);
-    CharCommandManagerSingleton::Instance()->Cancel(4);
-    CharCommandManagerSingleton::Instance()->Cancel(5);
-    CharCommandManagerSingleton::Instance()->Cancel(6);
+    /* Even when receiver is not a PlayerBase. */
+    CharCommandManagerSingleton::Instance()->Cancel(CharCommandManager::PRIORITY_1);
+    CharCommandManagerSingleton::Instance()->Cancel(CharCommandManager::PRIORITY_2);
+    CharCommandManagerSingleton::Instance()->Cancel(CharCommandManager::PRIORITY_3);
+    CharCommandManagerSingleton::Instance()->Cancel(CharCommandManager::PRIORITY_4);
+    CharCommandManagerSingleton::Instance()->Cancel(CharCommandManager::PRIORITY_5);
+    CharCommandManagerSingleton::Instance()->Cancel(CharCommandManager::PRIORITY_6);
 }
 
 } // namespace Player

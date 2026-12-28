@@ -184,7 +184,7 @@ bool StageManager::stageInitialize() {
     }
 
     Task *commandParent = TaskManager::Instance()->GetTaskRoot(TaskRoot::Command);
-    Singleton<CharCommandManager, CreateStatic<CharCommandManager> >::Instance()->fn_801D9E4C();
+    Singleton<CharCommandManager, CreateStatic<CharCommandManager> >::Instance()->Reset();
     new CharCommandManagerTask(commandParent);
 
     Task *collisionParent = TaskManager::Instance()->GetTaskRoot(TaskRoot::CharaColli);
@@ -289,7 +289,7 @@ bool StageManager::stageFinalize() {
     EventControl::Instance()->Finalize();
     AudioManager::Instance()->EndStageSE(g_gameState.sequence.keepBgm);
     UnloadScoreData();
-    Singleton<CharCommandManager, CreateStatic<CharCommandManager> >::Instance()->fn_801D9E00();
+    Singleton<CharCommandManager, CreateStatic<CharCommandManager> >::Instance()->Finalize();
     LandDispManager::FinishAll();
     TaskManager::Instance()->ResetScene();
     Singleton<CharInfoTable, CreateStatic<CharInfoTable> >::Instance()->ClearFound();

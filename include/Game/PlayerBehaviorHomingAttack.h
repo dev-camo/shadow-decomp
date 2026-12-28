@@ -27,8 +27,8 @@ namespace Behavior {
  * HomingAttack, 0x10 bytes. */
 class InitializeArgsHomingAttack : public InitializeArgs {
   public:
-    /* target is passed by value: HomingAttackCommand::fn_801D9CFC (USA (GUPE8P) 0x8009C59C) copies
-     * the weak pointer before it calls the constructor (0x8009C6C0). */
+    /* target is passed by value: HomingAttackCommand::Execute (USA (GUPE8P) 0x8009C59C) copies the
+     * weak pointer before it calls the constructor (0x8009C6C0). */
     InitializeArgsHomingAttack(boost::weak_ptr<Target> target)
         : InitializeArgs(Type::HomingAttack), m_target(target) {}
     virtual ~InitializeArgsHomingAttack() {}

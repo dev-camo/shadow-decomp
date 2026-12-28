@@ -20,17 +20,16 @@ class CharCommandUnit {
     CharCommandUnit();
     virtual ~CharCommandUnit();
 
-    /* The command manager's dispatch loop (fn_801DA204) calls it with each queued command that has
-     * bit 2 of its m_flags set and bit 0 clear. Gadgets and other object tasks,
-     * EnemyCharInfo::fn_8019FD64 and the ShadowExecuter constructor store their command handlers in
-     * it (name inferred). */
+    /* The command manager's Update calls it with each command that is sent to the unit. Gadgets and
+     * other object tasks, EnemyCharInfo::fn_8019FD64 and the ShadowExecuter constructor store their
+     * command handlers in it (name inferred). */
     /* 0x04 */ CallbackSlot<void, CharCommand &> m_handler;
 };
 CHECK_SIZEOF(CharCommandUnit, 0x10);
 
-/* Passes command to the command manager's SendCommand with a copy of unit, 4 and 0xFE, on the
- * manager's Singleton instance (0x801D9C0C; named after that member, name inferred; unit is taken
- * by value, as its callers pass a copy). */
+/* Sends command to unit through the command manager (0x801D9C0C, in Game/CharCommand.cpp; named
+ * after the manager's function, name inferred; unit is taken by value, as its callers pass a
+ * copy). */
 void SendCommand(boost::shared_ptr<CharCommandUnit> unit, CharCommand *command);
 
 #endif

@@ -148,7 +148,7 @@ void AirSaucer::OnCommand(CharCommand *command) {
         break;
     case 4:
     case 5:
-        command->fn_801D9CFC(GetSelf());
+        command->Execute(GetSelf());
         m_charaColli->ClearOnGround();
         command->m_flags |= CharCommand::FLAG_RECEIVED;
         break;

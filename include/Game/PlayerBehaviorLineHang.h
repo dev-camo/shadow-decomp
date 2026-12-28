@@ -19,8 +19,8 @@ namespace Behavior {
  * bytes. TouchLineCommand builds them. The names of the members are inferred. */
 class InitializeArgsLineHang : public InitializeArgs {
   public:
-    /* line is passed by value: TouchLineCommand::fn_801D9CFC (USA (GUPE8P) 0x8009BF04) copies it
-     * before it calls the constructor (0x8009C038). */
+    /* line is passed by value: TouchLineCommand::Execute (USA (GUPE8P) 0x8009BF04) copies it before
+     * it calls the constructor (0x8009C038). */
     InitializeArgsLineHang(const boost::weak_ptr<CharInfo> &charInfo,
                            boost::weak_ptr<Sonicteam::System::Geometry::Line> line)
         : InitializeArgs(Type::LineHang), m_charInfo(charInfo), m_line(line) {}

@@ -41,7 +41,7 @@ void FlyTypeExecuter::Update(float) {
  * - DamageCommand (7) asks for Damage, which changes nothing: FlyTypeBehaviorFactory does not make
  *   that behaviour. CancelBehaviorCommand (0x101) and DeadCommand (8) do nothing. All three are
  *   marked.
- * - The command's own function (fn_801D9CFC), with the NPC. */
+ * - The command's own Execute, with the NPC. */
 void FlyTypeExecuter::OnCommand(CharCommand &command) {
     if (command.m_type != 1 && command.m_type != 6) {
         m_player->AddHistoryCommand();
@@ -49,7 +49,7 @@ void FlyTypeExecuter::OnCommand(CharCommand &command) {
     switch (command.m_type) {
     case 0x11B:
         if (!m_npc->GetFollowTarget().expired()) {
-            command.fn_801D9CFC(m_npc->GetFollowTarget());
+            command.Execute(m_npc->GetFollowTarget());
             command.m_flags |= CharCommand::FLAG_RECEIVED;
         }
         break;
@@ -89,7 +89,7 @@ void FlyTypeExecuter::OnCommand(CharCommand &command) {
         return;
     }
 
-    command.fn_801D9CFC(m_player->m_self);
+    command.Execute(m_player->m_self);
     /* Every step is followed by the same test, the last one included: the original loads the
      * flags and tests the bit after the last call too (USA (GUPE8P) 0x801EC504-0x801EC508), with
      * nothing left to skip. Player::Shadow::ShadowExecuter's handler has the same shape (the test

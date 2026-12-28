@@ -6,7 +6,7 @@
  * order, without regard to case, and this one (0x504B0) stands between CharCommandUnit.cpp and
  * CharInfo.cpp there.
  *
- * The print overrides (fn_801D9CB0) format their values with sprintf into a 64-byte local buffer
+ * The overrides of GetDescription format their values with sprintf into a 64-byte local buffer
  * without a bound, so the text, including its terminator, must fit in 64 bytes; the widths in the
  * formats are minimums. With " % 8.4f % 8.4f % 8.4f", each " % 8.4f" group, its leading space
  * included, takes at most 21 characters when its value prints with at most 14 integer digits
@@ -32,34 +32,34 @@
 AccelerateInputCommand::AccelerateInputCommand(const Vector3 &vector, int priority)
     : CharCommand(1, priority), m_vector(vector) {}
 
-std::string AccelerateInputCommand::fn_801D9CB0() const {
+std::string AccelerateInputCommand::GetDescription() const {
     char text[64];
     sprintf(text, " % 8.4f % 8.4f % 8.4f", m_vector.x, m_vector.y, m_vector.z);
-    return CharCommand::fn_801D9CB0() + text;
+    return CharCommand::GetDescription() + text;
 }
 
-const char *AccelerateInputCommand::fn_801D9CA8() const {
+const char *AccelerateInputCommand::GetName() const {
     return "AccelerateInput";
 }
 
-void SetPositionCommand::fn_801D9CFC(boost::weak_ptr<CharInfo> receiver) {
+void SetPositionCommand::Execute(boost::weak_ptr<CharInfo> receiver) {
     if (boost::shared_ptr<CharInfo> info = receiver.lock()) {
         info.get()->m_position = m_position;
         m_flags |= FLAG_RECEIVED;
     }
 }
 
-std::string SetPositionCommand::fn_801D9CB0() const {
+std::string SetPositionCommand::GetDescription() const {
     char text[64];
     sprintf(text, " % 8.4f % 8.4f % 8.4f", m_position.x, m_position.y, m_position.z);
-    return CharCommand::fn_801D9CB0() + text;
+    return CharCommand::GetDescription() + text;
 }
 
-const char *SetPositionCommand::fn_801D9CA8() const {
+const char *SetPositionCommand::GetName() const {
     return "SetPosition";
 }
 
-void SetAngleCommand::fn_801D9CFC(boost::weak_ptr<CharInfo> receiver) {
+void SetAngleCommand::Execute(boost::weak_ptr<CharInfo> receiver) {
     if (boost::shared_ptr<CharInfo> info = receiver.lock()) {
         if (m_order == info.get()->m_rotateOrder) {
             info->m_rotation = m_angles;
@@ -72,7 +72,7 @@ void SetAngleCommand::fn_801D9CFC(boost::weak_ptr<CharInfo> receiver) {
     }
 }
 
-std::string SetAngleCommand::fn_801D9CB0() const {
+std::string SetAngleCommand::GetDescription() const {
     char text[64];
     /* Matching workaround: MWCC computes the factor once and converts z first. Naming the
      * factor or converting in sprintf changes seven words. Revisit if the original angle
@@ -80,55 +80,55 @@ std::string SetAngleCommand::fn_801D9CB0() const {
     const Angle3 degrees(m_angles.x * (180.0f / g_pi), m_angles.y * (180.0f / g_pi),
                          m_angles.z * (180.0f / g_pi));
     sprintf(text, " % 8.4f % 8.4f % 8.4f", degrees.x, degrees.y, degrees.z);
-    return CharCommand::fn_801D9CB0() + text;
+    return CharCommand::GetDescription() + text;
 }
 
-const char *SetAngleCommand::fn_801D9CA8() const {
+const char *SetAngleCommand::GetName() const {
     return "SetAngle";
 }
 
-void ClrVelocityCommand::fn_801D9CFC(boost::weak_ptr<CharInfo> receiver) {
+void ClrVelocityCommand::Execute(boost::weak_ptr<CharInfo> receiver) {
     if (boost::shared_ptr<CharInfo> info = receiver.lock()) {
         info.get()->m_velocity.Clear();
         m_flags |= FLAG_RECEIVED;
     }
 }
 
-const char *ClrVelocityCommand::fn_801D9CA8() const {
+const char *ClrVelocityCommand::GetName() const {
     return "ClrVelocity";
 }
 
-void SetVelocityCommand::fn_801D9CFC(boost::weak_ptr<CharInfo> receiver) {
+void SetVelocityCommand::Execute(boost::weak_ptr<CharInfo> receiver) {
     if (boost::shared_ptr<CharInfo> info = receiver.lock()) {
         info->m_velocity += m_velocity;
         m_flags |= FLAG_RECEIVED;
     }
 }
 
-std::string SetVelocityCommand::fn_801D9CB0() const {
+std::string SetVelocityCommand::GetDescription() const {
     char text[64];
     sprintf(text, " % 8.4f % 8.4f % 8.4f", m_velocity.x, m_velocity.y, m_velocity.z);
-    return CharCommand::fn_801D9CB0() + text;
+    return CharCommand::GetDescription() + text;
 }
 
-const char *SetVelocityCommand::fn_801D9CA8() const {
+const char *SetVelocityCommand::GetName() const {
     return "SetVelocity";
 }
 
-void AccelerateCommand::fn_801D9CFC(boost::weak_ptr<CharInfo> receiver) {
+void AccelerateCommand::Execute(boost::weak_ptr<CharInfo> receiver) {
     if (boost::shared_ptr<CharInfo> info = receiver.lock()) {
         info->m_acceleration += m_acceleration;
         m_flags |= FLAG_RECEIVED;
     }
 }
 
-std::string AccelerateCommand::fn_801D9CB0() const {
+std::string AccelerateCommand::GetDescription() const {
     char text[64];
     sprintf(text, " % 8.4f % 8.4f % 8.4f", m_acceleration.x, m_acceleration.y, m_acceleration.z);
-    return CharCommand::fn_801D9CB0() + text;
+    return CharCommand::GetDescription() + text;
 }
 
-const char *AccelerateCommand::fn_801D9CA8() const {
+const char *AccelerateCommand::GetName() const {
     return "Accelerate";
 }
 
@@ -138,60 +138,60 @@ DamageCommand::DamageCommand(float arg0, int priority)
 DamageCommand::DamageCommand(float arg0, const Vector3 &vector, int priority)
     : CharCommand(7, priority), field_0x14(arg0), field_0x18(vector) {}
 
-const char *DamageCommand::fn_801D9CA8() const {
+const char *DamageCommand::GetName() const {
     return "Damage";
 }
 
-const char *DeadCommand::fn_801D9CA8() const {
+const char *DeadCommand::GetName() const {
     return "Dead";
 }
 
-const char *SwitchCommand::fn_801D9CA8() const {
+const char *SwitchCommand::GetName() const {
     return "Switch";
 }
 
-std::string SwitchCommand::fn_801D9CB0() const {
+std::string SwitchCommand::GetDescription() const {
     char text[64];
     sprintf(text, " UserData : %d", static_cast<int>(m_route));
-    return CharCommand::fn_801D9CB0() + text;
+    return CharCommand::GetDescription() + text;
 }
 
 WallJumpCommand::WallJumpCommand(const boost::weak_ptr<CharInfo> &arg0, const Vector3 &arg1)
     : CharCommand(10, 4), field_0x14(arg0), field_0x1C(arg1) {}
 
-std::string WallJumpCommand::fn_801D9CB0() const {
+std::string WallJumpCommand::GetDescription() const {
     char text[64];
     sprintf(text, " % 8.4f % 8.4f % 8.4f", field_0x1C.x, field_0x1C.y, field_0x1C.z);
-    return CharCommand::fn_801D9CB0() + text;
+    return CharCommand::GetDescription() + text;
 }
 
-const char *WallJumpCommand::fn_801D9CA8() const {
+const char *WallJumpCommand::GetName() const {
     return "WallJump";
 }
 
 RideCommand::RideCommand(const boost::weak_ptr<CharInfo> &rider, const Vector3 *vector)
     : CharCommand(11, 4), m_rider(rider), field_0x1C(*vector) {}
 
-std::string RideCommand::fn_801D9CB0() const {
+std::string RideCommand::GetDescription() const {
     char text[64];
     sprintf(text, " % 8.4f % 8.4f % 8.4f", field_0x1C.x, field_0x1C.y, field_0x1C.z);
-    return CharCommand::fn_801D9CB0() + text;
+    return CharCommand::GetDescription() + text;
 }
 
-const char *RideCommand::fn_801D9CA8() const {
+const char *RideCommand::GetName() const {
     return "Ride";
 }
 
 LeaveCommand::LeaveCommand(const boost::weak_ptr<CharInfo> &arg0, const Vector3 &arg1)
     : CharCommand(12, 4), field_0x14(arg0), field_0x1C(arg1) {}
 
-std::string LeaveCommand::fn_801D9CB0() const {
+std::string LeaveCommand::GetDescription() const {
     char text[64];
     sprintf(text, " % 8.4f % 8.4f % 8.4f", field_0x1C.x, field_0x1C.y, field_0x1C.z);
-    return CharCommand::fn_801D9CB0() + text;
+    return CharCommand::GetDescription() + text;
 }
 
-const char *LeaveCommand::fn_801D9CA8() const {
+const char *LeaveCommand::GetName() const {
     return "Leave";
 }
 
@@ -200,28 +200,28 @@ UseCommand::UseCommand(const boost::weak_ptr<CharInfo> &user) : CharCommand(13, 
 UseCommand::UseCommand(const boost::weak_ptr<CharInfo> &user, const boost::weak_ptr<Target> &target)
     : CharCommand(13, 4), m_user(user), field_0x1C(target) {}
 
-const char *UseCommand::fn_801D9CA8() const {
+const char *UseCommand::GetName() const {
     return "Use";
 }
 
 ReadyCommand::ReadyCommand(const boost::weak_ptr<CharInfo> &sender)
     : CharCommand(14, 4), m_sender(sender) {}
 
-const char *ReadyCommand::fn_801D9CA8() const {
+const char *ReadyCommand::GetName() const {
     return "Ready";
 }
 
 CancelCommand::CancelCommand(const boost::weak_ptr<CharInfo> &arg0)
     : CharCommand(15, 4), field_0x14(arg0) {}
 
-const char *CancelCommand::fn_801D9CA8() const {
+const char *CancelCommand::GetName() const {
     return "Cancel";
 }
 
 RecoverCommand::RecoverCommand(const boost::weak_ptr<CharInfo> &sender, float amount)
     : CharCommand(16, 4), m_sender(sender), m_amount(amount) {}
 
-const char *RecoverCommand::fn_801D9CA8() const {
+const char *RecoverCommand::GetName() const {
     return "Recover";
 }
 
@@ -229,21 +229,21 @@ PickupCommand::PickupCommand(const boost::weak_ptr<CharInfo> &picker, const Vect
                              float arg2, const Vector3 &arg3)
     : CharCommand(17, 4), field_0x14(arg1), field_0x20(arg2), m_picker(picker), field_0x2C(arg3) {}
 
-const char *PickupCommand::fn_801D9CA8() const {
+const char *PickupCommand::GetName() const {
     return "Pickup";
 }
 
 CastCommand::CastCommand(const boost::weak_ptr<CharInfo> &arg0, const Vector3 &arg1)
     : CharCommand(18, 4), field_0x14(arg0), field_0x1C(arg1) {}
 
-const char *CastCommand::fn_801D9CA8() const {
+const char *CastCommand::GetName() const {
     return "Cast";
 }
 
 ThrowCommand::ThrowCommand(const boost::weak_ptr<CharInfo> &arg0, const Vector3 &arg1)
     : CharCommand(19, 4), field_0x14(arg0), field_0x1C(arg1) {}
 
-const char *ThrowCommand::fn_801D9CA8() const {
+const char *ThrowCommand::GetName() const {
     return "Throw";
 }
 
@@ -252,19 +252,19 @@ VacuumCommand::VacuumCommand(const boost::weak_ptr<Target> &target,
     : CharCommand(20, 4), m_target(target), m_weapon(weapon), m_ammo(ammo) {}
 
 VacuumCommand::VacuumCommand(const boost::weak_ptr<Target> &target,
-                             const boost::weak_ptr<CharInfo> &arg1)
-    : CharCommand(20, 4), m_target(target), field_0x24(arg1), m_ammo(1) {}
+                             const boost::weak_ptr<CharInfo> &charInfo)
+    : CharCommand(20, 4), m_target(target), m_charInfo(charInfo), m_ammo(1) {}
 
-const char *VacuumCommand::fn_801D9CA8() const {
+const char *VacuumCommand::GetName() const {
     return "Vacuum";
 }
 
-boost::weak_ptr<CharInfo> fn_801DADFC(const VacuumCommand *command) {
-    if (!command->m_weapon.expired()) {
-        return command->m_weapon.lock().get()->GetOwner();
+boost::weak_ptr<CharInfo> VacuumCommand::GetOwner() const {
+    if (!m_weapon.expired()) {
+        return m_weapon.lock().get()->GetOwner();
     }
-    if (!command->field_0x24.expired()) {
-        return command->field_0x24;
+    if (!m_charInfo.expired()) {
+        return m_charInfo;
     }
     return boost::shared_ptr<CharInfo>();
 }
@@ -272,13 +272,13 @@ boost::weak_ptr<CharInfo> fn_801DADFC(const VacuumCommand *command) {
 ControlVehicleCommand::ControlVehicleCommand(int control, int priority)
     : CharCommand(0x15, priority), m_control(control) {}
 
-std::string ControlVehicleCommand::fn_801D9CB0() const {
+std::string ControlVehicleCommand::GetDescription() const {
     char text[64];
     sprintf(text, " %4d", m_control);
-    return CharCommand::fn_801D9CB0() + text;
+    return CharCommand::GetDescription() + text;
 }
 
-const char *ControlVehicleCommand::fn_801D9CA8() const {
+const char *ControlVehicleCommand::GetName() const {
     return "ControlVehicle";
 }
 
@@ -288,7 +288,7 @@ AnnounceAttackCommand::AnnounceAttackCommand(const boost::weak_ptr<CharInfo> &se
 
 AnnounceAttackCommand::~AnnounceAttackCommand() {}
 
-std::string AnnounceAttackCommand::fn_801D9CB0() const {
+std::string AnnounceAttackCommand::GetDescription() const {
     char name[16];
     name[0] = 0;
     boost::shared_ptr<CharInfo> sender = m_sender.lock();
@@ -298,50 +298,50 @@ std::string AnnounceAttackCommand::fn_801D9CB0() const {
     name[sizeof(name) - 1] = 0;
     char text[64];
     sprintf(text, " %4d from %s", field_0x1C, name);
-    return CharCommand::fn_801D9CB0() + text;
+    return CharCommand::GetDescription() + text;
 }
 
-const char *AnnounceAttackCommand::fn_801D9CA8() const {
+const char *AnnounceAttackCommand::GetName() const {
     return "AnnounceAttack";
 }
 
 SetTransparentCommand::SetTransparentCommand(bool enable, float alpha, const int cameraIndex)
     : CharCommand(0x17, 4), m_enable(enable), m_alpha(alpha), m_cameraIndex(cameraIndex) {}
 
-std::string SetTransparentCommand::fn_801D9CB0() const {
+std::string SetTransparentCommand::GetDescription() const {
     char text[64];
     sprintf(text, " %s Rate %5.2f Target %d", m_enable ? "On" : "Off", m_alpha, m_cameraIndex);
-    return CharCommand::fn_801D9CB0() + text;
+    return CharCommand::GetDescription() + text;
 }
 
-const char *SetTransparentCommand::fn_801D9CA8() const {
+const char *SetTransparentCommand::GetName() const {
     return "SetTransparent";
 }
 
 SetLightCommand::SetLightCommand(int arg0) : CharCommand(0x18, 4), field_0x14(arg0) {}
 
-const char *SetLightCommand::fn_801D9CA8() const {
+const char *SetLightCommand::GetName() const {
     return "SetLight";
 }
 
 GenerateCommand::GenerateCommand(const Vector3 &arg0, Angle3 &arg1)
     : CharCommand(0x19, 4), field_0x14(arg0), field_0x20(arg1) {}
 
-const char *GenerateCommand::fn_801D9CA8() const {
+const char *GenerateCommand::GetName() const {
     return "Generate";
 }
 
 BindCommand::BindCommand(const boost::weak_ptr<CharInfo> &sender)
     : CharCommand(0x1A, 4), m_sender(sender) {}
 
-const char *BindCommand::fn_801D9CA8() const {
+const char *BindCommand::GetName() const {
     return "Bind";
 }
 
 ReleaseCommand::ReleaseCommand(const boost::weak_ptr<CharInfo> &sender)
     : CharCommand(0x1B, 4), m_sender(sender) {}
 
-const char *ReleaseCommand::fn_801D9CA8() const {
+const char *ReleaseCommand::GetName() const {
     return "Release";
 }
 
@@ -350,7 +350,7 @@ ScoreCommand::ScoreCommand(int darkScore, int normalScore, int heroScore, int da
     : CharCommand(0x1C, 4), m_darkScore(darkScore), m_normalScore(normalScore),
       m_heroScore(heroScore), m_darkGauge(darkGauge), m_heroGauge(heroGauge) {}
 
-const char *ScoreCommand::fn_801D9CA8() const {
+const char *ScoreCommand::GetName() const {
     return "Score";
 }
 
@@ -358,6 +358,6 @@ SpringCommand::SpringCommand() : CharCommand(0x1D, 4) {}
 
 SpringCommand::~SpringCommand() {}
 
-const char *SpringCommand::fn_801D9CA8() const {
+const char *SpringCommand::GetName() const {
     return "Spring";
 }

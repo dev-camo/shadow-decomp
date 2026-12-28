@@ -15,10 +15,10 @@ class ManagerUnit;
 
 /* The item icons' singleton, returned by ManagerSingleton::Instance() (USA (GUPE8P) 0x8009B6A0;
  * defined in Game/ItemIcon.cpp). It holds a manager unit per player and the task that updates them.
- * GetItemCommand::fn_801D9CFC calls CreateIconForItem on it when m_showIcon is set, and
- * TGameInfomation creates the task with Initialize. The North American Xbox release names the
- * class, Initialize and CreateIcon in the messages of their checks (0x2896C0, 0x28A2B0); the other
- * method names are inferred from behaviour (described at the definitions). */
+ * GetItemCommand::Execute calls CreateIconForItem on it when m_showIcon is set, and TGameInfomation
+ * creates the task with Initialize. The North American Xbox release names the class, Initialize and
+ * CreateIcon in the messages of their checks (0x2896C0, 0x28A2B0); the other method names are
+ * inferred from behaviour (described at the definitions). */
 class Manager {
   public:
     Manager();

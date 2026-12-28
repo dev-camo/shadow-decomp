@@ -298,9 +298,8 @@ bool EggLastMech::IsPlayingHalfHealthEvent() {
 }
 
 /* The command handler. For command 0x17 it marks the command as received. A command that is not
- * marked gets a weak pointer to the boss (its fn_801D9CFC), and when that does not mark it either,
- * it prints the "isn't Received" message with the command's id and the string of its
- * fn_801D9CA8. */
+ * marked is executed on the boss, and when that does not mark it either, the handler prints the
+ * "isn't Received" message with the command's id and name. */
 void EggLastMech::OnCommand(CharCommand &command) {
     switch (command.m_type) {
     case 0x17:
@@ -308,11 +307,11 @@ void EggLastMech::OnCommand(CharCommand &command) {
         break;
     }
     if (!(command.m_flags & CharCommand::FLAG_RECEIVED)) {
-        command.fn_801D9CFC(boost::weak_ptr<CharInfo>(GetSharedSelf()));
+        command.Execute(boost::weak_ptr<CharInfo>(GetSharedSelf()));
     }
     if (!(command.m_flags & CharCommand::FLAG_RECEIVED)) {
         printf("EggLastMech Command isn't Received ! : (%d)%s\n", command.m_type,
-               command.fn_801D9CA8());
+               command.GetName());
     }
 }
 

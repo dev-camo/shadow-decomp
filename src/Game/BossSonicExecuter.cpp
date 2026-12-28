@@ -77,7 +77,7 @@ void BossSonicExecuter::Update(float) {
  *   and FLAG_DODGE when it is 4. CancelBehaviorCommand (0x101) does nothing. These four are marked.
  *   DeadCommand (8), which changes to the control Restart, and Boss::Diablon::ToUnderCommand
  *   (0x501), which sets FLAG_TO_UNDER of the work, are not.
- * - The command's own function (fn_801D9CFC), with the boss.
+ * - The command's own Execute, with the boss.
  *
  * The boss must have a behaviour when a DamageCommand comes (unchecked). The original tests the id
  * of that command a second time, and has the vector (0, 1, 0) for any other command, which cannot
@@ -143,7 +143,7 @@ void BossSonicExecuter::OnCommand(CharCommand &command) {
         return;
     }
 
-    command.fn_801D9CFC(m_player->m_self);
+    command.Execute(m_player->m_self);
 }
 
 Executer *CreateExecuter(Task *parent, const boost::shared_ptr<Npc> &npc,

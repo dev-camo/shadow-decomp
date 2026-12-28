@@ -219,13 +219,14 @@ class CharInfo {
      *
      * ReceiveCommand is what every sender calls with a new command; the overrides pass it on to a
      * command unit or delete it. Its name is inferred from GadgetCharInfo::PrepareReceiveCommand,
-     * which creates the unit. fn_801DC97C takes a command as well; its overrides read the command
-     * type at 0x4 and the flags at 0x7. */
+     * which creates the unit. ExecuteCommand carries a command out at once: the player's calls the
+     * command's Execute. Its name is certain: the function in its place in the Xbox beta (0x50B20)
+     * reports that CharInfo::ExecuteCommand() is not implemented. */
     virtual void SetUserID(int userID) {
         m_userID = userID;
     }
     virtual void ReceiveCommand(CharCommand *command);
-    virtual void fn_801DC97C(CharCommand *command);
+    virtual void ExecuteCommand(CharCommand *command);
     /* What the object is and what it can do, mostly for the gadgets that it touches (names
      * inferred; bool because the callers test only the low byte of the result). A vehicle answers
      * IsPlayerOrNpc, CanGetItem and IsPlayer for its rider. For Boss Sonic all six are false. */

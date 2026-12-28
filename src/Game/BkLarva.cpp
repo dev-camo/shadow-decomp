@@ -410,7 +410,7 @@ void BkLarva::fn_8018A6D0(CharCommand &command) {
             fn_8028CFC4(&vacuum, model, &m_charInfo->m_position, &m_charInfo->m_rotation, true);
         }
         unsigned int flags = EnemyManager::COUNT_DEAD;
-        if (boost::shared_ptr<CharInfo> attacker = fn_801DADFC(&vacuum).lock()) {
+        if (boost::shared_ptr<CharInfo> attacker = vacuum.GetOwner().lock()) {
             AddScore(attacker, SCORE_BK_LARVA);
             if (fn_8021C958(attacker)) {
                 flags |= EnemyManager::COUNT_BY_PLAYER;
@@ -424,10 +424,10 @@ void BkLarva::fn_8018A6D0(CharCommand &command) {
     }
     command.m_flags |= CharCommand::FLAG_RECEIVED;
     if (!(command.m_flags & CharCommand::FLAG_RECEIVED)) {
-        command.fn_801D9CFC(boost::weak_ptr<CharInfo>(m_charInfo));
+        command.Execute(boost::weak_ptr<CharInfo>(m_charInfo));
     }
     if (!(command.m_flags & CharCommand::FLAG_RECEIVED)) {
-        printf("Command isn't Received ! : (%d)%s\n", command.m_type, command.fn_801D9CA8());
+        printf("Command isn't Received ! : (%d)%s\n", command.m_type, command.GetName());
     }
 }
 

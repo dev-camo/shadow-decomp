@@ -471,7 +471,7 @@ void EnemyBaseAI::fn_8019DC9C(CharCommand &command) {
                 }
             }
             fn_8028CFC4(&vacuum, model, &m_enemy->GetPosition(), &m_enemy->GetRotation(), false);
-            if (boost::shared_ptr<CharInfo> owner = fn_801DADFC(&vacuum).lock()) {
+            if (boost::shared_ptr<CharInfo> owner = vacuum.GetOwner().lock()) {
                 m_enemy->m_status->AddKillScore(owner);
                 if (fn_8021C958(owner)) {
                     m_enemy->m_status->fn_8017B83C()->Set(0xC);
@@ -492,7 +492,7 @@ void EnemyBaseAI::fn_8019DC9C(CharCommand &command) {
     }
 
     if (!(command.m_flags & CharCommand::FLAG_RECEIVED)) {
-        command.fn_801D9CFC(m_enemy->GetCharInfo());
+        command.Execute(m_enemy->GetCharInfo());
     }
 }
 

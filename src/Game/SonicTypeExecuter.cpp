@@ -43,7 +43,7 @@ void SonicTypeExecuter::Update(float) {
  * - DamageCommand (7) changes to Damage, unless the status bit Invincible or InvincibleForTime is
  *   set or the behaviour is Damage already. JumpDashCommand (0x108) changes to JumpDash.
  *   CancelBehaviorCommand (0x101) and DeadCommand (8) do nothing. All of these are marked.
- * - The command's own function (fn_801D9CFC), with the NPC.
+ * - The command's own Execute, with the NPC.
  *
  * The NPC must have a behaviour when a DamageCommand comes (unchecked). */
 void SonicTypeExecuter::OnCommand(CharCommand &command) {
@@ -53,7 +53,7 @@ void SonicTypeExecuter::OnCommand(CharCommand &command) {
     switch (command.m_type) {
     case 0x11B:
         if (!m_npc->GetFollowTarget().expired()) {
-            command.fn_801D9CFC(m_npc->GetFollowTarget());
+            command.Execute(m_npc->GetFollowTarget());
             command.m_flags |= CharCommand::FLAG_RECEIVED;
         }
         break;
@@ -100,7 +100,7 @@ void SonicTypeExecuter::OnCommand(CharCommand &command) {
         return;
     }
 
-    command.fn_801D9CFC(m_player->m_self);
+    command.Execute(m_player->m_self);
     /* Every step is followed by the same test, the last one included (USA (GUPE8P)
      * 0x8007230C-0x80072310), matching FlyTypeExecuter and ShadowExecuter. */
     if (command.m_flags & CharCommand::FLAG_RECEIVED) {

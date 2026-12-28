@@ -4,11 +4,9 @@
 #include "Game/Task.h"
 #include "layout_check.h"
 
-/* CharCommandManagerTask (class name from RTTI, with Task as its only base): its constructor sets
- * bit 0 of the command manager's (CharCommandManager) flags at 0xB4, which the manager
- * needs to accept commands, its destructor clears it, and its Update passes the queued commands
- * on every frame. stageInitialize creates it (USA (GUPE8P) 0x80178138) right after calling the
- * manager's fn_801D9E4C. */
+/* CharCommandManagerTask (class name from RTTI, with Task as its only base): while it exists,
+ * CharCommandManager accepts commands, and its Update passes them on every frame. stageInitialize
+ * creates it (USA (GUPE8P) 0x80178138) right after the manager's Reset. */
 class CharCommandManagerTask : public Task {
   public:
     CharCommandManagerTask(Task *parent);
