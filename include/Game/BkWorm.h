@@ -96,16 +96,18 @@ class BkWormBase : public EnemyWalkerCommon {
      * g_zeroVector (behaviour inferred). */
     void fn_80192608(Matrix34 *frame, const boost::shared_ptr<Weapon::LockonTarget> &target,
                      Weapon::Kind::Id kind);
-    /* Requests a stop of effect index of field_0x2A0 when its weak pointer still locks. */
-    void fn_80192744(int index);
-    /* Requests a stop of effect index of field_0x2A0 (fn_80192744), then stores in that slot the
-     * weak pointer that fn_801A1F54 returns for effect 0x83 at position. Called from 0x80182670
-     * and 0x8018311C (USA). */
-    void fn_801927CC(const Vector3 *position, int index);
+    /* Move uses slot 0 at the point the worm faces. WaitAppear uses slot 1 at the worm's
+     * position. Both play effect 0x83. The method and field names are inferred. */
+    void StopBurrowEffect(int index);
+    /* Requests a stop for any live effect in the slot before starting its replacement. */
+    void PlayBurrowEffect(const Vector3 *position, int index);
 
-    /* Returns m_setData.intervalSec. The only known call and the definition are in BkWormAI
-     * (USA 0x801832F8). */
-    float fn_801832F8();
+    /* IntervalSec in the BK_WORM table gives the initial delay in WaitAppear. The PS2
+     * getter is at 0x3DD4F0 in SLUS-21261. The GameCube copy follows WaitAppear::Enter (USA
+     * 0x801832F8). The name, const qualifier and inline definition are inferred. */
+    float GetIntervalSec() const {
+        return m_setData.intervalSec;
+    }
 
     /* The class's own name, which no function uses, so the linker dropped the pointer. Its string
      * stands between the parameter groups and the model tables (USA (GUPE8P) 0x804C9814), ahead of
@@ -116,8 +118,8 @@ class BkWormBase : public EnemyWalkerCommon {
     /* 0x270 */ UnkBkWormSetData_801931A8 m_setData;
     /* Effect 0x6D on frame 0xBBF: slot 0x10 starts it when the enemy's status slot 0x40 returns
      * false and the previous one has expired, and requests its stop when that slot returns true. */
-    /* 0x298 */ boost::weak_ptr<Effect::System::EffectElement> field_0x298;
-    /* 0x2A0 */ boost::weak_ptr<Effect::System::EffectElement> field_0x2A0[2];
+    /* 0x298 */ boost::weak_ptr<Effect::System::EffectElement> m_nodeEffect;
+    /* 0x2A0 */ boost::weak_ptr<Effect::System::EffectElement> m_burrowEffects[2];
     /* Starts at a random 8-12. In updates that do not pass sound 0x602A, slot 0x10 subtracts dt
      * when IsInBoundary accepts the vector of the control component's slot 0x10; when the result
      * is below 0 it is reset to a random 8-12 and sound 0x6029 goes to fn_8019A954. */

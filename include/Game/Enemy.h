@@ -82,6 +82,13 @@ class Enemy : public EnemyParamObjBase,
     virtual bool fn_8019AD0C();
     virtual bool fn_8019ABF4();
 
+    /* The first call (USA (GUPE8P) 0x80183360) is in BkWormAI. The copy at 0x8018346C follows
+     * that caller. The PS2 release (SLUS-21261, 0x3DD558) calls the boundary getter directly.
+     * The name, inline definition and const qualifier are inferred. */
+    float GetMoveRange() const {
+        return m_boundary.GetMoveRange();
+    }
+
     /* Copies vector into field_0x6C. Defined in the class: the original calls it out of line, and
      * the DOL keeps the EggPawnAI file's copy (0x8017DE10, USA), which follows its first caller
      * there. */
@@ -199,7 +206,6 @@ float fn_8018F860(Enemy *enemy);
 /* Returns the matrix that SetRotationMatrix builds from rotation and order (USA 0x8018F870,
  * behaviour from its body). */
 Matrix34 fn_8018F870(const Angle3 *rotation, RotateOrder order);
-float fn_8018346C(const Enemy *enemy);
 /* Returns &enemy->field_0x48 (behaviour from its body). */
 Vector3 *fn_80198BD8(Enemy *enemy);
 /* Play sound `id` through the sound manager, passing the m_charInfo object as its position when
@@ -234,7 +240,7 @@ Vector3 fn_8019AADC(Enemy *enemy, const Vector3 *center, float range);
  * IsInBoundary accepts (behaviour from its body). */
 bool fn_8019AF04(Enemy *enemy);
 /* Stores in out field_0x48 plus (0, 0, length) turned by a random angle (RotateY), where
- * length is random up to range when range is above 0 and below fn_8018346C's value, and up to
+ * length is random up to range when range is above 0 and below GetMoveRange(), and up to
  * that value otherwise (behaviour from its body). */
 void fn_8019B000(const Enemy *enemy, Vector3 *out, float range);
 /* Returns the length of the enemy's position (fn_8017C690) minus target with the y component

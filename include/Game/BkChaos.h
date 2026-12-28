@@ -222,7 +222,7 @@ class BkChibiChaos {
      * behaviour inferred). */
     void PlaceAtRandomPosition();
     /* A random point around the owner (name and behaviour inferred): between 10 and
-     * fn_8018346C(owner) away in a random direction, at a random height between the owner's
+     * m_owner->GetMoveRange() away in a random direction, at a random height between the owner's
      * m_moveHeightMin and m_moveHeightMax. */
     Vector3 GetRandomPosition();
 
