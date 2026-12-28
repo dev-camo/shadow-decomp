@@ -43,15 +43,27 @@ CHECK_SIZEOF(SetHintCollisionParams, 0x28);
  * method names are inferred.
  *
  * Each update first updates m_charCollision, when it is not null, which can call OnCollision and so
- * set state 3 before the same update's switch runs; then: state 0 becomes state 2 for "appear" 0
- * and state 1 for any other value; in state 1, once the switch of m_comId is on (SwitchManager), it
- * becomes state 2, calls the probe's UnkSlot1(-1) when m_charCollision is not null and sets bit 0
- * of the Target's flags when there is a Target; in state 2 with "appear" 0 it becomes state 3 once
- * that switch is on; in state 3 it calls Gadget::Deactivate and finishes the task. Only with
- * "appear" exactly 1 does the constructor call the probe's UnkSlot2(-1) when m_charCollision is not
- * null and clear bit 0 of the Target's flags when there is a Target. */
+ * set STATE_FINISHED before the same update's switch runs; then: STATE_START becomes STATE_ACTIVE
+ * for "appear" 0 and STATE_WAIT_APPEAR for any other value; in STATE_WAIT_APPEAR, once the switch
+ * of m_comId is on (SwitchManager), it becomes STATE_ACTIVE, calls the probe's UnkSlot1(-1) when
+ * m_charCollision is not null and sets bit 0 of the Target's flags when there is a Target; in
+ * STATE_ACTIVE with "appear" 0 it becomes STATE_FINISHED once that switch is on; in STATE_FINISHED
+ * it calls Gadget::Deactivate and finishes the task. Only with "appear" exactly 1 does the
+ * constructor call the probe's UnkSlot2(-1) when m_charCollision is not null and clear bit 0 of the
+ * Target's flags when there is a Target. */
 class SetHintCollision : public Gadget {
   public:
+    /* Gadget states (names inferred from UpdateBody, CopyFromOwner, and OnCollision; four-byte
+     * enumeration in the GameCube builds, single-byte enumeration in the PS2 release SLUS-21261 at
+     * 0x4C1FA8, 0x4C1FC0, and 0x4C1FCC). */
+    enum State { STATE_START = 0, STATE_WAIT_APPEAR = 1, STATE_ACTIVE = 2, STATE_FINISHED = 3 };
+
+    /* Bit indices in m_hintFlags (names inferred from CreateTarget and OnCollision). */
+    enum Flag {
+        FLAG_ALLOW_NPC = 0, /* an NPC's touch counts as well as a player's */
+        FLAG_PLAYED = 1     /* message already requested; suppresses repeat triggers */
+    };
+
     SetHintCollision(Task *parent, SetAdapter *owner);
     /* Releases the Target from the target manager (fn_801E7108) before the members go. */
     virtual ~SetHintCollision();
@@ -67,27 +79,27 @@ class SetHintCollision : public Gadget {
     /* Creates the gadget under the Gadget root. */
     static void Create(SetAdapter *owner);
 
-    /* The collision callback of m_charCollision, a one-shot message request: unless bit 1 of
-     * m_hintFlags is set, when a player touches the probe, or an NPC while bit 0 of m_hintFlags is
-     * set, it requests "Message Id" with "Brunch" through MessageManager::EntryMessage, or with a
+    /* The collision callback of m_charCollision, a one-shot message request: unless FLAG_PLAYED is
+     * set in m_hintFlags, when a player touches the probe, or an NPC while FLAG_ALLOW_NPC is set,
+     * it requests "Message Id" with "Brunch" through MessageManager::EntryMessage, or with a
      * negative "Brunch" with the type of the selected mission as the branch
      * (MissionManager::m_selected, 0-2; for other values it requests nothing).
      * MessageManager::EntryMessage's result is ignored, so a request that fails (-1) still counts.
-     * Either way it then sets bit 1 of m_hintFlags and the state 3, which consumes the activation;
-     * CopyFromOwner clears bit 1 again. */
+     * Either way it then sets FLAG_PLAYED and STATE_FINISHED, which consumes the activation;
+     * CopyFromOwner clears m_hintFlags again. */
     void OnCollision(ColliDetectArgs &args);
-    /* Releases the Target and sets bit 0 of m_hintFlags; then creates a Target (fn_801E72DC) whose
-     * flags have "H" as 0x200000 and "D" as 0x400000: 0x200000 for "flag" 0 and 4, 0x400000 for
-     * 1 and 5, 0x600000 for 3 and 6, none for 2; for 7 and values outside 0-7 it creates none
-     * and clears bit 0 of m_hintFlags ("E" changes nothing here). When there is a Target, its
-     * m_range is set to "range", converted from metres. */
+    /* Releases the Target and sets FLAG_ALLOW_NPC in m_hintFlags; then creates a Target
+     * (fn_801E72DC) whose flags have "H" as 0x200000 and "D" as 0x400000: 0x200000 for "flag" 0 and
+     * 4, 0x400000 for 1 and 5, 0x600000 for 3 and 6, none for 2; for 7 and values outside 0-7 it
+     * creates none and clears FLAG_ALLOW_NPC ("E" changes nothing here). When there is a Target,
+     * its m_range is set to "range", converted from metres. */
     void CreateTarget();
     /* Moves the Target, when there is one, to the character info's position (the character info
      * must exist). */
     void UpdateTargetPosition();
     /* Copies the owner's position and rotation into the character info, when there is one, its byte
      * 0x22 into m_comId and the parameters when the owner's parameter block has their size
-     * (SetAdapter::GetParams); then sets the state 0 and clears m_hintFlags, which re-arms
+     * (SetAdapter::GetParams); then sets STATE_START and clears m_hintFlags, which re-arms
      * OnCollision. */
     void CopyFromOwner(SetAdapter *owner);
     /* Creates the probe of the parameter "form" (flags 0x40100, 10 after them), sets the id of the
@@ -105,11 +117,10 @@ class SetHintCollision : public Gadget {
     /* 0x38 */ boost::shared_ptr<GadgetCharCollision> m_charCollision; /* of the probe */
     /* 0x40 */ boost::shared_ptr<Target> m_target;
     /* 0x48 */ SetHintCollisionParams m_params;
-    /* 0 after construction, 1 waiting for m_comId, 2 active, 3 finishing (inferred). */
-    /* 0x70 */ s32 m_state;
+    /* 0x70 */ State m_state;
     /* The owner's com id (SetAdapter::GetComId). */
     /* 0x74 */ s32 m_comId;
-    /* Bit 0: NPCs count as well as players; bit 1: the message played. */
+    /* Flag bits (FLAG_ALLOW_NPC, FLAG_PLAYED). */
     /* 0x78 */ BitSet32 m_hintFlags;
     /* 0x7C */ u8 field_0x7C[0x80 - 0x7C]; /* allocated by Create; not read by this file */
 };

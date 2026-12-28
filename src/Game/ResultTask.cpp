@@ -25,7 +25,7 @@ using Chao::CSD::RCPtr;
 
 /* The lines of the result screen for each type (data of the file). */
 static ResultItem s_heroItems[8] = {
-    {0,
+    {ResultItem::TYPE_HERO_SCORE,
      20,
      "Hero Score",
      {{252,
@@ -44,7 +44,7 @@ static ResultItem s_heroItems[8] = {
        0.0f,
        -2.7f,
        0}}},
-    {1,
+    {ResultItem::TYPE_DARK_SCORE,
      20,
      "Dark Score",
      {{252,
@@ -63,7 +63,7 @@ static ResultItem s_heroItems[8] = {
        0.0f,
        -2.7f,
        0}}},
-    {2,
+    {ResultItem::TYPE_NORMAL_SCORE,
      20,
      "Normal Score",
      {{252,
@@ -82,7 +82,7 @@ static ResultItem s_heroItems[8] = {
        0.0f,
        -2.7f,
        0}}},
-    {3,
+    {ResultItem::TYPE_TIME,
      20,
      "Time",
      {{252,
@@ -101,7 +101,7 @@ static ResultItem s_heroItems[8] = {
        0.0f,
        -2.7f,
        0}}},
-    {4,
+    {ResultItem::TYPE_RING,
      20,
      "Ring",
      {{318,
@@ -120,7 +120,7 @@ static ResultItem s_heroItems[8] = {
        0.0f,
        -2.7f,
        0}}},
-    {5,
+    {ResultItem::TYPE_TIME_BONUS,
      20,
      "TimeBonus",
      {{252,
@@ -139,7 +139,7 @@ static ResultItem s_heroItems[8] = {
        0.0f,
        -2.7f,
        0}}},
-    {6,
+    {ResultItem::TYPE_TOTAL,
      20,
      "Total",
      {{252,
@@ -158,7 +158,7 @@ static ResultItem s_heroItems[8] = {
        0.0f,
        -2.7f,
        0}}},
-    {-1,
+    {ResultItem::TYPE_END,
      120,
      "lol",
      {{82,
@@ -180,7 +180,7 @@ static ResultItem s_heroItems[8] = {
 };
 
 static ResultItem s_darkItems[8] = {
-    {1,
+    {ResultItem::TYPE_DARK_SCORE,
      20,
      "Dark Score",
      {{252,
@@ -199,7 +199,7 @@ static ResultItem s_darkItems[8] = {
        0.0f,
        -2.7f,
        0}}},
-    {0,
+    {ResultItem::TYPE_HERO_SCORE,
      20,
      "Hero Score",
      {{252,
@@ -218,7 +218,7 @@ static ResultItem s_darkItems[8] = {
        0.0f,
        -2.7f,
        0}}},
-    {2,
+    {ResultItem::TYPE_NORMAL_SCORE,
      20,
      "Normal Score",
      {{252,
@@ -237,7 +237,7 @@ static ResultItem s_darkItems[8] = {
        0.0f,
        -2.7f,
        0}}},
-    {3,
+    {ResultItem::TYPE_TIME,
      20,
      "Time",
      {{252,
@@ -256,7 +256,7 @@ static ResultItem s_darkItems[8] = {
        0.0f,
        -2.7f,
        0}}},
-    {4,
+    {ResultItem::TYPE_RING,
      20,
      "Ring",
      {{318,
@@ -275,7 +275,7 @@ static ResultItem s_darkItems[8] = {
        0.0f,
        -2.7f,
        0}}},
-    {5,
+    {ResultItem::TYPE_TIME_BONUS,
      20,
      "TimeBonus",
      {{252,
@@ -294,7 +294,7 @@ static ResultItem s_darkItems[8] = {
        0.0f,
        -2.7f,
        0}}},
-    {6,
+    {ResultItem::TYPE_TOTAL,
      20,
      "Total",
      {{252,
@@ -313,7 +313,7 @@ static ResultItem s_darkItems[8] = {
        0.0f,
        -2.7f,
        0}}},
-    {-1,
+    {ResultItem::TYPE_END,
      120,
      "lol",
      {{82,
@@ -335,7 +335,7 @@ static ResultItem s_darkItems[8] = {
 };
 
 static ResultItem s_normalItems[6] = {
-    {2,
+    {ResultItem::TYPE_NORMAL_SCORE,
      20,
      "Normal Score",
      {{252,
@@ -354,7 +354,7 @@ static ResultItem s_normalItems[6] = {
        0.0f,
        -2.7f,
        0}}},
-    {3,
+    {ResultItem::TYPE_TIME,
      20,
      "Time",
      {{252,
@@ -373,7 +373,7 @@ static ResultItem s_normalItems[6] = {
        0.0f,
        -2.7f,
        0}}},
-    {4,
+    {ResultItem::TYPE_RING,
      20,
      "Ring",
      {{318,
@@ -392,7 +392,7 @@ static ResultItem s_normalItems[6] = {
        0.0f,
        -2.7f,
        0}}},
-    {5,
+    {ResultItem::TYPE_TIME_BONUS,
      20,
      "TimeBonus",
      {{252,
@@ -411,7 +411,7 @@ static ResultItem s_normalItems[6] = {
        0.0f,
        -2.7f,
        0}}},
-    {6,
+    {ResultItem::TYPE_TOTAL,
      20,
      "Total",
      {{252,
@@ -430,7 +430,7 @@ static ResultItem s_normalItems[6] = {
        0.0f,
        -2.7f,
        0}}},
-    {-1,
+    {ResultItem::TYPE_END,
      120,
      "lol",
      {{82,
@@ -452,7 +452,7 @@ static ResultItem s_normalItems[6] = {
 };
 
 static ResultItem s_bossItems[2] = {
-    {3,
+    {ResultItem::TYPE_TIME,
      20,
      "Time",
      {{252,
@@ -471,7 +471,7 @@ static ResultItem s_bossItems[2] = {
        0.0f,
        -2.7f,
        0}}},
-    {-1,
+    {ResultItem::TYPE_END,
      120,
      "lol",
      {{82,
@@ -502,25 +502,25 @@ static FileRequest s_request;
  * - Init requires live TCsdSystem::Instance() and FileManager::Instance() objects and a language in
  *   g_gameState.languageSettings that selects one of the six suffixes. It fills the static request
  *   (whose user data is the raw `this`) and passes it to the file manager's LoadAsync, ignoring the
- *   result: when the request is not queued, OnLoaded is never called and the task stays in state 0.
- *   The file queue takes the request's words, including the raw task pointer, so the task must
- *   outlive the queued load (nothing here cancels it). The descriptor is one static object that
- *   every Init overwrites; nothing checks that a previous request is still queued, so a caller must
- *   not start a second result screen while one is loading.
- * - OnLoaded sets state 7 when the request has no data or the project gives no scene list.
+ *   result: when the request is not queued, OnLoaded is never called and the task stays in
+ *   STATE_LOADING. The file queue takes the request's words, including the raw task pointer, so the
+ *   task must outlive the queued load (nothing here cancels it). The descriptor is one static
+ *   object that every Init overwrites; nothing checks that a previous request is still queued, so a
+ *   caller must not start a second result screen while one is loading.
+ * - OnLoaded sets STATE_FAILED when the request has no data or the project gives no scene list.
  *   Otherwise it takes the "Main" and "Rank" scenes without checking either result, and Update and
  *   ShowRank then use both scenes.
- * - Update does nothing in state 0. It draws the project only while
+ * - Update does nothing in STATE_LOADING. It draws the project only while
  *   g_gameState.displayFlags.isShown[1] is set, and uses the number display created by Init without
  *   a check.
- * - The lines come from the table for m_type, which must be 0 to 3; the table must end with a line
- *   of type -1 before RevealNext passes its end. The style index g_gameInfomationUnk_805EE690 must
- *   be 0 or 1 (it is not checked).
+ * - The lines come from the table for m_type, which must be TYPE_HERO to TYPE_BOSS; the table must
+ *   end with a line of ResultItem::TYPE_END before RevealNext passes its end. The style index
+ *   g_gameInfomationUnk_805EE690 must be 0 or 1 (it is not checked).
  * - ShowRank reads the current stage's record of the static TGameDefaultParam object
- *   (g_gameState.currentStage.stage is not checked); type 3 must reach ShowRank with field_0x9 of
- *   that record set. The stage time g_gameState.clock.stageTime must be finite with a truncated
- *   value that fits in s32 (UnkGameTime_801E45A4's conversion). */
-ResultTask::ResultTask(Task *parent, int type) : Task(parent), m_type(type) {
+ *   (g_gameState.currentStage.stage is not checked); TYPE_BOSS must reach ShowRank with
+ *   g_gameState.currentStage.isBoss set. The stage time g_gameState.clock.stageTime must be finite
+ *   with a truncated value that fits in s32 (UnkGameTime_801E45A4's conversion). */
+ResultTask::ResultTask(Task *parent, int type) : Task(parent), m_type(static_cast<Type>(type)) {
     m_name = "ResultTask";
     Init();
     m_rankSoundTimer = 1.0833334f;
@@ -530,7 +530,7 @@ ResultTask::ResultTask(Task *parent, int type) : Task(parent), m_type(type) {
 ResultTask::~ResultTask() {}
 
 void ResultTask::Update(float dt) {
-    if (m_state == 0) {
+    if (m_state == STATE_LOADING) {
         return;
     }
 
@@ -547,23 +547,23 @@ void ResultTask::Update(float dt) {
     }
 
     switch (m_state) {
-    case 1:
+    case STATE_OPEN:
         if (!playing) {
             m_items = s_items[m_type];
             ComputeTotal();
-            m_state = 2;
+            m_state = STATE_REVEAL;
         }
         break;
-    case 2:
+    case STATE_REVEAL:
         DrawItems();
         if (RevealNext(dt)) {
-            /* ShowRank sets state 7 when the "Rank" scene has no "rank_alphabet" node, but the
-             * state then becomes 3 here all the same. */
+            /* ShowRank sets STATE_FAILED when the "Rank" scene has no "rank_alphabet" node, but the
+             * state then becomes STATE_RANK here all the same. */
             ShowRank();
-            m_state = 3;
+            m_state = STATE_RANK;
         }
         break;
-    case 3:
+    case STATE_RANK:
         DrawItems();
         m_timer -= dt;
         m_rankSoundTimer -= dt;
@@ -572,14 +572,14 @@ void ResultTask::Update(float dt) {
             m_rankSoundTimer = 10000.0f;
         }
         if (m_timer <= 0.0f) {
-            m_state = 4;
+            m_state = STATE_WAIT;
             m_timer = 4.0f;
         }
         break;
-    case 4:
+    case STATE_WAIT:
         m_timer -= dt;
         if (m_timer <= 0.0f || IsButtonSetTriggered(1, 4)) {
-            m_state = 5;
+            m_state = STATE_DONE;
         }
         if (m_rankVoiceTimer < 0.0f) {
             if (g_gameState.currentStage.rank == RANK_A) {
@@ -591,11 +591,11 @@ void ResultTask::Update(float dt) {
         }
         DrawItems();
         break;
-    case 5:
-    case 6:
+    case STATE_DONE:
+    case STATE_UNUSED_6:
         DrawItems();
         break;
-    case 7:
+    case STATE_FAILED:
         break;
     }
 }
@@ -616,14 +616,14 @@ bool ResultTask::Init() {
     m_numbers = boost::shared_ptr<TGiNumberDisplay>(new TGiNumberDisplay);
     m_numbers->fn_800BCEA8(lbl_805EE68C, "ad_hpasc1");
     m_numbers->fn_800BCC54(64, 64, 16, 18, 4);
-    m_state = 0;
+    m_state = STATE_LOADING;
     return true;
 }
 
 void ResultTask::OnLoaded(FileRequest *request) {
     ResultTask *task = static_cast<ResultTask *>(request->userData);
     if (request->data == 0) {
-        task->m_state = 7;
+        task->m_state = STATE_FAILED;
         return;
     }
 
@@ -636,12 +636,12 @@ void ResultTask::OnLoaded(FileRequest *request) {
         task->m_main.fn_8003D9B0();
         task->m_rank.fn_8003D9B0();
         task->m_main.fn_8003DA58(s_openMotions[task->m_type], 1);
-        task->m_state = 1;
+        task->m_state = STATE_OPEN;
         task->m_timer = 1.6666666f;
         task->m_count = 0;
         return;
     }
-    task->m_state = 7;
+    task->m_state = STATE_FAILED;
 }
 
 /* Draws the first m_count lines. The values are read when they are drawn: counters 1, 2 and 0 of
@@ -657,7 +657,7 @@ void ResultTask::DrawItems() {
         ResultItem *item = &m_items[i];
         ResultItemStyle *style = &item->styles[g_gameInfomationUnk_805EE690];
         switch (item->type) {
-        case 0:
+        case ResultItem::TYPE_HERO_SCORE:
             m_numbers->fn_800BCB7C(style->colors);
             m_numbers->fn_800BCB2C(style->z);
             m_numbers->SetScale(style->scaleX, style->scaleY);
@@ -665,7 +665,7 @@ void ResultTask::DrawItems() {
             sprintf(text, "%8d", StageStatus::Instance()->GetPlayer(0)->m_scores.m_heroScore);
             m_numbers->fn_800BC7BC(text, style->align, style->x, style->y);
             break;
-        case 1:
+        case ResultItem::TYPE_DARK_SCORE:
             m_numbers->fn_800BCB7C(style->colors);
             m_numbers->fn_800BCB2C(style->z);
             m_numbers->SetScale(style->scaleX, style->scaleY);
@@ -673,7 +673,7 @@ void ResultTask::DrawItems() {
             sprintf(text, "%8d", StageStatus::Instance()->GetPlayer(0)->m_scores.m_darkScore);
             m_numbers->fn_800BC7BC(text, style->align, style->x, style->y);
             break;
-        case 2:
+        case ResultItem::TYPE_NORMAL_SCORE:
             m_numbers->fn_800BCB7C(style->colors);
             m_numbers->fn_800BCB2C(style->z);
             m_numbers->SetScale(style->scaleX, style->scaleY);
@@ -681,7 +681,7 @@ void ResultTask::DrawItems() {
             sprintf(text, "%8d", StageStatus::Instance()->GetPlayer(0)->m_scores.m_normalScore);
             m_numbers->fn_800BC7BC(text, style->align, style->x, style->y);
             break;
-        case 3: {
+        case ResultItem::TYPE_TIME: {
             m_numbers->fn_800BCB7C(style->colors);
             m_numbers->fn_800BCB2C(style->z);
             m_numbers->SetScale(style->scaleX, style->scaleY);
@@ -696,7 +696,7 @@ void ResultTask::DrawItems() {
             m_numbers->fn_800BC7BC(text, style->align, style->x, style->y);
             break;
         }
-        case 4:
+        case ResultItem::TYPE_RING:
             m_numbers->fn_800BCB7C(style->colors);
             m_numbers->fn_800BCB2C(style->z);
             m_numbers->SetScale(style->scaleX, style->scaleY);
@@ -704,7 +704,7 @@ void ResultTask::DrawItems() {
             sprintf(text, "%3d", StageStatus::Instance()->GetPlayer(0)->m_rings.Get());
             m_numbers->fn_800BC7BC(text, style->align, style->x, style->y);
             break;
-        case 5:
+        case ResultItem::TYPE_TIME_BONUS:
             m_numbers->fn_800BCB7C(style->colors);
             m_numbers->fn_800BCB2C(style->z);
             m_numbers->SetScale(style->scaleX, style->scaleY);
@@ -712,7 +712,7 @@ void ResultTask::DrawItems() {
             sprintf(text, "%8d", m_timeBonus);
             m_numbers->fn_800BC7BC(text, style->align, style->x, style->y);
             break;
-        case 6:
+        case ResultItem::TYPE_TOTAL:
             m_numbers->fn_800BCB7C(style->colors);
             m_numbers->fn_800BCB2C(style->z);
             m_numbers->SetScale(style->scaleX, style->scaleY);
@@ -724,15 +724,15 @@ void ResultTask::DrawItems() {
     }
 }
 
-/* Counts the timer down; when it runs out, shows one more line and waits that line's delay.
- * Returns true when the line just shown is the end marker (type -1), otherwise requests sound
+/* Counts the timer down; when it runs out, shows one more line and waits that line's delay. Returns
+ * true when the line just shown is the end marker (ResultItem::TYPE_END), otherwise requests sound
  * 0xE007 and returns false. */
 bool ResultTask::RevealNext(float dt) {
     m_timer -= dt;
     if (m_timer <= 0.0f) {
         m_count++;
         m_timer = m_items[m_count - 1].delay / 60.0f;
-        if (m_items[m_count - 1].type == -1) {
+        if (m_items[m_count - 1].type == ResultItem::TYPE_END) {
             return true;
         }
         AudioManager::Instance()->Play(0xE007, 0, 0);
@@ -740,19 +740,19 @@ bool ResultTask::RevealNext(float dt) {
     return false;
 }
 
-/* Shows the rank (called from Update in state 2, which sets state 3 afterwards): the index of the
- * first of the four thresholds of the stage's record (that of TGameDefaultParam for
+/* Shows the rank (called from Update in STATE_REVEAL, which sets STATE_RANK afterwards): the index
+ * of the first of the four thresholds of the stage's record (that of TGameDefaultParam for
  * g_gameState.currentStage.stage, which is not checked) that the total reaches, or 4 when it
  * reaches none. It sets the "rank_alphabet" node's pattern, plays "RankOpen" and stores the rank in
- * g_gameState.currentStage.rank. While currentStage.isBoss is set (GoalAction then creates type 3,
- * whose only line is the time), the total must be at most Mission::Type::Normal's threshold;
- * otherwise it must be at least the threshold of the type's mission. It sets state 7 and returns
- * when the "Rank" scene has no "rank_alphabet" node. kind is left unset for type 3 while isBoss is
- * clear, so type 3 must reach it with isBoss set. */
+ * g_gameState.currentStage.rank. While currentStage.isBoss is set (GoalAction then creates
+ * TYPE_BOSS, whose only line is the time), the total must be at most Mission::Type::Normal's
+ * threshold; otherwise it must be at least the threshold of the type's mission. It sets
+ * STATE_FAILED and returns when the "Rank" scene has no "rank_alphabet" node. kind is left unset
+ * for TYPE_BOSS while isBoss is clear, so TYPE_BOSS must reach it with isBoss set. */
 void ResultTask::ShowRank() {
     RCPtr<CNode> node = m_rank.fn_8003CBEC()->GetNode("rank_alphabet");
     if (node == RCPtr<CNode>(0)) {
-        m_state = 7;
+        m_state = STATE_FAILED;
         return;
     }
 
@@ -769,13 +769,13 @@ void ResultTask::ShowRank() {
             }
         } else {
             switch (m_type) {
-            case 1:
+            case TYPE_DARK:
                 kind = Mission::Type::Dark;
                 break;
-            case 0:
+            case TYPE_HERO:
                 kind = Mission::Type::Hero;
                 break;
-            case 2:
+            case TYPE_NORMAL:
                 kind = Mission::Type::Normal;
                 break;
             }
@@ -796,8 +796,8 @@ void ResultTask::ShowRank() {
  * seconds of g_gameState.clock.stageTime), the bonus is 50000 below 90 seconds and otherwise
  * 50000 - 80 * seconds, not below 0 (so it drops to 42800 at 90 seconds). A hero result adds the
  * hero score and subtracts the dark score, a dark one the reverse, and both then add the normal
- * score and the bonus; a normal result adds the normal score and the bonus; a boss result (type 3)
- * is the whole seconds, with the bonus set to 0. The total, not below 0, goes to
+ * score and the bonus; a normal result adds the normal score and the bonus; a boss result
+ * (TYPE_BOSS) is the whole seconds, with the bonus set to 0. The total, not below 0, goes to
  * g_gameState.currentStage.score. */
 void ResultTask::ComputeTotal() {
     StageStatus *stageStatus = StageStatus::Instance();
@@ -816,23 +816,23 @@ void ResultTask::ComputeTotal() {
     }
 
     switch (m_type) {
-    case 0:
+    case TYPE_HERO:
         g_gameState.currentStage.score += stageStatus->GetPlayer(0)->m_scores.m_heroScore;
         g_gameState.currentStage.score -= stageStatus->GetPlayer(0)->m_scores.m_darkScore;
         g_gameState.currentStage.score += stageStatus->GetPlayer(0)->m_scores.m_normalScore;
         g_gameState.currentStage.score += m_timeBonus;
         break;
-    case 1:
+    case TYPE_DARK:
         g_gameState.currentStage.score -= stageStatus->GetPlayer(0)->m_scores.m_heroScore;
         g_gameState.currentStage.score += stageStatus->GetPlayer(0)->m_scores.m_darkScore;
         g_gameState.currentStage.score += stageStatus->GetPlayer(0)->m_scores.m_normalScore;
         g_gameState.currentStage.score += m_timeBonus;
         break;
-    case 2:
+    case TYPE_NORMAL:
         g_gameState.currentStage.score += stageStatus->GetPlayer(0)->m_scores.m_normalScore;
         g_gameState.currentStage.score += m_timeBonus;
         break;
-    case 3:
+    case TYPE_BOSS:
         m_timeBonus = 0;
         g_gameState.currentStage.score = seconds;
         break;
@@ -852,7 +852,8 @@ bool UnkManager_80117578::IsFinished() {
     if (m_task != 0) {
         ResultTask *task = dynamic_cast<ResultTask *>(m_task);
         if (task != 0) {
-            if (task->m_state == 5 || task->m_state == 7) {
+            if (task->m_state == ResultTask::STATE_DONE ||
+                task->m_state == ResultTask::STATE_FAILED) {
                 return true;
             }
             return false;
