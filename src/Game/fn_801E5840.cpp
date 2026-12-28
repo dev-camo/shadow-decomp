@@ -218,7 +218,7 @@ extern "C" void CreateSingletons(void) {
     StageInfoTable::Instance();
     StageStatus::Instance();
     StageTriggerEvent::Instance();
-    UnkObject_801723E0::Instance();
+    EventControl::Instance();
     EventMovieManager::Instance();
     Singleton<UnkPackList_801702E4, CreateStatic<UnkPackList_801702E4> >::Instance();
     Singleton<UnkFrameEffectPool_803284B4, CreateStatic<UnkFrameEffectPool_803284B4> >::Instance();

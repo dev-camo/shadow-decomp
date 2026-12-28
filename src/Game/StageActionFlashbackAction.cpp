@@ -47,7 +47,7 @@ FlashbackAction::~FlashbackAction() {
 void FlashbackAction::Update() {
     switch (m_state) {
     case 0:
-        if (UnkObject_801723E0::Instance()->field_0x0 != 0) {
+        if (EventControl::Instance()->m_manager != 0) {
             break;
         }
         m_entry = g_stageSequenceArgs.m_flashbackQueue.Front();
@@ -63,7 +63,7 @@ void FlashbackAction::Update() {
         break;
     case 1:
         if (IsStageDataLoaded()) {
-            UnkObject_801723E0::Instance()->StartEvent(m_entry->eventId);
+            EventControl::Instance()->StartEvent(m_entry->eventId);
             g_stageSequenceArgs.m_flashbackQueue.Pop();
             m_state = 0;
         }

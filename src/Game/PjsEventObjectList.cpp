@@ -55,7 +55,7 @@ bool PjsEventObjectList::Load(TOneFile *archive, int index) {
     } else if (nFileName::CheckFileExt(archive->GetEntry(index)->name, ".BON")) {
         FindOrCreateEntry(name)->actor->LoadBone(archive, index);
     } else {
-        UnkObject_801723E0::Instance()->LogMessage(
+        EventControl::Instance()->LogMessage(
             "[%s]...ヘンなデータがオブジェクトとして読まれてる可能性あり", name);
         return false;
     }

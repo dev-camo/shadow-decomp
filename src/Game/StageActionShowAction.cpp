@@ -57,29 +57,29 @@ void ShowAction::Update() {
         int eventId;
         switch (g_gameState.sequence.characters[0]) {
         case CHARACTER_SHADOW:
-            eventId = 0x3B6;
+            eventId = 950;
             break;
         case CHARACTER_2P_YELLOW:
-            eventId = 0x3D2;
+            eventId = 978;
             break;
         case CHARACTER_2P_GUN_PINK:
-            eventId = 0x3D0;
+            eventId = 976;
             break;
         case CHARACTER_2P_GUN_BLUE:
-            eventId = 0x3CA;
+            eventId = 970;
             break;
         case CHARACTER_2P_CANNON_ORANGE:
-            eventId = 0x3CE;
+            eventId = 974;
             break;
         case CHARACTER_2P_CANNON_GREEN:
-            eventId = 0x3CC;
+            eventId = 972;
             break;
         default:
-            eventId = 0x3B6;
+            eventId = 950;
             break;
         }
-        UnkObject_801723E0::Instance()->StartEvent(eventId);
-        UnkObject_801723E0::Instance()->GetManager()->SetPlayer(0);
+        EventControl::Instance()->StartEvent(eventId);
+        EventControl::Instance()->GetManager()->SetPlayer(0);
         m_state = 1;
         m_sceneStarted = false;
         PlayIntroVoice(0);
@@ -87,7 +87,7 @@ void ShowAction::Update() {
     }
     case 1:
         if (!m_sceneStarted) {
-            if (UnkObject_801723E0::Instance()->field_0x0 != 0 &&
+            if (EventControl::Instance()->m_manager != 0 &&
                 GetFadeState() != FadeManager::STATE_CLEAR) {
                 break;
             }
@@ -99,33 +99,33 @@ void ShowAction::Update() {
                 scene->Resume();
             }
             m_sceneStarted = true;
-        } else if (UnkObject_801723E0::Instance()->field_0x0 == 0) {
+        } else if (EventControl::Instance()->m_manager == 0) {
             int eventId;
             switch (g_gameState.sequence.characters[1]) {
             case CHARACTER_SHADOW:
-                eventId = 0x3B6;
+                eventId = 950;
                 break;
             case CHARACTER_2P_YELLOW:
-                eventId = 0x3D2;
+                eventId = 978;
                 break;
             case CHARACTER_2P_GUN_PINK:
-                eventId = 0x3D0;
+                eventId = 976;
                 break;
             case CHARACTER_2P_GUN_BLUE:
-                eventId = 0x3CA;
+                eventId = 970;
                 break;
             case CHARACTER_2P_CANNON_ORANGE:
-                eventId = 0x3CE;
+                eventId = 974;
                 break;
             case CHARACTER_2P_CANNON_GREEN:
-                eventId = 0x3CC;
+                eventId = 972;
                 break;
             default:
-                eventId = 0x3B6;
+                eventId = 950;
                 break;
             }
-            UnkObject_801723E0::Instance()->StartEvent(eventId);
-            UnkObject_801723E0::Instance()->GetManager()->SetPlayer(1);
+            EventControl::Instance()->StartEvent(eventId);
+            EventControl::Instance()->GetManager()->SetPlayer(1);
             m_state = 2;
             m_sceneStarted = false;
             PlayIntroVoice(1);
@@ -133,7 +133,7 @@ void ShowAction::Update() {
         break;
     case 2:
         if (!m_sceneStarted) {
-            if (UnkObject_801723E0::Instance()->field_0x0 != 0 &&
+            if (EventControl::Instance()->m_manager != 0 &&
                 GetFadeState() != FadeManager::STATE_CLEAR) {
                 break;
             }
@@ -145,7 +145,7 @@ void ShowAction::Update() {
                 scene->Resume();
             }
             m_sceneStarted = true;
-        } else if (UnkObject_801723E0::Instance()->field_0x0 == 0) {
+        } else if (EventControl::Instance()->m_manager == 0) {
             FadeIn(TRUE, 0.0f);
             g_gameState.frameTime.play.scale = 1.0f;
             g_gameState.splitScreen.screenMode = 1;

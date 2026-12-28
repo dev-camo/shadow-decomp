@@ -116,10 +116,10 @@ void GoalAction::Update() {
             CharacterResourceManagerSingleton::Instance()->UnloadAll();
             int eventId;
             if (g_gameState.sequence.isHardMode || g_gameState.currentStage.stageNumber == 700) {
-                eventId = 0x3D4;
+                eventId = 980;
             } else if ((StageInfoTable::Instance()->FindRecord(-1)->flags &
                         StageInfo::FLAG_LAST_BOSS) != 0) {
-                eventId = 0x39E;
+                eventId = 926;
             } else if ((record->flags & StageInfo::FLAG_BOSS) != 0) {
                 eventId = EventMovieManager::Instance()->GetGoalEventId(activeCharacter);
             } else {
@@ -150,14 +150,14 @@ void GoalAction::Update() {
             ReleaseStageMessageDisp();
             MessageManager *manager = MessageManager::Instance();
             manager->m_drawEnabled = false;
-            UnkObject_801723E0::Instance()->StartEvent(eventId);
+            EventControl::Instance()->StartEvent(eventId);
             AudioManager::Instance()->SetMute();
             g_gameState.displayFlags.isShown[0] = 0;
             fn_800C0358();
         }
         break;
     case 1: {
-        TPjsEventActionManager *ev = UnkObject_801723E0::Instance()->GetManager();
+        TPjsEventActionManager *ev = EventControl::Instance()->GetManager();
         if (ev != 0) {
             if (ev->m_state == TPjsEventActionManager::STATE_PLAY) {
                 ev->SetScenePaused(true);
@@ -175,7 +175,7 @@ void GoalAction::Update() {
         if (m_waitFrames > 2) {
             TBlockManage *blockManager = TBlockManage::s_instances[0];
             if (!(blockManager->m_loading | (blockManager->m_waitFrames != 0))) {
-                TPjsEventActionManager *ev = UnkObject_801723E0::Instance()->GetManager();
+                TPjsEventActionManager *ev = EventControl::Instance()->GetManager();
                 if (ev != 0) {
                     ev->SetScenePaused(false);
                 }
@@ -282,12 +282,12 @@ void GoalAction::Update() {
         if (GetFadeState() == FadeManager::STATE_COVERED) {
             if (m_timer == 0) {
                 g_gameState.sequence.canSkipEvent = true;
-                UnkObject_801723E0::Instance()->RequestSkip();
+                EventControl::Instance()->RequestSkip();
                 Sonicteam::System::Singleton<
                     UnkManager_80117578,
                     Sonicteam::System::CreateStatic<UnkManager_80117578> >::Instance()
                     ->Close();
-            } else if (m_timer > 3 && UnkObject_801723E0::Instance()->field_0x0 == 0) {
+            } else if (m_timer > 3 && EventControl::Instance()->m_manager == 0) {
                 if (StageTriggerEvent::Instance()->StartEvent(EVENT_MOVIE_POST_STAGE)) {
                     m_state = 8;
                     LoadStageMessageDisp(0);
@@ -300,7 +300,7 @@ void GoalAction::Update() {
         }
         break;
     case 8: {
-        TPjsEventActionManager *ev = UnkObject_801723E0::Instance()->GetManager();
+        TPjsEventActionManager *ev = EventControl::Instance()->GetManager();
         if (ev != 0 && ev->m_state == TPjsEventActionManager::STATE_PLAY) {
             FadeIn(TRUE, 0.0f);
             m_state = 9;
@@ -308,7 +308,7 @@ void GoalAction::Update() {
         break;
     }
     case 9:
-        if (UnkObject_801723E0::Instance()->field_0x0 == 0) {
+        if (EventControl::Instance()->m_manager == 0) {
             FadeOut(FALSE, TRUE, 1.0f);
             m_state = 10;
         }
@@ -338,7 +338,7 @@ void GoalAction::Update() {
                 }
             }
             g_gameState.sequence.canSkipEvent = true;
-            UnkObject_801723E0::Instance()->RequestSkip();
+            EventControl::Instance()->RequestSkip();
             SaveResult();
             switch (g_gameState.buildSettings.rom) {
             case ROM_ALPHA:

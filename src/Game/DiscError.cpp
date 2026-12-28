@@ -601,8 +601,8 @@ s32 ShowDiscErrorScreen(s32 arg0, s32 arg1) {
         if (lbl_805EE0B0 != 0 && !fn_800361D8()) {
             fn_8003636C();
             moviePaused = true;
-        } else if (UnkObject_801723E0::Instance()->field_0x0 != 0) {
-            UnkObject_801723E0::Instance()->RequestSkip();
+        } else if (EventControl::Instance()->m_manager != 0) {
+            EventControl::Instance()->RequestSkip();
             eventSkipped = true;
         }
         AdvReal::StaffRoll::StaffRollTask::RequestSkip();
