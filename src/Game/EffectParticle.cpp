@@ -147,14 +147,14 @@ EffectParticle::EffectParticle(UnkEffectElementData *definition, EffectLaunchInf
     }
     /* Only the two original particle definition variants provide these embedded records. */
     switch (m_definition->type) {
-    case 2: {
+    case EFFECT_ELEMENT_PARTICLE: {
         const UnkEffectElementData2 *data = static_cast<const UnkEffectElementData2 *>(definition);
         m_definitionFlags |= data->renderFlags;
         m_particleData = &data->particle;
         m_emitterData = &data->emitter;
         break;
     }
-    case 5: {
+    case EFFECT_ELEMENT_PARTICLE_3D: {
         const UnkEffectElementData5 *data = static_cast<const UnkEffectElementData5 *>(definition);
         m_definitionFlags |= data->renderFlags;
         m_particleData = &data->particle;
@@ -362,14 +362,15 @@ void EffectParticle::EmitParticles(float deltaTime) {
             break;
         }
         EffectSystem::GetInstance()->SetPool(m_particlePool);
-        /* The original constructors supply only types 2 and 5 to this class. */
+        /* The original constructors supply only EFFECT_ELEMENT_PARTICLE and
+         * EFFECT_ELEMENT_PARTICLE_3D to this class. */
         EffectParticleExecUnit *particle;
         switch (m_definition->type) {
-        case 2:
+        case EFFECT_ELEMENT_PARTICLE:
             particle = new EffectParticleExecUnit(
                 static_cast<const UnkEffectElementData2 *>(m_definition), m_commandPool);
             break;
-        case 5:
+        case EFFECT_ELEMENT_PARTICLE_3D:
             particle = new EffectParticleExecUnit(
                 static_cast<const UnkEffectElementData5 *>(m_definition), m_commandPool);
             break;

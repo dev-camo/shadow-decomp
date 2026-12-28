@@ -10,7 +10,7 @@ namespace Effect {
 
 /* SonicteamUSA::System::Effect::EffectRayUSA (class and base names from RTTI). Update keeps
  * m_renderGroup's previous value in m_savedRenderGroup (name inferred) while holding m_renderGroup
- * at 5. */
+ * at RENDER_GROUP_GLARE. */
 class EffectRayUSA : public ::Effect::RW3::EffectRayRW3 {
   public:
     /* Requires a non-null definition when m_flags bit 0 is set after base construction. */

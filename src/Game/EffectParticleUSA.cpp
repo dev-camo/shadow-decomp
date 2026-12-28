@@ -32,25 +32,25 @@ EffectParticleUSA::EffectParticleUSA(::Effect::System::UnkEffectElementData2 *de
         return;
     }
     switch (definition->blendMode) {
-    case 0:
+    case ::Effect::System::EFFECT_BLEND_NORMAL:
         if ((m_definitionFlags & ::Effect::System::EFFECT_DEF_ALPHA_BLEND) != 0) {
             if ((m_definitionFlags & ::Effect::System::EFFECT_DEF_PUNCH_THROUGH) != 0) {
-                m_renderGroup = 1;
+                m_renderGroup = ::Effect::System::RENDER_GROUP_PUNCH;
             } else {
-                m_renderGroup = 2;
+                m_renderGroup = ::Effect::System::RENDER_GROUP_TRANS;
             }
         } else {
-            m_renderGroup = 0;
+            m_renderGroup = ::Effect::System::RENDER_GROUP_OPAQ;
         }
         break;
-    case 1:
-        m_renderGroup = 3;
+    case ::Effect::System::EFFECT_BLEND_ADD:
+        m_renderGroup = ::Effect::System::RENDER_GROUP_ADD;
         break;
-    case 3:
-        m_renderGroup = 4;
+    case ::Effect::System::EFFECT_BLEND_SUB:
+        m_renderGroup = ::Effect::System::RENDER_GROUP_SUB;
         break;
-    case 2:
-        m_renderGroup = 3;
+    case ::Effect::System::EFFECT_BLEND_MULTIPLY:
+        m_renderGroup = ::Effect::System::RENDER_GROUP_ADD;
         break;
     }
     if ((m_definitionFlags & ::Effect::System::EFFECT_DEF_USE_TEXTURE) != 0 &&
@@ -76,21 +76,22 @@ EffectParticleUSA::EffectParticleUSA(::Effect::System::UnkEffectElementData2 *de
 
 EffectParticleUSA::~EffectParticleUSA() {}
 
-/* After the base update, when COMMAND_GLARE_CHANGED is set in m_commandFlags, saves the current
- * group and switches m_renderGroup to 5 when COMMAND_GLARE_ENABLED is set (skipping the save if
- * already in group 5), or restores m_savedRenderGroup when leaving group 5, then clears
- * COMMAND_GLARE_CHANGED. */
+/* After the base update, if the element is still active and not paused and COMMAND_GLARE_CHANGED
+ * is set in m_commandFlags, saves the current group and switches m_renderGroup to
+ * RENDER_GROUP_GLARE when COMMAND_GLARE_ENABLED is set (skipping the save if already in
+ * RENDER_GROUP_GLARE), or restores m_savedRenderGroup when leaving RENDER_GROUP_GLARE, then
+ * clears COMMAND_GLARE_CHANGED. When inactive or paused, COMMAND_GLARE_CHANGED stays pending. */
 void EffectParticleUSA::Update(float dt) {
     ::Effect::RW3::EffectParticleRW3::Update(dt);
     if ((m_flags & ::Effect::System::ELEMENT_ACTIVE) != 0 &&
         (m_flags & ::Effect::System::ELEMENT_PAUSED) == 0) {
         if ((m_commandFlags & ::Effect::System::COMMAND_GLARE_CHANGED) != 0) {
             if ((m_commandFlags & ::Effect::System::COMMAND_GLARE_ENABLED) != 0) {
-                if (m_renderGroup != 5) {
+                if (m_renderGroup != ::Effect::System::RENDER_GROUP_GLARE) {
                     m_savedRenderGroup = m_renderGroup;
-                    m_renderGroup = 5;
+                    m_renderGroup = ::Effect::System::RENDER_GROUP_GLARE;
                 }
-            } else if (m_renderGroup == 5) {
+            } else if (m_renderGroup == ::Effect::System::RENDER_GROUP_GLARE) {
                 m_renderGroup = m_savedRenderGroup;
             }
             m_commandFlags &= ~static_cast<unsigned int>(::Effect::System::COMMAND_GLARE_CHANGED);
@@ -115,25 +116,25 @@ EffectParticle3DUSA::EffectParticle3DUSA(::Effect::System::UnkEffectElementData5
         return;
     }
     switch (definition->blendMode) {
-    case 0:
+    case ::Effect::System::EFFECT_BLEND_NORMAL:
         if ((m_definitionFlags & ::Effect::System::EFFECT_DEF_ALPHA_BLEND) != 0) {
             if ((m_definitionFlags & ::Effect::System::EFFECT_DEF_PUNCH_THROUGH) != 0) {
-                m_renderGroup = 1;
+                m_renderGroup = ::Effect::System::RENDER_GROUP_PUNCH;
             } else {
-                m_renderGroup = 2;
+                m_renderGroup = ::Effect::System::RENDER_GROUP_TRANS;
             }
         } else {
-            m_renderGroup = 0;
+            m_renderGroup = ::Effect::System::RENDER_GROUP_OPAQ;
         }
         break;
-    case 1:
-        m_renderGroup = 3;
+    case ::Effect::System::EFFECT_BLEND_ADD:
+        m_renderGroup = ::Effect::System::RENDER_GROUP_ADD;
         break;
-    case 3:
-        m_renderGroup = 4;
+    case ::Effect::System::EFFECT_BLEND_SUB:
+        m_renderGroup = ::Effect::System::RENDER_GROUP_SUB;
         break;
-    case 2:
-        m_renderGroup = 3;
+    case ::Effect::System::EFFECT_BLEND_MULTIPLY:
+        m_renderGroup = ::Effect::System::RENDER_GROUP_ADD;
         break;
     }
     if ((m_definitionFlags & ::Effect::System::EFFECT_DEF_USE_TEXTURE) != 0 &&
@@ -220,11 +221,11 @@ void EffectParticle3DUSA::Update(float deltaTime) {
             }
         } else if ((m_commandFlags & ::Effect::System::COMMAND_GLARE_CHANGED) != 0) {
             if ((m_commandFlags & ::Effect::System::COMMAND_GLARE_ENABLED) != 0) {
-                if (m_renderGroup != 5) {
+                if (m_renderGroup != ::Effect::System::RENDER_GROUP_GLARE) {
                     m_savedRenderGroup = m_renderGroup;
-                    m_renderGroup = 5;
+                    m_renderGroup = ::Effect::System::RENDER_GROUP_GLARE;
                 }
-            } else if (m_renderGroup == 5) {
+            } else if (m_renderGroup == ::Effect::System::RENDER_GROUP_GLARE) {
                 m_renderGroup = m_savedRenderGroup;
             }
             m_commandFlags &= ~static_cast<unsigned int>(::Effect::System::COMMAND_GLARE_CHANGED);

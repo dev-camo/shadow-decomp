@@ -10,14 +10,14 @@ namespace Effect {
 
 /* SonicteamUSA::System::Effect::EffectShimmerUSA (class name and base from RTTI). The constructor
  * is inline: the effect manager's element factory constructs it in place and sets m_renderGroup
- * to 6. */
+ * to RENDER_GROUP_SHIMMER. */
 class EffectShimmerUSA : public ::Effect::RW3::EffectShimmerRW3 {
   public:
     EffectShimmerUSA(::Effect::System::UnkEffectElementData10 *definition,
                      ::Effect::System::EffectLaunchInfo *info,
                      ::Effect::System::EffectManager *manager)
         : EffectShimmerRW3(definition, info, manager) {
-        m_renderGroup = 6;
+        m_renderGroup = ::Effect::System::RENDER_GROUP_SHIMMER;
     }
     virtual ~EffectShimmerUSA();
 };

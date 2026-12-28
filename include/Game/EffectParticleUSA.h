@@ -14,7 +14,7 @@ namespace Effect {
 
 /* SonicteamUSA::System::Effect::EffectParticleUSA (class and base names from RTTI). Update keeps
  * m_renderGroup's previous value in m_savedRenderGroup (name inferred) while holding m_renderGroup
- * at 5. */
+ * at RENDER_GROUP_GLARE. */
 class EffectParticleUSA : public ::Effect::RW3::EffectParticleRW3 {
   public:
     EffectParticleUSA(::Effect::System::UnkEffectElementData2 *definition,

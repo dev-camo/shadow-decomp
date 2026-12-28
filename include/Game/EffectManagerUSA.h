@@ -49,8 +49,8 @@ class EffectManagerUSA : public ::Effect::RW3::EffectManagerRW3 {
     void DrawTrans();
     void DrawAdd();
     void DrawSub();
-    /* Renders group 5 inside an update of the effect system's camera; does nothing unless the
-     * effect system is an EffectSystemUSA and the camera update begins. */
+    /* Renders RENDER_GROUP_GLARE inside an update of the effect system's camera; does nothing
+     * unless the effect system is an EffectSystemUSA and the camera update begins. */
     void DrawGlare();
     void DrawShimmer();
 
