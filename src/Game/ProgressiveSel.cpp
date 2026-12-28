@@ -65,7 +65,7 @@ void ProgressiveSel::Execute(RwEngineOpenParams *openParams) {
     /* When progressive mode is not set yet, the question is asked only while B is held. The scan
      * stops at the first controller that holds B. A transfer error on a controller scanned before
      * that reads all controllers again, and a B press already seen still counts. */
-    if (OSGetProgressiveMode() == 0) {
+    if (OSGetProgressiveMode() == OS_PROGRESSIVE_MODE_OFF) {
         BOOL retry;
         BOOL buttonHeld = FALSE;
 
@@ -96,7 +96,7 @@ void ProgressiveSel::Execute(RwEngineOpenParams *openParams) {
     /* After a restart (reset code bit 31) in progressive mode, the question is not asked
      * again. */
     BOOL restarted = OSGetResetCode() >> 31;
-    BOOL skipQuestion = restarted & (OSGetProgressiveMode() == 1);
+    BOOL skipQuestion = restarted & (OSGetProgressiveMode() == OS_PROGRESSIVE_MODE_ON);
     ProgressiveSel *screen = new ProgressiveSel(openParams, skipQuestion);
 
     if (screen != NULL) {
@@ -169,11 +169,11 @@ BOOL ProgressiveSel::Update() {
                 switch (m_selection) {
                 case SELECTION_NO:
                     m_state = STATE_RESULT;
-                    OSSetProgressiveMode(0);
+                    OSSetProgressiveMode(OS_PROGRESSIVE_MODE_OFF);
                     break;
                 case SELECTION_YES:
                     m_state = STATE_RESULT;
-                    OSSetProgressiveMode(1);
+                    OSSetProgressiveMode(OS_PROGRESSIVE_MODE_ON);
                     SwitchVideoMode();
                     break;
                 }
