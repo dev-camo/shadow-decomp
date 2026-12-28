@@ -13,10 +13,10 @@ namespace BulletSatelliteLaser {
 
 /* BulletSatelliteLaser::SatelliteLaser (class name from RTTI, with Task as its only base): the shot
  * of the weapon kinds SatelliteLaser01 and SatelliteLaser02. At the position of the parameters'
- * lock-on target it starts effect 0x28B and plays sound 0xE027; once its timer, which starts at 1,
- * has been counted down by the updates' time steps, it creates a CommonBomb there for the owner,
- * plays sound 0xE028, calls fn_8034DF48(7, -2) and finishes. Without an owner or a target it
- * finishes at once (behaviour inferred). Method and member names are inferred. */
+ * lock-on target it starts effect 0x28B and plays SE_SY39_HUGELASER1; once its timer, which starts
+ * at 1, has been counted down by the updates' time steps, it creates a CommonBomb there for the
+ * owner, plays SE_SY40_HUGELASER2, calls fn_8034DF48(7, -2) and finishes. Without an owner or a
+ * target it finishes at once (behaviour inferred). Method and member names are inferred. */
 class SatelliteLaser : public Task {
   public:
     /* Weapon variant values stored in m_kind (names from SatelliteLaser01 and SatelliteLaser02;
@@ -31,8 +31,8 @@ class SatelliteLaser : public Task {
 
     /* Creates the CommonBomb at m_position for the owner (fn_801DD040) with type 0 and the value 10
      * for KIND_01, and type 1 and the value 18 for any other kind; it hits gadgets and, for
-     * Side::Player, enemies or, for Side::Enemy, players and vehicles. Then plays sound 0xE028 and
-     * calls fn_8034DF48(7, -2), discarding the result. */
+     * Side::Player, enemies or, for Side::Enemy, players and vehicles. Then plays
+     * SE_SY40_HUGELASER2 and calls fn_8034DF48(7, -2), discarding the result. */
     void Explode();
 
     /* 0x28 */ boost::weak_ptr<CharInfo> m_owner;

@@ -12,6 +12,7 @@
 #include "Game/Target.h"
 #include "Game/AudioLoopHandle.h"
 #include "Game/AudioManager.h"
+#include "Game/SoundId.h"
 #include "Game/WeaponModel.h"
 #include "Game/Weapon.h"
 #include "Game/WeaponItem.h"
@@ -228,7 +229,7 @@ void VacuumEgg::StartVacuum() {
     StartEffect();
     m_cooldown = 0.0f;
     m_soundHandle.Stop();
-    m_soundHandle = PlayLoopFollowing(0xE02A, &m_muzzlePos, this);
+    m_soundHandle = PlayLoopFollowing(SE_SY42_VACUM1, &m_muzzlePos, this);
 }
 
 void VacuumEgg::StopVacuum() {
@@ -239,7 +240,7 @@ void VacuumEgg::StopVacuum() {
 
 void VacuumEgg::OnEndVacuumObject(int ammo) {
     Weapon::WeaponVacuumBase::OnEndVacuumObject(ammo);
-    AudioManager::Instance()->Play(0xE02B, &m_muzzlePos, 0, SE_OPTION_POSITION);
+    AudioManager::Instance()->Play(SE_SY43_VACUM2, &m_muzzlePos, 0, SE_OPTION_POSITION);
 
     int capacity;
     int itemCount;
@@ -253,7 +254,7 @@ void VacuumEgg::OnEndVacuumObject(int ammo) {
             for (int i = 0; i < itemCount; ++i) {
                 owner->ReceiveCommand(new Player::GetItemCommand(ITEM_1UP, 1, true, 4));
             }
-            AudioManager::Instance()->Play(0xE02C, &m_muzzlePos, 0, SE_OPTION_POSITION);
+            AudioManager::Instance()->Play(SE_SY44_VACUM3, &m_muzzlePos, 0, SE_OPTION_POSITION);
             Weapon::PlayEffect(m_model->GetFrameMatrix(1), 0xB6, owner);
         }
     }
@@ -351,7 +352,7 @@ Weapon::Description g_vacuumEgg01Description = {
     MetersToUnits(0.5f),
     20,
     3,
-    0x2002,
+    SE_WV02_GETWEAPON3,
     0.5f,
     1.0f,
     1.0f,
@@ -366,7 +367,7 @@ Weapon::Description g_vacuumEgg02Description = {
     MetersToUnits(0.5f),
     30,
     3,
-    0x2002,
+    SE_WV02_GETWEAPON3,
     0.5f,
     1.0f,
     1.0f,

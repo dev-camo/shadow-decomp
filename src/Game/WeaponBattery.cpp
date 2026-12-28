@@ -7,18 +7,19 @@
 #include "Game/Weapon.h"
 #include "Game/CharInfo.h"
 #include "Game/AudioManager.h"
+#include "Game/SoundId.h"
 #include "Game/WeaponEffect.h"
 #include "boost/weak_ptr.hpp"
 
 /* Each plays a sound and creates an effect at the matrix (names inferred; free functions in the
  * North American Xbox release, 0x2639A0 and 0x263A40). */
 void PlayGunBatteryShotEffectsAt(const Matrix34 *matrix) {
-    AudioManager::Instance()->Play(0x200B, 0, 0);
+    AudioManager::Instance()->Play(SE_WV11_ANTIAIRCRAFT, 0, 0);
     Weapon::PlayEffect(matrix, 0x18C, boost::weak_ptr<CharInfo>(g_noCharInfo));
 }
 
 void PlayBKBatteryShotEffectsAt(const Matrix34 *matrix) {
-    AudioManager::Instance()->Play(0x201B, 0, 0);
+    AudioManager::Instance()->Play(SE_WV27_BIGBARREL, 0, 0);
     Weapon::PlayEffect(matrix, 0x192, boost::weak_ptr<CharInfo>(g_noCharInfo));
 }
 

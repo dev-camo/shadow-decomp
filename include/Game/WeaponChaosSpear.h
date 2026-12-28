@@ -37,7 +37,7 @@ class ChaosSpear : public WeaponGunBase {
     virtual float Shoot(const Vector3 &shooterVelocity, const Vector3 &target);
     /* Fires the charged spear and ends the charge; returns 0. */
     virtual float ShootCharged(const Vector3 &shooterVelocity);
-    /* Starts the charge, requests the sound 0x812F (PlayLoop) and, when the owner locks,
+    /* Starts the charge, requests SE_ZH047_CHAOSSPEAR2 (PlayLoop) and, when the owner locks,
      * requests the charge effect. */
     virtual void StartCharge();
     /* Ends the charge without firing and stops its sound and effect. */

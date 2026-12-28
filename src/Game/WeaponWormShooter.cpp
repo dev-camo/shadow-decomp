@@ -15,6 +15,7 @@
 #include "Game/MetersToUnits.h"
 #include "Game/Bullet.h"
 #include "Game/AudioManager.h"
+#include "Game/SoundId.h"
 #include "Game/WeaponModel.h"
 #include "Game/Weapon.h"
 #include "Game/WeaponItem.h"
@@ -241,7 +242,7 @@ float WormShooterBase::OnFire(const boost::shared_ptr<Weapon::LockonTarget> &tar
 }
 
 void WormShooterBase::OnLockon() {
-    AudioManager::Instance()->Play(0x2020, 0, 0);
+    AudioManager::Instance()->Play(SE_WV32_BKLOCKON, 0, 0);
 }
 
 void WormShooterBase::PlayShotSound(Weapon::Kind::Id kind, const Matrix34 *matrix,
@@ -249,7 +250,7 @@ void WormShooterBase::PlayShotSound(Weapon::Kind::Id kind, const Matrix34 *matri
     (void)kind;
     (void)owner;
     Vector3 position(GetTranslation(matrix));
-    AudioManager::Instance()->Play(0x2021, &position, 0, SE_OPTION_POSITION);
+    AudioManager::Instance()->Play(SE_WV33_BKLOFIRE, &position, 0, SE_OPTION_POSITION);
 }
 
 void WormShooterBase::Initialize() {
@@ -366,7 +367,7 @@ Weapon::Description g_wormShooterDescription = {
     MetersToUnits(0.5f),
     WormShooterBase::s_ammo,
     1,
-    0x2003,
+    SE_WV03_GETWEAPON4,
     1.0f,
     1.0f,
     0.4f,
@@ -396,7 +397,7 @@ Weapon::Description g_wideWormShooterDescription = {
     MetersToUnits(0.5f),
     WormShooterBase::s_ammoWide,
     1,
-    0x2003,
+    SE_WV03_GETWEAPON4,
     1.0f,
     1.0f,
     0.4f,
@@ -426,7 +427,7 @@ Weapon::Description g_bigWormShooterDescription = {
     MetersToUnits(0.5f),
     WormShooterBase::s_ammoBig,
     1,
-    0x2003,
+    SE_WV03_GETWEAPON4,
     1.0f,
     1.0f,
     0.4f,

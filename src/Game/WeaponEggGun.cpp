@@ -7,6 +7,7 @@
 #include "Game/MetersToUnits.h"
 #include "Game/Bullet.h"
 #include "Game/AudioManager.h"
+#include "Game/SoundId.h"
 #include "Game/WeaponModel.h"
 #include "Game/WeaponGunBase.h"
 #include "Game/Weapon.h"
@@ -102,7 +103,7 @@ void EggGun::PlayShotEffects() {
     Matrix34 *matrix = m_model->GetFrameMatrix(0);
     Vector3 position = GetTranslation(matrix);
 
-    AudioManager::Instance()->Play(0x200E, &position, 0, SE_OPTION_POSITION, 0, 0);
+    AudioManager::Instance()->Play(SE_WV14_EGGGUN, &position, 0, SE_OPTION_POSITION, 0, 0);
     PlayEffect(m_model->GetFrameMatrix(0), 0x147, m_owner);
     PlayEffect(m_model->GetFrameMatrix(1), 0xD1, m_owner);
 }
@@ -153,7 +154,7 @@ Weapon::Description g_eggGunDescription = {
     MetersToUnits(0.5f),
     20,
     1,
-    0x2004,
+    SE_WV04_GETWEAPON5,
     1.0f,
     0.2f,
     0.0f,

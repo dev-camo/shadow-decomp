@@ -6,6 +6,7 @@
  * IsAlwaysAimed, whose in-class definition is emitted before all of them. */
 #include "Game/MetersToUnits.h"
 #include "Game/AudioManager.h"
+#include "Game/SoundId.h"
 #include "Game/WeaponModel.h"
 #include "Game/WeaponCannonBase.h"
 #include "Game/Weapon.h"
@@ -29,7 +30,7 @@ class HealCannon : public Weapon::WeaponCannonBase {
     virtual bool IsAlwaysAimed() {
         return true;
     }
-    /* Passes sound 0xE02D at the position of the model's frame 0 to AudioManager::Play. */
+    /* Passes SE_SY45_HEALCANNON1 at the position of the model's frame 0 to AudioManager::Play. */
     virtual void PlayShotEffects();
 
     /* The functions of the two weapon kinds' descriptions. */
@@ -81,7 +82,7 @@ void HealCannon::PlayShotEffects() {
     Matrix34 *matrix = m_model->GetFrameMatrix(0);
     Vector3 position = GetTranslation(matrix);
 
-    AudioManager::Instance()->Play(0xE02D, &position, 0, SE_OPTION_POSITION);
+    AudioManager::Instance()->Play(SE_SY45_HEALCANNON1, &position, 0, SE_OPTION_POSITION);
 }
 
 } // namespace
@@ -134,7 +135,7 @@ Weapon::Description g_healCannon01Description = {
     MetersToUnits(0.5f),
     10,
     2,
-    0x2002,
+    SE_WV02_GETWEAPON3,
     1.0f,
     1.0f,
     1.0f,
@@ -149,7 +150,7 @@ Weapon::Description g_healCannon02Description = {
     MetersToUnits(0.5f),
     20,
     2,
-    0x2002,
+    SE_WV02_GETWEAPON3,
     1.0f,
     1.0f,
     1.0f,
