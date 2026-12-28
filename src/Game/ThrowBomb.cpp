@@ -882,7 +882,7 @@ void VacuumThrowBomb::Update(float dt) {
 }
 
 void VacuumThrowBomb::Shoot(const Vector3 *velocity) {
-    GetFlags()->Set(1);
+    GetFlags()->Set(FLAG_SHOT);
 
     if (boost::shared_ptr<ThrowBombImpl> bomb = m_bomb.lock()) {
         bomb->Release(velocity);

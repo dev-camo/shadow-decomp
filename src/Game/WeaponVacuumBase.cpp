@@ -61,7 +61,7 @@ bool WeaponVacuumBase::IsHeldObjectArrived() {
     }
 
     boost::shared_ptr<VacuumObject> object = m_heldObject.lock();
-    return object->GetFlags()->Test(0);
+    return object->GetFlags()->Test(VacuumObject::FLAG_ARRIVED);
 }
 
 int WeaponVacuumBase::GetUsedAmmo() {

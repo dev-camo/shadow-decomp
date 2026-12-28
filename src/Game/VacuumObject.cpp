@@ -32,7 +32,7 @@ class VacuumObjectImpl {
     /* Returns the object's world position: m_offset transformed by m_matrix. */
     Vector3 GetPosition();
     /* Spins m_offset and m_velocity and pulls m_offset towards the origin for dt seconds; sets
-     * flag bit 0 in m_flags on arrival. */
+     * VacuumObject::FLAG_ARRIVED in m_flags on arrival. */
     void Update(float dt);
     /* True while m_weapon or m_charInfo has not expired. */
     bool IsValid();
@@ -115,7 +115,7 @@ void VacuumObjectImpl::Update(float dt) {
     if (arrived) {
         m_offset.Clear();
         m_velocity.Clear();
-        m_flags.Set(0);
+        m_flags.Set(VacuumObject::FLAG_ARRIVED);
     }
 }
 
@@ -247,7 +247,7 @@ Matrix34 VacuumObject::GetTargetMatrix() {
 }
 
 extern "C" int fn_80237EDC(VacuumCommand *command) {
-    return 1;
+    return VacuumObject::KIND_ABSORB;
 }
 
 extern "C" int fn_80237E34(VacuumCommand *command) {
@@ -256,10 +256,10 @@ extern "C" int fn_80237E34(VacuumCommand *command) {
         switch (weapon->GetKind()) {
         case Weapon::Kind::VacuumEgg01:
         case Weapon::Kind::VacuumEgg02:
-            return 1;
+            return VacuumObject::KIND_ABSORB;
         }
     }
-    return 2;
+    return VacuumObject::KIND_HOLD;
 }
 
 VacuumObjectTask::VacuumObjectTask(const boost::shared_ptr<VacuumObject> &object)
@@ -269,13 +269,13 @@ VacuumObjectTask::VacuumObjectTask(const boost::shared_ptr<VacuumObject> &object
     if (!weak.expired()) {
         boost::shared_ptr<Weapon::WeaponVacuumBase> weapon = weak.lock();
         switch (m_object->GetKind()) {
-        case 0:
+        case VacuumObject::KIND_ABSORB_UNTRACKED:
             break;
-        case 1:
+        case VacuumObject::KIND_ABSORB:
             weapon->AddVacuumingObjectCount(1);
             weapon->OnStartVacuumObject(m_object->m_impl->m_ammo);
             break;
-        case 2:
+        case VacuumObject::KIND_HOLD:
             weapon->SetHeldObject(m_object);
             weapon->OnStartVacuumObject(m_object->m_impl->m_ammo);
             break;
@@ -288,13 +288,13 @@ VacuumObjectTask::~VacuumObjectTask() {
     if (!weak.expired()) {
         boost::shared_ptr<Weapon::WeaponVacuumBase> weapon = weak.lock();
         switch (m_object->GetKind()) {
-        case 0:
+        case VacuumObject::KIND_ABSORB_UNTRACKED:
             break;
-        case 1:
+        case VacuumObject::KIND_ABSORB:
             weapon->AddVacuumingObjectCount(-1);
             weapon->OnEndVacuumObject(m_object->m_impl->m_ammo);
             break;
-        case 2:
+        case VacuumObject::KIND_HOLD:
             weapon->SetHeldObject(boost::weak_ptr<VacuumObject>());
             weapon->OnEndVacuumObject(m_object->m_impl->m_ammo);
             break;
@@ -308,21 +308,22 @@ void VacuumObjectTask::Update(float dt) {
         return;
     }
     switch (m_object->GetKind()) {
-    case 0:
-    case 1:
-        if (m_object->GetFlags()->Test(0)) {
+    case VacuumObject::KIND_ABSORB_UNTRACKED:
+    case VacuumObject::KIND_ABSORB:
+        if (m_object->GetFlags()->Test(VacuumObject::FLAG_ARRIVED)) {
             m_object->OnArrived();
             Finish();
             return;
         }
         break;
-    case 2:
-        if (m_object->GetFlags()->Test(0) && !m_object->GetFlags()->Test(2)) {
-            m_object->GetFlags()->Set(2);
+    case VacuumObject::KIND_HOLD:
+        if (m_object->GetFlags()->Test(VacuumObject::FLAG_ARRIVED) &&
+            !m_object->GetFlags()->Test(VacuumObject::FLAG_ARRIVAL_SE_REQUESTED)) {
+            m_object->GetFlags()->Set(VacuumObject::FLAG_ARRIVAL_SE_REQUESTED);
             Vector3 position = m_object->GetPosition();
             AudioManager::Instance()->Play(0x2026, &position, 0, SE_OPTION_POSITION);
         }
-        if (m_object->GetFlags()->Test(1)) {
+        if (m_object->GetFlags()->Test(VacuumObject::FLAG_SHOT)) {
             Finish();
             return;
         }
