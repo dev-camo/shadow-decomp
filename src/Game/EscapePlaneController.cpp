@@ -26,6 +26,7 @@
 #include "Game/StageManager.h"
 #include "Game/Geometry.h"
 #include "Game/MissionManager.h"
+#include "Game/SoundId.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 #include "boost/shared_ptr.hpp"
@@ -182,10 +183,11 @@ bool UnkPathCtrl_8025FE00::Update(const boost::weak_ptr<CharInfo> &charInfo) {
             if (std::fabs(rotation.y - info->m_rotation.y) >= s_turnThreshold) {
                 m_flags.Set(FLAG_TURNING);
                 m_targetYaw = rotation.y;
-                AudioManager::Instance()->Play(0x782F, &info->m_position, 0, SE_OPTION_POSITION);
+                AudioManager::Instance()->Play(SE_Z8047_PLANESTOP, &info->m_position, 0,
+                                               SE_OPTION_POSITION);
             } else {
                 info->m_rotation = rotation;
-                AudioManager::Instance()->Play(0x782E, &info->m_position, this,
+                AudioManager::Instance()->Play(SE_Z8046_PLANEMOVING_LP, &info->m_position, this,
                                                SE_OPTION_POSITION | SE_OPTION_RENEW, 0, 2);
             }
             return ended;

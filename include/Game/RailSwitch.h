@@ -34,11 +34,12 @@ CHECK_SIZEOF(SetRailSwitchParams, 0x4);
  * passes 0 and 2 to RequestMotion, gives the material the second colour and sets FLAG_ON_SOUND;
  * when m_state becomes STATE_OFF, it passes 0 and 1, gives the material the first colour and clears
  * FLAG_ON_SOUND. Either way it then attempts to create a vibration request of kind 9 with
- * fn_80169B80 at its character info's position (result discarded) and to play sound 0x7835 there.
- * Last, when CharInfoTable::Find finds an entry for ID_ESCAPE_PLANE_CONTROLLER whose character info
- * still exists, it allocates a SwitchCommand with the route and passes it to that character info's
- * ReceiveCommand; when the allocation fails, the constructor is skipped and ReceiveCommand receives
- * a null pointer (behaviour inferred). Method and member names are inferred. */
+ * fn_80169B80 at its character info's position (result discarded) and to play SE_Z8053_JUNCTIONSW
+ * there. Last, when CharInfoTable::Find finds an entry for ID_ESCAPE_PLANE_CONTROLLER whose
+ * character info still exists, it allocates a SwitchCommand with the route and passes it to that
+ * character info's ReceiveCommand; when the allocation fails, the constructor is skipped and
+ * ReceiveCommand receives a null pointer (behaviour inferred). Method and member names are
+ * inferred. */
 class SetRailSwitch : public Gadget {
   public:
     /* m_state values (names inferred from the constructor and OnDamage). */
@@ -46,12 +47,12 @@ class SetRailSwitch : public Gadget {
 
     /* m_flags bits (names inferred from the constructor, UpdateBody and OnDamage). */
     enum Flag {
-        /* Set by OnDamage; m_soundTime then counts down, and UpdateBody plays sound 0x7836 at its
-         * end. */
+        /* Set by OnDamage; m_soundTime then counts down, and UpdateBody plays SE_Z8054_JUNCTION at
+         * its end. */
         FLAG_SOUND_DELAY = 0,
         /* Set or cleared together with m_state at construction and on accepted attacks; while set,
-         * UpdateBody plays sound 0x7837 with the gadget as owner. ResetFromOwner resets m_state to
-         * STATE_OFF without clearing this bit. */
+         * UpdateBody plays SE_Z8055_WARNING_LP with the gadget as owner. ResetFromOwner resets
+         * m_state to STATE_OFF without clearing this bit. */
         FLAG_ON_SOUND = 1
     };
 
@@ -87,7 +88,7 @@ class SetRailSwitch : public Gadget {
     /* 0x30 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
     /* 0x38 */ boost::shared_ptr<GadgetModelInfo> m_model;
     /* Counts down by dt while FLAG_SOUND_DELAY is set; when it falls to 0 or below, the update
-     * attempts to play sound 0x7836 and clears FLAG_SOUND_DELAY (name inferred). */
+     * attempts to play SE_Z8054_JUNCTION and clears FLAG_SOUND_DELAY (name inferred). */
     /* 0x40 */ float m_soundTime;
     /* Counts down by dt to 0; OnDamage ignores attacks while it is above 0 (name inferred). */
     /* 0x44 */ float m_hitDelay;

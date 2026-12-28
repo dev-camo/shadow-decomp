@@ -38,7 +38,7 @@ class SetMagmaGuard : public Gadget {
         FLAG_DAMAGE_1, /* particle effect 1 started (health at or below 90%, 10.8) */
         FLAG_DAMAGE_2, /* particle effect 2 started (health at or below 50%, 6.0) */
         FLAG_DAMAGE_3, /* particle effect 3 started (health at or below 0) */
-        FLAG_ACTIVATED /* activated or started active; plays sound 0x784C */
+        FLAG_ACTIVATED /* activated or started active; plays SE_Z8076_DEFMACHINE3_LP */
     };
 
     SetMagmaGuard(Task *parent, SetAdapter *owner);

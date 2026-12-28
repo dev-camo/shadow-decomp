@@ -17,6 +17,7 @@
 #include "Game/ResourceRequest.h"
 #include "Game/Geometry.h"
 #include "Game/TaskManager.h"
+#include "Game/SoundId.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 
@@ -73,7 +74,7 @@ void SetBaseDoor::UpdateBody(float dt) {
         m_particleCtrl->Update(dt);
     }
     if (m_flags.Test(FLAG_MOVING)) {
-        AudioManager::Instance()->Play(0x7849, &m_charInfo->m_position, this,
+        AudioManager::Instance()->Play(SE_Z8073_MOVINGWALL_LP, &m_charInfo->m_position, this,
                                        SE_OPTION_POSITION | SE_OPTION_RENEW, 0, 2);
     }
 
@@ -119,7 +120,8 @@ void SetBaseDoor::UpdateBody(float dt) {
             if (m_particleCtrl.get() != 0) {
                 m_particleCtrl->Hide();
             }
-            AudioManager::Instance()->Play(0x783C, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
+            AudioManager::Instance()->Play(SE_Z8060_DOORUNLOCKED, &m_charInfo->m_position, 0,
+                                           SE_OPTION_POSITION);
         }
         break;
 
@@ -144,7 +146,8 @@ void SetBaseDoor::UpdateBody(float dt) {
         if (m_motionModel->IsMotionEnd(m_modelIndex + MOTION_MODEL_OFFSET)) {
             m_state = STATE_OPEN;
             m_flags.Reset(FLAG_MOVING);
-            AudioManager::Instance()->Play(0x7847, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
+            AudioManager::Instance()->Play(SE_Z8071_METALDOOR2, &m_charInfo->m_position, 0,
+                                           SE_OPTION_POSITION);
         }
         break;
 
@@ -174,7 +177,8 @@ void SetBaseDoor::UpdateBody(float dt) {
                 m_particleCtrl->Show();
             }
             m_flags.Reset(FLAG_MOVING);
-            AudioManager::Instance()->Play(0x7847, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
+            AudioManager::Instance()->Play(SE_Z8071_METALDOOR2, &m_charInfo->m_position, 0,
+                                           SE_OPTION_POSITION);
         }
         break;
     }

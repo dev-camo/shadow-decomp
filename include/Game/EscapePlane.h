@@ -54,8 +54,9 @@ class SetEscapePlane : public PathObject {
      * clears them (the flags constructor) and Initialize clears them again (Clear); nothing else
      * in this file clears them. */
     enum Flag {
-        FLAG_FINISHED = 0,   /* set on entering STATE_FINISHED; IsFinished returns it */
-        FLAG_STAGE_SOUND = 1 /* set by SetStage; Update then passes sound 0x7834 on every update */
+        FLAG_FINISHED = 0, /* set on entering STATE_FINISHED; IsFinished returns it */
+        /* Set by SetStage; Update then passes SE_Z8052_PLANEFLAME_LP on every update. */
+        FLAG_STAGE_SOUND = 1
     };
 
     /* Stores 800 in m_health and constructs the members, which clears m_flags; the timers, the
@@ -75,8 +76,8 @@ class SetEscapePlane : public PathObject {
      *   selected.
      * - STATE_DEFEATED sets m_timer to 4; once STATE_COUNTDOWN has counted it down to 0 or less, it
      *   sets FLAG_FINISHED and enters STATE_FINISHED.
-     * Last, while FLAG_STAGE_SOUND is set, it passes sound 0x7834 to AudioManager::Play at the
-     * character info's position with itself as owner. */
+     * Last, while FLAG_STAGE_SOUND is set, it passes SE_Z8052_PLANEFLAME_LP to AudioManager::Play
+     * at the character info's position with itself as owner. */
     virtual void Update(float dt);
     /* Builds the character info and both models, requests the attachment of the character info to
      * the first model's part 0 (EnableCollisionSetting) without testing the result (nothing is
@@ -111,16 +112,16 @@ class SetEscapePlane : public PathObject {
      * bullet, a stick, a laser or an explosion takes its damage from m_health, sets m_hitTimer to
      * 0.5 and keeps the id of the range that it hit in m_hitRangeId (field_0x20 of m_defenderRange,
      * or 0 without a range). While m_health stays above 0 the result is ATTACK_RESULT_DAMAGED and
-     * the sound 0x7830 is played at the character info's position; otherwise the result is
+     * SE_Z8048_PLANEDAMAGE is played at the character info's position; otherwise the result is
      * ATTACK_RESULT_DESTROYED. Every other attack is blocked. */
     void OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* Stage 0 releases m_particleCtrl, the frames and the targets, calls the first model's
      * DeleteAllModels and CreateModel(1, 0) (the pointer is not tested), finds the frames again,
      * places the models and, when there is a first model, creates m_particleCtrl again. Each stage
      * then passes its values to m_particleCtrl (Deactivate, PlayRefExternal, Play) when it is not
-     * null and plays the sound 0x7832 at the character info's position. Stages 0-2 also pass 2, 4
-     * or 6 to m_particleCtrl's Play when m_particleCtrl is not null and m_hitRangeId is 1, 3 or 5.
-     * Every call, whatever the stage, sets FLAG_STAGE_SOUND. */
+     * null and plays SE_Z8050_PLANEEXPL2 at the character info's position. Stages 0-2 also pass 2,
+     * 4 or 6 to m_particleCtrl's Play when m_particleCtrl is not null and m_hitRangeId is 1, 3 or
+     * 5. Every call, whatever the stage, sets FLAG_STAGE_SOUND. */
     void SetStage(int stage);
     /* Keeps the frames with the ids of s_frameIds of the first model (not tested for null) as
      * m_frames and replaces each target with a new one (fn_801E72DC(0x800)) whose range is

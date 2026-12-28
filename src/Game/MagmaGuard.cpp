@@ -15,6 +15,7 @@
 #include "Game/ResourceRequest.h"
 #include "Game/Geometry.h"
 #include "Game/TaskManager.h"
+#include "Game/SoundId.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 #include "boost/weak_ptr.hpp"
@@ -126,7 +127,7 @@ void SetMagmaGuard::UpdateBody(float dt) {
     UpdateModelMatrix();
 
     if (m_flags.Test(FLAG_ACTIVATED)) {
-        AudioManager::Instance()->Play(0x784C, &m_charInfo->m_position, this,
+        AudioManager::Instance()->Play(SE_Z8076_DEFMACHINE3_LP, &m_charInfo->m_position, this,
                                        SE_OPTION_POSITION | SE_OPTION_RENEW, 0, 2);
     }
 }
@@ -189,7 +190,8 @@ void SetMagmaGuard::OnDamage(AttackCallbackParam &param) {
             m_model->RequestMotion(0, 2);
             m_recoveryTime = 0.5f;
         }
-        AudioManager::Instance()->Play(0x784A, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
+        AudioManager::Instance()->Play(SE_Z8074_DEFMACHINE1, &m_charInfo->m_position, 0,
+                                       SE_OPTION_POSITION);
 
         /* The products are computed in single precision: the first is stored as 0x412CCCCC, one
          * unit below the nearest float to 10.8. */

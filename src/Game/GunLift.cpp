@@ -30,6 +30,7 @@
 #include "Game/MotionControl.h"
 #include "Game/NearZero.h"
 #include "Game/ResourceRequest.h"
+#include "Game/SoundId.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 
@@ -237,7 +238,8 @@ void GunLift::fn_801B62C4(const boost::weak_ptr<CharInfo> &character) {
     m_gunParticleCtrl->PlayRefExternal(502);
 
     m_effect = PlayCommonEffect(&m_position, 0xCC);
-    AudioManager::Instance()->Play(0x7637, &m_gunInfo->m_position, 0, SE_OPTION_POSITION);
+    AudioManager::Instance()->Play(SE_Z6055_GUNLIFT3, &m_gunInfo->m_position, 0,
+                                   SE_OPTION_POSITION);
 }
 
 void GunLift::SendStartJump() {
@@ -319,7 +321,7 @@ void GunLift::Update(float dt) {
             m_speed = 0.0f;
 
             if (m_liftFlags.Test(FLAG_MOVE_SOUND_PLAYING)) {
-                AudioManager::Instance()->Play(0x7636, &m_turretInfo->m_position, 0,
+                AudioManager::Instance()->Play(SE_Z6054_GUNLIFT2, &m_turretInfo->m_position, 0,
                                                SE_OPTION_POSITION);
                 m_moveSound.Stop();
                 m_accelerateSound.Stop();
@@ -327,14 +329,15 @@ void GunLift::Update(float dt) {
             }
         } else {
             if (!m_liftFlags.Test(FLAG_MOVE_SOUND_PLAYING)) {
-                m_moveSound = PlayLoopFollowing(0x7635, &m_liftInfo->m_position, this);
-                AudioManager::Instance()->Play(0x7636, &m_turretInfo->m_position, 0,
+                m_moveSound = PlayLoopFollowing(SE_Z6053_GUNLIFT1, &m_liftInfo->m_position, this);
+                AudioManager::Instance()->Play(SE_Z6054_GUNLIFT2, &m_turretInfo->m_position, 0,
                                                SE_OPTION_POSITION);
                 m_liftFlags.Set(FLAG_MOVE_SOUND_PLAYING);
             }
 
             if (m_liftFlags.Test(FLAG_ACCELERATING) && m_accelerateSound.m_owner == 0) {
-                m_accelerateSound = PlayLoopFollowing(0x7647, &m_liftInfo->m_position, this);
+                m_accelerateSound =
+                    PlayLoopFollowing(SE_Z6071_GUNLIFT4, &m_liftInfo->m_position, this);
             }
         }
 
@@ -402,7 +405,8 @@ void GunLift::Update(float dt) {
             if (m_shotTimer < 0.0f) {
                 Weapon::Bullet::Create(Weapon::Kind::GunBattery, params);
                 m_gunParticleCtrl->Play(503);
-                AudioManager::Instance()->Play(0x200B, &muzzle, 0, SE_OPTION_POSITION);
+                AudioManager::Instance()->Play(SE_WV11_ANTIAIRCRAFT, &muzzle, 0,
+                                               SE_OPTION_POSITION);
                 m_shotTimer = 0.0625f;
                 fn_8034DB60(m_shotObject);
                 m_shotObject = fn_8034DF48(2, -2);

@@ -21,6 +21,7 @@
 #include "Game/PlayerManager.h"
 #include "Game/TaskManager.h"
 #include "Game/ScoreData.h"
+#include "Game/SoundId.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 #include "boost/weak_ptr.hpp"
@@ -200,7 +201,8 @@ void Researcher::OnCommand(CharCommand &command) {
 
             m_model->RequestMotion(m_params.type, 2);
             m_particleCtrl->Play(-1);
-            AudioManager::Instance()->Play(0x7634, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
+            AudioManager::Instance()->Play(SE_Z6052_GOODJOB, &m_charInfo->m_position, 0,
+                                           SE_OPTION_POSITION);
             m_owner->DeactivateAndKeepState();
             m_timer = 0.5f;
             m_state = STATE_DELAY_FADE;

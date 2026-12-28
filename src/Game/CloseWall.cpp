@@ -2,10 +2,10 @@
  * instances of CLOSEWALL.BIN, each on a character info of its own, that stand half the parameter
  * "width" away from the gadget's position on either side, along its x axis turned by its y
  * rotation. When either character info receives a RideCommand while the gadget waits, the walls
- * move towards the position by "speed" times dt at each update, requesting sound 0x7849, until they
- * are s_closedOffset away from it (behaviour inferred). File name inferred from the class. Method
- * names marked "(name inferred)" are not original. Definitions are in reverse address order
- * (deferred inlining emits functions last-defined first). */
+ * move towards the position by "speed" times dt at each update, requesting SE_Z8073_MOVINGWALL_LP,
+ * until they are s_closedOffset away from it (behaviour inferred). File name inferred from the
+ * class. Method names marked "(name inferred)" are not original. Definitions are in reverse address
+ * order (deferred inlining emits functions last-defined first). */
 /* TNumEdit.h comes before CharaColliBaseCharInfo.h, in the order their names appear in the unit's
  * .rodata (alphabetical order would reverse them). */
 #include "Game/TNumEdit.h"
@@ -20,6 +20,7 @@
 #include "Game/ResourceRequest.h"
 #include "Game/Geometry.h"
 #include "Game/TaskManager.h"
+#include "Game/SoundId.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 #include "boost/weak_ptr.hpp"
@@ -98,7 +99,7 @@ void SetCloseWall::UpdateBody(float dt) {
         m_charInfo[0]->m_position = m_position - axis;
         m_charInfo[1]->m_position = m_position + axis;
 
-        AudioManager::Instance()->Play(0x7849, 0, this, SE_OPTION_RENEW, 0, 2);
+        AudioManager::Instance()->Play(SE_Z8073_MOVINGWALL_LP, 0, this, SE_OPTION_RENEW, 0, 2);
         break;
     }
 
