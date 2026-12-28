@@ -12,24 +12,27 @@
 /* The two words that the gadget parameters "Type 0:Out 1:In" and "Range (point)" fill, in this
  * order. */
 struct BombingWallParams {
-    /* 0x0 */ u32 type; /* 0 out, 1 in (from the parameter's label) */
+    /* 0x0 */ u32 type; /* BombingWall::Type ("Type 0:Out 1:In") */
     /* 0x4 */ float range;
 };
 CHECK_SIZEOF(BombingWallParams, 0x8);
 
 /* BombingWall (class name from RTTI): a wall that breaks when the switch of its com id is on, when
- * an explosion hits it, or, for type 0 only, when the nearest character comes within its range. It
- * then shows the break effect of its type, plays a sound, turns that switch on and finishes
+ * an explosion hits it, or, for TYPE_OUT only, when the nearest character comes within its range.
+ * It then shows the break effect of its type, plays a sound, turns that switch on and finishes
  * (behaviour inferred). Method names marked "(name inferred)" are not original; all member names
  * are inferred. */
 class BombingWall : public Gadget {
   public:
+    /* Parameter "Type 0:Out 1:In" values (names from the descriptor label). */
+    enum Type { TYPE_OUT = 0, TYPE_IN = 1, TYPE_COUNT = 2 };
+
     /* State values (names inferred from UpdateBody and OnDamage). */
     enum State {
         STATE_INTACT = 0,
         /* Set by an accepted explosion attack in OnDamage; breaks the wall on the next update. */
         STATE_BREAK_BY_ATTACK = 1,
-        /* Set in UpdateBody when the switch is on or a player enters range (type 0); breaks the
+        /* Set in UpdateBody when the switch is on or a player enters range (TYPE_OUT); breaks the
          * wall on the next update. */
         STATE_BREAK_BY_TRIGGER = 2
     };

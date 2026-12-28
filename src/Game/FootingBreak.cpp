@@ -155,7 +155,7 @@ void FootingBreak::UpdateBody(float dt) {
         ApplyHover(&m_charInfo2->m_position, &m_hoverBase, m_params.hoverLength, m_hoverTime,
                    m_params.hoverSec);
         if (m_timer >= m_params.moveSec) {
-            if (m_params.type == 0) {
+            if (m_params.type == TYPE_BURST) {
                 SetState(STATE_SHAKING_FLOAT);
             } else {
                 SetState(STATE_HOVERING_SPLIT);
@@ -472,7 +472,8 @@ void FootingBreak::OnCommand2(CharCommand &command) {
 }
 
 static GadgetParamInfo s_paramInfo[] = {
-    {PARAM_UINT32, "Type 0:Burst 1:Hover", 0, 0, 1, 0.0f, 0.0f, 0.0f, GetParamName, 0},
+    {PARAM_UINT32, "Type 0:Burst 1:Hover", FootingBreak::TYPE_BURST, FootingBreak::TYPE_BURST,
+     FootingBreak::TYPE_HOVER, 0.0f, 0.0f, 0.0f, GetParamName, 0},
     {PARAM_SINGLE, "WaitSec", 0, 0, 0, 2.0f, 0.0f, 65536.0f, GetParamName, 0},
     {PARAM_SINGLE, "HoverLength point", 0, 0, 0, 20.0f, -65536.0f, 65536.0f, GetParamName, 0},
     {PARAM_SINGLE, "HoverSec", 0, 0, 0, 6.0f, 0.0f, 65536.0f, GetParamName, 0},

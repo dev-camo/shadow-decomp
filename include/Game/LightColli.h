@@ -90,7 +90,7 @@ class LightColli : public Gadget {
     };
 
     /* The values of the "Shape" parameter, named after the editor's labels. */
-    enum Shape { SHAPE_BOX = 0, SHAPE_SPHERE = 1, SHAPE_CYLINDER = 2 };
+    enum Shape { SHAPE_BOX = 0, SHAPE_SPHERE = 1, SHAPE_CYLINDER = 2, SHAPE_COUNT = 3 };
 
     /* The owner's parameter block, in the order of the type's parameter table. */
     struct Params {

@@ -221,19 +221,36 @@ void LightColli::CreateCollision() {
     }
 }
 
+namespace {
+
+/* Parameter table indices into s_paramInfo (names from the descriptor labels). */
+enum ParamIndex {
+    PARAM_TYPE = 0,
+    PARAM_SHAPE = 1,
+    PARAM_LIGHT_FLAG = 2,
+    PARAM_LIGHT_NUMBER = 3,
+    PARAM_EFFECT_FLAG = 4,
+    PARAM_EFFECT_NUMBER = 5,
+    PARAM_SCALE_X = 6,
+    PARAM_SCALE_Y = 7,
+    PARAM_SCALE_Z = 8
+};
+
+} // namespace
+
 /* The labels of the values of "Type", "Shape" and "LightNumber", the labels of "ScaleX",
  * "ScaleY" and "ScaleZ" for each shape, and the labels of the two flags. */
 static const char *s_typeLabels[3] = {"AREA", "SWITCH_ON", "SWITCH_OFF"};
-static const char *s_shapeLabels[3] = {"BOX", "SPHERE", "CYLINDER"};
+static const char *s_shapeLabels[LightColli::SHAPE_COUNT] = {"BOX", "SPHERE", "CYLINDER"};
 static const char *s_lightLabels[16] = {
     "LightNo:PLAYER_0", "LightNo:PLAYER_1", "LightNo:PLAYER_2", "LightNo:PLAYER_3",
     "LightNo:OBJECT_0", "LightNo:OBJECT_1", "LightNo:OBJECT_2", "LightNo:OBJECT_3",
     "LightNo:ENEMY_0",  "LightNo:ENEMY_1",  "LightNo:ENEMY_2",  "LightNo:ENEMY_3",
     "LightNo:KAGE",     "LightNo:OTHER_0",  "LightNo:OTHER_1",  "LightNo:OTHER_2",
 };
-static const char *s_scaleXLabels[3] = {"Scale X", "Radius", "Radius"};
-static const char *s_scaleYLabels[3] = {"Scale Y", "DoNotUse", "DoNotUse"};
-static const char *s_scaleZLabels[3] = {"Scale Z", "DoNotUse", "Length"};
+static const char *s_scaleXLabels[LightColli::SHAPE_COUNT] = {"Scale X", "Radius", "Radius"};
+static const char *s_scaleYLabels[LightColli::SHAPE_COUNT] = {"Scale Y", "DoNotUse", "DoNotUse"};
+static const char *s_scaleZLabels[LightColli::SHAPE_COUNT] = {"Scale Z", "DoNotUse", "Length"};
 static const char *s_lightFlagLabels[2] = {"Light OFF", "Light ON"};
 static const char *s_effectFlagLabels[2] = {"Effect OFF", "Effect ON"};
 
@@ -244,30 +261,30 @@ static const char *s_effectFlagLabels[2] = {"Effect OFF", "Effect ON"};
  * label tables without a range check; the table limits them to 0 through 2 for "Type" and
  * "Shape", 0 and 1 for the flags and 0 through 15 for "LightNumber". A stored shape outside 0
  * through 2 is reset to 0 at the start of every call. */
-static s32 s_shape = 0;
-static s32 s_type = 0;
+static s32 s_shape = LightColli::SHAPE_BOX;
+static s32 s_type = LightColli::TYPE_AREA;
 static s32 s_lightFlag = 0;
 static s32 s_effectFlag = 0;
 
 static const char *GetParamLabel(GadgetParamCursor *cursor) {
-    if (s_shape < 0 || 2 < s_shape) {
-        s_shape = 0;
+    if (s_shape < LightColli::SHAPE_BOX || LightColli::SHAPE_CYLINDER < s_shape) {
+        s_shape = LightColli::SHAPE_BOX;
     }
 
     static const char *s_effectNumberLabel = "EffectNumber";
     static const char *s_unusedLabel = "DoNotUse";
 
     switch (cursor->m_index) {
-    case 0:
+    case PARAM_TYPE:
         s_type = cursor->m_value;
         return s_typeLabels[cursor->m_value];
-    case 1:
+    case PARAM_SHAPE:
         s_shape = cursor->m_value;
         return s_shapeLabels[s_shape];
-    case 2:
+    case PARAM_LIGHT_FLAG:
         s_lightFlag = cursor->m_value;
         return s_lightFlagLabels[cursor->m_value];
-    case 3: {
+    case PARAM_LIGHT_NUMBER: {
         bool unused = s_lightFlag == 0 || s_type == LightColli::TYPE_SWITCH_OFF;
 
         if (unused) {
@@ -275,10 +292,10 @@ static const char *GetParamLabel(GadgetParamCursor *cursor) {
         }
         return s_lightLabels[cursor->m_value];
     }
-    case 4:
+    case PARAM_EFFECT_FLAG:
         s_effectFlag = cursor->m_value;
         return s_effectFlagLabels[cursor->m_value];
-    case 5: {
+    case PARAM_EFFECT_NUMBER: {
         bool unused = s_effectFlag == 0 || s_type == LightColli::TYPE_SWITCH_OFF;
 
         if (unused) {
@@ -286,11 +303,11 @@ static const char *GetParamLabel(GadgetParamCursor *cursor) {
         }
         return s_effectNumberLabel;
     }
-    case 6:
+    case PARAM_SCALE_X:
         return s_scaleXLabels[s_shape];
-    case 7:
+    case PARAM_SCALE_Y:
         return s_scaleYLabels[s_shape];
-    case 8:
+    case PARAM_SCALE_Z:
         return s_scaleZLabels[s_shape];
     }
 
@@ -298,8 +315,10 @@ static const char *GetParamLabel(GadgetParamCursor *cursor) {
 }
 
 static GadgetParamInfo s_paramInfo[] = {
-    {PARAM_SINT32, "Type", 0, 0, 2, 0.0f, 0.0f, 0.0f, GetParamLabel, 0},
-    {PARAM_SINT32, "Shape", 0, 0, 2, 0.0f, 0.0f, 0.0f, GetParamLabel, 0},
+    {PARAM_SINT32, "Type", LightColli::TYPE_AREA, LightColli::TYPE_AREA,
+     LightColli::TYPE_SWITCH_OFF, 0.0f, 0.0f, 0.0f, GetParamLabel, 0},
+    {PARAM_SINT32, "Shape", LightColli::SHAPE_BOX, LightColli::SHAPE_BOX,
+     LightColli::SHAPE_CYLINDER, 0.0f, 0.0f, 0.0f, GetParamLabel, 0},
     {PARAM_SINT32, "LightFlag", 1, 0, 1, 0.0f, 0.0f, 0.0f, GetParamLabel, 0},
     {PARAM_SINT32, "LightNumber", 0, 0, 15, 0.0f, 0.0f, 0.0f, GetParamLabel, 0},
     {PARAM_SINT32, "EffectFlag", 0, 0, 1, 0.0f, 0.0f, 0.0f, GetParamLabel, 0},
