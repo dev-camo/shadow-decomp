@@ -97,7 +97,7 @@ EffectShimmer::EffectShimmer(UnkEffectElementData10 *definition, EffectLaunchInf
     m_command = definition->command;
     UnkEffectShimmerData *parameters = definition->parameters;
     switch (parameters->type) {
-    case 0: {
+    case EFFECT_SHIMMER_WAVE: {
         UnkEffectShimmerData0 *data = static_cast<UnkEffectShimmerData0 *>(parameters);
         m_divisions[0] = data->divisions[0];
         m_divisions[1] = data->divisions[1];
@@ -111,7 +111,7 @@ EffectShimmer::EffectShimmer(UnkEffectElementData10 *definition, EffectLaunchInf
         m_waveLength.y = data->waveLength.y;
         break;
     }
-    case 1: {
+    case EFFECT_SHIMMER_RADIAL: {
         UnkEffectShimmerData1 *data = static_cast<UnkEffectShimmerData1 *>(parameters);
         m_divisions[0] = data->divisions[0];
         m_divisions[1] = data->divisions[1];

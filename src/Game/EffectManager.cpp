@@ -86,7 +86,7 @@ void EffectElement::UpdateTransform(float deltaTime) {
     m_previousTranslation = position;
 }
 
-EffectManager::EffectManager() : m_hidden(false), m_paused(false), m_lastError(0) {}
+EffectManager::EffectManager() : m_hidden(false), m_paused(false), m_lastError(ERROR_NONE) {}
 
 EffectManager::~EffectManager() {}
 
@@ -96,11 +96,11 @@ bool EffectManager::RelocateEffectFile(void *data) {
     }
     UnkEffectFileData *file = static_cast<UnkEffectFileData *>(data);
     if (std::strncmp(file->signature, "EFFD", 4) != 0) {
-        m_lastError = 2;
+        m_lastError = ERROR_BAD_SIGNATURE;
         return false;
     }
     if (file->version < 1) {
-        m_lastError = 3;
+        m_lastError = ERROR_UNSUPPORTED_VERSION;
         return false;
     }
     if (file->relocated != 0) {
@@ -256,9 +256,9 @@ EffectElement *EffectManager::CreateElement(UnkEffectElementData *definition,
 
 boost::weak_ptr<EffectElement> EffectManager::Create(EffectLaunchInfo *info, int id) {
     boost::weak_ptr<EffectElement> result;
-    m_lastError = 0;
+    m_lastError = ERROR_NONE;
     if (info == 0) {
-        m_lastError = 1;
+        m_lastError = ERROR_NULL_LAUNCH_INFO;
         return result;
     }
     if (!RelocateEffectFile(info->m_file)) {
@@ -273,13 +273,13 @@ boost::weak_ptr<EffectElement> EffectManager::Create(EffectLaunchInfo *info, int
         definition = definition->next;
     }
     if (definition == 0) {
-        m_lastError = 4;
+        m_lastError = ERROR_ELEMENT_NOT_FOUND;
         return result;
     }
 
     boost::shared_ptr<EffectElement> element(CreateElement(definition, info));
     if (element.get() == 0 || !element->HasFlags(ELEMENT_ACTIVE)) {
-        m_lastError = 5;
+        m_lastError = ERROR_CREATE_ELEMENT_FAILED;
         return result;
     }
     if (m_updateTail.get() == 0) {

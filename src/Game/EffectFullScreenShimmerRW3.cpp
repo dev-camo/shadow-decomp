@@ -491,7 +491,7 @@ EffectShimmerRW3::EffectShimmerRW3(System::UnkEffectElementData10 *definition,
         m_vertices[i].a = 0xFF;
     }
     switch (m_parameters->type) {
-    case 0:
+    case System::EFFECT_SHIMMER_WAVE:
         // The original adds one byte, although Update writes one additional float.
         m_offsetsX = static_cast<float *>(system->Allocate(sizeof(float) * m_divisions[0] + 1));
         if (m_offsetsX == 0) {
@@ -535,7 +535,7 @@ void EffectShimmerRW3::Update(float deltaTime) {
     }
     float twoPi = 2.0f * g_pi;
     switch (m_parameters->type) {
-    case 0: {
+    case System::EFFECT_SHIMMER_WAVE: {
         m_phaseX += deltaTime / 60.0f;
         m_phaseY += deltaTime / 60.0f;
         if (m_cycle.x > 0.0001f) {
@@ -560,7 +560,7 @@ void EffectShimmerRW3::Update(float deltaTime) {
         }
         break;
     }
-    case 1:
+    case System::EFFECT_SHIMMER_RADIAL:
         m_phaseX += deltaTime / 60.0f;
         if (m_repetitions == 0 && m_cycle.x > 0.0001f) {
             while (m_phaseX > m_cycle.x) {
@@ -691,7 +691,7 @@ void EffectShimmerRW3::Render() {
     unsigned char alpha = definition->alpha;
     float twoPi = 2.0f * g_pi;
     switch (m_parameters->type) {
-    case 0:
+    case System::EFFECT_SHIMMER_WAVE:
         for (i = 0; i < m_divisions[1]; ++i) {
             for (j = 0; j < m_divisions[0] + 1; ++j) {
                 column = i % 2 != 0 ? m_divisions[0] - j : j;
@@ -739,7 +739,7 @@ void EffectShimmerRW3::Render() {
             }
         }
         break;
-    case 1: {
+    case System::EFFECT_SHIMMER_RADIAL: {
         bool finished = true;
         float repetitions = static_cast<float>(m_repetitions);
         frequency.x = twoPi / m_waveLength.x;
