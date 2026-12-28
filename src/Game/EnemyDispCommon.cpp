@@ -1,6 +1,7 @@
 /* EnemyDispCommon, the display component shared by the enemies (class name from RTTI); original
  * filename unknown. */
 #include "Game/EnemyDispCommon.h"
+#include "Game/EnemyEffect.h"
 #include "Game/EffectElement.h"
 #include "Game/EffectKage.h"
 #include "Game/Enemy.h"
@@ -280,8 +281,8 @@ bool EnemyDispCommon::fn_8019B40C(UnkEnemyDispEvent_8019B40C *) {
     return false;
 }
 
-/* Plays one of two sounds at random and an effect at position, turned towards direction; the
- * sounds and effect depend on the enemy kind as in fn_801834D4 (behaviour from the body). */
+/* The enemy kind selects an effect and a pair of sounds to choose from at random. The effect
+ * launcher treats the two angles from GetAngleXY and a zero z as a direction. */
 void EnemyDispCommon::fn_8019B414(const Vector3 &position, const Vector3 &direction) {
     Vector3 angles(0.0f, 0.0f, 0.0f);
     GetAngleXY(direction, &angles.x, &angles.y);
@@ -295,7 +296,7 @@ void EnemyDispCommon::fn_8019B414(const Vector3 &position, const Vector3 &direct
                 AudioManager::Instance()->Play(0x6001, &m_enemy->GetPosition(), 0,
                                                SE_OPTION_POSITION);
             }
-            fn_801A1F54(&position, &angles, 0x225);
+            LaunchEnemyEffectAtDirection(position, &angles, 0x225);
         } else {
             if (static_cast<int>(2.0f * RandomFloat()) != 0) {
                 AudioManager::Instance()->Play(0x6002, &m_enemy->GetPosition(), 0,
@@ -304,7 +305,7 @@ void EnemyDispCommon::fn_8019B414(const Vector3 &position, const Vector3 &direct
                 AudioManager::Instance()->Play(0x6003, &m_enemy->GetPosition(), 0,
                                                SE_OPTION_POSITION);
             }
-            fn_801A1F54(&position, &angles, 0x6A);
+            LaunchEnemyEffectAtDirection(position, &angles, 0x6A);
         }
         break;
     case ENEMY_GROUP_BK:
@@ -313,7 +314,7 @@ void EnemyDispCommon::fn_8019B414(const Vector3 &position, const Vector3 &direct
         } else {
             AudioManager::Instance()->Play(0x6005, &m_enemy->GetPosition(), 0, SE_OPTION_POSITION);
         }
-        fn_801A1F54(&position, &angles, 0x69);
+        LaunchEnemyEffectAtDirection(position, &angles, 0x69);
         break;
     case ENEMY_GROUP_EGG:
         if (static_cast<int>(2.0f * RandomFloat()) != 0) {
@@ -321,7 +322,7 @@ void EnemyDispCommon::fn_8019B414(const Vector3 &position, const Vector3 &direct
         } else {
             AudioManager::Instance()->Play(0x6003, &m_enemy->GetPosition(), 0, SE_OPTION_POSITION);
         }
-        fn_801A1F54(&position, &angles, 0x6A);
+        LaunchEnemyEffectAtDirection(position, &angles, 0x6A);
         break;
     }
 }
@@ -334,7 +335,7 @@ void EnemyDispCommon::fn_801834D4() {
         switch (m_enemy->m_parameter->GetGroup()) {
         case ENEMY_GROUP_GUN:
             if (m_enemy->GetKind() != ENEMY_GUN_SOLDIER) {
-                fn_801A1ED8(frame, 0x72);
+                LaunchEnemyEffectAtMatrix(frame, 0x72);
                 if (m_enemy->GetKind() == ENEMY_GUN_BIGFOOT) {
                     AudioManager::Instance()->Play(0x6008, &m_enemy->GetPosition(), 0,
                                                    SE_OPTION_POSITION);
@@ -346,11 +347,11 @@ void EnemyDispCommon::fn_801834D4() {
             break;
         case ENEMY_GROUP_BK:
             AudioManager::Instance()->Play(0x6009, &m_enemy->GetPosition(), 0, SE_OPTION_POSITION);
-            fn_801A1ED8(frame, 0x78);
+            LaunchEnemyEffectAtMatrix(frame, 0x78);
             break;
         case ENEMY_GROUP_EGG:
             AudioManager::Instance()->Play(0x6007, &m_enemy->GetPosition(), 0, SE_OPTION_POSITION);
-            fn_801A1ED8(frame, 0x72);
+            LaunchEnemyEffectAtMatrix(frame, 0x72);
             break;
         }
     }
@@ -360,7 +361,7 @@ void EnemyDispCommon::fn_801834D4() {
 void EnemyDispCommon::fn_801812C8() {
     Matrix34 *frame = fn_8019448C(m_enemy->m_parameter->fn_80192B58());
     if (frame) {
-        fn_801A1ED8(frame, 0xE0);
+        LaunchEnemyEffectAtMatrix(frame, 0xE0);
     }
 }
 
@@ -369,7 +370,7 @@ void EnemyDispCommon::fn_801812C8() {
 void EnemyDispCommon::fn_8019B418() {
     Matrix34 *frame = fn_8019448C(m_enemy->m_parameter->fn_80192B58());
     if (frame) {
-        fn_801A1ED8(frame, 0xE0);
+        LaunchEnemyEffectAtMatrix(frame, 0xE0);
         fn_8019AA40(m_enemy, 0xE015, true);
     }
 }

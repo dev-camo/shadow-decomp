@@ -21,6 +21,7 @@
 #include "Game/AngleConversion.h"
 #include "Game/Enemy.h"
 #include "Game/EnemyDispFunc.h"
+#include "Game/EnemyEffect.h"
 #include "Game/EnemyMotionEventArg.h"
 #include "Game/EnemyVacuumObject.h"
 #include "Game/Gadget.h"
@@ -284,7 +285,7 @@ void BkChibiChaos::Update(float dt) {
         }
         return;
     case STATE_DEAD:
-        fn_801A1F1C(&m_charInfo->m_position, 0x2D0);
+        LaunchEnemyEffectAtPosition(m_charInfo->m_position, 0x2D0);
         delete this;
         return;
     }
@@ -603,7 +604,7 @@ void BkChaos::fn_8019B3A8(float dt) {
     EnemyDispCommon::fn_8019B3A8(dt);
     if (m_bodyScale > 0.2f) {
         if (m_bodyEffect.expired()) {
-            m_bodyEffect = fn_801A1E48(fn_8019448C(0x1F40), 0x2AB);
+            m_bodyEffect = LaunchEnemyEffectFollowingMatrix(fn_8019448C(0x1F40), 0x2AB);
         }
     } else if (!m_bodyEffect.expired()) {
         m_bodyEffect.lock()->RequestStop();
@@ -672,11 +673,11 @@ bool BkChaos::fn_8019B40C(UnkEnemyDispEvent_8019B40C *event) {
 void BkChaos::fn_801834D4() {
     Matrix34 *matrix = fn_8019448C(0x1388);
     if (matrix != 0) {
-        fn_801A1ED8(matrix, 0x72);
+        LaunchEnemyEffectAtMatrix(matrix, 0x72);
     }
     matrix = fn_8019448C(0x1F40);
     if (matrix != 0) {
-        fn_801A1ED8(matrix, 0x1F3);
+        LaunchEnemyEffectAtMatrix(matrix, 0x1F3);
     }
     fn_8019AA40(this, 0x6007, true);
 }

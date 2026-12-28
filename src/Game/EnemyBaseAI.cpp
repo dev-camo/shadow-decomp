@@ -10,7 +10,7 @@
 #include "Game/CharInfo.h"
 #include "Game/Enemy.h"
 #include "Game/EnemyCharInfo.h"
-#include "Game/EnemyDispCommon.h"
+#include "Game/EnemyEffect.h"
 #include "Game/EnemyDispFunc.h"
 #include "Game/EnemyManager.h"
 #include "Game/EnemyMoveFunc.h"
@@ -426,7 +426,7 @@ void EnemyBaseAI::fn_8019DC9C(CharCommand &command) {
         m_enemy->m_status->AddHp(recover.m_amount);
         Matrix34 *matrix = m_enemy->m_display->fn_8019448C(m_enemy->m_parameter->fn_80192B58());
         if (matrix != 0) {
-            fn_801A1ED8(matrix, 0x2AA);
+            LaunchEnemyEffectAtMatrix(matrix, 0x2AA);
             fn_8019AA40(m_enemy, 0xE02F, true);
         }
         if (!m_enemy->m_status->fn_8017B83C()->Test(0xD) && !recover.m_sender.expired()) {

@@ -21,7 +21,7 @@
 #include "Game/ResourceManager.h"
 #include "Game/AudioManager.h"
 #include "Game/UnkMotionEventPayload_802A5A20.h"
-#include "Game/EnemyDispCommon.h"
+#include "Game/EnemyEffect.h"
 #include "Game/Player.h"
 #include "Game/PlayerManage.h"
 #include "Game/StageStatus.h"
@@ -197,7 +197,7 @@ void DevilDoomCtrlUnit_AttackCallbackEye::OnDamage(AttackCallbackParam &param) {
 
     m_devilDoomParam->AddCtrlUnit(new BossCtrlUnit_DamageEff(m_devilDoomParam));
     Vector3 effectVector(g_zeroVector);
-    fn_801A1F54(&param.m_point, &effectVector, 0x69);
+    LaunchEnemyEffectAtDirection(param.m_point, &effectVector, 0x69);
     AudioManager::Instance()->Play(0x8142, &param.m_point, 0, SE_OPTION_POSITION);
 
     float previousHealth = m_devilDoomParam->m_hp;

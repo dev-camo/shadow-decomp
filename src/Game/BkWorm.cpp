@@ -7,6 +7,7 @@
 #include "Game/CharInfo.h"
 #include "Game/EffectElement.h"
 #include "Game/EnemyCharInfo.h"
+#include "Game/EnemyEffect.h"
 #include "Game/Gadget.h"
 #include "Game/GadgetParamCursor.h"
 #include "Game/GadgetTypeInfo.h"
@@ -75,9 +76,10 @@ const Unk801A35ACEntry lbl_804C9820[3] = {
 };
 const int lbl_804C982C[3] = {6, 7, 8};
 
-/* The second vector BkWormBase passes to fn_801A1F54 with its effects (constructed at startup).
- * Its middle value is 90 degrees converted to radians, so it is probably a set of angles. */
-static Vector3 s_effectAngles(0.0f, ToRadians(90.0f), 0.0f);
+/* All three hole effects pass this upward vector to LaunchAtDirection. The angle conversion sets
+ * its length. Events 5 and 10 use "WormHole_0601" (0x293) on stage 601 and "WormHole" (0x85)
+ * elsewhere. */
+static Vector3 s_holeDirection(0.0f, ToRadians(90.0f), 0.0f);
 
 BkWormBase::BkWormBase() : EnemyWalkerCommon(ENEMY_BK_WORM) {
     SetEnemy(this);
@@ -87,13 +89,13 @@ BkWormBase::BkWormBase() : EnemyWalkerCommon(ENEMY_BK_WORM) {
 }
 
 BkWormBase::~BkWormBase() {
-    boost::shared_ptr<EffectElement> effect = m_nodeEffect.lock();
+    boost::shared_ptr<EffectElement> effect = m_breathEffect.lock();
     if (effect) {
         effect->SetMatrixSource(0);
         effect->RequestStop();
     }
     for (int i = 0; i < 2; i++) {
-        StopBurrowEffect(i);
+        StopHoleEffect(i);
     }
     for (int i = 0; i < 6; i++) {
         field_0x2B4[i].reset();
@@ -161,13 +163,13 @@ void BkWormBase::fn_8019B3A8(float dt) {
         }
     }
     if (m_enemy->m_status->fn_8017B728()) {
-        boost::shared_ptr<EffectElement> effect = m_nodeEffect.lock();
+        boost::shared_ptr<EffectElement> effect = m_breathEffect.lock();
         if (effect) {
             effect->RequestStop();
         }
-    } else if (m_nodeEffect.expired()) {
+    } else if (m_breathEffect.expired()) {
         Matrix34 *frame = fn_8019448C(0xBBF);
-        m_nodeEffect = fn_801A1E48(frame, 0x6D);
+        m_breathEffect = LaunchEnemyEffectFollowingMatrix(frame, 0x6D);
     }
 }
 
@@ -184,7 +186,7 @@ void BkWormBase::fn_801834D4() {
     if (frame) {
         AudioManager::Instance()->Play(0x6009, &m_enemy->GetPosition(), 0, SE_OPTION_POSITION);
         AudioManager::Instance()->Play(0x602B, &m_enemy->GetPosition(), 0, SE_OPTION_POSITION);
-        fn_801A1ED8(frame, 0x6E);
+        LaunchEnemyEffectAtMatrix(frame, 0x6E); // Worm_Dead
     }
 }
 
@@ -199,9 +201,9 @@ bool BkWormBase::fn_8019B40C(UnkEnemyDispEvent_8019B40C *event) {
         fn_8034DE08(8, &GetPosition(), -2);
         fn_8019AA40(this, 0x6023, true);
         if (g_gameState.currentStage.stageNumber == 601) {
-            fn_801A1F54(&m_enemy->GetPosition(), &s_effectAngles, 0x293);
+            LaunchEnemyEffectAtDirection(m_enemy->GetPosition(), &s_holeDirection, 0x293);
         } else {
-            fn_801A1F54(&m_enemy->GetPosition(), &s_effectAngles, 0x85);
+            LaunchEnemyEffectAtDirection(m_enemy->GetPosition(), &s_holeDirection, 0x85);
         }
         break;
     case 19:
@@ -218,25 +220,25 @@ bool BkWormBase::fn_8019B40C(UnkEnemyDispEvent_8019B40C *event) {
         UnkManager_80009548::Instance()->StartShake(
             0.5f, SonicteamUSA::System::Camera::CAMERA_SHAKE_WEAK, 0);
         fn_8034DE08(8, &GetPosition(), -2);
-        StopBurrowEffect(1);
+        StopHoleEffect(1);
         AudioManager::Instance()->Play(0x6023, &m_enemy->field_0x6C, 0, SE_OPTION_POSITION);
         if (g_gameState.currentStage.stageNumber == 601) {
-            fn_801A1F54(&m_enemy->field_0x6C, &s_effectAngles, 0x293);
+            LaunchEnemyEffectAtDirection(m_enemy->field_0x6C, &s_holeDirection, 0x293);
         } else {
-            fn_801A1F54(&m_enemy->field_0x6C, &s_effectAngles, 0x85);
+            LaunchEnemyEffectAtDirection(m_enemy->field_0x6C, &s_holeDirection, 0x85);
         }
         break;
     }
     return true;
 }
 
-void BkWormBase::PlayBurrowEffect(const Vector3 *position, int index) {
-    StopBurrowEffect(index);
-    m_burrowEffects[index] = fn_801A1F54(position, &s_effectAngles, 0x83);
+void BkWormBase::PlayHoleEffect(const Vector3 &position, int index) {
+    StopHoleEffect(index);
+    m_holeEffects[index] = LaunchEnemyEffectAtDirection(position, &s_holeDirection, 0x83);
 }
 
-void BkWormBase::StopBurrowEffect(int index) {
-    boost::shared_ptr<EffectElement> effect = m_burrowEffects[index].lock();
+void BkWormBase::StopHoleEffect(int index) {
+    boost::shared_ptr<EffectElement> effect = m_holeEffects[index].lock();
     if (effect) {
         effect->RequestStop();
     }

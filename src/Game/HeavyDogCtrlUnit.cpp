@@ -12,7 +12,7 @@
 #include "Game/EffectManagerPJS.h"
 #include "Game/HeavyDogCtrlUnit.h"
 #include "Game/HeavyDogVarParam.h"
-#include "Game/EnemyDispCommon.h"
+#include "Game/EnemyEffect.h"
 #include "Game/MotionUtility.h"
 #include "Game/MotionBinding.h"
 #include "Game/MaterialParam.h"
@@ -417,7 +417,7 @@ bool HeavyDogCtrlUnit_RocketLauncher::Update(float arg) {
         SpawnScatteringWeapon(position, rotation, away, Weapon::Kind::RocketLauncher4,
                               m_heavyDogParam->m_params.launcherDropAmmo);
         Vector3 effectVector(g_zeroVector);
-        fn_801A1F54(&position, &effectVector, 0x72);
+        LaunchEnemyEffectAtDirection(position, &effectVector, 0x72);
         m_effect = Effect::PJS::EffectManagerPJS::Instance()->Create(
             boost::shared_ptr<EffectLaunchInfo>(m_heavyDogParam->m_effectLaunchInfo), 0xB);
         boost::shared_ptr<EffectElement> effect = m_effect.lock();

@@ -13,7 +13,7 @@
 #include "Game/EffectManagerPJS.h"
 #include "Game/EggMecaCtrlUnit.h"
 #include "Game/EggMecaVarParam.h"
-#include "Game/EnemyDispCommon.h"
+#include "Game/EnemyEffect.h"
 #include "Game/ExternalCameraRequest.h"
 #include "Game/MotionUtility.h"
 #include "Game/MotionBinding.h"
@@ -166,7 +166,7 @@ void EggMecaCtrlUnit_AttackCallback::OnDamage(AttackCallbackParam &param) {
 
     m_eggMecaParam->AddCtrlUnit(new BossCtrlUnit_DamageEff(m_eggMecaParam));
     Vector3 effectVector(g_zeroVector);
-    fn_801A1F54(&param.m_point, &effectVector, 0x225);
+    LaunchEnemyEffectAtDirection(param.m_point, &effectVector, 0x225);
 
     float previousHealth = m_eggMecaParam->m_hp;
     m_eggMecaParam->m_hp = previousHealth - param.m_damage;

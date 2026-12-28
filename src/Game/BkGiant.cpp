@@ -6,6 +6,7 @@
 #include "Game/CharaColliAttack.h"
 #include "Game/EffectElement.h"
 #include "Game/EnemyCharInfo.h"
+#include "Game/EnemyEffect.h"
 #include "Game/EnemyWeapon.h"
 #include "Game/Gadget.h"
 #include "Game/GadgetParamCursor.h"
@@ -342,7 +343,7 @@ void BkGiant::fn_801834D4() {
     Matrix34 *matrix = fn_8019448C(m_enemy->m_parameter->fn_80192B58());
     if (matrix != 0) {
         fn_8019AA40(this, 0x600A, true);
-        fn_801A1ED8(matrix, 0x23D);
+        LaunchEnemyEffectAtMatrix(matrix, 0x23D);
     }
 }
 

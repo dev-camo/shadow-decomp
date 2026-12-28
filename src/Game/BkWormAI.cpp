@@ -221,7 +221,7 @@ void EnemyAIState_BkWormAI_WaitAppear::Update() {
     switch (m_ai->field_0x24) {
     case 0:
         if (m_ai->m_enemy->IsInBoundary(*m_ai->fn_8017C3C8()) && m_ai->m_timer.IsExpired()) {
-            m_ai->m_worm->PlayBurrowEffect(&m_ai->m_enemy->GetPosition(), 1);
+            m_ai->m_worm->PlayHoleEffect(m_ai->m_enemy->GetPosition(), 1);
             m_ai->m_timer.Set(1.0f);
             m_ai->field_0x24++;
         }
@@ -322,7 +322,7 @@ void EnemyAIState_BkWormAI_Move::Update() {
     case 0:
         if (m_ai->field_0x60.fn_8019F53C(&direction)) {
             m_ai->m_enemy->m_status->fn_8017B61C(5, true);
-            m_ai->m_worm->PlayBurrowEffect(&m_ai->m_enemy->field_0x6C, 0);
+            m_ai->m_worm->PlayHoleEffect(m_ai->m_enemy->field_0x6C, 0);
             m_ai->m_enemy->m_status->fn_8017B7D8(true, false);
             m_ai->m_enemy->m_status->fn_801A7F64(false);
             m_ai->m_waitToAppear = true;
@@ -338,7 +338,7 @@ void EnemyAIState_BkWormAI_Move::Update() {
             const Vector3 &target = m_ai->m_enemy->field_0x6C;
             Vector3 &current = m_ai->m_enemy->GetPosition();
             current = target;
-            m_ai->m_worm->StopBurrowEffect(0);
+            m_ai->m_worm->StopHoleEffect(0);
             m_ai->field_0x28.fn_8019F9F0();
             m_ai->field_0x28.fn_8019F944(EnemyAIState_BkWormAI_WaitAppear::Instance());
         }
