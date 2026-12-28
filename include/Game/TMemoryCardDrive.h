@@ -166,58 +166,59 @@ class TMemoryCardDrive {
         } while (result == CARD_RESULT_BUSY);
         return result;
     }
-    /* Mode 14 exec: reads the status of each directory entry and counts the files with the game's
-     * company and game codes whose names contain the requested name. */
+    /* MODE_EXIST_NUM exec: reads the status of each directory entry and counts the files with the
+     * game's company and game codes whose names contain the requested name. */
     void ExecExistNum();
-    /* Mode 14 start. */
+    /* MODE_EXIST_NUM start. */
     bool StartExistNum();
-    /* Mode 13 exec. */
+    /* MODE_SET_STATUS exec. */
     void ExecSetStatus();
-    /* Mode 13 start: writes the file status. */
+    /* MODE_SET_STATUS start: writes the file status. */
     bool StartSetStatus();
-    /* Mode 12 exec: stores the free bytes and file entries. */
+    /* MODE_FREE_BLOCKS exec: stores the free bytes and file entries. */
     void ExecFreeBlocks();
-    /* Mode 12 start. */
+    /* MODE_FREE_BLOCKS start. */
     bool StartFreeBlocks();
-    /* Mode 11 exec: after creating the file, fills its status from the header and goes to mode
-     * 13. */
+    /* MODE_WRITE exec: after creating the file, fills its status from the header and goes to
+     * MODE_SET_STATUS. */
     void ExecWrite();
-    /* Mode 11 start: writes the buffer to the file. */
+    /* MODE_WRITE start: writes the buffer to the file. */
     bool StartWrite();
-    /* Mode 10 exec. */
+    /* MODE_READ exec. */
     void ExecRead();
-    /* Mode 10 start: reads the file into the buffer. */
+    /* MODE_READ start: reads the file into the buffer. */
     bool StartRead();
-    /* Mode 9 exec. */
+    /* MODE_DELETE exec. */
     void ExecDelete();
-    /* Mode 9 start: deletes the file. */
+    /* MODE_DELETE start: deletes the file. */
     bool StartDelete();
-    /* Mode 8 exec: goes on to mode 6 with the new file open. */
+    /* MODE_CREATE exec: goes on to MODE_GET_STATUS with the new file open. */
     void ExecCreate();
-    /* Mode 8 start: creates the file. */
+    /* MODE_CREATE start: creates the file. */
     bool StartCreate();
-    /* Mode 7 exec. */
+    /* MODE_FORMAT exec. */
     void ExecFormat();
-    /* Mode 7 start: formats the card. */
+    /* MODE_FORMAT start: formats the card. */
     bool StartFormat();
-    /* Mode 6 exec: goes on to mode 10 or 11. */
+    /* MODE_GET_STATUS exec: goes on to MODE_READ or MODE_WRITE. */
     void ExecGetStatus();
-    /* Mode 6 start: reads the file status. */
+    /* MODE_GET_STATUS start: reads the file status. */
     bool StartGetStatus();
-    /* Mode 5 exec: goes on to mode 6. */
+    /* MODE_OPEN exec: goes on to MODE_GET_STATUS. */
     void ExecOpen();
-    /* Mode 5 start: opens the file. */
+    /* MODE_OPEN start: opens the file. */
     bool StartOpen();
-    /* Mode 4 exec: goes on to the mode of the request kind. */
+    /* MODE_CHECK exec: goes on to the mode of the request kind. */
     void ExecCheck();
-    /* Mode 4 start: checks the card. */
+    /* MODE_CHECK start: checks the card. */
     bool StartCheck();
-    /* Mode 3 exec: goes on to mode 4. */
+    /* MODE_MOUNT exec: goes on to MODE_CHECK. */
     void ExecMount();
-    /* Mode 3 start: mounts the card. */
+    /* MODE_MOUNT start: mounts the card. */
     bool StartMount();
-    /* Modes 2, 1 and 0 exec: probe the card and go to mode 1 when a card is present (mode 2) or to
-     * mode 2 when it is not (mode 1); mode 0 does either. */
+    /* MODE_REMOVED, MODE_INSERTED and MODE_INIT_PROBE exec: probe the card and go to MODE_INSERTED
+     * when a card is present (MODE_REMOVED) or to MODE_REMOVED when it is not (MODE_INSERTED);
+     * MODE_INIT_PROBE does either. */
     void ExecRemoved();
     void ExecInserted();
     void ExecInitProbe();
@@ -227,7 +228,7 @@ class TMemoryCardDrive {
     /* Ends the request with the result for the SDK error code cardResult. */
     void HandleCardError(s32 cardResult);
     /* Ends the request with failure (the result already stored) or success, unmounting the card
-     * and closing the file, and goes to mode 2 or 1. */
+     * and closing the file, and goes to MODE_REMOVED or MODE_INSERTED. */
     void EndRequestError();
     void EndRequestSuccess();
     /* Starts mode; m_modeStarted records whether its start function succeeded. */
@@ -235,7 +236,7 @@ class TMemoryCardDrive {
     /* Calls the exec or the start function of mode. */
     void ExecMode(int mode);
     bool StartMode(int mode);
-    /* Starts a request of kind when none is running: mode 3 mounts the card first. */
+    /* Starts a request of kind when none is running: MODE_MOUNT mounts the card first. */
     bool StartRequest(int kind);
 
     /* 0x00 */ TMemoryCardDriveWork *m_work;

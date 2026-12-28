@@ -63,6 +63,10 @@ class TMemoryCardCtrl : public Task {
         RESULT_WRONG_ENCODING = 12
     };
 
+    /* Phases of ExecWrite stored in m_writePhase (names inferred from ExecWrite; m_writePhase is a
+     * 4-byte word in the PS2 release SLUS-21261 at 0x577610, 0x577848, 0x5778F4 and 0x577A54). */
+    enum WritePhase { WRITE_PHASE_CHECK_READ = 0, WRITE_PHASE_WRITE = 1 };
+
     /* Loads the banner and icon textures and caches UnkObject_800BB74C::Instance(). */
     static void Initialize();
     /* Frees the banner and icon textures and clears g_IsWrite and the cached save pointer. */
@@ -158,7 +162,7 @@ class TMemoryCardCtrl : public Task {
     /* Slot states: SLOT_UNKNOWN at first, then SLOT_NONE (drive result RESULT_NO_FILE),
      * SLOT_VALID (data intact) or SLOT_BROKEN after ExecExistNum. */
     /* 0x0D8 */ SlotState m_slotStates[100];
-    /* 1 while ExecWrite writes, after its check read. */
+    /* WRITE_PHASE_CHECK_READ during ExecWrite's check read, WRITE_PHASE_WRITE while writing. */
     /* 0x268 */ u32 m_writePhase;
     /* 0x26C */ const char *m_baseFileName;
     /* The name passed to the listing. */
