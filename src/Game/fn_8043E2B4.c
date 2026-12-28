@@ -227,9 +227,9 @@ void gcaxSndSetMonoMix(s32 mono) {
 void gcaxSndSetSurroundMode(s32 surround) {
     g_gcaxSndWork->auxMix = surround ? TRUE : FALSE;
     if (surround) {
-        AXSetMode(2);
+        AXSetMode(AX_MODE_DPL2);
     } else {
-        AXSetMode(0);
+        AXSetMode(AX_MODE_STEREO);
     }
 }
 
@@ -252,8 +252,8 @@ void gcaxSndAxCallback(void) {
     }
 }
 
-/* Puts an effect on an aux bus (0: A, 1: B): 0 none, 1 standard reverb, 2 high-quality reverb,
- * 3 chorus, 4 delay */
+/* Puts an effect on an aux bus (GCAX_AUX_BUS_A or GCAX_AUX_BUS_B): none, standard reverb,
+ * high-quality reverb, chorus, or delay. */
 void gcaxSndSetAuxEffect(s32 bus, s32 effect) {
     GcaxAuxCallback callback;
     void *context;
@@ -261,32 +261,32 @@ void gcaxSndSetAuxEffect(s32 bus, s32 effect) {
     switch (effect) {
     default:
         return;
-    case 0:
+    case GCAX_AUX_EFFECT_NONE:
         callback = NULL;
         context = NULL;
         break;
-    case 1:
+    case GCAX_AUX_EFFECT_REVERB_STD:
         callback = (GcaxAuxCallback)AXFXReverbStdCallback;
         context = &g_gcaxSndWork->reverbStd;
         break;
-    case 2:
+    case GCAX_AUX_EFFECT_REVERB_HI:
         callback = (GcaxAuxCallback)AXFXReverbHiCallback;
         context = &g_gcaxSndWork->reverbHi;
         break;
-    case 3:
+    case GCAX_AUX_EFFECT_CHORUS:
         callback = (GcaxAuxCallback)AXFXChorusCallback;
         context = &g_gcaxSndWork->chorus;
         break;
-    case 4:
+    case GCAX_AUX_EFFECT_DELAY:
         callback = (GcaxAuxCallback)AXFXDelayCallback;
         context = &g_gcaxSndWork->delay;
         break;
     }
     switch (bus) {
-    case 0:
+    case GCAX_AUX_BUS_A:
         AXRegisterAuxACallback(callback, context);
         break;
-    case 1:
+    case GCAX_AUX_BUS_B:
         AXRegisterAuxBCallback(callback, context);
         break;
     }

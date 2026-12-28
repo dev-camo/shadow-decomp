@@ -305,7 +305,7 @@ restart:
                     if ((voice->flags &
                          (GCAX_VOICE_USED | GCAX_VOICE_STARTED | GCAX_VOICE_STOPPED)) ==
                         (GCAX_VOICE_USED | GCAX_VOICE_STARTED)) {
-                        if (voice->vpb->pb.state == 0 ||
+                        if (voice->vpb->pb.state == AX_PB_STATE_STOP ||
                             (voice->envState == GCAX_ENV_RELEASE && voice->envLevel < 0.2f)) {
                             playing--;
                         }

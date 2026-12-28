@@ -612,7 +612,7 @@ void __AXDumpVPB(AXVPB *pvpb) {
     AXPB *ppbDsp;
 
     ppbDsp = &__AXPB[pvpb->index];
-    if (ppbDsp->state == 1) {
+    if (ppbDsp->state == AX_PB_STATE_RUN) {
         __AXDepopVoice(ppbDsp);
     }
     pvpb->pb.state = ppbDsp->state = ppbDsp->update.updNum[0] = ppbDsp->update.updNum[1] =
@@ -636,7 +636,7 @@ void __AXSyncPBs(u32 lessDspCycles) {
                 __AXDepopVoice(&__AXPB[pvpb->index]);
             }
 
-            if ((pvpb->pb.state == 1) || (pvpb->updateCounter != 0)) {
+            if ((pvpb->pb.state == AX_PB_STATE_RUN) || (pvpb->updateCounter != 0)) {
                 if (pvpb->pb.srcSelect != 2) {
                     cycles += __AXSrcCycles[pvpb->pb.src.ratioHi];
                 }
@@ -685,7 +685,7 @@ AXPB *__AXGetPBs(void) {
 }
 
 void __AXSetPBDefault(AXVPB *p) {
-    p->pb.state = 0;
+    p->pb.state = AX_PB_STATE_STOP;
     p->pb.itd.flag = 0;
     p->sync = AX_SYNC_FLAG_UNK10 | AX_SYNC_FLAG_COPYUPDATE | AX_SYNC_FLAG_COPYITD |
               AX_SYNC_FLAG_COPYSTATE;
@@ -815,7 +815,7 @@ void AXSetVoiceState(AXVPB *p, u16 state) {
     old = OSDisableInterrupts();
     p->pb.state = state;
     p->sync |= AX_SYNC_FLAG_COPYSTATE;
-    if (state == 0) {
+    if (state == AX_PB_STATE_STOP) {
         p->depop = 1;
     }
     OSRestoreInterrupts(old);
@@ -1021,7 +1021,7 @@ void AXSetVoiceAddr(AXVPB *p, AXPBADDR *addr) {
     *dst = *src;
 
     switch (addr->format) {
-    case 0:
+    case AX_PB_FORMAT_ADPCM:
         ASSERTMSGLINE(1335, (addr->loopAddressLo & 0xF) > 1,
                       "*** loop address on ADPCM frame header! ***\n");
         ASSERTMSGLINE(1340, (addr->endAddressLo & 0xF) > 1,
@@ -1029,7 +1029,7 @@ void AXSetVoiceAddr(AXVPB *p, AXPBADDR *addr) {
         ASSERTMSGLINE(1345, (addr->currentAddressLo & 0xF) > 1,
                       "*** current address on ADPCM frame header! ***\n");
         break;
-    case 10:
+    case AX_PB_FORMAT_PCM16:
         dst++;
         *dst = 0;
         dst++;
@@ -1052,7 +1052,7 @@ void AXSetVoiceAddr(AXVPB *p, AXPBADDR *addr) {
         *dst = 0;
         dst++;
         break;
-    case 25:
+    case AX_PB_FORMAT_PCM8:
         dst++;
         *dst = 0;
         dst++;

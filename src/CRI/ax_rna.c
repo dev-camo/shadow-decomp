@@ -25,11 +25,6 @@
 #define AXRNA_PAN_MAX 15
 #define AXRNA_VOL_MIN -999
 
-/* values of AX that include/dolphin/ax.h does not have */
-#define AX_PB_STATE_STOP 0
-#define AX_PB_STATE_RUN 1
-#define AX_PB_FORMAT_PCM16 10
-
 /* AXRNA_OBJ.sw */
 #define AXRNA_SW_TRANS 0x01
 #define AXRNA_SW_PLAY 0x02

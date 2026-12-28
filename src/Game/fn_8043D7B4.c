@@ -117,29 +117,29 @@ void gcaxSndProcessMidiEvents(GcaxPlayer *player) {
         data2 = (event >> 8) & 0xFF;
         priority = (s8)(event & 0xFF);
         switch (status) {
-        case 0x80:
+        case GCAX_MIDI_NOTE_OFF:
             if (!(player->channels[channel].flags & GCAX_CHANNEL_SUSTAIN)) {
                 gcaxSndNoteOff(player, channel, data1, data2);
             }
             break;
-        case 0x90:
+        case GCAX_MIDI_NOTE_ON:
             if (data2 != 0) {
                 gcaxSndNoteOn(player, channel, data1, data2, priority);
             } else if (!(player->channels[channel].flags & GCAX_CHANNEL_SUSTAIN)) {
                 gcaxSndNoteOff(player, channel, data1, data2);
             }
             break;
-        case 0xA0:
+        case GCAX_MIDI_POLY_AFTERTOUCH:
             break;
-        case 0xB0:
+        case GCAX_MIDI_CONTROL_CHANGE:
             gcaxSndControlChange(player, channel, data1, data2);
             break;
-        case 0xC0:
+        case GCAX_MIDI_PROGRAM_CHANGE:
             gcaxSndProgramChange(player, channel, data1);
             break;
-        case 0xD0:
+        case GCAX_MIDI_CHANNEL_AFTERTOUCH:
             break;
-        case 0xE0:
+        case GCAX_MIDI_PITCH_BEND:
             gcaxSndPitchBend(player, channel, ((data2 & 0x7F) << 7) + (data1 & 0x7F));
             break;
         }
@@ -196,28 +196,28 @@ void gcaxSndControlChange(GcaxPlayer *player, u8 channel, u8 control, u8 value) 
 
     value &= 0x7F;
     switch (control) {
-    case 0x00:
-    case 0x20:
+    case GCAX_MIDI_CC_BANK_MSB:
+    case GCAX_MIDI_CC_BANK_LSB:
         player->channels[channel].bank = value;
         break;
-    case 0x07:
+    case GCAX_MIDI_CC_VOLUME:
         player->channels[channel].volume = value;
         gcaxSndUpdateMix(player, channel);
         break;
-    case 0x0A:
+    case GCAX_MIDI_CC_PAN:
         player->channels[channel].pan = value;
         player->channels[channel].surroundPan = -1;
         gcaxSndUpdateMix(player, channel);
         break;
-    case 0x0B:
+    case GCAX_MIDI_CC_EXPRESSION:
         player->channels[channel].expression = value;
         gcaxSndUpdateMix(player, channel);
         break;
-    case 0x3F:
+    case GCAX_MIDI_CC_SURROUND_REAR:
         player->channels[channel].surroundRear = value;
         gcaxSndUpdateMix(player, channel);
         break;
-    case 0x3E:
+    case GCAX_MIDI_CC_SURROUND_PAN:
         value &= 0x7F; /* the RC1 prototype masks it a second time */
         if (value <= 64) {
             send = value * 2;
@@ -233,16 +233,14 @@ void gcaxSndControlChange(GcaxPlayer *player, u8 channel, u8 control, u8 value) 
         player->channels[channel].surroundRear = route;
         gcaxSndUpdateMix(player, channel);
         break;
-    case 0x40:
-        /* sustain pedal */
+    case GCAX_MIDI_CC_SUSTAIN:
         if (value >= 64) {
             player->channels[channel].flags |= GCAX_CHANNEL_SUSTAIN;
         } else {
             player->channels[channel].flags &= ~GCAX_CHANNEL_SUSTAIN;
         }
         break;
-    case 0x79:
-        /* reset all controllers */
+    case GCAX_MIDI_CC_RESET_ALL_CONTROLLERS:
         gcaxSndResetChannel(player, channel);
         gcaxSndUpdateMix(player, channel);
         break;

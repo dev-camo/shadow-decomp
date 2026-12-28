@@ -235,6 +235,17 @@ typedef void (*AXCallback)();
 #define AX_DSP_SLAVE_LENGTH 0xF80
 #define AX_MAX_VOICES 64
 
+#define AX_MODE_STEREO 0
+#define AX_MODE_SURROUND 1
+#define AX_MODE_DPL2 2
+
+#define AX_PB_STATE_STOP 0
+#define AX_PB_STATE_RUN 1
+
+#define AX_PB_FORMAT_PCM16 10
+#define AX_PB_FORMAT_PCM8 25
+#define AX_PB_FORMAT_ADPCM 0
+
 #define AX_SRC_TYPE_NONE 0
 #define AX_SRC_TYPE_LINEAR 1
 #define AX_SRC_TYPE_4TAP_8K 2

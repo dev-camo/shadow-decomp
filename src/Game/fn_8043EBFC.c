@@ -22,16 +22,16 @@ s32 gcaxSndInit(void *buffer, s32 arg1, s32 arg2) {
     return 0;
 }
 
-/* 0 selects the mono mix, 1 the stereo mix */
+/* GCAX_MIX_MODE_MONO selects the mono mix, GCAX_MIX_MODE_STEREO the stereo mix. */
 s32 gcaxSndSetMixMode(s32 mode) {
     if (g_gcaxSndWork == NULL) {
         return GCAX_ERR_NOT_READY;
     }
     switch (mode) {
-    case 0:
+    case GCAX_MIX_MODE_MONO:
         gcaxSndSetMonoMix(1);
         break;
-    case 1:
+    case GCAX_MIX_MODE_STEREO:
         gcaxSndSetMonoMix(0);
         break;
     default:
@@ -122,8 +122,9 @@ s32 gcaxSndCloseLoad(void *handle) {
     return 0;
 }
 
-/* Loads the banks of a bank list file: each 16-byte entry gives a kind (1: wave and parameter
- * data, 4: sound data), a bank number and the offset of its data after the 0x20-byte header. */
+/* Loads the banks of a bank list file: each 16-byte entry gives a kind (GCAX_MLT_KIND_TONE_BANK
+ * for wave and parameter data, GCAX_MLT_KIND_SEQ_BANK for sound data), a bank number and the
+ * offset of its data after the 0x20-byte header. */
 s32 gcaxSndLoadBankList(void *handle) {
     GcaxLoad *load = handle;
     s32 result;
@@ -162,11 +163,11 @@ s32 gcaxSndLoadBankList(void *handle) {
         bank = (entry[1] >> 24) & 0xF;
         status = -1;
         switch (kind) {
-        case 1:
+        case GCAX_MLT_KIND_TONE_BANK:
             status = gcaxSndLoadToneBank(bank, data + entry[2], load->callback, load->arg,
                                          g_gcaxSndWork->loadAsync);
             break;
-        case 4:
+        case GCAX_MLT_KIND_SEQ_BANK:
             status = gcaxSndLoadSeqBank(bank, data + entry[2], load->callback, load->arg,
                                         g_gcaxSndWork->loadAsync);
             break;
@@ -265,12 +266,12 @@ s32 gcaxSndBuildMidiMessage(void *handle, GcaxMidiMessage *msg, u8 status, ...) 
     msg->status = status;
     msg->data1 = va_arg(args, int);
     switch (status & 0xF0) {
-    case 0x80:
-    case 0x90:
-    case 0xA0:
-    case 0xB0:
-    case 0xD0:
-    case 0xE0:
+    case GCAX_MIDI_NOTE_OFF:
+    case GCAX_MIDI_NOTE_ON:
+    case GCAX_MIDI_POLY_AFTERTOUCH:
+    case GCAX_MIDI_CONTROL_CHANGE:
+    case GCAX_MIDI_CHANNEL_AFTERTOUCH:
+    case GCAX_MIDI_PITCH_BEND:
         msg->data2 = va_arg(args, int);
         break;
     default:
@@ -327,7 +328,7 @@ s32 gcaxSndEnableAuxAReverb(s32 arg0, s32 arg1) {
     if (g_gcaxSndWork == NULL) {
         return GCAX_ERR_NOT_READY;
     }
-    gcaxSndSetAuxEffect(0, 2);
+    gcaxSndSetAuxEffect(GCAX_AUX_BUS_A, GCAX_AUX_EFFECT_REVERB_HI);
     return 0;
 }
 
@@ -336,7 +337,7 @@ s32 gcaxSndDisableAuxAEffect(void) {
     if (g_gcaxSndWork == NULL) {
         return GCAX_ERR_NOT_READY;
     }
-    gcaxSndSetAuxEffect(0, 0);
+    gcaxSndSetAuxEffect(GCAX_AUX_BUS_A, GCAX_AUX_EFFECT_NONE);
     return 0;
 }
 
