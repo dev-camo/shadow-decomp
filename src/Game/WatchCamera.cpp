@@ -23,6 +23,7 @@
 #include "Game/PlayerManager.h"
 #include "Game/Random.h"
 #include "Game/TaskManager.h"
+#include "Game/SoundId.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 #include "rw/rwcore.h"
@@ -349,7 +350,7 @@ float SetWatchCamera::Shoot() {
                                        Vector3(0.0f, 0.0f, 0.0f));
 
     Weapon::Bullet::Create(Weapon::Kind::GunBattery, params);
-    AudioManager::Instance()->Play(0x7840, 0, 0);
+    AudioManager::Instance()->Play(SE_Z8064_MONITORCAMERA3, 0, 0);
     return 1.0f / 12.0f;
 }
 

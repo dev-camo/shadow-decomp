@@ -48,8 +48,8 @@ class SetBaseDoor : public Gadget {
     enum Flag {
         /* Set by OnCollision, cleared at the start of each UpdateBody. */
         FLAG_TOUCHED = 0,
-        /* Set in STATE_OPENING and STATE_CLOSING, where the door plays the sound 0x7849. A key door
-         * opens without it. */
+        /* Set in STATE_OPENING and STATE_CLOSING, where the door plays SE_Z8073_MOVINGWALL_LP. A
+         * key door opens without it. */
         FLAG_MOVING = 1
     };
 
@@ -61,8 +61,8 @@ class SetBaseDoor : public Gadget {
     virtual ~SetBaseDoor();
     /* Clears FLAG_TOUCHED and passes dt to the updates of m_charCollision (which runs OnCollision
      * for the probe's hits and so may set the bit again), of the two models and of m_particleCtrl,
-     * whichever are not null. While FLAG_MOVING is set it plays the sound 0x7849 at the character
-     * info. Then, by m_state (each step only when its condition holds):
+     * whichever are not null. While FLAG_MOVING is set it plays SE_Z8073_MOVINGWALL_LP at the
+     * character info. Then, by m_state (each step only when its condition holds):
      * - STATE_START: enters STATE_LOCKED for a key door and STATE_CLOSED otherwise; when m_model is
      *   not null, creates m_particleCtrl (CreateGadgetParticleCtrl, which returns an empty pointer
      *   when its allocation fails) and walks the model's parts with GadgetModelInfo::ForAllParts,
@@ -72,18 +72,18 @@ class SetBaseDoor : public Gadget {
      *   same with m_motionParticleCtrl (without the PlayRefExternal call).
      * - STATE_LOCKED: when the switch of m_comId is on, enters STATE_UNLOCKED and shows
      *   m_motionModel, requests its motion 1, passes -1 to m_motionParticleCtrl's Play and calls
-     *   m_particleCtrl's Hide (each only when that object exists) and plays the sound 0x783C.
+     *   m_particleCtrl's Hide (each only when that object exists) and plays SE_Z8060_DOORUNLOCKED.
      *   STATE_UNLOCKED has no step.
      * - STATE_CLOSED: when FLAG_TOUCHED is set, shows m_motionModel, requests its motion 1, makes
      *   the same two particle control calls as STATE_LOCKED, enters STATE_OPENING and sets
      *   FLAG_MOVING.
      * - STATE_OPENING: when m_motionModel's motion has ended (GadgetModelInfo::IsMotionEnd), enters
-     *   STATE_OPEN, clears FLAG_MOVING and plays the sound 0x7847.
+     *   STATE_OPEN, clears FLAG_MOVING and plays SE_Z8071_METALDOOR2.
      * - STATE_OPEN: when FLAG_TOUCHED is clear, requests m_motionModel's motion 2 (when the model
      *   exists), enters STATE_CLOSING and sets FLAG_MOVING.
      * - STATE_CLOSING: when m_motionModel's motion has ended, enters STATE_CLOSED, shows m_model,
      *   sets the start frame of m_model's motion to -1 when that motion is alive and locks, calls
-     *   m_particleCtrl's Show (when it exists), clears FLAG_MOVING and plays the sound 0x7847.
+     *   m_particleCtrl's Show (when it exists), clears FLAG_MOVING and plays SE_Z8071_METALDOOR2.
      * Last it places the models (UpdateModelMatrix). STATE_OPENING calls m_motionModel, and
      * STATE_CLOSING calls m_motionModel and m_model, without checking them. */
     virtual void UpdateBody(float dt);

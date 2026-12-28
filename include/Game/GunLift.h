@@ -87,7 +87,7 @@ class GunLift : public TVehicleBase {
      * the gun's attack objects to true (each only when its collision object and then its attack
      * object lock), requests the camera (PJSCamera::CreateExternalCameraRequest), calls the gun
      * model's RequestMotion(2, 1) and sets FLAG_GUN_MOTION_ACTIVE in m_liftFlags whatever the
-     * result, creates m_gunParticleCtrl and m_effect and passes sound 0x7637 to
+     * result, creates m_gunParticleCtrl and m_effect and passes SE_Z6055_GUNLIFT3 to
      * AudioManager::Play. */
     virtual void fn_801B62C4(const boost::weak_ptr<CharInfo> &character);
     /* After TVehicleBase's: clears ELEMENT_ACTIVE of m_effect when it locks, releases m_effect and

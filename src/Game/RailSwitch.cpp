@@ -17,6 +17,7 @@
 #include "Game/ResourceRequest.h"
 #include "Game/Geometry.h"
 #include "Game/TaskManager.h"
+#include "Game/SoundId.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 #include "boost/weak_ptr.hpp"
@@ -76,13 +77,14 @@ void SetRailSwitch::UpdateBody(float dt) {
     if (m_flags.Test(FLAG_SOUND_DELAY)) {
         m_soundTime -= dt;
         if (m_soundTime <= 0.0f) {
-            AudioManager::Instance()->Play(0x7836, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
+            AudioManager::Instance()->Play(SE_Z8054_JUNCTION, &m_charInfo->m_position, 0,
+                                           SE_OPTION_POSITION);
             m_flags.Reset(FLAG_SOUND_DELAY);
         }
     }
 
     if (m_flags.Test(FLAG_ON_SOUND)) {
-        AudioManager::Instance()->Play(0x7837, &m_charInfo->m_position, this,
+        AudioManager::Instance()->Play(SE_Z8055_WARNING_LP, &m_charInfo->m_position, this,
                                        SE_OPTION_POSITION | SE_OPTION_RENEW, 0, 2);
     }
 
@@ -156,7 +158,8 @@ void SetRailSwitch::OnDamage(AttackCallbackParam &param) {
         }
 
         fn_80169B80(9, &m_charInfo->m_position);
-        AudioManager::Instance()->Play(0x7835, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
+        AudioManager::Instance()->Play(SE_Z8053_JUNCTIONSW, &m_charInfo->m_position, 0,
+                                       SE_OPTION_POSITION);
 
         CharInfoNode *node =
             CharInfoTableSingleton::Instance()->Find(CharInfo::ID_ESCAPE_PLANE_CONTROLLER);

@@ -20,6 +20,7 @@
 #include "Game/Geometry.h"
 #include "Game/TaskManager.h"
 #include "Game/ScoreData.h"
+#include "Game/SoundId.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 #include "boost/weak_ptr.hpp"
@@ -89,9 +90,10 @@ void SetDefenseWall::UpdateBody(float dt) {
 
         if (m_offset <= 0.0f) {
             m_state = STATE_LOWERED;
-            AudioManager::Instance()->Play(0x7847, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
+            AudioManager::Instance()->Play(SE_Z8071_METALDOOR2, &m_charInfo->m_position, 0,
+                                           SE_OPTION_POSITION);
         } else {
-            AudioManager::Instance()->Play(0x7849, &m_charInfo->m_position, this,
+            AudioManager::Instance()->Play(SE_Z8073_MOVINGWALL_LP, &m_charInfo->m_position, this,
                                            SE_OPTION_POSITION | SE_OPTION_RENEW, 0, 2);
         }
         break;
@@ -100,7 +102,8 @@ void SetDefenseWall::UpdateBody(float dt) {
         break;
 
     case STATE_BROKEN:
-        AudioManager::Instance()->Play(0x7848, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
+        AudioManager::Instance()->Play(SE_Z8072_METALDOOR3, &m_charInfo->m_position, 0,
+                                       SE_OPTION_POSITION);
         StartCrashEffect();
         Deactivate();
         m_state = STATE_FINISHED;

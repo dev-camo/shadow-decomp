@@ -47,8 +47,10 @@ class SetSuperComputer : public Gadget {
 
     /* m_flags bits (names inferred). */
     enum Flag {
-        FLAG_DESTROYED,    /* set in STATE_DESTROYING; plays sound 0x785F while clear */
-        FLAG_DAMAGED_SOUND /* set by EnterDamageStage, cleared on destruction; plays sound 0x7845 */
+        /* Set in STATE_DESTROYING; plays SE_Z8095_SPCOMPUTER while clear. */
+        FLAG_DESTROYED,
+        /* Set by EnterDamageStage, cleared on destruction; plays SE_Z8069_SPCOMPUTER5_LP. */
+        FLAG_DAMAGED_SOUND
     };
 
     SetSuperComputer(Task *parent, SetAdapter *owner);
@@ -81,8 +83,8 @@ class SetSuperComputer : public Gadget {
      * and DAMAGE_STAGE_3 pass it the previous stage's value (25, 50) through Deactivate and every
      * stage passes the next one (25, 50, 75, -1 for DAMAGE_STAGE_WRECK) through PlayExternal.
      * DAMAGE_STAGE_WRECK first calls StartCrashEffect, switches to the wreck model and creates a
-     * new particle control. Every stage plays sound 0x7843 and sets FLAG_DAMAGED_SOUND (name
-     * inferred). */
+     * new particle control. Every stage plays SE_Z8067_SPCOMPUTER3 and sets FLAG_DAMAGED_SOUND
+     * (name inferred). */
     void EnterDamageStage(DamageStage stage);
     /* Starts the crash effect (SetEffectCrash3D_R) with the clump of the crash part, at the
      * gadget's position plus the part's (name inferred). */

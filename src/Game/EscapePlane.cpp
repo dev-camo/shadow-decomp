@@ -28,6 +28,7 @@
 #include "boost/weak_ptr.hpp"
 #include "Game/RangeBase.h"
 #include "Game/TaskManager.h"
+#include "Game/SoundId.h"
 
 using SonicteamUSA::System::CharaColli::AttackCallbackParam;
 using SonicteamUSA::System::CharaColli::CharaColliAttack;
@@ -181,7 +182,7 @@ void SetEscapePlane::Update(float dt) {
     }
 
     if (m_flags.Test(FLAG_STAGE_SOUND)) {
-        AudioManager::Instance()->Play(0x7834, &m_charInfo->m_position, this,
+        AudioManager::Instance()->Play(SE_Z8052_PLANEFLAME_LP, &m_charInfo->m_position, this,
                                        SE_OPTION_POSITION | SE_OPTION_RENEW, 0, 2);
     }
 }
@@ -268,7 +269,8 @@ void SetEscapePlane::OnDamage(AttackCallbackParam &param) {
 
         if (m_health > 0.0f) {
             param.m_result = ATTACK_RESULT_DAMAGED;
-            AudioManager::Instance()->Play(0x7830, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
+            AudioManager::Instance()->Play(SE_Z8048_PLANEDAMAGE, &m_charInfo->m_position, 0,
+                                           SE_OPTION_POSITION);
         } else {
             param.m_result = ATTACK_RESULT_DESTROYED;
         }
@@ -295,7 +297,8 @@ void SetEscapePlane::SetStage(int stage) {
         if (m_particleCtrl.get() != 0) {
             m_particleCtrl->PlayRefExternal(25);
         }
-        AudioManager::Instance()->Play(0x7832, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
+        AudioManager::Instance()->Play(SE_Z8050_PLANEEXPL2, &m_charInfo->m_position, 0,
+                                       SE_OPTION_POSITION);
         break;
 
     case 1:
@@ -303,7 +306,8 @@ void SetEscapePlane::SetStage(int stage) {
             m_particleCtrl->Deactivate(25);
             m_particleCtrl->PlayRefExternal(50);
         }
-        AudioManager::Instance()->Play(0x7832, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
+        AudioManager::Instance()->Play(SE_Z8050_PLANEEXPL2, &m_charInfo->m_position, 0,
+                                       SE_OPTION_POSITION);
         break;
 
     case 2:
@@ -311,7 +315,8 @@ void SetEscapePlane::SetStage(int stage) {
             m_particleCtrl->Deactivate(50);
             m_particleCtrl->PlayRefExternal(75);
         }
-        AudioManager::Instance()->Play(0x7832, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
+        AudioManager::Instance()->Play(SE_Z8050_PLANEEXPL2, &m_charInfo->m_position, 0,
+                                       SE_OPTION_POSITION);
         break;
 
     case 3:
@@ -319,7 +324,8 @@ void SetEscapePlane::SetStage(int stage) {
             m_particleCtrl->Deactivate(75);
             m_particleCtrl->Play(100);
         }
-        AudioManager::Instance()->Play(0x7832, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
+        AudioManager::Instance()->Play(SE_Z8050_PLANEEXPL2, &m_charInfo->m_position, 0,
+                                       SE_OPTION_POSITION);
         break;
     }
 

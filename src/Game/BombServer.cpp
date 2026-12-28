@@ -16,6 +16,7 @@
 #include "Game/fn_801072C4.h"
 #include "Game/Geometry.h"
 #include "Game/TaskManager.h"
+#include "Game/SoundId.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 #include "boost/weak_ptr.hpp"
@@ -87,7 +88,7 @@ void BombServer::UpdateBody(float dt) {
             if (m_timer < 0.0f) {
                 m_probe->UnkSlot20(0x10302, -1);
                 m_particleCtrl->Play(1);
-                AudioManager::Instance()->Play(0x764F, &m_charInfo->m_position, 0,
+                AudioManager::Instance()->Play(SE_Z6079_WARPUNIT, &m_charInfo->m_position, 0,
                                                SE_OPTION_POSITION);
                 m_timer = 1.0f;
                 m_state = STATE_WAIT_SPAWN;
@@ -103,12 +104,12 @@ void BombServer::UpdateBody(float dt) {
             if (m_params.type == TYPE_BOMB) {
                 fn_800EDA3C(&m_charInfo->m_position, &m_charInfo->m_rotation,
                             boost::weak_ptr<CharInfo>(m_charInfo), m_owner->GetRangeWithMargin());
-                AudioManager::Instance()->Play(0x7632, &m_charInfo->m_position, 0,
+                AudioManager::Instance()->Play(SE_Z6050_BOMBSERVER, &m_charInfo->m_position, 0,
                                                SE_OPTION_POSITION);
             } else {
                 fn_801072C4(&m_charInfo->m_position, &m_charInfo->m_rotation,
                             boost::weak_ptr<CharInfo>(m_charInfo), m_owner->GetRangeWithMargin());
-                AudioManager::Instance()->Play(0x7633, &m_charInfo->m_position, 0,
+                AudioManager::Instance()->Play(SE_Z6051_HEELSERVER, &m_charInfo->m_position, 0,
                                                SE_OPTION_POSITION);
             }
             m_timer = 0.5f;
@@ -119,7 +120,8 @@ void BombServer::UpdateBody(float dt) {
     case STATE_COOLDOWN:
         m_timer -= dt;
         if (m_timer < 0.0f) {
-            AudioManager::Instance()->Play(0x7634, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
+            AudioManager::Instance()->Play(SE_Z6052_GOODJOB, &m_charInfo->m_position, 0,
+                                           SE_OPTION_POSITION);
             m_state = STATE_IDLE;
         }
         break;

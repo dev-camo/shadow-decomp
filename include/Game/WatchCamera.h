@@ -214,8 +214,8 @@ class SetWatchCamera : public Gadget {
     bool CanSeeTarget();
     /* Shoots a bullet of Weapon::Kind::GunBattery (Weapon::Bullet::Create) from 20 units below the
      * gadget in the direction of the sight (the zero vector when the sight is too close to
-     * normalise the difference; the sight is not checked for null). Then tries to play sound 0x7840
-     * and returns 1/12, the time until the next shot. */
+     * normalise the difference; the sight is not checked for null). Then tries to play
+     * SE_Z8064_MONITORCAMERA3 and returns 1/12, the time until the next shot. */
     float Shoot();
     /* SIGHT_STATE_PICK_GOAL: picks a goal at a random angle about the y axis and a random distance
      * up to 60 from the position of the character info that PlayerManager::GetPlayerByUser finds

@@ -17,6 +17,7 @@
 #include "Game/PlayerManager.h"
 #include "Game/TaskManager.h"
 #include "Game/ScoreData.h"
+#include "Game/SoundId.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 #include "boost/weak_ptr.hpp"
@@ -66,7 +67,8 @@ void BombingWall::UpdateBody(float dt) {
         effect.playsEffects = 1;
         SetEffectCrash3D_R(&effect);
 
-        AudioManager::Instance()->Play(0x764A, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
+        AudioManager::Instance()->Play(SE_Z6074_BRKWALL, &m_charInfo->m_position, 0,
+                                       SE_OPTION_POSITION);
         m_model->Hide();
         m_model->DisableAllCollisionSettings();
 

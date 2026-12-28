@@ -18,6 +18,7 @@
 #include "Game/ResourceRequest.h"
 #include "Game/Geometry.h"
 #include "Game/TaskManager.h"
+#include "Game/SoundId.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
 #include "layout_check.h"
@@ -45,7 +46,8 @@ class SetPopFooting : public Gadget {
 
     /* m_flags bits (name inferred from UpdateBody). */
     enum Flag {
-        /* Set while the footing is moving out or back; UpdateBody then plays sound 0x783A. */
+        /* Set while the footing is moving out or back; UpdateBody then plays
+         * SE_Z8058_SCFLDMOVING_LP. */
         FLAG_MOVING = 0
     };
 
@@ -126,7 +128,7 @@ void SetPopFooting::UpdateBody(float dt) {
     }
 
     if (m_flags.Test(FLAG_MOVING)) {
-        AudioManager::Instance()->Play(0x783A, &m_charInfo->m_position, this,
+        AudioManager::Instance()->Play(SE_Z8058_SCFLDMOVING_LP, &m_charInfo->m_position, this,
                                        SE_OPTION_POSITION | SE_OPTION_RENEW, 0, 2);
     }
 

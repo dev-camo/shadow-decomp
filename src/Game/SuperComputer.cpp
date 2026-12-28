@@ -18,6 +18,7 @@
 #include "Game/Geometry.h"
 #include "Game/TaskManager.h"
 #include "Game/ScoreData.h"
+#include "Game/SoundId.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 #include "boost/weak_ptr.hpp"
@@ -78,11 +79,11 @@ void SetSuperComputer::UpdateBody(float dt) {
     }
 
     if (m_flags.Test(FLAG_DAMAGED_SOUND)) {
-        AudioManager::Instance()->Play(0x7845, &m_charInfo->m_position, this,
+        AudioManager::Instance()->Play(SE_Z8069_SPCOMPUTER5_LP, &m_charInfo->m_position, this,
                                        SE_OPTION_POSITION | SE_OPTION_RENEW, 0, 2);
     }
     if (!m_flags.Test(FLAG_DESTROYED)) {
-        AudioManager::Instance()->Play(0x785F, &m_charInfo->m_position, this,
+        AudioManager::Instance()->Play(SE_Z8095_SPCOMPUTER, &m_charInfo->m_position, this,
                                        SE_OPTION_POSITION | SE_OPTION_RENEW, 0, 2);
     }
 
@@ -211,7 +212,8 @@ void SetSuperComputer::OnDamage(AttackCallbackParam &param) {
             }
             param.m_result = ATTACK_RESULT_DESTROYED;
         } else {
-            AudioManager::Instance()->Play(0x7841, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
+            AudioManager::Instance()->Play(SE_Z8065_SPCOMPUTER1, &m_charInfo->m_position, 0,
+                                           SE_OPTION_POSITION);
             param.m_result = ATTACK_RESULT_DAMAGED;
         }
     }
@@ -233,21 +235,24 @@ void SetSuperComputer::EnterDamageStage(DamageStage stage) {
         if (m_particleCtrl.get() != 0) {
             m_particleCtrl->PlayExternal(25);
         }
-        AudioManager::Instance()->Play(0x7843, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
+        AudioManager::Instance()->Play(SE_Z8067_SPCOMPUTER3, &m_charInfo->m_position, 0,
+                                       SE_OPTION_POSITION);
         break;
     case DAMAGE_STAGE_2:
         if (m_particleCtrl.get() != 0) {
             m_particleCtrl->Deactivate(25);
             m_particleCtrl->PlayExternal(50);
         }
-        AudioManager::Instance()->Play(0x7843, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
+        AudioManager::Instance()->Play(SE_Z8067_SPCOMPUTER3, &m_charInfo->m_position, 0,
+                                       SE_OPTION_POSITION);
         break;
     case DAMAGE_STAGE_3:
         if (m_particleCtrl.get() != 0) {
             m_particleCtrl->Deactivate(50);
             m_particleCtrl->PlayExternal(75);
         }
-        AudioManager::Instance()->Play(0x7843, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
+        AudioManager::Instance()->Play(SE_Z8067_SPCOMPUTER3, &m_charInfo->m_position, 0,
+                                       SE_OPTION_POSITION);
         break;
     case DAMAGE_STAGE_WRECK:
         StartCrashEffect();
@@ -266,7 +271,8 @@ void SetSuperComputer::EnterDamageStage(DamageStage stage) {
             m_particleCtrl->PlayExternal(-1);
         }
         UpdateModelMatrix();
-        AudioManager::Instance()->Play(0x7843, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
+        AudioManager::Instance()->Play(SE_Z8067_SPCOMPUTER3, &m_charInfo->m_position, 0,
+                                       SE_OPTION_POSITION);
         break;
     }
 
