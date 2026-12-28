@@ -17,14 +17,21 @@ namespace Fire {
 
 /* Fire::Fire (class name from RTTI; the gadget's descriptor is "FIRE"): a fire without a model. It
  * starts effect 0xA6 at the owner's position and keeps a sphere probe of radius 10 there, with a
- * GadgetCharCollision and an attack object, and a Target. While it waits (state 1), a
+ * GadgetCharCollision and an attack object, and a Target. While it waits (STATE_WAITING), a
  * VacuumCommand, a hit of its own attack (OnHitBefore) or an attack on it with a body blow, a dash,
- * a Chaos Blast or a stick (OnDamage) moves it to state 2: on the next update it starts effect
- * 0x29C at its position and finishes. The first update after construction or a reset moves it from
- * state 0 to waiting. Behaviour inferred; method names marked "(name inferred)" are not
+ * a Chaos Blast or a stick (OnDamage) puts it out: on the next update it starts effect 0x29C at its
+ * position and finishes. Behaviour inferred; method names marked "(name inferred)" are not
  * original. */
 class Fire : public Gadget {
   public:
+    /* The values of m_state (names inferred: effect 0xA6 is called "Flame" in COMMONEFFECT.EFD and
+     * effect 0x29C "Flame_off"). */
+    enum State {
+        STATE_START = 0, /* after construction or a reset, until the next update */
+        STATE_WAITING = 1,
+        STATE_OFF = 2 /* put out; the next update finishes the task */
+    };
+
     Fire(Task *parent, SetAdapter *owner);
     virtual ~Fire();
     virtual void UpdateBody(float dt);
@@ -34,21 +41,21 @@ class Fire : public Gadget {
     static void Create(SetAdapter *owner);
 
     /* Copies the owner's position, rotation and scale parameters into the gadget and returns to
-     * state 0 (name inferred). */
+     * STATE_START (name inferred). */
     void ReadOwner(SetAdapter *owner);
     /* Passes the character info's position to the effect, while it exists, and to the Target, when
      * there is one (name inferred). */
     void UpdatePositions();
     /* Clears the effect's active flag while the effect exists (name inferred). */
     void StopEffect();
-    /* The character info's command handler: a VacuumCommand moves a waiting fire to state 2 (name
+    /* The character info's command handler: a VacuumCommand puts a waiting fire out (name
      * inferred). */
     void OnCommand(CharCommand &command);
-    /* The damage callback (name inferred). A body blow, a dash, a Chaos Blast or a stick moves a
-     * waiting fire to state 2: the attacker, if any, gets SCORE_FIRE and the result is
-     * ATTACK_RESULT_DESTROYED. Every other attack is blocked. */
+    /* The damage callback (name inferred). A body blow, a dash, a Chaos Blast or a stick puts a
+     * waiting fire out: the attacker, if any, is passed to AddScore with SCORE_FIRE and the result
+     * is ATTACK_RESULT_DESTROYED. Every other attack is blocked. */
     void OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
-    /* The attack's callback before a hit (name inferred): moves a waiting fire to state 2. */
+    /* The attack's callback before a hit (name inferred): puts a waiting fire out. */
     void OnHitBefore(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
 
     static const char *s_name;
@@ -57,8 +64,7 @@ class Fire : public Gadget {
     /* 0x38 */ boost::shared_ptr<GadgetCharCollision> m_charCollision; /* of the sphere probe */
     /* 0x40 */ boost::shared_ptr<Target> m_target;
     /* 0x48 */ boost::weak_ptr<Effect::System::EffectElement> m_effect; /* effect 0xA6 */
-    /* 0 after construction or a reset, 1 waiting, 2 finishing (inferred). */
-    /* 0x50 */ s32 m_state;
+    /* 0x50 */ State m_state;
     /* The parameters "scale X", "scale Y" and "scale Z"; nothing in this file reads them. */
     /* 0x54 */ Vector3 m_scale;
 };

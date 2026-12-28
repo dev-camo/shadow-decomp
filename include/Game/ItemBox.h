@@ -42,25 +42,47 @@ CHECK_SIZEOF(SetItem::ItemBoxIcon, 0x28);
  * owns it through shared pointers): an item box holding one of the items in s_itemNames, with the
  * model 0xD7, a character info whose command handler reacts to a VacuumCommand, a BindCommand and a
  * ReleaseCommand, a draw layer that draws the item's icon and a Target. A box of type 10 (Roulette)
- * cycles through items 0-8 while m_state is 2 (see Update). While bit 0 of m_flags is set and
- * m_state is 1 or 2, a player or NPC that touches the box, or the owner of an accepted attack on
- * it, is given the item shown (GiveItem; see OnCollision and OnDamage for the conditions); a
- * VacuumCommand makes a VacuumItemBox for the item instead (see OnCommand). Behaviour inferred;
- * member names and method names are inferred from the code. */
+ * cycles through items 0-8 in STATE_ROULETTE (see Update). While FLAG_ENABLED is set and the state
+ * is STATE_WAITING or STATE_ROULETTE, GiveItem sends a player or NPC that touches the box, or the
+ * owner of an accepted attack on it, a Player::GetItemCommand for the item shown (see OnCollision
+ * and OnDamage for the conditions); a VacuumCommand makes a VacuumItemBox for the item instead (see
+ * OnCommand). Behaviour inferred; member names and method names are inferred from the code. */
 class ItemBox {
   public:
+    /* The values of m_state (names inferred). */
+    enum State {
+        STATE_START = 0, /* until the first update */
+        STATE_WAITING = 1,
+        STATE_ROULETTE = 2, /* waits as well, and changes the item shown (see Update) */
+        /* OnCollision or OnDamage has requested the item, which does not guarantee that the
+         * character got it. */
+        STATE_TAKEN = 3,
+        STATE_VACUUMED = 4 /* a VacuumCommand has used up the box */
+    };
+
+    /* Flag bits (names inferred). */
+    enum Flag {
+        FLAG_ENABLED = 0, /* touching the box or an attack opens it (see OnCommand) */
+        FLAG_TAKEN = 1,   /* the box has been used up */
+        FLAG_CALLBACKS_SET = 2
+    };
+
     /* delay goes to m_delay (see Update). */
     ItemBox(int type, float delay);
     ~ItemBox();
 
     /* Advances the model by dt (when there is one) and subtracts dt from m_delay. In the first
-     * update in which m_delay is below 0 (bit 2 of m_flags still clear), it sets the model's
+     * update in which m_delay is below 0 (FLAG_CALLBACKS_SET still clear), it sets the model's
      * collision callback and, when the model has the attack object "col", that object's callback,
-     * and sets bit 2. Then, in the same update, it acts on m_state (name inferred): state 0 becomes
-     * 1, or 2 with the item shown set to 0 for a Roulette box, and loads the icon; state 1 does
-     * nothing; in state 2 it subtracts dt from the icon's timer and, when the result is <= 0,
-     * resets the timer to 0.5 and advances the item shown by one (from 8 back to 0) and loads its
-     * icon, so the item advances at most once per update; states 3 and 4 set bit 1 of m_flags. */
+     * and sets FLAG_CALLBACKS_SET. Every update, also one before that, then acts on m_state:
+     * - STATE_START becomes STATE_WAITING, or STATE_ROULETTE with the item shown set to 0 for a
+     *   Roulette box, and the icon is loaded.
+     * - STATE_ROULETTE subtracts dt from the icon's timer and, when the result is <= 0, resets the
+     *   timer to 0.5, advances the item shown by one (from 8 back to 0) and loads its icon. An
+     *   update advances the item at most once. With the timer at 0, as UpdateModels leaves it, the
+     *   first update in this state already advances the item (unless dt is negative), so item 0 is
+     *   shown only until then.
+     * - STATE_TAKEN and STATE_VACUUMED set FLAG_TAKEN. */
     void Update(float dt);
     /* Returns fn_80169BE4 of the character info's position (name inferred): false when the squared
      * distance to the camera, or also to the second one while g_gameState.currentStage.isTwoPlayer
@@ -76,13 +98,15 @@ class ItemBox {
      * character info's position and rotation to the icon, clears the icon's timer and moves the
      * Target (when there is one) to the position (name inferred). */
     void UpdateModels();
-    /* The model's collision callback (name inferred): while bit 0 of m_flags is set and m_state is
-     * 1 or 2, gives the item shown to the first player or NPC that touches the box
-     * (ForEachPlayerOrNpcHit, GiveItem), and m_state becomes 3. */
+    /* The model's collision callback (name inferred): while FLAG_ENABLED is set and the state is
+     * STATE_WAITING or STATE_ROULETTE, passes the players and NPCs that touch the box to GiveItem
+     * (ForEachPlayerOrNpcHit), which sends the first of them the command for the item shown, and
+     * then enters STATE_TAKEN. */
     void OnCollision(ColliDetectArgs &args);
-    /* The damage callback (name inferred). While bit 0 of m_flags is set and m_state is 1 or 2, an
-     * attacker that takes items (CharInfo::CanGetItem) gets the item shown (GiveItem), m_state
-     * becomes 3 and the result is ATTACK_RESULT_DESTROYED. Every other attack is blocked. */
+    /* The damage callback (name inferred). While FLAG_ENABLED is set and the state is STATE_WAITING
+     * or STATE_ROULETTE, an attacker that takes items (CharInfo::CanGetItem) is passed to GiveItem,
+     * which sends it the command for the item shown, the state becomes STATE_TAKEN and the result
+     * is ATTACK_RESULT_DESTROYED. Every other attack is blocked. */
     void OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* Loads the icon model of the item shown, or clears both icon models when the item has none
      * (name inferred). */
@@ -91,16 +115,15 @@ class ItemBox {
      * radius 10 at the icon's position is in the current camera's view, turns the icon by the
      * angles of camera unit 0's view, moves it to the icon's position and draws it. */
     void OnDraw(RednerDrawArgs &args);
-    /* The character info's command handler (name inferred): a BindCommand clears bit 0 of m_flags
-     * and, when it is set, bit 0 of the Target's flags; a ReleaseCommand sets bit 0 of m_flags and,
-     * when it is clear, bit 0 of the Target's flags; a VacuumCommand, unless the box is taken,
-     * makes a VacuumItemBox for the item (the item shown for a Roulette box) and sets m_state to
-     * 4. */
+    /* The character info's command handler (name inferred): a BindCommand clears FLAG_ENABLED and,
+     * when it is set, bit 0 of the Target's flags; a ReleaseCommand sets FLAG_ENABLED and, when it
+     * is clear, bit 0 of the Target's flags; a VacuumCommand, unless FLAG_TAKEN is set, makes a
+     * VacuumItemBox for the item (the item shown for a Roulette box) and enters STATE_VACUUMED. */
     void OnCommand(CharCommand &command);
 
-    /* Whether the box has been used up (bit 1 of m_flags; name inferred). */
+    /* Whether the box has been used up (name inferred). */
     bool IsTaken() const {
-        return m_flags.Test(1);
+        return m_flags.Test(FLAG_TAKEN);
     }
 
     /* Item types: indices into s_itemNames (names inferred). */
@@ -118,15 +141,9 @@ class ItemBox {
     /* 0x18 */ boost::shared_ptr<Target> m_target;
     /* 0x20 */ ItemBoxIcon m_icon;
     /* 0x48 */ s32 m_type;
-    /* 0 until the first update, which sets 1 (2 for a Roulette box, whose item shown becomes 0) and
-     * loads the icon; 3 once OnCollision or OnDamage has processed an item request (which does not
-     * guarantee that the character received the item) and 4 after a VacuumCommand. The next update
-     * after 3 or 4 sets bit 1 of m_flags. */
-    /* 0x4C */ s32 m_state;
-    /* 0x50 */ float m_delay; /* seconds until the callbacks are set */
-    /* Bit 0 is set by the constructor (see OnCommand), bit 1 marks the box as taken and bit 2 is
-     * set once the callbacks are set. */
-    /* 0x54 */ BitSet32 m_flags;
+    /* 0x4C */ State m_state;
+    /* 0x50 */ float m_delay;    /* seconds until the callbacks are set */
+    /* 0x54 */ BitSet32 m_flags; /* Flag bits */
 };
 CHECK_SIZEOF(SetItem::ItemBox, 0x58);
 

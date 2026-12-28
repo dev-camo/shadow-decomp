@@ -23,9 +23,9 @@
  * by the scale parameters (name inferred). */
 static Vector3 s_size(10.0f, 12.5f, 10.0f);
 
-/* The same for the collision two above the loaded entry, which the update creates once the switch
- * is on: one for entry 0 and one for entry 1 (name inferred). */
-static Vector3 s_switchedSizes[2] = {Vector3(10.0f, 4.0f, 10.0f), Vector3(10.0f, 3.0f, 10.0f)};
+/* The same for the collision of the open cage, which the update creates once the switch is on:
+ * "bk_open" for entry 0 and "gun_open" for entry 1 (name inferred). */
+static Vector3 s_openSizes[2] = {Vector3(10.0f, 4.0f, 10.0f), Vector3(10.0f, 3.0f, 10.0f)};
 
 /* What BindOrRelease needs (name inferred): the cage's character info and which command to send, 0
  * for a BindCommand and 1 for a ReleaseCommand. */
@@ -107,27 +107,28 @@ void Cage::UpdateBody(float dt) {
     }
 
     switch (m_state) {
-    case 0:
+    case STATE_CLOSED:
         if (SwitchManager::Instance()->GetState(m_comId) == 1) {
-            m_state = 2;
+            m_state = STATE_OPEN;
 
             if (m_model.get() != 0) {
                 m_model->RequestMotion(m_loadedModel);
                 m_model->DisableAllCollisionSettings();
 
-                int switchedEntry = m_loadedModel + 2;
+                /* The ids of "bk_open" and "gun_open". */
+                int openCollisionId = m_loadedModel + 2;
 
-                m_model->EnableCollisionSetting(switchedEntry, m_charInfo);
+                m_model->EnableCollisionSetting(openCollisionId, m_charInfo);
 
-                float scaledY = m_params.scaleY * s_switchedSizes[m_loadedModel].y;
+                float scaledY = m_params.scaleY * s_openSizes[m_loadedModel].y;
 
-                m_model->SetCollisionSize(
-                    switchedEntry, -2, m_params.scaleX * s_switchedSizes[m_loadedModel].x, scaledY,
-                    m_params.scaleZ * s_switchedSizes[m_loadedModel].z);
+                m_model->SetCollisionSize(openCollisionId, -2,
+                                          m_params.scaleX * s_openSizes[m_loadedModel].x, scaledY,
+                                          m_params.scaleZ * s_openSizes[m_loadedModel].z);
 
                 Vector3 offset(0.0f, scaledY, 0.0f);
 
-                m_model->SetCollisionOffset(switchedEntry, &offset, -2);
+                m_model->SetCollisionOffset(openCollisionId, &offset, -2);
             }
 
             switch (m_params.model) {
@@ -142,10 +143,9 @@ void Cage::UpdateBody(float dt) {
             }
         }
         break;
-    case 1:
-    case 2:
-        /* State 2, set above once the switch fires, has nothing more to do; nothing in this file
-         * stores 1, but the original's dispatch tests for it. */
+    case STATE_UNUSED_1:
+    case STATE_OPEN:
+    case STATE_UNUSED_3:
         break;
     }
 
@@ -191,7 +191,7 @@ void Cage::CopyFromOwner(SetAdapter *owner) {
     owner->GetRotation(&m_charInfo->m_rotation);
     owner->GetParams(&m_params, sizeof(m_params));
     owner->GetComId(&m_comId);
-    m_state = 0;
+    m_state = STATE_CLOSED;
 }
 
 void Cage::UpdateModelMatrix() {

@@ -31,19 +31,23 @@ namespace Cage {
  * once it is on, a ReleaseCommand instead (BindOrRelease).
  *
  * Each update first advances the model when there is one (GadgetModelInfo::Update, which can run
- * the collision callback), then, in state 0 only, once the switch is on: sets state 2; when there
- * is a model, requests the motion of the loaded entry, calls the model's
- * DisableAllCollisionSettings, attempts to create the collision two above the loaded entry for the
- * character info (EnableCollisionSetting, whose result is ignored), and passes its id with
- * s_switchedSizes' factors for the loaded entry times the scale parameters to the model's
- * SetCollisionSize and with the y product as an offset to its SetCollisionOffset (both do nothing
- * when there is no such collision); then requests sound 0x1002 for "model" 0 or 0x1001 for "model"
- * 1 (any other value requests none; AudioManager::Play plays nothing when its sound setup returns
- * null), whether or not there is a model. Every update ends by placing the model when there is one.
- * CopyFromOwner sets state 0; nothing else stores a state, so state 2 lasts until the next
+ * the collision callback), then, in STATE_CLOSED only, once the switch is on: sets STATE_OPEN; when
+ * there is a model, requests the motion of the loaded entry, calls the model's
+ * DisableAllCollisionSettings, attempts to create the collision of the open cage for the character
+ * info (EnableCollisionSetting, whose result is ignored), and passes its id with s_openSizes'
+ * factors for the loaded entry times the scale parameters to the model's SetCollisionSize and with
+ * the y product as an offset to its SetCollisionOffset (both do nothing when there is no such
+ * collision); then requests sound 0x1002 for "model" 0 or 0x1001 for "model" 1 (any other value
+ * requests none; AudioManager::Play plays nothing when its sound setup returns null), whether or
+ * not there is a model. Every update ends by placing the model when there is one. CopyFromOwner
+ * sets STATE_CLOSED; nothing else stores a state, so STATE_OPEN lasts until the next
  * ResetFromOwner. */
 class Cage : public Gadget {
   public:
+    /* The values of m_state (names inferred: the data of CASE.BIN calls the collisions that the
+     * update creates for STATE_OPEN "bk_open" and "gun_open"). Nothing stores the unused ones. */
+    enum State { STATE_CLOSED = 0, STATE_UNUSED_1 = 1, STATE_OPEN = 2, STATE_UNUSED_3 = 3 };
+
     Cage(Task *parent, SetAdapter *owner);
     virtual ~Cage();
     virtual void UpdateBody(float dt);
@@ -53,8 +57,7 @@ class Cage : public Gadget {
     static void Create(SetAdapter *owner);
 
     /* Copies the owner's position, rotation, parameters (SetAdapter::GetParams, only when the
-     * owner's parameter block has their size) and com id, and sets the state to 0 (name
-     * inferred). */
+     * owner's parameter block has their size) and com id, and sets STATE_CLOSED (name inferred). */
     void CopyFromOwner(SetAdapter *owner);
     /* Places the model, when there is one, at the character info's position, turned by its y, x
      * and z rotations in that order and scaled by the scale parameters (name inferred). */
@@ -71,9 +74,7 @@ class Cage : public Gadget {
     /* 0x30 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
     /* 0x38 */ boost::shared_ptr<GadgetModelInfo> m_model;
     /* 0x40 */ CageParams m_params;
-    /* Set to 0 by CopyFromOwner and to 2 by the update (see the class comment); no other value
-     * is stored. */
-    /* 0x50 */ s32 m_state;
+    /* 0x50 */ State m_state;
     /* 0x54 */ s32 m_loadedModel; /* the model entry the model was set up with */
     /* 0x58 */ u8 m_comId;        /* the owner's com id (SetAdapter::GetComId) */
 };

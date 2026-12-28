@@ -21,12 +21,20 @@ namespace PoisonGas {
  * attack object on the probe; only when the returned weak pointer locks does it switch its attack
  * off (m_attackEnabled), open it to attacks (m_damageEnabled) and install OnDamage as its damage
  * callback. Each update first updates m_charCollision, whose collision callback (OnCollision) can
- * move the gadget to state 2, and then acts on the state: state 0 becomes waiting (state 1); in
- * state 2 it starts effect 0x29F at its position and finishes. A waiting gadget also moves to state
- * 2 on a VacuumCommand (OnCommand) or a Chaos Blast (OnDamage). Behaviour inferred; method names
- * marked "(name inferred)" are not original. */
+ * move the gadget to STATE_OFF, and then acts on the state: STATE_START becomes STATE_WAITING; in
+ * STATE_OFF it starts effect 0x29F at its position and finishes. A waiting gadget also moves to
+ * STATE_OFF on a VacuumCommand (OnCommand) or a Chaos Blast (OnDamage). Behaviour inferred; method
+ * names marked "(name inferred)" are not original. */
 class PoisonGas : public Gadget {
   public:
+    /* The values of m_state (names inferred: effect 0x8B is called "BKGas" in COMMONEFFECT.EFD and
+     * effect 0x29F "BKGas_off"). */
+    enum State {
+        STATE_START = 0, /* after construction or a reset, until the next update */
+        STATE_WAITING = 1,
+        STATE_OFF = 2 /* the next update finishes the task */
+    };
+
     PoisonGas(Task *parent, SetAdapter *owner);
     virtual ~PoisonGas();
     virtual void UpdateBody(float dt);
@@ -36,22 +44,22 @@ class PoisonGas : public Gadget {
     static void Create(SetAdapter *owner);
 
     /* Copies the owner's position, rotation and com id into the gadget, and its scale parameters
-     * when the owner's parameter block has their size (SetAdapter::GetParams), and returns to state
-     * 0 (name inferred). */
+     * when the owner's parameter block has their size (SetAdapter::GetParams), and returns to
+     * STATE_START (name inferred). */
     void ReadOwner(SetAdapter *owner);
     /* Passes the character info's position to the effect, while it exists, and to the Target, when
      * there is one (name inferred). */
     void UpdatePositions();
     /* The collision callback of m_charCollision (name inferred): when players or NPCs are in the
-     * gas, adds a score for each (AddTouchScore) and moves the gadget to state 2, whatever its
+     * gas, adds a score for each (AddTouchScore) and moves the gadget to STATE_OFF, whatever its
      * state. */
     void OnCollision(ColliDetectArgs &args);
     /* Clears the effect's active flag while the effect exists (name inferred). */
     void StopEffect();
-    /* The character info's command handler: a VacuumCommand moves a waiting gadget to state 2 (name
-     * inferred). */
+    /* The character info's command handler: a VacuumCommand moves a waiting gadget to STATE_OFF
+     * (name inferred). */
     void OnCommand(CharCommand &command);
-    /* The damage callback (name inferred). A Chaos Blast moves the waiting gadget to state 2 and
+    /* The damage callback (name inferred). A Chaos Blast moves the waiting gadget to STATE_OFF and
      * gets ATTACK_RESULT_DESTROYED. Every other attack is blocked. */
     void OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
 
@@ -61,8 +69,7 @@ class PoisonGas : public Gadget {
     /* 0x38 */ boost::shared_ptr<GadgetCharCollision> m_charCollision; /* of the sphere probe */
     /* 0x40 */ boost::shared_ptr<Target> m_target;
     /* 0x48 */ boost::weak_ptr<Effect::System::EffectElement> m_effect; /* effect 0x8B */
-    /* 0 after construction or a reset, 1 waiting, 2 finishing (inferred). */
-    /* 0x50 */ s32 m_state;
+    /* 0x50 */ State m_state;
     /* The parameters "scale X", "scale Y" and "scale Z"; nothing in this file reads them. */
     /* 0x54 */ Vector3 m_scale;
     /* The owner's com id (SetAdapter::GetComId); nothing in this file reads it. */

@@ -98,10 +98,12 @@ void PoisonGas::UpdateBody(float dt) {
     m_charCollision->Update(dt);
 
     switch (m_state) {
-    case 0:
-        m_state = 1;
+    case STATE_START:
+        m_state = STATE_WAITING;
         break;
-    case 2:
+    case STATE_WAITING:
+        break;
+    case STATE_OFF:
         PlayCommonEffect(&m_charInfo->m_position, 0x29F);
         Deactivate();
         Finish();
@@ -119,7 +121,7 @@ void PoisonGas::ReadOwner(SetAdapter *owner) {
     owner->GetRotation(&m_charInfo->m_rotation);
     owner->GetComId(&m_comId);
     owner->GetParams(&m_scale, sizeof(m_scale));
-    m_state = 0;
+    m_state = STATE_START;
 }
 
 void PoisonGas::UpdatePositions() {
@@ -141,7 +143,7 @@ void PoisonGas::OnCollision(ColliDetectArgs &args) {
     ForEachPlayerOrNpcHit(args, AddTouchScore, &context);
 
     if (context.m_hit) {
-        m_state = 2;
+        m_state = STATE_OFF;
     }
 }
 
@@ -154,15 +156,15 @@ void PoisonGas::StopEffect() {
 }
 
 void PoisonGas::OnCommand(CharCommand &command) {
-    if (m_state == 1 && command.m_type == CharCommand::TYPE_VACUUM) {
-        m_state = 2;
+    if (m_state == STATE_WAITING && command.m_type == CharCommand::TYPE_VACUUM) {
+        m_state = STATE_OFF;
     }
 }
 
 void PoisonGas::OnDamage(AttackCallbackParam &param) {
     param.m_result = ATTACK_RESULT_BLOCKED;
 
-    if (m_state == 1) {
+    if (m_state == STATE_WAITING) {
         if (boost::shared_ptr<CharaColliAttack> attack = param.m_attacker.lock()) {
             if ((attack->m_kindFlags & ATTACK_KIND_CHAOS_BLAST) == 0) {
                 /* The original stores the result again here (USA (GUPE8P) 0x80110894). */
@@ -171,7 +173,7 @@ void PoisonGas::OnDamage(AttackCallbackParam &param) {
             }
 
             param.m_result = ATTACK_RESULT_DESTROYED;
-            m_state = 2;
+            m_state = STATE_OFF;
         }
     }
 }

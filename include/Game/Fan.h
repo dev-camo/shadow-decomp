@@ -43,6 +43,23 @@ CHECK_SIZEOF(FanParams, 0x28);
  * inferred). Member and method names are inferred. */
 class Fan : public Gadget {
   public:
+    /* The values of m_state (names inferred). Nothing stores the unused ones. */
+    enum State {
+        STATE_START = 0,  /* after construction or a reset, until the next update */
+        STATE_ACTIVE = 1, /* also while the fan is stopped (see FLAG_RUNNING) */
+        STATE_UNUSED_2 = 2,
+        STATE_UNUSED_3 = 3
+    };
+
+    /* Flag bits (names inferred). Nothing uses bit 1. */
+    enum Flag {
+        FLAG_BLOWING = 0, /* the fan has blown a character info in this frame */
+        FLAG_RUNNING = 2,
+        FLAG_ALTERNATING = 3, /* m_timer switches between running and stopped */
+        /* The sound is played without a position: for a sideways fan in stage 501. */
+        FLAG_SOUND_WITHOUT_POSITION = 4
+    };
+
     /* modelKey is passed to CreateGadgetModelInfo with the model's file name: the stage's gadget
      * file for "FAN STAGE", the common one for "FAN". */
     Fan(Task *parent, SetAdapter *owner, ResourceKey modelKey);
@@ -58,7 +75,7 @@ class Fan : public Gadget {
     static void CreateStage(SetAdapter *owner);
 
     /* Copies the owner's position, rotation and parameters, restarts the timer and the motion
-     * speed, and sets the state bits from the parameters (name inferred). */
+     * speed, and sets the flag bits from the parameters (name inferred). */
     void CopyFromOwner(SetAdapter *owner);
     /* Places the model, and the effect when there is one, at the character info (name inferred). */
     void UpdateModelMatrix();
@@ -86,17 +103,14 @@ class Fan : public Gadget {
     /* 0x50 */ boost::weak_ptr<Effect::System::EffectElement> m_effect;
     /* 0x58 */ boost::weak_ptr<_stMtnPlayWork> m_motion;
     /* 0x60 */ FanParams m_params;
-    /* 0x88 */ s32 m_step;    /* 0 after CopyFromOwner, 1 from the first update on */
+    /* 0x88 */ State m_state;
     /* 0x8C */ float m_timer; /* the time left of the current running or stopped phase */
     /* Grows by 0.01 at each update while the fan has a motion and is then added to m_speed while
      * the fan runs or taken from it while it is stopped; zeroed by CopyFromOwner and when the fan
      * switches between running and stopped. */
     /* 0x90 */ float m_speedStep;
-    /* 0x94 */ float m_speed; /* the motion's frame speed, from 0 to 1 */
-    /* Bit 0 is set in the frames in which the fan blows a character info, bit 2 while the fan
-     * runs, bit 3 when it alternates on its timer and bit 4 for a sideways fan in stage 501
-     * (inferred). */
-    /* 0x98 */ BitSet32 m_state;
+    /* 0x94 */ float m_speed;    /* the motion's frame speed, from 0 to 1 */
+    /* 0x98 */ BitSet32 m_flags; /* Flag bits */
     /* Unclassified storage in the original 0xA0-byte allocation; no accesses are identified. */
     /* 0x9C */ unsigned char field_0x9C[4];
 };

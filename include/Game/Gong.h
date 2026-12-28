@@ -34,6 +34,14 @@ CHECK_SIZEOF(GongParams, 0x4);
  * names are inferred. */
 class Gong : public Gadget {
   public:
+    /* The values of m_state (names inferred). Nothing stores the unused ones. */
+    enum State { STATE_START = 0, STATE_WAITING = 1, STATE_UNUSED_2 = 2, STATE_UNUSED_3 = 3 };
+
+    /* The bits of m_flags (name inferred). */
+    enum Flag {
+        FLAG_RINGS_GIVEN = 0x1 /* LaunchFromModel2 has sent the command for 50 rings */
+    };
+
     Gong(Task *parent, SetAdapter *owner);
     virtual ~Gong();
     virtual void UpdateBody(float dt);
@@ -61,11 +69,9 @@ class Gong : public Gadget {
     /* 0x48 */ boost::shared_ptr<GadgetModelInfo> m_model2;
     /* 0x50 */ boost::shared_ptr<UnkObject_801695B8> m_handle;
     /* 0x58 */ GongParams m_params;
-    /* 0 after ReadOwner, 1 from the first update on; UpdateBody has empty cases for 1 and 2, and
-     * nothing here sets 2. */
-    /* 0x5C */ s32 m_state;
+    /* 0x5C */ State m_state;
     /* 0x60 */ s32 m_hitCount; /* the model 1 collisions that hit a character */
-    /* 0x64 */ u32 m_flags;    /* bit 0: a model 2 hit has given its item */
+    /* 0x64 */ u32 m_flags;    /* Flag bits */
 };
 CHECK_SIZEOF(Gong, 0x68);
 
@@ -76,6 +82,11 @@ namespace CSD {
  * creates it. Member and method names are inferred. */
 class GongCSD : public Task {
   public:
+    /* The bits of m_soundFlags (name inferred). */
+    enum SoundFlag {
+        SOUND_FLAG_REPEAT = 0 /* repeat a sound every 0.2 seconds */
+    };
+
     /* motion: the index of the scene's motion. */
     GongCSD(Task *parent, int motion);
     virtual ~GongCSD();
@@ -87,7 +98,7 @@ class GongCSD : public Task {
     /* 0x28 */ boost::shared_ptr<Render> m_layer;
     /* 0x30 */ Chao::CSD::CProject *m_project;
     /* 0x34 */ float m_soundTimer;
-    /* 0x38 */ BitSet32 m_soundFlags; /* bit 0: repeat a sound every 0.2 seconds */
+    /* 0x38 */ BitSet32 m_soundFlags; /* SoundFlag bits */
 };
 /* This layout uses 4 bytes of tail padding from Task's 8-byte alignment. */
 CHECK_SIZEOF(GongCSD, 0x40);

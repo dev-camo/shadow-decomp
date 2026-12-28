@@ -25,6 +25,15 @@ namespace BreakWall {
  * are inferred. */
 class BreakWall : public Gadget {
   public:
+    /* The values of m_state (names inferred). */
+    enum State {
+        STATE_START = 0, /* after construction or a reset, until the next update */
+        STATE_INTACT = 1,
+        STATE_CRACKED = 2,
+        STATE_BREAKING = 3, /* the next update breaks the wall */
+        STATE_BROKEN = 4    /* the wreck model is shown */
+    };
+
     BreakWall(Task *parent, SetAdapter *owner);
     virtual ~BreakWall();
     virtual void UpdateBody(float dt);
@@ -34,7 +43,7 @@ class BreakWall : public Gadget {
     static void Create(SetAdapter *owner);
 
     /* Copies the owner's position, rotation and model parameter into the gadget, returns to
-     * state 0 and restores the full health (name inferred). */
+     * STATE_START and restores the full health (name inferred). */
     void ReadOwner(SetAdapter *owner);
     /* Places the model at the character info, turned about the y axis by the character info's
      * rotation (name inferred). */
@@ -51,8 +60,8 @@ class BreakWall : public Gadget {
     /* Starts the crash effect (SetEffectCrash3D_R) with the clump of the crash part and plays the
      * crash sound, both at the wall's position plus the offset in their record (name inferred). */
     void StartCrashEffect();
-    /* Switches to the wreck model and its collision and enters state 4; returns false, without a
-     * change, when there is no wreck model (name inferred). */
+    /* Switches to the wreck model and its collision and enters STATE_BROKEN; returns false, without
+     * a change, when there is no wreck model (name inferred). */
     bool ShowBrokenModel();
     /* Switches to the model with the name of the intact one and "_crack" behind it, and plays the
      * sound of that name (name inferred). It returns false without a model, and also when there is
@@ -70,9 +79,7 @@ class BreakWall : public Gadget {
     /* 0x50 */ GadgetBuilder::GadgetData *m_gadgetData; /* the data of the model's file */
     /* 0x54 */ boost::shared_ptr<GadgetBuilder::CrashInfoCtrl> m_crashInfo;
     /* 0x5C */ s32 m_modelIndex; /* the "model" parameter */
-    /* 0 after construction or a reset, 1 intact, 2 cracked, 3 to break at the next update, 4
-     * broken (inferred). */
-    /* 0x60 */ s32 m_state;
+    /* 0x60 */ State m_state;
     /* 0x64 */ s32 m_loadedModelIndex; /* the model parameter of m_crashInfo */
     /* 0x68 */ float m_health;
 };

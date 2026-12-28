@@ -151,8 +151,9 @@ static void LaunchFromModel1(boost::shared_ptr<CharInfo> hit, void *arg) {
 }
 
 /* Launches the first player or NPC that touches model 2 (name inferred): takes its control and
- * launches it straight up from the context's point. The first time (bit 0 of the context's flags
- * clear) it also gives the character 50 rings (SendGetItemCommand) and starts a GongCSD task. */
+ * launches it straight up from the context's point. The first time (while FLAG_RINGS_GIVEN is
+ * clear) it also sends the character the command for 50 rings (SendGetItemCommand) and starts a
+ * GongCSD task. */
 static void LaunchFromModel2(boost::shared_ptr<CharInfo> hit, void *arg) {
     GongHitContext *context = static_cast<GongHitContext *>(arg);
 
@@ -176,9 +177,9 @@ static void LaunchFromModel2(boost::shared_ptr<CharInfo> hit, void *arg) {
 
         AudioManager::Instance()->Play(0x743E, 0, 0);
 
-        if ((context->m_flags & 1) == 0) {
+        if ((context->m_flags & Gong::Gong::FLAG_RINGS_GIVEN) == 0) {
             SendGetItemCommand(hit, ITEM_RING, 50, false);
-            context->m_flags |= 1;
+            context->m_flags |= Gong::Gong::FLAG_RINGS_GIVEN;
             fn_80136B5C(4);
         }
 
@@ -240,14 +241,13 @@ void Gong::UpdateBody(float dt) {
     }
 
     switch (m_state) {
-    case 0:
-        m_state = 1;
+    case STATE_START:
+        m_state = STATE_WAITING;
         break;
 
-    case 1:
-        break;
-
-    case 2:
+    case STATE_WAITING:
+    case STATE_UNUSED_2:
+    case STATE_UNUSED_3:
         break;
     }
 
@@ -277,7 +277,7 @@ void Gong::ReadOwner(SetAdapter *owner) {
     owner->GetPosition(&m_charInfo->m_position);
     owner->GetRotation(&m_charInfo->m_rotation);
     owner->GetParams(&m_params, sizeof(m_params));
-    m_state = 0;
+    m_state = STATE_START;
     m_hitCount = 0;
     m_flags = 0;
 }
@@ -328,8 +328,8 @@ void Gong::OnModel2Collision(ColliDetectArgs &args) {
             m_model2->RequestMotion(1);
         }
 
-        if (context.m_flags & 1) {
-            m_flags |= 1;
+        if (context.m_flags & FLAG_RINGS_GIVEN) {
+            m_flags |= FLAG_RINGS_GIVEN;
         }
     }
 }
@@ -350,9 +350,9 @@ GongCSD::GongCSD(Task *parent, int motion) : Task(parent) {
     m_soundTimer = 0.0f;
 
     if (motion == 0 || motion == 5) {
-        m_soundFlags.Reset(0);
+        m_soundFlags.Reset(SOUND_FLAG_REPEAT);
     } else {
-        m_soundFlags.Set(0);
+        m_soundFlags.Set(SOUND_FLAG_REPEAT);
     }
 }
 
@@ -365,8 +365,8 @@ GongCSD::~GongCSD() {
 }
 
 /* Advances the project. When the scene's motion has reached its end the task finishes and plays
- * sound 0x743A; until then, while bit 0 of the sound flags is set, sound 0xE00B plays every 0.2
- * seconds (behaviour inferred). */
+ * sound 0x743A; until then, while SOUND_FLAG_REPEAT is set, sound 0xE00B plays every 0.2 seconds
+ * (behaviour inferred). */
 void GongCSD::Update(float dt) {
     if (m_project != 0) {
         m_project->Update(dt);
@@ -376,7 +376,7 @@ void GongCSD::Update(float dt) {
         if (scene->GetLastFrame() > scene->GetMotionEnd() - 0.01f) {
             Finish();
             AudioManager::Instance()->Play(0x743A, 0, 0);
-        } else if (m_soundFlags.Test(0)) {
+        } else if (m_soundFlags.Test(SOUND_FLAG_REPEAT)) {
             m_soundTimer -= dt;
 
             if (m_soundTimer <= 0.0f) {
