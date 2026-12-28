@@ -59,7 +59,7 @@ void CreateRing(VacuumCommand *command, const Vector3 *position, const Angle3 *r
     new VacuumObjectTask(object);
 }
 
-Ring::Ring(VacuumCommand *command, bool flag) : VacuumObject(0, command) {
+Ring::Ring(VacuumCommand *command, bool flag) : VacuumObject(KIND_ABSORB_UNTRACKED, command) {
     m_clump =
         static_cast<RpClump *>(ResourceManager::Instance()->GetData(RESOURCE_COMMON_GADGET, 0x7C));
     m_layer =

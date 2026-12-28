@@ -21,7 +21,7 @@ namespace {
 
 class CEnemyVacuumObject : public VacuumObject {
   public:
-    /* The VacuumObject argument is 1 when flag is set, otherwise fn_80237E34(command). */
+    /* The VacuumObject argument is KIND_ABSORB when flag is set, otherwise fn_80237E34(command). */
     CEnemyVacuumObject(VacuumCommand *command, const boost::shared_ptr<EnemyRender> &model,
                        bool flag);
     virtual ~CEnemyVacuumObject();
@@ -36,8 +36,8 @@ class CEnemyVacuumObject : public VacuumObject {
      * the x and z angles. Then the model is placed (UpdateModelMatrix) and, when there is one, its
      * alpha is raised by 2 * dt towards 1 and it is updated with dt. */
     virtual void Update(float dt);
-    /* Sets bit 1 of the flags returned by GetFlags() and throws the model out from the position,
-     * with the rotation and velocity (fn_8028CD0C). Requires velocity non-null. */
+    /* Sets FLAG_SHOT in the flags returned by GetFlags() and throws the model out from the
+     * position, with the rotation and velocity (fn_8028CD0C). Requires velocity non-null. */
     virtual void Shoot(const Vector3 *velocity);
     /* The matrix returned by GetDefaultTargetMatrix(), translated by (0, 0, 5); as in Container,
      * the matrix may be one that GetDefaultTargetMatrix() left unwritten. */
@@ -73,8 +73,8 @@ void fn_8028D520(VacuumCommand *command, const boost::shared_ptr<EnemyRender> &m
 
 CEnemyVacuumObject::CEnemyVacuumObject(VacuumCommand *command,
                                        const boost::shared_ptr<EnemyRender> &model, bool flag)
-    : VacuumObject(flag ? 1 : fn_80237E34(command), command), m_forward(0.0f, 0.0f, -1.0f),
-      m_up(0.0f, -1.0f, 0.0f) {
+    : VacuumObject(flag ? KIND_ABSORB : fn_80237E34(command), command),
+      m_forward(0.0f, 0.0f, -1.0f), m_up(0.0f, -1.0f, 0.0f) {
     m_model = model;
     m_spinX = 0.0f;
     m_spinZ = 0.0f;
@@ -131,7 +131,7 @@ void CEnemyVacuumObject::Update(float dt) {
 }
 
 void CEnemyVacuumObject::Shoot(const Vector3 *velocity) {
-    GetFlags()->Set(1);
+    GetFlags()->Set(FLAG_SHOT);
 
     Vector3 position = GetPosition();
     Angle3 rotation = GetRotation();

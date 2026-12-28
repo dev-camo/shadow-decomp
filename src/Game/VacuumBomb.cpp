@@ -37,7 +37,7 @@ class Bomb : public VacuumObject {
      * from m_forward and m_up, advances m_spin, updates the model matrix, and ticks m_model when
      * non-null. */
     virtual void Update(float dt);
-    /* Sets bit 1 of the flags returned by GetFlags and hands owner, m_model, m_kind, position,
+    /* Sets FLAG_SHOT of the flags returned by GetFlags and hands owner, m_model, m_kind, position,
      * current rotation angles, velocity (required non-null initial velocity vector), lbl_805EFEE8,
      * and s_scale to fn_8033ED10. */
     virtual void Shoot(const Vector3 *velocity);
@@ -109,7 +109,7 @@ void Bomb::Update(float dt) {
 }
 
 void Bomb::Shoot(const Vector3 *velocity) {
-    GetFlags()->Set(1);
+    GetFlags()->Set(FLAG_SHOT);
 
     Matrix34 matrix;
 

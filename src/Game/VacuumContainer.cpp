@@ -67,7 +67,7 @@ void Container::Update(float dt) {
 }
 
 void Container::Shoot(const Vector3 *velocity) {
-    GetFlags()->Set(1);
+    GetFlags()->Set(FLAG_SHOT);
 
     Matrix34 matrix;
 

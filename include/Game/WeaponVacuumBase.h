@@ -35,10 +35,10 @@ class WeaponVacuumBase : public WeaponBase {
      * character that is not a player. */
     virtual void StartVacuum();
     virtual void StopVacuum();
-    /* VacuumObjectTask calls these when an object of kind 1 or 2 starts to fly to the weapon and
-     * when its task ends, with the ammunition that the object costs. They add it to
-     * m_pendingUsedAmmo and to m_pendingVacuumedAmmo. VacuumPod and VacuumEgg also play a sound at
-     * the end, and VacuumEgg fills up. */
+    /* VacuumObjectTask calls these when an object of VacuumObject::KIND_ABSORB or KIND_HOLD starts
+     * to fly to the weapon and when its task ends, with the ammunition that the object costs. They
+     * add it to m_pendingUsedAmmo and to m_pendingVacuumedAmmo. VacuumPod and VacuumEgg also play
+     * a sound at the end, and VacuumEgg fills up. */
     virtual void OnStartVacuumObject(int ammo);
     virtual void OnEndVacuumObject(int ammo);
     /* When m_heldObject has not expired, launches it by calling Shoot with the model's frame 0 +Z
@@ -62,18 +62,18 @@ class WeaponVacuumBase : public WeaponBase {
      * the m_userID of a live owner, unless that is -1. */
     boost::weak_ptr<Target> FindVacuumTarget(float radius);
     /* Adds delta to m_vacuumingObjectCount. VacuumObjectTask passes 1 when it starts keeping an
-     * object of kind 1 and -1 when it is destroyed. */
+     * object of VacuumObject::KIND_ABSORB and -1 when it is destroyed. */
     void AddVacuumingObjectCount(int delta);
-    /* Stores object in m_heldObject. VacuumObjectTask passes its object for kind 2 and an empty
-     * pointer when it is destroyed. */
+    /* Stores object in m_heldObject. VacuumObjectTask passes its object for
+     * VacuumObject::KIND_HOLD and an empty pointer when it is destroyed. */
     void SetHeldObject(const boost::weak_ptr<VacuumObject> &object);
     /* Sets or clears FLAG_UNLIMITED_AMMO. ControlVacuum passes PlayerStatus::UnlimitedBullet. */
     void SetUnlimitedAmmo(bool set);
     /* Return m_usedAmmo and m_vacuumingObjectCount. */
     int GetUsedAmmo();
     int GetVacuumingObjectCount();
-    /* Returns false when m_heldObject has expired, otherwise whether bit 0 of its flags (GetFlags,
-     * arrival at the target origin) is set. */
+    /* Returns false when m_heldObject has expired, otherwise whether VacuumObject::FLAG_ARRIVED of
+     * its flags (GetFlags, arrival at the target origin) is set. */
     bool IsHeldObjectArrived();
 
     /* 0x38 */ BitSet32 m_flags;

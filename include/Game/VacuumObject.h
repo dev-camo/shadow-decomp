@@ -31,9 +31,26 @@ class WeaponVacuumBase;
  * listed in vtable slot order (USA (GUPE8P) 0x80547A24). */
 class VacuumObject {
   public:
+    /* Pull behaviour selected by the kind passed to the constructor (names inferred; stored and
+     * returned as a single-byte enumeration in the PS2 release SLUS-21261 at 0x5064AC and
+     * 0x505B78, kept int on the signatures here because the original type name is unknown):
+     *   KIND_ABSORB_UNTRACKED: finishes with OnArrived() on arrival without updating the weapon.
+     *   KIND_ABSORB:           tracks weapon vacuuming count/ammo and finishes with OnArrived().
+     *   KIND_HOLD:             registers as the weapon's held object, requests sound 0x2026 once on
+     *                          arrival and finishes when Shoot() sets FLAG_SHOT. */
+    enum Kind { KIND_ABSORB_UNTRACKED = 0, KIND_ABSORB = 1, KIND_HOLD = 2 };
+
+    /* Bit numbers of m_impl->m_flags (names inferred). */
+    enum Flag {
+        FLAG_ARRIVED = 0,             /* reached the target origin */
+        FLAG_SHOT = 1,                /* released by Shoot() (KIND_HOLD) */
+        FLAG_ARRIVAL_SE_REQUESTED = 2 /* suppresses retrying sound 0x2026 on arrival (KIND_HOLD) */
+    };
+
     /* kind (name inferred) comes from a function of the command (fn_80237EDC for
      * SetItem::VacuumItemBox, fn_80237E34 for VacuumContainer::Container); VacuumObjectTask
-     * reacts to the flags of kinds 0 to 2 and tells the weapon about kinds 1 and 2. */
+     * reacts to the flags of KIND_ABSORB_UNTRACKED..KIND_HOLD and tells the weapon about
+     * KIND_ABSORB and KIND_HOLD. */
     VacuumObject(int kind, VacuumCommand *command);
     virtual ~VacuumObject();
     /* Sets the object's position in the space of m_impl->m_matrix, resets velocity and spin and
@@ -49,9 +66,9 @@ class VacuumObject {
      * the first one (0x669F0) says that Shoot has to be implemented. VacuumContainer::Container's
      * override of it passes its argument on as a pointer to a vector (see fn_8027B3E8), so the
      * parameter type is inferred from that. OnArrived (name inferred) is called by
-     * VacuumObjectTask::Update when flag bit 0 is set for kinds 0 and 1, right before Finish();
-     * subclasses override it to deliver their effect on arrival (VacuumCityBombSmall's override is
-     * empty). */
+     * VacuumObjectTask::Update when FLAG_ARRIVED is set for KIND_ABSORB_UNTRACKED and
+     * KIND_ABSORB, right before Finish(); subclasses override it to deliver their effect on
+     * arrival (VacuumCityBombSmall's override is empty). */
     virtual void Shoot(const Vector3 *velocity);
     virtual void OnArrived();
     /* Returns whether the pull source is still live (name inferred): true while m_impl->m_weapon
@@ -75,9 +92,7 @@ class VacuumObject {
      * SetPosition (name inferred). Balloon::VacuumBalloon clamps it to [0, 1] to shrink its
      * model. */
     float GetProgress();
-    /* Return pointers to m_impl->m_matrix and m_impl->m_flags (names inferred). Flag bit 0 marks
-     * arrival at the target origin, bit 1 marks completion after Shoot (for kind 2) and bit 2
-     * suppresses another request for the kind-2 arrival sound 0x2026 (set before calling Play). */
+    /* Return pointers to m_impl->m_matrix and m_impl->m_flags (names inferred; see Flag). */
     Matrix34 *GetMatrix();
     BitSet32 *GetFlags();
     /* Requests a stop on any live effect stored on m_impl (RequestStop, which sets its stop-request
@@ -102,10 +117,10 @@ CHECK_SIZEOF(VacuumObject, 0x8);
 /* VacuumObjectTask (class name from RTTI, with Task as its only base): the task that keeps a
  * VacuumObject. Its constructor creates it under the Player root, keeps a copy of object and tells
  * the object's weapon about it; its destructor tells the weapon again (both by the object's kind:
- * kind 1 changes the weapon's count, kind 2 hands the weapon the object or an empty pointer). Its
- * Update finishes the task when the object is no longer valid or its flags say so (by kind); for
- * kind 2 on arrival it sets flag bit 2 and requests sound 0x2026 once, and still calls the object's
- * Update on that frame unless flag bit 1 finishes the task. */
+ * KIND_ABSORB changes the weapon's count, KIND_HOLD hands the weapon the object or an empty
+ * pointer). Its Update finishes the task when the object is no longer valid or its flags say so
+ * (by kind); for KIND_HOLD on arrival it sets FLAG_ARRIVAL_SE_REQUESTED and requests sound 0x2026
+ * once, and still calls the object's Update on that frame unless FLAG_SHOT finishes the task. */
 class VacuumObjectTask : public Task {
   public:
     VacuumObjectTask(const boost::shared_ptr<VacuumObject> &object);
@@ -117,13 +132,13 @@ class VacuumObjectTask : public Task {
 CHECK_SIZEOF(VacuumObjectTask, 0x30);
 
 extern "C" {
-/* Returns 1 (the body ignores command; purpose unknown). SetItem::VacuumItemBox passes its command
- * and hands the result to VacuumObject's constructor. */
+/* Returns VacuumObject::KIND_ABSORB (the body ignores command; purpose unknown).
+ * SetItem::VacuumItemBox passes its command and hands the result to VacuumObject's constructor. */
 int fn_80237EDC(VacuumCommand *command);
-/* Returns 1 when the command's weapon (VacuumCommand::m_weapon) has not expired and its kind is
- * Weapon::Kind::VacuumEgg01 or VacuumEgg02, otherwise 2 (behaviour from its body).
- * VacuumContainer::Container passes its command and hands the result to VacuumObject's
- * constructor. */
+/* Returns VacuumObject::KIND_ABSORB when the command's weapon (VacuumCommand::m_weapon) has not
+ * expired and its kind is Weapon::Kind::VacuumEgg01 or VacuumEgg02, otherwise
+ * VacuumObject::KIND_HOLD (behaviour from its body). VacuumContainer::Container passes its command
+ * and hands the result to VacuumObject's constructor. */
 int fn_80237E34(VacuumCommand *command);
 }
 
