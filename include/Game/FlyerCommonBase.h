@@ -2,14 +2,14 @@
 #define GAME_FLYERCOMMONBASE_H
 
 #include "Game/EnemyFlyerCommon.h"
-#include "Game/UnkEnemySetData.h"
+#include "Game/EnemySetData.h"
 #include "Game/Unk801A6844.h"
 #include "layout_check.h"
 
 /* Placement parameters of the flying enemies (placeholder type name): the common enemy block
  * followed by the flyer entries every flying enemy's parameter table lists (BK_WINGSMALL's table
  * names every word except 0x24). The constructor stores the defaults the flyer tables list. */
-struct UnkFlyerSetData_801907A8 : public UnkEnemySetData {
+struct UnkFlyerSetData_801907A8 : public EnemySetData {
     UnkFlyerSetData_801907A8()
         : appearType(0), actionType(0), field_0x24(0), floatWidth(0.0f), attackStart(0.4f),
           attackEnd(0.6f), pathMirror(0) {}

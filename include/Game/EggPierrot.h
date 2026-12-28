@@ -5,7 +5,7 @@
 #include "Game/EnemyTemplate.h"
 #include "Game/EnemyWalkerCommon.h"
 #include "Game/BitSet.h"
-#include "Game/UnkEnemySetData.h"
+#include "Game/EnemySetData.h"
 #include "Game/AudioLoopHandle.h"
 #include "Game/fn_801A35AC.h"
 #include "Game/Geometry.h"
@@ -57,9 +57,9 @@ class EggPierrotAI : public EnemyBaseAI {
 
 /* EggPierrot's placement parameters (name inferred), in the order of the EGG_PIERROT parameter
  * table. */
-struct EggPierrotSetData : public UnkEnemySetDataCommon {
-    /* Repeats UnkEnemySetData's seven defaults instead of deriving from that record: the original
-     * expands this constructor in EggPierrot's (see UnkEnemySetData). */
+struct EggPierrotSetData : public EnemySetDataCommon {
+    /* Repeats EnemySetData's seven defaults instead of deriving from that record: the original
+     * expands this constructor in EggPierrot's (see EnemySetData). */
     EggPierrotSetData() {
         moveRange = 200.0f;
         searchRange = 0.0f;
@@ -253,7 +253,7 @@ class EggPierrot : public EnemyWalkerCommon {
     void StopBakudan();
 
     /* 0x270 */ EggPierrotSetData m_setData;
-    /* Set each update from m_boundary.fn_801A6944 (whether the target is within the
+    /* Set each update from m_boundary.IsInMoveRange (whether the target is within the
      * moveRange circle, not IsInBoundary's search cylinder; name inferred). */
     /* 0x2A4 */ bool m_isTargetInMoveRange;
     /* Set during BakudanAttack to allow motion event 0x5000 kind 2 to throw a bomb (name

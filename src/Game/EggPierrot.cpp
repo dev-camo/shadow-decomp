@@ -532,7 +532,7 @@ void EggPierrot::fn_8019B3A8(float dt) {
     }
     EnemyWalkerCommon::fn_8019B3A8(dt);
     *fn_8017C690(this) = position;
-    if (m_boundary.fn_801A6944(*m_control->fn_8017C3C8())) {
+    if (m_boundary.IsInMoveRange(*m_control->fn_8017C3C8())) {
         m_isTargetInMoveRange = true;
     } else {
         m_isTargetInMoveRange = false;

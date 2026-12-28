@@ -4,7 +4,7 @@
 #include "Game/EnemyTemplate.h"
 #include "Game/EnemyWalkerCommon.h"
 #include "Game/GunBigfootAI.h"
-#include "Game/UnkEnemySetData.h"
+#include "Game/EnemySetData.h"
 #include "Game/AudioLoopHandle.h"
 #include "Game/Geometry.h"
 #include "layout_check.h"
@@ -17,9 +17,9 @@ namespace GunBigfoot {
 
 /* GunBigfoot's placement parameters (name inferred), in the order of the GUN_BIGFOOT parameter
  * table. */
-struct GunBigfootSetData : public UnkEnemySetDataCommon {
-    /* Repeats UnkEnemySetData's seven defaults instead of deriving from that record: the original
-     * expands this constructor in GunBigfoot's (see UnkEnemySetData). */
+struct GunBigfootSetData : public EnemySetDataCommon {
+    /* Repeats EnemySetData's seven defaults instead of deriving from that record: the original
+     * expands this constructor in GunBigfoot's (see EnemySetData). */
     GunBigfootSetData() {
         moveRange = 200.0f;
         searchRange = 0.0f;

@@ -4,7 +4,7 @@
 #include "Game/EnemyWalkerCommon.h"
 #include "Game/BkNinjaAI.h"
 #include "Game/EnemyTemplate.h"
-#include "Game/UnkEnemySetData.h"
+#include "Game/EnemySetData.h"
 #include "Game/Geometry.h"
 #include "boost/weak_ptr.hpp"
 #include "layout_check.h"
@@ -23,9 +23,9 @@ namespace BkNinja {
 /* BkNinja's placement parameters (name inferred): the common enemy entries, then the BK_NINJA
  * table's MoveSpeedRatio to Pos1_DisappearTime entries, named after the table. The constructor
  * stores the table's defaults. */
-struct BkNinjaSetData : public UnkEnemySetDataCommon {
-    /* Repeats UnkEnemySetData's seven defaults instead of deriving from that record: the original
-     * expands this constructor in BkNinja's (see UnkEnemySetData). */
+struct BkNinjaSetData : public EnemySetDataCommon {
+    /* Repeats EnemySetData's seven defaults instead of deriving from that record: the original
+     * expands this constructor in BkNinja's (see EnemySetData). */
     BkNinjaSetData() {
         moveRange = 200.0f;
         searchRange = 0.0f;

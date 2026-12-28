@@ -2,7 +2,7 @@
 #define GAME_GUNSOLDIERSTATEDATA_H
 
 #include "Game/SetAdapterState.h"
-#include "Game/UnkEnemySetData.h"
+#include "Game/EnemySetData.h"
 
 /* Namespace and class names from RTTI. The state enum and member names are inferred.
  * EnemyManager saves and restores a single byte on PS2 (SLUS-21261, 0x3BF73C and 0x3BF5FC)
@@ -27,13 +27,13 @@ CHECK_SIZEOF(STemporaryData, 0xC);
 } // namespace GunSoldier
 
 /* The parameters common to BK_SOLDIER and GUN_SOLDIER. Member names follow their tables.
- * The type name and the base UnkEnemySetData are inferred from the two records:
+ * The type name and the base EnemySetData are inferred from the two records:
  * the constructor (0x8018ED00, USA (GUPE8P)) is small enough for automatic inlining, but the
  * constructor of BK_SOLDIER's record calls it (0x8018ECDC), so it contains a call that could be
  * expanded as well. The records of the flyers and of the larva begin with the same seven entries,
  * and their constructors stay calls, too (0x801907A8 at 0x80190784, 0x8018A3D4 at 0x80189F84). The
  * WaitSec entries of positions 1 and 2 start at 0 here and at 1 in the tables. */
-struct SoldierSetData : public UnkEnemySetData {
+struct SoldierSetData : public EnemySetData {
     SoldierSetData()
         : haveShield(0), weaponType(0), appearType(0), pos0WaitType(0), pos0WaitSec(1.0f),
           pos0MoveSpeedRatio(1.0f), pos1X(0.0f), pos1Z(0.0f), pos1WaitType(0), pos1WaitSec(0.0f),

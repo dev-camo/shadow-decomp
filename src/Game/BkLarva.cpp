@@ -185,7 +185,7 @@ void BkLarva::fn_8018B12C(float dt) {
     if (field_0x98) {
         m_charInfo->m_velocity.y -= lbl_804CC424[ENEMY_BK_LARVA][6] * dt;
     }
-    if (!m_generator->m_boundary.fn_801A69A0(m_charInfo->m_position)) {
+    if (!m_generator->m_boundary.IsInMoveSphere(m_charInfo->m_position)) {
         m_charInfo->m_position = previous;
     }
     RwV3d position;
@@ -227,7 +227,7 @@ void BkLarva::fn_8018B12C(float dt) {
 void BkLarva::Update(float dt) {
     switch (field_0xCC) {
     case STATE_HIDDEN:
-        if (!m_generator->field_0x138) {
+        if (!m_generator->m_playerInSearchRange) {
             return;
         }
         if (m_timer < 0.0f) {
@@ -252,7 +252,7 @@ void BkLarva::Update(float dt) {
         fn_8018A92C();
         if (m_timer < 0.0f) {
             m_timer = RandomRange(1.0f, 2.0f);
-            if (m_generator->field_0x138) {
+            if (m_generator->m_playerInSearchRange) {
                 boost::weak_ptr<CharInfo> player =
                     PlayerManager::Instance()->GetPlayer(g_player1Id);
                 boost::shared_ptr<CharInfo> character = player.lock();
@@ -487,7 +487,7 @@ BkLarvaGenerator::BkLarvaGenerator(Task *parent, SetAdapter *owner)
     m_charInfo->fn_8019FD64(
         CharCommandHandler(boost::bind(&BkLarvaGenerator::fn_80189610, this, _1)));
     field_0x84 = 0;
-    field_0x138 = false;
+    m_playerInSearchRange = false;
     if (s_count == 0) {
         ResourceManager *resources = ResourceManager::Instance();
         unsigned int boneId = resources->GetBoneId(RESOURCE_BK_LARVA, 4);
@@ -584,7 +584,7 @@ void BkLarvaGenerator::UpdateBody(float dt) {
             boost::weak_ptr<CharInfo> player = PlayerManager::Instance()->GetPlayer(g_player1Id);
             boost::shared_ptr<CharInfo> character = player.lock();
             if (character) {
-                field_0x138 = m_boundary.fn_801A68C0(character->m_position);
+                m_playerInSearchRange = m_boundary.IsInSearchRange(character->m_position);
             }
         }
         if (s_motionFrame != g_gameState.clock.stageFrameCount) {
@@ -616,7 +616,7 @@ void BkLarvaGenerator::ReadOwner(SetAdapter *owner) {
     owner->GetPosition(&m_position);
     owner->GetRotation(&m_rotation);
     owner->GetParams(&m_setData, sizeof(m_setData));
-    m_boundary.fn_801A69FC(m_position, m_rotation, m_setData);
+    m_boundary.Setup(m_position, m_rotation, m_setData);
     m_charInfo->m_position = m_position;
     m_charInfo->m_rotation = m_rotation;
     if (owner->m_adapterState != 0) {
