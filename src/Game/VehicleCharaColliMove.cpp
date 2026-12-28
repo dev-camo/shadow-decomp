@@ -130,8 +130,7 @@ void CharaColliMove::SetRecord(const CharaColliMoveRecord &record) {
         m_impl->m_record = record;
         if (!m_impl->m_record.m_charInfo.expired()) {
             boost::shared_ptr<CharInfo> next = m_impl->m_record.m_charInfo.lock();
-            next->ReceiveCommand(
-                new RideCommand(m_impl->m_vehicle, &m_impl->m_vehicle->m_position));
+            next->ReceiveCommand(new RideCommand(m_impl->m_vehicle, m_impl->m_vehicle->m_position));
             m_impl->m_prevPose.Sample(m_impl->m_record);
         }
     }

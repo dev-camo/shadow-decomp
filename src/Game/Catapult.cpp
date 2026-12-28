@@ -49,7 +49,8 @@ static void fn_80142C88(boost::shared_ptr<CharInfo> user, UnkLaunchContext_80142
         return;
     }
 
-    user->ReceiveCommand(new Player::IgnoreInputCommand(0, context->m_params->noControlTime));
+    user->ReceiveCommand(new Player::IgnoreInputCommand(Player::IgnoreInputCommand::KIND_INPUT,
+                                                        context->m_params->noControlTime));
     user->ReceiveCommand(new ClrVelocityCommand(4));
 
     float level = context->m_params->level;
@@ -80,7 +81,7 @@ static void fn_80142C88(boost::shared_ptr<CharInfo> user, UnkLaunchContext_80142
     direction = matrix * direction;
     direction *= speed;
 
-    user->ReceiveCommand(new SetVelocityCommand(&direction, 4));
+    user->ReceiveCommand(new SetVelocityCommand(direction, 4));
 
     fn_80169BB0(boost::weak_ptr<CharInfo>(user), 5);
 

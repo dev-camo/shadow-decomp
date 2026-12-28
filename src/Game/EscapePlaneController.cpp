@@ -390,7 +390,7 @@ void Controller::OnCommand(CharCommand &command) {
         SwitchCommand *switchCommand = dynamic_cast<SwitchCommand *>(&command);
 
         if (switchCommand != 0 && m_pathControl != 0) {
-            s32 route = switchCommand->m_route;
+            s32 route = switchCommand->m_userData;
 
             if (route >= 0 && route < ROUTE_COUNT) {
                 lbl_8054B8E0[route].switched = lbl_8054B8E0[route].switched == 1 ? 0 : 1;

@@ -137,8 +137,8 @@ void HomingAttack::AnnounceAttack() {
     if (!m_target.expired()) {
         boost::shared_ptr<CharInfo> targetInfo = m_target.lock()->m_info.lock();
         if (targetInfo.get() != 0) {
-            targetInfo->ReceiveCommand(
-                new AnnounceAttackCommand(boost::weak_ptr<CharInfo>(m_player), 0, 4));
+            targetInfo->ReceiveCommand(new AnnounceAttackCommand(
+                boost::weak_ptr<CharInfo>(m_player), AnnounceAttackCommand::KIND_HOMING_ATTACK, 4));
         }
     }
 }

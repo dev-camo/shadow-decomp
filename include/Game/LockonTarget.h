@@ -37,8 +37,8 @@ class LockonTarget {
     /* Create and finish the mark. A mark stores itself in m_mark. */
     void CreateMark();
     void DestroyMark();
-    /* Sends an AnnounceAttackCommand(attacker, 3, 4) to the target's character, when there is
-     * one. */
+    /* Tells the target's character, when there is one, that a homing bullet of attacker comes
+     * (AnnounceAttackCommand). */
     void AnnounceAttack(const boost::weak_ptr<CharInfo> &attacker);
 
     /* 0x0 */ boost::weak_ptr<Target> m_target;

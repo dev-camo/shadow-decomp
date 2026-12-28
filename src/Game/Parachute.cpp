@@ -207,7 +207,7 @@ void Parachute::OnCommand(CharCommand &command) {
     case 1: {
         AccelerateInputCommand *accelerate = static_cast<AccelerateInputCommand *>(&command);
 
-        m_charInfo->m_acceleration = accelerate->m_vector * 80.0f;
+        m_charInfo->m_acceleration = accelerate->m_input * 80.0f;
         m_charInfo->m_acceleration.y = 0.0f;
         break;
     }

@@ -130,7 +130,7 @@ void AirSaucer::OnCommand(CharCommand *command) {
 
     switch (command->m_type) {
     case 1: /* AccelerateInputCommand */
-        m_input += static_cast<AccelerateInputCommand *>(command)->m_vector;
+        m_input += static_cast<AccelerateInputCommand *>(command)->m_input;
         command->m_flags |= CharCommand::FLAG_RECEIVED;
         break;
     case 2: /* SetPositionCommand */ {
@@ -155,17 +155,17 @@ void AirSaucer::OnCommand(CharCommand *command) {
     case 7: /* DamageCommand */ {
         DamageCommand *damage = static_cast<DamageCommand *>(command);
 
-        ApplyDamage(damage->field_0x14, &m_position, &damage->field_0x18);
+        ApplyDamage(damage->m_damage, &m_position, &damage->m_direction);
         command->m_flags |= CharCommand::FLAG_RECEIVED;
         break;
     }
     case 0x15: /* ControlVehicleCommand */
         switch (static_cast<ControlVehicleCommand *>(command)->m_control) {
-        case 1:
+        case ControlVehicleCommand::CONTROL_GET_OFF:
             fn_801B6030(0);
             command->m_flags |= CharCommand::FLAG_RECEIVED;
             break;
-        case 2: {
+        case ControlVehicleCommand::CONTROL_JUMP_PRESSED: {
             CharaColliMoveRecord *record = fn_801B6150();
 
             if (record != 0 && record->IsValid()) {
@@ -183,7 +183,7 @@ void AirSaucer::OnCommand(CharCommand *command) {
             command->m_flags |= CharCommand::FLAG_RECEIVED;
             break;
         }
-        case 4:
+        case ControlVehicleCommand::CONTROL_ACTION_PRESSED:
             if (m_moveFlags.Test(FLAG_GRINDING)) {
                 m_moveFlags.Set(FLAG_BOOST_REQUEST);
             } else {

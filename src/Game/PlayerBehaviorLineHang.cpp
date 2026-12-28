@@ -105,7 +105,7 @@ void LineHang::Initialize(Type::Id previousId, const InitializeArgs &args) {
     m_streamUp = m_player->m_up;
     if (!m_charInfo.expired()) {
         boost::shared_ptr<CharInfo> target = m_charInfo.lock();
-        target->ReceiveCommand(new RideCommand(m_player, &m_player->m_position));
+        target->ReceiveCommand(new RideCommand(m_player, m_player->m_position));
     }
     m_blendTimer = 0.1f;
     UpdateAnchor();
@@ -135,7 +135,7 @@ void LineHang::OnCommand(CharCommand *command) {
             boost::shared_ptr<CharInfo> target = m_charInfo.lock();
             if (target.get() != 0) {
                 AccelerateInputCommand *accelCmd = static_cast<AccelerateInputCommand *>(command);
-                target->ReceiveCommand(new AccelerateInputCommand(accelCmd->m_vector, 4));
+                target->ReceiveCommand(new AccelerateInputCommand(accelCmd->m_input, 4));
             }
         }
         break;
@@ -183,7 +183,7 @@ void LineHang::OnCommand(CharCommand *command) {
     }
     case 0x122: {
         StreamCommand *streamCmd = static_cast<StreamCommand *>(command);
-        if (streamCmd->m_arg0 != 0) {
+        if (streamCmd->m_enable != 0) {
             EnterStream();
         } else {
             LeaveStream();

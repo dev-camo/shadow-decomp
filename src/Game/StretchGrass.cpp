@@ -26,6 +26,7 @@
 #include "Game/GadgetTypeInfo.h"
 #include "Game/CharCommonCommand.h"
 #include "Game/PlayerCommand.h"
+#include "Game/PlayerBehaviorExternalControl.h"
 #include "Game/GadgetCharCollision.h"
 #include "Game/fn_80169BB0.h"
 #include "Game/ResourceManager.h"
@@ -121,7 +122,7 @@ static void CatchOrLaunchChar(boost::shared_ptr<CharInfo> hit, void *arg) {
         s_activeState = context->m_state;
         hit->ReceiveCommand(new Player::StartExternalControlCommand(
             boost::weak_ptr<CharInfo>(context->m_charInfo), context->m_launchPosition,
-            context->m_launchAngles, 1, 4));
+            context->m_launchAngles, Player::Behavior::ExternalControl::CONTROL_CAN_JUMP, 4));
         hit->ReceiveCommand(
             new Player::SetMotionCommand(Player::PlayerMotion::STATE_FALL, 0.0f, 4));
     } else if (context->m_state->m_mode == StretchGrass::StretchGrassState::MODE_STRETCHING ||
@@ -130,7 +131,8 @@ static void CatchOrLaunchChar(boost::shared_ptr<CharInfo> hit, void *arg) {
          * two modes before MODE_SPRINGING_BACK although nothing happens for them. */
     } else if (context->m_state->m_mode == StretchGrass::StretchGrassState::MODE_SPRINGING_BACK &&
                !context->m_state->field_0x28) {
-        hit->ReceiveCommand(new Player::IgnoreInputCommand(0, context->m_params->sec));
+        hit->ReceiveCommand(new Player::IgnoreInputCommand(Player::IgnoreInputCommand::KIND_INPUT,
+                                                           context->m_params->sec));
         hit->ReceiveCommand(new ClrVelocityCommand(4));
         hit->ReceiveCommand(new SetPositionCommand(grassInfo->m_position, 4));
 
@@ -161,7 +163,7 @@ static void CatchOrLaunchChar(boost::shared_ptr<CharInfo> hit, void *arg) {
         direction = matrix * direction;
         direction *= speed;
 
-        hit->ReceiveCommand(new SetVelocityCommand(&direction, 4));
+        hit->ReceiveCommand(new SetVelocityCommand(direction, 4));
         hit->ReceiveCommand(new Player::LaunchCommand(0, 4));
 
         fn_80169BB0(boost::weak_ptr<CharInfo>(hit), 5);

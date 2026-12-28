@@ -43,8 +43,8 @@ CHECK_SIZEOF(ContainerWeaponParams, 0x8);
  *   fn_8033E828) it passes SELECT_WEAPON and its "weapon" parameter, and where ContainerNormal
  *   passes GetScoreId() (fn_8027B338, fn_80254384 and AddScore) it passes SCORE_CONTAINER_WEAPON.
  * - Initialize does not copy the owner's parameters; only Reset does.
- * - Of a PickupCommand's data it keeps only the picker; it does not record the command's vectors
- *   and float.
+ * - Of a PickupCommand's data it keeps only the picker; it does not record the command's other
+ *   values.
  * - A ThrowCommand does not call the model's DisableAllCollisionSettings before it hands the model
  *   to fn_8027B338.
  * - ReleaseModel calls the model's DisableAllCollisionSettings and DeleteAllModels without testing
@@ -167,7 +167,7 @@ class ContainerWeapon : public GadgetPickup::PickupBase {
     /* 0xA0 */ boost::weak_ptr<CharInfo> m_picker;  /* from the PickupCommand */
     /* 0xA8 */ boost::weak_ptr<CharInfo> m_breaker; /* from OnDamage or a ThrowCommand */
     /* 0xB0 */ float field_0xB0;   /* -320 after a throw or cast; scales field_0xB4 */
-    /* 0xB4 */ Vector3 field_0xB4; /* the vector of the last of those commands */
+    /* 0xB4 */ Vector3 field_0xB4; /* the up direction of the last of those commands */
     /* 0xC0 */ Vector3 m_previousPosition;
     /* 0xCC */ Matrix34 m_grabMatrix;  /* the last matrix of the grab position handler */
     /* 0xFC */ BitSet32 m_flags;       /* Flag bits */

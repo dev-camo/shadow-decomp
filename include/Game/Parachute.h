@@ -73,9 +73,9 @@ class Parachute : public Task {
      * position within s_driftRadius of the anchor in the x-z plane and plays sound 0x100D at no
      * position with this task as the owner key. */
     void UpdateMotion(float dt);
-    /* The character info's command handler. Command 12 sets FLAG_RELEASED and starts
-     * STATE_RELEASE. Command 1 (an AccelerateInputCommand) makes its vector times 80, with y
-     * zeroed, the character info's acceleration. Other commands are ignored. */
+    /* The character info's command handler. Command 12 sets FLAG_RELEASED and starts STATE_RELEASE.
+     * Command 1 (an AccelerateInputCommand) makes its direction times 80, with y zeroed, the
+     * character info's acceleration. Other commands are ignored. */
     void OnCommand(CharCommand &command);
 
     /* How far from the anchor UpdateMotion lets the parachute drift in the x-z plane (200). The

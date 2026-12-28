@@ -31,7 +31,7 @@ namespace Container {
  *   where ContainerNormal passes its "select" and "value" parameters (fn_8027B338, fn_80254384 and
  *   fn_8033E828), and SCORE_CONTAINER_WEAPON_SPECIAL where ContainerNormal passes GetScoreId()
  *   (fn_8027B338, fn_80254384 and AddScore).
- * - A PickupCommand only keeps the picker; it does not record the command's vectors and float.
+ * - A PickupCommand only keeps the picker; it does not record the command's other values.
  * - A ThrowCommand does not call the model's DisableAllCollisionSettings before it hands the model
  *   to fn_8027B338; the update in STATE_BROKEN calls it before SpawnDebris.
  * The methods that Container.h describes for ContainerNormal do the same here unless their comments
@@ -138,8 +138,8 @@ class ContainerSecret : public GadgetPickup::PickupBase {
      * - PickupCommand (0x11), in STATE_WAITING with FLAG_PICKED clear: keeps the command's picker,
      *   clears bit 0 of m_charInfo's target flags, calls the model's DisableCollision(0, -1) and
      *   releases m_behavior; enters STATE_PICKED and sets FLAG_MOVING and FLAG_PICKED.
-     * - ThrowCommand (0x13), in STATE_HELD: keeps the command's character info as the breaker and
-     *   copies its vector to field_0xAC, sets field_0xA8 to -320 units, resets m_charInfo's
+     * - ThrowCommand (0x13), in STATE_HELD: keeps the command's thrower as the breaker and copies
+     *   its up direction to field_0xAC, sets field_0xA8 to -320 units, resets m_charInfo's
      *   acceleration with Vector3::Clear, raises its position by 10 units and sets its velocity to
      *   the grab matrix's rotation applied to (0, 100, -150); takes the grab matrix's angles
      *   (GetRotZXY) and passes the thrower, the model, MODEL_INDEX, SELECT_SECRET, m_weapon,
@@ -165,7 +165,7 @@ class ContainerSecret : public GadgetPickup::PickupBase {
     /* 0x98 */ boost::weak_ptr<CharInfo> m_picker;  /* from the PickupCommand */
     /* 0xA0 */ boost::weak_ptr<CharInfo> m_breaker; /* from OnDamage or a ThrowCommand */
     /* 0xA8 */ float field_0xA8;   /* -320 after a throw or cast; scales field_0xAC */
-    /* 0xAC */ Vector3 field_0xAC; /* the vector of the last of those commands */
+    /* 0xAC */ Vector3 field_0xAC; /* the up direction of the last of those commands */
     /* 0xB8 */ Vector3 m_previousPosition;
     /* 0xC4 */ Matrix34 m_grabMatrix; /* the last matrix of the grab position handler */
     /* 0xF4 */ BitSet32 m_flags;      /* Flag bits */

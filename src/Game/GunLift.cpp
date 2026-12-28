@@ -492,36 +492,36 @@ void GunLift::OnCommand(CharCommand *command) {
     case 1: /* AccelerateInputCommand */ {
         AccelerateInputCommand *input = static_cast<AccelerateInputCommand *>(command);
 
-        m_gunPitch += 1.5f * DegreesToRadians(input->m_vector.z);
-        m_turretYaw -= 1.5f * DegreesToRadians(input->m_vector.x);
+        m_gunPitch += 1.5f * DegreesToRadians(input->m_input.z);
+        m_turretYaw -= 1.5f * DegreesToRadians(input->m_input.x);
         m_gunPitch = Clamp(m_gunPitch, DegreesToRadians(-10.0f), DegreesToRadians(60.0f));
         command->m_flags |= CharCommand::FLAG_RECEIVED;
         break;
     }
     case 0x15: /* ControlVehicleCommand */
         switch (static_cast<ControlVehicleCommand *>(command)->m_control) {
-        case 1:
+        case ControlVehicleCommand::CONTROL_GET_OFF:
             SendStartJump();
             command->m_flags |= CharCommand::FLAG_RECEIVED;
             break;
-        case 6:
+        case ControlVehicleCommand::CONTROL_ATTACK_PRESSED:
             m_liftFlags.Set(FLAG_FIRING);
             m_shotTimer = 0.0f;
             command->m_flags |= CharCommand::FLAG_RECEIVED;
             break;
-        case 7:
+        case ControlVehicleCommand::CONTROL_ATTACK_RELEASED:
             m_liftFlags.Reset(FLAG_FIRING);
             fn_8034DB60(m_shotObject);
             command->m_flags |= CharCommand::FLAG_RECEIVED;
             break;
-        case 4:
+        case ControlVehicleCommand::CONTROL_ACTION_PRESSED:
             SendStartJump();
             command->m_flags |= CharCommand::FLAG_RECEIVED;
             break;
-        case 2:
+        case ControlVehicleCommand::CONTROL_JUMP_PRESSED:
             m_liftFlags.Set(FLAG_ACCELERATING);
             break;
-        case 3:
+        case ControlVehicleCommand::CONTROL_JUMP_RELEASED:
             m_liftFlags.Reset(FLAG_ACCELERATING);
             m_accelerateSound.Stop();
             break;

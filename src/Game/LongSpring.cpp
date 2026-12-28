@@ -12,6 +12,7 @@
 #include "Game/GadgetTypeInfo.h"
 #include "Game/CharCommonCommand.h"
 #include "Game/PlayerCommand.h"
+#include "Game/PlayerBehaviorLaunch.h"
 #include "Game/fn_80169BB0.h"
 #include "Game/AudioManager.h"
 #include "Game/ResourceRequest.h"
@@ -56,7 +57,8 @@ static void LaunchChar(boost::shared_ptr<CharInfo> hit, void *arg) {
     }
 
     hit->ReceiveCommand(new SpringCommand());
-    hit->ReceiveCommand(new Player::IgnoreInputCommand(1, context->m_params->noControlTime));
+    hit->ReceiveCommand(new Player::IgnoreInputCommand(
+        Player::IgnoreInputCommand::KIND_ACCELERATION, context->m_params->noControlTime));
     hit->ReceiveCommand(new ClrVelocityCommand(4));
 
     Vector3 direction;
@@ -99,8 +101,9 @@ static void LaunchChar(boost::shared_ptr<CharInfo> hit, void *arg) {
     direction = matrix * direction;
     direction *= speed;
 
-    hit->ReceiveCommand(new SetVelocityCommand(&direction, 4));
-    hit->ReceiveCommand(new Player::LaunchCommand(1, 4));
+    hit->ReceiveCommand(new SetVelocityCommand(direction, 4));
+    hit->ReceiveCommand(
+        new Player::LaunchCommand(Player::Behavior::InitializeArgsLaunch::FLAG_ATTACK, 4));
 
     fn_80169BB0(boost::weak_ptr<CharInfo>(hit), 5);
 

@@ -638,11 +638,11 @@ void ThrowBombImpl::OnCommand(CharCommand &command) {
             PickupCommand &pickup = static_cast<PickupCommand &>(command);
 
             m_pickTime = 0.0f;
-            m_gravityDirection = pickup.field_0x2C;
+            m_gravityDirection = pickup.m_up;
             m_gravity = s_gravity;
-            m_pickDuration = pickup.field_0x20;
+            m_pickDuration = pickup.m_duration;
             m_pickStart = m_charInfo->m_position;
-            m_pickTarget = pickup.field_0x14 + pickup.field_0x2C * s_radius;
+            m_pickTarget = pickup.m_position + pickup.m_up * s_radius;
             m_owner = pickup.m_picker;
             m_charInfo->m_target->ClearFlags(1);
             m_colli->UnkSlot2(-1);
@@ -652,7 +652,7 @@ void ThrowBombImpl::OnCommand(CharCommand &command) {
 
     case 0x13: /* ThrowCommand */
         if (m_state >= STATE_PICKED) {
-            m_gravityDirection = static_cast<ThrowCommand &>(command).field_0x1C;
+            m_gravityDirection = static_cast<ThrowCommand &>(command).m_up;
             m_gravity = s_gravity;
             m_charInfo->m_acceleration.Clear();
             Vector3 velocity(0.0f, MetersToUnits(10.0f), MetersToUnits(-20.0f));
@@ -668,7 +668,7 @@ void ThrowBombImpl::OnCommand(CharCommand &command) {
 
     case 0x12: /* CastCommand */
         if (m_state >= STATE_PICKED) {
-            m_gravityDirection = static_cast<CastCommand &>(command).field_0x1C;
+            m_gravityDirection = static_cast<CastCommand &>(command).m_up;
             m_gravity = s_gravity;
             m_owner.reset();
             m_charInfo->m_acceleration.Clear();

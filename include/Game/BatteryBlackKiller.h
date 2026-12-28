@@ -20,10 +20,10 @@ namespace Vehicle {
 /* Vehicle::BatteryBlackKiller (class name from RTTI, with CharInfo and Vehicle::TVehicleBase as its
  * bases): the vehicle for Kind::BatteryBlackKiller, whose model is resource 0xC4. Update steps
  * m_state: 0 becomes 1 at the next update. In state 1 (UpdateShooting), when m_shotTimer is above 0
- * the update subtracts dt from it and resets bit 0 of m_flags (set by ControlVehicleCommand 6);
- * otherwise, when that bit is set, Shoot runs (it fires only when m_frames[2] is set) and its
- * result (1) becomes m_shotTimer. A command 6 received while m_shotTimer is above 0 therefore does
- * not queue a shot. Whenever fn_801B64F8 returns 0 or less, SendStartJump runs (it sends the
+ * the update subtracts dt from it and resets bit 0 of m_flags (set when the attack button is
+ * pressed); otherwise, when that bit is set, Shoot runs (it fires only when m_frames[2] is set) and
+ * its result (1) becomes m_shotTimer. Pressing the button while m_shotTimer is above 0 therefore
+ * does not queue a shot. Whenever fn_801B64F8 returns 0 or less, SendStartJump runs (it sends the
  * command only when the weak pointer at 0x80 can be locked) and the state becomes 2. In state 2
  * (Explode) every update calls StartCrashEffect, passes Weapon::Kind::BlackBarrel to
  * SpawnScatteringWeapon and calls fn_801B6944. Behaviour inferred. The method names marked "(name
@@ -50,10 +50,10 @@ class BatteryBlackKiller : public TVehicleBase {
     /* An AccelerateInputCommand (id 1) changes m_angles.x by 20 times
      * g_gameState.frameTime.character.time times its z in radians and m_angles.y by minus that
      * factor times twice its x in radians, keeps m_angles.x between -20 and 60 degrees and passes
-     * sound 0x1016 to AudioManager::Play. A ControlVehicleCommand (id 0x15) with the value 6 sets
+     * sound 0x1016 to AudioManager::Play. A ControlVehicleCommand with CONTROL_ATTACK_PRESSED sets
      * bit 0 of m_flags (which the next state-1 update resets if m_shotTimer is still above 0, so no
-     * shot follows during reload), and 1 and 4 call SendStartJump. Bit 1 of the command's flags is
-     * set for id 1 and for the values 1, 4, 6 and 7. */
+     * shot follows during reload), and CONTROL_GET_OFF and CONTROL_ACTION_PRESSED call
+     * SendStartJump. These commands and CONTROL_ATTACK_RELEASED are marked as received. */
     virtual void OnCommand(CharCommand *command);
     /* Counts m_damageTimer down to 0 while it is above 0, advances the model by dt (when there is
      * one), runs the update of m_state and calls UpdateModel. */
@@ -134,9 +134,9 @@ class BatteryBlackKiller : public TVehicleBase {
     /* The angles of m_frames[0] about y (y) and of m_frames[1] about x (x), in radians. */
     /* 0x1B4 */ Angle3 m_angles;
     /* 0x1C0 */ int m_state;
-    /* Bit 0: set by ControlVehicleCommand 6 and reset by UpdateShooting while m_shotTimer is above
-     * 0; Shoot runs only while it is set. Bit 1: set once UpdateModel has looked up the frames.
-     * fn_801B634C clears both. */
+    /* Bit 0: set when the attack button is pressed (OnCommand) and reset by UpdateShooting while
+     * m_shotTimer is above 0; Shoot runs only while it is set. Bit 1: set once UpdateModel has
+     * looked up the frames. fn_801B634C clears both. */
     /* 0x1C4 */ BitSet32 m_flags;
     /* 0x1C8 */ float m_shotTimer;
     /* Set to 2 by OnDamage (see there); attacks are blocked while it is above 0. */

@@ -74,7 +74,7 @@ void SetStageGravityDirection(int index) {
             PlayerManager::Instance()->GetPlayer(g_player1Id).lock();
 
         if (player.get() != 0) {
-            player->ReceiveCommand(new Player::SetGravityCommand(&direction, 4));
+            player->ReceiveCommand(new Player::SetGravityCommand(direction, 4));
         }
 
         for (int id = 1; id < 14; id++) {
@@ -83,7 +83,7 @@ void SetStageGravityDirection(int index) {
             if (!partner.expired()) {
                 boost::shared_ptr<CharInfo> info = partner.lock();
 
-                info->ReceiveCommand(new Player::SetGravityCommand(&direction, 4));
+                info->ReceiveCommand(new Player::SetGravityCommand(direction, 4));
             }
         }
     }

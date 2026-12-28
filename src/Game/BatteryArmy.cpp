@@ -112,8 +112,8 @@ void BatteryArmy::OnCommand(CharCommand *command) {
         AccelerateInputCommand *input = static_cast<AccelerateInputCommand *>(command);
         float rate = 20.0f * g_gameState.frameTime.character.time;
 
-        m_angles.x += rate * DegreesToRadians(input->m_vector.z);
-        m_angles.y -= rate * DegreesToRadians(2.0f * input->m_vector.x);
+        m_angles.x += rate * DegreesToRadians(input->m_input.z);
+        m_angles.y -= rate * DegreesToRadians(2.0f * input->m_input.x);
 
         float minAngle = DegreesToRadians(-20.0f);
         float maxAngle = DegreesToRadians(60.0f);
@@ -130,20 +130,20 @@ void BatteryArmy::OnCommand(CharCommand *command) {
     }
     case 0x15: /* ControlVehicleCommand */
         switch (static_cast<ControlVehicleCommand *>(command)->m_control) {
-        case 1:
+        case ControlVehicleCommand::CONTROL_GET_OFF:
             SendStartJump();
             command->m_flags |= CharCommand::FLAG_RECEIVED;
             break;
-        case 6:
+        case ControlVehicleCommand::CONTROL_ATTACK_PRESSED:
             m_flags.Set(0);
             m_shotTimer = 0.0f;
             command->m_flags |= CharCommand::FLAG_RECEIVED;
             break;
-        case 7:
+        case ControlVehicleCommand::CONTROL_ATTACK_RELEASED:
             m_flags.Reset(0);
             command->m_flags |= CharCommand::FLAG_RECEIVED;
             break;
-        case 4:
+        case ControlVehicleCommand::CONTROL_ACTION_PRESSED:
             SendStartJump();
             command->m_flags |= CharCommand::FLAG_RECEIVED;
             break;

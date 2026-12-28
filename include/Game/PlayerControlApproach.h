@@ -1,6 +1,7 @@
 #ifndef GAME_PLAYERCONTROLAPPROACH_H
 #define GAME_PLAYERCONTROLAPPROACH_H
 
+#include "Game/PlayerCommand.h"
 #include "Game/PlayerControl.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
@@ -19,10 +20,11 @@ namespace Control {
  * const reference and the member names are inferred (see Approach's members). */
 class InitializeArgsApproach : public InitializeArgs {
   public:
-    InitializeArgsApproach(int action, const boost::weak_ptr<Target> &target)
+    InitializeArgsApproach(ApproachControlCommand::Action action,
+                           const boost::weak_ptr<Target> &target)
         : InitializeArgs(Type::Approach), m_action(action), m_target(target) {}
 
-    /* 0x08 */ int m_action;
+    /* 0x08 */ ApproachControlCommand::Action m_action;
     /* 0x0C */ boost::weak_ptr<Target> m_target;
 };
 CHECK_SIZEOF(InitializeArgsApproach, 0x14);
@@ -52,9 +54,8 @@ class Approach : public ControlBase {
     /* "Approach", which the constructor passes to the base (name inferred). */
     static const char *s_name;
 
-    /* What Update sends once the player has reached the target: 1 a
-     * Player::PickupObjectCommand, 2 a Player::TurnOverCommand, anything else nothing. */
-    /* 0x14 */ int m_action;
+    /* What Update sends once the player has reached the target. */
+    /* 0x14 */ ApproachControlCommand::Action m_action;
     /* 0x18 */ boost::weak_ptr<Target> m_target;
     /* 0x20 */ boost::weak_ptr<CharInfo> m_targetInfo;
     /* The sum of Update's arguments since Initialize, counting only the updates that get past the

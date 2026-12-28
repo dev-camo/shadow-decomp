@@ -197,8 +197,8 @@ void ContainerWeapon::OnCommand(CharCommand &command) {
         if (m_state == STATE_HELD) {
             ThrowCommand &thrown = static_cast<ThrowCommand &>(command);
 
-            m_breaker = thrown.field_0x14;
-            field_0xB4 = thrown.field_0x1C;
+            m_breaker = thrown.m_thrower;
+            field_0xB4 = thrown.m_up;
             field_0xB0 = MetersToUnits(-32.0f);
             m_charInfo->m_acceleration.Clear();
             m_charInfo->m_position.y += MetersToUnits(1.0f);
@@ -209,7 +209,7 @@ void ContainerWeapon::OnCommand(CharCommand &command) {
             GetRotZXY(&angles, &m_grabMatrix);
 
             Vector3 acceleration = field_0xB4 * field_0xB0;
-            fn_8027B338(thrown.field_0x14, m_model, m_params.kind, SELECT_WEAPON, m_params.weapon,
+            fn_8027B338(thrown.m_thrower, m_model, m_params.kind, SELECT_WEAPON, m_params.weapon,
                         &m_charInfo->m_position, &angles, &m_charInfo->m_velocity, acceleration,
                         SCORE_CONTAINER_WEAPON, 0.0f, 1.0f, MetersToUnits(60.0f));
             m_model.reset();
@@ -221,7 +221,7 @@ void ContainerWeapon::OnCommand(CharCommand &command) {
         if (m_state == STATE_HELD) {
             CastCommand &cast = static_cast<CastCommand &>(command);
 
-            field_0xB4 = cast.field_0x1C;
+            field_0xB4 = cast.m_up;
             field_0xB0 = MetersToUnits(-32.0f);
             m_charInfo->m_acceleration.Clear();
             m_charInfo->m_position.y += MetersToUnits(1.0f);

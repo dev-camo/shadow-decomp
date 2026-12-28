@@ -45,9 +45,10 @@ class BatteryArmy : public TVehicleBase {
     /* An AccelerateInputCommand (id 1) changes m_angles.x by 20 times
      * g_gameState.frameTime.character.time times its z in radians and m_angles.y by minus that
      * factor times twice its x in radians, keeps m_angles.x between -20 and 60 degrees and passes
-     * sound 0x1013 to AudioManager::Play. A ControlVehicleCommand (id 0x15) with the value 6 sets
-     * bit 0 of m_flags and clears m_shotTimer, 7 resets that bit, and 1 and 4 call SendStartJump.
-     * Bit 1 of the command's flags is set for id 1 and for the values 1, 4, 6 and 7. */
+     * sound 0x1013 to AudioManager::Play. A ControlVehicleCommand with CONTROL_ATTACK_PRESSED sets
+     * bit 0 of m_flags and clears m_shotTimer, CONTROL_ATTACK_RELEASED resets that bit, and
+     * CONTROL_GET_OFF and CONTROL_ACTION_PRESSED call SendStartJump. These commands are marked as
+     * received. */
     virtual void OnCommand(CharCommand *command);
     /* Counts m_damageTimer down to 0 while it is above 0, advances the model by dt (when there is
      * one), runs the update of m_state and calls UpdateModel. */
@@ -131,9 +132,9 @@ class BatteryArmy : public TVehicleBase {
     /* The angles of m_frames[0] about y (y) and of m_frames[1] about x (x), in radians. */
     /* 0x1B8 */ Angle3 m_angles;
     /* 0x1C4 */ int m_state;
-    /* Bit 0: set by ControlVehicleCommand 6 and reset by 7, by fn_801B62C4, by fn_801B6254 and by
-     * the destructor; the battery shoots only while it is set. Bit 1: set once UpdateModel has
-     * looked up the frames. fn_801B634C clears both. */
+    /* Bit 0: set while the attack button is held (OnCommand), reset by fn_801B62C4, by fn_801B6254
+     * and by the destructor too; the battery shoots only while it is set. Bit 1: set once
+     * UpdateModel has looked up the frames. fn_801B634C clears both. */
     /* 0x1C8 */ BitSet32 m_flags;
     /* 0x1CC */ float m_shotTimer;
     /* Set to 2 by OnDamage (see there); attacks are blocked while it is above 0. */

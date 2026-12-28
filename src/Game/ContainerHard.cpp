@@ -197,8 +197,8 @@ void ContainerHard::OnCommand(CharCommand &command) {
         if (m_state == STATE_HELD) {
             ThrowCommand &thrown = static_cast<ThrowCommand &>(command);
 
-            m_breaker = thrown.field_0x14;
-            field_0xB8 = thrown.field_0x1C;
+            m_breaker = thrown.m_thrower;
+            field_0xB8 = thrown.m_up;
             field_0xB4 = MetersToUnits(-32.0f);
             m_charInfo->m_acceleration.Clear();
             m_charInfo->m_position.y += MetersToUnits(1.0f);
@@ -209,7 +209,7 @@ void ContainerHard::OnCommand(CharCommand &command) {
             GetRotZXY(&angles, &m_grabMatrix);
 
             Vector3 acceleration = field_0xB8 * field_0xB4;
-            fn_8027B338(thrown.field_0x14, m_model, m_params.model, m_params.select, m_params.value,
+            fn_8027B338(thrown.m_thrower, m_model, m_params.model, m_params.select, m_params.value,
                         &m_charInfo->m_position, &angles, &m_charInfo->m_velocity, acceleration,
                         GetScoreId(), 0.0f, 1.0f, MetersToUnits(60.0f));
             m_model.reset();
@@ -221,7 +221,7 @@ void ContainerHard::OnCommand(CharCommand &command) {
         if (m_state == STATE_HELD) {
             CastCommand &cast = static_cast<CastCommand &>(command);
 
-            field_0xB8 = cast.field_0x1C;
+            field_0xB8 = cast.m_up;
             field_0xB4 = MetersToUnits(-32.0f);
             m_charInfo->m_acceleration.Clear();
             m_charInfo->m_position.y += MetersToUnits(1.0f);

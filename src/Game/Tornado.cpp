@@ -42,7 +42,8 @@ TornadoTowing::TornadoTowing(Task *parent, Tornado *tornado, boost::shared_ptr<C
     : Task(parent), m_tornado(tornado), m_state(0), m_charInfo(charInfo) {
     m_name = s_name;
 
-    charInfo->ReceiveCommand(new Player::IgnoreInputCommand(2, 0));
+    charInfo->ReceiveCommand(new Player::IgnoreInputCommand(
+        Player::IgnoreInputCommand::MODE_START, Player::IgnoreInputCommand::KIND_INPUT));
     charInfo->ReceiveCommand(new Player::StreamCommand(true, 4));
     charInfo->ReceiveCommand(new Player::InvincibleCommand(true, 4));
 
@@ -109,7 +110,8 @@ TornadoTowing::~TornadoTowing() {
         boost::shared_ptr<CharInfo> charInfo = m_charInfo.lock();
 
         if (charInfo.get() != 0) {
-            charInfo->ReceiveCommand(new Player::IgnoreInputCommand(3, 0));
+            charInfo->ReceiveCommand(new Player::IgnoreInputCommand(
+                Player::IgnoreInputCommand::MODE_END, Player::IgnoreInputCommand::KIND_INPUT));
             charInfo->ReceiveCommand(new Player::InvincibleCommand(false, 4));
         }
     }
@@ -221,9 +223,11 @@ bool TornadoTowing::Circle(boost::shared_ptr<CharInfo> charInfo, float dt) {
 }
 
 void TornadoTowing::Launch(boost::shared_ptr<CharInfo> charInfo) {
-    charInfo->ReceiveCommand(new Player::IgnoreInputCommand(3, 0));
+    charInfo->ReceiveCommand(new Player::IgnoreInputCommand(
+        Player::IgnoreInputCommand::MODE_END, Player::IgnoreInputCommand::KIND_INPUT));
     charInfo->ReceiveCommand(new Player::InvincibleCommand(false, 4));
-    charInfo->ReceiveCommand(new Player::IgnoreInputCommand(0, m_tornado->m_params.noControl));
+    charInfo->ReceiveCommand(new Player::IgnoreInputCommand(Player::IgnoreInputCommand::KIND_INPUT,
+                                                            m_tornado->m_params.noControl));
     charInfo->ReceiveCommand(new ClrVelocityCommand(4));
     charInfo->ReceiveCommand(new SetPositionCommand(m_top, 4));
     charInfo->ReceiveCommand(new SetAngleCommand(
@@ -233,7 +237,7 @@ void TornadoTowing::Launch(boost::shared_ptr<CharInfo> charInfo) {
     velocity = RotateX(velocity, m_tornado->m_params.launchX);
     velocity = RotateY(velocity, m_tornado->m_params.launchY);
     velocity *= m_tornado->m_params.launchSpeed;
-    charInfo->ReceiveCommand(new SetVelocityCommand(&velocity, 4));
+    charInfo->ReceiveCommand(new SetVelocityCommand(velocity, 4));
     charInfo->ReceiveCommand(new Player::StreamCommand(false, 4));
 }
 

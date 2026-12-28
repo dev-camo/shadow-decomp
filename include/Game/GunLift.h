@@ -78,9 +78,9 @@ class GunLift : public TVehicleBase {
      * turret's particle controls and m_camera with OnCameraUpdate. */
     virtual void fn_801B634C();
     /* An AccelerateInputCommand (id 1) turns the turret and tilts the gun, which is kept between
-     * -10 and 60 degrees; a ControlVehicleCommand (id 0x15) changes the lift flags (see
-     * m_liftFlags), and its values 1 and 4 call SendStartJump. Bit 1 of the command's flags is set
-     * for id 1 and for the values 1, 4, 6 and 7. */
+     * -10 and 60 degrees. A ControlVehicleCommand changes the lift flags (see m_liftFlags), or
+     * calls SendStartJump (CONTROL_GET_OFF and CONTROL_ACTION_PRESSED). These commands are marked
+     * as received, except those of the jump button. */
     virtual void OnCommand(CharCommand *command);
     virtual void Update(float dt);
     /* After TVehicleBase's: clears m_gunPitch and m_speed, sets m_damageEnabled of the turret's and
@@ -144,17 +144,17 @@ class GunLift : public TVehicleBase {
     /* 0x144 */ boost::weak_ptr<Effect::System::EffectElement> m_effect;
     /* 0x14C */ boost::weak_ptr<PJSCamera::ExternalCameraRequest> m_cameraRequest;
     /* 0x154 */ boost::shared_ptr<SonicteamUSA::System::Camera::CameraModeUser> m_camera;
-    /* fn_801B634C clears every bit. FLAG_FIRING: set by ControlVehicleCommand 6, reset by 7 and by
-     * fn_801B6254; Update shoots only while it is set. FLAG_ACCELERATING: set by
-     * ControlVehicleCommand 2, reset by 3; while it is set, Update raises the speed towards
-     * maxSpeed (see GunLiftSpeeds for when Update changes the speed). FLAG_MOVE_SOUND_PLAYING: set,
-     * starting m_moveSound, on an update in which AdvanceAlongPath returns false, which a step of
-     * zero distance (zero speed or dt) on a segment of non-zero length also gives, so it does not
-     * prove that the lift moved; reset when AdvanceAlongPath returns true and by fn_801B6254.
-     * FLAG_GUN_MOTION_ACTIVE: set by fn_801B62C4 after it requests the motion of the gun's entry 2;
-     * reset by fn_801B6254, and by Update when the gun's motion work locks and bit 0x400000 of its
-     * motion player 0's flags (stMtnControlWorkFlag flag 3) is set, which the motion player also
-     * sets when a looping motion wraps. Names of the members below inferred from these uses. */
+    /* fn_801B634C clears every bit. FLAG_FIRING: set while the attack button is held, reset by
+     * fn_801B6254 too; Update shoots only while it is set. FLAG_ACCELERATING: set while the jump
+     * button is held; Update then raises the speed towards maxSpeed (see GunLiftSpeeds for when
+     * Update changes the speed). FLAG_MOVE_SOUND_PLAYING: set, starting m_moveSound, on an update
+     * in which AdvanceAlongPath returns false, which a step of zero distance (zero speed or dt) on
+     * a segment of non-zero length also gives, so it does not prove that the lift moved; reset when
+     * AdvanceAlongPath returns true and by fn_801B6254. FLAG_GUN_MOTION_ACTIVE: set by fn_801B62C4
+     * after it requests the motion of the gun's entry 2; reset by fn_801B6254, and by Update when
+     * the gun's motion work locks and bit 0x400000 of its motion player 0's flags
+     * (stMtnControlWorkFlag flag 3) is set, which the motion player also sets when a looping motion
+     * wraps. Names of the members below inferred from these uses. */
     /* 0x15C */ BitSet32 m_liftFlags;
     /* 0x160 */ float m_gunPitch;
     /* 0x164 */ float m_turretYaw;

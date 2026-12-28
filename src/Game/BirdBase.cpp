@@ -63,7 +63,7 @@ void BirdBase::OnCommand(CharCommand *command) {
         switch (command->m_type) {
         case 1: /* AccelerateInputCommand */
             if (m_flags.Test(FLAG_CAN_STEER) && !m_flags.Test(FLAG_NO_INPUT)) {
-                m_steerInput += static_cast<AccelerateInputCommand *>(command)->m_vector;
+                m_steerInput += static_cast<AccelerateInputCommand *>(command)->m_input;
                 m_flags.Set(FLAG_HAS_STEER_INPUT);
                 m_flags.Reset(FLAG_AUTO_LEVEL);
                 command->m_flags |= CharCommand::FLAG_RECEIVED;
@@ -81,25 +81,25 @@ void BirdBase::OnCommand(CharCommand *command) {
         case 7: /* DamageCommand */ {
             DamageCommand *damage = static_cast<DamageCommand *>(command);
 
-            ApplyDamage(damage->field_0x14, &m_position, &damage->field_0x18);
+            ApplyDamage(damage->m_damage, &m_position, &damage->m_direction);
             command->m_flags |= CharCommand::FLAG_RECEIVED;
             break;
         }
         case 0x15: /* ControlVehicleCommand */
             switch (static_cast<ControlVehicleCommand *>(command)->m_control) {
-            case 1:
+            case ControlVehicleCommand::CONTROL_GET_OFF:
                 fn_801B6030(0);
                 command->m_flags |= CharCommand::FLAG_RECEIVED;
                 break;
-            case 2:
+            case ControlVehicleCommand::CONTROL_JUMP_PRESSED:
                 m_flags.Set(FLAG_BOOST);
                 command->m_flags |= CharCommand::FLAG_RECEIVED;
                 break;
-            case 3:
+            case ControlVehicleCommand::CONTROL_JUMP_RELEASED:
                 m_flags.Reset(FLAG_BOOST);
                 command->m_flags |= CharCommand::FLAG_RECEIVED;
                 break;
-            case 4:
+            case ControlVehicleCommand::CONTROL_ACTION_PRESSED:
                 fn_801B6030(0);
                 command->m_flags |= CharCommand::FLAG_RECEIVED;
                 break;

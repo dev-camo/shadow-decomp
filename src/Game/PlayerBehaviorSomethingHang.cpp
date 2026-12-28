@@ -49,7 +49,7 @@ void SomethingHang::Initialize(Type::Id, const InitializeArgs &args) {
     m_player->m_velocity.Clear();
     if (!m_target.expired()) {
         boost::shared_ptr<CharInfo> target = m_target.lock();
-        target->ReceiveCommand(new RideCommand(m_player, &m_player->m_position));
+        target->ReceiveCommand(new RideCommand(m_player, m_player->m_position));
     }
 }
 
@@ -81,7 +81,7 @@ void SomethingHang::OnCommand(CharCommand *command) {
         boost::shared_ptr<CharInfo> target = m_target.lock();
         if (target) {
             target->ReceiveCommand(new AccelerateInputCommand(
-                static_cast<AccelerateInputCommand *>(command)->m_vector, 4));
+                static_cast<AccelerateInputCommand *>(command)->m_input, 4));
         }
         break;
     }

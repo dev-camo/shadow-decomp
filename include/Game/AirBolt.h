@@ -36,9 +36,9 @@ class AirBolt : public BirdBase {
     /* Resets health/max-health to 20.0f, creates the model, runs BirdBase::SetupAttack, clears
      * m_flags and m_forwardAccel, and registers collision resources 0x53 and 0x54. */
     virtual void fn_801B634C();
-    /* Handles ControlVehicleCommand (id 0x15) values 6 (sets FLAG_FIRE in m_weaponFlags and marks
-     * the command as received) and 7 (resets FLAG_FIRE in m_weaponFlags and marks the command as
-     * received), then delegates to BirdBase::OnCommand. */
+    /* A ControlVehicleCommand sets FLAG_FIRE in m_weaponFlags (CONTROL_ATTACK_PRESSED) or resets it
+     * (CONTROL_ATTACK_RELEASED) and is marked as received. Then delegates to
+     * BirdBase::OnCommand. */
     virtual void OnCommand(CharCommand *command);
     /* Delegates to BirdBase::Update(dt) and updates the lock-on weapon via UpdateWeapon(dt). */
     virtual void Update(float dt);

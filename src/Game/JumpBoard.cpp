@@ -94,7 +94,7 @@ static void LaunchChar(boost::shared_ptr<CharInfo> hit, void *arg) {
     direction = matrix * direction;
     direction *= speed;
 
-    hit->ReceiveCommand(new SetVelocityCommand(&direction, 4));
+    hit->ReceiveCommand(new SetVelocityCommand(direction, 4));
     hit->ReceiveCommand(new Player::LaunchCommand(0, 4));
 
     float scale = s_accelerationScales[index];
@@ -110,7 +110,7 @@ static void LaunchChar(boost::shared_ptr<CharInfo> hit, void *arg) {
     acceleration *= scale;
 
     hit->ReceiveCommand(
-        new Player::ActingAccelerateCommand(&acceleration, context->m_params->noControlTime));
+        new Player::ActingAccelerateCommand(acceleration, context->m_params->noControlTime));
 
     fn_80169BB0(boost::weak_ptr<CharInfo>(hit), 1);
 

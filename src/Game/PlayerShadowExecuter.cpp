@@ -92,7 +92,7 @@ void ShadowExecuter::OnCommand(CharCommand &command) {
                 ChangeBehavior(Behavior::InitializeArgs(Behavior::Type::Dead));
             } else {
                 DamageCommand &damage = dynamic_cast<DamageCommand &>(command);
-                ChangeBehavior(Behavior::InitializeArgsDamage(damage.field_0x18));
+                ChangeBehavior(Behavior::InitializeArgsDamage(damage.m_direction));
             }
         }
         command.m_flags |= CharCommand::FLAG_RECEIVED;

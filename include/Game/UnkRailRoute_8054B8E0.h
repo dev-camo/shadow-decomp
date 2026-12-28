@@ -7,14 +7,14 @@
 /* A record of the route table lbl_8054B8E0[11] defined in EscapePlaneController.cpp (struct and
  * member names inferred). At construction, RailSwitch::SetRailSwitch indexes lbl_8054B8E0 with its
  * "route" parameter and shows itself switched on when switched is 1.
- * EscapePlaneController::Controller::OnCommand, on a SwitchCommand whose m_route is 0 to 10 while
- * m_pathControl is not null, toggles lbl_8054B8E0[route].switched between 0 and 1.
+ * EscapePlaneController::Controller::OnCommand, on a SwitchCommand whose m_userData is 0 to 10
+ * while m_pathControl is not null, toggles that route's switched between 0 and 1.
  * UnkPathCtrl_8025FE00::SetupPath passes switchedPath to SelectPathByNumber when switched is 1 and
  * defaultPath otherwise; NextRoute tests turnInPlace; and ResetRoutes (called by
  * UnkPathCtrl_8025FE00's constructor) clears switched across all eleven records.
  *
- * BKTankController.cpp (four records, m_route 0 to 3) and EggBalloonController.cpp (five records,
- * m_route 0 to 4; cleared in UnkPathCtrl_80274C84's constructor) each define their own static
+ * BKTankController.cpp (four records, routes 0 to 3) and EggBalloonController.cpp (five records,
+ * routes 0 to 4; cleared in UnkPathCtrl_80274C84's constructor) each define their own static
  * s_routes tables of this type, toggle switched on SwitchCommand while m_pathControl is not null,
  * and select between defaultPath and switchedPath in the same way. */
 struct UnkRailRoute_8054B8E0 {

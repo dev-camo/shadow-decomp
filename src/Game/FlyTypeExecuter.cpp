@@ -77,7 +77,7 @@ void FlyTypeExecuter::OnCommand(CharCommand &command) {
         break;
     case 7: {
         DamageCommand &damage = dynamic_cast<DamageCommand &>(command);
-        ChangeBehavior(Behavior::InitializeArgsDamage(damage.field_0x18));
+        ChangeBehavior(Behavior::InitializeArgsDamage(damage.m_direction));
         command.m_flags |= CharCommand::FLAG_RECEIVED;
         break;
     }

@@ -83,7 +83,8 @@ void UserInput::Update(float dt) {
         }
         if (m_player->m_status.Test(PlayerStatus::Drive) &&
             m_player->m_abilities.Test(PlayerAbility::UseVehicleWeapon)) {
-            m_player->ReceiveCommand(new ControlVehicleCommand(7, 2));
+            m_player->ReceiveCommand(
+                new ControlVehicleCommand(ControlVehicleCommand::CONTROL_ATTACK_RELEASED, 2));
         }
         fn_8009FA44();
         return;
@@ -317,17 +318,20 @@ void UserInput::fn_8009FD64(const PlayerInput *input, const Vector3 &moveDir,
 
     if (m_player->m_status.Test(PlayerStatus::Drive)) {
         if (m_player->m_abilities.Test(PlayerAbility::UseVehicleWeapon)) {
-            cmdX->press = new ControlVehicleCommand(6, 2);
-            cmdX->release = new ControlVehicleCommand(7, 2);
+            cmdX->press =
+                new ControlVehicleCommand(ControlVehicleCommand::CONTROL_ATTACK_PRESSED, 2);
+            cmdX->release =
+                new ControlVehicleCommand(ControlVehicleCommand::CONTROL_ATTACK_RELEASED, 2);
         } else if (m_player->m_status.Test(PlayerStatus::HasWeapon) &&
                    m_player->m_controller->HasShootingWeapon()) {
             cmdX->press = new StartUseWeaponCommand(2);
             cmdX->release = new EndUseWeaponCommand(2);
         }
-        cmdA->press = new ControlVehicleCommand(2, 2);
-        cmdA->release = new ControlVehicleCommand(3, 2);
-        cmdB->press = new ControlVehicleCommand(4, 2);
-        cmdB->release = new ControlVehicleCommand(5, 2);
+        cmdA->press = new ControlVehicleCommand(ControlVehicleCommand::CONTROL_JUMP_PRESSED, 2);
+        cmdA->release = new ControlVehicleCommand(ControlVehicleCommand::CONTROL_JUMP_RELEASED, 2);
+        cmdB->press = new ControlVehicleCommand(ControlVehicleCommand::CONTROL_ACTION_PRESSED, 2);
+        cmdB->release =
+            new ControlVehicleCommand(ControlVehicleCommand::CONTROL_ACTION_RELEASED, 2);
         return;
     }
 
@@ -402,12 +406,14 @@ void UserInput::fn_8009FD64(const PlayerInput *input, const Vector3 &moveDir,
                         if (cmdB->press != 0) {
                             delete cmdB->press;
                         }
-                        cmdB->press = new ApproachControlCommand(1, weakTarget, 2);
+                        cmdB->press = new ApproachControlCommand(
+                            ApproachControlCommand::ACTION_PICKUP_OBJECT, weakTarget, 2);
                     } else if (target->TestFlags(0x40)) {
                         if (cmdB->press != 0) {
                             delete cmdB->press;
                         }
-                        cmdB->press = new ApproachControlCommand(2, weakTarget, 2);
+                        cmdB->press = new ApproachControlCommand(
+                            ApproachControlCommand::ACTION_TURN_OVER, weakTarget, 2);
                     }
                 }
             }
@@ -602,11 +608,11 @@ void UserInput::fn_8009FA8C(const CommandPair *cmdX, const CommandPair *cmdA,
             commandB = ActionButtons::COMMAND_B_SPIN_DASH;
             break;
         case 0x11C:
-            switch (static_cast<ApproachControlCommand *>(cmdB->press)->m_mode) {
-            case 1:
+            switch (static_cast<ApproachControlCommand *>(cmdB->press)->m_action) {
+            case ApproachControlCommand::ACTION_PICKUP_OBJECT:
                 commandB = ActionButtons::COMMAND_B_PICKUP;
                 break;
-            case 2:
+            case ApproachControlCommand::ACTION_TURN_OVER:
                 commandB = ActionButtons::COMMAND_B_TURN_OVER;
                 break;
             }

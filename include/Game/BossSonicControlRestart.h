@@ -111,8 +111,8 @@ struct BossSonicWork {
     /* Bit indices of m_flags (names inferred from BossSonicExecuter::OnCommand and desires). */
     enum Flag {
         FLAG_TO_UNDER = 0,       /* ToUnderCommand (0x501) */
-        FLAG_COUNTER_ATTACK = 1, /* AnnounceAttackCommand kind 0 */
-        FLAG_DODGE = 2           /* AnnounceAttackCommand kind 4 */
+        FLAG_COUNTER_ATTACK = 1, /* AnnounceAttackCommand::KIND_HOMING_ATTACK */
+        FLAG_DODGE = 2           /* AnnounceAttackCommand::KIND_GUN */
     };
 
     /* Test, set and reset a bit of m_flags (names inferred).

@@ -158,8 +158,8 @@ void ControlGun::Update(float dt) {
     }
 }
 
-/* Sends an AnnounceAttackCommand(player, 4, 4) to the character of the player's current target,
- * when there is one. */
+/* Tells the character of the player's current target, when there is one, that the player shoots at
+ * it (AnnounceAttackCommand). */
 void ControlGun::AnnounceAttack() {
     Player::PlayerTargetBase *targeting = m_owner->m_owner->m_target;
     if (targeting) {
@@ -167,7 +167,8 @@ void ControlGun::AnnounceAttack() {
         if (!target.expired()) {
             boost::weak_ptr<CharInfo> info = target.lock()->m_info;
             if (!info.expired()) {
-                info.lock()->ReceiveCommand(new AnnounceAttackCommand(m_owner->m_owner, 4, 4));
+                info.lock()->ReceiveCommand(new AnnounceAttackCommand(
+                    m_owner->m_owner, AnnounceAttackCommand::KIND_GUN, 4));
             }
         }
     }
