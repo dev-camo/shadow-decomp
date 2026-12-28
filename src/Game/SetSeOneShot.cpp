@@ -54,14 +54,14 @@ void SetSeOneShot::UpdateBody(float dt) {
                                                            .lock();
 
                 if (charInfo.get() != 0 && charInfo->IsPlayer()) {
-                    if (m_params.type == 1) {
+                    if (m_params.type == TYPE_CALL_AGAIN) {
                         if (!m_played) {
                             AudioManager::Instance()->Play(m_params.seId, &m_charInfo->m_position,
                                                            0, SE_OPTION_POSITION);
                         }
                         m_played = true;
                         return;
-                    } else if (m_params.type == 0) {
+                    } else if (m_params.type == TYPE_ONLY_ONCE) {
                         AudioManager::Instance()->Play(m_params.seId, &m_charInfo->m_position, 0,
                                                        SE_OPTION_POSITION);
                         m_owner->Deactivate();
@@ -100,11 +100,11 @@ void SetSeOneShot::CreateCollision() {
     m_probe.reset();
 
     switch (m_params.rangeType) {
-    case 0:
+    case RANGE_SPHERE:
         m_probe = CharaColliManagerSingleton::Instance()->CreateSphere(
             m_charInfo, m_params.colliParam0, 0x50100, CULLING_GROUP_SOUND, 0, g_zeroVector);
         break;
-    case 1: {
+    case RANGE_BOX: {
         /* Named: the original builds the half extents before the weak pointer argument. */
         Vector3 halfExtents(m_params.colliParam0, m_params.colliParam1, m_params.colliParam2);
 
@@ -113,12 +113,12 @@ void SetSeOneShot::CreateCollision() {
             ROTATE_ORDER_XYZ);
         break;
     }
-    case 2:
+    case RANGE_CAPSULE:
         m_probe = CharaColliManagerSingleton::Instance()->CreateCapsule(
             m_charInfo, 0x50100, CULLING_GROUP_SOUND, 0, g_zeroVector, g_zeroRotation,
             ROTATE_ORDER_XYZ, m_params.colliParam2, m_params.colliParam0);
         break;
-    case 3:
+    case RANGE_CYLINDER:
         m_probe = CharaColliManagerSingleton::Instance()->CreateCylinder(
             m_charInfo, m_params.colliParam2, m_params.colliParam0, 0x50100, CULLING_GROUP_SOUND, 0,
             g_zeroVector, g_zeroRotation, ROTATE_ORDER_XYZ);
@@ -130,21 +130,24 @@ void SetSeOneShot::CreateCollision() {
 }
 
 /* The value labels of "TYPE", "RangeType" and "ColliParam0" to "ColliParam2" (by range type). */
-static const char *s_typeLabels[2] = {"Type:OnlyOnce", "Type:CallAgain"};
-static const char *s_rangeTypeLabels[4] = {"Range:Sphare", "Range:Box", "Range:Capsule",
-                                           "Range:Cylinder"};
-static const char *s_colliParam0Labels[4] = {"Radius", "HalfLengthX", "Radius", "Radius"};
-static const char *s_colliParam1Labels[4] = {"Not Used", "HalfLengthY", "Not Used", "Not Used"};
-static const char *s_colliParam2Labels[4] = {"Not Used", "HalfLengthZ", "HalfLength", "HalfLength"};
+static const char *s_typeLabels[SetSeOneShot::TYPE_COUNT] = {"Type:OnlyOnce", "Type:CallAgain"};
+static const char *s_rangeTypeLabels[SetSeOneShot::RANGE_COUNT] = {
+    "Range:Sphare", "Range:Box", "Range:Capsule", "Range:Cylinder"};
+static const char *s_colliParam0Labels[SetSeOneShot::RANGE_COUNT] = {"Radius", "HalfLengthX",
+                                                                     "Radius", "Radius"};
+static const char *s_colliParam1Labels[SetSeOneShot::RANGE_COUNT] = {"Not Used", "HalfLengthY",
+                                                                     "Not Used", "Not Used"};
+static const char *s_colliParam2Labels[SetSeOneShot::RANGE_COUNT] = {"Not Used", "HalfLengthZ",
+                                                                     "HalfLength", "HalfLength"};
 
 /* The label callback of every entry of the descriptor's table (name inferred): "SEID" for the first
  * entry, the value's label for "TYPE" and "RangeType", and for the "ColliParam" entries the label
  * for the last "RangeType" value that it labelled. It also keeps the last "TYPE" value, which no
- * label uses. The values index the label arrays unchecked: only the table's limits (1 and 3) keep
- * them in range. */
+ * label uses. The values index the label arrays unchecked: only the table's limits
+ * (TYPE_CALL_AGAIN and RANGE_CYLINDER) keep them in range. */
 static const char *GetParamLabel(GadgetParamCursor *cursor) {
-    static s32 s_type = 0;
-    static s32 s_rangeType = 0;
+    static s32 s_type = SetSeOneShot::TYPE_ONLY_ONCE;
+    static s32 s_rangeType = SetSeOneShot::RANGE_SPHERE;
 
     if (cursor->m_index == 0) {
         return "SEID";
@@ -167,8 +170,10 @@ static const char *GetParamLabel(GadgetParamCursor *cursor) {
 
 static GadgetParamInfo s_paramInfo[] = {
     {PARAM_HEX, "SEID", 0, 0, 0xFFFFF, 0.0f, 0.0f, 0.0f, GetParamLabel, 0},
-    {PARAM_SINT32, "TYPE", 0, 0, 1, 0.0f, 0.0f, 0.0f, GetParamLabel, 0},
-    {PARAM_SINT32, "RangeType", 0, 0, 3, 0.0f, 0.0f, 0.0f, GetParamLabel, 0},
+    {PARAM_SINT32, "TYPE", SetSeOneShot::TYPE_ONLY_ONCE, SetSeOneShot::TYPE_ONLY_ONCE,
+     SetSeOneShot::TYPE_CALL_AGAIN, 0.0f, 0.0f, 0.0f, GetParamLabel, 0},
+    {PARAM_SINT32, "RangeType", SetSeOneShot::RANGE_SPHERE, SetSeOneShot::RANGE_SPHERE,
+     SetSeOneShot::RANGE_CYLINDER, 0.0f, 0.0f, 0.0f, GetParamLabel, 0},
     {PARAM_SINGLE, "ColliParam0", 0, 0, 0, 10.0f, 0.0f, 65536.0f, GetParamLabel, 0},
     {PARAM_SINGLE, "ColliParam1", 0, 0, 0, 0.0f, 0.0f, 65536.0f, GetParamLabel, 0},
     {PARAM_SINGLE, "ColliParam2", 0, 0, 0, 0.0f, 0.0f, 65536.0f, GetParamLabel, 0},
