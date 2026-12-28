@@ -189,8 +189,8 @@ void EnemyAIState_BkWingLargeAI_ResistVacuum::Enter() {
 }
 
 void EnemyAIState_BkWingLargeAI_ResistVacuum::Update() {
-    Vector3 direction(-*m_ai->field_0x38.fn_8019F65C());
-    m_ai->field_0x60.fn_8019F2E0(&direction);
+    Vector3 direction(-m_ai->m_targetInfo.GetDirection());
+    m_ai->m_turnControl.TurnToDirection(direction);
     if (m_ai->m_timer.IsExpired()) {
         m_ai->fn_8019D428();
     }
@@ -205,9 +205,9 @@ void EnemyAIState_BkWingLargeAI_Caution::Enter() {
 }
 
 void EnemyAIState_BkWingLargeAI_Caution::Update() {
-    Vector3 direction(*m_ai->field_0x38.fn_8019F65C());
+    Vector3 direction(m_ai->m_targetInfo.GetDirection());
     direction.y += 10.0f;
-    m_ai->field_0x60.fn_8019F2E0(&direction);
+    m_ai->m_turnControl.TurnToDirection(direction);
     if (m_ai->m_timer.IsExpired()) {
         m_ai->m_stateMachine.ChangeState(EnemyAIState_BkWingLargeAI_Attack::Instance());
     }
@@ -221,9 +221,9 @@ void EnemyAIState_BkWingLargeAI_Attack::Enter() {
 }
 
 void EnemyAIState_BkWingLargeAI_Attack::Update() {
-    Vector3 direction(*m_ai->field_0x38.fn_8019F65C());
+    Vector3 direction(m_ai->m_targetInfo.GetDirection());
     direction.y += 5.0f;
-    m_ai->field_0x60.fn_8019F2E0(&direction);
+    m_ai->m_turnControl.TurnToDirection(direction);
     if (m_ai->m_enemy->m_status->fn_8017B700()) {
         if (!m_ai->m_enemy->IsInBoundary(*m_ai->fn_8017C3C8())) {
             m_ai->fn_8019D428();

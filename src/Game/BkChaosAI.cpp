@@ -214,7 +214,7 @@ void EnemyAIState_BkChaosAI_WaitChibi::Update() {
         return;
     }
     if (m_ai->m_enemy->IsInBoundary(*m_ai->fn_8017C3C8())) {
-        fn_8019B0B0(m_ai->m_enemy, m_ai->field_0x38.fn_8019F65C());
+        fn_8019B0B0(m_ai->m_enemy, &m_ai->m_targetInfo.GetDirection());
     } else {
         fn_8019B0F8(m_ai->m_enemy, &m_ai->m_enemy->GetHomeRotation());
     }
@@ -259,7 +259,7 @@ void EnemyAIState_BkChaosAI_Wait::Exit() {}
 
 void EnemyAIState_BkChaosAI_Caution::Enter() {
     m_ai->m_enemy->m_status->fn_8017B61C(m_ai->m_enemy->m_parameter->fn_8017EE98(), true);
-    fn_8019B0B0(m_ai->m_enemy, m_ai->field_0x38.fn_8019F65C());
+    fn_8019B0B0(m_ai->m_enemy, &m_ai->m_targetInfo.GetDirection());
     m_ai->m_step = 0;
 }
 

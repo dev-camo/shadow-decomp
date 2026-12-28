@@ -199,7 +199,7 @@ void EnemyAIState_EggPawnAI_TukiAttack::Enter() {
 void EnemyAIState_EggPawnAI_TukiAttack::Update() {
     switch (m_ai->m_step) {
     case 0:
-        if (m_ai->m_timer.IsExpired() || m_ai->field_0x38.fn_8019F710() < 15.0f ||
+        if (m_ai->m_timer.IsExpired() || m_ai->m_targetInfo.GetDistanceXZ() < 15.0f ||
             m_ai->m_pawn->fn_8019AD0C()) {
             m_ai->m_enemy->m_status->fn_8017B61C(14, true);
             m_ai->m_step++;
@@ -251,7 +251,7 @@ void EnemyAIState_EggPawnAI_WeaponAttack::Update() {
         if (!m_ai->m_enemy->IsInBoundary(*m_ai->fn_8017C3C8())) {
             m_ai->fn_8019D428();
         } else if (m_ai->m_pawn->fn_8019AD0C() || m_ai->m_timer.IsExpired()) {
-            fn_8019B0B0(m_ai->m_enemy, m_ai->field_0x38.fn_8019F65C());
+            fn_8019B0B0(m_ai->m_enemy, &m_ai->m_targetInfo.GetDirection());
             m_ai->m_step++;
         }
         break;

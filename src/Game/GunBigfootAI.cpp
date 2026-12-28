@@ -326,7 +326,7 @@ void EnemyAIState_GunBigfootAI_GunAttack::Update() {
         if (!m_ai->m_enemy->IsInBoundary(*m_ai->fn_8017C3C8())) {
             m_ai->fn_8019D428();
         } else if (m_ai->m_timer.IsExpired()) {
-            fn_8019B0B0(m_ai->m_enemy, m_ai->field_0x38.fn_8019F65C());
+            fn_8019B0B0(m_ai->m_enemy, &m_ai->m_targetInfo.GetDirection());
             m_ai->m_step++;
         }
         break;
@@ -358,8 +358,8 @@ void EnemyAIState_GunBigfootAI_HoverAttack::Update() {
     case 0: {
         m_ai->m_bigfoot->SetAimPosition(m_ai->fn_80196628(-1.0f) +
                                         RotateY(Vector3(0.0f, 0.0f, -20.0f), m_ai->fn_8019B430()));
-        Vector3 target(*m_ai->field_0x38.fn_8019F65C());
-        m_ai->field_0x60.fn_8019F53C(&target);
+        Vector3 target(m_ai->m_targetInfo.GetDirection());
+        m_ai->m_turnControl.TurnYawToDirection(target);
         if (m_ai->m_timer.IsExpired()) {
             m_ai->m_timer.Set(2.0f);
             m_ai->m_enemy->m_status->fn_8017B61C(GunBigfoot::MOTION_HOVER_ATTACK, true);
@@ -384,8 +384,8 @@ void EnemyAIState_GunBigfootAI_HoverAttack::Update() {
     case 2: {
         m_ai->m_bigfoot->SetAimPosition(m_ai->fn_80196628(-1.0f) +
                                         RotateY(Vector3(0.0f, 0.0f, -20.0f), m_ai->fn_8019B430()));
-        Vector3 target(*m_ai->field_0x38.fn_8019F65C());
-        m_ai->field_0x60.fn_8019F53C(&target);
+        Vector3 target(m_ai->m_targetInfo.GetDirection());
+        m_ai->m_turnControl.TurnYawToDirection(target);
         if (fn_8019B298(m_ai->m_enemy, &m_ai->m_enemy->field_0x6C) < 2.0f) {
             m_ai->m_timer.Set(1.0f);
             m_ai->m_step = 0;

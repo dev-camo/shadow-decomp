@@ -43,83 +43,73 @@ struct EnemyAIStateMachine {
 };
 CHECK_SIZEOF(EnemyAIStateMachine, 0x10);
 
-/* The object at EnemyBaseAI 0x38 (type name unknown). fn_8019F74C computes values for the vector
- * from the enemy's position to the point returned by fn_8017C3C8. The getters reuse them until
- * EnemyBaseAI::PreUpdate clears the byte at 0x8. */
-struct Unk8019F85C : public EnemyReferer {
-    /* Clears m_enemy and the byte at 0x8 (0x8019F85C). */
-    Unk8019F85C();
-    /* Sets m_enemy and stores ai at 0x4 (0x8019F160). */
-    void fn_8019F160(Enemy *enemy, EnemyBaseAI *ai);
-    /* When the byte at 0x8 is clear, each first calls fn_8019F74C. fn_8019F65C returns the address
-     * of the vector at 0xC and fn_8019F698, fn_8019F6D4 and fn_8019F710 the floats at 0x20, 0x24
-     * and 0x18 (const of the returned vector inferred). */
-    const Vector3 *fn_8019F65C();
-    float fn_8019F698();
-    float fn_8019F6D4();
-    float fn_8019F710();
-    /* Sets the byte at 0x8 and stores the vector in field_0xC and the length of its x and z
-     * components in field_0x18. When that length is above 0.1, also stores fn_8019B184 of the
-     * vector and of its negation in field_0x1C and field_0x20 and std::atan2 of its negated x and z
-     * in field_0x24; otherwise 0, pi and the enemy's current yaw (0x8019F74C). */
-    void fn_8019F74C();
+/* The first getter after EnemyBaseAI::PreUpdate computes all four results. The names and reference
+ * types are inferred. */
+struct EnemyTargetInfo : public EnemyReferer {
+    EnemyTargetInfo();
+    void Initialize(Enemy *enemy, EnemyBaseAI *ai);
+    /* Target position minus enemy position, including height. */
+    const Vector3 &GetDirection();
+    float GetYawError();
+    float GetYaw();
+    float GetDistanceXZ();
 
-    /* 0x04 */ EnemyBaseAI *field_0x4;
-    /* 0x08 */ unsigned char field_0x8;
-    /* 0x0C */ Vector3 field_0xC;
-    /* 0x18 */ float field_0x18;
-    /* 0x1C */ float field_0x1C;
-    /* 0x20 */ float field_0x20;
-    /* 0x24 */ float field_0x24;
+    /* At an XZ distance above 0.1, m_yaw faces the target. m_yawError is the enemy's yaw minus
+     * m_yaw, wrapped to the range -pi to pi. m_angleFromBack uses the opposite direction and is
+     * never read. At or below 0.1, the code keeps the current yaw and uses pi for the error and
+     * zero for the angle from the back. */
+    void Update();
+
+    /* 0x04 */ EnemyBaseAI *m_ai;
+    /* 0x08 */ bool m_isUpdated;
+    /* 0x0C */ Vector3 m_direction;
+    /* 0x18 */ float m_distanceXZ;
+    /* 0x1C */ float m_angleFromBack;
+    /* 0x20 */ float m_yawError;
+    /* 0x24 */ float m_yaw;
 
   private:
-    // Reconstruction safeguard: a copy would keep the pointers to the enemy and the AI at 0x0
-    // and 0x4.
-    Unk8019F85C(const Unk8019F85C &);
-    Unk8019F85C &operator=(const Unk8019F85C &);
+    // A copy would keep the original enemy and AI pointers, so the reconstruction disallows it.
+    EnemyTargetInfo(const EnemyTargetInfo &);
+    EnemyTargetInfo &operator=(const EnemyTargetInfo &);
 };
-CHECK_OFFSETOF(Unk8019F85C, m_enemy, 0x0);
-CHECK_OFFSETOF(Unk8019F85C, field_0x4, 0x4);
-CHECK_OFFSETOF(Unk8019F85C, field_0x8, 0x8);
-CHECK_OFFSETOF(Unk8019F85C, field_0xC, 0xC);
-CHECK_OFFSETOF(Unk8019F85C, field_0x18, 0x18);
-CHECK_OFFSETOF(Unk8019F85C, field_0x1C, 0x1C);
-CHECK_OFFSETOF(Unk8019F85C, field_0x20, 0x20);
-CHECK_OFFSETOF(Unk8019F85C, field_0x24, 0x24);
-CHECK_SIZEOF(Unk8019F85C, 0x28);
+CHECK_OFFSETOF(EnemyTargetInfo, m_enemy, 0x0);
+CHECK_OFFSETOF(EnemyTargetInfo, m_ai, 0x4);
+CHECK_OFFSETOF(EnemyTargetInfo, m_isUpdated, 0x8);
+CHECK_OFFSETOF(EnemyTargetInfo, m_direction, 0xC);
+CHECK_OFFSETOF(EnemyTargetInfo, m_distanceXZ, 0x18);
+CHECK_OFFSETOF(EnemyTargetInfo, m_angleFromBack, 0x1C);
+CHECK_OFFSETOF(EnemyTargetInfo, m_yawError, 0x20);
+CHECK_OFFSETOF(EnemyTargetInfo, m_yaw, 0x24);
+CHECK_SIZEOF(EnemyTargetInfo, 0x28);
 
-/* The object at EnemyBaseAI 0x60 (placeholder type name). */
-struct Unk8019F2D4 : public EnemyReferer {
-    /* Clears m_enemy (0x8019F2D4). */
-    Unk8019F2D4();
-    /* Sets m_enemy, stores ai at 0x4 and gets field_0x8 from slot 0x34 of the enemy's parameter
-     * object (0x8019F114). */
-    void fn_8019F114(Enemy *enemy, EnemyBaseAI *ai);
-    /* Turn the enemy's current angles towards direction with AdjustAngle, which returns the target
-     * when it is within the step. The step is half the remaining difference, first capped at
-     * field_0x8 times the AI's m_deltaTime and then raised to at least one degree (in fn_8019F53C,
-     * 0x8019F5A8-0x8019F5D0), so a cap below one degree is exceeded. fn_8019F2E0 (0x8019F2E0) turns
-     * the x and y angles towards the two angles that ForwardToAngles gives for direction, the first
-     * limited to 45 degrees either way, and the z angle towards 0 by field_0x8 times m_deltaTime.
-     * It returns true when both the x and the y angle are within one degree. fn_8019F53C
-     * (0x8019F53C) turns the y angle towards std::atan2 of direction's negated x and z and returns
-     * true when it is within one degree. */
-    bool fn_8019F2E0(const Vector3 *direction);
-    bool fn_8019F53C(const Vector3 *direction);
+/* The AI takes its turn speed from slot 0x34 of the enemy's parameters. Names and reference types
+ * inferred. */
+struct EnemyTurnControl : public EnemyReferer {
+    EnemyTurnControl();
+    void Initialize(Enemy *enemy, EnemyBaseAI *ai);
 
-    /* 0x4 */ EnemyBaseAI *field_0x4;
-    /* 0x8 */ float field_0x8;
+    /* Each pitch or yaw step covers half the remaining angle, capped at the turn speed times the
+     * elapsed time and then raised to at least one degree. AdjustAngle stops at the target if it is
+     * closer. Completion requires an error below one degree after turning, without wrapping the
+     * difference. TurnToDirection limits the target pitch to 45 degrees either way. Roll returns to
+     * zero by at most the turn speed times the elapsed time and does not count for completion. */
+    bool TurnToDirection(const Vector3 &direction);
+    /* Turns only the yaw. */
+    bool TurnYawToDirection(const Vector3 &direction);
+
+    /* 0x4 */ EnemyBaseAI *m_ai;
+    /* 0x8 */ float m_turnSpeed;
 
   private:
-    // Reconstruction safeguard: a copy would keep the pointers to the enemy and the AI at 0x0
-    // and 0x4.
-    Unk8019F2D4(const Unk8019F2D4 &);
-    Unk8019F2D4 &operator=(const Unk8019F2D4 &);
+    // A copy would keep the original enemy and AI pointers, so the reconstruction disallows it.
+    EnemyTurnControl(const EnemyTurnControl &);
+    EnemyTurnControl &operator=(const EnemyTurnControl &);
 };
-CHECK_OFFSETOF(Unk8019F2D4, m_enemy, 0x0);
-CHECK_OFFSETOF(Unk8019F2D4, field_0x4, 0x4);
-CHECK_OFFSETOF(Unk8019F2D4, field_0x8, 0x8);
-CHECK_SIZEOF(Unk8019F2D4, 0xC);
+CHECK_OFFSETOF(EnemyTurnControl, m_enemy, 0x0);
+CHECK_OFFSETOF(EnemyTurnControl, m_ai, 0x4);
+CHECK_OFFSETOF(EnemyTurnControl, m_turnSpeed, 0x8);
+CHECK_SIZEOF(EnemyTurnControl, 0xC);
 
 /* Original RTTI name. Replaces all seven EnemyCtrlFunc slots, then adds the virtual destructor
  * (0x24) and fifteen slots. Method placeholders name the implementations in its original vtable.
@@ -159,11 +149,11 @@ class EnemyBaseAI : public virtual EnemyReferer, public EnemyCtrlFunc {
     virtual void fn_8019CB4C();
 
   protected:
-    /* The original (0x8019EE18) passes the enemy pointer to fn_8019F160, fn_8019F114 and
-     * fn_8017D014 (0x8019EEA0-0x8019EEC4) without a null test. Constructed as the most-derived
-     * class, it first zeroes the virtual EnemyReferer's pointer (0x8019EE40), so only a derived
-     * class that has already bound the enemy may construct it (protected); all ten calls in the
-     * DOL construct it as a base. */
+    /* The original (0x8019EE18) passes the enemy pointer to EnemyTargetInfo::Initialize,
+     * EnemyTurnControl::Initialize and fn_8017D014 (0x8019EEA0-0x8019EEC4) without a null test.
+     * Constructed as the most-derived class, it first zeroes the virtual EnemyReferer's pointer
+     * (0x8019EE40), so only a derived class that has already bound the enemy may construct it
+     * (protected); all ten calls in the DOL construct it as a base. */
     EnemyBaseAI();
 
   public:
@@ -172,8 +162,8 @@ class EnemyBaseAI : public virtual EnemyReferer, public EnemyCtrlFunc {
     // The step belongs to the AI. EggPierrotAI Wait and GunBigfootAI GunAttack start at -1.
     /* 0x24 */ int m_step;
     /* 0x28 */ EnemyAIStateMachine m_stateMachine;
-    /* 0x38 */ Unk8019F85C field_0x38;
-    /* 0x60 */ Unk8019F2D4 field_0x60;
+    /* 0x38 */ EnemyTargetInfo m_targetInfo;
+    /* 0x60 */ EnemyTurnControl m_turnControl;
     /* 0x6C */ CountdownTimer m_timer;
 
     /* BkWingSmallAI's Attack state calls this getter three times (USA (GUPE8P) 0x80181F28,

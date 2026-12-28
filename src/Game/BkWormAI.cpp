@@ -245,11 +245,11 @@ void EnemyAIState_BkWormAI_Appear::Enter() {
     display->m_enabled = true;
     m_ai->m_waitToAppear = false;
     m_ai->m_enemy->m_status->fn_8017B61C(1, true);
-    m_ai->m_enemy->GetRotation().y = -fn_8019B1D8(m_ai->m_enemy, *m_ai->field_0x38.fn_8019F65C());
+    m_ai->m_enemy->GetRotation().y = -fn_8019B1D8(m_ai->m_enemy, m_ai->m_targetInfo.GetDirection());
 }
 
 void EnemyAIState_BkWormAI_Appear::Update() {
-    m_ai->field_0x60.fn_8019F53C(m_ai->field_0x38.fn_8019F65C());
+    m_ai->m_turnControl.TurnYawToDirection(m_ai->m_targetInfo.GetDirection());
     if (m_ai->m_enemy->m_status->fn_8017B700()) {
         m_ai->m_stateMachine.ChangeState(EnemyAIState_BkWormAI_WaitStanding::Instance());
     }
@@ -264,7 +264,7 @@ void EnemyAIState_BkWormAI_WaitStanding::Enter() {
 }
 
 void EnemyAIState_BkWormAI_WaitStanding::Update() {
-    m_ai->field_0x60.fn_8019F53C(m_ai->field_0x38.fn_8019F65C());
+    m_ai->m_turnControl.TurnYawToDirection(m_ai->m_targetInfo.GetDirection());
     if (m_ai->m_timer.IsExpired()) {
         m_ai->m_attacksLeft = m_ai->m_worm->m_setData.attackTimes;
         m_ai->m_stateMachine.ChangeState(EnemyAIState_BkWormAI_Attack::Instance());
@@ -278,7 +278,7 @@ void EnemyAIState_BkWormAI_Attack::Enter() {
 }
 
 void EnemyAIState_BkWormAI_Attack::Update() {
-    m_ai->field_0x60.fn_8019F53C(m_ai->field_0x38.fn_8019F65C());
+    m_ai->m_turnControl.TurnYawToDirection(m_ai->m_targetInfo.GetDirection());
     if (m_ai->m_enemy->m_status->fn_8017B700()) {
         m_ai->m_stateMachine.ChangeState(EnemyAIState_BkWormAI_AfterAttack::Instance());
     }
@@ -293,7 +293,7 @@ void EnemyAIState_BkWormAI_AfterAttack::Enter() {
 }
 
 void EnemyAIState_BkWormAI_AfterAttack::Update() {
-    m_ai->field_0x60.fn_8019F53C(m_ai->field_0x38.fn_8019F65C());
+    m_ai->m_turnControl.TurnYawToDirection(m_ai->m_targetInfo.GetDirection());
     if (m_ai->m_timer.IsExpired()) {
         if (--m_ai->m_attacksLeft < 1) {
             m_ai->m_stateMachine.ChangeState(EnemyAIState_BkWormAI_Move::Instance());
@@ -320,7 +320,7 @@ void EnemyAIState_BkWormAI_Move::Update() {
     Vector3 direction(m_ai->m_enemy->field_0x6C - m_ai->m_enemy->GetPosition());
     switch (m_ai->m_step) {
     case 0:
-        if (m_ai->field_0x60.fn_8019F53C(&direction)) {
+        if (m_ai->m_turnControl.TurnYawToDirection(direction)) {
             m_ai->m_enemy->m_status->fn_8017B61C(5, true);
             m_ai->m_worm->PlayHoleEffect(m_ai->m_enemy->field_0x6C, 0);
             m_ai->m_enemy->m_status->fn_8017B7D8(true, false);

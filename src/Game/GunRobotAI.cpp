@@ -107,7 +107,7 @@ void EnemyAIState_GunRobotAI_WeaponAttack::Update() {
         if (!m_ai->m_enemy->IsInBoundary(*m_ai->fn_8017C3C8())) {
             m_ai->fn_8019D428();
         } else if (m_ai->m_robot->fn_8019AD0C()) {
-            fn_8019B0B0(m_ai->m_enemy, m_ai->field_0x38.fn_8019F65C());
+            fn_8019B0B0(m_ai->m_enemy, &m_ai->m_targetInfo.GetDirection());
             m_ai->m_step++;
         }
         break;

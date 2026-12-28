@@ -252,7 +252,7 @@ void EnemyAIState_BkNinjaAI_MoveDisappear::Update() {
         if (m_ai->m_timer.IsExpired()) {
             m_ai->m_enemy->GetPosition() =
                 m_ai->m_ninja->FindPositionAround(*m_ai->fn_8017C3C8(), 100.0f);
-            m_ai->m_enemy->GetRotation().y = m_ai->field_0x38.fn_8019F6D4();
+            m_ai->m_enemy->GetRotation().y = m_ai->m_targetInfo.GetYaw();
             m_ai->m_timer.Set(1.0f);
             m_ai->m_step++;
         }
@@ -280,7 +280,7 @@ void EnemyAIState_BkNinjaAI_AppearHome::Enter() {
     Vector3 &current = m_ai->m_enemy->GetPosition();
     current = home;
     m_ai->m_enemy->GetRotation() = m_ai->m_enemy->GetHomeRotation();
-    m_ai->m_enemy->GetRotation().y = m_ai->field_0x38.fn_8019F6D4();
+    m_ai->m_enemy->GetRotation().y = m_ai->m_targetInfo.GetYaw();
     m_ai->m_timer.Set(1.0f);
     m_ai->m_ninja->StartDisappear();
     m_ai->m_step = 0;
@@ -331,7 +331,7 @@ void EnemyAIState_BkNinjaAI_GunAttack::Update() {
     switch (m_ai->m_step) {
     case 0:
         m_ai->m_enemy->m_display->fn_8017F234(false);
-        if (m_ai->field_0x60.fn_8019F53C(m_ai->field_0x38.fn_8019F65C()) ||
+        if (m_ai->m_turnControl.TurnYawToDirection(m_ai->m_targetInfo.GetDirection()) ||
             m_ai->m_timer.IsExpired()) {
             m_ai->m_enemy->m_status->fn_8017B61C(m_ai->m_enemy->m_parameter->fn_8017FA78(), true);
             m_ai->m_enemy->m_display->fn_8017F234(true);
@@ -350,7 +350,7 @@ void EnemyAIState_BkNinjaAI_GunAttack::Update() {
             int shots = ++m_ai->m_shotCount;
             if (shots >= shotLimit) {
                 m_ai->m_stateMachine.ChangeState(EnemyAIState_BkNinjaAI_MoveDisappear::Instance());
-            } else if (std::fabs(m_ai->field_0x38.fn_8019F698()) > DegreesToRadians(10.0f)) {
+            } else if (std::fabs(m_ai->m_targetInfo.GetYawError()) > DegreesToRadians(10.0f)) {
                 m_ai->m_enemy->m_status->fn_8017B61C(m_ai->m_enemy->m_parameter->fn_8017EE98(),
                                                      true);
                 m_ai->m_enemy->m_display->fn_8017F234(false);
